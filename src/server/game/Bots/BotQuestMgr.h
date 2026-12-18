@@ -30,6 +30,7 @@
 #include <functional>
 #include <map>
 #include <mutex>
+#include <optional>
 #include <shared_mutex>
 #include <set>
 #include <string>
@@ -1779,6 +1780,64 @@ private:
     /// instead of a walk to every one of its steps.
     uint32 SkipSatisfiedSteps(Player* bot, State& state, uint32 maxSteps);
 
+    /// One UpdateBot call's shared values: the stages of the tick (BotQuestMgr::UpdateBot's table) read and set them.
+    struct QuestTick
+    {
+        Player* Bot;
+        State& BotState;
+        uint32 Now;
+        uint32* NextActionMs;
+        BotGuideStep const* Step = nullptr;       // bound by TickBindStep
+        bool ObjectiveLeg = false;                 // TickObjectiveWatch: the step's action feeds a quest objective
+        uint32 TravelTimeout = 0;                  // TickInteractWatchdog: Bot.Questing.TravelTimeout in ms
+        uint32 StepIndex = 0;                      // TickInteractPhase: the step the travel clock belongs to
+        std::optional<BotGuideStep> NarrowedStep;  // TickNarrowTarget: the talk/target line narrowed to one id
+        BotGuideStep const* ActStep = nullptr;     // TickNarrowTarget: the row the step action runs
+    };
+    /// UpdateBot's stages, in table order; each returns true when the tick ends there.
+    bool TickTeleportAndTrace(QuestTick& tick);
+    bool TickForcedRest(QuestTick& tick);
+    bool TickHaltedOrStopped(QuestTick& tick);
+    bool TickTripClockAndAlive(QuestTick& tick);
+    bool TickMovieOrFlight(QuestTick& tick);
+    bool TickAssistHold(QuestTick& tick);
+    bool TickPoolWaitHold(QuestTick& tick);
+    bool TickStartOrPark(QuestTick& tick);
+    bool TickTrackProgress(QuestTick& tick);
+    bool TickThrottle(QuestTick& tick);
+    bool TickObserveObjectives(QuestTick& tick);
+    bool TickInstanceHolds(QuestTick& tick);
+    bool TickRouteBand(QuestTick& tick);
+    bool TickPassDoneRows(QuestTick& tick);
+    bool TickMechanicSkipReturn(QuestTick& tick);
+    bool TickStepJumps(QuestTick& tick);
+    bool TickTransportTakeOff(QuestTick& tick);
+    bool TickPassOffMapRows(QuestTick& tick);
+    bool TickRouteTravel(QuestTick& tick);
+    bool TickSkipSatisfied(QuestTick& tick);
+    bool TickOpenStep(QuestTick& tick);
+    bool TickRouteEnd(QuestTick& tick);
+    bool TickBindStep(QuestTick& tick);
+    bool TickObjectiveWatch(QuestTick& tick);
+    bool TickDeathGiveUps(QuestTick& tick);
+    bool TickInteractWatchdog(QuestTick& tick);
+    bool TickHazards(QuestTick& tick);
+    bool TickChannelHolds(QuestTick& tick);
+    bool TickSelfBuffKeepUp(QuestTick& tick);
+    bool TickFightLayer(QuestTick& tick);
+    bool TickTaxiHold(QuestTick& tick);
+    bool TickEnterStep(QuestTick& tick);
+    bool TickVehicleLegs(QuestTick& tick);
+    bool TickStepConditions(QuestTick& tick);
+    bool TickInstanceContent(QuestTick& tick);
+    bool TickStepTravel(QuestTick& tick);
+    bool TickStepGates(QuestTick& tick);
+    bool TickInteractPhase(QuestTick& tick);
+    bool TickNarrowTarget(QuestTick& tick);
+    bool TickStepAction(QuestTick& tick);
+    bool TickTravelClock(QuestTick& tick);
+    /// Skips the off-map rows whose `|only if` excludes this bot (TickStepJumps, TickPassOffMapRows, TickSkipSatisfied).
+    void SkipOffMapOnlyFalse(Player* bot, State& state);
     /// Log why the current step cannot proceed (Bot.Questing.Debug, once per
     /// step + reason). `detail` is appended to the line but is not part of the
     /// throttle key, so it may carry a value that changes every retry (e.g. the

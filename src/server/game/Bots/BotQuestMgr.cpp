@@ -1749,7 +1749,99 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
         return;
 
     uint32 const now = getMSTime();
-    State& state = StateFor(bot->GetGUID());
+    QuestTick tick{ bot, StateFor(bot->GetGUID()), now, nextActionMs };
+
+    // The tick's stages, in order. A stage that returns true ends the tick. The timer is the BotPerf scope
+    // the stage runs under besides QuestUpdateBot: QuestPreThrottle until the action throttle, QuestStepExec from
+    // the step's entry diagnostic to the end (the step action adds its QuestAct* timer inside TickStepAction).
+    struct TickStage
+    {
+        char const* Name;
+        BotPerf::Id Timer;
+        bool (BotQuestMgr::*Run)(QuestTick&);
+    };
+    static constexpr TickStage TICK_STAGES[] =
+    {
+        { "TeleportAndTrace", BotPerf::Id::QuestPreThrottle, &BotQuestMgr::TickTeleportAndTrace },
+        { "ForcedRest", BotPerf::Id::QuestPreThrottle, &BotQuestMgr::TickForcedRest },
+        { "HaltedOrStopped", BotPerf::Id::QuestPreThrottle, &BotQuestMgr::TickHaltedOrStopped },
+        { "TripClockAndAlive", BotPerf::Id::QuestPreThrottle, &BotQuestMgr::TickTripClockAndAlive },
+        { "MovieOrFlight", BotPerf::Id::QuestPreThrottle, &BotQuestMgr::TickMovieOrFlight },
+        { "AssistHold", BotPerf::Id::QuestPreThrottle, &BotQuestMgr::TickAssistHold },
+        { "PoolWaitHold", BotPerf::Id::QuestPreThrottle, &BotQuestMgr::TickPoolWaitHold },
+        { "StartOrPark", BotPerf::Id::QuestPreThrottle, &BotQuestMgr::TickStartOrPark },
+        { "TrackProgress", BotPerf::Id::QuestPreThrottle, &BotQuestMgr::TickTrackProgress },
+        { "Throttle", BotPerf::Id::QuestPreThrottle, &BotQuestMgr::TickThrottle },
+        { "ObserveObjectives", BotPerf::Id::QuestUpdateBot, &BotQuestMgr::TickObserveObjectives },
+        { "InstanceHolds", BotPerf::Id::QuestUpdateBot, &BotQuestMgr::TickInstanceHolds },
+        { "RouteBand", BotPerf::Id::QuestUpdateBot, &BotQuestMgr::TickRouteBand },
+        { "PassDoneRows", BotPerf::Id::QuestUpdateBot, &BotQuestMgr::TickPassDoneRows },
+        { "MechanicSkipReturn", BotPerf::Id::QuestUpdateBot, &BotQuestMgr::TickMechanicSkipReturn },
+        { "StepJumps", BotPerf::Id::QuestUpdateBot, &BotQuestMgr::TickStepJumps },
+        { "TransportTakeOff", BotPerf::Id::QuestUpdateBot, &BotQuestMgr::TickTransportTakeOff },
+        { "PassOffMapRows", BotPerf::Id::QuestUpdateBot, &BotQuestMgr::TickPassOffMapRows },
+        { "RouteTravel", BotPerf::Id::QuestUpdateBot, &BotQuestMgr::TickRouteTravel },
+        { "SkipSatisfied", BotPerf::Id::QuestUpdateBot, &BotQuestMgr::TickSkipSatisfied },
+        { "OpenStep", BotPerf::Id::QuestUpdateBot, &BotQuestMgr::TickOpenStep },
+        { "RouteEnd", BotPerf::Id::QuestUpdateBot, &BotQuestMgr::TickRouteEnd },
+        { "BindStep", BotPerf::Id::QuestUpdateBot, &BotQuestMgr::TickBindStep },
+        { "ObjectiveWatch", BotPerf::Id::QuestUpdateBot, &BotQuestMgr::TickObjectiveWatch },
+        { "DeathGiveUps", BotPerf::Id::QuestUpdateBot, &BotQuestMgr::TickDeathGiveUps },
+        { "InteractWatchdog", BotPerf::Id::QuestUpdateBot, &BotQuestMgr::TickInteractWatchdog },
+        { "Hazards", BotPerf::Id::QuestUpdateBot, &BotQuestMgr::TickHazards },
+        { "ChannelHolds", BotPerf::Id::QuestUpdateBot, &BotQuestMgr::TickChannelHolds },
+        { "SelfBuffKeepUp", BotPerf::Id::QuestUpdateBot, &BotQuestMgr::TickSelfBuffKeepUp },
+        { "FightLayer", BotPerf::Id::QuestUpdateBot, &BotQuestMgr::TickFightLayer },
+        { "TaxiHold", BotPerf::Id::QuestUpdateBot, &BotQuestMgr::TickTaxiHold },
+        { "EnterStep", BotPerf::Id::QuestStepExec, &BotQuestMgr::TickEnterStep },
+        { "VehicleLegs", BotPerf::Id::QuestStepExec, &BotQuestMgr::TickVehicleLegs },
+        { "StepConditions", BotPerf::Id::QuestStepExec, &BotQuestMgr::TickStepConditions },
+        { "InstanceContent", BotPerf::Id::QuestStepExec, &BotQuestMgr::TickInstanceContent },
+        { "StepTravel", BotPerf::Id::QuestStepExec, &BotQuestMgr::TickStepTravel },
+        { "StepGates", BotPerf::Id::QuestStepExec, &BotQuestMgr::TickStepGates },
+        { "InteractPhase", BotPerf::Id::QuestStepExec, &BotQuestMgr::TickInteractPhase },
+        { "NarrowTarget", BotPerf::Id::QuestStepExec, &BotQuestMgr::TickNarrowTarget },
+        { "StepAction", BotPerf::Id::QuestStepExec, &BotQuestMgr::TickStepAction },
+        { "TravelClock", BotPerf::Id::QuestStepExec, &BotQuestMgr::TickTravelClock },
+    };
+
+    std::optional<BotPerf::Scope> perfStep;
+    for (TickStage const& stage : TICK_STAGES)
+    {
+        if (stage.Timer != BotPerf::Id::QuestPreThrottle)
+            perfHead.Stop();
+        if (stage.Timer == BotPerf::Id::QuestStepExec && !perfStep)
+            perfStep.emplace(BotPerf::Id::QuestStepExec);
+        if ((this->*stage.Run)(tick))
+            return;
+    }
+}
+
+// A step on another map whose Zygor `|only if` excludes this bot (the other faction's capital leg after a
+// faction split) is skipped here, as the step itself would skip it, before it can start a trip to that map.
+void BotQuestMgr::SkipOffMapOnlyFalse(Player* bot, State& state)
+{
+    if (state.RouteTravelActive || bot->IsBeingTeleported())
+        return;
+    for (uint32 guard = 0; guard < 64 && state.Route && state.Step < state.Route->Steps.size(); ++guard)
+    {
+        BotGuideStep const& step = state.Route->Steps[state.Step];
+        uint32 const stepMap = StepTargetMap(state.Route, state.Step);
+        if (stepMap == BotGuideRoute::MAP_UNKNOWN || stepMap == bot->GetMapId() || !step.HasOnly
+            || EvaluateBotGuideRole(bot, step, BotGuideStepCondition::Role::Only, true, false, nullptr, nullptr))
+            break;
+        GuideEv("step", "skipped", bot, state).Str("guide", state.Route->Key).UInt("zygor_step", step.Order).Str("action", ActionName(step.Action))
+            .Str("kind", "cond_only_false").UInt("step_map", stepMap).Emit();
+        Advance(bot, state);
+    }
+}
+
+// A teleport off a routed trip is dropped; the set-down gate trace; the rest window's end.
+bool BotQuestMgr::TickTeleportAndTrace(QuestTick& tick)
+{
+    Player* const bot = tick.Bot;
+    State& state = tick.BotState;
+    uint32 const now = tick.Now;
     // A teleport only concerns an open routed trip (BotTravelMgr::UpdateTrip reads it): off a trip it is dropped, so a teleport
     // before a trip opens never ends the next one.
     if (state.Trip.Mode != uint8(BotTravelMode::Routed))
@@ -1768,7 +1860,15 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
             .UInt("mm_type", uint32(bot->GetMotionMaster()->GetCurrentMovementGeneratorType())).Emit();
     }
     CheckRestEnd(bot, state, now);
+    return false;
+}
 
+// A GM-forced rest holds the bot in place.
+bool BotQuestMgr::TickForcedRest(QuestTick& tick)
+{
+    Player* const bot = tick.Bot;
+    State& state = tick.BotState;
+    uint32 const now = tick.Now;
     // A GM-forced rest (`.bots rest`) holds the bot in place until its deadline; combat or
     // death drops it, and the window then goes stale and closes through CheckRestEnd above.
     if (state.ForcedRestUntilMs)
@@ -1776,37 +1876,60 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
         if (state.Halted || !bot->IsAlive() || bot->IsInCombat() || int32(state.ForcedRestUntilMs - now) <= 0)
             state.ForcedRestUntilMs = 0;
         else if (RestInPlace(bot, state, uint8(std::clamp(state.ForcedRestLine, 1.0f, 100.0f)), false))
-            return;
+            return true;
         else
             state.ForcedRestUntilMs = 0;    // refused (a harmful spot, no safe point) - the bot carries on
     }
+    return false;
+}
 
+// A queued logout or a stopped step.
+bool BotQuestMgr::TickHaltedOrStopped(QuestTick& tick)
+{
+    Player* const bot = tick.Bot;
+    State& state = tick.BotState;
     // A failed step queued this bot's logout (relog retry or stop) - nothing runs
     // until it lands. A stopped bot a GM logged in by name (`.bots login`) keeps its session:
     // the drain skips its logout (Pool.hold.kept), so it stays online, halted and the stop kept.
     if (state.Halted)
-        return;
+        return true;
     if (IsStepStopped(bot->GetGUID()))
     {
         state.RestExit = "stopped";
-        return;
+        return true;
     }
+    return false;
+}
 
+// A routed trip owns the step's clock; a dead bot ends the tick.
+bool BotQuestMgr::TickTripClockAndAlive(QuestTick& tick)
+{
+    Player* const bot = tick.Bot;
+    State& state = tick.BotState;
+    uint32 const now = tick.Now;
     // A routed trip owns the step's clock (its own hold bounds a stuck hop): a fight, a meal or a vendor
     // visit on the way must not spend the step's 30 s interaction budget.
     if (state.Trip.Mode == uint8(BotTravelMode::Routed))
         RefreshStepBudget(state, now);
 
     if (!bot->IsAlive())
-        return;
+        return true;
+    return false;
+}
 
+// A movie or a spell-driven flight holds the route.
+bool BotQuestMgr::TickMovieOrFlight(QuestTick& tick)
+{
+    Player* const bot = tick.Bot;
+    State& state = tick.BotState;
+    uint32 const now = tick.Now;
     // A movie the core started is playing on the client, which neither moves nor routes until it reports the movie
     // complete (BotMgr::CompleteBotMovie); the movie's own completion script may move the bot (38729's teleport).
     if (bot->GetMovie())
     {
         RefreshStepBudget(state, now);
         state.RestExit = "movie";
-        return;
+        return true;
     }
 
     // A spell- or script-driven flight (a MoveJump from a spring or a jump-charge, a knockback's arc: an
@@ -1820,16 +1943,30 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
     {
         RefreshStepBudget(state, now);
         state.RestExit = "jumping";
-        return;
+        return true;
     }
+    return false;
+}
 
+// The party assist holds the route.
+bool BotQuestMgr::TickAssistHold(QuestTick& tick)
+{
+    State& state = tick.BotState;
     // the party assist holds the route - no move, no skip, no cursor write.
     if (state.AssistHoldMs)
     {
         state.RestExit = "assist hold";
-        return;
+        return true;
     }
+    return false;
+}
 
+// A Dungeon Finder wait's fill holds the route.
+bool BotQuestMgr::TickPoolWaitHold(QuestTick& tick)
+{
+    Player* const bot = tick.Bot;
+    State& state = tick.BotState;
+    uint32 const now = tick.Now;
     // A pool bot a Dungeon Finder wait's fill holds keeps its route frozen - no step, no skip, no
     // cursor write - so a failing step cannot queue the logout that would lose the wait its seat.
     if (sBotPoolMgr->IsBotHeld(bot->GetGUID()))
@@ -1843,7 +1980,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
         }
         RefreshStepBudget(state, now);
         state.RestExit = "serving wait";
-        return;
+        return true;
     }
     if (state.WaitHoldMs)
     {
@@ -1852,21 +1989,37 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
         GuideEv("step", "hold", bot, state).Str("kind", "wait_released").Str("guide", state.Route ? state.Route->Key : std::string())
             .UInt("held_ms", held).Emit();
     }
+    return false;
+}
 
+// The fast-forward start, the route start, the park exit.
+bool BotQuestMgr::TickStartOrPark(QuestTick& tick)
+{
+    Player* const bot = tick.Bot;
+    State& state = tick.BotState;
+    uint32 const now = tick.Now;
     if (TryStartFastForward(bot, state, now))
-        return;
+        return true;
 
     EnsureStarted(bot, state, now);
 
     if (state.Finished && TryStartParkExit(bot, state))
-        return;
+        return true;
 
     if (state.Finished || !state.Route)
     {
         ForgetProgress(bot->GetGUID());     // a parked bot is not "stuck"
-        return;
+        return true;
     }
+    return false;
+}
 
+// Progress tracking, a scripted event's end, the route-history row.
+bool BotQuestMgr::TickTrackProgress(QuestTick& tick)
+{
+    Player* const bot = tick.Bot;
+    State& state = tick.BotState;
+    uint32 const now = tick.Now;
     TrackProgress(bot, state, now);
 
     // A held scripted event's end signal, before anything below can leave the step.
@@ -1877,20 +2030,43 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
         StampRouteEntry(bot, state);
     else
         TouchRouteHist(bot, state, now);
+    return false;
+}
 
+// The action throttle.
+bool BotQuestMgr::TickThrottle(QuestTick& tick)
+{
+    State& state = tick.BotState;
+    uint32 const now = tick.Now;
+    uint32* const nextActionMs = tick.NextActionMs;
     if (state.LastRunMs && now - state.LastRunMs < ACTION_INTERVAL_MS)
     {
         if (nextActionMs)
             *nextActionMs = (state.LastRunMs + ACTION_INTERVAL_MS) | 1u;
-        return;
+        return true;
     }
     state.LastRunMs = now;
     if (nextActionMs)
         *nextActionMs = (now + ACTION_INTERVAL_MS) | 1u;
-    perfHead.Stop();
+    return false;
+}
+
+// The quest objectives observed once per action tick.
+bool BotQuestMgr::TickObserveObjectives(QuestTick& tick)
+{
+    Player* const bot = tick.Bot;
+    State& state = tick.BotState;
     BotPerf::CountActed(BotPerf::Id::QuestUpdateBot);
     ObserveQuestObjectives(bot, state);
+    return false;
+}
 
+// The instance hold and the finder hold freeze the route.
+bool BotQuestMgr::TickInstanceHolds(QuestTick& tick)
+{
+    Player* const bot = tick.Bot;
+    State& state = tick.BotState;
+    uint32 const now = tick.Now;
     // Inside an instance that is not this guide's map the route is frozen (see
     // `HoldsRouteInInstance`): the steps' guide points are world coordinates
     // that cannot be reached from here, so executing them walks the bot into
@@ -1907,7 +2083,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
         // clean when the hold ends.
         state.DeathCount = 0;
         state.OutmatchedDeaths = 0;
-        return;
+        return true;
     }
 
     // The Dungeon Finder owns the bot on a map the instance hold does not cover (queued on the world map, a
@@ -1916,13 +2092,21 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
     {
         state.DeathCount = 0;
         state.OutmatchedDeaths = 0;
-        return;
+        return true;
     }
+    return false;
+}
 
+// A route left by level, the cursor save, the quest log sweep.
+bool BotQuestMgr::TickRouteBand(QuestTick& tick)
+{
+    Player* const bot = tick.Bot;
+    State& state = tick.BotState;
+    uint32 const now = tick.Now;
     // A level gained (or set) mid-session can leave the route's band: the bot moves to the next band's guide now,
     // not at its next login.
     if (LeaveRouteOutOfBand(bot, state, now))
-        return;
+        return true;
 
     // Persist the cursor the previous ticks left behind (throttled; the guide
     // advances far faster than this on the pre-filter's bulk skips).
@@ -1937,7 +2121,14 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
         state.LastLogSweepMs = now;
         SweepUnwantedLogQuests(bot, state);
     }
+    return false;
+}
 
+// Rows a teleport credited and rows the compiler proved dead are passed.
+bool BotQuestMgr::TickPassDoneRows(QuestTick& tick)
+{
+    Player* const bot = tick.Bot;
+    State& state = tick.BotState;
     // A route whose content is on another map: travel there first (a portal or a
     // boat) and only then execute its steps. The trip owns the bot until it lands,
     // so nothing below runs while it is active.
@@ -1992,36 +2183,39 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
             Advance(bot, state);
         }
     }
+    return false;
+}
 
+// The mechanic skip's carry back.
+bool BotQuestMgr::TickMechanicSkipReturn(QuestTick& tick)
+{
+    Player* const bot = tick.Bot;
+    State& state = tick.BotState;
     // A bot the mechanic skip set down at a quest's ender is carried back once the quest is turned in.
     if (!bot->IsBeingTeleported() && MechanicSkipReturn(bot, state))
-        return;
+        return true;
+    return false;
+}
 
+// The step's `|next` jumps and the off-map `|only if` skip.
+bool BotQuestMgr::TickStepJumps(QuestTick& tick)
+{
+    Player* const bot = tick.Bot;
+    State& state = tick.BotState;
     // The step's Zygor `|next` jumps, before any trip to the step's map: a jump that fires on entry
     // (the Chromie Time era dispatch) moves the cursor before the bot travels to a step it leaves at once.
     if (!state.RouteTravelActive && !bot->IsBeingTeleported())
         ApplyStepJumps(bot, state);
 
-    // A step on another map whose Zygor `|only if` excludes this bot (the other faction's capital leg after a
-    // faction split) is skipped here, as the step itself would skip it, before it can start a trip to that map.
-    auto skipOffMapOnlyFalse = [&]
-    {
-        if (state.RouteTravelActive || bot->IsBeingTeleported())
-            return;
-        for (uint32 guard = 0; guard < 64 && state.Route && state.Step < state.Route->Steps.size(); ++guard)
-        {
-            BotGuideStep const& step = state.Route->Steps[state.Step];
-            uint32 const stepMap = StepTargetMap(state.Route, state.Step);
-            if (stepMap == BotGuideRoute::MAP_UNKNOWN || stepMap == bot->GetMapId() || !step.HasOnly
-                || EvaluateBotGuideRole(bot, step, BotGuideStepCondition::Role::Only, true, false, nullptr, nullptr))
-                break;
-            GuideEv("step", "skipped", bot, state).Str("guide", state.Route->Key).UInt("zygor_step", step.Order).Str("action", ActionName(step.Action))
-                .Str("kind", "cond_only_false").UInt("step_map", stepMap).Emit();
-            Advance(bot, state);
-        }
-    };
-    skipOffMapOnlyFalse();
+    SkipOffMapOnlyFalse(bot, state);
+    return false;
+}
 
+// A take-off from a transport before off-map travel.
+bool BotQuestMgr::TickTransportTakeOff(QuestTick& tick)
+{
+    Player* const bot = tick.Bot;
+    State& state = tick.BotState;
     // A bot aboard a transport the boarding driver owns whose step lies on another map takes off before the
     // route-map travel below plans from the moving deck (the same take-off the step driver runs, DriveTransportBoard's
     // pre-route call); a take-off spline in flight holds the tick until it ends.
@@ -2030,9 +2224,16 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
         uint32 const stepMap = StepTargetMap(state.Route, state.Step);
         bool const offMap = bot->GetTransport() && stepMap != BotGuideRoute::MAP_UNKNOWN && !OnStepMap(bot, stepMap);
         if ((offMap || state.Board.LeftMs) && DriveTransportBoard(bot, state, state.Route->Steps[state.Step], /*leaveOnly*/ true))
-            return;
+            return true;
     }
+    return false;
+}
 
+// Off-map rows already rewarded or given up are passed; the route-map trip is armed.
+bool BotQuestMgr::TickPassOffMapRows(QuestTick& tick)
+{
+    Player* const bot = tick.Bot;
+    State& state = tick.BotState;
     // An off-map row whose quest the bot has already been rewarded for (the intro skip's Dalaran rows on map
     // 2731) is passed by the satisfied-step seek before a trip to its map is armed: the router cannot reach that map, and
     // the seek below runs only after the trip's first leg has already stopped the bot.
@@ -2044,7 +2245,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
             {
                 BotEvent("Guide", "cursor", "skipped").Bot(bot).Str("guide", state.Route->Key)
                     .UInt("n", skipped).UInt("now_at", state.Step).UInt("steps", state.Route->Steps.size()).Str("before", "route_travel").Emit();
-                skipOffMapOnlyFalse();
+                SkipOffMapOnlyFalse(bot, state);
             }
 
     // A trip is never armed for a row the route will not work: a quest given up this pass, or a dungeon or raid
@@ -2054,7 +2255,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
         {
             BotEvent("Guide", "cursor", "skipped").Bot(bot).Str("guide", state.Route->Key)
                 .UInt("n", passed).UInt("now_at", state.Step).UInt("steps", state.Route->Steps.size()).Str("before", "route_travel_given_up").Emit();
-            skipOffMapOnlyFalse();
+            SkipOffMapOnlyFalse(bot, state);
         }
 
     if (uint32 const stepMap = StepTargetMap(state.Route, state.Step);
@@ -2064,20 +2265,35 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
         state.RouteTravelActive = true;
         state.RouteTravelLogMs = 0;
     }
+    return false;
+}
 
+// The route-map trip and its target layer.
+bool BotQuestMgr::TickRouteTravel(QuestTick& tick)
+{
+    Player* const bot = tick.Bot;
+    State& state = tick.BotState;
+    uint32 const now = tick.Now;
     // A route-travel leg is travelling - the target layer answers what catches the bot.
     if (state.RouteTravelActive && RunTargetLayer(bot, state, nullptr))
     {
         state.RestExit = "target layer";
-        return;
+        return true;
     }
 
     if (state.RouteTravelActive && UpdateRouteTravel(bot, state, now))
     {
         state.RestExit = "travel";
-        return;
+        return true;
     }
+    return false;
+}
 
+// Pet-action credits, the self-buff outcome, the satisfied-step seek.
+bool BotQuestMgr::TickSkipSatisfied(QuestTick& tick)
+{
+    Player* const bot = tick.Bot;
+    State& state = tick.BotState;
     // Seek the cursor past the parts of the route this bot has already done. Every
     // restart re-selects the route from its first step, so without this the bot
     // walks hundreds of yards to each finished step - or to a quest it is not
@@ -2096,7 +2312,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
         // The seek can land on the other faction's off-map row (the Midnight intro's Orgrimmar
         // Liadrin talk after an Alliance bot's 88719 accept); the map check below would start the trip to it
         // before the step's own `|only if` is read, and the skip above is not run again while that trip is active.
-        skipOffMapOnlyFalse();
+        SkipOffMapOnlyFalse(bot, state);
         // The other faction's rows can end on a row this bot has already done (the Horde `accept 78713`
         // after the Alliance 81930 rows, for a bot on the Isle of Dorn): the seek runs again before the map check arms
         // a trip to it.
@@ -2107,10 +2323,18 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
                 break;
             BotEvent("Guide", "cursor", "skipped").Bot(bot).Str("guide", state.Route->Key)
                 .UInt("n", more).UInt("now_at", state.Step).UInt("steps", state.Route->Steps.size()).Str("after", "only_false").Emit();
-            skipOffMapOnlyFalse();
+            SkipOffMapOnlyFalse(bot, state);
         }
     }
+    return false;
+}
 
+// The step-open event once per step change.
+bool BotQuestMgr::TickOpenStep(QuestTick& tick)
+{
+    Player* const bot = tick.Bot;
+    State& state = tick.BotState;
+    uint32 const now = tick.Now;
     // The step the bot works on now, written once each time it changes (advance, skip, rewind, stage, resume).
     if (state.Route && state.Step < state.Route->Steps.size() && (state.EvRoute != state.Route || state.EvStep != state.Step))
     {
@@ -2196,7 +2420,15 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
         state.EvStep = state.Step;
         state.EvStepOpenMs = now;
     }
+    return false;
+}
 
+// The route's end: rewind, the next guide, reselect or park.
+bool BotQuestMgr::TickRouteEnd(QuestTick& tick)
+{
+    Player* const bot = tick.Bot;
+    State& state = tick.BotState;
+    uint32 const now = tick.Now;
     if (state.Step >= state.Route->Steps.size())
     {
         CloseAttemptEvent(state, "interrupted", "route_end");
@@ -2208,7 +2440,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
         std::string const jumpGuide = std::move(state.JumpGuide);
         state.JumpGuide.clear();
         if (jumpGuide.empty() && RewindToUnfinishedQuest(bot, state))
-            return;
+            return true;
 
         // The guide ran to its end. Follow Zygor's `next` chain to the next
         // guide instead of idling, then keep questing.
@@ -2267,7 +2499,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
                 GuideEv("selection", "selected", bot, state).Str("guide", nextKey).UInt("steps", nextSteps).Str("via", "next_guide")
                     .Bool("travelling", state.RouteTravelActive).UInt("next_map", nextMap)
                     .Str("jump", jumpGuide.empty() ? "" : (jumpGuide == nextKey ? "taken" : "not_taken")).Str("jump_guide", jumpGuide).Emit();
-                return;
+                return true;
             }
         }
 
@@ -2291,7 +2523,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
                 EnterRoute(bot, state, replacement);
                 GuideEv("selection", "selected", bot, state).Str("guide", newKey).UInt("steps", newSteps).Str("via", "reselect_no_successor")
                     .Str("left", leftKey).Bool("travelling", state.RouteTravelActive).Emit();
-                return;
+                return true;
             }
 
             GuideEv("cursor", "finished", bot, state).Str("guide", state.Route->Key).Str("result", "parking").Str("why", "no_successor_none_fits")
@@ -2303,9 +2535,16 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
         state.Finished = true;
         StopCombat(bot, state);
         GuideEv("cursor", "finished", bot, state).Str("guide", state.Route->Key).Str("result", "finished").Emit();
-        return;
+        return true;
     }
+    return false;
+}
 
+// The step's own map; the tick's step is bound.
+bool BotQuestMgr::TickBindStep(QuestTick& tick)
+{
+    Player* const bot = tick.Bot;
+    State& state = tick.BotState;
     // No step runs on a map other than its own, whichever path moved
     // the cursor here - a travel reselect, the satisfied-step seek, the guide
     // chain. Its coordinates would be read on the bot's map (a map-0
@@ -2320,17 +2559,27 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
             state.RouteTravelLogMs = 0;
         }
         state.RestExit = "travel";
-        return;
+        return true;
     }
 
-    BotGuideStep const& step = state.Route->Steps[state.Step];
+    tick.Step = &state.Route->Steps[state.Step];
+    BotGuideStep const& step = *tick.Step;
 
     // Remember the quest the current step belongs to. `use` steps carry no
     // quest id, but they follow the `accept` of the quest they belong to, so
     // this lets DoUse resolve the objective to use the item on.
     if (step.QuestId)
         state.CurrentQuest = step.QuestId;
+    return false;
+}
 
+// Objective progress refreshes the step's budgets.
+bool BotQuestMgr::TickObjectiveWatch(QuestTick& tick)
+{
+    Player* const bot = tick.Bot;
+    State& state = tick.BotState;
+    uint32 const now = tick.Now;
+    BotGuideStep const& step = *tick.Step;
     // Objective progress watchdog: a multi-target step (e.g. eight vineyard
     // fires) may legitimately take longer than its budget but must not be
     // abandoned while it is still advancing. When the quest's stored objective
@@ -2343,10 +2592,11 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
     // own refreshed nothing while it credited kills - which is also what the
     // death counter below reads as "this step is still advancing, do not give
     // up on it".
-    bool const objectiveLeg = step.Action == BotGuideAction::Kill || step.Action == BotGuideAction::Mob
+    tick.ObjectiveLeg = step.Action == BotGuideAction::Kill || step.Action == BotGuideAction::Mob
         || step.Action == BotGuideAction::Collect || step.Action == BotGuideAction::Objective
         || step.Action == BotGuideAction::Complete || step.Action == BotGuideAction::Use
         || step.Action == BotGuideAction::Cast || step.Action == BotGuideAction::Click;
+    bool const objectiveLeg = tick.ObjectiveLeg;
     uint32 const watchedQuest = step.QuestId ? step.QuestId
         : (objectiveLeg ? ResolveStepQuest(state, step) : 0);
     if (watchedQuest)
@@ -2374,7 +2624,16 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
         else
             state.ProgressData = progress;
     }
+    return false;
+}
 
+// An outmatched fight or repeated deaths give the step up.
+bool BotQuestMgr::TickDeathGiveUps(QuestTick& tick)
+{
+    Player* const bot = tick.Bot;
+    State& state = tick.BotState;
+    BotGuideStep const& step = *tick.Step;
+    bool const objectiveLeg = tick.ObjectiveLeg;
     // A step that keeps killing the bot cannot be executed by it: the corpse-recovery
     // layer revives the bot at full health a few seconds later, so without this the
     // deaths themselves keep the step's watchdog fed and the route never moves. The
@@ -2398,10 +2657,10 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
                 .Str("then", "skip_quest").Bool("recorded", recorded).Str("detail", detail).Emit();
             state.GivenUpQuests.emplace(questId, State::GiveUpNote{ questId, PROBLEM_OBJECTIVE_OUTMATCHED });
             LeaveGivenUpQuest(bot, state, questId);
-            return;
+            return true;
         }
         FailStep(bot, state, questId, PROBLEM_OBJECTIVE_OUTMATCHED, detail);
-        return;
+        return true;
     }
 
     if (state.DeathCount >= DEATH_GIVEUP_COUNT)
@@ -2414,9 +2673,18 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
         if (objectiveLeg && questId && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE)
             RecordProblem(bot, state, questId, PROBLEM_STEP_KILLS_BOT, detail);
         FailStep(bot, state, questId, PROBLEM_STEP_KILLS_BOT, detail);
-        return;
+        return true;
     }
+    return false;
+}
 
+// The interaction clock, the hazard count, an untaken ride's drop row.
+bool BotQuestMgr::TickInteractWatchdog(QuestTick& tick)
+{
+    Player* const bot = tick.Bot;
+    State& state = tick.BotState;
+    uint32 const now = tick.Now;
+    BotGuideStep const& step = *tick.Step;
     // Watchdog: a step that cannot be executed (unsupported objective, missing
     // NPC, client scene, ...) must not stall the whole route. This is checked
     // *before* hazard avoidance: resting the step budget on every hazard would
@@ -2427,7 +2695,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
     // `StepInteractionTimeout` (all of it tunable at runtime, `.reload config`, in seconds), read here and
     // by the phase hand-over's log. The walk to the step's target is charged to
     // the travel clock below instead.
-    uint32 const travelTimeout = ConfigSecondsToMs(sBotConfig->Questing.TravelTimeout);
+    tick.TravelTimeout = ConfigSecondsToMs(sBotConfig->Questing.TravelTimeout);
     uint32 const timeout = StepInteractionTimeout(bot, step);
 
     // The interaction clock of the step's two budgets (see State::BudgetPhase):
@@ -2441,7 +2709,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
     if (state.Phase == State::BudgetPhase::Interact && state.BudgetStartedMs && interactCharged > timeout)
     {
         AbandonSpentStep(bot, state, step, timeout, /*travel*/ false);
-        return;
+        return true;
     }
 
     // A step that repeatedly drives the bot into a ground hazard is not going
@@ -2451,7 +2719,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
         GuideEv("step", "skipped", bot, state).Str("guide", state.Route->Key).UInt("zygor_step", step.Order).Str("action", ActionName(step.Action))
             .Str("kind", "ground_hazard").Emit();
         Advance(bot, state);
-        return;
+        return true;
     }
 
     // A `|notravel` row whose quest's nearest earlier row is a ride (`|invehicle`, or a click on a spellclick
@@ -2464,9 +2732,16 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
         BOT_QUEST_DIAG(bot, state, "`|notravel` row is the drop point of a ride the bot did not take; passing it without travel");
         state.EvDoneWhy = "ride_drop_not_seated";
         Advance(bot, state);
-        return;
+        return true;
     }
+    return false;
+}
 
+// Ground hazard avoidance.
+bool BotQuestMgr::TickHazards(QuestTick& tick)
+{
+    Player* const bot = tick.Bot;
+    State& state = tick.BotState;
     // Ground hazards (standing fires, etc.) take precedence over the current
     // step, and over a cast in flight: a channelled quest item
     // or hearthstone (up to 10 s) must not keep the bot standing in the effect, so
@@ -2475,25 +2750,34 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
     if (AvoidHazards(bot, state))
     {
         state.RestExit = "hazard";
-        return;
+        return true;
     }
+    return false;
+}
 
+// A possessed unit, a held pull, a bobber, a cast in flight, the vendor's summon.
+bool BotQuestMgr::TickChannelHolds(QuestTick& tick)
+{
+    Player* const bot = tick.Bot;
+    State& state = tick.BotState;
+    uint32 const now = tick.Now;
+    BotGuideStep const& step = *tick.Step;
     // A Zygor `|petaction N` step is played with the unit the bot possesses (the Eye of Acherus for 12641):
     // the body stays, the unit flies to the step's point and fires its pet-bar slot. Ahead of the cast gate below:
     // the possession is the body's channel (51852 stays CURRENT_CHANNELED_SPELL while the Eye is possessed), which
     // that gate would wait out forever.
     if (DrivePossessedUnit(bot, state, step))
-        return;
+        return true;
 
     // A `click` whose use spell holds the bot in a channel it pulls out of by walking away: ahead of the cast gate
     // below, which would wait the channel out.
     if (WalkOutOfHeldPull(bot, state, step))
-        return;
+        return true;
 
     // A fishing cast's bobber splashes while its channel runs: ahead of the cast gate below, which would wait the
     // channel out and let the fish escape.
     if (UseSplashedBobber(bot, state, step))
-        return;
+        return true;
 
     // Otherwise a cast or channel in flight must not be disturbed by this
     // controller: a spell with the Movement interrupt flag - the hearthstone the
@@ -2514,10 +2798,10 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
         if (state.RestActive && state.Step == state.RestStep && !bot->IsInCombat() && restHeld)
         {
             state.RestHeldMs = now;
-            return;
+            return true;
         }
         state.RestExit = "casting";
-        return;
+        return true;
     }
     // The critical vendor trip's yak summon owns the bot until its vendor is seated or the trip ends: the target
     // layer's approach lane and the step's travel and action, which dismount a walking bot, wait for it.
@@ -2525,8 +2809,17 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
     {
         RefreshStepBudget(state, now);
         state.RestExit = "vendor visit";
-        return;
+        return true;
     }
+    return false;
+}
+
+// The step action's label and the self-buff keep-up.
+bool BotQuestMgr::TickSelfBuffKeepUp(QuestTick& tick)
+{
+    Player* const bot = tick.Bot;
+    State& state = tick.BotState;
+    BotGuideStep const& step = *tick.Step;
     state.RestExit = "step action";
 
     // The aura an earlier self-buff use row of this quest put up is kept up on the quest's later rows
@@ -2534,9 +2827,18 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
     if (KeepSelfBuffUp(bot, state, step))
     {
         state.RestExit = "self-buff keep-up";
-        return;
+        return true;
     }
+    return false;
+}
 
+// The retreat and the target layer.
+bool BotQuestMgr::TickFightLayer(QuestTick& tick)
+{
+    Player* const bot = tick.Bot;
+    State& state = tick.BotState;
+    uint32 const now = tick.Now;
+    BotGuideStep const& step = *tick.Step;
     // A fight that is going badly is broken off here, before any step action can
     // re-engage it: the bot walks out of the pack it cannot
     // beat, and comes back once it is out of the fight and back on its feet. A
@@ -2551,7 +2853,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
         && TargetHintKey(state, &step) != state.Layer.SituationStep;
     // A bot caught short of its vehicle on the approach lane runs for the seat instead.
     if (!state.Layer.Leaving && !grabAdvanced && !state.Layer.LaneRunForVehicle && RetreatFromFight(bot, state))
-        return;
+        return true;
 
     // The target layer owns every fight - the attackers, the party's, whatever stands in
     // the way and the step's own objectives (the step names them to it). The step action runs only
@@ -2562,8 +2864,17 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
     bool const layerHeld = RunTargetLayer(bot, state, &step);
     NoteLayerHold(bot, state, now, layerHeld && state.LayerFightOrRest);
     if (layerHeld)
-        return;
+        return true;
+    return false;
+}
 
+// A taxi flight a talk row's spell click started.
+bool BotQuestMgr::TickTaxiHold(QuestTick& tick)
+{
+    Player* const bot = tick.Bot;
+    State& state = tick.BotState;
+    uint32 const now = tick.Now;
+    BotGuideStep const& step = *tick.Step;
     // The taxi flight a `talk` row's spell click started (RideTaxiClick) carries the bot: the row holds, plans
     // no trip and spends no step budget until it lands, as a player sits the flight out.
     if (bot->IsInFlight() && !state.Trip.Mode && state.TaxiClickRoute == state.Route && state.TaxiClickStep == state.Step)
@@ -2575,12 +2886,27 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
         state.TaxiHoldLogged = true;
         RefreshStepBudget(state, now);
         state.RestExit = "taxi flight";
-        return;
+        return true;
     }
+    return false;
+}
 
-    BotPerf::Scope const perfStep(BotPerf::Id::QuestStepExec);
+// The step's entry diagnostic.
+bool BotQuestMgr::TickEnterStep(QuestTick& tick)
+{
+    Player* const bot = tick.Bot;
+    State& state = tick.BotState;
+    BotGuideStep const& step = *tick.Step;
     DiagEnterStep(bot, state, step);
+    return false;
+}
 
+// A controlled vehicle, a `use` row's vehicle, an `|invehicle` leg.
+bool BotQuestMgr::TickVehicleLegs(QuestTick& tick)
+{
+    Player* const bot = tick.Bot;
+    State& state = tick.BotState;
+    BotGuideStep const& step = *tick.Step;
     // Zygor's `|invehicle`: the guide expects a vehicle or a
     // client scene to carry the bot (`Begin the Mind Vision |invehicle`,
     // `Begin Flying to Suramar |invehicle`). The framework drives no vehicle and
@@ -2593,16 +2919,16 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
     // the bot to every later step: the bot drives it to the step's point - a player steers it -
     // and leaves it there, as a player clicks "leave vehicle" on arrival.
     if (!step.InVehicle && DriveControlledVehicle(bot, state, step))
-        return;
+        return true;
 
     // A `use` row whose spell is a spellclick vehicle's own (Horseman's Call 52362 of the Acherus Deathcharger
     // 28782 - the Alliance copy of 12687 has no `|invehicle` row before it) boards that vehicle first, as a player does.
     if (!step.InVehicle && step.Action == BotGuideAction::Use && !step.ItemId && step.SpellId && !bot->GetVehicle()
         && DriveVehicleLeg(bot, state, step, step.SpellId))
-        return;
+        return true;
     if (!step.InVehicle && step.Action == BotGuideAction::Use && !step.ItemId && bot->GetVehicle()
         && LeaveUncontrolledRide(bot, state, step.QuestId ? step.QuestId : state.CurrentQuest))
-        return;
+        return true;
 
     if (step.InVehicle)
     {
@@ -2612,7 +2938,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
         // seated and casts the vehicle's own spells at the quest's targets. Only a leg
         // with no such vehicle (a client scene) is skipped.
         if (DriveVehicleLeg(bot, state, step))
-            return;
+            return true;
 
         // A leg whose point has a spellclick vehicle spawned by it (the Havenshire horses 28605-28607 at
         // 12680's stable) is walked to when the bot is not there yet - a bot back from the graveyard found no horse in
@@ -2627,19 +2953,27 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
             {
                 StartStepTravel(bot, state, step);
                 if (UpdateTravelPlan(bot, state))
-                    return;
+                    return true;
                 BOT_QUEST_DIAG(bot, state, "walking to the `|invehicle` leg's point: its spellclick vehicles are spawned there",
                     std::to_string(uint32(bot->GetDistance(x, y, z))) + " yd away");
                 MoveToArriving(bot, state, x, y, z, BOT_ARRIVE_RANGE, /*allowFly*/ false);
-                return;
+                return true;
             }
         }
 
         BOT_QUEST_DIAG(bot, state, "guide marks this leg `|invehicle`: a vehicle/scene the framework cannot drive, skipping");
         Advance(bot, state);
-        return;
+        return true;
     }
+    return false;
+}
 
+// The step's `|only if` and `|future`.
+bool BotQuestMgr::TickStepConditions(QuestTick& tick)
+{
+    Player* const bot = tick.Bot;
+    State& state = tick.BotState;
+    BotGuideStep const& step = *tick.Step;
     // Zygor's `|only if` / `|future`, once per step entry. A false `only` expression skips
     // the step like the `|invehicle` leg above; an unknown atom counts as true (the step still runs).
     // `|future`: the step acts although its quest is not in the log (IsStepSatisfied reads HasFuture).
@@ -2661,22 +2995,30 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
                     uint32 const before = state.Step;
                     NextBoundRow(bot, state);
                     if (state.Step != before)
-                        return;
+                        return true;
                     uint32 first = 0, end = 0;
                     BoundGroupRange(state, state.Step, first, end);
                     while (state.Route && state.Step < end && state.Step < state.Route->Steps.size())
                         Advance(bot, state);
-                    return;
+                    return true;
                 }
                 Advance(bot, state);
-                return;
+                return true;
             }
         }
         if (step.HasFuture && step.QuestId && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_NONE && !bot->IsQuestRewarded(step.QuestId))
             BOT_QUEST_DIAG(bot, state, "cond future: quest not in log, acting anyway");
         BotGuideCondMaybeLogCounters();
     }
+    return false;
+}
 
+// A row of a quest given up as instance content.
+bool BotQuestMgr::TickInstanceContent(QuestTick& tick)
+{
+    Player* const bot = tick.Bot;
+    State& state = tick.BotState;
+    BotGuideStep const& step = *tick.Step;
     // A row of a quest this pass gave up as instance content plans no trip to its point: its own rows are passed as
     // a unit, and a quest-less row of the same guide step (the `collect` line of a dungeon boss's `kill`, the `talk`
     // beside its turn-in) is that quest's work too and is passed with it.
@@ -2686,14 +3028,14 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
             itr != state.GivenUpQuests.end() && itr->second.Reason == PROBLEM_INSTANCE_CONTENT)
         {
             AdvancePastQuest(bot, state, step.QuestId, "given_up");
-            return;
+            return true;
         }
         if (!state.GivenUpQuests.count(step.QuestId))
             if (uint32 const instanceMap = RowInstanceMap(bot, state.Route, state.Step))
             {
                 GiveUpInstanceContent(bot, state, step.QuestId, instanceMap, "row_target");
                 AdvancePastQuest(bot, state, step.QuestId, "given_up");
-                return;
+                return true;
             }
     }
     else if (IsInstanceContentSubRow(state))
@@ -2702,33 +3044,42 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
             .Str("kind", PROBLEM_INSTANCE_CONTENT).Emit();
         ScopedValue<char const*> const closeAs(state.EvAdvanceAs, "given_up");
         Advance(bot, state);
-        return;
+        return true;
     }
+    return false;
+}
 
+// The step's travel: exits, boarding, walk-in, the trip, a vendor visit.
+bool BotQuestMgr::TickStepTravel(QuestTick& tick)
+{
+    Player* const bot = tick.Bot;
+    State& state = tick.BotState;
+    uint32 const now = tick.Now;
+    BotGuideStep const& step = *tick.Step;
     // Start the routed trip to the step's travel target: the same place the
     // step-entry diagnostic above reports the guide point from. A cast in
     // progress (a hop's spell, a mount) must not be cancelled by the step's own
     // action (a walk, an attack) in the same tick.
     if (DriveTeleportObjectExit(bot, state))
-        return;
+        return true;
     // A target aboard a transport is reached by flying onto it, and left by flying off.
     if (DriveTransportBoard(bot, state, step))
-        return;
+        return true;
     if (RewindToWalkInChain(bot, state, step))
-        return;
+        return true;
     if (WalkInFirst(bot, state, step))
     {
         state.RestExit = "walk in";
-        return;
+        return true;
     }
     // The disguise the step (or an earlier row of its quest) waits for is put on before the walk, where the extra
     // action button is given: the walk to the point crosses what the disguise hides the bot from.
     if (step.QuestId && CastOverrideSpellForAura(bot, state, step))
-        return;
+        return true;
     StartStepTravel(bot, state, step);
 
     if (bot->HasUnitState(UNIT_STATE_CASTING))
-        return;
+        return true;
 
     // Between guide steps (and right after a turn-in, whose next tick lands
     // here) a friendly vendor near the route is visited when the bot has repair / sell work.
@@ -2756,7 +3107,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
         // The vendor trip (walk, walk-out, hearthstone) owns the bot: it spends no step budget.
         RefreshStepBudget(state, now);
         state.RestExit = "vendor visit";
-        return;
+        return true;
     }
 
     // A routed trip owns the bot's movement: the step's own action would walk the
@@ -2791,8 +3142,17 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
                 state.HasMoveTarget = false;
             }
     if (UpdateTravelPlan(bot, state))
-        return;
+        return true;
+    return false;
+}
 
+// Loot, a given-up quest, a done bound group, a target above the bot.
+bool BotQuestMgr::TickStepGates(QuestTick& tick)
+{
+    Player* const bot = tick.Bot;
+    State& state = tick.BotState;
+    BotGuideStep const& step = *tick.Step;
+    bool const objectiveLeg = tick.ObjectiveLeg;
     // Whatever landed the killing blow, its corpse is looted here: a `collect`
     // step kills the drop source of its item objective just like a `kill` step.
     LootKilledTarget(bot, state);
@@ -2802,7 +3162,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
     if (step.QuestId && state.GivenUpQuests.count(step.QuestId))
     {
         AdvancePastQuest(bot, state, step.QuestId);
-        return;
+        return true;
     }
 
     // A bound row is done by its step's complete condition (or a finished quest) and
@@ -2810,7 +3170,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
     if (step.Bound && IsBoundStepDone(bot, step) && !IsBoardingVehicleLeg(bot, state, step))
     {
         AdvancePastBoundGroup(bot, state);
-        return;
+        return true;
     }
 
     // A step whose *targets* the core resolves above this bot is refused here,
@@ -2821,12 +3181,21 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
     // per-step answer is the only place the *fight* can be judged before it
     // happens.
     if (objectiveLeg && RefuseTargetAboveBot(bot, state, step))
-        return;
+        return true;
+    return false;
+}
 
+// The interaction phase, the jump hold, the scripted event.
+bool BotQuestMgr::TickInteractPhase(QuestTick& tick)
+{
+    Player* const bot = tick.Bot;
+    State& state = tick.BotState;
+    uint32 const now = tick.Now;
+    BotGuideStep const& step = *tick.Step;
     // The index the travel-clock check after the action belongs to: every cursor
     // move (`Advance`, a rewind, a guide transition) restarts the step's clocks,
     // so a step the action already moved past cannot be abandoned by the check.
-    uint32 const stepIndex = state.Step;
+    tick.StepIndex = state.Step;
 
     // The tick's action decides the step's phase: this call
     // says "the bot is in position, so the interaction clock runs", and the walk
@@ -2854,16 +3223,22 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
                 .Int("timeline", int32(bot->m_activePlayerData->UiChromieTimeExpansionID)).Emit();
         }
         state.RestExit = "jump hold";
-        return;
+        return true;
     }
 
     // A scripted-event step is started and held by its executor; the switch below is its act phase.
     if (step.HasScriptedEvent() && DoScriptedEvent(bot, state, step))
-        return;
+        return true;
+    return false;
+}
 
+// A talk/target line naming several ids acts on the nearest.
+bool BotQuestMgr::TickNarrowTarget(QuestTick& tick)
+{
+    Player* const bot = tick.Bot;
+    BotGuideStep const& step = *tick.Step;
     // A talk/target line naming several `##ids` acts on the nearest living one of them.
-    BotGuideStep narrowedStep;
-    BotGuideStep const* actStep = &step;
+    tick.ActStep = &step;
     if ((step.Action == BotGuideAction::Talk || step.Action == BotGuideAction::Target) && step.TargetIds.size() > 1)
     {
         Creature* nearest = nullptr;
@@ -2871,15 +3246,22 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
             if (c)
                 if (!nearest || bot->GetDistance(c) < bot->GetDistance(nearest))
                     nearest = c;
-        narrowedStep = step;
+        BotGuideStep& narrowedStep = tick.NarrowedStep.emplace(step);
         narrowedStep.TargetIds.clear();
         if (nearest)
             narrowedStep.NpcId = nearest->GetEntry();
-        actStep = &narrowedStep;
+        tick.ActStep = &narrowedStep;
     }
+    return false;
+}
 
+// The step's action, timed by its QuestAct timer.
+bool BotQuestMgr::TickStepAction(QuestTick& tick)
+{
+    Player* const bot = tick.Bot;
+    State& state = tick.BotState;
     {
-    BotGuideStep const& step = *actStep;
+    BotGuideStep const& step = *tick.ActStep;
     BotPerf::Id actTimer = BotPerf::Id::QuestActOther;
     switch (step.Action)
     {
@@ -3045,7 +3427,14 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
     }
     }
     state.BoundGuard = false;
+    return false;
+}
 
+// The travel clock, checked after the action.
+bool BotQuestMgr::TickTravelClock(QuestTick& tick)
+{
+    Player* const bot = tick.Bot;
+    State& state = tick.BotState;
     // The travel clock of the step's two budgets, checked
     // *after* the action: only the action knows whether the walk this tick asked
     // for is the one that arrived, and a bot that arrives on the tick its walk
@@ -3068,13 +3457,15 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
     uint32 const travelCharged = state.ChargedMs(State::BudgetPhase::Travel, getMSTime());
 
     if (state.Phase == State::BudgetPhase::Travel && state.BudgetStartedMs
-        && state.Step == stepIndex && state.Route && state.Step < state.Route->Steps.size()
-        && travelCharged > travelTimeout)
+        && state.Step == tick.StepIndex && state.Route && state.Step < state.Route->Steps.size()
+        && travelCharged > tick.TravelTimeout)
     {
-        AbandonSpentStep(bot, state, state.Route->Steps[state.Step], travelTimeout, /*travel*/ true);
-        return;
+        AbandonSpentStep(bot, state, state.Route->Steps[state.Step], tick.TravelTimeout, /*travel*/ true);
+        return true;
     }
+    return false;
 }
+
 
 BotQuestMgr::State* BotQuestMgr::FindState(ObjectGuid guid) const
 {
