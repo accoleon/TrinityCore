@@ -96,6 +96,8 @@ namespace
 
 bool BotDungeonMgr::IsCrossing(Player* bot) const
 {
+    if (!_navHopsCount.load(std::memory_order_relaxed))
+        return false;
     std::lock_guard<std::recursive_mutex> navLock(_navMutex);
     return bot && _navHops.find(bot->GetGUID()) != _navHops.end();
 }
@@ -320,6 +322,7 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
                     .Str("result", "released").Str("why", release).Str("reason", reason ? reason : "").Real("to_mouth", toMouth)
                     .Real("start_z", a.StartZ).Real("target_x", tx).Real("target_y", ty).Real("target_z", tz).Emit();
                 _navApproach.erase(held);
+                _navApproachCount.store(_navApproach.size(), std::memory_order_relaxed);
                 return false;
             }
         }
@@ -344,6 +347,7 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
                     .UInt("stuck_ms", getMSTimeDiff(a.MouthGainMs, now)).Real("x", bx).Real("y", by).Real("z", bz).Emit();
                 _navLinkCooldown[bot->GetGUID()][a.LinkId] = now + BOT_DUNGEON_NAV_REFUSED_COOLDOWN_MS;
                 _navApproach.erase(held);
+                _navApproachCount.store(_navApproach.size(), std::memory_order_relaxed);
                 return false;
             }
         }
@@ -377,6 +381,7 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
         else if (toMouth > a.Radius && !useLink)
             _navLinkCooldown[bot->GetGUID()][a.LinkId] = now + cooldownMs;
         _navApproach.erase(held);
+        _navApproachCount.store(_navApproach.size(), std::memory_order_relaxed);
         return false;
     }
 
@@ -583,6 +588,7 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
             ai->ClaimSpot(approach.Px, approach.Py);
     }
     _navApproach[bot->GetGUID()] = approach;
+    _navApproachCount.store(_navApproach.size(), std::memory_order_relaxed);
 
     BotEvent("Travel", "navlink", "approach").Bot(bot).Str("via", "dungeon").UInt("link", best->Id).Str("kind", best->Kind)
         .Str("result", "walking").Str("reason", reason ? reason : "")
@@ -860,6 +866,7 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
                             .Str("result", "refused").Str("reason", reason ? reason : "")
                             .Real("to_mouth", bot->GetExactDist(held->second.Nx, held->second.Ny, held->second.Nz)).Emit();
                         _navApproach.erase(held);
+                        _navApproachCount.store(_navApproach.size(), std::memory_order_relaxed);
                     }
                     return false;
                 }
@@ -903,6 +910,7 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
     hop.Ny = nearY;
     hop.Nz = nearZ;
     _navHops[bot->GetGUID()] = hop;
+    _navHopsCount.store(_navHops.size(), std::memory_order_relaxed);
 
     // A near-mouth approach that led here ends with the hop.
     if (auto const held = _navApproach.find(bot->GetGUID()); held != _navApproach.end())
@@ -911,6 +919,7 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
             .Str("result", held->second.LinkId == chosen->Id ? "crossing" : "crossing_other").Str("reason", reason ? reason : "")
             .Real("to_mouth", bot->GetExactDist(held->second.Nx, held->second.Ny, held->second.Nz)).Emit();
         _navApproach.erase(held);
+        _navApproachCount.store(_navApproach.size(), std::memory_order_relaxed);
     }
 
     {
@@ -948,6 +957,8 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
 
 bool BotDungeonMgr::UpdateCross(Player* bot, uint32 now, bool movementOverridden, Run const& run)
 {
+    if (!_navHopsCount.load(std::memory_order_relaxed))
+        return false;
     std::lock_guard<std::recursive_mutex> navLock(_navMutex);
     std::map<ObjectGuid, NavHop>::iterator const it = _navHops.find(bot->GetGUID());
     if (it == _navHops.end())
@@ -989,6 +1000,7 @@ bool BotDungeonMgr::UpdateCross(Player* bot, uint32 now, bool movementOverridden
                 movementOverridden ? "hazard" : "wipe", bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
         }
         _navHops.erase(it);
+        _navHopsCount.store(_navHops.size(), std::memory_order_relaxed);
         return false;
     }
 
@@ -1005,12 +1017,14 @@ bool BotDungeonMgr::UpdateCross(Player* bot, uint32 now, bool movementOverridden
         {
             crossRow("crossed").Real("distance", distance).Emit();
             _navHops.erase(it);
+            _navHopsCount.store(_navHops.size(), std::memory_order_relaxed);
             return true;
         }
         if (now >= hop.UntilMs)
         {
             crossRow("timed_out").Real("distance", distance).UInt("after_s", BOT_DUNGEON_NAV_USE_DEADLINE_MS / 1000).Emit();
             _navHops.erase(it);
+            _navHopsCount.store(_navHops.size(), std::memory_order_relaxed);
             return true;
         }
         if (hop.Used || bot->IsBeingTeleported() || (hop.NextTryMs && now < hop.NextTryMs))
@@ -1063,6 +1077,7 @@ bool BotDungeonMgr::UpdateCross(Player* bot, uint32 now, bool movementOverridden
                 bot->GetName(), hop.LinkId, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), hop.Fx, hop.Fy, hop.Fz,
                 getMSTimeDiff(hop.StartMs, now) / 1000.0f);
         _navHops.erase(it);
+        _navHopsCount.store(_navHops.size(), std::memory_order_relaxed);
         return true;
     }
 
@@ -1073,6 +1088,7 @@ bool BotDungeonMgr::UpdateCross(Player* bot, uint32 now, bool movementOverridden
             TC_LOG_INFO("bots", "Bot '{}' swim link {} timed out at ({:.1f}, {:.1f}, {:.1f}), {:.1f} yd short",
                 bot->GetName(), hop.LinkId, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), distance);
         _navHops.erase(it);
+        _navHopsCount.store(_navHops.size(), std::memory_order_relaxed);
         return true;
     }
 

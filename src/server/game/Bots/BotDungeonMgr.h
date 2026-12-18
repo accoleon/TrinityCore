@@ -2057,6 +2057,9 @@ private:
     /// The nav-link hops in flight, by bot guid, and each bot's per-(bot, link)
     /// cooldown (link id -> the ms it may next be used). Both erased in `StopBot`.
     std::map<ObjectGuid, NavHop> _navHops;   // bot-state: teardown BotDungeonMgr::ClearNavState
+    /// `_navHops.size()`, stored under `_navMutex` after every insert and erase: zero lets IsCrossing and UpdateCross
+    /// answer without the lock. A bot's hop is written on its own map thread, so that thread never reads a stale zero for it.
+    std::atomic<size_t> _navHopsCount{ 0 };
     std::map<ObjectGuid, std::map<uint32, uint32>> _navLinkCooldown;   // bot-state: teardown BotDungeonMgr::ClearNavState
     /// When each bot last asked the pathfinder from a link mouth, so the
     /// re-probe cadence is per bot. Erased with the rest of its state.
@@ -2090,6 +2093,8 @@ private:
         uint32 MouthGainMs = 0;
     };
     std::map<ObjectGuid, NavApproach> _navApproach;   // bot-state: teardown BotDungeonMgr::ClearNavState
+    /// `_navApproach.size()`, kept like `_navHopsCount`: zero lets DropNavApproach and ReleaseChaseApproach answer without the lock.
+    std::atomic<size_t> _navApproachCount{ 0 };
     std::map<ObjectGuid, uint32> _navApproachProbeMs;   // bot-state: teardown BotDungeonMgr::ClearNavState
     /// Per-bot stall sample for the dead-end probe (Phase 2b): where the bot last
     /// stood and when it last moved more than a yard. Erased with the rest.

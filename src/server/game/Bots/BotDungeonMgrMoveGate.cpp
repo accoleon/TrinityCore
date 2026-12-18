@@ -412,6 +412,8 @@ Creature* BotDungeonMgr::FollowNextTarget(Player* member) const
 
 bool BotDungeonMgr::ReleaseChaseApproach(Player* bot, char const* why)
 {
+    if (!_navApproachCount.load(std::memory_order_relaxed))
+        return false;
     std::lock_guard<std::recursive_mutex> navLock(_navMutex);
     auto const held = bot ? _navApproach.find(bot->GetGUID()) : _navApproach.end();
     if (held == _navApproach.end() || held->second.TargetGuid.IsEmpty())
@@ -421,11 +423,14 @@ bool BotDungeonMgr::ReleaseChaseApproach(Player* bot, char const* why)
         .Real("to_mouth", bot->GetExactDist(held->second.Nx, held->second.Ny, held->second.Nz))
         .UInt("target_guid", held->second.TargetGuid.GetCounter()).Emit();
     _navApproach.erase(held);
+    _navApproachCount.store(_navApproach.size(), std::memory_order_relaxed);
     return true;
 }
 
 bool BotDungeonMgr::DropNavApproach(Player* bot, char const* why)
 {
+    if (!_navApproachCount.load(std::memory_order_relaxed))
+        return false;
     std::lock_guard<std::recursive_mutex> navLock(_navMutex);
     auto const held = bot ? _navApproach.find(bot->GetGUID()) : _navApproach.end();
     if (held == _navApproach.end())
@@ -434,6 +439,7 @@ bool BotDungeonMgr::DropNavApproach(Player* bot, char const* why)
         .Str("result", "released").Str("why", why).Real("to_mouth", bot->GetExactDist(held->second.Nx, held->second.Ny, held->second.Nz))
         .Real("start_z", held->second.StartZ).Emit();
     _navApproach.erase(held);
+    _navApproachCount.store(_navApproach.size(), std::memory_order_relaxed);
     return true;
 }
 

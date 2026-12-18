@@ -1195,9 +1195,11 @@ void BotDungeonMgr::ClearNavState(ObjectGuid guid)
     // it, so the bot would never follow again in any later instance, and
     // `TryNavLinkCross` would refuse it "one hop at a time" for ever.
     _navHops.erase(guid);
+    _navHopsCount.store(_navHops.size(), std::memory_order_relaxed);
     _navLinkCooldown.erase(guid);
     _navProbeMs.erase(guid);
     _navApproach.erase(guid);
+    _navApproachCount.store(_navApproach.size(), std::memory_order_relaxed);
     _navApproachProbeMs.erase(guid);
     _navStall.erase(guid);
 }
