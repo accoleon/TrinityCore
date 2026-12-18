@@ -120,6 +120,12 @@ namespace BotPerf
         EncounterTankSwap,      // BotAI::UpdateEncounterTankSwap
         EncounterMarks,         // BotAI::UpdateEncounterMarks
         AIInstanceTick,         // count only: one BotAI::UpdateAI tick that took the in-instance branch (the per-tick denominator for the encounter counts)
+        LfgBotPasses,           // BotLfgMgr::WorldTick's per-bot UpdateBot loop (world thread)
+        LfgJanitor,             // BotLfgMgr::UpdateFinderJanitor (world thread)
+        LfgHandshakes,          // BotLfgMgr::WorldTick's per-bot UpdateBotHandshakes loop (world thread)
+        LfgHumanQueues,         // BotLfgMgr::UpdateHumanQueues (world thread)
+        LfgQueueParty,          // BotLfgMgr::QueueParty, the all-bot party fill (world thread); acted = past its attempt throttle
+        LfgQueuePartyFor,       // BotLfgMgr::QueuePartyFor, one dungeon's candidate scan and fill (world thread)
         COUNT
     };
 

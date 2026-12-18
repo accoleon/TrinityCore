@@ -119,6 +119,12 @@ char const* Name(Id id)
         case Id::EncounterTankSwap:     return "encounter_tank_swap";
         case Id::EncounterMarks:        return "encounter_marks";
         case Id::AIInstanceTick:        return "ai_instance_tick";
+        case Id::LfgBotPasses:          return "lfg_bot_passes";
+        case Id::LfgJanitor:            return "lfg_janitor";
+        case Id::LfgHandshakes:         return "lfg_handshakes";
+        case Id::LfgHumanQueues:        return "lfg_human_queues";
+        case Id::LfgQueueParty:         return "lfg_queue_party";
+        case Id::LfgQueuePartyFor:      return "lfg_queue_party_for";
         case Id::COUNT:                 break;
     }
     return "unknown";

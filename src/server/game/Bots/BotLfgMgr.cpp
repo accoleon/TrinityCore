@@ -1263,12 +1263,18 @@ void BotLfgMgr::WorldTick(std::vector<Player*> const& bots)
     if (!bots.empty() && !_savedSeatsLoaded)
         LoadSavedSeats();
 
-    for (Player* bot : bots)
-        UpdateBot(bot);
+    {
+        BotPerf::Scope const perfPasses(BotPerf::Id::LfgBotPasses);
+        for (Player* bot : bots)
+            UpdateBot(bot);
+    }
 
     // The finder's own stale records are cleaned whichever way the queueing half
     // is configured (see `UpdateFinderJanitor`).
-    UpdateFinderJanitor();
+    {
+        BotPerf::Scope const perfJanitor(BotPerf::Id::LfgJanitor);
+        UpdateFinderJanitor();
+    }
 
     bool const dungeonEnabled = sConfigMgr->GetBoolDefault("Bot.Dungeon.Enabled", false);
     bool const raidEnabled = sConfigMgr->GetBoolDefault("Bot.Raid.Enabled", false);
@@ -1276,12 +1282,18 @@ void BotLfgMgr::WorldTick(std::vector<Player*> const& bots)
         return;
 
     // A raiding bot's role check and proposal are answered here too, so the raid queue works with the dungeon half off.
-    for (Player* bot : bots)
-        UpdateBotHandshakes(bot);
+    {
+        BotPerf::Scope const perfHandshakes(BotPerf::Id::LfgHandshakes);
+        for (Player* bot : bots)
+            UpdateBotHandshakes(bot);
+    }
 
     // The human half runs whichever way QueueWithoutPlayer is set.
     if (dungeonEnabled)
+    {
+        BotPerf::Scope const perfHuman(BotPerf::Id::LfgHumanQueues);
         UpdateHumanQueues();
+    }
 
     if (bots.empty())
         return;
@@ -2602,9 +2614,11 @@ namespace
 
 void BotLfgMgr::QueueParty()
 {
+    BotPerf::Scope const perfScope(BotPerf::Id::LfgQueueParty);
     uint32 const now = getMSTime();
     if (_nextQueueAttemptMs && now < _nextQueueAttemptMs)
         return;
+    BotPerf::CountActed(BotPerf::Id::LfgQueueParty);
 
     _nextQueueAttemptMs = now + BOT_LFG_QUEUE_ATTEMPT_INTERVAL_MS;
 
@@ -2868,6 +2882,7 @@ void BotLfgMgr::EmitCandidate(Player* bot, uint32 dungeonId, char const* verdict
 
 void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now, bool oneGroupPerAttempt, QueuePool pool)
 {
+    BotPerf::Scope const perfScope(BotPerf::Id::LfgQueuePartyFor);
     bool const raidPool = pool == QueuePool::Raiding;
     // Parties kept queued at once for this dungeon: the quota scales the
     // party size and the role slots, the finder forms the groups. With
