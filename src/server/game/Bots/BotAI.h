@@ -1822,6 +1822,9 @@ private:
     /// The victim hold the ordered spot was chosen under.
     float _hazardHoldLimit = 0.0f;
     bool _hazardAvoidActive = false;
+    /// The bot may still hold a run place in `BotInstanceRegistry` (or nav state with it): `BotDungeonMgr::UpdateBot`
+    /// keeps it; true at login so the first tick outside a run gives up whatever a previous session left.
+    bool _dungeonMayHoldRunPlace = true;
     /// The liquid step-out episode (UpdateLiquidHazard).
     bool _liquidActive = false;
     uint32 _liquidStartMs = 0;

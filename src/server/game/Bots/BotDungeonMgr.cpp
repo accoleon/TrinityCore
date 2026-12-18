@@ -43,6 +43,7 @@
 #include "BotRotationMgr.h"
 #include "BotTravelMgr.h"
 #include "BotMgr.h"
+#include "GameTime.h"
 #include "DB2Structure.h"
 #include "ObjectMgr.h"
 #include "WorldStateMgr.h"
@@ -1686,7 +1687,7 @@ bool BotDungeonMgr::ConjureOwnsMovement(Player* bot) const
     return bot->HasSpell(BotIds::CONJURE_REFRESHMENT_SPELL) || bot->HasSpell(BotIds::CREATE_SOULWELL_SPELL);
 }
 
-void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverridden)
+void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverridden, bool& mayHoldRunPlace)
 {
     BotPerf::Scope const perfScope(BotPerf::Id::DungeonUpdateBot);
     if (!bot || !bot->IsInWorld())
@@ -1694,14 +1695,23 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
 
     Group* const group = bot->GetGroup();
 
-    if (!BotPerf::Timed(BotPerf::Id::DungeonDrivingCheck, [&] { return IsDrivingRun(bot); }) || !group)
+    // `IsDrivingRun` is false for a bot with no group, so the group is tested first.
+    if (!group || !BotPerf::Timed(BotPerf::Id::DungeonDrivingCheck, [&] { return IsDrivingRun(bot); }))
     {
         // Not in a run any more (or the layer is off): give up the bot's place.
         // The run's summary line is written when the last member has left.
+        // A place (and the nav state that goes with one) is only ever made by this bot's own run path below
+        // (`EnsureRun`) or moved with its group's run while it holds one, so once the registry holds none for it
+        // there is nothing to give up until the run path is taken again.
+        if (!mayHoldRunPlace)
+            return;
         BotPerf::Scope const leaveScope(BotPerf::Id::DungeonLeaveRun);
         BotInstanceController::LeaveRun(bot->GetGUID(), bot);
+        mayHoldRunPlace = sBotMgr->GetInstanceRegistry().CountBot(bot->GetGUID()) != 0;
         return;
     }
+
+    mayHoldRunPlace = true;
 
     uint32 const now = getMSTime();
     // The instance's controller holds the run; its lock is held for the rest of this tick, so the per-bot steps
@@ -1841,13 +1851,16 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
         }
     }
 
-    if (UpdateConjure(bot, run, now, movementOverridden))
+    if (BotPerf::Timed(BotPerf::Id::DungeonConjure, [&] { return UpdateConjure(bot, run, now, movementOverridden); }))
         return;
 
     // The cohesion row is written before the puller acts, so a gate use or a pull in this tick reads
     // after the shape it was decided on (the leash's own end below takes the whole tick: the run has been left and
     // `run` must not be touched again).
-    LogPartyCohesion(bot, run, now);
+    {
+        BotPerf::Scope const cohesionScope(BotPerf::Id::DungeonCohesion);
+        LogPartyCohesion(bot, run, now);
+    }
     tailScope.Stop();
 
     if (run.Tank == bot->GetGUID())
@@ -2876,7 +2889,11 @@ void BotDungeonMgr::UpdatePack(Player* bot, Run& run, uint32 now)
     // belong in the book exactly the same. Crediting from the book rather than
     // from `run.Pack` counts a boss the assist picked up.
     ScanKillBook(bot, run, now);
+    // The book is the run's: every member ticks it, and the members of one instance tick in turn inside the same
+    // map update, so it is credited once per world tick (the game time stamps the tick).
+    if (uint32 const tickMs = GameTime::GetGameTimeMS(); run.BookCreditTickMs != tickMs || !tickMs)
     {
+        run.BookCreditTickMs = tickMs;
         BotPerf::Scope const creditScope(BotPerf::Id::DungeonCreditKillBook);
         CreditKillBook(bot, run);
     }
@@ -6692,8 +6709,6 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
             continue;
         }
 
-        std::vector<ObjectGuid> pack = packOf(creature);
-
         // The density gate: the one pass-over decision both
         // pull paths ask. It replaces the room skip above, because the room skip
         // was a property of the room that never became false - the party could
@@ -6751,6 +6766,10 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
             }
             continue;
         }
+
+        // The head's pack (line-of-sight tests over the pool round it) is built only for a candidate that passed the
+        // refusal tests and the reach test above: none of them reads it.
+        std::vector<ObjectGuid> pack = packOf(creature);
 
         // A group the path passes is pulled first - it is the one the
         // party meets first. Its own path is asked the same question, a bounded

@@ -103,7 +103,11 @@ public:
     ///        bot's movement this tick (`BotAI::_hazardAvoidActive`): the pull
     ///        still counts and logs, only its chase stands down - a mechanic
     ///        always outranks the march.
-    void UpdateBot(Player* bot, uint32 diff, bool movementOverridden);
+    /// @param mayHoldRunPlace the caller's per-bot flag: true while the bot may still hold a place in a run (or the
+    ///        nav state that goes with one). A bot outside a run gives its place up once and the flag drops to false
+    ///        when the registry holds no place for it; while it stays false the outside-a-run tick touches no lock.
+    ///        Taking the run's path sets it again.
+    void UpdateBot(Player* bot, uint32 diff, bool movementOverridden, bool& mayHoldRunPlace);
 
     /// Forget a bot (it logged out): its membership and its alive flag go with
     /// it, so the run stops counting a bot that is gone.
@@ -604,6 +608,7 @@ private:
         /// `BOT_DUNGEON_LOOT_INTERVAL_MS`). Both are per *run*, so a five-member
         /// party scans and loots once a second, not five times a tick.
         uint32 BookScanMs = 0;
+        uint32 BookCreditTickMs = 0;   // the game time of the world tick the kill book was last credited in
         uint32 LootScanMs = 0;
         bool PackClearedLogged = false;
         uint32 PackClearedMs = 0;

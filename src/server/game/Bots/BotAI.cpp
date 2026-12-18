@@ -854,7 +854,7 @@ void BotAI::UpdateAI(uint32 diff)
     if (!me->IsAlive())
     {
         BotCastSiteScope const castSite(BotCastSite::Dungeon);
-        sBotDungeonMgr->UpdateBot(me, diff, true);
+        sBotDungeonMgr->UpdateBot(me, diff, true, _dungeonMayHoldRunPlace);
     }
 
     // Corpse recovery is goal-independent: a dead/ghost bot must come back
@@ -1155,7 +1155,7 @@ void BotAI::UpdateAI(uint32 diff)
         // written when its last member has left. Inside the instance the run
         // controller is called below, after the party layer.
         BotCastSiteScope const castSite(BotCastSite::Dungeon);
-        sBotDungeonMgr->UpdateBot(me, diff, _hazardAvoidActive);
+        sBotDungeonMgr->UpdateBot(me, diff, _hazardAvoidActive, _dungeonMayHoldRunPlace);
     }
 
     // The Archaeology goal owns its own travel, survey, dig and solve.
@@ -1195,7 +1195,7 @@ void BotAI::UpdateAI(uint32 diff)
             {
                 // The target of an encounter's walk-out cast is not walked back into its victim's reach by the run's chase.
                 BotCastSiteScope const castSite(BotCastSite::Dungeon);
-                sBotDungeonMgr->UpdateBot(me, diff, _hazardAvoidActive || _encounterWalkOut);
+                sBotDungeonMgr->UpdateBot(me, diff, _hazardAvoidActive || _encounterWalkOut, _dungeonMayHoldRunPlace);
             }
 
             // The *strategy* owns the out-of-melee rule now.

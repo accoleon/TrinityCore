@@ -137,6 +137,8 @@ char const* Name(Id id)
         case Id::DungeonPack:           return "dungeon_pack";
         case Id::DungeonCreditKillBook: return "dungeon_credit_kill_book";
         case Id::DungeonTail:           return "dungeon_tail";
+        case Id::DungeonConjure:        return "dungeon_conjure";
+        case Id::DungeonCohesion:       return "dungeon_cohesion";
         case Id::DungeonPuller:         return "dungeon_puller";
         case Id::DungeonPickNextPack:   return "dungeon_pick_next_pack";
         case Id::COUNT:                 break;

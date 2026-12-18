@@ -138,6 +138,8 @@ namespace BotPerf
         DungeonPack,            // BotDungeonMgr::UpdatePack (the kill book scan, credit and loot, the pack's liveness)
         DungeonCreditKillBook,  // BotDungeonMgr::CreditKillBook
         DungeonTail,            // BotDungeonMgr::UpdateBot after UpdatePack and before the puller: ending, shelter, entry quests, flask, conjure, cohesion
+        DungeonConjure,         // BotDungeonMgr::UpdateConjure (inside dungeon_tail)
+        DungeonCohesion,        // BotDungeonMgr::LogPartyCohesion (inside dungeon_tail)
         DungeonPuller,          // BotDungeonMgr::UpdatePuller (the tank's tick)
         DungeonPickNextPack,    // BotDungeonMgr::PickNextPack, one call; acted = it returned a head
         COUNT
