@@ -442,7 +442,8 @@ bool BotAI::FaceHoldChaseAway(Unit const* target, float margin) const
     // `ChaseMovementGenerator::Update`'s floor: the range's minimum plus both hitboxes, or
     // CONTACT_DISTANCE for the bare chase. In the core's measure (`PositionOkay`'s `IsInDist`, the 3D
     // centre distance): a target on a ledge over the bot is outside the floor however close in 2D.
-    float const floor = chase->GetRange() ? chase->GetRange()->MinRange + me->GetCombatReach() + target->GetCombatReach()
+    Optional<ChaseRange> const& chaseRange = chase->GetRange();
+    float const floor = chaseRange ? chaseRange->MinRange + me->GetCombatReach() + target->GetCombatReach()
         : CONTACT_DISTANCE;
     return me->GetExactDist(target) < floor + margin;
 }
@@ -455,7 +456,8 @@ void BotAI::NoteActiveChaseSplit(Unit const* target, char const* where)
     ChaseMovementGenerator const* const chase = dynamic_cast<ChaseMovementGenerator const*>(motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE));
     if (!chase || chase->GetTarget() != target)
         return;
-    float const floor = chase->GetRange() ? chase->GetRange()->MinRange + me->GetCombatReach() + target->GetCombatReach()
+    Optional<ChaseRange> const& chaseRange = chase->GetRange();
+    float const floor = chaseRange ? chaseRange->MinRange + me->GetCombatReach() + target->GetCombatReach()
         : CONTACT_DISTANCE;
     NoteChaseFloorSplit(target, floor, 0.5f, where);
 }
@@ -510,7 +512,10 @@ void BotAI::BeginFaceHoldStrafe(Unit* target, char const* why)
     if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE)
         if (ChaseMovementGenerator const* const chase = dynamic_cast<ChaseMovementGenerator const*>(motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE)))
             if (chase->GetTarget() == target)
-                chaseFloor = chase->GetRange() ? chase->GetRange()->MinRange + me->GetCombatReach() + target->GetCombatReach() : CONTACT_DISTANCE;
+            {
+                Optional<ChaseRange> const& chaseRange = chase->GetRange();
+                chaseFloor = chaseRange ? chaseRange->MinRange + me->GetCombatReach() + target->GetCombatReach() : CONTACT_DISTANCE;
+            }
     if (_faceHold.RestoreTarget.IsEmpty())
         SaveFaceHoldChase();
     // A cast-time spell with the Movement interrupt flag that the bot cannot cast while moving is cancelled by
