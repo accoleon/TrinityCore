@@ -16,6 +16,7 @@
  */
 
 #include "BotDungeonMgr.h"
+#include "BotIds.h"
 #include "BotInstanceController.h"
 #include "BotPrePull.h"
 #include "BotEventLog.h"
@@ -823,16 +824,9 @@ namespace
         return "carried to the bot's own log only";
     }
 
-    /// Whether a player is a *real* player rather than another bot - the same
-    /// predicate `BotAI.cpp` keeps (`BotAI::IsRealPlayer` is file-local there):
-    /// bot sessions are flagged at login, so a session that is not flagged is a
-    /// person's. The run's search point and its march anchor both have to know,
-    /// because a human in the party stays the centre (the party never pulls away
-    /// from her).
-    bool IsRealPlayer(Player* player)
-    {
-        return player && player->GetSession() && !player->GetSession()->IsBotSession();
-    }
+    /// The run's search point and its march anchor both have to know a real player: a human in the party stays
+    /// the centre (the party never pulls away from her).
+    using BotIds::IsRealPlayer;
 
     /// Whether any member of `group` is a *real* player's session - the finder
     /// janitor's own question (`IsRealPlayer`). A run a human is in is hers to end
@@ -1688,7 +1682,7 @@ bool BotDungeonMgr::ConjureOwnsMovement(Player* bot) const
         || r.ConjurePlaced.count(bot->GetGUID()))
         return false;
 
-    return bot->HasSpell(190336) || bot->HasSpell(29893);
+    return bot->HasSpell(BotIds::CONJURE_REFRESHMENT_SPELL) || bot->HasSpell(BotIds::CREATE_SOULWELL_SPELL);
 }
 
 void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverridden)
@@ -1854,8 +1848,8 @@ namespace
 
     constexpr ConjureObject CONJURE_OBJECTS[] =
     {
-        { 233282, 113509, 190336, "Refreshment Table" },
-        { 303148, 5512,   29893,  "Soulwell" },
+        { 233282, 113509, BotIds::CONJURE_REFRESHMENT_SPELL, "Refreshment Table" },
+        { 303148, BotIds::HEALTHSTONE_ITEM, BotIds::CREATE_SOULWELL_SPELL, "Soulwell" },
     };
 
     constexpr uint32 CONJURE_TAKE_WALK_MS = 20000;  // a walk that never arrives is dropped

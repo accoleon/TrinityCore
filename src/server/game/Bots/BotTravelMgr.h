@@ -192,19 +192,11 @@ public:
     /// no route, the bot cannot pay, or the core refused the flight.
     bool BoardTaxi(Player* bot, uint32 sourceNode, uint32 destNode, std::string& summary);
 
-    /// How close the bot has to be to a portal to use it (yd): the rule the
-    /// client's own `HandleGameObjectUseOpcode` applies (`IsWithinDistInMap`).
-    static float PortalUseRange();
-
     /// World position of the *live* spawn of portal entry \a entry nearest the bot
     /// (a phase-filtered grid search), false when the grid holds none. The plan
     /// walks here rather than to the indexed world-DB row, because the row can sit
     /// beside the object the map actually holds.
     bool GetLivePortalPosition(Player* bot, uint32 entry, WorldLocation& pos) const;
-
-    /// How far the grid search for a portal's live spawn reaches (yd): the radius
-    /// within which the plan prefers the live gameobject over the indexed row.
-    static float PortalSearchRange();
 
     /// Horizontal (2D) distance from \a obj to \a pos. The portal walk and its use
     /// range are measured this way on purpose: a gameobject's world row can sit

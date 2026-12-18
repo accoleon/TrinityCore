@@ -19,6 +19,7 @@
 // plans, the router, transports, StartStepTravel, the quest-log sweep; and the shared helpers of BotQuestMgrInternal.h.
 
 #include "BotGuideCondition.h"
+#include "BotIds.h"
 #include "GitRevision.h"
 #include "BotQuestMgr.h"
 #include "BotMgr.h"
@@ -4107,23 +4108,6 @@ void BotQuestMgr::ClearTravelPlan(State& state)
     sBotTravelMgr->ClearTrip(state.Trip, host);
 }
 
-// The plan reached its end. A plan for the current step is what the step asked
-// for, so the cursor moves on; a plan for the *route's* map ends a trip, not a
-// step, so it just goes away - the route travel re-checks the bot's map on the
-// next tick and takes over when it is there.
-bool BotQuestMgr::FinishTravelPlan(Player* bot, State& state)
-{
-    bool const forRoute = state.Trip.ForRoute;
-    ClearTravelPlan(state);
-    state.HasMoveTarget = false;
-
-    if (forRoute)
-        return false;
-
-    Advance(bot, state);
-    return true;
-}
-
 bool BotQuestMgr::UpdateTravelPlan(Player* bot, State& state)
 {
     TravelHost host(*this, bot, state);
@@ -4349,8 +4333,6 @@ void BotQuestMgr::CollectRouterParityTargets(std::vector<BotRouter::ParityTarget
 
 bool BotQuestMgr::HearthForNoRoute(Player* bot, State& state, WorldLocation const& dest)
 {
-    constexpr uint32 HEARTHSTONE_ITEM = 6948;
-    constexpr uint32 HEARTHSTONE_SPELL = 8690;
     constexpr float HOME_MIN_YD = 100.0f;           // a homebind beside the bot leaves it where it is
     if (!bot || !state.Route || (state.NoRouteHearthStep == state.Step && state.NoRouteHearthRoute == state.Route))
         return false;
@@ -4359,8 +4341,8 @@ bool BotQuestMgr::HearthForNoRoute(Player* bot, State& state, WorldLocation cons
     WorldLocation const& home = bot->m_homebind;
     if (home.GetMapId() == bot->GetMapId() && bot->GetExactDist2d(home) < HOME_MIN_YD)
         return false;
-    Item* stone = bot->GetItemByEntry(HEARTHSTONE_ITEM);
-    SpellInfo const* hearth = sSpellMgr->GetSpellInfo(HEARTHSTONE_SPELL, DIFFICULTY_NONE);
+    Item* stone = bot->GetItemByEntry(BotIds::HEARTHSTONE_ITEM);
+    SpellInfo const* hearth = sSpellMgr->GetSpellInfo(BotIds::HEARTHSTONE_SPELL, DIFFICULTY_NONE);
     char const* skip = "";
     if (!stone || !hearth)
         skip = "no_item";
@@ -4389,7 +4371,7 @@ bool BotQuestMgr::HearthForNoRoute(Player* bot, State& state, WorldLocation cons
             bot->RemoveAurasByType(SPELL_AURA_MOUNTED);
         bot->GetMotionMaster()->Clear(MOTION_SLOT_ACTIVE);
         bot->StopMoving();
-        result = bot->CastSpell(bot, HEARTHSTONE_SPELL, CastSpellExtraArgs(TRIGGERED_NONE).SetCastItem(stone));
+        result = bot->CastSpell(bot, BotIds::HEARTHSTONE_SPELL, CastSpellExtraArgs(TRIGGERED_NONE).SetCastItem(stone));
         if (result != SPELL_CAST_OK)
             skip = "cast_failed";
     }

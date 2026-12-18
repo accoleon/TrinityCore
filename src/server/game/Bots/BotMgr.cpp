@@ -3310,11 +3310,6 @@ bool BotMgr::SetBotGoal(Player* bot, BotGoal goal, char const* by)
     return true;
 }
 
-uint32 BotMgr::GetBotRotationSpec(Player* bot) const
-{
-    return sBotRotationMgr->GetRotationSpec(bot);
-}
-
 bool BotMgr::SetBotRotationByName(std::string const& name, uint32 specId, std::string& error)
 {
     // Resolve the class so the spec can be validated against the bot's class.
@@ -3521,7 +3516,6 @@ void BotMgr::LoadBotProblems()
 {
     std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
     _botProblems.clear();
-    _closedProblems.clear();
 
     CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_PROBLEMS);
     if (PreparedQueryResult result = CharacterDatabase.Query(stmt))
@@ -3532,17 +3526,11 @@ void BotMgr::LoadBotProblems()
             std::string const key = MakeProblemKey(fields[0].GetUInt32(), fields[1].GetString(),
                 fields[2].GetUInt8(), fields[3].GetUInt8());
 
-            // `fixed` travels with the known set: a row an update closed must not be
-            // restored as an open defect (HasOpenQuestProblem), while it still counts
-            // as "seen before" for the write path.
-            if (fields[4].GetUInt8() != 0)
-                _closedProblems.insert(key);
-
             _botProblems.insert(std::move(key));
         } while (result->NextRow());
     }
 
-    BotEvent("Debug", "startup", "problem_ledger").By("framework").UInt("known", _botProblems.size()).UInt("closed", _closedProblems.size()).Emit();
+    BotEvent("Debug", "startup", "problem_ledger").By("framework").UInt("known", _botProblems.size()).Emit();
 }
 
 bool BotMgr::RecordQuestProblem(uint32 questId, std::string const& reason, std::string const& detail,
@@ -3614,13 +3602,6 @@ bool BotMgr::HasQuestProblem(uint32 questId, std::string const& reason, uint8 ra
     return _botProblems.count(MakeProblemKey(questId, reason, race, botClass)) != 0;
 }
 
-bool BotMgr::HasOpenQuestProblem(uint32 questId, std::string const& reason, uint8 race, uint8 botClass) const
-{
-    std::string const key = MakeProblemKey(questId, reason, race, botClass);
-    std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
-    return _botProblems.count(key) != 0 && _closedProblems.count(key) == 0;
-}
-
 std::vector<BotQuestProblem> BotMgr::GetQuestProblems(bool fixed, uint32 limit)
 {
     std::vector<BotQuestProblem> problems;
@@ -3678,7 +3659,6 @@ bool BotMgr::MarkQuestProblemFixed(uint32 questId, std::string const& reason, st
     std::string const prefix = Trinity::StringFormat("{}:{}:", questId, reason);
     std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
     std::erase_if(_botProblems, [&prefix](std::string const& key) { return key.starts_with(prefix); });
-    std::erase_if(_closedProblems, [&prefix](std::string const& key) { return key.starts_with(prefix); });
 
     BotEvent("Guide", "quest", "problem_marked").By("gm").UInt("quest", questId).Str("reason", reason).Str("status", "fixed").Emit();
     return true;
@@ -3729,17 +3709,7 @@ std::string BotMgr::GetProblemDecisionNames()
 bool BotMgr::SetQuestProblemDecision(uint32 questId, std::string const& reason,
     std::string_view decision, std::string& error)
 {
-    std::string canonical;
-    for (std::string_view known : GetProblemDecisions())
-    {
-        if (StringEqualI(decision, known))
-        {
-            canonical = std::string(known);
-            break;
-        }
-    }
-
-    if (canonical.empty())
+    if (!IsKnownProblemDecision(decision))
     {
         error = Trinity::StringFormat("Unknown decision '{}' for quest {} / reason '{}'. Known decisions: {}.",
             decision, questId, reason, GetProblemDecisionNames());
@@ -3754,6 +3724,10 @@ bool BotMgr::SetQuestProblemDecision(uint32 questId, std::string const& reason,
         error = Trinity::StringFormat("No ledger row for quest {} / reason '{}'.", questId, reason);
         return false;
     }
+
+    // The vocabulary is lower case, so the matched name is the lower-cased input.
+    std::string canonical(decision);
+    std::transform(canonical.begin(), canonical.end(), canonical.begin(), [](unsigned char c) { return char(std::tolower(c)); });
 
     CharacterDatabasePreparedStatement* update = CharacterDatabase.GetPreparedStatement(CHAR_UPD_BOT_PROBLEM_DECISION);
     update->setString(0, canonical);

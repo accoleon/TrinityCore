@@ -305,8 +305,6 @@ public:
     /// The `.bots target` read-out.
     std::string Describe(Player* bot, BotTargetState const& state, BotTargetHints const& hints) const;
 
-    std::string BlockNameFor(Player* bot, BotSituation situation) const;
-
     /// The `leaving` gate - grab_and_go's leaving phase holds (both evaluators read it).
     static bool IsLeaving(BotTargetState const& state) { return state.Leaving; }
     /// The bot is on an approach lane (the situation `approach`): it walks, it does not mount.

@@ -854,8 +854,6 @@ public:
     /// loaded for the bot's faction first (the `.bots guide cond` GM command).
     BotGuideStep const* FindStepById(uint32 stepId, Player* bot);
 
-    uint32 GetRouteCount() const { return uint32(_routes.size()); }
-
 private:
     BotGuideMgr() = default;
     ~BotGuideMgr() = default;

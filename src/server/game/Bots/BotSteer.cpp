@@ -79,9 +79,6 @@ namespace
         bool Falling = false;           // a fall to the ground was launched and has not landed
         uint32 LegPathType = 0;         // the PathGenerator result of the issued leg
         uint32 LegIssuedMs = 0;         // getMSTime() the current leg was issued
-        uint32 Legs81 = 0;              // legs issued with path_type 81 (the flying-case line), any flying state
-        uint32 Legs81Ground = 0;        // of those, issued while the bot was not flying
-        uint32 Legs81Dry = 0;           // of those, issued while the bot was neither flying nor in water
         bool AirLeg = false;            // the current leg is an air spline (EFFECT_MOTION_TYPE), not a MovePoint
         bool AirLand = false;           // its end lies on the ground or the water surface: the landing clears FLYING
         float AirEndX = 0.0f, AirEndY = 0.0f, AirEndZ = 0.0f;   // the air spline's last point
@@ -3217,14 +3214,6 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     st.AirLeg = false;
     st.AirLand = false;
     ++st.Legs;
-    if (uint32(pathType) == 81)
-    {
-        ++st.Legs81;
-        if (!bot->IsFlying())
-            ++st.Legs81Ground;
-        if (!bot->IsFlying() && !bot->IsInWater())
-            ++st.Legs81Dry;
-    }
 
     // The leg is kept out of a teleport trigger it would cross by accident (AvoidTeleportTriggers): the Deadmines'
     // exit trigger 119 lies 8 yd from where a bot enters the instance. A leg with no side clear stops before the shape.
@@ -3373,9 +3362,6 @@ bool BotSteer::GetLegStats(ObjectGuid guid, LegStats& out)
         return false;
     out.Legs = itr->second.Legs;
     out.LegPathType = itr->second.LegPathType;
-    out.Legs81 = itr->second.Legs81;
-    out.Legs81Ground = itr->second.Legs81Ground;
-    out.Legs81Dry = itr->second.Legs81Dry;
     return true;
 }
 

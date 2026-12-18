@@ -17,6 +17,7 @@
 
 
 #include "BotVendorMgr.h"
+#include "BotIds.h"
 #include "BotSteer.h"
 #include "BotLootMgr.h"
 #include "BotEventLog.h"
@@ -60,8 +61,6 @@ constexpr uint32 SUMMON_TIMEOUT_MS = 10000;
 constexpr uint32 CRITICAL_BACKOFF_MS = 10 * 60 * 1000;
 constexpr uint32 WALK_OUT_TIMEOUT_MS = 60000;
 constexpr float OUT_SPOT_FRESH_YD = 150.0f;
-constexpr uint32 HEARTH_ITEM = 6948;
-constexpr uint32 HEARTH_SPELL = 8690;
 constexpr uint32 HEARTH_LAND_TIMEOUT_MS = 25000;
 constexpr float HEARTH_VENDOR_RANGE = 250.0f;   // Sentinel Hill: the bind point is 170-210 yd from its repairers
 constexpr uint32 HEARTH_SETTLE_MS = 2000;
@@ -782,15 +781,15 @@ bool BotVendorMgr::UpdateWalkOut(Player* bot, BotState& st, uint32 now)
 // Cast the Hearthstone (the island escape's cast). @return true when the cast started.
 bool BotVendorMgr::TryHearth(Player* bot, BotState& st, uint32 now, char const* why)
 {
-    Item* stone = bot->GetItemByEntry(HEARTH_ITEM);
-    SpellInfo const* spell = sSpellMgr->GetSpellInfo(HEARTH_SPELL, DIFFICULTY_NONE);
+    Item* stone = bot->GetItemByEntry(BotIds::HEARTHSTONE_ITEM);
+    SpellInfo const* spell = sSpellMgr->GetSpellInfo(BotIds::HEARTHSTONE_SPELL, DIFFICULTY_NONE);
     if (!stone || !spell || !bot->GetSpellHistory()->IsReady(spell, stone->GetEntry()))
         return false;
     if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
         BotTravelMgr::Dismount(bot);
     bot->GetMotionMaster()->Clear(MOTION_SLOT_ACTIVE);
     bot->StopMoving();
-    SpellCastResult const r = bot->CastSpell(bot, HEARTH_SPELL, CastSpellExtraArgs(TRIGGERED_NONE).SetCastItem(stone));
+    SpellCastResult const r = bot->CastSpell(bot, BotIds::HEARTHSTONE_SPELL, CastSpellExtraArgs(TRIGGERED_NONE).SetCastItem(stone));
     BotEvent("Items", "vendor", "visit").Bot(bot).Str("phase", "hearth").Str("how", "hearth").Str("why", why)
         .UInt("result", uint32(r)).UInt("map", bot->GetMapId()).Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY()).Emit();
     if (r != SPELL_CAST_OK)

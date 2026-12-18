@@ -1162,9 +1162,6 @@ bool BotQuestMgr::RunMoveTo(Player* bot, State& state)
     if (haveLegs)
     {
         legs.Legs -= std::min(legs.Legs, job.Base.Legs);
-        legs.Legs81 -= std::min(legs.Legs81, job.Base.Legs81);
-        legs.Legs81Ground -= std::min(legs.Legs81Ground, job.Base.Legs81Ground);
-        legs.Legs81Dry -= std::min(legs.Legs81Dry, job.Base.Legs81Dry);
         job.LastLegs = legs.Legs;
         job.LastLegPathType = legs.LegPathType;
     }
@@ -1302,8 +1299,7 @@ bool BotQuestMgr::RunMoveTo(Player* bot, State& state)
         .Real("dst_x", job.X).Real("dst_y", job.Y).Real("dst_z", job.Z)
         .Real("d2_left", std::hypot(bot->GetPositionX() - job.X, bot->GetPositionY() - job.Y))
         .Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY()).Real("z", bot->GetPositionZ())
-        .UInt("legs", haveLegs ? legs.Legs : 0).UInt("legs_81", haveLegs ? legs.Legs81 : 0)
-        .UInt("legs_81_ground", haveLegs ? legs.Legs81Ground : 0).UInt("legs_81_dry", haveLegs ? legs.Legs81Dry : 0)
+        .UInt("legs", haveLegs ? legs.Legs : 0)
         .UInt("samples", job.Samples).UInt("below_ground", job.BelowGround).UInt("below_ground_81", job.BelowGround81)
         .UInt("water", job.Water).UInt("cast_ticks", job.CastTicks).UInt("overhang", job.Overhang).UInt("solid_hit", job.SolidHit)
         .UInt("fly_calls", job.Flying).UInt("walk_calls", job.Walking).UInt("hold_calls", job.Holding)
@@ -1560,24 +1556,6 @@ BotQuestMgr::CrossMapTravel BotQuestMgr::TravelToMap(Player* bot, WorldLocation 
         sBotTravelMgr->StartTrip(bot, state.Trip, host, "map", dest, 0, std::string(), false, r, /*forRoute*/ true);
     }
     return CrossMapTravel::Travelling;
-}
-
-bool BotQuestMgr::IsCrossMapTravelling(Player* bot) const
-{
-    if (!bot)
-        return false;
-    State* const stp = FindState(bot->GetGUID());
-    return stp && stp->CrossMapActive;
-}
-
-void BotQuestMgr::CancelCrossMapTravel(Player* bot)
-{
-    State* const stp = FindState(bot->GetGUID());
-    if (!stp || !stp->CrossMapActive)
-        return;
-    if (stp->Trip.ForRoute)
-        ClearTravelPlan(*stp);
-    stp->CrossMapActive = false;
 }
 
 bool BotQuestMgr::HoldsRouteInInstance(Player* bot)

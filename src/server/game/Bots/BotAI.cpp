@@ -16,6 +16,7 @@
  */
 
 #include "BotAI.h"
+#include "BotIds.h"
 #include "BotOmniumFolio.h"
 #include "DB2Structure.h"
 #include "Vehicle.h"
@@ -569,16 +570,7 @@ namespace
     constexpr float BOT_SPACING_MESH_2D_YD = 0.5f;
     constexpr float BOT_SPACING_MESH_Z_YD = 1.5f;
 
-    /// Whether a player is a *real* player rather than another bot. Bot sessions
-    /// are flagged at login (`BotMgr::LoginBot`), and that one flag is what the
-    /// whole framework - including `BotLfgMgr`'s human side - tests for, so a
-    /// session that is not flagged is a person's. That includes the socket-pair
-    /// session the human-side test harness stands up (AGENTS.md, "Testing a
-    /// human-side path without a client").
-    bool IsRealPlayer(Player* player)
-    {
-        return player && player->GetSession() && !player->GetSession()->IsBotSession();
-    }
+    using BotIds::IsRealPlayer;
 
     // The engage stand-off of a ranged posture. A spell whose
     // reach is melee's is not a ranged spell, one beyond 45 yd is a utility

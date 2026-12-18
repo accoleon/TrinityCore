@@ -1455,11 +1455,6 @@ BotTargetMgr::Block BotTargetMgr::ResolveBlock(Player* bot, BotSituation situati
     return _builtin[uint8(situation)];
 }
 
-std::string BotTargetMgr::BlockNameFor(Player* bot, BotSituation situation) const
-{
-    return ResolveBlock(bot, situation).Name;
-}
-
 void BotTargetMgr::UpdateSituation(Player* bot, BotTargetState& state, BotTargetHints const& hints, uint32 now) const
 {
     // Grab_and_go held past its step (leaving after the grab, a break-off) is not reclassified.

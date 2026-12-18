@@ -430,8 +430,6 @@ namespace BotHazard
 
     /// Read `characters.bot_hazard_spell_area` (boot); logs the row count.
     void LoadSpellAreas();
-    /// The largest area radius any spell-area row lands (0 with none): a boss encounter's members spread wider than it.
-    float GetLargestAreaRadius();
     /// Whether \a areaSpellId is the area an aura row lands round its bearer.
     bool IsAuraAreaSpell(uint32 areaSpellId);
 
@@ -451,10 +449,6 @@ namespace BotHazard
     /// The pending impacts (`NotePendingImpact`) announced for `exempt` (the unit they are meant to strike): when the
     /// first still to land does, and the last, in ms from now. False when none is pending.
     bool PendingImpactWindow(ObjectGuid exempt, int64& nextInMs, int64& lastInMs);
-
-    /// The point of the first pending point impact (`NotePendingImpact`) still to land announced for `exempt`: its centre,
-    /// radius and ms from now. False when none is pending.
-    bool PendingImpactPoint(ObjectGuid exempt, float& x, float& y, float& radius, int64& inMs);
 
     /// One pending point impact (`NotePendingImpact`): its caster, the unit it is meant to strike, the spell, its centre,
     /// radius, the ms until it lands and its announcement's id.

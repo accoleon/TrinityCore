@@ -158,8 +158,6 @@ public:
     static void NoteDamageDone(Unit* attacker, Unit* victim, uint32 amount, uint32 damageType, SpellInfo const* spellInfo, bool killed);
     /// This bot's damage a second in its current fight (0: no damage yet); the target planner sizes add shares by it.
     float FightDamageRate() const;
-    /// This bot's effective healing a second in its current fight (0: none yet).
-    float FightHealingRate() const;
     /// This bot's effective healing in its current fight, and since when it measures the fight (0: out of combat).
     uint64 FightHealing() const { return _fightHealing; }
     uint32 FightSinceMs() const { return _fightDamageSinceMs ? _fightDamageSinceMs : _fightHealingSinceMs; }

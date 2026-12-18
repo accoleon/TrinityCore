@@ -222,10 +222,6 @@ public:
     /// \a dest; call it every tick until it stops returning Travelling.
     enum class CrossMapTravel : uint8 { Arrived, Travelling, Failed };
     CrossMapTravel TravelToMap(Player* bot, WorldLocation const& dest);
-    /// True while a TravelToMap trip owns the bot (a plan or a flight/ride/teleport in progress).
-    bool IsCrossMapTravelling(Player* bot) const;
-    /// Drop a TravelToMap trip (the goal changed its mind).
-    void CancelCrossMapTravel(Player* bot);
 
     /// Drop the per-bot state (called from BotMgr::LogoutBot).
     /// \a endedBy: what the bot's open segment ends as (`logout` | `shutdown`).
@@ -1738,11 +1734,6 @@ private:
     /// the bot (BotTravelMgr::UpdateTrip). Returns true when it acted and the caller
     /// must not run the step's own action this tick.
     bool UpdateTravelPlan(Player* bot, State& state);
-
-    /// The plan reached its end: clear it and - unless it was a trip to the
-    /// route's map rather than to the current step's destination - advance the
-    /// cursor, because the hop is what the step asked for.
-    bool FinishTravelPlan(Player* bot, State& state);
 
     /// Travel to the map of the route the bot holds, when the route's content is on
     /// another continent: price a portal/boat

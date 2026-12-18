@@ -66,16 +66,6 @@ namespace
     }
 }
 
-float BotAI::FightHealingRate() const
-{
-    if (!_fightHealingSinceMs)
-        return 0.0f;
-    uint32 const elapsed = getMSTimeDiff(_fightHealingSinceMs, getMSTime());
-    if (elapsed < FightRateMinMs)
-        return 0.0f;
-    return float(double(_fightHealing) * 1000.0 / double(elapsed));
-}
-
 namespace
 {
     /// An encounter whose walking adds cast a raid-wide rite when they reach the boss's home, and what the strategy

@@ -16,6 +16,7 @@
  */
 
 #include "BotConsumables.h"
+#include "BotIds.h"
 #include "BotEventLog.h"
 #include "Item.h"
 #include "ItemTemplate.h"
@@ -41,7 +42,6 @@ namespace
 {
     constexpr uint32 BIT(Category c) { return 1u << uint32(c); }
 
-    constexpr uint32 HEALTHSTONE_ENTRY = 5512;
     constexpr uint32 NONE_LOG_INTERVAL_MS = 30000;
 
     std::mutex _noneMutex;
@@ -131,7 +131,7 @@ uint32 Classify(ItemTemplate const* proto)
 
     // The healthstone family: the warlock stone (5512) and any later one by name; its spell is a
     // percentage heal, which no potion uses.
-    bool const stone = proto->GetId() == HEALTHSTONE_ENTRY
+    bool const stone = proto->GetId() == BotIds::HEALTHSTONE_ITEM
         || (proto->GetName(DEFAULT_LOCALE) && strstr(proto->GetName(DEFAULT_LOCALE), "Healthstone"));
     uint32 mask = 0;
     for (SpellEffectInfo const& effect : spell->GetEffects())

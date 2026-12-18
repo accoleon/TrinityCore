@@ -16,6 +16,7 @@
  */
 
 #include "BotQuestMgr.h"
+#include "BotIds.h"
 #include "BotQuestMgrInternal.h"
 #include <array>
 #include "BotTravelMgr.h"
@@ -168,25 +169,6 @@ void BotTravelMgr::Load()
     // BotRouter plans every trip; this manager runs its hops (ExecutePlanHop) and the bot's mount and flight.
     BotEvent("Debug", "startup", "travel_executor").By("framework").Real("mount_speed_multiplier", MOUNT_SPEED_MULTIPLIER).UInt("mount_min_level", MOUNT_MIN_LEVEL)
         .UInt("mount_up_s", MOUNT_UP_SECONDS).Bool("flight", sConfigMgr->GetBoolDefault("Bot.Travel.Flight.Enabled", true)).Emit();
-
-    // The Travel keys follow Bot.Travel.<Feature>.<Key> (docs/structured-log-design.md, 'Naming'). The code reads only
-    // the new names, so an old name still in the config is ignored: said once per key at boot.
-    static constexpr std::pair<char const*, char const*> RENAMED_KEYS[] =
-    {
-        { "Bot.Travel.Enabled",                  "Bot.Travel.Executor.Enabled" },
-        { "Bot.Travel.Fly.Enable",               "Bot.Travel.Flight.Enabled" },
-        { "Bot.Travel.Fly.MinDistance",          "Bot.Travel.Flight.MinDistance" },
-        { "Bot.Travel.Fly.Speed",                "Bot.Travel.Flight.Speed" },
-        { "Bot.Dungeon.NavLink.Enabled",         "Bot.Travel.NavLink.Enabled" },
-        { "Bot.Dungeon.NavLink.CooldownSeconds", "Bot.Travel.NavLink.CooldownSeconds" },
-        { "Bot.Steer.WalkValidator",             "Bot.Travel.Executor.WalkValidator" },
-    };
-    for (auto const& [oldKey, newKey] : RENAMED_KEYS)
-    {
-        std::vector<std::string> const present = sConfigMgr->GetKeysByString(oldKey);
-        if (std::find(present.begin(), present.end(), oldKey) != present.end())
-            TC_LOG_WARN("server.loading", "Bot config key '{}' was renamed to '{}'; the old key is ignored", oldKey, newKey);
-    }
 }
 
 bool BotTravelMgr::TravelEnabled() const
@@ -3127,9 +3109,6 @@ namespace
     /// is searched whole in a few dozen nodes, a large one runs out of nodes (not decisive) for well under a millisecond
     /// instead of the full search's tens of milliseconds. The stall's own full search is reused when there is one.
     constexpr uint32 ISLAND_QUICK_NODES = 4096;
-    /// The Hearthstone (6948, on-use spell 8690): the first way off an island.
-    constexpr uint32 ISLAND_HEARTHSTONE_ITEM = 6948;
-    constexpr uint32 ISLAND_HEARTHSTONE_SPELL = 8690;
     /// After the cast is over, how long the landing may take before the cast counts as failed; and the bound on a
     /// teleport's settling (phase 2).
     constexpr uint32 ISLAND_LANDING_GRACE_MS = 3000;
@@ -3752,7 +3731,7 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
             bool const landed = bot->GetMapId() != ir.From.GetMapId() || bot->GetExactDist2d(ir.From) > ISLAND_MOVED_YD;
             if (landed && !bot->IsBeingTeleported())
                 return islandDone();
-            if (bot->IsBeingTeleported() || bot->FindCurrentSpellBySpellId(ISLAND_HEARTHSTONE_SPELL))
+            if (bot->IsBeingTeleported() || bot->FindCurrentSpellBySpellId(BotIds::HEARTHSTONE_SPELL))
                 return true;
             if (!ir.CastEndMs)
                 ir.CastEndMs = now;
@@ -4377,8 +4356,8 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
                 ir.HopDst.WorldRelocate(bot->GetMapId(), x, y, z, 0.0f);
                 ir.Stall = stall;
                 char const* skip = "";
-                Item* stone = bot->GetItemByEntry(ISLAND_HEARTHSTONE_ITEM);
-                SpellInfo const* hearth = sSpellMgr->GetSpellInfo(ISLAND_HEARTHSTONE_SPELL, DIFFICULTY_NONE);
+                Item* stone = bot->GetItemByEntry(BotIds::HEARTHSTONE_ITEM);
+                SpellInfo const* hearth = sSpellMgr->GetSpellInfo(BotIds::HEARTHSTONE_SPELL, DIFFICULTY_NONE);
                 if (!stone || !hearth)
                     skip = "no_item";
                 else if (!bot->GetSpellHistory()->IsReady(hearth, stone->GetEntry()))
@@ -4403,7 +4382,7 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
                     // while phase 1 holds, and the step controller waits a cast out).
                     bot->GetMotionMaster()->Clear(MOTION_SLOT_ACTIVE);
                     bot->StopMoving();
-                    SpellCastResult const r = bot->CastSpell(bot, ISLAND_HEARTHSTONE_SPELL, CastSpellExtraArgs(TRIGGERED_NONE).SetCastItem(stone));
+                    SpellCastResult const r = bot->CastSpell(bot, BotIds::HEARTHSTONE_SPELL, CastSpellExtraArgs(TRIGGERED_NONE).SetCastItem(stone));
                     ir.CastResult = uint32(r);
                     if (r == SPELL_CAST_OK)
                     {

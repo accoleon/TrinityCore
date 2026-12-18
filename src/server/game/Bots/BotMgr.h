@@ -418,10 +418,6 @@ public:
     /// the group answer the `state goal` / `state rotation` commands.
     void HandleGroupChat(Player* sender, Group* group, std::string const& msg);
 
-    /// The rotation spec the bot actually uses (persisted override, real spec,
-    /// or class default). 0 = no rotation configured.
-    uint32 GetBotRotationSpec(Player* bot) const;
-
     /// Persist a rotation spec override for the named bot (0 = auto).
     /// @return true on success; on failure \a error receives a user-facing reason.
     bool SetBotRotationByName(std::string const& name, uint32 specId, std::string& error);
@@ -519,14 +515,6 @@ public:
     /// table's key, which only persisted writes enter (so a write the auto-push
     /// guard or `Bot.Questing.LogProblems = 0` refused is not "there").
     bool HasQuestProblem(uint32 questId, std::string const& reason, uint8 race, uint8 botClass) const;
-
-    /// True when the ledger holds this defect *and* no shipped fix has closed it
-    /// (`fixed = 0`). This is the question a restore asks: a row that is still open
-    /// is a defect to skip, a fixed one is a defect whose dataset/code was repaired,
-    /// so the quest must be attempted again. `fixed` is read with the rest of the
-    /// known set (LoadBotProblems) and dropped by MarkQuestProblemFixed, so the
-    /// answer follows the ledger without a query per call.
-    bool HasOpenQuestProblem(uint32 questId, std::string const& reason, uint8 race, uint8 botClass) const;
 
     /// Ledger rows, hottest first (`.bots problems`): the open defects, or the
     /// ones already marked fixed. \a limit caps the rows read.
@@ -900,13 +888,7 @@ private:
     /// Known quest defects of `bot_problematic_quests`, as MakeProblemKey
     /// strings. Loaded once at Initialize; a miss means "first sighting".
     std::set<std::string> _botProblems;
-    /// The subset of `_botProblems` whose row the ledger has marked fixed
-    /// (`fixed = 1`), i.e. a shipped fix removed the defect. Loaded once with the
-    /// set and maintained by MarkQuestProblemFixed; `HasOpenQuestProblem` is its
-    /// reader (a closed defect must be attempted again, an open one skipped).
-    std::set<std::string> _closedProblems;
-    /// Guards _botGoals/_botRoutes/_bagsEnsured/_resurrectAnswered/_botProblems/
-    /// _closedProblems, written from the map-update threads (bot AI ticks) and the login path.
+    /// Guards _botGoals/_botRoutes/_bagsEnsured/_resurrectAnswered/_botProblems, written from the map-update threads (bot AI ticks) and the login path.
     mutable std::recursive_mutex _tablesMutex;
 };
 

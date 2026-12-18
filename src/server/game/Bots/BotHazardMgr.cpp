@@ -956,11 +956,6 @@ void BotHazard::LoadSpellAreas()
     BotEvent("Debug", "startup", "hazard_spell_area_load").By("framework").UInt("rows", count).Emit();
 }
 
-float BotHazard::GetLargestAreaRadius()
-{
-    return g_largestAreaRadius;
-}
-
 float BotHazard::GetAreaSpellRadius(uint32 areaSpellId, WorldObject const* caster)
 {
     SpellInfo const* const info = sSpellMgr->GetSpellInfo(areaSpellId, caster ? caster->GetMap()->GetDifficultyID() : DIFFICULTY_NONE);
@@ -2776,27 +2771,6 @@ std::vector<BotHazard::PendingImpactInfo> BotHazard::PendingImpactsOf(uint32 map
         out.push_back(info);
     }
     return out;
-}
-
-bool BotHazard::PendingImpactPoint(ObjectGuid exempt, float& x, float& y, float& radius, int64& inMs)
-{
-    int64 const now = GameTime::GetGameTimeMS();
-    bool found = false;
-    std::lock_guard<std::mutex> guard(g_spotLock);
-    for (PendingImpact const& entry : g_pendingImpacts)
-    {
-        if (entry.Exempt != exempt || entry.LandsAtMs < now || entry.HalfAngle > 0.0f || entry.HalfWidth > 0.0f)
-            continue;
-        int64 const left = entry.LandsAtMs - now;
-        if (found && left >= inMs)
-            continue;
-        x = entry.X;
-        y = entry.Y;
-        radius = entry.Radius;
-        inMs = left;
-        found = true;
-    }
-    return found;
 }
 
 void BotHazard::NotePendingLine(Unit const* caster, float length, float halfWidth, float facing, uint32 spellId, uint32 landsInMs,

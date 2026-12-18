@@ -107,9 +107,6 @@ namespace BotSteer
     {
         uint32 Legs = 0;
         uint32 LegPathType = 0;         // the PathGenerator type of the last issued leg
-        uint32 Legs81 = 0;              // legs with path_type 81 (NORMAL|NOT_USING_PATH|FARFROMPOLY)
-        uint32 Legs81Ground = 0;        // of those, issued while the bot was not flying
-        uint32 Legs81Dry = 0;           // of those, issued while the bot was neither flying nor in water
     };
     TC_GAME_API bool GetLegStats(ObjectGuid guid, LegStats& out);
     /// The steering target of the bot's current walk (`MoveTo`'s x, y, z) when the bot's spline ends at that walk's current
