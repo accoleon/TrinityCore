@@ -1818,8 +1818,6 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
         }
         bool const raid = block->Kind == "raid";
         size_t const max = raid ? MAX_RAID_SIZE : MAX_GROUP_SIZE;
-        if (members.size() < 2 || members.size() > max)
-            c.Error(block->No, Trinity::StringFormat("a {} takes 2-{} bots, not {}", block->Kind, max, members.size()));
         // `finder [<dungeonId>]`: the group enters a raid finder wing (a raid) or an LFG dungeon at once when formed.
         // `instance <mapId> <difficulty>`: the alternative for content the finder does not offer; the group's
         // difficulty is set and its members are teleported to the map's entrance.
@@ -1990,6 +1988,10 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
             }
         }
 
+        // A party of one is the camera alone: the client queues it (`.bots lfg join`), so it takes no placement.
+        bool const cameraAlone = !raid && members.size() == 1 && camera == members.front() && !finder && !instance && !clearedGiven && !worldStateGiven;
+        if ((members.size() < 2 && !cameraAlone) || members.size() > max)
+            c.Error(block->No, Trinity::StringFormat("a {} takes 2-{} bots, not {} (a party of one names its bot as `camera` and has no placement)", block->Kind, max, members.size()));
         if (finder && instance)
             c.Error(block->No, "`finder` and `instance` are mutually exclusive");
         if (clearedGiven && !finder && !instance)
