@@ -24,13 +24,18 @@
 #include "BotPerf.h"
 #include "BotQuestMgr.h"
 #include "BotTravelMgr.h"
+#include "Config.h"
 #include "GossipDef.h"
 
-/// One DiagStep call site inside a BotQuestMgr member: its arguments are built and the call made, timed as quest_diag_step.
-#define BOT_QUEST_DIAG(...) do { BotPerf::Scope const botQuestDiagScope(BotPerf::Id::QuestDiagStep); DiagStep(__VA_ARGS__); } while (0)
+/// One DiagStep call site inside a BotQuestMgr member, timed as quest_diag_step. The reason and detail arguments are
+/// built only while Bot.Questing.Debug is on: DiagStep writes nothing otherwise.
+#define BOT_QUEST_DIAG(...) do { BotPerf::Scope const botQuestDiagScope(BotPerf::Id::QuestDiagStep); \
+    if (BotQuestDetail::QuestDebugOn()) DiagStep(__VA_ARGS__); } while (0)
 
 namespace BotQuestDetail
 {
+    /// Bot.Questing.Debug: the step diagnostics (DiagStep, DiagEnterStep) write their lines.
+    inline bool QuestDebugOn() { return sConfigMgr->GetBoolDefault("Bot.Questing.Debug", false); }
     bool WithinStepArriveRadius(Player const* bot, BotGuideStep const& step, float x, float y, float z);
     /// A click step's point moved onto the step's gameobject spawn that stands at it (within 10 yd in 2D), whatever
     /// floor the guide point resolved to. False (the point unchanged) when no spawn stands there.

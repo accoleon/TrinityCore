@@ -1432,7 +1432,7 @@ BotGuideRoute const* BotGuideMgr::LoadRoute(std::string const& source, std::stri
 
     // One route per (source, key, faction): both factions' copies of a zone can share a
     // key, and each copy carries its own step order (see `FactionOf`).
-    std::string const cacheKey = Trinity::StringFormat("{}\x1f{}\x1f{}", source, key, faction);
+    RouteKeyView const cacheKey{ source, key, faction };
 
     // First loads arrive from several map-update threads at boot.
     std::lock_guard<std::recursive_mutex> lock(_cacheMutex);
@@ -1453,7 +1453,7 @@ BotGuideRoute const* BotGuideMgr::LoadRoute(std::string const& source, std::stri
         return nullptr;
 
     std::size_t const index = _routes.size();
-    _routeIndex.emplace(cacheKey, index);
+    _routeIndex.emplace(RouteKey{ source, key, faction }, index);
     _routes.push_back(std::move(route));
 
     uint32 const boundRows = uint32(std::count_if(_routes[index].Steps.begin(), _routes[index].Steps.end(),
@@ -3057,30 +3057,36 @@ bool BotGuideMgr::PreferStepCreatureFloor(Player* bot, BotGuideStep const& step,
     }
 
     BotPerf::Scope const perfScope(BotPerf::Id::QuestStepCreatureFloor);
-    uint32 const mapId = bot->GetMapId();
-    std::vector<StepCreatureSpawn> spawns;
+    // The step's spawn list is built once per (step, map) outside the lock; a stored list is never changed or erased,
+    // so it is read after the lock is released.
+    std::pair<BotGuideStep const*, uint32> const key(&step, bot->GetMapId());
+    std::vector<StepCreatureSpawn> const* spawns = nullptr;
     {
         std::lock_guard<std::mutex> lock(_snapMutex);
-        auto const [it, inserted] = _stepCreatureCache.try_emplace(&step);
-        if (inserted)
-            BotPerf::CountActed(BotPerf::Id::QuestStepCreatureFloor);
-        if (inserted)
-            for (auto const& [spawnId, data] : sObjectMgr->GetAllCreatureData())
-            {
-                if (data.mapId != mapId)
-                    continue;
-                float const yd = std::hypot(data.spawnPoint.GetPositionX() - step.WorldX, data.spawnPoint.GetPositionY() - step.WorldY);
-                bool const isNamed = std::find(named.begin(), named.end(), data.id) != named.end();
-                if (yd > (isNamed ? STEP_CREATURE_YD : POINT_CREATURE_YD))
-                    continue;
-                it->second.push_back({ data.spawnPoint.GetPositionX(), data.spawnPoint.GetPositionY(), data.spawnPoint.GetPositionZ(),
-                    yd, isNamed, data.phaseUseFlags, data.phaseId, data.phaseGroup });
-            }
-        spawns = it->second;
+        if (auto const it = _stepCreatureCache.find(key); it != _stepCreatureCache.end())
+            spawns = &it->second;
+    }
+    if (!spawns)
+    {
+        BotPerf::CountActed(BotPerf::Id::QuestStepCreatureFloor);
+        std::vector<StepCreatureSpawn> built;
+        for (auto const& [spawnId, data] : sObjectMgr->GetAllCreatureData())
+        {
+            if (data.mapId != key.second)
+                continue;
+            float const yd = std::hypot(data.spawnPoint.GetPositionX() - step.WorldX, data.spawnPoint.GetPositionY() - step.WorldY);
+            bool const isNamed = std::find(named.begin(), named.end(), data.id) != named.end();
+            if (yd > (isNamed ? STEP_CREATURE_YD : POINT_CREATURE_YD))
+                continue;
+            built.push_back({ data.spawnPoint.GetPositionX(), data.spawnPoint.GetPositionY(), data.spawnPoint.GetPositionZ(),
+                yd, isNamed, data.phaseUseFlags, data.phaseId, data.phaseGroup });
+        }
+        std::lock_guard<std::mutex> lock(_snapMutex);
+        spawns = &_stepCreatureCache.try_emplace(key, std::move(built)).first->second;
     }
 
     StepCreatureSpawn const* best = nullptr;
-    for (StepCreatureSpawn const& s : spawns)
+    for (StepCreatureSpawn const& s : *spawns)
     {
         if (!PhasingHandler::InDbPhaseShift(bot, s.PhaseUseFlags, s.PhaseId, s.PhaseGroup))
             continue;

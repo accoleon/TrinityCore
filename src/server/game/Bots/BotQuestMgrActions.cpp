@@ -9918,22 +9918,24 @@ bool BotQuestMgr::ReenterQuestGossip(Player* bot, State& state, uint32 questId)
         // The nearest spawn of one of them on the bot's map, in a phase the bot is in.
         BotPerf::Scope const perfPick(BotPerf::Id::QuestGossipReenter);
         float bestDist = -1.0f;
-        for (auto const& [spawnId, data] : sObjectMgr->GetAllCreatureData())
-        {
-            auto const opt = options.find(data.id);
-            if (opt == options.end() || data.mapId != bot->GetMapId()
-                || !PhasingHandler::InDbPhaseShift(bot, data.phaseUseFlags, data.phaseId, data.phaseGroup))
-                continue;
-            float const dist = bot->GetExactDist(data.spawnPoint);
-            if (bestDist < 0.0f || dist < bestDist)
+        for (auto const& [entry, opt] : options)
+            for (BotCreatureSpawnPoint const& point : GetCreatureSpawnPoints(entry))
             {
-                bestDist = dist;
-                state.QuestGossipEntry = data.id;
-                state.QuestGossipMenu = opt->second.first;
-                state.QuestGossipOption = opt->second.second;
-                data.spawnPoint.GetPosition(state.QuestGossipX, state.QuestGossipY, state.QuestGossipZ);
+                if (point.Map != bot->GetMapId())
+                    continue;
+                CreatureData const* const data = sObjectMgr->GetCreatureData(point.SpawnId);
+                if (!data || !PhasingHandler::InDbPhaseShift(bot, data->phaseUseFlags, data->phaseId, data->phaseGroup))
+                    continue;
+                float const dist = bot->GetExactDist(data->spawnPoint);
+                if (bestDist < 0.0f || dist < bestDist)
+                {
+                    bestDist = dist;
+                    state.QuestGossipEntry = data->id;
+                    state.QuestGossipMenu = opt.first;
+                    state.QuestGossipOption = opt.second;
+                    data->spawnPoint.GetPosition(state.QuestGossipX, state.QuestGossipY, state.QuestGossipZ);
+                }
             }
-        }
         state.QuestGossipStartMs = now;
         if (!state.QuestGossipEntry)
         {

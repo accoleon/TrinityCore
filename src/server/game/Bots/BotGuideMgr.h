@@ -26,6 +26,7 @@
 #include <unordered_map>
 #include <mutex>
 #include <string>
+#include <string_view>
 #include <tuple>
 #include <vector>
 
@@ -957,9 +958,23 @@ private:
     // std::deque so pointers handed to BotQuestMgr stay valid when a chained
     // guide is appended at runtime.
     std::deque<BotGuideRoute> _routes;
-    /// source + guide key + faction -> index into _routes (one route per (source, key, faction):
-    /// the same key can carry both factions' copies of a zone).
-    std::map<std::string, std::size_t> _routeIndex;
+    /// (source, guide key, faction) -> index into _routes (one route per (source, key, faction): the same key can carry
+    /// both factions' copies of a zone). Looked up with string views, so a cache hit allocates nothing.
+    struct RouteKey { std::string Source; std::string Key; uint8 Faction = 0; };
+    struct RouteKeyView { std::string_view Source; std::string_view Key; uint8 Faction = 0; };
+    struct RouteKeyLess
+    {
+        using is_transparent = void;
+        static RouteKeyView View(RouteKey const& k) { return { k.Source, k.Key, k.Faction }; }
+        static RouteKeyView View(RouteKeyView const& v) { return v; }
+        template <class A, class B>
+        bool operator()(A const& a, B const& b) const
+        {
+            RouteKeyView const x = View(a), y = View(b);
+            return std::tie(x.Key, x.Source, x.Faction) < std::tie(y.Key, y.Source, y.Faction);
+        }
+    };
+    std::map<RouteKey, std::size_t, RouteKeyLess> _routeIndex;
     /// guide key -> Zygor `next` guide key.
     std::map<std::string, std::string> _nextGuide;
     /// guide key -> its source (`SELECT DISTINCT source, guide FROM bot_guide_step`), loaded once by `Load`.
@@ -993,7 +1008,8 @@ private:
     /// A creature spawn PreferStepCreatureFloor weighs for a step: \a Named when it is the step's creature, \a Yd its
     /// horizontal distance from the step's point.
     struct StepCreatureSpawn { float X = 0.0f, Y = 0.0f, Z = 0.0f, Yd = 0.0f; bool Named = false; uint8 PhaseUseFlags = 0; uint32 PhaseId = 0, PhaseGroup = 0; };
-    mutable std::unordered_map<BotGuideStep const*, std::vector<StepCreatureSpawn>> _stepCreatureCache;
+    /// (step, the bot's map) -> the step's spawn list on that map; node-based so a stored list stays where it is.
+    mutable std::map<std::pair<BotGuideStep const*, uint32>, std::vector<StepCreatureSpawn>> _stepCreatureCache;
     struct FloorChoice { float Z = 0.0f, FromX = 0.0f, FromY = 0.0f, FromZ = 0.0f; uint32 AtMs = 0; char const* How = "walk"; };
     mutable std::mutex _floorMutex;
     mutable std::map<std::pair<ObjectGuid, BotGuideStep const*>, FloorChoice> _floorCache;   // bot-state: teardown BotGuideMgr::StopBot

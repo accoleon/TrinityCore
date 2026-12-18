@@ -21,12 +21,14 @@
 #include "BotGuideCondition.h"
 #include "BotIds.h"
 #include "GitRevision.h"
+#include "GridNotifiersImpl.h"
 #include "BotQuestMgr.h"
 #include "BotMgr.h"
 #include "BotPerf.h"
 #include "BotRotationMgr.h"
 #include "Config.h"
 #include "Creature.h"
+#include "CellImpl.h"
 #include "CriteriaHandler.h"
 #include "DatabaseEnv.h"
 #include "DB2Stores.h"
@@ -462,26 +464,72 @@ namespace BotQuestDetail
     /// The nearest live creature of \a entries within \a range (\a attackableOnly: one the bot
     /// may attack). The target layer picks every fight; this is only what a step walks
     /// toward, or credits by interaction, when the layer has nothing to engage.
+    // One grid visit for every entry. Each slot keeps its own shrinking reach and takes the last creature within it, as
+    // FindNearestCreature's NearestCreatureEntryWithLiveStateInObjectRangeCheck under a CreatureLastSearcher does: the
+    // same cells (VisitAllObjects at the same radius), the same visit order, the same tests.
     std::vector<Creature*> NearestOfEachEntry(WorldObject const* from, std::vector<uint32> const& entries, float range, bool alive)
     {
         BotPerf::Scope const perfScope(BotPerf::Id::QuestEntriesSearch);
-        std::vector<Creature*> nearest;
-        nearest.reserve(entries.size());
-        for (uint32 entry : entries)
-            nearest.push_back(from->FindNearestCreature(entry, range, alive));
+        std::vector<Creature*> nearest(entries.size(), nullptr);
+        if (entries.size() == 1)
+            nearest[0] = from->FindNearestCreature(entries[0], range, alive);
+        if (entries.size() <= 1)
+            return nearest;
+
+        std::vector<float> reach(entries.size(), range);
+        auto visit = [&](Creature* u)
+        {
+            if (u->getDeathState() == DEAD || u->IsAlive() != alive || u->GetGUID() == from->GetGUID())
+                return;
+            for (std::size_t i = 0; i < entries.size(); ++i)
+                if (u->GetEntry() == entries[i] && from->IsWithinDist(u, reach[i]) && u->CheckPrivateObjectOwnerVisibility(from))
+                {
+                    reach[i] = from->GetDistance(u);
+                    nearest[i] = u;
+                }
+        };
+        Trinity::CreatureWorker<decltype(visit)> worker(from, visit);
+        Cell::VisitAllObjects(from, worker, range);
         return nearest;
     }
 
+    // One grid visit for every entry, bucketed per entry so the result keeps the per-entry order of
+    // GetCreatureListWithEntryInGrid (AllCreaturesOfEntryInRange: the entry, a 2D reach) called once per entry.
     std::vector<Creature*> CreaturesOfEntries(WorldObject const* from, std::vector<uint32> const& entries, float range)
     {
         BotPerf::Scope const perfScope(BotPerf::Id::QuestEntriesSearch);
         std::vector<Creature*> found;
-        for (uint32 entry : entries)
+        if (entries.size() <= 1 || range <= 0.0f || std::ranges::find(entries, 0u) != entries.end())
         {
-            std::list<Creature*> creatures;
-            from->GetCreatureListWithEntryInGrid(creatures, entry, range);
-            found.insert(found.end(), creatures.begin(), creatures.end());
+            for (uint32 entry : entries)
+            {
+                std::list<Creature*> creatures;
+                from->GetCreatureListWithEntryInGrid(creatures, entry, range);
+                found.insert(found.end(), creatures.begin(), creatures.end());
+            }
+            return found;
         }
+
+        std::vector<std::vector<Creature*>> perEntry(entries.size());
+        auto visit = [&](Creature* u)
+        {
+            bool inReach = false, tested = false;
+            for (std::size_t i = 0; i < entries.size(); ++i)
+                if (u->GetEntry() == entries[i])
+                {
+                    if (!tested)
+                    {
+                        inReach = from->IsWithinDist(u, range, false);
+                        tested = true;
+                    }
+                    if (inReach)
+                        perEntry[i].push_back(u);
+                }
+        };
+        Trinity::CreatureWorker<decltype(visit)> worker(from, visit);
+        Cell::VisitGridObjects(from, worker, range);
+        for (std::vector<Creature*> const& list : perEntry)
+            found.insert(found.end(), list.begin(), list.end());
         return found;
     }
 
