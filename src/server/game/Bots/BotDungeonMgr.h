@@ -1139,8 +1139,8 @@ private:
         };
         std::map<uint32, PatrolReachEntry> PatrolReachCache;
         /// Per pull head, the last answer of `PickNextPack`'s path test (`PullPointReach`): where the puller and the
-        /// head stood, the reach it was asked with, the answer and the path's points. Reused only while neither has
-        /// moved and for `BOT_DUNGEON_HEAD_REACH_MS`: the same start, end and reach ask the pathfinder the same question.
+        /// head stood, the reach it was asked with, the answer and the path's points. Reused for
+        /// `BOT_DUNGEON_HEAD_REACH_MS` while the puller has not moved and the head has moved at most a walk's distance.
         struct HeadReachEntry
         {
             uint32 Ms = 0;

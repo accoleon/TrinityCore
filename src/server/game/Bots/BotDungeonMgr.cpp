@@ -187,10 +187,12 @@ namespace
     /// boss's floor and the way the party walked onto it.
     constexpr float BOT_DUNGEON_BOSS_PULL_TRASH_RANGE = 130.0f;
     constexpr float BOT_DUNGEON_BOSS_PULL_TRASH_HEIGHT = 12.0f;
-    /// How long `PickNextPack` reuses a head's path answer while neither the puller nor the head has moved
-    /// (`BOT_DUNGEON_HEAD_REACH_STILL_YARDS`), and how many answers a run keeps before the stale ones are dropped.
+    /// How long `PickNextPack` reuses a head's path answer while the puller has not moved
+    /// (`BOT_DUNGEON_HEAD_REACH_STILL_YARDS`) and the head has moved no farther than a walk covers in that time
+    /// (`BOT_DUNGEON_HEAD_REACH_HEAD_MOVED_YARDS`), and how many answers a run keeps before the stale ones are dropped.
     constexpr uint32 BOT_DUNGEON_HEAD_REACH_MS = 500;
     constexpr float BOT_DUNGEON_HEAD_REACH_STILL_YARDS = 0.05f;
+    constexpr float BOT_DUNGEON_HEAD_REACH_HEAD_MOVED_YARDS = 2.0f;
     constexpr std::size_t BOT_DUNGEON_HEAD_REACH_KEEP = 128;
     /// The margin past `BOT_DUNGEON_BOSS_PULL_TRASH_RANGE` the near-boss gather adds for the combat reaches.
     constexpr float BOT_DUNGEON_NEAR_BOSS_GATHER_SLACK_YD = 50.0f;
@@ -6599,19 +6601,20 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
     // The path's end is judged where the walk ends (`PullPointReach`: a partial path's appended end at the
     // creature's own height is not), and a creature that walks a waypoint path is reachable only when every node of
     // that path is (`PatrolReachable`).
-    // The path test is asked of the same heads tick after tick while the puller stands: an answer is reused while
-    // neither the puller nor the head has moved (`Run::HeadReachCache`).
+    // The path test is asked of the same heads tick after tick while the puller stands: an answer is reused for
+    // `BOT_DUNGEON_HEAD_REACH_MS` while the puller has not moved and the head has moved at most a walk's distance
+    // (`Run::HeadReachCache`).
     uint32 const reachNow = getMSTime();
     auto const reaches = [this, bot, &run, reachNow](Creature* creature, Movement::PointsArray& points)
     {
         BotPerf::Scope const reachScope(BotPerf::Id::DungeonHeadReach);
         float const reachYards = bot->GetMeleeRange(creature) + BOT_DUNGEON_PULL_REACH_YARDS;
-        auto const still = [](float ax, float ay, float az, float bx, float by, float bz)
+        auto const within = [](float ax, float ay, float az, float bx, float by, float bz, float yards)
         {
             float const dx = ax - bx;
             float const dy = ay - by;
             float const dz = az - bz;
-            return dx * dx + dy * dy + dz * dz <= BOT_DUNGEON_HEAD_REACH_STILL_YARDS * BOT_DUNGEON_HEAD_REACH_STILL_YARDS;
+            return dx * dx + dy * dy + dz * dz <= yards * yards;
         };
 
         PullReach reach;
@@ -6622,8 +6625,10 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
                 return nullptr;
             Run::HeadReachEntry& entry = found->second;
             if (!entry.Ms || getMSTimeDiff(entry.Ms, reachNow) >= BOT_DUNGEON_HEAD_REACH_MS || entry.ReachYards != reachYards
-                || !still(entry.BotX, entry.BotY, entry.BotZ, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ())
-                || !still(entry.HeadX, entry.HeadY, entry.HeadZ, creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ()))
+                || !within(entry.BotX, entry.BotY, entry.BotZ, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(),
+                    BOT_DUNGEON_HEAD_REACH_STILL_YARDS)
+                || !within(entry.HeadX, entry.HeadY, entry.HeadZ, creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ(),
+                    BOT_DUNGEON_HEAD_REACH_HEAD_MOVED_YARDS))
                 return nullptr;
             return &entry;
         }();
