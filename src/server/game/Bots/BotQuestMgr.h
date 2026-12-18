@@ -30,6 +30,7 @@
 #include <functional>
 #include <map>
 #include <mutex>
+#include <shared_mutex>
 #include <set>
 #include <string>
 #include <vector>
@@ -2863,7 +2864,7 @@ private:
     std::atomic<uint32> _pendingGoalChangeCount{ 0 };
     /// Guards the shape of _states (find/insert/erase) against concurrent
     /// map-update threads; State nodes are address-stable.
-    mutable std::mutex _statesMutex;
+    mutable std::shared_mutex _statesMutex;
     /// The stopped bots (`bot_stopped`) and the logouts `FailStep` queued.
     // bot-state: kept _stopMutex a stopped bot (its bot_stopped row), loaded for every bot at boot and cleared only by the resume
     std::set<ObjectGuid> _stopped;                    // guarded by _stopMutex

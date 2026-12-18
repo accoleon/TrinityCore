@@ -4356,7 +4356,7 @@ namespace
 
 void BotQuestMgr::CollectRouterParityTargets(std::vector<BotRouter::ParityTarget>& out) const
 {
-    std::lock_guard<std::mutex> lock(_statesMutex);
+    std::lock_guard<std::shared_mutex> lock(_statesMutex);
     for (auto const& [guid, state] : _states)
     {
         Player* bot = ObjectAccessor::FindPlayer(guid);

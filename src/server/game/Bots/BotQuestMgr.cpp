@@ -3079,8 +3079,8 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
 BotQuestMgr::State* BotQuestMgr::FindState(ObjectGuid guid) const
 {
     // _states is a shared std::map reached from every map-update thread.
-    // Nodes are stable, so the lock only has to cover the tree walk / insert / erase.
-    std::lock_guard<std::mutex> lock(_statesMutex);
+    // Nodes are stable, so the lock only has to cover the tree walk / insert / erase; a find is shared.
+    std::shared_lock<std::shared_mutex> lock(_statesMutex);
     auto& states = const_cast<std::map<ObjectGuid, State>&>(_states);
     auto itr = states.find(guid);
     return itr == states.end() ? nullptr : &itr->second;
@@ -3098,7 +3098,10 @@ bool BotQuestMgr::GetRouteStep(ObjectGuid guid, std::string& key, uint32& stepOr
 
 BotQuestMgr::State& BotQuestMgr::StateFor(ObjectGuid guid)
 {
-    std::lock_guard<std::mutex> lock(_statesMutex);
+    if (State* const state = FindState(guid))
+        return *state;
+    // Another thread may have inserted the guid since the shared find; operator[] returns that node.
+    std::lock_guard<std::shared_mutex> lock(_statesMutex);
     return _states[guid];
 }
 
@@ -3139,7 +3142,7 @@ void BotQuestMgr::StopBot(ObjectGuid guid, char const* endedBy)
         _teleported.erase(guid);
     }
 
-    std::lock_guard<std::mutex> lock(_statesMutex);
+    std::lock_guard<std::shared_mutex> lock(_statesMutex);
     if (_pendingGoalChange.erase(guid))
         --_pendingGoalChangeCount;
     auto itr = _states.find(guid);
@@ -3173,7 +3176,7 @@ std::size_t BotQuestMgr::CountBotState(ObjectGuid guid, std::size_t& kept) const
 {
     std::size_t left = 0;
     {
-        std::lock_guard<std::mutex> lock(_statesMutex);
+        std::lock_guard<std::shared_mutex> lock(_statesMutex);
         left += _states.count(guid);
         left += _pendingGoalChange.count(guid);
     }
@@ -4813,7 +4816,7 @@ uint32 BotQuestMgr::NeverOfferedPrerequisiteHead(Player* bot, Quest const* quest
 void BotQuestMgr::OnGoalChange(ObjectGuid guid)
 {
     // Command thread: only record the request. The bot's own tick (ConsumeGoalChange) closes the row.
-    std::lock_guard<std::mutex> lock(_statesMutex);
+    std::lock_guard<std::shared_mutex> lock(_statesMutex);
     if (_pendingGoalChange.insert(guid).second)
         ++_pendingGoalChangeCount;
 }
@@ -4825,7 +4828,7 @@ void BotQuestMgr::ConsumeGoalChange(Player* bot)
 
     State* state = nullptr;
     {
-        std::lock_guard<std::mutex> lock(_statesMutex);
+        std::lock_guard<std::shared_mutex> lock(_statesMutex);
         if (!_pendingGoalChange.erase(bot->GetGUID()))
             return;
         --_pendingGoalChangeCount;
