@@ -120,3 +120,69 @@ Casts per minute within +-5 % for every spec; |Welch t| < 2 for every spec: the 
 i1872a), `regress_sides.py`, `rotation_leg.py`, `rotation_runs.py`, `rotation_compare.py`; `botperf-<side>[-<slice>].tsv`,
 `windows-<side>[-<slice>].tsv`, `regress-*.tsv`, `rotation-leg.tsv`, `den-runs.txt`, `den-boss-lines.txt`,
 `encounters/{base,after}/<slice>-encounter-<id>.json`; `RAW-WINDOWS.md` (archived telemetry databases).
+
+## Round 2: same-binary A/B of `Bot.AI.SlowLayerIntervalMs` 0 vs 100 (tip eb22407acd, one build)
+
+One build of eb22407acd (rev checked on every slice: `running revision ok ... eb22407acd59`), `perf-load.stage`, `Bot.AutoLogin` 0,
+`Bot.Stage.SkipFinderItemLevel = 1`. Only `Bot.AI.SlowLayerIntervalMs` differs. Steady window = staging + 10 min .. + 25 min; whole run =
+staging + 25 min. Raw data: `round2/botperf-*.tsv`, `round2/quest_*.py`; telemetry databases archived (see below).
+
+| slice | interval | staged (PST) | bots | steady turn-ins/h | whole-run turn-ins/h | stuck/h (steady) | parked/h (steady) | ai_update mean us / core % |
+|---|---|---|---|---|---|---|---|---|
+| i1892a | 0 | 10:47:17 | 95 **reused** (state of earlier rounds) | 416 | 636 | 16 | 0 | 18.39 / 17.34 |
+| i1892b | 0 | 10:47:17 | 95 created | 492 | 650 | 0 | 0 | 18.62 / 17.41 |
+| i1892c | 100 | 10:47:17 | 95 created | 580 | 670 | 0 | 4 | 15.41 / 14.44 |
+| i1892d | 100 | 10:47:17 | 95 created | 540 | 674 | 0 | 0 | 15.98 / 14.98 |
+| i1892e | 0 | 11:19:50 | 95 created | 640 | 710 | 0 | 4 | 16.39 / 15.29 |
+| i1892f | 100 | 11:19:50 | 95 created | 604 | 720 | 0 | 0 | 13.75 / 12.84 |
+| i1892g | 0 | 11:19:50 | 95 created | 616 | 708 | 0 | 0 | 15.71 / 14.71 |
+
+i1892a is excluded from the verdict: its stage log reads `reused` for all 95 bots (characters kept from round 1), so its quest chains run on a
+different timeline (the priest chain 70122-70125 completes at a median 12 min against 19-21 min on every fresh slice; the warriors' chain
+66589/66596/72240 is not turned in at all in its steady window; its 16 stuck/h are `Guide.step.stuck` events with a 21-33 min dwell carried over from the
+old state). Every other slice is a fresh clone of the template.
+
+Per side over the fresh slices (b, e, g at 0; c, d, f at 100):
+
+| | 0 (every tick) | 100 | delta |
+|---|---|---|---|
+| steady turn-ins/h | 492, 640, 616 (mean 583) | 580, 540, 604 (mean 575) | **-1.4 %** |
+| whole-run turn-ins/h | 650, 710, 708 (mean 689) | 670, 674, 720 (mean 688) | **-0.1 %** |
+| Guide.step.stuck/h (steady) | 0 / 0 / 0 | 0 / 0 / 0 | |
+| parked/h (steady) | 0 / 4 / 0 | 4 / 0 / 0 | |
+| ai_update mean us | 18.62, 16.39, 15.71 (16.91) | 15.41, 15.98, 13.75 (15.05) | -11 % |
+| ai_update core % | 17.41, 15.29, 14.71 (15.81) | 14.44, 14.98, 12.84 (14.09) | -10.9 % |
+
+Spread inside one side (492 to 640 at 0, 540 to 604 at 100) is larger than the difference between sides. The same-interval slices staged at the
+same moment (b/e/g at 0; c/d/f at 100) differ by up to 30 %.
+
+Verdict: the interval does not cause the questing difference. With one binary and fresh bots the 0 side lands at 583/h steady, 689/h whole-run,
+the same as the 100 side (575, 688). Round 1's "+19.6 %" was run-to-run variance: its base slices (508/512/528) were all low draws of
+the same distribution (this round's 0 side spans 492-640) and the three after slices happened to land on the high part. The steady window is
+sensitive because the 20 level-15 warriors' chain (quests 66589/66596/72240/67700) and the level-20 priests' chain (70122-70125) complete
+inside it as a lump: a slice where 8 of the 20 priests pass the chain turns in ~35 fewer quests than one where 11 pass.
+
+Mechanism-level read (no step skipped, no check bypassed; layer timers are 15-minute sums):
+- `quest_step_exec` calls/min (one per executed quest step): 0 side 3998, 4724, 4373 (mean 4365); 100 side 4032, 4658, 4209 (mean 4300).
+- `quest_target_layer` 5 661 vs 5 809 calls/min; `quest_skip_steps` 6 391 vs 6 301; `ai_questing_assist` acted calls track `quest_update_bot`.
+- `quest_update_bot` runs on 472 638 calls/min at 0 and 82 777 at 100 (the 250 ms throttle plus the engaged ticks): the controller acts
+  as often (4.3-4.4 k step executions/min) while skipping the ticks on which its own throttle would return early.
+- Per-quest first turn-in times of the fresh slices match across sides (`round2/quest_first_times.py`): warrior chain 66577 at 5.7/5.7/5.8 min
+  (b/c/d), 66589 at 7.2/7.4/7.4, 67700 at 9.1/9.3/8.4; priest chain 70122 at 19.9/20.9/19.0 min.
+
+Rotation cost: `rotation_update_bot` 3.80 vs 4.31 us mean (not a questing layer; the every-tick side is not slower). Non-combat layer table
+unchanged from the first measurement (ai_spec_talent 1.65 -> 0.33 % core, ai_upkeep 0.76 -> 0.30, ai_goal 0.31 -> 0.09, gear_update_bot 0.28 -> 0.08,
+ai_pet 0.13 -> 0.03, quest_update_bot 2.70 -> 2.57).
+
+### Den of Nalorakk, 100 side
+
+i1892c, i1892d, i1892f (each its own Den party, finder 3051): three boss kills, 0 deaths, no wipe in every `BotEncounterReport` (c: Hoardmonger 18.1 s,
+Sentinel 21.8 s, Nalorakk 39.9 s; d: 21.3 / 22.7 / 27.8; f: 3 closed kills). The 0 side i1892a, b, e, g also 3 kills each (a 17.9/21.5/26.4, b 18.9/20.9/29.7).
+The run-level `ended_by` row was not re-derived; the evidence is the three closed kills per party with 0 deaths.
+
+### Raw windows (round 2)
+
+`$RUNTIME_ROOT/evidence/i1892a/bots-events-<slice>-r2-interval<0|100>.sqlite.zst` (final copy, `.backup` after the slice stopped; newest run_id per slice:
+a 5, b 3, c 3, d 4, e 3, f 3, g 5):
+a 2d402be7a76170a0d6ad25068f27b015, b c33f03451c9bef80a413510007e10e9f, c 35e4aaf718ca4e81d2ef395644e32fd1, d 069d8f4d81ead2346aba42a1906e6de8,
+e 977d93e831d20765793ee966daffb8c8, f a4b73ec25ef9f4e390026cba04d2e46a, g 95335c13f5b374c72f91c3dd77a3ac3d.
