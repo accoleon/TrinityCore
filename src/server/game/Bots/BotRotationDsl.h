@@ -223,11 +223,9 @@ namespace BotRotationDsl
     enum class Set : uint8
     {
         Attackers,           // the units currently attacking the bot
-        AliveAttackers,      // ... the living ones
         FightableAttackers,  // ... the ones this bot may attack
         AliveNearbyEnemies,  // hostile units near the bot
         OwnAuras,            // the bot's own auras
-        TargetAuras,         // the victim's auras
         /// `party_members`: the bot's group members, the bot itself included
         /// (the family's `ctx.group.members()` counts self, which is what the solo branches read).
         PartyMembers,
@@ -243,7 +241,7 @@ namespace BotRotationDsl
 
     /// The per-element facts a target block ranks and filters on (`distance`, `pack`,
     /// ...), answered by the target source; a rotation's source answers 0.
-    enum class ElementFact : uint8 { Distance, Pack, IsObjective, AttackingMe, LevelDiff };
+    enum class ElementFact : uint8 { Distance, Pack, IsObjective };
 
     /// The bot-level facts only a target block reads (`caught`, `reach`); `leaving`
     /// is read by both (the rotation's source answers it from the quest controller's target state).

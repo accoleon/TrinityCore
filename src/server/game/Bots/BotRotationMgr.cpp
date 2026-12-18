@@ -785,8 +785,6 @@ namespace BotRotationDsl
         { "attackers",               G_Attackers,            false },
         { "fightable_attackers",     G_FightableAttackers,   false },
         { "alive_nearby_enemies",    G_AliveNearbyEnemies,   false },
-        { "alive_attackers",         G_AliveAttackers,       false },
-        { "attacker_max_hp",         G_AttackerMaxHp,        false },
         { "enemy_without_my_aura",   G_EnemyWithoutMyAura,   false, 1 },
         { "boss_missing_my_aura",    G_BossMissingMyAura,    false, 2 },
         { "victim",                  G_Victim,               false },
@@ -809,16 +807,11 @@ namespace BotRotationDsl
         { "victim_slowed",           G_VictimSlowed,         false },
         // The victim's stun diminishing level (0 none): a stun on a diminished victim lasts half as long or less.
         { "victim_stun_dr",          G_VictimStunDr,         false },
-        // The walking add of the bot's encounter a grip pulls away from the boss's home (`WalkingAddGripTarget`).
-        { "walking_add_grip_target", G_WalkingAddGripTarget, false },
         // The unit the encounter tactic step casts at (`BotRotationMgr::RunEncounterTactics`); none outside that step.
         { "tactic_target",           G_TacticTarget,         false },
         { "target_dispellable",      G_TargetDispellable,    false, 1 },
         { "interruptible_caster",    G_InterruptibleCaster,  false },
         { "kick_target",             G_KickTarget,           false, 1 },
-        // The instance controller's kick order this bot holds, accepted and not fired, whose cast is open: 1 / the caster.
-        { "assigned_kick",           G_AssignedKick,         false },
-        { "assigned_kick_target",    G_AssignedKickTarget,   false },
         { "assigned_external",       G_AssignedExternal,     false },
         { "assigned_external_spell", G_AssignedExternalSpell, false },
         { "assigned_external_target", G_AssignedExternalTarget, false },
@@ -826,8 +819,7 @@ namespace BotRotationDsl
         { "assigned_dispel",         G_AssignedDispel,       false },
         { "assigned_dispel_spell",   G_AssignedDispelSpell,  false },
         { "assigned_dispel_target",  G_AssignedDispelTarget, false },
-        // The instance controller's group cooldown order this bot holds, accepted and not fired: 1 / its spell.
-        { "assigned_group_cooldown", G_AssignedGroupCooldown, false },
+        // The instance controller's group cooldown order this bot holds, accepted and not fired: its spell.
         { "assigned_group_cooldown_spell", G_AssignedGroupCooldownSpell, false },
         { "untaunted_enemy",         G_UntauntedEnemy,       false },
         // The tank's threat view - the victim is hitting another party member (and carries no taunt
@@ -956,8 +948,6 @@ namespace BotRotationDsl
         { "ally_cluster_count",      G_AllyClusterCount,     false, 2 },
         // element fields ---------------------------------------------------------
         { "mana",                    G_ElemMana,             true  },
-        { "max_mana",                G_ElemMaxMana,          true  },
-        { "mana_pct",                G_ElemManaPct,          true  },
         { "is_self",                 G_ElemIsSelf,           true  },
         { "is_harmful",              G_ElemIsHarmful,        true  },
         { "dispel_type",             G_ElemDispelType,       true  },
@@ -970,7 +960,6 @@ namespace BotRotationDsl
         { "spell_id",                G_ElemSpellId,          true  },
         { "stacks",                  G_ElemStacks,           true  },
         { "remaining_ms",            G_ElemRemainingMs,      true  },
-        { "duration_ms",             G_ElemDurationMs,       true  },
         // The target blocks' facts - `caught` is the bot's, the rest an element's.
         { "caught",                  G_Caught,               false },
         { "reach",                   G_Reach,                false },
@@ -986,20 +975,16 @@ namespace BotRotationDsl
         { "impact_stuck",            G_ElemImpactStuck,      true  },
         { "pack",                    G_ElemPack,             true  },
         { "is_objective",            G_ElemIsObjective,      true  },
-        { "attacking_me",            G_ElemAttackingMe,      true  },
-        { "level_diff",              G_ElemLevelDiff,        true  },
         // A `party_members` element's predicted incoming damage within N ms, % of its max
         // health (the `target_incoming_pct` value of that member); `lead_*` symbols as there.
         { "incoming_pct",            G_ElemIncomingPct,      true, 1 },
         // The survival projection's consumers. `self_deadly`: the bot's own projection is deadly (after
-        // the claimed externals); `deadly` / `target_deadly`: a party member's; `deadly_by_ability`: the driver is a boss
+        // the claimed externals); `deadly`: a party member's; `deadly_by_ability`: the driver is a boss
         // ability or a hit that alone takes the member below the floor, never melee attrition; `external_claimed`: a party
         // external or defensive already claims the member's predicted hit; `group_cooldown_claimed`: a group cooldown stands
         // for this window (or a party healer still has the first call); `deadly_count`: the members projected deadly;
         // `group_cooldown_members`: `Bot.Timeline.GroupCooldownMembers`. Each reads false/0 with its key at 0.
         { "self_deadly",             G_SelfDeadly,           false },
-        { "target_deadly",           G_TargetDeadly,         false },
-        { "target_deadly_by_ability", G_TargetDeadlyByAbility, false },
         { "target_external_claimed", G_TargetExternalClaimed, false },
         { "group_cooldown_claimed",  G_GroupCooldownClaimed, false },
         { "deadly_count",            G_DeadlyCount,          false },
@@ -1036,12 +1021,10 @@ namespace BotRotationDsl
     constexpr SetInfo SETS[] =
     {
         { "attackers",              Set::Attackers },
-        { "alive_attackers",        Set::AliveAttackers },
         { "fightable_attackers",    Set::FightableAttackers },
         { "alive_nearby_enemies",   Set::AliveNearbyEnemies },
         { "nearby_enemies",         Set::AliveNearbyEnemies },
         { "own_auras",              Set::OwnAuras },
-        { "target_auras",           Set::TargetAuras },
         { "party_members",          Set::PartyMembers },
         // The target blocks' candidate sets.
         { "in_the_way",             Set::InTheWay },
@@ -1075,7 +1058,6 @@ namespace BotRotationDsl
         { "untaunted_enemy",         TargetKind::PointerGate },
         { "interruptible_caster",    TargetKind::PointerGate },
         { "kick_target",             TargetKind::PointerGate },
-        { "assigned_kick_target",    TargetKind::PointerGate },
         { "assigned_external_target", TargetKind::PointerGate },
         { "assigned_dispel_target",  TargetKind::PointerGate },
         { "lowest_hp_on_map",        TargetKind::PointerGate },
@@ -1096,7 +1078,6 @@ namespace BotRotationDsl
         { "dispel_magic_poison",     TargetKind::PointerGate },
         { "hammer_of_justice_target", TargetKind::PointerGate },
         { "hamstring_target",        TargetKind::PointerGate },
-        { "walking_add_grip_target", TargetKind::PointerGate },
         { "tactic_target",           TargetKind::PointerGate },
         { "prepull_target",          TargetKind::PointerGate },
         { "lowest_friend",           TargetKind::PointerGate },
@@ -2195,10 +2176,8 @@ namespace BotRotationDsl
                 return 0;
             switch (gate)
             {
-                case G_ElemDeadly:
-                case G_TargetDeadly:            return view.DeadlyClaimed ? 1 : 0;
-                case G_ElemDeadlyByAbility:
-                case G_TargetDeadlyByAbility:   return view.DeadlyClaimed && view.ByAbility ? 1 : 0;
+                case G_ElemDeadly:              return view.DeadlyClaimed ? 1 : 0;
+                case G_ElemDeadlyByAbility:     return view.DeadlyClaimed && view.ByAbility ? 1 : 0;
                 default:                        return view.Claimed ? 1 : 0;
             }
         }
@@ -2222,8 +2201,6 @@ namespace BotRotationDsl
                 case G_ElemRemainingMs:  return Value::Num(aura ? int64(std::max<int32>(0, aura->GetDuration())) : 0);
                 // The `party_members` / `own_auras` element fields.
                 case G_ElemMana:         return Value::Num(unit ? int64(unit->GetPower(POWER_MANA)) : 0);
-                case G_ElemMaxMana:      return Value::Num(unit ? int64(unit->GetMaxPower(POWER_MANA)) : 0);
-                case G_ElemManaPct:      return Value::Num(unit ? int64(unit->GetPowerPct(POWER_MANA)) : 0);
                 case G_ElemIsSelf:       return Value::Num(unit && unit == static_cast<Unit*>(ctx.Bot) ? 1 : 0);
                 case G_ElemIsHarmful:
                 {
@@ -2255,7 +2232,6 @@ namespace BotRotationDsl
                     return Value::Num((unit && (unit->GetCurrentSpell(CURRENT_GENERIC_SPELL)
                         || unit->GetCurrentSpell(CURRENT_CHANNELED_SPELL)
                         || unit->HasUnitState(UNIT_STATE_CASTING))) ? 1 : 0);
-                case G_ElemDurationMs:   return Value::Num(aura ? int64(aura->GetMaxDuration()) : 0);
                 case G_ElemDeadly:
                 case G_ElemDeadlyByAbility:
                     return Value::Num(unit ? TimelineGate(gate, unit) : 0);
@@ -2276,8 +2252,6 @@ namespace BotRotationDsl
                 }
                 case G_ElemPack:         return Value::Num(unit ? ctx.Source.ElementFactOf(ctx.Bot, unit, ElementFact::Pack) : 0);
                 case G_ElemIsObjective:  return Value::Num(unit ? ctx.Source.ElementFactOf(ctx.Bot, unit, ElementFact::IsObjective) : 0);
-                case G_ElemAttackingMe:  return Value::Num(unit ? ctx.Source.ElementFactOf(ctx.Bot, unit, ElementFact::AttackingMe) : 0);
-                case G_ElemLevelDiff:    return Value::Num(unit ? ctx.Source.ElementFactOf(ctx.Bot, unit, ElementFact::LevelDiff) : 0);
                 default:                 return Value::Num(0);
             }
         }
@@ -2560,7 +2534,6 @@ namespace BotRotationDsl
                     return Value::Num(ctx.Source.EnemiesWithin(bot, bot, range));
                 }
                 case G_Attackers:
-                case G_AliveAttackers:
                 case G_FightableAttackers:
                 {
                     uint32 count = 0;
@@ -2581,14 +2554,6 @@ namespace BotRotationDsl
                     std::vector<Element> units;
                     ctx.Source.CollectSet(bot, victim, Set::AliveNearbyEnemies, units);
                     return Value::Num(units.size());
-                }
-                case G_AttackerMaxHp:
-                {
-                    int64 maxHp = 0;
-                    for (Unit* attacker : bot->getAttackers())
-                        if (attacker && attacker->IsAlive())
-                            maxHp = std::max(maxHp, int64(attacker->GetMaxHealth()));
-                    return Value::Num(maxHp);
                 }
                 case G_EnemyWithoutMyAura:
                 {
@@ -2960,9 +2925,6 @@ namespace BotRotationDsl
                         sBotTimeline->NoteSince(Trinity::StringFormat("sd:{}", bot->GetGUID().GetCounter()), false, GameTime::GetGameTimeMS());
                     return Value::Num(view.Present && view.DeadlyClaimed ? 1 : 0);
                 }
-                case G_TargetDeadly:
-                case G_TargetDeadlyByAbility:
-                    return Value::Num(stepTarget ? TimelineGate(gate, stepTarget) : 0);
                 case G_TargetExternalClaimed:
                     if (stepTarget)
                         if (std::optional<bool> const blocked = sBotRotationMgr->ExternalOrderGate(bot, stepTarget))
@@ -3263,11 +3225,7 @@ namespace BotRotationDsl
                     return Value::Num(target ? int64(target->GetGUID().GetRawValue(0)) : 0);
                 }
                 case G_HamstringTarget:     return Value::Unit_(HamstringTarget(ctx));
-                case G_WalkingAddGripTarget: return Value::Unit_(BotEncounter::WalkingAddGripTarget(bot));
                 case G_TacticTarget:         return Value::Unit_(BotEncounter::TacticTargetOf(bot));
-                case G_AssignedKick:         return Value::Num(sBotRotationMgr->AssignedKickCaster(bot) ? 1 : 0);
-                case G_AssignedKickTarget:   return Value::Unit_(sBotRotationMgr->AssignedKickCaster(bot));
-                case G_AssignedGroupCooldown: return Value::Num(sBotRotationMgr->AssignedGroupCooldown(bot) ? 1 : 0);
                 case G_AssignedGroupCooldownSpell: return Value::Num(int64(sBotRotationMgr->AssignedGroupCooldown(bot)));
                 case G_AssignedExternal:     return Value::Num(sBotRotationMgr->AssignedExternal(bot).first ? 1 : 0);
                 case G_AssignedExternalSpell: return Value::Num(int64(sBotRotationMgr->AssignedExternal(bot).first));
@@ -3353,7 +3311,7 @@ namespace BotRotationDsl
                 case Expr::Kind::Gate:
                 {
                     GateId const gate = GateId(node.Gate);
-                    if (element && gate >= G_ElemHp && gate <= G_ElemLevelDiff && node.Args.empty())
+                    if (element && gate >= G_ElemHp && gate <= G_ElemIsObjective && node.Args.empty())
                         return ElementField(gate, *element, ctx);
 
                     return GateValue(gate, node, ctx, element);

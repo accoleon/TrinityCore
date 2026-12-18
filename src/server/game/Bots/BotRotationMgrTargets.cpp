@@ -480,14 +480,13 @@ uint32 BotRotationMgr::EnemiesWithin(Player* bot, WorldObject* center, float ran
     return CountNearbyEnemies(bot, center, range);
 }
 
-void BotRotationMgr::CollectSet(Player* bot, Unit* victim, BotRotationDsl::Set set, std::vector<BotRotationDsl::Element>& out) const
+void BotRotationMgr::CollectSet(Player* bot, Unit* /*victim*/, BotRotationDsl::Set set, std::vector<BotRotationDsl::Element>& out) const
 {
     out.clear();
 
     switch (set)
     {
         case BotRotationDsl::Set::Attackers:
-        case BotRotationDsl::Set::AliveAttackers:
         case BotRotationDsl::Set::FightableAttackers:
         {
             for (Unit* attacker : bot->getAttackers())
@@ -516,13 +515,8 @@ void BotRotationMgr::CollectSet(Player* bot, Unit* victim, BotRotationDsl::Set s
             return;
         }
         case BotRotationDsl::Set::OwnAuras:
-        case BotRotationDsl::Set::TargetAuras:
         {
-            Unit* const owner = set == BotRotationDsl::Set::OwnAuras ? static_cast<Unit*>(bot) : victim;
-            if (!owner)
-                return;
-
-            for (auto const& entry : owner->GetAppliedAuras())
+            for (auto const& entry : bot->GetAppliedAuras())
                 out.push_back(BotRotationDsl::Element{ nullptr, entry.second->GetBase() });
             return;
         }

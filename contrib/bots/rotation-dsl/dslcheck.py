@@ -141,14 +141,13 @@ _ENGINE_TABLE = "src/server/game/Bots/BotRotationMgr.cpp"
 
 # The names the engine's `GATES[]` carries beyond `dsl_vocab.GATES`: the derived reads off the
 # family's pointer fields (`lowest_hp_on_map_*`) and the fields of a quantifier element
-# (`any(target_auras, remaining_ms < 3000)`).
+# (`any(own_auras, remaining_ms < 3000)`).
 DERIVED_GATES = frozenset((
     "lowest_hp_on_map_online", "lowest_hp_on_map_hp", "lowest_hp_on_map_max_hp",
     "lowest_hp_on_map_hp_pct", "lowest_hp_on_map_guid",
     "hp", "max_hp", "hp_pct", "guid", "alive", "spell_id", "stacks", "remaining_ms",
-    "duration_ms",
     # item 810: the target blocks' element facts
-    "distance", "pack", "is_objective", "attacking_me", "level_diff",
+    "distance", "pack", "is_objective",
     # item 995
     "incoming_pct",
     # item 1033 phase C
@@ -171,8 +170,8 @@ ENGINE_SYMBOLS = frozenset((
 # The aggregate sets `any(<set>, ...)` / `count(<set>, ...)` iterate (`BotRotationMgr.cpp`'s
 # `SETS[]`; `nearby_enemies` is its alias for the same set as `alive_nearby_enemies`).
 ENGINE_SETS = frozenset((
-    "attackers", "alive_attackers", "fightable_attackers", "alive_nearby_enemies",
-    "nearby_enemies", "own_auras", "target_auras",
+    "attackers", "fightable_attackers", "alive_nearby_enemies",
+    "nearby_enemies", "own_auras",
     "party_members",                      # item 266: the member aggregate (group + self)
     "in_the_way", "objectives", "party_fights",   # item 810: the target blocks' candidate sets
     "in_range",                                   # item 811: the ranged stand-and-pull set

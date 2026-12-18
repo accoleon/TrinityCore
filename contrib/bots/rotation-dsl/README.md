@@ -83,7 +83,7 @@ target  := 'victim' | 'current_target' | 'untaunted' | 'interruptible' | 'kick'
   `party_members` iterates the bot's group members **plus the bot itself**, so
   `count(party_members, hp_pct <= 60) >= 2` reads the family's `WoundedFriendCount` and
   `any(party_members, dispellable(1))` its `MagicAfflictedAllyCount`; the element carries
-  `hp`/`max_hp`/`hp_pct`, `mana`/`max_mana`/`mana_pct`, `role`, `spell_id`, `is_casting`,
+  `hp`/`max_hp`/`hp_pct`, `mana`, `role`, `spell_id`, `is_casting`,
   `is_self`, `is_harmful`, `dispel_type` and `dispellable(<dispel type>)`. **Those are element
   fields**, not standalone gates: they name anything only unqualified inside a quantifier, over
   the element's own unit. `map_id` is *not* one - it is the bot's own map, the same map every
@@ -423,7 +423,7 @@ Its vocabulary, beside every gate a rotation has:
 | | `in_range` | for a ranged posture, what it can open on from where it stands: the `in_the_way` creatures (without its aggro-reach and corridor limits) and the `objectives` within the bot's engage stand-off and in its line of sight; empty for melee and while a scripted event or an escort holds the bot |
 | rankings | `nearest(set, expr)`, `lowest_hp(set, expr)` | the matching element nearest the bot / with the least health |
 | | `edge(set, expr)` | among the matching elements within `Bot.Target.EdgeWindow` yd of the nearest, the one with the smallest `pack`, then the nearest |
-| element facts | `distance`, `pack`, `is_objective`, `attacking_me`, `level_diff` | yards from the bot; hostiles within `Bot.Target.PackRadius` of it; an objective entry; on the bot; its level minus the bot's |
+| element facts | `distance`, `pack`, `is_objective` | yards from the bot; hostiles within `Bot.Target.PackRadius` of it; an objective entry |
 | bot facts | `caught`, `reach` | an attacker has stayed on the bot (in melee or from range) `Bot.Target.CaughtMs`, the bot is dazed, rooted or out-paced, or it is fighting a creature it engaged itself; the engage stand-off in yards, else 5 |
 | | `leaving` | the grab_and_go situation's leaving phase holds - after the grab with an attacker still on the bot, or a break-off from an attacker above `Bot.Target.MaxLevelAbove` (or, while solo, an elite that is not the step's own objective) - and the bot is not fighting back; also a rotation gate, read by `_shared/leaving_<class>.dsl` |
 

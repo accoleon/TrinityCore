@@ -92,10 +92,10 @@ namespace BotRotationDsl
         G_SelfPosX, G_SelfPosY, G_SelfPosZ,
         G_Power, G_PowerPct, G_MaxPower, G_Knows, G_Ready, G_Affordable, G_HasAura, G_HasMyAura, G_AuraStacks, G_EffectValue, G_FindAura,
         G_HasMechanic, G_BuffsOnSelf,
-        G_EnemiesWithin, G_Attackers, G_FightableAttackers, G_AliveNearbyEnemies, G_AliveAttackers,
-        G_AttackerMaxHp, G_EnemyWithoutMyAura, G_BossMissingMyAura,
+        G_EnemiesWithin, G_Attackers, G_FightableAttackers, G_AliveNearbyEnemies,
+        G_EnemyWithoutMyAura, G_BossMissingMyAura,
         G_Victim, G_VictimInfo, G_VictimHp, G_VictimMaxHp, G_VictimWalkingAdd, G_VictimDistance, G_OwnSummonDistance, G_OwnSummonEnemies, G_OwnSummonAllies, G_OwnSummonCount, G_VictimSlowed, G_VictimStunDr,
-        G_WalkingAddGripTarget, G_TacticTarget, G_TargetDispellable,
+        G_TacticTarget, G_TargetDispellable,
         G_InterruptibleCaster, G_KickTarget, G_UntauntedEnemy, G_TargetLoose, G_LooseEnemies,
         G_GroupTank, G_GroupMembers, G_GroupLowestHpPct, G_LowestHpOnMap, G_LowestHpOnMapOnline,
         G_LowestHpOnMapHp, G_LowestHpOnMapMaxHp, G_LowestHpOnMapHpPct, G_LowestHpOnMapGuid,
@@ -130,31 +130,28 @@ namespace BotRotationDsl
         G_ElemHp, G_ElemMaxHp, G_ElemHpPct, G_ElemGuid, G_ElemAlive, G_ElemSpellId, G_ElemStacks,
         G_ElemRemainingMs,
         // element fields (the `party_members` and `own_auras` elements)
-        G_ElemMana, G_ElemMaxMana, G_ElemManaPct, G_ElemIsSelf, G_ElemIsHarmful, G_ElemDispelType,
+        G_ElemMana, G_ElemIsSelf, G_ElemIsHarmful, G_ElemDispelType,
         G_ElemDispellable,
         // `role` and `is_casting` are element fields too (`party_members` carries both): the name
         // maps to the element kind and `GateValue` answers the bot's own value with no element,
         // exactly like `max_hp`/`G_ElemMaxHp`. Without this a `role`/`is_casting` inside
         // `any(party_members, ...)` silently read the bot's own fact (the name collision).
         G_ElemRole, G_ElemIsCasting,
-        G_ElemDurationMs,
         // The target blocks' element facts (the target source answers them)
-        G_ElemDistance, G_ElemImpactStuck, G_ElemPack, G_ElemIsObjective, G_ElemAttackingMe, G_ElemLevelDiff,
+        G_ElemDistance, G_ElemImpactStuck, G_ElemPack, G_ElemIsObjective,
         // The element's predicted incoming damage within N ms (`incoming_pct(ms)`)
         G_ElemIncomingPct,
         // The survival projection's consumers
-        G_SelfDeadly, G_TargetDeadly, G_TargetDeadlyByAbility, G_TargetExternalClaimed, G_GroupCooldownClaimed, G_DeadlyCount,
+        G_SelfDeadly, G_TargetExternalClaimed, G_GroupCooldownClaimed, G_DeadlyCount,
         G_GroupCooldownMembers, G_ElemDeadly, G_ElemDeadlyByAbility, G_ElemExternalClaimed,
         // An encounter's raid damage event the healers' raid cooldowns answer (BotEncounter::RaidCooldownWindow)
         G_RaidCooldownWindow,
-        // The controller's kick order the bot holds (accepted, unfired, its cast open) and that order's caster
-        G_AssignedKick, G_AssignedKickTarget,
         // The controller's external order the bot holds (accepted, unfired): 1, its spell and the member to protect
         G_AssignedExternal, G_AssignedExternalSpell, G_AssignedExternalTarget,
         // The controller's dispel order the bot holds (accepted, unfired): 1, its spell and the member to dispel
         G_AssignedDispel, G_AssignedDispelSpell, G_AssignedDispelTarget,
-        // The controller's group cooldown order the bot holds (accepted, unfired): 1 and its spell
-        G_AssignedGroupCooldown, G_AssignedGroupCooldownSpell
+        // The controller's group cooldown order the bot holds (accepted, unfired): its spell
+        G_AssignedGroupCooldownSpell
     };
 
     // The **derived-spell** vocabulary: a name in spell-id / expression position whose value is not

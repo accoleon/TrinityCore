@@ -88,8 +88,6 @@ GATES: dict[str, tuple[str, int]] = {
     "attackers": ("int", 0),
     "fightable_attackers": ("int", 0),
     "alive_nearby_enemies": ("int", 0),
-    "alive_attackers": ("int", 0),
-    "attacker_max_hp": ("int", 0),
     # item 266: a unit *selection* as well as a predicate, so the `at <ptr-gate>` action target
     # production (dslcheck.py) accepts it; as a predicate it is its own truthiness.
     "enemy_without_my_aura": ("ptr", 1),
@@ -251,15 +249,10 @@ GATES.update({
     "ally_cluster_count":          ("int",  2),
     "hammer_of_justice_target":    ("ptr",  0),
     "hamstring_target":            ("ptr",  0),
-    # The walking add of the bot's encounter a grip pulls away from the boss's home, never onto the ranged stand.
-    "walking_add_grip_target":     ("ptr",  0),
     # The unit the encounter tactic step casts at (BotRotationMgr::RunEncounterTactics); none outside that step.
     "tactic_target":               ("ptr",  0),
     # The boss of the bot's run's pre-pull phase (the countdown before a boss pull); none outside it.
     "prepull_target":              ("ptr",  0),
-    # The instance controller's kick order the bot holds (accepted, unfired, its cast open): 1, and its caster.
-    "assigned_kick":               ("bool", 0),
-    "assigned_kick_target":        ("ptr",  0),
     # The instance controller's external order the bot holds (accepted, unfired): 1, its spell, and the member to protect.
     "assigned_external":           ("bool", 0),
     "assigned_external_spell":     ("int",  0),
@@ -268,8 +261,7 @@ GATES.update({
     "assigned_dispel":             ("bool", 0),
     "assigned_dispel_spell":       ("int",  0),
     "assigned_dispel_target":      ("ptr",  0),
-    # The instance controller's group cooldown order the bot holds (accepted, unfired): 1 and its spell.
-    "assigned_group_cooldown":     ("bool", 0),
+    # The instance controller's group cooldown order the bot holds (accepted, unfired): its spell.
     "assigned_group_cooldown_spell": ("int", 0),
     "dispel_target":               ("ptr",  0),
     "dispel_curse_poison":         ("ptr",  0),
@@ -297,8 +289,6 @@ GATES.update({
     # element fields for `party_members` (ElementField=true in the engine; declare here so the
     # grammar's name check passes inside `count(party_members, …)`)
     "mana":                        ("int",  0),
-    "max_mana":                    ("int",  0),
-    "mana_pct":                    ("int",  0),
     "is_self":                     ("bool", 0),
     "is_harmful":                  ("bool", 0),
     "dispel_type":                 ("int",  0),   # local://voidspark266-undeclared-names.txt - the element aura's own dispel class (`GetSpellInfo()->Dispel`)
@@ -308,8 +298,6 @@ GATES.update({
     # item 1033 phase C: the survival projection's consumers (`Bot.Timeline.ExternalReserve|PredictedDefensive|GroupCooldown`;
     # each reads false/0 with its key at 0). `deadly`/`deadly_by_ability`/`external_claimed` are `party_members` element fields.
     "self_deadly":                 ("bool", 0),   # the bot's own projection is deadly (after the claimed externals)
-    "target_deadly":               ("bool", 0),   # the step's target's
-    "target_deadly_by_ability":    ("bool", 0),   # ... and the driver is a boss ability or a hit that alone crosses the floor, not melee attrition
     "target_external_claimed":     ("bool", 0),   # a party external or defensive already claims the step target's predicted hit
     "group_cooldown_claimed":      ("bool", 0),   # a group cooldown stands for this window, or a party healer still has the first call
     "deadly_count":                ("int",  0),   # party members projected deadly within the horizon
@@ -340,12 +328,12 @@ GATES.update({
 # --------------------------------------------------------------------------------------------
 ELEMENT_FIELDS: frozenset[str] = frozenset((
     # the element's own unit
-    "hp", "max_hp", "hp_pct", "guid", "alive", "mana", "max_mana", "mana_pct",
+    "hp", "max_hp", "hp_pct", "guid", "alive", "mana",
     "is_self", "is_harmful", "role", "is_casting",
     # the element's aura / cast
-    "spell_id", "stacks", "remaining_ms", "duration_ms", "dispel_type", "dispellable",
+    "spell_id", "stacks", "remaining_ms", "dispel_type", "dispellable",
     # item 810: a target block's candidate (the target layer's source answers them)
-    "distance", "pack", "is_objective", "attacking_me", "level_diff", "incoming_pct",
+    "distance", "pack", "is_objective", "incoming_pct",
     # item 1033 phase C
     "deadly", "deadly_by_ability", "external_claimed",
     # a party member stands still in a pending impact it has to have walked out of

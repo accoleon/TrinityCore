@@ -320,7 +320,6 @@ namespace
             switch (set)
             {
                 case Set::Attackers:
-                case Set::AliveAttackers:
                 case Set::FightableAttackers: units = &_attackers; break;
                 case Set::InTheWay:           units = &_inTheWay; break;
                 case Set::Objectives:         units = &_objectives; break;
@@ -352,10 +351,6 @@ namespace
                 case ElementFact::Distance:    return int64(bot->GetDistance(unit));
                 case ElementFact::Pack:        return PackOf(unit);
                 case ElementFact::IsObjective: return unit->GetTypeId() == TYPEID_UNIT && IsObjectiveEntry(unit->GetEntry()) ? 1 : 0;
-                case ElementFact::AttackingMe:
-                    return (unit->GetVictim() == bot
-                        || std::find(_attackers.begin(), _attackers.end(), unit) != _attackers.end()) ? 1 : 0;
-                case ElementFact::LevelDiff:   return int64(unit->GetLevelForTarget(bot)) - int64(bot->GetLevel());
             }
             return 0;
         }
