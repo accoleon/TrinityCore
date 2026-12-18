@@ -1,0 +1,17 @@
+defaults
+  level 30
+  goal none
+
+bot Tkgnom human male warrior protection
+  gear provision tank normal
+bot Hlgnom human female priest holy
+  gear provision healer normal
+bot Dpgnoma human male mage frost
+  gear provision dps normal
+bot Dpgnomb human male rogue outlaw
+  gear provision dps normal
+bot Dpgnomc human male hunter marksmanship
+  gear provision dps normal
+
+party Tkgnom,Hlgnom,Dpgnoma,Dpgnomb,Dpgnomc
+  finder 14
