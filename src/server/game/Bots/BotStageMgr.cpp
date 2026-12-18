@@ -2106,6 +2106,26 @@ void BotStageMgr::Execute(BotStageAction const& action, Lane& lane)
                     Report(action, Result::Fail, getMSTimeDiff(reached, getMSTime()), error);
                     return;
                 }
+                // One character of a game account is online at a time: the client itself, or another stage's camera
+                // still played as a bot, keeps this camera from logging in.
+                if (WorldSession* holder = sWorld->FindSession(cameraAccount.GameAccountId))
+                {
+                    Player* held = holder->GetPlayer();
+                    if (!holder->IsBotSession() || sBotMgr->IsSelfBotSession(holder))
+                    {
+                        lane.Aborted = true;
+                        Report(action, Result::Fail, getMSTimeDiff(reached, getMSTime()), Trinity::StringFormat(
+                            "the client is logged in on the camera's game account {} ({}): quit the client before staging a camera",
+                            cameraAccount.GameAccountId, held ? held->GetName() : std::string("at the character list")));
+                        return;
+                    }
+                    if (held && !held->GetName().empty() && held->GetName() != action.Lane && !holder->IsBotLogoutRequested())
+                    {
+                        sBotMgr->LogoutBotByName(held->GetName(), error);
+                        TC_LOG_INFO("bots", "Stage camera '{}': bot '{}' on the client's game account {} logged out (parked) for it",
+                            action.Lane, held->GetName(), cameraAccount.GameAccountId);
+                    }
+                }
             }
 
             // An existing character of that name is reused only when it is a roster bot of the race and class asked
