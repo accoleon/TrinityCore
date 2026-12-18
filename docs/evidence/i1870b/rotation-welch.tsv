@@ -1,0 +1,6 @@
+spec	n_base	n_after	base_dps	after_dps	dps_delta_pct	base_sd_pct	base_cpm	after_cpm	cpm_delta_pct	welch_t
+DeathKnight-Frost	11	11	53382	53475	+0.2	8	57.2	56.4	-1.4	+0.04
+Druid-Guardian	11	11	66975	66875	-0.1	11	79.7	79.0	-0.9	-0.03
+Druid-Restoration	11	11	14167	14483	+2.2	8	42.6	42.5	-0.2	+0.62
+Hunter-BeastMastery	11	11	118268	116145	-1.8	8	47.8	48.0	+0.3	-0.55
+Mage-Arcane	11	11	101070	98749	-2.3	18	42.9	43.7	+1.8	-0.33
