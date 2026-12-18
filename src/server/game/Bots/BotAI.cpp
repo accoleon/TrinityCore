@@ -1182,6 +1182,7 @@ void BotAI::UpdateAI(uint32 diff)
 
         if (inInstance)
         {
+            BotPerf::CountCall(BotPerf::Id::AIInstanceTick, false);
             {
                 BotPerf::Scope const perfParty(BotPerf::Id::AIInstanceParty);
                 UpdateInstanceParty();
@@ -11703,6 +11704,7 @@ Optional<bool> BotAI::ExecuteCarriedOrder(BotHazard::CarriedArea const& carried)
 
 bool BotAI::UpdateEncounterStack()
 {
+    BotPerf::Scope const perfScope(BotPerf::Id::EncounterSoakStack);
     // A walk order to the stack's point is not re-issued sooner than this.
     constexpr uint32 STACK_MOVE_REPEAT_MS = 500;
 
@@ -14225,6 +14227,7 @@ namespace
 
 void BotAI::UpdateEncounterMarks()
 {
+    BotPerf::Scope const perfScope(BotPerf::Id::EncounterMarks);
     if (!IsEncounterMarker(me))
         return;
 
@@ -14269,7 +14272,7 @@ void BotAI::UpdateEncounterMarks()
     for (std::size_t rank = 0; rank < policy->PriorityAdds.size(); ++rank)
     {
         std::list<Creature*> found;
-        me->GetCreatureListWithEntryInGrid(found, policy->PriorityAdds[rank], EncounterSearchYards);
+        BotPerf::Timed(BotPerf::Id::EncounterEntryScan, [&] { me->GetCreatureListWithEntryInGrid(found, policy->PriorityAdds[rank], EncounterSearchYards); });
         for (Creature* add : found)
             if (add->IsAlive() && add->IsInCombat() && me->IsValidAttackTarget(add) && !broken(add)
                 && std::fabs(add->GetPositionZ() - home.GetPositionZ()) <= EncounterMarkFloorYards && BotEncounter::OnArenaFloor(add))
@@ -14534,7 +14537,7 @@ Unit* BotAI::EncounterSpreadPick()
     for (uint32 entry : policy->SpreadAdds)
     {
         std::list<Creature*> found;
-        me->GetCreatureListWithEntryInGrid(found, entry, EncounterSearchYards);
+        BotPerf::Timed(BotPerf::Id::EncounterEntryScan, [&] { me->GetCreatureListWithEntryInGrid(found, entry, EncounterSearchYards); });
         for (Creature* add : found)
             if (add->IsAlive() && add->IsInCombat() && me->IsValidAttackTarget(add)
                 && !add->GetAuraEffectsByType(SPELL_AURA_SCHOOL_ABSORB).empty() && BotEncounter::OnArenaFloor(add))
@@ -14572,7 +14575,7 @@ Unit* BotAI::EncounterSpreadPick()
             if (std::find(policy->SpreadAdds.begin(), policy->SpreadAdds.end(), entry) != policy->SpreadAdds.end())
                 continue;
             std::list<Creature*> found;
-            me->GetCreatureListWithEntryInGrid(found, entry, EncounterSearchYards);
+            BotPerf::Timed(BotPerf::Id::EncounterEntryScan, [&] { me->GetCreatureListWithEntryInGrid(found, entry, EncounterSearchYards); });
             for (Creature* add : found)
                 if (BotEncounter::IsPriorityAddInCombat(add) && (!first || add->GetGUID().GetCounter() < first->GetGUID().GetCounter()))
                     first = add;
@@ -14598,7 +14601,7 @@ Unit* BotAI::EncounterSpreadPick()
             if (std::find(policy->SpreadAdds.begin(), policy->SpreadAdds.end(), entry) != policy->SpreadAdds.end())
                 continue;
             std::list<Creature*> found;
-            me->GetCreatureListWithEntryInGrid(found, entry, EncounterSearchYards);
+            BotPerf::Timed(BotPerf::Id::EncounterEntryScan, [&] { me->GetCreatureListWithEntryInGrid(found, entry, EncounterSearchYards); });
             for (Creature* add : found)
             {
                 if (!BotEncounter::IsPriorityAddInCombat(add) || !IsAssistTargetInReach(add) || CarriesNoDamageMark(add))
@@ -14868,6 +14871,7 @@ Unit* BotAI::EncounterSpreadPick()
 
 bool BotAI::UpdateEncounterTankSwap()
 {
+    BotPerf::Scope const perfScope(BotPerf::Id::EncounterTankSwap);
     if (!me->IsAlive() || !me->IsInCombat() || !sBotLfgMgr->IsPartyTank(me))
         return false;
 
@@ -15046,6 +15050,7 @@ bool BotAI::OtherTankCanTaunt(Creature* boss, uint32 withinMs) const
 
 bool BotAI::UpdateEncounterIntercept()
 {
+    BotPerf::Scope const perfScope(BotPerf::Id::EncounterIntercept);
     auto release = [this]()
     {
         _encounterInterceptAdd.Clear();
@@ -15066,7 +15071,7 @@ bool BotAI::UpdateEncounterIntercept()
     for (uint32 entry : policy->InterceptAdds)
     {
         std::list<Creature*> found;
-        me->GetCreatureListWithEntryInGrid(found, entry, InterceptSearchYards);
+        BotPerf::Timed(BotPerf::Id::EncounterCasterScan, [&] { me->GetCreatureListWithEntryInGrid(found, entry, InterceptSearchYards); });
         for (Creature* add : found)
             if (add->IsAlive())
                 adds.push_back(add);
@@ -15132,6 +15137,7 @@ bool BotAI::UpdateEncounterIntercept()
 
 bool BotAI::UpdateEncounterArena()
 {
+    BotPerf::Scope const perfScope(BotPerf::Id::EncounterArena);
     BotEncounter::Policy const* const policy = me->IsAlive() && me->IsInCombat() && me->GetGroup() ? BotEncounter::ActiveArena(me) : nullptr;
     float const yd = policy ? std::hypot(me->GetPositionX() - policy->Arena.X, me->GetPositionY() - policy->Arena.Y) : 0.0f;
     // A bot fighting an add that stands inside the rim (an Echo of Jawae, 49 yd out on the 50 yd floor) stands where it
@@ -15334,6 +15340,7 @@ Optional<bool> BotAI::ExecuteSoakOrder()
 
 bool BotAI::UpdateEncounterSoak()
 {
+    BotPerf::Scope const perfScope(BotPerf::Id::EncounterSoakStack);
     auto release = [this]()
     {
         _encounterSoakCaster.Clear();
@@ -15362,7 +15369,7 @@ bool BotAI::UpdateEncounterSoak()
         if (rule.AtAreaTrigger)
             continue;
         std::list<Creature*> found;
-        me->GetCreatureListWithEntryInGrid(found, rule.CasterEntry, EncounterSearchYards);
+        BotPerf::Timed(BotPerf::Id::EncounterCasterScan, [&] { me->GetCreatureListWithEntryInGrid(found, rule.CasterEntry, EncounterSearchYards); });
         std::vector<std::pair<Creature*, int32>> casters;
         for (Creature* caster : found)
         {
@@ -16381,6 +16388,7 @@ void BotAI::EncounterMoveTo(float x, float y, float z, char const* why, bool haz
 
 void BotAI::SampleEncounterStand()
 {
+    BotPerf::Scope const perfScope(BotPerf::Id::EncounterStand);
     if (!me->IsAlive() || !me->IsInCombat())
         return;
     uint32 const now = getMSTime();
@@ -16544,6 +16552,7 @@ Optional<bool> BotAI::ExecuteWalkOutOrder(BotEncounter::WalkOutRule const& rule,
 
 bool BotAI::UpdateEncounterWalkOut()
 {
+    BotPerf::Scope const perfScope(BotPerf::Id::EncounterWalkOut);
     auto release = [this](char const* why)
     {
         if (_encounterWalkOut)
@@ -16596,7 +16605,7 @@ bool BotAI::UpdateEncounterWalkOut()
     for (BotEncounter::WalkOutRule const& candidate : policy->WalkOuts)
     {
         std::list<Creature*> found;
-        me->GetCreatureListWithEntryInGrid(found, candidate.CasterEntry, EncounterSearchYards);
+        BotPerf::Timed(BotPerf::Id::EncounterCasterScan, [&] { me->GetCreatureListWithEntryInGrid(found, candidate.CasterEntry, EncounterSearchYards); });
         for (Creature* creature : found)
         {
             if (!creature->IsAlive())
@@ -17867,6 +17876,7 @@ bool BotAI::UpdateEncounterMeleeRim(Unit* target)
 
 bool BotAI::HoldEncounterStandUntargeted()
 {
+    BotPerf::Scope const perfScope(BotPerf::Id::EncounterStand);
     if (!me->IsAlive() || !me->IsInCombat() || sBotLfgMgr->IsPartyTank(me))
         return false;
     CombatPosture const posture = ResolveCombatPosture(me);
@@ -17917,7 +17927,7 @@ bool BotAI::UpdateEncounterRoleStand(Unit* target, CombatPosture posture)
                 if (std::find(policy->SpreadAdds.begin(), policy->SpreadAdds.end(), entry) != policy->SpreadAdds.end())
                     continue;
                 std::list<Creature*> found;
-                me->GetCreatureListWithEntryInGrid(found, entry, EncounterSearchYards);
+                BotPerf::Timed(BotPerf::Id::EncounterCasterScan, [&] { me->GetCreatureListWithEntryInGrid(found, entry, EncounterSearchYards); });
                 for (Creature* add : found)
                     if (BotEncounter::IsPriorityAddInCombat(add) && me->IsValidAttackTarget(add)
                         && (!next || add->GetGUID().GetCounter() < next->GetGUID().GetCounter()))

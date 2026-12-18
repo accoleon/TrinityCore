@@ -1,0 +1,34 @@
+# Item 1869 per-bot tick-cost baseline: the dungeon-finder share (100 bots at level 40, drafted by the
+# Bot.Dungeon.DungeonId harness with QueueWithoutPlayer = 1) and the idle city share (50 bots at level 9,
+# below every configured dungeon's band). The questing share is the Bot.AutoLogin pool (Min = Max = 350).
+
+template LfgTank
+  gear provision tank normal
+  goal none
+  at Stormwind
+
+template LfgHeal
+  gear provision healer normal
+  goal none
+  at Stormwind
+
+template LfgDps
+  gear provision dps normal
+  goal none
+  at Stormwind
+
+template Idle
+  goal none
+  at Stormwind
+
+bots 10 human male warrior protection 40 from LfgTank
+bots 10 dwarf female paladin protection 40 from LfgTank
+bots 10 human female priest holy 40 from LfgHeal
+bots 10 draenei male shaman restoration 40 from LfgHeal
+bots 15 nightelf female hunter beastmastery 40 from LfgDps
+bots 15 human male mage frost 40 from LfgDps
+bots 15 gnome female warlock affliction 40 from LfgDps
+bots 15 human male rogue outlaw 40 from LfgDps
+
+bots 25 human male paladin retribution 9 from Idle
+bots 25 dwarf female hunter marksmanship 9 from Idle

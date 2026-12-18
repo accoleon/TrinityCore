@@ -108,6 +108,18 @@ namespace BotPerf
         SyncBotAccount,         // BotMgr::EnsureBotGameAccount's LoginDatabase queries (bot creation)
         SyncOnceIndex,          // the read-once smart_scripts / areatrigger indexes (first use, then cached)
         SyncDirectWrite,        // CharacterDatabase.DirectExecute from bot code (route stop, LFG seat keep, problem marks)
+        EncounterActivePolicy,  // BotEncounter::ActivePolicy on a dungeon map (map threads); acted = a policy was engaged
+        EncounterBossFind,      // count only: one FindNearestCreature boss lookup in BotEncounter::EngagedBosses; acted = the boss was in combat
+        EncounterCasterScan,    // the per-rule caster / intercept GetCreatureListWithEntryInGrid scans (intercept, soak, walk-out, stand-untargeted)
+        EncounterEntryScan,     // the priority-add / encounter-unit GetCreatureListWithEntryInGrid scans (marks, assist-floor checks)
+        EncounterSoakStack,     // BotAI::UpdateEncounterSoak + UpdateEncounterStack
+        EncounterIntercept,     // BotAI::UpdateEncounterIntercept
+        EncounterArena,         // BotAI::UpdateEncounterArena
+        EncounterStand,         // BotAI::SampleEncounterStand + HoldEncounterStandUntargeted (the role stand)
+        EncounterWalkOut,       // BotAI::UpdateEncounterWalkOut
+        EncounterTankSwap,      // BotAI::UpdateEncounterTankSwap
+        EncounterMarks,         // BotAI::UpdateEncounterMarks
+        AIInstanceTick,         // count only: one BotAI::UpdateAI tick that took the in-instance branch (the per-tick denominator for the encounter counts)
         COUNT
     };
 

@@ -16,6 +16,7 @@
  */
 
 #include "BotEncounter.h"
+#include "BotPerf.h"
 #include "Util.h"
 #include "BotEventLog.h"
 #include "DatabaseEnv.h"
@@ -454,9 +455,12 @@ std::vector<Creature*> EngagedBosses(Player const* bot, Policy const& policy)
     if (!bot || !bot->IsInWorld() || policy.MapId != bot->GetMapId())
         return bosses;
     for (uint32 entry : policy.BossEntries)
-        if (Creature* const boss = bot->FindNearestCreature(entry, BossSearchYards, true))
-            if (boss->IsInCombat())
-                bosses.push_back(boss);
+    {
+        Creature* const boss = bot->FindNearestCreature(entry, BossSearchYards, true);
+        BotPerf::CountCall(BotPerf::Id::EncounterBossFind, boss && boss->IsInCombat());
+        if (boss && boss->IsInCombat())
+            bosses.push_back(boss);
+    }
     return bosses;
 }
 
@@ -467,11 +471,13 @@ Policy const* ActivePolicy(Player const* bot, Creature** bossOut)
     if (!bot || !bot->IsInWorld() || !bot->GetMap()->IsDungeon())
         return nullptr;
 
+    BotPerf::Scope const perfScope(BotPerf::Id::EncounterActivePolicy);
     for (Policy const& policy : Policies())
     {
         std::vector<Creature*> const bosses = EngagedBosses(bot, policy);
         if (bosses.empty())
             continue;
+        BotPerf::CountActed(BotPerf::Id::EncounterActivePolicy);
         if (bossOut)
             *bossOut = *std::min_element(bosses.begin(), bosses.end(), [bot](Creature const* a, Creature const* b)
             {

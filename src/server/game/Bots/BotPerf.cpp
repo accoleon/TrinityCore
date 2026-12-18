@@ -107,6 +107,18 @@ char const* Name(Id id)
         case Id::SyncBotAccount:        return "sync_db_bot_account";
         case Id::SyncOnceIndex:         return "sync_db_once_index";
         case Id::SyncDirectWrite:       return "sync_db_direct_write";
+        case Id::EncounterActivePolicy: return "encounter_active_policy";
+        case Id::EncounterBossFind:     return "encounter_boss_find";
+        case Id::EncounterCasterScan:   return "encounter_caster_scan";
+        case Id::EncounterEntryScan:    return "encounter_entry_scan";
+        case Id::EncounterSoakStack:    return "encounter_soak_stack";
+        case Id::EncounterIntercept:    return "encounter_intercept";
+        case Id::EncounterArena:        return "encounter_arena";
+        case Id::EncounterStand:        return "encounter_stand";
+        case Id::EncounterWalkOut:      return "encounter_walk_out";
+        case Id::EncounterTankSwap:     return "encounter_tank_swap";
+        case Id::EncounterMarks:        return "encounter_marks";
+        case Id::AIInstanceTick:        return "ai_instance_tick";
         case Id::COUNT:                 break;
     }
     return "unknown";
