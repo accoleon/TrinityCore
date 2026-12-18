@@ -1,0 +1,121 @@
+encounter 40: The Hoardmonger (3207), Normal, map 2825, kill, 0:18 (18.9 s), group 5, started 2026-12-18 15:00:57 PST
+
+Damage done
+player       spec                 role     ilvl  bot   amount     dps  share%  active%  cast/min  deaths
+Brachorhouq  Hunter-BeastMastery  dps     283.5  bot  3282832  173255    40.2     99.5      47.5       0
+Kriadrarq    Mage-Arcane          dps     312.1  bot  2126252  112215    26.0     94.1      44.3       0
+Vorgufenq    Druid-Guardian       tank    330.7  bot  1398947   73831    17.1     97.5      82.3       0
+Flodimq      DeathKnight-Frost    dps     275.9  bot  1056617   55764    12.9     88.0      60.2       0
+Baehelkq     Druid-Restoration    healer  328.9  bot   298971   15778     3.7     95.9      47.5       0
+
+Healing done
+player     spec               role     ilvl  amount   hps  share%  overheal%
+Vorgufenq  Druid-Guardian     tank    330.7   49649  2620    98.8       97.7
+Baehelkq   Druid-Restoration  healer  328.9     586    31     1.2       99.8
+
+Damage taken by player
+player     role  amount  absorbed  dtps  deaths
+Vorgufenq  tank   43561     29354  2299       0
+
+Damage taken by ability (top 10)
+spell  ability  attacker         amount  share%  absorbed  hits  max_hit  victims
+    0  Melee    The Hoardmonger   43561   100.0     29354     7    14207        1
+
+Spells (top 10 per player)
+player       kind    source        spell  name                     amount  share%  hits  crit%     avg  casts
+Vorgufenq    damage                77758  Thrash                   375420    26.8     8   12.5   46928      8
+Vorgufenq    damage                33917  Mangle                   283139    20.2     6   33.3   47190      6
+Vorgufenq    damage               164812  Moonfire                 248552    17.8    19   21.1   13082
+Vorgufenq    damage              1270292  Lunar Beam               191774    13.7    11    0.0   17434
+Vorgufenq    damage               192090  Thrash                   109182     7.8     8   50.0   13648
+Vorgufenq    damage                    0  Melee                    108419     7.8    11    9.1    9856
+Vorgufenq    damage               211545  Fury of Elune             40670     2.9     7   28.6    5810
+Vorgufenq    damage               428682  Boundless Moonlight       21621     1.5     1    0.0   21621
+Vorgufenq    damage              1286970  Rune of Unleashed Fire    13778     1.0     2    0.0    6889
+Vorgufenq    damage              1287663  Rune of Lingering          6392     0.5    17    0.0     376
+Baehelkq     damage                 5176  Wrath                    219925    73.6    10    0.0   21992     10
+Baehelkq     damage               164812  Moonfire                  62584    20.9    15   13.3    4172
+Baehelkq     damage              1286970  Rune of Unleashed Fire    13078     4.4     2    0.0    6539
+Baehelkq     damage              1287663  Rune of Lingering          3384     1.1     9    0.0     376
+Baehelkq     heal                1263002  Rune of Unleashed Fire      352    60.1     1    0.0     352
+Baehelkq     heal                  81269  Efflorescence               234    39.9    24    4.2      10
+Baehelkq     heal                  33763  Lifebloom                     0     0.0    23   17.4       0      2
+Baehelkq     heal                  33778  Lifebloom                     0     0.0     1    0.0       0
+Baehelkq     heal                 474683  Aessina's Renewal             0     0.0     1    0.0       0
+Baehelkq     heal                1287665  Rune of Lingering             0     0.0     8    0.0       0
+Flodimq      damage               196771  Remorseless Winter       151723    14.4    13   38.5   11671
+Flodimq      damage              1264084  Obliterate               139650    13.2     6   83.3   23275
+Flodimq      damage               325461  Obliterate               101688     9.6     6   83.3   16948
+Flodimq      damage               441424  Exterminate               84553     8.0     3    0.0   28184
+Flodimq      damage               436304  Reaper's Mark             78093     7.4     1    0.0   78093
+Flodimq      damage               155166  Breath of Sindragosa      72342     6.8     9   22.2    8038
+Flodimq      damage                    0  Melee                     71060     6.7     7   28.6   10151
+Flodimq      damage               279303  Frostwyrm's Fury          61044     5.8     1  100.0   61044
+Flodimq      damage               325464  Frost Strike              56925     5.4     3    0.0   18975
+Flodimq      damage                47568  Empower Rune Weapon       49835     4.7     3   33.3   16612      3
+Brachorhouq  damage              1297908  Font of Venomous Rage   1711060    52.1     5   60.0  342212      1
+Brachorhouq  damage  pet 271298   321538  Bloodshed                355629    10.8    24    0.0   14818
+Brachorhouq  damage  pet 42720    321538  Bloodshed                206523     6.3    12    0.0   17210
+Brachorhouq  damage  pet 271298    83381  Kill Command             149346     4.5     8   25.0   18668
+Brachorhouq  damage  pet 42720     83381  Kill Command             122687     3.7     5   40.0   24537
+Brachorhouq  damage               193455  Cobra Shot               118118     3.6     5   20.0   23624      5
+Brachorhouq  damage  pet 271298   344572  Bestial Wrath            101412     3.1     2   50.0   50706
+Brachorhouq  damage                   75  Auto Shot                 90486     2.8     7    0.0   12927      1
+Brachorhouq  damage               217200  Barbed Shot               78527     2.4     7   14.3   11218      2
+Brachorhouq  damage  pet 42720     16827  Claw                      73785     2.2     6   33.3   12298      6
+Kriadrarq    damage                 7268  Arcane Missiles          728208    34.2    30   26.7   24274
+Kriadrarq    damage              1295924  Prismatic Bolt           585919    27.6     2    0.0  292960      2
+Kriadrarq    damage                44425  Arcane Barrage           367162    17.3     2   50.0  183581      3
+Kriadrarq    damage               153640  Arcane Orb               134142     6.3     6   16.7   22357
+Kriadrarq    damage               449569  Meteorite                 70131     3.3    10   30.0    7013
+Kriadrarq    damage               450461  Pyroblast                 49327     2.3     4    0.0   12332
+Kriadrarq    damage               365350  Arcane Surge              41971     2.0     1  100.0   41971      1
+Kriadrarq    damage               450499  Arcane Barrage            41483     2.0     4    0.0   10371
+Kriadrarq    damage               450421  Greater Pyroblast         40203     1.9     1    0.0   40203
+Kriadrarq    damage               453326  Arcane Surge              26906     1.3     1    0.0   26906
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key           value  text
+0:00  cooldown   102558.0  Vorgufenq (tank) Incarnation: Guardian of Ursoc
+0:00  cooldown  1297908.0  Brachorhouq (dps) Font of Venomous Rage
+0:00  cooldown  1291894.0  Baehelkq (healer) Soulcoiler Ritual Vessel
+0:00  cooldown  1293316.0  Vorgufenq (tank) Empowering Venom
+0:00  cooldown    46585.0  Flodimq (dps) Raise Dead
+0:00  cooldown  1250533.0  Kriadrarq (dps) Freightrunner's Flask
+0:00  cooldown   279302.0  Flodimq (dps) Frostwyrm's Fury
+0:01  cooldown  1249658.0  Flodimq (dps) Breath of Sindragosa
+0:02  cooldown    19574.0  Brachorhouq (dps) Bestial Wrath
+0:05  cooldown   365350.0  Kriadrarq (dps) Arcane Surge
+
+Encounter note counts
+key        n
+cooldown  10
+
+Targets
+ entry  name             max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+241812  The Hoardmonger     8170588      8163619     8163619         8163619     100.0       1.0       1
+
+Damage by target per phase (players' damage_done rows); phase source: none
+phase  stage  t           entry  name               M    k/s
+    1  Fight  0:00-0:18  241812  The Hoardmonger  8.2  430.8
+
+Enemy units: first damage taken, death and lifetime (s into the pull; alive = still alive at the kill)
+ entry  name             unit    first_s  death_s  life_s
+241812  The Hoardmonger  1           0.0  18.9       18.9
+241812  The Hoardmonger  median           0 alive    18.9
+
+check: health lost over the targets 8163619, damage_all 8163619, damage_players 8163619; player damage rows (amount only, absorbs and overkill excluded) 8163619
+
+Interrupts: per enemy spell, the cast bars begun (Combat.timeline.entry cast_bar added, one per cast), interrupted (interrupt_outcome interrupted), kicks fired (interrupt what=kick), doubled (2+ kicks at one cast_id), wasted (interrupt_outcome not-casting or not-interruptible)
+ spell  ability                         begun  interrupted  fraction  kicks  kicks/interrupted  doubled  wasted  kickers
+     0  (no cast)                           0            0                0                           0       1
+102558  Incarnation: Guardian of Ursoc      0            0                0                           0       0
+
+Controller orders per spell (Group.controller.order: issued, refused by reason, expired, reassigned = issued with replaces, landed, missed)
+ spell  ability                         issued  refused  expired  reassigned  landed  missed
+     0  (no cast)                            0  0              0           0       0       1
+102558  Incarnation: Guardian of Ursoc       0  0              0           0       1       0
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1889a encounter 40 --json)

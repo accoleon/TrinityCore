@@ -1,0 +1,119 @@
+encounter 46: The Hoardmonger (3207), Normal, map 2825, kill, 0:19 (19.4 s), group 5, started 2026-12-18 15:02:00 PST
+
+Damage done
+player       spec                 role     ilvl  bot   amount     dps  share%  active%  cast/min  deaths
+Brachorhour  Hunter-BeastMastery  dps     283.5  bot  3241412  166920    39.7     98.9      49.4       0
+Kriadrarr    Mage-Arcane          dps     312.1  bot  1744822   89851    21.4     95.4      49.4       0
+Vorgufenr    Druid-Guardian       tank    330.7  bot  1523072   78432    18.7     97.6      77.2       0
+Flodimr      DeathKnight-Frost    dps     275.9  bot  1325999   68284    16.2     95.7      71.1       0
+Baehelkr     Druid-Restoration    healer  328.9  bot   328314   16907     4.0     93.7      46.3       0
+
+Healing done
+player     spec               role     ilvl  amount   hps  share%  overheal%
+Vorgufenr  Druid-Guardian     tank    330.7   45754  2356    80.2       99.1
+Baehelkr   Druid-Restoration  healer  328.9   11272   580    19.8       99.8
+
+Damage taken by player
+player     role  amount  absorbed  dtps  deaths
+Vorgufenr  tank   52773     43220  2718       0
+
+Damage taken by ability (top 10)
+spell  ability  attacker         amount  share%  absorbed  hits  max_hit  victims
+    0  Melee    The Hoardmonger   52773   100.0     43220     9     9553        1
+
+Spells (top 10 per player)
+player       kind    source        spell  name                     amount  share%  hits  crit%     avg  casts
+Vorgufenr    damage                77758  Thrash                   408234    26.8     7   28.6   58319      7
+Vorgufenr    damage                33917  Mangle                   261986    17.2     6   33.3   43664      5
+Vorgufenr    damage               164812  Moonfire                 217671    14.3    20   10.0   10884
+Vorgufenr    damage              1270292  Lunar Beam               203354    13.4    11    0.0   18487
+Vorgufenr    damage                    0  Melee                    127256     8.4    11   18.2   11569
+Vorgufenr    damage               211545  Fury of Elune            106679     7.0    16   37.5    6667
+Vorgufenr    damage               428682  Boundless Moonlight       96991     6.4     2  100.0   48496
+Vorgufenr    damage               192090  Thrash                    80204     5.3     8   12.5   10026
+Vorgufenr    damage              1286970  Rune of Unleashed Fire    15433     1.0     2    0.0    7716
+Vorgufenr    damage              1287663  Rune of Lingering          5264     0.3    14    0.0     376
+Baehelkr     damage                 5176  Wrath                    257390    78.4    10   10.0   25739     10
+Baehelkr     damage               164812  Moonfire                  62505    19.0    15   13.3    4167
+Baehelkr     damage              1286970  Rune of Unleashed Fire     6539     2.0     1    0.0    6539
+Baehelkr     damage              1287663  Rune of Lingering          1880     0.6     5    0.0     376
+Baehelkr     absorb              1307578  Soulcoil Barrier          10426    92.5     1    0.0   10426
+Baehelkr     heal                  81269  Efflorescence               494     4.4    24   20.8      21
+Baehelkr     heal                1263002  Rune of Unleashed Fire      352     3.1     3    0.0     117
+Baehelkr     heal                  33763  Lifebloom                     0     0.0    23   17.4       0      2
+Baehelkr     heal                  33778  Lifebloom                     0     0.0     1    0.0       0
+Baehelkr     heal                 439530  Symbiotic Blooms              0     0.0     4    0.0       0
+Flodimr      damage                49184  Howling Blast            164138    12.4     2  100.0   82069      2
+Flodimr      damage              1264084  Obliterate               161691    12.2     6  100.0   26948
+Flodimr      damage               325464  Frost Strike             137451    10.4     5   40.0   27490
+Flodimr      damage               196771  Remorseless Winter       124864     9.4    13   15.4    9605
+Flodimr      damage               325461  Obliterate               117599     8.9     6  100.0   19600
+Flodimr      damage                    0  Melee                     94831     7.2     9   22.2   10537
+Flodimr      damage               441424  Exterminate               89120     6.7     3    0.0   29707
+Flodimr      damage               436304  Reaper's Mark             76626     5.8     1    0.0   76626
+Flodimr      damage               155166  Breath of Sindragosa      71861     5.4     9   11.1    7985
+Flodimr      damage                47568  Empower Rune Weapon       61147     4.6     4    0.0   15287      4
+Brachorhour  damage              1297908  Font of Venomous Rage   1491910    46.0     5   40.0  298382      1
+Brachorhour  damage  pet 271298   321538  Bloodshed                425520    13.1    24    0.0   17730
+Brachorhour  damage  pet 42720    321538  Bloodshed                246302     7.6    12    0.0   20525
+Brachorhour  damage  pet 271298    83381  Kill Command             147514     4.6     8   12.5   18439
+Brachorhour  damage  pet 42720     83381  Kill Command             140133     4.3     5   40.0   28027
+Brachorhour  damage                   75  Auto Shot                138831     4.3     8   25.0   17354      1
+Brachorhour  damage  pet 42720     16827  Claw                     103223     3.2     7   42.9   14746      7
+Brachorhour  damage  pet 271298   344572  Bestial Wrath            101636     3.1     2   50.0   50818
+Brachorhour  damage               193455  Cobra Shot                98205     3.0     5   20.0   19641      5
+Brachorhour  damage               217200  Barbed Shot               96011     3.0     7   28.6   13716      3
+Kriadrarr    damage                 7268  Arcane Missiles          631670    36.2    32   28.1   19740
+Kriadrarr    damage                30451  Arcane Blast             349944    20.1     5   20.0   69989      5
+Kriadrarr    damage                44425  Arcane Barrage           240065    13.8     2    0.0  120032      2
+Kriadrarr    damage               153640  Arcane Orb               198698    11.4     7   42.9   28385
+Kriadrarr    damage               449569  Meteorite                 85866     4.9    12   33.3    7156
+Kriadrarr    damage               450499  Arcane Barrage            81146     4.7     8    0.0   10143
+Kriadrarr    damage               453326  Arcane Surge              80447     4.6     3    0.0   26816
+Kriadrarr    damage              1286970  Rune of Unleashed Fire    26144     1.5     4    0.0    6536
+Kriadrarr    damage               450461  Pyroblast                 24897     1.4     2    0.0   12448
+Kriadrarr    damage               365350  Arcane Surge              20681     1.2     1    0.0   20681      1
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key           value  text
+0:00  cooldown   102558.0  Vorgufenr (tank) Incarnation: Guardian of Ursoc
+0:00  cooldown  1297908.0  Brachorhour (dps) Font of Venomous Rage
+0:00  cooldown  1291894.0  Baehelkr (healer) Soulcoiler Ritual Vessel
+0:00  cooldown  1293316.0  Vorgufenr (tank) Empowering Venom
+0:00  cooldown   279302.0  Flodimr (dps) Frostwyrm's Fury
+0:00  cooldown  1250533.0  Kriadrarr (dps) Freightrunner's Flask
+0:00  cooldown    46585.0  Flodimr (dps) Raise Dead
+0:01  cooldown  1249658.0  Flodimr (dps) Breath of Sindragosa
+0:02  cooldown    19574.0  Brachorhour (dps) Bestial Wrath
+0:04  cooldown   365350.0  Kriadrarr (dps) Arcane Surge
+
+Encounter note counts
+key        n
+cooldown  10
+
+Targets
+ entry  name             max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+241812  The Hoardmonger     8170588      8163619     8163619         8163619     100.0       1.0       1
+
+Damage by target per phase (players' damage_done rows); phase source: none
+phase  stage  t           entry  name               M    k/s
+    1  Fight  0:00-0:19  241812  The Hoardmonger  8.2  420.8
+
+Enemy units: first damage taken, death and lifetime (s into the pull; alive = still alive at the kill)
+ entry  name             unit    first_s  death_s  life_s
+241812  The Hoardmonger  1           0.0  19.4       19.4
+241812  The Hoardmonger  median           0 alive    19.4
+
+check: health lost over the targets 8163619, damage_all 8163619, damage_players 8163619; player damage rows (amount only, absorbs and overkill excluded) 8163619
+
+Interrupts: per enemy spell, the cast bars begun (Combat.timeline.entry cast_bar added, one per cast), interrupted (interrupt_outcome interrupted), kicks fired (interrupt what=kick), doubled (2+ kicks at one cast_id), wasted (interrupt_outcome not-casting or not-interruptible)
+ spell  ability                         begun  interrupted  fraction  kicks  kicks/interrupted  doubled  wasted  kickers
+102558  Incarnation: Guardian of Ursoc      0            0                0                           0       0
+
+Controller orders per spell (Group.controller.order: issued, refused by reason, expired, reassigned = issued with replaces, landed, missed)
+ spell  ability                         issued  refused  expired  reassigned  landed  missed
+102558  Incarnation: Guardian of Ursoc       0  0              0           0       1       0
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1889a encounter 46 --json)

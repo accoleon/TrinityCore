@@ -1,0 +1,126 @@
+encounter 62: Nalorakk (3209), Normal, map 2825, kill, 0:22 (22.0 s), group 5, started 2026-12-18 15:11:19 PST
+
+Damage done
+player       spec                 role     ilvl  bot   amount     dps  share%  active%  cast/min  deaths
+Kriadrarm    Mage-Arcane          dps     312.1  bot  2973453  134912    34.1     88.1      46.3       0
+Brachorhoum  Hunter-BeastMastery  dps     283.5  bot  2797122  126911    32.1     99.3      49.0       0
+Flodimm      DeathKnight-Frost    dps     275.9  bot  1445863   65602    16.6     94.8      59.9       0
+Vorgufenm    Druid-Guardian       tank    330.7  bot  1232651   55928    14.2     98.6      78.9       0
+Baehelkm     Druid-Restoration    healer  328.9  bot   260767   11832     3.0     72.3      38.1       0
+
+Healing done
+player     spec               role     ilvl  amount   hps  share%  overheal%
+Baehelkm   Druid-Restoration  healer  328.9  207190  9401    80.1       99.3
+Vorgufenm  Druid-Guardian     tank    330.7   51626  2342    19.9       98.7
+
+Damage taken by player
+player       role    amount  absorbed  dtps  deaths
+Baehelkm     healer   89259     89259  4050       0
+Brachorhoum  dps      57374     57374  2603       0
+Kriadrarm    dps      56233     56233  2551       0
+Vorgufenm    tank     51623     40254  2342       0
+
+Damage taken by ability (top 10)
+  spell  ability         attacker          amount  share%  absorbed  hits  max_hit  victims
+1242887  Echoing Maul    Nalorakk          177745    69.8    177745     3        0        3
+      0  Melee           Nalorakk           51623    20.3     40254     8    11369        1
+1255577  Spectral Slash  Echo of Nalorakk   25121     9.9     25121     1        0        1
+
+Spells (top 10 per player)
+player       kind    source        spell  name                     amount  share%  hits  crit%     avg  casts
+Vorgufenm    damage                77758  Thrash                   313148    25.4     8   25.0   39144      5
+Vorgufenm    damage               164812  Moonfire                 270588    22.0    47   25.5    5757
+Vorgufenm    damage              1270292  Lunar Beam               138661    11.2    11    0.0   12606
+Vorgufenm    damage                    0  Melee                    107917     8.8    10   50.0   10792
+Vorgufenm    damage               428682  Boundless Moonlight       88077     7.1     5   40.0   17615
+Vorgufenm    damage               211545  Fury of Elune             87583     7.1    23   26.1    3808
+Vorgufenm    damage               192090  Thrash                    85342     6.9    14   50.0    6096
+Vorgufenm    damage                33917  Mangle                    81338     6.6     3    0.0   27113      3
+Vorgufenm    damage              1308093  Spirit's Wrath            27295     2.2     1    0.0   27295
+Vorgufenm    damage              1286970  Rune of Unleashed Fire    23478     1.9     3    0.0    7826
+Baehelkm     damage                 5176  Wrath                     70885    27.2     2   50.0   35442      2
+Baehelkm     damage               164812  Moonfire                  69601    26.7    18    5.6    3867
+Baehelkm     damage               155722  Rake                      52620    20.2     6   50.0    8770
+Baehelkm     damage                 1822  Rake                      44989    17.3     7   42.9    6427      7
+Baehelkm     damage              1286970  Rune of Unleashed Fire    13078     5.0     2    0.0    6539
+Baehelkm     damage                    0  Melee                      5834     2.2     3    0.0    1945
+Baehelkm     damage              1287663  Rune of Lingering          3760     1.4    10    0.0     376
+Baehelkm     absorb              1307578  Soulcoil Barrier         202866    97.9     4    0.0   50716
+Baehelkm     heal                  33763  Lifebloom                  2438     1.2    27   14.8      90      2
+Baehelkm     heal                1263002  Rune of Unleashed Fire     1040     0.5     4    0.0     260
+Flodimm      damage              1264084  Obliterate               209523    14.5     8  100.0   26190
+Flodimm      damage               325464  Frost Strike             161410    11.2     6   33.3   26902
+Flodimm      damage               325461  Obliterate               150013    10.4     8  100.0   18752
+Flodimm      damage               196771  Remorseless Winter       146705    10.1    16   12.5    9169
+Flodimm      damage                49184  Howling Blast            132627     9.2     2   50.0   66314      2
+Flodimm      damage               441424  Exterminate              123744     8.6     3   33.3   41248
+Flodimm      damage                    0  Melee                    115069     8.0    10   40.0   11507
+Flodimm      damage               436304  Reaper's Mark             99823     6.9     1    0.0   99823
+Flodimm      damage                47568  Empower Rune Weapon       69248     4.8     3   33.3   23083      3
+Flodimm      damage               441426  Exterminate               51163     3.5     3   33.3   17054
+Brachorhoum  damage              1297908  Font of Venomous Rage   1272760    45.5     5   20.0  254552      1
+Brachorhoum  damage  pet 42720    321538  Bloodshed                205353     7.3    12    0.0   17113
+Brachorhoum  damage                   75  Auto Shot                197992     7.1     9   77.8   21999      1
+Brachorhoum  damage  pet 271298   321538  Bloodshed                177228     6.3    12    0.0   14769
+Brachorhoum  damage  pet 42720     83381  Kill Command             159666     5.7     6   50.0   26611
+Brachorhoum  damage               217200  Barbed Shot              155163     5.5     9   66.7   17240      3
+Brachorhoum  damage               193455  Cobra Shot               132684     4.7     5   60.0   26537      5
+Brachorhoum  damage  pet 271298    83381  Kill Command              91004     3.3     4   50.0   22751
+Brachorhoum  damage  pet 42720     16827  Claw                      85017     3.0     8   12.5   10627      8
+Brachorhoum  damage               471938  Boar Charge               54842     2.0     1    0.0   54842
+Kriadrarm    damage              1295924  Prismatic Bolt           866338    29.1     2   50.0  433169      2
+Kriadrarm    damage                 7268  Arcane Missiles          795215    26.7    39   25.6   20390
+Kriadrarm    damage                44425  Arcane Barrage           613862    20.6    10   30.0   61386      5
+Kriadrarm    damage               153640  Arcane Orb               295923    10.0    11   36.4   26902
+Kriadrarm    damage               450499  Arcane Barrage           198255     6.7    19    0.0   10434
+Kriadrarm    damage               453326  Arcane Surge              52758     1.8     2    0.0   26379
+Kriadrarm    damage               450461  Pyroblast                 48782     1.6     4    0.0   12196
+Kriadrarm    damage               449569  Meteorite                 33911     1.1     7    0.0    4844
+Kriadrarm    damage              1286970  Rune of Unleashed Fire    26144     0.9     4    0.0    6536
+Kriadrarm    damage               365350  Arcane Surge              20474     0.7     1    0.0   20474      1
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key           value  text
+0:00  cooldown  1297908.0  Brachorhoum (dps) Font of Venomous Rage
+0:00  cooldown  1250533.0  Kriadrarm (dps) Freightrunner's Flask
+0:00  cooldown  1291894.0  Baehelkm (healer) Soulcoiler Ritual Vessel
+0:00  cooldown  1293316.0  Vorgufenm (tank) Empowering Venom
+0:02  cooldown    19574.0  Brachorhoum (dps) Bestial Wrath
+0:06  cooldown   365350.0  Kriadrarm (dps) Arcane Surge
+
+Encounter note counts
+key       n
+cooldown  6
+
+Targets
+ entry  name              max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+246404  Nalorakk             7563630      7487994     7487994         7487994     100.0       1.0       0
+247301  Echo of Nalorakk     1167227       768251      768251          768251     100.0       1.0       0
+247301  Echo of Nalorakk     1167227       453611      453611          453611     100.0       1.0       0
+
+Damage by target per phase (players' damage_done rows); phase source: none
+phase  stage  t           entry  name                M    k/s
+    1  Fight  0:00-0:22  246404  Nalorakk          7.5  339.7
+    1  Fight  0:00-0:22  247301  Echo of Nalorakk  1.2   55.4
+
+Enemy units: first damage taken, death and lifetime (s into the pull; alive = still alive at the kill)
+ entry  name              unit    first_s  death_s  life_s
+247301  Echo of Nalorakk  1           9.8  alive    12.2
+247301  Echo of Nalorakk  2          10.1  alive    12.0
+247301  Echo of Nalorakk  median           2 alive  -
+246404  Nalorakk          1           0.0  alive    22.0
+246404  Nalorakk          median           1 alive  -
+
+check: health lost over the targets 8709856, damage_all 8709856, damage_players 8709856; player damage rows (amount only, absorbs and overkill excluded) 8709856
+
+Interrupts: per enemy spell, the cast bars begun (Combat.timeline.entry cast_bar added, one per cast), interrupted (interrupt_outcome interrupted), kicks fired (interrupt what=kick), doubled (2+ kicks at one cast_id), wasted (interrupt_outcome not-casting or not-interruptible)
+spell  ability    begun  interrupted  fraction  kicks  kicks/interrupted  doubled  wasted  kickers
+    0  (no cast)      0            0                0                           0       1
+
+Controller orders per spell (Group.controller.order: issued, refused by reason, expired, reassigned = issued with replaces, landed, missed)
+spell  ability    issued  refused  expired  reassigned  landed  missed
+    0  (no cast)       0  0              0           0       0       1
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1889a encounter 62 --json)
