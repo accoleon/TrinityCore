@@ -4201,6 +4201,16 @@ void SpellMgr::LoadSpellInfoCorrections()
         });
     });
 
+    // Power of Goldrinn, Gravedigger, Shattering Bone
+    ApplySpellFix({ 394046, 1265862, 377640 }, [](SpellInfo* spellInfo)
+    {
+        // Remove self-damage from passive aura on learn
+        ApplySpellEffectFix(spellInfo, EFFECT_2, [](SpellEffectInfo* spellEffectInfo)
+        {
+            spellEffectInfo->Effect = SPELL_EFFECT_DUMMY;
+        });
+    });
+
     // Annihilation (Demon Hunter, Chaos Strike under Metamorphosis)
     ApplySpellFix({ 201427 }, [](SpellInfo* spellInfo)
     {

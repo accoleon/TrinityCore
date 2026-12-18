@@ -1,0 +1,18 @@
+12-17 18:51:53.767   590  Pool.login.attached              bot                   {}
+12-17 18:51:53.779   603  Combat.damage.done               bot                   {"spell":394046,"target":"Goldaagck","target_guid":"Player-1-0000005F","target_entry":0,"amount":1134,"kind":"spell","k
+12-17 18:51:53.779   604  Combat.damage.taken              bot                   {"source":"Goldaagck","source_guid":"Player-1-0000005F","source_entry":0,"spell":394046,"school":72,"kind":"spell","out
+12-17 18:57:23.412  2437  Pool.login.attached              bot                   {}
+12-17 18:51:53.778   598  Pool.login.attached              bot                   {}
+12-17 18:51:53.796   630  Combat.damage.done               bot                   {"spell":394046,"target":"Goldbbgck","target_guid":"Player-1-00000060","target_entry":0,"amount":1134,"kind":"spell","k
+12-17 18:51:53.796   631  Combat.damage.taken              bot                   {"source":"Goldbbgck","source_guid":"Player-1-00000060","source_entry":0,"spell":394046,"school":72,"kind":"spell","out
+12-17 18:57:23.412  2438  Pool.login.attached              bot                   {}
+12-17 18:58:08.889  3276  Pool.login.attached              bot                   {}
+12-17 18:51:53.778   600  Pool.login.attached              bot                   {}
+12-17 18:51:53.794   627  Combat.damage.done               bot                   {"spell":394046,"target":"Goldccgck","target_guid":"Player-1-00000061","target_entry":0,"amount":1134,"kind":"spell","k
+12-17 18:51:53.794   628  Combat.damage.taken              bot                   {"source":"Goldccgck","source_guid":"Player-1-00000061","source_entry":0,"spell":394046,"school":72,"kind":"spell","out
+12-17 18:57:23.412  2439  Pool.login.attached              bot                   {}
+run  started             build          label  events
+  1  12-17 18:51:38.789  4e703c131f94            1929
+  2  12-17 18:57:19.927  4e703c131f94+            851
+  3  12-17 18:58:05.227  4e703c131f94+           2003
+(times PST (America/Los_Angeles; --utc for UTC); file /home/accoleon/wowmidnight-runtime/stacks/active/i1766/logs/worldserver/bots-events.sqlite)
