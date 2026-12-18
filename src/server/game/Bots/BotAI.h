@@ -829,6 +829,36 @@ private:
     /// A movement ability the bot knows and has ready, used at the start of an encounter walk to (x, y, z) (`WalkAbilities`):
     /// 0 none used, 1 a speed ability (the walk goes on), 2 a teleport (the walk is issued again from where it lands).
     uint8 UseWalkAbility(float x, float y, float z, char const* why, bool urgent = false);
+    /// The fight walk the bot is on (`UpdateFightWalk`): from the tick it starts moving in combat to the tick it has stood
+    /// still for FIGHT_WALK_STILL_MS. A walk of FIGHT_WALK_MIN_YD or more ends with a Combat.encounter.walk row.
+    struct FightWalk
+    {
+        bool Active = false;
+        uint32 StartMs = 0;
+        uint32 LastMoveMs = 0;
+        float LastX = 0.0f;
+        float LastY = 0.0f;
+        float Yd = 0.0f;
+        std::string Why;
+        bool Chase = false;
+        bool Urgent = false;
+        /// The `WalkAbilities` rows (indices) ready when the walk started.
+        std::vector<uint8> Ready;
+        /// The rows cast during the walk (or in the second before it started).
+        std::vector<uint8> Used;
+    };
+    void UpdateFightWalk(uint32 now);
+    void EndFightWalk(uint32 now, char const* how);
+    /// A cast the bot prepared: a `WalkAbilities` row's spell is the walk's used ability.
+    void NoteWalkCast(uint32 spellId);
+    /// The reason of the next walk (`UseWalkAbility`'s why), read when a walk starts within a second and a half.
+    void NoteWalkWhy(char const* why);
+    FightWalk _fightWalk;
+    std::string _walkWhy;
+    uint32 _walkWhyMs = 0;
+    /// A row cast while no walk was on, credited to a walk that starts within a second.
+    uint8 _walkPreCastRow = 0xFF;
+    uint32 _walkPreCastMs = 0;
 public:
     /// True while the bot walks out of an encounter cast aimed at it (`UpdateEncounterWalkOut`).
     bool IsEncounterWalkingOut() const { return _encounterWalkOut; }
