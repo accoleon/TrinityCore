@@ -67,3 +67,113 @@ Run 5: Wkasubtx Shadowstepped to a Keen-Eyed Striker standing on a perch at z 11
 27 yd (`Travel.steer.fall` drop 27.3), alive. The off-floor guard (run 7) refuses that jump. Run 7's one
 `Travel.steer.fall` is Wkafuryz after the Fury rotation's own Heroic Leap row (native line 96) at the same perch; run
 4's Wkafury fell there the same way.
+
+# Round 2 (slice i1799r2, from bots 26cb3d14a5)
+
+## Change
+- Diagnostic: `fight_walk` (`Combat.encounter.walk`) gains `unused_why`, the reason each ready row stayed unused
+  (`UseWalkAbility`'s skip with the walk left at that call; a weak reason - short, range_far, not_applicable - gives
+  way to any other), and `calls`, how often the table was asked on the walk (`no_call` = never). The counted fields
+  (`ready_unused`, `used`) are computed as in round 1, so round 1's runs stay the baseline.
+- Off-floor guard: round 1 refused every jump to a victim more than 6 yd above or below the bot. A victim standing on a
+  lower or higher floor (Nek'zali's stairs from z 553 to 540, Den of Nalorakk's ledges) is now charged or teleported
+  to (Charge and Wild Charge path themselves, Shadowstep lands on that floor); dashes and leaps rely on their landing
+  checks. Only a victim hovering or perched 3 yd or more over the floor under it (floor searched down from its own
+  height: the Keen-Eyed Striker, entry 245752, at z 119 over 95) is refused (`off_floor_hover`).
+- Dashes and leaps are aimed along the walk's navmesh path (the point the jump's length along it), not straight at
+  the walk's end; a leap lands on the path.
+- A fixed-length dash is not used on a walk shorter than the dash by more than 5 yd: the path length on a walk to a
+  point (round 1 had no guard there), the gap to the melee edge on a walk to the victim (round 1: any shorter walk).
+- Every tick of a fight walk asks the table: toward the chased enemy (any layer's chase: the engage, a dungeon pull, a
+  restored band, the posture chase), toward the unit followed, or toward the spline's end. Round 1 asked only at the
+  posture chase (gap 10 yd or more) and on `move` walks toward the spline's end, so a global cooldown at the moment a
+  layer gave its order cost the walk its row, and a follow or another layer's chase asked nothing.
+- Speed rows weigh the walk left on the spline when longer than the gap (a chase round the victim to its back).
+- The party tank's dungeon pull (`BotDungeonMgr` OpenOn) and chain gather approach spend the tank rows
+  (`walk_ability ... why pull ... tank 1`).
+- Row minimums: Charge, Wild Charge, Shadowstep 8 yd (Charge's own minimum range); Divine Steed, Sprint, Spirit Walk,
+  Tiger Dash, Dash, Death's Advance, Fel Rush, Chi Torpedo, Roll 10 yd (were 12). A walk of 10-12 yd is now owed
+  those rows, which makes the after side stricter than round 1's count, never looser.
+- `walk_table.py`: `--base-db` (base runs from round 1's archived database) and `--why` (per class reasons).
+
+## Runs (slice i1799r2; every wave fresh bots by suffix, the previous wave parked with `bots logout`)
+| run | binary | stages |
+|---|---|---|
+| 2 | 36186af474 (path aim, tank pull, first diagnostic) | Den A/B/C k, Nek'zali n, p (interrupted by the rebuild) |
+| 3 | 36186af474 + reason keeps the most walk | Den q (interrupted), Nek'zali r, s (pulls 3, 4) |
+| 4 | 84b671c956 (level guard by path, spline walk left, every chase asks) | Den t (interrupted), Nek'zali u, v (pulls 5, 6) |
+| 5, 6 | d46383e1fd | crashed (null victim in the off-floor read on a point walk, fixed in 5840cb045d) |
+| 7 | 5840cb045d (charges ignore level) | Den b, Nek'zali c, d, e, f (pulls 7-10) |
+| 8 | db26f72edc (point walks ask every tick, dashes and leaps rely on landing checks) | Den g, Nek'zali h, i, j, o (pulls 25-28) |
+| 9 | 11003bd404 (final: every walk asks every tick, follow included) | Den a, Nek'zali ka, kb, kc, kd (pulls 42-45) |
+
+The Nek'zali stage needs `Bot.Stage.SkipFinderItemLevel = 1` in the slice's bots.conf (the reference's Guardian at
+ilvl 272 is otherwise locked out of finder 3316).
+
+## Round 1's candidate causes
+1. **`move` walks aimed at the spline's end - confirmed, fixed.** Round 1 run 7's `move_ability` rows: Roll on `move`
+   walks refused `landing_los` 12 times against 23 casts. Dashes and leaps now aim along the navmesh path; run 9 has `Roll:landing_los` on 0 Nek'zali walks.
+2. **No dash-longer-than-walk guard on point walks - confirmed, fixed** (path length less 5 yd).
+3. **Spirit Walk ahead of Ghost Wolf - refuted.** Ghost Wolf is the third row, Spirit Walk the fourteenth; one walk
+   uses one of them and the other reads `sped_up` (speed already 1.5 or more). The shaman's remaining ready-none-used
+   walks are `Spirit Walk:short` (no order left 10 yd or more of walk) and `sped_up` from another speed effect already
+   on the bot (Stampeding Roar 106898 from the raid's druids, Spirit Wolf 260881/260882), a game state, not a gate.
+4. **Guardian pull walk never reaches the posture-chase hook - confirmed, fixed.** `BotDungeonMgr` OpenOn and the
+   chain gather install the tank's chase; both now call `UsePullWalkAbility` (`why pull`), and every chase asks the
+   table each tick. Final wave: `walk_ability Infernal Strike (189110) ... why pull ... tank 1`, `walk_ability Wild
+   Charge (16979) ... tank 1` on chase walks. The Guardian's 10 ready-none-used walks in run 9: `off_floor_hover` 2
+   (the perched Keen-Eyed Striker), `range_far` 1, `los` 1, `cast_refused` 1, and `no_call` 5 (14-47 yd walks on which
+   no layer asked the table, the same unread movement as the Warrior's below).
+5. **Warrior Charge / Heroic Leap and Rogue Shadowstep unused on Den of Nalorakk - confirmed bot-side gate, fixed.**
+   The round 1 off-floor guard (|dz| > 6) refused charges and teleports to victims standing on another floor, e.g. run
+   3 `Wkasubtq ... why chase yd 34.0 ... ready_unused [Shadowstep] used [Sprint] ... unused_why [Shadowstep:off_floor@29]`,
+   `Wkafuryq ... ready_unused [Heroic Leap] used [Charge] ... unused_why [Heroic Leap:off_floor@17]`; on Nek'zali the
+   same guard refused every gap closer down the stairs from the entrance (`off_floor_level`, victim 263039 Venomfang
+   Assassin at z 540, bot at 553, 44 refusals in run 4). Not bot-side and left alone: Charge's 25 yd range
+   (`range_far`, Heroic Leap is used instead on those walks), Charge's line of sight (`los`), the perched Keen-Eyed
+   Striker (`off_floor_hover`), and walks on which no order left 8-10 yd to the victim (`short`, `no_call`).
+
+## Falls
+Each run 7-9 has one `Travel.steer.fall` (caller `chase_short`, drop 10.6-12.9 yd): Wkafury at the Keen-Eyed Striker
+perch about 15 s after staging, as in round 1's baseline run 4 and final run 7. Run 9's fight_walk for it reads
+`used [Heroic Leap,Charge]` before any `walk_ability` line of that bot: the rotation's own Heroic Leap and Charge,
+no table cast.
+
+## Results (final run 9, binary 11003bd404, against round 1's baseline; `round2-tables.md`)
+Nek'zali pulls 42-45 against `3470-raid-finder-nekzali-4XywCMHbAdz9fcKr-15` (band 204.3-255.4 s): 215.0, 220.1,
+220.0, 218.3 s, 0 deaths (`round2-nekzali-pull4[2-5].txt`); run 8 pulls 25-28: 219.1, 215.9, 213.2, 219.5 s, 0 deaths.
+Den of Nalorakk: every party killed Nalorakk in runs 7, 8 and 9 (encounters 56, 57, 59 in run 9), 0 deaths.
+
+'Ready, none used' (the acceptance share; baseline -> run 9; run 8 in brackets):
+
+| class | Nek'zali | Den of Nalorakk | walk s per wave Nek'zali | walk s per wave Den |
+|---|---|---|---|---|
+| DeathKnight | 50% -> 17% (8%) | 48% -> 2% (0%) | -9% | -13% |
+| DemonHunter | 87% -> 39% (47%) | 52% -> 18% (16%) | -5% | -17% |
+| Druid | 26% -> 1% (1%) | 82% -> 19% (13%) | -7% | -8% |
+| Monk | 89% -> 34% (34%) | 0% -> 0% (Brewmaster, no row ready) | -16% | +16% |
+| Paladin | 0% -> 0% | 77% -> 5% (9%) | -9% | -8% |
+| Priest | 7% -> 0% | 9% -> 17% (29%) | -38% | -20% |
+| Rogue | 95% -> 33% (24%) | 95% -> 16% (17%) | -16% | -4% |
+| Shaman | 82% -> 24% (19%) | 91% -> 0% (0%) | +1% | -7% |
+| Warrior | 60% -> 22% (20%) | 44% -> 27% (30%) | -6% | -12% |
+| Mage | 25% -> 25% (20%), 6 walks | - | -13% | - |
+| Evoker | 0% (Hover is urgent-only) | 0% | +61% (14 -> 23 s, 6 walks) | -21% |
+| all | 53% -> 18% (16%) | 55% -> 12% (12%) | -8% | -10% |
+
+Misses and their reasons (`--why`, final run 9):
+- Demon Hunter, Nek'zali 39%: `Fel Rush:short` 16 (every order on the walk left under 10 yd: the melee stand's rim
+  waypoints round Nek'zali's no-go disk and chases begun within 10 yd of a moving victim; a 15 yd dash there carries
+  the bot well past the spot) and `Fel Rush:gcd` 7 (Fel Rush 195072 is in global cooldown category 133 with a 0.5 s
+  start recovery; the Havoc rotation keeps that cooldown running). Game limits of the walk's shape and the spell.
+- Monk, Nek'zali 34%: `Roll:short` 25 (the same rim and short chase walks), `landing_hazard` 5 and `landing_no_go` 3
+  (the roll would land in a ground effect or the disk), `casting` 3 (the Mistweaver's channel).
+- Rogue, Nek'zali 33% (run 8: 24%): `Sprint:short` 17 (as above), `Shadowstep:not_applicable` 9 (the walk began as a
+  chase and went on as stand orders to a point, where Shadowstep has no target), `range_far` 7 (Shadowstep's 25 yd).
+- Warrior, Den of Nalorakk 27% (run 7: 12%, run 8: 30%; 13 of 49 walks): `no_call` on 28-63 yd walks with
+  `calls 0`: no layer asked the table on the whole walk. Not read further: the likely movement is a steer or nav-link
+  leg (`BotSteer::MoveTo`, a hop) whose spline ends within 10 yd of the bot, which `UpdateFightWalk` does not ask for; `Charge:not_applicable` 5 (a chase continued as point orders). Not a gate in the table; the walk
+  is a chain of short legs.
+- Walk seconds per class: Shaman Nek'zali +1% (279 -> 281 s; 8 of its ready-none-used walks were already sped up by
+  Stampeding Roar or Spirit Wolf), Evoker Nek'zali +61% on 6 walks with no ordinary row, Monk Den +16% (Brewmaster
+  tank, no row ready on any walk); every other class with a row falls.

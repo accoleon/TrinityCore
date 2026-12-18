@@ -1,4 +1,4 @@
-# Round 2 final wave (slice i1799r2, binary d46383e1fd): the table casts, the walk rows, the tank's pull approach,
+# Round 2 final wave (slice i1799r2, binary 11003bd404, run 9): the table casts, the walk rows, the tank's pull approach,
 # and no tank ability on a walk to a point.
 log Bots.log "walk_ability " > 0
 log Bots.log "walk_ability Wild Charge .* tank 1" > 0
