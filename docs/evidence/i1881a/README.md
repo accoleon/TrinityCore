@@ -39,7 +39,7 @@ differ: `EstimateHitDamage` and `SpellHealsOrShields` move their default argumen
 Den of Nalorakk (`docs/evidence/i1877a/den.stage`, `--suffix a..j`, 10 parties per side staged 11:44 PST on both slices at
 once; i1881a = split b210a4b036, i1881b = base 41140603fa; slice conf: no pool, `Bot.Stage.SkipFinderItemLevel = 1`).
 `den-runs.tsv`: 10 / 10 runs finished per side, 30 / 30 boss kills per side, 0 deaths, 0 wipes; run seconds median
-1311 (split) / 1294 (base).
+1312.5 (split) / 1294 (base).
 
 Rotation leg (`rotation-runs.tsv`, `rotation-welch.tsv`; per run the three kills pooled by duration, Welch t on per-run dps):
 
