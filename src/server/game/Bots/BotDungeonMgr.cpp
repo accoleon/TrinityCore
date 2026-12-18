@@ -12865,6 +12865,10 @@ void BotDungeonMgr::OpenOn(Player* bot, Unit* target, bool movementOverridden)
     if (TankHoldsSpot(bot, target))
         return;
 
+    // The approach spends a ready gap closer or leap (Wild Charge, Charge, Infernal Strike) on the way in.
+    if (BotAI::MayMoveBot(bot, MoveOwner::Run, "OpenOn") && BotAI::UsePullWalkAbility(bot, target))
+        return;
+
     if (chase && chase->GetTarget() == target)
         return;
 
@@ -13203,6 +13207,8 @@ void BotDungeonMgr::ChainGatherStep(Player* bot, Run& run, uint32 now, bool move
         if (bot->GetVictim() != next)
             bot->Attack(next, true);
         if (movementOverridden)
+            return;
+        if (BotAI::MayMoveBot(bot, MoveOwner::Run, "chain_gather") && BotAI::UsePullWalkAbility(bot, next))
             return;
         bool const chasing = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE;
         AbstractFollower* const chase = chasing ? dynamic_cast<AbstractFollower*>(motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE)) : nullptr;
