@@ -146,6 +146,23 @@ namespace BotPerf
         DungeonNearBossGather,  // PickNextPack's near-boss gather, one per call that asks it
         DungeonPickRefusals,    // PickNextPack's per-candidate refusal tests (later step, density, near boss), one candidate
         DungeonHeadReachMoved,  // count only: a kept path answer not reused because the puller moved (acted) or the head moved (not acted)
+        RotationOrders,         // BotRotationMgr::UpdateBot, the engaged-party block: kick assignments and the Run*Orders acknowledgements
+        RotationInterruptRanks, // BotRotationMgr::UpdateBot: RefreshInterruptRanks + ReleaseStaleInterruptClaims
+        RotationVerifyCasts,    // BotRotationMgr::UpdateBot: VerifyPendingCasts + CheckConjure
+        RotationOutOfMelee,     // BotRotationMgr::UpdateBot: TrackOutOfMelee
+        RotationResurrect,      // BotRotationMgr::UpdateBot: TryResurrectPartyMember; acted = it cast or holds a resurrection
+        RotationHealSwap,       // BotRotationMgr::UpdateBot: TryHealSwap
+        RotationCasting,        // BotRotationMgr::UpdateBot: the casting branch (kick exception, cancel_channel rules)
+        RotationResolve,        // BotRotationMgr::UpdateBot: GetRotationSpec, ResolveStrategy, ResolveRotationProgram; acted = past the NextActionMs throttle
+        RotationPreDsl,         // BotRotationMgr::UpdateBot from the throttle to the DSL walk: victim upkeep, auto shot, encounter tactics
+        RotationDsl,            // BotRotationMgr::RunDslRotation, whole walk; acted = a rule acted
+        RotationGuardMatch,     // BotRotationDsl::Program::Match in the rotation walk (early and step match); acted = matched
+        RotationTargetResolve,  // the rotation walk's action target resolve (ResolveUnitGate / UnitFor)
+        RotationSpellLookup,    // the rotation walk's spell lookup: derived id, GetSpellInfo, HasSpell, GetCastSpellInfo
+        RotationCastGates,      // the rotation walk from the step match to the cast: the refusal gates, facing, pooling
+        RotationEnemyScan,      // CountNearbyEnemies, one grid search for enemies_within / target_enemies_within; acted = served from the walk's cache
+        RotationStrikeHazard,   // the rotation walk's strike-hazard grid search round an area spell's centre
+        RotationCastIssue,      // the rotation walk's CastSpell and the bookkeeping after it
         COUNT
     };
 

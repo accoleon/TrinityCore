@@ -3641,6 +3641,7 @@ namespace
 
     uint32 CountNearbyEnemies(Player* bot, WorldObject* center, float range)
     {
+        BotPerf::Scope const scanScope(BotPerf::Id::RotationEnemyScan);
         std::vector<Unit*> units;
         EnemyCountCheck check{ center, bot, range };
         Trinity::UnitListSearcher searcher(center, units, check);
@@ -4746,7 +4747,9 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // tank's projection the same way). The early answer still gates the rule's "heals nothing"
         // line, as before.
         ctx.PartyMemberStep = false;
+        BotPerf::Scope earlyScope(BotPerf::Id::RotationGuardMatch);
         bool const earlyMatch = BotRotationDsl::Program::Match(rule, ctx);
+        earlyScope.Stop();
         if (!earlyMatch && rule.Action.Target != BotRotationDsl::TargetKind::PartyMember
             && rule.Action.Target != BotRotationDsl::TargetKind::GroupTank)
             continue;
@@ -4837,6 +4840,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // `cast taunt` is the warrior's 355, the monk's 115546, ... - one rule, every class). A
         // derived spell the bot does not resolve (below the ability's level, a class with no taunt)
         // is not a match, exactly like an unknown literal id.
+        BotPerf::Scope lookupScope(BotPerf::Id::RotationSpellLookup);
         uint32 const spellId = action.Derived == BotRotationDsl::DerivedSpell::None
             ? action.SpellId
             : sBotRotationMgr->ResolveDerivedSpellId(bot, action.Derived);
@@ -4866,6 +4870,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 castInfo = resolved.SpellInfo;
             }
         }
+        lookupScope.Stop();
         // A passive override is not castable (Radiant Glory: Avenging Wrath 31884 -> the passive
         // Radiant Glory 462048, which only marks the button) - not a match, before the target and gates.
         if (castInfo->IsPassive())
@@ -4918,8 +4923,10 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // action; a named target resolves through the cached `UnitFor`.
         // The target's gate reads the row's spell: a dispel walk skips a type the row's dispel does not remove.
         ctx.StepSpell = action.SpellId;
+        BotPerf::Scope targetScope(BotPerf::Id::RotationTargetResolve);
         Unit* target = action.TargetExpr ? BotRotationDsl::ResolveUnitGate(*action.TargetExpr, ctx)
                                          : ctx.UnitFor(action.Target);
+        targetScope.Stop();
         ctx.StepSpell = 0;
         // An interrupt rule's kick goes to the cast the bot is assigned, not only its victim's.
         if (RuleIsInterruptAction(rule))
@@ -4969,11 +4976,14 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         ctx.StepSpell = action.SpellId;
 
         ctx.PartyMemberStep = action.Target == BotRotationDsl::TargetKind::PartyMember;
+        BotPerf::Scope stepScope(BotPerf::Id::RotationGuardMatch);
         bool const matched = BotRotationDsl::Program::Match(rule, ctx);
+        stepScope.Stop();
         ctx.PartyMemberStep = false;
         ctx.StepSpell = 0;
         if (!matched)
             continue;
+        BotPerf::Scope gatesScope(BotPerf::Id::RotationCastGates);
 
         // A charge or leap is not started while one is already moving the bot (see
         // `SpellMovesCaster`); the walk goes on to the next rule, which is not a refusal.
@@ -5288,6 +5298,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             Unit* const centre = casterCentered || !castTarget || castTarget == bot ? bot : castTarget;
             if (areaRadius > 0.0f)
             {
+                BotPerf::Scope const hazardScope(BotPerf::Id::RotationStrikeHazard);
                 int32 const above = sConfigMgr->GetIntDefault("Bot.Target.MaxLevelAbove", 3);
                 std::list<Creature*> around;
                 Trinity::AllWorldObjectsInRange check(centre, areaRadius + 60.0f);
@@ -5457,6 +5468,8 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             last = { nowMs ? nowMs : 1, lacking };
         }
 
+        gatesScope.Stop();
+        BotPerf::Scope const castScope(BotPerf::Id::RotationCastIssue);
         // An instant spell applies its damage inside `CastSpell`, so the verifier's baseline is read
         // here, before the cast, not after it.
         uint64 const healthBeforeCast = castTarget->GetHealth();
@@ -7287,6 +7300,7 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
                         }
         if (engaged)
         {
+            BotPerf::Scope const ordersScope(BotPerf::Id::RotationOrders);
             UpdateKickAssignments(bot, AcquireTimeline(bot));
             // Every tick, casting or not: the group cooldown orders are acknowledged before the rotation reads its gate.
             RunCooldownOrders(bot);
@@ -7310,17 +7324,23 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // the party's interrupt ranks reflect the run this bot is (or is no longer)
     // in. Cheap - a group walk and a per-member rotation lookup - and it keeps the
     // schedule deterministic from the first tick to the last.
-    RefreshInterruptRanks(bot);
-    // A claim whose enemy cast outlived its own remaining time is dropped here,
-    // so a claim can never sit around blocking a backup even when nothing asks about the victim.
-    ReleaseStaleInterruptClaims(bot);
+    {
+        BotPerf::Scope const ranksScope(BotPerf::Id::RotationInterruptRanks);
+        RefreshInterruptRanks(bot);
+        // A claim whose enemy cast outlived its own remaining time is dropped here,
+        // so a claim can never sit around blocking a backup even when nothing asks about the victim.
+        ReleaseStaleInterruptClaims(bot);
+    }
 
     // Resolve the post-cast ground-truth checks this bot is owed before
     // anything below can return, so a cast that landed nowhere is reported even on a tick the
     // rotation is skipped (out of combat, no spec, a channel in progress).
-    VerifyPendingCasts(bot);
-    // A conjure cast whose item has landed in the bags since says so.
-    CheckConjure(bot);
+    {
+        BotPerf::Scope const verifyScope(BotPerf::Id::RotationVerifyCasts);
+        VerifyPendingCasts(bot);
+        // A conjure cast whose item has landed in the bags since says so.
+        CheckConjure(bot);
+    }
 
     uint32 const now = getMSTime();
 
@@ -7330,7 +7350,10 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // the gap spends less of the fight out of reach). A tank's rotation is where
     // the strategy acts on it, below.
     if (bot->IsAlive())
+    {
+        BotPerf::Scope const meleeScope(BotPerf::Id::RotationOutOfMelee);
         TrackOutOfMelee(bot, bot->GetVictim(), now);
+    }
 
     // The party's dead come before the rotation. Every rotation
     // target kind skips a corpse (the healer and peel kinds are alive-only), so a
@@ -7338,8 +7361,14 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // assistant beside the rotation raises them. It is not a rotation step and has
     // its own switch (`Bot.Resurrect.Enabled`), so it runs before the rotation's
     // own one - a bot with its rotation turned off still brings its party back.
-    if (TryResurrectPartyMember(bot, bot->IsInCombat()))
-        return;
+    {
+        BotPerf::Scope const resScope(BotPerf::Id::RotationResurrect);
+        if (TryResurrectPartyMember(bot, bot->IsInCombat()))
+        {
+            BotPerf::CountActed(BotPerf::Id::RotationResurrect);
+            return;
+        }
+    }
 
     if (!sConfigMgr->GetBoolDefault("Bot.Rotation.Enabled", true))
         return;
@@ -7354,7 +7383,10 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // the healer on its original target for the whole cast. When it swaps it
     // cancels that cast, so the ordinary rotation below re-aims in the same tick; a
     // swap that does not fire leaves everything exactly as it was.
-    TryHealSwap(bot, now);
+    {
+        BotPerf::Scope const swapScope(BotPerf::Id::RotationHealSwap);
+        TryHealSwap(bot, now);
+    }
 
     // Never interrupt an in-flight cast/channel: the questing controller uses
     // channeled quest items (e.g. Milly's Fire Extinguisher, 5 s) that would
@@ -7391,6 +7423,7 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         }
     if (bot->HasUnitState(UNIT_STATE_CASTING))
     {
+        BotPerf::Scope const castingScope(BotPerf::Id::RotationCasting);
         ProbeInterruptMissedWhileCasting(bot);
         if (CastingKickException(bot))
         {
@@ -7417,6 +7450,7 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         }
     }
 
+    BotPerf::Scope resolveScope(BotPerf::Id::RotationResolve);
     uint32 const spec = GetRotationSpec(bot);
     if (!spec)
     {
@@ -7444,6 +7478,9 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     uint32& nextAction = StateFor(bot).NextActionMs;
     if (now < nextAction)
         return;
+    BotPerf::CountActed(BotPerf::Id::RotationResolve);
+    resolveScope.Stop();
+    BotPerf::Scope preDslScope(BotPerf::Id::RotationPreDsl);
     nextAction = now + ROTATION_INTERVAL_MS;
     // A global cooldown that ends before the next interval wakes the rotation at its end, not up to an
     // interval later: a bot casting on every global cooldown lost ~100 ms per cast (a Holy Paladin at 93% busy with
@@ -7550,9 +7587,13 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // The engaged encounter's tactics (slow, stun, grip a walking add, ...) come before the spec's rotation.
     if (inCombat && RunEncounterTactics(bot, debug))
         return;
+    preDslScope.Stop();
+    BotPerf::Scope dslScope(BotPerf::Id::RotationDsl);
     BotRotationState& poolState = StateFor(bot);
     poolState.Pool.SeenThisTick = false;
     bool const acted = RunDslRotation(bot, *program, debug);
+    if (acted)
+        BotPerf::CountActed(BotPerf::Id::RotationDsl);
     if (poolState.Pool.Open && !poolState.Pool.SeenThisTick)
         ClosePoolWait(bot, poolState, bot->IsInCombat() ? "rule_dropped" : "combat_end");
     if (!acted && inCombat && debug)

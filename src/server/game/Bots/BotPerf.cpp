@@ -145,6 +145,23 @@ char const* Name(Id id)
         case Id::DungeonNearBossGather: return "dungeon_near_boss_gather";
         case Id::DungeonPickRefusals:   return "dungeon_pick_refusals";
         case Id::DungeonHeadReachMoved: return "dungeon_head_reach_moved";
+        case Id::RotationOrders:        return "rotation_orders";
+        case Id::RotationInterruptRanks: return "rotation_interrupt_ranks";
+        case Id::RotationVerifyCasts:   return "rotation_verify_casts";
+        case Id::RotationOutOfMelee:    return "rotation_out_of_melee";
+        case Id::RotationResurrect:     return "rotation_resurrect";
+        case Id::RotationHealSwap:      return "rotation_heal_swap";
+        case Id::RotationCasting:       return "rotation_casting";
+        case Id::RotationResolve:       return "rotation_resolve";
+        case Id::RotationPreDsl:        return "rotation_pre_dsl";
+        case Id::RotationDsl:           return "rotation_dsl";
+        case Id::RotationGuardMatch:    return "rotation_guard_match";
+        case Id::RotationTargetResolve: return "rotation_target_resolve";
+        case Id::RotationSpellLookup:   return "rotation_spell_lookup";
+        case Id::RotationCastGates:     return "rotation_cast_gates";
+        case Id::RotationEnemyScan:     return "rotation_enemy_scan";
+        case Id::RotationStrikeHazard:  return "rotation_strike_hazard";
+        case Id::RotationCastIssue:     return "rotation_cast_issue";
         case Id::COUNT:                 break;
     }
     return "unknown";
