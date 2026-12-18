@@ -73,6 +73,7 @@ char const* Name(Id id)
         case Id::PathDoorOutOfNodes:    return "path_door_out_of_nodes";
         case Id::ApproachPlan:          return "approach_plan";
         case Id::ApproachPlanFull:      return "approach_plan_full";
+        case Id::WalkAbility:           return "walk_ability";
         case Id::COUNT:                 break;
     }
     return "unknown";

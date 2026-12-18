@@ -856,6 +856,10 @@ private:
         std::vector<uint8> Ready;
         /// The rows cast during the walk (or in the second before it started).
         std::vector<uint8> Used;
+        /// Moving ticks on which the walk did not ask the table, by why (`FightWalkNoAsk`), and the movement generator of
+        /// the last such tick.
+        std::array<uint32, 5> NoAsk{};
+        uint8 NoAskGen = 0;
     };
     void UpdateFightWalk(uint32 now);
     void EndFightWalk(uint32 now, char const* how);
@@ -877,6 +881,13 @@ private:
     std::array<float, 32> _walkSkipYd{};
     char const* _walkGate = nullptr;
     uint32 _walkCalls = 0;
+    /// The most walk any call on the walk had left: to the victim's melee edge or the walk's end (`_walkMaxYd`), the same on
+    /// calls toward the victim (`_walkMaxChaseYd`), and the spline's walk left when longer (`_walkMaxLeftYd`). A ready row
+    /// is owed on the walk when its distance reached the row's minimum.
+    float _walkMaxYd = 0.0f;
+    float _walkMaxChaseYd = 0.0f;
+    float _walkMaxLeftYd = 0.0f;
+    void ResetWalkNotes();
     uint32 _walkSkipMs = 0;
     void NoteWalkSkip(uint8 row, char const* reason, float yd);
     void NoteWalkGate(char const* reason);

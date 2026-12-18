@@ -112,6 +112,10 @@ namespace BotSteer
         uint32 Legs81Dry = 0;           // of those, issued while the bot was neither flying nor in water
     };
     TC_GAME_API bool GetLegStats(ObjectGuid guid, LegStats& out);
+    /// The steering target of the bot's current walk (`MoveTo`'s x, y, z) when the bot's spline ends at that walk's current
+    /// leg point or at the target (\a splineEnd): a walk of short legs (path corners, follow stops) toward a farther target.
+    /// False on a transport deck or when the spline belongs to another walk.
+    TC_GAME_API bool GetWalkTarget(ObjectGuid guid, G3D::Vector3 const& splineEnd, float& x, float& y, float& z);
     /// Steers `bot` toward (x, y, z). Returns true when a new point movement was issued. The same target
     /// (within `sameTargetYd`) is not re-issued while its point movement runs, except to take the next leg
     /// when the bot is within LEG_REPLAN_YD of the current leg point. `caller` is a static string tag.

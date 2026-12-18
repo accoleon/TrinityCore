@@ -1,8 +1,10 @@
-# Round 2 final wave (slice i1799r2, binary 11003bd404, run 9): the table casts, the walk rows, the tank's pull approach,
-# and no tank ability on a walk to a point.
+# Round 3 final wave (slice i1799r3): the table casts, the walk rows, the tank's pull approach, no tank ability on a walk to
+# a point, the owed rows and the no-ask reasons on the fight_walk line, and the walk_ability timer's window.
 log Bots.log "walk_ability " > 0
 log Bots.log "walk_ability Wild Charge .* tank 1" > 0
 log Bots.log "walk_ability (Charge|Wild Charge|Infernal Strike|Heroic Leap) .*why pull .*tank 1" > 0
 log Bots.log "walk_ability (Charge|Shadowstep|Heroic Leap|Infernal Strike|Stampeding Roar|Dash|Tiger Dash) " > 0
 log Bots.log "walk_ability .*why (hazard_escape|sweep_outrun|soak|stack|move|melee|reach) .*tank 1" == 0
 log Bots.log "fight_walk class .*unused_why" > 0
+log Bots.log "fight_walk class .* owed \[[A-Z]" > 0
+log Bots.log "fight_walk class .* no_ask \[[a-z]" > 0

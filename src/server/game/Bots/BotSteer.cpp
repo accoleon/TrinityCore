@@ -3379,6 +3379,25 @@ bool BotSteer::GetLegStats(ObjectGuid guid, LegStats& out)
     return true;
 }
 
+bool BotSteer::GetWalkTarget(ObjectGuid guid, G3D::Vector3 const& splineEnd, float& x, float& y, float& z)
+{
+    std::lock_guard<std::mutex> lock(StateLock);
+    auto itr = States.find(guid);
+    if (itr == States.end())
+        return false;
+    SteerState const& st = itr->second;
+    if (!st.Has || st.OnDeck)
+        return false;
+    bool const onLeg = std::hypot(splineEnd.x - st.LegX, splineEnd.y - st.LegY) < 1.5f;
+    bool const onDst = std::hypot(splineEnd.x - st.DstX, splineEnd.y - st.DstY) < 1.5f;
+    if (!onLeg && !onDst)
+        return false;
+    x = st.DstX;
+    y = st.DstY;
+    z = st.DstZ;
+    return true;
+}
+
 bool BotSteer::SteerBeyondHorizon(Player* bot, Unit const* target, char const* caller)
 {
     if (!target || target->GetMap() != bot->GetMap() || bot->GetExactDist2d(target) <= STEER_HORIZON_YD)
