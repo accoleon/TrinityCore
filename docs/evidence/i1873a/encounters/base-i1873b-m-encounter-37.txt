@@ -1,0 +1,130 @@
+encounter 37: Sentinel of Winter (3208), Normal, map 2825, kill, 0:19 (19.0 s), group 5, started 2026-12-18 10:32:03 PST
+
+Damage done
+player       spec                 role     ilvl  bot   amount     dps  share%  active%  cast/min  deaths
+Brachorhoum  Hunter-BeastMastery  dps     283.5  bot  3414017  179374    46.5     98.9      47.3       0
+Kriadrarm    Mage-Arcane          dps     312.1  bot  1704136   89536    23.2     85.1      41.0       0
+Vorgufenm    Druid-Guardian       tank    330.7  bot  1324272   69578    18.0     96.4      82.0       0
+Flodimm      DeathKnight-Frost    dps     275.9  bot   674047   35415     9.2     98.5      56.7       0
+Baehelkm     Druid-Restoration    healer  328.9  bot   229623   12064     3.1     95.5      47.3       0
+
+Healing done
+player       spec                 role     ilvl  amount   hps  share%  overheal%
+Baehelkm     Druid-Restoration    healer  328.9  140640  7389    44.9       77.7
+Flodimm      DeathKnight-Frost    dps     275.9  126717  6658    40.4
+Vorgufenm    Druid-Guardian       tank    330.7   23997  1261     7.7      100.0
+Brachorhoum  Hunter-BeastMastery  dps     283.5   22130  1163     7.1
+
+Damage taken by player
+player       role  amount  absorbed   dtps  deaths
+Brachorhoum  dps   237635     22130  12485       0
+Flodimm      dps   126717    126717   6658       0
+Vorgufenm    tank   31937     31937   1678       0
+Kriadrarm    dps    21024     21024   1105       0
+
+Damage taken by ability (top 10)
+  spell  ability                     attacker            amount  share%  absorbed  hits  max_hit  victims
+1235549  Glacial Torment             Sentinel of Winter  244391    58.6    147741    12    19434        3
+1235635  Raging Squall               Sentinel of Winter   92601    22.2         0     1    92601        1
+1235641  Raging Squall               entry 244696         45342    10.9     22130     1    23212        1
+      0  Melee                       Sentinel of Winter   31937     7.7     31937     6        0        1
+1287955  Rune of Void-Tainted Shell  player                3042     0.7         0     3     1014        1
+
+Spells (top 10 per player)
+player       kind    source        spell  name                     amount  share%  hits  crit%     avg  casts
+Vorgufenm    damage                77758  Thrash                   356365    26.9     8    0.0   44546      8
+Vorgufenm    damage                33917  Mangle                   223395    16.9     6    0.0   37232      6
+Vorgufenm    damage               164812  Moonfire                 176850    13.4    14   35.7   12632
+Vorgufenm    damage               192090  Thrash                   133540    10.1     8   62.5   16692
+Vorgufenm    damage              1270292  Lunar Beam               131891    10.0     7    0.0   18842
+Vorgufenm    damage                    0  Melee                    124050     9.4    10   20.0   12405
+Vorgufenm    damage               211545  Fury of Elune             85845     6.5    16   25.0    5365
+Vorgufenm    damage              1286970  Rune of Unleashed Fire    44593     3.4     5    0.0    8919
+Vorgufenm    damage               428682  Boundless Moonlight       40124     3.0     2    0.0   20062
+Vorgufenm    damage              1287663  Rune of Lingering          7619     0.6    19    0.0     401
+Baehelkm     damage                 5176  Wrath                    148639    64.7     6    0.0   24773      6
+Baehelkm     damage               164812  Moonfire                  70801    30.8    14   28.6    5057
+Baehelkm     damage              1286970  Rune of Unleashed Fire     6975     3.0     1    0.0    6975
+Baehelkm     damage              1287663  Rune of Lingering          3208     1.4     8    0.0     401
+Baehelkm     heal                   8936  Regrowth                  57629    41.0     7   14.3    8233      2
+Baehelkm     heal                1263002  Rune of Unleashed Fire    35889    25.5     4    0.0    8972
+Baehelkm     absorb              1307578  Soulcoil Barrier          29249    20.8     2    0.0   14624
+Baehelkm     heal                    774  Rejuvenation               9991     7.1     1    0.0    9991      1
+Baehelkm     heal                1287665  Rune of Lingering          4740     3.4    24    0.0     198
+Baehelkm     heal                  33763  Lifebloom                  2790     2.0    23    8.7     121      2
+Flodimm      damage               325464  Frost Strike             122952    18.2     5   40.0   24590
+Flodimm      damage              1264084  Obliterate               105418    15.6     6   83.3   17570
+Flodimm      damage                49184  Howling Blast             88463    13.1     3    0.0   29488      3
+Flodimm      damage               325461  Obliterate                85183    12.6     6   83.3   14197
+Flodimm      damage                    0  Melee                     80166    11.9     7   57.1   11452
+Flodimm      damage                55095  Frost Fever               35243     5.2     8   25.0    4405
+Flodimm      damage               439539  Icy Death Torrent         30434     4.5     3   33.3   10145
+Flodimm      damage              1286970  Rune of Unleashed Fire    28992     4.3     4    0.0    7248
+Flodimm      damage                47568  Empower Rune Weapon       24471     3.6     2    0.0   12236      2
+Flodimm      damage               441424  Exterminate               20042     3.0     1    0.0   20042
+Brachorhoum  damage              1297908  Font of Venomous Rage   1825269    53.5     5   60.0  365054      1
+Brachorhoum  damage  pet 42720    321538  Bloodshed                246302     7.2    12    0.0   20525
+Brachorhoum  damage  pet 271298   321538  Bloodshed                212760     6.2    12    0.0   17730
+Brachorhoum  damage  pet 271298    83381  Kill Command             186941     5.5     8   37.5   23368
+Brachorhoum  damage               193455  Cobra Shot               175735     5.1     5   80.0   35147      5
+Brachorhoum  damage                   75  Auto Shot                134231     3.9     8   12.5   16779      1
+Brachorhoum  damage  pet 271298   344572  Bestial Wrath            101179     3.0     2   50.0   50590
+Brachorhoum  damage  pet 42720     83381  Kill Command             100280     2.9     4   25.0   25070
+Brachorhoum  damage               217200  Barbed Shot               88118     2.6     7   14.3   12588      2
+Brachorhoum  damage  pet 42720     16827  Claw                      82349     2.4     6   33.3   13725      6
+Kriadrarm    damage                 7268  Arcane Missiles          485443    28.5    16   25.0   30340
+Kriadrarm    damage                30451  Arcane Blast             365323    21.4     4   50.0   91331      3
+Kriadrarm    damage              1295924  Prismatic Bolt           294522    17.3     1    0.0  294522      1
+Kriadrarm    damage                44425  Arcane Barrage           193746    11.4     3    0.0   64582      3
+Kriadrarm    damage               153640  Arcane Orb               127093     7.5     5   40.0   25419
+Kriadrarm    damage               450461  Pyroblast                 65962     3.9     5    0.0   13192
+Kriadrarm    damage               449569  Meteorite                 42655     2.5     6   33.3    7109
+Kriadrarm    damage              1286970  Rune of Unleashed Fire    41832     2.5     6    0.0    6972
+Kriadrarm    damage               456139  Meteorite                 30083     1.8     2    0.0   15042
+Kriadrarm    damage               453326  Arcane Surge              28419     1.7     1    0.0   28419
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key           value  text
+0:00  cooldown   102558.0  Vorgufenm (tank) Incarnation: Guardian of Ursoc
+0:00  cooldown  1291894.0  Baehelkm (healer) Soulcoiler Ritual Vessel
+0:00  cooldown  1297908.0  Brachorhoum (dps) Font of Venomous Rage
+0:00  cooldown  1293316.0  Vorgufenm (tank) Empowering Venom
+0:00  cooldown    46585.0  Flodimm (dps) Raise Dead
+0:00  cooldown  1250533.0  Kriadrarm (dps) Freightrunner's Flask
+0:02  cooldown    19574.0  Brachorhoum (dps) Bestial Wrath
+0:09  cooldown   365350.0  Kriadrarm (dps) Arcane Surge
+
+Encounter note counts
+key       n
+cooldown  8
+
+Targets
+ entry  name                max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+244100  Sentinel of Winter     7353529      7346095     7346095         7346095     100.0       1.0       1
+
+Damage by target per phase (players' damage_done rows); phase source: none
+phase  stage  t           entry  name                  M    k/s
+    1  Fight  0:00-0:19  244100  Sentinel of Winter  7.4  386.4
+
+Enemy units: first damage taken, death and lifetime (s into the pull; alive = still alive at the kill)
+ entry  name                unit    first_s  death_s  life_s
+244100  Sentinel of Winter  1           0.0  19.0       19.0
+244100  Sentinel of Winter  median           0 alive    19.0
+
+check: health lost over the targets 7346095, damage_all 7346095, damage_players 7346095; player damage rows (amount only, absorbs and overkill excluded) 7346095
+
+Interrupts: per enemy spell, the cast bars begun (Combat.timeline.entry cast_bar added, one per cast), interrupted (interrupt_outcome interrupted), kicks fired (interrupt what=kick), doubled (2+ kicks at one cast_id), wasted (interrupt_outcome not-casting or not-interruptible)
+ spell  ability                         begun  interrupted  fraction  kicks  kicks/interrupted  doubled  wasted  kickers
+     0  (no cast)                           0            0                0                           0       1
+ 88423  Nature's Cure                       0            0                0                           0       0
+102558  Incarnation: Guardian of Ursoc      0            0                0                           0       0
+
+Controller orders per spell (Group.controller.order: issued, refused by reason, expired, reassigned = issued with replaces, landed, missed)
+ spell  ability                         issued  refused  expired  reassigned  landed  missed
+     0  (no cast)                            0  0              0           0       0       1
+ 88423  Nature's Cure                        2  0              0           0       2       0
+102558  Incarnation: Guardian of Ursoc       0  0              0           0       1       0
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1873b encounter 37 --json)

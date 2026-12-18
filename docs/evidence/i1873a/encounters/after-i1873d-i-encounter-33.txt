@@ -1,0 +1,128 @@
+encounter 33: Sentinel of Winter (3208), Normal, map 2825, kill, 0:23 (23.3 s), group 5, started 2026-12-18 10:30:54 PST
+
+Damage done
+player       spec                 role     ilvl  bot   amount     dps  share%  active%  cast/min  deaths
+Kriadrari    Mage-Arcane          dps     312.1  bot  2615362  112117    35.6     92.7      43.7       0
+Brachorhoui  Hunter-BeastMastery  dps     283.5  bot  1816566   77874    24.7     99.1      48.9       0
+Vorgufeni    Druid-Guardian       tank    330.7  bot  1595662   68404    21.7     98.7      74.6       0
+Flodimi      DeathKnight-Frost    dps     275.9  bot   969678   41569    13.2     97.8      61.7       0
+Baehelki     Druid-Restoration    healer  328.9  bot   356261   15272     4.8     92.2      46.3       0
+
+Healing done
+player       spec                 role     ilvl  amount   hps  share%  overheal%
+Baehelki     Druid-Restoration    healer  328.9  208289  8929    37.5       72.2
+Vorgufeni    Druid-Guardian       tank    330.7  197026  8446    35.5       96.8
+Flodimi      DeathKnight-Frost    dps     275.9  106124  4549    19.1
+Brachorhoui  Hunter-BeastMastery  dps     283.5   22130   949     4.0
+Kriadrari    Mage-Arcane          dps     312.1   22051   945     4.0
+
+Damage taken by player
+player       role  amount  absorbed  dtps  deaths
+Vorgufeni    tank  201848    155981  8653       0
+Brachorhoui  dps   165314     28214  7087       0
+Kriadrari    dps   138729     26851  5947       0
+Flodimi      dps   106124    106124  4549       0
+
+Damage taken by ability (top 10)
+  spell  ability                     attacker            amount  share%  absorbed  hits  max_hit  victims
+1235549  Glacial Torment             Sentinel of Winter  285029    46.6    236260    14    19478        3
+1235635  Raging Squall               Sentinel of Winter  185784    30.4         0     2    95460        2
+1235641  Raging Squall               entry 244696         84963    13.9     44181     2    21148        2
+      0  Melee                       Sentinel of Winter   42421     6.9     25845     7     9853        1
+1287955  Rune of Void-Tainted Shell  player               13818     2.3     10884    14     1014        2
+
+Spells (top 10 per player)
+player       kind    source        spell  name                    amount  share%  hits  crit%     avg  casts
+Vorgufeni    damage                33917  Mangle                  411117    25.8     7   42.9   58731      7
+Vorgufeni    damage                77758  Thrash                  389788    24.4     7   28.6   55684      7
+Vorgufeni    damage               164812  Moonfire                217559    13.6    22   18.2    9889
+Vorgufeni    damage              1270292  Lunar Beam              200594    12.6    11    0.0   18236
+Vorgufeni    damage                    0  Melee                   154050     9.7    13   30.8   11850
+Vorgufeni    damage              1308093  Spirit's Wrath           91766     5.8     2    0.0   45883
+Vorgufeni    damage               192090  Thrash                   86343     5.4    10    0.0    8634
+Vorgufeni    damage              1286970  Rune of Unleashed Fire   36826     2.3     5    0.0    7365
+Vorgufeni    damage              1287663  Rune of Lingering         7619     0.5    19    0.0     401
+Vorgufeni    absorb               372505  Ursoc's Fury            155981    79.2    12    0.0   12998
+Baehelki     damage                 5176  Wrath                   250240    70.2     8   25.0   31280      8
+Baehelki     damage               164812  Moonfire                106021    29.8    21   28.6    5049
+Baehelki     heal                   8936  Regrowth                103018    49.5     3   66.7   34339      2
+Baehelki     heal                1263002  Rune of Unleashed Fire   48060    23.1     5    0.0    9612
+Baehelki     heal                    774  Rejuvenation             15573     7.5     2    0.0    7786      1
+Baehelki     heal                  33763  Lifebloom                13842     6.6    31    9.7     447      2
+Baehelki     absorb              1307578  Soulcoil Barrier         10884     5.2    11    0.0     989
+Baehelki     heal                1287665  Rune of Lingering         8495     4.1    20    0.0     425
+Baehelki     heal                  81269  Efflorescence             6673     3.2    33   24.2     202
+Baehelki     heal                 440121  Bursting Growth           1744     0.8     9    0.0     194
+Flodimi      damage               325464  Frost Strike            183986    19.0     7   57.1   26284
+Flodimi      damage                49184  Howling Blast           150279    15.5     4    0.0   37570      4
+Flodimi      damage              1264084  Obliterate              128989    13.3     7   85.7   18427
+Flodimi      damage                    0  Melee                   115886    12.0    10   40.0   11589
+Flodimi      damage               325461  Obliterate               92188     9.5     7   85.7   13170
+Flodimi      damage               196771  Remorseless Winter       60791     6.3     6   16.7   10132
+Flodimi      damage               439539  Icy Death Torrent        54391     5.6     4   50.0   13598
+Flodimi      damage                55095  Frost Fever              48113     5.0    11    9.1    4374
+Flodimi      damage                47568  Empower Rune Weapon      44584     4.6     3    0.0   14861      3
+Flodimi      damage              1286970  Rune of Unleashed Fire   28992     3.0     4    0.0    7248
+Brachorhoui  damage  pet 271298    83381  Kill Command            246731    13.6    11   36.4   22430
+Brachorhoui  damage  pet 42720    321538  Bloodshed               243554    13.4    12    0.0   20296
+Brachorhoui  damage  pet 271298   321538  Bloodshed               210203    11.6    12    0.0   17517
+Brachorhoui  damage               217200  Barbed Shot             205561    11.3    10   50.0   20556      3
+Brachorhoui  damage               193455  Cobra Shot              190442    10.5     7   42.9   27206      7
+Brachorhoui  damage                   75  Auto Shot               188736    10.4     9   44.4   20971      1
+Brachorhoui  damage  pet 42720     83381  Kill Command            149699     8.2     6   33.3   24950
+Brachorhoui  damage  pet 42720     16827  Claw                     81237     4.5     6   33.3   13540      8
+Brachorhoui  damage               471938  Boar Charge              51962     2.9     1    0.0   51962
+Brachorhoui  damage  pet 271298   201754  Stomp                    51430     2.8     7   14.3    7347
+Kriadrari    damage                 7268  Arcane Missiles         774671    29.6    31   22.6   24989
+Kriadrari    damage              1295924  Prismatic Bolt          597274    22.8     2    0.0  298637      2
+Kriadrari    damage                44425  Arcane Barrage          411006    15.7     3   66.7  137002      4
+Kriadrari    damage               153640  Arcane Orb              209786     8.0     7   42.9   29969
+Kriadrari    damage                30451  Arcane Blast            203805     7.8     3    0.0   67935      3
+Kriadrari    damage               450461  Pyroblast                91818     3.5     7    0.0   13117
+Kriadrari    damage               449569  Meteorite                87675     3.4    11   45.5    7970
+Kriadrari    damage               450421  Greater Pyroblast        82940     3.2     2    0.0   41470
+Kriadrari    damage               450499  Arcane Barrage           63638     2.4     6    0.0   10606
+Kriadrari    damage              1286970  Rune of Unleashed Fire   34860     1.3     5    0.0    6972
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key           value  text
+0:00  cooldown    19574.0  Brachorhoui (dps) Bestial Wrath
+0:00  cooldown  1293316.0  Vorgufeni (tank) Empowering Venom
+0:00  cooldown  1250533.0  Kriadrari (dps) Freightrunner's Flask
+0:06  cooldown   365350.0  Kriadrari (dps) Arcane Surge
+0:09  cooldown   102558.0  Vorgufeni (tank) Incarnation: Guardian of Ursoc
+0:10  cooldown    46585.0  Flodimi (dps) Raise Dead
+0:17  cooldown  1291894.0  Baehelki (healer) Soulcoiler Ritual Vessel
+
+Encounter note counts
+key       n
+cooldown  7
+
+Targets
+ entry  name                max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+244100  Sentinel of Winter     7353529      7353529     7353529         7353529     100.0       1.0       1
+
+Damage by target per phase (players' damage_done rows); phase source: none
+phase  stage  t           entry  name                  M    k/s
+    1  Fight  0:00-0:23  244100  Sentinel of Winter  7.4  315.2
+
+Enemy units: first damage taken, death and lifetime (s into the pull; alive = still alive at the kill)
+ entry  name                unit    first_s  death_s  life_s
+244100  Sentinel of Winter  1           0.0  23.3       23.3
+244100  Sentinel of Winter  median           0 alive    23.3
+
+check: health lost over the targets 7353529, damage_all 7353529, damage_players 7353529; player damage rows (amount only, absorbs and overkill excluded) 7353529
+
+Interrupts: per enemy spell, the cast bars begun (Combat.timeline.entry cast_bar added, one per cast), interrupted (interrupt_outcome interrupted), kicks fired (interrupt what=kick), doubled (2+ kicks at one cast_id), wasted (interrupt_outcome not-casting or not-interruptible)
+ spell  ability                         begun  interrupted  fraction  kicks  kicks/interrupted  doubled  wasted  kickers
+ 88423  Nature's Cure                       0            0                0                           0       0
+102558  Incarnation: Guardian of Ursoc      0            0                0                           0       0
+
+Controller orders per spell (Group.controller.order: issued, refused by reason, expired, reassigned = issued with replaces, landed, missed)
+ spell  ability                         issued  refused  expired  reassigned  landed  missed
+ 88423  Nature's Cure                        2  0              0           0       2       0
+102558  Incarnation: Guardian of Ursoc       0  0              0           0       1       0
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1873d encounter 33 --json)

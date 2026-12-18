@@ -1,0 +1,138 @@
+encounter 47: Nalorakk (3209), Normal, map 2825, kill, 0:37 (37.6 s), group 5, started 2026-12-18 10:36:10 PST
+
+Damage done
+player       spec                 role     ilvl  bot   amount     dps  share%  active%  cast/min  deaths
+Brachorhouo  Hunter-BeastMastery  dps     283.5  bot  4453479  118318    47.4     95.9      46.2       0
+Vorgufeno    Druid-Guardian       tank    330.7  bot  2465002   65489    26.2     98.4      79.7       0
+Flodimo      DeathKnight-Frost    dps     275.9  bot  1635611   43454    17.4     83.1      49.4       0
+Baehelko     Druid-Restoration    healer  328.9  bot   511453   13588     5.4     88.3      44.6       0
+Kriadraro    Mage-Arcane          dps     312.1  bot   339864    9029     3.6     32.1      22.3       0
+
+Healing done
+player       spec                 role     ilvl  amount    hps  share%  overheal%
+Baehelko     Druid-Restoration    healer  328.9  777666  20661    67.4       51.6
+Vorgufeno    Druid-Guardian       tank    330.7  258277   6862    22.4       92.8
+Flodimo      DeathKnight-Frost    dps     275.9   73934   1964     6.4
+Brachorhouo  Hunter-BeastMastery  dps     283.5   22130    588     1.9
+Kriadraro    Mage-Arcane          dps     312.1   22051    586     1.9
+
+Damage taken by player
+player       role    amount  absorbed   dtps  deaths
+Kriadraro    dps     436786    130884  11604       0
+Vorgufeno    tank    371062    164020   9858       0
+Brachorhouo  dps     266505     22130   7080       0
+Flodimo      dps      98618     73934   2620       0
+Baehelko     healer   40738         0   1082       0
+
+Damage taken by ability (top 10)
+  spell  ability                     attacker          amount  share%  absorbed  hits  max_hit  victims
+1255577  Spectral Slash              Echo of Nalorakk  718921    59.2    185396    27    63445        3
+1242887  Echoing Maul                Nalorakk          242554    20.0    137392     4    61375        4
+1255385  Forceful Roar               Nalorakk          165075    13.6     13411     4    47393        4
+      0  Melee                       Nalorakk           74139     6.1     46711    12    13004        1
+1287955  Rune of Void-Tainted Shell  player             13020     1.1      8058    13     1014        2
+
+Spells (top 10 per player)
+player       kind    source        spell  name                         amount  share%  hits  crit%     avg  casts
+Vorgufeno    damage               164812  Moonfire                     679432    27.6    81   40.7    8388
+Vorgufeno    damage                77758  Thrash                       600114    24.3    16   18.8   37507     10
+Vorgufeno    damage                33917  Mangle                       359501    14.6     9   33.3   39945      6
+Vorgufeno    damage               192090  Thrash                       248468    10.1    29   48.3    8568
+Vorgufeno    damage                    0  Melee                        176109     7.1    17   35.3   10359
+Vorgufeno    damage              1308093  Spirit's Wrath               121672     4.9     4    0.0   30418
+Vorgufeno    damage              1270292  Lunar Beam                   121448     4.9    11    0.0   11041
+Vorgufeno    damage              1286970  Rune of Unleashed Fire        88112     3.6    12    0.0    7343
+Vorgufeno    damage               211545  Fury of Elune                 35768     1.5     7   57.1    5110
+Vorgufeno    damage              1287663  Rune of Lingering             19274     0.8    49    0.0     393
+Baehelko     damage                 5176  Wrath                        374240    73.2    15    6.7   24949     15
+Baehelko     damage               164812  Moonfire                     113084    22.1    31    0.0    3648
+Baehelko     damage              1286970  Rune of Unleashed Fire        19617     3.8     3    0.0    6539
+Baehelko     damage              1287663  Rune of Lingering              4512     0.9    12    0.0     376
+Baehelko     heal                   8936  Regrowth                     356750    45.9    28   46.4   12741      5
+Baehelko     absorb              1307578  Soulcoil Barrier             108833    14.0     3    0.0   36278
+Baehelko     heal                  33763  Lifebloom                     97957    12.6    48   22.9    2041      3
+Baehelko     heal                    774  Rejuvenation                  71417     9.2    10   10.0    7142      2
+Baehelko     heal                  81269  Efflorescence                 44133     5.7    43   18.6    1026
+Baehelko     heal                 474683  Aessina's Renewal             33903     4.4     2    0.0   16952
+Flodimo      damage                49184  Howling Blast                323419    19.8    10   50.0   32342      4
+Flodimo      damage               196771  Remorseless Winter           223859    13.7    22   27.3   10175
+Flodimo      damage                55095  Frost Fever                  176891    10.8    37   27.0    4781
+Flodimo      damage              1264084  Obliterate                   129569     7.9     5  100.0   25914
+Flodimo      damage                    0  Melee                        115960     7.1    10   40.0   11596
+Flodimo      damage               436304  Reaper's Mark                 97908     6.0     1    0.0   97908
+Flodimo      damage               325461  Obliterate                    95884     5.9     5  100.0   19177
+Flodimo      damage               441424  Exterminate                   88793     5.4     3    0.0   29598
+Flodimo      damage               325464  Frost Strike                  64581     3.9     4    0.0   16145
+Flodimo      damage               441426  Exterminate                   59277     3.6     4   25.0   14819
+Brachorhouo  damage              1297908  Font of Venomous Rage       1725727    38.8     5   60.0  345145      1
+Brachorhouo  damage               217200  Barbed Shot                  334244     7.5    18   33.3   18569      4
+Brachorhouo  damage  pet 42720    321538  Bloodshed                    309727     7.0    17    0.0   18219
+Brachorhouo  damage                   75  Auto Shot                    267807     6.0    15   40.0   17854      1
+Brachorhouo  damage               193455  Cobra Shot                   248044     5.6     8   62.5   31006      8
+Brachorhouo  damage  pet 42720     83381  Kill Command                 216942     4.9    10   20.0   21694
+Brachorhouo  damage  pet 271298   344572  Bestial Wrath                206096     4.6     3  100.0   68699
+Brachorhouo  damage  pet 42720   1264355  Wild Thrash                  198153     4.4     5   20.0   39631
+Brachorhouo  damage  pet 271298   321538  Bloodshed                    181308     4.1    12    0.0   15109
+Brachorhouo  damage  pet 42720     16827  Claw                         127704     2.9    10   30.0   12770     13
+Kriadraro    damage                44425  Arcane Barrage               184070    54.2     7   42.9   26296      5
+Kriadraro    damage               153640  Arcane Orb                   109871    32.3     7    0.0   15696
+Kriadraro    damage              1286970  Rune of Unleashed Fire        26580     7.8     4    0.0    6645
+Kriadraro    damage              1287663  Rune of Lingering             11104     3.3    29    0.0     383
+Kriadraro    damage               449569  Meteorite                      8047     2.4     2    0.0    4024
+Kriadraro    damage                    0  Melee                           192     0.1     1    0.0     192
+Kriadraro    absorb              1287955  Rune of Void-Tainted Shell    22051   100.0     2    0.0   11026
+Kriadraro    heal                 127802  Touch of the Grave                0     0.0     2    0.0       0
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key           value  text
+0:00  cooldown  1293316.0  Vorgufeno (tank) Empowering Venom
+0:00  cooldown  1291894.0  Baehelko (healer) Soulcoiler Ritual Vessel
+0:00  cooldown  1250533.0  Kriadraro (dps) Freightrunner's Flask
+0:00  cooldown  1297908.0  Brachorhouo (dps) Font of Venomous Rage
+0:00  cooldown   279302.0  Flodimo (dps) Frostwyrm's Fury
+0:02  cooldown    19574.0  Brachorhouo (dps) Bestial Wrath
+0:19  cooldown   102558.0  Vorgufeno (tank) Incarnation: Guardian of Ursoc
+0:30  cooldown    46585.0  Flodimo (dps) Raise Dead
+0:32  cooldown    19574.0  Brachorhouo (dps) Bestial Wrath
+
+Encounter note counts
+key       n
+cooldown  9
+
+Targets
+ entry  name              max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+246404  Nalorakk             7563630      7487994     7487994         7487994     100.0       1.0       0
+247301  Echo of Nalorakk     1167227      1167227     1167227         1167227     100.0       1.0       1
+247301  Echo of Nalorakk     1167227       544188      544188          544188     100.0       1.0       0
+247301  Echo of Nalorakk     1167227       206000      206000          206000     100.0       1.0       0
+
+Damage by target per phase (players' damage_done rows); phase source: none
+phase  stage  t           entry  name                M    k/s
+    1  Fight  0:00-0:37  246404  Nalorakk          7.5  198.9
+    1  Fight  0:00-0:37  247301  Echo of Nalorakk  1.9   50.9
+
+Enemy units: first damage taken, death and lifetime (s into the pull; alive = still alive at the kill)
+ entry  name              unit    first_s  death_s  life_s
+247301  Echo of Nalorakk  1          10.2  32.3     22.1
+247301  Echo of Nalorakk  2          10.2  alive    27.5
+247301  Echo of Nalorakk  3          10.2  alive    27.5
+247301  Echo of Nalorakk  median           2 alive  22.1
+246404  Nalorakk          1           0.0  alive    37.6
+246404  Nalorakk          median           1 alive  -
+
+check: health lost over the targets 9405409, damage_all 9405409, damage_players 9405409; player damage rows (amount only, absorbs and overkill excluded) 9405409
+
+Interrupts: per enemy spell, the cast bars begun (Combat.timeline.entry cast_bar added, one per cast), interrupted (interrupt_outcome interrupted), kicks fired (interrupt what=kick), doubled (2+ kicks at one cast_id), wasted (interrupt_outcome not-casting or not-interruptible)
+  spell  ability                         begun  interrupted  fraction  kicks  kicks/interrupted  doubled  wasted  kickers
+1255385  Forceful Roar                       1            0       0.0      0                           0       0
+      0  (no cast)                           0            0                0                           0       2
+ 102558  Incarnation: Guardian of Ursoc      0            0                0                           0       0
+
+Controller orders per spell (Group.controller.order: issued, refused by reason, expired, reassigned = issued with replaces, landed, missed)
+ spell  ability                         issued  refused  expired  reassigned  landed  missed
+     0  (no cast)                            0  0              0           0       0       2
+102558  Incarnation: Guardian of Ursoc       0  0              0           0       1       0
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1873d encounter 47 --json)
