@@ -28,6 +28,7 @@
 #include "ReputationMgr.h"
 #include "ObjectAccessor.h"
 #include "Log.h"
+#include "CryptoHash.h"
 #include "ObjectMgr.h"
 #include "Player.h"
 #include "SharedDefines.h"
@@ -161,6 +162,31 @@ void BotStageMgr::Load()
             do
                 _gearPinned.insert(ObjectGuid::Create<HighGuid::Player>((*result)[0].GetUInt64()));
             while (result->NextRow());
+    }
+    // The startup file runs once per characters database: a recorded name with the same content hash is skipped.
+    _startupHash.clear();
+    if (!_startupFile.empty())
+    {
+        std::ifstream in(std::filesystem::path(_dir) / _startupFile, std::ios::binary);
+        if (in && _startupFile.find('/') == std::string::npos && _startupFile.find("..") == std::string::npos)
+        {
+            std::string const bytes((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+            std::string hex = ByteArrayToHexStr(Trinity::Crypto::SHA1::GetDigestOf(bytes));
+            std::transform(hex.begin(), hex.end(), hex.begin(), [](char c) { return char(std::tolower(uint8(c))); });
+            _startupHash = hex;
+            std::string escaped = _startupFile;
+            CharacterDatabase.EscapeString(escaped);
+            if (QueryResult result = CharacterDatabase.Query(Trinity::StringFormat("SELECT content_hash, CAST(done_at AS CHAR) FROM bot_stage_startup WHERE file = '{}'", escaped).c_str()))
+            {
+                if ((*result)[0].GetString() == _startupHash)
+                {
+                    TC_LOG_INFO("bots", "Stage '{}' (Bot.Stage.File) already ran on this database at {}; not run again", _startupFile,
+                        (*result)[1].GetString());
+                    _startupFile.clear();
+                    _startupHash.clear();
+                }
+            }
+        }
     }
     TC_LOG_INFO("bots", "Stage: files from '{}', startup file '{}', lane wait timeout {} s, {} gear pin(s) loaded", _dir, _startupFile,
         _waitTimeoutMs / IN_MILLISECONDS, _gearPinned.size());
@@ -432,6 +458,8 @@ void BotStageMgr::Update(uint32 /*diff*/)
         uint32 const parseStart = getMSTime();
         if (!Start(file, error, started))
             TC_LOG_ERROR("bots", "Stage '{}' (Bot.Stage.File) not started: {}", file, error);
+        else if (_run)
+            _run->StartupHash = std::move(_startupHash);
         // The parse and validation of the startup file is its own update, as `.bots stage` is a command's.
         TC_LOG_INFO("bots", "Stage '{}' (Bot.Stage.File) parsed and validated in {} ms", file, getMSTimeDiff(parseStart, getMSTime()));
         return;
@@ -2530,6 +2558,12 @@ void BotStageMgr::Finish()
     TC_LOG_INFO("bots", "Stage '{}' world thread: the runner's longest update {} ms, its longest line {} ms (L{} {})", _run->Plan.File,
         _run->MaxTickMs, _run->MaxLineMs, _run->MaxLine, _run->MaxLineText);
     TC_LOG_INFO("bots", "{}", done);
+    if (!_run->StartupHash.empty())
+    {
+        std::string escaped = _run->Plan.File;
+        CharacterDatabase.EscapeString(escaped);
+        CharacterDatabase.DirectExecute(Trinity::StringFormat("REPLACE INTO bot_stage_startup (file, content_hash, done_at) VALUES ('{}', '{}', NOW())", escaped, _run->StartupHash).c_str());
+    }
     _run.reset();
 }
 

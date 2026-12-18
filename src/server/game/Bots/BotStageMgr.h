@@ -247,6 +247,7 @@ private:
         size_t Done = 0;
         size_t Ok = 0, Failed = 0, Refused = 0, TimedOut = 0;
         uint32 StartMs = 0;
+        std::string StartupHash;   // the Bot.Stage.File content hash recorded when this run is done; empty for any other run
         std::ofstream Out;
         std::set<std::string> CreatedBots;
         std::map<std::string, BotGoal> HeldGoals;   // goal-less lanes held at goal None -> the goal they get back at the lane's end
@@ -317,6 +318,7 @@ private:
 
     std::string _dir = "/stage";
     std::string _startupFile;
+    std::string _startupHash;   // SHA-1 of the startup file's bytes
     uint32 _waitTimeoutMs = 120000;
     std::unique_ptr<Run> _run;
     mutable std::mutex _pinnedLock;
