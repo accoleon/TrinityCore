@@ -53,3 +53,18 @@ Files: `regress-i1879{a,b,c,d}.tsv`, `botperf-i1879{a,b,c,d}.tsv`.
 
 `bot-state-teardown.py --ref slice/i1879a`: ok (0 failing). `bot-conf-keys.py --ref slice/i1879a`: ok (283 conf keys match 267
 code literals). Code-comment markers scan of BotDungeonMgr*.cpp/.h: 0 hits.
+
+## Round 2: clang-tidy gate (15 findings)
+
+Rebased onto bots 8d48ae7a80; one commit on top. Gate: `tools/tidy/tidy gate --base 8d48ae7a80 --tip <tip> --repo trinitycore`.
+
+| site (pre-rebase tip lines) | check | decision | why |
+|---|---|---|---|
+| GuideWalk GuideWalkTarget ~749; SpawnAnchoredStep ~946, 950, 992, 1032 | bugprone-return-const-ref-from-parameter | the functions return `*original`, a pointer taken from the parameter at entry; rvalue overloads of both are `= delete` in BotDungeonMgr.h | BotDungeonMgrPuller.cpp compares `&GuideWalkTarget(...) == &walkStep`, so a by-value return would change behavior; every caller passes an lvalue (`*step`, a returned reference), so no temporary can bind and the deleted overloads state that |
+| BotDungeonMgr.cpp 123 (CountFightableAttackers), 920 (BookScanCheck) | clang-analyzer-core.CallAndMessage | `!creature \|\|` before `IsFightableHostile` | IsFightableHostile returns false for null, but its body is now in BotDungeonMgrInternal.cpp, so the analyzer cannot see it; same outcome (skip / false) |
+| Hold.cpp 357 (ClearOfUnengaged Check), 1335 | same | `creature &&` / `!creature \|\|` | same |
+| MoveGate.cpp 930 | same | `creature &&` | same |
+| PackPicker.cpp 402, 480, 1078, 1417 | same | `!creature \|\|` / `creature &&` | same |
+| Internal.cpp 336 (PatrolCourseOf) | clang-analyzer-core.DivideZero | `if (count < 2) return false;` after `count = nodes.size()` | the function already returned false for `Nodes.size() < 2`, but the analyzer lost it through the `nodes` reference; the new check never fires |
+
+No real reachable null or zero was found; all 15 are visibility fixes with the same behavior.
