@@ -12631,6 +12631,42 @@ void BotAI::NoteFacingCastEnd(Spell const* spell, char const* outcome)
     ai->ReleaseFaceHold(outcome);
 }
 
+namespace
+{
+    // A spell's cancelled attack is re-taken within this window: the rotation does not tick while the bot channels
+    // (a Void Torrent runs 3 s, a Mind Flay longer with haste lost), and a fight that moved on longer ago is not the
+    // cancelled one's.
+    constexpr uint32 BOT_ATTACK_CANCEL_RETAKE_MS = 10000;
+}
+
+void BotAI::NoteAttackCancelled(Spell const* spell, Unit* victim, bool melee)
+{
+    BotAI* const ai = BotAIOfCaster(spell);
+    if (!ai || !victim)
+        return;
+    ai->_attackCancelledVictim = victim->GetGUID();
+    ai->_attackCancelledMs = getMSTime();
+    ai->_attackCancelledSpell = spell->GetSpellInfo()->Id;
+    ai->_attackCancelledMelee = melee;
+}
+
+Unit* BotAI::TakeAttackCancelledVictim(Player* bot, bool& melee, uint32& spellId)
+{
+    BotAI* const ai = bot ? dynamic_cast<BotAI*>(bot->GetAI()) : nullptr;
+    if (!ai || ai->_attackCancelledVictim.IsEmpty())
+        return nullptr;
+    ObjectGuid const guid = ai->_attackCancelledVictim;
+    ai->_attackCancelledVictim.Clear();
+    if (getMSTimeDiff(ai->_attackCancelledMs, getMSTime()) > BOT_ATTACK_CANCEL_RETAKE_MS)
+        return nullptr;
+    Unit* const victim = ObjectAccessor::GetUnit(*bot, guid);
+    if (!victim || !victim->IsAlive() || !bot->IsInCombatWith(victim) || !bot->IsValidAttackTarget(victim))
+        return nullptr;
+    melee = ai->_attackCancelledMelee;
+    spellId = ai->_attackCancelledSpell;
+    return victim;
+}
+
 float BotAI::FaceHoldHeadingDeg(Unit const* target) const
 {
     (void)target;

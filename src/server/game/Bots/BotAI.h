@@ -306,6 +306,15 @@ public:
     /// `Spell::_cast` is about to run the cast-end checks: a bot holding this cast's
     /// target in front that was teleported since its last AI tick is re-faced first.
     static void NoteFacingCastCheck(Spell const* spell);
+    /// `Spell::finish` stopped the caster's attack for a spell with `SPELL_ATTR0_CANCELS_AUTO_ATTACK_COMBAT`
+    /// (Spectral Illusion 1250385). A player keeps its target selected through that and casts on at it; a bot's
+    /// target is its victim, so the bot remembers \a victim (and whether it was swinging) for
+    /// `TakeAttackCancelledVictim`. A non-bot caster returns at once.
+    static void NoteAttackCancelled(Spell const* spell, Unit* victim, bool melee);
+    /// The victim the bot's own spell cancelled the attack on (`NoteAttackCancelled`), once, while the bot is in
+    /// combat with it, it is alive, attackable and the cancel is under `BOT_ATTACK_CANCEL_RETAKE_MS` old; else
+    /// nullptr. \a melee is whether the bot was swinging at it.
+    static Unit* TakeAttackCancelledVictim(Player* bot, bool& melee, uint32& spellId);
 
     /// One hand's melee swing check (`Unit::DoMeleeAttackIfReady`) for a player caster;
     /// \a err is the `AttackSwingErr` (-1: the swing was accepted). A `BadFacing` opens a swing
@@ -1632,6 +1641,10 @@ private:
         float RestoreAngle = 0.0f, RestoreAngleTol = 0.0f;
     };
     FaceHold _faceHold;
+    ObjectGuid _attackCancelledVictim;
+    uint32 _attackCancelledMs = 0;
+    uint32 _attackCancelledSpell = 0;
+    bool _attackCancelledMelee = false;
 
     /// The knockback whose landing the AI tick logs two seconds after its launch.
     struct KnockbackWatch

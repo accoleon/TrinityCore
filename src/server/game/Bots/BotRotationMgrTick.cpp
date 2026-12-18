@@ -7484,6 +7484,24 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         bot->Attack(victim, true);
     }
 
+    // A spell that cancels the caster's attack (SPELL_ATTR0_CANCELS_AUTO_ATTACK_COMBAT: Spectral Illusion 1250385)
+    // leaves a player's target selected, and the player casts on at it; a bot's target is its victim, which
+    // `Unit::AttackStop` cleared. A victim that never attacks back (a training dummy, a fleeing or crowd-controlled
+    // mob) is not found again among the attackers below, so the bot takes the cancelled victim back first.
+    if (inCombat && !victim)
+    {
+        bool melee = false;
+        uint32 cancelSpell = 0;
+        if (Unit* const cancelled = BotAI::TakeAttackCancelledVictim(bot, melee, cancelSpell))
+            if (bot->Attack(cancelled, melee))
+            {
+                victim = cancelled;
+                FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "retake_victim")
+                    .UInt("by_spell", cancelSpell).Str("target", victim->GetName()).UInt("entry", victim->GetEntry())
+                    .Bool("melee", melee).Real("distance", bot->GetDistance(victim)).Emit();
+            }
+    }
+
     // A questing bot's victim is the target layer's (`BotTargetMgr`) - it answers the
     // attackers itself, and a travelling bot it lets keep moving must not be turned round here.
     if (inCombat && !victim && !sBotQuestMgr->TargetLayerOwns(bot))

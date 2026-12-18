@@ -4634,7 +4634,12 @@ void Spell::finish(SpellCastResult result)
 
     // Stop Attack for some spells
     if (m_spellInfo->HasAttribute(SPELL_ATTR0_CANCELS_AUTO_ATTACK_COMBAT))
-        unitCaster->AttackStop();
+    {
+        Unit* const victim = unitCaster->GetVictim();
+        bool const melee = unitCaster->HasUnitState(UNIT_STATE_MELEE_ATTACKING);
+        if (unitCaster->AttackStop())
+            BotAI::NoteAttackCancelled(this, victim, melee);
+    }
 }
 
 template<class T>
