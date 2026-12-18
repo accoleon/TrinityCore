@@ -1,0 +1,38 @@
+# Item 1811: one raid finder p50 Shadow Priest at the lone Raider's Training Dummy (spawn 850249), its loadout with
+# Spectral Illusion (node 109014, entry 134848, TraitDefinition 139616) in place of Phantom Reach (node 82673, a
+# leaf at the deeper row 6900; range only); and a raid finder p50 Fire Mage wearing Sapling of the Dawnroot 250259
+# (trinket2) at spawn 850242, so only the priest carries the Spectral Illusion aura.
+include library/the-venomous-abyss/lfr/priest-shadow.p50.stage
+include library/the-venomous-abyss/lfr/mage-fire.p50.stage
+
+defaults
+  level 90
+  goal none
+
+bot Illusa human female priest shadow from priest_shadow_p50
+  talents CIQAAAAAAAAAAAAAAAAAAAAAAMMjZGAAAAAAAAAAAgBLmxYZmhZWmZYw2MzYmZGbIzYxMNAzMzAABY2mtFwsxAMzMwYmZmZ2GzgZGMDGA
+  at 0 -8752 358 101.2
+  .bots teleport Illusa -8752 358 101.2 0
+  .bots target Illusa victim spawn 850249
+
+bot Sapmage human male mage fire from mage_fire_p50
+  gear
+    head=,id=278884,bonus_id=13844,enchant_id=8014
+    neck=,id=275531,bonus_id=12833/6652/13668
+    shoulder=,id=272236,bonus_id=6652/13662/12830,enchant_id=7971
+    back=,id=257021,bonus_id=12820/6652/13663
+    chest=,id=256984,bonus_id=12825/6652/13662
+    wrist=,id=251108,bonus_id=13660/13436/13663
+    hands=,id=275500,bonus_id=12825/6652/13662
+    waist=,id=275496,bonus_id=6652/13696/13663/12819
+    legs=,id=275502,bonus_id=12841/6652/13662
+    feet=,id=258913,bonus_id=6652/13663/12820
+    finger1=,id=275528,bonus_id=12833/6652/13668
+    finger2=,id=268252,bonus_id=6652/13668/13332/12827
+    trinket1=,id=251783,bonus_id=6652/12835
+    trinket2=,id=250259
+    main_hand=,id=272266,bonus_id=12833/6652
+    off_hand=,id=270403,bonus_id=12828/13659
+  at 0 -8737 374 101.2
+  .bots teleport Sapmage -8737 374 101.2 0
+  .bots target Sapmage victim spawn 850242
