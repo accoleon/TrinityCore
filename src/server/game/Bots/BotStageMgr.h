@@ -109,7 +109,7 @@ struct BotStageAction
     /// Create: the bot is the recording camera (`camera <Name>` in its group block): its character is created on, or
     /// moved to, the client's game account (`Bot.Stage.CameraAccount`) before its first login.
     /// Group: the camera member's name (empty = none); its deserter and dungeon cooldown auras are cleared before the
-    /// group forms, a `finder`/`instance` group waits until the camera stands on the instance map, and the client's
+    /// group forms, a `finder` group waits until the camera stands on the instance map, and the client's
     /// login on that character takes it over (`CameraSelf`: the bot AI then plays it, as `.bots self on`).
     bool Camera = false;
     std::string CameraName;
