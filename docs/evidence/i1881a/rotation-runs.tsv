@@ -1,0 +1,112 @@
+run	spec	dps	cpm
+base-a	DeathKnight-Frost	62783	59.8
+base-a	Druid-Guardian	68729	77.2
+base-a	Druid-Restoration	14142	40.8
+base-a	Hunter-BeastMastery	133224	47.7
+base-a	Mage-Arcane	86287	39.0
+base-b	DeathKnight-Frost	52574	55.5
+base-b	Druid-Guardian	61432	78.0
+base-b	Druid-Restoration	14270	42.7
+base-b	Hunter-BeastMastery	103234	47.2
+base-b	Mage-Arcane	78022	41.2
+base-c	DeathKnight-Frost	54079	61.1
+base-c	Druid-Guardian	77119	78.8
+base-c	Druid-Restoration	12053	36.2
+base-c	Hunter-BeastMastery	119489	48.3
+base-c	Mage-Arcane	80371	41.0
+base-d	DeathKnight-Frost	53927	57.7
+base-d	Druid-Guardian	63107	79.8
+base-d	Druid-Restoration	11075	39.0
+base-d	Hunter-BeastMastery	105116	47.5
+base-d	Mage-Arcane	110261	45.0
+base-e	DeathKnight-Frost	53588	54.6
+base-e	Druid-Guardian	68899	80.0
+base-e	Druid-Restoration	14399	43.9
+base-e	Hunter-BeastMastery	100819	47.7
+base-e	Mage-Arcane	87415	44.6
+base-f	DeathKnight-Frost	62034	63.2
+base-f	Druid-Guardian	77075	81.7
+base-f	Druid-Restoration	13520	41.8
+base-f	Hunter-BeastMastery	137727	48.6
+base-f	Mage-Arcane	112104	44.7
+base-g	DeathKnight-Frost	44388	57.6
+base-g	Druid-Guardian	69355	80.9
+base-g	Druid-Restoration	13556	44.1
+base-g	Hunter-BeastMastery	109380	47.7
+base-g	Mage-Arcane	130147	44.1
+base-h	DeathKnight-Frost	53907	60.3
+base-h	Druid-Guardian	76313	78.6
+base-h	Druid-Restoration	19243	47.5
+base-h	Hunter-BeastMastery	121801	47.5
+base-h	Mage-Arcane	107947	43.0
+base-i	DeathKnight-Frost	43628	51.5
+base-i	Druid-Guardian	55503	74.3
+base-i	Druid-Restoration	11658	34.6
+base-i	Hunter-BeastMastery	100533	47.1
+base-i	Mage-Arcane	85151	36.1
+base-j	DeathKnight-Frost	57179	57.8
+base-j	Druid-Guardian	70836	76.5
+base-j	Druid-Restoration	12802	40.0
+base-j	Hunter-BeastMastery	117915	48.1
+base-j	Mage-Arcane	99808	43.6
+split-a	DeathKnight-Frost	52261	61.7
+split-a	Druid-Guardian	75418	80.3
+split-a	Druid-Restoration	12706	35.5
+split-a	Hunter-BeastMastery	123179	48.2
+split-a	Mage-Arcane	91850	43.1
+split-b	DeathKnight-Frost	46432	52.7
+split-b	Druid-Guardian	53087	73.3
+split-b	Druid-Restoration	14107	40.3
+split-b	Hunter-BeastMastery	125496	46.9
+split-b	Mage-Arcane	92512	42.0
+split-c	DeathKnight-Frost	45281	53.6
+split-c	Druid-Guardian	69465	77.9
+split-c	Druid-Restoration	15609	41.0
+split-c	Hunter-BeastMastery	139343	46.9
+split-c	Mage-Arcane	78774	44.4
+split-d	DeathKnight-Frost	65095	63.5
+split-d	Druid-Guardian	99473	86.3
+split-d	Druid-Restoration	13758	46.5
+split-d	Hunter-BeastMastery	122007	48.4
+split-d	Mage-Arcane	81387	41.7
+split-e	DeathKnight-Frost	49757	57.5
+split-e	Druid-Guardian	61282	74.7
+split-e	Druid-Restoration	14754	43.8
+split-e	Hunter-BeastMastery	118302	47.2
+split-e	Mage-Arcane	118556	42.9
+split-f	DeathKnight-Frost	50402	54.6
+split-f	Druid-Guardian	71407	80.6
+split-f	Druid-Restoration	14704	44.2
+split-f	Hunter-BeastMastery	121608	46.0
+split-f	Mage-Arcane	107978	43.4
+split-g	DeathKnight-Frost	43990	57.7
+split-g	Druid-Guardian	68486	77.0
+split-g	Druid-Restoration	13564	37.7
+split-g	Hunter-BeastMastery	114627	47.7
+split-g	Mage-Arcane	86075	38.5
+split-h	DeathKnight-Frost	59811	61.2
+split-h	Druid-Guardian	67842	77.5
+split-h	Druid-Restoration	14533	43.1
+split-h	Hunter-BeastMastery	117987	48.2
+split-h	Mage-Arcane	100700	43.9
+split-i	DeathKnight-Frost	57559	56.7
+split-i	Druid-Guardian	59486	80.5
+split-i	Druid-Restoration	12652	40.3
+split-i	Hunter-BeastMastery	110971	47.7
+split-i	Mage-Arcane	91805	40.3
+split-j	DeathKnight-Frost	62246	65.4
+split-j	Druid-Guardian	66825	80.2
+split-j	Druid-Restoration	14110	47.0
+split-j	Hunter-BeastMastery	125539	47.0
+split-j	Mage-Arcane	116353	43.3
+side	spec	dps_median	dps_min	dps_max	cpm_median	cpm_min	cpm_max
+base	DeathKnight-Frost	53917	43628	62783	57.8	51.5	63.2
+split	DeathKnight-Frost	51331	43990	65095	57.6	52.7	65.4
+base	Druid-Guardian	69127	55503	77119	78.7	74.3	81.7
+split	Druid-Guardian	68164	53087	99473	79.0	73.3	86.3
+base	Druid-Restoration	13538	11075	19243	41.3	34.6	47.5
+split	Druid-Restoration	14108	12652	15609	42.1	35.5	47.0
+base	Hunter-BeastMastery	113647	100533	137727	47.7	47.1	48.6
+split	Hunter-BeastMastery	121807	110971	139343	47.5	46.0	48.4
+base	Mage-Arcane	93611	78022	130147	43.3	36.1	45.0
+split	Mage-Arcane	92181	78774	118556	43.0	38.5	44.4
