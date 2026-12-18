@@ -15,9 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
-// The constants, types and helpers more than one BotMgr*.cpp part uses: the types, templates and constants
-// are defined here, the functions are declared here and defined in BotMgrInternal.cpp. Only
-// BotMgr*.cpp include this header.
+// The includes the BotMgr*.cpp parts share. Only BotMgr*.cpp include this header; no helper is used by two parts.
 
 #ifndef TRINITYCORE_BOT_MGR_INTERNAL_H
 #define TRINITYCORE_BOT_MGR_INTERNAL_H
