@@ -1,0 +1,5 @@
+log Server.log "The Hoardmonger' .*closed kill" >= 1
+log Server.log "Sentinel of Winter' .*closed kill" >= 1
+log Server.log "'Nalorakk' .*closed kill" >= 1
+log Server.log "map 2825 .*closed wipe" == 0
+log Server.log "ASSERTION|Segmentation|FreezeDetector" == 0

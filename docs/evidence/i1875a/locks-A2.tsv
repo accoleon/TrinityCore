@@ -1,0 +1,14 @@
+windows=15 minutes=15.0 bots_median=196 ai_update calls/min=1158921 mean_us=18.69 core_pct=36.098
+lock	acq_per_min	contended_per_min	contended_pct	wait_mean_us	wait_p99_med	wait_p99_worst	wait_max_us	wait_core_pct	wait_ns_per_acq	wait_pct_of_ai_update	held_mean_us	held_p99_med	held_max_us
+quest_states	4569290	119677	2.619	1.37	8	16	1903	0.2727	35.81	0.755	0.086	2	1293
+dungeon_nav	1574042	21182	1.346	4.74	16	32	4452	0.1673	63.77	0.463	0.180	4	6593
+bot_mgr_tables	24072658	13360	0.055	1.40	8	16	2088	0.0311	0.77	0.086	0.037	2	2483
+vendor_state	977074	8487	0.869	1.41	8	32	414	0.0199	12.25	0.055	0.107	2	270
+quest_move_to	1158922	5425	0.468	0.44	8	8	496	0.0040	2.06	0.011	0.020	2	336
+steer_state	88325	175	0.198	1.89	8	16	192	0.0006	3.75	0.002	0.236	2	237
+charge_plan	126735	153	0.121	1.97	15	256	310	0.0005	2.39	0.001	0.158	2	71
+hazard_spot	181728	134	0.074	1.21	8	16	35	0.0003	0.89	0.001	0.048	2	67
+quest_teleport	68790	24	0.035	1.64	6	175	175	0.0001	0.57	0.000	0.151	2	257
+quest_stop	88197	1	0.001	1.44	0	9	9	0.0000	0.01	0.000	0.139	2	249
+travel_state	37	0	0.000	0.00	0	0	0	0.0000	0.00	0.000	0.712	1	3
+quest_stuck	310	0	0.000	0.00	0	0	0	0.0000	0.00	0.000	1.295	4	7
