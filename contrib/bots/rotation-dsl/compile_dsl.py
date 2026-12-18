@@ -8,7 +8,7 @@ every file, validates it against the executable grammar (`dslcheck.py` beside it
 own name, and emits the SQL that adds or updates the rows.
 
     compile_dsl.py [--dir contrib/bots/rotations] [--migrations sql/updates/characters/master]
-                   [--migration [FILE] | --verify-migrations | --out FILE (--write | --check)] [--quiet]
+                   [--migration [FILE] | --verify-migrations | --check-spells | --out FILE (--write | --check)] [--quiet]
 
 The tree's characters migrations are the delivery, through **one** of them: the
 `<id>_characters_bot_rotation_generated.sql` file writes both tables whole - `DROP`, `CREATE` and every
@@ -808,6 +808,9 @@ def main(argv=None):
     mode.add_argument("--verify-migrations", action="store_true",
                       help="non-zero when the generated migration differs from the source or another "
                            "migration writes the rotation tables")
+    mode.add_argument("--check-spells", action="store_true",
+                      help="DB2 checks over the literal spell ids (exists, class/spec, empower stage; "
+                           "spellcheck.py); needs dev-tools/wowdb2 and the DB2 files, no database")
     ap.add_argument("--out", help="the whole table's SQL, for --write/--check")
     ap.add_argument("--write", action="store_true", help="write --out (default: report only)")
     ap.add_argument("--check", action="store_true",
@@ -827,6 +830,9 @@ def main(argv=None):
     srcdir = os.path.abspath(args.dir)
     if not os.path.isdir(srcdir):
         sys.exit(f"no such directory: {_rel(srcdir)} (the DSL tree is {_SOURCE_DIR}/)")
+    if args.check_spells:
+        import spellcheck
+        return spellcheck.run(srcdir, show_all=not args.quiet)
 
     rows, blocks, problems = compile_tree(srcdir)
     if problems:
