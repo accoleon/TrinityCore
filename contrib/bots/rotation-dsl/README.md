@@ -217,8 +217,8 @@ From the tree root (`trinitycore/` or a slice's `tree/`):
 
 ```
 python3 contrib/bots/rotation-dsl/compile_dsl.py                       # validate + report; writes nothing
-python3 contrib/bots/rotation-dsl/compile_dsl.py --verify-migrations   # every row's latest migration == the source
-python3 contrib/bots/rotation-dsl/compile_dsl.py --migration sql/updates/characters/master/<id>_characters_bot_rotation_<slug>.sql
+python3 contrib/bots/rotation-dsl/compile_dsl.py --verify-migrations   # the generated migration == the source
+python3 contrib/bots/rotation-dsl/compile_dsl.py --migration             # regenerate <id>_characters_bot_rotation_generated.sql in place
 python3 contrib/bots/rotation-dsl/compile_dsl.py --out FILE (--write | --check)   # the whole table, for a fixture or a diff
 
 python3 contrib/bots/rotation-dsl/dslcheck.py FILE.dsl [FILE.dsl ...]   # one file, or an importer's draft rotation
@@ -232,8 +232,8 @@ names from DB2; it reads this tree.
 |---|---|
 | `--dir` | the DSL tree (default `<tree>/contrib/bots/rotations`) |
 | `--migrations` | the characters migrations (default `<tree>/sql/updates/characters/master`) |
-| `--migration FILE` | write FILE with every row the other migrations do not carry, and a `DELETE` for every row whose source file is gone; refuses when there is nothing to ship |
-| `--verify-migrations` | exit 1 when a row's latest migration differs from the source, a source row has no migration, or a migration row has no source file |
+| `--migration [FILE]` | regenerate the one `<id>_characters_bot_rotation_generated.sql` in place: both tables dropped and created, then every row; `FILE` only when the file does not exist yet, under an id from `wow-sql-migration next` |
+| `--verify-migrations` | exit 1 when the generated migration differs from the source (one `stale:` line per row, with its `.dsl`), when two generated files exist, or when another migration writes `bot_rotation_strategies` / `bot_target_strategies` |
 | `--out FILE` | the whole table's SQL, for `--write`/`--check` |
 | `--write` | write `--out`; without it the run is a report |
 | `--check` | compile to a temporary file, diff it against `--out`, and re-read the emitted SQL |
@@ -263,15 +263,15 @@ order the engine's `CHAR_SEL_BOT_ROTATION_STRATEGIES` reads), and the rules are 
 | `ready <condition>` | `ready` | the one line of `_shared/ready.dsl`; never NULL |
 | — | `rotation` | the file's rules, one per line; never NULL |
 
-The DDL is the migration
-`sql/updates/characters/master/2026_09_30_22_characters_bot_rotation_strategies.sql` (plus
-`2026_09_30_26_characters_bot_rotation_strategies_drop_peel_taunt.sql`); the compiler itself does not carry a second copy.
+The DDL is the compiler's `DDL` table, emitted at the top of the generated migration: a column change is an
+edit of `DDL` and `COLUMNS` (and the engine's SELECT), regenerated like a rotation edit.
 It does check the two widths the server would otherwise truncate or reject:
 `name` ≤ 32, `comment` ≤ 255, and `spec_id` inside `int unsigned`.
 
-The emitted SQL per row is deterministic - a `DELETE` for that exact `(name, spec_id)` followed by
-the `INSERT` of all nine columns - ordered by `(name, spec_id)`, so two runs are byte-identical and a
-`--check` diff is about content, not ordering.
+The emitted SQL is deterministic - one `INSERT` per row with every column, then its target mappings,
+ordered by `(name, spec_id)`, with no counts or timestamps in the header - so two runs are byte-identical,
+a `--check` diff is about content, and two branches' edits of different rows touch different lines of the
+generated migration and merge without a conflict.
 
 ## The naming rule
 
@@ -294,20 +294,21 @@ Voidspark APLs ── importer (one-shot: tools/voidspark-compiler in the root r
 native rotations (hand-maintained) ────────────────────────────────────────────────┤
                                                                                    ▼
 contrib/bots/rotations/<strategy>/<spec>_<slug>.dsl     ◄── tuning and refinement happen HERE
-        │ compile_dsl.py --migration sql/updates/characters/master/<id>_characters_bot_rotation_<slug>.sql
-        │ (id from the root repo's `tools/sql-migration/wow-sql-migration next`): only the rows the edit changed
+        │ compile_dsl.py --migration: regenerates sql/updates/characters/master/<id>_characters_bot_rotation_generated.sql
+        │ in place - both tables, schema and every row
         ▼
 the .dsl edit and its migration, one commit on the slice branch; the worldserver updater applies it at boot
         ▼
 BotRotationMgr::Load → one row per (name, spec_id)
 ```
 
-The source and the migrations are one branch's files, so a rebase merges two slices' edits of one
-rotation three-way, and `--verify-migrations` then names the row whose migration no longer carries
-the merged source: rerunning `--migration` on that slice's own file rewrites it (a new id when the
-file sorts before another slice's migration of the same row). The promotion guards run
-`--verify-migrations` on every batch the merge queue integrates, so a stale migration, a full
-compile from an older tree, or a `.dsl` edit without its migration fails the head that brought it.
+The source and the generated migration are one branch's files, so a rebase merges two slices' edits of
+different rows cleanly; when both edit the same row the generated file conflicts like the `.dsl` does, and
+rerunning `--migration` after resolving the source resolves it. The updater re-applies the generated file
+whenever its content changes, so a fresh database and one that applied an earlier version end with the same
+rows. The promotion guards run `--verify-migrations` on every batch the merge queue integrates, so a stale
+generated file, a `.dsl` edit without its regeneration, or another migration writing the tables fails the
+head that brought it.
 
 A tuning edit is live only after its migration is applied and the worldserver restarts.
 
@@ -318,7 +319,7 @@ A tuning edit is live only after its migration is applied and the worldserver re
    the rules.
 2. Add a `<strategy>/0_<slug>.dsl` file if the strategy should carry an "any" row: resolution walks
    exact `(name, spec)` → `(name, 0)` → refuse, so a strategy with no matching row plays nothing.
-3. Run `compile_dsl.py --migration <file>` (the pipeline above), commit the file with the `.dsl`,
+3. Run `compile_dsl.py --migration` (the pipeline above), commit the generated file with the `.dsl`,
    and watch the worldserver's `Bot rotation manager …` line.
 
 `.bots strategy <bot> <name>` and `Bot.Rotation.Strategy` pick *which* strategy a bot plays; this
@@ -339,7 +340,7 @@ tree decides what each strategy *is*.
    artifact, printed as a unified diff, exit 1. A missing `--out` is not a difference (there is
    nothing stale to ship) - it prints that it does not exist yet and exits 0.
 
-`--migration` runs the same re-read on the rows it writes.
+`--migration` runs the same re-read on the file it writes.
 
 ## Refusals
 

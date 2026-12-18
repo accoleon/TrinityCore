@@ -8,15 +8,15 @@ every file, validates it against the executable grammar (`dslcheck.py` beside it
 own name, and emits the SQL that adds or updates the rows.
 
     compile_dsl.py [--dir contrib/bots/rotations] [--migrations sql/updates/characters/master]
-                   [--migration FILE | --verify-migrations | --out FILE (--write | --check)] [--quiet]
+                   [--migration [FILE] | --verify-migrations | --out FILE (--write | --check)] [--quiet]
 
-The tree's characters migrations are the delivery: for every `(strategy, spec)` the **latest**
-migration (by file name, the order the updater applies them) that writes its row must carry exactly
-the row this source compiles to, and its target mappings likewise. `--migration FILE` writes FILE
-with every row (and every removed row's DELETE) that the migrations other than FILE do not already
-carry - the rows a source edit changed, nothing else. `--verify-migrations` refuses any row whose
-latest migration differs from the source, a source row no migration writes, and a migration row
-whose source file is gone.
+The tree's characters migrations are the delivery, through **one** of them: the
+`<id>_characters_bot_rotation_generated.sql` file writes both tables whole - `DROP`, `CREATE` and every
+row, sorted by `(name, spec_id)`. `--migration` regenerates it in place (`--migration FILE` names it once,
+under a freshly allocated id); the updater re-applies a migration whose content changed, so every
+database ends at the current source. `--verify-migrations` refuses a generated file that differs from
+the source (naming each differing row and its `.dsl`), a second generated file, and any other migration
+that writes the two tables.
 
 It **reports by default and writes nothing**; `--write` writes `--out` (the whole table); `--check`
 compiles to a temporary file, diffs it against `--out` when that file exists, and re-reads the
