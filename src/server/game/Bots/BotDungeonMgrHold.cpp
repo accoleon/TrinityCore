@@ -354,7 +354,7 @@ bool BotDungeonMgr::ClearOfUnengaged(Player* bot, Run const& run, float x, float
         bool operator()(Unit* unit) const
         {
             Creature* const creature = unit ? unit->ToCreature() : nullptr;
-            return IsFightableHostile(Bot, creature) && !creature->IsInCombat() && creature->HasReactState(REACT_AGGRESSIVE);
+            return creature && IsFightableHostile(Bot, creature) && !creature->IsInCombat() && creature->HasReactState(REACT_AGGRESSIVE);
         }
     } check{ bot };
 
@@ -1325,7 +1325,7 @@ void BotDungeonMgr::LogEntryPocket(Player* bot, Run const& run) const
         bool operator()(Unit* unit) const
         {
             Creature* const creature = unit ? unit->ToCreature() : nullptr;
-            if (!IsFightableHostile(Bot, creature))
+            if (!creature || !IsFightableHostile(Bot, creature))
                 return false;
 
             // The creature's *own* aggro radius (`Creature::GetAttackDistance`,

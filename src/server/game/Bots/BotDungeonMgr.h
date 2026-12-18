@@ -1555,6 +1555,7 @@ private:
     /// name) is stood in for by the fightable spawn the instance script maps to the same boss, the anchor's
     /// `NpcId` being that spawn's entry. The walk, its clear-the-way pick and the guide target search use it.
     BotGuideStep const& SpawnAnchoredStep(Player* bot, Run& run, BotGuideStep const& step);
+    BotGuideStep const& SpawnAnchoredStep(Player* bot, Run& run, BotGuideStep&& step) = delete;
 
     /// The height of the step's point - the floor sBotGuideMgr->ResolveCoordinate resolves at (WorldX,
     /// WorldY) on the instance map the bot stands on (cached per step in the run). False (\a z the terrain's top, the
@@ -1565,6 +1566,7 @@ private:
     /// The row the guide walk heads for on \a step - the order's next `path` waypoint
     /// (`BotGuideRoute::PathAt`) not yet reached or skipped, else \a step itself.
     BotGuideStep const& GuideWalkTarget(Run const& run, BotGuideStep const& step) const;
+    BotGuideStep const& GuideWalkTarget(Run const& run, BotGuideStep&& step) const = delete;
     /// Move the waypoint cursor onto \a step's order (a new order starts at its first waypoint) and past
     /// the waypoints the walk is done with: reached (`Travel.steer.path_waypoint`), or skipped
     /// (`Travel.steer.path_waypoint_skipped`: `other_map`; `passed` - the puller stands in reach of a later waypoint or

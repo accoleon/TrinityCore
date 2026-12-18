@@ -399,7 +399,7 @@ std::string BotDungeonMgr::PullDensity::Refusal(Player* bot, Creature const* can
         bool operator()(Unit* unit) const
         {
             Creature* const creature = unit ? unit->ToCreature() : nullptr;
-            if (!IsFightableHostile(Bot, creature) || Engaged->count(creature->GetGUID()) != 0)
+            if (!creature || !IsFightableHostile(Bot, creature) || Engaged->count(creature->GetGUID()) != 0)
                 return false;
 
             float const dx = creature->GetPositionX() - X;
@@ -474,7 +474,7 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
         bool operator()(Unit* unit) const
         {
             Creature* const creature = unit ? unit->ToCreature() : nullptr;
-            if (!IsFightableHostile(Bot, creature))
+            if (!creature || !IsFightableHostile(Bot, creature))
                 return false;
 
             float const dx = creature->GetPositionX() - X;
@@ -1075,7 +1075,7 @@ bool BotDungeonMgr::PatrolGate(Player* bot, Run& run, PullDensity const& density
         bool operator()(Unit* unit) const
         {
             Creature* const creature = unit ? unit->ToCreature() : nullptr;
-            return IsFightableHostile(Bot, creature) && !creature->IsInCombat() && creature->HasReactState(REACT_AGGRESSIVE);
+            return creature && IsFightableHostile(Bot, creature) && !creature->IsInCombat() && creature->HasReactState(REACT_AGGRESSIVE);
         }
     } check{ bot };
 
@@ -1411,7 +1411,7 @@ bool BotDungeonMgr::CollectPackAround(Player* bot, Creature* anchor, std::vector
         bool operator()(Unit* unit) const
         {
             Creature* const creature = unit ? unit->ToCreature() : nullptr;
-            if (!IsFightableHostile(Bot, creature))
+            if (!creature || !IsFightableHostile(Bot, creature))
                 return false;
 
             float const dx = creature->GetPositionX() - X;

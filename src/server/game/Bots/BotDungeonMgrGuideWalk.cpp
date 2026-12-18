@@ -744,12 +744,13 @@ bool BotDungeonMgr::GuideStepZ(Player* bot, Run const& run, BotGuideStep const& 
 
 BotGuideStep const& BotDungeonMgr::GuideWalkTarget(Run const& run, BotGuideStep const& step) const
 {
+    BotGuideStep const* const original = &step;
     std::vector<BotGuideStep> const* path = run.Guide ? run.Guide->PathAt(step.Order) : nullptr;
     if (!path)
-        return step;
+        return *original;
     // An order the cursor has not been moved onto yet starts at its first waypoint.
     uint32 const idx = run.GuidePathOrder == step.Order ? run.GuidePathIdx : 0u;
-    return idx < path->size() ? (*path)[idx] : step;
+    return idx < path->size() ? (*path)[idx] : *original;
 }
 
 void BotDungeonMgr::GuidePathRow(Player* bot, Run const& run, BotGuideStep const& point, uint32 idx, uint32 count, uint32 now,
@@ -942,12 +943,15 @@ bool BotDungeonMgr::GuideStepAhead(Player* bot, Run const& run, BotGuideStep con
 
 BotGuideStep const& BotDungeonMgr::SpawnAnchoredStep(Player* bot, Run& run, BotGuideStep const& step)
 {
+    // The reference returned is the caller's own lvalue (the rvalue overload in the header is deleted), so the
+    // identity the caller compares against stays &step.
+    BotGuideStep const* const original = &step;
     if (step.Action != BotGuideAction::Kill || !step.NpcId || !step.HasWorldCoordinate || step.InstanceMap != run.MapId)
-        return step;
+        return *original;
 
     Map* const map = bot->GetMap();
     if (!map || map->GetId() != run.MapId)
-        return step;
+        return *original;
 
     // A live fightable spawn of the named creature within the pull range of the guide's point keeps the point:
     // the guide's own target search finds it there.
@@ -989,7 +993,7 @@ BotGuideStep const& BotDungeonMgr::SpawnAnchoredStep(Player* bot, Run& run, BotG
         float const dy = creature->GetPositionY() - step.WorldY;
         float const distSq = dx * dx + dy * dy;
         if (distSq <= range * range)
-            return step;
+            return *original;
 
         if (!nearest || distSq < nearestSq)
         {
@@ -1029,7 +1033,7 @@ BotGuideStep const& BotDungeonMgr::SpawnAnchoredStep(Player* bot, Run& run, BotG
     }
 
     if (!nearest)
-        return step;
+        return *original;
 
     if (!run.KillAnchor)
         run.KillAnchor = std::make_shared<BotGuideStep>();

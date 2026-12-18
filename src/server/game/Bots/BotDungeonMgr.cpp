@@ -112,7 +112,7 @@ uint32 BotDungeonMgr::CountFightableAttackers(Player* bot, float maxDistanceYard
     for (Unit* attacker : bot->getAttackers())
     {
         Creature* const creature = attacker ? attacker->ToCreature() : nullptr;
-        if (!IsFightableHostile(bot, creature))
+        if (!creature || !IsFightableHostile(bot, creature))
             continue;
 
         if (maxDistanceYards > 0.0f
@@ -914,7 +914,7 @@ void BotDungeonMgr::ScanKillBook(Player* bot, Run& run, uint32 now)
         bool operator()(Unit* unit) const
         {
             Creature* const creature = unit ? unit->ToCreature() : nullptr;
-            if (!IsFightableHostile(Bot, creature))
+            if (!creature || !IsFightableHostile(Bot, creature))
                 return false;
 
             float const dx = creature->GetPositionX() - X;

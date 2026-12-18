@@ -288,6 +288,8 @@ namespace BotDungeonDetail
 
         std::vector<WaypointNode> const& nodes = path->Nodes;
         size_t const count = nodes.size();
+        if (count < 2)
+            return false;
         float const px = walker->GetPositionX();
         float const py = walker->GetPositionY();
         float const pz = walker->GetPositionZ();

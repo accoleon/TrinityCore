@@ -927,7 +927,7 @@ bool BotDungeonMgr::AreaOpenAllowed(Player* bot, float x, float y, float z, floa
         bool operator()(Unit* unit) const
         {
             Creature* const creature = unit ? unit->ToCreature() : nullptr;
-            return IsFightableHostile(Bot, creature) && !creature->IsCritter();
+            return creature && IsFightableHostile(Bot, creature) && !creature->IsCritter();
         }
     } check{ bot };
     std::vector<Unit*> found;
