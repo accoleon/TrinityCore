@@ -68,3 +68,4 @@ Rebased onto bots 8d48ae7a80; one commit on top. Gate: `tools/tidy/tidy gate --b
 | Internal.cpp 336 (PatrolCourseOf) | clang-analyzer-core.DivideZero | `if (count < 2) return false;` after `count = nodes.size()` | the function already returned false for `Nodes.size() < 2`, but the analyzer lost it through the `nodes` reference; the new check never fires |
 
 No real reachable null or zero was found; all 15 are visibility fixes with the same behavior.
+Den run on the fixed build (029603e582): encounters 4-6 (Hoardmonger 30 s, Sentinel of Winter 18 s, Nalorakk 32.6 s), 3/3 kills, 0 deaths, no wipe.
