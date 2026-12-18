@@ -1,0 +1,5 @@
+old units: 426 (225 functions incl. BotDungeonMgr members and helper functions, 201 types/constants/using/templates)
+found identical in a new .cpp: 398; in BotDungeonMgrInternal.h: 25; default argument moved to the header: 3; forward declaration replaced by the header declaration: 0
+new .cpp units not in the old file: 0
+differences: 0
+member functions per file: {'BotDungeonMgr.cpp': 36, 'BotDungeonMgrData.cpp': 13, 'BotDungeonMgrGuideWalk.cpp': 26, 'BotDungeonMgrHold.cpp': 17, 'BotDungeonMgrMoveGate.cpp': 21, 'BotDungeonMgrNavLink.cpp': 6, 'BotDungeonMgrPackPicker.cpp': 20, 'BotDungeonMgrPrep.cpp': 14, 'BotDungeonMgrPullChain.cpp': 7, 'BotDungeonMgrPuller.cpp': 1, 'BotDungeonMgrShelter.cpp': 6, 'BotDungeonMgrTankSpot.cpp': 6, 'BotDungeonMgrWipe.cpp': 6} total 179
