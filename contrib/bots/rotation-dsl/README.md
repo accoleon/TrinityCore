@@ -184,6 +184,13 @@ target  := 'victim' | 'current_target' | 'untaunted' | 'interruptible' | 'kick'
   fewer — a call like `has_aura()` otherwise parses and the body answers `Args.empty() ? 0`, i.e. a
   rule that is silently always false. `--check-engine` prints how many gates declare one, so the
   state is visible instead of assumed.
+* **Spell ids are checked against the client's DB2** (`spellcheck.py`, also `compile_dsl.py
+  --check-spells`): every literal id is a `SpellName` row, a spell a rule casts or asks about with
+  `knows`/`ready`/`affordable` belongs to the file's class and not only to another spec of it, and an
+  `empower R` is a stage the spell has. `--check-engine` runs it after the engine comparison when
+  `dev-tools/wowdb2` and its data are reachable (it prints `check-spells: skipped` otherwise) and fails
+  on an `exists`, `empower`, `other-class` or `other-spec` finding; `no-owner` (an item, racial or
+  trigger spell) is only counted.
 
 ### Spell ids: numbers and derived names
 
@@ -222,7 +229,8 @@ python3 contrib/bots/rotation-dsl/compile_dsl.py --migration             # regen
 python3 contrib/bots/rotation-dsl/compile_dsl.py --out FILE (--write | --check)   # the whole table, for a fixture or a diff
 
 python3 contrib/bots/rotation-dsl/dslcheck.py FILE.dsl [FILE.dsl ...]   # one file, or an importer's draft rotation
-python3 contrib/bots/rotation-dsl/dslcheck.py --check-engine [BotRotationMgr.cpp]
+python3 contrib/bots/rotation-dsl/dslcheck.py --check-engine [BotRotationMgr.cpp]   # engine vocabulary, then the DB2 spell check
+python3 contrib/bots/rotation-dsl/compile_dsl.py --check-spells [--quiet]   # the DB2 spell check alone (--quiet: no no-owner lines)
 ```
 
 The root repo's `tools/rotation-dsl/dslview.py` prints each rotation as a priority list with spell

@@ -3,6 +3,7 @@
 
     spellcheck.py [--dir contrib/bots/rotations] [--dbc DIR] [--wowdb2 DIR] [--all] [--quiet]
     compile_dsl.py --check-spells                      (the same run, through the compiler)
+    dslcheck.py --check-engine                         (runs it after the engine comparison when DB2 is reachable)
 
 Three checks, each reading the client's DB2 files through `dev-tools/wowdb2` (no network, no database):
 

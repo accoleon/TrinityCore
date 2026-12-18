@@ -807,13 +807,20 @@ if __name__ == "__main__":
         disagreements = engine_table_disagreements(rest[0] if rest else None)
         if disagreements is None:
             print(f"check-engine: {resolved} is not in this checkout - nothing to compare")
-            sys.exit(0)
-        for label, side, names in disagreements:
-            print(f"check-engine: {label} {side}: {', '.join(names)}")
-        print(f"check-engine: {resolved} - "
-              + ("the declared vocabulary agrees" if not disagreements
-                 else f"{len(disagreements)} disagreement(s)"))
-        sys.exit(1 if disagreements else 0)
+        else:
+            for label, side, names in disagreements:
+                print(f"check-engine: {label} {side}: {', '.join(names)}")
+            print(f"check-engine: {resolved} - "
+                  + ("the declared vocabulary agrees" if not disagreements
+                     else f"{len(disagreements)} disagreement(s)"))
+        # The rotation files' literal spell ids against the client's DB2 (spellcheck.py): run when
+        # dev-tools/wowdb2 and its data are reachable, reported as skipped otherwise.
+        import spellcheck
+        rotations = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "rotations")
+        spells = spellcheck.run(rotations) if os.path.isdir(rotations) else 2
+        if spells == 2:
+            print("check-spells: skipped - no DB2 data reachable")
+        sys.exit(1 if disagreements or spells == 1 else 0)
 
     exit_code = 0
     for path in sys.argv[1:]:
