@@ -77,7 +77,6 @@ namespace Spells
     static constexpr uint32 SunwellScene = 1227608;             // PLAY_SCENE 3641
     static constexpr uint32 SceneCompleteTeleport = 1261257;    // KILL_CREDIT 241622 + TELEPORT_UNITS to map 0
     static constexpr uint32 SunsEmberBuff = 1256271;            // the player's buff: 1 min, -20% damage taken, 20% heal, Fire procs
-    static constexpr uint32 SunsEmberVisual = 1256237;          // the ember's own fiery ring (no duration, not on players)
 }
 namespace Creatures
 {
@@ -216,27 +215,6 @@ public:
             }
         }, 2s);
     }
-};
-
-// Sun's Ember 1256237 is the ember's own visual: a hidden dummy aura with no duration and SPELL_ATTR5_NOT_ON_PLAYER whose
-// state kit draws a large fiery ring. A player who carries it (cast by an earlier version of the ember, saved with the
-// character) loses it at login and on every map change.
-class player_quel_danas_suns_ember_cleanup : public PlayerScript
-{
-public:
-    player_quel_danas_suns_ember_cleanup() : PlayerScript("player_quel_danas_suns_ember_cleanup") { }
-
-    static void Clear(Player* player)
-    {
-        if (player->HasAura(Spells::SunsEmberVisual))
-        {
-            TC_LOG_INFO("scripts.quel_danas", "Sun's Ember visual 1256237 removed from player {} (map {})", player->GetGUID().ToString(), player->GetMapId());
-            player->RemoveAurasDueToSpell(Spells::SunsEmberVisual);
-        }
-    }
-
-    void OnLogin(Player* player, bool /*firstLogin*/) override { Clear(player); }
-    void OnMapChanged(Player* player) override { Clear(player); }
 };
 
 // 1227927 - Grappling Rope: the vehicle's Dummy spell on a Distressed civilian in range rescues it for the rider.
@@ -810,7 +788,6 @@ void AddSC_quel_danas_intro()
     RegisterSpellScript(spell_quel_danas_grappling_rope);
     new player_quel_danas_dragonhawk_cleanup();
     new player_quel_danas_sunwell_exit();
-    new player_quel_danas_suns_ember_cleanup();
 
     RegisterGameObjectAI(go_quel_danas_luminescent_ward);
     RegisterAreaTriggerAI(at_quel_danas_light_circle);
