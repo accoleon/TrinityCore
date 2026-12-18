@@ -2884,6 +2884,41 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now, bool oneGroupPerAtte
 {
     BotPerf::Scope const perfScope(BotPerf::Id::LfgQueuePartyFor);
     bool const raidPool = pool == QueuePool::Raiding;
+    // TEMP-PARITY
+    {
+        static uint32 lastParity = 0;
+        if (getMSTime() - lastParity > 60000)
+        {
+            lastParity = getMSTime();
+            uint32 pairs = 0, mismatches = 0, locked = 0, bots = 0;
+            for (BotInfo const& info : sBotMgr->GetBotInfos())
+            {
+                Player* b = ObjectAccessor::FindConnectedPlayer(info.Guid);
+                if (!b || !b->IsInWorld())
+                    continue;
+                ++bots;
+                lfg::LfgLockMap const full = sLFGMgr->GetLockedDungeons(info.Guid);
+                for (uint32 id = 1; id < 3000; ++id)
+                {
+                    uint32 const entry = sLFGMgr->GetLFGDungeonEntry(id);
+                    if (!entry)
+                        continue;
+                    ++pairs;
+                    auto it = full.find(entry);
+                    Optional<lfg::LfgLockInfoData> one = sLFGMgr->GetDungeonLock(info.Guid, id);
+                    if (it != full.end())
+                        ++locked;
+                    bool same = (it == full.end()) == !one;
+                    if (same && one)
+                        same = it->second.lockStatus == one->lockStatus && it->second.requiredItemLevel == one->requiredItemLevel
+                            && it->second.currentItemLevel == one->currentItemLevel;
+                    if (!same)
+                        ++mismatches;
+                }
+            }
+            TC_LOG_ERROR("bots.lfg", "LOCKPARITY bots={} pairs={} locked={} mismatches={}", bots, pairs, locked, mismatches);
+        }
+    }
     // Parties kept queued at once for this dungeon: the quota scales the
     // party size and the role slots, the finder forms the groups. With
     // `oneGroupPerAttempt` (a list of dungeons) one attempt adds at most one group's
@@ -3035,11 +3070,9 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now, bool oneGroupPerAtte
 
         if (targetEntry)
         {
-            lfg::LfgLockMap const locks = sLFGMgr->GetLockedDungeons(info.Guid);
-            lfg::LfgLockMap::const_iterator locked = locks.find(targetEntry);
-            if (locked != locks.end())
+            if (Optional<lfg::LfgLockInfoData> const locked = sLFGMgr->GetDungeonLock(info.Guid, dungeonId))
             {
-                uint32 const status = locked->second.lockStatus;
+                uint32 const status = locked->lockStatus;
 
                 // The era match: a bot only locked out by
                 // its timeline is not ineligible - the wait fill moves it into the
@@ -3392,12 +3425,12 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now, bool oneGroupPerAtte
             eraMoved = era->second;
             // The era move is carried on the row the join writes (queued / rejected / locked: `era_from`, `era_to`).
 
-            lfg::LfgLockMap const locksAfter = sLFGMgr->GetLockedDungeons(it->first);
-            if (targetEntry && locksAfter.find(targetEntry) != locksAfter.end())
+            Optional<lfg::LfgLockInfoData> const lockAfter = targetEntry ? sLFGMgr->GetDungeonLock(it->first, dungeonId) : Optional<lfg::LfgLockInfoData>();
+            if (lockAfter)
             {
                 bot->SetChromieTime(int32(eraBefore));
                 GroupRow("finder", "queue", bot, dungeonId).Str("result", "locked")
-                    .Str("lock", LfgLockStatusName(uint32(locksAfter.find(targetEntry)->second.lockStatus)))
+                    .Str("lock", LfgLockStatusName(uint32(lockAfter->lockStatus)))
                     .UInt("era_from", eraBefore).UInt("era_to", era->second).Str("era_to_name", EraNameOfRecord(era->second))
                     .UInt("backoff_s", BOT_LFG_REFUSED_BACKOFF_MS / 1000).Emit();
                 _refusedUntilMs[it->first] = now + BOT_LFG_REFUSED_BACKOFF_MS;
@@ -3450,11 +3483,10 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now, bool oneGroupPerAtte
             "queue, or the join's own bookkeeping)";
         if (targetEntry)
         {
-            lfg::LfgLockMap const locks = sLFGMgr->GetLockedDungeons(it->first);
-            if (lfg::LfgLockMap::const_iterator locked = locks.find(targetEntry); locked != locks.end())
+            if (Optional<lfg::LfgLockInfoData> const locked = sLFGMgr->GetDungeonLock(it->first, dungeonId))
                 gate = Trinity::StringFormat("{} - it was drafted anyway because the lock map did not have it at the "
                     "candidate filter's read (a race, or a gate the map carries only after a state change)",
-                    LfgLockDetailReason(bot, targetExpansion ? uint32(*targetExpansion) : 0, locked->second.lockStatus));
+                    LfgLockDetailReason(bot, targetExpansion ? uint32(*targetExpansion) : 0, locked->lockStatus));
         }
 
         {
@@ -4118,7 +4150,9 @@ BotLfgFillPlan BotLfgMgr::PlanFill(Player* human) const
     {
         Player* Bot;
         uint8 AllowedRoles;
-        lfg::LfgLockMap Locked;
+        /// The finder's lock for each dungeon asked so far (empty = open), evaluated on first ask: the dungeons a
+        /// wait resolves to are few, the finder's whole lock map is every dungeon.
+        mutable std::map<uint32, Optional<lfg::LfgLockInfoData>> Locks;
     };
     std::vector<Candidate> pool;
     for (BotInfo const& info : sBotMgr->GetBotInfos())
@@ -4197,7 +4231,7 @@ BotLfgFillPlan BotLfgMgr::PlanFill(Player* human) const
             continue;
         }
 
-        pool.push_back({ bot, AllowedLfgRoles(bot), sLFGMgr->GetLockedDungeons(info.Guid) });
+        pool.push_back({ bot, AllowedLfgRoles(bot) });
     }
 
     // Whether one candidate can queue one dungeon, and - when it can, but only
@@ -4220,11 +4254,15 @@ BotLfgFillPlan BotLfgMgr::PlanFill(Player* human) const
         std::string Why;
     };
 
-    auto eraFit = [this](Candidate const& candidate, uint32 dungeonId, uint32 entry) -> EraFit
+    auto eraFit = [this](Candidate const& candidate, uint32 dungeonId) -> EraFit
     {
         EraFit fit;
-        lfg::LfgLockMap::const_iterator locked = candidate.Locked.find(entry);
-        if (locked == candidate.Locked.end())
+        std::map<uint32, Optional<lfg::LfgLockInfoData>>::iterator cached = candidate.Locks.find(dungeonId);
+        if (cached == candidate.Locks.end())
+            cached = candidate.Locks.emplace(dungeonId, sLFGMgr->GetDungeonLock(candidate.Bot->GetGUID(), dungeonId)).first;
+
+        Optional<lfg::LfgLockInfoData> const& locked = cached->second;
+        if (!locked)
         {
             fit.CanQueue = true;
             return fit;
@@ -4232,17 +4270,17 @@ BotLfgFillPlan BotLfgMgr::PlanFill(Player* human) const
 
         Optional<uint8> const dungeonExpansion = sLFGMgr->GetLFGDungeonExpansion(dungeonId);
         uint32 const expansion = dungeonExpansion ? uint32(*dungeonExpansion) : 0;
-        if (locked->second.lockStatus == lfg::LFG_LOCKSTATUS_TOO_LOW_GEAR_SCORE)
+        if (locked->lockStatus == lfg::LFG_LOCKSTATUS_TOO_LOW_GEAR_SCORE)
         {
             fit.Why = Trinity::StringFormat("locked for dungeon {} (its average item level {:.1f} is below the required item level {})",
-                dungeonId, locked->second.currentItemLevel, uint32(locked->second.requiredItemLevel));
+                dungeonId, locked->currentItemLevel, uint32(locked->requiredItemLevel));
             return fit;
         }
 
-        if (locked->second.lockStatus != lfg::LFG_LOCKSTATUS_HAS_RESTRICTION)
+        if (locked->lockStatus != lfg::LFG_LOCKSTATUS_HAS_RESTRICTION)
         {
             fit.Why = Trinity::StringFormat("locked for dungeon {} ({})", dungeonId,
-                LfgLockDetailReason(candidate.Bot, expansion, locked->second.lockStatus));
+                LfgLockDetailReason(candidate.Bot, expansion, locked->lockStatus));
             return fit;
         }
 
@@ -4251,7 +4289,7 @@ BotLfgFillPlan BotLfgMgr::PlanFill(Player* human) const
         if (!record)
         {
             fit.Why = Trinity::StringFormat("locked for dungeon {} ({}: {})", dungeonId,
-                LfgLockDetailReason(candidate.Bot, expansion, locked->second.lockStatus), why);
+                LfgLockDetailReason(candidate.Bot, expansion, locked->lockStatus), why);
             return fit;
         }
 
@@ -4311,7 +4349,7 @@ BotLfgFillPlan BotLfgMgr::PlanFill(Player* human) const
 
                 uint32 clear = 0;
                 for (Candidate const& candidate : pool)
-                    if (eraFit(candidate, dungeonId, entry).CanQueue)
+                    if (eraFit(candidate, dungeonId).CanQueue)
                         ++clear;
 
                 if (clear > bestCount)
@@ -4344,10 +4382,10 @@ BotLfgFillPlan BotLfgMgr::PlanFill(Player* human) const
             // refusal shows (an explicit timeline it will not move, a client with no
             // record for that expansion).
             uint32 const firstId = *plan.ResolvedDungeons.begin();
-            if (uint32 const firstEntry = sLFGMgr->GetLFGDungeonEntry(firstId))
+            if (sLFGMgr->GetLFGDungeonEntry(firstId))
                 for (Candidate const& candidate : pool)
                 {
-                    EraFit const fit = eraFit(candidate, firstId, firstEntry);
+                    EraFit const fit = eraFit(candidate, firstId);
                     if (fit.CanQueue)
                         continue;
                     plan.Passed.push_back(Trinity::StringFormat("{}: {}", candidate.Bot->GetName(), fit.Why));
@@ -4394,7 +4432,6 @@ BotLfgFillPlan BotLfgMgr::PlanFill(Player* human) const
     // that can only carry one of the missing roles takes that slot before a hybrid
     // that could carry another, so a paladin is not spent on the tank slot while
     // the healer one stays empty. Ties keep the pool order (guid order).
-    uint32 const targetEntry = sLFGMgr->GetLFGDungeonEntry(target);
     std::vector<Player*> eligible;
     // The timeline each eligible bot has to be moved into before its join (absent =
     // it can queue the target as it is). This is plan output *and* the fill's
@@ -4402,7 +4439,7 @@ BotLfgFillPlan BotLfgMgr::PlanFill(Player* human) const
     std::map<ObjectGuid, uint32> eraMoves;
     for (Candidate const& candidate : pool)
     {
-        EraFit const fit = eraFit(candidate, target, targetEntry);
+        EraFit const fit = eraFit(candidate, target);
         if (!fit.CanQueue)
         {
             plan.Passed.push_back(Trinity::StringFormat("{}: {}", candidate.Bot->GetName(), fit.Why));
@@ -4978,13 +5015,12 @@ bool BotLfgMgr::ApplyFill(BotLfgFillPlan& plan)
             // locked, the move was not the answer - the dungeon has no usable
             // teleport target, or a MapDifficulty condition refuses this bot - and
             // leaving the bot in another era would be a lie about what it can do.
-            lfg::LfgLockMap const locksAfter = sLFGMgr->GetLockedDungeons(member.Guid);
-            lfg::LfgLockMap::const_iterator stillLocked = targetEntry ? locksAfter.find(targetEntry) : locksAfter.end();
-            if (stillLocked != locksAfter.end())
+            Optional<lfg::LfgLockInfoData> const stillLocked = targetEntry ? sLFGMgr->GetDungeonLock(member.Guid, plan.TargetDungeonId) : Optional<lfg::LfgLockInfoData>();
+            if (stillLocked)
             {
                 bot->SetChromieTime(int32(eraBefore));
                 GroupRow("finder", "queue", bot, plan.TargetDungeonId).Str("result", "locked")
-                    .Str("lock", LfgLockStatusName(stillLocked->second.lockStatus)).Str("wait_of", plan.HumanName)
+                    .Str("lock", LfgLockStatusName(stillLocked->lockStatus)).Str("wait_of", plan.HumanName)
                     .UInt("era_from", eraBefore).UInt("era_to", member.EraRecordId)
                     .Str("era_to_name", EraNameOfRecord(member.EraRecordId)).UInt("backoff_s", BOT_LFG_REFUSED_BACKOFF_MS / 1000).Emit();
                 _refusedUntilMs[member.Guid] = now + BOT_LFG_REFUSED_BACKOFF_MS;

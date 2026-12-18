@@ -454,6 +454,10 @@ class TC_GAME_API LFGMgr
         // LFGHandler
         /// Get locked dungeons
         LfgLockMap GetLockedDungeons(ObjectGuid guid);
+        /// The lock `GetLockedDungeons` holds for the one dungeon \a dungeonId (an `LFGDungeons` id), evaluated
+        /// without the other dungeons; empty when the dungeon is open to the player, unknown, or the player is
+        /// not in game.
+        Optional<LfgLockInfoData> GetDungeonLock(ObjectGuid guid, uint32 dungeonId);
         /// The average item level a member needs for \a dungeonId: the larger of `LFGDungeons.MinGear` and
         /// `lfg_dungeon_template.requiredItemLevel`, raised to the active Mythic+ season's
         /// `HeroicLFGDungeonMinGear` for a Heroic row of that season's expansion. 0 for an unknown dungeon.
@@ -548,6 +552,18 @@ class TC_GAME_API LFGMgr
         static void SendLfgQueueStatus(ObjectGuid guid, LfgQueueStatusData const& data);
 
     private:
+        /// What the lock rules read from the player and the session, once per player.
+        struct LockContext
+        {
+            Player* Subject = nullptr;
+            uint8 Level = 0;
+            uint8 Expansion = 0;
+            bool DenyJoin = false;
+            bool SkipItemLevel = false;
+        };
+        LockContext MakeLockContext(Player* player) const;
+        /// The lock status of one dungeon for the player (0 = open): the rules of `GetLockedDungeons`.
+        uint32 GetDungeonLockStatus(LockContext const& context, LFGDungeonData const* dungeon, uint16 requiredItemLevel);
         uint8 GetTeam(ObjectGuid guid);
         uint8 FilterClassRoles(Player* player, uint8 roles);
         void RestoreState(ObjectGuid guid, char const* debugMsg);

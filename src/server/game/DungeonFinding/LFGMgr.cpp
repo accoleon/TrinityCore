@@ -2632,6 +2632,118 @@ uint32 LFGMgr::GetSelectedRandomDungeon(ObjectGuid guid)
     return 0;
 }
 
+LFGMgr::LockContext LFGMgr::MakeLockContext(Player* player) const
+{
+    LockContext context;
+    context.Subject = player;
+    context.Level = player->GetLevel();
+    context.Expansion = player->GetSession()->GetExpansion();
+    context.DenyJoin = !player->GetSession()->HasPermission(rbac::RBAC_PERM_JOIN_DUNGEON_FINDER);
+    // A staged bot wears a loadout a stage file chose (a logged player's gear); with the option on, the finder's
+    // item level requirement does not lock it out. A player's session is always held to the requirement.
+    context.SkipItemLevel = player->GetSession()->IsBotSession() && sBotPoolMgr->IsBotStaged(player->GetGUID())
+        && sConfigMgr->GetBoolDefault("Bot.Stage.SkipFinderItemLevel", false);
+    return context;
+}
+
+uint32 LFGMgr::GetDungeonLockStatus(LockContext const& context, LFGDungeonData const* dungeon, uint16 requiredItemLevel)
+{
+    Player* player = context.Subject;
+    ObjectGuid const guid = player->GetGUID();
+    uint8 const level = context.Level;
+    uint8 const expansion = context.Expansion;
+    bool const denyJoin = context.DenyJoin;
+    bool const skipItemLevel = context.SkipItemLevel;
+
+    if (denyJoin)
+        return LFG_LOCKSTATUS_RAID_LOCKED;
+    if (dungeon->expansion > expansion)
+        return LFG_LOCKSTATUS_INSUFFICIENT_EXPANSION;
+    if (dungeon->map != uint32(-1))
+    {
+        // A dungeon the loader could not resolve an entrance for keeps the table's (0,0,0)
+        // sentinel (see `LoadLFGDungeons`): the finder cannot teleport a run in, so it must
+        // read as locked rather than be offered and then refused after the group formed.
+        if (dungeon->x == 0.0f && dungeon->y == 0.0f && dungeon->z == 0.0f)
+            return LFG_LOCKSTATUS_HAS_RESTRICTION;
+
+        if (DisableMgr::IsDisabledFor(DISABLE_TYPE_MAP, dungeon->map, player))
+            return LFG_LOCKSTATUS_NOT_IN_SEASON;
+        if (DisableMgr::IsDisabledFor(DISABLE_TYPE_LFG_MAP, dungeon->map, player))
+            return LFG_LOCKSTATUS_RAID_LOCKED;
+        // A raid finder lock is a loot lockout per encounter, not an entry lock: the wing stays joinable.
+        if (!dungeon->IsRaidFinder() && sInstanceLockMgr.FindActiveInstanceLock(guid, { dungeon->map, Difficulty(dungeon->difficulty) }))
+            return LFG_LOCKSTATUS_RAID_LOCKED;
+
+        // Every gate the *teleport* applies belongs here too. `MakeNewGroup` sets the group's
+        // difficulty from this dungeon and `Player::TeleportTo` then asks `Map::PlayerCannotEnter`
+        // -> `Player::Satisfy`, which refuses a MapDifficulty whose MapDifficultyXCondition the
+        // player does not meet (the client's "You must be at least level 45 to enter Eye of
+        // Azshara on Heroic difficulty."). Without this check the finder accepts such a queue, forms the group and tells the client
+        // the dungeon is ready, and the refusal lands at the teleport, after the point
+        // where the client can still leave cleanly. Mirror `Player::Satisfy`
+        // exactly: the downscaled MapDifficulty of the dungeon's own difficulty, and each of its
+        // conditions. The client has no lock status for "a map-difficulty condition", so the
+        // blacklist slot carries the generic "you do not meet the requirements" one.
+        if (MapDifficultyEntry const* mapDiff = sDB2Manager.GetDownscaledMapDifficultyData(dungeon->map, Difficulty(dungeon->difficulty)))
+            if (DB2Manager::MapDifficultyConditionsContainer const* conditions = sDB2Manager.GetMapDifficultyConditions(mapDiff->ID))
+                for (auto&& condition : *conditions)
+                    if (!ConditionMgr::IsPlayerMeetingCondition(player, condition.second->ID))
+                        return LFG_LOCKSTATUS_HAS_RESTRICTION;
+    }
+
+    // The row's own PlayerCondition: the seasonal split of a Heroic queue (a Season 1 row and its
+    // Season 2 copy over the same map, each gated by a time-event WorldStateExpression) and the
+    // Mythic rows' condition. A row the player does not meet is not offered.
+    if (dungeon->requiredPlayerConditionId && !ConditionMgr::IsPlayerMeetingCondition(player, dungeon->requiredPlayerConditionId))
+    {
+        TC_LOG_DEBUG("lfg.data.player.dungeons.locked.get", "Player: {} (level {}), dungeon {} ({}, difficulty {}) locked by its RequiredPlayerConditionId {}",
+            guid.ToString(), uint32(level), dungeon->id, dungeon->name, uint32(dungeon->difficulty), dungeon->requiredPlayerConditionId);
+        return LFG_LOCKSTATUS_NOT_IN_SEASON;
+    }
+
+    // A Chromie Time timeline restricts the finder to the eras it covers.
+    if (uint32 chromieTimeExpansionMask = uint32(player->m_playerData->CtrOptions->ChromieTimeExpansionMask))
+        if (!(chromieTimeExpansionMask & (1u << dungeon->expansion)))
+            return LFG_LOCKSTATUS_HAS_RESTRICTION;
+
+    if (Optional<ContentTuningLevels> levels = sDB2Manager.GetContentTuningData(dungeon->contentTuningId, player->m_playerData->CtrOptions->ConditionalFlags))
+    {
+        if (std::max<int32>(levels->MinLevel, LFG_MIN_PLAYER_LEVEL) > int32(level))
+            return LFG_LOCKSTATUS_TOO_LOW_LEVEL;
+        if (levels->MaxLevel < level)
+            return LFG_LOCKSTATUS_TOO_HIGH_LEVEL;
+    }
+    if (dungeon->seasonal && !IsSeasonActive(dungeon->id))
+        return LFG_LOCKSTATUS_NOT_IN_SEASON;
+    if (requiredItemLevel && !skipItemLevel && float(requiredItemLevel) > player->GetAverageItemLevel())
+        return LFG_LOCKSTATUS_TOO_LOW_GEAR_SCORE;
+    if (AccessRequirement const* ar = sObjectMgr->GetAccessRequirement(dungeon->map, Difficulty(dungeon->difficulty)))
+    {
+        if (ar->achievement && !player->HasAchieved(ar->achievement))
+            return LFG_LOCKSTATUS_MISSING_ACHIEVEMENT;
+        if (player->GetTeam() == ALLIANCE && ar->quest_A && !player->GetQuestRewardStatus(ar->quest_A))
+            return LFG_LOCKSTATUS_QUEST_NOT_COMPLETED;
+        if (player->GetTeam() == HORDE && ar->quest_H && !player->GetQuestRewardStatus(ar->quest_H))
+            return LFG_LOCKSTATUS_QUEST_NOT_COMPLETED;
+
+        if (ar->item)
+        {
+            if (!player->HasItemCount(ar->item) && (!ar->item2 || !player->HasItemCount(ar->item2)))
+                return LFG_LOCKSTATUS_MISSING_ITEM;
+        }
+        else if (ar->item2 && !player->HasItemCount(ar->item2))
+            return LFG_LOCKSTATUS_MISSING_ITEM;
+    }
+
+    /* @todo VoA closed if WG is not under team control (LFG_LOCKSTATUS_RAID_LOCKED)
+    lockData = LFG_LOCKSTATUS_TOO_HIGH_GEAR_SCORE;
+    lockData = LFG_LOCKSTATUS_ATTUNEMENT_TOO_LOW_LEVEL;
+    lockData = LFG_LOCKSTATUS_ATTUNEMENT_TOO_HIGH_LEVEL;
+    */
+    return 0;
+}
+
 LfgLockMap LFGMgr::GetLockedDungeons(ObjectGuid guid)
 {
     TC_LOG_TRACE("lfg.data.player.dungeons.locked.get", "Player: {}, LockedDungeons.", guid.ToString());
@@ -2643,14 +2755,8 @@ LfgLockMap LFGMgr::GetLockedDungeons(ObjectGuid guid)
         return lock;
     }
 
-    uint8 level = player->GetLevel();
-    uint8 expansion = player->GetSession()->GetExpansion();
+    LockContext const context = MakeLockContext(player);
     LfgDungeonSet const& dungeons = GetDungeonsByRandom(0);
-    bool denyJoin = !player->GetSession()->HasPermission(rbac::RBAC_PERM_JOIN_DUNGEON_FINDER);
-    // A staged bot wears a loadout a stage file chose (a logged player's gear); with the option on, the finder's
-    // item level requirement does not lock it out. A player's session is always held to the requirement.
-    bool const skipItemLevel = player->GetSession()->IsBotSession() && sBotPoolMgr->IsBotStaged(guid)
-        && sConfigMgr->GetBoolDefault("Bot.Stage.SkipFinderItemLevel", false);
 
     for (LfgDungeonSet::const_iterator it = dungeons.begin(); it != dungeons.end(); ++it)
     {
@@ -2659,102 +2765,30 @@ LfgLockMap LFGMgr::GetLockedDungeons(ObjectGuid guid)
             continue;
 
         uint16 const requiredItemLevel = GetRequiredItemLevel(dungeon->id);
-        uint32 lockStatus = [&]() -> uint32
-        {
-            if (denyJoin)
-                return LFG_LOCKSTATUS_RAID_LOCKED;
-            if (dungeon->expansion > expansion)
-                return LFG_LOCKSTATUS_INSUFFICIENT_EXPANSION;
-            if (dungeon->map != uint32(-1))
-            {
-                // A dungeon the loader could not resolve an entrance for keeps the table's (0,0,0)
-                // sentinel (see `LoadLFGDungeons`): the finder cannot teleport a run in, so it must
-                // read as locked rather than be offered and then refused after the group formed.
-                if (dungeon->x == 0.0f && dungeon->y == 0.0f && dungeon->z == 0.0f)
-                    return LFG_LOCKSTATUS_HAS_RESTRICTION;
-
-                if (DisableMgr::IsDisabledFor(DISABLE_TYPE_MAP, dungeon->map, player))
-                    return LFG_LOCKSTATUS_NOT_IN_SEASON;
-                if (DisableMgr::IsDisabledFor(DISABLE_TYPE_LFG_MAP, dungeon->map, player))
-                    return LFG_LOCKSTATUS_RAID_LOCKED;
-                // A raid finder lock is a loot lockout per encounter, not an entry lock: the wing stays joinable.
-                if (!dungeon->IsRaidFinder() && sInstanceLockMgr.FindActiveInstanceLock(guid, { dungeon->map, Difficulty(dungeon->difficulty) }))
-                    return LFG_LOCKSTATUS_RAID_LOCKED;
-
-                // Every gate the *teleport* applies belongs here too. `MakeNewGroup` sets the group's
-                // difficulty from this dungeon and `Player::TeleportTo` then asks `Map::PlayerCannotEnter`
-                // -> `Player::Satisfy`, which refuses a MapDifficulty whose MapDifficultyXCondition the
-                // player does not meet (the client's "You must be at least level 45 to enter Eye of
-                // Azshara on Heroic difficulty."). Without this check the finder accepts such a queue, forms the group and tells the client
-                // the dungeon is ready, and the refusal lands at the teleport, after the point
-                // where the client can still leave cleanly. Mirror `Player::Satisfy`
-                // exactly: the downscaled MapDifficulty of the dungeon's own difficulty, and each of its
-                // conditions. The client has no lock status for "a map-difficulty condition", so the
-                // blacklist slot carries the generic "you do not meet the requirements" one.
-                if (MapDifficultyEntry const* mapDiff = sDB2Manager.GetDownscaledMapDifficultyData(dungeon->map, Difficulty(dungeon->difficulty)))
-                    if (DB2Manager::MapDifficultyConditionsContainer const* conditions = sDB2Manager.GetMapDifficultyConditions(mapDiff->ID))
-                        for (auto&& condition : *conditions)
-                            if (!ConditionMgr::IsPlayerMeetingCondition(player, condition.second->ID))
-                                return LFG_LOCKSTATUS_HAS_RESTRICTION;
-            }
-
-            // The row's own PlayerCondition: the seasonal split of a Heroic queue (a Season 1 row and its
-            // Season 2 copy over the same map, each gated by a time-event WorldStateExpression) and the
-            // Mythic rows' condition. A row the player does not meet is not offered.
-            if (dungeon->requiredPlayerConditionId && !ConditionMgr::IsPlayerMeetingCondition(player, dungeon->requiredPlayerConditionId))
-            {
-                TC_LOG_DEBUG("lfg.data.player.dungeons.locked.get", "Player: {} (level {}), dungeon {} ({}, difficulty {}) locked by its RequiredPlayerConditionId {}",
-                    guid.ToString(), uint32(level), dungeon->id, dungeon->name, uint32(dungeon->difficulty), dungeon->requiredPlayerConditionId);
-                return LFG_LOCKSTATUS_NOT_IN_SEASON;
-            }
-
-            // A Chromie Time timeline restricts the finder to the eras it covers.
-            if (uint32 chromieTimeExpansionMask = uint32(player->m_playerData->CtrOptions->ChromieTimeExpansionMask))
-                if (!(chromieTimeExpansionMask & (1u << dungeon->expansion)))
-                    return LFG_LOCKSTATUS_HAS_RESTRICTION;
-
-            if (Optional<ContentTuningLevels> levels = sDB2Manager.GetContentTuningData(dungeon->contentTuningId, player->m_playerData->CtrOptions->ConditionalFlags))
-            {
-                if (std::max<int32>(levels->MinLevel, LFG_MIN_PLAYER_LEVEL) > int32(level))
-                    return LFG_LOCKSTATUS_TOO_LOW_LEVEL;
-                if (levels->MaxLevel < level)
-                    return LFG_LOCKSTATUS_TOO_HIGH_LEVEL;
-            }
-            if (dungeon->seasonal && !IsSeasonActive(dungeon->id))
-                return LFG_LOCKSTATUS_NOT_IN_SEASON;
-            if (requiredItemLevel && !skipItemLevel && float(requiredItemLevel) > player->GetAverageItemLevel())
-                return LFG_LOCKSTATUS_TOO_LOW_GEAR_SCORE;
-            if (AccessRequirement const* ar = sObjectMgr->GetAccessRequirement(dungeon->map, Difficulty(dungeon->difficulty)))
-            {
-                if (ar->achievement && !player->HasAchieved(ar->achievement))
-                    return LFG_LOCKSTATUS_MISSING_ACHIEVEMENT;
-                if (player->GetTeam() == ALLIANCE && ar->quest_A && !player->GetQuestRewardStatus(ar->quest_A))
-                    return LFG_LOCKSTATUS_QUEST_NOT_COMPLETED;
-                if (player->GetTeam() == HORDE && ar->quest_H && !player->GetQuestRewardStatus(ar->quest_H))
-                    return LFG_LOCKSTATUS_QUEST_NOT_COMPLETED;
-
-                if (ar->item)
-                {
-                    if (!player->HasItemCount(ar->item) && (!ar->item2 || !player->HasItemCount(ar->item2)))
-                        return LFG_LOCKSTATUS_MISSING_ITEM;
-                }
-                else if (ar->item2 && !player->HasItemCount(ar->item2))
-                    return LFG_LOCKSTATUS_MISSING_ITEM;
-            }
-
-            /* @todo VoA closed if WG is not under team control (LFG_LOCKSTATUS_RAID_LOCKED)
-            lockData = LFG_LOCKSTATUS_TOO_HIGH_GEAR_SCORE;
-            lockData = LFG_LOCKSTATUS_ATTUNEMENT_TOO_LOW_LEVEL;
-            lockData = LFG_LOCKSTATUS_ATTUNEMENT_TOO_HIGH_LEVEL;
-            */
-            return 0;
-        }();
-
-        if (lockStatus)
+        if (uint32 lockStatus = GetDungeonLockStatus(context, dungeon, requiredItemLevel))
             lock[dungeon->Entry()] = LfgLockInfoData(lockStatus, requiredItemLevel, player->GetAverageItemLevel());
     }
 
     return lock;
+}
+
+Optional<LfgLockInfoData> LFGMgr::GetDungeonLock(ObjectGuid guid, uint32 dungeonId)
+{
+    Player* player = ObjectAccessor::FindConnectedPlayer(guid);
+    if (!player)
+        return {};
+
+    // `GetLockedDungeons` walks the group-0 set, which holds every loaded dungeon: one dungeon is the same test.
+    LFGDungeonData const* dungeon = GetLFGDungeon(dungeonId);
+    if (!dungeon)
+        return {};
+
+    LockContext const context = MakeLockContext(player);
+    uint16 const requiredItemLevel = GetRequiredItemLevel(dungeon->id);
+    if (uint32 lockStatus = GetDungeonLockStatus(context, dungeon, requiredItemLevel))
+        return LfgLockInfoData(lockStatus, requiredItemLevel, player->GetAverageItemLevel());
+
+    return {};
 }
 
 uint16 LFGMgr::GetRequiredItemLevel(uint32 dungeonId)
