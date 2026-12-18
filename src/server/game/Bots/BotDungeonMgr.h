@@ -1138,6 +1138,23 @@ private:
             bool Reached = false;
         };
         std::map<uint32, PatrolReachEntry> PatrolReachCache;
+        /// Per pull head, the last answer of `PickNextPack`'s path test (`PullPointReach`): where the puller and the
+        /// head stood, the reach it was asked with, the answer and the path's points. Reused only while neither has
+        /// moved and for `BOT_DUNGEON_HEAD_REACH_MS`: the same start, end and reach ask the pathfinder the same question.
+        struct HeadReachEntry
+        {
+            uint32 Ms = 0;
+            float BotX = 0.0f;
+            float BotY = 0.0f;
+            float BotZ = 0.0f;
+            float HeadX = 0.0f;
+            float HeadY = 0.0f;
+            float HeadZ = 0.0f;
+            float ReachYards = 0.0f;
+            uint8 Reach = 0;
+            std::vector<float> Points;   // x, y, z per point
+        };
+        std::map<ObjectGuid, HeadReachEntry> HeadReachCache;
         /// The `path` waypoint cursor of the step order `GuidePathOrder` (UINT32_MAX = none): the index of
         /// the next waypoint to walk, and when it became the one walked to. `GuideMoveTarget` is the row the walk's
         /// point move was issued for (a waypoint change re-issues it within one order).
@@ -1627,6 +1644,10 @@ private:
     /// Whether \a creature stands so near an encounter boss that is not fighting (within the boss's aggro distance of the
     /// puller plus `BOT_DUNGEON_RANGED_PULL_BOSS_MARGIN_YD`) that a melee approach to it would pull the boss.
     bool NearUnengagedBoss(Player* bot, Creature* creature) const;
+    /// `NearUnengagedBoss` asked against \a bosses: every encounter boss alive and not fighting whose cell lies within
+    /// `BOT_DUNGEON_BOSS_PULL_TRASH_RANGE` (plus the reaches) of \a creature, gathered once for many candidates. The
+    /// per-boss tests are `NearUnengagedBoss`'s own (the creature's phase, distance, attackability, height, aggro).
+    bool NearUnengagedBossAmong(Player* bot, Creature* creature, std::vector<Creature*> const& bosses) const;
     /// Whether the puller can pull \a creature to where it stands with its class taunt instead of walking to it: it
     /// knows a taunt, the creature is within the taunt's range and in its line of sight, and no ranged pull was tried on
     /// it yet.

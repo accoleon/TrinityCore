@@ -89,6 +89,7 @@
 #include <cstring>
 #include <limits>
 #include <mutex>
+#include <optional>
 #include <unordered_map>
 
 namespace
@@ -186,6 +187,13 @@ namespace
     /// boss's floor and the way the party walked onto it.
     constexpr float BOT_DUNGEON_BOSS_PULL_TRASH_RANGE = 130.0f;
     constexpr float BOT_DUNGEON_BOSS_PULL_TRASH_HEIGHT = 12.0f;
+    /// How long `PickNextPack` reuses a head's path answer while neither the puller nor the head has moved
+    /// (`BOT_DUNGEON_HEAD_REACH_STILL_YARDS`), and how many answers a run keeps before the stale ones are dropped.
+    constexpr uint32 BOT_DUNGEON_HEAD_REACH_MS = 500;
+    constexpr float BOT_DUNGEON_HEAD_REACH_STILL_YARDS = 0.05f;
+    constexpr std::size_t BOT_DUNGEON_HEAD_REACH_KEEP = 128;
+    /// The margin past `BOT_DUNGEON_BOSS_PULL_TRASH_RANGE` the near-boss gather adds for the combat reaches.
+    constexpr float BOT_DUNGEON_NEAR_BOSS_GATHER_SLACK_YD = 50.0f;
     /// A creature within an un-engaged encounter boss's aggro distance plus this is pulled by a ranged taunt, not walked to:
     /// the tank's melee spot and the party's spread round it would reach the boss.
     constexpr float BOT_DUNGEON_RANGED_PULL_BOSS_MARGIN_YD = 15.0f;
@@ -1087,6 +1095,26 @@ namespace
             return PullReach::Yes;
         return snapped ? PullReach::Snapped : PullReach::Short;
     }
+
+    /// Collects the encounter bosses alive and out of combat in the visited cells, whatever their phase (the
+    /// per-candidate test applies the phase).
+    struct UnengagedBossGather
+    {
+        std::vector<Creature*>& Out;
+
+        void Visit(CreatureMapType& m)
+        {
+            for (CreatureMapType::iterator itr = m.begin(); itr != m.end(); ++itr)
+            {
+                Creature* const creature = itr->GetSource();
+                if (creature->IsAlive() && !creature->IsInCombat() && IsEncounterBoss(creature))
+                    Out.push_back(creature);
+            }
+        }
+
+        template<class NotInterested>
+        void Visit(GridRefManager<NotInterested>&) { }
+    };
 
     // The reach test a pull head faces, asked by `PickNextPack`'s heads and `PickGuideTarget`: the pull path's
     // end within melee range (plus `BOT_DUNGEON_PULL_REACH_YARDS`), then \a patrolOk (`PatrolReachable`).
@@ -6571,9 +6599,88 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
     // The path's end is judged where the walk ends (`PullPointReach`: a partial path's appended end at the
     // creature's own height is not), and a creature that walks a waypoint path is reachable only when every node of
     // that path is (`PatrolReachable`).
-    auto const reaches = [this, bot, &run](Creature* creature, Movement::PointsArray& points)
+    // The path test is asked of the same heads tick after tick while the puller stands: an answer is reused while
+    // neither the puller nor the head has moved (`Run::HeadReachCache`).
+    uint32 const reachNow = getMSTime();
+    auto const reaches = [this, bot, &run, reachNow](Creature* creature, Movement::PointsArray& points)
     {
-        return HeadReach(bot, creature, &points, [this, bot, &run](Creature* c) { return PatrolReachable(bot, run, c); });
+        float const reachYards = bot->GetMeleeRange(creature) + BOT_DUNGEON_PULL_REACH_YARDS;
+        auto const still = [](float ax, float ay, float az, float bx, float by, float bz)
+        {
+            float const dx = ax - bx;
+            float const dy = ay - by;
+            float const dz = az - bz;
+            return dx * dx + dy * dy + dz * dz <= BOT_DUNGEON_HEAD_REACH_STILL_YARDS * BOT_DUNGEON_HEAD_REACH_STILL_YARDS;
+        };
+
+        PullReach reach;
+        Run::HeadReachEntry* const cached = [&]() -> Run::HeadReachEntry*
+        {
+            auto const found = run.HeadReachCache.find(creature->GetGUID());
+            if (found == run.HeadReachCache.end())
+                return nullptr;
+            Run::HeadReachEntry& entry = found->second;
+            if (!entry.Ms || getMSTimeDiff(entry.Ms, reachNow) >= BOT_DUNGEON_HEAD_REACH_MS || entry.ReachYards != reachYards
+                || !still(entry.BotX, entry.BotY, entry.BotZ, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ())
+                || !still(entry.HeadX, entry.HeadY, entry.HeadZ, creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ()))
+                return nullptr;
+            return &entry;
+        }();
+
+        if (cached)
+        {
+            reach = PullReach(cached->Reach);
+            points.clear();
+            points.reserve(cached->Points.size() / 3);
+            for (std::size_t i = 0; i + 2 < cached->Points.size(); i += 3)
+                points.emplace_back(cached->Points[i], cached->Points[i + 1], cached->Points[i + 2]);
+        }
+        else
+        {
+            reach = PullPointReach(bot, creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ(), reachYards, &points);
+
+            if (run.HeadReachCache.size() >= BOT_DUNGEON_HEAD_REACH_KEEP)
+                for (auto it = run.HeadReachCache.begin(); it != run.HeadReachCache.end();)
+                    it = getMSTimeDiff(it->second.Ms, reachNow) >= BOT_DUNGEON_HEAD_REACH_MS ? run.HeadReachCache.erase(it) : std::next(it);
+
+            Run::HeadReachEntry& entry = run.HeadReachCache[creature->GetGUID()];
+            entry.Ms = reachNow ? reachNow : 1;
+            entry.BotX = bot->GetPositionX();
+            entry.BotY = bot->GetPositionY();
+            entry.BotZ = bot->GetPositionZ();
+            entry.HeadX = creature->GetPositionX();
+            entry.HeadY = creature->GetPositionY();
+            entry.HeadZ = creature->GetPositionZ();
+            entry.ReachYards = reachYards;
+            entry.Reach = uint8(reach);
+            entry.Points.clear();
+            entry.Points.reserve(points.size() * 3);
+            for (G3D::Vector3 const& point : points)
+            {
+                entry.Points.push_back(point.x);
+                entry.Points.push_back(point.y);
+                entry.Points.push_back(point.z);
+            }
+        }
+
+        if (reach != PullReach::Yes)
+            return reach;
+        return PatrolReachable(bot, run, creature) ? PullReach::Yes : PullReach::Patrol;
+    };
+
+    // The encounter bosses alive and out of combat round the search point, gathered on the first near-boss test
+    // and asked for every candidate (the candidates stand within \a range of the search point).
+    std::optional<std::vector<Creature*>> unengagedBosses;
+    auto const nearUnengagedBoss = [&](Creature* creature)
+    {
+        if (!unengagedBosses)
+        {
+            unengagedBosses.emplace();
+            UnengagedBossGather gather{ *unengagedBosses };
+            Cell::VisitGridObjects(searchX, searchY, bot->GetMap(), gather,
+                range + BOT_DUNGEON_BOSS_PULL_TRASH_RANGE + BOT_DUNGEON_NEAR_BOSS_GATHER_SLACK_YD);
+        }
+        return NearUnengagedBossAmong(bot, creature, *unengagedBosses);
     };
 
     // The group the puller's path passes before it reaches the pack.
@@ -6726,7 +6833,7 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
 
         // A creature beside an encounter boss that is not fighting is never walked to: on the walk it is pulled by a
         // ranged taunt (or passed over), and in a fight already on the party waits for it where it stands.
-        bool const nearBoss = NearUnengagedBoss(bot, creature);
+        bool const nearBoss = nearUnengagedBoss(creature);
         if (nearBoss && (engagedOnly || !onTheWay || !RangedPullable(bot, run, creature)))
         {
             ++run.PullRefused["near_boss"];
@@ -7773,6 +7880,24 @@ bool BotDungeonMgr::NearUnengagedBoss(Player* bot, Creature* creature) const
     for (Creature* boss : near)
     {
         if (!boss->IsAlive() || boss->IsInCombat() || !IsEncounterBoss(boss) || !bot->IsValidAttackTarget(boss))
+            continue;
+        if (std::fabs(boss->GetPositionZ() - creature->GetPositionZ()) > BOT_DUNGEON_BOSS_PULL_TRASH_HEIGHT)
+            continue;
+        if (creature->GetExactDist2d(boss) <= AggroRadius(boss, bot) + BOT_DUNGEON_RANGED_PULL_BOSS_MARGIN_YD)
+            return true;
+    }
+    return false;
+}
+
+bool BotDungeonMgr::NearUnengagedBossAmong(Player* bot, Creature* creature, std::vector<Creature*> const& bosses) const
+{
+    if (!creature || IsEncounterBoss(creature))
+        return false;
+    for (Creature* boss : bosses)
+    {
+        if (!boss->InSamePhase(creature->GetPhaseShift()) || !creature->IsWithinDist(boss, BOT_DUNGEON_BOSS_PULL_TRASH_RANGE, false))
+            continue;
+        if (!bot->IsValidAttackTarget(boss))
             continue;
         if (std::fabs(boss->GetPositionZ() - creature->GetPositionZ()) > BOT_DUNGEON_BOSS_PULL_TRASH_HEIGHT)
             continue;
