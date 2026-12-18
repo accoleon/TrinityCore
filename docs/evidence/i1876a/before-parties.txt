@@ -1,0 +1,18 @@
+run 5 window 1797588841000..1797589741000 (ms)
+groups entering by lfg_dungeon (whole run / window):
+1193|9
+1206|5
+2361|5
+2362|5
+window|1193|4
+window|2361|1
+finder queue results:
+kept|136
+left|11
+off_spec_seat|4
+queued|25
+seat_adopted|95
+short|13
+groups_total|24
+first/median/last group entry, seconds after the run's first event:
+8083|9587|1356451

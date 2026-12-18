@@ -1,0 +1,10 @@
+D=$1; RUN=$2; T0=$3; T1=$4
+echo "run $RUN window $T0..$T1 (ms)"
+echo "groups entering by lfg_dungeon (whole run / window):"
+sqlite3 "file:$D?mode=ro" "select json_extract(payload,'\$.lfg_dungeon') d, count(distinct json_extract(payload,'\$.group')) from event where run_id=$RUN and feature='run' and type='enter' group by d"
+sqlite3 "file:$D?mode=ro" "select 'window', json_extract(payload,'\$.lfg_dungeon') d, count(distinct json_extract(payload,'\$.group')) from event where run_id=$RUN and feature='run' and type='enter' and t>=$T0 and t<$T1 group by d"
+echo "finder queue results:"
+sqlite3 "file:$D?mode=ro" "select json_extract(payload,'\$.result'),count(*) from event where run_id=$RUN and feature='finder' and type='queue' group by 1"
+sqlite3 "file:$D?mode=ro" "select 'groups_total', count(distinct json_extract(payload,'\$.group')) from event where run_id=$RUN and feature='run' and type='enter'"
+echo "first/median/last group entry, seconds after the run's first event:"
+sqlite3 "file:$D?mode=ro" "with g as (select json_extract(payload,'\$.group') grp, min(t) t from event where run_id=$RUN and feature='run' and type='enter' group by grp), r as (select min(t) t0 from event where run_id=$RUN) select (select min(t) from g)-t0, (select t from g order by t limit 1 offset (select count(*)/2 from g))-t0, (select max(t) from g)-t0 from r"

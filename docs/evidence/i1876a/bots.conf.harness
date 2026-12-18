@@ -1,0 +1,3352 @@
+###################################################################################################
+# BOT FRAMEWORK
+#
+# Settings for the server-side player bot framework (src/server/game/Bots), plus the one core
+# `Death.*` key the framework reads. This file is NOT upstream's: ConfigMgr loads it through its
+# additional-config-directory pass (`--config-dir /configs/bots.d` in docker-compose.yml ->
+# `ConfigMgr::LoadAdditionalDir`, `src/server/Main.cpp:212`), beside `worldserver.conf` in the same
+# directory. It moved out of `worldserver.conf.dist` on 2026-09-30 (roadmap item 303) so the
+# framework's keys stop living in a file upstream owns - docs and values identical, the home ours.
+# The values here are the LIVE ones; `stack.sh new` copies this directory into every slice.
+#
+# A key this file omits falls back to the C++ default, and ConfigMgr WARNs ("Missing name ...") on
+# EVERY read of an unset key - so a slice that copied `worldserver.conf` without this file would
+# change the framework's behaviour (Bot.Enabled defaults to 0). It travels beside its sibling.
+#
+# The `[worldserver]` header is load-bearing: ConfigMgr reads one section per file and skips it
+# (`LoadInitial`'s `_config = fullTree.begin()->second`, `src/common/Configuration/Config.cpp:150`), so
+# a file without one parses into a tree whose first child is a *key*, and the additional-file merge
+# then finds no children to copy - it reports "Loaded additional config file" and adds nothing, which
+# is exactly how this file first shipped (a `Missing name Bot.Enabled` flood on 2026-09-30).
+
+[worldserver]
+###################################################################################################
+# BOT FRAMEWORK
+#
+# Settings for the server-side player bot framework (src/server/game/Bots).
+# Bots are ordinary characters on their own game account, driven by a
+# socket-less WorldSession. See AGENTS.md ("Project: bots") for details.
+#
+#    Bot.Enabled
+#        Description: Enable the bot framework and auto-login bots on world
+#                     startup (the Bot.AutoLogin pool, or the single bot named
+#                     by Bot.Test.CharacterName when the pool is inactive).
+#        Default:     0 - (Disabled)
+#                     1 - (Enabled)
+
+Bot.Enabled = 1
+
+#
+#    Bot.AutoLogin.Min / Bot.AutoLogin.Max
+#        Description: Size of the auto-login bot pool. With either option set,
+#                     Bot.Enabled brings up the whole pool instead of the single
+#                     Bot.Test.CharacterName bot:
+#                       * at startup the framework creates bots (random names
+#                         from NameGen.db2, Bot.Test.UseNPE) until the persisted
+#                         roster (characters.character_bot_roster) holds Min
+#                         enabled bots, then logs in up to Max of them. Each new
+#                         bot takes the class the roster holds fewest of, over
+#                         the Alliance races with free names (rotating race,
+#                         alternating gender); a race/gender with no free name
+#                         left is skipped, and creation stops only when every
+#                         Alliance race/gender is out of names;
+#                       * afterwards it keeps the roster reconciled: an enabled
+#                         bot with no live session is logged in again (relogin
+#                         after a lost session), and a bot the roster disabled
+#                         (`.bots logout`) is logged out and left offline.
+#                     Max bounds the *idle* pool, not the bots doing work for a
+#                     real player: a bot the Dungeon Finder fill has seated in a
+#                     waiting player's queue - or is still creating for one - is
+#                     held online beyond Max until that wait releases it, and is
+#                     then taken back under the cap by the same reconcile. A
+#                     `.bots dungeon status|plan` that names such a hold says so.
+#                     A staged bot (`.bots mode <name> staged`) is outside Max:
+#                     the pool neither counts, caps nor sweeps it.
+#                     Max = 0 means "no cap" (every enabled bot comes up);
+#                     both 0 leaves the pool inactive.
+#        Default:     0 / 0
+
+Bot.AutoLogin.Min = 300
+Bot.AutoLogin.Max = 300
+
+#
+#    Bot.EventLog.Level
+#        Description: The bot framework's structured event log (item 824): one
+#                     SQLite file per stack (Bot.EventLog.File) holding typed
+#                     events - `subsystem.feature.type`, the bot, its position
+#                     and a JSON payload - in place of Bots.log lines for the
+#                     call sites moved to it (Pool login/logout, Guide
+#                     selection/cursor/step). Game threads only queue an event;
+#                     one writer thread inserts every 250 ms. Read once at
+#                     startup.
+#        Default:     1 - (Events)
+#                     0 - (Off)
+
+Bot.EventLog.Level = 1
+
+#
+#    Bot.EventLog.File
+#        Description: The event log's file. A file written under another
+#                     schema version is renamed `<file>.v<old>.<UTC stamp>` and
+#                     a new one started.
+#        Default:     "/logs/bots-events.sqlite"
+
+Bot.EventLog.File = "/logs/bots-events.sqlite"
+
+#
+#    Bot.EventLog.MaxAgeDays
+#        Description: At startup an event log whose first run is older than
+#                     this many days is renamed `<file>.v<ver>.<UTC stamp>`
+#                     and a new one started. Read once at startup.
+#        Default:     7 - (Days)
+#                     0 - (Never set a file aside for its age)
+
+Bot.EventLog.MaxAgeDays = 7
+
+#
+#    Bot.EventLog.KeepFiles
+#        Description: At startup only this many set-aside event log files
+#                     (`<file>.v<ver>.<UTC stamp>`, age or schema version) are
+#                     kept, the newest by stamp; older ones are removed with
+#                     their -wal/-shm. Read once at startup.
+#        Default:     4 - (Files)
+#                     0 - (Never remove a set-aside file)
+
+Bot.EventLog.KeepFiles = 4
+
+#
+#    Bot.EventLog.HealAmounts
+#        Description: Write one `Combat.heal.done` row per heal a bot lands
+#                     (direct heals and every heal-over-time tick, with the
+#                     amount, effective, overheal and absorbed parts), one
+#                     `Combat.damage.done` row per hit of any bot (or its pet
+#                     or guardian),
+#                     and one `Combat.damage.taken` row per hit, avoided hit
+#                     or periodic tick on any bot (from the combat log
+#                     packets: absorbed per aura, blocked, resisted, the
+#                     Stagger share) plus `Combat.damage.stagger_cleared`
+#                     when a Brewmaster's pool is cleared.
+#                     A healer in combat writes about 100 rows a minute,
+#                     a tank 60-180.
+#                     Read once at startup; needs Bot.EventLog.Level >= 1.
+#        Default:     1 - (Write the rows)
+#                     0 - (Off)
+
+Bot.EventLog.HealAmounts = 1
+
+#
+#    Bot.Perf.Enable
+#        Description: Permanent metrics for the bot framework (item 509): named
+#                     timers around BotQuestMgr::UpdateBot, BotMgr::Update, the
+#                     guide route load, the synchronous WorldDatabase/
+#                     CharacterDatabase queries the bots code makes on map
+#                     threads (sync_db_*) and the wait on their cache mutex.
+#                     Every Bot.Perf.WindowSeconds the world thread logs one
+#                     line per timer that had calls on the `bots.perf` logger
+#                     (Bots.log and Server.log):
+#                       BOTPERF <name> bots=<n> window_s=<n> calls=<n> acted=<n>
+#                       total_us=<n> mean_us=<x> p50_us=<x> p95_us=<x> p99_us=<x>
+#                       max_us=<n> core_pct=<x>
+#                     Percentiles are log2-histogram bucket UPPER bounds capped
+#                     at max_us (up to 2x over, never above the real max); core_pct is the summed time as a percentage of one
+#                     core. `.bots perf` prints the last completed window.
+#                     Off costs one relaxed atomic load per measured scope; on
+#                     costs about 40 ns per scope (two clock reads and atomic
+#                     adds). Re-read every few seconds (a `.reload config` is
+#                     enough); enabling starts a fresh window.
+#        Default:     0 - (Disabled)
+#                     1 - (Enabled)
+
+Bot.Perf.Enable = 1
+
+#
+#    Bot.Perf.WindowSeconds
+#        Description: Length of one BotPerf reporting window, in seconds; the
+#                     timers are snapshotted and reset at its end. Clamped to
+#                     10..3600.
+#        Default:     60
+
+Bot.Perf.WindowSeconds = 60
+
+#
+#    Bot.AutoLogin.CoverCombinations
+#        Description: With 1, the pool first creates one bot for every Alliance
+#                     race/class pair the roster lacks (ChrRaces Alliance races x
+#                     the classes this server has create info for; class 14
+#                     Adventurer excluded), then tops up to Bot.AutoLogin.Min
+#                     as described there. The cover set's genders alternate
+#                     from Bot.Test.Gender. `.bots coverage` prints covered/total
+#                     and the missing pairs (item 501: 136 pairs; Min = 136 and
+#                     Max = 0 keep every pair online).
+#        Default:     0
+
+Bot.AutoLogin.CoverCombinations = 0
+
+#
+#    Bot.Test.Email
+#        Description: The shared Battle.net account (email) that owns all bots.
+#                     Each bot created by `.bots create` gets its own game
+#                     account (`<bnetId>#1`, `<bnetId>#2`, ...) under this
+#                     Battle.net account, so several bots can be online at
+#                     once. The auto-spawned test bot also uses it.
+#        Default:     bot@bot
+
+Bot.Test.Email = "bot@bot"
+
+#
+#    Bot.Test.Password
+#        Description: Password of the shared bot Battle.net account and of the
+#                     per-bot game accounts created under it.
+#        Default:     bot
+
+Bot.Test.Password = "bot"
+
+#
+#    Bot.Test.CharacterName
+#        Description: Name of the test bot character to create/login. The
+#                     Bot.Test.Race/Class/Gender/UseNPE options below are also
+#                     the defaults used by `.bots create <name>`.
+#        Default:     Botwarrior
+
+Bot.Test.CharacterName = "Botwarrior"
+
+#
+#    Bot.Test.Race / Bot.Test.Class / Bot.Test.Gender
+#        Description: Race, class and gender of the test bot. Defaults are
+#                     Human (1), Warrior (1), Male (0).
+#        Default:     1 / 1 / 0
+
+Bot.Test.Race = 1
+Bot.Test.Class = 1
+Bot.Test.Gender = 0
+
+#
+#    Bot.Test.UseNPE
+#        Description: Use the new player experience (Exile's Reach) starting
+#                     experience. 0 = racial starting zone (Human -> Elwynn
+#                     Forest/Northshire), 1 = Exile's Reach.
+#        Default:     0 - (Racial starting zone)
+
+Bot.Test.UseNPE = 0
+
+#
+#    Bot.Stage.Dir
+#        Description: The folder stage files are read from: `.bots stage <file>`, `.bots stage
+#                     check <file>` and Bot.Stage.File. A file argument is a bare file name; an
+#                     `include` inside a file may name a subfolder (library/...). The format is
+#                     docs/bot-stage-files.md. A run writes <LogsDir>/stage/<file>.out and ends with
+#                     the Bots.log line "Stage '<file>' done: ..."; `.bots stage save` writes
+#                     <LogsDir>/stage/saved/<file>.
+#        Default:     "/stage"
+
+Bot.Stage.Dir = "/stage"
+
+#
+#    Bot.Stage.SkipFinderItemLevel
+#        Description: A staged bot (a bot a stage file placed, wearing the loadout the file chose,
+#                     such as a logged player's gear) is not locked out of a dungeon or raid finder
+#                     entry by its item level requirement. A player's session is always held to the
+#                     requirement. Slices that stage a logged raid set 1.
+#        Default:     0 - (staged bots keep the item level requirement)
+
+Bot.Stage.SkipFinderItemLevel = 0
+
+#
+#    Bot.Stage.File
+#        Description: A stage file in Bot.Stage.Dir run once at startup, on the first bot-framework
+#                     update after the world is up. Empty = none.
+#        Default:     ""
+
+Bot.Stage.File = ""
+
+#
+#    Bot.Stage.WaitTimeout
+#        Description: Seconds a stage line waits for its bot (login, teleport, combat, a cast that
+#                     locks equipping, the talent loadout) before it is reported `timeout` and the
+#                     bot's next line runs.
+#        Default:     120
+
+Bot.Stage.WaitTimeout = 120
+
+#
+#    Bot.Stage.CameraAccount
+#        Description: The battle.net email of the account the game client logs in with. A stage
+#                     file's `camera <Name>` member is created on, or moved to, that account's first
+#                     game account before its first login, so the client takes the character over
+#                     by logging in on it (docs/bot-stage-files.md). Empty = a `camera` line fails.
+#        Default:     "test@test" - (the slice client's account, stack.sh CLIENT_ACCOUNT_NAME)
+
+Bot.Stage.CameraAccount = "test@test"
+
+#
+#    Bot.AcceptInvites
+#        Description: How bots answer party/raid invites (both the normal
+#                     in-game /invite and the `.bots invite` command).
+#                     1 = accept the invite and join the group, 0 = ignore it.
+#        Default:     1 - (Accept)
+
+Bot.AcceptInvites = 1
+
+#
+#    Bot.Bags.ItemId / Bot.Bags.Count
+#        Description: The inventory bags every bot is given, in the
+#                     INVENTORY_SLOT_BAG slot range. A bot with only its 16-slot
+#                     backpack has nowhere to put the gear it loots for its class
+#                     (and its class's other roles), which is what produced
+#                     "left loot item ... no free inventory slot" (roadmap item
+#                     137). Bags are awarded on character creation and topped up
+#                     at login, so this also backfills characters created before
+#                     the option existed; an already-bagged bot is never given
+#                     duplicates.
+#                     ItemId must be an INVTYPE_BAG container of subclass
+#                     CONTAINER (a reagant bag goes to a different slot and is
+#                     refused). The default, 240161 "Sunfire Silk Backpack", is
+#                     the largest such bag this client ships (38 slots) and has
+#                     no level, class, race or skill requirement, so every bot
+#                     can use it.
+#                     Count 0 grants none: a bot buys its bags on the critical
+#                     vendor trip (Bot.Vendor.Mount.*).
+#        Default:     240161 / 0 - (no free bags)
+
+Bot.Bags.ItemId = 240161
+Bot.Bags.Count = 0
+
+#
+#    Bot.Follow.Enabled
+#        Description: Enable the per-bot follow AI. A bot that is a member of a
+#                     group follows the group leader (normally the human
+#                     player); a bot with no group, or the leader itself, stays
+#                     idle. 0 disables the follow behaviour entirely.
+#        Default:     1 - (Enabled)
+
+Bot.Follow.Enabled = 1
+
+#
+#    Bot.Follow.Distance
+#        Description: Distance (in yards) a bot tries to keep behind the group
+#                     leader while following. The bot stops moving once it is
+#                     within this distance (plus combat reach).
+#        Default:     2.0
+
+Bot.Follow.Distance = 2.0
+
+#
+#    Bot.Spacing.Unstack
+#        Description: Enable the spacing pass (roadmap item 323). Every 2 s a bot
+#                     that is parked - idle or following, not casting, no victim -
+#                     and standing within 1.2 yards of a lower-guid parked bot of
+#                     its group steps aside to a golden-angle offset, so two bots
+#                     never occupy one spot; and a ranged-posture bot whose victim
+#                     is inside 6 yards re-issues its posture band instead of
+#                     trading hits in melee. A bot walking its own route is never
+#                     touched. 0 disables the pass.
+#        Default:     1 - (Enabled)
+
+Bot.Spacing.Unstack = 1
+
+#
+#    Bot.Combat.MeleeBehind
+#        Description: A melee damage dealer whose target is attacking someone
+#                     else takes the spot behind it (a chase at the target's
+#                     back, a quarter turn of tolerance), out of its parry and
+#                     block arc and its frontal cleaves. When the target turns on
+#                     the bot it falls back to the plain melee chase. The tank is
+#                     never moved by it. 0 keeps the plain melee chase.
+#        Default:     1 - (Enabled)
+
+Bot.Combat.MeleeBehind = 1
+
+#
+#    Bot.Combat.TankFrontArc
+#        Description: A tank holding two or more attackers, in melee range of its
+#                     target and not casting, steps straight back off its facing
+#                     by max(target combat reach, 3) yards when one of its
+#                     attackers stands in melee reach outside its front arc, so
+#                     all its attackers come round in front of it (a point out of
+#                     line of sight tries 5 rotated bearings). At most one step
+#                     every 2-4 seconds. 0 disables the step.
+#        Default:     1 - (Enabled)
+
+Bot.Combat.TankFrontArc = 1
+
+#
+#    Bot.Combat.FacingController
+#        Description: A bot in combat keeps its victim (or the target of a cast
+#                     that must face it) in front. Standing, it is re-faced each
+#                     tick and observers see the turn once it exceeds 10
+#                     degrees. Moving toward or beside the target, it keeps the
+#                     target in front. Moving away while it swings in melee reach
+#                     or holds a facing cast, the move keeps its path and the bot
+#                     faces the target bearing +/-50 degrees toward the move (no
+#                     backpedal, the target inside the swing arc). Moving away
+#                     with neither, it faces its path. A held cast-time spell
+#                     keeps its own facing hold. 0 leaves the facing to the casts
+#                     and the chase.
+#        Default:     1 - (Enabled)
+
+Bot.Combat.FacingController = 1
+
+#
+#    Bot.Assist.Enabled
+#        Description: Enable the in-instance party assist (roadmap item 87). A
+#                     bot inside an instance that is a member of a group also
+#                     fights for the party: it attacks the enemy a member is
+#                     fighting (the player it follows first, then the party's
+#                     tank, then any other member) and, when no member is
+#                     fighting anything, whatever is attacking a member - the
+#                     bot itself first. The group's own leader bot fights too,
+#                     so the assist does not depend on who the group's leader
+#                     is. It never acquires a target out of combat, so it cannot
+#                     pull. 0 disables the assist.
+#        Default:     1 - (Enabled)
+
+Bot.Assist.Enabled = 1
+
+#
+#    Bot.Assist.Leash
+#        Description: How far (in yards) from the nearest member of the party an
+#                     enemy may be before the assist stops attacking it. A mob
+#                     that flees past this is dropped instead of followed, so an
+#                     in-instance member is never dragged out of the party;
+#                     measured from the nearest member (and not from the player
+#                     the bot follows alone) so a fight away from that one
+#                     player - the tank pulling down the corridor - is still
+#                     assistable. 0 disables the leash.
+#        Default:     40.0
+
+Bot.Assist.Leash = 40
+
+#
+#    Bot.Assist.Marks.Tank
+#        Description: The in-instance assist's raid target icons for the party tank, in kill order
+#                     (item 768). Icon slots: 0 Star, 1 Circle, 2 Diamond, 3 Triangle, 4 Moon,
+#                     5 Square, 6 Cross, 7 Skull. After the tank's uncovered-coverage step and an
+#                     enemy attacking the party healer, it takes the first listed icon whose unit
+#                     the party is fighting and that is in reach.
+#                     A mark never pulls. Empty turns the tank's mark step off.
+#        Default:     "7"
+
+Bot.Assist.Marks.Tank = "7"
+
+#
+#    Bot.Assist.Marks.Melee
+#        Description: The same ordered icon list for melee damage dealers (the specialization
+#                     fights in melee). A non-tank takes the first listed marked enemy before
+#                     the anchor's victim, and switches to a marked enemy whose icon ranks above
+#                     its current target's. Empty turns the step off.
+#        Default:     "7 6"
+
+Bot.Assist.Marks.Melee = "7 6"
+
+#
+#    Bot.Assist.Marks.Ranged
+#        Description: The same ordered icon list for ranged damage dealers and healers.
+#        Default:     "7 6"
+
+Bot.Assist.Marks.Ranged = "7 6"
+
+#
+#    Bot.Assist.Marks.NoDamage
+#        Description: Icons a non-tank never attacks (a crowd-controlled enemy). A non-tank drops
+#                     a target that gains one and skips such a unit in every pick step.
+#        Default:     "4"
+
+Bot.Assist.Marks.NoDamage = "4"
+
+#
+#    Bot.Assist.Marks.TankPlaces
+#        Description: 1 = the bot tank places Skull on its assist target when the Skull slot is
+#                     empty or holds a unit that is gone or dead. A Skull on a live unit is never
+#                     moved, fought or not (a Skull placed before a pull stays).
+#        Default:     1
+
+Bot.Assist.Marks.TankPlaces = 1
+
+#
+#    Bot.Assist.ThreatCeiling
+#        Description: Roadmap item 96 rank 2. The share of the *party tank's*
+#                     threat on an enemy that a member may reach before it stops
+#                     swinging at it. The bot keeps the enemy (the assist does
+#                     not re-decide its target every tick) but stops attacking
+#                     until the tank's threat has grown back past the line, so a
+#                     dps cannot rip aggro off the tank. The reference is the
+#                     party's designated tank (its finder role, else its
+#                     specialization), else the player the party follows when
+#                     that player is the one fighting the enemy, else whoever in
+#                     the party holds the most threat on it - so the rule holds
+#                     for a party of bots too. The member that *is* the
+#                     reference never holds its own swing, and an enemy only the
+#                     bot fights (its own self-defence) is never held back.
+#                     Values are fractions: 0.8 = 80%. 0 disables the ceiling.
+#        Default:     0.8
+
+Bot.Assist.ThreatCeiling = 0.8
+
+#
+#    Bot.Assist.ThreatCeilingAoe
+#        Description: The same ceiling for the multi-target case: while the bot
+#                     and the tank are both engaged with more than one enemy,
+#                     the worst of those enemies' shares is held to this lower
+#                     line instead (a mob peeled off the pull with AoE is the
+#                     same rip as the single target). 0 disables the AoE ceiling.
+#        Default:     0.5
+
+Bot.Assist.ThreatCeilingAoe = 0.5
+
+#
+#    Bot.Assist.WaitForAttack
+#        Description: How long (in milliseconds) a member that just picked an
+#                     enemy up waits for the party's real player to produce
+#                     *any* threat on it before it engages anyway - the
+#                     reference's "wait for attack". It only ever runs while
+#                     nobody in the party has produced any threat on that
+#                     enemy, and never while the enemy is already attacking a
+#                     member (that is not a pull), so in a live fight it
+#                     normally expires unused. 0 disables the wait.
+#        Default:     3000
+
+Bot.Assist.WaitForAttack = 3000
+
+#
+#    Bot.Assist.OpenWorld
+#        Description: Roadmap item 324. Enable the *open-world* party assist for
+#                     a bot on the `Leveling` goal: grouped outdoors with a real
+#                     player, it attacks the victim that player is fighting -
+#                     and only that one, per bot (the real player the bot
+#                     follows). It never picks an enemy of its own, so a
+#                     follower never pulls, and the leash, the wait-for-attack
+#                     grace and the threat ceiling apply exactly as they do
+#                     in an instance. The `Questing` goal is not covered: its
+#                     route owns its own target and its own walk (item 324's
+#                     other half). 0 disables the assist - a follower just
+#                     follows, and never fights.
+#        Default:     0 - (Disabled)
+
+Bot.Assist.OpenWorld = 1
+
+#
+#    Bot.Assist.OpenWorld.Questing
+#        Description: Roadmap item 356. The `Questing` half of the open-world party
+#                     assist. A Questing bot grouped outdoors with a real player
+#                     yields its route walk (a BotQuestMgr hold: no move, no step
+#                     skip, no cursor write, the step's budget clocks not charged
+#                     for the held time) to attack the victim that player is
+#                     fighting, then resumes the SAME step. The hold ends when the
+#                     player leaves combat or the victim dies, or after 60 s (the
+#                     victim is then not re-taken). It never overrides the route's
+#                     own target (or a retreat) and is skipped during a taxi,
+#                     transport, portal or cross-map trip. Independent of
+#                     Bot.Assist.OpenWorld (which covers Leveling bots only).
+#        Default:     0 - (Disabled)
+
+Bot.Assist.OpenWorld.Questing = 1
+#    Bot.Heal.Enabled
+#        Description: Enable the in-instance party healer (roadmap item 96). A bot
+#                     that is the party's healer - the finder assigned it the
+#                     healer role, or it is specced into a healer specialization -
+#                     heals the party it stands in. Which heals it can cast and
+#                     how hurt a member has to be are the `party_member` rules of
+#                     its rotation (`contrib/bots/rotations/<strategy>/<spec>_*.dsl`, the
+#                     healer rotations under `native/`; roadmap item 96's authored
+#                     lists). Each rule's own band says who is hurt at all; among
+#                     the hurt members the pick is by an urgency score (roadmap
+#                     item 207): the member's role priority - tank 100, human 90,
+#                     healer 80, damage 50 - plus (100 - its health percent), so
+#                     the tank wins until someone is far worse off, and the
+#                     lowest-health tie is now that score rather than the raw
+#                     health. 0 disables the behaviour: the selection refuses, so
+#                     no rotation heal is cast at all.
+#        Default:     1 - (Enabled)
+
+Bot.Heal.Enabled = 1
+
+#
+#    Bot.Heal.Range
+#        Description: The fallback heal reach (in yards), for a healer whose
+#                     rotation resolves no heal it knows. A healer's own reach
+#                     comes from its rotation's heals: the range (after its range
+#                     modifiers) that more than half of its rules casting a heal
+#                     at a party member reach - 40 yd for most healers, less for
+#                     one whose heals are shorter. The reach picks heal targets
+#                     and sets the healer's stand band and spot. A healer does not
+#                     walk to a target out of range; it follows the party instead.
+#        Default:     30.0
+
+Bot.Heal.Range = 30.0
+
+#
+#    Bot.Heal.SpotDistance
+#        Description: Where a party healer stands in a fight: a spot this many
+#                     yards from the party's tank (the member the enemy attacks
+#                     when there is no live tank), on rings at this distance and
+#                     5 yd either side. The spot must see the tank; among those,
+#                     one out of the enemy's front arc first, then the one that
+#                     sees most other members inside Bot.Heal.Range, then the one
+#                     nearest this ring (the rings either side win only on sight),
+#                     then sees the tank's enemy, then the shortest walk, then no
+#                     mob in melee wins, never inside or across an
+#                     areatrigger_teleport trigger. 15 yd is
+#                     half of Bot.Heal.Range: the tank can step 6 yd (the re-pick
+#                     threshold) and every member near it stays in heal range,
+#                     the tank's enemy stays inside every damage spell's 30-40 yd,
+#                     and the healer stays out of melee reach and frontal cleaves.
+#                     Clamped to 5 .. Bot.Heal.Range - 3.
+#        Default:     15.0
+
+Bot.Heal.SpotDistance = 15.0
+
+#
+#    Bot.Heal.OpenWorld
+#        Description: Let the healer's `party_member` selection run outside an
+#                     instance too (roadmap item 207). Off, the selection stays
+#                     exactly where it was: a bot only heals a party it stands
+#                     beside inside an instance, the gate every `party_member`
+#                     rule carries today. On, the same selection - the rule's own
+#                     band, the urgency score above, the heal-in-flight and
+#                     range/line-of-sight filters - heals the party in the open
+#                     world. Only the in-combat heal is widened: the mid-cast swap
+#                     policy (`Bot.Heal.SwapEnabled`) and the resurrection
+#                     assistant keep their own instance gates.
+#        Default:     0 - (Disabled)
+
+Bot.Heal.OpenWorld = 0
+
+#
+#    Bot.Heal.PredictMs
+#        Description: How far ahead (in milliseconds) the healer's `party_member`
+#                     selection looks. Each party member is ranked and banded on
+#                     its projected health that far ahead, not its health now:
+#                     health now - the net loss rate (damage taken minus healing
+#                     received over a rolling 5 s window, per second of the
+#                     window actually covered, at least 1 s) times the look-ahead
+#                     - every enemy cast in progress at the member that lands
+#                     within the look-ahead (its school damage scaled for the
+#                     caster) - the melee swings due within the look-ahead from
+#                     every attacker on the member (average weapon damage after
+#                     the member's armor). The projection feeds the urgency score,
+#                     the rule's band, a `party_member` rule's `target_hp_pct`
+#                     and the `target_projected_hp_pct` gate. 0 ranks on the
+#                     health now (the selection before the projection existed).
+#        Default:     2500
+
+Bot.Heal.PredictMs = 2500
+
+#
+#    Bot.Heal.IncomingPredict
+#        Description: Add the enemy casts the engaged enemies' SmartAI timers will
+#                     start to the healer's projection (SMART_EVENT_UPDATE_IC: the
+#                     event's own timer, after the caster's current cast;
+#                     SMART_EVENT_HEALTH_PCT: the time the caster's health drain
+#                     takes to reach the event's band). Each predicted or in-progress
+#                     cast lands on its victim - the caster's victim, every member
+#                     inside an area, or a random hostile pick split over the members
+#                     in range - at the learned damage of the creature's spell
+#                     (characters.bot_enemy_spell_damage: the moving average of its
+#                     hits on players, before absorbs, per map difficulty), or the
+#                     spell's own estimate until a hit was seen; halved while a party
+#                     bot has an interrupt ready for an interruptible cast. The loss
+#                     term is max(damage rate x look-ahead, cast bars + predicted
+#                     casts + swings due) minus the heal rate, and the rate leaves out
+#                     the window's opening hit. Feeds the `target_incoming_pct(ms)`
+#                     gate, the `incoming_pct(ms)` party_members field and the
+#                     Combat.heal.cast event's loss and `predicted` fields.
+#                     0 = the projection without predicted casts (window net rate,
+#                     cast bars and swings added together).
+#        Default:     1
+
+Bot.Heal.IncomingPredict = 1
+
+#
+#    Bot.Timeline.Enable
+#        Description: The party enemy ability timeline (item 1033): one list per party
+#                     (a solo bot is its own party) of every enemy ability the party
+#                     will take - cast bars, casts a SmartAI timer or a boss script
+#                     will start, and melee swing streams - built once per refresh
+#                     period and read by the incoming-damage gate, the projected-health
+#                     heal pick and the survival projection. 0 = item 995's per-reader
+#                     computation, no Combat.timeline.* events, no `.bots timeline`
+#                     list.
+#        Default:     1
+
+Bot.Timeline.Enable = 1
+
+#
+#    Bot.Timeline.RefreshMs
+#        Description: The longest a built timeline list is served (milliseconds): while
+#                     any party member is in combat, each bot's update rebuilds the
+#                     party's list once it is older than this; every reader in a
+#                     period sees the same list.
+#        Default:     200
+
+Bot.Timeline.RefreshMs = 200
+
+#
+#    Bot.Timeline.HorizonMs
+#        Description: The survival projection's horizon (milliseconds): each member's
+#                     health now, walked in time order against the timeline damage at
+#                     each hit's landing time and the healing the party delivers
+#                     (healers' casts in progress, hot ticks and shields already on the
+#                     member, and the measured healing rate) up to this long ahead.
+#        Default:     6000
+
+Bot.Timeline.HorizonMs = 6000
+
+#
+#    Bot.Timeline.HealWindowMs
+#        Description: The window (milliseconds) of the measured healing: the effective
+#                     heals (overheal excluded) a party healer did a member in the last
+#                     window, divided by the window, count at that rate for the rest of
+#                     the horizon after the casts, hots and shields. A healer that is
+#                     dead, out of Bot.Heal.Range, out of line of sight or under 10%
+#                     mana counts zero for the casts and the measured part.
+#        Default:     5000
+
+Bot.Timeline.HealWindowMs = 5000
+
+#
+#    Bot.Timeline.DeadlyFloorPct
+#        Description: A member is deadly when its projection's lowest point within the
+#                     horizon is below this percent
+#                     of its max health; the entry whose hit first takes the projection
+#                     below it is deadly for that member.
+#        Default:     10
+
+Bot.Timeline.DeadlyFloorPct = 10
+
+#
+#    Bot.Timeline.PeriodicCounting
+#        Description: 1 = an entry's damage counts its periodic ticks, triggered-spell
+#                     hits and multi-hit casts, the share landing within the asked
+#                     window (the learned total per cast, else the SpellInfo estimate).
+#                     0 = direct hits only, as item 995's terms.
+#        Default:     1
+
+Bot.Timeline.PeriodicCounting = 1
+
+#
+#    Bot.Heal.LeadMs.Absorb
+#    Bot.Heal.LeadMs.External
+#    Bot.Heal.LeadMs.Heal
+#        Description: The look-ahead (milliseconds) of one heal action type for the
+#                     `target_incoming_pct(lead_absorb|lead_external|lead_heal)`
+#                     gate: an absorb shield before a predicted hit, a damage-
+#                     reduction external before a spike, a cast-time heal.
+#        Default:     2500, 4000, 2000
+
+Bot.Heal.LeadMs.Absorb = 2500
+Bot.Heal.LeadMs.External = 4000
+Bot.Heal.LeadMs.Heal = 2000
+
+#
+#    Bot.Heal.SwapEnabled
+#        Description: Enable the healer's mid-cast swap policy (roadmap item 232).
+#                     A healer committed to a cast-time heal on one party member
+#                     cancels it when a second member has fallen far enough below
+#                     that one *and* the rotation's next heal for that member is an
+#                     instant cast - one that is ready, or one whose own global
+#                     cooldown ends before the in-flight cast would have landed
+#                     (every instant heal shares the cast's cooldown category, so
+#                     without that clause no instant rule of a shipped rotation is
+#                     ever available mid-cast: a 2.0 s cast leaves 0.5 s of room, a
+#                     1.5 s one none) - then re-aims on the next rotation tick
+#                     instead of finishing a heal the party no longer needs. A cast
+#                     is never traded for another cast-time heal, never cancelled
+#                     with less than Bot.Heal.SwapFloorMs of it left, never
+#                     cancelled twice for one cast instance and never cancelled
+#                     twice inside Bot.Heal.SwapIntervalMs; the emergency member
+#                     must be at least Bot.Heal.SwapDeltaPct below the member the
+#                     cast is aimed at and must not already have a heal in flight
+#                     on it. Shipped off until the policy has been A/B'd - the
+#                     three bounds below are the A/B's knobs.
+#        Default:     0 - (Disabled)
+
+Bot.Heal.SwapEnabled = 0
+
+#
+#    Bot.Heal.SwapFloorMs
+#        Description: How much of the in-flight cast must still be left (in
+#                     milliseconds) before the swap may abandon it. A cast about
+#                     to land is never cancelled: the heal it is carrying would
+#                     otherwise be traded for one that has not started.
+#        Default:     1000
+
+Bot.Heal.SwapFloorMs = 1000
+
+#
+#    Bot.Heal.SwapDeltaPct
+#        Description: How far (in percentage points) below the member the
+#                     in-flight heal is aimed at the emergency member must be for
+#                     the swap to fire. 30 means "a member that is 30 points
+#                     worse off", not "30% of its health".
+#        Default:     30
+
+Bot.Heal.SwapDeltaPct = 30
+
+#
+#    Bot.Heal.SwapIntervalMs
+#        Description: The minimum time (in milliseconds) between two swap cancels
+#                     by the same healer, so cancels can never chain into a
+#                     stutter of abandoned casts.
+#        Default:     1500
+
+Bot.Heal.SwapIntervalMs = 1500
+
+#
+#    Bot.Resurrect.Enabled
+#        Description: Enable the party-resurrection assistant (roadmap item 247):
+#                     a bot inside an instance party raises a dead groupmate with a
+#                     resurrection it has *learned* - the spells whose effects are
+#                     the core's two answerable ones (`SPELL_EFFECT_RESURRECT`,
+#                     `SPELL_EFFECT_RESURRECT_WITH_AURA`), split by the spell's own
+#                     Not-In-Combat flag into the class's out-of-combat
+#                     resurrection and its battle res. In combat only the battle
+#                     res is considered; the encounter's own single
+#                     combat-resurrection charge *is* the "one battle res per
+#                     encounter" the game grants, and it is spent when the dead
+#                     member accepts. The raised member answers the request itself
+#                     (there is no client to), so it stands up where its
+#                     resurrecter stands - in place in the dungeon, never at the
+#                     entrance. The dungeon death rule's own release-vs-wait
+#                     decision reads the *same* per-member scan (roadmap item 251),
+#                     so a corpse waits only when a member that carries a
+#                     resurrection is alive and in reach; only a socket-less bot is
+#                     taught its class's ability by this switch, never a human
+#                     member. 0 disables the assistant.
+#        Default:     1 - (Enabled)
+
+Bot.Resurrect.Enabled = 1
+
+#
+#    Bot.Resurrect.Range
+#        Description: The fallback resurrect reach (in yards), for a bot that
+#                     knows no resurrection. A bot's own reach is the longest
+#                     range (after its range modifiers) of the resurrections it
+#                     would cast: the battle res in combat, the class
+#                     resurrection or the battle res out of combat. The cast
+#                     re-checks the real range. A bot does not walk to a corpse.
+#        Default:     30.0
+
+Bot.Resurrect.Range = 30.0
+
+#
+#    Bot.Questing.Enabled
+#        Description: Enable the bot questing controller (BotGoal: questing).
+#                     A questing bot walks a server-side quest route: accept a
+#                     quest from an NPC, kill the required creatures, turn it
+#                     in, then continue to the next step. When grouped, the
+#                     follow behaviour above takes precedence while the human
+#                     leader is present. 0 disables the controller entirely.
+#        Default:     1 - (Enabled)
+
+Bot.Questing.Enabled = 1
+
+#
+#    Bot.Questing.GuideSource
+#        Description: The compiled guide source a questing bot is offered at
+#                     route selection (bot_guide_map.source). A route loaded
+#                     by key (a chain successor, a stored cursor) keeps its own
+#                     source: a bot resumes its stored guide whatever the
+#                     setting, and selects from its source after that route.
+#                     Read at startup.
+#                     zygor - Zygor guides only.
+#                     rxp   - RestedXP guides only (no Zygor Chromie Time guide).
+#                     mixed - by the bot's low guid: even zygor, odd rxp.
+#        Default:     zygor
+
+Bot.Questing.GuideSource = mixed
+
+#
+#    Bot.Questing.StepTimeout
+#        Description: Per-step watchdog (in seconds) for a generic step (goto,
+#                     accept, talk, ...). A step that has not advanced in this
+#                     long is skipped so one bad step cannot stall the route.
+#        Default:     30
+
+Bot.Questing.StepTimeout = 30
+
+#
+#    Bot.Questing.KillTimeout
+#        Description: Watchdog (in seconds) for kill/mob/collect steps, which
+#                     need to travel to and fight several creatures.
+#        Default:     240
+
+Bot.Questing.KillTimeout = 240
+
+#
+#    Bot.Questing.ObjectiveTimeout
+#        Description: Watchdog (in seconds) for multi-target `objective`/`complete`
+#                     steps (e.g. extinguishing 8 vineyard fires), which need to
+#                     travel between targets.
+#        Default:     180
+
+Bot.Questing.ObjectiveTimeout = 180
+
+#
+#    Bot.Questing.TurnInTimeout
+#        Description: Watchdog (in seconds) for a step that has to walk to an
+#                     NPC: a ready turn-in, and an `accept` (a distant giver
+#                     used to time out after StepTimeout and be skipped, so the
+#                     quest was never taken).
+#        Default:     180
+
+Bot.Questing.TurnInTimeout = 180
+
+#
+#    Bot.Questing.TurnInRetry
+#        Description: Watchdog (in seconds) for a turn-in whose objectives are
+#                     still pending. There is nothing to do at the giver, so the
+#                     bot rewinds to the quest's objective step after this long
+#                     and tries again, instead of idling for TurnInTimeout.
+#        Default:     10
+
+Bot.Questing.TurnInRetry = 10
+
+#
+#    Bot.Questing.TravelTimeout
+#        Description: Watchdog (in seconds) for the *walk* of a step whose action
+#                     walks to a target and then interacts with it (objective,
+#                     complete, click, use, cast, talk, target). The step's own
+#                     watchdog above bounds the interaction, this bounds the
+#                     walk - a step used to spend one budget on both, so an
+#                     objective 1 200 yd away was recorded as uncreditable when
+#                     its Click budget ran out 119 yd short of the target (quest
+#                     26736's Kurzen Cage). A walker covers ~7 yd/s, so 900 s is
+#                     ~6 300 yd of path; the longest legitimate guide walk measured
+#                     is 1 868 yd (the Cape of Stranglethorn vision chain's walk to
+#                     the Zul'Gurub area, 279 899 ms live - a leg whose real step is
+#                     an `|invehicle` scene the compiler does not carry yet), and 900
+#                     covers it with ~3x margin. The price of the raise is the
+#                     give-up delay: a walk that is genuinely stuck (a target behind
+#                     geometry) burns 900 s before the step is abandoned and recorded
+#                     as `objective_unreachable`. Kill/mob/collect steps (approach
+#                     + fight + loot) and accept/turn-in steps (their walk already is
+#                     the travel budget) keep their single budget and never read this.
+#        Default:     900
+
+Bot.Questing.TravelTimeout = 900
+
+#
+#    Bot.Questing.Debug
+#        Description: Explain, once per step and reason, why a guide step cannot
+#                     proceed (which quest-giver check failed, every gate that
+#                     rejects an `accept` - level, race, prerequisite, condition,
+#                     ... -, whether a kill target is one of the quest's
+#                     objectives, how far an objective has progressed, the
+#                     drop-source hunt of an item objective, ...). A stuck step is
+#                     otherwise silent until the watchdog skips it. Diagnostic
+#                     only. The rejected-accept gate list also triggers the core's
+#                     own failure path, whose precise reasons are logged to the
+#                     `misc` logger (set Logger.misc to 2 for the extra detail).
+#        Default:     0 - (Disabled)
+
+Bot.Questing.Debug = 0
+
+#
+#    Bot.Questing.LogProblems
+#        Description: Record the structural quest defects a bot hits in the
+#                     `characters.bot_problematic_quests` triage ledger - one row
+#                     per distinct defect (quest, reason, race/class, guide step,
+#                     occurrences, first/last seen) instead of one per occurrence,
+#                     so the table doubles as the work list for questing fixes.
+#                     The first sighting of a defect is logged to the error log,
+#                     a repeat only counts up. Correct skips (a class/race variant
+#                     of a flattened guide step, content that is already rewarded)
+#                     are never recorded, which is what keeps the list useful.
+#                     0 keeps the first-sighting error lines but turns the
+#                     persistence off, for a noisy investigation.
+#        Default:     1 - (Enabled)
+
+Bot.Questing.LogProblems = 1
+
+#
+#    Bot.Questing.AbandonUnwantedQuests
+#        Description: Roadmap items 125 and 151. A bot whose quest log fills up is
+#                     refused by *every* accept at the core's last gate
+#                     (`Player::CanAddQuest` -> `SatisfyQuestLog`, over
+#                     `MAX_QUEST_LOG_SIZE` = 35 slots), so the route stalls at a
+#                     giver it can walk to and cannot use.
+#                     Two sweeps hand the slots back, both guarded so nothing the
+#                     route still needs is ever dropped:
+#                       1. the quests the route pass has *given up on*
+#                          (`State::GivenUpQuests`: the controller skips their steps
+#                          but left them on the log) are always abandoned, whatever
+#                          this setting says;
+#                       2. with this setting on, the quests the route can no
+#                          longer use at all - absent from every step of its
+#                          guide, so no accept, no objective step for a rewind and
+#                          no turn-in (`RewindToUnfinishedQuest` scans the whole
+#                          step list) can reach them - are dropped
+#                          lowest-credited-objectives first (lowest quest id on a
+#                          tie). This is the live shape: a bot's slots are mostly
+#                          held by quests an *earlier* guide's give-up left
+#                          behind, whose defect rows the ledger already holds.
+#                          Sweep 2 runs on the bot's own clock, ten seconds apart,
+#                          and drops *all* of its candidates at once (roadmap item
+#                          151) - not only while an accept is being refused and
+#                          not one slot per accept, which is what let a fleet
+#                          holding ~500 such rows give back three of them in
+#                          twenty minutes. It records nothing in the ledger:
+#                          nothing is blocked, so there is no defect to write; the
+#                          `quest_log_full` row belongs to an accept that cannot be
+#                          made and is what sweep 2's accept-time form records.
+#                     Never dropped, either way: a quest a remaining step of the
+#                     route names (unless this pass has already given up on it -
+#                     the walk skips every one of its steps as a unit, so the slot
+#                     is dead weight), the quest the current step is working on, a
+#                     quest whose state a wanted successor is judged by
+#                     (`PrevQuestID` / `DependentPreviousQuests` / its own
+#                     `NextQuestID`), and one the core's own gate keeps
+#                     (`QUEST_FLAGS_EX_NO_ABANDON_ONCE_BEGUN` with an objective
+#                     complete). Each decision is one INFO line naming the quest
+#                     and the reason; if nothing is droppable at an accept, the
+#                     accept is skipped with the `quest_log_full` row instead of
+#                     standing at the giver for the whole interaction budget.
+#                     0 leaves only the give-up sweep of (1): the dead weight then
+#                     stays on the log, and a log legitimately full of quests the
+#                     route still wants is skipped, not emptied by policy.
+#        Default:     1 - (Enabled)
+
+Bot.Questing.AbandonUnwantedQuests = 1
+
+#
+#    Bot.Questing.MaxTargetLevelDelta
+#        Description: How many levels above the bot a kill/collect/objective
+#                     step's *target creatures* may resolve to and still be
+#                     fought. The level compared is the one the core will use for
+#                     this bot - `Creature::GetLevelForTarget`: the target's
+#                     content-tuning band (the client's `ContentTuning` DB2,
+#                     resolved through this bot's own Chromie Time flags) clamped
+#                     into the bot's level. A band the bot sits inside resolves to
+#                     its own level (the core scales that spawn to the viewer), so
+#                     a zone-wide 10..30 band does not make every one of its
+#                     level-30-created spawns "above" a level-15 bot; only a band
+#                     that *starts* above the bot does. A step whose target is
+#                     above the bot by more than this delta is not walked into:
+#                     the bot grinds band mobs near the step until the target is
+#                     within the delta, and the same step resumes (item 775; the
+#                     ledger records `step_target_too_high` and the grind's own
+#                     `level_grind` row - see Bot.Questing.GrindRadius).
+#        Default:     3
+
+Bot.Questing.MaxTargetLevelDelta = 3
+
+#
+#    Bot.Questing.GrindRadius
+#        Description: Roadmap item 775. A Zygor `|ding N` level gate the bot is
+#                     below, or a step whose target is above it by more than
+#                     Bot.Questing.MaxTargetLevelDelta, is met by grinding: the bot
+#                     kills creatures that give it XP and are at most its own level
+#                     within this many yards of the step's point (of where the bot
+#                     stood, for a step without one), then continues the same step.
+#                     Every grind writes a `level_grind` ledger row (start -> end
+#                     level, minutes, the gate), so how often bots grind is
+#                     countable. No killable mob within this radius for 60 s stops
+#                     the bot (`level_grind_failed`, `bot_stopped`).
+#        Default:     100
+
+Bot.Questing.GrindRadius = 100
+
+#
+#    Bot.Questing.GrindBudget
+#        Description: Roadmap item 775. The minutes one level grind may take (see
+#                     Bot.Questing.GrindRadius). A grind that has not reached its
+#                     gate within it stops the bot (`level_grind_failed`): the relog
+#                     retry first, then the `bot_stopped` row.
+#        Default:     30
+
+Bot.Questing.GrindBudget = 30
+
+#
+#    Bot.Questing.StickyKillRadius
+#        Description: Zygor's `stickystart "L"` kill list (bot_guide_step.sticky_orders). While a
+#                     bot works a step inside an open sticky window, it kills a live, attackable
+#                     creature of the window's kill steps within this many yards of navmesh walk
+#                     (a complete path; the straight line only pre-filters), while that step's
+#                     quest objective is still open, then resumes the step. 0 turns it off.
+#        Default:     30
+
+Bot.Questing.StickyKillRadius = 30
+
+#
+#    Bot.Questing.SceneHoldSeconds
+#        Description: The cap, in seconds, on a scripted-event step's hold when the guide row carries no
+#                     data-derived hold (bot_guide_step.event_hold_ms NULL), and on a quest-item scene of an
+#                     older import without event columns. A known hold ends at its end signal or at
+#                     event_hold_ms + max(10 s, hold/5); a bot still seated past that gets this cap on top.
+#        Default:     120
+
+Bot.Questing.SceneHoldSeconds = 120
+
+#
+#    Bot.Questing.TargetSnapYd
+#        Description: A guide step that names its target (an accept/turn-in step's quest giver or
+#                     ender creature or gameobject, a talk/kill step's npc) and whose point lies
+#                     within this many yards (horizontally) of a spawn of that target travels to
+#                     the spawn's position, not to the point's probed floor: a turn-in object inside
+#                     a cave under the point's hilltop is reached. Applies when the step's UiMap
+#                     floor rule finds no match. 0 disables the snap. Cached per step.
+#        Default:     15
+
+Bot.Questing.TargetSnapYd = 15
+
+#
+#    Bot.Quest.HuntPoints
+#        Description: A bound kill/collect group whose targets are all dead near its current point
+#                     walks to its next hunt point (the group's guide points plus the compiler's
+#                     bot_guide_step_point rows, nearest unvisited first) instead of waiting there
+#                     for a respawn; the respawn wait starts once every point was found empty.
+#                     0 keeps the single-point wait at the row's own point.
+#        Default:     1
+
+Bot.Quest.HuntPoints = 1
+
+#
+#    Bot.Retreat.Enabled
+#        Description: Roadmap item 106. Enable the pack retreat: a questing bot
+#                     whose fight is going badly abandons it - it walks out of
+#                     the mobs, holds out of combat until it has recovered, and
+#                     the step re-approaches on its own. This is what keeps the
+#                     live `step_kills_bot` rows (a bot losing to *correctly
+#                     scaled* content: the core scales every target to the bot's
+#                     own level, so the level is not the problem - the camp
+#                     around the target is) from needing the death counter at
+#                     all. 0 disables the retreat and leaves the old behaviour
+#                     (trade blows until the bot dies or wins).
+#        Default:     1 - (Enabled)
+
+Bot.Retreat.Enabled = 1
+
+#
+#    Bot.Retreat.FloorPct
+#        Description: The bot's health (in percent) at or below which a fight it
+#                     is being hit in is abandoned whatever the projection says
+#                     (roadmap item 810). 0 disables the floor and leaves only
+#                     the projection.
+#        Default:     20
+
+Bot.Retreat.FloorPct = 20
+
+#
+#    Bot.Retreat.Margin
+#        Description: The projection's safety factor: a fight is abandoned when
+#                     the bot's time to die x this is shorter than its time to
+#                     kill every attacker (time to die = health / net damage
+#                     taken per second, time to kill = the attackers' health /
+#                     damage dealt per second). How many attackers there are is
+#                     not itself a reason.
+#        Default:     1.25
+
+Bot.Retreat.Margin = 1.25
+
+#
+#    Bot.Retreat.HorizonMs
+#        Description: The projection only breaks a fight off when the bot's time
+#                     to die is inside this horizon (ms): a fight it outlasts
+#                     longer is not lost yet, whatever the kill rate reads (a
+#                     ranged opener or a walk shows no damage for a while).
+#        Default:     20000
+
+Bot.Retreat.HorizonMs = 20000
+
+#
+#    Bot.Retreat.CooldownMs
+#        Description: After a retreat whose budget ran out with the fight still
+#                     on the bot, how long (ms) it fights before it may break
+#                     off again.
+#        Default:     10000
+
+Bot.Retreat.CooldownMs = 10000
+
+#
+#    Bot.Retreat.WindowMs
+#        Description: The window (ms) the projection's damage rates are measured
+#                     over.
+#        Default:     5000
+
+Bot.Retreat.WindowMs = 5000
+
+#
+#    Bot.Retreat.MinSampleMs
+#        Description: How much of the fight (ms) must have been sampled before
+#                     the projection is believed; until then only the floor can
+#                     end a fight.
+#        Default:     3000
+
+Bot.Retreat.MinSampleMs = 3000
+
+#
+#    Bot.Retreat.FinishPct
+#        Description: A victim at or below this health (in percent) is finished
+#                     instead of abandoned: a fight the bot is winning is not
+#                     walked away from, whatever the bot's own health is. 0
+#                     disables it (any bad fight is abandoned).
+#        Default:     25
+
+Bot.Retreat.FinishPct = 25
+
+#
+#    Bot.Retreat.Distance
+#        Description: How far (in yards) from the attackers' centre the bot walks
+#                     to break contact. The walk is re-aimed along the same
+#                     direction while the mobs keep chasing, so this is the gap
+#                     the bot keeps opening, not a destination it has to reach.
+#        Default:     40.0
+
+Bot.Retreat.Distance = 40.0
+
+#
+#    Bot.Retreat.RecoverPct
+#        Description: The health (in percent) the bot waits to be back at, out of
+#                     combat, before it returns to the step - the regroup. The
+#                     wait is bounded by Bot.Retreat.MaxMs.
+#        Default:     80
+
+Bot.Retreat.RecoverPct = 80
+
+#
+#    Bot.Retreat.MaxMs
+#        Description: How long (in milliseconds) one retreat may take, walk and
+#                     regroup together. When it is spent the step runs again
+#                     whatever the bot's health is, so the break-off can never
+#                     pin the bot out of its route. 0 removes the bound.
+#        Default:     20000
+
+Bot.Retreat.MaxMs = 20000
+#
+#    Bot.Retreat.SafeRadius
+#        Description: How far (in yards) a retreat destination must be from every
+#                     creature that was on the bot before the retreat will settle
+#                     there. The log line names it when no such place is found.
+#        Default:     30.0
+
+Bot.Retreat.SafeRadius = 30.0
+
+#
+#    Bot.Retreat.ProgressYd
+#        Description: How much closer (in yards) the bot must get to its retreat
+#                     destination between ticks to count as making progress; below
+#                     it the retreat re-chooses its line instead of resuming a
+#                     blocked one.
+#        Default:     2.0
+
+Bot.Retreat.ProgressYd = 2.0
+
+#
+# Target layer (roadmap item 810)
+#
+#    The one owner of what a questing bot attacks: each tick it classifies the bot's situation
+#    (travelling, objective_area, grinding) and plays the target block its strategy maps that
+#    situation to (contrib/bots/rotations/_targeting/, `characters.bot_target_strategies`). These
+#    keys are the geometry its candidate sets and its situation test read.
+#
+
+#
+#    Bot.Target.MaxLevelAbove
+#        Description: How many levels above the bot a creature may be and still
+#                     count as in its way (the in_the_way set). Grey and
+#                     no-experience creatures never count.
+#        Default:     3
+
+Bot.Target.MaxLevelAbove = 3
+
+#
+#    Bot.Target.AggroMargin
+#        Description: Yards added to a creature's own aggro range: a creature
+#                     that close to the bot is in its way.
+#        Default:     10
+
+Bot.Target.AggroMargin = 10
+
+#
+#    Bot.Target.AggroCap
+#        Description: The most yards a creature may stand from the bot and still
+#                     count as in its way by reach (the corridor below is
+#                     separate).
+#        Default:     30
+
+Bot.Target.AggroCap = 30
+
+#
+#    Bot.Target.CorridorLength
+#        Description: How far (yd) ahead along the bot's walk the approach
+#                     corridor reaches: a creature on it is in the way.
+#        Default:     35
+
+Bot.Target.CorridorLength = 35
+
+#
+#    Bot.Target.CorridorHalfWidth
+#        Description: The approach corridor's half width (yd).
+#        Default:     10
+
+Bot.Target.CorridorHalfWidth = 10
+
+#
+#    Bot.Target.UnreachableMs
+#        Description: A creature the target layer engaged that the bot neither hits (it is not
+#                     attacking the bot, and the bot is not in its reach with sight of it) nor
+#                     closes on (its navmesh walk distance does not shrink by a yard; a creature
+#                     no complete path reaches never does) for this many milliseconds is excluded
+#                     for that bot until its guide step changes: one `Combat.target.unreachable`
+#                     event, and the creature is no candidate in the layer's objective and
+#                     in-the-way sets. The clock follows the creature across yields; a new pick
+#                     or the creature's death resets it. Creatures attacking the bot are never
+#                     excluded.
+#        Default:     8000
+
+Bot.Target.UnreachableMs = 8000
+
+#
+#    Bot.Target.PackRadius
+#        Description: Yards around a candidate in which other hostiles count as
+#                     its pack (the `pack` element fact `edge` ranks by).
+#        Default:     10
+
+Bot.Target.PackRadius = 10
+
+#
+#    Bot.Target.EdgeWindow
+#        Description: `edge` ranks the candidates within this many yards of the
+#                     nearest one by their pack, so a camp is peeled from its
+#                     edge.
+#        Default:     15
+
+Bot.Target.EdgeWindow = 15
+
+#
+#    Bot.Target.CaughtMs
+#        Description: Travelling: how long (ms) an attacker must stay on the bot
+#                     (in melee or shooting from range) before it has caught it
+#                     and is fought (a dazed, rooted or out-paced bot is caught
+#                     at once).
+#        Default:     6000
+
+Bot.Target.CaughtMs = 6000
+
+#
+#    Bot.Target.SwitchYd
+#        Description: The pick is kept while it is valid (alive, fightable, not
+#                     excluded, and still an objective or sticky kill of the step,
+#                     an attacker, the party's fight or the bot's victim),
+#                     wherever it stands, unless an earlier rule wants another
+#                     one or another candidate is this many yards nearer than it
+#                     by navmesh walk distance. A pick the bot cannot close on
+#                     ends by Bot.Target.UnreachableMs.
+#        Default:     10
+
+Bot.Target.SwitchYd = 10
+
+#
+#    Bot.Target.IdleDecisionMs
+#        Description: With nothing on the bot and nothing picked, how often (ms)
+#                     the world scans are repeated.
+#        Default:     750
+
+Bot.Target.IdleDecisionMs = 750
+
+#
+#    Bot.Target.Area.PointWeight
+#        Description: The objective-area score's weight on the hunt point's
+#                     proximity (1 at the point, 0 at Bot.Target.Area.PointRange).
+#        Default:     0.7
+
+Bot.Target.Area.PointWeight = 0.7
+
+#
+#    Bot.Target.Area.ViewWeight
+#        Description: The score's weight on a live objective creature being in
+#                     view (within Bot.Target.Area.ViewRange).
+#        Default:     0.3
+
+Bot.Target.Area.ViewWeight = 0.3
+
+#
+#    Bot.Target.Area.PointRange
+#        Description: Yards from the hunt point at which its proximity reaches 0.
+#        Default:     120
+
+Bot.Target.Area.PointRange = 120
+
+#
+#    Bot.Target.Area.ViewRange
+#        Description: Yards within which an objective creature counts as in view.
+#        Default:     60
+
+Bot.Target.Area.ViewRange = 60
+
+#
+#    Bot.Target.Area.Enter
+#        Description: The score at which a bot on an objective step enters the
+#                     objective area.
+#        Default:     0.6
+
+Bot.Target.Area.Enter = 0.6
+
+#
+#    Bot.Target.Area.Exit
+#        Description: The score below which it leaves it again (below Enter, so
+#                     the edge does not flap).
+#        Default:     0.35
+
+Bot.Target.Area.Exit = 0.35
+
+#
+#    Bot.Target.Area.DwellMs
+#        Description: The least time (ms) in one situation before the score can
+#                     change it (a new step is classified at once).
+#        Default:     10000
+
+Bot.Target.Area.DwellMs = 10000
+
+#
+#    Bot.Target.Leave.ClearYd
+#        Description: grab_and_go's leaving phase ends (`clear`) once the bot is
+#                     this many yards from the grab point with no attacker in
+#                     melee of it.
+#        Default:     40
+
+Bot.Target.Leave.ClearYd = 40
+
+#
+#    Bot.Target.Leave.FightBackMs
+#        Description: A leaving bot that an attacker has stayed in melee of this
+#                     long (ms), with no escape aura on it, fights back
+#                     (`fight_back`).
+#        Default:     8000
+
+Bot.Target.Leave.FightBackMs = 8000
+
+#
+#    Bot.Target.Grab.MaxBreakOffs
+#        Description: Break-offs on one grab_and_go step (an attacker above
+#                     Bot.Target.MaxLevelAbove, or a non-objective elite while
+#                     solo) before the step goes down the step-failure path.
+#        Default:     2
+
+Bot.Target.Grab.MaxBreakOffs = 2
+
+#
+#    Bot.Approach.PlanRangeYd
+#        Description: Yards from a click/use/cast/vehicle step's action point
+#                     within which the approach lane planner plans the way in
+#                     (half as far again once an approach is under way).
+#        Default:     150
+
+Bot.Approach.PlanRangeYd = 150
+
+#
+#    Bot.Approach.EntryLeadYd
+#        Description: The approach situation starts this many yards before the
+#                     planned lane first enters a hostile creature's aggro
+#                     reach; a lane that enters none plays the step's own
+#                     situation.
+#        Default:     25
+
+Bot.Approach.EntryLeadYd = 25
+
+#
+#    Bot.Approach.LaneRefreshMs
+#        Description: Milliseconds between two lane plans (none during a fight).
+#        Default:     1000
+
+Bot.Approach.LaneRefreshMs = 1000
+
+#
+#    Bot.Approach.HoldLookaheadYd
+#        Description: Yards short of a blocked lane's block at which the bot
+#                     holds (approach_hold).
+#        Default:     10
+
+Bot.Approach.HoldLookaheadYd = 10
+
+#
+#    Bot.Approach.HoldMarginYd
+#        Description: Yards added to an avoid creature's aggro reach (an elite
+#                     while solo, a creature above Bot.Target.MaxLevelAbove, a
+#                     boss, a pack) when testing whether it covers a lane, a
+#                     vehicle or the run to it.
+#        Default:     5
+
+Bot.Approach.HoldMarginYd = 5
+
+#
+#    Bot.Approach.PatrolMarginYd
+#        Description: Yards added on top of Bot.Approach.HoldMarginYd for an
+#                     avoid creature on a patrol (a waypoint path or random
+#                     movement).
+#        Default:     8
+
+Bot.Approach.PatrolMarginYd = 8
+
+#
+#    Bot.Approach.FightClearYd
+#        Description: Yards past the hold creature's reach (with
+#                     Bot.Approach.HoldMarginYd and, for a patrol,
+#                     Bot.Approach.PatrolMarginYd) that a bot held at an
+#                     approach and caught in a fight walks out to along the
+#                     lane it walked before it fights; a back-off under way
+#                     runs to that point before anything is engaged.
+#        Default:     3
+
+Bot.Approach.FightClearYd = 3
+
+#
+#    Bot.Approach.DetourMarginYd
+#        Description: Yards beyond a covering creature's aggro reach at which
+#                     the planner places a detour point beside it.
+#        Default:     8
+
+Bot.Approach.DetourMarginYd = 8
+
+#
+#    Bot.Approach.MaxDetours
+#        Description: Detour lanes the approach planner paths per plan (each
+#                     two navmesh path queries): the kept detour first, then
+#                     around the cheapest direct lane's nearest covering
+#                     creatures. 0 plans direct lanes only.
+#        Default:     8
+
+Bot.Approach.MaxDetours = 8
+
+#
+#    Bot.Approach.PullCostYd
+#        Description: Lane cost, in yards, of each pullable creature whose aggro
+#                     reach covers the lane.
+#        Default:     30
+
+Bot.Approach.PullCostYd = 30
+
+#
+#    Bot.Approach.SwitchCostYd
+#        Description: Lane cost bonus, in yards, that keeps the lane being
+#                     walked as the pick unless another is cheaper by more.
+#        Default:     25
+
+Bot.Approach.SwitchCostYd = 25
+
+#
+#    Bot.Approach.PullAheadYd
+#        Description: Only pullable creatures within this many yards along the
+#                     lane are pulled; the lane is cleared as it is walked.
+#        Default:     40
+
+Bot.Approach.PullAheadYd = 40
+
+#
+#    Bot.Approach.PackRadiusYd
+#        Description: Yards around a pullable creature in which other hostile
+#                     creatures count as its neighbours.
+#        Default:     9
+
+Bot.Approach.PackRadiusYd = 9
+
+#
+#    Bot.Approach.MaxPackNeighbours
+#        Description: A creature with more neighbours than this is a pack: it
+#                     blocks the lane instead of being pulled.
+#        Default:     1
+
+Bot.Approach.MaxPackNeighbours = 1
+
+#
+#    Bot.Approach.PackWaitMs
+#        Description: Milliseconds the bot holds at a pack that blocks every
+#                     lane before it pulls the pack from its edge, rested.
+#        Default:     30000
+
+Bot.Approach.PackWaitMs = 30000
+
+#
+#    Bot.Approach.HoldMaxMs
+#        Description: Milliseconds the bot holds at an elite or level block
+#                     before it goes through (0 = no limit).
+#        Default:     120000
+
+Bot.Approach.HoldMaxMs = 120000
+
+#
+#    Bot.Approach.RunForVehicleYd
+#        Description: Caught short of the step's vehicle, the bot runs for it
+#                     when it is this close and nearer than the way back, and no
+#                     avoid creature's reach covers it or the run.
+#        Default:     40
+
+Bot.Approach.RunForVehicleYd = 40
+
+#
+#    Bot.Approach.ActReachYd
+#        Description: The bot is at the action point within this many yards of
+#                     it in 3D, with a walk on the navmesh of at most twice as
+#                     much.
+#        Default:     5.5
+
+Bot.Approach.ActReachYd = 5.5
+
+#
+#    Bot.Approach.LeaveClearYd
+#        Description: Leaving by the lane it came in, the bot walks back until
+#                     no hostile creature's aggro reach plus this many yards
+#                     covers it.
+#        Default:     3
+
+Bot.Approach.LeaveClearYd = 3
+
+#
+#    Bot.Approach.LeaveMaxMs
+#        Description: Milliseconds after which leaving by the same lane gives up
+#                     and the step's own walk takes over (0 = no limit).
+#        Default:     60000
+
+Bot.Approach.LeaveMaxMs = 60000
+
+#
+#    Bot.Loot.Enabled
+#        Description: Enable corpse looting for a questing bot (money, items
+#                     and quest credit). 0 disables looting entirely.
+#        Default:     1 - (Enabled)
+
+Bot.Loot.Enabled = 1
+
+#
+#    Bot.Loot.Money
+#        Description: Also loot the money on a corpse, not just the items.
+#        Default:     1 - (Enabled)
+
+Bot.Loot.Money = 1
+
+#
+#    Bot.Loot.Area
+#        Description: Loot the corpses a questing bot's fights queued the way a
+#                     client's area loot does: in a lull the bot picks one spot
+#                     within 30 yd of as many queued corpses as it can, walks
+#                     there in at most one leg and loots every queued corpse in
+#                     reach in one pass (Loot.EnableAELoot = 0 caps a pass at one
+#                     corpse). A corpse that holds an item one of its quests
+#                     needs is looted at once when it is in reach. 0 loots one
+#                     corpse per tick, nearest first, walking to each.
+#        Default:     1 - (Enabled)
+
+Bot.Loot.Area = 1
+
+#
+#    Bot.Loot.DiscardJunk
+#        Description: A bot does not loot, and destroys when its bags are full, an
+#                     item it can neither sell, use nor quest with: sell price 0,
+#                     not equippable, no use effect or start quest, not needed by
+#                     an active quest, below heirloom quality, and not a quest,
+#                     key, container, consumable, reagent, trade good, recipe,
+#                     gem, glyph or token item (a disenchant-only green, say).
+#                     Such an item stays on the corpse (`Items.loot.left
+#                     reason=junk`). Carried ones are destroyed
+#                     (`Items.bags.discarded`) when a loot item finds no room
+#                     (why bag_pressure) and when free slots drop to
+#                     Bot.Vendor.CriticalFreeSlots (why critical), ahead of the
+#                     critical vendor trip.
+#        Default:     1 - (Enabled)
+
+Bot.Loot.DiscardJunk = 1
+
+#
+#    Bot.AutoSell.Enabled
+#        Description: Simulate a vendor sale for a bot that has no vendor to
+#                     visit: everything it carries that the gear advisor would not
+#                     wear - not an upgrade for its slot, and not an upgrade it
+#                     will be able to wear at a higher level - is removed and its
+#                     vendor sell price is credited to the bot. Quest items, key
+#                     items, protected items, heirlooms and containers are never
+#                     sold, and worn equipment is never touched. 0 disables the
+#                     simulation, so the bot leaves loot it cannot carry on the
+#                     corpse instead. Real sales happen at vendors instead
+#                     (Bot.Vendor.*, the critical trip Bot.Vendor.Mount.*).
+#        Default:     0 - (Disabled)
+
+Bot.AutoSell.Enabled = 0
+
+#
+#    Bot.AutoSell.Interval
+#        Description: How often (seconds) the bot sweeps its bags and sells what
+#                     the gear advisor does not wear, so the money accumulates
+#                     instead of waiting for a full bag. 0 turns the sweep off and
+#                     keeps only the sale made when a loot needs the room.
+#        Default:     60 - (one sweep a minute)
+
+Bot.AutoSell.Interval = 0
+
+#
+#    Bot.AutoSell.MaxQuality
+#        Description: Fallback ceiling for the auto-sale when the gear advisor
+#                     cannot judge the bot (the `bot_gear*` tables are not
+#                     loaded, or the class/spec has no ruleset): only items of at
+#                     most this quality may be sold then. 0 = Poor (grey),
+#                     1 = Common (white), 2 = Uncommon (green), 3 = Rare (blue),
+#                     4 = Epic (purple). With advisor data loaded this ceiling is
+#                     not used - an item is sold because the advisor would never
+#                     wear it, not because of its quality.
+#        Default:     1 - (Common)
+
+Bot.AutoSell.MaxQuality = 1
+
+#
+#    Bot.Avoid.Hazards
+#        Description: Walk the bot out of harmful persistent area auras (dynamic
+#                     objects: burning ground, Flamestrike, Blizzard, ...) while
+#                     questing, instead of standing in them and dying. Positive
+#                     ground effects are ignored. 0 disables the avoidance.
+#        Default:     1 - (Enabled)
+
+Bot.Avoid.Hazards = 1
+
+#
+#    Bot.Avoid.CombatHazards
+#        Description: Walk an in-instance party member out of the same harmful
+#                     ground effects - and out of the front arc of a cone spell
+#                     an enemy is casting at it - while it is *fighting*, not
+#                     only while questing (roadmap item 139). A front arc is
+#                     left *sideways*, never by running, so the avoidance cannot
+#                     turn the bot into a kiter; the assist is only pre-empted
+#                     while the effect lasts, and its enemy is kept. Positive
+#                     ground effects and ally cones are ignored. 0 restores the
+#                     pre-139 behaviour (the bot stands in whatever is cast at
+#                     it) without disabling the questing half above.
+#        Default:     1 - (Enabled)
+
+Bot.Avoid.CombatHazards = 1
+
+#
+#    Bot.Travel.Executor.Enabled
+#        Description: Start a routed trip for a guide step on the bot's own map
+#                     (BotRouter plans it, the bot runs it hop by hop: walk and fly
+#                     legs, portals, flights, spellclicks, gossip, areatriggers,
+#                     spells and items). A walk or fly hop is ridden when the bot
+#                     is level 10, outdoors, in an area that allows ground mounts,
+#                     and the ride with its mount-up beats the walk. A guide on
+#                     another map is travelled to whatever this says. 0 leaves the
+#                     step's own walk to every same-map target.
+#        Default:     1 - (Enabled)
+
+Bot.Travel.Executor.Enabled = 1
+
+#
+#     Bot.Travel.Flight.Enabled
+#        Fly instead of riding (item 472). A level-10+ bot learns Skyriding Basics
+#        (376777, learn-only - no Vigor/Surge kit), prefers a flying-capable mount,
+#        and turns a mounted leg into a straight fly-spline: climb to the highest
+#        ground sampled along the line (every 25 yd) plus 40 yd, cruise, land on the
+#        target. Any sampled area without AllowFlyingMounts, or a blocked vmap line,
+#        refuses the flight and the bot rides on the ground. 0 = ground mount only.
+#        Default: 1
+#
+Bot.Travel.Flight.Enabled = 1
+
+#
+#     Bot.OmniumFolio.DefaultBuild
+#        A level-90 bot carries its spec's default Omnium Folio runes, one per Folio
+#        tier, learned as passives out of combat and re-applied after a spec change:
+#        the Core Rune and stat rune its spec uses in the Nek'zali raid finder
+#        reference kill, otherwise Rune of Unleashed Fire (Void-Touched Orbs for
+#        the healers and pet specs the reference does not show), Burning Haste;
+#        then Void-Tainted Shell, Lingering and Overload (Echoes for Devastation).
+#        A stage file's `runes` line sets a bot's runes exactly and this default
+#        no longer replaces them. 0 leaves runes alone.
+#        Default: 1
+#
+Bot.OmniumFolio.DefaultBuild = 1
+
+#
+#     Bot.Travel.Flight.MinDistance
+#        Shortest horizontal leg (yards) flown rather than ridden.
+#        Default: 150
+#
+Bot.Travel.Flight.MinDistance = 150
+
+#
+#     Bot.Travel.Flight.Speed
+#        Flight speed in yd/s (item 474): the velocity of the air leg's fly-spline
+#        (straight climb, cruise, landing). Skyriding-like by default, so bots fly
+#        as fast as players do.
+#        Default: 65
+#
+Bot.Travel.Flight.Speed = 65
+
+#
+#    Bot.Travel.Executor.WalkValidator
+#        Description: The server-side walk validator for bot spline legs (BotWalkValidator).
+#                     A ground leg is walked from the bot's position in sampled steps with
+#                     the player client's ground rules (step-up 1.0 yd, 50 deg slope, the
+#                     step-down probe, the leg's z on the walked ground, knee/head rays)
+#                     before it launches; a refused leg is a blocked bearing. Flying,
+#                     swimming, transport and vehicle legs are not judged. Read per leg.
+#        Default:     2 - (Enforce: a refused leg never launches)
+#                     1 - (Log only: Travel.steer.walk_reject events, the leg still launches)
+#                     0 - (Disabled)
+
+Bot.Travel.Executor.WalkValidator = 2
+
+#
+#    Bot.Travel.NavLink.Enabled
+#        Description: Cross an authored traversal link during a dungeon run (roadmap
+#                     item 367). A link (`characters.bot_nav_link`, rows authored
+#                     offline by dev-tools/nav-links) is a "from A you can just MOVE
+#                     to B" edge across a geometric split the navmesh cannot route.
+#                     The `verified = 1` rows load at worldserver start;
+#                     `.bots navlinks list|reload` shows them and re-loads the table
+#                     without a restart. A bot standing in a link mouth whose target
+#                     the pathfinder refuses (NOPATH/INCOMPLETE), or that has stopped
+#                     making progress there, takes a straight no-pathfind move to the
+#                     far mouth; the run's own march takes it back once it lands.
+#                     Instance runs only - no outdoor or questing consumer.
+#        Default:     1 - (Enabled)
+#                     0 - (Disabled: every probe is skipped and the march walks the
+#                          navmesh only)
+
+Bot.Travel.NavLink.Enabled = 1
+
+#
+#    Bot.Travel.NavLink.CooldownSeconds
+#        Description: After a bot takes a link it may not take the same link again for
+#                     this long (per bot, per link), so an oscillation back and forth
+#                     across the split is bounded while a run works the area.
+#        Default:     15
+
+Bot.Travel.NavLink.CooldownSeconds = 15
+
+#
+#    Bot.Rotation.Enabled
+#        Description: Execute the bot's class ability rotation in combat. The
+#                     rotation is the bot's strategy rotation in
+#                     `characters.bot_rotation_strategies` - DSL text, one rule per
+#                     line (`when <expr> -> <action>`), parsed once at startup
+#                     (roadmap item 267; the grammar is tools/voidspark-compiler's
+#                     dslcheck.py and the committed source is `contrib/bots/rotations/`,
+#                     compiled into the table by contrib/bots/rotation-dsl/compile_dsl.py).
+#                     That table is the engine's **only** rotation representation:
+#                     the retired `bot_rotation` / `bot_rotation_condition` rows
+#                     have no reader and no rows. 0 disables the rotation, leaving
+#                     bots on auto-attack only.
+#        Default:     1 - (Enabled)
+
+Bot.Rotation.Enabled = 1
+
+#
+#    Bot.Rotation.Strategy
+#        Description: The combat strategy a bot plays - one interface over its
+#                     rotation and the combat-policy rules (threat
+#                     discipline, the tank's peel chain, out-of-melee behaviour).
+#                     Both halves are SQL, cached at startup:
+#                     `characters.bot_rotation_strategies` carries one row per
+#                     (strategy, spec) whose `rotation` column is the compiled DSL,
+#                     plus one `spec_id = 0` row per strategy carrying the policy
+#                     (NULLs mean "take the `Bot.Assist.*` config key"). The
+#                     rotation is resolved as exact `(name, spec)`, else the
+#                     strategy's `(name, 0)` row's **policy** (an empty rotation
+#                     never shadows the fallback), else the other strategies'
+#                     rotations, else nothing. `native` is the compiled Single
+#                     Button Assistant rotation plus the config's own rules;
+#                     `voidspark` is the port of Voidspark's hand-written tank
+#                     rotation (panic cooldowns, a Taunt/Challenging Shout/Intervene
+#                     peel chain, active mitigation, then damage, with ranged
+#                     engages and gap closers for the out-of-melee half). A single
+#                     bot overrides it with `.bots strategy <bot> <name>` - that is
+#                     how the two are A/B'd in one run.
+#        Default:     native
+
+Bot.Rotation.Strategy = native
+
+#
+#    Bot.Rotation.Debug
+#        Description: Log every successful rotation cast (and failed attempts at
+#                     debug level). A cast names the strategy it came from and the
+#                     rotation line it read, because the rotation is the only
+#                     representation a rotation has. Useful when tuning a rotation.
+#        Default:     0 - (Disabled)
+
+Bot.Rotation.Debug = 0
+
+#
+#    Bot.Rotation.InterruptClaim
+#        Description: The interrupt kick claim (roadmap item 355): when a bot
+#                     commits an interrupt to an enemy cast (a rule whose target is
+#                     `interruptible`/`kick`/`kick_target`, or whose condition uses
+#                     `interruptible_caster`), it claims that cast instance, and every
+#                     other bot's interrupt gate answers false for it - so a party never
+#                     wastes a second kick on one cast. The claim is released if the
+#                     kick fails to start (range, line of sight, silenced, dead), the
+#                     holder dies, the enemy's cast ends, or the kick was accepted and
+#                     the cast is still running after a 150 ms miss grace (a kick that
+#                     missed / was dodged / resisted - a backup may then take it).
+#                     0 restores the unclaimed behaviour.
+#        Default:     1 - (Enabled)
+
+Bot.Rotation.InterruptClaim = 1
+
+#
+#    Bot.Rotation.CastingKick
+#        Description: Roadmap item 469. A bot hard-casting or channeling used to return
+#                     before the rotation's interrupt rule, so it could never kick. With
+#                     this on, when the bot's current target has a cast inside the bot's
+#                     interrupt window (kick claim honoured) and an interrupt rule of its
+#                     rotation has a known, ready kick spell, the bot drops its own cast
+#                     (at most once per enemy cast) and lets the rotation run this tick. A
+#                     cast made from an item (the questing controller's channeled quest
+#                     items) is never dropped. 0 restores the old return.
+#        Default:     1 - (Enabled)
+
+Bot.Rotation.CastingKick = 1
+
+#
+#    Bot.Rotation.AoePreference
+#        Description: The rotation DSL's `aoe_preference` gate (roadmap item 267,
+#                     `tools/voidspark-compiler/aplmap.py`'s GATES): the family's
+#                     "this bot is willing to spend an area ability" switch, read
+#                     by rules of the shape "`aoe_preference or enemies_within(10)
+#                     >= 3`". 1 lets those rules fire on a single target as well;
+#                     0 (the family's conservative half) keeps their own target
+#                     count as the only trigger.
+#        Default:     1 - (Enabled)
+
+Bot.Rotation.AoePreference = 1
+
+#
+#    Bot.Spec.AutoAssign
+#        Description: Give a bot that never chose one a real specialization,
+#                     balancing the roster toward 20% tank / 80% damage; no bot is
+#                     given a heal spec (a finder healer seat respecs a
+#                     healer-capable bot for the run and puts its damage spec
+#                     back after).
+#                     A bot levelled by the framework keeps its class's `Initial`
+#                     placeholder (ChrSpecialization.OrderIndex = 4), which ships
+#                     no compiled rotation and no compiled talent build, so the
+#                     bot falls back to the class baseline rotation forever.
+#                     When enabled, a bot still on that placeholder at level 10
+#                     or higher takes a role first: of the roles its class can
+#                     fill, the one furthest below its share of the roster
+#                     (deficit share * (n + 1) - count; ties tank > damage).
+#                     A tank spec needs a compiled rotation and a
+#                     `bot_talent_build` row (a spec missing one is warned about
+#                     once per load and skipped); a damage spec needs the rotation.
+#                     Within the role the pick is the eligible spec carried by
+#                     the fewest bots of the class right now (the roster is
+#                     counted at startup and kept current in memory), ties going
+#                     to the class's `bot_rotation_spec` default, else the lowest
+#                     OrderIndex. It is taken once, through
+#                     Player::ActivateTalentGroup, so the spec kit and the rotation
+#                     come with it, and logged with the role and spec counts.
+#                     A bot that already has a real specialization is never
+#                     re-specced, and neither is one whose rotation the operator
+#                     pinned with `.bots rotation <bot> <spec>`; only
+#                     `.bots spec rebalance [apply]` (dry run, then apply) moves
+#                     idle, unpinned, online damage bots into the tank role.
+#                     The LFG role path's own spec choice is unaffected.
+#                     A bot in a heal spec at level 10 or higher, out of combat,
+#                     with no pinned rotation, in no group and not held by the
+#                     finder, takes a damage spec of the same main stat (else the
+#                     class's diversity pick) and that spec's whole gear set.
+#                     0 disables the automatic half (`.bots spec <bot> <spec>`
+#                     and the rebalance still work).
+#        Default:     1 - (Enabled)
+
+Bot.Spec.AutoAssign = 1
+
+#
+#    Bot.CorpseRecovery.Enabled
+#        Description: Bring a dead/ghost bot back to life after a short delay,
+#                     at full health, clearing its corpse and the ghost flag.
+#                     Runs for every bot whatever its goal. 0 leaves a dead bot
+#                     as a ghost (the old, easily-stuck behaviour).
+#        Default:     1 - (Enabled)
+
+Bot.CorpseRecovery.Enabled = 1
+
+#
+#    Bot.CorpseRecovery.InDungeons
+#        Description: Whether the revive above also runs on a dungeon map. It
+#                     is the bots' open-world survival strategy - a dead
+#                     questing bot would otherwise hold its route forever - but
+#                     inside an instance it stands the dead party back up four
+#                     seconds later, so the several *simultaneously* dead
+#                     members a wipe is made of (Bot.Dungeon.WipeDeaths) almost
+#                     never exist and a run can never act on one. 0 keeps a
+#                     dead bot down for as long as it stands on a dungeon map
+#                     (the open world is unaffected); nothing in this tree then
+#                     brings it back on its own, so the run's own wipe policy
+#                     is what ends the attempt.
+#        Default:     1 - (Enabled)
+
+Bot.CorpseRecovery.InDungeons = 1
+
+#
+#    Bot.CorpseRecovery.ReleaseStallMs
+#        Description: How long a bot that died on a dungeon map holds its corpse
+#                     before the dungeon death rule revives it (roadmap item 218),
+#                     when no resurrection is in sight - nobody alive carries one
+#                     at all, or the only carrier cannot reach the corpse
+#                     (`kPreReleaseStallMs` in the reference: death sticks, then
+#                     the player stands up). A run that is wiping short-circuits
+#                     the stall entirely (roadmap item 251): the wipe's cascade is
+#                     going to the entrance anyway.
+#        Default:     20000
+
+Bot.CorpseRecovery.ReleaseStallMs = 20000
+
+#
+#    Bot.CorpseRecovery.GroupRezWaitMs
+#        Description: The same hold when a resurrection is *actually possible*
+#                     (`kGroupRezWaitMs`): an alive group member other than the
+#                     corpse, in the corpse's own map *instance* (map identity, the
+#                     `ResolvePartyAnchor` test - not the map id, which two
+#                     instances of the same map share), that carries a
+#                     resurrection spell at all
+#                     - its class's out-of-combat one or its battle res, read off
+#                     its own spellbook by the same effect scan the resurrect
+#                     assistant casts from (Bot.Resurrect.Enabled) - and stands
+#                     within Bot.CorpseRecovery.RezReachYards of it. A spent
+#                     battle-res charge is *not* a reason to release: the fight can
+#                     end and the out-of-combat resurrection still applies.
+#        Default:     90000
+
+Bot.CorpseRecovery.GroupRezWaitMs = 90000
+
+#
+#    Bot.CorpseRecovery.RezReachYards
+#        Description: The reach bound of the death rule's capability test
+#                     (roadmap item 251): how far the corpse may lie from its
+#                     nearest carrier for the 90 s wait above to be worth anything.
+#                     Past it the carrier cannot reach the corpse - it sits outside
+#                     the party's own area of the instance, it fell through the
+#                     world, or the corpse died in a wing the party has left - and
+#                     the corpse releases after ReleaseStallMs instead. Deliberately
+#                     not the assistant's own cast range (Bot.Resurrect.Range): a
+#                     carrier that can walk over to the corpse is worth waiting for,
+#                     and a *bare* distance to it is not a release condition.
+#        Default:     150.0
+
+Bot.CorpseRecovery.RezReachYards = 150.0
+
+
+#
+#    Bot.CorpseRecovery.ReleaseJitterMs
+#        Description: The span of the deterministic per-bot release jitter added
+#                     on top of 3 s (`3000 + guid % span`), so a wiped party does
+#                     not stand up on the same server tick - the reference's
+#                     "instant release was a robot tell". 0 revives exactly at
+#                     the stall, with no jitter.
+#        Default:     4000
+
+Bot.CorpseRecovery.ReleaseJitterMs = 4000
+
+#
+#    Bot.AutoRepair.Enabled
+#        Description: The global simulated repair: damaged items are restored to
+#                     full durability for free, with no vendor, on every map.
+#                     The real vendor visit (Bot.Vendor.*) repairs a questing bot
+#                     at a repair NPC and pays; this is the fallback. 1 enables it.
+#        Default:     0 - (Disabled)
+
+Bot.AutoRepair.Enabled = 0
+
+#
+#    Bot.AutoRepair.Instance
+#        Description: The per-bot instance repair: a bot out of combat on a
+#                     dungeon or raid map (not a scenario, battleground or arena)
+#                     has its damaged items restored to full durability for free,
+#                     checked every 15 s and on each revive. A bot inside an
+#                     instance cannot reach a vendor or call its mount, so a
+#                     Dungeon Finder party would otherwise keep going with
+#                     broken gear. Applies only while Bot.AutoRepair.Enabled is 0
+#                     (that key already repairs everywhere). 1 enables it.
+#        Default:     1 - (Enabled)
+
+Bot.AutoRepair.Instance = 1
+
+#
+#    Bot.Vendor.Enabled
+#        Description: The opportunistic vendor visit (item 571): between guide
+#                     steps, a questing bot out of combat with repair or sell
+#                     work walks to a friendly vendor within
+#                     Bot.Vendor.DetourRange that lies on its way: going by it
+#                     costs at most a third of DetourRange over the straight walk
+#                     to the bot's routed hop or step point (the smallest detour
+#                     wins). A patrolling vendor (MovementType != 0) is never
+#                     chosen; durability under 25%, or a bot already at its point,
+#                     takes the nearest one in range; a purse that cannot pay the
+#                     cheapest damaged item has no repair work. A vendor passed
+#                     over is logged once ('passes vendor'). It repairs there (paid, reputation
+#                     discount; a short purse repairs item by item, cheapest
+#                     first, and logs 'could not afford repair') and sells its
+#                     BotLootMgr surplus as a real sale (buyback slot included).
+#                     The same vendor is not revisited within 10 minutes unless
+#                     there is more work than the last visit left. Log lines go
+#                     to Bots.log ('detours to vendor', 'vendor <entry> ...').
+#        Default:     1 - (Enabled)
+
+Bot.Vendor.Enabled = 1
+
+#
+#    Bot.Vendor.DetourRange
+#        Description: How far (2D yards, same map, |dz| <= 30) a vendor may be
+#                     from the bot for a visit.
+#        Default:     60
+
+Bot.Vendor.DetourRange = 60
+
+#
+#    Bot.Vendor.RepairBelowPct
+#        Description: Repair work exists when the most damaged worn item is
+#                     below this durability percent.
+#        Default:     90
+
+Bot.Vendor.RepairBelowPct = 90
+
+#
+#    Bot.Vendor.SellMinItems
+#        Description: Sell work exists when the bot carries at least this many
+#                     surplus items (the SellSurplus rule).
+#        Default:     1
+
+Bot.Vendor.SellMinItems = 1
+
+#
+#    Bot.Vendor.Mount.Enabled
+#        Description: The critical vendor trip: a questing bot out of combat (not
+#                     in flight, on a taxi, a transport, a vehicle or an
+#                     instance, not casting) whose lowest equipped durability is
+#                     at or under Bot.Vendor.CriticalDurabilityPct, or whose free
+#                     bag slots are at or under Bot.Vendor.CriticalFreeSlots,
+#                     summons the Grand Expedition Yak (spell 122708, granted to
+#                     the warband through CollectionMgr::AddMount), repairs and
+#                     sells at its passenger vendor (Cousin Slowhands 62822)
+#                     where it stands, buys a Thick Hide Pack (60335) when it has
+#                     fewer than 4 equipped bags and can pay, and dismounts. The
+#                     yak is an outdoor mount: a bot indoors first walks back to
+#                     the last outdoor spot it stood on, else uses its
+#                     Hearthstone and repairs at its bind point (the yak
+#                     outdoors, else the nearest friendly repairer within
+#                     250 yd). A refused cast, or nothing to repair, sell or buy,
+#                     backs the bot off for 10 minutes.
+#        Default:     1 - (Enabled)
+
+Bot.Vendor.Mount.Enabled = 1
+
+#
+#    Bot.Vendor.CriticalDurabilityPct
+#        Description: Lowest equipped durability percent at or under which the
+#                     critical vendor trip starts.
+#        Default:     20
+
+Bot.Vendor.CriticalDurabilityPct = 20
+
+#
+#    Bot.Vendor.CriticalFreeSlots
+#        Description: Free inventory slots at or under which the critical vendor
+#                     trip starts.
+#        Default:     2
+
+Bot.Vendor.CriticalFreeSlots = 2
+
+#
+#     Bot.AutoGear.Enabled
+#        Equip armour/weapon upgrades the bot loots or carries. The decision data
+#        comes from the ZygorGuidesViewer gear advisor, compiled by
+#        tools/gear-compiler into the `bot_gear*` tables (scoring, usability,
+#        armour-type level limits, dual-wield rules).
+#        Default: 1
+#
+#     Bot.AutoGear.MinQuality
+#        Ignore candidate items below this quality (0 = Poor, 1 = Common,
+#        2 = Uncommon, ...).
+#        Default: 1
+#
+#     Bot.AutoGear.SellReplaced
+#        When an item is replaced, let the normal junk pass sell it (instead of
+#        leaving it in the bags forever). Quest/key/protected items are never
+#        sold.
+#        Default: 1
+#
+Bot.AutoGear.Enabled = 1
+Bot.AutoGear.MinQuality = 1
+Bot.AutoGear.SellReplaced = 1
+
+#
+#     Bot.AutoGear.RoleSets
+#        Role sets (roadmap item 95, extended by item 135). The advisor scores the
+#        bot's own spec, so gear another role the bot's class can be seated in
+#        would wear used to be sold as surplus (a Fury warrior's ruleset has no
+#        SHIELD row) and a bot whose seat wrote a spec onto it could be left
+#        without the weapon that spec needs. RoleSets = 0 turns off both halves:
+#        keeping that gear, and giving a bot the set its spec needs - the whole
+#        Dungeon Finder seat it holds, or, for a bot nobody has seated (a spec a
+#        previous run left on the character), the weapon slots that spec cannot
+#        fill (a Protection warrior/paladin: a one-hander and a shield; an unseated
+#        Fury/Arms warrior keeps its two-hander, since a two-hander is legal for
+#        them).
+#        Default: 1
+#
+#     Bot.AutoGear.RoleSets.MaxQuality
+#        Ceiling for the *generated* pieces (2 = uncommon, the level of quest
+#        greens). A bot never conjures anything above it, and generated gear never
+#        replaces worn gear of better quality the role could wear - real loot beats
+#        generated.
+#        Default: 2
+#
+#     Bot.AutoGear.RoleSets.LevelWindow
+#        How far below the bot's level a generated piece may be: the band keeps
+#        the set level-appropriate instead of handing out a level-1 item that
+#        happens to size up.
+#        Default: 6
+#
+Bot.AutoGear.RoleSets = 1
+Bot.AutoGear.RoleSets.MaxQuality = 2
+Bot.AutoGear.RoleSets.LevelWindow = 6
+
+#
+#     Bot.ChromieTime.Expansion
+#        The Chromie Time timeline a levelling bot picks at Chromie: a bot at
+#        level 10..69 with no timeline is routed to the 'Starter Guides\Chromie
+#        Time' guide, talks to Chromie and selects this timeline. The
+#        dungeon-finder fill also sets it directly on a bot it seats.
+#        The value is an era ("classic", "tbc", "wotlk", "cata", "mop", "wod",
+#        "legion", "bfa", "sl", "df"), a UIChromieTimeExpansionInfo record id
+#        (`.chromietime list` prints this client's), or 0/off: bots are never
+#        routed to Chromie and pick no timeline. The state is force-cleared at 81
+#        with the return to the faction capital.
+#        Default: df (the Dragon Isles campaign, Zygor's default levelling path)
+#
+Bot.ChromieTime.Expansion = "df"
+
+#
+#     Bot.Quest.RewardedAtAttach
+#        Quests every bot holds as rewarded from its next login on: the retail
+#        account-wide unlocks a bot has no account history for. A comma list of
+#        quest ids; a quest already rewarded, or missing from quest_template, is
+#        left alone. The reward is the quest's record only (no XP, money or
+#        items). 79573 is the War Within intro skip's tracking quest: with it,
+#        Thrall 213620 / Jaina 213625 in Silithus offer "Skip the Dalaran
+#        introduction and travel to Dornogal". Empty: none.
+#        Default: "79573"
+#
+Bot.Quest.RewardedAtAttach = "79573"
+
+#
+#    Bot.Dungeon.Enabled
+#        Drive the Dungeon Finder (LFG) for bots. A bot has no client, so it never
+#        sends CMSG_DF_JOIN and never answers SMSG_LFG_PROPOSAL - BotLfgMgr drives
+#        the same state machine server-side from the bot's own AI tick (roadmap
+#        item 49). It does that on both halves of the queue: a slow sweep fills
+#        the queue of any *real* player waiting in the finder with the roles the
+#        wait is missing (`.bots dungeon status` prints that computation per
+#        waiting player and why a fill is short - the finder refuses a join
+#        silently, so the reason is the only diagnostic), and with
+#        QueueWithoutPlayer it also queues an all-bot party with nobody waiting.
+#        0 disables the whole layer.
+#        Default:     0 - (Disabled)
+#
+#    Bot.Dungeon.QueueWithoutPlayer
+#        Queue an all-bot party for Bot.Dungeon.DungeonId even when no real player
+#        is queued - the test harness for the dungeon work. With 0 the manager
+#        still fills a waiting real player's queue; it only stops queueing bots
+#        when nobody is waiting at all.
+#        Default:     0 - (Disabled: only waits are filled)
+#
+#    Bot.Dungeon.DungeonId
+#        The LFGDungeons.db2 id the bot party queues for. A specific id is
+#        required for the all-bot party, never a random category: a category join
+#        expands through CachedDungeonMapStore, and a bot in a Chromie Time
+#        timeline is locked out of every dungeon outside it, so a category whose
+#        pool lies in another era expands to nothing and the join is refused with
+#        LFG_JOIN_NO_SLOTS.
+#        0 means "follow the waiting player's own queue": the filler reads what a
+#        real player's entry resolved to (LFGMgr::GetQueuedDungeons - a random
+#        category expanded to its concrete dungeons, the player's own locks
+#        already applied) and queues the missing roles for one of those dungeons,
+#        so the bots' entries and the human's can be matched. A non-zero id keeps
+#        the fixed-dungeon behaviour: the bots queue for exactly that dungeon, and
+#        a filler only uses it when the waiting player's resolved set contains it.
+#        A comma/space separated LIST ("2362,2361,1193") keeps an all-bot queue for
+#        each dungeon at once (QueueWithoutPlayer; item 573 stress harness); the
+#        first id is the one the waiting-player fill pins. See
+#        Bot.Dungeon.PartiesPerDungeon for how many parties per dungeon.
+#        Default:     0 - (follow the waiting player)
+#
+#    Bot.Dungeon.PartiesPerDungeon
+#        How many all-bot parties QueueWithoutPlayer keeps queued at once for each
+#        configured dungeon (role quota = this x 1 tank / 1 healer / 3 damage; a
+#        party that formed a group frees its slots so a new one queues). With a
+#        list, the dungeons later in it can be starved of tanks/healers (item 573:
+#        the last of 4 reached 5 instances while the others reached 40).
+#        Default:     1
+#
+#    Bot.Dungeon.PartySize
+#        How many bots the QueueWithoutPlayer party keeps in the queue for one
+#        group. 0 is the dungeon's own size, from its LFGDungeons role counts:
+#        5 for a dungeon (1 tank, 1 healer, 3 damage), the wing's size for a raid
+#        finder wing (25 for Arcing Aqueducts: 2 tanks, 5 healers, 18 damage).
+#        The finder only forms a group of that size, so any other value queues a
+#        party that cannot form a group. The waiting-player fill ignores this
+#        setting: it queues exactly the roles the wait is missing.
+#        Default:     0 - (the dungeon's own size)
+#
+#    Bot.Dungeon.StuckSeconds
+#        The stuck watchdog. A bot's LFG state can say DUNGEON while the bot is
+#        demonstrably not in that dungeon: LFGMgr::MakeNewGroup writes the state for
+#        the group and every member and saves it to `lfg_data`, so a run that ended
+#        while the server was down is resurrected at the next boot
+#        (GroupMgr::LoadGroups -> LFGMgr::_LoadFromDB -> SetupGroupMember) with its
+#        members standing on the mainland - in a group (which a fill candidate must
+#        not be) and in an LFG state (which it must not be either), so nothing ever
+#        picks them up again. The state is written a moment *before* the teleport
+#        lands, so the contradiction is tolerated for this many seconds and then
+#        cleared: a bot-only LFG group in that state is disbanded through the core's
+#        own path, and any other bot is only taken out of the finder. 0 clears the
+#        contradiction as soon as it is seen.
+#
+#        The same grace covers a *real player's* contradicted dungeon claim, which
+#        is what the player's own client reads: a player whose LFG state says
+#        DUNGEON while they are in no LFG group and on a map that is not that
+#        dungeon's (the run's teardown never ran - only `Group::Disband` deletes a
+#        `lfg_data` row) has that state cleared, and the deserter aura
+#        (LFG_SPELL_DUNGEON_DESERTER) and random-dungeon cooldown
+#        (LFG_SPELL_DUNGEON_COOLDOWN) of the run that state claims are removed with
+#        it - the finder refuses a join while either is up, so without them the
+#        player is not queueable again and the fill cannot see them.
+#        Default:     60
+#
+#    Bot.Dungeon.MaxLevelDelta
+#        How many levels above the *waiting human* a fill candidate may be before
+#        it is passed over. The dungeon's own level band
+#        (LFGDungeons.db2's ContentTuningID -> ContentTuning.db2
+#        MinLevel..MaxLevel, the very band LFGMgr::GetLockedDungeons refuses a
+#        join with) is always required; this is the tighter bound for the party
+#        itself, because the instance's content is scaled to the party and a bot
+#        several levels above the human is not a valid Dungeon Finder match even
+#        though a leveling dungeon's band can span dozens of levels. The bound is
+#        one-sided on purpose: a bot *below* the human is scaled up by the content
+#        the way any retail LFG member is, and only the ones above trivialize the
+#        run for the human - or, when they lead it, put them in content scaled to
+#        the bot instead of to the player. Refused candidates are named with their
+#        reason in `.bots dungeon status` / `plan` (`passed:` lines). A negative
+#        value turns the bound off; the dungeon's own band is checked regardless.
+#        Default:     3
+#
+#    Bot.Dungeon.Goal.Enabled
+#        Run the instance itself (roadmap item 49). A bot whose LFG state is
+#        `dungeon` (LFG_STATE_DUNGEON) and that stands on that dungeon's own map
+#        - LFGMgr::inLfgDungeonMap, the same test the stuck watchdog asks - is in
+#        a *run* the framework drives: it quests nowhere (the guide route is held
+#        by BotQuestMgr::HoldsRouteInInstance), and instead of following whoever
+#        happens to be in the instance it advances the party through it.
+#
+#        The party's tank is the march anchor - every other member follows the
+#        puller, and the puller follows nobody because it is the one that walks -
+#        and it picks the next pack of the instance's own creatures: the nearest
+#        alive, attackable cluster within Bot.Dungeon.PullRange that the *density
+#        gate* allows (Bot.Dungeon.PullMaxEngaged / PullMaxNearby /
+#        PullMinHealthPct, measured with Bot.Dungeon.PackRadius - roadmap item
+#        226). It waits until the party is gathered
+#        (Bot.Dungeon.PartyGatherRadius, bounded by
+#        Bot.Dungeon.GatherTimeoutSeconds), opens on the pack and walks it
+#        in; a *real player* in that party is held to a tighter leash of her own
+#        and called back in chat while the run waits (Bot.Dungeon.HumanLeashYards
+#        and the three Bot.Dungeon.HumanLeash* keys, roadmap item 261);
+#        everyone else joins the fight with the existing assist, fights in its
+#        role's posture and loots. When the pack is down the party loots it for
+#        Bot.Dungeon.LootSeconds and the puller picks the next one, so the party
+#        keeps moving instead of idling at the entrance. There is no instance
+#        route or waypoint data here: "deeper into the instance" is exactly "the
+#        nearest eligible pack", so a run stops where its search radius stops.
+#        The run's own lines are one per step (`pulling ...`, `cleared the pack,
+#        moving to the next`) plus one summary when it ends (`instance run: K
+#        pull(s), D death(s)`), and `.bots dungeon status` prints each live run.
+#        0 turns the layer off, which leaves the pre-item-49 behaviour (the party
+#        follows and assists, and never opens a fight of its own) - the control.
+#        Default:     1 - (Enabled)
+#
+#    Bot.Dungeon.PullRange
+#        How far from the party (from a real player in it, when there is one -
+#        the party never pulls away from the human; else from the puller) the
+#        puller looks for the next pack, in yards. The search is a radius and not
+#        a path: with no pack in range the run holds and says so, rather than
+#        walking a straight line into the instance. 0 disables the search, which
+#        holds every run at its entrance.
+#        Default:     60
+#
+#    Bot.Dungeon.WalkClearRange
+#        While a guided run walks to its guide step's point,
+#        a fightable hostile within this many yards of the puller and in its
+#        line of sight - what would aggro on the party as it walks past - is
+#        pulled before the walk goes on, through the same pull as any other pack
+#        (the gather hold, the density gate, Bot.Dungeon.MaxPackSize). When the
+#        density gate refuses everything on the way on the puller's health or on
+#        Bot.Dungeon.PullMaxEngaged, the walk holds where it stands until that
+#        clears; a crowded cluster (PullMaxNearby) does not hold it. A creature
+#        behind a wall (a prisoner in its cell) is not on the way. 0 is the old
+#        walk: nothing on the way is pulled.
+#        Default:     30
+#
+#    Bot.Dungeon.BossRoomClearRange
+#        An encounter boss is pulled only once its room is clear: a fightable,
+#        out-of-combat aggressive creature within this many yards of the boss (and
+#        within 6 yd of its height, in its line of sight, no encounter boss and no
+#        guide kill target) is pulled first with its pack, also before a guided
+#        walk reaches the boss's step point. A room pack the density gate refuses
+#        holds the boss pull for at most Bot.Dungeon.PullTimeoutSeconds; a room
+#        creature the puller cannot reach is passed over. 0 turns it off.
+#        Default:     40
+#
+#    Bot.Dungeon.PackRadius
+#        How close another fightable creature has to stand to a candidate to be
+#        counted as part of the same pack, in yards. This is what makes the
+#        cluster whose size `Bot.Dungeon.MaxPackSize` limits.
+#        Default:     12
+#
+#    Bot.Dungeon.MaxPackSize
+#        The most creatures one pull *commits* to: the candidate plus the nearest
+#        of its neighbours within Bot.Dungeon.PackRadius. The cap no longer
+#        refuses a pull (roadmap item 226): Bot.Dungeon.PackRadius = 12 makes a
+#        boss's whole room one cluster, so refusing on the cluster size left the
+#        bosses unpulled - at cap 6 a Stockade run passed over 95 693 candidates
+#        in 951 s, never reached Hogger and killed no boss. What passes a
+#        candidate over is the density gate below. 0 commits the whole cluster
+#        plus the creatures it calls to assist (one hop of the core's
+#        assistance rule) and its formation.
+#        Default:     0
+#
+#    Bot.Dungeon.PullMaxEngaged
+#        Roadmap item 226, the density-paced pull. How many fightable creatures
+#        may already be *fighting the party* before the run stops opening new
+#        pulls: a party that is busy with this many does not open on a fourth
+#        candidate, whatever the room's size, and opens as soon as they are down.
+#        The count is live (the attackers the core itself tracks), which is the
+#        difference from the room skip it replaces. It paces *new* engagement
+#        only: a candidate that is itself already in the party's fight is not an
+#        addition and is always fair game (without that the puller stalls in the
+#        first room a dungeon aggros on sight). The reference mine's own
+#        number (Voidspark's `fightable_attackers_count() < 3`). At 1 the party
+#        finishes every creature already fighting it before it opens the next
+#        pack (one pack at a time). 0 disables this half of the gate.
+#        Default:     1
+#
+#    Bot.Dungeon.PullMaxNearby
+#        How many *un-engaged* fightable hostiles may stand within
+#        Bot.Dungeon.PackRadius of a candidate - the cluster the pull would drag
+#        in - before it is passed over as too dense and the next candidate is
+#        tried. Because it counts only what is *not* already fighting, the number
+#        falls as the party clears the room, so a crowded room opens later instead
+#        of never. The default is measured: over the run the room skip produced,
+#        clusters of 7/8/9/10/11 creatures appeared 289/399/470/938/819 times and
+#        are the honest trash pulls and boss rooms (Randolph Moloch's room is 7,
+#        Hogger's 6), while 13/14 appeared 190/1233 times and are the blobs a party
+#        should not open on - 12 is the top of the honest range. 0 disables this
+#        half of the gate.
+#        Default:     12
+#
+#    Bot.Dungeon.PullMinHealthPct
+#        The puller's own health percent below which the run opens no new pull: a
+#        hurt party finishes healing before it takes a fresh room (the reference
+#        mine's own floor, `hp_pct() > 35`). 0 disables the floor.
+#        Default:     35
+#
+#    Bot.Dungeon.PartyGatherRadius
+#        How close every other alive member of the run has to stand to the puller
+#        before it opens on the next pack, in yards. The pull waits for the party
+#        instead of leaving it behind; a member that has fallen off the back is
+#        named with its distance in the run's log. A dead member is recovering
+#        (corpse recovery), not falling behind: it never blocks the pull and the
+#        cohesion line counts it separately. A member inside the radius without
+#        line of sight to the puller is a straggler too. The wait is bounded by
+#        Bot.Dungeon.GatherTimeoutSeconds. 0 pulls as soon as a pack is seen.
+#        Out of combat the same radius holds the puller's walk (the guide walk,
+#        a dungeon gate's walk and use, the walk clear, the route) and its use of
+#        a travel object (an Ethereal Pyre): it waits for every living bot member
+#        farther away than this, by distance only, or mid-crossing a navigation
+#        link, with the same bound; a running walk hold ends at two thirds of it.
+#        Default:     12
+#
+#    Bot.Dungeon.GatherTimeoutSeconds
+#        How long one pull may hold for the party before it opens *without* the
+#        straggler (roadmap item 227). The hold had no bound: a run stuck ~30
+#        minutes re-stating `holds the pull for the party: 3 of 5 member(s) within
+#        30 yd ('Levelbot' is 50 yd back)` - 119 re-statements, 0 pulls, 0 kills,
+#        0 deaths in the last ten minutes - while two members were frozen by the
+#        questing layer. When the bound is spent the run says so once, naming the
+#        straggler and its distance, opens the pull anyway, and the follower assist
+#        re-acquires the member where it catches up. 45 s is three re-statements of
+#        the hold's own 15 s relog: more than an honest walk back (a member 50 yd
+#        out covers it in ~7 s) and more than the corpse-recovery hold it may be
+#        waiting on (8 s), and under the guide step's 60 s bound
+#        (Bot.Dungeon.GuideWalkTimeoutSeconds), so a held gather never costs the
+#        run the step it is on. 0 holds for ever (the pre-227 behaviour).
+#        Default:     45
+#
+#    Bot.Dungeon.ConjureHoldSeconds
+#        The bound on the run's first-pull conjure hold, in seconds. Before the
+#        first pull of a run the party waits while a placer (alive, on the map,
+#        knows Conjure Refreshment 190336 or Create Soulwell 29893) has not placed
+#        its Refreshment Table / Soulwell, or a gathered member that carries none
+#        of the object's item has not taken from a placed one. When the bound is
+#        spent the pull opens and one line names who did not place or take. A
+#        party with no placer is never held; a later gather or a wipe regroup is
+#        never held. 0 disables the hold.
+#        Default:     30
+#
+#    Bot.Dungeon.HumanLeashYards
+#        How close a *real player* in the run has to stand to the puller for the
+#        run to keep advancing, in yards (roadmap item 261, the human leash). The
+#        gather radius above waits for the *party*; a person in it is a different
+#        fact with a different rule - she has no compiled route to fall back on
+#        and no server-side pathfinder walking her, so the run has to be close
+#        enough for her to *follow* (the user's "probably less than 15 yards").
+#        While she is further out the run holds the guide walk *and* new pulls:
+#        the anchor does not advance and the run calls her back in party chat
+#        (Bot.Dungeon.HumanLeashCallSeconds). A fight already in progress is
+#        never abandoned, and a *bot* straggler is not this leash's business - it
+#        keeps Bot.Dungeon.PartyGatherRadius / Bot.Dungeon.GatherTimeoutSeconds
+#        exactly as before. 0 disables the leash (the pre-261 behaviour).
+#        Default:     15
+#
+#    Bot.Dungeon.HumanLeashWaitSeconds
+#        How long the human leash waits for its player before it says out loud
+#        what it is about to do (roadmap item 261). The user's own number -
+#        "after 3 minutes, give up" - and it is the wait *before* the
+#        announcement: at the end of it the run tells the party in chat that the
+#        player appears away and that it is giving up, and then gives one more
+#        interval (Bot.Dungeon.HumanLeashGraceSeconds) before it leaves. Nothing
+#        is given up before then, and coming inside the leash at any point -
+#        wait or grace - resumes the run exactly as it was. 0 waits for ever (no
+#        announcement and no departure).
+#        Default:     180
+#
+#    Bot.Dungeon.HumanLeashGraceSeconds
+#        The grace between the human leash's announcement and the departure
+#        (roadmap item 261): the room a person gets to answer "Follow me, her" -
+#        and the grace is *movement-gated*, which is the user's own choice. The
+#        player's position is sampled against where she stood the moment the
+#        announcement was made, and *any* real move away from it voids the
+#        give-up ("one step is enough"): a person who is moving is not an absent
+#        one, whatever her distance, and the run goes back to holding and calling
+#        for her - with a fresh, full
+#        Bot.Dungeon.HumanLeashWaitSeconds, because the run's patience is not a
+#        punishment. Only a grace that passes with her exactly where she was is
+#        the absent player the announcement named, and only then does the run
+#        leave through the same exit the wipe bound uses: the party leaves the
+#        finder group, the human is returned to her joinPos and the bots go back
+#        to their own routes. 0 leaves at once, with the announcement as its only
+#        word.
+#        Default:     30
+#
+#    Bot.Dungeon.HumanLeashCallSeconds
+#        How often the human leash says its call while it waits, in seconds
+#        (roadmap item 261): one party-chat line per interval, alternating
+#        "Follow me, <player>" and "This way, <player>", said by the run's own
+#        voice (the puller) and logged as the leash's call to the human rather
+#        than as a compiled-guide tip. Ten seconds is one line the party can read
+#        without it becoming noise, and it sits under the hold's own 15 s relog.
+#        0 says nothing (the leash holds silently).
+#        Default:     10
+#
+#    Bot.Dungeon.EntrySettleTimeoutSeconds
+#        The *safety net* on the entry settle (roadmap item 263), in seconds - not
+#        the phase's normal end. From the moment the run lands, the party holds at
+#        its landing point and the tank walks and pulls nothing until every live
+#        member of the run is on the map and awake: a bot is awake once its
+#        session stands on the map (its AI ticks from there, and it is never asked
+#        to move - the party is supposed to stand still), a real player once she
+#        has moved from where she landed (the loading screen is what this waits
+#        out). The bound is for the member that never arrives at all - a transfer
+#        that never completes, a session that dropped between the proposal and the
+#        teleport - so a run is not held at the door for ever: when it is spent
+#        the run names the member it was still waiting for and proceeds without
+#        it. A player who is on the map and *not moving* is not this clock's
+#        business: she is the human leash's (the calls, the wait, the
+#        announcement, the grace). 60 s is forty times an honest landing.
+#        Default:     60
+#
+#    Bot.Dungeon.PackProbes
+#        How many of the nearest candidates one pack pick probes with the core's
+#        own pathfinder (`PathGenerator`, the same navigation grid a movement
+#        generator walks) before the pull commits. The nearest creature is not
+#        always one the party can walk to - the floor above an instance entrance
+#        is a dozen yards away and twenty-three up, and a pack on a ledge no path
+#        reaches is a pull the puller would walk into a wall for - so the nearest
+#        few are tested and the first *reachable* eligible pack wins. One A* per
+#        candidate. 0 turns the probe off, which restores the flat-distance pick.
+#        Default:     8
+#
+#    Bot.Dungeon.PullTimeoutSeconds
+#        How long one pull may stay open without the puller closing on the pack
+#        before the pack is given up on and the next one is picked. The path probe
+#        above is the decision; this is the watchdog for what it cannot see (a mob
+#        that moved behind a wall, a navigation grid that changed under a running
+#        pull), so a pack nobody can close is abandoned with a line instead of
+#        holding the run for ever. The puller is "closed" when it stands in melee
+#        range of a living member of the pack. 0 turns the watchdog off.
+#        Default:     25
+#
+#    Bot.Dungeon.LootSeconds
+#        How long the party loots a cleared pack (everyone within loot range of a
+#        corpse takes what it can) before the puller moves on to the next one.
+#        Looting is the same path the quest controller loots a kill with, so
+#        quest credit and group loot rules stay the core's own.
+#        Default:     4
+#
+#    Bot.Dungeon.EndingSeconds
+#        How long the run's *ending phase* waits after its last pack is done before
+#        the party leaves (the finish half of roadmap item 49). The finder
+#        completes a dungeon by flipping every member to `FINISHED_DUNGEON` in the
+#        same tick as the final encounter's killing blow; the run does not stand
+#        down there - it keeps its own book so the killing blow is credited,
+#        logged and looted (the pack's own Bot.Dungeon.LootSeconds window), and
+#        only then takes every member out of the finder group and out of the
+#        instance. This is the grace on top of that loot window. 0 departs as soon
+#        as the pack's own book is done.
+#        Default:     5
+#
+#    Bot.Dungeon.GuideWalkTimeoutSeconds
+#        How long the guide step a guided run is on may stay unfinished without
+#        the party making any *progress* on it before the run gives the step up,
+#        named, and moves to the next one the guide names. A point the party
+#        cannot get any closer to (a wall, a floor no path crosses) and a guide
+#        row with no point at all (a target-only `kill`) both end here, so no
+#        compiled guide row can hold a run for ever. Progress, not elapsed time,
+#        is the signal: a long but honest walk (Gnomeregan's own
+#        entrance-to-first-boss leg is 400+ yd) is never cut short. 0 turns the
+#        watchdog off.
+#        Default:     60
+#
+#    Bot.Dungeon.GuideStepMaxDistanceYards
+#        How far from the run's own entrance (the point the finder puts the party
+#        in at, which a wipe also re-forms it at) a compiled guide step's own point
+#        may lie before the run calls the step *not in this instance* and skips it,
+#        named, with the distance - and moves on to the next step the guide names.
+#        The guard is what stops a guide row whose coordinates were resolved
+#        against the wrong map (a zone percentage read against the outdoor zone's
+#        rectangle, a pre-instance placeholder, a row filed under another
+#        instance's map) from walking the party across the world out of its
+#        instance: the run's puller is the party's march anchor, so a bad target
+#        does not just waste a walk - it leads the whole party out. The check is a
+#        squared distance against an already-captured point: no pathfinder and no
+#        height lookup, so a map with an incomplete navmesh (Wailing Caverns') is
+#        not mistaken for a bad step. 2200 yd is measured: the largest
+#        entrance-to-step distance among compiled dungeon guides whose point sits
+#        inside its own map's content is 1958 yd (Naxxramas), while the
+#        mis-converted rows sit at 2363 (Wailing Caverns) and 3946+ (Maraudon) -
+#        so the bound is the round number inside that window, 242 yd above the
+#        largest legitimate walk measured and 163 yd below the defect. Note what a
+#        distance alone cannot catch: a pre-instance placeholder (`Press _I_ and
+#        Queue`, a `|goto 0,0` compiled onto a corner of the *correct* rectangle)
+#        lands 183-1721 yd from its own entrance, inside the legitimate range -
+#        that shape belongs to the compiler (roadmap item 248), not here.
+#        0 turns the guard off.
+#        Default:     2200
+#
+#    Bot.Dungeon.Route.Enabled
+#        Roadmap item 49's instance-route fallback: when the compiled guide has no
+#        actionable order left - the run has walked every row the guide names, or
+#        the map has no compiled guide at all - the run advances along the
+#        instance route instead of holding where it stands. The route is the
+#        *authored skeleton* of `characters.bot_instance_route` (one waypoint list
+#        per instance map, compiled by tools/guide-compiler from the guide's own
+#        points, each named boss's spawn on the map and the map's entrance) and,
+#        where its rows run out, the map-wide nearest live attackable spawn - an
+#        unfinished instance encounter's boss first, so the march is directed at
+#        what the instance still has to clear. A walk it cannot complete is given
+#        up on after Bot.Dungeon.GuideWalkTimeoutSeconds without progress, exactly
+#        as a guide step is, and the old line (`holds the run: no fightable
+#        creature within N yd`) still means what it always did: there was no route
+#        anchor either. Without this key the party freezes at the end of its guide
+#        (item 49's F1); the proximity pull above is unchanged and still wins as
+#        soon as a hostile stands within Bot.Dungeon.PullRange. 0 is the control:
+#        the pre-item-49 hold, exactly.
+#        Default:     1 - (Enabled)
+#
+#    Bot.Dungeon.GuideChat
+#        Whether a guided run *speaks* the compiled guide to the party's chat: the
+#        bot tank (the run's puller, its march anchor) says the step's own guide
+#        line - the compiler's `guide_text`, the guide's words with its directives
+#        stripped - and each tactic line is said by the first member holding the
+#        role it is addressed to (a `TANK`/`HEALER`/`DAMAGE` line, or the tank for
+#        a general or `EVERYONE` one). One speaker per role: three damage bots
+#        repeating the same tactic line is noise, not guidance. This is what lets
+#        a real player grouped with bots (an LFG fill) read the guide they are
+#        running through. It is party chat, or raid chat in a raid group, and
+#        chat only: the run's own behaviour does not change with it.
+#        Default:     1
+#
+#    Bot.Controller.Chat.Enable
+#        Whether the instance controller's leader (a bot tank, else a bot healer,
+#        chosen at the run's start and again when it dies or leaves) posts the
+#        controller's orders to the party or raid chat while a human is a member
+#        of the group: "Kick: Brorzel on Icebound Flames (Scrollsage Iku)",
+#        "Soak: Raereil, Kriadrar in Hungering Pyre". Output only: no line orders
+#        a bot and no reply is read. Nothing is posted while no human is in the
+#        group; the order rows (Group.controller.order) are written either way,
+#        and every posted line is a Group.controller.chat row.
+#        Default:     1
+#
+#    Bot.Controller.Chat.MergeMs
+#        The order lines of one kind noted within this many milliseconds of the
+#        kind's first pending one share its line.
+#        Default:     300
+#
+#    Bot.Controller.Chat.KindGapMs
+#        At most one line per kind (Kick, Soak, ...) in this many milliseconds;
+#        the orders held back join the kind's next line.
+#        Default:     2000
+#
+#    Bot.Controller.Chat.WindowMs
+#    Bot.Controller.Chat.LinesPerWindow
+#        At most LinesPerWindow lines in any WindowMs milliseconds, the kind
+#        holding the most urgent order first.
+#        Default:     2000, 3
+#
+#    Bot.Controller.Chat.RepeatMs
+#        A line identical to its kind's last line within this many milliseconds
+#        is not posted again.
+#        Default:     10000
+#
+#    Bot.Dungeon.KillBookRadius
+#        Roadmap items 205/210, the run's *kill book*. How far from the run's
+#        march anchor (its puller, or the human in the party) the run observes
+#        what the party is fighting, in yards. Every fightable creature seen there
+#        is recorded once and credited when its corpse appears - the run's kill
+#        book is the map-wide set of what the *party* killed, not the pack the
+#        puller committed to. That is the point: an LFG party's assist picks its
+#        own targets, and a boss it picked up used to die uncounted (`kill 8 of
+#        the run` while 9+ creatures died, with no `killed '<name>'` line for the
+#        fight that ended the dungeon). The default is the pull's own reach, so
+#        the book sees at least everything a pull could have committed. 0 turns
+#        the book off, which restores the pack-scoped credit (the control arm).
+#        Default:     60
+#
+#    Bot.Dungeon.CompletionGraceSeconds
+#        How long a run keeps clearing *after* the finder's own completion signal
+#        (the final encounter's killing blow flips every member to
+#        `FINISHED_DUNGEON`) before it leaves without a full clear. The run's
+#        completion is its own decision - a full clear of the map's boss
+#        encounters minus the ones the instance script summons
+#        (`world.instance_event_summoned`) - and the finder's flip is no longer
+#        the trigger, so a boss the party cannot reach would otherwise hold the
+#        instance for ever. With the grace spent the run leaves anyway, names the
+#        encounters it could not finish in its summary, and says it was not a full
+#        clear. 0 disables the bound (hold until the full clear).
+#        Default:     300
+#
+#    Bot.Dungeon.WipeDeaths
+#        Roadmap item 218, the run's *wipe* policy. How many members of a run may
+#        be dead on the run's own map at once before the run treats it as a wipe
+#        and stops feeding the fight. The reference counts the *live* roster and
+#        scales the threshold with the group's size (`dead on this map >=
+#        max(3, members / 2)` above five members, `>= 3` at or below), so a
+#        levelling dungeon is unchanged while a raid only flags a wipe when half
+#        of it is down; this key is that threshold for a group of five or fewer,
+#        and the reference's own scaling applies above it. During an encounter in
+#        progress a wipe *disengages* (the party stops attacking - a bot that
+#        keeps swinging at a boss that has already killed three of five is only
+#        feeding it); with no encounter in progress it *regroups* at the run's own
+#        entrance (the position the party was first seen at on that map) so the
+#        corpses come back and re-form the party instead of trickling into the
+#        camp one at a time. The wipe is latched: it opens when the count crosses
+#        the threshold *or* this many members have died within
+#        Bot.Dungeon.WipeWindowSeconds (the windowed death rate, decision w1), and
+#        closes only when nobody is down any more *and* the party is back at the
+#        entrance, because a bot's corpse recovery brings it back in
+#        Bot.CorpseRecovery's 4 s and a single tick's count would flicker off
+#        before anyone could act on it. 0 turns the policy off (the control: the
+#        party fights on whatever the count is).
+#        Default:     3
+#
+#    Bot.Dungeon.WipeWindowSeconds
+#        Roadmap item 218, decision w1 (2026-10-06). The window a *windowed* death
+#        rate is measured over: the run treats the party as wiping when
+#        Bot.Dungeon.WipeDeaths members have died within this many seconds of each
+#        other, whether or not those corpses are still down. The count above alone
+#        was the reference's rule ("N dead on the map at one tick"), and the
+#        product config makes it nearly unreachable: a bot's corpse recovery
+#        brings it back in Bot.CorpseRecovery's 4 s and a dungeon death revives at
+#        the entrance (`Death.DungeonReviveAtEntrance`), so a pile-up disperses as
+#        fast as it forms and the latch stays shut. The window catches what the
+#        deaths actually are - a party losing members faster than they recover.
+#        The simultaneous count is still honoured (the two are OR'd), so a genuine
+#        pile-up fires at once. 0 measures no window and leaves the count alone
+#        (the pre-w1 behaviour).
+#        Default:     30
+#
+#    Bot.Dungeon.WipeRegroupRadius
+#        How close to the run's entrance a member has to be for the wipe's
+#        regroup to count as arrived, in yards. The arrival radius of the retreat
+#        move (the reference's own hardcoded 10 yd). 0 sends the party to the
+#        entrance point itself.
+#        Default:     10
+#
+#    Bot.Dungeon.WipeRecoverySeconds
+#        The bound on a wipe: how long one wipe may hold the run regrouping
+#        before the run stops regrouping and *ends* instead (the ending phase's
+#        own path - every member leaves the finder group and is returned out of
+#        the instance, with the run's summary line). The reference's own wait for
+#        a group resurrection (its `kGroupRezWaitMs`). Without a bound a wipe
+#        whose party can never re-form - a member that cannot reach the entrance,
+#        a corpse that keeps dying on the way - holds the run for ever. 0 means
+#        no bound.
+#
+#        The reference's 90 s is its *group-resurrection* wait, and it is
+#        shorter than the recovery a dungeon wipe actually takes: a bot's corpse
+#        first holds for its own group-rez wait (`Bot.CorpseRecovery.GroupRezWaitMs`,
+#        default 90 s) - unless the run is already wiping, when roadmap item 251's
+#        short-circuit releases the corpse at once, the wipe's cascade being what
+#        takes the party to the entrance anyway - then the run's dungeon death rule
+#        holds it again before it stands the bot at the entrance
+#        (`Death.DungeonReviveAtEntrance`), and the survivor walks back to it. A
+#        Stockade wipe measured 135 s from the wipe's start to "nobody is dead on
+#        map 34 any more and the party is back
+#        at its entrance" (live 2026-09-29, slice `slice-dungeonend`, wipe 2 of
+#        that run), so with the shipped 90 s every wipe *ended* the run instead of
+#        regrouping it - the run's departure is the wrong answer to a recovery
+#        that is still in progress. 600 is that bound with the room a real
+#        recovery needs; a party that can never re-form is still bounded, which is
+#        the whole reason R8 exists.
+#        Default:     600
+#
+#    Bot.Dungeon.WipeMaxRecoveries
+#        How many wipes one run may take before it stands down rather than
+#        regrouping again, i.e. the third wipe of a run ends it at 2. This is the
+#        instance-shaped answer to the reference's death-spiral escape: its
+#        spirit-resurrection escape is *instance-excluded by its own design* ("in
+#        a group or instance the bot must follow the normal corpse-run /
+#        battle-rez / instance-regroup flow"), so the only spiral the framework
+#        can break inside an instance is the run itself. The party leaves, and
+#        the run's summary says so. 0 means unlimited.
+#        Default:     2
+#
+#    Bot.Dungeon.WipeReviveOffsetYards
+#        How far from a corpse's own camp a bot is brought back, in yards, when a
+#        live hostile stands within 20 yd of the point it died at. A bot that
+#        revives at full health in the middle of the pack that killed it is
+#        re-aggroed the tick it stands up and dies there again - the same two
+#        coordinates, forever. The revive point is moved this far along the
+#        corpse-to-threat line (the reference's `dead:reclaim_offset_from_camp`:
+#        "a human ghost-walks to the EDGE of aggro range and rezzes there, mirror
+#        that"). It applies to every corpse recovery, in or out of an instance. 0
+#        revives exactly where the bot fell (the old behaviour).
+#        Default:     30
+#
+#
+#    Bot.Dungeon.GroupStuck.Enabled
+#        Roadmap item 223: run the group stuck watchdog - a read-only, per-group
+#        no-progress classifier (the port of Voidspark's group no-progress watchdog)
+#        that writes one `Group.stuck.stuck` event per episode and one
+#        `characters.bot_group_stuck` row (the triage ledger `.bots stuck group`
+#        reads). It changes no bot behaviour: no movement, no pull, no group edit,
+#        no LFG call. 0 disables it entirely. Not the LFG stuck watchdog
+#        (Bot.Dungeon.StuckSeconds).
+#        Default:     1
+#
+#    Bot.Dungeon.GroupStuck.WindowSeconds
+#        How long a group must make no forward progress - its centre of mass moving
+#        less than Bot.Dungeon.GroupStuck.MoveYards - before its episode is classified and
+#        reported. Progress is only counted when nothing fightable stands within
+#        Bot.Dungeon.PullRange of the party's tank (a tank in a fight it can conduct
+#        is advancing). One line per window per group, at most.
+#        Default:     20
+#
+#    Bot.Dungeon.GroupStuck.MoveYards
+#        How far the group's own centre of mass must move for the window to count as
+#        progress, in yards.
+#        Default:     12.0
+#
+#    Bot.Dungeon.GroupStuck.CohereYards
+#        Within this spread (the greatest member distance from the group's centre) the
+#        party counts as one body, so a stationary stuck party is reported `cohered_idle`.
+#        Default:     30.0
+#
+#    Bot.Dungeon.GroupStuck.SplitYards
+#        A member this far from the body - or a tank this far ahead of it - is split
+#        from it; with no walkable path back to the body it is reported `stranded`.
+#        Default:     45.0
+#
+#    The navigation-link keys are Bot.Travel.NavLink.* (Travel section).
+#
+Bot.Dungeon.Enabled = 1
+Bot.Dungeon.QueueWithoutPlayer = 1
+Bot.Dungeon.DungeonId = "2362 2361 1193 1206"
+Bot.Dungeon.PartiesPerDungeon = 5
+Bot.Dungeon.PartySize = 0
+Bot.Dungeon.StuckSeconds = 60
+Bot.Dungeon.MaxLevelDelta = 3
+Bot.Dungeon.Goal.Enabled = 1
+Bot.Dungeon.PullRange = 60
+Bot.Dungeon.WalkClearRange = 30
+Bot.Dungeon.BossRoomClearRange = 40
+Bot.Dungeon.PackRadius = 12
+Bot.Dungeon.MaxPackSize = 0
+Bot.Dungeon.PullMaxEngaged = 1
+Bot.Dungeon.PullMaxNearby = 12
+Bot.Dungeon.PullMinHealthPct = 35
+Bot.Dungeon.PartyGatherRadius = 12
+Bot.Dungeon.GatherTimeoutSeconds = 45
+Bot.Dungeon.ConjureHoldSeconds = 30
+Bot.Dungeon.HumanLeashYards = 15
+Bot.Dungeon.HumanLeashWaitSeconds = 180
+Bot.Dungeon.HumanLeashGraceSeconds = 30
+Bot.Dungeon.HumanLeashCallSeconds = 10
+Bot.Dungeon.EntrySettleTimeoutSeconds = 60
+Bot.Dungeon.LootSeconds = 4
+Bot.Dungeon.EndingSeconds = 5
+Bot.Dungeon.PackProbes = 8
+Bot.Dungeon.PullTimeoutSeconds = 25
+Bot.Dungeon.GuideWalkTimeoutSeconds = 60
+Bot.Dungeon.GuideStepMaxDistanceYards = 2200
+Bot.Dungeon.Route.Enabled = 1
+Bot.Dungeon.GuideChat = 1
+Bot.Controller.Chat.Enable = 1
+Bot.Controller.Chat.MergeMs = 300
+Bot.Controller.Chat.KindGapMs = 2000
+Bot.Controller.Chat.WindowMs = 2000
+Bot.Controller.Chat.LinesPerWindow = 3
+Bot.Controller.Chat.RepeatMs = 10000
+Bot.Dungeon.KillBookRadius = 60
+Bot.Dungeon.CompletionGraceSeconds = 300
+Bot.Dungeon.WipeDeaths = 3
+Bot.Dungeon.WipeWindowSeconds = 30
+Bot.Dungeon.WipeRegroupRadius = 10
+Bot.Dungeon.WipeRecoverySeconds = 600
+Bot.Dungeon.WipeMaxRecoveries = 2
+Bot.Dungeon.WipeReviveOffsetYards = 30
+Bot.Dungeon.GroupStuck.Enabled = 1
+Bot.Dungeon.GroupStuck.WindowSeconds = 20
+Bot.Dungeon.GroupStuck.MoveYards = 12.0
+Bot.Dungeon.GroupStuck.CohereYards = 30.0
+Bot.Dungeon.GroupStuck.SplitYards = 45.0
+
+#
+#    Bot.Raid.Enabled
+#        Description: The raiding hand-off of a max-level bot. A bot at the maximum
+#                     level that has no zone guide and no guide of any max-level kind
+#                     left (daily, reputation, side, profession, petsmount,
+#                     achievement, title) reaches the last kind, raiding: with this
+#                     key on its goal becomes raiding and the raid finder queue
+#                     seats it for a Bot.Raid.DungeonId wing with the wing's own
+#                     composition (2 tanks / 5 healers / 18 damage for a raid finder
+#                     wing); the formed raid runs the wing through the dungeon run.
+#                     The raid queue is independent of Bot.Dungeon.QueueWithoutPlayer
+#                     and Bot.Dungeon.DungeonId. Off: the bot logs the raiding kind
+#                     as disabled once per session and keeps no guide.
+#        Default:     0 - (off)
+#                     1 - (hand max-level bots to raiding and queue them)
+
+Bot.Raid.Enabled = 0
+
+#
+#    Bot.Raid.DungeonId
+#        Description: The LFGDungeons.db2 raid finder wing id the raiding bots queue
+#                     for, or a comma/space separated list of ids (the wings share
+#                     the raiding pool one group at a time). Only bots whose goal is
+#                     raiding at the maximum level are candidates.
+#        Default:     "3316" - (The Venomous Abyss, The Soulcoilers)
+
+Bot.Raid.DungeonId = "3316"
+
+#
+#    Bot.Raid.PartiesPerWing
+#        Description: How many raid finder groups of the wing's composition the raiding
+#                     queue keeps queued at once for each Bot.Raid.DungeonId wing. Each
+#                     raiding bot joins in the role its current spec fills; the finder
+#                     forms the groups from the queued bots.
+#        Default:     1
+
+Bot.Raid.PartiesPerWing = 1
+
+#
+#    Bot.Debug.CombatMetrics
+#        Description: Write a dungeon run's own damage and threat account to the
+#                     `bots` logger, so two strategies can be compared on real
+#                     numbers instead of on a ratio and a death count.
+#                     With the key off nothing this logger owns is written at all
+#                     (not even a line at load) and every hit costs one bool read
+#                     in `Unit::DealDamage`; with it on:
+#
+#                       * `combatmetrics threat:` - one block every 15 s of a live
+#                         run, per enemy the party has engaged: every member's
+#                         absolute threat total on it (the ceiling lines print a
+#                         ratio, `its threat X is N% of Y's`, never a total) and
+#                         the enemy's own current victim, the holder;
+#                       * `combatmetrics run:` / `combatmetrics bot:` /
+#                         `combatmetrics split:` - the per-run summary, written at
+#                         the run's own end beside its `instance run:` line: each
+#                         bot's damage dealt and taken, attributed through the
+#                         core's damage funnel (`Unit::DealDamage`) and split per
+#                         victim and per attacker, plus the party's deaths and the
+#                         run's kills.
+#
+#                     Every line carries the bot's name, its guid and the
+#                     strategy it is playing (the same resolution the run's own
+#                     `[native]`/`[voidspark]` tag uses), so a run can be grouped
+#                     by arm from the log alone.
+#        Default:     0 - (Disabled)
+
+Bot.Debug.CombatMetrics = 0
+
+#
+#    Bot.EncounterReport.Enabled
+#        Description: Record every boss encounter pull in an instance (from the
+#                     boss's IN_PROGRESS to its DONE, FAIL or reset): each
+#                     player's damage done, healing done, shield absorbs, damage
+#                     taken, casts, active time and deaths, per spell, bots and
+#                     human players alike (a pet, guardian or totem is credited to
+#                     its owner). The rows are written once at the encounter's
+#                     end to the bot event log (Bot.EventLog.File): tables
+#                     encounter, encounter_player, encounter_spell,
+#                     encounter_target and encounter_death. An encounter still
+#                     open when its instance unloads or the server shuts down is
+#                     written with result 'interrupted'. Off: no encounter is
+#                     opened and every damage, heal and cast hook costs one
+#                     pointer read.
+#        Default:     1 - (Enabled)
+#                     0 - (Disabled)
+
+Bot.EncounterReport.Enabled = 1
+
+#
+#    Bot.Debug.Empower
+#        Description: Write the payload of an Evoker empowered cast to the `bots`
+#                     logger (roadmap item 516): `empower-payload: cast X spell S
+#                     rank R ...` for Dream Breath (caster aura duration), Spiritbloom
+#                     (targets healed), Eternity Surge (each target hit) and Fire
+#                     Breath (dot ticks). The `empower-release` line (stage at
+#                     release) is always written; this key only gates the payload
+#                     lines. Resolved once at startup; with it off a cast costs one
+#                     bool read and writes nothing.
+#        Default:     0 - (Disabled)
+
+Bot.Debug.Empower = 0
+
+#
+#    Bot.Debug.SpellHits
+#        Description: Write one `spellhit:` line to the `bots` logger for every
+#                     spell damage, periodic damage and spell heal done by a
+#                     player (bot or human): caster, guid, spell id, victim,
+#                     amount, absorbed, resisted, blocked, crit, the caster's
+#                     holy spell power and the type (dmg|heal|periodic).
+#                     With the key off nothing is written and a hit costs one
+#                     bool read.
+#        Default:     0 - (Disabled)
+
+Bot.Debug.SpellHits = 0
+
+#
+#    Bot.Debug.InterruptClaimMiss
+#        Description: Fault injection for the interrupt kick claim (roadmap item
+#                     355). When 1, the first bot to claim a given enemy cast instance
+#                     does NOT cast its interrupt - it logs
+#                     `interrupt-claim-inject: ... simulated miss (no kick cast)` - so
+#                     the skip and miss-release paths run: other bots log
+#                     `interrupt-claim-skip` while the claim is held, the claim is
+#                     released `reason kick-missed` after the grace, and a backup
+#                     casts on the same cast instance. One shot per cast instance.
+#                     Test-only; 0 is the shipped behaviour.
+#        Default:     0 - (Disabled)
+
+Bot.Debug.InterruptClaimMiss = 0
+
+#
+#    Bot.Combat.RangedDistance
+#        Description: The fallback for the furthest a ranged damage bot holds
+#                     from its victim (in yards), for a bot whose rotation
+#                     resolves no ranged spell it knows. A ranged bot's own reach
+#                     is its rotation's longest hostile spell range after its
+#                     range modifiers; the band is that reach down to a fraction
+#                     of it. Healers use their heal reach instead, and a tank or
+#                     melee specialization closes to melee.
+#        Default:     25.0
+
+Bot.Combat.RangedDistance = 25.0
+
+#
+#    Death.DungeonReviveAtEntrance
+#        Description: Put a player who dies on a dungeon map back at the
+#                     dungeon's *entrance* - the point the party came in through
+#                     - instead of at the map's graveyard. Server-wide: it
+#                     governs a human's release (`Player::RepopAtGraveyard`) and
+#                     a bot's own recovery (`BotAI::HandleDungeonDeath`, a bot
+#                     having no client to release with) alike.
+#
+#                     The entrance is resolved per map, in order:
+#                      1. the areatrigger that teleports into the map
+#                         (`areatrigger_teleport`'s port location - the trigger a
+#                         Dungeon Finder run teleports the party through), which
+#                         for The Stockade (map 34) is world_safe_locs 3599,
+#                         "Stormwind Jail Entrance Target";
+#                      2. the instance lock's own entrance
+#                         (`Player::GetInstanceEntrance` / `EntranceWorldSafeLocId`).
+#                     `InstanceScript::GetEntranceLocation()` is deliberately NOT
+#                     used: it is a world_safe_locs id no script in this tree
+#                     sets. A dungeon map whose entrance resolves to neither
+#                     keeps the graveyard it always had.
+#
+#                     A bot holds its corpse first (the reference's death-sticks
+#                     policy: `Bot.CorpseRecovery.ReleaseStallMs`, or
+#                     `GroupRezWaitMs` when a resurrection is actually possible -
+#                     roadmap item 251's capability test, see
+#                     `Bot.CorpseRecovery.RezReachYards` - and not at all while
+#                     the run is wiping); a human releases when she chooses, and
+#                     the destination is this rule either way.
+#        Default:     1 - (Enabled)
+
+Death.DungeonReviveAtEntrance = 1
+
+###################################################################################################
+# Archaeology dig-site give-up rules (item 443)
+
+#
+#    Bot.Archaeology.SiteLeaveDeaths
+#        Description: Deaths at the current dig site (counted when the bot is resurrected) after
+#                     which the bot leaves the site and skips it for
+#                     Bot.Archaeology.SiteBlacklistMinutes. 0 disables the rule.
+#        Default:     2
+
+Bot.Archaeology.SiteLeaveDeaths = 2
+
+#
+#    Bot.Archaeology.SiteLeaveCombatMinutes
+#        Description: Minutes of in-combat archaeology ticks at the current dig site after which
+#                     the bot leaves it and skips it for Bot.Archaeology.SiteBlacklistMinutes.
+#                     0 disables the rule.
+#        Default:     5
+
+Bot.Archaeology.SiteLeaveCombatMinutes = 5
+
+#
+#    Bot.Archaeology.SiteBlacklistMinutes
+#        Description: How long a dig site the bot gave up (hostile: SiteLeaveDeaths /
+#                     SiteLeaveCombatMinutes, or unreachable: SiteUnreachableSeconds) is skipped by
+#                     the on-map and the cross-map site pick. 0 = the site is not skipped at all.
+#        Default:     30
+
+Bot.Archaeology.SiteBlacklistMinutes = 30
+
+#
+#    Bot.Archaeology.SiteUnreachableSeconds
+#        Description: A walk to a dig site that has not closed 10 yards on it for this many
+#                     seconds (e.g. the site sits on a plateau the walk cannot climb, or the
+#                     navmesh tiles are missing) is given up: the site is logged "unreachable" and
+#                     skipped for Bot.Archaeology.SiteBlacklistMinutes, and the next tick picks
+#                     another site (on this map or across maps). 0 disables the rule.
+#        Default:     120
+
+Bot.Archaeology.SiteUnreachableSeconds = 120
+
+###################################################################################################
+# Fight recording (roadmap item 512)
+###################################################################################################
+#
+#    Bot.Fight.Record
+#        Description: Record every bot fight (start/join/leave/retreat/death/end snapshots) into
+#                     `bot_fight` / `bot_fight_event`, written asynchronously when the fight ends.
+#        Default:     1
+Bot.Fight.Record = 1
+
+#    Bot.Fight.LevelGapStep / EliteMult / RareMult / GreyWeight
+#        Description: Pressure weight of one hostile combatant: 1 + LevelGapStep * (mob - bot) clamped
+#                     to [0.25, 3], x EliteMult for an elite, x RareMult for a rare, GreyWeight for a
+#                     grey (trivial) mob. Peak weighted pressure picks the fight's bucket (1..5+).
+Bot.Fight.LevelGapStep = 0.15
+Bot.Fight.EliteMult = 2.5
+Bot.Fight.RareMult = 1.5
+Bot.Fight.GreyWeight = 0.25
+
+###################################################################################################
+# Progress problems (roadmap item 487)
+###################################################################################################
+#
+#    Bot.Problems.LevelStallMinutes
+#        Description: A questing, below-max-level bot whose played time at its current level
+#                     exceeds this many minutes is logged once as "[stuck] level ..." and listed
+#                     by `.bots stuck`. 0 turns it off.
+#        Default:     60
+Bot.Problems.LevelStallMinutes = 60
+
+#    Bot.Problems.StepDwellMinutes
+#        Description: The same population, played time on the current guide step; logged once
+#                     as "[stuck] step ..." per step. 0 turns it off.
+#        Default:     20
+Bot.Problems.StepDwellMinutes = 20
+
+###################################################################################################
+# Start-map fast-forward (roadmap item 519)
+###################################################################################################
+#
+#    Bot.StartFastForward.Starts
+#    Bot.StartFastForward.<start>.Maps
+#    Bot.StartFastForward.<start>.Quests
+#    Bot.StartFastForward.<start>.Spells
+#    Bot.StartFastForward.<start>.WaitSeconds
+#    Bot.StartFastForward.Alliance
+#    Bot.StartFastForward.Horde
+#        Description: Start zones bots cannot quest. Starts names each start zone; every name has
+#                     its own Maps (space-separated map ids the bot can stand on), Quests (the
+#                     quests to reward, in order) and WaitSeconds keys. Evoker: the Forbidden
+#                     Reach, map 2570 (no spawns, starters or scripts past its first quest).
+#                     DemonHunter: Mardum 1481 and the Vault of the Wardens 1468, every quest the
+#                     'Demon Hunter Starter' guide turns in, both teams, in guide order.
+#                     Worgen: Gilneas, map 654, every quest the 'Worgen Starter' guide turns in,
+#                     in guide order, minus the 'Safety in Numbers' variants 14285-14291.
+#                     Haranir: map 2694, every quest the 'Haranir Starter' guide turns in, both
+#                     teams, in guide order (90961 is turned in at the capital; the fast-forward
+#                     rewards it on 2694).
+#                     A bot on one of a start's maps waits up to WaitSeconds for the zone intro to
+#                     give the start's first quest (the Evoker clientless scene gate completes the
+#                     stasis scene); 0 means the zone has no intro quest and the bot goes on its
+#                     first quest tick. Then every listed quest is rewarded in order through
+#                     Player::RewardQuest (real XP, items and quest state). A listed quest the bot
+#                     cannot take by the server's own checks (another race's or class's quest, the
+#                     other variant of an exclusive group already taken) is skipped and logged.
+#                     Spells (space-separated spell ids, default empty) are then cast on the bot
+#                     itself (triggered, as a quest's reward spell is cast), before the teleport,
+#                     for what the quests' own rewards do not teach: Player::RewardQuest casts a
+#                     quest's display spell only when it has no reward spell. Evoker: 448896
+#                     teaches Disintegrate, Deep Breath, Emerald Blossom, Fire Breath and Hover.
+#                     A spell id with no spell data is logged once and skipped. The cast ids are
+#                     the spells_cast field of the map_not_questable fast_forward event.
+#                     The bot is then teleported to its team's destination, Alliance or Horde
+#                     ("map x y z [o]", Chromie's spot in Stormwind / Orgrimmar), where normal
+#                     guide routing takes over. Runs for an already-parked bot too, on its next
+#                     quest tick. A bot off the start maps whose homebind is still on one of them
+#                     is rebound to its team position (on its next quest tick). Real players are
+#                     never touched. Starts = "" disables it.
+#                     Read once at first use (a restart applies a change).
+#        Default:     "" / "" / "" / "" / 0 / "" / ""
+
+Bot.StartFastForward.Starts = "Evoker DemonHunter Worgen Haranir"
+Bot.StartFastForward.Evoker.Maps = "2570"
+Bot.StartFastForward.Evoker.Quests = "64864 64865 64863 64866 64871 64872 65615 64873 65036 65060 65063 65073 65074 65071 65307 66324 65075 65045 72263 65049 65050 65046 65052 65057 65701 65084 65087 65097 65098 65100"
+Bot.StartFastForward.Evoker.Spells = "448896"
+Bot.StartFastForward.Evoker.WaitSeconds = 60
+Bot.StartFastForward.DemonHunter.Maps = "1481 1468"
+Bot.StartFastForward.DemonHunter.Quests = "40077 40378 38759 39049 40379 39050 38765 38766 38813 39262 39495 38727 38819 38725 40222 40051 39516 39515 39663 38728 38729 38672 38690 38689 40253 38723 39682 39685 39684 40254 39683 39686 40373 39688 39694 40255 40256 39690 39689 39691 44471 44463 44473 40976 40982 40983 41002 44663 44184"
+Bot.StartFastForward.DemonHunter.Spells = ""
+Bot.StartFastForward.DemonHunter.WaitSeconds = 0
+Bot.StartFastForward.Worgen.Maps = "654"
+Bot.StartFastForward.Worgen.Quests = "14078 14091 14094 14093 14098 14099 14265 14269 14273 14275 14277 14278 14280 14157 28850 14154 24930 26129 14159 14204 14214 14293 14294 14212 14218 14221 14222 14313 14320 14321 14336 14347 14348 14366 14367 14369 14382 14368 14386 14396 14395 14397 14406 14416 14398 14399 14400 14401 14403 14404 14412 14405 14465 14466 24438 24468 24472 24483 24484 24495 24501 24578 24616 24617 24627 24628 24646 24593 24673 24672 24592 24677 24575 24675 24674 24676 24904 24902 24903 24920 24678 24602 24679 24680 24681 26706 28517"
+Bot.StartFastForward.Worgen.Spells = ""
+Bot.StartFastForward.Worgen.WaitSeconds = 0
+Bot.StartFastForward.Haranir.Maps = "2694"
+Bot.StartFastForward.Haranir.Quests = "90957 90958 90959 90960 90961"
+Bot.StartFastForward.Haranir.Spells = ""
+Bot.StartFastForward.Haranir.WaitSeconds = 0
+Bot.StartFastForward.Alliance = "0 -8196.3 745.3 78.4"
+Bot.StartFastForward.Horde = "1 1557.15 -4216.37 54.1"
+
+#    Bot.StartParkExit.Maps
+#        Description: Item 522. Start maps (Earthen 2739, allied Death Knight 2297)
+#                     where a bot whose guide route ended parked (no successor, no other guide
+#                     fits) still leaves: it is teleported to its team's hub, the
+#                     Bot.StartFastForward.Alliance / .Horde position, and normal route
+#                     selection takes over. Runs for an already-parked bot on its next quest
+#                     tick. Space-separated map ids; empty disables it. Bot sessions only.
+#                     Read once at first use (a restart applies a change).
+#        Default:     ""
+
+Bot.StartParkExit.Maps = "2739 2297"
+
+#
+#    Bot.Timeline.KickAssign
+#        Description: Item 1033 phase B: each interruptible cast bar of the party's
+#                     timeline is assigned to exactly one bot - ranked by danger
+#                     (1 the cast leaves a member deadly if not kicked, 2 it heals -
+#                     leeches count, 3 it controls a player - stun, disorient, fear,
+#                     silence, root, slow, knockback, pull, a damage-over-time aura -
+#                     4 direct damage on players, 5 the rest) - the
+#                     highest-ranked bot whose interrupt is ready and in range with
+#                     line of sight, else a melee damage dealer that can step in
+#                     (Bot.Timeline.KickStepInYards) and returns to its previous
+#                     target. The assigned bot kicks that caster even when it is not
+#                     its victim; a bot saves its kick for a higher-ranked cast due
+#                     before the kick is back. Emits Combat.timeline.kick_assign /
+#                     kick_skip / kick_step_in. 0 = each bot kicks only its own
+#                     victim's cast (the item 352/355 rank window and kick claim).
+#        Default:     1
+
+Bot.Timeline.KickAssign = 1
+
+#
+#    Bot.Controller.BattleResOrders
+#        Description: The instance controller orders each battle res during an
+#                     encounter: the target (a tank, then a healer, then a damage
+#                     dealer, then by time of death), the raiser (a damage dealer
+#                     before a healer before a tank, in range), never more orders
+#                     than the encounter's charges left; a corpse in a lasting hazard
+#                     waits. While an encounter is in progress a bot raises only the
+#                     member its accepted order names. 0 = whoever has a battle res
+#                     ready casts it.
+#        Default:     1
+
+Bot.Controller.BattleResOrders = 1
+
+#
+#    Bot.Controller.DefensiveOrders
+#        Description: The instance controller orders a member's own defensive,
+#                     timed to a predicted hit (the timeline's deadly claims and the
+#                     pull plan's area casts) that would leave the member below the
+#                     timeline floor and that no External covers. The spec's own
+#                     self_deadly rows stay as the fallback. 0 = defensives follow
+#                     the rotation rows only.
+#        Default:     1
+
+Bot.Controller.DefensiveOrders = 1
+
+#
+#    Bot.Timeline.KickStepInYards
+#        Description: How far from its position (yards, edge to edge) a melee damage
+#                     dealer may step in to kick a caster that is not its victim; it
+#                     goes only when it arrives with at least 350 ms of the cast left.
+#                     Tanks and healers never step in.
+#        Default:     10
+
+Bot.Timeline.KickStepInYards = 10
+
+#
+#    Bot.Timeline.ExternalReserve
+#        Description: Item 1033 phase C. A party external (Pain Suppression,
+#                     Ironbark, Life Cocoon, Guardian Spirit, Time Dilation,
+#                     Blessing of Sacrifice) is cast only when a specific timeline
+#                     ability makes a member deadly (a boss ability, or a hit that
+#                     alone takes the member below Bot.Timeline.DeadlyFloorPct),
+#                     never for melee attrition; one party claim per predicted hit
+#                     (caster, spell, target), taken when the external is cast and
+#                     released when the hit lands or the entry leaves the list.
+#                     A kickable cast counts 0 while it holds an open kick
+#                     assignment whose kicker is ready and in range. 0 = the
+#                     `deadly`, `deadly_by_ability` and `external_claimed` gates read
+#                     false and the low-HP external rows act alone.
+#        Default:     1
+
+Bot.Timeline.ExternalReserve = 1
+
+#
+#    Bot.Timeline.PredictedDefensive
+#        Description: Item 1033 phase C. A bot's personal defensive row fires on
+#                     `self_deadly` (its own projection is deadly from any source)
+#                     ahead of the HP-threshold row, and is skipped when a claimed
+#                     external already lifts the projection above the floor. 0 = the
+#                     `self_deadly` gate reads false.
+#        Default:     1
+
+Bot.Timeline.PredictedDefensive = 1
+
+#
+#    Bot.Timeline.GroupCooldown
+#        Description: Item 1033 phase C. A group cooldown (Power Word: Barrier,
+#                     Tranquility, Rallying Cry, Anti-Magic Zone, Spirit Link Totem,
+#                     ...) is cast when Bot.Timeline.GroupCooldownMembers members are
+#                     projected deadly, one per window (the horizon) by a party claim;
+#                     a party healer has the first 1.5 s of a window. 0 = the
+#                     `deadly_count` gate reads 0 and `group_cooldown_claimed` true.
+#        Default:     1
+
+Bot.Timeline.GroupCooldown = 1
+
+#
+#    Bot.Timeline.GroupCooldownMembers
+#        Description: Item 1033 phase C. The members projected deadly within the
+#                     horizon that call for a group cooldown.
+#        Default:     3
+
+Bot.Timeline.GroupCooldownMembers = 3
