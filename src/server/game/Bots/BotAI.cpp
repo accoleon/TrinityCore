@@ -12669,10 +12669,10 @@ Unit* BotAI::TakeAttackCancelledVictim(Player* bot, bool& melee, uint32& spellId
         || sBotQuestMgr->IsLeaving(bot) || sBotQuestMgr->IsRetreating(bot))
         return nullptr;
     // The cancelling spell is itself the escape when it grants stealth, invisibility or feign death (its aura may
-    // land after the cancel, or be gone again by the retake), or when its own aura is still on the bot.
+    // land after the cancel, or be gone again by the retake).
     if (SpellInfo const* const cancelInfo = sSpellMgr->GetSpellInfo(ai->_attackCancelledSpell, bot->GetMap()->GetDifficultyID()))
         if (cancelInfo->HasAura(SPELL_AURA_MOD_STEALTH) || cancelInfo->HasAura(SPELL_AURA_MOD_INVISIBILITY)
-            || cancelInfo->HasAura(SPELL_AURA_FEIGN_DEATH) || bot->HasAura(ai->_attackCancelledSpell))
+            || cancelInfo->HasAura(SPELL_AURA_FEIGN_DEATH))
             return nullptr;
     melee = ai->_attackCancelledMelee;
     spellId = ai->_attackCancelledSpell;

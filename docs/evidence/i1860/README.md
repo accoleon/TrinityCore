@@ -51,3 +51,24 @@ Window 1797574104735..1797574136469: 2 Fade 586 casts, 2 new `Triggering spell 1
 `won` (dummy killed) after 31.7 s. `acceptance.check`: 2 passed, 0 failed.
 
 Queries: `../i1811/dps.sql`, `window.sql` (`:t0`/`:t1` substituted) over the archived events database (`RAW-WINDOWS.md`).
+
+## Round 2: the attack stays dropped after an escape spell
+`BotAI::TakeAttackCancelledVictim` returns nullptr (and clears the record) when the bot has a stealth or invisibility
+aura or `UNIT_FLAG2_FEIGN_DEATH`, the victim has a break-on-damage crowd control aura, the bot `IsLeaving`/`IsRetreating`
+(the state `leaving`/`retreating` read), or the cancelling spell's own effects include `SPELL_AURA_MOD_STEALTH`,
+`MOD_INVISIBILITY` or `FEIGN_DEATH` (Vanish's stealth lands after the cancel). A first version that also returned on
+`bot->HasAura(cancelling spell)` blocked Spectral Illusion itself (1250385 puts a dummy aura on the caster) and stalled the
+burst (2 casts in 60 s); that clause is removed.
+
+| step | window t0..t1 ms | result |
+|---|---|---|
+| 1 burst (`dummy.stage`, row 1250378 deleted) | 1797575328000..1797575513893 | Illusa 15,105,372 damage, 81,258 DPS (79.5k earlier), 122 cast + 149 `retake_victim`, 92 idle `no_rule_matched`, 0 `no_victim` idles |
+| 2 Vanish (`cc.stage`, Outlaw p50 Rogga at the Raider's Training Dummy, `.bots cast Rogga 1856 creature:31146`) | 1797575521880..1797575533274 | Vanish result 0, aura 1784 on the bot, 0 `retake_victim` |
+| 2 pre-guard comparison (first guard binary 13ec2eeb50, stealth/invisibility check only) | 1797575012690..1797575035551 | Vanish 1856 cast at 1797575017894, `retake_victim by_spell=11327` at 1797575018623: the stealth aura was not yet on the bot when the cancel was read, which the cancelling-spell check closes |
+| 3 Fade (`fade.stage`, row restored) | 1797575807632..1797575847708 | 2 Fade 586 casts, 2 `retake_victim`, 23 casts, fight_end `won`; `acceptance.check` 2 passed 0 failed |
+
+Gouge/Blind on a creature was not shown: a staged victim (`.bots target victim spawn`) or an open-world mob (Blackrock
+Invader, Narg, Morgaine) dies within 10 ms to 1.6 s of the level 90 Outlaw's first swing, before a `.bots cast` lands
+(results 118 out of range / 126 spell in progress), and the dummy's Blind (result 0, window 1797575100198..1797575117812
+on the first guard binary) shows no `retake_victim` but the dummy takes no crowd control, so the victim-aura clause is
+read from the code only. The unguarded bd46ba9292 binary was not run for the Vanish case.

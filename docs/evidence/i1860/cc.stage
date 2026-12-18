@@ -1,0 +1,13 @@
+# Item 1860: the raid finder p50 Outlaw Rogue at the lone Raider's Training Dummy (spawn 850249), Stormwind. A mob a
+# level 90 rogue cannot kill within a cast does not exist in the open world near Stormwind (staged victims die in
+# 10 ms), so the dummy holds the fight while Vanish 1856 / Gouge 1776 / Blind 2094 are cast on it with .bots cast.
+include library/the-venomous-abyss/lfr/rogue-outlaw.p50.stage
+
+defaults
+  level 90
+  goal none
+
+bot Rogga human female rogue outlaw from rogue_outlaw_p50
+  at 0 -8752 358 101.2
+  .bots teleport Rogga -8752 358 101.2 0
+  .bots target Rogga victim spawn 850249
