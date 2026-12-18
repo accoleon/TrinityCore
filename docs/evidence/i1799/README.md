@@ -177,3 +177,33 @@ Misses and their reasons (`--why`, final run 9):
 - Walk seconds per class: Shaman Nek'zali +1% (279 -> 281 s; 8 of its ready-none-used walks were already sped up by
   Stampeding Roar or Spirit Wolf), Evoker Nek'zali +61% on 6 walks with no ordinary row, Monk Den +16% (Brewmaster
   tank, no row ready on any walk); every other class with a row falls.
+
+# Round 3 (slice i1799r3, from bots f45e5d3393)
+
+## Change
+- Path cost: `UseWalkAbility` reads a row's global cooldown (it needs only the cast spell) before the off-floor read and
+  the navmesh path; a fixed-length dash on a walk to the victim is refused as `dash_long` before the path (the gap needs
+  none); a `dash_long` refusal on a point walk, which read the path, holds the table for a second as a refused landing
+  does. Every path the table reads is now followed by the one-second limit, so a moving bot reads at most one walk path a
+  second. `walk_ability` BotPerf timer (`.bots perf`, `Debug.perf.window`): calls, `acted` = calls that read the path.
+- `no_call` cause: a fight walk with `calls 0` is one on which no tick had 10 yd or more left. `UpdateFightWalk` now
+  names why each moving tick did not ask (`no_ask` on `fight_walk` and `Combat.encounter.walk`): `in_reach` (a chase
+  or follow already within melee reach of its target - melee keeping pace with a moving victim, The Hoardmonger walking
+  its hoard), `gap_short` (gap and spline both under 10 yd), `leg_short` (a point order, generator 8, whose spline end
+  and whose steering target both lie under 10 yd: the melee stand, spacing and follow-stop orders re-issued every few
+  yards round a moving victim), `spline_done`, `not_moving` (a moved tick with no moving flag: a knockback). A point walk
+  of short legs toward a farther steering target (`BotSteer::GetWalkTarget`: the bot's spline ends at the current leg
+  point or the target) now asks toward that target instead of the leg's end.
+- Owed rows (decided metric): `UseWalkAbility` records, per walk, the most walk any call had left (to the victim's melee
+  edge or the walk's end; toward the victim alone; the spline's walk left), before the casting gate and the one-second
+  limit. A row ready at the walk's start is owed when that distance reached its minimum (gap or walk end for a gap
+  closer, dash or leap, toward the victim for a charge, the spline's walk left for a speed row). `fight_walk` adds
+  `owed [...]`, `max_yd`, `no_ask [...]` and `gen`; the event adds `owed`, `owed_n`, `max_yd`, `max_left_yd`, `no_ask`,
+  `no_ask_gen`. `ready_unused` and `used` are computed as before, so round 1's baseline stays comparable.
+- Rogue `Shadowstep:not_applicable` (and Warrior `Charge:not_applicable`): a melee bot's walk to a point within its
+  victim's melee reach + 2 yd (why `move`, `melee`, `reach`: a chase that a layer goes on with as stand orders) is a walk
+  to the victim, so the gap closers apply; not for the tank, an urgent walk, a hazard escape, a soak or a stack walk.
+  A charge's landing (behind the victim for Shadowstep, its near side for a charge) inside the fight's no-go disk is
+  refused (`landing_no_go`).
+- `walk_table.py`: `owed, none used` column (share of the walks of builds that record `owed`), owed-row reasons in
+  `--why`, `--no-call` (walks with a ready row and `calls 0`, by `no_ask`).
