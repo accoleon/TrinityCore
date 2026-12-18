@@ -16,7 +16,8 @@
  */
 
 // The helpers more than one BotQuestMgr*.cpp part uses: the types, templates and constants are defined here, the
-// functions are declared here and defined in BotQuestMgrTravel.cpp. Only BotQuestMgr*.cpp include this header.
+// functions are declared here and defined in BotQuestMgrTravel.cpp (or the part named beside them). Only
+// BotQuestMgr*.cpp include this header.
 
 #ifndef TRINITYCORE_BOT_QUEST_MGR_INTERNAL_H
 #define TRINITYCORE_BOT_QUEST_MGR_INTERNAL_H
@@ -299,6 +300,114 @@ namespace BotQuestDetail
     std::vector<QuestObjective const*> UncreditableObjectives(Player* bot, uint32 questId);
     /// The event and ledger reason of a credit, an item or a trip the controller passes for such an objective.
     char const* const PROBLEM_MECHANIC_SKIP = "mechanic_skip";
+
+    // --- Shared by the BotQuestMgr*.cpp parts that split along subsystem lines ---
+
+    // How often the controller runs its logic. Player::Update() ticks much more
+    // often; the search/DB work is throttled to this interval.
+    constexpr uint32 ACTION_INTERVAL_MS = 250;
+
+    // --- Death loop -------------------------------------
+    // `BotAI`'s corpse-recovery layer revives a dead or ghost bot at full health
+    // after a few seconds, and `OnBotResurrected` hands the interrupted step a
+    // fresh watchdog budget - so a step whose content kills the bot would
+    // refresh its own timeout on every death: die, revive at full health, walk
+    // back, die again, with no step advance and no ledger row. Deaths at one
+    // step count, exactly like the hazard-avoidance interruptions that skip
+    // a step.
+    //
+    // Three deaths, not one: a single death is *survivable* and must be resumed
+    // normally (the bot comes back at full health, walks back and finishes the
+    // step), and even two can be bad luck - a wandering patrol, a second spawn
+    // joining the fight. A step that has killed the bot three times with *no
+    // objective progress in between* is one this bot cannot execute, and
+    // waiting for the step's own timeout instead costs the whole budget per
+    // attempt on a fleet that could be questing somewhere it survives.
+    constexpr uint32 DEATH_GIVEUP_COUNT = 3;
+
+    /// A step whose content killed the bot DEATH_GIVEUP_COUNT times
+    /// with no objective progress in between: the corpse-recovery layer revives
+    /// the bot at full health a few seconds later, so the step's objective never
+    /// credits and the route never moves. The `detail` carries the death count. The
+    /// row is the work list for steps a bot of its level cannot survive (the content
+    /// above its band, an elite it cannot out-damage, a spawn point an AoE covers),
+    /// which a level/gear or spawn-side fix can address; the bot itself moves on.
+    char const* const PROBLEM_STEP_KILLS_BOT = "step_kills_bot";
+
+    /// `Bot.StartFastForward.*` - start zones bots cannot quest (the Evoker Forbidden Reach, map
+    /// 2570; the Demon Hunter Mardum 1481 and Vault of the Wardens 1468). Each named start
+    /// (`Bot.StartFastForward.Starts`) lists its maps, the quests to reward in order and how long to
+    /// wait for the zone intro's first quest; the per-team destination is shared. Read once at first use.
+    struct StartFastForwardEntry
+    {
+        std::string Name;
+        std::vector<uint32> Maps;
+        std::vector<uint32> Quests;
+        std::vector<uint32> Spells;   // `.Spells`: cast on the bot after the quest loop, before the teleport
+        uint32 WaitMs = 0;
+    };
+
+    struct StartFastForwardConfig
+    {
+        std::vector<StartFastForwardEntry> Starts;
+        bool HasDest[2] = { false, false };   // [0] Alliance, [1] Horde
+        WorldLocation Dest[2];
+
+        StartFastForwardEntry const* ForMap(uint32 mapId) const
+        {
+            for (StartFastForwardEntry const& e : Starts)
+                if (std::find(e.Maps.begin(), e.Maps.end(), mapId) != e.Maps.end())
+                    return &e;
+            return nullptr;
+        }
+    };
+
+    template<class T>
+    struct ScopedValue
+    {
+        T& Ref;
+        T Old;
+        ScopedValue(T& ref, T value) : Ref(ref), Old(ref) { Ref = value; }
+        ~ScopedValue() { Ref = Old; }
+    };
+
+    /// The retreat line walked from the bot along (dirX, dirY) for \a distance with the walk validator
+    /// following the ground (BotWalkValidator::Options::FollowGround). The end point is on the floor the bot walks:
+    /// `UpdateAllowedPositionZ` at a point inside rock has no vmap floor and falls back to the ADT heightmap
+    /// hundreds of yards under a cave. Reach is the distance walked before a wall, a ledge or a missing floor
+    /// stops the line. A bot the validator does not judge (swimming, flying, a transport, a hover start) keeps
+    /// the plain point and the full reach.
+    struct RetreatLine
+    {
+        float X = 0.0f, Y = 0.0f, Z = 0.0f;
+        float Reach = 0.0f;
+        float OldZ = 0.0f;      // the UpdateAllowedPositionZ height at the line's end, for the diag
+        uint64 Us = 0;
+        bool Traced = false;
+    };
+
+    // Defined in BotQuestMgr.cpp.
+    uint32 RowWorkQuest(BotGuideRoute const* route, uint32 step);
+    // Defined in BotQuestMgr.cpp.
+    void SetOpenHint(uint64 guid, char const* openedBy, bool overwrite);
+    // Defined in BotQuestMgr.cpp.
+    char const* TakeOpenHint(uint64 guid);
+    // Defined in BotQuestMgr.cpp.
+    bool FirstSightThisBoot(uint64 guid);
+    // Defined in BotQuestMgrUse.cpp.
+    bool SpellClickSeatsOnVehicle(Creature const* creature, uint32 clickSpell);
+    // Defined in BotQuestMgrUse.cpp.
+    uint32 CountNewHostiles(Player* bot, float x, float y, float radius);
+    // Defined in BotQuestMgrUse.cpp.
+    bool IsHarmfulLiquidAt(Player* bot, float x, float y, float z);
+    // Defined in BotQuestMgrUse.cpp.
+    RetreatLine TraceRetreatLine(Player* bot, float dirX, float dirY, float distance);
+    // Defined in BotQuestMgrUse.cpp.
+    bool VehicleRunsOwnPath(Creature const* vehicle);
+    // Defined in BotQuestMgrUse.cpp.
+    bool IsInSpellReach(Unit const* caster, Unit const* target, SpellInfo const* spellInfo, float selfReach);
+    // Defined in BotQuestMgrUse.cpp.
+    bool HasTrajDestEffect(SpellInfo const* spellInfo);
 } // namespace BotQuestDetail
 
 // The guide side of the bot's routed trip (BotTravelHost): BotTravelMgr's executor reaches the mover, the step budget,

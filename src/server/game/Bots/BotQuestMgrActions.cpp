@@ -16,7 +16,7 @@
  */
 
 // BotQuestMgr: quest actions - DoAccept, DoTurnIn, loot, gameobject/item quest sources, objective credit, Chromie Time,
-// area triggers, RestInPlace, DoKill, DoHint, DoHome, DoBuy, DoClick.
+// area triggers, DoKill, DoHint, DoHome, DoBuy, DoClick.
 
 #include "BotQuestMgr.h"
 #include "BotConfig.h"
@@ -84,12 +84,8 @@
 
 using namespace BotQuestDetail;
 
-
-
 namespace
 {
-
-
 
     /// A Guide event of the bot's current attempt/trip with the guide step index (-1 = none).
     struct EvSpan
@@ -270,15 +266,6 @@ namespace
     using RestHarm = BotHazard::SpotHarm;
     using RestSafePoint = BotHazard::SafePoint;
 
-    char const* RestHarmName(RestHarm harm) { return BotHazard::SpotHarmName(harm); }
-
-    RestHarm RestSpotHarm(Player* bot)
-    {
-        return BotHazard::SpotHarmAt(bot, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
-    }
-
-    RestSafePoint FindRestSafePoint(Player* bot, RestHarm harm) { return BotHazard::FindSafePoint(bot, harm); }
-
     // --- Step diagnostics ------------------------------------
     // A step that cannot proceed is otherwise silent until the watchdog skips
     // it, which says nothing about *why*. Bot.Questing.Debug=1 makes the
@@ -303,7 +290,6 @@ namespace
         }
         return false;
     }
-
 
     /// Why WorldSession::HandleQuestgiverAcceptQuestOpcode rejected the accept.
     /// Mirrors the handler's early returns in the same order so the logged
@@ -6771,204 +6757,6 @@ bool BotQuestMgr::CreditEmoteDeliveredObjective(Player* bot, State& state, BotGu
 
     InteractEv("use", bot, state, target->GetEntry(), target->GetGUID(), step.QuestId, "credited").Str("kind", "text_emote")
         .Int("text_emote", textEmote).Emit();
-    return true;
-}
-
-bool BotQuestMgr::RestInPlace(Player* bot, State& state, uint8 restPct, bool mana, bool ready)
-{
-    // A target block's `rest <pct>`. The framework has no healer behind a solo bot, so
-    // out-of-combat regeneration (Recuperate, food - the rotation's recovery rules) is what restores
-    // it: the bot stands where it is until the block stops asking, and the step's own watchdog
-    // still bounds the wait.
-    float const line = float(restPct);
-    uint32 const now = getMSTime();
-
-    // Where the core deals the bot environmental damage (drowning breath, lava, dark-water fatigue) the
-    // rest is not held on the spot: the bot first moves to a safe point and holds there, or - with no safe point in
-    // reach - the rest is refused and the caller carries on. Arrival is the core's own state (no harm here), never a
-    // 2D range.
-    RestHarm const harm = RestSpotHarm(bot);
-    auto const refuse = [&](char const* harmName, char const* reason, RestSafePoint const* search)
-    {
-        BotEvent ev("Combat", "rest", "refused");
-        ev.Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId);
-        ev.Str("harm", harmName).Str("reason", reason).UInt("rest_id", state.RestActive ? state.RestId : 0)
-            .UInt("map", bot->GetMapId()).Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY()).Real("z", bot->GetPositionZ())
-            .UInt("tried", search ? search->Tried : 0).UInt("no_floor", search ? search->NoFloor : 0)
-            .UInt("harmful", search ? search->Harmful : 0).UInt("no_walk", search ? search->NoWalk : 0)
-            .Bool("immune", bot->IsImmuneToEnvironmentalDamage()).Bool("breath_timer", bot->IsMirrorTimerActive(MIRROR_TIMER_BREATH)).Emit();
-        state.RestRefuseMap = bot->GetMapId();
-        state.RestRefuseX = bot->GetPositionX();
-        state.RestRefuseY = bot->GetPositionY();
-        state.RestRefuseUntilMs = (now + 30 * IN_MILLISECONDS) ? now + 30 * IN_MILLISECONDS : 1;
-        state.RestRefuseHarm = harmName;
-        if (state.RestMoveActive && bot->isMoving())
-            bot->StopMoving();
-        state.RestMoveActive = false;
-    };
-    auto const progressed = [&]()
-    {
-        float const dist = bot->GetExactDist(state.RestMoveX, state.RestMoveY, state.RestMoveZ);
-        if (dist < state.RestMoveBestDist - 0.5f)
-        {
-            state.RestMoveBestDist = dist;
-            state.RestMoveProgressMs = now;
-        }
-        return now - state.RestMoveProgressMs < 5 * IN_MILLISECONDS;
-    };
-    Optional<RestSafePoint> moveTo;     // a new move to issue once the window is open
-    if (harm != RestHarm::None)
-    {
-        if (!state.RestMoveActive)
-        {
-            if (state.RestRefuseUntilMs && int32(state.RestRefuseUntilMs - now) > 0 && bot->GetMapId() == state.RestRefuseMap
-                && bot->GetExactDist2d(state.RestRefuseX, state.RestRefuseY) < 10.0f)
-                return false;
-            RestSafePoint const point = FindRestSafePoint(bot, harm);
-            if (!point.Found)
-            {
-                refuse(RestHarmName(harm), "no_point", &point);
-                return false;
-            }
-            moveTo = point;
-        }
-        else if (!progressed())
-        {
-            refuse(state.RestMoveHarm, "no_progress", nullptr);
-            return false;
-        }
-    }
-    else if (state.RestMoveActive && !(bot->isMoving() && progressed()))
-        state.RestMoveActive = false;   // on safe ground and the move to the point is over: the hold starts here
-
-    if (!state.RestActive)
-    {
-        if (state.RestReleaseMs && now - state.RestReleaseMs < 3000 && state.RestReleaseStep == state.Step)
-            ++state.RestSeg;
-        else
-        {
-            ++state.RestCounter;
-            state.RestId = state.RestCounter;
-            state.RestSeg = 1;
-            state.RecupEnd = nullptr;
-        }
-        state.RestActive = true;
-        state.RestStartMs = now;
-        state.RestStep = state.Step;
-        state.RestStartPct = bot->GetHealthPct();
-        state.RestRecuperate = false;
-        // The window's mana side and its consumables.
-        state.RestStartMana = bot->GetMaxPower(POWER_MANA) > 0 ? bot->GetPowerPct(POWER_MANA) : 100.0f;
-        state.RestHeldHealth = false;
-        state.RestHeldMana = false;
-        state.RestUsedFood = false;
-        state.RestUsedDrink = false;
-        // The window opens.
-        bool const gm = state.ForcedRestUntilMs && int32(state.ForcedRestUntilMs - now) > 0;
-        BotEvent ev("Combat", "rest", "start");
-        ev.Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId);
-        if (gm)
-            ev.By("gm");
-        ev.UInt("rest_id", state.RestId).UInt("seg", state.RestSeg).Int("step", state.Route ? int64(state.Step) : -1)
-            .Real("hp", bot->GetHealthPct()).Real("mana", state.RestStartMana).Real("line_pct", line)
-            .Str("opened_by", gm ? "gm" : ready ? "ready_gate" : mana ? "mana_line" : "health_line").Emit();
-        state.RestOpenedBy = gm ? "gm" : ready ? "ready_gate" : mana ? "mana_line" : "health_line";
-        // The spot the window opens on, as the core sees it.
-        LiquidData liquid;
-        ZLiquidStatus const liquidStatus = bot->GetMap()->GetLiquidStatus(bot->GetPhaseShift(), bot->GetPositionX(), bot->GetPositionY(),
-            bot->GetPositionZ(), {}, &liquid, bot->GetCollisionHeight());
-        BotEvent("Combat", "rest", "spot").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).Str("harm", RestHarmName(harm))
-            .Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY()).Real("z", bot->GetPositionZ()).UInt("map", bot->GetMapId())
-            .UInt("liquid_status", uint32(liquidStatus)).Real("liquid_level", liquidStatus != LIQUID_MAP_NO_WATER ? liquid.level : 0.0f)
-            .UInt("liquid_entry", liquidStatus != LIQUID_MAP_NO_WATER ? liquid.entry : 0u)
-            .UInt("liquid_flags", liquidStatus != LIQUID_MAP_NO_WATER ? uint32(liquid.type_flags.AsUnderlyingType()) : 0u)
-            .Bool("in_water", bot->IsInWater()).Bool("under_water", bot->IsUnderWater())
-            .Bool("immune", bot->IsImmuneToEnvironmentalDamage()).Bool("breath_timer", bot->IsMirrorTimerActive(MIRROR_TIMER_BREATH))
-            .Real("collision", bot->GetCollisionHeight()).Emit();
-    }
-    // A victim the bot is not in combat with (a pull refused for line of sight, a target picked but never
-    // hit) keeps the rotation's `in_combat` gate true, so every `not in_combat` recovery rung (food, drink,
-    // Recuperate) stays false for the whole window. The rest drops it; a real fight ends the rest anyway.
-    if (!bot->IsInCombat())
-        if (Unit* const victim = bot->GetVictim())
-        {
-            std::string const victimName = victim->GetName();
-            uint32 const victimEntry = victim->GetEntry();
-            std::string const victimGuid = victim->GetGUID().ToString();
-            float const victimDist = bot->GetDistance(victim);
-            bot->AttackStop();
-            BotEvent("Combat", "rest", "drops_victim").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).Str("victim", victimName)
-                .UInt("entry", victimEntry).Str("guid", victimGuid).Real("distance", victimDist)
-                .UInt("rest_id", state.RestId).UInt("seg", state.RestSeg).Emit();
-        }
-    state.RestHeldMs = now;
-    state.RestLine = line;
-    state.RestLastMana = mana;
-    state.RestReady = ready;
-    // A `rest ready` window is held by whichever resource is still short.
-    if (ready)
-    {
-        if (bot->GetHealthPct() < 80.0f)
-            state.RestHeldHealth = true;
-        if (bot->GetMaxPower(POWER_MANA) > 0 && bot->GetPowerPct(POWER_MANA) < 95.0f)
-            state.RestHeldMana = true;
-    }
-    else
-        (mana ? state.RestHeldMana : state.RestHeldHealth) = true;
-    if (bot->HasAura(1231418))
-        state.RestRecuperate = true;
-    state.RestExit = nullptr;
-
-    if (moveTo)
-    {
-        float const fromX = bot->GetPositionX(), fromY = bot->GetPositionY(), fromZ = bot->GetPositionZ();
-        float const distance = bot->GetExactDist(moveTo->X, moveTo->Y, moveTo->Z);
-        bot->GetMotionMaster()->Clear(MOTION_SLOT_ACTIVE);
-        if (!moveTo->Straight)
-            bot->GetMotionMaster()->MovePoint(0, moveTo->X, moveTo->Y, moveTo->Z, true);
-        else
-        {
-            // The straight move ends before a closed door it would cross.
-            float mx = moveTo->X, my = moveTo->Y, mz = moveTo->Z;
-            if (BotDoorRows::CutBotPoint(bot, mx, my, mz, "rest_move") != 2)
-                bot->GetMotionMaster()->MovePoint(0, mx, my, mz, false);
-        }
-        BotSteer::Forget(bot->GetGUID());
-        state.RestMoveActive = true;
-        state.RestMoveHarm = RestHarmName(harm);
-        state.RestMoveX = moveTo->X;
-        state.RestMoveY = moveTo->Y;
-        state.RestMoveZ = moveTo->Z;
-        state.RestMoveBestDist = distance;
-        state.RestMoveProgressMs = now;
-        BotEvent ev("Combat", "rest", "moved");
-        ev.Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId);
-        ev.Str("harm", state.RestMoveHarm).UInt("rest_id", state.RestId).UInt("map", bot->GetMapId())
-            .Real("from_x", fromX).Real("from_y", fromY).Real("from_z", fromZ)
-            .Real("to_x", moveTo->X).Real("to_y", moveTo->Y).Real("to_z", moveTo->Z).Real("distance", distance)
-            .Str("how", moveTo->Kind).UInt("tried", moveTo->Tried)
-            .Bool("immune", bot->IsImmuneToEnvironmentalDamage()).Bool("breath_timer", bot->IsMirrorTimerActive(MIRROR_TIMER_BREATH)).Emit();
-    }
-    if (state.RestMoveActive)
-    {
-        state.HasMoveTarget = false;
-        state.ApproachTarget.Clear();
-        BOT_QUEST_DIAG(bot, state, "resting before the next fight",
-            Trinity::StringFormat("moving off {} to ({:.1f}, {:.1f}, {:.1f}), {:.1f} yd left", state.RestMoveHarm, state.RestMoveX,
-                state.RestMoveY, state.RestMoveZ, bot->GetExactDist(state.RestMoveX, state.RestMoveY, state.RestMoveZ)));
-        return true;
-    }
-
-    // Stand still; a walk would cancel the Recuperate aura.
-    if (bot->isMoving())
-        bot->StopMoving();
-    state.HasMoveTarget = false;
-    state.ApproachTarget.Clear();
-    BOT_QUEST_DIAG(bot, state, "resting before the next fight",
-        ready ? Trinity::StringFormat("health {:.1f}%, mana {:.1f}%, until ready_for_combat, out of combat", bot->GetHealthPct(),
-                    bot->GetMaxPower(POWER_MANA) > 0 ? bot->GetPowerPct(POWER_MANA) : 100.0f)
-        : mana ? Trinity::StringFormat("mana {:.1f}% (line {:.0f}%), out of combat", bot->GetMaxPower(POWER_MANA) > 0 ? bot->GetPowerPct(POWER_MANA) : 100.0f, line)
-             : Trinity::StringFormat("health {:.1f}% (line {:.0f}%), out of combat", bot->GetHealthPct(), line));
     return true;
 }
 

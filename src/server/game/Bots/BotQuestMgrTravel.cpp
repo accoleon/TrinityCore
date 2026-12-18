@@ -3899,40 +3899,6 @@ bool BotQuestMgr::FindGameObjectSpawn(Player* bot, uint32 entry, float& x, float
     return found;
 }
 
-void BotQuestMgr::DiagEnterStep(Player* bot, State& state, BotGuideStep const& step)
-{
-    if (!sBotConfig->Questing.Debug || state.DiagEnteredStep == state.Step)
-        return;
-    state.DiagEnteredStep = state.Step;
-
-    // The cursor itself: without this a step that neither fails nor times out
-    // (a `talk`, a `goto` already reached, a silent skip) is invisible.
-    GuideEv("step", "diag", bot, state).Str("kind", "cursor").UInt("steps", state.Route ? uint32(state.Route->Steps.size()) : 0)
-        .Str("action", ActionName(step.Action)).UInt("quest", step.QuestId).UInt("npc", step.NpcId)
-        .Str("target", step.HasCoordinate() ? DescribeTravelTarget(bot, step) : std::string("no_coordinate")).Emit();
-}
-
-void BotQuestMgr::DiagStep(Player* bot, State& state, std::string const& reason, std::string const& detail)
-{
-    if (!sBotConfig->Questing.Debug)
-        return;
-
-    // The controller retries the current step every ACTION_INTERVAL_MS, so log
-    // each distinct reason once per step. Only `reason` is the throttle key:
-    // callers must keep it stable and put anything that changes while the step
-    // retries (e.g. a shrinking travel distance) into `detail`.
-    if (state.DiagStepIndex == state.Step && state.DiagReason == reason)
-        return;
-    state.DiagStepIndex = state.Step;
-    state.DiagReason = reason;
-
-    BotGuideStep const* step = (state.Route && state.Step < state.Route->Steps.size())
-        ? &state.Route->Steps[state.Step] : nullptr;
-
-    GuideEv("step", "diag", bot, state).Str("kind", "reason").Str("action", step ? ActionName(step->Action) : "?")
-        .UInt("quest", step ? step->QuestId : 0).Str("reason", reason).Str("detail", detail).Emit();
-}
-
 bool BotQuestMgr::RecordProblem(Player* bot, State& state, uint32 questId, char const* reason,
     std::string const& detail)
 {
@@ -4134,18 +4100,6 @@ bool BotQuestMgr::ResolveTravelTarget(Player* bot, State& state, BotGuideStep co
     // A click step's trip goes to the object's own spawn when one stands at the guide point (SnapClickPointToSpawn).
     SnapClickPointToSpawn(bot, step, x, y, z);
     return true;
-}
-
-void BotQuestMgr::CloseAttemptEvent(State& state, char const* endedBy, std::string_view reason)
-{
-    if (!state.EvAttemptId)
-        return;
-    int64 const at = ActEdgeBegin(state);
-    BotSpanTotals const totals = ActTotals(state.Act, state.Act.Attempt);
-    sBotEventLog->CloseAttempt(at, state.EvAttemptId, endedBy, reason, state.StepAttempts, state.Act.Attempt.Open ? &totals : nullptr);
-    state.EvAttemptId = 0;
-    state.Act.Attempt.Open = false;
-    ActEdgeEnd(state, at);
 }
 
 void BotQuestMgr::CloseTripEvent(Player* bot, State& state, char const* outcome, std::string_view detail)
