@@ -1,0 +1,8 @@
+# item 1862: each camera was created on the client's game account, its group kept it, and the client's login handed it to the self-bot
+log Bots.log "Stage camera 'Traefoumian': the client's session \(game account 1\) has the character in the world, map 3004 instance [0-9]+, group Party-[0-9-]+ \(25 members\)" >= 1
+log Bots.log "Stage camera 'Traefoumian': self-bot on" >= 1
+log Bots.log "Bot 'Traefoumian' face_hold_end: spell [0-9]+ target" >= 1
+log Bots.log "Stage camera 'Traefoumian': bot 'Camtank' on the client's game account 1 logged out \(parked\) for it" >= 1
+log "Traefoumian.*which it is not in" == 0
+db "SELECT account FROM characters WHERE name='Traefoumian'" == 1
+db "SELECT account FROM characters WHERE name='Camtank'" == 1

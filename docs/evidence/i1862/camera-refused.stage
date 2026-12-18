@@ -1,0 +1,10 @@
+# item 1862: the parser and stage-library check refuse a camera that is not in its block, a second camera and a bad mode
+bot RefA Human Male Warrior Protection 30
+bot RefB Human Female Priest Holy 30
+bot RefC Human Male Mage Frost 30
+bot RefD Human Female Rogue Outlaw 30
+party RefA,RefB
+  camera RefC
+party RefC,RefD
+  camera RefD sideways
+  camera RefC

@@ -1,0 +1,14 @@
+# item 1862 acceptance: a party for the Stormwind Stockade (LFGDungeons 12) with its tank as the recording camera
+bot CamTank Human Male Warrior Protection 30
+  gear provision tank normal
+bot CamHeal Human Female Priest Holy 30
+  gear provision healer normal
+bot CamMage Human Male Mage Frost 30
+  gear provision dps normal
+bot CamRogue Human Female Rogue Outlaw 30
+  gear provision dps normal
+bot CamHunt Dwarf Male Hunter Marksmanship 30
+  gear provision dps normal
+party CamTank,CamHeal,CamMage,CamRogue,CamHunt
+  finder 12
+  camera CamTank

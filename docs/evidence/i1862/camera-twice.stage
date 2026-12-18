@@ -1,0 +1,9 @@
+# item 1862: a stage file has one camera
+bot TwoA Human Male Warrior Protection 30
+bot TwoB Human Female Priest Holy 30
+bot TwoC Human Male Mage Frost 30
+bot TwoD Human Female Rogue Outlaw 30
+party TwoA,TwoB
+  camera TwoA
+party TwoC,TwoD
+  camera TwoD
