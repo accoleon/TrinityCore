@@ -22,7 +22,7 @@ function-static, read once).
 ## Checks
 
 - Build: `./dev-loop.sh --stack i1870b` green (-Werror).
-- `run-botconfig-tests.sh` in the slice builder: `All tests passed (18 assertions in 1 test case)`.
+- `tests/run-offline-tests.sh` in the slice builder: `All tests passed (18 assertions in 1 test case)`.
 - `bot-state-teardown.py --ref slice/i1870b`: ok (0 failing). `bot-conf-keys.py --ref slice/i1870b`: `ok 284 conf keys match
   268 code literals`. Comment markers on `git diff bots slice/i1870b -- src tests` (`addedCommentHits`): 0.
 - `.reload config` (`reload-windows.tsv`, arm B build): `Bot.AI.SlowLayerIntervalMs` 100 -> 0 at 14:14:51 PST: ai_spec_talent
