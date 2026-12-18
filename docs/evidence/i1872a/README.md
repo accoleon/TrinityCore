@@ -122,8 +122,24 @@ Boss kill lines (i1872g Server.log): The Hoardmonger kill 19.4 s, Sentinel of Wi
 
 ## Rotation leg (`rotation-runs.tsv`, `rotation-compare.tsv`, `encounters/`)
 
-Per Den run (three boss kills pooled by duration), per spec dps and casts/min; the base side is i1872b + i1872h, the
-after side i1872g + i1872i. See the table at the end of this file (`ROTATION` section).
+Nine Den runs per side (base: i1872b + 8 copies on i1872h; after: i1872g + 8 copies on i1872i), every one a full
+clear with 0 deaths and 0 wipes (24 of 24 boss kills on each Den slice). Per run the three boss kills are pooled by
+duration; `rotation-runs.tsv` has every run. Mean of the nine runs, its run-to-run standard deviation, and the pooled
+(sum damage / sum duration over all 27 kills) delta:
+
+| spec | base dps (sd) | after dps (sd) | mean delta | pooled dps delta | pooled cpm base / after (delta) | Welch t |
+|---|---|---|---|---|---|---|
+| Hunter-BeastMastery | 120 406 (7 %) | 115 433 | -4.1 % | -4.6 % | 48.1 / 48.0 (-0.1 %) | -1.23 |
+| Mage-Arcane | 99 126 (15 %) | 96 965 | -2.2 % | -3.0 % | 40.8 / 41.9 (+2.7 %) | -0.24 |
+| Druid-Guardian | 67 074 (8 %) | 70 153 | +4.6 % | +4.8 % | 78.5 / 80.1 (+2.0 %) | +0.94 |
+| DeathKnight-Frost | 50 271 (10 %) | 54 555 | +8.5 % | +8.5 % | 57.0 / 59.6 (+4.5 %) | +1.78 |
+| Druid-Restoration (its damage) | 13 983 (8 %) | 14 898 | +6.5 % | +5.9 % | 42.2 / 42.4 (+0.4 %) | +1.24 |
+
+Casts per minute are within 5 % for every spec. Damage is outside 5 % for the Frost death knight (+8.5 %) and the
+Restoration druid's own damage (+5.9 %); both differences are inside one run-to-run standard deviation (8-10 %) and not
+significant (Welch t 1.78 and 1.24 at n = 9 + 9). No rotation code is in the diff; the encounter fights are the same
+three bosses with the same party, so the spread is fight-to-fight variance (short kills, 16-39 s). A 5 % band on
+these kills needs about four times the runs per side.
 
 ## Files
 

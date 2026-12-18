@@ -19,11 +19,31 @@ base-hc	Druid-Guardian	76635	79.2
 base-hc	Druid-Restoration	14153	42.6
 base-hc	Hunter-BeastMastery	114980	48.5
 base-hc	Mage-Arcane	100847	43.4
-after-g	DeathKnight-Frost	55978	58.3
-after-g	Druid-Guardian	72717	82.5
-after-g	Druid-Restoration	14331	37.6
-after-g	Hunter-BeastMastery	121326	47.5
-after-g	Mage-Arcane	96754	40.3
+base-hd	DeathKnight-Frost	52930	58.8
+base-hd	Druid-Guardian	62784	76.0
+base-hd	Druid-Restoration	12973	42.5
+base-hd	Hunter-BeastMastery	133818	47.0
+base-hd	Mage-Arcane	113749	40.7
+base-he	DeathKnight-Frost	47151	58.1
+base-he	Druid-Guardian	63957	78.3
+base-he	Druid-Restoration	15731	45.8
+base-he	Hunter-BeastMastery	122716	49.3
+base-he	Mage-Arcane	122182	44.0
+base-hf	DeathKnight-Frost	46401	56.1
+base-hf	Druid-Guardian	75815	79.2
+base-hf	Druid-Restoration	15323	41.8
+base-hf	Hunter-BeastMastery	112415	48.1
+base-hf	Mage-Arcane	110532	41.8
+base-hg	DeathKnight-Frost	57698	63.0
+base-hg	Druid-Guardian	65705	77.2
+base-hg	Druid-Restoration	13100	40.8
+base-hg	Hunter-BeastMastery	106281	47.9
+base-hg	Mage-Arcane	97606	40.8
+base-hh	DeathKnight-Frost	55988	56.4
+base-hh	Druid-Guardian	68636	79.6
+base-hh	Druid-Restoration	13489	41.4
+base-hh	Hunter-BeastMastery	118690	48.1
+base-hh	Mage-Arcane	87034	42.3
 after-ia	DeathKnight-Frost	49551	56.7
 after-ia	Druid-Guardian	65937	78.4
 after-ia	Druid-Restoration	12486	36.5
@@ -39,14 +59,44 @@ after-ic	Druid-Guardian	79859	81.1
 after-ic	Druid-Restoration	14902	43.8
 after-ic	Hunter-BeastMastery	117202	48.4
 after-ic	Mage-Arcane	121651	45.7
+after-id	DeathKnight-Frost	61318	63.2
+after-id	Druid-Guardian	74474	76.5
+after-id	Druid-Restoration	17773	48.0
+after-id	Hunter-BeastMastery	119878	48.9
+after-id	Mage-Arcane	83265	40.0
+after-ie	DeathKnight-Frost	55971	62.5
+after-ie	Druid-Guardian	72153	83.9
+after-ie	Druid-Restoration	16903	47.3
+after-ie	Hunter-BeastMastery	122268	47.3
+after-ie	Mage-Arcane	108145	43.8
+after-if	DeathKnight-Frost	49056	59.8
+after-if	Druid-Guardian	63530	81.2
+after-if	Druid-Restoration	16547	46.7
+after-if	Hunter-BeastMastery	123558	48.6
+after-if	Mage-Arcane	135216	44.8
+after-ig	DeathKnight-Frost	48751	52.6
+after-ig	Druid-Guardian	81524	81.5
+after-ig	Druid-Restoration	12413	39.2
+after-ig	Hunter-BeastMastery	109610	47.4
+after-ig	Mage-Arcane	57620	33.3
+after-ih	DeathKnight-Frost	55338	57.3
+after-ih	Druid-Guardian	63311	78.0
+after-ih	Druid-Restoration	13588	39.8
+after-ih	Hunter-BeastMastery	111571	47.3
+after-ih	Mage-Arcane	90517	41.5
+after-g	DeathKnight-Frost	55978	58.3
+after-g	Druid-Guardian	72717	82.5
+after-g	Druid-Restoration	14331	37.6
+after-g	Hunter-BeastMastery	121326	47.5
+after-g	Mage-Arcane	96754	40.3
 side	spec	dps_median	dps_min	dps_max	cpm_median	cpm_min	cpm_max
-after	DeathKnight-Frost	53863	49551	63284	61.1	56.7	64.3
-base	DeathKnight-Frost	48179	43081	52831	55.7	49.8	60.4
-after	Druid-Guardian	69327	57868	79859	79.7	78.1	82.5
-base	Druid-Guardian	64998	60139	76635	78.5	76.8	82.4
-after	Druid-Restoration	14616	12486	15140	40.7	36.5	44.0
-base	Druid-Restoration	14167	12323	14573	42.5	38.5	44.1
-after	Hunter-BeastMastery	116612	97463	121326	48.3	47.5	49.0
-base	Hunter-BeastMastery	122167	114980	130420	48.1	47.8	48.5
-after	Mage-Arcane	97307	81655	121651	44.5	40.3	45.7
-base	Mage-Arcane	93335	73513	100847	40.1	33.9	44.1
+after	DeathKnight-Frost	55338	48751	63284	59.8	52.6	64.3
+base	DeathKnight-Frost	49734	43081	57698	57.8	49.8	63.0
+after	Druid-Guardian	72153	57868	81524	81.1	76.5	83.9
+base	Druid-Guardian	65258	60139	76635	78.3	76.0	82.4
+after	Druid-Restoration	14902	12413	17773	43.8	36.5	48.0
+base	Druid-Restoration	14153	12323	15731	42.4	38.5	45.8
+after	Hunter-BeastMastery	117202	97463	123558	48.1	47.3	49.0
+base	Hunter-BeastMastery	118690	106281	133818	48.1	47.0	49.3
+after	Mage-Arcane	96754	57620	135216	43.8	33.3	45.7
+base	Mage-Arcane	97606	73513	122182	41.8	33.9	44.1

@@ -1,0 +1,135 @@
+encounter 20: Nalorakk (3209), Normal, map 2825, kill, 0:38 (38.3 s), group 5, started 2026-12-18 03:44:35 PST
+
+Damage done
+player       spec                 role     ilvl  bot   amount     dps  share%  active%  cast/min  deaths
+Brachorhoug  Hunter-BeastMastery  dps     283.5  bot  4110982  107224    42.9     94.9      45.4       0
+Vorgufeng    Druid-Guardian       tank    330.7  bot  2976518   77635    31.0     99.0      84.5       0
+Flodimg      DeathKnight-Frost    dps     275.9  bot  1704291   44452    17.8     74.3      48.5       0
+Kriadrarg    Mage-Arcane          dps     312.1  bot   502401   13104     5.2     28.4      18.8       0
+Baehelkg     Druid-Restoration    healer  328.9  bot   298165    7777     3.1     54.8      28.2       0
+
+Healing done
+player       spec                 role     ilvl  amount    hps  share%  overheal%
+Baehelkg     Druid-Restoration    healer  328.9  540099  14087    64.0       60.3
+Vorgufeng    Druid-Guardian       tank    330.7  233409   6088    27.7       94.2
+Flodimg      DeathKnight-Frost    dps     275.9   60443   1576     7.2
+Brachorhoug  Hunter-BeastMastery  dps     283.5   10140    264     1.2
+
+Damage taken by player
+player       role    amount  absorbed   dtps  deaths
+Vorgufeng    tank    405891    240968  10587       0
+Kriadrarg    dps     252175     57465   6577       0
+Brachorhoug  dps     108506     10140   2830       0
+Flodimg      dps      97663     60443   2547       0
+Baehelkg     healer   41215         0   1075       0
+
+Damage taken by ability (top 10)
+  spell  ability                     attacker          amount  share%  absorbed  hits  max_hit  victims
+1255577  Spectral Slash              Echo of Nalorakk  412921    45.6    125153    19    21148        2
+1242887  Echoing Maul                Nalorakk          237237    26.2    178622     4    58615        4
+1255385  Forceful Roar               Nalorakk          177023    19.6     12163     5    46674        5
+      0  Melee                       Nalorakk           68129     7.5     42938    12    10331        1
+1287955  Rune of Void-Tainted Shell  player             10140     1.1     10140    10        0        1
+
+Spells (top 10 per player)
+player       kind    source        spell  name                     amount  share%  hits  crit%     avg  casts
+Vorgufeng    damage                77758  Thrash                   689189    23.2    18   22.2   38288     13
+Vorgufeng    damage               164812  Moonfire                 631750    21.2    89   31.5    7098
+Vorgufeng    damage                33917  Mangle                   504014    16.9    12   41.7   42001      8
+Vorgufeng    damage              1308093  Spirit's Wrath           383497    12.9     9   33.3   42611
+Vorgufeng    damage               192090  Thrash                   204779     6.9    24   33.3    8532
+Vorgufeng    damage                    0  Melee                    195378     6.6    22   22.7    8881
+Vorgufeng    damage              1270292  Lunar Beam               123614     4.2    11    0.0   11238
+Vorgufeng    damage              1286970  Rune of Unleashed Fire    86797     2.9    12    0.0    7233
+Vorgufeng    damage               211545  Fury of Elune             78805     2.6    25    8.0    3152
+Vorgufeng    damage               428682  Boundless Moonlight       58719     2.0     4   25.0   14680
+Baehelkg     damage                 5176  Wrath                    162328    54.4     7    0.0   23190      8
+Baehelkg     damage               164812  Moonfire                 117495    39.4    30    6.7    3916
+Baehelkg     damage              1286970  Rune of Unleashed Fire    13078     4.4     2    0.0    6539
+Baehelkg     damage              1287663  Rune of Lingering          5264     1.8    14    0.0     376
+Baehelkg     absorb              1307578  Soulcoil Barrier         155718    28.8     8    0.0   19465
+Baehelkg     heal                   8936  Regrowth                 134348    24.9    14   35.7    9596      2
+Baehelkg     heal                  33763  Lifebloom                102119    18.9    49   18.4    2084      3
+Baehelkg     heal                1263002  Rune of Unleashed Fire    52169     9.7     4    0.0   13042
+Baehelkg     heal                 474683  Aessina's Renewal         41475     7.7     2    0.0   20738
+Baehelkg     heal                    774  Rejuvenation              29973     5.5     3    0.0    9991      1
+Flodimg      damage                49184  Howling Blast            290323    17.0     9   33.3   32258      4
+Flodimg      damage                55095  Frost Fever              196829    11.5    39   35.9    5047
+Flodimg      damage               196771  Remorseless Winter       189404    11.1    19   21.1    9969
+Flodimg      damage              1264084  Obliterate               148593     8.7     6  100.0   24766
+Flodimg      damage               325464  Frost Strike             128410     7.5     6   33.3   21402
+Flodimg      damage               325461  Obliterate               114331     6.7     6  100.0   19055
+Flodimg      damage               441424  Exterminate              109275     6.4     3   33.3   36425
+Flodimg      damage                47568  Empower Rune Weapon       98627     5.8     6   33.3   16438      4
+Flodimg      damage               155166  Breath of Sindragosa      76315     4.5     8   37.5    9539
+Flodimg      damage               436304  Reaper's Mark             75654     4.4     1    0.0   75654
+Brachorhoug  damage              1297908  Font of Venomous Rage   1283669    31.2     5   20.0  256734      1
+Brachorhoug  damage               217200  Barbed Shot              316734     7.7    18   16.7   17596      5
+Brachorhoug  damage  pet 42720    321538  Bloodshed                310255     7.5    17    0.0   18250
+Brachorhoug  damage  pet 271298   321538  Bloodshed                267761     6.5    17    0.0   15751
+Brachorhoug  damage  pet 42720   1264355  Wild Thrash              223678     5.4     6    0.0   37280
+Brachorhoug  damage  pet 42720     83381  Kill Command             206616     5.0     9   22.2   22957
+Brachorhoug  damage                   75  Auto Shot                199906     4.9    15    6.7   13327      1
+Brachorhoug  damage  pet 42720    118459  Beast Cleave             198266     4.8    42    0.0    4721
+Brachorhoug  damage  pet 42720     16827  Claw                     194158     4.7    12   66.7   16180     13
+Brachorhoug  damage  pet 271298    83381  Kill Command             165411     4.0     7   42.9   23630
+Kriadrarg    damage                44425  Arcane Barrage           316485    63.0     7   57.1   45212      5
+Kriadrarg    damage               153640  Arcane Orb               141345    28.1     7   28.6   20192
+Kriadrarg    damage              1286970  Rune of Unleashed Fire    20044     4.0     3    0.0    6681
+Kriadrarg    damage               449569  Meteorite                 16497     3.3     3   33.3    5499
+Kriadrarg    damage              1287663  Rune of Lingering          7620     1.5    20    0.0     381
+Kriadrarg    damage                    0  Melee                       410     0.1     1  100.0     410
+Kriadrarg    heal                 127802  Touch of the Grave            0             2    0.0       0
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key           value  text
+0:00  cooldown  1291894.0  Baehelkg (healer) Soulcoiler Ritual Vessel
+0:00  cooldown  1250533.0  Kriadrarg (dps) Freightrunner's Flask
+0:00  cooldown  1293316.0  Vorgufeng (tank) Empowering Venom
+0:00  cooldown  1297908.0  Brachorhoug (dps) Font of Venomous Rage
+0:00  cooldown   279302.0  Flodimg (dps) Frostwyrm's Fury
+0:01  cooldown  1249658.0  Flodimg (dps) Breath of Sindragosa
+0:02  cooldown    19574.0  Brachorhoug (dps) Bestial Wrath
+0:21  cooldown   102558.0  Vorgufeng (tank) Incarnation: Guardian of Ursoc
+0:27  cooldown    46585.0  Flodimg (dps) Raise Dead
+0:32  cooldown    19574.0  Brachorhoug (dps) Bestial Wrath
+
+Encounter note counts
+key        n
+cooldown  10
+
+Targets
+ entry  name              max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+246404  Nalorakk             7563630      7487994     7487994         7487994     100.0       1.0       0
+247301  Echo of Nalorakk     1167227      1167227     1167227         1167227     100.0       1.0       1
+247301  Echo of Nalorakk     1167227       937136      937136          937136     100.0       1.0       0
+
+Damage by target per phase (players' damage_done rows); phase source: none
+phase  stage  t           entry  name                M    k/s
+    1  Fight  0:00-0:38  246404  Nalorakk          7.5  195.3
+    1  Fight  0:00-0:38  247301  Echo of Nalorakk  2.1   54.9
+
+Enemy units: first damage taken, death and lifetime (s into the pull; alive = still alive at the kill)
+ entry  name              unit    first_s  death_s  life_s
+247301  Echo of Nalorakk  1           9.8  alive    28.5
+247301  Echo of Nalorakk  2          10.1  28.2     18.2
+247301  Echo of Nalorakk  median           1 alive  18.2
+246404  Nalorakk          1           0.0  alive    38.3
+246404  Nalorakk          median           1 alive  -
+
+check: health lost over the targets 9592357, damage_all 9592357, damage_players 9592357; player damage rows (amount only, absorbs and overkill excluded) 9592357
+
+Interrupts: per enemy spell, the cast bars begun (Combat.timeline.entry cast_bar added, one per cast), interrupted (interrupt_outcome interrupted), kicks fired (interrupt what=kick), doubled (2+ kicks at one cast_id), wasted (interrupt_outcome not-casting or not-interruptible)
+  spell  ability                         begun  interrupted  fraction  kicks  kicks/interrupted  doubled  wasted  kickers
+1255385  Forceful Roar                       1            0       0.0      0                           0       0
+      0  (no cast)                           0            0                0                           0       1
+ 102558  Incarnation: Guardian of Ursoc      0            0                0                           0       0
+
+Controller orders per spell (Group.controller.order: issued, refused by reason, expired, reassigned = issued with replaces, landed, missed)
+ spell  ability                         issued  refused  expired  reassigned  landed  missed
+     0  (no cast)                            0  0              0           0       0       1
+102558  Incarnation: Guardian of Ursoc       0  0              0           0       1       0
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1872i encounter 20 --json)
