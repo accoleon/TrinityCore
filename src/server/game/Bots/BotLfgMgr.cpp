@@ -2884,41 +2884,6 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now, bool oneGroupPerAtte
 {
     BotPerf::Scope const perfScope(BotPerf::Id::LfgQueuePartyFor);
     bool const raidPool = pool == QueuePool::Raiding;
-    // TEMP-PARITY
-    {
-        static uint32 lastParity = 0;
-        if (getMSTime() - lastParity > 60000)
-        {
-            lastParity = getMSTime();
-            uint32 pairs = 0, mismatches = 0, locked = 0, bots = 0;
-            for (BotInfo const& info : sBotMgr->GetBotInfos())
-            {
-                Player* b = ObjectAccessor::FindConnectedPlayer(info.Guid);
-                if (!b || !b->IsInWorld())
-                    continue;
-                ++bots;
-                lfg::LfgLockMap const full = sLFGMgr->GetLockedDungeons(info.Guid);
-                for (uint32 id = 1; id < 3000; ++id)
-                {
-                    uint32 const entry = sLFGMgr->GetLFGDungeonEntry(id);
-                    if (!entry)
-                        continue;
-                    ++pairs;
-                    auto it = full.find(entry);
-                    Optional<lfg::LfgLockInfoData> one = sLFGMgr->GetDungeonLock(info.Guid, id);
-                    if (it != full.end())
-                        ++locked;
-                    bool same = (it == full.end()) == !one;
-                    if (same && one)
-                        same = it->second.lockStatus == one->lockStatus && it->second.requiredItemLevel == one->requiredItemLevel
-                            && it->second.currentItemLevel == one->currentItemLevel;
-                    if (!same)
-                        ++mismatches;
-                }
-            }
-            TC_LOG_ERROR("bots.lfg", "LOCKPARITY bots={} pairs={} locked={} mismatches={}", bots, pairs, locked, mismatches);
-        }
-    }
     // Parties kept queued at once for this dungeon: the quota scales the
     // party size and the role slots, the finder forms the groups. With
     // `oneGroupPerAttempt` (a list of dungeons) one attempt adds at most one group's

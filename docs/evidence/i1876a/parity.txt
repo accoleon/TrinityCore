@@ -1,0 +1,5 @@
+# Server.log lines of the temporary probe (commit 4a5d1af1dc): for every online bot and every loaded LFG dungeon id,
+# GetLockedDungeons(bot)[entry] (status, required ilvl, current ilvl) against GetDungeonLock(bot, id).
+ERRORLOCKPARITY bots=270 pairs=390690 locked=379899 mismatches=0
+ERRORLOCKPARITY bots=407 pairs=588929 locked=560327 mismatches=0
+ERRORLOCKPARITY bots=399 pairs=577353 locked=548783 mismatches=0
