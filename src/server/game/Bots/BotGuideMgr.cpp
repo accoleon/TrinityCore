@@ -3021,6 +3021,54 @@ AreaTriggerSpawn const* BotGuideMgr::FindCreditAreaTrigger(Player* bot, BotGuide
     return best;
 }
 
+namespace
+{
+    /// The creature spawns by map and 64 yd square, copied once from the ObjectMgr spawn store (a copy, so a spawn a GM
+    /// deletes later leaves nothing dangling). Each cell keeps its spawns with their position in the store's iteration
+    /// order, so a query sorted by it visits them in the order a walk of the whole store does.
+    class CreatureSpawnCells
+    {
+    public:
+        static constexpr float CELL_YD = 64.0f;
+        struct Entry { float X, Y, Z; uint32 Id; uint8 PhaseUseFlags; uint32 PhaseId, PhaseGroup; uint32 Order; };
+
+        static CreatureSpawnCells const& Get()
+        {
+            static CreatureSpawnCells const cells;
+            return cells;
+        }
+
+        /// The spawns on \a mapId whose cell meets the square of half side \a reach around (x, y), in store order.
+        std::vector<Entry> Near(uint32 mapId, float x, float y, float reach) const
+        {
+            std::vector<Entry> hits;
+            int32 const x0 = CellOf(x - reach), x1 = CellOf(x + reach), y0 = CellOf(y - reach), y1 = CellOf(y + reach);
+            for (int32 cx = x0; cx <= x1; ++cx)
+                for (int32 cy = y0; cy <= y1; ++cy)
+                    if (auto const it = _cells.find(Key(mapId, cx, cy)); it != _cells.end())
+                        hits.insert(hits.end(), it->second.begin(), it->second.end());
+            std::sort(hits.begin(), hits.end(), [](Entry const& a, Entry const& b) { return a.Order < b.Order; });
+            return hits;
+        }
+
+    private:
+        CreatureSpawnCells()
+        {
+            uint32 order = 0;
+            for (auto const& [spawnId, data] : sObjectMgr->GetAllCreatureData())
+                _cells[Key(data.mapId, CellOf(data.spawnPoint.GetPositionX()), CellOf(data.spawnPoint.GetPositionY()))]
+                    .push_back({ data.spawnPoint.GetPositionX(), data.spawnPoint.GetPositionY(), data.spawnPoint.GetPositionZ(), data.id,
+                        data.phaseUseFlags, data.phaseId, data.phaseGroup, order++ });
+        }
+        static int32 CellOf(float v) { return int32(std::floor(v / CELL_YD)); }
+        static uint64 Key(uint32 mapId, int32 cx, int32 cy)
+        {
+            return (uint64(mapId) << 40) | (uint64(uint32(cx + 0x100000) & 0xFFFFF) << 20) | uint64(uint32(cy + 0x100000) & 0xFFFFF);
+        }
+        std::unordered_map<uint64, std::vector<Entry>> _cells;
+    };
+}
+
 /// A step naming creatures (talk, accept, turnin, kill) stands on the floor its creature stands on. Of the spawns in the
 /// bot's map and phase, the step's creature (its named NPC, the quest's starter or ender) nearest the point within
 /// STEP_CREATURE_YD, else any creature within POINT_CREATURE_YD of the point, names the floor: of the floors at the
@@ -3070,16 +3118,13 @@ bool BotGuideMgr::PreferStepCreatureFloor(Player* bot, BotGuideStep const& step,
     {
         BotPerf::CountActed(BotPerf::Id::QuestStepCreatureFloor);
         std::vector<StepCreatureSpawn> built;
-        for (auto const& [spawnId, data] : sObjectMgr->GetAllCreatureData())
+        for (CreatureSpawnCells::Entry const& spawn : CreatureSpawnCells::Get().Near(key.second, step.WorldX, step.WorldY, STEP_CREATURE_YD))
         {
-            if (data.mapId != key.second)
-                continue;
-            float const yd = std::hypot(data.spawnPoint.GetPositionX() - step.WorldX, data.spawnPoint.GetPositionY() - step.WorldY);
-            bool const isNamed = std::find(named.begin(), named.end(), data.id) != named.end();
+            float const yd = std::hypot(spawn.X - step.WorldX, spawn.Y - step.WorldY);
+            bool const isNamed = std::find(named.begin(), named.end(), spawn.Id) != named.end();
             if (yd > (isNamed ? STEP_CREATURE_YD : POINT_CREATURE_YD))
                 continue;
-            built.push_back({ data.spawnPoint.GetPositionX(), data.spawnPoint.GetPositionY(), data.spawnPoint.GetPositionZ(),
-                yd, isNamed, data.phaseUseFlags, data.phaseId, data.phaseGroup });
+            built.push_back({ spawn.X, spawn.Y, spawn.Z, yd, isNamed, spawn.PhaseUseFlags, spawn.PhaseId, spawn.PhaseGroup });
         }
         std::lock_guard<std::mutex> lock(_snapMutex);
         spawns = &_stepCreatureCache.try_emplace(key, std::move(built)).first->second;
