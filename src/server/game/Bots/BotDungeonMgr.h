@@ -1154,7 +1154,7 @@ private:
             uint8 Reach = 0;
             std::vector<float> Points;   // x, y, z per point
         };
-        std::map<ObjectGuid, HeadReachEntry> HeadReachCache;
+        std::map<ObjectGuid, HeadReachEntry> HeadReachCache;   // bot-state: owner Run
         /// The `path` waypoint cursor of the step order `GuidePathOrder` (UINT32_MAX = none): the index of
         /// the next waypoint to walk, and when it became the one walked to. `GuideMoveTarget` is the row the walk's
         /// point move was issued for (a waypoint change re-issues it within one order).
