@@ -1,0 +1,9 @@
+side	slice	turned_in/h	turnin_bots	accepted/h	stuck/h	parked/h	failed_stop	failed_relog
+base	i1874e	664	25	792	0	0	0	5
+base	i1874f	500	18	604	0	0	0	14
+after	i1874g	672	16	776	0	0	0	10
+after	i1874h	628	16	732	0	0	0	14
+
+side	slices	turned_in/h per slice	accepted/h per slice	stuck/h per slice	parked/h per slice
+base	2	582	698	0.0	0.0
+after	2	650	754	0.0	0.0
