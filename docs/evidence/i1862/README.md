@@ -36,3 +36,9 @@ The character list selects its first row (WTF/Account/<account>/character-list-o
 first the client selected Andra. The root-repo seed change (branch `work/i1862-camera`) writes the camera first.
 
 Screenshots and the stage `.out` files: RAW-WINDOWS.md.
+
+## The move of an existing bot
+
+`camera-move.stage` names Camheal, a roster bot on game account 39, as a `manual` camera: `L2 exists 0 Camheal create
+1 5 1 camera | Bot 'Camheal' already exists (guid Player-1-00000060), mode staged; the camera moved from game account 39
+to the client's game account 1.`; the earlier camera Traefoumian, online as a bot on account 1, was parked for it.

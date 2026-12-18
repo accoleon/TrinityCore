@@ -1,0 +1,5 @@
+# item 1862: an existing roster bot on its own game account named as the camera is logged out and moved to the client's account
+bot CamHeal Human Female Priest Holy 30
+bot CamMage Human Male Mage Frost 30
+party CamHeal,CamMage
+  camera CamHeal manual
