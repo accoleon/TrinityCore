@@ -5449,9 +5449,8 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             }
             else if (!bot->HasAura(spellId))
                 lacking = 1;
-            static std::unordered_map<uint64, std::pair<uint32, uint32>> raidBuffCasts;
             uint32 const nowMs = GameTime::GetGameTimeMS();
-            auto& last = raidBuffCasts[bot->GetGUID().GetCounter() * 1000003ull + spellId];
+            auto& last = StateFor(bot).RaidBuffCasts[spellId];
             if (last.first && getMSTimeDiff(last.first, nowMs) < (last.second == lacking ? 60000u : 10000u))
                 continue;
             last = { nowMs ? nowMs : 1, lacking };

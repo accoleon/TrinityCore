@@ -1,0 +1,27 @@
+defaults
+  level 80
+  goal none
+
+bot Rbpa Human Male Priest Holy
+  at Stormwind
+bot Rbma Human Male Mage Frost
+  at Stormwind
+bot Rbwa Human Male Warrior Arms
+  at Stormwind
+bot Rbda NightElf Male Druid Balance
+  at Stormwind
+bot Rbsa Dwarf Male Shaman Enhancement
+  at Stormwind
+party Rbpa,Rbma,Rbwa,Rbda,Rbsa
+
+bot Rbph Troll Male Priest Holy
+  at Orgrimmar
+bot Rbmh Troll Male Mage Frost
+  at Orgrimmar
+bot Rbwh Orc Male Warrior Arms
+  at Orgrimmar
+bot Rbdh Tauren Male Druid Balance
+  at Orgrimmar
+bot Rbsh Orc Male Shaman Enhancement
+  at Orgrimmar
+party Rbph,Rbmh,Rbwh,Rbdh,Rbsh

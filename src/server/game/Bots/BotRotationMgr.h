@@ -289,6 +289,8 @@ struct BotRotationState
     uint32 NextSwapMs = 0;                     // was `_nextSwapMs`
     uint8 SkipLogLevel = 0;                    // was `_skipLogLevel`
     std::set<uint32> SkipLogged;               // was `_skipLogged`
+    /// The last raid-buff cast per spell: the cast's game-time milliseconds and the count of members that lacked the buff then.
+    std::unordered_map<uint32, std::pair<uint32, uint32>> RaidBuffCasts;
     /// A refused cast (bot, spell, gate) logs once per REFUSAL_LOG_BUCKET_MS bucket: a gate that holds a spell for
     /// most of a fight stays visible in the log without a line per tick. One bucket per key (bounded).
     struct RefusalLogLimiter
@@ -374,6 +376,7 @@ struct BotRotationState
         NextSwapMs = 0;
         SkipLogLevel = 0;
         SkipLogged.clear();
+        RaidBuffCasts.clear();
         RefusalLogged.clear();
         NoPowerLogBucket.clear();
         ReadySinceMs.clear();
