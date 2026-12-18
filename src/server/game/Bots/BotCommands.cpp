@@ -808,13 +808,15 @@ public:
 
     // .wth do <player> <action> [args]  (secure carrier, fixed actions: target <unitOrName>, cleartarget,
     // powerarm, powertrace (mana trace, UnitPower is secret to addon code), spec <index>, placeaction <spell> <slot>,
-    // targethealth (the target's health and max health, UnitHealth is secret to addon code)
+    // targethealth (the target's health and max health, UnitHealth is secret to addon code), meterreset (clears
+    // the damage meter's sessions untainted), uistate (the meter's session count and the recording UI's CVars)
     static bool HandleWthDoCommand(ChatHandler* handler, std::string_view name, std::string_view action, Tail args)
     {
         if (action != "target" && action != "cleartarget" && action != "powerarm" && action != "powertrace"
-            && action != "spec" && action != "placeaction" && action != "targethealth")
+            && action != "spec" && action != "placeaction" && action != "targethealth" && action != "meterreset"
+            && action != "uistate")
         {
-            handler->SendSysMessage("wth: unknown action (target <unitOrName> | cleartarget | powerarm | powertrace | spec <index> | placeaction <spell> <slot> | targethealth)");
+            handler->SendSysMessage("wth: unknown action (target <unitOrName> | cleartarget | powerarm | powertrace | spec <index> | placeaction <spell> <slot> | targethealth | meterreset | uistate)");
             handler->SetSentErrorMessage(true);
             return false;
         }
