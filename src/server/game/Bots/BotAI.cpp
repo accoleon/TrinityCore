@@ -12662,6 +12662,12 @@ Unit* BotAI::TakeAttackCancelledVictim(Player* bot, bool& melee, uint32& spellId
     Unit* const victim = ObjectAccessor::GetUnit(*bot, guid);
     if (!victim || !victim->IsAlive() || !bot->IsInCombatWith(victim) || !bot->IsValidAttackTarget(victim))
         return nullptr;
+    // A spell whose purpose is to drop the attack (Vanish, Feign Death, a crowd control on the victim, an escape
+    // while leaving or retreating) keeps it dropped: re-attacking would break the aura or the crowd control.
+    if (bot->HasStealthAura() || bot->HasInvisibilityAura() || bot->HasUnitFlag2(UNIT_FLAG2_FEIGN_DEATH)
+        || victim->HasBreakableByDamageCrowdControlAura()
+        || sBotQuestMgr->IsLeaving(bot) || sBotQuestMgr->IsRetreating(bot))
+        return nullptr;
     melee = ai->_attackCancelledMelee;
     spellId = ai->_attackCancelledSpell;
     return victim;
