@@ -2259,6 +2259,11 @@ void BotStageMgr::Execute(BotStageAction const& action, Lane& lane)
             if (!action.CameraName.empty())
                 if (Player* camera = ObjectAccessor::FindConnectedPlayerByName(action.CameraName))
                 {
+                    // A party of one is the camera alone: the group of an earlier run (its finder party) is left, which
+                    // also takes the camera out of that dungeon (LFGGroupScript::OnRemoveMember).
+                    bool const leftGroup = action.Members.size() == 1 && camera->GetGroup();
+                    if (leftGroup)
+                        camera->RemoveFromGroup(GROUP_REMOVEMETHOD_LEAVE);
                     // `LFGMgr::JoinLfg` and the finder entry refuse a member with either aura; the camera is the client's
                     // character for the run and enters with the group.
                     bool const deserter = camera->HasAura(lfg::LFG_SPELL_DUNGEON_DESERTER);
@@ -2268,6 +2273,8 @@ void BotStageMgr::Execute(BotStageAction const& action, Lane& lane)
                     _cameras[camera->GetGUID()] = CameraHandover{ camera->GetName(), action.CameraSelf, 0 };
                     cameraNote = Trinity::StringFormat("; camera '{}' on game account {}{}{}", camera->GetName(), camera->GetSession()->GetAccountId(),
                         deserter ? ", deserter cleared" : "", cooldown ? ", dungeon cooldown cleared" : "");
+                    if (leftGroup)
+                        cameraNote += ", left the group of its last run";
                 }
             bool ok = false;
             std::string reply;

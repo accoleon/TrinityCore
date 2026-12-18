@@ -1,0 +1,44 @@
+$ take run stacks/active/i1866/tree/docs/evidence/i1866/stockade-full-run.take --slice i1866
+take stockade-full-run: stockade-full-run.take on slice i1866, 3840x2160 60 fps hevc, camera Taketank (view party), content queue 12, start in-world, stop run-end +5
+00:42:16 PST  [ 1/12] stack       pass     2.9 s  staged on the existing slice; stockade-full-run.stage staged with 0 failed lines
+00:42:19 PST  [ 2/12] seed        fail     0.0 s  client.sh ui-seed exited 1
+take: phase 2 seed failed: client.sh ui-seed exited 1
+  command: /home/accoleon/wowmidnight/client.sh i1866 ui-seed Taketank --view party
+  output:
+    error: ui-seed takes one character name
+  state: /home/accoleon/wowmidnight/stacks/active/i1866/take/state.json  (take resume i1866 continues here)
+exit=1
+
+$ take resume i1866   (after the ui-seed argument fix)
+take stockade-full-run: stockade-full-run.take on slice i1866, 3840x2160 60 fps hevc, camera Taketank (view party), content queue 12, start in-world, stop run-end +5
+00:43:32 PST  [ 2/12] seed        pass     0.2 s  recording UI for Taketank, view party
+00:43:32 PST  [ 3/12] launch      fail    21.9 s  client.sh screen exited 1
+take: phase 3 launch failed: client.sh screen exited 1
+  command: /home/accoleon/wowmidnight/client.sh i1866 screen --wait-for character-list --timeout 180 --no-shot
+  output:
+    error: --no-shot cannot be combined with --wait-for (it would re-read one still frame)
+  state: /home/accoleon/wowmidnight/stacks/active/i1866/take/state.json  (take resume i1866 continues here)
+exit=1
+
+$ take resume i1866   (after the screen --no-shot fix)
+take stockade-full-run: stockade-full-run.take on slice i1866, 3840x2160 60 fps hevc, camera Taketank (view party), content queue 12, start in-world, stop run-end +5
+00:44:12 PST  [ 3/12] launch      pass    31.8 s  client at the character list, Taketank selected (secure carrier, no harness)
+00:44:44 PST  [ 4/12] enter-world pass     7.9 s  in world: Taketank
+00:44:52 PST  [ 5/12] self-bot    pass     5.2 s  Stage camera 'Taketank': self-bot on
+00:44:57 PST  [ 6/12] record      pass     4.7 s  recording since 00:45:01 PST, hevc 60 fps, meter cleared
+00:45:02 PST  [ 7/12] queue       pass     1.4 s  LFG join ok: 'Taketank' queued for 12 'Stormwind Stockade' as Tank, Leader (queued alone).
+00:45:03 PST  [ 8/12] wait        pass   783.0 s  run-end at 00:58:01 PST (780.5 s into the take) ended_by=finished done=3 total=3 run_id=2; +5 s waited
+00:58:06 PST  [ 9/12] stop        pass     6.3 s  /home/accoleon/wowmidnight/stacks/active/i1866/client-evidence/20261218-005807-stockade-full-run.mp4
+00:58:12 PST  [10/12] copy        pass     0.0 s  /home/accoleon/wowmidnight-runtime/evidence/i1866/20261218-005807-stockade-full-run.mp4 (3597.5 MiB)
+00:58:12 PST  [11/12] trim        skip     0.7 s  786.4 s, the stop came within 1 s of the signal + margin
+    pass: /home/accoleon/wowmidnight-runtime/evidence/i1866/20261218-005807-stockade-full-run.mp4
+      frame-rate      pass  47182 packets in 786.4 s = 60.00 fps (floor 58.20, 3840x2160)
+      meters-present  pass  31 of 31 stills in the world
+      meters-filling  pass  bars on 25 stills, changed 24 times, longest unchanged 0 s
+      meters-stale    pass  first in-world still with both windows at 2 s
+      whats-new       pass  
+      edit-mode       pass
+00:58:13 PST  [12/12] check       pass    15.2 s  take check: pass
+take: /home/accoleon/wowmidnight-runtime/evidence/i1866/20261218-005807-stockade-full-run.mp4
+  size 3597.5 MiB, duration 786.4 s, 60.00 fps (3840x2160), check pass
+exit=0

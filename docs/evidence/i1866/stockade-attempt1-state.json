@@ -1,0 +1,147 @@
+{
+  "file": "/home/accoleon/wowmidnight/stacks/active/i1866/take/stockade-full-run.take",
+  "slice": "i1866",
+  "take": {
+    "file": "/home/accoleon/wowmidnight-runtime/stacks/active/i1866/tree/docs/evidence/i1866/stockade-full-run.take",
+    "stage_text": "# item 1866: a full LFG Stockade run (LFGDungeons 12) recorded from its tank, the camera; the finder fills the party\n# around it from the slice's bot pool.\nbot Taketank Human Male Warrior Protection 30\n  gear provision tank normal\nparty Taketank\n  camera Taketank\n\n\n\n\n\n\n\n\n\n\n",
+    "width": 3840,
+    "height": 2160,
+    "fps": 60,
+    "codec": "hevc",
+    "camera": "Taketank",
+    "view": "party",
+    "content": "queue",
+    "dungeon": 12,
+    "role": "tank",
+    "start": "in-world",
+    "stop": "run-end",
+    "stop_id": 0,
+    "margin": 5.0,
+    "seconds": 0.0,
+    "name": "stockade-full-run",
+    "evidence": "i1866",
+    "stage": "",
+    "bots": 8,
+    "timeout": 3600.0
+  },
+  "phases": {
+    "stack": {
+      "status": "pass",
+      "started": 1797583336.8147955,
+      "ended": 1797583339.7376392,
+      "detail": "staged on the existing slice; stockade-full-run.stage staged with 0 failed lines",
+      "cmd": "/home/accoleon/wowmidnight/stack.sh stage i1866 /tmp/tmpr4seka4v/stockade-full-run.stage --timeout 1200"
+    },
+    "seed": {
+      "status": "pass",
+      "started": 1797583412.279211,
+      "ended": 1797583412.5006528,
+      "detail": "recording UI for Taketank, view party",
+      "cmd": "/home/accoleon/wowmidnight/client.sh i1866 ui-seed --view party Taketank"
+    },
+    "launch": {
+      "status": "pass",
+      "started": 1797583452.4511187,
+      "ended": 1797583484.2456493,
+      "detail": "client at the character list, Taketank selected (secure carrier, no harness)",
+      "cmd": "/home/accoleon/wowmidnight/client.sh i1866 screen --wait-for character-list --timeout 180"
+    },
+    "enter-world": {
+      "status": "pass",
+      "started": 1797583484.2461872,
+      "ended": 1797583492.1179364,
+      "detail": "in world: Taketank",
+      "cmd": "/home/accoleon/wowmidnight/client.sh i1866 enter-world --wait 180"
+    },
+    "self-bot": {
+      "status": "pass",
+      "started": 1797583492.118658,
+      "ended": 1797583497.3565636,
+      "detail": "Stage camera 'Taketank': self-bot on",
+      "cmd": "/home/accoleon/wowmidnight/tools/observe/observe i1866 wait --log Bots.log --cursor /home/accoleon/wowmidnight/stacks/active/i1866/take/bots.cursor --grep Stage camera 'Taketank': self-bot (on|not turned on) --timeout 90 --interval 1 --lines 1"
+    },
+    "record": {
+      "status": "pass",
+      "started": 1797583497.3569882,
+      "ended": 1797583502.0342891,
+      "detail": "recording since 00:45:01 PST, hevc 60 fps, meter cleared",
+      "cmd": "/home/accoleon/wowmidnight/client.sh i1866 exec cat /tmp/rec.start"
+    },
+    "queue": {
+      "status": "pass",
+      "started": 1797583502.0347333,
+      "ended": 1797583503.4385333,
+      "detail": "LFG join ok: 'Taketank' queued for 12 'Stormwind Stockade' as Tank, Leader (queued alone).",
+      "cmd": "/home/accoleon/wowmidnight/tools/observe/observe i1866 console .bots lfg join Taketank 12 tank"
+    },
+    "wait": {
+      "status": "pass",
+      "started": 1797583503.4392304,
+      "ended": 1797584286.4611902,
+      "detail": "run-end at 00:58:01 PST (780.5 s into the take) ended_by=finished done=3 total=3 run_id=2; +5 s waited",
+      "cmd": "/home/accoleon/wowmidnight/tools/telemetry/telemetry i1866 wait run-end --since 2026-12-18T08:45:01 --timeout 3600 --json"
+    },
+    "stop": {
+      "status": "pass",
+      "started": 1797584286.4621048,
+      "ended": 1797584292.739117,
+      "detail": "/home/accoleon/wowmidnight/stacks/active/i1866/client-evidence/20261218-005807-stockade-full-run.mp4",
+      "cmd": "/home/accoleon/wowmidnight/client.sh i1866 record stop --name stockade-full-run"
+    },
+    "copy": {
+      "status": "pass",
+      "started": 1797584292.739739,
+      "ended": 1797584292.7402995,
+      "detail": "/home/accoleon/wowmidnight-runtime/evidence/i1866/20261218-005807-stockade-full-run.mp4 (3597.5 MiB)",
+      "cmd": null
+    },
+    "trim": {
+      "status": "skip",
+      "started": 1797584292.7405138,
+      "ended": 1797584293.3965611,
+      "detail": "786.4 s, the stop came within 1 s of the signal + margin",
+      "cmd": "ffprobe -v error -select_streams v:0 -count_packets -show_entries stream=width,height,nb_read_packets:format=duration -of json /home/accoleon/wowmidnight-runtime/evidence/i1866/20261218-005807-stockade-full-run.mp4"
+    },
+    "check": {
+      "status": "pass",
+      "started": 1797584293.3970587,
+      "ended": 1797584308.6379633,
+      "detail": "take check: pass",
+      "cmd": "/home/accoleon/wowmidnight-runtime/stacks/active/i1866/root/tools/take/take check /home/accoleon/wowmidnight-runtime/evidence/i1866/20261218-005807-stockade-full-run.mp4 --fps 60"
+    }
+  },
+  "data": {
+    "record_t0": 1797583501.0,
+    "signal_t": 1797584281.461,
+    "signal": {
+      "t_ms": 1797584281461,
+      "signal": "run-end",
+      "run_id": 2,
+      "ended_by": "finished",
+      "done": 3,
+      "total": 3,
+      "pulls": 27,
+      "deaths": 0,
+      "wipes": 0,
+      "seconds": 772,
+      "lfg_dungeon": 12,
+      "map": 34,
+      "instance_id": 1,
+      "group": "Party-0-000000000001",
+      "t_utc": "2026-12-18T08:58:01.461Z",
+      "t_local": "2026-12-18T00:58:01.461-08:00"
+    },
+    "cut_at": 785.4609999656677,
+    "stopped_t": 1797584292.7389386,
+    "video": "/home/accoleon/wowmidnight/stacks/active/i1866/client-evidence/20261218-005807-stockade-full-run.mp4",
+    "final": "/home/accoleon/wowmidnight-runtime/evidence/i1866/20261218-005807-stockade-full-run.mp4",
+    "final_info": {
+      "width": 3840,
+      "height": 2160,
+      "packets": 47182,
+      "duration": 786.386
+    },
+    "verdict": "pass",
+    "check": "pass: /home/accoleon/wowmidnight-runtime/evidence/i1866/20261218-005807-stockade-full-run.mp4\n  frame-rate      pass  47182 packets in 786.4 s = 60.00 fps (floor 58.20, 3840x2160)\n  meters-present  pass  31 of 31 stills in the world\n  meters-filling  pass  bars on 25 stills, changed 24 times, longest unchanged 0 s\n  meters-stale    pass  first in-world still with both windows at 2 s\n  whats-new       pass  \n  edit-mode       pass  \n"
+  }
+}
