@@ -15939,6 +15939,8 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
     int8 levelState = chase ? -1 : 0;
     auto victimOffFloor = [&](bool charge) -> char const*
     {
+        if (!chase)
+            return nullptr;
         char const* off = nullptr;
         float under = target->GetPositionZ() + 0.5f;
         uint32 pathType = 0;
