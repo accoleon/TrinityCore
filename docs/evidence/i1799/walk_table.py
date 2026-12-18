@@ -2,13 +2,17 @@
 """Per-class table of fight walks from the Combat.encounter.walk rows of a slice's bot event database.
 
 usage: walk_table.py DB --run N [--run N ...] [--map M] [--encounter-id E [--pull ID ...]] [--name-like PATTERN ...] [--label L]
-       walk_table.py DB --compare --base-run N [...] --run N [...] [the same filters]
+       walk_table.py DB --compare --base-run N [...] --run N [...] [--base-db BASE_DB] [the same filters]
 
 A row per class: walks of 10 yd or more, the walks that had a movement ability ready and left it unused (count and
 share), the walks that used one, total walk seconds and yards, and the abilities most often left unused. Runs are
 pooled. --encounter-id keeps only the walks inside that DungeonEncounter's pulls (opened..ended) of the runs, by each
 pull's own players; --pull keeps only the named encounter rows. --compare prints one row per class: the base runs'
-shares (ready and none used; any ready ability left unused) and walk seconds per wave against the runs'.
+shares (ready and none used; any ready ability left unused) and walk seconds per wave against the runs'. --base-db reads
+the base runs from another slice's database (an earlier round's archived copy).
+
+--why prints, per class, the reasons the fight_walk rows give for each ready ability left unused (unused_why; rows from
+builds that record it).
 """
 import argparse
 import collections
@@ -41,7 +45,8 @@ def collect(con, runs, a):
             guids = {g for (g,) in con.execute("select guid from encounter_player where encounter=?", (pid,))}
             windows.append((o, e, guids))
     rows = collections.defaultdict(lambda: {"walks": 0, "unused": 0, "idle": 0, "used": 0, "s": 0.0, "yd": 0.0,
-                                            "names": collections.Counter(), "usedn": collections.Counter()})
+                                            "names": collections.Counter(), "usedn": collections.Counter(),
+                                            "why_idle": collections.Counter(), "why_any": collections.Counter()})
     for t, _map, payload, guid in con.execute(q, args):
         if windows is not None and not any(o <= t <= e and guid in g for o, e, g in windows):
             continue
@@ -53,8 +58,11 @@ def collect(con, runs, a):
         if p["ready_unused"]:
             r["unused"] += 1
             r["names"].update(p["ready_unused"].split(","))
+            reasons = [w.split("@")[0] for w in p.get("unused_why", "").split(",") if w]
+            r["why_any"].update(reasons)
             if not p["used"]:
                 r["idle"] += 1
+                r["why_idle"].update(reasons)
         if p["used"]:
             r["used"] += 1
             r["usedn"].update(p["used"].split(","))
@@ -77,6 +85,19 @@ def table(rows, label):
     if tot["walks"]:
         print(f"| all | {tot['walks']} | {tot['unused']} | {100.0 * tot['unused'] / tot['walks']:.0f}% | {tot['used']} | "
               f"{tot['s']:.0f} | {tot['yd']:.0f} | {tot['s'] / tot['walks']:.2f} | | |")
+
+
+def why(rows, label):
+    print(f"## {label}\n")
+    print("| class | walks | ready, none used | reasons (ready, none used) | reasons (any ready left unused) |")
+    print("|---|---|---|---|---|")
+    for cls in sorted(rows):
+        r = rows[cls]
+        if not r["unused"]:
+            continue
+        idle = ", ".join(f"{n} {c}" for n, c in r["why_idle"].most_common(6))
+        anyr = ", ".join(f"{n} {c}" for n, c in r["why_any"].most_common(6))
+        print(f"| {cls} | {r['walks']} | {r['idle']} | {idle} | {anyr} |")
 
 
 def compare(base, after, nbase, nafter, label):
@@ -122,10 +143,15 @@ def main():
     ap.add_argument("--pull", type=int, action="append", help="an encounter table row id; with --encounter-id, the pulls kept")
     ap.add_argument("--name-like", action="append", help="only bots whose name matches this SQL LIKE pattern (repeatable)")
     ap.add_argument("--label", default="")
+    ap.add_argument("--base-db", help="with --compare: the database the base runs are read from (default: DB)")
+    ap.add_argument("--why", action="store_true", help="per class, the reasons ready abilities stayed unused")
     a = ap.parse_args()
     con = sqlite3.connect(f"file:{a.db}?mode=ro", uri=True)
-    if a.compare:
-        compare(collect(con, a.base_run, a), collect(con, a.run, a), a.base_waves or len(a.base_run), a.waves or len(a.run), a.label)
+    if a.why:
+        why(collect(con, a.run, a), a.label)
+    elif a.compare:
+        base_con = sqlite3.connect(f"file:{a.base_db}?mode=ro", uri=True) if a.base_db else con
+        compare(collect(base_con, a.base_run, a), collect(con, a.run, a), a.base_waves or len(a.base_run), a.waves or len(a.run), a.label)
     else:
         table(collect(con, a.run, a), a.label)
 

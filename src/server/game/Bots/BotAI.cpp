@@ -15821,13 +15821,17 @@ void BotAI::UpdateFightWalk(uint32 now)
         EndFightWalk(now, "stood");
         return;
     }
-    // A walk no fight layer consults the table for (a follow or a steer in the fight) spends a ready ability toward the end
-    // of its spline, at most once a second (`UseWalkAbility`).
-    if (_fightWalk.Why == "move" && me->isMoving() && !me->movespline->Finalized())
+    // A walk to a point spends a ready ability toward the end of its spline (`UseWalkAbility`): a walk no fight layer
+    // consults the table for (a follow or a steer in the fight), and one whose layer asked only when it gave the order,
+    // when the global cooldown of the rotation's last cast still held a row.
+    if (!_fightWalk.Chase && me->isMoving() && !me->movespline->Finalized())
     {
         G3D::Vector3 const dest = me->movespline->FinalDestination();
         if (me->GetExactDist2d(dest.x, dest.y) >= FIGHT_WALK_MIN_YD)
-            UseWalkAbility(dest.x, dest.y, dest.z, "move");
+        {
+            std::string const why = _fightWalk.Why;
+            UseWalkAbility(dest.x, dest.y, dest.z, why.c_str(), _fightWalk.Urgent);
+        }
     }
     // A chase of the bot's victim, whichever layer installed it (the engage, a dungeon pull, a restored band), spends a
     // ready ability on the way the same way the posture chase does.
@@ -15933,56 +15937,25 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
     bool const chase = target != nullptr;
     // A victim off its floor is not jumped to: one that hovers or stands perched over the floor under it (the bot would
     // land in the air beside it). A charge or teleport to a victim standing on a floor lands on that floor; a dash or leap
-    // toward a victim on another level (a ledge above or below) needs the navmesh to join the two by a walk about as long
-    // as the gap, and its landing is checked besides. Each read once, for the first row that gets that far.
-    int8 hoverState = chase ? -1 : 0;
-    int8 levelState = chase ? -1 : 0;
-    auto victimOffFloor = [&](bool charge) -> char const*
+    // toward a victim on another level (a ledge above or below) has its landing checked (floor, sight, a walk about as long
+    // as the jump). Read once, for the first row that gets that far.
+    int8 hoverState = -1;
+    auto victimOffFloor = [&]() -> char const*
     {
         if (!chase)
             return nullptr;
-        char const* off = nullptr;
+        if (hoverState >= 0)
+            return hoverState ? "off_floor_hover" : nullptr;
         float under = target->GetPositionZ() + 0.5f;
-        uint32 pathType = 0;
-        float pathLen = 0.0f;
-        if (hoverState < 0)
-        {
-            me->UpdateAllowedPositionZ(target->GetPositionX(), target->GetPositionY(), under);
-            hoverState = target->GetPositionZ() - under > 3.0f ? 1 : 0;
-            if (hoverState)
-                off = "off_floor_hover";
-        }
-        else if (hoverState)
-            return "off_floor_hover";
-        if (!off && !charge)
-        {
-            if (levelState < 0)
-            {
-                levelState = 0;
-                if (std::fabs(target->GetPositionZ() - me->GetPositionZ()) > 6.0f)
-                {
-                    PathGenerator path(me);
-                    path.CalculatePath(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), false);
-                    pathType = uint32(path.GetPathType());
-                    pathLen = path.GetPathLength();
-                    if ((path.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE)) || pathLen > me->GetExactDist(target) * 1.5f + 5.0f)
-                    {
-                        levelState = 1;
-                        off = "off_floor_level";
-                    }
-                }
-            }
-            else if (levelState)
-                return "off_floor_level";
-        }
-        if (off)
-        {
-            _walkAbilityMs = now ? now : 1;
-            BotEvent("Combat", "encounter", "move_ability").Bot(me).Str("why", why).Str("result", off).UInt("entry", target->GetEntry())
-                .Real("victim_z", target->GetPositionZ()).Real("floor_z", under).Real("bot_z", me->GetPositionZ())
-                .Real("gap_yd", me->GetExactDist2d(target)).UInt("path_type", pathType).Real("path_yd", pathLen).Emit();
-        }
-        return off;
+        me->UpdateAllowedPositionZ(target->GetPositionX(), target->GetPositionY(), under);
+        hoverState = target->GetPositionZ() - under > 3.0f ? 1 : 0;
+        if (!hoverState)
+            return nullptr;
+        _walkAbilityMs = now ? now : 1;
+        BotEvent("Combat", "encounter", "move_ability").Bot(me).Str("why", why).Str("result", "off_floor_hover").UInt("entry", target->GetEntry())
+            .Real("victim_z", target->GetPositionZ()).Real("floor_z", under).Real("bot_z", me->GetPositionZ())
+            .Real("gap_yd", me->GetExactDist2d(target)).Emit();
+        return "off_floor_hover";
     };
     // A walk to the victim is as long as the gap to its melee edge. A speed spell is worth the walk the bot has left on
     // its spline when that is longer (a chase round the victim to its back).
@@ -16048,7 +16021,7 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
         }
         if (row.Kind == WalkAbilityKind::TargetCharge || row.Kind == WalkAbilityKind::PointLeap
             || row.Kind == WalkAbilityKind::ForwardTeleport)
-            if (char const* const off = victimOffFloor(row.Kind == WalkAbilityKind::TargetCharge))
+            if (char const* const off = victimOffFloor())
             {
                 NoteWalkSkip(i, off, yd);
                 continue;
