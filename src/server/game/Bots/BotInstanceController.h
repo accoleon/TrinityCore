@@ -135,7 +135,7 @@ struct BotKickBoard
     uint32 LastPlanMs = 0;
     /// Keyed by party: the GameTime ms and the run state (`inRun`) of the last `RefreshInterruptRanks` that wrote the
     /// party's ranks on this board; a member's refresh in the same world tick with the same run state writes the same ranks.
-    std::map<ObjectGuid, std::pair<uint32, bool>> RankRefreshed;
+    std::map<ObjectGuid, std::pair<uint32, bool>> RankRefreshed;     // bot-state: owner BotKickBoard
     /// GameTime ms of the last expired-claim sweep of this board (`ReleaseStaleInterruptClaims`): once per world tick.
     uint32 ClaimsSweptMs = 0;
 
