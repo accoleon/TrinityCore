@@ -498,8 +498,10 @@ class TC_GAME_API LFGMgr
         void UpdateRoleCheck(ObjectGuid gguid, ObjectGuid guid = ObjectGuid::Empty, uint8 roles = PLAYER_ROLE_NONE);
         /// Sets player lfg roles
         void SetRoles(ObjectGuid guid, uint8 roles);
-        /// Join Lfg with selected roles, dungeons and comment
-        void JoinLfg(Player* player, uint8 roles, LfgDungeonSet& dungeons);
+        /// Join Lfg with selected roles, dungeons and comment. `result`, when given, receives the join result the
+        /// player is sent (`SMSG_LFG_JOIN_RESULT`) with its lock map; it is left untouched when the call returns
+        /// without sending one (no session, no dungeon, no role the class can take).
+        void JoinLfg(Player* player, uint8 roles, LfgDungeonSet& dungeons, LfgJoinResultData* result = nullptr);
         /// Leaves lfg
         void LeaveLfg(ObjectGuid guid, bool disconnected = false);
         /// Makes the LFG group of a premade group that is not in the finder for `dungeonId`, every member accepted with
@@ -606,6 +608,11 @@ inline int32 format_as(LfgProposalState e) { return e; }
 inline uint8 format_as(LfgTeleportResult e) { return e; }
 inline int32 format_as(LfgJoinResult e) { return e; }
 inline int32 format_as(LfgRoleCheckState e) { return e; }
+
+/// The enumerator name of a join result (`LFG_JOIN_NO_SLOTS`), or `LFG_JOIN_UNKNOWN` for a value the enum lacks.
+TC_GAME_API char const* GetJoinResultName(LfgJoinResult result);
+/// The enumerator name of a lock status (`LFG_LOCKSTATUS_TOO_LOW_LEVEL`), or `LFG_LOCKSTATUS_UNKNOWN`.
+TC_GAME_API char const* GetLockStatusName(uint32 lockStatus);
 } // namespace lfg
 
 #define sLFGMgr lfg::LFGMgr::instance()

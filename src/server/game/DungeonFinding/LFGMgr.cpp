@@ -553,7 +553,7 @@ void LFGMgr::Update(uint32 diff)
    @param[in]     roles Player selected roles
    @param[in]     dungeons Dungeons the player/group is applying for
 */
-void LFGMgr::JoinLfg(Player* player, uint8 roles, LfgDungeonSet& dungeons)
+void LFGMgr::JoinLfg(Player* player, uint8 roles, LfgDungeonSet& dungeons, LfgJoinResultData* result)
 {
     if (!player || !player->GetSession() || dungeons.empty())
         return;
@@ -723,12 +723,16 @@ void LFGMgr::JoinLfg(Player* player, uint8 roles, LfgDungeonSet& dungeons)
         if (!dungeons.empty())                             // Only should show lockmap when have no dungeons available
             joinData.lockmap.clear();
         player->GetSession()->SendLfgJoinResult(joinData);
+        if (result)
+            *result = joinData;
         return;
     }
 
     if (isRaid)
     {
         TC_LOG_DEBUG("lfg.join", "{} trying to join raid browser and it's disabled.", guid.ToString());
+        if (result)
+            *result = LfgJoinResultData(LFG_JOIN_INVALID_SLOT);
         return;
     }
 
@@ -799,6 +803,9 @@ void LFGMgr::JoinLfg(Player* player, uint8 roles, LfgDungeonSet& dungeons)
         player->GetSession()->SendLfgJoinResult(joinData);
         debugNames.append(player->GetName());
     }
+
+    if (result)
+        *result = LfgJoinResultData(LFG_JOIN_OK, grp ? LFG_ROLECHECK_INITIALITING : LFG_ROLECHECK_DEFAULT);
 
     TC_LOG_DEBUG("lfg.join", "{} joined ({}), Members: {}. Dungeons ({}): {}", guid.ToString(),
         grp ? "group" : "player", debugNames, uint32(dungeons.size()), ConcatenateDungeons(dungeons));
@@ -3249,6 +3256,61 @@ LfgDungeonSet LFGMgr::GetRandomAndSeasonalDungeons(uint8 level, uint8 expansion,
         randomDungeons.insert(dungeon.Entry());
     }
     return randomDungeons;
+}
+
+char const* GetJoinResultName(LfgJoinResult result)
+{
+    switch (result)
+    {
+        case LFG_JOIN_OK:                                  return "LFG_JOIN_OK";
+        case LFG_JOIN_GROUP_FULL:                          return "LFG_JOIN_GROUP_FULL";
+        case LFG_JOIN_NO_LFG_OBJECT:                       return "LFG_JOIN_NO_LFG_OBJECT";
+        case LFG_JOIN_NO_SLOTS:                            return "LFG_JOIN_NO_SLOTS";
+        case LFG_JOIN_MISMATCHED_SLOTS:                    return "LFG_JOIN_MISMATCHED_SLOTS";
+        case LFG_JOIN_PARTY_PLAYERS_FROM_DIFFERENT_REALMS: return "LFG_JOIN_PARTY_PLAYERS_FROM_DIFFERENT_REALMS";
+        case LFG_JOIN_MEMBERS_NOT_PRESENT:                 return "LFG_JOIN_MEMBERS_NOT_PRESENT";
+        case LFG_JOIN_GET_INFO_TIMEOUT:                    return "LFG_JOIN_GET_INFO_TIMEOUT";
+        case LFG_JOIN_INVALID_SLOT:                        return "LFG_JOIN_INVALID_SLOT";
+        case LFG_JOIN_DESERTER_PLAYER:                     return "LFG_JOIN_DESERTER_PLAYER";
+        case LFG_JOIN_DESERTER_PARTY:                      return "LFG_JOIN_DESERTER_PARTY";
+        case LFG_JOIN_RANDOM_COOLDOWN_PLAYER:              return "LFG_JOIN_RANDOM_COOLDOWN_PLAYER";
+        case LFG_JOIN_RANDOM_COOLDOWN_PARTY:               return "LFG_JOIN_RANDOM_COOLDOWN_PARTY";
+        case LFG_JOIN_TOO_MANY_MEMBERS:                    return "LFG_JOIN_TOO_MANY_MEMBERS";
+        case LFG_JOIN_CANT_USE_DUNGEONS:                   return "LFG_JOIN_CANT_USE_DUNGEONS";
+        case LFG_JOIN_ROLE_CHECK_FAILED:                   return "LFG_JOIN_ROLE_CHECK_FAILED";
+        case LFG_JOIN_TOO_FEW_MEMBERS:                     return "LFG_JOIN_TOO_FEW_MEMBERS";
+        case LFG_JOIN_REASON_TOO_MANY_LFG:                 return "LFG_JOIN_REASON_TOO_MANY_LFG";
+        case LFG_JOIN_MISMATCHED_SLOTS_LOCAL_XREALM:       return "LFG_JOIN_MISMATCHED_SLOTS_LOCAL_XREALM";
+        case LFG_JOIN_ALREADY_USING_LFG_LIST:              return "LFG_JOIN_ALREADY_USING_LFG_LIST";
+        case LFG_JOIN_NOT_LEADER:                          return "LFG_JOIN_NOT_LEADER";
+        case LFG_JOIN_DEAD:                                return "LFG_JOIN_DEAD";
+        case LFG_FARM_LIMIT:                               return "LFG_FARM_LIMIT";
+        case LFG_NO_CROSS_FACTION_PARTIES:                 return "LFG_NO_CROSS_FACTION_PARTIES";
+        case LFG_JOIN_PARTY_NOT_MEET_REQS:                 return "LFG_JOIN_PARTY_NOT_MEET_REQS";
+    }
+    return "LFG_JOIN_UNKNOWN";
+}
+
+char const* GetLockStatusName(uint32 lockStatus)
+{
+    switch (lockStatus)
+    {
+        case LFG_LOCKSTATUS_INSUFFICIENT_EXPANSION:   return "LFG_LOCKSTATUS_INSUFFICIENT_EXPANSION";
+        case LFG_LOCKSTATUS_TOO_LOW_LEVEL:            return "LFG_LOCKSTATUS_TOO_LOW_LEVEL";
+        case LFG_LOCKSTATUS_TOO_HIGH_LEVEL:           return "LFG_LOCKSTATUS_TOO_HIGH_LEVEL";
+        case LFG_LOCKSTATUS_TOO_LOW_GEAR_SCORE:       return "LFG_LOCKSTATUS_TOO_LOW_GEAR_SCORE";
+        case LFG_LOCKSTATUS_TOO_HIGH_GEAR_SCORE:      return "LFG_LOCKSTATUS_TOO_HIGH_GEAR_SCORE";
+        case LFG_LOCKSTATUS_RAID_LOCKED:              return "LFG_LOCKSTATUS_RAID_LOCKED";
+        case LFG_LOCKSTATUS_NO_SPEC:                  return "LFG_LOCKSTATUS_NO_SPEC";
+        case LFG_LOCKSTATUS_HAS_RESTRICTION:          return "LFG_LOCKSTATUS_HAS_RESTRICTION";
+        case LFG_LOCKSTATUS_ATTUNEMENT_TOO_LOW_LEVEL: return "LFG_LOCKSTATUS_ATTUNEMENT_TOO_LOW_LEVEL";
+        case LFG_LOCKSTATUS_ATTUNEMENT_TOO_HIGH_LEVEL: return "LFG_LOCKSTATUS_ATTUNEMENT_TOO_HIGH_LEVEL";
+        case LFG_LOCKSTATUS_QUEST_NOT_COMPLETED:      return "LFG_LOCKSTATUS_QUEST_NOT_COMPLETED";
+        case LFG_LOCKSTATUS_MISSING_ITEM:             return "LFG_LOCKSTATUS_MISSING_ITEM";
+        case LFG_LOCKSTATUS_NOT_IN_SEASON:            return "LFG_LOCKSTATUS_NOT_IN_SEASON";
+        case LFG_LOCKSTATUS_MISSING_ACHIEVEMENT:      return "LFG_LOCKSTATUS_MISSING_ACHIEVEMENT";
+        default:                                      return "LFG_LOCKSTATUS_UNKNOWN";
+    }
 }
 
 } // namespace lfg

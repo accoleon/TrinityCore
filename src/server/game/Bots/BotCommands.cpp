@@ -640,9 +640,18 @@ public:
             { "model", HandleBotsControllerModelCommand, rbac::RBAC_PERM_COMMAND_BOTS_CONTROLLER, Console::Yes },
         };
 
+        // `.bots lfg join <character> <dungeonId> [tank|healer|damage]` / `.bots lfg leave <character>` - the finder
+        // queue of an online player's character (a client's, a self-bot's), as the client's Find Group sends it.
+        static ChatCommandTable botsLfgCommandTable =
+        {
+            { "join", HandleBotsLfgJoinCommand, rbac::RBAC_PERM_COMMAND_BOTS_LFG, Console::Yes },
+            { "leave", HandleBotsLfgLeaveCommand, rbac::RBAC_PERM_COMMAND_BOTS_LFG, Console::Yes },
+        };
+
         static ChatCommandTable botsCommandTable =
         {
             { "controller", botsControllerCommandTable },
+            { "lfg", botsLfgCommandTable },
             { "raid", botsRaidCommandTable },
             { "guide", botsGuideCommandTable },
             // `.bots quest <bot> add|complete|reward|remove <questId>` - staging on a named
@@ -3488,7 +3497,8 @@ public:
 
             if (next < args.size())
             {
-                handler->PSendSysMessage("Unexpected argument '%s'.", args[next].c_str());
+                handler->PSendSysMessage("Unexpected argument '%s'. Usage: .bots teleport <botname> <x> <y> [z] [map] - the map id comes last.",
+                    args[next].c_str());
                 handler->SetSentErrorMessage(true);
                 return false;
             }
@@ -5386,6 +5396,161 @@ public:
     /// budget; a stopped bot a GM logged in by hand resumes its route in place.
     // `.bots self on|off [name]` - the bot AI drives the invoking player's own character (or the named
     // online player's, from the console) as a party member, or hands it back.
+    /// The online player character a `.bots lfg` line names: a client's character (a self-bot's too), never a bot the
+    /// framework drives - those queue through their own finder path.
+    static Player* FindLfgPlayer(ChatHandler* handler, std::string_view name)
+    {
+        std::string normalized(name);
+        Player* player = normalizePlayerName(normalized) ? ObjectAccessor::FindConnectedPlayerByName(normalized) : nullptr;
+        if (!player || !player->IsInWorld())
+        {
+            handler->PSendSysMessage("No online character named '%s'.", std::string(name).c_str());
+            handler->SetSentErrorMessage(true);
+            return nullptr;
+        }
+        if (sBotMgr->IsDrivenBot(player->GetGUID()))
+        {
+            handler->PSendSysMessage("'%s' is a bot: the finder queues bots through their own path (.bots dungeon).", player->GetName().c_str());
+            handler->SetSentErrorMessage(true);
+            return nullptr;
+        }
+        return player;
+    }
+
+    static bool HandleBotsLfgJoinCommand(ChatHandler* handler, std::string_view name, uint32 dungeonId, Optional<std::string_view> roleArg)
+    {
+        Player* player = FindLfgPlayer(handler, name);
+        if (!player)
+            return false;
+
+        lfg::LFGDungeonData const* dungeon = sLFGMgr->GetLFGDungeonData(dungeonId);
+        if (!dungeon)
+        {
+            handler->PSendSysMessage("No finder dungeon %u (an LFGDungeons id the finder loaded: a dungeon, a random entry or a raid finder wing).", dungeonId);
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        if (!sLFGMgr->isOptionEnabled(lfg::LFG_OPTION_ENABLE_DUNGEON_FINDER | lfg::LFG_OPTION_ENABLE_RAID_BROWSER))
+        {
+            handler->SendSysMessage("The dungeon finder is disabled (DungeonFinder.OptionsMask).");
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        // The role named, else the role of the character's active specialization.
+        uint8 role = lfg::PLAYER_ROLE_NONE;
+        if (roleArg)
+        {
+            if (StringEqualI(*roleArg, "tank"))
+                role = lfg::PLAYER_ROLE_TANK;
+            else if (StringEqualI(*roleArg, "healer") || StringEqualI(*roleArg, "heal"))
+                role = lfg::PLAYER_ROLE_HEALER;
+            else if (StringEqualI(*roleArg, "damage") || StringEqualI(*roleArg, "dps"))
+                role = lfg::PLAYER_ROLE_DAMAGE;
+            else
+            {
+                handler->SendSysMessage("Usage: .bots lfg join <character> <dungeonId> [tank|healer|damage]");
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+        }
+        else if (ChrSpecializationEntry const* spec = player->GetPrimarySpecializationEntry())
+            role = uint8(1 << (spec->Role + 1));
+
+        // `LFGMgr::JoinLfg` drops a role no specialization of the class has and then returns without a join result.
+        uint8 classRoles = lfg::PLAYER_ROLE_NONE;
+        for (uint32 i = 0; i < MAX_SPECIALIZATIONS; ++i)
+            if (ChrSpecializationEntry const* spec = sDB2Manager.GetChrSpecializationByIndex(player->GetClass(), i))
+                classRoles |= uint8(1 << (spec->Role + 1));
+        if (!(role & classRoles))
+        {
+            handler->PSendSysMessage("'%s' cannot queue as %s: no specialization of its class has that role.",
+                player->GetName().c_str(), lfg::GetRolesString(role).c_str());
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        // The client's own Find Group: a member who is not the leader of a premade group cannot queue it.
+        Group* group = player->GetGroup();
+        if (group && group->GetLeaderGUID() != player->GetGUID()
+            && (group->GetMembersCount() >= MAX_GROUP_SIZE || !group->isLFGGroup()))
+        {
+            handler->PSendSysMessage("'%s' is in a group it does not lead: only the leader queues it.", player->GetName().c_str());
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        if (!group || group->GetLeaderGUID() == player->GetGUID())
+            role |= lfg::PLAYER_ROLE_LEADER;
+
+        lfg::LfgDungeonSet dungeons = { dungeonId };
+        lfg::LfgJoinResultData result(lfg::LFG_JOIN_NO_LFG_OBJECT);
+        sLFGMgr->JoinLfg(player, role, dungeons, &result);
+
+        TC_LOG_INFO("lfg.join", "LFG join (.bots lfg join): {} ({}) dungeon {} '{}' roles {} -> {} ({}), state {}",
+            player->GetName(), player->GetGUID().ToString(), dungeonId, dungeon->name, uint32(role),
+            lfg::GetJoinResultName(result.result), uint32(result.result), uint32(sLFGMgr->GetState(player->GetGUID())));
+
+        if (result.result == lfg::LFG_JOIN_OK)
+        {
+            handler->PSendSysMessage("LFG join ok: '%s' queued for %u '%s' as %s (%s).", player->GetName().c_str(), dungeonId,
+                dungeon->name.c_str(), lfg::GetRolesString(role).c_str(),
+                group ? "role check started for its group" : "queued alone");
+            return true;
+        }
+
+        handler->PSendSysMessage("LFG join refused: '%s' for %u '%s' as %s: %s (%u).", player->GetName().c_str(), dungeonId,
+            dungeon->name.c_str(), lfg::GetRolesString(role).c_str(), lfg::GetJoinResultName(result.result), uint32(result.result));
+        for (std::string_view missing : result.playersMissingRequirement)
+            handler->PSendSysMessage("  %s does not meet the requirements.", std::string(missing).c_str());
+        for (auto const& [memberGuid, locks] : result.lockmap)
+        {
+            std::string memberName;
+            if (!sCharacterCache->GetCharacterNameByGuid(memberGuid, memberName))
+                memberName = memberGuid.ToString();
+            for (auto const& [entry, lock] : locks)
+            {
+                uint32 const lockedId = entry & 0x00FFFFFF;
+                if (lockedId != dungeonId)
+                    continue;
+                handler->PSendSysMessage("  %s: %u locked by %s (%u), required item level %u, current %.1f.", memberName.c_str(),
+                    lockedId, lfg::GetLockStatusName(lock.lockStatus), lock.lockStatus, uint32(lock.requiredItemLevel), lock.currentItemLevel);
+            }
+        }
+        handler->SetSentErrorMessage(true);
+        return false;
+    }
+
+    static bool HandleBotsLfgLeaveCommand(ChatHandler* handler, std::string_view name)
+    {
+        Player* player = FindLfgPlayer(handler, name);
+        if (!player)
+            return false;
+
+        ObjectGuid const guid = player->GetGUID();
+        Group* group = player->GetGroup();
+        ObjectGuid const queued = group ? group->GetGUID() : guid;
+        lfg::LfgState const state = sLFGMgr->GetState(queued);
+        if (state != lfg::LFG_STATE_QUEUED && state != lfg::LFG_STATE_ROLECHECK && state != lfg::LFG_STATE_PROPOSAL)
+        {
+            handler->PSendSysMessage("'%s' is not in the finder queue (state %s).", player->GetName().c_str(), lfg::GetStateString(state).c_str());
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        if (group && group->GetLeaderGUID() != guid)
+        {
+            handler->PSendSysMessage("'%s' does not lead its group: only the leader takes it out of the queue.", player->GetName().c_str());
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        sLFGMgr->LeaveLfg(queued);
+        TC_LOG_INFO("lfg.leave", "LFG leave (.bots lfg leave): {} ({}) from state {}, now {}", player->GetName(), guid.ToString(),
+            uint32(state), uint32(sLFGMgr->GetState(queued)));
+        handler->PSendSysMessage("LFG leave: '%s' left the finder (was %s).", player->GetName().c_str(), lfg::GetStateString(state).c_str());
+        return true;
+    }
+
     static bool HandleBotsSelfCommand(ChatHandler* handler, std::string_view mode, Optional<std::string> name)
     {
         bool const on = mode == "on";
