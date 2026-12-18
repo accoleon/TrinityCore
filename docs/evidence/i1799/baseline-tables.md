@@ -80,3 +80,40 @@
 | Rogue | 16 | 16 | 100% | 0 | 97 | 736 | 6.08 | Sprint 14, Shadowstep 10 |  |
 | Warrior | 19 | 15 | 79% | 12 | 88 | 923 | 4.64 | Heroic Leap 9, Charge 7 | Charge 8, Heroic Leap 5 |
 | all | 68 | 55 | 81% | 12 | 458 | 3675 | 6.73 | | |
+
+## baseline wave 2 (73e7ce79a8): Nek'zali the Soulcoiler, encounter rows 30, 31
+
+| class | walks >=10 yd | ready and unused | share | used one | walk s | walk yd | s per walk | most left unused | most used |
+|---|---|---|---|---|---|---|---|---|---|
+| DeathKnight | 28 | 16 | 57% | 6 | 183 | 1127 | 6.55 | Death's Advance 16 | Death's Advance 6 |
+| DemonHunter | 23 | 20 | 87% | 0 | 132 | 968 | 5.74 | Fel Rush 20 |  |
+| Druid | 64 | 16 | 25% | 0 | 375 | 2854 | 5.86 | Tiger Dash 11, Dash 11, Stampeding Roar 9 |  |
+| Evoker | 3 | 0 | 0% | 0 | 6 | 69 | 2.12 |  |  |
+| Hunter | 46 | 0 | 0% | 0 | 152 | 1061 | 3.30 |  |  |
+| Mage | 5 | 2 | 40% | 0 | 23 | 142 | 4.69 | Blink 2 |  |
+| Monk | 54 | 50 | 93% | 0 | 279 | 1816 | 5.16 | Roll 50 |  |
+| Paladin | 29 | 0 | 0% | 0 | 200 | 1302 | 6.90 |  |  |
+| Priest | 6 | 1 | 17% | 6 | 13 | 111 | 2.14 | Angelic Feather 1 | Angelic Feather 5, Power Word: Shield (Body and Soul) 4 |
+| Rogue | 51 | 49 | 96% | 0 | 288 | 2007 | 5.66 | Sprint 48, Shadowstep 13 |  |
+| Shaman | 59 | 54 | 92% | 3 | 296 | 2090 | 5.02 | Spirit Walk 54, Ghost Wolf 19 | Ghost Wolf 3 |
+| Warlock | 13 | 0 | 0% | 0 | 52 | 322 | 4.00 |  |  |
+| Warrior | 62 | 55 | 89% | 18 | 247 | 1965 | 3.98 | Heroic Leap 54, Charge 6 | Charge 18 |
+| all | 443 | 263 | 59% | 33 | 2247 | 15833 | 5.07 | | |
+
+## baseline wave 2: Den of Nalorakk, parties A/B/C (all three full runs, Nalorakk killed)
+
+| class | walks >=10 yd | ready and unused | share | used one | walk s | walk yd | s per walk | most left unused | most used |
+|---|---|---|---|---|---|---|---|---|---|
+| DeathKnight | 42 | 20 | 48% | 14 | 305 | 1587 | 7.26 | Death's Advance 20 | Death's Advance 14 |
+| DemonHunter | 89 | 46 | 52% | 31 | 482 | 3862 | 5.42 | Fel Rush 40, Infernal Strike 6 | Infernal Strike 31 |
+| Druid | 87 | 71 | 82% | 0 | 448 | 3446 | 5.15 | Wild Charge 61, Dash 33, Stampeding Roar 32 |  |
+| Evoker | 20 | 0 | 0% | 0 | 158 | 917 | 7.91 |  |  |
+| Hunter | 25 | 0 | 0% | 0 | 128 | 956 | 5.11 |  |  |
+| Monk | 28 | 0 | 0% | 0 | 200 | 1371 | 7.13 |  |  |
+| Paladin | 43 | 33 | 77% | 8 | 185 | 1359 | 4.31 | Divine Steed 33 | Divine Steed 8 |
+| Priest | 22 | 7 | 32% | 18 | 132 | 962 | 6.00 | Angelic Feather 7 | Angelic Feather 13, Power Word: Shield (Body and Soul) 9 |
+| Rogue | 85 | 81 | 95% | 0 | 403 | 2636 | 4.75 | Sprint 80, Shadowstep 27 |  |
+| Shaman | 23 | 22 | 96% | 1 | 98 | 703 | 4.24 | Spirit Walk 22, Ghost Wolf 3 | Ghost Wolf 1 |
+| Warlock | 28 | 0 | 0% | 0 | 124 | 749 | 4.42 |  |  |
+| Warrior | 45 | 32 | 71% | 22 | 223 | 1926 | 4.95 | Heroic Leap 24, Charge 16 | Charge 15, Heroic Leap 10 |
+| all | 537 | 312 | 58% | 94 | 2886 | 20473 | 5.37 | | |
