@@ -106,6 +106,14 @@ struct BotStageAction
     bool HasWorldState = false;
     int32 WorldStateId = 0;
     int32 WorldStateValue = 0;
+    /// Create: the bot is the recording camera (`camera <Name>` in its group block): its character is created on, or
+    /// moved to, the client's game account (`Bot.Stage.CameraAccount`) before its first login.
+    /// Group: the camera member's name (empty = none); its deserter and dungeon cooldown auras are cleared before the
+    /// group forms, a `finder`/`instance` group waits until the camera stands on the instance map, and the client's
+    /// login on that character takes it over (`CameraSelf`: the bot AI then plays it, as `.bots self on`).
+    bool Camera = false;
+    std::string CameraName;
+    bool CameraSelf = true;
     /// State: quest or spell ids (rewarded, spells); (id, value) pairs (reputation, currency); (skill, value, max)
     /// (skills); the bags block; the money; the orientation (facing).
     std::vector<uint32> Ids;
@@ -209,6 +217,12 @@ private:
         uint32 ClearMap = 0;
         bool ClearPlaced = false;
         float ClearX = 0.0f, ClearY = 0.0f, ClearZ = 0.0f, ClearO = 0.0f;
+        /// The camera's create of an existing character on another account: the lane waits for its logout, then moves it.
+        ObjectGuid CameraMoving;
+        uint32 CameraFromAccount = 0;
+        uint32 CameraToAccount = 0;
+        /// A Group action with a camera and an instance entry waits until the camera stands on the instance map.
+        bool CameraEntering = false;
     };
 
     /// The lanes between two barriers, then the barrier (if any) that closes them.
@@ -244,6 +258,23 @@ private:
     /// A `.bots stage save` in progress (BotStageSave.cpp).
     struct SaveJob;
     std::vector<std::unique_ptr<SaveJob>> _saves;
+
+    /// A staged camera the client has not taken yet: once a client's session (not a bot's) has the character in the
+    /// world, the runner turns the self-bot on when `Self` is set.
+    struct CameraHandover
+    {
+        std::string Name;
+        bool Self = true;
+        uint32 SeenMs = 0;              // when the client's character was first seen in the world (0 = not yet)
+    };
+    std::map<ObjectGuid, CameraHandover> _cameras;
+    void UpdateCameras();
+    /// The client's game account a camera is created on or moved to (`Bot.Stage.CameraAccount`, a battle.net email).
+    bool ResolveCameraAccount(BotAccountTicket& ticket, std::string& error) const;
+    /// Moves an offline character to `toAccount` (`.character changeaccount`'s writes) and the roster with it.
+    void MoveCameraCharacter(ObjectGuid guid, uint32 fromAccount, uint32 toAccount) const;
+    /// A Group action's wait for its camera on the instance map: reports the action when it ends.
+    bool StepCameraEntry(Lane& lane, BotStageAction const& action, uint32 nowMs);
     void UpdateSaves();
     void QueueOfflineReads(SaveJob& job, size_t index);
     void QueueHeaderReads(SaveJob& job, size_t index);

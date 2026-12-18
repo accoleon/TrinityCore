@@ -1784,6 +1784,8 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
 
     std::map<std::string, uint32> groupLines;   // member -> the group block holding it
     std::vector<std::pair<std::string, uint32>> finderMembers;   // member of a `finder` group -> the block's line
+    std::string fileCamera;                     // the file's one `camera` member, and its line
+    uint32 fileCameraLine = 0;
     for (Block const* block : groups)
     {
         std::vector<std::string> members;
@@ -1835,8 +1837,33 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
         int32 worldStateId = 0;
         int32 worldStateValue = 0;
         uint32 worldStateLine = 0;
+        std::string camera;
+        bool cameraSelf = true;
         for (Prop const& prop : block->Props)
         {
+            // `camera <Name> [self|manual]`: the member the slice's client plays; `self` (the default) has the bot AI
+            // play it once the client has logged in on it, `manual` leaves it to the client.
+            if (prop.Key == "camera" && prop.Nested.empty())
+            {
+                std::vector<std::string> const parts = Words(prop.Rest);
+                std::string name = parts.empty() ? std::string() : parts[0];
+                std::string mode = parts.size() > 1 ? parts[1] : std::string("self");
+                std::transform(mode.begin(), mode.end(), mode.begin(), [](unsigned char ch) { return char(std::tolower(ch)); });
+                if (parts.empty() || parts.size() > 2 || (mode != "self" && mode != "manual"))
+                    c.Error(prop.No, "usage: camera <Name> [self|manual]");
+                else if (!fileCamera.empty())
+                    c.Error(prop.No, Trinity::StringFormat("a stage file has one camera: '{}' is already the camera (L{})", fileCamera, c.Where(fileCameraLine)));
+                else if (!normalizePlayerName(name) || std::ranges::find(members, name) == members.end())
+                    c.Error(prop.No, Trinity::StringFormat("camera '{}' is not a member of this {}", parts[0], block->Kind));
+                else
+                {
+                    camera = name;
+                    cameraSelf = mode == "self";
+                    fileCamera = name;
+                    fileCameraLine = prop.No;
+                }
+                continue;
+            }
             if (prop.Key == "worldstate" && prop.Nested.empty())
             {
                 if (worldStateGiven)
@@ -1933,7 +1960,7 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
             }
             if (prop.Key != "finder" || !prop.Nested.empty())
             {
-                c.Error(prop.No, Trinity::StringFormat("a {} block takes only `finder [<dungeonId>]`, `instance <mapId> <difficulty>`, `cleared <ids>` and `worldstate <id> <value>`", block->Kind));
+                c.Error(prop.No, Trinity::StringFormat("a {} block takes only `finder [<dungeonId>]`, `instance <mapId> <difficulty>`, `cleared <ids>`, `worldstate <id> <value>` and `camera <Name> [self|manual]`", block->Kind));
                 continue;
             }
             if (finder)
@@ -2006,6 +2033,8 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
         a.HasWorldState = worldStateGiven;
         a.WorldStateId = worldStateId;
         a.WorldStateValue = worldStateValue;
+        a.CameraName = camera;
+        a.CameraSelf = cameraSelf;
         std::string list;
         for (std::string const& m : members)
             list += (list.empty() ? "" : ",") + m;
@@ -2022,7 +2051,18 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
             for (size_t i = 0; i < cleared.size(); ++i)
                 a.Text += (i ? "," : "") + std::to_string(cleared[i]);
         }
+        if (!camera.empty())
+            a.Text += Trinity::StringFormat(" camera {}{}", camera, cameraSelf ? "" : " manual");
     }
+
+    // The camera's create is the one on the client's game account.
+    if (!fileCamera.empty())
+        for (BotStageAction& x : plan.Actions)
+            if (x.Lane == fileCamera && x.Type == BotStageAction::Kind::Create)
+            {
+                x.Camera = true;
+                x.Text += " camera";
+            }
 
     // A member of a `finder` group whose bot block has no `goal` line gets `goal none` at the end of its lane: the lane's
     // goal line holds the bot at goal None from its create, so the default questing route never runs before the finder

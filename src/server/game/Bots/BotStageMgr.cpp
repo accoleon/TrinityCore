@@ -437,6 +437,9 @@ void BotStageMgr::Update(uint32 /*diff*/)
         return;
     }
 
+    if (!_cameras.empty())
+        UpdateCameras();
+
     if (!_run)
         return;
 
@@ -640,6 +643,50 @@ bool BotStageMgr::RunLane(Lane& lane, uint32 nowMs)
             continue;
         }
 
+        if (!lane.CameraMoving.IsEmpty())
+        {
+            ObjectGuid const guid = lane.CameraMoving;
+            if (sBotMgr->GetBotSession(guid) || ObjectAccessor::FindConnectedPlayer(guid))
+            {
+                if (!lane.WaitSinceMs)
+                    lane.WaitSinceMs = nowMs;
+                lane.WaitingOn = "the camera's logout before its account move";
+                if (getMSTimeDiff(lane.WaitSinceMs, nowMs) < _waitTimeoutMs)
+                    return false;
+                lane.Aborted = true;
+                Report(action, Result::Timeout, getMSTimeDiff(lane.ReachedMs, nowMs), Trinity::StringFormat("waited {} s on {}",
+                    _waitTimeoutMs / IN_MILLISECONDS, lane.WaitingOn));
+            }
+            else
+            {
+                MoveCameraCharacter(guid, lane.CameraFromAccount, lane.CameraToAccount);
+                sBotPoolMgr->SetBotStaged(guid, true);
+                sBotLfgMgr->OnBotStaged(guid);
+                HoldLaneGoal(_run->Plan, _run->HeldGoals, lane.Name);
+                Report(action, Result::Exists, getMSTimeDiff(lane.ReachedMs, nowMs), Trinity::StringFormat(
+                    "Bot '{}' already exists (guid {}), mode staged; the camera moved from game account {} to the client's game account {}.",
+                    lane.Name, guid.ToString(), lane.CameraFromAccount, lane.CameraToAccount));
+            }
+            lane.CameraMoving.Clear();
+            lane.WaitSinceMs = 0;
+            lane.WaitingOn.clear();
+            lane.ReachedMs = 0;
+            ++lane.Next;
+            continue;
+        }
+
+        if (lane.CameraEntering)
+        {
+            if (!StepCameraEntry(lane, action, nowMs))
+                return false;
+            lane.CameraEntering = false;
+            lane.WaitSinceMs = 0;
+            lane.WaitingOn.clear();
+            lane.ReachedMs = 0;
+            ++lane.Next;
+            continue;
+        }
+
         if (lane.Talenting)
         {
             // `BotTalentMgr::UpdateBot` applies the override on the bot's own update, out of combat.
@@ -740,7 +787,7 @@ bool BotStageMgr::RunLane(Lane& lane, uint32 nowMs)
             _run->MaxLineText = action.Text;
         }
         ++_tickLines;
-        if (!lane.Creating && !lane.Talenting && !lane.Clearing)
+        if (!lane.Creating && !lane.Talenting && !lane.Clearing && lane.CameraMoving.IsEmpty() && !lane.CameraEntering)
         {
             lane.ReachedMs = 0;
             ++lane.Next;
@@ -1329,6 +1376,7 @@ void BotStageMgr::ApplyGroup(BotStageAction const& action, bool& ok, std::string
 
 namespace
 {
+    constexpr uint32 CAMERA_SELF_DELAY_MS = 5000;
     constexpr uint32 CLEAR_WAIT_MS = 240000;
     constexpr uint32 CLEAR_PLACE_WAIT_MS = 45000;
 
@@ -2048,6 +2096,18 @@ void BotStageMgr::Execute(BotStageAction const& action, Lane& lane)
             uint8 const race = action.Race.value_or(uint8(sConfigMgr->GetIntDefault("Bot.Test.Race", RACE_HUMAN)));
             uint8 const charClass = action.Class.value_or(uint8(sConfigMgr->GetIntDefault("Bot.Test.Class", CLASS_WARRIOR)));
 
+            BotAccountTicket cameraAccount;
+            if (action.Camera)
+            {
+                std::string error;
+                if (!ResolveCameraAccount(cameraAccount, error))
+                {
+                    lane.Aborted = true;
+                    Report(action, Result::Fail, getMSTimeDiff(reached, getMSTime()), error);
+                    return;
+                }
+            }
+
             // An existing character of that name is reused only when it is a roster bot of the race and class asked
             // for; any other character is left exactly as it is, and the lane's other lines are skipped.
             if (CharacterCacheEntry const* entry = sCharacterCache->GetCharacterCacheByName(action.Lane))
@@ -2068,6 +2128,30 @@ void BotStageMgr::Execute(BotStageAction const& action, Lane& lane)
                             entry->Name, entry->Guid.ToString(), uint32(entry->Race), uint32(entry->Class), uint32(race), uint32(charClass)));
                     return;
                 }
+                // The camera lives on the client's game account: a bot elsewhere is logged out (parked) and moved there.
+                if (action.Camera && entry->AccountId != cameraAccount.GameAccountId)
+                {
+                    lane.CameraMoving = entry->Guid;
+                    lane.CameraFromAccount = entry->AccountId;
+                    lane.CameraToAccount = cameraAccount.GameAccountId;
+                    if (WorldSession* session = sBotMgr->GetBotSession(entry->Guid))
+                    {
+                        if (!session->IsBotLogoutRequested())
+                        {
+                            std::string error;
+                            sBotMgr->LogoutBotByName(entry->Name, error);
+                        }
+                    }
+                    else if (Player* online = ObjectAccessor::FindConnectedPlayer(entry->Guid))
+                    {
+                        lane.CameraMoving.Clear();
+                        lane.Aborted = true;
+                        Report(action, Result::Fail, getMSTimeDiff(reached, getMSTime()), Trinity::StringFormat(
+                            "camera '{}' is online on a client's session (account {}); it is not moved", online->GetName(), entry->AccountId));
+                    }
+                    lane.WaitingOn = "the camera's logout before its account move";
+                    return;
+                }
                 sBotPoolMgr->SetBotStaged(entry->Guid, true);
                 sBotLfgMgr->OnBotStaged(entry->Guid);
                 HoldLaneGoal(_run->Plan, _run->HeldGoals, action.Lane);
@@ -2079,7 +2163,10 @@ void BotStageMgr::Execute(BotStageAction const& action, Lane& lane)
 
             // The game account is found or made off the world thread (`BotMgr::RequestBotAccount`, one allocation in flight
             // at a time across every creation path); the character row follows once it resolves (`RunLane`).
-            lane.Account = sBotMgr->RequestBotAccount("gm");
+            if (action.Camera)
+                lane.Account = std::make_shared<BotAccountTicket>(cameraAccount);
+            else
+                lane.Account = sBotMgr->RequestBotAccount("gm");
             lane.Creating = true;
             lane.WaitingOn = "the bot game account";
             return;
@@ -2148,9 +2235,24 @@ void BotStageMgr::Execute(BotStageAction const& action, Lane& lane)
                     Report(action, Result::Fail, getMSTimeDiff(reached, getMSTime()), Trinity::StringFormat("'{}' is not a bot; no member is invited", member));
                     return;
                 }
+            std::string cameraNote;
+            if (!action.CameraName.empty())
+                if (Player* camera = ObjectAccessor::FindConnectedPlayerByName(action.CameraName))
+                {
+                    // `LFGMgr::JoinLfg` and the finder entry refuse a member with either aura; the camera is the client's
+                    // character for the run and enters with the group.
+                    bool const deserter = camera->HasAura(lfg::LFG_SPELL_DUNGEON_DESERTER);
+                    bool const cooldown = camera->HasAura(lfg::LFG_SPELL_DUNGEON_COOLDOWN);
+                    camera->RemoveAurasDueToSpell(lfg::LFG_SPELL_DUNGEON_DESERTER);
+                    camera->RemoveAurasDueToSpell(lfg::LFG_SPELL_DUNGEON_COOLDOWN);
+                    _cameras[camera->GetGUID()] = CameraHandover{ camera->GetName(), action.CameraSelf, 0 };
+                    cameraNote = Trinity::StringFormat("; camera '{}' on game account {}{}{}", camera->GetName(), camera->GetSession()->GetAccountId(),
+                        deserter ? ", deserter cleared" : "", cooldown ? ", dungeon cooldown cleared" : "");
+                }
             bool ok = false;
             std::string reply;
             ApplyGroup(action, ok, reply);
+            reply += cameraNote;
             if (ok && action.Finder)
             {
                 uint32 const blockEndMs = getMSTime();
@@ -2190,6 +2292,15 @@ void BotStageMgr::Execute(BotStageAction const& action, Lane& lane)
                 else
                     lane.ClearStage = 2;
                 lane.Clearing = true;
+                return;
+            }
+            // A finder entry ends before the members land in the instance: the camera's client takes the character only
+            // once it stands there, as a member that logs out before it entered loses its seat.
+            if (ok && action.Finder && !action.CameraName.empty())
+            {
+                lane.ClearReply = reply;
+                lane.ClearSinceMs = getMSTime();
+                lane.CameraEntering = true;
                 return;
             }
             Report(action, ok ? Result::Ok : Result::Fail, getMSTimeDiff(reached, getMSTime()), reply);
@@ -2261,6 +2372,111 @@ std::string BotStageMgr::Summary(BotStageBot const& planned) const
         text += Trinity::StringFormat(", {} of {}", group->isRaidGroup() ? "raid" : "party", group->GetMembersCount());
     text += Trinity::StringFormat(", goal {}", GetBotGoalName(sBotMgr->GetBotGoal(bot)));
     return text;
+}
+
+bool BotStageMgr::ResolveCameraAccount(BotAccountTicket& ticket, std::string& error) const
+{
+    std::string email = sConfigMgr->GetStringDefault("Bot.Stage.CameraAccount", "test@test");
+    Utf8ToUpperOnlyLatin(email);
+    if (email.empty())
+    {
+        error = "the camera needs the client's game account: Bot.Stage.CameraAccount is empty";
+        return false;
+    }
+    LoginDatabasePreparedStatement* stmt = LoginDatabase.GetPreparedStatement(LOGIN_SEL_BNET_ACCOUNT_ID_BY_EMAIL);
+    stmt->setString(0, email);
+    PreparedQueryResult bnet = LoginDatabase.Query(stmt);
+    if (!bnet)
+    {
+        error = Trinity::StringFormat("the camera needs the client's game account: no battle.net account '{}' (Bot.Stage.CameraAccount)", email);
+        return false;
+    }
+    uint32 const bnetId = (*bnet)[0].GetUInt32();
+    QueryResult game = LoginDatabase.PQuery("SELECT id, username FROM account WHERE battlenet_account = {} ORDER BY id LIMIT 1", bnetId);
+    if (!game)
+    {
+        error = Trinity::StringFormat("the camera needs the client's game account: battle.net account '{}' has no game account", email);
+        return false;
+    }
+    ticket.Done = true;
+    ticket.Email = email;
+    ticket.BnetAccountId = bnetId;
+    ticket.GameAccountId = (*game)[0].GetUInt32();
+    ticket.GameAccountName = (*game)[1].GetString();
+    ticket.By = "stage_camera";
+    return true;
+}
+
+void BotStageMgr::MoveCameraCharacter(ObjectGuid guid, uint32 fromAccount, uint32 toAccount) const
+{
+    CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_UPD_ACCOUNT_BY_GUID);
+    stmt->setUInt32(0, toAccount);
+    stmt->setUInt64(1, guid.GetCounter());
+    CharacterDatabase.DirectExecute(stmt);
+    sWorld->UpdateRealmCharCount(fromAccount);
+    sWorld->UpdateRealmCharCount(toAccount);
+    sCharacterCache->UpdateCharacterAccountId(guid, toAccount);
+    sBotPoolMgr->RegisterBot(guid, toAccount, true);
+    TC_LOG_INFO("bots", "Stage camera {}: moved from game account {} to the client's game account {}", guid.ToString(), fromAccount, toAccount);
+}
+
+bool BotStageMgr::StepCameraEntry(Lane& lane, BotStageAction const& action, uint32 nowMs)
+{
+    Player* camera = ObjectAccessor::FindConnectedPlayerByName(action.CameraName);
+    if (camera && camera->IsInWorld() && camera->GetMap()->IsDungeon() && camera->GetTeleportState() == TeleportState::NotTeleporting)
+    {
+        Report(action, Result::Ok, getMSTimeDiff(lane.ReachedMs, nowMs), lane.ClearReply + Trinity::StringFormat(
+            "; camera '{}' on map {} instance {}", camera->GetName(), camera->GetMapId(), camera->GetInstanceId()));
+        return true;
+    }
+    lane.WaitingOn = Trinity::StringFormat("camera '{}' on the instance map", action.CameraName);
+    if (!lane.WaitSinceMs)
+        lane.WaitSinceMs = nowMs;
+    if (getMSTimeDiff(lane.WaitSinceMs, nowMs) < _waitTimeoutMs)
+        return false;
+    Report(action, Result::Timeout, getMSTimeDiff(lane.ReachedMs, nowMs), lane.ClearReply + Trinity::StringFormat("; waited {} s on {}",
+        _waitTimeoutMs / IN_MILLISECONDS, lane.WaitingOn));
+    return true;
+}
+
+void BotStageMgr::UpdateCameras()
+{
+    uint32 const now = getMSTime();
+    for (auto itr = _cameras.begin(); itr != _cameras.end();)
+    {
+        Player* player = ObjectAccessor::FindConnectedPlayer(itr->first);
+        WorldSession* session = player ? player->GetSession() : nullptr;
+        // Still the bot's, or not online: the client has not taken it yet.
+        if (!session || session->IsBotSession() || !player->IsInWorld() || player->GetTeleportState() != TeleportState::NotTeleporting)
+        {
+            itr->second.SeenMs = 0;
+            ++itr;
+            continue;
+        }
+        if (!itr->second.SeenMs)
+        {
+            itr->second.SeenMs = now;
+            TC_LOG_INFO("bots", "Stage camera '{}': the client's session (game account {}) has the character in the world, map {} instance {}, group {}{}",
+                player->GetName(), session->GetAccountId(), player->GetMapId(), player->GetInstanceId(),
+                player->GetGroup() ? player->GetGroup()->GetGUID().ToString() : std::string("none"),
+                player->GetGroup() ? Trinity::StringFormat(" ({} members)", player->GetGroup()->GetMembersCount()) : std::string());
+        }
+        // The client finishes its loading screen before the server takes its movement.
+        if (getMSTimeDiff(itr->second.SeenMs, now) < CAMERA_SELF_DELAY_MS)
+        {
+            ++itr;
+            continue;
+        }
+        if (itr->second.Self)
+        {
+            std::string error;
+            if (sBotMgr->EnableSelfBot(player, error))
+                TC_LOG_INFO("bots", "Stage camera '{}': self-bot on", player->GetName());
+            else
+                TC_LOG_INFO("bots", "Stage camera '{}': self-bot not turned on: {}", player->GetName(), error);
+        }
+        itr = _cameras.erase(itr);
+    }
 }
 
 void BotStageMgr::Finish()
