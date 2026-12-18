@@ -1,0 +1,52 @@
+run	spec	dps	cpm
+base-b	DeathKnight-Frost	49734	57.8
+base-b	Druid-Guardian	60139	77.8
+base-b	Druid-Restoration	12323	38.5
+base-b	Hunter-BeastMastery	126861	47.8
+base-b	Mage-Arcane	73513	33.9
+base-ha	DeathKnight-Frost	43081	49.8
+base-ha	Druid-Guardian	64737	76.8
+base-ha	Druid-Restoration	14573	44.1
+base-ha	Hunter-BeastMastery	130420	48.2
+base-ha	Mage-Arcane	92199	44.1
+base-hb	DeathKnight-Frost	46623	53.6
+base-hb	Druid-Guardian	65258	82.4
+base-hb	Druid-Restoration	14180	42.4
+base-hb	Hunter-BeastMastery	117473	48.0
+base-hb	Mage-Arcane	94470	36.8
+base-hc	DeathKnight-Frost	52831	60.4
+base-hc	Druid-Guardian	76635	79.2
+base-hc	Druid-Restoration	14153	42.6
+base-hc	Hunter-BeastMastery	114980	48.5
+base-hc	Mage-Arcane	100847	43.4
+after-g	DeathKnight-Frost	55978	58.3
+after-g	Druid-Guardian	72717	82.5
+after-g	Druid-Restoration	14331	37.6
+after-g	Hunter-BeastMastery	121326	47.5
+after-g	Mage-Arcane	96754	40.3
+after-ia	DeathKnight-Frost	49551	56.7
+after-ia	Druid-Guardian	65937	78.4
+after-ia	Druid-Restoration	12486	36.5
+after-ia	Hunter-BeastMastery	97463	48.1
+after-ia	Mage-Arcane	81655	44.2
+after-ib	DeathKnight-Frost	63284	63.9
+after-ib	Druid-Guardian	57868	78.1
+after-ib	Druid-Restoration	15140	44.0
+after-ib	Hunter-BeastMastery	116022	49.0
+after-ib	Mage-Arcane	97860	44.8
+after-ic	DeathKnight-Frost	51749	64.3
+after-ic	Druid-Guardian	79859	81.1
+after-ic	Druid-Restoration	14902	43.8
+after-ic	Hunter-BeastMastery	117202	48.4
+after-ic	Mage-Arcane	121651	45.7
+side	spec	dps_median	dps_min	dps_max	cpm_median	cpm_min	cpm_max
+after	DeathKnight-Frost	53863	49551	63284	61.1	56.7	64.3
+base	DeathKnight-Frost	48179	43081	52831	55.7	49.8	60.4
+after	Druid-Guardian	69327	57868	79859	79.7	78.1	82.5
+base	Druid-Guardian	64998	60139	76635	78.5	76.8	82.4
+after	Druid-Restoration	14616	12486	15140	40.7	36.5	44.0
+base	Druid-Restoration	14167	12323	14573	42.5	38.5	44.1
+after	Hunter-BeastMastery	116612	97463	121326	48.3	47.5	49.0
+base	Hunter-BeastMastery	122167	114980	130420	48.1	47.8	48.5
+after	Mage-Arcane	97307	81655	121651	44.5	40.3	45.7
+base	Mage-Arcane	93335	73513	100847	40.1	33.9	44.1
