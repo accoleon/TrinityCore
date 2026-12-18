@@ -869,14 +869,16 @@ private:
     /// A row cast while no walk was on, credited to a walk that starts within a second.
     uint8 _walkPreCastRow = 0xFF;
     uint32 _walkPreCastMs = 0;
-    /// Why `UseWalkAbility` last passed over each `WalkAbilities` row (by index), why it last returned before the table
+    /// Why `UseWalkAbility` passed over each `WalkAbilities` row (by index) when the most walk was left, why it last returned before the table
     /// (`_walkGate`) and how often it was asked, since the walk started (or within the second and a half before it):
     /// the fight_walk line names each ready row left unused with its reason.
     std::array<char const*, 32> _walkSkip{};
+    /// The walk's length left at the call each `_walkSkip` reason was taken from: the call with the most walk left wins.
+    std::array<float, 32> _walkSkipYd{};
     char const* _walkGate = nullptr;
     uint32 _walkCalls = 0;
     uint32 _walkSkipMs = 0;
-    void NoteWalkSkip(uint8 row, char const* reason);
+    void NoteWalkSkip(uint8 row, char const* reason, float yd);
     void NoteWalkGate(char const* reason);
 public:
     /// The party tank's pull approach to \a target (a dungeon pull or a chain gather): a ready gap closer or leap
