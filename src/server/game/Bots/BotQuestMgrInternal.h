@@ -21,9 +21,13 @@
 #ifndef TRINITYCORE_BOT_QUEST_MGR_INTERNAL_H
 #define TRINITYCORE_BOT_QUEST_MGR_INTERNAL_H
 
+#include "BotPerf.h"
 #include "BotQuestMgr.h"
 #include "BotTravelMgr.h"
 #include "GossipDef.h"
+
+/// One DiagStep call site inside a BotQuestMgr member: its arguments are built and the call made, timed as quest_diag_step.
+#define BOT_QUEST_DIAG(...) do { BotPerf::Scope const botQuestDiagScope(BotPerf::Id::QuestDiagStep); DiagStep(__VA_ARGS__); } while (0)
 
 namespace BotQuestDetail
 {
@@ -157,6 +161,12 @@ namespace BotQuestDetail
     /// nothing to change (one starter, the delta negative, the spawn clear, or no clear spawn).
     bool AvoidThreatenedStarter(Player* bot, uint32 questId, uint32 npcId, BotStarterChoice& choice, std::string& skipped);
     Creature* FindNearestOfEntries(Player* bot, std::vector<uint32> const& entries, float range, bool attackableOnly);
+    /// Per entry of \a entries, what `from->FindNearestCreature(entry, range, alive)` returns, in the same order (one
+    /// slot per entry, duplicates included).
+    std::vector<Creature*> NearestOfEachEntry(WorldObject const* from, std::vector<uint32> const& entries, float range, bool alive);
+    /// The creatures `from->GetCreatureListWithEntryInGrid(list, entry, range)` gives for each entry of \a entries, one
+    /// entry after the other in the order of \a entries.
+    std::vector<Creature*> CreaturesOfEntries(WorldObject const* from, std::vector<uint32> const& entries, float range);
     char const* ActionName(BotGuideAction action);
     uint32 GetItemOnUseSpell(Item* item);
     Item* FindUsableQuestItem(Player* bot, uint32 preferredItemId = 0);

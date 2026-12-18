@@ -801,27 +801,22 @@ namespace
         Creature* fallback = nullptr;
         float bestDistance = 0.0f;
         float fallbackDistance = 0.0f;
-        for (uint32 entry : entries)
+        for (Creature* creature : CreaturesOfEntries(bot, entries, range))
         {
-            std::list<Creature*> creatures;
-            bot->GetCreatureListWithEntryInGrid(creatures, entry, range);
-            for (Creature* creature : creatures)
+            if (!creature->IsAlive() || !creature->IsInWorld() || (never && never->count(creature->GetGUID())))
+                continue;
+            float const distance = bot->GetDistance(creature);
+            if (!fallback || distance < fallbackDistance)
             {
-                if (!creature->IsAlive() || !creature->IsInWorld() || (never && never->count(creature->GetGUID())))
-                    continue;
-                float const distance = bot->GetDistance(creature);
-                if (!fallback || distance < fallbackDistance)
-                {
-                    fallback = creature;
-                    fallbackDistance = distance;
-                }
-                if (skip && skip->count(creature->GetGUID()))
-                    continue;
-                if (!best || distance < bestDistance)
-                {
-                    best = creature;
-                    bestDistance = distance;
-                }
+                fallback = creature;
+                fallbackDistance = distance;
+            }
+            if (skip && skip->count(creature->GetGUID()))
+                continue;
+            if (!best || distance < bestDistance)
+            {
+                best = creature;
+                bestDistance = distance;
             }
         }
         return best ? best : fallback;
@@ -1282,7 +1277,7 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
                     bot->GetMotionMaster()->Remove(POINT_MOTION_TYPE, MOTION_SLOT_ACTIVE);
                 BotSteer::Forget(bot->GetGUID());
             }
-            DiagStep(bot, state, "carried by '" + vehicle->GetName() + "' (entry " + std::to_string(vehicle->GetEntry()) + ") on '"
+            BOT_QUEST_DIAG(bot, state, "carried by '" + vehicle->GetName() + "' (entry " + std::to_string(vehicle->GetEntry()) + ") on '"
                 + root->GetName() + "' (entry " + std::to_string(root->GetEntry()) + "); holding seated",
                 "at (" + std::to_string(int32(root->GetPositionX())) + ", " + std::to_string(int32(root->GetPositionY())) + ")");
             if (!root->movespline->Finalized() || root->GetMotionMaster()->GetCurrentMovementGeneratorType() == WAYPOINT_MOTION_TYPE)
@@ -1321,7 +1316,7 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
         // Asked with no quest too - the ride's attackers are its spells' targets whatever the step.
         VehicleEngage const engage = EngageFromQuestVehicle(bot, state, questId, scripted, /*drive*/ false);
         if (engage != VehicleEngage::Cast)
-            DiagStep(bot, state, "riding quest vehicle '" + vehicle->GetName() + "' (entry " + std::to_string(vehicle->GetEntry())
+            BOT_QUEST_DIAG(bot, state, "riding quest vehicle '" + vehicle->GetName() + "' (entry " + std::to_string(vehicle->GetEntry())
                 + ") on its own path; no target in its spell's range", "at (" + std::to_string(int32(vehicle->GetPositionX()))
                 + ", " + std::to_string(int32(vehicle->GetPositionY())) + ")");
         // The ride is the step's progress while the vehicle moves (the next step - the turn-in at the path's end - timed
@@ -1342,7 +1337,7 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
             constexpr uint32 BOT_ESCAPE_SEAT_MS = 6000;
             if (getMSTimeDiff(state.EscapeCastMs, getMSTime()) < BOT_ESCAPE_SEAT_MS)
             {
-                DiagStep(bot, state, "cast the escape spell of '" + vehicle->GetName() + "' (entry " + std::to_string(vehicle->GetEntry())
+                BOT_QUEST_DIAG(bot, state, "cast the escape spell of '" + vehicle->GetName() + "' (entry " + std::to_string(vehicle->GetEntry())
                     + "); holding for its carrier");
                 return true;
             }
@@ -1401,7 +1396,7 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
                         state.MoveY = home.GetPositionY();
                         state.MoveZ = home.GetPositionZ();
                         vehicle->GetMotionMaster()->MovePoint(0, home.GetPositionX(), home.GetPositionY(), home.GetPositionZ(), true);
-                        DiagStep(bot, state, "flying quest vehicle '" + vehicle->GetName() + "' (entry " + std::to_string(vehicle->GetEntry())
+                        BOT_QUEST_DIAG(bot, state, "flying quest vehicle '" + vehicle->GetName() + "' (entry " + std::to_string(vehicle->GetEntry())
                             + ") back to where it was boarded", std::to_string(uint32(vehicle->GetExactDist(home))) + " yd away");
                     }
                     CastVehicleSpeedSpell(bot, state, quested, vehicle->GetExactDist(home));
@@ -1432,7 +1427,7 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
                 state.MoveY = leave.y;
                 state.MoveZ = leave.z;
                 vehicle->GetMotionMaster()->MovePoint(0, leave.x, leave.y, leave.z, true);
-                DiagStep(bot, state, "driving quest vehicle '" + vehicle->GetName() + "' (entry " + std::to_string(vehicle->GetEntry())
+                BOT_QUEST_DIAG(bot, state, "driving quest vehicle '" + vehicle->GetName() + "' (entry " + std::to_string(vehicle->GetEntry())
                     + ") out by the approach lane", std::to_string(uint32(vehicle->GetDistance(leave.x, leave.y, leave.z))) + " yd to its next point");
             }
             if (Creature* const driven = vehicle->ToCreature())
@@ -1460,7 +1455,7 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
             state.MoveY = y;
             state.MoveZ = z;
             vehicle->GetMotionMaster()->MovePoint(0, x, y, z, true);
-            DiagStep(bot, state, "driving quest vehicle '" + vehicle->GetName() + "' (entry "
+            BOT_QUEST_DIAG(bot, state, "driving quest vehicle '" + vehicle->GetName() + "' (entry "
                 + std::to_string(vehicle->GetEntry()) + ") to the step's point",
                 std::to_string(uint32(vehicle->GetDistance(x, y, z))) + " yd away");
         }
@@ -1474,7 +1469,7 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
 
     if (holdSeated)
     {
-        DiagStep(bot, state, "holding quest vehicle '" + vehicle->GetName() + "' (entry " + std::to_string(vehicle->GetEntry())
+        BOT_QUEST_DIAG(bot, state, "holding quest vehicle '" + vehicle->GetName() + "' (entry " + std::to_string(vehicle->GetEntry())
             + "): its spells serve an open objective with no target in its area yet");
         return true;
     }
@@ -1524,7 +1519,7 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
                     RefreshStepBudget(state, getMSTime());
                     return true;
                 }
-            DiagStep(bot, state, "riding a quest vehicle whose quest " + std::to_string(questId) + " is done; waiting for the ride to end");
+            BOT_QUEST_DIAG(bot, state, "riding a quest vehicle whose quest " + std::to_string(questId) + " is done; waiting for the ride to end");
             if (!ride->movespline->Finalized() || ride->GetMotionMaster()->GetCurrentMovementGeneratorType() == WAYPOINT_MOTION_TYPE)
                 RefreshStepBudget(state, getMSTime());
             return true;
@@ -1536,7 +1531,7 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
     // aimed point a few seconds later): the bot neither re-boards the launcher nor stops the jump.
     if (state.VehicleLaunchMs && getMSTimeDiff(state.VehicleLaunchMs, getMSTime()) < BOT_VEHICLE_LAUNCH_HOLD_MS)
     {
-        DiagStep(bot, state, "launched from a quest vehicle for quest " + std::to_string(questId) + "; holding for the landing");
+        BOT_QUEST_DIAG(bot, state, "launched from a quest vehicle for quest " + std::to_string(questId) + "; holding for the landing");
         RefreshStepBudget(state, getMSTime());
         return true;
     }
@@ -1997,7 +1992,7 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
         inClickReach = best->IsWithinCombatRange(bot, clickInfo->GetMaxRange(true));
     if (!inClickReach)
     {
-        DiagStep(bot, state, "walking to spellclick quest vehicle '" + best->GetName() + "' (entry "
+        BOT_QUEST_DIAG(bot, state, "walking to spellclick quest vehicle '" + best->GetName() + "' (entry "
             + std::to_string(best->GetEntry()) + ") for quest " + std::to_string(questId),
             std::to_string(best->GetExactDist(bot)) + " yd (3D) away");
         // The click's reach is tighter than MoveTo's 3 yd arrival (a self-range click spell lands within
@@ -2033,7 +2028,7 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
                     .UInt("avoid_entry", avoid->GetEntry()).Str("avoid_guid", avoid->GetGUID().ToString())
                     .Real("avoid_yd", best->GetExactDist2d(avoid)).Real("avoid_line_yd", line).Bool("in_combat", bot->IsInCombat()).Emit();
             state.Layer.LaneBoardWaitBy = avoid->GetGUID();
-            DiagStep(bot, state, "waiting to board '" + best->GetName() + "': '" + avoid->GetName() + "' (entry "
+            BOT_QUEST_DIAG(bot, state, "waiting to board '" + best->GetName() + "': '" + avoid->GetName() + "' (entry "
                 + std::to_string(avoid->GetEntry()) + ") covers it");
             RefreshStepBudget(state, getMSTime());
             return true;
@@ -2045,7 +2040,7 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
     uint32 const now = getMSTime();
     if (state.RideClickMs && getMSTimeDiff(state.RideClickMs, now) < BOT_RIDE_CLICK_INTERVAL_MS)
     {
-        DiagStep(bot, state, "waiting to re-click quest vehicle '" + best->GetName() + "' (entry " + std::to_string(best->GetEntry())
+        BOT_QUEST_DIAG(bot, state, "waiting to re-click quest vehicle '" + best->GetName() + "' (entry " + std::to_string(best->GetEntry())
             + ") for quest " + std::to_string(questId), state.RideClickOutcome);
         return true;
     }
@@ -2287,7 +2282,7 @@ bool BotQuestMgr::DrivePossessedUnit(Player* bot, State& state, BotGuideStep con
         }
         if (clickIndex == state.Route->Steps.size() || state.PossessRegainCount >= BOT_POSSESS_MAX_REGAINS)
         {
-            DiagStep(bot, state, "step " + std::to_string(state.Step) + " fires pet-bar slot " + std::to_string(step.PetAction)
+            BOT_QUEST_DIAG(bot, state, "step " + std::to_string(state.Step) + " fires pet-bar slot " + std::to_string(step.PetAction)
                 + " of a possessed unit and the bot possesses none" + (clickIndex == state.Route->Steps.size()
                     ? std::string("; the quest has no click step before it") : std::string("; regains spent")));
             return false;
@@ -2368,7 +2363,7 @@ bool BotQuestMgr::DrivePossessedUnit(Player* bot, State& state, BotGuideStep con
         if (!state.PossessWaitLogMs || getMSTimeDiff(state.PossessWaitLogMs, now) >= 5000)
         {
             state.PossessWaitLogMs = now;
-            DiagStep(bot, state, "waiting for control of possessed '" + charm->GetName() + "' (entry "
+            BOT_QUEST_DIAG(bot, state, "waiting for control of possessed '" + charm->GetName() + "' (entry "
                 + std::to_string(charm->GetEntry()) + "): " + (rooted ? "rooted" : scripted ? "moving on its own path" : "settling"),
                 "at (" + std::to_string(int32(charm->GetPositionX())) + ", " + std::to_string(int32(charm->GetPositionY()))
                 + ", " + std::to_string(int32(charm->GetPositionZ())) + ")");
@@ -2447,7 +2442,7 @@ bool BotQuestMgr::UseQuestVehicleSpell(Player* bot, State& state, uint32 questId
         // (Unit::_EnterVehicle's VehicleJoinEvent): hold instead of failing the step.
         if (bot->HasAuraType(SPELL_AURA_CONTROL_VEHICLE))
         {
-            DiagStep(bot, state, "boarding a quest vehicle for quest " + std::to_string(questId));
+            BOT_QUEST_DIAG(bot, state, "boarding a quest vehicle for quest " + std::to_string(questId));
             return true;
         }
         return false;
@@ -2472,7 +2467,7 @@ bool BotQuestMgr::UseQuestVehicleSpell(Player* bot, State& state, uint32 questId
     if (engage == VehicleEngage::Cast || engage == VehicleEngage::Driving)
         return true;
 
-    DiagStep(bot, state, "riding quest vehicle '" + vehicle->GetName() + "' (entry " + std::to_string(vehicle->GetEntry())
+    BOT_QUEST_DIAG(bot, state, "riding quest vehicle '" + vehicle->GetName() + "' (entry " + std::to_string(vehicle->GetEntry())
         + ") for quest " + std::to_string(questId) + ": no objective target in reach of its spells yet");
     return true;
 }
@@ -2978,7 +2973,7 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
                 continue;
             if (TurnVehicleForCone(vehicle, target, cone))
             {
-                DiagStep(bot, state, "turning quest vehicle '" + vehicle->GetName() + "' (entry " + std::to_string(vehicle->GetEntry())
+                BOT_QUEST_DIAG(bot, state, "turning quest vehicle '" + vehicle->GetName() + "' (entry " + std::to_string(vehicle->GetEntry())
                     + ") to face '" + target->GetName() + "' for its cone spell " + std::to_string(spellId));
                 RefreshStepBudget(state, getMSTime());
                 return VehicleEngage::Driving;
@@ -3032,7 +3027,7 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
         state.MoveY = driveTarget->GetPositionY();
         state.MoveZ = driveTarget->GetPositionZ();
         vehicle->GetMotionMaster()->MovePoint(0, state.MoveX, state.MoveY, state.MoveZ, true);
-        DiagStep(bot, state, "driving quest vehicle '" + vehicle->GetName() + "' (entry " + std::to_string(vehicle->GetEntry())
+        BOT_QUEST_DIAG(bot, state, "driving quest vehicle '" + vehicle->GetName() + "' (entry " + std::to_string(vehicle->GetEntry())
             + ") into its spell's range of '" + driveTarget->GetName() + "' (entry " + std::to_string(driveTarget->GetEntry())
             + ") for quest " + std::to_string(questId),
             std::to_string(uint32(vehicle->GetDistance(driveTarget))) + " yd away");
@@ -3138,7 +3133,7 @@ bool BotQuestMgr::UseVehicleRowSpell(Player* bot, State& state, BotGuideStep con
         }
     if (!castHere && !haveTarget)
     {
-        DiagStep(bot, state, "vehicle spell " + std::to_string(spellId) + " for the row needs area group " + std::to_string(spellInfo->RequiredAreasID)
+        BOT_QUEST_DIAG(bot, state, "vehicle spell " + std::to_string(spellId) + " for the row needs area group " + std::to_string(spellInfo->RequiredAreasID)
             + " and no row point ahead lies in it");
         return false;
     }
@@ -3244,7 +3239,7 @@ bool BotQuestMgr::UseVehicleRowSpell(Player* bot, State& state, BotGuideStep con
         else if (!castThisStep)
             state.VehicleRowCastOk = false;
     }
-    DiagStep(bot, state, "seated on '" + vehicle->GetName() + "' after its spell " + std::to_string(spellId) + "; holding for quest "
+    BOT_QUEST_DIAG(bot, state, "seated on '" + vehicle->GetName() + "' after its spell " + std::to_string(spellId) + "; holding for quest "
         + std::to_string(questId) + "'s credit");
     if (state.VehicleRowCastOk && state.VehicleRowCastStep == state.Step && getMSTimeDiff(state.VehicleRowCastMs, now) < BOT_VEHICLE_ROW_HOLD_MS)
         RefreshStepBudget(state, now);
@@ -3429,7 +3424,7 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
                 FailStep(bot, state, questId, PROBLEM_CAST_STEP_FAILED, castFailure);
                 return;
             }
-            DiagStep(bot, state, "cast step skipped: " + castFailure);
+            BOT_QUEST_DIAG(bot, state, "cast step skipped: " + castFailure);
             InteractEv("cast", bot, state, step.SpellId, ObjectGuid::Empty, questId, "skipped")
                 .UInt("spell", step.SpellId).Str("reason", castFailure).Emit();
             Advance(bot, state);
@@ -3540,7 +3535,7 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
                     });
                     if (allFull)
                     {
-                        DiagStep(bot, state, "the item's own credit is full; the quest's other objectives are the next rows'",
+                        BOT_QUEST_DIAG(bot, state, "the item's own credit is full; the quest's other objectives are the next rows'",
                             "item " + std::to_string(guideItemId) + " spell " + std::to_string(spellId));
                         Advance(bot, state);
                         return;
@@ -3664,7 +3659,7 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
                         && (next.Action == BotGuideAction::Objective || next.Action == BotGuideAction::Collect
                             || next.Action == BotGuideAction::Complete || next.Action == BotGuideAction::Kill))
                     {
-                        DiagStep(bot, state, "no target for the quest item in range; the group's "
+                        BOT_QUEST_DIAG(bot, state, "no target for the quest item in range; the group's "
                             + std::string(ActionName(next.Action)) + " step " + std::to_string(i) + " of quest "
                             + std::to_string(questId) + " carries the objective");
                         Advance(bot, state);
@@ -3679,7 +3674,7 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
             float z = 0.0f;
             if (sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z) && bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE * 3.0f)
             {
-                DiagStep(bot, state, "no target for the quest item in range; walking to the use step's point",
+                BOT_QUEST_DIAG(bot, state, "no target for the quest item in range; walking to the use step's point",
                     DescribeTravelTarget(bot, step));
                 WalkToTarget(bot, state, x, y, z);
                 return;
@@ -3688,13 +3683,13 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
             std::string const undeliverable = DescribeUndeliverableObjectives(bot, questId);
             std::string const detail = "no objective target for the carried quest item of quest "
                 + std::to_string(questId) + " at the step's point" + (undeliverable.empty() ? std::string() : (": " + undeliverable));
-            DiagStep(bot, state, detail);
+            BOT_QUEST_DIAG(bot, state, detail);
             FailStep(bot, state, questId, STOP_USE_NO_TARGET, detail);
         }
         return;
     }
     else
-        DiagStep(bot, state, questId ? "no usable quest item for this objective"
+        BOT_QUEST_DIAG(bot, state, questId ? "no usable quest item for this objective"
                                      : "use step without a quest to use the item on");
 
     Advance(bot, state);
@@ -3859,7 +3854,7 @@ bool BotQuestMgr::UseItemOnStepCreature(Player* bot, State& state, BotGuideStep 
         float x = 0.0f, y = 0.0f, z = 0.0f;
         if (sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z) && bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE * 3.0f)
         {
-            DiagStep(bot, state, "no creature " + std::to_string(step.NpcId) + " for item " + std::to_string(guideItemId)
+            BOT_QUEST_DIAG(bot, state, "no creature " + std::to_string(step.NpcId) + " for item " + std::to_string(guideItemId)
                 + " in reach; walking to the use step's point", DescribeTravelTarget(bot, step));
             WalkToTarget(bot, state, x, y, z);
             return true;
@@ -3878,7 +3873,7 @@ bool BotQuestMgr::UseItemOnStepCreature(Player* bot, State& state, BotGuideStep 
 
     if (!IsInSpellReach(bot, target, spellInfo, BOT_QUEST_ITEM_RANGE) || !bot->IsWithinLOSInMap(target))
     {
-        DiagStep(bot, state, "walking to " + target->GetName() + " (entry " + std::to_string(target->GetEntry())
+        BOT_QUEST_DIAG(bot, state, "walking to " + target->GetName() + " (entry " + std::to_string(target->GetEntry())
             + ") to use item " + std::to_string(guideItemId) + " on it",
             std::to_string(uint32(bot->GetDistance(target))) + " yd away");
         if (ItemUseApproachStalled(bot, state, target, questId))
@@ -4119,7 +4114,7 @@ bool BotQuestMgr::UseItemBesideCorpse(Player* bot, State& state, BotGuideStep co
         }
         if (state.Step != useRow)
         {
-            DiagStep(bot, state, "no fresh corpse for item " + std::to_string(step.ItemId) + "; the group's kill row makes one");
+            BOT_QUEST_DIAG(bot, state, "no fresh corpse for item " + std::to_string(step.ItemId) + "; the group's kill row makes one");
             return true;
         }
         return HoldBoundRow(bot, state, step, questId, entries.empty() ? 0 : entries.front(), /*walkToPoint*/ true);
@@ -4129,7 +4124,7 @@ bool BotQuestMgr::UseItemBesideCorpse(Player* bot, State& state, BotGuideStep co
     float const reach = std::max(1.5f, radius - 2.0f);
     if (bot->GetExactDist(corpse) > reach)
     {
-        DiagStep(bot, state, "walking beside " + corpse->GetName() + "'s corpse (entry " + std::to_string(corpse->GetEntry())
+        BOT_QUEST_DIAG(bot, state, "walking beside " + corpse->GetName() + "'s corpse (entry " + std::to_string(corpse->GetEntry())
             + ") to use item " + std::to_string(step.ItemId), std::to_string(uint32(bot->GetExactDist(corpse))) + " yd away");
         WalkToTarget(bot, state, corpse->GetPositionX(), corpse->GetPositionY(), corpse->GetPositionZ());
         RefreshStepBudget(state, now);
@@ -4237,7 +4232,7 @@ bool BotQuestMgr::GatherOwnedSummonsWithItem(Player* bot, State& state, uint32 q
         &state.ItemUseUnreachable);
     if (!target)
     {
-        DiagStep(bot, state, "no creature the item works on in reach",
+        BOT_QUEST_DIAG(bot, state, "no creature the item works on in reach",
             "item " + std::to_string(guideItemId) + ", " + std::to_string(have) + " of " + std::to_string(need) + " summons");
         return false;                           // the step's other paths (its point) take the tick
     }
@@ -4411,7 +4406,7 @@ bool BotQuestMgr::UseItemAtSpellTargetCreature(Player* bot, State& state, uint32
         || target->IsWithinLOSInMap(bot, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::M2);
     if (!inReach || !inSight)
     {
-        DiagStep(bot, state, "walking to " + target->GetName() + " (entry " + std::to_string(target->GetEntry())
+        BOT_QUEST_DIAG(bot, state, "walking to " + target->GetName() + " (entry " + std::to_string(target->GetEntry())
             + ") to use item " + std::to_string(guideItemId) + " in its spell's range",
             std::to_string(uint32(bot->GetDistance(target))) + " yd away");
         if (ItemUseApproachStalled(bot, state, target, questId))
@@ -4529,22 +4524,17 @@ Creature* BotQuestMgr::FindNearestUnmarkedOfEntries(Player* bot, std::vector<uin
 {
     Creature* best = nullptr;
     float bestDistance = 0.0f;
-    for (uint32 entry : entries)
+    for (Creature* creature : CreaturesOfEntries(bot, entries, range))
     {
-        std::list<Creature*> creatures;
-        bot->GetCreatureListWithEntryInGrid(creatures, entry, range);
-        for (Creature* creature : creatures)
+        if (!creature->IsAlive() || !creature->IsInWorld())
+            continue;
+        if (std::any_of(markers.begin(), markers.end(), [creature](uint32 spell) { return creature->HasAura(spell); }))
+            continue;
+        float const distance = bot->GetDistance(creature);
+        if (!best || distance < bestDistance)
         {
-            if (!creature->IsAlive() || !creature->IsInWorld())
-                continue;
-            if (std::any_of(markers.begin(), markers.end(), [creature](uint32 spell) { return creature->HasAura(spell); }))
-                continue;
-            float const distance = bot->GetDistance(creature);
-            if (!best || distance < bestDistance)
-            {
-                best = creature;
-                bestDistance = distance;
-            }
+            best = creature;
+            bestDistance = distance;
         }
     }
     return best;
@@ -4565,7 +4555,7 @@ bool BotQuestMgr::UseSummonItemNear(Player* bot, State& state, uint32 questId, u
     float const distance = bot->GetDistance(target);
     if (distance > reachYd || !bot->IsWithinLOSInMap(target))
     {
-        DiagStep(bot, state, "walking to " + target->GetName() + " (entry " + std::to_string(target->GetEntry())
+        BOT_QUEST_DIAG(bot, state, "walking to " + target->GetName() + " (entry " + std::to_string(target->GetEntry())
             + ") to use item " + std::to_string(guideItemId) + ": its summon " + std::to_string(reach.Summoned)
             + " acts on it within " + std::to_string(uint32(reach.Range)) + " yd",
             std::to_string(uint32(distance)) + " yd away");
@@ -4771,7 +4761,7 @@ bool BotQuestMgr::DoSelfBuffUse(Player* bot, State& state, BotGuideStep const& s
                 .UInt("spell", spellId).UInt("cast_result", uint32(where)).UInt("area", bot->GetAreaId()).UInt("point_step", target->Index)
                 .UInt("point_area", target->Area).Bool("point_inside", target->Inside).Real("x", target->X).Real("y", target->Y)
                 .Real("z", target->Z).Real("yards", bot->GetDistance(target->X, target->Y, target->Z)).Emit();
-            DiagStep(bot, state, "self-buff item " + std::to_string(step.ItemId) + " cannot be used in area " + std::to_string(bot->GetAreaId())
+            BOT_QUEST_DIAG(bot, state, "self-buff item " + std::to_string(step.ItemId) + " cannot be used in area " + std::to_string(bot->GetAreaId())
                 + " (cast result " + std::to_string(uint32(where)) + "): walking to step " + std::to_string(target->Index) + "'s point (area "
                 + std::to_string(target->Area) + (target->Inside ? ", inside" : ", outside") + ")");
         }
@@ -4804,7 +4794,7 @@ bool BotQuestMgr::DoSelfBuffUse(Player* bot, State& state, BotGuideStep const& s
     else
     {
         ++state.SelfBuffFails;
-        DiagStep(bot, state, "self-buff item " + std::to_string(step.ItemId) + " use failed: cast result " + std::to_string(uint32(result)));
+        BOT_QUEST_DIAG(bot, state, "self-buff item " + std::to_string(step.ItemId) + " use failed: cast result " + std::to_string(uint32(result)));
     }
     return true;
 }
@@ -5284,7 +5274,7 @@ int32 BotQuestMgr::WalkIntoSpawnedAreaTrigger(Player* bot, State& state, BotGuid
     if (!state.EventAtCentre && at && bot->GetDistance(state.SceneX, state.SceneY, state.SceneZ) <= BOT_ARRIVE_RANGE)
     {
         state.EventAtCentre = true;
-        DiagStep(bot, state, "scripted event " + trigger + ": at the step point but outside the areatrigger; walking to its centre");
+        BOT_QUEST_DIAG(bot, state, "scripted event " + trigger + ": at the step point but outside the areatrigger; walking to its centre");
     }
     float const x = state.EventAtCentre ? cx : state.SceneX;
     float const y = state.EventAtCentre ? cy : state.SceneY;
@@ -5307,7 +5297,7 @@ int32 BotQuestMgr::WalkIntoSpawnedAreaTrigger(Player* bot, State& state, BotGuid
             state.EventInsideWaitMs = now;
         else if (getMSTimeDiff(state.EventInsideWaitMs, now) >= SCRIPTED_EVENT_INSIDE_WAIT_MS)
         {
-            DiagStep(bot, state, "scripted event " + trigger + ": at the areatrigger's centre for "
+            BOT_QUEST_DIAG(bot, state, "scripted event " + trigger + ": at the areatrigger's centre for "
                 + std::to_string(SCRIPTED_EVENT_INSIDE_WAIT_MS) + " ms and not inside it (phase or condition)");
             return -2;
         }
@@ -5437,7 +5427,7 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
                 int32 const used =WalkAndUseSceneItem(bot, state, step, questId, step.EventTriggerId);
                 if (used < 0)
                 {
-                    DiagStep(bot, state, "scripted event " + trigger + ": the item or the step point is missing");
+                    BOT_QUEST_DIAG(bot, state, "scripted event " + trigger + ": the item or the step point is missing");
                     state.EventPhase = 2;           // the step's own path reports what is missing
                     return false;
                 }
@@ -5451,7 +5441,7 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
                 int32 const inside = WalkIntoSpawnedAreaTrigger(bot, state, step, questId, trigger);
                 if (inside == -1)
                 {
-                    DiagStep(bot, state, "scripted event " + trigger + ": no such areatrigger on this map");
+                    BOT_QUEST_DIAG(bot, state, "scripted event " + trigger + ": no such areatrigger on this map");
                     state.EventPhase = 2;
                     return false;
                 }
@@ -5477,7 +5467,7 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
                 AreaTriggerEntry const* at = sAreaTriggerStore.LookupEntry(step.EventTriggerId);
                 if (!at || uint32(at->ContinentID) != bot->GetMapId())
                 {
-                    DiagStep(bot, state, "scripted event " + trigger + ": no such areatrigger on this map");
+                    BOT_QUEST_DIAG(bot, state, "scripted event " + trigger + ": no such areatrigger on this map");
                     state.EventPhase = 2;
                     return false;
                 }
@@ -5699,7 +5689,7 @@ bool BotQuestMgr::UseStepPointGameObject(Player* bot, State& state, BotGuideStep
         }
         if (bot->HasUnitState(UNIT_STATE_CASTING) || bot->IsBeingTeleported() || getMSTimeDiff(state.GoUseMs, getMSTime()) < 10 * IN_MILLISECONDS)
             return true;
-        DiagStep(bot, state, "gameobject " + std::to_string(state.GoUseEntry) + " credited nothing for quest "
+        BOT_QUEST_DIAG(bot, state, "gameobject " + std::to_string(state.GoUseEntry) + " credited nothing for quest "
             + std::to_string(questId));
         return false;
     }
@@ -5733,14 +5723,14 @@ bool BotQuestMgr::UseStepPointGameObject(Player* bot, State& state, BotGuideStep
         go = FindObjectiveGameObject2d(bot, x, y, USE_OBJECT_RANGE);
     if (!go)
     {
-        DiagStep(bot, state, "no scripted gameobject within " + std::to_string(uint32(USE_OBJECT_RANGE))
+        BOT_QUEST_DIAG(bot, state, "no scripted gameobject within " + std::to_string(uint32(USE_OBJECT_RANGE))
             + " yd of the use point for quest " + std::to_string(questId));
         return false;
     }
 
     if (!go->IsWithinDistInMap(bot, INTERACTION_DISTANCE - 1.0f))
     {
-        DiagStep(bot, state, "walking to gameobject '" + go->GetName() + "' (entry " + std::to_string(go->GetEntry())
+        BOT_QUEST_DIAG(bot, state, "walking to gameobject '" + go->GetName() + "' (entry " + std::to_string(go->GetEntry())
             + ") to use it for quest " + std::to_string(questId));
         WalkToTarget(bot, state, go->GetPositionX(), go->GetPositionY(), go->GetPositionZ());
         return true;
@@ -5923,7 +5913,7 @@ bool BotQuestMgr::FishStepSpell(Player* bot, State& state, BotGuideStep const& s
                 .Str("via", "loot_view").Emit();
         InteractEv("use", bot, state, bobber->GetEntry(), bobber->GetGUID(), questId, looted ? "looted" : "loot_failed")
             .UInt("gameobject", bobber->GetEntry()).Str("why", why).UInt("cast", state.FishCasts).Emit();
-        DiagStep(bot, state, "used the fishing bobber: " + std::string(looted ? "looted" : "nothing looted") + (why.empty() ? "" : " (" + why + ")"));
+        BOT_QUEST_DIAG(bot, state, "used the fishing bobber: " + std::string(looted ? "looted" : "nothing looted") + (why.empty() ? "" : " (" + why + ")"));
         if (bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL))
             bot->InterruptSpell(CURRENT_CHANNELED_SPELL);
         RefreshStepBudget(state, getMSTime());
@@ -5937,7 +5927,7 @@ bool BotQuestMgr::FishStepSpell(Player* bot, State& state, BotGuideStep const& s
     {
         failure = "fishing: " + std::to_string(state.FishCastsSinceCredit) + " casts without a catch for objective "
             + std::to_string(objective ? objective->ID : 0) + " (" + std::to_string(count) + " so far)";
-        DiagStep(bot, state, failure);
+        BOT_QUEST_DIAG(bot, state, failure);
         castError = true;
         return false;
     }
@@ -6002,13 +5992,13 @@ bool BotQuestMgr::FishStepSpell(Player* bot, State& state, BotGuideStep const& s
         {
             failure = "fishing: no dry spot within " + std::to_string(uint32(FISH_SPOT_SEARCH_RADIUS))
                 + " yd of the step's point with open water 12-15 yd ahead";
-            DiagStep(bot, state, failure);
+            BOT_QUEST_DIAG(bot, state, failure);
             castError = true;
             return false;
         }
         state.FishAngle = angle;
         state.FishSpotSet = true;
-        DiagStep(bot, state, Trinity::StringFormat("fishing spot ({:.1f}, {:.1f}, {:.1f}) facing {:.2f}",
+        BOT_QUEST_DIAG(bot, state, Trinity::StringFormat("fishing spot ({:.1f}, {:.1f}, {:.1f}) facing {:.2f}",
             state.FishX, state.FishY, state.FishZ, state.FishAngle));
     }
 
@@ -6020,12 +6010,12 @@ bool BotQuestMgr::FishStepSpell(Player* bot, State& state, BotGuideStep const& s
         {
             failure = Trinity::StringFormat("fishing: the bot did not reach its fishing spot ({:.1f}, {:.1f}, {:.1f}); {:.1f} yd away",
                 state.FishX, state.FishY, state.FishZ, bot->GetExactDist2d(state.FishX, state.FishY));
-            DiagStep(bot, state, failure);
+            BOT_QUEST_DIAG(bot, state, failure);
             castError = true;
             return false;
         }
         ++state.FishWalks;
-        DiagStep(bot, state, "walking to the fishing spot");
+        BOT_QUEST_DIAG(bot, state, "walking to the fishing spot");
         WalkToTarget(bot, state, state.FishX, state.FishY, state.FishZ);
         return true;
     }
@@ -6062,7 +6052,7 @@ bool BotQuestMgr::FishStepSpell(Player* bot, State& state, BotGuideStep const& s
     {
         // The landing point missed the water (the fan's edge, a phase's liquid): look for the water again.
         state.FishSpotSet = false;
-        DiagStep(bot, state, "fishing cast " + std::to_string(fishingCast->Id) + " failed: " + std::to_string(uint32(result)));
+        BOT_QUEST_DIAG(bot, state, "fishing cast " + std::to_string(fishingCast->Id) + " failed: " + std::to_string(uint32(result)));
     }
     return true;
 }
@@ -6096,7 +6086,7 @@ bool BotQuestMgr::CastStepSpell(Player* bot, State& state, BotGuideStep const& s
             return true;
         failure = "spell " + std::to_string(state.CastSpell) + " credited nothing for quest "
             + std::to_string(questId);
-        DiagStep(bot, state, failure);
+        BOT_QUEST_DIAG(bot, state, failure);
         state.CastBefore = -1;
         state.CastSpell = 0;
         return false;
@@ -6116,7 +6106,7 @@ bool BotQuestMgr::CastStepSpell(Player* bot, State& state, BotGuideStep const& s
     if (!stepSpell || !bot->HasSpell(step.SpellId))
     {
         failure = "cast step spell " + std::to_string(step.SpellId) + " is not known";
-        DiagStep(bot, state, failure);
+        BOT_QUEST_DIAG(bot, state, failure);
         return false;
     }
 
@@ -6144,7 +6134,7 @@ bool BotQuestMgr::CastStepSpell(Player* bot, State& state, BotGuideStep const& s
         {
             failure = "trade skill spell " + std::to_string(step.SpellId)
                 + " has no known item-enchant ability for the equipped main-hand";
-            DiagStep(bot, state, failure);
+            BOT_QUEST_DIAG(bot, state, failure);
             return false;
         }
     }
@@ -6186,7 +6176,7 @@ bool BotQuestMgr::CastStepSpell(Player* bot, State& state, BotGuideStep const& s
     if (bot->isMoving() || !bot->movespline->Finalized())
     {
         bot->StopMoving();
-        DiagStep(bot, state, "cast step spell " + std::to_string(castId) + " (step spell "
+        BOT_QUEST_DIAG(bot, state, "cast step spell " + std::to_string(castId) + " (step spell "
             + std::to_string(step.SpellId) + ") waits for the bot to stop moving");
         return true;
     }
@@ -6213,7 +6203,7 @@ bool BotQuestMgr::CastStepSpell(Player* bot, State& state, BotGuideStep const& s
         failure = "cast step spell " + std::to_string(castId) + " (step spell "
             + std::to_string(step.SpellId) + ") failed: " + std::to_string(uint32(result));
         castError = true;
-        DiagStep(bot, state, failure);
+        BOT_QUEST_DIAG(bot, state, failure);
         return false;
     }
     state.CastBefore = before;
@@ -6459,7 +6449,7 @@ bool BotQuestMgr::UseCreditItemOnQuestCreature(Player* bot, State& state, Quest 
                 return true;
             }
         }
-        DiagStep(bot, state, "walking to " + target->GetName() + " (entry " + std::to_string(target->GetEntry())
+        BOT_QUEST_DIAG(bot, state, "walking to " + target->GetName() + " (entry " + std::to_string(target->GetEntry())
             + ") to hit it with item " + std::to_string(item->GetEntry()) + ": its spell credits the caster on the hit",
             std::to_string(uint32(targetDistance)) + " yd away");
         if (ItemUseApproachStalled(bot, state, target, questId))
@@ -6613,7 +6603,7 @@ bool BotQuestMgr::UseOverrideBarOnQuestCreature(Player* bot, State& state, Quest
         return false;
     if (!target)
     {
-        DiagStep(bot, state, "the item's action bar credits on a creature's spell hit, none is in range",
+        BOT_QUEST_DIAG(bot, state, "the item's action bar credits on a creature's spell hit, none is in range",
             Trinity::StringFormat("item {} spell {} objective {}", item->GetEntry(), aims.front().Spell->Id, aims.front().Objective->ID));
         return false;
     }
@@ -6630,7 +6620,7 @@ bool BotQuestMgr::UseOverrideBarOnQuestCreature(Player* bot, State& state, Quest
         return false;       // the fight closes in or waits out the spell's cooldown; a later tick casts it
     if (distance > reach || !bot->IsWithinLOSInMap(target))
     {
-        DiagStep(bot, state, "walking to " + target->GetName() + " (entry " + std::to_string(target->GetEntry())
+        BOT_QUEST_DIAG(bot, state, "walking to " + target->GetName() + " (entry " + std::to_string(target->GetEntry())
             + ") to aim the item's action bar spell " + std::to_string(chosen->Spell->Id) + " at it",
             std::to_string(uint32(distance)) + " yd away");
         if (ItemUseApproachStalled(bot, state, target, questId))
@@ -6792,7 +6782,7 @@ bool BotQuestMgr::CastOverrideSpellAtQuestCreature(Player* bot, State& state, Qu
         }
     if (!target)
     {
-        DiagStep(bot, state, "the override bar's spell credits on a creature's spell hit, none is in range",
+        BOT_QUEST_DIAG(bot, state, "the override bar's spell credits on a creature's spell hit, none is in range",
             Trinity::StringFormat("spell {} objective {}", aims.front().Spell->Id, aims.front().Objective->ID));
         return false;
     }
@@ -6801,7 +6791,7 @@ bool BotQuestMgr::CastOverrideSpellAtQuestCreature(Player* bot, State& state, Qu
     float const distance = bot->GetDistance(target);
     if (distance > reach || !bot->IsWithinLOSInMap(target))
     {
-        DiagStep(bot, state, "walking to " + target->GetName() + " (entry " + std::to_string(target->GetEntry())
+        BOT_QUEST_DIAG(bot, state, "walking to " + target->GetName() + " (entry " + std::to_string(target->GetEntry())
             + ") to aim the override bar's spell " + std::to_string(chosen->Spell->Id) + " at it",
             std::to_string(uint32(distance)) + " yd away");
         if (ItemUseApproachStalled(bot, state, target, questId))
@@ -8244,7 +8234,7 @@ bool BotQuestMgr::WalkableObjective(Player* bot, State& state, Creature* creatur
             .Str("guid", creature->GetGUID().ToString()).Str("held_by", heldBy).Real("above_floor", airborne).Real("above_path_end", perch)
             .Real("distance", bot->GetDistance(creature)).Real("x", creature->GetPositionX()).Real("y", creature->GetPositionY())
             .Real("z", creature->GetPositionZ()).Emit();
-        DiagStep(bot, state, "skipping objective '" + creature->GetName() + "' (entry " + std::to_string(creature->GetEntry())
+        BOT_QUEST_DIAG(bot, state, "skipping objective '" + creature->GetName() + "' (entry " + std::to_string(creature->GetEntry())
             + ", spawn " + std::to_string(creature->GetSpawnId()) + "): "
             + (airborne > 0.0f ? Trinity::StringFormat("it hovers {:.0f} yd above the floor under it", airborne)
                 : perch > 0.0f ? Trinity::StringFormat("the navmesh path toward it ends {:.0f} yd below it", perch)
@@ -8263,7 +8253,7 @@ void BotQuestMgr::ApproachUnfoughtObjective(Player* bot, State& state, Creature*
     std::string const what = "'" + target->GetName() + "' (entry " + std::to_string(target->GetEntry()) + ")";
     if (distance > BOT_APPROACH_RANGE * 0.5f)
     {
-        DiagStep(bot, state, "walking to objective " + what + " the target layer has not engaged ("
+        BOT_QUEST_DIAG(bot, state, "walking to objective " + what + " the target layer has not engaged ("
             + BotSituationName(state.Layer.Situation) + ")", std::to_string(uint32(distance)) + " yd away");
         MoveTo(bot, state, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
         return;
@@ -8275,7 +8265,7 @@ void BotQuestMgr::ApproachUnfoughtObjective(Player* bot, State& state, Creature*
     // (HoldForLanding); on the ground the layer engages.
     if (bot->IsFlying() && !bot->IsInFlight() && !bot->GetVehicle() && !bot->GetTransport() && bot->getAttackers().empty())
     {
-        DiagStep(bot, state, "landing beside objective " + what + ": the target layer does not engage from the air",
+        BOT_QUEST_DIAG(bot, state, "landing beside objective " + what + ": the target layer does not engage from the air",
             Trinity::StringFormat("{} yd away, {:.1f} yd up", uint32(distance),
                 bot->GetPositionZ() - bot->GetMap()->GetHeight(bot->GetPhaseShift(), bot->GetPositionX(), bot->GetPositionY(),
                     bot->GetPositionZ() + 0.5f, true, 200.0f)));
@@ -8293,7 +8283,7 @@ void BotQuestMgr::ApproachUnfoughtObjective(Player* bot, State& state, Creature*
     if (bot->isMoving())
         bot->StopMoving();
     state.HasMoveTarget = false;
-    DiagStep(bot, state, "waiting beside objective " + what + ": it is not the bot's to fight yet (tapped, or in another fight)",
+    BOT_QUEST_DIAG(bot, state, "waiting beside objective " + what + ": it is not the bot's to fight yet (tapped, or in another fight)",
         std::to_string(uint32(distance)) + " yd away");
 }
 
@@ -8365,7 +8355,7 @@ bool BotQuestMgr::ServeLootQueue(Player* bot, State& state)
         // One corpse per tick, nearest first, walking to each one out of reach.
         if (nearestDistance > LOOT_REACH)
         {
-            DiagStep(bot, state, "walking to loot '" + nearest->GetName() + "' (entry " + std::to_string(nearest->GetEntry()) + ")",
+            BOT_QUEST_DIAG(bot, state, "walking to loot '" + nearest->GetName() + "' (entry " + std::to_string(nearest->GetEntry()) + ")",
                 std::to_string(uint32(nearestDistance)) + " yd away");
             MoveTo(bot, state, nearest->GetPositionX(), nearest->GetPositionY(), nearest->GetPositionZ());
             return true;
@@ -8477,7 +8467,7 @@ bool BotQuestMgr::ServeLootQueue(Player* bot, State& state)
         state.LootLegLastX = bx;
         state.LootLegLastY = by;
     }
-    DiagStep(bot, state, "walking to a loot spot",
+    BOT_QUEST_DIAG(bot, state, "walking to a loot spot",
         Trinity::StringFormat("{} queued corpse(s) within {:.0f} yd of it, {:.0f} yd away", bestCount, LOOT_REACH, bestDistance));
     if (MoveToArriving(bot, state, best.x, best.y, best.z, 2.0f) == BotMoveOutcome::Arrived)
     {

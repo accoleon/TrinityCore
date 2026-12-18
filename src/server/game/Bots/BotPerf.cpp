@@ -162,6 +162,21 @@ char const* Name(Id id)
         case Id::RotationEnemyScan:     return "rotation_enemy_scan";
         case Id::RotationStrikeHazard:  return "rotation_strike_hazard";
         case Id::RotationCastIssue:     return "rotation_cast_issue";
+        case Id::QuestPreThrottle:       return "quest_pre_throttle";
+        case Id::QuestActGoto:           return "quest_act_goto";
+        case Id::QuestActAccept:         return "quest_act_accept";
+        case Id::QuestActTurnIn:         return "quest_act_turnin";
+        case Id::QuestActKill:           return "quest_act_kill";
+        case Id::QuestActHint:           return "quest_act_hint";
+        case Id::QuestActUse:            return "quest_act_use";
+        case Id::QuestActClick:          return "quest_act_click";
+        case Id::QuestActOther:          return "quest_act_other";
+        case Id::QuestDiagStep:          return "quest_diag_step";
+        case Id::QuestEntriesSearch:     return "quest_entries_search";
+        case Id::QuestResolveCoord:      return "quest_resolve_coord";
+        case Id::QuestStepCreatureFloor: return "quest_step_creature_floor";
+        case Id::QuestRouteLookup:       return "quest_route_lookup";
+        case Id::QuestGossipReenter:     return "quest_gossip_reenter";
         case Id::COUNT:                 break;
     }
     return "unknown";

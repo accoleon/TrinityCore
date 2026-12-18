@@ -1739,6 +1739,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
 {
     // `acted` (counted below) is the calls that pass the ACTION_INTERVAL_MS throttle.
     BotPerf::Scope const perfScope(BotPerf::Id::QuestUpdateBot);
+    BotPerf::Scope perfHead(BotPerf::Id::QuestPreThrottle);
 
     if (!bot || !bot->IsInWorld())
         return;
@@ -1908,6 +1909,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
     state.LastRunMs = now;
     if (nextActionMs)
         *nextActionMs = (now + ACTION_INTERVAL_MS) | 1u;
+    perfHead.Stop();
     BotPerf::CountActed(BotPerf::Id::QuestUpdateBot);
     ObserveQuestObjectives(bot, state);
 
@@ -2485,7 +2487,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
     {
         GuideEv("step", "skipped", bot, state).Str("guide", state.Route->Key).UInt("zygor_step", step.Order).Str("action", ActionName(step.Action))
             .Str("kind", "ride_drop_not_seated").UInt("quest", step.QuestId).Emit();
-        DiagStep(bot, state, "`|notravel` row is the drop point of a ride the bot did not take; passing it without travel");
+        BOT_QUEST_DIAG(bot, state, "`|notravel` row is the drop point of a ride the bot did not take; passing it without travel");
         state.EvDoneWhy = "ride_drop_not_seated";
         Advance(bot, state);
         return;
@@ -2652,14 +2654,14 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
                 StartStepTravel(bot, state, step);
                 if (UpdateTravelPlan(bot, state))
                     return;
-                DiagStep(bot, state, "walking to the `|invehicle` leg's point: its spellclick vehicles are spawned there",
+                BOT_QUEST_DIAG(bot, state, "walking to the `|invehicle` leg's point: its spellclick vehicles are spawned there",
                     std::to_string(uint32(bot->GetDistance(x, y, z))) + " yd away");
                 MoveToArriving(bot, state, x, y, z, BOT_ARRIVE_RANGE, /*allowFly*/ false);
                 return;
             }
         }
 
-        DiagStep(bot, state, "guide marks this leg `|invehicle`: a vehicle/scene the framework cannot drive, skipping");
+        BOT_QUEST_DIAG(bot, state, "guide marks this leg `|invehicle`: a vehicle/scene the framework cannot drive, skipping");
         Advance(bot, state);
         return;
     }
@@ -2676,7 +2678,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
             std::string failing;
             if (!EvaluateBotGuideRole(bot, step, BotGuideStepCondition::Role::Only, true, true, nullptr, &failing))
             {
-                DiagStep(bot, state, "cond only=false skip", failing);
+                BOT_QUEST_DIAG(bot, state, "cond only=false skip", failing);
                 BotGuideCondMaybeLogCounters();
                 // A bound row that does not apply to this bot hands over to a row of its
                 // group that does; only a group none of whose rows applies is left.
@@ -2697,7 +2699,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
             }
         }
         if (step.HasFuture && step.QuestId && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_NONE && !bot->IsQuestRewarded(step.QuestId))
-            DiagStep(bot, state, "cond future: quest not in log, acting anyway");
+            BOT_QUEST_DIAG(bot, state, "cond future: quest not in log, acting anyway");
         BotGuideCondMaybeLogCounters();
     }
 
@@ -2891,8 +2893,8 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
     if ((step.Action == BotGuideAction::Talk || step.Action == BotGuideAction::Target) && step.TargetIds.size() > 1)
     {
         Creature* nearest = nullptr;
-        for (uint32 entry : step.TargetIds)
-            if (Creature* c = bot->FindNearestCreature(entry, BOT_CREATURE_SEARCH_RANGE, true))
+        for (Creature* c : NearestOfEachEntry(bot, step.TargetIds, BOT_CREATURE_SEARCH_RANGE, true))
+            if (c)
                 if (!nearest || bot->GetDistance(c) < bot->GetDistance(nearest))
                     nearest = c;
         narrowedStep = step;
@@ -2904,6 +2906,23 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
 
     {
     BotGuideStep const& step = *actStep;
+    BotPerf::Id actTimer = BotPerf::Id::QuestActOther;
+    switch (step.Action)
+    {
+        case BotGuideAction::Goto:     actTimer = BotPerf::Id::QuestActGoto; break;
+        case BotGuideAction::Accept:   actTimer = BotPerf::Id::QuestActAccept; break;
+        case BotGuideAction::TurnIn:   actTimer = BotPerf::Id::QuestActTurnIn; break;
+        case BotGuideAction::Kill:
+        case BotGuideAction::Mob:      actTimer = BotPerf::Id::QuestActKill; break;
+        case BotGuideAction::Collect:
+        case BotGuideAction::Objective:
+        case BotGuideAction::Complete: actTimer = BotPerf::Id::QuestActHint; break;
+        case BotGuideAction::Use:
+        case BotGuideAction::Cast:     actTimer = BotPerf::Id::QuestActUse; break;
+        case BotGuideAction::Click:    actTimer = BotPerf::Id::QuestActClick; break;
+        default: break;
+    }
+    BotPerf::Scope const perfAct(actTimer);
     switch (step.Action)
     {
         case BotGuideAction::Goto:                                 DoGoto(bot, state, step); break;
@@ -2994,7 +3013,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
                 if (PickTalkStepGossipOption(bot, state, step))
                     break;      // walking to the NPC, selected the option (advanced), or waiting for its credit
 
-                DiagStep(bot, state, "recorded interaction NPC " + std::to_string(step.NpcId)
+                BOT_QUEST_DIAG(bot, state, "recorded interaction NPC " + std::to_string(step.NpcId)
                     + " for the next objective step");
             }
             else if (step.QuestId)
@@ -3008,7 +3027,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
                 if (CreditTalkToObjective(bot, state, step.QuestId))
                     break;
                 // An id-less talk line (`talk_unbound`) stops the bot.
-                DiagStep(bot, state, "talk/target step without an npc id");
+                BOT_QUEST_DIAG(bot, state, "talk/target step without an npc id");
                 FailStep(bot, state, step.QuestId, STOP_TALK_NO_NPC, "`" + step.NpcName
                     + "`: the step names no npc id and no gossip/TALKTO objective of the quest credited at its point");
                 break;
@@ -3028,11 +3047,11 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
                         }
                 if (!greetsSibling)
                 {
-                    DiagStep(bot, state, "talk/target step without an npc id");
+                    BOT_QUEST_DIAG(bot, state, "talk/target step without an npc id");
                     FailStep(bot, state, 0, STOP_TALK_NO_NPC, "`" + step.NpcName + "`: the step names no npc id and no quest");
                     break;
                 }
-                DiagStep(bot, state, "talk row without an npc id or quest greets the NPC of its step's turnin/accept row; that row acts",
+                BOT_QUEST_DIAG(bot, state, "talk row without an npc id or quest greets the NPC of its step's turnin/accept row; that row acts",
                     "`" + step.NpcName + "`");
             }
             Advance(bot, state);
@@ -3041,11 +3060,11 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
         // Zygor's `|tip` text (the compile carries it on leveling guides too): words for
         // the player, nothing to execute - the line is read, not skipped on a defect.
         case BotGuideAction::Tip:
-            DiagStep(bot, state, "tip line (text for the player, nothing to execute)");
+            BOT_QUEST_DIAG(bot, state, "tip line (text for the player, nothing to execute)");
             Advance(bot, state);
             break;
         default:
-            DiagStep(bot, state, std::string("no handler for step action ") + ActionName(step.Action));
+            BOT_QUEST_DIAG(bot, state, std::string("no handler for step action ") + ActionName(step.Action));
             FailStep(bot, state, 0, STOP_NO_HANDLER, std::string("the controller has no handler for step action `")
                 + ActionName(step.Action) + "`");
             break;
@@ -3723,7 +3742,7 @@ bool BotQuestMgr::Grind(Player* bot, State& state, BotGuideStep const& step, uin
     // area's mobs, and it counts the kills - so this runs on a tick it had nothing to engage.
     if (bot->GetDistance2d(state.GrindX, state.GrindY) > radius)
     {
-        DiagStep(bot, state, "walking back to the grind area", gate);
+        BOT_QUEST_DIAG(bot, state, "walking back to the grind area", gate);
         WalkToTarget(bot, state, state.GrindX, state.GrindY, state.GrindZ);
         return true;
     }
@@ -3739,7 +3758,7 @@ bool BotQuestMgr::Grind(Player* bot, State& state, BotGuideStep const& step, uin
         FailStep(bot, state, questId, PROBLEM_LEVEL_GRIND_FAILED, detail);
         return true;
     }
-    DiagStep(bot, state, "grind: no killable mob in range yet", gate);
+    BOT_QUEST_DIAG(bot, state, "grind: no killable mob in range yet", gate);
     return true;
 }
 
@@ -3747,7 +3766,7 @@ void BotQuestMgr::DoDing(Player* bot, State& state, BotGuideStep const& step)
 {
     if (!step.DingLevel)
     {
-        DiagStep(bot, state, "ding step without a level");
+        BOT_QUEST_DIAG(bot, state, "ding step without a level");
         FailStep(bot, state, 0, STOP_DING_NO_LEVEL, "the compiled `ding` row carries no ding_level");
         return;
     }
@@ -3949,7 +3968,7 @@ uint32 BotQuestMgr::SkipSatisfiedSteps(Player* bot, State& state, uint32 maxStep
                     satisfiedAlt = "(" + name.substr(name.find_first_not_of(' ')) + ": " + a.second + ")";
                     break;
                 }
-            DiagStep(bot, state, "cond complete=true advance", satisfiedAlt);
+            BOT_QUEST_DIAG(bot, state, "cond complete=true advance", satisfiedAlt);
             BotGuideCondMaybeLogCounters();
             Advance(bot, state);
             ++skipped;
@@ -5814,7 +5833,7 @@ bool BotQuestMgr::HoldBoundRow(Player* bot, State& state, BotGuideStep const& st
         if (sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z) && (DryStandPoint(bot, state, x, y, z), true)
             && bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
         {
-            DiagStep(bot, state, "no living target for the bound row; walking to its point to wait for a respawn",
+            BOT_QUEST_DIAG(bot, state, "no living target for the bound row; walking to its point to wait for a respawn",
                 DescribeTravelTarget(bot, step));
             WalkToTarget(bot, state, x, y, z);
             return true;
@@ -5882,7 +5901,7 @@ bool BotQuestMgr::HoldByUnusableTalkTarget(Player* bot, State& state, BotGuideSt
         return true;
     }
 
-    DiagStep(bot, state, "talk row's NPC '" + npc->GetName() + "' (entry " + std::to_string(npc->GetEntry())
+    BOT_QUEST_DIAG(bot, state, "talk row's NPC '" + npc->GetName() + "' (entry " + std::to_string(npc->GetEntry())
         + ") in reach but the row cannot talk to it (" + why + "); holding until " + std::to_string(budget)
         + " ms have passed since it was first seen");
     return true;
@@ -6020,7 +6039,7 @@ BotQuestMgr::HuntRotation BotQuestMgr::RotateHuntPoints(Player* bot, State& stat
     State::HuntSpot const& current = state.HuntSpots[state.HuntCurrent];
     if (std::hypot(current.X - bot->GetPositionX(), current.Y - bot->GetPositionY()) > HUNT_POINT_ARRIVE_YD)
     {
-        DiagStep(bot, state, "bound group: walking to hunt point " + std::to_string(state.HuntCurrent + 1) + "/"
+        BOT_QUEST_DIAG(bot, state, "bound group: walking to hunt point " + std::to_string(state.HuntCurrent + 1) + "/"
             + std::to_string(count) + " (" + current.Source + ")");
         walk(state.HuntCurrent);
         return HuntRotation::Walking;
@@ -6120,7 +6139,7 @@ void BotQuestMgr::DoBoundTalk(Player* bot, State& state, BotGuideStep const& ste
         if (state.BoundTalkWaitStep != state.Step)
         {
             state.BoundTalkWaitStep = state.Step;
-            DiagStep(bot, state, std::string("bound talk waits: ") + busy);
+            BOT_QUEST_DIAG(bot, state, std::string("bound talk waits: ") + busy);
         }
         return;
     }

@@ -462,13 +462,35 @@ namespace BotQuestDetail
     /// The nearest live creature of \a entries within \a range (\a attackableOnly: one the bot
     /// may attack). The target layer picks every fight; this is only what a step walks
     /// toward, or credits by interaction, when the layer has nothing to engage.
+    std::vector<Creature*> NearestOfEachEntry(WorldObject const* from, std::vector<uint32> const& entries, float range, bool alive)
+    {
+        BotPerf::Scope const perfScope(BotPerf::Id::QuestEntriesSearch);
+        std::vector<Creature*> nearest;
+        nearest.reserve(entries.size());
+        for (uint32 entry : entries)
+            nearest.push_back(from->FindNearestCreature(entry, range, alive));
+        return nearest;
+    }
+
+    std::vector<Creature*> CreaturesOfEntries(WorldObject const* from, std::vector<uint32> const& entries, float range)
+    {
+        BotPerf::Scope const perfScope(BotPerf::Id::QuestEntriesSearch);
+        std::vector<Creature*> found;
+        for (uint32 entry : entries)
+        {
+            std::list<Creature*> creatures;
+            from->GetCreatureListWithEntryInGrid(creatures, entry, range);
+            found.insert(found.end(), creatures.begin(), creatures.end());
+        }
+        return found;
+    }
+
     Creature* FindNearestOfEntries(Player* bot, std::vector<uint32> const& entries, float range, bool attackableOnly)
     {
         Creature* best = nullptr;
         float bestDistance = 0.0f;
-        for (uint32 entry : entries)
+        for (Creature* const creature : NearestOfEachEntry(bot, entries, range, true))
         {
-            Creature* const creature = bot->FindNearestCreature(entry, range, true);
             if (!creature || (attackableOnly && !bot->IsValidAttackTarget(creature)))
                 continue;
             float const distance = bot->GetDistance(creature);
@@ -3738,11 +3760,11 @@ void BotQuestMgr::MoveToResolved(Player* bot, State& state, BotGuideStep const& 
     uint32 const questId = step.QuestId ? step.QuestId : ResolveStepQuest(state, step);
     if (questId && IsStepSatisfied(bot, step, questId))
     {
-        DiagStep(bot, state, "no usable coordinate, but the step's credit landed; advancing");
+        BOT_QUEST_DIAG(bot, state, "no usable coordinate, but the step's credit landed; advancing");
         Advance(bot, state);
         return;
     }
-    DiagStep(bot, state, "no usable coordinate to travel to; waiting for the step's credit");
+    BOT_QUEST_DIAG(bot, state, "no usable coordinate to travel to; waiting for the step's credit");
 }
 
 bool BotQuestMgr::FindCreatureSpawn(Player* bot, uint32 entry, float& x, float& y, float& z)
@@ -3946,7 +3968,7 @@ void BotQuestMgr::DoGoto(Player* bot, State& state, BotGuideStep const& step)
     float z = 0.0f;
     if (!sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z))
     {
-        DiagStep(bot, state, "goto coordinate could not be resolved");
+        BOT_QUEST_DIAG(bot, state, "goto coordinate could not be resolved");
         FailStep(bot, state, 0, STOP_GOTO_UNRESOLVED, "the goto step's coordinate could not be resolved on map "
             + std::to_string(bot->GetMapId()) + (step.GuideText.empty() ? std::string() : ": `" + step.GuideText + "`"));
         return;
@@ -3974,7 +3996,7 @@ void BotQuestMgr::DoGoto(Player* bot, State& state, BotGuideStep const& step)
     }
     if (BotTravelMgr::InReach(bot, x, y, floorZ, BOT_ARRIVE_RANGE))
     {
-        DiagStep(bot, state, "arrived at the guide point");
+        BOT_QUEST_DIAG(bot, state, "arrived at the guide point");
         if (std::fabs(floorZ - z) > BotTravelMgr::FLOOR_YD)
             state.EvDoneWhy = "arrived_on_walk_floor";
         Advance(bot, state);
@@ -5394,7 +5416,7 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
             {
                 state.TravelCheckStep = state.Step;
                 state.TravelCheckMs = getMSTime();
-                DiagStep(bot, state, "taxi click row: bot on the destination side, no trip",
+                BOT_QUEST_DIAG(bot, state, "taxi click row: bot on the destination side, no trip",
                     Trinity::StringFormat("to_node {:.1f} to_click {:.1f}", toNode, toClick));
             }
             return;
@@ -5429,7 +5451,7 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
     // action finds the passenger by entry in search range.
     if (WorldObject const* passenger = StepTargetOnTransport(bot, step))
     {
-        DiagStep(bot, state, "target rides the bot's transport: no trip, the step's own action runs",
+        BOT_QUEST_DIAG(bot, state, "target rides the bot's transport: no trip, the step's own action runs",
             Trinity::StringFormat("{} entry {}", passenger->GetName(), passenger->GetEntry()));
         return;
     }
@@ -5450,7 +5472,7 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
             std::list<Creature*> creatures;
             if (step.NpcId)
                 bot->GetCreatureListWithEntryInGrid(creatures, step.NpcId, BOT_NPC_SEARCH_RANGE);
-            DiagStep(bot, state, "on a transport, waiting for the step's target to show aboard",
+            BOT_QUEST_DIAG(bot, state, "on a transport, waiting for the step's target to show aboard",
                 Trinity::StringFormat("entry {}: {} in range", step.NpcId, creatures.size()));
             return;
         }
@@ -5498,7 +5520,7 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
             Movement::PointsArray const& pts = path.GetPath();
             if (path.GetPathType() == PATHFIND_NORMAL && !pts.empty() && (pts.back() - G3D::Vector3(x, y, z)).length() <= 3.0f)
             {
-                DiagStep(bot, state, "the router has no route to the step point and the navmesh walks it: the step's own walk",
+                BOT_QUEST_DIAG(bot, state, "the router has no route to the step point and the navmesh walks it: the step's own walk",
                     Trinity::StringFormat("({:.0f}, {:.0f}, {:.0f})", x, y, z));
                 return;
             }

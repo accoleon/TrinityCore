@@ -163,6 +163,21 @@ namespace BotPerf
         RotationEnemyScan,      // CountNearbyEnemies, one grid search for enemies_within / target_enemies_within; acted = served from the walk's cache
         RotationStrikeHazard,   // the rotation walk's strike-hazard grid search round an area spell's centre
         RotationCastIssue,      // the rotation walk's CastSpell and the bookkeeping after it
+        QuestPreThrottle,       // BotQuestMgr::UpdateBot from its entry to the action throttle (every call)
+        QuestActGoto,           // BotQuestMgr::UpdateBot's step action: DoGoto
+        QuestActAccept,         // BotQuestMgr::UpdateBot's step action: DoAccept
+        QuestActTurnIn,         // BotQuestMgr::UpdateBot's step action: DoTurnIn
+        QuestActKill,           // BotQuestMgr::UpdateBot's step action: DoKill
+        QuestActHint,           // BotQuestMgr::UpdateBot's step action: DoHint (collect, objective, complete)
+        QuestActUse,            // BotQuestMgr::UpdateBot's step action: DoUse
+        QuestActClick,          // BotQuestMgr::UpdateBot's step action: DoClick
+        QuestActOther,          // BotQuestMgr::UpdateBot's step action: talk, target, home, buy and the rest
+        QuestDiagStep,          // one DiagStep call site: its reason and detail arguments and the call; acted = Bot.Questing.Debug is on
+        QuestEntriesSearch,     // one grid search for the creatures of a list of entries (BotQuestDetail::NearestOfEachEntry / CreaturesOfEntries)
+        QuestResolveCoord,      // BotGuideMgr::ResolveCoordinate, one call
+        QuestStepCreatureFloor, // BotGuideMgr::PreferStepCreatureFloor, one call; acted = it filled the step's spawn list
+        QuestRouteLookup,       // BotGuideMgr::LoadRoute, one call (the cache hit included)
+        QuestGossipReenter,     // BotQuestMgr::ReenterQuestGossip's spawn pick, one call
         COUNT
     };
 

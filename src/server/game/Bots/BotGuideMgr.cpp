@@ -1426,6 +1426,7 @@ void BotGuideMgr::LoadRouteJumps(BotGuideRoute& route)
 
 BotGuideRoute const* BotGuideMgr::LoadRoute(std::string const& source, std::string const& key, uint8 faction)
 {
+    BotPerf::Scope const perfLookup(BotPerf::Id::QuestRouteLookup);
     if (key.empty())
         return nullptr;
 
@@ -3055,11 +3056,14 @@ bool BotGuideMgr::PreferStepCreatureFloor(Player* bot, BotGuideStep const& step,
             return false;
     }
 
+    BotPerf::Scope const perfScope(BotPerf::Id::QuestStepCreatureFloor);
     uint32 const mapId = bot->GetMapId();
     std::vector<StepCreatureSpawn> spawns;
     {
         std::lock_guard<std::mutex> lock(_snapMutex);
         auto const [it, inserted] = _stepCreatureCache.try_emplace(&step);
+        if (inserted)
+            BotPerf::CountActed(BotPerf::Id::QuestStepCreatureFloor);
         if (inserted)
             for (auto const& [spawnId, data] : sObjectMgr->GetAllCreatureData())
             {
@@ -3108,6 +3112,7 @@ bool BotGuideMgr::PreferStepCreatureFloor(Player* bot, BotGuideStep const& step,
 
 bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float& x, float& y, float& z, char const** ruleOut) const
 {
+    BotPerf::Scope const perfScope(BotPerf::Id::QuestResolveCoord);
     if (ruleOut)
         *ruleOut = "none";
     if (!bot || !bot->GetMap() || !step.HasCoordinate())
