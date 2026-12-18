@@ -145,6 +145,7 @@ namespace BotPerf
         DungeonHeadReach,       // PickNextPack's path test, one head; acted = the answer was reused (Run::HeadReachCache)
         DungeonNearBossGather,  // PickNextPack's near-boss gather, one per call that asks it
         DungeonPickRefusals,    // PickNextPack's per-candidate refusal tests (later step, density, near boss), one candidate
+        DungeonHeadReachMoved,  // count only: a kept path answer not reused because the puller moved (acted) or the head moved (not acted)
         COUNT
     };
 

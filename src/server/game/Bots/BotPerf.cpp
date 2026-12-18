@@ -144,6 +144,7 @@ char const* Name(Id id)
         case Id::DungeonHeadReach:      return "dungeon_head_reach";
         case Id::DungeonNearBossGather: return "dungeon_near_boss_gather";
         case Id::DungeonPickRefusals:   return "dungeon_pick_refusals";
+        case Id::DungeonHeadReachMoved: return "dungeon_head_reach_moved";
         case Id::COUNT:                 break;
     }
     return "unknown";

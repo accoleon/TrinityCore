@@ -191,7 +191,7 @@ namespace
     /// (`BOT_DUNGEON_HEAD_REACH_STILL_YARDS`) and the head has moved no farther than a walk covers in that time
     /// (`BOT_DUNGEON_HEAD_REACH_HEAD_MOVED_YARDS`), and how many answers a run keeps before the stale ones are dropped.
     constexpr uint32 BOT_DUNGEON_HEAD_REACH_MS = 500;
-    constexpr float BOT_DUNGEON_HEAD_REACH_STILL_YARDS = 0.05f;
+    constexpr float BOT_DUNGEON_HEAD_REACH_STILL_YARDS = 0.5f;
     constexpr float BOT_DUNGEON_HEAD_REACH_HEAD_MOVED_YARDS = 2.0f;
     constexpr std::size_t BOT_DUNGEON_HEAD_REACH_KEEP = 128;
     /// The margin past `BOT_DUNGEON_BOSS_PULL_TRASH_RANGE` the near-boss gather adds for the combat reaches.
@@ -6624,12 +6624,20 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
             if (found == run.HeadReachCache.end())
                 return nullptr;
             Run::HeadReachEntry& entry = found->second;
-            if (!entry.Ms || getMSTimeDiff(entry.Ms, reachNow) >= BOT_DUNGEON_HEAD_REACH_MS || entry.ReachYards != reachYards
-                || !within(entry.BotX, entry.BotY, entry.BotZ, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(),
-                    BOT_DUNGEON_HEAD_REACH_STILL_YARDS)
-                || !within(entry.HeadX, entry.HeadY, entry.HeadZ, creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ(),
-                    BOT_DUNGEON_HEAD_REACH_HEAD_MOVED_YARDS))
+            if (!entry.Ms || getMSTimeDiff(entry.Ms, reachNow) >= BOT_DUNGEON_HEAD_REACH_MS || entry.ReachYards != reachYards)
                 return nullptr;
+            if (!within(entry.BotX, entry.BotY, entry.BotZ, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(),
+                BOT_DUNGEON_HEAD_REACH_STILL_YARDS))
+            {
+                BotPerf::CountCall(BotPerf::Id::DungeonHeadReachMoved, true);
+                return nullptr;
+            }
+            if (!within(entry.HeadX, entry.HeadY, entry.HeadZ, creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ(),
+                BOT_DUNGEON_HEAD_REACH_HEAD_MOVED_YARDS))
+            {
+                BotPerf::CountCall(BotPerf::Id::DungeonHeadReachMoved, false);
+                return nullptr;
+            }
             return &entry;
         }();
 
