@@ -75,6 +75,9 @@ enum class BotGuideAction : uint8
     Other
 };
 
+/// The `bot_guide_step.action` text's action (`fpath` is a `Goto`; an unknown word is `Other`).
+TC_GAME_API BotGuideAction ParseGuideAction(std::string const& action);
+
 enum class BotGuideCoordFrame : uint8
 {
     None = 0,

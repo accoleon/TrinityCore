@@ -70,31 +70,6 @@ BotGuideLocSource ParseLocSource(std::string const& s)
     return BotGuideLocSource::None;
 }
 
-BotGuideAction ParseAction(std::string const& action)
-{
-    if (action == "goto")      return BotGuideAction::Goto;
-    // Zygor `fpath <node>`: walk to the flight master the step stands at (a
-    // handler, so the step is executed rather than skipped by the no-handler stop).
-    if (action == "fpath")     return BotGuideAction::Goto;
-    if (action == "ding")      return BotGuideAction::Ding;
-    if (action == "accept")    return BotGuideAction::Accept;
-    if (action == "turnin")    return BotGuideAction::TurnIn;
-    if (action == "kill")      return BotGuideAction::Kill;
-    if (action == "mob")       return BotGuideAction::Mob;
-    if (action == "collect")   return BotGuideAction::Collect;
-    if (action == "complete")  return BotGuideAction::Complete;
-    if (action == "objective") return BotGuideAction::Objective;
-    if (action == "target")    return BotGuideAction::Target;
-    if (action == "talk")      return BotGuideAction::Talk;
-    if (action == "use")       return BotGuideAction::Use;
-    if (action == "home")      return BotGuideAction::Home;
-    if (action == "buy")       return BotGuideAction::Buy;
-    if (action == "click")     return BotGuideAction::Click;
-    if (action == "cast")      return BotGuideAction::Cast;
-    if (action == "zone")      return BotGuideAction::Zone;
-    if (action == "tip")       return BotGuideAction::Tip;
-    return BotGuideAction::Other;
-}
 
 /// The class name the client uses for \a charClass, for a log line ("it is a
 /// Warlock guide and this bot is a Warrior"). Empty when the id is not a class.
@@ -128,6 +103,32 @@ uint32 CreatureTuningId(CreatureTemplate const* creatureInfo)
 
     return best.second;
 }
+}
+
+BotGuideAction ParseGuideAction(std::string const& action)
+{
+    if (action == "goto")      return BotGuideAction::Goto;
+    // Zygor `fpath <node>`: walk to the flight master the step stands at (a
+    // handler, so the step is executed rather than skipped by the no-handler stop).
+    if (action == "fpath")     return BotGuideAction::Goto;
+    if (action == "ding")      return BotGuideAction::Ding;
+    if (action == "accept")    return BotGuideAction::Accept;
+    if (action == "turnin")    return BotGuideAction::TurnIn;
+    if (action == "kill")      return BotGuideAction::Kill;
+    if (action == "mob")       return BotGuideAction::Mob;
+    if (action == "collect")   return BotGuideAction::Collect;
+    if (action == "complete")  return BotGuideAction::Complete;
+    if (action == "objective") return BotGuideAction::Objective;
+    if (action == "target")    return BotGuideAction::Target;
+    if (action == "talk")      return BotGuideAction::Talk;
+    if (action == "use")       return BotGuideAction::Use;
+    if (action == "home")      return BotGuideAction::Home;
+    if (action == "buy")       return BotGuideAction::Buy;
+    if (action == "click")     return BotGuideAction::Click;
+    if (action == "cast")      return BotGuideAction::Cast;
+    if (action == "zone")      return BotGuideAction::Zone;
+    if (action == "tip")       return BotGuideAction::Tip;
+    return BotGuideAction::Other;
 }
 
 BotGuideMgr* BotGuideMgr::instance()
@@ -1149,7 +1150,7 @@ void BotGuideMgr::LoadRouteSteps(BotGuideRoute& route, uint8 faction)
 
             BotGuideStep step;
             step.Order          = f[0].GetUInt32();
-            step.Action         = ParseAction(f[1].GetString());
+            step.Action         = ParseGuideAction(f[1].GetString());
             step.QuestId        = f[2].IsNull() ? 0u : f[2].GetUInt32();
             step.ObjectiveIndex = f[3].IsNull() ? -1 : f[3].GetInt32();
             step.NpcId          = f[4].IsNull() ? 0u : f[4].GetUInt32();

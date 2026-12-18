@@ -1,0 +1,169 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+// Parses every committed rotation file with the engine's own parser (BotRotationDsl::Parse), so the Python
+// compiler (contrib/bots/rotation-dsl/dslcheck.py) and the C++ parser cannot drift. The tree path is a
+// compile definition (BOT_ROTATIONS_DIR, set by tests/CMakeLists.txt or tests/run-offline-tests.sh), so the
+// test does not depend on the working directory.
+
+#include "tc_catch2.h"
+#include "BotRotationDsl.h"
+#include <algorithm>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <regex>
+#include <set>
+#include <sstream>
+
+#ifndef BOT_ROTATIONS_DIR
+#error "BOT_ROTATIONS_DIR must name contrib/bots/rotations"
+#endif
+
+namespace
+{
+    namespace fs = std::filesystem;
+
+    // The header directives (dslcheck.DIRECTIVES): the row's own columns, never part of the rotation text.
+    std::set<std::string> const DIRECTIVES = { "strategy", "spec", "comment", "threat_ceiling", "threat_ceiling_aoe",
+        "hold_tank_swing", "wait_for_attack_ms", "out_of_melee_rotation", "posture", "posture_from", "melee_while_aura",
+        "boss_melee_from", "target", "ready" };
+
+    std::string Slurp(fs::path const& path)
+    {
+        std::ifstream in(path);
+        std::stringstream ss;
+        ss << in.rdbuf();
+        return ss.str();
+    }
+
+    std::string Trim(std::string const& s)
+    {
+        size_t const b = s.find_first_not_of(" \t\r\n");
+        if (b == std::string::npos)
+            return {};
+        return s.substr(b, s.find_last_not_of(" \t\r\n") - b + 1);
+    }
+
+    std::string FirstWord(std::string const& line)
+    {
+        return line.substr(0, line.find_first_of(" \t"));
+    }
+
+    // compile_dsl.py _load_file: header directives dropped, an `include <path>` line replaced by that block's rules.
+    // `readyCondition` receives the file's own `ready <condition>` line.
+    std::string RotationText(fs::path const& root, fs::path const& file, std::string* readyCondition)
+    {
+        std::string out;
+        bool header = true;
+        std::istringstream in(Slurp(file));
+        for (std::string raw; std::getline(in, raw);)
+        {
+            std::string const line = Trim(raw);
+            if (line.empty())
+                continue;
+            std::string const word = FirstWord(line);
+            if (header && DIRECTIVES.count(word))
+            {
+                if (word == "ready" && readyCondition)
+                    *readyCondition = Trim(line.substr(5));
+                continue;
+            }
+            if (line[0] != '#')
+                header = false;
+            if (word == "include")
+            {
+                out += Slurp(root / Trim(line.substr(7)));
+                out += '\n';
+                continue;
+            }
+            out += line + '\n';
+        }
+        return out;
+    }
+
+    struct Tally
+    {
+        uint32 Files = 0;
+        uint32 Errors = 0;
+        // The parser asks the spell store about an `empower` stage; an offline test has no spell data, so
+        // that one refusal is counted apart, never as a parse error.
+        uint32 EmpowerNeedsSpellData = 0;
+    };
+
+    void ParseOne(fs::path const& root, fs::path const& file, BotRotationDsl::ParseMode mode, Tally& tally)
+    {
+        ++tally.Files;
+        std::string ready;
+        std::string const text = RotationText(root, file, &ready);
+        std::string const rel = fs::relative(file, root).string();
+
+        std::vector<std::pair<std::string, std::string>> inputs = { { rel, text } };
+        if (!ready.empty())
+            inputs.emplace_back(rel + " (ready)", "when " + ready + " -> noop");
+        for (auto const& [name, body] : inputs)
+        {
+            BotRotationDsl::Program program;
+            std::string error;
+            if (BotRotationDsl::Parse(body, program, error, mode))
+                continue;
+            if (error.find("'empower") != std::string::npos
+                && (error.find("unknown spell") != std::string::npos))
+            {
+                ++tally.EmpowerNeedsSpellData;
+                continue;
+            }
+            ++tally.Errors;
+            UNSCOPED_INFO(name << ": " << error);
+            std::cerr << "PARSE ERROR " << name << ": " << error << '\n';
+        }
+    }
+}
+
+TEST_CASE("Every rotation file parses with the engine parser", "[BotRotationDsl]")
+{
+    fs::path const root = BOT_ROTATIONS_DIR;
+    REQUIRE(fs::is_directory(root));
+
+    Tally rotations, shared, targeting;
+    for (fs::directory_entry const& entry : fs::recursive_directory_iterator(root))
+    {
+        if (!entry.is_regular_file() || entry.path().extension() != ".dsl")
+            continue;
+        std::string const top = fs::relative(entry.path(), root).begin()->string();
+        if (top == "_templates" || top == "_fixtures")
+            continue;   // reference shapes and compiler fixtures, never compiled
+        if (top == "_targeting")
+            ParseOne(root, entry.path(), BotRotationDsl::ParseMode::Targeting, targeting);
+        else if (top == "_shared")
+            ParseOne(root, entry.path(), BotRotationDsl::ParseMode::Rotation, shared);
+        else
+            ParseOne(root, entry.path(), BotRotationDsl::ParseMode::Rotation, rotations);
+    }
+
+    std::cerr << "rotation files parsed: strategy rows " << rotations.Files << ", shared " << shared.Files
+        << ", targeting " << targeting.Files << "; empower rules needing spell data (not checked offline): "
+        << rotations.EmpowerNeedsSpellData + shared.EmpowerNeedsSpellData << '\n';
+
+    // The tree ships 54 native + 40 voidspark rows, the shared blocks and the target blocks.
+    CHECK(rotations.Files >= 90);
+    CHECK(shared.Files >= 10);
+    CHECK(targeting.Files >= 5);
+    CHECK(rotations.Errors == 0);
+    CHECK(shared.Errors == 0);
+    CHECK(targeting.Errors == 0);
+}

@@ -25,6 +25,7 @@
 #include "BotTargetMgr.h"
 #include "Define.h"
 #include "ObjectGuid.h"
+#include "Position.h"
 #include <atomic>
 #include <functional>
 #include <map>
@@ -48,6 +49,11 @@ class TransportBase;
 
 /// Drive `WorldSession::HandleGameobjectReportUse` for \a go as a client does after it uses the object (BotQuestMgr.cpp).
 void BotReportGameObjectUse(Player* bot, GameObject const* go);
+
+/// A space-separated list of unsigned ids (a word that is not one is skipped).
+TC_GAME_API std::vector<uint32> ParseBotIdList(std::string const& text);
+/// `map x y z [o]` -> \a out; false when fewer than four numbers.
+TC_GAME_API bool ParseBotFastForwardDest(std::string const& text, WorldLocation& out);
 
 /// Questing controller (M2) for server-side bots.
 ///

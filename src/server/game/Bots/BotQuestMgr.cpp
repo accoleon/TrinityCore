@@ -101,6 +101,27 @@ void BotReportGameObjectUse(Player* bot, GameObject const* go)
 }
 
 
+std::vector<uint32> ParseBotIdList(std::string const& text)
+{
+    std::vector<uint32> v;
+    for (std::string_view tok : Trinity::Tokenize(text, ' ', false))
+        if (Optional<uint32> id = Trinity::StringTo<uint32>(tok))
+            v.push_back(*id);
+    return v;
+}
+
+bool ParseBotFastForwardDest(std::string const& text, WorldLocation& out)
+{
+    std::vector<float> v;
+    for (std::string_view tok : Trinity::Tokenize(text, ' ', false))
+        if (Optional<float> f = Trinity::StringTo<float>(tok))
+            v.push_back(*f);
+    if (v.size() < 4)
+        return false;
+    out.WorldRelocate(uint32(v[0]), v[1], v[2], v[3], v.size() > 4 ? v[4] : 0.0f);
+    return true;
+}
+
 namespace
 {
     // The quest a row works on - its own, or (a quest-less `|walk` / click row) the nearest earlier row's.
@@ -477,26 +498,6 @@ namespace
         }
     };
 
-    std::vector<uint32> ParseIdList(std::string const& text)
-    {
-        std::vector<uint32> v;
-        for (std::string_view tok : Trinity::Tokenize(text, ' ', false))
-            if (Optional<uint32> id = Trinity::StringTo<uint32>(tok))
-                v.push_back(*id);
-        return v;
-    }
-
-    bool ParseFastForwardDest(std::string const& text, WorldLocation& out)
-    {
-        std::vector<float> v;
-        for (std::string_view tok : Trinity::Tokenize(text, ' ', false))
-            if (Optional<float> f = Trinity::StringTo<float>(tok))
-                v.push_back(*f);
-        if (v.size() < 4)
-            return false;
-        out.WorldRelocate(uint32(v[0]), v[1], v[2], v[3], v.size() > 4 ? v[4] : 0.0f);
-        return true;
-    }
 
     StartFastForwardConfig const& GetStartFastForwardConfig()
     {
@@ -509,9 +510,9 @@ namespace
                 StartFastForwardEntry e;
                 e.Name = std::string(tok);
                 std::string const prefix = "Bot.StartFastForward." + e.Name + ".";
-                e.Maps = ParseIdList(sConfigMgr->GetStringDefault(prefix + "Maps", ""));
-                e.Quests = ParseIdList(sConfigMgr->GetStringDefault(prefix + "Quests", ""));
-                e.Spells = ParseIdList(sConfigMgr->GetStringDefault(prefix + "Spells", ""));
+                e.Maps = ParseBotIdList(sConfigMgr->GetStringDefault(prefix + "Maps", ""));
+                e.Quests = ParseBotIdList(sConfigMgr->GetStringDefault(prefix + "Quests", ""));
+                e.Spells = ParseBotIdList(sConfigMgr->GetStringDefault(prefix + "Spells", ""));
                 e.WaitMs = uint32(std::max(0, sConfigMgr->GetIntDefault(prefix + "WaitSeconds", 0))) * IN_MILLISECONDS;
                 if (e.Maps.empty() || e.Quests.empty())
                 {
@@ -520,8 +521,8 @@ namespace
                 }
                 c.Starts.push_back(std::move(e));
             }
-            c.HasDest[0] = ParseFastForwardDest(sConfigMgr->GetStringDefault("Bot.StartFastForward.Alliance", ""), c.Dest[0]);
-            c.HasDest[1] = ParseFastForwardDest(sConfigMgr->GetStringDefault("Bot.StartFastForward.Horde", ""), c.Dest[1]);
+            c.HasDest[0] = ParseBotFastForwardDest(sConfigMgr->GetStringDefault("Bot.StartFastForward.Alliance", ""), c.Dest[0]);
+            c.HasDest[1] = ParseBotFastForwardDest(sConfigMgr->GetStringDefault("Bot.StartFastForward.Horde", ""), c.Dest[1]);
             for (StartFastForwardEntry const& e : c.Starts)
             {
                 std::string maps;

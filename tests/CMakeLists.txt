@@ -22,6 +22,10 @@ target_link_libraries(tests
     game
     Catch2::Catch2WithMain)
 
+target_compile_definitions(tests
+  PRIVATE
+    BOT_ROTATIONS_DIR="${CMAKE_SOURCE_DIR}/contrib/bots/rotations")
+
 target_include_directories(tests
   PRIVATE
     ${CMAKE_CURRENT_BINARY_DIR})
