@@ -16,12 +16,20 @@
  */
 
 // The helpers both BotRotationMgr*.cpp parts use: the types, tables and constants are defined here, the functions
-// are declared here and defined in BotRotationMgr.cpp. Only BotRotationMgr*.cpp include this header.
+// are declared here and defined in one BotRotationMgr*.cpp part. Only BotRotationMgr*.cpp include this header.
 
 #ifndef TRINITYCORE_BOT_ROTATION_MGR_INTERNAL_H
 #define TRINITYCORE_BOT_ROTATION_MGR_INTERNAL_H
 
 #include "BotRotationMgr.h"
+#include "BotEventLog.h"
+#include "BotHealPredict.h"
+#include "BotTimeline.h"
+#include <array>
+#include <mutex>
+#include <string>
+#include <unordered_map>
+#include <vector>
 
 namespace BotRotationDetail
 {
@@ -232,6 +240,86 @@ namespace BotRotationDetail
             return !Bot->IsFriendlyTo(unit);
         }
     };
+} // namespace BotRotationDetail
+
+namespace BotRotationDetail
+{
+    bool MeleeSwingDelayMs(Unit* enemy, uint32& delayMs);
+    BotEvent& FightSpan(BotEvent& ev, Player const* bot);
+    void ClosePoolWait(Player* bot, BotRotationState& state, char const* outcome);
+    char const* SpellCastResultName(SpellCastResult result);
+    int64 StaggerPool(Unit const* unit);
+    bool KickInRange(Unit* bot, SpellInfo const* kick, Unit* caster);
+} // namespace BotRotationDetail
+
+namespace BotRotationDsl
+{
+    void FindHealBand(Expr const& node, uint8& band);
+} // namespace BotRotationDsl
+
+namespace BotRotationDetail
+{
+    bool IsHitDamageEffect(SpellEffectInfo const& effect);
+    bool IsAreaTarget(SpellImplicitTargetInfo const& target);
+    float EstimateHitDamage(Unit* caster, SpellInfo const* info, Unit* member, Spell* spell, bool& learned, bool skipLearned = false,
+        uint32 damageSplit = 1);
+
+    /// How a predicted cast picks its target, whichever script predicts it (a SmartAI
+    /// target type or a boss script's cast call): the one input of the victim classifier below.
+    /// PT_CAST_BAR: the cast in progress (its own unit target). PT_AREA: no single target (an area
+    /// effect or a caster-centred spell).
+    enum PredictTarget : int32 { PT_CAST_BAR = -1, PT_VICTIM = 0, PT_RANDOM, PT_RANDOM_NOT_TOP, PT_AREA };
+    float IncomingShare(Unit* caster, SpellInfo const* info, Unit* member, Group const* group,
+        ObjectGuid unitTarget, WorldLocation const* dest, int32 smartTarget, float smartMaxDist, uint32& splitOver,
+        uint32& damageSplit);
+
+    /// One cast an engaged enemy's script will start - the event id, its spell, how it
+    /// picks its target (a PredictTarget, filled by SmartAI or a boss script alike) and the time to its start.
+    struct PredictedCast
+    {
+        uint32 EventId = 0;
+        int32 Target = PT_AREA;
+        float MaxDist = 0.0f;       // a random target's range (0: the spell's)
+        uint32 BandPct = 0;         // HEALTH_PCT: the event's upper band
+        uint32 Chance = 100;        // the event's own chance, %
+        SpellInfo const* Info = nullptr;
+        uint32 DueMs = 0;           // to the cast's start
+        uint32 LandMs = 0;          // the start plus the spell's own cast time
+        char const* Source = "";
+        float HpPct = 0.0f;         // HEALTH_PCT: the caster's health now
+        float DrainPctPerSec = 0.0f;
+        bool InterruptsPrevious = false;    // SmartAI: SMARTCAST_INTERRUPT_PREVIOUS (the cast does not wait for the one in progress)
+    };
+    uint32 SpellHitDelayMs(Unit const* caster, SpellInfo const* info, Unit const* member, Position const* dest);
+    int32 BossCastTarget(Creature* creature, uint32 spellId, BotHealPredict::BossTarget kind);
+    float LearnedCastTotal(Creature* creature, uint32 spellId);
+    void AddTimelineCasters(Unit const* unit, Map const* map, std::vector<Unit*>& enemies);
+    void CollectPredictedCasts(Unit* enemy, uint32 horizonMs, std::vector<PredictedCast>& out);
+    int EntryKickDanger(BotTimeline::Entry const& entry, SpellInfo const* info, std::string& reason);
+    bool IsCastBarSource(BotTimeline::Entry const& entry);
+
+    /// One heal a party healer's cast in progress (or a hot/shield already on a member) lands on one member.
+    struct HealHit
+    {
+        Player* Member = nullptr;
+        float Amount = 0.0f;
+        uint32 AtMs = 0;
+        bool Shield = false;
+        uint32 Ticks = 1;
+        uint32 HealSpell = 0;           // the spell whose effect heals (a triggered spell differs from the cast)
+        uint32 PeriodMs = 0;            // a hot's tick period
+    };
+    bool SpellHealsOrShields(SpellInfo const* info, uint32 depth = 0);
+    void CollectHealEffects(Player* healer, SpellInfo const* info, Unit* explicitTarget, std::vector<Player*> const& members,
+        uint32 landMs, uint32 remainingMs, bool channeled, uint32 horizonMs, float chance, uint32 depth, std::vector<HealHit>& out);
+    BotTimeline::ListPtr AcquireTimeline(Unit* member);
+    int64 KickWindowFor(Player* bot, Unit* caster, uint8& rank, bool& scheduled);
+    Unit* FindNearbyAttacker(Player* bot);
+    void NoteConjureCast(Player* bot, uint32 spellId);
+    void CheckConjure(Player* bot);
+
+    enum KickFit : int { KICK_NONE = 0, KICK_IN_RANGE = 1, KICK_STEP_IN = 2 };
+    KickFit EvaluateKicker(Player* bot, SpellInfo const* kick, Unit* caster, int64 remainingMs, std::string& why);
 } // namespace BotRotationDetail
 
 #endif // TRINITYCORE_BOT_ROTATION_MGR_INTERNAL_H

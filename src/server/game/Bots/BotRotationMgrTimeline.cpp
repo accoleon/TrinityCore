@@ -1,0 +1,435 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+// BotRotationMgr: the consumers of the party timeline (view, deadly count, external and defensive casts, kick assignment verdicts).
+
+#include "BotRotationMgr.h"
+#include "BotPerf.h"
+#include "BotAI.h"
+#include "BotCombatMetrics.h"
+#include "BotDungeonMgr.h"
+#include "BotEncounter.h"
+#include "BotPullPlanOrders.h"
+#include "BotInstanceController.h"
+#include "BotOrderEmit.h"
+#include "BotTacticPlanner.h"
+#include "SpellAuras.h"
+#include "BotHazardMgr.h"
+#include "BotHealPredict.h"
+#include "BotConsumables.h"
+#include "BotLfgMgr.h"
+#include "BotMgr.h"
+#include "BotQuestMgr.h"
+#include "BotVendorMgr.h"
+#include "BotAggroMap.h"
+#include "CellImpl.h"
+#include "Config.h"
+#include "DB2Stores.h"
+#include "DisableMgr.h"
+#include "Group.h"
+#include "GroupMgr.h"
+#include "GameTime.h"
+#include "GridNotifiers.h"
+#include "GridNotifiersImpl.h"
+#include "Item.h"
+#include "SpellAuraEffects.h"
+#include "Log.h"
+#include "MotionMaster.h"
+#include "MoveSpline.h"
+#include "ObjectAccessor.h"
+#include "ObjectGuid.h"
+#include "Player.h"
+#include "CreatureAIImpl.h"
+#include "ScriptedCreature.h"
+#include "SmartAI.h"
+#include "Map.h"
+#include "SharedDefines.h"
+#include "Spell.h"
+#include "SpellHistory.h"
+#include "SpellInfo.h"
+#include "SpellMgr.h"
+#include "StringFormat.h"
+#include "ThreatManager.h"
+#include "Timer.h"
+#include <algorithm>
+#include <limits>
+#include <cmath>
+#include <mutex>
+#include <map>
+#include <unordered_map>
+#include <set>
+
+#include "BotRotationMgrInternal.h"
+
+using namespace BotRotationDetail;
+
+
+// ---- The consumers of the survival projection. ----
+
+namespace
+{
+    /// What \a info does for \a target when cast by \a healer, read from its effects: damage taken reduced
+    /// (SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN), damage redirected (SPELL_AURA_SPLIT_DAMAGE_PCT), an absorb
+    /// (SPELL_AURA_SCHOOL_ABSORB, through the heal reader's shield amount) and a death turned into a share of the
+    /// maximum health (a healing-modifier aura beside a dummy effect that names the share). True when it protects.
+    bool ProtectionOf(Player* healer, Unit* target, SpellInfo const* info, BotTimeline::ExternalClaim& claim)
+    {
+        bool healingMod = false;
+        float dummyPct = 0.0f;
+        for (SpellEffectInfo const& effect : info->GetEffects())
+        {
+            if (effect.IsAura() && effect.ApplyAuraName == SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN)
+            {
+                float const value = float(effect.CalcValue(healer, nullptr, target));
+                if (value < 0.0f)
+                    claim.ReducePct += -value / 100.0f;
+            }
+            else if (effect.IsAura() && effect.ApplyAuraName == SPELL_AURA_SPLIT_DAMAGE_PCT)
+                claim.SplitPct += float(effect.CalcValue(healer, nullptr, target)) / 100.0f;
+            else if (effect.IsAura() && effect.ApplyAuraName == SPELL_AURA_MOD_HEALING_PCT)
+                healingMod = true;
+            else if (effect.IsEffect(SPELL_EFFECT_DUMMY))
+                dummyPct = float(effect.CalcValue(healer, nullptr, target));
+        }
+        if (healingMod && dummyPct > 0.0f && dummyPct <= 100.0f)
+            claim.RescuePct = dummyPct / 100.0f;
+        if (Player* const targetPlayer = target->ToPlayer())
+            if (SpellHealsOrShields(info))
+            {
+                std::vector<HealHit> hits;
+                CollectHealEffects(healer, info, target, { targetPlayer }, 0, 0, false, 60000, 1.0f, 0, hits);
+                for (HealHit const& hit : hits)
+                    if (hit.Shield && hit.Member == targetPlayer)
+                        claim.Absorb += hit.Amount;
+            }
+        claim.ReducePct = std::min(claim.ReducePct, 1.0f);
+        claim.SplitPct = std::min(claim.SplitPct, 1.0f);
+        return claim.ReducePct > 0.0f || claim.SplitPct > 0.0f || claim.Absorb > 0.0f || claim.RescuePct > 0.0f;
+    }
+
+    std::string DriverTextOf(BotTimeline::Entry const& entry)
+    {
+        return Trinity::StringFormat("{} '{}' spell {} '{}' ({})", entry.SpellId ? "cast" : "melee", entry.CasterName, entry.SpellId,
+            entry.SpellName, entry.Source);
+    }
+
+    std::pair<ObjectGuid, uint64> PartyKeyOf(Unit* member)
+    {
+        Player* const player = member->ToPlayer();
+        Group const* const group = player ? player->GetGroup() : nullptr;
+        return { group ? group->GetGUID() : member->GetGUID(), (uint64(member->GetMap()->GetInstanceId()) << 32) | member->GetMap()->GetId() };
+    }
+}
+
+BotTimeline::View BotRotationMgr::TimelineViewOf(Unit* member, BotTimeline::ExternalClaim const* extra, BotTimeline::ListPtr* listOut, BotTimeline::View* afterOut) const
+{
+    BotTimeline::View view;
+    if (!sBotTimeline->IsEnabled() || !member || !member->IsPlayer() || !member->IsAlive() || !member->GetMap())
+        return view;
+    BotTimeline::ListPtr const list = listOut && *listOut ? *listOut : AcquireTimeline(member);
+    if (listOut)
+        *listOut = list;
+    if (!list)
+        return view;
+    uint32 index = 0;
+    for (; index < list->Members.size(); ++index)
+        if (list->Members[index].Guid == member->GetGUID())
+            break;
+    if (index >= list->Members.size())
+        return view;
+    uint32 const now = GameTime::GetGameTimeMS();
+    uint32 const age = now - list->BuiltMs;
+    auto const [partyKey, mapKey] = PartyKeyOf(member);
+    std::vector<BotTimeline::ExternalClaim> claims = sBotTimeline->ClaimsFor(partyKey, mapKey, member->GetGUID(), now);
+    // With \a afterOut the view is walked twice on the same kick decisions: as it stands, and with \a extra's effect.
+    std::vector<BotTimeline::ExternalClaim> claimsWithExtra = claims;
+    if (extra)
+        claimsWithExtra.push_back(*extra);
+    if (extra && !afterOut)
+        claims = claimsWithExtra;
+
+    // A cast bar entry is covered when its caster holds an open kick assignment (not yet kicked) whose kicker is ready
+    // and reaches the caster (in range, or a step-in that arrives with the cast's last 350 ms).
+    auto const kicked = [&](uint32 entryIndex) -> bool
+    {
+        BotTimeline::Entry const& entry = list->Entries[entryIndex];
+        if (!sBotTimeline->KickAssign() || !entry.SpellId || !entry.Interruptible)
+            return false;
+        {
+            // An instance with a controller: the cast is covered while an order on it is open and its kicker is alive.
+            BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(member);
+            if (kickBoard.Controlled())
+            {
+                for (BotKickPlan::Order const& order : kickBoard.Controller()->KickLane().Orders())
+                    if (order.Target == entry.Caster && order.Spell == entry.SpellId && BotKickPlan::IsOpen(order.State))
+                        if (Player const* const holder = ObjectAccessor::GetPlayer(*member, order.Bot); holder && holder->IsAlive())
+                            return true;
+                return false;
+            }
+        }
+        if (!IsCastBarSource(entry))
+        {
+            // A predicted cast whose bar opens within the assignment's reaction time (500 ms) is covered when a party kicker
+            // is ready and reaches the caster: the assignment is made the moment the bar exists.
+            if (entry.DueMs > age + 500)
+                return false;
+            Unit* const caster = ObjectAccessor::GetUnit(*member, entry.Caster);
+            Group const* const group = member->ToPlayer()->GetGroup();
+            if (!caster || !caster->IsAlive() || !group)
+                return false;
+            for (GroupReference const& reference : group->GetMembers())
+                if (Player* const kicker = reference.GetSource())
+                    if (kicker->IsAlive() && kicker->GetMap() == member->GetMap() && sBotMgr->IsBotLoggedIn(kicker->GetGUID()))
+                        if (SpellInfo const* const kick = ReadyKickSpell(kicker))
+                        {
+                            std::string why;
+                            if (EvaluateKicker(kicker, kick, caster, int64(entry.LandMs), why) != KICK_NONE)
+                                return true;
+                        }
+            return false;
+        }
+        ObjectGuid holderGuid;
+        {
+            BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(member);
+            auto const itr = kickBoard->InterruptClaims.find(entry.Caster);
+            if (itr == kickBoard->InterruptClaims.end() || !itr->second.Assigned || itr->second.KickIssuedMs != 0 || itr->second.SpellId != entry.SpellId)
+                return false;
+            holderGuid = itr->second.Holder;
+        }
+        Player* const holder = ObjectAccessor::FindPlayer(holderGuid);
+        Unit* const caster = ObjectAccessor::GetUnit(*member, entry.Caster);
+        if (!holder || !caster || !caster->IsAlive())
+            return false;
+        SpellInfo const* const kick = ReadyKickSpell(holder);
+        std::string why;
+        int64 const remaining = int64(entry.LandMs) - int64(age);
+        return kick && EvaluateKicker(holder, kick, caster, remaining, why) != KICK_NONE;
+    };
+    std::map<uint32, bool> memo;
+    auto const memoKicked = [&](uint32 entryIndex) -> bool
+    {
+        auto const found = memo.find(entryIndex);
+        if (found != memo.end())
+            return found->second;
+        return memo[entryIndex] = kicked(entryIndex);
+    };
+    BotTimeline::View const result = sBotTimeline->Evaluate(*list, index, now, memoKicked, claims);
+    if (afterOut)
+        *afterOut = sBotTimeline->Evaluate(*list, index, now, memoKicked, claimsWithExtra);
+    return result;
+}
+
+uint32 BotRotationMgr::TimelineDeadlyCount(Unit* anchor) const
+{
+    if (!sBotTimeline->IsEnabled() || !anchor || !anchor->IsPlayer() || !anchor->GetMap())
+        return 0;
+    Group const* const group = anchor->ToPlayer()->GetGroup();
+    uint32 count = 0;
+    if (!group)
+        return TimelineViewOf(anchor).DeadlyClaimed ? 1 : 0;
+    for (GroupReference const& reference : group->GetMembers())
+        if (Player* const partyMember = reference.GetSource())
+            if (partyMember->GetMap() == anchor->GetMap() && partyMember->IsAlive() && TimelineViewOf(partyMember).DeadlyClaimed)
+                ++count;
+    return count;
+}
+
+bool BotRotationMgr::HasOtherPartyHealer(Player* bot) const
+{
+    if (Group const* const group = bot->GetGroup())
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player* const partyMember = reference.GetSource())
+                if (partyMember != bot && partyMember->IsAlive() && partyMember->GetMap() == bot->GetMap() && IsPartyHealer(partyMember)
+                    && sBotMgr->IsBotLoggedIn(partyMember->GetGUID()))
+                    return true;
+    return false;
+}
+
+bool BotRotationMgr::GroupCooldownBlocked(Player* bot, uint32 spell) const
+{
+    if (!sBotTimeline->GroupCooldown() || !bot->GetMap())
+        return true;
+    // On a map with a controller the group cooldown board answers (its planner ranks the healers first).
+    if (std::optional<bool> const planned = CooldownOrderGate(bot, spell))
+        return *planned;
+    uint32 const now = GameTime::GetGameTimeMS();
+    auto const [partyKey, mapKey] = PartyKeyOf(bot);
+    if (sBotTimeline->GroupClaimed(partyKey, mapKey, now))
+        return true;
+    // Healers first: a party healer that is alive has the first 1.5 s of a window to answer with its own cooldown.
+    uint32 const since = sBotTimeline->NoteGroupDeadly(partyKey, mapKey, TimelineDeadlyCount(bot) >= sBotTimeline->GroupCooldownMembers(), now);
+    if (since && !IsPartyHealer(bot) && now - since < 1500)
+        if (Group const* const group = bot->GetGroup())
+            for (GroupReference const& reference : group->GetMembers())
+                if (Player* const partyMember = reference.GetSource())
+                    if (partyMember != bot && partyMember->IsAlive() && partyMember->GetMap() == bot->GetMap() && IsPartyHealer(partyMember)
+                        && sBotMgr->IsBotLoggedIn(partyMember->GetGUID()))
+                        return true;
+    return false;
+}
+
+void BotRotationMgr::OnTimelineExternalCast(Player* healer, Unit* target, SpellInfo const* info, bool reservationRow)
+{
+    if (!sBotTimeline->ExternalReserve() || !target || !target->IsPlayer() || !target->GetMap() || !info)
+        return;
+    BotTimeline::ExternalClaim claim;
+    if (!ProtectionOf(healer, target, info, claim))
+        return;
+    if (!reservationRow && claim.ReducePct <= 0.0f && claim.SplitPct <= 0.0f)
+        return;
+    BotTimeline::ListPtr list;
+    BotTimeline::View after;
+    BotTimeline::View before;
+    {
+        // The claim's effect needs the driver first: walk once as it stands, then again with the effect below.
+        before = TimelineViewOf(target, nullptr, &list);
+    }
+    if (!list || !before.Present || before.Driver < 0)
+        return;
+    BotTimeline::Entry const& driver = list->Entries[uint32(before.Driver)];
+    uint32 const now = GameTime::GetGameTimeMS();
+    auto const [partyKey, mapKey] = PartyKeyOf(target);
+    claim.Party = partyKey;
+    claim.MapKey = mapKey;
+    claim.Caster = driver.Caster;
+    claim.CasterEntry = driver.CasterEntry;
+    claim.Spell = driver.SpellId;
+    claim.DriverText = DriverTextOf(driver);
+    claim.Target = target->GetGUID();
+    claim.TargetName = target->GetName();
+    claim.Healer = healer->GetGUID();
+    claim.HealerName = healer->GetName();
+    claim.ExternalSpell = info->Id;
+    claim.ExternalName = (*info->SpellName)[LOCALE_enUS];
+    claim.TakenMs = now;
+    uint32 impact = 0;
+    for (BotTimeline::Target const& t : driver.Targets)
+        if (t.Member == target->GetGUID())
+            impact = std::max(t.ImpactMs, driver.SpellId ? t.ImpactMs : driver.DueMs);
+    uint32 const age = now - list->BuiltMs;
+    claim.ReleaseMs = list->BuiltMs + std::max(impact, age) + 700;
+    int32 const duration = info->GetDuration();
+    claim.EffectEndMs = now + uint32(duration > 0 ? duration : 10000);
+    BotTimeline::View const base = TimelineViewOf(target, &claim, &list, &after);
+    std::string const driverText = claim.DriverText;
+    float const hitPct = base.DriverAlonePct;
+    if (!sBotTimeline->TakeExternal(claim))
+        return;
+    BotEvent("Combat", "timeline", "external").Bot(healer).Str("target", target->GetName()).UInt("target_guid", target->GetGUID().GetCounter())
+        .UInt("spell", info->Id).Str("spell_name", (*info->SpellName)[LOCALE_enUS]).Str("driver", driverText)
+        .UInt("driver_spell", driver.SpellId).UInt("driver_caster_guid", driver.Caster.GetCounter()).Bool("by_ability", base.ByAbility)
+        .Real("driver_pct", hitPct).Real("before_lowest_pct", base.ClaimedLowestPct).Real("after_lowest_pct", after.Present ? after.ClaimedLowestPct : base.ClaimedLowestPct)
+        .Bool("before_deadly", base.DeadlyClaimed).Bool("after_deadly", after.Present ? after.DeadlyClaimed : base.DeadlyClaimed)
+        .Real("reduce_pct", claim.ReducePct * 100.0f).Real("split_pct", claim.SplitPct * 100.0f).Real("absorb", claim.Absorb)
+        .Real("rescue_pct", claim.RescuePct * 100.0f).Bool("reservation_row", reservationRow).Bool("self", target == healer)
+        .Real("hp_pct", target->GetHealthPct()).Emit();
+    sBotTimeline->AddWatch("external", { { target->GetGUID(), target->GetName() } }, healer->GetName(), info->Id, now, driverText);
+}
+
+void BotRotationMgr::OnTimelineDefensiveCast(Player* bot, SpellInfo const* info)
+{
+    if (!sBotTimeline->PredictedDefensive() || !info)
+        return;
+    // The defensive fires the bot's defensive order on the controller's board (or is recorded as its own).
+    FireDefensiveOrder(bot, info);
+    BotTimeline::ListPtr const list = AcquireTimeline(bot);
+    BotTimeline::View const view = TimelineViewOf(bot);
+    if (!list || !view.Present)
+        return;
+    std::string drivers = view.Driver >= 0 ? DriverTextOf(list->Entries[uint32(view.Driver)]) : std::string("-");
+    uint32 const now = GameTime::GetGameTimeMS();
+    BotEvent("Combat", "timeline", "defensive").Bot(bot).UInt("spell", info->Id).Str("spell_name", (*info->SpellName)[LOCALE_enUS])
+        .Real("projection_pct", view.ClaimedLowestPct).Real("raw_projection_pct", view.LowestPct).Str("drivers", drivers)
+        .Bool("by_ability", view.ByAbility).Bool("skipped_for_external", false).Real("hp_pct", bot->GetHealthPct()).Emit();
+    sBotTimeline->AddWatch("defensive", { { bot->GetGUID(), bot->GetName() } }, bot->GetName(), info->Id, now, drivers);
+    // The defensive stands as a claim on the member too: a second protection on the same predicted hit is not wanted.
+    if (view.Driver >= 0)
+    {
+        BotTimeline::ExternalClaim claim;
+        if (ProtectionOf(bot, bot, info, claim))
+        {
+            BotTimeline::Entry const& driver = list->Entries[uint32(view.Driver)];
+            auto const [partyKey, mapKey] = PartyKeyOf(bot);
+            claim.Party = partyKey;
+            claim.MapKey = mapKey;
+            claim.Caster = driver.Caster;
+            claim.CasterEntry = driver.CasterEntry;
+            claim.Spell = driver.SpellId;
+            claim.DriverText = drivers;
+            claim.Target = bot->GetGUID();
+            claim.TargetName = bot->GetName();
+            claim.Healer = bot->GetGUID();
+            claim.HealerName = bot->GetName();
+            claim.ExternalSpell = info->Id;
+            claim.ExternalName = (*info->SpellName)[LOCALE_enUS];
+            claim.TakenMs = now;
+            uint32 impact = 0;
+            for (BotTimeline::Target const& t : driver.Targets)
+                if (t.Member == bot->GetGUID())
+                    impact = t.ImpactMs;
+            claim.ReleaseMs = list->BuiltMs + std::max(impact, now - list->BuiltMs) + 700;
+            int32 const duration = info->GetDuration();
+            claim.EffectEndMs = now + uint32(duration > 0 ? duration : 10000);
+            sBotTimeline->TakeExternal(std::move(claim));
+        }
+    }
+}
+
+void BotRotationMgr::OnTimelineGroupCooldownCast(Player* bot, SpellInfo const* info)
+{
+    if (!sBotTimeline->GroupCooldown() || !info || !bot->GetMap())
+        return;
+    uint64 const orderId = FireCooldownOrder(bot, info);
+    uint32 const now = GameTime::GetGameTimeMS();
+    auto const [partyKey, mapKey] = PartyKeyOf(bot);
+    BotTimeline::GroupClaim claim;
+    claim.Party = partyKey;
+    claim.MapKey = mapKey;
+    claim.Healer = bot->GetGUID();
+    claim.HealerName = bot->GetName();
+    claim.Spell = info->Id;
+    claim.TakenMs = now;
+    claim.ExpireMs = now + sBotTimeline->HorizonMs();
+    std::vector<std::pair<ObjectGuid, std::string>> deadly;
+    std::string names;
+    if (Group const* const group = bot->GetGroup())
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player* const partyMember = reference.GetSource())
+                if (partyMember->GetMap() == bot->GetMap() && partyMember->IsAlive() && TimelineViewOf(partyMember).DeadlyClaimed)
+                {
+                    deadly.emplace_back(partyMember->GetGUID(), partyMember->GetName());
+                    names += (names.empty() ? "" : ",") + partyMember->GetName();
+                }
+    if (!sBotTimeline->TakeGroup(claim))
+        return;
+    BotEvent("Combat", "timeline", "group_cooldown").Bot(bot).UInt("spell", info->Id).Str("spell_name", (*info->SpellName)[LOCALE_enUS])
+        .UInt("members_deadly", uint32(deadly.size())).Str("members", names).UInt("threshold", sBotTimeline->GroupCooldownMembers())
+        .Bool("healer", IsPartyHealer(bot)).UInt("window_ms", sBotTimeline->HorizonMs()).UInt("order_id", orderId).Emit();
+    if (!deadly.empty())
+        sBotTimeline->AddWatch("group_cooldown", std::move(deadly), bot->GetName(), info->Id, now, names);
+}
+
+void BotRotationMgr::NoteDefensiveSkippedForExternal(Player* bot, BotTimeline::View const& view)
+{
+    uint32 const now = GameTime::GetGameTimeMS();
+    if (!sBotTimeline->Throttle(Trinity::StringFormat("dskip:{}", bot->GetGUID().GetCounter()), now, 2000))
+        return;
+    BotTimeline::ListPtr const list = AcquireTimeline(bot);
+    std::string drivers = list && view.Driver >= 0 ? DriverTextOf(list->Entries[uint32(view.Driver)]) : std::string("-");
+    BotEvent("Combat", "timeline", "defensive").Bot(bot).UInt("spell", 0).Str("spell_name", "").Real("projection_pct", view.ClaimedLowestPct)
+        .Real("raw_projection_pct", view.LowestPct).Str("drivers", drivers).Bool("by_ability", view.ByAbility)
+        .Bool("skipped_for_external", true).Real("hp_pct", bot->GetHealthPct()).Emit();
+}
