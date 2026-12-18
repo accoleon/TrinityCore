@@ -1,0 +1,437 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "BotAIInternal.h"
+
+namespace
+{
+
+    // The farthest a spot at the bot's height stands from a boss that holds its ground, as the centre distance spot
+    // picks measure, and is still in the boss's own melee reach less `marginYd`: `Unit::IsWithinMeleeRange` measures in
+    // three dimensions, so a boss standing below the tank's floor (a twin in the venom under the platform's edge)
+    // reaches less far across it.
+    float StillBossReach2d(Player const* bot, Unit const* boss, float marginYd)
+    {
+        float const reach = bot->GetMeleeRange(boss);
+        float const dz = boss->GetPositionZ() - bot->GetPositionZ();
+        return std::max(0.0f, std::sqrt(std::max(0.0f, reach * reach - dz * dz)) - marginYd);
+    }
+
+    // The arc a party's followers spread over, centred on BOT_FOLLOW_ANGLE: a
+    // quarter turn each way from directly behind, so every slot stays behind the
+    // leader. `MoveFollow` puts a follower at `Bot.Follow.Distance` plus both
+    // combat reaches *along its own angle*, so a slot beside or in front of the
+    // leader would make its bot run ahead of the person it follows to hold the
+    // place - overtaking her in a corridor. Behind-only keeps every bot trailing.
+    constexpr float BOT_FOLLOW_ARC_SPAN = float(M_PI) / 2.0f;
+
+    // How far a follower may sit off its own slot angle before it walks back, as
+    // a fraction of the slot width. `MoveFollow`'s own tolerance is a quarter turn
+    // (`ChaseAngle`'s default), which is wider than a slot in any party of three
+    // or more: neighbouring followers accept each other's angles and come to rest
+    // on the same point. A twentieth of a slot pins each follower to its own
+    // angle - within 0.13 yd at the default distance in a four-follower party,
+    // where the slot itself is 2.6 yd wide - so the middle of the arc does not
+    // bunch up while the outside slots stay free to walk.
+    constexpr float BOT_FOLLOW_SLOT_TOLERANCE = 0.05f;
+    /// The tolerance the melee band's own movement carries when a bot closes in
+    /// (`MoveChase`'s melee range is the game's, and a bot at the edge of it is
+    /// still attacking): a bot in melee has to stay inside the reach plus this.
+    constexpr float BOT_HAZARD_KEEP_VICTIM_TOLERANCE = 0.5f;
+    /// A spot of a still boss's tank stays this far inside the boss's reach (`StillBossReach2d`).
+    constexpr float BOT_STILL_BOSS_REACH_MARGIN_YD = 1.0f;
+    // The path to a chosen spot may be this much longer than the straight line, and at most
+    // this many spots are given a path query per tick.
+    constexpr float BOT_HAZARD_SPOT_PATH_RATIO = 1.6f;
+    constexpr float BOT_HAZARD_SPOT_PATH_SLACK = 3.0f;
+    // How far above the bot an escape spot's floor is searched from (EscapeSpotUsable), at most.
+    constexpr float BOT_HAZARD_SPOT_MAX_RISE_YD = 12.0f;
+}
+
+namespace BotAIDetail
+{
+    // An encounter boss whose script holds it where it stands (no combat movement, The Twin Fangs in the venom): it never
+    // walks to its tank, so a tank that leaves its melee reach is out of reach until it walks back.
+    bool HoldsItsGround(Creature* boss)
+    {
+        ScriptedAI const* const ai = boss && boss->IsAIEnabled() ? dynamic_cast<ScriptedAI const*>(boss->AI()) : nullptr;
+        return ai && !ai->IsCombatMovementAllowed();
+    }
+
+    /// Whether a ranged or healer stand keeps the band round \a unit in a boss encounter: an encounter boss does (the band
+    /// keeps them out of what strikes round it); an add of the encounter is dealt with from anywhere in casting reach, as
+    /// players do, and a walk out to a band round it would cancel the casts at it.
+    bool KeepsCombatBand(Unit const* unit)
+    {
+        Creature const* const creature = unit ? unit->ToCreature() : nullptr;
+        if (!creature)
+            return false;
+        if (creature->IsDungeonBoss() || creature->isWorldBoss())
+            return true;
+        InstanceScript const* const instance = creature->GetInstanceScript();
+        return instance && instance->GetBossDungeonEncounter(creature);
+    }
+
+    /// The shared two-way eye-height sight test (`BotSteer::EyesMeetAt` / `BotSteer::EyesMeet`).
+    bool BotEyesMeetAt(Map const* map, PhaseShift const& phase, float x, float y, float ez, float ux, float uy, float uz)
+    {
+        return BotSteer::EyesMeetAt(map, phase, x, y, ez, ux, uy, uz);
+    }
+
+    bool BotEyesMeet(Map const* map, PhaseShift const& phase, float x, float y, float ez, Unit const* unit)
+    {
+        return BotSteer::EyesMeet(map, phase, x, y, ez, unit);
+    }
+
+    FollowSlot ResolveFollowSlot(Player* me, Unit const* anchor)
+    {
+        FollowSlot slot;
+
+        Group* const group = me->GetGroup();
+        if (!group)
+            return slot;
+
+        uint32 followers = 0, index = 0;
+        for (GroupReference const& reference : group->GetMembers())
+        {
+            Player* const member = reference.GetSource();
+            if (!member || member == anchor)
+                continue;
+
+            if (member == me)
+                index = followers;
+
+            ++followers;
+        }
+
+        // `me` is online and grouped, so it is always counted; a count of zero is
+        // the impossible case, and a count of one is what a lone follower already
+        // was: the single point directly behind the leader.
+        slot.Followers = followers ? followers : 1;
+        slot.Index = followers ? index : 0;
+
+        if (slot.Followers > 1)
+        {
+            float const slotWidth = BOT_FOLLOW_ARC_SPAN / float(slot.Followers - 1);
+            slot.Angle = BOT_FOLLOW_ANGLE
+                + (float(slot.Index) - 0.5f * float(slot.Followers - 1)) * slotWidth;
+            slot.Tolerance = slotWidth * BOT_FOLLOW_SLOT_TOLERANCE;
+        }
+
+        return slot;
+    }
+    /// The point a stand walk to (x, y, z) moves to: the spot, or the rim waypoint of the encounter's no-go detour. A
+    /// waypoint within a yard of the bot is no walk (the move ends in the tick it starts, every tick): the walk goes to
+    /// the spot itself.
+    void StandWalkDest(Player* bot, float& x, float& y, float& z, bool hazards)
+    {
+        float dx = x, dy = y, dz = z;
+        if (BotEncounter::DetourFor(bot, dx, dy, dz, hazards)
+            && (bot->GetExactDist2d(dx, dy) >= 1.0f || BotEncounter::FrontShapeHeld(bot)))
+        {
+            x = dx;
+            y = dy;
+            z = dz;
+        }
+    }
+    /// Whether the walkable surface at (x, y) lies more than `stepYd` above or below `target`'s feet. The floor is searched
+    /// from 9 yd over the target: a search from just over its feet finds the floor under a slope or a ledge beside it and
+    /// misses the slope itself, which a chase to that side then climbs.
+    bool SpotOffTargetFloor(Player* bot, Unit const* target, float x, float y, float stepYd)
+    {
+        constexpr float SpotFloorProbeYd = 9.0f;
+        float surface = target->GetPositionZ() + SpotFloorProbeYd;
+        bot->UpdateAllowedPositionZ(x, y, surface);
+        return std::fabs(surface - target->GetPositionZ()) > stepYd;
+    }
+
+    VictimHold GetVictimHold(Player* bot)
+    {
+        VictimHold hold;
+        Unit* victim = bot->GetVictim();
+        // A tank keeps the reach of a boss that holds its ground and swings at it, whatever the tank attacks: that boss
+        // does not follow it out. A boss its script moved away from its home is held nowhere: it comes back to its home,
+        // where the tank waits (the tank lane's home order, `UpdateTankHomeOrder`).
+        if (sBotLfgMgr->IsPartyTank(bot))
+        {
+            Creature* stillBoss = nullptr;
+            for (Unit* const attacker : bot->getAttackers())
+            {
+                Creature* const creature = attacker ? attacker->ToCreature() : nullptr;
+                if (!creature || !creature->IsAlive() || creature->GetVictim() != bot || !HoldsItsGround(creature))
+                    continue;
+                if (!stillBoss || creature == victim)
+                    stillBoss = creature;
+            }
+            if (stillBoss)
+                victim = stillBoss;
+            Creature* const victimCreature = victim ? victim->ToCreature() : nullptr;
+            if (victimCreature && HoldsItsGround(victimCreature)
+                && victimCreature->GetExactDist2d(victimCreature->GetHomePosition().GetPositionX(), victimCreature->GetHomePosition().GetPositionY())
+                    > bot->GetMeleeRange(victimCreature))
+                return hold;
+        }
+        if (!victim || !victim->IsAlive() || victim->GetMap() != bot->GetMap()
+            || !bot->IsValidAttackTarget(victim))
+            return hold;
+        // A victim under the ground (a boss that submerged) has no reach to keep: the escape goes where the ground is safe.
+        if (victim->GetStandState() == UNIT_STAND_STATE_SUBMERGED)
+            return hold;
+
+        float const meleeBand = bot->GetMeleeRange(victim) + BOT_HAZARD_KEEP_VICTIM_TOLERANCE;
+        hold.Has = true;
+        hold.Victim = victim;
+        hold.InMelee = bot->IsWithinMeleeRange(victim);
+        // Inside melee: the hold is the melee band and nothing wider. At range: the hold is the distance the
+        // bot is already fighting at. Both are centre distances - what a spot is measured with (the melee band
+        // is one already: `IsWithinMeleeRange` measures centres) - never `GetDistance`, which takes both combat
+        // reaches off and so would hold a ranged bot ~3 yd closer than it stands.
+        hold.Limit = hold.InMelee ? meleeBand : std::max(bot->GetExactDist2d(victim), meleeBand);
+        // The tank of a boss that holds its ground and swings at it: every spot stays in the boss's own reach, wherever
+        // the tank stands now, since the boss swings its ranged attack at a tank out of it.
+        if (Creature* const victimCreature = victim->ToCreature(); victimCreature && sBotLfgMgr->IsPartyTank(bot)
+            && victimCreature->GetVictim() == bot && HoldsItsGround(victimCreature))
+            hold.Limit = StillBossReach2d(bot, victimCreature, BOT_STILL_BOSS_REACH_MARGIN_YD);
+        return hold;
+    }
+
+    /// The floor at (x, y) for a bot standing at its own height. `UpdateAllowedPositionZ` finds none above the bot's
+    /// start (`Map::GetHeight` looks a couple of yards up at most), so a spot on higher ground falls to the ADT
+    /// heightmap, 0 in a dungeon. The floor searched from as high as a walkable slope can rise over the distance is
+    /// taken too, and of the two the one nearer the bot's height is the spot's floor.
+    float EncounterSpotFloor(Player* bot, float x, float y)
+    {
+        float const botZ = bot->GetPositionZ();
+        float own = botZ;
+        bot->UpdateAllowedPositionZ(x, y, own);
+        float const rise = std::min(std::hypot(x - bot->GetPositionX(), y - bot->GetPositionY()), BOT_HAZARD_SPOT_MAX_RISE_YD);
+        float high = botZ + rise;
+        bot->UpdateAllowedPositionZ(x, y, high);
+        return std::fabs(high - botZ) < std::fabs(own - botZ) ? high : own;
+    }
+
+    /// The world's say on a geometry-safe spot: a walkable path of sane length, and for a
+    /// bot fighting at range a line of sight to its victim from there. `z` receives the spot's floor. In a
+    /// dungeon run, a spot inside an un-engaged hostile's aggro radius is no spot (`BotDungeonMgr::MemberMoveAllowed`,
+    /// kind `hazard`): with the tank fighting the Shadowy Attendants at their spawn, its dodges out of a Haunted
+    /// Servitor's ground effect and a Rain of Fire walked it 14-16 yd from Baron Silverlaine and pulled him.
+    bool EscapeSpotUsable(Player* bot, VictimHold const& hold, float x, float y, float& z, SpotRejects* rejects,
+        float* pathYd)
+    {
+        // The floor is searched downward from the bot's height (`Map::GetHeight` ignores terrain more than a couple of
+        // yards above the start), so a spot up a slope resolves to whatever lies below the terrain there - a cave floor
+        // 30 yd down beside the Grizzled Warbringer camp in the Den of Nalorakk - and its path is incomplete. A spot is
+        // first asked at the floor found from as high as a walkable slope can rise over the straight distance; the floor
+        // from the bot's own height is the fallback when that one has no complete path.
+        float const rise = std::min(std::hypot(x - bot->GetPositionX(), y - bot->GetPositionY()), BOT_HAZARD_SPOT_MAX_RISE_YD);
+        float highZ = bot->GetPositionZ() + rise;
+        bot->UpdateAllowedPositionZ(x, y, highZ);
+        z = bot->GetPositionZ();
+        bot->UpdateAllowedPositionZ(x, y, z);
+        if (std::fabs(highZ - z) > 1.0f)
+        {
+            PathGenerator high(bot);
+            high.CalculatePath(x, y, highZ, false);
+            if (!(high.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE)))
+                z = highZ;
+        }
+
+        if (!sBotDungeonMgr->MemberMoveAllowed(bot, x, y, z, "hazard"))
+        {
+            if (rejects)
+                ++rejects->Move;
+            return false;
+        }
+
+        // A spot in a liquid that hurts the bot is no escape: the liquid step-out takes the bot back out of it at once.
+        if (!bot->IsImmuneToEnvironmentalDamage())
+            if (BotHazard::LiquidContact const liquid = BotHazard::GetLiquidContact(bot, x, y, z); liquid.Contact && liquid.Harmful)
+            {
+                if (rejects)
+                    ++rejects->Liquid;
+                return false;
+            }
+
+        PathGenerator path(bot);
+        path.CalculatePath(x, y, z, false);
+        if (path.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE))
+        {
+            if (rejects)
+            {
+                ++rejects->Path;
+                if (!rejects->HasPath)
+                {
+                    rejects->HasPath = true;
+                    rejects->PathX = x;
+                    rejects->PathY = y;
+                    rejects->PathZ = z;
+                    rejects->PathType = uint32(path.GetPathType());
+                    G3D::Vector3 const& end = path.GetActualEndPosition();
+                    rejects->EndX = end.x;
+                    rejects->EndY = end.y;
+                    rejects->EndZ = end.z;
+                }
+            }
+            return false;
+        }
+
+        float const straight = std::hypot(x - bot->GetPositionX(), y - bot->GetPositionY());
+        if (path.GetPathLength() > straight * BOT_HAZARD_SPOT_PATH_RATIO + BOT_HAZARD_SPOT_PATH_SLACK)
+        {
+            if (rejects)
+                ++rejects->Long;
+            return false;
+        }
+
+        // A walk that dips into a liquid that hurts the bot (a platform's edge sloping under a venom surface) is no
+        // escape either: the liquid step-out turns the bot back before it gets there, and the two take turns.
+        if (!bot->IsImmuneToEnvironmentalDamage())
+        {
+            constexpr float LIQUID_PATH_STEP_YD = 1.0f;
+            Movement::PointsArray const& points = path.GetPath();
+            for (size_t i = 1; i < points.size(); ++i)
+            {
+                G3D::Vector3 const& from = points[i - 1];
+                G3D::Vector3 const& to = points[i];
+                uint32 const steps = std::max<uint32>(1, uint32((to - from).length() / LIQUID_PATH_STEP_YD));
+                for (uint32 step = 1; step <= steps; ++step)
+                {
+                    G3D::Vector3 const at = from + (to - from) * (float(step) / float(steps));
+                    if (BotHazard::LiquidContact const liquid = BotHazard::GetLiquidContact(bot, at.x, at.y, at.z); liquid.Contact && liquid.Harmful)
+                    {
+                        if (rejects)
+                            ++rejects->Liquid;
+                        return false;
+                    }
+                }
+            }
+        }
+
+        if (hold.Has && !hold.InMelee && !hold.Victim->IsWithinLOS(x, y, z))
+        {
+            if (rejects)
+                ++rejects->Los;
+            return false;
+        }
+
+        if (pathYd)
+            *pathYd = path.GetPathLength();
+        return true;
+    }          // yd
+
+    float AngleOffDeg(float a, float b)
+    {
+        float d = std::fabs(Position::NormalizeOrientation(a - b));
+        if (d > float(M_PI))
+            d = 2.0f * float(M_PI) - d;
+        return d * (180.0f / float(M_PI));
+    }
+    /// Whether (x, y) stands in a ground hazard of \a hazards for \a bot (front arcs and the encounter's own bosses
+    /// are not counted: a boss's periodic aura is round the target every melee spot keeps).
+    bool EncounterSpotInHazard(Player* bot, std::vector<BotHazard::Hazard> const& hazards, BotEncounter::Policy const* policy,
+        float x, float y, float margin)
+    {
+        for (BotHazard::Hazard const& hazard : hazards)
+        {
+            if (!hazard.Source || hazard.Frontal)
+                continue;
+            if (Creature const* const creature = hazard.Source->ToCreature(); creature && !hazard.HasPoint && policy
+                && std::find(policy->BossEntries.begin(), policy->BossEntries.end(), creature->GetEntry()) != policy->BossEntries.end())
+                continue;
+            float cx = 0.0f;
+            float cy = 0.0f;
+            BotHazard::GetCentre(hazard, cx, cy);
+            float const radius = hazard.Radius + bot->GetCombatReach() + (hazard.HasPoint ? 0.0f : hazard.Source->GetCombatReach());
+            if (std::hypot(x - cx, y - cy) < radius + margin)
+                return true;
+        }
+        return false;
+    }
+
+    /// The walking unit that carries a ground hazard: the hazard's own unit, or the unit an area trigger moves with (its
+    /// target or caster standing on its centre); null for a hazard nothing carries.
+    Unit const* EncounterHazardCarrier(BotHazard::Hazard const& hazard)
+    {
+        if (!hazard.Source || hazard.HasPoint)
+            return nullptr;
+        if (AreaTrigger const* const area = hazard.Source->ToAreaTrigger())
+        {
+            for (Unit const* const unit : { area->GetTarget(), area->GetCaster() })
+                if (unit && unit->GetExactDist2d(area) <= 2.0f)
+                    return unit->isMoving() ? unit : nullptr;
+            return nullptr;
+        }
+        Unit const* const unit = hazard.Source->ToUnit();
+        return unit && unit->isMoving() ? unit : nullptr;
+    }
+
+    /// The ground hazard of \a hazards whose area holds (x, y) for \a bot now or, for one a walking unit carries, at any
+    /// half second of the way it walks on its current heading over the next \a aheadMs; null when none does.
+    BotHazard::Hazard const* EncounterSpotHazardAhead(Player* bot, std::vector<BotHazard::Hazard> const& hazards,
+        BotEncounter::Policy const* policy, float x, float y, uint32 aheadMs, float margin)
+    {
+        for (BotHazard::Hazard const& hazard : hazards)
+        {
+            if (!hazard.Source || hazard.Frontal)
+                continue;
+            if (Creature const* const creature = hazard.Source->ToCreature(); creature && !hazard.HasPoint && policy
+                && std::find(policy->BossEntries.begin(), policy->BossEntries.end(), creature->GetEntry()) != policy->BossEntries.end())
+                continue;
+            float cx = 0.0f;
+            float cy = 0.0f;
+            BotHazard::GetCentre(hazard, cx, cy);
+            float const radius = hazard.Radius + bot->GetCombatReach() + (hazard.HasPoint ? 0.0f : hazard.Source->GetCombatReach()) + margin;
+            if (std::hypot(x - cx, y - cy) < radius)
+                return &hazard;
+            Unit const* const carrier = EncounterHazardCarrier(hazard);
+            if (!carrier)
+                continue;
+            float const speed = carrier->GetSpeed(carrier->IsWalking() ? MOVE_WALK : MOVE_RUN);
+            float const heading = carrier->GetOrientation();
+            for (uint32 ms = 500; ms <= aheadMs; ms += 500)
+            {
+                float const yd = speed * float(ms) / 1000.0f;
+                if (std::hypot(x - (cx + std::cos(heading) * yd), y - (cy + std::sin(heading) * yd)) < radius)
+                    return &hazard;
+            }
+        }
+        return nullptr;
+    }
+
+    /// The walk left on the bot's movespline: to its current point, then along its points to the end.
+    float SplineLeftYd(Player const* bot)
+    {
+        Movement::MoveSpline const* const spline = bot->movespline.get();
+        if (spline->Finalized() || !spline->Initialized())
+            return 0.0f;
+        auto const& points = spline->GetPathPoints();
+        G3D::Vector3 const end = spline->FinalDestination();
+        G3D::Vector3 prev = spline->CurrentDestination();
+        float left = bot->GetExactDist2d(prev.x, prev.y);
+        std::size_t next = 0;
+        while (next < points.size() && (points[next] - prev).squaredLength() >= 0.01f)
+            ++next;
+        for (std::size_t i = next + 1; i < points.size(); ++i)
+        {
+            left += std::hypot(points[i].x - prev.x, points[i].y - prev.y);
+            prev = points[i];
+            if ((points[i] - end).squaredLength() < 0.01f)
+                break;
+        }
+        return left;
+    }
+}

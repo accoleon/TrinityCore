@@ -1,0 +1,890 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "BotAIInternal.h"
+
+namespace
+{
+
+    /// A member's role word for the encounter's lines.
+    char const* EncounterRole(Player* bot)
+    {
+        if (sBotLfgMgr->IsPartyTank(bot))
+            return "tank";
+        if (sBotRotationMgr->IsPartyHealer(bot))
+            return "healer";
+        return BotAI::ResolveCombatPosture(bot) == BotAI::CombatPosture::Melee ? "melee" : "ranged";
+    }
+    /// How a movement ability carries the bot.
+    enum class WalkAbilityKind : uint8
+    {
+        ForwardTeleport, // a teleport or dash along the bot's facing (Blink, Shimmer, Roll): faced to the destination, landing checked
+        SelfSpeed,       // a speed aura on the bot (Ghost Wolf, Sprint, Body and Soul's Power Word: Shield)
+        GroundSpeed,     // a ground effect at the bot's feet that speeds whoever enters it (Angelic Feather)
+        TargetCharge,    // a charge or teleport to the walk's victim (Charge, Wild Charge, Shadowstep)
+        PointLeap,       // a leap to a point (Heroic Leap, Infernal Strike): the walk's end, or the victim's side, landing checked
+        GroupSpeed,      // a speed aura on the bot and the party round it (Stampeding Roar)
+    };
+
+    /// One movement ability players spend on a walk in a fight. A row is used on a walk of at least MinYd when the bot
+    /// knows Spell (and NeedsSpell, a talent that gives Spell its speed), is in one of Forms (0: any), does not carry Aura,
+    /// and the spell is ready. A row that costs a global cooldown (OutOfReach) is used only while the bot's victim is out
+    /// of its reach (melee reach for a melee bot, cast reach otherwise), when the walk has nothing to hit anyway. A
+    /// TargetCharge row is used only on a walk to the victim. On an urgent walk every usable row is used from
+    /// URGENT_WALK_MIN_YD whatever the victim's reach. The first usable row in table order is cast.
+    struct WalkAbility
+    {
+        uint32 Spell;
+        WalkAbilityKind Kind;
+        float MinYd;
+        float RangeYd;
+        uint32 Aura;
+        uint32 NeedsSpell;
+        bool OutOfReach;
+        char const* Name;
+        WalkUse Use = WalkUse::Any;
+        bool Tank = false;
+        uint64 Forms = 0;
+    };
+    constexpr float URGENT_WALK_MIN_YD = 4.0f;
+    constexpr uint64 FORMS_CAT = uint64(1) << FORM_CAT_FORM;
+    constexpr uint64 FORMS_CAT_BEAR = FORMS_CAT | (uint64(1) << FORM_BEAR_FORM);
+
+    constexpr WalkAbility WalkAbilities[] =
+    {
+        { 212653, WalkAbilityKind::ForwardTeleport, 18.0f, 20.0f, 0,      0,     false, "Shimmer" },
+        { 1953,   WalkAbilityKind::ForwardTeleport, 18.0f, 20.0f, 0,      0,     false, "Blink" },
+        { 2645,   WalkAbilityKind::SelfSpeed,       20.0f, 0.0f,  2645,   0,     true,  "Ghost Wolf" },
+        { 121536, WalkAbilityKind::GroundSpeed,     15.0f, 0.0f,  121557, 0,     false, "Angelic Feather" },
+        { 17,     WalkAbilityKind::SelfSpeed,       15.0f, 0.0f,  65081,  64129, true,  "Power Word: Shield (Body and Soul)" },
+        // Gap closers to the victim; Wild Charge is cast as its form's charge (`WalkAbilityCastSpell`).
+        { 100,    WalkAbilityKind::TargetCharge,    8.0f,  0.0f,  0,      0,     false, "Charge",          WalkUse::Melee, true },
+        { 102401, WalkAbilityKind::TargetCharge,    8.0f,  0.0f,  0,      0,     false, "Wild Charge",     WalkUse::Melee, true, FORMS_CAT_BEAR },
+        { 36554,  WalkAbilityKind::TargetCharge,    8.0f,  0.0f,  0,      0,     false, "Shadowstep",      WalkUse::Melee },
+        // Leaps to a point.
+        { 6544,   WalkAbilityKind::PointLeap,       12.0f, 40.0f, 0,      0,     false, "Heroic Leap",     WalkUse::Melee, true },
+        { 189110, WalkAbilityKind::PointLeap,       12.0f, 30.0f, 0,      0,     false, "Infernal Strike", WalkUse::Melee, true },
+        // Speed and dashes, which cost no global cooldown or are cast only when there is nothing to hit.
+        { 106898, WalkAbilityKind::GroupSpeed,      15.0f, 0.0f,  106898, 0,     true,  "Stampeding Roar", WalkUse::Melee, false, FORMS_CAT_BEAR },
+        { 190784, WalkAbilityKind::SelfSpeed,       10.0f, 0.0f,  0,      0,     false, "Divine Steed",    WalkUse::Melee },
+        { 2983,   WalkAbilityKind::SelfSpeed,       10.0f, 0.0f,  2983,   0,     false, "Sprint",          WalkUse::Melee },
+        { 58875,  WalkAbilityKind::SelfSpeed,       10.0f, 0.0f,  58875,  0,     false, "Spirit Walk",     WalkUse::Melee },
+        { 252216, WalkAbilityKind::SelfSpeed,       10.0f, 0.0f,  252216, 0,     true,  "Tiger Dash",      WalkUse::Melee, false, FORMS_CAT },
+        { 1850,   WalkAbilityKind::SelfSpeed,       10.0f, 0.0f,  1850,   0,     true,  "Dash",            WalkUse::Melee, false, FORMS_CAT },
+        { 48265,  WalkAbilityKind::SelfSpeed,       10.0f, 0.0f,  48265,  0,     false, "Death's Advance", WalkUse::Melee },
+        { 195072, WalkAbilityKind::ForwardTeleport, 10.0f, 15.0f, 0,      0,     false, "Fel Rush",        WalkUse::Melee },
+        { 115008, WalkAbilityKind::ForwardTeleport, 10.0f, 15.0f, 0,      0,     false, "Chi Torpedo",     WalkUse::Melee },
+        { 109132, WalkAbilityKind::ForwardTeleport, 10.0f, 15.0f, 0,      0,     false, "Roll",            WalkUse::Melee },
+        // The speed spells retail players cast to outrun a sweeping torrent.
+        { 186257, WalkAbilityKind::SelfSpeed,       0.0f,  0.0f,  186257, 0,     false, "Aspect of the Cheetah", WalkUse::Urgent },
+        { 358267, WalkAbilityKind::SelfSpeed,       0.0f,  0.0f,  358267, 0,     false, "Hover",                 WalkUse::Urgent },
+        { 192063, WalkAbilityKind::ForwardTeleport, 0.0f,  15.0f, 0,      0,     false, "Gust of Wind",          WalkUse::Urgent },
+    };
+    constexpr uint8 WALK_ABILITY_COUNT = uint8(std::size(WalkAbilities));
+
+    /// The spell a row casts in the bot's current form: Wild Charge is its cat or bear form charge; 0 when none.
+    uint32 WalkAbilityCastSpell(Player const* bot, WalkAbility const& row)
+    {
+        if (row.Spell != 102401)
+            return row.Spell;
+        switch (bot->GetShapeshiftForm())
+        {
+            case FORM_CAT_FORM:  return 49376;
+            case FORM_BEAR_FORM: return 16979;
+            default:             return 0;
+        }
+    }
+
+    /// The row whose spell (or form variant) \a spellId is; WALK_ABILITY_COUNT when none.
+    uint8 WalkAbilityRowOf(uint32 spellId)
+    {
+        if (spellId == 49376 || spellId == 16979)
+            spellId = 102401;
+        else if (spellId == 77761)
+            spellId = 106898;
+        for (uint8 i = 0; i < WALK_ABILITY_COUNT; ++i)
+            if (WalkAbilities[i].Spell == spellId)
+                return i;
+        return WALK_ABILITY_COUNT;
+    }
+
+    /// Whether the bot may spend \a row on this walk, whatever its length and landing: the row's use, the bot's role and
+    /// form, a walk to the victim (\a chase) or to a point, an urgent walk, and for a global cooldown row the victim's reach.
+    bool WalkAbilityApplies(Player* bot, WalkAbility const& row, bool tank, bool chase, bool urgent, bool outOfReach)
+    {
+        if (row.Use == WalkUse::Urgent && !urgent)
+            return false;
+        if (tank && (!row.Tank || !chase || urgent))
+            return false;
+        if (row.Kind == WalkAbilityKind::TargetCharge && !chase)
+            return false;
+        if (row.Forms && !(row.Forms & (uint64(1) << bot->GetShapeshiftForm())))
+            return false;
+        if (row.OutOfReach && !outOfReach && !urgent)
+            return false;
+        return true;
+    }
+
+    /// Whether the bot knows \a row and has it ready now (its cooldown or a charge, its aura not already on it).
+    bool WalkAbilityReady(Player* bot, WalkAbility const& row)
+    {
+        if (!bot->HasSpell(row.Spell) || (row.NeedsSpell && !bot->HasSpell(row.NeedsSpell)) || (row.Aura && bot->HasAura(row.Aura)))
+            return false;
+        uint32 const cast = WalkAbilityCastSpell(bot, row);
+        SpellInfo const* const info = cast ? sSpellMgr->GetSpellInfo(cast, bot->GetMap()->GetDifficultyID()) : nullptr;
+        return info && bot->GetSpellHistory()->IsReady(info);
+    }
+
+    /// The victim is out of the bot's reach: melee reach for a melee bot, cast reach otherwise.
+    bool WalkVictimOutOfReach(Player* bot)
+    {
+        Unit* const victim = bot->GetVictim();
+        if (!victim)
+            return true;
+        if (BotAI::ResolveCombatPosture(bot) == BotAI::CombatPosture::Melee)
+            return !bot->IsWithinMeleeRange(victim);
+        return bot->GetExactDist(victim) - victim->GetCombatReach() > BotAI::PostureReach(bot, BotAI::CombatPosture::Ranged);
+    }
+
+    char const* WalkAbilityKindName(WalkAbilityKind kind)
+    {
+        switch (kind)
+        {
+            case WalkAbilityKind::ForwardTeleport: return "forward_teleport";
+            case WalkAbilityKind::SelfSpeed:       return "self_speed";
+            case WalkAbilityKind::TargetCharge:    return "target_charge";
+            case WalkAbilityKind::PointLeap:       return "point_leap";
+            case WalkAbilityKind::GroupSpeed:      return "group_speed";
+            default:                               return "ground_speed";
+        }
+    }
+
+    constexpr float FIGHT_WALK_MIN_YD = 10.0f;
+    constexpr uint32 FIGHT_WALK_STILL_MS = 600;
+}
+
+
+void BotAI::NoteWalkWhy(char const* why)
+{
+    _walkWhy = why;
+    _walkWhyMs = getMSTime();
+    if (!_walkWhyMs)
+        _walkWhyMs = 1;
+}
+
+void BotAI::NoteWalkSkip(uint8 row, char const* reason, float yd)
+{
+    if (row >= _walkSkip.size())
+        return;
+    // A reason that says the walk was not one for the row (too short, the victim beyond the row's range, a walk the row is
+    // not for) gives way to any other; among reasons of one sort, the call with the most walk left wins.
+    auto const weak = [](char const* r)
+    {
+        return !strcmp(r, "short") || !strcmp(r, "range_far") || !strcmp(r, "not_applicable");
+    };
+    if (char const* const had = _walkSkip[row])
+        if ((weak(reason) && !weak(had)) || (weak(reason) == weak(had) && yd < _walkSkipYd[row]))
+            return;
+    _walkSkip[row] = reason;
+    _walkSkipYd[row] = yd;
+}
+
+void BotAI::NoteWalkGate(char const* reason)
+{
+    _walkGate = reason;
+}
+
+void BotAI::ResetWalkNotes()
+{
+    _walkSkip.fill(nullptr);
+    _walkSkipYd.fill(0.0f);
+    _walkGate = nullptr;
+    _walkCalls = 0;
+    _walkMaxYd = 0.0f;
+    _walkMaxChaseYd = 0.0f;
+    _walkMaxLeftYd = 0.0f;
+}
+
+void BotAI::NoteWalkCast(uint32 spellId)
+{
+    uint8 const row = WalkAbilityRowOf(spellId);
+    if (row >= WALK_ABILITY_COUNT)
+        return;
+    if (_fightWalk.Active)
+    {
+        if (std::find(_fightWalk.Used.begin(), _fightWalk.Used.end(), row) == _fightWalk.Used.end())
+            _fightWalk.Used.push_back(row);
+        return;
+    }
+    _walkPreCastRow = row;
+    _walkPreCastMs = getMSTime();
+}
+
+void BotAI::UpdateFightWalk(uint32 now)
+{
+    bool const fighting = me->IsAlive() && me->IsInCombat() && !me->IsMounted() && !me->GetVehicle() && !me->IsBeingTeleported();
+    if (!_fightWalk.Active)
+    {
+        if (!fighting || !me->isMoving())
+            return;
+        _fightWalk = FightWalk();
+        _fightWalk.Active = true;
+        _fightWalk.StartMs = now;
+        _fightWalk.LastMoveMs = now;
+        _fightWalk.LastX = me->GetPositionX();
+        _fightWalk.LastY = me->GetPositionY();
+        bool const chaseGen = me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE;
+        bool const whyFresh = _walkWhyMs && getMSTimeDiff(_walkWhyMs, now) <= 1500;
+        _fightWalk.Why = chaseGen ? std::string("chase") : whyFresh ? _walkWhy : std::string("move");
+        _fightWalk.Chase = chaseGen || _fightWalk.Why.compare(0, 5, "chase") == 0;
+        _fightWalk.Urgent = _fightWalk.Why == "sweep_outrun";
+        if (!_walkSkipMs || getMSTimeDiff(_walkSkipMs, now) > 1500)
+            ResetWalkNotes();
+        bool const tank = sBotLfgMgr->IsPartyTank(me);
+        bool const outOfReach = WalkVictimOutOfReach(me);
+        for (uint8 i = 0; i < WALK_ABILITY_COUNT; ++i)
+            if (WalkAbilityApplies(me, WalkAbilities[i], tank, _fightWalk.Chase, _fightWalk.Urgent, outOfReach)
+                && WalkAbilityReady(me, WalkAbilities[i]))
+                _fightWalk.Ready.push_back(i);
+        if (_walkPreCastRow < WALK_ABILITY_COUNT && getMSTimeDiff(_walkPreCastMs, now) <= 1000)
+            _fightWalk.Used.push_back(_walkPreCastRow);
+        _walkPreCastRow = 0xFF;
+        return;
+    }
+    if (!fighting)
+    {
+        EndFightWalk(now, "combat_end");
+        return;
+    }
+    float const step = std::hypot(me->GetPositionX() - _fightWalk.LastX, me->GetPositionY() - _fightWalk.LastY);
+    // A teleport within the fight (Blink, Shadowstep, a leap) is walked distance; a map-scale jump is not.
+    if (step < 60.0f)
+        _fightWalk.Yd += step;
+    _fightWalk.LastX = me->GetPositionX();
+    _fightWalk.LastY = me->GetPositionY();
+    if (me->isMoving() || step > 0.05f)
+        _fightWalk.LastMoveMs = now;
+    else if (getMSTimeDiff(_fightWalk.LastMoveMs, now) >= FIGHT_WALK_STILL_MS)
+    {
+        EndFightWalk(now, "stood");
+        return;
+    }
+    // A walk spends a ready ability on the way (`UseWalkAbility`) every tick, whichever layer gave the order: a chase of an
+    // enemy toward it (the engage, a dungeon pull, a restored band, the posture chase), a follow toward the unit followed,
+    // any other walk toward the end of its spline; a layer that asked only when it gave the order may have met the global
+    // cooldown of the rotation's last cast.
+    // A moving tick that does not ask says why (`FightWalkNoAsk`): the fight_walk line of a walk no layer asked on names it.
+    MotionMaster* const motion = me->GetMotionMaster();
+    MovementGeneratorType const type = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+    auto noAsk = [&](FightWalkNoAsk why)
+    {
+        ++_fightWalk.NoAsk[uint8(why)];
+        _fightWalk.NoAskGen = uint8(type);
+    };
+    if (!me->isMoving())
+    {
+        if (step > 0.05f)
+            noAsk(FightWalkNoAsk::NotMoving);
+        return;
+    }
+    std::string const why = _fightWalk.Chase ? std::string("move") : _fightWalk.Why;
+    if (type == CHASE_MOTION_TYPE || type == FOLLOW_MOTION_TYPE)
+    {
+        AbstractFollower const* const follower = dynamic_cast<AbstractFollower const*>(motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE));
+        Unit* const target = follower ? follower->GetTarget() : nullptr;
+        if (!target || !target->IsInWorld() || me->IsWithinMeleeRange(target))
+            noAsk(FightWalkNoAsk::InReach);
+        else if (std::max(me->GetExactDist2d(target) - target->GetCombatReach(), SplineLeftYd(me)) < FIGHT_WALK_MIN_YD)
+            noAsk(FightWalkNoAsk::GapShort);
+        else if (type == CHASE_MOTION_TYPE && me->IsValidAttackTarget(target))
+            UseWalkAbility(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), "chase", false, target);
+        else
+            UseWalkAbility(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), why.c_str(), _fightWalk.Urgent);
+        return;
+    }
+    if (me->movespline->Finalized())
+    {
+        noAsk(FightWalkNoAsk::SplineDone);
+        return;
+    }
+    // A walk of short legs (path corners, follow stops) toward a farther target asks toward that target.
+    G3D::Vector3 const dest = me->movespline->FinalDestination();
+    float tx = dest.x;
+    float ty = dest.y;
+    float tz = dest.z;
+    if (me->GetExactDist2d(tx, ty) < FIGHT_WALK_MIN_YD)
+        BotSteer::GetWalkTarget(me->GetGUID(), dest, tx, ty, tz);
+    if (me->GetExactDist2d(tx, ty) < FIGHT_WALK_MIN_YD)
+    {
+        noAsk(FightWalkNoAsk::LegShort);
+        return;
+    }
+    UseWalkAbility(tx, ty, tz, why.c_str(), _fightWalk.Urgent);
+}
+
+void BotAI::EndFightWalk(uint32 now, char const* how)
+{
+    FightWalk const walk = std::move(_fightWalk);
+    _fightWalk = FightWalk();
+    std::array<char const*, 32> const skip = _walkSkip;
+    std::array<float, 32> const skipYd = _walkSkipYd;
+    char const* const gate = _walkGate;
+    uint32 const calls = _walkCalls;
+    float const maxYd = _walkMaxYd;
+    float const maxChaseYd = _walkMaxChaseYd;
+    float const maxLeftYd = std::max(_walkMaxLeftYd, _walkMaxYd);
+    ResetWalkNotes();
+    _walkSkipMs = 0;
+    if (walk.Yd < FIGHT_WALK_MIN_YD)
+        return;
+    uint32 const walkMs = getMSTimeDiff(walk.StartMs, walk.LastMoveMs ? walk.LastMoveMs : now);
+    std::string readyUnused;
+    std::string unusedWhy;
+    uint32 readyUnusedN = 0;
+    for (uint8 row : walk.Ready)
+    {
+        if (std::find(walk.Used.begin(), walk.Used.end(), row) != walk.Used.end())
+            continue;
+        // A row the walk was too short for was not owed.
+        if (!walk.Urgent && walk.Yd < WalkAbilities[row].MinYd)
+            continue;
+        if (!readyUnused.empty())
+            readyUnused += ',';
+        readyUnused += WalkAbilities[row].Name;
+        ++readyUnusedN;
+        // Why the row stayed unused: the last reason `UseWalkAbility` passed over it, else why it returned before the
+        // table, else that no layer asked it on this walk.
+        if (!unusedWhy.empty())
+            unusedWhy += ',';
+        unusedWhy += WalkAbilities[row].Name;
+        unusedWhy += ':';
+        unusedWhy += skip[row] ? skip[row] : gate ? gate : calls ? "not_reached" : "no_call";
+        if (skip[row])
+            unusedWhy += Trinity::StringFormat("@{:.0f}", skipYd[row]);
+    }
+    // A ready row is owed when some call on the walk had at least the row's minimum left: the gap or the walk's end for a
+    // gap closer, dash or leap (toward the victim for a charge), the spline's walk left for a speed row.
+    std::string owed;
+    uint32 owedN = 0;
+    for (uint8 row : walk.Ready)
+    {
+        WalkAbility const& r = WalkAbilities[row];
+        bool const speed = r.Kind == WalkAbilityKind::SelfSpeed || r.Kind == WalkAbilityKind::GroupSpeed
+            || r.Kind == WalkAbilityKind::GroundSpeed;
+        float const had = speed ? maxLeftYd : r.Kind == WalkAbilityKind::TargetCharge ? maxChaseYd : maxYd;
+        if (had < (walk.Urgent ? std::min(r.MinYd, URGENT_WALK_MIN_YD) : r.MinYd))
+            continue;
+        if (!owed.empty())
+            owed += ',';
+        owed += r.Name;
+        ++owedN;
+    }
+    std::string noAsk;
+    static char const* const NoAskNames[] = { "in_reach", "gap_short", "leg_short", "spline_done", "not_moving" };
+    for (uint8 i = 0; i < walk.NoAsk.size(); ++i)
+        if (walk.NoAsk[i])
+            noAsk += Trinity::StringFormat("{}{}:{}", noAsk.empty() ? "" : ",", NoAskNames[i], walk.NoAsk[i]);
+    std::string used;
+    for (uint8 row : walk.Used)
+    {
+        if (!used.empty())
+            used += ',';
+        used += WalkAbilities[row].Name;
+    }
+    std::string const spec = BotRotationMgr::GetSpecName(uint32(me->GetPrimarySpecialization()));
+    char const* const role = EncounterRole(me);
+    BotEvent("Combat", "encounter", "walk").Bot(me).UInt("class", me->GetClass()).Str("spec", spec).Str("role", role)
+        .Str("why", walk.Why).Bool("chase", walk.Chase).Bool("urgent", walk.Urgent).Real("walk_yd", walk.Yd)
+        .Real("walk_s", walkMs / 1000.0).Str("ready_unused", readyUnused).UInt("ready_unused_n", readyUnusedN)
+        .Str("used", used).Str("end", how).Str("unused_why", unusedWhy).UInt("calls", calls).Str("owed", owed).UInt("owed_n", owedN)
+        .Real("max_yd", maxYd).Real("max_left_yd", maxLeftYd).Str("no_ask", noAsk).UInt("no_ask_gen", walk.NoAskGen).Emit();
+    TC_LOG_INFO("bots", "Bot '{}' fight_walk class {} spec {} role {} why {} yd {:.1f} s {:.2f} ready_unused [{}] used [{}] end {} map {} unused_why [{}] calls {} owed [{}] max_yd {:.1f} no_ask [{}] gen {}",
+        me->GetName(), uint32(me->GetClass()), spec, role, walk.Why, walk.Yd, walkMs / 1000.0, readyUnused, used, how, me->GetMapId(),
+        unusedWhy, calls, owed, maxYd, noAsk, uint32(walk.NoAskGen));
+}
+
+uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urgent, Unit* target)
+{
+    BotPerf::Scope const perf(BotPerf::Id::WalkAbility);
+    NoteWalkWhy(why);
+    uint32 const now = getMSTime();
+    _walkSkipMs = now ? now : 1;
+    ++_walkCalls;
+    // At most one attempt a second: a walk re-issued every tick asks once.
+    constexpr uint32 WalkAbilityRetryMs = 1000;
+    if (!me->IsAlive() || me->IsMounted() || me->GetVehicle() || me->IsBeingTeleported())
+    {
+        NoteWalkGate("unable");
+        return 0;
+    }
+    bool const tank = sBotLfgMgr->IsPartyTank(me);
+    // A melee bot's walk to a point beside its victim (a melee stand, a chase that a layer goes on with as point orders) is
+    // a walk to the victim: the gap closers apply to it.
+    if (!target && !urgent && !tank && (!strcmp(why, "move") || !strcmp(why, "melee") || !strcmp(why, "reach"))
+        && ResolveCombatPosture(me) == CombatPosture::Melee)
+        if (Unit* const victim = me->GetVictim())
+            if (victim->IsInWorld() && victim->IsInCombat() && me->IsValidAttackTarget(victim)
+                && victim->GetExactDist2d(x, y) <= victim->GetCombatReach() + me->GetMeleeRange(victim) + 2.0f)
+            {
+                target = victim;
+                x = victim->GetPositionX();
+                y = victim->GetPositionY();
+                z = victim->GetPositionZ();
+            }
+    // The tank spends a row only on its approach to its victim: on a walk to a point (a hazard escape) it would drag the
+    // boss through the raid. Another bot closes only on an enemy already in the fight.
+    if (char const* const gate = target ? (tank ? nullptr : !me->IsInCombat() ? "bot_out_of_combat"
+            : !target->IsInCombat() ? "victim_out_of_combat" : nullptr)
+        : tank ? "tank_point" : !me->IsInCombat() ? "bot_out_of_combat" : nullptr)
+    {
+        NoteWalkGate(gate);
+        return 0;
+    }
+    bool const chase = target != nullptr;
+    // A walk to the victim is as long as the gap to its melee edge. A speed spell is worth the walk the bot has left on
+    // its spline when that is longer (a chase round the victim to its back).
+    float const yd = chase ? std::max(0.0f, me->GetExactDist2d(target) - target->GetCombatReach() - me->GetCombatReach())
+        : me->GetExactDist2d(x, y);
+    float const walkLeft = me->isMoving() ? std::max(yd, SplineLeftYd(me)) : yd;
+    _walkMaxYd = std::max(_walkMaxYd, yd);
+    _walkMaxLeftYd = std::max(_walkMaxLeftYd, walkLeft);
+    if (chase)
+        _walkMaxChaseYd = std::max(_walkMaxChaseYd, yd);
+    if (me->HasUnitState(UNIT_STATE_CASTING))
+    {
+        NoteWalkGate("casting");
+        return 0;
+    }
+    if (_walkAbilityMs && getMSTimeDiff(_walkAbilityMs, now) < WalkAbilityRetryMs)
+        return 0;
+    // A victim off its floor is not jumped to: one that hovers or stands perched over the floor under it (the bot would
+    // land in the air beside it). A charge or teleport to a victim standing on a floor lands on that floor; a dash or leap
+    // toward a victim on another level (a ledge above or below) has its landing checked (floor, sight, a walk about as long
+    // as the jump). Read once, for the first row that gets that far.
+    int8 hoverState = -1;
+    auto victimOffFloor = [&]() -> char const*
+    {
+        if (!chase)
+            return nullptr;
+        if (hoverState >= 0)
+            return hoverState ? "off_floor_hover" : nullptr;
+        float under = target->GetPositionZ() + 0.5f;
+        me->UpdateAllowedPositionZ(target->GetPositionX(), target->GetPositionY(), under);
+        hoverState = target->GetPositionZ() - under > 3.0f ? 1 : 0;
+        if (!hoverState)
+            return nullptr;
+        _walkAbilityMs = now ? now : 1;
+        BotEvent("Combat", "encounter", "move_ability").Bot(me).Str("why", why).Str("result", "off_floor_hover").UInt("entry", target->GetEntry())
+            .Real("victim_z", target->GetPositionZ()).Real("floor_z", under).Real("bot_z", me->GetPositionZ())
+            .Real("gap_yd", me->GetExactDist2d(target)).Emit();
+        return "off_floor_hover";
+    };
+    bool const outOfReach = chase || WalkVictimOutOfReach(me);
+    float const angle = chase ? me->GetAbsoluteAngle(target) : me->GetAbsoluteAngle(x, y);
+    // The walk's navmesh path, computed once for the first teleport or leap considered: a dash or leap is aimed along it
+    // (the point it reaches after the jump's length), not straight at the walk's end round a corner.
+    bool pathDone = false;
+    Movement::PointsArray pathPoints;
+    float pathYd = 0.0f;
+    auto aimAlongPath = [&](float along, float& ax, float& ay)
+    {
+        ax = me->GetPositionX() + std::cos(angle) * along;
+        ay = me->GetPositionY() + std::sin(angle) * along;
+        if (pathPoints.size() < 2)
+            return;
+        float left = along;
+        for (std::size_t i = 1; i < pathPoints.size(); ++i)
+        {
+            G3D::Vector3 const& a = pathPoints[i - 1];
+            G3D::Vector3 const& b = pathPoints[i];
+            float const seg = std::hypot(b.x - a.x, b.y - a.y);
+            if (seg >= left && seg > 0.0f)
+            {
+                ax = a.x + (b.x - a.x) * (left / seg);
+                ay = a.y + (b.y - a.y) * (left / seg);
+                return;
+            }
+            left -= seg;
+        }
+        ax = pathPoints.back().x;
+        ay = pathPoints.back().y;
+    };
+    for (uint8 i = 0; i < WALK_ABILITY_COUNT; ++i)
+    {
+        WalkAbility const& row = WalkAbilities[i];
+        if (!WalkAbilityApplies(me, row, tank, chase, urgent, outOfReach))
+        {
+            NoteWalkSkip(i, "not_applicable", yd);
+            continue;
+        }
+        bool const speed = row.Kind == WalkAbilityKind::SelfSpeed || row.Kind == WalkAbilityKind::GroupSpeed
+            || row.Kind == WalkAbilityKind::GroundSpeed;
+        if ((speed ? walkLeft : yd) < (urgent ? std::min(row.MinYd, URGENT_WALK_MIN_YD) : row.MinYd))
+        {
+            NoteWalkSkip(i, "short", speed ? walkLeft : yd);
+            continue;
+        }
+        if (!WalkAbilityReady(me, row))
+        {
+            NoteWalkSkip(i, "not_ready", yd);
+            continue;
+        }
+        // A speed spell on a bot already well sped up (another speed spell; not a form's own speed, Cat Form's 30%) is spent
+        // for nothing.
+        if ((row.Kind == WalkAbilityKind::SelfSpeed || row.Kind == WalkAbilityKind::GroupSpeed) && me->GetSpeedRate(MOVE_RUN) >= 1.5f)
+        {
+            NoteWalkSkip(i, "sped_up", yd);
+            continue;
+        }
+        // The global cooldown needs only the cast spell: read before the off-floor read and the path.
+        uint32 const castId = WalkAbilityCastSpell(me, row);
+        SpellInfo const* const info = sSpellMgr->GetSpellInfo(castId, me->GetMap()->GetDifficultyID());
+        if (!info || me->GetSpellHistory()->HasGlobalCooldown(info))
+        {
+            NoteWalkSkip(i, "gcd", yd);
+            continue;
+        }
+        if (row.Kind == WalkAbilityKind::TargetCharge || row.Kind == WalkAbilityKind::PointLeap
+            || row.Kind == WalkAbilityKind::ForwardTeleport)
+            if (char const* const off = victimOffFloor())
+            {
+                NoteWalkSkip(i, off, yd);
+                continue;
+            }
+        bool const jump = row.Kind == WalkAbilityKind::ForwardTeleport || row.Kind == WalkAbilityKind::PointLeap;
+        // A dash of fixed length on a walk to the victim shorter than the dash by more than 5 yd would carry the bot well
+        // past it; that needs no path.
+        if (row.Kind == WalkAbilityKind::ForwardTeleport && !urgent && chase && yd < row.RangeYd - 5.0f)
+        {
+            NoteWalkSkip(i, "dash_long", yd);
+            continue;
+        }
+        if (jump && !pathDone)
+        {
+            pathDone = true;
+            BotPerf::CountActed(BotPerf::Id::WalkAbility);
+            PathGenerator path(me);
+            path.CalculatePath(x, y, z, false);
+            if (!(path.GetPathType() & PATHFIND_NOPATH))
+            {
+                pathPoints = path.GetPath();
+                for (std::size_t p = 1; p < pathPoints.size(); ++p)
+                    pathYd += std::hypot(pathPoints[p].x - pathPoints[p - 1].x, pathPoints[p].y - pathPoints[p - 1].y);
+            }
+        }
+        // The same on a walk to a point, along its path.
+        if (row.Kind == WalkAbilityKind::ForwardTeleport && !urgent && !chase
+            && (pathPoints.size() >= 2 ? pathYd : yd) < row.RangeYd - 5.0f)
+        {
+            NoteWalkSkip(i, "dash_long", yd);
+            // The path was read for this call: the next is a second away, as after a refused landing.
+            _walkAbilityMs = now ? now : 1;
+            continue;
+        }
+        if (row.Kind == WalkAbilityKind::TargetCharge)
+        {
+            float const dist = me->GetExactDist(target) - target->GetCombatReach() - me->GetCombatReach();
+            // Where it lands: behind the victim for Shadowstep, at its near side for a charge; not in the fight's no-go disk.
+            float const landAngle = row.Spell == 36554 ? target->GetOrientation() + float(M_PI) : target->GetAbsoluteAngle(me);
+            float const landX = target->GetPositionX() + std::cos(landAngle) * target->GetCombatReach();
+            float const landY = target->GetPositionY() + std::sin(landAngle) * target->GetCombatReach();
+            BotEncounter::NoGo noGo;
+            char const* const refusedCharge = dist > info->GetMaxRange(false, me) ? "range_far"
+                : dist < info->GetMinRange(false) ? "range_near" : !me->IsWithinLOSInMap(target) ? "los"
+                : !me->IsValidAttackTarget(target) ? "invalid_target"
+                : BotEncounter::ActiveNoGo(me, noGo) && BotEncounter::InsideNoGo(noGo, landX, landY, me->GetCombatReach()) ? "landing_no_go"
+                : nullptr;
+            if (refusedCharge)
+            {
+                NoteWalkSkip(i, refusedCharge, yd);
+                continue;
+            }
+        }
+        char const* refused = nullptr;
+        float lx = 0.0f;
+        float ly = 0.0f;
+        float lz = 0.0f;
+        float aim = angle;
+        if (jump)
+        {
+            // The landing: on the floor, in sight, outside the fight's no-go disk and its ground hazards, and reached by a
+            // walk about as long as the jump (not a ledge or a wall's far side). A teleport lands RangeYd along the
+            // direction to the path's point RangeYd on; a leap lands on the path at the walk's end (the victim's near
+            // side on a walk to it), or RangeYd along it.
+            float reach = row.RangeYd;
+            float ax = 0.0f;
+            float ay = 0.0f;
+            if (row.Kind == WalkAbilityKind::PointLeap)
+            {
+                float const toEnd = chase ? me->GetExactDist2d(target) - target->GetCombatReach() - 1.0f
+                    : (pathPoints.size() >= 2 ? pathYd : yd);
+                reach = std::min(std::max(0.0f, toEnd), row.RangeYd * 0.9f);
+                aimAlongPath(reach, ax, ay);
+                lx = ax;
+                ly = ay;
+                aim = me->GetAbsoluteAngle(ax, ay);
+                reach = std::max(0.1f, me->GetExactDist2d(ax, ay));
+            }
+            else
+            {
+                aimAlongPath(reach, ax, ay);
+                if (me->GetExactDist2d(ax, ay) > 1.0f)
+                    aim = me->GetAbsoluteAngle(ax, ay);
+                lx = me->GetPositionX() + std::cos(aim) * reach;
+                ly = me->GetPositionY() + std::sin(aim) * reach;
+            }
+            lz = EncounterSpotFloor(me, lx, ly);
+            BotEncounter::NoGo noGo;
+            bool const noGoOn = BotEncounter::ActiveNoGo(me, noGo);
+            if (!me->IsWithinLOS(lx, ly, lz + 2.0f))
+                refused = "landing_los";
+            else if (noGoOn && BotEncounter::InsideNoGo(noGo, lx, ly, me->GetCombatReach() + 1.0f))
+                refused = "landing_no_go";
+            else if (EncounterSpotHazardAhead(me, BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE), noGoOn ? noGo.Rule : nullptr, lx, ly, 3000))
+                refused = "landing_hazard";
+            else
+            {
+                PathGenerator path(me);
+                path.CalculatePath(lx, ly, lz, false);
+                if ((path.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE)) || path.GetPathLength() > reach * 1.3f + 2.0f)
+                    refused = "landing_path";
+            }
+        }
+        if (refused)
+        {
+            NoteWalkSkip(i, refused, yd);
+            _walkAbilityMs = now ? now : 1;
+            BotEvent("Combat", "encounter", "move_ability").Bot(me).UInt("spell", row.Spell).Str("name", row.Name)
+                .Str("kind", WalkAbilityKindName(row.Kind)).Str("why", why).Real("walk_yd", yd).Str("result", refused).Emit();
+            continue;
+        }
+        _walkAbilityMs = now ? now : 1;
+        if (row.Kind == WalkAbilityKind::ForwardTeleport)
+        {
+            if (me->isMoving())
+                me->StopMoving();
+            me->SetOrientation(aim);
+            me->SetFacingTo(aim);
+        }
+        SpellCastResult result;
+        switch (row.Kind)
+        {
+            case WalkAbilityKind::GroundSpeed:  result = me->CastSpell(me->GetPosition(), castId, CastSpellExtraArgs()); break;
+            case WalkAbilityKind::PointLeap:    result = me->CastSpell(Position(lx, ly, lz), castId, CastSpellExtraArgs()); break;
+            case WalkAbilityKind::TargetCharge: result = me->CastSpell(target, castId, CastSpellExtraArgs()); break;
+            default:                            result = me->CastSpell(me, castId, CastSpellExtraArgs()); break;
+        }
+        BotEvent("Combat", "encounter", "move_ability").Bot(me).UInt("spell", castId).Str("name", row.Name)
+            .Str("kind", WalkAbilityKindName(row.Kind)).Str("why", why).Real("walk_yd", yd).Bool("urgent", urgent)
+            .Bool("victim_out_of_reach", outOfReach).Bool("tank", tank).Str("result", result == SPELL_CAST_OK ? "ok" : "refused")
+            .UInt("cast_result", uint32(result)).Emit();
+        if (result != SPELL_CAST_OK)
+        {
+            NoteWalkSkip(i, "cast_refused", yd);
+            continue;
+        }
+        TC_LOG_INFO("bots", "Bot '{}' walk_ability {} ({}) kind {} why {} walk_yd {:.1f} tank {}", me->GetName(), row.Name, castId,
+            WalkAbilityKindName(row.Kind), why, yd, tank ? 1 : 0);
+        bool const moved = row.Kind == WalkAbilityKind::ForwardTeleport || row.Kind == WalkAbilityKind::PointLeap
+            || row.Kind == WalkAbilityKind::TargetCharge;
+        return moved ? 2 : 1;
+    }
+    return 0;
+}
+
+bool BotAI::UsePullWalkAbility(Player* bot, Unit* target)
+{
+    BotAI* const ai = bot && target ? dynamic_cast<BotAI*>(bot->GetAI()) : nullptr;
+    if (!ai || !sBotLfgMgr->IsPartyTank(bot) || bot->IsWithinMeleeRange(target)
+        || bot->GetExactDist2d(target) - target->GetCombatReach() < FIGHT_WALK_MIN_YD)
+        return false;
+    return ai->UseWalkAbility(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), "pull", false, target) == 2;
+}
+
+void BotAI::EncounterMoveTo(float x, float y, float z, char const* why, bool hazards)
+{
+    // The owner of the encounter's move, by its kind.
+    MoveOwner const owner = !strcmp(why, "walk_out") ? MoveOwner::WalkOut : !strcmp(why, "arena") ? MoveOwner::Arena
+        : !strcmp(why, "taunt_return") || !strcmp(why, "taunt_close") ? MoveOwner::TankSwap : MoveOwner::Stand;
+    if (!MayMove(owner, why))
+        return;
+    uint32 const now = getMSTime();
+    float tx = x;
+    float ty = y;
+    // Round the no-go disk and the fight's ground hazards; a waypoint under the bot is no walk (`StandWalkDest`).
+    StandWalkDest(me, tx, ty, z, hazards);
+    // An announced line or cone with no way round: the walk waits where it stands until it has landed.
+    if (me->GetExactDist2d(tx, ty) < 1.0f && BotEncounter::FrontShapeHeld(me))
+    {
+        if (me->isMoving() && _encounterMoveGen
+            && me->GetMotionMaster()->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE) == _encounterMoveGen)
+            me->StopMoving();
+        return;
+    }
+    bool const samePoint = std::hypot(tx - _encounterMoveX, ty - _encounterMoveY) < 1.0f;
+    // A move of this layer still under way is not re-issued at once; one another layer replaced (a chase) is.
+    bool const oursActive = _encounterMoveGen && me->GetMotionMaster()->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE) == _encounterMoveGen;
+    if (me->isMoving() && _encounterMoveMs && oursActive)
+    {
+        uint32 const since = getMSTimeDiff(_encounterMoveMs, now);
+        if (since < (samePoint ? 1500u : 400u))
+            return;
+    }
+
+    // A movement ability on a walk long enough for it; a teleport issues the walk again from where it lands.
+    if (UseWalkAbility(tx, ty, z, why) == 2)
+        return;
+
+    MotionMaster* const motion = me->GetMotionMaster();
+    // How the previous order fared: whether its generator is still the active one and how far the bot went since.
+    MovementGenerator const* const activeBefore = motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE);
+    MovementGeneratorType const activeTypeBefore = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+    bool const movingBefore = me->isMoving();
+    uint32 const prevOrderMs = _encounterMoveMs;
+    // A cast that holds the bot in place gives way to the move.
+    bool const interrupted = me->IsMovementPreventedByCasting();
+    if (interrupted)
+    {
+        Spell const* const generic = me->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+        Spell const* const channel = me->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
+        Spell const* const stopped = generic ? generic : channel;
+        BotEvent("Combat", "encounter", "move_interrupt").Bot(me).Str("why", why)
+            .UInt("spell", stopped ? stopped->GetSpellInfo()->Id : 0).Bool("channel", !generic && channel).Emit();
+        me->InterruptNonMeleeSpells(false);
+    }
+    _encounterMoveMs = now ? now : 1;
+    _encounterMoveX = tx;
+    _encounterMoveY = ty;
+    _meleeChaseGenerator = nullptr;
+    motion->MovePoint(0, tx, ty, z, true);
+
+    MovementGenerator const* const installed = motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE);
+    if (!_encounterMoveLogMs || getMSTimeDiff(_encounterMoveLogMs, now) >= 1000)
+    {
+        _encounterMoveLogMs = now ? now : 1;
+        PathGenerator path(me);
+        bool const pathOk = path.CalculatePath(tx, ty, z, false);
+        Movement::PointsArray const& points = path.GetPath();
+        float pathYd = 0.0f;
+        for (std::size_t i = 1; i < points.size(); ++i)
+            pathYd += (points[i] - points[i - 1]).length();
+        float const pathEndYd = points.empty() ? -1.0f : std::hypot(points.back().x - tx, points.back().y - ty);
+        G3D::Vector3 const splineEnd = me->movespline->FinalDestination();
+        BotEvent("Combat", "encounter", "move").Bot(me).Str("why", why).Real("spot_x", x).Real("spot_y", y)
+            .Real("dest_x", tx).Real("dest_y", ty).Real("dest_z", z).Bool("detoured", std::hypot(tx - x, ty - y) > 0.1f)
+            .Real("dest_yd", me->GetExactDist2d(tx, ty)).Real("spot_yd", me->GetExactDist2d(x, y))
+            .UInt("active_type", uint32(motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE)))
+            .Bool("installed", installed && installed != activeBefore).Bool("finalized", me->movespline->Finalized())
+            .Int("spline_ms", me->movespline->Duration())
+            .Real("spline_end_yd", me->movespline->Finalized() ? -1.0f : me->GetExactDist2d(splineEnd.x, splineEnd.y))
+            .Bool("path_ok", pathOk).UInt("path_type", uint32(path.GetPathType())).UInt("path_points", uint32(points.size()))
+            .Real("path_yd", pathYd).Real("path_end_dest_yd", pathEndYd)
+            .UInt("prev_active_type", uint32(activeTypeBefore)).Bool("prev_ours", activeBefore && activeBefore == _encounterMoveGen)
+            .Bool("moving_before", movingBefore).UInt("prev_order_ms", prevOrderMs ? getMSTimeDiff(prevOrderMs, now) : 0)
+            .Real("moved_since_yd", std::hypot(me->GetPositionX() - _encounterMoveFromX, me->GetPositionY() - _encounterMoveFromY))
+            .Bool("cast_interrupted", interrupted)
+            .Bool("rooted", me->HasUnitState(UNIT_STATE_ROOT | UNIT_STATE_STUNNED) || me->HasAuraType(SPELL_AURA_MOD_ROOT) || me->HasAuraType(SPELL_AURA_MOD_ROOT_2))
+            .Bool("casting", me->HasUnitState(UNIT_STATE_CASTING)).Emit();
+        _encounterMoveFromX = me->GetPositionX();
+        _encounterMoveFromY = me->GetPositionY();
+    }
+    _encounterMoveGen = installed;
+}
+
+void BotAI::SampleEncounterStand()
+{
+    BotPerf::Scope const perfScope(BotPerf::Id::EncounterStand);
+    if (!me->IsAlive() || !me->IsInCombat())
+        return;
+    uint32 const now = getMSTime();
+    if (_encounterSampleMs && getMSTimeDiff(_encounterSampleMs, now) < 5000)
+        return;
+    BotEncounter::NoGo noGo;
+    if (!BotEncounter::ActiveNoGo(me, noGo))
+        return;
+    _encounterSampleMs = now ? now : 1;
+    Unit* const bossVictim = noGo.Boss->GetVictim();
+    BotEvent("Combat", "encounter", "stand_sample").Bot(me).UInt("encounter", noGo.Rule->DungeonEncounterId)
+        .Str("role", EncounterRole(me)).Real("no_go_yd", std::hypot(me->GetPositionX() - noGo.X, me->GetPositionY() - noGo.Y))
+        .Real("boss_no_go_yd", std::hypot(noGo.Boss->GetPositionX() - noGo.X, noGo.Boss->GetPositionY() - noGo.Y))
+        .Real("boss_yd", me->GetExactDist2d(noGo.Boss)).Bool("boss_on_me", bossVictim == me)
+        .Bool("boss_in_reach", me->IsWithinMeleeRange(noGo.Boss)).Real("boss_reach", me->GetMeleeRange(noGo.Boss))
+        .Bool("on_boss", me->GetVictim() == noGo.Boss)
+        .Real("x", me->GetPositionX()).Real("y", me->GetPositionY()).Emit();
+}
+
+bool BotAI::WalkOutSpotUsable(Player* bot, float x, float y)
+{
+    if (!bot || !bot->IsInWorld())
+        return false;
+    BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(bot);
+    std::vector<BotHazard::Hazard> const hazards = BotHazard::CollectShared(bot, BotHazard::SEARCH_RANGE);
+    if (EncounterSpotInHazard(bot, hazards, policy, x, y))
+        return false;
+    VictimHold const noHold;
+    float z = 0.0f;
+    return EscapeSpotUsable(bot, noHold, x, y, z);
+}
+
+void BotAI::AckPositionOrders()
+{
+    Group const* const group = me->GetGroup();
+    if (!group)
+        return;
+    BotControllerRef const controller = BotControllerRef::OfObject(me);
+    if (!controller || !controller->PositionLane().Planned(group->GetGUID()))
+        return;
+    BotOrder::Board& board = controller->OrderBoard();
+    std::vector<uint64> ids;
+    for (BotOrder::Order const& order : board.All())
+        if ((order.Kind == BotOrder::OrderKind::WalkOut || order.Kind == BotOrder::OrderKind::Stand
+                || order.Kind == BotOrder::OrderKind::Spread || order.Kind == BotOrder::OrderKind::Stack) && order.Bot == me->GetGUID()
+            && order.State == BotOrder::OrderState::Issued)
+            ids.push_back(order.Id);
+    if (ids.empty())
+        return;
+    bool const held = me->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING | UNIT_STATE_ROOT);
+    BotOrder::Reason const refusal = !me->IsAlive() ? BotOrder::Reason::Dead : held ? BotOrder::Reason::Stunned : BotOrder::Reason::None;
+    uint32 const now = getMSTime();
+    for (uint64 const id : ids)
+        board.Ack(id, refusal, now);
+    BotOrder::EmitChanges(board, me->GetMap());
+}
+
+Optional<BotOrder::Order> BotAI::StandOrder(BotOrder::PositionRole role)
+{
+    Group const* const group = me->GetGroup();
+    if (!group)
+        return {};
+    BotControllerRef const controller = BotControllerRef::OfObject(me);
+    if (!controller)
+        return {};
+    BotPositionPlan::Lane lane = controller->PositionLane();
+    if (!lane.Planned(group->GetGUID()))
+        return {};
+    BotOrder::Order const* const order = lane.StandOf(me->GetGUID());
+    if (!order || order->Position.Role != role)
+        return {};
+    return *order;
+}
+
+void BotAI::FireStandOrder(uint64 id)
+{
+    BotControllerRef const controller = BotControllerRef::OfObject(me);
+    if (controller && controller->PositionLane().Fire(id, getMSTime()))
+        BotOrder::EmitChanges(controller->OrderBoard(), me->GetMap());
+}
