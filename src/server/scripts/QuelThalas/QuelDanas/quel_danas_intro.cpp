@@ -216,6 +216,27 @@ public:
     }
 };
 
+// Sun's Ember (1256237) is the Imperatus fight's empowerment on the Sunwell map: its aura has no duration and its state
+// kit draws a large fiery ring around the player, so it ends when the player is anywhere else (a map change, or a login
+// outside the map with the aura saved).
+class player_quel_danas_suns_ember_cleanup : public PlayerScript
+{
+public:
+    player_quel_danas_suns_ember_cleanup() : PlayerScript("player_quel_danas_suns_ember_cleanup") { }
+
+    static void Clear(Player* player)
+    {
+        if (player->GetMapId() != 2858 && player->HasAura(Spells::SunsEmberBuff))
+        {
+            TC_LOG_INFO("scripts.quel_danas", "Sun's Ember removed from {} outside the Sunwell (map {})", player->GetGUID().ToString(), player->GetMapId());
+            player->RemoveAurasDueToSpell(Spells::SunsEmberBuff);
+        }
+    }
+
+    void OnLogin(Player* player, bool /*firstLogin*/) override { Clear(player); }
+    void OnMapChanged(Player* player) override { Clear(player); }
+};
+
 // 1227927 - Grappling Rope: the vehicle's Dummy spell on a Distressed civilian in range rescues it for the rider.
 class spell_quel_danas_grappling_rope : public SpellScript
 {
@@ -782,6 +803,7 @@ void AddSC_quel_danas_intro()
     RegisterSpellScript(spell_quel_danas_grappling_rope);
     new player_quel_danas_dragonhawk_cleanup();
     new player_quel_danas_sunwell_exit();
+    new player_quel_danas_suns_ember_cleanup();
 
     RegisterGameObjectAI(go_quel_danas_luminescent_ward);
     RegisterAreaTriggerAI(at_quel_danas_light_circle);

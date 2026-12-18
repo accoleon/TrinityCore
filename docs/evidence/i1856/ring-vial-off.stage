@@ -1,0 +1,52 @@
+# Item 1856: Gunnar and Anders with the default Folio build (Unleashed Fire, Void-Tainted Shell, Lingering,
+# Burning Haste, Overload), without Resilient Felblood Vial 274892 (their equipped set, saved from the slice).
+
+bot Gunnar Human Male Paladin Retribution 90
+  talents CYEAAAAAAAAAAAAAAAAAAAAAAAAAAAwoZbbmZWGzMzAAAAAAYmyYGmZsNmthZ2mxYMGmxCbAYWmtZmZrBBAAsAYAwYGGYGzMbAzMDjZMYA
+  gear
+    head=,id=277768
+    neck=,id=279195,bonus_id=13668
+    shoulder=,id=277766
+    chest=,id=277771
+    waist=,id=277765
+    legs=,id=277767
+    feet=,id=277770
+    wrist=,id=277764
+    hands=,id=277769
+    finger1=,id=279010,bonus_id=13668
+    finger2=,id=279009,bonus_id=13668
+    trinket1=,id=274890
+    back=,id=279222
+    main_hand=,id=277809
+  at 0 6123.02 -4385.86 84.44 3.153
+  goal none
+  runes 1279599 1279604 1287555 1279610 1279614
+
+
+bot Anders Human Male Monk Mistweaver 90
+  talents C4QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAghFbjlhNLGzMLLzYDjZYmlltZGLMjmxMgBDGjZmZGmtxYwiJAAAAACwilZZZ2mZABADYAmBMGGLyYGA
+  gear
+    head=,id=277784
+    neck=,id=279195,bonus_id=13668
+    shoulder=,id=277782
+    chest=,id=277787
+    waist=,id=277781
+    legs=,id=277783
+    feet=,id=277786
+    wrist=,id=277780
+    hands=,id=277785
+    finger1=,id=279009,bonus_id=13668
+    finger2=,id=280278,bonus_id=13668
+    trinket2=,id=270986
+    back=,id=279223
+    main_hand=,id=277807
+  at 0 6123.02 -4385.86 84.44 3.460
+  goal none
+  runes 1279599 1279604 1287555 1279610 1279614
+
+
+bot Tankard Human Male Warrior Protection 90
+  at 0 6123.02 -4385.86 84.44
+  goal none
+
+party Tankard,Gunnar,Anders

@@ -1,0 +1,3 @@
+# Vial-off variant: Gunnar and Anders carry the default Folio runes and do not wear Resilient Felblood Vial 274892.
+db "SELECT COUNT(*) FROM characters c JOIN character_inventory ci ON ci.guid=c.guid AND ci.bag=0 AND ci.slot IN (12,13) JOIN item_instance ii ON ii.guid=ci.item WHERE c.name IN ('Gunnar','Anders') AND ii.itemEntry=274892" == 0
+db "SELECT COUNT(*) FROM characters c JOIN character_spell s ON s.guid=c.guid WHERE c.name IN ('Gunnar','Anders') AND s.spell IN (1279599,1287555,1279610)" == 6

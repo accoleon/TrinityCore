@@ -1,0 +1,15 @@
+# Item 1856: the Folio ring, variant with no Folio rune on any bot.
+defaults
+  level 90
+  at 0 6123.02 -4385.86 84.44
+  goal none
+  runes none
+
+bot Gunnar Human Male Paladin Retribution
+  gear provision dps normal
+bot Anders Human Male Monk Mistweaver
+  gear provision healer normal
+bot Tankard Human Male Warrior Protection
+  gear provision tank normal
+
+party Tankard,Gunnar,Anders
