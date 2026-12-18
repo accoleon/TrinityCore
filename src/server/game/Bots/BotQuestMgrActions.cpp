@@ -19,6 +19,7 @@
 // area triggers, RestInPlace, DoKill, DoHint, DoHome, DoBuy, DoClick.
 
 #include "BotQuestMgr.h"
+#include "BotPerf.h"
 #include "BotAI.h"
 #include "BotAggroMap.h"
 #include "AreaTrigger.h"
@@ -2106,9 +2107,9 @@ namespace
             std::vector<std::pair<uint32, std::vector<int64>>> calls;         // creature entry -> lists it calls
             // Getters match the column types (source_type/action_type tinyint unsigned, entryorguid bigint,
             // action_param* int unsigned): a narrower getter ASSERTs on a value it would truncate.
-            if (QueryResult result = WorldDatabase.Query("SELECT source_type, entryorguid, action_type, action_param1, action_param2,"
+            if (QueryResult result = BotPerf::Timed(BotPerf::Id::SyncOnceIndex, [&] { return WorldDatabase.Query("SELECT source_type, entryorguid, action_type, action_param1, action_param2,"
                     " action_param3, action_param4, action_param5, action_param6 FROM smart_scripts"
-                    " WHERE action_type IN (11, 80, 87, 88)"))
+                    " WHERE action_type IN (11, 80, 87, 88)"); }))
                 do
                 {
                     Field* f = result->Fetch();

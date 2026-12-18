@@ -75,6 +75,39 @@ namespace BotPerf
         ApproachPlan,           // BotTargetMgr PlanLanes, one call (map threads); acted = a full plan (past the Bot.Approach.LaneRefreshMs early return)
         ApproachPlanFull,       // the full plans of ApproachPlan alone: their own mean / p95 / max
         WalkAbility,            // BotAI::UseWalkAbility, one call (map threads); acted = it read the walk's navmesh path
+        AIUpdate,               // BotAI::UpdateAI, whole body incl. the combat facing tail (map threads): one bot tick
+        AIPrelude,              // BotAI::UpdateAI from the face hold to the `.bots moveto` gate: combat/sight/fight-walk tracking, activity, surface
+        AISpecTalent,           // BotSpecMgr::UpdateBot + BotTalentMgr::UpdateBot
+        AICorpse,               // BotAI::HandleCorpseRecovery
+        AIPet,                  // the pet stance / taunt / catch-up / assist block and the starter pet grant
+        AIUpkeep,               // repair check, BotFightMgr::Tick, surplus sell sweep, EnsureMountAbility, BotOmniumFolio::Ensure
+        AIHazardSpacing,        // UpdateLiquidHazard, UpdateBreath, UpdateSpacing
+        AIGoal,                 // goal read, ConsumeGoalChange, HoldsRouteInInstance, the assist config reads
+        AIInstanceParty,        // BotAI::UpdateInstanceParty (in-instance party layer)
+        AIQuestingAssist,       // BotAI::UpdateQuestingAssist
+        AIFollow,               // the Leveling follow: UpdatePartyAssistOpenWorld + FollowPartyAnchor
+        AICombatFacing,         // BotAI::UpdateCombatFacing (the tail of every UpdateAI)
+        GearUpdateBot,          // BotGearMgr::UpdateBot (map threads)
+        RotationUpdateBot,      // BotRotationMgr::UpdateBot, whole body (map threads)
+        DungeonUpdateBot,       // BotDungeonMgr::UpdateBot, whole body (map threads)
+        QuestTargetLayer,       // BotQuestMgr::RunTargetLayer (map threads)
+        QuestRouteTravel,       // BotQuestMgr::UpdateRouteTravel (map threads)
+        QuestSkipSteps,         // BotQuestMgr::SkipSatisfiedSteps (map threads)
+        QuestTrackProgress,     // BotQuestMgr::TrackProgress (map threads)
+        QuestStepExec,          // BotQuestMgr::UpdateBot from the step's entry diagnostic to the end: the step's action
+        TargetSample,           // BotTargetMgr::Sample (map threads)
+        PoolUpdate,             // BotPoolMgr::Update (world thread)
+        BotSessionsLoop,        // BotMgr::Update's per-bot session loop (world thread): teleport acks, area triggers, logouts
+        LfgWorldTick,           // BotLfgMgr::WorldTick (world thread)
+        GroupStuckUpdate,       // BotGroupStuckMgr::Update (world thread)
+        SyncRouteDeaths,        // CharacterDatabase.Query for the bot's route-history deaths (BotQuestMgr::EnsureStarted)
+        SyncLevelHistory,       // CharacterDatabase.Query for the bot's level history row (BotQuestMgr::TrackProgress seed)
+        SyncFindStep,           // CharacterDatabase.PQuery for a guide step not in the route cache (BotGuideMgr::FindStepById)
+        SyncRoster,             // BotPoolMgr::LoadRoster's CharacterDatabase.Query (world thread, every roster reload)
+        SyncBotLogin,           // the per-login CharacterDatabase.Query set: goal, route, rotation, stored goal
+        SyncBotAccount,         // BotMgr::EnsureBotGameAccount's LoginDatabase queries (bot creation)
+        SyncOnceIndex,          // the read-once smart_scripts / areatrigger indexes (first use, then cached)
+        SyncDirectWrite,        // CharacterDatabase.DirectExecute from bot code (route stop, LFG seat keep, problem marks)
         COUNT
     };
 
@@ -173,6 +206,17 @@ namespace BotPerf
             if (_timer)
                 _timer->Record(static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(
                     std::chrono::steady_clock::now() - _start).count()));
+        }
+
+        /// Record now and disarm, for a span that ends before the enclosing block does.
+        void Stop()
+        {
+            if (_timer)
+            {
+                _timer->Record(static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(
+                    std::chrono::steady_clock::now() - _start).count()));
+                _timer = nullptr;
+            }
         }
 
         Scope(Scope const&) = delete;

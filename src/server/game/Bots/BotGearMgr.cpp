@@ -16,6 +16,7 @@
  */
 
 #include "BotGearMgr.h"
+#include "BotPerf.h"
 #include "BotStageMgr.h"
 #include "BotAI.h"
 #include "BotEventLog.h"
@@ -1550,6 +1551,7 @@ uint32 BotGearMgr::TryEquipUpgrades(Player* bot, uint32 specId)
 
 void BotGearMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 {
+    BotPerf::Scope const perfScope(BotPerf::Id::GearUpdateBot);
     if (!_loaded || !bot || !bot->IsInWorld() || !bot->IsAlive())
         return;
 

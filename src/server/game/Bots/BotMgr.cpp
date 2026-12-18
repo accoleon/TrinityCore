@@ -416,6 +416,7 @@ void BotMgr::Update(uint32 diff)
     //
     // SetAI() asserts that no AI update is in progress, which cannot happen
     // here: World::Update() calls this before sMapMgr->Update().
+    BotPerf::Scope perfSessions(BotPerf::Id::BotSessionsLoop);
     for (auto const& entry : _botSessions)
     {
         WorldSession* session = entry.second;
@@ -518,6 +519,7 @@ void BotMgr::Update(uint32 diff)
         if (player->IsInWorld())
             BotSteer::CheckUnderworld(player, "login");
     }
+    perfSessions.Stop();
 
     // The Dungeon Finder layer, on the world thread. It writes the core finder's state
     // and the bot managers' tables (login, pool holds, stuck records), none of which are safe
@@ -1737,6 +1739,7 @@ uint32 BotMgr::EnsureBattlenetAccount(std::string const& email, std::string cons
 uint32 BotMgr::EnsureBotGameAccount(uint32 bnetAccountId, std::string const& email, std::string const& password,
     std::string const& botName, std::string& gameAccountName, char const* by)
 {
+    BotPerf::Scope const perfScope(BotPerf::Id::SyncBotAccount);
     // 1) The character already exists: its game account is authoritative.
     if (CharacterCacheEntry const* entry = sCharacterCache->GetCharacterCacheByName(botName))
     {
@@ -2508,6 +2511,8 @@ bool BotMgr::LoginBot(uint32 gameAccountId, uint32 bnetAccountId, std::string co
         }
     }
 
+    // The login's synchronous reads: the account name, the stored goal, route cursor and rotation override.
+    BotPerf::Scope perfLoginDb(BotPerf::Id::SyncBotLogin);
     std::string gameAccountName;
     if (!AccountMgr::GetName(gameAccountId, gameAccountName))
     {
@@ -2525,6 +2530,7 @@ bool BotMgr::LoginBot(uint32 gameAccountId, uint32 bnetAccountId, std::string co
 
     // Restore its rotation override too.
     sBotRotationMgr->LoadBotRotation(guid);
+    perfLoginDb.Stop();
 
     WorldSession* session = new WorldSession(gameAccountId, std::string(gameAccountName), bnetAccountId, std::string(bnetEmail),
         nullptr, SEC_PLAYER, uint8(sWorld->getIntConfig(CONFIG_EXPANSION)), time_t(0), "", Minutes(0),
@@ -3246,7 +3252,7 @@ BotGoal BotMgr::GetStoredBotGoal(ObjectGuid guid)
 
     CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_CHARACTER_BOT_GOAL);
     stmt->setUInt64(0, guid.GetCounter());
-    if (PreparedQueryResult result = CharacterDatabase.Query(stmt))
+    if (PreparedQueryResult result = BotPerf::Timed(BotPerf::Id::SyncBotLogin, [&] { return CharacterDatabase.Query(stmt); }))
         if (uint8 const raw = (*result)[0].GetUInt8(); raw <= uint8(BotGoal::Archaeology))
             return BotGoal(raw);
 
@@ -3651,7 +3657,7 @@ bool BotMgr::MarkQuestProblemFixed(uint32 questId, std::string const& reason, st
     update->setString(1, reason);
     // Blocking execute: the caller (a command) reports the result, so the next
     // `GetQuestProblems` must see the new `fixed` value.
-    CharacterDatabase.DirectExecute(update);
+    BotPerf::Timed(BotPerf::Id::SyncDirectWrite, [&] { CharacterDatabase.DirectExecute(update); });
 
     // Drop every observed variant of the defect from the known set, so a
     // recurrence is reported as a first sighting again instead of being counted
@@ -3737,7 +3743,7 @@ bool BotMgr::SetQuestProblemDecision(uint32 questId, std::string const& reason,
     // reports the result, so the next read has to see the new value. `fixed` is
     // not touched, and neither is the in-memory known set: a decision changes what
     // an operator concluded, not whether the defect has been seen before.
-    CharacterDatabase.DirectExecute(update);
+    BotPerf::Timed(BotPerf::Id::SyncDirectWrite, [&] { CharacterDatabase.DirectExecute(update); });
 
     BotEvent("Guide", "quest", "problem_marked").By("gm").UInt("quest", questId).Str("reason", reason).Str("status", canonical).Emit();
     return true;
@@ -4060,7 +4066,7 @@ bool BotMgr::TeleportBotTo(std::string const& name, uint32 mapId, float x, float
     stmt->setFloat(2, y);
     stmt->setFloat(3, z);
     stmt->setUInt64(4, entry->Guid.GetCounter());
-    CharacterDatabase.DirectExecute(stmt);
+    BotPerf::Timed(BotPerf::Id::SyncDirectWrite, [&] { CharacterDatabase.DirectExecute(stmt); });
 
     BotEvent("Travel", "teleport", "teleported").Guid(entry->Guid).By("gm").Str("source", source).UInt("to_map", mapId)
         .Real("to_x", x).Real("to_y", y).Real("to_z", z).Bool("offline", true).Bool("flight_ended", true).Emit();
@@ -4249,7 +4255,7 @@ bool BotMgr::SetBotChromieTime(std::string const& name, int32 expansionId, std::
     CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_UPD_BOT_CHARACTER_CHROMIE_TIME);
     stmt->setUInt16(0, uint16(expansionId));
     stmt->setUInt64(1, entry->Guid.GetCounter());
-    CharacterDatabase.DirectExecute(stmt);
+    BotPerf::Timed(BotPerf::Id::SyncDirectWrite, [&] { CharacterDatabase.DirectExecute(stmt); });
     sBotPoolMgr->SetRosterChromieTime(entry->Guid, uint32(expansionId));
 
     BotEvent("Guide", "selection", "chromie_time").Guid(entry->Guid).By("gm").Int("expansion", expansionId).Bool("offline", true).Emit();

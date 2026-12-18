@@ -17,6 +17,7 @@
 
 #include "BotAI.h"
 #include "BotIds.h"
+#include "BotPerf.h"
 #include "BotOmniumFolio.h"
 #include "DB2Structure.h"
 #include "Vehicle.h"
@@ -715,13 +716,20 @@ BotAI::~BotAI()
 
 void BotAI::UpdateAI(uint32 diff)
 {
+    // Declared before the facing tail so the whole tick, the tail included, is inside it.
+    BotPerf::Scope const perfTick(BotPerf::Id::AIUpdate);
     // The combat facing controller runs last, on every return path below, so the facing
     // it sets is the one `Player::Update`'s `DoMeleeAttackIfReady` reads right after this tick.
     struct CombatFacingTail
     {
         BotAI* Ai;
-        ~CombatFacingTail() { Ai->UpdateCombatFacing(); }
+        ~CombatFacingTail()
+        {
+            BotPerf::Scope const perfFacing(BotPerf::Id::AICombatFacing);
+            Ai->UpdateCombatFacing();
+        }
     } const combatFacingTail{ this };
+    BotPerf::Scope perfPrelude(BotPerf::Id::AIPrelude);
     // The facing hold of a cast in progress, first: it re-faces the target before any
     // layer reads the bot's facing and releases a hold whose cast is gone (the bot left the world).
     UpdateFaceHold();
@@ -775,7 +783,9 @@ void BotAI::UpdateAI(uint32 diff)
     // A `.bots moveto` staging run owns the bot's update until it ends, whatever its goal.
     if (sBotQuestMgr->UpdateMoveTo(me))
         return;
+    perfPrelude.Stop();
 
+    BotPerf::Scope perfSpecTalent(BotPerf::Id::AISpecTalent);
     // Give a bot that never chose one a real damage specialization (the class's
     // `Initial` placeholder ships no rotation and no talent build). Before the
     // talent pass below, so the spec is already real when the compiled build for
@@ -796,6 +806,7 @@ void BotAI::UpdateAI(uint32 diff)
     // Re-evaluate only when level, real specialization or active config changes.
     // The manager owns the bot-only guard and never queries the DB per tick.
     sBotTalentMgr->UpdateBot(me);
+    perfSpecTalent.Stop();
 
     // A player changes talents in a safe place before heading into a fight. A living bot out of combat with a talent
     // change still to apply (a commit whose action bars are loading) applies it where it stands before any goal
@@ -850,11 +861,13 @@ void BotAI::UpdateAI(uint32 diff)
     // before any other behaviour can run. Without this a bot that dies while
     // idling (e.g. under the leveling goal with no leader) would stay a ghost
     // forever.
+    BotPerf::Scope perfCorpse(BotPerf::Id::AICorpse);
     if (HandleCorpseRecovery(diff))
     {
         StopFollow();
         return;
     }
+    perfCorpse.Stop();
 
     // Keep the bot's equipment repaired. A questing bot repairs at a vendor
     // (BotVendorMgr); this call is the free repair for the other two cases: the
@@ -863,11 +876,16 @@ void BotAI::UpdateAI(uint32 diff)
     // vendor and mount trips are refused). A broken weapon silently stops weapon
     // abilities (Slam returns SPELL_FAILED_EQUIPPED_ITEM_CLASS).
     uint32 const now = getMSTime();
-    if (now >= _nextRepairCheckMs)
     {
-        _nextRepairCheckMs = now + 15000;
-        sBotLootMgr->RepairEquipment(me);
+        BotPerf::Scope const perfUpkeep(BotPerf::Id::AIUpkeep);
+        if (now >= _nextRepairCheckMs)
+        {
+            _nextRepairCheckMs = now + 15000;
+            sBotLootMgr->RepairEquipment(me);
+        }
     }
+
+    BotPerf::Scope perfPet(BotPerf::Id::AIPet);
 
     // A bot's pet fights beside it. The core summons every player pet passive
     // (`CharmInfo`'s constructor, `Minion::InitStats`) and leaves the stance to the
@@ -1020,12 +1038,14 @@ void BotAI::UpdateAI(uint32 diff)
         _petGrantNextMs = now + 10000;
         TryGrantStarterPet();
     }
+    perfPet.Stop();
 
     // Autogearing is a general layer too: whatever the goal, wear looted
     // upgrades (the throttled scan is the catch-all after login, level-up and
     // a loot).
     sBotGearMgr->UpdateBot(me, diff);
 
+    BotPerf::Scope perfUpkeep(BotPerf::Id::AIUpkeep);
     // Fight recording (a bool read when idle).
     sBotFightMgr->Tick(me, _fight);
 
@@ -1050,11 +1070,13 @@ void BotAI::UpdateAI(uint32 diff)
 
     // The Omnium Folio runes: the spec's default build, unless a stage file set the bot's runes.
     BotOmniumFolio::Ensure(me);
+    perfUpkeep.Stop();
 
     // The Dungeon Finder layer is not ticked here: it writes core finder and
     // bot-manager state that a map worker must not touch, so BotMgr::Update drives it on the
     // world thread (BotLfgMgr::WorldTick).
 
+    BotPerf::Scope perfHazard(BotPerf::Id::AIHazardSpacing);
     // A bot standing in harmful magma/slime (Lava 372339) walks out of it before any layer acts, whatever its
     // goal, in or out of combat, retreating or resting: the step-out consumes the tick, so no rotation cast or chase
     // holds it in the liquid.
@@ -1078,6 +1100,7 @@ void BotAI::UpdateAI(uint32 diff)
     // also reaches a bot standing idle at a camp (the `Questing`/`Leveling` paths below return).
     // It only ever moves a *parked* bot or re-issues the chase a fighting one already holds.
     UpdateSpacing(now);
+    perfHazard.Stop();
 
     // The bot's overarching goal dictates what it does:
     //   * Questing  -> BotQuestMgr walks a quest route;
@@ -1090,6 +1113,7 @@ void BotAI::UpdateAI(uint32 diff)
     // this is the same predicate it guards its own step execution with, so a
     // bot is never held by one side and questing by the other - and the bot
     // behaves as a party member instead, whatever its goal is.
+    BotPerf::Scope perfGoal(BotPerf::Id::AIGoal);
     BotGoal const goal = sBotMgr->GetBotGoal(me);
     sBotQuestMgr->ConsumeGoalChange(me);
     bool const inInstance = sBotQuestMgr->HoldsRouteInInstance(me);
@@ -1104,6 +1128,7 @@ void BotAI::UpdateAI(uint32 diff)
     // for the length of the player's fight, so it never shares the Leveling path below.
     bool const questingAssist = !inInstance && goal == BotGoal::Questing
         && sConfigMgr->GetBoolDefault("Bot.Assist.OpenWorld.Questing", false, true);
+    perfGoal.Stop();
     // In an instance the tank first claims an endangered party member's
     // attacker and taunts it. Rotation runs afterwards, so an ordinary damage
     // step cannot consume the global cooldown immediately before the taunt.
@@ -1145,7 +1170,10 @@ void BotAI::UpdateAI(uint32 diff)
     {
         if (goal == BotGoal::Questing)
         {
-            UpdateQuestingAssist(questingAssist);
+            {
+                BotPerf::Scope const perfAssist(BotPerf::Id::AIQuestingAssist);
+                UpdateQuestingAssist(questingAssist);
+            }
             // A no-op while the route is held (the manager returns before it can
             // move the bot, skip a step or write the cursor).
             BotCastSiteScope const castSite(BotCastSite::Quest);
@@ -1154,7 +1182,10 @@ void BotAI::UpdateAI(uint32 diff)
 
         if (inInstance)
         {
-            UpdateInstanceParty();
+            {
+                BotPerf::Scope const perfParty(BotPerf::Id::AIInstanceParty);
+                UpdateInstanceParty();
+            }
             // The party *runs* the instance. The run controller
             // owns the run's book (the pack, the pulls, the kills, the deaths)
             // and moves the puller - it comes after the party layer on purpose,
@@ -1198,6 +1229,7 @@ void BotAI::UpdateAI(uint32 diff)
     // the open-world assist - join the fight of the real player it follows, and
     // only that. With the key off (or no real player grouped) the call returns
     // false at once and this tick is exactly the follow it always was.
+    BotPerf::Scope const perfFollow(BotPerf::Id::AIFollow);
     if (openWorldAssist && UpdatePartyAssistOpenWorld())
         return;
 

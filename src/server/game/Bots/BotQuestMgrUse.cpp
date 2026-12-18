@@ -19,6 +19,7 @@
 // use, rewinds, StopCombat/AvoidHazards, the target layer, the loot queue, RetreatFromFight; and BotWorldIndex.
 
 #include "BotQuestMgr.h"
+#include "BotPerf.h"
 #include "Loot.h"
 #include "BotAI.h"
 #include "AreaTrigger.h"
@@ -8533,6 +8534,7 @@ uint32 BotQuestMgr::RunLootPass(Player* bot, State& state, uint32 legs, float ya
 
 bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* step)
 {
+    BotPerf::Scope const perfScope(BotPerf::Id::QuestTargetLayer);
     // The yards a fighting stint walks (a vehicle or a flight path is not walking).
     sBotTargetMgr->Odometer(bot, state.Layer, !bot->GetVehicle() && !bot->IsInFlight() && !bot->IsFlying());
 

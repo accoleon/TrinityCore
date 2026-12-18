@@ -2513,6 +2513,7 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
 
 void BotTargetMgr::Sample(Player* bot, BotTargetState& state)
 {
+    BotPerf::Scope const perfScope(BotPerf::Id::TargetSample);
     uint32 const now = getMSTime();
     if (state.LastSampleMs && now - state.LastSampleMs < SAMPLE_INTERVAL_MS)
         return;

@@ -16,6 +16,7 @@
  */
 
 #include "BotPoolMgr.h"
+#include "BotPerf.h"
 #include "BotEventLog.h"
 #include <chrono>
 #include <limits>
@@ -92,6 +93,7 @@ void BotPoolMgr::Initialize()
 
 void BotPoolMgr::Update(uint32 diff)
 {
+    BotPerf::Scope const perfScope(BotPerf::Id::PoolUpdate);
     if (_stopped)
         return;
 
@@ -197,6 +199,7 @@ void BotPoolMgr::ReloadPoolConfig()
 
 void BotPoolMgr::LoadRoster()
 {
+    BotPerf::Scope const perfScope(BotPerf::Id::SyncRoster);
     _roster.clear();
 
     CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_ROSTER);
@@ -870,7 +873,7 @@ void BotPoolMgr::WriteRosterRow(BotRosterEntry const& entry)
     stmt->setUInt8(3, entry.Staged ? 1 : 0);
     // The full-row upsert goes through the synchronous connection: the pool's async workers each hold their own
     // connection and run queued statements concurrently, so two writes of one guid could land in the wrong order.
-    CharacterDatabase.DirectExecute(stmt);
+    BotPerf::Timed(BotPerf::Id::SyncDirectWrite, [&] { CharacterDatabase.DirectExecute(stmt); });
 }
 
 bool BotPoolMgr::ResolveAccountIds(uint32 gameAccountId, uint32& bnetAccountId, std::string& bnetEmail) const

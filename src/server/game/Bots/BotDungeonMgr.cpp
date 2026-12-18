@@ -17,6 +17,7 @@
 
 #include "BotDungeonMgr.h"
 #include "BotIds.h"
+#include "BotPerf.h"
 #include "BotInstanceController.h"
 #include "BotPrePull.h"
 #include "BotEventLog.h"
@@ -1687,6 +1688,7 @@ bool BotDungeonMgr::ConjureOwnsMovement(Player* bot) const
 
 void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverridden)
 {
+    BotPerf::Scope const perfScope(BotPerf::Id::DungeonUpdateBot);
     if (!bot || !bot->IsInWorld())
         return;
 

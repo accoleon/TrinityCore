@@ -2187,7 +2187,7 @@ namespace BotQuestDetail
         static std::unordered_map<uint32, std::vector<SaiCreditSource>> const given = []
         {
             std::unordered_map<uint32, std::vector<SaiCreditSource>> built;
-            if (QueryResult result = WorldDatabase.Query("SELECT action_param1, source_type, entryorguid FROM smart_scripts WHERE action_type = 56"))
+            if (QueryResult result = BotPerf::Timed(BotPerf::Id::SyncOnceIndex, [&] { return WorldDatabase.Query("SELECT action_param1, source_type, entryorguid FROM smart_scripts WHERE action_type = 56"); }))
                 do
                 {
                     Field* fields = result->Fetch();
@@ -4120,6 +4120,7 @@ bool BotQuestMgr::UpdateTravelPlan(Player* bot, State& state)
 // stands on the step's map.
 bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
 {
+    BotPerf::Scope const perfScope(BotPerf::Id::QuestRouteTravel);
     // The trip's target is the CURRENT step's map and point (per-step gate), not the route's majority map.
     uint32 const tgtMap = StepTargetMap(state.Route, state.Step);
     if (!state.Route || tgtMap == BotGuideRoute::MAP_UNKNOWN || OnStepMap(bot, tgtMap))
@@ -4597,10 +4598,10 @@ void BotQuestMgr::StopForRoute(Player* bot, State& state, char const* reason, st
     CharacterDatabase.EscapeString(r);
     CharacterDatabase.EscapeString(d);
     CharacterDatabase.EscapeString(b);
-    CharacterDatabase.DirectExecute(Trinity::StringFormat(
+    BotPerf::Timed(BotPerf::Id::SyncDirectWrite, [&] { CharacterDatabase.DirectExecute(Trinity::StringFormat(
         "REPLACE INTO bot_stopped (guid, kind, guide_key, step, quest_id, reason, detail, attempts, build, stopped_at) "
         "VALUES ({}, 'route', '{}', {}, {}, '{}', '{}', 1, '{}', NOW())",
-        bot->GetGUID().GetCounter(), g, stepIndex, questId, r, d, b).c_str());
+        bot->GetGUID().GetCounter(), g, stepIndex, questId, r, d, b).c_str()); });
     {
         std::lock_guard<std::mutex> lock(_stopMutex);
         _stopped.insert(bot->GetGUID());

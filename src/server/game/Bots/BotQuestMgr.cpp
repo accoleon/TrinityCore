@@ -827,7 +827,7 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
         // a guide-wide ledger of other bots' deaths.
         CharacterDatabasePreparedStatement* dstmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_ROUTE_HISTORY_DEATHS);
         dstmt->setUInt64(0, bot->GetGUID().GetCounter());
-        if (PreparedQueryResult dres = CharacterDatabase.Query(dstmt))
+        if (PreparedQueryResult dres = BotPerf::Timed(BotPerf::Id::SyncRouteDeaths, [&] { return CharacterDatabase.Query(dstmt); }))
         {
             do
             {
@@ -2596,6 +2596,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         return;
     }
 
+    BotPerf::Scope const perfStep(BotPerf::Id::QuestStepExec);
     DiagEnterStep(bot, state, step);
 
     // Zygor's `|invehicle`: the guide expects a vehicle or a
@@ -3488,9 +3489,9 @@ void BotQuestMgr::LoadStoppedBots()
                 std::string reasonEsc = reason, stopEsc = stopBuild;
                 CharacterDatabase.EscapeString(reasonEsc);
                 CharacterDatabase.EscapeString(stopEsc);
-                CharacterDatabase.DirectExecute(Trinity::StringFormat(
+                BotPerf::Timed(BotPerf::Id::SyncDirectWrite, [&] { CharacterDatabase.DirectExecute(Trinity::StringFormat(
                     "REPLACE INTO bot_stop_release (guid, guide_key, step, quest_id, reason, stop_build, release_build) "
-                    "VALUES ({}, '{}', {}, {}, '{}', '{}', '{}')", guid, guideEsc, step, questId, reasonEsc, stopEsc, escaped).c_str());
+                    "VALUES ({}, '{}', {}, {}, '{}', '{}', '{}')", guid, guideEsc, step, questId, reasonEsc, stopEsc, escaped).c_str()); });
             }
             ++stale;
             released.push_back(guid);
@@ -3500,8 +3501,8 @@ void BotQuestMgr::LoadStoppedBots()
         } while (result->NextRow());
     }
     for (uint64 guid : released)
-        CharacterDatabase.DirectExecute(Trinity::StringFormat(
-            "DELETE FROM bot_stopped WHERE guid = {} AND build <> '{}'", guid, escaped).c_str());
+        BotPerf::Timed(BotPerf::Id::SyncDirectWrite, [&] { CharacterDatabase.DirectExecute(Trinity::StringFormat(
+            "DELETE FROM bot_stopped WHERE guid = {} AND build <> '{}'", guid, escaped).c_str()); });
     BotEvent("Debug", "startup", "stops_cleanup").By("framework").UInt("deleted", stale).Str("build", build).Emit();
 
     std::lock_guard<std::mutex> lock(_stopMutex);
@@ -3540,10 +3541,10 @@ uint32 BotQuestMgr::ResumeStopped(ObjectGuid guid, char const* why)
             released.Str("guide", (*row)[0].GetString()).UInt("step", (*row)[1].GetUInt32()).Str("stop_reason", (*row)[2].GetString());
         released.Emit();
     }
-    CharacterDatabase.DirectExecute(Trinity::StringFormat(
-        "DELETE FROM bot_stopped WHERE guid = {}", guid.GetCounter()).c_str());
-    CharacterDatabase.DirectExecute(Trinity::StringFormat(
-        "DELETE FROM bot_stop_release WHERE guid = {}", guid.GetCounter()).c_str());
+    BotPerf::Timed(BotPerf::Id::SyncDirectWrite, [&] { CharacterDatabase.DirectExecute(Trinity::StringFormat(
+        "DELETE FROM bot_stopped WHERE guid = {}", guid.GetCounter()).c_str()); });
+    BotPerf::Timed(BotPerf::Id::SyncDirectWrite, [&] { CharacterDatabase.DirectExecute(Trinity::StringFormat(
+        "DELETE FROM bot_stop_release WHERE guid = {}", guid.GetCounter()).c_str()); });
 
     SetOpenHint(guid.GetCounter(), "gm_resume", true);
 
@@ -3632,10 +3633,10 @@ void BotQuestMgr::FailStep(Player* bot, State& state, uint32 questId, char const
         CharacterDatabase.EscapeString(r);
         CharacterDatabase.EscapeString(d);
         CharacterDatabase.EscapeString(b);
-        CharacterDatabase.DirectExecute(Trinity::StringFormat(
+        BotPerf::Timed(BotPerf::Id::SyncDirectWrite, [&] { CharacterDatabase.DirectExecute(Trinity::StringFormat(
             "REPLACE INTO bot_stopped (guid, kind, guide_key, step, quest_id, reason, detail, attempts, build, stopped_at) "
             "VALUES ({}, 'quest', '{}', {}, {}, '{}', '{}', {}, '{}', NOW())",
-            bot->GetGUID().GetCounter(), g, stepIndex, questId, r, d, uint32(state.StepAttempts), b).c_str());
+            bot->GetGUID().GetCounter(), g, stepIndex, questId, r, d, uint32(state.StepAttempts), b).c_str()); });
         {
             std::lock_guard<std::mutex> lock(_stopMutex);
             _stopped.insert(bot->GetGUID());
@@ -3846,6 +3847,7 @@ bool BotQuestMgr::IsStepSatisfied(Player* bot, BotGuideStep const& step, uint32 
 
 uint32 BotQuestMgr::SkipSatisfiedSteps(Player* bot, State& state, uint32 maxSteps)
 {
+    BotPerf::Scope const perfScope(BotPerf::Id::QuestSkipSteps);
     if (!state.Route)
         return 0;
 
@@ -4139,6 +4141,7 @@ void BotQuestMgr::ForgetProgress(ObjectGuid guid)
 
 void BotQuestMgr::TrackProgress(Player* bot, State& state, uint32 now)
 {
+    BotPerf::Scope const perfScope(BotPerf::Id::QuestTrackProgress);
     // Cheap throttle: the clocks are minutes long.
     if (state.NextTrackMs && int32(now - state.NextTrackMs) < 0)
         return;
@@ -4165,7 +4168,7 @@ void BotQuestMgr::TrackProgress(Player* bot, State& state, uint32 now)
             CharacterDatabasePreparedStatement* sel = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_LEVEL_HISTORY);
             sel->setUInt64(0, bot->GetGUID().GetCounter());
             sel->setUInt8(1, level);
-            if (PreparedQueryResult res = CharacterDatabase.Query(sel))
+            if (PreparedQueryResult res = BotPerf::Timed(BotPerf::Id::SyncLevelHistory, [&] { return CharacterDatabase.Query(sel); }))
                 state.LevelPlayedS = std::min(played, (*res)[0].GetUInt32());
         }
         CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(
@@ -5412,8 +5415,8 @@ void BotQuestMgr::ConvertRouteCursors()
         }
 
         uint32 const order = CursorStepOrder(*route, index);
-        CharacterDatabase.DirectExecute(Trinity::StringFormat(
-            "UPDATE character_bot_route SET step_order = {} WHERE guid = {} AND step_order IS NULL", order, guid).c_str());
+        BotPerf::Timed(BotPerf::Id::SyncDirectWrite, [&] { CharacterDatabase.DirectExecute(Trinity::StringFormat(
+            "UPDATE character_bot_route SET step_order = {} WHERE guid = {} AND step_order IS NULL", order, guid).c_str()); });
         ++converted;
         if (index < route->Steps.size())
         {

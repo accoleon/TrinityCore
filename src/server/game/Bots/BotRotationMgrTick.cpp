@@ -19,6 +19,7 @@
 // resurrects, unit resolution, cast verification and cancels, RunDslRotation, kick assignment, UpdateBot.
 
 #include "BotRotationMgr.h"
+#include "BotPerf.h"
 #include "BotAI.h"
 #include "BotCombatMetrics.h"
 #include "BotDungeonMgr.h"
@@ -7254,6 +7255,7 @@ namespace
 
 void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 {
+    BotPerf::Scope const perfScope(BotPerf::Id::RotationUpdateBot);
     // Say *why* the rotation is not running for a bot, once per bot + reason per
     // level. Without this the two hardest cases look identical from the outside -
     // "the bot just stands there" - and both have happened: a step that cannot

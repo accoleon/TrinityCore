@@ -1660,7 +1660,7 @@ BotGuideStep const* BotGuideMgr::FindStepById(uint32 stepId, Player* bot)
     if (BotGuideStep const* found = scan())
         return found;
 
-    if (QueryResult r = CharacterDatabase.PQuery("SELECT source, guide FROM bot_guide_step WHERE id = {}", stepId))
+    if (QueryResult r = BotPerf::Timed(BotPerf::Id::SyncFindStep, [&] { return CharacterDatabase.PQuery("SELECT source, guide FROM bot_guide_step WHERE id = {}", stepId); }))
     {
         Field* f = r->Fetch();
         LoadRoute(f[0].GetString(), f[1].GetString(), FactionOf(bot));
@@ -2881,12 +2881,12 @@ namespace
         static std::unordered_map<uint32, std::vector<ObjectGuid::LowType>> const spawns = []
         {
             std::unordered_map<uint32, std::vector<ObjectGuid::LowType>> built;
-            if (QueryResult result = WorldDatabase.Query(
+            if (QueryResult result = BotPerf::Timed(BotPerf::Id::SyncOnceIndex, [&] { return WorldDatabase.Query(
                     "SELECT DISTINCT s.action_param1, a.SpawnId FROM smart_scripts s"
                     " JOIN areatrigger_create_properties p ON p.AreaTriggerId = s.entryorguid"
                     "  AND p.IsAreatriggerCustom = IF(s.source_type = 12, 1, 0)"
                     " JOIN areatrigger a ON a.AreaTriggerCreatePropertiesId = p.Id AND a.IsCustom = p.IsCustom"
-                    " WHERE s.action_type = 33 AND s.source_type IN (11, 12)"))
+                    " WHERE s.action_type = 33 AND s.source_type IN (11, 12)"); }))
                 do
                 {
                     Field* fields = result->Fetch();
@@ -2905,10 +2905,10 @@ namespace
         static std::unordered_map<uint32, std::vector<ObjectGuid::LowType>> const spawns = []
         {
             std::unordered_map<uint32, std::vector<ObjectGuid::LowType>> built;
-            if (QueryResult result = WorldDatabase.Query(
+            if (QueryResult result = BotPerf::Timed(BotPerf::Id::SyncOnceIndex, [&] { return WorldDatabase.Query(
                     "SELECT p.AreaTriggerId, a.SpawnId FROM areatrigger a"
                     " JOIN areatrigger_create_properties p ON p.Id = a.AreaTriggerCreatePropertiesId AND p.IsCustom = a.IsCustom"
-                    " WHERE p.IsAreatriggerCustom = 0"))
+                    " WHERE p.IsAreatriggerCustom = 0"); }))
                 do
                 {
                     Field* fields = result->Fetch();

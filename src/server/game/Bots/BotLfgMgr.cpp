@@ -16,6 +16,7 @@
  */
 
 #include "BotLfgMgr.h"
+#include "BotPerf.h"
 #include "TemporarySummon.h"
 #include "BotEventLog.h"
 #include "BotDungeonMgr.h"
@@ -1233,6 +1234,7 @@ void BotLfgMgr::UpdateBotHandshakes(Player* bot)
 
 void BotLfgMgr::WorldTick(std::vector<Player*> const& bots)
 {
+    BotPerf::Scope const perfScope(BotPerf::Id::LfgWorldTick);
     // This runs on the world thread, from BotMgr::Update, which World::Update
     // calls before sMapMgr->Update joins the map workers - never overlapping a map update.
     // Running on a map worker would race the core finder and
@@ -5522,10 +5524,10 @@ void BotLfgMgr::StopBot(ObjectGuid guid, bool shutdown)
         {
             Assignment const& seat = assigned->second;
             // Synchronous: the shutdown closes the database right after the logouts.
-            CharacterDatabase.DirectExecute(Trinity::StringFormat(
+            BotPerf::Timed(BotPerf::Id::SyncDirectWrite, [&] { CharacterDatabase.DirectExecute(Trinity::StringFormat(
                 "REPLACE INTO bot_lfg_seat_restore (guid, role, dungeon_id, self_queue, restore_spec_id, restore_era_record_id) "
                 "VALUES ({}, {}, {}, {}, {}, {})", guid.GetCounter(), uint32(seat.Role), seat.DungeonId, seat.SelfQueue ? 1 : 0,
-                seat.RestoreSpecId, seat.RestoreEraRecordId).c_str());
+                seat.RestoreSpecId, seat.RestoreEraRecordId).c_str()); });
             _seatRows.insert(guid);
             GroupRow("finder", "queue", bot, seat.DungeonId).Str("result", "seat_kept").Str("why", "shutdown")
                 .Str("lfg_state", LfgStateNameText(lfgState)).Str("role", lfg::GetRolesString(seat.Role))

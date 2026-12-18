@@ -16,6 +16,7 @@
  */
 
 #include "BotGroupStuckMgr.h"
+#include "BotPerf.h"
 #include "BotDungeonMgr.h"
 #include "BotEventLog.h"
 #include "BotGroupEvent.h"
@@ -138,6 +139,7 @@ void BotGroupStuckMgr::Load()
 
 void BotGroupStuckMgr::Update(uint32 now)
 {
+    BotPerf::Scope const perfScope(BotPerf::Id::GroupStuckUpdate);
     if (!sConfigMgr->GetBoolDefault("Bot.Dungeon.GroupStuck.Enabled", true))
         return;
 
@@ -538,7 +540,7 @@ bool BotGroupStuckMgr::MarkGroupStuckFixed(uint32 mapId, std::string const& clas
     update->setString(2, detail);
     // Blocking execute: the caller is a command that reports the result, so the
     // next `.bots stuck group` read has to see the new `fixed` value.
-    CharacterDatabase.DirectExecute(update);
+    BotPerf::Timed(BotPerf::Id::SyncDirectWrite, [&] { CharacterDatabase.DirectExecute(update); });
 
     // Still "seen before" (the row stays as history): a recurrence is a debug
     // sighting, and the decision path stays open on a fixed row.
@@ -586,7 +588,7 @@ bool BotGroupStuckMgr::SetGroupStuckDecision(uint32 mapId, std::string const& cl
     // next read has to see the new value. `fixed` is untouched, and so is the
     // in-memory set: a decision changes what an operator concluded, not whether the
     // kind has been seen before.
-    CharacterDatabase.DirectExecute(update);
+    BotPerf::Timed(BotPerf::Id::SyncDirectWrite, [&] { CharacterDatabase.DirectExecute(update); });
 
     TC_LOG_INFO("bots", "Group stuck (map {}, classification '{}', detail '{}') is now '{}'",
         mapId, classification, detail, canonical);
