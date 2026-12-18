@@ -3233,6 +3233,24 @@ BotGoal BotMgr::GetBotGoal(Player* bot) const
     return goal;
 }
 
+BotGoal BotMgr::GetStoredBotGoal(ObjectGuid guid)
+{
+    {
+        std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
+        if (auto itr = _botGoals.find(guid); itr != _botGoals.end())
+            return itr->second;
+    }
+
+    CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_CHARACTER_BOT_GOAL);
+    stmt->setUInt64(0, guid.GetCounter());
+    if (PreparedQueryResult result = CharacterDatabase.Query(stmt))
+        if (uint8 const raw = (*result)[0].GetUInt8(); raw <= uint8(BotGoal::Archaeology))
+            return BotGoal(raw);
+
+    CharacterCacheEntry const* entry = sCharacterCache->GetCharacterCacheByGuid(guid);
+    return entry && entry->Level < sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL) ? BotGoal::Questing : BotGoal::None;
+}
+
 bool BotMgr::SetBotGoalByName(std::string const& name, BotGoal goal, std::string& error)
 {
     std::string normalizedName = name;

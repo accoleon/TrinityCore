@@ -490,16 +490,36 @@ void BotStageMgr::NoteStep(BotStageAction const& action, char const* step, uint3
 
 namespace
 {
-    /// A lane whose file has a `goal` line holds the bot at goal None from its create until that line runs: the pool's
-    /// login would otherwise start the default questing trip in between.
-    void HoldLaneGoal(BotStagePlan const& plan, std::string const& lane)
+    /// A lane holds its bot at goal None from the create (or reuse) until its last line has run: the pool's login would
+    /// otherwise start the default questing trip in between, and a reused bot's persisted goal would keep it questing
+    /// (possessing a unit, casting) while the lane's lines wait on it. A lane with a `goal` line is set by that line; a
+    /// lane without one gets the goal it had back in `ReleaseLaneGoal`.
+    void HoldLaneGoal(BotStagePlan const& plan, std::map<std::string, BotGoal>& held, std::string const& lane)
     {
         bool const hasGoal = std::ranges::any_of(plan.Actions, [&](BotStageAction const& a)
             { return a.Type == BotStageAction::Kind::Command && a.Lane == lane && a.Verb == "goal"; });
-        if (!hasGoal)
-            return;
+        if (!hasGoal && !held.contains(lane))
+        {
+            if (CharacterCacheEntry const* entry = sCharacterCache->GetCharacterCacheByName(lane))
+                held.emplace(lane, sBotMgr->GetStoredBotGoal(entry->Guid));
+        }
         std::string error;
         sBotMgr->SetBotGoalByName(lane, BotGoal::None, error);
+    }
+
+    /// Gives a goal-less lane's bot the goal it had before `HoldLaneGoal`, once no later line of the plan is the lane's.
+    void ReleaseLaneGoal(BotStagePlan const& plan, std::map<std::string, BotGoal>& held, std::string const& lane, size_t lastIndex)
+    {
+        auto const itr = held.find(lane);
+        if (itr == held.end())
+            return;
+        for (size_t i = lastIndex + 1; i < plan.Actions.size(); ++i)
+            if (plan.Actions[i].Lane == lane)
+                return;
+        BotGoal const goal = itr->second;
+        held.erase(itr);
+        std::string error;
+        sBotMgr->SetBotGoalByName(lane, goal, error);
     }
 }
 
@@ -555,7 +575,7 @@ bool BotStageMgr::RunLane(Lane& lane, uint32 nowMs)
                 {
                     sBotPoolMgr->RegisterBot(lane.Creation.Guid, lane.Creation.GameAccountId, true);
                     sBotLfgMgr->OnBotStaged(lane.Creation.Guid);
-                    HoldLaneGoal(_run->Plan, lane.Name);
+                    HoldLaneGoal(_run->Plan, _run->HeldGoals, lane.Name);
                     Report(action, Result::Exists, getMSTimeDiff(lane.ReachedMs, getMSTime()),
                         Trinity::StringFormat("Bot '{}' already exists (guid {}), mode staged.", lane.Creation.Name, lane.Creation.Guid.ToString()));
                 }
@@ -597,7 +617,7 @@ bool BotStageMgr::RunLane(Lane& lane, uint32 nowMs)
                 sBotPoolMgr->RegisterBot(lane.Creation.Guid, lane.Creation.GameAccountId, true);
                 lane.Created = true;
                 _run->CreatedBots.insert(lane.Name);
-                HoldLaneGoal(_run->Plan, lane.Name);
+                HoldLaneGoal(_run->Plan, _run->HeldGoals, lane.Name);
                 Report(action, Result::Ok, getMSTimeDiff(lane.ReachedMs, getMSTime()),
                     Trinity::StringFormat("Created bot '{}' (guid {}) on game account {}, mode staged.", lane.Creation.Name,
                         lane.Creation.Guid.ToString(), lane.Creation.GameAccountName));
@@ -730,6 +750,8 @@ bool BotStageMgr::RunLane(Lane& lane, uint32 nowMs)
     if (!lane.Aborted && !lane.Actions.empty()
         && !BuildApplied(lane, _run->Plan.Actions[lane.Actions.back()], "done", nowMs))
         return false;
+    if (!lane.Actions.empty())
+        ReleaseLaneGoal(_run->Plan, _run->HeldGoals, lane.Name, lane.Actions.back());
     return true;
 }
 
@@ -2048,7 +2070,7 @@ void BotStageMgr::Execute(BotStageAction const& action, Lane& lane)
                 }
                 sBotPoolMgr->SetBotStaged(entry->Guid, true);
                 sBotLfgMgr->OnBotStaged(entry->Guid);
-                HoldLaneGoal(_run->Plan, action.Lane);
+                HoldLaneGoal(_run->Plan, _run->HeldGoals, action.Lane);
                 Report(action, Result::Exists, getMSTimeDiff(reached, getMSTime()),
                     Trinity::StringFormat("Bot '{}' already exists (guid {}, race {}, class {}), mode staged.", entry->Name,
                         entry->Guid.ToString(), uint32(entry->Race), uint32(entry->Class)));

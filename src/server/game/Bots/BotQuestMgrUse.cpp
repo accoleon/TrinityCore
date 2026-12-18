@@ -2182,6 +2182,20 @@ void BotQuestMgr::TrackPetActionCredits(Player* bot, State& state)
     }
 }
 
+bool BotQuestMgr::ReleasePossession(Player* bot, State& state, char const* why)
+{
+    Unit* const charm = GetPossessedUnit(bot);
+    if (!charm)
+        return false;
+    InteractEv("pet_action", bot, state, charm->GetEntry(), charm->GetGUID(), state.PetActionQuestId, "dismissed").Str("why", why).Emit();
+    if (charm->isMoving())
+        charm->StopMoving();
+    SendPetAction(bot, charm, MAKE_UNIT_ACTION_BUTTON(COMMAND_ABANDON, ACT_COMMAND), ObjectGuid::Empty);
+    state.PossessedGuid.Clear();
+    state.PossessMoving = false;
+    return true;
+}
+
 bool BotQuestMgr::DrivePossessedUnit(Player* bot, State& state, BotGuideStep const& step)
 {
     if (!state.Route)

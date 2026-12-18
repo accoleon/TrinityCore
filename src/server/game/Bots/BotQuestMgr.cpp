@@ -4857,6 +4857,8 @@ void BotQuestMgr::ConsumeGoalChange(Player* bot)
     {
         TouchRouteHist(bot, *state, getMSTime());
         WriteRouteExit(bot->GetGUID(), *state, "goal_change", "");
+        // A goal other than questing does not drive the possessed unit any more: the bot leaves it.
+        ReleasePossession(bot, *state, "goal_change");
         if (state->Trip.EvTripOpen || state->Trip.Mode)
         {
             CloseTripEvent(bot, *state, "goal_change", "");

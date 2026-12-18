@@ -8,6 +8,7 @@
 #include <array>
 #include <fstream>
 #include <functional>
+#include <map>
 #include <memory>
 #include <mutex>
 #include <set>
@@ -231,6 +232,7 @@ private:
         uint32 StartMs = 0;
         std::ofstream Out;
         std::set<std::string> CreatedBots;
+        std::map<std::string, BotGoal> HeldGoals;   // goal-less lanes held at goal None -> the goal they get back at the lane's end
         uint32 MaxTickMs = 0;           // the runner's longest share of one world update
         uint32 MaxLineMs = 0;           // its longest single line, and which
         uint32 MaxLine = 0;

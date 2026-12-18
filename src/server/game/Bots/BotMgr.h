@@ -399,6 +399,10 @@ public:
     BotGoal GetBotGoal(Player* bot) const;
     void RemoveSkippedCreationStun(Player* player);
 
+    /// The goal a character holds right now without a login: the in-memory goal, else the saved row, else the
+    /// default `LoadBotGoal` would store for the character's cached level.
+    BotGoal GetStoredBotGoal(ObjectGuid guid);
+
     /// Persist a new goal for the named bot (works offline too). Also updates
     /// the in-memory cache so a logged-in bot answers `state goal` immediately.
     /// @return true on success; on failure \a error receives a user-facing reason.

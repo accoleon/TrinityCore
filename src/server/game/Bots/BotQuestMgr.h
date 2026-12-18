@@ -2427,6 +2427,9 @@ private:
     /// regains it through the quest's click step; a possession left over after its quest is done is dismissed the
     /// same way a player does (the pet bar's dismiss command). True = the tick is spent.
     bool DrivePossessedUnit(Player* bot, State& state, BotGuideStep const& step);
+    /// Leaves the unit the quest's pet actions possess the way a player does (the pet bar's dismiss command); \a why
+    /// is the event's reason. False when the bot possesses nothing.
+    bool ReleasePossession(Player* bot, State& state, char const* why);
     bool WalkOutOfHeldPull(Player* bot, State& state, BotGuideStep const& step);
     bool UseSplashedBobber(Player* bot, State& state, BotGuideStep const& step);
     /// One `quest Q objective N ... credited` line per objective of the quest the pet actions serve.
