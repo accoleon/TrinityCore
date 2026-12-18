@@ -1,0 +1,13 @@
+# Item 1811 Fade check: the dummy.stage Shadow Priest moved to the Dungeoneer's Training Dummy in Dornogal (entry 225983,
+# spawn 10001437), a creature with the default AI that melees its attacker, so the priest has an attacker and its rotation
+# casts Fade 586 (attackers >= 1 or damage taken).
+include library/the-venomous-abyss/lfr/priest-shadow.p50.stage
+
+defaults
+  level 90
+  goal none
+
+bot Illusa human female priest shadow from priest_shadow_p50
+  talents CIQAAAAAAAAAAAAAAAAAAAAAAMMjZGAAAAAAAAAAAgBLmxYZmhZWmZYw2MzYmZGbIzYxMNAzMzAABY2mtFwsxAMzMwYmZmZ2GzgZGMDGA
+  at 2552 2252 -2697 199.4
+  .bots target Illusa victim spawn 10001437

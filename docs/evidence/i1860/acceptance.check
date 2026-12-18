@@ -1,0 +1,2 @@
+db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId=1250378 AND SpellFamilyName=6 AND SpellFamilyMask0=16384 AND SpellPhaseMask=2 AND Chance=100" == 1
+log "Triggering spell 1250385 from aura 1250378" >= 1

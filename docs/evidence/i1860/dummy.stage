@@ -1,0 +1,13 @@
+# Item 1860: the raid finder p50 Shadow Priest with Spectral Illusion (node 109014, entry 134848) at the lone
+# Raider's Training Dummy (spawn 850249), Stormwind; the item 1811 dummy stage without the mage.
+include library/the-venomous-abyss/lfr/priest-shadow.p50.stage
+
+defaults
+  level 90
+  goal none
+
+bot Illusa human female priest shadow from priest_shadow_p50
+  talents CIQAAAAAAAAAAAAAAAAAAAAAAMMjZGAAAAAAAAAAAgBLmxYZmhZWmZYw2MzYmZGbIzYxMNAzMzAABY2mtFwsxAMzMwYmZmZ2GzgZGMDGA
+  at 0 -8752 358 101.2
+  .bots teleport Illusa -8752 358 101.2 0
+  .bots target Illusa victim spawn 850249
