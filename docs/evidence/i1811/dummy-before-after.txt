@@ -1,0 +1,35 @@
+== before (no spell_proc row), 1797571550825..1797571733273
+caster|hits|dmg|dps|active_s
+Illusa|34|107200|588.0|11.091
+Sapmage|1502|13539736|74211.0|182.257
+name|type|count(*)
+Illusa|cast|2
+Illusa|cast_unverified|1
+Illusa|engage|1
+Illusa|fight_end|1
+Sapmage|cast|251
+Sapmage|cast_unverified|183
+Sapmage|cast_verified|3
+src_entry|caster|swings
+|Lightspawn Lasher|51
+
+== after (spell_proc row), 1797571777463..1797571960033
+caster|hits|dmg|dps|active_s
+Illusa|1394|15289006|83743.0|181.513
+Sapmage|1460|12794544|70080.0|182.365
+Thing From Beyond|88|387119|2120.0|163.713
+name|type|count(*)
+Illusa|cast|180
+Illusa|cast_unverified|61
+Illusa|cast_verified|57
+Sapmage|cast|255
+Sapmage|cast_unverified|191
+Sapmage|cast_verified|3
+src_entry|caster|swings
+|Lightspawn Lasher|44
+
+== proc counts (Server.log 'Triggering spell N' counts at window start/end)
+before T0=1797571550825 T1=1797571733273 C0=[5	Triggering spell 1250385 3	Triggering spell 1263077 ] C1=[7	Triggering spell 1250385 10	Triggering spell 1263077 ]
+after T0=1797571777463 T1=1797571960033 C0=[0	Triggering spell 1250385 1	Triggering spell 1263077 ] C1=[0	Triggering spell 1250385 8	Triggering spell 1263077 ]
+fade T0=1797572440082 T1=1797572590245 illusions 0 -> 2
+fade T0=1797572456537 T1=1797572606681 illusions 1 -> 2
