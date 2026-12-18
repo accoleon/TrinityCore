@@ -8896,7 +8896,7 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
                 _chaseApproachHeld = false;
                 sBotDungeonMgr->ReleaseChaseApproach(me, inReach ? "in_reach" : "chase_reaches");
             }
-            // A walk to the victim of WALK_CHASE_MIN_YD or more spends a ready gap closer, leap or speed spell on the way
+            // A walk to the victim of 10 yd or more spends a ready gap closer, leap or speed spell on the way
             // (`UseWalkAbility`); a charge or leap lands the bot at the victim and the chase goes on from there.
             if (!inReach && me->GetExactDist2d(target) - target->GetCombatReach() >= 10.0f && MayMove(MoveOwner::Assist, "posture_chase"))
                 UseWalkAbility(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), "chase", false, target);
