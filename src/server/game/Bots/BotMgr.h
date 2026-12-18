@@ -660,6 +660,7 @@ private:
     void UpdateViews();
     std::unordered_map<ObjectGuid, BotView> _views;   // keyed by the observing player, dropped when it logs out or stops viewing; bot-state: lock world-thread
     uint32 _nextViewUpdateMs = 0;
+    uint32 _nextTickConfigMs = 0;
 
     /// Build `_sceneTriggerIndex`: SceneScriptPackage -> SceneScriptPackageMember (OrderIndex order, child packages
     /// inlined) -> SceneScript chain (NextSceneScriptID) -> SceneScriptText, parsed once (Initialize; read-only afterwards).

@@ -1735,7 +1735,7 @@ bool BotQuestMgr::HoldsRouteForFinder(Player* bot, State& state, uint32 now)
     return true;
 }
 
-void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
+void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
 {
     // `acted` (counted below) is the calls that pass the ACTION_INTERVAL_MS throttle.
     BotPerf::Scope const perfScope(BotPerf::Id::QuestUpdateBot);
@@ -1900,8 +1900,14 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         TouchRouteHist(bot, state, now);
 
     if (state.LastRunMs && now - state.LastRunMs < ACTION_INTERVAL_MS)
+    {
+        if (nextActionMs)
+            *nextActionMs = (state.LastRunMs + ACTION_INTERVAL_MS) | 1u;
         return;
+    }
     state.LastRunMs = now;
+    if (nextActionMs)
+        *nextActionMs = (now + ACTION_INTERVAL_MS) | 1u;
     BotPerf::CountActed(BotPerf::Id::QuestUpdateBot);
     ObserveQuestObjectives(bot, state);
 

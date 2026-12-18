@@ -273,6 +273,7 @@ void BotMgr::Initialize()
     // The party enemy ability timeline keys.
     sBotTimeline->Load();
     sBotFightMgr->ReloadConfig();
+    BotAI::ReloadTickConfig();
 
     // Load the persisted bot roster and start the auto-login pool. The pool owns
     // the `Bot.AutoLogin.Min`/`Max` path (a pool of bots + relogin on
@@ -543,6 +544,11 @@ void BotMgr::Update(uint32 diff)
     // Window rollover / config refresh of the metrics facility (no-op while off).
     BotPerf::Update(GetBotCount());
     sBotFightMgr->MaybeReloadConfig();
+    if (now >= _nextTickConfigMs)
+    {
+        _nextTickConfigMs = now + 10000;
+        BotAI::ReloadTickConfig();
+    }
 
     // `.bots view` observers follow their bot; after the teleport acknowledgements above, so a bot's
     // far teleport of this tick has put it on its new map already.

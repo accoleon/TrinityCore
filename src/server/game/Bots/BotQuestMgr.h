@@ -109,7 +109,8 @@ public:
     /// off-world, have no route for their race/class/level, or whose route is
     /// held because the bot is standing inside an instance (see
     /// `HoldsRouteInInstance`).
-    void UpdateBot(Player* bot, uint32 diff);
+    /// \a nextActionMs (optional) is set to when the action throttle next lets a step run, once the call reaches it.
+    void UpdateBot(Player* bot, uint32 diff, uint32* nextActionMs = nullptr);
 
     /// True while the bot must not run its guide route because it is inside an
     /// instance that is not its guide's own map - the Dungeon Finder put it

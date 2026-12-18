@@ -86,6 +86,7 @@
 #include "ScriptedCreature.h"
 #include "TemporarySummon.h"
 #include <algorithm>
+#include <atomic>
 #include <climits>
 #include <cstring>
 #include <cmath>
@@ -701,6 +702,51 @@ namespace
     }
 }
 
+namespace
+{
+    // `Bot.AI.SlowLayerIntervalMs`: read on the world thread, read by every map thread.
+    constexpr uint32 BOT_SLOW_LAYER_INTERVAL_DEFAULT_MS = 100;
+    constexpr uint32 BOT_SLOW_LAYER_INTERVAL_MAX_MS = 1000;
+    std::atomic<uint32> s_slowLayerIntervalMs{ BOT_SLOW_LAYER_INTERVAL_DEFAULT_MS };
+}
+
+void BotAI::ReloadTickConfig()
+{
+    int32 const ms = sConfigMgr->GetIntDefault("Bot.AI.SlowLayerIntervalMs", int32(BOT_SLOW_LAYER_INTERVAL_DEFAULT_MS), true);
+    s_slowLayerIntervalMs.store(uint32(std::clamp<int32>(ms, 0, int32(BOT_SLOW_LAYER_INTERVAL_MAX_MS))), std::memory_order_relaxed);
+}
+
+uint32 BotAI::SlowLayerIntervalMs()
+{
+    return s_slowLayerIntervalMs.load(std::memory_order_relaxed);
+}
+
+bool BotAI::AdvanceSlowLayers(uint32 diff)
+{
+    uint32 const interval = SlowLayerIntervalMs();
+    if (!interval)
+        return true;
+    if (!_slowLayerPhased)
+    {
+        // The first tick runs every layer; the bot's phase inside the interval comes from its guid.
+        _slowLayerPhased = true;
+        _slowLayerElapsedMs = uint32((me->GetGUID().GetCounter() * UI64LIT(2654435761)) % interval);
+        return true;
+    }
+    _slowLayerElapsedMs += diff;
+    if (_slowLayerElapsedMs < interval)
+        return false;
+    // A long map update is one due tick, and the phase is kept.
+    _slowLayerElapsedMs %= interval;
+    return true;
+}
+
+bool BotAI::EngagedThisTick(uint32 now) const
+{
+    return me->IsInCombat() || (_moveOwner != MoveOwner::None && int32(_moveOwnerUntilMs - now) > 0)
+        || !_assistTarget.IsEmpty() || _questAssistStartMs;
+}
+
 BotAI::BotAI(Player* player) : PlayerAI(player), _rotationState(std::make_unique<BotRotationState>()),
     _travelState(std::make_unique<BotTravelState>()), _gearState(std::make_unique<BotGearState>()),
     _specState(std::make_unique<BotSpecState>())
@@ -754,6 +800,15 @@ void BotAI::UpdateAI(uint32 diff)
         StopFollow();
         return;
     }
+    // The combat layers run every tick; the non-combat ones (spec and talents, upkeep, gear, goal reads, the quest
+    // controller, the run exit outside an instance, archaeology, the Leveling follow, the pet upkeep out of a fight)
+    // when the bot's slow interval is due, or every tick while a conditional one is engaged (`EngagedThisTick`).
+    bool const slowDue = AdvanceSlowLayers(diff);
+    _specLayerClock.Add(diff);
+    _gearLayerClock.Add(diff);
+    _questLayerClock.Add(diff);
+    _dungeonExitLayerClock.Add(diff);
+    _archaeologyLayerClock.Add(diff);
     // The Combat events' combat edges and the death edge, before any layer acts.
     TrackCombat(getMSTime());
     // An in-instance damage dealer's line of sight to the party healer, tank and victim.
@@ -785,28 +840,31 @@ void BotAI::UpdateAI(uint32 diff)
         return;
     perfPrelude.Stop();
 
-    BotPerf::Scope perfSpecTalent(BotPerf::Id::AISpecTalent);
-    // Give a bot that never chose one a real damage specialization (the class's
-    // `Initial` placeholder ships no rotation and no talent build). Before the
-    // talent pass below, so the spec is already real when the compiled build for
-    // it is applied, and before the goal layers, so the rotation, autogearing and
-    // the combat posture all see the new spec on their next decision.
-    sBotSpecMgr->UpdateBot(me, diff);
-
-    // The level-dependent skill spells are learned at a level-up and at login only. A spell whose learn
-    // condition names a zone (an evoker's Fire Breath is learned automatically outside the Forbidden Reach)
-    // stays unlearned for a bot levelled inside that zone until it next logs in, so a zone change learns them.
-    if (uint32 const zone = me->GetZoneId(); zone && zone != _skillSpellsZone)
+    if (slowDue)
     {
-        if (_skillSpellsZone)
-            me->UpdateSkillsForLevel();
-        _skillSpellsZone = zone;
-    }
+        BotPerf::Scope perfSpecTalent(BotPerf::Id::AISpecTalent);
+        // Give a bot that never chose one a real damage specialization (the class's
+        // `Initial` placeholder ships no rotation and no talent build). Before the
+        // talent pass below, so the spec is already real when the compiled build for
+        // it is applied, and before the goal layers, so the rotation, autogearing and
+        // the combat posture all see the new spec on their next decision.
+        sBotSpecMgr->UpdateBot(me, _specLayerClock.Take());
 
-    // Re-evaluate only when level, real specialization or active config changes.
-    // The manager owns the bot-only guard and never queries the DB per tick.
-    sBotTalentMgr->UpdateBot(me);
-    perfSpecTalent.Stop();
+        // The level-dependent skill spells are learned at a level-up and at login only. A spell whose learn
+        // condition names a zone (an evoker's Fire Breath is learned automatically outside the Forbidden Reach)
+        // stays unlearned for a bot levelled inside that zone until it next logs in, so a zone change learns them.
+        if (uint32 const zone = me->GetZoneId(); zone && zone != _skillSpellsZone)
+        {
+            if (_skillSpellsZone)
+                me->UpdateSkillsForLevel();
+            _skillSpellsZone = zone;
+        }
+
+        // Re-evaluate only when level, real specialization or active config changes.
+        // The manager owns the bot-only guard and never queries the DB per tick.
+        sBotTalentMgr->UpdateBot(me);
+        perfSpecTalent.Stop();
+    }
 
     // A player changes talents in a safe place before heading into a fight. A living bot out of combat with a talent
     // change still to apply (a commit whose action bars are loading) applies it where it stands before any goal
@@ -878,198 +936,207 @@ void BotAI::UpdateAI(uint32 diff)
     uint32 const now = getMSTime();
     {
         BotPerf::Scope const perfUpkeep(BotPerf::Id::AIUpkeep);
-        if (now >= _nextRepairCheckMs)
+        if (slowDue && now >= _nextRepairCheckMs)
         {
             _nextRepairCheckMs = now + 15000;
             sBotLootMgr->RepairEquipment(me);
         }
     }
 
-    BotPerf::Scope perfPet(BotPerf::Id::AIPet);
-
-    // A bot's pet fights beside it. The core summons every player pet passive
-    // (`CharmInfo`'s constructor, `Minion::InitStats`) and leaves the stance to the
-    // client's pet bar, which a bot never sends, so a passive pet is set defensive:
-    // it then joins the owner's attacks and harmful casts (`PetAI::OwnerAttacked`)
-    // and answers its own attackers. A mounted or flying owner is skipped - the core
-    // holds the pet passive for the ride and restores the stance it saved on dismount.
-    if (Pet* const pet = me->GetPet())
+    // The pet layer is a fight layer while the bot fights (the pet's victim, its taunt, its catch-up) and upkeep
+    // otherwise (the stance, the starter pet).
+    if (slowDue || EngagedThisTick(now))
     {
-        if (pet->HasReactState(REACT_PASSIVE) && !me->IsMounted() && !me->IsInFlight())
-        {
-            pet->SetReactState(REACT_DEFENSIVE);
-            BotEvent("Combat", "rotation", "pet_stance").Bot(me).Str("pet", pet->GetName()).UInt("pet_entry", pet->GetEntry()).Emit();
-        }
+        BotPerf::Scope perfPet(BotPerf::Id::AIPet);
 
-        // Only the tank opens - a non-tank's pet does not fight a creature that is not already fighting the
-        // party while the run's tank is alive (`PetAI` takes the owner's victim and its own picks); it comes back.
-        if (now >= _petGateNextMs)
+        // A bot's pet fights beside it. The core summons every player pet passive
+        // (`CharmInfo`'s constructor, `Minion::InitStats`) and leaves the stance to the
+        // client's pet bar, which a bot never sends, so a passive pet is set defensive:
+        // it then joins the owner's attacks and harmful casts (`PetAI::OwnerAttacked`)
+        // and answers its own attackers. A mounted or flying owner is skipped - the core
+        // holds the pet passive for the ride and restores the stance it saved on dismount.
+        if (Pet* const pet = me->GetPet())
         {
-            _petGateNextMs = now + BOT_FOLLOW_GATE_TEST_MS;
-
-            // In a party with a tank the pet's taunt is not cast on its own: its autocast took a boss off the tank
-            // and held it (Nek'zali's Hollowing Strikes stacked on two hunter pets instead of the raid's tanks).
-            if (pet->IsAlive() && !sBotLfgMgr->IsPartyTank(me) && PartyHasTank())
-                for (uint8 pos = 0; pos < pet->GetPetAutoSpellSize();)
-                {
-                    SpellInfo const* const info = sSpellMgr->GetSpellInfo(pet->GetPetAutoSpellOnPos(pos), DIFFICULTY_NONE);
-                    if (!info || !info->HasEffect(SPELL_EFFECT_ATTACK_ME))
-                    {
-                        ++pos;
-                        continue;
-                    }
-                    uint8 const before = pet->GetPetAutoSpellSize();
-                    pet->ToggleAutocast(info, false);
-                    if (CharmInfo* const charm = pet->GetCharmInfo())
-                        charm->SetSpellAutocast(info, false);
-                    BotEvent("Combat", "rotation", "pet_taunt_autocast").Bot(me).Str("pet", pet->GetName())
-                        .UInt("spell", info->Id).Str("state", "off").Emit();
-                    // ToggleAutocast leaves the list as it is for a spell the pet does not know as autocastable.
-                    if (pet->GetPetAutoSpellSize() >= before)
-                        ++pos;
-                }
-            // A pet left behind in an instance - its owner jumped or dropped down a ledge the pet's navmesh path does
-            // not take, so its chase and its follow stand still - is put beside the owner: farther than
-            // BOT_PET_CATCHUP_YD from it and not moved for BOT_PET_STALL_MS, unless it stands at melee reach of its
-            // victim (a pet fighting does not move).
-            if (pet->IsAlive() && me->IsAlive() && me->GetMap()->IsDungeon() && !me->IsMounted() && !me->IsInFlight()
-                && pet->IsInMap(me))
+            if (pet->HasReactState(REACT_PASSIVE) && !me->IsMounted() && !me->IsInFlight())
             {
-                float const ownerYd = pet->GetExactDist(me);
-                if (ownerYd <= BOT_PET_CATCHUP_YD)
-                    _petStallSinceMs = 0;
-                else
-                {
-                    if (!_petStallSinceMs || pet->GetExactDist(_petStallPos) > BOT_PET_STALL_MOVE_YD)
+                pet->SetReactState(REACT_DEFENSIVE);
+                BotEvent("Combat", "rotation", "pet_stance").Bot(me).Str("pet", pet->GetName()).UInt("pet_entry", pet->GetEntry()).Emit();
+            }
+
+            // Only the tank opens - a non-tank's pet does not fight a creature that is not already fighting the
+            // party while the run's tank is alive (`PetAI` takes the owner's victim and its own picks); it comes back.
+            if (now >= _petGateNextMs)
+            {
+                _petGateNextMs = now + BOT_FOLLOW_GATE_TEST_MS;
+
+                // In a party with a tank the pet's taunt is not cast on its own: its autocast took a boss off the tank
+                // and held it (Nek'zali's Hollowing Strikes stacked on two hunter pets instead of the raid's tanks).
+                if (pet->IsAlive() && !sBotLfgMgr->IsPartyTank(me) && PartyHasTank())
+                    for (uint8 pos = 0; pos < pet->GetPetAutoSpellSize();)
                     {
-                        _petStallPos = pet->GetPosition();
-                        _petStallSinceMs = now ? now : 1;
+                        SpellInfo const* const info = sSpellMgr->GetSpellInfo(pet->GetPetAutoSpellOnPos(pos), DIFFICULTY_NONE);
+                        if (!info || !info->HasEffect(SPELL_EFFECT_ATTACK_ME))
+                        {
+                            ++pos;
+                            continue;
+                        }
+                        uint8 const before = pet->GetPetAutoSpellSize();
+                        pet->ToggleAutocast(info, false);
+                        if (CharmInfo* const charm = pet->GetCharmInfo())
+                            charm->SetSpellAutocast(info, false);
+                        BotEvent("Combat", "rotation", "pet_taunt_autocast").Bot(me).Str("pet", pet->GetName())
+                            .UInt("spell", info->Id).Str("state", "off").Emit();
+                        // ToggleAutocast leaves the list as it is for a spell the pet does not know as autocastable.
+                        if (pet->GetPetAutoSpellSize() >= before)
+                            ++pos;
                     }
-                    uint32 const stalledMs = getMSTimeDiff(_petStallSinceMs, now);
-                    Unit* const petVictim = pet->GetVictim();
-                    if (stalledMs >= BOT_PET_STALL_MS && !(petVictim && pet->IsWithinMeleeRange(petVictim)))
-                    {
-                        PathGenerator path(pet);
-                        bool const built = path.CalculatePath(me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), false);
-                        BotEvent("Combat", "pet", "catch_up").Bot(me).Str("pet", pet->GetName()).UInt("pet_entry", pet->GetEntry())
-                            .Real("owner_yd", ownerYd).Real("pet_x", pet->GetPositionX()).Real("pet_y", pet->GetPositionY())
-                            .Real("pet_z", pet->GetPositionZ()).UInt("path_type", built ? uint32(path.GetPathType()) : 0u)
-                            .UInt("stalled_ms", stalledMs).Str("victim", petVictim ? petVictim->GetName() : std::string("none")).Emit();
-                        pet->NearTeleportTo(me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), me->GetOrientation());
+                // A pet left behind in an instance - its owner jumped or dropped down a ledge the pet's navmesh path does
+                // not take, so its chase and its follow stand still - is put beside the owner: farther than
+                // BOT_PET_CATCHUP_YD from it and not moved for BOT_PET_STALL_MS, unless it stands at melee reach of its
+                // victim (a pet fighting does not move).
+                if (pet->IsAlive() && me->IsAlive() && me->GetMap()->IsDungeon() && !me->IsMounted() && !me->IsInFlight()
+                    && pet->IsInMap(me))
+                {
+                    float const ownerYd = pet->GetExactDist(me);
+                    if (ownerYd <= BOT_PET_CATCHUP_YD)
                         _petStallSinceMs = 0;
+                    else
+                    {
+                        if (!_petStallSinceMs || pet->GetExactDist(_petStallPos) > BOT_PET_STALL_MOVE_YD)
+                        {
+                            _petStallPos = pet->GetPosition();
+                            _petStallSinceMs = now ? now : 1;
+                        }
+                        uint32 const stalledMs = getMSTimeDiff(_petStallSinceMs, now);
+                        Unit* const petVictim = pet->GetVictim();
+                        if (stalledMs >= BOT_PET_STALL_MS && !(petVictim && pet->IsWithinMeleeRange(petVictim)))
+                        {
+                            PathGenerator path(pet);
+                            bool const built = path.CalculatePath(me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), false);
+                            BotEvent("Combat", "pet", "catch_up").Bot(me).Str("pet", pet->GetName()).UInt("pet_entry", pet->GetEntry())
+                                .Real("owner_yd", ownerYd).Real("pet_x", pet->GetPositionX()).Real("pet_y", pet->GetPositionY())
+                                .Real("pet_z", pet->GetPositionZ()).UInt("path_type", built ? uint32(path.GetPathType()) : 0u)
+                                .UInt("stalled_ms", stalledMs).Str("victim", petVictim ? petVictim->GetName() : std::string("none")).Emit();
+                            pet->NearTeleportTo(me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), me->GetOrientation());
+                            _petStallSinceMs = 0;
+                        }
                     }
                 }
-            }
-            // In an encounter the pet fights its owner's victim. A defensive pet keeps a living victim when its owner
-            // attacks another (`PetAI::OwnerAttacked`), so after a kill it stays on whatever it picked next (an Echo of
-            // Jawae across the room while its owner shoots the marked one): the owner commands the attack, as the pet
-            // bar's Attack does.
-            if (Unit* const ownerVictim = me->GetVictim(); ownerVictim && pet->IsAlive() && me->IsInCombat()
-                && !sBotLfgMgr->IsPartyTank(me) && pet->GetVictim() != ownerVictim && ownerVictim->IsAlive()
-                && pet->IsInMap(ownerVictim) && me->IsValidAttackTarget(ownerVictim) && pet->IsAIEnabled()
-                && BotEncounter::ActivePolicy(me))
-                if (PetAI* const petAI = dynamic_cast<PetAI*>(pet->AI()))
+                // In an encounter the pet fights its owner's victim. A defensive pet keeps a living victim when its owner
+                // attacks another (`PetAI::OwnerAttacked`), so after a kill it stays on whatever it picked next (an Echo of
+                // Jawae across the room while its owner shoots the marked one): the owner commands the attack, as the pet
+                // bar's Attack does.
+                if (Unit* const ownerVictim = me->GetVictim(); ownerVictim && pet->IsAlive() && me->IsInCombat()
+                    && !sBotLfgMgr->IsPartyTank(me) && pet->GetVictim() != ownerVictim && ownerVictim->IsAlive()
+                    && pet->IsInMap(ownerVictim) && me->IsValidAttackTarget(ownerVictim) && pet->IsAIEnabled()
+                    && BotEncounter::ActivePolicy(me))
+                    if (PetAI* const petAI = dynamic_cast<PetAI*>(pet->AI()))
+                    {
+                        Unit* const was = pet->GetVictim();
+                        BotEvent("Combat", "pet", "assist").Bot(me).Str("pet", pet->GetName()).UInt("pet_entry", pet->GetEntry())
+                            .Str("from", was ? was->GetName() : std::string("none")).Str("from_guid", was ? was->GetGUID().ToString() : std::string())
+                            .Str("to", ownerVictim->GetName()).Str("to_guid", ownerVictim->GetGUID().ToString())
+                            .Real("pet_to_yd", pet->GetExactDist(ownerVictim)).Emit();
+                        if (was)
+                            pet->AttackStop();
+                        if (CharmInfo* const charm = pet->GetCharmInfo())
+                        {
+                            charm->SetIsCommandAttack(true);
+                            charm->SetIsAtStay(false);
+                            charm->SetIsFollowing(false);
+                            charm->SetIsCommandFollow(false);
+                            charm->SetIsReturning(false);
+                        }
+                        petAI->_AttackStart(ownerVictim);
+                    }
+                // The owner's fighting guardians (a hunter's Animal Companion) attack a new target only when they have none,
+                // so they take the owner's victim the same way.
+                if (Unit* const ownerVictim = me->GetVictim(); ownerVictim && me->IsInCombat() && !sBotLfgMgr->IsPartyTank(me)
+                    && ownerVictim->IsAlive() && me->IsValidAttackTarget(ownerVictim) && BotEncounter::ActivePolicy(me))
                 {
-                    Unit* const was = pet->GetVictim();
-                    BotEvent("Combat", "pet", "assist").Bot(me).Str("pet", pet->GetName()).UInt("pet_entry", pet->GetEntry())
-                        .Str("from", was ? was->GetName() : std::string("none")).Str("from_guid", was ? was->GetGUID().ToString() : std::string())
-                        .Str("to", ownerVictim->GetName()).Str("to_guid", ownerVictim->GetGUID().ToString())
-                        .Real("pet_to_yd", pet->GetExactDist(ownerVictim)).Emit();
-                    if (was)
-                        pet->AttackStop();
+                    std::vector<Creature*> guardians;
+                    for (Unit* const controlled : me->m_Controlled)
+                        if (controlled && controlled != pet && controlled->IsGuardian() && controlled->IsAlive()
+                            && controlled->IsInMap(ownerVictim) && controlled->GetVictim() && controlled->GetVictim() != ownerVictim)
+                            if (Creature* const guardian = controlled->ToCreature(); guardian && guardian->IsAIEnabled())
+                                guardians.push_back(guardian);
+                    for (Creature* const guardian : guardians)
+                    {
+                        Unit* const was = guardian->GetVictim();
+                        BotEvent("Combat", "pet", "assist").Bot(me).Str("pet", guardian->GetName()).UInt("pet_entry", guardian->GetEntry())
+                            .Str("from", was->GetName()).Str("from_guid", was->GetGUID().ToString())
+                            .Str("to", ownerVictim->GetName()).Str("to_guid", ownerVictim->GetGUID().ToString())
+                            .Real("pet_to_yd", guardian->GetExactDist(ownerVictim)).Emit();
+                        guardian->AttackStop();
+                        if (PetAI* const guardianAI = dynamic_cast<PetAI*>(guardian->AI()))
+                            guardianAI->_AttackStart(ownerVictim);
+                        else
+                            guardian->AI()->AttackStart(ownerVictim);
+                    }
+                }
+                UpdatePetCleaveSpot(pet);
+                if (Unit* const petVictim = pet->GetVictim(); petVictim && pet->IsAlive()
+                    && !sBotDungeonMgr->OpenAllowed(me, petVictim, "pet"))
+                {
+                    pet->AttackStop();
+                    pet->GetMotionMaster()->Clear();
+                    pet->GetMotionMaster()->MoveFollow(me, PET_FOLLOW_DIST, pet->GetFollowAngle());
                     if (CharmInfo* const charm = pet->GetCharmInfo())
                     {
-                        charm->SetIsCommandAttack(true);
-                        charm->SetIsAtStay(false);
-                        charm->SetIsFollowing(false);
-                        charm->SetIsCommandFollow(false);
-                        charm->SetIsReturning(false);
+                        charm->SetIsCommandAttack(false);
+                        charm->SetIsFollowing(true);
                     }
-                    petAI->_AttackStart(ownerVictim);
-                }
-            // The owner's fighting guardians (a hunter's Animal Companion) attack a new target only when they have none,
-            // so they take the owner's victim the same way.
-            if (Unit* const ownerVictim = me->GetVictim(); ownerVictim && me->IsInCombat() && !sBotLfgMgr->IsPartyTank(me)
-                && ownerVictim->IsAlive() && me->IsValidAttackTarget(ownerVictim) && BotEncounter::ActivePolicy(me))
-            {
-                std::vector<Creature*> guardians;
-                for (Unit* const controlled : me->m_Controlled)
-                    if (controlled && controlled != pet && controlled->IsGuardian() && controlled->IsAlive()
-                        && controlled->IsInMap(ownerVictim) && controlled->GetVictim() && controlled->GetVictim() != ownerVictim)
-                        if (Creature* const guardian = controlled->ToCreature(); guardian && guardian->IsAIEnabled())
-                            guardians.push_back(guardian);
-                for (Creature* const guardian : guardians)
-                {
-                    Unit* const was = guardian->GetVictim();
-                    BotEvent("Combat", "pet", "assist").Bot(me).Str("pet", guardian->GetName()).UInt("pet_entry", guardian->GetEntry())
-                        .Str("from", was->GetName()).Str("from_guid", was->GetGUID().ToString())
-                        .Str("to", ownerVictim->GetName()).Str("to_guid", ownerVictim->GetGUID().ToString())
-                        .Real("pet_to_yd", guardian->GetExactDist(ownerVictim)).Emit();
-                    guardian->AttackStop();
-                    if (PetAI* const guardianAI = dynamic_cast<PetAI*>(guardian->AI()))
-                        guardianAI->_AttackStart(ownerVictim);
-                    else
-                        guardian->AI()->AttackStart(ownerVictim);
-                }
-            }
-            UpdatePetCleaveSpot(pet);
-            if (Unit* const petVictim = pet->GetVictim(); petVictim && pet->IsAlive()
-                && !sBotDungeonMgr->OpenAllowed(me, petVictim, "pet"))
-            {
-                pet->AttackStop();
-                pet->GetMotionMaster()->Clear();
-                pet->GetMotionMaster()->MoveFollow(me, PET_FOLLOW_DIST, pet->GetFollowAngle());
-                if (CharmInfo* const charm = pet->GetCharmInfo())
-                {
-                    charm->SetIsCommandAttack(false);
-                    charm->SetIsFollowing(true);
                 }
             }
         }
-    }
 
-    // A core-race hunter bot never has a pet. Since 9.0.1 the client tames the first one and
-    // `playercreateinfo_cast_spell` carries a Summon Pet row (SPELL_EFFECT_CREATE_TAMED_PET) only for the allied races, and a
-    // bot never tames. With no pet at all (a dead one is the rotation's Revive Pet 982), out of combat, the bot casts its
-    // race's starter Summon Pet on itself; `Spell::EffectCreateTamedPet` creates, saves and initialises the pet. Pet
-    // utilities are learned at level 5, so the gate is Call Pet 883.
-    if (now >= _petGrantNextMs)
-    {
-        _petGrantNextMs = now + 10000;
-        TryGrantStarterPet();
+        // A core-race hunter bot never has a pet. Since 9.0.1 the client tames the first one and
+        // `playercreateinfo_cast_spell` carries a Summon Pet row (SPELL_EFFECT_CREATE_TAMED_PET) only for the allied races, and a
+        // bot never tames. With no pet at all (a dead one is the rotation's Revive Pet 982), out of combat, the bot casts its
+        // race's starter Summon Pet on itself; `Spell::EffectCreateTamedPet` creates, saves and initialises the pet. Pet
+        // utilities are learned at level 5, so the gate is Call Pet 883.
+        if (now >= _petGrantNextMs)
+        {
+            _petGrantNextMs = now + 10000;
+            TryGrantStarterPet();
+        }
+        perfPet.Stop();
     }
-    perfPet.Stop();
 
     // Autogearing is a general layer too: whatever the goal, wear looted
     // upgrades (the throttled scan is the catch-all after login, level-up and
     // a loot).
-    sBotGearMgr->UpdateBot(me, diff);
+    if (slowDue)
+        sBotGearMgr->UpdateBot(me, _gearLayerClock.Take());
 
     BotPerf::Scope perfUpkeep(BotPerf::Id::AIUpkeep);
     // Fight recording (a bool read when idle).
     sBotFightMgr->Tick(me, _fight);
 
-    // Selling what the advisor does not wear. Without this the
-    // bags silt up with duplicate and never-worn gear until a quest item no longer
-    // fits - which blocks the whole ITEM-objective path (`CanStoreNewItem` has no
-    // quest-item exception). The loot path sells under bag pressure; this is the
-    // steady drip in between, and it runs *after* the gear pass so anything the
-    // advisor wants is already worn.
-    uint32 const sweepSeconds = uint32(sConfigMgr->GetIntDefault("Bot.AutoSell.Interval", 60));
-    if (sweepSeconds && now >= _nextSurplusSweepMs)
+    if (slowDue)
     {
-        _nextSurplusSweepMs = now + sweepSeconds * 1000;
-        sBotLootMgr->SellSurplus(me, "sweep");
+        // Selling what the advisor does not wear. Without this the
+        // bags silt up with duplicate and never-worn gear until a quest item no longer
+        // fits - which blocks the whole ITEM-objective path (`CanStoreNewItem` has no
+        // quest-item exception). The loot path sells under bag pressure; this is the
+        // steady drip in between, and it runs *after* the gear pass so anything the
+        // advisor wants is already worn.
+        uint32 const sweepSeconds = uint32(sConfigMgr->GetIntDefault("Bot.AutoSell.Interval", 60));
+        if (sweepSeconds && now >= _nextSurplusSweepMs)
+        {
+            _nextSurplusSweepMs = now + sweepSeconds * 1000;
+            sBotLootMgr->SellSurplus(me, "sweep");
+        }
+
+        // And so is riding: a level-10 character's client teaches Apprentice Riding
+        // and every account owns a ground mount, but a bot has neither a trainer nor
+        // a mount journal. Idempotent and cheap, and
+        // this catch-all also covers login and a level-up.
+        sBotTravelMgr->EnsureMountAbility(me);
+
+        // The Omnium Folio runes: the spec's default build, unless a stage file set the bot's runes.
+        BotOmniumFolio::Ensure(me);
     }
-
-    // And so is riding: a level-10 character's client teaches Apprentice Riding
-    // and every account owns a ground mount, but a bot has neither a trainer nor
-    // a mount journal. Idempotent and cheap, and
-    // this catch-all also covers login and a level-up.
-    sBotTravelMgr->EnsureMountAbility(me);
-
-    // The Omnium Folio runes: the spec's default build, unless a stage file set the bot's runes.
-    BotOmniumFolio::Ensure(me);
     perfUpkeep.Stop();
 
     // The Dungeon Finder layer is not ticked here: it writes core finder and
@@ -1114,20 +1181,34 @@ void BotAI::UpdateAI(uint32 diff)
     // bot is never held by one side and questing by the other - and the bot
     // behaves as a party member instead, whatever its goal is.
     BotPerf::Scope perfGoal(BotPerf::Id::AIGoal);
-    BotGoal const goal = sBotMgr->GetBotGoal(me);
-    sBotQuestMgr->ConsumeGoalChange(me);
-    bool const inInstance = sBotQuestMgr->HoldsRouteInInstance(me);
-    // The open-world party assist. Leveling bots only - the Questing half is
-    // separate (the route owns its own target and its own walk, and pausing it is a
-    // `BotQuestMgr` hold). Read quietly: the key's comment block lives in
-    // `configs/bots.d/bots.conf`, a root-repo file a slice must not write (same reason as
-    // `Bot.Spacing.Unstack`).
-    bool const openWorldAssist = !inInstance && goal == BotGoal::Leveling
-        && sConfigMgr->GetBoolDefault("Bot.Assist.OpenWorld", false, true);
-    // The Questing half is its own key; the route yields (a `BotQuestMgr` hold)
-    // for the length of the player's fight, so it never shares the Leveling path below.
-    bool const questingAssist = !inInstance && goal == BotGoal::Questing
-        && sConfigMgr->GetBoolDefault("Bot.Assist.OpenWorld.Questing", false, true);
+    // Read on a slow tick, and at once on a map or instance change (the in-instance dispatch below hangs on it).
+    if (slowDue || !_goalReads.Valid || _goalReads.MapId != me->GetMapId() || _goalReads.InstanceId != me->GetInstanceId())
+    {
+        GoalReads reads;
+        reads.Valid = true;
+        reads.MapId = me->GetMapId();
+        reads.InstanceId = me->GetInstanceId();
+        BotGoal const readGoal = sBotMgr->GetBotGoal(me);
+        sBotQuestMgr->ConsumeGoalChange(me);
+        reads.Goal = uint8(readGoal);
+        reads.InInstance = sBotQuestMgr->HoldsRouteInInstance(me);
+        // The open-world party assist. Leveling bots only - the Questing half is
+        // separate (the route owns its own target and its own walk, and pausing it is a
+        // `BotQuestMgr` hold). Read quietly: the key's comment block lives in
+        // `configs/bots.d/bots.conf`, a root-repo file a slice must not write (same reason as
+        // `Bot.Spacing.Unstack`).
+        reads.OpenWorldAssist = !reads.InInstance && readGoal == BotGoal::Leveling
+            && sConfigMgr->GetBoolDefault("Bot.Assist.OpenWorld", false, true);
+        // The Questing half is its own key; the route yields (a `BotQuestMgr` hold)
+        // for the length of the player's fight, so it never shares the Leveling path below.
+        reads.QuestingAssist = !reads.InInstance && readGoal == BotGoal::Questing
+            && sConfigMgr->GetBoolDefault("Bot.Assist.OpenWorld.Questing", false, true);
+        _goalReads = reads;
+    }
+    BotGoal const goal = BotGoal(_goalReads.Goal);
+    bool const inInstance = _goalReads.InInstance;
+    bool const openWorldAssist = _goalReads.OpenWorldAssist;
+    bool const questingAssist = _goalReads.QuestingAssist;
     perfGoal.Stop();
     // In an instance the tank first claims an endangered party member's
     // attacker and taunts it. Rotation runs afterwards, so an ordinary damage
@@ -1154,21 +1235,30 @@ void BotAI::UpdateAI(uint32 diff)
         // or the state turning to `finished-dungeon`) - the run's summary line is
         // written when its last member has left. Inside the instance the run
         // controller is called below, after the party layer.
-        BotCastSiteScope const castSite(BotCastSite::Dungeon);
-        sBotDungeonMgr->UpdateBot(me, diff, _hazardAvoidActive, _dungeonMayHoldRunPlace);
+        // On any instanced map, in a fight or under a movement claim it runs every tick; on the open world out of
+        // a fight it is the run exit's bookkeeping and runs on the slow interval.
+        if (slowDue || EngagedThisTick(now) || me->GetMap()->Instanceable())
+        {
+            BotCastSiteScope const castSite(BotCastSite::Dungeon);
+            sBotDungeonMgr->UpdateBot(me, _dungeonExitLayerClock.Take(), _hazardAvoidActive, _dungeonMayHoldRunPlace);
+        }
     }
 
     // The Archaeology goal owns its own travel, survey, dig and solve.
     if (goal == BotGoal::Archaeology && !inInstance)
     {
-        sBotArchaeologyMgr->UpdateBot(me, diff);
+        if (slowDue || EngagedThisTick(now))
+            sBotArchaeologyMgr->UpdateBot(me, _archaeologyLayerClock.Take());
         StopFollow();
         return;
     }
 
     if (goal == BotGoal::Questing || inInstance)
     {
-        if (goal == BotGoal::Questing)
+        // The quest controller runs every tick in a fight (its target layer) or under a movement claim, on the slow
+        // interval otherwise, and also when its own action throttle comes due, so its steps keep their cadence.
+        if (goal == BotGoal::Questing && (slowDue || EngagedThisTick(now)
+            || (_questNextActionMs && int32(now - _questNextActionMs) >= 0)))
         {
             {
                 BotPerf::Scope const perfAssist(BotPerf::Id::AIQuestingAssist);
@@ -1177,7 +1267,8 @@ void BotAI::UpdateAI(uint32 diff)
             // A no-op while the route is held (the manager returns before it can
             // move the bot, skip a step or write the cursor).
             BotCastSiteScope const castSite(BotCastSite::Quest);
-            sBotQuestMgr->UpdateBot(me, diff);
+            _questNextActionMs = 0;
+            sBotQuestMgr->UpdateBot(me, _questLayerClock.Take(), &_questNextActionMs);
         }
 
         if (inInstance)
@@ -1230,6 +1321,9 @@ void BotAI::UpdateAI(uint32 diff)
     // the open-world assist - join the fight of the real player it follows, and
     // only that. With the key off (or no real player grouped) the call returns
     // false at once and this tick is exactly the follow it always was.
+    // The follow and its open-world assist: every tick in a fight, on the slow interval otherwise.
+    if (!slowDue && !EngagedThisTick(now))
+        return;
     BotPerf::Scope const perfFollow(BotPerf::Id::AIFollow);
     if (openWorldAssist && UpdatePartyAssistOpenWorld())
         return;

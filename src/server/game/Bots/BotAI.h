@@ -141,6 +141,10 @@ public:
     ~BotAI() override;
 
     void UpdateAI(uint32 diff) override;
+    /// Re-reads `Bot.AI.SlowLayerIntervalMs` (BotMgr at startup and every 10 s on the world thread).
+    static void ReloadTickConfig();
+    /// The interval the non-combat layers of `UpdateAI` run on (0: every tick).
+    static uint32 SlowLayerIntervalMs();
     /// `Unit::Kill` hands the bot's death to `Combat.death.died` - the killer where the core decides
     /// it (a creature/player, or none: environmental/self). Called before the death state is set.
     static void NoteKill(Player* bot, Unit* attacker);
@@ -1996,6 +2000,43 @@ private:
     uint32 _dungeonDeathWipeHoldMs = 0;
     ObjectGuid _dungeonDeathRezCastLogged;   // the caster the RezCasting hold line last named
     bool _dungeonDeathEncounterLogged = false;   // the EncounterInProgress hold row is written for this death
+    /// The non-combat layers' cadence (`Bot.AI.SlowLayerIntervalMs`): `UpdateAI` runs the combat layers every tick
+    /// and the rest when `AdvanceSlowLayers` says the bot's interval is due. The phase is set from the guid at the
+    /// first tick, so the bots of one map do not all run their slow layers on the same tick.
+    bool AdvanceSlowLayers(uint32 diff);
+    bool _slowLayerPhased = false;
+    uint32 _slowLayerElapsedMs = 0;
+    /// The diff summed since a layer last ran: a layer that skips ticks gets the time of all of them.
+    struct LayerClock
+    {
+        uint32 PendingMs = 0;
+        void Add(uint32 diff) { PendingMs += diff; }
+        uint32 Take() { uint32 const ms = PendingMs; PendingMs = 0; return ms; }
+    };
+    LayerClock _specLayerClock;
+    LayerClock _gearLayerClock;
+    LayerClock _questLayerClock;
+    LayerClock _dungeonExitLayerClock;
+    LayerClock _archaeologyLayerClock;
+    /// When the quest controller's next action is due (its own throttle, reported by `BotQuestMgr::UpdateBot`;
+    /// 0: none pending), so the quest layer between slow ticks still acts on the controller's cadence.
+    uint32 _questNextActionMs = 0;
+    /// The goal reads (`GetBotGoal`, `ConsumeGoalChange`, `HoldsRouteInInstance`, the assist keys), refreshed on a
+    /// slow tick and on any map or instance change.
+    struct GoalReads
+    {
+        bool Valid = false;
+        uint32 MapId = 0;
+        uint32 InstanceId = 0;
+        uint8 Goal = 0;
+        bool InInstance = false;
+        bool OpenWorldAssist = false;
+        bool QuestingAssist = false;
+    };
+    GoalReads _goalReads;
+    /// A fight or a mechanic under way: the bot is in combat, holds a live movement claim or runs a party assist.
+    /// The conditional layers run every tick while this holds.
+    bool EngagedThisTick(uint32 now) const;
     /// Next scheduled equipment repair check.
     uint32 _nextRepairCheckMs = 0;
     /// Next scheduled "sell what we do not wear" sweep (`Bot.AutoSell.Interval`).
