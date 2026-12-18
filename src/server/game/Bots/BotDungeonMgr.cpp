@@ -454,10 +454,9 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
     // run's *own* completion decision: a full clear of the
     // map's boss encounters minus the ones the instance script summons. The
     // finder completes a dungeon by flipping every member to `FINISHED_DUNGEON`
-    // *in the same tick* as the final encounter's killing blow, and the layer used
-    // to stand down on that state - which is exactly why the kill that ended the
-    // dungeon was never credited, its corpse never looted, and nobody ever left
-    // either the finder group or the instance. It is no longer the trigger: a run
+    // *in the same tick* as the final encounter's killing blow, so that state is
+    // not the trigger (standing down on it would leave the last kill uncredited,
+    // its corpse unlooted, and the party in the finder group and the instance): a run
     // whose final encounter dies before the rest keeps clearing, and the flip is
     // only the fallback (a map with no boss list) and the clock for
     // `Bot.Dungeon.CompletionGraceSeconds`.

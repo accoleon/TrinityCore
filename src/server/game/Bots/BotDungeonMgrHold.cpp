@@ -124,9 +124,8 @@ namespace
     constexpr uint32 BOT_DUNGEON_COHESION_RELOG_MS = 20000;
     /// How long the next pull is held for a member recovering from corpse recovery (`BotAI`'s
     /// `BOT_CORPSE_RECOVERY_DELAY_MS` is 4 s): the party does not open the next pack while one of
-    /// its own is on the floor. The Stockade runs showed what pulling into a collapsing party
-    /// costs - 43 deaths in one 14-minute run, kills frozen at 15 while the corpse came back into
-    /// the same pack every 4 s. Twice the recovery delay covers the delay, the resurrection and a
+    /// its own is on the floor: a corpse that comes back into the same pack every 4 s freezes the
+    /// run's kills. Twice the recovery delay covers the delay, the resurrection and a
     /// tick, and keeps a corpse that is *not* coming back (recovery off, or a member that cannot
     /// be revived) from holding the run for good.
     constexpr uint32 BOT_DUNGEON_RECOVERY_HOLD_MS = 8000;

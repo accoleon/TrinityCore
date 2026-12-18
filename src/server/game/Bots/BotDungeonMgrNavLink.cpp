@@ -289,8 +289,8 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
         {
             char const* release = nullptr;
             // A fall or a knockback: more than BOT_DUNGEON_NAV_APPROACH_RELEASE_Z_YD of z within about a second (a walk
-            // cannot climb or descend that fast; the dream wing's route to the snow pyre descends 57 yd over 600 and a
-            // drift from the start z released every long approach of round 4 every few seconds).
+            // cannot climb or descend that fast; the dream wing's route to the snow pyre descends 57 yd over 600, and a
+            // drift from the start z must not release a long approach).
             if (!a.ZMs || getMSTimeDiff(a.ZMs, now) >= BOT_DUNGEON_NAV_APPROACH_RELEASE_Z_MS)
             {
                 if (a.ZMs && std::fabs(bz - a.LastZ) > BOT_DUNGEON_NAV_APPROACH_RELEASE_Z_YD)
@@ -556,8 +556,8 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
     approach.Chain = chained && best == chainHop.Link;
     approach.UntilMs = now + (bestLong ? BOT_DUNGEON_NAV_USE_LONG_APPROACH_MS
         : best->UseType ? BOT_DUNGEON_NAV_USE_APPROACH_MS : approach.Chain ? BOT_DUNGEON_NAV_CHAIN_APPROACH_MS : BOT_DUNGEON_NAV_APPROACH_MS);
-    // Every member walks to a point of its own inside the mouth, not the mouth coordinate (the Den's pyre
-    // mouths: 244 of 316 out-of-combat stacks under 0.1 yd were members who all walked to one mouth point). A random
+    // Every member walks to a point of its own inside the mouth, not the mouth coordinate (members that all
+    // walk to one mouth point stack under 0.1 yd, as at the Den's pyre mouths). A random
     // bearing and offset within half the radius (at most BOT_DUNGEON_NAV_APPROACH_SPREAD_YD), on the navmesh along a
     // straight walk from the mouth, away from the other members and their spots; the mouth itself when none passes.
     approach.Px = nX;
@@ -679,9 +679,9 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
         return false;
 
     // A member does not use a `use` link while its run's tank stands in that link's near mouth: the tank's
-    // use_link hold decides the hop and the members follow it across (FollowUseLink). A member that reached the mouth
-    // while the tank held there took the snow Ethereal Pyre toward the guide's next point (the stall probe), then the
-    // hub pyre back toward the tank, and fought in the dream alone (staged round 2, instance 2).
+    // use_link hold decides the hop and the members follow it across (FollowUseLink). A member that reaches the mouth
+    // while the tank holds there would take the snow Ethereal Pyre toward the guide's next point (the stall probe), then the
+    // hub pyre back toward the tank, and fight in the dream alone.
     if (chosen->UseType)
     {
         if (runRef && runRef->Tank != bot->GetGUID())

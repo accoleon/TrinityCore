@@ -32,14 +32,11 @@ namespace
     /// how many of its neighbours the party takes on at once. Above this the
     /// cluster is left alone and the next-nearest eligible one is picked, which
     /// is what stops the puller from opening on a whole room.
-    /// changed what this *does*, not what it measures: the cap
-    /// now bounds the pack a pull **commits** to - the nearest `MaxPackSize`
-    /// creatures of the cluster - instead of refusing the pull. The refusal that
-    /// made the cap famous was a room skip: `Bot.Dungeon.PackRadius = 12` makes a
-    /// boss's whole room one cluster, so at cap 6 the Stockade run passed over
-    /// **95 693** candidates in 951 s (`its pack is 7 creature(s), over
-    /// Bot.Dungeon.MaxPackSize = 6` 289x for Randolph Moloch alone), never reached
-    /// Hogger and killed no boss. Passing over is the density gate's business now.
+    /// The cap bounds the pack a pull **commits** to - the nearest `MaxPackSize`
+    /// creatures of the cluster - and never refuses the pull: with
+    /// `Bot.Dungeon.PackRadius = 12` a boss's whole room is one cluster, so a
+    /// refusal at a small cap would skip every room and no boss would be reached.
+    /// Passing over a dense cluster is the density gate's business.
     /// The default is 0: the pack is the whole linked group
     /// (`LinkedPack`), because a trimmed pack is not what the pull fights.
     constexpr int32 BOT_DUNGEON_MAX_PACK = 0;
@@ -62,11 +59,9 @@ namespace
     ///   * `BOT_DUNGEON_PULL_MAX_NEARBY` - how many *un-engaged* fightable
     ///     hostiles may stand within `Bot.Dungeon.PackRadius` of the candidate
     ///     (the cluster the pull drags in) before it is passed over as too dense.
-    ///     The number is the pass-over histogram the room skip produced: pack
-    ///     sizes 7/8/9/10/11 seen 289/399/470/938/819 times, 13/14 seen 190/1233 -
-    ///     7-11 are the honest trash clusters and the boss rooms (Randolph
-    ///     Moloch's room is 7, Hogger's 6), 13-14 the blobs a run should not open
-    ///     on. 12 is the top of that honest range.
+    ///     Pack sizes 7-11 are the honest trash clusters and the boss rooms
+    ///     (Randolph Moloch's room is 7, Hogger's 6), 13-14 the blobs a run should
+    ///     not open on. 12 is the top of that honest range.
     ///   * `BOT_DUNGEON_PULL_MIN_HEALTH_PCT` - the puller's own health floor (the
     ///     reference's 35 %): a hurt party does not open on a fresh room.
     /// The engaged cap is 1: one pack at a time. Above 1 the next pull would open

@@ -677,9 +677,8 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
             // Say the step *before* asking whether it is already done: an order
             // the run arrives at already satisfied (the kill happened while the
             // cursor sat on an earlier order) is still the guide's next
-            // instruction, and would otherwise be finished silently - observed
-            // live, the duplicated `kill Lord Overheat` order whose objective was
-            // complete announced nothing while every other order did.
+            // instruction, and would otherwise be finished silently (a duplicated
+            // `kill Lord Overheat` order whose objective is complete announces itself like every other order).
             AnnounceGuideStep(run, *step, bot);
 
             DungeonEncounterEntry const* doneEncounter = nullptr;
