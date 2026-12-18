@@ -56,6 +56,7 @@ namespace Quests
     static constexpr uint32 ObjectiveRtcDone = 460184;
     static constexpr uint32 SpeakWithLiadrinCredit = 241575;
     static constexpr uint32 SunsEmberCredit = 252627;
+    static constexpr uint32 ObjectiveEmpoweredBySunsEmber = 465382;
 }
 namespace Spells
 {
@@ -75,7 +76,8 @@ namespace Spells
     // 86852
     static constexpr uint32 SunwellScene = 1227608;             // PLAY_SCENE 3641
     static constexpr uint32 SceneCompleteTeleport = 1261257;    // KILL_CREDIT 241622 + TELEPORT_UNITS to map 0
-    static constexpr uint32 SunsEmberBuff = 1256237;
+    static constexpr uint32 SunsEmberBuff = 1256271;            // the player's buff: 1 min, -20% damage taken, 20% heal, Fire procs
+    static constexpr uint32 SunsEmberVisual = 1256237;          // the ember's own fiery ring (no duration, not on players)
 }
 namespace Creatures
 {
@@ -216,9 +218,9 @@ public:
     }
 };
 
-// Sun's Ember (1256237) is the Imperatus fight's empowerment on the Sunwell map: its aura has no duration and its state
-// kit draws a large fiery ring around the player, so it ends when the player is anywhere else (a map change, or a login
-// outside the map with the aura saved).
+// Sun's Ember 1256237 is the ember's own visual: a hidden dummy aura with no duration and SPELL_ATTR5_NOT_ON_PLAYER whose
+// state kit draws a large fiery ring. A player who carries it (cast by an earlier version of the ember, saved with the
+// character) loses it at login and on every map change.
 class player_quel_danas_suns_ember_cleanup : public PlayerScript
 {
 public:
@@ -226,10 +228,10 @@ public:
 
     static void Clear(Player* player)
     {
-        if (player->GetMapId() != 2858 && player->HasAura(Spells::SunsEmberBuff))
+        if (player->HasAura(Spells::SunsEmberVisual))
         {
-            TC_LOG_INFO("scripts.quel_danas", "Sun's Ember removed from {} outside the Sunwell (map {})", player->GetGUID().ToString(), player->GetMapId());
-            player->RemoveAurasDueToSpell(Spells::SunsEmberBuff);
+            TC_LOG_INFO("scripts.quel_danas", "Sun's Ember visual 1256237 removed from player {} (map {})", player->GetGUID().ToString(), player->GetMapId());
+            player->RemoveAurasDueToSpell(Spells::SunsEmberVisual);
         }
     }
 
@@ -722,8 +724,8 @@ private:
 };
 
 // Imperatus: summoned by the ritual, his health sized to its participants; his aggro line. Sun's Ember's
-// empowerment (a dummy aura) is the fight's: an empowered player, its pets included, deals Imperatus more
-// damage and takes less from him.
+// empowerment is the fight's: a player whose quest counts the empowerment, or who wears the ember's buff, its pets
+// included, deals Imperatus more damage and takes less from him.
 struct npc_quel_danas_imperatus : public ScriptedAI
 {
     npc_quel_danas_imperatus(Creature* creature) : ScriptedAI(creature) { }
@@ -731,7 +733,11 @@ struct npc_quel_danas_imperatus : public ScriptedAI
     static bool IsEmpowered(Unit* unit)
     {
         Player* player = unit ? unit->GetCharmerOrOwnerPlayerOrPlayerItself() : nullptr;
-        return player && player->HasAura(Spells::SunsEmberBuff);
+        if (!player)
+            return false;
+        return player->HasAura(Spells::SunsEmberBuff)
+            || (player->GetQuestStatus(Quests::LightsLastStand) == QUEST_STATUS_INCOMPLETE
+                && player->IsQuestObjectiveComplete(Quests::LightsLastStand, Quests::ObjectiveEmpoweredBySunsEmber));
     }
 
     void JustEngagedWith(Unit* who) override
@@ -754,7 +760,8 @@ struct npc_quel_danas_imperatus : public ScriptedAI
     }
 };
 
-// 252627 - Sun's Ember: a player on Light's Last Stand who steps on it is empowered (1256237, optional credit 252627).
+// 252627 - Sun's Ember: a player on Light's Last Stand who steps on it gains the ember's buff 1256271 and the
+// quest's 'Empowered by Sun's Ember' credit 252627.
 struct npc_quel_danas_suns_ember : public ScriptedAI
 {
     npc_quel_danas_suns_ember(Creature* creature) : ScriptedAI(creature) { }
