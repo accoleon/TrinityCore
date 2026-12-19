@@ -44,14 +44,8 @@ namespace
     /// (aggro radius + `BOT_DUNGEON_CLEAR_SPOT_MARGIN` + the spot's extra); a point off the spot's floor never reaches.
     float RoamSpotMargin(std::vector<RoamSpot> const& spots, float aggro, float px, float py, float pz)
     {
-        float best = std::numeric_limits<float>::max();
-        for (RoamSpot const& spot : spots)
-        {
-            if (std::fabs(pz - spot.Z) > BOT_DUNGEON_CLEAR_SPOT_HEIGHT)
-                continue;
-            best = std::min(best, std::hypot(px - spot.X, py - spot.Y) - (aggro + BOT_DUNGEON_CLEAR_SPOT_MARGIN + spot.ExtraYd));
-        }
-        return best;
+        return BotDungeonPackMath::RoamSpotMargin(spots, aggro, BOT_DUNGEON_CLEAR_SPOT_MARGIN, BOT_DUNGEON_CLEAR_SPOT_HEIGHT,
+            px, py, pz);
     }
 }
 
@@ -227,13 +221,10 @@ namespace BotDungeonDetail
             {
                 WaypointNode const& a = path->Nodes[i];
                 WaypointNode const& b = path->Nodes[i + 1 < path->Nodes.size() ? i + 1 : i];
-                float const dx = b.X - a.X;
-                float const dy = b.Y - a.Y;
-                float const lenSq = dx * dx + dy * dy;
-                float const t = lenSq > 0.0f ? std::clamp(((x - a.X) * dx + (y - a.Y) * dy) / lenSq, 0.0f, 1.0f) : 0.0f;
-                float const px = a.X + t * dx;
-                float const py = a.Y + t * dy;
-                float const pz = a.Z + t * (b.Z - a.Z);
+                BotDungeonPackMath::SegmentPoint const point = BotDungeonPackMath::NearestOnSegment2D(a.X, a.Y, a.Z, b.X, b.Y, b.Z, x, y);
+                float const px = point.X;
+                float const py = point.Y;
+                float const pz = point.Z;
                 if (std::fabs(pz - z) > BOT_DUNGEON_CLEAR_SPOT_HEIGHT)
                     continue;
                 float const d = std::hypot(px - x, py - y);
@@ -301,50 +292,13 @@ namespace BotDungeonDetail
                 if (nodes[i].Id == walker->GetCurrentWaypointInfo().first)
                     at = i;
         if (at == count)
-        {
-            float bestD = std::numeric_limits<float>::max();
-            for (size_t i = 0; i < count; ++i)
-            {
-                float const d = std::hypot(nodes[i].X - px, nodes[i].Y - py);
-                if (d < bestD)
-                {
-                    bestD = d;
-                    at = i;
-                }
-            }
-        }
-
-        auto const segDist = [](WaypointNode const& a, WaypointNode const& b, float x, float y)
-        {
-            float const dx = b.X - a.X;
-            float const dy = b.Y - a.Y;
-            float const lenSq = dx * dx + dy * dy;
-            float const t = lenSq > 0.0f ? std::clamp(((x - a.X) * dx + (y - a.Y) * dy) / lenSq, 0.0f, 1.0f) : 0.0f;
-            return std::hypot(a.X + t * dx - x, a.Y + t * dy - y);
-        };
+            at = BotDungeonPackMath::NearestNode2D(nodes, px, py);
 
         bool const backAndForth = path->Flags.HasFlag(WaypointPathFlags::FollowPathBackwardsFromEndToStart);
-        int dir = 1;
-        if (backAndForth)
-        {
-            if (at + 1 >= count)
-                dir = -1;
-            else if (at > 0 && segDist(nodes[at], nodes[at - 1], px, py) < segDist(nodes[at], nodes[at + 1], px, py))
-                dir = -1;
-        }
-        auto const step = [&](size_t i, int& d) -> size_t
-        {
-            if (!backAndForth)
-                return (i + 1) % count;
-            if (d > 0 && i + 1 >= count)
-                d = -1;
-            else if (d < 0 && i == 0)
-                d = 1;
-            return d > 0 ? i + 1 : i - 1;
-        };
+        int const dir = BotDungeonPackMath::CourseStartDirection(nodes, at, backAndForth, px, py);
 
         int d = dir;
-        size_t next = step(at, d);
+        size_t next = BotDungeonPackMath::CourseStep(at, d, count, backAndForth);
         out.Node = nodes[at].Id;
         out.NowMargin = RoamSpotMargin(spots, aggro, px, py, pz);
         float const nextMargin = RoamSpotMargin(spots, aggro, nodes[next].X, nodes[next].Y, nodes[next].Z);
@@ -356,35 +310,9 @@ namespace BotDungeonDetail
             speed = 0.5f;
 
         // Walk the course in short steps until a point of it is in reach.
-        float walked = 0.0f;
-        uint32 delayMs = 0;
-        float fx = px;
-        float fy = py;
-        float fz = pz;
-        size_t to = next;
-        for (size_t guard = 0; guard < 2 * count + 2; ++guard)
-        {
-            WaypointNode const& b = nodes[to];
-            float const len = std::hypot(b.X - fx, b.Y - fy);
-            uint32 const steps = std::max<uint32>(1, uint32(len / 2.0f));
-            for (uint32 k = 1; k <= steps; ++k)
-            {
-                float const t = float(k) / float(steps);
-                if (RoamSpotMargin(spots, aggro, fx + t * (b.X - fx), fy + t * (b.Y - fy), fz + t * (b.Z - fz)) <= 0.0f)
-                {
-                    out.ReturnMs = uint32((walked + t * len) / speed * 1000.0f) + delayMs;
-                    return true;
-                }
-            }
-            walked += len;
-            if (b.Delay)
-                delayMs += uint32(b.Delay->count());
-            fx = b.X;
-            fy = b.Y;
-            fz = b.Z;
-            to = step(to, d);
-        }
-        out.ReturnMs = std::numeric_limits<uint32>::max();
+        out.ReturnMs = BotDungeonPackMath::CourseReturnMs(nodes, next, d, backAndForth, px, py, pz, speed, spots, aggro,
+            BOT_DUNGEON_CLEAR_SPOT_MARGIN, BOT_DUNGEON_CLEAR_SPOT_HEIGHT,
+            [](WaypointNode const& node) -> uint32 { return node.Delay ? uint32(node.Delay->count()) : 0; });
         return true;
     }
 // A walk's re-issue test: true when no point walk runs (another generator, or its spline ended). A cast or a NOT_MOVE

@@ -28,6 +28,7 @@
 #include "BotPerf.h"
 #include "BotInstanceController.h"
 #include "BotPrePull.h"
+#include "BotDungeonPackMath.h"
 #include "BotEventLog.h"
 #include "BotWalkValidator.h"
 #include "BotAI.h"
@@ -190,14 +191,7 @@ namespace BotDungeonDetail
     /// How far out a patrol or wanderer is looked for (a path's nodes are far from where it stands now).
     constexpr float BOT_DUNGEON_ROAM_SEARCH_YARDS = 120.0f;
 
-    /// A point the patrol gate measures a roamer against (the tank's spot with the party spread, the head).
-    struct RoamSpot
-    {
-        float X;
-        float Y;
-        float Z;
-        float ExtraYd;
-    };
+    using BotDungeonPackMath::RoamSpot;
 
     /// Where a waypoint patrol is going. `Away`: out of reach of every spot now and its next node farther
     /// than where it stands; `ReturnMs`: the estimated walk (path length along its direction, node delays included,

@@ -890,9 +890,7 @@ void BotDungeonMgr::ScanKillBook(Player* bot, Run& run, uint32 now)
             if (!creature || !IsFightableHostile(Bot, creature))
                 return false;
 
-            float const dx = creature->GetPositionX() - X;
-            float const dy = creature->GetPositionY() - Y;
-            return dx * dx + dy * dy <= RadiusSq;
+            return BotDungeonPackMath::InRadius2D(creature->GetPositionX(), creature->GetPositionY(), X, Y, RadiusSq);
         }
     } check{ bot, anchor->GetPositionX(), anchor->GetPositionY(), radius * radius };
 

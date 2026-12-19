@@ -348,16 +348,19 @@ std::string BotDungeonMgr::PullDensity::Refusal(Player* bot, Creature const* can
 
     ++Refused;
 
-    if (MinHealthPct > 0.0f && HealthPct < MinHealthPct)
-        return Trinity::StringFormat("the run's puller is at {:.0f}% health, under Bot.Dungeon.PullMinHealthPct = {:.0f} (the pull opens once it has healed)",
-            HealthPct, MinHealthPct);
-
-    if (MaxEngaged && Engaged >= MaxEngaged)
-        return Trinity::StringFormat("{} creature(s) are already fighting the party, at Bot.Dungeon.PullMaxEngaged = {} (the pull opens once they are down)",
-            Engaged, MaxEngaged);
-
-    if (!MaxNearby || Radius <= 0.0f)
-        return std::string();
+    switch (BotDungeonPackMath::PullGateBeforeNearby(MinHealthPct, HealthPct, MaxEngaged, Engaged, MaxNearby, Radius))
+    {
+        case BotDungeonPackMath::PullGate::Health:
+            return Trinity::StringFormat("the run's puller is at {:.0f}% health, under Bot.Dungeon.PullMinHealthPct = {:.0f} (the pull opens once it has healed)",
+                HealthPct, MinHealthPct);
+        case BotDungeonPackMath::PullGate::Engaged:
+            return Trinity::StringFormat("{} creature(s) are already fighting the party, at Bot.Dungeon.PullMaxEngaged = {} (the pull opens once they are down)",
+                Engaged, MaxEngaged);
+        case BotDungeonPackMath::PullGate::Open:
+            return std::string();
+        case BotDungeonPackMath::PullGate::CountNearby:
+            break;
+    }
 
     // The density: the *un-engaged* hostiles that would join this pull, within
     // the pull's own reach (`Bot.Dungeon.PackRadius` - the cluster the pull drags
@@ -378,9 +381,7 @@ std::string BotDungeonMgr::PullDensity::Refusal(Player* bot, Creature const* can
             if (!creature || !IsFightableHostile(Bot, creature) || Engaged->count(creature->GetGUID()) != 0)
                 return false;
 
-            float const dx = creature->GetPositionX() - X;
-            float const dy = creature->GetPositionY() - Y;
-            return dx * dx + dy * dy <= RadiusSq;
+            return BotDungeonPackMath::InRadius2D(creature->GetPositionX(), creature->GetPositionY(), X, Y, RadiusSq);
         }
     } check{ bot, candidate->GetPositionX(), candidate->GetPositionY(), Radius * Radius, &EngagedGuids };
 
@@ -453,9 +454,7 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
             if (!creature || !IsFightableHostile(Bot, creature))
                 return false;
 
-            float const dx = creature->GetPositionX() - X;
-            float const dy = creature->GetPositionY() - Y;
-            return dx * dx + dy * dy <= RadiusSq;
+            return BotDungeonPackMath::InRadius2D(creature->GetPositionX(), creature->GetPositionY(), X, Y, RadiusSq);
         }
     } check{ bot, searchX, searchY, range * range };
 
@@ -1390,9 +1389,7 @@ bool BotDungeonMgr::CollectPackAround(Player* bot, Creature* anchor, std::vector
             if (!creature || !IsFightableHostile(Bot, creature))
                 return false;
 
-            float const dx = creature->GetPositionX() - X;
-            float const dy = creature->GetPositionY() - Y;
-            return dx * dx + dy * dy <= RadiusSq;
+            return BotDungeonPackMath::InRadius2D(creature->GetPositionX(), creature->GetPositionY(), X, Y, RadiusSq);
         }
     } check{ bot, anchor->GetPositionX(), anchor->GetPositionY(), poolRadius * poolRadius };
 
@@ -1748,9 +1745,8 @@ Creature* BotDungeonMgr::PickBossRoomTrash(Player* bot, Run& run, Creature* boss
                 return false;
             if (creature->IsInCombat() || !creature->HasReactState(REACT_AGGRESSIVE))
                 return false;
-            float const dx = creature->GetPositionX() - Centre->GetPositionX();
-            float const dy = creature->GetPositionY() - Centre->GetPositionY();
-            return dx * dx + dy * dy <= RadiusSq && std::fabs(creature->GetPositionZ() - Centre->GetPositionZ()) <= BOT_DUNGEON_PATH_AGGRO_HEIGHT;
+            return BotDungeonPackMath::InRadius2D(creature->GetPositionX(), creature->GetPositionY(), Centre->GetPositionX(),
+                Centre->GetPositionY(), RadiusSq) && std::fabs(creature->GetPositionZ() - Centre->GetPositionZ()) <= BOT_DUNGEON_PATH_AGGRO_HEIGHT;
         }
     };
 
@@ -1913,9 +1909,7 @@ Creature* BotDungeonMgr::PickGuideTarget(Player* bot, Run& run, BotGuideStep con
             if (!IsFightableHostile(Bot, creature))
                 return false;
 
-            float const dx = creature->GetPositionX() - X;
-            float const dy = creature->GetPositionY() - Y;
-            return dx * dx + dy * dy <= RadiusSq;
+            return BotDungeonPackMath::InRadius2D(creature->GetPositionX(), creature->GetPositionY(), X, Y, RadiusSq);
         }
     } check{ bot, step.NpcId, anchorX, anchorY, range * range };
 
