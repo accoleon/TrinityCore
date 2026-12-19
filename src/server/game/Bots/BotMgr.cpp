@@ -437,6 +437,10 @@ void BotMgr::Update(uint32 diff)
 {
     BotPerf::Scope const perfScope(BotPerf::Id::BotMgrUpdate);
 
+    // The loaded logins enter first; the pool's reconcile gets what is left of the tick's login budget.
+    _loginTickSpentUs = 0;
+    DrainBotLogins();
+
     sBotPoolMgr->Update(diff);
     // The stage-file run's lines of this tick (`.bots stage`, `Bot.Stage.File`).
     sBotStageMgr->Update(diff);
@@ -609,8 +613,9 @@ void BotMgr::Update(uint32 diff)
         if (player->GetAI())
             continue;
 
+        BotPerf::Scope perfAttach(BotPerf::Id::BotAttach);
+        auto const attachStart = std::chrono::steady_clock::now();
         player->SetPlayerAI(new BotAI(player));
-        BotEvent("Pool", "login", "attached").Bot(player).Emit();
 
         RewardAttachQuests(player);
 
@@ -620,6 +625,9 @@ void BotMgr::Update(uint32 diff)
         // never gets a path; the login probe moves it out before its first walk.
         if (player->IsInWorld())
             BotSteer::CheckUnderworld(player, "login");
+        perfAttach.Stop();
+        BotEvent("Pool", "login", "attached").Bot(player).UInt("us", uint64(std::chrono::duration_cast<std::chrono::microseconds>(
+            std::chrono::steady_clock::now() - attachStart).count())).Emit();
     }
     perfSessions.Stop();
 
@@ -895,6 +903,8 @@ void BotMgr::LogoutBot(ObjectGuid guid, char const* reason, char const* by, bool
         return;
     }
 
+    BotPerf::Scope const perfLogout(BotPerf::Id::BotLogout);
+    auto const logoutStart = std::chrono::steady_clock::now();
     WorldSession* session = itr->second;
     {
         BotEvent ev("Pool", "logout", "logout");
@@ -926,6 +936,10 @@ void BotMgr::LogoutBot(ObjectGuid guid, char const* reason, char const* by, bool
     // World::m_sessions. Instead mark it for removal; World::UpdateSessions()
     // erases and deletes it on its next pass.
     session->RequestBotLogout();
+
+    uint32 const us = uint32(std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - logoutStart).count());
+    _loginTickSpentUs += us;
+    BotEvent("Pool", "logout", "done").Guid(guid).By(by).UInt("us", us).Emit();
 }
 
 void BotMgr::RunTeardown(ObjectGuid guid, Player* player, std::string_view reason, bool withPool)
@@ -945,6 +959,7 @@ void BotMgr::RunTeardown(ObjectGuid guid, Player* player, std::string_view reaso
 
     // The session and self-bot entries go last: the managers above read them while they stop the bot.
     _botSessions.erase(guid);
+    std::erase_if(_queuedLogins, [guid](QueuedBotLogin const& login) { return login.Guid == guid; });
     {
         std::lock_guard<std::mutex> lock(_selfBotMutex);
         _selfBots.erase(guid);

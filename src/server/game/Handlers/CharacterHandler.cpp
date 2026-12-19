@@ -16,6 +16,7 @@
  */
 
 #include "BotEventLog.h"
+#include "BotMgr.h"
 #include "WorldSession.h"
 #include "WeeklyRewards.h"
 #include "MythicPlusMgr.h"
@@ -1549,14 +1550,20 @@ void WorldSession::HandleBotPlayerLogin(ObjectGuid guid)
         return;
     }
 
-    AddQueryHolderCallback(CharacterDatabase.DelayQueryHolder(holder)).AfterComplete([this](SQLQueryHolderBase const& holder)
+    // The loaded holder waits in the bot manager's login queue, which enters a few bots per world tick
+    // (`BotMgr::DrainBotLogins`) so a bulk login does not stall one tick with all of them.
+    AddQueryHolderCallback(CharacterDatabase.DelayQueryHolder(holder)).AfterComplete([this, holder](SQLQueryHolderBase const& /*ready*/)
     {
-        BotEvent("Pool", "login", "holder_ready").Guid(static_cast<LoginQueryHolder const&>(holder).GetGuid()).By("framework")
-            .UInt("account", GetAccountId()).Emit();
-        HandlePlayerLogin(static_cast<LoginQueryHolder const&>(holder));
+        BotEvent("Pool", "login", "holder_ready").Guid(holder->GetGuid()).By("framework").UInt("account", GetAccountId()).Emit();
+        sBotMgr->QueueBotPlayerLogin(this, holder->GetGuid(), holder);
     });
 
     BotEvent("Pool", "login", "holder_queued").Guid(guid).By("framework").UInt("account", GetAccountId()).Emit();
+}
+
+void WorldSession::FinishBotPlayerLogin(SQLQueryHolderBase const& holder)
+{
+    HandlePlayerLogin(static_cast<LoginQueryHolder const&>(holder));
 }
 
 void WorldSession::HandlePlayerLogin(LoginQueryHolder const& holder)

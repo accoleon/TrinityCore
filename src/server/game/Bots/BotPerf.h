@@ -199,6 +199,9 @@ namespace BotPerf
         RotationKickSpell,      // BotRotationMgr::KickSpellOf / ReadyKickSpell, one walk of the rotation's interrupt rules
         CreatureMoveCaps,       // Creature::UpdateMovementCapabilities, one call (map threads); acted = the creature was falling and its floor height was read
         UnitAuraUpdate,         // Unit::_UpdateSpells' owned-aura loop of one player (map threads); acted = at least one aura took the full update
+        BotLoginEnter,          // one bot character entering the world from its loaded holder (WorldSession::HandlePlayerLogin, world thread)
+        BotAttach,              // one bot's AI attach in BotMgr::Update: BotAI, attach quests, underworld probe (world thread)
+        BotLogout,              // one BotMgr::LogoutBot: teardown and the player's logout and save (world thread)
         COUNT
     };
 

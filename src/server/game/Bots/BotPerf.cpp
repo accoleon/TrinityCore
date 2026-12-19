@@ -200,6 +200,9 @@ char const* Name(Id id)
         case Id::RotationKickSpell:      return "rotation_kick_spell";
         case Id::CreatureMoveCaps:       return "creature_move_caps";
         case Id::UnitAuraUpdate:         return "unit_aura_update";
+        case Id::BotLoginEnter:          return "bot_login_enter";
+        case Id::BotAttach:              return "bot_attach";
+        case Id::BotLogout:              return "bot_logout";
         case Id::COUNT:                 break;
     }
     return "unknown";

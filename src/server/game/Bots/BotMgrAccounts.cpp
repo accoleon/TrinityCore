@@ -831,6 +831,7 @@ bool BotMgr::LoginBot(uint32 gameAccountId, uint32 bnetAccountId, std::string co
     }
 
     // The login's synchronous reads: the account name, the stored goal, route cursor and rotation override.
+    auto const requestStart = std::chrono::steady_clock::now();
     BotPerf::Scope perfLoginDb(BotPerf::Id::SyncBotLogin);
     std::string gameAccountName;
     if (!AccountMgr::GetName(gameAccountId, gameAccountName))
@@ -865,6 +866,44 @@ bool BotMgr::LoginBot(uint32 gameAccountId, uint32 bnetAccountId, std::string co
 
     sBotPoolMgr->MarkBotLogin(guid);
 
-    BotEvent("Pool", "login", "requested").Guid(guid).By(by).Str("reason", reason).UInt("account", gameAccountId).Emit();
+    uint32 const us = uint32(std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - requestStart).count());
+    _loginTickSpentUs += us;
+    BotEvent("Pool", "login", "requested").Guid(guid).By(by).Str("reason", reason).UInt("account", gameAccountId).UInt("us", us).Emit();
     return true;
+}
+
+void BotMgr::QueueBotPlayerLogin(WorldSession* session, ObjectGuid guid, std::shared_ptr<SQLQueryHolderBase> holder)
+{
+    _queuedLogins.push_back({ guid, session, std::move(holder), getMSTime() });
+}
+
+uint32 BotMgr::CountBotLoginsInFlight() const
+{
+    return uint32(std::ranges::count_if(_botSessions, [](auto const& entry) { return !entry.second->GetPlayer(); }));
+}
+
+void BotMgr::DrainBotLogins()
+{
+    // At least one entry per tick, so a tick slower than the budget still makes progress.
+    bool entered = false;
+    while (!_queuedLogins.empty() && (!entered || LoginBudgetLeft()))
+    {
+        QueuedBotLogin login = std::move(_queuedLogins.front());
+        _queuedLogins.pop_front();
+
+        // The session must still be the bot's live one: a logout in between drops it (and its queue entry).
+        auto itr = _botSessions.find(login.Guid);
+        if (itr == _botSessions.end() || itr->second != login.Session || login.Session->GetPlayer())
+            continue;
+
+        BotPerf::Scope perfEnter(BotPerf::Id::BotLoginEnter);
+        auto const start = std::chrono::steady_clock::now();
+        login.Session->FinishBotPlayerLogin(*login.Holder);
+        perfEnter.Stop();
+        uint32 const us = uint32(std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count());
+        _loginTickSpentUs += us;
+        entered = true;
+        BotEvent("Pool", "login", "entered").Guid(login.Guid).By("framework").UInt("us", us)
+            .UInt("wait_ms", GetMSTimeDiffToNow(login.QueuedMs)).UInt("queued", _queuedLogins.size()).Emit();
+    }
 }

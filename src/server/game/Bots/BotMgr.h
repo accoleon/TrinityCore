@@ -346,6 +346,17 @@ public:
     bool LoginBot(uint32 gameAccountId, uint32 bnetAccountId, std::string const& bnetEmail, ObjectGuid guid,
         char const* reason, char const* by);
 
+    /// A bot session's login holder finished loading: queue the character to enter the world on a later
+    /// world tick (`DrainBotLogins`). World thread (the session's query callback).
+    void QueueBotPlayerLogin(WorldSession* session, ObjectGuid guid, std::shared_ptr<SQLQueryHolderBase> holder);
+    /// Bot logins requested whose character is not in the world yet (holder loading or queued).
+    uint32 CountBotLoginsInFlight() const;
+    /// Time the bot logins and logouts of one world tick may take, in microseconds: the pool's
+    /// reconcile and the login queue stop for the tick once it is spent (at least one each).
+    static constexpr uint32 LOGIN_TICK_BUDGET_US = 4000;
+    /// Whether this world tick's login budget has time left (a login request, an entry or a logout charges it).
+    bool LoginBudgetLeft() const { return _loginTickSpentUs < LOGIN_TICK_BUDGET_US; }
+
     /// Log a bot out and destroy its session. \a reason and \a by go to the `Pool.logout.logout` event.
     /// \a save = false skips the character save and the route-cursor flush (a bot about to be deleted).
     void LogoutBot(ObjectGuid guid, char const* reason, char const* by, bool save = true);
@@ -820,6 +831,18 @@ private:
     static std::string MakeProblemKey(uint32 questId, std::string const& reason, uint8 race, uint8 botClass);
 
     std::map<ObjectGuid, WorldSession*> _botSessions;   // bot-state: teardown BotMgr::RunTeardown
+    /// Enter the queued bot characters into the world until the tick's login budget is spent.
+    void DrainBotLogins();
+    struct QueuedBotLogin
+    {
+        ObjectGuid Guid;
+        WorldSession* Session = nullptr;
+        std::shared_ptr<SQLQueryHolderBase> Holder;
+        uint32 QueuedMs = 0;
+    };
+    std::deque<QueuedBotLogin> _queuedLogins;   // bot-state: teardown BotMgr::RunTeardown
+    /// The bot login and logout time spent in this world tick, reset at the top of Update.
+    uint32 _loginTickSpentUs = 0;
     /// The self-bots (a client's session the AI drives), a subset of `_botSessions`; guarded by _selfBotMutex.
     std::map<ObjectGuid, WorldSession const*> _selfBots;   // bot-state: teardown BotMgr::RunTeardown
     mutable std::mutex _selfBotMutex;

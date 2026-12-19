@@ -1336,6 +1336,8 @@ class TC_GAME_API WorldSession
         void HandleLoadScreenOpcode(WorldPackets::Character::LoadingScreenNotify& loadingScreenNotify);
         void HandlePlayerLogin(LoginQueryHolder const& holder);
         void HandleBotPlayerLogin(ObjectGuid guid);
+        /// Enter the bot's character into the world from its loaded login holder (`BotMgr::DrainBotLogins`).
+        void FinishBotPlayerLogin(SQLQueryHolderBase const& holder);
         void HandleCheckCharacterNameAvailability(WorldPackets::Character::CheckCharacterNameAvailability& checkCharacterNameAvailability);
         void HandleCharRenameOpcode(WorldPackets::Character::CharacterRenameRequest& request);
         void HandleCharRenameCallBack(std::shared_ptr<WorldPackets::Character::CharacterRenameInfo> renameInfo, PreparedQueryResult result);

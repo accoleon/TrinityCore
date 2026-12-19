@@ -55,6 +55,10 @@ namespace
     constexpr uint32 MAX_LOGIN_BACKOFF = 8;
     /// Failed logins before a bot is parked (disabled) instead of retried.
     constexpr uint32 MAX_LOGIN_FAILURES = 6;
+    /// Pool logins requested and not in the world yet, at most: the login queue enters a few per world tick
+    /// (`BotMgr::DrainBotLogins`), so a bulk raise is requested a batch at a time and no queued login waits
+    /// near LOGIN_GRACE_MS.
+    constexpr uint32 MAX_LOGINS_IN_FLIGHT = 32;
     /// Runtime roster growth: one batch of at most GROW_BATCH creations every GROW_INTERVAL_MS.
     constexpr uint32 GROW_INTERVAL_MS = 200;
     /// Growth creations in flight at once (each waits on the account allocation and the database commits).
@@ -694,7 +698,12 @@ void BotPoolMgr::StartPool()
         if (sBotQuestMgr->IsStepStopped(guid))
             continue;
 
-        if (sBotMgr->IsBotLoggedIn(guid) || AttemptLogin(entry))
+        if (sBotMgr->IsBotLoggedIn(guid))
+            ++started;
+        // The rest come up through the reconcile, a batch at a time.
+        else if (sBotMgr->CountBotLoginsInFlight() >= MAX_LOGINS_IN_FLIGHT)
+            break;
+        else if (AttemptLogin(entry))
             ++started;
     }
 
@@ -703,6 +712,36 @@ void BotPoolMgr::StartPool()
 
 void BotPoolMgr::Reconcile()
 {
+    // A pass logs bots in and out only while the world tick's login budget lasts (at least one each pass),
+    // and keeps the logins in flight under MAX_LOGINS_IN_FLIGHT; what it leaves runs on the next tick's pass.
+    bool acted = false;
+    bool deferred = false;
+    uint32 inFlight = sBotMgr->CountBotLoginsInFlight();
+    auto const mayLogout = [&]()
+    {
+        if (acted && !sBotMgr->LoginBudgetLeft())
+        {
+            deferred = true;
+            return false;
+        }
+        acted = true;
+        return true;
+    };
+    auto const mayLogin = [&]()
+    {
+        if (inFlight >= MAX_LOGINS_IN_FLIGHT)
+        {
+            deferred = true;
+            return false;
+        }
+        return mayLogout();
+    };
+    auto const login = [&](BotRosterEntry const& entry)
+    {
+        if (AttemptLogin(entry))
+            ++inFlight;
+    };
+
     // The roster disabled a bot that is still online: log it out. `.bots logout`
     // persists exactly this state, so the pool never fights an administrative
     // logout (or a bot parked after repeated login failures).
@@ -711,11 +750,14 @@ void BotPoolMgr::Reconcile()
         // A held bot is exempt: the Dungeon Finder fill drafts a parked character
         // for a real player's wait (`WakeMember`) and holds it until the wait
         // releases it, and dropping the hold is what parks it again here.
-        if (!entry.Enabled && !entry.Staged && !IsBotHeld(entry.Guid) && sBotMgr->IsBotLoggedIn(entry.Guid))
+        if (!entry.Enabled && !entry.Staged && !IsBotHeld(entry.Guid) && sBotMgr->IsBotLoggedIn(entry.Guid) && mayLogout())
         {
             sBotMgr->LogoutBot(entry.Guid, "roster_disabled", "framework");
         }
     }
+
+    if (deferred)
+        _reconcileTimer = 0;
 
     if (!_active)
         return;
@@ -737,8 +779,8 @@ void BotPoolMgr::Reconcile()
             if (entry.Enabled && !sBotMgr->IsBotLoggedIn(guid) && !sBotQuestMgr->IsStepStopped(guid))
             {
                 auto staged = _logins.find(guid);
-                if (staged == _logins.end() || (!staged->second.Pending && !staged->second.RetryIn))
-                    AttemptLogin(entry);
+                if ((staged == _logins.end() || (!staged->second.Pending && !staged->second.RetryIn)) && mayLogin())
+                    login(entry);
             }
             continue;
         }
@@ -781,7 +823,8 @@ void BotPoolMgr::Reconcile()
             if (itr != _logins.end() && (itr->second.Pending || itr->second.RetryIn))
                 continue;
 
-            AttemptLogin(entry);
+            if (mayLogin())
+                login(entry);
         }
         else if (sBotMgr->IsBotLoggedIn(guid))
         {
@@ -791,9 +834,14 @@ void BotPoolMgr::Reconcile()
             // first TargetOnline() rows keeps a slot a higher-guid pool bot would have had.
             if (sBotMgr->IsGmLoginHeld(guid))
                 continue;
-            sBotMgr->LogoutBot(guid, "over_max", "framework");
+            if (mayLogout())
+                sBotMgr->LogoutBot(guid, "over_max", "framework");
         }
     }
+
+    // A backlog is worked on every world tick until it is gone.
+    if (deferred)
+        _reconcileTimer = 0;
 }
 
 bool BotPoolMgr::AttemptLogin(BotRosterEntry const& entry)
