@@ -1,0 +1,5 @@
+side	slice	turned_in/h	turnin_bots	accepted/h	stuck/h	parked/h	failed_stop	failed_relog
+after	stacks	825	26	900	0	0	0	18
+
+side	slices	turned_in/h per slice	accepted/h per slice	stuck/h per slice	parked/h per slice
+after	1	825	900	0.0	0.0
