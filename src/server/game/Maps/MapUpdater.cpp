@@ -17,6 +17,7 @@
 
 #include "MapUpdater.h"
 #include "DatabaseEnv.h"
+#include "BotPerf.h"
 #include "Map.h"
 #include "Metric.h"
 
@@ -38,7 +39,11 @@ class MapUpdateRequest
         void call()
         {
             TC_METRIC_TIMER("map_update_time_diff", TC_METRIC_TAG("map_id", std::to_string(m_map.GetId())));
-            m_map.Update (m_diff);
+            {
+                int const kind = m_map.IsRaid() ? 2 : m_map.IsScenario() ? 3 : m_map.IsBattlegroundOrArena() ? 4 : m_map.IsDungeon() ? 1 : 0;
+                BotPerf::Scope const perf(m_map.GetId(), kind);
+                m_map.Update (m_diff);
+            }
             m_updater.update_finished();
         }
 };

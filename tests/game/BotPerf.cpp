@@ -116,3 +116,23 @@ TEST_CASE("BotPerf line format", "[botperf]")
         "BOTPERF quest_update_bot bots=150 window_s=60 calls=4 acted=2 total_us=8 mean_us=2.000 "
         "p50_us=4 p95_us=5 p99_us=5 max_us=5 core_pct=0.0000");
 }
+
+TEST_CASE("BotPerf per-map timers", "[botperf]")
+{
+    MapSlotTable table;
+    CHECK(table.Slot(0) == 0);
+    CHECK(table.Slot(1) == 1);
+    CHECK(table.Slot(0) == 0);               // a claimed id keeps its slot
+    for (uint32_t id = 100; id < 100 + MAP_SLOTS - 2; ++id)
+        table.Slot(id);
+    CHECK(table.Slot(9999) == MAP_SLOTS);    // table full: the caller uses MapUpdateOther
+    CHECK(table.Slot(1) == 1);
+
+    // Instance kinds pool whatever the map id.
+    CHECK(&MapTimer(33, 1) == &MapTimer(34, 1));
+    CHECK(&MapTimer(33, 1) == &g_timers[static_cast<std::size_t>(Id::MapUpdateDungeon)]);
+    CHECK(&MapTimer(1, 2) == &g_timers[static_cast<std::size_t>(Id::MapUpdateRaid)]);
+    CHECK(&MapTimer(1, 3) == &g_timers[static_cast<std::size_t>(Id::MapUpdateScenario)]);
+    CHECK(&MapTimer(1, 4) == &g_timers[static_cast<std::size_t>(Id::MapUpdateBattleground)]);
+    CHECK(std::string(Name(Id::WorldTick)) == "world_tick");
+}

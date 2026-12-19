@@ -179,6 +179,15 @@ namespace BotPerf
         QuestStepCreatureFloor, // BotGuideMgr::PreferStepCreatureFloor, one call; acted = it filled the step's spawn list
         QuestRouteLookup,       // BotGuideMgr::LoadRoute, one call (the cache hit included)
         QuestGossipReenter,     // BotQuestMgr::ReenterQuestGossip's spawn pick, one call
+        WorldTick,              // World::Update, whole body (world thread): the p95 of the world update time
+        WorldBeforeMaps,        // World::Update from its entry to sMapMgr->Update: timers, BotMgr::Update, sessions, auctions (world thread)
+        WorldMaps,              // sMapMgr->Update: the world thread's wait on the map updater
+        WorldAfterMaps,         // World::Update after sMapMgr->Update to its end: terrain, battlegrounds, groups, LFG, callbacks, CLI, scripts
+        MapUpdateDungeon,       // Map::Update of one dungeon instance map (map worker threads), all dungeon instances pooled
+        MapUpdateRaid,          // Map::Update of one raid instance map, pooled
+        MapUpdateScenario,      // Map::Update of one scenario map, pooled
+        MapUpdateBattleground,  // Map::Update of one battleground or arena map, pooled
+        MapUpdateOther,         // Map::Update of an open-world map that found no free MapSlots entry
         COUNT
     };
 
@@ -189,6 +198,11 @@ namespace BotPerf
     constexpr uint64_t TOP_US = 1ull << 20;
 
     char const* Name(Id id);
+
+    /// Open-world maps' Map::Update timers, one per map id, in a fixed table: a slot is claimed by the
+    /// first map id that asks and keeps it for the process. A map id past MAP_SLOTS records into
+    /// Id::MapUpdateOther. Output names are `map_update_<mapid>`.
+    constexpr std::size_t MAP_SLOTS = 24;
 
     struct Snapshot
     {
@@ -256,6 +270,53 @@ namespace BotPerf
     inline std::atomic<bool> g_enabled{false};
     inline std::array<Timer, TIMER_COUNT> g_timers{};
 
+    constexpr uint32_t NO_MAP = 0xFFFFFFFFu;
+
+    /// The claimed-slot table behind the per-map timers. `Slot` returns the slot index of `mapId`
+    /// (claiming a free one on first use), or MAP_SLOTS when the table is full.
+    struct MapSlotTable
+    {
+        std::array<std::atomic<uint32_t>, MAP_SLOTS> Ids;
+        std::array<Timer, MAP_SLOTS> Timers{};
+
+        MapSlotTable()
+        {
+            for (auto& id : Ids)
+                id.store(NO_MAP, std::memory_order_relaxed);
+        }
+
+        std::size_t Slot(uint32_t mapId)
+        {
+            for (std::size_t i = 0; i < MAP_SLOTS; ++i)
+            {
+                uint32_t cur = Ids[i].load(std::memory_order_relaxed);
+                if (cur == NO_MAP && Ids[i].compare_exchange_strong(cur, mapId, std::memory_order_relaxed))
+                    return i;
+                if (cur == mapId)
+                    return i;
+            }
+            return MAP_SLOTS;
+        }
+    };
+
+    inline MapSlotTable g_mapSlots;
+
+    /// The timer of one Map::Update: a pooled instance-kind timer for `kind` (0 open world, 1 dungeon,
+    /// 2 raid, 3 scenario, 4 battleground or arena), else the open-world map's slot, else MapUpdateOther.
+    inline Timer& MapTimer(uint32_t mapId, int kind)
+    {
+        switch (kind)
+        {
+            case 1: return g_timers[static_cast<std::size_t>(Id::MapUpdateDungeon)];
+            case 2: return g_timers[static_cast<std::size_t>(Id::MapUpdateRaid)];
+            case 3: return g_timers[static_cast<std::size_t>(Id::MapUpdateScenario)];
+            case 4: return g_timers[static_cast<std::size_t>(Id::MapUpdateBattleground)];
+            default: break;
+        }
+        std::size_t const slot = g_mapSlots.Slot(mapId);
+        return slot < MAP_SLOTS ? g_mapSlots.Timers[slot] : g_timers[static_cast<std::size_t>(Id::MapUpdateOther)];
+    }
+
     inline bool IsEnabled() { return g_enabled.load(std::memory_order_relaxed); }
 
     /// RAII span. Disabled: one relaxed load, nothing else. A scope opened while disabled stays inert
@@ -268,6 +329,16 @@ namespace BotPerf
             if (IsEnabled())
             {
                 _timer = &g_timers[static_cast<std::size_t>(id)];
+                _start = std::chrono::steady_clock::now();
+            }
+        }
+
+        /// A span on a map timer: the lookup runs only while enabled.
+        Scope(uint32_t mapId, int kind)
+        {
+            if (IsEnabled())
+            {
+                _timer = &MapTimer(mapId, kind);
                 _start = std::chrono::steady_clock::now();
             }
         }

@@ -37,6 +37,7 @@
 #include "BattlenetRpcErrorCodes.h"
 #include "BlackMarketMgr.h"
 #include "BotMgr.h"
+#include "BotPerf.h"
 #include "CalendarMgr.h"
 #include "ChannelMgr.h"
 #include "CharacterCache.h"
@@ -2188,6 +2189,8 @@ void World::LoadAutobroadcasts()
 void World::Update(uint32 diff)
 {
     TC_METRIC_TIMER("world_update_time_total");
+    BotPerf::Scope const perfTick(BotPerf::Id::WorldTick);
+    BotPerf::Scope perfBefore(BotPerf::Id::WorldBeforeMaps);
     ///- Update the game time and check for shutdown time
     _UpdateGameTime();
     time_t currentGameTime = GameTime::GetGameTime();
@@ -2373,8 +2376,11 @@ void World::Update(uint32 diff)
     ///- Update objects when the timer has passed (maps, transport, creatures, ...)
     {
         TC_METRIC_TIMER("world_update_time", TC_METRIC_TAG("type", "Update maps"));
+        perfBefore.Stop();
+        BotPerf::Scope const perfMaps(BotPerf::Id::WorldMaps);
         sMapMgr->Update(diff);
     }
+    BotPerf::Scope const perfAfter(BotPerf::Id::WorldAfterMaps);
 
     {
         TC_METRIC_TIMER("world_update_time", TC_METRIC_TAG("type", "Terrain data cleanup"));

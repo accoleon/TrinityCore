@@ -49,6 +49,8 @@ namespace
     {
         for (Timer& t : g_timers)
             t.Take();
+        for (Timer& t : g_mapSlots.Timers)
+            t.Take();
     }
 }
 
@@ -178,6 +180,15 @@ char const* Name(Id id)
         case Id::QuestStepCreatureFloor: return "quest_step_creature_floor";
         case Id::QuestRouteLookup:       return "quest_route_lookup";
         case Id::QuestGossipReenter:     return "quest_gossip_reenter";
+        case Id::WorldTick:              return "world_tick";
+        case Id::WorldBeforeMaps:        return "world_before_maps";
+        case Id::WorldMaps:              return "world_maps";
+        case Id::WorldAfterMaps:         return "world_after_maps";
+        case Id::MapUpdateDungeon:       return "map_update_dungeon";
+        case Id::MapUpdateRaid:          return "map_update_raid";
+        case Id::MapUpdateScenario:      return "map_update_scenario";
+        case Id::MapUpdateBattleground:  return "map_update_battleground";
+        case Id::MapUpdateOther:         return "map_update_other";
         case Id::COUNT:                 break;
     }
     return "unknown";
@@ -308,6 +319,16 @@ void Update(uint32_t onlineBots)
             continue;
         lines.push_back(FormatLine(Name(static_cast<Id>(i)), onlineBots, window, elapsedS, snap));
         EmitWindow(Name(static_cast<Id>(i)), onlineBots, window, elapsedS, snap);
+    }
+
+    for (std::size_t i = 0; i < MAP_SLOTS; ++i)
+    {
+        Snapshot const snap = g_mapSlots.Timers[i].Take();
+        if (!snap.Calls)
+            continue;
+        std::string const name = Trinity::StringFormat("map_update_{}", g_mapSlots.Ids[i].load(std::memory_order_relaxed));
+        lines.push_back(FormatLine(name.c_str(), onlineBots, window, elapsedS, snap));
+        EmitWindow(name.c_str(), onlineBots, window, elapsedS, snap);
     }
 
     std::lock_guard<std::mutex> lock(s_lastMutex);
