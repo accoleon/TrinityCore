@@ -186,12 +186,13 @@ bool BotDungeonMgr::IsDrivingRun(Player* bot) const
     if (!map || !sLFGMgr->inLfgDungeonMap(bot->GetGUID(), map->GetId(), map->GetDifficultyID()))
         return false;
 
-    if (sLFGMgr->GetState(bot->GetGUID()) == lfg::LFG_STATE_DUNGEON)
+    lfg::LfgState const state = sLFGMgr->GetState(bot->GetGUID());
+    if (state == lfg::LFG_STATE_DUNGEON)
         return true;
 
     // A driven all-bot run that re-queues for its missing roles (`BotLfgMgr::RefillShortDungeonRuns`) is in
     // role check / queue / proposal while it stays in its dungeon: it keeps going, the finder only adds members.
-    if (IsRefillState(group, uint8(sLFGMgr->GetState(bot->GetGUID()))))
+    if (IsRefillState(group, uint8(state)))
         return true;
 
     // `FINISHED_DUNGEON` is the *ending phase* (`Run::Ending`): the finder flips
@@ -200,7 +201,7 @@ bool BotDungeonMgr::IsDrivingRun(Player* bot) const
     // out. Standing down on that state is exactly what lost the kill that ended
     // the dungeon, its loot and the departure. A group this process never drove is
     // not entered here - a run always starts in the `dungeon` state.
-    if (sLFGMgr->GetState(bot->GetGUID()) != lfg::LFG_STATE_FINISHED_DUNGEON)
+    if (state != lfg::LFG_STATE_FINISHED_DUNGEON)
         return false;
 
     // ... but only for the all-bot parties this process drives: a run a human is
