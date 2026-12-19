@@ -2924,6 +2924,7 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         bool IsVisibleGloballyFor(Player const* player) const;
 
         void SendInitialVisiblePackets(WorldObject* target) const;
+        void SendMeleeAttackStartToViewer(Unit const* attacker) const;
         void OnPhaseChange() override;
         void UpdateObjectVisibility(bool forced = true) override;
         void UpdateVisibilityForPlayer();

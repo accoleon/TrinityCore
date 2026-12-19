@@ -26202,7 +26202,7 @@ void Player::SendInitialVisiblePackets(WorldObject* target) const
         if (targetUnit->IsAlive())
         {
             if (targetUnit->HasUnitState(UNIT_STATE_MELEE_ATTACKING) && targetUnit->GetVictim())
-                targetUnit->SendMeleeAttackStart(targetUnit->GetVictim());
+                SendMeleeAttackStartToViewer(targetUnit);
         }
 
         if (Vignettes::VignetteData const* vignette = targetUnit->GetVignette())
@@ -26213,6 +26213,50 @@ void Player::SendInitialVisiblePackets(WorldObject* target) const
         if (Vignettes::VignetteData const* vignette = targetGo->GetVignette())
             sendVignette(*vignette, this);
     }
+}
+
+namespace
+{
+    struct ViewerOnlyPacketSender
+    {
+        Player const* Viewer;
+        WorldPacket const* Packet;
+
+        void operator()(Player const* player) const
+        {
+            if (player == Viewer)
+                player->SendDirectMessage(Packet);
+        }
+    };
+}
+
+// The attacker's AttackStart for a viewer that just started seeing it, delivered to this viewer exactly as
+// Unit::SendMeleeAttackStart's SendMessageToSet delivers it; the other players in range had it when the attack started.
+void Player::SendMeleeAttackStartToViewer(Unit const* attacker) const
+{
+    if (!attacker->IsPlayer() && !attacker->IsInWorld())
+        return;
+
+    WorldPackets::Combat::AttackStart attackStart;
+    attackStart.Attacker = attacker->GetGUID();
+    attackStart.Victim = attacker->GetVictim()->GetGUID();
+    WorldPacket const* packet = attackStart.Write();
+
+    float const dist = attacker->GetVisibilityRange();
+    if (m_seer == this)
+    {
+        // MessageDistDeliverer reaches a player that is its own viewpoint once: same phase, within the 2D range, the
+        // source at its client
+        if (attacker != this && InSamePhase(attacker->GetPhaseShift()) && GetExactDist2dSq(attacker) <= dist * dist
+            && HaveAtClient(attacker))
+            SendDirectMessage(packet);
+        return;
+    }
+
+    // another viewpoint (shared vision, a vehicle, far sight): the full delivery walk, sending to this viewer only
+    ViewerOnlyPacketSender sender{ this, packet };
+    Trinity::MessageDistDeliverer<ViewerOnlyPacketSender> notifier(attacker, sender, dist);
+    Cell::VisitWorldObjects(attacker, notifier, dist);
 }
 
 template<class T>
