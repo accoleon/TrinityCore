@@ -256,6 +256,7 @@ void Group::LoadMemberFromDB(ObjectGuid::LowType guidLow, uint8 memberFlags, uin
     {
         CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_DEL_GROUP_MEMBER);
         stmt->setUInt64(0, guidLow);
+        stmt->setUInt32(1, m_dbStoreId);
         CharacterDatabase.Execute(stmt);
         return;
     }
@@ -604,6 +605,7 @@ bool Group::RemoveMember(ObjectGuid guid, RemoveMethod method /*= GROUP_REMOVEME
         {
             CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_DEL_GROUP_MEMBER);
             stmt->setUInt64(0, guid.GetCounter());
+            stmt->setUInt32(1, m_dbStoreId);
             CharacterDatabase.Execute(stmt);
             DelinkMember(guid);
         }
