@@ -65,6 +65,8 @@ namespace BotOrderChat
         uint8 Priority = 5;             // 1 first .. 9 last: the items a full line leaves out first are the highest
         uint32 NotedMs = 0;
         uint32 ExpireMs = 0;            // not posted after this (0: the item's moment does not pass)
+        bool Notice = false;            // an announcement of the run (no order): `OrderId` and `Kind` mean nothing
+        bool Latest = false;            // a notice that states the label's current state: it replaces the label's pending notices
     };
 
     /// One line to post.
@@ -75,6 +77,7 @@ namespace BotOrderChat
         std::vector<uint64> Orders;     // the orders the line names
         std::vector<BotOrder::OrderKind> Kinds;
         uint32 Dropped = 0;             // items left out of the line for its length
+        uint32 Notices = 0;             // the announcements the line names (they carry no order)
     };
 
     /// The text of one line from \a items of one label (in noted order), at most \a maxBytes bytes; \a used gets the items
@@ -88,7 +91,8 @@ namespace BotOrderChat
     class View
     {
     public:
-        /// Queues \a item; a pending item of the same order is replaced.
+        /// Queues \a item; a pending item of the same order is replaced, and a notice identical to a pending one is not
+        /// queued twice.
         void Note(Item item, uint32 nowMs);
         /// Drops the pending item of \a orderId (its order closed before its line was posted).
         void Forget(uint64 orderId);

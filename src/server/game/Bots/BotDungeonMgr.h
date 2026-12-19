@@ -883,6 +883,9 @@ private:
         /// pull count it was spent for (a spent hold does not hold again until the next pull opens).
         uint32 HealerHoldSinceMs = 0;
         uint32 HealerHoldSpentPull = std::numeric_limits<uint32>::max();
+        /// The pull number the `Waiting:` held line was announced for, and whether its ready/pulling-anyway end was.
+        uint32 HealerAnnouncedPull = std::numeric_limits<uint32>::max();
+        bool HealerAnnounceEnded = false;
         /// A wipe closed with the pulled pack still committed: the puller's re-open on it waits (bounded) for the
         /// healers like a fresh pull does, once.
         bool HealerHoldReopen = false;
@@ -1944,6 +1947,9 @@ private:
     /// parenthetical). \a what is that reason: the call and the distance behind
     /// it, or the give-up.
     void LeashChat(Group* group, Player* speaker, std::string const& what, std::string const& text);
+    /// Notes a run announcement ("Table", "Waiting", "Pull", "Wipe") with the instance controller, whose leader posts it
+    /// through the chat view (same limits, human gate and `Group.controller.chat` row as an order line).
+    void Announce(Run const& run, char const* label, std::string text, uint8 priority, bool latest = false) const;
 
     /// The human leash's *case* is one question in two shapes - she is beyond the
     /// leash, or she landed and has not moved yet - so the

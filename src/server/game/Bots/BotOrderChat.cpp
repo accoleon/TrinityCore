@@ -112,18 +112,28 @@ namespace BotOrderChat
     void View::Note(Item item, uint32 nowMs)
     {
         item.NotedMs = nowMs;
+        if (item.Notice && item.Latest)
+            std::erase_if(_pending, [&item](Item const& pending) { return pending.Notice && pending.Label == item.Label; });
         for (Item& pending : _pending)
-            if (item.OrderId && pending.OrderId == item.OrderId)
+        {
+            if (item.Notice)
+            {
+                if (pending.Notice && pending.Label == item.Label && pending.Who == item.Who && pending.Joiner == item.Joiner
+                    && pending.Topic == item.Topic)
+                    return;
+            }
+            else if (item.OrderId && !pending.Notice && pending.OrderId == item.OrderId)
             {
                 pending = std::move(item);
                 return;
             }
+        }
         _pending.push_back(std::move(item));
     }
 
     void View::Forget(uint64 orderId)
     {
-        std::erase_if(_pending, [orderId](Item const& item) { return item.OrderId == orderId; });
+        std::erase_if(_pending, [orderId](Item const& item) { return !item.Notice && item.OrderId == orderId; });
     }
 
     std::vector<Line> View::Flush(uint32 nowMs, Config const& config)
@@ -171,8 +181,10 @@ namespace BotOrderChat
             Line line;
             line.Label = label;
             line.Text = Compose(label, items, config.MaxBytes, &used, &line.Dropped);
+            // An announcement is noted once per occurrence by its caller: the repeat limit holds order lines only.
+            bool const onlyNotices = std::all_of(used.begin(), used.end(), [](Item const& item) { return item.Notice; });
             auto const lastText = _labelText.find(label);
-            if (lastText != _labelText.end() && lastText->second.first == line.Text
+            if (!onlyNotices && lastText != _labelText.end() && lastText->second.first == line.Text
                 && BotOrder::Diff(nowMs, lastText->second.second) < int64(config.RepeatMs))
             {
                 ++_repeats;
@@ -180,6 +192,11 @@ namespace BotOrderChat
             }
             for (Item const& item : used)
             {
+                if (item.Notice)
+                {
+                    ++line.Notices;
+                    continue;
+                }
                 line.Orders.push_back(item.OrderId);
                 if (std::find(line.Kinds.begin(), line.Kinds.end(), item.Kind) == line.Kinds.end())
                     line.Kinds.push_back(item.Kind);

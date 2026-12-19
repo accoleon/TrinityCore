@@ -1022,6 +1022,9 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
                 ++healersNotReady;
         }
     char const* const healerGate = partyInCombat ? "in_combat" : run.HealerHoldSpentPull + 1 == run.Pulls ? "gave_up" : "ready";
+    // The boss pull after a countdown was announced when the countdown began.
+    if (run.PrePullDone != target->GetGUID())
+        Announce(run, "Pull", bot->GetName() + " pulls the next pack", 2);
     RunRow("pull", "pull", bot, run.Group, run.InstanceId).Str("result", "pulling").Str("picker", picker).UInt("entry", target->GetEntry())
         .Str("name", target->GetName()).UInt("pack", run.Pack.size()).UInt("linked", run.PackLinked)
         .UInt("linked_puller_pool", run.PackLinkedPuller).UInt("pull_n", run.Pulls)

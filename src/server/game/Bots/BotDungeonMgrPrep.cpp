@@ -132,6 +132,7 @@ bool BotDungeonMgr::UpdateConjure(Player* bot, Run& run, uint32 now, bool moveme
 
             RunRow("run", "conjure", placer, run.Group, run.InstanceId).Str("result", "placed").Str("object", object.Name)
                 .UInt("go", object.GoEntry).UInt("item", object.Item).Emit();
+            Announce(run, "Table", placed.PlacerName + " placed " + object.Name, 4);
         }
     }
 
@@ -448,6 +449,7 @@ bool BotDungeonMgr::HealerReadyHolds(Player* bot, Run& run, uint32 now, bool mov
     // A raid's healers cover one another: the raid waits only while most of them are not ready, a party for each.
     if (group->isRaidGroup() && waiting.size() * 2 <= healers)
         waiting.clear();
+    std::size_t const lowMana = waiting.size();
 
     // The raid buffs (Power Word: Fortitude, Arcane Intellect, Battle Shout, Mark of the Wild, Skyfury; Blessing of
     // the Bronze lands a different aura on each class, so it is not read here): a member lacking one that a bot in the group can cast holds the pull until it is recast, as after
@@ -491,6 +493,11 @@ bool BotDungeonMgr::HealerReadyHolds(Player* bot, Run& run, uint32 now, bool mov
         {
             RunRow("pull", "healer_hold", bot, run.Group, run.InstanceId).Str("result", "ready").UInt("pull_n", run.Pulls)
                 .Real("seconds", getMSTimeDiff(run.HealerHoldSinceMs, now) / 1000.0).Emit();
+            if (run.HealerAnnouncedPull == run.Pulls && !run.HealerAnnounceEnded)
+            {
+                Announce(run, "Waiting", "ready", 3, true);
+                run.HealerAnnounceEnded = true;
+            }
             run.HealerHoldSinceMs = 0;
         }
         return false;
@@ -498,6 +505,28 @@ bool BotDungeonMgr::HealerReadyHolds(Player* bot, Run& run, uint32 now, bool mov
 
     if (!run.HealerHoldSinceMs)
     {
+        std::string drinking;
+        for (std::size_t i = 0; i < waiting.size() && i < 3; ++i)
+        {
+            // A healer past its `ready` row is waited on for whichever of mana and health is lower.
+            Player* const member = waiting[i];
+            float const mana = member->GetPowerPct(POWER_MANA);
+            float const health = member->GetHealthPct();
+            if (i >= lowMana)
+                drinking += Trinity::StringFormat("{}{} needs a buff", i ? ", " : "", member->GetName());
+            else if (mana <= health)
+                drinking += Trinity::StringFormat("{}{} low on mana ({:.0f}%)", i ? ", " : "", member->GetName(), mana);
+            else
+                drinking += Trinity::StringFormat("{}{} low on health ({:.0f}%)", i ? ", " : "", member->GetName(), health);
+        }
+        if (waiting.size() > 3)
+            drinking += Trinity::StringFormat(" (+{} more)", waiting.size() - 3);
+        if (run.HealerAnnouncedPull != run.Pulls)
+        {
+            Announce(run, "Waiting", std::move(drinking), 3, true);
+            run.HealerAnnouncedPull = run.Pulls;
+            run.HealerAnnounceEnded = false;
+        }
         run.HealerHoldSinceMs = now ? now : 1;
         RunRow("pull", "healer_hold", bot, run.Group, run.InstanceId).Str("result", "held").UInt("pull_n", run.Pulls)
             .UInt("healers", waiting.size()).Str("waiting", describe()).Emit();
@@ -512,6 +541,11 @@ bool BotDungeonMgr::HealerReadyHolds(Player* bot, Run& run, uint32 now, bool mov
 
     RunRow("pull", "healer_hold", bot, run.Group, run.InstanceId).Str("result", "gave_up").UInt("pull_n", run.Pulls)
         .UInt("seconds", BOT_DUNGEON_HEALER_HOLD_MS / 1000).Str("waiting", describe()).Emit();
+    if (run.HealerAnnouncedPull == run.Pulls && !run.HealerAnnounceEnded)
+    {
+        Announce(run, "Waiting", "pulling anyway", 3, true);
+        run.HealerAnnounceEnded = true;
+    }
     run.HealerHoldSinceMs = 0;
     run.HealerHoldSpentPull = run.Pulls;
     return false;
@@ -598,6 +632,7 @@ bool BotDungeonMgr::PrePullHolds(Player* bot, Run& run, Creature* boss, uint32 n
         RunRow("pull", "prepull", bot, run.Group, run.InstanceId).Str("result", "started").UInt("entry", boss->GetEntry())
             .Str("name", boss->GetName()).Str("guid", boss->GetGUID().ToString()).UInt("countdown_s", BOT_DUNGEON_PREPULL_COUNTDOWN_S)
             .UInt("land_ms", run.PrePullLandMs - run.PrePullStartMs).Real("walk_yd", walkYd).UInt("members", members).Emit();
+        Announce(run, "Pull", Trinity::StringFormat("{} pulls {} in {}", bot->GetName(), boss->GetName(), BOT_DUNGEON_PREPULL_COUNTDOWN_S), 2);
         TC_LOG_INFO("bots", "Bot '{}' pre-pull: countdown {} s on {} '{}' ({} members), openers land {} ms after it starts",
             bot->GetName(), BOT_DUNGEON_PREPULL_COUNTDOWN_S, boss->GetEntry(), boss->GetName(), members,
             run.PrePullLandMs - run.PrePullStartMs);

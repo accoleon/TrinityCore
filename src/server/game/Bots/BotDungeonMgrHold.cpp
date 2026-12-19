@@ -1173,6 +1173,12 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::LeaveOnHumanLeash(Player* bot, R
     return PartyHoldDecision::Left;
 }
 
+void BotDungeonMgr::Announce(Run const& run, char const* label, std::string text, uint8 priority, bool latest) const
+{
+    if (std::shared_ptr<BotInstanceController> const controller = sBotMgr->GetInstanceRegistry().FindForGroup(run.Group))
+        controller->NoteAnnouncement(run.Group, label, std::move(text), priority, latest);
+}
+
 void BotDungeonMgr::LeashChat(Group* group, Player* speaker, std::string const& what, std::string const& text)
 {
     if (!group || !speaker || !speaker->GetSession() || text.empty())

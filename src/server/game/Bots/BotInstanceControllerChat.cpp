@@ -41,6 +41,8 @@ namespace
     constexpr uint32 BOT_CHAT_CHECK_MS = 1000;
     /// How long an item whose order carries no deadline of its own waits for its line.
     constexpr uint32 BOT_CHAT_ITEM_MS = 4000;
+    /// How long an announcement waits for its line.
+    constexpr uint32 BOT_CHAT_NOTICE_MS = 8000;
 
     std::string SpellName(uint32 spell)
     {
@@ -317,6 +319,21 @@ std::optional<BotOrderChat::Item> BotInstanceController::Describe(BotOrder::Chan
     return item;
 }
 
+void BotInstanceController::NoteAnnouncement(ObjectGuid group, std::string label, std::string text, uint8 priority, bool latest)
+{
+    Lock const lock(*this);
+    if (!lock.Owns() || !_chatEnabled || _chatNotices.size() >= 64)
+        return;
+    BotOrderChat::Item item;
+    item.Label = std::move(label);
+    item.Who = std::move(text);
+    item.Priority = priority;
+    item.Notice = true;
+    item.Latest = latest;
+    item.ExpireMs = getMSTime() + BOT_CHAT_NOTICE_MS;
+    _chatNotices.emplace_back(group, std::move(item));
+}
+
 void BotInstanceController::RefreshLeaders(InstanceMap* map)
 {
     bool human = false;
@@ -403,6 +420,8 @@ void BotInstanceController::UpdateChat(InstanceMap* map, uint32 now)
     if (!_chatHuman)
     {
         _chatInbox.clear();
+        // An announcement waits for a human only until its moment passes.
+        std::erase_if(_chatNotices, [now](auto const& entry) { return BotOrder::After(now, entry.second.ExpireMs); });
         for (auto& [group, party] : _chatParties)
             party.View.Clear();
         return;
@@ -422,6 +441,17 @@ void BotInstanceController::UpdateChat(InstanceMap* map, uint32 now)
         }
         else if (change.State != BotOrder::OrderState::Issued)
             party->second.View.Forget(change.Id);
+    }
+
+    std::vector<std::pair<ObjectGuid, BotOrderChat::Item>> notices;
+    notices.swap(_chatNotices);
+    for (auto& [group, item] : notices)
+    {
+        auto const party = _chatParties.find(group);
+        if (party == _chatParties.end() || party->second.Humans.empty())
+            continue;
+        party->second.View.Note(std::move(item), now);
+        ++party->second.Noted;
     }
 
     for (auto& [groupGuid, party] : _chatParties)
@@ -446,9 +476,11 @@ void BotInstanceController::UpdateChat(InstanceMap* map, uint32 now)
                 orders += (orders.empty() ? "" : ",") + std::to_string(id);
             for (BotOrder::OrderKind const kind : line.Kinds)
                 kinds += std::string(kinds.empty() ? "" : ",") + BotOrder::KindName(kind);
+            if (line.Notices)
+                kinds += std::string(kinds.empty() ? "" : ",") + "notice";
             BotEvent("Group", "controller", "chat").Bot(leader).By("framework").UInt("party", groupGuid.GetCounter())
                 .Str("leader", party.LeaderName).Str("label", line.Label).Str("text", line.Text).Str("orders", orders)
-                .Str("kinds", kinds).UInt("dropped", line.Dropped).UInt("bytes", line.Text.size())
+                .Str("kinds", kinds).UInt("notices", line.Notices).UInt("dropped", line.Dropped).UInt("bytes", line.Text.size())
                 .Str("channel", group->isRaidGroup() ? "raid" : "party").UInt("humans", party.Humans.size())
                 .UInt("posted", party.Posted).UInt("repeats", party.View.Repeats()).UInt("expired", party.View.Expired()).Emit();
         }

@@ -470,6 +470,10 @@ public:
     };
     /// The chat party of \a group, or null (no run here, or not checked yet).
     ChatParty const* FindChatParty(ObjectGuid group) const;
+    /// Notes an announcement of \a group's run (not an order) for its leader to post: \a label heads the line and \a text
+    /// follows it ("Pull", "Vorgufen pulls the next pack"). \a latest: the text states the label's current state and replaces its pending announcements ("Wipe: ready" over
+    /// "Wipe: recovering"). Posted only while a human is in the group; one that waits for a human expires.
+    void NoteAnnouncement(ObjectGuid group, std::string label, std::string text, uint8 priority, bool latest);
     /// Whether a human is a member of a run's group on this instance (the chat view is on).
     bool HumanPresent() const { return _chatHuman; }
 
@@ -517,6 +521,7 @@ private:
     // a human is present), the throttle's limits and the next leader check.
     std::map<ObjectGuid, ChatParty> _chatParties;   // bot-state: kept _mutex group-keyed chat view, dropped when its run ends
     std::vector<BotOrder::Change> _chatInbox;
+    std::vector<std::pair<ObjectGuid, BotOrderChat::Item>> _chatNotices;   // announcements waiting for the next tick
     BotOrderChat::Config _chatConfig;
     bool _chatEnabled = true;
     bool _chatHuman = false;

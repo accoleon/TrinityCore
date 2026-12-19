@@ -1,0 +1,2 @@
+cd /home/accoleon/wowmidnight/stacks/active/$1/logs/worldserver
+sqlite3 -readonly bots-events.sqlite "select substr(json_extract(payload,'\$.group'),-3)||' '||feature||'.'||type||' '||coalesce(json_extract(payload,'\$.result'),''), count(*) from event where run_id=(select max(run_id) from event) and ((feature='pull' and type in ('pull','healer_hold','prepull','kill')) or (feature='wipe')) group by 1; select 'chat '||json_extract(payload,'\$.label'),count(*) from event where run_id=(select max(run_id) from event) and feature='controller' and type='chat' group by 1"

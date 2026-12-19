@@ -132,6 +132,7 @@ bool BotDungeonMgr::UpdateWipe(Player* bot, Run& run, uint32 now, bool movementO
         RunRow("wipe", "wipe", bot, run.Group, run.InstanceId).Str("result", "detected").UInt("dead", run.DeadOnMap)
             .UInt("members", members).UInt("window_deaths", windowDeaths).Int("window_s", wipeWindowSeconds)
             .Bool("encounter", encounter).UInt("wipe_n", run.WipeRecoveries).Emit();
+        Announce(run, "Wipe", "recovering, run back and rebuff", 1, true);
     }
 
     // The guide's give-up clocks are wall-clock and know nothing about a retreat:
@@ -165,6 +166,7 @@ bool BotDungeonMgr::UpdateWipe(Player* bot, Run& run, uint32 now, bool movementO
         RunRow("wipe", "recover", bot, run.Group, run.InstanceId).Str("result", "regrouped")
             .Real("seconds", run.WipeSinceMs ? getMSTimeDiff(run.WipeSinceMs, now) / 1000.0 : 0.0).Real("radius", radius)
             .UInt("wipe_n", run.WipeRecoveries).Emit();
+        Announce(run, "Wipe", "ready", 1, true);
 
         run.Wipe = false;
         run.WipeShape = -1;
