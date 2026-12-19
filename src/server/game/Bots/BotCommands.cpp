@@ -4461,9 +4461,21 @@ public:
         std::string list;
         for (InstanceLock const* lock : reset)
             list += Trinity::StringFormat(" map {} difficulty {} instance {};", lock->GetMapId(), uint32(lock->GetDifficultyId()), lock->GetInstanceId());
+        // A lock in use belongs to an instance still loaded. An empty one is expired now (its unload follows on the map's
+        // next update), so the next `.bots unbind` resets the lock.
         std::string keptList;
         for (InstanceLock const* lock : kept)
-            keptList += Trinity::StringFormat(" map {} difficulty {} instance {};", lock->GetMapId(), uint32(lock->GetDifficultyId()), lock->GetInstanceId());
+        {
+            std::string state = "players inside";
+            if (InstanceMap* instance = sMapMgr->FindMap(lock->GetMapId(), lock->GetInstanceId()) ? sMapMgr->FindMap(lock->GetMapId(), lock->GetInstanceId())->ToInstanceMap() : nullptr)
+            {
+                if (!instance->HavePlayers())
+                    state = instance->Reset(InstanceResetMethod::Expire) == InstanceResetResult::Success ? "empty, expired: unbind again" : "empty, reset refused";
+            }
+            else
+                state = "not loaded";
+            keptList += Trinity::StringFormat(" map {} difficulty {} instance {} ({});", lock->GetMapId(), uint32(lock->GetDifficultyId()), lock->GetInstanceId(), state);
+        }
         handler->SendSysMessage(Trinity::StringFormat("Bot '{}' {}; unbound {} lock(s):{} kept {}:{}", bot->GetName(), resetNote, reset.size(), list, kept.size(), keptList));
         return true;
     }
