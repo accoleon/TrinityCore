@@ -137,6 +137,8 @@ public:
         int32 Min = 0; // Bot.AutoLogin.Min
         std::string Races; // Bot.AutoLogin.Races
         std::vector<uint8> RaceIds; // Bot.AutoLogin.Races, parsed: the race ids in order, a repeated id kept (it weights the race)
+        std::string Classes; // Bot.AutoLogin.Classes
+        std::vector<uint8> ClassIds; // Bot.AutoLogin.Classes, parsed: the class ids listed (same parsing as RaceIds)
     } AutoLogin;
     struct
     {

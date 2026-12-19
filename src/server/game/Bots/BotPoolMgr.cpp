@@ -362,6 +362,7 @@ struct BotPoolMgr::GrowingBot
     std::shared_ptr<BotAccountTicket> Account;
     BotCharacterCreation Creation;
     std::string Name;
+    uint8 NameRace = 0;   // the race whose NameGen pool gave the name
     uint8 Race = 0;
     uint8 Class = 0;
     uint8 Gender = 0;
@@ -410,7 +411,7 @@ void BotPoolMgr::AdvanceGrowth()
                 RegisterBot(bot.Creation.Guid, bot.Creation.GameAccountId);
                 BotEvent("Pool", "roster", "created").Guid(bot.Creation.Guid).By("framework").Str("name", bot.Name)
                     .Str("account", bot.Creation.GameAccountName).UInt("race", bot.Race).UInt("class", bot.Class)
-                    .UInt("gender", bot.Gender).UInt("ms", getMSTimeDiff(bot.StartMs, getMSTime())).Str("source", "grow").Emit();
+                    .UInt("gender", bot.Gender).UInt("name_race", bot.NameRace).UInt("ms", getMSTimeDiff(bot.StartMs, getMSTime())).Str("source", "grow").Emit();
             }
         }
 
@@ -494,17 +495,24 @@ void BotPoolMgr::EnsureMinimumRoster(uint32 budget)
     {
         std::vector<std::pair<uint8, uint8>> const pairs = AlliancePairs();
         std::vector<uint8> const& wanted = sBotConfig->AutoLogin.RaceIds;
+        std::vector<uint8> const& classes = sBotConfig->AutoLogin.ClassIds;
+        // An empty class list keeps every class the races can play.
+        auto classListed = [&](uint8 charClass)
+        {
+            return classes.empty() || std::find(classes.begin(), classes.end(), charClass) != classes.end();
+        };
         if (wanted.empty())
         {
             for (std::pair<uint8, uint8> const& pair : pairs)
-                classRaces[pair.second].push_back(pair.first);
+                if (classListed(pair.second))
+                    classRaces[pair.second].push_back(pair.first);
         }
         else
         {
             // The listed races only, in list order; a race listed twice appears twice in the rotation.
             for (uint8 race : wanted)
                 for (std::pair<uint8, uint8> const& pair : pairs)
-                    if (pair.first == race)
+                    if (pair.first == race && classListed(pair.second))
                         classRaces[pair.second].push_back(race);
         }
     }
@@ -578,6 +586,7 @@ void BotPoolMgr::EnsureMinimumRoster(uint32 budget)
         ++genderCursor[charClass];
 
         std::string name;
+        uint8 nameRace = race;
         for (int attempt = 0; attempt < 2 && name.empty(); ++attempt)
         {
             name = sBotMgr->GenerateBotName(race, gender);
@@ -585,7 +594,34 @@ void BotPoolMgr::EnsureMinimumRoster(uint32 budget)
             {
                 ChrRacesEntry const* raceEntry = sChrRacesStore.LookupEntry(race);
                 if (raceEntry && raceEntry->NeutralRaceID > 0)
+                {
                     name = sBotMgr->GenerateBotName(uint8(raceEntry->NeutralRaceID), gender);
+                    if (!name.empty())
+                        nameRace = uint8(raceEntry->NeutralRaceID);
+                }
+            }
+        }
+        if (name.empty())
+        {
+            // The race's own names ran out: borrow from another Alliance race, same gender first.
+            std::set<uint8> allianceRaces;
+            for (std::pair<uint8, uint8> const& pair : AlliancePairs())
+                allianceRaces.insert(pair.first);
+            for (uint8 g : { gender, uint8(1 - gender) })
+            {
+                for (uint8 other : allianceRaces)
+                {
+                    if (other == race)
+                        continue;
+                    name = sBotMgr->GenerateBotName(other, g);
+                    if (!name.empty())
+                    {
+                        nameRace = other;
+                        break;
+                    }
+                }
+                if (!name.empty())
+                    break;
             }
         }
         if (name.empty())
@@ -602,6 +638,7 @@ void BotPoolMgr::EnsureMinimumRoster(uint32 budget)
             auto bot = std::make_shared<GrowingBot>();
             bot->Account = sBotMgr->RequestBotAccount();
             bot->Name = name;
+            bot->NameRace = nameRace;
             bot->Race = race;
             bot->Class = charClass;
             bot->Gender = gender;
@@ -627,7 +664,7 @@ void BotPoolMgr::EnsureMinimumRoster(uint32 budget)
         ++count;
         ++created;
         BotEvent("Pool", "roster", "created").Guid(result.Guid).By("framework").Str("name", name).Str("account", result.GameAccountName)
-            .UInt("race", race).UInt("class", charClass).UInt("gender", gender).Str("source", "min").Emit();
+            .UInt("race", race).UInt("class", charClass).UInt("gender", gender).UInt("name_race", nameRace).Str("source", "min").Emit();
     }
 
     uint64 const ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - started).count();

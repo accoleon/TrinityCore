@@ -117,6 +117,7 @@ namespace
         c.AutoLogin.Max = sConfigMgr->GetIntDefault("Bot.AutoLogin.Max", 0);
         c.AutoLogin.Min = sConfigMgr->GetIntDefault("Bot.AutoLogin.Min", 0);
         c.AutoLogin.Races = sConfigMgr->GetStringDefault("Bot.AutoLogin.Races", "");
+        c.AutoLogin.Classes = sConfigMgr->GetStringDefault("Bot.AutoLogin.Classes", "");
         c.AutoRepair.Enabled = sConfigMgr->GetBoolDefault("Bot.AutoRepair.Enabled", false);
         c.AutoRepair.Instance = sConfigMgr->GetBoolDefault("Bot.AutoRepair.Instance", true);
         c.AutoSell.Enabled = sConfigMgr->GetBoolDefault("Bot.AutoSell.Enabled", false);
@@ -339,6 +340,7 @@ namespace
         c.Assist.Marks.RangedIcons = ParseIconList(c.Assist.Marks.Ranged);
         c.Assist.Marks.NoDamageIcons = ParseIconList(c.Assist.Marks.NoDamage);
         c.AutoLogin.RaceIds = ParseRaceIds(c.AutoLogin.Races);
+        c.AutoLogin.ClassIds = ParseRaceIds(c.AutoLogin.Classes);
         c.Dungeon.DungeonIds = ParseDungeonIds(c.Dungeon.DungeonId);
         c.Raid.DungeonIds = ParseDungeonIds(c.Raid.DungeonId);
     }
