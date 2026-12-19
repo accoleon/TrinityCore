@@ -15,3 +15,7 @@ log "Mythic\+: Player-[^ ]+ started keystone 586 \+2 in instance [0-9]+ \(map 28
 log "Mythic\+: timer started for keystone 586 \+2 in instance [0-9]+, limit 1920 s" >= 2
 log Bots.log "keystone: challenge mode 586 \+2 running \(affixes 165 0 0 0\)" >= 2
 log Bots.log "keystone: no keystone start" == 0
+# the runs to the end (both copies): completed in time, the party's run rows, the keystone upgraded and moved
+log "Mythic\+: keystone 586 \+2 completed in instance [0-9]+: [0-9]+ ms \(limit 1920000 ms, [0-9]+ deaths, penalty 0 ms\), in time" >= 2
+log "Mythic\+: saved 5 character_mythic_plus_run rows for keystone 586 \+2 .*completedInTime 1" >= 2
+log "Mythic\+: Kukokarn[ab]'s keystone 586 \+2 -> [0-9]+ \+3 \(in time\)" >= 2
