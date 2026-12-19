@@ -22,6 +22,8 @@
 
 #include "tc_catch2.h"
 #include "BotRotationDsl.h"
+#include "BotRotationMgr.h"
+#include "BotRotationMgrInternal.h"
 #include <algorithm>
 #include <filesystem>
 #include <fstream>
@@ -129,6 +131,9 @@ namespace
         // The parser asks the spell store about an `empower` stage; an offline test has no spell data, so
         // that one refusal is counted apart, never as a parse error.
         uint32 EmpowerNeedsSpellData = 0;
+        /// Parsed programs with an interrupt rule, and those whose `InterruptRules` differ from the full walk.
+        uint32 Kicking = 0;
+        uint32 InterruptIndexMismatch = 0;
     };
 
     void ParseOne(fs::path const& root, fs::path const& file, BotRotationDsl::ParseMode mode, Tally& tally)
@@ -146,7 +151,22 @@ namespace
             BotRotationDsl::Program program;
             std::string error;
             if (BotRotationDsl::Parse(body, program, error, mode))
+            {
+                // The kick-spell lookups walk `InterruptRules`; it holds exactly the rules the per-rule test picks.
+                std::vector<uint32> walked;
+                for (uint32 index = 0; index < program.Rules().size(); ++index)
+                    if (BotRotationDetail::RuleIsInterruptAction(program.Rules()[index]))
+                        walked.push_back(index);
+                if (program.InterruptRules() != walked
+                    || program.InterruptRules().empty() == BotRotationMgr::ProgramHasInterruptRule(program))
+                {
+                    ++tally.InterruptIndexMismatch;
+                    UNSCOPED_INFO(name << ": interrupt rule indices differ from the full walk");
+                }
+                if (!walked.empty())
+                    ++tally.Kicking;
                 continue;
+            }
             if (error.find("'empower") != std::string::npos
                 && (error.find("unknown spell") != std::string::npos))
             {
@@ -183,7 +203,7 @@ TEST_CASE("Every rotation file parses with the engine parser", "[BotRotationDsl]
 
     std::cerr << "rotation files parsed: strategy rows " << rotations.Files << ", shared " << shared.Files
         << ", targeting " << targeting.Files << "; empower rules needing spell data (not checked offline): "
-        << rotations.EmpowerNeedsSpellData + shared.EmpowerNeedsSpellData << '\n';
+        << rotations.EmpowerNeedsSpellData + shared.EmpowerNeedsSpellData << "; rows with an interrupt rule " << rotations.Kicking << '\n';
 
     // The tree ships 54 native rows, the shared blocks and the target blocks.
     CHECK(rotations.Files >= 50);
@@ -192,4 +212,7 @@ TEST_CASE("Every rotation file parses with the engine parser", "[BotRotationDsl]
     CHECK(rotations.Errors == 0);
     CHECK(shared.Errors == 0);
     CHECK(targeting.Errors == 0);
+    CHECK(rotations.InterruptIndexMismatch + shared.InterruptIndexMismatch + targeting.InterruptIndexMismatch == 0);
+    // Most native rows carry a kick (their own or the shared kit's).
+    CHECK(rotations.Kicking >= 20);
 }
