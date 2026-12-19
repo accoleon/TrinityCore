@@ -1395,6 +1395,30 @@ private:
     /// must not touch \a run again - a member's next tick may close it.
     bool UpdatePuller(Player* bot, Run& run, uint32 now, bool movementOverridden);
 
+    /// The puller's tick in its phases, called by `UpdatePuller` in this order. A phase that returns a
+    /// `std::optional<bool>` ends the tick with that value when it holds one.
+    struct PullDensity;
+    struct PullPick;
+    /// The tick's bookkeeping before any pull decision: the chain end, the dead or wiped puller (false: the tick
+    /// ends), the engaged rows, the boss-pull trash row, the next boss for the cooldown reserve and the tank's trail.
+    bool PullerPrelude(Player* bot, Run& run, uint32 now);
+    /// A pack in hand: the close-in watchdog, the gather of a chained pull and the re-open on the pack.
+    bool PullerFightPack(Player* bot, Run& run, uint32 now, bool movementOverridden);
+    /// The holds before a pick: conjured objects, entry quests, the healers' ready line, the shelter and the
+    /// pre-pull of a boss the guide walks into (true: the tick ends).
+    bool PullerPrePickHolds(Player* bot, Run& run, uint32 now, bool movementOverridden);
+    /// The pick: the engaged pull, the guided walk (`PullerGuideWalk`), the proximity finder and the route fallback.
+    std::optional<bool> PullerPick(Player* bot, Run& run, uint32 now, bool movementOverridden, PullPick& pick);
+    /// The guided run's next step and target from the compiled dungeon guide.
+    std::optional<bool> PullerGuideWalk(Player* bot, Run& run, uint32 now, bool movementOverridden, PullPick& pick);
+    /// The commit: the party hold, the shelter and patrol gates, the pre-pull, then the pack, its row and the open.
+    bool PullerCommit(Player* bot, Run& run, uint32 now, bool movementOverridden, PullPick& pick);
+    /// The pick's throttled "held" row.
+    void EmitPullHeld(Player* bot, Run& run, uint32 now, PullDensity const& density, char const* why, char const* heldBy,
+        float range);
+    /// The boss-room hold of a boss pull, bounded by `Bot.Dungeon.PullTimeoutSeconds` (true: the pull waits).
+    bool BossRoomHolds(Player* bot, Run& run, uint32 now, bool movementOverridden, PullDensity const& density);
+
     /// The dead-end probe: where a chase the
     /// pathfinder cannot route freezes the bot (`ChaseMovementGenerator` stops on
     /// NOPATH, with no straight-line fallback, unlike the point move the march
@@ -1524,6 +1548,16 @@ private:
         /// The reason names the count, the cap and the key that set it, so the
         /// run's log answers "why is the party not pulling" on its own.
         std::string Refusal(Player* bot, Creature const* candidate) const;
+    };
+
+    /// One pull decision of `UpdatePuller`: the density measured for it, and the target, pack and picker the pick chose.
+    struct PullPick
+    {
+        PullDensity Density;
+        std::vector<ObjectGuid> Pack;
+        Creature* Target = nullptr;
+        /// Which pull path chose `Target` (the pull row's `picker`).
+        char const* Picker = "";
     };
 
     /// Measure the run's live engagement (the gate above) - once per pull

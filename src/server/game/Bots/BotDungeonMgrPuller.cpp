@@ -42,6 +42,24 @@ namespace
 
 bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movementOverridden)
 {
+    if (!PullerPrelude(bot, run, now))
+        return false;
+
+    if (!run.Pack.empty())
+        return PullerFightPack(bot, run, now, movementOverridden);
+
+    if (PullerPrePickHolds(bot, run, now, movementOverridden))
+        return false;
+
+    PullPick pick;
+    if (std::optional<bool> const result = PullerPick(bot, run, now, movementOverridden, pick))
+        return *result;
+
+    return PullerCommit(bot, run, now, movementOverridden, pick);
+}
+
+bool BotDungeonMgr::PullerPrelude(Player* bot, Run& run, uint32 now)
+{
     if (run.Chain.ChainGathering && (!bot->IsAlive() || run.Wipe || run.Ending || run.Pack.empty()))
         ChainEnd(bot, run, now, !bot->IsAlive() ? "tank_dead" : run.Wipe ? "wipe" : run.Ending ? "ending" : "pack_gone");
 
@@ -142,9 +160,6 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
             }
     }
 
-    float const pullRangeYards = std::max(0.0f, sBotConfig->Dungeon.PullRange);
-    uint32 const pullRange = uint32(pullRangeYards);
-
     // The tank's trail out of combat, the hold spot's candidates behind the next pull point.
     if (!bot->IsInCombat() && bot->GetMapId() == run.MapId)
     {
@@ -157,64 +172,224 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
         }
     }
 
-    if (!run.Pack.empty())
+    return true;
+}
+
+bool BotDungeonMgr::PullerFightPack(Player* bot, Run& run, uint32 now, bool movementOverridden)
+{
+    // A pack being fought or looted is not a stuck walk.
+    // The guide's give-up watchdog (`Bot.Dungeon.GuideWalkTimeoutSeconds`)
+    // measures the walk's progress, and a guided walk now stops to clear
+    // what stands on its way - the time those pulls take must not read as a
+    // point the party cannot get closer to.
+    if (run.Guided)
+        run.Walk.GuideProgressMs = now;
+
+    // A pack is being fought or looted. `run.Pull.PackClearedLogged` says the
+    // loot window is on: the puller holds where it is.
+    if (run.Pull.PackClearedLogged)
+        return false;
+
+    bool const anyAlive = std::any_of(run.PackAlive.begin(), run.PackAlive.end(),
+        [](std::pair<ObjectGuid const, bool> const& entry) { return entry.second; });
+    if (!anyAlive)
+        return false;
+
+    // After a wipe regroup the committed pack is re-opened, not picked: the healers' hold runs here first, once
+    // (it ends at once when a member is in combat). The hold is not time the party spent not fighting the pack.
+    if (run.Prep.HealerHoldReopen)
     {
-        // A pack being fought or looted is not a stuck walk.
-        // The guide's give-up watchdog (`Bot.Dungeon.GuideWalkTimeoutSeconds`)
-        // measures the walk's progress, and a guided walk now stops to clear
-        // what stands on its way - the time those pulls take must not read as a
-        // point the party cannot get closer to.
-        if (run.Guided)
-            run.Walk.GuideProgressMs = now;
-
-        // A pack is being fought or looted. `run.Pull.PackClearedLogged` says the
-        // loot window is on: the puller holds where it is.
-        if (run.Pull.PackClearedLogged)
-            return false;
-
-        bool const anyAlive = std::any_of(run.PackAlive.begin(), run.PackAlive.end(),
-            [](std::pair<ObjectGuid const, bool> const& entry) { return entry.second; });
-        if (!anyAlive)
-            return false;
-
-        // After a wipe regroup the committed pack is re-opened, not picked: the healers' hold runs here first, once
-        // (it ends at once when a member is in combat). The hold is not time the party spent not fighting the pack.
-        if (run.Prep.HealerHoldReopen)
+        if (HealerReadyHolds(bot, run, now, movementOverridden))
         {
-            if (HealerReadyHolds(bot, run, now, movementOverridden))
+            run.Pull.PackLastTickMs = 0;
+            return false;
+        }
+        run.Prep.HealerHoldReopen = false;
+    }
+
+    // Every member left standing is one the puller dropped as unreachable and never engaged
+    // (`BotAI::DropUnreachableUnengaged`): the pack is given up on now, not after the close-in timeout.
+    if (std::all_of(run.PackAlive.begin(), run.PackAlive.end(), [bot](std::pair<ObjectGuid const, bool> const& entry)
+        { return !entry.second || BotAI::HoldsUnreachable(bot, entry.first); }))
+    {
+        Creature* const left = [&]() -> Creature*
+        {
+            for (auto const& [guid, alive] : run.PackAlive)
+                if (alive)
+                    if (Creature* const creature = ObjectAccessor::GetCreature(*bot, guid))
+                        return creature;
+            return nullptr;
+        }();
+        BotEvent row = RunRow("pull", "pull", bot, run.Group, run.InstanceId);
+        row.Str("result", "gave_up").UInt("pull_n", run.Pulls).Str("reason", "unreachable")
+            .Real("seconds", (now - run.Pull.PackStartedMs) / 1000.0);
+        if (left)
+            row.UInt("entry", left->GetEntry()).Str("name", left->GetName()).Real("distance", bot->GetDistance(left));
+        row.Emit();
+
+        for (auto const& [guid, alive] : run.PackAlive)
+            if (alive && run.Pick.PullSkip.insert(guid).second)
+                if (Creature const* const member = ObjectAccessor::GetCreature(*bot, guid))
+                    RunRow("pull", "skip", bot, run.Group, run.InstanceId).UInt("entry", member->GetEntry())
+                        .Str("name", member->GetName()).UInt("guide_step", run.Walk.GuideClockOrder)
+                        .Str("reason", "unreachable").Emit();
+
+        run.Pack.clear();
+        run.PackAlive.clear();
+        run.Pull.PackHealth.clear();
+        run.Pull.PackClearedLogged = false;
+        run.Pull.PackClearedMs = 0;
+        run.Pull.PackStartedMs = 0;
+        run.Pull.PackIdleMs = 0;
+        run.Pull.PackLastTickMs = 0;
+        run.Pull.PackEngaged = false;
+        run.Pull.PackWalkClear = false;
+        return false;
+    }
+
+    // A chained pull is gathered before the close-in watchdog and the re-open below own the tank: the gather walks
+    // it to each chain creature and back to the stop point, and is bounded by itself.
+    if (run.Chain.ChainGathering)
+    {
+        ChainGatherStep(bot, run, now, movementOverridden);
+        run.Pull.PackIdleMs = 0;
+        run.Pull.PackLastTickMs = now;
+        return false;
+    }
+
+    // The close-in watchdog: the puller has to be *in* the fight by now. A
+    // pack it never reaches (a mob behind a wall, a navmesh that changed
+    // under the pull) would otherwise hold the run for ever, with the puller
+    // chasing a point its pathfinder keeps refusing - the exact shape the
+    // first flat-distance pick produced. The pack is given up on, named, and
+    // the puller picks the next one.
+    uint32 const timeoutMs = uint32(std::max(0, sBotConfig->Dungeon.PullTimeoutSeconds)) * 1000u;
+
+    // The fight the party is in is not the pack it committed to.
+    // Creatures are fighting the party (at `Bot.Dungeon.PullMaxEngaged`) and
+    // none of them is a member of the pack: the puller's walk to the pack met
+    // another group, or a patrol walked in. The pack is let go, so the next
+    // tick's engaged pick makes the creatures that are fighting the party the
+    // pull - the puller turns to them instead of dragging the fight on toward
+    // a pack it has not reached.
+    {
+        PullDensity const live = MeasurePullDensity(bot, run);
+        NoteAdds(bot, run, live);
+        if (live.MaxEngaged && live.Engaged >= live.MaxEngaged
+            && std::none_of(run.Pack.begin(), run.Pack.end(),
+                [&live](ObjectGuid const& guid) { return live.EngagedGuids.count(guid) != 0; }))
+        {
+            Creature* const nearest = NearestAlivePackMember(bot, run);
+            RunRow("pull", "pull", bot, run.Group, run.InstanceId).Str("result", "gave_up").Str("why", "engaged_elsewhere")
+                .UInt("pull_n", run.Pulls).Real("seconds", (now - run.Pull.PackStartedMs) / 1000.0)
+                .UInt("engaged", live.Engaged).UInt("entry", nearest ? nearest->GetEntry() : 0)
+                .Str("name", nearest ? nearest->GetName() : std::string())
+                .Real("distance", nearest ? bot->GetDistance(nearest) : 0.0f).Emit();
+
+            run.Pack.clear();
+            run.PackAlive.clear();
+            run.Pull.PackClearedLogged = false;
+            run.Pull.PackClearedMs = 0;
+            run.Pull.PackStartedMs = 0;
+            run.Pull.PackHealth.clear();
+            run.Pull.PackIdleMs = 0;
+            run.Pull.PackLastTickMs = 0;
+            run.Pull.PackEngaged = false;
+            run.Pull.PackWalkClear = false;
+            run.Pull.PackRanged = false;
+            run.Pick.RangedPullWalking = false;
+            return false;
+        }
+    }
+
+    // One clock, measuring "the party has not fought this
+    // pack". Melee range was the wrong test: a tank that stepped back, dodged a
+    // hazard or switched target in a fight past the timeout lost the pack it
+    // was fighting, and the puller then picked it (or a neighbour) again. The
+    // clock is reset only by progress on the pack (a member lost health or
+    // died since the last tick), not by combat flags: the pull's own
+    // Attack / SetInCombatWith made those true from the first tick. It holds
+    // while the party assist keeps the puller on a live creature outside the
+    // pack (it is fighting, just not this pack), and while the party shelters from an instance hazard (it comes
+    // back to the pack when the hazard has passed).
+    if (timeoutMs && run.Pull.PackStartedMs)
+    {
+        uint32 const dt = run.Pull.PackLastTickMs ? now - run.Pull.PackLastTickMs : 0;
+        run.Pull.PackLastTickMs = now;
+
+        // Progress on the pack: a member's health lower than at the previous
+        // tick, or a member that died since (`PackAlive` flipped, or it no
+        // longer resolves after being alive). A heal back to full (an evade)
+        // is not progress; the stored value follows it so the next drop counts.
+        bool engaged = false;
+        for (ObjectGuid const& guid : run.Pack)
+        {
+            auto const prevIt = run.Pull.PackHealth.find(guid);
+            uint64 const prev = prevIt != run.Pull.PackHealth.end() ? prevIt->second : 0;
+            Creature* const member = ObjectAccessor::GetCreature(*bot, guid);
+            if (member)
             {
-                run.Pull.PackLastTickMs = 0;
-                return false;
+                // Damage the creature takes outside combat is no fight: a player in GM mode deals it and starts
+                // none (`CombatManager::CanBeginCombat`), and the creature regenerates it.
+                uint64 const hp = member->IsAlive() ? member->GetHealth() : 0;
+                if (hp < prev && member->IsInCombat())
+                    engaged = true;
+                run.Pull.PackHealth[guid] = hp;
             }
-            run.Prep.HealerHoldReopen = false;
+            else
+            {
+                auto const aliveIt = run.PackAlive.find(guid);
+                if (prev > 0 && aliveIt != run.PackAlive.end() && !aliveIt->second)
+                {
+                    engaged = true;
+                    run.Pull.PackHealth[guid] = 0;
+                }
+            }
         }
 
-        // Every member left standing is one the puller dropped as unreachable and never engaged
-        // (`BotAI::DropUnreachableUnengaged`): the pack is given up on now, not after the close-in timeout.
-        if (std::all_of(run.PackAlive.begin(), run.PackAlive.end(), [bot](std::pair<ObjectGuid const, bool> const& entry)
-            { return !entry.second || BotAI::HoldsUnreachable(bot, entry.first); }))
+        Unit* const victim = bot->GetVictim();
+        bool const elsewhere = victim && victim->IsAlive() && BotAI::PartyAssistHoldsTarget(bot)
+            && std::find(run.Pack.begin(), run.Pack.end(), victim->GetGUID()) == run.Pack.end();
+
+        if (engaged)
         {
-            Creature* const left = [&]() -> Creature*
-            {
-                for (auto const& [guid, alive] : run.PackAlive)
-                    if (alive)
-                        if (Creature* const creature = ObjectAccessor::GetCreature(*bot, guid))
-                            return creature;
-                return nullptr;
-            }();
+            run.Pull.PackEngaged = true;
+            run.Pull.PackIdleMs = 0;
+        }
+        else if (!elsewhere && !run.Shelter.ShelterSeek)
+            run.Pull.PackIdleMs += dt;
+
+        if (run.Pull.PackIdleMs >= timeoutMs)
+        {
+            Creature* const nearest = NearestAlivePackMember(bot, run);
+            char const* const reason = !nearest ? "gone" : run.Pull.PackEngaged ? "disengaged" : "never_engaged";
+
             BotEvent row = RunRow("pull", "pull", bot, run.Group, run.InstanceId);
-            row.Str("result", "gave_up").UInt("pull_n", run.Pulls).Str("reason", "unreachable")
+            row.Str("result", "gave_up").UInt("pull_n", run.Pulls).Str("reason", reason)
                 .Real("seconds", (now - run.Pull.PackStartedMs) / 1000.0);
-            if (left)
-                row.UInt("entry", left->GetEntry()).Str("name", left->GetName()).Real("distance", bot->GetDistance(left));
+            if (nearest)
+                row.UInt("entry", nearest->GetEntry()).Str("name", nearest->GetName()).Real("distance", bot->GetDistance(nearest));
             row.Emit();
 
-            for (auto const& [guid, alive] : run.PackAlive)
-                if (alive && run.Pick.PullSkip.insert(guid).second)
+            if (run.Pull.PackRanged)
+                for (ObjectGuid const& guid : run.Pack)
+                    if (Creature const* const member = ObjectAccessor::GetCreature(*bot, guid); member && member->IsAlive())
+                        TC_LOG_INFO("bots", "Bot '{}' ranged pull given up ({}, {:.1f} s): {} '{}' spawn {} at ({:.1f}, {:.1f}, {:.1f})",
+                            bot->GetName(), reason, (now - run.Pull.PackStartedMs) / 1000.0, member->GetEntry(), member->GetName(),
+                            member->GetSpawnId(), member->GetPositionX(), member->GetPositionY(), member->GetPositionZ());
+
+            // A walk-clear pack given up on is not picked
+            // again for this guide step, once per creature.
+            if (run.Pull.PackWalkClear)
+                for (ObjectGuid const& guid : run.Pack)
+                {
+                    if (!run.Pick.PullSkip.insert(guid).second)
+                        continue;
                     if (Creature const* const member = ObjectAccessor::GetCreature(*bot, guid))
                         RunRow("pull", "skip", bot, run.Group, run.InstanceId).UInt("entry", member->GetEntry())
                             .Str("name", member->GetName()).UInt("guide_step", run.Walk.GuideClockOrder)
-                            .Str("reason", "unreachable").Emit();
+                            .Str("reason", reason).Emit();
+                }
 
             run.Pack.clear();
             run.PackAlive.clear();
@@ -226,215 +401,60 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
             run.Pull.PackLastTickMs = 0;
             run.Pull.PackEngaged = false;
             run.Pull.PackWalkClear = false;
+            run.Pull.PackRanged = false;
+            run.Pick.RangedPullWalking = false;
             return false;
         }
+    }
 
-        // A chained pull is gathered before the close-in watchdog and the re-open below own the tank: the gather walks
-        // it to each chain creature and back to the stop point, and is bounded by itself.
-        if (run.Chain.ChainGathering)
-        {
-            ChainGatherStep(bot, run, now, movementOverridden);
-            run.Pull.PackIdleMs = 0;
-            run.Pull.PackLastTickMs = now;
-            return false;
-        }
+    // Nobody is fighting the pack any more (the assist dropped it - a flee,
+    // a leash, or the tank's own target died): re-open on the nearest member
+    // that is still standing, so a pulled pack is never left half done.
+    // While the tank's party assist holds a living target it owns the tank's
+    // victim: a re-open here would swap it back to the nearest pack member and
+    // the rotation, which casts on the victim, would never reach the pick.
+    if (BotAI::PartyAssistHoldsTarget(bot))
+        return false;
 
-        // The close-in watchdog: the puller has to be *in* the fight by now. A
-        // pack it never reaches (a mob behind a wall, a navmesh that changed
-        // under the pull) would otherwise hold the run for ever, with the puller
-        // chasing a point its pathfinder keeps refusing - the exact shape the
-        // first flat-distance pick produced. The pack is given up on, named, and
-        // the puller picks the next one.
-        uint32 const timeoutMs = uint32(std::max(0, sBotConfig->Dungeon.PullTimeoutSeconds)) * 1000u;
-
-        // The fight the party is in is not the pack it committed to.
-        // Creatures are fighting the party (at `Bot.Dungeon.PullMaxEngaged`) and
-        // none of them is a member of the pack: the puller's walk to the pack met
-        // another group, or a patrol walked in. The pack is let go, so the next
-        // tick's engaged pick makes the creatures that are fighting the party the
-        // pull - the puller turns to them instead of dragging the fight on toward
-        // a pack it has not reached.
-        {
-            PullDensity const live = MeasurePullDensity(bot, run);
-            NoteAdds(bot, run, live);
-            if (live.MaxEngaged && live.Engaged >= live.MaxEngaged
-                && std::none_of(run.Pack.begin(), run.Pack.end(),
-                    [&live](ObjectGuid const& guid) { return live.EngagedGuids.count(guid) != 0; }))
-            {
-                Creature* const nearest = NearestAlivePackMember(bot, run);
-                RunRow("pull", "pull", bot, run.Group, run.InstanceId).Str("result", "gave_up").Str("why", "engaged_elsewhere")
-                    .UInt("pull_n", run.Pulls).Real("seconds", (now - run.Pull.PackStartedMs) / 1000.0)
-                    .UInt("engaged", live.Engaged).UInt("entry", nearest ? nearest->GetEntry() : 0)
-                    .Str("name", nearest ? nearest->GetName() : std::string())
-                    .Real("distance", nearest ? bot->GetDistance(nearest) : 0.0f).Emit();
-
-                run.Pack.clear();
-                run.PackAlive.clear();
-                run.Pull.PackClearedLogged = false;
-                run.Pull.PackClearedMs = 0;
-                run.Pull.PackStartedMs = 0;
-                run.Pull.PackHealth.clear();
-                run.Pull.PackIdleMs = 0;
-                run.Pull.PackLastTickMs = 0;
-                run.Pull.PackEngaged = false;
-                run.Pull.PackWalkClear = false;
-                run.Pull.PackRanged = false;
-                run.Pick.RangedPullWalking = false;
-                return false;
-            }
-        }
-
-        // One clock, measuring "the party has not fought this
-        // pack". Melee range was the wrong test: a tank that stepped back, dodged a
-        // hazard or switched target in a fight past the timeout lost the pack it
-        // was fighting, and the puller then picked it (or a neighbour) again. The
-        // clock is reset only by progress on the pack (a member lost health or
-        // died since the last tick), not by combat flags: the pull's own
-        // Attack / SetInCombatWith made those true from the first tick. It holds
-        // while the party assist keeps the puller on a live creature outside the
-        // pack (it is fighting, just not this pack), and while the party shelters from an instance hazard (it comes
-        // back to the pack when the hazard has passed).
-        if (timeoutMs && run.Pull.PackStartedMs)
-        {
-            uint32 const dt = run.Pull.PackLastTickMs ? now - run.Pull.PackLastTickMs : 0;
-            run.Pull.PackLastTickMs = now;
-
-            // Progress on the pack: a member's health lower than at the previous
-            // tick, or a member that died since (`PackAlive` flipped, or it no
-            // longer resolves after being alive). A heal back to full (an evade)
-            // is not progress; the stored value follows it so the next drop counts.
-            bool engaged = false;
-            for (ObjectGuid const& guid : run.Pack)
-            {
-                auto const prevIt = run.Pull.PackHealth.find(guid);
-                uint64 const prev = prevIt != run.Pull.PackHealth.end() ? prevIt->second : 0;
-                Creature* const member = ObjectAccessor::GetCreature(*bot, guid);
-                if (member)
-                {
-                    // Damage the creature takes outside combat is no fight: a player in GM mode deals it and starts
-                    // none (`CombatManager::CanBeginCombat`), and the creature regenerates it.
-                    uint64 const hp = member->IsAlive() ? member->GetHealth() : 0;
-                    if (hp < prev && member->IsInCombat())
-                        engaged = true;
-                    run.Pull.PackHealth[guid] = hp;
-                }
-                else
-                {
-                    auto const aliveIt = run.PackAlive.find(guid);
-                    if (prev > 0 && aliveIt != run.PackAlive.end() && !aliveIt->second)
-                    {
-                        engaged = true;
-                        run.Pull.PackHealth[guid] = 0;
-                    }
-                }
-            }
-
-            Unit* const victim = bot->GetVictim();
-            bool const elsewhere = victim && victim->IsAlive() && BotAI::PartyAssistHoldsTarget(bot)
-                && std::find(run.Pack.begin(), run.Pack.end(), victim->GetGUID()) == run.Pack.end();
-
-            if (engaged)
-            {
-                run.Pull.PackEngaged = true;
-                run.Pull.PackIdleMs = 0;
-            }
-            else if (!elsewhere && !run.Shelter.ShelterSeek)
-                run.Pull.PackIdleMs += dt;
-
-            if (run.Pull.PackIdleMs >= timeoutMs)
-            {
-                Creature* const nearest = NearestAlivePackMember(bot, run);
-                char const* const reason = !nearest ? "gone" : run.Pull.PackEngaged ? "disengaged" : "never_engaged";
-
-                BotEvent row = RunRow("pull", "pull", bot, run.Group, run.InstanceId);
-                row.Str("result", "gave_up").UInt("pull_n", run.Pulls).Str("reason", reason)
-                    .Real("seconds", (now - run.Pull.PackStartedMs) / 1000.0);
-                if (nearest)
-                    row.UInt("entry", nearest->GetEntry()).Str("name", nearest->GetName()).Real("distance", bot->GetDistance(nearest));
-                row.Emit();
-
-                if (run.Pull.PackRanged)
-                    for (ObjectGuid const& guid : run.Pack)
-                        if (Creature const* const member = ObjectAccessor::GetCreature(*bot, guid); member && member->IsAlive())
-                            TC_LOG_INFO("bots", "Bot '{}' ranged pull given up ({}, {:.1f} s): {} '{}' spawn {} at ({:.1f}, {:.1f}, {:.1f})",
-                                bot->GetName(), reason, (now - run.Pull.PackStartedMs) / 1000.0, member->GetEntry(), member->GetName(),
-                                member->GetSpawnId(), member->GetPositionX(), member->GetPositionY(), member->GetPositionZ());
-
-                // A walk-clear pack given up on is not picked
-                // again for this guide step, once per creature.
-                if (run.Pull.PackWalkClear)
-                    for (ObjectGuid const& guid : run.Pack)
-                    {
-                        if (!run.Pick.PullSkip.insert(guid).second)
-                            continue;
-                        if (Creature const* const member = ObjectAccessor::GetCreature(*bot, guid))
-                            RunRow("pull", "skip", bot, run.Group, run.InstanceId).UInt("entry", member->GetEntry())
-                                .Str("name", member->GetName()).UInt("guide_step", run.Walk.GuideClockOrder)
-                                .Str("reason", reason).Emit();
-                    }
-
-                run.Pack.clear();
-                run.PackAlive.clear();
-                run.Pull.PackHealth.clear();
-                run.Pull.PackClearedLogged = false;
-                run.Pull.PackClearedMs = 0;
-                run.Pull.PackStartedMs = 0;
-                run.Pull.PackIdleMs = 0;
-                run.Pull.PackLastTickMs = 0;
-                run.Pull.PackEngaged = false;
-                run.Pull.PackWalkClear = false;
-                run.Pull.PackRanged = false;
-                run.Pick.RangedPullWalking = false;
-                return false;
-            }
-        }
-
-        // Nobody is fighting the pack any more (the assist dropped it - a flee,
-        // a leash, or the tank's own target died): re-open on the nearest member
-        // that is still standing, so a pulled pack is never left half done.
-        // While the tank's party assist holds a living target it owns the tank's
-        // victim: a re-open here would swap it back to the nearest pack member and
-        // the rotation, which casts on the victim, would never reach the pick.
-        if (BotAI::PartyAssistHoldsTarget(bot))
-            return false;
-
-        // A ranged pull is fought where the party stands: the tank does not walk to its creature (the pack's idle
-        // timeout above gives it up when it never comes).
-        if (run.Pull.PackRanged)
-        {
-            if (run.Pick.RangedPullWalking)
-                RangedPullWalkStep(bot, run);
-            return false;
-        }
-
-        if (!PartyFightingPack(bot, run))
-        {
-            if (Creature* const target = NearestAlivePackMember(bot, run))
-                OpenOn(bot, target, movementOverridden);
-            return false;
-        }
-
-        if (!movementOverridden)
-            if (Creature* const target = NearestAlivePackMember(bot, run))
-                OpenOn(bot, target, false);
-
+    // A ranged pull is fought where the party stands: the tank does not walk to its creature (the pack's idle
+    // timeout above gives it up when it never comes).
+    if (run.Pull.PackRanged)
+    {
+        if (run.Pick.RangedPullWalking)
+            RangedPullWalkStep(bot, run);
         return false;
     }
 
+    if (!PartyFightingPack(bot, run))
+    {
+        if (Creature* const target = NearestAlivePackMember(bot, run))
+            OpenOn(bot, target, movementOverridden);
+        return false;
+    }
+
+    if (!movementOverridden)
+        if (Creature* const target = NearestAlivePackMember(bot, run))
+            OpenOn(bot, target, false);
+
+    return false;
+}
+
+bool BotDungeonMgr::PullerPrePickHolds(Player* bot, Run& run, uint32 now, bool movementOverridden)
+{
     // Before the run's first pull, the party waits (bounded)
     // for its placers to put down their Refreshment Table / Soulwell and for the
     // gathered members to take from them - the walk and the pull alike.
     if (!run.Pulls && ConjureHolds(bot, run, now, movementOverridden))
-        return false;
+        return true;
 
     if (!run.Pulls && EntryQuestHolds(bot, run, now, movementOverridden))
-        return false;
+        return true;
 
     // Between pulls (the first, after a kill and after a wipe regroup alike) the party waits, bounded, for
     // its healers to stand at their rotation row's `ready` line: a raid that pulls the next boss with its
     // healers at a quarter of their mana loses it.
     if (HealerReadyHolds(bot, run, now, movementOverridden))
-        return false;
+        return true;
 
     // While the party shelters from an instance hazard the tank opens no pack and does not walk on; the fight it is
     // in goes on from the shelter (`TankHoldsSpot`).
@@ -442,7 +462,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
     {
         if (run.Guided)
             run.Walk.GuideProgressMs = now;
-        return false;
+        return true;
     }
 
     // A boss the guide walks into (its encounter starts on its aggro radius, The Twin Fangs) gets its pre-pull phase
@@ -467,19 +487,79 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
                 if (PrePullHolds(bot, run, boss, now, movementOverridden))
                 {
                     run.Walk.GuideProgressMs = now;
-                    return false;
+                    return true;
                 }
                 if (run.Prep.PrePullDone == boss->GetGUID() && !run.Wipe)
                     OpenOn(bot, boss, movementOverridden);
                 break;
             }
 
+    return false;
+}
+
+/// The run's throttled "held" row, shared by the proximity finder's hold and
+/// the guided walk's density hold.
+void BotDungeonMgr::EmitPullHeld(Player* bot, Run& run, uint32 now, PullDensity const& density, char const* why,
+    char const* heldBy, float range)
+{
+    if (run.Pull.NoPackLogMs && getMSTimeDiff(run.Pull.NoPackLogMs, now) < BOT_DUNGEON_HOLD_RELOG_MS)
+        return;
+
+    run.Pull.NoPackLogMs = now;
+
+    // "no fightable creature in range" is no longer the
+    // only way to hold. When the candidates were there and the *density
+    // gate* refused them all, the line says so - otherwise a run that is
+    // simply too hurt, or already fighting three things, would read as an
+    // empty room.
+    // The `passes over` refusals counted since the last pull row go on this one.
+    RunRow("pull", "pull", bot, run.Group, run.InstanceId).Str("result", "held")
+        .Str("why", why).Str("picker", heldBy).Real("range", range)
+        .UInt("engaged", density.Engaged).Real("puller_hp_pct", density.HealthPct)
+        .Json("refused", PullRefusalJson(run.Pick.PullRefused)).Emit();
+    run.Pick.PullRefused.clear();
+}
+
+/// A boss pull waits while its room holds a pack the density gate refuses, for at most
+/// `Bot.Dungeon.PullTimeoutSeconds`; after that the boss is pulled with the room as it stands.
+bool BotDungeonMgr::BossRoomHolds(Player* bot, Run& run, uint32 now, bool movementOverridden, PullDensity const& density)
+{
+    uint32 const holdMs = uint32(std::max(0, sBotConfig->Dungeon.PullTimeoutSeconds)) * 1000u;
+    if (!run.Pull.BossRoomHoldSinceMs)
+    {
+        run.Pull.BossRoomHoldSinceMs = now ? now : 1;
+        run.Pull.BossRoomHoldGaveUp = false;
+    }
+
+    if (!holdMs || getMSTimeDiff(run.Pull.BossRoomHoldSinceMs, now) >= holdMs)
+    {
+        if (!run.Pull.BossRoomHoldGaveUp)
+        {
+            run.Pull.BossRoomHoldGaveUp = true;
+            RunRow("pull", "pull", bot, run.Group, run.InstanceId).Str("result", "held_gave_up").Str("why", "boss_room")
+                .UInt("engaged", density.Engaged).Real("seconds", getMSTimeDiff(run.Pull.BossRoomHoldSinceMs, now) / 1000.0).Emit();
+        }
+        return false;
+    }
+
+    if (run.Guided)
+        run.Walk.GuideProgressMs = now;
+    HoldAnchor(bot, movementOverridden);
+    EmitPullHeld(bot, run, now, density, "density", "boss_room", 0.0f);
+    return true;
+}
+
+std::optional<bool> BotDungeonMgr::PullerPick(Player* bot, Run& run, uint32 now, bool movementOverridden, PullPick& pick)
+{
+    float const pullRangeYards = std::max(0.0f, sBotConfig->Dungeon.PullRange);
+    uint32 const pullRange = uint32(pullRangeYards);
+
     // No pack: pick the next one.
-    std::vector<ObjectGuid> pack;
-    Creature* target = nullptr;
+    std::vector<ObjectGuid>& pack = pick.Pack;
+    Creature*& target = pick.Target;
     // Which pull path chose `target` (the pull row's `picker`): the guide's own
     // target, the guided walk's clear-the-way pick, or the proximity finder.
-    char const* picker = "";
+    char const*& picker = pick.Picker;
     run.Pull.PackLinked = 0;
     run.Pull.PackLinkedPuller = 0;
 
@@ -487,60 +567,9 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
     // decision. Both paths below (the guide's target and the proximity finder)
     // ask the same `PullDensity` about their own candidate, so the run has one
     // pass-over rule whatever picked the candidate.
-    PullDensity const density = MeasurePullDensity(bot, run);
+    pick.Density = MeasurePullDensity(bot, run);
+    PullDensity const& density = pick.Density;
 
-    // The run's throttled "held" row, shared by the proximity finder's hold and
-    // the guided walk's density hold.
-    auto const EmitPullHeld = [&](char const* why, char const* heldBy, float range)
-    {
-        if (run.Pull.NoPackLogMs && getMSTimeDiff(run.Pull.NoPackLogMs, now) < BOT_DUNGEON_HOLD_RELOG_MS)
-            return;
-
-        run.Pull.NoPackLogMs = now;
-
-        // "no fightable creature in range" is no longer the
-        // only way to hold. When the candidates were there and the *density
-        // gate* refused them all, the line says so - otherwise a run that is
-        // simply too hurt, or already fighting three things, would read as an
-        // empty room.
-        // The `passes over` refusals counted since the last pull row go on this one.
-        RunRow("pull", "pull", bot, run.Group, run.InstanceId).Str("result", "held")
-            .Str("why", why).Str("picker", heldBy).Real("range", range)
-            .UInt("engaged", density.Engaged).Real("puller_hp_pct", density.HealthPct)
-            .Json("refused", PullRefusalJson(run.Pick.PullRefused)).Emit();
-        run.Pick.PullRefused.clear();
-    };
-
-    // A boss pull waits while its room holds a pack the density gate refuses, for at most
-    // `Bot.Dungeon.PullTimeoutSeconds`; after that the boss is pulled with the room as it stands.
-    auto const BossRoomHolds = [&]() -> bool
-    {
-        uint32 const holdMs = uint32(std::max(0, sBotConfig->Dungeon.PullTimeoutSeconds)) * 1000u;
-        if (!run.Pull.BossRoomHoldSinceMs)
-        {
-            run.Pull.BossRoomHoldSinceMs = now ? now : 1;
-            run.Pull.BossRoomHoldGaveUp = false;
-        }
-
-        if (!holdMs || getMSTimeDiff(run.Pull.BossRoomHoldSinceMs, now) >= holdMs)
-        {
-            if (!run.Pull.BossRoomHoldGaveUp)
-            {
-                run.Pull.BossRoomHoldGaveUp = true;
-                RunRow("pull", "pull", bot, run.Group, run.InstanceId).Str("result", "held_gave_up").Str("why", "boss_room")
-                    .UInt("engaged", density.Engaged).Real("seconds", getMSTimeDiff(run.Pull.BossRoomHoldSinceMs, now) / 1000.0).Emit();
-            }
-            return false;
-        }
-
-        if (run.Guided)
-            run.Walk.GuideProgressMs = now;
-        HoldAnchor(bot, movementOverridden);
-        EmitPullHeld("density", "boss_room", 0.0f);
-        return true;
-    };
-
-    float const walkClearRange = std::max(0.0f, sBotConfig->Dungeon.WalkClearRange);
 
     // One pack at a time. While creatures are still fighting the
     // party (at `Bot.Dungeon.PullMaxEngaged`) the run neither opens a new pack
@@ -587,7 +616,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
                 if (run.Guided)
                     run.Walk.GuideProgressMs = now;
                 HoldAnchor(bot, movementOverridden);
-                EmitPullHeld("engaged", "engaged", pullRangeYards);
+                EmitPullHeld(bot, run, now, density, "engaged", "engaged", pullRangeYards);
                 return false;
             }
 
@@ -612,243 +641,8 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
     // no spawn of which is in range, falls through to the proximity picker, so a
     // guide step can never stop the run dead.
     if (!target && run.Guided)
-    {
-        BotGuideStep const* step = CurrentGuideStep(run);
-        uint32 const walkTimeoutMs = uint32(std::max(0, sBotConfig->Dungeon.GuideWalkTimeoutSeconds)) * 1000u;
-
-        // Several rows can be disposed of in one tick (a row the party already
-        // stands on whose arrive-hold has run out, a row whose point cannot be
-        // reached), so the selection loops - bounded, so a broken guide can never
-        // chase the run down its whole length in a single tick.
-        for (uint32 guard = 0; step && guard < 8; ++guard)
-        {
-            // Entering an order starts its give-up clocks, and says the rows of
-            // the order the run can never satisfy (the guide's own quest
-            // interactions) once - skipped as done, named, not waited on.
-            if (run.Walk.GuideClockOrder != step->Order)
-            {
-                for (BotGuideStep const& row : run.Guide->Steps)
-                    if (row.Order == step->Order && IsUncompletableGuideStep(row) && !run.Walk.GuideOnlyFalse.count(row.StepId))
-                        LogSkippedGuideRow(bot, run, row);
-
-                run.Walk.GuideClockOrder = step->Order;
-                run.Pick.PullSkip.clear();
-                run.Walk.GuideStepMs = now;
-                run.Walk.GuideProgressMs = now;
-                run.Walk.GuideBestDistance = 0.0f;
-
-                // The step's point height is resolved (and its Guide.step.point_z row written) when the run
-                // enters the order, also for a step already done on entry (a boss the walk-clear pulled earlier).
-                if (step->HasWorldCoordinate && step->InstanceMap == run.MapId)
-                {
-                    float entryZ = 0.0f;
-                    GuideStepZ(bot, run, *step, entryZ);
-                }
-            }
-
-            // The orders of a compiled guide are its
-            // instructions, and an instruction whose point is not in *this*
-            // instance cannot be followed - the party would be walked across the
-            // map to a coordinate that belongs to another one (or to a
-            // pre-instance placeholder resolved onto the wrong map). It is named
-            // and stepped over exactly like the un-satisfiable rows above, and
-            // *before* the step is announced or walked, so it never becomes what
-            // the party marches to and never becomes the point the target search
-            // probes from. Whole orders are stepped over together: a compiled
-            // order's actionable rows and its tactics all carry the one `|goto`
-            // the compiler resolved, so a row outside the instance speaks for its
-            // order.
-            float outOfInstanceYards = 0.0f;
-            if (!GuideStepInsideInstance(run, *step, outOfInstanceYards))
-            {
-                LogOutOfInstanceGuideRow(bot, run, *step, outOfInstanceYards);
-                AdvanceGuide(bot, run);
-                step = CurrentGuideStep(run);
-                continue;
-            }
-
-            // Say the step *before* asking whether it is already done: an order
-            // the run arrives at already satisfied (the kill happened while the
-            // cursor sat on an earlier order) is still the guide's next
-            // instruction, and would otherwise be finished silently (a duplicated
-            // `kill Lord Overheat` order whose objective is complete announces itself like every other order).
-            AnnounceGuideStep(run, *step, bot);
-
-            DungeonEncounterEntry const* doneEncounter = nullptr;
-            if (GuideStepDone(bot, run, *step, now, doneEncounter))
-            {
-                auto doneRow = DungeonGuideRow("done", bot, run.Guide->Key, *step, run.Group, run.InstanceId);
-                doneRow.UInt("ms", run.Walk.GuideStepMs ? getMSTimeDiff(run.Walk.GuideStepMs, now) : 0);
-                // An order linked to an instance boss is done by that encounter reaching DONE.
-                if (doneEncounter)
-                    doneRow.UInt("encounter", doneEncounter->ID).Str("encounter_name", doneEncounter->Name[LOCALE_enUS]).Str("by", "encounter");
-                doneRow.Emit();
-
-                AdvanceGuide(bot, run);
-                step = CurrentGuideStep(run);
-                continue;
-            }
-
-            // An order whose bosses this instance holds out of reach (a raid finder wing's instance holds only the
-            // wing's bosses; a gated boss) is not walked to: it is named and stepped over.
-            {
-                uint32 lockedBoss = 0;
-                if (GuideOrderEncounterLocked(bot, run, *step, lockedBoss))
-                {
-                    DungeonGuideRow("failed", bot, run.Guide->Key, *step, run.Group, run.InstanceId)
-                        .Str("reason", "encounter_not_engageable").UInt("boss", lockedBoss).Str("then", "skipped").Emit();
-                    AdvanceGuide(bot, run);
-                    step = CurrentGuideStep(run);
-                    continue;
-                }
-            }
-
-            // The bounded give-ups: a point the party cannot
-            // get any closer to, and a row with no point at all (a target-only
-            // `kill`), after `Bot.Dungeon.GuideWalkTimeoutSeconds` without
-            // progress. Named, and the cursor moves on - a guide row may never
-            // hold the run for ever.
-            {
-                // A linked order's boss in progress is the party's progress.
-                InstanceScript* linkedScript = nullptr;
-                uint32 linkedBoss = 0;
-                if (GuideLinkedEncounter(bot, run, *step, linkedScript, linkedBoss) && linkedScript->GetBossState(linkedBoss) == IN_PROGRESS)
-                {
-                    run.Walk.GuideProgressMs = now;
-                    run.Walk.GuideStepMs = now;
-                }
-            }
-
-            if (walkTimeoutMs && run.Walk.GuideStepMs)
-            {
-                bool const noPoint = !step->HasWorldCoordinate || step->InstanceMap != run.MapId;
-                uint32 const idleSince = noPoint ? run.Walk.GuideStepMs : run.Walk.GuideProgressMs;
-
-                if (idleSince && now - idleSince >= walkTimeoutMs)
-                {
-                    DungeonGuideRow("failed", bot, run.Guide->Key, *step, run.Group, run.InstanceId)
-                        .Str("reason", noPoint ? "no_point_target_absent" : "no_progress")
-                        .Real("idle_s", (now - idleSince) / 1000.0).Str("then", "gave_up").Emit();
-
-                    AdvanceGuide(bot, run);
-                    step = CurrentGuideStep(run);
-                    continue;
-                }
-            }
-
-            // The run asks its *party hold* before it walks. A
-            // real player who cannot follow stops the march where it stands -
-            // the walk is as much an advance as the pull is, and "not move
-            // anymore until the player comes closer" is about exactly this -
-            // while a *bot* straggler has never held the walk and still does not
-            // (`PartyHoldHolds`' own `beforeWalk` rule).
-            switch (PartyHoldHolds(bot, run, now, /*beforeWalk=*/true, movementOverridden))
-            {
-                case PartyHoldDecision::Advance:
-                    break;
-                case PartyHoldDecision::Hold:
-                    return false;
-                case PartyHoldDecision::Left:
-                    return true;
-            }
-
-            // A guided walk clears its way. While the step's
-            // point is still ahead, what stands on the way - a fightable hostile
-            // within `Bot.Dungeon.WalkClearRange` of the puller and in its line
-            // of sight, i.e. what aggros on a party walking past it - heads the
-            // pull (its pack is the whole linked group around that head, whatever
-            // the range or sight) and is pulled first, through the same pull path as any other pack (the gather
-            // hold, the pull row, `OpenOn`). Candidates the density gate refused
-            // all of hold the walk where it stands instead of marching the party
-            // on into them; with nothing on the way the walk goes on as before.
-            // A dungeon gate (`bot_dungeon_gate`) holds the step that kills its boss: the walk and the walk
-            // clear aim at the gate's next spawn, and the member nearest it uses it.
-            GateTarget gate;
-            bool const gateActive = GateEval(bot, run, *step, now, gate);
-            BotGuideStep const& walkStep = SpawnAnchoredStep(bot, run, *step);
-            if (walkClearRange > 0.0f && !IsCrossing(bot) && (gateActive ? !gate.Arrived : GuideStepAhead(bot, run, walkStep)))
-            {
-                uint32 refusedOnTheWay = 0;
-                target = PickNextPack(bot, run, density, pack, walkClearRange, /*onTheWay=*/true, &refusedOnTheWay);
-
-                if (target)
-                {
-                    // The walk's point move is still in flight from earlier
-                    // ticks: stop it here, so the gather hold below waits with
-                    // the puller standing in front of the pack, not walking in.
-                    HoldAnchor(bot, movementOverridden);
-                    picker = "walk_clear";
-                    break;
-                }
-
-                // A navigation-link hop took the tick.
-                if (IsCrossing(bot))
-                    return false;
-
-                // Only a refusal that ends by itself holds the walk (the puller's
-                // health, the creatures already fighting the party), and while
-                // it holds the party is fighting or healing, not stuck: the
-                // walk's progress clock is kept, as it is for a pack in hand. A
-                // crowded cluster (`max_nearby`) stays crowded, so it is not
-                // counted and the walk goes on as it did before the walk clear.
-                // Once the engaged hold's bound is spent (creatures
-                // fighting the party that nobody can reach), the walk goes on.
-                if (refusedOnTheWay && !run.Pull.EngagedHoldGaveUp)
-                {
-                    run.Walk.GuideProgressMs = now;
-                    HoldAnchor(bot, movementOverridden);
-                    EmitPullHeld("density", "walk_clear", walkClearRange);
-                    return false;
-                }
-            }
-
-            // On a shelter in the calm the tank starts the walk only when the next shelter along the path is reached
-            // before the hazard; until then it holds where it stands.
-            if (ShelterLeaveHolds(bot, run, now, nullptr))
-            {
-                run.Walk.GuideProgressMs = now;
-                HoldAnchor(bot, movementOverridden);
-                return false;
-            }
-
-            // The step's encounter boss waits for its room before the walk reaches it: the walk's point can stand
-            // inside the boss's reach, so the room's trash is pulled from where the walk is once the boss is near. The
-            // step's own `path` waypoints are walked first: each leads the walk clear to a pack of its own, and the room
-            // is the last leg's.
-            if (!gateActive && !IsCrossing(bot) && &GuideWalkTarget(run, walkStep) == &walkStep)
-            {
-                bool refused = false;
-                Creature* const trash = PickBossRoomTrashAhead(bot, run, walkStep, density, pack, refused);
-                if (trash)
-                {
-                    HoldAnchor(bot, movementOverridden);
-                    target = trash;
-                    picker = "boss_room";
-                    break;
-                }
-                if (IsCrossing(bot))
-                    return false;
-                if (refused && BossRoomHolds())
-                    return false;
-            }
-
-            if (gateActive ? GateAct(bot, run, gate, now, movementOverridden) : WalkToGuideStep(bot, run, walkStep, now, movementOverridden))
-                return false;
-
-            bool bossRoom = false;
-            bool bossRoomHold = false;
-            target = PickGuideTarget(bot, run, walkStep, density, pack, &bossRoom, &bossRoomHold);
-            // The boss's room holds a pack the density gate refused: the boss waits with it, bounded.
-            if (target && bossRoomHold && BossRoomHolds())
-                return false;
-            if (target)
-                picker = bossRoom ? "boss_room" : "guide";
-            // A navigation-link hop toward a guide head took the tick.
-            else if (IsCrossing(bot))
-                return false;
-            break;
-        }
-    }
+        if (std::optional<bool> const result = PullerGuideWalk(bot, run, now, movementOverridden, pick))
+            return result;
 
     if (!target)
     {
@@ -867,7 +661,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
                 pack = std::move(roomPack);
                 picker = "boss_room";
             }
-            else if (refused && BossRoomHolds())
+            else if (refused && BossRoomHolds(bot, run, now, movementOverridden, density))
                 return false;
         }
     }
@@ -888,9 +682,266 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
 
     if (!target)
     {
-        EmitPullHeld(density.Refused ? "density" : "no_candidate", "proximity", float(pullRange));
+        EmitPullHeld(bot, run, now, density, density.Refused ? "density" : "no_candidate", "proximity", float(pullRange));
         return false;
     }
+
+    return std::nullopt;
+}
+
+std::optional<bool> BotDungeonMgr::PullerGuideWalk(Player* bot, Run& run, uint32 now, bool movementOverridden, PullPick& pick)
+{
+    Creature*& target = pick.Target;
+    std::vector<ObjectGuid>& pack = pick.Pack;
+    char const*& picker = pick.Picker;
+    PullDensity const& density = pick.Density;
+    float const walkClearRange = std::max(0.0f, sBotConfig->Dungeon.WalkClearRange);
+
+    BotGuideStep const* step = CurrentGuideStep(run);
+    uint32 const walkTimeoutMs = uint32(std::max(0, sBotConfig->Dungeon.GuideWalkTimeoutSeconds)) * 1000u;
+
+    // Several rows can be disposed of in one tick (a row the party already
+    // stands on whose arrive-hold has run out, a row whose point cannot be
+    // reached), so the selection loops - bounded, so a broken guide can never
+    // chase the run down its whole length in a single tick.
+    for (uint32 guard = 0; step && guard < 8; ++guard)
+    {
+        // Entering an order starts its give-up clocks, and says the rows of
+        // the order the run can never satisfy (the guide's own quest
+        // interactions) once - skipped as done, named, not waited on.
+        if (run.Walk.GuideClockOrder != step->Order)
+        {
+            for (BotGuideStep const& row : run.Guide->Steps)
+                if (row.Order == step->Order && IsUncompletableGuideStep(row) && !run.Walk.GuideOnlyFalse.count(row.StepId))
+                    LogSkippedGuideRow(bot, run, row);
+
+            run.Walk.GuideClockOrder = step->Order;
+            run.Pick.PullSkip.clear();
+            run.Walk.GuideStepMs = now;
+            run.Walk.GuideProgressMs = now;
+            run.Walk.GuideBestDistance = 0.0f;
+
+            // The step's point height is resolved (and its Guide.step.point_z row written) when the run
+            // enters the order, also for a step already done on entry (a boss the walk-clear pulled earlier).
+            if (step->HasWorldCoordinate && step->InstanceMap == run.MapId)
+            {
+                float entryZ = 0.0f;
+                GuideStepZ(bot, run, *step, entryZ);
+            }
+        }
+
+        // The orders of a compiled guide are its
+        // instructions, and an instruction whose point is not in *this*
+        // instance cannot be followed - the party would be walked across the
+        // map to a coordinate that belongs to another one (or to a
+        // pre-instance placeholder resolved onto the wrong map). It is named
+        // and stepped over exactly like the un-satisfiable rows above, and
+        // *before* the step is announced or walked, so it never becomes what
+        // the party marches to and never becomes the point the target search
+        // probes from. Whole orders are stepped over together: a compiled
+        // order's actionable rows and its tactics all carry the one `|goto`
+        // the compiler resolved, so a row outside the instance speaks for its
+        // order.
+        float outOfInstanceYards = 0.0f;
+        if (!GuideStepInsideInstance(run, *step, outOfInstanceYards))
+        {
+            LogOutOfInstanceGuideRow(bot, run, *step, outOfInstanceYards);
+            AdvanceGuide(bot, run);
+            step = CurrentGuideStep(run);
+            continue;
+        }
+
+        // Say the step *before* asking whether it is already done: an order
+        // the run arrives at already satisfied (the kill happened while the
+        // cursor sat on an earlier order) is still the guide's next
+        // instruction, and would otherwise be finished silently (a duplicated
+        // `kill Lord Overheat` order whose objective is complete announces itself like every other order).
+        AnnounceGuideStep(run, *step, bot);
+
+        DungeonEncounterEntry const* doneEncounter = nullptr;
+        if (GuideStepDone(bot, run, *step, now, doneEncounter))
+        {
+            auto doneRow = DungeonGuideRow("done", bot, run.Guide->Key, *step, run.Group, run.InstanceId);
+            doneRow.UInt("ms", run.Walk.GuideStepMs ? getMSTimeDiff(run.Walk.GuideStepMs, now) : 0);
+            // An order linked to an instance boss is done by that encounter reaching DONE.
+            if (doneEncounter)
+                doneRow.UInt("encounter", doneEncounter->ID).Str("encounter_name", doneEncounter->Name[LOCALE_enUS]).Str("by", "encounter");
+            doneRow.Emit();
+
+            AdvanceGuide(bot, run);
+            step = CurrentGuideStep(run);
+            continue;
+        }
+
+        // An order whose bosses this instance holds out of reach (a raid finder wing's instance holds only the
+        // wing's bosses; a gated boss) is not walked to: it is named and stepped over.
+        {
+            uint32 lockedBoss = 0;
+            if (GuideOrderEncounterLocked(bot, run, *step, lockedBoss))
+            {
+                DungeonGuideRow("failed", bot, run.Guide->Key, *step, run.Group, run.InstanceId)
+                    .Str("reason", "encounter_not_engageable").UInt("boss", lockedBoss).Str("then", "skipped").Emit();
+                AdvanceGuide(bot, run);
+                step = CurrentGuideStep(run);
+                continue;
+            }
+        }
+
+        // The bounded give-ups: a point the party cannot
+        // get any closer to, and a row with no point at all (a target-only
+        // `kill`), after `Bot.Dungeon.GuideWalkTimeoutSeconds` without
+        // progress. Named, and the cursor moves on - a guide row may never
+        // hold the run for ever.
+        {
+            // A linked order's boss in progress is the party's progress.
+            InstanceScript* linkedScript = nullptr;
+            uint32 linkedBoss = 0;
+            if (GuideLinkedEncounter(bot, run, *step, linkedScript, linkedBoss) && linkedScript->GetBossState(linkedBoss) == IN_PROGRESS)
+            {
+                run.Walk.GuideProgressMs = now;
+                run.Walk.GuideStepMs = now;
+            }
+        }
+
+        if (walkTimeoutMs && run.Walk.GuideStepMs)
+        {
+            bool const noPoint = !step->HasWorldCoordinate || step->InstanceMap != run.MapId;
+            uint32 const idleSince = noPoint ? run.Walk.GuideStepMs : run.Walk.GuideProgressMs;
+
+            if (idleSince && now - idleSince >= walkTimeoutMs)
+            {
+                DungeonGuideRow("failed", bot, run.Guide->Key, *step, run.Group, run.InstanceId)
+                    .Str("reason", noPoint ? "no_point_target_absent" : "no_progress")
+                    .Real("idle_s", (now - idleSince) / 1000.0).Str("then", "gave_up").Emit();
+
+                AdvanceGuide(bot, run);
+                step = CurrentGuideStep(run);
+                continue;
+            }
+        }
+
+        // The run asks its *party hold* before it walks. A
+        // real player who cannot follow stops the march where it stands -
+        // the walk is as much an advance as the pull is, and "not move
+        // anymore until the player comes closer" is about exactly this -
+        // while a *bot* straggler has never held the walk and still does not
+        // (`PartyHoldHolds`' own `beforeWalk` rule).
+        switch (PartyHoldHolds(bot, run, now, /*beforeWalk=*/true, movementOverridden))
+        {
+            case PartyHoldDecision::Advance:
+                break;
+            case PartyHoldDecision::Hold:
+                return false;
+            case PartyHoldDecision::Left:
+                return true;
+        }
+
+        // A guided walk clears its way. While the step's
+        // point is still ahead, what stands on the way - a fightable hostile
+        // within `Bot.Dungeon.WalkClearRange` of the puller and in its line
+        // of sight, i.e. what aggros on a party walking past it - heads the
+        // pull (its pack is the whole linked group around that head, whatever
+        // the range or sight) and is pulled first, through the same pull path as any other pack (the gather
+        // hold, the pull row, `OpenOn`). Candidates the density gate refused
+        // all of hold the walk where it stands instead of marching the party
+        // on into them; with nothing on the way the walk goes on as before.
+        // A dungeon gate (`bot_dungeon_gate`) holds the step that kills its boss: the walk and the walk
+        // clear aim at the gate's next spawn, and the member nearest it uses it.
+        GateTarget gate;
+        bool const gateActive = GateEval(bot, run, *step, now, gate);
+        BotGuideStep const& walkStep = SpawnAnchoredStep(bot, run, *step);
+        if (walkClearRange > 0.0f && !IsCrossing(bot) && (gateActive ? !gate.Arrived : GuideStepAhead(bot, run, walkStep)))
+        {
+            uint32 refusedOnTheWay = 0;
+            target = PickNextPack(bot, run, density, pack, walkClearRange, /*onTheWay=*/true, &refusedOnTheWay);
+
+            if (target)
+            {
+                // The walk's point move is still in flight from earlier
+                // ticks: stop it here, so the gather hold below waits with
+                // the puller standing in front of the pack, not walking in.
+                HoldAnchor(bot, movementOverridden);
+                picker = "walk_clear";
+                break;
+            }
+
+            // A navigation-link hop took the tick.
+            if (IsCrossing(bot))
+                return false;
+
+            // Only a refusal that ends by itself holds the walk (the puller's
+            // health, the creatures already fighting the party), and while
+            // it holds the party is fighting or healing, not stuck: the
+            // walk's progress clock is kept, as it is for a pack in hand. A
+            // crowded cluster (`max_nearby`) stays crowded, so it is not
+            // counted and the walk goes on as it did before the walk clear.
+            // Once the engaged hold's bound is spent (creatures
+            // fighting the party that nobody can reach), the walk goes on.
+            if (refusedOnTheWay && !run.Pull.EngagedHoldGaveUp)
+            {
+                run.Walk.GuideProgressMs = now;
+                HoldAnchor(bot, movementOverridden);
+                EmitPullHeld(bot, run, now, density, "density", "walk_clear", walkClearRange);
+                return false;
+            }
+        }
+
+        // On a shelter in the calm the tank starts the walk only when the next shelter along the path is reached
+        // before the hazard; until then it holds where it stands.
+        if (ShelterLeaveHolds(bot, run, now, nullptr))
+        {
+            run.Walk.GuideProgressMs = now;
+            HoldAnchor(bot, movementOverridden);
+            return false;
+        }
+
+        // The step's encounter boss waits for its room before the walk reaches it: the walk's point can stand
+        // inside the boss's reach, so the room's trash is pulled from where the walk is once the boss is near. The
+        // step's own `path` waypoints are walked first: each leads the walk clear to a pack of its own, and the room
+        // is the last leg's.
+        if (!gateActive && !IsCrossing(bot) && &GuideWalkTarget(run, walkStep) == &walkStep)
+        {
+            bool refused = false;
+            Creature* const trash = PickBossRoomTrashAhead(bot, run, walkStep, density, pack, refused);
+            if (trash)
+            {
+                HoldAnchor(bot, movementOverridden);
+                target = trash;
+                picker = "boss_room";
+                break;
+            }
+            if (IsCrossing(bot))
+                return false;
+            if (refused && BossRoomHolds(bot, run, now, movementOverridden, density))
+                return false;
+        }
+
+        if (gateActive ? GateAct(bot, run, gate, now, movementOverridden) : WalkToGuideStep(bot, run, walkStep, now, movementOverridden))
+            return false;
+
+        bool bossRoom = false;
+        bool bossRoomHold = false;
+        target = PickGuideTarget(bot, run, walkStep, density, pack, &bossRoom, &bossRoomHold);
+        // The boss's room holds a pack the density gate refused: the boss waits with it, bounded.
+        if (target && bossRoomHold && BossRoomHolds(bot, run, now, movementOverridden, density))
+            return false;
+        if (target)
+            picker = bossRoom ? "boss_room" : "guide";
+        // A navigation-link hop toward a guide head took the tick.
+        else if (IsCrossing(bot))
+            return false;
+        break;
+    }
+
+    return std::nullopt;
+}
+
+bool BotDungeonMgr::PullerCommit(Player* bot, Run& run, uint32 now, bool movementOverridden, PullPick& pick)
+{
+    std::vector<ObjectGuid>& pack = pick.Pack;
+    Creature*& target = pick.Target;
+    char const*& picker = pick.Picker;
+    PullDensity const& density = pick.Density;
 
     // The run's *party hold*, in one place: the pull
     // waits for the party. A person in it is waited for on her own terms - closer
