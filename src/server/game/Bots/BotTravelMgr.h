@@ -522,6 +522,8 @@ private:
 
     /// One tick of a routed trip: a walk/fly hop moves the bot, an edge hop runs ExecutePlanHop.
     bool UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelHost& host);
+    /// UpdateRoutedTrip's ordered stages and the state they share (BotTravelMgr.cpp).
+    struct RoutedTripRun;
     /// Open the hop row of the trip's current hop \a h into `EvHopId` (0 when the trip has no row).
     static void OpenHopSpan(BotTravelTrip& trip, BotTravelHost& host, BotRouterHop const& h);
 
