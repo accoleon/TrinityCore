@@ -351,11 +351,11 @@ public:
     void QueueBotPlayerLogin(WorldSession* session, ObjectGuid guid, std::shared_ptr<SQLQueryHolderBase> holder);
     /// Bot logins requested whose character is not in the world yet (holder loading or queued).
     uint32 CountBotLoginsInFlight() const;
-    /// Time the bot logins and logouts of one world tick may take: half the previous world tick's diff, at least
+    /// Time the bot logins and logouts of one world tick may take: a quarter of the previous world tick's diff, at least
     /// LOGIN_TICK_BUDGET_MIN_US. The pool's reconcile and the login queue stop for the tick once it is spent (at
-    /// least one each), so a bulk resize at most about doubles the tick instead of stalling one tick for all of it.
+    /// least one each), so a bulk resize lengthens the tick by about a third instead of stalling one tick for all of it.
     static constexpr uint32 LOGIN_TICK_BUDGET_MIN_US = 4000;
-    static constexpr uint32 LOGIN_TICK_BUDGET_DIFF_DIVISOR = 2;
+    static constexpr uint32 LOGIN_TICK_BUDGET_DIFF_DIVISOR = 4;
     /// Whether this world tick's login budget has time left (a login request, an entry or a logout charges it).
     bool LoginBudgetLeft() const { return _loginTickSpentUs < _loginTickBudgetUs; }
 
