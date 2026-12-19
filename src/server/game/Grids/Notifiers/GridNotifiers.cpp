@@ -68,10 +68,12 @@ void VisibleNotifier::SendToSelf()
         }
     }
 
+    bool const clientless = i_player.IsClientlessReceiver();
     for (ObjectGuid const& outOfRangeGuid : vis_guids)
     {
         i_player.m_clientGUIDs.erase(outOfRangeGuid);
-        i_data.AddOutOfRangeGUID(outOfRangeGuid);
+        if (!clientless)
+            i_data.AddOutOfRangeGUID(outOfRangeGuid);
 
         if (outOfRangeGuid.IsPlayer())
         {

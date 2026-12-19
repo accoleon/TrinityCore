@@ -2915,6 +2915,8 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         GuidUnorderedSet m_visibleTransports;
 
         bool HaveAtClient(BaseEntity const* u) const;
+        /// The session drops every packet and Bot.ClientlessReceivers is on (ClientlessReceiver.h).
+        bool IsClientlessReceiver() const;
 
         bool IsNeverVisibleFor(WorldObject const* seer, bool allowServersideObjects) const override;
 

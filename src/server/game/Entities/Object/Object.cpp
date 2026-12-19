@@ -1111,6 +1111,9 @@ void WorldObject::SendMessageToSet(WorldPacket const* data, bool self) const
 
 void WorldObject::SendMessageToSetInRange(WorldPacket const* data, float dist, bool /*self*/) const
 {
+    if (!GetMap()->NeedsBroadcast())
+        return;
+
     Trinity::PacketSenderRef sender(data);
     Trinity::MessageDistDeliverer<Trinity::PacketSenderRef> notifier(this, sender, dist);
     Cell::VisitWorldObjects(this, notifier, dist);
@@ -1118,6 +1121,9 @@ void WorldObject::SendMessageToSetInRange(WorldPacket const* data, float dist, b
 
 void WorldObject::SendMessageToSet(WorldPacket const* data, Player const* skipped_rcvr) const
 {
+    if (!GetMap()->NeedsBroadcast())
+        return;
+
     Trinity::PacketSenderRef sender(data);
     Trinity::MessageDistDeliverer<Trinity::PacketSenderRef> notifier(this, sender, GetVisibilityRange(), false, skipped_rcvr);
     Cell::VisitWorldObjects(this, notifier, GetVisibilityRange());
@@ -1144,6 +1150,9 @@ struct CombatLogSender
 
 void WorldObject::SendCombatLogMessage(WorldPackets::CombatLog::CombatLogServerPacket* combatLog) const
 {
+    if (!GetMap()->NeedsBroadcast())
+        return;
+
     CombatLogSender combatLogSender(combatLog);
 
     if (Player const* self = ToPlayer())
@@ -3073,7 +3082,8 @@ struct WorldObjectClientDestroyWork
         if (Unit const* unit = object->ToUnit(); unit && unit->GetCharmerGUID() == player->GetGUID()) /// @todo this is for puppet
             return;
 
-        object->DestroyForPlayer(player);
+        if (!player->IsClientlessReceiver())
+            object->DestroyForPlayer(player);
         player->m_clientGUIDs.erase(object->GetGUID());
     }
 };
@@ -3106,6 +3116,9 @@ struct WorldObjectChangeAccumulator
     void operator()(Player* player)
     {
         // Only send update once to a player
+        if (player->IsClientlessReceiver())
+            return;
+
         if (player->HaveAtClient(&i_object) && plr_list.insert(player->GetGUID()).second)
             i_object.BuildFieldsUpdate(player, i_updateDatas);
     }
@@ -3115,10 +3128,13 @@ void WorldObject::BuildUpdate(UpdateDataMapType& data_map)
 {
     BuildUpdateChangesMask();
 
-    WorldObjectChangeAccumulator notifier(*this, data_map);
-    WorldObjectVisibleChangeVisitor visitor(notifier);
-    //we must build packets for all visible players
-    Cell::VisitWorldObjects(this, visitor, GetVisibilityRange());
+    if (GetMap()->NeedsBroadcast())
+    {
+        WorldObjectChangeAccumulator notifier(*this, data_map);
+        WorldObjectVisibleChangeVisitor visitor(notifier);
+        //we must build packets for all visible players
+        Cell::VisitWorldObjects(this, visitor, GetVisibilityRange());
+    }
 
     ClearUpdateMask(false);
 }

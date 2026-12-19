@@ -17,6 +17,7 @@
 
 #include "MoveSplineInit.h"
 #include "Creature.h"
+#include "Map.h"
 #include "MoveSpline.h"
 #include "MovementPackets.h"
 #include "PathGenerator.h"
@@ -162,6 +163,10 @@ namespace Movement
         move_spline.Initialize(args);
         // A bot's door-cut path row is written `launched` 1 when the spline ends at the cut point.
         PendingDoorCut::NoteLaunch(unit, G3D::Vector3(args.path.back().x, args.path.back().y, args.path.back().z));
+
+        // The spline packet only reaches clients: no client on the map, no packet.
+        if (Map const* map = unit->FindMap(); map && !map->NeedsBroadcast())
+            return move_spline.Duration();
 
         WorldPackets::Movement::MonsterMove packet;
         packet.MoverGUID = unit->GetGUID();

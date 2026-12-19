@@ -16,6 +16,7 @@
  */
 
 #include "BotConfig.h"
+#include "ClientlessReceiver.h"
 #include "Config.h"
 #include "RaceMask.h"
 #include "SharedDefines.h"
@@ -71,6 +72,7 @@ namespace
     {
         c.AcceptInvites = sConfigMgr->GetBoolDefault("Bot.AcceptInvites", true);
         c.AI.SlowLayerIntervalMs = sConfigMgr->GetIntDefault("Bot.AI.SlowLayerIntervalMs", 100, true);
+        c.ClientlessReceivers = sConfigMgr->GetBoolDefault("Bot.ClientlessReceivers", false);
         c.Approach.ActReachYd = sConfigMgr->GetFloatDefault("Bot.Approach.ActReachYd", 5.5f);
         c.Approach.DetourMarginYd = sConfigMgr->GetFloatDefault("Bot.Approach.DetourMarginYd", 8.0f);
         c.Approach.EntryLeadYd = sConfigMgr->GetFloatDefault("Bot.Approach.EntryLeadYd", 25.0f);
@@ -346,6 +348,8 @@ namespace
     }
 }
 
+std::atomic<bool> ClientlessReceiver::Enabled{ false };
+
 BotConfig const* BotConfig::Get()
 {
     if (BotConfig const* current = s_current.load(std::memory_order_acquire))
@@ -360,5 +364,6 @@ void BotConfig::Load()
     Read(*snapshot);
     std::lock_guard<std::mutex> lock(s_loadMutex);
     s_current.store(snapshot.get(), std::memory_order_release);
+    ClientlessReceiver::Enabled.store(snapshot->ClientlessReceivers, std::memory_order_relaxed);
     s_snapshots.push_back(std::move(snapshot));
 }

@@ -21,6 +21,7 @@
 #include "Define.h"
 
 #include "Cell.h"
+#include "ClientlessReceiver.h"
 #include "DatabaseEnvFwd.h"
 #include "DynamicTree.h"
 #include "GridDefines.h"
@@ -399,6 +400,11 @@ class TC_GAME_API Map : public GridRefManager<NGridType>
         void markCell(uint32 pCellId) { marked_cells.set(pCellId); }
 
         bool HavePlayers() const { return !m_mapRefManager.empty(); }
+        /// A broadcast from an object of this map has a receiver whose session keeps packets (ClientlessReceiver.h).
+        bool NeedsBroadcast() const
+        {
+            return ClientlessReceiver::MapNeedsBroadcast(ClientlessReceiver::IsEnabled(), _hasClientPlayer.load(std::memory_order_relaxed));
+        }
         uint32 GetPlayersCountExceptGMs() const;
         bool ActiveObjectsNearGrid(NGridType const& ngrid) const;
 
@@ -686,6 +692,9 @@ class TC_GAME_API Map : public GridRefManager<NGridType>
 
         MapRefManager m_mapRefManager;
         MapRefManager::iterator m_mapRefIter;
+        // A player of the map has a session that keeps packets: recomputed at each Map::Update, set by
+        // AddPlayerToMap. A player that leaves or loses its socket leaves it true until the next update.
+        std::atomic<bool> _hasClientPlayer{ true };
 
         int32 m_VisibilityNotifyPeriod;
 

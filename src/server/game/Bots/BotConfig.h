@@ -45,6 +45,8 @@ public:
         /// The non-combat layers' cadence; BotAI::SlowLayerIntervalMs clamps it to 0..1000.
         int32 SlowLayerIntervalMs = 0; // Bot.AI.SlowLayerIntervalMs
     } AI;
+    /// Skip the packet-only work for receivers whose session has no client (ClientlessReceiver.h).
+    bool ClientlessReceivers = false; // Bot.ClientlessReceivers
     bool Enabled = false; // Bot.Enabled
     struct
     {

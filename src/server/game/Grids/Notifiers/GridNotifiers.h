@@ -200,6 +200,9 @@ namespace Trinity
             if (player == i_source || (team && player->GetEffectiveTeam() != team) || skipped_receiver == player)
                 return;
 
+            if (player->IsClientlessReceiver())
+                return;
+
             if (!player->HaveAtClient(i_source))
                 return;
 
@@ -228,7 +231,7 @@ namespace Trinity
         void SendPacket(Player const* player) const
         {
             // never send packet to self
-            if (player == i_source || !player->HaveAtClient(i_source) || player->IsFriendlyTo(i_source))
+            if (player == i_source || player->IsClientlessReceiver() || !player->HaveAtClient(i_source) || player->IsFriendlyTo(i_source))
                 return;
 
             i_packetSender(player);

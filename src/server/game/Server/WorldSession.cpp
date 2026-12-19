@@ -16,6 +16,7 @@
  */
 
 #include "WorldSession.h"
+#include "ClientlessReceiver.h"
 #include "Account.h"
 #include "AccountMgr.h"
 #include "AuthenticationPackets.h"
@@ -223,12 +224,22 @@ std::string WorldSession::GetPlayerInfo() const
     return Trinity::StringFormat("[Player: Account: {}]", GetAccountId());
 }
 
+bool WorldSession::DropsPackets() const
+{
+    return ClientlessReceiver::DropsPackets(_isBotSession, m_Socket[CONNECTION_TYPE_REALM] != nullptr);
+}
+
+bool WorldSession::IsClientlessReceiver() const
+{
+    return ClientlessReceiver::IsEnabled() && DropsPackets();
+}
+
 /// Send a packet to the client
 void WorldSession::SendPacket(WorldPacket const* packet, bool forced /*= false*/)
 {
     // Socket-less bot sessions have no client to receive packets; drop them. A self-bot's session
     // (a client's character the bot AI drives) keeps its socket and its packets.
-    if (_isBotSession && !m_Socket[CONNECTION_TYPE_REALM])
+    if (DropsPackets())
         return;
 
     if (!opcodeTable.IsValid(static_cast<OpcodeServer>(packet->GetOpcode())))

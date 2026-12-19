@@ -417,6 +417,8 @@ bool Map::AddPlayerToMap(Player* player, bool initPlayer /*= true*/)
     // Check if we are adding to correct map
     ASSERT (player->GetMap() == this);
     player->SetMap(this);
+    if (!player->GetSession()->DropsPackets())
+        _hasClientPlayer.store(true, std::memory_order_relaxed);
     player->AddToWorld();
 
     if (initPlayer)
@@ -690,6 +692,17 @@ void Map::Update(uint32 t_diff)
             session->Update(t_diff, updater);
         }
     }
+
+    bool hasClientPlayer = false;
+    for (MapReference const& ref : m_mapRefManager)
+    {
+        if (!ref.GetSource()->GetSession()->DropsPackets())
+        {
+            hasClientPlayer = true;
+            break;
+        }
+    }
+    _hasClientPlayer.store(hasClientPlayer, std::memory_order_relaxed);
 
     /// process any due respawns
     if (_respawnCheckTimer <= t_diff)

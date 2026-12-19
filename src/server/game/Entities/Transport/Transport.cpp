@@ -687,7 +687,7 @@ void Transport::BuildUpdate(UpdateDataMapType& data_map)
     BuildUpdateChangesMask();
 
     for (MapReference const& playerReference : GetMap()->GetPlayers())
-        if (playerReference.GetSource()->InSamePhase(this))
+        if (playerReference.GetSource()->InSamePhase(this) && !playerReference.GetSource()->IsClientlessReceiver())
             BuildFieldsUpdate(playerReference.GetSource(), data_map);
 
     ClearUpdateMask(true);

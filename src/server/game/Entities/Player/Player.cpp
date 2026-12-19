@@ -158,6 +158,7 @@
 #include <boost/dynamic_bitset.hpp>
 #include <G3D/g3dmath.h>
 #include <sstream>
+#include <type_traits>
 
 // corpse reclaim times
 #define DEATH_EXPIRE_STEP (5*MINUTE)
@@ -6336,6 +6337,9 @@ void Player::SendMessageToSetInRange(WorldPacket const* data, float dist, bool s
     if (self)
         SendDirectMessage(data);
 
+    if (!GetMap()->NeedsBroadcast())
+        return;
+
     Trinity::PacketSenderRef sender(data);
     Trinity::MessageDistDeliverer<Trinity::PacketSenderRef> notifier(this, sender, dist);
     Cell::VisitWorldObjects(this, notifier, dist);
@@ -6346,6 +6350,9 @@ void Player::SendMessageToSetInRange(WorldPacket const* data, float dist, bool s
     if (self)
         SendDirectMessage(data);
 
+    if (!GetMap()->NeedsBroadcast())
+        return;
+
     Trinity::PacketSenderRef sender(data);
     Trinity::MessageDistDeliverer<Trinity::PacketSenderRef> notifier(this, sender, dist, own_team_only, nullptr, required3dDist);
     Cell::VisitWorldObjects(this, notifier, dist);
@@ -6355,6 +6362,9 @@ void Player::SendMessageToSet(WorldPacket const* data, Player const* skipped_rcv
 {
     if (skipped_rcvr != this)
         SendDirectMessage(data);
+
+    if (!GetMap()->NeedsBroadcast())
+        return;
 
     // we use World::GetMaxVisibleDistance() because i cannot see why not use a distance
     // update: replaced by GetMap()->GetVisibilityDistance()
@@ -18188,6 +18198,9 @@ void Player::SendQuestUpdateAddPlayer(Quest const* quest, uint16 newCount) const
 
 void Player::SendQuestGiverStatusMultiple()
 {
+    if (IsClientlessReceiver())
+        return;
+
     WorldPackets::Quest::QuestGiverStatusMultiple response;
 
     for (auto itr = m_clientGUIDs.begin(); itr != m_clientGUIDs.end(); ++itr)
@@ -25887,6 +25900,11 @@ bool Player::HaveAtClient(BaseEntity const* u) const
     return u == this || m_clientGUIDs.find(u->GetGUID()) != m_clientGUIDs.end();
 }
 
+bool Player::IsClientlessReceiver() const
+{
+    return m_session->IsClientlessReceiver();
+}
+
 bool Player::IsNeverVisibleFor(WorldObject const* seer, bool allowServersideObjects) const
 {
     if (Unit::IsNeverVisibleFor(seer, allowServersideObjects))
@@ -26061,6 +26079,14 @@ void Player::UpdateVisibilityOf(Trinity::IteratorPair<WorldObject**> targets)
 
 void Player::UpdateVisibilityOf(WorldObject* target)
 {
+    bool const clientless = IsClientlessReceiver();
+    if (clientless && !target->IsUnit())
+    {
+        // Nothing but packets reads a non-unit entry of the visibility set.
+        m_clientGUIDs.erase(target->GetGUID());
+        return;
+    }
+
     if (HaveAtClient(target))
     {
         if (!CanSeeOrDetect(target, { .DistanceCheck = true }))
@@ -26080,10 +26106,13 @@ void Player::UpdateVisibilityOf(WorldObject* target)
                     break;
             }
 
-            if (!target->IsDestroyedObject())
-                target->SendOutOfRangeForPlayer(this);
-            else
-                target->DestroyForPlayer(this);
+            if (!clientless)
+            {
+                if (!target->IsDestroyedObject())
+                    target->SendOutOfRangeForPlayer(this);
+                else
+                    target->DestroyForPlayer(this);
+            }
 
             m_clientGUIDs.erase(target->GetGUID());
 
@@ -26096,7 +26125,8 @@ void Player::UpdateVisibilityOf(WorldObject* target)
     {
         if (CanSeeOrDetect(target, { .DistanceCheck = true }))
         {
-            target->SendUpdateToPlayer(this);
+            if (!clientless)
+                target->SendUpdateToPlayer(this);
             m_clientGUIDs.insert(target->GetGUID());
 
             #ifdef TRINITY_DEBUG
@@ -26105,7 +26135,8 @@ void Player::UpdateVisibilityOf(WorldObject* target)
 
             // target aura duration for caster show only if target exist at caster client
             // send data at target visibility change (adding to client)
-            SendInitialVisiblePackets(target);
+            if (!clientless)
+                SendInitialVisiblePackets(target);
         }
     }
 }
@@ -26187,16 +26218,30 @@ void Player::SendInitialVisiblePackets(WorldObject* target) const
 template<class T>
 void Player::UpdateVisibilityOf(T* target, UpdateData& data, std::set<WorldObject*>& visibleNow)
 {
+    bool const clientless = IsClientlessReceiver();
+    if constexpr (!std::is_base_of_v<Unit, T>)
+    {
+        if (clientless)
+        {
+            // Nothing but packets reads a non-unit entry of the visibility set.
+            m_clientGUIDs.erase(target->GetGUID());
+            return;
+        }
+    }
+
     if (HaveAtClient(target))
     {
         if (!CanSeeOrDetect(target, { .DistanceCheck = true }))
         {
             BeforeVisibilityDestroy<T>(target, this);
 
-            if (!target->IsDestroyedObject())
-                target->BuildOutOfRangeUpdateBlock(&data);
-            else
-                target->BuildDestroyUpdateBlock(&data);
+            if (!clientless)
+            {
+                if (!target->IsDestroyedObject())
+                    target->BuildOutOfRangeUpdateBlock(&data);
+                else
+                    target->BuildDestroyUpdateBlock(&data);
+            }
 
             m_clientGUIDs.erase(target->GetGUID());
 
@@ -26209,9 +26254,12 @@ void Player::UpdateVisibilityOf(T* target, UpdateData& data, std::set<WorldObjec
     {
         if (CanSeeOrDetect(target, { .DistanceCheck = true }))
         {
-            target->BuildCreateUpdateBlockForPlayer(&data, this);
+            if (!clientless)
+            {
+                target->BuildCreateUpdateBlockForPlayer(&data, this);
+                visibleNow.insert(target);
+            }
             m_clientGUIDs.insert(target->GetGUID());
-            visibleNow.insert(target);
 
             #ifdef TRINITY_DEBUG
                 TC_LOG_DEBUG("maps", "Object {} is visible now for player {}. Distance = {}", target->GetGUID().ToString(), GetGUID().ToString(), GetDistance(target));
@@ -27422,6 +27470,9 @@ bool Player::HasQuestForGO(int32 GOId) const
 
 void Player::UpdateVisibleObjectInteractions(bool allUnits, bool onlySpellClicks, bool gameObjectQuestGiverStatus, bool questObjectiveGameObjects)
 {
+    if (IsClientlessReceiver())
+        return;
+
     WorldPackets::Quest::QuestGiverStatusMultiple giverStatusMultiple;
     UpdateData udata(GetMapId());
     for (ObjectGuid visibleObjectGuid : m_clientGUIDs)

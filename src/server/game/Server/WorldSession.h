@@ -1099,6 +1099,10 @@ class TC_GAME_API WorldSession
         /// BotMgr and driven by the normal world session update loop.
         void SetBotSession(bool isBot) { _isBotSession = isBot; }
         bool IsBotSession() const { return _isBotSession; }
+        /// Every packet sent to this session is dropped (a bot session without a realm socket; see SendPacket).
+        bool DropsPackets() const;
+        /// The client-only work for this session's player is skipped (Bot.ClientlessReceivers, ClientlessReceiver.h).
+        bool IsClientlessReceiver() const;
         /// The last refusal the core would have sent a bot session (BuyResult / InventoryResult name, or the named
         /// silent check); the controller clears it before a call and reads it after.
         void SetBotRefusal(std::string reason) { _botRefusal = std::move(reason); }
