@@ -110,3 +110,22 @@ dungeon_update_bot difference is within the arms' drift.
 
 Acceptance: every Den party finished 3/3 with no wipe on both builds, raid kills equal, pulls and run seconds within
 +-10 %, dungeon_update_bot mean not worse than +5 %: pass.
+
+## Round 2: re-applied on `bots` 183ee96b7d4 (item 1640's leader chat, item 1878's BotAI split)
+
+The first round is `hold/i1897a-r1` (abf6b5e943). The three steps are re-applied one commit each: `restructure.py` (member map
+extended with item 1640's `Run::HealerAnnouncedPull` and `Run::HealerAnnounceEnded`, both in `PrepState`, the healer hold's
+owner), the old step-2 `UpdatePuller` split with item 1640's `Announce` call in `PullerCommit`, and the `BotDungeonPackMath`
+cherry-pick (clean). `BotInstanceController.cpp` keeps `run.End.EndedBy`.
+
+Item 1640 survival: 51 lines of `aec3c17e6a4` in BotDungeonMgr.h/Hold/Prep/Puller/Wipe.cpp; 40 are in the tip unchanged, 11 differ by the
+sub-struct path or the indent only (`run.HealerAnnouncedPull` -> `run.Prep.HealerAnnouncedPull` x7, the same two members' declarations and
+comment in `PrepState`, `run.PrePullDone` -> `run.Prep.PrePullDone`); none is missing.
+
+Checks: -Werror build green; bot-state-teardown 0 findings; bot-conf-keys ok; tidy gate `0 new, 16 existing` (`tidy-gate-round2.log`);
+offline tests `All tests passed (3588 assertions in 240 test cases)`, `[botdungeonpackmath]` 51 assertions in 8 cases.
+
+Regression (`den10-after.stage`, ten concurrent Den parties, run_id 6, `den-runs-round2.tsv`): 10/10 finished 3/3, 0 deaths, 0 wipes;
+pulls mean 30.7 (median 30.5, worst 33) against 31.2 (-1.6 %); run seconds mean 1302.2 (median 1304, worst 1346) against 1306 (-0.3 %).
+The run has no human in a party, and the leader's notices wait for one (`Group.controller.chat` rows 0, as in `docs/evidence/i1640a`
+without a human); the announce sites ran (307 `pull pulling` rows, 60 `prepull` rows, the `Announce` calls sit on them).
