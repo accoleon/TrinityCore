@@ -32,6 +32,7 @@ namespace
         {
             std::ofstream out(path);
             out << "[worldserver]\n";
+            out << "Bot.Enabled = 1\n"; // a section with no key does not load
             if (!value.empty())
                 out << "Bot.ClientlessReceivers = " << value << "\n";
         }
