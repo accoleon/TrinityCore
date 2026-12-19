@@ -1,0 +1,4 @@
+log DBErrors.log "Duplicate entry" == 0
+db "SELECT COUNT(*) FROM group_member WHERE guid > 13 AND guid IN (SELECT guid FROM `groups`) AND guid NOT IN (SELECT guid FROM group_member GROUP BY guid HAVING COUNT(*)=5)" == 0
+db "SELECT COUNT(*) FROM group_member gm LEFT JOIN `groups` g ON g.guid=gm.guid WHERE g.guid IS NULL" == 0
+log Bots.log "entered finder dungeon 3051" == 30
