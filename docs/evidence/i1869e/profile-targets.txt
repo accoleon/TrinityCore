@@ -1,0 +1,77 @@
+### kids BotDungeonMgr::PartyGathered 1.78%
+   1.11% BotSteer::EyesMeet
+   0.45% BotSteer::UnitsEyesMeet
+   0.19% Map::isInLineOfSight
+   0.01% (self)
+   0.00% WorldObject::IsWithinLOSInMap
+   0.00% WorldObject::GetDistance
+   0.00% PhasingHandler::GetTerrainMapId
+   0.00% [unknown]
+   0.00% BotDungeonMgr::IsCrossing
+### kids BotSteer::EyesMeet 1.17%
+   0.64% Map::isInLineOfSight
+   0.52% BotSteer::EyeZ
+   0.01% Unit::GetCollisionHeight
+   0.00% PhasingHandler::GetTerrainMapId
+   0.00% (self)
+### kids BotSteer::EyeZ 1.01%
+   0.56% TerrainInfo::GetStaticHeight
+   0.44% Map::isInLineOfSight
+   0.01% DynamicMapTree::getHeight
+### kids BotHazard::GetCreatureHazardRadius 0.71%
+   0.39% WorldObject::IsHostileTo
+   0.19% Aura::GetCaster
+   0.11% (self)
+   0.01% [unknown]
+   0.00% SpellEffectInfo::IsEffect
+   0.00% SpellMgr::GetSpellInfo
+### kids BotDungeonMgr::UpdateTankless 0.58%
+   0.23% Trinity::Impl::StringVFormat[abi:cxx11]
+   0.11% BotLfgMgr::GetRole
+   0.11% [unknown]
+   0.04% BotLfgMgr::IsPartyTank
+   0.04% (self)
+   0.02% BotRotationMgr::GetSpecName[abi:cxx11]
+   0.01% std::__cxx11::basic_string::_M_mutate
+   0.01% tolower$plt
+   0.01% operator delete
+   0.00% memcpy$plt
+### kids BotLfgMgr::IsPartyTank 1.02%
+   0.97% BotLfgMgr::GetRole
+   0.03% (self)
+   0.01% Group::isLFGGroup
+   0.00% Group::GetLfgRoles
+### parents BotDungeonMgr::PartyGathered 1.78%
+   1.26% BotDungeonMgr::LogPartyCohesion
+   0.52% BotDungeonMgr::GatherHold
+### parents BotSteer::UnitsEyesMeet 0.46%
+   0.45% BotDungeonMgr::PartyGathered
+   0.01% BotAI::UpdateStopFollow
+### parents BotLfgMgr::IsPartyTank 1.02%
+   0.45% BotRotationMgr::TrackOutOfMelee
+   0.10% BotDungeonMgr::IsMarchAnchor
+   0.06% BotAI::ResolveBossArena
+   0.05% BotDungeonMgr::GetMarchAnchor
+   0.05% BotAI::ResolveCombatPosture
+   0.04% BotDungeonMgr::UpdateTankless
+   0.04% BotAI::UpdateEncounterRoleStand
+   0.03% BotAI::ResolvePartyAssistTarget
+   0.03% BotAI::ResolveInstanceTank
+   0.03% BotAI::TankSoakHeld
+   0.02% BotAIDetail::GetVictimHold
+   0.02% BotAI::UpdateEncounterMarks
+   0.01% BotAI::UpdateCombatHazardAvoidance
+   0.01% BotAI::IsAssistTargetInReach
+### parents BotDungeonMgr::IsDrivingRun 0.49%
+   0.22% BotDungeonMgr::IsMarchAnchor
+   0.07% BotDungeonMgr::GetMarchAnchor
+   0.07% BotRotationMgr::RefreshInterruptRanks
+   0.06% BotAI::ResolveFollowTarget
+   0.04% BotDungeonMgr::UpdateBot
+   0.02% BotRotationDetail::InterruptWindowMs
+   0.01% BotDungeonMgr::SyncRun
+### parents BotRotationMgr::StrategyRangedPosture 0.69%
+   0.54% BotAI::ResolveCombatPosture
+   0.15% BotAI::IsMeleeHealer
+   0.00% BotAI::UseWalkAbility
+   0.00% BotAI::ResolveEngageStandOff
