@@ -862,6 +862,7 @@ std::size_t BotMgr::CountBotState(ObjectGuid guid, std::size_t& kept) const
         [guid](std::pair<ObjectGuid, char const*> const& pending) { return pending.first == guid; }));
     std::size_t left = 0;
     left += _botSessions.count(guid);
+    left += std::size_t(std::ranges::count_if(_queuedLogins, [guid](QueuedBotLogin const& login) { return login.Guid == guid; }));
     {
         std::lock_guard<std::mutex> selfLock(_selfBotMutex);
         left += _selfBots.count(guid);
