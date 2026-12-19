@@ -65,7 +65,7 @@ former lambdas' call arguments and the pre-pick holds' stops (`return false` -> 
 |---|---|---|
 | `NearestOnSegment2D` | `RoamThreatOf` segment scan | BotDungeonMgrInternal.cpp |
 | `SegmentDistance2D` | `PatrolCourseOf` `segDist` lambda | `CourseStartDirection` |
-| `InRadius2D` | the `dx*dx + dy*dy <= RadiusSq` cluster checks | 5 checks in PackPicker and the kill book scan, `PickBossRoomTrash`'s room check |
+| `InRadius2D` | the `dx*dx + dy*dy <= RadiusSq` cluster checks | 4 checks in BotDungeonMgrPackPicker.cpp (the density gate's `AroundCheck` among them), `ScanKillBook`, and the boss-room `RoomCheck` (with its height band) |
 | `RoamSpot`, `RoamSpotMargin` | BotDungeonMgrInternal.h/.cpp (margin and height now parameters; the Internal wrapper passes `BOT_DUNGEON_CLEAR_SPOT_MARGIN/HEIGHT`) | `PatrolCourseOf`, the patrol gate |
 | `NearestNode2D`, `CourseStartDirection`, `CourseStep`, `CourseReturnMs` | `PatrolCourseOf` (nearest node, direction, `step` lambda, the return walk) | `PatrolCourseOf` |
 | `PullGateBeforeNearby` | `PullDensity::Refusal`'s health / engaged / off checks | `PullDensity::Refusal` |
