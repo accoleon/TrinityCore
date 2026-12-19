@@ -21,6 +21,7 @@
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <map>
+#include <memory>
 #include <mutex>
 #include <set>
 #include <string>
@@ -282,6 +283,8 @@ private:
     void EnsureMinimumRoster(uint32 budget = 0);
     /// Runtime roster growth: one small batch of creations toward `Min`, paced by the world tick.
     void GrowRoster();
+    /// Advance the in-flight growth creations (account ticket, character row, commit) without blocking the tick.
+    void AdvanceGrowth();
     std::vector<std::pair<uint8, uint8>> AlliancePairs() const;
     void StartPool();
     void Reconcile();
@@ -312,6 +315,9 @@ private:
     uint32 _reconcileTimer = 0;
     uint32 _reloadTimer = 0;
     uint32 _growTimer = 0;
+    /// One bot being created by the runtime growth: the account ticket, then the character row and its commits.
+    struct GrowingBot;
+    std::vector<std::shared_ptr<GrowingBot>> _growing;   // bot-state: kept world-thread creations in flight toward Min
     /// The config snapshot the pool last read; a different pointer means a reload published a new one.
     void const* _configSeen = nullptr;
     /// Race/gender rotation of the overflow creation, kept across the growth batches.

@@ -21,6 +21,8 @@
 #include "BotEventLog.h"
 #include <chrono>
 #include <limits>
+#include <memory>
+#include "Timer.h"
 #include "BotQuestMgr.h"
 #include "BotMgr.h"
 #include "BattlenetAccountMgr.h"
@@ -55,7 +57,8 @@ namespace
     constexpr uint32 MAX_LOGIN_FAILURES = 6;
     /// Runtime roster growth: one batch of at most GROW_BATCH creations every GROW_INTERVAL_MS.
     constexpr uint32 GROW_INTERVAL_MS = 200;
-    constexpr uint32 GROW_BATCH = 2;
+    /// Growth creations in flight at once (each waits on the account allocation and the database commits).
+    constexpr uint32 GROW_IN_FLIGHT = 8;
 }
 
 BotPoolMgr* BotPoolMgr::instance()
@@ -127,6 +130,9 @@ void BotPoolMgr::Update(uint32 diff)
         _configSeen = sBotConfig;
         ReloadPoolConfig();
     }
+
+    if (!_growing.empty())
+        AdvanceGrowth();
 
     if (_active && _min)
     {
@@ -351,17 +357,81 @@ BotPoolCoverage BotPoolMgr::GetCoverage() const
     return coverage;
 }
 
+struct BotPoolMgr::GrowingBot
+{
+    std::shared_ptr<BotAccountTicket> Account;
+    BotCharacterCreation Creation;
+    std::string Name;
+    uint8 Race = 0;
+    uint8 Class = 0;
+    uint8 Gender = 0;
+    uint32 StartMs = 0;
+    bool Begun = false;
+};
+
+void BotPoolMgr::AdvanceGrowth()
+{
+    sBotMgr->ProcessBotAccounts();
+
+    // At most one character row per pass: Player::Create and SaveToDB run on the world thread.
+    bool begunOne = false;
+    for (auto itr = _growing.begin(); itr != _growing.end();)
+    {
+        GrowingBot& bot = **itr;
+        bool done = false;
+        if (!bot.Begun)
+        {
+            if (bot.Account->Done && !begunOne)
+            {
+                if (!bot.Account->Error.empty())
+                    done = true;   // FinishBotAccount emitted the create_failed event
+                else
+                {
+                    begunOne = true;
+                    bot.Creation = sBotMgr->BeginBotCreationOnAccount(*bot.Account, bot.Name, bot.Race, bot.Class, bot.Gender,
+                        sBotConfig->Test.UseNPE);
+                    bot.Begun = true;
+                    if (!bot.Creation.Error.empty())
+                        done = true;
+                    else if (bot.Creation.Ready)
+                    {
+                        RegisterBot(bot.Creation.Guid, bot.Creation.GameAccountId);
+                        done = true;
+                    }
+                }
+            }
+        }
+        else if (BotMgr::CharacterCreationCommitted(bot.Creation))
+        {
+            sBotMgr->FinishCharacterCreation(bot.Creation);
+            done = true;
+            if (bot.Creation.Ready)
+            {
+                RegisterBot(bot.Creation.Guid, bot.Creation.GameAccountId);
+                BotEvent("Pool", "roster", "created").Guid(bot.Creation.Guid).By("framework").Str("name", bot.Name)
+                    .Str("account", bot.Creation.GameAccountName).UInt("race", bot.Race).UInt("class", bot.Class)
+                    .UInt("gender", bot.Gender).UInt("ms", getMSTimeDiff(bot.StartMs, getMSTime())).Str("source", "grow").Emit();
+            }
+        }
+
+        if (done)
+            itr = _growing.erase(itr);
+        else
+            ++itr;
+    }
+}
+
 void BotPoolMgr::GrowRoster()
 {
-    uint32 const before = CountEnabled();
-    if (_min <= before)
+    if (_min <= CountEnabled() + _growing.size() || _growing.size() >= GROW_IN_FLIGHT)
         return;
 
-    EnsureMinimumRoster(GROW_BATCH);
+    uint32 const before = uint32(_growing.size());
+    EnsureMinimumRoster(GROW_IN_FLIGHT - before);
 
-    // A batch that created nothing (no free name, a creation error) waits for the next roster reload
+    // A pass that started nothing (no free name, a creation error) waits for the next roster reload
     // instead of retrying on every pass.
-    if (CountEnabled() == before)
+    if (_growing.size() == before)
         _growTimer = ROSTER_RELOAD_MS;
 }
 
@@ -440,6 +510,9 @@ void BotPoolMgr::EnsureMinimumRoster(uint32 budget)
     }
 
     std::map<uint8, uint32> census = ClassCensus();   // read once; incremented locally
+    for (std::shared_ptr<GrowingBot> const& bot : _growing)
+        if (!bot->Creation.Ready)
+            ++census[bot->Class];   // in flight: not in the roster yet
     for (auto const& entry : classRaces)
         census.emplace(entry.first, 0u);
 
@@ -458,7 +531,7 @@ void BotPoolMgr::EnsureMinimumRoster(uint32 budget)
     };
 
     bool stopped = false;
-    for (uint32 count = CountEnabled(); count < _min && (!budget || created < budget);)
+    for (uint32 count = CountEnabled() + (budget ? uint32(_growing.size()) : 0u); count < _min && (!budget || created < budget);)
     {
         // The class the roster holds fewest of that can still be created.
         uint8 charClass = 0;
@@ -523,6 +596,23 @@ void BotPoolMgr::EnsureMinimumRoster(uint32 budget)
             continue;
         }
 
+        if (budget)
+        {
+            // Runtime growth: the creation proceeds over the next ticks (`AdvanceGrowth`).
+            auto bot = std::make_shared<GrowingBot>();
+            bot->Account = sBotMgr->RequestBotAccount();
+            bot->Name = name;
+            bot->Race = race;
+            bot->Class = charClass;
+            bot->Gender = gender;
+            bot->StartMs = getMSTime();
+            _growing.push_back(std::move(bot));
+            ++census[charClass];
+            ++count;
+            ++created;
+            continue;
+        }
+
         std::string error;
         BotCreationResult result = sBotMgr->CreateBot(name, race, charClass, gender, useNPE, error);
         if (!result.Ok())
@@ -542,8 +632,8 @@ void BotPoolMgr::EnsureMinimumRoster(uint32 budget)
 
     uint64 const ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - started).count();
     uint32 const enabled = CountEnabled();
-    if (budget && !created && !stopped)
-        return;
+    if (budget)
+        return;   // growth reports each bot as it lands
     BotEvent("Pool", "roster", "filled").By("framework").UInt("ms", ms).UInt("created", created)
         .UInt("enabled", enabled).UInt("min", _min).Bool("stopped", stopped).Emit();
 }
