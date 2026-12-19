@@ -24,24 +24,24 @@ when knows(121536) and in_combat and charges(121536) >= 1 and is_moving and walk
 # taken for 10 s; an add on it drops its threat).
 when knows(586) and ready(586) and in_combat and (in_pending_impact or soaking or raid_cooldown_window or hazard_escaping or self_deadly or attackers >= 1 or damage_taken_pct >= 4) -> cast 586 self
 # step 1: 19236 Desperate Prayer - the personal defensive on the bot's own deadly projection, then the HP threshold.
-when knows(19236) and self_level >= 10 and ready(19236) and in_combat and self_deadly and not has_aura(19236) -> cast 19236 self
-when knows(19236) and self_level >= 10 and ready(19236) and in_combat and self_hp_pct <= 35 -> cast 19236 self
+include _kits/defend_deadly.dsl 19236 10
+include _kits/defend_hp.dsl 19236 10 35
 # step 2: 47788 Guardian Spirit on the first member a specific timeline ability makes deadly and no claim covers; then on a member projected at or below 25 percent.
 # the instance controller's external order: the member it names, with the spell it names
-when assigned_external_spell == 47788 and ready(47788) -> cast 47788 assigned_external_target
-when knows(47788) and ready(47788) -> cast 47788 first(party_members, deadly and deadly_by_ability and not external_claimed)
+include _kits/external_assigned.dsl 47788
+include _kits/external_deadly.dsl 47788
 when knows(47788) and ready(47788) and in_combat and target_projected_hp_pct <= 25 and not target_external_claimed -> cast 47788 party_member
 # step 3: 64843 Divine Hymn when Bot.Timeline.GroupCooldownMembers members are projected deadly, one per window (party claim).
-when knows(64843) and ready(64843) and deadly_count >= group_cooldown_members and not group_cooldown_claimed -> cast 64843
+include _kits/group_cd.dsl 64843
 # The instance controller's sequence plan: the raid cooldown its order names, issued shortly before the planned
 # raid damage window (assigned_group_cooldown_spell); group_cooldown_claimed lets the order's holder through.
-when assigned_group_cooldown_spell == 64843 and ready(64843) and not group_cooldown_claimed -> cast 64843
+include _kits/group_cd_assigned.dsl 64843
 # A raid cooldown on the raid's damage taken: an encounter's raid damage event (raid_cooldown_window, the boss
 # timeline's window after the event), or five or more members at 70 percent or less in a raid of ten or more
 # (a boss's raid-wide damage over time, as raid healers press theirs once its stacks have built up), one per window (party claim).
-when knows(64843) and ready(64843) and in_combat and group_members >= 10 and (raid_cooldown_window or count(party_members, hp_pct <= 70) >= 5) and not group_cooldown_claimed -> cast 64843
+include _kits/group_cd_raid.dsl 64843 70 5
 # The controller's dispel order (BotDispelPlan): the application and the dispeller are the board's; the rows below are the walk of a bot with no order.
-when assigned_dispel_spell == 527 and ready(527) -> cast 527 assigned_dispel_target
+include _kits/dispel_assigned.dsl 527
 # The healer's dispel (Purify) on a party member carrying a debuff it removes; an encounter's carried aura waits
 # for its drop spot (BotEncounter::DispelHeld).
 when knows(527) and ready(527) and in_combat and dispel_candidate(1) -> cast 527 dispel_candidate(1)

@@ -12,19 +12,19 @@ include _shared/trinkets.dsl
 include _shared/leaving_warrior.dsl
 
 # Item 1033: Rallying Cry when Bot.Timeline.GroupCooldownMembers members are projected deadly, one per window (party claim); healers have the first call.
-when knows(97462) and ready(97462) and deadly_count >= group_cooldown_members and not group_cooldown_claimed -> cast 97462
+include _kits/group_cd.dsl 97462
 # 1. Before the pull: Defensive Stance 386208 (lasts until cancelled; on self, its effects all target the
 #    caster), then Battle Shout 6673.
 when knows(386208) and not has_aura(386208) and ready(386208) -> cast 386208 self
 when knows(6673) and any(party_members, hp_pct > 0 and distance <= 40 and not has_aura(6673)) and ready(6673) -> cast 6673
 
 # 2. Taunts: own target, off target, then Challenging Shout 1161 on three loose enemies.
-when in_combat and role == tank and target_loose and ready(taunt) -> cast taunt victim
-when in_combat and role == tank and untaunted_enemy and ready(taunt) -> cast taunt untaunted
+include _kits/taunt_loose.dsl
+include _kits/taunt_peel.dsl
 when in_combat and role == tank and knows(1161) and loose_enemies(10) >= 3 and ready(1161) -> cast 1161
 
 # 3. Interrupt: Pummel 6552.
-when in_combat and knows(6552) and ready(6552) and kick_target(in_battleground or in_arena, 5) -> cast 6552 kick_target(in_battleground or in_arena, 5)
+include _kits/kick_pvp.dsl 6552 5
 
 # Item 1033: the wall on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold wall below.
 when in_combat and knows(871) and self_deadly and not has_aura(871) and ready(871) -> cast 871
@@ -45,7 +45,7 @@ when in_combat and knows(2565) and (melee_attackers_within(8) >= 1 or (victim an
 when in_combat and knows(190456) and attackers >= 1 and (power_pct(1) >= 80 or (power(1) >= 350 and self_hp_pct <= 70 and self_aura_remaining(190456) <= 1500)) and ready(190456) -> cast 190456
 
 # 6. Short cooldowns: Demoralizing Shout 1160, Avatar 107574.
-when in_combat and knows(1160) and enemies_within(10) >= 1 and ready(1160) -> cast 1160
+include _kits/aoe_combat.dsl 1160 10 1
 # Inside an instance a major cooldown (a cooldown over 60 s) is held for the next boss while its pull comes within the cooldown (`boss_reserve`); outside an instance it is used as before.
 when in_combat and knows(107574) and enemies_within(8) >= 1 and ready(107574) and (not boss_reserve(107574)) -> cast 107574
 
@@ -57,7 +57,7 @@ when victim and knows(57755) and target_distance > 8 and ready(57755) -> cast 57
 
 # 8. AoE threat: Thunder Clap 6343 on cooldown above Shield Slam from 2 enemies (SimulationCraft keeps it on cooldown at 2+
 #    targets); Revenge 6572 above Shield Slam at 3+ enemies.
-when in_combat and knows(6343) and enemies_within(8) >= 2 and ready(6343) -> cast 6343
+include _kits/aoe_combat.dsl 6343 8 2
 when victim and knows(6572) and enemies_within(8) >= 3 and (has_aura(5302) or power(1) >= 400) and ready(6572) -> cast 6572 victim
 
 # 10. Procs: Revenge! 5302 makes Revenge free.
@@ -73,7 +73,7 @@ when victim and knows(163201) and power(1) >= 200 and (target_hp_pct <= 20 or (k
 when victim and knows(6572) and power(1) >= 600 and ready(6572) -> cast 6572 victim
 
 # 13. Thunder Clap as single-target filler: it builds threat on everything near the tank.
-when in_combat and knows(6343) and enemies_within(8) >= 1 and ready(6343) -> cast 6343
+include _kits/aoe_combat.dsl 6343 8 1
 
 # 14. Filler: Devastate 20243 (passive once Devastator 236279 is bought - the walker skips a passive);
 #     Slam 1464 as the low-level Rage dump before Revenge.

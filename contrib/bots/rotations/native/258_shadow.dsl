@@ -17,7 +17,7 @@ include _shared/trinkets.dsl
 include _shared/leaving_priest.dsl
 
 # step 0: 15487 Silence
-when knows(15487) and self_level >= 26 and ready(15487) and victim and in_combat and interruptible_caster -> cast 15487 victim
+include _kits/kick.dsl 15487 26
 # Angelic Feather 121536 on the bot itself once a walk of 10 yd or more starts (hazard escape, soak, stand walk): its
 # 40 percent speed (121557, 5 s) lands at once; a charge is spent whenever one is ready and no speed buff is up.
 when knows(121536) and in_combat and charges(121536) >= 1 and is_moving and walk_remaining >= 10 and not has_aura(121557) and not has_aura(65081) -> cast 121536 self
@@ -26,14 +26,14 @@ when knows(121536) and in_combat and charges(121536) >= 1 and is_moving and walk
 when knows(586) and ready(586) and in_combat and (in_pending_impact or soaking or raid_cooldown_window or hazard_escaping or self_deadly or attackers >= 1 or damage_taken_pct >= 4) -> cast 586 self
 # step 1: 19236 Desperate Prayer
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
-when knows(19236) and self_level >= 10 and ready(19236) and in_combat and self_deadly and not has_aura(19236) -> cast 19236 self
-when knows(19236) and self_level >= 10 and ready(19236) and in_combat and self_hp_pct <= 35 -> cast 19236 self
+include _kits/defend_deadly.dsl 19236 10
+include _kits/defend_hp.dsl 19236 10 35
 # step 2: 32379 Shadow Word: Death
 when knows(32379) and self_level >= 14 and ready(32379) and victim and in_combat and target_hp_pct <= 20 -> cast 32379 victim
 # step 3: 21562 Power Word: Fortitude
 when knows(21562) and self_level >= 6 and ready(21562) and any(party_members, hp_pct > 0 and distance <= 40 and not has_aura(21562)) and not weapon_imbued(21562) and not poison_class_up(21562) and not heal_not_needed(21562) and not dot_still_running(21562) -> cast 21562
 # step 4: 232698 Shadowform
-when knows(232698) and self_level >= 10 and ready(232698) and in_combat and not own_aura_up(232698) and not weapon_imbued(232698) and not poison_class_up(232698) and not heal_not_needed(232698) and not dot_still_running(232698) -> cast 232698
+include _kits/buff.dsl 232698 10
 # Single-target priority: Wowhead's Archon list (Midnight), with SimulationCraft's priest_shadow.simc for the lines Wowhead
 # leaves to cooldowns (Voidform, Void Volley). docs/evidence/i1716/shadow/source-priority.txt holds both lists.
 # 1. Keep Vampiric Touch up: Tentacle Slam applies it, a hard cast when Tentacle Slam has no charge.

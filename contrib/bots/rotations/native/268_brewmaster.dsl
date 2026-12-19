@@ -12,11 +12,11 @@ include _shared/trinkets.dsl
 include _shared/leaving_monk.dsl
 
 # 2. Taunts: own target, off target (Provoke 115546 is the class taunt).
-when in_combat and role == tank and target_loose and ready(taunt) -> cast taunt victim
-when in_combat and role == tank and untaunted_enemy and ready(taunt) -> cast taunt untaunted
+include _kits/taunt_loose.dsl
+include _kits/taunt_peel.dsl
 
 # 3. Interrupt: Spear Hand Strike 116705; Leg Sweep 119381 on a pack.
-when in_combat and knows(116705) and ready(116705) and kick_target(in_battleground or in_arena, 5) -> cast 116705 kick_target(in_battleground or in_arena, 5)
+include _kits/kick_pvp.dsl 116705 5
 when in_combat and knows(119381) and attackers >= 3 and ready(119381) -> cast 119381
 
 # Item 1033: the wall on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold wall below.
@@ -42,7 +42,7 @@ when in_combat and knows(132578) and attackers >= 4 and ready(132578) -> cast 13
 when victim and knows(121253) and power(3) >= 40 and ready(121253) -> cast 121253 victim
 
 # 8. Breath of Fire 115181, then Blackout Kick 205523 (no Energy).
-when in_combat and knows(115181) and enemies_within(8) >= 1 and ready(115181) -> cast 115181
+include _kits/aoe_combat.dsl 115181 8 1
 when victim and knows(100780) and has_aura(228563) and (power(3) >= 65 or not knows(121253)) and ready(100780) -> cast 100780 victim
 when victim and knows(205523) and ready(205523) -> cast 205523 victim
 

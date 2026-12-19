@@ -16,11 +16,11 @@ include _shared/leaving_paladin.dsl
 when knows(465) and ready(465) and not has_aura(465) -> cast 465 self
 
 # 2. Taunts: own target, off target (Hand of Reckoning 62124 is the class taunt).
-when in_combat and role == tank and target_loose and ready(taunt) -> cast taunt victim
-when in_combat and role == tank and untaunted_enemy and ready(taunt) -> cast taunt untaunted
+include _kits/taunt_loose.dsl
+include _kits/taunt_peel.dsl
 
 # 3. Interrupt: Rebuke 96231; Avenger's Shield 31935 silences a caster while Rebuke is on cooldown.
-when in_combat and knows(96231) and ready(96231) and kick_target(in_battleground or in_arena, 5) -> cast 96231 kick_target(in_battleground or in_arena, 5)
+include _kits/kick_pvp.dsl 96231 5
 when in_combat and knows(31935) and not ready(96231) and ready(31935) and kick_target(in_battleground or in_arena, 30) -> cast 31935 kick_target(in_battleground or in_arena, 30)
 
 # 4. Defensives by severity: Lay on Hands 633, Divine Shield 642 once Lay on Hands is spent, Guardian of
@@ -40,8 +40,8 @@ when in_combat and knows(85673) and ((has_aura(327510) and self_hp_pct <= 80) or
 when in_combat and knows(53600) and attackers >= 1 and (has_aura(223819) or (power(9) >= 3 and (self_aura_remaining(132403) <= 2000 or power(9) >= 5))) and ready(53600) -> cast 53600
 
 # 6. Short cooldowns: Avenging Wrath 31884 / Sentinel 389539, Divine Toll 375576 at 2 Holy Power or less.
-when in_combat and knows(31884) and enemies_within(10) >= 1 and ready(31884) -> cast 31884
-when in_combat and knows(389539) and enemies_within(10) >= 1 and ready(389539) -> cast 389539
+include _kits/aoe_combat.dsl 31884 10 1
+include _kits/aoe_combat.dsl 389539 10 1
 when victim and knows(375576) and power(9) <= 2 and ready(375576) -> cast 375576 victim
 
 # 7. Ranged opener: Avenger's Shield 31935, Judgment 275779.
@@ -58,12 +58,12 @@ when in_combat and knows(26573) and enemies_within(8) >= 1 and not has_aura(1883
 #     Righteous 53595, Crusader Strike 35395 before either is bought.
 when victim and knows(275779) and ready(275779) -> cast 275779 victim
 when victim and knows(31935) and ready(31935) -> cast 31935 victim
-when in_combat and knows(204019) and enemies_within(8) >= 1 and ready(204019) -> cast 204019
+include _kits/aoe_combat.dsl 204019 8 1
 when victim and knows(53595) and ready(53595) -> cast 53595 victim
 when victim and knows(35395) and not knows(204019) and not knows(53595) and ready(35395) -> cast 35395 victim
 
 # 14. Filler: Consecration.
-when in_combat and knows(26573) and enemies_within(8) >= 1 and ready(26573) -> cast 26573
+include _kits/aoe_combat.dsl 26573 8 1
 
 # 15. Swing.
 when in_combat -> start_attack victim else current_target

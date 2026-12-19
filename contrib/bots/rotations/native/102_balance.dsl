@@ -20,16 +20,16 @@ include _shared/leaving_druid.dsl
 # Roadmap item 269: the peel. The engine's class-taunt switch is gone - this is the tank's own
 # taunt spell, *discovered* from the class's ability data (the DSL token `taunt`) rather
 # than named here, and `role == tank` is the same test the deleted switch used.
-when in_combat and role == tank and untaunted_enemy and ready(taunt) -> cast taunt untaunted
-when knows(106839) and self_level >= 26 and ready(106839) and victim and in_combat and interruptible_caster -> cast 106839 victim
+include _kits/taunt_peel.dsl
+include _kits/kick.dsl 106839 26
 # step 1: 22812 Barkskin
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
-when knows(22812) and self_level >= 10 and ready(22812) and in_combat and self_deadly and not has_aura(22812) -> cast 22812 self
-when knows(22812) and self_level >= 10 and ready(22812) and in_combat and self_hp_pct <= 35 -> cast 22812 self
+include _kits/defend_deadly.dsl 22812 10
+include _kits/defend_hp.dsl 22812 10 35
 # step 2: 1126 Mark of the Wild
 when knows(1126) and self_level >= 9 and ready(1126) and any(party_members, hp_pct > 0 and distance <= 40 and not has_aura(1126)) and not weapon_imbued(1126) and not poison_class_up(1126) and not heal_not_needed(1126) and not dot_still_running(1126) -> cast 1126
 # step 3: 24858 Moonkin Form
-when knows(24858) and self_level >= 10 and ready(24858) and in_combat and not own_aura_up(24858) and not weapon_imbued(24858) and not poison_class_up(24858) and not heal_not_needed(24858) and not dot_still_running(24858) -> cast 24858
+include _kits/buff.dsl 24858 10
 # Sunfire 93402 and Moonfire 8921 are dummy casts (the DoT auras are 164815 and 164812), so
 # dot_still_running never held and Sunfire was recast every GCD. The DoT rules read the aura; Starsurge
 # spends Astral Power above the fillers; Wrath and Starfire fill.
@@ -40,7 +40,7 @@ when knows(93402) and ready(93402) and in_combat and target_aura_remaining(16481
 # Moonfire is kept on the boss-sized targets only (victim at least 20 times the druid's health): retail refreshes it
 # on Nek'zali and the Echo of Jawae about every 21 s and never on the walking adds.
 when knows(8921) and ready(8921) and in_combat and victim_max_hp >= max_hp * 20 and target_aura_remaining(164812) <= 4800 -> cast 8921
-when knows(205636) and ready(205636) and in_combat and not own_aura_up(205636) and not weapon_imbued(205636) and not poison_class_up(205636) and not heal_not_needed(205636) and not dot_still_running(205636) -> cast 205636
+include _kits/buff_nolevel.dsl 205636
 # Inside an instance a major cooldown (a cooldown over 60 s) is held for the next boss while its pull comes within the cooldown (`boss_reserve`); outside an instance it is used as before.
 when knows(194223) and ready(194223) and in_combat and not own_aura_up(194223) and not weapon_imbued(194223) and not poison_class_up(194223) and not heal_not_needed(194223) and not dot_still_running(194223) and (not boss_reserve(194223)) -> cast 194223
 # Fury of Elune is held for an Eclipse (Lunar 48518 or Solar 48517): the Eclipse's Arcane bonus and Incarnation's
@@ -53,8 +53,8 @@ when knows(191034) and ready(191034) and in_combat and affordable(191034) and ta
 # at 15 s and spends a charge, while holding it banks the charge (Improved Eclipse: two) for the next window.
 when knows(1233346) and ready(1233346) and in_combat and not has_aura(48518) and not has_aura(48517) and not own_aura_up(1233346) and not weapon_imbued(1233346) and not poison_class_up(1233346) and not heal_not_needed(1233346) and not dot_still_running(1233346) -> cast 1233346
 when knows(391528) and ready(391528) and in_combat and not own_aura_up(391528) and not weapon_imbued(391528) and not poison_class_up(391528) and not heal_not_needed(391528) and not dot_still_running(391528) and (not boss_reserve(391528)) -> cast 391528
-when knows(88747) and ready(88747) and in_combat and not own_aura_up(88747) and not weapon_imbued(88747) and not poison_class_up(88747) and not heal_not_needed(88747) and not dot_still_running(88747) -> cast 88747
-when knows(274281) and ready(274281) and in_combat and not own_aura_up(274281) and not weapon_imbued(274281) and not poison_class_up(274281) and not heal_not_needed(274281) and not dot_still_running(274281) -> cast 274281
+include _kits/buff_nolevel.dsl 88747
+include _kits/buff_nolevel.dsl 274281
 # Starweaver: Starweaver's Warp 393942 makes the next Starfall free - it is spent on Starfall ahead of Starsurge
 # (the proc is the single-target Starfall's reason to be cast at all).
 when knows(191034) and ready(191034) and in_combat and has_aura(393942) -> cast 191034

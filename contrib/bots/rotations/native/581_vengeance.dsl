@@ -12,15 +12,15 @@ include _shared/trinkets.dsl
 include _shared/leaving_demon_hunter.dsl
 
 # Item 1033: Darkness when Bot.Timeline.GroupCooldownMembers members are projected deadly, one per window (party claim); healers have the first call.
-when knows(196718) and ready(196718) and deadly_count >= group_cooldown_members and not group_cooldown_claimed -> cast 196718
+include _kits/group_cd.dsl 196718
 # 2. Taunts: own target, off target (Torment 185245 is the class taunt), Sigil of Chains 202138 on three
 #    loose enemies.
-when in_combat and role == tank and target_loose and ready(taunt) -> cast taunt victim
-when in_combat and role == tank and untaunted_enemy and ready(taunt) -> cast taunt untaunted
+include _kits/taunt_loose.dsl
+include _kits/taunt_peel.dsl
 when in_combat and role == tank and knows(202138) and loose_enemies(15) >= 3 and untaunted_enemy and ready(202138) -> cast_at 202138 at untaunted
 
 # 3. Interrupt: Disrupt 183752; Chaos Nova 179057 (25 Fury) on a pack.
-when in_combat and knows(183752) and ready(183752) and kick_target(in_battleground or in_arena, 10) -> cast 183752 kick_target(in_battleground or in_arena, 10)
+include _kits/kick_pvp.dsl 183752 10
 when in_combat and knows(179057) and attackers >= 3 and power(17) >= 25 and ready(179057) -> cast 179057
 
 # Item 1033: the wall on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold wall below.
@@ -37,7 +37,7 @@ when in_combat and victim and knows(204021) and victim_max_hp >= max_hp * 10 and
 when in_combat and knows(203720) and attackers >= 1 and (not has_aura(203819) or charges(203720) >= 2) and ready(203720) -> cast 203720
 
 # 6. Short cooldowns: Immolation Aura 258920, Sigil of Flame 204596 at the victim.
-when in_combat and knows(258920) and enemies_within(8) >= 1 and ready(258920) -> cast 258920
+include _kits/aoe_combat.dsl 258920 8 1
 when victim and knows(204596) and ready(204596) -> cast_at 204596 at victim
 
 # 7. Ranged opener and gap closer: Throw Glaive 204157, Infernal Strike 189110.

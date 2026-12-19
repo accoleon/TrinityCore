@@ -87,8 +87,34 @@ namespace
                 header = false;
             if (word == "include")
             {
-                out += Slurp(root / Trim(line.substr(7)));
-                out += '\n';
+                // `include _kits/<kit>.dsl <arg> ...`: the kit's rules with `$n` replaced by the words, its comments dropped.
+                std::istringstream words(Trim(line.substr(7)));
+                std::string path;
+                words >> path;
+                std::vector<std::string> args;
+                for (std::string arg; words >> arg;)
+                    args.push_back(arg);
+                if (path.rfind("_kits/", 0) != 0)
+                {
+                    out += Slurp(root / path);
+                    out += '\n';
+                    continue;
+                }
+                std::istringstream kit(Slurp(root / path));
+                for (std::string kitRaw; std::getline(kit, kitRaw);)
+                {
+                    std::string rule = Trim(kitRaw);
+                    if (rule.empty() || rule[0] == '#')
+                        continue;
+                    for (size_t at = rule.find('$'); at != std::string::npos; at = rule.find('$', at))
+                    {
+                        size_t const index = size_t(rule[at + 1] - '1');
+                        std::string const& arg = index < args.size() ? args[index] : std::string("?");
+                        rule.replace(at, 2, arg);
+                        at += arg.size();
+                    }
+                    out += rule + '\n';
+                }
                 continue;
             }
             out += line + '\n';
@@ -145,8 +171,8 @@ TEST_CASE("Every rotation file parses with the engine parser", "[BotRotationDsl]
         if (!entry.is_regular_file() || entry.path().extension() != ".dsl")
             continue;
         std::string const top = fs::relative(entry.path(), root).begin()->string();
-        if (top == "_templates" || top == "_fixtures")
-            continue;   // reference shapes and compiler fixtures, never compiled
+        if (top == "_templates" || top == "_fixtures" || top == "_kits")
+            continue;   // reference shapes, compiler fixtures and parameterised kits (spliced by their includes), never compiled alone
         if (top == "_targeting")
             ParseOne(root, entry.path(), BotRotationDsl::ParseMode::Targeting, targeting);
         else if (top == "_shared")

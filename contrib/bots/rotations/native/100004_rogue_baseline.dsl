@@ -12,9 +12,9 @@ include _shared/trinkets.dsl
 include _shared/leaving_rogue.dsl
 
 # step 0: 1766 Kick
-when knows(1766) and self_level >= 6 and ready(1766) and victim and in_combat and interruptible_caster -> cast 1766 victim
+include _kits/kick.dsl 1766 6
 # step 1: 185311 Crimson Vial
-when knows(185311) and self_level >= 8 and ready(185311) and in_combat and self_hp_pct <= 50 -> cast 185311 self
+include _kits/defend_hp.dsl 185311 8 50
 # step 2: 8676 Ambush - only from Stealth, the opener
 when knows(8676) and self_level >= 7 and ready(8676) and victim and has_aura(1784) -> cast 8676 victim
 # step 3: 315496 Slice and Dice - a finisher: spend 3+ combo points on it while the target is worth it

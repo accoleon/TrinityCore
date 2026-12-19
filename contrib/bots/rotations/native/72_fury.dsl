@@ -12,12 +12,12 @@ include _shared/trinkets.dsl
 include _shared/leaving_warrior.dsl
 
 # Item 1033: Rallying Cry when Bot.Timeline.GroupCooldownMembers members are projected deadly, one per window (party claim); healers have the first call.
-when knows(97462) and ready(97462) and deadly_count >= group_cooldown_members and not group_cooldown_claimed -> cast 97462
+include _kits/group_cd.dsl 97462
 # step 0: 6552 Pummel
 # Roadmap item 269: the peel. The engine's class-taunt switch is gone - this is the tank's own
 # taunt spell, *discovered* from the class's ability data (the DSL token `taunt`) rather
 # than named here, and `role == tank` is the same test the deleted switch used.
-when in_combat and role == tank and untaunted_enemy and ready(taunt) -> cast taunt untaunted
+include _kits/taunt_peel.dsl
 # Ranged opener and gap closer: Charge 100 (SpellRange 95: 8-25 yd, off the global cooldown),
 # the SimulationCraft/Hekili `charge,if=time<=0.5|movement.distance>8`; no in_combat gate, so it is the pull.
 # In combat a Double Time 103827 build (2 charges) spends Charge only with both charges banked: one gap closer per
@@ -29,11 +29,11 @@ when victim and knows(100) and target_distance > 8 and target_distance <= 25 and
 # Not in a boss fight: no retail warrior casts Heroic Leap across the ten ranked Nek'zali raid finder kills; Charge and
 # walking close the gap there.
 when victim and knows(6544) and not boss_fight and target_distance > 25 and target_distance <= 40 and ready(6544) -> cast 6544 victim
-when knows(6552) and self_level >= 7 and ready(6552) and victim and in_combat and interruptible_caster -> cast 6552 victim
+include _kits/kick.dsl 6552 7
 # step 1: 184364 Enraged Regeneration
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
-when knows(184364) and self_level >= 10 and ready(184364) and in_combat and self_deadly and not has_aura(184364) -> cast 184364 self
-when knows(184364) and self_level >= 10 and ready(184364) and in_combat and self_hp_pct <= 35 -> cast 184364 self
+include _kits/defend_deadly.dsl 184364 10
+include _kits/defend_hp.dsl 184364 10 35
 # step 2: 6673 Battle Shout
 when knows(6673) and self_level >= 10 and ready(6673) and any(party_members, hp_pct > 0 and distance <= 40 and not has_aura(6673)) -> cast 6673 self
 # Berserker Stance 386196 (lasts until cancelled): +15% auto-attack damage, +3% auto-attack speed with 1280961;
@@ -61,6 +61,6 @@ when knows(184367) and ready(184367) and victim and in_combat and affordable(184
 when knows(190411) and ready(190411) and victim and in_combat and target_enemies_within(10) >= 2 -> cast 190411 victim
 when knows(6343) and ready(6343) and victim and in_combat and target_enemies_within(10) >= 2 -> cast 6343 victim
 # step 13: 57755 Heroic Throw
-when knows(57755) and self_level >= 10 and ready(57755) and in_combat and not own_aura_up(57755) and not weapon_imbued(57755) and not poison_class_up(57755) and not heal_not_needed(57755) and not dot_still_running(57755) -> cast 57755
+include _kits/buff.dsl 57755 10
 # step 14: 1464 Slam
-when knows(1464) and self_level >= 1 and ready(1464) and in_combat and not own_aura_up(1464) and not weapon_imbued(1464) and not poison_class_up(1464) and not heal_not_needed(1464) and not dot_still_running(1464) -> cast 1464
+include _kits/buff.dsl 1464 1

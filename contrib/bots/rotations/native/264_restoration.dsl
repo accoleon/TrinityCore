@@ -12,36 +12,36 @@ out_of_melee_rotation 0
 # Fatigued 264689, Insanity 95809. Only the group's raid haste caster casts it (`lust_caster`: the first of mage, shaman, evoker
 # on the map, none while a member is exhausted), so one cast serves the raid. Out of a boss fight it is held while a boss
 # of the instance is left (`boss_reserve`).
-when knows(2825) and ready(2825) and in_combat and lust_caster and not boss_reserve(2825) and victim and victim_max_hp >= 80000000 and not (has_aura(57724) or has_aura(57723) or has_aura(80354) or has_aura(390435) or has_aura(264689) or has_aura(95809)) -> cast 2825
-when knows(32182) and ready(32182) and in_combat and lust_caster and not boss_reserve(32182) and victim and victim_max_hp >= 80000000 and not (has_aura(57724) or has_aura(57723) or has_aura(80354) or has_aura(390435) or has_aura(264689) or has_aura(95809)) -> cast 32182
+include _kits/lust.dsl 2825 80000000
+include _kits/lust.dsl 32182 80000000
 
 include _shared/recovery.dsl
 include _shared/trinkets.dsl
 include _shared/leaving_shaman.dsl
 
 # step 0: 57994 Wind Shear
-when knows(57994) and self_level >= 12 and ready(57994) and victim and in_combat and interruptible_caster -> cast 57994 victim
+include _kits/kick.dsl 57994 12
 # step 1: 108271 Astral Shift
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
-when knows(108271) and self_level >= 42 and ready(108271) and in_combat and self_deadly and not has_aura(108271) -> cast 108271 self
-when knows(108271) and self_level >= 42 and ready(108271) and in_combat and self_hp_pct <= 35 -> cast 108271 self
+include _kits/defend_deadly.dsl 108271 42
+include _kits/defend_hp.dsl 108271 42 35
 # Item 1033: Spirit Link Totem when Bot.Timeline.GroupCooldownMembers members are projected deadly, one per window (party claim); healers have the first call.
-when knows(98008) and ready(98008) and deadly_count >= group_cooldown_members and not group_cooldown_claimed -> cast 98008
+include _kits/group_cd.dsl 98008
 # The instance controller's sequence plan: the raid cooldown its order names, issued shortly before the planned
 # raid damage window (assigned_group_cooldown_spell); group_cooldown_claimed lets the order's holder through.
-when assigned_group_cooldown_spell == 108280 and ready(108280) and not group_cooldown_claimed -> cast 108280
-when assigned_group_cooldown_spell == 98008 and ready(98008) and not group_cooldown_claimed -> cast 98008
+include _kits/group_cd_assigned.dsl 108280
+include _kits/group_cd_assigned.dsl 98008
 # A raid cooldown on the raid's damage taken: an encounter's raid damage event (raid_cooldown_window, the boss
 # timeline's window after the event), or five or more members at 70 percent or less in a raid of ten or more
 # (a boss's raid-wide damage over time, as raid healers press theirs once its stacks have built up), one per window (party claim).
-when knows(108280) and ready(108280) and in_combat and group_members >= 10 and (raid_cooldown_window or count(party_members, hp_pct <= 70) >= 5) and not group_cooldown_claimed -> cast 108280
-when knows(98008) and ready(98008) and in_combat and group_members >= 10 and (raid_cooldown_window or count(party_members, hp_pct <= 70) >= 5) and not group_cooldown_claimed -> cast 98008
+include _kits/group_cd_raid.dsl 108280 70 5
+include _kits/group_cd_raid.dsl 98008 70 5
 # The throughput cooldowns, unclaimed: Healing Tide Totem and Ascendance 114052 on four or more members at 85 percent
 # or less in a raid of ten or more (Nature's Swiftness 378081 is in the heal priority below).
 when knows(108280) and ready(108280) and in_combat and group_members >= 10 and count(party_members, hp_pct <= 85) >= 4 -> cast 108280
 when knows(114052) and ready(114052) and in_combat and group_members >= 10 and not has_aura(114052) and count(party_members, hp_pct <= 85) >= 4 -> cast 114052 self
 # The controller's dispel order (BotDispelPlan): the application and the dispeller are the board's; the rows below are the walk of a bot with no order.
-when assigned_dispel_spell == 77130 and ready(77130) -> cast 77130 assigned_dispel_target
+include _kits/dispel_assigned.dsl 77130
 # The healer's dispel (Purify Spirit) on a party member carrying a debuff it removes; an encounter's carried aura waits
 # for its drop spot (BotEncounter::DispelHeld).
 when knows(77130) and ready(77130) and in_combat and dispel_magic_curse -> cast 77130 dispel_magic_curse

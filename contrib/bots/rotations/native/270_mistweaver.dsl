@@ -40,23 +40,23 @@ when has_aura(443028) and any(party_members, deadly) -> cancel_channel
 # nothing while the channel runs.
 when has_aura(443028) and has_aura(443592) and self_aura_remaining(443028) <= 1500 -> cast 443028
 when has_aura(443028) -> noop
-when in_combat and role == tank and untaunted_enemy and ready(taunt) -> cast taunt untaunted
+include _kits/taunt_peel.dsl
 # step 0: 116705 Spear Hand Strike
-when knows(116705) and self_level >= 18 and ready(116705) and victim and in_combat and interruptible_caster -> cast 116705 victim
+include _kits/kick.dsl 116705 18
 # step 1: 115203 Fortifying Brew
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
-when knows(115203) and self_level >= 28 and ready(115203) and in_combat and self_deadly and not has_aura(115203) -> cast 115203 self
-when knows(115203) and self_level >= 28 and ready(115203) and in_combat and self_hp_pct <= 35 -> cast 115203 self
+include _kits/defend_deadly.dsl 115203 28
+include _kits/defend_hp.dsl 115203 28 35
 # Item 1033: Life Cocoon on the first member a specific timeline ability makes deadly and no claim covers.
 # the instance controller's external order: the member it names, with the spell it names
-when assigned_external_spell == 116849 and ready(116849) -> cast 116849 assigned_external_target
-when knows(116849) and ready(116849) -> cast 116849 first(party_members, deadly and deadly_by_ability and not external_claimed)
+include _kits/external_assigned.dsl 116849
+include _kits/external_deadly.dsl 116849
 # step 2: 116849 Life Cocoon on the projected health 2.5 s ahead (item 766): the tank at or below 35 percent, anyone else
 # (the monk included) only at or below 20 percent.
 when knows(116849) and self_level >= 10 and ready(116849) and group_tank and target_projected_hp_pct <= 35 and not target_external_claimed -> cast 116849 group_tank
 when knows(116849) and self_level >= 10 and ready(116849) and target_projected_hp_pct <= 20 and not target_external_claimed -> cast 116849 party_member
 # Item 1033: Revival when Bot.Timeline.GroupCooldownMembers members are projected deadly, one per window (party claim).
-when knows(115310) and ready(115310) and deadly_count >= group_cooldown_members and not group_cooldown_claimed -> cast 115310
+include _kits/group_cd.dsl 115310
 # Item 1188: Restoral 388615 (the Revival choice node: "Heals all party and raid members within 40 yds" and clears Poison and Disease)
 # is the group cooldown when the build takes it: on the same deadly projection as Revival, else with 3 members at or below 60 percent.
 # In a raid (more than five members) retail Mistweavers do not cast it on a raid finder boss: only when half the raid is at or below
@@ -65,13 +65,13 @@ when knows(388615) and ready(388615) and deadly_count >= group_cooldown_members 
 when knows(388615) and ready(388615) and in_combat and group_members > 5 and count(party_members, hp_pct <= 40) * 2 >= group_members and not group_cooldown_claimed -> cast 388615
 # The instance controller's sequence plan: the raid cooldown its order names, issued shortly before the planned
 # raid damage window (assigned_group_cooldown_spell); group_cooldown_claimed lets the order's holder through.
-when assigned_group_cooldown_spell == 115310 and ready(115310) and not group_cooldown_claimed -> cast 115310
+include _kits/group_cd_assigned.dsl 115310
 # A raid cooldown on the raid's damage taken: an encounter's raid damage event (raid_cooldown_window, the boss
 # timeline's window after the event), or five or more members at 70 percent or less in a raid of ten or more
 # (a boss's raid-wide damage over time, as raid healers press theirs once its stacks have built up), one per window (party claim).
-when knows(115310) and ready(115310) and in_combat and group_members >= 10 and (raid_cooldown_window or count(party_members, hp_pct <= 70) >= 5) and not group_cooldown_claimed -> cast 115310
+include _kits/group_cd_raid.dsl 115310 70 5
 # The controller's dispel order (BotDispelPlan): the application and the dispeller are the board's; the rows below are the walk of a bot with no order.
-when assigned_dispel_spell == 115450 and ready(115450) -> cast 115450 assigned_dispel_target
+include _kits/dispel_assigned.dsl 115450
 # The healer's dispel (Detox) on a party member carrying a debuff it removes; an encounter's carried aura waits
 # for its drop spot (BotEncounter::DispelHeld).
 when knows(115450) and ready(115450) and in_combat and dispel_magic_disease_poison -> cast 115450 dispel_magic_disease_poison

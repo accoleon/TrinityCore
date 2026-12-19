@@ -16,7 +16,7 @@ include _shared/trinkets.dsl
 include _shared/leaving_druid.dsl
 
 # The tank's own taunt, discovered from the class's ability data (the DSL token `taunt`).
-when in_combat and role == tank and untaunted_enemy and ready(taunt) -> cast taunt untaunted
+include _kits/taunt_peel.dsl
 # 1126 Mark of the Wild
 when knows(1126) and self_level >= 9 and ready(1126) and any(party_members, hp_pct > 0 and distance <= 40 and not has_aura(1126)) -> cast 1126 self
 # 8936 Regrowth: the self-heal at low health, standing still (it has a cast time).

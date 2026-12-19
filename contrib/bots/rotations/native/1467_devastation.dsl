@@ -12,20 +12,20 @@ out_of_melee_rotation 0
 # Fatigued 264689, Insanity 95809. Only the group's raid haste caster casts it (`lust_caster`: the first of mage, shaman, evoker
 # on the map, none while a member is exhausted), so one cast serves the raid. Out of a boss fight it is held while a boss
 # of the instance is left (`boss_reserve`).
-when knows(390386) and ready(390386) and in_combat and lust_caster and not boss_reserve(390386) and victim and victim_max_hp >= 80000000 and not (has_aura(57724) or has_aura(57723) or has_aura(80354) or has_aura(390435) or has_aura(264689) or has_aura(95809)) -> cast 390386
+include _kits/lust.dsl 390386 80000000
 
 include _shared/recovery.dsl
 include _shared/trinkets.dsl
 include _shared/leaving_evoker.dsl
 
 # Item 1033: Zephyr when Bot.Timeline.GroupCooldownMembers members are projected deadly, one per window (party claim); healers have the first call.
-when knows(374227) and ready(374227) and deadly_count >= group_cooldown_members and not group_cooldown_claimed -> cast 374227
+include _kits/group_cd.dsl 374227
 # step 0: 351338 Quell
-when knows(351338) and self_level >= 10 and ready(351338) and victim and in_combat and interruptible_caster -> cast 351338 victim
+include _kits/kick.dsl 351338 10
 # step 1: 363916 Obsidian Scales
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
-when knows(363916) and self_level >= 60 and ready(363916) and in_combat and self_deadly and not has_aura(363916) -> cast 363916 self
-when knows(363916) and self_level >= 60 and ready(363916) and in_combat and self_hp_pct <= 35 -> cast 363916 self
+include _kits/defend_deadly.dsl 363916 60
+include _kits/defend_hp.dsl 363916 60 35
 # Azure Strike only on 2+ targets or on the move; Living Flame is the filler; Disintegrate
 # and Pyre spend Essence.
 # Blessing of the Bronze: the buff on the evoker is 381748 (the cast 364342 is not an aura), so the gate reads it.

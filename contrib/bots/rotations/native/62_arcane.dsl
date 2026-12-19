@@ -25,7 +25,7 @@ when knows(30451) and ready(30451) and not is_moving and prepull_opener(30451) -
 # Fatigued 264689, Insanity 95809. Only the group's raid haste caster casts it (`lust_caster`: the first of mage, shaman, evoker
 # on the map, none while a member is exhausted), so one cast serves the raid. Out of a boss fight it is held while a boss
 # of the instance is left (`boss_reserve`).
-when knows(80353) and ready(80353) and in_combat and lust_caster and not boss_reserve(80353) and victim and victim_max_hp >= 80000000 and not (has_aura(57724) or has_aura(57723) or has_aura(80354) or has_aura(390435) or has_aura(264689) or has_aura(95809)) -> cast 80353
+include _kits/lust.dsl 80353 80000000
 
 include _shared/recovery.dsl
 include _shared/trinkets.dsl
@@ -35,20 +35,20 @@ include _shared/leaving_mage.dsl
 # conjure some - 190336 casts 116136 solo (Conjured Mana Pudding 80610, food and drink at once) and
 # the recovery rules above then use it. Only inside a rest (user 2026-10-27): the rest holds the bot
 # still for the 3 s cast.
-when not in_combat and not is_moving and resting and enemies_within(15) == 0 and (carries(food) == 0 or carries(drink) == 0) and knows(190336) and ready(190336) -> cast 190336 self
+include _kits/rest_food.dsl 190336
 #
 # Party table (roadmap item 869, 471 Phase 4b): at an LFG run's first gather, before the first pull,
 # place the Refreshment Table - in a group 190336 casts 167145 (GO 233282, 50 charges, party only),
 # and the dungeon manager has each member take its Conjured Mana Bun 113509 from it. `first_gather`
 # turns false once this bot has placed its object for the run, so the table goes down once per run.
-when first_gather and not in_combat and not is_moving and enemies_within(15) == 0 and knows(190336) and ready(190336) -> cast 190336 self
+include _kits/gather_self.dsl 190336
 
 # step 0: 2139 Counterspell
-when knows(2139) and self_level >= 7 and ready(2139) and victim and in_combat and interruptible_caster -> cast 2139 victim
+include _kits/kick.dsl 2139 7
 # step 1: 45438 Ice Block
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
-when knows(45438) and self_level >= 10 and ready(45438) and in_combat and self_deadly and not has_aura(45438) -> cast 45438 self
-when knows(45438) and self_level >= 10 and ready(45438) and in_combat and self_hp_pct <= 25 -> cast 45438 self
+include _kits/defend_deadly.dsl 45438 10
+include _kits/defend_hp.dsl 45438 10 25
 # step 2: 1459 Arcane Intellect
 when knows(1459) and self_level >= 8 and ready(1459) and any(party_members, hp_pct > 0 and distance <= 40 and not has_aura(1459)) and not weapon_imbued(1459) and not poison_class_up(1459) and not heal_not_needed(1459) and not dot_still_running(1459) -> cast 1459
 

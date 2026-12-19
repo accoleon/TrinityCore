@@ -17,11 +17,11 @@ when not in_combat and knows(1126) and not has_aura(5487) and any(party_members,
 when (in_combat or is_in_instance) and knows(5487) and not has_aura(5487) and ready(5487) -> cast 5487
 
 # 2. Taunts: own target, off target (Growl 6795 is the class taunt).
-when in_combat and role == tank and target_loose and ready(taunt) -> cast taunt victim
-when in_combat and role == tank and untaunted_enemy and ready(taunt) -> cast taunt untaunted
+include _kits/taunt_loose.dsl
+include _kits/taunt_peel.dsl
 
 # 3. Interrupt: Skull Bash 106839 (charges in from 13 yd).
-when in_combat and knows(106839) and ready(106839) and kick_target(in_battleground or in_arena, 13) -> cast 106839 kick_target(in_battleground or in_arena, 13)
+include _kits/kick_pvp.dsl 106839 13
 
 # Item 1033: the wall on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold wall below.
 when in_combat and knows(61336) and self_deadly and not has_aura(22812) and not has_aura(61336) and ready(61336) -> cast 61336
@@ -41,13 +41,13 @@ when in_combat and knows(192081) and (attackers >= 1 or enemies_within(8) >= 1) 
 # Inside an instance Berserk and Incarnation are held for the next boss while its pull comes within their cooldown (`boss_reserve`) unless the bear is in danger; outside an instance they are used as before.
 when in_combat and knows(50334) and enemies_within(8) >= 1 and ready(50334) and (not boss_reserve(50334) or self_deadly or self_hp_pct <= 40) -> cast 50334
 when in_combat and knows(102558) and enemies_within(8) >= 1 and ready(102558) and (not boss_reserve(102558) or self_deadly or self_hp_pct <= 40) -> cast 102558
-when in_combat and knows(204066) and enemies_within(8) >= 1 and ready(204066) -> cast 204066
+include _kits/aoe_combat.dsl 204066 8 1
 
 # 7. Ranged opener: Moonfire 8921 (debuff 164812) on a mob out of melee.
 when victim and knows(8921) and target_distance > 8 and not target_aura(164812) and ready(8921) -> cast 8921 victim
 
 # 8. AoE threat on a pack: Thrash 77758, Swipe 213764 at 3+ enemies.
-when in_combat and knows(77758) and enemies_within(8) >= 3 and ready(77758) -> cast 77758
+include _kits/aoe_combat.dsl 77758 8 3
 when in_combat and knows(213764) and enemies_within(8) >= 3 and not ready(77758) and ready(213764) -> cast 213764
 
 # 9. Upkeep: the Thrash bleed 192090 to 3 stacks and refreshed; Moonfire's debuff 164812.
@@ -59,7 +59,7 @@ when victim and knows(33917) and has_aura(93622) and ready(33917) -> cast 33917 
 when victim and knows(8921) and has_aura(213708) and ready(8921) -> cast 8921 victim
 
 # 11. Core builders: Thrash and Mangle 33917 on cooldown.
-when in_combat and knows(77758) and enemies_within(8) >= 1 and ready(77758) -> cast 77758
+include _kits/aoe_combat.dsl 77758 8 1
 when victim and knows(33917) and ready(33917) -> cast 33917 victim
 
 # 12. Spender: Maul 6807 - only on the Rage cap (Ironfur takes the Rage in melee), or above 40 before Ironfur is bought.
@@ -68,7 +68,7 @@ when victim and knows(6807) and (power_pct(1) >= 90 or (power(1) >= 400 and not 
 # 14. Filler: with Lunation 429539 and no Red Moon 1252871, Moonfire on the victim below 3 enemies (the
 #     SimulationCraft midnight and dreamgrove Guardian lists); Swipe otherwise.
 when victim and knows(8921) and knows(429539) and not knows(1252871) and enemies_within(8) < 3 and ready(8921) -> cast 8921 victim
-when in_combat and knows(213764) and enemies_within(8) >= 1 and ready(213764) -> cast 213764
+include _kits/aoe_combat.dsl 213764 8 1
 
 # 15. Swing.
 when in_combat -> start_attack victim else current_target

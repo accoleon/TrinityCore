@@ -12,21 +12,21 @@ include _shared/trinkets.dsl
 include _shared/leaving_rogue.dsl
 
 # step 0: 1766 Kick
-when knows(1766) and self_level >= 6 and ready(1766) and victim and in_combat and interruptible_caster -> cast 1766 victim
+include _kits/kick.dsl 1766 6
 # step 1: 5277 Evasion
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
-when knows(5277) and self_level >= 21 and ready(5277) and in_combat and self_deadly and not has_aura(5277) -> cast 5277 self
-when knows(5277) and self_level >= 21 and ready(5277) and in_combat and self_hp_pct <= 35 -> cast 5277 self
+include _kits/defend_deadly.dsl 5277 21
+include _kits/defend_hp.dsl 5277 21 35
 # step 2: 8679 Wound Poison
-when knows(8679) and self_level >= 23 and ready(8679) and in_combat and not own_aura_up(8679) and not weapon_imbued(8679) and not poison_class_up(8679) and not heal_not_needed(8679) and not dot_still_running(8679) -> cast 8679
+include _kits/buff.dsl 8679 23
 # step 3: 315584 Instant Poison
-when knows(315584) and self_level >= 10 and ready(315584) and in_combat and not own_aura_up(315584) and not weapon_imbued(315584) and not poison_class_up(315584) and not heal_not_needed(315584) and not dot_still_running(315584) -> cast 315584
+include _kits/buff.dsl 315584 10
 # step 4: 381637 Atrophic Poison
-when knows(381637) and self_level >= 10 and ready(381637) and in_combat and not own_aura_up(381637) and not weapon_imbued(381637) and not poison_class_up(381637) and not heal_not_needed(381637) and not dot_still_running(381637) -> cast 381637
+include _kits/buff.dsl 381637 10
 # step 5: 5761 Numbing Poison
-when knows(5761) and self_level >= 54 and ready(5761) and in_combat and not own_aura_up(5761) and not weapon_imbued(5761) and not poison_class_up(5761) and not heal_not_needed(5761) and not dot_still_running(5761) -> cast 5761
+include _kits/buff.dsl 5761 54
 # step 6: 3408 Crippling Poison
-when knows(3408) and self_level >= 10 and ready(3408) and in_combat and not own_aura_up(3408) and not weapon_imbued(3408) and not poison_class_up(3408) and not heal_not_needed(3408) and not dot_still_running(3408) -> cast 3408
+include _kits/buff.dsl 3408 10
 # Single-target priority after SimulationCraft's midnight Outlaw list. Combo points are power(4); energy is power(3).
 # Roll the Bones 1214909 lands on one set aura: One of a Kind 1214933, Double Trouble 1214934, Triple Threat 1214935, Jackpot 1214937.
 # Cooldowns: Adrenaline Rush, Blade Flurry at 2+ targets, Roll the Bones when no set is up or to raise One of a Kind with

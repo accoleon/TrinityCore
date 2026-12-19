@@ -15,22 +15,22 @@ include _shared/leaving_druid.dsl
 # Roadmap item 269: the peel. The engine's class-taunt switch is gone - this is the tank's own
 # taunt spell, *discovered* from the class's ability data (the DSL token `taunt`) rather
 # than named here, and `role == tank` is the same test the deleted switch used.
-when in_combat and role == tank and untaunted_enemy and ready(taunt) -> cast taunt untaunted
-when knows(106839) and self_level >= 26 and ready(106839) and victim and in_combat and interruptible_caster -> cast 106839 victim
+include _kits/taunt_peel.dsl
+include _kits/kick.dsl 106839 26
 # step 1: 22812 Barkskin
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
-when knows(22812) and self_level >= 10 and ready(22812) and in_combat and self_deadly and not has_aura(22812) -> cast 22812 self
-when knows(22812) and self_level >= 10 and ready(22812) and in_combat and self_hp_pct <= 35 -> cast 22812 self
+include _kits/defend_deadly.dsl 22812 10
+include _kits/defend_hp.dsl 22812 10 35
 # step 2: 1126 Mark of the Wild
 when knows(1126) and self_level >= 9 and ready(1126) and any(party_members, hp_pct > 0 and distance <= 40 and not has_aura(1126)) and not weapon_imbued(1126) and not poison_class_up(1126) and not heal_not_needed(1126) and not dot_still_running(1126) -> cast 1126
 # step 3: 768 Cat Form
-when knows(768) and self_level >= 10 and ready(768) and in_combat and not own_aura_up(768) and not weapon_imbued(768) and not poison_class_up(768) and not heal_not_needed(768) and not dot_still_running(768) -> cast 768
+include _kits/buff.dsl 768 10
 # step 4: 5217 Tiger's Fury (on cooldown; Killing Strikes makes the first one after entering combat give Ravage)
 when knows(5217) and self_level >= 10 and ready(5217) and in_combat and victim and not own_aura_up(5217) -> cast 5217
 # step 5: 106951 Berserk
 when knows(106951) and self_level >= 10 and ready(106951) and in_combat and victim and not own_aura_up(106951) -> cast 106951
 # step 6: 1244258 Chomp
-when knows(1244258) and self_level >= 10 and ready(1244258) and in_combat and not own_aura_up(1244258) and not weapon_imbued(1244258) and not poison_class_up(1244258) and not heal_not_needed(1244258) and not dot_still_running(1244258) -> cast 1244258
+include _kits/buff.dsl 1244258 10
 # step 7: 274837 Feral Frenzy (5 combo points over its channel: cast at 2 or fewer, as SimulationCraft's Feral list does)
 when knows(274837) and self_level >= 10 and ready(274837) and in_combat and victim and power(4) <= 2 -> cast 274837 victim
 # step 8: 1243807 Frantic Frenzy
@@ -57,7 +57,7 @@ when knows(1822) and self_level >= 10 and ready(1822) and in_combat and victim a
 # step 15: 1822 Rake (another boss)
 when knows(1822) and self_level >= 10 and ready(1822) and in_combat and power(4) <= 4 and boss_missing_my_aura(155722, 4500) -> cast 1822 boss_missing_my_aura(155722, 4500)
 # step 16: 1249752 Waiting for Energy
-when knows(1249752) and self_level >= 10 and ready(1249752) and in_combat and not own_aura_up(1249752) and not weapon_imbued(1249752) and not poison_class_up(1249752) and not heal_not_needed(1249752) and not dot_still_running(1249752) -> cast 1249752
+include _kits/buff.dsl 1249752 10
 # step 17: 213764 Swipe (every enemy within 8 yd of the druid)
 when knows(213764) and self_level >= 10 and ready(213764) and victim and in_combat and power(4) <= 4 and target_enemies_within(8) >= 2 -> cast 213764 victim
 # step 18: 5221 Shred

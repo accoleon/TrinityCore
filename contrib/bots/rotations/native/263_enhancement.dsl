@@ -12,8 +12,8 @@ out_of_melee_rotation 0
 # Fatigued 264689, Insanity 95809. Only the group's raid haste caster casts it (`lust_caster`: the first of mage, shaman, evoker
 # on the map, none while a member is exhausted), so one cast serves the raid. Out of a boss fight it is held while a boss
 # of the instance is left (`boss_reserve`).
-when knows(2825) and ready(2825) and in_combat and lust_caster and not boss_reserve(2825) and victim and victim_max_hp >= 80000000 and not (has_aura(57724) or has_aura(57723) or has_aura(80354) or has_aura(390435) or has_aura(264689) or has_aura(95809)) -> cast 2825
-when knows(32182) and ready(32182) and in_combat and lust_caster and not boss_reserve(32182) and victim and victim_max_hp >= 80000000 and not (has_aura(57724) or has_aura(57723) or has_aura(80354) or has_aura(390435) or has_aura(264689) or has_aura(95809)) -> cast 32182
+include _kits/lust.dsl 2825 80000000
+include _kits/lust.dsl 32182 80000000
 
 include _shared/recovery.dsl
 include _shared/trinkets.dsl
@@ -22,11 +22,11 @@ include _shared/leaving_shaman.dsl
 # 8004 Healing Surge: the self-heal at low health, standing still (it has a cast time); ahead of the damage rules.
 when knows(8004) and self_level >= 4 and ready(8004) and in_combat and self_hp_pct <= 50 and not is_moving -> cast 8004 self
 # step 0: 57994 Wind Shear
-when knows(57994) and self_level >= 12 and ready(57994) and victim and in_combat and interruptible_caster -> cast 57994 victim
+include _kits/kick.dsl 57994 12
 # step 1: 108271 Astral Shift
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
-when knows(108271) and self_level >= 42 and ready(108271) and in_combat and self_deadly and not has_aura(108271) -> cast 108271 self
-when knows(108271) and self_level >= 42 and ready(108271) and in_combat and self_hp_pct <= 35 -> cast 108271 self
+include _kits/defend_deadly.dsl 108271 42
+include _kits/defend_hp.dsl 108271 42 35
 # step 2: 470057 Voltaic Blaze on cooldown (Wowhead Totemic rule 1: it keeps Flame Shock applied; with the 12.1 2-piece also on cooldown)
 when knows(470057) and self_level >= 10 and ready(470057) and victim and in_combat -> cast 470057 victim
 # step 3: 470411 Flame Shock
@@ -34,7 +34,7 @@ when knows(470411) and self_level >= 10 and ready(470411) and victim and in_comb
 # step 4: 462854 Skyfury
 when knows(462854) and self_level >= 16 and ready(462854) and any(party_members, hp_pct > 0 and distance <= 40 and not has_aura(462854)) and not weapon_imbued(462854) and not poison_class_up(462854) and not heal_not_needed(462854) and not dot_still_running(462854) -> cast 462854
 # step 5: 192106 Lightning Shield
-when knows(192106) and self_level >= 9 and ready(192106) and in_combat and not own_aura_up(192106) and not weapon_imbued(192106) and not poison_class_up(192106) and not heal_not_needed(192106) and not dot_still_running(192106) -> cast 192106
+include _kits/buff.dsl 192106 9
 # step 6: 33757 Windfury Weapon
 # The gate's id is the *enchant* spell (334302 = SPELL_SHAMAN_WINDFURY_ENCHANTMENT), not the spell
 # cast here: the client data carries no relation from 33757 to it (33757's only effect is a bare

@@ -19,8 +19,8 @@ when knows(465) and ready(465) and not has_aura(465) -> cast 465 self
 # Roadmap item 269: the peel. The engine's class-taunt switch is gone - this is the tank's own
 # taunt spell, *discovered* from the class's ability data (the DSL token `taunt`) rather
 # than named here, and `role == tank` is the same test the deleted switch used.
-when in_combat and role == tank and untaunted_enemy and ready(taunt) -> cast taunt untaunted
-when knows(96231) and self_level >= 27 and ready(96231) and victim and in_combat and interruptible_caster -> cast 96231 victim
+include _kits/taunt_peel.dsl
+include _kits/kick.dsl 96231 27
 # Gap closer: Divine Steed 190784 (a 100% speed mount, off the global cooldown) while the victim is more than 20 yd away,
 # the SimulationCraft `divine_steed,if=movement.distance>...`; one at a time (the race's steed aura is down). A Cavalier
 # 230332 build (2 charges) casts it only with both charges banked: one steed per recharge, the 30-60 s per-player spacing

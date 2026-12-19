@@ -85,8 +85,13 @@ _FILENAME_RE = re.compile(r"^(\d+)_(.+)\.dsl$")
 # no nested include) into the row at that line. The splice happens here, so the SQL row carries the
 # expanded rules and the engine never learns the directive. A directory whose name starts with `_`
 # holds shared blocks, never a strategy, so the walk skips it.
-_INCLUDE_RE = re.compile(r"^\s*include\s+(\S+)\s*$")
+_INCLUDE_RE = re.compile(r"^\s*include\s+(\S+)((?:\s+\S+)*)\s*$")
 _SHARED_PREFIX = "_"
+# A parameterised include: `include _kits/<kit>.dsl <arg> ...` splices the kit's rules with `$1`..`$n`
+# replaced by the line's words. A kit is rule text only: its comments are dropped and the include line
+# leaves no `# include` marker, so the row carries exactly the rules the long form would have written.
+_KIT_DIR = "_kits"
+_KIT_ARG_RE = re.compile(r"\$(\d+)")
 # Item 669: `_shared/ready.dsl` is the default `ready` condition - one `ready <condition>` line plus
 # comments. It is read directly by this compiler, never spliced: `include` refuses it.
 _READY_FILE = os.path.join(_SHARED_PREFIX + "shared", "ready.dsl")
@@ -158,7 +163,31 @@ class _Problems(list):
                 print(f"    {line}")
 
 
-def _include_block(srcdir, path, lineno, line, rel, mine):
+def _kit_block(target, path, lineno, line, args, mine):
+    """The rules of one kit with `$n` replaced by `args`, or None with a refusal in `mine`."""
+    with open(target, encoding="utf-8") as fh:
+        kit = fh.read()
+    rules = []
+    for n, raw in enumerate(kit.splitlines(), 1):
+        stripped = raw.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        if _INCLUDE_RE.match(stripped) or stripped.split(None, 1)[0] in dslcheck.DIRECTIVES:
+            mine.add(target, n, stripped, "a kit holds rules only - no directive, no include")
+            continue
+        rules.append(stripped)
+    wanted = max((int(m) for rule in rules for m in _KIT_ARG_RE.findall(rule)), default=0)
+    if len(args) != wanted:
+        mine.add(path, lineno, line, f"{_rel(target)} takes {wanted} argument(s), the include gives "
+                 f"{len(args)} (fix: `include {_rel(target)}` followed by {wanted} word(s))")
+        return None
+    block = [_KIT_ARG_RE.sub(lambda m: args[int(m.group(1)) - 1], rule) for rule in rules]
+    for _n, bad, error in dslcheck.parse("\n".join(block)):
+        mine.add(path, lineno, bad, f"{error} (in the kit {_rel(target)} with {' '.join(args)!r}; {_GRAMMAR_FIX})")
+    return block
+
+
+def _include_block(srcdir, path, lineno, line, rel, mine, args=()):
     """The rule lines of one shared block (comments kept), or None with a refusal in `mine`."""
     target = os.path.normpath(os.path.join(srcdir, rel))
     if (not rel.startswith(_SHARED_PREFIX) or os.path.dirname(target) == srcdir
@@ -174,6 +203,12 @@ def _include_block(srcdir, path, lineno, line, rel, mine):
     if not os.path.isfile(target):
         mine.add(path, lineno, line, f"no such shared block: {_rel(target)} (fix: create it or "
                  f"correct the path)")
+        return None
+    if os.path.relpath(target, srcdir).split(os.sep)[0] == _KIT_DIR:
+        return _kit_block(target, path, lineno, line, args, mine)
+    if args:
+        mine.add(path, lineno, line, f"only a `{_KIT_DIR}/` kit takes arguments (fix: drop the words "
+                 f"after {rel})")
         return None
     with open(target, encoding="utf-8") as fh:
         shared = fh.read()
@@ -284,8 +319,9 @@ def _load_file(path, problems, srcdir, default_ready=None):
     for i, raw in enumerate(lines):
         match = _INCLUDE_RE.match(raw)
         if match:
-            marker = f"# include {match.group(1)}"
-            includes[marker] = _include_block(srcdir, path, i + 1, raw.strip(), match.group(1), mine)
+            args = match.group(2).split()
+            marker = " ".join(["# include", match.group(1)] + args)
+            includes[marker] = _include_block(srcdir, path, i + 1, raw.strip(), match.group(1), mine, args)
             lines[i] = marker
     text = "\n".join(lines) + "\n"
 
@@ -339,7 +375,8 @@ def _load_file(path, problems, srcdir, default_ready=None):
 
     rotation = []
     for line in _rotation_lines(text):
-        rotation.append(line)
+        if not (line in includes and line.split()[2].startswith(_KIT_DIR + "/")):
+            rotation.append(line)
         rotation.extend(includes.get(line) or ())
     rules = [line for line in rotation if not line.startswith("#")]
     problems.extend(mine)
@@ -369,7 +406,7 @@ def _load_file(path, problems, srcdir, default_ready=None):
     targets = sorted((situation, block, lineno)
                      for situation, (lineno, block) in directives.get("target", {}).items())
     return {"path": path, "name": strategy, "spec": spec, "rules": rules,
-            "includes": sorted(os.path.normpath(os.path.join(srcdir, marker.split(None, 2)[2]))
+            "includes": sorted(os.path.normpath(os.path.join(srcdir, marker.split()[2]))
                                for marker in includes),
             "rotation": "\n".join(rotation), "values": values, "targets": targets}
 

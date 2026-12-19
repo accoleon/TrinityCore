@@ -23,27 +23,27 @@ when knows(465) and ready(465) and not has_aura(465) -> cast 465 self
 # Roadmap item 269: the peel. The engine's class-taunt switch is gone - this is the tank's own
 # taunt spell, *discovered* from the class's ability data (the DSL token `taunt`) rather
 # than named here, and `role == tank` is the same test the deleted switch used.
-when in_combat and role == tank and untaunted_enemy and ready(taunt) -> cast taunt untaunted
-when knows(96231) and self_level >= 27 and ready(96231) and victim and in_combat and interruptible_caster -> cast 96231 victim
+include _kits/taunt_peel.dsl
+include _kits/kick.dsl 96231 27
 # step 1: 498 Divine Protection
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
-when knows(498) and self_level >= 26 and ready(498) and in_combat and self_deadly and not has_aura(498) -> cast 498 self
-when knows(498) and self_level >= 26 and ready(498) and in_combat and self_hp_pct <= 35 -> cast 498 self
+include _kits/defend_deadly.dsl 498 26
+include _kits/defend_hp.dsl 498 26 35
 # Item 1033: Blessing of Sacrifice on the first member a specific timeline ability (a boss ability, or a hit that alone crosses the floor) makes deadly and no claim covers; melee attrition never earns one. The low-HP row below stays as the emergency.
 # the instance controller's external order: the member it names, with the spell it names
-when assigned_external_spell == 6940 and ready(6940) -> cast 6940 assigned_external_target
+include _kits/external_assigned.dsl 6940
 when knows(6940) and ready(6940) -> cast 6940 first(party_members, deadly and deadly_by_ability and not external_claimed and not is_self)
 # Item 1033: Aura Mastery when Bot.Timeline.GroupCooldownMembers members are projected deadly, one per window (party claim); healers have the first call.
-when knows(31821) and ready(31821) and deadly_count >= group_cooldown_members and not group_cooldown_claimed -> cast 31821
+include _kits/group_cd.dsl 31821
 # The instance controller's sequence plan: the raid cooldown its order names, issued shortly before the planned
 # raid damage window (assigned_group_cooldown_spell); group_cooldown_claimed lets the order's holder through.
-when assigned_group_cooldown_spell == 31821 and ready(31821) and not group_cooldown_claimed -> cast 31821
+include _kits/group_cd_assigned.dsl 31821
 # A raid cooldown on the raid's damage taken: an encounter's raid damage event (raid_cooldown_window, the boss
 # timeline's window after the event), or five or more members at 70 percent or less in a raid of ten or more
 # (a boss's raid-wide damage over time, as raid healers press theirs once its stacks have built up), one per window (party claim).
-when knows(31821) and ready(31821) and in_combat and group_members >= 10 and (raid_cooldown_window or count(party_members, hp_pct <= 70) >= 5) and not group_cooldown_claimed -> cast 31821
+include _kits/group_cd_raid.dsl 31821 70 5
 # The controller's dispel order (BotDispelPlan): the application and the dispeller are the board's; the rows below are the walk of a bot with no order.
-when assigned_dispel_spell == 4987 and ready(4987) -> cast 4987 assigned_dispel_target
+include _kits/dispel_assigned.dsl 4987
 # The healer's dispel (Cleanse) on a party member carrying a debuff it removes; an encounter's carried aura waits
 # for its drop spot (BotEncounter::DispelHeld).
 when knows(4987) and ready(4987) and in_combat and dispel_magic_disease_poison -> cast 4987 dispel_magic_disease_poison

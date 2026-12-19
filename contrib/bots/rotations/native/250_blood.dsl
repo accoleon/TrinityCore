@@ -17,16 +17,16 @@ include _shared/trinkets.dsl
 include _shared/leaving_death_knight.dsl
 
 # Item 1033: Anti-Magic Zone when Bot.Timeline.GroupCooldownMembers members are projected deadly, one per window (party claim); healers have the first call.
-when knows(51052) and ready(51052) and deadly_count >= group_cooldown_members and not group_cooldown_claimed -> cast 51052
+include _kits/group_cd.dsl 51052
 # 2. Taunts: own target, off target (Dark Command 56222 is the class taunt), Death Grip 49576 while the
 #    taunt is down, Gorefiend's Grasp 108199 on three loose enemies.
-when in_combat and role == tank and target_loose and ready(taunt) -> cast taunt victim
-when in_combat and role == tank and untaunted_enemy and ready(taunt) -> cast taunt untaunted
+include _kits/taunt_loose.dsl
+include _kits/taunt_peel.dsl
 when in_combat and role == tank and knows(49576) and untaunted_enemy(30) and not ready(taunt) and ready(49576) -> cast 49576 untaunted
 when in_combat and role == tank and knows(108199) and loose_enemies(15) >= 3 and ready(108199) -> cast 108199
 
 # 3. Interrupt: Mind Freeze 47528.
-when in_combat and knows(47528) and ready(47528) and kick_target(in_battleground or in_arena, 15) -> cast 47528 kick_target(in_battleground or in_arena, 15)
+include _kits/kick_pvp.dsl 47528 15
 
 # Item 1033: the wall on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold wall below.
 when in_combat and knows(48792) and self_deadly and not has_aura(55233) and not has_aura(48792) and ready(48792) -> cast 48792
@@ -42,7 +42,7 @@ when victim and knows(49998) and self_hp_pct <= 60 and power(6) >= 450 and ready
 # Dancing Rune Weapon opens Gift of the San'layn (every Heart Strike a Vampiric Strike): inside an instance it is held for
 # the next boss while its pull comes within the cooldown (`boss_reserve`), so a boss pull opens with it, unless the bot is in danger.
 when in_combat and knows(49028) and enemies_within(8) >= 1 and (not boss_reserve(49028) or self_deadly or self_hp_pct <= 40) and ready(49028) -> cast 49028
-when in_combat and knows(46585) and enemies_within(8) >= 1 and ready(46585) -> cast 46585
+include _kits/aoe_combat.dsl 46585 8 1
 when victim and knows(439843) and ready(439843) and affordable(439843) -> cast 439843 victim
 when victim and knows(1263824) and enemies_within(8) >= 1 and not has_aura(81256) and ready(1263824) -> cast 1263824 victim
 
@@ -73,7 +73,7 @@ when victim and knows(195292) and target_distance > 8 and ready(195292) and affo
 when victim and knows(47541) and not knows(195292) and target_distance > 8 and power(6) >= 300 and ready(47541) and affordable(47541) -> cast 47541 victim
 
 # 8. AoE threat on a pack: Blood Boil 50842 above Heart Strike at 3+ enemies.
-when in_combat and knows(50842) and enemies_within(10) >= 3 and ready(50842) -> cast 50842
+include _kits/aoe_combat.dsl 50842 10 3
 
 # 9. Upkeep: Death and Decay 43265 (buff 188290) under the tank, free on Crimson Scourge 81141; Blood
 #    Plague 55078 through Blood Boil, and Blood Boil before its 2 charges cap; an empowered Blood Boil
@@ -91,7 +91,7 @@ when victim and knows(206930) and power(5) >= 2 and ready(206930) and affordable
 when victim and knows(316239) and not knows(206930) and ready(316239) and affordable(316239) -> cast 316239 victim
 
 # 14. Filler: Blood Boil, Heart Strike's last Rune, Death Strike.
-when in_combat and knows(50842) and enemies_within(10) >= 1 and ready(50842) -> cast 50842
+include _kits/aoe_combat.dsl 50842 10 1
 when victim and knows(206930) and ready(206930) and affordable(206930) -> cast 206930 victim
 when victim and knows(49998) and power(6) >= 450 and ready(49998) and affordable(49998) -> cast 49998 victim
 

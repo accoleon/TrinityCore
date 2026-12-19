@@ -17,7 +17,7 @@ include _shared/recovery.dsl
 include _shared/trinkets.dsl
 include _shared/leaving_demon_hunter.dsl
 
-when in_combat and role == tank and untaunted_enemy and ready(taunt) -> cast taunt untaunted
+include _kits/taunt_peel.dsl
 # Chaos Strike: melee, 40 fury.
 when knows(344862) and ready(344862) and victim and in_combat and target_distance <= 5 and self_power >= 40 -> cast 344862 victim
 # Demon's Bite: melee, builds the fury Chaos Strike spends.
