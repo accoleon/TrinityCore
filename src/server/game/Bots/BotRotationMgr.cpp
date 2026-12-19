@@ -4573,9 +4573,9 @@ bool BotRotationMgr::RunsOutOfMeleeRotation(Player* bot) const
 Optional<bool> BotRotationMgr::StrategyRangedPosture(Player* bot) const
 {
     BotStrategy const* owner = nullptr;
-    if (!ResolveRotationProgram(bot, GetRotationSpec(bot), &owner) || !owner)
-        return {};
     uint32 const spec = GetRotationSpec(bot);
+    if (!ResolveRotationProgram(bot, spec, &owner) || !owner)
+        return {};
     auto const itr = owner->RangedPostureBySpec.find(spec);
     if (itr == owner->RangedPostureBySpec.end())
         return {};
@@ -4602,9 +4602,10 @@ Optional<bool> BotRotationMgr::StrategyRangedPosture(Player* bot) const
 bool BotRotationMgr::KeepsMeleeInBossEncounter(Player* bot) const
 {
     BotStrategy const* owner = nullptr;
-    if (!ResolveRotationProgram(bot, GetRotationSpec(bot), &owner) || !owner)
+    uint32 const spec = GetRotationSpec(bot);
+    if (!ResolveRotationProgram(bot, spec, &owner) || !owner)
         return false;
-    auto const itr = owner->BossMeleeFromBySpec.find(GetRotationSpec(bot));
+    auto const itr = owner->BossMeleeFromBySpec.find(spec);
     return itr != owner->BossMeleeFromBySpec.end() && bot->HasSpell(itr->second);
 }
 
