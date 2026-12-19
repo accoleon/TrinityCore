@@ -198,6 +198,8 @@ char const* Name(Id id)
         case Id::HazardScan:             return "hazard_scan";
         case Id::DungeonPartyGathered:   return "dungeon_party_gathered";
         case Id::RotationKickSpell:      return "rotation_kick_spell";
+        case Id::CreatureMoveCaps:       return "creature_move_caps";
+        case Id::UnitAuraUpdate:         return "unit_aura_update";
         case Id::COUNT:                 break;
     }
     return "unknown";

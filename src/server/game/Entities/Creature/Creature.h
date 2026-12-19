@@ -132,6 +132,8 @@ class TC_GAME_API Creature : public Unit, public GridObject<Creature>, public Ma
 
         void InitializeMovementCapabilities();
         void UpdateMovementCapabilities();
+        /// UpdateMovementCapabilities reads the floor height only to clear MOVEMENTFLAG_FALLING, so only a falling creature needs it.
+        static constexpr bool NeedsFloorHeightCheck(uint64 movementFlags) { return (movementFlags & MOVEMENTFLAG_FALLING) != 0; }
 
         CreatureMovementData const& GetMovementTemplate() const;
 

@@ -197,6 +197,8 @@ namespace BotPerf
         HazardScan,             // BotHazard::ScanWorld, one shared or solo hazard scan of the world round a bot (CollectShared)
         DungeonPartyGathered,   // BotDungeonMgr::PartyGathered, one call; acted = a member's sight was answered from the run's per-tick sight memo
         RotationKickSpell,      // BotRotationMgr::KickSpellOf / ReadyKickSpell, one walk of the rotation's interrupt rules
+        CreatureMoveCaps,       // Creature::UpdateMovementCapabilities, one call (map threads); acted = the creature was falling and its floor height was read
+        UnitAuraUpdate,         // Unit::_UpdateSpells' owned-aura loop of one player (map threads); acted = at least one aura took the full update
         COUNT
     };
 

@@ -16,6 +16,7 @@
  */
 
 #include "Creature.h"
+#include "BotPerf.h"
 #include "BattlegroundMgr.h"
 #include "ChallengeModeRun.h"
 #include "CellImpl.h"
@@ -3002,11 +3003,19 @@ void Creature::UpdateMovementCapabilities()
     if (m_playerMovingMe)
         return;
 
+    BotPerf::Scope const perf(BotPerf::Id::CreatureMoveCaps);
+
     // Set the movement flags if the creature is in that mode. (Only fly if actually in air, only swim if in water, etc)
-    float ground = GetFloorZ();
-    bool isInAir = (G3D::fuzzyGt(GetPositionZ(), ground + GetHoverOffset() + GROUND_HEIGHT_TOLERANCE) || G3D::fuzzyLt(GetPositionZ(), ground - GROUND_HEIGHT_TOLERANCE)); // Can be underground too, prevent the falling
-    if (!isInAir)
-        RemoveUnitMovementFlag(MOVEMENTFLAG_FALLING);
+    // The floor height decides one thing only, clearing MOVEMENTFLAG_FALLING, so the height query runs only
+    // while that flag is set.
+    if (NeedsFloorHeightCheck(GetUnitMovementFlags()))
+    {
+        BotPerf::CountActed(BotPerf::Id::CreatureMoveCaps);
+        float ground = GetFloorZ();
+        bool isInAir = (G3D::fuzzyGt(GetPositionZ(), ground + GetHoverOffset() + GROUND_HEIGHT_TOLERANCE) || G3D::fuzzyLt(GetPositionZ(), ground - GROUND_HEIGHT_TOLERANCE)); // Can be underground too, prevent the falling
+        if (!isInAir)
+            RemoveUnitMovementFlag(MOVEMENTFLAG_FALLING);
+    }
 
     if (HasUnitFlag2(UNIT_FLAG2_AI_WILL_ONLY_SWIM_IF_TARGET_SWIMS))
         if (GetVictim() && GetVictim()->IsInWater() && !GetVictim()->IsOnOceanFloor())
