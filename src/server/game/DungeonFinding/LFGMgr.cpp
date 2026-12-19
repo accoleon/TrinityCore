@@ -2536,14 +2536,19 @@ bool LFGMgr::IsVoteKickActive(ObjectGuid gguid)
 
 uint32 LFGMgr::GetDungeon(ObjectGuid guid, bool asId /*= true */)
 {
-    uint32 dungeon = GroupsStore[guid].GetDungeon(asId);
+    // Read-only: a miss is the default-constructed LfgGroupData (no dungeon), no entry is inserted.
+    uint32 dungeon = 0;
+    if (LfgGroupDataContainer::const_iterator it = GroupsStore.find(guid); it != GroupsStore.end())
+        dungeon = it->second.GetDungeon(asId);
     TC_LOG_TRACE("lfg.data.group.dungeon.get", "Group: {}, asId: {}, Dungeon: {}", guid.ToString(), asId, dungeon);
     return dungeon;
 }
 
 uint32 LFGMgr::GetDungeonMapId(ObjectGuid guid)
 {
-    uint32 dungeonId = GroupsStore[guid].GetDungeon(true);
+    uint32 dungeonId = 0;
+    if (LfgGroupDataContainer::const_iterator it = GroupsStore.find(guid); it != GroupsStore.end())
+        dungeonId = it->second.GetDungeon(true);
     uint32 mapId = 0;
     if (dungeonId)
         if (LFGDungeonData const* dungeon = GetLFGDungeon(dungeonId))
@@ -2814,7 +2819,10 @@ uint32 LFGMgr::GetRequiredPlayerCondition(uint32 dungeonId)
 
 uint8 LFGMgr::GetKicksLeft(ObjectGuid guid)
 {
-    uint8 kicks = GroupsStore[guid].GetKicksLeft();
+    // A miss is the default-constructed LfgGroupData value.
+    uint8 kicks = LFG_GROUP_MAX_KICKS;
+    if (LfgGroupDataContainer::const_iterator it = GroupsStore.find(guid); it != GroupsStore.end())
+        kicks = it->second.GetKicksLeft();
     TC_LOG_TRACE("lfg.data.group.kickleft.get", "Group: {}, Kicks left: {}", guid.ToString(), kicks);
     return kicks;
 }
@@ -2935,7 +2943,9 @@ void LFGMgr::RemoveGroupData(ObjectGuid guid)
 
 uint8 LFGMgr::GetTeam(ObjectGuid guid)
 {
-    uint8 team = PlayersStore[guid].GetTeam();
+    uint8 team = 0;
+    if (LfgPlayerDataContainer::const_iterator it = PlayersStore.find(guid); it != PlayersStore.end())
+        team = it->second.GetTeam();
     TC_LOG_TRACE("lfg.data.player.team.get", "Player: {}, Team: {}", guid.ToString(), team);
     return team;
 }
@@ -2975,7 +2985,8 @@ void LFGMgr::SetTeam(ObjectGuid guid, uint8 team)
 
 ObjectGuid LFGMgr::GetGroup(ObjectGuid guid)
 {
-    return PlayersStore[guid].GetGroup();
+    LfgPlayerDataContainer::const_iterator it = PlayersStore.find(guid);
+    return it != PlayersStore.end() ? it->second.GetGroup() : ObjectGuid::Empty;
 }
 
 void LFGMgr::SetGroup(ObjectGuid guid, ObjectGuid group)
@@ -2985,17 +2996,21 @@ void LFGMgr::SetGroup(ObjectGuid guid, ObjectGuid group)
 
 GuidSet const& LFGMgr::GetPlayers(ObjectGuid guid)
 {
-    return GroupsStore[guid].GetPlayers();
+    static GuidSet const emptyPlayers;
+    LfgGroupDataContainer::const_iterator it = GroupsStore.find(guid);
+    return it != GroupsStore.end() ? it->second.GetPlayers() : emptyPlayers;
 }
 
 uint8 LFGMgr::GetPlayerCount(ObjectGuid guid)
 {
-    return GroupsStore[guid].GetPlayerCount();
+    LfgGroupDataContainer::const_iterator it = GroupsStore.find(guid);
+    return it != GroupsStore.end() ? it->second.GetPlayerCount() : uint8(0);
 }
 
 ObjectGuid LFGMgr::GetLeader(ObjectGuid guid)
 {
-    return GroupsStore[guid].GetLeader();
+    LfgGroupDataContainer::const_iterator it = GroupsStore.find(guid);
+    return it != GroupsStore.end() ? it->second.GetLeader() : ObjectGuid::Empty;
 }
 
 bool LFGMgr::HasIgnore(ObjectGuid guid1, ObjectGuid guid2)
@@ -3051,7 +3066,10 @@ void LFGMgr::SendLfgQueueStatus(ObjectGuid guid, LfgQueueStatusData const& data)
 
 bool LFGMgr::IsLfgGroup(ObjectGuid guid)
 {
-    return !guid.IsEmpty() && guid.IsParty() && GroupsStore[guid].IsLfgGroup();
+    if (guid.IsEmpty() || !guid.IsParty())
+        return false;
+    LfgGroupDataContainer::iterator it = GroupsStore.find(guid);
+    return it != GroupsStore.end() && it->second.IsLfgGroup();
 }
 
 uint8 LFGMgr::GetQueueId(ObjectGuid guid)
