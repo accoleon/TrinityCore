@@ -90,14 +90,14 @@ bool BotDungeonMgr::UpdateConjure(Player* bot, Run& run, uint32 now, bool moveme
     // wipe regroup or the ending) nothing is placed, recorded or taken any more.
     if (run.Pulls || run.Wipe || run.Ending)
     {
-        run.ConjureWalks.erase(guid);
+        run.Prep.ConjureWalks.erase(guid);
         return false;
     }
 
     Group* const group = bot->GetGroup();
     if (!group || !bot->IsAlive())
     {
-        run.ConjureWalks.erase(guid);
+        run.Prep.ConjureWalks.erase(guid);
         return false;
     }
 
@@ -111,7 +111,7 @@ bool BotDungeonMgr::UpdateConjure(Player* bot, Run& run, uint32 now, bool moveme
         for (GameObject* const go : found)
         {
             ObjectGuid const owner = go->GetOwnerGUID();
-            if (owner.IsEmpty() || run.ConjurePlaced.count(owner))
+            if (owner.IsEmpty() || run.Prep.ConjurePlaced.count(owner))
                 continue;
 
             Player* placer = nullptr;
@@ -124,7 +124,7 @@ bool BotDungeonMgr::UpdateConjure(Player* bot, Run& run, uint32 now, bool moveme
             if (!placer)
                 continue;
 
-            Run::ConjurePlacement& placed = run.ConjurePlaced[owner];
+            Run::PrepState::ConjurePlacement& placed = run.Prep.ConjurePlaced[owner];
             placed.Object = go->GetGUID();
             placed.Entry = object.GoEntry;
             placed.Item = object.Item;
@@ -140,22 +140,22 @@ bool BotDungeonMgr::UpdateConjure(Player* bot, Run& run, uint32 now, bool moveme
     // Once the tank has left the gather, no take walk runs or starts: the follower follows.
     if (bot->IsInCombat() || TankLeftGather(bot, run))
     {
-        run.ConjureWalks.erase(guid);
+        run.Prep.ConjureWalks.erase(guid);
         return false;
     }
 
-    std::map<ObjectGuid, Run::ConjureWalk>::iterator walk = run.ConjureWalks.find(guid);
-    if (walk == run.ConjureWalks.end())
+    std::map<ObjectGuid, Run::PrepState::ConjureWalk>::iterator walk = run.Prep.ConjureWalks.find(guid);
+    if (walk == run.Prep.ConjureWalks.end())
     {
-        for (std::pair<ObjectGuid const, Run::ConjurePlacement> const& entry : run.ConjurePlaced)
+        for (std::pair<ObjectGuid const, Run::PrepState::ConjurePlacement> const& entry : run.Prep.ConjurePlaced)
         {
-            Run::ConjurePlacement const& placed = entry.second;
+            Run::PrepState::ConjurePlacement const& placed = entry.second;
             std::pair<ObjectGuid, ObjectGuid> const key(guid, placed.Object);
-            if (run.ConjureTaken.count(key))
+            if (run.Prep.ConjureTaken.count(key))
                 continue;
 
-            std::map<std::pair<ObjectGuid, ObjectGuid>, uint32>::const_iterator const retry = run.ConjureRetryMs.find(key);
-            if (retry != run.ConjureRetryMs.end() && getMSTimeDiff(retry->second, now) < CONJURE_TAKE_RETRY_MS)
+            std::map<std::pair<ObjectGuid, ObjectGuid>, uint32>::const_iterator const retry = run.Prep.ConjureRetryMs.find(key);
+            if (retry != run.Prep.ConjureRetryMs.end() && getMSTimeDiff(retry->second, now) < CONJURE_TAKE_RETRY_MS)
                 continue;
 
             GameObject* const go = bot->GetMap()->GetGameObject(placed.Object);
@@ -166,7 +166,7 @@ bool BotDungeonMgr::UpdateConjure(Player* bot, Run& run, uint32 now, bool moveme
             if (bot->GetItemCount(placed.Item) > 0)
                 continue;
 
-            Run::ConjureWalk& started = run.ConjureWalks[guid];
+            Run::PrepState::ConjureWalk& started = run.Prep.ConjureWalks[guid];
             started.Object = placed.Object;
             started.Entry = placed.Entry;
             started.Item = placed.Item;
@@ -174,20 +174,20 @@ bool BotDungeonMgr::UpdateConjure(Player* bot, Run& run, uint32 now, bool moveme
             started.SinceMs = now;
             started.UsedMs = 0;
             started.PlacerName = placed.PlacerName;
-            walk = run.ConjureWalks.find(guid);
+            walk = run.Prep.ConjureWalks.find(guid);
             break;
         }
 
-        if (walk == run.ConjureWalks.end())
+        if (walk == run.Prep.ConjureWalks.end())
             return false;
     }
 
-    Run::ConjureWalk& take = walk->second;
+    Run::PrepState::ConjureWalk& take = walk->second;
     std::pair<ObjectGuid, ObjectGuid> const key(guid, take.Object);
     GameObject* const go = bot->GetMap()->GetGameObject(take.Object);
     if (!go || !go->isSpawned())
     {
-        run.ConjureWalks.erase(walk);
+        run.Prep.ConjureWalks.erase(walk);
         return false;
     }
 
@@ -195,8 +195,8 @@ bool BotDungeonMgr::UpdateConjure(Player* bot, Run& run, uint32 now, bool moveme
     {
         if (getMSTimeDiff(take.SinceMs, now) >= CONJURE_TAKE_WALK_MS)
         {
-            run.ConjureRetryMs[key] = now;
-            run.ConjureWalks.erase(walk);
+            run.Prep.ConjureRetryMs[key] = now;
+            run.Prep.ConjureWalks.erase(walk);
             return false;
         }
 
@@ -252,9 +252,9 @@ bool BotDungeonMgr::UpdateConjure(Player* bot, Run& run, uint32 now, bool moveme
     {
         RunRow("run", "conjure", bot, run.Group, run.InstanceId).Str("result", "took").UInt("item", take.Item)
             .UInt("count", count - take.Baseline).UInt("go", take.Entry).Str("owner", take.PlacerName).Emit();
-        run.ConjureTaken.insert(key);
-        run.ConjureRetryMs.erase(key);
-        run.ConjureWalks.erase(walk);
+        run.Prep.ConjureTaken.insert(key);
+        run.Prep.ConjureRetryMs.erase(key);
+        run.Prep.ConjureWalks.erase(walk);
         return false;
     }
 
@@ -270,11 +270,11 @@ bool BotDungeonMgr::UpdateConjure(Player* bot, Run& run, uint32 now, bool moveme
         // Nor is another placed object that gives the same item: its use fails the same way (a Guardian druid in Bear
         // Form gets no Conjured Mana Bun from any of a raid's Refreshment Tables), and the conjure hold would wait
         // its bound out on the walks to each one.
-        run.ConjureTaken.insert(key);
-        for (std::pair<ObjectGuid const, Run::ConjurePlacement> const& entry : run.ConjurePlaced)
+        run.Prep.ConjureTaken.insert(key);
+        for (std::pair<ObjectGuid const, Run::PrepState::ConjurePlacement> const& entry : run.Prep.ConjurePlaced)
             if (entry.second.Item == take.Item)
-                run.ConjureTaken.insert(std::make_pair(guid, entry.second.Object));
-        run.ConjureWalks.erase(walk);
+                run.Prep.ConjureTaken.insert(std::make_pair(guid, entry.second.Object));
+        run.Prep.ConjureWalks.erase(walk);
         return false;
     }
 
@@ -320,7 +320,7 @@ std::vector<std::string> BotDungeonMgr::ConjurePending(Player* bot, Run const& r
             continue;
 
         // A placer that has not placed: alive, on the map, knows a place spell.
-        if (!run.ConjurePlaced.count(member->GetGUID()))
+        if (!run.Prep.ConjurePlaced.count(member->GetGUID()))
             for (ConjureObject const& object : CONJURE_OBJECTS)
                 if (member->HasSpell(object.PlaceSpell))
                 {
@@ -329,10 +329,10 @@ std::vector<std::string> BotDungeonMgr::ConjurePending(Player* bot, Run const& r
                 }
 
         // A gathered member that has not taken from a placed object.
-        for (std::pair<ObjectGuid const, Run::ConjurePlacement> const& entry : run.ConjurePlaced)
+        for (std::pair<ObjectGuid const, Run::PrepState::ConjurePlacement> const& entry : run.Prep.ConjurePlaced)
         {
-            Run::ConjurePlacement const& placed = entry.second;
-            if (run.ConjureTaken.count(std::make_pair(member->GetGUID(), placed.Object)))
+            Run::PrepState::ConjurePlacement const& placed = entry.second;
+            if (run.Prep.ConjureTaken.count(std::make_pair(member->GetGUID(), placed.Object)))
                 continue;
 
             GameObject* const go = member->GetMap()->GetGameObject(placed.Object);
@@ -358,13 +358,13 @@ void BotDungeonMgr::KeepGuideClocks(Run& run, uint32 now)
 {
     if (!run.Guided)
         return;
-    run.GuideStepMs = now;
-    run.GuideProgressMs = now;
+    run.Walk.GuideStepMs = now;
+    run.Walk.GuideProgressMs = now;
 }
 
 bool BotDungeonMgr::ConjureHolds(Player* bot, Run& run, uint32 now, bool movementOverridden)
 {
-    if (run.Pulls || run.Wipe || run.Entry || run.ConjureTimedOut)
+    if (run.Pulls || run.Wipe || run.Entry || run.Prep.ConjureTimedOut)
         return false;
 
     std::vector<std::string> const pending = ConjurePending(bot, run);
@@ -375,17 +375,17 @@ bool BotDungeonMgr::ConjureHolds(Player* bot, Run& run, uint32 now, bool movemen
     if (!boundMs)
         return false;
 
-    if (!run.ConjureHoldSinceMs)
-        run.ConjureHoldSinceMs = now ? now : 1;
+    if (!run.Prep.ConjureHoldSinceMs)
+        run.Prep.ConjureHoldSinceMs = now ? now : 1;
 
-    if (getMSTimeDiff(run.ConjureHoldSinceMs, now) < boundMs)
+    if (getMSTimeDiff(run.Prep.ConjureHoldSinceMs, now) < boundMs)
     {
         KeepGuideClocks(run, now);
         HoldAnchor(bot, movementOverridden);
         return true;
     }
 
-    run.ConjureTimedOut = true;
+    run.Prep.ConjureTimedOut = true;
     std::string who;
     for (std::string const& line : pending)
         who += (who.empty() ? "" : "; ") + line;
@@ -419,7 +419,7 @@ float BotDungeonMgr::HealerManaFloor(Player* bot, Run const& run, std::string& o
 
 bool BotDungeonMgr::HealerReadyHolds(Player* bot, Run& run, uint32 now, bool movementOverridden)
 {
-    if (run.Wipe || run.Entry || run.Ending || run.HealerHoldSpentPull == run.Pulls)
+    if (run.Wipe || run.Entry || run.Ending || run.Prep.HealerHoldSpentPull == run.Pulls)
         return false;
 
     Group* const group = bot->GetGroup();
@@ -436,7 +436,7 @@ bool BotDungeonMgr::HealerReadyHolds(Player* bot, Run& run, uint32 now, bool mov
             continue;
         if (member->IsInCombat())
         {
-            run.HealerHoldSinceMs = 0;
+            run.Prep.HealerHoldSinceMs = 0;
             return false;
         }
         if (IsRealPlayer(member) || !sBotRotationMgr->IsPartyHealer(member))
@@ -489,21 +489,21 @@ bool BotDungeonMgr::HealerReadyHolds(Player* bot, Run& run, uint32 now, bool mov
 
     if (waiting.empty())
     {
-        if (run.HealerHoldSinceMs)
+        if (run.Prep.HealerHoldSinceMs)
         {
             RunRow("pull", "healer_hold", bot, run.Group, run.InstanceId).Str("result", "ready").UInt("pull_n", run.Pulls)
-                .Real("seconds", getMSTimeDiff(run.HealerHoldSinceMs, now) / 1000.0).Emit();
-            if (run.HealerAnnouncedPull == run.Pulls && !run.HealerAnnounceEnded)
+                .Real("seconds", getMSTimeDiff(run.Prep.HealerHoldSinceMs, now) / 1000.0).Emit();
+            if (run.Prep.HealerAnnouncedPull == run.Pulls && !run.Prep.HealerAnnounceEnded)
             {
                 Announce(run, "Waiting", "ready", 3, true);
-                run.HealerAnnounceEnded = true;
+                run.Prep.HealerAnnounceEnded = true;
             }
-            run.HealerHoldSinceMs = 0;
+            run.Prep.HealerHoldSinceMs = 0;
         }
         return false;
     }
 
-    if (!run.HealerHoldSinceMs)
+    if (!run.Prep.HealerHoldSinceMs)
     {
         std::string drinking;
         for (std::size_t i = 0; i < waiting.size() && i < 3; ++i)
@@ -521,18 +521,18 @@ bool BotDungeonMgr::HealerReadyHolds(Player* bot, Run& run, uint32 now, bool mov
         }
         if (waiting.size() > 3)
             drinking += Trinity::StringFormat(" (+{} more)", waiting.size() - 3);
-        if (run.HealerAnnouncedPull != run.Pulls)
+        if (run.Prep.HealerAnnouncedPull != run.Pulls)
         {
             Announce(run, "Waiting", std::move(drinking), 3, true);
-            run.HealerAnnouncedPull = run.Pulls;
-            run.HealerAnnounceEnded = false;
+            run.Prep.HealerAnnouncedPull = run.Pulls;
+            run.Prep.HealerAnnounceEnded = false;
         }
-        run.HealerHoldSinceMs = now ? now : 1;
+        run.Prep.HealerHoldSinceMs = now ? now : 1;
         RunRow("pull", "healer_hold", bot, run.Group, run.InstanceId).Str("result", "held").UInt("pull_n", run.Pulls)
             .UInt("healers", waiting.size()).Str("waiting", describe()).Emit();
     }
 
-    if (getMSTimeDiff(run.HealerHoldSinceMs, now) < BOT_DUNGEON_HEALER_HOLD_MS)
+    if (getMSTimeDiff(run.Prep.HealerHoldSinceMs, now) < BOT_DUNGEON_HEALER_HOLD_MS)
     {
         KeepGuideClocks(run, now);
         HoldAnchor(bot, movementOverridden);
@@ -541,19 +541,19 @@ bool BotDungeonMgr::HealerReadyHolds(Player* bot, Run& run, uint32 now, bool mov
 
     RunRow("pull", "healer_hold", bot, run.Group, run.InstanceId).Str("result", "gave_up").UInt("pull_n", run.Pulls)
         .UInt("seconds", BOT_DUNGEON_HEALER_HOLD_MS / 1000).Str("waiting", describe()).Emit();
-    if (run.HealerAnnouncedPull == run.Pulls && !run.HealerAnnounceEnded)
+    if (run.Prep.HealerAnnouncedPull == run.Pulls && !run.Prep.HealerAnnounceEnded)
     {
         Announce(run, "Waiting", "pulling anyway", 3, true);
-        run.HealerAnnounceEnded = true;
+        run.Prep.HealerAnnounceEnded = true;
     }
-    run.HealerHoldSinceMs = 0;
-    run.HealerHoldSpentPull = run.Pulls;
+    run.Prep.HealerHoldSinceMs = 0;
+    run.Prep.HealerHoldSpentPull = run.Pulls;
     return false;
 }
 
 bool BotDungeonMgr::PrePullHolds(Player* bot, Run& run, Creature* boss, uint32 now, bool movementOverridden)
 {
-    if (run.Wipe || run.Ending || run.PrePullDone == boss->GetGUID())
+    if (run.Wipe || run.Ending || run.Prep.PrePullDone == boss->GetGUID())
         return false;
 
     Group* const group = bot->GetGroup();
@@ -562,10 +562,10 @@ bool BotDungeonMgr::PrePullHolds(Player* bot, Run& run, Creature* boss, uint32 n
 
     auto const clear = [&run]()
     {
-        run.PrePullBoss = ObjectGuid::Empty;
-        run.PrePullStartMs = 0;
-        run.PrePullEndMs = 0;
-        run.PrePullLandMs = 0;
+        run.Prep.PrePullBoss = ObjectGuid::Empty;
+        run.Prep.PrePullStartMs = 0;
+        run.Prep.PrePullEndMs = 0;
+        run.Prep.PrePullLandMs = 0;
     };
 
     // A fight on the party ends the phase: the pull goes ahead as the fight stands.
@@ -580,44 +580,44 @@ bool BotDungeonMgr::PrePullHolds(Player* bot, Run& run, Creature* boss, uint32 n
         {
             // Before the countdown, a member still in combat from the last pack (its combat outlasts the pack by a few
             // seconds) is waited for at the hold, bounded: the walk on would carry the puller into the boss's radius.
-            bool const counting = run.PrePullBoss == boss->GetGUID() && run.PrePullEndMs;
+            bool const counting = run.Prep.PrePullBoss == boss->GetGUID() && run.Prep.PrePullEndMs;
             if (!counting && !boss->IsInCombat())
             {
-                if (run.PrePullSettleBoss != boss->GetGUID())
+                if (run.Prep.PrePullSettleBoss != boss->GetGUID())
                 {
-                    run.PrePullSettleBoss = boss->GetGUID();
-                    run.PrePullSettleMs = now ? now : 1;
+                    run.Prep.PrePullSettleBoss = boss->GetGUID();
+                    run.Prep.PrePullSettleMs = now ? now : 1;
                     RunRow("pull", "prepull", bot, run.Group, run.InstanceId).Str("result", "settling")
                         .UInt("entry", boss->GetEntry()).Str("name", boss->GetName()).Str("member", member->GetName()).Emit();
                 }
-                if (getMSTimeDiff(run.PrePullSettleMs, now) < BOT_DUNGEON_PREPULL_SETTLE_MS)
+                if (getMSTimeDiff(run.Prep.PrePullSettleMs, now) < BOT_DUNGEON_PREPULL_SETTLE_MS)
                 {
                     KeepGuideClocks(run, now);
                     HoldAnchor(bot, movementOverridden);
                     return true;
                 }
             }
-            if (counting || run.PrePullSettleBoss == boss->GetGUID())
+            if (counting || run.Prep.PrePullSettleBoss == boss->GetGUID())
                 RunRow("pull", "prepull", bot, run.Group, run.InstanceId).Str("result", "aborted").Str("why", "in_combat")
                     .UInt("entry", boss->GetEntry()).Str("name", boss->GetName()).Str("member", member->GetName())
-                    .Real("seconds", getMSTimeDiff(run.PrePullStartMs, now) / 1000.0).Emit();
-            run.PrePullDone = boss->GetGUID();
+                    .Real("seconds", getMSTimeDiff(run.Prep.PrePullStartMs, now) / 1000.0).Emit();
+            run.Prep.PrePullDone = boss->GetGUID();
             clear();
             return false;
         }
     }
 
-    if (run.PrePullBoss != boss->GetGUID() || !run.PrePullEndMs
-        || getMSTimeDiff(run.PrePullStartMs, now) >= BOT_DUNGEON_PREPULL_STALE_MS)
+    if (run.Prep.PrePullBoss != boss->GetGUID() || !run.Prep.PrePullEndMs
+        || getMSTimeDiff(run.Prep.PrePullStartMs, now) >= BOT_DUNGEON_PREPULL_STALE_MS)
     {
-        run.PrePullBoss = boss->GetGUID();
-        run.PrePullStartMs = now ? now : 1;
-        run.PrePullSpots.clear();
-        run.PrePullEndMs = run.PrePullStartMs + BOT_DUNGEON_PREPULL_COUNTDOWN_S * IN_MILLISECONDS;
+        run.Prep.PrePullBoss = boss->GetGUID();
+        run.Prep.PrePullStartMs = now ? now : 1;
+        run.Prep.PrePullSpots.clear();
+        run.Prep.PrePullEndMs = run.Prep.PrePullStartMs + BOT_DUNGEON_PREPULL_COUNTDOWN_S * IN_MILLISECONDS;
         // The puller's opening at the countdown's end puts the boss, and with the encounter the raid, in combat: the openers
         // land just after it.
         float const walkYd = std::max(0.0f, bot->GetExactDist2d(boss) - bot->GetMeleeRange(boss));
-        run.PrePullLandMs = BotPrePull::LandMs(run.PrePullStartMs, BOT_DUNGEON_PREPULL_COUNTDOWN_S * IN_MILLISECONDS,
+        run.Prep.PrePullLandMs = BotPrePull::LandMs(run.Prep.PrePullStartMs, BOT_DUNGEON_PREPULL_COUNTDOWN_S * IN_MILLISECONDS,
             BOT_DUNGEON_PREPULL_LAND_SLACK_MS);
 
         // The group countdown a player sees (`/countdown`): the same timer a member's own countdown starts.
@@ -631,29 +631,29 @@ bool BotDungeonMgr::PrePullHolds(Player* bot, Run& run, Creature* boss, uint32 n
 
         RunRow("pull", "prepull", bot, run.Group, run.InstanceId).Str("result", "started").UInt("entry", boss->GetEntry())
             .Str("name", boss->GetName()).Str("guid", boss->GetGUID().ToString()).UInt("countdown_s", BOT_DUNGEON_PREPULL_COUNTDOWN_S)
-            .UInt("land_ms", run.PrePullLandMs - run.PrePullStartMs).Real("walk_yd", walkYd).UInt("members", members).Emit();
+            .UInt("land_ms", run.Prep.PrePullLandMs - run.Prep.PrePullStartMs).Real("walk_yd", walkYd).UInt("members", members).Emit();
         Announce(run, "Pull", Trinity::StringFormat("{} pulls {} in {}", bot->GetName(), boss->GetName(), BOT_DUNGEON_PREPULL_COUNTDOWN_S), 2);
         TC_LOG_INFO("bots", "Bot '{}' pre-pull: countdown {} s on {} '{}' ({} members), openers land {} ms after it starts",
             bot->GetName(), BOT_DUNGEON_PREPULL_COUNTDOWN_S, boss->GetEntry(), boss->GetName(), members,
-            run.PrePullLandMs - run.PrePullStartMs);
+            run.Prep.PrePullLandMs - run.Prep.PrePullStartMs);
     }
 
-    if (int32(now - run.PrePullEndMs) < 0)
+    if (int32(now - run.Prep.PrePullEndMs) < 0)
     {
         KeepGuideClocks(run, now);
         // A boss the guide walks into: the puller takes its own spot on the edge with the members.
-        if (!run.PrePullWalkIn || movementOverridden || !PrePullOwnsMovement(bot))
+        if (!run.Prep.PrePullWalkIn || movementOverridden || !PrePullOwnsMovement(bot))
             HoldAnchor(bot, movementOverridden);
         return true;
     }
 
     // The countdown is over: the puller opens on the boss; `PrePullLandMs` stays for the openers until the fight is on.
     RunRow("pull", "prepull", bot, run.Group, run.InstanceId).Str("result", "pull").UInt("entry", boss->GetEntry())
-        .Str("name", boss->GetName()).Real("seconds", getMSTimeDiff(run.PrePullStartMs, now) / 1000.0)
+        .Str("name", boss->GetName()).Real("seconds", getMSTimeDiff(run.Prep.PrePullStartMs, now) / 1000.0)
         .Real("boss_yd", bot->GetExactDist2d(boss)).Emit();
     TC_LOG_INFO("bots", "Bot '{}' pre-pull: countdown over, pulling {} '{}'", bot->GetName(), boss->GetEntry(), boss->GetName());
-    run.PrePullDone = boss->GetGUID();
-    run.PrePullEndMs = 0;
+    run.Prep.PrePullDone = boss->GetGUID();
+    run.Prep.PrePullEndMs = 0;
     return false;
 }
 
@@ -667,15 +667,15 @@ bool BotDungeonMgr::PrePullOwnsMovement(Player* bot)
         return false;
     Run& run = *entry;
     uint32 const now = getMSTime();
-    if (!run.PrePullWalkIn || run.PrePullBoss.IsEmpty() || !run.PrePullEndMs || run.Wipe || run.Ending
-        || int32(now - run.PrePullEndMs) > int32(BOT_DUNGEON_PREPULL_SPOT_GRACE_MS))
+    if (!run.Prep.PrePullWalkIn || run.Prep.PrePullBoss.IsEmpty() || !run.Prep.PrePullEndMs || run.Wipe || run.Ending
+        || int32(now - run.Prep.PrePullEndMs) > int32(BOT_DUNGEON_PREPULL_SPOT_GRACE_MS))
         return false;
-    Creature* const boss = ObjectAccessor::GetCreature(*bot, run.PrePullBoss);
+    Creature* const boss = ObjectAccessor::GetCreature(*bot, run.Prep.PrePullBoss);
     if (!boss || !boss->IsAlive() || boss->IsInCombat())
         return false;
 
-    auto spot = run.PrePullSpots.find(bot->GetGUID());
-    if (spot == run.PrePullSpots.end())
+    auto spot = run.Prep.PrePullSpots.find(bot->GetGUID());
+    if (spot == run.Prep.PrePullSpots.end())
     {
         // The member's band: the tanks on the edge (the puller in the middle), so the bosses' first threat is theirs, then
         // melee, ranged and healers a few yards further back; its place in the band is its slot among the members of its
@@ -701,10 +701,10 @@ bool BotDungeonMgr::PrePullOwnsMovement(Player* bot)
             }
         }
 
-        float const cx = run.PrePullCentreX;
-        float const cy = run.PrePullCentreY;
-        float const holdR = std::hypot(run.PrePullHoldX - cx, run.PrePullHoldY - cy);
-        float const bearing = std::atan2(run.PrePullHoldY - cy, run.PrePullHoldX - cx);
+        float const cx = run.Prep.PrePullCentreX;
+        float const cy = run.Prep.PrePullCentreY;
+        float const holdR = std::hypot(run.Prep.PrePullHoldX - cx, run.Prep.PrePullHoldY - cy);
+        float const bearing = std::atan2(run.Prep.PrePullHoldY - cy, run.Prep.PrePullHoldX - cx);
         int32 const side = (slot % 2) ? -1 : 1;
         float const offsetYd = float((slot + 1) / 2) * BOT_DUNGEON_PREPULL_SPOT_SPACING_YD * float(side);
         float const angle = bearing + (holdR > 1.0f ? offsetYd / holdR : 0.0f);
@@ -712,15 +712,15 @@ bool BotDungeonMgr::PrePullOwnsMovement(Player* bot)
 
         // Inward from the hold's radius along the member's bearing while the spot stays clear of every un-engaged
         // creature's aggro radius and its margin (`ClearOfUnengaged`), then back by the band's yards.
-        std::array<float, 3> best = { run.PrePullHoldX, run.PrePullHoldY, run.PrePullHoldZ };
+        std::array<float, 3> best = { run.Prep.PrePullHoldX, run.Prep.PrePullHoldY, run.Prep.PrePullHoldZ };
         bool found = false;
         float edgeR = holdR;
         for (float r = holdR; r >= 2.0f; r -= 1.0f)
         {
             float const x = cx + std::cos(angle) * r;
             float const y = cy + std::sin(angle) * r;
-            float const z = map->GetHeight(bot->GetPhaseShift(), x, y, run.PrePullHoldZ + 4.0f, true, 10.0f);
-            if (!std::isfinite(z) || z <= INVALID_HEIGHT || std::fabs(z - run.PrePullHoldZ) > BOT_DUNGEON_PREPULL_SPOT_DZ)
+            float const z = map->GetHeight(bot->GetPhaseShift(), x, y, run.Prep.PrePullHoldZ + 4.0f, true, 10.0f);
+            if (!std::isfinite(z) || z <= INVALID_HEIGHT || std::fabs(z - run.Prep.PrePullHoldZ) > BOT_DUNGEON_PREPULL_SPOT_DZ)
                 break;
             Creature* nearest = nullptr;
             float margin = 0.0f;
@@ -734,11 +734,11 @@ bool BotDungeonMgr::PrePullOwnsMovement(Player* bot)
             float const r = std::min(holdR, edgeR + backYd);
             float const x = cx + std::cos(angle) * r;
             float const y = cy + std::sin(angle) * r;
-            float const z = map->GetHeight(bot->GetPhaseShift(), x, y, run.PrePullHoldZ + 4.0f, true, 10.0f);
+            float const z = map->GetHeight(bot->GetPhaseShift(), x, y, run.Prep.PrePullHoldZ + 4.0f, true, 10.0f);
             if (std::isfinite(z) && z > INVALID_HEIGHT)
                 best = { x, y, z };
         }
-        spot = run.PrePullSpots.emplace(bot->GetGUID(), best).first;
+        spot = run.Prep.PrePullSpots.emplace(bot->GetGUID(), best).first;
         RunRow("pull", "prepull_spot", bot, run.Group, run.InstanceId).Str("role", role).UInt("slot", slot)
             .Bool("found", found).Real("centre_yd", std::hypot(best[0] - cx, best[1] - cy)).Real("hold_centre_yd", holdR)
             .Real("boss_yd", boss->GetExactDist2d(best[0], best[1])).Real("walk_yd", bot->GetExactDist2d(best[0], best[1]))
@@ -769,23 +769,23 @@ bool BotDungeonMgr::PrePullOwnsMovement(Player* bot)
 bool BotDungeonMgr::PrePullOf(Player* bot, ObjectGuid& boss, uint32& landMs) const
 {
     BotRunRef const run = BotRunRef::OfBot(bot->GetGUID());
-    if (!run || run->PrePullBoss.IsEmpty() || !run->PrePullLandMs)
+    if (!run || run->Prep.PrePullBoss.IsEmpty() || !run->Prep.PrePullLandMs)
         return false;
-    if (int32(getMSTime() - run->PrePullLandMs) > 2000)
+    if (int32(getMSTime() - run->Prep.PrePullLandMs) > 2000)
         return false;
-    boss = run->PrePullBoss;
-    landMs = run->PrePullLandMs;
+    boss = run->Prep.PrePullBoss;
+    landMs = run->Prep.PrePullLandMs;
     return true;
 }
 
 bool BotDungeonMgr::NextBossOf(Player* bot, float& distanceYd, uint32& bossEntry) const
 {
     BotRunRef const run = BotRunRef::OfBot(bot->GetGUID());
-    if (!run || !run->Guided || !run->NextBossKnown)
+    if (!run || !run->Guided || !run->Pull.NextBossKnown)
         return false;
-    bossEntry = run->NextBossEntry;
-    distanceYd = run->NextBossHasPoint && bot->GetMapId() == run->MapId
-        ? bot->GetExactDist2d(run->NextBossX, run->NextBossY) : 0.0f;
+    bossEntry = run->Pull.NextBossEntry;
+    distanceYd = run->Pull.NextBossHasPoint && bot->GetMapId() == run->MapId
+        ? bot->GetExactDist2d(run->Pull.NextBossX, run->Pull.NextBossY) : 0.0f;
     return true;
 }
 
@@ -819,9 +819,9 @@ bool BotDungeonMgr::UpdateEntryQuests(Player* bot, Run& run, uint32 now, bool mo
     ObjectGuid const guid = bot->GetGUID();
 
     if (run.Pulls || run.Wipe || run.Ending || run.Entry || _entryQuests.empty() || bot->IsInCombat()
-        || run.EntryQuestDone.count(guid))
+        || run.Prep.EntryQuestDone.count(guid))
     {
-        run.EntryQuestWalks.erase(guid);
+        run.Prep.EntryQuestWalks.erase(guid);
         return false;
     }
 
@@ -829,21 +829,21 @@ bool BotDungeonMgr::UpdateEntryQuests(Player* bot, Run& run, uint32 now, bool mo
     Creature* const giver = PendingEntryQuest(bot, run, questId);
     if (!giver)
     {
-        std::map<ObjectGuid, uint32>::iterator const walk = run.EntryQuestWalks.find(guid);
-        run.EntryQuestDone.insert(guid);
-        if (walk != run.EntryQuestWalks.end())
+        std::map<ObjectGuid, uint32>::iterator const walk = run.Prep.EntryQuestWalks.find(guid);
+        run.Prep.EntryQuestDone.insert(guid);
+        if (walk != run.Prep.EntryQuestWalks.end())
         {
             RunRow("run", "entry_quest", bot, run.Group, run.InstanceId).Str("result", "done")
                 .Real("seconds", getMSTimeDiff(walk->second, now) / 1000.0).Emit();
-            run.EntryQuestWalks.erase(walk);
+            run.Prep.EntryQuestWalks.erase(walk);
         }
         return false;
     }
 
-    std::map<ObjectGuid, uint32>::iterator walk = run.EntryQuestWalks.find(guid);
-    if (walk == run.EntryQuestWalks.end())
+    std::map<ObjectGuid, uint32>::iterator walk = run.Prep.EntryQuestWalks.find(guid);
+    if (walk == run.Prep.EntryQuestWalks.end())
     {
-        walk = run.EntryQuestWalks.emplace(guid, now ? now : 1).first;
+        walk = run.Prep.EntryQuestWalks.emplace(guid, now ? now : 1).first;
         RunRow("run", "entry_quest", bot, run.Group, run.InstanceId).Str("result", "walk").UInt("quest", questId)
             .UInt("giver", giver->GetEntry()).Real("distance", bot->GetDistance(giver)).Emit();
     }
@@ -852,8 +852,8 @@ bool BotDungeonMgr::UpdateEntryQuests(Player* bot, Run& run, uint32 now, bool mo
     {
         RunRow("run", "entry_quest", bot, run.Group, run.InstanceId).Str("result", "timeout").UInt("quest", questId)
             .UInt("giver", giver->GetEntry()).Real("distance", bot->GetDistance(giver)).Emit();
-        run.EntryQuestDone.insert(guid);
-        run.EntryQuestWalks.erase(walk);
+        run.Prep.EntryQuestDone.insert(guid);
+        run.Prep.EntryQuestWalks.erase(walk);
         return false;
     }
 
@@ -886,7 +886,7 @@ bool BotDungeonMgr::UpdateEntryQuests(Player* bot, Run& run, uint32 now, bool mo
 
 bool BotDungeonMgr::EntryQuestHolds(Player* bot, Run& run, uint32 now, bool movementOverridden)
 {
-    if (run.Pulls || run.Wipe || run.Entry || run.EntryQuestTimedOut || _entryQuests.empty())
+    if (run.Pulls || run.Wipe || run.Entry || run.Prep.EntryQuestTimedOut || _entryQuests.empty())
         return false;
 
     Group* const group = bot->GetGroup();
@@ -898,7 +898,7 @@ bool BotDungeonMgr::EntryQuestHolds(Player* bot, Run& run, uint32 now, bool move
     {
         Player* const member = reference.GetSource();
         uint32 questId = 0;
-        if (!member || run.EntryQuestDone.count(member->GetGUID()) || !PendingEntryQuest(member, run, questId))
+        if (!member || run.Prep.EntryQuestDone.count(member->GetGUID()) || !PendingEntryQuest(member, run, questId))
             continue;
         pending += (pending.empty() ? "" : "; ") + member->GetName();
     }
@@ -906,17 +906,17 @@ bool BotDungeonMgr::EntryQuestHolds(Player* bot, Run& run, uint32 now, bool move
     if (pending.empty())
         return false;
 
-    if (!run.EntryQuestHoldSinceMs)
-        run.EntryQuestHoldSinceMs = now ? now : 1;
+    if (!run.Prep.EntryQuestHoldSinceMs)
+        run.Prep.EntryQuestHoldSinceMs = now ? now : 1;
 
-    if (getMSTimeDiff(run.EntryQuestHoldSinceMs, now) < BOT_DUNGEON_ENTRY_QUEST_HOLD_MS)
+    if (getMSTimeDiff(run.Prep.EntryQuestHoldSinceMs, now) < BOT_DUNGEON_ENTRY_QUEST_HOLD_MS)
     {
         KeepGuideClocks(run, now);
         HoldAnchor(bot, movementOverridden);
         return true;
     }
 
-    run.EntryQuestTimedOut = true;
+    run.Prep.EntryQuestTimedOut = true;
     RunRow("run", "entry_quest", bot, run.Group, run.InstanceId).Str("result", "waited")
         .UInt("seconds", BOT_DUNGEON_ENTRY_QUEST_HOLD_MS / 1000).Str("pending", pending).Emit();
     return false;

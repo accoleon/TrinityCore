@@ -191,8 +191,8 @@ bool BotDungeonMgr::PartyGathered(Player* bot, Run& run, std::string& outWorstNa
                     ++*outCrossing;
                 continue;
             }
-            if (auto const stranded = run.RegroupStranded.find(member->GetGUID());
-                stranded != run.RegroupStranded.end() && stranded->second.Stranded)
+            if (auto const stranded = run.Gather.RegroupStranded.find(member->GetGUID());
+                stranded != run.Gather.RegroupStranded.end() && stranded->second.Stranded)
                 continue;
         }
 
@@ -203,8 +203,8 @@ bool BotDungeonMgr::PartyGathered(Player* bot, Run& run, std::string& outWorstNa
         // member that cannot be revived) must not hold the run for good.
         if (!member->IsAlive())
         {
-            std::map<ObjectGuid, uint32>::const_iterator const since = run.RecoveringSinceMs.find(member->GetGUID());
-            if (since != run.RecoveringSinceMs.end()
+            std::map<ObjectGuid, uint32>::const_iterator const since = run.Gather.RecoveringSinceMs.find(member->GetGUID());
+            if (since != run.Gather.RecoveringSinceMs.end()
                 && getMSTimeDiff(since->second, now) < BOT_DUNGEON_RECOVERY_HOLD_MS)
             {
                 outRecovering = true;
@@ -231,12 +231,12 @@ bool BotDungeonMgr::PartyGathered(Player* bot, Run& run, std::string& outWorstNa
         if (!sight)
         {
             sight = BotSteer::UnitsEyesMeet(bot, member);
-            if (distance <= radius && (!run.SightLogMs || getMSTimeDiff(run.SightLogMs, now) >= BOT_DUNGEON_HOLD_RELOG_MS))
+            if (distance <= radius && (!run.Gather.SightLogMs || getMSTimeDiff(run.Gather.SightLogMs, now) >= BOT_DUNGEON_HOLD_RELOG_MS))
             {
                 bool const core = member->IsWithinLOSInMap(bot);
                 if (core != sight)
                 {
-                    run.SightLogMs = now ? now : 1;
+                    run.Gather.SightLogMs = now ? now : 1;
                     RunRow("lead", "sight", bot, run.Group, run.InstanceId).Str("member", member->GetName())
                         .Bool("core_los", core).Bool("eyes_meet", sight).Real("yd", distance)
                         .Real("x", member->GetPositionX()).Real("y", member->GetPositionY()).Real("z", member->GetPositionZ())
@@ -400,23 +400,23 @@ bool BotDungeonMgr::ClearOfUnengaged(Player* bot, Run const& run, float x, float
 
 void BotDungeonMgr::PickHoldSpot(Player* bot, Run& run, Creature* head)
 {
-    run.HoldSpotSet = false;
-    run.HoldOpenedMs = 0;
-    run.HoldReturnLogged = false;
-    run.HoldComeTarget = ObjectGuid::Empty;
-    run.HoldComeSinceMs = 0;
-    run.HoldComeBestYd = 0.0f;
-    run.HoldNotComingTarget = ObjectGuid::Empty;
-    run.HoldTarget = ObjectGuid::Empty;
-    run.HoldTargetSinceMs = 0;
-    run.HoldReleasedTarget = ObjectGuid::Empty;
-    run.HoldBossKeptTarget = ObjectGuid::Empty;
-    run.HoldGateTarget = ObjectGuid::Empty;
-    run.SightTarget = ObjectGuid::Empty;
-    run.SightPhase = 0;
-    run.SightTestMs = 0;
-    run.SightDone.clear();
-    run.SightMemberSpot.clear();
+    run.Spot.HoldSpotSet = false;
+    run.Spot.HoldOpenedMs = 0;
+    run.Spot.HoldReturnLogged = false;
+    run.Spot.HoldComeTarget = ObjectGuid::Empty;
+    run.Spot.HoldComeSinceMs = 0;
+    run.Spot.HoldComeBestYd = 0.0f;
+    run.Spot.HoldNotComingTarget = ObjectGuid::Empty;
+    run.Spot.HoldTarget = ObjectGuid::Empty;
+    run.Spot.HoldTargetSinceMs = 0;
+    run.Spot.HoldReleasedTarget = ObjectGuid::Empty;
+    run.Spot.HoldBossKeptTarget = ObjectGuid::Empty;
+    run.Spot.HoldGateTarget = ObjectGuid::Empty;
+    run.Spot.SightTarget = ObjectGuid::Empty;
+    run.Spot.SightPhase = 0;
+    run.Spot.SightTestMs = 0;
+    run.Spot.SightDone.clear();
+    run.Spot.SightMemberSpot.clear();
 
     // The candidates: where the tank stands now (the point the party gathered on), then its own trail back,
     // newest first, up to `BOT_DUNGEON_HOLD_SPOT_BACK_YD` from here. Every one of them is a point the tank walked.
@@ -460,20 +460,20 @@ void BotDungeonMgr::PickHoldSpot(Player* bot, Run& run, Creature* head)
         }
     }
 
-    run.HoldSpotSet = true;
-    run.HoldX = candidates[bestIndex][0];
-    run.HoldY = candidates[bestIndex][1];
-    run.HoldZ = candidates[bestIndex][2];
+    run.Spot.HoldSpotSet = true;
+    run.Spot.HoldX = candidates[bestIndex][0];
+    run.Spot.HoldY = candidates[bestIndex][1];
+    run.Spot.HoldZ = candidates[bestIndex][2];
 
     BotEvent row = RunRow("pull", "hold_spot", bot, run.Group, run.InstanceId);
-    row.Str("result", found ? "clear" : "none_clear").UInt("pull_n", run.Pulls).Real("spot_x", run.HoldX)
-        .Real("spot_y", run.HoldY).Real("spot_z", run.HoldZ).Real("back_yd", bot->GetExactDist(run.HoldX, run.HoldY, run.HoldZ))
+    row.Str("result", found ? "clear" : "none_clear").UInt("pull_n", run.Pulls).Real("spot_x", run.Spot.HoldX)
+        .Real("spot_y", run.Spot.HoldY).Real("spot_z", run.Spot.HoldZ).Real("back_yd", bot->GetExactDist(run.Spot.HoldX, run.Spot.HoldY, run.Spot.HoldZ))
         .UInt("candidates", uint32(candidates.size())).UInt("tried", tried)
-        .Real("head_yd", head ? head->GetExactDist(run.HoldX, run.HoldY, run.HoldZ) : 0.0f);
+        .Real("head_yd", head ? head->GetExactDist(run.Spot.HoldX, run.Spot.HoldY, run.Spot.HoldZ) : 0.0f);
     if (bestNearest)
         row.UInt("nearest_entry", bestNearest->GetEntry()).Str("nearest_name", bestNearest->GetName())
             .UInt("nearest_spawn", uint32(bestNearest->GetSpawnId()))
-            .Real("nearest_yd", bestNearest->GetExactDist2d(run.HoldX, run.HoldY))
+            .Real("nearest_yd", bestNearest->GetExactDist2d(run.Spot.HoldX, run.Spot.HoldY))
             .Real("nearest_aggro_yd", bestNearest->GetAttackDistance(bot)).Real("margin_yd", bestMargin);
     row.Emit();
 }
@@ -486,7 +486,7 @@ void BotDungeonMgr::NoteAdds(Player* bot, Run& run, PullDensity const& live)
     float const assist = sWorld->getFloatConfig(CONFIG_CREATURE_FAMILY_ASSISTANCE_RADIUS);
     for (ObjectGuid const& guid : live.EngagedGuids)
     {
-        if (std::find(run.Pack.begin(), run.Pack.end(), guid) != run.Pack.end() || !run.AddsSeen.insert(guid).second)
+        if (std::find(run.Pack.begin(), run.Pack.end(), guid) != run.Pack.end() || !run.Pull.AddsSeen.insert(guid).second)
             continue;
 
         Creature* const add = ObjectAccessor::GetCreature(*bot, guid);
@@ -578,8 +578,8 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::PartyHoldHolds(Player* bot, Run&
         {
             settleEnded = true;
             run.Entry = false;
-            run.EntrySeen.clear();
-            run.EntryLogMs = 0;
+            run.Gather.EntrySeen.clear();
+            run.Gather.EntryLogMs = 0;
 
             RunRow("run", "sync", bot, run.Group, run.InstanceId, "framework").Str("result", "over").UInt("landed", settle.Landed)
                 .UInt("members", settle.Members).Str("human", settle.Human ? settle.Human->GetName() : std::string())
@@ -603,24 +603,24 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::PartyHoldHolds(Player* bot, Run&
             // that never completes cannot hold the run at the door for ever.
             uint32 const settleMs = uint32(std::max(0, sBotConfig->Dungeon.EntrySettleTimeoutSeconds)) * 1000u;
 
-            if (settleMs && run.EntrySinceMs && getMSTimeDiff(run.EntrySinceMs, now) >= settleMs)
+            if (settleMs && run.Gather.EntrySinceMs && getMSTimeDiff(run.Gather.EntrySinceMs, now) >= settleMs)
             {
                 settleEnded = true;
                 run.Entry = false;
-                run.EntrySeen.clear();
-                run.EntryLogMs = 0;
+                run.Gather.EntrySeen.clear();
+                run.Gather.EntryLogMs = 0;
 
                 RunRow("run", "sync", bot, run.Group, run.InstanceId, "framework").Str("result", "safety_net")
-                    .Real("seconds", getMSTimeDiff(run.EntrySinceMs, now) / 1000.0).Str("waiting", settle.Waiting)
+                    .Real("seconds", getMSTimeDiff(run.Gather.EntrySinceMs, now) / 1000.0).Str("waiting", settle.Waiting)
                     .UInt("landed", settle.Landed).UInt("members", settle.Members).UInt("timeout_s", settleMs / 1000).Emit();
             }
             else
             {
                 HoldAnchor(bot, movementOverridden);
 
-                if (!run.EntryLogMs || getMSTimeDiff(run.EntryLogMs, now) >= BOT_DUNGEON_HOLD_RELOG_MS)
+                if (!run.Gather.EntryLogMs || getMSTimeDiff(run.Gather.EntryLogMs, now) >= BOT_DUNGEON_HOLD_RELOG_MS)
                 {
-                    run.EntryLogMs = now;
+                    run.Gather.EntryLogMs = now;
                     RunRow("run", "sync", bot, run.Group, run.InstanceId, "framework").Str("result", "holding")
                         .Str("waiting", settle.Waiting).UInt("landed", settle.Landed).UInt("members", settle.Members)
                         .UInt("timeout_s", settleMs / 1000).Emit();
@@ -651,7 +651,7 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::PartyHoldHolds(Player* bot, Run&
     // Neither shape of the leash holds any more: the run resumes exactly as it was
     // before the leash existed, and an announcement already made is *void*
     // (nothing further is said and nobody leaves).
-    if (run.LeashHoldSinceMs)
+    if (run.Gather.LeashHoldSinceMs)
         // The suspension's other end, and the same one-line-per-transition
         // throttle as its start: the follow layer's anchor is hers again from this
         // tick on, which every member's own `UpdateInstanceParty` line then shows
@@ -676,15 +676,15 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::PartyHoldHolds(Player* bot, Run&
     // hold does not keep the tank standing in it.
     if (engaged)
     {
-        run.PullGather.SinceMs = 0;
+        run.Gather.PullGather.SinceMs = 0;
         return PartyHoldDecision::Advance;
     }
 
-    return GatherHold(bot, run, beforeWalk ? run.WalkGather : run.PullGather, now, beforeWalk, beforeWalk ? "walk" : "pull",
+    return GatherHold(bot, run, beforeWalk ? run.Gather.WalkGather : run.Gather.PullGather, now, beforeWalk, beforeWalk ? "walk" : "pull",
         movementOverridden);
 }
 
-BotDungeonMgr::PartyHoldDecision BotDungeonMgr::GatherHold(Player* bot, Run& run, Run::GatherClock& clock, uint32 now, bool beforeWalk,
+BotDungeonMgr::PartyHoldDecision BotDungeonMgr::GatherHold(Player* bot, Run& run, Run::GatherState::GatherClock& clock, uint32 now, bool beforeWalk,
     char const* holdName, bool movementOverridden)
 {
     // A hold the run stopped asking (it walked on, fought, left the question) is over; the next ask is a new one.
@@ -721,7 +721,7 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::GatherHold(Player* bot, Run& run
                     || bot->GetExactDist(member) <= strandRadius)
                     continue;
                 probed.insert(member->GetGUID());
-                Run::RegroupProbe& probe = run.RegroupStranded[member->GetGUID()];
+                Run::GatherState::RegroupProbe& probe = run.Gather.RegroupStranded[member->GetGUID()];
                 if (probe.Ms && getMSTimeDiff(probe.Ms, now) < BOT_DUNGEON_REGROUP_PROBE_MS)
                     continue;
                 probe.Ms = now ? now : 1;
@@ -748,11 +748,11 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::GatherHold(Player* bot, Run& run
                 }
                 probe.Stranded = stranded;
             }
-        for (auto it = run.RegroupStranded.begin(); it != run.RegroupStranded.end();)
-            it = probed.count(it->first) ? std::next(it) : run.RegroupStranded.erase(it);
+        for (auto it = run.Gather.RegroupStranded.begin(); it != run.Gather.RegroupStranded.end();)
+            it = probed.count(it->first) ? std::next(it) : run.Gather.RegroupStranded.erase(it);
     }
     else
-        run.RegroupStranded.clear();
+        run.Gather.RegroupStranded.clear();
 
     // A walk hold already running releases at the tighter radius (BOT_DUNGEON_WALK_RELEASE_FRACTION); a member standing
     // on its arrived follow stop releases at the full gather radius (`PartyGathered`).
@@ -769,7 +769,7 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::GatherHold(Player* bot, Run& run
     {
         clock.SinceMs = 0;
         clock.TimedOut = false;
-        run.RegroupGain.clear();
+        run.Gather.RegroupGain.clear();
         return PartyHoldDecision::Advance;
     }
 
@@ -794,7 +794,7 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::GatherHold(Player* bot, Run& run
                 if (yd <= gatherRadius)
                     continue;
                 seen.insert(member->GetGUID());
-                Run::LinkHoldGain& g = run.RegroupGain[member->GetGUID()];
+                Run::GatherState::LinkHoldGain& g = run.Gather.RegroupGain[member->GetGUID()];
                 if (!g.BestMs || yd < g.BestYd - BOT_DUNGEON_REGROUP_GAIN_YD)
                 {
                     g.BestYd = yd;
@@ -823,8 +823,8 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::GatherHold(Player* bot, Run& run
                 if (BotAI* const ai = dynamic_cast<BotAI*>(member->GetAI()))
                     ai->RegroupUnstick(bot, getMSTimeDiff(clock.SinceMs ? clock.SinceMs : now, now), holdName);
             }
-            for (auto it = run.RegroupGain.begin(); it != run.RegroupGain.end();)
-                it = seen.count(it->first) ? std::next(it) : run.RegroupGain.erase(it);
+            for (auto it = run.Gather.RegroupGain.begin(); it != run.Gather.RegroupGain.end();)
+                it = seen.count(it->first) ? std::next(it) : run.Gather.RegroupGain.erase(it);
         }
 
     // The hold is *bounded*: an unbounded hold stalls the run for good
@@ -837,17 +837,17 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::GatherHold(Player* bot, Run& run
     // While an instance hazard with shelters runs, the walk between shelters fits in the calm: each shelter seek ends
     // the hold and the next calm starts a new one, so the walk hold's bound is shorter than the calm.
     constexpr uint32 SHELTER_WALK_GATHER_TIMEOUT_MS = 10000;
-    if (beforeWalk && run.ShelterActive && gatherTimeoutMs > SHELTER_WALK_GATHER_TIMEOUT_MS)
+    if (beforeWalk && run.Shelter.ShelterActive && gatherTimeoutMs > SHELTER_WALK_GATHER_TIMEOUT_MS)
         gatherTimeoutMs = SHELTER_WALK_GATHER_TIMEOUT_MS;
 
-    bool const linkHold = &clock == &run.LinkGather;
+    bool const linkHold = &clock == &run.Gather.LinkGather;
     if (!clock.SinceMs)
     {
         clock.SinceMs = now ? now : 1;
         if (linkHold)
         {
-            run.LinkHoldBest.clear();
-            run.LinkHoldExtended = false;
+            run.Gather.LinkHoldBest.clear();
+            run.Gather.LinkHoldExtended = false;
         }
     }
 
@@ -872,7 +872,7 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::GatherHold(Player* bot, Run& run
                 float const yd = bot->GetExactDist(member);
                 if (yd <= radius)
                     continue;
-                Run::LinkHoldGain& g = run.LinkHoldBest[member->GetGUID()];
+                Run::GatherState::LinkHoldGain& g = run.Gather.LinkHoldBest[member->GetGUID()];
                 if (!g.BestMs || yd < g.BestYd - BOT_DUNGEON_USE_LINK_GAIN_YD)
                 {
                     g.BestYd = yd;
@@ -909,9 +909,9 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::GatherHold(Player* bot, Run& run
         if (expired && (approaching || gaining) && getMSTimeDiff(clock.SinceMs, now) < BOT_DUNGEON_USE_LINK_HOLD_MAX_MS)
         {
             expired = false;
-            if (!run.LinkHoldExtended)
+            if (!run.Gather.LinkHoldExtended)
             {
-                run.LinkHoldExtended = true;
+                run.Gather.LinkHoldExtended = true;
                 RunRow("lead", "regroup", bot, run.Group, run.InstanceId).Str("result", "extended").Str("hold", holdName)
                     .UInt("approaching", approaching).UInt("gaining", gaining).Str("walker", walkerName).Real("walker_yd", walkerYd)
                     .Real("held_s", getMSTimeDiff(clock.SinceMs, now) / 1000.0).UInt("max_s", BOT_DUNGEON_USE_LINK_HOLD_MAX_MS / 1000).Emit();
@@ -927,14 +927,14 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::GatherHold(Player* bot, Run& run
             // the walk's give-up clocks (the guide step's, the route anchor's) are the party's regroup, not a
             // stall - the hold's own bound is shorter than either.
             HoldAnchor(bot, movementOverridden);
-            run.GuideProgressMs = now;
-            if (run.RouteProgressMs)
-                run.RouteProgressMs = now ? now : 1;
+            run.Walk.GuideProgressMs = now;
+            if (run.Route.RouteProgressMs)
+                run.Route.RouteProgressMs = now ? now : 1;
         }
 
-        if (!run.WaitLogMs || getMSTimeDiff(run.WaitLogMs, now) >= BOT_DUNGEON_HOLD_RELOG_MS)
+        if (!run.Gather.WaitLogMs || getMSTimeDiff(run.Gather.WaitLogMs, now) >= BOT_DUNGEON_HOLD_RELOG_MS)
         {
-            run.WaitLogMs = now;
+            run.Gather.WaitLogMs = now;
             std::string const why = waitCrossing
                 ? Trinity::StringFormat("{} member(s) mid-crossing a navigation link", crossing)
                 : recovering
@@ -978,13 +978,13 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::GatherHold(Player* bot, Run& run
 
 void BotDungeonMgr::ResetHumanLeash(Run& run)
 {
-    run.LeashHoldSinceMs = 0;
-    run.LeashCallMs = 0;
-    run.LeashCallToggle = 0;
-    run.LeashAnnounced = false;
-    run.LeashGraceMs = 0;
-    run.LeashGraceX = 0.0f;
-    run.LeashGraceY = 0.0f;
+    run.Gather.LeashHoldSinceMs = 0;
+    run.Gather.LeashCallMs = 0;
+    run.Gather.LeashCallToggle = 0;
+    run.Gather.LeashAnnounced = false;
+    run.Gather.LeashGraceMs = 0;
+    run.Gather.LeashGraceX = 0.0f;
+    run.Gather.LeashGraceY = 0.0f;
 }
 
 void BotDungeonMgr::HoldAnchor(Player* bot, bool movementOverridden)
@@ -1013,15 +1013,15 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::HoldHumanLeash(Player* bot, Run&
     uint32 const graceMs = uint32(std::max(0, sBotConfig->Dungeon.HumanLeashGraceSeconds)) * 1000u;
     uint32 const callMs = uint32(std::max(0, sBotConfig->Dungeon.HumanLeashCallSeconds)) * 1000u;
 
-    if (!run.LeashHoldSinceMs)
+    if (!run.Gather.LeashHoldSinceMs)
     {
-        run.LeashHoldSinceMs = now;
-        run.LeashCallMs = now;            // the first line goes out one interval later
-        run.LeashCallToggle = 0;          // ... and it is the "Follow me, <name>" one
-        run.LeashAnnounced = false;
-        run.LeashGraceMs = 0;
-        run.LeashGraceX = 0.0f;
-        run.LeashGraceY = 0.0f;
+        run.Gather.LeashHoldSinceMs = now;
+        run.Gather.LeashCallMs = now;            // the first line goes out one interval later
+        run.Gather.LeashCallToggle = 0;          // ... and it is the "Follow me, <name>" one
+        run.Gather.LeashAnnounced = false;
+        run.Gather.LeashGraceMs = 0;
+        run.Gather.LeashGraceX = 0.0f;
+        run.Gather.LeashGraceY = 0.0f;
 
         // The hold and the follow layer's suspension are the same moment, so this
         // is where the suspension is said out loud (once per hold, the state's own
@@ -1038,10 +1038,10 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::HoldHumanLeash(Player* bot, Run&
     // it is on keeps its whole budget, instead of being given up - and stepped
     // over - by the 60 s watchdog mid-leash. It is the same reset `UpdateWipe`
     // makes for the same reason.
-    run.GuideStepMs = now;
-    run.GuideProgressMs = now;
-    run.GuideBestDistance = 0.0f;
-    run.GuideInPlaceMs = 0;
+    run.Walk.GuideStepMs = now;
+    run.Walk.GuideProgressMs = now;
+    run.Walk.GuideBestDistance = 0.0f;
+    run.Walk.GuideInPlaceMs = 0;
 
     // The anchor does not advance. `WalkToGuideStep` re-issues the puller's point
     // motion every tick, so returning before it only stops the *next* one - the
@@ -1054,14 +1054,14 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::HoldHumanLeash(Player* bot, Run&
     // after the hold begins (`LeashCallMs` starts at the hold's own clock), so a
     // player who moves promptly - the entry settle's own case, or a step aside to
     // loot - never hears a call at all.
-    if (!run.LeashAnnounced && callMs && (!run.LeashCallMs || getMSTimeDiff(run.LeashCallMs, now) >= callMs))
+    if (!run.Gather.LeashAnnounced && callMs && (!run.Gather.LeashCallMs || getMSTimeDiff(run.Gather.LeashCallMs, now) >= callMs))
     {
-        run.LeashCallMs = now;
+        run.Gather.LeashCallMs = now;
 
-        std::string const text = run.LeashCallToggle
+        std::string const text = run.Gather.LeashCallToggle
             ? Trinity::StringFormat("This way, {}", human->GetName())
             : Trinity::StringFormat("Follow me, {}", human->GetName());
-        run.LeashCallToggle ^= 1;
+        run.Gather.LeashCallToggle ^= 1;
 
         LeashChat(bot->GetGroup(), bot,
             Trinity::StringFormat("calling her back - {}", reason),
@@ -1073,21 +1073,21 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::HoldHumanLeash(Player* bot, Run&
     // had - and the announcement buys the player one more interval, the grace, in
     // which a *move* is the whole answer (the user's trigger: one step is
     // enough). 0 waits for ever: no announcement, no departure.
-    if (waitMs && getMSTimeDiff(run.LeashHoldSinceMs, now) >= waitMs)
+    if (waitMs && getMSTimeDiff(run.Gather.LeashHoldSinceMs, now) >= waitMs)
     {
-        if (!run.LeashAnnounced)
+        if (!run.Gather.LeashAnnounced)
         {
-            run.LeashAnnounced = true;
-            run.LeashGraceMs = now;
-            run.LeashGraceX = human->GetPositionX();
-            run.LeashGraceY = human->GetPositionY();
+            run.Gather.LeashAnnounced = true;
+            run.Gather.LeashGraceMs = now;
+            run.Gather.LeashGraceX = human->GetPositionX();
+            run.Gather.LeashGraceY = human->GetPositionY();
 
             // Both facts the user asked for, in the party's own chat: the player
             // is named as away *and* the run as giving up - and it is said before
             // anything is left.
             LeashChat(bot->GetGroup(), bot,
                 Trinity::StringFormat("giving up after {:.0f} s of holding ({}) - her grace of Bot.Dungeon.HumanLeashGraceSeconds = {} s starts now",
-                    getMSTimeDiff(run.LeashHoldSinceMs, now) / 1000.0f, reason, graceMs / 1000),
+                    getMSTimeDiff(run.Gather.LeashHoldSinceMs, now) / 1000.0f, reason, graceMs / 1000),
                 Trinity::StringFormat("{} appears to be away - I am giving up and leaving the dungeon.", human->GetName()));
 
             return PartyHoldDecision::Hold;
@@ -1100,24 +1100,24 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::HoldHumanLeash(Player* bot, Run&
         // a fresh, full one, because the run's patience is not a punishment. A
         // grace that passes with her exactly where she was is the absent player
         // the announcement named, and the run leaves.
-        float const dx = human->GetPositionX() - run.LeashGraceX;
-        float const dy = human->GetPositionY() - run.LeashGraceY;
+        float const dx = human->GetPositionX() - run.Gather.LeashGraceX;
+        float const dy = human->GetPositionY() - run.Gather.LeashGraceY;
         if (dx * dx + dy * dy > BOT_DUNGEON_HUMAN_LEASH_MOVE_YARDS * BOT_DUNGEON_HUMAN_LEASH_MOVE_YARDS)
         {
             RunRow("lead", "leash", bot, run.Group, run.InstanceId).Str("result", "void").Str("human", human->GetName())
                 .Real("moved_yd", std::sqrt(dx * dx + dy * dy)).UInt("wait_s", waitMs / 1000).Emit();
 
-            run.LeashHoldSinceMs = now;
-            run.LeashCallMs = now;            // the calls resume with the hold
-            run.LeashCallToggle = 0;
-            run.LeashAnnounced = false;
-            run.LeashGraceMs = 0;
-            run.LeashGraceX = 0.0f;
-            run.LeashGraceY = 0.0f;
+            run.Gather.LeashHoldSinceMs = now;
+            run.Gather.LeashCallMs = now;            // the calls resume with the hold
+            run.Gather.LeashCallToggle = 0;
+            run.Gather.LeashAnnounced = false;
+            run.Gather.LeashGraceMs = 0;
+            run.Gather.LeashGraceX = 0.0f;
+            run.Gather.LeashGraceY = 0.0f;
             return PartyHoldDecision::Hold;
         }
 
-        if (!graceMs || getMSTimeDiff(run.LeashGraceMs, now) >= graceMs)
+        if (!graceMs || getMSTimeDiff(run.Gather.LeashGraceMs, now) >= graceMs)
             return LeaveOnHumanLeash(bot, run, now, human, distance);
 
         return PartyHoldDecision::Hold;
@@ -1153,11 +1153,11 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::LeaveOnHumanLeash(Player* bot, R
 
     std::string const why = Trinity::StringFormat(
         "the run stood down on its human leash: '{}' stayed more than Bot.Dungeon.HumanLeashYards = {:.0f} yd behind the puller (she was {:.0f} yd back when the grace ended) for {:.0f} s and did not move at all during the {:.0f} s grace that followed the announcement (Bot.Dungeon.HumanLeashWaitSeconds = {}, HumanLeashGraceSeconds = {})",
-        human->GetName(), leashYards, distance, getMSTimeDiff(run.LeashHoldSinceMs, now) / 1000.0f, float(graceSeconds), waitSeconds, graceSeconds);
+        human->GetName(), leashYards, distance, getMSTimeDiff(run.Gather.LeashHoldSinceMs, now) / 1000.0f, float(graceSeconds), waitSeconds, graceSeconds);
 
-    if (!run.EndWritten)
+    if (!run.End.EndWritten)
     {
-        run.EndedBy = "human_leash";
+        run.End.EndedBy = "human_leash";
         RunRow("lead", "leash", bot, run.Group, run.InstanceId).Str("result", "stood_down").Str("human", human->GetName())
             .Str("why", why).UInt("members", present.size()).Emit();
         WriteRunEnd(run, why, bot);
@@ -1248,11 +1248,11 @@ void BotDungeonMgr::MeasureEntrySettle(Player* bot, Run& run, EntrySettle& out) 
         // loading is a client that posts its own position. Where she was first
         // seen on this map is the yardstick - the same movement floor the leash's
         // grace uses, so one predicate serves both.
-        std::map<ObjectGuid, std::pair<float, float>>::iterator const seen = run.EntrySeen.find(member->GetGUID());
+        std::map<ObjectGuid, std::pair<float, float>>::iterator const seen = run.Gather.EntrySeen.find(member->GetGUID());
         float moved = 0.0f;
 
-        if (seen == run.EntrySeen.end())
-            run.EntrySeen[member->GetGUID()] = std::make_pair(member->GetPositionX(), member->GetPositionY());
+        if (seen == run.Gather.EntrySeen.end())
+            run.Gather.EntrySeen[member->GetGUID()] = std::make_pair(member->GetPositionX(), member->GetPositionY());
         else
         {
             float const dx = member->GetPositionX() - seen->second.first;
@@ -1347,13 +1347,13 @@ void BotDungeonMgr::LogPartyCohesion(Player* bot, Run& run, uint32 now)
     // 0 = out of one), so an out-of-combat strung-out interval starts at a row of its own.
     bool const inCombat = bot->IsInCombat();
     int8 const state = gathered ? 1 : (inCombat ? 2 : 0);
-    bool const transition = run.Gathered != state;
+    bool const transition = run.Gather.Gathered != state;
 
-    if (!transition && (gathered || now < run.CohesionLogMs))
+    if (!transition && (gathered || now < run.Gather.CohesionLogMs))
         return;
 
-    run.Gathered = state;
-    run.CohesionLogMs = now + BOT_DUNGEON_COHESION_RELOG_MS;
+    run.Gather.Gathered = state;
+    run.Gather.CohesionLogMs = now + BOT_DUNGEON_COHESION_RELOG_MS;
 
     // A row on the shape's change only (gathered <-> strung out); the relog clock is the text's.
     if (!transition)

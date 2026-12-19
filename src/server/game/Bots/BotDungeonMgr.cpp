@@ -113,13 +113,13 @@ bool BotDungeonMgr::IsRefillState(Group* group, uint8 state) const
     if (!group || !group->isLFGGroup() || !IsDrivingGroup(group->GetGUID()) || GroupHasRealPlayer(group))
         return false;
     BotRunRef const run = BotRunRef::OfGroup(group->GetGUID());
-    return run && !run->Ending && run->EndedBy.empty();
+    return run && !run->Ending && run->End.EndedBy.empty();
 }
 
 bool BotDungeonMgr::IsRunEnding(ObjectGuid group) const
 {
     BotRunRef const run = BotRunRef::OfGroup(group);
-    return run && (run->Ending || !run->EndedBy.empty() || run->EndWritten);
+    return run && (run->Ending || !run->End.EndedBy.empty() || run->End.EndWritten);
 }
 
 bool BotDungeonMgr::IsDrivingGroup(ObjectGuid group) const
@@ -159,8 +159,8 @@ bool BotDungeonMgr::LatchRunEnd(ObjectGuid group, char const* endedBy, std::stri
     BotRunRef const run = BotRunRef::OfGroup(group);
     if (!run)
         return false;
-    if (run->EndedBy.empty())
-        run->EndedBy = endedBy;
+    if (run->End.EndedBy.empty())
+        run->End.EndedBy = endedBy;
     WriteRunEnd(*run, why, nullptr);
     return true;
 }
@@ -272,7 +272,7 @@ bool BotDungeonMgr::HumanLeashHolds(Player* bot) const
     // no run here (outside a driven run, or before its first tick in one) is not
     // suspended by anything.
     BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
-    return entry && entry->LeashHoldSinceMs != 0;
+    return entry && entry->Gather.LeashHoldSinceMs != 0;
 }
 
 bool BotDungeonMgr::IsFirstGather(Player* bot) const
@@ -286,7 +286,7 @@ bool BotDungeonMgr::IsFirstGather(Player* bot) const
 
     Run const& r = *entry;
     return r.MapId == bot->GetMapId() && !r.Pulls && !r.Wipe && !r.Ending
-        && r.ConjurePlaced.find(bot->GetGUID()) == r.ConjurePlaced.end();
+        && r.Prep.ConjurePlaced.find(bot->GetGUID()) == r.Prep.ConjurePlaced.end();
 }
 
 bool BotDungeonMgr::ConjureOwnsMovement(Player* bot) const
@@ -299,16 +299,16 @@ bool BotDungeonMgr::ConjureOwnsMovement(Player* bot) const
         return false;
 
     Run const& r = *entry;
-    if (r.EntryQuestWalks.count(bot->GetGUID()))
+    if (r.Prep.EntryQuestWalks.count(bot->GetGUID()))
         return !r.Pulls && !r.Wipe && !r.Ending;
 
     // A take walk ends when the tank leaves the gather (UpdateConjure drops it on the member's next update).
-    if (r.ConjureWalks.count(bot->GetGUID()))
+    if (r.Prep.ConjureWalks.count(bot->GetGUID()))
         return !TankLeftGather(bot, r);
 
     // A placer that still owes its object stands still for the cast.
-    if (r.MapId != bot->GetMapId() || r.Pulls || r.Wipe || r.Ending || r.ConjureTimedOut
-        || r.ConjurePlaced.count(bot->GetGUID()))
+    if (r.MapId != bot->GetMapId() || r.Pulls || r.Wipe || r.Ending || r.Prep.ConjureTimedOut
+        || r.Prep.ConjurePlaced.count(bot->GetGUID()))
         return false;
 
     return bot->HasSpell(BotIds::CONJURE_REFRESHMENT_SPELL) || bot->HasSpell(BotIds::CREATE_SOULWELL_SPELL);
@@ -469,7 +469,7 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
     // A carried flask goes on out of combat before a pull, as a player drinks one in the raid.
     if (!bot->IsInCombat())
     {
-        uint32& flaskCheck = run.FlaskCheckMs[bot->GetGUID()];
+        uint32& flaskCheck = run.Prep.FlaskCheckMs[bot->GetGUID()];
         if (!flaskCheck || getMSTimeDiff(flaskCheck, now) >= BOT_DUNGEON_FLASK_CHECK_MS)
         {
             flaskCheck = now ? now : 1;
@@ -502,20 +502,20 @@ bool BotDungeonMgr::IsRunFinished(Player* bot) const
 void BotDungeonMgr::EnterEnding(Player* bot, Run& run, uint32 now, std::string const& reason, char const* endedBy)
 {
     run.Ending = true;
-    run.EndingMs = now ? now : 1;
-    run.EndingReason = reason;
+    run.End.EndingMs = now ? now : 1;
+    run.End.EndingReason = reason;
 
     // The run's one `run.end` row is written when it closes (`EndRun`: the last kill is credited during the
     // ending phase); the decision is latched here and this row marks the ending phase's start.
-    run.EndedBy = endedBy;
-    RunRow("lead", "drive", bot, run.Group, run.InstanceId).Str("result", "ending").Str("ended_by", run.EndedBy)
+    run.End.EndedBy = endedBy;
+    RunRow("lead", "drive", bot, run.Group, run.InstanceId).Str("result", "ending").Str("ended_by", run.End.EndedBy)
         .Str("why", reason).UInt("ending_s", uint32(std::max(0, sBotConfig->Dungeon.EndingSeconds)))
         .Emit();
 }
 
 void BotDungeonMgr::UpdateEnding(Player* bot, Run& run, uint32 now)
 {
-    if (run.Departed)
+    if (run.End.Departed)
         return;
 
     // The killing blow is credited, logged and looted by `UpdatePack`, the
@@ -526,7 +526,7 @@ void BotDungeonMgr::UpdateEnding(Player* bot, Run& run, uint32 now)
         return;
 
     uint32 const endingMs = uint32(std::max(0, sBotConfig->Dungeon.EndingSeconds)) * 1000u;
-    if (endingMs && now - run.EndingMs < endingMs)
+    if (endingMs && now - run.End.EndingMs < endingMs)
         return;
 
     Group* const group = bot->GetGroup();
@@ -547,7 +547,7 @@ void BotDungeonMgr::UpdateEnding(Player* bot, Run& run, uint32 now)
     if (members.empty())
         return;
 
-    run.Departed = true;
+    run.End.Departed = true;
 
     WriteRunEnd(run, EndedReason(run), bot);
     RunBlockRow("leave", bot, run.DungeonId, groupGuid, run.InstanceId).Str("result", "ending_over")
@@ -568,9 +568,9 @@ void BotDungeonMgr::UpdateEnding(Player* bot, Run& run, uint32 now)
 bool BotDungeonMgr::UpdateTankless(Player* bot, Run& run, uint32 now)
 {
     Group* const group = bot->GetGroup();
-    if (!group || run.Ending || run.EndWritten || GroupHasRealPlayer(group))
+    if (!group || run.Ending || run.End.EndWritten || GroupHasRealPlayer(group))
     {
-        run.TanklessSinceMs = 0;
+        run.End.TanklessSinceMs = 0;
         return false;
     }
 
@@ -587,7 +587,7 @@ bool BotDungeonMgr::UpdateTankless(Player* bot, Run& run, uint32 now)
 
         if (sBotLfgMgr->IsPartyTank(member))
         {
-            run.TanklessSinceMs = 0;
+            run.End.TanklessSinceMs = 0;
             return false;
         }
 
@@ -600,21 +600,21 @@ bool BotDungeonMgr::UpdateTankless(Player* bot, Run& run, uint32 now)
             uint32(sBotLfgMgr->GetRole(member->GetGUID()))));
     }
 
-    if (!run.TanklessSinceMs)
+    if (!run.End.TanklessSinceMs)
     {
-        run.TanklessSinceMs = now ? now : 1;
+        run.End.TanklessSinceMs = now ? now : 1;
         return false;
     }
 
-    if (getMSTimeDiff(run.TanklessSinceMs, now) < BOT_DUNGEON_TANKLESS_SECONDS * 1000u || present.empty())
+    if (getMSTimeDiff(run.End.TanklessSinceMs, now) < BOT_DUNGEON_TANKLESS_SECONDS * 1000u || present.empty())
         return false;
 
     std::string const why = Trinity::StringFormat(
         "the run stood down with no tank: no member of the party has been its tank for {:.0f} s (bound {} s) - {} of {} member(s) on map {}: {}",
-        getMSTimeDiff(run.TanklessSinceMs, now) / 1000.0f, BOT_DUNGEON_TANKLESS_SECONDS, present.size(),
+        getMSTimeDiff(run.End.TanklessSinceMs, now) / 1000.0f, BOT_DUNGEON_TANKLESS_SECONDS, present.size(),
         uint32(group->GetMembersCount()), run.MapId, roster);
 
-    run.EndedBy = "tankless";
+    run.End.EndedBy = "tankless";
     WriteRunEnd(run, why, bot);
 
     // The run's existing exit, as the wipe bound and the human leash take it: out of
@@ -727,15 +727,15 @@ void BotDungeonMgr::SyncRun(Player* bot, Run& run, uint32 now)
             // recorded and everything that has fallen out of the window is
             // pruned here, so the book never grows past the window's own rate.
             uint32 const deathMs = now ? now : 1;
-            run.DeathTimes.push_back(deathMs);
+            run.WipeWatch.DeathTimes.push_back(deathMs);
             int32 const wipeWindowSeconds = sBotConfig->Dungeon.WipeWindowSeconds;
             if (wipeWindowSeconds > 0)
             {
                 uint32 const windowMs = uint32(wipeWindowSeconds) * 1000u;
-                while (!run.DeathTimes.empty() && getMSTimeDiff(run.DeathTimes.front(), deathMs) > windowMs)
-                    run.DeathTimes.pop_front();
+                while (!run.WipeWatch.DeathTimes.empty() && getMSTimeDiff(run.WipeWatch.DeathTimes.front(), deathMs) > windowMs)
+                    run.WipeWatch.DeathTimes.pop_front();
             }
-            run.RecoveringSinceMs[member->GetGUID()] = now ? now : 1;
+            run.Gather.RecoveringSinceMs[member->GetGUID()] = now ? now : 1;
             // The death's own position is on the line: the whole
             // item is about a party dying at the *same* two coordinates over and
             // over, and a distance to the ticking member cannot show that.
@@ -748,7 +748,7 @@ void BotDungeonMgr::SyncRun(Player* bot, Run& run, uint32 now)
             // the death transition is logged, the recovery line is
             // `BotAI::HandleCorpseRecovery`'s own. The run may pull again once the
             // last recovering member is up.
-            run.RecoveringSinceMs.erase(member->GetGUID());
+            run.Gather.RecoveringSinceMs.erase(member->GetGUID());
             BotEvent("Group", "run", "sync").Bot(member).Str("result", "alive_again").Str("group", run.Group.ToString()).Emit();
         }
 
@@ -758,15 +758,15 @@ void BotDungeonMgr::SyncRun(Player* bot, Run& run, uint32 now)
     // The live roster the wipe test reads: never
     // `run.Deaths`, which is cumulative - a run that has taken three deaths over
     // ten minutes and stands at full health is not wiping.
-    run.MembersOnMap = members;
-    run.DeadOnMap = deadOnMap;
+    run.WipeWatch.MembersOnMap = members;
+    run.WipeWatch.DeadOnMap = deadOnMap;
 
-    if (!run.StartLogged)
+    if (!run.End.StartLogged)
     {
         // One line per run, once, naming what the run is and who leads it. A run
         // with *no* tank says so - it is the reason a party stands still instead
         // of advancing, and a silent start would hide that.
-        run.StartLogged = true;
+        run.End.StartLogged = true;
         run.StartedMs = now ? now : 1;
 
         Player* const tank = ObjectAccessor::FindConnectedPlayer(run.Tank);
@@ -781,7 +781,7 @@ void BotDungeonMgr::SyncRun(Player* bot, Run& run, uint32 now)
         // *safe* is a fact about the entrance coordinate rather than about
         // behaviour, so it is checked and said out loud here.
         run.Entry = true;
-        run.EntrySinceMs = now ? now : 1;
+        run.Gather.EntrySinceMs = now ? now : 1;
 
         LogEntryPocket(bot, run);
 
@@ -801,9 +801,9 @@ void BotDungeonMgr::UpdatePack(Player* bot, Run& run, uint32 now)
     ScanKillBook(bot, run, now);
     // The book is the run's: every member ticks it, and the members of one instance tick in turn inside the same
     // map update, so it is credited once per world tick (the game time stamps the tick).
-    if (uint32 const tickMs = GameTime::GetGameTimeMS(); run.BookCreditTickMs != tickMs || !tickMs)
+    if (uint32 const tickMs = GameTime::GetGameTimeMS(); run.KillBook.BookCreditTickMs != tickMs || !tickMs)
     {
-        run.BookCreditTickMs = tickMs;
+        run.KillBook.BookCreditTickMs = tickMs;
         BotPerf::Scope const creditScope(BotPerf::Id::DungeonCreditKillBook);
         CreditKillBook(bot, run);
     }
@@ -831,11 +831,11 @@ void BotDungeonMgr::UpdatePack(Player* bot, Run& run, uint32 now)
     if (anyAlive)
         return;
 
-    if (!run.PackClearedLogged)
+    if (!run.Pull.PackClearedLogged)
     {
-        run.PackClearedLogged = true;
-        run.PackClearedMs = now;
-        run.ChainFighting = false;
+        run.Pull.PackClearedLogged = true;
+        run.Pull.PackClearedMs = now;
+        run.Chain.ChainFighting = false;
         RunRow("pull", "pull", bot, run.Group, run.InstanceId).Str("result", "cleared").UInt("pull_n", run.Pulls)
             .UInt("kills", run.Kills).UInt("deaths", run.Deaths).Emit();
         return;
@@ -847,24 +847,24 @@ void BotDungeonMgr::UpdatePack(Player* bot, Run& run, uint32 now)
     // only the committed pack's, so a kill the assist made is looted like any
     // other (credit → loot → leave).
     uint32 const lootMs = uint32(std::clamp(sBotConfig->Dungeon.LootSeconds, 0, 300)) * 1000u;
-    if (now - run.PackClearedMs < lootMs)
+    if (now - run.Pull.PackClearedMs < lootMs)
         return;
 
     // The pack is looted (or the window is over): the next tick picks the next
     // one, so the party keeps moving deeper into the instance.
     run.Pack.clear();
     run.PackAlive.clear();
-    run.PackClearedLogged = false;
-    run.PackClearedMs = 0;
-    run.PackStartedMs = 0;
+    run.Pull.PackClearedLogged = false;
+    run.Pull.PackClearedMs = 0;
+    run.Pull.PackStartedMs = 0;
 }
 
 void BotDungeonMgr::ScanKillBook(Player* bot, Run& run, uint32 now)
 {
-    if (run.BookScanMs && now - run.BookScanMs < BOT_DUNGEON_BOOK_SCAN_MS)
+    if (run.KillBook.BookScanMs && now - run.KillBook.BookScanMs < BOT_DUNGEON_BOOK_SCAN_MS)
         return;
 
-    run.BookScanMs = now ? now : 1;
+    run.KillBook.BookScanMs = now ? now : 1;
 
     float const radius = std::max(0.0f, sBotConfig->Dungeon.KillBookRadius);
     if (radius <= 0.0f)
@@ -910,7 +910,7 @@ void BotDungeonMgr::ScanKillBook(Player* bot, Run& run, uint32 now)
         // had when the party met it, and a creature that changed entry under the
         // party (Stratholme's Dathrohan -> Balnazzar) stays one book row.
         // The book entry is on the creature's `pull.kill` row (`booked`), not a row of its own.
-        run.Book.emplace(creature->GetGUID(), Run::BookEntry{ creature->GetEntry(), creature->GetName() });
+        run.KillBook.Book.emplace(creature->GetGUID(), Run::KillBookState::BookEntry{ creature->GetEntry(), creature->GetName() });
     }
 }
 
@@ -918,10 +918,10 @@ void BotDungeonMgr::CreditKillBook(Player* bot, Run& run)
 {
     std::vector<ObjectGuid> gone;
 
-    for (std::pair<ObjectGuid const, Run::BookEntry> const& entry : run.Book)
+    for (std::pair<ObjectGuid const, Run::KillBookState::BookEntry> const& entry : run.KillBook.Book)
     {
         ObjectGuid const guid = entry.first;
-        if (run.BookCounted.count(guid))
+        if (run.KillBook.BookCounted.count(guid))
             continue;
 
         Creature* const creature = ObjectAccessor::GetCreature(*bot, guid);
@@ -941,15 +941,15 @@ void BotDungeonMgr::CreditKillBook(Player* bot, Run& run)
         // Once per creature for the whole run: a creature that respawns under the
         // party is reaped again but is still one kill ("831 killed" after three
         // pulls is what counting death *events* reads like).
-        run.BookCounted.insert(guid);
+        run.KillBook.BookCounted.insert(guid);
         ++run.Kills;
 
         // The guide's own progress: a `kill` step the guide names is done the
         // moment its creature entry dies, whatever pulled it - the guide's own
         // target, a body that walked into the party, or the assist's own pick.
-        run.GuideKilled.insert(creature->GetEntry());
+        run.Walk.GuideKilled.insert(creature->GetEntry());
 
-        run.Lootable.insert(guid);
+        run.KillBook.Lootable.insert(guid);
 
         RunRow("pull", "kill", bot, run.Group, run.InstanceId).UInt("entry", creature->GetEntry())
             .Str("name", creature->GetName()).Str("guid", guid.ToString()).UInt("spawn_id", creature->GetSpawnId())
@@ -959,20 +959,20 @@ void BotDungeonMgr::CreditKillBook(Player* bot, Run& run)
 
     for (ObjectGuid const& guid : gone)
     {
-        run.Book.erase(guid);
-        run.BookCounted.erase(guid);
+        run.KillBook.Book.erase(guid);
+        run.KillBook.BookCounted.erase(guid);
     }
 }
 
 void BotDungeonMgr::LootKillBook(Player* bot, Run& run, uint32 now)
 {
-    if (run.Lootable.empty())
+    if (run.KillBook.Lootable.empty())
         return;
 
-    if (run.LootScanMs && now - run.LootScanMs < BOT_DUNGEON_LOOT_INTERVAL_MS)
+    if (run.KillBook.LootScanMs && now - run.KillBook.LootScanMs < BOT_DUNGEON_LOOT_INTERVAL_MS)
         return;
 
-    run.LootScanMs = now ? now : 1;
+    run.KillBook.LootScanMs = now ? now : 1;
 
     // The pass is run by whichever member ticked first, and that member is not
     // necessarily the one standing next to the corpse: the looter of each corpse is
@@ -992,12 +992,12 @@ void BotDungeonMgr::LootKillBook(Player* bot, Run& run, uint32 now)
     if (members.empty())
         return;
 
-    for (std::set<ObjectGuid>::iterator it = run.Lootable.begin(); it != run.Lootable.end();)
+    for (std::set<ObjectGuid>::iterator it = run.KillBook.Lootable.begin(); it != run.KillBook.Lootable.end();)
     {
         Creature* const creature = ObjectAccessor::GetCreature(*bot, *it);
         if (!creature || creature->IsAlive())
         {
-            it = run.Lootable.erase(it);
+            it = run.KillBook.Lootable.erase(it);
             continue;
         }
 
@@ -1031,7 +1031,7 @@ void BotDungeonMgr::LootKillBook(Player* bot, Run& run, uint32 now)
         BotEvent("Items", "loot", "looted").Bot(looter).Str("from", "dungeon").UInt("entry", creature->GetEntry())
             .UInt("guid", creature->GetGUID().GetCounter()).Str("name", creature->GetName()).UInt("quest", 0)
             .UInt("item", 0).Emit();
-        it = run.Lootable.erase(it);
+        it = run.KillBook.Lootable.erase(it);
     }
 }
 
@@ -1105,8 +1105,8 @@ void BotDungeonMgr::UpdateCompletion(Player* bot, Run& run, uint32 now)
     uint32 total = 0;
     uint32 excluded = 0;
     bool const reached = FullClear(bot, done, total, excluded);
-    run.BossDone = done;
-    run.BossTotal = total;
+    run.End.BossDone = done;
+    run.End.BossTotal = total;
 
     // A run with a real player in it is *hers* to end, through the finder's own UI:
     // the completion is still read (it is the run's own book, and the numbers are
@@ -1148,9 +1148,9 @@ void BotDungeonMgr::UpdateCompletion(Player* bot, Run& run, uint32 now)
     // whose final encounter died first keeps clearing until its own full clear. It
     // stays the fallback for a map the run cannot decide, and the clock for the
     // bound below.
-    if (!run.FinderFinishedMs)
+    if (!run.End.FinderFinishedMs)
     {
-        run.FinderFinishedMs = now ? now : 1;
+        run.End.FinderFinishedMs = now ? now : 1;
 
         // A map whose instance script has no boss list cannot be decided by the
         // run at all, so the finder's own completion is the only completion there
@@ -1166,9 +1166,9 @@ void BotDungeonMgr::UpdateCompletion(Player* bot, Run& run, uint32 now)
         }
     }
 
-    if (!run.FinderFinishedLogged && total)
+    if (!run.End.FinderFinishedLogged && total)
     {
-        run.FinderFinishedLogged = true;
+        run.End.FinderFinishedLogged = true;
         // The finder's completion while the run's own full clear is not reached does not end the run; it
         // is a drive fact (the run keeps advancing), and its counts go on the run's `run.end` too.
         RunRow("lead", "drive", bot, run.Group, run.InstanceId).Str("result", "finder_complete").UInt("done", done)
@@ -1176,7 +1176,7 @@ void BotDungeonMgr::UpdateCompletion(Player* bot, Run& run, uint32 now)
     }
 
     uint32 const graceMs = uint32(std::max(0, sBotConfig->Dungeon.CompletionGraceSeconds)) * 1000u;
-    if (!graceMs || !run.FinderFinishedMs || now - run.FinderFinishedMs < graceMs)
+    if (!graceMs || !run.End.FinderFinishedMs || now - run.End.FinderFinishedMs < graceMs)
         return;
 
     EnterEnding(bot, run, now, Trinity::StringFormat(
@@ -1213,23 +1213,23 @@ void BotDungeonMgr::EmitRunLeave(Player* bot, Run const& run) const
 std::string const& BotDungeonMgr::EndedReason(Run const& run)
 {
     static std::string const generic = BOT_DUNGEON_ENDED_COMPLETE;
-    return run.EndingReason.empty() ? generic : run.EndingReason;
+    return run.End.EndingReason.empty() ? generic : run.End.EndingReason;
 }
 
 void BotDungeonMgr::WriteRunEnd(Run& run, std::string const& why, Player* by)
 {
-    if (run.EndWritten)
+    if (run.End.EndWritten)
         return;
-    run.EndWritten = true;
+    run.End.EndWritten = true;
 
     // One `run.end` per run, written by the member whose tick ended it (no bot when the sweep closes it). `ended_by`
     // is the decision latched where the end was decided; a run that closed with none latched lost its party.
     uint32 const ranSeconds = run.StartedMs ? getMSTimeDiff(run.StartedMs, getMSTime()) / 1000 : 0;
     RunBlockRow("end", by, run.DungeonId, run.Group, run.InstanceId)
-        .Str("ended_by", run.EndedBy.empty() ? (run.Ending ? "finished" : "party_gone") : run.EndedBy)
+        .Str("ended_by", run.End.EndedBy.empty() ? (run.Ending ? "finished" : "party_gone") : run.End.EndedBy)
         .Str("why", why).UInt("pulls", run.Pulls).UInt("deaths", run.Deaths).UInt("seconds", ranSeconds)
-        .UInt("killed", run.Kills).UInt("done", run.BossDone).UInt("total", run.BossTotal)
-        .UInt("wipes", run.WipeRecoveries).Emit();
+        .UInt("killed", run.Kills).UInt("done", run.End.BossDone).UInt("total", run.End.BossTotal)
+        .UInt("wipes", run.WipeWatch.WipeRecoveries).Emit();
 }
 
 void BotDungeonMgr::StopBot(ObjectGuid guid)
@@ -1284,7 +1284,7 @@ std::vector<BotDungeonMgr::RunStatus> BotDungeonMgr::GetRuns() const
             line.Kills = run.Kills;
             line.Deaths = run.Deaths;
             line.Members = uint32(run.Alive.size());
-            line.Holding = run.HealerHoldSinceMs != 0;
+            line.Holding = run.Prep.HealerHoldSinceMs != 0;
 
             Player* const tank = ObjectAccessor::FindConnectedPlayer(run.Tank);
             if (tank)
@@ -1317,7 +1317,7 @@ std::vector<BotDungeonMgr::RunStatus> BotDungeonMgr::GetRuns() const
                         step->WorldX, step->WorldY, step->Floor);
             }
 
-            for (std::pair<ObjectGuid const, std::string> const& tip : run.MemberTips)
+            for (std::pair<ObjectGuid const, std::string> const& tip : run.Walk.MemberTips)
             {
                 Player* const member = ObjectAccessor::FindConnectedPlayer(tip.first);
                 line.Tips.push_back(Trinity::StringFormat("{} {}", member ? member->GetName() : tip.first.ToString(), tip.second));

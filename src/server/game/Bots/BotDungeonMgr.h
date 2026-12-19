@@ -553,32 +553,6 @@ private:
         /// The instance the run is in (0 until a member is seen on the run's map), the join key of its
         /// structured-log rows.
         uint32 InstanceId = 0;
-        /// The pull candidates passed over since the last `Group.pull.pull` row, per reason (the per-tick
-        /// `passes over` refusals write no row of their own; their counts go on the next pull row).
-        mutable std::map<std::string, uint32> PullRefused;
-        /// The patrols and wanderers `PatrolGate` refused to pull first, so each refusal is written once per run.
-        std::set<ObjectGuid> PatrolFirstRefused;   // bot-state: owner Run
-        /// The patrol the pull waits on (`PatrolGate` case a), since when, its last evaluation, and the
-        /// roamers whose wait ended (away or gave up) for the pull about to commit; cleared when a pull commits.
-        ObjectGuid PatrolWaitRoamer;
-        uint32 PatrolWaitSinceMs = 0;
-        uint32 PatrolWaitEvalMs = 0;
-        uint32 PatrolWaitTotalSinceMs = 0;
-        std::set<ObjectGuid> PatrolWaitDone;   // bot-state: owner Run
-        std::set<ObjectGuid> PatrolInPack;   // bot-state: owner Run
-        /// How the run ended, latched where the end is decided (finished / finder_complete / wipe_policy /
-        /// human_leash) and written on the run's one `Group.run.end` row when it closes; the last boss count the run
-        /// read (`FullClear`); the route anchor the last `lead.drive result=advancing` row named.
-        std::string EndedBy;
-        uint32 BossDone = 0;
-        uint32 BossTotal = 0;
-        std::string DriveAnchorLogged;
-        /// The run's `Group.run.end` row is written (at the departure, or at the close for a run whose party
-        /// went without one).
-        bool EndWritten = false;
-        /// Since when no member of this all-bot run is the party's tank
-        /// (`BotLfgMgr::IsPartyTank`, dead or alive); 0 while one is.
-        uint32 TanklessSinceMs = 0;
         /// The party's puller (its tank, by the finder's role or the
         /// specialization's - `BotLfgMgr::IsPartyTank`).
         ObjectGuid Tank;
@@ -587,406 +561,23 @@ private:
         /// transition, so the kill is logged once).
         std::vector<ObjectGuid> Pack;
         std::map<ObjectGuid, bool> PackAlive;   // bot-state: owner Run
-        /// The run's *kill book*: what the party actually
-        /// killed in this instance, by guid - and not only what the puller
-        /// committed to. `CreditKillBook` credits the book, so a boss the *assist*
-        /// picked up is counted like one the pull opened on. `BookCounted` is what `run.Kills` has already
-        /// credited - a creature that respawns under the party is reaped again but
-        /// is still one kill - and `Lootable` is the credited corpses the party has
-        /// not looted yet (the loot half of credit → loot → leave, on
-        /// the corpses the book saw die rather than on the committed pack alone).
-        struct BookEntry
-        {
-            uint32 Entry = 0;
-            std::string Name;
-        };
-        std::map<ObjectGuid, BookEntry> Book;   // bot-state: owner Run
-        std::set<ObjectGuid> BookCounted;   // bot-state: owner Run
-        std::set<ObjectGuid> Lootable;   // bot-state: owner Run
-        /// When the book last observed the party's surroundings and when the loot
-        /// pass last ran (`BOT_DUNGEON_BOOK_SCAN_MS` /
-        /// `BOT_DUNGEON_LOOT_INTERVAL_MS`). Both are per *run*, so a five-member
-        /// party scans and loots once a second, not five times a tick.
-        uint32 BookScanMs = 0;
-        uint32 BookCreditTickMs = 0;   // the game time of the world tick the kill book was last credited in
-        uint32 LootScanMs = 0;
-        bool PackClearedLogged = false;
-        uint32 PackClearedMs = 0;
-        /// When the current pack was pulled, for the close-in watchdog.
-        uint32 PackStartedMs = 0;
-        /// The close-in watchdog's clock. `PackIdleMs` is the time
-        /// the party has made no progress on the current pack (reset every tick a member
-        /// lost health or died; combat flags are true by construction); `PackLastTickMs` is the last tick that
-        /// advanced it (0 after a wipe or the puller's death, so that time is not
-        /// counted); `PackEngaged` says a member was ever fought; `PackWalkClear`
-        /// says the guided walk's clear-the-way pick chose the pack.
-        uint32 PackIdleMs = 0;
-        uint32 PackLastTickMs = 0;
-        bool PackEngaged = false;
-        /// Last tick's health of each pack member: the close-in clock resets only
-        /// when one of these drops or a member dies (progress on the pack).
-        std::map<ObjectGuid, uint64> PackHealth;   // bot-state: owner Run
-        bool PackWalkClear = false;
-        /// The pack is a ranged pull (`RangedPullHead`): the tank taunted it from where it stands and holds there; the
-        /// pack's idle timeout gives it up.
-        bool PackRanged = false;
-        /// The chained pull being gathered (`bot_dungeon_pull_chain`): the tank walks to each of its spawns that is not
-        /// fighting the party yet while the members wait at the stop point (where the pull opened); 0 = none.
-        uint32 ChainId = 0;
-        bool ChainGathering = false;
-        uint32 ChainStartMs = 0;
-        float ChainStopX = 0.0f;
-        float ChainStopY = 0.0f;
-        float ChainStopZ = 0.0f;
-        ObjectGuid ChainTarget;
-        uint32 ChainTargetSinceMs = 0;
-        /// The tank's walk since the gather began (a point every `BOT_DUNGEON_CHAIN_TRAIL_STEP_YD`, the stop point first),
-        /// and the point of it the members wait at: the newest one far enough behind the tank and outside every creature
-        /// not fighting the party; the members walk the trail up to it.
-        std::vector<Position> ChainTrail;   // bot-state: owner Run
-        Position ChainWait;
-        /// The party fights a gathered chained pull: set at the gather's end, cleared with the pack.
-        bool ChainFighting = false;
-        uint32 ChainWaitIdx = 0;
-        uint32 ChainWaitMs = 0;
-        std::set<uint32> ChainsDone;   // bot-state: owner Run
-        std::set<ObjectGuid> ChainSkipped;   // bot-state: owner Run
-        /// The chain's creatures in the gather's order (`bot_dungeon_pull_chain.ordinal`): the tank walks to the first of
-        /// them not fighting the party yet; a creature of the committed pack outside the chain comes after them, nearest first.
-        std::vector<ObjectGuid> ChainOrder;   // bot-state: owner Run
-        /// The head the current pick chose for a ranged pull, and the creatures a ranged pull was tried on (each once).
-        ObjectGuid RangedPullTarget;
-        std::set<ObjectGuid> RangedPullDone;   // bot-state: owner Run
-        /// The ranged pull's sight point: a creature out of the puller's sight below its floor is taunted from a point on
-        /// the puller's floor that sees it (`PickRangedPullPoint`); the tank walks there first (`RangedPullWalking`).
-        ObjectGuid RangedPullPointTarget;
-        float RangedPullX = 0.0f;
-        float RangedPullY = 0.0f;
-        float RangedPullZ = 0.0f;
-        bool RangedPullWalking = false;
-        uint32 RangedPullTryMs = 0;
-        std::map<ObjectGuid, std::pair<uint32, uint32>> PetRefusedBy;   // bot-state: owner Run - pet -> (last row ms, refusals since)
-        std::set<std::pair<ObjectGuid, std::string>> RangedPullRefusedLogged;   // bot-state: owner Run
-        std::set<std::pair<uint32, uint32>> GuidePathKeptLogged;   // (order, waypoint) kept from a `passed` skip, logged once
-        /// The hold spot the tank picked when the current pack was pulled: where it holds the fight
-        /// (no un-engaged hostile's aggro radius reaches it), when the pack was first seen fighting the party
-        /// (`HoldOpenedMs`, the wait's start), and the rows' throttles.
-        bool HoldSpotSet = false;
-        float HoldX = 0.0f;
-        float HoldY = 0.0f;
-        float HoldZ = 0.0f;
-        uint32 HoldOpenedMs = 0;
-        bool HoldReturnLogged = false;
-        /// The spot wait's approach test: the target it watches, when that target last came
-        /// `BOT_DUNGEON_HOLD_SPOT_COME_YD` closer to the spot, its closest distance to the spot so far, and the
-        /// target the wait was given up for because it was not coming.
-        ObjectGuid HoldComeTarget;
-        uint32 HoldComeSinceMs = 0;
-        float HoldComeBestYd = 0.0f;
-        ObjectGuid HoldNotComingTarget;
-        /// The unsafe-target hold's bound: the target held against, when the hold on it began, its
-        /// closest distance to the tank so far, and the target the hold was released for.
-        ObjectGuid HoldTarget;
-        uint32 HoldTargetSinceMs = 0;
-        float HoldTargetBestYd = 0.0f;
-        ObjectGuid HoldReleasedTarget;
-        /// The target whose unsafe hold was kept past `BOT_DUNGEON_UNSAFE_HOLD_MS` because the aggro radius it
-        /// stands in is an encounter boss's (one `hold_spot result=kept_boss` row per target).
-        ObjectGuid HoldBossKeptTarget;
-        /// The target the tank chases through the melee gate because the point it stands on plus the party's
-        /// spread is inside an encounter boss's aggro radius (`hold_spot result=kept_boss then=melee_gate`).
-        ObjectGuid HoldGateTarget;
-        /// The sight pull (`TankSightPull`): the target whose melee points are all inside an encounter boss's
-        /// aggro radius, the phase (1 taunt: the tank waits for the target to turn on it; 2 moving: the party stands on
-        /// the point out of the target's sight), the point, when the pull started / its phase began / the tank last
-        /// asked for it, the targets a pull ended for in this pull (one each), and each member's own point near it.
-        ObjectGuid SightTarget;
-        uint8 SightPhase = 0;
-        float SightX = 0.0f;
-        float SightY = 0.0f;
-        float SightZ = 0.0f;
-        uint32 SightStartMs = 0;
-        uint32 SightPhaseMs = 0;
-        uint32 SightSeenMs = 0;
-        uint32 SightTestMs = 0;
-        float SightSpreadYd = 0.0f;   // the spread the pull's start, stop and end test the target's point with
-        std::set<ObjectGuid> SightDone;   // bot-state: owner Run
-        std::map<ObjectGuid, std::array<float, 3>> SightMemberSpot;   // bot-state: owner Run
-        uint32 MoveRefusedLogMs = 0;
-        /// Per member, the last `Group.pull.move_refused` / `Group.pull.open_refused` row's time and the
-        /// refusals counted since it (the rows are throttled per member, the count is not lost).
-        std::map<ObjectGuid, std::pair<uint32, uint32>> MoveRefusedBy;   // bot-state: owner Run
-        std::map<ObjectGuid, std::pair<uint32, uint32>> OpenRefusedBy;   // bot-state: owner Run
         /// The tank's trail out of combat, newest last, one point every `BOT_DUNGEON_TRAIL_STEP_YD`;
         /// the hold spot's candidates behind the pull point.
         std::deque<std::array<float, 3>> Trail;   // bot-state: owner Run
-        /// The use link the run's tank last started to use, and when.
-        uint32 TankUseLinkId = 0;
-        uint32 TankUseLinkMs = 0;
-        /// Creatures seen fighting the party during the current pull that are not in `Pack` (one
-        /// `Group.pull.add` row each).
-        std::set<ObjectGuid> AddsSeen;   // bot-state: owner Run
-        /// Creatures a member's or a member's pet's spell opened on outside the pack (one
-        /// `Group.pull.area_hit` row each, for the run).
-        std::set<ObjectGuid> OpenHitSeen;   // bot-state: owner Run
-        /// The pull row's `linked` (the one-hop group over the head's pool, MaxPackSize ignored) and
-        /// `linked_puller_pool` (the same rule over the puller-limited candidates).
-        uint32 PackLinked = 0;
-        uint32 PackLinkedPuller = 0;
-        /// Creatures of walk-clear packs given up on during the
-        /// current guide step; `PickNextPack(onTheWay)` passes over them.
-        std::set<ObjectGuid> EngagedSeen;   // the creatures that have attacked a member in the current fight (Group.pull.engaged); bot-state: owner Run
-        std::set<ObjectGuid> PullSkip;   // bot-state: owner Run
-        /// Boss-room creatures `PickBossRoomTrash` found out of the puller's reach and named.
-        std::set<ObjectGuid> BossRoomUnreachable;   // bot-state: owner Run
         uint32 Pulls = 0;
         uint32 Kills = 0;
         uint32 Deaths = 0;
         /// Every member's alive flag at its last observed tick: death is a
         /// transition, and it is observed from whoever is still alive.
         std::map<ObjectGuid, bool> Alive;   // bot-state: owner Run
-        /// When each member was last seen dead, so the next pull waits its corpse
-        /// recovery out - and only that (`BOT_DUNGEON_RECOVERY_HOLD_MS`). Written on the
-        /// death transition, erased the tick the member is alive again.
-        std::map<ObjectGuid, uint32> RecoveringSinceMs;   // bot-state: owner Run
-        /// True/False = what the last cohesion line said, -1 = nothing said yet.
-        int8 Gathered = -1;
-        uint32 CohesionLogMs = 0;
-        uint32 WaitLogMs = 0;
-        uint32 NoPackLogMs = 0;
-        /// The last `Group.lead.sight` row (the core's one-way, M2-blocked line of sight and the shared
-        /// two-way eye test disagreeing on a member), throttled per run.
-        uint32 SightLogMs = 0;
-        /// The gather hold's bound. When the current hold
-        /// began (the tick the pull waited for the party) and whether its bound
-        /// (`Bot.Dungeon.GatherTimeoutSeconds`) has already been spent - after it
-        /// the pull proceeds *without* the straggler, and the clock stays spent
-        /// until the party gathers again, so one hold gives up once and says so
-        /// once, however many pulls it covers.
-        /// Each hold keeps its own clock - the walk's (distance only), the pull's (distance and sight) and
-        /// the `use` link's - so a pass of one never restarts another's bound. A tick that asks the walk (passes) and
-        /// then the pull (holds) would reset one shared clock every tick, so the pull hold would never expire.
-        struct GatherClock
-        {
-            uint32 SinceMs = 0;     // when this hold began; 0 = not holding
-            uint32 AskedMs = 0;     // the last tick that asked it (a gap past BOT_DUNGEON_GATHER_HOLD_GAP_MS is a new hold)
-            bool TimedOut = false;  // its bound has been spent and said
-        };
-        /// The run's first gather: the members walking to an instance-entry questgiver (guid -> when the walk began),
-        /// the members whose entry quests are finished or given up, and the bounded first-pull hold.
-        std::map<ObjectGuid, uint32> EntryQuestWalks;   // bot-state: owner Run
-        std::set<ObjectGuid> EntryQuestDone;   // bot-state: owner Run
-        uint32 EntryQuestHoldSinceMs = 0;
-        bool EntryQuestTimedOut = false;
-        /// When each member last looked for a carried flask to use out of combat (guid -> getMSTime).
-        std::map<ObjectGuid, uint32> FlaskCheckMs;   // bot-state: owner Run
-        GatherClock WalkGather;
-        GatherClock PullGather;
-        GatherClock LinkGather;
-        /// While the `use` link hold runs, each living member's nearest distance to the anchor (3D) and when it
-        /// was last cut by BOT_DUNGEON_USE_LINK_GAIN_YD: a member still gaining keeps the hold past its bound.
-        struct LinkHoldGain
-        {
-            float BestYd = 0.0f;
-            uint32 BestMs = 0;
-            float X = 0.0f, Y = 0.0f, Z = 0.0f;   // where it stood when it last moved BOT_DUNGEON_USE_LINK_MOVE_YD
-            uint32 MovedMs = 0;
-        };
-        std::map<ObjectGuid, LinkHoldGain> LinkHoldBest;   // bot-state: owner Run
-        /// A gather hold's members beyond the gather radius: each one's best distance to the holding anchor and when it
-        /// last cut it (`GatherHold`'s straggler recovery).
-        std::map<ObjectGuid, LinkHoldGain> RegroupGain;   // bot-state: owner Run
-        /// The walk hold's members beyond the gather radius, out of combat, with no walk of their own to the anchor and no
-        /// nav-link approach, and when each was last probed (`GatherHold`): the walk does not wait for them, the follow
-        /// layer's bounded teleport brings them.
-        struct RegroupProbe
-        {
-            uint32 Ms = 0;
-            bool Stranded = false;
-        };
-        std::map<ObjectGuid, RegroupProbe> RegroupStranded;   // bot-state: owner Run
-        bool LinkHoldExtended = false;   // the `extended` row of this hold was written
-        /// The engaged hold: when the run began holding its walk and
-        /// its next pull because creatures were still fighting the party and none
-        /// of them was one the puller could open on, and whether its bound
-        /// (`Bot.Dungeon.PullTimeoutSeconds`) has been spent and said.
-        uint32 EngagedHoldSinceMs = 0;
-        bool EngagedHoldGaveUp = false;
-        // The boss-room hold (`PickBossRoomTrash` refused by the density gate): since when, and whether its bound ran out.
-        uint32 BossRoomHoldSinceMs = 0;
-        bool BossRoomHoldGaveUp = false;
-        /// The guide order whose boss pull `LogBossPullTrash` has written (UINT32_MAX: none).
-        uint32 BossPullTrashOrder = UINT32_MAX;
-        /// The pre-pull phase of a boss pull (`PrePullHolds`): the boss, when the countdown began and ends (getMSTime),
-        /// the moment the members' openers are timed to land (just after the end), and the boss
-        /// whose countdown has run (its pull goes ahead; a new boss starts a new countdown).
-        ObjectGuid PrePullBoss;
-        uint32 PrePullStartMs = 0;
-        uint32 PrePullEndMs = 0;
-        uint32 PrePullLandMs = 0;
-        ObjectGuid PrePullDone;
-        /// A countdown on a boss the guide walks into (`PrePullWalkIn`): the members walk to the edge of the un-engaged
-        /// creatures' aggro radii toward the kill step's point (`PrePullCentreX/Y`), on the side the puller holds
-        /// (`PrePullHoldX/Y/Z`), one spot each (`PrePullSpots`, `PrePullOwnsMovement`).
-        bool PrePullWalkIn = false;
-        float PrePullCentreX = 0.0f;
-        float PrePullCentreY = 0.0f;
-        float PrePullHoldX = 0.0f;
-        float PrePullHoldY = 0.0f;
-        float PrePullHoldZ = 0.0f;
-        std::map<ObjectGuid, std::array<float, 3>> PrePullSpots;   // bot-state: owner Run
-        /// The boss whose pre-pull waits for the members' combat to end, and since when.
-        ObjectGuid PrePullSettleBoss;
-        uint32 PrePullSettleMs = 0;
-        /// The next boss of the guide (the cooldown reserve's question, `NextBossOf`), refreshed by the puller every
-        /// `BOT_DUNGEON_NEXT_BOSS_REFRESH_MS`: whether one is left, its entry and where it stands (the live creature,
-        /// else its kill step's point; `NextBossHasPoint` false when neither is on the run's map).
-        bool NextBossKnown = false;
-        bool NextBossHasPoint = false;
-        uint32 NextBossEntry = 0;
-        float NextBossX = 0.0f;
-        float NextBossY = 0.0f;
-        uint32 NextBossRefreshMs = 0;
-        /// The party's conjured objects at the run's first
-        /// gather. `ConjurePlaced` is the object each placer put down for the run
-        /// (placer guid -> what it placed), recorded once and only while the run
-        /// has opened no pull. `ConjureTaken` is each (member, object) take that
-        /// raised the member's count of the object's item; `ConjureWalks` the
-        /// takes in progress (the member walks to the object, uses it and waits
-        /// for the item); `ConjureRetryMs` when a (member, object) use that gave
-        /// nothing may be tried again. `ConjureHoldSinceMs`/`ConjureTimedOut` are
-        /// the bounded first-pull hold (`Bot.Dungeon.ConjureHoldSeconds`).
-        struct ConjurePlacement
-        {
-            ObjectGuid Object;
-            uint32 Entry = 0;
-            uint32 Item = 0;
-            std::string PlacerName;
-        };
-        struct ConjureWalk
-        {
-            ObjectGuid Object;
-            uint32 Entry = 0;
-            uint32 Item = 0;
-            uint32 Baseline = 0;
-            uint32 SinceMs = 0;
-            uint32 UsedMs = 0;
-            std::string PlacerName;
-        };
-        std::map<ObjectGuid, ConjurePlacement> ConjurePlaced;   // bot-state: owner Run
-        std::set<std::pair<ObjectGuid, ObjectGuid>> ConjureTaken;   // bot-state: owner Run
-        std::map<ObjectGuid, ConjureWalk> ConjureWalks;   // bot-state: owner Run
-        std::map<std::pair<ObjectGuid, ObjectGuid>, uint32> ConjureRetryMs;   // bot-state: owner Run
-        uint32 ConjureHoldSinceMs = 0;
-        bool ConjureTimedOut = false;
-        /// The bounded between-pulls hold for the healers' `ready` (`HealerReadyHolds`): when it began, and the
-        /// pull count it was spent for (a spent hold does not hold again until the next pull opens).
-        uint32 HealerHoldSinceMs = 0;
-        uint32 HealerHoldSpentPull = std::numeric_limits<uint32>::max();
-        /// The pull number the `Waiting:` held line was announced for, and whether its ready/pulling-anyway end was.
-        uint32 HealerAnnouncedPull = std::numeric_limits<uint32>::max();
-        bool HealerAnnounceEnded = false;
-        /// A wipe closed with the pulled pack still committed: the puller's re-open on it waits (bounded) for the
-        /// healers like a fresh pull does, once.
-        bool HealerHoldReopen = false;
-        /// The *human leash* - the hold the team owes a person
-        /// rather than a bot. `LeashHoldSinceMs` is when the current hold began
-        /// (0 = the leash is not holding: no real player in the run on its map,
-        /// or she stands within `Bot.Dungeon.HumanLeashYards` of the puller);
-        /// `LeashCallMs` is when the run last called her back in party chat and
-        /// `LeashCallToggle` which of the two lines the next call is.
-        /// `LeashAnnounced` is the give-up's own announcement - the wait is spent
-        /// and the party has been told the player looks away - and `LeashGraceMs`
-        /// is the grace that then runs, with `LeashGraceX`/`Y` where she stood
-        /// the moment it was announced: *any* real move away from that point
-        /// voids the give-up (a player who is moving is not an absent one), and
-        /// only a grace that passes with her exactly where she was ends the run.
-        /// All of it resets the moment she is inside the leash again.
-        uint32 LeashHoldSinceMs = 0;
-        uint32 LeashCallMs = 0;
-        uint8 LeashCallToggle = 0;
-        bool LeashAnnounced = false;
-        uint32 LeashGraceMs = 0;
-        float LeashGraceX = 0.0f;
-        float LeashGraceY = 0.0f;
         /// The *entry settle*: the run has just landed and
         /// waits for its party to arrive and show it is there before the tank
         /// walks or pulls anything. `Entry` is the phase itself (false for good
-        /// once it releases), `EntrySinceMs` its own clock (the safety net's
-        /// bound), `EntryLogMs` the throttle on the phase's line, and `EntrySeen`
-        /// where each member was first seen on the map - the movement yardstick
-        /// the *human*'s awareness is read against, because a client that has
-        /// finished loading is a client that posts its position, while a bot is
-        /// awake the moment its session ticks on the map.
+        /// once it releases); its clocks are `GatherState`'s `Entry*`.
         bool Entry = false;
-        uint32 EntrySinceMs = 0;
-        uint32 EntryLogMs = 0;
-        std::map<ObjectGuid, std::pair<float, float>> EntrySeen;   // bot-state: owner Run
-        /// The run's start line is once-only.
-        bool StartLogged = false;
         uint32 StartedMs = 0;
-
-        // --- the wipe cascade ------------------------------
-        //
-        // The reference's wipe test is a *live* roster count, split by the
-        // encounter state (`dead on this map >= 3` in a five-man); its two answers
-        // are "stop feeding the fight" while an encounter is in progress and
-        // "re-form at the entrance" after it. Ours cannot be a tick's count alone:
-        // corpse recovery stands a bot back up in four seconds, so a latch is what
-        // the survivors can actually act on - it closes the tick the count crosses
-        // the threshold and opens again only when nobody is down *and* the party is
-        // back at the run's own entrance.
-        uint32 MembersOnMap = 0;
-        uint32 DeadOnMap = 0;
-        /// The timestamps (ms) of the run's deaths that fall inside the wipe
-        /// window (`Bot.Dungeon.WipeWindowSeconds`) - the windowed death rate. Appended on every death transition and
-        /// pruned to the window, so its size is the deaths inside it.
-        std::deque<uint32> DeathTimes;
+        /// The wipe latch (the wipe cascade, `WipeState`).
         bool Wipe = false;
-        uint32 WipeSinceMs = 0;
-        /// How many wipes this run has taken (latch closures), for
-        /// `Bot.Dungeon.WipeMaxRecoveries`.
-        uint32 WipeRecoveries = 0;
-        /// When the current wipe's own line was last said (transition + relog).
-        uint32 WipeLogMs = 0;
-        /// What the current wipe last said it was: -1 nothing said yet, 0 `wipe
-        /// disengage` (an encounter is in progress), 1 `regroup at the instance
-        /// entrance`.
-        int8 WipeShape = -1;
-        /// The shelter phase (`UpdateShelter`): an instance hazard with shelters is running. `ShelterSeek` is on
-        /// from the moment the run moves its members into shelter (the hazard's warning, its blowing, or the tank's
-        /// lead before the warning) until the hazard has passed; `ShelterSeekCycle` is the hazard cycle that seek
-        /// belongs to. `ShelterMembers` is each member's shelter for the current seek. `ShelterLeadMs` is how long
-        /// before the hazard the seek starts, from the tank's walk to its nearest shelter. `ShelterGate*` is the
-        /// tank's last decision on leaving its shelter in the calm (`ShelterLeaveHolds`).
-        struct ShelterMember
-        {
-            int32 Index = -1;       // the shelter ellipse (-2: none reachable)
-            uint32 Order = 0;
-            float X = 0.0f;
-            float Y = 0.0f;
-            float Z = 0.0f;
-            float PathYd = 0.0f;
-            uint32 EtaMs = 0;
-            uint32 PickedMs = 0;
-            bool Arrived = false;
-            bool HoldLogged = false;
-            char const* Via = "";
-        };
-        bool ShelterActive = false;
-        bool ShelterSeek = false;
-        uint32 ShelterSeekCycle = 0;
-        uint32 ShelterSeekSinceMs = 0;
-        uint32 ShelterLeadMs = 0;
-        uint32 ShelterLeadEvalMs = 0;
-        uint32 ShelterLastPhase = 0xFF;
-        std::map<ObjectGuid, ShelterMember> ShelterMembers;   // bot-state: owner Run
-        uint32 ShelterGateEvalMs = 0;
-        bool ShelterGateHold = false;
-        bool ShelterGatePull = false;
-        ObjectGuid ShelterGateTarget;
-        uint32 ShelterGateLogMs = 0;
-        int32 ShelterGateLogged = -1;
         /// The run's own entrance (R5): the position the party was first seen at
         /// on this map, captured once per run. Never the instance script's
         /// `GetEntranceLocation()` - that is a `world_safe_locs` id nothing in this
@@ -996,19 +587,6 @@ private:
         float EntranceX = 0.0f;
         float EntranceY = 0.0f;
         float EntranceZ = 0.0f;
-        /// Per member, the clock of its walk back to the
-        /// entrance while a wipe lasts - when it last got closer to the entrance,
-        /// when the pathfinder was last asked about it, and the best distance it
-        /// has reached. A member that cannot get there (no path, or a path it
-        /// makes no progress along) is relocated to the entrance point instead of
-        /// being left in the camp for the run's whole recovery bound.
-        struct StrandClock
-        {
-            uint32 ProgressMs = 0;
-            uint32 ProbeMs = 0;
-            float BestYards = 0.0f;
-        };
-        std::map<ObjectGuid, StrandClock> WipeStrand;   // bot-state: owner Run
 
         // --- the ending phase (the finish half of) ------------
         //
@@ -1023,25 +601,6 @@ private:
         // enough to credit, log and loot the last pack, and then takes every
         // member out of the finder group and out of the instance.
         bool Ending = false;
-        /// When the phase began (the tick the finished state was first seen).
-        uint32 EndingMs = 0;
-        /// The finder departure (and the return home) has been started for every
-        /// member: the run has nothing left to do but close and write its summary.
-        bool Departed = false;
-        /// *Why* the ending phase started, in its own words - carried into the run's
-        /// summary and into the finder departure's reason. A full clear (the run's
-        /// own decision) and the finder's own completion (the
-        /// fallback, and the bound below) are different facts and the record has to
-        /// say which one happened.
-        std::string EndingReason;
-        /// When the *finder's* own completion signal was first seen: the final
-        /// encounter's killing blow flips every member to `FINISHED_DUNGEON`. It is
-        /// no longer the trigger - a run whose final encounter died first keeps
-        /// clearing - but it is the clock for `Bot.Dungeon.CompletionGraceSeconds`,
-        /// the bound on a full clear that never comes.
-        uint32 FinderFinishedMs = 0;
-        /// The "keeps advancing" line is once per run.
-        bool FinderFinishedLogged = false;
 
         // --- the compiled *dungeon* guide of this run's map -------------------------------------------------------
         //
@@ -1051,165 +610,692 @@ private:
         // the compiler) decide where the puller takes the party, and the current
         // step's role-tagged `|tip` lines go to the members holding that role. A
         // map with no guide keeps the proximity pack finder - that is the control.
-        bool GuideResolved = false;
         bool Guided = false;
         BotGuideRoute const* Guide = nullptr;
-        /// The `step_order` the party is working on.
-        uint32 GuideOrder = 0;
-        /// How many of the instance's bosses were DONE when `SeedGuideFromBosses` last ran (UINT32_MAX = never).
-        uint32 GuideSeedDone = UINT32_MAX;
-        /// The order whose tactic lines have already been handed out.
-        uint32 GuideTippedOrder = UINT32_MAX;
-        /// The order a "walking to the guide point" line has already named, and
-        /// when - so a long walk is stated on a transition and then periodically.
-        uint32 GuideMoveLogOrder = UINT32_MAX;
-        uint32 GuideMoveLogMs = 0;
-        /// When the party first stood at the current step's point, for the steps
-        /// whose outcome the run cannot observe (an event, a talk, a click): the
-        /// step is given up on after `GUIDE_STEP_ARRIVE_HOLD_MS` so the run keeps
-        /// moving instead of holding at a door for ever.
-        uint32 GuideInPlaceMs = 0;
-        /// Creature entries the run has killed, so a `kill` step the guide names
-        /// is recognised as done.
-        std::set<uint32> GuideKilled;
-        /// The dungeon gate in progress (`bot_dungeon_gate`): the spawns of the gate's entries on the map
-        /// (built once), the ones used or given up (key = type << 56 | spawn id), the chosen one, the gate bosses whose
-        /// done row is written, and the use in flight.
-        struct GateSpawn { uint64 Key = 0; uint8 Type = 0; uint32 Entry = 0; uint32 UseIdx = 0; float X = 0, Y = 0, Z = 0; };
-        std::vector<GateSpawn> GateSpawns;
-        uint32 GateBuiltBoss = 0;
-        std::set<uint64> GateUsed;
-        std::map<uint64, uint32> GateFails;
-        std::set<uint32> GateDoneLogged;
-        std::set<uint32> GateGaveUp;
-        uint64 GateCur = 0;
-        float GateBest = 0.0f;      // the puller's best 2D distance to the chosen spawn
-        uint32 GateBestMs = 0;      // when it last improved by a yard or more
-        uint32 GateStartMs = 0;
-        uint32 GateSettleMs = 0;
-        uint32 GateTryMs = 0;
-        uint32 GateMoveMs = 0;
-        uint32 GateUses = 0;
-        int32 GateLastWs = 0;       // the gate's world state at its last rise: a rise is progress for the stall clock
-        std::map<ObjectGuid, uint32> GateHeldWalkMs; // bot-state: owner Run - a held use: when each member was last sent walking to the spawn
-        bool GateHeld = false;
-        /// The order the three give-up clocks below belong to; they reset when
-        /// the run starts acting on a new one. `GuideStepMs` is when the run
-        /// began acting on the order's step, `GuideProgressMs` when the walk to
-        /// its point last got closer, and `GuideBestDistance` how close the party
-        /// has got (0 = not measured yet). They are the bounded give-ups of
-        /// A point the party cannot get any closer to, and a
-        /// row with no point at all (a target-only `kill`), are both given up on
-        /// after `Bot.Dungeon.GuideWalkTimeoutSeconds` - no guide row may hold
-        /// the run for ever.
-        uint32 GuideClockOrder = UINT32_MAX;
-        uint32 GuideStepMs = 0;
-        uint32 GuideProgressMs = 0;
-        float GuideBestDistance = 0.0f;
-        /// The guide walk's progress measures (BotTravelMgr::ReadWalkProgress: the 3D distance, the navmesh
-        /// path left while the puller is off the point's floor); `GuideBestDistance` 0 restarts them.
-        BotWalkGauge GuideGauge;
-        /// The current step's point height (GuideStepZ): the floor sBotGuideMgr->ResolveCoordinate resolves
-        /// at the step's point on the instance map, re-read every BOT_DUNGEON_GUIDE_Z_MS. One entry per row
-        /// walked to (a step, or one of its `path` waypoints): the height, whether it is a floor to judge arrival on,
-        /// the floor rule that chose it, and the height the last `Guide.step.point_z` row said (`Logged`).
-        struct GuideZEntry
-        {
-            uint32 Ms = 0;
-            float Z = 0.0f;
-            bool HasZ = false;
-            char const* Rule = "none";
-            bool Logged = false;
-            float LoggedZ = 0.0f;
-        };
-        mutable std::map<BotGuideStep const*, GuideZEntry> GuideZCache;
-        /// A kill order whose named creature has no live spawn within `Bot.Dungeon.PullRange` of the guide's point
-        /// is walked to and searched from its nearest live spawn (`SpawnAnchoredStep`): the order's row with
-        /// that spawn's position, and the order and spawn it was made for (a stable address for the walk's caches).
-        std::shared_ptr<BotGuideStep> KillAnchor;
-        uint32 KillAnchorOrder = UINT32_MAX;
-        ObjectGuid::LowType KillAnchorSpawn = 0;
-        float KillAnchorZ = 0.0f;   // the anchored spawn's height: the anchor row's point is on its floor
-        /// Per waypoint path id, whether every node of the path was reached from the puller
-        /// (`PatrolReachable`), when that was asked and where the puller stood.
-        struct PatrolReachEntry
-        {
-            uint32 Ms = 0;
-            float X = 0.0f;
-            float Y = 0.0f;
-            float Z = 0.0f;
-            bool Reached = false;
-        };
-        std::map<uint32, PatrolReachEntry> PatrolReachCache;
-        /// Per pull head, the last answer of `PickNextPack`'s path test (`PullPointReach`): where the puller and the
-        /// head stood, the reach it was asked with, the answer and the path's points. Reused for
-        /// `BOT_DUNGEON_HEAD_REACH_MS` while the puller has not moved and the head has moved at most a walk's distance.
-        struct HeadReachEntry
-        {
-            uint32 Ms = 0;
-            float BotX = 0.0f;
-            float BotY = 0.0f;
-            float BotZ = 0.0f;
-            float HeadX = 0.0f;
-            float HeadY = 0.0f;
-            float HeadZ = 0.0f;
-            float ReachYards = 0.0f;
-            uint8 Reach = 0;
-            std::vector<float> Points;   // x, y, z per point
-        };
-        std::map<ObjectGuid, HeadReachEntry> HeadReachCache;   // bot-state: owner Run
-        /// The `path` waypoint cursor of the step order `GuidePathOrder` (UINT32_MAX = none): the index of
-        /// the next waypoint to walk, and when it became the one walked to. `GuideMoveTarget` is the row the walk's
-        /// point move was issued for (a waypoint change re-issues it within one order).
-        uint32 GuidePathOrder = UINT32_MAX;
-        uint32 GuidePathIdx = 0;
-        uint32 GuidePathMs = 0;
-        uint32 GuidePathTickMs = 0;      // the last walk tick that moved the cursor (a gap restarts the measures)
-        BotGuideStep const* GuideMoveTarget = nullptr;
-        /// The guide rows (bot_guide_step.id) whose `|only if` the party fails (heroic tips on a normal run,
-        /// and the reverse), evaluated once when the guide resolves: never acted on, never announced.
-        std::set<uint32> GuideOnlyFalse;
-        /// bot guid -> the last tactic line handed to it (inspectable state).
-        std::map<ObjectGuid, std::string> MemberTips;   // bot-state: owner Run
 
-        // --- the instance-route fallback --------------------
-        //
-        // When the compiled guide has no actionable order left (or the map has
-        // none at all) and `PickNextPack` finds nothing within
-        // `Bot.Dungeon.PullRange`, the run advances along the instance route
-        // instead of holding where it stands. The route is the authored
-        // `bot_instance_route` rows of this map (a cursor) plus, where they run
-        // out, the map-wide nearest live attackable spawn anchor.
-        /// The ordinal of the first `bot_instance_route` row not yet consumed.
-        uint32 RouteOrder = 0;
-        /// The anchor the walk is currently on: a table row's ordinal, or a
-        /// spawn's guid low word (`RouteKeyIsRow` says which). The clocks below
-        /// belong to it and reset when it changes.
-        ObjectGuid::LowType RouteKey = 0;
-        bool RouteKeyIsRow = false;
-        bool RouteKeySet = false;
-        uint32 RouteProgressMs = 0;
-        /// A NULL world_z anchor's floor (BotGuideMgr::NearestFloorAt) and when it was read (0 = not yet).
-        float RouteFloorZ = 0.0f;
-        uint32 RouteFloorMs = 0;
-        /// The best of the route walk's progress measure in use (BotTravelMgr::WalkBestInUse; 0 = not measured, which
-        /// restarts RouteGauge), never a flat 2D distance.
-        float RouteBestDistance = 0.0f;
-        BotWalkGauge RouteGauge;
-        /// The last AdvanceRoute walk tick: a tick ROUTED_WALK_GAP_MS after it (a fight, a hold) restarts the measures.
-        uint32 RouteTickMs = 0;
-        /// When the walk to the current anchor last re-stated itself, so a long
-        /// walk is neither silent nor one line per tick.
-        uint32 RouteMoveLogMs = 0;
-        /// The anchor key the last point move was issued for (the walk is
-        /// re-issued only when this anchor changes, exactly as
-        /// `WalkToGuideStep` keys its `samePath` on the step's own order - a
-        /// point motion the destack sweep installed is not ours to keep).
-        ObjectGuid::LowType RouteMoveKey = 0;
-        bool RouteMoveKeySet = false;
-        /// The spawn anchors this run has given up on (unreachable), so the
-        /// nearest-live pick does not choose the same one for ever.
-        std::set<ObjectGuid::LowType> RouteSkippedSpawns;   // bot-state: owner Run
+        /// The kill book and the loot pass (BotDungeonMgr.cpp).
+        struct KillBookState
+        {
+            /// The run's *kill book*: what the party actually
+            /// killed in this instance, by guid - and not only what the puller
+            /// committed to. `CreditKillBook` credits the book, so a boss the *assist*
+            /// picked up is counted like one the pull opened on. `BookCounted` is what `run.Kills` has already
+            /// credited - a creature that respawns under the party is reaped again but
+            /// is still one kill - and `Lootable` is the credited corpses the party has
+            /// not looted yet (the loot half of credit → loot → leave, on
+            /// the corpses the book saw die rather than on the committed pack alone).
+            struct BookEntry
+            {
+                uint32 Entry = 0;
+                std::string Name;
+            };
+            std::map<ObjectGuid, BookEntry> Book;   // bot-state: owner Run
+            std::set<ObjectGuid> BookCounted;   // bot-state: owner Run
+            std::set<ObjectGuid> Lootable;   // bot-state: owner Run
+            /// When the book last observed the party's surroundings and when the loot
+            /// pass last ran (`BOT_DUNGEON_BOOK_SCAN_MS` /
+            /// `BOT_DUNGEON_LOOT_INTERVAL_MS`). Both are per *run*, so a five-member
+            /// party scans and loots once a second, not five times a tick.
+            uint32 BookScanMs = 0;
+            uint32 BookCreditTickMs = 0;   // the game time of the world tick the kill book was last credited in
+            uint32 LootScanMs = 0;
+        };
+        KillBookState KillBook;
+
+        /// The committed pack's clocks, the pull row's counts and the puller's holds (BotDungeonMgrPuller.cpp).
+        struct PullState
+        {
+            bool PackClearedLogged = false;
+            uint32 PackClearedMs = 0;
+            /// When the current pack was pulled, for the close-in watchdog.
+            uint32 PackStartedMs = 0;
+            /// The close-in watchdog's clock. `PackIdleMs` is the time
+            /// the party has made no progress on the current pack (reset every tick a member
+            /// lost health or died; combat flags are true by construction); `PackLastTickMs` is the last tick that
+            /// advanced it (0 after a wipe or the puller's death, so that time is not
+            /// counted); `PackEngaged` says a member was ever fought; `PackWalkClear`
+            /// says the guided walk's clear-the-way pick chose the pack.
+            uint32 PackIdleMs = 0;
+            uint32 PackLastTickMs = 0;
+            bool PackEngaged = false;
+            /// Last tick's health of each pack member: the close-in clock resets only
+            /// when one of these drops or a member dies (progress on the pack).
+            std::map<ObjectGuid, uint64> PackHealth;   // bot-state: owner Run
+            bool PackWalkClear = false;
+            /// The pack is a ranged pull (`RangedPullHead`): the tank taunted it from where it stands and holds there; the
+            /// pack's idle timeout gives it up.
+            bool PackRanged = false;
+            /// Creatures seen fighting the party during the current pull that are not in `Pack` (one
+            /// `Group.pull.add` row each).
+            std::set<ObjectGuid> AddsSeen;   // bot-state: owner Run
+            /// The pull row's `linked` (the one-hop group over the head's pool, MaxPackSize ignored) and
+            /// `linked_puller_pool` (the same rule over the puller-limited candidates).
+            uint32 PackLinked = 0;
+            uint32 PackLinkedPuller = 0;
+            std::set<ObjectGuid> EngagedSeen;   // the creatures that have attacked a member in the current fight (Group.pull.engaged); bot-state: owner Run
+            uint32 NoPackLogMs = 0;
+            /// The engaged hold: when the run began holding its walk and
+            /// its next pull because creatures were still fighting the party and none
+            /// of them was one the puller could open on, and whether its bound
+            /// (`Bot.Dungeon.PullTimeoutSeconds`) has been spent and said.
+            uint32 EngagedHoldSinceMs = 0;
+            bool EngagedHoldGaveUp = false;
+            // The boss-room hold (`PickBossRoomTrash` refused by the density gate): since when, and whether its bound ran out.
+            uint32 BossRoomHoldSinceMs = 0;
+            bool BossRoomHoldGaveUp = false;
+            /// The guide order whose boss pull `LogBossPullTrash` has written (UINT32_MAX: none).
+            uint32 BossPullTrashOrder = UINT32_MAX;
+            /// The next boss of the guide (the cooldown reserve's question, `NextBossOf`), refreshed by the puller every
+            /// `BOT_DUNGEON_NEXT_BOSS_REFRESH_MS`: whether one is left, its entry and where it stands (the live creature,
+            /// else its kill step's point; `NextBossHasPoint` false when neither is on the run's map).
+            bool NextBossKnown = false;
+            bool NextBossHasPoint = false;
+            uint32 NextBossEntry = 0;
+            float NextBossX = 0.0f;
+            float NextBossY = 0.0f;
+            uint32 NextBossRefreshMs = 0;
+        };
+        PullState Pull;
+
+        /// The pack pick: refusals, the patrol gate, the ranged pull and the reach caches (BotDungeonMgrPackPicker.cpp).
+        struct PickState
+        {
+            /// The pull candidates passed over since the last `Group.pull.pull` row, per reason (the per-tick
+            /// `passes over` refusals write no row of their own; their counts go on the next pull row).
+            mutable std::map<std::string, uint32> PullRefused;
+            /// The patrols and wanderers `PatrolGate` refused to pull first, so each refusal is written once per run.
+            std::set<ObjectGuid> PatrolFirstRefused;   // bot-state: owner Run
+            /// The patrol the pull waits on (`PatrolGate` case a), since when, its last evaluation, and the
+            /// roamers whose wait ended (away or gave up) for the pull about to commit; cleared when a pull commits.
+            ObjectGuid PatrolWaitRoamer;
+            uint32 PatrolWaitSinceMs = 0;
+            uint32 PatrolWaitEvalMs = 0;
+            uint32 PatrolWaitTotalSinceMs = 0;
+            std::set<ObjectGuid> PatrolWaitDone;   // bot-state: owner Run
+            std::set<ObjectGuid> PatrolInPack;   // bot-state: owner Run
+            /// The head the current pick chose for a ranged pull, and the creatures a ranged pull was tried on (each once).
+            ObjectGuid RangedPullTarget;
+            std::set<ObjectGuid> RangedPullDone;   // bot-state: owner Run
+            /// The ranged pull's sight point: a creature out of the puller's sight below its floor is taunted from a point on
+            /// the puller's floor that sees it (`PickRangedPullPoint`); the tank walks there first (`RangedPullWalking`).
+            ObjectGuid RangedPullPointTarget;
+            float RangedPullX = 0.0f;
+            float RangedPullY = 0.0f;
+            float RangedPullZ = 0.0f;
+            bool RangedPullWalking = false;
+            uint32 RangedPullTryMs = 0;
+            std::set<std::pair<ObjectGuid, std::string>> RangedPullRefusedLogged;   // bot-state: owner Run
+            /// Creatures of walk-clear packs given up on during the
+            /// current guide step; `PickNextPack(onTheWay)` passes over them.
+            std::set<ObjectGuid> PullSkip;   // bot-state: owner Run
+            /// Boss-room creatures `PickBossRoomTrash` found out of the puller's reach and named.
+            std::set<ObjectGuid> BossRoomUnreachable;   // bot-state: owner Run
+            /// Per waypoint path id, whether every node of the path was reached from the puller
+            /// (`PatrolReachable`), when that was asked and where the puller stood.
+            struct PatrolReachEntry
+            {
+                uint32 Ms = 0;
+                float X = 0.0f;
+                float Y = 0.0f;
+                float Z = 0.0f;
+                bool Reached = false;
+            };
+            std::map<uint32, PatrolReachEntry> PatrolReachCache;
+            /// Per pull head, the last answer of `PickNextPack`'s path test (`PullPointReach`): where the puller and the
+            /// head stood, the reach it was asked with, the answer and the path's points. Reused for
+            /// `BOT_DUNGEON_HEAD_REACH_MS` while the puller has not moved and the head has moved at most a walk's distance.
+            struct HeadReachEntry
+            {
+                uint32 Ms = 0;
+                float BotX = 0.0f;
+                float BotY = 0.0f;
+                float BotZ = 0.0f;
+                float HeadX = 0.0f;
+                float HeadY = 0.0f;
+                float HeadZ = 0.0f;
+                float ReachYards = 0.0f;
+                uint8 Reach = 0;
+                std::vector<float> Points;   // x, y, z per point
+            };
+            std::map<ObjectGuid, HeadReachEntry> HeadReachCache;   // bot-state: owner Run
+        };
+        PickState Pick;
+
+        /// The chained pull (BotDungeonMgrPullChain.cpp).
+        struct ChainState
+        {
+            /// The chained pull being gathered (`bot_dungeon_pull_chain`): the tank walks to each of its spawns that is not
+            /// fighting the party yet while the members wait at the stop point (where the pull opened); 0 = none.
+            uint32 ChainId = 0;
+            bool ChainGathering = false;
+            uint32 ChainStartMs = 0;
+            float ChainStopX = 0.0f;
+            float ChainStopY = 0.0f;
+            float ChainStopZ = 0.0f;
+            ObjectGuid ChainTarget;
+            uint32 ChainTargetSinceMs = 0;
+            /// The tank's walk since the gather began (a point every `BOT_DUNGEON_CHAIN_TRAIL_STEP_YD`, the stop point first),
+            /// and the point of it the members wait at: the newest one far enough behind the tank and outside every creature
+            /// not fighting the party; the members walk the trail up to it.
+            std::vector<Position> ChainTrail;   // bot-state: owner Run
+            Position ChainWait;
+            /// The party fights a gathered chained pull: set at the gather's end, cleared with the pack.
+            bool ChainFighting = false;
+            uint32 ChainWaitIdx = 0;
+            uint32 ChainWaitMs = 0;
+            std::set<uint32> ChainsDone;   // bot-state: owner Run
+            std::set<ObjectGuid> ChainSkipped;   // bot-state: owner Run
+            /// The chain's creatures in the gather's order (`bot_dungeon_pull_chain.ordinal`): the tank walks to the first of
+            /// them not fighting the party yet; a creature of the committed pack outside the chain comes after them, nearest first.
+            std::vector<ObjectGuid> ChainOrder;   // bot-state: owner Run
+        };
+        ChainState Chain;
+
+        /// The tank's hold spot and the sight pull (BotDungeonMgrTankSpot.cpp).
+        struct SpotState
+        {
+            /// The hold spot the tank picked when the current pack was pulled: where it holds the fight
+            /// (no un-engaged hostile's aggro radius reaches it), when the pack was first seen fighting the party
+            /// (`HoldOpenedMs`, the wait's start), and the rows' throttles.
+            bool HoldSpotSet = false;
+            float HoldX = 0.0f;
+            float HoldY = 0.0f;
+            float HoldZ = 0.0f;
+            uint32 HoldOpenedMs = 0;
+            bool HoldReturnLogged = false;
+            /// The spot wait's approach test: the target it watches, when that target last came
+            /// `BOT_DUNGEON_HOLD_SPOT_COME_YD` closer to the spot, its closest distance to the spot so far, and the
+            /// target the wait was given up for because it was not coming.
+            ObjectGuid HoldComeTarget;
+            uint32 HoldComeSinceMs = 0;
+            float HoldComeBestYd = 0.0f;
+            ObjectGuid HoldNotComingTarget;
+            /// The unsafe-target hold's bound: the target held against, when the hold on it began, its
+            /// closest distance to the tank so far, and the target the hold was released for.
+            ObjectGuid HoldTarget;
+            uint32 HoldTargetSinceMs = 0;
+            float HoldTargetBestYd = 0.0f;
+            ObjectGuid HoldReleasedTarget;
+            /// The target whose unsafe hold was kept past `BOT_DUNGEON_UNSAFE_HOLD_MS` because the aggro radius it
+            /// stands in is an encounter boss's (one `hold_spot result=kept_boss` row per target).
+            ObjectGuid HoldBossKeptTarget;
+            /// The target the tank chases through the melee gate because the point it stands on plus the party's
+            /// spread is inside an encounter boss's aggro radius (`hold_spot result=kept_boss then=melee_gate`).
+            ObjectGuid HoldGateTarget;
+            /// The sight pull (`TankSightPull`): the target whose melee points are all inside an encounter boss's
+            /// aggro radius, the phase (1 taunt: the tank waits for the target to turn on it; 2 moving: the party stands on
+            /// the point out of the target's sight), the point, when the pull started / its phase began / the tank last
+            /// asked for it, the targets a pull ended for in this pull (one each), and each member's own point near it.
+            ObjectGuid SightTarget;
+            uint8 SightPhase = 0;
+            float SightX = 0.0f;
+            float SightY = 0.0f;
+            float SightZ = 0.0f;
+            uint32 SightStartMs = 0;
+            uint32 SightPhaseMs = 0;
+            uint32 SightSeenMs = 0;
+            uint32 SightTestMs = 0;
+            float SightSpreadYd = 0.0f;   // the spread the pull's start, stop and end test the target's point with
+            std::set<ObjectGuid> SightDone;   // bot-state: owner Run
+            std::map<ObjectGuid, std::array<float, 3>> SightMemberSpot;   // bot-state: owner Run
+        };
+        SpotState Spot;
+
+        /// The movement gates and the dungeon gate (BotDungeonMgrMoveGate.cpp).
+        struct GateState
+        {
+            std::map<ObjectGuid, std::pair<uint32, uint32>> PetRefusedBy;   // bot-state: owner Run - pet -> (last row ms, refusals since)
+            uint32 MoveRefusedLogMs = 0;
+            /// Per member, the last `Group.pull.move_refused` / `Group.pull.open_refused` row's time and the
+            /// refusals counted since it (the rows are throttled per member, the count is not lost).
+            std::map<ObjectGuid, std::pair<uint32, uint32>> MoveRefusedBy;   // bot-state: owner Run
+            std::map<ObjectGuid, std::pair<uint32, uint32>> OpenRefusedBy;   // bot-state: owner Run
+            /// Creatures a member's or a member's pet's spell opened on outside the pack (one
+            /// `Group.pull.area_hit` row each, for the run).
+            std::set<ObjectGuid> OpenHitSeen;   // bot-state: owner Run
+            /// The dungeon gate in progress (`bot_dungeon_gate`): the spawns of the gate's entries on the map
+            /// (built once), the ones used or given up (key = type << 56 | spawn id), the chosen one, the gate bosses whose
+            /// done row is written, and the use in flight.
+            struct GateSpawn { uint64 Key = 0; uint8 Type = 0; uint32 Entry = 0; uint32 UseIdx = 0; float X = 0, Y = 0, Z = 0; };
+            std::vector<GateSpawn> GateSpawns;
+            uint32 GateBuiltBoss = 0;
+            std::set<uint64> GateUsed;
+            std::map<uint64, uint32> GateFails;
+            std::set<uint32> GateDoneLogged;
+            std::set<uint32> GateGaveUp;
+            uint64 GateCur = 0;
+            float GateBest = 0.0f;      // the puller's best 2D distance to the chosen spawn
+            uint32 GateBestMs = 0;      // when it last improved by a yard or more
+            uint32 GateStartMs = 0;
+            uint32 GateSettleMs = 0;
+            uint32 GateTryMs = 0;
+            uint32 GateMoveMs = 0;
+            uint32 GateUses = 0;
+            int32 GateLastWs = 0;       // the gate's world state at its last rise: a rise is progress for the stall clock
+            std::map<ObjectGuid, uint32> GateHeldWalkMs; // bot-state: owner Run - a held use: when each member was last sent walking to the spawn
+            bool GateHeld = false;
+        };
+        GateState Gates;
+
+        /// The tank's use link (BotDungeonMgrNavLink.cpp).
+        struct NavState
+        {
+            /// The use link the run's tank last started to use, and when.
+            uint32 TankUseLinkId = 0;
+            uint32 TankUseLinkMs = 0;
+        };
+        NavState Nav;
+
+        /// The party gather and hold, the human leash and the entry settle (BotDungeonMgrHold.cpp).
+        struct GatherState
+        {
+            /// When each member was last seen dead, so the next pull waits its corpse
+            /// recovery out - and only that (`BOT_DUNGEON_RECOVERY_HOLD_MS`). Written on the
+            /// death transition, erased the tick the member is alive again.
+            std::map<ObjectGuid, uint32> RecoveringSinceMs;   // bot-state: owner Run
+            /// True/False = what the last cohesion line said, -1 = nothing said yet.
+            int8 Gathered = -1;
+            uint32 CohesionLogMs = 0;
+            uint32 WaitLogMs = 0;
+            /// The last `Group.lead.sight` row (the core's one-way, M2-blocked line of sight and the shared
+            /// two-way eye test disagreeing on a member), throttled per run.
+            uint32 SightLogMs = 0;
+            /// The gather hold's bound. When the current hold
+            /// began (the tick the pull waited for the party) and whether its bound
+            /// (`Bot.Dungeon.GatherTimeoutSeconds`) has already been spent - after it
+            /// the pull proceeds *without* the straggler, and the clock stays spent
+            /// until the party gathers again, so one hold gives up once and says so
+            /// once, however many pulls it covers.
+            /// Each hold keeps its own clock - the walk's (distance only), the pull's (distance and sight) and
+            /// the `use` link's - so a pass of one never restarts another's bound. A tick that asks the walk (passes) and
+            /// then the pull (holds) would reset one shared clock every tick, so the pull hold would never expire.
+            struct GatherClock
+            {
+                uint32 SinceMs = 0;     // when this hold began; 0 = not holding
+                uint32 AskedMs = 0;     // the last tick that asked it (a gap past BOT_DUNGEON_GATHER_HOLD_GAP_MS is a new hold)
+                bool TimedOut = false;  // its bound has been spent and said
+            };
+            GatherClock WalkGather;
+            GatherClock PullGather;
+            GatherClock LinkGather;
+            /// While the `use` link hold runs, each living member's nearest distance to the anchor (3D) and when it
+            /// was last cut by BOT_DUNGEON_USE_LINK_GAIN_YD: a member still gaining keeps the hold past its bound.
+            struct LinkHoldGain
+            {
+                float BestYd = 0.0f;
+                uint32 BestMs = 0;
+                float X = 0.0f, Y = 0.0f, Z = 0.0f;   // where it stood when it last moved BOT_DUNGEON_USE_LINK_MOVE_YD
+                uint32 MovedMs = 0;
+            };
+            std::map<ObjectGuid, LinkHoldGain> LinkHoldBest;   // bot-state: owner Run
+            /// A gather hold's members beyond the gather radius: each one's best distance to the holding anchor and when it
+            /// last cut it (`GatherHold`'s straggler recovery).
+            std::map<ObjectGuid, LinkHoldGain> RegroupGain;   // bot-state: owner Run
+            /// The walk hold's members beyond the gather radius, out of combat, with no walk of their own to the anchor and no
+            /// nav-link approach, and when each was last probed (`GatherHold`): the walk does not wait for them, the follow
+            /// layer's bounded teleport brings them.
+            struct RegroupProbe
+            {
+                uint32 Ms = 0;
+                bool Stranded = false;
+            };
+            std::map<ObjectGuid, RegroupProbe> RegroupStranded;   // bot-state: owner Run
+            bool LinkHoldExtended = false;   // the `extended` row of this hold was written
+            /// The *human leash* - the hold the team owes a person
+            /// rather than a bot. `LeashHoldSinceMs` is when the current hold began
+            /// (0 = the leash is not holding: no real player in the run on its map,
+            /// or she stands within `Bot.Dungeon.HumanLeashYards` of the puller);
+            /// `LeashCallMs` is when the run last called her back in party chat and
+            /// `LeashCallToggle` which of the two lines the next call is.
+            /// `LeashAnnounced` is the give-up's own announcement - the wait is spent
+            /// and the party has been told the player looks away - and `LeashGraceMs`
+            /// is the grace that then runs, with `LeashGraceX`/`Y` where she stood
+            /// the moment it was announced: *any* real move away from that point
+            /// voids the give-up (a player who is moving is not an absent one), and
+            /// only a grace that passes with her exactly where she was ends the run.
+            /// All of it resets the moment she is inside the leash again.
+            uint32 LeashHoldSinceMs = 0;
+            uint32 LeashCallMs = 0;
+            uint8 LeashCallToggle = 0;
+            bool LeashAnnounced = false;
+            uint32 LeashGraceMs = 0;
+            float LeashGraceX = 0.0f;
+            float LeashGraceY = 0.0f;
+            /// The entry settle's clocks: `EntrySinceMs` its own clock (the safety net's
+            /// bound), `EntryLogMs` the throttle on the phase's line, and `EntrySeen`
+            /// where each member was first seen on the map - the movement yardstick
+            /// the *human*'s awareness is read against, because a client that has
+            /// finished loading is a client that posts its position, while a bot is
+            /// awake the moment its session ticks on the map.
+            uint32 EntrySinceMs = 0;
+            uint32 EntryLogMs = 0;
+            std::map<ObjectGuid, std::pair<float, float>> EntrySeen;   // bot-state: owner Run
+        };
+        GatherState Gather;
+
+        /// The first gather, the pre-pull and the healers' ready hold (BotDungeonMgrPrep.cpp).
+        struct PrepState
+        {
+            /// The run's first gather: the members walking to an instance-entry questgiver (guid -> when the walk began),
+            /// the members whose entry quests are finished or given up, and the bounded first-pull hold.
+            std::map<ObjectGuid, uint32> EntryQuestWalks;   // bot-state: owner Run
+            std::set<ObjectGuid> EntryQuestDone;   // bot-state: owner Run
+            uint32 EntryQuestHoldSinceMs = 0;
+            bool EntryQuestTimedOut = false;
+            /// When each member last looked for a carried flask to use out of combat (guid -> getMSTime).
+            std::map<ObjectGuid, uint32> FlaskCheckMs;   // bot-state: owner Run
+            /// The pre-pull phase of a boss pull (`PrePullHolds`): the boss, when the countdown began and ends (getMSTime),
+            /// the moment the members' openers are timed to land (just after the end), and the boss
+            /// whose countdown has run (its pull goes ahead; a new boss starts a new countdown).
+            ObjectGuid PrePullBoss;
+            uint32 PrePullStartMs = 0;
+            uint32 PrePullEndMs = 0;
+            uint32 PrePullLandMs = 0;
+            ObjectGuid PrePullDone;
+            /// A countdown on a boss the guide walks into (`PrePullWalkIn`): the members walk to the edge of the un-engaged
+            /// creatures' aggro radii toward the kill step's point (`PrePullCentreX/Y`), on the side the puller holds
+            /// (`PrePullHoldX/Y/Z`), one spot each (`PrePullSpots`, `PrePullOwnsMovement`).
+            bool PrePullWalkIn = false;
+            float PrePullCentreX = 0.0f;
+            float PrePullCentreY = 0.0f;
+            float PrePullHoldX = 0.0f;
+            float PrePullHoldY = 0.0f;
+            float PrePullHoldZ = 0.0f;
+            std::map<ObjectGuid, std::array<float, 3>> PrePullSpots;   // bot-state: owner Run
+            /// The boss whose pre-pull waits for the members' combat to end, and since when.
+            ObjectGuid PrePullSettleBoss;
+            uint32 PrePullSettleMs = 0;
+            /// The party's conjured objects at the run's first
+            /// gather. `ConjurePlaced` is the object each placer put down for the run
+            /// (placer guid -> what it placed), recorded once and only while the run
+            /// has opened no pull. `ConjureTaken` is each (member, object) take that
+            /// raised the member's count of the object's item; `ConjureWalks` the
+            /// takes in progress (the member walks to the object, uses it and waits
+            /// for the item); `ConjureRetryMs` when a (member, object) use that gave
+            /// nothing may be tried again. `ConjureHoldSinceMs`/`ConjureTimedOut` are
+            /// the bounded first-pull hold (`Bot.Dungeon.ConjureHoldSeconds`).
+            struct ConjurePlacement
+            {
+                ObjectGuid Object;
+                uint32 Entry = 0;
+                uint32 Item = 0;
+                std::string PlacerName;
+            };
+            struct ConjureWalk
+            {
+                ObjectGuid Object;
+                uint32 Entry = 0;
+                uint32 Item = 0;
+                uint32 Baseline = 0;
+                uint32 SinceMs = 0;
+                uint32 UsedMs = 0;
+                std::string PlacerName;
+            };
+            std::map<ObjectGuid, ConjurePlacement> ConjurePlaced;   // bot-state: owner Run
+            std::set<std::pair<ObjectGuid, ObjectGuid>> ConjureTaken;   // bot-state: owner Run
+            std::map<ObjectGuid, ConjureWalk> ConjureWalks;   // bot-state: owner Run
+            std::map<std::pair<ObjectGuid, ObjectGuid>, uint32> ConjureRetryMs;   // bot-state: owner Run
+            uint32 ConjureHoldSinceMs = 0;
+            bool ConjureTimedOut = false;
+            /// The bounded between-pulls hold for the healers' `ready` (`HealerReadyHolds`): when it began, and the
+            /// pull count it was spent for (a spent hold does not hold again until the next pull opens).
+            uint32 HealerHoldSinceMs = 0;
+            uint32 HealerHoldSpentPull = std::numeric_limits<uint32>::max();
+            /// The pull number the `Waiting:` held line was announced for, and whether its ready/pulling-anyway end was.
+            uint32 HealerAnnouncedPull = std::numeric_limits<uint32>::max();
+            bool HealerAnnounceEnded = false;
+            /// A wipe closed with the pulled pack still committed: the puller's re-open on it waits (bounded) for the
+            /// healers like a fresh pull does, once.
+            bool HealerHoldReopen = false;
+        };
+        PrepState Prep;
+
+        /// The wipe cascade (BotDungeonMgrWipe.cpp).
+        struct WipeState
+        {
+            // --- the wipe cascade ------------------------------
+            //
+            // The reference's wipe test is a *live* roster count, split by the
+            // encounter state (`dead on this map >= 3` in a five-man); its two answers
+            // are "stop feeding the fight" while an encounter is in progress and
+            // "re-form at the entrance" after it. Ours cannot be a tick's count alone:
+            // corpse recovery stands a bot back up in four seconds, so a latch is what
+            // the survivors can actually act on - it closes the tick the count crosses
+            // the threshold and opens again only when nobody is down *and* the party is
+            // back at the run's own entrance.
+            uint32 MembersOnMap = 0;
+            uint32 DeadOnMap = 0;
+            /// The timestamps (ms) of the run's deaths that fall inside the wipe
+            /// window (`Bot.Dungeon.WipeWindowSeconds`) - the windowed death rate. Appended on every death transition and
+            /// pruned to the window, so its size is the deaths inside it.
+            std::deque<uint32> DeathTimes;
+            uint32 WipeSinceMs = 0;
+            /// How many wipes this run has taken (latch closures), for
+            /// `Bot.Dungeon.WipeMaxRecoveries`.
+            uint32 WipeRecoveries = 0;
+            /// When the current wipe's own line was last said (transition + relog).
+            uint32 WipeLogMs = 0;
+            /// What the current wipe last said it was: -1 nothing said yet, 0 `wipe
+            /// disengage` (an encounter is in progress), 1 `regroup at the instance
+            /// entrance`.
+            int8 WipeShape = -1;
+            /// Per member, the clock of its walk back to the
+            /// entrance while a wipe lasts - when it last got closer to the entrance,
+            /// when the pathfinder was last asked about it, and the best distance it
+            /// has reached. A member that cannot get there (no path, or a path it
+            /// makes no progress along) is relocated to the entrance point instead of
+            /// being left in the camp for the run's whole recovery bound.
+            struct StrandClock
+            {
+                uint32 ProgressMs = 0;
+                uint32 ProbeMs = 0;
+                float BestYards = 0.0f;
+            };
+            std::map<ObjectGuid, StrandClock> WipeStrand;   // bot-state: owner Run
+        };
+        WipeState WipeWatch;
+
+        /// The shelter phase (BotDungeonMgrShelter.cpp).
+        struct ShelterState
+        {
+            /// The shelter phase (`UpdateShelter`): an instance hazard with shelters is running. `ShelterSeek` is on
+            /// from the moment the run moves its members into shelter (the hazard's warning, its blowing, or the tank's
+            /// lead before the warning) until the hazard has passed; `ShelterSeekCycle` is the hazard cycle that seek
+            /// belongs to. `ShelterMembers` is each member's shelter for the current seek. `ShelterLeadMs` is how long
+            /// before the hazard the seek starts, from the tank's walk to its nearest shelter. `ShelterGate*` is the
+            /// tank's last decision on leaving its shelter in the calm (`ShelterLeaveHolds`).
+            struct ShelterMember
+            {
+                int32 Index = -1;       // the shelter ellipse (-2: none reachable)
+                uint32 Order = 0;
+                float X = 0.0f;
+                float Y = 0.0f;
+                float Z = 0.0f;
+                float PathYd = 0.0f;
+                uint32 EtaMs = 0;
+                uint32 PickedMs = 0;
+                bool Arrived = false;
+                bool HoldLogged = false;
+                char const* Via = "";
+            };
+            bool ShelterActive = false;
+            bool ShelterSeek = false;
+            uint32 ShelterSeekCycle = 0;
+            uint32 ShelterSeekSinceMs = 0;
+            uint32 ShelterLeadMs = 0;
+            uint32 ShelterLeadEvalMs = 0;
+            uint32 ShelterLastPhase = 0xFF;
+            std::map<ObjectGuid, ShelterMember> ShelterMembers;   // bot-state: owner Run
+            uint32 ShelterGateEvalMs = 0;
+            bool ShelterGateHold = false;
+            bool ShelterGatePull = false;
+            ObjectGuid ShelterGateTarget;
+            uint32 ShelterGateLogMs = 0;
+            int32 ShelterGateLogged = -1;
+        };
+        ShelterState Shelter;
+
+        /// The run's start and end rows and the ending phase's clocks (BotDungeonMgr.cpp).
+        struct EndState
+        {
+            /// How the run ended, latched where the end is decided (finished / finder_complete / wipe_policy /
+            /// human_leash) and written on the run's one `Group.run.end` row when it closes; the last boss count the run
+            /// read (`FullClear`).
+            std::string EndedBy;
+            uint32 BossDone = 0;
+            uint32 BossTotal = 0;
+            /// The run's `Group.run.end` row is written (at the departure, or at the close for a run whose party
+            /// went without one).
+            bool EndWritten = false;
+            /// Since when no member of this all-bot run is the party's tank
+            /// (`BotLfgMgr::IsPartyTank`, dead or alive); 0 while one is.
+            uint32 TanklessSinceMs = 0;
+            /// The run's start line is once-only.
+            bool StartLogged = false;
+            /// When the phase began (the tick the finished state was first seen).
+            uint32 EndingMs = 0;
+            /// The finder departure (and the return home) has been started for every
+            /// member: the run has nothing left to do but close and write its summary.
+            bool Departed = false;
+            /// *Why* the ending phase started, in its own words - carried into the run's
+            /// summary and into the finder departure's reason. A full clear (the run's
+            /// own decision) and the finder's own completion (the
+            /// fallback, and the bound below) are different facts and the record has to
+            /// say which one happened.
+            std::string EndingReason;
+            /// When the *finder's* own completion signal was first seen: the final
+            /// encounter's killing blow flips every member to `FINISHED_DUNGEON`. It is
+            /// no longer the trigger - a run whose final encounter died first keeps
+            /// clearing - but it is the clock for `Bot.Dungeon.CompletionGraceSeconds`,
+            /// the bound on a full clear that never comes.
+            uint32 FinderFinishedMs = 0;
+            /// The "keeps advancing" line is once per run.
+            bool FinderFinishedLogged = false;
+        };
+        EndState End;
+
+        /// The guide walk's cursor, clocks and caches (BotDungeonMgrGuideWalk.cpp).
+        struct WalkState
+        {
+            /// The route anchor the last `lead.drive result=advancing` row named.
+            std::string DriveAnchorLogged;
+            std::set<std::pair<uint32, uint32>> GuidePathKeptLogged;   // (order, waypoint) kept from a `passed` skip, logged once
+
+            bool GuideResolved = false;
+            /// The `step_order` the party is working on.
+            uint32 GuideOrder = 0;
+            /// How many of the instance's bosses were DONE when `SeedGuideFromBosses` last ran (UINT32_MAX = never).
+            uint32 GuideSeedDone = UINT32_MAX;
+            /// The order whose tactic lines have already been handed out.
+            uint32 GuideTippedOrder = UINT32_MAX;
+            /// The order a "walking to the guide point" line has already named, and
+            /// when - so a long walk is stated on a transition and then periodically.
+            uint32 GuideMoveLogOrder = UINT32_MAX;
+            uint32 GuideMoveLogMs = 0;
+            /// When the party first stood at the current step's point, for the steps
+            /// whose outcome the run cannot observe (an event, a talk, a click): the
+            /// step is given up on after `GUIDE_STEP_ARRIVE_HOLD_MS` so the run keeps
+            /// moving instead of holding at a door for ever.
+            uint32 GuideInPlaceMs = 0;
+            /// Creature entries the run has killed, so a `kill` step the guide names
+            /// is recognised as done.
+            std::set<uint32> GuideKilled;
+            /// The order the three give-up clocks below belong to; they reset when
+            /// the run starts acting on a new one. `GuideStepMs` is when the run
+            /// began acting on the order's step, `GuideProgressMs` when the walk to
+            /// its point last got closer, and `GuideBestDistance` how close the party
+            /// has got (0 = not measured yet). They are the bounded give-ups of
+            /// A point the party cannot get any closer to, and a
+            /// row with no point at all (a target-only `kill`), are both given up on
+            /// after `Bot.Dungeon.GuideWalkTimeoutSeconds` - no guide row may hold
+            /// the run for ever.
+            uint32 GuideClockOrder = UINT32_MAX;
+            uint32 GuideStepMs = 0;
+            uint32 GuideProgressMs = 0;
+            float GuideBestDistance = 0.0f;
+            /// The guide walk's progress measures (BotTravelMgr::ReadWalkProgress: the 3D distance, the navmesh
+            /// path left while the puller is off the point's floor); `GuideBestDistance` 0 restarts them.
+            BotWalkGauge GuideGauge;
+            /// The current step's point height (GuideStepZ): the floor sBotGuideMgr->ResolveCoordinate resolves
+            /// at the step's point on the instance map, re-read every BOT_DUNGEON_GUIDE_Z_MS. One entry per row
+            /// walked to (a step, or one of its `path` waypoints): the height, whether it is a floor to judge arrival on,
+            /// the floor rule that chose it, and the height the last `Guide.step.point_z` row said (`Logged`).
+            struct GuideZEntry
+            {
+                uint32 Ms = 0;
+                float Z = 0.0f;
+                bool HasZ = false;
+                char const* Rule = "none";
+                bool Logged = false;
+                float LoggedZ = 0.0f;
+            };
+            mutable std::map<BotGuideStep const*, GuideZEntry> GuideZCache;
+            /// A kill order whose named creature has no live spawn within `Bot.Dungeon.PullRange` of the guide's point
+            /// is walked to and searched from its nearest live spawn (`SpawnAnchoredStep`): the order's row with
+            /// that spawn's position, and the order and spawn it was made for (a stable address for the walk's caches).
+            std::shared_ptr<BotGuideStep> KillAnchor;
+            uint32 KillAnchorOrder = UINT32_MAX;
+            ObjectGuid::LowType KillAnchorSpawn = 0;
+            float KillAnchorZ = 0.0f;   // the anchored spawn's height: the anchor row's point is on its floor
+            /// The `path` waypoint cursor of the step order `GuidePathOrder` (UINT32_MAX = none): the index of
+            /// the next waypoint to walk, and when it became the one walked to. `GuideMoveTarget` is the row the walk's
+            /// point move was issued for (a waypoint change re-issues it within one order).
+            uint32 GuidePathOrder = UINT32_MAX;
+            uint32 GuidePathIdx = 0;
+            uint32 GuidePathMs = 0;
+            uint32 GuidePathTickMs = 0;      // the last walk tick that moved the cursor (a gap restarts the measures)
+            BotGuideStep const* GuideMoveTarget = nullptr;
+            /// The guide rows (bot_guide_step.id) whose `|only if` the party fails (heroic tips on a normal run,
+            /// and the reverse), evaluated once when the guide resolves: never acted on, never announced.
+            std::set<uint32> GuideOnlyFalse;
+            /// bot guid -> the last tactic line handed to it (inspectable state).
+            std::map<ObjectGuid, std::string> MemberTips;   // bot-state: owner Run
+        };
+        WalkState Walk;
+
+        /// The instance-route fallback (BotDungeonMgrGuideWalk.cpp).
+        struct RouteState
+        {
+            // --- the instance-route fallback --------------------
+            //
+            // When the compiled guide has no actionable order left (or the map has
+            // none at all) and `PickNextPack` finds nothing within
+            // `Bot.Dungeon.PullRange`, the run advances along the instance route
+            // instead of holding where it stands. The route is the authored
+            // `bot_instance_route` rows of this map (a cursor) plus, where they run
+            // out, the map-wide nearest live attackable spawn anchor.
+            /// The ordinal of the first `bot_instance_route` row not yet consumed.
+            uint32 RouteOrder = 0;
+            /// The anchor the walk is currently on: a table row's ordinal, or a
+            /// spawn's guid low word (`RouteKeyIsRow` says which). The clocks below
+            /// belong to it and reset when it changes.
+            ObjectGuid::LowType RouteKey = 0;
+            bool RouteKeyIsRow = false;
+            bool RouteKeySet = false;
+            uint32 RouteProgressMs = 0;
+            /// A NULL world_z anchor's floor (BotGuideMgr::NearestFloorAt) and when it was read (0 = not yet).
+            float RouteFloorZ = 0.0f;
+            uint32 RouteFloorMs = 0;
+            /// The best of the route walk's progress measure in use (BotTravelMgr::WalkBestInUse; 0 = not measured, which
+            /// restarts RouteGauge), never a flat 2D distance.
+            float RouteBestDistance = 0.0f;
+            BotWalkGauge RouteGauge;
+            /// The last AdvanceRoute walk tick: a tick ROUTED_WALK_GAP_MS after it (a fight, a hold) restarts the measures.
+            uint32 RouteTickMs = 0;
+            /// When the walk to the current anchor last re-stated itself, so a long
+            /// walk is neither silent nor one line per tick.
+            uint32 RouteMoveLogMs = 0;
+            /// The anchor key the last point move was issued for (the walk is
+            /// re-issued only when this anchor changes, exactly as
+            /// `WalkToGuideStep` keys its `samePath` on the step's own order - a
+            /// point motion the destack sweep installed is not ours to keep).
+            ObjectGuid::LowType RouteMoveKey = 0;
+            bool RouteMoveKeySet = false;
+            /// The spawn anchors this run has given up on (unreachable), so the
+            /// nearest-live pick does not choose the same one for ever.
+            std::set<ObjectGuid::LowType> RouteSkippedSpawns;   // bot-state: owner Run
+        };
+        RouteState Route;
     };
 
     /// The party's tank in `bot`'s run: the finder's role for this run, else the
@@ -1492,7 +1578,7 @@ private:
     /// A creature that walks a waypoint path (its own, or its formation leader's) counts as reachable only
     /// when the puller's path reaches every node of that path: the pull opens combat at any distance the tick it picks,
     /// so a reach test of where a patrol stands at that instant says nothing about where it walks next. True for a
-    /// creature that walks no path. The verdict is kept per path id in `run.PatrolReachCache`.
+    /// creature that walks no path. The verdict is kept per path id in `run.Pick.PatrolReachCache`.
     bool PatrolReachable(Player* bot, Run& run, Creature* creature) const;
 
     /// The pack members the pull commits to that the puller cannot reach (`PickNextPack`'s reach test, and
@@ -1509,7 +1595,7 @@ private:
     /// answer, so a map with no guide is asked about once and then keeps the
     /// proximity pack finder.
     void ResolveGuide(Player* bot, Run& run);
-    /// Moves `run.GuideOrder` up to the highest kill order whose boss is DONE with every earlier boss order DONE
+    /// Moves `run.Walk.GuideOrder` up to the highest kill order whose boss is DONE with every earlier boss order DONE
     /// too, so a party entering an instance whose first bosses are done (a staged clear, a lock) does not walk back
     /// to the trash steps before them. Runs when the instance's DONE-boss count changes.
     void SeedGuideFromBosses(Player* bot, Run& run);
@@ -1517,7 +1603,7 @@ private:
     void ApplyStagedGuideStart(Player* bot, Run& run);
 
     /// The step the guide says the party is on: the first step at or after
-    /// `run.GuideOrder` that the run can *act on* - a row with a world
+    /// `run.Walk.GuideOrder` that the run can *act on* - a row with a world
     /// coordinate, or a `kill` row. The guide's own quest interactions
     /// (`talk`/`accept`/`turnin`) and its tactic lines (`tip`) are not steps of
     /// the march and are never returned, whatever else they carry: a `talk` row
@@ -1538,7 +1624,7 @@ private:
     struct GateTarget
     {
         DungeonGate Gate;
-        Run::GateSpawn Spawn;
+        Run::GateState::GateSpawn Spawn;
         bool Arrived = false;
     };
     bool GateEval(Player* bot, Run& run, BotGuideStep const& step, uint32 now, GateTarget& out);
@@ -1614,7 +1700,7 @@ private:
     /// members holding the role it is addressed to - the line is logged *as that
     /// bot*, with the mechanic the framework implements for it named when there
     /// is one (a front arc, a spread, a ground effect) - and kept in
-    /// `run.MemberTips` so the run's state says what each role was told. With
+    /// `run.Walk.MemberTips` so the run's state says what each role was told. With
     /// `Bot.Dungeon.GuideChat` on, the step's own guide line is said to the party
     /// by \a voice (the puller, i.e. the tank) and each tactic line by the first
     /// member holding its role, so a human in the group is guided through the
@@ -1691,7 +1777,7 @@ private:
     /// the gate's business). False when \a anchor is not fightable at all.
     bool CollectPackAround(Player* bot, Creature* anchor, std::vector<ObjectGuid>& outPack) const;
 
-    /// Advance `run.GuideOrder` to the next order that carries a row the run can
+    /// Advance `run.Walk.GuideOrder` to the next order that carries a row the run can
     /// act on (a point to walk to, or a `kill`), say so, and name the rows of the
     /// orders the cursor steps over that the run can never satisfy (the guide's
     /// own `talk`/`accept`/`turnin` interactions - it does not take the guide's
@@ -1914,7 +2000,7 @@ private:
     /// (`PartyGathered` \a walk) and stands the anchor while it holds. `PartyHoldHolds` asks it for the walk and the
     /// pull; it is also asked before the anchor starts a `use` link's hop (`TryNavLinkCross`, "use_link").
     /// \a clock is the hold's own (`Run::WalkGather` / `PullGather` / `LinkGather`).
-    PartyHoldDecision GatherHold(Player* bot, Run& run, Run::GatherClock& clock, uint32 now, bool beforeWalk, char const* holdName,
+    PartyHoldDecision GatherHold(Player* bot, Run& run, Run::GatherState::GatherClock& clock, uint32 now, bool beforeWalk, char const* holdName,
         bool movementOverridden);
 
     /// The human leash's own hold: the throttled call, the

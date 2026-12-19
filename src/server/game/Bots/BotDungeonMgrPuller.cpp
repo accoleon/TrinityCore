@@ -42,12 +42,12 @@ namespace
 
 bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movementOverridden)
 {
-    if (run.ChainGathering && (!bot->IsAlive() || run.Wipe || run.Ending || run.Pack.empty()))
+    if (run.Chain.ChainGathering && (!bot->IsAlive() || run.Wipe || run.Ending || run.Pack.empty()))
         ChainEnd(bot, run, now, !bot->IsAlive() ? "tank_dead" : run.Wipe ? "wipe" : run.Ending ? "ending" : "pack_gone");
 
     if (!bot->IsAlive())
     {
-        run.PackLastTickMs = 0;
+        run.Pull.PackLastTickMs = 0;
         return false;
     }
 
@@ -63,7 +63,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
     {
         // The wipe's duration is not time the party spent not
         // fighting the pack; the close-in clock restarts its tick stamp on return.
-        run.PackLastTickMs = 0;
+        run.Pull.PackLastTickMs = 0;
         return false;
     }
 
@@ -82,7 +82,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
                 if (!creature || creature->IsControlledByPlayer())
                     continue;
                 any = true;
-                if (!run.EngagedSeen.insert(creature->GetGUID()).second)
+                if (!run.Pull.EngagedSeen.insert(creature->GetGUID()).second)
                     continue;
                 RunRow("pull", "engaged", bot, run.Group, run.InstanceId).UInt("entry", creature->GetEntry())
                     .Str("name", creature->GetName()).UInt("spawn_id", uint32(creature->GetSpawnId()))
@@ -92,17 +92,17 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
             }
         }
         if (!any)
-            run.EngagedSeen.clear();
+            run.Pull.EngagedSeen.clear();
     }
 
     // The trash still alive round a guide order's boss as its encounter goes in progress, once per order.
     if (run.Guided && run.Guide)
         if (BotGuideStep const* const killStep = CurrentGuideStep(run))
-            if (killStep->Action == BotGuideAction::Kill && run.BossPullTrashOrder != killStep->Order)
+            if (killStep->Action == BotGuideAction::Kill && run.Pull.BossPullTrashOrder != killStep->Order)
             {
                 if (KillStepBossState(bot, run, *killStep) == uint32(IN_PROGRESS))
                 {
-                    run.BossPullTrashOrder = killStep->Order;
+                    run.Pull.BossPullTrashOrder = killStep->Order;
                     bool const point = killStep->HasWorldCoordinate && killStep->InstanceMap == run.MapId;
                     LogBossPullTrash(bot, run, *killStep, point ? killStep->WorldX : bot->GetPositionX(),
                         point ? killStep->WorldY : bot->GetPositionY(), bot->GetPositionZ());
@@ -110,12 +110,12 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
             }
 
     // The next boss of the guide, for the members' cooldown reserve (`NextBossOf`).
-    if (run.Guided && run.Guide && (!run.NextBossRefreshMs || getMSTimeDiff(run.NextBossRefreshMs, now) >= BOT_DUNGEON_NEXT_BOSS_REFRESH_MS))
+    if (run.Guided && run.Guide && (!run.Pull.NextBossRefreshMs || getMSTimeDiff(run.Pull.NextBossRefreshMs, now) >= BOT_DUNGEON_NEXT_BOSS_REFRESH_MS))
     {
-        run.NextBossRefreshMs = now ? now : 1;
-        run.NextBossKnown = false;
-        run.NextBossHasPoint = false;
-        run.NextBossEntry = 0;
+        run.Pull.NextBossRefreshMs = now ? now : 1;
+        run.Pull.NextBossKnown = false;
+        run.Pull.NextBossHasPoint = false;
+        run.Pull.NextBossEntry = 0;
         if (BotGuideStep const* const current = CurrentGuideStep(run))
             for (BotGuideStep const& step : run.Guide->Steps)
             {
@@ -124,19 +124,19 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
                 uint32 const state = KillStepBossState(bot, run, step);
                 if (state == uint32(TO_BE_DECIDED) || state == uint32(DONE))
                     continue;
-                run.NextBossKnown = true;
-                run.NextBossEntry = step.NpcId;
+                run.Pull.NextBossKnown = true;
+                run.Pull.NextBossEntry = step.NpcId;
                 if (Creature const* const live = bot->FindNearestCreature(step.NpcId, BOT_DUNGEON_NEXT_BOSS_SEARCH_YD))
                 {
-                    run.NextBossHasPoint = true;
-                    run.NextBossX = live->GetPositionX();
-                    run.NextBossY = live->GetPositionY();
+                    run.Pull.NextBossHasPoint = true;
+                    run.Pull.NextBossX = live->GetPositionX();
+                    run.Pull.NextBossY = live->GetPositionY();
                 }
                 else if (step.HasWorldCoordinate && step.InstanceMap == run.MapId)
                 {
-                    run.NextBossHasPoint = true;
-                    run.NextBossX = step.WorldX;
-                    run.NextBossY = step.WorldY;
+                    run.Pull.NextBossHasPoint = true;
+                    run.Pull.NextBossX = step.WorldX;
+                    run.Pull.NextBossY = step.WorldY;
                 }
                 break;
             }
@@ -165,11 +165,11 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
         // what stands on its way - the time those pulls take must not read as a
         // point the party cannot get closer to.
         if (run.Guided)
-            run.GuideProgressMs = now;
+            run.Walk.GuideProgressMs = now;
 
-        // A pack is being fought or looted. `run.PackClearedLogged` says the
+        // A pack is being fought or looted. `run.Pull.PackClearedLogged` says the
         // loot window is on: the puller holds where it is.
-        if (run.PackClearedLogged)
+        if (run.Pull.PackClearedLogged)
             return false;
 
         bool const anyAlive = std::any_of(run.PackAlive.begin(), run.PackAlive.end(),
@@ -179,14 +179,14 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
 
         // After a wipe regroup the committed pack is re-opened, not picked: the healers' hold runs here first, once
         // (it ends at once when a member is in combat). The hold is not time the party spent not fighting the pack.
-        if (run.HealerHoldReopen)
+        if (run.Prep.HealerHoldReopen)
         {
             if (HealerReadyHolds(bot, run, now, movementOverridden))
             {
-                run.PackLastTickMs = 0;
+                run.Pull.PackLastTickMs = 0;
                 return false;
             }
-            run.HealerHoldReopen = false;
+            run.Prep.HealerHoldReopen = false;
         }
 
         // Every member left standing is one the puller dropped as unreachable and never engaged
@@ -204,38 +204,38 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
             }();
             BotEvent row = RunRow("pull", "pull", bot, run.Group, run.InstanceId);
             row.Str("result", "gave_up").UInt("pull_n", run.Pulls).Str("reason", "unreachable")
-                .Real("seconds", (now - run.PackStartedMs) / 1000.0);
+                .Real("seconds", (now - run.Pull.PackStartedMs) / 1000.0);
             if (left)
                 row.UInt("entry", left->GetEntry()).Str("name", left->GetName()).Real("distance", bot->GetDistance(left));
             row.Emit();
 
             for (auto const& [guid, alive] : run.PackAlive)
-                if (alive && run.PullSkip.insert(guid).second)
+                if (alive && run.Pick.PullSkip.insert(guid).second)
                     if (Creature const* const member = ObjectAccessor::GetCreature(*bot, guid))
                         RunRow("pull", "skip", bot, run.Group, run.InstanceId).UInt("entry", member->GetEntry())
-                            .Str("name", member->GetName()).UInt("guide_step", run.GuideClockOrder)
+                            .Str("name", member->GetName()).UInt("guide_step", run.Walk.GuideClockOrder)
                             .Str("reason", "unreachable").Emit();
 
             run.Pack.clear();
             run.PackAlive.clear();
-            run.PackHealth.clear();
-            run.PackClearedLogged = false;
-            run.PackClearedMs = 0;
-            run.PackStartedMs = 0;
-            run.PackIdleMs = 0;
-            run.PackLastTickMs = 0;
-            run.PackEngaged = false;
-            run.PackWalkClear = false;
+            run.Pull.PackHealth.clear();
+            run.Pull.PackClearedLogged = false;
+            run.Pull.PackClearedMs = 0;
+            run.Pull.PackStartedMs = 0;
+            run.Pull.PackIdleMs = 0;
+            run.Pull.PackLastTickMs = 0;
+            run.Pull.PackEngaged = false;
+            run.Pull.PackWalkClear = false;
             return false;
         }
 
         // A chained pull is gathered before the close-in watchdog and the re-open below own the tank: the gather walks
         // it to each chain creature and back to the stop point, and is bounded by itself.
-        if (run.ChainGathering)
+        if (run.Chain.ChainGathering)
         {
             ChainGatherStep(bot, run, now, movementOverridden);
-            run.PackIdleMs = 0;
-            run.PackLastTickMs = now;
+            run.Pull.PackIdleMs = 0;
+            run.Pull.PackLastTickMs = now;
             return false;
         }
 
@@ -263,23 +263,23 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
             {
                 Creature* const nearest = NearestAlivePackMember(bot, run);
                 RunRow("pull", "pull", bot, run.Group, run.InstanceId).Str("result", "gave_up").Str("why", "engaged_elsewhere")
-                    .UInt("pull_n", run.Pulls).Real("seconds", (now - run.PackStartedMs) / 1000.0)
+                    .UInt("pull_n", run.Pulls).Real("seconds", (now - run.Pull.PackStartedMs) / 1000.0)
                     .UInt("engaged", live.Engaged).UInt("entry", nearest ? nearest->GetEntry() : 0)
                     .Str("name", nearest ? nearest->GetName() : std::string())
                     .Real("distance", nearest ? bot->GetDistance(nearest) : 0.0f).Emit();
 
                 run.Pack.clear();
                 run.PackAlive.clear();
-                run.PackClearedLogged = false;
-                run.PackClearedMs = 0;
-                run.PackStartedMs = 0;
-                run.PackHealth.clear();
-                run.PackIdleMs = 0;
-                run.PackLastTickMs = 0;
-                run.PackEngaged = false;
-                run.PackWalkClear = false;
-                run.PackRanged = false;
-                run.RangedPullWalking = false;
+                run.Pull.PackClearedLogged = false;
+                run.Pull.PackClearedMs = 0;
+                run.Pull.PackStartedMs = 0;
+                run.Pull.PackHealth.clear();
+                run.Pull.PackIdleMs = 0;
+                run.Pull.PackLastTickMs = 0;
+                run.Pull.PackEngaged = false;
+                run.Pull.PackWalkClear = false;
+                run.Pull.PackRanged = false;
+                run.Pick.RangedPullWalking = false;
                 return false;
             }
         }
@@ -294,10 +294,10 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
         // while the party assist keeps the puller on a live creature outside the
         // pack (it is fighting, just not this pack), and while the party shelters from an instance hazard (it comes
         // back to the pack when the hazard has passed).
-        if (timeoutMs && run.PackStartedMs)
+        if (timeoutMs && run.Pull.PackStartedMs)
         {
-            uint32 const dt = run.PackLastTickMs ? now - run.PackLastTickMs : 0;
-            run.PackLastTickMs = now;
+            uint32 const dt = run.Pull.PackLastTickMs ? now - run.Pull.PackLastTickMs : 0;
+            run.Pull.PackLastTickMs = now;
 
             // Progress on the pack: a member's health lower than at the previous
             // tick, or a member that died since (`PackAlive` flipped, or it no
@@ -306,8 +306,8 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
             bool engaged = false;
             for (ObjectGuid const& guid : run.Pack)
             {
-                auto const prevIt = run.PackHealth.find(guid);
-                uint64 const prev = prevIt != run.PackHealth.end() ? prevIt->second : 0;
+                auto const prevIt = run.Pull.PackHealth.find(guid);
+                uint64 const prev = prevIt != run.Pull.PackHealth.end() ? prevIt->second : 0;
                 Creature* const member = ObjectAccessor::GetCreature(*bot, guid);
                 if (member)
                 {
@@ -316,7 +316,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
                     uint64 const hp = member->IsAlive() ? member->GetHealth() : 0;
                     if (hp < prev && member->IsInCombat())
                         engaged = true;
-                    run.PackHealth[guid] = hp;
+                    run.Pull.PackHealth[guid] = hp;
                 }
                 else
                 {
@@ -324,7 +324,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
                     if (prev > 0 && aliveIt != run.PackAlive.end() && !aliveIt->second)
                     {
                         engaged = true;
-                        run.PackHealth[guid] = 0;
+                        run.Pull.PackHealth[guid] = 0;
                     }
                 }
             }
@@ -335,56 +335,56 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
 
             if (engaged)
             {
-                run.PackEngaged = true;
-                run.PackIdleMs = 0;
+                run.Pull.PackEngaged = true;
+                run.Pull.PackIdleMs = 0;
             }
-            else if (!elsewhere && !run.ShelterSeek)
-                run.PackIdleMs += dt;
+            else if (!elsewhere && !run.Shelter.ShelterSeek)
+                run.Pull.PackIdleMs += dt;
 
-            if (run.PackIdleMs >= timeoutMs)
+            if (run.Pull.PackIdleMs >= timeoutMs)
             {
                 Creature* const nearest = NearestAlivePackMember(bot, run);
-                char const* const reason = !nearest ? "gone" : run.PackEngaged ? "disengaged" : "never_engaged";
+                char const* const reason = !nearest ? "gone" : run.Pull.PackEngaged ? "disengaged" : "never_engaged";
 
                 BotEvent row = RunRow("pull", "pull", bot, run.Group, run.InstanceId);
                 row.Str("result", "gave_up").UInt("pull_n", run.Pulls).Str("reason", reason)
-                    .Real("seconds", (now - run.PackStartedMs) / 1000.0);
+                    .Real("seconds", (now - run.Pull.PackStartedMs) / 1000.0);
                 if (nearest)
                     row.UInt("entry", nearest->GetEntry()).Str("name", nearest->GetName()).Real("distance", bot->GetDistance(nearest));
                 row.Emit();
 
-                if (run.PackRanged)
+                if (run.Pull.PackRanged)
                     for (ObjectGuid const& guid : run.Pack)
                         if (Creature const* const member = ObjectAccessor::GetCreature(*bot, guid); member && member->IsAlive())
                             TC_LOG_INFO("bots", "Bot '{}' ranged pull given up ({}, {:.1f} s): {} '{}' spawn {} at ({:.1f}, {:.1f}, {:.1f})",
-                                bot->GetName(), reason, (now - run.PackStartedMs) / 1000.0, member->GetEntry(), member->GetName(),
+                                bot->GetName(), reason, (now - run.Pull.PackStartedMs) / 1000.0, member->GetEntry(), member->GetName(),
                                 member->GetSpawnId(), member->GetPositionX(), member->GetPositionY(), member->GetPositionZ());
 
                 // A walk-clear pack given up on is not picked
                 // again for this guide step, once per creature.
-                if (run.PackWalkClear)
+                if (run.Pull.PackWalkClear)
                     for (ObjectGuid const& guid : run.Pack)
                     {
-                        if (!run.PullSkip.insert(guid).second)
+                        if (!run.Pick.PullSkip.insert(guid).second)
                             continue;
                         if (Creature const* const member = ObjectAccessor::GetCreature(*bot, guid))
                             RunRow("pull", "skip", bot, run.Group, run.InstanceId).UInt("entry", member->GetEntry())
-                                .Str("name", member->GetName()).UInt("guide_step", run.GuideClockOrder)
+                                .Str("name", member->GetName()).UInt("guide_step", run.Walk.GuideClockOrder)
                                 .Str("reason", reason).Emit();
                     }
 
                 run.Pack.clear();
                 run.PackAlive.clear();
-                run.PackHealth.clear();
-                run.PackClearedLogged = false;
-                run.PackClearedMs = 0;
-                run.PackStartedMs = 0;
-                run.PackIdleMs = 0;
-                run.PackLastTickMs = 0;
-                run.PackEngaged = false;
-                run.PackWalkClear = false;
-                run.PackRanged = false;
-                run.RangedPullWalking = false;
+                run.Pull.PackHealth.clear();
+                run.Pull.PackClearedLogged = false;
+                run.Pull.PackClearedMs = 0;
+                run.Pull.PackStartedMs = 0;
+                run.Pull.PackIdleMs = 0;
+                run.Pull.PackLastTickMs = 0;
+                run.Pull.PackEngaged = false;
+                run.Pull.PackWalkClear = false;
+                run.Pull.PackRanged = false;
+                run.Pick.RangedPullWalking = false;
                 return false;
             }
         }
@@ -400,9 +400,9 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
 
         // A ranged pull is fought where the party stands: the tank does not walk to its creature (the pack's idle
         // timeout above gives it up when it never comes).
-        if (run.PackRanged)
+        if (run.Pull.PackRanged)
         {
-            if (run.RangedPullWalking)
+            if (run.Pick.RangedPullWalking)
                 RangedPullWalkStep(bot, run);
             return false;
         }
@@ -441,7 +441,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
     if (ShelterSeeking(bot, run))
     {
         if (run.Guided)
-            run.GuideProgressMs = now;
+            run.Walk.GuideProgressMs = now;
         return false;
     }
 
@@ -452,24 +452,24 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
             for (uint32 const entry : killStep->NpcEntries())
             {
                 Creature* const boss = bot->FindNearestCreature(entry, BOT_DUNGEON_PREPULL_REACH_YD + 30.0f);
-                if (!boss || !IsEncounterBoss(boss) || boss->IsInCombat() || run.PrePullDone == boss->GetGUID()
+                if (!boss || !IsEncounterBoss(boss) || boss->IsInCombat() || run.Prep.PrePullDone == boss->GetGUID()
                     || bot->GetExactDist2d(boss) > AggroRadius(boss, bot) + BOT_DUNGEON_PREPULL_REACH_YD)
                     continue;
-                if (run.PrePullBoss != boss->GetGUID() || !run.PrePullEndMs)
+                if (run.Prep.PrePullBoss != boss->GetGUID() || !run.Prep.PrePullEndMs)
                 {
-                    run.PrePullWalkIn = killStep->HasWorldCoordinate;
-                    run.PrePullCentreX = killStep->HasWorldCoordinate ? killStep->WorldX : boss->GetPositionX();
-                    run.PrePullCentreY = killStep->HasWorldCoordinate ? killStep->WorldY : boss->GetPositionY();
-                    run.PrePullHoldX = bot->GetPositionX();
-                    run.PrePullHoldY = bot->GetPositionY();
-                    run.PrePullHoldZ = bot->GetPositionZ();
+                    run.Prep.PrePullWalkIn = killStep->HasWorldCoordinate;
+                    run.Prep.PrePullCentreX = killStep->HasWorldCoordinate ? killStep->WorldX : boss->GetPositionX();
+                    run.Prep.PrePullCentreY = killStep->HasWorldCoordinate ? killStep->WorldY : boss->GetPositionY();
+                    run.Prep.PrePullHoldX = bot->GetPositionX();
+                    run.Prep.PrePullHoldY = bot->GetPositionY();
+                    run.Prep.PrePullHoldZ = bot->GetPositionZ();
                 }
                 if (PrePullHolds(bot, run, boss, now, movementOverridden))
                 {
-                    run.GuideProgressMs = now;
+                    run.Walk.GuideProgressMs = now;
                     return false;
                 }
-                if (run.PrePullDone == boss->GetGUID() && !run.Wipe)
+                if (run.Prep.PrePullDone == boss->GetGUID() && !run.Wipe)
                     OpenOn(bot, boss, movementOverridden);
                 break;
             }
@@ -480,8 +480,8 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
     // Which pull path chose `target` (the pull row's `picker`): the guide's own
     // target, the guided walk's clear-the-way pick, or the proximity finder.
     char const* picker = "";
-    run.PackLinked = 0;
-    run.PackLinkedPuller = 0;
+    run.Pull.PackLinked = 0;
+    run.Pull.PackLinkedPuller = 0;
 
     // The density gate's own measurement, taken once per pull
     // decision. Both paths below (the guide's target and the proximity finder)
@@ -493,10 +493,10 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
     // the guided walk's density hold.
     auto const EmitPullHeld = [&](char const* why, char const* heldBy, float range)
     {
-        if (run.NoPackLogMs && getMSTimeDiff(run.NoPackLogMs, now) < BOT_DUNGEON_HOLD_RELOG_MS)
+        if (run.Pull.NoPackLogMs && getMSTimeDiff(run.Pull.NoPackLogMs, now) < BOT_DUNGEON_HOLD_RELOG_MS)
             return;
 
-        run.NoPackLogMs = now;
+        run.Pull.NoPackLogMs = now;
 
         // "no fightable creature in range" is no longer the
         // only way to hold. When the candidates were there and the *density
@@ -507,8 +507,8 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
         RunRow("pull", "pull", bot, run.Group, run.InstanceId).Str("result", "held")
             .Str("why", why).Str("picker", heldBy).Real("range", range)
             .UInt("engaged", density.Engaged).Real("puller_hp_pct", density.HealthPct)
-            .Json("refused", PullRefusalJson(run.PullRefused)).Emit();
-        run.PullRefused.clear();
+            .Json("refused", PullRefusalJson(run.Pick.PullRefused)).Emit();
+        run.Pick.PullRefused.clear();
     };
 
     // A boss pull waits while its room holds a pack the density gate refuses, for at most
@@ -516,25 +516,25 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
     auto const BossRoomHolds = [&]() -> bool
     {
         uint32 const holdMs = uint32(std::max(0, sBotConfig->Dungeon.PullTimeoutSeconds)) * 1000u;
-        if (!run.BossRoomHoldSinceMs)
+        if (!run.Pull.BossRoomHoldSinceMs)
         {
-            run.BossRoomHoldSinceMs = now ? now : 1;
-            run.BossRoomHoldGaveUp = false;
+            run.Pull.BossRoomHoldSinceMs = now ? now : 1;
+            run.Pull.BossRoomHoldGaveUp = false;
         }
 
-        if (!holdMs || getMSTimeDiff(run.BossRoomHoldSinceMs, now) >= holdMs)
+        if (!holdMs || getMSTimeDiff(run.Pull.BossRoomHoldSinceMs, now) >= holdMs)
         {
-            if (!run.BossRoomHoldGaveUp)
+            if (!run.Pull.BossRoomHoldGaveUp)
             {
-                run.BossRoomHoldGaveUp = true;
+                run.Pull.BossRoomHoldGaveUp = true;
                 RunRow("pull", "pull", bot, run.Group, run.InstanceId).Str("result", "held_gave_up").Str("why", "boss_room")
-                    .UInt("engaged", density.Engaged).Real("seconds", getMSTimeDiff(run.BossRoomHoldSinceMs, now) / 1000.0).Emit();
+                    .UInt("engaged", density.Engaged).Real("seconds", getMSTimeDiff(run.Pull.BossRoomHoldSinceMs, now) / 1000.0).Emit();
             }
             return false;
         }
 
         if (run.Guided)
-            run.GuideProgressMs = now;
+            run.Walk.GuideProgressMs = now;
         HoldAnchor(bot, movementOverridden);
         EmitPullHeld("density", "boss_room", 0.0f);
         return true;
@@ -554,7 +554,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
     // A party fighting is not stuck: the guide walk's progress clock runs from the end of the fight, so the trash
     // the walk clears on the way does not use up the step's walk timeout.
     if (run.Guided && density.Engaged)
-        run.GuideProgressMs = now;
+        run.Walk.GuideProgressMs = now;
 
     if (density.MaxEngaged && density.Engaged >= density.MaxEngaged)
     {
@@ -574,35 +574,35 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
         else
         {
             uint32 const holdMs = uint32(std::max(0, sBotConfig->Dungeon.PullTimeoutSeconds)) * 1000u;
-            if (!run.EngagedHoldSinceMs)
+            if (!run.Pull.EngagedHoldSinceMs)
             {
-                run.EngagedHoldSinceMs = now ? now : 1;
-                run.EngagedHoldGaveUp = false;
+                run.Pull.EngagedHoldSinceMs = now ? now : 1;
+                run.Pull.EngagedHoldGaveUp = false;
             }
 
-            if (!holdMs || getMSTimeDiff(run.EngagedHoldSinceMs, now) < holdMs)
+            if (!holdMs || getMSTimeDiff(run.Pull.EngagedHoldSinceMs, now) < holdMs)
             {
                 // The party is fighting, not stuck: the guide walk's progress
                 // clock is kept, as it is for a pack in hand.
                 if (run.Guided)
-                    run.GuideProgressMs = now;
+                    run.Walk.GuideProgressMs = now;
                 HoldAnchor(bot, movementOverridden);
                 EmitPullHeld("engaged", "engaged", pullRangeYards);
                 return false;
             }
 
-            if (!run.EngagedHoldGaveUp)
+            if (!run.Pull.EngagedHoldGaveUp)
             {
-                run.EngagedHoldGaveUp = true;
+                run.Pull.EngagedHoldGaveUp = true;
                 RunRow("pull", "pull", bot, run.Group, run.InstanceId).Str("result", "held_gave_up").Str("why", "engaged")
-                    .UInt("engaged", density.Engaged).Real("seconds", getMSTimeDiff(run.EngagedHoldSinceMs, now) / 1000.0).Emit();
+                    .UInt("engaged", density.Engaged).Real("seconds", getMSTimeDiff(run.Pull.EngagedHoldSinceMs, now) / 1000.0).Emit();
             }
         }
     }
     else
     {
-        run.EngagedHoldSinceMs = 0;
-        run.EngagedHoldGaveUp = false;
+        run.Pull.EngagedHoldSinceMs = 0;
+        run.Pull.EngagedHoldGaveUp = false;
     }
 
     // A guided run takes its next step - and then
@@ -625,17 +625,17 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
             // Entering an order starts its give-up clocks, and says the rows of
             // the order the run can never satisfy (the guide's own quest
             // interactions) once - skipped as done, named, not waited on.
-            if (run.GuideClockOrder != step->Order)
+            if (run.Walk.GuideClockOrder != step->Order)
             {
                 for (BotGuideStep const& row : run.Guide->Steps)
-                    if (row.Order == step->Order && IsUncompletableGuideStep(row) && !run.GuideOnlyFalse.count(row.StepId))
+                    if (row.Order == step->Order && IsUncompletableGuideStep(row) && !run.Walk.GuideOnlyFalse.count(row.StepId))
                         LogSkippedGuideRow(bot, run, row);
 
-                run.GuideClockOrder = step->Order;
-                run.PullSkip.clear();
-                run.GuideStepMs = now;
-                run.GuideProgressMs = now;
-                run.GuideBestDistance = 0.0f;
+                run.Walk.GuideClockOrder = step->Order;
+                run.Pick.PullSkip.clear();
+                run.Walk.GuideStepMs = now;
+                run.Walk.GuideProgressMs = now;
+                run.Walk.GuideBestDistance = 0.0f;
 
                 // The step's point height is resolved (and its Guide.step.point_z row written) when the run
                 // enters the order, also for a step already done on entry (a boss the walk-clear pulled earlier).
@@ -678,7 +678,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
             if (GuideStepDone(bot, run, *step, now, doneEncounter))
             {
                 auto doneRow = DungeonGuideRow("done", bot, run.Guide->Key, *step, run.Group, run.InstanceId);
-                doneRow.UInt("ms", run.GuideStepMs ? getMSTimeDiff(run.GuideStepMs, now) : 0);
+                doneRow.UInt("ms", run.Walk.GuideStepMs ? getMSTimeDiff(run.Walk.GuideStepMs, now) : 0);
                 // An order linked to an instance boss is done by that encounter reaching DONE.
                 if (doneEncounter)
                     doneRow.UInt("encounter", doneEncounter->ID).Str("encounter_name", doneEncounter->Name[LOCALE_enUS]).Str("by", "encounter");
@@ -714,15 +714,15 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
                 uint32 linkedBoss = 0;
                 if (GuideLinkedEncounter(bot, run, *step, linkedScript, linkedBoss) && linkedScript->GetBossState(linkedBoss) == IN_PROGRESS)
                 {
-                    run.GuideProgressMs = now;
-                    run.GuideStepMs = now;
+                    run.Walk.GuideProgressMs = now;
+                    run.Walk.GuideStepMs = now;
                 }
             }
 
-            if (walkTimeoutMs && run.GuideStepMs)
+            if (walkTimeoutMs && run.Walk.GuideStepMs)
             {
                 bool const noPoint = !step->HasWorldCoordinate || step->InstanceMap != run.MapId;
-                uint32 const idleSince = noPoint ? run.GuideStepMs : run.GuideProgressMs;
+                uint32 const idleSince = noPoint ? run.Walk.GuideStepMs : run.Walk.GuideProgressMs;
 
                 if (idleSince && now - idleSince >= walkTimeoutMs)
                 {
@@ -793,9 +793,9 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
                 // counted and the walk goes on as it did before the walk clear.
                 // Once the engaged hold's bound is spent (creatures
                 // fighting the party that nobody can reach), the walk goes on.
-                if (refusedOnTheWay && !run.EngagedHoldGaveUp)
+                if (refusedOnTheWay && !run.Pull.EngagedHoldGaveUp)
                 {
-                    run.GuideProgressMs = now;
+                    run.Walk.GuideProgressMs = now;
                     HoldAnchor(bot, movementOverridden);
                     EmitPullHeld("density", "walk_clear", walkClearRange);
                     return false;
@@ -806,7 +806,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
             // before the hazard; until then it holds where it stands.
             if (ShelterLeaveHolds(bot, run, now, nullptr))
             {
-                run.GuideProgressMs = now;
+                run.Walk.GuideProgressMs = now;
                 HoldAnchor(bot, movementOverridden);
                 return false;
             }
@@ -910,16 +910,16 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
             return true;
     }
 
-    run.WaitLogMs = 0;
-    run.NoPackLogMs = 0;
-    run.BossRoomHoldSinceMs = 0;
-    run.BossRoomHoldGaveUp = false;
+    run.Gather.WaitLogMs = 0;
+    run.Pull.NoPackLogMs = 0;
+    run.Pull.BossRoomHoldSinceMs = 0;
+    run.Pull.BossRoomHoldGaveUp = false;
 
     // On a shelter in the calm the tank opens a pack only when the walk to it and back ends before the hazard.
     if (std::string_view(picker) != "engaged" && ShelterLeaveHolds(bot, run, now, target))
     {
         if (run.Guided)
-            run.GuideProgressMs = now;
+            run.Walk.GuideProgressMs = now;
         HoldAnchor(bot, movementOverridden);
         return false;
     }
@@ -931,26 +931,26 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
         if (!PatrolGate(bot, run, density, target, pack, picker, now))
         {
             if (run.Guided)
-                run.GuideProgressMs = now;
+                run.Walk.GuideProgressMs = now;
             HoldAnchor(bot, movementOverridden);
             return false;
         }
     }
-    run.PatrolWaitRoamer = ObjectGuid::Empty;
-    run.PatrolWaitSinceMs = 0;
-    run.PatrolWaitEvalMs = 0;
-    run.PatrolWaitTotalSinceMs = 0;
-    run.PatrolWaitDone.clear();
-    run.PatrolInPack.clear();
+    run.Pick.PatrolWaitRoamer = ObjectGuid::Empty;
+    run.Pick.PatrolWaitSinceMs = 0;
+    run.Pick.PatrolWaitEvalMs = 0;
+    run.Pick.PatrolWaitTotalSinceMs = 0;
+    run.Pick.PatrolWaitDone.clear();
+    run.Pick.PatrolInPack.clear();
 
     // A boss pull opens after the pre-pull phase: the countdown, the members' openers timed to land at the pull.
     if (std::string_view(picker) != "engaged")
         if (Creature* const boss = target->ToCreature(); boss && IsEncounterBoss(boss) && !boss->IsInCombat()
-            && ((run.PrePullBoss == boss->GetGUID() && run.PrePullEndMs) || !(run.PrePullWalkIn = false))
+            && ((run.Prep.PrePullBoss == boss->GetGUID() && run.Prep.PrePullEndMs) || !(run.Prep.PrePullWalkIn = false))
             && PrePullHolds(bot, run, boss, now, movementOverridden))
         {
             if (run.Guided)
-                run.GuideProgressMs = now;
+                run.Walk.GuideProgressMs = now;
             return false;
         }
 
@@ -961,7 +961,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
 
     // A pack of a chained pull the guide names takes the chain's other creatures: the tank gathers them before the
     // party engages. Never while the party fights already, nor on a ranged pull.
-    if (std::string_view(picker) != "engaged" && run.RangedPullTarget != target->GetGUID())
+    if (std::string_view(picker) != "engaged" && run.Pick.RangedPullTarget != target->GetGUID())
     {
         bool fighting = false;
         if (Group* const group = bot->GetGroup())
@@ -976,22 +976,22 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
     ++run.Pulls;
     run.Pack = std::move(pack);
     run.PackAlive.clear();
-    run.PackHealth.clear();
+    run.Pull.PackHealth.clear();
     for (ObjectGuid const& guid : run.Pack)
     {
         run.PackAlive[guid] = true;
         Creature const* const seeded = ObjectAccessor::GetCreature(*bot, guid);
-        run.PackHealth[guid] = seeded && seeded->IsAlive() ? seeded->GetHealth() : 0;
+        run.Pull.PackHealth[guid] = seeded && seeded->IsAlive() ? seeded->GetHealth() : 0;
     }
-    run.PackClearedLogged = false;
-    run.PackClearedMs = 0;
-    run.PackStartedMs = now;
-    run.PackIdleMs = 0;
-    run.PackLastTickMs = now;
-    run.PackEngaged = false;
-    run.PackWalkClear = std::string_view(picker) == "walk_clear";
+    run.Pull.PackClearedLogged = false;
+    run.Pull.PackClearedMs = 0;
+    run.Pull.PackStartedMs = now;
+    run.Pull.PackIdleMs = 0;
+    run.Pull.PackLastTickMs = now;
+    run.Pull.PackEngaged = false;
+    run.Pull.PackWalkClear = std::string_view(picker) == "walk_clear";
     if (std::string_view(picker) == "guide")
-        run.PackLinked = run.PackLinkedPuller = uint32(run.Pack.size());
+        run.Pull.PackLinked = run.Pull.PackLinkedPuller = uint32(run.Pack.size());
 
     // The gather state at the moment the pull opens, and the committed pack by spawn id.
     float gatherWorstYd = 0.0f;
@@ -1021,57 +1021,57 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
             if (!IsRealPlayer(member) && sBotRotationMgr->IsPartyHealer(member) && !sBotRotationMgr->IsReadyForCombat(member))
                 ++healersNotReady;
         }
-    char const* const healerGate = partyInCombat ? "in_combat" : run.HealerHoldSpentPull + 1 == run.Pulls ? "gave_up" : "ready";
+    char const* const healerGate = partyInCombat ? "in_combat" : run.Prep.HealerHoldSpentPull + 1 == run.Pulls ? "gave_up" : "ready";
     // The boss pull after a countdown was announced when the countdown began.
-    if (run.PrePullDone != target->GetGUID())
+    if (run.Prep.PrePullDone != target->GetGUID())
         Announce(run, "Pull", bot->GetName() + " pulls the next pack", 2);
     RunRow("pull", "pull", bot, run.Group, run.InstanceId).Str("result", "pulling").Str("picker", picker).UInt("entry", target->GetEntry())
-        .Str("name", target->GetName()).UInt("pack", run.Pack.size()).UInt("linked", run.PackLinked)
-        .UInt("linked_puller_pool", run.PackLinkedPuller).UInt("pull_n", run.Pulls)
+        .Str("name", target->GetName()).UInt("pack", run.Pack.size()).UInt("linked", run.Pull.PackLinked)
+        .UInt("linked_puller_pool", run.Pull.PackLinkedPuller).UInt("pull_n", run.Pulls)
         .Real("target_x", target->GetPositionX()).Real("target_y", target->GetPositionY())
         .Real("target_yd", bot->GetDistance(target)).Real("tank_hp_pct", bot->GetHealthPct())
         .Real("gather_worst_yd", gatherWorstYd).Str("gather_worst", gatherWorstName).Bool("gather_all_sight", gatherAllSight)
         .UInt("gather_living", gatherLiving).Real("gather_radius", std::max(0.0f, sBotConfig->Dungeon.PartyGatherRadius))
-        .Bool("gather_timed_out", run.PullGather.TimedOut).Str("pack_spawns", packSpawns)
+        .Bool("gather_timed_out", run.Gather.PullGather.TimedOut).Str("pack_spawns", packSpawns)
         .Real("healer_mana_min", healerMana).Str("healer_mana_min_name", healerManaName)
         .Str("healer_gate", healerGate).UInt("healers_not_ready", healersNotReady)
-        .Json("refused", PullRefusalJson(run.PullRefused)).Emit();
-    run.PullRefused.clear();
+        .Json("refused", PullRefusalJson(run.Pick.PullRefused)).Emit();
+    run.Pick.PullRefused.clear();
 
-    run.AddsSeen.clear();
+    run.Pull.AddsSeen.clear();
     PickHoldSpot(bot, run, target);
-    if (run.ChainGathering && run.HoldSpotSet)
+    if (run.Chain.ChainGathering && run.Spot.HoldSpotSet)
     {
-        run.ChainStopX = run.HoldX;
-        run.ChainStopY = run.HoldY;
-        run.ChainStopZ = run.HoldZ;
+        run.Chain.ChainStopX = run.Spot.HoldX;
+        run.Chain.ChainStopY = run.Spot.HoldY;
+        run.Chain.ChainStopZ = run.Spot.HoldZ;
     }
 
     // A ranged pull: the tank's taunt brings the creature to where the party stands, and the tank does not walk to it.
-    run.PackRanged = run.RangedPullTarget == target->GetGUID();
-    run.RangedPullTarget = ObjectGuid::Empty;
-    if (run.PackRanged)
+    run.Pull.PackRanged = run.Pick.RangedPullTarget == target->GetGUID();
+    run.Pick.RangedPullTarget = ObjectGuid::Empty;
+    if (run.Pull.PackRanged)
     {
-        run.PackWalkClear = true;
-        run.RangedPullDone.insert(target->GetGUID());
+        run.Pull.PackWalkClear = true;
+        run.Pick.RangedPullDone.insert(target->GetGUID());
         if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
             BotTravelMgr::Dismount(bot);
-        if (run.RangedPullPointTarget == target->GetGUID())
+        if (run.Pick.RangedPullPointTarget == target->GetGUID())
         {
-            run.RangedPullPointTarget = ObjectGuid::Empty;
-            run.RangedPullWalking = true;
+            run.Pick.RangedPullPointTarget = ObjectGuid::Empty;
+            run.Pick.RangedPullWalking = true;
             TC_LOG_INFO("bots", "Bot '{}' ranged pull: {} '{}' spawn {} at ({:.1f}, {:.1f}, {:.1f}) out of sight, walking to the sight point ({:.1f}, {:.1f}, {:.1f}) {:.1f} yd away",
                 bot->GetName(), target->GetEntry(), target->GetName(), target->ToCreature() ? target->ToCreature()->GetSpawnId() : 0,
-                target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), run.RangedPullX, run.RangedPullY, run.RangedPullZ,
-                bot->GetExactDist(run.RangedPullX, run.RangedPullY, run.RangedPullZ));
+                target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), run.Pick.RangedPullX, run.Pick.RangedPullY, run.Pick.RangedPullZ,
+                bot->GetExactDist(run.Pick.RangedPullX, run.Pick.RangedPullY, run.Pick.RangedPullZ));
             RunRow("pull", "ranged_pull", bot, run.Group, run.InstanceId).Str("result", "walking")
                 .UInt("entry", target->GetEntry()).Str("name", target->GetName()).Real("target_yd", bot->GetExactDist(target))
-                .Real("x", run.RangedPullX).Real("y", run.RangedPullY).Real("z", run.RangedPullZ)
-                .Real("point_yd", bot->GetExactDist(run.RangedPullX, run.RangedPullY, run.RangedPullZ)).Emit();
+                .Real("x", run.Pick.RangedPullX).Real("y", run.Pick.RangedPullY).Real("z", run.Pick.RangedPullZ)
+                .Real("point_yd", bot->GetExactDist(run.Pick.RangedPullX, run.Pick.RangedPullY, run.Pick.RangedPullZ)).Emit();
             RangedPullWalkStep(bot, run);
             return false;
         }
-        run.RangedPullWalking = false;
+        run.Pick.RangedPullWalking = false;
         if (!RangedPullTaunt(bot, run, target))
             RangedPullGiveUp(bot, run, target, "taunt_failed");
         return false;

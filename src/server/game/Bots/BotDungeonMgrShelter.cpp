@@ -139,7 +139,7 @@ namespace
 
 bool BotDungeonMgr::ShelterSeeking(Player* bot, Run const& run) const
 {
-    if (!run.ShelterActive || !run.ShelterSeek)
+    if (!run.Shelter.ShelterActive || !run.Shelter.ShelterSeek)
         return false;
     BotShelterState state;
     return ReadShelterState(bot, state) && bot->GetAreaId() == state.areaId;
@@ -155,11 +155,11 @@ bool BotDungeonMgr::ShelterOwnsMovement(Player* bot) const
         return false;
     if (!entry || entry->Wipe || entry->Ending || entry->MapId != bot->GetMapId())
         return false;
-    if (entry->ShelterActive && entry->ShelterSeek)
+    if (entry->Shelter.ShelterActive && entry->Shelter.ShelterSeek)
     {
-        auto const it = entry->ShelterMembers.find(bot->GetGUID());
+        auto const it = entry->Shelter.ShelterMembers.find(bot->GetGUID());
         // A member with no reachable shelter keeps following the tank.
-        if (it != entry->ShelterMembers.end() && it->second.Index == -2)
+        if (it != entry->Shelter.ShelterMembers.end() && it->second.Index == -2)
             return false;
     }
     return ShelterSeeking(bot, *entry);
@@ -169,8 +169,8 @@ bool BotDungeonMgr::ShelterTankSpot(Player* tank, Run const& run, float& x, floa
 {
     if (!ShelterSeeking(tank, run))
         return false;
-    auto const it = run.ShelterMembers.find(tank->GetGUID());
-    if (it == run.ShelterMembers.end() || it->second.Index < 0)
+    auto const it = run.Shelter.ShelterMembers.find(tank->GetGUID());
+    if (it == run.Shelter.ShelterMembers.end() || it->second.Index < 0)
         return false;
     x = it->second.X;
     y = it->second.Y;
@@ -194,8 +194,8 @@ bool BotDungeonMgr::ShelterSpot(Player* member, Unit* target, float& x, float& y
     if (!ShelterSeeking(member, run))
         return false;
 
-    auto const it = run.ShelterMembers.find(member->GetGUID());
-    if (it == run.ShelterMembers.end() || it->second.Index < 0)
+    auto const it = run.Shelter.ShelterMembers.find(member->GetGUID());
+    if (it == run.Shelter.ShelterMembers.end() || it->second.Index < 0)
         return false;
 
     // A melee member fights a target that stands at least its melee range inside the shelter's rim, so the chase keeps
@@ -226,29 +226,29 @@ bool BotDungeonMgr::UpdateShelter(Player* bot, Run& run, uint32 now, bool moveme
     {
         // The hazard's cycle is over (or it has not started): only the member that sees the instance's answer ends
         // the phase, so a member on another map does not end it for the party.
-        if (run.ShelterActive && bot->GetMapId() == run.MapId && !run.Wipe)
+        if (run.Shelter.ShelterActive && bot->GetMapId() == run.MapId && !run.Wipe)
         {
             BotEvent ev("Dungeon", "shelter", "phase");
             ev.Bot(bot).By("bot");
             GroupJoinKey(ev, run.Group, run.InstanceId);
-            ev.Str("result", "off").UInt("cycle", run.ShelterSeekCycle).Emit();
-            run.ShelterActive = false;
-            run.ShelterSeek = false;
-            run.ShelterMembers.clear();
-            run.ShelterLastPhase = 0xFF;
+            ev.Str("result", "off").UInt("cycle", run.Shelter.ShelterSeekCycle).Emit();
+            run.Shelter.ShelterActive = false;
+            run.Shelter.ShelterSeek = false;
+            run.Shelter.ShelterMembers.clear();
+            run.Shelter.ShelterLastPhase = 0xFF;
         }
         return false;
     }
 
-    run.ShelterActive = true;
+    run.Shelter.ShelterActive = true;
     bool const inArea = bot->GetAreaId() == state.areaId;
 
     // The tank's lead: how long before the hazard the party starts for its shelter, from the tank's walk to the
     // nearest one, re-measured in the calm.
-    if (isTank && inArea && state.phase == BotShelterState::Phase::Calm && !run.ShelterSeek
-        && (!run.ShelterLeadEvalMs || getMSTimeDiff(run.ShelterLeadEvalMs, now) >= SHELTER_EVAL_MS))
+    if (isTank && inArea && state.phase == BotShelterState::Phase::Calm && !run.Shelter.ShelterSeek
+        && (!run.Shelter.ShelterLeadEvalMs || getMSTimeDiff(run.Shelter.ShelterLeadEvalMs, now) >= SHELTER_EVAL_MS))
     {
-        run.ShelterLeadEvalMs = now ? now : 1;
+        run.Shelter.ShelterLeadEvalMs = now ? now : 1;
         uint32 lead = SHELTER_MIN_LEAD_MS;
         if (ShelterAt(state, bot->GetPositionX(), bot->GetPositionY(), SHELTER_INSIDE_MARGIN_YD) < 0)
         {
@@ -256,10 +256,10 @@ bool BotDungeonMgr::UpdateShelter(Player* bot, Run& run, uint32 now, bool moveme
             if (NearestShelterByPath(bot, state, [](BotShelterEllipse const&) { return true; }, yd) >= 0)
                 lead = std::max(lead, ShelterWalkMs(bot, yd) + SHELTER_SLACK_MS);
         }
-        run.ShelterLeadMs = lead;
+        run.Shelter.ShelterLeadMs = lead;
     }
 
-    uint32 const lead = std::max(run.ShelterLeadMs, SHELTER_MIN_LEAD_MS);
+    uint32 const lead = std::max(run.Shelter.ShelterLeadMs, SHELTER_MIN_LEAD_MS);
     bool const seek = state.phase != BotShelterState::Phase::Calm || state.msUntilWind <= lead;
 
     auto const Row = [&](char const* type)
@@ -273,29 +273,29 @@ bool BotDungeonMgr::UpdateShelter(Player* bot, Run& run, uint32 now, bool moveme
     };
 
     // The run's phase: the seek starts for a cycle once and ends when that cycle's hazard has passed.
-    if (seek && (!run.ShelterSeek || run.ShelterSeekCycle != state.cycle))
+    if (seek && (!run.Shelter.ShelterSeek || run.Shelter.ShelterSeekCycle != state.cycle))
     {
-        run.ShelterSeek = true;
-        run.ShelterSeekCycle = state.cycle;
-        run.ShelterSeekSinceMs = now ? now : 1;
-        run.ShelterMembers.clear();
+        run.Shelter.ShelterSeek = true;
+        run.Shelter.ShelterSeekCycle = state.cycle;
+        run.Shelter.ShelterSeekSinceMs = now ? now : 1;
+        run.Shelter.ShelterMembers.clear();
         Row("phase").Str("result", "seek").UInt("lead_ms", lead).Emit();
     }
-    else if (!seek && run.ShelterSeek)
+    else if (!seek && run.Shelter.ShelterSeek)
     {
-        run.ShelterSeek = false;
-        run.ShelterMembers.clear();
-        run.ShelterGateEvalMs = 0;
-        Row("phase").Str("result", "calm").UInt("seek_ms", getMSTimeDiff(run.ShelterSeekSinceMs, now)).Emit();
+        run.Shelter.ShelterSeek = false;
+        run.Shelter.ShelterMembers.clear();
+        run.Shelter.ShelterGateEvalMs = 0;
+        Row("phase").Str("result", "calm").UInt("seek_ms", getMSTimeDiff(run.Shelter.ShelterSeekSinceMs, now)).Emit();
     }
-    if (run.ShelterLastPhase != uint32(state.phase))
+    if (run.Shelter.ShelterLastPhase != uint32(state.phase))
     {
-        run.ShelterLastPhase = uint32(state.phase);
-        if (state.phase == BotShelterState::Phase::Warning && !run.ShelterSeek)
+        run.Shelter.ShelterLastPhase = uint32(state.phase);
+        if (state.phase == BotShelterState::Phase::Warning && !run.Shelter.ShelterSeek)
             Row("phase").Str("result", "warning_unseen").Emit();
     }
 
-    if (!run.ShelterSeek || !bot->IsAlive())
+    if (!run.Shelter.ShelterSeek || !bot->IsAlive())
         return false;
 
     // A member outside the hazard's area is not moved by the shelter phase and follows as usual.
@@ -304,7 +304,7 @@ bool BotDungeonMgr::UpdateShelter(Player* bot, Run& run, uint32 now, bool moveme
 
     // This member's shelter for the seek: the one it stands on, else the tank's when the member gets there before the
     // hazard, else its own nearest by path.
-    Run::ShelterMember& member = run.ShelterMembers[bot->GetGUID()];
+    Run::ShelterState::ShelterMember& member = run.Shelter.ShelterMembers[bot->GetGUID()];
     if (member.Index == -1)
     {
         member.PickedMs = now ? now : 1;
@@ -313,8 +313,8 @@ bool BotDungeonMgr::UpdateShelter(Player* bot, Run& run, uint32 now, bool moveme
         member.Via = "inside";
         if (index < 0 && !isTank)
         {
-            auto const tankIt = run.ShelterMembers.find(run.Tank);
-            if (tankIt != run.ShelterMembers.end() && tankIt->second.Index >= 0)
+            auto const tankIt = run.Shelter.ShelterMembers.find(run.Tank);
+            if (tankIt != run.Shelter.ShelterMembers.end() && tankIt->second.Index >= 0)
             {
                 BotShelterEllipse const& e = state.shelters[tankIt->second.Index];
                 float const z = ShelterGroundZ(bot, e.X, e.Y, bot->GetPositionZ());
@@ -404,7 +404,7 @@ bool BotDungeonMgr::UpdateShelter(Player* bot, Run& run, uint32 now, bool moveme
                 : "not_arrived";
             row.Str("why", why).Int("nearest", nearest).Real("nearest_centre_yd", nearestYd)
                 .Real("spot_yd", member.Index >= 0 ? bot->GetExactDist2d(member.X, member.Y) : -1.0f)
-                .UInt("eta_ms", member.EtaMs).UInt("seek_ms", getMSTimeDiff(run.ShelterSeekSinceMs, now))
+                .UInt("eta_ms", member.EtaMs).UInt("seek_ms", getMSTimeDiff(run.Shelter.ShelterSeekSinceMs, now))
                 .UInt("picked_ms_ago", getMSTimeDiff(member.PickedMs, now));
         }
         row.Emit();
@@ -456,25 +456,25 @@ bool BotDungeonMgr::ShelterLeaveHolds(Player* bot, Run& run, uint32 now, Unit* p
     BotShelterState state;
     if (!ReadShelterState(bot, state) || bot->GetAreaId() != state.areaId)
         return false;
-    if (run.ShelterSeek)
+    if (run.Shelter.ShelterSeek)
         return true;
 
     int32 const current = ShelterAt(state, bot->GetPositionX(), bot->GetPositionY(), 0.0f);
     if (current < 0)
     {
-        run.ShelterGateLogged = -1;
+        run.Shelter.ShelterGateLogged = -1;
         return false;
     }
 
     bool const pull = pullTarget != nullptr;
     ObjectGuid const targetGuid = pull ? pullTarget->GetGUID() : ObjectGuid::Empty;
-    if (run.ShelterGateEvalMs && getMSTimeDiff(run.ShelterGateEvalMs, now) < SHELTER_EVAL_MS
-        && run.ShelterGatePull == pull && run.ShelterGateTarget == targetGuid)
-        return run.ShelterGateHold;
+    if (run.Shelter.ShelterGateEvalMs && getMSTimeDiff(run.Shelter.ShelterGateEvalMs, now) < SHELTER_EVAL_MS
+        && run.Shelter.ShelterGatePull == pull && run.Shelter.ShelterGateTarget == targetGuid)
+        return run.Shelter.ShelterGateHold;
 
-    run.ShelterGateEvalMs = now ? now : 1;
-    run.ShelterGatePull = pull;
-    run.ShelterGateTarget = targetGuid;
+    run.Shelter.ShelterGateEvalMs = now ? now : 1;
+    run.Shelter.ShelterGatePull = pull;
+    run.Shelter.ShelterGateTarget = targetGuid;
 
     uint32 const calmMs = state.periodMs > state.windMs + SHELTER_SLACK_MS ? state.periodMs - state.windMs - SHELTER_SLACK_MS : 0;
     uint32 const fromOrder = state.shelters[current].Order;
@@ -512,7 +512,7 @@ bool BotDungeonMgr::ShelterLeaveHolds(Player* bot, Run& run, uint32 now, Unit* p
         why = "wind_first";
     }
 
-    if (run.ShelterGateLogged != int32(hold) || (hold && getMSTimeDiff(run.ShelterGateLogMs, now) >= SHELTER_RELOG_MS))
+    if (run.Shelter.ShelterGateLogged != int32(hold) || (hold && getMSTimeDiff(run.Shelter.ShelterGateLogMs, now) >= SHELTER_RELOG_MS))
     {
         BotEvent ev("Dungeon", "shelter", "leave");
         ev.Bot(bot).By("bot");
@@ -525,10 +525,10 @@ bool BotDungeonMgr::ShelterLeaveHolds(Player* bot, Run& run, uint32 now, Unit* p
         if (pull)
             ev.UInt("entry", pullTarget->GetEntry()).Str("name", pullTarget->GetName());
         ev.Emit();
-        run.ShelterGateLogMs = now ? now : 1;
-        run.ShelterGateLogged = int32(hold);
+        run.Shelter.ShelterGateLogMs = now ? now : 1;
+        run.Shelter.ShelterGateLogged = int32(hold);
     }
 
-    run.ShelterGateHold = hold;
+    run.Shelter.ShelterGateHold = hold;
     return hold;
 }

@@ -800,7 +800,7 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
     if (chosen->UseType)
     {
         if (runRef && runRef->Tank == bot->GetGUID()
-            && GatherHold(bot, *runRef, runRef->LinkGather, now, /*beforeWalk=*/true, "use_link",
+            && GatherHold(bot, *runRef, runRef->Gather.LinkGather, now, /*beforeWalk=*/true, "use_link",
                 /*movementOverridden=*/false) == PartyHoldDecision::Hold)
         {
             probeMs = 0;
@@ -881,8 +881,8 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
     {
         if (runRef && runRef->Tank == bot->GetGUID())
         {
-            runRef->TankUseLinkId = chosen->Id;
-            runRef->TankUseLinkMs = now ? now : 1;
+            runRef->Nav.TankUseLinkId = chosen->Id;
+            runRef->Nav.TankUseLinkMs = now ? now : 1;
         }
     }
 

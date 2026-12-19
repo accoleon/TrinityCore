@@ -101,7 +101,7 @@ bool BotDungeonMgr::GateEval(Player* bot, Run& run, BotGuideStep const& step, ui
             gate = &g;
             break;
         }
-    if (!gate || run.GateGaveUp.count(gate->BossEntry))
+    if (!gate || run.Gates.GateGaveUp.count(gate->BossEntry))
         return false;
 
     Map* const map = bot->GetMap();
@@ -110,31 +110,31 @@ bool BotDungeonMgr::GateEval(Player* bot, Run& run, BotGuideStep const& step, ui
     int32 const have = WorldStateMgr::GetValue(int32(gate->WsId), map);
     if (have >= gate->WsValue)
     {
-        if (run.GateDoneLogged.insert(gate->BossEntry).second)
+        if (run.Gates.GateDoneLogged.insert(gate->BossEntry).second)
             RunRow("gate", "done", bot, run.Group, run.InstanceId).UInt("boss", gate->BossEntry).UInt("world_state", gate->WsId)
-                .Int("value", have).Int("needed", gate->WsValue).UInt("uses", run.GateUses)
-                .Real("s", run.GateStartMs ? getMSTimeDiff(run.GateStartMs, now) / 1000.0 : 0.0).Emit();
+                .Int("value", have).Int("needed", gate->WsValue).UInt("uses", run.Gates.GateUses)
+                .Real("s", run.Gates.GateStartMs ? getMSTimeDiff(run.Gates.GateStartMs, now) / 1000.0 : 0.0).Emit();
         return false;
     }
 
     auto giveUp = [&](char const* why)
     {
-        run.GateGaveUp.insert(gate->BossEntry);
+        run.Gates.GateGaveUp.insert(gate->BossEntry);
         RunRow("gate", "failed", bot, run.Group, run.InstanceId).UInt("boss", gate->BossEntry).UInt("world_state", gate->WsId)
-            .Int("value", have).Int("needed", gate->WsValue).UInt("uses", run.GateUses).Str("reason", why).Emit();
+            .Int("value", have).Int("needed", gate->WsValue).UInt("uses", run.Gates.GateUses).Str("reason", why).Emit();
         return false;
     };
 
-    if (!run.GateStartMs)
-        run.GateStartMs = now ? now : 1;
-    if (getMSTimeDiff(run.GateStartMs, now) > BOT_DUNGEON_GATE_MAX_MS)
+    if (!run.Gates.GateStartMs)
+        run.Gates.GateStartMs = now ? now : 1;
+    if (getMSTimeDiff(run.Gates.GateStartMs, now) > BOT_DUNGEON_GATE_MAX_MS)
         return giveUp("timeout");
 
-    if (run.GateBuiltBoss != gate->BossEntry)
+    if (run.Gates.GateBuiltBoss != gate->BossEntry)
     {
-        run.GateBuiltBoss = gate->BossEntry;
-        run.GateLastWs = have;
-        run.GateSpawns.clear();
+        run.Gates.GateBuiltBoss = gate->BossEntry;
+        run.Gates.GateLastWs = have;
+        run.Gates.GateSpawns.clear();
         for (uint32 i = 0; i < gate->Uses.size(); ++i)
         {
             GateUse const& use = gate->Uses[i];
@@ -142,24 +142,24 @@ bool BotDungeonMgr::GateEval(Player* bot, Run& run, BotGuideStep const& step, ui
             {
                 for (auto const& [spawnId, data] : sObjectMgr->GetAllCreatureData())
                     if (data.id == use.Entry && data.mapId == run.MapId)
-                        run.GateSpawns.push_back({ (uint64(2) << 56) | spawnId, 2, use.Entry, i, data.spawnPoint.GetPositionX(), data.spawnPoint.GetPositionY(), data.spawnPoint.GetPositionZ() });
+                        run.Gates.GateSpawns.push_back({ (uint64(2) << 56) | spawnId, 2, use.Entry, i, data.spawnPoint.GetPositionX(), data.spawnPoint.GetPositionY(), data.spawnPoint.GetPositionZ() });
             }
             else
             {
                 for (auto const& [spawnId, data] : sObjectMgr->GetAllGameObjectData())
                     if (data.id == use.Entry && data.mapId == run.MapId)
-                        run.GateSpawns.push_back({ (uint64(1) << 56) | spawnId, 1, use.Entry, i, data.spawnPoint.GetPositionX(), data.spawnPoint.GetPositionY(), data.spawnPoint.GetPositionZ() });
+                        run.Gates.GateSpawns.push_back({ (uint64(1) << 56) | spawnId, 1, use.Entry, i, data.spawnPoint.GetPositionX(), data.spawnPoint.GetPositionY(), data.spawnPoint.GetPositionZ() });
             }
         }
         RunRow("gate", "open", bot, run.Group, run.InstanceId).UInt("boss", gate->BossEntry).UInt("world_state", gate->WsId)
-            .Int("value", have).Int("needed", gate->WsValue).UInt("spawns", run.GateSpawns.size()).Emit();
+            .Int("value", have).Int("needed", gate->WsValue).UInt("spawns", run.Gates.GateSpawns.size()).Emit();
     }
 
-    Run::GateSpawn const* pick = nullptr;
+    Run::GateState::GateSpawn const* pick = nullptr;
     float best = 0.0f;
-    for (Run::GateSpawn const& sp : run.GateSpawns)
+    for (Run::GateState::GateSpawn const& sp : run.Gates.GateSpawns)
     {
-        if (run.GateUsed.count(sp.Key))
+        if (run.Gates.GateUsed.count(sp.Key))
             continue;
         if (sp.Type == 2)
         {
@@ -173,7 +173,7 @@ bool BotDungeonMgr::GateEval(Player* bot, Run& run, BotGuideStep const& step, ui
                     continue;
         }
         float const d = std::hypot(sp.X - bot->GetPositionX(), sp.Y - bot->GetPositionY());
-        if (sp.Key == run.GateCur) { pick = &sp; break; }
+        if (sp.Key == run.Gates.GateCur) { pick = &sp; break; }
         if (!pick || d < best) { pick = &sp; best = d; }
     }
     if (!pick)
@@ -188,34 +188,34 @@ bool BotDungeonMgr::GateEval(Player* bot, Run& run, BotGuideStep const& step, ui
         std::lock_guard<std::recursive_mutex> navLock(_navMutex);
         pyreWork = _navApproach.find(bot->GetGUID()) != _navApproach.end();
     }
-    if (pyreWork && run.GateCur == pick->Key && run.GateBestMs)
-        run.GateBestMs = now ? now : 1;
+    if (pyreWork && run.Gates.GateCur == pick->Key && run.Gates.GateBestMs)
+        run.Gates.GateBestMs = now ? now : 1;
     // A held use stands still at its spawn: the world state's rise is its progress.
-    if (have > run.GateLastWs)
+    if (have > run.Gates.GateLastWs)
     {
-        run.GateLastWs = have;
-        if (run.GateCur == pick->Key && run.GateBestMs)
-            run.GateBestMs = now ? now : 1;
+        run.Gates.GateLastWs = have;
+        if (run.Gates.GateCur == pick->Key && run.Gates.GateBestMs)
+            run.Gates.GateBestMs = now ? now : 1;
     }
-    if (run.GateCur != pick->Key || !run.GateBestMs || toPick < run.GateBest - 1.0f)
+    if (run.Gates.GateCur != pick->Key || !run.Gates.GateBestMs || toPick < run.Gates.GateBest - 1.0f)
     {
-        run.GateBest = toPick;
-        run.GateBestMs = now ? now : 1;
+        run.Gates.GateBest = toPick;
+        run.Gates.GateBestMs = now ? now : 1;
     }
-    else if (getMSTimeDiff(run.GateBestMs, now) >= BOT_DUNGEON_GATE_STALL_MS)
+    else if (getMSTimeDiff(run.Gates.GateBestMs, now) >= BOT_DUNGEON_GATE_STALL_MS)
     {
-        run.GateUsed.insert(pick->Key);
-        run.GateCur = 0;
-        run.GateBestMs = 0;
+        run.Gates.GateUsed.insert(pick->Key);
+        run.Gates.GateCur = 0;
+        run.Gates.GateBestMs = 0;
         RunRow("gate", "use", bot, run.Group, run.InstanceId).Str("result", "gave_up").Str("reason", "stalled")
             .UInt("boss", gate->BossEntry).UInt("use_entry", pick->Entry).UInt("spawn", pick->Key & 0xFFFFFFFFFFFFFFull)
-            .Real("best_yd", run.GateBest).Emit();
+            .Real("best_yd", run.Gates.GateBest).Emit();
         return GateEval(bot, run, step, now, out);
     }
-    run.GateCur = pick->Key;
+    run.Gates.GateCur = pick->Key;
     // The gate holds the guide step: its give-up clocks do not run while the gate works.
-    run.GuideProgressMs = now;
-    run.GuideStepMs = now;
+    run.Walk.GuideProgressMs = now;
+    run.Walk.GuideStepMs = now;
     out.Gate = *gate;
     out.Spawn = *pick;
     out.Arrived = std::hypot(pick->X - bot->GetPositionX(), pick->Y - bot->GetPositionY()) <= BOT_DUNGEON_GATE_ARRIVE_YARDS;
@@ -226,7 +226,7 @@ bool BotDungeonMgr::GateAct(Player* bot, Run& run, GateTarget const& gate, uint3
 {
     if (IsCrossing(bot))
         return true;
-    if (now < run.GateSettleMs)
+    if (now < run.Gates.GateSettleMs)
     {
         // The click's cast (Placing Offering) breaks on movement: the user stands until it ends.
         if (!movementOverridden && !bot->IsInCombat() && bot->HasUnitState(UNIT_STATE_CASTING))
@@ -237,7 +237,7 @@ bool BotDungeonMgr::GateAct(Player* bot, Run& run, GateTarget const& gate, uint3
         return true;
     }
 
-    Run::GateSpawn const& sp = gate.Spawn;
+    Run::GateState::GateSpawn const& sp = gate.Spawn;
     if (!gate.Arrived)
     {
         if (movementOverridden)
@@ -247,9 +247,9 @@ bool BotDungeonMgr::GateAct(Player* bot, Run& run, GateTarget const& gate, uint3
         if (TryNavLinkApproach(bot, sp.X, sp.Y, sp.Z, "gate"))
             return true;
         if (DungeonMoveNeedsIssue(bot)
-            || !run.GateMoveMs || getMSTimeDiff(run.GateMoveMs, now) >= 2000)
+            || !run.Gates.GateMoveMs || getMSTimeDiff(run.Gates.GateMoveMs, now) >= 2000)
         {
-            run.GateMoveMs = now ? now : 1;
+            run.Gates.GateMoveMs = now ? now : 1;
             if (BotAI::MayMoveBot(bot, MoveOwner::Run, "dungeon_gate"))
                 BotSteer::MoveTo(bot, sp.X, sp.Y, sp.Z, "dungeon_gate");
         }
@@ -258,9 +258,9 @@ bool BotDungeonMgr::GateAct(Player* bot, Run& run, GateTarget const& gate, uint3
 
     // Arrived: the puller stands, the member nearest the spawn uses it.
     HoldAnchor(bot, movementOverridden);
-    if (run.GateTryMs && getMSTimeDiff(run.GateTryMs, now) < 250)
+    if (run.Gates.GateTryMs && getMSTimeDiff(run.Gates.GateTryMs, now) < 250)
         return true;
-    run.GateTryMs = now ? now : 1;
+    run.Gates.GateTryMs = now ? now : 1;
 
     Group* const group = bot->GetGroup();
     if (!group)
@@ -282,8 +282,8 @@ bool BotDungeonMgr::GateAct(Player* bot, Run& run, GateTarget const& gate, uint3
             continue;
         if (heldSpell)
         {
-            auto const walked = run.GateHeldWalkMs.find(member->GetGUID());
-            if (walked != run.GateHeldWalkMs.end() && getMSTimeDiff(walked->second, now) < BOT_DUNGEON_GATE_HELD_WALK_MS)
+            auto const walked = run.Gates.GateHeldWalkMs.find(member->GetGUID());
+            if (walked != run.Gates.GateHeldWalkMs.end() && getMSTimeDiff(walked->second, now) < BOT_DUNGEON_GATE_HELD_WALK_MS)
                 continue;
         }
         float const d = std::hypot(sp.X - member->GetPositionX(), sp.Y - member->GetPositionY());
@@ -339,7 +339,7 @@ bool BotDungeonMgr::GateAct(Player* bot, Run& run, GateTarget const& gate, uint3
         if (heldSpell && !user->IsInCombat())
         {
             // The member's follow would take it back to its place in the formation: the walk holds its feet.
-            run.GateHeldWalkMs[user->GetGUID()] = now ? now : 1;
+            run.Gates.GateHeldWalkMs[user->GetGUID()] = now ? now : 1;
             if (BotAI* const ai = dynamic_cast<BotAI*>(user->GetAI()))
                 ai->ClaimMove(MoveOwner::Run, "dungeon_gate_held_use", getMSTime() + BOT_DUNGEON_GATE_HELD_WALK_MS);
             BotSteer::MoveTo(user, walkTo.GetPositionX(), walkTo.GetPositionY(), walkTo.GetPositionZ(), "dungeon_gate_use");
@@ -349,24 +349,24 @@ bool BotDungeonMgr::GateAct(Player* bot, Run& run, GateTarget const& gate, uint3
     }
     else if (outcome == BotTravelMgr::HopOutcome::Executed)
     {
-        ++run.GateUses;
+        ++run.Gates.GateUses;
         // A held use stays the gate's spawn: the next member starts its own channel on the next try.
         if (!heldSpell)
         {
-            run.GateUsed.insert(sp.Key);
-            run.GateCur = 0;
-            run.GateSettleMs = now + BOT_DUNGEON_GATE_SETTLE_MS;
+            run.Gates.GateUsed.insert(sp.Key);
+            run.Gates.GateCur = 0;
+            run.Gates.GateSettleMs = now + BOT_DUNGEON_GATE_SETTLE_MS;
         }
         row("used").UInt("held_spell", heldSpell).Emit();
     }
     else
     {
         bool const fatal = BotTravelMgr::IsDeterministic(reason);
-        uint32 const fails = reason == BotTravelMgr::HopFailReason::Combat ? run.GateFails[sp.Key] : ++run.GateFails[sp.Key];
+        uint32 const fails = reason == BotTravelMgr::HopFailReason::Combat ? run.Gates.GateFails[sp.Key] : ++run.Gates.GateFails[sp.Key];
         if (fatal || fails >= BOT_DUNGEON_GATE_MAX_FAILS)
         {
-            run.GateUsed.insert(sp.Key);
-            run.GateCur = 0;
+            run.Gates.GateUsed.insert(sp.Key);
+            run.Gates.GateCur = 0;
             row("gave_up").Str("reason", BotTravelMgr::HopFailReasonName(reason)).UInt("fails", fails).Emit();
         }
         else if (fails == 1)
@@ -478,7 +478,7 @@ BotDungeonMgr::UseLinkHint BotDungeonMgr::FollowUseLink(Player* member, Player* 
         float const toFar = std::hypot(member->GetPositionX() - link.Bx, member->GetPositionY() - link.By);
         if (anchor->GetExactDist(link.Ax, link.Ay, link.Az) <= link.Radius)
             hint.What = UseLinkHint::InMouth;
-        else if (run.TankUseLinkId == link.Id && run.TankUseLinkMs && getMSTimeDiff(run.TankUseLinkMs, now) < BOT_DUNGEON_USE_FOLLOW_MS
+        else if (run.Nav.TankUseLinkId == link.Id && run.Nav.TankUseLinkMs && getMSTimeDiff(run.Nav.TankUseLinkMs, now) < BOT_DUNGEON_USE_FOLLOW_MS
             && toNear < toFar && member->GetExactDist2d(anchor) > 15.0f)
             hint.What = UseLinkHint::Crossed;
         else
@@ -513,11 +513,11 @@ bool BotDungeonMgr::MemberMoveAllowed(Player* bot, float x, float y, float z, ch
         return false;
 
     uint32 const now = getMSTime();
-    std::pair<uint32, uint32>& throttle = run.MoveRefusedBy[bot->GetGUID()];
+    std::pair<uint32, uint32>& throttle = run.Gates.MoveRefusedBy[bot->GetGUID()];
     ++throttle.second;
     // The tank's own rows keep the run-wide clock they always had; every other member has its own.
     bool const isTank = run.Tank == bot->GetGUID();
-    uint32& lastMs = isTank ? run.MoveRefusedLogMs : throttle.first;
+    uint32& lastMs = isTank ? run.Gates.MoveRefusedLogMs : throttle.first;
     if (lastMs && getMSTimeDiff(lastMs, now) < BOT_DUNGEON_MOVE_REFUSED_RELOG_MS)
         return false;
     lastMs = now ? now : 1;
@@ -686,7 +686,7 @@ bool BotDungeonMgr::PetMoveAllowed(Unit* pet, Unit* target)
         return true;
 
     uint32 const now = getMSTime();
-    std::pair<uint32, uint32>& throttle = run.PetRefusedBy[pet->GetGUID()];
+    std::pair<uint32, uint32>& throttle = run.Gates.PetRefusedBy[pet->GetGUID()];
     ++throttle.second;
     if (!throttle.first || getMSTimeDiff(throttle.first, now) >= BOT_DUNGEON_MOVE_REFUSED_RELOG_MS)
     {
@@ -890,7 +890,7 @@ void BotDungeonMgr::NoteOpenHit(WorldObject* caster, Unit* victim, SpellInfo con
     if (std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) != run.Pack.end() || FightsParty(creature, group))
         return;
     // One row per creature per run: the hit that opens it (it fights the party from this hit on).
-    if (!run.OpenHitSeen.insert(creature->GetGUID()).second)
+    if (!run.Gates.OpenHitSeen.insert(creature->GetGUID()).second)
         return;
 
     bool centred = false;
@@ -949,10 +949,10 @@ bool BotDungeonMgr::AreaOpenAllowed(Player* bot, float x, float y, float z, floa
             continue;
         // During a chained pull's gather a member's area spell takes only what fights the party: the chain's creatures
         // the tank has not reached are in the pack but would come for the member.
-        bool const packCounts = !run.ChainGathering || bot->GetGUID() == run.Tank;
+        bool const packCounts = !run.Chain.ChainGathering || bot->GetGUID() == run.Tank;
         if ((packCounts && std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) != run.Pack.end()) || FightsParty(creature, group))
             continue;
-        if (PrePullOpenerWindow(run.PrePullBoss, run.PrePullStartMs, run.PrePullLandMs, creature->GetGUID(), getMSTime()))
+        if (PrePullOpenerWindow(run.Prep.PrePullBoss, run.Prep.PrePullStartMs, run.Prep.PrePullLandMs, creature->GetGUID(), getMSTime()))
             continue;
         if (caster && !AreaSelects(caster, sSpellMgr->GetSpellInfo(spellId, bot->GetMap()->GetDifficultyID()), explicitTarget, creature))
             continue;
@@ -965,7 +965,7 @@ bool BotDungeonMgr::AreaOpenAllowed(Player* bot, float x, float y, float z, floa
         return false;
 
     uint32 const now = getMSTime();
-    std::pair<uint32, uint32>& throttle = run.OpenRefusedBy[bot->GetGUID()];
+    std::pair<uint32, uint32>& throttle = run.Gates.OpenRefusedBy[bot->GetGUID()];
     ++throttle.second;
     if (throttle.first && getMSTimeDiff(throttle.first, now) < BOT_DUNGEON_MOVE_REFUSED_RELOG_MS)
         return false;
@@ -1004,11 +1004,11 @@ bool BotDungeonMgr::OpenAllowed(Player* bot, Unit* target, char const* kind)
 
     // While the tank gathers a chained pull the members wait at its stop point and fight only what already fights the
     // party near it: a member's damage on a creature farther off draws nothing new, but its pet would run there.
-    if (run.ChainGathering && !run.Pack.empty())
+    if (run.Chain.ChainGathering && !run.Pack.empty())
     {
         Group* const party = bot->GetGroup();
         float const reach = std::strcmp(kind, "pet") == 0 ? BOT_DUNGEON_CHAIN_PET_YD : BOT_DUNGEON_CHAIN_ASSIST_YD;
-        return party && FightsParty(creature, party) && creature->GetExactDist2d(run.ChainWait) <= reach;
+        return party && FightsParty(creature, party) && creature->GetExactDist2d(run.Chain.ChainWait) <= reach;
     }
 
     Group* const group = bot->GetGroup();
@@ -1017,10 +1017,10 @@ bool BotDungeonMgr::OpenAllowed(Player* bot, Unit* target, char const* kind)
 
     uint32 const now = getMSTime();
     // The pre-pull phase's openers are cast at its boss before the puller's pull lands.
-    if (PrePullOpenerWindow(run.PrePullBoss, run.PrePullStartMs, run.PrePullLandMs, creature->GetGUID(), now))
+    if (PrePullOpenerWindow(run.Prep.PrePullBoss, run.Prep.PrePullStartMs, run.Prep.PrePullLandMs, creature->GetGUID(), now))
         return true;
 
-    std::pair<uint32, uint32>& throttle = run.OpenRefusedBy[bot->GetGUID()];
+    std::pair<uint32, uint32>& throttle = run.Gates.OpenRefusedBy[bot->GetGUID()];
     ++throttle.second;
     if (throttle.first && getMSTimeDiff(throttle.first, now) < BOT_DUNGEON_MOVE_REFUSED_RELOG_MS)
         return false;

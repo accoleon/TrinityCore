@@ -84,14 +84,14 @@ bool BotDungeonMgr::UpdateWipe(Player* bot, Run& run, uint32 now, bool movementO
     if (wipeDeaths <= 0)
     {
         run.Wipe = false;
-        run.WipeShape = -1;
-        run.WipeStrand.clear();
-        run.DeathTimes.clear();
+        run.WipeWatch.WipeShape = -1;
+        run.WipeWatch.WipeStrand.clear();
+        run.WipeWatch.DeathTimes.clear();
         return false;
     }
 
     // Decision w1's second half: the deaths inside a rolling window, kept on
-    // `run.DeathTimes` by the death transition. Pruned here as well as there, so
+    // `run.WipeWatch.DeathTimes` by the death transition. Pruned here as well as there, so
     // a window narrowed by a `.reload config` takes effect on the next tick. 0
     // measures no window at all: `windowDeaths` stays 0 and the trigger is the
     // live count alone (the pre-w1 behaviour).
@@ -100,12 +100,12 @@ bool BotDungeonMgr::UpdateWipe(Player* bot, Run& run, uint32 now, bool movementO
     if (wipeWindowSeconds > 0)
     {
         uint32 const windowMs = uint32(wipeWindowSeconds) * 1000u;
-        while (!run.DeathTimes.empty() && getMSTimeDiff(run.DeathTimes.front(), now ? now : 1) > windowMs)
-            run.DeathTimes.pop_front();
-        windowDeaths = uint32(run.DeathTimes.size());
+        while (!run.WipeWatch.DeathTimes.empty() && getMSTimeDiff(run.WipeWatch.DeathTimes.front(), now ? now : 1) > windowMs)
+            run.WipeWatch.DeathTimes.pop_front();
+        windowDeaths = uint32(run.WipeWatch.DeathTimes.size());
     }
 
-    uint32 const members = run.MembersOnMap;
+    uint32 const members = run.WipeWatch.MembersOnMap;
 
     // The reference's own test and its own scaling: the *live* count of members
     // dead on the run's map, against `max(3, members / 2)` above five members and
@@ -117,21 +117,21 @@ bool BotDungeonMgr::UpdateWipe(Player* bot, Run& run, uint32 now, bool movementO
 
     if (!run.Wipe)
     {
-        if (members < 3 || (run.DeadOnMap < threshold && windowDeaths < threshold))
+        if (members < 3 || (run.WipeWatch.DeadOnMap < threshold && windowDeaths < threshold))
             return false;
 
         bool const encounter = EncounterInProgress(bot);
 
         run.Wipe = true;
-        run.WipeSinceMs = now ? now : 1;
-        run.WipeShape = -1;
-        run.WipeLogMs = 0;
-        run.WipeStrand.clear();
-        ++run.WipeRecoveries;
+        run.WipeWatch.WipeSinceMs = now ? now : 1;
+        run.WipeWatch.WipeShape = -1;
+        run.WipeWatch.WipeLogMs = 0;
+        run.WipeWatch.WipeStrand.clear();
+        ++run.WipeWatch.WipeRecoveries;
 
-        RunRow("wipe", "wipe", bot, run.Group, run.InstanceId).Str("result", "detected").UInt("dead", run.DeadOnMap)
+        RunRow("wipe", "wipe", bot, run.Group, run.InstanceId).Str("result", "detected").UInt("dead", run.WipeWatch.DeadOnMap)
             .UInt("members", members).UInt("window_deaths", windowDeaths).Int("window_s", wipeWindowSeconds)
-            .Bool("encounter", encounter).UInt("wipe_n", run.WipeRecoveries).Emit();
+            .Bool("encounter", encounter).UInt("wipe_n", run.WipeWatch.WipeRecoveries).Emit();
         Announce(run, "Wipe", "recovering, run back and rebuff", 1, true);
     }
 
@@ -140,10 +140,10 @@ bool BotDungeonMgr::UpdateWipe(Player* bot, Run& run, uint32 now, bool movementO
     // (`Bot.Dungeon.GuideWalkTimeoutSeconds`) and the run would skip it. The
     // arrival hold is reset for the same reason - the entrance is not the step's
     // point, and holding there must not finish the step.
-    run.GuideStepMs = now;
-    run.GuideProgressMs = now;
-    run.GuideBestDistance = 0.0f;
-    run.GuideInPlaceMs = 0;
+    run.Walk.GuideStepMs = now;
+    run.Walk.GuideProgressMs = now;
+    run.Walk.GuideBestDistance = 0.0f;
+    run.Walk.GuideInPlaceMs = 0;
 
     // The latch opens when the wipe is over. A bot's corpse recovery stands it up
     // in four seconds, so a zero count alone is not enough in either shape. After a
@@ -155,28 +155,28 @@ bool BotDungeonMgr::UpdateWipe(Player* bot, Run& run, uint32 now, bool movementO
     // to the sealed arena door. Once the encounter has reset, a member away from
     // the entrance goes through `WipeRegroup`, which walks it back, and R8's
     // bound still ends a wipe that never resolves.
-    bool const wipeOver = run.WipeShape == 1 ? WipeReformed(bot, run)
-        : run.WipeShape == 0 ? (!EncounterInProgress(bot) && WipeReformed(bot, run))
+    bool const wipeOver = run.WipeWatch.WipeShape == 1 ? WipeReformed(bot, run)
+        : run.WipeWatch.WipeShape == 0 ? (!EncounterInProgress(bot) && WipeReformed(bot, run))
         : true;
 
-    if (run.DeadOnMap == 0 && wipeOver)
+    if (run.WipeWatch.DeadOnMap == 0 && wipeOver)
     {
         float const radius = std::max(0.0f, sBotConfig->Dungeon.WipeRegroupRadius);
 
         RunRow("wipe", "recover", bot, run.Group, run.InstanceId).Str("result", "regrouped")
-            .Real("seconds", run.WipeSinceMs ? getMSTimeDiff(run.WipeSinceMs, now) / 1000.0 : 0.0).Real("radius", radius)
-            .UInt("wipe_n", run.WipeRecoveries).Emit();
+            .Real("seconds", run.WipeWatch.WipeSinceMs ? getMSTimeDiff(run.WipeWatch.WipeSinceMs, now) / 1000.0 : 0.0).Real("radius", radius)
+            .UInt("wipe_n", run.WipeWatch.WipeRecoveries).Emit();
         Announce(run, "Wipe", "ready", 1, true);
 
         run.Wipe = false;
-        run.WipeShape = -1;
-        run.WipeLogMs = 0;
-        run.WipeStrand.clear();
+        run.WipeWatch.WipeShape = -1;
+        run.WipeWatch.WipeLogMs = 0;
+        run.WipeWatch.WipeStrand.clear();
         // The regroup is a new between-fights moment: the healers' hold runs again (a hold spent before the pull
         // that wiped does not carry over), on the next pick or, with the wiped pack still committed, on its re-open.
-        run.HealerHoldSinceMs = 0;
-        run.HealerHoldSpentPull = std::numeric_limits<uint32>::max();
-        run.HealerHoldReopen = !run.Pack.empty();
+        run.Prep.HealerHoldSinceMs = 0;
+        run.Prep.HealerHoldSpentPull = std::numeric_limits<uint32>::max();
+        run.Prep.HealerHoldReopen = !run.Pack.empty();
         // The deaths that opened this latch are consumed by it. Left on the book,
         // the window that triggered the wipe still holds them the tick the latch
         // closes - and since the close fires the moment nobody is down, the same
@@ -184,7 +184,7 @@ bool BotDungeonMgr::UpdateWipe(Player* bot, Run& run, uint32 now, bool movementO
         // R8's bound within seconds (the shipped revive-on config disperses the
         // corpses far faster than the window drains). A closed wipe is over: the
         // next one needs fresh deaths inside the window.
-        run.DeathTimes.clear();
+        run.WipeWatch.DeathTimes.clear();
         return false;
     }
 
@@ -197,9 +197,9 @@ bool BotDungeonMgr::UpdateWipe(Player* bot, Run& run, uint32 now, bool movementO
     uint32 const recoverySeconds = uint32(std::max(0, sBotConfig->Dungeon.WipeRecoverySeconds));
     int32 const maxRecoveries = sBotConfig->Dungeon.WipeMaxRecoveries;
 
-    bool const outOfTime = recoverySeconds && run.WipeSinceMs
-        && getMSTimeDiff(run.WipeSinceMs, now) >= recoverySeconds * 1000u;
-    bool const outOfWipes = maxRecoveries > 0 && run.WipeRecoveries > uint32(maxRecoveries);
+    bool const outOfTime = recoverySeconds && run.WipeWatch.WipeSinceMs
+        && getMSTimeDiff(run.WipeWatch.WipeSinceMs, now) >= recoverySeconds * 1000u;
+    bool const outOfWipes = maxRecoveries > 0 && run.WipeWatch.WipeRecoveries > uint32(maxRecoveries);
 
     if (outOfTime || outOfWipes)
     {
@@ -223,20 +223,20 @@ bool BotDungeonMgr::UpdateWipe(Player* bot, Run& run, uint32 now, bool movementO
 
         std::string const how = outOfWipes
             ? Trinity::StringFormat("{} wipe(s) of the run, over Bot.Dungeon.WipeMaxRecoveries = {}",
-                run.WipeRecoveries, uint32(std::max(0, maxRecoveries)))
+                run.WipeWatch.WipeRecoveries, uint32(std::max(0, maxRecoveries)))
             : Trinity::StringFormat("{:.0f} s in the wipe, past Bot.Dungeon.WipeRecoverySeconds = {}",
-                getMSTimeDiff(run.WipeSinceMs, now) / 1000.0f, recoverySeconds);
+                getMSTimeDiff(run.WipeWatch.WipeSinceMs, now) / 1000.0f, recoverySeconds);
 
         std::string const why = Trinity::StringFormat(
             "the run stood down on its wipe policy: {} of {} member(s) are dead on map {} and {} - the run ends instead of regrouping again",
-            run.DeadOnMap, run.MembersOnMap, run.MapId, how);
+            run.WipeWatch.DeadOnMap, run.WipeWatch.MembersOnMap, run.MapId, how);
 
         // Every member's tick reaches this until the queued leave drains; the stand-down is written once.
-        if (!run.EndWritten)
+        if (!run.End.EndWritten)
         {
-            run.EndedBy = "wipe_policy";
+            run.End.EndedBy = "wipe_policy";
             RunRow("wipe", "recover", bot, run.Group, run.InstanceId).Str("result", "stood_down").Str("why", why)
-                .UInt("members", present.size()).UInt("wipe_n", run.WipeRecoveries).Bool("out_of_wipes", outOfWipes).Emit();
+                .UInt("members", present.size()).UInt("wipe_n", run.WipeWatch.WipeRecoveries).Bool("out_of_wipes", outOfWipes).Emit();
             WriteRunEnd(run, why, bot);
         }
 
@@ -262,15 +262,15 @@ bool BotDungeonMgr::UpdateWipe(Player* bot, Run& run, uint32 now, bool movementO
     // back to a party rather than trickling into the camp one at a time.
     if (EncounterInProgress(bot))
     {
-        if (run.WipeShape != 0 || !run.WipeLogMs || getMSTimeDiff(run.WipeLogMs, now) >= BOT_DUNGEON_HOLD_RELOG_MS)
+        if (run.WipeWatch.WipeShape != 0 || !run.WipeWatch.WipeLogMs || getMSTimeDiff(run.WipeWatch.WipeLogMs, now) >= BOT_DUNGEON_HOLD_RELOG_MS)
         {
             // A row on the shape's change only (the relog clock still paces the shape itself).
-            if (run.WipeShape != 0)
-                RunRow("wipe", "wipe", bot, run.Group, run.InstanceId).Str("result", "disengage").UInt("dead", run.DeadOnMap)
-                    .UInt("members", members).Real("seconds", run.WipeSinceMs ? getMSTimeDiff(run.WipeSinceMs, now) / 1000.0 : 0.0)
-                    .UInt("wipe_n", run.WipeRecoveries).Emit();
-            run.WipeShape = 0;
-            run.WipeLogMs = now;
+            if (run.WipeWatch.WipeShape != 0)
+                RunRow("wipe", "wipe", bot, run.Group, run.InstanceId).Str("result", "disengage").UInt("dead", run.WipeWatch.DeadOnMap)
+                    .UInt("members", members).Real("seconds", run.WipeWatch.WipeSinceMs ? getMSTimeDiff(run.WipeWatch.WipeSinceMs, now) / 1000.0 : 0.0)
+                    .UInt("wipe_n", run.WipeWatch.WipeRecoveries).Emit();
+            run.WipeWatch.WipeShape = 0;
+            run.WipeWatch.WipeLogMs = now;
         }
 
         return false;
@@ -314,7 +314,7 @@ void BotDungeonMgr::FinishLinkedGuideSteps(Player* bot, Run& run, uint32 now)
             return;
 
         auto doneRow = DungeonGuideRow("done", bot, run.Guide->Key, *step, run.Group, run.InstanceId);
-        doneRow.UInt("ms", run.GuideStepMs ? getMSTimeDiff(run.GuideStepMs, now) : 0);
+        doneRow.UInt("ms", run.Walk.GuideStepMs ? getMSTimeDiff(run.Walk.GuideStepMs, now) : 0);
         doneRow.UInt("encounter", encounter->ID).Str("encounter_name", encounter->Name[LOCALE_enUS]).Str("by", "encounter");
         doneRow.Emit();
         AdvanceGuide(bot, run);
@@ -348,21 +348,21 @@ bool BotDungeonMgr::WipeRegroup(Player* bot, Run& run, uint32 now, bool movement
     if (BotTravelMgr::InReach(bot, run.EntranceX, run.EntranceY, run.EntranceZ, radius))
     {
         // Back at the entrance: this member's walk (and R7's clock on it) is done.
-        run.WipeStrand.erase(bot->GetGUID());
+        run.WipeWatch.WipeStrand.erase(bot->GetGUID());
         return false;
     }
 
     // The line, on the shape's transition and then periodically: it names the point
     // the party is re-forming at and how far there is to go.
-    if (run.WipeShape != 1 || !run.WipeLogMs || getMSTimeDiff(run.WipeLogMs, now) >= BOT_DUNGEON_HOLD_RELOG_MS)
+    if (run.WipeWatch.WipeShape != 1 || !run.WipeWatch.WipeLogMs || getMSTimeDiff(run.WipeWatch.WipeLogMs, now) >= BOT_DUNGEON_HOLD_RELOG_MS)
     {
         // A row on the shape's change only.
-        if (run.WipeShape != 1)
-            RunRow("wipe", "wipe", bot, run.Group, run.InstanceId).Str("result", "regroup").UInt("dead", run.DeadOnMap)
-                .UInt("members", run.MembersOnMap).Real("distance", distance).Real("radius", radius)
-                .UInt("wipe_n", run.WipeRecoveries).Emit();
-        run.WipeShape = 1;
-        run.WipeLogMs = now;
+        if (run.WipeWatch.WipeShape != 1)
+            RunRow("wipe", "wipe", bot, run.Group, run.InstanceId).Str("result", "regroup").UInt("dead", run.WipeWatch.DeadOnMap)
+                .UInt("members", run.WipeWatch.MembersOnMap).Real("distance", distance).Real("radius", radius)
+                .UInt("wipe_n", run.WipeWatch.WipeRecoveries).Emit();
+        run.WipeWatch.WipeShape = 1;
+        run.WipeWatch.WipeLogMs = now;
     }
 
     // A member that cannot get to the entrance is relocated
@@ -370,7 +370,7 @@ bool BotDungeonMgr::WipeRegroup(Player* bot, Run& run, uint32 now, bool movement
     // pathfinder refuses, `kStrandHardStuckMs` for a path it makes no progress
     // along. The wipe's own recovery bound stays the outer limit: past it the run
     // ends instead of chasing a straggler for ever.
-    Run::StrandClock& strand = run.WipeStrand[bot->GetGUID()];
+    Run::WipeState::StrandClock& strand = run.WipeWatch.WipeStrand[bot->GetGUID()];
     if (!strand.ProgressMs)
         strand.ProgressMs = now ? now : 1;
 
@@ -409,7 +409,7 @@ bool BotDungeonMgr::WipeRegroup(Player* bot, Run& run, uint32 now, bool movement
                 .Real("stuck_s", stuckMs / 1000.0).Bool("reachable", reachable).Emit();
 
             bot->NearTeleportTo(run.EntranceX, run.EntranceY, z, bot->GetOrientation());
-            run.WipeStrand.erase(bot->GetGUID());
+            run.WipeWatch.WipeStrand.erase(bot->GetGUID());
             return true;
         }
     }

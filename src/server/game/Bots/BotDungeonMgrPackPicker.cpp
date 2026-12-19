@@ -404,7 +404,7 @@ void BotDungeonMgr::LogPullRefusal(Player* bot, Creature const* creature, std::s
     // A refusal writes no row of its own (it fires per candidate per tick); it is counted per reason on the
     // bot's run and the counts go on the next `Group.pull.pull` row (`refused`).
     if (BotRunRef const run = BotRunRef::OfBot(bot->GetGUID()))
-        ++run->PullRefused[PullRefusalKey(why)];
+        ++run->Pick.PullRefused[PullRefusalKey(why)];
 }
 
 Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& density,
@@ -520,19 +520,19 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
     // candidates are limited to the pull range of the puller (and, on the walk, to
     // its line of sight), and a head at that range's edge has its assistants
     // behind it, beyond it. A creature the puller holds as unreachable is not in
-    // the pool, and a creature of `run.PullSkip` joins only while it is in combat
+    // the pool, and a creature of `run.Pick.PullSkip` joins only while it is in combat
     // with a party member. `Bot.Dungeon.MaxPackSize` > 0 trims the pack (it never
     // refuses the pull - a boss's room is one cluster by construction); 0, the
     // default, keeps it whole.
     float const linkPoolRadius = std::max(packRadius, BOT_DUNGEON_LINK_POOL_YARDS);
     auto const skipFiltered = [&](std::vector<Unit*>& pool, Creature* head)
     {
-        if (!onTheWay || run.PullSkip.empty())
+        if (!onTheWay || run.Pick.PullSkip.empty())
             return;
 
         pool.erase(std::remove_if(pool.begin(), pool.end(), [&](Unit* other)
         {
-            if (other == head || !run.PullSkip.count(other->GetGUID()))
+            if (other == head || !run.Pick.PullSkip.count(other->GetGUID()))
                 return false;
             if (Group* const group = bot->GetGroup())
                 for (GroupReference const& reference : group->GetMembers())
@@ -586,12 +586,12 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
         };
 
         PullReach reach;
-        Run::HeadReachEntry* const cached = [&]() -> Run::HeadReachEntry*
+        Run::PickState::HeadReachEntry* const cached = [&]() -> Run::PickState::HeadReachEntry*
         {
-            auto const found = run.HeadReachCache.find(creature->GetGUID());
-            if (found == run.HeadReachCache.end())
+            auto const found = run.Pick.HeadReachCache.find(creature->GetGUID());
+            if (found == run.Pick.HeadReachCache.end())
                 return nullptr;
-            Run::HeadReachEntry& entry = found->second;
+            Run::PickState::HeadReachEntry& entry = found->second;
             if (!entry.Ms || getMSTimeDiff(entry.Ms, reachNow) >= BOT_DUNGEON_HEAD_REACH_MS || entry.ReachYards != reachYards)
                 return nullptr;
             if (!within(entry.BotX, entry.BotY, entry.BotZ, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(),
@@ -622,11 +622,11 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
         {
             reach = PullPointReach(bot, creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ(), reachYards, &points);
 
-            if (run.HeadReachCache.size() >= BOT_DUNGEON_HEAD_REACH_KEEP)
-                for (auto it = run.HeadReachCache.begin(); it != run.HeadReachCache.end();)
-                    it = getMSTimeDiff(it->second.Ms, reachNow) >= BOT_DUNGEON_HEAD_REACH_MS ? run.HeadReachCache.erase(it) : std::next(it);
+            if (run.Pick.HeadReachCache.size() >= BOT_DUNGEON_HEAD_REACH_KEEP)
+                for (auto it = run.Pick.HeadReachCache.begin(); it != run.Pick.HeadReachCache.end();)
+                    it = getMSTimeDiff(it->second.Ms, reachNow) >= BOT_DUNGEON_HEAD_REACH_MS ? run.Pick.HeadReachCache.erase(it) : std::next(it);
 
-            Run::HeadReachEntry& entry = run.HeadReachCache[creature->GetGUID()];
+            Run::PickState::HeadReachEntry& entry = run.Pick.HeadReachCache[creature->GetGUID()];
             entry.Ms = reachNow ? reachNow : 1;
             entry.BotX = bot->GetPositionX();
             entry.BotY = bot->GetPositionY();
@@ -760,7 +760,7 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
             && creature->GetExactDist2d(bot) > creature->GetAttackDistance(bot) + BOT_DUNGEON_CLEAR_SPOT_MARGIN
             && std::any_of(run.Guide->Steps.begin(), run.Guide->Steps.end(), [&](BotGuideStep const& step)
                 {
-                    return step.Action == BotGuideAction::Kill && step.Order > run.GuideOrder
+                    return step.Action == BotGuideAction::Kill && step.Order > run.Walk.GuideOrder
                         && (step.NpcId ? step.NpcId == creature->GetEntry() : (!step.NpcName.empty() && step.NpcName == creature->GetName()));
                 });
     };
@@ -779,7 +779,7 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
 
         // A walk-clear pack given up on this guide step is not
         // a head again.
-        if (onTheWay && run.PullSkip.count(creature->GetGUID()))
+        if (onTheWay && run.Pick.PullSkip.count(creature->GetGUID()))
             continue;
 
         BotPerf::Scope refusalScope(BotPerf::Id::DungeonPickRefusals);
@@ -789,7 +789,7 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
         // guide picker, `PickGuideTarget`). The engaged pick is a fight already on and is not filtered.
         if (!engagedOnly && laterStepKill(creature))
         {
-            ++run.PullRefused["later_step_kill"];
+            ++run.Pick.PullRefused["later_step_kill"];
             continue;
         }
 
@@ -797,7 +797,7 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
         // its room is clear (`PickBossRoomTrash`), whichever boss of the encounter the step names.
         if (onTheWay && IsEncounterBoss(creature))
         {
-            ++run.PullRefused["walk_clear_boss"];
+            ++run.Pick.PullRefused["walk_clear_boss"];
             continue;
         }
 
@@ -821,13 +821,13 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
         bool const nearBoss = nearUnengagedBoss(creature);
         if (nearBoss && (engagedOnly || !onTheWay || !RangedPullable(bot, run, creature)))
         {
-            ++run.PullRefused["near_boss"];
+            ++run.Pick.PullRefused["near_boss"];
             continue;
         }
         if (nearBoss)
         {
-            ++run.PullRefused["ranged_near_boss"];
-            run.RangedPullTarget = creature->GetGUID();
+            ++run.Pick.PullRefused["ranged_near_boss"];
+            run.Pick.RangedPullTarget = creature->GetGUID();
             outPack = { creature->GetGUID() };
             return creature;
         }
@@ -850,11 +850,11 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
             if (TryNavLinkCross(bot, creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ(), "nopath"))
                 return nullptr;
 
-            ++run.PullRefused[PullReachKey(reach)];
+            ++run.Pick.PullRefused[PullReachKey(reach)];
             // On the walk, a creature the puller cannot walk to (one over a liquid) is pulled to it by its taunt.
             if (onTheWay && !engagedOnly && RangedPullable(bot, run, creature))
             {
-                run.RangedPullTarget = creature->GetGUID();
+                run.Pick.RangedPullTarget = creature->GetGUID();
                 outPack = { creature->GetGUID() };
                 return creature;
             }
@@ -889,7 +889,7 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
             // The path's first group is the head instead: a later guide step's kill target is no head either.
             if (!engagedOnly && laterStepKill(first))
             {
-                ++run.PullRefused["later_step_kill"];
+                ++run.Pick.PullRefused["later_step_kill"];
                 blocked = true;
                 break;
             }
@@ -906,7 +906,7 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
             Movement::PointsArray firstPoints;
             if (PullReach const firstReach = reaches(first, firstPoints); firstReach != PullReach::Yes)
             {
-                ++run.PullRefused[Trinity::StringFormat("on_path_{}", PullReachKey(firstReach))];
+                ++run.Pick.PullRefused[Trinity::StringFormat("on_path_{}", PullReachKey(firstReach))];
                 blocked = true;
                 break;
             }
@@ -914,21 +914,21 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
             creature = first;
             pack = packOf(first);
             points = std::move(firstPoints);
-            ++run.PullRefused["on_path"];
+            ++run.Pick.PullRefused["on_path"];
         }
 
         if (blocked)
         {
-            ++run.PullRefused["on_path_blocked"];
+            ++run.Pick.PullRefused["on_path_blocked"];
             continue;
         }
 
         // The pull row's `linked`: the whole one-hop group over the head's pool; `linked_puller_pool`: what the same
         // rule gives over the candidates limited to the puller's range (and sight, on the walk).
-        run.PackLinked = uint32(LinkedPack(bot, creature, headPool(creature), packRadius, 0).size());
+        run.Pull.PackLinked = uint32(LinkedPack(bot, creature, headPool(creature), packRadius, 0).size());
         std::vector<Unit*> pullerPool = candidates;
         skipFiltered(pullerPool, creature);
-        run.PackLinkedPuller = uint32(LinkedPack(bot, creature, pullerPool, packRadius, 0).size());
+        run.Pull.PackLinkedPuller = uint32(LinkedPack(bot, creature, pullerPool, packRadius, 0).size());
 
         outPack = std::move(pack);
         return creature;
@@ -945,17 +945,17 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
         for (Unit* unit : belowSight)
         {
             Creature* const creature = unit->ToCreature();
-            if (!info || !creature || !creature->IsAlive() || run.PullSkip.count(creature->GetGUID())
-                || run.RangedPullDone.count(creature->GetGUID()) || IsEncounterBoss(creature) || laterStepKill(creature)
+            if (!info || !creature || !creature->IsAlive() || run.Pick.PullSkip.count(creature->GetGUID())
+                || run.Pick.RangedPullDone.count(creature->GetGUID()) || IsEncounterBoss(creature) || laterStepKill(creature)
                 || BotAI::HoldsUnreachable(bot, creature->GetGUID()) || !density.Refusal(bot, creature).empty()
                 || !RangedPullable(bot, run, creature, /*fromPoint=*/true))
                 continue;
-            float x = run.RangedPullX, y = run.RangedPullY, z = run.RangedPullZ;
+            float x = run.Pick.RangedPullX, y = run.Pick.RangedPullY, z = run.Pick.RangedPullZ;
             uint32 tested = 0;
-            if (run.RangedPullPointTarget != creature->GetGUID()
+            if (run.Pick.RangedPullPointTarget != creature->GetGUID()
                 && !PickRangedPullPoint(bot, run, creature, info->GetMaxRange(false, bot), x, y, z, tested))
             {
-                run.RangedPullDone.insert(creature->GetGUID());
+                run.Pick.RangedPullDone.insert(creature->GetGUID());
                 TC_LOG_INFO("bots", "Bot '{}' ranged pull given up (no_sight_point, {} points tested): {} '{}' spawn {} at ({:.1f}, {:.1f}, {:.1f}) {:.1f} yd",
                     bot->GetName(), tested, creature->GetEntry(), creature->GetName(), creature->GetSpawnId(), creature->GetPositionX(),
                     creature->GetPositionY(), creature->GetPositionZ(), bot->GetExactDist(creature));
@@ -964,12 +964,12 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
                     .UInt("tested", tested).Real("target_yd", bot->GetExactDist(creature)).Emit();
                 continue;
             }
-            ++run.PullRefused["ranged_sight_point"];
-            run.RangedPullTarget = creature->GetGUID();
-            run.RangedPullPointTarget = creature->GetGUID();
-            run.RangedPullX = x;
-            run.RangedPullY = y;
-            run.RangedPullZ = z;
+            ++run.Pick.PullRefused["ranged_sight_point"];
+            run.Pick.RangedPullTarget = creature->GetGUID();
+            run.Pick.RangedPullPointTarget = creature->GetGUID();
+            run.Pick.RangedPullX = x;
+            run.Pick.RangedPullY = y;
+            run.Pick.RangedPullZ = z;
             outPack = { creature->GetGUID() };
             return creature;
         }
@@ -988,7 +988,7 @@ bool BotDungeonMgr::PatrolReachable(Player* bot, Run& run, Creature* creature) c
         return true;
 
     uint32 const now = getMSTime();
-    Run::PatrolReachEntry& entry = run.PatrolReachCache[pathId];
+    Run::PickState::PatrolReachEntry& entry = run.Pick.PatrolReachCache[pathId];
     if (entry.Ms && getMSTimeDiff(entry.Ms, now) < BOT_DUNGEON_PATROL_REACH_MS
         && bot->GetExactDist(entry.X, entry.Y, entry.Z) <= BOT_DUNGEON_PATROL_REACH_MOVED_YARDS)
         return entry.Reached;
@@ -1036,12 +1036,12 @@ bool BotDungeonMgr::PatrolGate(Player* bot, Run& run, PullDensity const& density
         return true;
 
     // While it waits, the gate is asked again every `BOT_DUNGEON_PATROL_WAIT_EVAL_MS`; the ticks between hold.
-    if (!run.PatrolWaitRoamer.IsEmpty() && run.PatrolWaitEvalMs && getMSTimeDiff(run.PatrolWaitEvalMs, now) < BOT_DUNGEON_PATROL_WAIT_EVAL_MS)
+    if (!run.Pick.PatrolWaitRoamer.IsEmpty() && run.Pick.PatrolWaitEvalMs && getMSTimeDiff(run.Pick.PatrolWaitEvalMs, now) < BOT_DUNGEON_PATROL_WAIT_EVAL_MS)
         return false;
-    run.PatrolWaitEvalMs = now ? now : 1;
+    run.Pick.PatrolWaitEvalMs = now ? now : 1;
 
     // The wanderers an earlier evaluation of this pull planned in stay in (the pack is picked afresh every tick).
-    for (ObjectGuid const& guid : run.PatrolInPack)
+    for (ObjectGuid const& guid : run.Pick.PatrolInPack)
         if (std::find(pack.begin(), pack.end(), guid) == pack.end())
             pack.push_back(guid);
 
@@ -1078,7 +1078,7 @@ bool BotDungeonMgr::PatrolGate(Player* bot, Run& run, PullDensity const& density
         Creature* const creature = unit->ToCreature();
         if (creature == target || std::find(pack.begin(), pack.end(), creature->GetGUID()) != pack.end()
             || std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) != run.Pack.end()
-            || run.PatrolWaitDone.count(creature->GetGUID()) || BotAI::HoldsUnreachable(bot, creature->GetGUID()))
+            || run.Pick.PatrolWaitDone.count(creature->GetGUID()) || BotAI::HoldsUnreachable(bot, creature->GetGUID()))
             continue;
 
         RoamThreat atTank;
@@ -1087,7 +1087,7 @@ bool BotDungeonMgr::PatrolGate(Player* bot, Run& run, PullDensity const& density
         bool const head = RoamThreatOf(bot, creature, spots[1].X, spots[1].Y, spots[1].Z, 0.0f, atHead) && atHead.Reaches;
         if (!tank && !head)
             continue;
-        if (creature->GetGUID() == run.PatrolWaitRoamer)
+        if (creature->GetGUID() == run.Pick.PatrolWaitRoamer)
             waitedStillThreat = true;
         float const tankMargin = tank ? atTank.Distance - atTank.Reach : std::numeric_limits<float>::max();
         float const headMargin = head ? atHead.Distance - atHead.Reach : std::numeric_limits<float>::max();
@@ -1103,7 +1103,7 @@ bool BotDungeonMgr::PatrolGate(Player* bot, Run& run, PullDensity const& density
         BotEvent row = RunRow("pull", "patrol_wait", bot, run.Group, run.InstanceId);
         row.Str("result", result).UInt("pull_n", run.Pulls + 1)
             .UInt("head_entry", target->GetEntry()).Str("head_name", target->GetName()).UInt("head_spawn", uint32(target->GetSpawnId()))
-            .UInt("wait_ms", run.PatrolWaitSinceMs ? getMSTimeDiff(run.PatrolWaitSinceMs, now) : 0).Str("picker", picker);
+            .UInt("wait_ms", run.Pick.PatrolWaitSinceMs ? getMSTimeDiff(run.Pick.PatrolWaitSinceMs, now) : 0).Str("picker", picker);
         if (roamer)
             row.UInt("entry", roamer->GetEntry()).Str("name", roamer->GetName()).UInt("spawn_id", uint32(roamer->GetSpawnId()))
                 .UInt("path", PatrolPathOf(roamer)).Real("roamer_yd", bot->GetExactDist2d(roamer));
@@ -1114,13 +1114,13 @@ bool BotDungeonMgr::PatrolGate(Player* bot, Run& run, PullDensity const& density
         row.Emit();
         // A patrol that only stopped reaching the fight (the tank or the head moved) is asked again next time.
         if (roamer && std::string_view(result) != "gone" && std::string_view(result) != "switched")
-            run.PatrolWaitDone.insert(roamer->GetGUID());
-        run.PatrolWaitRoamer = ObjectGuid::Empty;
-        run.PatrolWaitSinceMs = 0;
+            run.Pick.PatrolWaitDone.insert(roamer->GetGUID());
+        run.Pick.PatrolWaitRoamer = ObjectGuid::Empty;
+        run.Pick.PatrolWaitSinceMs = 0;
     };
-    if (!run.PatrolWaitRoamer.IsEmpty() && !waitedStillThreat)
+    if (!run.Pick.PatrolWaitRoamer.IsEmpty() && !waitedStillThreat)
     {
-        Creature* const gone = ObjectAccessor::GetCreature(*bot, run.PatrolWaitRoamer);
+        Creature* const gone = ObjectAccessor::GetCreature(*bot, run.Pick.PatrolWaitRoamer);
         endWait("gone", gone && gone->IsAlive() ? gone : nullptr, nullptr, 0);
     }
 
@@ -1128,7 +1128,7 @@ bool BotDungeonMgr::PatrolGate(Player* bot, Run& run, PullDensity const& density
         return true;
 
     // The patrol waited on stays first (so two threats cannot hand the wait back and forth), then the nearest threat.
-    ObjectGuid const waited = run.PatrolWaitRoamer;
+    ObjectGuid const waited = run.Pick.PatrolWaitRoamer;
     std::sort(threats.begin(), threats.end(), [waited](Candidate const& l, Candidate const& r)
     {
         bool const lw = l.Roamer->GetGUID() == waited;
@@ -1139,8 +1139,8 @@ bool BotDungeonMgr::PatrolGate(Player* bot, Run& run, PullDensity const& density
     });
 
     // Every wait of one pull together is bounded at twice the one-patrol cap.
-    bool const waitSpent = run.PatrolWaitTotalSinceMs
-        && getMSTimeDiff(run.PatrolWaitTotalSinceMs, now) >= 2 * BOT_DUNGEON_PATROL_WAIT_MAX_MS;
+    bool const waitSpent = run.Pick.PatrolWaitTotalSinceMs
+        && getMSTimeDiff(run.Pick.PatrolWaitTotalSinceMs, now) >= 2 * BOT_DUNGEON_PATROL_WAIT_MAX_MS;
 
     float const packRadius = std::max(0.0f, sBotConfig->Dungeon.PackRadius);
     uint32 const maxPack = uint32(std::max(0, sBotConfig->Dungeon.MaxPackSize));
@@ -1152,7 +1152,7 @@ bool BotDungeonMgr::PatrolGate(Player* bot, Run& run, PullDensity const& density
         return run.Guided && run.Guide
             && std::any_of(run.Guide->Steps.begin(), run.Guide->Steps.end(), [&](BotGuideStep const& step)
                 {
-                    return step.Action == BotGuideAction::Kill && step.Order > run.GuideOrder
+                    return step.Action == BotGuideAction::Kill && step.Order > run.Walk.GuideOrder
                         && (step.NpcId ? step.NpcId == creature->GetEntry() : (!step.NpcName.empty() && step.NpcName == creature->GetName()));
                 });
     };
@@ -1250,7 +1250,7 @@ bool BotDungeonMgr::PatrolGate(Player* bot, Run& run, PullDensity const& density
         std::string const refused = aloneRefusal(roamer, roamPack);
         if (refused.empty())
         {
-            if (run.PatrolWaitRoamer == roamer->GetGUID())
+            if (run.Pick.PatrolWaitRoamer == roamer->GetGUID())
                 endWait("first", roamer, nullptr, 0);
             RunRow("pull", "patrol_first", bot, run.Group, run.InstanceId).UInt("pull_n", run.Pulls + 1)
                 .UInt("head_entry", target->GetEntry()).Str("head_name", target->GetName())
@@ -1261,13 +1261,13 @@ bool BotDungeonMgr::PatrolGate(Player* bot, Run& run, PullDensity const& density
                 .Real("roamer_yd", bot->GetExactDist2d(roamer)).UInt("pack", uint32(roamPack.size()))
                 .Str("spot", candidate.Spot).Str("picker", picker).Emit();
 
-            run.PackLinked = run.PackLinkedPuller = uint32(roamPack.size());
+            run.Pull.PackLinked = run.Pull.PackLinkedPuller = uint32(roamPack.size());
             target = roamer;
             pack = std::move(roamPack);
             return true;
         }
 
-        if (run.PatrolFirstRefused.insert(roamer->GetGUID()).second)
+        if (run.Pick.PatrolFirstRefused.insert(roamer->GetGUID()).second)
             RunRow("pull", "patrol_first_refused", bot, run.Group, run.InstanceId).Str("why", refused)
                 .UInt("head_entry", target->GetEntry()).UInt("head_spawn", uint32(target->GetSpawnId()))
                 .UInt("entry", roamer->GetEntry()).Str("name", roamer->GetName()).UInt("spawn_id", uint32(roamer->GetSpawnId()))
@@ -1281,7 +1281,7 @@ bool BotDungeonMgr::PatrolGate(Player* bot, Run& run, PullDensity const& density
             if (!laterStepKill(roamer))
             {
                 pack.push_back(roamer->GetGUID());
-                run.PatrolInPack.insert(roamer->GetGUID());
+                run.Pick.PatrolInPack.insert(roamer->GetGUID());
                 BotEvent row = RunRow("pull", "patrol_wait", bot, run.Group, run.InstanceId);
                 row.Str("result", "in_pack").Str("why", refused).UInt("pull_n", run.Pulls + 1)
                     .UInt("head_entry", target->GetEntry()).Str("head_name", target->GetName()).UInt("head_spawn", uint32(target->GetSpawnId()))
@@ -1290,7 +1290,7 @@ bool BotDungeonMgr::PatrolGate(Player* bot, Run& run, PullDensity const& density
                     .Real("reach_yd", candidate.Threat.Reach).Real("roamer_yd", bot->GetExactDist2d(roamer))
                     .UInt("wait_ms", 0).Str("picker", picker).Emit();
             }
-            run.PatrolWaitDone.insert(roamer->GetGUID());
+            run.Pick.PatrolWaitDone.insert(roamer->GetGUID());
             continue;
         }
 
@@ -1298,23 +1298,23 @@ bool BotDungeonMgr::PatrolGate(Player* bot, Run& run, PullDensity const& density
         PatrolCourse course;
         if (!PatrolCourseOf(roamer, candidate.Threat.PathId, roamer->GetAttackDistance(bot), spots, course))
         {
-            run.PatrolWaitDone.insert(roamer->GetGUID());
+            run.Pick.PatrolWaitDone.insert(roamer->GetGUID());
             continue;
         }
 
-        bool const waitingOnIt = run.PatrolWaitRoamer == roamer->GetGUID();
+        bool const waitingOnIt = run.Pick.PatrolWaitRoamer == roamer->GetGUID();
         if (course.Away && course.ReturnMs >= needMs)
         {
             if (!waitingOnIt)
-                run.PatrolWaitSinceMs = 0;
+                run.Pick.PatrolWaitSinceMs = 0;
             endWait("away", roamer, &course, needMs);
             continue;
         }
 
-        if ((waitingOnIt && getMSTimeDiff(run.PatrolWaitSinceMs, now) >= BOT_DUNGEON_PATROL_WAIT_MAX_MS) || waitSpent)
+        if ((waitingOnIt && getMSTimeDiff(run.Pick.PatrolWaitSinceMs, now) >= BOT_DUNGEON_PATROL_WAIT_MAX_MS) || waitSpent)
         {
             if (!waitingOnIt)
-                run.PatrolWaitSinceMs = 0;
+                run.Pick.PatrolWaitSinceMs = 0;
             // The cap: case b was asked above and refused, so the planned pull goes on.
             endWait("gave_up", roamer, &course, needMs);
             continue;
@@ -1322,15 +1322,15 @@ bool BotDungeonMgr::PatrolGate(Player* bot, Run& run, PullDensity const& density
 
         if (!waitingOnIt)
         {
-            if (!run.PatrolWaitRoamer.IsEmpty())
+            if (!run.Pick.PatrolWaitRoamer.IsEmpty())
             {
-                Creature* const prior = ObjectAccessor::GetCreature(*bot, run.PatrolWaitRoamer);
+                Creature* const prior = ObjectAccessor::GetCreature(*bot, run.Pick.PatrolWaitRoamer);
                 endWait("switched", prior, nullptr, 0);
             }
-            run.PatrolWaitRoamer = roamer->GetGUID();
-            run.PatrolWaitSinceMs = now ? now : 1;
-            if (!run.PatrolWaitTotalSinceMs)
-                run.PatrolWaitTotalSinceMs = run.PatrolWaitSinceMs;
+            run.Pick.PatrolWaitRoamer = roamer->GetGUID();
+            run.Pick.PatrolWaitSinceMs = now ? now : 1;
+            if (!run.Pick.PatrolWaitTotalSinceMs)
+                run.Pick.PatrolWaitTotalSinceMs = run.Pick.PatrolWaitSinceMs;
             RunRow("pull", "patrol_wait", bot, run.Group, run.InstanceId).Str("result", "begin").Str("why", refused)
                 .UInt("pull_n", run.Pulls + 1)
                 .UInt("head_entry", target->GetEntry()).Str("head_name", target->GetName()).UInt("head_spawn", uint32(target->GetSpawnId()))
@@ -1362,8 +1362,8 @@ void BotDungeonMgr::DropUnreachableMembers(Player* bot, Run& run, Creature* head
             reach = PullReach::Patrol;
         if (reach == PullReach::Yes)
             return false;
-        ++run.PullRefused["member_unreachable"];
-        ++run.PullRefused[Trinity::StringFormat("member_{}", PullReachKey(reach))];
+        ++run.Pick.PullRefused["member_unreachable"];
+        ++run.Pick.PullRefused[Trinity::StringFormat("member_{}", PullReachKey(reach))];
         return true;
     }), pack.end());
 }
@@ -1449,7 +1449,7 @@ bool BotDungeonMgr::RangedPullable(Player* bot, Run& run, Creature const* creatu
     SpellInfo const* const info = taunt ? sSpellMgr->GetSpellInfo(taunt, bot->GetMap()->GetDifficultyID()) : nullptr;
     if (!creature || !creature->IsAlive() || creature->IsInCombat())
         why = "in_combat";
-    else if (run.RangedPullDone.count(creature->GetGUID()))
+    else if (run.Pick.RangedPullDone.count(creature->GetGUID()))
         why = "tried";
     else if (!info)
         why = "no_taunt";
@@ -1463,7 +1463,7 @@ bool BotDungeonMgr::RangedPullable(Player* bot, Run& run, Creature const* creatu
         return true;
     // Each refusal reason once per creature, so a creature the ranged pull never reaches says why.
     if (creature && std::string_view(why) != "in_combat" && std::string_view(why) != "tried"
-        && run.RangedPullRefusedLogged.insert({ creature->GetGUID(), why }).second)
+        && run.Pick.RangedPullRefusedLogged.insert({ creature->GetGUID(), why }).second)
         TC_LOG_INFO("bots", "Bot '{}' ranged pull refused ({}): {} '{}' spawn {} at ({:.1f}, {:.1f}, {:.1f}) {:.1f} yd from ({:.1f}, {:.1f}, {:.1f})",
             bot->GetName(), why, creature->GetEntry(), creature->GetName(), creature->GetSpawnId(), creature->GetPositionX(),
             creature->GetPositionY(), creature->GetPositionZ(), bot->GetExactDist(creature), bot->GetPositionX(), bot->GetPositionY(),
@@ -1503,7 +1503,7 @@ void BotDungeonMgr::RangedPullGiveUp(Player* bot, Run& run, Unit* target, char c
     RunRow("pull", "ranged_pull", bot, run.Group, run.InstanceId).Str("result", "given_up").Str("why", why)
         .UInt("entry", target->GetEntry()).Str("name", target->GetName()).Real("target_yd", bot->GetExactDist(target)).Emit();
     // The pack's idle clock is spent: the next tick gives the pack up (`never_engaged`) and the walk goes on.
-    run.PackIdleMs = std::numeric_limits<uint32>::max() / 2;
+    run.Pull.PackIdleMs = std::numeric_limits<uint32>::max() / 2;
 }
 
 void BotDungeonMgr::RangedPullWalkStep(Player* bot, Run& run)
@@ -1511,23 +1511,23 @@ void BotDungeonMgr::RangedPullWalkStep(Player* bot, Run& run)
     Creature* const target = run.Pack.empty() ? nullptr : ObjectAccessor::GetCreature(*bot, run.Pack.front());
     if (!target || !target->IsAlive() || target->IsInCombat())
     {
-        run.RangedPullWalking = false;
+        run.Pick.RangedPullWalking = false;
         return;
     }
     uint32 const taunt = sBotRotationMgr->ResolveDerivedSpellId(bot, BotRotationDsl::DerivedSpell::Taunt);
     SpellInfo const* const info = taunt ? sSpellMgr->GetSpellInfo(taunt, bot->GetMap()->GetDifficultyID()) : nullptr;
-    bool const arrived = bot->GetExactDist(run.RangedPullX, run.RangedPullY, run.RangedPullZ) <= 1.5f;
+    bool const arrived = bot->GetExactDist(run.Pick.RangedPullX, run.Pick.RangedPullY, run.Pick.RangedPullZ) <= 1.5f;
     bool const sees = info && bot->IsWithinDistInMap(target, info->GetMaxRange(false, bot)) && bot->IsWithinLOSInMap(target);
     // On the point the taunt is cast once (a failure there is left to the pack's idle timeout); on the way, whenever the
     // tank sees the target in range, at most once a second, and the walk goes on after a failure.
     uint32 const now = getMSTime();
-    if (arrived || (sees && (!run.RangedPullTryMs || getMSTimeDiff(run.RangedPullTryMs, now) >= 1000)))
+    if (arrived || (sees && (!run.Pick.RangedPullTryMs || getMSTimeDiff(run.Pick.RangedPullTryMs, now) >= 1000)))
     {
-        run.RangedPullTryMs = now ? now : 1;
+        run.Pick.RangedPullTryMs = now ? now : 1;
         bool const cast = RangedPullTaunt(bot, run, target);
         if (cast || arrived)
         {
-            run.RangedPullWalking = false;
+            run.Pick.RangedPullWalking = false;
             if (!cast)
                 RangedPullGiveUp(bot, run, target, "taunt_failed_on_point");
             return;
@@ -1536,7 +1536,7 @@ void BotDungeonMgr::RangedPullWalkStep(Player* bot, Run& run)
     MotionMaster* const motion = bot->GetMotionMaster();
     bool const pointing = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE && bot->isMoving();
     if (!pointing && BotAI::MayMoveBot(bot, MoveOwner::Run, "ranged_pull_point"))
-        motion->MovePoint(0, run.RangedPullX, run.RangedPullY, run.RangedPullZ);
+        motion->MovePoint(0, run.Pick.RangedPullX, run.Pick.RangedPullY, run.Pick.RangedPullZ);
 }
 
 bool BotDungeonMgr::PickRangedPullPoint(Player* tank, Run const& run, Creature* target, float range, float& outX, float& outY,
@@ -1698,8 +1698,8 @@ void BotDungeonMgr::LogBossPullTrash(Player* bot, Run& run, BotGuideStep const& 
             bot->GetExactDist(creature), bot->IsWithinLOSInMap(creature) ? "" : " (out of its sight)",
             creature->IsInCombat() ? "in combat" : "out of combat", victim ? victim->GetName() : std::string(),
             creature->IsFlying() || creature->CanFly() ? "flying" : "ground",
-            BotAI::HoldsUnreachable(bot, creature->GetGUID()) || run.PullSkip.count(creature->GetGUID())
-                || run.BossRoomUnreachable.count(creature->GetGUID()) ? ", given up" : "");
+            BotAI::HoldsUnreachable(bot, creature->GetGUID()) || run.Pick.PullSkip.count(creature->GetGUID())
+                || run.Pick.BossRoomUnreachable.count(creature->GetGUID()) ? ", given up" : "");
     }
     TC_LOG_INFO("bots", "Bot '{}' boss pull: '{}' (order {}) in progress with {} trash alive within {:.0f} yd ({} in combat)",
         bot->GetName(), step.NpcName, step.Order, uint32(found.size()), BOT_DUNGEON_BOSS_PULL_TRASH_RANGE, inCombat);
@@ -1773,7 +1773,7 @@ Creature* BotDungeonMgr::PickBossRoomTrash(Player* bot, Run& run, Creature* boss
         Creature* const creature = unit->ToCreature();
         if (std::find(bossPack.begin(), bossPack.end(), creature->GetGUID()) != bossPack.end())
             return true;
-        if (BotAI::HoldsUnreachable(bot, creature->GetGUID()) || run.PullSkip.count(creature->GetGUID()))
+        if (BotAI::HoldsUnreachable(bot, creature->GetGUID()) || run.Pick.PullSkip.count(creature->GetGUID()))
             return true;
         if (!seenBy[creature->GetGUID()]->IsWithinLOSInMap(creature))
             return true;
@@ -1821,7 +1821,7 @@ Creature* BotDungeonMgr::PickBossRoomTrash(Player* bot, Run& run, Creature* boss
             : HeadReach(bot, head, nullptr, [this, &run, bot](Creature* c) { return PatrolReachable(bot, run, c); });
         if ((nearBoss || reach != PullReach::Yes) && RangedPullable(bot, run, head))
         {
-            run.RangedPullTarget = head->GetGUID();
+            run.Pick.RangedPullTarget = head->GetGUID();
             RunRow("pull", "boss_room", bot, run.Group, run.InstanceId).Str("result", "ranged_pull").UInt("boss", boss->GetEntry())
                 .Str("boss_name", boss->GetName()).UInt("entry", head->GetEntry()).Str("name", head->GetName())
                 .UInt("spawn_id", head->GetSpawnId()).Real("boss_yd", head->GetExactDist2d(boss)).Bool("near_boss", nearBoss)
@@ -1831,8 +1831,8 @@ Creature* BotDungeonMgr::PickBossRoomTrash(Player* bot, Run& run, Creature* boss
         }
         if (nearBoss || reach != PullReach::Yes)
         {
-            ++run.PullRefused[Trinity::StringFormat("boss_room_{}", nearBoss ? "near_boss" : PullReachKey(reach))];
-            if (run.BossRoomUnreachable.insert(head->GetGUID()).second)
+            ++run.Pick.PullRefused[Trinity::StringFormat("boss_room_{}", nearBoss ? "near_boss" : PullReachKey(reach))];
+            if (run.Pick.BossRoomUnreachable.insert(head->GetGUID()).second)
                 TC_LOG_INFO("bots", "Bot '{}' boss room of '{}': {} '{}' spawn {} at ({:.1f}, {:.1f}, {:.1f}) is not reached ({}), the boss is not held for it",
                     bot->GetName(), boss->GetName(), head->GetEntry(), head->GetName(), head->GetSpawnId(), head->GetPositionX(),
                     head->GetPositionY(), head->GetPositionZ(), nearBoss ? "near_boss" : PullReachKey(reach));
@@ -1969,7 +1969,7 @@ Creature* BotDungeonMgr::PickGuideTarget(Player* bot, Run& run, BotGuideStep con
             if (TryNavLinkCross(bot, best->GetPositionX(), best->GetPositionY(), best->GetPositionZ(), "nopath"))
                 return nullptr;
 
-            ++run.PullRefused[Trinity::StringFormat("guide_{}", PullReachKey(reach))];
+            ++run.Pick.PullRefused[Trinity::StringFormat("guide_{}", PullReachKey(reach))];
             continue;
         }
 

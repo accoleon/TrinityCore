@@ -137,7 +137,7 @@ bool BotDungeonMgr::TankHoldsSpotLocked(Player* tank, Run& run, Unit* target, bo
     if (!tank->IsAlive() || run.Wipe || run.Ending || IsCrossing(tank))
         return false;
     // The chained pull's gather moves the tank (`ChainGatherStep`).
-    if (run.ChainGathering)
+    if (run.Chain.ChainGathering)
         return true;
     if (tank->HasUnitState(UNIT_STATE_ROOT | UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED) || tank->GetVehicle())
         return false;
@@ -205,7 +205,7 @@ bool BotDungeonMgr::TankHoldsSpotLocked(Player* tank, Run& run, Unit* target, bo
         // point and that spread (`BOT_DUNGEON_PARTY_SPREAD_YD` more) must be out of every un-engaged aggro radius.
         safeTarget = ClearOfUnengaged(tank, run, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), unsafeBy,
             unsafeMargin, BOT_DUNGEON_PARTY_SPREAD_YD);
-        if (!safeTarget && opened && run.HoldGateTarget != target->GetGUID() && !(run.SightPhase && run.SightTarget == target->GetGUID()))
+        if (!safeTarget && opened && run.Spot.HoldGateTarget != target->GetGUID() && !(run.Spot.SightPhase && run.Spot.SightTarget == target->GetGUID()))
             MemberMoveAllowed(tank, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), "chase",
                 BOT_DUNGEON_PARTY_SPREAD_YD);
     }
@@ -222,10 +222,10 @@ bool BotDungeonMgr::TankHoldsSpotLocked(Player* tank, Run& run, Unit* target, bo
     // and the walk back was meant to draw the casters out of the Baron's radius to the tank (a spot dropped at 15 yd leaves the tank
     // off the Baron while the Attendants kill the casters, `kept_boss`); the melee gate below takes
     // the tank to them through the melee gate once the spot's wait is over.
-    if (run.HoldSpotSet && !run.Pack.empty() && opened && !run.HoldOpenedMs)
+    if (run.Spot.HoldSpotSet && !run.Pack.empty() && opened && !run.Spot.HoldOpenedMs)
     {
-        run.HoldOpenedMs = now ? now : 1;
-        float const fromSpot = tank->GetExactDist(run.HoldX, run.HoldY, run.HoldZ);
+        run.Spot.HoldOpenedMs = now ? now : 1;
+        float const fromSpot = tank->GetExactDist(run.Spot.HoldX, run.Spot.HoldY, run.Spot.HoldZ);
         if (fromSpot > BOT_DUNGEON_HOLD_SPOT_BACK_YD)
         {
             Creature* hereNearest = nullptr;
@@ -234,7 +234,7 @@ bool BotDungeonMgr::TankHoldsSpotLocked(Player* tank, Run& run, Unit* target, bo
                 tank->GetPositionZ(), hereNearest, hereMargin, 0.0f, /*roamFar=*/true, BOT_DUNGEON_PARTY_SPREAD_YD);
             BotEvent row = RunRow("pull", "hold_spot", tank, run.Group, run.InstanceId);
             row.Str("result", hereClear ? "dropped" : "kept_far").UInt("pull_n", run.Pulls)
-                .Real("spot_x", run.HoldX).Real("spot_y", run.HoldY).Real("spot_yd", fromSpot)
+                .Real("spot_x", run.Spot.HoldX).Real("spot_y", run.Spot.HoldY).Real("spot_yd", fromSpot)
                 .Str("target", target->GetName()).UInt("entry", target->GetEntry()).Bool("in_reach", inReach);
             if (hereNearest)
                 row.UInt("nearest_entry", hereNearest->GetEntry()).Str("nearest_name", hereNearest->GetName())
@@ -242,7 +242,7 @@ bool BotDungeonMgr::TankHoldsSpotLocked(Player* tank, Run& run, Unit* target, bo
                     .Real("nearest_yd", hereNearest->GetExactDist2d(tank)).Real("margin_yd", hereMargin);
             row.Emit();
             if (hereClear)
-                run.HoldSpotSet = false;
+                run.Spot.HoldSpotSet = false;
         }
     }
 
@@ -259,17 +259,17 @@ bool BotDungeonMgr::TankHoldsSpotLocked(Player* tank, Run& run, Unit* target, bo
     // of sight (`TankSightPull`) before the melee gate stands the party out for it (a tank that stands off a Shadowy Attendant 10.5 yd from
     // Baron Silverlaine while it shoots the healer down).
     {
-        bool const sightOn = run.SightPhase && run.SightTarget == target->GetGUID();
+        bool const sightOn = run.Spot.SightPhase && run.Spot.SightTarget == target->GetGUID();
         bool const bossGate = opened && !safeTarget && unsafeBy && gateChase
-            && !(run.HoldSpotSet && !run.Pack.empty() && run.HoldOpenedMs
-                && getMSTimeDiff(run.HoldOpenedMs, now) < BOT_DUNGEON_HOLD_SPOT_WAIT_MS
-                && target->GetExactDist2d(run.HoldX, run.HoldY) > BOT_DUNGEON_HOLD_SPOT_REACH_YD + target->GetCombatReach());
-        if ((sightOn || (opened && !inReach && (run.HoldGateTarget == target->GetGUID() || bossGate)))
+            && !(run.Spot.HoldSpotSet && !run.Pack.empty() && run.Spot.HoldOpenedMs
+                && getMSTimeDiff(run.Spot.HoldOpenedMs, now) < BOT_DUNGEON_HOLD_SPOT_WAIT_MS
+                && target->GetExactDist2d(run.Spot.HoldX, run.Spot.HoldY) > BOT_DUNGEON_HOLD_SPOT_REACH_YD + target->GetCombatReach());
+        if ((sightOn || (opened && !inReach && (run.Spot.HoldGateTarget == target->GetGUID() || bossGate)))
             && TankSightPull(tank, run, target, inReach))
             return true;
     }
 
-    if (run.HoldGateTarget == target->GetGUID() && opened)
+    if (run.Spot.HoldGateTarget == target->GetGUID() && opened)
     {
         if (gateChase)
             *gateChase = true;
@@ -277,21 +277,21 @@ bool BotDungeonMgr::TankHoldsSpotLocked(Player* tank, Run& run, Unit* target, bo
     }
     if (!safeTarget && opened && unsafeBy && IsEncounterBoss(unsafeBy) && gateChase)
     {
-        bool const spotWaiting = run.HoldSpotSet && !run.Pack.empty() && run.HoldOpenedMs
-            && getMSTimeDiff(run.HoldOpenedMs, now) < BOT_DUNGEON_HOLD_SPOT_WAIT_MS
-            && target->GetExactDist2d(run.HoldX, run.HoldY) > BOT_DUNGEON_HOLD_SPOT_REACH_YD + target->GetCombatReach();
+        bool const spotWaiting = run.Spot.HoldSpotSet && !run.Pack.empty() && run.Spot.HoldOpenedMs
+            && getMSTimeDiff(run.Spot.HoldOpenedMs, now) < BOT_DUNGEON_HOLD_SPOT_WAIT_MS
+            && target->GetExactDist2d(run.Spot.HoldX, run.Spot.HoldY) > BOT_DUNGEON_HOLD_SPOT_REACH_YD + target->GetCombatReach();
         if (!spotWaiting)
         {
-            run.HoldGateTarget = target->GetGUID();
-            if (run.HoldBossKeptTarget != target->GetGUID())
+            run.Spot.HoldGateTarget = target->GetGUID();
+            if (run.Spot.HoldBossKeptTarget != target->GetGUID())
             {
-                run.HoldBossKeptTarget = target->GetGUID();
+                run.Spot.HoldBossKeptTarget = target->GetGUID();
                 RunRow("pull", "hold_spot", tank, run.Group, run.InstanceId).Str("result", "kept_boss").Str("then", "melee_gate")
                     .UInt("pull_n", run.Pulls).Str("target", target->GetName()).UInt("entry", target->GetEntry())
                     .Str("target_guid", target->GetGUID().ToString()).Real("tank_yd", tank->GetExactDist2d(target))
                     .UInt("boss_entry", unsafeBy->GetEntry()).Str("boss", unsafeBy->GetName())
                     .Real("boss_yd", unsafeBy->GetExactDist2d(target)).Real("margin_yd", unsafeMargin)
-                    .UInt("held_ms", run.HoldOpenedMs ? getMSTimeDiff(run.HoldOpenedMs, now) : 0).Emit();
+                    .UInt("held_ms", run.Spot.HoldOpenedMs ? getMSTimeDiff(run.Spot.HoldOpenedMs, now) : 0).Emit();
             }
             *gateChase = true;
             return false;
@@ -299,42 +299,42 @@ bool BotDungeonMgr::TankHoldsSpotLocked(Player* tank, Run& run, Unit* target, bo
     }
 
     bool hold = false;
-    if (run.HoldSpotSet && !run.Pack.empty() && opened)
+    if (run.Spot.HoldSpotSet && !run.Pack.empty() && opened)
     {
-        float const targetSpotYd = target->GetExactDist2d(run.HoldX, run.HoldY);
+        float const targetSpotYd = target->GetExactDist2d(run.Spot.HoldX, run.Spot.HoldY);
         bool const targetAtSpot = targetSpotYd <= BOT_DUNGEON_HOLD_SPOT_REACH_YD + target->GetCombatReach();
-        bool waiting = getMSTimeDiff(run.HoldOpenedMs, now) < BOT_DUNGEON_HOLD_SPOT_WAIT_MS;
+        bool waiting = getMSTimeDiff(run.Spot.HoldOpenedMs, now) < BOT_DUNGEON_HOLD_SPOT_WAIT_MS;
         // The wait is for a pack that walks to the spot. A target that does not come closer is fought where it
         // stands: standing on the spot then only keeps the tank out of melee, its threat on the ranged opener alone.
         if (waiting && !targetAtSpot)
         {
             Unit const* const targetVictim = target->GetVictim();
             char const* notComing = nullptr;
-            if (run.HoldNotComingTarget == target->GetGUID())
+            if (run.Spot.HoldNotComingTarget == target->GetGUID())
                 waiting = false;
-            else if (targetVictim && targetVictim != tank && getMSTimeDiff(run.HoldOpenedMs, now) >= BOT_DUNGEON_HOLD_SPOT_ON_OTHER_MS)
+            else if (targetVictim && targetVictim != tank && getMSTimeDiff(run.Spot.HoldOpenedMs, now) >= BOT_DUNGEON_HOLD_SPOT_ON_OTHER_MS)
                 notComing = "on_other";
-            else if (run.HoldComeTarget != target->GetGUID())
+            else if (run.Spot.HoldComeTarget != target->GetGUID())
             {
-                run.HoldComeTarget = target->GetGUID();
-                run.HoldComeSinceMs = now ? now : 1;
-                run.HoldComeBestYd = targetSpotYd;
+                run.Spot.HoldComeTarget = target->GetGUID();
+                run.Spot.HoldComeSinceMs = now ? now : 1;
+                run.Spot.HoldComeBestYd = targetSpotYd;
             }
-            else if (targetSpotYd < run.HoldComeBestYd - BOT_DUNGEON_HOLD_SPOT_COME_YD)
+            else if (targetSpotYd < run.Spot.HoldComeBestYd - BOT_DUNGEON_HOLD_SPOT_COME_YD)
             {
-                run.HoldComeBestYd = targetSpotYd;
-                run.HoldComeSinceMs = now ? now : 1;
+                run.Spot.HoldComeBestYd = targetSpotYd;
+                run.Spot.HoldComeSinceMs = now ? now : 1;
             }
-            else if (getMSTimeDiff(run.HoldComeSinceMs, now) >= BOT_DUNGEON_HOLD_SPOT_COME_MS)
+            else if (getMSTimeDiff(run.Spot.HoldComeSinceMs, now) >= BOT_DUNGEON_HOLD_SPOT_COME_MS)
                 notComing = "still";
             if (notComing)
             {
-                run.HoldNotComingTarget = target->GetGUID();
+                run.Spot.HoldNotComingTarget = target->GetGUID();
                 waiting = false;
                 RunRow("pull", "hold_spot", tank, run.Group, run.InstanceId).Str("result", "not_coming").Str("why", notComing).UInt("pull_n", run.Pulls)
                     .Str("target", target->GetName()).UInt("entry", target->GetEntry())
                     .Real("spot_yd", targetSpotYd).Real("tank_yd", tank->GetExactDist2d(target))
-                    .UInt("held_ms", getMSTimeDiff(run.HoldOpenedMs, now)).UInt("still_ms", run.HoldComeTarget == target->GetGUID() ? getMSTimeDiff(run.HoldComeSinceMs, now) : 0)
+                    .UInt("held_ms", getMSTimeDiff(run.Spot.HoldOpenedMs, now)).UInt("still_ms", run.Spot.HoldComeTarget == target->GetGUID() ? getMSTimeDiff(run.Spot.HoldComeSinceMs, now) : 0)
                     .Str("target_victim", targetVictim ? targetVictim->GetName() : "").Bool("target_moving", target->isMoving())
                     .Bool("target_clear", safeTarget).Emit();
             }
@@ -350,42 +350,42 @@ bool BotDungeonMgr::TankHoldsSpotLocked(Player* tank, Run& run, Unit* target, bo
     if (hold && !safeTarget)
     {
         float const tankYd = tank->GetExactDist2d(target);
-        if (run.HoldReleasedTarget == target->GetGUID())
+        if (run.Spot.HoldReleasedTarget == target->GetGUID())
             hold = false;
         else
         {
-            if (run.HoldTarget != target->GetGUID())
+            if (run.Spot.HoldTarget != target->GetGUID())
             {
-                run.HoldTarget = target->GetGUID();
-                run.HoldTargetSinceMs = now ? now : 1;
-                run.HoldTargetBestYd = tankYd;
+                run.Spot.HoldTarget = target->GetGUID();
+                run.Spot.HoldTargetSinceMs = now ? now : 1;
+                run.Spot.HoldTargetBestYd = tankYd;
             }
-            else if (tankYd < run.HoldTargetBestYd - 2.0f)
+            else if (tankYd < run.Spot.HoldTargetBestYd - 2.0f)
             {
-                run.HoldTargetBestYd = tankYd;
-                run.HoldTargetSinceMs = now ? now : 1;
+                run.Spot.HoldTargetBestYd = tankYd;
+                run.Spot.HoldTargetSinceMs = now ? now : 1;
             }
             // The release never walks the tank into an encounter boss's aggro radius (a release after 15 s on a Shadowy
             // Attendant 17 yd from Baron Silverlaine would chase into the Baron). The hold is kept; the party fights the target where it stands.
             Creature* bossNear = nullptr;
-            if (hold && getMSTimeDiff(run.HoldTargetSinceMs, now) >= BOT_DUNGEON_UNSAFE_HOLD_MS)
+            if (hold && getMSTimeDiff(run.Spot.HoldTargetSinceMs, now) >= BOT_DUNGEON_UNSAFE_HOLD_MS)
             {
                 float bossMargin = 0.0f;
                 if (!ClearOfUnengaged(tank, run, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), bossNear,
                         bossMargin, BOT_DUNGEON_PARTY_SPREAD_YD) && bossNear && !IsEncounterBoss(bossNear))
                     bossNear = nullptr;
-                if (bossNear && run.HoldBossKeptTarget != target->GetGUID())
+                if (bossNear && run.Spot.HoldBossKeptTarget != target->GetGUID())
                 {
-                    run.HoldBossKeptTarget = target->GetGUID();
+                    run.Spot.HoldBossKeptTarget = target->GetGUID();
                     RunRow("pull", "hold_spot", tank, run.Group, run.InstanceId).Str("result", "kept_boss").UInt("pull_n", run.Pulls)
                         .Str("target", target->GetName()).UInt("entry", target->GetEntry()).Real("tank_yd", tankYd)
                         .UInt("boss_entry", bossNear->GetEntry()).Str("boss", bossNear->GetName())
                         .Real("boss_yd", bossNear->GetExactDist2d(target)).Real("margin_yd", bossMargin).Emit();
                 }
             }
-            if (hold && !bossNear && getMSTimeDiff(run.HoldTargetSinceMs, now) >= BOT_DUNGEON_UNSAFE_HOLD_MS)
+            if (hold && !bossNear && getMSTimeDiff(run.Spot.HoldTargetSinceMs, now) >= BOT_DUNGEON_UNSAFE_HOLD_MS)
             {
-                run.HoldReleasedTarget = target->GetGUID();
+                run.Spot.HoldReleasedTarget = target->GetGUID();
                 hold = false;
                 Creature* nearest = nullptr;
                 float margin = 0.0f;
@@ -394,8 +394,8 @@ bool BotDungeonMgr::TankHoldsSpotLocked(Player* tank, Run& run, Unit* target, bo
                 BotEvent row = RunRow("pull", "hold_spot", tank, run.Group, run.InstanceId);
                 row.Str("result", "released").UInt("pull_n", run.Pulls).Str("target", target->GetName())
                     .UInt("entry", target->GetEntry()).Real("tank_yd", tankYd)
-                    .Real("spot_yd", run.HoldSpotSet ? target->GetExactDist2d(run.HoldX, run.HoldY) : -1.0f)
-                    .UInt("held_ms", getMSTimeDiff(run.HoldTargetSinceMs, now));
+                    .Real("spot_yd", run.Spot.HoldSpotSet ? target->GetExactDist2d(run.Spot.HoldX, run.Spot.HoldY) : -1.0f)
+                    .UInt("held_ms", getMSTimeDiff(run.Spot.HoldTargetSinceMs, now));
                 if (nearest)
                     row.UInt("nearest_entry", nearest->GetEntry()).Str("nearest_name", nearest->GetName())
                         .UInt("nearest_spawn", uint32(nearest->GetSpawnId())).Real("nearest_yd", nearest->GetExactDist2d(target))
@@ -409,15 +409,15 @@ bool BotDungeonMgr::TankHoldsSpotLocked(Player* tank, Run& run, Unit* target, bo
         return false;
 
     MotionMaster* const motion = tank->GetMotionMaster();
-    float const toSpot = run.HoldSpotSet ? tank->GetExactDist(run.HoldX, run.HoldY, run.HoldZ) : 0.0f;
+    float const toSpot = run.Spot.HoldSpotSet ? tank->GetExactDist(run.Spot.HoldX, run.Spot.HoldY, run.Spot.HoldZ) : 0.0f;
 
-    if (run.HoldSpotSet && toSpot > BOT_DUNGEON_HOLD_SPOT_AT_YD)
+    if (run.Spot.HoldSpotSet && toSpot > BOT_DUNGEON_HOLD_SPOT_AT_YD)
     {
-        if (!run.HoldReturnLogged)
+        if (!run.Spot.HoldReturnLogged)
         {
-            run.HoldReturnLogged = true;
+            run.Spot.HoldReturnLogged = true;
             RunRow("pull", "hold_spot", tank, run.Group, run.InstanceId).Str("result", "returning").UInt("pull_n", run.Pulls)
-                .Real("spot_x", run.HoldX).Real("spot_y", run.HoldY).Real("spot_yd", toSpot).Str("target", target->GetName())
+                .Real("spot_x", run.Spot.HoldX).Real("spot_y", run.Spot.HoldY).Real("spot_yd", toSpot).Str("target", target->GetName())
                 .UInt("entry", target->GetEntry()).Bool("target_clear", safeTarget).Emit();
         }
 
@@ -425,7 +425,7 @@ bool BotDungeonMgr::TankHoldsSpotLocked(Player* tank, Run& run, Unit* target, bo
             && tank->isMoving();
         if (!pointing)
             if (BotAI::MayMoveBot(tank, MoveOwner::Run, "tank_hold"))
-                motion->MovePoint(0, run.HoldX, run.HoldY, run.HoldZ, true);
+                motion->MovePoint(0, run.Spot.HoldX, run.Spot.HoldY, run.Spot.HoldZ, true);
         return true;
     }
 
@@ -603,28 +603,28 @@ bool BotDungeonMgr::TankSightPull(Player* tank, Run& run, Unit* target, bool inR
                 .Real("boss_aggro_yd", boss->GetAttackDistance(tank));
     };
 
-    if (run.SightPhase && run.SightTarget != guid)
+    if (run.Spot.SightPhase && run.Spot.SightTarget != guid)
     {
         // The tank's target is another one now: the pull on the old target ends (it died, or the tank turned to an enemy
         // the threat pick put first).
-        Creature* const old = ObjectAccessor::GetCreature(*tank, run.SightTarget);
+        Creature* const old = ObjectAccessor::GetCreature(*tank, run.Spot.SightTarget);
         RunRow("pull", "sight_pull", tank, run.Group, run.InstanceId).Str("result", "released")
             .Str("why", !old || !old->IsAlive() ? "target_dead" : "target_changed").UInt("pull_n", run.Pulls)
-            .Str("target_guid", run.SightTarget.ToString()).UInt("entry", old ? old->GetEntry() : 0)
-            .UInt("spawn_id", old ? uint32(old->GetSpawnId()) : 0).UInt("phase", run.SightPhase)
-            .UInt("elapsed_ms", getMSTimeDiff(run.SightStartMs, now)).Str("new_target", creature->GetName()).Emit();
-        run.SightDone.insert(run.SightTarget);
-        run.SightPhase = 0;
-        run.SightTarget = ObjectGuid::Empty;
-        run.SightMemberSpot.clear();
+            .Str("target_guid", run.Spot.SightTarget.ToString()).UInt("entry", old ? old->GetEntry() : 0)
+            .UInt("spawn_id", old ? uint32(old->GetSpawnId()) : 0).UInt("phase", run.Spot.SightPhase)
+            .UInt("elapsed_ms", getMSTimeDiff(run.Spot.SightStartMs, now)).Str("new_target", creature->GetName()).Emit();
+        run.Spot.SightDone.insert(run.Spot.SightTarget);
+        run.Spot.SightPhase = 0;
+        run.Spot.SightTarget = ObjectGuid::Empty;
+        run.Spot.SightMemberSpot.clear();
     }
-    if (!run.SightPhase)
+    if (!run.Spot.SightPhase)
     {
-        if (inReach || run.SightDone.count(guid))
+        if (inReach || run.Spot.SightDone.count(guid))
             return false;
-        if (run.SightTestMs && getMSTimeDiff(run.SightTestMs, now) < BOT_DUNGEON_SIGHT_TEST_MS)
+        if (run.Spot.SightTestMs && getMSTimeDiff(run.Spot.SightTestMs, now) < BOT_DUNGEON_SIGHT_TEST_MS)
             return false;
-        run.SightTestMs = now ? now : 1;
+        run.Spot.SightTestMs = now ? now : 1;
         // An encounter boss among the blockers of every melee point: the pull ends once the target's own point is clear and
         // the melee gate takes the party to it. Any other blocker has no melee gate after it: the pull starts and ends on the
         // test the tank's chase makes (the target's point with the party's spread), so it runs whenever that chase is
@@ -664,28 +664,28 @@ bool BotDungeonMgr::TankSightPull(Player* tank, Run& run, Unit* target, bool inR
         ev.Emit();
         if (!found)
         {
-            run.SightDone.insert(guid);
+            run.Spot.SightDone.insert(guid);
             return false;
         }
-        run.SightTarget = guid;
-        run.SightX = x;
-        run.SightY = y;
-        run.SightZ = z;
-        run.SightStartMs = now ? now : 1;
-        run.SightSpreadYd = spreadYd;
-        run.SightPhaseMs = run.SightStartMs;
-        run.SightMemberSpot.clear();
-        run.SightPhase = BotAI::ThreatVictimOf(creature) == tank ? 2 : 1;
+        run.Spot.SightTarget = guid;
+        run.Spot.SightX = x;
+        run.Spot.SightY = y;
+        run.Spot.SightZ = z;
+        run.Spot.SightStartMs = now ? now : 1;
+        run.Spot.SightSpreadYd = spreadYd;
+        run.Spot.SightPhaseMs = run.Spot.SightStartMs;
+        run.Spot.SightMemberSpot.clear();
+        run.Spot.SightPhase = BotAI::ThreatVictimOf(creature) == tank ? 2 : 1;
     }
-    run.SightSeenMs = now ? now : 1;
+    run.Spot.SightSeenMs = now ? now : 1;
 
     // The end: the target's own point (with the pull's spread) is out of every un-engaged aggro radius (the melee gate or
     // the chase then reaches it), or the bound is spent.
     Creature* nearest = nullptr;
     float margin = 0.0f;
     bool const clearNow = ClearOfUnengaged(tank, run, creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ(),
-        nearest, margin, run.SightSpreadYd);
-    bool const spent = getMSTimeDiff(run.SightStartMs, now) >= BOT_DUNGEON_SIGHT_PULL_MS;
+        nearest, margin, run.Spot.SightSpreadYd);
+    bool const spent = getMSTimeDiff(run.Spot.SightStartMs, now) >= BOT_DUNGEON_SIGHT_PULL_MS;
     if (clearNow || spent)
     {
         BotEvent ev = row(clearNow ? "arrived" : "released");
@@ -694,24 +694,24 @@ bool BotDungeonMgr::TankSightPull(Player* tank, Run& run, Unit* target, bool inR
         if (nearest)
             ev.UInt("nearest_entry", nearest->GetEntry()).Str("nearest_name", nearest->GetName())
                 .Real("nearest_yd", nearest->GetExactDist2d(creature)).Real("margin_yd", margin);
-        ev.UInt("phase", run.SightPhase).UInt("elapsed_ms", getMSTimeDiff(run.SightStartMs, now))
-            .Real("point_tank_yd", tank->GetExactDist(run.SightX, run.SightY, run.SightZ)).Emit();
-        run.SightDone.insert(guid);
-        run.SightPhase = 0;
-        run.SightTarget = ObjectGuid::Empty;
-        run.SightMemberSpot.clear();
+        ev.UInt("phase", run.Spot.SightPhase).UInt("elapsed_ms", getMSTimeDiff(run.Spot.SightStartMs, now))
+            .Real("point_tank_yd", tank->GetExactDist(run.Spot.SightX, run.Spot.SightY, run.Spot.SightZ)).Emit();
+        run.Spot.SightDone.insert(guid);
+        run.Spot.SightPhase = 0;
+        run.Spot.SightTarget = ObjectGuid::Empty;
+        run.Spot.SightMemberSpot.clear();
         return false;
     }
 
     MotionMaster* const motion = tank->GetMotionMaster();
     MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
-    if (run.SightPhase == 1)
+    if (run.Spot.SightPhase == 1)
     {
         // The taunt (the rotation's `target_loose` taunt rule on its victim) turns the target on the tank; it stands
         // facing it until then.
         bool const turned = BotAI::ThreatVictimOf(creature) == tank;
         bool const tauntReach = tank->IsWithinDistInMap(creature, BOT_DUNGEON_SIGHT_TAUNT_YD) && tank->IsWithinLOSInMap(creature);
-        if (!turned && tauntReach && getMSTimeDiff(run.SightPhaseMs, now) < BOT_DUNGEON_SIGHT_TAUNT_WAIT_MS)
+        if (!turned && tauntReach && getMSTimeDiff(run.Spot.SightPhaseMs, now) < BOT_DUNGEON_SIGHT_TAUNT_WAIT_MS)
         {
             if (active == CHASE_MOTION_TYPE || active == POINT_MOTION_TYPE || active == FOLLOW_MOTION_TYPE)
             {
@@ -724,18 +724,18 @@ bool BotDungeonMgr::TankSightPull(Player* tank, Run& run, Unit* target, bool inR
             BotAI::FaceForAction(tank, creature);
             return true;
         }
-        run.SightPhase = 2;
-        run.SightPhaseMs = now ? now : 1;
-        row("moving").Str("why", turned ? "turned" : (tauntReach ? "taunt_wait" : "taunt_reach")).UInt("waited_ms", getMSTimeDiff(run.SightStartMs, now))
-            .Real("x", run.SightX).Real("y", run.SightY).Emit();
+        run.Spot.SightPhase = 2;
+        run.Spot.SightPhaseMs = now ? now : 1;
+        row("moving").Str("why", turned ? "turned" : (tauntReach ? "taunt_wait" : "taunt_reach")).UInt("waited_ms", getMSTimeDiff(run.Spot.SightStartMs, now))
+            .Real("x", run.Spot.SightX).Real("y", run.Spot.SightY).Emit();
     }
 
-    if (tank->GetExactDist(run.SightX, run.SightY, run.SightZ) > 1.0f)
+    if (tank->GetExactDist(run.Spot.SightX, run.Spot.SightY, run.Spot.SightZ) > 1.0f)
     {
         bool const pointing = active == POINT_MOTION_TYPE && tank->isMoving();
         if (!pointing)
             if (BotAI::MayMoveBot(tank, MoveOwner::Run, "tank_sight_pull"))
-                motion->MovePoint(0, run.SightX, run.SightY, run.SightZ, true);
+                motion->MovePoint(0, run.Spot.SightX, run.Spot.SightY, run.Spot.SightZ, true);
     }
     else
     {
@@ -763,27 +763,27 @@ bool BotDungeonMgr::SightPullSpot(Player* member, float& x, float& y, float& z)
     if (!entry || entry->MapId != member->GetMapId())
         return false;
     Run& run = *entry;
-    if (run.SightPhase != 2 || run.Tank == member->GetGUID())
+    if (run.Spot.SightPhase != 2 || run.Tank == member->GetGUID())
         return false;
     uint32 const now = getMSTime();
-    Creature* const target = ObjectAccessor::GetCreature(*member, run.SightTarget);
+    Creature* const target = ObjectAccessor::GetCreature(*member, run.Spot.SightTarget);
     if (!target || !target->IsAlive())
     {
         RunRow("pull", "sight_pull", member, run.Group, run.InstanceId).Str("result", "released").Str("why", "target_dead")
-            .UInt("pull_n", run.Pulls).Str("target_guid", run.SightTarget.ToString()).UInt("entry", target ? target->GetEntry() : 0)
-            .UInt("spawn_id", target ? uint32(target->GetSpawnId()) : 0).UInt("phase", run.SightPhase)
-            .UInt("elapsed_ms", getMSTimeDiff(run.SightStartMs, now)).Emit();
-        run.SightDone.insert(run.SightTarget);
-        run.SightPhase = 0;
-        run.SightTarget = ObjectGuid::Empty;
-        run.SightMemberSpot.clear();
+            .UInt("pull_n", run.Pulls).Str("target_guid", run.Spot.SightTarget.ToString()).UInt("entry", target ? target->GetEntry() : 0)
+            .UInt("spawn_id", target ? uint32(target->GetSpawnId()) : 0).UInt("phase", run.Spot.SightPhase)
+            .UInt("elapsed_ms", getMSTimeDiff(run.Spot.SightStartMs, now)).Emit();
+        run.Spot.SightDone.insert(run.Spot.SightTarget);
+        run.Spot.SightPhase = 0;
+        run.Spot.SightTarget = ObjectGuid::Empty;
+        run.Spot.SightMemberSpot.clear();
         return false;
     }
-    if (getMSTimeDiff(run.SightSeenMs, now) > BOT_DUNGEON_SIGHT_SEEN_MS)
+    if (getMSTimeDiff(run.Spot.SightSeenMs, now) > BOT_DUNGEON_SIGHT_SEEN_MS)
         return false;
 
-    auto const cached = run.SightMemberSpot.find(member->GetGUID());
-    if (cached != run.SightMemberSpot.end())
+    auto const cached = run.Spot.SightMemberSpot.find(member->GetGUID());
+    if (cached != run.Spot.SightMemberSpot.end())
     {
         x = cached->second[0];
         y = cached->second[1];
@@ -793,9 +793,9 @@ bool BotDungeonMgr::SightPullSpot(Player* member, float& x, float& y, float& z)
 
     // The member's own point 2 yd off the point on its own bearing (its slot in the party), when that point is as hidden
     // and as clear as the point; else the point itself.
-    x = run.SightX;
-    y = run.SightY;
-    z = run.SightZ;
+    x = run.Spot.SightX;
+    y = run.Spot.SightY;
+    z = run.Spot.SightZ;
     uint32 slot = 0;
     if (Group* const group = member->GetGroup())
         for (GroupReference const& reference : group->GetMembers())
@@ -806,12 +806,12 @@ bool BotDungeonMgr::SightPullSpot(Player* member, float& x, float& y, float& z)
         }
     Map* const map = member->GetMap();
     float const a = float(slot) * 2.0f * float(M_PI) / 5.0f;
-    float const ox = run.SightX + std::cos(a) * 2.0f;
-    float const oy = run.SightY + std::sin(a) * 2.0f;
-    float const oz = map->GetHeight(member->GetPhaseShift(), ox, oy, run.SightZ + 4.0f, true, 10.0f);
+    float const ox = run.Spot.SightX + std::cos(a) * 2.0f;
+    float const oy = run.Spot.SightY + std::sin(a) * 2.0f;
+    float const oz = map->GetHeight(member->GetPhaseShift(), ox, oy, run.Spot.SightZ + 4.0f, true, 10.0f);
     Creature* nearest = nullptr;
     float margin = 0.0f;
-    if (std::isfinite(oz) && oz > INVALID_HEIGHT && std::fabs(oz - run.SightZ) <= 2.0f
+    if (std::isfinite(oz) && oz > INVALID_HEIGHT && std::fabs(oz - run.Spot.SightZ) <= 2.0f
         && !map->isInLineOfSight(member->GetPhaseShift(), target->GetPositionX(), target->GetPositionY(),
             target->GetPositionZ() + target->GetCollisionHeight(), ox, oy, oz + member->GetCollisionHeight(), LINEOFSIGHT_ALL_CHECKS,
             VMAP::ModelIgnoreFlags::M2)
@@ -821,6 +821,6 @@ bool BotDungeonMgr::SightPullSpot(Player* member, float& x, float& y, float& z)
         y = oy;
         z = oz;
     }
-    run.SightMemberSpot[member->GetGUID()] = { x, y, z };
+    run.Spot.SightMemberSpot[member->GetGUID()] = { x, y, z };
     return true;
 }
