@@ -1088,7 +1088,8 @@ std::size_t BotPoolMgr::CountBotState(ObjectGuid guid, std::size_t& kept) const
         std::lock_guard<std::mutex> lock(_heldMutex);
         heldCount = _held.count(guid);
     }
-    kept = _roster.count(guid) + _logins.count(guid) + heldCount;
+    std::size_t growingCount = std::ranges::count_if(_growing, [&](std::shared_ptr<GrowingBot> const& bot) { return bot->Creation.Guid == guid; });
+    kept = _roster.count(guid) + _logins.count(guid) + heldCount + growingCount;
     return 0;
 }
 
