@@ -41,6 +41,7 @@ EndScriptData */
 #include "BotTimeline.h"
 #include "GameTime.h"
 #include "Group.h"
+#include "InstanceLockMgr.h"
 #include "BotLfgMgr.h"
 #include "BotLootMgr.h"
 #include "CombatManager.h"
@@ -706,6 +707,7 @@ public:
             // `.bots difficulty <bot> <DifficultyID>` - the raid difficulty the bot and its group enter a raid at, as the
             // client's raid difficulty menu sets it (staging for a teleport into a raid instance).
             { "difficulty", HandleBotsDifficultyCommand, rbac::RBAC_PERM_COMMAND_BOTS_TELEPORT, Console::Yes },
+            { "unbind", HandleBotsUnbindCommand, rbac::RBAC_PERM_COMMAND_BOTS_TELEPORT, Console::Yes },
             { "summon", HandleBotsSummonCommand, rbac::RBAC_PERM_COMMAND_BOTS_SUMMON, Console::Yes },
             { "position", HandleBotsPositionCommand, rbac::RBAC_PERM_COMMAND_BOTS_POSITION, Console::Yes },
             // The surfaces at a point, top-down, with what the core reads on each (read-only).
@@ -4430,6 +4432,30 @@ public:
 
         handler->SendSysMessage(Trinity::StringFormat("Bot '{}' raid difficulty {} ({}){}.", bot->GetName(), difficultyId,
             difficulty->Name[DEFAULT_LOCALE], group ? ", its group's too" : ""));
+        return true;
+    }
+
+    /// `.bots unbind <botname> [<mapId>]`: the console's `.instance unbind` for a bot - its instance locks (all, or the
+    /// map's) are reset, so its next entry makes a fresh instance.
+    static bool HandleBotsUnbindCommand(ChatHandler* handler, std::string_view botName, Optional<uint32> mapId)
+    {
+        Player* bot = ObjectAccessor::FindConnectedPlayerByName(std::string(botName));
+        if (!bot || !bot->IsInWorld())
+        {
+            handler->PSendSysMessage("Bot '%s' is not online.", std::string(botName).c_str());
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        std::vector<InstanceLock const*> reset;
+        std::vector<InstanceLock const*> kept;
+        sInstanceLockMgr.ResetInstanceLocksForPlayer(bot->GetGUID(), mapId, {}, &reset, &kept);
+        std::string list;
+        for (InstanceLock const* lock : reset)
+            list += Trinity::StringFormat(" map {} difficulty {} instance {};", lock->GetMapId(), uint32(lock->GetDifficultyId()), lock->GetInstanceId());
+        std::string keptList;
+        for (InstanceLock const* lock : kept)
+            keptList += Trinity::StringFormat(" map {} difficulty {} instance {};", lock->GetMapId(), uint32(lock->GetDifficultyId()), lock->GetInstanceId());
+        handler->SendSysMessage(Trinity::StringFormat("Bot '{}' unbound {} lock(s):{} kept {}:{}", bot->GetName(), reset.size(), list, kept.size(), keptList));
         return true;
     }
 

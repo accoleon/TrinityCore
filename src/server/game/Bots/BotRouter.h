@@ -110,6 +110,15 @@ public:
     /// map counts as an exit too, as Plan links it from the bot's start.
     bool MapHasExit(uint32 mapId, Player* bot = nullptr);
 
+    /// The first loaded entrance (a kind 10 edge with a source) into \a instanceMap: \a src where it is entered from,
+    /// \a dst where it lands. False when the router knows none.
+    bool DungeonEntrance(uint32 instanceMap, WorldLocation& src, WorldLocation& dst);
+
+    /// The RefType of a kind 10 edge built from a static server-side areatrigger spawn (RefId = its SpawnId), and the
+    /// edge id base above every bot_travel_edge id (the edge's id is the base + the spawn id).
+    static constexpr uint8 AT_SPAWN_REF_TYPE = 6;
+    static constexpr uint32 AT_SPAWN_EDGE_BASE = 0x70000000;
+
 private:
     BotRouter() = default;
 
@@ -160,6 +169,7 @@ private:
 
     bool LoadTables(std::string& error);
     uint32 AddNode(Node n);
+    void LoadAreaTriggerEntrances();
     int32 RegionOf(Node const& n, std::string const& tag) const;
     uint32 UiMapNear(uint32 map, float x, float y) const;
     uint32 ResolveUiMap(BotRouterPos const& p, Player const* bot = nullptr) const;

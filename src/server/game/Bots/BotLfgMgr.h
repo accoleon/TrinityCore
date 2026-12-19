@@ -319,11 +319,14 @@ public:
     /// group's run is driven without an LFG state (`BotDungeonMgr::IsDrivingRun`). An entry is dropped when its
     /// group disbands (`CheckHumanDungeonRuns`' sweep) or its run ends (`BotInstanceController::EndRun`). Each
     /// add and drop writes one `bots` log line. Any thread.
-    void RegisterStagedGroup(ObjectGuid group, uint32 instanceMap, std::string const& how);
+    /// \a travel: the group is not placed; its members travel to the map's entrance and walk in (`BotDungeonMgr::UpdateWalkIn`).
+    void RegisterStagedGroup(ObjectGuid group, uint32 instanceMap, std::string const& how, bool travel = false);
     void DropStagedGroup(ObjectGuid group, std::string const& why);
     bool IsStagedGroup(ObjectGuid group) const;
     /// The map of a registered `instance` group, else 0.
     uint32 GetStagedInstanceMap(ObjectGuid group) const;
+    /// The map a registered `travel` group walks into, else 0.
+    uint32 GetStagedTravelMap(ObjectGuid group) const;
 
     /// `LFGMgr::TeleportPlayer` refused the teleport into \a groupGuid's run to bot \a guid for a
     /// state of the bot's own that ends by itself, and kept it in the group: its own teleport was
@@ -985,6 +988,7 @@ private:
     {
         uint32 InstanceMap = 0;
         std::string How;
+        bool Travel = false;
     };
     mutable std::mutex _stagedGroupsMutex;
     std::map<ObjectGuid, StagedGroup> _stagedGroups;   // bot-state: lock _stagedGroupsMutex

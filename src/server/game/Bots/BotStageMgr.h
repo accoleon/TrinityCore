@@ -98,6 +98,10 @@ struct BotStageAction
     /// Group: `instance <mapId> <difficulty>` - the group's difficulty is set and its members enter the map at its
     /// entrance (the alternative to `finder`).
     bool Instance = false;
+    /// Group: `travel <mapId> <difficulty>` - the leader sets the difficulty through the client's handler and the
+    /// members travel to the map's entrance and walk in (`BotDungeonMgr::StartWalkIn`); InstanceMap/InstanceDifficulty
+    /// carry the map and the difficulty.
+    bool Travel = false;
     uint32 InstanceMap = 0;
     uint8 InstanceDifficulty = 0;
     /// Group: `cleared <DungeonEncounter id>[,...]` - those bosses are done once the group is on the instance map.

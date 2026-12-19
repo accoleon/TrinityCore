@@ -390,6 +390,19 @@ public:
     /// now; \a missed names each quest left unrewarded and why.
     uint32 TakeEntryQuestsAtEntrance(Player* member, std::string& missed) const;
 
+    /// A party sent to a dungeon the way players go there, with no finder: the leader \a leader sets the group's
+    /// difficulty through the client's own handler (CMSG_SET_DUNGEON_DIFFICULTY / CMSG_SET_RAID_DIFFICULTY), the group
+    /// is registered as a staged run on \a instanceMap with travel (`BotLfgMgr::RegisterStagedGroup`), and each member
+    /// then travels to the map's entrance and walks in (`UpdateWalkIn`). False with \a reply naming why when the
+    /// leader leads no group, the group is a finder group, the router knows no entrance into the map or the handler
+    /// left another difficulty. World thread only.
+    bool StartWalkIn(Player* leader, uint32 instanceMap, uint8 difficulty, std::string& reply);
+
+    /// The walk-in of a member of a `travel` group not yet on its instance map: the routed trip to the entrance
+    /// (`BotQuestMgr::TravelToMap`), held within WALKIN_GATHER_YD of the entrance until every living member stands
+    /// there too or is inside (at most WALKIN_GATHER_MAX_MS). True when it owns the bot's tick.
+    bool UpdateWalkIn(Player* bot);
+
     /// One authored traversal link, loaded from
     /// `characters.bot_nav_link`. Only rows the author confirmed in-game
     /// (`verified = 1`) are ever loaded, so no unvalidated row can steer a bot.
@@ -505,6 +518,12 @@ public:
 private:
     BotDungeonMgr() = default;
     ~BotDungeonMgr() = default;
+
+    /// One member's walk-in bookkeeping (`UpdateWalkIn`): when it first held at the entrance for the party, when its
+    /// trip last failed (retried after WALKIN_RETRY_MS) and whether the hold was logged.
+    struct WalkInState { uint32 GatherSinceMs = 0; uint32 FailMs = 0; bool GatherLogged = false; bool GatherDone = false; bool StartLogged = false; };
+    std::mutex _walkInMutex;
+    std::map<ObjectGuid, WalkInState> _walkIn;          // guarded by _walkInMutex
 
     /// A nav-link hop in flight: the far mouth the bot was
     /// sent to, the link it came from, its deadline and its re-emit clock.

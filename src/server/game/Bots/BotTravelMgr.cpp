@@ -2508,7 +2508,8 @@ bool BotTravelMgr::RouterHopExecutable(HopShape const& s)
         case 4:  return s.HasSrc && s.RefType == 1 && s.HasGossip;         // gossip option of a creature
         case 8:  return !s.HasSrc && s.SpellId;                            // instant spell cast
         case 9:  return !s.HasSrc && s.RefType == 5 && s.SpellId;          // use an item (its on-use spell)
-        case 10: return s.HasSrc && (s.RefType == 4 || s.RefType == 2);    // dungeon entrance: areatrigger or gameobject
+        case 10: return s.HasSrc && (s.RefType == 4 || s.RefType == 2      // dungeon entrance: areatrigger or gameobject,
+            || s.RefType == BotRouter::AT_SPAWN_REF_TYPE);                 // or a server-side areatrigger spawn
                                                                            // (ref 1 = creature: no executor)
         case 11: return s.HasSrc && s.RefType == 1 && s.HasTaxiNodes;      // flight from a flight master
         case 12:
@@ -2676,6 +2677,12 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
         return castVerdict(r, "cast spell " + std::to_string(hop.SpellId));
     }
 
+    // An areatrigger spawn entrance the walk to its centre already crossed: the bot stands on the instance map.
+    if (hop.Kind == 10 && hop.RefType == BotRouter::AT_SPAWN_REF_TYPE && bot->GetMapId() == hop.Dst.GetMapId())
+    {
+        summary = "areatrigger spawn " + std::to_string(hop.RefId) + " ported the bot on the walk to it";
+        return HopOutcome::Executed;
+    }
     if (hop.Src.GetMapId() != bot->GetMapId())
         return fail(HopFailReason::BotState, "the hop starts on map " + std::to_string(hop.Src.GetMapId()) + ", the bot is on " + std::to_string(bot->GetMapId()));
 
@@ -2757,6 +2764,26 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
         case 1:     // portal gameobject
         case 10:    // dungeon entrance
         {
+            // A server-side areatrigger spawn (BotRouter::LoadAreaTriggerEntrances): its TELEPORT action ports the unit
+            // that stands in its shape, so the hop walks to the spawn's centre and waits there for the teleport.
+            if (hop.RefType == BotRouter::AT_SPAWN_REF_TYPE)
+            {
+                if (TransferAbortParams const deny = Map::PlayerCannotEnter(hop.Dst.GetMapId(), bot))
+                    return fail(HopFailReason::CannotEnter, "areatrigger spawn " + std::to_string(hop.RefId) + " leads to map " + std::to_string(hop.Dst.GetMapId())
+                        + ", which refuses the bot (transfer abort " + std::to_string(uint32(deny.Reason)) + ")");
+                if (bot->IsBeingTeleported())
+                {
+                    summary = "entered areatrigger spawn " + std::to_string(hop.RefId) + ", the teleport is in flight";
+                    return HopOutcome::Executed;
+                }
+                if (!InReach(bot, hop.Src, 1.5f))
+                    return walk(hop.Src, 1.5f);
+                if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+                    BotTravelMgr::Dismount(bot);
+                bot->StopMoving();
+                summary = "stands at areatrigger spawn " + std::to_string(hop.RefId) + "'s centre, waiting for its teleport";
+                return HopOutcome::Executed;
+            }
             if (hop.Kind == 10 && hop.RefType == 4)
             {
                 AreaTriggerEntry const* at = sAreaTriggerStore.LookupEntry(hop.RefId);
@@ -3818,7 +3845,7 @@ struct BotTravelMgr::RoutedTripRun
                 {
                     PlanHop eh;
                     bool const have = trip.EdgeResolved ? (eh = trip.EdgeHop, true) : sBotRouter->GetHop(th.EdgeId, th.Reverse, eh);
-                    planned = have && (eh.Kind == 3 || (eh.Kind == 10 && eh.RefType == 4) || ((eh.Kind == 12 || eh.Kind == 13) && eh.WalkPortal));
+                    planned = have && (eh.Kind == 3 || (eh.Kind == 10 && (eh.RefType == 4 || eh.RefType == BotRouter::AT_SPAWN_REF_TYPE)) || ((eh.Kind == 12 || eh.Kind == 13) && eh.WalkPortal));
                 }
             }
             // The walk to an areatrigger hop's source ends inside the trigger (edge 46's source lies 9 yd into trigger 527's
@@ -3830,7 +3857,7 @@ struct BotTravelMgr::RoutedTripRun
                 BotRouterHop const& nh = trip.Hops[trip.HopIndex + 1];
                 PlanHop eh;
                 if (sBotRouter->GetHop(nh.EdgeId, nh.Reverse, eh)
-                    && (eh.Kind == 3 || (eh.Kind == 10 && eh.RefType == 4) || ((eh.Kind == 12 || eh.Kind == 13) && eh.WalkPortal))
+                    && (eh.Kind == 3 || (eh.Kind == 10 && (eh.RefType == 4 || eh.RefType == BotRouter::AT_SPAWN_REF_TYPE)) || ((eh.Kind == 12 || eh.Kind == 13) && eh.WalkPortal))
                     && eh.Dst.GetMapId() == bot->GetMapId() && bot->GetExactDist2d(eh.Dst) <= 25.0f)
                 {
                     planned = true;
@@ -4620,7 +4647,7 @@ struct BotTravelMgr::RoutedTripRun
             && Distance3D(bot, trip.ActionPos.GetPositionX(), trip.ActionPos.GetPositionY(), trip.ActionPos.GetPositionZ()) > HOP_JUMP_YD;
         // An areatrigger hop is ported by the client stand-in (BotMgr::ReportAreaTriggers) the moment the walk crosses the
         // trigger's edge, which can land before this executor ever saw the bot inside: standing at a far Dst is the landing.
-        bool const areaTriggerHop = hop.Kind == 3 || (hop.Kind == 10 && hop.RefType == 4) || ((hop.Kind == 12 || hop.Kind == 13) && hop.WalkPortal);
+        bool const areaTriggerHop = hop.Kind == 3 || (hop.Kind == 10 && (hop.RefType == 4 || hop.RefType == BotRouter::AT_SPAWN_REF_TYPE)) || ((hop.Kind == 12 || hop.Kind == 13) && hop.WalkPortal);
         bool const portedOnTheWalk = areaTriggerHop && !trip.ActionDone && !bot->IsBeingTeleported() && hop.HasSrc
             && hop.Dst.GetMapId() == bot->GetMapId() && hop.Src.GetMapId() == hop.Dst.GetMapId() && hop.Src.GetExactDist2d(hop.Dst) > 50.0f
             && dstGap <= HOP_AT_DST_YD;

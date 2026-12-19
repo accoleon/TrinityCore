@@ -2332,6 +2332,13 @@ void BotStageMgr::Execute(BotStageAction const& action, Lane& lane)
                 ok = leader && sBotLfgMgr->EnterStagedGroup(leader, action.FinderDungeon, blockEndMs, entry);
                 reply += "; " + entry;
             }
+            if (ok && action.Travel)
+            {
+                Player* leader = ObjectAccessor::FindConnectedPlayerByName(action.Members.front());
+                std::string walkIn = "walk-in refused: the leader is not online";
+                ok = leader && sBotDungeonMgr->StartWalkIn(leader, action.InstanceMap, action.InstanceDifficulty, walkIn);
+                reply += "; " + walkIn;
+            }
             if (ok && (action.Instance || !action.Cleared.empty()))
             {
                 Player* leader = ObjectAccessor::FindConnectedPlayerByName(action.Members.front());

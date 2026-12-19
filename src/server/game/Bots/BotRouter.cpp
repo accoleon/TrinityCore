@@ -276,6 +276,84 @@ bool BotRouter::EnsureLoaded()
     return true;
 }
 
+// A dungeon or raid entrance with no client AreaTrigger.db2 row is a static server-side areatrigger spawn (`areatrigger`)
+// whose template's TELEPORT action (areatrigger_template_actions ActionType 2) ports the entering unit to a
+// world_safe_locs point on the instance map (AreaTrigger::DoActions). bot_travel_edge holds only the compiled LibRover
+// rows, so each such spawn on an open-world map becomes a kind 10 edge here: source = the spawn's centre, destination =
+// the safe location, RefType AT_SPAWN_REF_TYPE with RefId = the spawn id (the executor walks into the spawn's shape).
+void BotRouter::LoadAreaTriggerEntrances()
+{
+    QueryResult r = WorldDatabase.Query(
+        "SELECT CAST(a.SpawnId AS CHAR), CAST(a.MapId AS CHAR), CAST(a.PosX AS CHAR), CAST(a.PosY AS CHAR), CAST(a.PosZ AS CHAR), "
+        "CAST(w.ID AS CHAR), CAST(w.MapID AS CHAR), CAST(w.LocX AS CHAR), CAST(w.LocY AS CHAR), CAST(w.LocZ AS CHAR), CAST(a.Comment AS CHAR) "
+        "FROM areatrigger a "
+        "JOIN areatrigger_create_properties cp ON cp.Id = a.AreaTriggerCreatePropertiesId AND cp.IsCustom = a.IsCustom "
+        "JOIN areatrigger_template_actions act ON act.AreaTriggerId = cp.AreaTriggerId AND act.IsCustom = cp.IsAreatriggerCustom "
+        "JOIN world_safe_locs w ON w.ID = act.ActionParam "
+        "WHERE act.ActionType = 2 AND w.MapID <> a.MapId ORDER BY a.SpawnId");
+    if (!r)
+        return;
+    uint32 added = 0;
+    do
+    {
+        Field* f = r->Fetch();
+        uint32 const spawnId = uint32(Num0(f[0]));
+        uint32 const srcMap = uint32(Num0(f[1]));
+        uint32 const dstMap = uint32(Num0(f[6]));
+        MapEntry const* const src = sMapStore.LookupEntry(srcMap);
+        MapEntry const* const dst = sMapStore.LookupEntry(dstMap);
+        if (!src || !dst || src->Instanceable() || !dst->Instanceable())
+            continue;
+        EdgeRow row;
+        row.Id = AT_SPAWN_EDGE_BASE + spawnId;
+        row.Kind = 10;
+        row.Faction = 0;
+        row.HasGate = false;
+        row.Gate = 0;
+        row.HasCost = false;
+        row.Cost = 0.0f;
+        row.Title = Str0(f[10]);
+        row.RefType = AT_SPAWN_REF_TYPE;
+        row.RefId = spawnId;
+        row.DstMap = dstMap;
+        row.HasSrc = true;
+        row.Src = WorldLocation(srcMap, float(Num0(f[2])), float(Num0(f[3])), float(Num0(f[4])));
+        row.Dst = WorldLocation(dstMap, float(Num0(f[7])), float(Num0(f[8])), float(Num0(f[9])));
+        row.SrcLine = Trinity::StringFormat("areatrigger:{}", spawnId);
+        uint32 const ei = uint32(_edges.size());
+        _edges.push_back(row);
+        ++_loadedByKind[10];
+
+        Node a, b;
+        a.Map = srcMap; a.X = row.Src.GetPositionX(); a.Y = row.Src.GetPositionY(); a.Z = row.Src.GetPositionZ();
+        a.UiMap = ResolveUiMap(BotRouterPos{ a.Map, a.X, a.Y, a.Z, 0 });
+        b.Map = dstMap; b.X = row.Dst.GetPositionX(); b.Y = row.Dst.GetPositionY(); b.Z = row.Dst.GetPositionZ();
+        b.UiMap = ResolveUiMap(BotRouterPos{ b.Map, b.X, b.Y, b.Z, 0 });
+        a.Region = RegionOf(a, std::string());
+        b.Region = RegionOf(b, std::string());
+        uint32 const ai = AddNode(std::move(a));
+        uint32 const bi = AddNode(std::move(b));
+        _nodes[ai].Out.push_back({ bi, true, ei, 0.0f, false });
+        ++added;
+    }
+    while (r->NextRow());
+    TC_LOG_INFO("server.worldserver", "BotRouter: {} dungeon entrance edge(s) from server-side teleport areatrigger spawns", added);
+}
+
+bool BotRouter::DungeonEntrance(uint32 instanceMap, WorldLocation& src, WorldLocation& dst)
+{
+    if (!EnsureLoaded())
+        return false;
+    for (EdgeRow const& e : _edges)
+        if (e.Kind == 10 && e.HasSrc && e.DstMap == instanceMap)
+        {
+            src = e.Src;
+            dst = e.Dst;
+            return true;
+        }
+    return false;
+}
+
 uint32 BotRouter::AddNode(Node n)
 {
     uint32 const idx = uint32(_nodes.size());
@@ -482,6 +560,8 @@ bool BotRouter::LoadTables(std::string& error)
         }
     }
     while (edges->NextRow());
+
+    LoadAreaTriggerEntrances();
 
     for (Node& n : _nodes)
         n.Continent = ContinentOf(n.UiMap);

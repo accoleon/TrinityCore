@@ -558,6 +558,13 @@ void BotAI::UpdateAI(uint32 diff)
         }
     }
 
+    // A member of a party sent to a dungeon by its entrance travels there and walks in, whatever its goal.
+    if (!inInstance && sBotDungeonMgr->UpdateWalkIn(me))
+    {
+        StopFollow();
+        return;
+    }
+
     // The Archaeology goal owns its own travel, survey, dig and solve.
     if (goal == BotGoal::Archaeology && !inInstance)
     {

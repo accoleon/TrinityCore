@@ -1614,16 +1614,23 @@ void BotLfgMgr::PruneStaleAssignments()
     }
 }
 
-void BotLfgMgr::RegisterStagedGroup(ObjectGuid group, uint32 instanceMap, std::string const& how)
+void BotLfgMgr::RegisterStagedGroup(ObjectGuid group, uint32 instanceMap, std::string const& how, bool travel)
 {
     if (group.IsEmpty())
         return;
     {
         std::lock_guard<std::mutex> lock(_stagedGroupsMutex);
-        _stagedGroups[group] = StagedGroup{ instanceMap, how };
+        _stagedGroups[group] = StagedGroup{ instanceMap, how, travel };
     }
-    TC_LOG_INFO("bots", "Staged group {} registered ({}, instance map {}): the all-bot teardown passes over it{}", group.ToString(), how,
-        instanceMap, instanceMap ? " and its run is driven on that map" : "");
+    TC_LOG_INFO("bots", "Staged group {} registered ({}, instance map {}): the all-bot teardown passes over it{}{}", group.ToString(), how,
+        instanceMap, instanceMap ? " and its run is driven on that map" : "", travel ? "; its members travel to the entrance and walk in" : "");
+}
+
+uint32 BotLfgMgr::GetStagedTravelMap(ObjectGuid group) const
+{
+    std::lock_guard<std::mutex> lock(_stagedGroupsMutex);
+    std::map<ObjectGuid, StagedGroup>::const_iterator it = _stagedGroups.find(group);
+    return it == _stagedGroups.end() || !it->second.Travel ? 0 : it->second.InstanceMap;
 }
 
 void BotLfgMgr::DropStagedGroup(ObjectGuid group, std::string const& why)
