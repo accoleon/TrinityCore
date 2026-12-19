@@ -5385,6 +5385,7 @@ bool BotRotationMgr::SetBotRotationByName(std::string const& name, uint32 specId
     {
         std::unique_lock<std::shared_mutex> storedLock(_storedMutex);
         _storedRotation[entry->Guid] = specId;
+        _resolveGeneration.fetch_add(1, std::memory_order_release);
         auto storedStrategy = _storedStrategy.find(entry->Guid);
         if (storedStrategy != _storedStrategy.end())
             strategy = storedStrategy->second;
