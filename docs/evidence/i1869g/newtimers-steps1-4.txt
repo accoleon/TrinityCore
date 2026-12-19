@@ -1,0 +1,32 @@
+step 1
+timer	calls/win	acted/win	acted%	mean_us	p95_med	max_us	core_pct
+unit_aura_update	1668042	1248494	74.8	3.96	16	30366	11.0
+creature_move_caps	24696885	784	0.0	0.09	2	3472	3.6
+hazard_scan	180655	0	0.0	7.86	32	9576	2.4
+dungeon_party_gathered	109219	20553	18.8	12.89	64	6009	2.3
+rotation_kick_spell	78255	0	0.0	0.52	2	91	0.1
+ai_update	1668042	0	0.0	18.52	64	541774	51.5
+step 2
+timer	calls/win	acted/win	acted%	mean_us	p95_med	max_us	core_pct
+unit_aura_update	3018134	1801179	59.7	4.59	16	26279	23.1
+creature_move_caps	41922124	742	0.0	0.10	2	2291	7.3
+hazard_scan	347141	0	0.0	8.65	32	1535	5.0
+dungeon_party_gathered	239367	75889	31.7	10.20	64	1475	4.1
+rotation_kick_spell	138408	0	0.0	0.52	2	65	0.1
+ai_update	3018134	0	0.0	17.18	64	365743	86.4
+step 3
+timer	calls/win	acted/win	acted%	mean_us	p95_med	max_us	core_pct
+unit_aura_update	3560198	2093487	58.8	4.86	16	2151	28.8
+creature_move_caps	44946195	796	0.0	0.11	2	419	8.4
+hazard_scan	441995	0	0.0	7.96	32	2014	5.9
+dungeon_party_gathered	290950	87838	30.2	9.79	64	896	4.7
+rotation_kick_spell	186697	0	0.0	0.50	2	66	0.2
+ai_update	3560183	0	0.0	17.43	64	140766	103.4
+step 4
+timer	calls/win	acted/win	acted%	mean_us	p95_med	max_us	core_pct
+unit_aura_update	3002613	1715858	57.1	6.37	16	6790	31.9
+creature_move_caps	35526283	588	0.0	0.13	2	2007	7.5
+hazard_scan	436092	0	0.0	8.09	32	2011	5.9
+dungeon_party_gathered	254689	73824	29.0	10.28	64	1172	4.4
+rotation_kick_spell	225235	0	0.0	0.51	2	175	0.2
+ai_update	3002596	0	0.0	21.17	128	152078	105.9

@@ -1,0 +1,35 @@
+## step3  2026-12-19 11:51:59 .. 2026-12-19 11:54:59  windows=3  bots(perf rows) min/median/max=799/799/799
+timer	p50_med	p95_med	p95_worst	p99_med	p99_worst	max_us	mean_us	core_pct
+world_tick	16384	32768	32768	65536	131072	298660	8098.1	97.2
+world_before_maps	512	1024	2048	2048	8192	84710	524.7	6.3
+world_maps	8192	32768	32768	65536	131072	298127	7568.0	90.8
+world_after_maps	4	16	16	16	32	27607	5.2	0.1
+map ticks/s 74.3  map tick period 13.46 ms  world_maps per map tick 12.22 ms  world_tick per map tick 13.08 ms
+top map_update by p95 (name, p95_med, max_us, mean_us, core_pct, calls/window)
+  map_update_0	32768	298000	10083	74.9	4459
+  map_update_1	8192	131298	3243	24.1	4459
+  map_update_raid	4096	187135	1237	54.8	26584
+  map_update_530	2048	34323	720	5.4	4459
+  map_update_dungeon	1024	141198	402	125.5	187278
+top map_update by max
+  map_update_0	32768	298000	10083	74.9	4459
+  map_update_raid	4096	187135	1237	54.8	26584
+  map_update_dungeon	1024	141198	402	125.5	187278
+  map_update_1	8192	131298	3243	24.1	4459
+  map_update_654	1024	63170	343	2.5	4459
+top 10 bot timers by core_pct (name, p95_med, max_us, mean_us, core_pct, calls/window)
+  ai_update	64	140766	17.4	103.4	3560183
+  ai_instance_party	64	7752	13.9	32.9	1421332
+  unit_aura_update	16	2151	4.9	28.8	3560198
+  rotation_update_bot	8	4891	3.3	19.7	3558684
+  dungeon_update_bot	32	140689	5.4	17.5	1941373
+  quest_update_bot	64	52275	13.1	12.6	579023
+  ai_prelude	4	907	1.9	11.1	3560183
+  rotation_dsl	128	3639	28.5	10.1	212906
+  creature_move_caps	2	419	0.1	8.4	44946195
+  path_door_search	32	659	10.6	7.6	432369
+activity: questers with >=1 Guide.step.done 315; turn-ins 607 by 268 bots; bots acting on instance maps 335 (2825:210, 3004:125); ACTIVE = 650
+  idle questers (no step.done in the window): step.hold 438, selection.refused 0, selection.none 0; parked 5; bots with any event 771
+  run ends: 3316 finished x1; boss kills: The Hoardmonger x3, The Twin Fangs x1
+timeline n=15: diff p50 2 p95 16 max 19 ms; ws cores mean 3.14 max 3.38; RSS last 15.18GiB; host load1 mean 4.4 max 5.2; other containers cores 0.13; online 799..799
+server info diff samples (fastdiff) n=138: p50 10 p95 23 p99 90 max 93 ms

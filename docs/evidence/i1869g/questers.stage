@@ -1,0 +1,20 @@
+# item 1869 capacity run (i1869g): 180 new level 1 questers per step, 70% human, every class mixed, goal questing at the race start.
+defaults
+  goal questing
+
+bots 18 human male warrior
+bots 18 human female paladin
+bots 18 human male hunter
+bots 18 human female rogue
+bots 18 human male priest
+bots 18 human female mage
+bots 18 human male warlock
+bots 6 orc male warrior
+bots 6 orc female hunter
+bots 6 dwarf male paladin
+bots 6 nightelf female druid
+bots 6 nightelf male hunter
+bots 6 undead female mage
+bots 6 gnome male warlock
+bots 6 troll female priest
+bots 6 bloodelf male rogue

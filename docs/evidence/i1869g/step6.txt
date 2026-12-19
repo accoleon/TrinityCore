@@ -1,0 +1,35 @@
+## step6  2026-12-19 12:19:35 .. 2026-12-19 12:22:35  windows=3  bots(perf rows) min/median/max=1082/1082/1082
+timer	p50_med	p95_med	p95_worst	p99_med	p99_worst	max_us	mean_us	core_pct
+world_tick	16384	32768	65536	65536	65536	364271	16727.5	99.9
+world_before_maps	1024	2048	2048	4096	4096	23736	990.3	5.9
+world_maps	16384	32768	32768	65536	65536	363424	15727.6	93.9
+world_after_maps	8	16	16	64	64	13295	9.2	0.1
+map ticks/s 57.6  map tick period 17.37 ms  world_maps per map tick 16.32 ms  world_tick per map tick 17.36 ms
+top map_update by p95 (name, p95_med, max_us, mean_us, core_pct, calls/window)
+  map_update_0	32768	363172	15823	91.1	3454
+  map_update_1	16384	75547	8168	47.0	3454
+  map_update_raid	4096	313034	486	33.6	41444
+  map_update_609	2048	9485	463	8.0	10361
+  map_update_530	2048	6517	1059	6.1	3454
+top map_update by max
+  map_update_0	32768	363172	15823	91.1	3454
+  map_update_raid	4096	313034	486	33.6	41444
+  map_update_dungeon	1024	227689	156	75.6	290108
+  map_update_1	16384	75547	8168	47.0	3454
+  map_update_2444	512	11444	282	1.6	3454
+top 10 bot timers by core_pct (name, p95_med, max_us, mean_us, core_pct, calls/window)
+  ai_update	64	225862	12.9	80.3	3736859
+  unit_aura_update	16	62313	5.2	32.3	3736859
+  rotation_update_bot	8	64012	3.1	19.6	3734730
+  ai_instance_party	64	8790	15.8	18.3	694740
+  ai_prelude	4	225515	1.9	12.1	3736859
+  rotation_dsl	64	34812	20.7	10.2	295528
+  quest_update_bot	64	34382	8.8	10.0	675992
+  dungeon_update_bot	32	7780	4.1	9.9	1437026
+  creature_move_caps	2	1996	0.1	7.4	35686430
+  rotation_guard_match	2	1072	0.4	5.4	8789058
+activity: questers with >=1 Guide.step.done 298; turn-ins 469 by 217 bots; bots acting on instance maps 215 (2825:140, 3004:75); ACTIVE = 513
+  idle questers (no step.done in the window): step.hold 244, selection.refused 0, selection.none 0; parked 0; bots with any event 671
+  run ends: 3316 finished x1; boss kills: Nek'zali the Soulcoiler x1, Sentinel of Winter x14, The Twin Fangs x1
+timeline n=16: diff p50 17 p95 25 max 29 ms; ws cores mean 2.83 max 3.15; RSS last 16.99GiB; host load1 mean 3.8 max 4.2; other containers cores 0.09; online 1082..1082
+server info diff samples (fastdiff) n=137: p50 15 p95 43 p99 54 max 58 ms

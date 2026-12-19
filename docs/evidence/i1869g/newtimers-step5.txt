@@ -1,0 +1,7 @@
+timer	calls/win	acted/win	acted%	mean_us	p95_med	max_us	core_pct
+unit_aura_update	3212381	1779707	55.4	6.65	16	2586	35.6
+creature_move_caps	34057173	193	0.0	0.13	2	2055	7.2
+hazard_scan	441561	0	0.0	7.47	32	1346	5.5
+dungeon_party_gathered	208372	56974	27.3	10.96	64	268	3.8
+rotation_kick_spell	202426	0	0.0	0.52	2	64	0.2
+ai_update	3212381	0	0.0	19.05	64	55091	102.0

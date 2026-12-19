@@ -1,0 +1,35 @@
+## step5  2026-12-19 12:06:10 .. 2026-12-19 12:09:10  windows=3  bots(perf rows) min/median/max=1121/1121/1121
+timer	p50_med	p95_med	p95_worst	p99_med	p99_worst	max_us	mean_us	core_pct
+world_tick	32768	65536	65536	65536	65536	176380	20927.9	100.0
+world_before_maps	2048	2048	4096	4096	4096	27867	1309.6	6.3
+world_maps	32768	65536	65536	65536	65536	175133	19605.9	93.7
+world_after_maps	16	32	32	64	64	7242	12.0	0.1
+map ticks/s 47.8  map tick period 20.94 ms  world_maps per map tick 19.62 ms  world_tick per map tick 20.94 ms
+top map_update by p95 (name, p95_med, max_us, mean_us, core_pct, calls/window)
+  map_update_0	65536	97313	18028	86.1	2866
+  map_update_1	16384	54516	7457	35.6	2866
+  map_update_raid	4096	25100	976	46.6	28657
+  map_update_530	2048	11925	1185	5.7	2866
+  map_update_dungeon	1024	30360	334	111.6	200597
+top map_update by max
+  map_update_2444	1024	173747	419	2.0	2866
+  map_update_0	65536	97313	18028	86.1	2866
+  map_update_1	16384	54516	7457	35.6	2866
+  map_update_dungeon	1024	30360	334	111.6	200597
+  map_update_raid	4096	25100	976	46.6	28657
+top 10 bot timers by core_pct (name, p95_med, max_us, mean_us, core_pct, calls/window)
+  ai_update	64	55091	19.1	102.0	3212381
+  unit_aura_update	16	2586	6.7	35.6	3212381
+  ai_instance_party	64	19320	15.6	26.4	1013588
+  rotation_update_bot	16	4768	4.4	23.4	3211504
+  quest_update_bot	64	55085	14.5	15.2	627882
+  dungeon_update_bot	32	29877	5.5	15.1	1657056
+  rotation_dsl	128	4312	27.0	13.5	300318
+  ai_prelude	8	2009	2.2	11.5	3212381
+  creature_move_caps	2	2055	0.1	7.2	34057173
+  rotation_guard_match	2	1996	0.4	6.6	9416594
+activity: questers with >=1 Guide.step.done 369; turn-ins 571 by 261 bots; bots acting on instance maps 380 (2825:280, 3004:100); ACTIVE = 749
+  idle questers (no step.done in the window): step.hold 450, selection.refused 0, selection.none 0; parked 1; bots with any event 905
+  run ends: 3051 finished x14, 3316 finished x1; boss kills: Nalorakk x14, Nek'zali the Soulcoiler x1, Sentinel of Winter x7, The Hoardmonger x14, The Twin Fangs x1
+timeline n=16: diff p50 23 p95 55 max 57 ms; ws cores mean 3.12 max 3.35; RSS last 15.65GiB; host load1 mean 2.7 max 3.1; other containers cores 0.10; online 1121..1121
+server info diff samples (fastdiff) n=136: p50 20 p95 37 p99 56 max 60 ms

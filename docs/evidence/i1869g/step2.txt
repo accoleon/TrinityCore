@@ -1,0 +1,35 @@
+## step2  2026-12-19 11:46:59 .. 2026-12-19 11:49:59  windows=3  bots(perf rows) min/median/max=579/579/579
+timer	p50_med	p95_med	p95_worst	p99_med	p99_worst	max_us	mean_us	core_pct
+world_tick	256	16384	16384	16384	32768	449237	2955.9	84.6
+world_before_maps	256	512	1024	1024	1024	32456	267.8	7.7
+world_maps	2	16384	16384	16384	32768	448093	2686.0	76.9
+world_after_maps	2	8	16	16	16	742	2.0	0.1
+map ticks/s 86.9  map tick period 11.51 ms  world_maps per map tick 8.85 ms  world_tick per map tick 9.74 ms
+top map_update by p95 (name, p95_med, max_us, mean_us, core_pct, calls/window)
+  map_update_0	16384	125128	7126	61.9	5213
+  map_update_raid	4096	438994	1405	48.8	20851
+  map_update_1	4096	70232	2375	20.6	5213
+  map_update_dungeon	1024	98795	408	99.2	145955
+  map_update_530	1024	36073	576	5.0	5213
+top map_update by max
+  map_update_raid	4096	438994	1405	48.8	20851
+  map_update_0	16384	125128	7126	61.9	5213
+  map_update_dungeon	1024	98795	408	99.2	145955
+  map_update_1	4096	70232	2375	20.6	5213
+  map_update_530	1024	36073	576	5.0	5213
+top 10 bot timers by core_pct (name, p95_med, max_us, mean_us, core_pct, calls/window)
+  ai_update	64	365743	17.2	86.4	3018134
+  ai_instance_party	64	28367	14.1	27.5	1172161
+  unit_aura_update	16	26279	4.6	23.1	3018134
+  rotation_update_bot	8	105353	3.3	16.7	3015757
+  dungeon_update_bot	32	45336	4.7	13.2	1678147
+  quest_update_bot	64	66267	12.9	11.8	545284
+  ai_prelude	4	364514	1.9	9.4	3018134
+  rotation_dsl	128	105351	32.5	8.4	155888
+  creature_move_caps	2	2291	0.1	7.3	41922124
+  bot_mgr_update	512	32154	239.0	6.8	17172
+activity: questers with >=1 Guide.step.done 253; turn-ins 504 by 227 bots; bots acting on instance maps 240 (2825:140, 3004:100); ACTIVE = 493
+  idle questers (no step.done in the window): step.hold 304, selection.refused 0, selection.none 0; parked 0; bots with any event 576
+  run ends: 3316 finished x1; boss kills: The Twin Fangs x1
+timeline n=15: diff p50 1 p95 12 max 13 ms; ws cores mean 2.51 max 2.92; RSS last 12.54GiB; host load1 mean 4.4 max 5.5; other containers cores 0.69; online 579..579
+server info diff samples (fastdiff) n=137: p50 1 p95 15 p99 23 max 70 ms

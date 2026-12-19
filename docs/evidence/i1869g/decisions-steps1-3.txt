@@ -1,0 +1,36 @@
+== step 1 d
+window 2026-12-18 23:00:24 .. 2026-12-18 23:03:24 (3.0 min); bots with any event: quester 176, den 70, raid 50, total 296
+type	bots	step.done	per bot-min	rotation.cast	per bot-min
+quester	176	3405	6.449	5055	9.57
+den	70	0	0.000	7118	33.90
+raid	50	0	0.000	2477	16.51
+== step 1 g
+window 2026-12-19 11:41:59 .. 2026-12-19 11:44:59 (3.0 min); bots with any event: quester 188, den 70, raid 50, total 308
+type	bots	step.done	per bot-min	rotation.cast	per bot-min
+quester	188	2991	5.303	4507	7.99
+den	70	0	0.000	6948	33.09
+raid	50	0	0.000	2771	18.47
+== step 2 d
+window 2026-12-18 23:05:24 .. 2026-12-18 23:08:24 (3.0 min); bots with any event: quester 324, den 140, raid 100, total 564
+type	bots	step.done	per bot-min	rotation.cast	per bot-min
+quester	324	4800	4.938	7892	8.12
+den	140	0	0.000	8346	19.87
+raid	100	1	0.003	5103	17.01
+== step 2 g
+window 2026-12-19 11:46:59 .. 2026-12-19 11:49:59 (3.0 min); bots with any event: quester 336, den 140, raid 100, total 576
+type	bots	step.done	per bot-min	rotation.cast	per bot-min
+quester	336	5908	5.861	7929	7.87
+den	140	0	0.000	8561	20.38
+raid	100	1	0.003	4635	15.45
+== step 3 d
+window 2026-12-18 23:10:24 .. 2026-12-18 23:13:24 (3.0 min); bots with any event: quester 437, den 210, raid 125, total 772
+type	bots	step.done	per bot-min	rotation.cast	per bot-min
+quester	437	6218	4.743	9655	7.36
+den	210	2	0.003	16579	26.32
+raid	125	1	0.003	5994	15.98
+== step 3 g
+window 2026-12-19 11:51:59 .. 2026-12-19 11:54:59 (3.0 min); bots with any event: quester 436, den 210, raid 125, total 771
+type	bots	step.done	per bot-min	rotation.cast	per bot-min
+quester	436	5714	4.369	9340	7.14
+den	210	4	0.006	16763	26.61
+raid	125	1	0.003	6175	16.47

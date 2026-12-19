@@ -1,0 +1,35 @@
+## step1  2026-12-19 11:41:59 .. 2026-12-19 11:44:59  windows=3  bots(perf rows) min/median/max=301/301/301
+timer	p50_med	p95_med	p95_worst	p99_med	p99_worst	max_us	mean_us	core_pct
+world_tick	128	8192	8192	8192	16384	576116	918.3	54.3
+world_before_maps	128	256	256	256	1024	4222	112.5	6.7
+world_maps	2	8192	8192	8192	16384	573291	804.8	47.6
+world_after_maps	2	4	4	8	16	718	0.9	0.1
+map ticks/s 92.4  map tick period 10.83 ms  world_maps per map tick 5.15 ms  world_tick per map tick 5.88 ms
+top map_update by p95 (name, p95_med, max_us, mean_us, core_pct, calls/window)
+  map_update_0	8192	572867	3639	33.6	5542
+  map_update_raid	4096	549782	1421	26.3	11083
+  map_update_1	4096	108120	1321	12.2	5542
+  map_update_dungeon	1024	189369	460	59.4	77583
+  map_update_530	1024	33405	342	3.2	5542
+top map_update by max
+  map_update_0	8192	572867	3639	33.6	5542
+  map_update_raid	4096	549782	1421	26.3	11083
+  map_update_dungeon	1024	189369	460	59.4	77583
+  map_update_1	4096	108120	1321	12.2	5542
+  map_update_530	1024	33405	342	3.2	5542
+top 10 bot timers by core_pct (name, p95_med, max_us, mean_us, core_pct, calls/window)
+  ai_update	64	541774	18.5	51.5	1668042
+  ai_instance_party	64	9766	14.7	16.3	665000
+  unit_aura_update	16	30366	4.0	11.0	1668042
+  rotation_update_bot	8	142950	3.5	9.8	1668042
+  quest_update_bot	64	395427	14.4	8.3	345469
+  dungeon_update_bot	32	30351	4.4	7.2	984180
+  bot_mgr_update	256	3830	100.8	6.0	35479
+  ai_prelude	8	5176	1.8	5.1	1668042
+  rotation_dsl	128	142945	37.6	5.1	80946
+  path_door_search	32	1935	11.2	4.7	252488
+activity: questers with >=1 Guide.step.done 148; turn-ins 232 by 132 bots; bots acting on instance maps 120 (2825:70, 3004:50); ACTIVE = 268
+  idle questers (no step.done in the window): step.hold 144, selection.refused 0, selection.none 0; parked 0; bots with any event 308
+  run ends: ; boss kills: 
+timeline n=15: diff p50 1 p95 1 max 1 ms; ws cores mean 1.39 max 1.65; RSS last 11.2GiB; host load1 mean 4.4 max 7.0; other containers cores 0.57; online 301..301
+server info diff samples (fastdiff) n=138: p50 1 p95 2 p99 31 max 32 ms
