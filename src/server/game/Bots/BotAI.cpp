@@ -558,8 +558,9 @@ void BotAI::UpdateAI(uint32 diff)
         }
     }
 
-    // A member of a party sent to a dungeon by its entrance travels there and walks in, whatever its goal.
-    if (!inInstance && sBotDungeonMgr->UpdateWalkIn(me))
+    // A member of a party sent to a dungeon by its entrance travels there and walks in, whatever its goal (on the
+    // instance map the call only notes the arrival and returns false).
+    if (sBotDungeonMgr->UpdateWalkIn(me))
     {
         StopFollow();
         return;

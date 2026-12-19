@@ -1,0 +1,5 @@
+# item 1901: a five-bot party walks into Den of Nalorakk (map 2825) on Mythic (DifficultyID 23) and clears it.
+log Bots.log "Walk-in: group .* set difficulty .* -> 23 through the client handler" >= 1
+log Bots.log "Staged group .* registered \(travel 2825 difficulty 23" >= 1
+db "SELECT COUNT(*) FROM character_instance_lock WHERE mapId=2825 AND difficulty=23" == 5
+db "SELECT COUNT(*) FROM character_instance_lock WHERE mapId=2825 AND difficulty=23 AND BIT_COUNT(completedEncountersMask) >= 3" == 5

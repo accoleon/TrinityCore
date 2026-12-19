@@ -164,8 +164,14 @@ bool BotDungeonMgr::GateEval(Player* bot, Run& run, BotGuideStep const& step, ui
         if (sp.Type == 2)
         {
             if (Creature* live = map->GetCreatureBySpawnId(sp.Key & 0xFFFFFFFFFFFFFFull))
+            {
                 if (!live->IsAlive())
                     continue;
+                // A spellclick use that has lost its spellclick flag is spent (Den of Nalorakk's Salmon Pool gives its
+                // offering once): a held use would otherwise keep the gate on it until the stall clock gives it up.
+                if (gate->Uses[sp.UseIdx].UseType == 2 && !gate->Uses[sp.UseIdx].HasGossip && !live->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK))
+                    continue;
+            }
             // A use in a manual spawn group the instance script has not spawned yet (Den of Nalorakk's Food Offering urns
             // appear at Offerings Acquired 6/6) is not a candidate: the gathering uses come first.
             if (SpawnGroupTemplateData const* group = sObjectMgr->GetSpawnGroupData(SPAWN_TYPE_CREATURE, sp.Key & 0xFFFFFFFFFFFFFFull))
