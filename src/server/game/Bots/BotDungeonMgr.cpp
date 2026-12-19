@@ -17,6 +17,7 @@
 
 #include "BotDungeonMgrInternal.h"
 #include "BotRouter.h"
+#include "BotQuestMgr.h"
 #include "MiscPackets.h"
 #include "WorldSession.h"
 
@@ -1435,6 +1436,12 @@ bool BotDungeonMgr::StartWalkIn(Player* leader, uint32 instanceMap, uint8 diffic
             if (Player const* member = ref.GetSource())
                 _walkIn.erase(member->GetGUID());
     }
+    // The walk-in is a new travel order: a member's earlier stop (a trip that found no route) would leave its travel state
+    // halted, and every trip it opens would report failed.
+    for (GroupReference const& ref : group->GetMembers())
+        if (Player const* member = ref.GetSource())
+            if (sBotQuestMgr->IsStepStopped(member->GetGUID()))
+                sBotQuestMgr->ResumeStopped(member->GetGUID(), "walk_in");
     TC_LOG_INFO("bots", "Walk-in: group {} led by {} set difficulty {} -> {} through the client handler; members travel to map {}'s entrance "
         "(map {} {:.1f} {:.1f} {:.1f}, lands map {} {:.1f} {:.1f} {:.1f}; {}); the leader may enter: transfer abort {}", group->GetGUID().ToString(), leader->GetName(), uint32(before), uint32(after),
         instanceMap, src.GetMapId(), src.GetPositionX(), src.GetPositionY(), src.GetPositionZ(), dst.GetMapId(), dst.GetPositionX(), dst.GetPositionY(), dst.GetPositionZ(),
