@@ -148,6 +148,12 @@ char const* Name(Id id)
         case Id::DungeonNearBossGather: return "dungeon_near_boss_gather";
         case Id::DungeonPickRefusals:   return "dungeon_pick_refusals";
         case Id::DungeonHeadReachMoved: return "dungeon_head_reach_moved";
+        case Id::DungeonRunView:        return "dungeon_run_view";
+        case Id::DungeonRunLookup:      return "dungeon_run_lookup";
+        case Id::DungeonRunLock:        return "dungeon_run_lock";
+        case Id::DungeonSyncGate:       return "dungeon_sync_gate";
+        case Id::DungeonCompletionGate: return "dungeon_completion_gate";
+        case Id::DungeonPackGate:       return "dungeon_pack_gate";
         case Id::RotationOrders:        return "rotation_orders";
         case Id::RotationInterruptRanks: return "rotation_interrupt_ranks";
         case Id::RotationVerifyCasts:   return "rotation_verify_casts";

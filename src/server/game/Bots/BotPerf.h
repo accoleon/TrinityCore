@@ -147,6 +147,12 @@ namespace BotPerf
         DungeonNearBossGather,  // PickNextPack's near-boss gather, one per call that asks it
         DungeonPickRefusals,    // PickNextPack's per-candidate refusal tests (later step, density, near boss), one candidate
         DungeonHeadReachMoved,  // count only: a kept path answer not reused because the puller moved (acted) or the head moved (not acted)
+        DungeonRunView,         // count only: one BotRunRef::TickScope registry lookup (one per bot's instance tick); acted = it found a controller
+        DungeonRunLookup,       // count only: one BotRunRef::OfBot; acted = answered from the bot's per-tick view (no registry mutex)
+        DungeonRunLock,         // count only: an OfBot answered from the view with a controller; acted = this thread already held it (no controller lock)
+        DungeonSyncGate,        // count only: a member's tick reaching BotDungeonMgr::SyncRun; acted = it ran (first in the world tick, or the member's own death, return or arrival)
+        DungeonCompletionGate,  // count only: a member's tick reaching BotDungeonMgr::UpdateCompletion; acted = it ran (first in the world tick)
+        DungeonPackGate,        // count only: a member's tick reaching UpdatePack's pack liveness and clear; acted = it ran (first in the world tick)
         RotationOrders,         // BotRotationMgr::UpdateBot, the engaged-party block: kick assignments and the Run*Orders acknowledgements
         RotationInterruptRanks, // BotRotationMgr::UpdateBot: RefreshInterruptRanks + ReleaseStaleInterruptClaims
         RotationVerifyCasts,    // BotRotationMgr::UpdateBot: VerifyPendingCasts + CheckConjure

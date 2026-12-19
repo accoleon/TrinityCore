@@ -35,6 +35,7 @@
 #include "BotTimeline.h"
 #include "Define.h"
 #include "ObjectGuid.h"
+#include <atomic>
 #include <deque>
 #include <map>
 #include <memory>
@@ -537,6 +538,11 @@ class TC_GAME_API BotInstanceRegistry
 public:
     std::shared_ptr<BotInstanceController> Find(uint32 instanceId) const;
     std::shared_ptr<BotInstanceController> FindForBot(ObjectGuid bot) const;
+    /// `FindForBot`, and the generation the answer was read at (under the same lock).
+    std::shared_ptr<BotInstanceController> FindForBot(ObjectGuid bot, uint64& generation) const;
+    /// Bumped by every change that can change a `FindForBot` answer (a bot indexed or unindexed, a controller created
+    /// or removed), so an answer read at an unchanged generation is still the registry's answer.
+    uint64 Generation() const { return _generation.load(std::memory_order_acquire); }
     std::shared_ptr<BotInstanceController> FindForGroup(ObjectGuid group) const;
     std::shared_ptr<BotInstanceController> GetOrCreate(uint32 instanceId, uint32 mapId);
     /// Remove \a controller (only if it is still the one registered for its instance) and its index entries.
@@ -551,7 +557,10 @@ public:
     std::size_t CountBot(ObjectGuid bot) const;
 
 private:
+    void Bump() { _generation.fetch_add(1, std::memory_order_acq_rel); }
+
     mutable std::mutex _mutex;
+    std::atomic<uint64> _generation{ 1 };
     std::unordered_map<uint32, std::shared_ptr<BotInstanceController>> _byInstance;
     std::unordered_map<ObjectGuid, uint32> _botInstance;     // bot-state: lock _mutex
     std::unordered_map<ObjectGuid, uint32> _groupInstance;   // bot-state: lock _mutex
@@ -569,7 +578,9 @@ public:
     BotRunRef(BotRunRef&&) noexcept = default;
     BotRunRef& operator=(BotRunRef&&) noexcept = default;
 
-    /// The run \a bot holds a place in.
+    /// The run \a bot holds a place in. Inside \a bot's own `TickScope`, while the registry's index is unchanged, the
+    /// controller comes from the scope's lookup instead of the registry, and it is not locked again when this thread
+    /// already holds it; the run and the membership are read from the controller at every call either way.
     static BotRunRef OfBot(ObjectGuid bot);
     /// The run of \a group.
     static BotRunRef OfGroup(ObjectGuid group);
@@ -580,12 +591,29 @@ public:
     Run* Get() const { return _run; }
     /// \a bot (`OfBot`) holds a place in a run of the controller, whether or not that run is still there.
     bool Member() const { return _member; }
-    BotInstanceController* Controller() const { return _controller.get(); }
+    BotInstanceController* Controller() const { return _controller ? _controller.get() : _borrowed; }
+
+    /// One registry lookup of \a bot's controller for the bot's instance work of one tick: `OfBot(bot)` answers from
+    /// it until the scope ends or the registry's index changes. The controller is kept alive, not locked. A scope
+    /// opened while one is open on this thread is inert.
+    class TC_GAME_API TickScope
+    {
+    public:
+        explicit TickScope(ObjectGuid bot);
+        ~TickScope();
+        TickScope(TickScope const&) = delete;
+        TickScope& operator=(TickScope const&) = delete;
+
+    private:
+        bool _owner = false;
+    };
 
 private:
     // Declared in this order so the lock is released before the controller can be freed.
     std::shared_ptr<BotInstanceController> _controller;
     BotInstanceController::Lock _lock;
+    // A controller this thread already holds through an enclosing lock (the per-tick view): neither kept nor locked.
+    BotInstanceController* _borrowed = nullptr;
     Run* _run = nullptr;
     bool _member = false;
 };

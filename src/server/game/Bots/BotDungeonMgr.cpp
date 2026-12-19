@@ -351,14 +351,29 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
     if (!ensured)
         return;
     Run& run = *ensured;
+    // The run lookups of the steps below answer from one registry lookup (inert inside `BotAI`'s own scope).
+    BotRunRef::TickScope const runView(bot->GetGUID());
+    // The world tick the run's own bookkeeping is stamped with (the kill book's credit uses the same stamp).
+    uint32 const tickMs = GameTime::GetGameTimeMS();
 
     // The run's own damage/threat account (Bot.Debug.CombatMetrics): a no-op
     // with the key off, and only ever ticked for a bot inside a driven run.
     sBotCombatMetrics->UpdateRun(bot);
 
+    // The run's sync book reads the whole party, so the first member of the world tick syncs it for all; a member
+    // whose own death, return or arrival the book has not seen syncs it again, as `UpdateWipeDowned` below and the
+    // puller's resolution read that fact on the member's own tick.
     {
-        BotPerf::Scope const syncScope(BotPerf::Id::DungeonSyncRun);
-        SyncRun(bot, run, now);
+        auto const booked = run.Alive.find(bot->GetGUID());
+        bool const ownDue = BotRunTick::MemberSyncDue(bot->GetMapId() == run.MapId, booked != run.Alive.end(),
+            booked != run.Alive.end() && booked->second, bot->IsAlive());
+        bool const firstInTick = run.Tick.Sync.Claim(tickMs);
+        BotPerf::CountCall(BotPerf::Id::DungeonSyncGate, firstInTick || ownDue);
+        if (firstInTick || ownDue)
+        {
+            BotPerf::Scope const syncScope(BotPerf::Id::DungeonSyncRun);
+            SyncRun(bot, run, now);
+        }
     }
 
     // The guide of the instance map the party is running (once per run): the
@@ -433,10 +448,17 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
     // whose final encounter dies before the rest keeps clearing, and the flip is
     // only the fallback (a map with no boss list) and the clock for
     // `Bot.Dungeon.CompletionGraceSeconds`.
+    // The full clear reads the instance script's boss states and the finder's state, which the finder flips for every
+    // member at once: the first member of the world tick decides it for the run.
     if (!run.Ending)
     {
-        BotPerf::Scope const completionScope(BotPerf::Id::DungeonCompletion);
-        UpdateCompletion(bot, run, now);
+        bool const firstInTick = run.Tick.Completion.Claim(tickMs);
+        BotPerf::CountCall(BotPerf::Id::DungeonCompletionGate, firstInTick);
+        if (firstInTick)
+        {
+            BotPerf::Scope const completionScope(BotPerf::Id::DungeonCompletion);
+            UpdateCompletion(bot, run, now);
+        }
     }
 
     // The pack's own book runs *before* anything state-driven: the creature whose
@@ -810,6 +832,12 @@ void BotDungeonMgr::UpdatePack(Player* bot, Run& run, uint32 now)
     LootKillBook(bot, run, now);
 
     if (run.Pack.empty())
+        return;
+
+    // The pack's liveness and its clear are the run's: the first member of the world tick refreshes them for all.
+    bool const firstInTick = run.Tick.Pack.Claim(GameTime::GetGameTimeMS());
+    BotPerf::CountCall(BotPerf::Id::DungeonPackGate, firstInTick);
+    if (!firstInTick)
         return;
 
     // The committed pack's own liveness: it is what the puller's tick and the loot

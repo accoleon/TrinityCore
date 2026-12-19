@@ -588,6 +588,9 @@ void BotAI::UpdateAI(uint32 diff)
         if (inInstance)
         {
             BotPerf::CountCall(BotPerf::Id::AIInstanceTick, false);
+            // One registry lookup of the bot's run for the party layer, the run controller and the rotation: their
+            // per-check lookups of this bot's run answer from it.
+            BotRunRef::TickScope const runView(me->GetGUID());
             {
                 BotPerf::Scope const perfParty(BotPerf::Id::AIInstanceParty);
                 UpdateInstanceParty();

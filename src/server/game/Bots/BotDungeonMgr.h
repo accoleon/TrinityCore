@@ -18,6 +18,7 @@
 #ifndef TRINITYCORE_BOT_DUNGEON_MGR_H
 #define TRINITYCORE_BOT_DUNGEON_MGR_H
 
+#include "BotRunTick.h"
 #include "BotTravelMgr.h"
 #include "Define.h"
 #include "ObjectGuid.h"
@@ -641,6 +642,16 @@ private:
             uint32 LootScanMs = 0;
         };
         KillBookState KillBook;
+
+        /// The world tick each piece of the run's own bookkeeping last ran in (`BotRunTick::Stamp`): the first
+        /// member to reach it in a world tick does it for the run (BotDungeonMgr.cpp).
+        struct TickStamps
+        {
+            BotRunTick::Stamp Sync;         // SyncRun
+            BotRunTick::Stamp Completion;   // UpdateCompletion
+            BotRunTick::Stamp Pack;         // UpdatePack's pack liveness and clear
+        };
+        TickStamps Tick;
 
         /// The committed pack's clocks, the pull row's counts and the puller's holds (BotDungeonMgrPuller.cpp).
         struct PullState

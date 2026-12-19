@@ -21,7 +21,9 @@
 #include "BotCombatMetrics.h"
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
+#include "BotPerf.h"
 #include "BotRotationMgr.h"
+#include "BotRunTick.h"
 #include "BotPositionOrders.h"
 #include "BotPullPlanOrders.h"
 #include "BotSoakOrders.h"
@@ -60,6 +62,20 @@ namespace
 
     /// The controllers this thread holds, innermost last.
     thread_local std::vector<BotInstanceController*> tHeld;
+
+    /// The open `BotRunRef::TickScope` of this thread: whose it is, the registry generation of its lookup and the
+    /// controller the lookup found (null: the bot was indexed to none).
+    struct RunTickView
+    {
+        BotRunTick::ViewKey Key;
+        std::shared_ptr<BotInstanceController> Controller;
+    };
+    thread_local RunTickView tView;
+
+    bool HeldByThisThread(BotInstanceController const* controller)
+    {
+        return std::find(tHeld.begin(), tHeld.end(), controller) != tHeld.end();
+    }
 
     BotInstanceRegistry& Registry()
     {
@@ -127,6 +143,34 @@ BotRunRef BotRunRef::OfBot(ObjectGuid bot)
     if (bot.IsEmpty())
         return ref;
 
+    // The bot's own per-tick view: the same controller the registry would answer (its index is unchanged since the
+    // view's lookup), so only the registry's mutex is skipped, and the controller's too when an enclosing lock of
+    // this thread already holds it. The run and the membership are read below, as on the registry's path.
+    if (tView.Key.Answers(bot, Registry().Generation()))
+    {
+        BotPerf::CountCall(BotPerf::Id::DungeonRunLookup, true);
+        BotInstanceController* const controller = tView.Controller.get();
+        if (!controller)
+            return ref;
+
+        bool const held = HeldByThisThread(controller);
+        BotPerf::CountCall(BotPerf::Id::DungeonRunLock, held);
+        if (held)
+            ref._borrowed = controller;
+        else
+        {
+            ref._controller = tView.Controller;
+            ref._lock = BotInstanceController::Lock(*controller);
+            if (!ref._lock.Owns())
+                return ref;
+        }
+
+        ref._member = controller->HasMember(bot);
+        ref._run = controller->FindMemberRun(bot);
+        return ref;
+    }
+
+    BotPerf::CountCall(BotPerf::Id::DungeonRunLookup, false);
     ref._controller = Registry().FindForBot(bot);
     if (!ref._controller)
         return ref;
@@ -138,6 +182,28 @@ BotRunRef BotRunRef::OfBot(ObjectGuid bot)
     ref._member = ref._controller->HasMember(bot);
     ref._run = ref._controller->FindMemberRun(bot);
     return ref;
+}
+
+BotRunRef::TickScope::TickScope(ObjectGuid bot)
+{
+    if (tView.Key.Active || bot.IsEmpty())
+        return;
+
+    _owner = true;
+    tView.Key.Bot = bot;
+    tView.Key.Active = true;
+    tView.Controller = Registry().FindForBot(bot, tView.Key.Generation);
+    BotPerf::CountCall(BotPerf::Id::DungeonRunView, tView.Controller != nullptr);
+}
+
+BotRunRef::TickScope::~TickScope()
+{
+    if (!_owner)
+        return;
+
+    tView.Key = BotRunTick::ViewKey();
+    // The last reference to a controller released during the tick lets go here, outside every lock.
+    tView.Controller.reset();
 }
 
 BotRunRef BotRunRef::OfGroup(ObjectGuid group)
@@ -607,6 +673,17 @@ std::shared_ptr<BotInstanceController> BotInstanceRegistry::FindForBot(ObjectGui
     return it == _byInstance.end() ? nullptr : it->second;
 }
 
+std::shared_ptr<BotInstanceController> BotInstanceRegistry::FindForBot(ObjectGuid bot, uint64& generation) const
+{
+    std::lock_guard<std::mutex> lock(_mutex);
+    generation = _generation.load(std::memory_order_relaxed);
+    auto const index = _botInstance.find(bot);
+    if (index == _botInstance.end())
+        return nullptr;
+    auto const it = _byInstance.find(index->second);
+    return it == _byInstance.end() ? nullptr : it->second;
+}
+
 std::shared_ptr<BotInstanceController> BotInstanceRegistry::FindForGroup(ObjectGuid group) const
 {
     std::lock_guard<std::mutex> lock(_mutex);
@@ -622,7 +699,10 @@ std::shared_ptr<BotInstanceController> BotInstanceRegistry::GetOrCreate(uint32 i
     std::lock_guard<std::mutex> lock(_mutex);
     std::shared_ptr<BotInstanceController>& slot = _byInstance[instanceId];
     if (!slot)
+    {
         slot = std::make_shared<BotInstanceController>(instanceId, mapId);
+        Bump();
+    }
     return slot;
 }
 
@@ -645,6 +725,7 @@ void BotInstanceRegistry::Remove(BotInstanceController const* controller)
 
         released = std::move(it->second);
         _byInstance.erase(it);
+        Bump();
     }
     TC_LOG_DEBUG("bots", "BotInstanceController: released for instance {} (map {})", released->GetInstanceId(),
         released->GetMapId());
@@ -664,6 +745,7 @@ void BotInstanceRegistry::IndexBot(ObjectGuid bot, uint32 instanceId)
 {
     std::lock_guard<std::mutex> lock(_mutex);
     _botInstance[bot] = instanceId;
+    Bump();
 }
 
 void BotInstanceRegistry::UnindexBot(ObjectGuid bot, uint32 instanceId)
@@ -671,7 +753,10 @@ void BotInstanceRegistry::UnindexBot(ObjectGuid bot, uint32 instanceId)
     std::lock_guard<std::mutex> lock(_mutex);
     auto const it = _botInstance.find(bot);
     if (it != _botInstance.end() && it->second == instanceId)
+    {
         _botInstance.erase(it);
+        Bump();
+    }
 }
 
 void BotInstanceRegistry::IndexGroup(ObjectGuid group, uint32 instanceId)
