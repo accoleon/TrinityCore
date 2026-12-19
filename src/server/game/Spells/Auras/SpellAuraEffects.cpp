@@ -999,6 +999,12 @@ uint32 AuraEffect::GetTotalTicks() const
     return totalTicks;
 }
 
+void AuraEffect::SetPeriodic(bool isPeriodic)
+{
+    m_isPeriodic = isPeriodic;
+    GetBase()->SetEffectPeriodic(GetEffIndex(), isPeriodic);
+}
+
 void AuraEffect::ResetPeriodic(bool resetPeriodicTimer /*= false*/)
 {
     _ticksDone = 0;
@@ -1039,6 +1045,7 @@ void AuraEffect::CalculatePeriodic(Unit* caster, bool resetPeriodicTimer /*= tru
     }
 
     GetBase()->CallScriptEffectCalcPeriodicHandlers(this, m_isPeriodic, _period);
+    GetBase()->SetEffectPeriodic(GetEffIndex(), m_isPeriodic);
 
     if (!m_isPeriodic)
         return;
@@ -1063,7 +1070,7 @@ void AuraEffect::CalculatePeriodic(Unit* caster, bool resetPeriodicTimer /*= tru
         }
     }
     else // prevent infinite loop on Update
-        m_isPeriodic = false;
+        SetPeriodic(false);
 
     if (load) // aura loaded from db
     {

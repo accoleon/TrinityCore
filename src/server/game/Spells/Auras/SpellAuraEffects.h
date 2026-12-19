@@ -89,7 +89,7 @@ class TC_GAME_API AuraEffect
         void ResetTicks() { _ticksDone = 0; }
 
         bool IsPeriodic() const { return m_isPeriodic; }
-        void SetPeriodic(bool isPeriodic) { m_isPeriodic = isPeriodic; }
+        void SetPeriodic(bool isPeriodic);
         bool IsAffectingSpell(SpellInfo const* spell) const;
         bool HasSpellClassMask() const { return !!GetSpellEffectInfo().SpellClassMask; }
 

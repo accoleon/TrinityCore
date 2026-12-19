@@ -484,7 +484,7 @@ Aura::Aura(AuraCreateInfo const& createInfo) :
 m_spellInfo(createInfo._spellInfo), m_castDifficulty(createInfo._castDifficulty), m_castId(createInfo._castId), m_casterGuid(createInfo.CasterGUID),
 m_castItemGuid(createInfo.CastItemGUID), m_castItemId(createInfo.CastItemId),
 m_castItemLevel(createInfo.CastItemLevel), m_spellVisual(createInfo.CalcSpellVisual()),
-m_applyTime(GameTime::GetGameTime()), m_owner(createInfo._owner), m_timeCla(0), m_updateTargetMapInterval(0),
+m_applyTime(GameTime::GetGameTime()), m_owner(createInfo._owner), m_timeCla(0), m_updateTargetMapInterval(0), m_periodicEffectMask(0),
 m_casterLevel(createInfo.Caster ? createInfo.Caster->GetLevel() : m_spellInfo->SpellLevel), m_procCharges(0), m_stackAmount(createInfo.StackAmount),
 m_isRemoved(false), m_isSingleTarget(false), m_isUsingCharges(false), m_dropEvent(nullptr),
 m_procCooldown(TimePoint::min()),
@@ -827,9 +827,18 @@ void Aura::_ApplyEffectForTargets(uint8 effIndex)
         }
     }
 }
-void Aura::UpdateOwner(uint32 diff, WorldObject* owner)
+bool Aura::UpdateOwner(uint32 diff, WorldObject* owner)
 {
     ASSERT(owner == m_owner);
+
+    // Nothing below would act on such an update: Update() only counts a positive duration, each effect's
+    // Update() only runs a periodic effect, the spell mod owner's taking spell is set and cleared again with
+    // nothing in between, and there are no removed applications to delete.
+    if (IsIdleUpdate(m_duration, m_periodicEffectMask, !_removedApplications.empty(), m_updateTargetMapInterval, diff))
+    {
+        m_updateTargetMapInterval -= diff;
+        return false;
+    }
 
     Unit* caster = GetCaster();
     // Apply spellmods for channeled auras
@@ -863,6 +872,7 @@ void Aura::UpdateOwner(uint32 diff, WorldObject* owner)
         modOwner->SetSpellModTakingSpell(modSpell, false);
 
     _DeleteRemovedApplications();
+    return true;
 }
 
 void Aura::Update(uint32 diff, Unit* caster)
@@ -2669,9 +2679,8 @@ void UnitAura::FillTargetMap(std::unordered_map<Unit*, uint32>& targets, Unit* c
     // static applications go through spell system first, so we assume they meet conditions
     for (auto const& [targetGuid, effectMask] : _staticApplications)
     {
-        Unit* target = ObjectAccessor::GetUnit(*unitOwner, targetGuid);
-        if (!target && targetGuid == unitOwner->GetGUID())
-            target = unitOwner;
+        // the owner's own application resolves to the owner whether or not the accessor finds it
+        Unit* target = targetGuid == unitOwner->GetGUID() ? unitOwner : ObjectAccessor::GetUnit(*unitOwner, targetGuid);
 
         if (target)
             targets.emplace(target, effectMask);

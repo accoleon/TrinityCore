@@ -220,8 +220,28 @@ class TC_GAME_API Aura
         void ApplyForTargets() { Unit* caster = GetCaster(); UpdateTargetMap(caster, true); }
         void _ApplyEffectForTargets(uint8 effIndex);
 
-        void UpdateOwner(uint32 diff, WorldObject* owner);
+        /// Returns false when the update only counted down the target map timer (IsIdleUpdate).
+        bool UpdateOwner(uint32 diff, WorldObject* owner);
         void Update(uint32 diff, Unit* caster);
+
+        /// True when an owner update of `diff` ms does nothing but count down the target map timer: no running
+        /// duration (Update acts only while it is above 0), no periodic effect (AuraEffect::Update acts only for
+        /// one), no removed application left to free and the target map refresh not yet due.
+        static constexpr bool IsIdleUpdate(int32 duration, uint32 periodicEffectMask, bool hasRemovedApplications,
+            int32 updateTargetMapInterval, uint32 diff)
+        {
+            return duration <= 0 && !periodicEffectMask && !hasRemovedApplications && updateTargetMapInterval > int32(diff);
+        }
+
+        /// Kept by AuraEffect whenever its periodic flag is written.
+        void SetEffectPeriodic(uint8 effIndex, bool isPeriodic)
+        {
+            if (isPeriodic)
+                m_periodicEffectMask |= 1u << effIndex;
+            else
+                m_periodicEffectMask &= ~(1u << effIndex);
+        }
+        uint32 GetPeriodicEffectMask() const { return m_periodicEffectMask; }
 
         time_t GetApplyTime() const { return m_applyTime; }
         int32 GetMaxDuration() const { return m_maxDuration; }
@@ -423,6 +443,7 @@ class TC_GAME_API Aura
         std::vector<SpellPowerEntry const*> m_periodicCosts;// Periodic costs
         int32 m_timeCla;                                    // Timer for power per sec calcultion
         int32 m_updateTargetMapInterval;                    // Timer for UpdateTargetMapOfEffect
+        uint32 m_periodicEffectMask;                        // effects whose AuraEffect::IsPeriodic() is true
 
         uint8 const m_casterLevel;                          // Aura level (store caster level for correct show level dep amount)
         uint8 m_procCharges;                                // Aura charges (0 for infinite)

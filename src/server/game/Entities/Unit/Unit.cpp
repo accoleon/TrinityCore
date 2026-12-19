@@ -18,6 +18,7 @@
 #include "Unit.h"
 #include "BotAI.h"
 #include "BotFightMgr.h"
+#include "BotPerf.h"
 #include "AbstractFollower.h"
 #include "Battlefield.h"
 #include "BattlefieldMgr.h"
@@ -101,6 +102,7 @@
 #include "World.h"
 #include "WorldPacket.h"
 #include "WorldSession.h"
+#include <optional>
 #include <queue>
 #include <sstream>
 #include <cmath>
@@ -3174,12 +3176,22 @@ void Unit::_UpdateSpells(uint32 time)
         }
     }
 
-    // m_auraUpdateIterator can be updated in indirect called code at aura remove to skip next planned to update but removed auras
-    for (m_auraUpdateIterator = m_ownedAuras.begin(); m_auraUpdateIterator != m_ownedAuras.end();)
     {
-        Aura* i_aura = m_auraUpdateIterator->second;
-        ++m_auraUpdateIterator;                            // need shift to next for allow update if need into aura update
-        i_aura->UpdateOwner(time, this);
+        std::optional<BotPerf::Scope> perf;
+        if (IsPlayer())
+            perf.emplace(BotPerf::Id::UnitAuraUpdate);
+        bool acted = false;
+
+        // m_auraUpdateIterator can be updated in indirect called code at aura remove to skip next planned to update but removed auras
+        for (m_auraUpdateIterator = m_ownedAuras.begin(); m_auraUpdateIterator != m_ownedAuras.end();)
+        {
+            Aura* i_aura = m_auraUpdateIterator->second;
+            ++m_auraUpdateIterator;                            // need shift to next for allow update if need into aura update
+            acted |= i_aura->UpdateOwner(time, this);
+        }
+
+        if (perf && acted)
+            BotPerf::CountActed(BotPerf::Id::UnitAuraUpdate);
     }
 
     // remove expired auras - do that after updates(used in scripts?)
@@ -3187,7 +3199,7 @@ void Unit::_UpdateSpells(uint32 time)
     {
         if (i->second->IsExpired())
             RemoveOwnedAura(i, AURA_REMOVE_BY_EXPIRE);
-        else if (i->second->GetSpellInfo()->IsChanneled() && i->second->GetCasterGUID() != GetGUID() && !ObjectAccessor::GetWorldObject(*this, i->second->GetCasterGUID()))
+        else if (i->second->GetCasterGUID() != GetGUID() && i->second->GetSpellInfo()->IsChanneled() && !ObjectAccessor::GetWorldObject(*this, i->second->GetCasterGUID()))
             RemoveOwnedAura(i, AURA_REMOVE_BY_CANCEL); // remove channeled auras when caster is not on the same map
         else
             ++i;
