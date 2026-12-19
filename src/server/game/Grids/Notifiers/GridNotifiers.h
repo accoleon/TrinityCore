@@ -29,6 +29,7 @@
 #include "Spell.h"
 #include "SpellInfo.h"
 #include "UnitAI.h"
+#include "RelocationNotifySchedule.h"
 #include "UpdateData.h"
 
 namespace Trinity
@@ -98,8 +99,9 @@ namespace Trinity
         Cell &cell;
         CellCoord &p;
         const float i_radius;
-        DelayedUnitRelocation(Cell &c, CellCoord &pair, Map &map, float radius) :
-            i_map(map), cell(c), p(pair), i_radius(radius) { }
+        RelocationNotifySchedule const& i_schedule;
+        DelayedUnitRelocation(Cell &c, CellCoord &pair, Map &map, float radius, RelocationNotifySchedule const& schedule) :
+            i_map(map), cell(c), p(pair), i_radius(radius), i_schedule(schedule) { }
         template<class T> void Visit(GridRefManager<T> &) { }
         void Visit(CreatureMapType &);
         void Visit(PlayerMapType   &);

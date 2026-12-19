@@ -34,6 +34,7 @@
 #include "ObjectGuid.h"
 #include "ObjectGuidSequenceGenerator.h"
 #include "PersonalPhaseTracker.h"
+#include "RelocationNotifySchedule.h"
 #include "SharedDefines.h"
 #include "SpawnData.h"
 #include "Timer.h"
@@ -730,6 +731,7 @@ class TC_GAME_API Map : public GridRefManager<NGridType>
         //these functions used to process player/mob aggro reactions and
         //visibility calculations. Highly optimized for massive calculations
         void ProcessRelocationNotifies(const uint32 diff);
+        Trinity::RelocationNotifySchedule _relocationNotifySchedule;
 
         bool i_scriptLock;
         std::set<WorldObject*> i_objectsToRemove;

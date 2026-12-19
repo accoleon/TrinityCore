@@ -860,27 +860,31 @@ void Map::Update(uint32 t_diff)
 
 struct ResetNotifier
 {
+    explicit ResetNotifier(Trinity::RelocationNotifySchedule const& schedule) : i_schedule(schedule) { }
     template<class T>inline void resetNotify(GridRefManager<T> &m)
     {
         for (typename GridRefManager<T>::iterator iter=m.begin(); iter != m.end(); ++iter)
-            iter->GetSource()->ResetAllNotifies();
+            if (i_schedule.IsDue(i_schedule.PhaseOfCounter(iter->GetSource()->GetGUID().GetCounter())))
+                iter->GetSource()->ResetAllNotifies();
     }
     template<class T> void Visit(GridRefManager<T> &) { }
     void Visit(CreatureMapType &m) { resetNotify<Creature>(m);}
     void Visit(PlayerMapType &m) { resetNotify<Player>(m);}
+
+    Trinity::RelocationNotifySchedule const& i_schedule;
 };
 
+// Every update processes the flagged objects of the active cells whose notify phase is due in it (the schedule spreads
+// the objects over the notify period), then clears the flags of exactly those objects.
 void Map::ProcessRelocationNotifies(const uint32 diff)
 {
+    _relocationNotifySchedule.Advance(diff, uint32(std::max(m_VisibilityNotifyPeriod, 1)));
+
     for (GridRefManager<NGridType>::iterator i = GridRefManager<NGridType>::begin(); i != GridRefManager<NGridType>::end(); ++i)
     {
         NGridType *grid = i->GetSource();
 
         if (grid->GetGridState() != GRID_STATE_ACTIVE)
-            continue;
-
-        grid->getGridInfoRef()->getRelocationTimer().TUpdate(diff);
-        if (!grid->getGridInfoRef()->getRelocationTimer().TPassed())
             continue;
 
         uint32 gx = grid->getX(), gy = grid->getY();
@@ -899,7 +903,7 @@ void Map::ProcessRelocationNotifies(const uint32 diff)
                 CellCoord pair(x, y);
                 Cell cell(pair);
 
-                Trinity::DelayedUnitRelocation cell_relocation(cell, pair, *this, MAX_VISIBILITY_DISTANCE);
+                Trinity::DelayedUnitRelocation cell_relocation(cell, pair, *this, MAX_VISIBILITY_DISTANCE, _relocationNotifySchedule);
                 TypeContainerVisitor<Trinity::DelayedUnitRelocation, GridTypeMapContainer  > grid_object_relocation(cell_relocation);
                 TypeContainerVisitor<Trinity::DelayedUnitRelocation, WorldTypeMapContainer > world_object_relocation(cell_relocation);
                 Visit(cell, grid_object_relocation);
@@ -908,7 +912,7 @@ void Map::ProcessRelocationNotifies(const uint32 diff)
         }
     }
 
-    ResetNotifier reset;
+    ResetNotifier reset(_relocationNotifySchedule);
     TypeContainerVisitor<ResetNotifier, GridTypeMapContainer >  grid_notifier(reset);
     TypeContainerVisitor<ResetNotifier, WorldTypeMapContainer > world_notifier(reset);
     for (GridRefManager<NGridType>::iterator i = GridRefManager<NGridType>::begin(); i != GridRefManager<NGridType>::end(); ++i)
@@ -917,11 +921,6 @@ void Map::ProcessRelocationNotifies(const uint32 diff)
 
         if (grid->GetGridState() != GRID_STATE_ACTIVE)
             continue;
-
-        if (!grid->getGridInfoRef()->getRelocationTimer().TPassed())
-            continue;
-
-        grid->getGridInfoRef()->getRelocationTimer().TReset(diff, m_VisibilityNotifyPeriod);
 
         uint32 gx = grid->getX(), gy = grid->getY();
 

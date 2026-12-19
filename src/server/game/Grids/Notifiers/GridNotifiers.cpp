@@ -211,6 +211,9 @@ void DelayedUnitRelocation::Visit(CreatureMapType &m)
         if (!unit->isNeedNotify(NOTIFY_VISIBILITY_CHANGED))
             continue;
 
+        if (!i_schedule.IsDue(i_schedule.PhaseOfCounter(unit->GetGUID().GetCounter())))
+            continue;
+
         CreatureRelocationNotifier relocate(*unit);
 
         TypeContainerVisitor<CreatureRelocationNotifier, WorldTypeMapContainer > c2world_relocation(relocate);
@@ -229,6 +232,10 @@ void DelayedUnitRelocation::Visit(PlayerMapType &m)
         WorldObject const* viewPoint = player->m_seer;
 
         if (!viewPoint->isNeedNotify(NOTIFY_VISIBILITY_CHANGED))
+            continue;
+
+        // due with the viewpoint's phase: the update that clears the viewpoint's flag is the one that processes it
+        if (!i_schedule.IsDue(i_schedule.PhaseOfCounter(viewPoint->GetGUID().GetCounter())))
             continue;
 
         if (player != viewPoint && !viewPoint->IsPositionValid())
