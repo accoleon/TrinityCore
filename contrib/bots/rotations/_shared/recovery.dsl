@@ -1,4 +1,4 @@
-# Shared out-of-combat recovery (roadmap item 471, P1), spliced into every native and voidspark
+# Shared out-of-combat recovery (roadmap item 471, P1), spliced into every native
 # spec row by its `include _shared/recovery.dsl` line. Rules only: no directive, no nested include.
 #
 # Standing up (roadmap item 669): once the bot is ready_for_combat (the spec's `ready` condition) a

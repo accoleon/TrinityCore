@@ -54,7 +54,7 @@ class Unit;
 ///
 /// Every line it writes carries the bot's name, its guid and the strategy it is
 /// playing (`BotRotationMgr::GetStrategyName`, the same resolution the
-/// `[native]`/`[voidspark]` tag of the run's own lines comes from), so an A/B
+/// `[native]` tag of the run's own lines comes from), so an A/B
 /// can group a run by arm without a second lookup of its own.
 ///
 /// Gated on `Bot.Debug.CombatMetrics` (default **off**): with the key off the

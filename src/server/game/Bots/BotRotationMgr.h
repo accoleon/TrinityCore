@@ -567,8 +567,7 @@ public:
 
     /// The spell list of the rotation a bot plays for one spec: its own strategy's
     /// rotation, else the config-default strategy's, else any strategy's (a
-    /// strategy that covers only some specs - the tank port covered by
-    /// `VoidSparkStrategy` - never empties a bot's rotation). Null when nothing
+    /// strategy that covers only some specs never empties a bot's rotation). Null when nothing
     /// compiles the spec at all. The rotation itself is `ResolveRotationProgram`.
     std::vector<BotRotationStep> const* ResolveRotation(Player* bot, uint32 specId) const;
 

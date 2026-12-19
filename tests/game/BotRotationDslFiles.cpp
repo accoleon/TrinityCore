@@ -159,8 +159,8 @@ TEST_CASE("Every rotation file parses with the engine parser", "[BotRotationDsl]
         << ", targeting " << targeting.Files << "; empower rules needing spell data (not checked offline): "
         << rotations.EmpowerNeedsSpellData + shared.EmpowerNeedsSpellData << '\n';
 
-    // The tree ships 54 native + 40 voidspark rows, the shared blocks and the target blocks.
-    CHECK(rotations.Files >= 90);
+    // The tree ships 54 native rows, the shared blocks and the target blocks.
+    CHECK(rotations.Files >= 50);
     CHECK(shared.Files >= 10);
     CHECK(targeting.Files >= 5);
     CHECK(rotations.Errors == 0);

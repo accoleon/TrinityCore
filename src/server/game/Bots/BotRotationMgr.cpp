@@ -4731,9 +4731,8 @@ BotStrategy const* BotRotationMgr::FindRotationStrategy(uint32 specId) const
 std::vector<BotRotationStep> const* BotRotationMgr::ResolveRotation(Player* bot, uint32 specId) const
 {
     // The bot's strategy's own rotation first: that is what "play this strategy"
-    // means. `VoidSparkStrategy` only compiles the tank specs (the rotation is the
-    // tank port), so a bot that is not the tank - or a spec the port does not
-    // cover - keeps the config-default strategy's rotation instead of standing
+    // means. A strategy that compiles only some specs leaves a bot on a spec it does
+    // not cover with the config-default strategy's rotation instead of standing
     // still. A strategy that could silently empty a bot's rotation would be worse
     // than one that plays the default for a spec it does not own.
     if (BotStrategy const* strategy = ResolveStrategy(bot))

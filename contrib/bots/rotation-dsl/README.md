@@ -5,15 +5,14 @@ step**: it loads every `.dsl` under that tree, validates each file against the e
 (`contrib/bots/rotation-dsl/dslcheck.py`) *and* against its own name, and emits the SQL that adds or
 updates one `characters.bot_rotation_strategies` row per file.
 
-It is not an importer. `tools/voidspark-compiler` (Voidspark's APLs) is the one-shot importer; the
-native rotations are hand-maintained. **A tuning edit is a `.dsl` edit**
+It is not an importer; the native rotations are hand-maintained. **A tuning edit is a `.dsl` edit**
 and this tool is what turns it into a row.
 
 ## The grammar
 
 This directory is the DSL's home. `dslcheck.py` **is** the specification - an executable reference
 parser, not prose - and `dsl_vocab.py` declares the gate vocabulary the importers emit against.
-The compiler here and the one-shot importer (`tools/voidspark-compiler/compile_voidspark.py`) run
+The compiler here runs
 every published file through it, and the C++ evaluator implements the same productions. One rule per
 line, first match wins, `#` starts a comment:
 
@@ -298,8 +297,7 @@ The compiler refuses a run where the file's name disagrees with the file's conte
 ## The pipeline
 
 ```
-Voidspark APLs ── importer (one-shot: tools/voidspark-compiler in the root repo) ──┐
-native rotations (hand-maintained) ────────────────────────────────────────────────┤
+native rotations (hand-maintained) ────────────────────────────────────────────────┐
                                                                                    ▼
 contrib/bots/rotations/<strategy>/<spec>_<slug>.dsl     ◄── tuning and refinement happen HERE
         │ compile_dsl.py --migration: regenerates sql/updates/characters/master/<id>_characters_bot_rotation_generated.sql
@@ -359,10 +357,10 @@ one refusal refuses the *whole* run - nothing is written. The classes:
 |---|---|
 | the grammar rejects a rule or a header value | `…/73_x.dsl:3: unknown action 'nuke' (expected one of ['cast', 'cancel_cast', 'cast_at', 'noop', 'pet_cast', 'start_attack']) (fix: correct the rule; …)` |
 | a required directive is missing | `…/73_x.dsl:1: missing required directive 'spec' (fix: add the directive to the header, …)` |
-| the directory disagrees with `strategy` | `…/wrongdir/73_x.dsl:1: directory 'wrongdir' disagrees with `strategy voidspark` … (fix: move the file under voidspark/ or change the directive …)` |
+| the directory disagrees with `strategy` | `…/wrongdir/73_x.dsl:1: directory 'wrongdir' disagrees with `strategy native` … (fix: move the file under native/ or change the directive …)` |
 | the filename disagrees with `spec` | `…/73_x.dsl:2: filename says spec 73 but the file says `spec 74` (fix: rename it to 74_protection.dsl, …)` |
 | the filename is not `<spec>_<slug>.dsl` | `…/protection73.dsl:2: filename 'protection73.dsl' is not <spec>_<slug>.dsl …` |
-| two files claim one `(strategy, spec)` | `…/73_b.dsl:2: row (voidspark, 73) is already claimed by …/73_a.dsl (fix: one file per (strategy, spec) …)` |
+| two files claim one `(strategy, spec)` | `…/73_b.dsl:2: row (native, 73) is already claimed by …/73_a.dsl (fix: one file per (strategy, spec) …)` |
 | the tree holds no `.dsl` at all | `no .dsl files under … - nothing to compile` |
 
 A row whose rotation has **no rules** is *not* a refusal - a strategy may deliberately carry a row

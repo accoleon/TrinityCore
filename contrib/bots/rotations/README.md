@@ -6,15 +6,14 @@ combat policy) and then the rotation as DSL rules. `sql` is the delivery mechani
 the worldserver loads the compiled rows, and the compiler in `contrib/bots/rotation-dsl/` turns these files
 into the SQL that adds or updates them.
 
-The native rotations and Voidspark's APLs share the DSL; the committed `.dsl` is the source (the APL
-importer reruns only when the Voidspark third-party core updates), and a tuning or refinement is a
+The native rotations are hand-maintained DSL; the committed `.dsl` is the source, and a tuning or refinement is a
 `.dsl` edit compiled into SQL rows, not a C++ change unless a gate is missing.
 
 ## Layout
 
 ```
 contrib/bots/rotations/
-  <strategy>/                  # the `bot_rotation_strategies.name` - `native`, `voidspark`, ...
+  <strategy>/                  # the `bot_rotation_strategies.name` - `native`, ...
     <spec_id>_<slug>.dsl       # one row; `spec_id` 0 is that strategy's "any" row
   _shared/                     # shared blocks (rules only), never a strategy
     recovery.dsl               # out-of-combat recovery: Recuperate below 80 %
@@ -26,7 +25,7 @@ contrib/bots/rotations/
 
 A line `include _shared/<name>.dsl` in a spec file splices that block's rules into the row at that
 line (compile time - the SQL row carries them, preceded by a `# include ...` comment). Every native
-and voidspark spec row includes `_shared/recovery.dsl` as its first rule; the `0_any` rows and the
+spec row includes `_shared/recovery.dsl` as its first rule; the `0_any` rows and the
 rule-less demon hunter baseline do not, so a spec a strategy does not cover still plays nothing.
 `_shared/ready.dsl` is the other kind of shared file: one `ready <condition>` line (the default
 `ready_for_combat` condition) that the compiler reads directly into the `ready` column of every row

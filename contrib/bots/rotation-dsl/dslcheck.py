@@ -75,9 +75,9 @@ A committed document â€” `contrib/bots/rotations/<strategy>/<spec>_<slug>.dsl` â
 rotation. `strategy` and `spec` are required; every other directive is a policy column, and its
 absence means the column's NULL (inherit `Bot.Assist.*`) or default, never a guess:
 
-    strategy voidspark
+    strategy native
     spec 73
-    comment Voidspark tank rotation (warrior Protection)
+    comment Tank rotation (warrior Protection)
     hold_tank_swing 0
     out_of_melee_rotation 1
     when knows(355) and ready(355) and untaunted_enemy -> cast 355 untaunted
