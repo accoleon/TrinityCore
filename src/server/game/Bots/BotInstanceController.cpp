@@ -202,7 +202,8 @@ BotRunRef::TickScope::~TickScope()
         return;
 
     tView.Key = BotRunTick::ViewKey();
-    // The last reference to a controller released during the tick lets go here, outside every lock.
+    // The last reference to a controller released during the tick lets go here; a scope opened in UpdateBot is
+    // destroyed while the caller's controller lock may still be held, so a release here can run under that lock.
     tView.Controller.reset();
 }
 
@@ -744,7 +745,13 @@ std::vector<std::shared_ptr<BotInstanceController>> BotInstanceRegistry::All() c
 void BotInstanceRegistry::IndexBot(ObjectGuid bot, uint32 instanceId)
 {
     std::lock_guard<std::mutex> lock(_mutex);
-    _botInstance[bot] = instanceId;
+    auto const [it, inserted] = _botInstance.try_emplace(bot, instanceId);
+    if (!inserted)
+    {
+        if (it->second == instanceId)
+            return;   // already indexed to this instance: no answer changes
+        it->second = instanceId;
+    }
     Bump();
 }
 

@@ -117,3 +117,29 @@ TEST_CASE("BotInstanceRegistry generation: every index change bumps it, a read d
     ViewKey key{ Bot(1), indexed, true };
     CHECK_FALSE(key.Answers(Bot(1), registry.Generation()));
 }
+
+TEST_CASE("BotInstanceRegistry generation: only a real index change bumps it", "[BotRunTick]")
+{
+    BotInstanceRegistry registry;
+    registry.IndexBot(Bot(1), 42);
+    uint64 const indexed = registry.Generation();
+    ViewKey key{ Bot(1), indexed, true };
+
+    registry.IndexBot(Bot(1), 42);   // same instance again: nothing changed
+    CHECK(registry.Generation() == indexed);
+    CHECK(key.Answers(Bot(1), registry.Generation()));
+
+    registry.IndexBot(Bot(1), 43);   // moved to another instance
+    uint64 const moved = registry.Generation();
+    CHECK(moved != indexed);
+    CHECK_FALSE(key.Answers(Bot(1), moved));
+
+    registry.UnindexBot(Bot(2), 43);   // a bot that was never indexed
+    CHECK(registry.Generation() == moved);
+
+    registry.GetOrCreate(43, 1);
+    uint64 const created = registry.Generation();
+    CHECK(created != moved);
+    registry.GetOrCreate(43, 1);       // already there
+    CHECK(registry.Generation() == created);
+}
