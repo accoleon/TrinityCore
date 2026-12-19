@@ -1,0 +1,27 @@
+side	encounter	name	map	result	seconds
+after	3470	Nek'zali the Soulcoiler	3004	kill	140.5
+after	3421	The Twin Fangs	3004	kill	173.4
+after	3421	The Twin Fangs	3004	kill	191.6
+side	timer	windows	calls	total_us	mean_us
+after	ai_update	22	12833519	435320426	33.921
+after	dungeon_cohesion	22	9320794	27027079	2.900
+after	dungeon_completion	22	9666345	1124557	0.116
+after	dungeon_conjure	22	9328190	751852	0.081
+after	dungeon_credit_kill_book	22	1400292	18939062	13.525
+after	dungeon_cross	22	9733670	12826308	1.318
+after	dungeon_driving_check	22	9733670	700478	0.072
+after	dungeon_ensure_run	22	9733670	3100211	0.319
+after	dungeon_guide	22	9733670	624039	0.064
+after	dungeon_head_reach	22	879	11429	13.002
+after	dungeon_head_reach_moved	1	90	0	0.000
+after	dungeon_leave_run	4	176	156164	887.295
+after	dungeon_near_boss_gather	22	880	10206	11.598
+after	dungeon_pack	22	9703699	22012645	2.268
+after	dungeon_pick_next_pack	22	312818	1571817	5.025
+after	dungeon_pick_refusals	22	1787	13618	7.621
+after	dungeon_puller	22	1345294	35338085	26.268
+after	dungeon_stall_probe	22	9703699	7591627	0.782
+after	dungeon_sync_run	22	9733670	4305810	0.442
+after	dungeon_tail	22	9703699	30932024	3.188
+after	dungeon_update_bot	22	10065377	125648094	12.483
+after	dungeon_wipe	22	9703699	290172	0.030

@@ -73,3 +73,40 @@ former lambdas' call arguments and the pre-pick holds' stops (`return false` -> 
 Tests: `tests/game/BotDungeonPackMath.cpp`, 8 test cases tagged `[botdungeonpackmath]` (segment clamping and
 zero-length segments, the radius edge, spot margins with the height band, loop and back-and-forth steps, start
 direction, return times with node delays and the two-lap give-up, the gate order).
+
+## Checks
+
+- -Werror build (`WITH_WARNINGS_AS_ERRORS=1`, `./dev-loop.sh --stack i1897a`): clean at each of the three commits;
+  `running revision ok: i1897a runs 01c2e43d1548 (its tree HEAD)`.
+- `bot-state-teardown.py --ref slice/i1897a`: `PASS trinitycore slice/i1897a: 0 finding(s)` / `ok (0 failing)`.
+- `bot-conf-keys.py --ref slice/i1897a`: `ok 284 conf keys match 268 code literals (+ runtime-built keys)`.
+- `tools/tidy/tidy gate --base b03bbacb55 --tip 01c2e43d15 --repo trinitycore`: `30 of 30 TU(s) compared in 208 s: 0 new,
+  20 existing, 0 suppressed` (the changed .cpp files plus 15 of the 53 includers of the changed headers, `--max-tus 30`).
+- `docker exec -u 1000 wow-i1897a-builder bash /src/tests/run-offline-tests.sh /build/offline-tests`: `All tests passed
+  (3568 assertions in 237 test cases)`; `tests "[botdungeonpackmath]"`: `All tests passed (51 assertions in 8 test cases)`.
+
+## Regression (one slice, base build then changed build)
+
+Load per arm, in one worldserver: ten concurrent Den of Nalorakk finder parties (`den10-base.stage` /
+`den10-after.stage` from `make_den_stage.py` over `i1877a/den.stage`, suffixes a* / b*) and the two raid finder
+groups of `i1869/raids-3470-3421.stage` (after arm `--suffix b`). Slice bots.conf `Bot.AutoLogin.Min = Max = 0`,
+`Bot.Stage.SkipFinderItemLevel = 1`, `Bot.Perf.Enable = 1`. Base arm (b03bbacb55, run_id 3) staged 15:56 PST; the
+changed arm (01c2e43d15, run_id 4) after the deploy restart, staged 16:21 PST. The arms run one after the other
+because they are two builds of one slice.
+
+| metric | base | changed | delta |
+|---|---|---|---|
+| Den runs finished 3/3 | 10/10 | 10/10 | |
+| deaths / wipes | 0 / 0 | 0 / 0 | |
+| pulls per run, mean (median, worst) | 31.2 (31, 35) | 30.7 (30.5, 33) | -1.6 % |
+| run seconds, mean (median, worst) | 1306.2 (1298.5, 1392) | 1303.5 (1301, 1362) | -0.2 % |
+| raid kills | Nek'zali 138.1 s, Twin Fangs 159.4 s, 223.9 s | Nek'zali 140.5 s, Twin Fangs 173.4 s, 191.6 s | 3 = 3 |
+| dungeon_update_bot mean us (calls) | 13.836 (9 779 907) | 12.483 (10 065 377) | -9.8 % |
+| ai_update mean us | 36.461 | 33.921 | -7.0 % (drift control) |
+
+Per-party rows: `den-runs-base.tsv`, `den-runs-after.tsv`; timers: `arm-base.tsv`, `arm-after.tsv` (every dungeon_*
+timer, whole arm up to its last run end). The refactor claims no speed-up: ai_update moved the same way, so the
+dungeon_update_bot difference is within the arms' drift.
+
+Acceptance: every Den party finished 3/3 with no wipe on both builds, raid kills equal, pulls and run seconds within
++-10 %, dungeon_update_bot mean not worse than +5 %: pass.
