@@ -202,6 +202,10 @@ namespace BotPerf
         BotLoginEnter,          // one bot character entering the world from its loaded holder (WorldSession::HandlePlayerLogin, world thread)
         BotAttach,              // one bot's AI attach in BotMgr::Update: BotAI, attach quests, underworld probe (world thread)
         BotLogout,              // one BotMgr::LogoutBot: teardown and the player's logout and save (world thread)
+        BotLoginLoad,           // WorldSession::HandlePlayerLogin's Player::LoadFromDB, every login (world thread)
+        BotLoginBeforeMap,      // WorldSession::HandlePlayerLogin's SendInitialPacketsBeforeAddToMap, every login (world thread)
+        BotLoginAddMap,         // WorldSession::HandlePlayerLogin's Map::AddPlayerToMap, every login (world thread)
+        BotLoginAfterMap,       // WorldSession::HandlePlayerLogin's SendInitialPacketsAfterAddToMap, every login (world thread)
         COUNT
     };
 

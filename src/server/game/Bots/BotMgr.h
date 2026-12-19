@@ -351,11 +351,13 @@ public:
     void QueueBotPlayerLogin(WorldSession* session, ObjectGuid guid, std::shared_ptr<SQLQueryHolderBase> holder);
     /// Bot logins requested whose character is not in the world yet (holder loading or queued).
     uint32 CountBotLoginsInFlight() const;
-    /// Time the bot logins and logouts of one world tick may take, in microseconds: the pool's
-    /// reconcile and the login queue stop for the tick once it is spent (at least one each).
-    static constexpr uint32 LOGIN_TICK_BUDGET_US = 4000;
+    /// Time the bot logins and logouts of one world tick may take: half the previous world tick's diff, at least
+    /// LOGIN_TICK_BUDGET_MIN_US. The pool's reconcile and the login queue stop for the tick once it is spent (at
+    /// least one each), so a bulk resize at most about doubles the tick instead of stalling one tick for all of it.
+    static constexpr uint32 LOGIN_TICK_BUDGET_MIN_US = 4000;
+    static constexpr uint32 LOGIN_TICK_BUDGET_DIFF_DIVISOR = 2;
     /// Whether this world tick's login budget has time left (a login request, an entry or a logout charges it).
-    bool LoginBudgetLeft() const { return _loginTickSpentUs < LOGIN_TICK_BUDGET_US; }
+    bool LoginBudgetLeft() const { return _loginTickSpentUs < _loginTickBudgetUs; }
 
     /// Log a bot out and destroy its session. \a reason and \a by go to the `Pool.logout.logout` event.
     /// \a save = false skips the character save and the route-cursor flush (a bot about to be deleted).
@@ -843,6 +845,7 @@ private:
     std::deque<QueuedBotLogin> _queuedLogins;   // bot-state: teardown BotMgr::RunTeardown
     /// The bot login and logout time spent in this world tick, reset at the top of Update.
     uint32 _loginTickSpentUs = 0;
+    uint32 _loginTickBudgetUs = LOGIN_TICK_BUDGET_MIN_US;
     /// The self-bots (a client's session the AI drives), a subset of `_botSessions`; guarded by _selfBotMutex.
     std::map<ObjectGuid, WorldSession const*> _selfBots;   // bot-state: teardown BotMgr::RunTeardown
     mutable std::mutex _selfBotMutex;

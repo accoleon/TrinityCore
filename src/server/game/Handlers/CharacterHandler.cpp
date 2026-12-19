@@ -17,6 +17,7 @@
 
 #include "BotEventLog.h"
 #include "BotMgr.h"
+#include "BotPerf.h"
 #include "WorldSession.h"
 #include "WeeklyRewards.h"
 #include "MythicPlusMgr.h"
@@ -1575,7 +1576,10 @@ void WorldSession::HandlePlayerLogin(LoginQueryHolder const& holder)
     ChatHandler chH = ChatHandler(pCurrChar->GetSession());
 
     // "GetAccountId() == db stored account id" checked in LoadFromDB (prevent login not own character using cheating tools)
-    if (!pCurrChar->LoadFromDB(playerGuid, holder))
+    BotPerf::Scope perfLoad(BotPerf::Id::BotLoginLoad);
+    bool const loaded = pCurrChar->LoadFromDB(playerGuid, holder);
+    perfLoad.Stop();
+    if (!loaded)
     {
         SetPlayer(nullptr);
         KickPlayer("WorldSession::HandlePlayerLogin Player::LoadFromDB failed"); // disconnect client, player no set to session and it will not deleted or saved at kick
@@ -1683,7 +1687,9 @@ void WorldSession::HandlePlayerLogin(LoginQueryHolder const& holder)
 
     pCurrChar->GetSession()->GetBattlePetMgr()->SendJournalLockStatus();
 
+    BotPerf::Scope perfBefore(BotPerf::Id::BotLoginBeforeMap);
     pCurrChar->SendInitialPacketsBeforeAddToMap();
+    perfBefore.Stop();
 
     //Show cinematic at the first time that player login
     if (!pCurrChar->getCinematic())
@@ -1718,7 +1724,10 @@ void WorldSession::HandlePlayerLogin(LoginQueryHolder const& holder)
             chH.PSendSysMessage("%s", sWorld->GetNewCharString().c_str());
     }
 
-    if (!pCurrChar->GetMap()->AddPlayerToMap(pCurrChar))
+    BotPerf::Scope perfAddMap(BotPerf::Id::BotLoginAddMap);
+    bool const added = pCurrChar->GetMap()->AddPlayerToMap(pCurrChar);
+    perfAddMap.Stop();
+    if (!added)
     {
         if (AreaTriggerTeleport const* at = sObjectMgr->GetGoBackTrigger(pCurrChar->GetMapId()))
             pCurrChar->TeleportTo(at->Loc);
@@ -1743,7 +1752,9 @@ void WorldSession::HandlePlayerLogin(LoginQueryHolder const& holder)
 
     pCurrChar->RemoveAurasWithInterruptFlags(SpellAuraInterruptFlags::Login);
 
+    BotPerf::Scope perfAfter(BotPerf::Id::BotLoginAfterMap);
     pCurrChar->SendInitialPacketsAfterAddToMap();
+    perfAfter.Stop();
 
     CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_UPD_CHAR_ONLINE);
     stmt->setUInt64(0, pCurrChar->GetGUID().GetCounter());

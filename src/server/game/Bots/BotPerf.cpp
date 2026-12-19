@@ -203,6 +203,10 @@ char const* Name(Id id)
         case Id::BotLoginEnter:          return "bot_login_enter";
         case Id::BotAttach:              return "bot_attach";
         case Id::BotLogout:              return "bot_logout";
+        case Id::BotLoginLoad:           return "bot_login_load";
+        case Id::BotLoginBeforeMap:      return "bot_login_before_map";
+        case Id::BotLoginAddMap:         return "bot_login_add_map";
+        case Id::BotLoginAfterMap:       return "bot_login_after_map";
         case Id::COUNT:                 break;
     }
     return "unknown";

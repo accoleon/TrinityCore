@@ -439,6 +439,7 @@ void BotMgr::Update(uint32 diff)
 
     // The loaded logins enter first; the pool's reconcile gets what is left of the tick's login budget.
     _loginTickSpentUs = 0;
+    _loginTickBudgetUs = std::max(LOGIN_TICK_BUDGET_MIN_US, uint32(std::min<uint64>(uint64(diff) * 1000 / LOGIN_TICK_BUDGET_DIFF_DIVISOR, 1000000)));
     DrainBotLogins();
 
     sBotPoolMgr->Update(diff);
