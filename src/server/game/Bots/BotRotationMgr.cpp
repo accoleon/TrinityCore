@@ -68,6 +68,7 @@
 #include <limits>
 #include <mutex>
 #include <set>
+#include "BotPerf.h"
 #include "BotRotationMgrInternal.h"
 
 using namespace BotRotationDetail;
@@ -1816,6 +1817,9 @@ namespace BotRotationDsl
 
         // A rotation is all-or-nothing: every *rule* line must parse (a comment-only document is a
         // policy-only row, not an error - see the loader).
+        for (uint32 index = 0; index < program._rules.size(); ++index)
+            if (BotRotationDetail::RuleIsInterruptAction(program._rules[index]))
+                program._interruptRules.push_back(index);
         out = std::move(program);
         return true;
     }
@@ -4072,9 +4076,11 @@ SpellInfo const* BotRotationMgr::ReadyKickSpell(Player* bot) const
     BotRotationDsl::Program const* const program = ResolveRotationProgram(bot, spec);
     if (!program)
         return nullptr;
-    for (BotRotationDsl::Rule const& rule : program->Rules())
+    BotPerf::Scope const perfKick(BotPerf::Id::RotationKickSpell);
+    for (uint32 const index : program->InterruptRules())
     {
-        if (!RuleIsInterruptAction(rule) || !rule.Action.SpellId)
+        BotRotationDsl::Rule const& rule = program->Rules()[index];
+        if (!rule.Action.SpellId)
             continue;
         SpellInfo const* info = sSpellMgr->GetSpellInfo(rule.Action.SpellId, DIFFICULTY_NONE);
         if (info && bot->HasSpell(info->Id) && bot->GetSpellHistory()->IsReady(info))
@@ -4093,10 +4099,12 @@ SpellInfo const* BotRotationMgr::KickSpellOf(Player* bot, uint32& cooldownLeftMs
     BotRotationDsl::Program const* const program = ResolveRotationProgram(bot, spec);
     if (!program)
         return nullptr;
+    BotPerf::Scope const perfKick(BotPerf::Id::RotationKickSpell);
     SpellInfo const* best = nullptr;
-    for (BotRotationDsl::Rule const& rule : program->Rules())
+    for (uint32 const index : program->InterruptRules())
     {
-        if (!RuleIsInterruptAction(rule) || !rule.Action.SpellId)
+        BotRotationDsl::Rule const& rule = program->Rules()[index];
+        if (!rule.Action.SpellId)
             continue;
         SpellInfo const* const info = sSpellMgr->GetSpellInfo(rule.Action.SpellId, DIFFICULTY_NONE);
         if (!info || !bot->HasSpell(info->Id))
@@ -4602,6 +4610,11 @@ bool BotRotationMgr::KeepsMeleeInBossEncounter(Player* bot) const
 
 void BotRotationMgr::TrackOutOfMelee(Player* bot, Unit* victim, uint32 now)
 {
+    // Out of a fight with no book open there is nothing to report or forget, whatever the bot's role: the role
+    // lookup is skipped.
+    if ((!victim || !bot->IsInCombat()) && !StateFor(bot).Melee)
+        return;
+
     // Only the party's tank: it is the member whose role is to be in reach, so
     // "how much of the fight did it spend out of melee" is a property of its
     // tanking, not of every bot's movement.

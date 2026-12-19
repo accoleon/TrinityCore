@@ -20,6 +20,7 @@
 #include "AreaTriggerDataStore.h"
 #include "AreaTriggerTemplate.h"
 #include "BotEventLog.h"
+#include "BotPerf.h"
 #include "DatabaseEnv.h"
 #include "Log.h"
 #include "CellImpl.h"
@@ -169,6 +170,14 @@ bool BotHazard::GetCreatureHazardRadius(Creature* creature, float& radius, uint3
         Aura* aura = pair.second->GetBase();
         SpellInfo const* spell = aura->GetSpellInfo();
         if (!spell)
+            continue;
+
+        // Only a periodic-trigger aura can be a ground effect: the caster's side is asked only of one.
+        if (std::ranges::none_of(spell->GetEffects(), [](SpellEffectInfo const& effect)
+            {
+                return effect.IsEffect() && (effect.ApplyAuraName == SPELL_AURA_PERIODIC_TRIGGER_SPELL
+                    || effect.ApplyAuraName == SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE);
+            }))
             continue;
 
         // An aura an enemy of the creature put on it (a player's damage-over-time on a boss) fires at the creature's
@@ -1264,6 +1273,7 @@ namespace
     /// hostile to the same things).
     void ScanWorld(WorldObject* centre, Unit* reference, float range, SharedScan& scan)
     {
+        BotPerf::Scope const perfScan(BotPerf::Id::HazardScan);
         scan.Clear();
 
         // 1) Persistent area auras (dynamic objects): burning ground, Flamestrike, Blizzard, ... (only those whose caster can

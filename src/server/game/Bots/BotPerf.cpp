@@ -195,6 +195,9 @@ char const* Name(Id id)
         case Id::MapUpdateScenario:      return "map_update_scenario";
         case Id::MapUpdateBattleground:  return "map_update_battleground";
         case Id::MapUpdateOther:         return "map_update_other";
+        case Id::HazardScan:             return "hazard_scan";
+        case Id::DungeonPartyGathered:   return "dungeon_party_gathered";
+        case Id::RotationKickSpell:      return "rotation_kick_spell";
         case Id::COUNT:                 break;
     }
     return "unknown";

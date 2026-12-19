@@ -153,9 +153,47 @@ bool BotDungeonMgr::PartyGathered(Player* bot, Run& run, std::string& outWorstNa
     uint32& outNear, uint32& outMembers, bool& outRecovering, std::string* outBlind, bool walk, uint32* outCrossing,
     Player** outWorst, float radiusOverride) const
 {
+    BotPerf::Scope const perfGathered(BotPerf::Id::DungeonPartyGathered);
     float const radius = radiusOverride > 0.0f ? radiusOverride : GatherRadiusFor(bot);
 
     float const fullRadius = GatherRadiusFor(bot);
+
+    // `BotSteer::UnitsEyesMeet(bot, member)`: the puller's eye is measured once per world tick and position, and a member
+    // already asked about in this tick at the same position and eye height answers from the run's memo.
+    Run::GatherState::SightMemoState& memo = run.Gather.SightMemo;
+    uint32 const tickMs = GameTime::GetGameTimeMS();
+    float const eyeHeight = bot->GetCollisionHeight();
+    if (memo.Viewer != bot->GetGUID() || memo.TickMs != tickMs || memo.X != bot->GetPositionX() || memo.Y != bot->GetPositionY()
+        || memo.Z != bot->GetPositionZ() || memo.Height != eyeHeight)
+    {
+        memo.TickMs = tickMs;
+        memo.Viewer = bot->GetGUID();
+        memo.X = bot->GetPositionX();
+        memo.Y = bot->GetPositionY();
+        memo.Z = bot->GetPositionZ();
+        memo.Height = eyeHeight;
+        memo.EyeZ = BotSteer::EyeZ(bot->GetMap(), bot->GetPhaseShift(), memo.X, memo.Y, memo.Z, eyeHeight);
+        memo.Entries.clear();
+    }
+    bool memoHit = false;
+    auto const eyesMeet = [&](Player const* member)
+    {
+        float const mx = member->GetPositionX();
+        float const my = member->GetPositionY();
+        float const mz = member->GetPositionZ();
+        float const mh = member->GetCollisionHeight();
+        for (Run::GatherState::SightMemoEntry const& entry : memo.Entries)
+            if (entry.Member == member->GetGUID() && entry.X == mx && entry.Y == my && entry.Z == mz && entry.Height == mh)
+            {
+                if (!memoHit)
+                    BotPerf::CountActed(BotPerf::Id::DungeonPartyGathered);
+                memoHit = true;
+                return entry.Sees;
+            }
+        bool const sees = BotSteer::EyesMeet(bot->GetMap(), bot->GetPhaseShift(), memo.X, memo.Y, memo.EyeZ, member);
+        memo.Entries.push_back({ member->GetGUID(), mx, my, mz, mh, sees });
+        return sees;
+    };
 
     outRecovering = false;
     if (outCrossing)
@@ -230,7 +268,7 @@ bool BotDungeonMgr::PartyGathered(Player* bot, Run& run, std::string& outWorstNa
         bool sight = !member->IsAlive();
         if (!sight)
         {
-            sight = BotSteer::UnitsEyesMeet(bot, member);
+            sight = eyesMeet(member);
             if (distance <= radius && (!run.Gather.SightLogMs || getMSTimeDiff(run.Gather.SightLogMs, now) >= BOT_DUNGEON_HOLD_RELOG_MS))
             {
                 bool const core = member->IsWithinLOSInMap(bot);

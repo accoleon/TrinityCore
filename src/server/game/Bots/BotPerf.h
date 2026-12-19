@@ -194,6 +194,9 @@ namespace BotPerf
         MapUpdateScenario,      // Map::Update of one scenario map, pooled
         MapUpdateBattleground,  // Map::Update of one battleground or arena map, pooled
         MapUpdateOther,         // Map::Update of an open-world map that found no free MapSlots entry
+        HazardScan,             // BotHazard::ScanWorld, one shared or solo hazard scan of the world round a bot (CollectShared)
+        DungeonPartyGathered,   // BotDungeonMgr::PartyGathered, one call; acted = a member's sight was answered from the run's per-tick sight memo
+        RotationKickSpell,      // BotRotationMgr::KickSpellOf / ReadyKickSpell, one walk of the rotation's interrupt rules
         COUNT
     };
 

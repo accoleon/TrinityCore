@@ -599,6 +599,26 @@ bool BotDungeonMgr::UpdateTankless(Player* bot, Run& run, uint32 now)
     // Any member of the group, on any map, dead or alive: a tank that died or stands
     // outside is still the party's tank (the wipe policy owns that), one that logged
     // out or respecced is not.
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const member = reference.GetSource();
+        if (member && sBotLfgMgr->IsPartyTank(member))
+        {
+            run.End.TanklessSinceMs = 0;
+            return false;
+        }
+    }
+
+    if (!run.End.TanklessSinceMs)
+    {
+        run.End.TanklessSinceMs = now ? now : 1;
+        return false;
+    }
+
+    if (getMSTimeDiff(run.End.TanklessSinceMs, now) < BOT_DUNGEON_TANKLESS_SECONDS * 1000u)
+        return false;
+
+    // The members on the run's map and the roster the end row names, read only when the bound has passed.
     std::vector<ObjectGuid> present;
     std::string roster;
     for (GroupReference const& reference : group->GetMembers())
@@ -606,12 +626,6 @@ bool BotDungeonMgr::UpdateTankless(Player* bot, Run& run, uint32 now)
         Player* const member = reference.GetSource();
         if (!member)
             continue;
-
-        if (sBotLfgMgr->IsPartyTank(member))
-        {
-            run.End.TanklessSinceMs = 0;
-            return false;
-        }
 
         if (member->IsInWorld() && member->GetMapId() == run.MapId)
             present.push_back(member->GetGUID());
@@ -622,13 +636,7 @@ bool BotDungeonMgr::UpdateTankless(Player* bot, Run& run, uint32 now)
             uint32(sBotLfgMgr->GetRole(member->GetGUID()))));
     }
 
-    if (!run.End.TanklessSinceMs)
-    {
-        run.End.TanklessSinceMs = now ? now : 1;
-        return false;
-    }
-
-    if (getMSTimeDiff(run.End.TanklessSinceMs, now) < BOT_DUNGEON_TANKLESS_SECONDS * 1000u || present.empty())
+    if (present.empty())
         return false;
 
     std::string const why = Trinity::StringFormat(

@@ -911,6 +911,24 @@ private:
             /// The last `Group.lead.sight` row (the core's one-way, M2-blocked line of sight and the shared
             /// two-way eye test disagreeing on a member), throttled per run.
             uint32 SightLogMs = 0;
+            /// The two-way eye test from the run's tank to each member (`PartyGathered`) within one world tick, keyed by
+            /// the exact positions and eye heights of both: the cohesion row and the gather hold ask the same question in
+            /// the tank's tick, and the second answers from this.
+            struct SightMemoEntry
+            {
+                ObjectGuid Member;
+                float X = 0.0f, Y = 0.0f, Z = 0.0f, Height = 0.0f;
+                bool Sees = false;
+            };
+            struct SightMemoState
+            {
+                uint32 TickMs = 0;
+                ObjectGuid Viewer;
+                float X = 0.0f, Y = 0.0f, Z = 0.0f, Height = 0.0f;
+                float EyeZ = 0.0f;
+                std::vector<SightMemoEntry> Entries;
+            };
+            SightMemoState SightMemo;
             /// The gather hold's bound. When the current hold
             /// began (the tick the pull waited for the party) and whether its bound
             /// (`Bot.Dungeon.GatherTimeoutSeconds`) has already been spent - after it

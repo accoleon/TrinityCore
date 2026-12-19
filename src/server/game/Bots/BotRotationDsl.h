@@ -421,6 +421,10 @@ namespace BotRotationDsl
         /// The indices into `Rules()` of the `cancel_channel` rules, in text order: the only rules a casting bot asks.
         std::vector<uint32> const& CancelChannelRules() const { return _cancelChannelRules; }
 
+        /// The indices into `Rules()` of the interrupt rules (`BotRotationDetail::RuleIsInterruptAction`), in text order,
+        /// set by `Parse`: the only rules the kick-spell lookups walk.
+        std::vector<uint32> const& InterruptRules() const { return _interruptRules; }
+
         /// Whether a rule of the rotation kicks (`BotRotationMgr::RotationHasInterrupt`), set once by the loader.
         bool HasInterruptRule() const { return _hasInterruptRule; }
         void SetHasInterruptRule(bool kicks) { _hasInterruptRule = kicks; }
@@ -435,6 +439,7 @@ namespace BotRotationDsl
         std::vector<std::unique_ptr<Expr>> _pool;
         std::vector<Rule> _rules;
         std::vector<uint32> _cancelChannelRules;
+        std::vector<uint32> _interruptRules;
         uint32 _derivedRefs = 0;
         bool _hasInterruptRule = false;
         Expr* New(Expr expr) { _pool.push_back(std::make_unique<Expr>(std::move(expr))); return _pool.back().get(); }
