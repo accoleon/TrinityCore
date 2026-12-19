@@ -2048,7 +2048,7 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
                 if (DungeonEncounterEntry const* encounter = sDungeonEncounterStore.LookupEntry(id); encounter && encounter->MapID != map)
                     c.Error(clearedLine, Trinity::StringFormat("encounter {} ({}) is not on map {}", id, encounter->Name[LOCALE_enUS], map));
 
-        if (finder)
+        if (finder || travel)
             for (std::string const& m : members)
                 finderMembers.emplace_back(m, block->No);
 
@@ -2099,9 +2099,10 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
                 x.Text += " camera";
             }
 
-    // A member of a `finder` group whose bot block has no `goal` line gets `goal none` at the end of its lane: the lane's
-    // goal line holds the bot at goal None from its create, so the default questing route never runs before the finder
-    // entry, and the saved goal keeps it off the route after the run ends or a restart tears the run down.
+    // A member of a `finder` or `travel` group whose bot block has no `goal` line gets `goal none` at the end of its lane:
+    // the lane's goal line holds the bot at goal None from its create, so the default questing route never runs before
+    // the finder entry or the walk-in, and the saved goal keeps it off the route after the run ends or a restart tears
+    // the run down.
     for (auto const& [member, line] : finderMembers)
     {
         auto const isLane = [&](BotStageAction const& x) { return x.Lane == member; };
@@ -2115,7 +2116,7 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
         goal.LineNo = line;
         goal.Lane = member;
         goal.Verb = "goal";
-        goal.Text = Trinity::StringFormat("{} goal none (a finder group member)", member);
+        goal.Text = Trinity::StringFormat("{} goal none (a finder or travel group member)", member);
         goal.Command = c.BotsCommand("goal", member, "none");
         plan.Actions.insert(last.base(), std::move(goal));
     }

@@ -112,7 +112,7 @@ public:
 
     /// The first loaded entrance (a kind 10 edge with a source) into \a instanceMap: \a src where it is entered from,
     /// \a dst where it lands. False when the router knows none.
-    bool DungeonEntrance(uint32 instanceMap, WorldLocation& src, WorldLocation& dst);
+    bool DungeonEntrance(uint32 instanceMap, WorldLocation& src, WorldLocation& dst, std::string* node = nullptr);
 
     /// The RefType of a kind 10 edge built from a static server-side areatrigger spawn (RefId = its SpawnId), and the
     /// edge id base above every bot_travel_edge id (the edge's id is the base + the spawn id).
@@ -149,6 +149,7 @@ private:
         uint32 RefId = 0, SpellId = 0;
         uint32 DstMap = 0;              // kind 10: the instance map Map::PlayerCannotEnter is asked about
         uint32 DstNode = UINT32_MAX;    // kinds 8/9: the instant edge's landing node (linked from the start node)
+        uint32 SrcNode = UINT32_MAX;    // a server-side areatrigger entrance's source node (DungeonEntrance's report)
         // What the executor runs the edge with (GetHop).
         bool HasSrc = false, HasSrcZ = true, HasDstZ = true, HasGossip = false, WalkPortal = false;
         WorldLocation Src, Dst;

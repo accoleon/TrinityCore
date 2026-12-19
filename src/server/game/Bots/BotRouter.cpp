@@ -16,6 +16,8 @@
 #include "ObjectMgr.h"
 #include "Map.h"
 #include "PathGenerator.h"
+#include "PhasingHandler.h"
+#include "TerrainMgr.h"
 #include "Player.h"
 #include "SpellHistory.h"
 #include "SpellMgr.h"
@@ -276,6 +278,8 @@ bool BotRouter::EnsureLoaded()
     return true;
 }
 
+static uint32 UiMapFromAreaChain(uint32 areaId, BotRouterPos const& p);
+
 // A dungeon or raid entrance with no client AreaTrigger.db2 row is a static server-side areatrigger spawn (`areatrigger`)
 // whose template's TELEPORT action (areatrigger_template_actions ActionType 2) ports the entering unit to a
 // world_safe_locs point on the instance map (AreaTrigger::DoActions). bot_travel_edge holds only the compiled LibRover
@@ -326,7 +330,13 @@ void BotRouter::LoadAreaTriggerEntrances()
 
         Node a, b;
         a.Map = srcMap; a.X = row.Src.GetPositionX(); a.Y = row.Src.GetPositionY(); a.Z = row.Src.GetPositionZ();
-        a.UiMap = ResolveUiMap(BotRouterPos{ a.Map, a.X, a.Y, a.Z, 0 });
+        // The source's own zone: its area chain, as a bot standing there resolves it. The position-only DB2 answer can
+        // be an older zone whose region overlaps (the Den of Nalorakk portal resolves to Eastern Plaguelands 23, the bot
+        // walking there to Zul'Aman 2437), and the walk link between the two would never form.
+        BotRouterPos const srcPos{ a.Map, a.X, a.Y, a.Z, 0 };
+        a.UiMap = UiMapFromAreaChain(sTerrainMgr.GetAreaId(PhasingHandler::GetEmptyPhaseShift(), a.Map, a.X, a.Y, a.Z), srcPos);
+        if (!a.UiMap)
+            a.UiMap = ResolveUiMap(srcPos);
         b.Map = dstMap; b.X = row.Dst.GetPositionX(); b.Y = row.Dst.GetPositionY(); b.Z = row.Dst.GetPositionZ();
         b.UiMap = ResolveUiMap(BotRouterPos{ b.Map, b.X, b.Y, b.Z, 0 });
         a.Region = RegionOf(a, std::string());
@@ -334,13 +344,14 @@ void BotRouter::LoadAreaTriggerEntrances()
         uint32 const ai = AddNode(std::move(a));
         uint32 const bi = AddNode(std::move(b));
         _nodes[ai].Out.push_back({ bi, true, ei, 0.0f, false });
+        _edges[ei].SrcNode = ai;
         ++added;
     }
     while (r->NextRow());
     TC_LOG_INFO("server.worldserver", "BotRouter: {} dungeon entrance edge(s) from server-side teleport areatrigger spawns", added);
 }
 
-bool BotRouter::DungeonEntrance(uint32 instanceMap, WorldLocation& src, WorldLocation& dst)
+bool BotRouter::DungeonEntrance(uint32 instanceMap, WorldLocation& src, WorldLocation& dst, std::string* node)
 {
     if (!EnsureLoaded())
         return false;
@@ -349,6 +360,12 @@ bool BotRouter::DungeonEntrance(uint32 instanceMap, WorldLocation& src, WorldLoc
         {
             src = e.Src;
             dst = e.Dst;
+            if (node && e.SrcNode < _nodes.size())
+            {
+                Node const& n = _nodes[e.SrcNode];
+                *node = Trinity::StringFormat("edge {} source node uimap {} continent {} region {} dark {} links {}", e.Id, n.UiMap, n.Continent,
+                    n.Region, n.Dark, e.SrcNode < _links.size() ? _links[e.SrcNode].size() : 0);
+            }
             return true;
         }
     return false;
@@ -911,9 +928,8 @@ extern DB2Storage<UiMapAssignmentEntry> sUiMapAssignmentStore;
 // The UiMap of the zone the bot is really in: walk the bot's area chain (own area first, then each ParentAreaID) and
 // take the World-system assignment on the bot's map for that area whose region contains the position. Among several
 // for one area, TC's order: the smallest Region/UiSize scale, then the nearest region centre. 0 when none matches.
-static uint32 UiMapFromAreaChain(Player const* bot, BotRouterPos const& p)
+static uint32 UiMapFromAreaChain(uint32 areaId, BotRouterPos const& p)
 {
-    uint32 areaId = bot->GetAreaId();
     for (uint32 depth = 0; areaId && depth < 16; ++depth)
     {
         UiMapAssignmentEntry const* best = nullptr;
@@ -952,7 +968,7 @@ uint32 BotRouter::ResolveUiMap(BotRouterPos const& p, Player const* bot) const
     if (p.UiMap)
         return p.UiMap;
     if (bot)
-        if (uint32 byArea = UiMapFromAreaChain(bot, p))
+        if (uint32 byArea = UiMapFromAreaChain(bot->GetAreaId(), p))
             return byArea;
     uint32 ui = 0;
     // areaId 0: an AreaID-0 assignment outranks a matching one, DB2Stores.cpp:3183

@@ -1398,7 +1398,8 @@ bool BotDungeonMgr::StartWalkIn(Player* leader, uint32 instanceMap, uint8 diffic
         return false;
     }
     WorldLocation src, dst;
-    if (!mapEntry || !sBotRouter->DungeonEntrance(instanceMap, src, dst))
+    std::string entranceNode;
+    if (!mapEntry || !sBotRouter->DungeonEntrance(instanceMap, src, dst, &entranceNode))
     {
         reply = Trinity::StringFormat("walk-in refused: the router knows no entrance into map {}", instanceMap);
         return false;
@@ -1435,8 +1436,9 @@ bool BotDungeonMgr::StartWalkIn(Player* leader, uint32 instanceMap, uint8 diffic
                 _walkIn.erase(member->GetGUID());
     }
     TC_LOG_INFO("bots", "Walk-in: group {} led by {} set difficulty {} -> {} through the client handler; members travel to map {}'s entrance "
-        "(map {} {:.1f} {:.1f} {:.1f}, lands map {} {:.1f} {:.1f} {:.1f})", group->GetGUID().ToString(), leader->GetName(), uint32(before), uint32(after),
-        instanceMap, src.GetMapId(), src.GetPositionX(), src.GetPositionY(), src.GetPositionZ(), dst.GetMapId(), dst.GetPositionX(), dst.GetPositionY(), dst.GetPositionZ());
+        "(map {} {:.1f} {:.1f} {:.1f}, lands map {} {:.1f} {:.1f} {:.1f}; {}); the leader may enter: transfer abort {}", group->GetGUID().ToString(), leader->GetName(), uint32(before), uint32(after),
+        instanceMap, src.GetMapId(), src.GetPositionX(), src.GetPositionY(), src.GetPositionZ(), dst.GetMapId(), dst.GetPositionX(), dst.GetPositionY(), dst.GetPositionZ(),
+        entranceNode, uint32(Map::PlayerCannotEnter(instanceMap, leader).Reason));
     BotEvent("Group", "walkin", "start").Bot(leader).UInt("map", instanceMap).UInt("difficulty", uint32(after)).UInt("difficulty_before", uint32(before))
         .UInt("members", group->GetMembersCount()).UInt("src_map", src.GetMapId()).Real("src_x", src.GetPositionX()).Real("src_y", src.GetPositionY())
         .Real("src_z", src.GetPositionZ()).Emit();
@@ -1538,7 +1540,10 @@ bool BotDungeonMgr::UpdateWalkIn(Player* bot)
             break;
         case BotQuestMgr::CrossMapTravel::Failed:
             state.FailMs = now ? now : 1;
+            // The entrance edge is usable only when the instance lets the bot in (BotRouter's kind 10 rule).
             BotEvent("Group", "walkin", "travel_failed").Bot(bot).UInt("map", instanceMap).UInt("from_map", bot->GetMapId())
+                .UInt("cannot_enter", uint32(Map::PlayerCannotEnter(instanceMap, bot).Reason))
+                .Int("cannot_enter_condition", Map::PlayerCannotEnter(instanceMap, bot).MapDifficultyXConditionId)
                 .Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY()).Real("z", bot->GetPositionZ()).UInt("retry_s", WALKIN_RETRY_MS / IN_MILLISECONDS).Emit();
             break;
         case BotQuestMgr::CrossMapTravel::Arrived:
