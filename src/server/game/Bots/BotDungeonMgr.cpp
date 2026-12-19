@@ -503,6 +503,9 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
     if (BotPerf::Timed(BotPerf::Id::DungeonConjure, [&] { return UpdateConjure(bot, run, now, movementOverridden); }))
         return;
 
+    if (UpdateKeystone(bot, run, now, movementOverridden))
+        return;
+
     // The cohesion row is written before the puller acts, so a gate use or a pull in this tick reads
     // after the shape it was decided on (the leash's own end below takes the whole tick: the run has been left and
     // `run` must not be touched again).

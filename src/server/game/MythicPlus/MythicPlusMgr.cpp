@@ -34,6 +34,7 @@
 #include "Transaction.h"
 #include "WeeklyRewards.h"
 #include "StringConvert.h"
+#include "StringFormat.h"
 #include "Util.h"
 #include "World.h"
 #include "WorldSession.h"
@@ -234,6 +235,48 @@ void MythicPlusMgr::SetKeystone(Item* keystone, Player* owner, int32 mapChalleng
     keystone->SetModifier(ITEM_MODIFIER_CHALLENGE_KEYSTONE_AFFIX_ID_3, affixes[2]);
     keystone->SetModifier(ITEM_MODIFIER_CHALLENGE_KEYSTONE_AFFIX_ID_4, affixes[3]);
     keystone->SetState(ITEM_CHANGED, owner);
+}
+
+Item* MythicPlusMgr::GiveKeystone(Player* player, int32 mapChallengeModeId, uint32 level, bool& created, std::string& error)
+{
+    created = false;
+    if (!sMapChallengeModeStore.LookupEntry(mapChallengeModeId))
+    {
+        error = Trinity::StringFormat("{} is not a MapChallengeMode.db2 id.", mapChallengeModeId);
+        return nullptr;
+    }
+
+    if (level < 2 || level > 99)
+    {
+        error = Trinity::StringFormat("Keystone level {} is out of range (2-99).", level);
+        return nullptr;
+    }
+
+    Item* keystone = player->GetItemByEntry(MYTHIC_KEYSTONE_ITEM_ID);
+    if (!keystone)
+    {
+        ItemPosCountVec dest;
+        InventoryResult msg = player->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, MYTHIC_KEYSTONE_ITEM_ID, 1);
+        if (msg != EQUIP_ERR_OK)
+        {
+            player->SendEquipError(msg, nullptr, nullptr, MYTHIC_KEYSTONE_ITEM_ID);
+            error = Trinity::StringFormat("Cannot store item {} (InventoryResult {}).", MYTHIC_KEYSTONE_ITEM_ID, uint32(msg));
+            return nullptr;
+        }
+
+        keystone = player->StoreNewItem(dest, MYTHIC_KEYSTONE_ITEM_ID, true);
+        if (!keystone)
+        {
+            error = Trinity::StringFormat("Cannot create item {}.", MYTHIC_KEYSTONE_ITEM_ID);
+            return nullptr;
+        }
+        created = true;
+    }
+
+    SetKeystone(keystone, player, mapChallengeModeId, level);
+    if (created)
+        player->SendNewItem(keystone, 1, true, false);
+    return keystone;
 }
 
 float MythicPlusMgr::GetBaseScore(uint32 level) const

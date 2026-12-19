@@ -16,6 +16,13 @@
  */
 
 #include "BotDungeonMgrInternal.h"
+#include "ChallengeModeRun.h"
+#include "DB2Stores.h"
+#include "Item.h"
+#include "MythicPlusMgr.h"
+#include "MythicPlusPackets.h"
+#include "PartyPackets.h"
+#include "WorldSession.h"
 
 namespace
 {
@@ -34,6 +41,28 @@ namespace
 
     /// The pre-pull countdown before a boss pull: the group countdown the members see and time their openers to.
     constexpr uint32 BOT_DUNGEON_PREPULL_COUNTDOWN_S = 5;
+    /// The keystone start: the Font of Power is searched this far from the member that picks the holder (the party stands
+    /// at the entrance, where the Font stands); the holder stands this close to it, the puller this close; the party is
+    /// gathered when every living member stands this close; the leader's countdown before the insert; the bound of each
+    /// phase before the run goes on without the keystone.
+    constexpr float BOT_DUNGEON_KEYSTONE_FONT_SEARCH_YD = 150.0f;
+    constexpr float BOT_DUNGEON_KEYSTONE_HOLDER_YD = 1.5f;
+    constexpr float BOT_DUNGEON_KEYSTONE_PULLER_YD = 4.0f;
+    constexpr float BOT_DUNGEON_KEYSTONE_GATHER_YD = 12.0f;
+    constexpr uint32 BOT_DUNGEON_KEYSTONE_COUNTDOWN_S = 5;
+    constexpr uint32 BOT_DUNGEON_KEYSTONE_PHASE_MS = 90000;
+    constexpr uint32 BOT_DUNGEON_KEYSTONE_LOG_MS = 5000;
+
+    enum KeystonePhase : uint8
+    {
+        KEYSTONE_NONE      = 0,     // not decided yet
+        KEYSTONE_GATHER    = 1,     // the puller and the holder walk to the Font of Power, the party follows
+        KEYSTONE_READY     = 2,     // the leader's ready check runs
+        KEYSTONE_COUNTDOWN = 3,     // the leader's countdown runs; the holder inserts at its end
+        KEYSTONE_INSERTED  = 4,     // the challenge mode's own countdown runs
+        KEYSTONE_DONE      = 5,     // the challenge mode's timer runs
+        KEYSTONE_SKIPPED   = 6      // no keystone start in this run
+    };
     /// A countdown that never reaches its end (the puller is stuck between holds) is dropped after this long.
     constexpr uint32 BOT_DUNGEON_PREPULL_STALE_MS = 30000;
     /// The pre-pull spots of a boss the guide walks into: ranged and healers this far behind the melee edge, members of a
@@ -920,4 +949,271 @@ bool BotDungeonMgr::EntryQuestHolds(Player* bot, Run& run, uint32 now, bool move
     RunRow("run", "entry_quest", bot, run.Group, run.InstanceId).Str("result", "waited")
         .UInt("seconds", BOT_DUNGEON_ENTRY_QUEST_HOLD_MS / 1000).Str("pending", pending).Emit();
     return false;
+}
+
+bool BotDungeonMgr::UpdateKeystone(Player* bot, Run& run, uint32 now, bool movementOverridden)
+{
+    if (run.Keystone.KeyPhase == KEYSTONE_DONE || run.Keystone.KeyPhase == KEYSTONE_SKIPPED || run.Entry || run.Ending)
+        return false;
+
+    InstanceMap* const map = bot->IsInWorld() && bot->GetMap() ? bot->GetMap()->ToInstanceMap() : nullptr;
+    Group* const group = bot->GetGroup();
+    if (!map || !group || map->GetId() != run.MapId)
+        return false;
+
+    auto const skip = [&](char const* why, std::string const& detail)
+    {
+        run.Keystone.KeyPhase = KEYSTONE_SKIPPED;
+        RunRow("run", "keystone", bot, run.Group, run.InstanceId).Str("result", "skipped").Str("why", why).Str("detail", detail).Emit();
+        TC_LOG_INFO("bots", "Bot '{}' keystone: no keystone start in this run ({}): {}", bot->GetName(), why, detail);
+        return false;
+    };
+
+    // The keystone is in: the challenge mode's own countdown holds the party at the start, and the run goes on once
+    // its timer runs.
+    if (ChallengeModeRun const* const challenge = map->GetChallengeModeRun())
+    {
+        if (challenge->GetState() == ChallengeModeRunState::Countdown)
+        {
+            if (run.Keystone.KeyPhase != KEYSTONE_INSERTED)
+            {
+                run.Keystone.KeyPhase = KEYSTONE_INSERTED;
+                run.Keystone.KeyPhaseMs = now ? now : 1;
+            }
+            KeepGuideClocks(run, now);
+            HoldAnchor(bot, movementOverridden);
+            return true;
+        }
+
+        run.Keystone.KeyPhase = KEYSTONE_DONE;
+        KeystoneAffixes const& affixes = challenge->GetAffixes();
+        std::string const affixText = Trinity::StringFormat("{} {} {} {}", affixes[0], affixes[1], affixes[2], affixes[3]);
+        Player const* const holder = ObjectAccessor::GetPlayer(*bot, challenge->GetKeystoneOwner());
+        RunRow("run", "keystone", bot, run.Group, run.InstanceId).Str("result", "running")
+            .UInt("challenge_mode", challenge->GetChallengeMode()->ID).UInt("level", challenge->GetLevel()).Str("affixes", affixText)
+            .UInt("elapsed_ms", challenge->GetElapsedMs()).UInt("limit_s", challenge->GetTimeLimitMs() / IN_MILLISECONDS)
+            .UInt("difficulty", uint32(map->GetDifficultyID())).Str("holder", holder ? holder->GetName() : challenge->GetKeystoneOwner().ToString())
+            .Real("seconds", run.Keystone.KeyPhaseMs ? getMSTimeDiff(run.Keystone.KeyPhaseMs, now) / 1000.0 : 0.0).Emit();
+        TC_LOG_INFO("bots", "Bot '{}' keystone: challenge mode {} +{} running (affixes {}), elapsed {} ms of {} s, difficulty {}; the run goes on to its first pull",
+            bot->GetName(), challenge->GetChallengeMode()->ID, challenge->GetLevel(), affixText, challenge->GetElapsedMs(),
+            challenge->GetTimeLimitMs() / IN_MILLISECONDS, uint32(map->GetDifficultyID()));
+        return false;
+    }
+
+    if (run.Keystone.KeyPhase == KEYSTONE_INSERTED)
+        return skip("challenge_gone", "the instance holds no keystone run after the insert");
+
+    if (map->GetDifficultyID() != DIFFICULTY_MYTHIC)
+    {
+        run.Keystone.KeyPhase = KEYSTONE_SKIPPED;
+        return false;
+    }
+
+    if (run.Pulls || run.Wipe)
+        return skip("pulled", Trinity::StringFormat("pulls {}, wipe {}", run.Pulls, run.Wipe ? 1 : 0));
+
+    if (run.Keystone.KeyPhase == KEYSTONE_NONE)
+    {
+        // The holder: the member whose keystone is for this dungeon, the highest level when several are.
+        Player* holder = nullptr;
+        uint32 holderLevel = 0;
+        uint32 holderChallengeMode = 0;
+        std::string keys;
+        for (GroupReference const& reference : group->GetMembers())
+        {
+            Player* const member = reference.GetSource();
+            if (!member || !member->IsInWorld() || member->GetMap() != map)
+                continue;
+            Item const* const keystone = member->GetItemByEntry(MYTHIC_KEYSTONE_ITEM_ID);
+            if (!keystone)
+                continue;
+            uint32 const challengeModeId = keystone->GetModifier(ITEM_MODIFIER_CHALLENGE_MAP_CHALLENGE_MODE_ID);
+            uint32 const level = keystone->GetModifier(ITEM_MODIFIER_CHALLENGE_KEYSTONE_LEVEL);
+            keys += Trinity::StringFormat("{}{} {} +{}", keys.empty() ? "" : "; ", member->GetName(), challengeModeId, level);
+            MapChallengeModeEntry const* const challengeMode = sMapChallengeModeStore.LookupEntry(challengeModeId);
+            if (!challengeMode || uint32(challengeMode->MapID) != map->GetId() || level < 2 || level <= holderLevel)
+                continue;
+            holder = member;
+            holderLevel = level;
+            holderChallengeMode = challengeModeId;
+        }
+        if (!holder)
+            return skip("no_keystone", keys.empty() ? std::string("no member holds a Mythic Keystone") : "keystones: " + keys);
+
+        GameObject* const font = bot->FindNearestGameObjectOfType(GAMEOBJECT_TYPE_KEYSTONE_RECEPTACLE, BOT_DUNGEON_KEYSTONE_FONT_SEARCH_YD);
+        if (!font)
+            return skip("no_font", Trinity::StringFormat("no Font of Power (gameobject type {}) within {:.0f} yd of {:.1f} {:.1f} {:.1f}",
+                uint32(GAMEOBJECT_TYPE_KEYSTONE_RECEPTACLE), BOT_DUNGEON_KEYSTONE_FONT_SEARCH_YD, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()));
+
+        run.Keystone.KeyPhase = KEYSTONE_GATHER;
+        run.Keystone.KeyHolder = holder->GetGUID();
+        run.Keystone.KeyFont = font->GetGUID();
+        run.Keystone.KeyChallengeMode = holderChallengeMode;
+        run.Keystone.KeyLevel = holderLevel;
+        run.Keystone.KeyPhaseMs = now ? now : 1;
+        run.Keystone.KeyReady.clear();
+        RunRow("run", "keystone", bot, run.Group, run.InstanceId).Str("result", "holder").Str("holder", holder->GetName())
+            .UInt("challenge_mode", holderChallengeMode).UInt("level", holderLevel).UInt("font", font->GetEntry())
+            .Str("font_guid", font->GetGUID().ToString()).Real("font_yd", bot->GetExactDist2d(font)).Str("keys", keys).Emit();
+        TC_LOG_INFO("bots", "Bot '{}' keystone: holder '{}' with keystone {} +{} (keys: {}); Font of Power {} at {:.1f} {:.1f} {:.1f}, {:.1f} yd away",
+            bot->GetName(), holder->GetName(), holderChallengeMode, holderLevel, keys, font->GetEntry(), font->GetPositionX(),
+            font->GetPositionY(), font->GetPositionZ(), bot->GetExactDist2d(font));
+        if (MapChallengeModeEntry const* const challengeMode = sMapChallengeModeStore.LookupEntry(holderChallengeMode))
+            Announce(run, "Key", Trinity::StringFormat("{} has the key: {} +{}", holder->GetName(), challengeMode->Name[DEFAULT_LOCALE], holderLevel), 2);
+    }
+
+    static char const* const PhaseNames[] = { "none", "gather", "ready_check", "countdown", "inserted", "done", "skipped" };
+    if (getMSTimeDiff(run.Keystone.KeyPhaseMs, now) >= BOT_DUNGEON_KEYSTONE_PHASE_MS)
+        return skip("timeout", Trinity::StringFormat("phase {} took {} s", PhaseNames[run.Keystone.KeyPhase], BOT_DUNGEON_KEYSTONE_PHASE_MS / IN_MILLISECONDS));
+
+    Player* const holder = ObjectAccessor::GetPlayer(*bot, run.Keystone.KeyHolder);
+    GameObject* const font = map->GetGameObject(run.Keystone.KeyFont);
+    if (!holder || holder->GetMap() != map || !font)
+        return skip("holder_gone", !font ? std::string("the Font of Power is gone") : std::string("the holder left the instance"));
+
+    ObjectGuid const guid = bot->GetGUID();
+
+    // Each member answers the leader's ready check from its own session.
+    if (run.Keystone.KeyPhase == KEYSTONE_READY && group->IsReadyCheckStarted() && !run.Keystone.KeyReady.count(guid) && bot->IsAlive() && !bot->IsInCombat())
+    {
+        WorldPackets::Party::ReadyCheckResponseClient response((WorldPacket(CMSG_READY_CHECK_RESPONSE)));
+        response.IsReady = true;
+        bot->GetSession()->HandleReadyCheckResponseOpcode(response);
+        run.Keystone.KeyReady.insert(guid);
+        RunRow("run", "keystone", bot, run.Group, run.InstanceId).Str("result", "ready").Real("font_yd", bot->GetExactDist2d(font)).Emit();
+    }
+
+    // The group leader drives the phase (the puller when the leader is not on the map).
+    Player* const leader = ObjectAccessor::GetPlayer(*bot, group->GetLeaderGUID());
+    bool const driver = leader && leader->GetMap() == map ? bot == leader : guid == run.Tank;
+    if (driver)
+    {
+        if (run.Keystone.KeyPhase == KEYSTONE_GATHER)
+        {
+            std::string waiting;
+            for (GroupReference const& reference : group->GetMembers())
+            {
+                Player* const member = reference.GetSource();
+                if (!member || !member->IsInWorld() || member->GetMap() != map || !member->IsAlive())
+                    continue;
+                if (member->IsInCombat())
+                    waiting = member->GetName() + " in combat";
+                else if (member->GetExactDist2d(font) > BOT_DUNGEON_KEYSTONE_GATHER_YD)
+                    waiting = Trinity::StringFormat("{} {:.1f} yd from the Font", member->GetName(), member->GetExactDist2d(font));
+                if (!waiting.empty())
+                    break;
+            }
+            if (waiting.empty() && !holder->GetGameObjectIfCanInteractWith(font->GetGUID(), GAMEOBJECT_TYPE_KEYSTONE_RECEPTACLE))
+                waiting = Trinity::StringFormat("{} cannot use the Font yet ({:.1f} yd)", holder->GetName(), holder->GetExactDist2d(font));
+
+            if (!waiting.empty())
+            {
+                if (!run.Keystone.KeyLogMs || getMSTimeDiff(run.Keystone.KeyLogMs, now) >= BOT_DUNGEON_KEYSTONE_LOG_MS)
+                {
+                    run.Keystone.KeyLogMs = now ? now : 1;
+                    RunRow("run", "keystone", bot, run.Group, run.InstanceId).Str("result", "gathering").Str("waiting", waiting)
+                        .Real("seconds", getMSTimeDiff(run.Keystone.KeyPhaseMs, now) / 1000.0).Emit();
+                }
+            }
+            else if (!group->IsReadyCheckStarted() && group->IsLeader(guid))
+            {
+                WorldPackets::Party::DoReadyCheck readyCheck((WorldPacket(CMSG_DO_READY_CHECK)));
+                bot->GetSession()->HandleDoReadyCheckOpcode(readyCheck);
+                if (group->IsReadyCheckStarted())
+                {
+                    run.Keystone.KeyReady.insert(guid);  // the starter is checked ready by the ready check itself
+                    run.Keystone.KeyPhase = KEYSTONE_READY;
+                    run.Keystone.KeyPhaseMs = now ? now : 1;
+                    RunRow("run", "keystone", bot, run.Group, run.InstanceId).Str("result", "ready_check").Str("leader", bot->GetName()).Emit();
+                    TC_LOG_INFO("bots", "Bot '{}' keystone: the party is gathered at the Font of Power, ready check started", bot->GetName());
+                }
+            }
+            else if (!group->IsLeader(guid))
+            {
+                // A leader that is not on the map cannot start the ready check: the puller goes on to the countdown.
+                run.Keystone.KeyPhase = KEYSTONE_READY;
+                run.Keystone.KeyPhaseMs = now ? now : 1;
+            }
+        }
+        else if (run.Keystone.KeyPhase == KEYSTONE_READY && !group->IsReadyCheckStarted())
+        {
+            std::string notReady;
+            for (GroupReference const& reference : group->GetMembers())
+            {
+                Player* const member = reference.GetSource();
+                if (member && member->IsInWorld() && member->GetMap() == map && member->IsAlive() && !run.Keystone.KeyReady.count(member->GetGUID()))
+                    notReady += (notReady.empty() ? "" : ", ") + member->GetName();
+            }
+            if (!notReady.empty())
+                return skip("not_ready", "the ready check ended without: " + notReady);
+
+            run.Keystone.KeyPhase = KEYSTONE_COUNTDOWN;
+            run.Keystone.KeyPhaseMs = now ? now : 1;
+            run.Keystone.KeyCountdownEndMs = run.Keystone.KeyPhaseMs + BOT_DUNGEON_KEYSTONE_COUNTDOWN_S * IN_MILLISECONDS;
+
+            // The group countdown a player starts (`/countdown`), as the pre-pull's.
+            group->StartCountdown(CountdownTimerType::PlayerCountdown, Seconds(BOT_DUNGEON_KEYSTONE_COUNTDOWN_S));
+            WorldPackets::Misc::StartTimer timer;
+            timer.Type = CountdownTimerType::PlayerCountdown;
+            timer.TotalTime = Seconds(BOT_DUNGEON_KEYSTONE_COUNTDOWN_S);
+            timer.TimeLeft = Seconds(BOT_DUNGEON_KEYSTONE_COUNTDOWN_S);
+            timer.PlayerGuid = guid;
+            group->BroadcastPacket(timer.Write(), false);
+
+            RunRow("run", "keystone", bot, run.Group, run.InstanceId).Str("result", "countdown").Str("leader", bot->GetName())
+                .UInt("countdown_s", BOT_DUNGEON_KEYSTONE_COUNTDOWN_S).UInt("ready", uint32(run.Keystone.KeyReady.size())).Emit();
+            TC_LOG_INFO("bots", "Bot '{}' keystone: all {} members ready, countdown {} s before '{}' inserts the keystone",
+                bot->GetName(), run.Keystone.KeyReady.size(), BOT_DUNGEON_KEYSTONE_COUNTDOWN_S, holder->GetName());
+            Announce(run, "Key", Trinity::StringFormat("Key in {}", BOT_DUNGEON_KEYSTONE_COUNTDOWN_S), 2);
+        }
+    }
+
+    // The holder inserts the keystone at the countdown's end, through the handler a player's client calls.
+    if (run.Keystone.KeyPhase == KEYSTONE_COUNTDOWN && bot == holder && int32(now - run.Keystone.KeyCountdownEndMs) >= 0)
+    {
+        Item const* const keystone = bot->GetItemByEntry(MYTHIC_KEYSTONE_ITEM_ID);
+        if (!keystone)
+            return skip("no_keystone", bot->GetName() + " no longer holds a Mythic Keystone");
+
+        WorldPackets::MythicPlus::StartChallengeMode insert((WorldPacket(CMSG_START_CHALLENGE_MODE)));
+        insert.Bag = keystone->GetBagSlot();
+        insert.Slot = keystone->GetSlot();
+        insert.GameObjectGUID = font->GetGUID();
+        RunRow("run", "keystone", bot, run.Group, run.InstanceId).Str("result", "insert").UInt("bag", insert.Bag).Int("slot", insert.Slot)
+            .Str("keystone", keystone->GetGUID().ToString()).Str("font_guid", font->GetGUID().ToString()).Real("font_yd", bot->GetExactDist2d(font)).Emit();
+        TC_LOG_INFO("bots", "Bot '{}' keystone: inserts keystone {} (bag {} slot {}) into Font of Power {}", bot->GetName(),
+            keystone->GetGUID().ToString(), uint32(insert.Bag), insert.Slot, font->GetGUID().ToString());
+        bot->GetSession()->HandleStartChallengeMode(insert);
+        if (!map->GetChallengeModeRun())
+            return skip("refused", "the Font of Power refused the keystone (the server.mythicplus line gives the reason)");
+        run.Keystone.KeyPhase = KEYSTONE_INSERTED;
+        run.Keystone.KeyPhaseMs = now ? now : 1;
+        return true;
+    }
+
+    // The puller and the holder walk to the Font; the rest of the party follows the puller.
+    bool const walker = bot == holder || guid == run.Tank;
+    if (!walker)
+        return false;
+    if (run.Keystone.KeyPhase == KEYSTONE_GATHER && bot->IsAlive())
+    {
+        float const want = bot == holder ? BOT_DUNGEON_KEYSTONE_HOLDER_YD : BOT_DUNGEON_KEYSTONE_PULLER_YD;
+        if (bot->GetExactDist2d(font) > want + 1.0f)
+        {
+            if (movementOverridden)
+                return false;
+            if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != POINT_MOTION_TYPE)
+                if (BotAI::MayMoveBot(bot, MoveOwner::Run, "dungeon_keystone"))
+                {
+                    float const angle = font->GetAbsoluteAngle(bot);
+                    bot->GetMotionMaster()->MovePoint(0, font->GetPositionX() + want * std::cos(angle),
+                        font->GetPositionY() + want * std::sin(angle), font->GetPositionZ());
+                }
+            KeepGuideClocks(run, now);
+            return true;
+        }
+    }
+    KeepGuideClocks(run, now);
+    HoldAnchor(bot, movementOverridden);
+    return true;
 }

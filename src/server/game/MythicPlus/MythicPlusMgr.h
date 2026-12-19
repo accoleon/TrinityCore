@@ -123,6 +123,9 @@ public:
 
     // writes a Mythic Keystone's dungeon, level and the current week's affixes of that level into its item modifiers
     static void SetKeystone(Item* keystone, Player* owner, int32 mapChallengeModeId, uint32 level);
+    // the player's Mythic Keystone for that dungeon and level: the keystone it holds is rewritten, or a new one is stored in its
+    // bags (created = true); nullptr with error set when the dungeon or the level is invalid or the bags have no room
+    static Item* GiveKeystone(Player* player, int32 mapChallengeModeId, uint32 level, bool& created, std::string& error);
 
     // the timed score of a keystone level without the time bonus
     float GetBaseScore(uint32 level) const;

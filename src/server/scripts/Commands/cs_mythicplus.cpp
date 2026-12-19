@@ -112,50 +112,18 @@ public:
             return false;
         }
 
-        MapChallengeModeEntry const* challengeMode = sMapChallengeModeStore.LookupEntry(mapChallengeModeId);
-        if (!challengeMode)
-        {
-            handler->SendSysMessage(Trinity::StringFormat("{} is not a MapChallengeMode.db2 id.", mapChallengeModeId));
-            handler->SetSentErrorMessage(true);
-            return false;
-        }
-
-        if (level < 2 || level > 99)
-        {
-            handler->SendSysMessage(Trinity::StringFormat("Keystone level {} is out of range (2-99).", level));
-            handler->SetSentErrorMessage(true);
-            return false;
-        }
-
-        Item* keystone = player->GetItemByEntry(MYTHIC_KEYSTONE_ITEM_ID);
         bool created = false;
+        std::string error;
+        Item* keystone = MythicPlusMgr::GiveKeystone(player, int32(mapChallengeModeId), level, created, error);
         if (!keystone)
         {
-            ItemPosCountVec dest;
-            InventoryResult msg = player->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, MYTHIC_KEYSTONE_ITEM_ID, 1);
-            if (msg != EQUIP_ERR_OK)
-            {
-                player->SendEquipError(msg, nullptr, nullptr, MYTHIC_KEYSTONE_ITEM_ID);
-                handler->SendSysMessage(Trinity::StringFormat("Cannot store item {} (InventoryResult {}).", MYTHIC_KEYSTONE_ITEM_ID, uint32(msg)));
-                handler->SetSentErrorMessage(true);
-                return false;
-            }
-
-            keystone = player->StoreNewItem(dest, MYTHIC_KEYSTONE_ITEM_ID, true);
-            if (!keystone)
-            {
-                handler->SendSysMessage(Trinity::StringFormat("Cannot create item {}.", MYTHIC_KEYSTONE_ITEM_ID));
-                handler->SetSentErrorMessage(true);
-                return false;
-            }
-            created = true;
+            handler->SendSysMessage(error);
+            handler->SetSentErrorMessage(true);
+            return false;
         }
 
+        MapChallengeModeEntry const* challengeMode = sMapChallengeModeStore.AssertEntry(mapChallengeModeId);
         KeystoneAffixes affixes = sMythicPlusMgr->GetKeystoneAffixes(level);
-        MythicPlusMgr::SetKeystone(keystone, player, int32(mapChallengeModeId), level);
-
-        if (created)
-            player->SendNewItem(keystone, 1, true, false);
 
         TC_LOG_INFO("server.mythicplus", "Mythic+: GM keystone {} for {}: {} +{}, affixes {} {} {} {} ({})", keystone->GetGUID().ToString(), player->GetName(),
             mapChallengeModeId, level, affixes[0], affixes[1], affixes[2], affixes[3], DescribeAffixes(affixes));

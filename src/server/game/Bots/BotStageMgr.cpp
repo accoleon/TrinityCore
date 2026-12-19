@@ -1,4 +1,5 @@
 #include "BotStageMgr.h"
+#include "MythicPlusMgr.h"
 #include "BotConfig.h"
 #include "BotGearMgr.h"
 #include "BotLfgMgr.h"
@@ -1331,6 +1332,26 @@ bool BotStageMgr::ApplyState(Player* bot, BotStageAction const& action, std::str
             }
         reply = Trinity::StringFormat("bags: {} lines, {} items removed, {} made{}", action.Bags.size(), removed, made, failures.empty() ? "" : " - failed:" + failures);
         return failures.empty();
+    }
+    else if (action.Verb == "keystone")
+    {
+        // The Mythic Keystone the end-of-run reward writes (`MythicPlusMgr::SetKeystone`): its dungeon, level and the
+        // week's affixes of that level.
+        bool created = false;
+        std::string error;
+        Item* keystone = action.Ids.size() == 2 ? MythicPlusMgr::GiveKeystone(bot, int32(action.Ids[0]), action.Ids[1], created, error) : nullptr;
+        if (!keystone)
+        {
+            reply = "keystone: " + error;
+            return false;
+        }
+        reply = Trinity::StringFormat("keystone {} {} +{} affixes {} {} {} {}{}", keystone->GetGUID().ToString(),
+            keystone->GetModifier(ITEM_MODIFIER_CHALLENGE_MAP_CHALLENGE_MODE_ID), keystone->GetModifier(ITEM_MODIFIER_CHALLENGE_KEYSTONE_LEVEL),
+            keystone->GetModifier(ITEM_MODIFIER_CHALLENGE_KEYSTONE_AFFIX_ID_1), keystone->GetModifier(ITEM_MODIFIER_CHALLENGE_KEYSTONE_AFFIX_ID_2),
+            keystone->GetModifier(ITEM_MODIFIER_CHALLENGE_KEYSTONE_AFFIX_ID_3), keystone->GetModifier(ITEM_MODIFIER_CHALLENGE_KEYSTONE_AFFIX_ID_4),
+            created ? " (new)" : " (rewritten)");
+        return keystone->GetModifier(ITEM_MODIFIER_CHALLENGE_MAP_CHALLENGE_MODE_ID) == action.Ids[0]
+            && keystone->GetModifier(ITEM_MODIFIER_CHALLENGE_KEYSTONE_LEVEL) == action.Ids[1];
     }
     else if (action.Verb == "money")
     {

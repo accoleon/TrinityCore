@@ -69,6 +69,7 @@ namespace
         // The saved character state (a `.bots stage save` file).
         Optional<Val<std::vector<BotStageBagItem>>> Bags;
         Optional<Val<uint64>> Money;
+        Optional<Val<std::pair<uint32, uint32>>> Keystone;  // MapChallengeMode id, keystone level
         std::map<uint32, Val<int64>> Reputations;           // faction -> standing
         std::map<uint32, Val<int64>> Currencies;            // currency -> amount
         std::map<uint32, Val<std::pair<uint32, uint32>>> Skills;   // skill line -> (value, max)
@@ -91,7 +92,7 @@ namespace
                 Quests.push_back(req);
             }
             Escapes.insert(Escapes.end(), over.Escapes.begin(), over.Escapes.end());
-            take(Bags, over.Bags); take(Money, over.Money); take(Route, over.Route);
+            take(Bags, over.Bags); take(Money, over.Money); take(Route, over.Route); take(Keystone, over.Keystone);
             for (auto const& [id, v] : over.Reputations)
                 Reputations[id] = v;
             for (auto const& [id, v] : over.Currencies)
@@ -945,6 +946,25 @@ namespace
                 else
                     props.Money = Val<uint64>{ *money, prop.No };
             }
+            else if (prop.Key == "keystone")
+            {
+                // keystone <MapChallengeMode id | dungeon map id> <level>
+                Optional<uint32> id = args.size() == 2 ? Trinity::StringTo<uint32>(args[0]) : Optional<uint32>();
+                Optional<uint32> level = args.size() == 2 ? Trinity::StringTo<uint32>(args[1]) : Optional<uint32>();
+                MapChallengeModeEntry const* challengeMode = id ? sMapChallengeModeStore.LookupEntry(*id) : nullptr;
+                if (id && !challengeMode)
+                    for (MapChallengeModeEntry const* entry : sMapChallengeModeStore)
+                        if (uint32(entry->MapID) == *id)
+                            challengeMode = entry;
+                if (!id || !level)
+                    Error(prop.No, "usage: keystone <mapChallengeModeId|mapId> <level>");
+                else if (!challengeMode)
+                    Error(prop.No, Trinity::StringFormat("keystone: {} is neither a MapChallengeMode id nor the map of one", *id));
+                else if (*level < 2 || *level > 99)
+                    Error(prop.No, Trinity::StringFormat("keystone level {} is out of range (2-99)", *level));
+                else
+                    props.Keystone = Val<std::pair<uint32, uint32>>{ { challengeMode->ID, *level }, prop.No };
+            }
             else if (prop.Key == "reputation")
             {
                 Optional<uint32> id = args.size() == 2 ? Trinity::StringTo<uint32>(args[0]) : Optional<uint32>();
@@ -1357,6 +1377,12 @@ namespace
             {
                 BotStageAction& a = state(final.Bags->Line, "bags", Trinity::StringFormat("bags ({} lines)", final.Bags->Value.size()));
                 a.Bags = final.Bags->Value;
+            }
+            if (final.Keystone)
+            {
+                BotStageAction& a = state(final.Keystone->Line, "keystone", Trinity::StringFormat("keystone {} +{}",
+                    final.Keystone->Value.first, final.Keystone->Value.second));
+                a.Ids = { final.Keystone->Value.first, final.Keystone->Value.second };
             }
             if (final.Money)
             {

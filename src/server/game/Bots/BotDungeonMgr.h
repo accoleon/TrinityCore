@@ -1079,6 +1079,25 @@ private:
         };
         PrepState Prep;
 
+        /// The keystone start (`UpdateKeystone`) of a run on Mythic difficulty: `KeyPhase` is a `KeystonePhase`,
+        /// `KeyHolder` the member whose Mythic Keystone is for this dungeon, `KeyFont` the instance's Font of Power,
+        /// `KeyChallengeMode` / `KeyLevel` the keystone's dungeon and level, `KeyPhaseMs` when the current phase began,
+        /// `KeyCountdownEndMs` when the leader's countdown ends, `KeyLogMs` the throttle on the gather line and
+        /// `KeyReady` the members that answered the leader's ready check.
+        struct KeystoneState
+        {
+            uint8 KeyPhase = 0;
+            ObjectGuid KeyHolder;
+            ObjectGuid KeyFont;
+            uint32 KeyChallengeMode = 0;
+            uint32 KeyLevel = 0;
+            uint32 KeyPhaseMs = 0;
+            uint32 KeyCountdownEndMs = 0;
+            uint32 KeyLogMs = 0;
+            std::set<ObjectGuid> KeyReady;   // bot-state: owner Run
+        };
+        KeystoneState Keystone;
+
         /// The wipe cascade (BotDungeonMgrWipe.cpp).
         struct WipeState
         {
@@ -1908,6 +1927,13 @@ private:
     /// Before the first pull the party waits, bounded by `BOT_DUNGEON_ENTRY_QUEST_HOLD_MS`, for the members that
     /// still owe an entry quest.
     bool EntryQuestHolds(Player* bot, Run& run, uint32 now, bool movementOverridden);
+    /// The keystone start of a run on Mythic difficulty, before its first pull, as a player party starts one: the member
+    /// whose Mythic Keystone is for this dungeon (the highest level when several are) is the holder; the puller and the
+    /// holder walk to the instance's Font of Power and the party follows; the group leader runs a ready check, then its
+    /// countdown; at the countdown's end the holder inserts the keystone through `WorldSession::HandleStartChallengeMode`
+    /// (CMSG_START_CHALLENGE_MODE). The party holds through the challenge mode's own countdown and goes on once its
+    /// timer runs. True while the phase owns the member's tick. `Group.run.keystone` rows.
+    bool UpdateKeystone(Player* bot, Run& run, uint32 now, bool movementOverridden);
     /// Whether every other alive member of the run stands within
     /// `Bot.Dungeon.PartyGatherRadius` of `bot` - what the puller waits for
     /// before it opens on the next pack. \a outWorstName / \a outWorstDistance
