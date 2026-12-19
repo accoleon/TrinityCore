@@ -1,0 +1,36 @@
+# item 1903: Den of Nalorakk Mythic (DifficultyID 23) long boss pulls: the reference party (12825-dungeon-mythic-plus-den-of-nalorakk.stage)
+# with its gear replaced by `gear provision <role> normal` so each boss pull lasts about the reference's 200-240 s. At Sentinel of Winter (The Hoardmonger cleared).
+
+bot Viadok BloodElf Female Monk Brewmaster 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CwQAAAAAAAAAAAAAAAAAAAAAAAAAAgZbzYGGzyMzGzMjBAAAAAAYZBzEzMwMM2gxMzMDzmtZGjlhltHYbb2wsAAALzy0ysNzyAAAAYYDMzAmGDAAYA
+  gear provision tank normal
+  .bots give Viadok 241321 1
+
+bot Kukokarn Orc Female Shaman Restoration 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CgQAAAAAAAAAAAAAAAAAAAAAAAAAAgBAAAAzMzsstMmZmZMzYMjhFYDmxiGbDgZgNMzMMLzMGNLLzMbmxsxixMjhlZZAAwAYmBzMAMGMA
+  gear provision healer normal
+  .bots give Kukokarn 241321 1
+
+bot Tuflashor Tauren Female Druid Feral 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmZ2YmZmxY2M2mZZGzMmZAAAAYLY2M8AmZUzYWMzMzsMmhBAAAAAwADAAAgmZZWmZmBAsAzMDwCDGAAAzshB
+  gear provision dps normal
+  .bots give Tuflashor 241322 1
+
+bot Tretrarreis Troll Female Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear provision dps normal
+  .bots give Tretrarreis 241324 1
+
+bot Saedragliax Undead Female Rogue Outlaw 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMLLzMzwMjZWMzMbDAAAAjBAjZxwADMLsQLsxAMzgBG
+  gear provision dps normal
+  .bots give Saedragliax 241321 1
+
+party Viadok,Kukokarn,Tuflashor,Tretrarreis,Saedragliax
+  instance 2825 mythic
+  cleared 3207
