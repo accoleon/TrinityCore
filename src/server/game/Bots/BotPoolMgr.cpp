@@ -53,6 +53,9 @@ namespace
     constexpr uint32 MAX_LOGIN_BACKOFF = 8;
     /// Failed logins before a bot is parked (disabled) instead of retried.
     constexpr uint32 MAX_LOGIN_FAILURES = 6;
+    /// Runtime roster growth: one batch of at most GROW_BATCH creations every GROW_INTERVAL_MS.
+    constexpr uint32 GROW_INTERVAL_MS = 200;
+    constexpr uint32 GROW_BATCH = 2;
 }
 
 BotPoolMgr* BotPoolMgr::instance()
@@ -72,6 +75,7 @@ void BotPoolMgr::Initialize()
     if (!sBotConfig->Enabled)
         return;
 
+    _configSeen = sBotConfig;
     ReadPoolConfig(_min, _max);
     _active = _min > 0 || _max > 0;
 
@@ -116,6 +120,24 @@ void BotPoolMgr::Update(uint32 diff)
     }
     else
         _reloadTimer -= diff;
+
+    // A config reload publishes a new snapshot: pick Min/Max up at once.
+    if (static_cast<void const*>(sBotConfig) != _configSeen)
+    {
+        _configSeen = sBotConfig;
+        ReloadPoolConfig();
+    }
+
+    if (_active && _min)
+    {
+        if (_growTimer <= diff)
+        {
+            _growTimer = GROW_INTERVAL_MS;
+            GrowRoster();
+        }
+        else
+            _growTimer -= diff;
+    }
 
     // Pace the retries and collect the logins whose grace expired. The GUIDs are
     // collected first because judging one may insert into _logins.
@@ -191,8 +213,7 @@ void BotPoolMgr::ReloadPoolConfig()
     _max = max;
     _active = _min > 0 || _max > 0;
 
-    // `Min` is only acted on where the pool creates bots (startup); a larger Min
-    // reached by a config reload is reported instead of silently ignored.
+    // A larger Min is filled by `GrowRoster`; the event reports the gap it starts from.
     if (_active && _min > CountEnabled())
         BotEvent("Pool", "roster", "short").By("framework").UInt("short", _min - CountEnabled()).UInt("min", _min).Emit();
 }
@@ -330,7 +351,21 @@ BotPoolCoverage BotPoolMgr::GetCoverage() const
     return coverage;
 }
 
-void BotPoolMgr::EnsureMinimumRoster()
+void BotPoolMgr::GrowRoster()
+{
+    uint32 const before = CountEnabled();
+    if (_min <= before)
+        return;
+
+    EnsureMinimumRoster(GROW_BATCH);
+
+    // A batch that created nothing (no free name, a creation error) waits for the next roster reload
+    // instead of retrying on every pass.
+    if (CountEnabled() == before)
+        _growTimer = ROSTER_RELOAD_MS;
+}
+
+void BotPoolMgr::EnsureMinimumRoster(uint32 budget)
 {
     if (!_min)
         return;
@@ -338,7 +373,7 @@ void BotPoolMgr::EnsureMinimumRoster()
     auto const started = std::chrono::steady_clock::now();
     uint32 created = 0;
 
-    if (sBotConfig->AutoLogin.CoverCombinations)
+    if (!budget && sBotConfig->AutoLogin.CoverCombinations)
     {
         bool const useNPE = sBotConfig->Test.UseNPE;
         uint8 const testGender = uint8(sBotConfig->Test.Gender);
@@ -386,8 +421,23 @@ void BotPoolMgr::EnsureMinimumRoster()
     // names; within the class the races rotate and the gender alternates.
     bool const useNPE = sBotConfig->Test.UseNPE;
     std::map<uint8, std::vector<uint8>> classRaces;
-    for (std::pair<uint8, uint8> const& pair : AlliancePairs())
-        classRaces[pair.second].push_back(pair.first);
+    {
+        std::vector<std::pair<uint8, uint8>> const pairs = AlliancePairs();
+        std::vector<uint8> const& wanted = sBotConfig->AutoLogin.RaceIds;
+        if (wanted.empty())
+        {
+            for (std::pair<uint8, uint8> const& pair : pairs)
+                classRaces[pair.second].push_back(pair.first);
+        }
+        else
+        {
+            // The listed races only, in list order; a race listed twice appears twice in the rotation.
+            for (uint8 race : wanted)
+                for (std::pair<uint8, uint8> const& pair : pairs)
+                    if (pair.first == race)
+                        classRaces[pair.second].push_back(race);
+        }
+    }
 
     std::map<uint8, uint32> census = ClassCensus();   // read once; incremented locally
     for (auto const& entry : classRaces)
@@ -395,7 +445,8 @@ void BotPoolMgr::EnsureMinimumRoster()
 
     std::set<std::pair<uint8, uint8>> exhausted;       // (race, gender)
     std::map<std::pair<uint8, uint8>, uint32> emptyStreak;
-    std::map<uint8, uint32> raceCursor, genderCursor;
+    std::map<uint8, uint32>& raceCursor = _raceCursor;
+    std::map<uint8, uint32>& genderCursor = _genderCursor;
 
     auto classHasFree = [&](uint8 charClass)
     {
@@ -407,7 +458,7 @@ void BotPoolMgr::EnsureMinimumRoster()
     };
 
     bool stopped = false;
-    for (uint32 count = CountEnabled(); count < _min;)
+    for (uint32 count = CountEnabled(); count < _min && (!budget || created < budget);)
     {
         // The class the roster holds fewest of that can still be created.
         uint8 charClass = 0;
@@ -491,6 +542,8 @@ void BotPoolMgr::EnsureMinimumRoster()
 
     uint64 const ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - started).count();
     uint32 const enabled = CountEnabled();
+    if (budget && !created && !stopped)
+        return;
     BotEvent("Pool", "roster", "filled").By("framework").UInt("ms", ms).UInt("created", created)
         .UInt("enabled", enabled).UInt("min", _min).Bool("stopped", stopped).Emit();
 }

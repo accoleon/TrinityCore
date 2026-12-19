@@ -44,6 +44,7 @@ TEST_CASE("BotConfig reads typed values, keeps defaults and parses lists once", 
     std::map<std::string, std::string> config;
     config["Bot.Questing.Enabled"] = "0";
     config["Bot.AutoLogin.Max"] = "250";
+    config["Bot.AutoLogin.Races"] = "\"1 1, 4 0 x 300\"";
     config["Bot.Assist.Leash"] = "55.5";
     config["Bot.Assist.Marks.Melee"] = "8 7, 3x6";
     config["Bot.Dungeon.DungeonId"] = "\"2362 2361,2362 0 1193\"";
@@ -57,6 +58,7 @@ TEST_CASE("BotConfig reads typed values, keeps defaults and parses lists once", 
 
     CHECK(first->Questing.Enabled == false);
     CHECK(first->AutoLogin.Max == 250);
+    CHECK(first->AutoLogin.RaceIds == std::vector<uint8>{ 1, 1, 4 });
     CHECK(first->Assist.Leash == Catch::Approx(55.5f));
     CHECK(first->Assist.OpenWorld.Enabled == true);
     CHECK(first->Assist.OpenWorld.Questing == false);

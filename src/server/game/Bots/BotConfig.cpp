@@ -55,6 +55,18 @@ namespace
         return ids;
     }
 
+    /// A race id list value: one id, or a comma/space separated list; every id 1-255 in order, repeats kept.
+    std::vector<uint8> ParseRaceIds(std::string const& text)
+    {
+        std::vector<uint8> ids;
+        for (std::string_view token : Trinity::Tokenize(text, ',', false))
+            for (std::string_view part : Trinity::Tokenize(token, ' ', false))
+                if (Optional<uint32> id = Trinity::StringTo<uint32>(part))
+                    if (*id && *id <= 255)
+                        ids.push_back(uint8(*id));
+        return ids;
+    }
+
     void Read(BotConfig& c)
     {
         c.AcceptInvites = sConfigMgr->GetBoolDefault("Bot.AcceptInvites", true);
@@ -104,6 +116,7 @@ namespace
         c.AutoLogin.CoverCombinations = sConfigMgr->GetBoolDefault("Bot.AutoLogin.CoverCombinations", false);
         c.AutoLogin.Max = sConfigMgr->GetIntDefault("Bot.AutoLogin.Max", 0);
         c.AutoLogin.Min = sConfigMgr->GetIntDefault("Bot.AutoLogin.Min", 0);
+        c.AutoLogin.Races = sConfigMgr->GetStringDefault("Bot.AutoLogin.Races", "");
         c.AutoRepair.Enabled = sConfigMgr->GetBoolDefault("Bot.AutoRepair.Enabled", false);
         c.AutoRepair.Instance = sConfigMgr->GetBoolDefault("Bot.AutoRepair.Instance", true);
         c.AutoSell.Enabled = sConfigMgr->GetBoolDefault("Bot.AutoSell.Enabled", false);
@@ -325,6 +338,7 @@ namespace
         c.Assist.Marks.MeleeIcons = ParseIconList(c.Assist.Marks.Melee);
         c.Assist.Marks.RangedIcons = ParseIconList(c.Assist.Marks.Ranged);
         c.Assist.Marks.NoDamageIcons = ParseIconList(c.Assist.Marks.NoDamage);
+        c.AutoLogin.RaceIds = ParseRaceIds(c.AutoLogin.Races);
         c.Dungeon.DungeonIds = ParseDungeonIds(c.Dungeon.DungeonId);
         c.Raid.DungeonIds = ParseDungeonIds(c.Raid.DungeonId);
     }

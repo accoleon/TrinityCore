@@ -277,7 +277,11 @@ private:
     void ReloadPoolConfig();
     void AdoptExistingBots();
     void AdoptAccount(uint32 gameAccountId, uint32& adopted);
-    void EnsureMinimumRoster();
+    /// Create bots until the enabled roster holds `Min`. `budget` caps the overflow
+    /// creations of one call (0 = no cap: the startup fill); the cover set runs only uncapped.
+    void EnsureMinimumRoster(uint32 budget = 0);
+    /// Runtime roster growth: one small batch of creations toward `Min`, paced by the world tick.
+    void GrowRoster();
     std::vector<std::pair<uint8, uint8>> AlliancePairs() const;
     void StartPool();
     void Reconcile();
@@ -307,6 +311,12 @@ private:
     bool _stopped = false;
     uint32 _reconcileTimer = 0;
     uint32 _reloadTimer = 0;
+    uint32 _growTimer = 0;
+    /// The config snapshot the pool last read; a different pointer means a reload published a new one.
+    void const* _configSeen = nullptr;
+    /// Race/gender rotation of the overflow creation, kept across the growth batches.
+    std::map<uint8, uint32> _raceCursor;
+    std::map<uint8, uint32> _genderCursor;
 };
 
 #define sBotPoolMgr BotPoolMgr::instance()
