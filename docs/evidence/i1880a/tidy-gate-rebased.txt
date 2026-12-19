@@ -1,0 +1,6 @@
+tools/tidy/tidy gate --base 183ee96b7d --tip ab8eedb3aea (output, existing lines omitted)
+tidy: 2 changed header(s) are included by 55 other .cpp file(s)
+tidy: capped: 20 of 55 including .cpp file(s) analyzed (--max-tus 30)
+tidy: base 183ee96b7d4c: 30 TU(s), 11 cached
+tidy: tip ab8eedb3aea9: 30 TU(s), 0 cached
+tidy: 30 of 30 TU(s) compared in 338 s: 0 new, 17 existing, 0 suppressed

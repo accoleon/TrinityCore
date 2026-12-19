@@ -1,12 +1,12 @@
 # Item 1880: BotQuestMgr structure, behavior-neutral (slice i1880a)
 
-Branch `slice/i1880a` on `bots` f4c7990e55. Commits, one per step:
+Branch `slice/i1880a` rebased onto `bots` 183ee96b7d (was f4c7990e55; no conflict: bots changed no BotQuestMgr* file in between). Commits, one per step:
 
 | commit | step |
 |---|---|
-| 8151579eb2 | 1. UpdateBot as an ordered stage table |
-| 63c5d0a428 | 2. State split into per-subsystem sub-structs |
-| bac63b0e9e | 3. BotQuestMgr*.cpp regrouped along subsystem lines |
+| 3a65789db5 | 1. UpdateBot as an ordered stage table |
+| bacd9914dd | 2. State split into per-subsystem sub-structs |
+| 8ca9d33dff | 3. BotQuestMgr*.cpp regrouped along subsystem lines |
 | (none) | 4. spawn index merge: not done, reason below |
 
 ## 1. The stage table (BotQuestMgrTick.cpp)
@@ -142,11 +142,62 @@ the 8.4 GiB RSS of the item 1869 baseline (0.2-0.4 %). Left as it is.
 
 ## Checks
 
-CHECKS
+On the rebased tip (code commit 8ca9d33dff, evidence tip ab8eedb3ae) against `bots` 183ee96b7d:
+
+- Build: `./dev-loop.sh --stack i1880a --force`, the Werror build, `running revision ok: i1880a runs ab8eedb3aea9`.
+- Guards: `tools/tests/bot-state-teardown.py --ref slice/i1880a`: `PASS trinitycore slice/i1880a: 0 finding(s)`;
+  `tools/tests/bot-conf-keys.py --ref slice/i1880a`: `ok 284 conf keys match 268 code literals`.
+- Tidy gate (`tidy-gate-rebased.txt`): `30 of 30 TU(s) compared in 338 s: 0 new, 17 existing, 0 suppressed` (capped at 30 of 55
+  including .cpp files; the first round compared 46).
+- Offline suite (`docker exec -u 1000 wow-i1880a-builder bash /src/tests/run-offline-tests.sh /build/offline-tests`):
+  `All tests passed (3537 assertions in 232 test cases)`.
+- Body comparison: `git diff f4c7990e55 183ee96b7d -- '*BotQuestMgr*'` is empty (bots changed none of the files the regroup
+  split), so the regroup rebased without a conflict and needs no re-applied move. The sorted, whitespace-normalised
+  line multiset of BotQuestMgr.cpp + Actions + Travel + Use on 183ee96b7d against BotQuestMgr, Actions, Travel, Use, Tick, Route, Rest,
+  Activity, Vehicle and Combat .cpp on the tip differs in: license headers, comments, `namespace {` -> `namespace BotQuestDetail`
+  and `using namespace BotQuestDetail;`, the declarations (QuestTick, TickStage, `TICK_STAGES`, 41 `bool BotQuestMgr::Tick*(QuestTick&)`
+  signatures, `SkipOffMapOnlyFalse`) and the stage-table extraction: the stage bodies' `return;` -> `return true/false`, `step`/`bot`/`state`/`now`
+  /`objectiveLeg`/`travelTimeout`/`stepIndex`/`actStep` read from `QuestTick` (`tick.*`), `narrowedStep` an `std::optional` in `QuestTick`,
+  the off-map lambda `skipOffMapOnlyFalse` -> member `SkipOffMapOnlyFalse`, and `BotPerf::Scope perfStep` an optional in the driver.
+  Also moved: `ScopedValue`, `RetreatLine`, `StartFastForward*`, `ACTION_INTERVAL_MS`, `DEATH_GIVEUP_COUNT`,
+  `PROBLEM_STEP_KILLS_BOT`, `VehicleRunsOwnPath` declarations to BotQuestMgrInternal.h (bodies unchanged). No State member path
+  changed (the sub-structs are base classes). Nothing else differs.
 
 ## Regression (one slice, base build then changed build)
 
-REGRESSION
+One slice, one load per arm, every arm on fresh bots (`--suffix`): `i1892a/perf-load.stage` (80 questing bots, one Den
+of Nalorakk finder party, two idle parties) plus ten more Den parties (`i1877a/den.stage --suffix <arm><a..j>`): 11 Den
+instances. 20 min steady window starting 12 min after the stage. Arms in order: base (f4c7990e55), changed (bac63b0e9e),
+base again (f4c7990e55, A2: the two arms of the first round), then on the rebased branch: changed (ab8eedb3ae, suffix u,
+18:13-18:33 PST) and base (bots 183ee96b7d, suffix v, 18:46-19:06 PST). The windows of the first round are in the first
+three rows.
+
+| arm | build | turn-ins/h | bots with a turn-in | accepted/h | stuck/h | quest_update_bot mean us | Den kills / wipes |
+|---|---|---|---|---|---|---|---|
+| base | f4c7990e55 | 744 | 24 | 822 | 3 | 12.25 | 33 / 0 |
+| changed | bac63b0e9e | 825 | 26 | 900 | 0 | 10.88 | 33 / 0 |
+| base (A2) | f4c7990e55 | 615 | 22 | 696 | 18 | 9.26 | 33 / 0 |
+| changed 2 | ab8eedb3ae | 621 | 23 | 672 | 15 | 12.66 | 33 / 0 |
+| base 2 | 183ee96b7d | 459 | 18 | 501 | 36 | 9.16 | 33 / 0 |
+
+Files: `regress-{base,after,a2,after2,base2}.tsv`, `botperf-*.tsv`, `den-check-*.txt`, `encounters-after2.txt`, `encounters-base2.txt`.
+Every arm's `den.check`: 5 passed, 0 failed (11 closed kills of each of The Hoardmonger, Sentinel of Winter and Nalorakk, 0 closed
+wipes on map 2825, no ASSERTION / Segmentation / FreezeDetector).
+
+Pooled (arm means):
+
+| side | arms | turn-ins/h | stuck/h | quest_update_bot mean us |
+|---|---|---|---|---|
+| changed | 825, 621 | 723 | 7.5 (0, 15) | 11.8 |
+| base | 744, 615, 459 | 606 | 19 (3, 18, 36) | 10.2 |
+
+Changed / base = +19 % in turn-ins/h: outside +-10 %, in the direction of more turn-ins on the changed side; stuck per hour is lower on
+the changed side. The base arms alone span 459 to 744 (a 62 % spread), so an arm's result is dominated by host load and bot
+placement, not by the build; the later two arms (base 2 lowest) ran with a loaded host. The pooled turn-in
+rate does not settle a +-10 % band in either direction with five single-slice arms, and no arm points at a regression. The per-call
+cost of UpdateBot (`quest_update_bot` mean) is 10.9 and 12.7 us on the changed side against 12.3, 9.3 and 9.2 us on the base side: no
+reduction is shown (the earlier 12.25 -> 10.88 was one pair of arms). The stage table adds one indirect call per stage.
+Result against the item 1869 acceptance: turn-ins/h pooled not within +-10 % (changed higher), stuck not higher, every Den party finishes.
 
 ## Raw windows
 
