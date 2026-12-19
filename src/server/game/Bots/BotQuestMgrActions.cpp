@@ -9030,8 +9030,34 @@ bool BotQuestMgr::WalkOutOfHeldPull(Player* bot, State& state, BotGuideStep cons
     return true;
 }
 
+// True when the bot's own GAMEOBJECT objective of the quest for this entry is already full.
+static bool GameObjectObjectiveFull(Player* bot, uint32 questId, uint32 entry)
+{
+    Quest const* quest = questId ? sObjectMgr->GetQuestTemplate(questId) : nullptr;
+    if (!quest || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
+        return false;
+    for (QuestObjective const& objective : quest->GetObjectives())
+        if (objective.Type == QUEST_OBJECTIVE_GAMEOBJECT && uint32(objective.ObjectID) == entry)
+            return bot->GetQuestObjectiveData(objective) >= objective.Amount;
+    return false;
+}
+
 void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
 {
+    // DoClick re-enters itself once per substitution (several ids, same-name alias, sibling objective, ready object);
+    // a chain of substitutions that never settles stops here instead of exhausting the map thread's stack.
+    static thread_local uint32 clickDepth = 0;
+    struct DepthScope
+    {
+        DepthScope() { ++clickDepth; }
+        ~DepthScope() { --clickDepth; }
+    } depthScope;
+    if (clickDepth > 6)
+    {
+        InteractEv("click", bot, state, step.GameObjectId, ObjectGuid::Empty, step.QuestId, "substitution_loop").Emit();
+        return;
+    }
+
     // A `click` step carries the gameobject Zygor's line clicks (`click Kurzen
     // Cage##4154` -> 204828). Without one (a hand-written row, or
     // a route compiled without it) the step is an objective step walking to its own point.
@@ -9151,6 +9177,7 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
         GameObject* alias = nullptr;
         for (GameObject* candidate : candidates)
             if (candidate->GetEntry() != step.GameObjectId && candidate->GetGOInfo()->name == named->name
+                && !GameObjectObjectiveFull(bot, step.QuestId, candidate->GetEntry())
                 && (!alias || bot->GetDistance(candidate) < bot->GetDistance(alias)))
                 alias = candidate;
         if (alias)
@@ -9180,7 +9207,8 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
                 bool const full = bot->GetQuestObjectiveData(objective) >= objective.Amount;
                 if (uint32(objective.ObjectID) == step.GameObjectId)
                     ownFull = ownFull || full;
-                else if (!full && !sibling && sObjectMgr->GetGameObjectTemplate(uint32(objective.ObjectID)))
+                else if (!full && !sibling && sObjectMgr->GetGameObjectTemplate(uint32(objective.ObjectID))
+                    && bot->FindNearestGameObject(uint32(objective.ObjectID), BOT_GAMEOBJECT_SEARCH_RANGE, true))
                     sibling = uint32(objective.ObjectID);
             }
             if (ownFull && sibling)
