@@ -42,6 +42,7 @@ EndScriptData */
 #include "GameTime.h"
 #include "Group.h"
 #include "InstanceLockMgr.h"
+#include "InstancePackets.h"
 #include "BotLfgMgr.h"
 #include "BotLootMgr.h"
 #include "CombatManager.h"
@@ -4436,7 +4437,8 @@ public:
     }
 
     /// `.bots unbind <botname> [<mapId>]`: the console's `.instance unbind` for a bot - its instance locks (all, or the
-    /// map's) are reset, so its next entry makes a fresh instance.
+    /// map's) are reset, so its next entry makes a fresh instance. A bot that leads its group (or has none) first resets
+    /// its instances as a player does (CMSG_RESET_INSTANCES): an empty instance still loaded holds its lock in use.
     static bool HandleBotsUnbindCommand(ChatHandler* handler, std::string_view botName, Optional<uint32> mapId)
     {
         Player* bot = ObjectAccessor::FindConnectedPlayerByName(std::string(botName));
@@ -4445,6 +4447,13 @@ public:
             handler->PSendSysMessage("Bot '%s' is not online.", std::string(botName).c_str());
             handler->SetSentErrorMessage(true);
             return false;
+        }
+        std::string resetNote = "no instance reset (not the group's leader)";
+        if (!bot->GetGroup() || bot->GetGroup()->IsLeader(bot->GetGUID()))
+        {
+            WorldPackets::Instance::ResetInstances packet{ WorldPacket(CMSG_RESET_INSTANCES) };
+            bot->GetSession()->HandleResetInstancesOpcode(packet);
+            resetNote = "instances reset through CMSG_RESET_INSTANCES";
         }
         std::vector<InstanceLock const*> reset;
         std::vector<InstanceLock const*> kept;
@@ -4455,7 +4464,7 @@ public:
         std::string keptList;
         for (InstanceLock const* lock : kept)
             keptList += Trinity::StringFormat(" map {} difficulty {} instance {};", lock->GetMapId(), uint32(lock->GetDifficultyId()), lock->GetInstanceId());
-        handler->SendSysMessage(Trinity::StringFormat("Bot '{}' unbound {} lock(s):{} kept {}:{}", bot->GetName(), reset.size(), list, kept.size(), keptList));
+        handler->SendSysMessage(Trinity::StringFormat("Bot '{}' {}; unbound {} lock(s):{} kept {}:{}", bot->GetName(), resetNote, reset.size(), list, kept.size(), keptList));
         return true;
     }
 
