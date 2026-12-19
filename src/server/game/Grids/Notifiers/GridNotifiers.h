@@ -51,7 +51,7 @@ namespace Trinity
         Player &i_player;
         UpdateData i_data;
         std::set<WorldObject*> i_visibleNow;
-        GuidUnorderedSet vis_guids;
+        uint32 i_visitPass;
 
         VisibleNotifier(Player &player);
         ~VisibleNotifier();

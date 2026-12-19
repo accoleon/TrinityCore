@@ -20,6 +20,7 @@
 
 #include "GridObject.h"
 #include "Unit.h"
+#include "ClientGuidSet.h"
 #include "CUFProfile.h"
 #include "DatabaseEnvFwd.h"
 #include "DBCEnums.h"
@@ -2910,7 +2911,7 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         static uint64 GetStartMoney(uint8 race, uint8 playerClass);
 
         // currently visible objects at player client
-        GuidUnorderedSet m_clientGUIDs;
+        ClientGuidSet m_clientGUIDs;
         GuidUnorderedSet _privateSummons; // TempSummons that must not outlive the player on a map: PrivateObjectOwner is this player or DespawnOnSummonerLogout
         GuidUnorderedSet m_visibleTransports;
 

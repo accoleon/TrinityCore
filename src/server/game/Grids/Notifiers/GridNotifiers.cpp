@@ -26,7 +26,7 @@
 
 using namespace Trinity;
 
-VisibleNotifier::VisibleNotifier(Player& player): i_player(player), i_data(player.GetMapId()), vis_guids(player.m_clientGUIDs)
+VisibleNotifier::VisibleNotifier(Player& player): i_player(player), i_data(player.GetMapId()), i_visitPass(player.m_clientGUIDs.BeginVisit())
 {
 }
 
@@ -34,13 +34,13 @@ VisibleNotifier::~VisibleNotifier() = default;
 
 void VisibleNotifier::SendToSelf()
 {
-    // at this moment i_clientGUIDs have guids that not iterate at grid level checks
+    // at this moment the client GUIDs this pass did not visit are the objects not iterated at grid level checks
     // but exist one case when this possible and object not out of range: transports
     if (Transport* transport = dynamic_cast<Transport*>(i_player.GetTransport()))
     {
         for (WorldObject* passenger : transport->GetPassengers())
         {
-            if (vis_guids.erase(passenger->GetGUID()) > 0)
+            if (i_player.m_clientGUIDs.TakeUnvisited(passenger->GetGUID(), i_visitPass))
             {
                 switch (passenger->GetTypeId())
                 {
@@ -69,9 +69,8 @@ void VisibleNotifier::SendToSelf()
     }
 
     bool const clientless = i_player.IsClientlessReceiver();
-    for (ObjectGuid const& outOfRangeGuid : vis_guids)
+    for (ObjectGuid const& outOfRangeGuid : i_player.m_clientGUIDs.EraseUnvisited(i_visitPass))
     {
-        i_player.m_clientGUIDs.erase(outOfRangeGuid);
         if (!clientless)
             i_data.AddOutOfRangeGUID(outOfRangeGuid);
 
@@ -147,7 +146,7 @@ void PlayerRelocationNotifier::Visit(PlayerMapType &m)
     {
         Player* player = iter->GetSource();
 
-        vis_guids.erase(player->GetGUID());
+        i_player.m_clientGUIDs.MarkVisited(player->GetGUID(), i_visitPass);
 
         i_player.UpdateVisibilityOf(player, i_data, i_visibleNow);
 
@@ -166,7 +165,7 @@ void PlayerRelocationNotifier::Visit(CreatureMapType &m)
     {
         Creature* c = iter->GetSource();
 
-        vis_guids.erase(c->GetGUID());
+        i_player.m_clientGUIDs.MarkVisited(c->GetGUID(), i_visitPass);
 
         i_player.UpdateVisibilityOf(c, i_data, i_visibleNow);
 

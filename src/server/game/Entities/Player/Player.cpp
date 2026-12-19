@@ -25897,7 +25897,7 @@ uint64 Player::GetStartMoney(uint8 race, uint8 playerClass)
 
 bool Player::HaveAtClient(BaseEntity const* u) const
 {
-    return u == this || m_clientGUIDs.find(u->GetGUID()) != m_clientGUIDs.end();
+    return u == this || m_clientGUIDs.contains(u->GetGUID());
 }
 
 bool Player::IsClientlessReceiver() const
