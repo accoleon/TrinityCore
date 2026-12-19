@@ -1,0 +1,9 @@
+PASS  trinitycore slice/i1878a: 0 finding(s)
+bot-state-teardown: ok (0 failing)
+ok    fixture: unknown runtime field fails
+ok    284 conf keys match 268 code literals (+ runtime-built keys)
+rotation-dsl-tree exit 0
+tools/tests/bounded-out.test.ts
+tools/tests/code-comment-markers-fixtures.ts
+tools/tests/code-comment-markers.ts
+tools/tests/guidance-prose.ts

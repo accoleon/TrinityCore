@@ -1,0 +1,17 @@
+tidy: 2 changed header(s) are included by 0 other .cpp file(s)
+tidy: base 217cad1149de: 21 TU(s), 2 cached
+tidy: tip 86ede2898dfa: 21 TU(s), 0 cached
+tidy: existing src/server/game/AI/ScriptedAI/ScriptedCreature.h:263: bugprone-return-const-ref-from-parameter: returning a constant reference parameter may cause use-after-free when the parameter is constructed from a temporary (in DUNGEON_MODE) [fp:5779c649b19c]
+tidy: existing src/server/game/AI/ScriptedAI/ScriptedCreature.h:265: bugprone-return-const-ref-from-parameter: returning a constant reference parameter may cause use-after-free when the parameter is constructed from a temporary (in DUNGEON_MODE) [fp:5779c649b19c]
+tidy: existing src/server/game/AI/ScriptedAI/ScriptedCreature.h:270: bugprone-return-const-ref-from-parameter: returning a constant reference parameter may cause use-after-free when the parameter is constructed from a temporary (in DUNGEON_MODE) [fp:5779c649b19c]
+tidy: existing src/server/game/AI/ScriptedAI/ScriptedCreature.h:279: bugprone-return-const-ref-from-parameter: returning a constant reference parameter may cause use-after-free when the parameter is constructed from a temporary (in RAID_MODE) [fp:86f03aa9f4aa]
+tidy: existing src/server/game/AI/ScriptedAI/ScriptedCreature.h:281: bugprone-return-const-ref-from-parameter: returning a constant reference parameter may cause use-after-free when the parameter is constructed from a temporary (in RAID_MODE) [fp:86f03aa9f4aa]
+tidy: existing src/server/game/AI/ScriptedAI/ScriptedCreature.h:286: bugprone-return-const-ref-from-parameter: returning a constant reference parameter may cause use-after-free when the parameter is constructed from a temporary (in RAID_MODE) [fp:86f03aa9f4aa]
+tidy: existing src/server/game/AI/ScriptedAI/ScriptedCreature.h:295: bugprone-return-const-ref-from-parameter: returning a constant reference parameter may cause use-after-free when the parameter is constructed from a temporary (in RAID_MODE) [fp:86f03aa9f4aa]
+tidy: existing src/server/game/AI/ScriptedAI/ScriptedCreature.h:297: bugprone-return-const-ref-from-parameter: returning a constant reference parameter may cause use-after-free when the parameter is constructed from a temporary (in RAID_MODE) [fp:86f03aa9f4aa]
+tidy: existing src/server/game/AI/ScriptedAI/ScriptedCreature.h:299: bugprone-return-const-ref-from-parameter: returning a constant reference parameter may cause use-after-free when the parameter is constructed from a temporary (in RAID_MODE) [fp:86f03aa9f4aa]
+tidy: existing src/server/game/AI/ScriptedAI/ScriptedCreature.h:301: bugprone-return-const-ref-from-parameter: returning a constant reference parameter may cause use-after-free when the parameter is constructed from a temporary (in RAID_MODE) [fp:86f03aa9f4aa]
+tidy: existing src/server/game/AI/ScriptedAI/ScriptedCreature.h:306: bugprone-return-const-ref-from-parameter: returning a constant reference parameter may cause use-after-free when the parameter is constructed from a temporary (in RAID_MODE) [fp:86f03aa9f4aa]
+tidy: existing src/common/Utilities/AsyncCallbackProcessor.h:48: clang-analyzer-cplusplus.Move: Method called on moved-from object '_callbacks' of type 'std::vector' (in ProcessReadyCallbacks) [fp:a08fcd82eb41]
+tidy: 21 of 21 TU(s) compared in 110 s: 0 new, 12 existing, 0 suppressed
+done 0

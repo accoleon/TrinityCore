@@ -1,0 +1,5 @@
+old units: 502 (280 functions incl. the old class members and helper functions, 222 types/constants/using/templates)
+found identical in a new .cpp: 473; in the Internal header: 26; default argument moved to the header: 3; forward declaration replaced by the header declaration: 0
+new .cpp units not in the old file: 0
+differences: 0
+member functions per file: {'BotAI.cpp': 7, 'BotAIAssist.cpp': 30, 'BotAICarried.cpp': 6, 'BotAIDeath.cpp': 6, 'BotAIEncounter.cpp': 12, 'BotAIEncounterWalk.cpp': 15, 'BotAIEngage.cpp': 22, 'BotAIEvents.cpp': 18, 'BotAIFacing.cpp': 35, 'BotAIFollow.cpp': 17, 'BotAIHazard.cpp': 6, 'BotAIMeleeGate.cpp': 10, 'BotAIParty.cpp': 10, 'BotAIStandSpot.cpp': 16, 'BotAITankStand.cpp': 13, 'BotAIWalkOut.cpp': 3} total 226

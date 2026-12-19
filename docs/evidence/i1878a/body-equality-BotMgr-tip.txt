@@ -1,0 +1,5 @@
+old units: 126 (113 functions incl. the old class members and helper functions, 13 types/constants/using/templates)
+found identical in a new .cpp: 126; in the Internal header: 0; default argument moved to the header: 0; forward declaration replaced by the header declaration: 0
+new .cpp units not in the old file: 0
+differences: 0
+member functions per file: {'BotMgr.cpp': 52, 'BotMgrAccounts.cpp': 18, 'BotMgrClient.cpp': 14, 'BotMgrProblems.cpp': 10} total 94
