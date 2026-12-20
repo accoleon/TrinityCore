@@ -132,6 +132,12 @@ enum WarriorSpells
     SPELL_WARRIOR_CULLING_CYCLONE                   = 444778,
     SPELL_WARRIOR_SWEEPING_STRIKES_ARMS             = 260708,
     SPELL_WARRIOR_BROAD_STROKES                     = 1261049,
+    SPELL_WARRIOR_DEATH_DRIVE                       = 444770,
+    SPELL_WARRIOR_COLLATERAL_DAMAGE                 = 334779,
+    SPELL_WARRIOR_COLLATERAL_DAMAGE_BUFF            = 334783,
+    SPELL_WARRIOR_RELENTLESS_PURSUIT                = 444776,
+    SPELL_WARRIOR_RELENTLESS_PURSUIT_SPEED          = 446044,
+    SPELL_WARRIOR_EVEN_YOU_HAVE_LIMITS              = 458386,
     SPELL_WARRIOR_TAUNT                             = 355,
     SPELL_WARRIOR_THUNDER_BLAST                     = 435615,
     SPELL_WARRIOR_THUNDER_CLAP_SLOW                 = 435203,
@@ -475,7 +481,8 @@ class spell_warr_charge : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_WARRIOR_CHARGE_EFFECT });
+        return ValidateSpellInfo({ SPELL_WARRIOR_CHARGE_EFFECT, SPELL_WARRIOR_RELENTLESS_PURSUIT, SPELL_WARRIOR_RELENTLESS_PURSUIT_SPEED,
+            SPELL_WARRIOR_EVEN_YOU_HAVE_LIMITS });
     }
 
     void HandleDummy(SpellEffIndex /*effIndex*/) const
@@ -486,9 +493,27 @@ class spell_warr_charge : public SpellScript
         });
     }
 
+    // Relentless Pursuit 444776 (Slayer): "Charge increases your movement speed by $446044s1% for $446044d. Charge removes all
+    // movement impairing effects, this effect cannot occur more than once every $458386d." Even You Have Limits 458386 marks the
+    // cooldown of the removal.
+    void HandleRelentlessPursuit() const
+    {
+        Unit* warrior = GetCaster();
+        if (!warrior->HasAura(SPELL_WARRIOR_RELENTLESS_PURSUIT))
+            return;
+        CastSpellExtraArgs const args = CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK, .TriggeringSpell = GetSpell() };
+        warrior->CastSpell(warrior, SPELL_WARRIOR_RELENTLESS_PURSUIT_SPEED, args);
+        if (!warrior->HasAura(SPELL_WARRIOR_EVEN_YOU_HAVE_LIMITS))
+        {
+            warrior->RemoveMovementImpairingAuras(true);
+            warrior->CastSpell(warrior, SPELL_WARRIOR_EVEN_YOU_HAVE_LIMITS, args);
+        }
+    }
+
     void Register() override
     {
         OnEffectHitTarget += SpellEffectFn(spell_warr_charge::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+        AfterCast += SpellCastFn(spell_warr_charge::HandleRelentlessPursuit);
     }
 };
 
@@ -866,7 +891,8 @@ class spell_warr_execute : public SpellScript
                 .BaseRageCost = baseCost,
                 .OptionalRageCost = optionalCost,
                 .DamageRageSpent = GetSuddenDeathRageCost().value_or(rageSpent),
-                .RefundRage = CalculatePct(rageSpent, GetEffectInfo(EFFECT_1).CalcValueAsInt())
+                .RefundRage = CalculatePct(rageSpent, GetEffectInfo(EFFECT_1).CalcValueAsInt()),
+                .SuddenDeath = GetSuddenDeathRageCost().has_value()
             }
         });
     }
@@ -883,6 +909,7 @@ public:
         int32 OptionalRageCost;
         int32 DamageRageSpent;
         int32 RefundRage;
+        bool SuddenDeath = false;
     };
 };
 
@@ -902,9 +929,25 @@ class spell_warr_execute_damage : public SpellScript
         pctMod *= (static_cast<float>(triggerArgs->DamageRageSpent - triggerArgs->BaseRageCost) / static_cast<float>(triggerArgs->OptionalRageCost) + 1.0f);
     }
 
+    // Death Drive 444770 (Slayer): "You heal for $s1% of damage dealt by Sudden Death."
+    void HandleDeathDrive() const
+    {
+        spell_warr_execute::TriggerArgs const* triggerArgs = std::any_cast<spell_warr_execute::TriggerArgs>(&GetSpell()->m_customArg);
+        Unit* warrior = GetCaster();
+        if (!triggerArgs || !triggerArgs->SuddenDeath || !GetHitDamage())
+            return;
+        AuraEffect const* deathDrive = warrior->GetAuraEffect(SPELL_WARRIOR_DEATH_DRIVE, EFFECT_0);
+        if (!deathDrive)
+            return;
+        HealInfo healInfo(warrior, warrior, CalculatePct(uint32(GetHitDamage()), deathDrive->GetAmount()), deathDrive->GetSpellInfo(),
+            deathDrive->GetSpellInfo()->GetSchoolMask());
+        warrior->HealBySpell(healInfo);
+    }
+
     void Register() override
     {
         CalcDamage += SpellCalcDamageFn(spell_warr_execute_damage::CalculateExecuteDamage);
+        AfterHit += SpellHitFn(spell_warr_execute_damage::HandleDeathDrive);
     }
 };
 
@@ -3780,7 +3823,8 @@ class spell_warr_sweeping_strikes_hit : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellEffect({ { SPELL_WARRIOR_SWEEPING_STRIKES_ARMS, EFFECT_1 } });
+        return ValidateSpellEffect({ { SPELL_WARRIOR_SWEEPING_STRIKES_ARMS, EFFECT_1 } })
+            && ValidateSpellInfo({ SPELL_WARRIOR_COLLATERAL_DAMAGE, SPELL_WARRIOR_COLLATERAL_DAMAGE_BUFF });
     }
 
     bool Load() override
@@ -3805,8 +3849,17 @@ class spell_warr_sweeping_strikes_hit : public SpellScript
                 && !effect.IsAura(SPELL_AURA_PERIODIC_DAMAGE))
                 continue;
             if (GetUnitTargetCountForEffect(effect.EffectIndex) >= 2)
+            {
+                // Collateral Damage 334779: "When an ability used during Sweeping Strikes damages a second target, your next
+                // Cleave or Whirlwind deals $334783s1% increased damage, stacking up to $334783u times."
+                if (GetCaster()->HasAura(SPELL_WARRIOR_COLLATERAL_DAMAGE))
+                    GetCaster()->CastSpell(GetCaster(), SPELL_WARRIOR_COLLATERAL_DAMAGE_BUFF, CastSpellExtraArgsInit{
+                        .TriggerFlags = TRIGGERED_FULL_MASK,
+                        .TriggeringSpell = GetSpell()
+                    });
                 if (Aura* sweeping = GetCaster()->GetAura(SPELL_WARRIOR_SWEEPING_STRIKES_ARMS))
                     sweeping->ModStackAmount(-1);
+            }
             return;
         }
     }
@@ -3815,6 +3868,29 @@ class spell_warr_sweeping_strikes_hit : public SpellScript
     {
         CalcDamage += SpellCalcDamageFn(spell_warr_sweeping_strikes_hit::CalculateSweepDamage);
         AfterCast += SpellCastFn(spell_warr_sweeping_strikes_hit::HandleAfterCast);
+    }
+};
+
+// 334783 - Collateral Damage (buff)
+// The Cleave or Whirlwind its damage modifier raised spends the buff (SimulationCraft expires it on the cast).
+class spell_warr_collateral_damage_buff : public AuraScript
+{
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        AuraEffect const* modifier = GetEffect(EFFECT_0);
+        return spellInfo && modifier && modifier->IsAffectingSpell(spellInfo);
+    }
+
+    void HandleAfterProc(ProcEventInfo& /*eventInfo*/)
+    {
+        Remove();
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_warr_collateral_damage_buff::CheckProc);
+        AfterProc += AuraProcFn(spell_warr_collateral_damage_buff::HandleAfterProc);
     }
 };
 
@@ -4017,6 +4093,7 @@ void AddSC_warrior_spell_scripts()
     RegisterSpellScript(spell_warr_culling_cyclone);
     RegisterSpellScript(spell_warr_sweeping_strikes_cast);
     RegisterSpellScript(spell_warr_sweeping_strikes_hit);
+    RegisterSpellScript(spell_warr_collateral_damage_buff);
     RegisterSpellScript(spell_warr_tenderize);
     RegisterSpellAndAuraScriptPair(spell_warr_thunder_blast, spell_warr_thunder_blast_aura);
     RegisterSpellScript(spell_warr_thunder_clap);
