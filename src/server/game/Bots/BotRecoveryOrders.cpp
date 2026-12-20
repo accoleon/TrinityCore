@@ -293,12 +293,13 @@ bool BotRecoveryOrders::PlanRun(BotInstanceController& controller, InstanceMap* 
         RecoveryRow("point", voice, run).Str("why", "wipe").Real("x", rec.X).Real("y", rec.Y).Real("z", rec.Z)
             .UInt("route_goal", rec.RouteGoal).UInt("route_points", uint32(rec.Route.size())).Emit();
     }
-    // A member's death re-forms at its corpse once the fight is over: the carrier raises it there, and a member that
-    // released runs back to it. With no corpse seen (a member raised in the fight) the party re-forms on its tank.
+    // A member's death re-forms at its corpse: a member that released runs back to it (to the fight, when the party still
+    // fights there), and once the fight is over the carrier raises the dead there. With no corpse seen (a member raised in
+    // the fight) the party re-forms on its tank.
     for (Player* const corpse : dead)
         if (!rec.DeathAt.count(corpse->GetGUID()))
             rec.DeathAt[corpse->GetGUID()] = { corpse->GetPositionX(), corpse->GetPositionY(), corpse->GetPositionZ() };
-    if (!rec.HasPoint && !living.empty() && !partyInCombat)
+    if (!rec.HasPoint && !living.empty() && (!partyInCombat || !rec.DeathAt.empty()))
     {
         Player* anchor = nullptr;
         char const* why = "corpse";
