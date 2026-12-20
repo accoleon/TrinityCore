@@ -47,7 +47,7 @@ CREATE TABLE IF NOT EXISTS `bot_dungeon_pull_chain` (
   PRIMARY KEY (`map_id`, `chain`, `ordinal`),
   UNIQUE KEY `spawn` (`map_id`, `spawn_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='Bots: the spawns one chained pull gathers (dungeon guide)';
--- Den of Nalorakk (instance map 2825): dungeon_guides/den-of-nalorakk.guide sha256 5f50465c7fa5760e72e5ae2765c385b96e3e0c6d5e5b4195983d1bbd96a8fea1
+-- Den of Nalorakk (instance map 2825): dungeon_guides/den-of-nalorakk.guide sha256 c6643dc4dad2156a9f61b0b3ee456100e295ca210154253d66403d7ebc1fda09
 DELETE FROM bot_guide_step_path WHERE step_id >= 1002825000 AND step_id < 1002826000;
 DELETE FROM bot_guide_step WHERE source = 'native' AND instance_map = 2825;
 DELETE FROM bot_dungeon_guide WHERE instance_map = 2825;
