@@ -28,3 +28,33 @@ Times are seconds from the creature's engage.
 - `observe i1903f check den-trash.check`: see the run report for the table.
 - Nanea's trial lasts 28-30 s on Mythic with this gear (retail +24: 97 s), so each ability's interval is measured only
   where it repeats inside the pull.
+
+### Nanea's trial, final build (copies D and E, Server.log `begins <spell> at <ms> into the trial`)
+
+| ability | retail | D | E | ratio D / E |
+|---|---|---|---|---|
+| Lightning Bolt first | 0 s | 0 s | 0 s (result 118), next 6.2 s | - |
+| Lightning Bolt begin-to-begin | 7.3 s median | 10.5, 7.7, 8.4 (median 8.4) | 9.4 | 1.15 / 1.28 |
+| Earthquake first | 6.2 s | 6.49 s | 7.82 s | 1.05 / 1.26 |
+| Earthquake interval | 15.8 s | 15.81 s | (one cast) | 1.00 / - |
+| Volatile Totem first | 13.5 s | 13.86 s | 12.55 s | 1.03 / 0.93 |
+| Volatile Totem interval | 31.0 s | (one cast, trial 28-30 s) | (one cast) | - |
+| totems | 3 per cast, all killed | 3 summoned, 3 killed | 3 summoned, 3 killed | - |
+| beaten | Gravely Wounded + Heal | yes, trial state 3 | yes, trial state 3 | - |
+
+Damage the bots took (bots-events, all copies): Earthquake 1247366 38 hits / 3.0M, Earthquake 1247367 145 ticks / 15.7M
+(retail 13 hits / 7.1M in one 97 s trial: the bots stand in the patches), Volatile Flames 1309931 20 hits / 0.53M,
+Lightning Bolt 1290205 2 hits.
+
+### Totemcaller pack (copies B, D, E)
+
+Each Ruthless Totemcaller lives 7-10 s and the Bonded Beasttamer 12-16 s (retail +24 pull: 97 s). Magma Totem 1246820:
+3 casts, 3 Magma Totems 248666 spawned and all 3 killed (bots-events damage done: 248666 3 hits, 3 killed); Searing Magma
+1246821 cast once (copy B), the D/E totems died first. Reposition: not reached (first cast 20-33 s, the Beasttamer dies by
+16 s). Retail's "12 Magma Totem kills" comes from a 97 s pull with 2 callers at 15.8 s; ours spawn at the same rate while
+the callers live.
+
+### Glacial Tomb
+
+Copy F (den-full-run.stage, from the entrance) was at The Hoardmonger's offerings (2/6) when the run's budget ended: no
+Avatar of Determination pull, so the Glacial Tomb chain is not measured here.

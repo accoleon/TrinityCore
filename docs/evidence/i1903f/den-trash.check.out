@@ -1,0 +1,15 @@
+PASS  1  log  2 >= 2  Loa Speaker Nanea .* engaged, trial abilities scheduled
+PASS  2  log  6 >= 4  Loa Speaker Nanea .* begins 1290205 .* result 0
+PASS  3  log  3 >= 2  Loa Speaker Nanea .* begins 1296722 .* result 0
+PASS  4  log  2 >= 2  Loa Speaker Nanea .* begins 1309925 .* result 0
+PASS  5  log  6 >= 4  Earthquake patch under
+PASS  6  log  6 >= 6  Volatile Totem .* summoned .* Volatile Flames [01] result 0
+PASS  7  log  6 >= 6  Volatile Totem .* destroyed by
+PASS  8  log  2 >= 2  Loa Speaker Nanea .* beaten: Gravely Wounded 1
+PASS  9  log  2 >= 2  Nalorakk's trial state 3
+PASS  10  log  2 >= 2  SMART_ACTION_CAST:: Creature-0-1-2825-0-245143-.* casts spel
+FAIL  11  log  0 >= 2  SMART_ACTION_CAST:: Creature-0-1-2825-0-248666-.* casts spel
+FAIL  12  log  0 >= 1  SMART_ACTION_CAST:: Creature-0-1-2825-0-245145-.* casts spel
+FAIL  13  log  0 >= 1  Glacial Tomb .* summoned on
+FAIL  14  log  0 >= 1  Glacial Tomb .* destroyed by
+check: 10 passed, 4 failed
