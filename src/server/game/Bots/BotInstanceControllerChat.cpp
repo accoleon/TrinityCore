@@ -125,6 +125,7 @@ namespace
             case OrderKind::Lust:           return "Lust";
             case OrderKind::Keystone:       return "Key";
             case OrderKind::Boon:           return "Boon";
+            case OrderKind::PullWalk:       return "Pull walk";
         }
         return "Order";
     }
@@ -319,6 +320,9 @@ std::optional<BotOrderChat::Item> BotInstanceController::Describe(BotOrder::Chan
             break;
         case OrderKind::Keystone:
             // The keystone start's own announcements carry it (holder, drinking, key in); a member's order is no line.
+            return std::nullopt;
+        case OrderKind::PullWalk:
+            // The pull's own announcement carries it.
             return std::nullopt;
         case OrderKind::Boon:
             if (std::string const use = CreatureName(change.TargetEntry); !use.empty())

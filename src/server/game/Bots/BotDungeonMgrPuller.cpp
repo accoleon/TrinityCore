@@ -248,24 +248,17 @@ bool BotDungeonMgr::PullerFightPack(Player* bot, Run& run, uint32 now, bool move
         return false;
     }
 
-    // A chained pull is gathered before the close-in watchdog and the re-open below own the tank: the gather walks
-    // it to each chain creature and back to the stop point, and is bounded by itself.
-    if (run.Chain.ChainGathering)
-    {
-        ChainGatherStep(bot, run, now, movementOverridden);
-        run.Pull.PackIdleMs = 0;
-        run.Pull.PackLastTickMs = now;
-        return false;
-    }
-
-    // The controller's way round (`BotPullApproachOrders`): the puller walks round what the pull does not take before it
-    // opens on the pack.
-    if (!run.Pull.Approach.empty() && BotPullApproachOrders::Step(bot, run, now, movementOverridden))
-    {
-        run.Pull.PackIdleMs = 0;
-        run.Pull.PackLastTickMs = now;
-        return false;
-    }
+    // The controller's walk plan of the pull (`BotPullApproachOrders`) owns the puller before the close-in watchdog and
+    // the re-open below: its legs walk round what the pull does not take, open the pull, and on a chained pull draw
+    // each creature of the gather. The plan is bounded by itself.
+    if (run.Pull.Walk != Run::PullState::WalkPlanState::None)
+        if (std::shared_ptr<BotInstanceController> const controller = sBotMgr->GetInstanceRegistry().FindForBot(bot->GetGUID());
+            controller && BotPullApproachOrders::Execute(*controller, bot, run, now, movementOverridden))
+        {
+            run.Pull.PackIdleMs = 0;
+            run.Pull.PackLastTickMs = now;
+            return false;
+        }
 
     // The close-in watchdog: the puller has to be *in* the fight by now. A
     // pack it never reaches (a mob behind a wall, a navmesh that changed
@@ -1052,14 +1045,12 @@ bool BotDungeonMgr::PullerCommit(Player* bot, Run& run, uint32 now, bool movemen
     // the fight whatever the pull does). The re-open (`NearestAlivePackMember`) never opens on one left out.
     DropUnreachableMembers(bot, run, target, pack, density.EngagedGuids);
 
-    // The controller plans the approach (`BotPullApproachOrders`): a way round what the pull does not take is walked
-    // before the puller opens, and a chained pull's gather starts from its end.
-    bool const approach = std::string_view(picker) != "engaged" && run.Pick.RangedPullTarget != target->GetGUID()
-        && !run.Chain.ChainGathering && BotPullApproachOrders::Begin(bot, run, target, pack);
-
-    // A pack of a chained pull the guide names takes the chain's other creatures: the tank gathers them before the
-    // party engages. Never while the party fights already, nor on a ranged pull.
-    if (!approach && std::string_view(picker) != "engaged" && run.Pick.RangedPullTarget != target->GetGUID())
+    // The controller plans how the puller reaches the pull (`BotPullApproachOrders`): the walk round what the pull does
+    // not take, and a chained pull's gather (never while the party fights already). Not on an engaged pick nor a
+    // ranged pull.
+    bool const walkPlan = std::string_view(picker) != "engaged" && run.Pick.RangedPullTarget != target->GetGUID()
+        && !run.Chain.ChainGathering;
+    if (walkPlan)
     {
         bool fighting = false;
         if (Group* const group = bot->GetGroup())
@@ -1067,8 +1058,7 @@ bool BotDungeonMgr::PullerCommit(Player* bot, Run& run, uint32 now, bool movemen
                 if (Player* const member = reference.GetSource(); member && member->IsInWorld() && member->GetMapId() == run.MapId
                     && member->IsAlive() && member->IsInCombat())
                     fighting = true;
-        if (!fighting)
-            ChainBegin(bot, run, pack, now);
+        BotPullApproachOrders::Ask(run, target, !fighting, now);
     }
 
     ++run.Pulls;
@@ -1138,12 +1128,6 @@ bool BotDungeonMgr::PullerCommit(Player* bot, Run& run, uint32 now, bool movemen
 
     run.Pull.AddsSeen.clear();
     PickHoldSpot(bot, run, target);
-    if (run.Chain.ChainGathering && run.Spot.HoldSpotSet)
-    {
-        run.Chain.ChainStopX = run.Spot.HoldX;
-        run.Chain.ChainStopY = run.Spot.HoldY;
-        run.Chain.ChainStopZ = run.Spot.HoldZ;
-    }
 
     // A ranged pull: the tank's taunt brings the creature to where the party stands, and the tank does not walk to it.
     run.Pull.PackRanged = run.Pick.RangedPullTarget == target->GetGUID();
@@ -1175,7 +1159,8 @@ bool BotDungeonMgr::PullerCommit(Player* bot, Run& run, uint32 now, bool movemen
         return false;
     }
 
-    if (approach && BotPullApproachOrders::Step(bot, run, now, movementOverridden))
+    // The walk plan's first leg opens the pull once the controller has planned it.
+    if (walkPlan)
         return false;
 
     OpenOn(bot, target, movementOverridden);

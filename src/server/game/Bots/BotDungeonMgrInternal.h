@@ -121,6 +121,11 @@ namespace BotDungeonDetail
     constexpr uint32 BOT_DUNGEON_SIGHT_BEARINGS = 16;
     constexpr uint32 BOT_DUNGEON_SIGHT_MAX_PATHS = 12;
     constexpr uint32 BOT_DUNGEON_SIGHT_MAX_STOPS = 24;
+    /// A chained pull's gather (`bot_dungeon_pull_chain`, `BotPullApproachOrders`): its bound, the bound on one creature
+    /// that does not join once the puller stands at it, and the tank's health below which it stops drawing more.
+    constexpr uint32 BOT_DUNGEON_CHAIN_GATHER_MS = 45000;
+    constexpr uint32 BOT_DUNGEON_CHAIN_TARGET_MS = 10000;
+    constexpr float BOT_DUNGEON_CHAIN_TANK_HP_PCT = 45.0f;
     /// An instance-entry questgiver farther than this from a member is out of its reach (the member skips the quest).
     constexpr float BOT_DUNGEON_ENTRY_QUEST_RADIUS = 60.0f;
     /// How often a *held* run re-states why it is held (waiting for the party,

@@ -19,6 +19,7 @@
 #define TRINITYCORE_BOT_DUNGEON_MGR_H
 
 #include "BotDungeonRoute.h"
+#include "BotPullApproach.h"
 #include "BotRunTick.h"
 #include "BotTravelMgr.h"
 #include "Define.h"
@@ -714,15 +715,30 @@ private:
             /// The pack is a ranged pull (`RangedPullHead`): the tank taunted it from where it stands and holds there; the
             /// pack's idle timeout gives it up.
             bool PackRanged = false;
-            /// The puller's way round to the pack (`BotPullApproachOrders`): the waypoints it walks before it opens on
-            /// `ApproachHead`, the next one, since when, and the waypoint its last point move went to.
-            struct ApproachPoint { float X = 0.0f; float Y = 0.0f; float Z = 0.0f; };
-            std::vector<ApproachPoint> Approach;
-            uint32 ApproachIdx = 0;
-            uint32 ApproachSinceMs = 0;
-            uint32 ApproachMovedIdx = UINT32_MAX;
-            ObjectGuid ApproachHead;
-            bool ApproachChain = false;     // the pack's chained pull is gathered once the way round ends
+            /// The controller's walk plan of the pull (`BotPullApproachOrders`): the committed pull asks for it
+            /// (`Asked`, the puller holds), the controller plans its legs (`Planned`) and issues the current leg to the
+            /// puller as a pull-walk order. Leg 0 opens the pull; on a chained pull each further leg draws one more
+            /// creature of the gather. A leg's waypoints keep its walk out of the aggro radius of every creature the pull
+            /// does not take.
+            enum class WalkPlanState : uint8 { None, Asked, Planned };
+            struct WalkLeg
+            {
+                ObjectGuid Target;
+                uint32 Entry = 0;
+                uint64 Spawn = 0;
+                std::vector<BotPullApproach::WalkPoint> Waypoints;
+                bool Replanned = false;     // the leg's way was planned again from where the puller stood
+            };
+            WalkPlanState Walk = WalkPlanState::None;
+            uint32 WalkAskedMs = 0;
+            ObjectGuid WalkHead;
+            bool WalkChainAllowed = false;  // the commit allows a chained gather (no member was fighting)
+            bool WalkGather = false;        // the plan gathers a chained pull (`Chain.ChainGathering` from the plan on)
+            std::vector<WalkLeg> WalkLegs;   // bot-state: owner Run
+            uint32 WalkLegIdx = 0;
+            uint64 WalkOrder = 0;           // the open pull-walk order of the current leg (0: none)
+            uint32 WalkHoldSinceMs = 0;     // the current leg has had no way round since then (0: it has one)
+            uint32 WalkCheckMs = 0;         // the controller's last check of the current leg's way
             /// Creatures seen fighting the party during the current pull that are not in `Pack` (one
             /// `Group.pull.add` row each).
             std::set<ObjectGuid> AddsSeen;   // bot-state: owner Run
@@ -2091,12 +2107,6 @@ private:
     /// Picks the run's hold spot for the pull opening on \a head (the tank's own point, then its
     /// trail back) and writes the `Group.pull.hold_spot` row.
     void PickHoldSpot(Player* bot, Run& run, Creature* head);
-    /// A committed pack holding a spawn of a chained pull the run has not gathered yet: every living spawn of the chain
-    /// joins \a pack and the gather starts (`ChainGathering`). False when no chain applies.
-    bool ChainBegin(Player* bot, Run& run, std::vector<ObjectGuid>& pack, uint32 now);
-    /// One tick of the tank's gather: walk to the nearest chain creature not fighting the party; the gather ends when
-    /// none is left, after `BOT_DUNGEON_CHAIN_GATHER_MS`, or when the tank's health runs low.
-    void ChainGatherStep(Player* bot, Run& run, uint32 now, bool movementOverridden);
     void ChainEnd(Player* bot, Run& run, uint32 now, char const* reason);
     /// Extends the gather's trail with the tank's position and moves the members' wait point up it.
     void ChainTrailStep(Player* bot, Run& run, uint32 now);

@@ -159,4 +159,43 @@ namespace BotPullApproach
         });
         return out;
     }
+
+    std::vector<uint32> GatherOrder(Point from, std::vector<Stop> const& stops)
+    {
+        std::vector<uint32> order;
+        std::vector<bool> taken(stops.size(), false);
+        Point cur = from;
+        while (order.size() < stops.size())
+        {
+            int64 best = -1;
+            float bestYd = 0.0f;
+            for (std::size_t i = 0; i < stops.size(); ++i)
+            {
+                if (taken[i])
+                    continue;
+                float const yd = Dist(cur, { stops[i].X, stops[i].Y });
+                if (best < 0 || stops[i].Group < stops[best].Group || (stops[i].Group == stops[best].Group && yd < bestYd))
+                {
+                    best = int64(i);
+                    bestYd = yd;
+                }
+            }
+            taken[best] = true;
+            order.push_back(uint32(best));
+            cur = { stops[best].X, stops[best].Y };
+        }
+        return order;
+    }
+
+    int32 FirstOnWalk(Point from, std::vector<Point> const& points, std::vector<Threat> const& threats)
+    {
+        Point cur = from;
+        for (Point const& p : points)
+        {
+            if (int32 const k = FirstOnSegment(cur, p, threats); k >= 0)
+                return k;
+            cur = p;
+        }
+        return -1;
+    }
 }

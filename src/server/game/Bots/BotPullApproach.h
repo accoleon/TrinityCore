@@ -22,10 +22,11 @@
 #include <utility>
 #include <vector>
 
-/// The controller's pull approach planner: the walk of the puller to the pack a pull opens on keeps out of the aggro radius
-/// of every creature the pull does not take (a spawn off the run's pull route, a pack the route pulls later). A straight
-/// approach that enters such a radius goes round it by rim waypoints; an approach with no way round is named. Pure geometry
-/// on plain numbers (x, y on the floor): `BotPullApproachOrders` reads the world into it and walks the waypoints.
+/// The controller's pull walk planner: the order a chained pull's creatures are drawn in, and the walk of the puller to
+/// each of them, kept out of the aggro radius of every creature the pull does not take (a spawn off the run's pull route,
+/// a pack the route pulls later). A straight walk that enters such a radius goes round it by rim waypoints; a walk with no
+/// way round is named. Pure geometry on plain numbers (x, y on the floor): `BotPullApproachOrders` reads the world into it
+/// and issues the walks to the puller.
 namespace BotPullApproach
 {
     /// A creature the approach must not wake: where it stands and its aggro radius with the walk's margin.
@@ -38,6 +39,30 @@ namespace BotPullApproach
     };
 
     using Point = std::pair<float, float>;
+
+    /// A waypoint of a planned walk, with its floor height.
+    struct WalkPoint
+    {
+        float X = 0.0f;
+        float Y = 0.0f;
+        float Z = 0.0f;
+    };
+
+    /// A creature a chained pull draws: where it stands and its group (the route pull it belongs to; 0 when the run has
+    /// no route).
+    struct Stop
+    {
+        float X = 0.0f;
+        float Y = 0.0f;
+        uint32 Group = 0;
+    };
+
+    /// The order the puller standing at \a from draws \a stops in (indexes into \a stops): group by group in ascending
+    /// group order, each group's creatures nearest first from where the walk stands (the previous creature drawn).
+    TC_GAME_API std::vector<uint32> GatherOrder(Point from, std::vector<Stop> const& stops);
+
+    /// The index of the first threat (in walk order) whose disk the walk from \a from through \a points enters, or -1.
+    TC_GAME_API int32 FirstOnWalk(Point from, std::vector<Point> const& points, std::vector<Threat> const& threats);
 
     /// The index into \a threats of the first threat (nearest \a from along the segment) whose disk the segment from \a from
     /// to \a to enters, or -1. A disk that already holds \a from is not counted (the walker is inside it already).

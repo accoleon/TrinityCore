@@ -19,6 +19,7 @@
 #define TRINITYCORE_BOT_ORDER_BOARD_H
 
 #include "Define.h"
+#include "BotPullApproach.h"
 #include "ObjectGuid.h"
 #include <algorithm>
 #include <functional>
@@ -39,7 +40,7 @@
 /// does not matter; no rule compares the times of two kinds that sit on different clocks.
 namespace BotOrder
 {
-    enum class OrderKind : uint8 { Kick, Tactic, GroupCooldown, External, Dispel, Soak, WalkOut, Stand, Spread, Stack, Target, Tank, BattleRes, Defensive, Lust, Keystone, Boon };
+    enum class OrderKind : uint8 { Kick, Tactic, GroupCooldown, External, Dispel, Soak, WalkOut, Stand, Spread, Stack, Target, Tank, BattleRes, Defensive, Lust, Keystone, Boon, PullWalk };
 
     /// Issued -> Accepted | Refused -> Fired -> Landed | Missed | Expired, plus Cancelled.
     enum class OrderState : uint8 { Issued, Accepted, Refused, Fired, Landed, Missed, Expired, Cancelled };
@@ -352,6 +353,22 @@ namespace BotOrder
         bool Counted = false;           // the controller counted the order among the spawn's tries
     };
 
+    /// The fields of a pull-walk order (`BotPullApproachOrders`): the puller walks the leg's waypoints, then opens the pull
+    /// on the order's `Target` (`Open`) or draws it (auto attack and the walk into it) for the chained gather. `Hold`: the
+    /// leg has no way round now and the puller stands until the controller plans it again.
+    struct PullWalkFields
+    {
+        uint32 PullN = 0;
+        uint32 Leg = 0;
+        uint32 Legs = 0;
+        std::vector<BotPullApproach::WalkPoint> Waypoints;
+        uint32 Next = 0;                // the next waypoint (the executor's)
+        uint32 MovedIdx = UINT32_MAX;   // the waypoint its last point move went to
+        bool Open = false;
+        bool Hold = false;
+        uint32 ArrivedMs = 0;           // the waypoints were walked (getMSTime())
+    };
+
     struct Order
     {
         uint64 Id = 0;                  // one sequence for every kind
@@ -388,6 +405,7 @@ namespace BotOrder
         LustFields Lust;
         KeystoneFields Key;
         BoonFields Boon;
+        PullWalkFields Walk;
     };
 
     /// One state change, as the order stood after it.
@@ -451,7 +469,7 @@ namespace BotOrder
     /// \a own: such a bot is busy for the planner of \a own. Kick orders (interrupts, off the global cooldown), soak,
     /// walk-out, stand, spread and stack orders (where the bot stands, not what it casts), target orders (what the bot
     /// damages between its other actions), defensive orders (the bot's own defensive, off the global cooldown) and the
-    /// out-of-combat keystone and boon orders neither make a bot busy nor are blocked by this rule.
+    /// out-of-combat keystone, boon and pull-walk orders neither make a bot busy nor are blocked by this rule.
     bool BusyForOtherKind(Board const& board, ObjectGuid bot, OrderKind own);
 
     /// Whether a tactic stun order covers the kick of a cast on \a caster that must be fired by \a deadlineMs: a stun

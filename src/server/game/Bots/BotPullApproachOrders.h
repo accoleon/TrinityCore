@@ -19,36 +19,47 @@
 #define TRINITYCORE_BOT_PULL_APPROACH_ORDERS_H
 
 #include "BotDungeonMgr.h"
+#include "BotOrderBoard.h"
 #include "Define.h"
 #include "ObjectGuid.h"
-#include <vector>
 
+class BotInstanceController;
 class Creature;
+class InstanceMap;
 class Player;
 
-/// The controller's pull planning on a run with a pull route (`bot_dungeon_route_pull`): what a pull may wake besides its
-/// pack. The puller's approach to the pack a pull opens on keeps out of the aggro radius of every creature the pull does
-/// not take - a spawn off the route, a route spawn outside the committed pack (`BotPullApproach`): the puller walks round
-/// it by waypoints, and opens on the pack from the last one. A guide boon waits while a route creature stands by its spawn
-/// or on the straight walk to it: the route pulls it first, in route order (`BotBoonOrders`).
+/// The pull-walk lane of the instance's order board: the controller plans how the puller reaches the pull it committed to.
+/// The commit asks for the plan (`Ask`) and the puller holds until it is made. The plan is a list of legs: one to the head
+/// (the puller opens the pull there), or on a chained pull (`bot_dungeon_pull_chain`) one per creature the gather draws,
+/// in the gather's order (`BotPullApproach::GatherOrder`: route pull by route pull, nearest first). On a run with a pull
+/// route each leg's walk keeps out of the aggro radius of every creature the pull does not take (a spawn off the route, a
+/// route spawn outside the pull, a patrol where it stands and where it walks to next) by rim waypoints
+/// (`BotPullApproach::Plans`, each leg checked on the navmesh). The controller issues the current leg to the puller as a
+/// pull-walk order (`BotOrder::PullWalkFields`), checks its way while it is walked (a patrol moves) and plans it again
+/// from where the puller stands when something stands on it; a leg with no way round holds the puller until one opens or
+/// the leg's bound is spent. A guide boon waits while a route creature stands by its spawn or on the straight walk to it:
+/// the route pulls it first, in route order (`BotBoonOrders`, `RouteGuard`).
 class TC_GAME_API BotPullApproachOrders
 {
 public:
-    /// The pull of \a run just committed to its pack with \a head: plans the puller's approach. True when a way round is
-    /// set (the puller walks it before it opens on the pack, `Step`); false when the straight approach is clear, the run has
-    /// no route, or no way round exists (named in the `Group.pull.approach` row).
-    /// \a pack is the pack the pull commits to. A chained pull's gather (`BotDungeonMgr::ChainBegin`) waits for the way
-    /// round's end and starts from there.
-    static bool Begin(Player* tank, BotDungeonMgr::Run& run, Creature* head, std::vector<ObjectGuid> const& pack);
-    /// The puller's tick while a way round is set: walks to the next waypoint. True while the walk owns the puller; false
-    /// once it ends (the last waypoint reached, the pack or the puller in combat, the head gone, or its bound spent).
-    static bool Step(Player* tank, BotDungeonMgr::Run& run, uint32 now, bool movementOverridden);
-    /// Drops a way round in progress (a new pull, a wipe).
-    static void Clear(BotDungeonMgr::Run& run);
+    /// The puller's commit of a pull opening on \a head (not an engaged pick, not a ranged pull): asks the controller for
+    /// the walk plan. \a chainAllowed: no member is fighting, so a chained pull may be gathered.
+    static void Ask(BotDungeonMgr::Run& run, Creature* head, bool chainAllowed, uint32 now);
+    /// The controller's tick: every run of the instance.
+    static void Plan(BotInstanceController& controller, InstanceMap* map);
+    /// The puller's tick while the run has a walk plan: holds while the plan is asked, then carries out its open
+    /// pull-walk order. True while the plan owns the puller's movement.
+    static bool Execute(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, uint32 now, bool movementOverridden);
     /// The route creature not fighting the party that stands, within its aggro radius plus margin (at least the walk
-    /// clear's range), by the point
-    /// (\a x, \a y, \a z) or on the straight walk of \a puller to it; null when none.
+    /// clear's range), by the point (\a x, \a y, \a z) or on the straight walk of \a puller to it; null when none.
     static Creature* RouteGuard(Player* puller, BotDungeonMgr::Run& run, float x, float y, float z);
+
+private:
+    static uint32 FindChain(Player* tank, BotDungeonMgr::Run const& run, std::vector<uint64>& spawns);
+    static void MakePlan(Player* tank, BotDungeonMgr::Run& run, uint32 now);
+    static void Advance(BotOrder::Board& board, Player* tank, BotDungeonMgr::Run& run, uint32 now);
+    static void EndPlan(BotOrder::Board& board, Player* tank, BotDungeonMgr::Run& run, uint32 now, char const* why,
+        BotOrder::OrderState state, BotOrder::Reason reason, char const* chainReason);
 };
 
 #endif // TRINITYCORE_BOT_PULL_APPROACH_ORDERS_H

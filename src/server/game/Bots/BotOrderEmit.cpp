@@ -159,6 +159,11 @@ namespace BotOrder
                         .UInt("try", order.Boon.Try).UInt("lacking", order.Boon.Lacking)
                         .Real("spot_x", order.Boon.X).Real("spot_y", order.Boon.Y);
                     break;
+                case OrderKind::PullWalk:
+                    event.UInt("pull_n", order.Walk.PullN).UInt("leg", order.Walk.Leg).UInt("legs", order.Walk.Legs)
+                        .UInt("waypoints_n", order.Walk.Waypoints.size()).UInt("reached", order.Walk.Next)
+                        .Bool("open", order.Walk.Open).Bool("hold", order.Walk.Hold);
+                    break;
             }
             event.Emit();
         }
