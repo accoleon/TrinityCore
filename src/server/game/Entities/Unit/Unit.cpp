@@ -2582,6 +2582,20 @@ void Unit::AddExtraAttacks(uint32 count)
     extraAttacksTargets[targetGUID] += count;
 }
 
+// A cast with a cast time and a channel take dodge, parry and block away from the caster, except a spell flagged
+// SPELL_ATTR10_CAN_DODGE_PARRY_WHILE_CASTING (a cast) or SPELL_ATTR10_CAN_DODGE_PARRY_WHILE_CHANNELING (a channel).
+static bool CastPreventsDefense(Unit const* victim)
+{
+    if (Spell const* spell = victim->GetCurrentSpell(CURRENT_GENERIC_SPELL))
+        if (spell->getState() != SPELL_STATE_FINISHED && spell->getState() != SPELL_STATE_LAUNCHED && spell->GetCastTime()
+            && !spell->GetSpellInfo()->HasAttribute(SPELL_ATTR10_CAN_DODGE_PARRY_WHILE_CASTING))
+            return true;
+    if (Spell const* spell = victim->GetCurrentSpell(CURRENT_CHANNELED_SPELL))
+        if (spell->getState() != SPELL_STATE_FINISHED && !spell->GetSpellInfo()->HasAttribute(SPELL_ATTR10_CAN_DODGE_PARRY_WHILE_CHANNELING))
+            return true;
+    return false;
+}
+
 MeleeHitOutcome Unit::RollMeleeOutcomeAgainst(Unit const* victim, WeaponAttackType attType) const
 {
     if (victim->GetTypeId() == TYPEID_UNIT && victim->ToCreature()->IsEvadingAttacks())
@@ -2615,7 +2629,7 @@ MeleeHitOutcome Unit::RollMeleeOutcomeAgainst(Unit const* victim, WeaponAttackTy
     bool canDodge = victim->GetTypeId() != TYPEID_PLAYER || canParryOrBlock;
 
     // if victim is casting or cc'd it can't avoid attacks
-    if (victim->IsNonMeleeSpellCast(false, false, true) || victim->HasUnitState(UNIT_STATE_CONTROLLED))
+    if (CastPreventsDefense(victim) || victim->HasUnitState(UNIT_STATE_CONTROLLED))
     {
         canDodge = false;
         canParryOrBlock = false;
@@ -2850,7 +2864,7 @@ SpellMissInfo Unit::MeleeSpellHitResult(Unit* victim, SpellInfo const* spellInfo
     bool canBlock = !spellInfo->HasAttribute(SPELL_ATTR8_NO_ATTACK_BLOCK);
 
     // if victim is casting or cc'd it can't avoid attacks
-    if (victim->IsNonMeleeSpellCast(false, false, true) || victim->HasUnitState(UNIT_STATE_CONTROLLED))
+    if (CastPreventsDefense(victim) || victim->HasUnitState(UNIT_STATE_CONTROLLED))
     {
         canDodge = false;
         canParry = false;
