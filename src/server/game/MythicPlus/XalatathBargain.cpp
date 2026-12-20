@@ -206,33 +206,31 @@ protected:
         _wave = Wave();
         _wave.Fighter = fighter->GetGUID();
         _wave.FighterName = fighter->GetName();
-        _wave.Center = fighter->GetPosition();
+        for (uint32 i = 0; i < ASCENDANT_ORB_COUNT; ++i)
+        {
+            Position pos = fighter->GetPosition();
+            fighter->MovePositionToFirstCollision(pos, ASCENDANT_ORB_RADIUS, float(2 * M_PI) * i / ASCENDANT_ORB_COUNT);
+            _wave.Spots.push_back(pos);
+        }
         _wave.Left = ASCENDANT_ORB_COUNT;
         _wave.NextMs = GameTime::GetGameTimeMS();
         _wave.StartMs = _wave.NextMs;
         SummonDueOrbs(fighter);
     }
 
-    // The wave's orbs that are due: two a step, round the fighter where it stands now (where it stood at the cast when it
-    // is gone), each at its own place on the ring.
+    // The wave's orbs that are due: two a step, each on its spot of the ring laid round the fighter when the bargain's cast
+    // completed.
     void SummonDueOrbs(Player* fighter)
     {
         uint32 const now = GameTime::GetGameTimeMS();
         if (!_wave.Left || int32(now - _wave.NextMs) < 0)
             return;
-        if (fighter && fighter->IsInWorld() && fighter->GetMap() == _map)
-            _wave.Center = fighter->GetPosition();
         uint32 const castMs = GetCastTimeMs(SPELL_COSMIC_ASCENSION_CAST);
         for (uint32 n = 0; n < ASCENDANT_ORBS_PER_STEP && _wave.Left; ++n)
         {
             uint32 const i = ASCENDANT_ORB_COUNT - _wave.Left;
             --_wave.Left;
-            Position pos = _wave.Center;
-            if (fighter && fighter->IsInWorld() && fighter->GetMap() == _map)
-                fighter->MovePositionToFirstCollision(pos, ASCENDANT_ORB_RADIUS, float(2 * M_PI) * i / ASCENDANT_ORB_COUNT);
-            else
-                pos.RelocateOffset({ ASCENDANT_ORB_RADIUS * std::cos(float(2 * M_PI) * i / ASCENDANT_ORB_COUNT),
-                    ASCENDANT_ORB_RADIUS * std::sin(float(2 * M_PI) * i / ASCENDANT_ORB_COUNT), 0.0f });
+            Position const pos = _wave.Spots[i];
             Player* levelSource = fighter;
             if (!levelSource)
                 _map->DoOnPlayers([&levelSource](Player* player)
@@ -344,7 +342,7 @@ private:
     {
         ObjectGuid Fighter;
         std::string FighterName;
-        Position Center;
+        std::vector<Position> Spots;    // the ring round the fighter at the cast, one spot per orb
         uint32 Left = 0;
         uint32 NextMs = 0;
         uint32 StartMs = 0;
