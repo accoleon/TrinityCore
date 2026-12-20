@@ -1,0 +1,76 @@
+== keystone and boon timeline (s from the holder row; boon from the timer start)
+party a: holder 0.0, gathering 0.0, prep_buffs 0.4, prep_consumables 21.5, prep_ready 56.6, ready_check 56.8, ready 57.2, countdown 57.4, insert 62.5, member_at_insert 62.5, running 72.6
+  boon: pick 0.2, order_issued 38.8, order_accepted 38.8, use_form 39.5, use_used 40.3, order_fired 40.3, order_landed 44.3, order_cancelled 657.3
+party b: holder 0.0, gathering 0.0, prep_buffs 0.2, prep_consumables 14.5, prep_ready 44.6, ready_check 44.8, ready 45.3, countdown 45.5, insert 50.5, member_at_insert 50.5, running 60.6
+  boon: pick 0.2, order_issued 211.1, order_accepted 211.1, use_form 211.4, use_used 211.9, order_fired 211.9, order_landed 215.9
+== deaths (s from the timer start)
+  Tretrarreisb +85.5 killed by Spirit of Hunger 245855
+  Saedragliaxb +85.5 killed by Spirit of Hunger 245855
+  Tretrarreisb +294.3 killed by Earthwhisper Tender 241814
+  Saedragliaxb +498.0 killed by Keen-Eyed Striker 241816
+  Tretrarreisb +547.9 killed by Keen-Eyed Striker 241816
+  Tretrarreisb +670.2 killed by Spirit of Hunger 245855
+  Saedragliaxb +673.5 killed by Spirit of Hunger 245855
+  Viadokb +679.8 killed by Earthwhisper Tender 241814
+  Tuflashorb +682.2 killed by Spirit of Hunger 245855
+  Kukokarnb +688.2 killed by Earthwhisper Tender 241814
+  Tretrarreisb +777.3 killed by Spirit of Hunger 245855
+  Saedragliaxb +777.3 killed by Spirit of Hunger 245855
+  Tuflashorb +827.7 killed by Spirit of Hunger 245855
+  Kukokarnb +828.7 killed by Spirit of Hunger 245855
+  Viadokb +828.7 killed by Spirit of Hunger 245855
+== Spirit of Hunger pack (spawn 11000504) and its Starvation Effigies
+party a: engaged +63.0 s, Spirit of Hunger killed after 18.3 s
+  Effigies killed 1, lifetimes s [1.5] median 1.462
+  Insatiable Hunger applied 0 {}; ended {}; dispel casts {}
+  deaths []
+party b: engaged +74.1 s, Spirit of Hunger killed after 131.1 s
+  Effigies killed 6, lifetimes s [5.7, 6.4, 8.8, 13.0, 13.0, 16.3] median 10.903500000000001
+  Insatiable Hunger applied 23 {'Kukokarnb': 8, 'Tuflashorb': 8, 'Viadokb': 5, 'Tretrarreisb': 1, 'Saedragliaxb': 1}; ended {'dispel': 19}; dispel casts {('Kukokarnb', 77130, 'removed'): 10, ('Tuflashorb', 2782, 'removed'): 9}
+  deaths [('Tretrarreisb', 11.377), ('Saedragliaxb', 11.387)]
+== encounter 1 The Hoardmonger party a: pull +604.1 s after the timer, kill 26.0 s
+== rotation cast_verified per minute
+-- The Hoardmonger party a: 26.0 s
+  Kukokarna: 61295 9.2, 470411 6.9, 77472 6.9
+     tracked: 
+  Saedragliaxa: 193315 16.1, 2098 16.1, 185763 9.2, 315341 4.6, 13877 4.6, 13750 2.3, 1214909 2.3, 51690 2.3
+     tracked: Blade Flurry 4.6, Pistol Shot 9.2
+  Tretrarreisa: 281000 13.8, 7384 13.8, 12294 11.5, 845 4.6, 1269383 4.6, 107574 2.3, 167105 2.3, 446035 2.3
+     tracked: Mortal Strike 11.5
+  Tuflashora: 5221 27.7, 22568 9.2, 1822 6.9, 441591 6.9, 1079 4.6, 5217 2.3, 102543 2.3, 1243807 2.3
+     tracked: 
+  Viadoka: 100780 13.8, 121253 11.5, 115181 9.2, 205523 9.2, 119582 6.9, 1241059 4.6
+     tracked: Celestial Infusion 4.6
+-- Spirit of Hunger pack party a: 18.3 s
+  Kukokarna: 61295 9.8, 188443 6.5, 77472 6.5, 470411 3.3
+     tracked: 
+  Saedragliaxa: 185763 9.8, 13877 6.5, 193315 6.5, 315341 6.5, 271877 3.3, 441776 3.3, 2098 3.3
+     tracked: Blade Flurry 6.5, Pistol Shot 9.8
+  Tretrarreisa: 1269383 9.8, 845 9.8, 57755 6.5, 12294 6.5, 7384 6.5, 281000 3.3, 107574 3.3, 167105 3.3
+     tracked: Mortal Strike 6.5
+  Tuflashora: 106785 19.6, 1822 6.5, 285381 6.5, 441591 3.3, 1243807 3.3
+     tracked: 
+  Viadoka: 121253 13.1, 100780 13.1, 119582 9.8, 115181 9.8, 205523 6.5, 1241059 3.3, 119381 3.3, 132578 3.3
+     tracked: Celestial Infusion 3.3
+-- Spirit of Hunger pack party b: 131.1 s
+  Kukokarnb: 61295 8.2, 1064 6.0, 470411 4.1, 188443 4.1, 77472 3.2, 188196 2.7, 378081 0.9, 108271 0.5
+     tracked: Chain Heal 6.0
+  Saedragliaxb: 193315 2.7, 185763 1.8, 2098 1.8, 13877 1.4, 315341 0.9, 1214909 0.9, 271877 0.5, 5277 0.5
+     tracked: Blade Flurry 1.4, Pistol Shot 1.8
+  Tretrarreisb: 845 2.3, 281000 2.3, 12294 1.4, 107574 0.9, 167105 0.9, 446035 0.9, 7384 0.9, 260708 0.5
+     tracked: Mortal Strike 1.4
+  Tuflashorb: 5221 12.8, 106785 8.7, 1822 6.9, 441591 4.6, 22568 3.7, 1079 2.3, 285381 2.3, 5217 2.3
+     tracked: 
+  Viadokb: 100780 25.6, 205523 10.1, 121253 8.7, 115181 8.2, 119582 6.9, 1241059 1.8, 322109 0.5
+     tracked: Celestial Infusion 1.8
+== Blade Flurry copy / source before armor by label (x1.00 none, x1.20 Adrenaline Rush, x1.25 Flawless Form, x1.50 both; reference 0.360 / - / 0.477 / 0.522)
+  party a label x1.00: n 75 median 0.360
+  party a label x1.25: n 135 median 0.450
+  party a label x1.50: n 205 median 0.540
+  party b label x1.00: n 61 median 0.360
+  party b label x1.20: n 22 median 0.432
+  party b label x1.25: n 373 median 0.450
+  party b label x1.50: n 288 median 0.540
+== Counterstrike 383800 on landed Tiger Palms (reference 43/47 = 91 %)
+  Viadoka: 46/72 (64 %)
+  Viadokb: 126/201 (63 %)

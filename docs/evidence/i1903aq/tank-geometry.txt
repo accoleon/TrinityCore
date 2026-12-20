@@ -1,0 +1,10 @@
+== i1903aq run 3: Viadoka timer start to the Hoardmonger kill; Viadokb timer start to the first wipe
+guid 95 630 s: snapshots with an attacker in reach 10, with one behind 3 (30 %); attackers in reach 21, behind 3 (14 %)
+  melee hits landed (not dodged) 69; landed with dodge_pct >= 100: 16 {'behind=0 stale': 9, 'behind=0 fresh': 7}
+guid 100 689 s: snapshots with an attacker in reach 49, with one behind 3 (6 %); attackers in reach 86, behind 3 (3 %)
+  melee hits landed (not dodged) 102; landed with dodge_pct >= 100: 16 {'behind=0 stale': 14, 'behind=0 fresh': 2}
+== i1903ai run 3 (same windows: whole run)
+guid 95 whole run: snapshots with an attacker in reach 51, with one behind 27 (53 %); attackers in reach 245, behind 88 (36 %)
+  melee hits landed (not dodged) 217; landed with dodge_pct >= 100: 111 {'behind=0 stale': 27, 'behind=0 fresh': 30, 'behind>0 fresh': 54}
+guid 100 whole run: snapshots with an attacker in reach 33, with one behind 3 (9 %); attackers in reach 78, behind 3 (4 %)
+  melee hits landed (not dodged) 105; landed with dodge_pct >= 100: 59 {'behind=0 stale': 42, 'behind=0 fresh': 14, 'behind>0 fresh': 3}

@@ -1,0 +1,87 @@
+== B Spirit of Hunger pack 11000504 (walk_clear pull 2, before the incense): engaged to the last Effigy kill
+window 136.9 s
+damage taken by source ability (damage + absorbed, hits)
+  Spirit of Hunger 1238725 spell: 17.43M + 4.01M absorbed, 85 hits
+  Spirit of Hunger 0 melee: 0.19M + 2.78M absorbed, 42 hits
+  Viadokb 124255 periodic: 2.29M + 0.59M absorbed, 164 hits
+taken per member (M): {'Tretrarreisb': 1.45, 'Tuflashorb': 6.63, 'Kukokarnb': 5.61, 'Viadokb': 12.3, 'Saedragliaxb': 1.3}
+maximum health first -> lowest (s):
+  Tretrarreisb: 1.10M -> 1.00M at +11.6
+  Tuflashorb: 1.20M -> 0.93M at +117.2
+  Kukokarnb: 1.15M -> 0.89M at +60.9
+  Viadokb: 1.46M -> 1.03M at +93.5
+  Saedragliaxb: 1.05M -> 0.95M at +11.6
+healing done (effective M, overheal M): {'Viadokb': (3.83, 9.73), 'Tuflashorb': (3.4, 3.78), 'Saedragliaxb': (0.05, 0.14), 'Kukokarnb': (10.88, 7.52), 'Tretrarreisb': (0.15, 0.24)}
+Insatiable Hunger applied 23, ran out / not dispelled 0; dispel casts {('Kukokarnb', 77130, 'removed'): 10, ('Tuflashorb', 2782, 'removed'): 9}
+  death Tretrarreisb +11.6 by Spirit of Hunger ()
+  death Saedragliaxb +11.6 by Spirit of Hunger ()
+== A Spirit of Hunger pack 11000504 (route pull 3, after the incense)
+window 22.7 s
+damage taken by source ability (damage + absorbed, hits)
+  Spirit of Hunger 1238725 spell: 0.62M + 0.16M absorbed, 25 hits
+  Thornclaw Gatherer 0 melee: 0.09M + 0.07M absorbed, 5 hits
+  Viadoka 124255 periodic: 0.08M + 0.02M absorbed, 31 hits
+  Earthwhisper Tender 1241214 spell: 0.07M + 0.02M absorbed, 1 hits
+  Earthwhisper Tender 0 melee: 0.02M + 0.07M absorbed, 3 hits
+  Thornclaw Gatherer 1297699 spell: 0.03M + 0.00M absorbed, 1 hits
+  Spirit of Hunger 0 melee: 0.00M + 0.00M absorbed, 4 hits
+taken per member (M): {'Viadoka': 0.43, 'Tretrarreisa': 0.26, 'Tuflashora': 0.14, 'Kukokarna': 0.15, 'Saedragliaxa': 0.26}
+maximum health first -> lowest (s):
+  Viadoka: 1.33M -> 1.33M at +4.9
+  Tretrarreisa: 1.00M -> 1.00M at +2.3
+  Tuflashora: 1.09M -> 1.09M at +8.7
+  Kukokarna: 1.04M -> 1.04M at +8.7
+  Saedragliaxa: 0.95M -> 0.95M at +8.7
+healing done (effective M, overheal M): {'Viadoka': (0.06, 1.61), 'Kukokarna': (0.6, 1.53), 'Saedragliaxa': (0.02, 0.19), 'Tretrarreisa': (0.12, 0.1), 'Tuflashora': (0.11, 0.71)}
+Insatiable Hunger applied 0, ran out / not dispelled 0; dispel casts {}
+== B route pull 10 wipe: Curious Yearling pack of 14 (5 linked) + Spirit of Hunger 11000518 (not in the pack)
+window 38.4 s
+damage taken by source ability (damage + absorbed, hits)
+  Spirit of Hunger 0 melee: 4.64M + 1.89M absorbed, 8 hits
+  Spirit of Hunger 1238725 spell: 5.82M + 0.42M absorbed, 25 hits
+  Earthwhisper Tender 1241214 spell: 2.81M + 1.28M absorbed, 8 hits
+  Viadokb 124255 periodic: 1.66M + 0.22M absorbed, 45 hits
+  Thornclaw Gatherer 0 melee: 1.07M + 0.58M absorbed, 5 hits
+  Keen-Eyed Striker 1238439 periodic: 0.87M + 0.00M absorbed, 4 hits
+  Earthwhisper Tender 0 melee: 0.14M + 0.50M absorbed, 2 hits
+  Territorial Matriarch 0 melee: 0.31M + 0.31M absorbed, 3 hits
+  Thornclaw Gatherer 1297699 spell: 0.30M + 0.12M absorbed, 3 hits
+  Curious Yearling 0 melee: 0.09M + 0.12M absorbed, 8 hits
+taken per member (M): {'Viadokb': 9.9, 'Tuflashorb': 5.58, 'Tretrarreisb': 1.45, 'Kukokarnb': 3.88, 'Saedragliaxb': 2.32}
+maximum health first -> lowest (s):
+  Viadokb: 1.46M -> 1.03M at +27.5
+  Tuflashorb: 1.20M -> 0.93M at +19.6
+  Tretrarreisb: 1.10M -> 0.93M at +18.6
+  Kukokarnb: 1.15M -> 0.89M at +19.6
+  Saedragliaxb: 1.05M -> 0.96M at +19.6
+healing done (effective M, overheal M): {'Kukokarnb': (7.46, 1.22), 'Viadokb': (1.65, 0.18), 'Tuflashorb': (1.19, 0.11), 'Saedragliaxb': (0.13, 0.02), 'Tretrarreisb': (0.09, 0.08)}
+Insatiable Hunger applied 5, ran out / not dispelled 1; dispel casts {('Kukokarnb', 77130, 'removed'): 2, ('Tuflashorb', 2782, 'removed'): 2}
+  death Tretrarreisb +19.6 by Spirit of Hunger ()
+  death Saedragliaxb +22.9 by Spirit of Hunger ()
+  death Viadokb +29.2 by Earthwhisper Tender ()
+  death Tuflashorb +31.6 by Spirit of Hunger ()
+  death Kukokarnb +37.6 by Earthwhisper Tender ()
+== A pull 8, the same pack (+2)
+window 63.8 s
+damage taken by source ability (damage + absorbed, hits)
+  Viadoka 124255 periodic: 1.21M + 0.17M absorbed, 86 hits
+  Thornclaw Gatherer 0 melee: 0.27M + 0.96M absorbed, 25 hits
+  Territorial Matriarch 0 melee: 0.21M + 0.73M absorbed, 11 hits
+  Spirit of Hunger 1238725 spell: 0.48M + 0.33M absorbed, 25 hits
+  Earthwhisper Tender 0 melee: 0.20M + 0.57M absorbed, 14 hits
+  Earthwhisper Tender 1241214 spell: 0.16M + 0.51M absorbed, 8 hits
+  Curious Yearling 0 melee: 0.10M + 0.37M absorbed, 17 hits
+  Spirit of Hunger 0 melee: 0.22M + 0.13M absorbed, 4 hits
+  Thornclaw Gatherer 1297699 spell: 0.06M + 0.07M absorbed, 4 hits
+  Thornclaw Gatherer 1297701 periodic: 0.12M + 0.00M absorbed, 2 hits
+  Keen-Eyed Striker 1238439 periodic: 0.11M + 0.00M absorbed, 4 hits
+  Thornclaw Gatherer 1297701 spell: 0.00M + 0.00M absorbed, 2 hits
+taken per member (M): {'Tuflashora': 1.15, 'Viadoka': 4.69, 'Tretrarreisa': 0.31, 'Kukokarna': 0.62, 'Saedragliaxa': 0.21}
+maximum health first -> lowest (s):
+  Tuflashora: 0.95M -> 0.95M at +0.6
+  Viadoka: 1.33M -> 1.13M at +55.6
+  Tretrarreisa: 1.00M -> 1.00M at +16.6
+  Kukokarna: 1.04M -> 0.80M at +27.4
+  Saedragliaxa: 0.95M -> 0.74M at +25.6
+healing done (effective M, overheal M): {'Kukokarna': (1.98, 2.61), 'Viadoka': (0.92, 2.49), 'Tuflashora': (0.3, 1.82), 'Saedragliaxa': (0.0, 0.66), 'Tretrarreisa': (0.15, 0.58)}
+Insatiable Hunger applied 11, ran out / not dispelled 0; dispel casts {('Tuflashora', 2782, 'removed'): 4, ('Kukokarna', 77130, 'removed'): 4}

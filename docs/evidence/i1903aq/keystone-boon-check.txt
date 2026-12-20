@@ -1,0 +1,17 @@
+PASS  1  log  1 >= 1  Bot 'Viadoka' keystone: party preparation buffs -> consumabl
+PASS  2  log  1 >= 1  Bot 'Viadoka' keystone: party preparation consumables -> rea
+PASS  3  log  1 >= 1  Bot 'Viadoka' keystone: the party is gathered at the Font of
+PASS  4  log  1 >= 1  Bot 'Viadoka' keystone: all 5 members ready, countdown 5 s
+PASS  5  log  1 >= 1  Bot 'Kukokarna' keystone: inserts keystone
+PASS  6  log  5 >= 5  Bot '(Viadoka|Kukokarna|Tuflashora|Tretrarreisa|Saedragliaxa
+PASS  7  log  0 == 0  Bot '(Viadoka|Kukokarna|Tuflashora|Tretrarreisa|Saedragliaxa
+PASS  8  log  2 >= 1  Tuflashora burns Warding Incense 257419 .*Warding Incense 12
+PASS  9  log  1 >= 1  Bot 'Viadokb' keystone: party preparation buffs -> consumabl
+PASS  10  log  1 >= 1  Bot 'Viadokb' keystone: party preparation consumables -> rea
+PASS  11  log  1 >= 1  Bot 'Viadokb' keystone: the party is gathered at the Font of
+PASS  12  log  1 >= 1  Bot 'Viadokb' keystone: all 5 members ready, countdown 5 s
+PASS  13  log  1 >= 1  Bot 'Kukokarnb' keystone: inserts keystone
+PASS  14  log  5 >= 5  Bot '(Viadokb|Kukokarnb|Tuflashorb|Tretrarreisb|Saedragliaxb
+PASS  15  log  0 == 0  Bot '(Viadokb|Kukokarnb|Tuflashorb|Tretrarreisb|Saedragliaxb
+PASS  16  log  1 >= 1  Tuflashorb burns Warding Incense 257419 .*Warding Incense 12
+check: 16 passed, 0 failed
