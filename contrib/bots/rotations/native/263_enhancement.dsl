@@ -13,9 +13,7 @@ out_of_melee_rotation 0
 # on the map, none while a member is exhausted), so one cast serves the raid. Out of a boss fight it is held while a boss
 # of the instance is left (`boss_reserve`).
 include _kits/lust.dsl 2825 80000000
-include _kits/lust_keystone.dsl 2825 30000000
 include _kits/lust.dsl 32182 80000000
-include _kits/lust_keystone.dsl 32182 30000000
 
 include _shared/recovery.dsl
 include _shared/trinkets.dsl

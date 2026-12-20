@@ -303,7 +303,8 @@ namespace BotDefensivePlan
 }
 
 /// The lust lane of the instance's order board: the raid's Bloodlust (or Heroism, Time Warp, Fury of the Aspects) cast by
-/// one member at the pull plan's moment (`BotPullPlan`, its `Lust` entry).
+/// one member at the pull plan's moment (`BotPullPlan`, its `Lust` entry), or, on the trash of a running Mythic Keystone,
+/// at the moment a creature of `Bot.Controller.KeystoneLustHealth` maximum health joins the party's pull.
 ///
 /// One order per party and pull, to the member the plan's entry names, fired at the pull plus the entry's moment and by its
 /// window's end. The member acknowledges it (or refuses: dead, stunned, silenced, the spell unknown or not back by the
@@ -363,9 +364,22 @@ namespace BotLustPlan
         uint32 KeepMs = 120000;         // a closed record stays this long
     };
 
+    /// A party's trash pull in a running Mythic Keystone: from its first member in combat to the last out of it.
+    struct KeystonePull
+    {
+        uint32 PullMs = 0;              // the first member in combat
+        uint32 QualifiedMs = 0;         // from the pull, when a creature of the lust health threshold joined it
+        ObjectGuid Victim;              // that creature (the order's reach is measured to it)
+        uint32 VictimEntry = 0;
+        ObjectGuid Bot;                 // the member that casts the lust
+        std::string BotName;
+        uint32 Spell = 0;
+    };
+
     struct State
     {
         std::vector<std::pair<ObjectGuid, uint32>> OwnRecorded;     // bot-state: owner State - (party, pull) whose lust has a record
+        std::map<ObjectGuid, KeystonePull> KeystonePulls;           // bot-state: owner BotRotationMgr::PlanLustOrders - per party, its keystone trash pull
     };
 
     class Lane

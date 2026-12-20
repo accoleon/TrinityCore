@@ -18,9 +18,7 @@ when knows(191634) and ready(191634) and not is_moving and not has_aura(191634) 
 # on the map, none while a member is exhausted), so one cast serves the raid. Out of a boss fight it is held while a boss
 # of the instance is left (`boss_reserve`).
 include _kits/lust.dsl 2825 80000000
-include _kits/lust_keystone.dsl 2825 30000000
 include _kits/lust.dsl 32182 80000000
-include _kits/lust_keystone.dsl 32182 30000000
 
 include _shared/recovery.dsl
 include _shared/trinkets.dsl

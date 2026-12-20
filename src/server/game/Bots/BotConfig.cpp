@@ -142,6 +142,7 @@ namespace
         c.Controller.Chat.RepeatMs = sConfigMgr->GetIntDefault("Bot.Controller.Chat.RepeatMs", 10000);
         c.Controller.Chat.WindowMs = sConfigMgr->GetIntDefault("Bot.Controller.Chat.WindowMs", 2000);
         c.Controller.DefensiveOrders = sConfigMgr->GetBoolDefault("Bot.Controller.DefensiveOrders", true);
+        c.Controller.KeystoneLustHealth = sConfigMgr->GetIntDefault("Bot.Controller.KeystoneLustHealth", 30000000);
         c.CorpseRecovery.Enabled = sConfigMgr->GetBoolDefault("Bot.CorpseRecovery.Enabled", true);
         c.CorpseRecovery.GroupRezWaitMs = sConfigMgr->GetIntDefault("Bot.CorpseRecovery.GroupRezWaitMs", 90000);
         c.CorpseRecovery.InDungeons = sConfigMgr->GetBoolDefault("Bot.CorpseRecovery.InDungeons", true);

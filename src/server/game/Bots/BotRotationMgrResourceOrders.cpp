@@ -41,8 +41,12 @@
 #include "SpellInfo.h"
 #include "SpellMgr.h"
 #include "Timer.h"
+#include "ChallengeModeRun.h"
+#include "Creature.h"
+#include "CombatManager.h"
 #include "BotRotationMgrInternal.h"
 #include <algorithm>
+#include <set>
 
 using namespace BotRotationDetail;
 
@@ -609,9 +613,153 @@ void BotRotationMgr::PlanLustOrders(BotInstanceController& controller, Map* map)
     BotLustPlan::Snapshot snapshot;
     snapshot.NowMs = getMSTime();
 
+    // The members with a lust spell, and the raid haste aura on the engaged party: its caster and the members carrying it.
+    auto const readParty = [&](BotLustPlan::Party& party, Group* group, bool engaged)
+    {
+        for (Player* const member : MembersOn(group, map))
+        {
+            for (uint32 const spell : BOT_LUST_AURAS)
+            {
+                if (spell != 264667 && member->HasSpell(spell))
+                {
+                    ++party.Candidates;
+                    break;
+                }
+            }
+            if (!engaged)
+                continue;
+            for (uint32 const spell : BOT_LUST_AURAS)
+                if (Aura const* const aura = member->GetAura(spell))
+                {
+                    ++party.Buffed;
+                    if (!party.Spent)
+                    {
+                        party.Spent = true;
+                        party.SpentBy = aura->GetCasterGUID();
+                        party.SpentSpell = spell;
+                        Unit const* const caster = aura->GetCaster();
+                        Player const* const owner = caster ? caster->GetCharmerOrOwnerPlayerOrPlayerItself() : nullptr;
+                        if (owner)
+                        {
+                            party.SpentBy = owner->GetGUID();
+                            party.SpentByName = owner->GetName();
+                        }
+                    }
+                    break;
+                }
+        }
+    };
+
+    // The trash of a running Mythic Keystone: a party out of a boss pull lusts once a creature of at least
+    // Bot.Controller.KeystoneLustHealth maximum health is in its pull, by the member with a lust spell ready, the pull plan's
+    // moment after that creature joined. No member may be sated.
+    std::map<ObjectGuid, BotLustPlan::KeystonePull>& pulls = controller.ResourceBoard().Lust.KeystonePulls;
+    std::set<ObjectGuid> trashParties;
+    InstanceMap const* const instance = map->ToInstanceMap();
+    ChallengeModeRun const* const challenge = instance ? instance->GetChallengeModeRun() : nullptr;
+    uint32 const threshold = sBotConfig->Controller.KeystoneLustHealth;
+    if (challenge && challenge->GetState() == ChallengeModeRunState::Running && threshold)
+    {
+        std::set<ObjectGuid> groups;
+        for (MapReference const& reference : map->GetPlayers())
+            if (Player const* const player = reference.GetSource())
+                if (Group const* const group = player->GetGroup())
+                    groups.insert(group->GetGUID());
+        for (ObjectGuid const& groupGuid : groups)
+        {
+            auto const planned = controller.PullPlanBoard().Parties.find(groupGuid);
+            if (planned != controller.PullPlanBoard().Parties.end() && planned->second.Has && planned->second.Engaged)
+            {
+                pulls.erase(groupGuid);
+                continue;
+            }
+            Group* const group = sGroupMgr->GetGroupByGUID(groupGuid);
+            if (!group)
+                continue;
+            std::vector<Player*> const members = MembersOn(group, map);
+            bool const engaged = std::any_of(members.begin(), members.end(), [](Player const* member) { return member->IsAlive() && member->IsInCombat(); });
+            if (!engaged)
+            {
+                pulls.erase(groupGuid);
+                continue;
+            }
+            auto [it, fresh] = pulls.try_emplace(groupGuid);
+            BotLustPlan::KeystonePull& pull = it->second;
+            if (fresh)
+                pull.PullMs = snapshot.NowMs;
+            if (pull.Victim.IsEmpty())
+            {
+                Creature const* victim = nullptr;
+                for (Player* const member : members)
+                    for (auto const& [guid, reference] : member->GetCombatManager().GetPvECombatRefs())
+                    {
+                        Unit* const other = reference->GetOther(member);
+                        Creature const* const creature = other ? other->ToCreature() : nullptr;
+                        if (!creature || !creature->IsAlive() || creature->IsDungeonBoss() || creature->isWorldBoss()
+                            || creature->GetMaxHealth() < threshold)
+                            continue;
+                        if (!victim || creature->GetMaxHealth() > victim->GetMaxHealth())
+                            victim = creature;
+                    }
+                bool const sated = std::any_of(members.begin(), members.end(), [](Player const* member) { return member->IsAlive() && IsSated(member); });
+                if (victim && !sated)
+                {
+                    Player const* caster = nullptr;
+                    uint32 casterSpell = 0;
+                    for (Player const* const member : members)
+                    {
+                        if (!member->IsAlive() || (caster && member->GetGUID() > caster->GetGUID()))
+                            continue;
+                        for (uint32 const spell : BOT_LUST_AURAS)
+                        {
+                            SpellInfo const* const info = spell != 264667 && member->HasSpell(spell) ? sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE) : nullptr;
+                            if (info && member->GetSpellHistory()->IsReady(info))
+                            {
+                                caster = member;
+                                casterSpell = spell;
+                                break;
+                            }
+                        }
+                    }
+                    if (caster)
+                    {
+                        pull.Victim = victim->GetGUID();
+                        pull.VictimEntry = victim->GetEntry();
+                        pull.QualifiedMs = snapshot.NowMs - pull.PullMs;
+                        pull.Bot = caster->GetGUID();
+                        pull.BotName = caster->GetName();
+                        pull.Spell = casterSpell;
+                        BotEvent("Combat", "controller", "keystone_lust").Bot(caster).By("framework").UInt("party", groupGuid.GetCounter()).UInt("spell", casterSpell).UInt("victim_entry", pull.VictimEntry)
+                            .UInt("victim_max_hp", victim->GetMaxHealth()).UInt("from_pull_ms", pull.QualifiedMs).Emit();
+                    }
+                }
+            }
+            BotLustPlan::Party party;
+            party.Guid = groupGuid;
+            party.Boss = pull.Victim;
+            party.BossEntry = pull.VictimEntry;
+            party.Engaged = true;
+            party.PullMs = pull.PullMs;
+            if (!pull.Bot.IsEmpty())
+            {
+                party.EntryId = 1;
+                party.EntryAtMs = pull.QualifiedMs + BotPullPlan::LustMomentMs;
+                party.EntryEndMs = party.EntryAtMs + BotPullPlan::LustWindowMs;
+                party.Bot = pull.Bot;
+                party.BotName = pull.BotName;
+                party.Spell = pull.Spell;
+            }
+            readParty(party, group, true);
+            trashParties.insert(groupGuid);
+            snapshot.Parties.push_back(std::move(party));
+        }
+    }
+    else
+        pulls.clear();
+
     for (auto const& [partyGuid, plan] : controller.PullPlanBoard().Parties)
     {
-        if (!plan.Has)
+        if (!plan.Has || trashParties.count(partyGuid))
             continue;
         BotLustPlan::Party party;
         party.Guid = partyGuid;
@@ -631,38 +779,7 @@ void BotRotationMgr::PlanLustOrders(BotInstanceController& controller, Map* map)
                 party.Spell = entry.BotSpell;
             }
         if (Group* const group = sGroupMgr->GetGroupByGUID(partyGuid))
-            for (Player* const member : MembersOn(group, map))
-            {
-                for (uint32 const spell : BOT_LUST_AURAS)
-                {
-                    if (spell != 264667 && member->HasSpell(spell))
-                    {
-                        ++party.Candidates;
-                        break;
-                    }
-                }
-                if (!plan.Engaged)
-                    continue;
-                for (uint32 const spell : BOT_LUST_AURAS)
-                    if (Aura const* const aura = member->GetAura(spell))
-                    {
-                        ++party.Buffed;
-                        if (!party.Spent)
-                        {
-                            party.Spent = true;
-                            party.SpentBy = aura->GetCasterGUID();
-                            party.SpentSpell = spell;
-                            Unit const* const caster = aura->GetCaster();
-                            Player const* const owner = caster ? caster->GetCharmerOrOwnerPlayerOrPlayerItself() : nullptr;
-                            if (owner)
-                            {
-                                party.SpentBy = owner->GetGUID();
-                                party.SpentByName = owner->GetName();
-                            }
-                        }
-                        break;
-                    }
-            }
+            readParty(party, group, plan.Engaged);
         snapshot.Parties.push_back(std::move(party));
     }
 
