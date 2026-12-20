@@ -1,5 +1,69 @@
 # i1903d: Den of Nalorakk Mythic Keystone pull route from raider.io 26582959 (item 1903)
 
+## Round 2 (rebased onto bots da2c14a9b78; check run_id 6, suffixes e/f, instances 3 and 4)
+
+Changes: the route rows moved into the generated encounter guides file
+(`sql/updates/characters/master/2026_12_18_02_characters_bot_encounter_guides_generated.sql`, edited in place; the
+`--encounters` compile emits `bot_dungeon_route_pull`, a table that holds only guide rows; the guide-steps file
+2026_11_28_04 cannot hold it: `wow-sql-migration check` blocks its re-apply, which reverts 2026_11_29_01's
+`bot_dungeon_gate` and 2026_12_17_01's `bot_dungeon_pull_chain`). The round 1 file 2026_12_19_01 is gone.
+Proposals on root main: `compile_dungeon_guide.route.diff`, `test_dungeon_guide.route.diff` (route parse, refusals,
+rows, the guide-steps compile emits none, the Den file's 27 pulls / 114 spawns; 105 pass, `pytest-dungeon-guide.txt`),
+`den-of-nalorakk.guide.route.diff` (the whole proposed file: `den-of-nalorakk.route.guide`).
+
+1. Gate use target (`BotDungeonMgr::GateEval`, `BotDungeonRoute::ApproachCost`/`PickApproach`): a new use is the one
+   whose straight walk from the puller reaches the aggro radius (`AggroRadius` + 5 yd) of the fewest idle hostiles (an
+   off-route one counts 2, a route one 1), the nearest among equals; `Group.gate.pick` row (`gate-picks.txt`). Catch2
+   6 cases / 34 assertions (`catch2-route.txt`), the suite 280 cases (`catch2-all.txt`).
+2. Neighbours joining a route pull: (b), our linking is wider than retail's. Every "no committed pack" joiner of round 1's
+   pulls 6, 13, 17, 19 is in a `creature_formations` group (groupAI 3) with a route spawn or within 12 yd of one
+   (`Creature::CallAssistance`, CreatureFamilyAssistanceRadius 10 plus reaches): four drafted formations of item 1274's
+   stretch spawns (2026_11_29_04, wowhead-sighting clusters: leaders 12195003, 12195008, 12195031, 12195041) mix route
+   and off-route spawns, and no reference unit pairs to any joiner (the reference did not fight them). The route now
+   carries them (`route_lines.py`: formation members and hostile spawns within 12 yd, transitively; `formations-2825.tsv`)
+   and leaves out round 1's route pull 12 (37 forces) to stay near 106% (773 forces, 27 pulls, 114 spawns).
+3. Result (`check.txt`, `offroute-e.txt`, `offroute-f.txt`):
+
+| | party e (instance 3) | party f (instance 4) | reference |
+|---|---|---|---|
+| The Hoardmonger pull (s after the timer start) | 670.4 | 686.3 | 270.0 |
+| Sentinel of Winter pull | 1397.7 | 1307.4 | 918.8 |
+| Nalorakk pull | 1852.3 | 1640.6 | 1422.9 |
+| end (full clear) | 1950.6 (over 1920 by 30.6) | 1788.2 (timed) | 1638.1 |
+| Enemy Forces at Hoardmonger / Sentinel / Nalorakk pull | 340 / 844 / 970 (133.1%) | 326 / 830 / 956 (131.1%) | 181 / 543 / 703 (96.4%) |
+| kills | 153 | 154 | 132 |
+| route spawns killed | 111 of 114 (left 11000644, 11000642; Loa Speaker Nanea 12190001 ends Gravely Wounded, not killed, so no kill row) | 111 of 114 (same) | |
+| off-route kills (forces) | 32 (235) | 32 (221) | |
+| pulls by picker | route 27, engaged 14, walk_clear 2 | route 23, engaged 15, walk_clear 2 | |
+
+Round 1 -> round 2: Hoardmonger pull 763/775 -> 670/686 s, Sentinel 1769/1691 -> 1398/1307 s, end 2212/2167 ->
+1951/1788 s; forces 145.4/130.5% -> 133.1/131.1%; the formation joiners of pulls 17 and 19 (round 1: 27/31 "no
+committed pack" kills) are gone. Pass criteria: forces 100-110% - fail (133.1%, 131.1%); timed - fail (party e 30.6 s
+over; party f timed).
+
+Off-route attribution (both parties alike):
+- Before The Hoardmonger, 136 / 122 forces: Spirits of Hunger 11000518 and 11000565 (25 each) die in the route pull 10
+  fight at 256-292 s: route pull 10 is gathered as chain 21 (`bot_dungeon_pull_chain`, item 1777's 19-spawn chain from
+  LGJvDXd9Y24gfBR7#4), and the tank's gather walk across (4120-4255, -5065..-5160) wakes them (17-21 yd off the chain's
+  route spawns). Gate-driven `engaged` pulls: Spirit of Hunger 11000593 beside Salmon Pool 11000498 (cost 2), Gatherers
+  11000553/558 and Tender 11000566 beside Barrel 11000479 (cost 6), Striker 11000540, Matriarchs 11000519/532 and
+  Yearlings on the walk to Barrel 11000480 (264 yd, cost 8-10) and to Salmon Pool 11000492 (cost 16). Of the 8 gathering
+  uses only 11000478, 11000458, 11000453 are clear of off-route packs; 11000469/11000492 (west Salmon Pools) stand beside
+  round 1's route pull 12, which round 2 dropped - the reference killed that pack and used those pools. The first use
+  (Berry Bush 11000478) is given up `stalled` at 169/200 s: the gate opens at the timer start and its 120 s stall clock
+  runs while the route pulls hold the puller.
+- After The Hoardmonger, 99 forces each: Terra Rumblers 12195039/053-055 and Striker 12195040 (14-48 yd from route
+  pulls 18-19), Frostfangs 12195062-064, Glacial Revenants 12195067-070/075, Terra Rumblers 12195066/074 (14-47 yd from
+  route pulls 20-22) join the route fights or the walks between them: the walk past an off-route spawn does not keep out
+  of its aggro radius (`RouteWalksPast` only keeps it out of the picks).
+
+Wipe and regroup stalls: party e, Heart of Rage: route pull 26 (Grizzled Warbringers, 1580-1636 s) was given up and
+Loa Speaker Nanea 12190001 engaged at once (`engaged` pull, no rest between); 3 dead at 1650 s (`Group.wipe.detected`,
+`encounter` false), regroup from 535 yd until 1729 s (79 s). Less those 79 s party e ends about 1871 s. Party f: no wipe. Not
+fixed (the Nanea trial is new on bots; the cause needs its fight log).
+
+## Round 1
+
 Base: bots c392d82170c (item 1901's walk-in landed). Check staging: `docs/evidence/i1902a/den-key2.stage --suffix c` and
 `--suffix d` (two parties at once, fresh instances 3 and 4, telemetry run_id 3). Run_id 2 (suffixes a/b) was stopped
 after its first pulls: the route picker never opened (the bound-kill test read `run.Walk.GuideOrder`, the done-boss
@@ -90,3 +154,19 @@ Pass criteria: forces 100-110% at the last boss - fail (145.4%, 130.5%); timer -
 - Volatile Totem 272074: Loa Speaker Nanea 244889 casts Volatile Totem 1309924 (retail 9 summons, three volleys of 3 in her
   fight); `npc_den_of_nalorakk_loa_speaker_nanea` holds no combat ability, so none spawn.
 - Source: `wcl_summons.py` (Warcraft Logs Summons events of the reference fight).
+
+## Next
+
+- Forces: the route alone is 773 + the Berry Bush Strikers 14 = 108%, so the 100-110% band leaves about 15 forces for
+  off-route kills; both parties killed 221-235. The three sources, by size:
+  1. Walks past off-route spawns enter their aggro radius (99 forces after The Hoardmonger, the Spirits of Hunger
+     11000518/11000565 before it): the route walk needs to keep out of a walked-past spawn's `AggroRadius` (the walk
+     planner and the chain gather walk), or the route must carry them (then drop other packs).
+  2. Gate uses beside off-route packs: restore round 1's route pull 12 (west Salmon Pools 11000469/11000492 stand
+     beside it; the reference killed it) and count a route spawn 0 in `ApproachCost` (a use beside a route pack is then
+     free, as retail players take it); drop instead a pack no use and no walk needs. The gate's stall clock must not run
+     while route pulls hold the puller (Berry Bush 11000478 given up at 169/200 s).
+  3. Chain 21 (item 1777, 19 spawns from LGJvDXd9Y24gfBR7#4) drives route pull 10's gather across the whole west area.
+- Timer: party f timed (1788.2 s); party e lost 79 s to a wipe on Loa Speaker Nanea engaged right after route pull 26.
+- Read first: `check.txt`, `offroute-e.txt`, `offroute-f.txt`, `gate-picks.txt`, `route-lines.txt`, `formations-2825.tsv`;
+  raw window in `RAW-WINDOWS.md`.
