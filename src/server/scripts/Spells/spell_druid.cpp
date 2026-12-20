@@ -2241,14 +2241,13 @@ class spell_dru_rip_and_tear : public SpellScript
         int32 const period = tear->GetEffect(EFFECT_0).ApplyAuraPeriod;
         int32 const tearTicks = period > 0 ? std::max(tear->GetMaxDuration() / period, 1) : 1;
 
-        // Rip's tick before the caster's damage modifiers: its attack power coefficient (the aura amount holds no base points);
-        // Tear's own ticks take the caster's modifiers that apply to it
-        SpellEffectValue const ripTick = rip->GetAmount() + rip->GetSpellEffectInfo().BonusCoefficientFromAP * caster->GetTotalAttackPowerValue(BASE_ATTACK);
+        // Rip's tick with the caster's damage done bonuses (the aura amount holds no attack power share); Tear deals it as is
+        SpellEffectValue const ripTick = rip->GetEstimatedAmount().value_or(rip->GetAmount());
         SpellEffectValue total = CalculatePct(ripTick * rip->GetTotalTicks(), talent->GetAmount());
         if (AuraEffect const* old = target->GetAuraEffect(FeralTalents::Tear, EFFECT_0, caster->GetGUID()))
             total += old->GetAmount() * old->GetRemainingTicks();
 
-        TC_LOG_DEBUG("spells.druid", "Rip and Tear: {} Rip on {} ({:.0f} base x {} ticks): Tear {:.0f} per tick over {} ticks",
+        TC_LOG_DEBUG("spells.druid", "Rip and Tear: {} Rip on {} ({:.0f} per tick x {} ticks): Tear {:.0f} per tick over {} ticks",
             caster->GetName(), target->GetName(), ripTick, rip->GetTotalTicks(), total / tearTicks, tearTicks);
         caster->CastSpell(target, FeralTalents::Tear, CastSpellExtraArgsInit{
             .TriggerFlags = TRIGGERED_FULL_MASK,
@@ -2260,6 +2259,23 @@ class spell_dru_rip_and_tear : public SpellScript
     void Register() override
     {
         AfterHit += SpellHitFn(spell_dru_rip_and_tear::HandleAfterHit);
+    }
+};
+
+// 391356 - Tear
+// the tick is the amount Rip and Tear set, already carrying the caster's damage done bonuses
+class spell_dru_tear : public AuraScript
+{
+    void CalcTick(AuraEffect const* aurEff, Unit* /*victim*/, int32& damage, int32& flatMod, float& pctMod) const
+    {
+        damage = aurEff->GetAmountAsInt();
+        flatMod = 0;
+        pctMod = 1.0f;
+    }
+
+    void Register() override
+    {
+        DoEffectCalcDamageAndHealing += AuraEffectCalcDamageFn(spell_dru_tear::CalcTick, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE);
     }
 };
 
@@ -6720,6 +6736,7 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_tigers_tenacity);
     RegisterSpellScript(spell_dru_tigers_tenacity_finisher);
     RegisterSpellScript(spell_dru_rip_and_tear);
+    RegisterSpellScript(spell_dru_tear);
     RegisterSpellScript(spell_dru_frantic_frenzy);
     RegisterSpellScript(spell_dru_tooltip_bleed_copy);
     RegisterSpellAndAuraScriptPair(spell_dru_feral_frenzy, spell_dru_feral_frenzy_aura);
