@@ -50,11 +50,12 @@ constexpr uint32 BARGAIN_INTERVAL_MS = 60 * IN_MILLISECONDS;
 
 // Ascendant: 10 orbs around the party (retail fact), two at a time one second apart (the retail logs' Cosmic Ascension
 // begincasts of a wave: offsets 0, 0, 1, 1, 2, 2, 3, 3, 4, 4 s). The ring radius and the Unstable Power absorb (the orb's
-// scaled max health: the spell's DB2 base points are 1) are not published.
+// scaled max health: the spell's DB2 base points are 1) are not published; one Incapacitating Roar (10 yd round the druid)
+// removes a whole wave's Unstable Power in the retail log, so the ring lies inside 10 yd of the party.
 constexpr uint32 ASCENDANT_ORB_COUNT = 10;
 constexpr uint32 ASCENDANT_ORBS_PER_STEP = 2;
 constexpr uint32 ASCENDANT_STEP_MS = 1000;
-constexpr float  ASCENDANT_ORB_RADIUS = 10.0f;
+constexpr float  ASCENDANT_ORB_RADIUS = 7.0f;
 constexpr double ASCENDANT_SHIELD_PCT_OF_HEALTH = 100.0;
 // a cast that neither finished nor failed (a cast that could not start) resolves this long after its DB2 cast time
 constexpr uint32 ASCENDANT_CAST_GRACE_MS = 1000;
