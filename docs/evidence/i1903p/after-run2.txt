@@ -1,0 +1,34 @@
+run 2  ref +24 -> +2: level ratio 6.52
+creature                  n_o  ours raw  n_r   ref raw DamageMod ref gap our gap
+Curious Yearling           68     66488   71     65938      0.99     1.2     2.0
+Earthwhisper Tender        35    133504   44    132579      0.99     2.0     2.0
+Keen-Eyed Striker          48    137910   61    132190      0.96     2.0     2.0
+Loa Speaker Nanea          12    118512    3    219190      1.85     0.0     3.0
+Nalorakk                   14    286944    7    355309      1.24    10.4     7.5
+Spirit of Hunger           32    204449   15    229558      1.12     2.0     3.0
+Territorial Matriarch      71    186605  133    220578      1.18     2.0     2.0
+Thornclaw Gatherer        117    131671  286    131856      1.00     0.4     2.0
+family median: trash 1.00  boss 1.18
+
+  entry creature                 DamageModifier  source
+ 241808 Territorial Matriarch              1.18  own
+ 241809 Curious Yearling                   0.99  own
+ 241812 The Hoardmonger                    2.36  family b
+ 241813 Thornclaw Gatherer                 1.00  own
+ 241814 Earthwhisper Tender                0.99  own
+ 241816 Keen-Eyed Striker                  0.96  own
+ 241869 Avatar of Determination            0.59  family b
+ 241872 Frigid Mauler                      1.00  family t
+ 241874 Frostfang                          1.00  family t
+ 241876 Glacial Revenant                   1.00  family t
+ 241911 Terra Rumbler                      1.00  family t
+ 244100 Sentinel of Winter                 0.59  family b
+ 244889 Loa Speaker Nanea                  1.00  family t
+ 245139 Stormbound Mystic                  1.00  family t
+ 245143 Ruthless Totemcaller               1.00  family t
+ 245145 Bonded Beasttamer                  1.00  family t
+ 245146 Grizzled Warbringer                1.00  family t
+ 245190 Loyal Saberfang                    1.00  family t
+ 245752 Keen-Eyed Striker                  0.96  own
+ 245855 Spirit of Hunger                   1.12  own
+ 246404 Nalorakk                           1.24  own
