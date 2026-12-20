@@ -217,6 +217,9 @@ bool BotPullApproachOrders::Step(Player* tank, Run& run, uint32 now, bool moveme
     if (run.Pull.Approach.empty())
         return false;
     Creature* const head = ObjectAccessor::GetCreature(*tank, run.Pull.ApproachHead);
+    // The caller's tick time can be older than the plan's own clock (the commit plans and steps in one tick).
+    if (int32(now - run.Pull.ApproachSinceMs) < 0)
+        now = run.Pull.ApproachSinceMs;
     char const* end = nullptr;
     if (!head || !head->IsAlive())
         end = "head_gone";
