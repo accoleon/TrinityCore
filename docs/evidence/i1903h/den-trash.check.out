@@ -1,0 +1,11 @@
+PASS  2  log  43 >= 4  SMART_ACTION_CAST:: Creature-0-1-2825-0-241813-.* casts spel
+PASS  3  log  41 >= 4  SMART_ACTION_CAST:: Creature-0-1-2825-0-241813-.* casts spel
+PASS  4  log  3 >= 2  Loa Speaker Nanea .* engaged, trial abilities scheduled
+PASS  5  log  6 >= 4  Earthquake patch under
+PASS  6  log  3 >= 2  Loa Speaker Nanea .* beaten: Gravely Wounded 1
+PASS  7  log  3 >= 2  Nalorakk's trial state 3
+PASS  8  log  2 >= 2  SMART_ACTION_CAST:: Creature-0-1-2825-0-245143-.* casts spel
+PASS  9  log  2 >= 1  SMART_ACTION_CAST:: Creature-0-1-2825-0-248666-.* casts spel
+FAIL  10  log  0 >= 1  SMART_ACTION_CAST:: Creature-0-1-2825-0-245145-.* casts spel
+FAIL  11  log  0 >= 1  Glacial Tomb .* summoned on
+check: 8 passed, 2 failed

@@ -61,22 +61,31 @@ Retail: 13 hits in one 97 s trial (6 casts, 12 patches): 1.1 per patch. Ratio af
 
 | creature | ability | retail | ours (i1903h) | ratio |
 |---|---|---|---|---|
-| Thornclaw Gatherer 241813 | Rotten Supplies 1297699 first | 7.3-13.5 s after the pack's first event (pack 1: 28.7-34.3 s, engage 20.8-27.0 s) | 6, 9, 11, 12, 12, 13 s after the first damage | 0.9-1.0 |
-| | Rotten Supplies interval (per Gatherer) | 17.0-18.2 s (packs of 6 and 4 cycle together: 17.4, 17.0, 17.0, 18.2 / 17.7, 18.2, 17.0) | 17, 17, 18, 18, 18, 21, 23, 23 s; longer gaps 32, 52, 186 s (no cast logged) | 1.0-1.3 |
-| | Rotten Supplies hits per Gatherer-second | 106 hits / 20 Gatherers x median 90 s: 1 per 17 s | 19 hits / 6 Gatherers, 598 s alive: 1 per 31 s | 0.55 |
-| | target | other 84%, tank 16% | other 68%, tank 32% (6 of 19) | - |
-| | Rotten Ground 1297701 ticks | 20 ticks / 106 puddles (0.19), 173 applications | 25 ticks / 19 puddles (1.3); hazard seen (`Combat.avoid.hazard source=Rotten Ground` 271) | 7 |
+| Thornclaw Gatherer 241813 | Rotten Supplies 1297699 first | 7.3-13.5 s after the pack's first event (pack 1: 28.7-34.3 s, first events 20.8-27.0 s) | 6-13 s after the copy's first damage on it (28 Gatherers, D and E) | 0.9-1.0 |
+| | Rotten Supplies interval (per Gatherer) | 17.0-18.2 s (packs of 6 and 4 cycle together: 17.4, 17.0, 17.0, 18.2 / 17.7, 18.2, 17.0) | 17-19 s (24 intervals; one 209 s gap across copy D's wipe) | 1.0 |
+| | Rotten Supplies hits | 106 hits, 20 Gatherers (median life 90 s), 1 target per hit | 53 hits, 28 Gatherers (life 4-63 s at +10), 1 target per hit | - |
+| | target | other 84%, tank 16% | other 77%, tank 23% (12 of 53) | - |
+| | Rotten Ground 1297701 ticks per puddle | 20 ticks / 106 puddles: 0.19 (173 applications) | 34 ticks / 51 puddles (51 `casts spell 1297700`): 0.67; the hazard is seen (`Combat.avoid.hazard source=Rotten Ground` x1154) | 3.5 |
 | Loa Speaker Nanea 244889 | Earthquake 1247367 ticks | 1.1 per patch | 0.67 per patch | 0.6 |
 | Ruthless Totemcaller 245143 | Magma Totem 1246820 | every ~15.8 s from 0 s | 2 casts (B, C), 2 totems, Searing Magma 1246821 2 casts | - |
 | Bonded Beasttamer 245145 | Reposition 1266207 | first 0.0/26.6/41.3 s | not reached (dies before 20 s on Mythic 0) | - |
-| Avatar of Determination 241869 | Glacial Tomb 1241463 | first 680 s | see `## Next` | - |
+| Avatar of Determination 241869 | Glacial Tomb 1241463 | first 680 s | not reached: copy E was at Sentinel of Winter's step (18 pulls), D at The Hoardmonger's, when the run was cut | - |
 
 ## Next
+
+- Glacial Tomb 1241463 and Bonded Beasttamer Reposition 1266207 are still unmeasured: Reposition's first cast is 20-33 s
+  and the Beasttamer dies by 16 s on Mythic 0 (copies B, C); a +10 key run reaching the Totemcaller pack and the
+  Avatars of Determination (spawns 12195065/12195086) measures both.
 
 - Rotten Ground ticks per puddle are 7x retail: the puddle lands 1 s after Rotten Supplies (missile) under the hit player,
   who takes its first tick before the hazard scan moves it. A `bot_hazard_spell_area` row (or a pending-impact note on the
   1297699 missile) would move the target before it lands.
-- Gatherer gaps of 32-186 s with no `SMART_ACTION_CAST` line: unexplained; read the Gatherer's state (evade / out of
-  combat between pulls with the timer reset) in the keystone copies.
+- Copy D wiped (10 deaths) and released at the entrance; four Gatherers (spawn 11000562 and its pack, guid ...0053/55/4F/51)
+  stayed engaged out of reach (`Combat.target.unreachable` path_type 4, 119 yd) and their SmartAI retried Rotten Supplies
+  every update on a target out of line of sight (`result 71` SPELL_FAILED_LINE_OF_SIGHT x43459 in Server.log). The
+  SmartAI cast retry is the core's for every CAST row; the engaged-out-of-reach Gatherers after a wipe are the run's
+  wipe recovery, not this change.
+- Creature GUID counters collide across instance copies (`Creature-0-1-2825-0-241813-0000000053` exists in D and E):
+  any per-creature telemetry query groups by the victim's copy as well as the GUID.
 - Melee bots next to a patch edge re-issue a small hazard step every 0.3-0.5 s without moving (copy A Saedragliaxa:
   76 `Combat.avoid.hazard what=ground` in 29 s at 5.7 yd from the centre, `keeps_posture` 1); they take no tick there.
