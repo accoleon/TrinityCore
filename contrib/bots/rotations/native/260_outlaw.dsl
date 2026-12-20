@@ -20,10 +20,10 @@ include _kits/kick.dsl 1766 6
 include _kits/defend_deadly.dsl 31224 58
 include _kits/defend_deadly.dsl 5277 21
 include _kits/defend_hp.dsl 5277 21 35
-# step 2: 8679 Wound Poison
-include _kits/buff.dsl 8679 23
-# step 3: 315584 Instant Poison
+# Lethal poison: Instant Poison 315584 (the reference Outlaw's: 315585 strikes 103/min on The Hoardmonger, Rq8vjW6TXLaMwYPA#1);
+# Wound Poison only when Instant Poison is not known. One lethal poison is up at a time (poison_class_up).
 include _kits/buff.dsl 315584 10
+include _kits/buff.dsl 8679 23
 # step 4: 381637 Atrophic Poison
 include _kits/buff.dsl 381637 10
 # step 5: 5761 Numbing Poison

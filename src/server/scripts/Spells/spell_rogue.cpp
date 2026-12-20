@@ -1005,6 +1005,18 @@ static int32 ConsumeSupercharge(Unit* caster)
     return bonus;
 }
 
+// Gravedigger 1265862: a Dispatch or Coup de Grace that spent at least EFFECT_0 combo points strikes its target with Scoundrel
+// Strike 1265918.
+static void TriggerScoundrelStrike(Unit* caster, Unit* target, int32 spentComboPoints, Spell const* triggeringSpell)
+{
+    AuraEffect const* gravedigger = caster->GetAuraEffect(1265862, EFFECT_0);
+    if (!gravedigger || !target || !target->IsAlive() || spentComboPoints < gravedigger->GetAmount())
+        return;
+    caster->CastSpell(target, 1265918, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(triggeringSpell));
+    TC_LOG_DEBUG("spells.rogue", "Gravedigger 1265862: {} finisher {} at {} combo points -> Scoundrel Strike on {}", caster->GetName(),
+        triggeringSpell ? triggeringSpell->GetSpellInfo()->Id : 0, spentComboPoints, target->GetName());
+}
+
 // 79096 - Restless Blades
 class spell_rog_restless_blades : public AuraScript
 {
@@ -1714,6 +1726,7 @@ class spell_rog_finisher_combo_point_damage : public SpellScript
         }
         else if (GetSpellInfo()->Id == Dispatch)
         {
+            TriggerScoundrelStrike(caster, GetHitUnit(), _maxComboPoints ? caster->GetMaxPower(POWER_COMBO_POINTS) : spent, GetSpell());
             if (AuraEffect const* gravedigger = caster->GetAuraEffect(GravediggerTalent, EFFECT_0))
             {
                 if (roll_chance(gravedigger->GetAmount() * spent))
@@ -2147,6 +2160,7 @@ class spell_rog_coup_de_grace : public SpellScript
             comboPoints = caster->GetPower(POWER_COMBO_POINTS);
             caster->ModifyPower(POWER_COMBO_POINTS, -comboPoints);
         }
+        TriggerScoundrelStrike(caster, target, comboPoints, GetSpell());
         if (AuraEffect const* bonus = caster->GetAuraEffect(CoupDeGraceTalent, EFFECT_2))
             comboPoints += bonus->GetAmount();
         comboPoints += ConsumeSupercharge(caster);

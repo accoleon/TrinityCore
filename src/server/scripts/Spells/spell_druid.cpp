@@ -1335,6 +1335,7 @@ class spell_dru_ravage : public AuraScript
             .TriggerFlags = TRIGGERED_FULL_MASK,
             .TriggeringAura = aurEff
         });
+        TC_LOG_DEBUG("spells.druid", "Ravage 441583: {} auto attack -> Ravage 441585", GetTarget()->GetName());
     }
 
     void Register() override
@@ -1403,10 +1404,17 @@ class spell_dru_primal_wrath : public SpellScript
     }
 };
 
+// Incarnation: Avatar of Ashamane 102543 "grants all of your known Berserk effects": a druid in it is in Berserk 106951
+// for every Berserk check, though the Berserk aura itself is not applied.
+static bool IsInCatBerserk(Unit const* druid)
+{
+    return druid->HasAura(SPELL_DRUID_BERSERK_CAT) || druid->HasAura(SPELL_DRUID_INCARNATION_KING_OF_THE_JUNGLE);
+}
+
 // Overflowing Power 405189 (Berserk 106951): the combo points a druid in Berserk generates past the cap are stored as its stacks
 static void StoreOverflowingPower(Unit* druid, int32 gained)
 {
-    if (gained <= 0 || !druid->HasAura(SPELL_DRUID_BERSERK_CAT))
+    if (gained <= 0 || !IsInCatBerserk(druid))
         return;
 
     int32 const over = druid->GetPower(POWER_COMBO_POINTS) + gained - druid->GetMaxPower(POWER_COMBO_POINTS);
@@ -1495,8 +1503,12 @@ class spell_dru_berserk_combo_generator : public SpellScript
             return;
 
         if (!GetSpell()->IsTriggered())
+        {
             if (AuraEffect const* berserk = GetCaster()->GetAuraEffect(SPELL_DRUID_BERSERK_CAT, EFFECT_1))
                 SetEffectValue(GetEffectValue() + berserk->GetAmount());
+            else if (GetCaster()->HasAura(SPELL_DRUID_INCARNATION_KING_OF_THE_JUNGLE))
+                SetEffectValue(GetEffectValue() + sSpellMgr->AssertSpellInfo(SPELL_DRUID_BERSERK_CAT, DIFFICULTY_NONE)->GetEffect(EFFECT_1).CalcValue(GetCaster()));
+        }
 
         StoreOverflowingPower(GetCaster(), int32(GetEffectValue()));
     }
@@ -1595,7 +1607,8 @@ class spell_dru_finisher_chance_per_combo_point : public AuraScript
 };
 
 // 441835 - Claw Rampage (Druid of the Claw)
-// during Berserk 106951, Shred, Swipe and Brutal Slash have effect 0 percent chance to make the next Ferocious Bite Ravage
+// during Berserk 106951 (or Incarnation 102543), Shred, Swipe and Brutal Slash have effect 0 percent chance to make the next
+// Ferocious Bite Ravage
 class spell_dru_claw_rampage : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -1606,7 +1619,7 @@ class spell_dru_claw_rampage : public AuraScript
     bool CheckProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo) const
     {
         SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
-        if (!spellInfo || !GetTarget()->HasAura(SPELL_DRUID_BERSERK_CAT))
+        if (!spellInfo || !IsInCatBerserk(GetTarget()))
             return false;
 
         switch (spellInfo->Id)
@@ -1620,12 +1633,14 @@ class spell_dru_claw_rampage : public AuraScript
         }
     }
 
-    void HandleProc(AuraEffect* aurEff, ProcEventInfo& /*eventInfo*/) const
+    void HandleProc(AuraEffect* aurEff, ProcEventInfo& eventInfo) const
     {
         GetTarget()->CastSpell(GetTarget(), SPELL_DRUID_RAVAGE_FEROCIOUS_BITE_OVERRIDE, CastSpellExtraArgsInit{
             .TriggerFlags = TRIGGERED_FULL_MASK,
             .TriggeringAura = aurEff
         });
+        TC_LOG_DEBUG("spells.druid", "Claw Rampage 441835: {} {} -> Ravage 441585", GetTarget()->GetName(),
+            eventInfo.GetSpellInfo() ? eventInfo.GetSpellInfo()->Id : 0);
     }
 
     void Register() override

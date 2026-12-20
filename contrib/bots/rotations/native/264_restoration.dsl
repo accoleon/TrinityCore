@@ -100,6 +100,11 @@ when knows(8004) and ready(8004) and target_projected_hp_pct <= 59 -> cast 8004 
 # all times; the raid finder reference player YrXcwT3CxzbGtPQg#1 casts it 5 times in 156 s at 5-6 allies a pulse).
 when knows(444995) and ready(444995) and in_combat and group_members >= 10 and self_mana_pct >= 15 and ally_cluster_count(11, 40) >= 5 -> cast_at 444995 at ally_cluster(11, 40)
 when knows(444995) and ready(444995) and in_combat and group_members >= 10 and self_mana_pct >= 15 and group_tank -> cast_at 444995 at group_tank
+# Surging Totem in a party (under 10 members): on cooldown at the tank in combat, whether or not anyone is hurt. Its Healing
+# Rain heals the melee stack and, with Acid Rain 378443, strikes the enemies in it: the reference Restoration
+# (Rq8vjW6TXLaMwYPA#1, +24) casts it 8 times in the 236 s Hoardmonger fight (every 25-34 s) and its Acid Rain 378597 is half
+# of that player's damage there (32 hits/min).
+when knows(444995) and ready(444995) and in_combat and group_members < 10 and self_mana_pct >= 15 and group_tank -> cast_at 444995 at group_tank
 # Healing Rain on the most hurt member with 3+ at 90 percent or less (a shaman without Surging Totem), Healing Stream Totem
 # and Surging Totem once two members are hurt, Chain Heal from 3 members at 90 percent.
 when knows(73920) and ready(73920) and in_combat and self_mana_pct >= 20 and not is_moving and count(party_members, hp_pct <= 90) >= 3 -> cast_at 73920 at lowest_friend
