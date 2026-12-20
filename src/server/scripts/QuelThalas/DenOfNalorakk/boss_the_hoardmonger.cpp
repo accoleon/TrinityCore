@@ -69,12 +69,13 @@ enum HoardmongerMisc
 // Health percentages at which Resourceful Measures is cast (DB2 spell 1309912 points 90/70/40).
 static constexpr std::array<float, 3> MeasuresHealthPct = { 90.0f, 70.0f, 40.0f };
 
-// Cadence is not sniffed past the opening timers: each of the two casts repeats every 30 s, the length of one energy cycle
-// (0 -> 100 energy in 30 s, Spoiled Supplies at 100).
+// Cadence from the Mythic+ Warcraft Logs fights (docs/reference/den-of-nalorakk-behavior.md): the bellow, the slam and
+// Spoiled Supplies each repeat every 40 s (median 40.1 s), the length of one energy cycle (0 -> 100 energy in 40 s,
+// Spoiled Supplies at 100); the bellow's cast starts at 6.5 s, the slam's at 17.9 s.
 static constexpr Milliseconds BellowOpening = 6s;
-static constexpr Milliseconds SlamOpening = 16s;
-static constexpr Milliseconds AbilityRepeat = 30s;
-static constexpr Milliseconds EnergyStep = 300ms;
+static constexpr Milliseconds SlamOpening = 18s;
+static constexpr Milliseconds AbilityRepeat = 40s;
+static constexpr Milliseconds EnergyStep = 400ms;
 
 // 241812 - The Hoardmonger
 struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
@@ -259,12 +260,16 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
             AttackStart(victim);
     }
 
-    // On Normal the newest pile replaces the previous empowerment.
+    // On Normal the newest pile replaces the previous empowerment; on Mythic and Mythic Keystone (Resourceful Measures'
+    // text, $?DIFF8|?DIFF23) every empowerment gathered is kept.
     void ApplyEmpowerment()
     {
-        me->RemoveAurasDueToSpell(SPELL_OVERFLOWING_SUPPLIES);
-        _bellowSpell = SPELL_RAVENOUS_BELLOW;
-        _slamSpell = SPELL_EARTHSHATTER_SLAM;
+        if (!me->GetMap()->IsMythic() && !me->GetMap()->IsMythicPlus())
+        {
+            me->RemoveAurasDueToSpell(SPELL_OVERFLOWING_SUPPLIES);
+            _bellowSpell = SPELL_RAVENOUS_BELLOW;
+            _slamSpell = SPELL_EARTHSHATTER_SLAM;
+        }
 
         switch (_lastPileEntry)
         {
