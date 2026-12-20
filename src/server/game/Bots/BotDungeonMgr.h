@@ -1253,6 +1253,7 @@ private:
             std::map<ObjectGuid, uint8> Call;           // bot-state: owner Run; each dead member's last call
             std::map<ObjectGuid, bool> Released;        // bot-state: owner Run; the members that released and run back
             std::map<ObjectGuid, bool> Holds;           // bot-state: owner Run; the members a run-back or regroup order moves
+            std::map<ObjectGuid, std::array<float, 3>> DeathAt;   // bot-state: owner Run; where each member died
             uint32 Recoveries = 0;
             uint32 RunBackArrived = 0;
         };

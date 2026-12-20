@@ -40,10 +40,9 @@ namespace
     using BotRecoveryRules::DeathCall;
     using Run = BotInstanceController::Run;
 
-    // The cleared route: a point every ROUTE_STEP_YD of the leader's walk; a move of more than ROUTE_JUMP_YD between two
-    // controller ticks is a teleport, not walked ground; at most ROUTE_CAP points (a whole dungeon at the step).
+    // The cleared route: a point every ROUTE_STEP_YD of the leader's walk, at most ROUTE_CAP points (a whole dungeon at
+    // the step).
     constexpr float ROUTE_STEP_YD = 6.0f;
-    constexpr float ROUTE_JUMP_YD = 40.0f;
     constexpr std::size_t ROUTE_CAP = 4000;
     // A wipe re-forms this much walked route before the wiped pull.
     constexpr float WIPE_SAFE_BACK_YD = 30.0f;
@@ -255,12 +254,13 @@ bool BotRecoveryOrders::PlanRun(BotInstanceController& controller, InstanceMap* 
     Player* const voice = !living.empty() ? living.front() : members.front();
     Player* const tank = ObjectAccessor::GetPlayer(map, run.Tank);
 
-    // The cleared route: the entrance first, then the tank's walk while it is alive and not running back itself.
+    // The cleared route: the entrance first, then the tank's walk while it is alive and has not died in the current
+    // recovery (its release and run-back are no new ground).
     if (rec.Route.empty() && run.EntranceMap == run.MapId)
         rec.Route.push_back({ run.EntranceX, run.EntranceY, run.EntranceZ });
-    if (tank && tank->IsAlive() && !rec.Released.count(tank->GetGUID()))
+    if (tank && tank->IsAlive() && !rec.DeadSinceMs.count(tank->GetGUID()))
         BotRecoveryRules::RouteAppend(rec.Route, tank->GetPositionX(), tank->GetPositionY(), tank->GetPositionZ(),
-            ROUTE_STEP_YD, ROUTE_JUMP_YD, ROUTE_CAP);
+            ROUTE_STEP_YD, ROUTE_CAP);
 
     if (UpdateWipeLatch(run, voice, now))
         return false;
@@ -293,36 +293,36 @@ bool BotRecoveryOrders::PlanRun(BotInstanceController& controller, InstanceMap* 
         RecoveryRow("point", voice, run).Str("why", "wipe").Real("x", rec.X).Real("y", rec.Y).Real("z", rec.Z)
             .UInt("route_goal", rec.RouteGoal).UInt("route_points", uint32(rec.Route.size())).Emit();
     }
-    // A member's death re-forms on the living party once its fight is over: the tank, else the living member
-    // furthest along the route.
+    // A member's death re-forms at its corpse once the fight is over: the carrier raises it there, and a member that
+    // released runs back to it. With no corpse seen (a member raised in the fight) the party re-forms on its tank.
+    for (Player* const corpse : dead)
+        if (!rec.DeathAt.count(corpse->GetGUID()))
+            rec.DeathAt[corpse->GetGUID()] = { corpse->GetPositionX(), corpse->GetPositionY(), corpse->GetPositionZ() };
     if (!rec.HasPoint && !living.empty() && !partyInCombat)
     {
-        // A member that died in this recovery stands where it was raised or released, not where the party is.
-        auto const stayed = [&rec](Player* member) { return !rec.DeadSinceMs.count(member->GetGUID()); };
-        Player* anchor = tank && tank->IsAlive() && stayed(tank) ? tank : nullptr;
-        std::size_t best = 0;
-        if (!anchor)
-            for (Player* const member : living)
-            {
-                if (!stayed(member))
-                    continue;
-                std::size_t const at = BotRecoveryRules::NearestIndex(rec.Route, member->GetPositionX(), member->GetPositionY(), member->GetPositionZ());
-                if (!anchor || at > best)
-                {
-                    anchor = member;
-                    best = at;
-                }
-            }
-        if (anchor)
+        Player* anchor = nullptr;
+        char const* why = "corpse";
+        if (!rec.DeathAt.empty())
         {
-            rec.HasPoint = true;
+            std::array<float, 3> const& at = rec.DeathAt.begin()->second;
+            rec.X = at[0];
+            rec.Y = at[1];
+            rec.Z = at[2];
+            anchor = ObjectAccessor::GetPlayer(map, rec.DeathAt.begin()->first);
+        }
+        else
+        {
+            why = "tank";
+            anchor = tank && tank->IsAlive() ? tank : living.front();
             rec.X = anchor->GetPositionX();
             rec.Y = anchor->GetPositionY();
             rec.Z = anchor->GetPositionZ();
-            rec.RouteGoal = uint32(BotRecoveryRules::NearestIndex(rec.Route, rec.X, rec.Y, rec.Z));
-            RecoveryRow("point", anchor, run).Str("why", "party").Str("anchor", anchor->GetName()).Real("x", rec.X).Real("y", rec.Y)
-                .Real("z", rec.Z).UInt("route_goal", rec.RouteGoal).UInt("route_points", uint32(rec.Route.size())).Emit();
         }
+        rec.HasPoint = true;
+        rec.RouteGoal = uint32(BotRecoveryRules::NearestIndex(rec.Route, rec.X, rec.Y, rec.Z));
+        RecoveryRow("point", anchor ? anchor : voice, run).Str("why", why).Str("anchor", anchor ? anchor->GetName() : std::string())
+            .Real("x", rec.X).Real("y", rec.Y).Real("z", rec.Z).UInt("route_goal", rec.RouteGoal)
+            .UInt("route_points", uint32(rec.Route.size())).Emit();
     }
 
     // The dead: each corpse's call.

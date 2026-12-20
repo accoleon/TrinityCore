@@ -96,17 +96,12 @@ namespace BotRecoveryRules
         return std::sqrt(dx * dx + dy * dy + dz * dz);
     }
 
-    /// Extends the cleared route with the leader's position when it stands at least \a stepYd from the route's last point.
-    /// A position more than \a jumpYd from that point is a teleport (a release to the entrance, a link crossing): it is
-    /// not walked ground between the two, so the route is not extended across it. Returns true when the point was added.
-    inline bool RouteAppend(std::vector<Point>& route, float x, float y, float z, float stepYd, float jumpYd, std::size_t cap)
+    /// Extends the cleared route with the leader's position when it stands at least \a stepYd from the route's last point,
+    /// up to \a cap points. Returns true when the point was added.
+    inline bool RouteAppend(std::vector<Point>& route, float x, float y, float z, float stepYd, std::size_t cap)
     {
-        if (!route.empty())
-        {
-            float const d = Dist(route.back(), x, y, z);
-            if (d < stepYd || d > jumpYd)
-                return false;
-        }
+        if (!route.empty() && Dist(route.back(), x, y, z) < stepYd)
+            return false;
         if (route.size() >= cap)
             return false;
         route.push_back({ x, y, z });

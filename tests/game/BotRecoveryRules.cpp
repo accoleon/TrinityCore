@@ -73,18 +73,18 @@ TEST_CASE("BotRecoveryRules: a trash death waits for the carrier, bounded", "[bo
     REQUIRE(DecideDeath(view) == DeathCall::Release);
 }
 
-TEST_CASE("BotRecoveryRules: the cleared route is walked ground only", "[bots][recovery]")
+TEST_CASE("BotRecoveryRules: the cleared route keeps a point every step", "[bots][recovery]")
 {
     std::vector<Point> route;
-    REQUIRE(RouteAppend(route, 0, 0, 0, 8.0f, 60.0f, 4));
-    REQUIRE_FALSE(RouteAppend(route, 5, 0, 0, 8.0f, 60.0f, 4));   // under the step
-    REQUIRE(RouteAppend(route, 10, 0, 0, 8.0f, 60.0f, 4));
-    REQUIRE_FALSE(RouteAppend(route, 300, 0, 0, 8.0f, 60.0f, 4)); // a teleport, not a walk
-    REQUIRE(RouteAppend(route, 20, 0, 0, 8.0f, 60.0f, 4));
-    REQUIRE(RouteAppend(route, 30, 0, 0, 8.0f, 60.0f, 4));
-    REQUIRE_FALSE(RouteAppend(route, 40, 0, 0, 8.0f, 60.0f, 4));  // the cap
+    REQUIRE(RouteAppend(route, 0, 0, 0, 8.0f, 4));
+    REQUIRE_FALSE(RouteAppend(route, 5, 0, 0, 8.0f, 4));   // under the step
+    REQUIRE(RouteAppend(route, 10, 0, 0, 8.0f, 4));
+    // A link crossing or a fast walk between two ticks is still the route walked.
+    REQUIRE(RouteAppend(route, 60, 0, 0, 8.0f, 4));
+    REQUIRE(RouteAppend(route, 70, 0, 0, 8.0f, 4));
+    REQUIRE_FALSE(RouteAppend(route, 80, 0, 0, 8.0f, 4));  // the cap
     REQUIRE(route.size() == 4);
-    REQUIRE(NearestIndex(route, 21, 1, 0) == 2);
+    REQUIRE(NearestIndex(route, 59, 1, 0) == 2);
     REQUIRE(NearestIndex({}, 0, 0, 0) == 0);
 }
 
