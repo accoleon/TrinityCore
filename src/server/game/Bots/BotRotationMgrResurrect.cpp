@@ -217,6 +217,11 @@ uint32 BotRotationMgr::ResurrectSpellOf(Player* player)
     return spells.OutOfCombat ? spells.OutOfCombat : spells.BattleRes;
 }
 
+uint32 BotRotationMgr::BattleResSpellOf(Player* player)
+{
+    return player ? GetResurrectSpells(player).BattleRes : 0;
+}
+
 bool BotRotationMgr::TryResurrectPartyMember(Player* bot, bool inCombat)
 {
     if (!sBotConfig->Resurrect.Enabled)

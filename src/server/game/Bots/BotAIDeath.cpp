@@ -16,6 +16,8 @@
  */
 
 #include "BotAIInternal.h"
+#include "BotRecoveryOrders.h"
+#include "BotRecoveryRules.h"
 
 namespace
 {
@@ -342,29 +344,27 @@ bool BotAI::HandleDungeonDeath(uint32 now)
             .UInt("hold_ms", _dungeonDeathHoldMs).Emit();
     }
 
-    // Third release condition, and the only one re-read every
-    // tick: while the run is wiping, the cascade is taking the party to the
-    // entrance anyway, so a corpse must not sit out the rest of its own
-    // hold first - neither the 90 s a carrier had bought it nor the release stall.
-    // A corpse that dies *during* an existing wipe takes this at its first tick
-    // already: `UpdateAI` gives a downed bot its run's tick before the
-    // corpse-recovery gate, so the latch is on before the decision above reads it.
-    if (!_dungeonDeathWipeMs && sBotDungeonMgr->IsWipeRecovery(me))
+    // The run's call, re-read every tick (`BotRecoveryOrders`, the controller's recovery lane): a wait for a battle
+    // resurrection or a resurrection holds the corpse for as long as the call stands (the controller bounds it); a release
+    // stands the corpse up at the entrance after its own jitter, whatever was left of the hold above. A corpse no run
+    // decides keeps the hold above.
+    if (std::optional<uint8> const call = BotRecoveryOrders::DeathCallOf(me))
     {
-        _dungeonDeathWipeMs = now ? now : 1;
-
-        // Whichever release comes first: a wipe that latches at the very end of a
-        // hold must not push the corpse's release back past that hold.
-        uint32 const elapsedMs = _dungeonDeathWipeMs - _dungeonDeathSinceMs;
-        uint32 const leftMs = _dungeonDeathHoldMs > elapsedMs ? _dungeonDeathHoldMs - elapsedMs : 0;
-        _dungeonDeathWipeHoldMs = std::min(leftMs, DungeonReleaseJitter(me));
+        if (*call != uint8(BotRecoveryRules::DeathCall::Release))
         {
+            _dungeonDeathWipeMs = 0;
+            return true;
+        }
+        if (!_dungeonDeathWipeMs)
+        {
+            _dungeonDeathWipeMs = now ? now : 1;
+            uint32 const elapsedMs = _dungeonDeathWipeMs - _dungeonDeathSinceMs;
+            _dungeonDeathWipeHoldMs = DungeonReleaseJitter(me);
             auto const ctx = sBotQuestMgr->GetCombatContext(me);
             BotEvent("Combat", "death", "held").Bot(me).Span(ctx.Attempt, ctx.Trip)
-                .Str("rule", "WipeRecovery").Str("reason", "the run this corpse is in is wiping: the cascade goes to the entrance anyway")
+                .Str("rule", "RecoveryRelease").Str("reason", "the run's recovery releases this corpse: it runs back from the entrance")
                 .UInt("held_ms", elapsedMs).UInt("hold_ms", _dungeonDeathWipeHoldMs).UInt("own_hold_ms", _dungeonDeathHoldMs).Emit();
         }
-
     }
 
     uint32 const sinceMs = _dungeonDeathWipeMs ? _dungeonDeathWipeMs : _dungeonDeathSinceMs;

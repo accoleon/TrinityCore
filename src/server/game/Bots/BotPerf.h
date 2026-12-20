@@ -134,7 +134,7 @@ namespace BotPerf
         DungeonGuide,           // BotDungeonMgr::ResolveGuide + SeedGuideFromBosses + ApplyStagedGuideStart
         DungeonCross,           // BotDungeonMgr::UpdateTankless + UpdateCross
         DungeonStallProbe,      // BotDungeonMgr::UpdateStallProbe
-        DungeonWipe,            // BotDungeonMgr::UpdateWipe (and UpdateWipeDowned for a dead member)
+        DungeonWipe,            // BotRecoveryOrders::Execute (a member's run-back or regroup)
         DungeonCompletion,      // BotDungeonMgr::UpdateCompletion
         DungeonPack,            // BotDungeonMgr::UpdatePack (the kill book scan, credit and loot, the pack's liveness)
         DungeonCreditKillBook,  // BotDungeonMgr::CreditKillBook

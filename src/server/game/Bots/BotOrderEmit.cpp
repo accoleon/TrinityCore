@@ -164,6 +164,12 @@ namespace BotOrder
                         .UInt("waypoints_n", order.Walk.Waypoints.size()).UInt("reached", order.Walk.Next)
                         .Bool("open", order.Walk.Open).Bool("hold", order.Walk.Hold);
                     break;
+                case OrderKind::Recovery:
+                    event.Str("step", RecoveryStepName(order.Recovery.Step)).Bool("wipe", order.Recovery.Wipe)
+                        .Real("spot_x", order.Recovery.X).Real("spot_y", order.Recovery.Y).Real("spot_z", order.Recovery.Z)
+                        .UInt("route_at", order.Recovery.RouteAt).UInt("route_goal", order.Recovery.RouteGoal)
+                        .UInt("route_points", order.Recovery.RouteSize).Str("detail", order.Recovery.Detail);
+                    break;
             }
             event.Emit();
         }

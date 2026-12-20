@@ -40,7 +40,7 @@
 /// does not matter; no rule compares the times of two kinds that sit on different clocks.
 namespace BotOrder
 {
-    enum class OrderKind : uint8 { Kick, Tactic, GroupCooldown, External, Dispel, Soak, WalkOut, Stand, Spread, Stack, Target, Tank, BattleRes, Defensive, Lust, Keystone, Boon, PullWalk };
+    enum class OrderKind : uint8 { Kick, Tactic, GroupCooldown, External, Dispel, Soak, WalkOut, Stand, Spread, Stack, Target, Tank, BattleRes, Defensive, Lust, Keystone, Boon, PullWalk, Recovery };
 
     /// Issued -> Accepted | Refused -> Fired -> Landed | Missed | Expired, plus Cancelled.
     enum class OrderState : uint8 { Issued, Accepted, Refused, Fired, Landed, Missed, Expired, Cancelled };
@@ -369,6 +369,31 @@ namespace BotOrder
         uint32 ArrivedMs = 0;           // the waypoints were walked (getMSTime())
     };
 
+    /// What a recovery order asks of its member (`BotRecoveryOrders`): a dead member waits for a battle resurrection or a
+    /// resurrection, or releases (`Dead`, the call in `Call`); a released member walks the cleared route back (`RunBack`);
+    /// a living member walks to the regroup point and holds there until the party resumes (`Regroup`).
+    enum class RecoveryStep : uint8 { Dead, RunBack, Regroup };
+    char const* RecoveryStepName(RecoveryStep step);
+
+    /// The fields of a recovery order.
+    struct RecoveryFields
+    {
+        RecoveryStep Step = RecoveryStep::Dead;
+        uint8 Call = 0;                 // a `Dead` order's `BotRecoveryRules::DeathCall`
+        bool Wipe = false;              // the order belongs to a wipe's recovery
+        float X = 0.0f;                 // the regroup point
+        float Y = 0.0f;
+        float Z = 0.0f;
+        uint32 RouteAt = 0;             // a run-back's next route point
+        uint32 RouteGoal = 0;           // and the route point of the regroup
+        uint32 RouteSize = 0;           // the route's points when the order was issued (0: no route, a straight walk)
+        uint32 WalkMs = 0;              // the executor's last walk (getMSTime())
+        uint32 WalkTarget = 0xFFFFFFFF; // and the route point it walked to
+        float BestYd = 0.0f;            // the run-back's nearest approach to its waypoint and when it improved: a stall
+        uint32 BestMs = 0;              // skips the waypoint
+        std::string Detail;
+    };
+
     struct Order
     {
         uint64 Id = 0;                  // one sequence for every kind
@@ -406,6 +431,7 @@ namespace BotOrder
         KeystoneFields Key;
         BoonFields Boon;
         PullWalkFields Walk;
+        RecoveryFields Recovery;
     };
 
     /// One state change, as the order stood after it.

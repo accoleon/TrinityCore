@@ -472,12 +472,9 @@ void BotAI::UpdateInstanceParty()
         return;
     }
 
-    // A run in wipe recovery has already told the party
-    // to stop. The assist must not re-acquire a target - a bare `StopPartyAssist()`
-    // holds for exactly one tick, and the next tick's pick would put the whole
-    // party straight back on the pack they are dying to - and nobody may follow the
-    // puller deeper in: `BotDungeonMgr::UpdateWipe` owns the movement while the
-    // wipe lasts, and it is the *entrance* the party walks to, not the tank.
+    // A run's recovery holds this member (`BotRecoveryOrders`): a wipe mid-encounter disengages - the assist must not
+    // re-acquire a target, a bare `StopPartyAssist()` holds for one tick only - and a run-back or regroup order owns the
+    // member's movement, so nobody follows the puller meanwhile.
     if (sBotDungeonMgr->IsWipeRecovery(me))
     {
         StopPartyAssist("the run is in wipe recovery");

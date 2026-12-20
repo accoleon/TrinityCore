@@ -126,6 +126,7 @@ namespace
             case OrderKind::Keystone:       return "Key";
             case OrderKind::Boon:           return "Boon";
             case OrderKind::PullWalk:       return "Pull walk";
+            case OrderKind::Recovery:       return "Recovery";
         }
         return "Order";
     }
@@ -323,6 +324,8 @@ std::optional<BotOrderChat::Item> BotInstanceController::Describe(BotOrder::Chan
             return std::nullopt;
         case OrderKind::PullWalk:
             // The pull's own announcement carries it.
+        case OrderKind::Recovery:
+            // The run's own announcements carry the recovery (wipe, run back, regroup, resume); a member's order is no line.
             return std::nullopt;
         case OrderKind::Boon:
             if (std::string const use = CreatureName(change.TargetEntry); !use.empty())

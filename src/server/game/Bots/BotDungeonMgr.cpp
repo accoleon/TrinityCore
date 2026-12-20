@@ -18,6 +18,7 @@
 #include "BotDungeonMgrInternal.h"
 #include "BotBoonOrders.h"
 #include "BotKeystoneOrders.h"
+#include "BotRecoveryOrders.h"
 #include "BotRouter.h"
 #include "BotQuestMgr.h"
 #include "MiscPackets.h"
@@ -267,7 +268,44 @@ bool BotDungeonMgr::IsWipeRecovery(Player* bot) const
         return false;
 
     BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
-    return entry && entry->Wipe;
+    if (!entry)
+        return false;
+    if (entry->Wipe && EncounterInProgress(bot))
+        return true;
+    return entry->Recovery.Holds.count(bot->GetGUID()) && !bot->IsInCombat();
+}
+
+bool BotDungeonMgr::EncounterInProgress(Player* bot) const
+{
+    Map* const map = bot->GetMap();
+    InstanceMap* const instance = map ? map->ToInstanceMap() : nullptr;
+    if (!instance)
+        return false;
+
+    InstanceScript* const script = instance->GetInstanceScript();
+    return script && script->IsEncounterInProgress();
+}
+
+void BotDungeonMgr::FinishLinkedGuideSteps(Player* bot, Run& run, uint32 now)
+{
+    // The final boss's death enters the ending phase in the same tick, before the guide loop runs again,
+    // so the order linked to that boss would never get its `done` row. The run's tank says it here.
+    if (!run.Guided || !run.Guide || run.Tank != bot->GetGUID())
+        return;
+
+    for (uint32 guard = 0; guard < 8; ++guard)
+    {
+        BotGuideStep const* step = CurrentGuideStep(run);
+        DungeonEncounterEntry const* encounter = nullptr;
+        if (!step || !GuideStepDone(bot, run, *step, now, encounter) || !encounter)
+            return;
+
+        auto doneRow = DungeonGuideRow("done", bot, run.Guide->Key, *step, run.Group, run.InstanceId);
+        doneRow.UInt("ms", run.Walk.GuideStepMs ? getMSTimeDiff(run.Walk.GuideStepMs, now) : 0);
+        doneRow.UInt("encounter", encounter->ID).Str("encounter_name", encounter->Name[LOCALE_enUS]).Str("by", "encounter");
+        doneRow.Emit();
+        AdvanceGuide(bot, run);
+    }
 }
 
 bool BotDungeonMgr::HumanLeashHolds(Player* bot) const
@@ -371,7 +409,7 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
     sBotCombatMetrics->UpdateRun(bot);
 
     // The run's sync book reads the whole party, so the first member of the world tick syncs it for all; a member
-    // whose own death, return or arrival the book has not seen syncs it again, as `UpdateWipeDowned` below and the
+    // whose own death, return or arrival the book has not seen syncs it again, as the controller's recovery and the
     // puller's resolution read that fact on the member's own tick.
     {
         auto const booked = run.Alive.find(bot->GetGUID());
@@ -398,21 +436,15 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
 
     if (!bot->IsAlive())
     {
-        // A downed member's own tick still drives the run's wipe book: a party
-        // wiped to its *last* member has no living tick, so without this the wipe's
-        // latch could never open again, the recovery bound
-        // (`Bot.Dungeon.WipeRecoverySeconds` / `WipeMaxRecoveries`) could never
-        // fire, and the death that took the last member would not be counted. The
-        // caller (`BotAI::UpdateAI`) routes a downed bot here before its
-        // corpse-recovery gate returns; `SyncRun` above has just recorded the
-        // death, and `UpdateWipeDowned` runs the policy that must not depend on
-        // anyone being alive.
-        //
-        // A bot that dies mid-hop drops the hop with its life.
+        // A downed member's run work is the controller's (`BotRecoveryOrders`: the wipe latch, its bound and the
+        // corpse's call, read by `BotAI::HandleDungeonDeath`); its own tick still takes it out of an ending run once the
+        // last pack is paid, as a party that died mid-ending has no living tick left.
+        if (run.Ending)
         {
-            BotPerf::Scope const wipeScope(BotPerf::Id::DungeonWipe);
-            UpdateWipeDowned(bot, run, now);
+            FinishLinkedGuideSteps(bot, run, now);
+            UpdateEnding(bot, run, now);
         }
+        // A bot that dies mid-hop drops the hop with its life.
         ClearNavState(bot->GetGUID());
         return;
     }
@@ -438,14 +470,6 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
     // against the target it cannot close on. Only after `UpdateCross` (a hop in
     // flight owns the tick) and before the wipe cascade.
     if (BotPerf::Timed(BotPerf::Id::DungeonStallProbe, [&] { return UpdateStallProbe(bot, run, now, movementOverridden); }))
-        return;
-
-    // The wipe cascade comes before the run's own advance: a
-    // party that has lost its threshold of members holds the pull and re-forms at
-    // its entrance before it does anything else. It may also *end* the run (the
-    // recovery bound), in which case its own tick is over - `run` must not be
-    // touched after the teardown has been handed the members.
-    if (BotPerf::Timed(BotPerf::Id::DungeonWipe, [&] { return UpdateWipe(bot, run, now, movementOverridden); }))
         return;
 
     // The ending phase (the finish half of), now entered on the
@@ -486,6 +510,11 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
         UpdateEnding(bot, run, now);
         return;
     }
+
+    // The controller's death and wipe recovery (`BotRecoveryOrders`): a member running back along the cleared route, or
+    // holding at the regroup point until the party resumes. It owns the member's movement, and holds the puller's pull.
+    if (BotPerf::Timed(BotPerf::Id::DungeonWipe, [&] { return BotRecoveryOrders::Execute(*controller, bot, run, now, movementOverridden); }))
+        return;
 
     // An instance hazard with shelters: the member walks into its shelter for the hazard and holds there. The
     // walk owns the member's movement for the tick (the tank's pull and walk wait for it).
@@ -1341,7 +1370,8 @@ std::vector<BotDungeonMgr::RunStatus> BotDungeonMgr::GetRuns() const
             line.Kills = run.Kills;
             line.Deaths = run.Deaths;
             line.Members = uint32(run.Alive.size());
-            line.Holding = run.Prep.HealerHoldSinceMs != 0;
+            // A healers' hold, or the death and wipe recovery (a member running back, the party regrouping), waits.
+            line.Holding = run.Prep.HealerHoldSinceMs != 0 || run.Recovery.Active;
 
             Player* const tank = ObjectAccessor::FindConnectedPlayer(run.Tank);
             if (tank)

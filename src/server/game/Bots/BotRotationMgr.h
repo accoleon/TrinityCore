@@ -785,6 +785,8 @@ public:
     /// whole capability test ("a corpse waits only while a resurrection is actually
     /// possible").
     uint32 ResurrectSpellOf(Player* player);
+    /// The battle res \a player carries (a resurrection the game allows in combat, `ResurrectSpells`), or 0.
+    uint32 BattleResSpellOf(Player* player);
 
     /// The spell id a **derived** DSL token stands for on \a bot right now - `taunt` is the one
     /// name in the vocabulary (`BotRotationDsl::DerivedSpell`, whose table `DERIVED_SPELLS[]` the

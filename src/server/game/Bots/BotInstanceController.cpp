@@ -21,6 +21,7 @@
 #include "BotBoonOrders.h"
 #include "BotPullApproachOrders.h"
 #include "BotKeystoneOrders.h"
+#include "BotRecoveryOrders.h"
 #include "BotCombatMetrics.h"
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
@@ -69,6 +70,8 @@ namespace
     constexpr uint32 BOT_INSTANCE_KEYSTONE_PLAN_INTERVAL_MS = 200;
     constexpr uint32 BOT_INSTANCE_BOON_PLAN_INTERVAL_MS = 250;
     constexpr uint32 BOT_INSTANCE_PULL_WALK_PLAN_INTERVAL_MS = 100;
+    // The recovery lane: a corpse's call, the run-back and the regroup move at walking pace.
+    constexpr uint32 BOT_INSTANCE_RECOVERY_PLAN_INTERVAL_MS = 500;
 
     /// The controllers this thread holds, innermost last.
     thread_local std::vector<BotInstanceController*> tHeld;
@@ -641,6 +644,11 @@ void BotInstanceController::Update(InstanceMap* map, uint32 /*diff*/)
     {
         _pullWalkLastPlanMs = now;
         BotPullApproachOrders::Plan(*this, map);
+    }
+    if (map && getMSTimeDiff(_recoveryLastPlanMs, now) >= BOT_INSTANCE_RECOVERY_PLAN_INTERVAL_MS)
+    {
+        _recoveryLastPlanMs = now;
+        BotRecoveryOrders::Plan(*this, map);
     }
     if (map)
         UpdateChat(map, now);

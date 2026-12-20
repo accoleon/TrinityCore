@@ -41,6 +41,7 @@ namespace BotOrder
             case OrderKind::Keystone:      return "keystone";
             case OrderKind::Boon:          return "boon";
             case OrderKind::PullWalk:      return "pull_walk";
+            case OrderKind::Recovery:      return "recovery";
         }
         return "unknown";
     }
@@ -58,6 +59,17 @@ namespace BotOrder
             case KeystoneStep::Answer:     return "answer";
             case KeystoneStep::Countdown:  return "countdown";
             case KeystoneStep::Insert:     return "insert";
+        }
+        return "unknown";
+    }
+
+    char const* RecoveryStepName(RecoveryStep step)
+    {
+        switch (step)
+        {
+            case RecoveryStep::Dead:    return "dead";
+            case RecoveryStep::RunBack: return "run_back";
+            case RecoveryStep::Regroup: return "regroup";
         }
         return "unknown";
     }
@@ -292,6 +304,7 @@ namespace BotOrder
                 && order.Kind != OrderKind::Stand && order.Kind != OrderKind::Spread && order.Kind != OrderKind::Stack
                 && order.Kind != OrderKind::Target && order.Kind != OrderKind::Tank && order.Kind != OrderKind::Defensive
                 && order.Kind != OrderKind::Keystone && order.Kind != OrderKind::Boon && order.Kind != OrderKind::PullWalk
+                && order.Kind != OrderKind::Recovery
                 && order.Kind != own
                 && IsUnfired(order.State))
                 return true;

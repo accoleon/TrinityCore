@@ -427,7 +427,7 @@ public:
 
     /// The instance map's tick (its worker, end of `InstanceMap::Update`): plans the kick orders of the runs' parties
     /// (`BotRotationMgr::PlanKickOrders`), their tactic orders (`BotRotationMgr::PlanTacticOrders`) and their group cooldown
-    /// orders (`BotRotationMgr::PlanCooldownOrders`) and their external orders (`BotRotationMgr::PlanExternalOrders`) and dispel orders (`BotRotationMgr::PlanDispelOrders`) and soak orders (`BotSoakOrders::Plan`) and walk-out and stand orders (`BotPositionOrders::Plan`) and tank orders (`BotTankOrders::Plan`) and the damage dealers' target orders (`BotAI::PlanTargetOrders`) and the battle res and personal defensive orders (`BotRotationMgr::PlanResourceOrders`) and the keystone start's orders (`BotKeystoneOrders::Plan`) and the guide boons' orders (`BotBoonOrders::Plan`) and the pull walk's orders (`BotPullApproachOrders::Plan`), and closes the runs whose party is gone, throttled to one check every two seconds.
+    /// orders (`BotRotationMgr::PlanCooldownOrders`) and their external orders (`BotRotationMgr::PlanExternalOrders`) and dispel orders (`BotRotationMgr::PlanDispelOrders`) and soak orders (`BotSoakOrders::Plan`) and walk-out and stand orders (`BotPositionOrders::Plan`) and tank orders (`BotTankOrders::Plan`) and the damage dealers' target orders (`BotAI::PlanTargetOrders`) and the battle res and personal defensive orders (`BotRotationMgr::PlanResourceOrders`) and the keystone start's orders (`BotKeystoneOrders::Plan`) and the guide boons' orders (`BotBoonOrders::Plan`) and the pull walk's orders (`BotPullApproachOrders::Plan`) and the death and wipe recovery's orders (`BotRecoveryOrders::Plan`), and closes the runs whose party is gone, throttled to one check every two seconds.
     void Update(InstanceMap* map, uint32 diff);
 
     // ---- InstanceMap hooks --------------------------------------------------------------------------------------
@@ -529,6 +529,8 @@ private:
     uint32 _keystoneLastPlanMs = 0;
     uint32 _boonLastPlanMs = 0;
     uint32 _pullWalkLastPlanMs = 0;
+    // When the recovery lane (`BotRecoveryOrders`) last planned, getMSTime().
+    uint32 _recoveryLastPlanMs = 0;
     // The chat view, under _mutex: the parties by group guid, the order changes waiting to be described (taken only while
     // a human is present), the throttle's limits and the next leader check.
     std::map<ObjectGuid, ChatParty> _chatParties;   // bot-state: kept _mutex group-keyed chat view, dropped when its run ends

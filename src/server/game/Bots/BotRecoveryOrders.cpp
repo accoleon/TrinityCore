@@ -1,0 +1,669 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "BotRecoveryOrders.h"
+#include "BotDungeonMgrInternal.h"
+#include "BotLfgMgr.h"
+#include "BotOrderEmit.h"
+#include "BotRaidBuffs.h"
+#include "BotRecoveryRules.h"
+#include "BotRotationMgr.h"
+#include "Group.h"
+#include "GroupMgr.h"
+#include "InstanceScript.h"
+#include "MotionMaster.h"
+#include "ObjectAccessor.h"
+#include "SpellHistory.h"
+#include "SpellMgr.h"
+
+namespace
+{
+    using BotOrder::Order;
+    using BotOrder::OrderKind;
+    using BotOrder::OrderState;
+    using BotOrder::Reason;
+    using BotOrder::RecoveryStep;
+    using BotRecoveryRules::DeathCall;
+    using Run = BotInstanceController::Run;
+
+    // The cleared route: a point every ROUTE_STEP_YD of the leader's walk; a move of more than ROUTE_JUMP_YD between two
+    // controller ticks is a teleport, not walked ground; at most ROUTE_CAP points (a whole dungeon at the step).
+    constexpr float ROUTE_STEP_YD = 6.0f;
+    constexpr float ROUTE_JUMP_YD = 40.0f;
+    constexpr std::size_t ROUTE_CAP = 4000;
+    // A wipe re-forms this much walked route before the wiped pull.
+    constexpr float WIPE_SAFE_BACK_YD = 30.0f;
+    // A run-back waypoint is reached within this; a member further than RUN_BACK_FAR_YD from the regroup point after its
+    // death runs back along the route, a nearer one walks straight to the point.
+    constexpr float RUN_BACK_ARRIVE_YD = 5.0f;
+    constexpr float RUN_BACK_FAR_YD = 40.0f;
+    // A run-back walks to the route point this many points past its waypoint.
+    constexpr std::size_t RUN_BACK_LOOKAHEAD = 4;
+    // A run-back that gets no nearer its waypoint for RUN_BACK_STALL_MS takes the next one; one that stalls at the regroup
+    // point's own waypoint for RUN_BACK_STUCK_MS is put on the point (the member cannot walk there).
+    constexpr uint32 RUN_BACK_STALL_MS = 6000;
+    constexpr uint32 RUN_BACK_STUCK_MS = 20000;
+    // A running walk is re-issued this often (a point move that ended short of its target).
+    constexpr uint32 WALK_REISSUE_MS = 6000;
+    // The regroup holds a member within this of the point.
+    constexpr float REGROUP_HOLD_YD = 4.0f;
+    // A recovery that has not resumed after this ends as if it had (the party is not held for good).
+    constexpr uint32 RECOVERY_BOUND_MS = 240000;
+    // A closed recovery order stays on the board this long.
+    constexpr uint32 KEEP_MS = 60000;
+
+    BotEvent RecoveryRow(char const* type, Player const* actor, Run const& run)
+    {
+        BotEvent ev("Group", "recovery", type);
+        ev.Bot(actor).By("framework");
+        GroupJoinKey(ev, run.Group, run.InstanceId);
+        return ev;
+    }
+
+    /// The open recovery order of \a bot, or null.
+    Order* OpenOf(BotOrder::Board& board, ObjectGuid bot)
+    {
+        for (Order const& order : std::as_const(board).Of(OrderKind::Recovery))
+            if (order.Bot == bot && BotOrder::IsOpen(order.State))
+                return board.Find(order.Id);
+        return nullptr;
+    }
+
+    /// Issues \a bot a recovery order of \a step, closing an open one of another step first; returns the open order.
+    Order& Give(BotOrder::Board& board, Player* bot, Run const& run, RecoveryStep step, uint32 now)
+    {
+        if (Order* const open = OpenOf(board, bot->GetGUID()))
+        {
+            if (open->Recovery.Step == step)
+                return *open;
+            board.SetState(*open, OrderState::Landed, Reason::None, now);
+        }
+        Order order;
+        order.Kind = OrderKind::Recovery;
+        order.Bot = bot->GetGUID();
+        order.BotName = bot->GetName();
+        order.Party = run.Group;
+        order.Recovery.Step = step;
+        order.Recovery.Wipe = run.Recovery.Wipe;
+        order.Recovery.X = run.Recovery.X;
+        order.Recovery.Y = run.Recovery.Y;
+        order.Recovery.Z = run.Recovery.Z;
+        order.Recovery.RouteGoal = run.Recovery.RouteGoal;
+        order.Recovery.RouteSize = uint32(run.Recovery.Route.size());
+        return board.Issue(std::move(order), now);
+    }
+
+    bool HealerOf(Player* member)
+    {
+        return sBotRotationMgr->IsPartyHealer(member);
+    }
+
+    float ManaPct(Player* member)
+    {
+        return member->GetMaxPower(POWER_MANA) > 0 ? member->GetPowerPct(POWER_MANA) : 100.0f;
+    }
+
+    /// Sets the regroup point to route point \a index (or to the run's entrance when the route is empty).
+    void PointAtRoute(Run& run, std::size_t index)
+    {
+        std::vector<BotRecoveryRules::Point> const& route = run.Recovery.Route;
+        run.Recovery.HasPoint = true;
+        if (route.empty())
+        {
+            run.Recovery.X = run.EntranceX;
+            run.Recovery.Y = run.EntranceY;
+            run.Recovery.Z = run.EntranceZ;
+            run.Recovery.RouteGoal = 0;
+            return;
+        }
+        index = std::min(index, route.size() - 1);
+        run.Recovery.X = route[index][0];
+        run.Recovery.Y = route[index][1];
+        run.Recovery.Z = route[index][2];
+        run.Recovery.RouteGoal = uint32(index);
+    }
+}
+
+bool BotRecoveryOrders::UpdateWipeLatch(Run& run, Player* voice, uint32 now)
+{
+    int32 const wipeDeaths = sBotConfig->Dungeon.WipeDeaths;
+    if (wipeDeaths <= 0)
+    {
+        run.Wipe = false;
+        run.WipeWatch.DeathTimes.clear();
+        return false;
+    }
+
+    // The deaths inside the rolling window (`Bot.Dungeon.WipeWindowSeconds`, kept by `SyncRun`'s death transition).
+    int32 const wipeWindowSeconds = sBotConfig->Dungeon.WipeWindowSeconds;
+    uint32 windowDeaths = 0;
+    if (wipeWindowSeconds > 0)
+    {
+        uint32 const windowMs = uint32(wipeWindowSeconds) * 1000u;
+        while (!run.WipeWatch.DeathTimes.empty() && getMSTimeDiff(run.WipeWatch.DeathTimes.front(), now ? now : 1) > windowMs)
+            run.WipeWatch.DeathTimes.pop_front();
+        windowDeaths = uint32(run.WipeWatch.DeathTimes.size());
+    }
+
+    uint32 const members = run.WipeWatch.MembersOnMap;
+    uint32 const threshold = members > 5 ? std::max<uint32>(uint32(wipeDeaths), members / 2) : uint32(wipeDeaths);
+    if (!run.Wipe)
+    {
+        if (members < 3 || (run.WipeWatch.DeadOnMap < threshold && windowDeaths < threshold))
+            return false;
+        bool const encounter = sBotDungeonMgr->EncounterInProgress(voice);
+        run.Wipe = true;
+        run.WipeWatch.WipeSinceMs = now ? now : 1;
+        ++run.WipeWatch.WipeRecoveries;
+        RunRow("wipe", "wipe", voice, run.Group, run.InstanceId).Str("result", "detected").UInt("dead", run.WipeWatch.DeadOnMap)
+            .UInt("members", members).UInt("window_deaths", windowDeaths).Int("window_s", wipeWindowSeconds)
+            .Bool("encounter", encounter).UInt("wipe_n", run.WipeWatch.WipeRecoveries).Emit();
+        sBotDungeonMgr->Announce(run, "Wipe", "release, run back and rebuff", 1, true);
+    }
+
+    // The bound: a wipe may not hold the run for ever. Past `Bot.Dungeon.WipeRecoverySeconds` in the wipe, or after
+    // `Bot.Dungeon.WipeMaxRecoveries` wipes, the run ends through the finder's leave.
+    uint32 const recoverySeconds = uint32(std::max(0, sBotConfig->Dungeon.WipeRecoverySeconds));
+    int32 const maxRecoveries = sBotConfig->Dungeon.WipeMaxRecoveries;
+    bool const outOfTime = recoverySeconds && run.WipeWatch.WipeSinceMs
+        && getMSTimeDiff(run.WipeWatch.WipeSinceMs, now) >= recoverySeconds * 1000u;
+    bool const outOfWipes = maxRecoveries > 0 && run.WipeWatch.WipeRecoveries > uint32(maxRecoveries);
+    if (!outOfTime && !outOfWipes)
+        return false;
+
+    Group* const group = sGroupMgr->GetGroupByGUID(run.Group);
+    if (!group)
+        return false;
+    std::vector<ObjectGuid> present;
+    for (GroupReference const& reference : group->GetMembers())
+        if (Player* const member = reference.GetSource(); member && member->IsInWorld() && member->GetMapId() == run.MapId)
+            present.push_back(member->GetGUID());
+    if (present.empty())
+        return false;
+
+    std::string const how = outOfWipes
+        ? Trinity::StringFormat("{} wipe(s) of the run, over Bot.Dungeon.WipeMaxRecoveries = {}",
+            run.WipeWatch.WipeRecoveries, uint32(std::max(0, maxRecoveries)))
+        : Trinity::StringFormat("{:.0f} s in the wipe, past Bot.Dungeon.WipeRecoverySeconds = {}",
+            getMSTimeDiff(run.WipeWatch.WipeSinceMs, now) / 1000.0f, recoverySeconds);
+    std::string const why = Trinity::StringFormat(
+        "the run stood down on its wipe policy: {} of {} member(s) are dead on map {} and {} - the run ends instead of regrouping again",
+        run.WipeWatch.DeadOnMap, run.WipeWatch.MembersOnMap, run.MapId, how);
+    ObjectGuid const groupGuid = run.Group;
+    if (!run.End.EndWritten)
+    {
+        run.End.EndedBy = "wipe_policy";
+        RunRow("wipe", "recover", voice, run.Group, run.InstanceId).Str("result", "stood_down").Str("why", why)
+            .UInt("members", present.size()).UInt("wipe_n", run.WipeWatch.WipeRecoveries).Bool("out_of_wipes", outOfWipes).Emit();
+        sBotDungeonMgr->WriteRunEnd(run, why, voice);
+    }
+    sBotLfgMgr->QueueLeaveDungeonRun(groupGuid, present, why);
+    return true;
+}
+
+namespace
+{
+    /// The members of \a group on \a map.
+    std::vector<Player*> MembersOn(Group* group, Map const* map)
+    {
+        std::vector<Player*> out;
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player* const member = reference.GetSource(); member && member->IsInWorld() && member->GetMap() == map)
+                out.push_back(member);
+        return out;
+    }
+}
+
+bool BotRecoveryOrders::PlanRun(BotInstanceController& controller, InstanceMap* map, Run& run, uint32 now)
+{
+    Group* const group = sGroupMgr->GetGroupByGUID(run.Group);
+    if (!group || map->GetId() != run.MapId || run.Ending)
+        return true;
+    std::vector<Player*> const members = MembersOn(group, map);
+    if (members.empty())
+        return true;
+    BotOrder::Board& board = controller.OrderBoard();
+    Run::RecoveryState& rec = run.Recovery;
+
+    std::vector<Player*> living;
+    std::vector<Player*> dead;
+    bool partyInCombat = false;
+    for (Player* const member : members)
+    {
+        if (member->IsAlive())
+        {
+            living.push_back(member);
+            partyInCombat = partyInCombat || member->IsInCombat();
+        }
+        else
+            dead.push_back(member);
+    }
+    Player* const voice = !living.empty() ? living.front() : members.front();
+    Player* const tank = ObjectAccessor::GetPlayer(map, run.Tank);
+
+    // The cleared route: the entrance first, then the tank's walk while it is alive and not running back itself.
+    if (rec.Route.empty() && run.EntranceMap == run.MapId)
+        rec.Route.push_back({ run.EntranceX, run.EntranceY, run.EntranceZ });
+    if (tank && tank->IsAlive() && !rec.Released.count(tank->GetGUID()))
+        BotRecoveryRules::RouteAppend(rec.Route, tank->GetPositionX(), tank->GetPositionY(), tank->GetPositionZ(),
+            ROUTE_STEP_YD, ROUTE_JUMP_YD, ROUTE_CAP);
+
+    if (UpdateWipeLatch(run, voice, now))
+        return false;
+
+    if (!rec.Active)
+    {
+        if (dead.empty() && !run.Wipe)
+            return true;
+        uint32 const recoveries = rec.Recoveries;
+        rec = Run::RecoveryState{ std::move(rec.Route) };
+        rec.Active = true;
+        rec.SinceMs = now ? now : 1;
+        rec.Recoveries = recoveries + 1;
+        RecoveryRow("start", voice, run).UInt("dead", uint32(dead.size())).UInt("members", uint32(members.size()))
+            .Bool("in_combat", partyInCombat).UInt("route_points", uint32(rec.Route.size())).Emit();
+    }
+
+    if (partyInCombat)
+        rec.CombatEndMs = 0;
+    else if (!rec.CombatEndMs)
+        rec.CombatEndMs = now ? now : 1;
+
+    // A wipe re-forms a stretch of route before the wiped pull, set once when the latch closes on it.
+    if (run.Wipe && !rec.Wipe)
+    {
+        rec.Wipe = true;
+        Player* const at = !dead.empty() ? dead.front() : voice;
+        std::size_t const wiped = BotRecoveryRules::NearestIndex(rec.Route, at->GetPositionX(), at->GetPositionY(), at->GetPositionZ());
+        PointAtRoute(run, BotRecoveryRules::SafeIndexBefore(rec.Route, wiped, WIPE_SAFE_BACK_YD));
+        RecoveryRow("point", voice, run).Str("why", "wipe").Real("x", rec.X).Real("y", rec.Y).Real("z", rec.Z)
+            .UInt("route_goal", rec.RouteGoal).UInt("route_points", uint32(rec.Route.size())).Emit();
+    }
+    // A member's death re-forms on the living party once its fight is over: the tank, else the living member
+    // furthest along the route.
+    if (!rec.HasPoint && !living.empty() && !partyInCombat)
+    {
+        // A member that died in this recovery stands where it was raised or released, not where the party is.
+        auto const stayed = [&rec](Player* member) { return !rec.DeadSinceMs.count(member->GetGUID()); };
+        Player* anchor = tank && tank->IsAlive() && stayed(tank) ? tank : nullptr;
+        std::size_t best = 0;
+        if (!anchor)
+            for (Player* const member : living)
+            {
+                if (!stayed(member))
+                    continue;
+                std::size_t const at = BotRecoveryRules::NearestIndex(rec.Route, member->GetPositionX(), member->GetPositionY(), member->GetPositionZ());
+                if (!anchor || at > best)
+                {
+                    anchor = member;
+                    best = at;
+                }
+            }
+        if (anchor)
+        {
+            rec.HasPoint = true;
+            rec.X = anchor->GetPositionX();
+            rec.Y = anchor->GetPositionY();
+            rec.Z = anchor->GetPositionZ();
+            rec.RouteGoal = uint32(BotRecoveryRules::NearestIndex(rec.Route, rec.X, rec.Y, rec.Z));
+            RecoveryRow("point", anchor, run).Str("why", "party").Str("anchor", anchor->GetName()).Real("x", rec.X).Real("y", rec.Y)
+                .Real("z", rec.Z).UInt("route_goal", rec.RouteGoal).UInt("route_points", uint32(rec.Route.size())).Emit();
+        }
+    }
+
+    // The dead: each corpse's call.
+    InstanceScript* const script = map->GetInstanceScript();
+    bool const encounter = script && script->IsEncounterInProgress();
+    uint32 const charges = script ? script->GetCombatResurrectionCharges() : 0;
+    float const reach = std::max(0.0f, sBotConfig->CorpseRecovery.RezReachYards);
+    bool battleResReady = false;
+    for (Player* const member : living)
+    {
+        uint32 const battleRes = sBotRotationMgr->BattleResSpellOf(member);
+        if (!battleRes)
+            continue;
+        if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(battleRes, DIFFICULTY_NONE))
+            if (member->GetSpellHistory()->IsReady(info))
+                battleResReady = true;
+    }
+    for (Player* const corpse : dead)
+    {
+        uint32& since = rec.DeadSinceMs[corpse->GetGUID()];
+        if (!since)
+            since = now ? now : 1;
+        rec.Released.erase(corpse->GetGUID());
+        BotRecoveryRules::DeathView view;
+        view.Wipe = run.Wipe;
+        view.AllDead = living.empty();
+        view.Encounter = encounter;
+        view.Charges = charges;
+        view.BattleResReady = battleResReady;
+        view.PartyInCombat = partyInCombat;
+        view.DeadMs = getMSTimeDiff(since, now);
+        view.OutOfCombatMs = rec.CombatEndMs ? getMSTimeDiff(rec.CombatEndMs, now) : 0;
+        Player* carrier = nullptr;
+        for (Player* const member : living)
+            if (sBotRotationMgr->ResurrectSpellOf(member) && member->GetExactDist2d(corpse) <= reach)
+            {
+                carrier = member;
+                break;
+            }
+        view.Carrier = carrier != nullptr;
+        DeathCall const call = BotRecoveryRules::DecideDeath(view);
+
+        Order& order = Give(board, corpse, run, RecoveryStep::Dead, now);
+        auto const last = rec.Call.find(corpse->GetGUID());
+        if (last == rec.Call.end() || last->second != uint8(call))
+        {
+            rec.Call[corpse->GetGUID()] = uint8(call);
+            order.Recovery.Call = uint8(call);
+            order.Recovery.Detail = BotRecoveryRules::DeathCallName(call);
+            RecoveryRow("call", corpse, run).Str("call", BotRecoveryRules::DeathCallName(call)).Bool("wipe", view.Wipe)
+                .Bool("all_dead", view.AllDead).Bool("encounter", encounter).UInt("charges", charges)
+                .Bool("battle_res_ready", battleResReady).Str("carrier", carrier ? carrier->GetName() : std::string())
+                .Bool("party_in_combat", partyInCombat).UInt("dead_ms", view.DeadMs).UInt("out_of_combat_ms", view.OutOfCombatMs)
+                .UInt("order_id", order.Id).Emit();
+        }
+    }
+
+    // The living: a member back from a release runs the route back; the rest regroup once the fight is over.
+    rec.Holds.clear();
+    if (rec.HasPoint)
+    {
+        for (Player* const member : living)
+        {
+            bool const wasDead = rec.DeadSinceMs.count(member->GetGUID()) != 0;
+            float const yd = member->GetExactDist(rec.X, rec.Y, rec.Z);
+            Order* open = OpenOf(board, member->GetGUID());
+            if (open && open->Recovery.Step == RecoveryStep::Dead)
+            {
+                // Raised at its corpse (a resurrection) or stood up at the entrance (a release).
+                board.SetState(*open, OrderState::Landed, Reason::None, now);
+                open = nullptr;
+                if (wasDead && yd > RUN_BACK_FAR_YD)
+                    rec.Released[member->GetGUID()] = true;
+            }
+            if (rec.Released.count(member->GetGUID()) && (!open || open->Recovery.Step == RecoveryStep::RunBack))
+            {
+                Order& order = Give(board, member, run, RecoveryStep::RunBack, now);
+                if (!order.Recovery.RouteAt && order.Recovery.Detail.empty())
+                {
+                    order.Recovery.RouteAt = uint32(BotRecoveryRules::NearestIndex(rec.Route, member->GetPositionX(),
+                        member->GetPositionY(), member->GetPositionZ()));
+                    order.Recovery.Detail = Trinity::StringFormat("{:.0f} yd to the regroup point", yd);
+                }
+                rec.Holds[member->GetGUID()] = true;
+                continue;
+            }
+            if (!partyInCombat)
+            {
+                Give(board, member, run, RecoveryStep::Regroup, now);
+                rec.Holds[member->GetGUID()] = true;
+            }
+        }
+    }
+
+    // The resume: everyone back, alive, at the point, rebuffed and topped up.
+    if (dead.empty() && rec.HasPoint)
+    {
+        BotRaidBuffs::Castable const castable = BotRaidBuffs::CastableBy(group, map);
+        std::vector<BotRecoveryRules::MemberReady> ready;
+        uint32 lacking = 0;
+        std::string lackingNames;
+        for (Player* const member : living)
+        {
+            BotRecoveryRules::MemberReady m;
+            m.Alive = true;
+            m.DistanceYd = member->GetExactDist(rec.X, rec.Y, rec.Z);
+            m.HealthPct = member->GetHealthPct();
+            m.ManaPct = ManaPct(member);
+            m.Healer = HealerOf(member);
+            std::string names;
+            m.BuffsMissing = BotRaidBuffs::Missing(castable, member, names);
+            m.InCombat = member->IsInCombat();
+            lacking += m.BuffsMissing;
+            if (m.BuffsMissing)
+                lackingNames += (lackingNames.empty() ? "" : "; ") + member->GetName() + ": " + names;
+            ready.push_back(m);
+        }
+        BotRecoveryRules::ResumeConfig config;
+        config.RegroupYd = std::max(REGROUP_HOLD_YD * 2.0f, sBotConfig->Dungeon.WipeRegroupRadius);
+        bool allThere = true;
+        for (BotRecoveryRules::MemberReady const& m : ready)
+            allThere = allThere && m.DistanceYd <= config.RegroupYd && !m.InCombat;
+        if (allThere && !rec.GatheredMs)
+            rec.GatheredMs = now ? now : 1;
+        else if (!allThere)
+            rec.GatheredMs = 0;
+        BotRecoveryRules::Resume resume = BotRecoveryRules::ResumeState(ready, rec.GatheredMs ? getMSTimeDiff(rec.GatheredMs, now) : 0, config);
+        bool const bound = getMSTimeDiff(rec.SinceMs, now) >= RECOVERY_BOUND_MS;
+        if (bound && resume != BotRecoveryRules::Resume::Wait)
+            resume = BotRecoveryRules::Resume::Go;
+        if (uint8(resume) != rec.Resume)
+        {
+            rec.Resume = uint8(resume);
+            RecoveryRow("resume_state", voice, run).Str("state", BotRecoveryRules::ResumeName(resume))
+                .Real("seconds", getMSTimeDiff(rec.SinceMs, now) / 1000.0).UInt("buffs_missing", lacking).Str("lacking", lackingNames)
+                .Bool("bound", bound).Emit();
+        }
+        if (resume == BotRecoveryRules::Resume::Go)
+        {
+            for (Order const& view : std::as_const(board).Of(OrderKind::Recovery))
+                if (view.Party == run.Group && BotOrder::IsOpen(view.State))
+                    board.SetState(*board.Find(view.Id), OrderState::Landed, Reason::None, now);
+            RecoveryRow("resume", voice, run).Real("seconds", getMSTimeDiff(rec.SinceMs, now) / 1000.0).Bool("wipe", rec.Wipe)
+                .Bool("bound", bound).UInt("run_backs", rec.RunBackArrived).Real("x", rec.X).Real("y", rec.Y).Emit();
+            if (rec.Wipe)
+            {
+                RunRow("wipe", "recover", voice, run.Group, run.InstanceId).Str("result", "regrouped")
+                    .Real("seconds", run.WipeWatch.WipeSinceMs ? getMSTimeDiff(run.WipeWatch.WipeSinceMs, now) / 1000.0 : 0.0)
+                    .UInt("wipe_n", run.WipeWatch.WipeRecoveries).Emit();
+                sBotDungeonMgr->Announce(run, "Wipe", "ready", 1, true);
+            }
+            run.Wipe = false;
+            // The deaths that opened the latch are consumed by it: the next wipe needs fresh deaths in the window.
+            run.WipeWatch.DeathTimes.clear();
+            // The regroup is a new between-fights moment: the healers' hold runs again before the next pull.
+            run.Prep.HealerHoldSinceMs = 0;
+            run.Prep.HealerHoldSpentPull = std::numeric_limits<uint32>::max();
+            run.Prep.HealerHoldReopen = !run.Pack.empty();
+            // The guide's give-up clocks know nothing about the recovery: they start again with the resume.
+            run.Walk.GuideStepMs = now;
+            run.Walk.GuideProgressMs = now;
+            run.Walk.GuideBestDistance = 0.0f;
+            run.Walk.GuideInPlaceMs = 0;
+            uint32 const recoveries = rec.Recoveries;
+            rec = Run::RecoveryState{ std::move(rec.Route) };
+            rec.Recoveries = recoveries;
+        }
+    }
+    else if (getMSTimeDiff(rec.SinceMs, now) >= RECOVERY_BOUND_MS && rec.Resume != 0xFE)
+    {
+        rec.Resume = 0xFE;
+        RecoveryRow("bound", voice, run).UInt("dead", uint32(dead.size())).Bool("has_point", rec.HasPoint)
+            .Real("seconds", getMSTimeDiff(rec.SinceMs, now) / 1000.0).Emit();
+    }
+    // While the recovery runs, the guide's give-up clocks do not: the walk back is not the step's walk.
+    if (rec.Active)
+    {
+        run.Walk.GuideStepMs = now;
+        run.Walk.GuideProgressMs = now;
+        run.Walk.GuideInPlaceMs = 0;
+    }
+    return true;
+}
+
+void BotRecoveryOrders::Plan(BotInstanceController& controller, InstanceMap* map)
+{
+    uint32 const now = getMSTime();
+    BotOrder::Board& board = controller.OrderBoard();
+    for (ObjectGuid const& groupGuid : controller.RunGroups())
+    {
+        Run* const run = controller.FindRun(groupGuid);
+        if (!run)
+            continue;
+        PlanRun(controller, map, *run, now);
+    }
+    BotOrder::EmitChanges(board, map);
+    board.EraseIf([now](Order const& order)
+    {
+        return order.Kind == OrderKind::Recovery && !BotOrder::IsOpen(order.State) && BotOrder::Diff(now, order.StateMs) > int64(KEEP_MS);
+    });
+}
+
+bool BotRecoveryOrders::Execute(BotInstanceController& controller, Player* bot, Run& run, uint32 now, bool movementOverridden)
+{
+    BotOrder::Board& board = controller.OrderBoard();
+    Order* const order = OpenOf(board, bot->GetGUID());
+    if (!order || order->Recovery.Step == RecoveryStep::Dead || !bot->IsAlive())
+        return false;
+    Map* const map = bot->GetMap();
+    bool changed = false;
+    if (order->State == OrderState::Issued)
+    {
+        board.Ack(order->Id, Reason::None, now);
+        changed = true;
+    }
+    auto const finish = [&](bool owns)
+    {
+        if (changed)
+            BotOrder::EmitChanges(board, map);
+        return owns;
+    };
+    // A fight on the way (a patrol, the wiped pack following) is fought first.
+    if (bot->IsInCombat())
+        return finish(false);
+
+    BotAI* const ai = dynamic_cast<BotAI*>(bot->GetAI());
+    BotOrder::RecoveryFields& f = order->Recovery;
+    std::vector<BotRecoveryRules::Point> const& route = run.Recovery.Route;
+
+    // The walk's target: the regroup point, or on a run-back the route point RUN_BACK_LOOKAHEAD points past the
+    // member's waypoint (the pathfinder walks the short leg between them; the route keeps the walk on cleared ground).
+    float gx = f.X;
+    float gy = f.Y;
+    float gz = f.Z;
+    uint32 target = 0xFFFFFFFE;
+    char const* why = "dungeon_regroup";
+    if (f.Step == RecoveryStep::RunBack)
+    {
+        why = "dungeon_run_back";
+        bool const routed = route.size() > 1 && f.RouteGoal < route.size();
+        bool atGoal = !routed;
+        if (routed)
+        {
+            std::size_t const at = BotRecoveryRules::RunBackNext(route, f.RouteAt, f.RouteGoal, bot->GetPositionX(),
+                bot->GetPositionY(), bot->GetPositionZ(), RUN_BACK_ARRIVE_YD);
+            if (at != f.RouteAt || !f.BestMs)
+            {
+                f.RouteAt = uint32(at);
+                f.BestYd = bot->GetExactDist(route[at][0], route[at][1], route[at][2]);
+                f.BestMs = now ? now : 1;
+            }
+            atGoal = f.RouteAt == f.RouteGoal;
+            std::size_t ahead = f.RouteAt;
+            for (std::size_t n = 0; n < RUN_BACK_LOOKAHEAD && ahead != f.RouteGoal; ++n)
+                ahead = ahead < f.RouteGoal ? ahead + 1 : ahead - 1;
+            if (ahead != f.RouteGoal)
+            {
+                gx = route[ahead][0];
+                gy = route[ahead][1];
+                gz = route[ahead][2];
+                target = uint32(ahead);
+            }
+            float const yd = bot->GetExactDist(route[f.RouteAt][0], route[f.RouteAt][1], route[f.RouteAt][2]);
+            if (yd < f.BestYd - 0.5f)
+            {
+                f.BestYd = yd;
+                f.BestMs = now ? now : 1;
+            }
+        }
+        float const pointYd = bot->GetExactDist(f.X, f.Y, f.Z);
+        if (atGoal && pointYd <= REGROUP_HOLD_YD * 2.0f)
+        {
+            ++run.Recovery.RunBackArrived;
+            RecoveryRow("arrived", bot, run).Real("seconds", getMSTimeDiff(order->IssuedMs, now) / 1000.0)
+                .UInt("route_points", f.RouteSize).UInt("route_goal", f.RouteGoal).UInt("order_id", order->Id).Emit();
+            run.Recovery.Released.erase(bot->GetGUID());
+            board.SetState(*order, OrderState::Landed, Reason::None, now);
+            changed = true;
+            return finish(true);
+        }
+        if (!f.BestMs)
+        {
+            f.BestYd = pointYd;
+            f.BestMs = now ? now : 1;
+        }
+        else if (atGoal && pointYd < f.BestYd - 0.5f)
+        {
+            f.BestYd = pointYd;
+            f.BestMs = now ? now : 1;
+        }
+        uint32 const stalledMs = getMSTimeDiff(f.BestMs, now);
+        if (!atGoal && stalledMs >= RUN_BACK_STALL_MS)
+        {
+            // No nearer to this waypoint: the next one along.
+            RecoveryRow("skip", bot, run).UInt("route_at", f.RouteAt).Real("yd", f.BestYd).UInt("stalled_ms", stalledMs).Emit();
+            f.RouteAt = f.RouteAt < f.RouteGoal ? f.RouteAt + 1 : f.RouteAt - 1;
+            f.BestMs = 0;
+            return finish(true);
+        }
+        if (atGoal && stalledMs >= RUN_BACK_STUCK_MS)
+        {
+            RecoveryRow("relocated", bot, run).Real("yd", pointYd).UInt("stalled_ms", stalledMs).Emit();
+            bot->NearTeleportTo(f.X, f.Y, f.Z, bot->GetOrientation());
+            f.BestMs = 0;
+            return finish(true);
+        }
+    }
+    else if (bot->GetExactDist(gx, gy, gz) <= REGROUP_HOLD_YD)
+    {
+        // At the point: the member holds (its rotation rebuffs and its healer drinks out of combat).
+        if (ai)
+            ai->ClaimMove(MoveOwner::Run, "dungeon_regroup_hold", getMSTime() + 1000);
+        f.WalkTarget = 0xFFFFFFFF;
+        return finish(true);
+    }
+
+    if (movementOverridden)
+        return finish(true);
+    bool const walking = bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE;
+    // A walk is issued when the member stands, its target moved on, or (a walk that stopped short) every WALK_REISSUE_MS.
+    if (!walking || f.WalkTarget != target || !f.WalkMs || getMSTimeDiff(f.WalkMs, now) >= WALK_REISSUE_MS)
+    {
+        f.WalkMs = now ? now : 1;
+        f.WalkTarget = target;
+        if (ai)
+            ai->ClaimMove(MoveOwner::Run, why, getMSTime() + WALK_REISSUE_MS * 2);
+        if (BotAI::MayMoveBot(bot, MoveOwner::Run, why))
+            BotSteer::MoveTo(bot, gx, gy, gz, why);
+    }
+    return finish(true);
+}
+
+std::optional<uint8> BotRecoveryOrders::DeathCallOf(Player* bot)
+{
+    if (!bot)
+        return std::nullopt;
+    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+    if (!entry)
+        return std::nullopt;
+    auto const found = entry->Recovery.Call.find(bot->GetGUID());
+    if (found == entry->Recovery.Call.end() || !entry->Recovery.Active)
+        return std::nullopt;
+    return found->second;
+}

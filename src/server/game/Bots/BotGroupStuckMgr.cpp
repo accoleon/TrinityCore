@@ -344,7 +344,9 @@ void BotGroupStuckMgr::Update(uint32 now)
             PathGenerator path(farthest);
             path.CalculatePath(cx, cy, cz);
             PathType const type = path.GetPathType();
-            bool const noPath = (type & (PATHFIND_NOPATH | PATHFIND_FARFROMPOLY | PATHFIND_INCOMPLETE)) != 0;
+            // An incomplete path is one longer than the pathfinder's polygon cap (a member a long walk back along the
+            // route), not one the member cannot walk: only no path, or no polygon near either end, strands it.
+            bool const noPath = (type & (PATHFIND_NOPATH | PATHFIND_FARFROMPOLY)) != 0;
 
             if (noPath)
             {
