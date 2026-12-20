@@ -452,8 +452,24 @@ public:
         std::vector<GateUse> Uses;
     };
 
-    /// (Re)load `characters.bot_dungeon_gate`; at world init and by `.bots navlinks reload`. Swapped whole.
+    /// One `characters.bot_dungeon_boon` row - an object a member uses for a party aura while the boss's guide step is
+    /// current: used while a living member lacks `Aura` (or holds it under `RefreshS` seconds when that is set). A
+    /// member that meets the use's spellclick conditions uses it; else a member that knows `FormSpell` casts it first.
+    struct DungeonBoon
+    {
+        uint32 MapId = 0;
+        uint32 BossEntry = 0;
+        uint8 UseType = 0;          // 1 gameobject, 2 creature
+        uint32 Entry = 0;
+        uint32 Aura = 0;
+        uint32 RefreshS = 0;
+        uint32 FormSpell = 0;
+    };
+
+    /// (Re)load `characters.bot_dungeon_gate` (and `bot_dungeon_boon`); at world init and by `.bots navlinks reload`.
+    /// Swapped whole.
     void LoadDungeonGates(bool reload = false);
+    std::vector<DungeonBoon> CopyDungeonBoons(uint32 mapId) const;
     /// (Re)load `characters.bot_dungeon_pull_chain` with the gates: the spawns each chained pull of a map gathers.
     void LoadPullChains(bool reload = false);
     /// (Re)load `characters.bot_dungeon_route_pull`: the pull routes by map and difficulty (with the pull chains).
@@ -923,6 +939,19 @@ private:
             std::map<ObjectGuid, uint32> GateHeldWalkMs; // bot-state: owner Run - a held use: when each member was last sent walking to the spawn
             std::map<ObjectGuid, uint32> GateHeldUsers; // bot-state: owner Run - a held use: the member that started it and its click spell
             bool GateHeld = false;
+            /// The boons (`bot_dungeon_boon`): the spawns of each boon entry on the map (built once per entry), the ones
+            /// given up, the tries per spawn, the chosen one, its user and the settle of the user's click cast.
+            std::map<uint64, std::vector<GateSpawn>> BoonSpawns;   // key = type << 56 | entry
+            std::set<uint64> BoonGaveUp;
+            std::map<uint64, uint32> BoonTries;
+            std::set<uint64> BoonLogged;        // boons whose `none_can_use` row is written
+            uint64 BoonCur = 0;
+            float BoonBest = 0.0f;
+            uint32 BoonBestMs = 0;
+            uint32 BoonTryMs = 0;
+            uint32 BoonMoveMs = 0;
+            uint32 BoonSettleMs = 0;
+            ObjectGuid BoonUser;
         };
         GateState Gates;
 
@@ -1780,6 +1809,19 @@ private:
     /// nearest it uses it through `BotTravelMgr::ExecutePlanHop`. Always true while the gate is open.
     bool GateAct(Player* bot, Run& run, GateTarget const& gate, uint32 now, bool movementOverridden);
 
+    /// The boon of \a step (`bot_dungeon_boon`) the party still needs: true with \a boon naming the chosen spawn while
+    /// a living member lacks the boon's aura and a usable spawn and a member able to use it are left.
+    struct BoonTarget
+    {
+        DungeonBoon Boon;
+        Run::GateState::GateSpawn Spawn;
+        bool Arrived = false;
+    };
+    bool BoonEval(Player* bot, Run& run, BotGuideStep const& step, uint32 now, BoonTarget& out);
+    /// One tick of a boon: the puller marches to the spawn, then the chosen member (the use's conditions met, else
+    /// after casting the boon's form spell) uses it through `BotTravelMgr::ExecutePlanHop` and stands for its cast.
+    bool BoonAct(Player* bot, Run& run, BoonTarget const& boon, uint32 now, bool movementOverridden);
+
     /// The step's point is on this instance map and the puller is still beyond
     /// its arrive radius - the walk `WalkToGuideStep` would make this tick
     /// (what the walk's clear-the-way pick is asked for).
@@ -2302,6 +2344,7 @@ private:
     std::map<uint32, std::vector<NavLink>> _navLinks;
     /// The dungeon gates by map; swapped whole on reload, under `_navMutex`.
     std::map<uint32, std::vector<DungeonGate>> _gates;
+    std::map<uint32, std::vector<DungeonBoon>> _boons;
     /// The chained pulls by map: spawn id -> chain, and chain -> its spawns in file order; swapped whole on reload,
     /// under `_navMutex`.
     std::map<uint32, std::map<uint64, uint32>> _pullChainOf;

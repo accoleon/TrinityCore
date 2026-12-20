@@ -847,8 +847,14 @@ std::optional<bool> BotDungeonMgr::PullerGuideWalk(Player* bot, Run& run, uint32
         // on into them; with nothing on the way the walk goes on as before.
         // A dungeon gate (`bot_dungeon_gate`) holds the step that kills its boss: the walk and the walk
         // clear aim at the gate's next spawn, and the member nearest it uses it.
+        // A boon (`bot_dungeon_boon`) of the step the party still needs goes first: the walk aims at its spawn and a
+        // member able to use it uses it.
         GateTarget gate;
-        bool const gateActive = GateEval(bot, run, *step, now, gate);
+        BoonTarget boon;
+        bool const boonActive = BoonEval(bot, run, *step, now, boon);
+        bool const gateActive = !boonActive && GateEval(bot, run, *step, now, gate);
+        bool const useActive = boonActive || gateActive;
+        bool const useArrived = boonActive ? boon.Arrived : gate.Arrived;
         BotGuideStep const& walkStep = SpawnAnchoredStep(bot, run, *step);
 
         // A run with a pull route pulls the route's next pack, in route order, before the walk goes on: the walk
@@ -874,7 +880,7 @@ std::optional<bool> BotDungeonMgr::PullerGuideWalk(Player* bot, Run& run, uint32
                 return false;
             }
         }
-        if (walkClearRange > 0.0f && !IsCrossing(bot) && (gateActive ? !gate.Arrived : GuideStepAhead(bot, run, walkStep)))
+        if (walkClearRange > 0.0f && !IsCrossing(bot) && (useActive ? !useArrived : GuideStepAhead(bot, run, walkStep)))
         {
             uint32 refusedOnTheWay = 0;
             target = PickNextPack(bot, run, density, pack, walkClearRange, /*onTheWay=*/true, &refusedOnTheWay);
@@ -923,7 +929,7 @@ std::optional<bool> BotDungeonMgr::PullerGuideWalk(Player* bot, Run& run, uint32
         // inside the boss's reach, so the room's trash is pulled from where the walk is once the boss is near. The
         // step's own `path` waypoints are walked first: each leads the walk clear to a pack of its own, and the room
         // is the last leg's.
-        if (!gateActive && !IsCrossing(bot) && &GuideWalkTarget(run, walkStep) == &walkStep)
+        if (!useActive && !IsCrossing(bot) && &GuideWalkTarget(run, walkStep) == &walkStep)
         {
             bool refused = false;
             Creature* const trash = PickBossRoomTrashAhead(bot, run, walkStep, density, pack, refused);
@@ -940,7 +946,8 @@ std::optional<bool> BotDungeonMgr::PullerGuideWalk(Player* bot, Run& run, uint32
                 return false;
         }
 
-        if (gateActive ? GateAct(bot, run, gate, now, movementOverridden) : WalkToGuideStep(bot, run, walkStep, now, movementOverridden))
+        if (boonActive ? BoonAct(bot, run, boon, now, movementOverridden)
+            : gateActive ? GateAct(bot, run, gate, now, movementOverridden) : WalkToGuideStep(bot, run, walkStep, now, movementOverridden))
             return false;
 
         bool bossRoom = false;

@@ -1040,8 +1040,47 @@ class spell_den_of_nalorakk_feast_of_misery_aura : public AuraScript
     }
 };
 
+namespace DenOfNalorakkIncense
+{
+enum
+{
+    SPELL_WARDING_INCENSE = 1271545     // +5% Versatility on every player of the instance for 10 min, kept through death
+};
+}
+
+// 1271538 - Burn Incense: the spellclick of Warding Incense 257419 (PlayerCondition 149611: a Druid in Bear Form or 25
+// Midnight Alchemy), a 4 s cast whose dummy hits the incense. The burner gives the instance's players Warding Incense
+// 1271545 (its own area ally target) and the incense is spent: it loses its spellclick flag.
+class spell_den_of_nalorakk_burn_incense : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ DenOfNalorakkIncense::SPELL_WARDING_INCENSE });
+    }
+
+    void HandleDummy(SpellEffIndex /*effIndex*/)
+    {
+        Unit* const caster = GetCaster();
+        Creature* const incense = GetHitCreature();
+        if (!caster || !incense || !incense->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK))
+            return;
+
+        incense->RemoveNpcFlag(UNIT_NPC_FLAG_SPELLCLICK);
+        SpellCastResult const result = caster->CastSpell(caster, DenOfNalorakkIncense::SPELL_WARDING_INCENSE,
+            CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetOriginalCastId(GetSpell()->m_castId));
+        TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: {} burns Warding Incense {} (spawn {}): Warding Incense {} result {}",
+            caster->GetName(), incense->GetEntry(), incense->GetSpawnId(), uint32(DenOfNalorakkIncense::SPELL_WARDING_INCENSE), uint32(result));
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_den_of_nalorakk_burn_incense::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
 void AddSC_den_of_nalorakk()
 {
+    RegisterSpellScript(spell_den_of_nalorakk_burn_incense);
     RegisterSpellScript(spell_den_of_nalorakk_placing_offering);
     RegisterSpellScript(spell_den_of_nalorakk_bestial_wrath);
     RegisterSpellScript(spell_den_of_nalorakk_glacial_tomb);

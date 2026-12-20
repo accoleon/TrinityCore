@@ -247,12 +247,36 @@ void BotDungeonMgr::LoadDungeonGates(bool reload)
         } while (result->NextRow());
     }
 
+    std::map<uint32, std::vector<DungeonBoon>> freshBoons;
+    uint32 boonRows = 0;
+    if (PreparedQueryResult result = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_DUNGEON_BOONS)))
+    {
+        do
+        {
+            Field* const fields = result->Fetch();
+            DungeonBoon boon;
+            boon.MapId = fields[0].GetUInt32();
+            boon.BossEntry = fields[1].GetUInt32();
+            std::string const type = fields[2].GetString();
+            boon.UseType = type == "gameobject" ? 1 : type == "creature" ? 2 : 0;
+            boon.Entry = fields[3].GetUInt32();
+            boon.Aura = fields[4].GetUInt32();
+            boon.RefreshS = fields[5].GetUInt32();
+            boon.FormSpell = fields[6].GetUInt32();
+            if (!boon.UseType || !boon.Entry || !boon.Aura)
+                continue;
+            freshBoons[boon.MapId].push_back(boon);
+            ++boonRows;
+        } while (result->NextRow());
+    }
+
     {
         std::lock_guard<std::recursive_mutex> navLock(_navMutex);
         _gates.swap(fresh);
+        _boons.swap(freshBoons);
     }
     BotEvent("Debug", "startup", "dungeon_gates").By(reload ? "gm" : "framework").Str("phase", reload ? "reload" : "startup")
-        .UInt("rows", rows).Emit();
+        .UInt("rows", rows).UInt("boon_rows", boonRows).Emit();
     LoadPullChains(reload);
 }
 
@@ -291,6 +315,13 @@ std::vector<BotDungeonMgr::DungeonGate> BotDungeonMgr::CopyDungeonGates(uint32 m
     std::lock_guard<std::recursive_mutex> navLock(_navMutex);
     auto const it = _gates.find(mapId);
     return it == _gates.end() ? std::vector<DungeonGate>() : it->second;
+}
+
+std::vector<BotDungeonMgr::DungeonBoon> BotDungeonMgr::CopyDungeonBoons(uint32 mapId) const
+{
+    std::lock_guard<std::recursive_mutex> navLock(_navMutex);
+    auto const it = _boons.find(mapId);
+    return it == _boons.end() ? std::vector<DungeonBoon>() : it->second;
 }
 
 std::vector<uint32> BotDungeonMgr::GetGateMaps() const
