@@ -33,8 +33,6 @@
 #include "SpellHistory.h"
 #include "SpellMgr.h"
 #include "SpellScript.h"
-#include <mutex>
-#include <unordered_map>
 
 enum RogueSpells
 {
@@ -262,6 +260,7 @@ class spell_rog_blackjack : public AuraScript
 class spell_rog_blade_flurry : public AuraScript
 {
     static constexpr uint32 DancingSteel = 272026;
+    static constexpr uint32 GrandMelee = 193358;
 
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
@@ -300,7 +299,10 @@ class spell_rog_blade_flurry : public AuraScript
         if (!damageInfo)
             return;
         int32 const percent = GetEffect(EFFECT_1) ? GetEffect(EFFECT_1)->GetAmount() : 0;
-        int32 const damage = CalculatePct(int32(damageInfo->GetDamage()), percent);
+        int32 damage = CalculatePct(int32(damageInfo->GetDamage()), percent);
+        // Grand Melee 193358 (a Roll the Bones result): EFFECT_1 percent more Blade Flurry damage.
+        if (AuraEffect const* grandMelee = rogue->GetAuraEffect(GrandMelee, EFFECT_1))
+            AddPct(damage, grandMelee->GetAmountAsInt());
         if (damage <= 0)
             return;
         int32 maxTargets = GetSpellInfo()->GetEffects().size() > EFFECT_2 ? GetSpellInfo()->GetEffect(EFFECT_2).CalcValue(rogue) : 4;
@@ -433,35 +435,6 @@ class spell_rog_deadly_poison : public SpellScript
     }
 };
 
-// 185314 - Deepening Shadows
-class spell_rog_deepening_shadows : public AuraScript
-{
-    bool Validate(SpellInfo const* /*spellInfo*/) override
-    {
-        return ValidateSpellInfo({ SPELL_ROGUE_SHADOW_DANCE });
-    }
-
-    static bool CheckProc(AuraScript const&, AuraEffect const* /*aurEff*/, ProcEventInfo const& procEvent)
-    {
-        if (Spell const* procSpell = procEvent.GetProcSpell())
-            return procSpell->GetPowerTypeCostAmount(POWER_COMBO_POINTS) > 0;
-
-        return false;
-    }
-
-    void HandleProc(AuraEffect const* aurEff, ProcEventInfo const& procInfo) const
-    {
-        Milliseconds amount = duration_cast<Milliseconds>(-FloatSeconds(aurEff->GetAmount()) * *procInfo.GetProcSpell()->GetPowerTypeCostAmount(POWER_COMBO_POINTS));
-        GetTarget()->GetSpellHistory()->ModifyChargeRecoveryTime(sSpellMgr->AssertSpellInfo(SPELL_ROGUE_SHADOW_DANCE, GetCastDifficulty())->ChargeCategoryId, amount / 10);
-    }
-
-    void Register() override
-    {
-        DoCheckEffectProc += AuraCheckEffectProcFn(spell_rog_deepening_shadows::CheckProc, EFFECT_0, SPELL_AURA_DUMMY);
-        OnEffectProc += AuraEffectProcFn(spell_rog_deepening_shadows::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
-    }
-};
-
 // 51667 - Cut to the Chase (called by 196819 Eviscerate, 32645 Envenom, 2098 Dispatch and 441776 Coup de Grace)
 // The finisher extends Slice and Dice by effect 0 seconds per combo point spent, or applies it for that long when it
 // is down (SimulationCraft `trigger_cut_to_the_chase` -> `extend_duration_or_trigger`), capped at the pandemic
@@ -547,46 +520,6 @@ class spell_rog_eviscerate : public SpellScript
     {
         CalcDamage += SpellCalcDamageFn(spell_rog_eviscerate::CalculateDamage);
         AfterCast += SpellCastFn(spell_rog_eviscerate::HandleCutToTheChase);
-    }
-};
-
-// 193358 - Grand Melee
-class spell_rog_grand_melee : public AuraScript
-{
-    bool Validate(SpellInfo const* /*spellInfo*/) override
-    {
-        return ValidateSpellInfo({ SPELL_ROGUE_SLICE_AND_DICE });
-    }
-
-    bool HandleCheckProc(ProcEventInfo& eventInfo)
-    {
-        Spell const* procSpell = eventInfo.GetProcSpell();
-        return procSpell && procSpell->HasPowerTypeCost(POWER_COMBO_POINTS);
-    }
-
-    void HandleProc(AuraEffect* aurEff, ProcEventInfo& procInfo)
-    {
-        Spell const* procSpell = procInfo.GetProcSpell();
-        int32 amount = aurEff->GetAmount() * *procSpell->GetPowerTypeCostAmount(POWER_COMBO_POINTS) * 1000;
-
-        if (Unit* target = GetTarget())
-        {
-            if (Aura* aura = target->GetAura(SPELL_ROGUE_SLICE_AND_DICE))
-                aura->SetDuration(aura->GetDuration() + amount);
-            else
-            {
-                CastSpellExtraArgs args;
-                args.TriggerFlags = TRIGGERED_FULL_MASK;
-                args.AddSpellMod(SPELLVALUE_DURATION, amount);
-                target->CastSpell(target, SPELL_ROGUE_SLICE_AND_DICE, args);
-            }
-        }
-    }
-
-    void Register() override
-    {
-        DoCheckProc += AuraCheckProcFn(spell_rog_grand_melee::HandleCheckProc);
-        OnEffectProc += AuraEffectProcFn(spell_rog_grand_melee::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
     }
 };
 
@@ -723,98 +656,6 @@ class spell_rog_improved_shiv : public SpellScript
     void Register() override
     {
         OnEffectHitTarget += SpellEffectFn(spell_rog_improved_shiv::HandleDummy, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
-    }
-};
-
-// 51690 - Killing Spree
-class spell_rog_killing_spree_aura : public AuraScript
-{
-    bool Validate(SpellInfo const* /*spellInfo*/) override
-    {
-        return ValidateSpellInfo(
-        {
-            SPELL_ROGUE_KILLING_SPREE_TELEPORT,
-            SPELL_ROGUE_KILLING_SPREE_WEAPON_DMG,
-            SPELL_ROGUE_KILLING_SPREE_DMG_BUFF
-        });
-    }
-
-    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
-    {
-        GetTarget()->CastSpell(GetTarget(), SPELL_ROGUE_KILLING_SPREE_DMG_BUFF, true);
-    }
-
-    void HandleEffectPeriodic(AuraEffect const* /*aurEff*/)
-    {
-        while (!_targets.empty())
-        {
-            ObjectGuid guid = Trinity::Containers::SelectRandomContainerElement(_targets);
-            if (Unit* target = ObjectAccessor::GetUnit(*GetTarget(), guid))
-            {
-                GetTarget()->CastSpell(target, SPELL_ROGUE_KILLING_SPREE_TELEPORT, true);
-                GetTarget()->CastSpell(target, SPELL_ROGUE_KILLING_SPREE_WEAPON_DMG, true);
-                break;
-            }
-            else
-                _targets.remove(guid);
-        }
-    }
-
-    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
-    {
-        GetTarget()->RemoveAurasDueToSpell(SPELL_ROGUE_KILLING_SPREE_DMG_BUFF);
-    }
-
-    void Register() override
-    {
-        AfterEffectApply += AuraEffectApplyFn(spell_rog_killing_spree_aura::HandleApply, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY, AURA_EFFECT_HANDLE_REAL);
-        OnEffectPeriodic += AuraEffectPeriodicFn(spell_rog_killing_spree_aura::HandleEffectPeriodic, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
-        AfterEffectRemove += AuraEffectRemoveFn(spell_rog_killing_spree_aura::HandleRemove, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY, AURA_EFFECT_HANDLE_REAL);
-    }
-
-public:
-    void AddTarget(Unit* target)
-    {
-        _targets.push_back(target->GetGUID());
-    }
-
-private:
-    GuidList _targets;
-};
-
-class spell_rog_killing_spree : public SpellScript
-{
-    void FilterTargets(std::list<WorldObject*>& targets)
-    {
-        if (targets.empty() || GetCaster()->GetVehicleBase())
-            FinishCast(SPELL_FAILED_OUT_OF_RANGE);
-    }
-
-    void HandleDummy(SpellEffIndex /*effIndex*/)
-    {
-        if (Aura* aura = GetCaster()->GetAura(SPELL_ROGUE_KILLING_SPREE))
-            if (spell_rog_killing_spree_aura* script = aura->GetScript<spell_rog_killing_spree_aura>())
-                script->AddTarget(GetHitUnit());
-    }
-
-    void Register() override
-    {
-        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_rog_killing_spree::FilterTargets, EFFECT_1, TARGET_UNIT_DEST_AREA_ENEMY);
-        OnEffectHitTarget += SpellEffectFn(spell_rog_killing_spree::HandleDummy, EFFECT_1, SPELL_EFFECT_DUMMY);
-    }
-};
-
-// 385627 - Kingsbane
-class spell_rog_kingsbane : public AuraScript
-{
-    bool CheckProc(AuraEffect const* /*aurEff*/, ProcEventInfo& procInfo)
-    {
-        return procInfo.GetActionTarget()->HasAura(GetId(), GetCasterGUID());
-    }
-
-    void Register() override
-    {
-        DoCheckEffectProc += AuraCheckEffectProcFn(spell_rog_kingsbane::CheckProc, EFFECT_4, SPELL_AURA_PROC_TRIGGER_SPELL);;
     }
 };
 
@@ -1046,6 +887,46 @@ class spell_rog_prey_on_the_weak : public AuraScript
         AfterEffectApply += AuraEffectApplyFn(spell_rog_prey_on_the_weak::OnApply, EFFECT_0, SPELL_AURA_MOD_STUN, AURA_EFFECT_HANDLE_REAL);
     }
 };
+
+// 470347 - Supercharger
+// Adrenaline Rush supercharges EFFECT_0 combo points; a damaging finisher consumes one to act as if it spent EFFECT_1
+// (+ Forced Induction 470668's EFFECT_0) more combo points.
+class spell_rog_supercharger : public AuraScript
+{
+public:
+    void Charge() { _charged = GetEffect(EFFECT_0) ? GetEffect(EFFECT_0)->GetAmountAsInt() : 0; }
+
+    int32 Consume()
+    {
+        if (_charged <= 0)
+            return 0;
+        --_charged;
+        int32 bonus = GetEffect(EFFECT_1) ? GetEffect(EFFECT_1)->GetAmountAsInt() : 0;
+        if (AuraEffect const* forcedInduction = GetTarget()->GetAuraEffect(470668, EFFECT_0))
+            bonus += forcedInduction->GetAmountAsInt();
+        return bonus;
+    }
+
+    int32 Charged() const { return _charged; }
+
+    void Register() override { }
+
+private:
+    int32 _charged = 0;
+};
+
+// The extra combo points a damaging finisher acts as if it spent, consuming one supercharged combo point.
+static int32 ConsumeSupercharge(Unit* caster)
+{
+    Aura* talent = caster ? caster->GetAura(470347) : nullptr;
+    spell_rog_supercharger* script = talent ? talent->GetScript<spell_rog_supercharger>() : nullptr;
+    if (!script)
+        return 0;
+    int32 const bonus = script->Consume();
+    if (bonus > 0)
+        TC_LOG_DEBUG("spells.rogue", "Supercharger 470347: {} finisher +{} combo points, {} supercharged left", caster->GetName(), bonus, script->Charged());
+    return bonus;
+}
 
 // 79096 - Restless Blades
 class spell_rog_restless_blades : public AuraScript
@@ -1360,33 +1241,6 @@ class spell_rog_shuriken_tornado : public AuraScript
     void Register() override
     {
         OnEffectPeriodic += AuraEffectPeriodicFn(spell_rog_shuriken_tornado::HandlePeriodicEffect, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL);
-    }
-};
-
-// 193315 - Sinister Strike
-class spell_rog_sinister_strike : public SpellScript
-{
-    bool Validate(SpellInfo const* /*spellInfo*/) override
-    {
-        return ValidateSpellInfo({ SPELL_ROGUE_T5_2P_SET_BONUS });
-    }
-
-    void HandleDummy(SpellEffIndex /*effIndex*/)
-    {
-        int32 damagePerCombo = GetHitDamage();
-        if (AuraEffect const* t5 = GetCaster()->GetAuraEffect(SPELL_ROGUE_T5_2P_SET_BONUS, EFFECT_0))
-            damagePerCombo += t5->GetAmountAsInt();
-
-        int32 finalDamage = damagePerCombo;
-        if (Optional<int32> comboPointCost = GetSpell()->GetPowerTypeCostAmount(POWER_COMBO_POINTS))
-            finalDamage *= *comboPointCost;
-
-        SetHitDamage(finalDamage);
-    }
-
-    void Register() override
-    {
-        OnEffectHitTarget += SpellEffectFn(spell_rog_sinister_strike::HandleDummy, EFFECT_2, SPELL_EFFECT_DUMMY);
     }
 };
 
@@ -1716,6 +1570,7 @@ class spell_rog_finisher_combo_point_damage : public SpellScript
         _gravediggerComboPoints = 0;
         if (GetSpellInfo()->Id == BetweenTheEyes && caster->HasAura(GravediggerBuff))
             _gravediggerComboPoints = caster->GetPower(POWER_COMBO_POINTS);
+        _superchargeBonus = (GetSpellInfo()->Id == Dispatch || GetSpellInfo()->Id == BetweenTheEyes) ? ConsumeSupercharge(caster) : 0;
     }
 
     int32 SpentComboPoints() const
@@ -1728,9 +1583,9 @@ class spell_rog_finisher_combo_point_damage : public SpellScript
     void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
     {
         if (_maxComboPoints)
-            pctMod *= std::max(1, GetCaster()->GetMaxPower(POWER_COMBO_POINTS));
+            pctMod *= std::max(1, GetCaster()->GetMaxPower(POWER_COMBO_POINTS) + _superchargeBonus);
         else
-            pctMod *= std::max(1, SpentComboPoints());
+            pctMod *= std::max(1, SpentComboPoints() + _superchargeBonus);
     }
 
     // The damage bonus aura lands on the caster: its hit is the one that can add the second stack.
@@ -1802,7 +1657,7 @@ class spell_rog_finisher_combo_point_damage : public SpellScript
     {
         if (GetSpellInfo()->Id != Dispatch)
             return;
-        int32 const spent = _maxComboPoints ? GetCaster()->GetMaxPower(POWER_COMBO_POINTS) : SpentComboPoints();
+        int32 const spent = (_maxComboPoints ? GetCaster()->GetMaxPower(POWER_COMBO_POINTS) : SpentComboPoints()) + _superchargeBonus;
         TriggerCutToTheChase(GetCaster(), GetSpell(), spent);
     }
 
@@ -1824,6 +1679,7 @@ class spell_rog_finisher_combo_point_damage : public SpellScript
 
     bool _maxComboPoints = false;
     int32 _gravediggerComboPoints = 0;
+    int32 _superchargeBonus = 0;
     bool _hitHandled = false;
 };
 
@@ -2056,6 +1912,28 @@ class spell_rog_outlaw_tier_set_4pc : public AuraScript
     }
 };
 
+// 441146 - Unseen Blade
+// Holds Disorienting Strikes' strikes of Unseen Blade that ignore its cooldown: Killing Spree grants them, they end with
+// the talent aura.
+class spell_rog_unseen_blade : public AuraScript
+{
+public:
+    void GrantFreeStrikes(int32 count) { _freeStrikes = std::max(0, count); }
+
+    bool TakeFreeStrike()
+    {
+        if (_freeStrikes <= 0)
+            return false;
+        --_freeStrikes;
+        return true;
+    }
+
+    void Register() override { }
+
+private:
+    int32 _freeStrikes = 0;
+};
+
 namespace RogueTrickster
 {
     static constexpr uint32 UnseenBladeTalent = 441146;
@@ -2073,32 +1951,6 @@ namespace RogueTrickster
     static constexpr uint32 FlashingSteelTalent = 1276630;
     static constexpr uint32 CleverCombatantTalent = 1276679;
     static constexpr uint32 PistolShot = 185763;
-
-    // Disorienting Strikes: the strikes of Unseen Blade left that ignore its cooldown, per rogue. Map threads update
-    // different rogues at once, so the table is locked.
-    class FreeStrikes
-    {
-    public:
-        static void Set(ObjectGuid guid, int32 count)
-        {
-            std::lock_guard<std::mutex> lock(_lock);
-            _strikes[guid] = count;
-        }
-
-        static bool Take(ObjectGuid guid)
-        {
-            std::lock_guard<std::mutex> lock(_lock);
-            auto itr = _strikes.find(guid);
-            if (itr == _strikes.end() || itr->second <= 0)
-                return false;
-            --itr->second;
-            return true;
-        }
-
-    private:
-        static inline std::mutex _lock;
-        static inline std::unordered_map<ObjectGuid, int32> _strikes;
-    };
 
     // One Unseen Blade strike: its damage, Fazed on the target, a Flawless Form stack and an Escalating Blade stack; at
     // Escalating Blade's maximum stacks the next Dispatch becomes Coup de Grace (462127 overrides 2098 with 441776).
@@ -2131,7 +1983,9 @@ namespace RogueTrickster
         bool freeStrike = false;
         if (caster->HasAura(UnseenBladeCooldown))
         {
-            freeStrike = FreeStrikes::Take(caster->GetGUID());
+            if (Aura* talent = caster->GetAura(UnseenBladeTalent))
+                if (spell_rog_unseen_blade* script = talent->GetScript<spell_rog_unseen_blade>())
+                    freeStrike = script->TakeFreeStrike();
             if (!freeStrike)
                 return;
         }
@@ -2218,6 +2072,7 @@ class spell_rog_coup_de_grace : public SpellScript
         }
         if (AuraEffect const* bonus = caster->GetAuraEffect(CoupDeGraceTalent, EFFECT_2))
             comboPoints += bonus->GetAmount();
+        comboPoints += ConsumeSupercharge(caster);
         int32 flawlessStacks = 0;
         if (target->HasAura(Fazed, caster->GetGUID()))
             if (AuraEffect const* stacks = caster->GetAuraEffect(CoupDeGraceTalent, EFFECT_1))
@@ -2270,27 +2125,386 @@ class spell_rog_coup_de_grace_damage : public SpellScript
     }
 };
 
-// 51690 - Killing Spree (Trickster)
-// Flawless Form 441321: Killing Spree grants a Flawless Form stack. Disorienting Strikes 441274: the next EFFECT_1
-// strikes of Unseen Blade ignore its cooldown.
-class spell_rog_trickster_killing_spree : public SpellScript
+namespace OutlawSpells
 {
-    void HandleAfterCast()
+    static constexpr uint32 KillingSpree = 51690;
+    static constexpr uint32 KillingSpreeStrike = 57841;
+    static constexpr uint32 KillingSpreeComboPoint = 1235074;
+    static constexpr uint32 DeeperStratagem = 193531;
+    static constexpr uint32 DeviousStratagem = 394321;
+    static constexpr uint32 DeviousDistractions = 441263;
+    static constexpr uint32 BladeRush = 271877;
+    static constexpr uint32 BladeRushCharge = 271878;
+    static constexpr uint32 BladeRushDamage = 271881;
+    static constexpr uint32 BladeRushEnergy = 271896;
+    static constexpr uint32 BladeFlurryStrike = 331850;
+    static constexpr uint32 DeftManeuvers = 381878;
+    static constexpr uint32 DeftManeuversEnergize = 426586;
+    static constexpr uint32 DancingSteel = 272026;
+    static constexpr uint32 ImprovedAdrenalineRush = 395422;
+    static constexpr uint32 Supercharger = 470347;
+    static constexpr uint32 BetweenTheEyes = 315341;
+}
+
+// 51690 - Killing Spree
+// Finisher: the aura lasts 500 ms per combo point spent (SpellDuration 1319: DurationPerResource 500, MaxDuration 3500) and
+// fires a strike at a random enemy within 10 yards on application and on each 500 ms tick (combo points + 1 strikes),
+// each tick restoring 1235074's combo point. Each combo point spent above 5 (6 with Deeper or Devious Stratagem, 7 with
+// both) raises the strikes' damage by EFFECT_3 percent. Devious Distractions 441263 Fazes every target struck.
+// Trickster: Flawless Form 441321 grants a Flawless Form stack; Disorienting Strikes 441274 lets the next EFFECT_1
+// strikes of Unseen Blade ignore its cooldown.
+class spell_rog_killing_spree_aura : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        using namespace RogueTrickster;
-        Unit* caster = GetCaster();
-        if (caster->HasAura(FlawlessFormTalent))
-            caster->CastSpell(caster, FlawlessForm, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
-        if (AuraEffect const* disorienting = caster->GetAuraEffect(DisorientingStrikesTalent, EFFECT_1))
+        using namespace OutlawSpells;
+        return ValidateSpellInfo({ KillingSpreeStrike, KillingSpreeComboPoint, RogueTrickster::Fazed })
+            && ValidateSpellEffect({ { KillingSpree, EFFECT_3 } });
+    }
+
+public:
+    void Strike() const
+    {
+        using namespace OutlawSpells;
+        Unit* rogue = GetTarget();
+        std::list<Unit*> targets;
+        float const range = 10.0f;
+        Trinity::AnyUnfriendlyUnitInObjectRangeCheck check(rogue, rogue, range);
+        Trinity::UnitListSearcher<Trinity::AnyUnfriendlyUnitInObjectRangeCheck> searcher(rogue, targets, check);
+        Cell::VisitAllObjects(rogue, searcher, range);
+        targets.remove_if([rogue](Unit* unit)
         {
-            FreeStrikes::Set(caster->GetGUID(), disorienting->GetAmount());
-            TC_LOG_DEBUG("spells.rogue", "Disorienting Strikes 441274: {} Killing Spree, {} free Unseen Blade strikes", caster->GetName(), disorienting->GetAmount());
-        }
+            return !unit->IsInCombat() || !rogue->IsValidAttackTarget(unit) || !rogue->IsWithinLOSInMap(unit) || unit->IsTotem() || unit->IsCritter();
+        });
+        if (targets.empty())
+            return;
+        Unit* victim = Trinity::Containers::SelectRandomContainerElement(targets);
+        rogue->CastSpell(victim, KillingSpreeStrike, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetCustomArg(_damageMultiplier));
+        if (rogue->HasAura(DeviousDistractions))
+            rogue->CastSpell(victim, RogueTrickster::Fazed, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+    }
+
+    void HandlePeriodic(AuraEffect const* /*aurEff*/)
+    {
+        Strike();
+        GetTarget()->CastSpell(GetTarget(), OutlawSpells::KillingSpreeComboPoint, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
     }
 
     void Register() override
     {
-        AfterCast += SpellCastFn(spell_rog_trickster_killing_spree::HandleAfterCast);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_rog_killing_spree_aura::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
+    }
+
+    void SetDamageMultiplier(float multiplier) { _damageMultiplier = multiplier; }
+
+private:
+    float _damageMultiplier = 1.0f;
+};
+
+class spell_rog_killing_spree : public SpellScript
+{
+    void HandleBeforeCast()
+    {
+        _comboPoints = GetSpell()->GetPowerTypeCostAmount(POWER_COMBO_POINTS).value_or(0);
+        _bonus = ConsumeSupercharge(GetCaster());
+    }
+
+    void HandleAfterHit()
+    {
+        using namespace OutlawSpells;
+        Unit* caster = GetCaster();
+        Aura* aura = GetHitAura();
+        if (!aura || GetHitUnit() != caster)
+            return;
+
+        int32 const effective = std::max(1, _comboPoints + _bonus);
+        int32 const durationMs = aura->GetMaxDuration();
+
+        int32 threshold = 5;
+        if (caster->HasAura(DeeperStratagem))
+            ++threshold;
+        if (caster->HasAura(DeviousStratagem))
+            ++threshold;
+        float multiplier = 1.0f;
+        if (effective > threshold)
+            multiplier += (effective - threshold) * GetEffectInfo(EFFECT_3).CalcValue(caster) / 100.0f;
+        if (spell_rog_killing_spree_aura* script = aura->GetScript<spell_rog_killing_spree_aura>())
+        {
+            script->SetDamageMultiplier(multiplier);
+            script->Strike();
+        }
+
+        if (caster->HasAura(RogueTrickster::FlawlessFormTalent))
+            caster->CastSpell(caster, RogueTrickster::FlawlessForm, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+        if (AuraEffect const* disorienting = caster->GetAuraEffect(RogueTrickster::DisorientingStrikesTalent, EFFECT_1))
+            if (Aura* unseenBlade = caster->GetAura(RogueTrickster::UnseenBladeTalent))
+                if (spell_rog_unseen_blade* script = unseenBlade->GetScript<spell_rog_unseen_blade>())
+                    script->GrantFreeStrikes(disorienting->GetAmountAsInt());
+
+        TriggerCutToTheChase(caster, GetSpell(), effective);
+        TC_LOG_DEBUG("spells.rogue", "Killing Spree 51690: {} at {} combo points (+{} supercharged), {} ms, damage x{:.2f}",
+            caster->GetName(), _comboPoints, _bonus, durationMs, multiplier);
+    }
+
+    void Register() override
+    {
+        BeforeCast += SpellCastFn(spell_rog_killing_spree::HandleBeforeCast);
+        AfterHit += SpellHitFn(spell_rog_killing_spree::HandleAfterHit);
+    }
+
+    int32 _comboPoints = 0;
+    int32 _bonus = 0;
+};
+
+// 57841 - Killing Spree (strike): Killing Spree's combo point bonus multiplies the damage.
+class spell_rog_killing_spree_strike : public SpellScript
+{
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (float const* multiplier = std::any_cast<float>(&GetSpell()->m_customArg))
+            pctMod *= *multiplier;
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_rog_killing_spree_strike::CalculateDamage);
+    }
+};
+
+// 271877 - Blade Rush
+// Charges the target (271878), strikes it and the enemies around it (271881) and grants 271896's energy.
+class spell_rog_blade_rush : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        using namespace OutlawSpells;
+        return ValidateSpellInfo({ BladeRushCharge, BladeRushDamage, BladeRushEnergy });
+    }
+
+    void HandleDummy(SpellEffIndex /*effIndex*/)
+    {
+        using namespace OutlawSpells;
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!target)
+            return;
+        CastSpellExtraArgs const args = CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell());
+        if (!caster->IsWithinMeleeRange(target))
+            caster->CastSpell(target, BladeRushCharge, args);
+        caster->CastSpell(target, BladeRushDamage, args);
+        caster->CastSpell(caster, BladeRushEnergy, args);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_rog_blade_rush::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// 271881 - Blade Rush (damage)
+// The primary target takes EFFECT_1 percent of the strike; with Blade Flurry up the other targets take Blade Rush 271877's
+// EFFECT_0 percent more. Damage is reduced beyond EFFECT_2 targets (square root scaling).
+class spell_rog_blade_rush_damage : public SpellScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 }, { OutlawSpells::BladeRush, EFFECT_0 } });
+    }
+
+    void CountTargets(std::list<WorldObject*>& targets)
+    {
+        _targetCount = int32(targets.size());
+    }
+
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* victim, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        Unit* caster = GetCaster();
+        if (victim == GetExplTargetUnit())
+            pctMod *= GetEffectInfo(EFFECT_1).CalcValue(caster) / 100.0f;
+        else if (caster->HasAura(SPELL_ROGUE_BLADE_FLURRY))
+            pctMod *= 1.0f + sSpellMgr->AssertSpellInfo(OutlawSpells::BladeRush, DIFFICULTY_NONE)->GetEffect(EFFECT_0).CalcValue(caster) / 100.0f;
+        int32 const cap = GetEffectInfo(EFFECT_2).CalcValue(caster);
+        if (cap > 0 && _targetCount > cap)
+            pctMod *= std::sqrt(float(cap) / float(_targetCount));
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_rog_blade_rush_damage::CountTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
+        CalcDamage += SpellCalcDamageFn(spell_rog_blade_rush_damage::CalculateDamage);
+    }
+
+    int32 _targetCount = 0;
+};
+
+// 13877 - Blade Flurry (cast)
+// The cast strikes nearby enemies with 331850.
+class spell_rog_blade_flurry_cast : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ OutlawSpells::BladeFlurryStrike });
+    }
+
+    void HandleAfterCast()
+    {
+        GetCaster()->CastSpell(GetCaster(), OutlawSpells::BladeFlurryStrike, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_rog_blade_flurry_cast::HandleAfterCast);
+    }
+};
+
+// 331850 - Blade Flurry (initial strike)
+// Strikes up to 5 enemies (8 with Dancing Steel 272026). Deft Maneuvers 381878: EFFECT_1 combo points per target struck
+// (426586) and the energy cost rises by EFFECT_2 per target, up to EFFECT_3.
+class spell_rog_blade_flurry_strike : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ OutlawSpells::DeftManeuversEnergize })
+            && ValidateSpellEffect({ { OutlawSpells::DeftManeuvers, EFFECT_3 } });
+    }
+
+    void FilterTargets(std::list<WorldObject*>& targets)
+    {
+        Unit* caster = GetCaster();
+        targets.remove_if([caster](WorldObject* object)
+        {
+            Unit* unit = object->ToUnit();
+            return !unit || unit->IsTotem() || unit->IsCritter() || !caster->IsWithinLOSInMap(unit);
+        });
+        std::size_t const maxTargets = caster->HasAura(OutlawSpells::DancingSteel) ? 8 : 5;
+        if (targets.size() > maxTargets)
+            Trinity::Containers::RandomResize(targets, maxTargets);
+        _struck = int32(targets.size());
+    }
+
+    void HandleAfterCast()
+    {
+        using namespace OutlawSpells;
+        Unit* caster = GetCaster();
+        if (_struck <= 0 || !caster->HasAura(DeftManeuvers))
+            return;
+        SpellInfo const* deft = sSpellMgr->AssertSpellInfo(DeftManeuvers, DIFFICULTY_NONE);
+        int32 const comboPoints = deft->GetEffect(EFFECT_1).CalcValue(caster) * _struck;
+        int32 const energy = std::min(deft->GetEffect(EFFECT_2).CalcValue(caster) * _struck, deft->GetEffect(EFFECT_3).CalcValue(caster));
+        CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
+        args.SetTriggeringSpell(GetSpell());
+        args.AddSpellMod(SPELLVALUE_BASE_POINT0, comboPoints);
+        args.AddSpellMod(SPELLVALUE_BASE_POINT1, 0);
+        caster->CastSpell(caster, DeftManeuversEnergize, args);
+        caster->ModifyPower(POWER_ENERGY, -energy);
+        TC_LOG_DEBUG("spells.rogue", "Deft Maneuvers 381878: {} Blade Flurry struck {}, +{} combo points, -{} energy", caster->GetName(), _struck, comboPoints, energy);
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_rog_blade_flurry_strike::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
+        AfterCast += SpellCastFn(spell_rog_blade_flurry_strike::HandleAfterCast);
+    }
+
+    int32 _struck = 0;
+};
+
+// 13750 - Adrenaline Rush
+// Improved Adrenaline Rush 395422: fills the combo points. Supercharger 470347: supercharges its EFFECT_0 combo points.
+class spell_rog_adrenaline_rush : public SpellScript
+{
+    void HandleAfterCast()
+    {
+        using namespace OutlawSpells;
+        Unit* caster = GetCaster();
+        if (caster->HasAura(ImprovedAdrenalineRush))
+            caster->SetPower(POWER_COMBO_POINTS, caster->GetMaxPower(POWER_COMBO_POINTS));
+        if (Aura* talent = caster->GetAura(Supercharger))
+            if (spell_rog_supercharger* script = talent->GetScript<spell_rog_supercharger>())
+                script->Charge();
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_rog_adrenaline_rush::HandleAfterCast);
+    }
+};
+
+// 1277933 - Preparation
+class spell_rog_preparation : public SpellScript
+{
+    static constexpr std::array<uint32, 5> Spells = { SPELL_ROGUE_ADRENALINE_RUSH, OutlawSpells::BetweenTheEyes,
+        SPELL_ROGUE_BLADE_FLURRY, OutlawSpells::BladeRush, OutlawSpells::KillingSpree };
+
+    void HandleDummy(SpellEffIndex /*effIndex*/)
+    {
+        SpellHistory* history = GetCaster()->GetSpellHistory();
+        for (uint32 spellId : Spells)
+            history->ResetCooldown(spellId, true);
+    }
+
+    void Register() override
+    {
+        OnEffectHit += SpellEffectFn(spell_rog_preparation::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// 381623 - Thistle Tea
+// The drink Thistle Tea 469779 triggers when the energy falls below its threshold uses a charge, as a cast does.
+class spell_rog_thistle_tea : public SpellScript
+{
+    SpellCastResult CheckCharge()
+    {
+        if (!GetSpell()->IsTriggered())
+            return SPELL_CAST_OK;
+        uint32 const category = GetSpellInfo()->ChargeCategoryId;
+        if (category && !GetCaster()->GetSpellHistory()->HasCharge(category))
+            return SPELL_FAILED_NO_CHARGES_REMAIN;
+        return SPELL_CAST_OK;
+    }
+
+    void HandleAfterCast()
+    {
+        if (!GetSpell()->IsTriggered())
+            return;
+        if (uint32 const category = GetSpellInfo()->ChargeCategoryId)
+            GetCaster()->GetSpellHistory()->ConsumeCharge(category);
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_rog_thistle_tea::CheckCharge);
+        AfterCast += SpellCastFn(spell_rog_thistle_tea::HandleAfterCast);
+    }
+};
+
+// 1267220 - Danger Sense
+// EFFECT_1 percent of the hits taken are reduced by EFFECT_2 percent.
+class spell_rog_danger_sense : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 } });
+    }
+
+    void CalculateAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/)
+    {
+        amount = -1;
+    }
+
+    void HandleAbsorb(AuraEffect* /*aurEff*/, DamageInfo& dmgInfo, uint32& absorbAmount)
+    {
+        absorbAmount = 0;
+        AuraEffect const* chance = GetEffect(EFFECT_1);
+        AuraEffect const* reduction = GetEffect(EFFECT_2);
+        if (chance && reduction && roll_chance(chance->GetAmountAsInt()))
+            absorbAmount = CalculatePct(dmgInfo.GetDamage(), reduction->GetAmountAsInt());
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_rog_danger_sense::CalculateAmount, EFFECT_0, SPELL_AURA_SCHOOL_ABSORB);
+        OnEffectAbsorb += AuraEffectAbsorbFn(spell_rog_danger_sense::HandleAbsorb, EFFECT_0);
     }
 };
 
@@ -2310,16 +2524,12 @@ void AddSC_rogue_spell_scripts()
     RegisterSpellScript(spell_rog_cheat_death);
     RegisterSpellScript(spell_rog_cloaked_in_shadows);
     RegisterSpellScript(spell_rog_deadly_poison);
-    RegisterSpellScript(spell_rog_deepening_shadows);
     RegisterSpellScript(spell_rog_envenom);
     RegisterSpellScript(spell_rog_eviscerate);
-    RegisterSpellScript(spell_rog_grand_melee);
     RegisterSpellScript(spell_rog_honor_among_thieves);
     RegisterSpellScript(spell_rog_improved_garrote);
     RegisterSpellScript(spell_rog_improved_garrote_damage);
     RegisterSpellScript(spell_rog_improved_shiv);
-    RegisterSpellAndAuraScriptPair(spell_rog_killing_spree, spell_rog_killing_spree_aura);
-    RegisterSpellScript(spell_rog_kingsbane);
     RegisterSpellScript(spell_rog_leeching_poison);
     RegisterSpellScript(spell_rog_mastery_main_gauche);
     RegisterSpellScript(spell_rog_night_terrors);
@@ -2338,7 +2548,6 @@ void AddSC_rogue_spell_scripts()
     RegisterSpellScript(spell_rog_shot_in_the_dark_buff);
     RegisterSpellScript(spell_rog_shuriken_storm);
     RegisterSpellScript(spell_rog_shuriken_tornado);
-    RegisterSpellScript(spell_rog_sinister_strike);
     RegisterSpellScript(spell_rog_soothing_darkness);
     RegisterSpellScript(spell_rog_stealth);
     RegisterSpellScript(spell_rog_swift_slasher);
@@ -2353,5 +2562,16 @@ void AddSC_rogue_spell_scripts()
     RegisterSpellScript(spell_rog_unseen_blade_trigger);
     RegisterSpellScript(spell_rog_coup_de_grace);
     RegisterSpellScript(spell_rog_coup_de_grace_damage);
-    RegisterSpellScript(spell_rog_trickster_killing_spree);
+    RegisterSpellAndAuraScriptPair(spell_rog_killing_spree, spell_rog_killing_spree_aura);
+    RegisterSpellScript(spell_rog_killing_spree_strike);
+    RegisterSpellScript(spell_rog_unseen_blade);
+    RegisterSpellScript(spell_rog_supercharger);
+    RegisterSpellScript(spell_rog_blade_rush);
+    RegisterSpellScript(spell_rog_blade_rush_damage);
+    RegisterSpellScript(spell_rog_blade_flurry_cast);
+    RegisterSpellScript(spell_rog_blade_flurry_strike);
+    RegisterSpellScript(spell_rog_adrenaline_rush);
+    RegisterSpellScript(spell_rog_preparation);
+    RegisterSpellScript(spell_rog_thistle_tea);
+    RegisterSpellScript(spell_rog_danger_sense);
 }
