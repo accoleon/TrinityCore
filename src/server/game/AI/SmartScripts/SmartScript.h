@@ -145,6 +145,7 @@ class TC_GAME_API SmartScript
         uint32 mTalkerEntry;
         bool mUseTextTimer;
         uint32 mCurrentPriority;
+        uint32 _diagStateTimer = 0;
         bool mEventSortingRequired;
         uint32 mNestedEventsCounter;
         uint32 mAllEventFlags;

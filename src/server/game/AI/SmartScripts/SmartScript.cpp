@@ -566,7 +566,13 @@ void SmartScript::ProcessAction(SmartScriptHolder& e, Unit* unit, uint32 var0, u
         case SMART_ACTION_CAST:
         {
             if (targets.empty())
+            {
+                if (me && me->GetMapId() == 2825)
+                    TC_LOG_INFO("scripts.ai.los", "SmartAI diag cast: t {} {} {} guid {} spell {} event {} no target (target type {}) threat {} victim {}",
+                        GameTime::GetGameTimeMS(), me->GetEntry(), me->GetName(), me->GetGUID().GetCounter(), e.action.cast.spell, e.event_id,
+                        uint32(e.GetTargetType()), me->GetThreatManager().GetThreatListSize(), me->GetVictim() ? me->GetVictim()->GetName() : std::string("-"));
                 break;
+            }
 
             if (e.action.cast.targetsLimit > 0 && targets.size() > e.action.cast.targetsLimit)
                 Trinity::Containers::RandomResize(targets, e.action.cast.targetsLimit);
@@ -624,6 +630,12 @@ void SmartScript::ProcessAction(SmartScriptHolder& e, Unit* unit, uint32 var0, u
                 }
                 else
                     successfulSpellCast = true;
+
+                if (me && me->GetMapId() == 2825)
+                    TC_LOG_INFO("scripts.ai.los", "SmartAI diag cast: t {} {} {} guid {} spell {} event {} result {} -> {} yd {:.1f} threat {} victim {}",
+                        GameTime::GetGameTimeMS(), me->GetEntry(), me->GetName(), me->GetGUID().GetCounter(), e.action.cast.spell, e.event_id,
+                        uint32(result), target->GetName(), me->GetExactDist(target), me->GetThreatManager().GetThreatListSize(),
+                        me->GetVictim() ? me->GetVictim()->GetName() : std::string("-"));
 
                 TC_LOG_DEBUG("scripts.ai", "SmartScript::ProcessAction:: SMART_ACTION_CAST:: {} casts spell {} on target {} with castflags {} result {}",
                     me ? me->GetGUID() : go->GetGUID(), e.action.cast.spell, target->GetGUID(), e.action.cast.castFlags, uint32(result));
@@ -3932,6 +3944,29 @@ void SmartScript::OnUpdate(uint32 const diff)
         || mScriptType == SMART_SCRIPT_TYPE_AREATRIGGER_ENTITY_CUSTOM)
         && !GetBaseObject())
         return;
+
+    if (me && me->GetMapId() == 2825 && me->IsAlive() && (me->GetEntry() == 241816 || me->GetEntry() == 245752 || me->GetEntry() == 241814 || me->GetEntry() == 241813)
+        && (me->IsInCombat() || me->IsEngaged() || me->IsInEvadeMode()))
+    {
+        _diagStateTimer += diff;
+        if (_diagStateTimer >= 1000)
+        {
+            _diagStateTimer = 0;
+            std::string timers;
+            for (SmartScriptHolder const& ev : mEvents)
+                if (ev.GetEventType() == SMART_EVENT_UPDATE_IC)
+                    timers += Trinity::StringFormat(" e{}:{}/{}{}", ev.event_id, ev.timer, ev.active ? "a" : "-", ev.priority != SmartScriptHolder::DEFAULT_PRIORITY ? "p" : "");
+            uint32 online = 0;
+            for (ThreatReference const* ref : me->GetThreatManager().GetSortedThreatList())
+                if (!ref->IsOffline())
+                    ++online;
+            TC_LOG_INFO("scripts.ai.los", "SmartAI diag state: t {} {} guid {} engaged {} aiengaged {} combat {} evade {} threat {} online {} victim {} casting {} stunned {} hp {:.0f}{}",
+                GameTime::GetGameTimeMS(), me->GetEntry(), me->GetGUID().GetCounter(), uint32(me->IsEngaged()), uint32(me->AI() && me->AI()->IsEngaged()),
+                uint32(me->IsInCombat()), uint32(me->IsInEvadeMode()), me->GetThreatManager().GetThreatListSize(), online,
+                me->GetVictim() ? me->GetVictim()->GetName() : std::string("-"), uint32(me->HasUnitState(UNIT_STATE_CASTING)),
+                uint32(me->HasUnitState(UNIT_STATE_STUNNED)), me->GetHealthPct(), timers);
+        }
+    }
 
     // Don't run any action while evading
     if (me && me->IsInEvadeMode())
