@@ -1,0 +1,6 @@
+clang++ -std=c++20 tests/game/BotPullApproach.cpp src/server/game/Bots/BotPullApproach.cpp catch_amalgamated.o (wow-i1903au-builder /build/offline-tests); ./pullapproach-tests "[BotPullApproach]"
+Filters: [BotPullApproach]
+Randomness seeded to: 1945264003
+===============================================================================
+All tests passed (61 assertions in 9 test cases)
+
