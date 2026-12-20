@@ -99,15 +99,21 @@ when knows(73920) and ready(73920) and in_combat and self_mana_pct >= 20 and not
 when knows(5394) and ready(5394) and in_combat and self_mana_pct >= 15 and count(party_members, hp_pct <= 95) >= 2 -> cast 5394 self
 when knows(444995) and ready(444995) and in_combat and self_mana_pct >= 15 and count(party_members, hp_pct <= 95) >= 2 -> cast 444995 self
 when knows(1064) and self_level >= 10 and ready(1064) and count(party_members, hp_pct <= 90) >= 3 and target_hp_pct <= 90 -> cast 1064 party_member
+# In a party (under 10 members) Chain Heal from two members at 90 percent and Healing Wave from 90 percent: the Mythic+ reference
+# Restoration (Rq8vjW6TXLaMwYPA#1, +24) casts Chain Heal 12, Healing Wave 11, Riptide 9 and one damage spell in the 62 s of its
+# first pull, where bleeds (Razor Dive) and the tank's melee keep two or more members under 90 percent.
+when knows(1064) and self_level >= 10 and ready(1064) and in_combat and group_members < 10 and count(party_members, hp_pct <= 90) >= 2 and target_hp_pct <= 90 -> cast 1064 party_member
+when knows(8004) and self_level >= 4 and ready(8004) and in_combat and group_members < 10 and target_hp_pct <= 90 -> cast 8004 party_member
 # step 3: 8004 Healing Surge (Healing Wave 77472 for Restoration) - item 1125: the tank under a pack is healed from 80 percent, not 60.
 when knows(8004) and self_level >= 4 and ready(8004) and target_hp_pct <= 80 -> cast 8004 party_member
-# Item 1125: no damage spell (steps 8-11) while a party member is below 70 percent. In a raid (10+ members) Flame Shock and
+# Item 1125: no damage spell (steps 8-11) while a party member is below 70 percent; in a party (under 10 members) while one
+# is at 90 percent or less (the Mythic+ reference spends one global cooldown of 62 s on damage in a pull). In a raid (10+ members) Flame Shock and
 # Lava Burst stay off: the raid finder reference player spends its spare global cooldowns on Lightning Bolt only.
 # step 8: 188443 Chain Lightning on two or more enemies (target_enemies_within counts the target), Lightning Bolt on one
-when knows(188443) and self_level >= 24 and ready(188443) and in_combat and not own_aura_up(188443) and not weapon_imbued(188443) and not poison_class_up(188443) and not heal_not_needed(188443) and not dot_still_running(188443) and count(party_members, hp_pct < 70) == 0 and target_enemies_within(10) >= 2 -> cast 188443
+when knows(188443) and self_level >= 24 and ready(188443) and in_combat and not own_aura_up(188443) and not weapon_imbued(188443) and not poison_class_up(188443) and not heal_not_needed(188443) and not dot_still_running(188443) and count(party_members, hp_pct < 70) == 0 and (group_members >= 10 or count(party_members, hp_pct <= 90) == 0) and target_enemies_within(10) >= 2 -> cast 188443
 # step 9: 470411 Flame Shock
-when knows(470411) and self_level >= 10 and ready(470411) and in_combat and not own_aura_up(470411) and not weapon_imbued(470411) and not poison_class_up(470411) and not heal_not_needed(470411) and not dot_still_running(470411) and count(party_members, hp_pct < 70) == 0 and group_members < 10 -> cast 470411
+when knows(470411) and self_level >= 10 and ready(470411) and in_combat and not own_aura_up(470411) and not weapon_imbued(470411) and not poison_class_up(470411) and not heal_not_needed(470411) and not dot_still_running(470411) and count(party_members, hp_pct < 70) == 0 and (group_members >= 10 or count(party_members, hp_pct <= 90) == 0) and group_members < 10 -> cast 470411
 # step 10: 51505 Lava Burst
-when knows(51505) and self_level >= 11 and ready(51505) and in_combat and not own_aura_up(51505) and not weapon_imbued(51505) and not poison_class_up(51505) and not heal_not_needed(51505) and not dot_still_running(51505) and count(party_members, hp_pct < 70) == 0 and group_members < 10 -> cast 51505
+when knows(51505) and self_level >= 11 and ready(51505) and in_combat and not own_aura_up(51505) and not weapon_imbued(51505) and not poison_class_up(51505) and not heal_not_needed(51505) and not dot_still_running(51505) and count(party_members, hp_pct < 70) == 0 and (group_members >= 10 or count(party_members, hp_pct <= 90) == 0) and group_members < 10 -> cast 51505
 # step 11: 188196 Lightning Bolt
-when knows(188196) and self_level >= 1 and ready(188196) and in_combat and not own_aura_up(188196) and not weapon_imbued(188196) and not poison_class_up(188196) and not heal_not_needed(188196) and not dot_still_running(188196) and count(party_members, hp_pct < 70) == 0 -> cast 188196
+when knows(188196) and self_level >= 1 and ready(188196) and in_combat and not own_aura_up(188196) and not weapon_imbued(188196) and not poison_class_up(188196) and not heal_not_needed(188196) and not dot_still_running(188196) and count(party_members, hp_pct < 70) == 0 and (group_members >= 10 or count(party_members, hp_pct <= 90) == 0) -> cast 188196
