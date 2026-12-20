@@ -28,14 +28,14 @@ when in_combat and knows(322507) and self_deadly and not has_aura(322507) and re
 #    322101 sits below Keg Smash (section 9).
 when in_combat and knows(115203) and self_hp_pct <= 35 and ready(115203) -> cast 115203
 # Master of Harmony (Aspect of Harmony 450508): Celestial Infusion starts the vitality draw 450711 and grants the Potential
-# Energy charges Harmonic Surge spends. SimulationCraft's midnight master_of_harmony list: it continues a running draw
-# (450711 up, Empty Barrel 1265133 down), else draws a pool near its cap - 95 percent of maximum health (450508 EFFECT_4;
-# the pool holds at most the monk's maximum health, SimulationCraft also asks both charges banked, and the bot has no
-# maximum-charges read) - and as a filler below Keg Smash and Breath of Fire a pool of 30 percent or more, so a pull does
-# not open on an empty pool the last draw expelled.
-when in_combat and knows(1241059) and has_aura(450508) and has_aura(450711) and not has_aura(1265133) and attackers >= 1 and ready(1241059) -> cast 1241059
-when in_combat and knows(1241059) and has_aura(450508) and self_aura_amount_hp_pct(450508, 4) >= 95 and attackers >= 1 and ready(1241059) -> cast 1241059
-when in_combat and knows(1241059) and attackers >= 1 and self_hp_pct <= 70 and ready(1241059) -> cast 1241059
+# Energy charges Harmonic Surge spends. A cast while a draw runs ends that draw and expels its whole remaining pool at once
+# as Purified Spirit 450820 (spell_monk.cpp StartAspectOfHarmonySpender, SimulationCraft's spender_t::trigger), so no
+# Celestial Infusion row casts while 450711 is up: the reference Brewmaster casts none of its nine with 450711 up. It draws a
+# pool near its cap - 95 percent of maximum health (450508 EFFECT_4; the pool holds at most the monk's maximum health,
+# SimulationCraft also asks both charges banked, and the bot has no maximum-charges read) - and as a filler below Keg Smash
+# and Breath of Fire a pool of 30 percent or more, so a pull does not open on an empty pool the last draw expelled.
+when in_combat and knows(1241059) and has_aura(450508) and not has_aura(450711) and self_aura_amount_hp_pct(450508, 4) >= 95 and attackers >= 1 and ready(1241059) -> cast 1241059
+when in_combat and knows(1241059) and not has_aura(450711) and attackers >= 1 and self_hp_pct <= 70 and ready(1241059) -> cast 1241059
 when in_combat and knows(322507) and attackers >= 1 and self_hp_pct <= 70 and ready(322507) -> cast 322507
 
 # 5. Active mitigation: Purifying Brew 119582 on Heavy Stagger 124273 or Moderate Stagger 124274, and on
@@ -62,16 +62,18 @@ when victim and knows(205523) and ready(205523) -> cast 205523 victim
 when in_combat and knows(325153) and enemies_within(8) >= 3 and ready(325153) -> cast_at 325153 at victim
 when in_combat and knows(322101) and self_hp_pct <= 80 and (power(3) >= 55 or not knows(121253)) and ready(322101) -> cast 322101
 # Celestial Infusion as the Master of Harmony filler (see section 4): a pool of 30 percent of maximum health or more.
-when in_combat and knows(1241059) and has_aura(450508) and self_aura_amount_hp_pct(450508, 4) >= 30 and attackers >= 1 and ready(1241059) -> cast 1241059
+when in_combat and knows(1241059) and has_aura(450508) and not has_aura(450711) and self_aura_amount_hp_pct(450508, 4) >= 30 and attackers >= 1 and ready(1241059) -> cast 1241059
 
 # 10. Chi Burst 123986; execute: Touch of Death 322109.
 when victim and knows(123986) and ready(123986) -> cast 123986 victim
 when victim and knows(322109) and target_hp_pct <= 15 and ready(322109) -> cast 322109 victim
 
 # 11. Filler with spare Energy (25 above the Keg Smash reserve): Spinning Crane Kick 322729 replaces
-#     Tiger Palm 100780 at 8+ enemies; before Keg Smash is bought it is the pack filler at 3+.
+#     Tiger Palm 100780 at 8+ enemies; before Keg Smash is bought it is the pack filler at 3+. With Counterstrike
+#     383785 the filler Tiger Palm waits for its charge 383800 (+100 percent) unless Energy is near its cap: the reference
+#     Brewmaster lands 91 percent of its Tiger Palms with the charge.
 when in_combat and knows(322729) and ((knows(121253) and power(3) >= 65 and enemies_within(8) >= 8) or (not knows(121253) and power(3) >= 25 and enemies_within(8) >= 3)) and ready(322729) -> cast 322729
-when victim and knows(100780) and (power(3) >= 65 or (not knows(121253) and power(3) >= 25)) and ready(100780) -> cast 100780 victim
+when victim and knows(100780) and ((power(3) >= 65 and (has_aura(383800) or not has_aura(383785) or power(3) >= 90)) or (not knows(121253) and power(3) >= 25)) and ready(100780) -> cast 100780 victim
 
 # 15. Swing.
 when in_combat -> start_attack victim else current_target

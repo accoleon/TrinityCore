@@ -2523,6 +2523,40 @@ class spell_dru_tooltip_bleed_copy : public AuraScript
     }
 };
 
+// 474530 - Circle of the Wild, 474541 - Circle of the Heavens: "$?a137012[$s3][$s1]%" - Restoration takes EFFECT_2/EFFECT_3,
+// every other spec EFFECT_0/EFFECT_1. 1270592 - Patient Custodian: Feral takes EFFECT_0/EFFECT_1, every other spec
+// EFFECT_2/EFFECT_3. The effects of the other spec carry no amount (SimulationCraft's register_passive_effect_mask).
+class spell_dru_spec_split_passive : public AuraScript
+{
+    static constexpr uint32 PatientCustodian = 1270592;
+
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_3 } });
+    }
+
+    bool Load() override
+    {
+        return GetUnitOwner()->IsPlayer();
+    }
+
+    void CalculateAmount(AuraEffect const* aurEff, SpellEffectValue& amount, bool& /*canBeRecalculated*/) const
+    {
+        ChrSpecialization const spec = GetUnitOwner()->ToPlayer()->GetPrimarySpecialization();
+        bool const firstPair = GetId() == PatientCustodian
+            ? spec == ChrSpecialization::DruidFeral
+            : spec != ChrSpecialization::DruidRestoration;
+        bool const effectInFirstPair = aurEff->GetEffIndex() <= EFFECT_1;
+        if (firstPair != effectInFirstPair)
+            amount = 0;
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_dru_spec_split_passive::CalculateAmount, EFFECT_ALL, SPELL_AURA_ANY);
+    }
+};
+
 // 22568 - Ferocious Bite
 class spell_dru_ferocious_bite : public SpellScript
 {
@@ -7326,6 +7360,7 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_embrace_of_the_dream_effect);
     RegisterSpellAndAuraScriptPair(spell_dru_entangling_roots, spell_dru_entangling_roots_aura);
     RegisterSpellScript(spell_dru_ferocious_bite);
+    RegisterSpellScript(spell_dru_spec_split_passive);
     RegisterSpellScript(spell_dru_ferocious_bite_talents);
     RegisterSpellScript(spell_dru_unseen_attack);
     RegisterSpellScript(spell_dru_unseen_slash_bleed);
