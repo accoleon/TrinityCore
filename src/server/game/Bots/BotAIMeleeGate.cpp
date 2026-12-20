@@ -16,6 +16,7 @@
  */
 
 #include "BotAIInternal.h"
+#include "BotTankFacing.h"
 
 namespace
 {
@@ -35,6 +36,11 @@ namespace
     // How often a tank may step back to bring the attackers behind it into its front arc
     // (NPCBots `AdjustTankingPosition`), drawn per step from this interval.
     constexpr uint32 BOT_TANK_STEP_MIN_MS = 2000;
+    // The tank's step off attackers behind it: the attackers within this many yards count, the step is at least this
+    // long, and this many bearings round the tank are tried.
+    constexpr float BOT_TANK_STEP_PACK_YD = 12.0f;
+    constexpr float BOT_TANK_STEP_MIN_YD = 5.0f;
+    constexpr uint32 BOT_TANK_STEP_DIRECTIONS = 12;
     constexpr uint32 BOT_TANK_STEP_MAX_MS = 4000;
     /// How long a melee damage dealer leaves a target with no dry spot in reach once it took another that stands dry.
     constexpr uint32 BOT_MELEE_DRY_GIVE_BACK_MS = 5000;
@@ -1309,81 +1315,86 @@ bool BotAI::TankStepBack(Unit* target, bool inReach, uint32 behind, uint32 attac
 
     _nextTankStepMs = now + urand(BOT_TANK_STEP_MIN_MS, BOT_TANK_STEP_MAX_MS);
 
-    float const stepYd = std::max(target->GetCombatReach(), 3.0f);
     float const x0 = me->GetPositionX();
     float const y0 = me->GetPositionY();
     float const z0 = me->GetPositionZ();
-
-    // Away from the attackers in melee reach first (their centroid's bearing; the facing when they balance out), so they
-    // close on the tank from one side; a point out of line of sight tries the next of 5 rotated bearings (NPCBots' 0.31 pi
-    // steps, cumulative).
-    float orientation = me->GetOrientation();
-    {
-        float cx = 0.0f, cy = 0.0f;
-        uint32 n = 0;
-        for (Unit const* attacker : me->getAttackers())
-            if (attacker->IsAlive() && attacker->IsWithinMeleeRange(me))
-            {
-                cx += attacker->GetPositionX();
-                cy += attacker->GetPositionY();
-                ++n;
-            }
-        if (n >= 2)
-        {
-            cx /= float(n);
-            cy /= float(n);
-            if (me->GetExactDist2d(cx, cy) > 0.5f)
-                orientation = me->GetAbsoluteAngle(cx, cy);
-        }
-    }
-    bool found = false;
-    float x = x0, y = y0, z = z0;
     float floor0 = me->GetFloorZ();
     if (!(floor0 > INVALID_HEIGHT))
         floor0 = z0;
+
+    // The attackers the step plays for: those within reach of closing on the tank in a few seconds.
+    std::vector<Unit const*> pack;
+    for (Unit const* attacker : me->getAttackers())
+        if (attacker->IsAlive() && me->GetExactDist2d(attacker) <= BOT_TANK_STEP_PACK_YD)
+            pack.push_back(attacker);
+    // How many of the pack lie in front of a tank standing at (px, py) and facing its target as far as the swing arc
+    // allows (`BotTankFacing::PackFacing`), and that facing.
+    auto const frontFrom = [&](float px, float py, float& facing)
+    {
+        std::vector<float> bearings;
+        bearings.reserve(pack.size());
+        for (Unit const* attacker : pack)
+            bearings.push_back(std::atan2(attacker->GetPositionY() - py, attacker->GetPositionX() - px));
+        float const targetBearing = std::atan2(target->GetPositionY() - py, target->GetPositionX() - px);
+        facing = Position::NormalizeOrientation(BotTankFacing::PackFacing(targetBearing, bearings, float(M_PI) / 3.0f - 0.1f));
+        return BotTankFacing::InFront(facing, bearings);
+    };
+
+    // A pack on two sides of the tank (the creatures it brought behind it, those already fighting at the stand in front)
+    // keeps some behind it at any facing; the step is the point round the tank, of BOT_TANK_STEP_DIRECTIONS bearings,
+    // that puts the most of the pack in front, with the swing arc still on the target. The step waits for a point that
+    // gains at least two.
+    float hereFacing = 0.0f;
+    uint32 const hereFront = frontFrom(x0, y0, hereFacing);
+    float const stepYd = std::max(target->GetCombatReach(), BOT_TANK_STEP_MIN_YD);
+    bool found = false;
+    uint32 bestFront = hereFront + 1;
+    float x = x0, y = y0, z = z0, face = hereFacing;
     uint32 ledgeRefused = 0;
     uint32 aggroRefused = 0;
     uint32 liquidRefused = 0;
-    for (uint32 i = 0; i < 6; ++i)
+    for (uint32 i = 0; i < BOT_TANK_STEP_DIRECTIONS; ++i)
     {
-        if (i)
-            orientation = Position::NormalizeOrientation(orientation + (i + 1) * float(M_PI) * 0.31f);
-
-        x = x0 - stepYd * std::cos(orientation);
-        y = y0 - stepYd * std::sin(orientation);
-        z = z0;
-        if (me->IsWithinLOS(x, y, z))
+        float const bearing = me->GetOrientation() + float(M_PI) + 2.0f * float(M_PI) * float(i) / float(BOT_TANK_STEP_DIRECTIONS);
+        float cx = x0 + stepYd * std::cos(bearing);
+        float cy = y0 + stepYd * std::sin(bearing);
+        float cz = z0;
+        float candidateFacing = 0.0f;
+        uint32 const front = frontFrom(cx, cy, candidateFacing);
+        if (front <= bestFront || !me->IsWithinLOS(cx, cy, cz))
+            continue;
+        // The step stays on the floor the tank stands on; a bearing whose point resolves more than a step-up off it (off a
+        // ledge, onto the floor below) is refused like one out of sight.
+        me->UpdateAllowedPositionZ(cx, cy, cz);
+        if (std::fabs(cz - floor0) > BotSteer::SURFACE_STEP_UP_YD)
         {
-            // The step stays on the floor the tank stands on; a bearing whose point resolves more than a
-            // step-up off it (off a ledge, onto the floor below) is refused like one out of sight.
-            me->UpdateAllowedPositionZ(x, y, z);
-            if (std::fabs(z - floor0) > BotSteer::SURFACE_STEP_UP_YD)
-            {
-                ++ledgeRefused;
-                continue;
-            }
-            // A step into an un-engaged creature's aggro radius is refused like one off a ledge.
-            if (!sBotDungeonMgr->TankMoveAllowed(me, x, y, z, "step_back"))
-            {
-                ++aggroRefused;
-                continue;
-            }
-            // So is a step into a liquid that hurts the tank: the liquid step-out walks it back at once.
-            if (!me->IsImmuneToEnvironmentalDamage() && SpotInHarmfulLiquid(x, y, z))
-            {
-                ++liquidRefused;
-                continue;
-            }
-            found = true;
-            break;
+            ++ledgeRefused;
+            continue;
         }
+        // A step into an un-engaged creature's aggro radius is refused like one off a ledge.
+        if (!sBotDungeonMgr->TankMoveAllowed(me, cx, cy, cz, "step_back"))
+        {
+            ++aggroRefused;
+            continue;
+        }
+        // So is a step into a liquid that hurts the tank: the liquid step-out walks it back at once.
+        if (!me->IsImmuneToEnvironmentalDamage() && SpotInHarmfulLiquid(cx, cy, cz))
+        {
+            ++liquidRefused;
+            continue;
+        }
+        found = true;
+        bestFront = front;
+        x = cx;
+        y = cy;
+        z = cz;
+        face = candidateFacing;
     }
 
     if (!found)
         return false;
 
-    // It keeps facing its victim from the new spot (a point move turns a unit along its path).
-    float const face = Position::NormalizeOrientation(std::atan2(target->GetPositionY() - y, target->GetPositionX() - x));
+    // It faces the pack from the new spot, its target inside the swing arc (a point move turns a unit along its path).
     {
         float dx = x, dy = y, dz = z;
         BotEncounter::DetourFor(me, dx, dy, dz);
@@ -1394,7 +1405,7 @@ bool BotAI::TankStepBack(Unit* target, bool inReach, uint32 behind, uint32 attac
 
     // Diagnostic only: the point's x/y/z after UpdateAllowedPositionZ and the z it started from.
     BotEvent("Combat", "spacing", "step_back").Bot(me).Str("what", "step").Str("target", target->GetName()).UInt("entry", target->GetEntry())
-        .Int("outside_arc", behind).Int("attackers", attackers).Real("step_yd", stepYd)
+        .Int("outside_arc", behind).Int("attackers", attackers).Real("step_yd", stepYd).UInt("pack", pack.size()).UInt("front_before", hereFront).UInt("front_after", bestFront)
         .Real("dest_x", x).Real("dest_y", y).Real("dest_z", z).Real("z0", z0).UInt("ledge_refused", ledgeRefused).UInt("aggro_refused", aggroRefused).UInt("liquid_refused", liquidRefused).Emit();
     return true;
 }

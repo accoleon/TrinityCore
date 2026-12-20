@@ -1,0 +1,10 @@
+== party i (instance 9), keystone start t=1797780259241
+-- lust (guide: route pull 7 Spirit of Hunger at 34.3 s, route pull 20 Avatar of Determination at 679.7 s)
+     163.9 s order  Kukokarni spell 2825 route_pull 7 victim 245855 spawn 11000504 from_pull 0 ms
+     168.3 s order  Kukokarni landed  target 245855 from_pull 4422 ms
+-- chained gathers
+     469.9 s chain 21 begin living 17 pack 17
+     507.9 s chain 21 collapse_begin fighting 13 near8yd 4 far 40 yd entry 241814 stand 0 ms tank 40%
+     509.6 s chain 21 collapsed fighting 13 near8yd 11 far 40 yd entry 241814 stand 1625 ms tank 100%
+     509.6 s chain 21 END tank_health after 39.6 s pack 15 alive 15 skipped 1 tank 100% min 22%
+-- deaths 11: 204 Tuflashori, 395 Tretrarreisi, 507 Tretrarreisi, 512 Viadoki, 516 Tuflashori, 519 Viadoki, 520 Kukokarni, 521 Saedragliaxi, 564 Tuflashori, 652 Tretrarreisi, 804 Tuflashori

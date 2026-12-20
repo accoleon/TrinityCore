@@ -28,7 +28,7 @@ S = lambda t: (t - start) / 1000
 print(f"== party {suf}: chain21 begin {S(c0):.1f} s, collapse {S(coll) if coll else '-'} s, tank death {S(death) if death else '-'} s; window {S(a):.1f}-{S(b):.1f}")
 sec = collections.defaultdict(lambda: collections.Counter())
 src = collections.defaultdict(collections.Counter); heal = collections.Counter(); casts = collections.defaultdict(collections.Counter)
-other = []; absb = collections.Counter()
+other = []; absb = collections.Counter(); landed = collections.Counter(); steps = 0
 for t, n, f, ty, p in rows:
     if not a <= t <= b: continue
     d = J(p); s = int((t - a) / 1000)
@@ -41,9 +41,14 @@ for t, n, f, ty, p in rows:
             aid, amt = part.split(":"); absb[aid] += int(float(amt))
         sec[s]["orig"] += d.get("original", 0); sec[s]["stag"] += d.get("staggered", 0)
         sec[s]["taken"] += d.get("health_removed", 0); sec[s]["hp"] = d.get("hp", 0); sec[s]["max"] = d.get("max_hp", 1)
-        if d.get("spell") == 0: sec[s]["swings"] += 1; sec[s]["avoid"] += d.get("outcome") in ("dodge", "parry", "miss")
+        if d.get("spell") == 0:
+            sec[s]["swings"] += 1; sec[s]["avoid"] += d.get("outcome") in ("dodge", "parry", "miss")
+            landed["all"] += d.get("outcome") not in ("dodge", "parry", "miss")
+            landed["at100"] += d.get("outcome") not in ("dodge", "parry", "miss") and d.get("dodge_pct", 0) >= 100
     elif f == "heal" and ty == "done" and d.get("target") == tank:
         heal[(party[n], d.get("spell"))] += d.get("effective", 0); sec[s]["healed"] += d.get("effective", 0)
+    elif n == tank and f == "spacing" and ty == "step_back" and d.get("what") == "step":
+        steps += 1
     elif f == "rotation" and ty == "cast_verified" and n in (tank, healer):
         casts[party[n]][d.get("spell")] += 1
     elif f in ("cooldown", "controller", "consumable", "trinket") or (f == "damage" and ty == "stagger_cleared") or f == "death":
@@ -56,6 +61,7 @@ for s in sorted(sec):
 print("-- taken by source (k/s over the window, n, avoided, staggered k/s, absorbed k/s)")
 for k, c in sorted(src.items(), key=lambda x: -x[1]["removed"])[:14]:
     print(f"   {k:32} {c['removed']/span/1e3:7.0f} n {c['n']:3d} avoid {c['avoid']:3d} orig {c['orig']/span/1e3:6.0f} stag {c['stag']/span/1e3:6.0f} abs {c['abs']/span/1e3:6.0f}")
+print(f"-- landed melee hits {landed['all']}, at a dodge chance of 100% or more (from behind) {landed['at100']}; tank step-backs {steps}")
 print("-- healing received (k/s)")
 for k, v in heal.most_common(16): print(f"   {k[0]:6} {k[1]:8} {v/span/1e3:7.1f}")
 print("-- absorbed by aura (k/s): " + ", ".join(f"{k} {v/span/1e3:.0f}" for k, v in absb.most_common(10)))

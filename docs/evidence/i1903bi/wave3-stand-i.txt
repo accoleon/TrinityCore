@@ -1,0 +1,105 @@
+== party i: chain21 begin 469.9 s, collapse 507.945 s, tank death 511.886 s; window 497.9-511.9
+sec  hp%  orig_k stag_k taken_k healed_k swings avoided
+  0    90      58      0       58       42      0      0
+  1     0       0      0        0      140      0      0
+  2     0       0      0        0        0      0      0
+  3     0       0      0        0        0      0      0
+  4     0       0      0        0        0      0      0
+  5    83     858    387      285       42      0      0
+  6    83      39      0       39       29      1      1
+  7    78    1465   1147      309      372      1      0
+  8    61     873    224      390       70      0      0
+  9    40    1865   1398      377       55      3      1
+ 10    22    1696   1152      304     1030      3      1
+ 11    70    2466   1750      770      455      6      3
+ 12    33    1543   1039      589      267      5      3
+ 13     0    3618   2566      777      154      7      3
+-- taken by source (k/s over the window, n, avoided, staggered k/s, absorbed k/s)
+   Stagger                               64 n  18 avoid   0 orig     99 stag      0 abs     22
+   Thornclaw Gatherer:melee              48 n   6 avoid   1 orig    270 stag    208 abs    215
+   Earthwhisper Tende:1241214            44 n   2 avoid   0 orig    118 stag     44 abs     68
+   Spirit of Hunger:1238725              39 n   5 avoid   0 orig     95 stag     86 abs     46
+   Curious Yearling:melee                26 n  11 avoid   6 orig    142 stag    110 abs    113
+   Earthwhisper Tende:melee              21 n   3 avoid   1 orig    118 stag     91 abs     94
+   Spirit of Hunger:melee                21 n   2 avoid   1 orig    103 stag     82 abs     82
+   Territorial Matria:melee              18 n   4 avoid   3 orig     94 stag     73 abs     73
+-- landed melee hits 14, at a dodge chance of 100% or more (from behind) 4; tank step-backs 1
+-- healing received (k/s)
+   Brew     383701    40.7
+   Brew     216521    38.2
+   Brew    1295247    37.9
+   Brew    1263408    16.7
+   Brew     124507    15.4
+   Brew    1265145    12.0
+   Brew     143924     9.0
+   Resto    462425     5.4
+   Resto       379     5.2
+   Brew     322101     2.9
+   Resto     61295     2.9
+   Brew     130654     1.8
+   Resto     52042     1.4
+   Resto    382024     0.7
+-- absorbed by aura (k/s): 115069 693, 1241059 39, 455179 19, 414143 13
+-- Brew casts: 121253x3, 115181x2, 205523x2, 119582x2, 322101x2, 1241059x1, 132578x1, 322729x1
+-- Resto casts: 61295x2, 77472x1
+-- rows
+  498.2 Resto  cooldown.cast {"spell":378081,"line":143,"haste":false,"opener":false,"cooldown_ms":60000,"encounter":false,"in_combat":true,"target_entry":0,"victim_entry":241809}
+  498.6 Brew   controller.order {"order_id":91,"kind":"pull_walk","bot":"Viadoki","party":9,"target_guid":230,"target_entry":245855,"spell":0,"spell_name":"","state":"landed","reason":"","atte
+  498.6 Brew   controller.order {"order_id":92,"kind":"pull_walk","bot":"Viadoki","party":9,"target_guid":214,"target_entry":241809,"spell":0,"spell_name":"","state":"issued","reason":"","atte
+  498.6 Brew   controller.order {"order_id":92,"kind":"pull_walk","bot":"Viadoki","party":9,"target_guid":214,"target_entry":241809,"spell":0,"spell_name":"","state":"accepted","reason":"","at
+  498.9 Brew   damage.stagger_cleared {"spell":0,"amount":15,"pool_before":15,"pool_after":0}
+  500.0 Feral  controller.order {"order_id":93,"kind":"kick","bot":"Tuflashori","party":9,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"issued","re
+  500.0 Feral  controller.order {"order_id":93,"kind":"kick","bot":"Tuflashori","party":9,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"accepted","
+  500.8 Feral  controller.order {"order_id":93,"kind":"kick","bot":"Tuflashori","party":9,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"refused","r
+  501.8 Outlaw controller.order {"order_id":94,"kind":"target","bot":"Saedragliaxi","party":9,"target_guid":392,"target_entry":245567,"spell":0,"spell_name":"","state":"issued","reason":"","at
+  501.8 Arms   controller.order {"order_id":95,"kind":"target","bot":"Tretrarreisi","party":9,"target_guid":392,"target_entry":245567,"spell":0,"spell_name":"","state":"issued","reason":"","at
+  501.8 Feral  controller.order {"order_id":96,"kind":"target","bot":"Tuflashori","party":9,"target_guid":392,"target_entry":245567,"spell":0,"spell_name":"","state":"issued","reason":"","atte
+  501.8 Outlaw controller.order {"order_id":94,"kind":"target","bot":"Saedragliaxi","party":9,"target_guid":392,"target_entry":245567,"spell":0,"spell_name":"","state":"accepted","reason":"","
+  501.8 Arms   controller.order {"order_id":95,"kind":"target","bot":"Tretrarreisi","party":9,"target_guid":392,"target_entry":245567,"spell":0,"spell_name":"","state":"accepted","reason":"","
+  501.8 Feral  controller.order {"order_id":96,"kind":"target","bot":"Tuflashori","party":9,"target_guid":392,"target_entry":245567,"spell":0,"spell_name":"","state":"accepted","reason":"","at
+  502.7 Brew   controller.order {"order_id":92,"kind":"pull_walk","bot":"Viadoki","party":9,"target_guid":214,"target_entry":241809,"spell":0,"spell_name":"","state":"fired","reason":"","attem
+  504.0 Outlaw controller.order {"order_id":97,"kind":"defensive","bot":"Saedragliaxi","party":9,"target_guid":139,"target_entry":0,"spell":5277,"spell_name":"Evasion","state":"issued","reason
+  504.0 Outlaw controller.order {"order_id":97,"kind":"defensive","bot":"Saedragliaxi","party":9,"target_guid":139,"target_entry":0,"spell":5277,"spell_name":"Evasion","state":"accepted","reas
+  504.4 Feral  controller.order {"order_id":98,"kind":"kick","bot":"Tuflashori","party":9,"target_guid":173,"target_entry":241814,"spell":1297696,"spell_name":"Healing Breeze","state":"issued"
+  504.4 Feral  controller.order {"order_id":98,"kind":"kick","bot":"Tuflashori","party":9,"target_guid":173,"target_entry":241814,"spell":1297696,"spell_name":"Healing Breeze","state":"accepte
+  504.6 Brew   controller.order {"order_id":92,"kind":"pull_walk","bot":"Viadoki","party":9,"target_guid":214,"target_entry":241809,"spell":0,"spell_name":"","state":"landed","reason":"","atte
+  504.6 Brew   controller.order {"order_id":99,"kind":"pull_walk","bot":"Viadoki","party":9,"target_guid":202,"target_entry":241813,"spell":0,"spell_name":"","state":"issued","reason":"","atte
+  504.6 Brew   controller.order {"order_id":99,"kind":"pull_walk","bot":"Viadoki","party":9,"target_guid":202,"target_entry":241813,"spell":0,"spell_name":"","state":"accepted","reason":"","at
+  505.2 Brew   damage.stagger_cleared {"spell":119582,"amount":885683,"pool_before":1476139,"pool_after":590455}
+  505.4 Outlaw controller.order {"order_id":97,"kind":"defensive","bot":"Saedragliaxi","party":9,"target_guid":139,"target_entry":0,"spell":5277,"spell_name":"Evasion","state":"cancelled","rea
+  506.3 Feral  controller.order {"order_id":98,"kind":"kick","bot":"Tuflashori","party":9,"target_guid":173,"target_entry":241814,"spell":1297696,"spell_name":"Healing Breeze","state":"refused
+  506.4 Feral  controller.order {"order_id":100,"kind":"kick","bot":"Tuflashori","party":9,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"issued","r
+  506.4 Feral  controller.order {"order_id":100,"kind":"kick","bot":"Tuflashori","party":9,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"accepted",
+  506.8 Arms   death.died {"cause":"creature","env_type":0,"killer_entry":241813,"killer_guid":"Creature-0-1-2825-0-241813-00000000A9","killer_name":"Thornclaw Gatherer","killer_level":8
+  506.8 Arms   death.held {"rule":"Carrier","reason":"because 'Kukokarni' carries resurrection 2008 and stands 7.2 yd away (Bot.CorpseRecovery.RezReachYards = 150)","held_ms":0,"hold_ms"
+  507.3 Arms   controller.order {"order_id":95,"kind":"target","bot":"Tretrarreisi","party":9,"target_guid":392,"target_entry":245567,"spell":0,"spell_name":"","state":"refused","reason":"dead
+  507.3 Arms   controller.order {"order_id":101,"kind":"recovery","bot":"Tretrarreisi","party":9,"target_guid":0,"target_entry":0,"spell":0,"spell_name":"","state":"issued","reason":"","attemp
+  507.4 Feral  controller.order {"order_id":100,"kind":"kick","bot":"Tuflashori","party":9,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"refused","
+  507.5 Resto  controller.order {"order_id":102,"kind":"dispel","bot":"Kukokarni","party":9,"target_guid":137,"target_entry":0,"spell":77130,"spell_name":"Purify Spirit","state":"issued","reas
+  507.5 Feral  controller.order {"order_id":103,"kind":"dispel","bot":"Tuflashori","party":9,"target_guid":135,"target_entry":0,"spell":2782,"spell_name":"Remove Corruption","state":"issued","
+  507.6 Feral  controller.order {"order_id":103,"kind":"dispel","bot":"Tuflashori","party":9,"target_guid":135,"target_entry":0,"spell":2782,"spell_name":"Remove Corruption","state":"accepted"
+  507.6 Resto  controller.order {"order_id":102,"kind":"dispel","bot":"Kukokarni","party":9,"target_guid":137,"target_entry":0,"spell":77130,"spell_name":"Purify Spirit","state":"accepted","re
+  507.6 Feral  controller.order {"order_id":103,"kind":"dispel","bot":"Tuflashori","party":9,"target_guid":135,"target_entry":0,"spell":2782,"spell_name":"Remove Corruption","state":"fired","r
+  507.6 Feral  controller.order {"order_id":103,"kind":"dispel","bot":"Tuflashori","party":9,"target_guid":135,"target_entry":0,"spell":2782,"spell_name":"Remove Corruption","state":"landed","
+  507.7 Resto  controller.order {"order_id":102,"kind":"dispel","bot":"Kukokarni","party":9,"target_guid":137,"target_entry":0,"spell":77130,"spell_name":"Purify Spirit","state":"fired","reaso
+  507.7 Resto  controller.order {"order_id":102,"kind":"dispel","bot":"Kukokarni","party":9,"target_guid":137,"target_entry":0,"spell":77130,"spell_name":"Purify Spirit","state":"landed","reas
+  507.8 Feral  controller.order {"order_id":104,"kind":"defensive","bot":"Tuflashori","party":9,"target_guid":137,"target_entry":0,"spell":22812,"spell_name":"Barkskin","state":"landed","reaso
+  507.9 Brew   controller.order {"order_id":99,"kind":"pull_walk","bot":"Viadoki","party":9,"target_guid":202,"target_entry":241813,"spell":0,"spell_name":"","state":"cancelled","reason":"othe
+  508.1 Brew   cooldown.cast {"spell":132578,"line":116,"haste":false,"opener":false,"cooldown_ms":120000,"encounter":false,"in_combat":true,"target_entry":241809,"victim_entry":241809}
+  508.3 Brew   consumable.none {"category":"healthstone","why":"empty"}
+  508.4 Outlaw controller.order {"order_id":105,"kind":"kick","bot":"Saedragliaxi","party":9,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"issued",
+  508.5 Outlaw controller.order {"order_id":105,"kind":"kick","bot":"Saedragliaxi","party":9,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"accepted
+  508.9 Outlaw controller.order {"order_id":105,"kind":"kick","bot":"Saedragliaxi","party":9,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"refused"
+  508.9 Brew   consumable.used {"category":"heal_potion","item":271884,"spell":1295247,"name":"Concentrated Silvermoon Health Potion","hp":21.659265518188477,"mana":100,"in_combat":true,"recu
+  509.1 Resto  controller.order {"order_id":106,"kind":"group_cooldown","bot":"Kukokarni","party":9,"target_guid":0,"target_entry":0,"spell":98008,"spell_name":"Spirit Link Totem","state":"iss
+  509.1 Resto  controller.order {"order_id":106,"kind":"group_cooldown","bot":"Kukokarni","party":9,"target_guid":0,"target_entry":0,"spell":98008,"spell_name":"Spirit Link Totem","state":"acc
+  509.2 Outlaw controller.order {"order_id":107,"kind":"defensive","bot":"Saedragliaxi","party":9,"target_guid":139,"target_entry":0,"spell":31224,"spell_name":"Cloak of Shadows","state":"land
+  509.2 Resto  controller.order {"order_id":106,"kind":"group_cooldown","bot":"Kukokarni","party":9,"target_guid":0,"target_entry":0,"spell":98008,"spell_name":"Spirit Link Totem","state":"fir
+  509.5 Brew   damage.stagger_cleared {"spell":119582,"amount":2145402,"pool_before":3575670,"pool_after":1430268}
+  509.6 Brew   controller.order {"order_id":108,"kind":"kick","bot":"Viadoki","party":9,"target_guid":225,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"issued","reas
+  509.6 Brew   controller.order {"order_id":108,"kind":"kick","bot":"Viadoki","party":9,"target_guid":225,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"accepted","re
+  509.6 Resto  trinket.used {"item":270162,"name":"Soulcoiler Ritual Vessel","spell":1291894,"target":"","auras":"1291885:e0=331134,","result":0,"in_combat":true}
+  509.7 Outlaw controller.order {"order_id":109,"kind":"kick","bot":"Saedragliaxi","party":9,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"issued",
+  509.7 Outlaw controller.order {"order_id":109,"kind":"kick","bot":"Saedragliaxi","party":9,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"accepted
+  509.8 Outlaw controller.defensive_hit {"member":"Saedragliaxi","party":9,"caster_guid":230,"driver_spell":1238687,"projected_pct":5.1576642990112305,"lowest_pct":17.391651153564453,"died":false,"cov
+  510.3 Brew   controller.order {"order_id":108,"kind":"kick","bot":"Viadoki","party":9,"target_guid":225,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"fired","reaso
