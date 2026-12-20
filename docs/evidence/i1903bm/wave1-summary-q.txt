@@ -1,0 +1,10 @@
+== party q (instance 17), keystone start t=1797784945126
+-- lust (guide: route pull 7 Spirit of Hunger at 34.3 s, route pull 20 Avatar of Determination at 679.7 s)
+      98.0 s order  Kukokarnq spell 2825 route_pull 7 victim 245855 spawn 11000504 from_pull 6445 ms
+     102.3 s order  Kukokarnq landed  target 245855 from_pull 10695 ms
+-- chained gathers
+     516.9 s chain 21 begin living 17 pack 17
+     541.5 s chain 21 collapse_begin fighting 8 near8yd 5 far 58 yd entry 245855 stand 0 ms tank 76%
+     549.1 s chain 21 collapsed fighting 7 near8yd 6 far 30 yd entry 241814 stand 7590 ms tank 68%
+     549.1 s chain 21 END tank_health after 32.2 s pack 8 alive 7 skipped 0 tank 68% min 7%
+-- deaths 11: 164 Tretrarreisq, 453 Tretrarreisq, 552 Viadokq, 554 Kukokarnq, 559 Saedragliaxq, 561 Viadokq, 562 Tretrarreisq, 563 Tuflashorq, 611 Saedragliaxq, 613 Tuflashorq, 652 Saedragliaxq

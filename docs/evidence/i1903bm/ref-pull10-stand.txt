@@ -1,0 +1,46 @@
+window 114-160 s; melee swings on the tank 185, avoided 105 (Counter({'dodge': 91, 'landed': 80, 'miss': 9, 'parry': 5}))
+second  swings landed  landed-dmg(k)  tank-hp%
+   114       0      0            0  65
+   115       0      0            0  60
+   116       0      0            0  54
+   122       1      0            0  
+   123       2      2         1529  48
+   124       1      0            0  52
+   125       4      4         2507  33
+   126       6      3         1531  39
+   127       5      4         1757  24
+   128       7      3         1143  46
+   129       6      2          608  95
+   130       5      1          566  94
+   131       6      1          283  95
+   132       5      2          858  82
+   133       6      2          545  91
+   134       5      2          834  77
+   135       6      2          821  67
+   136       7      3         1144  71
+   137       7      1          574  63
+   138       7      3         1318  65
+   139       7      4         2268  81
+   140       9      3         1455  91
+   141       6      4         1628  97
+   142       8      2          541  96
+   143       5      3         2225  79
+   144       5      2         3770  95
+   145       6      3         2299  92
+   146       6      5         3268  48
+   147       6      4         2343  73
+   148       6      3         2033  75
+   149       4      1          750  75
+   150       5      1          223  89
+   151       4      1          449  83
+   152       3      1          464  73
+   153       4      2          890  92
+   154       3      0            0  85
+   155       3      1          432  93
+   156       1      1          739  71
+   157       0      0            0  61
+   158       6      3         1829  55
+   159       2      1          424  41
+busiest second 9 swings; seconds with 4+ swings 29; with 3+ landed 15; max landed in one second 3.77M
+landed share by source: Curious Yearling 34/80 42% (of 63 swings), Thornclaw Gatherer 21/80 26% (of 55 swings), Territorial Matriarch 13/80 16% (of 39 swings), Spirit of Hunger 6/80 8% (of 12 swings), Earthwhisper Tender 6/80 8% (of 16 swings)
+enemy deaths: 119.8 Territorial Matriarch, 134.6 Starvation Effigy, 141.2 Curious Yearling, 144.0 Curious Yearling, 149.0 Territorial Matriarch, 149.3 Curious Yearling, 149.3 Curious Yearling, 150.4 Curious Yearling, 150.7 Curious Yearling

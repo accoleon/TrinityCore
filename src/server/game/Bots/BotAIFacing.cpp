@@ -942,8 +942,10 @@ void BotAI::FaceForAction(Player* bot, WorldObject const* target)
 
 bool BotAI::TankPackFacing(WorldObject const* target, float& orientation) const
 {
-    // The melee swing's arc (Unit::GetAttackSwingError: 120 degrees) bounds the turn, less this margin.
+    // The melee swing's arc (Unit::GetAttackSwingError: 120 degrees) bounds the turn for a target in melee reach; a target
+    // outside it is met only by spells, whose front arc is 180 degrees (Spell::CheckCast, HasInArc(M_PI)). Less this margin.
     constexpr float SwingHalfArcRad = float(M_PI) / 3.0f;
+    constexpr float SpellHalfArcRad = float(M_PI) / 2.0f;
     constexpr float SwingMarginRad = 0.1f;
 
     Unit const* const victim = target->ToUnit();
@@ -956,7 +958,8 @@ bool BotAI::TankPackFacing(WorldObject const* target, float& orientation) const
     if (bearings.size() < 2)
         return false;
     float const targetBearing = me->GetAbsoluteAngle(target);
-    float const facing = BotTankFacing::PackFacing(targetBearing, bearings, SwingHalfArcRad - SwingMarginRad);
+    float const halfArc = me->IsWithinMeleeRange(victim) ? SwingHalfArcRad : SpellHalfArcRad;
+    float const facing = BotTankFacing::PackFacing(targetBearing, bearings, halfArc - SwingMarginRad);
     if (facing == targetBearing)
         return false;
     orientation = Position::NormalizeOrientation(facing);
