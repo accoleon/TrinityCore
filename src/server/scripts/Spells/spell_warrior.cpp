@@ -125,6 +125,11 @@ enum WarriorSpells
     SPELL_WARRIOR_SWEEPING_STRIKES_EXTRA_ATTACK_1   = 12723,
     SPELL_WARRIOR_SWEEPING_STRIKES_EXTRA_ATTACK_2   = 26654,
     SPELL_WARRIOR_TACTICIAN_ACTION_BUTTON_GLOW      = 199854,
+    SPELL_WARRIOR_OPPORTUNIST_TALENT                = 444774,
+    SPELL_WARRIOR_OPPORTUNIST_BUFF                  = 456120,
+    SPELL_WARRIOR_SHOW_NO_MERCY                     = 444771,
+    SPELL_WARRIOR_BATTLEFIELD_COMMANDER             = 424742,
+    SPELL_WARRIOR_CULLING_CYCLONE                   = 444778,
     SPELL_WARRIOR_TAUNT                             = 355,
     SPELL_WARRIOR_THUNDER_BLAST                     = 435615,
     SPELL_WARRIOR_THUNDER_CLAP_SLOW                 = 435203,
@@ -275,20 +280,6 @@ class spell_warr_ashen_juggernaut : public AuraScript
     void Register() override
     {
         DoCheckProc += AuraCheckProcFn(spell_warr_ashen_juggernaut::CheckProc);
-    }
-};
-
-// 107574 - Avatar
-class spell_warr_avatar : public SpellScript
-{
-    void HandleRemoveImpairingAuras(SpellEffIndex /*effIndex*/) const
-    {
-        GetCaster()->RemoveMovementImpairingAuras(true);
-    }
-
-    void Register() override
-    {
-        OnEffectHitTarget += SpellEffectFn(spell_warr_avatar::HandleRemoveImpairingAuras, EFFECT_5, SPELL_EFFECT_SCRIPT_EFFECT);
     }
 };
 
@@ -1437,22 +1428,17 @@ class spell_warr_intervene_charge : public SpellScript
 // 5246 - Intimidating Shout
 class spell_warr_intimidating_shout : public SpellScript
 {
+    // Effects 0-3 fear the explicit target; effects 4-6 repeat them on the enemies around the warrior, the target excluded.
     void FilterTargets(std::list<WorldObject*>& unitList) const
     {
         unitList.remove(GetExplTargetWorldObject());
     }
 
-    static void ClearTargets(SpellScript const&, std::list<WorldObject*>& unitList)
-    {
-        // This is used in effect 3, which is an AOE Root effect.
-        // This doesn't seem to be a thing anymore, so we clear the targets list here.
-        unitList.clear();
-    }
-
     void Register() override
     {
-        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_warr_intimidating_shout::FilterTargets, EFFECT_2, TARGET_UNIT_SRC_AREA_ENEMY);
-        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_warr_intimidating_shout::ClearTargets, EFFECT_3, TARGET_UNIT_SRC_AREA_ENEMY);
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_warr_intimidating_shout::FilterTargets, EFFECT_4, TARGET_UNIT_SRC_AREA_ENEMY);
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_warr_intimidating_shout::FilterTargets, EFFECT_5, TARGET_UNIT_SRC_AREA_ENEMY);
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_warr_intimidating_shout::FilterTargets, EFFECT_6, TARGET_UNIT_SRC_AREA_ENEMY);
     }
 };
 
@@ -2312,7 +2298,7 @@ class spell_warr_surge_of_adrenaline : public SpellScript
     }
 };
 
-// 12328, 18765, 35429 - Sweeping Strikes
+// 12328 - Sweeping Strikes
 class spell_warr_sweeping_strikes : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -2360,7 +2346,8 @@ class spell_warr_tactician : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_WARRIOR_OVERPOWER, SPELL_WARRIOR_TACTICIAN_ACTION_BUTTON_GLOW })
+        return ValidateSpellInfo({ SPELL_WARRIOR_OVERPOWER, SPELL_WARRIOR_TACTICIAN_ACTION_BUTTON_GLOW, SPELL_WARRIOR_OPPORTUNIST_TALENT,
+                SPELL_WARRIOR_OPPORTUNIST_BUFF })
             && sSpellMgr->AssertSpellInfo(SPELL_WARRIOR_OVERPOWER, DIFFICULTY_NONE)->ChargeCategoryId;
     }
 
@@ -2386,6 +2373,14 @@ class spell_warr_tactician : public AuraScript
             .TriggeringSpell = eventInfo.GetProcSpell(),
             .TriggeringAura = aurEff
         });
+        // Opportunist 444774 (Slayer): the reset grants 456120, whose effects 2 and 3 raise the next Overpower's damage and
+        // critical damage (stacking to its cumulative cap); spell_warr_opportunist_buff spends it on that Overpower.
+        if (caster->HasAura(SPELL_WARRIOR_OPPORTUNIST_TALENT))
+            caster->CastSpell(caster, SPELL_WARRIOR_OPPORTUNIST_BUFF, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = eventInfo.GetProcSpell(),
+                .TriggeringAura = aurEff
+            });
     }
 
     void Register() override
@@ -3708,6 +3703,111 @@ class spell_warr_dreadnaught_damage : public SpellScript
     }
 };
 
+
+// 456120 - Opportunist (Slayer buff from a Tactician reset)
+// The Overpower that its spell modifiers raised spends the whole buff (SimulationCraft overpower_t expires it on execute).
+class spell_warr_opportunist_buff : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_WARRIOR_OVERPOWER });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        return eventInfo.GetSpellInfo() && eventInfo.GetSpellInfo()->Id == SPELL_WARRIOR_OVERPOWER;
+    }
+
+    void HandleAfterProc(ProcEventInfo& /*eventInfo*/)
+    {
+        Remove();
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_warr_opportunist_buff::CheckProc);
+        AfterProc += AuraProcFn(spell_warr_opportunist_buff::HandleAfterProc);
+    }
+};
+
+// 445584 - Executioner (Slayer)
+// Effect 0 raises Execute's damage per stack; effects 1 and 2 (Execute's critical strike chance and critical strike damage per
+// stack) belong to Show No Mercy 444771 and are zero without it (SimulationCraft parses them only with the talent).
+class spell_warr_executioner_show_no_mercy : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ SPELL_WARRIOR_SHOW_NO_MERCY }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 } });
+    }
+
+    void CalcAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/) const
+    {
+        Unit const* caster = GetCaster();
+        if (!caster || !caster->HasAura(SPELL_WARRIOR_SHOW_NO_MERCY))
+            amount = 0;
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_warr_executioner_show_no_mercy::CalcAmount, EFFECT_1, SPELL_AURA_ADD_FLAT_MODIFIER);
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_warr_executioner_show_no_mercy::CalcAmount, EFFECT_2, SPELL_AURA_ADD_PCT_MODIFIER);
+    }
+};
+
+// 6673 - Battle Shout
+// Battlefield Commander 424742: "Battle Shout grants you an additional $s6% attack power." Its effect 5 is a dummy aura holding
+// the percent, added to the shouting warrior's own attack power effect.
+class spell_warr_battle_shout_battlefield_commander : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_WARRIOR_BATTLEFIELD_COMMANDER, EFFECT_5 } });
+    }
+
+    void CalcAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/) const
+    {
+        Unit const* caster = GetCaster();
+        if (!caster || caster != GetUnitOwner())
+            return;
+        if (AuraEffect const* commander = caster->GetAuraEffect(SPELL_WARRIOR_BATTLEFIELD_COMMANDER, EFFECT_5))
+            amount += commander->GetAmount();
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_warr_battle_shout_battlefield_commander::CalcAmount, EFFECT_0, SPELL_AURA_MOD_ATTACK_POWER_PCT);
+    }
+};
+
+// 50622 - Bladestorm (strike)
+// Culling Cyclone 444778 (Slayer): "Each strike of Bladestorm deals an additional $s1% damage evenly split across all targets."
+// Each target's hit gains the percent divided by the strike's target count (SimulationCraft bladestorm_tick_t).
+class spell_warr_culling_cyclone : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_WARRIOR_CULLING_CYCLONE, EFFECT_0 } });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_WARRIOR_CULLING_CYCLONE);
+    }
+
+    void CalculateCycloneDamage(SpellEffectInfo const& spellEffectInfo, Unit const* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        AuraEffect const* cyclone = GetCaster()->GetAuraEffect(SPELL_WARRIOR_CULLING_CYCLONE, EFFECT_0);
+        int64 const targets = std::max<int64>(1, GetUnitTargetCountForEffect(spellEffectInfo.EffectIndex));
+        if (cyclone)
+            AddPct(pctMod, float(cyclone->GetAmount()) / float(targets));
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_warr_culling_cyclone::CalculateCycloneDamage);
+    }
+};
+
 void AddSC_warrior_spell_scripts()
 {
     RegisterSpellScript(spell_warr_armored_to_the_teeth);
@@ -3724,7 +3824,6 @@ void AddSC_warrior_spell_scripts()
     RegisterSpellScript(spell_warr_bladestorm_strike_unhinged);
     RegisterSpellScript(spell_warr_anger_management_proc);
     RegisterSpellScript(spell_warr_ashen_juggernaut);
-    RegisterSpellScript(spell_warr_avatar);
     RegisterSpellScript(spell_warr_bloodsurge);
     RegisterSpellScript(spell_warr_bloodthirst);
     RegisterSpellScript(spell_warr_bloodthirst_enrage);
@@ -3798,6 +3897,10 @@ void AddSC_warrior_spell_scripts()
     RegisterSpellScript(spell_warr_surge_of_adrenaline);
     RegisterSpellScript(spell_warr_sweeping_strikes);
     RegisterSpellScript(spell_warr_tactician);
+    RegisterSpellScript(spell_warr_opportunist_buff);
+    RegisterSpellScript(spell_warr_executioner_show_no_mercy);
+    RegisterSpellScript(spell_warr_battle_shout_battlefield_commander);
+    RegisterSpellScript(spell_warr_culling_cyclone);
     RegisterSpellScript(spell_warr_tenderize);
     RegisterSpellAndAuraScriptPair(spell_warr_thunder_blast, spell_warr_thunder_blast_aura);
     RegisterSpellScript(spell_warr_thunder_clap);

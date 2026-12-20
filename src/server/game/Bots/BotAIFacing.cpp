@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotConsumables.h"
 #include "BotAIInternal.h"
 
 namespace
@@ -818,7 +819,11 @@ void BotAI::NoteCastPrepared(Spell const* spell)
     BotCastSite const site = BotCastSiteScope::Current();
     // A client stands (CMSG_STAND_STATE_CHANGE) before it casts from a seat; a bot has no client, so
     // stand here, ahead of cast(), so the Standing-interrupt food aura ends and procs (not while sitting) fire.
-    if (!spell->IsTriggered() && !spell->GetSpellInfo()->HasAttribute(SPELL_ATTR0_ALLOW_WHILE_SITTING) && !ai->me->IsStandState())
+    // A cast the bot did not pick itself (a script's cast from an aura of its own, such as Acid Rain from a Healing Rain
+    // pulse) does not stand it out of combat while it eats a dish before the dish's Well Fed tick.
+    bool const keepsSeat = site == BotCastSite::Other && !ai->me->IsInCombat() && BotConsumables::EatingBeforeTick(ai->me);
+    if (!spell->IsTriggered() && !spell->GetSpellInfo()->HasAttribute(SPELL_ATTR0_ALLOW_WHILE_SITTING) && !ai->me->IsStandState()
+        && !keepsSeat)
     {
         uint32 const before = uint32(ai->me->GetStandState());
         ai->me->SetStandState(UNIT_STAND_STATE_STAND);

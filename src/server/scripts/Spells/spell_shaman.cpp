@@ -600,45 +600,56 @@ class spell_sha_artifact_gathering_storms : public SpellScript
 };
 
 // 114052 - Ascendance (Restoration)
+// "Healing Wave ... heals $s14 additional $Lally:allies; at $s15% effectiveness": a Healing Wave the shaman casts while ascended
+// also heals effect 13's count of the most injured other allies within 40 yd with a triggered Healing Wave whose base heal is
+// effect 14's percent of the spell's own.
 class spell_sha_ascendance_restoration : public AuraScript
 {
-    bool Validate(SpellInfo const* /*spellInfo*/) override
+    bool Validate(SpellInfo const* spellInfo) override
     {
-        return ValidateSpellInfo({ SPELL_SHAMAN_RESTORATIVE_MISTS });
+        return ValidateSpellInfo({ SPELL_SHAMAN_HEALING_WAVE_HEAL }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_14 } });
     }
 
     static bool CheckProc(AuraScript const&, ProcEventInfo const& procInfo)
     {
-        return procInfo.GetHealInfo() && procInfo.GetHealInfo()->GetOriginalHeal() && procInfo.GetSpellInfo()->Id != SPELL_SHAMAN_RESTORATIVE_MISTS_INITIAL;
+        Spell const* procSpell = procInfo.GetProcSpell();
+        return procInfo.GetSpellInfo() && procInfo.GetSpellInfo()->Id == SPELL_SHAMAN_HEALING_WAVE_HEAL && procSpell && !procSpell->IsTriggered()
+            && procInfo.GetHealInfo() && procInfo.GetHealInfo()->GetOriginalHeal();
     }
 
-    void OnProcHeal(AuraEffect const* aurEff, ProcEventInfo const& procInfo)
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo const& procInfo)
     {
-        _healToDistribute += CalculatePct(int32(procInfo.GetHealInfo()->GetOriginalHeal()), aurEff->GetAmount());
-    }
-
-    void HandleEffectPeriodic(AuraEffect const* aurEff)
-    {
-        if (!_healToDistribute)
+        Unit* shaman = GetTarget();
+        AuraEffect const* effectiveness = GetEffect(EFFECT_14);
+        if (!effectiveness)
             return;
-
-        GetTarget()->CastSpell(nullptr, SPELL_SHAMAN_RESTORATIVE_MISTS, CastSpellExtraArgsInit{
-            .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
-            .TriggeringAura = aurEff,
-            .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, _healToDistribute } }
-        });
-        _healToDistribute = 0;
+        Unit* healed = procInfo.GetActionTarget();
+        std::list<Unit*> allies;
+        Trinity::AnyFriendlyUnitInObjectRangeCheck check(shaman, shaman, 40.0f, true);
+        Trinity::UnitListSearcher searcher(shaman, allies, check);
+        Cell::VisitAllObjects(shaman, searcher, 40.0f);
+        allies.remove_if([&](Unit* ally) { return ally == healed || !ally->IsAlive() || ally->IsFullHealth() || !shaman->IsInRaidWith(ally); });
+        allies.sort([](Unit const* a, Unit const* b) { return a->GetHealthPct() < b->GetHealthPct(); });
+        SpellInfo const* healingWave = sSpellMgr->AssertSpellInfo(SPELL_SHAMAN_HEALING_WAVE_HEAL, GetCastDifficulty());
+        int32 const basePoints = CalculatePct(healingWave->GetEffect(EFFECT_0).CalcValue(shaman), effectiveness->GetAmount());
+        int32 count = std::max<int32>(1, aurEff->GetAmountAsInt());
+        for (Unit* ally : allies)
+        {
+            if (count-- <= 0)
+                break;
+            shaman->CastSpell(ally, SPELL_SHAMAN_HEALING_WAVE_HEAL, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringAura = aurEff,
+                .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, basePoints } }
+            });
+        }
     }
 
     void Register() override
     {
         DoCheckProc += AuraCheckProcFn(spell_sha_ascendance_restoration::CheckProc);
-        OnEffectProc += AuraEffectProcFn(spell_sha_ascendance_restoration::OnProcHeal, EFFECT_8, SPELL_AURA_DUMMY);
-        OnEffectPeriodic += AuraEffectPeriodicFn(spell_sha_ascendance_restoration::HandleEffectPeriodic, EFFECT_6, SPELL_AURA_PERIODIC_DUMMY);
+        OnEffectProc += AuraEffectProcFn(spell_sha_ascendance_restoration::HandleProc, EFFECT_13, SPELL_AURA_DUMMY);
     }
-
-private:
-    SpellEffectValue _healToDistribute = 0;
 };
 
 // 390370 - Ashen Catalyst
@@ -697,7 +708,7 @@ class spell_sha_chain_lightning_crash_lightning : public SpellScript
 
     void Register() override
     {
-        OnEffectLaunch += SpellEffectFn(spell_sha_chain_lightning_crash_lightning::HandleCooldownReduction, EFFECT_2, SPELL_EFFECT_DUMMY);
+        OnEffectLaunch += SpellEffectFn(spell_sha_chain_lightning_crash_lightning::HandleCooldownReduction, EFFECT_1, SPELL_EFFECT_DUMMY);
         OnEffectLaunch += SpellEffectFn(spell_sha_chain_lightning_crash_lightning::HandleDamageBuff, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
     }
 };
@@ -2148,7 +2159,7 @@ class spell_sha_ice_strike : public SpellScript
 
     void Register() override
     {
-        OnEffectHit += SpellEffectFn(spell_sha_ice_strike::EnergizeMaelstrom, EFFECT_3, SPELL_EFFECT_DUMMY);
+        OnEffectHit += SpellEffectFn(spell_sha_ice_strike::EnergizeMaelstrom, EFFECT_2, SPELL_EFFECT_DUMMY);
     }
 };
 
@@ -3312,11 +3323,6 @@ class spell_sha_molten_thunder_sundering : public SpellScript
         return GetCaster()->HasAura(SPELL_SHAMAN_MOLTEN_THUNDER_TALENT);
     }
 
-    static void RemoveIncapacitateEffect(SpellScript const&, std::list<WorldObject*>& targets)
-    {
-        targets.clear();
-    }
-
     void RollReset() const
     {
         Unit* shaman = GetCaster();
@@ -3352,7 +3358,6 @@ class spell_sha_molten_thunder_sundering : public SpellScript
 
     void Register() override
     {
-        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_sha_molten_thunder_sundering::RemoveIncapacitateEffect, EFFECT_3, TARGET_UNIT_RECT_CASTER_ENEMY);
         AfterCast += SpellCastFn(spell_sha_molten_thunder_sundering::RollReset);
     }
 };
@@ -3762,7 +3767,6 @@ class spell_sha_stormweaver : public SpellScript
     void Register() override
     {
         OnObjectTargetSelect += SpellObjectTargetSelectFn(spell_sha_stormweaver::PreventAffectingHealingSpells, EFFECT_2, TARGET_UNIT_CASTER);
-        OnObjectTargetSelect += SpellObjectTargetSelectFn(spell_sha_stormweaver::PreventAffectingHealingSpells, EFFECT_4, TARGET_UNIT_CASTER);
     }
 };
 
@@ -6836,8 +6840,42 @@ class spell_sha_spirit_link : public AuraScript
     }
 };
 
+
+// 379 - Earth Shield (heal), 204290 - Earth Shield (heal, Elemental Orbit)
+// Earthen Harmony 382020: "Earth Shield's healing is increased by up to $s1% as its target's health decreases. Maximum benefit is
+// reached below $s2% health." The bonus grows linearly from none at full health to effect 0's percent at effect 1's health.
+class spell_sha_earthen_harmony : public SpellScript
+{
+    static constexpr uint32 SPELL_SHAMAN_EARTHEN_HARMONY = 382020;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_SHAMAN_EARTHEN_HARMONY, EFFECT_1 } });
+    }
+
+    void CalculateHarmonyHealing(SpellEffectInfo const& /*spellEffectInfo*/, Unit const* victim, int32& /*healing*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        Unit const* shaman = GetOriginalCaster();
+        if (!shaman || !victim)
+            return;
+        Aura const* harmony = shaman->GetAura(SPELL_SHAMAN_EARTHEN_HARMONY);
+        if (!harmony)
+            return;
+        float const maxPct = float(harmony->GetEffect(EFFECT_0)->GetAmount());
+        float const floorHealth = float(harmony->GetEffect(EFFECT_1)->GetAmount());
+        float const missing = std::clamp((100.0f - victim->GetHealthPct()) / std::max(1.0f, 100.0f - floorHealth), 0.0f, 1.0f);
+        AddPct(pctMod, maxPct * missing);
+    }
+
+    void Register() override
+    {
+        CalcHealing += SpellCalcHealingFn(spell_sha_earthen_harmony::CalculateHarmonyHealing);
+    }
+};
+
 void AddSC_shaman_spell_scripts()
 {
+    RegisterSpellScript(spell_sha_earthen_harmony);
     RegisterSpellScript(spell_sha_surging_totem_tremor);
     RegisterSpellScript(spell_sha_surging_totem_recall);
     RegisterSpellScript(spell_sha_surging_totem_periodic);
