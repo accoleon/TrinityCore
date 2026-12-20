@@ -62,6 +62,9 @@ namespace
     /// A leg whose waypoints are not walked within this is given up; a leg with no way round is given up after this.
     constexpr uint32 LEG_WALK_MS = 30000;
     constexpr uint32 LEG_HOLD_MS = 10000;
+    /// While the creatures the gather drew fight the puller, a leg with no way round, or a creature that does not join
+    /// once the puller stands at it, is left after this: the drawn pack does not beat on a puller that stands still.
+    constexpr uint32 LEG_FIGHTING_MS = 2500;
     /// The current leg's way is checked again this often while it is walked.
     constexpr uint32 LEG_CHECK_MS = 250;
     /// An asked plan the controller has not made within this is dropped (the puller opens as it would without one).
@@ -746,6 +749,7 @@ void BotPullApproachOrders::Advance(BotOrder::Board& board, Player* tank, Run& r
             open && open->State == OrderState::Fired ? OrderState::Landed : OrderState::Cancelled, Reason::None, nullptr);
     }
 
+    bool const fighting = gather && tank->IsInCombat();
     while (run.Pull.WalkLegIdx < run.Pull.WalkLegs.size())
     {
         WalkLeg const& leg = run.Pull.WalkLegs[run.Pull.WalkLegIdx];
@@ -762,11 +766,12 @@ void BotPullApproachOrders::Advance(BotOrder::Board& board, Player* tank, Run& r
             done = "skipped", state = OrderState::Missed, reason = Reason::NoOutcome;
         else if (!gather && order && order->State == OrderState::Fired)
             done = "opened";
-        else if (order && order->Walk.ArrivedMs && getMSTimeDiff(order->Walk.ArrivedMs, now) >= BOT_DUNGEON_CHAIN_TARGET_MS)
+        else if (order && order->Walk.ArrivedMs
+            && getMSTimeDiff(order->Walk.ArrivedMs, now) >= (fighting ? LEG_FIGHTING_MS : BOT_DUNGEON_CHAIN_TARGET_MS))
             done = "no_join", state = OrderState::Missed, reason = Reason::NoOutcome;
         else if (order && !order->Walk.ArrivedMs && !order->Walk.Hold && getMSTimeDiff(order->IssuedMs, now) >= LEG_WALK_MS)
             done = "walk_timeout", state = OrderState::Expired, reason = Reason::Deadline;
-        else if (run.Pull.WalkHoldSinceMs && getMSTimeDiff(run.Pull.WalkHoldSinceMs, now) >= LEG_HOLD_MS)
+        else if (run.Pull.WalkHoldSinceMs && getMSTimeDiff(run.Pull.WalkHoldSinceMs, now) >= (fighting ? LEG_FIGHTING_MS : LEG_HOLD_MS))
             done = "no_way", state = OrderState::Missed, reason = Reason::Range;
         if (!done)
             break;
