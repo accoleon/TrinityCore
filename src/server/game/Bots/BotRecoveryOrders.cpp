@@ -16,6 +16,7 @@
  */
 
 #include "BotRecoveryOrders.h"
+#include "BotCarryOrders.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotLfgMgr.h"
 #include "BotOrderEmit.h"
@@ -704,7 +705,12 @@ bool BotRecoveryOrders::Execute(BotInstanceController& controller, Player* bot, 
         if (ai)
             ai->ClaimMove(MoveOwner::Run, why, getMSTime() + WALK_REISSUE_MS * 2);
         if (BotAI::MayMoveBot(bot, MoveOwner::Run, why))
-            BotSteer::MoveTo(bot, wx, wy, wz, why);
+        {
+            // The run back goes round a creature that waits for its carry boss (`BotCarryOrders`).
+            float rx = wx, ry = wy, rz = wz;
+            BotCarryOrders::WaypointRound(bot, wx, wy, rx, ry, rz);
+            BotSteer::MoveTo(bot, rx, ry, rz, why);
+        }
     }
     return finish(true);
 }

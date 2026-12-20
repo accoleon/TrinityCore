@@ -51,6 +51,10 @@ public:
     /// Whether \a bot holds its damage on \a creature: a creature the carry gather drags to its boss, still farther than the
     /// hold distance from the boss and not attacking \a bot.
     static bool HoldsDamage(Player* bot, Unit* creature);
+    /// A member's own walk of \a bot to (\a x, \a y) (a run back to the party, a nav-link approach) that would pass within the
+    /// aggro reach of a creature waiting for its carry boss: the first rim waypoint round it in (\a wx, \a wy, \a wz), true;
+    /// false when the straight walk keeps clear (or no way round is found).
+    static bool WaypointRound(Player* bot, float x, float y, float& wx, float& wy, float& wz);
     /// The walk to \a head has no way round the waiting \a blocker: the head's route pull is deferred behind \a blocker's
     /// carry (it waits until that boss fights the party or dies). False when the head is on no route pull or is carried.
     static bool Defer(BotDungeonMgr::Run& run, Player* tank, Creature* head, Creature* blocker);

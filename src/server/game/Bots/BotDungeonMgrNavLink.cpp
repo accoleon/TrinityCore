@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotCarryOrders.h"
 #include "BotDungeonMgrInternal.h"
 
 namespace
@@ -355,7 +356,12 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
         {
             if (DungeonMoveNeedsIssue(bot))
                 if (BotAI::MayMoveBot(bot, MoveOwner::Run, "dungeon_navlink_approach"))
-                    BotSteer::MoveTo(bot, a.Px, a.Py, a.Pz, "dungeon_navlink_approach");
+                {
+                    // The carry lane's way round a creature that waits for its carry boss (`BotCarryOrders`).
+                    float wx = a.Px, wy = a.Py, wz = a.Pz;
+                    BotCarryOrders::WaypointRound(bot, a.Px, a.Py, wx, wy, wz);
+                    BotSteer::MoveTo(bot, wx, wy, wz, "dungeon_navlink_approach");
+                }
             return true;
         }
         {
@@ -602,7 +608,11 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
         .Real("point_x", approach.Px).Real("point_y", approach.Py).Real("point_z", approach.Pz).Emit();
 
     if (BotAI::MayMoveBot(bot, MoveOwner::Run, "dungeon_navlink_approach"))
-        BotSteer::MoveTo(bot, approach.Px, approach.Py, approach.Pz, "dungeon_navlink_approach");
+    {
+        float wx = approach.Px, wy = approach.Py, wz = approach.Pz;
+        BotCarryOrders::WaypointRound(bot, approach.Px, approach.Py, wx, wy, wz);
+        BotSteer::MoveTo(bot, wx, wy, wz, "dungeon_navlink_approach");
+    }
     return true;
 }
 

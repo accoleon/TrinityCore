@@ -1,0 +1,3 @@
+log "encounter [0-9]+ .The Hoardmonger. .* closed kill" >= 5
+log "encounter [0-9]+ .The Hoardmonger. .* closed kill .*, 0 deaths," >= 5
+log "encounter [0-9]+ .The Hoardmonger. .* closed wipe" == 0

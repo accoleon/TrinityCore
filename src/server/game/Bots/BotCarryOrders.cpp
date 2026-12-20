@@ -20,6 +20,7 @@
 #include "BotDungeonMgrInternal.h"
 #include "BotDungeonRoute.h"
 #include "BotInstanceController.h"
+#include "BotPullApproach.h"
 #include "Creature.h"
 #include "Group.h"
 #include "Map.h"
@@ -27,6 +28,7 @@
 #include "Player.h"
 #include "Timer.h"
 #include <algorithm>
+#include <cmath>
 #include <limits>
 
 namespace
@@ -42,6 +44,10 @@ namespace
     constexpr float CARRY_BOSS_SEARCH_YD = 250.0f;
     constexpr float CARRY_NEIGHBOUR_YD = 10.0f;
     constexpr float CARRY_HOLD_YD = 30.0f;
+    /// A member's own walk keeps this far past a waiting creature's aggro radius; a rim waypoint this near the member is
+    /// passed for the next one.
+    constexpr float CARRY_ROUND_MARGIN_YD = 5.0f;
+    constexpr float CARRY_ROUND_REACHED_YD = 3.0f;
 
     /// The living creatures of \a spawns on \a map.
     template <typename F>
@@ -268,4 +274,39 @@ bool BotCarryOrders::Defer(Run& run, Player* tank, Creature* head, Creature* blo
         .UInt("head_spawn", head->GetSpawnId()).Str("head", head->GetName()).UInt("blocker_spawn", blocker->GetSpawnId())
         .Str("blocker", blocker->GetName()).Real("blocker_yd", tank->GetExactDist(blocker)).UInt("pull_n", run.Pulls).Emit();
     return true;
+}
+
+bool BotCarryOrders::WaypointRound(Player* bot, float x, float y, float& wx, float& wy, float& wz)
+{
+    if (!bot || !bot->GetMap() || !bot->GetMap()->IsDungeon())
+        return false;
+    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+    if (!entry || entry->MapId != bot->GetMapId() || entry->Carry.Waiting.empty())
+        return false;
+    std::vector<BotPullApproach::Threat> threats;
+    for (auto const& [guid, boss] : entry->Carry.Waiting)
+        if (Creature const* const creature = ObjectAccessor::GetCreature(*bot, guid); creature && creature->IsAlive() && !creature->IsInCombat())
+            threats.push_back({ creature->GetPositionX(), creature->GetPositionY(), AggroRadius(creature, bot) + CARRY_ROUND_MARGIN_YD,
+                creature->GetSpawnId() });
+    BotPullApproach::Point const from{ bot->GetPositionX(), bot->GetPositionY() };
+    if (threats.empty() || BotPullApproach::FirstOnSegment(from, { x, y }, threats) < 0)
+        return false;
+    for (BotPullApproach::Plan const& plan : BotPullApproach::Plans(from, { x, y }, threats))
+    {
+        if (plan.Blocked || plan.Waypoints.empty())
+            continue;
+        for (BotPullApproach::Point const& p : plan.Waypoints)
+        {
+            if (std::hypot(p.first - from.first, p.second - from.second) <= CARRY_ROUND_REACHED_YD)
+                continue;
+            float const z = bot->GetMap()->GetHeight(bot->GetPhaseShift(), p.first, p.second, bot->GetPositionZ() + 5.0f, true, 20.0f);
+            if (!std::isfinite(z) || z <= INVALID_HEIGHT)
+                break;
+            wx = p.first;
+            wy = p.second;
+            wz = z;
+            return true;
+        }
+    }
+    return false;
 }
