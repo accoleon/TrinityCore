@@ -1,0 +1,5 @@
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM npc_spellclick_spells WHERE npc_entry=2
+PASS  2  db  2 == 2  SELECT COUNT(*) FROM conditions WHERE SourceTypeOrReferenceI
+PASS  3  db  2 == 2  SELECT COUNT(*) FROM bot_dungeon_boon WHERE map_id=2825
+PASS  4  log  1 >= 1  burns Warding Incense 257419 .*Warding Incense 1271545 resul
+check: 4 passed, 0 failed

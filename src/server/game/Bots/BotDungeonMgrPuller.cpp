@@ -859,8 +859,9 @@ std::optional<bool> BotDungeonMgr::PullerGuideWalk(Player* bot, Run& run, uint32
 
         // A run with a pull route pulls the route's next pack, in route order, before the walk goes on: the walk
         // reaches the route's packs, and the walk clear below takes only route creatures. A density refusal holds the
-        // walk as the walk clear's does.
-        if (!IsCrossing(bot))
+        // walk as the walk clear's does. A boon the party needs is used first (the walk clear still takes what stands
+        // on its way).
+        if (!boonActive && !IsCrossing(bot))
         {
             uint32 refusedRoute = 0;
             target = PickRoutePull(bot, run, density, pack, refusedRoute);
