@@ -82,3 +82,26 @@ item with an offline visible-set comparison of both radii.
 ## Raw windows
 
 `RAW-WINDOWS.md`.
+
+## Rebase onto bots 1625ab3c3db (item 1917 Bot.ClientlessReceivers)
+
+The commits above were replayed linearly onto bots 1625ab3c3db as 64fd26a5edb, 515ebc826ab, cc705fd5a43, 7da9c3e38c9.
+The measurement above was taken on the old base; the rebase was checked offline only.
+
+One conflict, `src/server/game/Grids/Notifiers/GridNotifiers.cpp` `VisibleNotifier::SendToSelf` (commit
+`m_clientGUIDs` flat table): bots iterated the per-pass copy `vis_guids`, erased each GUID from `m_clientGUIDs` and
+skipped `AddOutOfRangeGUID` for a clientless receiver; the slice iterates `m_clientGUIDs.EraseUnvisited(i_visitPass)`.
+Resolved as the slice's loop with the clientless gate kept: the unvisited GUIDs are erased for every receiver, the
+out-of-range block is built only when `!clientless`, the reverse `UpdateVisibilityOf` for players runs for both.
+Auto-merged 1917 sites use the ClientGuidSet API with unchanged meaning: `Player::UpdateVisibilityOf` (both
+variants) `erase`/`insert` (non-unit entries erased for a clientless receiver after `MarkVisited`/`TakeUnvisited`,
+so they stay out of the set), `WorldObjectClientDestroyWork` `erase`, `HaveAtClient` `contains` (MessageDistDeliverer
+skips the clientless receiver before it), `SendQuestGiverStatusMultiple`/`UpdateVisibleObjectInteractions` iterate
+the set (and return early for a clientless receiver).
+
+- `-Werror` build green (`./dev-loop.sh --stack i1869t --build-only`, WITH_WARNINGS_AS_ERRORS=1).
+- Catch2 full suite (fresh work dir `/build/catch-i1869t2`, TMPDIR `/build/tmp-i1869t2`):
+  `All tests passed (715830 assertions in 263 test cases)`; `[ClientlessReceiver]` 28 assertions in 3 cases,
+  `[relocation]` 307217 in 5, `[visibility]` 404914 in 3.
+- `tools/tidy/tidy gate --base bots --tip HEAD`: `30 of 30 TU(s) compared in 153 s: 0 new, 28 existing, 0 suppressed`.
+- `tools/tests/bot-state-teardown.py --ref slice/i1869t`: `PASS  trinitycore slice/i1869t: 0 finding(s)`.
