@@ -1,0 +1,13 @@
+3:ka no stand
+3:kb Tenders 2, begun 11, interrupted 7, completed 3, kicks on no cast 0; kicks ['Feral -4.6', 'Restoration +0.7', 'Brewmaster +5.7', 'Outlaw +12.8', 'Feral +20.2', 'Brewmaster +20.8', 'Outlaw +27.8']; victim_yd at begin [3, 4, 4, 4, 4, 5, 6, 7, 8, 10, 13]
+3:kc Tenders 2, begun 11, interrupted 9, completed 2, kicks on no cast 0; kicks ['Arms +1.5', 'Brewmaster +1.8', 'Outlaw +6.5', 'Restoration +8.7', 'Feral +12.6', 'Arms +15.7', 'Brewmaster +18.3', 'Outlaw +25.0', 'Feral +28.9']; victim_yd at begin [2, 2, 3, 3, 3, 3, 3, 3, 4, 5, 6]
+3:kd no stand
+3:ke Tenders 2, begun 12, interrupted 8, completed 3, kicks on no cast 0; kicks ['Brewmaster -3.1', 'Outlaw +0.6', 'Feral +8.7', 'Restoration +12.6', 'Brewmaster +13.7', 'Outlaw +17.4', 'Feral +24.5', 'Brewmaster +29.6']; victim_yd at begin [3, 3, 3, 4, 4, 4, 4, 9, 10, 11, 11, 21]
+3:kf Tenders 2, begun 13, interrupted 6, completed 4, kicks on no cast 0; kicks ['Brewmaster +4.9', 'Restoration +5.0', 'Feral +9.0', 'Arms +14.4', 'Brewmaster +19.9', 'Feral +25.1']; victim_yd at begin [3, 3, 4, 4, 5, 5, 5, 5, 9, 9, 12, 14, 19]
+3:kg Tenders 2, begun 13, interrupted 5, completed 5, kicks on no cast 0; kicks ['Outlaw -4.0', 'Feral -0.8', 'Brewmaster +2.1', 'Outlaw +12.4', 'Brewmaster +20.8']; victim_yd at begin [1, 3, 3, 4, 4, 5, 5, 5, 6, 6, 9, 12, 12]
+3:kh no stand
+3:ki Tenders 2, begun 14, interrupted 6, completed 6, kicks on no cast 0; kicks ['Brewmaster -2.7', 'Restoration +2.3', 'Feral +7.2', 'Outlaw +12.7', 'Feral +22.3', 'Outlaw +27.8']; victim_yd at begin [3, 3, 5, 12, 13, 13, 13, 18, 21, 26, 29, 29, 36, 55]
+
+6 parties: per party begun 12.3, interrupted 6.8 (55%), completed 3.8, kicks on no cast 0.0, Tenders 2.0
+interrupts by member: {'Brewmaster': 12, 'Feral': 11, 'Outlaw': 10, 'Restoration': 5, 'Arms': 3}
+kick_unassigned reasons (per member listed): {'cooldown': 59, 'out_of_reach': 35, 'healer_kept': 28, 'dead': 24, 'conflict': 10, 'tried': 9}

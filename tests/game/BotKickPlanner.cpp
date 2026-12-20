@@ -523,7 +523,7 @@ TEST_CASE("Kick planner: of equal kickers in range, the one with fewer recent ki
     REQUIRE(plan2[0].Bot == Guid(1));
 }
 
-TEST_CASE("Kick planner: the healer's interrupt is kept for heal, control and deadly casts", "[botkick]")
+TEST_CASE("Kick planner: the healer's interrupt is kept for heal, control and deadly casts, and a damage cast no one else takes", "[botkick]")
 {
     Snapshot snapshot = Base();
     snapshot.Kickers[0].CooldownLeftMs = 9000;
@@ -533,12 +533,28 @@ TEST_CASE("Kick planner: the healer's interrupt is kept for heal, control and de
     BotOrder::Board boardOrders;
     State boardState;
     Lane board(boardOrders, boardState);
-    // A damage cast (danger 4) the others cannot take: no order, the healer passed over as kept.
-    snapshot.Needs = { OpenCast(Shivercore, 11, 2500, 4) };
+    // A cast of no danger (5) the others cannot take: no order, the healer passed over as kept.
+    snapshot.Needs = { OpenCast(Shivercore, 11, 2500, 5) };
     std::vector<Unassigned> unassigned;
     REQUIRE(PlanKicks(snapshot, board, Config(), &unassigned).empty());
     REQUIRE(unassigned.size() == 1);
     REQUIRE(unassigned[0].Why.find("k3:healer_kept") != std::string::npos);
+    // A damage cast (danger 4) the others cannot take: the healer in range takes it.
+    snapshot.Needs = { OpenCast(Shivercore, 13, 2500, 4) };
+    {
+        std::vector<Order> const fallback = PlanKicks(snapshot, board, Config());
+        REQUIRE(fallback.size() == 1);
+        REQUIRE(fallback[0].Bot == Guid(3));
+    }
+    // The same cast with a non-healer's interrupt back: the non-healer takes it.
+    snapshot.Kickers[0].CooldownLeftMs = 0;
+    snapshot.Needs = { OpenCast(Shivercore, 14, 2500, 4) };
+    {
+        std::vector<Order> const first = PlanKicks(snapshot, board, Config());
+        REQUIRE(first.size() == 1);
+        REQUIRE(first[0].Bot != Guid(3));
+    }
+    snapshot.Kickers[0].CooldownLeftMs = 9000;
     // A heal (danger 2): the healer takes it.
     snapshot.Needs = { OpenCast(Shivercore, 12, 2500, 2) };
     std::vector<Order> const plan = PlanKicks(snapshot, board, Config());

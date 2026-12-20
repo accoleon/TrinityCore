@@ -453,6 +453,7 @@ namespace BotKickPlan
                 && Diff(need.StartMs, now) > int64(config.PredictLeadMs) + int64(LeadWalkMs(snapshot, need));
             Kicker const* inRange = nullptr;
             Kicker const* stepIn = nullptr;
+            Kicker const* fallback = nullptr;
             // The planned kicker first, then the rank order. A planned kicker that can kick but stands out of its reach for
             // now (thrown back, stepping out of a hazard) is waited for while the cast leaves PlannedWaitMs past its last
             // window; a planned melee kicker that can step in steps in.
@@ -479,7 +480,8 @@ namespace BotKickPlan
                 }
                 // The healer's interrupt is kept for the casts that heal, crowd-control or kill (danger 1-3): retail healers
                 // kick rarely, and a heal is what they kick.
-                if (kicker->Healer && need.Danger > config.HealerMaxDanger)
+                bool const healerFallback = kicker->Healer && need.Danger > config.HealerMaxDanger;
+                if (healerFallback && need.Danger > config.HealerFallbackDanger)
                 {
                     passed(kicker, "healer_kept");
                     continue;
@@ -519,6 +521,14 @@ namespace BotKickPlan
                     passed(kicker, "no_reach");
                     continue;
                 }
+                if (reach->InRange && healerFallback)
+                {
+                    // A damage cast: the healer's interrupt only when no other kicker takes the cast (decided after the loop).
+                    if (!fallback)
+                        fallback = kicker;
+                    passed(kicker, "healer_fallback");
+                    continue;
+                }
                 if (reach->InRange)
                 {
                     if (kicker->Bot == need.Planned)
@@ -549,7 +559,7 @@ namespace BotKickPlan
             }
             if (waitForPlanned)
                 continue;
-            Kicker const* const chosen = inRange ? inRange : stepIn;
+            Kicker const* const chosen = inRange ? inRange : stepIn ? stepIn : fallback;
             if (!chosen)
             {
                 if (unassigned && !need.CastId.IsEmpty())

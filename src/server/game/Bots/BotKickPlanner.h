@@ -118,6 +118,8 @@ namespace BotKickPlan
         uint32 PredictHoldMs = 8000;    // a predicted order follows its cast's moving due time for this long after its issue
         uint32 KeepMs = 15000;          // a closed record stays this long (reassignment history, the veto)
         uint8 HealerMaxDanger = 3;      // the healer is asked only for casts of this danger or worse (heal, control, deadly)
+        uint8 HealerFallbackDanger = 4; // a cast of this danger (a damage cast) goes to the healer in range only when no other
+                                        // kicker reaches it or has its interrupt back in time
     };
 
     /// The kick lane's own state: keyed by caster, the kicks planned on it so far.
@@ -175,7 +177,7 @@ namespace BotKickPlan
     /// kicker of its group that stands in range (of those, a non-healer before the healer, then the shortest interrupt reach,
     /// so a ranged interrupt is kept for the casters out of melee, then the fewest kicks fired or landed in the lane's records,
     /// then rank order; the healer only for casts of `HealerMaxDanger` or worse), else the first melee step-in in rank
-    /// order, that: is alive, has not failed this cast already, will have its
+    /// order, else (a cast of `HealerFallbackDanger`) the healer in range, that: is alive, has not failed this cast already, will have its
     /// interrupt back before the cast's last window (its cooldown now and the kicks it is already committed to), and
     /// reaches the caster (in range first, then a melee step-in that arrives in time). A cast predicted from SmartAI timers
     /// (`Need::Timer`) is ordered once its due time is within PredictLeadMs (plus the shortest step-in walk when no kicker
