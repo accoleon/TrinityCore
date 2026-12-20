@@ -157,6 +157,11 @@ TEST_CASE("BotRecoveryRules: a run-back walks to a hop's near side and takes the
     REQUIRE(RunBackAhead(route, 7, 0, 4) == 5);
     REQUIRE(RunBackNext(route, 5, 0, 200, 101, 90, 5.0f) == 4);
     REQUIRE(PendingHopFrom(route, 4, 200, 101, 90) == 5);
+    // A member that crossed the link on its own (a follow's crossing) with its waypoint still on the near side: the
+    // waypoint moves across with it, never back to the near side.
+    REQUIRE(RunBackNext(route, 2, 8, 200, 101, 90, 5.0f) == 7);
+    REQUIRE(RunBackNext(route, 1, 8, 201, 99, 90, 5.0f) == 6);
+    REQUIRE(PendingHopFrom(route, RunBackNext(route, 2, 8, 200, 101, 90, 5.0f), 200, 101, 90) == route.size());
 }
 
 TEST_CASE("BotRecoveryRules: a run-back cuts the loop where the leader's walk came back", "[bots][recovery]")

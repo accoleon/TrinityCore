@@ -325,6 +325,11 @@ namespace BotSteer
     /// The PathGenerator result (PathType) of the last leg MoveTo issued for \a guid, when that leg's point
     /// lies within 3 yd (2D) of (x, y) - the end of the bot's running point spline. False when it was not MoveTo's leg.
     TC_GAME_API bool LegPathResult(ObjectGuid const& guid, float x, float y, uint32& pathType);
+    /// The navmesh path a steered walk of \a bot to (x, y, z) follows, from the bot, in \a out: in an instance, when the
+    /// production path is INCOMPLETE (its corridor capped at MAX_PATH_LENGTH or its search out of nodes), the wider search's
+    /// way the far legs walk (the bot's kept way while it leads to the target, else the same search); else the production
+    /// path. False when neither has two points.
+    TC_GAME_API bool WalkedPath(Player* bot, float x, float y, float z, Movement::PointsArray& out);
 }
 
 #endif

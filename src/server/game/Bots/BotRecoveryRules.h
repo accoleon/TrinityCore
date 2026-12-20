@@ -155,7 +155,8 @@ namespace BotRecoveryRules
     /// the goal, up to the next hop, that the member stands within twice \a arriveYd of (its own path passes a point a few
     /// yards off the leader's line, and where the leader's walk came back past the same spot - a detour to an object, a
     /// pack pulled back - the loop between is cut), then one point toward the goal while the member stands within
-    /// \a arriveYd of it. Returns \a goal once it is reached.
+    /// \a arriveYd of it. A member standing across a hop ahead (within `ROUTE_HOP_YD` of its far side, nearer it than the
+    /// near side) moves the waypoint across. Returns \a goal once it is reached.
     inline std::size_t RunBackNext(std::vector<Point> const& route, std::size_t at, std::size_t goal, float x, float y, float z,
         float arriveYd)
     {
@@ -170,7 +171,14 @@ namespace BotRecoveryRules
         {
             std::size_t const next = RouteStep(probe, goal);
             if (RouteHop(route, probe, next))
-                break;
+            {
+                // A member already across the hop (it took the link on its own, a follow's crossing) stands within a hop's
+                // reach of the far side and nearer it than the near side: the waypoint moves across with it.
+                float const farYd = Dist(route[next], x, y, z);
+                if (farYd > ROUTE_HOP_YD || farYd >= Dist(route[probe], x, y, z))
+                    break;
+                at = next;
+            }
             probe = next;
             if (Dist(route[probe], x, y, z) <= arriveYd * 2.0f)
                 at = probe;

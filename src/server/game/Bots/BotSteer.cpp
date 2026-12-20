@@ -4407,3 +4407,59 @@ bool BotSteer::LegPathResult(ObjectGuid const& guid, float x, float y, uint32& p
     pathType = st.LegPathType;
     return true;
 }
+
+bool BotSteer::WalkedPath(Player* bot, float x, float y, float z, Movement::PointsArray& out)
+{
+    out.clear();
+    if (!bot || !bot->IsInWorld())
+        return false;
+    G3D::Vector3 const from(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+    PathGenerator direct(bot);
+    direct.CalculatePath(x, y, z, false);
+    PathType const type = direct.GetPathType();
+    if (!bot->GetMap()->IsDungeon() || !(type & PATHFIND_INCOMPLETE) || (type & (PATHFIND_NOPATH | PATHFIND_NOT_USING_PATH)))
+    {
+        out = direct.GetPath();
+        return out.size() >= 2;
+    }
+    // The far legs walk the kept wider way while it leads to this target (WideWay); its part from the bot's nearest segment on.
+    {
+        std::lock_guard<std::mutex> lock(StateLock);
+        auto const itr = States.find(bot->GetGUID());
+        if (itr != States.end() && itr->second.WideHas && itr->second.WidePath.size() >= 2
+            && std::hypot(itr->second.WidePath.back().x - x, itr->second.WidePath.back().y - y) <= WIDE_KEEP_TARGET_YD
+            && std::fabs(itr->second.WidePath.back().z - z) <= WIDE_KEEP_TARGET_YD)
+        {
+            Movement::PointsArray const& way = itr->second.WidePath;
+            std::size_t best = way.size();
+            float bestYd = CAPPED_WAY_KEEP_YD;
+            for (std::size_t i = 1; i < way.size(); ++i)
+            {
+                G3D::Vector3 const a = way[i - 1], ab = way[i] - a;
+                float const len2 = ab.squaredLength();
+                float const f = len2 > 0.0f ? std::clamp((from - a).dot(ab) / len2, 0.0f, 1.0f) : 0.0f;
+                if (float const yd = (a + ab * f - from).length(); yd <= bestYd)
+                {
+                    best = i;
+                    bestYd = yd;
+                }
+            }
+            if (best < way.size())
+            {
+                out.push_back(from);
+                out.insert(out.end(), way.begin() + best, way.end());
+                return true;
+            }
+        }
+    }
+    PathGenerator::LongPathResult r = direct.SearchLongPath(from, G3D::Vector3(x, y, z), CAPPED_WAY_SEARCH_NODES, CAPPED_WAY_SEARCH_POLYS,
+        nullptr, 0, &out);
+    if (!r.Reached && (r.OutOfNodes || r.BufferTooSmall))
+    {
+        out.clear();
+        r = direct.SearchLongPath(from, G3D::Vector3(x, y, z), WIDE_WAY_LONG_NODES, WIDE_WAY_LONG_POLYS, nullptr, 0, &out);
+    }
+    if (!r.Reached || out.size() < 2)
+        out = direct.GetPath();
+    return out.size() >= 2;
+}

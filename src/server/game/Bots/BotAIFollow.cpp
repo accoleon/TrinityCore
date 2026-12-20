@@ -16,6 +16,7 @@
  */
 
 #include "BotAIInternal.h"
+#include "BotCarryOrders.h"
 
 namespace
 {
@@ -553,7 +554,12 @@ void BotAI::UpdateStopFollow(Player* anchor, uint32 now)
     {
         _stop.Has = false;
         if (MayMove(MoveOwner::Follow, "follow"))
-            BotSteer::MoveTo(me, anchor->GetPositionX(), anchor->GetPositionY(), anchor->GetPositionZ(), "follow");
+        {
+            // The carry lane's way round a creature that waits for its carry boss (`BotCarryOrders`).
+            float wx = anchor->GetPositionX(), wy = anchor->GetPositionY(), wz = anchor->GetPositionZ();
+            BotCarryOrders::WaypointRound(me, anchor->GetPositionX(), anchor->GetPositionY(), anchor->GetPositionZ(), wx, wy, wz);
+            BotSteer::MoveTo(me, wx, wy, wz, "follow");
+        }
         return;
     }
 

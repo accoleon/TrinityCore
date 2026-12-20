@@ -16,6 +16,7 @@
  */
 
 #include "BotDungeonMgrInternal.h"
+#include "BotCarryOrders.h"
 
 namespace
 {
@@ -1150,7 +1151,12 @@ bool BotDungeonMgr::WalkToGuideStep(Player* bot, Run& run, BotGuideStep const& s
     if (!samePath)
     {
         if (BotAI::MayMoveBot(bot, MoveOwner::Run, "dungeon_guide"))
-            BotSteer::MoveTo(bot, target.WorldX, target.WorldY, destZ, toWaypoint ? "dungeon_guide_path" : "dungeon_guide");
+        {
+            // The carry lane's way round a creature that waits for its carry boss (`BotCarryOrders`).
+            float wx = target.WorldX, wy = target.WorldY, wz = destZ;
+            BotCarryOrders::WaypointRound(bot, target.WorldX, target.WorldY, destZ, wx, wy, wz);
+            BotSteer::MoveTo(bot, wx, wy, wz, toWaypoint ? "dungeon_guide_path" : "dungeon_guide");
+        }
         run.Walk.GuideMoveTarget = &target;
     }
 

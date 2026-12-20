@@ -22,6 +22,7 @@
 #include "BotEventLog.h"
 #include "BotInstanceController.h"
 #include "BotPullApproach.h"
+#include "BotSteer.h"
 #include "Creature.h"
 #include "Group.h"
 #include "Map.h"
@@ -32,6 +33,8 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <mutex>
+#include <unordered_map>
 
 namespace
 {
@@ -52,6 +55,21 @@ namespace
     /// passed for the next one.
     constexpr float CARRY_ROUND_MARGIN_YD = 5.0f;
     constexpr float CARRY_ROUND_REACHED_YD = 3.0f;
+    /// A waiting creature more than this above or below a stretch of the walk stands on another floor.
+    constexpr float CARRY_ROUND_FLOOR_YD = 10.0f;
+    /// A member's last round answer is kept this long while it and its walk's target moved no farther than this.
+    constexpr uint32 CARRY_ROUND_KEEP_MS = 1000;
+    constexpr float CARRY_ROUND_KEEP_YD = 2.0f;
+
+    struct RoundAnswer
+    {
+        uint32 Ms = 0;
+        float Bx = 0.0f, By = 0.0f, Tx = 0.0f, Ty = 0.0f;
+        bool Round = false;
+        float Wx = 0.0f, Wy = 0.0f, Wz = 0.0f;
+    };
+    std::mutex RoundLock;
+    std::unordered_map<ObjectGuid, RoundAnswer> RoundKept;
 
     /// The living creatures of \a spawns on \a map.
     template <typename F>
@@ -320,44 +338,105 @@ bool BotCarryOrders::WaypointRound(Player* bot, float x, float y, float z, float
     BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
     if (!entry || entry->MapId != bot->GetMapId() || entry->Carry.Waiting.empty())
         return false;
-    std::vector<BotPullApproach::Threat> threats;
+
+    // The last answer per member is kept while the member and its target stay put: the callers ask every update while a
+    // walk is re-issued, and the walked path of a far target is a wide navmesh search.
+    uint32 const now = getMSTime();
+    {
+        std::lock_guard<std::mutex> lock(RoundLock);
+        auto const kept = RoundKept.find(bot->GetGUID());
+        if (kept != RoundKept.end() && getMSTimeDiff(kept->second.Ms, now) < CARRY_ROUND_KEEP_MS
+            && std::hypot(kept->second.Bx - bot->GetPositionX(), kept->second.By - bot->GetPositionY()) <= CARRY_ROUND_KEEP_YD
+            && std::hypot(kept->second.Tx - x, kept->second.Ty - y) <= CARRY_ROUND_KEEP_YD)
+        {
+            if (!kept->second.Round)
+                return false;
+            wx = kept->second.Wx;
+            wy = kept->second.Wy;
+            wz = kept->second.Wz;
+            return true;
+        }
+    }
+    auto const keep = [&](bool round)
+    {
+        std::lock_guard<std::mutex> lock(RoundLock);
+        RoundKept[bot->GetGUID()] = { now ? now : 1, bot->GetPositionX(), bot->GetPositionY(), x, y, round, wx, wy, wz };
+        return round;
+    };
+
+    struct Waiter
+    {
+        BotPullApproach::Threat Disk;
+        float Z = 0.0f;
+    };
+    std::vector<Waiter> waiters;
     for (auto const& [guid, boss] : entry->Carry.Waiting)
         if (Creature const* const creature = ObjectAccessor::GetCreature(*bot, guid); creature && creature->IsAlive() && !creature->IsInCombat())
-            threats.push_back({ creature->GetPositionX(), creature->GetPositionY(), AggroRadius(creature, bot) + CARRY_ROUND_MARGIN_YD,
-                creature->GetSpawnId() });
+            waiters.push_back({ { creature->GetPositionX(), creature->GetPositionY(), AggroRadius(creature, bot) + CARRY_ROUND_MARGIN_YD,
+                creature->GetSpawnId() }, creature->GetPositionZ() });
+    std::vector<BotPullApproach::Threat> threats;
+    for (Waiter const& w : waiters)
+        threats.push_back(w.Disk);
+    // The disks a stretch of the walk at heights [lo, hi] passes on its own floor (a disk on the floor above or below is
+    // not walked into).
+    auto const onFloor = [&](float lo, float hi)
+    {
+        std::vector<BotPullApproach::Threat> out;
+        for (Waiter const& w : waiters)
+            if (w.Z >= lo - CARRY_ROUND_FLOOR_YD && w.Z <= hi + CARRY_ROUND_FLOOR_YD)
+                out.push_back(w.Disk);
+        return out;
+    };
+    uint32 nearestSpawn = 0;
+    float nearestYd = -1.0f;
     auto const row = [&](char const* result, uint32 points, std::size_t at)
     {
         BotEvent("Travel", "carry", "round").Bot(bot).Str("result", result).UInt("threats", uint32(threats.size()))
             .UInt("points", points).UInt("enter", uint32(at)).Real("to_x", x).Real("to_y", y)
-            .Real("way_x", wx).Real("way_y", wy).Emit();
+            .Real("way_x", wx).Real("way_y", wy).UInt("nearest_spawn", nearestSpawn).Real("nearest_rim_yd", nearestYd).Emit();
     };
     if (threats.empty())
-        return false;
+        return keep(false);
 
-    // The walk's navmesh path: the first of its segments that enters a disk. The member walks the path up to the point before
-    // it, then from there round the disk to the first path point past it.
-    PathGenerator path(bot);
-    if (!path.CalculatePath(x, y, z, false) || path.GetPath().size() < 2)
+    // The path the walk follows (BotSteer::WalkedPath: the wider search's way when the production path is cut short): the
+    // first of its segments that enters a disk on its floor. The member walks the path up to the point before it, then from
+    // there round the disk to the first path point past it.
+    Movement::PointsArray points;
+    if (!BotSteer::WalkedPath(bot, x, y, z, points))
     {
-        row("no_path", uint32(path.GetPath().size()), 0);
-        return false;
+        row("no_path", uint32(points.size()), 0);
+        return keep(false);
     }
-    Movement::PointsArray const& points = path.GetPath();
+    // How near the walked path comes to each disk's rim (negative: inside), for the row.
+    for (std::size_t i = 0; i + 1 < points.size(); ++i)
+        for (Waiter const& w : waiters)
+        {
+            float const dx = points[i + 1].x - points[i].x, dy = points[i + 1].y - points[i].y;
+            float const len2 = dx * dx + dy * dy;
+            float const f = len2 > 0.0f ? std::clamp(((w.Disk.X - points[i].x) * dx + (w.Disk.Y - points[i].y) * dy) / len2, 0.0f, 1.0f) : 0.0f;
+            float const rim = std::hypot(points[i].x + f * dx - w.Disk.X, points[i].y + f * dy - w.Disk.Y) - w.Disk.Radius;
+            if (!nearestSpawn || rim < nearestYd)
+            {
+                nearestYd = rim;
+                nearestSpawn = uint32(w.Disk.Id);
+            }
+        }
     auto const inside = [&](G3D::Vector3 const& p)
     {
-        for (BotPullApproach::Threat const& t : threats)
-            if (std::hypot(p.x - t.X, p.y - t.Y) <= t.Radius)
+        for (Waiter const& w : waiters)
+            if (std::fabs(p.z - w.Z) <= CARRY_ROUND_FLOOR_YD && std::hypot(p.x - w.Disk.X, p.y - w.Disk.Y) <= w.Disk.Radius)
                 return true;
         return false;
     };
     std::size_t enter = points.size();
     for (std::size_t i = 0; i + 1 < points.size() && enter == points.size(); ++i)
-        if (BotPullApproach::FirstOnSegment({ points[i].x, points[i].y }, { points[i + 1].x, points[i + 1].y }, threats) >= 0)
+        if (BotPullApproach::FirstOnSegment({ points[i].x, points[i].y }, { points[i + 1].x, points[i + 1].y },
+            onFloor(std::min(points[i].z, points[i + 1].z), std::max(points[i].z, points[i + 1].z))) >= 0)
             enter = i;
     if (enter == points.size())
     {
         row("clear", uint32(points.size()), enter);
-        return false;
+        return keep(false);
     }
     BotPullApproach::Point const from{ bot->GetPositionX(), bot->GetPositionY() };
     if (std::hypot(points[enter].x - from.first, points[enter].y - from.second) > CARRY_ROUND_REACHED_YD * 2.0f)
@@ -366,7 +445,7 @@ bool BotCarryOrders::WaypointRound(Player* bot, float x, float y, float z, float
         wy = points[enter].y;
         wz = points[enter].z;
         row("before", uint32(points.size()), enter);
-        return true;
+        return keep(true);
     }
     std::size_t exit = enter + 1;
     while (exit + 1 < points.size() && inside(points[exit]))
@@ -386,9 +465,9 @@ bool BotCarryOrders::WaypointRound(Player* bot, float x, float y, float z, float
             wy = p.second;
             wz = h;
             row("round", uint32(points.size()), enter);
-            return true;
+            return keep(true);
         }
     }
     row("no_way", uint32(points.size()), enter);
-    return false;
+    return keep(false);
 }
