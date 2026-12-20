@@ -1,0 +1,82 @@
+02:13:16 Viadokb      Group.pull.pull              (4350,-4951,105) {"picker": "route", "name": "Thornclaw Gatherer", "pull_n": 1, "result": "pulling"}
+02:13:38 Viadokb      Group.pull.pull              (4277,-4994,88) {"picker": "route", "name": "Thornclaw Gatherer", "pull_n": 2, "result": "pulling"}
+02:13:59 Viadokb      Group.pull.pull              (4303,-5001,98) {"picker": "route", "name": "Spirit of Hunger", "pull_n": 3, "result": "pulling"}
+02:14:37 Viadokb      Group.pull.pull              (4323,-5028,100) {"picker": "route", "name": "Thornclaw Gatherer", "pull_n": 4, "result": "pulling"}
+02:14:50 Viadokb      Group.pull.pull              (4320,-5043,100) {"picker": "route", "name": "Curious Yearling", "pull_n": 5, "result": "pulling"}
+02:15:05 Viadokb      Group.pull.pull              (4277,-5054,98) {"picker": "route", "name": "Territorial Matriarch", "pull_n": 6, "result": "pulling"}
+02:15:24 Viadokb      Group.pull.pull              (4306,-5104,99) {"picker": "route", "name": "Keen-Eyed Striker", "pull_n": 7, "result": "pulling"}
+02:15:35 Viadokb      Group.pull.pull              (4304,-5104,98) {"picker": "route", "name": "Curious Yearling", "pull_n": 8, "result": "pulling"}
+02:16:05 Viadokb      Combat.death.died            (4167,-5087,93) {"killer_name": ""}
+02:16:06 Saedragliaxb Group.recovery.start         (4166,-5097,94) {"route_points": 78, "in_combat": true, "dead": 1}
+02:16:06 Viadokb      Group.recovery.point         (4167,-5087,93) {"why": "corpse", "route_goal": 77, "route_points": 78, "anchor": "Viadokb"}
+02:16:06 Viadokb      Group.recovery.call          (4167,-5087,93) {"call": "wait_battle_res", "carrier": "Tuflashorb", "dead_ms": 0, "wipe": false}
+02:16:32 Viadokb      Group.recovery.call          (4167,-5087,93) {"call": "wait_res", "carrier": "Tuflashorb", "dead_ms": 26146, "wipe": false}
+02:16:33 Tuflashorb   Combat.rotation.resurrect    (4167,-5087,93) {"target": "Viadokb", "spell": 50769, "in_combat": false}
+02:16:41 Viadokb      Combat.death.revived         (4167,-5087,93) {"how": "resurrected_by_player", "dead_ms": 35807}
+02:16:41 Saedragliaxb Group.recovery.resume_state  (4167,-5087,93) {"state": "top_up", "seconds": 35.707, "buffs_missing": 1, "lacking": "Viadokb: Mark of the Wild", "bound": false}
+02:16:47 Saedragliaxb Group.recovery.resume_state  (4167,-5087,93) {"state": "go", "seconds": 41.751, "buffs_missing": 0, "lacking": "", "bound": false}
+02:16:47 Saedragliaxb Group.recovery.resume        (4167,-5087,93) {"seconds": 41.751, "wipe": false, "run_backs": 0, "bound": false}
+02:16:47 Viadokb      Group.pull.pull              (4167,-5087,93) {"picker": "route", "name": "Curious Yearling", "pull_n": 9, "result": "pulling"}
+02:18:05 Tuflashorb   Combat.rotation.resurrect    (4241,-5073,100) {"target": "Viadokb", "spell": 50769, "in_combat": false}
+02:18:05 Viadokb      Combat.death.died            (4246,-5081,103) {"killer_name": ""}
+02:18:05 Saedragliaxb Group.recovery.start         (4239,-5072,99) {"route_points": 117, "in_combat": false, "dead": 1}
+02:18:05 Viadokb      Group.recovery.point         (4246,-5081,103) {"why": "corpse", "route_goal": 116, "route_points": 117, "anchor": "Viadokb"}
+02:18:05 Viadokb      Group.recovery.call          (4246,-5081,103) {"call": "wait_res", "carrier": "Tuflashorb", "dead_ms": 0, "wipe": false}
+02:18:06 Kukokarnb    Combat.death.died            (4243,-5076,102) {"killer_name": ""}
+02:18:06 Kukokarnb    Group.recovery.call          (4243,-5076,102) {"call": "wait_res", "carrier": "Tuflashorb", "dead_ms": 0, "wipe": false}
+02:18:07 Tuflashorb   Combat.death.died            (4241,-5073,100) {"killer_name": ""}
+02:18:08 Saedragliaxb Group.wipe.wipe              (4246,-5081,103) {"dead": 3, "result": "detected"}
+02:18:08 Saedragliaxb Group.recovery.point         (4246,-5081,103) {"why": "wipe", "route_goal": 110, "route_points": 117}
+02:18:08 Tuflashorb   Group.recovery.call          (4241,-5073,100) {"call": "release", "carrier": "", "dead_ms": 0, "wipe": true}
+02:18:08 Kukokarnb    Group.recovery.call          (4243,-5076,102) {"call": "release", "carrier": "", "dead_ms": 1511, "wipe": true}
+02:18:08 Viadokb      Group.recovery.call          (4246,-5081,103) {"call": "release", "carrier": "", "dead_ms": 2517, "wipe": true}
+02:18:08 Tuflashorb   Combat.death.held            (4241,-5073,100) {"rule": "RecoveryRelease"}
+02:18:08 Kukokarnb    Combat.death.held            (4243,-5076,102) {"rule": "RecoveryRelease"}
+02:18:08 Viadokb      Combat.death.held            (4246,-5081,103) {"rule": "RecoveryRelease"}
+02:18:09 Tretrarreisb Combat.death.died            (4246,-5081,103) {"killer_name": ""}
+02:18:09 Tretrarreisb Group.recovery.call          (4246,-5081,103) {"call": "release", "carrier": "", "dead_ms": 0, "wipe": true}
+02:18:09 Tretrarreisb Combat.death.held            (4246,-5081,103) {"rule": "RecoveryRelease"}
+02:18:10 Saedragliaxb Combat.death.died            (4246,-5081,103) {"killer_name": ""}
+02:18:10 Saedragliaxb Group.recovery.call          (4246,-5081,103) {"call": "release", "carrier": "", "dead_ms": 0, "wipe": true}
+02:18:10 Saedragliaxb Combat.death.held            (4246,-5081,103) {"rule": "RecoveryRelease"}
+02:18:12 Viadokb      Combat.death.revived         (4411,-4920,19) {"how": "dungeon_entrance", "dead_ms": 7107}
+02:18:13 Kukokarnb    Combat.death.revived         (4411,-4920,19) {"how": "dungeon_entrance", "dead_ms": 6241}
+02:18:13 Tuflashorb   Combat.death.revived         (4411,-4920,19) {"how": "dungeon_entrance", "dead_ms": 5371}
+02:18:14 Tretrarreisb Combat.death.revived         (4411,-4920,19) {"how": "dungeon_entrance", "dead_ms": 5517}
+02:18:16 Saedragliaxb Combat.death.revived         (4411,-4920,19) {"how": "dungeon_entrance", "dead_ms": 6159}
+02:18:16 Saedragliaxb Group.recovery.resume_state  (4413,-4921,18) {"state": "gather", "seconds": 11.065, "buffs_missing": 5, "lacking": "Saedragliaxb: Battle Shout/Mark of the Wild/Skyfury; Tretrarreisb: Mark of the Wild/Skyfury", "bound": false}
+02:18:22 Viadokb      Travel.navlink.approach      (4471,-4915,13) {"result": "walking"}
+02:18:22 Tuflashorb   Travel.navlink.approach      (4471,-4915,13) {"result": "walking"}
+02:18:23 Viadokb      Travel.navlink.approach      (4475,-4914,13) {"result": "crossing"}
+02:18:23 Viadokb      Travel.navlink.cross         (4475,-4914,13) {"result": "hop"}
+02:18:23 Tretrarreisb Travel.navlink.approach      (4471,-4914,13) {"result": "walking"}
+02:18:23 Tuflashorb   Travel.navlink.approach      (4475,-4913,13) {"result": "crossing"}
+02:18:23 Tuflashorb   Travel.navlink.cross         (4475,-4913,13) {"result": "hop"}
+02:18:23 Kukokarnb    Travel.navlink.approach      (4471,-4915,13) {"result": "walking"}
+02:18:23 Tretrarreisb Travel.navlink.approach      (4475,-4913,13) {"result": "crossing"}
+02:18:23 Tretrarreisb Travel.navlink.cross         (4475,-4913,13) {"result": "hop"}
+02:18:24 Kukokarnb    Travel.navlink.approach      (4475,-4914,13) {"result": "crossing"}
+02:18:24 Kukokarnb    Travel.navlink.cross         (4475,-4914,13) {"result": "hop"}
+02:18:24 Saedragliaxb Travel.navlink.approach      (4471,-4914,13) {"result": "walking"}
+02:18:24 Saedragliaxb Travel.navlink.approach      (4475,-4913,13) {"result": "crossing"}
+02:18:24 Saedragliaxb Travel.navlink.cross         (4475,-4913,13) {"result": "hop"}
+02:18:26 Viadokb      Travel.navlink.cross         (4350,-4951,105) {"result": "crossed"}
+02:18:26 Tuflashorb   Travel.navlink.cross         (4350,-4951,105) {"result": "crossed"}
+02:18:26 Tretrarreisb Travel.navlink.cross         (4350,-4951,105) {"result": "crossed"}
+02:18:27 Kukokarnb    Travel.navlink.cross         (4350,-4951,105) {"result": "crossed"}
+02:18:27 Saedragliaxb Travel.navlink.cross         (4350,-4951,105) {"result": "crossed"}
+02:18:53 Saedragliaxb Group.recovery.resume_state  (4264,-5070,98) {"state": "wait", "seconds": 47.789, "buffs_missing": 0, "lacking": "", "bound": false}
+02:18:56 Saedragliaxb Group.recovery.arrived       (4245,-5068,98) {"seconds": 39.247, "route_goal": 110, "route_points": 117}
+02:18:57 Viadokb      Group.recovery.arrived       (4245,-5068,98) {"seconds": 44.372, "route_goal": 110, "route_points": 117}
+02:18:57 Tretrarreisb Group.recovery.arrived       (4245,-5068,98) {"seconds": 42.942, "route_goal": 110, "route_points": 117}
+02:19:03 Tuflashorb   Group.recovery.skip          (4257,-5070,99) {"route_at": 56, "yd": 9.985881805419922, "stalled_ms": 11239}
+02:19:03 Saedragliaxb Group.recovery.resume_state  (4255,-5073,99) {"state": "gather", "seconds": 57.853, "buffs_missing": 0, "lacking": "", "bound": false}
+02:19:04 Tuflashorb   Group.recovery.arrived       (4245,-5069,98) {"seconds": 50.916, "route_goal": 110, "route_points": 117}
+02:19:07 Saedragliaxb Group.recovery.resume_state  (4238,-5072,98) {"state": "go", "seconds": 61.371, "buffs_missing": 0, "lacking": "", "bound": false}
+02:19:07 Saedragliaxb Group.recovery.resume        (4238,-5072,98) {"seconds": 61.371, "wipe": true, "run_backs": 4, "bound": false}
+02:19:07 Saedragliaxb Group.wipe.recover           (4238,-5072,98) {"seconds": 58.854, "result": "regrouped"}
+02:19:45 Viadokb      Group.pull.pull              (4256,-5170,98) {"picker": "engaged", "name": "Spirit of Hunger", "pull_n": 10, "result": "pulling"}
+02:20:10 Viadokb      Group.pull.pull              (4340,-5170,101) {"picker": "engaged", "name": "Thornclaw Gatherer", "pull_n": 11, "result": "pulling"}
+
+recovery at 02:16:05: death(s), 1 death(s); first death to resume 42 s; first death to next pull 42 s
+recovery at 02:18:05: wipe, 5 death(s); first death to resume 62 s; first death to next pull 100 s

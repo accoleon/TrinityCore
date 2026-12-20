@@ -349,6 +349,16 @@ bool BotRotationMgr::TryResurrectPartyMember(Player* bot, bool inCombat)
             bot->RemoveAurasByType(SPELL_AURA_MOD_SHAPESHIFT);
         }
 
+        // The controller's battle res order is cast where the raiser stands: a cast time the move would refuse
+        // (SPELL_FAILED_MOVING: a feral druid chasing its victim) stops the walk first, as a player stops to cast.
+        if (ordered && bot->isMoving() && info->CalcCastTime() > 0 && !bot->CanCastSpellWhileMoving(info)
+            && info->InterruptFlags.HasFlag(SpellInterruptFlags::Movement))
+        {
+            BotEvent("Combat", "rotation", "resurrect").Bot(bot).Str("what", "stop_to_cast").Str("target", target->GetName())
+                .UInt("spell", spellId).Emit();
+            bot->StopMoving();
+        }
+
         SpellCastResult result;
         {
             BotCastSiteScope const castSite(BotCastSite::Resurrect);

@@ -1,0 +1,89 @@
+02:12:45 Viadoka      Group.pull.pull              (4350,-4951,105) {"picker": "route", "name": "Thornclaw Gatherer", "pull_n": 1, "result": "pulling"}
+02:13:07 Viadoka      Group.pull.pull              (4276,-4994,88) {"picker": "route", "name": "Thornclaw Gatherer", "pull_n": 2, "result": "pulling"}
+02:13:37 Viadoka      Group.pull.pull              (4324,-5021,100) {"picker": "route", "name": "Thornclaw Gatherer", "pull_n": 3, "result": "pulling"}
+02:13:47 Viadoka      Group.pull.pull              (4319,-5029,99) {"picker": "engaged", "name": "Thornclaw Gatherer", "pull_n": 4, "result": "pulling"}
+02:13:55 Viadoka      Group.pull.pull              (4319,-5029,99) {"picker": "route", "name": "Thornclaw Gatherer", "pull_n": 5, "result": "pulling"}
+02:14:10 Viadoka      Group.pull.pull              (4318,-5044,99) {"picker": "route", "name": "Curious Yearling", "pull_n": 6, "result": "pulling"}
+02:14:25 Viadoka      Group.pull.pull              (4278,-5054,98) {"picker": "route", "name": "Territorial Matriarch", "pull_n": 7, "result": "pulling"}
+02:14:48 Viadoka      Group.pull.pull              (4310,-5106,99) {"picker": "route", "name": "Keen-Eyed Striker", "pull_n": 8, "result": "pulling"}
+02:14:59 Viadoka      Group.pull.pull              (4307,-5106,99) {"picker": "route", "name": "Curious Yearling", "pull_n": 9, "result": "pulling"}
+02:16:01 Viadoka      Group.pull.pull              (4165,-5100,94) {"picker": "route", "name": "Curious Yearling", "pull_n": 10, "result": "pulling"}
+02:16:20 Viadoka      Combat.death.died            (4248,-5146,99) {"killer_name": ""}
+02:16:20 Tuflashora   Combat.rotation.resurrect    (4252,-5147,98) {"target": "Viadoka", "spell": 20484, "in_combat": true}
+02:16:20 Saedragliaxa Group.recovery.start         (4254,-5148,98) {"route_points": 103, "in_combat": true, "dead": 1}
+02:16:20 Viadoka      Group.recovery.point         (4248,-5146,99) {"why": "corpse", "route_goal": 100, "route_points": 103, "anchor": "Viadoka"}
+02:16:20 Viadoka      Group.recovery.call          (4248,-5146,99) {"call": "wait_battle_res", "carrier": "Tuflashora", "dead_ms": 0, "wipe": false}
+02:16:21 Viadoka      Combat.death.revived         (4252,-5147,98) {"how": "resurrected_by_player", "dead_ms": 1492}
+02:16:22 Saedragliaxa Group.recovery.resume_state  (4253,-5148,98) {"state": "wait", "seconds": 1.511, "buffs_missing": 2, "lacking": "Viadoka: Mark of the Wild/Skyfury", "bound": false}
+02:16:41 Saedragliaxa Group.recovery.resume_state  (4265,-5152,98) {"state": "gather", "seconds": 20.63, "buffs_missing": 0, "lacking": "", "bound": false}
+02:16:48 Saedragliaxa Group.recovery.resume_state  (4251,-5149,99) {"state": "go", "seconds": 28.185, "buffs_missing": 0, "lacking": "", "bound": false}
+02:16:48 Saedragliaxa Group.recovery.resume        (4251,-5149,99) {"seconds": 28.185, "wipe": false, "run_backs": 0, "bound": false}
+02:17:50 Viadoka      Group.pull.pull              (4256,-5170,98) {"picker": "engaged", "name": "Spirit of Hunger", "pull_n": 11, "result": "pulling"}
+02:17:59 Tuflashora   Combat.rotation.resurrect    (4248,-5165,98) {"target": "Viadoka", "spell": 50769, "in_combat": false}
+02:17:59 Viadoka      Combat.death.died            (4253,-5168,98) {"killer_name": ""}
+02:17:59 Saedragliaxa Group.recovery.start         (4250,-5166,98) {"route_points": 146, "in_combat": false, "dead": 1}
+02:17:59 Viadoka      Group.recovery.point         (4253,-5168,98) {"why": "corpse", "route_goal": 145, "route_points": 146, "anchor": "Viadoka"}
+02:17:59 Viadoka      Group.recovery.call          (4253,-5168,98) {"call": "wait_res", "carrier": "Tuflashora", "dead_ms": 0, "wipe": false}
+02:18:00 Kukokarna    Combat.death.died            (4253,-5168,98) {"killer_name": ""}
+02:18:01 Kukokarna    Group.recovery.call          (4253,-5168,98) {"call": "wait_res", "carrier": "Tuflashora", "dead_ms": 0, "wipe": false}
+02:18:02 Tuflashora   Combat.death.died            (4248,-5165,98) {"killer_name": ""}
+02:18:02 Saedragliaxa Group.wipe.wipe              (4250,-5166,98) {"dead": 3, "result": "detected"}
+02:18:02 Saedragliaxa Group.recovery.point         (4250,-5166,98) {"why": "wipe", "route_goal": 140, "route_points": 146}
+02:18:02 Tuflashora   Group.recovery.call          (4248,-5165,98) {"call": "release", "carrier": "", "dead_ms": 0, "wipe": true}
+02:18:02 Kukokarna    Group.recovery.call          (4253,-5168,98) {"call": "release", "carrier": "", "dead_ms": 1007, "wipe": true}
+02:18:02 Viadoka      Group.recovery.call          (4253,-5168,98) {"call": "release", "carrier": "", "dead_ms": 2521, "wipe": true}
+02:18:02 Tuflashora   Combat.death.held            (4248,-5165,98) {"rule": "RecoveryRelease"}
+02:18:02 Kukokarna    Combat.death.held            (4253,-5168,98) {"rule": "RecoveryRelease"}
+02:18:02 Viadoka      Combat.death.held            (4253,-5168,98) {"rule": "RecoveryRelease"}
+02:18:03 Tretrarreisa Combat.death.died            (4253,-5168,98) {"killer_name": ""}
+02:18:03 Tretrarreisa Group.recovery.call          (4253,-5168,98) {"call": "release", "carrier": "", "dead_ms": 0, "wipe": true}
+02:18:03 Tretrarreisa Combat.death.held            (4253,-5168,98) {"rule": "RecoveryRelease"}
+02:18:04 Saedragliaxa Combat.death.died            (4250,-5166,98) {"killer_name": ""}
+02:18:04 Saedragliaxa Group.recovery.call          (4250,-5166,98) {"call": "release", "carrier": "", "dead_ms": 0, "wipe": true}
+02:18:04 Saedragliaxa Combat.death.held            (4250,-5166,98) {"rule": "RecoveryRelease"}
+02:18:05 Kukokarna    Combat.death.revived         (4411,-4920,19) {"how": "dungeon_entrance", "dead_ms": 4545}
+02:18:05 Tuflashora   Combat.death.revived         (4411,-4920,19) {"how": "dungeon_entrance", "dead_ms": 3676}
+02:18:07 Tretrarreisa Combat.death.revived         (4411,-4920,19) {"how": "dungeon_entrance", "dead_ms": 3809}
+02:18:08 Saedragliaxa Combat.death.revived         (4411,-4920,19) {"how": "dungeon_entrance", "dead_ms": 4447}
+02:18:09 Viadoka      Combat.death.revived         (4411,-4920,19) {"how": "dungeon_entrance", "dead_ms": 9413}
+02:18:09 Saedragliaxa Group.recovery.resume_state  (4412,-4921,19) {"state": "gather", "seconds": 9.575, "buffs_missing": 8, "lacking": "Saedragliaxa: Battle Shout/Mark of the Wild/Skyfury; Tretrarreisa: Mark of the Wild/Skyfury; Viadoka: Battle Shout/Mark of the Wild/Skyfury", "bound": false}
+02:18:13 Tuflashora   Travel.navlink.approach      (4471,-4912,14) {"result": "walking"}
+02:18:13 Tuflashora   Travel.navlink.approach      (4475,-4912,13) {"result": "crossing"}
+02:18:13 Tuflashora   Travel.navlink.cross         (4475,-4912,13) {"result": "hop"}
+02:18:14 Kukokarna    Travel.navlink.approach      (4471,-4912,14) {"result": "walking"}
+02:18:15 Kukokarna    Travel.navlink.approach      (4475,-4912,13) {"result": "crossing"}
+02:18:15 Kukokarna    Travel.navlink.cross         (4475,-4912,13) {"result": "hop"}
+02:18:15 Tretrarreisa Travel.navlink.approach      (4471,-4912,14) {"result": "walking"}
+02:18:16 Tretrarreisa Travel.navlink.approach      (4475,-4912,13) {"result": "crossing"}
+02:18:16 Tretrarreisa Travel.navlink.cross         (4475,-4912,13) {"result": "hop"}
+02:18:16 Saedragliaxa Travel.navlink.approach      (4471,-4912,14) {"result": "walking"}
+02:18:17 Tuflashora   Travel.navlink.cross         (4350,-4951,105) {"result": "crossed"}
+02:18:17 Saedragliaxa Travel.navlink.approach      (4475,-4913,13) {"result": "crossing"}
+02:18:17 Saedragliaxa Travel.navlink.cross         (4475,-4913,13) {"result": "hop"}
+02:18:17 Viadoka      Travel.navlink.approach      (4471,-4912,14) {"result": "walking"}
+02:18:18 Viadoka      Travel.navlink.approach      (4475,-4912,13) {"result": "crossing"}
+02:18:18 Viadoka      Travel.navlink.cross         (4475,-4912,13) {"result": "hop"}
+02:18:18 Kukokarna    Travel.navlink.cross         (4350,-4951,105) {"result": "crossed"}
+02:18:19 Tretrarreisa Travel.navlink.cross         (4350,-4951,105) {"result": "crossed"}
+02:18:20 Saedragliaxa Travel.navlink.cross         (4350,-4951,105) {"result": "crossed"}
+02:18:21 Viadoka      Travel.navlink.cross         (4350,-4951,105) {"result": "crossed"}
+02:18:43 Saedragliaxa Group.recovery.resume_state  (4284,-5075,99) {"state": "wait", "seconds": 43.766, "buffs_missing": 0, "lacking": "", "bound": false}
+02:18:53 Saedragliaxa Group.recovery.skip          (4272,-5076,98) {"route_at": 57, "yd": 10.171839714050293, "stalled_ms": 8426}
+02:18:53 Tuflashora   Group.recovery.skip          (4274,-5077,98) {"route_at": 57, "yd": 8.603389739990234, "stalled_ms": 11326}
+02:18:54 Saedragliaxa Group.recovery.resume_state  (4269,-5076,98) {"state": "gather", "seconds": 54.335, "buffs_missing": 0, "lacking": "", "bound": false}
+02:19:08 Saedragliaxa Group.recovery.arrived       (4289,-5164,101) {"seconds": 58.985, "route_goal": 140, "route_points": 146}
+02:19:08 Tuflashora   Group.recovery.arrived       (4289,-5164,101) {"seconds": 62.748, "route_goal": 140, "route_points": 146}
+02:19:11 Tretrarreisa Group.recovery.arrived       (4289,-5163,101) {"seconds": 64.299, "route_goal": 140, "route_points": 146}
+02:19:13 Viadoka      Group.recovery.arrived       (4289,-5164,101) {"seconds": 64.393, "route_goal": 140, "route_points": 146}
+02:19:15 Saedragliaxa Group.recovery.resume_state  (4289,-5171,101) {"state": "go", "seconds": 75.957, "buffs_missing": 0, "lacking": "", "bound": false}
+02:19:15 Saedragliaxa Group.recovery.resume        (4289,-5171,101) {"seconds": 75.957, "wipe": true, "run_backs": 4, "bound": false}
+02:19:15 Saedragliaxa Group.wipe.recover           (4289,-5171,101) {"seconds": 73.436, "result": "regrouped"}
+02:19:44 Viadoka      Group.pull.pull              (4340,-5170,101) {"picker": "engaged", "name": "Thornclaw Gatherer", "pull_n": 12, "result": "pulling"}
+02:20:23 Viadoka      Group.pull.pull              (4211,-5036,86) {"picker": "engaged", "name": "Keen-Eyed Striker", "pull_n": 13, "result": "pulling"}
+02:20:38 Viadoka      Group.pull.pull              (4181,-4996,89) {"picker": "walk_clear", "name": "Curious Yearling", "pull_n": 14, "result": "pulling"}
+02:20:48 Viadoka      Group.pull.pull              (4172,-4978,93) {"picker": "engaged", "name": "Keen-Eyed Striker", "pull_n": 15, "result": "pulling"}
+02:21:01 Viadoka      Group.pull.pull              (4167,-4970,93) {"picker": "walk_clear", "name": "Curious Yearling", "pull_n": 16, "result": "pulling"}
+02:21:03 Viadoka      Group.pull.pull              (4168,-4978,93) {"picker": "engaged", "name": "Curious Yearling", "pull_n": 17, "result": "pulling"}
+
+recovery at 02:16:20: death(s), 1 death(s); first death to resume 28 s; first death to next pull 90 s
+recovery at 02:17:59: wipe, 5 death(s); first death to resume 76 s; first death to next pull 105 s
