@@ -1,0 +1,42 @@
+== a: gather (chain begin to its end: timeout) 45.1 s, tank hp at its end 17; swings 33, front 29 (avoided 21), behind 4 (landed 4)
+== a: stand collapse 12.9 s (tank died); tank hp at chain begin 88%, at the stand 100%
+   swings 59, avoided 38 (64%); front 57 avoided 38 (67%); behind 2 (landed 2); during a cast without defense 0 (landed 0)
+   busiest second 6 swings; seconds with 4+ swings 11 of 13; max landed in one second 4.25M (before armor)
+   landed share by source: Curious Yearling 9/21 43% (of 18 swings), Territorial Matriarch 6/21 29% (of 13 swings), Thornclaw Gatherer 3/21 14% (of 12 swings), Earthwhisper Tender 3/21 14% (of 7 swings)
+== b: gather (chain begin to its end: regroup) 32.7 s, tank hp at its end 98; swings 11, front 11 (avoided 9), behind 0 (landed 0)
+== b: stand collapse 10.3 s (tank died); tank hp at chain begin 100%, at the stand 50%
+   swings 33, avoided 17 (52%); front 24 avoided 16 (67%); behind 9 (landed 8); during a cast without defense 0 (landed 0)
+   busiest second 7 swings; seconds with 4+ swings 6 of 11; max landed in one second 5.01M (before armor)
+   landed share by source: Curious Yearling 6/16 38% (of 11 swings), Thornclaw Gatherer 5/16 31% (of 10 swings), Territorial Matriarch 4/16 25% (of 8 swings), Earthwhisper Tender 1/16 6% (of 4 swings)
+== c: gather (chain begin to its end: regroup) 33.3 s, tank hp at its end 55; swings 9, front 4 (avoided 2), behind 5 (landed 5)
+== c: stand collapse 2.4 s (tank died); tank hp at chain begin 100%, at the stand 88%
+   swings 13, avoided 8 (62%); front 11 avoided 8 (73%); behind 2 (landed 2); during a cast without defense 0 (landed 0)
+   busiest second 7 swings; seconds with 4+ swings 2 of 3; max landed in one second 1.41M (before armor)
+   landed share by source: Curious Yearling 2/5 40% (of 5 swings), Thornclaw Gatherer 2/5 40% (of 4 swings), Territorial Matriarch 1/5 20% (of 2 swings)
+== d: gather (chain begin to its end: timeout) 45.1 s, tank hp at its end 82; swings 42, front 37 (avoided 25), behind 5 (landed 4)
+== d: stand collapse 11.3 s (tank died); tank hp at chain begin 100%, at the stand 73%
+   swings 17, avoided 9 (53%); front 11 avoided 9 (82%); behind 6 (landed 6); during a cast without defense 0 (landed 0)
+   busiest second 5 swings; seconds with 4+ swings 2 of 12; max landed in one second 5.09M (before armor)
+   landed share by source: Keen-Eyed Striker 5/8 62% (of 6 swings), Territorial Matriarch 3/8 38% (of 9 swings)
+== e: gather (chain begin to its end: tank_health) 38.0 s, tank hp at its end 40; swings 36, front 30 (avoided 20), behind 6 (landed 5)
+== e: stand chain begin 45.0 s; tank hp at chain begin 98%, at the stand 98%
+   swings 60, avoided 34 (57%); front 47 avoided 33 (70%); behind 13 (landed 12); during a cast without defense 0 (landed 0)
+   busiest second 6 swings; seconds with 4+ swings 8 of 46; max landed in one second 3.69M (before armor)
+   landed share by source: Curious Yearling 17/26 65% (of 39 swings), Territorial Matriarch 7/26 27% (of 16 swings), Earthwhisper Tender 1/26 4% (of 2 swings), Thornclaw Gatherer 1/26 4% (of 3 swings)
+== f: gather (chain begin to its end: tank_health) 36.2 s, tank hp at its end 70; swings 16, front 9 (avoided 9), behind 7 (landed 7)
+== f: stand collapse 10.5 s (tank died); tank hp at chain begin 100%, at the stand 73%
+   swings 15, avoided 8 (53%); front 10 avoided 8 (80%); behind 5 (landed 5); during a cast without defense 0 (landed 0)
+   busiest second 5 swings; seconds with 4+ swings 2 of 11; max landed in one second 2.50M (before armor)
+   landed share by source: Curious Yearling 3/7 43% (of 4 swings), Territorial Matriarch 2/7 29% (of 4 swings), Thornclaw Gatherer 1/7 14% (of 3 swings), Spirit of Hunger 1/7 14% (of 4 swings)
+== g: gather (chain begin to its end: tank_health) 32.0 s, tank hp at its end 47; swings 14, front 14 (avoided 8), behind 0 (landed 0)
+== g: stand collapse 45.0 s; tank hp at chain begin 100%, at the stand 36%
+   swings 48, avoided 36 (75%); front 48 avoided 36 (75%); behind 0 (landed 0); during a cast without defense 0 (landed 0)
+   busiest second 2 swings; seconds with 4+ swings 0 of 46; max landed in one second 2.10M (before armor)
+   landed share by source: Territorial Matriarch 5/12 42% (of 23 swings), Thornclaw Gatherer 4/12 33% (of 12 swings), Earthwhisper Tender 3/12 25% (of 13 swings)
+== h: gather (chain begin to its end: tank_health) 31.4 s, tank hp at its end 36; swings 15, front 11 (avoided 7), behind 4 (landed 3)
+== h: stand chain begin 43.6 s (tank died); tank hp at chain begin 99%, at the stand 99%
+   swings 52, avoided 26 (50%); front 40 avoided 25 (62%); behind 12 (landed 11); during a cast without defense 0 (landed 0)
+   busiest second 4 swings; seconds with 4+ swings 6 of 44; max landed in one second 2.83M (before armor)
+   landed share by source: Thornclaw Gatherer 11/26 42% (of 21 swings), Earthwhisper Tender 8/26 31% (of 15 swings), Territorial Matriarch 4/26 15% (of 7 swings), Curious Yearling 2/26 8% (of 8 swings), Spirit of Hunger 1/26 4% (of 1 swings)
+== pooled gather: swings 176, front 145 (avoided 101), behind 31 (landed 28)
+== pooled stand: swings 297, avoided 176 (59%), front avoided 173/248, behind 49, cast without defense 0

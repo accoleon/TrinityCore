@@ -1,0 +1,10 @@
+== party g (instance 18), keystone start t=1797786041209
+-- lust (guide: route pull 7 Spirit of Hunger at 34.3 s, route pull 20 Avatar of Determination at 679.7 s)
+     168.5 s order  Kukokarng spell 2825 route_pull 7 victim 245855 spawn 11000504 from_pull 2970 ms
+     171.5 s order  Kukokarng landed  target 245855 from_pull 6004 ms
+-- chained gathers
+     489.4 s chain 21 begin living 17 pack 17
+     523.7 s chain 21 collapse_begin fighting 3 near8yd 1 far 24 yd entry 241814 stand 0 ms tank 51%
+     529.0 s chain 21 collapsed fighting 3 near8yd 3 far 0 yd entry 0 stand 5310 ms tank 100%
+     529.0 s chain 21 END tank_health after 39.6 s pack 5 alive 3 skipped 3 tank 100% min 37%
+-- deaths 2: 622 Saedragliaxg, 710 Saedragliaxg
