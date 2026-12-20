@@ -1,0 +1,8 @@
+log Bots.log "Bot 'Viadokb' keystone: party preparation buffs -> consumables" >= 1
+log Bots.log "Bot 'Viadokb' keystone: party preparation consumables -> ready" >= 1
+log Bots.log "Bot 'Viadokb' keystone: the party is gathered at the Font of Power, ready check started" >= 1
+log Bots.log "Bot 'Viadokb' keystone: all 5 members ready, countdown 5 s" >= 1
+log Bots.log "Bot 'Kukokarnb' keystone: inserts keystone" >= 1
+log Bots.log "Bot '(Viadokb|Kukokarnb|Tuflashorb|Tretrarreisb|Saedragliaxb)' keystone: at the insert 100% health, auras: .*1126 Mark of the Wild; 6673 Battle Shout.*462854 Skyfury.*Well Fed.*Flask.*1264426 Void-Touched" >= 5
+log Bots.log "Bot '(Viadokb|Kukokarnb|Tuflashorb|Tretrarreisb|Saedragliaxb)' keystone: no keystone start" == 0
+log Server.log "Tuflashorb burns Warding Incense 257419 .*Warding Incense 1271545 result 0" >= 1

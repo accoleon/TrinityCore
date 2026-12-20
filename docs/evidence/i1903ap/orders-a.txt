@@ -1,0 +1,78 @@
+1797753607166|1|keystone|Kukokarn|walk||issued||holder
+1797753607166|2|keystone|Viadok|walk||issued||puller
+1797753607193|1|keystone|Kukokarn|walk||accepted||holder
+1797753607193|2|keystone|Viadok|walk||accepted||puller
+1797753607193|2|keystone|Viadok|walk||fired||puller
+1797753607374|3|keystone|Tretrarreis|buff|Battle Shout|issued||for Saedragliax, Tuflashor, Kukokarn, Viadok
+1797753607374|4|keystone|Tuflashor|buff|Mark of the Wild|issued||for Saedragliax, Tretrarreis, Tuflashor, Kukokarn, Viadok
+1797753607374|5|keystone|Kukokarn|buff|Skyfury|issued||for Saedragliax, Tretrarreis, Tuflashor, Kukokarn, Viadok
+1797753607383|3|keystone|Tretrarreis|buff|Battle Shout|accepted||for Saedragliax, Tuflashor, Kukokarn, Viadok
+1797753607383|4|keystone|Tuflashor|buff|Mark of the Wild|accepted||for Saedragliax, Tretrarreis, Tuflashor, Kukokarn, Viadok
+1797753607383|5|keystone|Kukokarn|buff|Skyfury|accepted||for Saedragliax, Tretrarreis, Tuflashor, Kukokarn, Viadok
+1797753607574|2|keystone|Viadok|walk||landed||puller
+1797753608060|1|keystone|Kukokarn|walk||fired||holder
+1797753608381|1|keystone|Kukokarn|walk||landed||holder
+1797753617953|3|keystone|Tretrarreis|buff|Battle Shout|fired||for Saedragliax, Tuflashor, Kukokarn, Viadok
+1797753618073|3|keystone|Tretrarreis|buff|Battle Shout|landed||for Saedragliax, Tuflashor, Kukokarn, Viadok
+1797753627938|4|keystone|Tuflashor|buff|Mark of the Wild|fired||for Saedragliax, Tretrarreis, Tuflashor, Kukokarn, Viadok
+1797753627958|4|keystone|Tuflashor|buff|Mark of the Wild|landed||for Saedragliax, Tretrarreis, Tuflashor, Kukokarn, Viadok
+1797753628339|5|keystone|Kukokarn|buff|Skyfury|fired||for Saedragliax, Tretrarreis, Tuflashor, Kukokarn, Viadok
+1797753628358|5|keystone|Kukokarn|buff|Skyfury|landed||for Saedragliax, Tretrarreis, Tuflashor, Kukokarn, Viadok
+1797753628358|6|keystone|Saedragliax|consume||issued||lacks augment_rune/well_fed/flask
+1797753628358|7|keystone|Tretrarreis|consume||issued||lacks augment_rune/well_fed/flask
+1797753628358|8|keystone|Tuflashor|consume||issued||lacks augment_rune/well_fed/flask
+1797753628358|9|keystone|Kukokarn|consume||issued||lacks augment_rune/well_fed/flask
+1797753628358|10|keystone|Viadok|consume||issued||lacks augment_rune/well_fed/flask
+1797753628368|6|keystone|Saedragliax|consume||accepted||lacks augment_rune/well_fed/flask
+1797753628368|6|keystone|Saedragliax|consume||fired||lacks augment_rune/well_fed/flask
+1797753628368|7|keystone|Tretrarreis|consume||accepted||lacks augment_rune/well_fed/flask
+1797753628368|7|keystone|Tretrarreis|consume||fired||lacks augment_rune/well_fed/flask
+1797753628368|8|keystone|Tuflashor|consume||accepted||lacks augment_rune/well_fed/flask
+1797753628368|9|keystone|Kukokarn|consume||accepted||lacks augment_rune/well_fed/flask
+1797753628368|9|keystone|Kukokarn|consume||fired||lacks augment_rune/well_fed/flask
+1797753628369|10|keystone|Viadok|consume||accepted||lacks augment_rune/well_fed/flask
+1797753628369|10|keystone|Viadok|consume||fired||lacks augment_rune/well_fed/flask
+1797753638383|8|keystone|Tuflashor|consume||fired||lacks augment_rune/well_fed/flask
+1797753653525|6|keystone|Saedragliax|consume||landed||lacks augment_rune/well_fed/flask
+1797753653525|7|keystone|Tretrarreis|consume||landed||lacks augment_rune/well_fed/flask
+1797753653525|9|keystone|Kukokarn|consume||landed||lacks augment_rune/well_fed/flask
+1797753653525|10|keystone|Viadok|consume||landed||lacks augment_rune/well_fed/flask
+1797753663406|8|keystone|Tuflashor|consume||landed||lacks augment_rune/well_fed/flask
+1797753663406|11|keystone|Viadok|ready_check||issued||
+1797753663416|11|keystone|Viadok|ready_check||accepted||
+1797753663416|11|keystone|Viadok|ready_check||fired||
+1797753663607|11|keystone|Viadok|ready_check||landed||
+1797753663807|12|keystone|Saedragliax|answer||issued||
+1797753663807|13|keystone|Tretrarreis|answer||issued||
+1797753663807|14|keystone|Tuflashor|answer||issued||
+1797753663807|15|keystone|Kukokarn|answer||issued||
+1797753663816|12|keystone|Saedragliax|answer||accepted||
+1797753663816|12|keystone|Saedragliax|answer||fired||
+1797753663816|13|keystone|Tretrarreis|answer||accepted||
+1797753663816|13|keystone|Tretrarreis|answer||fired||
+1797753663817|14|keystone|Tuflashor|answer||accepted||
+1797753663817|14|keystone|Tuflashor|answer||fired||
+1797753663817|15|keystone|Kukokarn|answer||accepted||
+1797753663817|15|keystone|Kukokarn|answer||fired||
+1797753664007|12|keystone|Saedragliax|answer||landed||
+1797753664007|13|keystone|Tretrarreis|answer||landed||
+1797753664007|14|keystone|Tuflashor|answer||landed||
+1797753664007|15|keystone|Kukokarn|answer||landed||
+1797753664007|16|keystone|Viadok|countdown||issued||
+1797753664017|16|keystone|Viadok|countdown||accepted||
+1797753664017|16|keystone|Viadok|countdown||fired||
+1797753664207|16|keystone|Viadok|countdown||landed||
+1797753664207|17|keystone|Kukokarn|insert||issued||
+1797753664217|17|keystone|Kukokarn|insert||accepted||
+1797753667853|18|keystone|Viadok|walk||issued||puller
+1797753667863|18|keystone|Viadok|walk||accepted||puller
+1797753668053|18|keystone|Viadok|walk||landed||puller
+1797753668655|19|keystone|Kukokarn|walk||issued||holder
+1797753668665|19|keystone|Kukokarn|walk||accepted||holder
+1797753668855|19|keystone|Kukokarn|walk||landed||holder
+1797753669224|17|keystone|Kukokarn|insert||fired||
+1797753669255|17|keystone|Kukokarn|insert||landed||
+1797753719450|20|boon|Tuflashor||Bear Form|issued||
+1797753719460|20|boon|Tuflashor||Bear Form|accepted||
+1797753721216|20|boon|Tuflashor||Bear Form|fired||
+1797753725229|20|boon|Tuflashor||Bear Form|landed||
