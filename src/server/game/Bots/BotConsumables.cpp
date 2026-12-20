@@ -426,6 +426,11 @@ bool UsePrePullConsumables(Player* bot)
 {
     if (!bot || !bot->IsAlive() || bot->IsInCombat() || bot->IsNonMeleeSpellCast(false) || !bot->GetMap()->IsDungeon())
         return false;
+    // A dish's eating aura (a periodic trigger of Become Well Fed 1219179) leaves Well Fed only after 10 s seated: the
+    // next consumable waits until it has ended.
+    for (AuraEffect const* eating : bot->GetAuraEffectsByType(SPELL_AURA_PERIODIC_TRIGGER_SPELL))
+        if (eating->GetSpellEffectInfo().TriggerSpell == 1219179)
+            return false;
     for (Category category : { Category::AugmentRune, Category::WellFed, Category::Flask })
     {
         bool buffed = false;
