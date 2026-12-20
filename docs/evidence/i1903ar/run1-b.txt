@@ -1,0 +1,42 @@
+    0.2 Viadokb       boon pick {"boss": 241812, "use_entry": 257419, "spawn": 11000454, "aura": 1271545, "refresh_s": 0, "lacking": 5, "usable": 2, "yd": 133.1363525390625}
+    0.2 Viadokb       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 241813, "guard": "Thornclaw Gatherer", "guard_spawn": 11000473, "guard_yd": 21.533409118652344, "yd": 133.1363525390625}
+   17.0 Viadokb       route_pull {"route_pull": 1, "previous": 0, "boss": 241812, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000510, "yd": 95.15381622314453, "pack": 2}
+   17.0 Viadokb       chain      {"result": "nothing_to_gather", "chain": 12, "spawns": 4, "living": 2, "added": 0, "pack": 2, "tank_hp_pct": 100, "x": 4349.7998046875, "y": -4951.10009765625}
+   17.3 Viadokb       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 241813, "guard": "Thornclaw Gatherer", "guard_spawn": 11000485, "guard_yd": 8.385284423828125, "yd": 75.72675323486328}
+   91.2 Viadokb       route_pull {"route_pull": 2, "previous": 1, "boss": 241812, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000473, "yd": 73.02410125732422, "pack": 2}
+  229.9 Tretrarreisb  DIED by Spirit of Hunger (245855)
+  229.9 Saedragliaxb  DIED by Spirit of Hunger (245855)
+  344.3 Tuflashorb    boon use {"result": "form", "boss": 241812, "use_type": "creature", "use_entry": 257419, "spawn": 11000454, "aura": 1271545, "order_id": 87, "form_spell": 5487, "cast_result": 0}
+  345.1 Tuflashorb    boon use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 257419, "spawn": 11000454, "aura": 1271545, "order_id": 87, "tries": 1, "summary": "spellclicked creature 257419 'Warding Incense' (spell 0)"}
+  349.1 Viadokb       route_pull {"route_pull": 3, "previous": 2, "boss": 241812, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000520, "yd": 41.61618423461914, "pack": 2}
+  404.6 Viadokb       route_pull {"route_pull": 4, "previous": 3, "boss": 241812, "entry": 241809, "name": "Curious Yearling", "spawn_id": 11000522, "yd": 63.16300582885742, "pack": 3}
+  448.8 Viadokb       route_pull {"route_pull": 5, "previous": 4, "boss": 241812, "entry": 241808, "name": "Territorial Matriarch", "spawn_id": 11000542, "yd": 73.11865997314453, "pack": 4}
+  471.3 Tretrarreisb  DIED by Keen-Eyed Striker (241816)
+  525.9 Viadokb       route_pull {"route_pull": 9, "previous": 5, "boss": 241812, "entry": 241816, "name": "Keen-Eyed Striker", "spawn_id": 11000545, "yd": 30.72438621520996, "pack": 1}
+  568.9 Viadokb       route_pull {"route_pull": 10, "previous": 9, "boss": 241812, "entry": 241809, "name": "Curious Yearling", "spawn_id": 11000530, "yd": 111.2303466796875, "pack": 5}
+  568.9 Viadokb       chain      {"result": "begin", "chain": 21, "spawns": 19, "living": 14, "added": 9, "pack": 14, "tank_hp_pct": 100, "x": 4304.3349609375, "y": -5102.14306640625}
+  569.0 Viadokb       chain      {"result": "target", "chain": 21, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000529, "order": 0, "distance": 119.97048950195312, "seconds": 0.01}
+  579.0 Viadokb       chain      {"result": "skip", "chain": 21, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000529, "distance": 80.74278259277344}
+  579.0 Viadokb       chain      {"result": "target", "chain": 21, "entry": 241814, "name": "Earthwhisper Tender", "spawn_id": 11000535, "order": 1, "distance": 83.64530944824219, "seconds": 10.021}
+  581.4 Viadokb       chain      {"result": "target", "chain": 21, "entry": 241809, "name": "Curious Yearling", "spawn_id": 11000530, "order": 4, "distance": 55.71640396118164, "seconds": 12.414}
+  581.6 Viadokb       chain      {"result": "target", "chain": 21, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000594, "order": 5, "distance": 107.38481903076172, "seconds": 12.615}
+  586.8 Viadokb       chain      {"result": "target", "chain": 21, "entry": 241814, "name": "Earthwhisper Tender", "spawn_id": 11000601, "order": 6, "distance": 77.48988342285156, "seconds": 17.82}
+  588.1 Viadokb       chain      {"result": "tank_health", "chain": 21, "pull_n": 8, "seconds": 19.16, "pack": 8, "alive": 8, "dropped": 8, "joined": 2, "skipped": 1, "tank_hp_pct": 42.695106506347656, "stop_yd": 100.5845718383789, "wait_yd": 12.728179931640625, "trail": 35, "wait_idx": 30}
+  590.7 Viadokb       DIED by Spirit of Hunger (245855)
+  593.6 Tuflashorb    DIED by Thornclaw Gatherer (241813)
+  595.6 Kukokarnb     DIED by Thornclaw Gatherer (241813)
+  595.6 Kukokarnb     WIPE {"group":"Party-0-000000000001","instance_id":1,"result":"detected","dead":3,"members":5,"window_deaths":3,"window_s":30,"encounter":false,"wipe_n":1}
+  595.6 Saedragliaxb  WIPE {"group":"Party-0-000000000001","instance_id":1,"result":"regroup","dead":3,"members":5,"distance":222.42750549316406,"radius":10,"wipe_n":1}
+  596.7 Tretrarreisb  DIED by Spirit of Hunger (245855)
+  598.7 Saedragliaxb  DIED by Spirit of Hunger (245855)
+
+pull  t(s)  picker      head                  pack engaged  not-in-pack (time after pull)       deaths
+   1   17.0  route       Thornclaw Gatherer      2       2                                                               
+   2   91.2  route       Thornclaw Gatherer      2       2                                                               
+   3  157.9  walk_clear  Earthwhisper Tender     4       5  Starvation Effigy 0 @11.4s; Starvation Effigy 0 @37.7s; Star Tretrarreisb,Saedragliaxb
+   4  349.1  route       Thornclaw Gatherer      2       2                                                               
+   5  404.6  route       Curious Yearling        3       3                                                               
+   6  448.8  route       Territorial Matriarc    4       4                                                               Tretrarreisb
+   7  525.9  route       Keen-Eyed Striker       1       1                                                               
+   8  568.9  route       Curious Yearling       14      10  Spirit of Hunger 11000518 @12.3s; Starvation Effigy 0 @16.1s Viadokb,Tuflashorb,Kukokarnb,Tretrarreisb,Saedragliaxb
+   9  680.2  engaged     Spirit of Hunger        1       1  Starvation Effigy 0 @3.1s; Starvation Effigy 0 @26.6s        

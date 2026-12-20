@@ -1,0 +1,45 @@
+    0.1 Viadokd       boon pick {"boss": 241812, "use_entry": 257419, "spawn": 11000454, "aura": 1271545, "refresh_s": 0, "lacking": 5, "usable": 2, "yd": 133.38424682617188}
+    0.1 Viadokd       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 241813, "guard": "Thornclaw Gatherer", "guard_spawn": 11000473, "guard_yd": 19.58753204345703, "yd": 133.38424682617188}
+   15.3 Viadokd       route_pull {"route_pull": 1, "previous": 0, "boss": 241812, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000510, "yd": 95.15381622314453, "pack": 2}
+   15.3 Viadokd       chain      {"result": "nothing_to_gather", "chain": 12, "spawns": 4, "living": 2, "added": 0, "pack": 2, "tank_hp_pct": 100, "x": 4349.7998046875, "y": -4951.10009765625}
+   76.9 Viadokd       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 245855, "guard": "Spirit of Hunger", "guard_spawn": 11000504, "guard_yd": 17.279525756835938, "yd": 64.93041229248047}
+   80.8 Viadokd       route_pull {"route_pull": 2, "previous": 1, "boss": 241812, "entry": 245855, "name": "Spirit of Hunger", "spawn_id": 11000504, "yd": 51.911170959472656, "pack": 1}
+  125.2 Saedragliaxd  DIED by Spirit of Hunger (245855)
+  149.0 Viadokd       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 241813, "guard": "Thornclaw Gatherer", "guard_spawn": 11000485, "guard_yd": 8.385284423828125, "yd": 35.20404815673828}
+  154.2 Viadokd       route_pull {"route_pull": 2, "previous": 2, "boss": 241812, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000485, "yd": 42.97111511230469, "pack": 2}
+  249.4 Tuflashord    boon use {"result": "form", "boss": 241812, "use_type": "creature", "use_entry": 257419, "spawn": 11000454, "aura": 1271545, "order_id": 39, "form_spell": 5487, "cast_result": 0}
+  249.9 Tuflashord    boon use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 257419, "spawn": 11000454, "aura": 1271545, "order_id": 39, "tries": 1, "summary": "spellclicked creature 257419 'Warding Incense' (spell 0)"}
+  254.0 Viadokd       route_pull {"route_pull": 3, "previous": 2, "boss": 241812, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000520, "yd": 48.434326171875, "pack": 2}
+  304.6 Viadokd       route_pull {"route_pull": 4, "previous": 3, "boss": 241812, "entry": 241814, "name": "Earthwhisper Tender", "spawn_id": 11000528, "yd": 23.55318260192871, "pack": 3}
+  360.5 Viadokd       route_pull {"route_pull": 4, "previous": 4, "boss": 241812, "entry": 241809, "name": "Curious Yearling", "spawn_id": 11000522, "yd": 42.313961029052734, "pack": 3}
+  402.3 Viadokd       route_pull {"route_pull": 5, "previous": 4, "boss": 241812, "entry": 241809, "name": "Curious Yearling", "spawn_id": 11000543, "yd": 73.12608337402344, "pack": 4}
+  460.4 Viadokd       route_pull {"route_pull": 9, "previous": 5, "boss": 241812, "entry": 241816, "name": "Keen-Eyed Striker", "spawn_id": 11000545, "yd": 37.24734878540039, "pack": 1}
+  500.8 Viadokd       route_pull {"route_pull": 10, "previous": 9, "boss": 241812, "entry": 241809, "name": "Curious Yearling", "spawn_id": 11000530, "yd": 104.06893920898438, "pack": 5}
+  500.8 Viadokd       approach   {"result": "detour", "pull_n": 9, "head_entry": 241809, "head": "Curious Yearling", "head_spawn": 11000530, "head_yd": 103.62798309326172, "threats": 24, "on_way_entry": 245855, "on_way": "Spirit of Hunger", "on_way_spawn": 11000518, "on_way_route": false, "on_way_radius": 15.5, "on_way_line_yd": 10.93834114074707, "side": 1, "waypoints_n": 4, "waypoints": "(4270.9,-5072.6,98.0) (4268.6,-5064.1,97.9) (4262.4,-5057.8,
+  509.1 Viadokd       approach   {"result": "ended", "why": "arrived", "pull_n": 9, "reached": 4, "waypoints_n": 4, "seconds": 8.28}
+  509.1 Viadokd       chain      {"result": "begin", "chain": 21, "spawns": 19, "living": 14, "added": 9, "pack": 14, "tank_hp_pct": 100, "x": 4256.63037109375, "y": -5056.74072265625}
+  509.1 Viadokd       chain      {"result": "target", "chain": 21, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000529, "order": 0, "distance": 64.01731872558594, "seconds": 0.009}
+  515.2 Viadokd       chain      {"result": "target", "chain": 21, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000594, "order": 5, "distance": 75.30300903320312, "seconds": 6.047}
+  522.0 Viadokd       chain      {"result": "target", "chain": 21, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000603, "order": 8, "distance": 35.11003875732422, "seconds": 12.918}
+  523.2 Viadokd       chain      {"result": "target", "chain": 21, "entry": 241809, "name": "Curious Yearling", "spawn_id": 11000608, "order": 9, "distance": 83.08763885498047, "seconds": 14.121}
+  524.8 Viadokd       chain      {"result": "target", "chain": 21, "entry": 241809, "name": "Curious Yearling", "spawn_id": 11000613, "order": 10, "distance": 73.71939849853516, "seconds": 15.728}
+  527.4 Viadokd       chain      {"result": "target", "chain": 21, "entry": 241809, "name": "Curious Yearling", "spawn_id": 11000611, "order": 11, "distance": 57.2816047668457, "seconds": 18.324}
+  531.6 Viadokd       chain      {"result": "gathered", "chain": 21, "pull_n": 9, "seconds": 22.461, "pack": 16, "alive": 14, "dropped": 0, "joined": 2, "skipped": 0, "tank_hp_pct": 94.92288970947266, "stop_yd": 119.58565521240234, "wait_yd": 16.50568962097168, "trail": 53, "wait_idx": 47}
+  539.9 Viadokd       DIED by Earthwhisper Tender (241814)
+  540.8 Saedragliaxd  DIED by Spirit of Hunger (245855)
+  540.9 Tuflashord    DIED by Territorial Matriarch (241808)
+  540.9 Tuflashord    WIPE {"group":"Party-0-000000000003","instance_id":3,"result":"detected","dead":3,"members":5,"window_deaths":3,"window_s":30,"encounter":false,"wipe_n":1}
+  540.9 Tretrarreisd  WIPE {"group":"Party-0-000000000003","instance_id":3,"result":"regroup","dead":3,"members":5,"distance":303.4479675292969,"radius":10,"wipe_n":1}
+  543.1 Tretrarreisd  DIED by Spirit of Hunger (245855)
+  543.4 Kukokarnd     DIED by Thornclaw Gatherer (241813)
+
+pull  t(s)  picker      head                  pack engaged  not-in-pack (time after pull)       deaths
+   1   15.3  route       Thornclaw Gatherer      2       2                                                               
+   2   80.8  route       Spirit of Hunger        1       2  Starvation Effigy 0 @8.3s; Starvation Effigy 0 @33.2s; Starv Saedragliaxd
+   3  154.2  route       Thornclaw Gatherer      2       2                                                               
+   4  254.0  route       Thornclaw Gatherer      2       2                                                               
+   5  304.6  route       Earthwhisper Tender     3       3                                                               
+   6  360.5  route       Curious Yearling        3       3                                                               
+   7  402.3  route       Curious Yearling        4       4                                                               
+   8  460.4  route       Keen-Eyed Striker       1       1                                                               
+   9  500.8  route       Curious Yearling        5      16  Spirit of Hunger 11000565 @23.9s; Starvation Effigy 0 @27.6s Viadokd,Saedragliaxd,Tuflashord,Tretrarreisd,Kukokarnd

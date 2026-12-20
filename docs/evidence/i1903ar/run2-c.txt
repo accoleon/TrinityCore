@@ -1,0 +1,49 @@
+    0.2 Viadokc       boon pick {"boss": 241812, "use_entry": 257419, "spawn": 11000454, "aura": 1271545, "refresh_s": 0, "lacking": 5, "usable": 2, "yd": 133.2269744873047}
+    0.2 Viadokc       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 241813, "guard": "Thornclaw Gatherer", "guard_spawn": 11000473, "guard_yd": 21.533409118652344, "yd": 133.2269744873047}
+   16.2 Viadokc       route_pull {"route_pull": 1, "previous": 0, "boss": 241812, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000510, "yd": 95.15381622314453, "pack": 2}
+   16.2 Viadokc       chain      {"result": "nothing_to_gather", "chain": 12, "spawns": 4, "living": 2, "added": 0, "pack": 2, "tank_hp_pct": 100, "x": 4349.7998046875, "y": -4951.10009765625}
+   71.6 Viadokc       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 241814, "guard": "Earthwhisper Tender", "guard_spawn": 11000539, "guard_yd": 34.70259094238281, "yd": 64.15916442871094}
+   75.4 Viadokc       route_pull {"route_pull": 2, "previous": 1, "boss": 241812, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000485, "yd": 71.12403106689453, "pack": 2}
+   85.8 Tretrarreisc  DIED by Spirit of Hunger (245855)
+  124.8 Saedragliaxc  DIED by Spirit of Hunger (245855)
+  204.3 Tuflashorc    DIED by Spirit of Hunger (245855)
+  248.6 Viadokc       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 241813, "guard": "Thornclaw Gatherer", "guard_spawn": 11000473, "guard_yd": 21.533409118652344, "yd": 34.358154296875}
+  288.7 Viadokc       route_pull {"route_pull": 2, "previous": 2, "boss": 241812, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000473, "yd": 39.571285247802734, "pack": 1}
+  330.5 Tuflashorc    boon use {"result": "form", "boss": 241812, "use_type": "creature", "use_entry": 257419, "spawn": 11000454, "aura": 1271545, "order_id": 65, "form_spell": 5487, "cast_result": 0}
+  331.2 Tuflashorc    boon use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 257419, "spawn": 11000454, "aura": 1271545, "order_id": 65, "tries": 1, "summary": "spellclicked creature 257419 'Warding Incense' (spell 0)"}
+  335.3 Viadokc       route_pull {"route_pull": 3, "previous": 2, "boss": 241812, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000520, "yd": 46.187278747558594, "pack": 2}
+  392.6 Viadokc       route_pull {"route_pull": 4, "previous": 3, "boss": 241812, "entry": 241814, "name": "Earthwhisper Tender", "spawn_id": 11000539, "yd": 30.620986938476562, "pack": 3}
+  455.8 Viadokc       route_pull {"route_pull": 4, "previous": 4, "boss": 241812, "entry": 241809, "name": "Curious Yearling", "spawn_id": 11000522, "yd": 67.33271026611328, "pack": 3}
+  508.4 Viadokc       route_pull {"route_pull": 5, "previous": 4, "boss": 241812, "entry": 241808, "name": "Territorial Matriarch", "spawn_id": 11000542, "yd": 80.21617889404297, "pack": 4}
+  508.4 Viadokc       approach   {"result": "detour", "pull_n": 8, "head_entry": 241808, "head": "Territorial Matriarch", "head_spawn": 11000542, "head_yd": 80.20280456542969, "threats": 22, "on_way_entry": 241816, "on_way": "Keen-Eyed Striker", "on_way_spawn": 11000545, "on_way_route": true, "on_way_radius": 15.899999618530273, "on_way_line_yd": 12.136933326721191, "side": -1, "waypoints_n": 3, "waypoints": "(4279.9,-5073.5,98.9) (4288.7,-5075.9,99
+  513.8 Viadokc       approach   {"result": "ended", "why": "arrived", "pull_n": 8, "reached": 3, "waypoints_n": 3, "seconds": 5.405}
+  568.1 Viadokc       route_pull {"route_pull": 9, "previous": 5, "boss": 241812, "entry": 241816, "name": "Keen-Eyed Striker", "spawn_id": 11000545, "yd": 29.987367630004883, "pack": 1}
+  571.1 Saedragliaxc  DIED by Keen-Eyed Striker (241816)
+  603.6 Viadokc       route_pull {"route_pull": 10, "previous": 9, "boss": 241812, "entry": 241809, "name": "Curious Yearling", "spawn_id": 11000530, "yd": 110.96228790283203, "pack": 5}
+  603.6 Viadokc       approach   {"result": "detour", "pull_n": 10, "head_entry": 241809, "head": "Curious Yearling", "head_spawn": 11000530, "head_yd": 110.55281066894531, "threats": 25, "on_way_entry": 245855, "on_way": "Spirit of Hunger", "on_way_spawn": 11000518, "on_way_route": false, "on_way_radius": 15.5, "on_way_line_yd": 11.452103614807129, "side": 1, "waypoints_n": 4, "waypoints": "(4270.9,-5072.6,98.0) (4268.6,-5064.1,97.9) (4262.4,-5057.
+  603.6 Viadokc       approach   {"result": "ended", "why": "timeout", "pull_n": 10, "reached": 0, "waypoints_n": 4, "seconds": 4294967.294}
+  603.6 Viadokc       chain      {"result": "begin", "chain": 21, "spawns": 19, "living": 14, "added": 9, "pack": 14, "tank_hp_pct": 100.00000762939453, "x": 4303.783203125, "y": -5102.89599609375}
+  603.6 Viadokc       chain      {"result": "target", "chain": 21, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000529, "order": 0, "distance": 119.73577117919922, "seconds": 0.01}
+  613.6 Viadokc       chain      {"result": "skip", "chain": 21, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000529, "distance": 87.11687469482422}
+  613.6 Viadokc       chain      {"result": "target", "chain": 21, "entry": 241814, "name": "Earthwhisper Tender", "spawn_id": 11000535, "order": 1, "distance": 89.9056167602539, "seconds": 10.02}
+  622.6 Viadokc       chain      {"result": "target", "chain": 21, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000594, "order": 5, "distance": 71.86302185058594, "seconds": 19.013}
+  628.5 Tretrarreisc  DIED by Spirit of Hunger (245855)
+  628.5 Viadokc       chain      {"result": "tank_health", "chain": 21, "pull_n": 10, "seconds": 24.936, "pack": 7, "alive": 7, "dropped": 9, "joined": 2, "skipped": 1, "tank_hp_pct": 37.081626892089844, "stop_yd": 132.56207275390625, "wait_yd": 14.87714958190918, "trail": 46, "wait_idx": 41}
+  629.1 Viadokc       DIED by Curious Yearling (241809)
+  630.2 Tuflashorc    DIED by Spirit of Hunger (245855)
+  630.2 Tuflashorc    WIPE {"group":"Party-0-000000000002","instance_id":2,"result":"detected","dead":3,"members":5,"window_deaths":3,"window_s":30,"encounter":false,"wipe_n":1}
+  630.2 Kukokarnc     WIPE {"group":"Party-0-000000000002","instance_id":2,"result":"regroup","dead":3,"members":5,"distance":246.8318328857422,"radius":10,"wipe_n":1}
+  634.4 Kukokarnc     DIED by Spirit of Hunger (245855)
+  638.9 Saedragliaxc  DIED by Spirit of Hunger (245855)
+
+pull  t(s)  picker      head                  pack engaged  not-in-pack (time after pull)       deaths
+   1   16.2  route       Thornclaw Gatherer      2       2                                                               
+   2   75.4  route       Thornclaw Gatherer      2       3  Spirit of Hunger 11000504 @10.0s; Starvation Effigy 0 @14.7s Tretrarreisc,Saedragliaxc
+   3  131.1  engaged     Spirit of Hunger        1       1  Starvation Effigy 0 @9.8s; Starvation Effigy 0 @35.6s; Starv Tuflashorc
+   4  288.7  route       Thornclaw Gatherer      1       1                                                               
+   5  335.3  route       Thornclaw Gatherer      2       2                                                               
+   6  392.6  route       Earthwhisper Tender     3       3                                                               
+   7  455.8  route       Curious Yearling        3       3                                                               
+   8  508.4  route       Territorial Matriarc    4       4                                                               
+   9  568.1  route       Keen-Eyed Striker       1       1                                                               Saedragliaxc
+  10  603.6  route       Curious Yearling        5       7  Spirit of Hunger 11000518 @12.6s; Starvation Effigy 0 @16.0s Tretrarreisc,Viadokc,Tuflashorc,Kukokarnc,Saedragliaxc
