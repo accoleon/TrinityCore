@@ -4106,8 +4106,17 @@ void Spell::_cast(bool skipCheck)
 
     CallScriptAfterCastHandlers();
 
-    // a successful cast of a player or its pet/guardian, for the open boss encounter's report
-    if (Unit* unitCaster = m_caster->ToUnit(); unitCaster && !IsTriggered() && (m_fromClient || !m_fromScript))
+    // a successful cast of a player or its pet/guardian, for the open boss encounter's report. A triggered cast of an
+    // active spell the player has in its spellbook (Unhinged's Mortal Strike) counts as a cast, as the combat log's
+    // SPELL_CAST_SUCCESS that Warcraft Logs counts does.
+    auto reportedCast = [this](Unit const* unitCaster)
+    {
+        if (!IsTriggered())
+            return m_fromClient || !m_fromScript;
+        Player const* player = unitCaster->ToPlayer();
+        return player && !m_spellInfo->IsPassive() && player->HasActiveSpell(m_spellInfo->Id);
+    };
+    if (Unit* unitCaster = m_caster->ToUnit(); unitCaster && reportedCast(unitCaster))
         if (Map* map = unitCaster->FindMap(); map && map->GetEncounterBook() && unitCaster->IsControlledByPlayer())
             BotEncounterReport::OnCast(map->GetEncounterBook(), unitCaster, this);
 

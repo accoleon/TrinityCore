@@ -1630,10 +1630,23 @@ class spell_rog_venomous_wounds : public AuraScript
 // 315341 - Between the Eyes
 // The damage effect's value is the per combo point amount: the finisher multiplies it by the combo points it spends.
 // A Dispatch cast with the Outlaw 12.1 class set 4-piece's 1301405 deals damage as if it spent the maximum combo points.
+// Ace Up Your Sleeve 381828: a Between the Eyes hit has EFFECT_0 percent per combo point spent to grant 394120's combo
+// points and reset its cooldown.
+// Gravedigger 1265863: a Dispatch hit has EFFECT_0 percent per combo point spent to add a Palmed Bullets 1265931 stack; at
+// its stack amount (EFFECT_0 MiscValue, SPELL_AURA_TRIGGER_SPELL_ON_STACK_AMOUNT) the caster gains Gravedigger 1265935,
+// which makes the next Between the Eyes free. That Between the Eyes deals damage for the combo points held, grants
+// 1279356's combo points, resets its cooldown and spends the stacks.
 class spell_rog_finisher_combo_point_damage : public SpellScript
 {
     static constexpr uint32 FreeDispatch = 1301405;
     static constexpr uint32 Dispatch = 2098;
+    static constexpr uint32 BetweenTheEyes = 315341;
+    static constexpr uint32 AceUpYourSleeve = 381828;
+    static constexpr uint32 AceUpYourSleeveEnergize = 394120;
+    static constexpr uint32 GravediggerTalent = 1265863;
+    static constexpr uint32 PalmedBullets = 1265931;
+    static constexpr uint32 GravediggerBuff = 1265935;
+    static constexpr uint32 GravediggerEnergize = 1279356;
 
     void HandleBeforeCast()
     {
@@ -1641,6 +1654,16 @@ class spell_rog_finisher_combo_point_damage : public SpellScript
         _maxComboPoints = GetSpellInfo()->Id == Dispatch && caster->HasAura(FreeDispatch);
         if (_maxComboPoints)
             TC_LOG_INFO("spells.cast", "TierSet: Outlaw 4pc {} free Dispatch at {} combo points", caster->GetName(), caster->GetMaxPower(POWER_COMBO_POINTS));
+        _gravediggerComboPoints = 0;
+        if (GetSpellInfo()->Id == BetweenTheEyes && caster->HasAura(GravediggerBuff))
+            _gravediggerComboPoints = caster->GetPower(POWER_COMBO_POINTS);
+    }
+
+    int32 SpentComboPoints() const
+    {
+        if (_gravediggerComboPoints > 0)
+            return _gravediggerComboPoints;
+        return GetSpell()->GetPowerTypeCostAmount(POWER_COMBO_POINTS).value_or(0);
     }
 
     void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
@@ -1648,16 +1671,74 @@ class spell_rog_finisher_combo_point_damage : public SpellScript
         if (_maxComboPoints)
             pctMod *= std::max(1, GetCaster()->GetMaxPower(POWER_COMBO_POINTS));
         else
-            pctMod *= std::max(1, GetSpell()->GetPowerTypeCostAmount(POWER_COMBO_POINTS).value_or(1));
+            pctMod *= std::max(1, SpentComboPoints());
+    }
+
+    void HandleAfterHit()
+    {
+        if (_hitHandled)
+            return;
+        _hitHandled = true;
+
+        Unit* caster = GetCaster();
+        int32 const spent = SpentComboPoints();
+        if (GetSpellInfo()->Id == BetweenTheEyes)
+        {
+            if (AuraEffect const* ace = caster->GetAuraEffect(AceUpYourSleeve, EFFECT_0))
+            {
+                if (roll_chance(ace->GetAmount() * spent))
+                {
+                    caster->CastSpell(caster, AceUpYourSleeveEnergize, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
+                    caster->GetSpellHistory()->ResetCooldown(BetweenTheEyes, true);
+                    TC_LOG_DEBUG("spells.rogue", "Ace Up Your Sleeve 381828: {} Between the Eyes at {} combo points resets its cooldown", caster->GetName(), spent);
+                }
+            }
+
+            if (_gravediggerComboPoints > 0 || caster->HasAura(GravediggerBuff))
+            {
+                caster->CastSpell(caster, GravediggerEnergize, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
+                caster->GetSpellHistory()->ResetCooldown(BetweenTheEyes, true);
+                if (Aura* bullets = caster->GetAura(PalmedBullets))
+                    bullets->ModStackAmount(-PalmedBulletsStacks(), AURA_REMOVE_BY_EXPIRE);
+                caster->RemoveAurasDueToSpell(GravediggerBuff);
+                TC_LOG_DEBUG("spells.rogue", "Gravedigger 1265863: {} free Between the Eyes at {} combo points", caster->GetName(), spent);
+            }
+        }
+        else if (GetSpellInfo()->Id == Dispatch)
+        {
+            if (AuraEffect const* gravedigger = caster->GetAuraEffect(GravediggerTalent, EFFECT_0))
+            {
+                if (roll_chance(gravedigger->GetAmount() * spent))
+                {
+                    caster->CastSpell(caster, PalmedBullets, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
+                    Aura const* bullets = caster->GetAura(PalmedBullets);
+                    uint8 const stacks = bullets ? bullets->GetStackAmount() : 0;
+                    if (stacks >= PalmedBulletsStacks() && !caster->HasAura(GravediggerBuff))
+                        caster->CastSpell(caster, GravediggerBuff, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
+                    TC_LOG_DEBUG("spells.rogue", "Gravedigger 1265863: {} Dispatch at {} combo points, Palmed Bullets {}", caster->GetName(), spent, stacks);
+                }
+            }
+        }
+    }
+
+    static int32 PalmedBulletsStacks()
+    {
+        if (SpellInfo const* info = sSpellMgr->GetSpellInfo(PalmedBullets, DIFFICULTY_NONE))
+            if (int32 const amount = info->GetEffect(EFFECT_0).MiscValue; amount > 0)
+                return amount;
+        return 6;
     }
 
     void Register() override
     {
         BeforeCast += SpellCastFn(spell_rog_finisher_combo_point_damage::HandleBeforeCast);
         CalcDamage += SpellCalcDamageFn(spell_rog_finisher_combo_point_damage::CalculateDamage);
+        AfterHit += SpellHitFn(spell_rog_finisher_combo_point_damage::HandleAfterHit);
     }
 
     bool _maxComboPoints = false;
+    int32 _gravediggerComboPoints = 0;
+    bool _hitHandled = false;
 };
 
 namespace RollTheBonesSets
