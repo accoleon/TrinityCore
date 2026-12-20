@@ -1,0 +1,104 @@
+== Shaman-Restoration: reference (left) vs bz all +24 parties (24) (right)
+reference: 9.23M over 106 in-combat s = 87.3k/cs;  ours: 113.51M over 1392 in-combat s = 81.5k/cs (ratio 0.93)
+cpm = casts per in-combat minute; hit/c = damage events per cast of the spell or of the cast spell of the same name; % = share of the player's damage; /cs = damage per in-combat second;
+crit% ours is known for melee swings only (the telemetry's damage rows carry no crit); lost/cs = ref /cs - ours /cs.
+   spell ability                                  |   cpm  hit/c     %  dmg/hit crit%     /cs |   cpm  hit/c     %  dmg/hit crit%     /cs | ratio  lost/cs flag
+  378597 Acid Rain                                |   0.0      -  89.0    23.1k    40   77.7k |   0.0      -  84.5    25.3k     -   68.9k |  0.89     8788 
+ 1310209 Void Eruption                            |   0.0      -   6.7     5016    44    5886 |   0.0      -   8.2     6802     -    6670 |  1.13     -784 
+  188443 Chain Lightning                          |   0.6   3.00   4.3   131.0k   100    3718 |   1.1   3.00   5.1    74.6k     -    4179 |  1.12     -460 
+  188389 Flame Shock                              |     -      -     -        -     -       - |   0.0  10.65   1.2     7797     -    1014 |     -    -1014 ours-only
+  285452 Lava Burst                               |     -      -     -        -     -       - |   0.0   0.80   0.5   137.7k     -     396 |     -     -396 ours-only
+ 1286970 Rune of Unleashed Fire                   |     -      -     -        -     -       - |   0.0      -   0.2     8460     -     176 |     -     -176 ours-only
+  188196 Lightning Bolt                           |     -      -     -        -     -       - |   0.1   1.00   0.1    70.5k     -     101 |     -     -101 ours-only
+ 1287663 Rune of Lingering                        |     -      -     -        -     -       - |   0.0      -   0.1      401     -      62 |     -      -62 ours-only
+       0 Melee                                    |     -      -     -        -     -       - |   0.0      -   0.0      531    60       2 |     -       -2 ours-only
+  470411 Flame Shock                              |     -      -     -        -     -       - |   0.7   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+ 1239001 Gather Berries                           |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+    1064 Chain Heal                               |   9.1   0.00   0.0        -     -       0 |   7.8   0.00   0.0        -     -       0 |     -        0 
+  462854 Skyfury                                  |     -      -     -        -     -       - |   0.4   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+   98008 Spirit Link Totem                        |     -      -     -        -     -       - |   0.7   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+  108271 Astral Shift                             |   0.6   0.00   0.0        -     -       0 |   1.1   0.00   0.0        -     -       0 |     -        0 
+  108280 Healing Tide Totem                       |   0.6   0.00   0.0        -     -       0 |   0.2   0.00   0.0        -     -       0 |     -        0 
+   77472 Healing Wave                             |  10.2   0.00   0.0        -     -       0 |  10.8   0.00   0.0        -     -       0 |     -        0 
+    8004 Healing Surge                            |     -      -     -        -     -       - |   6.7   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+ 1267068 Stormstream Totem                        |   1.1   0.00   0.0        -     -       0 |   2.2   0.00   0.0        -     -       0 |     -        0 
+   77130 Purify Spirit                            |   0.6   0.00   0.0        -     -       0 |   2.6   0.00   0.0        -     -       0 |     -        0 
+  192077 Wind Rush Totem                          |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+   73685 Unleash Life                             |   2.3   0.00   0.0        -     -       0 |   2.9   0.00   0.0        -     -       0 |     -        0 
+  378081 Nature's Swiftness                       |   1.1   0.00   0.0        -     -       0 |   1.4   0.00   0.0        -     -       0 |     -        0 
+ 1295132 Liquid Luster                            |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+   51505 Lava Burst                               |     -      -     -        -     -       - |   0.2   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+   33697 Blood Fury                               |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+   61295 Riptide                                  |   9.7   0.00   0.0        -     -       0 |  11.0   0.00   0.0        -     -       0 |     -        0 
+   57994 Wind Shear                               |     -      -     -        -     -       - |   1.5   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+    5394 Healing Stream Totem                     |   2.8   0.00   0.0        -     -       0 |   4.0   0.00   0.0        -     -       0 |     -        0 
+  444995 Surging Totem                            |   2.3   0.00   0.0        -     -       0 |   1.9   0.00   0.0        -     -       0 |     -        0 
+    2645 Ghost Wolf                               |   1.1   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+    2825 Bloodlust                                |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+   52127 Water Shield                             |     -      -     -        -     -       - |   0.0   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+  108287 Totemic Projection                       |   2.8   0.00   0.0        -     -       0 |   1.4   0.00   0.0        -     -       0 |     -        0 
+   79206 Spiritwalker's Grace                     |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+   58875 Spirit Walk                              |   1.1   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+ 1291894 Soulcoiler Ritual Vessel                 |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+
+== Shaman-Restoration: reference (left) vs bz best party (bz run 7 p) (right)
+reference: 9.23M over 106 in-combat s = 87.3k/cs;  ours: 5.53M over 41 in-combat s = 134.5k/cs (ratio 1.54)
+cpm = casts per in-combat minute; hit/c = damage events per cast of the spell or of the cast spell of the same name; % = share of the player's damage; /cs = damage per in-combat second;
+crit% ours is known for melee swings only (the telemetry's damage rows carry no crit); lost/cs = ref /cs - ours /cs.
+   spell ability                                  |   cpm  hit/c     %  dmg/hit crit%     /cs |   cpm  hit/c     %  dmg/hit crit%     /cs | ratio  lost/cs flag
+  378597 Acid Rain                                |   0.0      -  89.0    23.1k    40   77.7k |   0.0      -  84.9    26.2k     -  114.2k |  1.47   -36.5k 
+ 1310209 Void Eruption                            |   0.0      -   6.7     5016    44    5886 |   0.0      -   7.9     6454     -   10.7k |  1.81    -4784 
+  188443 Chain Lightning                          |   0.6   3.00   4.3   131.0k   100    3718 |   1.5   3.00   7.0   128.2k     -    9353 |  2.52    -5635 
+ 1286970 Rune of Unleashed Fire                   |     -      -     -        -     -       - |   0.0      -   0.1     7629     -     185 |     -     -185 ours-only
+ 1287663 Rune of Lingering                        |     -      -     -        -     -       - |   0.0      -   0.1      401     -      78 |     -      -78 ours-only
+ 1239001 Gather Berries                           |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+    1064 Chain Heal                               |   9.1   0.00   0.0        -     -       0 |  14.6   0.00   0.0        -     -       0 |     -        0 
+   98008 Spirit Link Totem                        |     -      -     -        -     -       - |   1.5   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+  108271 Astral Shift                             |   0.6   0.00   0.0        -     -       0 |   1.5   0.00   0.0        -     -       0 |     -        0 
+  108280 Healing Tide Totem                       |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+   77472 Healing Wave                             |  10.2   0.00   0.0        -     -       0 |   5.8   0.00   0.0        -     -       0 |     -        0 
+    8004 Healing Surge                            |     -      -     -        -     -       - |   5.8   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+ 1267068 Stormstream Totem                        |   1.1   0.00   0.0        -     -       0 |   1.5   0.00   0.0        -     -       0 |     -        0 
+   77130 Purify Spirit                            |   0.6   0.00   0.0        -     -       0 |   7.3   0.00   0.0        -     -       0 |     -        0 
+  192077 Wind Rush Totem                          |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+   73685 Unleash Life                             |   2.3   0.00   0.0        -     -       0 |   2.9   0.00   0.0        -     -       0 |     -        0 
+  378081 Nature's Swiftness                       |   1.1   0.00   0.0        -     -       0 |   1.5   0.00   0.0        -     -       0 |     -        0 
+ 1295132 Liquid Luster                            |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+   33697 Blood Fury                               |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+   61295 Riptide                                  |   9.7   0.00   0.0        -     -       0 |  10.2   0.00   0.0        -     -       0 |     -        0 
+   57994 Wind Shear                               |     -      -     -        -     -       - |   1.5   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+    5394 Healing Stream Totem                     |   2.8   0.00   0.0        -     -       0 |   4.4   0.00   0.0        -     -       0 |     -        0 
+  444995 Surging Totem                            |   2.3   0.00   0.0        -     -       0 |   1.5   0.00   0.0        -     -       0 |     -        0 
+    2645 Ghost Wolf                               |   1.1   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+    2825 Bloodlust                                |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+  108287 Totemic Projection                       |   2.8   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+   79206 Spiritwalker's Grace                     |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+   58875 Spirit Walk                              |   1.1   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+ 1291894 Soulcoiler Ritual Vessel                 |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+
+== Shaman-Restoration: reference (left) vs bz all +24 parties (24), only the 1-s bins with >= 7 distinct targets damaged (both sides) (right)
+reference: 4.15M over 16 in-combat s = 259.2k/cs;  ours: 37.68M over 173 in-combat s = 217.8k/cs (ratio 0.84)
+cpm = casts per in-combat minute; hit/c = damage events per cast of the spell or of the cast spell of the same name; % = share of the player's damage; /cs = damage per in-combat second;
+crit% ours is known for melee swings only (the telemetry's damage rows carry no crit); lost/cs = ref /cs - ours /cs.
+   spell ability                                  |   cpm  hit/c     %  dmg/hit crit%     /cs |   cpm  hit/c     %  dmg/hit crit%     /cs | ratio  lost/cs flag
+  378597 Acid Rain                                |   0.0      -  76.3    22.5k    36  197.8k |   0.0      -  70.2    25.8k     -  153.0k |  0.77    44.9k 
+ 1310209 Void Eruption                            |   0.0      -  14.2     5030    46   36.8k |   0.0      -  22.4     6873     -   48.7k |  1.32   -11.9k 
+  188443 Chain Lightning                          |   3.8   3.00   9.5   131.0k   100   24.6k |   0.7  15.00   6.2    78.3k     -   13.6k |  0.55    11.0k low
+  188389 Flame Shock                              |     -      -     -        -     -       - |   0.0  14.33   1.0     8424     -    2094 |     -    -2094 ours-only
+ 1286970 Rune of Unleashed Fire                   |     -      -     -        -     -       - |   0.0      -   0.2     8368     -     387 |     -     -387 ours-only
+ 1287663 Rune of Lingering                        |     -      -     -        -     -       - |   0.0      -   0.0      401     -      90 |     -      -90 ours-only
+  470411 Flame Shock                              |     -      -     -        -     -       - |   1.0   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+    1064 Chain Heal                               |  11.2   0.00   0.0        -     -       0 |   8.3   0.00   0.0        -     -       0 |     -        0 
+   73685 Unleash Life                             |   7.5   0.00   0.0        -     -       0 |   2.1   0.00   0.0        -     -       0 |     -        0 
+   98008 Spirit Link Totem                        |     -      -     -        -     -       - |   1.0   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+  108271 Astral Shift                             |     -      -     -        -     -       - |   1.0   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+  378081 Nature's Swiftness                       |     -      -     -        -     -       - |   1.0   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+   61295 Riptide                                  |  11.2   0.00   0.0        -     -       0 |   9.0   0.00   0.0        -     -       0 |     -        0 
+   57994 Wind Shear                               |     -      -     -        -     -       - |   2.4   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+   77472 Healing Wave                             |  11.2   0.00   0.0        -     -       0 |  13.9   0.00   0.0        -     -       0 |     -        0 
+    8004 Healing Surge                            |     -      -     -        -     -       - |   5.2   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+  444995 Surging Totem                            |   3.8   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+    5394 Healing Stream Totem                     |     -      -     -        -     -       - |   3.8   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+ 1267068 Stormstream Totem                        |   3.8   0.00   0.0        -     -       0 |   2.1   0.00   0.0        -     -       0 |     -        0 
+  108287 Totemic Projection                       |     -      -     -        -     -       - |   1.4   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+   77130 Purify Spirit                            |   3.8   0.00   0.0        -     -       0 |   2.8   0.00   0.0        -     -       0 |     -        0 

@@ -1,0 +1,10 @@
+party | heal/s effective | overheal % | mana start -> end (max 283920) | party min hp % | casts | gates
+a | 211k | 44 | 283920 -> 54368 | 4 | Riptide 6, Healing Wave 6, Healing Stream 4, 77130 4, Chain Heal 3, Nature's Swiftness 1, Astral Shift 1, 57994 1, Lightning Bolt 1 | gcd 3, hazard_escape 2
+b | 196k | 51 | 283920 -> 244259 | 34 | Healing Wave 9, Riptide 6, Healing Stream 4, Unleash Life 2, 108287 2, Chain Lightning 2, Astral Shift 1, 57994 1, Flame Shock 1 | gcd 4
+c | 223k | 37 | 283920 -> 212238 | 3 | Chain Heal 7, Riptide 6, Healing Stream 4, Chain Lightning 4, Healing Wave 3, Unleash Life 2, 108287 2, Nature's Swiftness 1, Astral Shift 1 | gcd 1
+d | no stand
+e | no stand
+f | no stand
+g | 229k | 31 | 283920 -> 224024 | 5 | Healing Wave 12, Riptide 5, Healing Stream 3, Unleash Life 2, Chain Heal 2, Nature's Swiftness 1, Skyfury 1, 57994 1, Surging Totem 1 | gcd 1
+h | 163k | 49 | 280360 -> 229556 | 35 | Riptide 6, Healing Wave 5, Healing Stream 4, Chain Lightning 4, Chain Heal 4, Unleash Life 2, 108287 2, Astral Shift 1, Surging Totem 1 | gcd 3
+j | 41k | 85 | 283920 -> 237190 | 22 | Healing Wave 9, Riptide 4, 77130 3, Healing Stream 3, Nature's Swiftness 1, Astral Shift 1, Unleash Life 1, Surging Totem 1, 108287 1 | out_of_range 6, gcd 3
