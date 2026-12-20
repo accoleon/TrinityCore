@@ -1751,7 +1751,7 @@ class spell_dru_ravage_arc : public SpellScript
 
     void FilterTargets(std::list<WorldObject*>& targets) const
     {
-        if (Unit const* primary = GetExplTargetUnit())
+        if (Unit* primary = GetExplTargetUnit())
             targets.remove(primary);
     }
 
