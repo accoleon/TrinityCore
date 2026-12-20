@@ -1,0 +1,32 @@
+| spec | stat | reference | before (a) | after (b) | after/reference |
+|---|---|---|---|---|---|
+| Brewmaster | agi | 2520 | 2425 | 2425 | 0.96 |
+| Brewmaster | crit | 1154 | 1059 | 1059 | 0.92 |
+| Brewmaster | haste | 215 | 584 | 584 | 2.72 |
+| Brewmaster | mastery | 818 | 935 | 935 | 1.14 |
+| Brewmaster | versatility | 1486 | 719 | 738 | 0.50 |
+| Brewmaster | AP/SP at cast | 5733 | 4737 | 4737 | 0.83 |
+| Restoration | int | 3762 | 3736 | 3737 | 0.99 |
+| Restoration | crit | 1154 | 1129 | 1131 | 0.98 |
+| Restoration | haste | 621 | 753 | 753 | 1.21 |
+| Restoration | mastery | 634 | 459 | 459 | 0.72 |
+| Restoration | versatility | 1209 | 839 | 856 | 0.71 |
+| Restoration | AP/SP at cast | 3911 | 3736 | 3737 | 0.96 |
+| Feral | agi | 2676 | 2543 | 2543 | 0.95 |
+| Feral | crit | 788 | 869 | 869 | 1.10 |
+| Feral | haste | 917 | 837 | 840 | 0.92 |
+| Feral | mastery | 1481 | 1278 | 1280 | 0.86 |
+| Feral | versatility | 164 | 328 | 329 | 2.01 |
+| Feral | AP/SP at cast | 4028 | 3625 | 3625 | 0.90 |
+| Arms | str | 3238 | 3121 | 3121 | 0.96 |
+| Arms | crit | 1115 | 1038 | 1038 | 0.93 |
+| Arms | haste | 1167 | 950 | 953 | 0.82 |
+| Arms | mastery | 830 | 947 | 950 | 1.14 |
+| Arms | versatility | 543 | 264 | 264 | 0.49 |
+| Arms | AP/SP at cast | 4657 | 4379 | 4379 | 0.94 |
+| Outlaw | agi | 3035 | 2903 | 2903 | 0.96 |
+| Outlaw | crit | 1359 | 1104 | 1108 | 0.82 |
+| Outlaw | haste | 958 | 773 | 775 | 0.81 |
+| Outlaw | mastery | 514 | 561 | 561 | 1.09 |
+| Outlaw | versatility | 747 | 741 | 754 | 1.01 |
+| Outlaw | AP/SP at cast | 4080 | 3788 | 3788 | 0.93 |

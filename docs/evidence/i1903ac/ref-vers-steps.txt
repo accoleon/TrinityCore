@@ -1,0 +1,20 @@
+ability 1287770 1350 events; types ['applybuff', 'applybuffstack', 'refreshbuff', 'removebuff', 'removebuffstack']
+   ('Rogue', 'applybuff') 59 median step 144 p25 144 p75 144
+   ('Monk', 'applybuff') 60 median step 144 p25 144 p75 145
+   ('Rogue', 'applybuffstack') 193 median step 145 p25 144 p75 145
+   ('Rogue', 'refreshbuff') 189 median step -102 p25 -145 p75 144
+   ('Monk', 'applybuffstack') 174 median step 144 p25 144 p75 145
+   ('Monk', 'refreshbuff') 173 median step -13 p25 -144 p75 144
+   ('Rogue', 'removebuffstack') 179 median step -144 p25 -145 p75 -144
+   ('Monk', 'removebuffstack') 170 median step -144 p25 -145 p75 -139
+   ('Monk', 'removebuff') 54 median step -144 p25 -145 p75 -144
+   ('Rogue', 'removebuff') 54 median step -144 p25 -144 p75 -144
+ability 1271545 20 events; types ['applybuff', 'removebuff']
+   ('Monk', 'applybuff') 2 median step 500 p25 0 p75 500
+   ('Rogue', 'applybuff') 2 median step 356 p25 0 p75 356
+   ('Shaman', 'applybuff') 1 median step 500 p25 500 p75 500
+   ('Warrior', 'applybuff') 1 median step 500 p25 500 p75 500
+   ('Monk', 'removebuff') 2 median step 0 p25 -500 p75 0
+   ('Rogue', 'removebuff') 2 median step 0 p25 -500 p75 0
+   ('Druid', 'removebuff') 1 median step -500 p25 -500 p75 -500
+   ('Warrior', 'removebuff') 1 median step -500 p25 -500 p75 -500
