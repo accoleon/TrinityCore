@@ -212,14 +212,16 @@ bool BotDungeonMgr::PullerFightPack(Player* bot, Run& run, uint32 now, bool move
     // The carry lane deferred the pack behind a carry (`BotCarryOrders`: the walk to it has no way round a creature that
     // waits for its carry boss): no creature of it fights the party and every living one waits, so the pack is let go
     // until the lane releases it.
-    if (!bot->IsInCombat() && std::all_of(run.PackAlive.begin(), run.PackAlive.end(), [&](std::pair<ObjectGuid const, bool> const& entry)
-        {
-            Creature* const creature = entry.second ? ObjectAccessor::GetCreature(*bot, entry.first) : nullptr;
-            return !creature || !creature->IsAlive() || (BotCarryOrders::Waits(run, creature) && !FightsParty(creature, bot->GetGroup()));
-        }))
+    uint32 carryWaiting = 0;
+    uint32 carryOther = 0;
+    if (!bot->IsInCombat() && !run.Carry.Waiting.empty())
+        for (auto const& [guid, alive] : run.PackAlive)
+            if (Creature* const creature = alive ? ObjectAccessor::GetCreature(*bot, guid) : nullptr; creature && creature->IsAlive())
+                ++(BotCarryOrders::Waits(run, creature) && !FightsParty(creature, bot->GetGroup()) ? carryWaiting : carryOther);
+    if (carryWaiting && !carryOther)
     {
         RunRow("pull", "pull", bot, run.Group, run.InstanceId).Str("result", "gave_up").UInt("pull_n", run.Pulls).Str("reason", "carry_waits")
-            .Real("seconds", (now - run.Pull.PackStartedMs) / 1000.0).Emit();
+            .UInt("waiting", carryWaiting).Real("seconds", (now - run.Pull.PackStartedMs) / 1000.0).Emit();
         run.Pack.clear();
         run.PackAlive.clear();
         run.Pull.PackHealth.clear();
