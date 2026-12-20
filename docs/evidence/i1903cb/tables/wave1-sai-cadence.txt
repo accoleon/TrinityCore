@@ -1,0 +1,6 @@
+# wave 1 (parties ea-eh +24, ei +2; build 064799b1468, before the range/no-target change), ~8 min of Server.log
+entry name | spell | units | engaged s | casts | casts/engaged min | first cast median s | interval median s (n) | no-target fires | refusals by result
+241813 Thornclaw Gatherer | 1297699 | 58 | 7295 | 233 | 1.92 | 10.3 | 17.6 (176) | 0 | {71: 71508, 13: 142, 118: 65}
+241813 Thornclaw Gatherer | 1297700 | 58 | 7295 | 201 | 1.65 | 11.5 | 17.7 (144) | 0 | {130: 12}
+241814 Earthwhisper Tender | 1241214 | 24 | 4579 | 250 | 3.28 | 0.8 | 7.3 (226) | 0 | {71: 45885, 118: 3081, 172: 2663, 75: 165, 13: 67}
+241816 Keen-Eyed Striker | 1238440 | 28 | 1698 | 42 | 1.48 | 24.7 | 21.4 (17) | 26 | {71: 24900, 118: 373, 13: 13, 172: 8}

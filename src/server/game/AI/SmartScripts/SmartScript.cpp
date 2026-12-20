@@ -567,10 +567,14 @@ void SmartScript::ProcessAction(SmartScriptHolder& e, Unit* unit, uint32 var0, u
         {
             if (targets.empty())
             {
-                if (me && me->GetMapId() == 2825)
+                if (me && me->GetMapId() == 2825 && e.priority == SmartScriptHolder::DEFAULT_PRIORITY)
                     TC_LOG_INFO("scripts.ai.los", "SmartAI diag cast: t {} {} {} guid {} spell {} event {} no target (target type {}) threat {} victim {}",
                         GameTime::GetGameTimeMS(), me->GetEntry(), me->GetName(), me->GetGUID().GetCounter(), e.action.cast.spell, e.event_id,
                         uint32(e.GetTargetType()), me->GetThreatManager().GetThreatListSize(), me->GetVictim() ? me->GetVictim()->GetName() : std::string("-"));
+                // An in-combat timed cast that finds no target (a random player other than the top threat while one player
+                // holds the threat list, or none within the row's range) waits for one instead of skipping a whole repeat.
+                if (me && e.GetEventType() == SMART_EVENT_UPDATE_IC)
+                    RetryLater(e, true);
                 break;
             }
 
@@ -631,7 +635,7 @@ void SmartScript::ProcessAction(SmartScriptHolder& e, Unit* unit, uint32 var0, u
                 else
                     successfulSpellCast = true;
 
-                if (me && me->GetMapId() == 2825)
+                if (me && me->GetMapId() == 2825 && (result == SPELL_CAST_OK || e.priority == SmartScriptHolder::DEFAULT_PRIORITY))
                     TC_LOG_INFO("scripts.ai.los", "SmartAI diag cast: t {} {} {} guid {} spell {} event {} result {} -> {} yd {:.1f} threat {} victim {}",
                         GameTime::GetGameTimeMS(), me->GetEntry(), me->GetName(), me->GetGUID().GetCounter(), e.action.cast.spell, e.event_id,
                         uint32(result), target->GetName(), me->GetExactDist(target), me->GetThreatManager().GetThreatListSize(),
