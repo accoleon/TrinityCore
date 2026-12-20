@@ -1071,6 +1071,9 @@ bool BotDungeonMgr::OpenAllowed(Player* bot, Unit* target, char const* kind)
     Group* const group = bot->GetGroup();
     if (!group || FightsParty(creature, group))
         return true;
+    // A keystone affix's caster (an Orb of Ascendance) is summoned into the party's fight, not a pack to pull.
+    if (BotRotationMgr::IsAffixCaster(creature->GetEntry()))
+        return true;
 
     uint32 const now = getMSTime();
     // The pre-pull phase's openers are cast at its boss before the puller's pull lands.

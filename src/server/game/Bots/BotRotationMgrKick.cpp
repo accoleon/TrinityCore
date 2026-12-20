@@ -1265,7 +1265,6 @@ namespace
                 { CLASS_WARRIOR, 107570, false, true, 132169, 0.0f, 300 },  // Storm Bolt (the stun is its missile's)
                 { CLASS_SHAMAN, 192058, true, false, 118905, 0.0f, 500 },   // Capacitor Totem (the totem's Static Charge)
                 { CLASS_PALADIN, 853, false, true },                        // Hammer of Justice
-                { CLASS_PALADIN, 115750, true, false },                     // Blinding Light
                 { CLASS_DEATH_KNIGHT, 221562, false, true },                // Asphyxiate
                 { CLASS_DEMON_HUNTER, 179057, true, false },                // Chaos Nova
                 { CLASS_PRIEST, 8122, true, false },                        // Psychic Scream
@@ -1364,6 +1363,14 @@ void BotRotationMgr::AddAffixKickNeeds(Map* map, ObjectGuid group, Player* ancho
                 casters.push_back(caster);
         }
     }
+}
+
+bool BotRotationMgr::IsAffixCaster(uint32 entry)
+{
+    for (AffixCast const& affix : AFFIX_CASTS)
+        if (affix.Entry == entry)
+            return true;
+    return false;
 }
 
 bool BotRotationMgr::IsAffixCast(uint32 casterEntry, uint32 spell)
