@@ -352,6 +352,22 @@ uint32 BotDungeonMgr::PullGatherPhase(Player* bot) const
     return r.Pull.WalkCollapseMs ? 2 : 1;
 }
 
+uint32 BotDungeonMgr::PullStandMs(Player* bot) const
+{
+    if (!bot || !bot->IsInWorld() || !bot->GetGroup())
+        return 0;
+
+    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+    if (!entry)
+        return 0;
+
+    Run const& r = *entry;
+    if (r.MapId != bot->GetMapId() || r.Chain.StandKind == ChainStandKind::None || !r.Chain.StandAtMs
+        || (!r.Chain.ChainGathering && !r.Chain.ChainFighting))
+        return 0;
+    return std::max<uint32>(1, getMSTimeDiff(r.Chain.StandAtMs, getMSTime()));
+}
+
 bool BotDungeonMgr::ConjureOwnsMovement(Player* bot) const
 {
     if (!bot || !bot->IsInWorld() || !bot->IsAlive() || bot->IsInCombat())

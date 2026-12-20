@@ -43,7 +43,9 @@ include _kits/buff.dsl 3408 10
 when knows(1224098) and ready(1224098) and group_tank and not target_aura(1224098) -> cast 1224098 group_tank
 when knows(57934) and not knows(1224098) and ready(57934) and group_tank and in_combat and not target_aura(57934) -> cast 57934 group_tank
 when knows(315496) and ready(315496) and not in_combat and not movement_is_mounted and is_in_instance and not has_aura(315496) and affordable(315496) -> cast 315496
-when knows(13750) and ready(13750) and in_combat and victim and not has_aura(13750) -> cast 13750
+# Adrenaline Rush 13750 waits while the party's tank draws a chained gather (`pull_gather` 1): the reference Outlaw casts it
+# 1.9 s into its first stand (Rq8vjW6TXLaMwYPA#1, +24).
+when knows(13750) and ready(13750) and in_combat and victim and pull_gather != 1 and not has_aura(13750) -> cast 13750
 when knows(13877) and ready(13877) and in_combat and not has_aura(13877) and target_enemies_within(8) >= 2 -> cast 13877
 when knows(1214909) and ready(1214909) and in_combat and victim and not has_aura(1214933) and not has_aura(1214934) and not has_aura(1214935) and not has_aura(1214937) -> cast 1214909
 when knows(1214909) and ready(1214909) and in_combat and victim and has_aura(1214933) and has_aura(256171) -> cast 1214909

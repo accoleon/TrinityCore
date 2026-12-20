@@ -28,10 +28,12 @@ when knows(1126) and self_level >= 9 and ready(1126) and any(party_members, hp_p
 # step 3: 768 Cat Form
 include _kits/buff.dsl 768 10
 # step 4: 5217 Tiger's Fury (on cooldown; Killing Strikes makes the first one after entering combat give Ravage)
-when knows(5217) and self_level >= 10 and ready(5217) and in_combat and victim and not own_aura_up(5217) -> cast 5217
+# Tiger's Fury and Incarnation wait while the party's tank draws a chained gather (`pull_gather` 1): the reference Feral casts
+# both 5.0 s into its first stand (Rq8vjW6TXLaMwYPA#1, +24).
+when knows(5217) and self_level >= 10 and ready(5217) and in_combat and victim and pull_gather != 1 and not own_aura_up(5217) -> cast 5217
 # step 5: 102543 Incarnation: Avatar of Ashamane (the talent that replaces Berserk: the reference casts it on cooldown), else 106951 Berserk
-when knows(102543) and self_level >= 10 and ready(102543) and in_combat and victim and not own_aura_up(102543) -> cast 102543
-when knows(106951) and not knows(102543) and self_level >= 10 and ready(106951) and in_combat and victim and not own_aura_up(106951) -> cast 106951
+when knows(102543) and self_level >= 10 and ready(102543) and in_combat and victim and pull_gather != 1 and not own_aura_up(102543) -> cast 102543
+when knows(106951) and not knows(102543) and self_level >= 10 and ready(106951) and in_combat and victim and pull_gather != 1 and not own_aura_up(106951) -> cast 106951
 # step 6: 1244258 Chomp
 include _kits/buff.dsl 1244258 10
 # step 7: 274837 Feral Frenzy (5 combo points over its channel: cast at 2 or fewer, as SimulationCraft's Feral list does)

@@ -24,7 +24,6 @@
 #include "BotDungeonMgr.h"
 #include "BotEncounter.h"
 #include "BotPullPlanOrders.h"
-#include "BotPullApproachOrders.h"
 #include "BotInstanceController.h"
 #include "BotOrderEmit.h"
 #include "BotTacticPlanner.h"
@@ -486,10 +485,6 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         && (((sBotQuestMgr->IsDrinking(bot) || sBotQuestMgr->IsEating(bot)) && !IsReadyForCombat(bot))
             || BotConsumables::EatingBeforeTick(bot));
 
-    // The spells the party's stand opener casts at the chained gather's stand (`BotPullApproachOrders::StandOpenerHeld`).
-    std::vector<uint32> standHeld;
-    BotPullApproachOrders::StandOpenerHeld(bot, standHeld);
-
     // Whether a hostile cast target sees the bot, by the core's own test (`Spell::CheckCast`: the line runs from the
     // target to the caster, M2 models ignored; a charge's line ignores none), read once per unit per walk.
     Unit* sightUnit = nullptr;
@@ -535,12 +530,6 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         if (sittingToRecover && (action.Kind == BotRotationDsl::ActionKind::Cast || action.Kind == BotRotationDsl::ActionKind::CastAt
             || action.Kind == BotRotationDsl::ActionKind::PetCast))
             continue;
-        if (!standHeld.empty() && (action.Kind == BotRotationDsl::ActionKind::Cast || action.Kind == BotRotationDsl::ActionKind::CastAt)
-            && std::find(standHeld.begin(), standHeld.end(), action.SpellId) != standHeld.end())
-        {
-            noteBlocked("stand_opener", action.SpellId, rule.Line);
-            continue;
-        }
 
         // `noop` (the mapper's `DoNothing`) is an idle rule that consumes the tick, and
         // `cancel_cast` (the heal swap's `DoCancelHealForSwap`) drops the in-flight cast; both are

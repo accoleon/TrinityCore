@@ -30,6 +30,12 @@ when in_combat and knows(322507) and self_deadly and not has_aura(322507) and re
 when in_combat and knows(115203) and self_hp_pct <= 35 and ready(115203) -> cast 115203
 # The gather's stand (`pull_gather` 2): the pack closes on the tank, Fortifying Brew is planned for it.
 when in_combat and knows(115203) and pull_gather == 2 and melee_attackers_within(8) >= 5 and not has_aura(115203) and ready(115203) -> cast 115203
+# The stand of a chained gather with a guide stand (`stand_ms` from the stand's start): the cooldowns the gather held, in the
+# reference Brewmaster's order at its first stand (Rq8vjW6TXLaMwYPA#1, +24): Invoke Niuzao, the Black Ox 132578 as the
+# pack reaches the stand, Purifying Brew 119582 on the Stagger the walk built, Celestial Infusion 1241059 a second later.
+when in_combat and knows(132578) and stand_ms > 0 and victim and attackers >= 3 and ready(132578) -> cast 132578
+when in_combat and knows(119582) and stand_ms > 0 and stand_ms <= 3000 and (has_aura(124273) or has_aura(124274) or has_aura(124275)) and ready(119582) -> cast 119582
+when in_combat and knows(1241059) and stand_ms > 0 and stand_ms <= 6000 and not has_aura(450711) and attackers >= 1 and ready(1241059) -> cast 1241059
 # Master of Harmony (Aspect of Harmony 450508): Celestial Infusion starts the vitality draw 450711 and grants the Potential
 # Energy charges Harmonic Surge spends. A cast while a draw runs ends that draw and expels its whole remaining pool at once
 # as Purified Spirit 450820 (spell_monk.cpp StartAspectOfHarmonySpender, SimulationCraft's spender_t::trigger), so no
@@ -39,8 +45,10 @@ when in_combat and knows(115203) and pull_gather == 2 and melee_attackers_within
 # and Breath of Fire a pool of 10 percent or more, so a pull does not open on an empty pool the last draw expelled. Both
 # draw rows wait for the victim in melee reach: the draw spends 40 percent of the damage the monk deals in its 10 seconds,
 # and a draw started while the tank chases its target expires with the pool almost whole.
-when in_combat and victim and target_distance <= 8 and knows(1241059) and has_aura(450508) and not has_aura(450711) and self_aura_amount_hp_pct(450508, 4) >= 95 and attackers >= 1 and ready(1241059) -> cast 1241059
-when in_combat and knows(1241059) and not has_aura(450711) and attackers >= 1 and self_hp_pct <= 70 and ready(1241059) -> cast 1241059
+# While the tank draws a chained gather (`pull_gather` 1) Celestial Infusion waits for the stand unless the tank is at half
+# health.
+when in_combat and victim and target_distance <= 8 and knows(1241059) and has_aura(450508) and not has_aura(450711) and self_aura_amount_hp_pct(450508, 4) >= 95 and attackers >= 1 and pull_gather != 1 and ready(1241059) -> cast 1241059
+when in_combat and knows(1241059) and not has_aura(450711) and attackers >= 1 and self_hp_pct <= 70 and (pull_gather != 1 or self_hp_pct <= 50) and ready(1241059) -> cast 1241059
 when in_combat and knows(322507) and attackers >= 1 and self_hp_pct <= 70 and ready(322507) -> cast 322507
 
 # 5. Active mitigation: Purifying Brew 119582 on Heavy Stagger 124273 or Moderate Stagger 124274, and on
@@ -73,7 +81,7 @@ when in_combat and knows(322101) and self_hp_pct <= 80 and (power(3) >= 55 or no
 # Celestial Infusion as the Master of Harmony filler (see section 4): a pool of 10 percent of maximum health or more. The
 # reference Brewmaster casts it every 10-40 s (nine casts in 236 s) and each draw spends 100-560 thousand vitality, 7-38
 # percent of its maximum health; a 30 percent floor left a 32 s boss pull with one cast at 28 s.
-when in_combat and victim and target_distance <= 8 and knows(1241059) and has_aura(450508) and not has_aura(450711) and self_aura_amount_hp_pct(450508, 4) >= 10 and attackers >= 1 and ready(1241059) -> cast 1241059
+when in_combat and victim and target_distance <= 8 and knows(1241059) and has_aura(450508) and not has_aura(450711) and self_aura_amount_hp_pct(450508, 4) >= 10 and attackers >= 1 and pull_gather != 1 and ready(1241059) -> cast 1241059
 
 # 10. Chi Burst 123986; Touch of Death 322109 on a target the core marks with Touch of Death Notification 1221044 (its
 #     health under the monk's maximum health: Improved Touch of Death kills it outright, the reference's 1.05M per hit),

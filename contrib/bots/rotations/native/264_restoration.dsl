@@ -78,8 +78,14 @@ when knows(108287) and ready(108287) and in_combat and group_members < 10 and vi
 # percent) or a Healing Wave target (a member at 80 percent) exists, and consumed at once by that heal. When it has stood
 # ready for 30 s of combat with no heal target, Lightning Bolt (Chain Lightning on 2+ enemies) consumes it, so the
 # cooldown does not sit unused (the reference player YrXcwT3CxzbGtPQg#1 consumes its one Nature's Swiftness with Healing Wave).
-when knows(378081) and ready(378081) and in_combat and not has_aura(378081) and (count(party_members, hp_pct <= 90) >= 3 or count(party_members, hp_pct <= 80) >= 1) -> cast 378081 self
-when knows(378081) and ready_ms(378081) >= 30000 and not has_aura(378081) and victim and count(party_members, hp_pct <= 90) < 3 and count(party_members, hp_pct <= 80) == 0 -> cast 378081 self
+# While the party's tank draws a chained gather (`pull_gather` 1) Nature's Swiftness waits for the stand unless a member is
+# at half health; at the stand (`stand_ms`) it opens the healer's cooldowns in the reference Restoration's order at its first
+# stand (Rq8vjW6TXLaMwYPA#1, +24): Nature's Swiftness, Astral Shift 108271, the Stormstream Totem it grants, Surging Totem
+# at the tank once the pack has closed on it (`pull_gather` 0, below).
+when knows(378081) and ready(378081) and in_combat and stand_ms > 0 and not has_aura(378081) -> cast 378081 self
+when knows(108271) and ready(108271) and in_combat and stand_ms > 0 and stand_ms <= 4000 and not has_aura(108271) -> cast 108271 self
+when knows(378081) and ready(378081) and in_combat and not has_aura(378081) and (pull_gather != 1 or count(party_members, hp_pct <= 50) >= 1) and (count(party_members, hp_pct <= 90) >= 3 or count(party_members, hp_pct <= 80) >= 1) -> cast 378081 self
+when knows(378081) and ready_ms(378081) >= 30000 and not has_aura(378081) and victim and pull_gather != 1 and count(party_members, hp_pct <= 90) < 3 and count(party_members, hp_pct <= 80) == 0 -> cast 378081 self
 when has_aura(378081) and knows(1064) and count(party_members, hp_pct <= 90) >= 3 and target_hp_pct <= 90 -> cast 1064 party_member
 when has_aura(378081) and knows(8004) and target_hp_pct <= 80 -> cast 8004 party_member
 when has_aura(378081) and knows(188443) and victim and target_enemies_within(10) >= 2 and count(party_members, hp_pct <= 90) < 3 and count(party_members, hp_pct <= 80) == 0 -> cast 188443 victim
@@ -114,15 +120,16 @@ when knows(444995) and ready(444995) and in_combat and group_members >= 10 and s
 # Rain heals the melee stack and, with Acid Rain 378443, strikes the enemies in it: the reference Restoration
 # (Rq8vjW6TXLaMwYPA#1, +24) casts it 8 times in the 236 s Hoardmonger fight (every 25-34 s) and its Acid Rain 378597 is half
 # of that player's damage there (32 hits/min). While the tank draws a chained gather (`pull_gather` 1) the totem waits for
-# its stand: the reference places it (Totemic Projection, Surging Totem 122.5-122.7 s) as its tank stops at route pull 11.
-when knows(444995) and ready(444995) and in_combat and group_members < 10 and self_mana_pct >= 15 and pull_gather != 1 and group_tank -> cast_at 444995 at group_tank
+# its stand and the pack closing on the tank (`pull_gather` 0): the reference places it (Totemic Projection, Surging Totem
+# 122.5-122.7 s) as its tank stops at route pull 11, and 7.5 s into its first stand as the pack stands on its tank.
+when knows(444995) and ready(444995) and in_combat and group_members < 10 and self_mana_pct >= 15 and pull_gather == 0 and group_tank -> cast_at 444995 at group_tank
 # Healing Rain on the most hurt member with 3+ at 90 percent or less (a shaman without Surging Totem), Healing Stream Totem
 # and Surging Totem once two members are hurt, Chain Heal from 3 members at 90 percent.
 when knows(73920) and ready(73920) and in_combat and self_mana_pct >= 20 and not is_moving and count(party_members, hp_pct <= 90) >= 3 -> cast_at 73920 at lowest_friend
 # Healing Stream Totem on cooldown in combat in a party (the reference: 2.6-2.8 a minute; Water Totem Mastery, Totemic
 # Momentum, Primal Catalyst, Splitstream, Quickstream and Lively Totems ride on it); in a raid once two members are hurt.
 when knows(5394) and ready(5394) and in_combat and self_mana_pct >= 15 and (group_members < 10 or count(party_members, hp_pct <= 95) >= 2) -> cast 5394 self
-when knows(444995) and ready(444995) and in_combat and self_mana_pct >= 15 and pull_gather != 1 and count(party_members, hp_pct <= 95) >= 2 -> cast 444995 self
+when knows(444995) and ready(444995) and in_combat and self_mana_pct >= 15 and pull_gather == 0 and count(party_members, hp_pct <= 95) >= 2 -> cast 444995 self
 # Chain Lightning 188443 into a big pack (5 or more enemies within 10 yd of the victim) in a party while no member is under
 # 80 percent and none is projected under 70 percent within 2 s: the reference spends a spare global cooldown there on it
 # (Rq8vjW6TXLaMwYPA#1, 9 casts in the run), not on Flame Shock or Lava Burst.

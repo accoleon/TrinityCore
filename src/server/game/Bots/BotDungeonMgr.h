@@ -311,6 +311,10 @@ public:
     /// or bringing them back to the members' wait point), 2 while it stands there for the pack to close on it, 0 otherwise.
     /// Every member of the run reads it (the healer plans its stand heals on it).
     uint32 PullGatherPhase(Player* bot) const;
+    /// The rotation gate `stand_ms`: the milliseconds since the stand of `bot`'s run's chained gather with a guide stand
+    /// began (the puller reached it; at least 1), while that chain still gathers or fights; 0 otherwise. Every member reads
+    /// it: the rotations hold their major cooldowns while the gather is drawn and spend them from the stand's start.
+    uint32 PullStandMs(Player* bot) const;
 
     /// The run's first gather owns `bot`'s movement - it is
     /// walking to a placed party object to take from it, or it is a placer
@@ -910,21 +914,9 @@ private:
             /// Tag creatures the tagger hands back to the puller (it is attacked before it reached them): the puller's legs.
             std::vector<ObjectGuid> TagsHandback;   // bot-state: owner Run
             /// The stand's start (`BotPullApproachOrders::Collapse`, `getMSTime`; 0: not reached since the chain began): the lust
-            /// lane's keystone lust qualifies there when the chain holds a `lust` route pull.
+            /// lane's keystone lust qualifies there when the chain holds a `lust` route pull, and the rotation gate `stand_ms`
+            /// counts from it.
             uint32 StandAtMs = 0;
-            /// The stand opener (`BotPullApproachOrders::PlanStandOpener`): each member's casts planned from the stand's start,
-            /// carried out by `BotRotationMgr::RunStandOpener`.
-            struct OpenerStep
-            {
-                ObjectGuid Bot;
-                uint32 Spell = 0;
-                uint32 NeedAura = 0;        // cast only while the member carries this aura (0: none)
-                uint8 Target = 0;           // 0 self, 1 the member's victim, 2 the ground at the tank
-                uint32 FireAtMs = 0;        // getMSTime
-                uint32 DeadlineMs = 0;
-                uint8 State = 0;            // 0 planned, 1 cast, 2 missed
-            };
-            std::vector<OpenerStep> Opener;   // bot-state: owner Run
         };
         ChainState Chain;
 
@@ -1355,6 +1347,9 @@ private:
             std::map<ObjectGuid, std::array<float, 3>> DeathAt;   // bot-state: owner Run; where each member died
             uint32 Recoveries = 0;
             uint32 RunBackArrived = 0;
+            /// The creatures of the wiped fight (the pull's pack and chain, the members' attackers at the wipe's call): the
+            /// regroup point stays short of their homes, and a run-back waits while they still fight or walk home.
+            std::vector<ObjectGuid> WipedPack;          // bot-state: owner Run
         };
         RecoveryState Recovery;
 

@@ -30,6 +30,8 @@
 #include "ObjectAccessor.h"
 #include "SpellHistory.h"
 #include "SpellMgr.h"
+#include <algorithm>
+#include <cmath>
 
 namespace
 {
@@ -70,6 +72,13 @@ namespace
     constexpr float FIGHT_REACH_YD = 50.0f;
     // A wipe's run-back waits for the members still fighting at most this long from the wipe's call.
     constexpr uint32 WIPE_HOLD_MAX_MS = 45000;
+    /// A wipe's run-back waits at most this long from the wipe's call for the wiped fight's creatures to reset.
+    constexpr uint32 WIPE_RESET_MAX_MS = 90000;
+    /// The regroup point and the route before it stay this far outside each wiped creature's aggro radius round its home
+    /// and the spot it stood at the wipe's call.
+    constexpr float WIPE_CLEAR_MARGIN_YD = 10.0f;
+    /// A route point this far above or below a creature's spot is on another floor.
+    constexpr float WIPE_CLEAR_FLOOR_YD = 12.0f;
 
     /// Whether \a member fights: in combat with an attacker, or with a living creature within `FIGHT_REACH_YD`. A summon
     /// that engages every player in its radius and never moves (Den of Nalorakk's Starvation Effigy, 180 s) keeps a member
@@ -310,9 +319,49 @@ bool BotRecoveryOrders::PlanRun(BotInstanceController& controller, InstanceMap* 
         rec.Wipe = true;
         Player* const at = !dead.empty() ? dead.front() : voice;
         std::size_t const wiped = BotRecoveryRules::NearestIndex(rec.Route, at->GetPositionX(), at->GetPositionY(), at->GetPositionZ());
-        PointAtRoute(run, BotRecoveryRules::SafeIndexBefore(rec.Route, wiped, WIPE_SAFE_BACK_YD));
+        std::size_t const safe = BotRecoveryRules::SafeIndexBefore(rec.Route, wiped, WIPE_SAFE_BACK_YD);
+        // The wiped fight's creatures go home once nobody fights them: a chained gather drew them along the route, so
+        // the regroup point is the last route point the walk from the entrance reaches without crossing any of their
+        // aggro radii round their homes (and where they stand now).
+        rec.WipedPack.clear();
+        auto const note = [&](Unit const* unit)
+        {
+            if (Creature const* const creature = unit ? unit->ToCreature() : nullptr; creature && creature->IsAlive()
+                && std::find(rec.WipedPack.begin(), rec.WipedPack.end(), creature->GetGUID()) == rec.WipedPack.end())
+                rec.WipedPack.push_back(creature->GetGUID());
+        };
+        for (std::vector<ObjectGuid> const* guids : { &run.Pack, &run.Chain.ChainOrder })
+            for (ObjectGuid const& guid : *guids)
+                note(ObjectAccessor::GetCreature(*voice, guid));
+        for (Player* const member : living)
+            for (Unit* const attacker : member->getAttackers())
+                note(attacker);
+        std::size_t clearTo = safe;
+        uint32 blocker = 0;
+        for (ObjectGuid const& guid : rec.WipedPack)
+        {
+            Creature const* const creature = ObjectAccessor::GetCreature(*voice, guid);
+            if (!creature || !creature->IsAlive())
+                continue;
+            float const reach = creature->GetAttackDistance(voice) + WIPE_CLEAR_MARGIN_YD;
+            Position const home = creature->GetHomePosition();
+            for (Position const& spot : { home, creature->GetPosition() })
+                for (std::size_t i = 0; i <= clearTo && i < rec.Route.size(); ++i)
+                {
+                    float const dx = rec.Route[i][0] - spot.GetPositionX();
+                    float const dy = rec.Route[i][1] - spot.GetPositionY();
+                    if (std::fabs(rec.Route[i][2] - spot.GetPositionZ()) <= WIPE_CLEAR_FLOOR_YD && dx * dx + dy * dy <= reach * reach)
+                    {
+                        clearTo = i ? i - 1 : 0;
+                        blocker = creature->GetEntry();
+                        break;
+                    }
+                }
+        }
+        PointAtRoute(run, clearTo);
         RecoveryRow("point", voice, run).Str("why", "wipe").Real("x", rec.X).Real("y", rec.Y).Real("z", rec.Z)
-            .UInt("route_goal", rec.RouteGoal).UInt("route_points", uint32(rec.Route.size())).Emit();
+            .UInt("route_goal", rec.RouteGoal).UInt("route_points", uint32(rec.Route.size())).UInt("safe_goal", uint32(safe))
+            .UInt("wiped_pack", uint32(rec.WipedPack.size())).UInt("home_blocker", blocker).Emit();
     }
     // A member's death re-forms at its corpse: a member that released runs back to it (to the fight, when the party still
     // fights there), and once the fight is over the carrier raises the dead there. With no corpse seen (a member raised in
@@ -581,14 +630,26 @@ bool BotRecoveryOrders::Execute(BotInstanceController& controller, Player* bot, 
     // walks into the wiped pack and dies again. Once no living member fights, the pack goes home and the run-back starts.
     // The hold is bounded from the wipe's call (a lone tank can hold the pack for minutes): the held members then run back
     // together and the party fights the rest of the pack as one.
-    if (f.Step == RecoveryStep::RunBack && run.Recovery.Wipe && !run.Recovery.CombatEndMs
-        && (!run.WipeWatch.WipeSinceMs || getMSTimeDiff(run.WipeWatch.WipeSinceMs, now) < WIPE_HOLD_MAX_MS))
+    // It also waits while a creature of the wiped fight still fights or walks home (it resets there), at most
+    // WIPE_RESET_MAX_MS from the wipe's call.
+    uint32 const sinceWipe = run.WipeWatch.WipeSinceMs ? getMSTimeDiff(run.WipeWatch.WipeSinceMs, now) : 0;
+    bool packResetting = false;
+    if (f.Step == RecoveryStep::RunBack && run.Recovery.Wipe && sinceWipe < WIPE_RESET_MAX_MS)
+        for (ObjectGuid const& guid : run.Recovery.WipedPack)
+            if (Creature const* const creature = ObjectAccessor::GetCreature(*bot, guid); creature && creature->IsAlive()
+                && (creature->IsInCombat() || creature->IsInEvadeMode()))
+            {
+                packResetting = true;
+                break;
+            }
+    if (f.Step == RecoveryStep::RunBack && run.Recovery.Wipe
+        && ((!run.Recovery.CombatEndMs && sinceWipe < WIPE_HOLD_MAX_MS) || packResetting))
     {
         if (!f.WipeHeldMs)
         {
             f.WipeHeldMs = now ? now : 1;
             RecoveryRow("wipe_hold", bot, run).UInt("order_id", order->Id).Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY())
-                .Real("regroup_yd", bot->GetExactDist(f.X, f.Y, f.Z)).Emit();
+                .Real("regroup_yd", bot->GetExactDist(f.X, f.Y, f.Z)).Bool("pack_resetting", packResetting).Emit();
         }
         if (bot->isMoving() && BotAI::MayMoveBot(bot, MoveOwner::Run, "dungeon_wipe_hold"))
         {
@@ -599,7 +660,8 @@ bool BotRecoveryOrders::Execute(BotInstanceController& controller, Player* bot, 
     }
     if (f.WipeHeldMs && f.Step == RecoveryStep::RunBack)
     {
-        RecoveryRow("wipe_hold_end", bot, run).UInt("order_id", order->Id).Real("seconds", getMSTimeDiff(f.WipeHeldMs, now) / 1000.0).Emit();
+        RecoveryRow("wipe_hold_end", bot, run).UInt("order_id", order->Id).Real("seconds", getMSTimeDiff(f.WipeHeldMs, now) / 1000.0)
+            .Real("since_wipe_s", sinceWipe / 1000.0).Emit();
         f.WipeHeldMs = 0;
     }
     std::vector<BotRecoveryRules::Point> const& route = run.Recovery.Route;

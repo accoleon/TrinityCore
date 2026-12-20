@@ -890,6 +890,9 @@ namespace BotRotationDsl
         // The bot pulls a chained gather of its run: 1 while it draws and brings the pack, 2 while it stands for the pack
         // to close on it (`BotDungeonMgr::PullGatherPhase`), 0 otherwise.
         { "pull_gather",             G_PullGather,           false },
+        // Milliseconds since the stand of the run's chained gather with a guide stand began, while that chain gathers or
+        // fights (at least 1), 0 otherwise (`BotDungeonMgr::PullStandMs`).
+        { "stand_ms",                G_StandMs,              false },
         { "carries",                 G_Carries,              false, 1 },
         { "movement_is_flying",      G_MovementIsFlying,     false },
         { "pet_can_bloodlust",       G_PetCanBloodlust,      false },
@@ -3237,6 +3240,7 @@ namespace BotRotationDsl
                 case G_ReadyForCombat:      return Value::Num(sBotRotationMgr->IsReadyForCombat(bot, ctx.Source) ? 1 : 0);
                 case G_FirstGather:         return Value::Num(sBotDungeonMgr->IsFirstGather(bot) ? 1 : 0);
                 case G_PullGather:          return Value::Num(sBotDungeonMgr->PullGatherPhase(bot));
+                case G_StandMs:             return Value::Num(sBotDungeonMgr->PullStandMs(bot));
                 case G_Carries:
                 {
                     if (node.Args.empty())

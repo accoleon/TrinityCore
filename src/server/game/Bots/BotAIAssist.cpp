@@ -686,6 +686,36 @@ BotAI::AssistPick BotAI::ResolveTankThreatPick(Player* anchor, Unit* current)
         }
     }
 
+    // At a chained gather's stand the plan holds the tank where the pack closes on it (`PullGatherPhase` 2): a creature
+    // out of its melee reach is not its target while one in reach fights the party. A far target turns the tank's back on
+    // the pack it brought (a player dodges, parries and blocks nothing from behind), and the creatures on the members at
+    // the stand come into its reach as it holds there. The current target in reach keeps it unless one in reach is loose
+    // on the healer; else the one loose on the healer, then one loose on another member, then the nearest.
+    if (sBotDungeonMgr->PullGatherPhase(me) == 2)
+    {
+        bool const curInReach = cur && me->IsWithinMeleeRange(cur->Mob);
+        TankThreatEntry const* best = nullptr;
+        auto const rank = [](TankThreatEntry const& entry)
+        {
+            return entry.Hold == TankHold::Loose ? (entry.OnHealer ? 2 : 1) : 0;
+        };
+        for (TankThreatEntry const& entry : view)
+            if (me->IsWithinMeleeRange(entry.Mob)
+                && (!best || rank(entry) > rank(*best) || (rank(entry) == rank(*best) && entry.Distance < best->Distance)))
+                best = &entry;
+        if (curInReach && (!best || rank(*best) < 2 || rank(*cur) == 2))
+        {
+            take(*cur, cur->Hold == TankHold::Loose ? cur->LooseOn : me, "it is in melee reach at the gather's stand");
+            return pick;
+        }
+        if (best)
+        {
+            take(*best, best->Hold == TankHold::Loose ? best->LooseOn : me, Trinity::StringFormat(
+                "it is in melee reach at the gather's stand, over a target out of reach ('{}')", cur ? cur->Mob->GetName() : std::string("none")));
+            return pick;
+        }
+    }
+
     // The stay rule: a current target that is not hitting the tank keeps it. The one exception is a
     // target loose on a damage dealer while another mob is loose on the healer.
     if (cur && cur->Hold == TankHold::Loose)
