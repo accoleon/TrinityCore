@@ -1999,10 +1999,13 @@ void BotStageMgr::ClearPathTrash(Lane& lane, Player* leader, std::vector<Positio
     uint32 const members = leader->GetGroup() ? leader->GetGroup()->GetMembersCount() : 1;
     float const gatherRadius = std::max(0.0f, sBotConfig->Dungeon.PartyGatherRadius)
         * (members > 5 ? std::sqrt(float(members) / 5.0f) : 1.0f);
+    // A creature immune to players is no trash the party fights on its way: a scripted event turns it on the party (a
+    // boss's trial, an ambush) and is the run's to play.
     auto const isTrash = [&](Creature* creature)
     {
         return creature && creature->IsAlive() && creature->IsHostileTo(leader) && !creature->IsTrigger()
-            && !creature->HasUnitFlag(UnitFlags(UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_UNINTERACTIBLE)) && !isEncounter(creature);
+            && !creature->HasUnitFlag(UnitFlags(UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_UNINTERACTIBLE)) && !creature->IsImmuneToPC()
+            && !isEncounter(creature);
     };
     auto const reach = [&](Creature* creature) -> char const*
     {
@@ -2028,9 +2031,17 @@ void BotStageMgr::ClearPathTrash(Lane& lane, Player* leader, std::vector<Positio
     std::map<ObjectGuid::LowType, Creature*> selected;
     std::map<std::string, uint32> byReason;
     std::vector<ObjectGuid::LowType> queue;
+    std::map<uint32, std::pair<std::string, uint32>> spared;
     for (CreatureData const* data : spawns)
     {
         Creature* creature = map->GetCreatureBySpawnId(data->spawnId);
+        if (creature && creature->IsAlive() && creature->IsImmuneToPC() && creature->IsHostileTo(leader) && !isEncounter(creature)
+            && reach(creature))
+        {
+            auto& [name, count] = spared[creature->GetEntry()];
+            name = creature->GetName();
+            ++count;
+        }
         if (!isTrash(creature))
             continue;
         if (char const* why = reach(creature))
@@ -2101,11 +2112,15 @@ void BotStageMgr::ClearPathTrash(Lane& lane, Player* leader, std::vector<Positio
         : Trinity::StringFormat("next boss {}", next.How);
     if (next.BossId && !nextBoss)
         nextText += ": no living creature of it";
+    std::string sparedText;
+    for (auto const& [entry, named] : spared)
+        sparedText += Trinity::StringFormat("{}{} {} x{}", sparedText.empty() ? "; spared (immune to players): " : ", ", entry, named.first, named.second);
 
     reply = Trinity::StringFormat("trash killed {} ({}){}{}; reach {:.0f} yd of the path; path from {} ({:.1f} {:.1f} {:.1f}) through {} cleared boss(es){}: {:.0f} yd, {} point(s), {} nav link(s), {} gap(s){}{}; {}",
         selected.size(), reasons.empty() ? "none" : reasons, entries.empty() ? "" : ": ", entries, pullRange + gatherRadius, respawnFrom, respawn.GetPositionX(),
         respawn.GetPositionY(), respawn.GetPositionZ(), clearedPlaces.size(), approach ? " to the next boss" : "", length, path.size(), linked, straight,
         straightLegs.empty() ? "" : " (the navmesh does not join: ", straightLegs.empty() ? "" : straightLegs + ")", nextText);
+    reply += sparedText;
 
     if (pull)
     {

@@ -1006,9 +1006,13 @@ bool BotAI::UpdateCombatHazardAvoidance()
         // A hazard a data row names (a creature reach row, a spell-area cast row), and every hazard during a
         // boss encounter (`InBossEncounter`), is a mechanic the fight expects the bot to walk out of, not one it fights
         // inside of: when no spot keeps the victim hold, a ranged bot (or a healer) may go out to its own casting reach
-        // of the victim, and a melee bot - the tank included, whose victim follows it - may leave melee. Any other
-        // hazard keeps the victim hold.
-        if ((candidate->IsDataRow() || bossFight) && hold.Has)
+        // of the victim, and a melee bot - the tank included, whose victim follows it - may leave melee. A lasting
+        // ground area (an area trigger or a dynamic object, never the victim itself) is the same: it ticks for as long
+        // as the bot stands in it, so a melee bot steps out of melee rather than stay in it. Any other hazard keeps the
+        // victim hold.
+        bool const groundArea = !candidate->Frontal && !candidate->HasPoint && candidate->Source && candidate->Source != hold.Victim
+            && (candidate->Source->IsAreaTrigger() || candidate->Source->IsDynObject());
+        if ((candidate->IsDataRow() || bossFight || groundArea) && hold.Has)
         {
             CombatPosture const posture = ResolveCombatPosture(me);
             BotHazard::EscapeQuery relaxed = query;

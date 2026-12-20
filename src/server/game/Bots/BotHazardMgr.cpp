@@ -329,9 +329,15 @@ BotHazard::AreaTriggerVerdict BotHazard::ClassifyAreaTriggerHarm(AreaTrigger* ar
 
     harmfulSpellId = GetHarmfulAreaTriggerSpell(areaTrigger->GetSpellId(), areaTrigger->GetTemplate());
 
+    // Only a template action is gated on the caster's attack test (`UnitFitToActionRequirement`). A trigger whose harm is
+    // its creating spell or its script hurts through the script's own casts, which a caster that turned immune to
+    // players (a trial creature beaten, a boss gone out of reach) still lands: its patches stay hazards while the
+    // caster's faction is hostile to the reference unit.
+    bool const harmFromAction = harmfulSpellId && harmfulSpellId != areaTrigger->GetSpellId();
     if (caster && !caster->IsValidAttackTarget(reference, harmfulSpellId
         ? sSpellMgr->GetSpellInfo(harmfulSpellId, DIFFICULTY_NONE)
-        : sSpellMgr->GetSpellInfo(areaTrigger->GetSpellId(), DIFFICULTY_NONE)))
+        : sSpellMgr->GetSpellInfo(areaTrigger->GetSpellId(), DIFFICULTY_NONE))
+        && (harmFromAction || !caster->IsHostileTo(reference)))
         return AreaTriggerVerdict::FriendlyCaster;
 
     if (!harmfulSpellId)
