@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include <algorithm>
 #include "AreaTrigger.h"
 #include "AreaTriggerAI.h"
 #include "InstanceScript.h"
@@ -63,8 +64,28 @@ enum HoardmongerEvents
 enum HoardmongerMisc
 {
     POINT_PILE                      = 1,
+    POINT_SLAM_SPOT                 = 2,
     ENERGY_MAX                = 100
 };
+
+// Where the boss stands for each Resourceful Measures cast and for every Earthshatter / Bonespike Slam: the same points in
+// every Mythic+ Warcraft Logs fight (+2 to +24, the boss's x/y at the cast), whatever the party's position.
+static constexpr Position BonePileSpot     = { 4261.8f, -5261.9f, 109.2f };
+static constexpr Position MeatPileSpot     = { 4263.7f, -5218.5f, 109.4f };
+static constexpr Position MushroomPileSpot = { 4217.9f, -5235.4f, 108.9f };
+static constexpr Position SlamSpot         = { 4246.5f, -5240.9f, 109.1f };
+
+// The leap to a pile or to the slam spot lands in about a second whatever its length (18-41 yd in 0.8-1.1 s in the logs).
+static constexpr Milliseconds LeapMinTime = 400ms;
+static constexpr Milliseconds LeapMaxTime = 1100ms;
+static constexpr float LeapMsPerYard = 33.0f;
+// A leap shorter than this is no move: the cast starts where the boss stands.
+static constexpr float LeapMinDistance = 3.0f;
+// After a landing the boss waits at the spot for its target to come into melee reach (the logs keep it on the spot while
+// the tank walks over); it follows only if the target has not come after this long.
+static constexpr Milliseconds LandingHoldMax = 6s;
+// The boss's position is logged this often while engaged (the move cadence reading).
+static constexpr Milliseconds PositionTraceInterval = 2s;
 
 // Health percentages at which Resourceful Measures is cast (DB2 spell 1309912 points 90/70/40).
 static constexpr std::array<float, 3> MeasuresHealthPct = { 90.0f, 70.0f, 40.0f };
@@ -113,6 +134,10 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
         _measuresStarted = 0;
         _movingToPile = false;
         _atPile = false;
+        _slamLeap = false;
+        _slamLanded = false;
+        _holdMs = 0;
+        _traceMs = 0;
         _usedPiles.clear();
         _bellowSpell = SPELL_RAVENOUS_BELLOW;
         _slamSpell = SPELL_EARTHSHATTER_SLAM;
@@ -188,8 +213,67 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
 
     void MovementInform(uint32 type, uint32 id) override
     {
-        if (type == POINT_MOTION_TYPE && id == POINT_PILE)
+        if (type != EFFECT_MOTION_TYPE && type != POINT_MOTION_TYPE)
+            return;
+        if (id == POINT_PILE)
             ArriveAtPile();
+        else if (id == POINT_SLAM_SPOT)
+            _slamLanded = true;
+    }
+
+    // A leap of about a second to a fixed spot (a pile, the slam spot), with its INFO line.
+    Position LeapTo(uint32 pointId, Position const& spot, char const* what)
+    {
+        Position dest = spot;
+        float z = spot.GetPositionZ() + 2.0f;
+        me->UpdateGroundPositionZ(dest.GetPositionX(), dest.GetPositionY(), z);
+        dest.m_positionZ = z;
+        float const distance = me->GetExactDist2d(dest);
+        Milliseconds const time = std::clamp(Milliseconds(int64(distance * LeapMsPerYard)), LeapMinTime, LeapMaxTime);
+        TC_LOG_INFO("scripts.nalorakk", "[{}] The Hoardmonger {} instance {}: leaps to {} {:.1f} yd from ({:.1f}, {:.1f}) in {} ms",
+            GameTime::GetGameTimeMS(), me->GetGUID().ToString(), me->GetInstanceId(), what, distance, me->GetPositionX(), me->GetPositionY(),
+            time.count());
+        me->GetMotionMaster()->Clear();
+        me->GetMotionMaster()->MoveJump(pointId, dest, time);
+        return dest;
+    }
+
+    // After a landing: stay on the spot until the target is in melee reach, or chase it after LandingHoldMax.
+    void HoldAfterLanding()
+    {
+        _holdMs = uint32(LandingHoldMax.count());
+        me->GetMotionMaster()->Clear();
+        me->StopMoving();
+        if (Unit* victim = me->GetVictim())
+            me->Attack(victim, true);
+    }
+
+    void UpdateHold(uint32 diff)
+    {
+        if (!_holdMs)
+            return;
+        Unit* victim = me->GetVictim();
+        bool const inReach = victim && me->IsWithinMeleeRange(victim);
+        if (inReach || diff >= _holdMs || !victim)
+        {
+            _holdMs = 0;
+            if (victim)
+                AttackStart(victim);
+            return;
+        }
+        _holdMs -= diff;
+    }
+
+    void TracePosition(uint32 diff)
+    {
+        _traceMs += diff;
+        if (_traceMs < uint32(PositionTraceInterval.count()))
+            return;
+        _traceMs = 0;
+        Unit const* victim = me->GetVictim();
+        TC_LOG_INFO("scripts.nalorakk", "[{}] The Hoardmonger {} instance {}: at ({:.1f}, {:.1f}) health {:.1f}% victim {} {:.1f} yd",
+            GameTime::GetGameTimeMS(), me->GetGUID().ToString(), me->GetInstanceId(), me->GetPositionX(), me->GetPositionY(), me->GetHealthPct(),
+            victim ? victim->GetName() : std::string("none"), victim ? me->GetExactDist2d(victim) : 0.0f);
     }
 
     // The cast waits until the boss stands still: a 1 s cast fails while the boss still moves.
@@ -291,8 +375,7 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
             return;
 
         TC_LOG_DEBUG("spells.cast.hoardmonger", "The Hoardmonger's Resourceful Measures at pile {} was interrupted", _lastPileEntry);
-        if (Unit* victim = me->GetVictim())
-            AttackStart(victim);
+        HoldAfterLanding();
     }
 
     // On Normal the newest pile replaces the previous empowerment; on Mythic and Mythic Keystone (Resourceful Measures'
@@ -329,8 +412,7 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
         else if (_lastPileEntry == NPC_MEAT_PILE)
             events.RescheduleEvent(EVENT_RAVENOUS_BELLOW, 5s);
 
-        if (Unit* victim = me->GetVictim())
-            AttackStart(victim);
+        HoldAfterLanding();
     }
 
     bool StartResourcefulMeasures()
@@ -355,8 +437,14 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
         _atPile = false;
         _castTries = 0;
         _moveTimer = 0;
-        _pilePos = best->GetPosition();
-        me->GetMotionMaster()->MovePoint(POINT_PILE, _pilePos);
+        switch (best->GetEntry())
+        {
+            case NPC_BONE_PILE: _pilePos = BonePileSpot; break;
+            case NPC_MEAT_PILE: _pilePos = MeatPileSpot; break;
+            default: _pilePos = MushroomPileSpot; break;
+        }
+        _holdMs = 0;
+        _pilePos = LeapTo(POINT_PILE, _pilePos, best->GetEntry() == NPC_BONE_PILE ? "the Bone Pile" : best->GetEntry() == NPC_MEAT_PILE ? "the Meat Pile" : "the Mushroom Pile");
         return true;
     }
 
@@ -366,6 +454,7 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
             return;
 
         UpdateEnergy(diff);
+        TracePosition(diff);
 
         // Spoiled Supplies is instant: a full bar casts it whenever no other cast runs, a walk to a pile included.
         if (_suppliesDue && !me->HasUnitState(UNIT_STATE_CASTING))
@@ -373,15 +462,29 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
 
         if (_movingToPile)
         {
-            // A point movement that the path cannot finish still ends in the cast after 20 s.
+            // A leap that does not land still ends in the cast after 20 s.
             _moveTimer += diff;
-            if (!_atPile && (me->GetExactDist(_pilePos) < 3.0f || _moveTimer > 20000))
+            if (!_atPile && (me->GetExactDist2d(_pilePos) < LeapMinDistance || _moveTimer > 20000))
                 ArriveAtPile();
             else if (_atPile && !me->isMoving() && !me->HasUnitState(UNIT_STATE_CASTING))
                 CastResourcefulMeasures();
             return;
         }
 
+        // The slam is cast from the slam spot: the leap lands first.
+        if (_slamLeap)
+        {
+            _moveTimer += diff;
+            if (!_slamLanded && _moveTimer <= 5000)
+                return;
+            if (me->HasUnitState(UNIT_STATE_CASTING))
+                return;
+            _slamLeap = false;
+            CastSlam();
+            return;
+        }
+
+        UpdateHold(diff);
         events.Update(diff);
 
         if (me->HasUnitState(UNIT_STATE_CASTING))
@@ -398,15 +501,30 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
                 events.Repeat(AbilityRepeat);
                 break;
             case EVENT_EARTHSHATTER_SLAM:
-                TC_LOG_DEBUG("spells.cast.hoardmonger", "The Hoardmonger casts {} ({})", _slamSpell == SPELL_EARTHSHATTER_SLAM ? "Earthshatter Slam" : "Bonespike Slam", _slamSpell);
-                LogEventCast("Slam", _slamSpell, DoCastVictim(_slamSpell));
                 events.Repeat(AbilityRepeat);
-                break;
+                if (me->GetExactDist2d(SlamSpot) > LeapMinDistance)
+                {
+                    _slamLeap = true;
+                    _slamLanded = false;
+                    _moveTimer = 0;
+                    _holdMs = 0;
+                    LeapTo(POINT_SLAM_SPOT, SlamSpot, "the slam spot");
+                    return;
+                }
+                CastSlam();
+                return;
             default:
                 break;
         }
 
         DoMeleeAttackIfReady();
+    }
+
+    void CastSlam()
+    {
+        HoldAfterLanding();
+        TC_LOG_DEBUG("spells.cast.hoardmonger", "The Hoardmonger casts {} ({})", _slamSpell == SPELL_EARTHSHATTER_SLAM ? "Earthshatter Slam" : "Bonespike Slam", _slamSpell);
+        LogEventCast("Slam", _slamSpell, DoCastVictim(_slamSpell));
     }
 
 private:
@@ -419,6 +537,10 @@ private:
     bool _atPile = false;
     uint32 _castTries = 0;
     uint32 _moveTimer = 0;
+    bool _slamLeap = false;
+    bool _slamLanded = false;
+    uint32 _holdMs = 0;
+    uint32 _traceMs = 0;
     Position _pilePos;
     uint32 _lastPileEntry = 0;
     std::set<uint32> _usedPiles;
