@@ -837,6 +837,8 @@ enum CharacterDatabaseStatements : uint32
     CHAR_SEL_BOT_DUNGEON_LUST,
     // Bots (local): the guide's chained pulls (`bot_dungeon_pull_chain`): the spawns one pull gathers.
     CHAR_SEL_BOT_DUNGEON_PULL_CHAINS,
+    // Bots (local): the guide's chained gather stands (`bot_dungeon_chain_stand`).
+    CHAR_SEL_BOT_DUNGEON_CHAIN_STANDS,
     CHAR_SEL_BOT_DUNGEON_ROUTE_PULLS,
     // Bots (local): the encounter policies of the guides (`bot_encounter` and its rule tables).
     CHAR_SEL_BOT_ENCOUNTERS,

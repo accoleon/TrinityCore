@@ -333,6 +333,9 @@ public:
     /// Whether \a bot, a member other than the tank, is in a chained pull (gathering or fighting it): its damage goes to
     /// the lowest-health creature fighting the party first (`BotAI::ChainFocusPick`).
     bool ChainPullFocus(Player* bot);
+    /// Whether \a bot is the tagger of its run's chained gather (the guide's `stand chain N party ... tag` spawns) and
+    /// is away from the stand: it tags its packs and brings them to the stand, and the party assist leaves it alone.
+    bool ChainTagging(Player* bot);
 
     /// The shelter phase of an instance hazard the instance script reports (`InstanceScript::GetBotShelterState`):
     /// whether the run of \a bot is moving its members into shelter or holding them there, and \a bot stands in the
@@ -481,6 +484,21 @@ public:
     void LoadPullChains(bool reload = false);
     /// (Re)load `characters.bot_dungeon_route_pull`: the pull routes by map and difficulty (with the pull chains).
     void LoadRoutes(bool reload = false);
+    /// The stand of a chained gather (`bot_dungeon_chain_stand`, the guide's `stand chain` lines). `Party`: the members
+    /// wait at `Pos` and the puller brings the pack there; `Tank`: the puller stands where it drew its last pack and the
+    /// members come to it. A chain without a line: the puller brings the pack back to the members' wait point on its trail.
+    enum class ChainStandKind : uint8 { None = 0, Party = 1, Tank = 2 };
+    struct ChainStand
+    {
+        ChainStandKind Kind = ChainStandKind::None;
+        Position Pos;
+        /// Spawns a member other than the tank tags and brings to a `Party` stand while the tank draws the rest.
+        std::vector<uint64> Tags;
+    };
+    /// (Re)load `characters.bot_dungeon_chain_stand` (with the pull chains).
+    void LoadChainStands(bool reload = false);
+    /// The stand line of \a chain on \a mapId; a `None` kind when the guide gives none.
+    ChainStand ChainStandOf(uint32 mapId, uint32 chain) const;
     /// The gates of \a mapId (for `.bots navlinks list`).
     std::vector<DungeonGate> CopyDungeonGates(uint32 mapId) const;
     std::vector<uint32> GetGateMaps() const;
@@ -880,6 +898,14 @@ private:
             /// The chain's creatures in the gather's order (`bot_dungeon_pull_chain.ordinal`): the tank walks to the first of
             /// them not fighting the party yet; a creature of the committed pack outside the chain comes after them, nearest first.
             std::vector<ObjectGuid> ChainOrder;   // bot-state: owner Run
+            /// The gather's stand (`ChainStandOf`): its kind and, for a `Party` stand, its spot.
+            ChainStandKind StandKind = ChainStandKind::None;
+            Position StandPos;
+            /// A `Party` stand's tags: the creatures the tagger draws (in the guide's order) and the tagger.
+            std::vector<ObjectGuid> Tags;   // bot-state: owner Run
+            ObjectGuid Tagger;
+            ObjectGuid TagTarget;
+            uint32 TagSinceMs = 0;
         };
         ChainState Chain;
 
@@ -2129,6 +2155,12 @@ private:
     /// The gather's stand at the puller: the members' wait point moves to the newest trail point at least
     /// `BOT_DUNGEON_CHAIN_STAND_BACK_YD` behind it that stands clear, else to the puller's own spot; returns its distance.
     float ChainStandAt(Player* bot, Run& run);
+    /// A `Party` stand's members' wait point: their stop point until the stand is clear of every creature not fighting the
+    /// party, the stand from then on.
+    void ChainPartyWait(Player* bot, Run& run);
+    /// The tagger's step: walks to the next tag creature not fighting the party yet; false when none is left (it walks to
+    /// the stand like the other members).
+    bool ChainTagStep(Player* bot, Run& run);
     /// Whether a member standing at \a x, \a y, \a z is outside every creature's aggro radius that does not fight the
     /// party (the chain's un-engaged creatures included).
     bool ChainPointClear(Player* bot, Run const& run, float x, float y, float z) const;
@@ -2390,6 +2422,8 @@ private:
     /// under `_navMutex`.
     std::map<uint32, std::map<uint64, uint32>> _pullChainOf;
     std::map<uint32, std::map<uint32, std::vector<uint64>>> _pullChains;
+    /// The chained gathers' stands by map and chain; swapped whole on reload, under `_navMutex`.
+    std::map<uint32, std::map<uint32, ChainStand>> _chainStands;
     /// The pull routes by (map, difficulty); swapped whole on reload, under `_navMutex`.
     BotDungeonRoute::Routes _routes;
     /// The nav-link hops in flight, by bot guid, and each bot's per-(bot, link)

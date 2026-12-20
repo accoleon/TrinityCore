@@ -37,9 +37,14 @@ namespace
     // members a step from the pack the puller holds).
     constexpr float BOT_DUNGEON_CHAIN_STAND_BACK_YD = 8.0f;
 
+    // A tagger gives a tag creature up when it has walked to it this long without drawing it.
+    constexpr uint32 BOT_DUNGEON_CHAIN_TAG_MS = 15000;
+
     template <typename RunT>
     Position ChainWaitOf(RunT const& run)
     {
+        if (run.Chain.StandKind == BotDungeonMgr::ChainStandKind::Party)
+            return run.Chain.ChainWait;
         return run.Chain.ChainTrail.empty() ? Position(run.Chain.ChainStopX, run.Chain.ChainStopY, run.Chain.ChainStopZ) : run.Chain.ChainWait;
     }
 }
@@ -135,6 +140,91 @@ float BotDungeonMgr::ChainStandAt(Player* bot, Run& run)
     return bot->GetExactDist2d(run.Chain.ChainWait);
 }
 
+void BotDungeonMgr::ChainPartyWait(Player* bot, Run& run)
+{
+    if (run.Chain.ChainWait.GetExactDist2d(run.Chain.StandPos) < 0.5f)
+        return;
+    if (!ChainPointClear(bot, run, run.Chain.StandPos.GetPositionX(), run.Chain.StandPos.GetPositionY(), run.Chain.StandPos.GetPositionZ()))
+        return;
+    run.Chain.ChainWait = run.Chain.StandPos;
+    RunRow("pull", "chain", bot, run.Group, run.InstanceId).Str("result", "stand_clear").UInt("chain", run.Chain.ChainId)
+        .Real("x", run.Chain.StandPos.GetPositionX()).Real("y", run.Chain.StandPos.GetPositionY())
+        .Real("tank_yd", bot->GetExactDist2d(run.Chain.StandPos)).Real("tank_hp_pct", bot->GetHealthPct())
+        .Real("seconds", run.Chain.ChainStartMs ? getMSTimeDiff(run.Chain.ChainStartMs, getMSTime()) / 1000.0 : 0.0).Emit();
+}
+
+bool BotDungeonMgr::ChainTagStep(Player* bot, Run& run)
+{
+    Group* const group = bot->GetGroup();
+    uint32 const now = getMSTime();
+    Creature* target = nullptr;
+    for (ObjectGuid const& guid : run.Chain.Tags)
+    {
+        Creature* const creature = ObjectAccessor::GetCreature(*bot, guid);
+        if (!creature || !creature->IsAlive() || FightsParty(creature, group) || run.Chain.ChainSkipped.count(guid))
+            continue;
+        target = creature;
+        break;
+    }
+    if (!target)
+    {
+        if (!run.Chain.TagTarget.IsEmpty())
+        {
+            RunRow("pull", "chain", bot, run.Group, run.InstanceId).Str("result", "tag_done").UInt("chain", run.Chain.ChainId)
+                .Real("stand_yd", bot->GetExactDist2d(ChainWaitOf(run))).Real("hp_pct", bot->GetHealthPct())
+                .Real("seconds", getMSTimeDiff(run.Chain.ChainStartMs, now) / 1000.0).Emit();
+            run.Chain.TagTarget = ObjectGuid::Empty;
+            // Its walk to the tag creature ends here: the wait-point walk takes it to the stand.
+            if (bot->isMoving() && BotAI::MayMoveBot(bot, MoveOwner::Run, "chain_tag_done"))
+            {
+                bot->GetMotionMaster()->MoveIdle();
+                bot->StopMoving();
+            }
+        }
+        return false;
+    }
+    if (run.Chain.TagTarget != target->GetGUID())
+    {
+        if (Creature const* const previous = run.Chain.TagTarget.IsEmpty() ? nullptr : ObjectAccessor::GetCreature(*bot, run.Chain.TagTarget))
+            RunRow("pull", "chain", bot, run.Group, run.InstanceId).Str("result", "tagged").UInt("chain", run.Chain.ChainId)
+                .UInt("entry", previous->GetEntry()).Str("name", previous->GetName()).UInt("spawn_id", uint32(previous->GetSpawnId()))
+                .Real("distance", bot->GetExactDist(previous)).Real("seconds", getMSTimeDiff(run.Chain.ChainStartMs, now) / 1000.0).Emit();
+        run.Chain.TagTarget = target->GetGUID();
+        run.Chain.TagSinceMs = now ? now : 1;
+        RunRow("pull", "chain", bot, run.Group, run.InstanceId).Str("result", "tag").UInt("chain", run.Chain.ChainId)
+            .UInt("entry", target->GetEntry()).Str("name", target->GetName()).UInt("spawn_id", uint32(target->GetSpawnId()))
+            .Real("distance", bot->GetExactDist(target)).Real("seconds", getMSTimeDiff(run.Chain.ChainStartMs, now) / 1000.0).Emit();
+    }
+    else if (getMSTimeDiff(run.Chain.TagSinceMs, now) >= BOT_DUNGEON_CHAIN_TAG_MS)
+    {
+        run.Chain.ChainSkipped.insert(target->GetGUID());
+        RunRow("pull", "chain", bot, run.Group, run.InstanceId).Str("result", "tag_skip").UInt("chain", run.Chain.ChainId)
+            .UInt("entry", target->GetEntry()).Str("name", target->GetName()).UInt("spawn_id", uint32(target->GetSpawnId()))
+            .Real("distance", bot->GetExactDist(target)).Emit();
+        return true;
+    }
+    // The tag is the tagger's walk into the creature's aggro radius (a body pull): the pack follows it back to the stand.
+    MotionMaster* const motion = bot->GetMotionMaster();
+    if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+        BotTravelMgr::Dismount(bot);
+    bool const pointing = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE && bot->isMoving();
+    if ((!pointing || run.Chain.TagSinceMs == now) && BotAI::MayMoveBot(bot, MoveOwner::Run, "chain_tag"))
+        motion->MovePoint(0, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), true);
+    return true;
+}
+
+bool BotDungeonMgr::ChainTagging(Player* bot)
+{
+    if (!bot || !bot->IsAlive() || !bot->GetMap() || !bot->GetMap()->IsDungeon())
+        return false;
+    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+    if (!entry || !entry.Member() || entry->MapId != bot->GetMapId())
+        return false;
+    Run const& run = *entry;
+    return run.Chain.ChainGathering && run.Chain.Tagger == bot->GetGUID() && !run.Wipe && !run.Ending
+        && bot->GetExactDist2d(ChainWaitOf(run)) > BOT_DUNGEON_CHAIN_MEMBER_YD;
+}
+
 void BotDungeonMgr::ChainEnd(Player* bot, Run& run, uint32 now, char const* reason)
 {
     run.Chain.ChainGathering = false;
@@ -195,6 +285,11 @@ void BotDungeonMgr::ChainEnd(Player* bot, Run& run, uint32 now, char const* reas
     run.Chain.ChainTrail.clear();
     run.Chain.ChainWaitIdx = 0;
     run.Chain.ChainWaitMs = 0;
+    run.Chain.StandKind = ChainStandKind::None;
+    run.Chain.Tags.clear();
+    run.Chain.Tagger = ObjectGuid::Empty;
+    run.Chain.TagTarget = ObjectGuid::Empty;
+    run.Chain.TagSinceMs = 0;
 }
 
 bool BotDungeonMgr::ChainPullFocus(Player* bot)
@@ -224,12 +319,15 @@ bool BotDungeonMgr::ChainGatherOwnsMovement(Player* bot)
 
     MotionMaster* const motion = bot->GetMotionMaster();
     MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+    // The tagger of a `Party` stand tags its packs first, then walks to the stand with them at its heels.
+    if (run.Chain.Tagger == bot->GetGUID() && ChainTagStep(bot, run))
+        return true;
     // Until the tank's trail has its first point the wait point is the stop point.
     Position const wait = ChainWaitOf(run);
     // A melee member fighting a creature of the party's fight within the fight reach of the wait point: its combat
-    // posture places it (UpdateChainGatherAssist).
+    // posture places it (UpdateChainGatherAssist). The tagger walks to the stand first.
     if (Unit* const victim = bot->GetVictim(); victim && BotAI::ResolveCombatPosture(bot) == BotAI::CombatPosture::Melee
-        && ChainFightReach(bot, victim))
+        && ChainFightReach(bot, victim) && (run.Chain.Tagger != bot->GetGUID() || bot->GetExactDist2d(wait) <= BOT_DUNGEON_CHAIN_MEMBER_YD))
         return true;
     if (bot->GetExactDist2d(wait) > BOT_DUNGEON_CHAIN_MEMBER_YD)
     {

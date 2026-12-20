@@ -16,6 +16,8 @@
  */
 
 #include "BotDungeonMgrInternal.h"
+#include "StringConvert.h"
+#include "Util.h"
 
 
 std::vector<BotDungeonMgr::EventSummonedBoss> const& BotDungeonMgr::EventSummoned(uint32 mapId) const
@@ -307,7 +309,49 @@ void BotDungeonMgr::LoadPullChains(bool reload)
     }
     BotEvent("Debug", "startup", "pull_chains").By(reload ? "gm" : "framework").Str("phase", reload ? "reload" : "startup")
         .UInt("rows", rows).Emit();
+    LoadChainStands(reload);
     LoadRoutes(reload);
+}
+
+void BotDungeonMgr::LoadChainStands(bool reload)
+{
+    std::map<uint32, std::map<uint32, ChainStand>> fresh;
+    uint32 rows = 0;
+    if (PreparedQueryResult result = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_DUNGEON_CHAIN_STANDS)))
+    {
+        do
+        {
+            Field* const fields = result->Fetch();
+            uint32 const mapId = fields[0].GetUInt32();
+            uint32 const chain = fields[1].GetUInt32();
+            uint8 const kind = fields[2].GetUInt8();
+            if (!chain || (kind != uint8(ChainStandKind::Party) && kind != uint8(ChainStandKind::Tank)))
+                continue;
+            ChainStand stand;
+            stand.Kind = ChainStandKind(kind);
+            stand.Pos.Relocate(fields[3].GetFloat(), fields[4].GetFloat(), fields[5].GetFloat());
+            for (std::string_view token : Trinity::Tokenize(fields[6].GetStringView(), ',', false))
+                if (Optional<uint64> const spawn = Trinity::StringTo<uint64>(token); spawn && *spawn)
+                    stand.Tags.push_back(*spawn);
+            fresh[mapId][chain] = std::move(stand);
+            ++rows;
+        } while (result->NextRow());
+    }
+    {
+        std::lock_guard<std::recursive_mutex> navLock(_navMutex);
+        _chainStands.swap(fresh);
+    }
+    BotEvent("Debug", "startup", "chain_stands").By(reload ? "gm" : "framework").Str("phase", reload ? "reload" : "startup")
+        .UInt("rows", rows).Emit();
+}
+
+BotDungeonMgr::ChainStand BotDungeonMgr::ChainStandOf(uint32 mapId, uint32 chain) const
+{
+    std::lock_guard<std::recursive_mutex> navLock(_navMutex);
+    if (auto const of = _chainStands.find(mapId); of != _chainStands.end())
+        if (auto const it = of->second.find(chain); it != of->second.end())
+            return it->second;
+    return ChainStand();
 }
 
 std::vector<BotDungeonMgr::DungeonGate> BotDungeonMgr::CopyDungeonGates(uint32 mapId) const

@@ -1022,6 +1022,7 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     PrepareStatement(CHAR_SEL_BOT_DUNGEON_GATES, "SELECT map_id, boss_entry, use_type, use_entry, gossip_menu_id, gossip_option_id, ws_id, ws_value FROM bot_dungeon_gate", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_DUNGEON_BOONS, "SELECT map_id, boss_entry, use_type, use_entry, aura, refresh_s, form_spell FROM bot_dungeon_boon ORDER BY map_id, boss_entry, use_entry", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_DUNGEON_PULL_CHAINS, "SELECT map_id, chain, spawn_id FROM bot_dungeon_pull_chain ORDER BY map_id, chain, ordinal", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_SEL_BOT_DUNGEON_CHAIN_STANDS, "SELECT map_id, chain, kind, x, y, z, tags FROM bot_dungeon_chain_stand", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_DUNGEON_ROUTE_PULLS, "SELECT map_id, difficulty_id, pull, ordinal, spawn_id, boss_entry, into_boss, key_min, key_max FROM bot_dungeon_route_pull", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_ENCOUNTERS, "SELECT dungeon_encounter_id, map_id, ordinal, boss_shield_aura, no_go_radius, stand_boss_yd, stand_bearing, "
         "stand_ranged_yd, stand_healer_yd, stand_ranged_arc, stand_healer_arc, carried_aura, carried_min_yd, carried_dispel_min_yd, carried_dispel_clear_yd, "

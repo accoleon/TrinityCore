@@ -1321,6 +1321,12 @@ void BotAI::UpdateChainGatherAssist()
         StopPartyAssist("the tank gathers a chained pull");
         return;
     }
+    // The tagger brings the packs it tagged to the stand before it fights them.
+    if (sBotDungeonMgr->ChainTagging(me))
+    {
+        StopAssistAttack();
+        return;
+    }
 
     CombatPosture const posture = ResolveCombatPosture(me);
     float const reach = PostureReach(me, posture);
