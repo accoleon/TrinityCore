@@ -27,6 +27,9 @@ namespace
     constexpr float BOT_DUNGEON_CHAIN_TRAIL_BACK_YD = 12.0f;
     constexpr uint32 BOT_DUNGEON_CHAIN_WAIT_PICK_MS = 500;
     constexpr float BOT_DUNGEON_CHAIN_WALK_STEP_YD = 8.0f;
+    // The members keep their wait point while the tank stands within this of it and the point stays clear: they stand
+    // (a healer casts) while the tank draws nearby, and walk up the trail only when it leaves their reach.
+    constexpr float BOT_DUNGEON_CHAIN_WAIT_KEEP_YD = 24.0f;
 }
 
 
@@ -61,6 +64,9 @@ void BotDungeonMgr::ChainTrailStep(Player* bot, Run& run, uint32 now)
     if (run.Chain.ChainWaitMs && getMSTimeDiff(run.Chain.ChainWaitMs, now) < BOT_DUNGEON_CHAIN_WAIT_PICK_MS)
         return;
     run.Chain.ChainWaitMs = now ? now : 1;
+    if (bot->GetExactDist2d(run.Chain.ChainWait) <= BOT_DUNGEON_CHAIN_WAIT_KEEP_YD
+        && ChainPointClear(bot, run, run.Chain.ChainWait.GetPositionX(), run.Chain.ChainWait.GetPositionY(), run.Chain.ChainWait.GetPositionZ()))
+        return;
     for (size_t i = run.Chain.ChainTrail.size(); i-- > run.Chain.ChainWaitIdx + 1;)
     {
         Position const& point = run.Chain.ChainTrail[i];

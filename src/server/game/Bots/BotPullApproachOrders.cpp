@@ -331,6 +331,7 @@ namespace
         run.Pull.WalkSecureSpentMs = 0;
         run.Pull.WalkSecureLeg = 0;
         run.Pull.WalkSecureLegSpentMs = 0;
+        run.Pull.WalkLeashing = false;
     }
 
     /// A drawn creature this close to the puller walks with it to the next leg.
@@ -432,6 +433,79 @@ namespace
         if (tank->GetVictim() != worst)
             tank->Attack(worst, true);
         BotAI::FaceForAction(tank, worst);
+        return true;
+    }
+
+    /// A gather leg's creature within the puller's taunt range (less this) and in its sight is drawn from where the puller
+    /// stands: the creature walks to the puller, which does not walk into it.
+    constexpr float DRAW_SLACK_YD = 2.0f;
+    /// While a drawn creature attacks the puller and its health is under this, the puller does not stand farther than
+    /// `LEASH_YD` from the members' wait point (the healer's reach less the members' wait radius): it walks back.
+    constexpr float LEASH_HP_PCT = 80.0f;
+    constexpr float LEASH_YD = 32.0f;
+    constexpr float LEASH_BACK_YD = 24.0f;
+
+    /// The members' wait point of the gather in progress.
+    Position GatherWait(Run const& run)
+    {
+        return run.Chain.ChainTrail.empty() ? Position(run.Chain.ChainStopX, run.Chain.ChainStopY, run.Chain.ChainStopZ) : run.Chain.ChainWait;
+    }
+
+    /// The puller draws the leg's creature with its taunt from where it stands: ready, within range and in sight.
+    bool RangedDraw(Player* tank, Run& run, Creature* target)
+    {
+        uint32 const taunt = sBotRotationMgr->ResolveDerivedSpellId(tank, BotRotationDsl::DerivedSpell::Taunt);
+        SpellInfo const* const info = taunt ? sSpellMgr->GetSpellInfo(taunt, tank->GetMap()->GetDifficultyID()) : nullptr;
+        if (!info || !tank->GetSpellHistory()->IsReady(info) || tank->IsNonMeleeSpellCast(false)
+            || !tank->IsWithinDistInMap(target, std::max(0.0f, info->GetMaxRange(false, tank) - DRAW_SLACK_YD))
+            || !tank->IsWithinLOSInMap(target))
+            return false;
+        float const yd = tank->GetExactDist(target);
+        if (tank->isMoving() && BotAI::MayMoveBot(tank, MoveOwner::Run, "pull_draw"))
+        {
+            tank->GetMotionMaster()->MoveIdle();
+            tank->StopMoving();
+        }
+        if (tank->IsMounted() || tank->HasAuraType(SPELL_AURA_MOUNTED))
+            BotTravelMgr::Dismount(tank);
+        BotAI::FaceForAction(tank, target);
+        bool const cast = tank->CastSpell(target, taunt, CastSpellExtraArgs()) == SPELL_CAST_OK;
+        if (cast && tank->GetVictim() != target)
+            tank->Attack(target, true);
+        RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", cast ? "draw" : "draw_failed").UInt("chain", run.Chain.ChainId)
+            .UInt("entry", target->GetEntry()).Str("name", target->GetName()).UInt("spawn_id", uint32(target->GetSpawnId()))
+            .UInt("leg", run.Pull.WalkLegIdx).UInt("spell", taunt).Real("distance", yd).Real("wait_yd", tank->GetExactDist2d(GatherWait(run)))
+            .Real("tank_hp_pct", tank->GetHealthPct()).Real("seconds", getMSTimeDiff(run.Chain.ChainStartMs, getMSTime()) / 1000.0).Emit();
+        return cast;
+    }
+
+    /// The puller under attack and hurt walks back within the healer's reach of the members' wait point before it walks on.
+    /// True while it walks back.
+    bool Leash(Player* tank, Run& run, bool movementOverridden)
+    {
+        Position const wait = GatherWait(run);
+        float const yd = tank->GetExactDist2d(wait);
+        bool const hurt = tank->GetHealthPct() < LEASH_HP_PCT && !tank->getAttackers().empty();
+        if (!run.Pull.WalkLeashing)
+        {
+            if (!hurt || yd <= LEASH_YD)
+                return false;
+            run.Pull.WalkLeashing = true;
+            RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "leash").UInt("chain", run.Chain.ChainId)
+                .UInt("leg", run.Pull.WalkLegIdx).Real("wait_yd", yd).Real("tank_hp_pct", tank->GetHealthPct())
+                .UInt("attackers", uint32(tank->getAttackers().size())).Real("seconds", getMSTimeDiff(run.Chain.ChainStartMs, getMSTime()) / 1000.0).Emit();
+        }
+        else if (yd <= LEASH_BACK_YD || tank->getAttackers().empty())
+        {
+            run.Pull.WalkLeashing = false;
+            return false;
+        }
+        if (movementOverridden)
+            return true;
+        MotionMaster* const motion = tank->GetMotionMaster();
+        bool const pointing = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE && tank->isMoving();
+        if (!pointing && BotAI::MayMoveBot(tank, MoveOwner::Run, "pull_leash"))
+            motion->MovePoint(0, wait.GetPositionX(), wait.GetPositionY(), wait.GetPositionZ());
         return true;
     }
 }
@@ -663,6 +737,10 @@ void BotPullApproachOrders::Advance(BotOrder::Board& board, Player* tank, Run& r
         CloseOrder(board, run, state, reason, now);
         if (!gather)
             return EndPlan(board, tank, run, now, done, OrderState::Landed, Reason::None, nullptr);
+        // The next leg's way was planned from this creature's spot; after a draw from range the puller stands elsewhere,
+        // so the way is checked (and planned again when blocked) from where it stands.
+        if (leg.Drawn && run.Pull.WalkLegIdx + 1 < run.Pull.WalkLegs.size())
+            run.Pull.WalkLegs[run.Pull.WalkLegIdx + 1].Waypoints.clear();
         ++run.Pull.WalkLegIdx;
         run.Pull.WalkHoldSinceMs = 0;
         run.Pull.WalkCheckMs = 0;
@@ -920,6 +998,33 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
     Creature* const target = order->Target.IsEmpty() ? nullptr : ObjectAccessor::GetCreature(*tank, order->Target);
     if (!order->Target.IsEmpty() && (!target || !target->IsAlive()))
         return finish(true);
+
+    if (run.Pull.WalkGather && target && !order->Walk.Open)
+    {
+        if (Leash(tank, run, movementOverridden))
+        {
+            order->Walk.MovedIdx = UINT32_MAX;
+            return finish(true);
+        }
+        // The leg's creature is drawn from range when the puller sees it within its taunt's reach (on the way or at the
+        // leg's end); the leg ends when it joins the fight.
+        if (!movementOverridden && !target->IsInCombat() && RangedDraw(tank, run, target))
+        {
+            if (run.Pull.WalkLegIdx < run.Pull.WalkLegs.size())
+                run.Pull.WalkLegs[run.Pull.WalkLegIdx].Drawn = true;
+            if (!order->Walk.ArrivedMs)
+                order->Walk.ArrivedMs = now ? now : 1;
+            order->Walk.Next = uint32(order->Walk.Waypoints.size());
+            if (order->State != OrderState::Fired)
+            {
+                board.SetState(*order, OrderState::Fired, Reason::None, now);
+                changed = true;
+            }
+            return finish(true);
+        }
+        if (run.Pull.WalkLegIdx < run.Pull.WalkLegs.size() && run.Pull.WalkLegs[run.Pull.WalkLegIdx].Drawn && target->IsInCombat())
+            return finish(true);   // drawn: the leg ends on the controller's next step
+    }
 
     // The waypoints first: no attack on the way (the rotation's opener would draw the creature across the walk).
     while (order->Walk.Next < order->Walk.Waypoints.size()

@@ -726,6 +726,7 @@ private:
                 uint64 Spawn = 0;
                 std::vector<BotPullApproach::WalkPoint> Waypoints;
                 bool Replanned = false;     // the leg's way was planned again from where the puller stood
+                bool Drawn = false;         // the leg's creature was drawn from range (the puller's taunt)
             };
             WalkPlanState Walk = WalkPlanState::None;
             uint32 WalkAskedMs = 0;
@@ -742,6 +743,7 @@ private:
             uint32 WalkSecureSpentMs = 0;   // the gather's time spent working drawn creatures
             uint32 WalkSecureLeg = 0;       // the leg (index + 1) `WalkSecureLegSpentMs` belongs to
             uint32 WalkSecureLegSpentMs = 0;
+            bool WalkLeashing = false;      // the puller walks back within the healer's reach of the members' wait point
             /// Creatures seen fighting the party during the current pull that are not in `Pack` (one
             /// `Group.pull.add` row each).
             std::set<ObjectGuid> AddsSeen;   // bot-state: owner Run
