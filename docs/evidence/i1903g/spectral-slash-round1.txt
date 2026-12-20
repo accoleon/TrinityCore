@@ -1,0 +1,34 @@
+i1 +101.0s Saedragliaxd  echo 158 by Saedragliaxd  dist   4.6 | -1.0 encounter.move /; -1.0 encounter.stand /; -1.6 avoid.hazard reach_seen/
+i1 +101.0s Tuflashord    echo 156 by Tuflashord    dist   4.2 | -1.0 encounter.move /; -1.0 encounter.stand /; -1.1 avoid.hazard clear/
+i1 +101.5s Saedragliaxd  echo 146 by Tretrarreisd  dist   5.7 | -1.4 encounter.move /; -1.4 encounter.stand /; -2.1 avoid.hazard reach_seen/
+i1 +102.5s Saedragliaxd  echo 151 by Saedragliaxd  dist   7.5 | -1.0 encounter.move /; -2.5 encounter.move /; -2.5 encounter.stand /
+i1 + 11.0s Tretrarreisd  echo 13F by Tretrarreisd  dist   5.5 | -1.0 encounter.move_ability /; -1.0 encounter.move /; -1.0 encounter.stand /
+i1 +117.6s Tuflashord    echo 151 by Saedragliaxd  dist   7.4 | -0.3 avoid.hazard reach_seen/; -0.4 avoid.hazard reach_seen/; -0.7 avoid.hazard reach_seen/
+i1 +126.0s Tuflashord    echo 151 by Saedragliaxd  dist   7.3 | -0.1 avoid.hazard reach_seen/; -0.1 avoid.hazard reach_seen/; -0.4 avoid.hazard block/
+i1 +139.4s Kukokarnd     echo 157 by Kukokarnd     dist   3.0 | -0.1 avoid.hazard reach_seen/; -0.4 avoid.hazard ground/ring; -0.4 avoid.hazard reach_seen/
+i1 + 77.5s Kukokarnd     echo 151 by Saedragliaxd  dist   6.1 | -1.0 encounter.move /; -2.5 encounter.move /; -2.5 encounter.stand /
+i2 +100.5s Tuflashore    echo 141 by Kukokarne     dist   6.0 | -0.5 encounter.move /; -0.5 encounter.stand /; -0.6 avoid.hazard ground/ring
+i2 +104.0s Kukokarne     echo 14E by Tretrarreise  dist   7.0 | -1.0 encounter.move /; -2.5 encounter.move /
+i2 +116.0s Kukokarne     echo 14E by Tretrarreise  dist   5.3 | -0.2 avoid.hazard reach_seen/; -0.3 avoid.hazard reach_seen/; -0.4 avoid.hazard reach_seen/
+i2 +124.3s Kukokarne     echo 14E by Tretrarreise  dist   6.8 | +0.0 avoid.hazard block/; -0.8 avoid.hazard block_wait/; -0.8 avoid.hazard block_end/
+i2 + 76.0s Tretrarreise  echo 14E by Tretrarreise  dist   7.0 | -1.0 encounter.move /; -1.0 encounter.stand /; -1.5 avoid.hazard reach_seen/
+i2 + 88.0s Kukokarne     echo 14E by Tretrarreise  dist   4.6 | -0.0 avoid.hazard ground/ring; -0.0 avoid.hazard reach_seen/; -0.0 avoid.hazard reach_seen/
+i3 +101.0s Kukokarnf     echo 159 by Kukokarnf     dist   1.5 | -1.0 encounter.move /; -1.0 encounter.stand /; -1.2 avoid.hazard ground/ring
+i3 +101.0s Saedragliaxf  echo 15A by Saedragliaxf  dist   3.5 | -1.0 encounter.move /; -1.0 encounter.stand /; -1.2 avoid.hazard ground/ring
+i3 +101.0s Tretrarreisf  echo 158 by Tretrarreisf  dist   4.1 | -1.0 encounter.move /; -1.0 encounter.stand /; -2.0 avoid.hazard ground/straight
+i3 + 11.0s Tretrarreisf  echo 13F by Tretrarreisf  dist   7.8 | -1.0 encounter.move_ability /; -1.0 encounter.move /; -1.0 encounter.stand /
+i3 +117.4s Saedragliaxf  echo 141 by Kukokarnf     dist   5.8 | -0.0 avoid.hazard clear/; -0.2 avoid.hazard block_plan/; -0.4 avoid.hazard ground/ring
+i3 +117.5s Kukokarnf     echo 15A by Saedragliaxf  dist   7.2 | -0.4 avoid.hazard reach_seen/; -0.6 avoid.hazard ground/ring; -0.9 avoid.hazard clear/
+i3 + 12.0s Saedragliaxf  echo 141 by Kukokarnf     dist   5.6 | -0.5 encounter.move /; -2.0 encounter.move /; -2.0 encounter.stand /
+i3 + 24.0s Tuflashorf    echo 141 by Kukokarnf     dist   3.8 | -0.0 avoid.hazard reach_seen/; -0.2 avoid.hazard ground/ring; -0.2 avoid.hazard reach_seen/
+i3 + 36.5s Tretrarreisf  echo 14A by Kukokarnf     dist   6.9 | +0.0 encounter.move /; -1.5 encounter.move /; -1.5 encounter.stand /
+i3 + 52.0s Tuflashorf    echo 14A by Kukokarnf     dist   6.4 | -0.2 avoid.hazard ground/ring; -1.8 encounter.walk /; -2.7 avoid.hazard clear/
+i3 + 52.1s Tuflashorf    echo 141 by Kukokarnf     dist   7.1 | -0.3 avoid.hazard ground/ring; -1.9 encounter.walk /; -2.8 avoid.hazard clear/
+i3 + 64.6s Tuflashorf    echo 14A by Kukokarnf     dist   6.4 | -0.3 avoid.hazard ground/ring; -2.7 avoid.hazard clear/; -2.8 avoid.hazard ground/ring
+i3 + 64.8s Tuflashorf    echo 141 by Kukokarnf     dist   6.2 | -0.2 avoid.hazard reach_seen/; -0.5 avoid.hazard ground/ring; -2.9 avoid.hazard clear/
+i3 + 74.2s Tuflashorf    echo 149 by Tretrarreisf  dist   7.5 | -0.2 avoid.hazard ground/ring; -0.3 avoid.hazard reach_seen/; -0.3 avoid.hazard reach_seen/
+i3 + 74.3s Kukokarnf     echo 14B by Saedragliaxf  dist   6.9 | -0.3 avoid.hazard ground/ring; -0.3 avoid.hazard reach_seen/; -0.3 avoid.hazard reach_seen/
+i3 + 92.9s Tretrarreisf  echo 141 by Kukokarnf     dist   7.1 | -0.2 avoid.hazard ground/ring; -2.0 encounter.walk /; -3.2 avoid.hazard clear/
+i3 + 93.2s Tretrarreisf  echo 14A by Kukokarnf     dist   7.4 | -0.5 avoid.hazard ground/ring; -2.3 encounter.walk /; -3.4 avoid.hazard clear/
+i3 + 99.6s Kukokarnf     echo 152 by Tuflashorf    dist   5.8 | -0.6 avoid.hazard ground/ring; -0.6 avoid.hazard reach_seen/; -0.6 avoid.hazard reach_seen/
+i3 + 99.8s Kukokarnf     echo 149 by Tretrarreisf  dist   6.4 | -0.0 avoid.hazard ground/ring; -0.8 avoid.hazard ground/ring; -0.8 avoid.hazard reach_seen/

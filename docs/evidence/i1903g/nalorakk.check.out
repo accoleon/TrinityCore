@@ -1,0 +1,8 @@
+PASS  3  log  3 >= 3  Nalorakk: Mythic cycle \(difficulty 23\)
+PASS  4  log  3 >= 3  Nalorakk defeated at
+PASS  5  log  13 >= 6  Overwhelming Onslaught 1297792 on Zul'jarra result 0
+FAIL  6  log  6 == 0  Defensive Stance up: behind the barrier: none
+PASS  7  log  0 == 0  Forceful Slam 1297797 at \(.*\) hits 0
+FAIL  8  log  34 <= 6  Spectral Slash 1255577 on
+PASS  9  log  62 >= 15  Bot cover: \w+ takes slot
+check: 5 passed, 2 failed
