@@ -25,6 +25,9 @@ when in_combat and knows(322507) and self_deadly and not has_aura(322507) and re
 # 4. Defensives: Fortifying Brew 115203; Celestial Infusion 1241059 / Celestial Brew 322507. Expel Harm
 #    322101 sits below Keg Smash (section 9).
 when in_combat and knows(115203) and self_hp_pct <= 35 and ready(115203) -> cast 115203
+# Master of Harmony (Aspect of Harmony 450508): Celestial Infusion on cooldown in combat - it starts the vitality draw
+# 450711 and grants the Potential Energy charges Harmonic Surge spends (the reference keeps 450711 up a quarter of the fight).
+when in_combat and knows(1241059) and has_aura(450508) and attackers >= 1 and ready(1241059) -> cast 1241059
 when in_combat and knows(1241059) and attackers >= 1 and self_hp_pct <= 70 and ready(1241059) -> cast 1241059
 when in_combat and knows(322507) and attackers >= 1 and self_hp_pct <= 70 and ready(322507) -> cast 322507
 
