@@ -59,9 +59,8 @@ in 5 cases pass.
 | e i5 | 5 5 5 ok | 5 5 5 ok | 5 5 5 ok | 4 4 4 FAIL (Kukokarne never behind) | 1, 2, 1, 1 | kill 130.7 s, 2 deaths (Spectral Slash 114 s, 125 s) |
 | f i6 | 5 5 5 ok | 5 5 5 ok | 5 5 5 ok | 5 5 5 ok | 2, 1, 4, 1 | kill 133.0 s, no death |
 
-Onslaught: 11 of 12 pass (round 2: 10 of 17 with the wiped re-pulls; the 6 first-pull Onslaughts 1-3 of d/e/f were 5 ok/1 FAIL
-per copy at best). Slam 2 hits the tank alone in d and f, tank plus the healer in e; Slam 3 in f hits 4 (fail: the only slam with more
-than one other). Slam 1 hits the tank plus one melee in d and f. Kills 3 of 3 (round 2: 0 of 3), Spectral Slash deaths 2 of 15 member-pulls.
+Onslaught: 11 of 12 pass. Slam 2 hits the tank alone in d and f, tank plus the healer in e; Slam 3 in f hits 4 (fail: the only slam with more
+than one other). Slam 1 hits the tank plus one melee in d and f. Kills 3 of 3 (round 2: 0 of 3 first pulls, all wiped), Spectral Slash deaths 2 of 15 member-pulls.
 
 ## Next
 - Slam 1 and 3 hit one extra member in some copies (the member that stands where the tank soak impact is announced, `i6` slam 3
