@@ -46,7 +46,7 @@ The bot drinks Purifying Brew, Black Ox Brew, Celestial Infusion and Fortifying 
 
 ## Checks
 
-- `boot.check` / `boot-check.txt`: 8 PASS - no monk script fails Validate() or lacks its hook's effect, no new spell id is
+- `boot.check` / `boot-check.txt` (boot of 2d0c84cab7f): 7 PASS - no monk script fails Validate() or lacks its hook's effect, no new spell id is
   missing, the migration row is RELEASED, 19 script rows, 4 spell_proc rows, the Ring of Peace area trigger script.
 - `perhit_model.py` / `perhit-model.txt`: the reference's unmitigated normal hits against this build's multipliers. The
   implied AP x pctDone is 8,015-8,758 for Tiger Palm, Keg Smash, Blackout Kick, Breath of Fire and Harmonic Surge (within

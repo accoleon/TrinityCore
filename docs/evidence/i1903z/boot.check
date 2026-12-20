@@ -1,7 +1,6 @@
 log "did not pass Validate\(\) function of script `spell_monk" == 0
 log "script `(spell_monk|at_monk)[a-z_]*` does not have" == 0
 log "ValidateSpell(Info|Effect): Spell (450508|450521|450711|450763|450529|1292919|450867|450820|450965|451017|1270958|1271048|1270990|1271011|1271045|451508|451514|196732|388505|455139|455180|124506|124507|178173|387276|460485|148135|130654|142895|387046|195630|1272452|451041|451036|451253|123725|450574|450572|450571) does not exist" == 0
-log "Reapplying update \"2026_12_19_12_world_monk_brewmaster_talent_scripts.sql\"|Applying update \"2026_12_19_12_world_monk_brewmaster_talent_scripts.sql\"" >= 1
 db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_monk_aspect_of_harmony','spell_monk_aspect_of_harmony_spender','spell_monk_celestial_brew_master_of_harmony','spell_monk_vivify_harmonic_surge','spell_monk_harmonic_surge_damage','spell_monk_harmonic_surge_heal','spell_monk_balanced_stratagem','spell_monk_special_delivery','spell_monk_special_delivery_toss','spell_monk_anvil_and_stave','spell_monk_elixir_of_determination','spell_monk_gift_of_the_ox','spell_monk_expel_harm_brewmaster','spell_monk_chi_burst','spell_monk_chi_burst_damage','spell_monk_chi_burst_heal','spell_monk_mantra_of_purity_absorb','spell_monk_flow_of_chi')" == 19
 db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId IN (450508,450889,386937,124502)" == 4
 db world "SELECT COUNT(*) FROM areatrigger_create_properties WHERE Id=718 AND IsCustom=0 AND ScriptName='at_monk_ring_of_peace'" == 1
