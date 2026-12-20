@@ -903,6 +903,7 @@ private:
             uint32 GateUses = 0;
             int32 GateLastWs = 0;       // the gate's world state at its last rise: a rise is progress for the stall clock
             std::map<ObjectGuid, uint32> GateHeldWalkMs; // bot-state: owner Run - a held use: when each member was last sent walking to the spawn
+            std::map<ObjectGuid, uint32> GateHeldUsers; // bot-state: owner Run - a held use: the member that started it and its click spell
             bool GateHeld = false;
         };
         GateState Gates;

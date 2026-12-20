@@ -232,6 +232,10 @@ bool BotDungeonMgr::PartyGathered(Player* bot, Run& run, std::string& outWorstNa
             if (auto const stranded = run.Gather.RegroupStranded.find(member->GetGUID());
                 stranded != run.Gather.RegroupStranded.end() && stranded->second.Stranded)
                 continue;
+            // A member channelling a gate's held use is rooted by it: the walk goes on and it catches up after.
+            if (auto const held = run.Gates.GateHeldUsers.find(member->GetGUID());
+                held != run.Gates.GateHeldUsers.end() && member->HasAura(held->second))
+                continue;
         }
 
         // A member on the floor is *waited for*: the party does not open the next pack while one of

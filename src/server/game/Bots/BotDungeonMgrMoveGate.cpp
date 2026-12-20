@@ -278,6 +278,7 @@ bool BotDungeonMgr::GateAct(Player* bot, Run& run, GateTarget const& gate, uint3
     // A held use roots its user for the channel: the puller leaves it to another member and goes on to the next spawn
     // (a party gathers in parallel: one member fishes while the rest move on), and takes it only when nobody else can.
     Player* pullerUser = nullptr;
+    bool otherWalking = false;
     for (GroupReference const& reference : group->GetMembers())
     {
         Player* const member = reference.GetSource();
@@ -293,7 +294,11 @@ bool BotDungeonMgr::GateAct(Player* bot, Run& run, GateTarget const& gate, uint3
         {
             auto const walked = run.Gates.GateHeldWalkMs.find(member->GetGUID());
             if (walked != run.Gates.GateHeldWalkMs.end() && getMSTimeDiff(walked->second, now) < BOT_DUNGEON_GATE_HELD_WALK_MS)
+            {
+                if (member->GetGUID() != run.Tank)
+                    otherWalking = true;
                 continue;
+            }
         }
         if (heldSpell && member->GetGUID() == run.Tank)
         {
@@ -307,7 +312,8 @@ bool BotDungeonMgr::GateAct(Player* bot, Run& run, GateTarget const& gate, uint3
             best = d;
         }
     }
-    if (!user)
+    // A member already walking to the spawn takes it on arrival: the puller does not take it meanwhile.
+    if (!user && !otherWalking)
         user = pullerUser;
     if (!user)
         return true;
@@ -366,6 +372,8 @@ bool BotDungeonMgr::GateAct(Player* bot, Run& run, GateTarget const& gate, uint3
     else if (outcome == BotTravelMgr::HopOutcome::Executed)
     {
         ++run.Gates.GateUses;
+        if (heldSpell)
+            run.Gates.GateHeldUsers[user->GetGUID()] = heldSpell;
         // A held use stays the gate's spawn: the next member starts its own channel on the next try.
         if (!heldSpell)
         {

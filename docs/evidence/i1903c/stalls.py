@@ -3,7 +3,8 @@ D=sys.argv[1]; MIN=float(sys.argv[2]) if len(sys.argv)>2 else 8
 db=sqlite3.connect(f'file:{D}?mode=ro',uri=True)
 # parties: group -> member guids, start/end
 parties=collections.defaultdict(set); start={}; end={}
-for t,g,p in db.execute("select t,guid,payload from event where subsystem='Group' and feature='run' and type in ('enter','end','leave')"):
+ended=set()
+for t,g,p,ty in db.execute("select t,guid,payload,type from event where subsystem='Group' and feature='run' and type in ('enter','end','leave')"):
     try: d=json.loads(p)
     except: continue
     grp=d.get('group'); 
@@ -11,10 +12,14 @@ for t,g,p in db.execute("select t,guid,payload from event where subsystem='Group
     if d.get('what')=='member': parties[grp].add(g)
     if d.get('what')=='start': start.setdefault(grp,t)
     end[grp]=max(end.get(grp,0),t)
+    if ty!='enter': ended.add(grp)
 names=dict(db.execute("select guid,name from bot"))
 COMBAT=('damage.done','heal.done','damage.taken','damage.white')
 for grp,mem in parties.items():
     s=start.get(grp); e=end.get(grp)
+    # a run still in progress (stopped at a boss) has no end row: its members' last event ends it
+    last_t=db.execute(f"select max(t) from event where guid in ({','.join(map(str,mem))})").fetchone()[0]
+    if last_t and grp not in ended: e=last_t
     q=f"select t,guid,subsystem,feature,type,x,y,payload from event where guid in ({','.join(map(str,mem))}) and t>=? and t<=? order by t"
     rows=db.execute(q,(s,e)).fetchall()
     act=set(); last={}
