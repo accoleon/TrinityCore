@@ -179,6 +179,21 @@ bool BotDungeonMgr::ChainPullFocus(Player* bot)
     return (run.Chain.ChainGathering || run.Chain.ChainFighting) && run.Tank != bot->GetGUID() && !run.Wipe && !run.Ending && !run.Pack.empty();
 }
 
+bool BotDungeonMgr::CarryHoldsDamage(Player* bot, Unit* creature)
+{
+    if (!bot || !creature || !bot->GetMap() || !bot->GetMap()->IsDungeon())
+        return false;
+    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+    if (!entry || entry->MapId != bot->GetMapId())
+        return false;
+    Run const& run = *entry;
+    if (!run.Chain.ChainGathering || run.Pull.WalkCarryBoss.IsEmpty() || run.Wipe || run.Ending
+        || !run.PullRoute.Carried.count(creature->GetGUID()) || creature->GetVictim() == bot)
+        return false;
+    Creature const* const boss = ObjectAccessor::GetCreature(*bot, run.Pull.WalkCarryBoss);
+    return boss && creature->GetExactDist2d(boss) > BOT_DUNGEON_CARRY_HOLD_YD;
+}
+
 bool BotDungeonMgr::ChainGatherOwnsMovement(Player* bot)
 {
     if (!bot || !bot->IsInWorld() || !bot->IsAlive() || !bot->GetMap() || !bot->GetMap()->IsDungeon())
@@ -189,7 +204,8 @@ bool BotDungeonMgr::ChainGatherOwnsMovement(Player* bot)
         return false;
     Run& run = *entry;
     if (!run.Chain.ChainGathering || run.Tank == bot->GetGUID() || run.Wipe || run.Ending || run.Pack.empty()
-        || getMSTimeDiff(run.Chain.ChainStartMs, getMSTime()) > BOT_DUNGEON_CHAIN_GATHER_MS + 5000)
+        || getMSTimeDiff(run.Chain.ChainStartMs, getMSTime())
+            > (run.Pull.WalkCarryBoss.IsEmpty() ? BOT_DUNGEON_CHAIN_GATHER_MS : BOT_DUNGEON_CARRY_GATHER_MS) + 5000)
         return false;
 
     MotionMaster* const motion = bot->GetMotionMaster();

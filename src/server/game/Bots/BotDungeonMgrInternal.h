@@ -126,6 +126,11 @@ namespace BotDungeonDetail
     constexpr uint32 BOT_DUNGEON_CHAIN_GATHER_MS = 45000;
     constexpr uint32 BOT_DUNGEON_CHAIN_TARGET_MS = 10000;
     constexpr float BOT_DUNGEON_CHAIN_TANK_HP_PCT = 45.0f;
+    /// A carry gather (`route ... into BOSS`, `BotPullApproachOrders`): its bound (the draws and the walk to the boss), and
+    /// how near the boss a carried creature comes before the damage dealers hit it (the Mythic+ logs: the carried pack takes
+    /// no damage on the walk, the first hits land 2-8 s before the boss pull).
+    constexpr uint32 BOT_DUNGEON_CARRY_GATHER_MS = 90000;
+    constexpr float BOT_DUNGEON_CARRY_HOLD_YD = 30.0f;
     /// An instance-entry questgiver farther than this from a member is out of its reach (the member skips the quest).
     constexpr float BOT_DUNGEON_ENTRY_QUEST_RADIUS = 60.0f;
     /// How often a *held* run re-states why it is held (waiting for the party,

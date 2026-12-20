@@ -1,0 +1,4 @@
+log "encounter [0-9]+ .The Hoardmonger. .* closed kill" >= 3
+log "The Hoardmonger .* leaps to the (Bone|Meat|Mushroom) Pile" >= 9
+log "The Hoardmonger .* event Slam spell 123(4021|5129) result 0" >= 3
+log "Mythic\+: .* died in keystone 586 \+(2|5|15) " == 0

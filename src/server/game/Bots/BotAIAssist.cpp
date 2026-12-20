@@ -1374,6 +1374,12 @@ void BotAI::UpdateChainGatherAssist()
         StopAssistAttack();
         return;
     }
+    // A carried pack is dragged to its boss unhurt: the members hit it once it nears the boss.
+    if (sBotDungeonMgr->CarryHoldsDamage(me, target))
+    {
+        StopAssistAttack();
+        return;
+    }
 
     if (me->GetVictim() != target)
     {

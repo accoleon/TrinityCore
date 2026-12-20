@@ -329,6 +329,9 @@ public:
     /// Whether \a creature, fighting \a bot's party during its chained gather, stands within the members' fight reach of
     /// the wait point (`BOT_DUNGEON_CHAIN_FIGHT_YD`): a melee member walks to it and fights it there.
     bool ChainFightReach(Player* bot, Unit* creature);
+    /// Whether \a bot holds its damage on \a creature: a creature a carry gather (`route ... into BOSS`) drags to its boss,
+    /// still farther than `BOT_DUNGEON_CARRY_HOLD_YD` from the boss and not attacking \a bot.
+    bool CarryHoldsDamage(Player* bot, Unit* creature);
     /// Whether \a bot, a member other than the tank, is in a chained pull (gathering or fighting it): its damage goes to
     /// the lowest-health creature fighting the party first (`BotAI::ChainFocusPick`).
     bool ChainPullFocus(Player* bot);

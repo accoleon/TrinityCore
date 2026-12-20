@@ -74,9 +74,8 @@ namespace
     constexpr float GUARD_MARGIN_YD = 5.0f;
     /// A closed record stays this long.
     constexpr uint32 KEEP_MS = 30000;
-    /// A carry gather (`route ... into BOSS`): its bound (the draws and the walk to the boss), the chain id its rows carry
-    /// (the boss entry with this bit) and how far in front of the boss's body the puller stops before it pulls the boss.
-    constexpr uint32 CARRY_GATHER_MS = 90000;
+    /// A carry gather (`route ... into BOSS`): the chain id its rows carry (the boss entry with this bit) and how far in front
+    /// of the boss's body the puller stops before it pulls the boss.
     constexpr uint32 CARRY_CHAIN_BIT = 0x80000000u;
     constexpr float CARRY_BOSS_FRONT_YD = 3.0f;
 
@@ -796,7 +795,7 @@ void BotPullApproachOrders::Advance(BotOrder::Board& board, Player* tank, Run& r
     {
         // The gather's bound or the puller's health stops the drawing: the creatures not drawn yet are left, and the
         // puller brings what it drew back to the members' wait point and stands there as after the last creature.
-        char const* const stop = getMSTimeDiff(run.Chain.ChainStartMs, now) >= (run.Pull.WalkCarryBoss.IsEmpty() ? BOT_DUNGEON_CHAIN_GATHER_MS : CARRY_GATHER_MS) ? "timeout"
+        char const* const stop = getMSTimeDiff(run.Chain.ChainStartMs, now) >= (run.Pull.WalkCarryBoss.IsEmpty() ? BOT_DUNGEON_CHAIN_GATHER_MS : BOT_DUNGEON_CARRY_GATHER_MS) ? "timeout"
             : tank->GetHealthPct() < BOT_DUNGEON_CHAIN_TANK_HP_PCT ? "tank_health" : nullptr;
         if (stop && !run.Pull.WalkRegroup && run.Pull.WalkLegIdx < run.Pull.WalkLegs.size())
         {
