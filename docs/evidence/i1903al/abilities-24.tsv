@@ -1,0 +1,58 @@
+runs 30, keys [24]
+id	name	spell	casts	units	units seen	runs	keys	first s med (p10-p90)	repeat s med (p10-p90)	hp at 1st	ours
+241869	Avatar of Determination	1240280	164	57	57	30	24-24	12.1 (6.9-15.4)	29.2 (28.8-33.9)	-	SmartAI e0 3500-15000/28000-33500
+241869	Avatar of Determination	1241463	246	57	57	30	24-24	6.4 (1.2-10.7)	19.4 (17.0-24.3)	-	SmartAI e0 0-10500/16500-24000
+245145	Bonded Beasttamer	1246847	3505	100	100	30	24-24	0.0 (0.0-0.0)	2.4 (2.4-3.6)	-	SmartAI e0 0-0/2000-3500
+245145	Bonded Beasttamer	1246860	386	100	100	30	24-24	7.7 (4.8-30.1)	26.4 (25.5-27.9)	98.6	SmartAI e0 0-30000/24000-27500
+245145	Bonded Beasttamer	1266207	155	72	100	28	24-24	26.6 (12.1-41.6)	26.7 (21.8-70.4)	99.0	SmartAI e0 20000-33000/22000-31000
+241809	Curious Yearling	1238053	480	480	480	30	24-24	19.9 (11.5-37.0)	- (---)	0.3	SmartAI e6 0-0/0-0
+241814	Earthwhisper Tender	1241214	1534	203	203	30	24-24	0.0 (0.0-3.7)	7.3 (4.7-14.7)	-	SmartAI e0 0-3000/2500-9000
+241814	Earthwhisper Tender	1297696	476	201	203	30	24-24	13.1 (5.5-19.1)	29.1 (10.9-32.8)	-	SmartAI e0 0-19000/26500-35500
+244759	Fractured Shivercore	1234314	200	200	233	30	24-24	14.2 (7.6-35.6)	- (---)	0.4	no spawn
+244759	Fractured Shivercore	1235829	663	233	233	30	24-24	0.0 (0.0-0.0)	7.0 (5.1-8.5)	-	no spawn
+241872	Frigid Mauler	1309919	1009	238	238	30	24-24	6.1 (0.0-8.3)	25.5 (7.6-27.9)	-	SmartAI e0 0-8000/26500-30000
+241874	Frostfang	1241226	498	496	496	30	24-24	0.0 (0.0-0.0)	167.4 (167.4-167.4)	100.0	SmartAI e4 0-0/0-0
+241876	Glacial Revenant	1239860	327	82	82	30	24-24	6.0 (0.0-9.7)	20.2 (19.4-21.5)	97.5	SmartAI e0 0-9500/18000-21500
+241876	Glacial Revenant	1266178	82	82	82	30	24-24	74.2 (55.5-96.1)	- (---)	0.1	SmartAI e6 0-0/0-0
+245146	Grizzled Warbringer	1246957	288	90	90	30	24-24	3.6 (0.0-9.2)	23.1 (23.0-23.9)	-	SmartAI e0 0-9000/23000-23500
+245146	Grizzled Warbringer	1246986	261	77	90	30	24-24	10.4 (6.4-14.6)	23.1 (21.8-23.5)	-	SmartAI e0 6000-14500/18000-23500
+241816	Keen-Eyed Striker	1238440	625	176	176	30	24-24	4.8 (0.0-9.4)	21.9 (20.6-23.0)	97.7	SmartAI e0 0-9000/20000-23000
+245752	Keen-Eyed Striker	1239394	29	29	29	29	24-24	0.0 (0.0-0.0)	- (---)	100.0	SmartAI e4 0-0/0-0
+244889	Loa Speaker Nanea	1251027	30	30	30	30	24-24	100.0 (80.6-113.5)	- (---)	0.0	C++ npc_den_of_nalorakk_loa_speaker_nanea
+244889	Loa Speaker Nanea	1264753	30	30	30	30	24-24	100.4 (81.4-113.8)	- (---)	100.0	C++ npc_den_of_nalorakk_loa_speaker_nanea
+244889	Loa Speaker Nanea	1290205	403	30	30	30	24-24	0.0 (0.0-0.0)	7.3 (6.0-9.7)	-	C++ npc_den_of_nalorakk_loa_speaker_nanea
+244889	Loa Speaker Nanea	1296722	186	30	30	30	24-24	6.9 (6.2-7.2)	15.8 (15.7-16.2)	-	C++ npc_den_of_nalorakk_loa_speaker_nanea
+244889	Loa Speaker Nanea	1309925	98	30	30	30	24-24	13.3 (12.2-14.9)	31.6 (30.3-33.2)	-	C++ npc_den_of_nalorakk_loa_speaker_nanea
+248666	Magma Totem	1246821	372	341	341	30	24-24	0.0 (0.0-0.0)	31.5 (4.9-108.5)	100.0	no spawn
+246404	Nalorakk	1242860	243	30	30	30	24-24	2.6 (0.0-3.6)	25.0 (23.5-41.5)	-	C++ boss_nalorakk_loa_of_war
+246404	Nalorakk	1243002	100	30	30	30	24-24	52.6 (50.1-53.6)	65.0 (65.0-65.1)	75.5	C++ boss_nalorakk_loa_of_war
+246404	Nalorakk	1243011	101	30	30	30	24-24	51.6 (49.0-52.5)	65.0 (65.0-65.0)	76.1	C++ boss_nalorakk_loa_of_war
+246404	Nalorakk	1243273	101	30	30	30	24-24	51.6 (49.1-52.5)	65.0 (65.0-65.1)	76.1	C++ boss_nalorakk_loa_of_war
+246404	Nalorakk	1243569	235	30	30	30	24-24	10.6 (8.0-11.6)	25.0 (25.0-40.0)	94.8	C++ boss_nalorakk_loa_of_war
+246404	Nalorakk	1297792	235	30	30	30	24-24	10.6 (8.0-11.6)	25.0 (25.0-40.0)	-	C++ boss_nalorakk_loa_of_war
+246404	Nalorakk	1297797	224	30	30	30	24-24	20.6 (18.0-21.6)	25.0 (25.0-40.0)	-	C++ boss_nalorakk_loa_of_war
+245143	Ruthless Totemcaller	1246820	372	94	94	30	24-24	6.4 (2.4-9.2)	15.8 (15.8-16.2)	95.8	SmartAI e0 0-9000/15000-16000
+244100	Sentinel of Winter	1235548	122	30	30	30	24-24	4.9 (3.7-6.1)	63.1 (62.0-63.2)	-	C++ boss_sentinel_of_winter
+244100	Sentinel of Winter	1235623	121	30	30	30	24-24	10.9 (9.8-12.1)	63.1 (62.4-63.2)	-	C++ boss_sentinel_of_winter
+244100	Sentinel of Winter	1235656	108	30	30	30	24-24	48.4 (47.3-49.4)	63.1 (62.3-63.2)	-	C++ boss_sentinel_of_winter
+244100	Sentinel of Winter	1235783	119	30	30	30	24-24	23.0 (21.9-23.9)	63.1 (62.4-63.2)	-	C++ boss_sentinel_of_winter
+244100	Sentinel of Winter	1236289	84	19	30	19	24-24	33.5 (18.2-95.0)	7.9 (0.6-64.7)	78.6	C++ boss_sentinel_of_winter
+244100	Sentinel of Winter	1297749	56	22	30	22	24-24	58.2 (52.3-180.8)	2.3 (0.5-68.0)	66.9	C++ boss_sentinel_of_winter
+251189	Snow Orb Stalker	1253083	30	30	30	30	24-24	0.0 (0.0-0.0)	- (---)	100.0	NONE
+245855	Spirit of Hunger	1238687	108	48	48	30	24-24	6.8 (5.6-7.3)	26.7 (25.5-27.9)	-	SmartAI e0 4000-7000/25500-27500
+245855	Spirit of Hunger	1238760	127	48	48	30	24-24	3.0 (1.4-3.6)	25.5 (24.2-26.7)	-	SmartAI e0 500-3500/23500-26500
+245567	Starvation Effigy	1238801	204	117	117	30	24-24	0.0 (0.0-0.0)	6.1 (6.0-6.9)	-	no spawn
+245139	Stormbound Mystic	1246687	699	89	89	30	24-24	0.0 (0.0-6.5)	7.3 (4.9-15.8)	-	SmartAI e0 0-6000/3000-14000
+245139	Stormbound Mystic	1297778	264	89	89	30	24-24	9.2 (0.0-24.0)	26.4 (4.9-29.2)	-	SmartAI e0 0-23500/24000-29000
+241911	Terra Rumbler	1296518	463	60	60	30	24-24	6.1 (1.6-9.7)	18.2 (18.2-23.1)	97.0	SmartAI e0 0-9500/18000-23000
+241812	The Hoardmonger	1234021	11	11	30	11	24-24	15.4 (15.4-16.6)	- (---)	-	C++ boss_the_hoardmonger
+241812	The Hoardmonger	1234233	182	30	30	30	24-24	29.2 (29.1-30.7)	40.1 (40.0-40.9)	84.6	C++ boss_the_hoardmonger
+241812	The Hoardmonger	1234681	62	30	30	30	24-24	4.9 (4.3-6.4)	40.1 (40.0-40.9)	-	C++ boss_the_hoardmonger
+241812	The Hoardmonger	1235072	30	30	30	30	24-24	81.4 (68.1-83.9)	- (---)	-	C++ boss_the_hoardmonger
+241812	The Hoardmonger	1235075	30	30	30	30	24-24	16.4 (15.5-22.0)	- (---)	-	C++ boss_the_hoardmonger
+241812	The Hoardmonger	1235076	30	30	30	30	24-24	144.6 (142.1-161.7)	- (---)	-	C++ boss_the_hoardmonger
+241812	The Hoardmonger	1235125	135	30	30	30	24-24	86.9 (86.1-90.5)	40.1 (38.8-41.2)	-	C++ boss_the_hoardmonger
+241812	The Hoardmonger	1235129	174	30	30	30	24-24	20.7 (19.8-57.4)	40.1 (37.6-41.3)	-	C++ boss_the_hoardmonger
+241812	The Hoardmonger	1235405	632	30	30	30	24-24	60.1 (32.4-126.1)	1.5 (0.2-32.0)	75.1	C++ boss_the_hoardmonger
+250478	The Winter Squall	1309947	30	30	30	30	24-24	0.0 (0.0-0.0)	- (---)	-	SmartAI e4 0-0/0-0
+241813	Thornclaw Gatherer	1297701	3773	478	480	30	24-24	11.4 (5.2-42.9)	0.9 (0.0-18.2)	89.6	NONE

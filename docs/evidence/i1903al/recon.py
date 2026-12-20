@@ -12,6 +12,7 @@ Raw responses stay in the Warcraft Logs cache ($RUNTIME_ROOT/cache/warcraftlogs)
 import json
 import os
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path("/home/accoleon/wowmidnight")
@@ -56,13 +57,14 @@ def runs():
     return [(k, c, int(f)) for k, c, f in out]
 
 
-def events(w, code, fight, data_type, hostility, resources=False, extra=""):
+def events(w, code, fight, data_type, hostility, resources=False, extra="", end=None):
+    """A later page needs an endTime beside its startTime on a DamageTaken query (else it returns nothing): `end`."""
     out, start = [], None
     while True:
         q = ("{ reportData { report(code: \"%s\") { events(fightIDs: [%s], dataType: %s, hostilityType: %s%s%s%s, "
              "limit: 10000) { nextPageTimestamp data } } } }"
              % (code, fight, data_type, hostility, ", includeResources: true" if resources else "", extra,
-                ", startTime: %s" % start if start is not None else ""))
+                ", startTime: %s" % start + (", endTime: %d" % end if end else "") if start is not None else ""))
         ev = w.query(q)["reportData"]["report"]["events"]
         out += ev["data"]
         if not ev.get("nextPageTimestamp"):
@@ -79,13 +81,32 @@ def meta(w, code, fight):
 DEBUFF_FILTER = ', filterExpression: "type = \\"applydebuff\\""'
 
 
-def load(w, code, fight, debuffs):
-    rep = {"code": code, "fight": fight, "meta": meta(w, code, fight),
-           "casts": events(w, code, fight, "Casts", "Enemies", resources=True),
-           "damage": events(w, code, fight, "DamageDone", "Enemies"),
-           "interrupts": events(w, code, fight, "Interrupts", "Friendlies")}
-    if debuffs:
+ARMOR_FILTER = (', filterExpression: "ability.id = 1 and (target.name = \\"Frostfang\\" or target.name = \\"Nalorakk\\" '
+                'or target.name = \\"Thornclaw Gatherer\\")"')
+
+
+def armor(w, code, fight):
+    """Players' melee swings on three physical-armor targets: amount vs unmitigatedAmount per hit."""
+    return events(w, code, fight, "DamageTaken", "Enemies", extra=ARMOR_FILTER)
+
+
+def load(w, code, fight, debuffs, parts=("meta", "casts", "damage", "interrupts")):
+    rep = {"code": code, "fight": fight}
+    if "meta" in parts:
+        rep["meta"] = meta(w, code, fight)
+    if "debuffs" in parts or debuffs:
         rep["debuffs"] = events(w, code, fight, "Debuffs", "Enemies", resources=True, extra=DEBUFF_FILTER)
+    if "armor" in parts:
+        rep["armor"] = armor(w, code, fight)
+    if "hits" in parts:
+        f = meta(w, code, fight)["fights"][0]
+        rep["hits"] = events(w, code, fight, "DamageTaken", "Enemies", resources=True, end=f["endTime"])
+    if "casts" in parts:
+        rep["casts"] = events(w, code, fight, "Casts", "Enemies", resources=True)
+    if "damage" in parts:
+        rep["damage"] = events(w, code, fight, "DamageDone", "Enemies")
+    if "interrupts" in parts:
+        rep["interrupts"] = events(w, code, fight, "Interrupts", "Friendlies")
     return rep
 
 
@@ -128,6 +149,10 @@ def units(rep):
         u["casts"].append((e["timestamp"], e.get("abilityGameID"), e.get("type"), e.get("targetID"), hp))
     for e in rep.get("debuffs", []):
         u = unit(e.get("targetID"), e.get("targetInstance"))
+        if u:
+            seen(u, e["timestamp"])
+    for e in rep.get("hits", []):
+        u = unit(e.get("targetID"), e.get("targetInstance"))
         if not u:
             continue
         seen(u, e["timestamp"])
@@ -147,11 +172,26 @@ def units(rep):
     return out
 
 
+def armor_rows(rep):
+    """[(target gameID, amount, unmitigatedAmount, absorbed, hitType)] of the armor sample, or None when not fetched."""
+    if "armor" not in rep:
+        return None
+    actors = {a["id"]: a for a in rep["meta"]["masterData"]["actors"]}
+    out = []
+    for e in rep["armor"]:
+        a = actors.get(e.get("targetID"))
+        if e.get("type") != "damage" or not a or not e.get("unmitigatedAmount"):
+            continue
+        out.append([a["gameID"], e.get("amount", 0), e["unmitigatedAmount"], e.get("absorbed", 0), e.get("hitType")])
+    return out
+
+
 def main(argv):
     cmd = argv[0]
     live = "--live" in argv
     debuffs = "--debuffs" in argv
     only = [a.split("=", 1)[1] for a in argv if a.startswith("--only=")]
+    only_task = "--task" in argv
     w = wcllib.GuardedWcl(CACHE, offline=not live, reserve=60, wait="--wait" in argv,
                           log=lambda m: print(m, file=sys.stderr))
     if cmd == "fetch":
@@ -159,9 +199,21 @@ def main(argv):
             if only and code not in only:
                 continue
             try:
-                rep = load(w, code, fight, debuffs)
-                print("ok", k, code, fight, len(rep["casts"]), len(rep["damage"]), len(rep.get("debuffs", [])),
-                      flush=True)
+                parts = [a.split("=", 1)[1] for a in argv if a.startswith("--parts=")]
+                parts = parts[0].split(",") if parts else ("meta", "casts", "damage", "interrupts")
+                if only_task and k > 23 and code not in ("Rq8vjW6TXLaMwYPA", "g1yVTahJpmx7ndZk"):
+                    continue
+                for attempt in range(40):
+                    try:
+                        rep = load(w, code, fight, debuffs, parts)
+                        break
+                    except wcllib.WclError as ex:
+                        if "429" not in str(ex) or isinstance(ex, wcllib.BudgetExhausted):
+                            raise
+                        print("429; retry in 60 s", file=sys.stderr, flush=True)
+                        w.snap = None
+                        time.sleep(60)
+                print("ok", k, code, fight, {p: len(v) for p, v in rep.items() if isinstance(v, list)}, flush=True)
             except wcllib.WclError as ex:
                 print("miss", k, code, fight, str(ex)[:120], flush=True)
                 if isinstance(ex, wcllib.BudgetExhausted):
@@ -171,18 +223,22 @@ def main(argv):
     elif cmd == "dump":
         doc = []
         for k, code, fight in runs():
-            for want_debuffs in (True, False):
+            rep = {"code": code, "fight": fight}
+            for part in ("meta", "casts", "damage", "interrupts", "debuffs", "armor", "hits"):
                 try:
-                    rep = load(w, code, fight, want_debuffs)
-                    break
+                    rep.update(load(w, code, fight, False, (part,)))
                 except wcllib.WclError:
-                    rep = None
-            if rep is None:
+                    pass
+            if "meta" not in rep:
                 continue
+            for part in ("casts", "damage", "interrupts"):
+                rep.setdefault(part, [])
             f = rep["meta"]["fights"][0]
-            doc.append({"key": k, "code": code, "fight": fight, "debuffs": "debuffs" in rep,
-                        "duration": round((f["endTime"] - f["startTime"]) / 1000.0, 1), "units": units(rep)})
-            print(k, code, len(doc[-1]["units"]), "debuffs" if doc[-1]["debuffs"] else "", file=sys.stderr)
+            doc.append({"key": k, "code": code, "fight": fight, "debuffs": "debuffs" in rep, "hits": "hits" in rep,
+                        "duration": round((f["endTime"] - f["startTime"]) / 1000.0, 1), "units": units(rep),
+                        "armor": armor_rows(rep)})
+            print(k, code, len(doc[-1]["units"]), "debuffs" if doc[-1]["debuffs"] else "",
+                  len(doc[-1]["armor"]) if doc[-1]["armor"] is not None else "", file=sys.stderr)
         Path(argv[1]).write_text(json.dumps(doc))
 
 
