@@ -1740,6 +1740,27 @@ class spell_dru_ravage_dreadful_wound : public SpellScript
     GuidUnorderedSet _struck;
 };
 
+// 441591 - Ravage: EFFECT_2's arc "hits all other enemies in front of you"; the cone also holds the primary target, which
+// EFFECT_0 already strikes.
+class spell_dru_ravage_arc : public SpellScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 } });
+    }
+
+    void FilterTargets(std::list<WorldObject*>& targets) const
+    {
+        if (Unit const* primary = GetExplTargetUnit())
+            targets.remove(primary);
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_dru_ravage_arc::FilterTargets, EFFECT_2, TARGET_UNIT_CONE_CASTER_TO_DEST_ENEMY);
+    }
+};
+
 // 441829 - Aggravate Wounds (Druid of the Claw)
 // each cast of an attack with an Energy cost extends the caster's Dreadful Wounds 441812 by effect 1 milliseconds (the cat
 // value), up to effect 2 seconds past the wound's own duration
@@ -7397,6 +7418,7 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_ferocious_bite_secondary);
     RegisterSpellScript(spell_dru_rampant_ferocity);
     RegisterSpellScript(spell_dru_ravage_dreadful_wound);
+    RegisterSpellScript(spell_dru_ravage_arc);
     RegisterSpellScript(spell_dru_aggravate_wounds);
     RegisterSpellScript(spell_dru_twin_claw);
     RegisterSpellScript(spell_dru_predator_haste_damage);

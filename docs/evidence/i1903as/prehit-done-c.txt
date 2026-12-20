@@ -1,0 +1,87 @@
+
+Monk-Brewmaster
+  ability                      tick ref n   ref med | boss n  boss med ratio |  all n   all med ratio
+  Tiger Palm                           28   155,092 |     10    76,772  0.50 |     61   123,921  0.80
+  Overwhelming Force                   80    25,426 |     15    15,636  0.61 |    168    19,465  0.77
+  Coalescence                  dot    183     8,750 |     23    10,562  1.21 |    355     3,949  0.45
+  Touch of Death                        1 1,465,134 |      1   476,504  0.33 |      2   398,445  0.27
+  Aspect of Harmony            dot    112    14,331 |      7     1,981  0.14 |    112       853  0.06
+  Blackout Kick                        28    38,945 |      5    33,748  0.87 |     66    33,742  0.87
+  Keg Smash                            22    43,015 |      5    38,697  0.90 |    130    21,031  0.49
+  Harmonic Surge                       25    18,960 |      4    25,844  1.36 |     82    18,763  0.99
+  Empty Barrel                         10    57,463 |      4    53,878  0.94 |     47    55,355  0.96
+  Breath of Fire                       23    19,305 |      4    16,591  0.86 |     72    17,282  0.90
+  Purified Spirit              dot     12    25,550 |                        |
+  Word of Recall (OLD)                 33    12,113 |                        |
+  Special Delivery                     23    10,707 |      1     9,968  0.93 |     92    10,099  0.94
+  Aflame                              107     2,060 |      4     1,919  0.93 |    180     1,980  0.96
+  Rune of Unleashed Fire               22     6,322 |      3     7,919  1.25 |     56     8,019  1.27
+  Dragonfire Brew                      39     3,268 |      8     3,050  0.93 |    141     3,155  0.97
+
+Druid-Feral
+  ability                      tick ref n   ref med | boss n  boss med ratio |  all n   all med ratio
+  Ravage                               17   241,145 |      8    66,068  0.27 |     42    37,402  0.16
+  Ferocious Bite                       21   166,137 |      3    86,297  0.52 |     10    60,588  0.36
+  Word of Recall (OLD)                199    11,215 |                        |
+  Rip                          dot    110    19,660 |     20    24,156  1.23 |    227    16,813  0.86
+  Rake                         dot     81    17,143 |     13    21,255  1.24 |    135    13,620  0.79
+  Shred                                26    48,161 |     11    59,055  1.23 |     37    46,269  0.96
+  Unseen Slash                 dot     40    26,694 |     11    18,288  0.69 |     47    26,881  1.01
+  Dreadful Wound               dot     61    16,814 |      9    24,863  1.48 |     23    17,939  1.07
+  Tear                         dot     46    12,860 |      8    16,400  1.28 |    124    10,607  0.82
+  Twin Claw                            13    41,457 |      3    35,144  0.85 |     14    33,769  0.81
+  Frantic Frenzy               dot     11    31,243 |      4    11,150  0.36 |     75     5,719  0.18
+  Unseen Swipe                         12    29,756 |                        |     37    28,001  0.94
+  Unseen Slash                         25    10,455 |      7    10,840  1.04 |     38     9,666  0.92
+  Primal Wrath                          6    41,370 |                        |    124    32,043  0.77
+  Devour Morsel                        13    17,293 |      9    17,413  1.01 |     29    17,589  1.02
+  Rake                                  7    14,443 |      3    14,971  1.04 |     39    12,605  0.87
+
+Shaman-Restoration
+  ability                      tick ref n   ref med | boss n  boss med ratio |  all n   all med ratio
+  Acid Rain                            73    15,469 |      1    14,844  0.96 |     81    15,606  1.01
+  Lightning Bolt                        5    78,911 |                        |      2    67,240  0.85
+  Flame Shock                  dot     28     4,404 |     12     4,118  0.93 |     91     4,037  0.92
+  Void Eruption                         8     4,205 |      2     4,134  0.98 |     97     4,180  0.99
+  Flame Shock                           3     7,895 |      3     6,923  0.88 |     33     6,782  0.86
+  Rune of Unleashed Fire                2     5,825 |      2     7,302  1.25 |     28     7,418  1.27
+  Rune of Lingering            dot     16       364 |                        |
+  Word of Recall (OLD)                  3       352 |                        |
+
+Warrior-Arms
+  ability                      tick ref n   ref med | boss n  boss med ratio |  all n   all med ratio
+  Spell Reflection                      5   742,132 |                        |
+  Mortal Strike                        39    73,736 |     10    59,071  0.80 |     80    60,892  0.83
+  Slayer's Strike                      26    70,054 |      7    78,881  1.13 |     34    68,008  0.97
+  Word of Recall (OLD)                 68    25,988 |                        |
+  Bladestorm                           50    30,562 |     10    36,713  1.20 |    175    27,676  0.91
+  Perfected Guillotine                 12   131,873 |      2   110,871  0.84 |     35    67,461  0.51
+  Execute                              17    70,568 |      5    72,491  1.03 |     53    67,394  0.96
+  Reap the Storm                       20    62,902 |      3    72,450  1.15 |     55    62,464  0.99
+  Overpower                            16    79,694 |      3    60,550  0.76 |     21    61,897  0.78
+  Deep Wounds                  dot    130     8,571 |     21     2,275  0.27 |    119     1,987  0.23
+  Heroic Strike                         6   110,494 |      3    69,657  0.63 |     19    84,599  0.77
+  Cleave                               10    40,444 |      2    25,378  0.63 |     57    27,718  0.69
+  Rend                         dot     58     3,233 |     11     3,574  1.11 |     67     3,123  0.97
+  Venomfang                    dot     83     2,188 |     13     1,133  0.52 |    156     1,202  0.55
+  Slam                                  3    62,457 |      3    36,131  0.58 |      3    36,131  0.58
+  Rune of Unleashed Fire               26     5,918 |      5     6,794  1.15 |     56     6,794  1.15
+
+Rogue-Outlaw
+  ability                      tick ref n   ref med | boss n  boss med ratio |  all n   all med ratio
+  Between the Eyes                     28   123,646 |      4    95,726  0.77 |     32    65,267  0.53
+  Main Gauche                          92    28,309 |     22    19,763  0.70 |    154    20,574  0.73
+  Word of Recall (OLD)                285     5,539 |                        |
+  Dispatch                             28    83,136 |      4    64,072  0.77 |     32    56,983  0.69
+  Perfected Guillotine                 16   139,360 |      3    80,035  0.57 |     30    91,600  0.66
+  Killing Spree                        34    61,340 |     17    32,246  0.53 |     67    29,655  0.48
+  Killing Spree                        30    61,120 |     17    32,246  0.53 |     70    29,655  0.49
+  Blade Flurry                         35    33,228 |                        |   3782    13,623  0.41
+  Unseen Blade                         32    44,837 |      9    31,384  0.70 |     48    31,257  0.70
+  Scoundrel Strike                     31    32,450 |                        |
+  Blade Rush                           11    89,771 |      1    61,522  0.69 |     23    66,350  0.74
+  Pistol Shot                          36    21,976 |     15    16,363  0.74 |     78    15,557  0.71
+  Sinister Strike                      39    17,993 |      5    12,368  0.69 |     41    11,436  0.64
+  Dispatch (Coup de Grace)              6    73,324 |      2    50,068  0.68 |      9    57,677  0.79
+  Instant Poison                      259     1,473 |                        |
+  Blade Flurry                          8    45,509 |                        |
