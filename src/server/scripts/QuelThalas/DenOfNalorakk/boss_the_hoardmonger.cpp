@@ -18,6 +18,7 @@
 #include <algorithm>
 #include "AreaTrigger.h"
 #include "AreaTriggerAI.h"
+#include "BotSoakOrders.h"
 #include "InstanceScript.h"
 #include "ObjectAccessor.h"
 #include "ScriptMgr.h"
@@ -546,8 +547,8 @@ private:
 // 1234233 - Spoiled Supplies
 // The periodic-trigger effect names no spell: each of the six ticks (1100 ms) throws Spoiled Supplies at random players, two on
 // an odd tick and one on an even tick (nine hits a channel, the Mythic+ logs' 1.3-1.5, 2.0-2.4, 3.5-3.7, 3.9-4.5, 5.7-5.9 and
-// 6.1-7.1 s after the cast), and a Rotten Mushroom at a spot near a random player on the even ticks; with Overflowing Supplies
-// every tick also throws a mushroom.
+// 6.1-7.1 s after the cast), and a Rotten Mushroom at a spot near a random player on every tick, two with Overflowing Supplies
+// (the logs' Toxic Spores applications: 6 a channel, 12 once the Mushroom Pile empowered the boss).
 class spell_hoardmonger_spoiled_supplies : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -575,7 +576,8 @@ class spell_hoardmonger_spoiled_supplies : public AuraScript
                 .TriggeringAura = aurEff
             });
 
-        if (!oddTick || boss->HasAura(SPELL_OVERFLOWING_SUPPLIES))
+        uint32 const mushrooms = boss->HasAura(SPELL_OVERFLOWING_SUPPLIES) ? 2 : 1;
+        for (uint32 i = 0; i < mushrooms; ++i)
         {
             // The mushroom lands 6-12 yd from a random player, not under it: a player has to walk onto it.
             Unit* spot = boss->AI()->SelectTarget(SelectTargetMethod::Random, 0, 100.0f, true, true);
@@ -672,8 +674,11 @@ struct at_hoardmonger_rotten_mushroom : AreaTriggerAI
             return;
 
         _consumed = true;
-        TC_LOG_DEBUG("spells.cast.hoardmonger", "Rotten Mushroom stepped on by {}: Toxic Spores (1234846)", unit->GetName());
+        TC_LOG_INFO("scripts.nalorakk", "[{}] The Hoardmonger {} instance {}: Rotten Mushroom {} stepped on by {} after {} ms: Toxic Spores (1234846)",
+            GameTime::GetGameTimeMS(), caster->GetGUID().ToString(), caster->GetInstanceId(), at->GetGUID().GetCounter(), unit->GetName(),
+            at->GetTimeSinceCreated());
         caster->CastSpell(unit, SPELL_TOXIC_SPORES, TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
+        BotSoakOrders::NoteCastLanded(at, at->GetGUID(), SPELL_ROTTEN_MUSHROOM, { unit->GetGUID() });
         DespawnHelper();
         at->Remove();
     }
@@ -690,7 +695,10 @@ struct at_hoardmonger_rotten_mushroom : AreaTriggerAI
         if (!caster || !caster->IsAlive() || !caster->IsInCombat())
             return;
 
-        TC_LOG_DEBUG("spells.cast.hoardmonger", "Rotten Mushroom bursts: Putrid Burst (1245593)");
+        TC_LOG_INFO("scripts.nalorakk", "[{}] The Hoardmonger {} instance {}: Rotten Mushroom {} at ({:.1f}, {:.1f}) untouched for {} ms bursts: Putrid Burst (1245593)",
+            GameTime::GetGameTimeMS(), caster->GetGUID().ToString(), caster->GetInstanceId(), at->GetGUID().GetCounter(), at->GetPositionX(),
+            at->GetPositionY(), at->GetTimeSinceCreated());
+        BotSoakOrders::NoteCastLanded(at, at->GetGUID(), SPELL_ROTTEN_MUSHROOM, {});
         caster->CastSpell(at->GetPosition(), SPELL_PUTRID_BURST, TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
     }
 
