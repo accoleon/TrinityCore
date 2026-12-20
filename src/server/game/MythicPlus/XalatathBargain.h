@@ -101,6 +101,8 @@ protected:
     // keeps the DB2 amounts
     std::string GiftCreatures(uint32 spellId, double const* amounts, uint32 effMask) const;
     Creature* GetXalatath() const;
+    // the living party member whose specialization has the tank role, else fallback
+    Player* FindTank(Player* fallback) const;
 
     ChallengeModeRun const* _run;
     InstanceMap* _map;

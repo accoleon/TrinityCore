@@ -204,13 +204,16 @@ public:
 protected:
     void OnCastComplete(Creature* /*xalatath*/, Player* fighter) override
     {
+        // The ring lies round the party's tank: the retail log's waves removed whole by the tank's Incapacitating Roar (10 yd
+        // round the druid) while the other members stood 20-38 yd off the party's centre.
+        Player* const centre = FindTank(fighter);
         _wave = Wave();
-        _wave.Fighter = fighter->GetGUID();
-        _wave.FighterName = fighter->GetName();
+        _wave.Fighter = centre->GetGUID();
+        _wave.FighterName = centre->GetName();
         for (uint32 i = 0; i < ASCENDANT_ORB_COUNT; ++i)
         {
-            Position pos = fighter->GetPosition();
-            fighter->MovePositionToFirstCollision(pos, ASCENDANT_ORB_RADIUS, float(2 * M_PI) * i / ASCENDANT_ORB_COUNT);
+            Position pos = centre->GetPosition();
+            centre->MovePositionToFirstCollision(pos, ASCENDANT_ORB_RADIUS, float(2 * M_PI) * i / ASCENDANT_ORB_COUNT);
             _wave.Spots.push_back(pos);
         }
         _wave.Left = ASCENDANT_ORB_COUNT;
@@ -219,7 +222,7 @@ protected:
         SummonDueOrbs(fighter);
     }
 
-    // The wave's orbs that are due: two a step, each on its spot of the ring laid round the fighter when the bargain's cast
+    // The wave's orbs that are due: two a step, each on its spot of the ring laid round the tank when the bargain's cast
     // completed.
     void SummonDueOrbs(Player* fighter)
     {
@@ -343,7 +346,7 @@ private:
     {
         ObjectGuid Fighter;
         std::string FighterName;
-        std::vector<Position> Spots;    // the ring round the fighter at the cast, one spot per orb
+        std::vector<Position> Spots;    // the ring round the tank at the cast, one spot per orb
         uint32 Left = 0;
         uint32 NextMs = 0;
         uint32 StartMs = 0;
@@ -384,14 +387,8 @@ public:
 protected:
     void OnCastComplete(Creature* /*xalatath*/, Player* fighter) override
     {
-        // the emissary follows the party's tank (a player whose specialization has the tank role), else the fighter
-        Player* tank = nullptr;
-        for (Player* player : GetPlayers())
-            if (ChrSpecializationEntry const* spec = player->GetPrimarySpecializationEntry())
-                if (spec->Role == 0 && !tank)
-                    tank = player;
-        if (!tank)
-            tank = fighter;
+        // the emissary follows the party's tank, else the fighter
+        Player* const tank = FindTank(fighter);
 
         Position pos = tank->GetPosition();
         tank->MovePositionToFirstCollision(pos, 4.0f, float(M_PI) / 2);
@@ -661,6 +658,15 @@ std::vector<Player*> XalatathBargain::GetPlayers() const
             players.push_back(player);
     });
     return players;
+}
+
+Player* XalatathBargain::FindTank(Player* fallback) const
+{
+    for (Player* player : GetPlayers())
+        if (ChrSpecializationEntry const* spec = player->GetPrimarySpecializationEntry())
+            if (spec->Role == 0)
+                return player;
+    return fallback;
 }
 
 Player* XalatathBargain::FindFighter() const

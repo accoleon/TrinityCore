@@ -24,6 +24,9 @@
 #include "GameTime.h"
 #include "Log.h"
 #include "Map.h"
+#include "MotionMaster.h"
+#include "Creature.h"
+#include "Player.h"
 #include "ObjectAccessor.h"
 #include "Spell.h"
 #include "SpellAuraDefines.h"
@@ -118,10 +121,36 @@ void BotHealPredict::NoteCastBegin(Spell const* spell)
     if (!caster || !caster->IsCreature() || caster->IsControlledByPlayer() || spell->IsTriggered() || spell->GetCastTime() <= 0
         || !caster->GetMap()->IsDungeon())
         return;
-    BotEvent("Combat", "timeline", "enemy_cast_begin").By("framework").UInt("caster_entry", caster->GetEntry())
+    // Where the caster stands against the players it fights: the nearest, its victim, and how far it is from its home (a
+    // caster that came to the party or one that casts from its spawn).
+    Player const* nearest = nullptr;
+    float nearestYd = 0.0f;
+    caster->GetMap()->DoOnPlayers([&](Player const* player)
+    {
+        if (!player->IsAlive() || !caster->IsInCombatWith(player))
+            return;
+        float const yd = caster->GetExactDist(player);
+        if (!nearest || yd < nearestYd)
+        {
+            nearest = player;
+            nearestYd = yd;
+        }
+    });
+    Unit const* const victim = caster->GetVictim();
+    Position const home = caster->ToCreature()->GetHomePosition();
+    BotEvent ev("Combat", "timeline", "enemy_cast_begin");
+    ev.By("framework").UInt("caster_entry", caster->GetEntry())
         .UInt("caster_guid", caster->GetGUID().GetCounter()).UInt("spell", spell->GetSpellInfo()->Id)
         .UInt("cast_id", spell->m_castId.GetCounter()).UInt("cast_ms", uint32(spell->GetCastTime())).UInt("map", caster->GetMapId())
-        .UInt("instance_id", caster->GetInstanceId()).Emit();
+        .UInt("instance_id", caster->GetInstanceId()).Real("caster_x", caster->GetPositionX()).Real("caster_y", caster->GetPositionY())
+        .Real("home_yd", caster->GetExactDist2d(home.GetPositionX(), home.GetPositionY()))
+        .UInt("motion", uint32(caster->GetMotionMaster()->GetCurrentMovementGeneratorType()))
+        .Bool("rooted", caster->HasUnitState(UNIT_STATE_ROOT | UNIT_STATE_STUNNED));
+    if (nearest)
+        ev.Str("nearest", nearest->GetName()).Real("nearest_yd", nearestYd);
+    if (victim)
+        ev.Str("victim", victim->GetName()).Real("victim_yd", caster->GetExactDist(victim));
+    ev.Emit();
 }
 
 void BotHealPredict::NoteCast(Spell const* spell)

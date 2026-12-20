@@ -1270,6 +1270,12 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // The override's pre-cast line only under Bot.Rotation.Debug (an accepted override logs below).
         if (castId != spellId && debug)
             FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "override").UInt("spell", spellId).UInt("cast_id", castId).Emit();
+        // A spell that must face its target is cast facing it: the facing turn above keeps a held cast's target or a cleave
+        // pair in front, and a chase turns the bot to its victim, so a Rip, Rake or Pummel on another creature was refused
+        // UNIT_NOT_INFRONT.
+        if (castTarget != bot && (castInfo->FacingCasterFlags & SPELL_FACING_FLAG_INFRONT) && !bot->HasInArc(float(M_PI), castTarget)
+            && !bot->HasUnitState(UNIT_STATE_LOST_CONTROL))
+            bot->SetOrientation(bot->GetAbsoluteAngle(castTarget));
         SpellCastResult const result = castId == spellId
             ? bot->CastSpell(static_cast<WorldObject*>(castTarget), spellId)
             : bot->CastSpell(static_cast<WorldObject*>(castTarget), castId, CastSpellExtraArgs(castFlags));
