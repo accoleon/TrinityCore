@@ -30,6 +30,7 @@
 #include "ObjectAccessor.h"
 #include "SpellHistory.h"
 #include "SpellMgr.h"
+#include "WaypointManager.h"
 #include <algorithm>
 #include <cmath>
 
@@ -79,6 +80,8 @@ namespace
     constexpr float WIPE_CLEAR_MARGIN_YD = 10.0f;
     /// A route point this far above or below a creature's spot is on another floor.
     constexpr float WIPE_CLEAR_FLOOR_YD = 12.0f;
+    /// The living hostile creatures whose home is this near the wipe are kept clear of too.
+    constexpr float WIPE_NEARBY_YD = 80.0f;
 
     /// Whether \a member fights: in combat with an attacker, or with a living creature within `FIGHT_REACH_YD`. A summon
     /// that engages every player in its radius and never moves (Den of Nalorakk's Starvation Effigy, 180 s) keeps a member
@@ -336,16 +339,31 @@ bool BotRecoveryOrders::PlanRun(BotInstanceController& controller, InstanceMap* 
         for (Player* const member : living)
             for (Unit* const attacker : member->getAttackers())
                 note(attacker);
+        // The creatures the regroup point keeps clear of: the wiped fight's, and every living hostile one whose home is
+        // within WIPE_NEARBY_YD of the wipe (a creature the gather dropped from its pack, a patrol), with each point of a
+        // patrol's waypoint path as one of its spots.
+        std::vector<Creature const*> clearOf;
+        for (ObjectGuid const& guid : rec.WipedPack)
+            if (Creature const* const creature = ObjectAccessor::GetCreature(*voice, guid))
+                clearOf.push_back(creature);
+        for (auto const& [spawnId, creature] : map->GetCreatureBySpawnIdStore())
+            if (creature && creature->IsAlive() && creature->IsHostileTo(voice) && !creature->IsCritter()
+                && creature->GetHomePosition().GetExactDist2d(at) <= WIPE_NEARBY_YD
+                && std::find(clearOf.begin(), clearOf.end(), creature) == clearOf.end())
+                clearOf.push_back(creature);
         std::size_t clearTo = safe;
         uint32 blocker = 0;
-        for (ObjectGuid const& guid : rec.WipedPack)
+        for (Creature const* const creature : clearOf)
         {
-            Creature const* const creature = ObjectAccessor::GetCreature(*voice, guid);
-            if (!creature || !creature->IsAlive())
+            if (!creature->IsAlive())
                 continue;
             float const reach = creature->GetAttackDistance(voice) + WIPE_CLEAR_MARGIN_YD;
-            Position const home = creature->GetHomePosition();
-            for (Position const& spot : { home, creature->GetPosition() })
+            std::vector<Position> spots = { creature->GetHomePosition(), creature->GetPosition() };
+            if (uint32 const pathId = creature->GetWaypointPathId())
+                if (WaypointPath const* const path = sWaypointMgr->GetPath(pathId))
+                    for (WaypointNode const& node : path->Nodes)
+                        spots.emplace_back(node.X, node.Y, node.Z);
+            for (Position const& spot : spots)
                 for (std::size_t i = 0; i <= clearTo && i < rec.Route.size(); ++i)
                 {
                     float const dx = rec.Route[i][0] - spot.GetPositionX();

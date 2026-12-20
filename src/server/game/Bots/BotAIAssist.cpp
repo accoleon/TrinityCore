@@ -686,12 +686,12 @@ BotAI::AssistPick BotAI::ResolveTankThreatPick(Player* anchor, Unit* current)
         }
     }
 
-    // At a chained gather's stand the plan holds the tank where the pack closes on it (`PullGatherPhase` 2): a creature
-    // out of its melee reach is not its target while one in reach fights the party. A far target turns the tank's back on
+    // At a chained gather's stand (`PullGatherPhase` 2: the plan holds the tank where the pack closes on it; `PullStandMs`:
+    // the chain fights on there) a creature out of its melee reach is not its target while one in reach fights the party. A far target turns the tank's back on
     // the pack it brought (a player dodges, parries and blocks nothing from behind), and the creatures on the members at
     // the stand come into its reach as it holds there. The current target in reach keeps it unless one in reach is loose
     // on the healer; else the one loose on the healer, then one loose on another member, then the nearest.
-    if (sBotDungeonMgr->PullGatherPhase(me) == 2)
+    if (sBotDungeonMgr->PullGatherPhase(me) == 2 || sBotDungeonMgr->PullStandMs(me))
     {
         bool const curInReach = cur && me->IsWithinMeleeRange(cur->Mob);
         TankThreatEntry const* best = nullptr;
