@@ -1,0 +1,4 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_19_08_world_den_of_nalorakk_effigy_engage_range.sql'" == 1
+db world "SELECT action_type FROM smart_scripts WHERE entryorguid=245567 AND source_type=0 AND id=1" == 123
+db world "SELECT target_param2 FROM smart_scripts WHERE entryorguid=245567 AND source_type=0 AND id=1" == 60
+log "The Hoardmonger' .*closed kill" >= 2
