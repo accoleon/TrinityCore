@@ -389,3 +389,32 @@ TEST_CASE("Sweep escape: a box beam standing at its start is left sideways behin
     SweepEscapeResult const fast = SweepEscape(query);
     CHECK((fast.Place == SweepPlace::Caught || !fast.RunSpeedClear));
 }
+
+TEST_CASE("Least-bad score: a still creature's reach counts less than an area landing on everyone in it", "[bothazard]")
+{
+    BotHazard::EscapeQuery query;
+    query.Clearance = 0.0f;
+    BotHazard::EscapeShape impact;
+    impact.X = 0.0f;
+    impact.Y = 0.0f;
+    impact.Radius = 6.0f;
+    BotHazard::EscapeShape reach;
+    reach.X = 10.0f;
+    reach.Y = 0.0f;
+    reach.Radius = 6.0f;
+    reach.Weight = BotHazard::REACH_SHAPE_WEIGHT;
+    query.Shapes = { impact, reach };
+
+    float const inImpact = BotHazard::ScoreSpotDepth(query, -2.0f, 0.0f);
+    float const inReach = BotHazard::ScoreSpotDepth(query, 12.0f, 0.0f);
+    float const inBoth = BotHazard::ScoreSpotDepth(query, 5.0f, 0.0f);
+    float const clear = BotHazard::ScoreSpotDepth(query, 0.0f, 20.0f);
+    REQUIRE(clear == 0.0f);
+    REQUIRE(inReach < inImpact);
+    REQUIRE(inImpact < inBoth);
+
+    // Equal weights keep the shape count first, as before.
+    query.Shapes[1].Weight = 1.0f;
+    REQUIRE(BotHazard::ScoreSpotDepth(query, 12.0f, 0.0f) >= 1000.0f);
+    REQUIRE(BotHazard::ScoreSpotDepth(query, 5.0f, 0.0f) >= 2000.0f);
+}

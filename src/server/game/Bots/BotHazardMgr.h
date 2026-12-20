@@ -293,7 +293,12 @@ namespace BotHazard
         float HalfAngle = 0.0f;
         float Facing = 0.0f;
         float HalfWidth = 0.0f;         // > 0: a line from (X, Y) along Facing, Radius long (Hazard::HalfWidth)
+        float Weight = 1.0f;            // what standing inside counts for in the least-bad score (ScoreSpotDepth)
     };
+
+    /// The least-bad weight of a still creature's reach (a `bot_hazard_creature_reach` row): it strikes one player at a time,
+    /// so a spot inside it ranks before a spot inside an area that lands on everyone in it.
+    constexpr float REACH_SHAPE_WEIGHT = 0.5f;
 
     enum class EscapeKind : uint8
     {

@@ -1,0 +1,9 @@
+# item 1903 (i1903g): Nalorakk Mythic, 3 parallel copies d, e, f; run with: observe i1903g check --since-boot <file>
+# Per-copy verdicts (Onslaught cover per hit, Slam hits, deaths) are barrier_table.py's table and telemetry encounter --ref.
+log "Nalorakk: Mythic cycle \(difficulty 23\)" >= 3
+log "Nalorakk defeated at" >= 3
+log "Overwhelming Onslaught 1297792 on Zul'jarra result 0" >= 6
+log "Defensive Stance up: behind the barrier: none" == 0
+log "Forceful Slam 1297797 at \(.*\) hits 0" == 0
+log "Spectral Slash 1255577 on" <= 6
+log Bots.log "Bot cover: \w+ takes slot" >= 15

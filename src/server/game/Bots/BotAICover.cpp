@@ -29,6 +29,7 @@ namespace
     constexpr float COVER_ARRIVED_YD = 1.5f;       // a member this near its spot has arrived
     constexpr uint32 COVER_LEAD_MS = 3000;         // the window opens this long before the caster's announced cast starts
     constexpr uint32 COVER_SLACK_MS = 1500;        // and stays open this long after the announced cast's end
+    constexpr float COVER_FLOOR_STEP_YD = 3.0f;    // a slot whose floor lies further than this from the cover's is off its floor
 
     /// Whether the caster's announced timeline (`ScriptedCastTimeline`) lists the rule's spell due within the lead time; the
     /// ms until it starts.
@@ -177,8 +178,37 @@ bool BotAI::UpdateEncounterCover()
     CoverPosition(cover, coverX, coverY);
     float x = 0.0f;
     float y = 0.0f;
-    BotEncounter::CoverSpot(coverX, coverY, caster->GetPositionX(), caster->GetPositionY(), yd, tank ? 0.0f : rule->HalfArc, index, count,
-        x, y);
+    float z = cover->GetPositionZ();
+    // A slot off the cover's floor (past a ledge, over a drop) is walked to and never reached: the slot moves in toward
+    // the cover, then onto the line behind it, until its floor is the cover's.
+    {
+        float const halfArc = tank ? 0.0f : rule->HalfArc;
+        bool placed = false;
+        for (float const arcShare : { 1.0f, 0.5f, 0.0f })
+        {
+            for (float const share : { 1.0f, 0.75f, 0.5f, 0.3f })
+            {
+                float const slotYd = std::max(yd * share, COVER_MIN_YD + 1.0f);
+                BotEncounter::CoverSpot(coverX, coverY, caster->GetPositionX(), caster->GetPositionY(), slotYd, halfArc * arcShare, index,
+                    count, x, y);
+                z = cover->GetPositionZ();
+                me->UpdateAllowedPositionZ(x, y, z);
+                if (std::fabs(z - cover->GetPositionZ()) <= COVER_FLOOR_STEP_YD)
+                {
+                    placed = true;
+                    break;
+                }
+            }
+            if (placed)
+                break;
+        }
+        if (!placed)
+        {
+            BotEncounter::CoverSpot(coverX, coverY, caster->GetPositionX(), caster->GetPositionY(), yd, halfArc, index, count, x, y);
+            z = me->GetPositionZ();
+            me->UpdateAllowedPositionZ(x, y, z);
+        }
+    }
 
     float const spotYd = me->GetExactDist2d(x, y);
     bool const inCover = BotEncounter::InCover(coverX, coverY, caster->GetPositionX(), caster->GetPositionY(), me->GetPositionX(),
@@ -212,8 +242,6 @@ bool BotAI::UpdateEncounterCover()
             FaceForAction(me, victim);
         return true;
     }
-    float z = me->GetPositionZ();
-    me->UpdateAllowedPositionZ(x, y, z);
     EncounterMoveTo(x, y, z, "cover");
     return true;
 }

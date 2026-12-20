@@ -27,14 +27,14 @@ CREATE TABLE `bot_hazard_creature_charge` (
   PRIMARY KEY (`entry`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- Den of Nalorakk, Echo of Nalorakk 247301. The reach is the script's (npc_nalorakk_echo ECHO_SLASH_RANGE 10 yd: Spectral
--- Slash 1255577 on the nearest player 8 s after the Echo stops, then every 12 s): the client data names no radius for it
+-- Den of Nalorakk, Echo of Nalorakk 247301. The reach is the script's (npc_nalorakk_echo ECHO_SLASH_RANGE 2 yd beyond both
+-- bodies: Spectral Slash 1255577 on a player touching the Echo from 2 s after it stops, then every 12 s): the client data names no radius for it
 -- (1255570's area trigger 39748 has no AreaTrigger row and no areatrigger_create_properties row). The charge is
 -- Fury of the War God 1243002 on Nalorakk 246404, the Echo's summoner, sending it at Zul'jarra 246409: Echoing Fury
 -- 1243408 on the first player within ECHO_INTERCEPT_RANGE 3.5 yd, Demoralizing Scream 1262253 at ECHO_REACH_RANGE 4 yd.
 DELETE FROM `bot_hazard_creature_reach` WHERE `entry` = 247301;
 INSERT INTO `bot_hazard_creature_reach` (`entry`,`reach`,`still_only`,`comment`) VALUES
-(247301,10,1,'Echo of Nalorakk: Spectral Slash 1255577 on the nearest player within 10 yd while stopped (npc_nalorakk_echo ECHO_SLASH_RANGE)');
+(247301,2,1,'Echo of Nalorakk: Spectral Slash 1255577 on the nearest player within 2 yd beyond both bodies while stopped (npc_nalorakk_echo ECHO_SLASH_RANGE)');
 DELETE FROM `bot_hazard_creature_charge` WHERE `entry` = 247301;
 -- Nalorakk casts Fury of the War God at 100 energy and gains 4 a second (boss_nalorakk_loa_of_war ENERGY_PER_SECOND):
 -- 80 is 5 s ahead, the walk from the arena to the Echoes' converging paths near Zul'jarra.

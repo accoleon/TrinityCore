@@ -1,0 +1,53 @@
+reference Rq8vjW6TXLaMwYPA#1: encounter 3209 Nalorakk, dungeon-mythic-plus, 5 players, kill 220.7 s, keystone 24, window 1433163-1653890 ms of the run; phases at []; raid damage taken 504 k/s; deaths 0
+  raid damage done 1.36 M/s by target:
+    246404 Nalorakk: 182.0 M
+    245145 Bonded Beasttamer: 51.5 M
+    245190 Loyal Saberfang: 43.4 M
+    245139 Stormbound Mystic: 24.3 M
+    cast 1242860 : n 7 [6.4, 31.4, 71.4, 96.4, 137.8, 161.4, 202.4]
+    cast 1243002 : n 3 [52.4, 117.4, 182.4]
+    cast 1243011 : n 3 [51.4, 116.4, 181.4]
+    cast 1243273 : n 3 [51.4, 116.4, 181.4]
+    cast 1243569 : n 7 [10.4, 35.4, 75.4, 100.4, 140.4, 165.4, 205.5]
+    cast 1246847 Shoot: n 106 [9.3, 10.5, 12.9, 12.9, 15.8, 15.8, 17.8, 17.8, 20.2, 20.2, 22.6, 22.6, 25.1, 25.1]
+    cast 1246860 : n 12 [6.1, 7.3, 32.8, 34.0, 59.5, 60.7, 85.0, 88.6, 111.6, 138.4, 163.9, 190.6]
+    cast 1266207 : n 13 [4.9, 9.7, 27.9, 36.4, 52.2, 59.5, 75.3, 86.2, 98.3, 111.6, 122.6, 146.9, 172.4]
+    cast 1297792 : n 7 [17.4, 42.4, 82.4, 107.4, 147.4, 172.4, 212.5]
+    cast 1297797 Forceful Slam: n 6 [25.4, 50.4, 90.4, 115.4, 155.4, 180.4]
+  damage done per player (5):
+    Warrior-Arms                  407.4 k/s
+    Druid-Feral                   368.7 k/s
+    Rogue-Outlaw                  351.4 k/s
+    Monk-Brewmaster               178.1 k/s
+    Shaman-Restoration             59.3 k/s
+
+per role over 5 players, 220.7 s (summed k/s)
+  tank     1 players  damage    178.1  healing    198.3  taken    250.7
+  healer   1 players  damage     59.3  healing    213.6  taken     63.9
+  dps      3 players  damage   1127.5  healing     78.0  taken    168.5
+per spec (median k/s per player), median item level 338.0
+  Monk-Brewmaster           1  damage    178.1  healing    198.3  taken    250.7
+  Shaman-Restoration        1  damage     59.3  healing    213.6  taken     63.9
+  Druid-Feral               1  damage    368.7  healing     40.8  taken     64.6
+  Rogue-Outlaw              1  damage    351.4  healing     13.1  taken     42.6
+  Warrior-Arms              1  damage    407.4  healing     24.1  taken     61.3
+
+damage taken per second by ability (the kill)
+   1297793 Overwhelming Onslaught              155.6 k/s
+    124255 Stagger                             110.1 k/s
+   1242887 Echoing Maul                         79.9 k/s
+   1246847 Shoot                                49.5 k/s
+   1243408 Echoing Fury                         41.0 k/s
+         1 Melee                                33.5 k/s
+   1297797 Forceful Slam                        23.3 k/s
+   1242953 Echo of Nalorakk                     11.1 k/s
+
+interrupts (per enemy spell: cast bars begun, completed, interrupted; kicks fired at the bars)
+   1246687 Lightning Bolt                     begun   6  completed   0  interrupted   3  fraction  0.50  kicks   6  per interrupted  1.33  not landed  0.50
+   1297778 Arc Lightning                      begun   5  completed   0  interrupted   3  fraction  0.60  kicks   4  per interrupted  1.00  not landed  0.25
+   1246847 Shoot                              begun 108  completed 106  interrupted   0  fraction  0.00  kicks   0  per interrupted     -  not landed     -
+   1242860 Echoing Maul                       begun   7  completed   7  interrupted   0  fraction  0.00  kicks   1  per interrupted     -  not landed  1.00
+   1297792 Overwhelming Onslaught             begun   7  completed   7  interrupted   0  fraction  0.00  kicks   0  per interrupted     -  not landed     -
+   1297797 Forceful Slam                      begun   7  completed   6  interrupted   0  fraction  0.00  kicks   6  per interrupted     -  not landed  1.00
+  interrupts per kicker spec: Rogue-Outlaw 6, Monk-Brewmaster 2, Shaman-Restoration 1, Warrior-Arms 1
+  kick casts 19, landed 6, not landed fraction 0.68

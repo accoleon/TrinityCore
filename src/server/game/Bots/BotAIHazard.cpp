@@ -635,6 +635,8 @@ bool BotAI::UpdateCombatHazardAvoidance()
         shape.Frontal = hazard.Frontal;
         shape.HalfAngle = hazard.HalfAngle;
         shape.Facing = hazard.Facing;
+        if (hazard.ReachEntry)
+            shape.Weight = BotHazard::REACH_SHAPE_WEIGHT;
         if (hazard.HalfWidth > 0.0f)
         {
             // A line hits a target whose body reaches into it: its half width and its length grow by the bot's reach.

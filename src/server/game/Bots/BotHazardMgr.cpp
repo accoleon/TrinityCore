@@ -1973,7 +1973,7 @@ bool BotHazard::KeepsEscapePosture(EscapeQuery const& query, float x, float y)
 
 float BotHazard::ScoreSpotDepth(EscapeQuery const& query, float x, float y)
 {
-    uint32 inside = 0;
+    float inside = 0.0f;
     float depth = 0.0f;
     for (EscapeShape const& shape : query.Shapes)
     {
@@ -1985,18 +1985,18 @@ float BotHazard::ScoreSpotDepth(EscapeQuery const& query, float x, float y)
             float const edge = shape.Radius + query.Clearance;
             if (distance <= edge)
             {
-                ++inside;
-                depth += edge - distance;
+                inside += shape.Weight;
+                depth += (edge - distance) * shape.Weight;
             }
             continue;
         }
         if (InsideFrontArcShape(shape, dx, dy, distance, query.Clearance))
         {
-            ++inside;
-            depth += shape.Radius + query.Clearance - distance;
+            inside += shape.Weight;
+            depth += (shape.Radius + query.Clearance - distance) * shape.Weight;
         }
     }
-    return float(inside) * 1000.0f + depth;
+    return inside * 1000.0f + depth;
 }
 
 std::vector<BotHazard::EscapeSpot> BotHazard::ChooseLeastBadSpots(EscapeQuery const& query, float currentScore, uint32& candidates,

@@ -126,7 +126,12 @@ enum EchoStates : uint8
 
 constexpr float ECHO_INTERCEPT_RANGE = 3.5f;
 constexpr float ECHO_REACH_RANGE     = 4.0f;
-constexpr float ECHO_SLASH_RANGE     = 10.0f;
+// Spectral Slash strikes a player touching an Echo: within this many yards beyond both bodies (the Echo's combat reach
+// is its model's 2 yd at display scale 2), from a mark bearer still standing on the Echo it dropped onward.
+constexpr float ECHO_SLASH_RANGE     = 2.0f;
+constexpr Milliseconds ECHO_SLASH_FIRST = 2s;    // after the Echo stops
+constexpr Milliseconds ECHO_SLASH_POLL  = 500ms; // how often a stopped Echo looks for a player touching it
+constexpr Milliseconds ECHO_SLASH_GAP   = 12s;   // the dot lasts 12 s and stacks
 constexpr float ROAR_PUSH_FORCE      = -5.0f;
 // Zul'jarra lands this far behind the tank, on the line from Nalorakk through the tank (Method: "Zul'jarra will jump
 // behind you and put up a shield that the entire group needs to stand behind").
@@ -247,7 +252,7 @@ struct npc_nalorakk_echo : public ScriptedAI
         _state = ECHO_STOPPED;
         me->StopMoving();
         me->GetMotionMaster()->Clear();
-        _slashTimer = 8s;
+        _slashTimer = ECHO_SLASH_FIRST;
         // The end of its last charge: the Echo vanishes.
         if (_furies >= ECHO_FURIES)
         {
@@ -304,10 +309,10 @@ struct npc_nalorakk_echo : public ScriptedAI
         {
             TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Echo of Nalorakk {}: Spectral Slash {} on {}", GameTime::GetGameTimeMS(), me->GetInstanceId(), me->GetGUID().ToString(), uint32(SPELL_SPECTRAL_SLASH), player->GetName());
             DoCast(player, SPELL_SPECTRAL_SLASH, TRIGGERED_FULL_MASK);
-            _slashTimer = 12s; // the dot lasts 12 s and stacks
+            _slashTimer = ECHO_SLASH_GAP;
         }
         else
-            _slashTimer = 1s;
+            _slashTimer = ECHO_SLASH_POLL;
     }
 
 private:
@@ -315,7 +320,7 @@ private:
     ObjectGuid _zuljarra;
     uint32 _scanTimer = 0;
     uint32 _furies = 0;
-    Milliseconds _slashTimer = 5s;
+    Milliseconds _slashTimer = ECHO_SLASH_FIRST;
     Position _drop;
 };
 
