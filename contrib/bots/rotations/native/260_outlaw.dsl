@@ -38,8 +38,10 @@ include _kits/buff.dsl 3408 10
 # reference's Blade Rush every 7-12 s through its Adrenaline Rushes), Preparation.
 # Tricks of the Trade 1224098 stays on the party tank (an hour-long threat redirect; the reference recasts it on the
 # Brewmaster nine times a run, before the pull and whenever it fell off) and Slice and Dice 315496 is cast before the pull
-# (the reference: 99% uptime from three casts).
+# (the reference: 99% uptime from three casts). A rogue whose spellbook holds only the older Tricks of the Trade 57934
+# (a 30 s redirect) casts it on the tank on cooldown in combat.
 when knows(1224098) and ready(1224098) and group_tank and not target_aura(1224098) -> cast 1224098 group_tank
+when knows(57934) and not knows(1224098) and ready(57934) and group_tank and in_combat and not target_aura(57934) -> cast 57934 group_tank
 when knows(315496) and ready(315496) and not in_combat and not movement_is_mounted and is_in_instance and not has_aura(315496) and affordable(315496) -> cast 315496
 when knows(13750) and ready(13750) and in_combat and victim and not has_aura(13750) -> cast 13750
 when knows(13877) and ready(13877) and in_combat and not has_aura(13877) and target_enemies_within(8) >= 2 -> cast 13877

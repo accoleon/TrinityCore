@@ -40,9 +40,9 @@ when knows(274837) and self_level >= 10 and ready(274837) and in_combat and vict
 when knows(1243807) and self_level >= 10 and ready(1243807) and in_combat and victim and power(4) <= 2 -> cast 1243807 victim
 # step 9: 391528 Convoke the Spirits (inside Tiger's Fury)
 when knows(391528) and self_level >= 48 and ready(391528) and in_combat and victim and has_aura(5217) -> cast 391528 victim
-# Incarnation 252071 allows one Prowl 102547 in combat: the reference casts it once per Incarnation and opens a Rake from
+# Incarnation 252071 turns Prowl 5215 into 102547 (aura 332), which is cast in combat once: the reference casts it once per Incarnation and opens a Rake from
 # stealth (Pouncing Strikes 390772; SimulationCraft `rake,if=buff.prowl.up|buff.shadowmeld.up`).
-when knows(102547) and in_combat and victim and has_aura(252071) and not has_aura(102547) and not has_aura(5215) and ready(102547) -> cast 102547
+when knows(5215) and in_combat and victim and has_aura(252071) and not has_aura(102547) and not has_aura(5215) and ready(5215) -> cast 5215
 when knows(1822) and in_combat and victim and (has_aura(102547) or has_aura(5215)) and ready(1822) -> cast 1822 victim
 # The finishers wait for 5 combo points (power 4), as SimulationCraft's Feral list spends them; Ferocious Bite also goes
 # under Apex Predator's Craving 391882 (a free bite at full damage). Ravage 441585 turns the Ferocious Bite cast into
