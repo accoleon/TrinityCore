@@ -134,4 +134,25 @@ and damage. Ours matches retail; no change.
   moved positions and the 50 formation rows read back; no DBErrors on the touched guids.
 - `walk-pull-rows.txt`: the first staged walk (Mythic, The Hoardmonger cleared, first migration only) - the planner
   pulled g67 (pack 3), g68, g70 (pack 5), g71 (pack 5), g72 (pack 3): the Mythic Dungeon Tools packs.
-- `walk-full-pull-rows.txt`: the final walk from the entrance on Mythic, no keystone, both migrations.
+- `walk-full-pull-rows.txt`, `walk-full-packs.txt` (`walk_packs.py`): the walk from the entrance on Mythic, no keystone,
+  both migrations, 22 pulls through The Foraging and the stretch: **18 retail packs met, 18 killed together in one pull,
+  0 split** (12 not reached). The walk stopped after the Glacial Revenant pull at (4468,-5490): the tank died there and the
+  party stayed `stranded nopath` 259-323 yd apart (`Group.stuck.stuck` rows at the end of the file) - see Blockers.
+- `walk-hor2-pull-rows.txt`, `walk-hor2-kills.txt`, `walk-hor2-packs.txt`: a fresh instance after a restart, The
+  Hoardmonger cleared, from Sentinel of Winter to Loa Speaker Nanea on the final spawns, 0 deaths: g67 (3 spawns, one
+  pull), g68 alone at its retail point (4670.7,-4888.6), g71 (Magma Totem pull: Mystic 11000470 + 12197004-12197007, then
+  g70 11000460 + 12197000-12197003 in the same pull), g72 at (4898.6,-4865.0) (3 spawns, one pull), Nanea. Retail packs:
+  3 met, 3 together, 0 split. g69 was not pulled: `walk-hor2-g69.txt`, the tank's ranged pull is given up
+  (`no_sight_point`) at 31 yd - the route crosses the upper layer (navmesh z -27.4 at the pack's x/y) above g69's floor
+  (z -40.6), and the party walks past it, as 7-8 of the 24 retail runs never engage it.
+
+## 5. Still open
+
+- g69's z: Warcraft Logs gives x/y only; the floor (-40.6) is the lowest of the three navmesh layers at (4740,-4879) and
+  the old Totemcaller rows were at z -10. A Wowhead or video sighting of g69's height decides between -40.6 and -27.4.
+- Stretch pack Tender 12195019 + Gatherers 12195020/12195089 (22 yd, two formations) left unchanged; the walk killed it
+  in one pull.
+- `den-of-nalorakk.guide.patch` applies to root main's `dungeon_guides/den-of-nalorakk.guide` and is compiled with
+  `compile_dungeon_guide.py` there; the slice's guide rows still carry the old Heart of Rage `pull 111-114`.
+- Frigid Mauler Frigid Roar repeats 1-2 s longer than retail (25.5 s); within the landed item's tolerance, left.
+- Loa Speaker Nanea stands 5.6 yd from her retail first-hit point; her trial script moves her, left.
