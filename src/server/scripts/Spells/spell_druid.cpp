@@ -1914,6 +1914,423 @@ class spell_dru_tigers_fury_killing_strikes : public SpellScript
     }
 };
 
+namespace FeralTalents
+{
+    constexpr uint32 RipAndTear = 391347;
+    constexpr uint32 Tear = 391356;
+    constexpr uint32 TasteForBlood = 384665;
+    constexpr uint32 BloodSpattered = 1244532;
+    constexpr uint32 ApexPredatorsCravingBuff = 391882;
+    constexpr uint32 UnseenPredator = 1263657;          // rank 1: Ferocious Bite's chance per combo point
+    constexpr uint32 UnseenPredatorTigersFury = 1263660; // rank 3: Tiger's Fury arms Stalking Predator
+    constexpr uint32 StalkingPredator = 1263962;
+    constexpr uint32 UnseenSlash = 1263890;
+    constexpr uint32 UnseenSlashBleed = 1271863;
+    constexpr uint32 UnseenSwipe = 1263908;
+    constexpr uint32 FranticFrenzyStrike = 1244079;
+    constexpr uint32 FranticFrenzyEnergize = 1278969;
+
+    constexpr float UnseenSwipeRadius = 8.0f;
+    constexpr std::size_t UnseenSwipeMinTargets = 4; // more than 3 enemies around the target make it Unseen Swipe
+
+    std::list<Unit*> EnemiesAround(Unit* caster, WorldObject* center, float radius)
+    {
+        std::list<Unit*> enemies;
+        Trinity::AnyUnfriendlyUnitInObjectRangeCheck check(center, caster, radius);
+        Trinity::UnitListSearcher searcher(center, enemies, check);
+        Cell::VisitAllObjects(center, searcher, radius);
+        enemies.remove_if([caster](Unit* enemy) { return !enemy->IsAlive() || !caster->IsValidAttackTarget(enemy); });
+        return enemies;
+    }
+
+    // Unseen Predator: an Unseen Attack at a random enemy in combat with the druid within the talent's effect 1 yards: Unseen Swipe
+    // when more than 3 enemies stand around it, else Unseen Slash and its bleed; the damage is scaled by combo points / 5 times the
+    // share of the extra Energy the bite spent (1 for a free bite and for Stalking Predator), as SimulationCraft's unseen_attack_t
+    void TriggerUnseenAttack(Unit* caster, Unit* preferred, int32 comboPoints, float energyMod)
+    {
+        AuraEffect const* talent = caster->GetAuraEffect(UnseenPredator, EFFECT_1);
+        float const range = talent ? float(talent->GetAmount()) : 30.0f;
+
+        std::list<Unit*> enemies = EnemiesAround(caster, caster, range);
+        enemies.remove_if([caster](Unit* enemy) { return !enemy->IsInCombatWith(caster); });
+        Unit* target = !enemies.empty() ? Trinity::Containers::SelectRandomContainerElement(enemies) : preferred;
+        if (!target || !target->IsAlive() || !caster->IsValidAttackTarget(target))
+            return;
+
+        float const multiplier = std::clamp(float(comboPoints) / 5.0f, 0.0f, 1.0f) * std::clamp(energyMod, 0.0f, 1.0f);
+        if (multiplier <= 0.0f)
+            return;
+
+        bool const swipe = EnemiesAround(caster, target, UnseenSwipeRadius).size() >= UnseenSwipeMinTargets;
+        TC_LOG_DEBUG("spells.druid", "Unseen Predator: {} {} at {} for {} combo points, energy share {:.2f}",
+            caster->GetName(), swipe ? "Unseen Swipe" : "Unseen Slash", target->GetName(), comboPoints, energyMod);
+
+        if (swipe)
+        {
+            caster->CastSpell(target, UnseenSwipe, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK, .CustomArg = multiplier });
+            return;
+        }
+
+        caster->CastSpell(target, UnseenSlash, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK, .CustomArg = multiplier });
+        caster->CastSpell(target, UnseenSlashBleed, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK, .CustomArg = multiplier });
+    }
+}
+
+// 22568 - Ferocious Bite, 441591 - Ravage
+// Taste for Blood 384665 (effect 1 percent more during Tiger's Fury), Blood Spattered 1244532 (effect 0 percent per enemy with
+// the druid's Rip, up to effect 1, on the primary target) and Unseen Predator 1263657 (effect 0 percent per combo point spent to
+// deliver an Unseen Attack scaled by the combo points and the extra Energy spent), as SimulationCraft's ferocious_bite_base_t
+class spell_dru_ferocious_bite_talents : public SpellScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+    }
+
+    void HandleBeforeCast()
+    {
+        _free = GetCaster()->HasAura(FeralTalents::ApexPredatorsCravingBuff);
+    }
+
+    // the Energy the power burn effect consumes past the base cost, as the share of its maximum (spell_dru_ferocious_bite's rule)
+    void HandleLaunch(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        double maxExtra = GetEffectInfo().CalcValue(caster);
+        if (AuraEffect const* incarnation = caster->GetAuraEffect(SPELL_DRUID_INCARNATION_KING_OF_THE_JUNGLE, EFFECT_1))
+            maxExtra *= 1.0 + incarnation->GetAmount() / 100.0;
+
+        _energyMod = _free ? 1.0f : (maxExtra > 0.0 ? float(std::min<double>(caster->GetPower(POWER_ENERGY), maxExtra) / maxExtra) : 0.0f);
+    }
+
+    int32 ComboPoints() const
+    {
+        int32 comboPoints = GetSpell()->GetPowerTypeCostAmount(POWER_COMBO_POINTS).value_or(0);
+        return comboPoints > 0 ? comboPoints : 5;
+    }
+
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* victim, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        Unit* caster = GetCaster();
+        if (AuraEffect const* tasteForBlood = caster->GetAuraEffect(FeralTalents::TasteForBlood, EFFECT_1))
+            if (caster->HasAura(SPELL_DRUID_TIGERS_FURY))
+                AddPct(pctMod, tasteForBlood->GetAmount());
+
+        if (victim != GetExplTargetUnit())
+            return;
+
+        AuraEffect const* spatteredPct = caster->GetAuraEffect(FeralTalents::BloodSpattered, EFFECT_0);
+        AuraEffect const* spatteredCap = caster->GetAuraEffect(FeralTalents::BloodSpattered, EFFECT_1);
+        if (!spatteredPct || !spatteredCap)
+            return;
+
+        std::list<Unit*> enemies = FeralTalents::EnemiesAround(caster, caster, BleedSearchYd);
+        int32 const ripped = int32(std::ranges::count_if(enemies, [caster](Unit* enemy) { return enemy->HasAura(SPELL_DRUID_RIP, caster->GetGUID()); }));
+        int32 const counted = std::min<int32>(ripped, int32(spatteredCap->GetAmount()));
+        if (counted > 0)
+            AddPct(pctMod, spatteredPct->GetAmount() * counted);
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/) const
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!target || target != GetExplTargetUnit())
+            return;
+
+        AuraEffect const* unseen = caster->GetAuraEffect(FeralTalents::UnseenPredator, EFFECT_0);
+        if (!unseen)
+            return;
+
+        int32 const comboPoints = ComboPoints();
+        if (roll_chance(float(unseen->GetAmount() * comboPoints)))
+            FeralTalents::TriggerUnseenAttack(caster, target, comboPoints, _energyMod);
+    }
+
+    void Register() override
+    {
+        BeforeCast += SpellCastFn(spell_dru_ferocious_bite_talents::HandleBeforeCast);
+        OnEffectLaunchTarget += SpellEffectFn(spell_dru_ferocious_bite_talents::HandleLaunch, EFFECT_1, SPELL_EFFECT_POWER_BURN);
+        CalcDamage += SpellCalcDamageFn(spell_dru_ferocious_bite_talents::CalculateDamage);
+        OnEffectHitTarget += SpellEffectFn(spell_dru_ferocious_bite_talents::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+
+    static constexpr float BleedSearchYd = 50.0f;
+    bool _free = false;
+    float _energyMod = 0.0f;
+};
+
+// 1263890 - Unseen Slash, 1263908 - Unseen Swipe
+// damage times the multiplier the Unseen Attack was cast with
+class spell_dru_unseen_attack : public SpellScript
+{
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (float const* multiplier = std::any_cast<float>(&GetSpell()->m_customArg))
+            pctMod *= *multiplier;
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_dru_unseen_attack::CalculateDamage);
+    }
+};
+
+// 1271863 - Unseen Slash (bleed)
+// the tick is effect 0's value times the Unseen Attack's multiplier, and a reapplication adds the damage the old bleed had left;
+class spell_dru_unseen_slash_bleed : public SpellScript
+{
+    void HandleBeforeHit(SpellMissInfo missInfo)
+    {
+        if (missInfo != SPELL_MISS_NONE || !GetHitUnit())
+            return;
+
+        if (AuraEffect const* old = GetHitUnit()->GetAuraEffect(GetSpellInfo()->Id, EFFECT_0, GetCaster()->GetGUID()))
+            _carried = old->GetAmount() * old->GetRemainingTicks();
+    }
+
+    void HandleAfterHit() const
+    {
+        Aura* aura = GetHitAura();
+        AuraEffect* bleed = aura ? aura->GetEffect(EFFECT_0) : nullptr;
+        if (!bleed)
+            return;
+
+        float multiplier = 1.0f;
+        if (float const* arg = std::any_cast<float>(&GetSpell()->m_customArg))
+            multiplier = *arg;
+
+        uint32 const ticks = std::max<uint32>(bleed->GetTotalTicks(), 1);
+        bleed->ChangeAmount(GetEffectInfo(EFFECT_0).CalcValue(GetCaster()) * multiplier + _carried / ticks);
+    }
+
+    void Register() override
+    {
+        BeforeHit += BeforeSpellHitFn(spell_dru_unseen_slash_bleed::HandleBeforeHit);
+        AfterHit += SpellHitFn(spell_dru_unseen_slash_bleed::HandleAfterHit);
+    }
+
+    SpellEffectValue _carried = 0;
+};
+
+// 5217 - Tiger's Fury
+// Unseen Predator 1263660 (rank 3) arms Stalking Predator 1263962 at its full stacks: the next combo point generators perform an
+// Unseen Attack for maximum damage, one stack each
+class spell_dru_tigers_fury_stalking_predator : public SpellScript
+{
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        if (!caster->HasAura(FeralTalents::UnseenPredatorTigersFury))
+            return;
+
+        caster->CastSpell(caster, FeralTalents::StalkingPredator, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+        if (Aura* stalking = caster->GetAura(FeralTalents::StalkingPredator))
+            stalking->SetStackAmount(std::max<uint8>(uint8(stalking->GetSpellInfo()->StackAmount), 1));
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dru_tigers_fury_stalking_predator::HandleAfterCast);
+    }
+};
+
+// 5221 - Shred, 1822 - Rake, 106785 - Swipe, 202028 - Brutal Slash
+// a combo point generator the druid casts spends one Stalking Predator 1263962 stack for an Unseen Attack at maximum damage
+class spell_dru_stalking_predator_consume : public SpellScript
+{
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        if (GetSpell()->IsTriggered())
+            return;
+
+        Aura* stalking = caster->GetAura(FeralTalents::StalkingPredator);
+        if (!stalking)
+            return;
+
+        stalking->ModStackAmount(-1);
+        FeralTalents::TriggerUnseenAttack(caster, GetExplTargetUnit(), 5, 1.0f);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dru_stalking_predator_consume::HandleAfterCast);
+    }
+};
+
+// 1263962 - Stalking Predator, 1263660 - Unseen Predator (rank 3)
+// the scripts above apply and spend Stalking Predator; the client proc rows do not
+class spell_dru_no_proc : public AuraScript
+{
+    bool CheckProc(ProcEventInfo& /*eventInfo*/) const
+    {
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_dru_no_proc::CheckProc);
+    }
+};
+
+// 391872 - Tiger's Tenacity
+// effect 1 grants Tiger's Tenacity 391873 on Tiger's Fury only
+class spell_dru_tigers_tenacity : public AuraScript
+{
+    bool CheckProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo) const
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        return spellInfo && spellInfo->Id == SPELL_DRUID_TIGERS_FURY;
+    }
+
+    void Register() override
+    {
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_dru_tigers_tenacity::CheckProc, EFFECT_1, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+// 391873 - Tiger's Tenacity
+// each of its charges restores 391874's combo point on a finishing move the druid casts
+class spell_dru_tigers_tenacity_finisher : public AuraScript
+{
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        Spell const* procSpell = eventInfo.GetProcSpell();
+        return procSpell && !procSpell->IsTriggered() && procSpell->GetPowerTypeCostAmount(POWER_COMBO_POINTS).value_or(0) > 0;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_dru_tigers_tenacity_finisher::CheckProc);
+    }
+};
+
+// 1079 - Rip
+// Rip and Tear 391347: applying Rip also applies Tear 391356, dealing effect 0 percent of the new Rip's damage over Tear's duration;
+// a Tear still running adds what it had left
+class spell_dru_rip_and_tear : public SpellScript
+{
+    void HandleAfterHit() const
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        AuraEffect const* talent = caster->GetAuraEffect(FeralTalents::RipAndTear, EFFECT_0);
+        if (!target || !talent)
+            return;
+
+        AuraEffect const* rip = target->GetAuraEffect(SPELL_DRUID_RIP, EFFECT_0, caster->GetGUID());
+        if (!rip)
+            return;
+
+        SpellInfo const* tear = sSpellMgr->AssertSpellInfo(FeralTalents::Tear, GetCastDifficulty());
+        int32 const period = tear->GetEffect(EFFECT_0).ApplyAuraPeriod;
+        int32 const tearTicks = period > 0 ? std::max(tear->GetMaxDuration() / period, 1) : 1;
+
+        SpellEffectValue total = CalculatePct(rip->GetAmount() * rip->GetTotalTicks(), talent->GetAmount());
+        if (AuraEffect const* old = target->GetAuraEffect(FeralTalents::Tear, EFFECT_0, caster->GetGUID()))
+            total += old->GetAmount() * old->GetRemainingTicks();
+
+        caster->CastSpell(target, FeralTalents::Tear, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell(),
+            .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, total / tearTicks } }
+        });
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_dru_rip_and_tear::HandleAfterHit);
+    }
+};
+
+// 1243807 - Frantic Frenzy
+// the druid flickers effect 0 times, 200 ms apart, to the enemies in front of it (the cast target when the cone holds none),
+// clawing each with Frantic Frenzy 1244079 (a hit and a bleed on every enemy within 8 yd of it) and gaining 1278969's combo point
+class spell_dru_frantic_frenzy : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ FeralTalents::FranticFrenzyStrike, FeralTalents::FranticFrenzyEnergize });
+    }
+
+    void HandleDummy(SpellEffIndex /*effIndex*/)
+    {
+        if (Unit* target = GetHitUnit())
+            _targets.push_back(target->GetGUID());
+    }
+
+    void HandleAfterCast()
+    {
+        Unit* caster = GetCaster();
+        if (Unit* explicitTarget = GetExplTargetUnit())
+            if (std::ranges::find(_targets, explicitTarget->GetGUID()) == _targets.end())
+                _targets.insert(_targets.begin(), explicitTarget->GetGUID());
+
+        if (_targets.empty())
+            return;
+
+        int32 const strikes = std::max(GetEffectInfo(EFFECT_0).CalcValueAsInt(caster), 1);
+        TC_LOG_DEBUG("spells.druid", "Frantic Frenzy: {} strikes {} times over {} targets", caster->GetName(), strikes, _targets.size());
+        for (int32 i = 0; i < strikes; ++i)
+        {
+            ObjectGuid preferred = _targets[i % _targets.size()];
+            caster->m_Events.AddEventAtOffset([caster, preferred, targets = _targets]()
+            {
+                Unit* target = ObjectAccessor::GetUnit(*caster, preferred);
+                if (!target || !target->IsAlive() || !caster->IsValidAttackTarget(target))
+                {
+                    target = nullptr;
+                    for (ObjectGuid const& guid : targets)
+                    {
+                        Unit* other = ObjectAccessor::GetUnit(*caster, guid);
+                        if (other && other->IsAlive() && caster->IsValidAttackTarget(other))
+                        {
+                            target = other;
+                            break;
+                        }
+                    }
+                }
+
+                if (!target || !caster->IsAlive())
+                    return;
+
+                caster->CastSpell(target, FeralTalents::FranticFrenzyStrike, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+                caster->CastSpell(caster, FeralTalents::FranticFrenzyEnergize, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+            }, Milliseconds(StrikeIntervalMs * i));
+        }
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_dru_frantic_frenzy::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+        AfterCast += SpellCastFn(spell_dru_frantic_frenzy::HandleAfterCast);
+    }
+
+    static constexpr int32 StrikeIntervalMs = 200;
+    std::vector<ObjectGuid> _targets;
+};
+
+// 1244079 - Frantic Frenzy (strike), 1271863 - Unseen Slash (bleed)
+// a periodic damage effect with no target of its own is the tooltip's copy of the bleed: the core applies it to the cast target
+// beside the real one, so its ticks deal nothing
+class spell_dru_tooltip_bleed_copy : public AuraScript
+{
+    void HandlePeriodic(AuraEffect const* aurEff)
+    {
+        if (!aurEff->GetSpellEffectInfo().TargetA.GetTarget() && !aurEff->GetSpellEffectInfo().TargetB.GetTarget())
+            PreventDefaultAction();
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_dru_tooltip_bleed_copy::HandlePeriodic, EFFECT_ALL, SPELL_AURA_PERIODIC_DAMAGE);
+    }
+};
+
 // 22568 - Ferocious Bite
 class spell_dru_ferocious_bite : public SpellScript
 {
@@ -6278,6 +6695,17 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_embrace_of_the_dream_effect);
     RegisterSpellAndAuraScriptPair(spell_dru_entangling_roots, spell_dru_entangling_roots_aura);
     RegisterSpellScript(spell_dru_ferocious_bite);
+    RegisterSpellScript(spell_dru_ferocious_bite_talents);
+    RegisterSpellScript(spell_dru_unseen_attack);
+    RegisterSpellScript(spell_dru_unseen_slash_bleed);
+    RegisterSpellScript(spell_dru_tigers_fury_stalking_predator);
+    RegisterSpellScript(spell_dru_stalking_predator_consume);
+    RegisterSpellScript(spell_dru_no_proc);
+    RegisterSpellScript(spell_dru_tigers_tenacity);
+    RegisterSpellScript(spell_dru_tigers_tenacity_finisher);
+    RegisterSpellScript(spell_dru_rip_and_tear);
+    RegisterSpellScript(spell_dru_frantic_frenzy);
+    RegisterSpellScript(spell_dru_tooltip_bleed_copy);
     RegisterSpellAndAuraScriptPair(spell_dru_feral_frenzy, spell_dru_feral_frenzy_aura);
     RegisterSpellScript(spell_dru_ravage);
     RegisterSpellScript(spell_dru_ravage_consume);
