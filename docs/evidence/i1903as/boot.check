@@ -59,6 +59,6 @@ db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id
 log "268_brewmaster|rotation.*268.*(refus|error|fail|unknown)" == 0
 # i1903as: the druid spec-split passives are scripted; the Brewmaster rows no longer cast Celestial Infusion during a draw
 db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName='spell_dru_spec_split_passive' AND spell_id IN (474530,474541,1270592)" == 3
-db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_20_05_world_druid_spec_split_passives.sql'" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_20_07_world_druid_spec_split_passives.sql'" == 1
 db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id=268 AND rotation LIKE '%has_aura(450508) and has_aura(450711)%'" == 0
 db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id=268 AND rotation LIKE '%not has_aura(450711) and self_aura_amount_hp_pct(450508, 4) >= 95%'" == 1

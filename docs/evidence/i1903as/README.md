@@ -89,7 +89,7 @@ f 2.35 is 3 hits, all critical). The pooled reading across c-f is the one to tru
   the remainder only for a spell without SPELL_ATTR10_ROLLING_PERIODIC. e 0.12 (two ticks, one draw at 28 s), f 1.40.
 - **Counterstrike on 63 % of Tiger Palms, Tiger Palm 22.3/min (c)**: Blackout Combo 196736 has no `spell_proc` row and DB2
   ProcTypeMask 0x10, so every melee ability re-granted 228563 (76 % uptime, 10 applications, 23 refreshes) and the filler
-  Tiger Palm row kept firing. Fix (`2026_12_20_06_world_monk_blackout_combo_proc.sql`): SpellFamilyMask0 0x10, Blackout
+  Tiger Palm row kept firing. Fix (`2026_12_20_08_world_monk_blackout_combo_proc.sql`): SpellFamilyMask0 0x10, Blackout
   Kick 205523 only. d: 7 of 8 boss Tiger Palms carry Counterstrike 383800 (DmgDone `mods[383800:p100 ...]`), Tiger Palm
   15-16/min.
 - **Celestial Infusion 4.6/min (i1903aq) then 1 cast in 32 s (e)**: the 30 % pool floor of the filler row left the pull
@@ -103,13 +103,13 @@ f 2.35 is 3 hits, all critical). The pooled reading across c-f is the one to tru
 ### Feral
 - **Shred / Rip / Rake 1.51 / 1.56 / 1.61 (i1903aq)**: Circle of the Wild 474530 applied both its Feral 5 % and its
   Restoration 25 % (`$?a137012[$s3][$s1]`; SimC masks effects 1-2 off for non-Restoration). Fix (spell script
-  `spell_dru_spec_split_passive` for 474530, 474541, 1270592 Patient Custodian, `2026_12_20_05_world_druid_spec_split_passives.sql`):
+  `spell_dru_spec_split_passive` for 474530, 474541, 1270592 Patient Custodian, `2026_12_20_07_world_druid_spec_split_passives.sql`):
   each spec keeps only its effect pair. Prehit Shred ours/ref 1.22 -> parity in c. The after-armor boss ratios that stay high
   in c-d come from Sabertooth 391722 taken (x1.474) and Incarnation over the whole short pull (98 % uptime vs the reference's
   42 %); e/f Shred 0.93 / 0.77, Rip 0.99 / 1.01.
 - **Ravage 0.33 (i1903aq) / 2.18 (c)**: 0.33 was a reader gap (the energy multiplier is set by SetHitDamage after the log
   lines). After armor it was 2.18: the 441591 EFFECT_2 cone (TARGET_UNIT_CONE_CASTER_TO_DEST_ENEMY) also struck the primary
-  target. Fix (`spell_dru_ravage_arc`, `2026_12_20_07_world_druid_ravage_arc.sql`): the cone drops the explicit target.
+  target. Fix (`spell_dru_ravage_arc`, `2026_12_20_09_world_druid_ravage_arc.sql`): the cone drops the explicit target.
   e 0.85, f 0.74.
 - **Ferocious Bite 0.60**: reader gap as Ravage; after armor 0.64-0.84. Open: the extra-energy multiplier is near 0.2 (the
   rotation bites at low energy); cast rate 5.7-6.7 vs 10.7.
