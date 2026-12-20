@@ -1,3 +1,6 @@
+#!/usr/bin/env python3
+"""Chain 21 (route pull 10) of one party per row: the tank's pull.chain / secure / walk_plan / approach rows and its movement
+abilities from the chain's begin, 70 s. Usage: gather_timeline.py DB RUN SUFFIX [CHAIN]"""
 import sqlite3,json,sys
 db=sys.argv[1]; run=int(sys.argv[2]); suf=sys.argv[3]; chain=int(sys.argv[4]) if len(sys.argv)>4 else 21
 con=sqlite3.connect(f"file:{db}?mode=ro",uri=True)
