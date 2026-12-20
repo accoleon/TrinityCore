@@ -1,0 +1,5 @@
+PASS  1  log  3 >= 3  encounter [0-9]+ .The Hoardmonger. .* closed kill
+PASS  2  log  9 >= 9  The Hoardmonger .* leaps to the (Bone|Meat|Mushroom) Pile
+PASS  3  log  5 >= 3  The Hoardmonger .* event Slam spell 123(4021|5129) result 0
+PASS  4  log  3 >= 3  encounter [0-9]+ .The Hoardmonger. .* closed kill .*, 0 deat
+check: 4 passed, 0 failed
