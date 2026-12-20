@@ -29,9 +29,9 @@ run Rq8vjW6TXLaMwYPA#1 (keystone 24), built by `ref3209-window.py` with wcl-ref'
 
 | copy | kill | Onslaught cover (hits with all living behind) | Slam hits | deaths | Spectral Slash share (casts) |
 |---|---|---|---|---|---|
-| d i1 | 149.8 s | 3/3, 3/3, 3/3, 0/3 (Saedragliaxd dead), 5th none | 1, 2, 2, 2 | Saedragliaxd, Spectral Slash 1:51 | 28.8 % (13) |
-| e i2 | 125.3 s | 3/3, 3/3, 3/3, 3/3 | 1, 2, 1, 1 | none | 20.4 % (8) |
-| f i3 | 128.1 s | 3/3, 0/3, 0/3, none | 2, 1, 1, 1 | Tuflashorf 1:14, Tretrarreisf 1:42, Spectral Slash | 36.1 % (13+) |
+| d i1 | 149.8 s | 3/3, 3/3, 3/3, 0/3 (Saedragliaxd dead), 5th none | 1, 2, 2, 2 | Saedragliaxd, Spectral Slash 1:51 | 28.8 % (9 casts) |
+| e i2 | 125.3 s | 3/3, 3/3, 3/3, 3/3 | 1, 2, 1, 1 | none | 20.4 % (6 casts) |
+| f i3 | 128.1 s | 3/3, 0/3, 0/3, none | 2, 1, 1, 1 | Tuflashorf 1:14, Tretrarreisf 1:42, Spectral Slash | 36.1 % (19 casts) |
 
 Reference: Spectral Slash 2.2 % of damage taken; kill 220.7 s at keystone 24 with the Bonded Beasttamer pack in the pull
 (our kills are faster than the band: the reference is a +24 with adds, not comparable in time). No Slam hit more than 2
