@@ -1154,7 +1154,7 @@ bool BotDungeonMgr::WalkToGuideStep(Player* bot, Run& run, BotGuideStep const& s
         {
             // The carry lane's way round a creature that waits for its carry boss (`BotCarryOrders`).
             float wx = target.WorldX, wy = target.WorldY, wz = destZ;
-            BotCarryOrders::WaypointRound(bot, target.WorldX, target.WorldY, destZ, wx, wy, wz);
+            BotCarryOrders::WaypointRound(bot, target.WorldX, target.WorldY, destZ, wx, wy, wz, "dungeon_guide");
             BotSteer::MoveTo(bot, wx, wy, wz, toWaypoint ? "dungeon_guide_path" : "dungeon_guide");
         }
         run.Walk.GuideMoveTarget = &target;

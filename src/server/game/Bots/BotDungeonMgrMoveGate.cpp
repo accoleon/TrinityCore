@@ -16,6 +16,7 @@
  */
 
 #include "BotDungeonMgrInternal.h"
+#include "BotCarryOrders.h"
 
 namespace
 {
@@ -290,7 +291,12 @@ bool BotDungeonMgr::GateAct(Player* bot, Run& run, GateTarget const& gate, uint3
         {
             run.Gates.GateMoveMs = now ? now : 1;
             if (BotAI::MayMoveBot(bot, MoveOwner::Run, "dungeon_gate"))
-                BotSteer::MoveTo(bot, sp.X, sp.Y, sp.Z, "dungeon_gate");
+            {
+                // The carry lane's way round a creature that waits for its carry boss (`BotCarryOrders`).
+                float wx = sp.X, wy = sp.Y, wz = sp.Z;
+                BotCarryOrders::WaypointRound(bot, sp.X, sp.Y, sp.Z, wx, wy, wz, "dungeon_gate");
+                BotSteer::MoveTo(bot, wx, wy, wz, "dungeon_gate");
+            }
         }
         return true;
     }

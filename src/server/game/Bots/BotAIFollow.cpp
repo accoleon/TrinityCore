@@ -557,7 +557,7 @@ void BotAI::UpdateStopFollow(Player* anchor, uint32 now)
         {
             // The carry lane's way round a creature that waits for its carry boss (`BotCarryOrders`).
             float wx = anchor->GetPositionX(), wy = anchor->GetPositionY(), wz = anchor->GetPositionZ();
-            BotCarryOrders::WaypointRound(me, anchor->GetPositionX(), anchor->GetPositionY(), anchor->GetPositionZ(), wx, wy, wz);
+            BotCarryOrders::WaypointRound(me, anchor->GetPositionX(), anchor->GetPositionY(), anchor->GetPositionZ(), wx, wy, wz, "follow");
             BotSteer::MoveTo(me, wx, wy, wz, "follow");
         }
         return;

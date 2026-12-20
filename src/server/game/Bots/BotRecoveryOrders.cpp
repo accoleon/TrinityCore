@@ -708,7 +708,7 @@ bool BotRecoveryOrders::Execute(BotInstanceController& controller, Player* bot, 
         {
             // The run back goes round a creature that waits for its carry boss (`BotCarryOrders`).
             float rx = wx, ry = wy, rz = wz;
-            BotCarryOrders::WaypointRound(bot, wx, wy, wz, rx, ry, rz);
+            BotCarryOrders::WaypointRound(bot, wx, wy, wz, rx, ry, rz, why);
             BotSteer::MoveTo(bot, rx, ry, rz, why);
         }
     }

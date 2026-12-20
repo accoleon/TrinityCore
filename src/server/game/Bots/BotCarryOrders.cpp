@@ -331,7 +331,7 @@ bool BotCarryOrders::Defer(Run& run, Player* tank, Creature* head, Creature* blo
     return true;
 }
 
-bool BotCarryOrders::WaypointRound(Player* bot, float x, float y, float z, float& wx, float& wy, float& wz)
+bool BotCarryOrders::WaypointRound(Player* bot, float x, float y, float z, float& wx, float& wy, float& wz, char const* caller)
 {
     if (!bot || !bot->GetMap() || !bot->GetMap()->IsDungeon())
         return false;
@@ -391,7 +391,7 @@ bool BotCarryOrders::WaypointRound(Player* bot, float x, float y, float z, float
     float nearestYd = -1.0f;
     auto const row = [&](char const* result, uint32 points, std::size_t at)
     {
-        BotEvent("Travel", "carry", "round").Bot(bot).Str("result", result).UInt("threats", uint32(threats.size()))
+        BotEvent("Travel", "carry", "round").Bot(bot).Str("caller", caller ? caller : "").Str("result", result).UInt("threats", uint32(threats.size()))
             .UInt("points", points).UInt("enter", uint32(at)).Real("to_x", x).Real("to_y", y)
             .Real("way_x", wx).Real("way_y", wy).UInt("nearest_spawn", nearestSpawn).Real("nearest_rim_yd", nearestYd).Emit();
     };
