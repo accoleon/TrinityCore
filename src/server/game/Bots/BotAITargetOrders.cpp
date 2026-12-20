@@ -640,6 +640,12 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                         if (member->IsAlive() && sBotLfgMgr->IsPartyTank(member))
                             standPack = member->GetPosition();
             }
+            // Of the guard casters outside the stand's pack one keeps a guard: a melee kicker interrupts it so it walks into
+            // the stack (the reference's tagger kicks the far Earthwhisper Tender and it follows into the stack). The one a
+            // guard order already holds keeps it, else the nearest to the pack.
+            Creature* farGuard = nullptr;
+            bool farGuardHeld = false;
+            float farGuardYd = 0.0f;
             for (Player* const member : members)
             {
                 if (!member->IsAlive())
@@ -674,6 +680,12 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                             covered = true;
                     if (!offStand)
                         guards.push_back(caster);
+                    else if (!farGuard || (held && !farGuardHeld) || (held == farGuardHeld && standYd < farGuardYd))
+                    {
+                        farGuard = caster;
+                        farGuardHeld = held;
+                        farGuardYd = standYd;
+                    }
                     // One row per caster and state: guard (uncovered or held), covered, or outside the stand's pack.
                     uint8 const state = offStand ? 3 : held ? 2 : covered ? 0 : 1;
                     {
@@ -697,6 +709,8 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                     }
                 }
             }
+            if (farGuard)
+                guards.push_back(farGuard);
         }
         // With no encounter engaged the party's fight is trash: the lane plans only the guide's kill-first creatures and the
         // guard casters.
