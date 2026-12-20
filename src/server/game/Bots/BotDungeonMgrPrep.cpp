@@ -16,6 +16,7 @@
  */
 
 #include "BotDungeonMgrInternal.h"
+#include "BotDungeonPrepRules.h"
 #include "ChallengeModeRun.h"
 #include "DB2Stores.h"
 #include "Item.h"
@@ -52,6 +53,8 @@ namespace
     constexpr uint32 BOT_DUNGEON_KEYSTONE_COUNTDOWN_S = 5;
     constexpr uint32 BOT_DUNGEON_KEYSTONE_PHASE_MS = 90000;
     constexpr uint32 BOT_DUNGEON_KEYSTONE_LOG_MS = 5000;
+    /// The longest the gathered party waits at the Font for its healers to drink before the ready check.
+    constexpr uint32 BOT_DUNGEON_KEYSTONE_DRINK_MS = 40000;
 
     enum KeystonePhase : uint8
     {
@@ -446,6 +449,14 @@ float BotDungeonMgr::HealerManaFloor(Player* bot, Run const& run, std::string& o
     return floor;
 }
 
+bool BotDungeonMgr::HealerRegainsNoMana(Player const* healer)
+{
+    if (!healer || healer->GetMaxPower(POWER_MANA) <= 0)
+        return false;
+    return BotDungeonPrepRules::HealerRegainsNoMana(healer->GetPowerPct(POWER_MANA), healer->GetHealthPct(),
+        sBotQuestMgr->IsDrinking(healer), BotConsumables::Count(healer, BotConsumables::Category::Drink));
+}
+
 bool BotDungeonMgr::HealerReadyHolds(Player* bot, Run& run, uint32 now, bool movementOverridden)
 {
     if (run.Wipe || run.Entry || run.Ending || run.Prep.HealerHoldSpentPull == run.Pulls)
@@ -457,6 +468,7 @@ bool BotDungeonMgr::HealerReadyHolds(Player* bot, Run& run, uint32 now, bool mov
 
     // Only between fights: any member in combat (a pack still on the party, a patrol) ends the question.
     std::vector<Player*> waiting;
+    std::vector<Player*> dry;
     std::size_t healers = 0;
     for (GroupReference const& reference : group->GetMembers())
     {
@@ -472,7 +484,25 @@ bool BotDungeonMgr::HealerReadyHolds(Player* bot, Run& run, uint32 now, bool mov
             continue;
         ++healers;
         if (!sBotRotationMgr->IsReadyForCombat(member))
+        {
+            // A healer short on mana that carries no drink and is not drinking does not regain it in a hold: the
+            // party pulls, as players do with a healer who has nothing to drink.
+            if (HealerRegainsNoMana(member))
+            {
+                dry.push_back(member);
+                continue;
+            }
             waiting.push_back(member);
+        }
+    }
+    if (!dry.empty() && run.Prep.HealerDryLoggedPull != run.Pulls)
+    {
+        run.Prep.HealerDryLoggedPull = run.Pulls;
+        std::string who;
+        for (Player* const member : dry)
+            who += Trinity::StringFormat("{}{} {:.0f}% mana", who.empty() ? "" : ", ", member->GetName(), member->GetPowerPct(POWER_MANA));
+        RunRow("pull", "healer_hold", bot, run.Group, run.InstanceId).Str("result", "not_held").Str("why", "no_drink")
+            .UInt("pull_n", run.Pulls).Str("healers", who).Emit();
     }
 
     // A raid's healers cover one another: the raid waits only while most of them are not ready, a party for each.
@@ -1052,6 +1082,7 @@ bool BotDungeonMgr::UpdateKeystone(Player* bot, Run& run, uint32 now, bool movem
         run.Keystone.KeyLevel = holderLevel;
         run.Keystone.KeyPhaseMs = now ? now : 1;
         run.Keystone.KeyReady.clear();
+        run.Keystone.KeyDrinkSinceMs = 0;
         RunRow("run", "keystone", bot, run.Group, run.InstanceId).Str("result", "holder").Str("holder", holder->GetName())
             .UInt("challenge_mode", holderChallengeMode).UInt("level", holderLevel).UInt("font", font->GetEntry())
             .Str("font_guid", font->GetGUID().ToString()).Real("font_yd", bot->GetExactDist2d(font)).Str("keys", keys).Emit();
@@ -1105,6 +1136,53 @@ bool BotDungeonMgr::UpdateKeystone(Player* bot, Run& run, uint32 now, bool movem
             }
             if (waiting.empty() && !holder->GetGameObjectIfCanInteractWith(font->GetGUID(), GAMEOBJECT_TYPE_KEYSTONE_RECEPTACLE))
                 waiting = Trinity::StringFormat("{} cannot use the Font yet ({:.1f} yd)", holder->GetName(), holder->GetExactDist2d(font));
+
+            // A player party fills its healer's mana before the timer starts: a healer that is drinking, or that is
+            // below its ready line with a drink to drink, is waited for (bounded) once the party stands at the Font.
+            if (waiting.empty())
+            {
+                std::string drinking;
+                for (GroupReference const& reference : group->GetMembers())
+                {
+                    Player* const member = reference.GetSource();
+                    if (!member || !member->IsInWorld() || member->GetMap() != map || !member->IsAlive() || IsRealPlayer(member)
+                        || !sBotRotationMgr->IsPartyHealer(member) || member->GetMaxPower(POWER_MANA) <= 0)
+                        continue;
+                    bool const drinkingNow = sBotQuestMgr->IsDrinking(member);
+                    bool const sipping = drinkingNow && member->GetPowerPct(POWER_MANA) < 100.0f;
+                    if (BotDungeonPrepRules::KeystoneWaitsForDrink(drinkingNow, member->GetPowerPct(POWER_MANA),
+                        sBotRotationMgr->IsReadyForCombat(member), BotConsumables::Count(member, BotConsumables::Category::Drink)))
+                        drinking += Trinity::StringFormat("{}{} {} ({:.0f}% mana)", drinking.empty() ? "" : ", ", member->GetName(),
+                            sipping ? "drinking" : "to drink", member->GetPowerPct(POWER_MANA));
+                }
+                if (drinking.empty())
+                {
+                    // 1 marks a wait already given up: it is not started again.
+                    if (run.Keystone.KeyDrinkSinceMs > 1u)
+                    {
+                        RunRow("run", "keystone", bot, run.Group, run.InstanceId).Str("result", "drunk")
+                            .Real("seconds", getMSTimeDiff(run.Keystone.KeyDrinkSinceMs, now) / 1000.0).Emit();
+                        run.Keystone.KeyDrinkSinceMs = 1u;
+                    }
+                }
+                else
+                {
+                    if (!run.Keystone.KeyDrinkSinceMs)
+                    {
+                        run.Keystone.KeyDrinkSinceMs = now > 1u ? now : 2u;
+                        RunRow("run", "keystone", bot, run.Group, run.InstanceId).Str("result", "drink").Str("healers", drinking).Emit();
+                        Announce(run, "Key", "Drinking before the key", 2);
+                    }
+                    if (run.Keystone.KeyDrinkSinceMs > 1u && getMSTimeDiff(run.Keystone.KeyDrinkSinceMs, now) < BOT_DUNGEON_KEYSTONE_DRINK_MS)
+                        waiting = "drinking: " + drinking;
+                    else if (run.Keystone.KeyDrinkSinceMs > 1u)
+                    {
+                        RunRow("run", "keystone", bot, run.Group, run.InstanceId).Str("result", "drink_gave_up")
+                            .UInt("seconds", BOT_DUNGEON_KEYSTONE_DRINK_MS / IN_MILLISECONDS).Str("healers", drinking).Emit();
+                        run.Keystone.KeyDrinkSinceMs = 1u;
+                    }
+                }
+            }
 
             if (!waiting.empty())
             {

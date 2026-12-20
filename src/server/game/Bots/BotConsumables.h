@@ -66,6 +66,12 @@ namespace BotConsumables
     /// aura at a time, as the game keeps it). Returns true when one was used.
     bool UsePrePullFlask(Player* bot);
 
+    /// A dungeon party member that drinks for mana and carries fewer than \a low usable drinks is stocked up to
+    /// \a stack of the strongest vendor-sold drink it can use (a plain vendor item, no extended cost or condition),
+    /// paying the vendor price when its money covers it, as a player buys water before a dungeon. Logs
+    /// `Items.consumable.supplied`, or `Items.consumable.none` with why=no_vendor_drink. Returns the count added.
+    uint32 SupplyDrinks(Player* bot, uint32 low, uint32 stack);
+
     /// The heal-over-time aura of the Recuperate channel (spell 1231411), read once from that spell's
     /// SPELL_EFFECT_TRIGGER_SPELL; 0 when the spell or the effect is missing.
     uint32 RecuperateHealSpell();

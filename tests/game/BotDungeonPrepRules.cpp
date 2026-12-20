@@ -1,0 +1,50 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "tc_catch2.h"
+#include "BotDungeonPrepRules.h"
+
+using namespace BotDungeonPrepRules;
+
+TEST_CASE("BotDungeonPrepRules: a dry healer short on mana is not held for", "[bots][dungeonprep]")
+{
+    // The key-start case: 44% mana, 95% health, no drink, not drinking.
+    REQUIRE(HealerRegainsNoMana(44.0f, 95.0f, false, 0));
+    // A drink in the bags or one up: the hold gives the mana back.
+    REQUIRE_FALSE(HealerRegainsNoMana(44.0f, 95.0f, false, 20));
+    REQUIRE_FALSE(HealerRegainsNoMana(44.0f, 95.0f, true, 0));
+    // Health is the shortfall: the healer heals itself in the hold.
+    REQUIRE_FALSE(HealerRegainsNoMana(80.0f, 40.0f, false, 0));
+}
+
+TEST_CASE("BotDungeonPrepRules: the keystone waits for a healer to drink to full", "[bots][dungeonprep]")
+{
+    REQUIRE(KeystoneWaitsForDrink(true, 70.0f, true, 19));
+    REQUIRE_FALSE(KeystoneWaitsForDrink(true, 100.0f, true, 19));
+    REQUIRE(KeystoneWaitsForDrink(false, 44.0f, false, 20));
+    // Nothing to drink: the key goes in.
+    REQUIRE_FALSE(KeystoneWaitsForDrink(false, 44.0f, false, 0));
+    REQUIRE_FALSE(KeystoneWaitsForDrink(false, 95.0f, true, 20));
+}
+
+TEST_CASE("BotDungeonPrepRules: a short stack of drinks is topped up once", "[bots][dungeonprep]")
+{
+    REQUIRE(DrinksToSupply(0, 5, 20) == 20);
+    REQUIRE(DrinksToSupply(3, 5, 20) == 17);
+    REQUIRE(DrinksToSupply(5, 5, 20) == 0);
+    REQUIRE(DrinksToSupply(40, 5, 20) == 0);
+}

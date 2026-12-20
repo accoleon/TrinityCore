@@ -275,6 +275,9 @@ bool BotDungeonMgr::GateAct(Player* bot, Run& run, GateTarget const& gate, uint3
     uint32 const heldSpell = GateHeldClickSpell(use);
     Player* user = nullptr;
     float best = 0.0f;
+    // A held use roots its user for the channel: the puller leaves it to another member and goes on to the next spawn
+    // (a party gathers in parallel: one member fishes while the rest move on), and takes it only when nobody else can.
+    Player* pullerUser = nullptr;
     for (GroupReference const& reference : group->GetMembers())
     {
         Player* const member = reference.GetSource();
@@ -292,6 +295,11 @@ bool BotDungeonMgr::GateAct(Player* bot, Run& run, GateTarget const& gate, uint3
             if (walked != run.Gates.GateHeldWalkMs.end() && getMSTimeDiff(walked->second, now) < BOT_DUNGEON_GATE_HELD_WALK_MS)
                 continue;
         }
+        if (heldSpell && member->GetGUID() == run.Tank)
+        {
+            pullerUser = member;
+            continue;
+        }
         float const d = std::hypot(sp.X - member->GetPositionX(), sp.Y - member->GetPositionY());
         if (!user || d < best)
         {
@@ -299,6 +307,8 @@ bool BotDungeonMgr::GateAct(Player* bot, Run& run, GateTarget const& gate, uint3
             best = d;
         }
     }
+    if (!user)
+        user = pullerUser;
     if (!user)
         return true;
 

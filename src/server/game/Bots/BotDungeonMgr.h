@@ -1032,6 +1032,8 @@ private:
             bool EntryQuestTimedOut = false;
             /// When each member last looked for a carried flask to use out of combat (guid -> getMSTime).
             std::map<ObjectGuid, uint32> FlaskCheckMs;   // bot-state: owner Run
+            /// The members whose drinks the run has looked at once (`SupplyDrinks` at the run's first tick on the map).
+            std::set<ObjectGuid> DrinkChecked;   // bot-state: owner Run
             /// The pre-pull phase of a boss pull (`PrePullHolds`): the boss, when the countdown began and ends (getMSTime),
             /// the moment the members' openers are timed to land (just after the end), and the boss
             /// whose countdown has run (its pull goes ahead; a new boss starts a new countdown).
@@ -1095,6 +1097,8 @@ private:
             /// A wipe closed with the pulled pack still committed: the puller's re-open on it waits (bounded) for the
             /// healers like a fresh pull does, once.
             bool HealerHoldReopen = false;
+            /// The pull number a healer that regains no mana (no drink carried, none up) was last logged as not held for.
+            uint32 HealerDryLoggedPull = std::numeric_limits<uint32>::max();
         };
         PrepState Prep;
 
@@ -1113,6 +1117,8 @@ private:
             uint32 KeyPhaseMs = 0;
             uint32 KeyCountdownEndMs = 0;
             uint32 KeyLogMs = 0;
+            /// When the gathered party began waiting for its healers to drink before the ready check (0: not waiting).
+            uint32 KeyDrinkSinceMs = 0;
             std::set<ObjectGuid> KeyReady;   // bot-state: owner Run
         };
         KeystoneState Keystone;
@@ -2092,6 +2098,8 @@ private:
     /// healer on the run's map is not at its rotation row's `ready` condition (drinking back to its mana
     /// line); one hold per pull, bounded by BOT_DUNGEON_HEALER_HOLD_MS.
     bool HealerReadyHolds(Player* bot, Run& run, uint32 now, bool movementOverridden);
+    /// A healer below its mana line that carries no drink and is not drinking: no hold gives it its mana back.
+    static bool HealerRegainsNoMana(Player const* healer);
     /// The pre-pull phase of a boss pull: true while the countdown before the puller opens on \a boss runs (the puller
     /// holds, the group countdown is shown, the members' openers are timed to land at `PrePullLandMs`). Ends at once
     /// when a member is in combat. One countdown per boss; `Group.pull.prepull` rows (started, pull, aborted).

@@ -18,9 +18,12 @@
 #include "BotConsumables.h"
 #include "BotIds.h"
 #include "BotEventLog.h"
+#include "BotDungeonPrepRules.h"
 #include "Item.h"
 #include "ItemTemplate.h"
+#include "CreatureData.h"
 #include "Log.h"
+#include "ObjectMgr.h"
 #include "ObjectGuid.h"
 #include "Player.h"
 #include "SpellAuraDefines.h"
@@ -35,6 +38,8 @@
 #include <cstring>
 #include <map>
 #include <mutex>
+#include <set>
+#include <vector>
 
 namespace BotConsumables
 {
@@ -367,6 +372,66 @@ bool UsePrePullFlask(Player* bot)
     uint32 itemEntry = 0;
     uint32 spellId = 0;
     return Use(bot, Category::Flask, false, itemEntry, spellId) == UseResult::Used;
+}
+
+uint32 SupplyDrinks(Player* bot, uint32 low, uint32 stack)
+{
+    if (!bot || !bot->IsInWorld() || bot->GetMaxPower(POWER_MANA) <= 0)
+        return 0;
+    uint32 const have = Count(bot, Category::Drink);
+    uint32 const want = BotDungeonPrepRules::DrinksToSupply(have, low, stack);
+    if (!want)
+        return 0;
+
+    // Every drink a vendor sells for money alone, read once from the vendor lists.
+    static std::vector<ItemTemplate const*> const vendorDrinks = []()
+    {
+        std::vector<ItemTemplate const*> drinks;
+        std::set<uint32> seen;
+        for (auto const& [vendorEntry, list] : sObjectMgr->GetCacheVendorItemContainer())
+            for (VendorItem const& vendorItem : list.m_items)
+            {
+                if (vendorItem.Type != ITEM_VENDOR_TYPE_ITEM || vendorItem.ExtendedCost || vendorItem.PlayerConditionId
+                    || !seen.insert(vendorItem.item).second)
+                    continue;
+                ItemTemplate const* proto = sObjectMgr->GetItemTemplate(vendorItem.item);
+                if (proto && proto->GetBuyPrice() && (Classify(proto) & BIT(Category::Drink)))
+                    drinks.push_back(proto);
+            }
+        return drinks;
+    }();
+
+    ItemTemplate const* best = nullptr;
+    for (ItemTemplate const* proto : vendorDrinks)
+        if (bot->CanUseItem(proto) == EQUIP_ERR_OK && (!best || Strength(proto) > Strength(best)))
+            best = proto;
+    if (!best)
+    {
+        BotEvent("Items", "consumable", "none").Bot(bot).Str("category", Name(Category::Drink)).Str("why", "no_vendor_drink").Emit();
+        return 0;
+    }
+
+    ItemPosCountVec dest;
+    uint32 noSpace = 0;
+    if (bot->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, best->GetId(), want, &noSpace) != EQUIP_ERR_OK && want <= noSpace)
+    {
+        BotEvent("Items", "consumable", "none").Bot(bot).Str("category", Name(Category::Drink)).Str("why", "bags_full").UInt("item", best->GetId()).Emit();
+        return 0;
+    }
+    uint32 const count = want - noSpace;
+    Item* const item = bot->StoreNewItem(dest, best->GetId(), true);
+    if (!item)
+        return 0;
+    bot->SendNewItem(item, count, true, false);
+
+    uint64 const price = uint64(best->GetBuyPrice()) * count / std::max<uint32>(1, best->GetBuyCount());
+    uint64 const paid = bot->GetMoney() >= price ? price : 0;
+    if (paid)
+        bot->ModifyMoney(-int64(paid));
+    BotEvent("Items", "consumable", "supplied").Bot(bot).Str("category", Name(Category::Drink)).UInt("item", best->GetId())
+        .Str("name", best->GetName(DEFAULT_LOCALE)).UInt("count", count).UInt("had", have).UInt("copper", paid)
+        .Real("mana", bot->GetPowerPct(POWER_MANA)).Emit();
+    return count;
 }
 
 uint32 RecuperateHealSpell()

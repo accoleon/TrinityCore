@@ -25,6 +25,9 @@ namespace
 {
     /// How often a member out of combat looks for a carried flask whose aura it lacks.
     constexpr uint32 BOT_DUNGEON_FLASK_CHECK_MS = 5000;
+    /// A member that drinks carries at least this many drinks into a run, topped up to the stack.
+    constexpr uint32 BOT_DUNGEON_DRINK_LOW = 5;
+    constexpr uint32 BOT_DUNGEON_DRINK_STACK = 20;
     /// How often the kill book looks at the party's surroundings. A kill is
     /// credited from the corpse the book already recorded, so the scan only has
     /// to be faster than a creature's corpse stays: once a second.
@@ -492,6 +495,12 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
     // progress owns the member's movement for the tick.
     if (UpdateEntryQuests(bot, run, now, movementOverridden))
         return;
+
+    // A member that drinks for mana comes stocked with drinks for its level, as a player buys water before a dungeon:
+    // its first tick on the map out of combat tops up a short stack once.
+    if (!bot->IsInCombat() && bot->IsAlive() && run.Prep.DrinkChecked.insert(bot->GetGUID()).second
+        && (sBotRotationMgr->IsPartyHealer(bot) || bot->GetPowerType() == POWER_MANA))
+        BotConsumables::SupplyDrinks(bot, BOT_DUNGEON_DRINK_LOW, BOT_DUNGEON_DRINK_STACK);
 
     // A carried flask goes on out of combat before a pull, as a player drinks one in the raid.
     if (!bot->IsInCombat())
