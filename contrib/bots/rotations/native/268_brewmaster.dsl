@@ -22,7 +22,8 @@ include _kits/dispel_assigned.dsl 218164
 when in_combat and knows(119381) and attackers >= 3 and ready(119381) -> cast 119381
 
 # Item 1033: the wall on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold wall below.
-when in_combat and knows(115203) and self_deadly and not has_aura(115203) and ready(115203) -> cast 115203
+# While the tank draws a chained gather (`pull_gather` 1) the wall waits for the stand unless the tank is at half health.
+when in_combat and knows(115203) and self_deadly and (pull_gather != 1 or self_hp_pct <= 50) and not has_aura(115203) and ready(115203) -> cast 115203
 when in_combat and knows(322507) and self_deadly and not has_aura(322507) and ready(322507) -> cast 322507
 # 4. Defensives: Fortifying Brew 115203; Celestial Infusion 1241059 / Celestial Brew 322507. Expel Harm
 #    322101 sits below Keg Smash (section 9).

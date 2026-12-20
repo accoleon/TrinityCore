@@ -1,0 +1,26 @@
+== party d (instance 4), keystone start t=1797777997180
+-- lust (guide: route pull 7 Spirit of Hunger at 34.3 s, route pull 20 Avatar of Determination at 679.7 s)
+      76.0 s order  Kukokarnd spell 2825 route_pull 7 victim 245855 spawn 11000504 from_pull 0 ms
+      79.0 s order  Kukokarnd landed  target 245855 from_pull 3017 ms
+      90.3 s order  Kukokarnd landed own target 0 from_pull 0 ms
+     103.1 s order  Kukokarnd landed own target 0 from_pull 0 ms
+     116.1 s order  Kukokarnd landed own target 0 from_pull 0 ms
+-- chained gathers
+     163.1 s chain 21 begin living 17 pack 17
+     206.4 s chain 21 collapse_begin fighting 6 near8yd 2 far 52 yd entry 241814 stand 0 ms tank 99%
+     214.5 s chain 21 collapse_bound fighting 5 near8yd 2 far 41 yd entry 241814 stand 8044 ms tank 100%
+     214.5 s chain 21 END gathered after 51.4 s pack 14 alive 5 skipped 4 tank 100% min 91%
+     273.3 s chain 11 begin living 7 pack 7
+     300.4 s chain 11 collapse_begin fighting 5 near8yd 1 far 33 yd entry 241814 stand 0 ms tank 100%
+     302.4 s chain 11 collapsed fighting 5 near8yd 4 far 24 yd entry 241814 stand 2017 ms tank 100%
+     302.4 s chain 11 END gathered after 29.1 s pack 7 alive 5 skipped 1 tank 100% min 99%
+     658.3 s chain 51 begin living 21 pack 21
+     711.1 s chain 51 collapse_begin fighting 2 near8yd 1 far 23 yd entry 241814 stand 0 ms tank 100%
+     716.5 s chain 51 collapsed fighting 1 near8yd 1 far 0 yd entry 0 stand 5311 ms tank 100%
+     716.5 s chain 51 END gathered after 58.2 s pack 24 alive 4 skipped 2 tank 100% min 92%
+     741.4 s chain 61 begin living 11 pack 11
+     774.3 s chain 61 collapse_begin fighting 9 near8yd 5 far 30 yd entry 241874 stand 0 ms tank 99%
+     775.4 s chain 61 collapsed fighting 9 near8yd 8 far 13 yd entry 241874 stand 1126 ms tank 95%
+     775.4 s chain 61 END gathered after 34.0 s pack 11 alive 9 skipped 2 tank 95% min 95%
+-- deaths 0: 
+-- encounter 3207 The Hoardmonger: pulled 576.9 s (reference The Hoardmonger 270 s), ended 611.2 s, kill, 34.4 s

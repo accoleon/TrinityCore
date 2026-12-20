@@ -1,0 +1,133 @@
+== party a: chain21 begin 666.7 s, collapse - s, tank death 715.108 s; window 666.7-715.1
+sec  hp%  orig_k stag_k taken_k healed_k swings avoided
+  0     0       0      0        0        0      0      0
+  1     0       0      0        0        0      0      0
+  2     0       0      0        0        0      0      0
+  4     0       0      0        0        0      0      0
+  5     0       0      0        0        0      0      0
+  7     0       0      0        0        0      0      0
+  9     0       0      0        0        0      0      0
+ 10     0       0      0        0        0      0      0
+ 12     0       0      0        0        0      0      0
+ 14     0       0      0        0        0      0      0
+ 15   100       0      0        0        0      1      1
+ 16     0       0      0        0        0      0      0
+ 17     0       0      0        0        2      0      0
+ 18   100       0      0        0        0      1      1
+ 19   100       0      0        0        0      1      1
+ 20    99    1724   1292      371      371      3      1
+ 21    95     409    263       94       28      1      0
+ 22    76    2185   1460      454      180      3      0
+ 23    98      84      0       59      376      1      1
+ 24    98      84      0       59       66      0      0
+ 25    98      84      0       59       50      0      0
+ 26    95      84      0       59       15      0      0
+ 27    93      84      0       59       27      0      0
+ 28    90      84      0       59       21      0      0
+ 29    87      84      0       65       15      0      0
+ 30    82      84      0       84       14      0      0
+ 31    86      84      0       84      161      0      0
+ 32    85      42      0       42       91      0      0
+ 33     0       0      0        0       15      0      0
+ 34     0       0      0        0       47      0      0
+ 35     0       0      0        0        8      0      0
+ 36    77    1397   1063      291      357      1      0
+ 37    91     819    584      211       80      4      2
+ 38    85     100      0      100       19      0      0
+ 39    75     897    628      243      355      4      2
+ 40    84     148      0      148        9      0      0
+ 41    95     148      0      148      329      0      0
+ 42    90     148      0      148       86      0      0
+ 43    82     148      0      148      203      0      0
+ 44    60    2533   1368      897      388      5      2
+ 45    69     102      0       55      179      0      0
+ 46    39    2033   1404      574      159      4      2
+ 47    33    1362    863      466      351      4      1
+ 48     0    4084   3043      643      159      3      0
+-- taken by source (k/s over the window, n, avoided, staggered k/s, absorbed k/s)
+   Stagger                               49 n  44 avoid   0 orig     55 stag      0 abs      6
+   Territorial Matria:melee              43 n   8 avoid   1 orig    202 stag    145 abs    146
+   Curious Yearling:melee                15 n  23 avoid  12 orig     83 stag     62 abs     66
+   Earthwhisper Tende:melee               5 n   2 avoid   0 orig     25 stag     20 abs     20
+   Thornclaw Gatherer:melee               5 n   3 avoid   1 orig     28 stag     21 abs     22
+-- healing received (k/s)
+   Brew     216521    15.8
+   Brew     383701    13.1
+   Brew    1263408    10.8
+   Resto     61295     7.6
+   Brew     124507     7.2
+   Resto   1268684     6.2
+   Resto     77472     5.8
+   Brew     143924     4.0
+   Resto      1064     2.5
+   Resto   1267745     2.3
+   Resto       379     2.2
+   Resto     73921     2.2
+   Resto    382024     1.3
+   Brew     130654     1.1
+   Brew     322101     1.1
+   Resto     52042     1.1
+-- absorbed by aura (k/s): 115069 247, 1241059 9, 455179 4
+-- Brew casts: 121253x5, 119582x4, 115181x3, 322101x3, 205523x2, 119381x1, 1241059x1
+-- Resto casts: 61295x6, 470411x3, 188443x1, 1064x1, 77472x1
+-- rows
+  666.7 Brew   controller.order {"order_id":116,"kind":"pull_walk","bot":"Viadoka","party":1,"target_guid":170,"target_entry":241809,"spell":0,"spell_name":"","state":"issued","reason":"","att
+  666.7 Brew   controller.order {"order_id":116,"kind":"pull_walk","bot":"Viadoka","party":1,"target_guid":170,"target_entry":241809,"spell":0,"spell_name":"","state":"accepted","reason":"","a
+  676.8 Brew   controller.order {"order_id":116,"kind":"pull_walk","bot":"Viadoka","party":1,"target_guid":170,"target_entry":241809,"spell":0,"spell_name":"","state":"fired","reason":"","atte
+  680.8 Brew   controller.order {"order_id":116,"kind":"pull_walk","bot":"Viadoka","party":1,"target_guid":170,"target_entry":241809,"spell":0,"spell_name":"","state":"landed","reason":"","att
+  680.8 Brew   controller.order {"order_id":117,"kind":"pull_walk","bot":"Viadoka","party":1,"target_guid":166,"target_entry":241809,"spell":0,"spell_name":"","state":"issued","reason":"","att
+  680.8 Brew   controller.order {"order_id":117,"kind":"pull_walk","bot":"Viadoka","party":1,"target_guid":166,"target_entry":241809,"spell":0,"spell_name":"","state":"accepted","reason":"","a
+  680.8 Brew   controller.order {"order_id":117,"kind":"pull_walk","bot":"Viadoka","party":1,"target_guid":166,"target_entry":241809,"spell":0,"spell_name":"","state":"fired","reason":"","atte
+  682.1 Brew   controller.order {"order_id":117,"kind":"pull_walk","bot":"Viadoka","party":1,"target_guid":166,"target_entry":241809,"spell":0,"spell_name":"","state":"landed","reason":"","att
+  682.1 Brew   controller.order {"order_id":118,"kind":"pull_walk","bot":"Viadoka","party":1,"target_guid":227,"target_entry":241813,"spell":0,"spell_name":"","state":"issued","reason":"","att
+  682.1 Brew   controller.order {"order_id":118,"kind":"pull_walk","bot":"Viadoka","party":1,"target_guid":227,"target_entry":241813,"spell":0,"spell_name":"","state":"accepted","reason":"","a
+  683.0 Brew   cooldown.cast {"spell":119381,"line":85,"haste":false,"opener":false,"cooldown_ms":60000,"encounter":false,"in_combat":true,"target_entry":241809,"victim_entry":241809}
+  684.6 Brew   controller.order {"order_id":118,"kind":"pull_walk","bot":"Viadoka","party":1,"target_guid":227,"target_entry":241813,"spell":0,"spell_name":"","state":"missed","reason":"range"
+  684.6 Brew   controller.order {"order_id":119,"kind":"pull_walk","bot":"Viadoka","party":1,"target_guid":230,"target_entry":245855,"spell":0,"spell_name":"","state":"issued","reason":"","att
+  684.6 Brew   controller.order {"order_id":119,"kind":"pull_walk","bot":"Viadoka","party":1,"target_guid":230,"target_entry":245855,"spell":0,"spell_name":"","state":"accepted","reason":"","a
+  687.0 Brew   damage.stagger_cleared {"spell":119582,"amount":775386,"pool_before":1292310,"pool_after":516924}
+  687.2 Brew   controller.order {"order_id":119,"kind":"pull_walk","bot":"Viadoka","party":1,"target_guid":230,"target_entry":245855,"spell":0,"spell_name":"","state":"missed","reason":"range"
+  687.2 Brew   controller.order {"order_id":120,"kind":"pull_walk","bot":"Viadoka","party":1,"target_guid":225,"target_entry":241814,"spell":0,"spell_name":"","state":"issued","reason":"","att
+  687.2 Brew   controller.order {"order_id":120,"kind":"pull_walk","bot":"Viadoka","party":1,"target_guid":225,"target_entry":241814,"spell":0,"spell_name":"","state":"accepted","reason":"","a
+  689.7 Brew   controller.order {"order_id":120,"kind":"pull_walk","bot":"Viadoka","party":1,"target_guid":225,"target_entry":241814,"spell":0,"spell_name":"","state":"missed","reason":"range"
+  689.7 Brew   controller.order {"order_id":121,"kind":"pull_walk","bot":"Viadoka","party":1,"target_guid":214,"target_entry":241809,"spell":0,"spell_name":"","state":"issued","reason":"","att
+  689.7 Brew   controller.order {"order_id":121,"kind":"pull_walk","bot":"Viadoka","party":1,"target_guid":214,"target_entry":241809,"spell":0,"spell_name":"","state":"accepted","reason":"","a
+  689.7 Brew   controller.order {"order_id":121,"kind":"pull_walk","bot":"Viadoka","party":1,"target_guid":214,"target_entry":241809,"spell":0,"spell_name":"","state":"fired","reason":"","atte
+  689.7 Brew   damage.stagger_cleared {"spell":119582,"amount":1203196,"pool_before":2005327,"pool_after":802130}
+  689.9 Brew   cooldown.cast {"spell":115399,"line":112,"haste":false,"opener":false,"cooldown_ms":120000,"encounter":false,"in_combat":true,"target_entry":0,"victim_entry":241809}
+  692.7 Resto  controller.order {"order_id":122,"kind":"kick","bot":"Kukokarna","party":1,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"issued","re
+  692.7 Resto  controller.order {"order_id":122,"kind":"kick","bot":"Kukokarna","party":1,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"accepted","
+  692.8 Resto  controller.order {"order_id":122,"kind":"kick","bot":"Kukokarna","party":1,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"fired","rea
+  692.8 Resto  controller.order {"order_id":122,"kind":"kick","bot":"Kukokarna","party":1,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"landed","re
+  695.6 Arms   controller.order {"order_id":123,"kind":"kick","bot":"Tretrarreisa","party":1,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"issued",
+  695.6 Arms   controller.order {"order_id":123,"kind":"kick","bot":"Tretrarreisa","party":1,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"accepted
+  697.9 Arms   controller.order {"order_id":123,"kind":"kick","bot":"Tretrarreisa","party":1,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"fired","
+  697.9 Arms   controller.order {"order_id":123,"kind":"kick","bot":"Tretrarreisa","party":1,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"landed",
+  699.2 Brew   damage.stagger_cleared {"spell":0,"amount":7,"pool_before":7,"pool_after":0}
+  699.7 Brew   controller.order {"order_id":121,"kind":"pull_walk","bot":"Viadoka","party":1,"target_guid":214,"target_entry":241809,"spell":0,"spell_name":"","state":"missed","reason":"no_out
+  699.7 Brew   controller.order {"order_id":124,"kind":"pull_walk","bot":"Viadoka","party":1,"target_guid":218,"target_entry":241809,"spell":0,"spell_name":"","state":"issued","reason":"","att
+  699.7 Brew   controller.order {"order_id":124,"kind":"pull_walk","bot":"Viadoka","party":1,"target_guid":218,"target_entry":241809,"spell":0,"spell_name":"","state":"accepted","reason":"","a
+  699.7 Brew   controller.order {"order_id":124,"kind":"pull_walk","bot":"Viadoka","party":1,"target_guid":218,"target_entry":241809,"spell":0,"spell_name":"","state":"fired","reason":"","atte
+  701.6 Brew   controller.order {"order_id":124,"kind":"pull_walk","bot":"Viadoka","party":1,"target_guid":218,"target_entry":241809,"spell":0,"spell_name":"","state":"landed","reason":"","att
+  701.6 Brew   controller.order {"order_id":125,"kind":"pull_walk","bot":"Viadoka","party":1,"target_guid":209,"target_entry":241813,"spell":0,"spell_name":"","state":"issued","reason":"","att
+  701.6 Brew   controller.order {"order_id":125,"kind":"pull_walk","bot":"Viadoka","party":1,"target_guid":209,"target_entry":241813,"spell":0,"spell_name":"","state":"accepted","reason":"","a
+  703.6 Brew   damage.stagger_cleared {"spell":119582,"amount":637511,"pool_before":1062519,"pool_after":425007}
+  703.6 Feral  controller.order {"order_id":126,"kind":"kick","bot":"Tuflashora","party":1,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"issued","r
+  703.6 Feral  controller.order {"order_id":126,"kind":"kick","bot":"Tuflashora","party":1,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"accepted",
+  705.4 Brew   controller.order {"order_id":125,"kind":"pull_walk","bot":"Viadoka","party":1,"target_guid":209,"target_entry":241813,"spell":0,"spell_name":"","state":"fired","reason":"","atte
+  706.3 Resto  cooldown.cast {"spell":378081,"line":143,"haste":false,"opener":false,"cooldown_ms":60000,"encounter":false,"in_combat":true,"target_entry":0,"victim_entry":241813}
+  706.5 Feral  controller.order {"order_id":126,"kind":"kick","bot":"Tuflashora","party":1,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"refused","
+  711.1 Brew   controller.order {"order_id":125,"kind":"pull_walk","bot":"Viadoka","party":1,"target_guid":209,"target_entry":241813,"spell":0,"spell_name":"","state":"cancelled","reason":"oth
+  711.1 Brew   controller.order {"order_id":127,"kind":"pull_walk","bot":"Viadoka","party":1,"target_guid":0,"target_entry":0,"spell":0,"spell_name":"","state":"issued","reason":"","attempt":0
+  711.1 Brew   controller.order {"order_id":127,"kind":"pull_walk","bot":"Viadoka","party":1,"target_guid":0,"target_entry":0,"spell":0,"spell_name":"","state":"accepted","reason":"","attempt"
+  711.1 Brew   damage.stagger_cleared {"spell":119582,"amount":975297,"pool_before":1625495,"pool_after":650198}
+  712.4 Feral  controller.order {"order_id":128,"kind":"kick","bot":"Tuflashora","party":1,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"issued","r
+  712.4 Feral  controller.order {"order_id":128,"kind":"kick","bot":"Tuflashora","party":1,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"accepted",
+  713.2 Feral  controller.order {"order_id":128,"kind":"kick","bot":"Tuflashora","party":1,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"fired","re
+  713.2 Feral  controller.order {"order_id":128,"kind":"kick","bot":"Tuflashora","party":1,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"landed","r
+  713.2 Brew   controller.order {"order_id":129,"kind":"kick","bot":"Viadoka","party":1,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"issued","reas
+  713.2 Brew   controller.order {"order_id":129,"kind":"kick","bot":"Viadoka","party":1,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"accepted","re
+  713.9 Brew   consumable.none {"category":"healthstone","why":"empty"}
+  714.1 Brew   consumable.none {"category":"heal_potion","why":"empty"}
+  715.1 Brew   damage.stagger_cleared {"spell":0,"amount":5106640,"pool_before":5106640,"pool_after":0}
+  715.1 Brew   death.died {"cause":"creature","env_type":0,"killer_entry":241808,"killer_guid":"Creature-0-1-2825-0-241808-0000000098","killer_name":"Territorial Matriarch","killer_level
