@@ -88,7 +88,7 @@ namespace
             for (BotDungeonRoute::Pull const& pull : route->Pulls)
                 if (uint32 const into = BotDungeonRoute::CarriedInto(pull, key))
                     bosses.insert(into);
-        if (bosses.empty())
+        if (!route || bosses.empty())
         {
             carry.Waiting.clear();
             carry.Deferred.clear();
