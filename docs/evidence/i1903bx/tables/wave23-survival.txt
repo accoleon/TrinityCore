@@ -1,0 +1,105 @@
+# ours: 14 parties; window stand-3..stand+29 s, cut at the tank's death
+party | alive s | tank dies after stand | min hp per 5 s | incoming k/s | avoided | absorbed | taken | stagger tick | heal in | party dps | units | deaths in window
+5:l | 13.3 | 10.328 | [0, 41, 0, None, None, None, None] | 1960 | 887 | 801 | 362 | 135 | 314 | 1.68M | 18 | 0
+5:m | 12.5 | 9.473 | [46, 51, 0, None, None, None, None] | 2525 | 1186 | 941 | 423 | 100 | 358 | 1.65M | 18 | 1
+5:n | 4.9 | 1.852 | [0, None, None, None, None, None, None] | 1192 | 343 | 575 | 347 | 101 | 229 | 0.31M | 18 | 1
+5:o | 14.7 | 11.701 | [59, 70, 0, None, None, None, None] | 2487 | 1033 | 1041 | 461 | 117 | 392 | 1.75M | 15 | 1
+5:p | 27.8 | 24.817 | [16, 75, 45, 66, 59, 0, None] | 2502 | 1358 | 828 | 361 | 121 | 339 | 2.64M | 18 | 1
+5:q | 17.4 | 14.425 | [40, 56, 70, 0, None, None, None] | 1891 | 1067 | 536 | 295 | 73 | 249 | 1.77M | 11 | 0
+5:r | 3.1 | 0.135 | [0, None, None, None, None, None, None] | 1592 | 380 | 703 | 535 | 115 | 132 | 0.31M | 12 | 0
+5:t | 32.0 | None | [75, 99, 70, 54, 46, 51, 52] | 2948 | 1785 | 848 | 335 | 100 | 348 | 2.35M | 14 | 0
+5:u | 32.0 | None | [28, 80, 30, 59, 46, 56, 46] | 3323 | 1887 | 1040 | 427 | 129 | 429 | 2.68M | 15 | 1
+5:w | 15.3 | 12.303 | [46, 72, 10, 0, None, None, None] | 2941 | 1680 | 941 | 373 | 103 | 326 | 1.96M | 13 | 0
+5:x | 32.0 | None | [81, 98, 83, 84, 77, 73, 77] | 2023 | 1454 | 423 | 148 | 40 | 149 | 1.80M | 10 | 1
+5:y | 4.7 | 1.718 | [0, None, None, None, None, None, None] | 1153 | 362 | 463 | 344 | 76 | 344 | 0.29M | 19 | 1
+5:z | 25.6 | 22.632 | [41, 82, 57, 36, 31, 0, None] | 2205 | 1196 | 728 | 312 | 98 | 277 | 2.12M | 14 | 0
+5:ab | 3.6 | 0.553 | [0, None, None, None, None, None, None] | 1173 | 425 | 404 | 359 | 47 | 104 | 0.12M | 14 | 0
+
+## 1. pooled tank damage taken per alive second (239 s)
+incoming 2444k | absorbed 777k | taken 340k | damage_mult_cut 64k | stagger_tick 98k | avoided 1359k
+counts: {'hits': 403, 'dodge_n': 411, 'miss_n': 37, 'parry_n': 17}
+absorbed by spell k/s: {'Stagger': 763, 'Celestial Infusion': 26, 'Elixir of Determination': 9, "Yu'lon's Grace": 4, 'Soulcoil Barrier': 3, 'Condensation': 1}
+purified k/s 328, Purifying Brew clears 55 over 239 s
+median armor share of a landed normal swing 0.300, versatility DR 9.3%, armor 1712.0, max hp 1464870.0
+source | ability | n (avoided) | incoming k/s | avoided | absorbed | taken k/s | per landed
+Thornclaw Gatherer | Melee | 150 (238) | 1150 | 705 | 328 | 87 | 708k
+Keen-Eyed Striker | Melee | 52 (87) | 408 | 255 | 110 | 31 | 704k
+Earthwhisper Tender | Melee | 39 (57) | 287 | 171 | 86 | 23 | 710k
+Territorial Matriarch | Melee | 28 (24) | 261 | 121 | 107 | 25 | 1195k
+Curious Yearling | Melee | 39 (46) | 131 | 71 | 44 | 13 | 368k
+Stagger (self) | Stagger | 450 (0) | 0 | 0 | 0 | 98 | 0k
+Spirit of Hunger | Melee | 9 (4) | 68 | 18 | 38 | 11 | 1320k
+Spirit of Hunger | Feast of Misery | 44 (3) | 52 | 3 | 26 | 22 | 264k
+Earthwhisper Tender | Earth Bolt | 9 (2) | 37 | 6 | 16 | 11 | 810k
+Thornclaw Gatherer | Rotten Supplies | 25 (0) | 27 | 0 | 16 | 9 | 260k
+Thornclaw Gatherer | Rotten Ground | 8 (4) | 25 | 9 | 7 | 7 | 488k
+melee: creature | swings per alive s | avoided % | after-armor per landed | pre-armor per landed
+  Thornclaw Gatherer | 1.62 | 61 | 708k | 1004k
+  Keen-Eyed Striker | 0.58 | 63 | 704k | 992k
+  Earthwhisper Tender | 0.40 | 59 | 710k | 1006k
+  Curious Yearling | 0.36 | 54 | 368k | 521k
+  Territorial Matriarch | 0.22 | 46 | 1195k | 1672k
+  Spirit of Hunger | 0.05 | 31 | 1320k | 1774k
+
+## 2. pooled healing received k/s: 307
+  Gai Plin's Imperial Brew (Brewmaster) | 57.9k/s
+  Vital Flame (Brewmaster) | 45.0k/s
+  Celestial Fortune (Brewmaster) | 41.2k/s
+  Chain Heal (Restoration) | 24.0k/s
+  Gift of the Ox (Brewmaster) | 22.7k/s
+  Healing Wave (Restoration) | 20.2k/s
+  Leech (Brewmaster) | 17.9k/s
+  Riptide (Restoration) | 13.4k/s
+  Refreshing Drink (Brewmaster) | 12.1k/s
+  Concentrated Silvermoon Health Potion (Brewmaster) | 11.3k/s
+  Healing Stream Totem (Restoration's Healing Stream Totem) | 5.7k/s
+  Stormstream Totem (Restoration's Stormstream Totem) | 5.0k/s
+  Earth Shield (Restoration) | 4.4k/s
+  Unleash Life (Restoration) | 4.0k/s
+  Healing Rain (Restoration) | 3.8k/s
+  Stormswell (Restoration) | 3.0k/s
+  Healing Rain (Restoration's Surging Totem) | 2.2k/s
+  Expel Harm (Brewmaster) | 2.0k/s
+  Ancestral Awakening (Restoration) | 1.8k/s
+  Rune of Unleashed Fire (Restoration) | 1.8k/s
+
+## 3. pooled uptime % (tracked auras)
+  Brewmaster: Flask of Thalassian Resistance 100, Rune of the Versatile Warrior 88, Shuffle 87, spell 450508 81, Potential Energy 76, Bloodlust 65, Venomcursed Mastery 37, Celestial Infusion 37, Venomcursed Ascendance 26, Aspect of Harmony 22, Blackout Combo 16, Nalorakk's Rite 11
+  Restoration: Flask of Thalassian Resistance 100, Bloodlust 65, Venomcursed Ascendance 61, Venomcursed Mastery 42, Unleash Life 40, Tidal Waves 20, Nalorakk's Rite 14
+  Feral: Incarnation: Avatar of Ashamane 81, Venomcursed Mastery 66, Bloodlust 65, Frantic Momentum 61, Venomcursed Ascendance 60, Tiger's Fury 57, Unseen Predator's Craving 49, Apex Predator's Craving 24, Sudden Ambush 19, Clearcasting 7, Nalorakk's Rite 3
+  Arms: Sweeping Strikes 74, Sudden Death 65, Venomcursed Ascendance 64, Avatar 61, Bloodlust 54, Executioner 44, Master of Warfare 38, Collateral Damage 30, Executioner's Precision 25, Imminent Demise 25, Bladestorm 21, Violent Euphoria 18, Winding Up 13, Nalorakk's Rite 6
+  Outlaw: Flask of Thalassian Resistance 100, Rune of the Versatile Warrior 62, Venomcursed Ascendance 54, Blade Flurry 49, Roll the Bones 48, Adrenaline Rush 40, Bloodlust 39, Slice and Dice 30, Between the Eyes 28, Jackpot 24, Double Trouble 15, Opportunity 14, Triple Threat 9, Nalorakk's Rite 6, Fang Strike 3
+
+casts in window per party (sum / 14):
+  Brewmaster: Purifying Brew 3.9, Blackout Kick 3.1, Breath of Fire 2.5, Keg Smash 2.5, Tiger Palm 2.4, Celestial Infusion 1.2, Expel Harm 1.1, Spinning Crane Kick 1.1, Invoke Niuzao, the Black Ox 0.9, Spear Hand Strike 0.9, Invoke Niuzao, the Black Ox [cooldown] 0.9, Chi Burst 0.8, Black Ox Brew 0.7, Provoke 0.7, Black Ox Brew [cooldown] 0.7, Concentrated Silvermoon Health Potion [consumable] 0.4, Paralysis 0.1, Fortifying Brew 0.1, Fortifying Brew [cooldown] 0.1
+  Restoration: Riptide 3.3, Healing Wave 2.3, Chain Heal 2.1, Healing Stream Totem 1.4, Unleash Life 0.9, Nature's Swiftness [cooldown] 0.9, Nature's Swiftness 0.8, Stormstream Totem 0.8, Astral Shift [cooldown] 0.8, Astral Shift 0.6, Purify Spirit 0.6, Surging Totem 0.6, Wind Shear 0.4, Totemic Projection 0.4, Spirit Link Totem 0.1, Chain Lightning 0.1, Flame Shock 0.1, Healing Tide Totem 0.1, Healing Tide Totem [cooldown] 0.1
+  Feral: Primal Wrath 4.3, Swipe 4.1, Rake 1.7, Cat Form 0.9, Frantic Frenzy 0.9, Tiger's Fury 0.9, Skull Bash 0.9, Incarnation: Avatar of Ashamane [cooldown] 0.9, Incarnation: Avatar of Ashamane 0.9, Ravage 0.8, Remove Corruption 0.6, Ferocious Bite 0.5, Barkskin 0.2, Barkskin [cooldown] 0.2, Shred 0.1
+  Arms: Cleave 3.9, Execute 2.1, Overpower 1.4, Colossus Smash 1.1, Avatar [cooldown] 1.0, Avatar 0.9, Heroic Throw 0.9, Bladestorm 0.6, Bladestorm [cooldown] 0.6, Storm Bolt 0.6, Pummel 0.6, Die by the Sword 0.5, Die by the Sword [cooldown] 0.5, Mortal Strike 0.5, Sweeping Strikes 0.4, Charge 0.1
+  Outlaw: Between the Eyes 1.2, Blade Flurry 1.1, Blade Rush [cooldown] 0.9, Blade Rush 0.9, Adrenaline Rush 0.9, Adrenaline Rush [cooldown] 0.9, Killing Spree [cooldown] 0.8, Killing Spree 0.7, Kick 0.6, Sinister Strike 0.6, Instant Poison 0.5, Atrophic Poison 0.5, Roll the Bones 0.5, Keep It Rolling 0.4, Keep It Rolling [cooldown] 0.4, Preparation 0.4, Preparation [cooldown] 0.4, Tricks of the Trade 0.4, Pistol Shot 0.4, Dispatch 0.3, Evasion 0.3, Evasion [cooldown] 0.3, Blind 0.2, Blind [cooldown] 0.2, Coup de Grace 0.1, Cloak of Shadows 0.1, Cloak of Shadows [cooldown] 0.1
+
+## 4. pack
+  units in window median 14.5, deaths in window median 0.5, party dps median 1.76M (pooled 2.01M)
+  5:l alive per s: 10 10 12 12 13 15 15 15 15 15 15 15 18 18
+  5:m alive per s: 9 9 12 12 12 13 13 15 15 15 16 16 17
+  5:n alive per s: 14 15 15 16 17
+
+## 5. enemy casts per party (entry|spell|type: sum/parties)
+  241814|Earth Bolt|enemy_cast: 1.5
+  241814|Earth Bolt|enemy_cast_begin: 4.7
+  241814|Healing Breeze|enemy_cast: 0.4
+  241814|Healing Breeze|enemy_cast_begin: 0.7
+  245567|Insatiable Hunger|enemy_cast: 1.5
+  245567|Insatiable Hunger|enemy_cast_begin: 1.7
+  245855|Feast of Misery|enemy_cast: 0.5
+  245855|Feast of Misery|enemy_cast_begin: 0.4
+  245855|Starvation Effigy|enemy_cast: 0.2
+  245855|Starvation Effigy|enemy_cast_begin: 0.2
+  interrupts: {'Earth Bolt|interrupted': 2.7, 'Healing Breeze|interrupted': 0.7, 'Melee|not-casting': 1.8}
+
+## 7. party damage taken per alive second (after armor), and deaths
+  Arms: 108k/s; Razor Dive (Keen-Eyed Striker) 25k, Rotten Ground (Thornclaw Gatherer) 19k, Feast of Misery (Spirit of Hunger) 17k, Melee (Thornclaw Gatherer) 15k
+  Outlaw: 70k/s; Razor Dive (Keen-Eyed Striker) 24k, Melee (Thornclaw Gatherer) 16k, Rotten Supplies (Thornclaw Gatherer) 14k, Rotten Ground (Thornclaw Gatherer) 13k
+  Feral: 49k/s; Razor Dive (Keen-Eyed Striker) 12k, Rotten Supplies (Thornclaw Gatherer) 11k, Earth Bolt (Earthwhisper Tender) 10k, Rotten Ground (Thornclaw Gatherer) 9k
+  Restoration: 66k/s; Razor Dive (Keen-Eyed Striker) 21k, Rotten Supplies (Thornclaw Gatherer) 14k, Rotten Ground (Thornclaw Gatherer) 12k, Feast of Misery (Spirit of Hunger) 9k
+  healer hps pooled 198 k; mana first/last [(283920, 279323), (283920, 262721), (283920, 283920), (283920, 275814), (283920, 241485), (283920, 253765), (283920, 283920), (283920, 193010), (283920, 191255), (283920, 252735), (283920, 243672), None, (283920, 253240), None]
+  deaths: [('5:l', [('Brewmaster', 10.3), ('Restoration', 12.3), ('Feral', 11.9), ('Arms', 6.8), ('Outlaw', 21.1)]), ('5:m', [('Brewmaster', 9.5), ('Restoration', 11.3), ('Feral', 10.4), ('Arms', 10.3), ('Outlaw', 11.5)]), ('5:n', [('Brewmaster', 1.9), ('Feral', 5.8), ('Arms', -0.1)]), ('5:o', [('Brewmaster', 11.7), ('Restoration', 17.3), ('Feral', 13.3), ('Arms', 13.3), ('Outlaw', -2.8)]), ('5:p', [('Brewmaster', 24.8), ('Restoration', 24.0), ('Feral', 25.0), ('Arms', 12.8), ('Outlaw', 22.0)]), ('5:q', [('Brewmaster', 14.4), ('Restoration', 16.0), ('Feral', 15.3), ('Arms', 7.6), ('Outlaw', 18.2)]), ('5:r', [('Brewmaster', 0.1), ('Brewmaster', 13.1), ('Restoration', 15.6), ('Feral', 13.6), ('Arms', 14.1), ('Outlaw', 2.5)]), ('5:t', []), ('5:u', [('Outlaw', -0.5)]), ('5:w', [('Brewmaster', 12.3), ('Restoration', 13.7), ('Feral', 13.5), ('Arms', 13.1), ('Outlaw', 14.1)]), ('5:x', [('Arms', 23.2), ('Outlaw', -1.6)]), ('5:y', [('Brewmaster', 1.7), ('Restoration', 23.4), ('Outlaw', 15.4)]), ('5:z', [('Brewmaster', 22.6), ('Restoration', 24.0), ('Feral', 25.4), ('Arms', 22.9)]), ('5:ab', [('Brewmaster', 0.6), ('Feral', 5.6), ('Arms', 17.4)])]

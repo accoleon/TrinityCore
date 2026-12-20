@@ -1,0 +1,6625 @@
+[
+ {
+  "run": 3,
+  "suffix": "a",
+  "alive_s": 12.725,
+  "tank_died_s_after_stand": 9.725,
+  "vers_dr": 9.152778148651123,
+  "armor_val": 1802.0,
+  "dodge_pct": 222.44044494628906,
+  "tank_taken": {
+   "stagger_tick": 170005.10805500983,
+   "taken": 434020.74656188604,
+   "incoming": 1124463.1116100664,
+   "absorbed": 598888.4086444008,
+   "damage_mult_cut": 61220.74656188605,
+   "avoided": 170573.5241837403
+  },
+  "counts": {
+   "hits": 15,
+   "dodge_n": 3
+  },
+  "absorb_by": {
+   "Stagger": 576715.5206286837,
+   "Celestial Infusion": 17774.145383104125,
+   "Yu'lon's Grace": 4398.742632612967
+  },
+  "rows": {
+   "Stagger (self)|Stagger": {
+    "taken": 2163315,
+    "n": 25
+   },
+   "Earthwhisper Tender|Melee": {
+    "incoming": 5607803.428571429,
+    "n": 7,
+    "absorbed": 3290029,
+    "taken": 1405657,
+    "staggered": 3063853,
+    "after_absorb_mult": 211142,
+    "avoided": 700975.4285714285,
+    "avoid_n": 1
+   },
+   "Thornclaw Gatherer|Melee": {
+    "avoided": 1469572.6666666667,
+    "incoming": 3673931.666666667,
+    "avoid_n": 2,
+    "n": 3,
+    "absorbed": 1295525,
+    "taken": 790147,
+    "staggered": 1295525,
+    "after_absorb_mult": 118687
+   },
+   "Territorial Matriarch|Melee": {
+    "incoming": 4350127,
+    "n": 4,
+    "absorbed": 2676013,
+    "taken": 887633,
+    "staggered": 2676013,
+    "after_absorb_mult": 407724
+   },
+   "Earthwhisper Tender|Earth Bolt": {
+    "incoming": 676931,
+    "n": 1,
+    "absorbed": 359288,
+    "taken": 276162,
+    "staggered": 303314,
+    "after_absorb_mult": 41481
+   }
+  },
+  "melee": {
+   "Earthwhisper Tender": {
+    "n": 8,
+    "landed": 7,
+    "after": 4906828,
+    "pre_armor": 7112769,
+    "avoided": 1
+   },
+   "Thornclaw Gatherer": {
+    "n": 5,
+    "avoided": 2,
+    "landed": 3,
+    "after": 2204359,
+    "pre_armor": 3203366
+   },
+   "Territorial Matriarch": {
+    "n": 4,
+    "landed": 4,
+    "after": 4350127,
+    "pre_armor": 6269988
+   }
+  },
+  "armor_share": 0.30952860590648257,
+  "tank_min_hp_5s": [
+   55,
+   31,
+   0,
+   null,
+   null,
+   null,
+   null
+  ],
+  "max_hp": 1466564,
+  "purified": 65894.45972495088,
+  "purify_n": 1,
+  "heal": {
+   "Leech (Brewmaster)": 7639.214145383105,
+   "Vital Flame (Brewmaster)": 11075.834970530452,
+   "Celestial Fortune (Brewmaster)": 35797.56385068762,
+   "Refreshing Drink (Brewmaster)": 14125.893909626719,
+   "Rune of Self-Mending (Brewmaster)": 9758.899803536346,
+   "Gai Plin's Imperial Brew (Brewmaster)": 16473.555992141453,
+   "Expel Harm (Brewmaster)": 3920.0,
+   "Gift of the Ox (Brewmaster)": 23980.90373280943,
+   "Chi Burst (Brewmaster)": 4181.532416502947,
+   "Stormswell (Restoration)": 21435.049115913556,
+   "Stormstream Totem (Restoration's Stormstream Totem)": 14447.544204322201,
+   "Earth Shield (Restoration)": 5136.738703339883,
+   "Riptide (Restoration)": 32510.255402750492,
+   "Unleash Life (Restoration)": 9700.98231827112,
+   "Ancestral Awakening (Restoration)": 4288.3300589390965,
+   "Tidewaters (Restoration)": 3610.6090373280945,
+   "Healing Rain (Restoration's Surging Totem)": 580.5893909626719,
+   "Earthliving Weapon (Restoration)": 1700.589390962672,
+   "Rune of Unleashed Fire (Restoration)": 7363.143418467584,
+   "Healing Wave (Restoration)": 75954.34184675835,
+   "Healing Rain (Restoration)": 5277.7210216110025,
+   "Rune of Lingering (Restoration)": 785.3831041257367,
+   "Chain Heal (Restoration)": 31569.115913555994,
+   "Healing Stream Totem (Restoration's Healing Stream Totem)": 1992.5343811394891,
+   "Chain Heal (Restoration's Healing Stream Totem)": 3264.1257367387034
+  },
+  "heal_total": 346570.45186640474,
+  "uptime": {
+   "Restoration|Tidal Waves": 23.222003929273086,
+   "Outlaw|Between the Eyes": 91.1827111984283,
+   "Brewmaster|Aspect of Harmony": 30.891944990176817,
+   "Arms|Imminent Demise": 25.69744597249509,
+   "Brewmaster|Celestial Infusion": 37.280943025540275,
+   "Arms|Executioner's Precision": 31.536345776031435,
+   "Feral|Apex Predator's Craving": 14.035363457760313,
+   "Feral|Clearcasting": 0.7151277013752456,
+   "Brewmaster|Shuffle": 54.25540275049116,
+   "Arms|Bladestorm": 46.52259332023576,
+   "Outlaw|Opportunity": 15.81139489194499,
+   "Arms|Sudden Death": 100.0,
+   "Feral|Tiger's Fury": 88.09430255402751,
+   "Brewmaster|Bloodlust": 51.16699410609037,
+   "Brewmaster|Potential Energy": 100.0,
+   "Brewmaster|spell 450508": 100.0,
+   "Outlaw|Adrenaline Rush": 100.0,
+   "Outlaw|Jackpot": 100.0,
+   "Outlaw|Roll the Bones": 100.0,
+   "Feral|Incarnation: Avatar of Ashamane": 100.0,
+   "Outlaw|Slice and Dice": 100.0,
+   "Outlaw|Blade Flurry": 100.0,
+   "Arms|Avatar": 100.0,
+   "Arms|Sweeping Strikes": 100.0,
+   "Arms|Executioner": 100.0,
+   "Feral|Unseen Predator's Craving": 91.87426326129666,
+   "Feral|Frantic Momentum": 83.96070726915521,
+   "Arms|Master of Warfare": 80.42436149312377,
+   "Restoration|Unleash Life": 65.39882121807466,
+   "Restoration|Bloodlust": 51.16699410609037,
+   "Feral|Bloodlust": 51.16699410609037,
+   "Arms|Bloodlust": 51.16699410609037,
+   "Outlaw|Bloodlust": 51.16699410609037,
+   "Feral|Sudden Ambush": 34.9705304518664,
+   "Arms|Violent Euphoria": 21.17092337917485,
+   "Arms|Collateral Damage": 16.958742632612967,
+   "Arms|Winding Up": 4.149312377210216
+  },
+  "casts": {
+   "Brewmaster|Provoke": 1,
+   "Brewmaster|Keg Smash": 2,
+   "Brewmaster|Invoke Niuzao, the Black Ox": 1,
+   "Brewmaster|Breath of Fire": 1,
+   "Brewmaster|Expel Harm": 2,
+   "Brewmaster|Chi Burst": 2,
+   "Brewmaster|Spinning Crane Kick": 2,
+   "Restoration|Nature's Swiftness": 1,
+   "Restoration|Stormstream Totem": 1,
+   "Restoration|Healing Wave": 3,
+   "Restoration|Riptide": 3,
+   "Restoration|Unleash Life": 1,
+   "Restoration|Surging Totem": 1,
+   "Restoration|Totemic Projection": 1,
+   "Restoration|Healing Stream Totem": 2,
+   "Feral|Swipe": 2,
+   "Feral|Primal Wrath": 4,
+   "Feral|Rake": 2,
+   "Feral|Skull Bash": 1,
+   "Feral|Ravage": 1,
+   "Feral|Ferocious Bite": 1,
+   "Arms|Avatar": 1,
+   "Arms|Colossus Smash": 1,
+   "Arms|Charge": 1,
+   "Arms|Cleave": 4,
+   "Arms|Execute": 2,
+   "Arms|Bladestorm": 1,
+   "Arms|Sweeping Strikes": 1,
+   "Arms|Overpower": 3,
+   "Arms|Pummel": 1,
+   "Outlaw|Between the Eyes": 3,
+   "Outlaw|Cloak of Shadows": 1,
+   "Outlaw|Kick": 1,
+   "Outlaw|Blade Rush": 2,
+   "Outlaw|Instant Poison": 1,
+   "Outlaw|Preparation": 1,
+   "Outlaw|Atrophic Poison": 1,
+   "Outlaw|Blade Flurry": 1,
+   "Outlaw|Sinister Strike": 1,
+   "Outlaw|Killing Spree": 1,
+   "Outlaw|Pistol Shot": 1,
+   "Brewmaster|Invoke Niuzao, the Black Ox [cooldown]": 1,
+   "Restoration|Nature's Swiftness [cooldown]": 1,
+   "Arms|Bladestorm [cooldown]": 1,
+   "Outlaw|Blade Rush [cooldown]": 2,
+   "Outlaw|Preparation [cooldown]": 1,
+   "Outlaw|Killing Spree [cooldown]": 1
+  },
+  "pack_units": 14,
+  "alive_per_s": [
+   12,
+   12,
+   12,
+   12,
+   13,
+   14,
+   14,
+   14,
+   14,
+   14,
+   14,
+   14,
+   14
+  ],
+  "deaths_in_window": 0,
+  "party_dps": 1964219.7249508842,
+  "unit_ttd": {
+   "Thornclaw Gatherer 0028": [
+    -21.221,
+    null
+   ],
+   "Thornclaw Gatherer 0041": [
+    -18.794,
+    129.066
+   ],
+   "Earthwhisper Tender 0047": [
+    -18.552,
+    null
+   ],
+   "Earthwhisper Tender 0044": [
+    -18.552,
+    null
+   ],
+   "Thornclaw Gatherer 003E": [
+    -18.552,
+    null
+   ],
+   "Thornclaw Gatherer 0032": [
+    -15.691,
+    null
+   ],
+   "Keen-Eyed Striker 003C": [
+    -13.772,
+    143.437
+   ],
+   "Curious Yearling 0049": [
+    -8.844,
+    null
+   ],
+   "Territorial Matriarch 0048": [
+    -7.969,
+    null
+   ],
+   "Keen-Eyed Striker 0045": [
+    -7.969,
+    null
+   ],
+   "Keen-Eyed Striker 0040": [
+    -7.969,
+    null
+   ],
+   "Thornclaw Gatherer 003F": [
+    0.931,
+    null
+   ],
+   "Territorial Matriarch 00A8": [
+    1.01,
+    null
+   ],
+   "Thornclaw Gatherer 009E": [
+    -6.866,
+    null
+   ]
+  },
+  "enemy_casts": {
+   "241814|Earth Bolt|enemy_cast_begin": 3,
+   "241814|Earth Bolt|enemy_cast": 1
+  },
+  "interrupts": {
+   "Earth Bolt|interrupted": 3,
+   "Melee|not-casting": 2
+  },
+  "party_taken": {
+   "Feral": 56637.721021611,
+   "Arms": 86668.99803536346
+  },
+  "party_taken_top": {
+   "Feral": {
+    "Rotten Supplies (Thornclaw Gatherer)": 56637.721021611
+   },
+   "Arms": {
+    "Rotten Supplies (Thornclaw Gatherer)": 44622.86836935167,
+    "Rotten Ground (Thornclaw Gatherer)": 42046.12966601179,
+    "Melee (Thornclaw Gatherer)": 0.0
+   }
+  },
+  "deaths": [
+   [
+    "Brewmaster",
+    9.7
+   ],
+   [
+    "Restoration",
+    13.6
+   ],
+   [
+    "Feral",
+    10.2
+   ],
+   [
+    "Arms",
+    10.3
+   ],
+   [
+    "Outlaw",
+    17.0
+   ]
+  ],
+  "healer_hps": 284254.5383104126,
+  "healer_mana_first_last": [
+   283920,
+   267208
+  ]
+ },
+ {
+  "run": 3,
+  "suffix": "c",
+  "alive_s": 4.537,
+  "tank_died_s_after_stand": 1.537,
+  "vers_dr": 9.296296119689941,
+  "armor_val": 1757.0,
+  "dodge_pct": 54.14212417602539,
+  "tank_taken": {
+   "stagger_tick": 25734.62640511351,
+   "taken": 352815.51686136215,
+   "incoming": 1081095.6579237382,
+   "absorbed": 379026.00837557856,
+   "damage_mult_cut": 47577.25369186687,
+   "avoided": 307620.67445448536
+  },
+  "counts": {
+   "hits": 6,
+   "dodge_n": 2
+  },
+  "absorb_by": {
+   "Stagger": 347266.6960546617,
+   "Celestial Infusion": 33317.39034604364,
+   "Yu'lon's Grace": 5870.39894203218,
+   "Soulcoil Barrier": 85892.88075821027
+  },
+  "rows": {
+   "Stagger (self)|Stagger": {
+    "taken": 116758,
+    "n": 7
+   },
+   "Spirit of Hunger|Feast of Misery": {
+    "incoming": 543235,
+    "n": 2,
+    "absorbed": 406546,
+    "taken": 136689,
+    "staggered": 312802,
+    "after_absorb_mult": 0
+   },
+   "Earthwhisper Tender|Earth Bolt": {
+    "incoming": 1570346,
+    "n": 2,
+    "absorbed": 628704,
+    "taken": 728881,
+    "staggered": 578356,
+    "after_absorb_mult": 122970
+   },
+   "Thornclaw Gatherer|Melee": {
+    "avoided": 1395675.0,
+    "incoming": 2791350.0,
+    "avoid_n": 2,
+    "n": 2,
+    "absorbed": 684391,
+    "taken": 618396,
+    "staggered": 684391,
+    "after_absorb_mult": 92888
+   }
+  },
+  "melee": {
+   "Thornclaw Gatherer": {
+    "n": 4,
+    "avoided": 2,
+    "landed": 2,
+    "after": 1395675,
+    "pre_armor": 2010927
+   }
+  },
+  "armor_share": 0.3064175383864728,
+  "tank_min_hp_5s": [
+   0,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "max_hp": 1331700,
+  "purified": 53171.038130923516,
+  "purify_n": 1,
+  "heal": {
+   "Refreshing Drink (Brewmaster)": 32633.237822349573,
+   "Leech (Brewmaster)": 12483.138637866432,
+   "Celestial Fortune (Brewmaster)": 17445.88935419881,
+   "Vital Flame (Brewmaster)": 15677.540224818162,
+   "Rune of Self-Mending (Brewmaster)": 15803.835133348028,
+   "Gai Plin's Imperial Brew (Brewmaster)": 13292.704430240246,
+   "Concentrated Silvermoon Health Potion (Brewmaster)": 113017.19197707737,
+   "Earth Shield (Restoration)": 6741.0182940268905
+  },
+  "heal_total": 227094.5558739255,
+  "uptime": {
+   "Outlaw|Adrenaline Rush": 63.03724928366763,
+   "Outlaw|Blade Flurry": 34.097421203438394,
+   "Outlaw|Roll the Bones": 11.990301961648667,
+   "Outlaw|Double Trouble": 11.990301961648667,
+   "Brewmaster|Celestial Infusion": 66.78421864668283,
+   "Brewmaster|Shuffle": 7.714348688560723,
+   "Brewmaster|Potential Energy": 100.0,
+   "Brewmaster|spell 450508": 100.0,
+   "Arms|Sweeping Strikes": 85.54110645801191,
+   "Feral|Tiger's Fury": 81.13290720740578,
+   "Arms|Avatar": 81.13290720740578,
+   "Feral|Incarnation: Avatar of Ashamane": 76.48225699801631,
+   "Arms|Sudden Death": 72.8675336125193,
+   "Arms|Bladestorm": 41.83381088825215,
+   "Restoration|Tidal Waves": 32.09169054441261
+  },
+  "casts": {
+   "Brewmaster|Paralysis": 1,
+   "Brewmaster|Provoke": 1,
+   "Brewmaster|Breath of Fire": 1,
+   "Brewmaster|Invoke Niuzao, the Black Ox": 1,
+   "Restoration|Riptide": 1,
+   "Feral|Cat Form": 2,
+   "Feral|Tiger's Fury": 1,
+   "Feral|Incarnation: Avatar of Ashamane": 1,
+   "Feral|Frantic Frenzy": 1,
+   "Arms|Sweeping Strikes": 1,
+   "Arms|Avatar": 1,
+   "Arms|Colossus Smash": 1,
+   "Arms|Bladestorm": 1,
+   "Outlaw|Atrophic Poison": 1,
+   "Outlaw|Blade Flurry": 1,
+   "Outlaw|Keep It Rolling": 1,
+   "Outlaw|Roll the Bones": 1,
+   "Brewmaster|Invoke Niuzao, the Black Ox [cooldown]": 1,
+   "Feral|Incarnation: Avatar of Ashamane [cooldown]": 1,
+   "Arms|Avatar [cooldown]": 1,
+   "Arms|Bladestorm [cooldown]": 1,
+   "Outlaw|Keep It Rolling [cooldown]": 1,
+   "Brewmaster|Concentrated Silvermoon Health Potion [consumable]": 1
+  },
+  "pack_units": 17,
+  "alive_per_s": [
+   10,
+   10,
+   12,
+   12,
+   14
+  ],
+  "deaths_in_window": 2,
+  "party_dps": 153955.03636764383,
+  "unit_ttd": {
+   "Thornclaw Gatherer 0028": [
+    -21.386,
+    null
+   ],
+   "Earthwhisper Tender 0047": [
+    -18.608,
+    null
+   ],
+   "Earthwhisper Tender 0044": [
+    -18.608,
+    null
+   ],
+   "Thornclaw Gatherer 003E": [
+    -18.608,
+    null
+   ],
+   "Thornclaw Gatherer 0041": [
+    -15.856,
+    null
+   ],
+   "Keen-Eyed Striker 003C": [
+    -14.145,
+    null
+   ],
+   "Territorial Matriarch 0048": [
+    -8.472,
+    null
+   ],
+   "Curious Yearling 0049": [
+    -8.472,
+    null
+   ],
+   "Keen-Eyed Striker 0045": [
+    -8.471,
+    null
+   ],
+   "Keen-Eyed Striker 0040": [
+    -8.471,
+    null
+   ],
+   "Spirit of Hunger 003D": [
+    -1.577,
+    null
+   ],
+   "Keen-Eyed Striker 004B": [
+    -1.507,
+    null
+   ],
+   "Thornclaw Gatherer 009E": [
+    0.291,
+    null
+   ],
+   "Thornclaw Gatherer 003F": [
+    0.784,
+    null
+   ],
+   "Thornclaw Gatherer 0032": [
+    1.497,
+    null
+   ],
+   "Timid Treehopper 0034": [
+    1.076,
+    1.076
+   ],
+   "Snake 0026": [
+    -1.769,
+    -1.769
+   ]
+  },
+  "enemy_casts": {
+   "245855|Feast of Misery|enemy_cast_begin": 1,
+   "241814|Earth Bolt|enemy_cast_begin": 2,
+   "245855|Feast of Misery|enemy_cast": 1,
+   "241814|Earth Bolt|enemy_cast": 2,
+   "245567|Insatiable Hunger|enemy_cast": 1,
+   "245567|Insatiable Hunger|enemy_cast_begin": 1,
+   "241814|Healing Breeze|enemy_cast_begin": 1
+  },
+  "interrupts": {},
+  "party_taken": {
+   "Outlaw": 135644.25832047607
+  },
+  "party_taken_top": {
+   "Outlaw": {
+    "Razor Dive (Keen-Eyed Striker)": 85154.06656380868,
+    "Feast of Misery (Spirit of Hunger)": 50490.1917566674,
+    "Rotten Supplies (Thornclaw Gatherer)": 0.0
+   }
+  },
+  "deaths": [
+   [
+    "Brewmaster",
+    1.5
+   ],
+   [
+    "Brewmaster",
+    9.8
+   ],
+   [
+    "Restoration",
+    11.3
+   ],
+   [
+    "Feral",
+    10.9
+   ],
+   [
+    "Arms",
+    3.2
+   ],
+   [
+    "Outlaw",
+    -0.1
+   ]
+  ],
+  "healer_hps": 42514.87767247079,
+  "healer_mana_first_last": [
+   283920,
+   283920
+  ]
+ },
+ {
+  "run": 3,
+  "suffix": "e",
+  "alive_s": 20.322,
+  "tank_died_s_after_stand": 17.322,
+  "vers_dr": 9.398148536682129,
+  "armor_val": 1667.0,
+  "dodge_pct": 82.2134017944336,
+  "tank_taken": {
+   "avoided": 644487.8702883574,
+   "incoming": 1695017.444149198,
+   "stagger_tick": 167624.0527507135,
+   "taken": 392958.2718236394,
+   "absorbed": 764995.7681330577,
+   "damage_mult_cut": 53730.14467080012
+  },
+  "counts": {
+   "dodge_n": 14,
+   "hits": 31,
+   "miss_n": 3
+  },
+  "absorb_by": {
+   "Stagger": 737762.8186202146,
+   "Celestial Infusion": 10506.101761637634,
+   "Yu'lon's Grace": 3475.9866154906013,
+   "Elixir of Determination": 13250.86113571499
+  },
+  "rows": {
+   "Thornclaw Gatherer|Melee": {
+    "avoided": 7096989.500000001,
+    "incoming": 21290968.499999996,
+    "avoid_n": 10,
+    "n": 20,
+    "absorbed": 10602670,
+    "taken": 2766078,
+    "staggered": 10362133,
+    "after_absorb_mult": 693759
+   },
+   "Stagger (self)|Stagger": {
+    "taken": 3406456,
+    "n": 40
+   },
+   "Earthwhisper Tender|Earth Bolt": {
+    "incoming": 783060,
+    "n": 1,
+    "absorbed": 413802,
+    "taken": 321036,
+    "staggered": 255549,
+    "after_absorb_mult": 48222
+   },
+   "Territorial Matriarch|Melee": {
+    "incoming": 6232862.5,
+    "n": 2,
+    "absorbed": 1858904,
+    "taken": 500987,
+    "staggered": 1858904,
+    "after_absorb_mult": 133254,
+    "avoided": 3739717.5,
+    "avoid_n": 3
+   },
+   "Thornclaw Gatherer|Rotten Supplies": {
+    "incoming": 771094,
+    "n": 3,
+    "absorbed": 412262,
+    "taken": 311971,
+    "staggered": 341623,
+    "after_absorb_mult": 46861
+   },
+   "Thornclaw Gatherer|Rotten Ground": {
+    "avoided": 942378.0,
+    "incoming": 1413567.0,
+    "avoid_n": 2,
+    "n": 1,
+    "absorbed": 294153,
+    "taken": 153916,
+    "staggered": 210154,
+    "after_absorb_mult": 23120
+   },
+   "Earthwhisper Tender|Melee": {
+    "incoming": 2033715.0,
+    "n": 2,
+    "absorbed": 981891,
+    "taken": 266151,
+    "staggered": 981891,
+    "after_absorb_mult": 107768,
+    "avoided": 677905.0,
+    "avoid_n": 1
+   },
+   "Keen-Eyed Striker|Melee": {
+    "incoming": 1920877.5,
+    "n": 2,
+    "absorbed": 982562,
+    "taken": 259103,
+    "staggered": 982562,
+    "after_absorb_mult": 38920,
+    "avoided": 640292.5,
+    "avoid_n": 1
+   }
+  },
+  "melee": {
+   "Thornclaw Gatherer": {
+    "n": 30,
+    "avoided": 10,
+    "landed": 20,
+    "after": 14193979,
+    "pre_armor": 19996774
+   },
+   "Territorial Matriarch": {
+    "n": 5,
+    "landed": 2,
+    "after": 2493145,
+    "pre_armor": 3596770,
+    "avoided": 3
+   },
+   "Earthwhisper Tender": {
+    "n": 3,
+    "landed": 2,
+    "after": 1355810,
+    "pre_armor": 1860666,
+    "avoided": 1
+   },
+   "Keen-Eyed Striker": {
+    "n": 3,
+    "landed": 2,
+    "after": 1280585,
+    "pre_armor": 1811587,
+    "avoided": 1
+   }
+  },
+  "armor_share": 0.2905310983741682,
+  "tank_min_hp_5s": [
+   22,
+   74,
+   65,
+   10,
+   0,
+   null,
+   null
+  ],
+  "max_hp": 1466564,
+  "purified": 205979.97244365714,
+  "purify_n": 3,
+  "heal": {
+   "Leech (Brewmaster)": 14483.909064068497,
+   "Vital Flame (Brewmaster)": 20385.09989174294,
+   "Celestial Fortune (Brewmaster)": 66915.26424564511,
+   "Rune of Lingering (Brewmaster)": 242.3974018305285,
+   "Refreshing Drink (Brewmaster)": 6049.6014171833485,
+   "Concentrated Silvermoon Health Potion (Brewmaster)": 25810.500934947348,
+   "Gai Plin's Imperial Brew (Brewmaster)": 51494.931601220356,
+   "Chi Burst (Brewmaster)": 2639.5531935833087,
+   "Gift of the Ox (Brewmaster)": 19153.774234819408,
+   "Rune of Self-Mending (Brewmaster)": 1152.1011711445724,
+   "Harmonic Surge (Brewmaster)": 169.96358626119476,
+   "Expel Harm (Brewmaster)": 1399.5669717547487,
+   "Stormswell (Restoration)": 17498.17931305974,
+   "Stormstream Totem (Restoration's Stormstream Totem)": 17221.631729160516,
+   "Healing Rain (Restoration's Surging Totem)": 1149.197913591182,
+   "Earth Shield (Restoration)": 3337.909654561559,
+   "Riptide (Restoration)": 15822.212380671195,
+   "Healing Rain (Restoration)": 1706.0328707804351,
+   "Chain Heal (Restoration)": 43547.48548371223,
+   "Healing Stream Totem (Restoration's Healing Stream Totem)": 9453.597086900896,
+   "Earthliving Weapon (Restoration)": 2246.727684283043,
+   "Ancestral Awakening (Restoration)": 2843.9130006889086,
+   "Healing Wave (Restoration)": 21827.526818226554,
+   "Rune of Unleashed Fire (Restoration)": 2279.0571794114753,
+   "Rune of Lingering (Restoration)": 734.1797067217793,
+   "Chain Heal (Restoration's Stormstream Totem)": 806.9579765771086
+  },
+  "heal_total": 350371.27251254796,
+  "uptime": {
+   "Brewmaster|Shuffle": 74.16100777482531,
+   "Restoration|Tidal Waves": 21.528392874717056,
+   "Outlaw|Between the Eyes": 19.599448873142407,
+   "Brewmaster|Celestial Infusion": 30.19879933077453,
+   "Feral|Clearcasting": 6.505265229800217,
+   "Feral|Sudden Ambush": 14.831217399862219,
+   "Feral|Unseen Predator's Craving": 59.329790374963096,
+   "Arms|Bloodlust": 20.41137683298888,
+   "Arms|Sudden Death": 50.172227142997734,
+   "Arms|Avatar": 38.69697864383427,
+   "Arms|Sweeping Strikes": 37.68329888790473,
+   "Arms|Master of Warfare": 34.716071252829444,
+   "Brewmaster|Blackout Combo": 9.610274579273694,
+   "Brewmaster|Potential Energy": 84.46511170160417,
+   "Feral|Tiger's Fury": 63.35990552111013,
+   "Feral|Apex Predator's Craving": 21.656333038086803,
+   "Feral|Frantic Momentum": 60.136797559295346,
+   "Outlaw|Opportunity": 19.825804546796576,
+   "Outlaw|Fang Strike": 4.945379391792146,
+   "Restoration|Unleash Life": 49.2274382442673,
+   "Brewmaster|Bloodlust": 70.23914968999114,
+   "Brewmaster|spell 450508": 100.0,
+   "Outlaw|Adrenaline Rush": 100.0,
+   "Outlaw|Triple Threat": 100.0,
+   "Outlaw|Roll the Bones": 100.0,
+   "Outlaw|Slice and Dice": 100.0,
+   "Outlaw|Blade Flurry": 100.0,
+   "Feral|Incarnation: Avatar of Ashamane": 100.0,
+   "Restoration|Bloodlust": 70.23914968999114,
+   "Feral|Bloodlust": 70.23914968999114,
+   "Outlaw|Bloodlust": 70.23914968999114
+  },
+  "casts": {
+   "Brewmaster|Purifying Brew": 4,
+   "Brewmaster|Provoke": 1,
+   "Brewmaster|Invoke Niuzao, the Black Ox": 1,
+   "Brewmaster|Keg Smash": 4,
+   "Brewmaster|Breath of Fire": 3,
+   "Brewmaster|Chi Burst": 1,
+   "Brewmaster|Blackout Kick": 2,
+   "Brewmaster|Tiger Palm": 2,
+   "Brewmaster|Spear Hand Strike": 1,
+   "Brewmaster|Expel Harm": 1,
+   "Restoration|Riptide": 5,
+   "Restoration|Nature's Swiftness": 1,
+   "Restoration|Stormstream Totem": 2,
+   "Restoration|Wind Shear": 1,
+   "Restoration|Healing Wave": 4,
+   "Restoration|Surging Totem": 1,
+   "Restoration|Totemic Projection": 2,
+   "Restoration|Unleash Life": 1,
+   "Restoration|Healing Stream Totem": 2,
+   "Restoration|Chain Heal": 2,
+   "Feral|Cat Form": 1,
+   "Feral|Frantic Frenzy": 1,
+   "Feral|Swipe": 5,
+   "Feral|Primal Wrath": 7,
+   "Feral|Rake": 3,
+   "Feral|Skull Bash": 1,
+   "Feral|Ravage": 2,
+   "Arms|Die by the Sword": 1,
+   "Arms|Avatar": 1,
+   "Arms|Colossus Smash": 1,
+   "Arms|Charge": 1,
+   "Arms|Cleave": 1,
+   "Arms|Sweeping Strikes": 1,
+   "Outlaw|Between the Eyes": 2,
+   "Outlaw|Blind": 1,
+   "Outlaw|Kick": 1,
+   "Outlaw|Instant Poison": 1,
+   "Outlaw|Blade Rush": 2,
+   "Outlaw|Preparation": 1,
+   "Outlaw|Atrophic Poison": 1,
+   "Outlaw|Blade Flurry": 1,
+   "Outlaw|Killing Spree": 1,
+   "Outlaw|Sinister Strike": 3,
+   "Outlaw|Dispatch": 4,
+   "Outlaw|Pistol Shot": 2,
+   "Brewmaster|Invoke Niuzao, the Black Ox [cooldown]": 1,
+   "Restoration|Nature's Swiftness [cooldown]": 1,
+   "Arms|Die by the Sword [cooldown]": 1,
+   "Arms|Avatar [cooldown]": 1,
+   "Outlaw|Blind [cooldown]": 1,
+   "Outlaw|Blade Rush [cooldown]": 2,
+   "Outlaw|Preparation [cooldown]": 1,
+   "Outlaw|Killing Spree [cooldown]": 1,
+   "Brewmaster|Concentrated Silvermoon Health Potion [consumable]": 1
+  },
+  "pack_units": 12,
+  "alive_per_s": [
+   7,
+   7,
+   7,
+   7,
+   7,
+   7,
+   7,
+   7,
+   9,
+   9,
+   10,
+   10,
+   10,
+   10,
+   10,
+   10,
+   10,
+   10,
+   10,
+   10,
+   10
+  ],
+  "deaths_in_window": 2,
+  "party_dps": 1333787.9637830923,
+  "unit_ttd": {
+   "Earthwhisper Tender 0047": [
+    -16.238,
+    null
+   ],
+   "Earthwhisper Tender 0044": [
+    -16.238,
+    null
+   ],
+   "Thornclaw Gatherer 003E": [
+    -15.637,
+    null
+   ],
+   "Thornclaw Gatherer 0041": [
+    -12.84,
+    null
+   ],
+   "Keen-Eyed Striker 003C": [
+    -12.84,
+    null
+   ],
+   "Thornclaw Gatherer 0028": [
+    -7.381,
+    null
+   ],
+   "Thornclaw Gatherer 0032": [
+    -3.325,
+    null
+   ],
+   "Thornclaw Gatherer 009E": [
+    4.183,
+    null
+   ],
+   "Thornclaw Gatherer 003F": [
+    4.333,
+    null
+   ],
+   "Territorial Matriarch 00A8": [
+    6.634,
+    null
+   ],
+   "Snake 0026": [
+    -2.014,
+    -2.014
+   ],
+   "Timid Treehopper 0034": [
+    -2.013,
+    -2.013
+   ]
+  },
+  "enemy_casts": {
+   "241814|Earth Bolt|enemy_cast_begin": 6,
+   "241814|Earth Bolt|enemy_cast": 4,
+   "241814|Healing Breeze|enemy_cast_begin": 2
+  },
+  "interrupts": {
+   "Earth Bolt|interrupted": 2,
+   "Healing Breeze|interrupted": 2,
+   "Melee|not-casting": 2
+  },
+  "party_taken": {
+   "Restoration": 109280.53341206575,
+   "Feral": 9065.88918413542,
+   "Arms": 120381.70455663813,
+   "Outlaw": 67271.67601614015
+  },
+  "party_taken_top": {
+   "Restoration": {
+    "Earth Bolt (Earthwhisper Tender)": 53384.066528884956,
+    "Rotten Ground (Thornclaw Gatherer)": 37161.893514417876,
+    "Rotten Supplies (Thornclaw Gatherer)": 18734.573368762918
+   },
+   "Feral": {
+    "Rotten Supplies (Thornclaw Gatherer)": 9065.88918413542,
+    "Rotten Ground (Thornclaw Gatherer)": 0.0
+   },
+   "Arms": {
+    "Melee (Territorial Matriarch)": 94313.05973821475,
+    "Melee (Thornclaw Gatherer)": 26068.644818423385
+   },
+   "Outlaw": {
+    "Razor Dive (Keen-Eyed Striker)": 67271.67601614015,
+    "Earth Bolt (Earthwhisper Tender)": 0.0
+   }
+  },
+  "deaths": [
+   [
+    "Brewmaster",
+    17.3
+   ],
+   [
+    "Restoration",
+    19.5
+   ],
+   [
+    "Feral",
+    18.5
+   ],
+   [
+    "Arms",
+    7.2
+   ],
+   [
+    "Outlaw",
+    28.7
+   ]
+  ],
+  "healer_hps": 280356.6086015156,
+  "healer_mana_first_last": [
+   283920,
+   231181
+  ]
+ },
+ {
+  "run": 3,
+  "suffix": "f",
+  "alive_s": 9.461,
+  "tank_died_s_after_stand": 6.461,
+  "vers_dr": 9.101852416992188,
+  "armor_val": 1802.0,
+  "dodge_pct": 47.77809238433838,
+  "tank_taken": {
+   "incoming": 1232083.9551844415,
+   "absorbed": 544005.496247754,
+   "taken": 381001.26836486626,
+   "damage_mult_cut": 35980.76313286122,
+   "stagger_tick": 75791.67107071134,
+   "avoided": 339445.96765669587
+  },
+  "counts": {
+   "hits": 16,
+   "dodge_n": 5,
+   "miss_n": 1
+  },
+  "absorb_by": {
+   "Stagger": 551501.8496987633,
+   "Yu'lon's Grace": 4502.483881196491,
+   "Celestial Infusion": 33813.76175879928
+  },
+  "rows": {
+   "Earthwhisper Tender|Earth Bolt": {
+    "incoming": 826567,
+    "n": 1,
+    "absorbed": 448304,
+    "taken": 328865,
+    "staggered": 272880,
+    "after_absorb_mult": 49398
+   },
+   "Stagger (self)|Stagger": {
+    "taken": 717065,
+    "n": 14
+   },
+   "Spirit of Hunger|Feast of Misery": {
+    "incoming": 1375331.25,
+    "n": 4,
+    "absorbed": 408540,
+    "taken": 691725,
+    "staggered": 695108,
+    "after_absorb_mult": 0,
+    "avoided": 275066.25,
+    "avoid_n": 1
+   },
+   "Curious Yearling|Melee": {
+    "incoming": 1972756.25,
+    "n": 4,
+    "absorbed": 1028762,
+    "taken": 477689,
+    "staggered": 988541,
+    "after_absorb_mult": 71754,
+    "avoided": 394551.25,
+    "avoid_n": 1
+   },
+   "Keen-Eyed Striker|Melee": {
+    "incoming": 2166705,
+    "n": 3,
+    "absorbed": 1243246,
+    "taken": 802863,
+    "staggered": 1243246,
+    "after_absorb_mult": 120596
+   },
+   "Thornclaw Gatherer|Melee": {
+    "avoided": 1915855.5,
+    "incoming": 3193092.5,
+    "avoid_n": 3,
+    "n": 2,
+    "absorbed": 992191,
+    "taken": 177411,
+    "staggered": 992191,
+    "after_absorb_mult": 37225
+   },
+   "Thornclaw Gatherer|Rotten Supplies": {
+    "incoming": 258163,
+    "n": 1,
+    "absorbed": 73545,
+    "taken": 160508,
+    "staggered": 73545,
+    "after_absorb_mult": 24110
+   },
+   "Territorial Matriarch|Melee": {
+    "incoming": 1238106,
+    "n": 1,
+    "absorbed": 952248,
+    "taken": 248527,
+    "staggered": 952248,
+    "after_absorb_mult": 37331
+   },
+   "Earthwhisper Tender|Melee": {
+    "avoided": 626025.3,
+    "incoming": 626025.3,
+    "avoid_n": 1
+   }
+  },
+  "melee": {
+   "Curious Yearling": {
+    "n": 5,
+    "landed": 4,
+    "after": 1578205,
+    "pre_armor": 2275426,
+    "avoided": 1
+   },
+   "Keen-Eyed Striker": {
+    "n": 3,
+    "landed": 3,
+    "after": 2166705,
+    "pre_armor": 3133531
+   },
+   "Thornclaw Gatherer": {
+    "n": 5,
+    "avoided": 3,
+    "landed": 2,
+    "after": 1277237,
+    "pre_armor": 1856077
+   },
+   "Territorial Matriarch": {
+    "n": 1,
+    "landed": 1,
+    "after": 1238106,
+    "pre_armor": 1771186
+   },
+   "Earthwhisper Tender": {
+    "n": 1,
+    "avoided": 1
+   }
+  },
+  "armor_share": 0.30750669835212113,
+  "tank_min_hp_5s": [
+   21,
+   0,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "max_hp": 1466564,
+  "purified": 95139.52013529224,
+  "purify_n": 1,
+  "heal": {
+   "Leech (Brewmaster)": 11624.45830250502,
+   "Vital Flame (Brewmaster)": 18338.547722228093,
+   "Celestial Fortune (Brewmaster)": 70176.09132227037,
+   "Refreshing Drink (Brewmaster)": 14675.40429130113,
+   "Concentrated Silvermoon Health Potion (Brewmaster)": 53399.74632702674,
+   "Chi Burst (Brewmaster)": 5155.057604904344,
+   "Expel Harm (Brewmaster)": 1163.0905823908677,
+   "Gift of the Ox (Brewmaster)": 7332.945777401966,
+   "Gai Plin's Imperial Brew (Brewmaster)": 23784.80076101892,
+   "Rune of Self-Mending (Brewmaster)": 2494.345206637776,
+   "Riptide (Restoration)": 8021.984991015748,
+   "Ancestral Awakening (Restoration)": 22861.64253250185,
+   "Healing Rain (Restoration)": 1105.1685868301447,
+   "Earthliving Weapon (Restoration)": 1910.5802769263291,
+   "Earth Shield (Restoration)": 5004.016488743262,
+   "Chain Heal (Restoration)": 30735.22883416129,
+   "Chain Heal (Restoration's Healing Stream Totem)": 2981.7144065109396,
+   "Healing Stream Totem (Restoration's Healing Stream Totem)": 3917.4505866187505,
+   "Rune of Unleashed Fire (Restoration)": 4951.696438008667,
+   "Stormswell (Restoration)": 11772.222809428178,
+   "Stormstream Totem (Restoration's Stormstream Totem)": 4571.186978120706,
+   "Rune of Lingering (Restoration)": 780.9956664200402
+  },
+  "heal_total": 306758.37649297115,
+  "uptime": {
+   "Brewmaster|Shuffle": 32.279885847162035,
+   "Restoration|Tidal Waves": 36.46548990592961,
+   "Brewmaster|Celestial Infusion": 44.0439699820315,
+   "Arms|Bladestorm": 62.51981820103583,
+   "Arms|Master of Warfare": 68.44942395095656,
+   "Arms|Sudden Death": 77.31740830778988,
+   "Feral|Unseen Predator's Craving": 52.84853609555015,
+   "Brewmaster|Bloodlust": 34.64750026424268,
+   "Brewmaster|Potential Energy": 100.0,
+   "Brewmaster|spell 450508": 100.0,
+   "Feral|Tiger's Fury": 100.0,
+   "Feral|Incarnation: Avatar of Ashamane": 100.0,
+   "Arms|Avatar": 100.0,
+   "Arms|Sweeping Strikes": 100.0,
+   "Outlaw|Adrenaline Rush": 87.8871155268999,
+   "Outlaw|Double Trouble": 52.668851072825284,
+   "Outlaw|Roll the Bones": 52.668851072825284,
+   "Outlaw|Blade Flurry": 41.99344678152415,
+   "Arms|Violent Euphoria": 36.68745375753092,
+   "Restoration|Bloodlust": 34.668639678680904,
+   "Feral|Bloodlust": 34.668639678680904,
+   "Arms|Bloodlust": 34.668639678680904,
+   "Outlaw|Bloodlust": 34.668639678680904,
+   "Arms|Executioner": 30.6627206426382,
+   "Feral|Frantic Momentum": 23.84525948631223,
+   "Arms|Collateral Damage": 22.682591692210124,
+   "Arms|Imminent Demise": 22.682591692210124,
+   "Arms|Executioner's Precision": 22.682591692210124,
+   "Outlaw|Between the Eyes": 20.68491702779833,
+   "Restoration|Unleash Life": 15.061832787231793
+  },
+  "casts": {
+   "Brewmaster|Chi Burst": 2,
+   "Brewmaster|Provoke": 1,
+   "Brewmaster|Invoke Niuzao, the Black Ox": 1,
+   "Brewmaster|Expel Harm": 1,
+   "Brewmaster|Keg Smash": 2,
+   "Brewmaster|Breath of Fire": 1,
+   "Restoration|Riptide": 3,
+   "Restoration|Stormstream Totem": 1,
+   "Restoration|Healing Wave": 1,
+   "Restoration|Unleash Life": 1,
+   "Feral|Cat Form": 1,
+   "Feral|Frantic Frenzy": 1,
+   "Feral|Swipe": 3,
+   "Feral|Primal Wrath": 3,
+   "Feral|Skull Bash": 1,
+   "Feral|Rake": 1,
+   "Arms|Bladestorm": 1,
+   "Arms|Cleave": 2,
+   "Arms|Sweeping Strikes": 1,
+   "Arms|Execute": 2,
+   "Arms|Overpower": 1,
+   "Arms|Rallying Cry": 1,
+   "Arms|Die by the Sword": 1,
+   "Outlaw|Adrenaline Rush": 1,
+   "Outlaw|Atrophic Poison": 1,
+   "Outlaw|Keep It Rolling": 1,
+   "Outlaw|Roll the Bones": 1,
+   "Outlaw|Blade Flurry": 1,
+   "Outlaw|Blade Rush": 1,
+   "Outlaw|Between the Eyes": 1,
+   "Brewmaster|Invoke Niuzao, the Black Ox [cooldown]": 1,
+   "Arms|Bladestorm [cooldown]": 1,
+   "Arms|Rallying Cry [cooldown]": 1,
+   "Arms|Die by the Sword [cooldown]": 1,
+   "Outlaw|Adrenaline Rush [cooldown]": 1,
+   "Outlaw|Keep It Rolling [cooldown]": 1,
+   "Outlaw|Blade Rush [cooldown]": 1,
+   "Brewmaster|Concentrated Silvermoon Health Potion [consumable]": 1
+  },
+  "pack_units": 18,
+  "alive_per_s": [
+   11,
+   11,
+   11,
+   11,
+   13,
+   13,
+   15,
+   15,
+   17,
+   18
+  ],
+  "deaths_in_window": 0,
+  "party_dps": 630381.5664306099,
+  "unit_ttd": {
+   "Earthwhisper Tender 0047": [
+    -17.996,
+    null
+   ],
+   "Earthwhisper Tender 0044": [
+    -17.996,
+    null
+   ],
+   "Thornclaw Gatherer 003E": [
+    -17.996,
+    null
+   ],
+   "Thornclaw Gatherer 0041": [
+    -17.331,
+    null
+   ],
+   "Thornclaw Gatherer 0032": [
+    -15.088,
+    null
+   ],
+   "Keen-Eyed Striker 003C": [
+    -13.842,
+    null
+   ],
+   "Thornclaw Gatherer 0028": [
+    -12.839,
+    null
+   ],
+   "Spirit of Hunger 003D": [
+    -6.947,
+    null
+   ],
+   "Territorial Matriarch 0048": [
+    -6.534,
+    null
+   ],
+   "Keen-Eyed Striker 0045": [
+    -6.534,
+    null
+   ],
+   "Starvation Effigy 0145": [
+    -3.308,
+    null
+   ],
+   "Thornclaw Gatherer 003F": [
+    2.075,
+    null
+   ],
+   "Thornclaw Gatherer 009E": [
+    2.075,
+    null
+   ],
+   "Curious Yearling 00A4": [
+    4.514,
+    null
+   ],
+   "Curious Yearling 0099": [
+    4.514,
+    null
+   ],
+   "Territorial Matriarch 00A8": [
+    5.065,
+    null
+   ],
+   "Keen-Eyed Striker 0040": [
+    0.706,
+    null
+   ],
+   "Curious Yearling 0049": [
+    0.706,
+    null
+   ]
+  },
+  "enemy_casts": {
+   "241814|Earth Bolt|enemy_cast": 2,
+   "245855|Feast of Misery|enemy_cast_begin": 1,
+   "241814|Earth Bolt|enemy_cast_begin": 2,
+   "241814|Healing Breeze|enemy_cast_begin": 1,
+   "245855|Feast of Misery|enemy_cast": 1,
+   "245567|Insatiable Hunger|enemy_cast": 1,
+   "245567|Insatiable Hunger|enemy_cast_begin": 1
+  },
+  "interrupts": {
+   "Healing Breeze|interrupted": 1,
+   "Melee|not-casting": 2
+  },
+  "party_taken": {
+   "Restoration": 0.0,
+   "Feral": 95248.91660501003,
+   "Arms": 142712.7153577846,
+   "Outlaw": 115711.55268999048
+  },
+  "party_taken_top": {
+   "Restoration": {
+    "Rotten Ground (Thornclaw Gatherer)": 0.0
+   },
+   "Feral": {
+    "Earth Bolt (Earthwhisper Tender)": 95248.91660501003
+   },
+   "Arms": {
+    "Feast of Misery (Spirit of Hunger)": 142712.7153577846
+   },
+   "Outlaw": {
+    "Feast of Misery (Spirit of Hunger)": 95976.95803826234,
+    "Rotten Supplies (Thornclaw Gatherer)": 19734.594651728148
+   }
+  },
+  "deaths": [
+   [
+    "Brewmaster",
+    6.5
+   ],
+   [
+    "Restoration",
+    9.2
+   ],
+   [
+    "Feral",
+    7.4
+   ],
+   [
+    "Arms",
+    10.0
+   ],
+   [
+    "Outlaw",
+    10.8
+   ]
+  ],
+  "healer_hps": 240252.61600253673,
+  "healer_mana_first_last": [
+   283920,
+   281531
+  ]
+ },
+ {
+  "run": 3,
+  "suffix": "g",
+  "alive_s": 7.58,
+  "tank_died_s_after_stand": 4.58,
+  "vers_dr": 10.63888931274414,
+  "armor_val": 1712,
+  "dodge_pct": 209.88609313964844,
+  "tank_taken": {
+   "stagger_tick": 108452.11081794195,
+   "taken": 272874.01055408973,
+   "avoided": 361111.76781002636,
+   "incoming": 1284690.6596306069,
+   "absorbed": 719811.8733509235,
+   "damage_mult_cut": 30894.72295514512
+  },
+  "counts": {
+   "dodge_n": 4,
+   "hits": 10
+  },
+  "absorb_by": {
+   "Stagger": 664803.2981530343,
+   "Celestial Infusion": 39451.05540897098,
+   "Elixir of Determination": 10283.641160949868,
+   "Yu'lon's Grace": 5273.878627968337
+  },
+  "rows": {
+   "Stagger (self)|Stagger": {
+    "taken": 822067,
+    "n": 15
+   },
+   "Earthwhisper Tender|Melee": {
+    "avoided": 827021.0,
+    "incoming": 3308084.0,
+    "avoid_n": 1,
+    "n": 3,
+    "absorbed": 1966879,
+    "taken": 447035,
+    "staggered": 1753125,
+    "after_absorb_mult": 67149
+   },
+   "Thornclaw Gatherer|Melee": {
+    "incoming": 5093883.2,
+    "n": 5,
+    "absorbed": 2493356,
+    "taken": 567696,
+    "staggered": 2330121,
+    "after_absorb_mult": 122625,
+    "avoided": 1910206.2000000002,
+    "avoid_n": 3
+   },
+   "Territorial Matriarch|Melee": {
+    "incoming": 1076324,
+    "n": 1,
+    "absorbed": 837918,
+    "taken": 207272,
+    "staggered": 837918,
+    "after_absorb_mult": 31134
+   },
+   "Thornclaw Gatherer|Rotten Supplies": {
+    "incoming": 259664,
+    "n": 1,
+    "absorbed": 158021,
+    "taken": 24315,
+    "staggered": 118045,
+    "after_absorb_mult": 13274
+   }
+  },
+  "melee": {
+   "Earthwhisper Tender": {
+    "n": 4,
+    "avoided": 1,
+    "landed": 3,
+    "after": 2481063,
+    "pre_armor": 3527318
+   },
+   "Thornclaw Gatherer": {
+    "n": 8,
+    "landed": 5,
+    "after": 3183677,
+    "pre_armor": 4584180,
+    "avoided": 3
+   },
+   "Territorial Matriarch": {
+    "n": 1,
+    "landed": 1,
+    "after": 1076324,
+    "pre_armor": 1491023
+   }
+  },
+  "armor_share": 0.2994881074066826,
+  "tank_min_hp_5s": [
+   20,
+   0,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "max_hp": 1466564,
+  "purified": 159925.4617414248,
+  "purify_n": 1,
+  "heal": {
+   "Leech (Brewmaster)": 10848.944591029023,
+   "Vital Flame (Brewmaster)": 10350.0,
+   "Celestial Fortune (Brewmaster)": 21949.868073878628,
+   "Rune of Self-Mending (Brewmaster)": 13142.744063324539,
+   "Concentrated Silvermoon Health Potion (Brewmaster)": 77084.16886543535,
+   "Gai Plin's Imperial Brew (Brewmaster)": 39981.26649076517,
+   "Earth Shield (Restoration)": 8429.947229551452,
+   "Chain Heal (Restoration)": 14451.715039577837,
+   "Healing Stream Totem (Restoration's Healing Stream Totem)": 4177.968337730871
+  },
+  "heal_total": 200416.62269129287,
+  "uptime": {
+   "Arms|Imminent Demise": 14.472295514511874,
+   "Arms|Executioner's Precision": 24.129287598944593,
+   "Brewmaster|Celestial Infusion": 86.45118733509236,
+   "Brewmaster|Shuffle": 45.831134564643804,
+   "Brewmaster|Blackout Combo": 6.147757255936676,
+   "Brewmaster|Aspect of Harmony": 99.9868073878628,
+   "Brewmaster|Potential Energy": 99.9868073878628,
+   "Brewmaster|spell 450508": 100.0,
+   "Arms|Sudden Death": 100.0,
+   "Arms|Avatar": 100.0,
+   "Arms|Sweeping Strikes": 100.0,
+   "Arms|Executioner": 86.622691292876,
+   "Outlaw|Adrenaline Rush": 69.6174142480211,
+   "Outlaw|Blade Flurry": 66.97889182058047,
+   "Feral|Tiger's Fury": 66.86015831134564,
+   "Feral|Incarnation: Avatar of Ashamane": 64.05013192612138,
+   "Outlaw|Double Trouble": 53.64116094986807,
+   "Outlaw|Roll the Bones": 53.64116094986807,
+   "Arms|Bladestorm": 43.311345646438,
+   "Outlaw|Slice and Dice": 40.263852242744065,
+   "Feral|Unseen Predator's Craving": 11.134564643799473,
+   "Outlaw|Between the Eyes": 2.9815303430079156
+  },
+  "casts": {
+   "Brewmaster|Provoke": 1,
+   "Brewmaster|Invoke Niuzao, the Black Ox": 1,
+   "Brewmaster|Keg Smash": 2,
+   "Brewmaster|Spear Hand Strike": 1,
+   "Brewmaster|Breath of Fire": 1,
+   "Brewmaster|Blackout Kick": 1,
+   "Feral|Cat Form": 2,
+   "Feral|Tiger's Fury": 1,
+   "Feral|Incarnation: Avatar of Ashamane": 1,
+   "Feral|Frantic Frenzy": 1,
+   "Feral|Swipe": 1,
+   "Arms|Avatar": 1,
+   "Arms|Colossus Smash": 1,
+   "Arms|Charge": 1,
+   "Arms|Cleave": 2,
+   "Arms|Execute": 1,
+   "Arms|Bladestorm": 1,
+   "Arms|Overpower": 1,
+   "Outlaw|Tricks of the Trade": 1,
+   "Outlaw|Adrenaline Rush": 1,
+   "Outlaw|Blade Flurry": 1,
+   "Outlaw|Keep It Rolling": 1,
+   "Outlaw|Roll the Bones": 1,
+   "Outlaw|Killing Spree": 1,
+   "Outlaw|Blade Rush": 1,
+   "Brewmaster|Invoke Niuzao, the Black Ox [cooldown]": 1,
+   "Feral|Incarnation: Avatar of Ashamane [cooldown]": 1,
+   "Arms|Bladestorm [cooldown]": 1,
+   "Outlaw|Adrenaline Rush [cooldown]": 1,
+   "Outlaw|Keep It Rolling [cooldown]": 1,
+   "Outlaw|Killing Spree [cooldown]": 1,
+   "Outlaw|Blade Rush [cooldown]": 1,
+   "Brewmaster|Concentrated Silvermoon Health Potion [consumable]": 1
+  },
+  "pack_units": 11,
+  "alive_per_s": [
+   6,
+   6,
+   6,
+   6,
+   7,
+   7,
+   9,
+   10
+  ],
+  "deaths_in_window": 1,
+  "party_dps": 681401.1873350923,
+  "unit_ttd": {
+   "Earthwhisper Tender 0047": [
+    -18.989,
+    null
+   ],
+   "Earthwhisper Tender 0044": [
+    -18.989,
+    null
+   ],
+   "Thornclaw Gatherer 003E": [
+    -18.344,
+    null
+   ],
+   "Thornclaw Gatherer 0041": [
+    -16.337,
+    null
+   ],
+   "Keen-Eyed Striker 003C": [
+    -16.337,
+    null
+   ],
+   "Thornclaw Gatherer 0028": [
+    -7.322,
+    null
+   ],
+   "Thornclaw Gatherer 003F": [
+    0.199,
+    null
+   ],
+   "Thornclaw Gatherer 009E": [
+    2.468,
+    null
+   ],
+   "Thornclaw Gatherer 0032": [
+    2.468,
+    null
+   ],
+   "Territorial Matriarch 00A8": [
+    3.111,
+    null
+   ],
+   "Snake 0026": [
+    4.509,
+    4.509
+   ]
+  },
+  "enemy_casts": {
+   "241814|Healing Breeze|enemy_cast_begin": 1,
+   "241814|Earth Bolt|enemy_cast_begin": 2,
+   "241814|Healing Breeze|enemy_cast": 1
+  },
+  "interrupts": {
+   "Earth Bolt|interrupted": 1
+  },
+  "party_taken": {
+   "Arms": 0.0
+  },
+  "party_taken_top": {
+   "Arms": {
+    "Melee (Thornclaw Gatherer)": 0.0
+   }
+  },
+  "deaths": [
+   [
+    "Brewmaster",
+    4.6
+   ],
+   [
+    "Restoration",
+    10.1
+   ],
+   [
+    "Feral",
+    8.1
+   ],
+   [
+    "Arms",
+    6.6
+   ],
+   [
+    "Outlaw",
+    21.9
+   ]
+  ],
+  "healer_hps": 57346.43799472295,
+  "healer_mana_first_last": null
+ },
+ {
+  "run": 3,
+  "suffix": "h",
+  "alive_s": 14.563,
+  "tank_died_s_after_stand": 11.563,
+  "vers_dr": 8.435185432434082,
+  "armor_val": 1622,
+  "dodge_pct": 84.46739959716797,
+  "tank_taken": {
+   "stagger_tick": 148633.31731099362,
+   "taken": 394462.8853944929,
+   "incoming": 1523438.1366018907,
+   "absorbed": 718782.3937375541,
+   "damage_mult_cut": 43049.85236558401,
+   "avoided": 507268.46002426243
+  },
+  "counts": {
+   "hits": 22,
+   "dodge_n": 8,
+   "miss_n": 2
+  },
+  "absorb_by": {
+   "Stagger": 691968.8251047174,
+   "Celestial Infusion": 2234.7730550024035,
+   "Elixir of Determination": 21562.315456980017,
+   "Yu'lon's Grace": 3016.4801208542194
+  },
+  "rows": {
+   "Stagger (self)|Stagger": {
+    "taken": 2164547,
+    "n": 27
+   },
+   "Thornclaw Gatherer|Rotten Supplies": {
+    "incoming": 516091,
+    "n": 2,
+    "absorbed": 271376,
+    "taken": 201217,
+    "staggered": 194902,
+    "after_absorb_mult": 43498
+   },
+   "Earthwhisper Tender|Earth Bolt": {
+    "incoming": 836466,
+    "n": 1,
+    "absorbed": 273630,
+    "taken": 489335,
+    "staggered": 273630,
+    "after_absorb_mult": 73501
+   },
+   "Earthwhisper Tender|Melee": {
+    "avoided": 777962.0,
+    "incoming": 3111848.0,
+    "avoid_n": 1,
+    "n": 3,
+    "absorbed": 1348008,
+    "taken": 857131,
+    "staggered": 1348008,
+    "after_absorb_mult": 128747
+   },
+   "Thornclaw Gatherer|Melee": {
+    "incoming": 9250463.083333334,
+    "n": 12,
+    "absorbed": 6657212,
+    "taken": 1512043,
+    "staggered": 6343200,
+    "after_absorb_mult": 245734,
+    "avoided": 711574.0833333334,
+    "avoid_n": 1
+   },
+   "Territorial Matriarch|Melee": {
+    "incoming": 4584168.0,
+    "n": 1,
+    "absorbed": 821573,
+    "taken": 232277,
+    "staggered": 821573,
+    "after_absorb_mult": 92192,
+    "avoided": 3438126.0,
+    "avoid_n": 3
+   },
+   "Curious Yearling|Melee": {
+    "avoided": 1183564.5,
+    "incoming": 1972607.5,
+    "avoid_n": 3,
+    "n": 2,
+    "absorbed": 603725,
+    "taken": 161116,
+    "staggered": 603725,
+    "after_absorb_mult": 24202
+   },
+   "Keen-Eyed Striker|Melee": {
+    "avoided": 1276124.0,
+    "incoming": 1914186.0,
+    "avoid_n": 2,
+    "n": 1,
+    "absorbed": 492104,
+    "taken": 126897,
+    "staggered": 492104,
+    "after_absorb_mult": 19061
+   }
+  },
+  "melee": {
+   "Earthwhisper Tender": {
+    "n": 4,
+    "avoided": 1,
+    "landed": 3,
+    "after": 2333886,
+    "pre_armor": 3250399
+   },
+   "Thornclaw Gatherer": {
+    "n": 13,
+    "landed": 12,
+    "after": 8538889,
+    "pre_armor": 12119926,
+    "avoided": 1
+   },
+   "Territorial Matriarch": {
+    "n": 4,
+    "landed": 1,
+    "after": 1146042,
+    "pre_armor": 1639484,
+    "avoided": 3
+   },
+   "Curious Yearling": {
+    "n": 5,
+    "avoided": 3,
+    "landed": 2,
+    "after": 789043,
+    "pre_armor": 1088830
+   },
+   "Keen-Eyed Striker": {
+    "n": 3,
+    "avoided": 2,
+    "landed": 1,
+    "after": 638062,
+    "pre_armor": 869460
+   }
+  },
+  "armor_share": 0.2886199840610942,
+  "tank_min_hp_5s": [
+   18,
+   65,
+   0,
+   null,
+   null,
+   null,
+   null
+  ],
+  "max_hp": 1466564,
+  "purified": 130872.96573508205,
+  "purify_n": 2,
+  "heal": {
+   "Leech (Brewmaster)": 13522.625832589438,
+   "Vital Flame (Brewmaster)": 30293.62081988601,
+   "Celestial Fortune (Brewmaster)": 49951.38364348005,
+   "Refreshing Drink (Brewmaster)": 6451.349309894939,
+   "Gai Plin's Imperial Brew (Brewmaster)": 23147.703083155942,
+   "Expel Harm (Brewmaster)": 890.4758634896656,
+   "Gift of the Ox (Brewmaster)": 14909.977339833826,
+   "Chi Burst (Brewmaster)": 3612.5798255853874,
+   "Concentrated Silvermoon Health Potion (Brewmaster)": 35154.02046281673,
+   "Chain Heal (Restoration)": 27057.405754308864,
+   "Stormswell (Restoration)": 9506.489047586349,
+   "Stormstream Totem (Restoration's Stormstream Totem)": 15190.963400398268,
+   "Riptide (Restoration)": 37655.56547414681,
+   "Ancestral Awakening (Restoration)": 16884.36448533956,
+   "Unleash Life (Restoration)": 8484.378218773603,
+   "Rune of Unleashed Fire (Restoration)": 9556.204078829911,
+   "Rune of Lingering (Restoration)": 1541.6466387420173,
+   "Tidewaters (Restoration)": 1518.7118038865617,
+   "Healing Rain (Restoration's Surging Totem)": 0.0,
+   "Healing Rain (Restoration)": 7305.156904483966,
+   "Earth Shield (Restoration)": 4661.264849275562,
+   "Earthliving Weapon (Restoration)": 1479.9148527089199,
+   "Healing Stream Totem (Restoration's Healing Stream Totem)": 11714.893909222,
+   "Healing Wave (Restoration)": 15825.17338460482
+  },
+  "heal_total": 346315.86898303917,
+  "uptime": {
+   "Brewmaster|Celestial Infusion": 3.357824624047243,
+   "Outlaw|Between the Eyes": 56.650415436379866,
+   "Restoration|Tidal Waves": 16.08185126690929,
+   "Feral|Clearcasting": 1.0368742704113163,
+   "Feral|Sudden Ambush": 38.968619103206755,
+   "Arms|Bloodlust": 0.7416054384398819,
+   "Arms|Sudden Death": 42.676646295406165,
+   "Arms|Avatar": 29.973219803611894,
+   "Arms|Sweeping Strikes": 28.572409531003228,
+   "Feral|Unseen Predator's Craving": 34.374785415093044,
+   "Brewmaster|Blackout Combo": 6.9285174757948225,
+   "Brewmaster|Potential Energy": 76.8934972189796,
+   "Feral|Tiger's Fury": 70.05424706447847,
+   "Brewmaster|Shuffle": 52.84625420586418,
+   "Restoration|Unleash Life": 68.73583739614091,
+   "Outlaw|Fang Strike": 6.901050607704457,
+   "Brewmaster|Bloodlust": 58.05122570898853,
+   "Feral|Incarnation: Avatar of Ashamane": 100.0,
+   "Outlaw|Adrenaline Rush": 100.0,
+   "Outlaw|Double Trouble": 100.0,
+   "Outlaw|Roll the Bones": 100.0,
+   "Outlaw|Slice and Dice": 100.0,
+   "Outlaw|Blade Flurry": 100.0,
+   "Feral|Frantic Momentum": 73.54253931195495,
+   "Restoration|Bloodlust": 58.06495914303372,
+   "Feral|Bloodlust": 58.06495914303372,
+   "Outlaw|Bloodlust": 58.06495914303372,
+   "Outlaw|Opportunity": 8.157659822838701
+  },
+  "casts": {
+   "Brewmaster|Spinning Crane Kick": 1,
+   "Brewmaster|Expel Harm": 1,
+   "Brewmaster|Provoke": 1,
+   "Brewmaster|Invoke Niuzao, the Black Ox": 1,
+   "Brewmaster|Keg Smash": 3,
+   "Brewmaster|Breath of Fire": 2,
+   "Brewmaster|Blackout Kick": 1,
+   "Brewmaster|Tiger Palm": 2,
+   "Brewmaster|Chi Burst": 2,
+   "Brewmaster|Purifying Brew": 1,
+   "Brewmaster|Spear Hand Strike": 1,
+   "Restoration|Stormstream Totem": 1,
+   "Restoration|Healing Wave": 2,
+   "Restoration|Riptide": 3,
+   "Restoration|Unleash Life": 1,
+   "Restoration|Surging Totem": 1,
+   "Restoration|Totemic Projection": 1,
+   "Restoration|Healing Stream Totem": 2,
+   "Restoration|Flame Shock": 1,
+   "Feral|Swipe": 4,
+   "Feral|Primal Wrath": 5,
+   "Feral|Rake": 2,
+   "Feral|Skull Bash": 1,
+   "Feral|Barkskin": 1,
+   "Arms|Avatar": 1,
+   "Arms|Colossus Smash": 1,
+   "Arms|Charge": 1,
+   "Arms|Cleave": 1,
+   "Outlaw|Kick": 1,
+   "Outlaw|Blade Rush": 2,
+   "Outlaw|Instant Poison": 1,
+   "Outlaw|Between the Eyes": 4,
+   "Outlaw|Preparation": 1,
+   "Outlaw|Atrophic Poison": 1,
+   "Outlaw|Blind": 1,
+   "Outlaw|Blade Flurry": 1,
+   "Outlaw|Sinister Strike": 1,
+   "Brewmaster|Invoke Niuzao, the Black Ox [cooldown]": 1,
+   "Feral|Barkskin [cooldown]": 1,
+   "Arms|Avatar [cooldown]": 1,
+   "Outlaw|Blade Rush [cooldown]": 2,
+   "Outlaw|Preparation [cooldown]": 1,
+   "Outlaw|Blind [cooldown]": 1,
+   "Brewmaster|Concentrated Silvermoon Health Potion [consumable]": 1
+  },
+  "pack_units": 16,
+  "alive_per_s": [
+   11,
+   11,
+   11,
+   11,
+   11,
+   12,
+   12,
+   12,
+   15,
+   16,
+   16,
+   16,
+   16,
+   16,
+   16
+  ],
+  "deaths_in_window": 0,
+  "party_dps": 1160011.604751768,
+  "unit_ttd": {
+   "Thornclaw Gatherer 0028": [
+    -18.985,
+    null
+   ],
+   "Earthwhisper Tender 0047": [
+    -16.228,
+    null
+   ],
+   "Earthwhisper Tender 0044": [
+    -16.228,
+    null
+   ],
+   "Thornclaw Gatherer 003E": [
+    -16.228,
+    null
+   ],
+   "Curious Yearling 0049": [
+    -13.967,
+    null
+   ],
+   "Thornclaw Gatherer 0041": [
+    -13.449,
+    null
+   ],
+   "Keen-Eyed Striker 003C": [
+    -11.332,
+    null
+   ],
+   "Territorial Matriarch 0048": [
+    -7.856,
+    null
+   ],
+   "Keen-Eyed Striker 0045": [
+    -7.856,
+    null
+   ],
+   "Keen-Eyed Striker 0040": [
+    -7.856,
+    null
+   ],
+   "Thornclaw Gatherer 0032": [
+    -5.321,
+    null
+   ],
+   "Thornclaw Gatherer 003F": [
+    1.756,
+    null
+   ],
+   "Territorial Matriarch 00A8": [
+    4.363,
+    null
+   ],
+   "Curious Yearling 00A4": [
+    4.363,
+    null
+   ],
+   "Curious Yearling 0099": [
+    4.363,
+    null
+   ],
+   "Thornclaw Gatherer 009E": [
+    5.144,
+    null
+   ]
+  },
+  "enemy_casts": {
+   "241814|Earth Bolt|enemy_cast_begin": 5,
+   "241814|Earth Bolt|enemy_cast": 1
+  },
+  "interrupts": {
+   "Earth Bolt|interrupted": 3,
+   "Melee|not-casting": 2
+  },
+  "party_taken": {
+   "Restoration": 50079.173247270475,
+   "Arms": 156396.34690654397,
+   "Outlaw": 18080.203254823868
+  },
+  "party_taken_top": {
+   "Restoration": {
+    "Razor Dive (Keen-Eyed Striker)": 29595.619034539584,
+    "Rotten Supplies (Thornclaw Gatherer)": 20483.55421273089
+   },
+   "Arms": {
+    "Melee (Territorial Matriarch)": 119538.55661608184,
+    "Melee (Thornclaw Gatherer)": 36857.79029046213
+   },
+   "Outlaw": {
+    "Rotten Supplies (Thornclaw Gatherer)": 18080.203254823868,
+    "Rotten Ground (Thornclaw Gatherer)": 0.0
+   }
+  },
+  "deaths": [
+   [
+    "Brewmaster",
+    11.6
+   ],
+   [
+    "Restoration",
+    14.5
+   ],
+   [
+    "Feral",
+    13.0
+   ],
+   [
+    "Arms",
+    3.2
+   ],
+   [
+    "Outlaw",
+    14.6
+   ]
+  ],
+  "healer_hps": 193465.97541715304,
+  "healer_mana_first_last": [
+   283920,
+   264920
+  ]
+ },
+ {
+  "run": 3,
+  "suffix": "i",
+  "alive_s": 15.438,
+  "tank_died_s_after_stand": 12.438,
+  "vers_dr": 9.870370864868164,
+  "armor_val": 1622.0,
+  "dodge_pct": 122.66852569580078,
+  "tank_taken": {
+   "stagger_tick": 134260.2668739474,
+   "taken": 359472.47052727034,
+   "avoided": 748300.0712527531,
+   "incoming": 1686384.1495012303,
+   "absorbed": 672659.6061666019,
+   "damage_mult_cut": 39164.788184998055
+  },
+  "counts": {
+   "parry_n": 1,
+   "dodge_n": 12,
+   "hits": 20,
+   "miss_n": 3
+  },
+  "absorb_by": {
+   "Stagger": 624018.3313900764,
+   "Celestial Infusion": 31213.82303407177,
+   "Yu'lon's Grace": 1727.1667314418964,
+   "Elixir of Determination": 15700.285011011789
+  },
+  "rows": {
+   "Stagger (self)|Stagger": {
+    "taken": 2072710,
+    "n": 29
+   },
+   "Earthwhisper Tender|Melee": {
+    "avoided": 741242.0,
+    "incoming": 1482484.0,
+    "avoid_n": 1,
+    "n": 1,
+    "absorbed": 364894,
+    "taken": 327200,
+    "staggered": 364894,
+    "after_absorb_mult": 49148
+   },
+   "Thornclaw Gatherer|Melee": {
+    "avoided": 8980185.000000002,
+    "incoming": 17960370.0,
+    "avoid_n": 13,
+    "n": 13,
+    "absorbed": 6940182,
+    "taken": 1773594,
+    "staggered": 6680735,
+    "after_absorb_mult": 266409
+   },
+   "Thornclaw Gatherer|Rotten Supplies": {
+    "incoming": 270743,
+    "n": 1,
+    "absorbed": 160557,
+    "taken": 84027,
+    "staggered": 81045,
+    "after_absorb_mult": 26159
+   },
+   "Earthwhisper Tender|Earth Bolt": {
+    "incoming": 828313,
+    "n": 1,
+    "absorbed": 432616,
+    "taken": 344022,
+    "staggered": 263032,
+    "after_absorb_mult": 51675
+   },
+   "Keen-Eyed Striker|Melee": {
+    "incoming": 1992385.5,
+    "n": 2,
+    "absorbed": 1028969,
+    "taken": 202464,
+    "staggered": 786588,
+    "after_absorb_mult": 96824,
+    "avoided": 664128.5,
+    "avoid_n": 1
+   },
+   "Territorial Matriarch|Melee": {
+    "avoided": 1166701.0,
+    "incoming": 3500103.0,
+    "avoid_n": 1,
+    "n": 2,
+    "absorbed": 1457301,
+    "taken": 745519,
+    "staggered": 1457301,
+    "after_absorb_mult": 114411
+   }
+  },
+  "melee": {
+   "Earthwhisper Tender": {
+    "n": 2,
+    "avoided": 1,
+    "landed": 1,
+    "after": 741242,
+    "pre_armor": 1043615
+   },
+   "Thornclaw Gatherer": {
+    "n": 26,
+    "avoided": 13,
+    "landed": 13,
+    "after": 8980185,
+    "pre_armor": 12669496
+   },
+   "Keen-Eyed Striker": {
+    "n": 3,
+    "landed": 2,
+    "after": 1328257,
+    "pre_armor": 1841092,
+    "avoided": 1
+   },
+   "Territorial Matriarch": {
+    "n": 3,
+    "avoided": 1,
+    "landed": 2,
+    "after": 2333402,
+    "pre_armor": 3256779
+   }
+  },
+  "armor_share": 0.28872372511677596,
+  "tank_min_hp_5s": [
+   78,
+   59,
+   34,
+   0,
+   null,
+   null,
+   null
+  ],
+  "max_hp": 1466564,
+  "purified": 149416.50472859177,
+  "purify_n": 2,
+  "heal": {
+   "Leech (Brewmaster)": 6930.75527918124,
+   "Vital Flame (Brewmaster)": 12330.15934706568,
+   "Celestial Fortune (Brewmaster)": 29504.08083948698,
+   "Rune of Lingering (Brewmaster)": 1276.331130975515,
+   "Refreshing Drink (Brewmaster)": 22869.737012566395,
+   "Gai Plin's Imperial Brew (Brewmaster)": 28736.883015934705,
+   "Expel Harm (Brewmaster)": 3473.3126052597486,
+   "Gift of the Ox (Brewmaster)": 17605.97227620158,
+   "Chi Burst (Brewmaster)": 0.0,
+   "Rune of Self-Mending (Brewmaster)": 1567.8196657598135,
+   "Riptide (Restoration)": 12063.350174893121,
+   "Earth Shield (Restoration)": 5580.9690374400825,
+   "Tidewaters (Restoration)": 2585.5033035367273,
+   "Healing Rain (Restoration's Surging Totem)": 429.7836507319601,
+   "Earthliving Weapon (Restoration)": 2882.4977328669515,
+   "Chain Heal (Restoration)": 40918.57753595025,
+   "Chain Heal (Restoration's Healing Stream Totem)": 1176.5772768493327,
+   "Healing Stream Totem (Restoration's Healing Stream Totem)": 11814.807617567041,
+   "Stormswell (Restoration)": 12353.996631688042,
+   "Stormstream Totem (Restoration's Stormstream Totem)": 4676.512501619381,
+   "Healing Rain (Restoration)": 2773.2219199378155,
+   "Rune of Unleashed Fire (Restoration)": 5940.536338904003,
+   "Ancestral Awakening (Restoration)": 3398.561989895064,
+   "Rune of Lingering (Restoration)": 797.7069568596968,
+   "Unleash Life (Restoration)": 9720.494882756833,
+   "Healing Wave (Restoration)": 32465.086151055835
+  },
+  "heal_total": 273873.2348749838,
+  "uptime": {
+   "Brewmaster|Shuffle": 68.20183961653063,
+   "Restoration|Tidal Waves": 25.845316750874467,
+   "Arms|Bladestorm": 37.73804897007385,
+   "Brewmaster|Aspect of Harmony": 28.617696592822906,
+   "Brewmaster|Celestial Infusion": 59.69037440082912,
+   "Feral|Sudden Ambush": 6.509910610182667,
+   "Outlaw|Between the Eyes": 12.8902707604612,
+   "Brewmaster|Blackout Combo": 1.8396165306386838,
+   "Feral|Clearcasting": 0.4663816556548776,
+   "Feral|Tiger's Fury": 91.45614716932245,
+   "Arms|Violent Euphoria": 51.83313900764348,
+   "Feral|Unseen Predator's Craving": 64.82705013602798,
+   "Brewmaster|Bloodlust": 56.11478170747506,
+   "Brewmaster|Potential Energy": 99.9935224770048,
+   "Brewmaster|spell 450508": 100.0,
+   "Arms|Avatar": 100.0,
+   "Arms|Sudden Death": 100.0,
+   "Feral|Incarnation: Avatar of Ashamane": 100.0,
+   "Arms|Sweeping Strikes": 100.0,
+   "Outlaw|Adrenaline Rush": 81.99248607332557,
+   "Outlaw|Double Trouble": 80.69050395128903,
+   "Outlaw|Roll the Bones": 80.69050395128903,
+   "Arms|Master of Warfare": 58.36895970980697,
+   "Arms|Executioner": 58.304184479854904,
+   "Arms|Winding Up": 56.52286565617308,
+   "Restoration|Bloodlust": 56.12125923047027,
+   "Feral|Bloodlust": 56.12125923047027,
+   "Arms|Bloodlust": 56.12125923047027,
+   "Outlaw|Bloodlust": 56.12125923047027,
+   "Outlaw|Blade Flurry": 52.00803212851406,
+   "Arms|Imminent Demise": 45.446301334369736,
+   "Arms|Executioner's Precision": 45.446301334369736,
+   "Restoration|Unleash Life": 31.18927322191994,
+   "Feral|Frantic Momentum": 23.655913978494624,
+   "Outlaw|Opportunity": 18.111154294597746,
+   "Outlaw|Slice and Dice": 11.491125793496566
+  },
+  "casts": {
+   "Brewmaster|Breath of Fire": 3,
+   "Brewmaster|Purifying Brew": 1,
+   "Brewmaster|Invoke Niuzao, the Black Ox": 1,
+   "Brewmaster|Provoke": 1,
+   "Brewmaster|Expel Harm": 2,
+   "Brewmaster|Keg Smash": 2,
+   "Brewmaster|Blackout Kick": 1,
+   "Brewmaster|Chi Burst": 1,
+   "Brewmaster|Spinning Crane Kick": 2,
+   "Restoration|Riptide": 4,
+   "Restoration|Surging Totem": 1,
+   "Restoration|Totemic Projection": 1,
+   "Restoration|Stormstream Totem": 1,
+   "Restoration|Healing Wave": 3,
+   "Restoration|Healing Stream Totem": 2,
+   "Restoration|Unleash Life": 1,
+   "Feral|Cat Form": 1,
+   "Feral|Frantic Frenzy": 1,
+   "Feral|Swipe": 3,
+   "Feral|Primal Wrath": 2,
+   "Feral|Rip": 1,
+   "Feral|Rake": 2,
+   "Feral|Ferocious Bite": 1,
+   "Feral|Shred": 2,
+   "Feral|Skull Bash": 1,
+   "Feral|Ravage": 1,
+   "Arms|Bladestorm": 1,
+   "Arms|Sweeping Strikes": 1,
+   "Arms|Heroic Throw": 2,
+   "Arms|Cleave": 3,
+   "Arms|Execute": 2,
+   "Arms|Pummel": 1,
+   "Arms|Overpower": 2,
+   "Arms|Storm Bolt": 1,
+   "Outlaw|Tricks of the Trade": 1,
+   "Outlaw|Cloak of Shadows": 1,
+   "Outlaw|Evasion": 1,
+   "Outlaw|Adrenaline Rush": 1,
+   "Outlaw|Keep It Rolling": 1,
+   "Outlaw|Roll the Bones": 1,
+   "Outlaw|Instant Poison": 1,
+   "Outlaw|Atrophic Poison": 1,
+   "Outlaw|Blade Rush": 1,
+   "Outlaw|Blade Flurry": 1,
+   "Outlaw|Between the Eyes": 1,
+   "Outlaw|Sinister Strike": 1,
+   "Outlaw|Killing Spree": 1,
+   "Outlaw|Preparation": 1,
+   "Brewmaster|Invoke Niuzao, the Black Ox [cooldown]": 1,
+   "Arms|Bladestorm [cooldown]": 1,
+   "Outlaw|Cloak of Shadows [cooldown]": 1,
+   "Outlaw|Evasion [cooldown]": 1,
+   "Outlaw|Adrenaline Rush [cooldown]": 1,
+   "Outlaw|Keep It Rolling [cooldown]": 1,
+   "Outlaw|Blade Rush [cooldown]": 1,
+   "Outlaw|Killing Spree [cooldown]": 1,
+   "Outlaw|Preparation [cooldown]": 1
+  },
+  "pack_units": 10,
+  "alive_per_s": [
+   6,
+   6,
+   6,
+   6,
+   7,
+   7,
+   7,
+   7,
+   8,
+   8,
+   9,
+   10,
+   10,
+   10,
+   10,
+   10
+  ],
+  "deaths_in_window": 0,
+  "party_dps": 697000.4534266096,
+  "unit_ttd": {
+   "Thornclaw Gatherer 0028": [
+    -16.264,
+    null
+   ],
+   "Thornclaw Gatherer 0032": [
+    -15.345,
+    null
+   ],
+   "Thornclaw Gatherer 0041": [
+    -12.359,
+    null
+   ],
+   "Keen-Eyed Striker 003C": [
+    -12.358,
+    null
+   ],
+   "Earthwhisper Tender 0047": [
+    -12.048,
+    null
+   ],
+   "Earthwhisper Tender 0044": [
+    -10.538,
+    null
+   ],
+   "Thornclaw Gatherer 009E": [
+    0.562,
+    null
+   ],
+   "Thornclaw Gatherer 003E": [
+    4.449,
+    null
+   ],
+   "Thornclaw Gatherer 003F": [
+    6.477,
+    null
+   ],
+   "Territorial Matriarch 00A8": [
+    7.482,
+    null
+   ]
+  },
+  "enemy_casts": {
+   "241814|Earth Bolt|enemy_cast_begin": 5,
+   "241814|Healing Breeze|enemy_cast": 1,
+   "241814|Earth Bolt|enemy_cast": 2
+  },
+  "interrupts": {
+   "Earth Bolt|interrupted": 2,
+   "Melee|not-casting": 2
+  },
+  "party_taken": {
+   "Restoration": 9197.564451353803,
+   "Feral": 11424.407306645939,
+   "Arms": 37619.44552403161,
+   "Outlaw": 116448.7627931079
+  },
+  "party_taken_top": {
+   "Restoration": {
+    "Rotten Supplies (Thornclaw Gatherer)": 9197.564451353803
+   },
+   "Feral": {
+    "Rotten Supplies (Thornclaw Gatherer)": 11424.407306645939
+   },
+   "Arms": {
+    "Rotten Ground (Thornclaw Gatherer)": 37619.44552403161
+   },
+   "Outlaw": {
+    "Melee (Thornclaw Gatherer)": 49180.917217256116,
+    "Rotten Ground (Thornclaw Gatherer)": 34110.895193677934,
+    "Rotten Supplies (Thornclaw Gatherer)": 33156.950382173854
+   }
+  },
+  "deaths": [
+   [
+    "Brewmaster",
+    12.4
+   ],
+   [
+    "Brewmaster",
+    20.9
+   ],
+   [
+    "Feral",
+    21.1
+   ],
+   [
+    "Arms",
+    14.7
+   ]
+  ],
+  "healer_hps": 243611.15429459774,
+  "healer_mana_first_last": [
+   283920,
+   256150
+  ]
+ },
+ {
+  "run": 4,
+  "suffix": "k",
+  "alive_s": 4.227,
+  "tank_died_s_after_stand": 1.227,
+  "vers_dr": 8.527777671813965,
+  "armor_val": 1802,
+  "dodge_pct": 29.388961791992188,
+  "tank_taken": {
+   "stagger_tick": 66728.88573456352,
+   "taken": 243938.72722971372,
+   "incoming": 1239137.4497279394,
+   "absorbed": 349714.6912704045,
+   "damage_mult_cut": 36784.71729358883,
+   "avoided": 656780.9321031463
+  },
+  "counts": {
+   "hits": 5,
+   "miss_n": 2,
+   "dodge_n": 2
+  },
+  "absorb_by": {
+   "Stagger": 393429.8556896144,
+   "Celestial Infusion": 56011.82872013248,
+   "Yu'lon's Grace": 6298.556896143837
+  },
+  "rows": {
+   "Stagger (self)|Stagger": {
+    "taken": 282063,
+    "n": 6
+   },
+   "Spirit of Hunger|Feast of Misery": {
+    "incoming": 1064668.0,
+    "n": 3,
+    "absorbed": 421546,
+    "taken": 258209,
+    "staggered": 678168,
+    "after_absorb_mult": 39924,
+    "avoided": 266167.0,
+    "avoid_n": 1
+   },
+   "Earthwhisper Tender|Earth Bolt": {
+    "incoming": 826438,
+    "n": 1,
+    "absorbed": 440020,
+    "taken": 335955,
+    "staggered": 368182,
+    "after_absorb_mult": 50463
+   },
+   "Thornclaw Gatherer|Melee": {
+    "avoided": 836682.0,
+    "incoming": 1673364.0,
+    "avoid_n": 1,
+    "n": 1,
+    "absorbed": 616678,
+    "taken": 154902,
+    "staggered": 616678,
+    "after_absorb_mult": 65102
+   },
+   "Keen-Eyed Striker|Melee": {
+    "avoided": 836682.0,
+    "incoming": 836682.0,
+    "avoid_n": 1
+   },
+   "Earthwhisper Tender|Melee": {
+    "avoided": 836682.0,
+    "incoming": 836682.0,
+    "avoid_n": 1
+   }
+  },
+  "melee": {
+   "Thornclaw Gatherer": {
+    "n": 2,
+    "avoided": 1,
+    "landed": 1,
+    "after": 836682,
+    "pre_armor": 1215863
+   },
+   "Keen-Eyed Striker": {
+    "n": 1,
+    "avoided": 1
+   },
+   "Earthwhisper Tender": {
+    "n": 1,
+    "avoided": 1
+   }
+  },
+  "armor_share": 0.3118616159879855,
+  "tank_min_hp_5s": [
+   0,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "max_hp": 1331200,
+  "purified": 299023.8940146676,
+  "purify_n": 1,
+  "heal": {
+   "Leech (Brewmaster)": 12101.96356754199,
+   "Vital Flame (Brewmaster)": 15882.895670688431,
+   "Celestial Fortune (Brewmaster)": 59604.44759876981,
+   "Gai Plin's Imperial Brew (Brewmaster)": 74755.85521646557,
+   "Refreshing Drink (Brewmaster)": 25399.337591672578,
+   "Expel Harm (Brewmaster)": 3432.931156848829,
+   "Gift of the Ox (Brewmaster)": 5537.260468417317,
+   "Earth Shield (Restoration)": 7307.783297847172
+  },
+  "heal_total": 204022.4745682517,
+  "uptime": {
+   "Restoration|Tidal Waves": 0.47314880529926656,
+   "Brewmaster|Aspect of Harmony": 39.460610361958835,
+   "Arms|Master of Warfare": 15.803170096995505,
+   "Brewmaster|Celestial Infusion": 79.51265673054175,
+   "Brewmaster|Shuffle": 83.91294061982492,
+   "Brewmaster|Potential Energy": 99.99999999999999,
+   "Brewmaster|spell 450508": 99.99999999999999,
+   "Arms|Sweeping Strikes": 99.99999999999999,
+   "Arms|Sudden Death": 68.03879820203454,
+   "Arms|Collateral Damage": 52.235628105039034,
+   "Arms|Executioner": 52.02271114265436,
+   "Arms|Winding Up": 23.30257866098888
+  },
+  "casts": {
+   "Brewmaster|Purifying Brew": 1,
+   "Brewmaster|Keg Smash": 1,
+   "Brewmaster|Expel Harm": 1,
+   "Brewmaster|Breath of Fire": 1,
+   "Restoration|Riptide": 1,
+   "Restoration|Purify Spirit": 1,
+   "Feral|Cat Form": 2,
+   "Feral|Remove Corruption": 1,
+   "Arms|Sweeping Strikes": 1,
+   "Arms|Pummel": 1,
+   "Arms|Heroic Throw": 1,
+   "Arms|Cleave": 1,
+   "Arms|Overpower": 1,
+   "Brewmaster|Invoke Niuzao, the Black Ox [cooldown]": 1
+  },
+  "pack_units": 12,
+  "alive_per_s": [
+   12,
+   12,
+   12,
+   12,
+   12
+  ],
+  "deaths_in_window": 0,
+  "party_dps": 336204.1637094866,
+  "unit_ttd": {
+   "Thornclaw Gatherer 0028": [
+    -24.825,
+    null
+   ],
+   "Thornclaw Gatherer 0032": [
+    -23.96,
+    null
+   ],
+   "Thornclaw Gatherer 0041": [
+    -21.48,
+    null
+   ],
+   "Earthwhisper Tender 0047": [
+    -19.503,
+    null
+   ],
+   "Keen-Eyed Striker 003C": [
+    -18.99,
+    null
+   ],
+   "Earthwhisper Tender 0044": [
+    -18.99,
+    null
+   ],
+   "Thornclaw Gatherer 003E": [
+    -18.989,
+    null
+   ],
+   "Spirit of Hunger 003D": [
+    -10.944,
+    null
+   ],
+   "Curious Yearling 0049": [
+    -10.774,
+    null
+   ],
+   "Territorial Matriarch 0048": [
+    -10.133,
+    null
+   ],
+   "Keen-Eyed Striker 0045": [
+    -10.132,
+    null
+   ],
+   "Keen-Eyed Striker 0040": [
+    -10.132,
+    null
+   ]
+  },
+  "enemy_casts": {
+   "245855|Feast of Misery|enemy_cast": 1,
+   "241814|Earth Bolt|enemy_cast_begin": 1,
+   "241814|Earth Bolt|enemy_cast": 1,
+   "245567|Insatiable Hunger|enemy_cast": 1,
+   "245567|Insatiable Hunger|enemy_cast_begin": 1
+  },
+  "interrupts": {
+   "Earth Bolt|interrupted": 1
+  },
+  "party_taken": {},
+  "party_taken_top": {},
+  "deaths": [
+   [
+    "Brewmaster",
+    1.2
+   ],
+   [
+    "Brewmaster",
+    11.0
+   ],
+   [
+    "Restoration",
+    14.7
+   ],
+   [
+    "Feral",
+    12.6
+   ],
+   [
+    "Arms",
+    11.1
+   ]
+  ],
+  "healer_hps": 17787.083037615328,
+  "healer_mana_first_last": [
+   283920,
+   283920
+  ]
+ },
+ {
+  "run": 4,
+  "suffix": "m",
+  "alive_s": 18.698,
+  "tank_died_s_after_stand": 15.698,
+  "vers_dr": 8.527777671813965,
+  "armor_val": 1622.0,
+  "dodge_pct": 29.665918350219727,
+  "tank_taken": {
+   "incoming": 2669540.22266196,
+   "absorbed": 1011997.8072521125,
+   "taken": 476054.23039897316,
+   "damage_mult_cut": 56558.455449780726,
+   "stagger_tick": 197195.95678682212,
+   "avoided": 1304117.5036545799
+  },
+  "counts": {
+   "hits": 38,
+   "miss_n": 3,
+   "dodge_n": 27,
+   "parry_n": 3
+  },
+  "absorb_by": {
+   "Stagger": 978069.5796341854,
+   "Celestial Infusion": 21713.445288266124,
+   "Yu'lon's Grace": 713.0174350197882,
+   "Soulcoil Barrier": 31508.717509894104,
+   "Condensation": 1338.5388811637608,
+   "Elixir of Determination": 27490.587228580596
+  },
+  "rows": {
+   "Curious Yearling|Melee": {
+    "incoming": 2154510.0,
+    "n": 3,
+    "absorbed": 848679,
+    "taken": 183241,
+    "staggered": 828837,
+    "after_absorb_mult": 45335,
+    "avoided": 1077255.0,
+    "avoid_n": 3
+   },
+   "Spirit of Hunger|Feast of Misery": {
+    "incoming": 1377442.5,
+    "n": 4,
+    "absorbed": 899805,
+    "taken": 202149,
+    "staggered": 1037192,
+    "after_absorb_mult": 0,
+    "avoided": 275488.5,
+    "avoid_n": 1
+   },
+   "Stagger (self)|Stagger": {
+    "taken": 3687170,
+    "n": 36
+   },
+   "Earthwhisper Tender|Earth Bolt": {
+    "incoming": 802525,
+    "n": 1,
+    "absorbed": 503475,
+    "taken": 259997,
+    "staggered": 375311,
+    "after_absorb_mult": 39053
+   },
+   "Thornclaw Gatherer|Rotten Supplies": {
+    "incoming": 280071,
+    "n": 1,
+    "absorbed": 176279,
+    "taken": 90237,
+    "staggered": 131798,
+    "after_absorb_mult": 13555
+   },
+   "Thornclaw Gatherer|Rotten Ground": {
+    "avoided": 729566.375,
+    "incoming": 729566.375,
+    "avoid_n": 1
+   },
+   "Thornclaw Gatherer|Melee": {
+    "incoming": 17607087.333333332,
+    "n": 15,
+    "absorbed": 7500137,
+    "taken": 1822411,
+    "staggered": 7284279,
+    "after_absorb_mult": 498670,
+    "avoided": 7449152.333333334,
+    "avoid_n": 11
+   },
+   "Keen-Eyed Striker|Melee": {
+    "incoming": 9078108.0,
+    "n": 8,
+    "absorbed": 4199184,
+    "taken": 1152303,
+    "staggered": 4199184,
+    "after_absorb_mult": 235041,
+    "avoided": 3491580.0,
+    "avoid_n": 5
+   },
+   "Earthwhisper Tender|Melee": {
+    "incoming": 4068561.0,
+    "n": 2,
+    "absorbed": 861298,
+    "taken": 430260,
+    "staggered": 861298,
+    "after_absorb_mult": 64629,
+    "avoided": 2712374.0,
+    "avoid_n": 4
+   },
+   "Territorial Matriarch|Melee": {
+    "incoming": 11628492.75,
+    "n": 4,
+    "absorbed": 3933478,
+    "taken": 1073494,
+    "staggered": 3570046,
+    "after_absorb_mult": 161247,
+    "avoided": 6460273.75,
+    "avoid_n": 5
+   },
+   "Spirit of Hunger|Melee": {
+    "avoided": 2188699.125,
+    "incoming": 2188699.125,
+    "avoid_n": 3
+   }
+  },
+  "melee": {
+   "Curious Yearling": {
+    "n": 6,
+    "landed": 3,
+    "after": 1077255,
+    "pre_armor": 1508937,
+    "avoided": 3
+   },
+   "Thornclaw Gatherer": {
+    "n": 26,
+    "landed": 15,
+    "after": 10157935,
+    "pre_armor": 14079914,
+    "avoided": 11
+   },
+   "Keen-Eyed Striker": {
+    "n": 13,
+    "landed": 8,
+    "after": 5586528,
+    "pre_armor": 7778668,
+    "avoided": 5
+   },
+   "Earthwhisper Tender": {
+    "n": 6,
+    "landed": 2,
+    "after": 1356187,
+    "pre_armor": 1820800,
+    "avoided": 4
+   },
+   "Territorial Matriarch": {
+    "n": 9,
+    "landed": 4,
+    "after": 5168219,
+    "pre_armor": 7010458,
+    "avoided": 5
+   },
+   "Spirit of Hunger": {
+    "n": 3,
+    "avoided": 3
+   }
+  },
+  "armor_share": 0.27548208179805217,
+  "tank_min_hp_5s": [
+   16,
+   53,
+   62,
+   0,
+   null,
+   null,
+   null
+  ],
+  "max_hp": 1466564,
+  "purified": 403034.3352230185,
+  "purify_n": 4,
+  "heal": {
+   "Leech (Brewmaster)": 20515.402716868113,
+   "Vital Flame (Brewmaster)": 60331.479302599204,
+   "Concentrated Silvermoon Health Potion (Brewmaster)": 28959.407423253822,
+   "Celestial Fortune (Brewmaster)": 37051.93068777409,
+   "Gai Plin's Imperial Brew (Brewmaster)": 67622.31254679644,
+   "Refreshing Drink (Brewmaster)": 11279.067279922987,
+   "Expel Harm (Brewmaster)": 2967.322708311049,
+   "Gift of the Ox (Brewmaster)": 35479.40956252006,
+   "Chi Burst (Brewmaster)": 2761.846186757942,
+   "Harmonic Surge (Brewmaster)": 173.4944913894534,
+   "Rune of Self-Mending (Brewmaster)": 1245.908653331907,
+   "Earth Shield (Restoration)": 5748.368809498342,
+   "Riptide (Restoration)": 30492.031233286983,
+   "Ancestral Awakening (Restoration)": 12136.057332335009,
+   "Healing Wave (Restoration)": 54951.438656540806,
+   "Healing Rain (Restoration)": 2581.933896673441,
+   "Chain Heal (Restoration)": 22554.818697186864,
+   "Healing Stream Totem (Restoration's Healing Stream Totem)": 15107.230719863086,
+   "Stormswell (Restoration)": 12630.816130067387,
+   "Stormstream Totem (Restoration's Stormstream Totem)": 7888.062894427211,
+   "Rune of Unleashed Fire (Restoration)": 4954.005776018826,
+   "Rune of Lingering (Restoration)": 1053.8025457268157,
+   "Unleash Life (Restoration)": 8331.104931008664,
+   "Earthliving Weapon (Restoration)": 2168.948550647128,
+   "Tidewaters (Restoration)": 2400.417156915178,
+   "Healing Rain (Restoration's Surging Totem)": 390.30912397047814,
+   "Chain Heal (Restoration's Healing Stream Totem)": 713.0174350197882
+  },
+  "heal_total": 452489.9454487111,
+  "uptime": {
+   "Restoration|Tidal Waves": 22.702962883730876,
+   "Brewmaster|Celestial Infusion": 24.205797411487858,
+   "Feral|Clearcasting": 13.13509466253075,
+   "Arms|Imminent Demise": 14.552358541020428,
+   "Arms|Executioner's Precision": 17.62755374906407,
+   "Feral|Sudden Ambush": 11.830142261204406,
+   "Brewmaster|Blackout Combo": 10.728420151887901,
+   "Brewmaster|Potential Energy": 74.93849609583911,
+   "Outlaw|Blade Flurry": 99.03198203016365,
+   "Feral|Apex Predator's Craving": 16.37608300352979,
+   "Outlaw|Opportunity": 47.753770456733335,
+   "Arms|Sudden Death": 78.00834313830356,
+   "Feral|Frantic Momentum": 47.9730452454808,
+   "Arms|Master of Warfare": 81.20654615466894,
+   "Brewmaster|Shuffle": 95.05829500481335,
+   "Brewmaster|Bloodlust": 64.41330623596106,
+   "Brewmaster|spell 450508": 99.99999999999999,
+   "Outlaw|Triple Threat": 99.99999999999999,
+   "Outlaw|Roll the Bones": 99.99999999999999,
+   "Arms|Avatar": 87.27671408706813,
+   "Arms|Sweeping Strikes": 86.20173280564765,
+   "Arms|Executioner": 79.61814097764466,
+   "Outlaw|Adrenaline Rush": 73.78329233073055,
+   "Restoration|Bloodlust": 64.41865440154027,
+   "Feral|Bloodlust": 64.41865440154027,
+   "Arms|Bloodlust": 64.41865440154027,
+   "Outlaw|Bloodlust": 64.41865440154027,
+   "Outlaw|Between the Eyes": 61.62691196919456,
+   "Feral|Tiger's Fury": 57.19863086961172,
+   "Feral|Incarnation: Avatar of Ashamane": 57.097015723606795,
+   "Restoration|Unleash Life": 48.32602417370841,
+   "Feral|Unseen Predator's Craving": 47.07990159375334,
+   "Arms|Violent Euphoria": 22.745748208364528,
+   "Outlaw|Slice and Dice": 20.84714942774628
+  },
+  "casts": {
+   "Brewmaster|Purifying Brew": 3,
+   "Brewmaster|Breath of Fire": 4,
+   "Brewmaster|Spear Hand Strike": 1,
+   "Brewmaster|Keg Smash": 3,
+   "Brewmaster|Expel Harm": 3,
+   "Brewmaster|Provoke": 1,
+   "Brewmaster|Chi Burst": 1,
+   "Brewmaster|Blackout Kick": 2,
+   "Brewmaster|Tiger Palm": 3,
+   "Brewmaster|Invoke Niuzao, the Black Ox": 1,
+   "Restoration|Riptide": 4,
+   "Restoration|Wind Shear": 1,
+   "Restoration|Stormstream Totem": 1,
+   "Restoration|Healing Wave": 3,
+   "Restoration|Unleash Life": 1,
+   "Restoration|Totemic Projection": 1,
+   "Restoration|Healing Stream Totem": 2,
+   "Feral|Cat Form": 1,
+   "Feral|Frantic Frenzy": 1,
+   "Feral|Remove Corruption": 1,
+   "Feral|Swipe": 2,
+   "Feral|Rake": 3,
+   "Feral|Shred": 1,
+   "Feral|Primal Wrath": 3,
+   "Feral|Skull Bash": 1,
+   "Feral|Ravage": 1,
+   "Feral|Ferocious Bite": 3,
+   "Arms|Die by the Sword": 1,
+   "Arms|Avatar": 1,
+   "Arms|Colossus Smash": 1,
+   "Arms|Charge": 1,
+   "Arms|Cleave": 4,
+   "Arms|Execute": 1,
+   "Arms|Sweeping Strikes": 1,
+   "Arms|Heroic Throw": 1,
+   "Arms|Mortal Strike": 1,
+   "Arms|Pummel": 1,
+   "Outlaw|Roll the Bones": 1,
+   "Outlaw|Blade Rush": 3,
+   "Outlaw|Sinister Strike": 2,
+   "Outlaw|Instant Poison": 1,
+   "Outlaw|Between the Eyes": 4,
+   "Outlaw|Atrophic Poison": 1,
+   "Outlaw|Blade Flurry": 1,
+   "Outlaw|Pistol Shot": 1,
+   "Outlaw|Killing Spree": 1,
+   "Outlaw|Kick": 1,
+   "Outlaw|Preparation": 1,
+   "Brewmaster|Invoke Niuzao, the Black Ox [cooldown]": 1,
+   "Arms|Die by the Sword [cooldown]": 1,
+   "Arms|Avatar [cooldown]": 1,
+   "Outlaw|Blade Rush [cooldown]": 3,
+   "Outlaw|Killing Spree [cooldown]": 1,
+   "Outlaw|Preparation [cooldown]": 1,
+   "Brewmaster|Concentrated Silvermoon Health Potion [consumable]": 1
+  },
+  "pack_units": 16,
+  "alive_per_s": [
+   8,
+   11,
+   11,
+   12,
+   12,
+   12,
+   13,
+   13,
+   14,
+   15,
+   16,
+   16,
+   16,
+   16,
+   16,
+   16,
+   16,
+   16,
+   16
+  ],
+  "deaths_in_window": 0,
+  "party_dps": 2271818.9645951437,
+  "unit_ttd": {
+   "Thornclaw Gatherer 0028": [
+    -17.974,
+    null
+   ],
+   "Thornclaw Gatherer 0041": [
+    -14.133,
+    null
+   ],
+   "Keen-Eyed Striker 003C": [
+    -14.133,
+    null
+   ],
+   "Earthwhisper Tender 0047": [
+    -13.757,
+    null
+   ],
+   "Spirit of Hunger 003D": [
+    -10.817,
+    null
+   ],
+   "Earthwhisper Tender 0044": [
+    -9.736,
+    null
+   ],
+   "Thornclaw Gatherer 003E": [
+    -9.736,
+    null
+   ],
+   "Curious Yearling 0049": [
+    -3.998,
+    null
+   ],
+   "Keen-Eyed Striker 0040": [
+    -2.992,
+    null
+   ],
+   "Territorial Matriarch 0048": [
+    -2.992,
+    null
+   ],
+   "Keen-Eyed Striker 0045": [
+    -2.992,
+    null
+   ],
+   "Starvation Effigy 0145": [
+    -0.4,
+    null
+   ],
+   "Thornclaw Gatherer 0032": [
+    2.459,
+    null
+   ],
+   "Thornclaw Gatherer 009E": [
+    4.328,
+    null
+   ],
+   "Territorial Matriarch 00A8": [
+    5.922,
+    null
+   ],
+   "Thornclaw Gatherer 003F": [
+    6.987,
+    null
+   ]
+  },
+  "enemy_casts": {
+   "245567|Insatiable Hunger|enemy_cast": 3,
+   "245567|Insatiable Hunger|enemy_cast_begin": 3,
+   "241814|Earth Bolt|enemy_cast": 1,
+   "241814|Healing Breeze|enemy_cast_begin": 1,
+   "241814|Healing Breeze|enemy_cast": 2,
+   "241814|Earth Bolt|enemy_cast_begin": 6,
+   "245855|Starvation Effigy|enemy_cast_begin": 1
+  },
+  "interrupts": {
+   "Earth Bolt|interrupted": 5,
+   "Melee|not-casting": 2
+  },
+  "party_taken": {
+   "Restoration": 15586.58680072735,
+   "Feral": 10287.677826505509,
+   "Arms": 82902.50294149107
+  },
+  "party_taken_top": {
+   "Restoration": {
+    "Rotten Supplies (Thornclaw Gatherer)": 15586.58680072735,
+    "Rotten Ground (Thornclaw Gatherer)": 0.0
+   },
+   "Feral": {
+    "Rotten Supplies (Thornclaw Gatherer)": 10287.677826505509
+   },
+   "Arms": {
+    "Rotten Supplies (Thornclaw Gatherer)": 29923.360787249974,
+    "Rotten Ground (Thornclaw Gatherer)": 28992.833458123863,
+    "Melee (Thornclaw Gatherer)": 23986.30869611723
+   }
+  },
+  "deaths": [
+   [
+    "Brewmaster",
+    15.7
+   ],
+   [
+    "Restoration",
+    18.2
+   ],
+   [
+    "Feral",
+    16.3
+   ],
+   [
+    "Arms",
+    17.7
+   ],
+   [
+    "Outlaw",
+    18.3
+   ]
+  ],
+  "healer_hps": 264515.9910150818,
+  "healer_mana_first_last": [
+   283920,
+   263201
+  ]
+ },
+ {
+  "run": 4,
+  "suffix": "n",
+  "alive_s": 13.94,
+  "tank_died_s_after_stand": 10.94,
+  "vers_dr": 14.787036895751953,
+  "armor_val": 1712,
+  "dodge_pct": 134.76087951660156,
+  "tank_taken": {
+   "incoming": 1226975.5021520804,
+   "absorbed": 628919.368723099,
+   "taken": 293995.33715925395,
+   "damage_mult_cut": 42312.2668579627,
+   "stagger_tick": 85122.88378766141,
+   "avoided": 341010.0789096126
+  },
+  "counts": {
+   "hits": 22,
+   "miss_n": 2,
+   "dodge_n": 5
+  },
+  "absorb_by": {
+   "Stagger": 552580.5595408896,
+   "Celestial Infusion": 47805.1649928264,
+   "Yu'lon's Grace": 2963.558106169297,
+   "Soulcoil Barrier": 91304.16068866571,
+   "Condensation": 909.5408895265424,
+   "Elixir of Determination": 17763.845050215208
+  },
+  "rows": {
+   "Thornclaw Gatherer|Rotten Supplies": {
+    "incoming": 263834,
+    "n": 1,
+    "absorbed": 178668,
+    "taken": 74044,
+    "staggered": 123123,
+    "after_absorb_mult": 11122
+   },
+   "Earthwhisper Tender|Earth Bolt": {
+    "incoming": 2275884,
+    "n": 3,
+    "absorbed": 1466357,
+    "taken": 703809,
+    "staggered": 936498,
+    "after_absorb_mult": 105718
+   },
+   "Stagger (self)|Stagger": {
+    "taken": 1186613,
+    "n": 27
+   },
+   "Spirit of Hunger|Feast of Misery": {
+    "incoming": 1280784,
+    "n": 5,
+    "absorbed": 1176640,
+    "taken": 104144,
+    "staggered": 1146176,
+    "after_absorb_mult": 0
+   },
+   "Thornclaw Gatherer|Melee": {
+    "avoided": 1410076.0,
+    "incoming": 5640304.0,
+    "avoid_n": 2,
+    "n": 6,
+    "absorbed": 2921775,
+    "taken": 967337,
+    "staggered": 2814030,
+    "after_absorb_mult": 259409
+   },
+   "Territorial Matriarch|Melee": {
+    "incoming": 3240627.0,
+    "n": 1,
+    "absorbed": 853049,
+    "taken": 150538,
+    "staggered": 778842,
+    "after_absorb_mult": 76622,
+    "avoided": 2160418.0,
+    "avoid_n": 2
+   },
+   "Curious Yearling|Melee": {
+    "avoided": 1183186.5,
+    "incoming": 1971977.5,
+    "avoid_n": 3,
+    "n": 2,
+    "absorbed": 587841,
+    "taken": 174707,
+    "staggered": 391968,
+    "after_absorb_mult": 26243
+   },
+   "Keen-Eyed Striker|Melee": {
+    "incoming": 2430628,
+    "n": 4,
+    "absorbed": 1582806,
+    "taken": 737103,
+    "staggered": 1512336,
+    "after_absorb_mult": 110719
+   }
+  },
+  "melee": {
+   "Thornclaw Gatherer": {
+    "n": 8,
+    "avoided": 2,
+    "landed": 6,
+    "after": 4230228,
+    "pre_armor": 6082654
+   },
+   "Territorial Matriarch": {
+    "n": 3,
+    "landed": 1,
+    "after": 1080209,
+    "pre_armor": 1569756,
+    "avoided": 2
+   },
+   "Curious Yearling": {
+    "n": 5,
+    "avoided": 3,
+    "landed": 2,
+    "after": 788791,
+    "pre_armor": 1137268
+   },
+   "Keen-Eyed Striker": {
+    "n": 4,
+    "landed": 4,
+    "after": 2430628,
+    "pre_armor": 3467362
+   }
+  },
+  "armor_share": 0.30340561561220886,
+  "tank_min_hp_5s": [
+   36,
+   61,
+   0,
+   null,
+   null,
+   null,
+   null
+  ],
+  "max_hp": 1466564,
+  "purified": 140767.93400286944,
+  "purify_n": 2,
+  "heal": {
+   "Leech (Brewmaster)": 13182.35294117647,
+   "Expel Harm (Brewmaster)": 5687.661406025825,
+   "Celestial Fortune (Brewmaster)": 29752.654232424677,
+   "Gift of the Ox (Brewmaster)": 15234.00286944046,
+   "Vital Flame (Brewmaster)": 41466.35581061693,
+   "Refreshing Drink (Brewmaster)": 22469.010043041606,
+   "Gai Plin's Imperial Brew (Brewmaster)": 10152.797704447634,
+   "Rune of Self-Mending (Brewmaster)": 7442.4677187948355,
+   "Chi Burst (Brewmaster)": 4096.413199426112,
+   "Earth Shield (Restoration)": 3871.2338593974177,
+   "Healing Wave (Restoration)": 10061.334289813487,
+   "Healing Rain (Restoration)": 5552.797704447633,
+   "Rune of Unleashed Fire (Restoration)": 6948.637015781923,
+   "Chain Heal (Restoration)": 10602.94117647059,
+   "Healing Stream Totem (Restoration's Healing Stream Totem)": 15355.595408895266,
+   "Rune of Lingering (Restoration)": 883.4289813486371,
+   "Stormswell (Restoration)": 3123.457675753228,
+   "Stormstream Totem (Restoration's Stormstream Totem)": 6881.635581061693,
+   "Chain Heal (Restoration's Stormstream Totem)": 1049.4978479196557,
+   "Ancestral Awakening (Restoration)": 6355.810616929699
+  },
+  "heal_total": 220170.08608321377,
+  "uptime": {
+   "Brewmaster|Blackout Combo": 8.529411764705882,
+   "Brewmaster|Shuffle": 67.48923959827833,
+   "Restoration|Tidal Waves": 20.67431850789096,
+   "Brewmaster|Aspect of Harmony": 19.167862266857963,
+   "Outlaw|Between the Eyes": 35.903873744619794,
+   "Feral|Clearcasting": 5.624103299856528,
+   "Brewmaster|Potential Energy": 71.59971305595408,
+   "Brewmaster|Celestial Infusion": 81.39167862266858,
+   "Outlaw|Blade Flurry": 93.27833572453372,
+   "Brewmaster|Bloodlust": 48.1922525107604,
+   "Brewmaster|spell 450508": 100.0,
+   "Arms|Sudden Death": 100.0,
+   "Outlaw|Jackpot": 100.0,
+   "Outlaw|Roll the Bones": 100.0,
+   "Arms|Sweeping Strikes": 84.39024390243902,
+   "Feral|Frantic Momentum": 58.364418938307026,
+   "Outlaw|Adrenaline Rush": 54.727403156384504,
+   "Arms|Avatar": 53.78048780487805,
+   "Restoration|Bloodlust": 48.1922525107604,
+   "Feral|Bloodlust": 48.1922525107604,
+   "Arms|Bloodlust": 48.1922525107604,
+   "Outlaw|Bloodlust": 48.1922525107604,
+   "Arms|Master of Warfare": 45.45911047345768,
+   "Feral|Tiger's Fury": 42.56814921090387,
+   "Feral|Incarnation: Avatar of Ashamane": 42.42467718794835,
+   "Restoration|Unleash Life": 40.55954088952654,
+   "Feral|Unseen Predator's Craving": 36.75035868005739,
+   "Outlaw|Opportunity": 23.72309899569584,
+   "Outlaw|Slice and Dice": 16.434720229555236
+  },
+  "casts": {
+   "Brewmaster|Expel Harm": 3,
+   "Brewmaster|Provoke": 1,
+   "Brewmaster|Purifying Brew": 1,
+   "Brewmaster|Celestial Infusion": 1,
+   "Brewmaster|Keg Smash": 2,
+   "Brewmaster|Chi Burst": 1,
+   "Brewmaster|Breath of Fire": 1,
+   "Brewmaster|Blackout Kick": 1,
+   "Brewmaster|Tiger Palm": 1,
+   "Brewmaster|Invoke Niuzao, the Black Ox": 1,
+   "Brewmaster|Spinning Crane Kick": 1,
+   "Restoration|Riptide": 1,
+   "Restoration|Stormstream Totem": 1,
+   "Restoration|Healing Wave": 1,
+   "Restoration|Unleash Life": 1,
+   "Restoration|Wind Shear": 1,
+   "Restoration|Healing Stream Totem": 2,
+   "Restoration|Totemic Projection": 1,
+   "Feral|Cat Form": 2,
+   "Feral|Frantic Frenzy": 1,
+   "Feral|Rip": 1,
+   "Feral|Rake": 4,
+   "Feral|Swipe": 1,
+   "Feral|Primal Wrath": 2,
+   "Feral|Skull Bash": 1,
+   "Arms|Die by the Sword": 1,
+   "Arms|Sweeping Strikes": 1,
+   "Arms|Avatar": 1,
+   "Arms|Charge": 1,
+   "Arms|Cleave": 2,
+   "Arms|Heroic Throw": 1,
+   "Outlaw|Roll the Bones": 1,
+   "Outlaw|Tricks of the Trade": 1,
+   "Outlaw|Blade Flurry": 1,
+   "Outlaw|Blade Rush": 1,
+   "Outlaw|Kick": 1,
+   "Outlaw|Instant Poison": 1,
+   "Outlaw|Between the Eyes": 3,
+   "Outlaw|Atrophic Poison": 1,
+   "Outlaw|Sinister Strike": 1,
+   "Outlaw|Killing Spree": 1,
+   "Outlaw|Preparation": 1,
+   "Brewmaster|Invoke Niuzao, the Black Ox [cooldown]": 1,
+   "Arms|Die by the Sword [cooldown]": 1,
+   "Arms|Avatar [cooldown]": 1,
+   "Outlaw|Blade Rush [cooldown]": 2,
+   "Outlaw|Killing Spree [cooldown]": 1,
+   "Outlaw|Preparation [cooldown]": 1
+  },
+  "pack_units": 17,
+  "alive_per_s": [
+   10,
+   11,
+   11,
+   11,
+   11,
+   11,
+   14,
+   15,
+   17,
+   17,
+   17,
+   17,
+   17,
+   17
+  ],
+  "deaths_in_window": 0,
+  "party_dps": 1128763.055954089,
+  "unit_ttd": {
+   "Thornclaw Gatherer 0028": [
+    -18.41,
+    null
+   ],
+   "Thornclaw Gatherer 0032": [
+    -17.487,
+    null
+   ],
+   "Thornclaw Gatherer 0041": [
+    -14.505,
+    null
+   ],
+   "Keen-Eyed Striker 003C": [
+    -14.504,
+    null
+   ],
+   "Thornclaw Gatherer 003E": [
+    -10.37,
+    null
+   ],
+   "Curious Yearling 0049": [
+    -7.91,
+    null
+   ],
+   "Territorial Matriarch 0048": [
+    -7.91,
+    null
+   ],
+   "Keen-Eyed Striker 0045": [
+    -7.91,
+    null
+   ],
+   "Keen-Eyed Striker 0040": [
+    -7.91,
+    null
+   ],
+   "Spirit of Hunger 003D": [
+    -7.539,
+    null
+   ],
+   "Earthwhisper Tender 0044": [
+    -2.333,
+    null
+   ],
+   "Thornclaw Gatherer 003F": [
+    2.062,
+    null
+   ],
+   "Thornclaw Gatherer 009E": [
+    2.062,
+    null
+   ],
+   "Earthwhisper Tender 0047": [
+    2.794,
+    null
+   ],
+   "Territorial Matriarch 00A8": [
+    3.959,
+    null
+   ],
+   "Curious Yearling 00A4": [
+    4.793,
+    null
+   ],
+   "Curious Yearling 0099": [
+    4.793,
+    null
+   ]
+  },
+  "enemy_casts": {
+   "245855|Feast of Misery|enemy_cast_begin": 1,
+   "241814|Earth Bolt|enemy_cast": 2,
+   "245855|Feast of Misery|enemy_cast": 1,
+   "241814|Healing Breeze|enemy_cast": 1,
+   "241814|Earth Bolt|enemy_cast_begin": 4,
+   "245567|Insatiable Hunger|enemy_cast": 2,
+   "245567|Insatiable Hunger|enemy_cast_begin": 2,
+   "241814|Healing Breeze|enemy_cast_begin": 1
+  },
+  "interrupts": {
+   "Healing Breeze|interrupted": 1,
+   "Earth Bolt|interrupted": 2,
+   "Melee|not-casting": 2
+  },
+  "party_taken": {
+   "Restoration": 21438.880918220948,
+   "Arms": 51893.113342898134
+  },
+  "party_taken_top": {
+   "Restoration": {
+    "Rotten Supplies (Thornclaw Gatherer)": 21438.880918220948
+   },
+   "Arms": {
+    "Melee (Territorial Matriarch)": 51893.113342898134
+   }
+  },
+  "deaths": [
+   [
+    "Brewmaster",
+    10.9
+   ],
+   [
+    "Restoration",
+    13.9
+   ],
+   [
+    "Feral",
+    11.0
+   ],
+   [
+    "Arms",
+    13.7
+   ],
+   [
+    "Outlaw",
+    15.3
+   ]
+  ],
+  "healer_hps": 126832.56814921091,
+  "healer_mana_first_last": [
+   283920,
+   278237
+  ]
+ },
+ {
+  "run": 4,
+  "suffix": "o",
+  "alive_s": 19.466,
+  "tank_died_s_after_stand": 16.466,
+  "vers_dr": 10.064814567565918,
+  "armor_val": 1622.0,
+  "dodge_pct": 29.45525360107422,
+  "tank_taken": {
+   "incoming": 2856942.7208213704,
+   "absorbed": 906445.5460803452,
+   "taken": 574208.9283879584,
+   "damage_mult_cut": 78076.38960238364,
+   "stagger_tick": 183628.84002876809,
+   "avoided": 1474263.331116242
+  },
+  "counts": {
+   "hits": 38,
+   "dodge_n": 29,
+   "miss_n": 6
+  },
+  "absorb_by": {
+   "Stagger": 855927.6687557793,
+   "Celestial Infusion": 28028.511250385287,
+   "Yu'lon's Grace": 2941.07674920374,
+   "Elixir of Determination": 18904.346039247917,
+   "Condensation": 643.9432857289632
+  },
+  "rows": {
+   "Earthwhisper Tender|Earth Bolt": {
+    "incoming": 2382299,
+    "n": 3,
+    "absorbed": 1322276,
+    "taken": 921593,
+    "staggered": 1009652,
+    "after_absorb_mult": 138430
+   },
+   "Stagger (self)|Stagger": {
+    "taken": 3574519,
+    "n": 38
+   },
+   "Thornclaw Gatherer|Melee": {
+    "incoming": 22578934.7368421,
+    "n": 19,
+    "absorbed": 8258707,
+    "taken": 3485378,
+    "staggered": 8095501,
+    "after_absorb_mult": 873555,
+    "avoided": 9961294.736842109,
+    "avoid_n": 15
+   },
+   "Earthwhisper Tender|Melee": {
+    "incoming": 2702082.6666666665,
+    "n": 3,
+    "absorbed": 1363854,
+    "taken": 576164,
+    "staggered": 1266126,
+    "after_absorb_mult": 86544,
+    "avoided": 675520.6666666666,
+    "avoid_n": 1
+   },
+   "Thornclaw Gatherer|Rotten Supplies": {
+    "incoming": 499925,
+    "n": 2,
+    "absorbed": 234729,
+    "taken": 230563,
+    "staggered": 220081,
+    "after_absorb_mult": 34633
+   },
+   "Territorial Matriarch|Melee": {
+    "incoming": 12470570.0,
+    "n": 1,
+    "absorbed": 952677,
+    "taken": 255936,
+    "staggered": 952677,
+    "after_absorb_mult": 38444,
+    "avoided": 11223513.0,
+    "avoid_n": 9
+   },
+   "Thornclaw Gatherer|Rotten Ground": {
+    "incoming": 512744,
+    "n": 1,
+    "absorbed": 239413,
+    "taken": 237636,
+    "staggered": 224765,
+    "after_absorb_mult": 35695
+   },
+   "Curious Yearling|Melee": {
+    "avoided": 1282398.0,
+    "incoming": 1709864.0,
+    "avoid_n": 3,
+    "n": 1,
+    "absorbed": 319456,
+    "taken": 75323,
+    "staggered": 306921,
+    "after_absorb_mult": 32687
+   },
+   "Keen-Eyed Striker|Melee": {
+    "avoided": 4368141.6,
+    "incoming": 8008259.6,
+    "avoid_n": 6,
+    "n": 5,
+    "absorbed": 2562631,
+    "taken": 908516,
+    "staggered": 2194639,
+    "after_absorb_mult": 168971
+   },
+   "Spirit of Hunger|Melee": {
+    "incoming": 4748568.0,
+    "n": 3,
+    "absorbed": 2391126,
+    "taken": 911923,
+    "staggered": 2391126,
+    "after_absorb_mult": 110876,
+    "avoided": 1187142.0,
+    "avoid_n": 1
+   }
+  },
+  "melee": {
+   "Thornclaw Gatherer": {
+    "n": 34,
+    "landed": 19,
+    "after": 12617640,
+    "pre_armor": 17746218,
+    "avoided": 15
+   },
+   "Earthwhisper Tender": {
+    "n": 4,
+    "landed": 3,
+    "after": 2026562,
+    "pre_armor": 2902485,
+    "avoided": 1
+   },
+   "Territorial Matriarch": {
+    "n": 10,
+    "landed": 1,
+    "after": 1247057,
+    "pre_armor": 1783992,
+    "avoided": 9
+   },
+   "Curious Yearling": {
+    "n": 4,
+    "avoided": 3,
+    "landed": 1,
+    "after": 427466,
+    "pre_armor": 563031
+   },
+   "Keen-Eyed Striker": {
+    "n": 11,
+    "avoided": 6,
+    "landed": 5,
+    "after": 3640118,
+    "pre_armor": 5028536
+   },
+   "Spirit of Hunger": {
+    "n": 4,
+    "landed": 3,
+    "after": 3561426,
+    "pre_armor": 4685917,
+    "avoided": 1
+   }
+  },
+  "armor_share": 0.2826257760619079,
+  "tank_min_hp_5s": [
+   16,
+   39,
+   3,
+   0,
+   null,
+   null,
+   null
+  ],
+  "max_hp": 1464870,
+  "purified": 432679.1842186376,
+  "purify_n": 5,
+  "heal": {
+   "Leech (Brewmaster)": 16066.68036576595,
+   "Vital Flame (Brewmaster)": 35404.757012226444,
+   "Celestial Fortune (Brewmaster)": 83221.77129353744,
+   "Gai Plin's Imperial Brew (Brewmaster)": 76006.47282441179,
+   "Refreshing Drink (Brewmaster)": 12428.953046337203,
+   "Rune of Self-Mending (Brewmaster)": 8795.900544539196,
+   "Expel Harm (Brewmaster)": 3840.0801397308123,
+   "Gift of the Ox (Brewmaster)": 23628.42905578958,
+   "Chi Burst (Brewmaster)": 2799.1883283674097,
+   "Rune of Unleashed Fire (Brewmaster)": 2401.366485153601,
+   "Rune of Lingering (Brewmaster)": 0.0,
+   "Earth Shield (Restoration)": 5423.096681393198,
+   "Unleash Life (Restoration)": 22056.71427103668,
+   "Healing Wave (Restoration)": 94801.7569094832,
+   "Healing Rain (Restoration)": 4139.217096475906,
+   "Chain Heal (Restoration)": 39440.76851946984,
+   "Chain Heal (Restoration's Healing Stream Totem)": 755.4197061543204,
+   "Healing Stream Totem (Restoration's Healing Stream Totem)": 16724.95633412103,
+   "Chain Heal (Restoration's Stormstream Totem)": 744.3234357341005,
+   "Stormswell (Restoration)": 5460.700708928388,
+   "Stormstream Totem (Restoration's Stormstream Totem)": 11949.501695263536,
+   "Riptide (Restoration)": 25715.298469125653,
+   "Rune of Unleashed Fire (Restoration)": 4734.922428850303,
+   "Rune of Lingering (Restoration)": 1146.0495222439124,
+   "Earthliving Weapon (Restoration)": 2659.2520291790815,
+   "Ancestral Awakening (Restoration)": 22701.376759478062,
+   "Tidewaters (Restoration)": 2719.870543511764,
+   "Healing Rain (Restoration's Surging Totem)": 3360.166444056303
+  },
+  "heal_total": 529126.9906503647,
+  "uptime": {
+   "Brewmaster|Celestial Infusion": 20.21987054351176,
+   "Brewmaster|Aspect of Harmony": 1.7980067810541454,
+   "Brewmaster|Shuffle": 60.49008527689303,
+   "Restoration|Tidal Waves": 16.27966711188739,
+   "Feral|Clearcasting": 15.092982636391655,
+   "Feral|Apex Predator's Craving": 11.563752183293946,
+   "Outlaw|Opportunity": 20.081167163259014,
+   "Brewmaster|Blackout Combo": 8.265694030617485,
+   "Brewmaster|Potential Energy": 66.3053529230453,
+   "Outlaw|Blade Flurry": 95.49984588513304,
+   "Restoration|Unleash Life": 51.417856775916974,
+   "Brewmaster|Bloodlust": 68.31398335559436,
+   "Brewmaster|spell 450508": 99.99999999999999,
+   "Outlaw|One of a Kind": 99.99999999999999,
+   "Outlaw|Roll the Bones": 99.99999999999999,
+   "Arms|Sudden Death": 99.99999999999999,
+   "Feral|Frantic Momentum": 81.06955717661563,
+   "Outlaw|Adrenaline Rush": 74.81763074077878,
+   "Outlaw|Between the Eyes": 74.20117127298879,
+   "Restoration|Bloodlust": 68.31912051782595,
+   "Feral|Bloodlust": 68.31912051782595,
+   "Arms|Bloodlust": 68.31912051782595,
+   "Outlaw|Bloodlust": 68.31912051782595,
+   "Arms|Sweeping Strikes": 68.06739956847836,
+   "Arms|Master of Warfare": 65.43203534367615,
+   "Arms|Avatar": 60.42843933011404,
+   "Feral|Tiger's Fury": 58.87187917394431,
+   "Feral|Incarnation: Avatar of Ashamane": 58.774273091544224,
+   "Feral|Unseen Predator's Craving": 58.35816295078598,
+   "Outlaw|Slice and Dice": 50.95551217507448,
+   "Arms|Violent Euphoria": 17.764306996814955,
+   "Arms|Collateral Damage": 1.5103256960854823,
+   "Arms|Imminent Demise": 1.5103256960854823,
+   "Arms|Executioner's Precision": 1.5051885338538988,
+   "Arms|Executioner": 1.3151135312853177
+  },
+  "casts": {
+   "Brewmaster|Celestial Infusion": 1,
+   "Brewmaster|Purifying Brew": 4,
+   "Brewmaster|Spear Hand Strike": 2,
+   "Brewmaster|Expel Harm": 3,
+   "Brewmaster|Provoke": 1,
+   "Brewmaster|Keg Smash": 3,
+   "Brewmaster|Breath of Fire": 2,
+   "Brewmaster|Blackout Kick": 2,
+   "Brewmaster|Tiger Palm": 3,
+   "Brewmaster|Invoke Niuzao, the Black Ox": 1,
+   "Brewmaster|Chi Burst": 1,
+   "Restoration|Riptide": 4,
+   "Restoration|Unleash Life": 1,
+   "Restoration|Stormstream Totem": 1,
+   "Restoration|Healing Wave": 5,
+   "Restoration|Healing Stream Totem": 2,
+   "Restoration|Wind Shear": 1,
+   "Feral|Swipe": 6,
+   "Feral|Primal Wrath": 4,
+   "Feral|Rake": 3,
+   "Feral|Ferocious Bite": 3,
+   "Feral|Skull Bash": 1,
+   "Arms|Sweeping Strikes": 1,
+   "Arms|Storm Bolt": 1,
+   "Arms|Cleave": 1,
+   "Outlaw|Blade Rush": 2,
+   "Outlaw|Instant Poison": 1,
+   "Outlaw|Between the Eyes": 2,
+   "Outlaw|Atrophic Poison": 1,
+   "Outlaw|Sinister Strike": 3,
+   "Outlaw|Pistol Shot": 2,
+   "Outlaw|Kick": 1,
+   "Outlaw|Killing Spree": 2,
+   "Outlaw|Preparation": 1,
+   "Outlaw|Blade Flurry": 1,
+   "Outlaw|Coup de Grace": 1,
+   "Brewmaster|Invoke Niuzao, the Black Ox [cooldown]": 1,
+   "Outlaw|Blade Rush [cooldown]": 2,
+   "Outlaw|Killing Spree [cooldown]": 2,
+   "Outlaw|Preparation [cooldown]": 1
+  },
+  "pack_units": 16,
+  "alive_per_s": [
+   8,
+   9,
+   9,
+   9,
+   9,
+   9,
+   9,
+   9,
+   11,
+   11,
+   11,
+   11,
+   11,
+   11,
+   14,
+   15,
+   15,
+   15,
+   15,
+   15
+  ],
+  "deaths_in_window": 1,
+  "party_dps": 2042483.3555943696,
+  "unit_ttd": {
+   "Earthwhisper Tender 0047": [
+    -17.841,
+    null
+   ],
+   "Earthwhisper Tender 0044": [
+    -17.841,
+    null
+   ],
+   "Thornclaw Gatherer 003E": [
+    -17.194,
+    null
+   ],
+   "Thornclaw Gatherer 0041": [
+    -14.429,
+    null
+   ],
+   "Keen-Eyed Striker 003C": [
+    -14.429,
+    null
+   ],
+   "Thornclaw Gatherer 0028": [
+    -10.61,
+    null
+   ],
+   "Spirit of Hunger 003D": [
+    -7.663,
+    null
+   ],
+   "Thornclaw Gatherer 003F": [
+    -4.844,
+    null
+   ],
+   "Thornclaw Gatherer 009E": [
+    -2.5,
+    null
+   ],
+   "Territorial Matriarch 00A8": [
+    4.1,
+    null
+   ],
+   "Thornclaw Gatherer 0032": [
+    4.101,
+    null
+   ],
+   "Curious Yearling 0049": [
+    10.419,
+    null
+   ],
+   "Keen-Eyed Striker 0045": [
+    10.588,
+    null
+   ],
+   "Keen-Eyed Striker 0040": [
+    10.588,
+    null
+   ],
+   "Territorial Matriarch 0048": [
+    11.43,
+    null
+   ],
+   "Snake 0026": [
+    -2.53,
+    -2.53
+   ]
+  },
+  "enemy_casts": {
+   "241814|Earth Bolt|enemy_cast": 3,
+   "241814|Earth Bolt|enemy_cast_begin": 6,
+   "245855|Feast of Misery|enemy_cast": 1,
+   "245567|Insatiable Hunger|enemy_cast": 3,
+   "245567|Insatiable Hunger|enemy_cast_begin": 3,
+   "241814|Healing Breeze|enemy_cast_begin": 2
+  },
+  "interrupts": {
+   "Earth Bolt|interrupted": 3,
+   "Healing Breeze|interrupted": 2,
+   "Melee|not-casting": 2
+  },
+  "party_taken": {
+   "Restoration": 21143.635055995066,
+   "Feral": 58412.30864070687,
+   "Outlaw": 13195.520394534058
+  },
+  "party_taken_top": {
+   "Restoration": {
+    "Rotten Supplies (Thornclaw Gatherer)": 21143.635055995066,
+    "Rotten Ground (Thornclaw Gatherer)": 0.0
+   },
+   "Feral": {
+    "Melee (Thornclaw Gatherer)": 58412.30864070687,
+    "Rotten Ground (Thornclaw Gatherer)": 0.0
+   },
+   "Outlaw": {
+    "Rotten Supplies (Thornclaw Gatherer)": 13195.520394534058
+   }
+  },
+  "deaths": [
+   [
+    "Brewmaster",
+    16.5
+   ],
+   [
+    "Restoration",
+    18.6
+   ],
+   [
+    "Feral",
+    17.5
+   ],
+   [
+    "Arms",
+    17.8
+   ],
+   [
+    "Outlaw",
+    18.7
+   ]
+  ],
+  "healer_hps": 301409.894174458,
+  "healer_mana_first_last": [
+   283920,
+   260404
+  ]
+ },
+ {
+  "run": 4,
+  "suffix": "p",
+  "alive_s": 17.417,
+  "tank_died_s_after_stand": 14.417,
+  "vers_dr": 9.203703880310059,
+  "armor_val": 1622,
+  "dodge_pct": 134.07891845703125,
+  "tank_taken": {
+   "stagger_tick": 93468.90968593901,
+   "taken": 334257.8515243727,
+   "avoided": 784501.7479060439,
+   "incoming": 2016241.772020415,
+   "absorbed": 901744.1005913762,
+   "damage_mult_cut": 87131.19366136532
+  },
+  "counts": {
+   "dodge_n": 14,
+   "hits": 33,
+   "miss_n": 7
+  },
+  "absorb_by": {
+   "Stagger": 804428.4894069012,
+   "Elixir of Determination": 47274.387093069985,
+   "Yu'lon's Grace": 1530.9180685537117,
+   "Soulcoil Barrier": 10175.92007808463,
+   "Celestial Infusion": 37613.53849687087,
+   "Condensation": 720.847447895734
+  },
+  "rows": {
+   "Stagger (self)|Stagger": {
+    "taken": 1627948,
+    "n": 31
+   },
+   "Thornclaw Gatherer|Melee": {
+    "avoided": 8828812.416666668,
+    "incoming": 16978485.416666664,
+    "avoid_n": 13,
+    "n": 12,
+    "absorbed": 5753395,
+    "taken": 1726180,
+    "staggered": 5232343,
+    "after_absorb_mult": 633944
+   },
+   "Earthwhisper Tender|Melee": {
+    "incoming": 4836795.0,
+    "n": 4,
+    "absorbed": 2566203,
+    "taken": 432184,
+    "staggered": 2369051,
+    "after_absorb_mult": 226143,
+    "avoided": 1612265.0,
+    "avoid_n": 2
+   },
+   "Earthwhisper Tender|Earth Bolt": {
+    "incoming": 819337,
+    "n": 1,
+    "absorbed": 276143,
+    "taken": 436642,
+    "staggered": 249479,
+    "after_absorb_mult": 106552
+   },
+   "Curious Yearling|Melee": {
+    "incoming": 4142078.875,
+    "n": 8,
+    "absorbed": 2457730,
+    "taken": 414269,
+    "staggered": 1980493,
+    "after_absorb_mult": 140422,
+    "avoided": 1129657.875,
+    "avoid_n": 3
+   },
+   "Thornclaw Gatherer|Rotten Supplies": {
+    "incoming": 263338,
+    "n": 1,
+    "absorbed": 81609,
+    "taken": 146550,
+    "staggered": 81609,
+    "after_absorb_mult": 35179
+   },
+   "Keen-Eyed Striker|Melee": {
+    "incoming": 4672219.2,
+    "n": 5,
+    "absorbed": 3048472,
+    "taken": 634803,
+    "staggered": 2870807,
+    "after_absorb_mult": 210241,
+    "avoided": 778703.2,
+    "avoid_n": 1
+   },
+   "Spirit of Hunger|Melee": {
+    "avoided": 1314228.4516129033,
+    "incoming": 1314228.4516129033,
+    "avoid_n": 2
+   },
+   "Territorial Matriarch|Melee": {
+    "incoming": 2090401,
+    "n": 2,
+    "absorbed": 1522125,
+    "taken": 403193,
+    "staggered": 1226949,
+    "after_absorb_mult": 165083
+   }
+  },
+  "melee": {
+   "Thornclaw Gatherer": {
+    "n": 25,
+    "avoided": 13,
+    "landed": 12,
+    "after": 8149673,
+    "pre_armor": 11420731
+   },
+   "Earthwhisper Tender": {
+    "n": 6,
+    "landed": 4,
+    "after": 3224530,
+    "pre_armor": 4489849,
+    "avoided": 2
+   },
+   "Curious Yearling": {
+    "n": 11,
+    "landed": 8,
+    "after": 3012421,
+    "pre_armor": 4230988,
+    "avoided": 3
+   },
+   "Keen-Eyed Striker": {
+    "n": 6,
+    "landed": 5,
+    "after": 3893516,
+    "pre_armor": 5410491,
+    "avoided": 1
+   },
+   "Spirit of Hunger": {
+    "n": 2,
+    "avoided": 2
+   },
+   "Territorial Matriarch": {
+    "n": 2,
+    "landed": 2,
+    "after": 2090401,
+    "pre_armor": 2822474
+   }
+  },
+  "armor_share": 0.2832852858815013,
+  "tank_min_hp_5s": [
+   57,
+   78,
+   71,
+   0,
+   null,
+   null,
+   null
+  ],
+  "max_hp": 1466564,
+  "purified": 243083.42424068437,
+  "purify_n": 3,
+  "heal": {
+   "Leech (Brewmaster)": 13460.986392604926,
+   "Vital Flame (Brewmaster)": 37976.28753516679,
+   "Celestial Fortune (Brewmaster)": 22364.873399552158,
+   "Refreshing Drink (Brewmaster)": 16996.956996038352,
+   "Expel Harm (Brewmaster)": 2640.236550496641,
+   "Gift of the Ox (Brewmaster)": 22971.751736808863,
+   "Gai Plin's Imperial Brew (Brewmaster)": 49867.31354423839,
+   "Chi Burst (Brewmaster)": 3759.085950508124,
+   "Harmonic Surge (Brewmaster)": 390.0212436125624,
+   "Earth Shield (Restoration)": 4507.607509904116,
+   "Healing Wave (Restoration)": 20737.497846931157,
+   "Healing Rain (Restoration)": 489.0624102887983,
+   "Healing Stream Totem (Restoration's Healing Stream Totem)": 6504.56450594247,
+   "Stormswell (Restoration)": 0.0,
+   "Stormstream Totem (Restoration's Stormstream Totem)": 5794.798185680656,
+   "Riptide (Restoration)": 8285.812711718436,
+   "Tidewaters (Restoration)": 2049.4344605844863,
+   "Healing Rain (Restoration's Surging Totem)": 3143.2508468737437,
+   "Unleash Life (Restoration)": 279.09513693517823,
+   "Chain Heal (Restoration)": 19761.727048286157,
+   "Earthliving Weapon (Restoration)": 673.0206120457024,
+   "Rune of Unleashed Fire (Restoration)": 7990.296836424182,
+   "Rune of Lingering (Restoration)": 424.2406843888155
+  },
+  "heal_total": 251067.9221450307,
+  "uptime": {
+   "Brewmaster|Shuffle": 75.16219785267266,
+   "Restoration|Tidal Waves": 27.81764942297755,
+   "Feral|Clearcasting": 4.6735947637365785,
+   "Outlaw|Between the Eyes": 60.96342653729115,
+   "Brewmaster|Aspect of Harmony": 37.75621519205374,
+   "Brewmaster|Blackout Combo": 11.52896595280473,
+   "Brewmaster|Potential Energy": 84.11896423034965,
+   "Arms|Master of Warfare": 9.238100706206579,
+   "Feral|Apex Predator's Craving": 18.780501808577824,
+   "Brewmaster|Celestial Infusion": 62.932766836998326,
+   "Outlaw|Blade Flurry": 88.4308434288339,
+   "Feral|Sudden Ambush": 11.52896595280473,
+   "Brewmaster|Bloodlust": 57.48406729057817,
+   "Brewmaster|spell 450508": 99.99999999999999,
+   "Outlaw|Double Trouble": 99.18470459895504,
+   "Outlaw|Roll the Bones": 99.18470459895504,
+   "Arms|Sudden Death": 83.34960096457483,
+   "Outlaw|Adrenaline Rush": 71.86082563013147,
+   "Restoration|Bloodlust": 57.4955503243957,
+   "Feral|Bloodlust": 57.4955503243957,
+   "Arms|Bloodlust": 57.4955503243957,
+   "Outlaw|Bloodlust": 57.4955503243957,
+   "Arms|Avatar": 55.76161221794798,
+   "Feral|Tiger's Fury": 54.027674111500254,
+   "Feral|Incarnation: Avatar of Ashamane": 53.91284377332491,
+   "Feral|Frantic Momentum": 53.97025894241258,
+   "Feral|Unseen Predator's Craving": 48.205775966010215,
+   "Arms|Sweeping Strikes": 36.38399265085835,
+   "Restoration|Unleash Life": 34.19073319170925,
+   "Outlaw|Opportunity": 31.067347993339837,
+   "Outlaw|Slice and Dice": 25.25119136475857
+  },
+  "casts": {
+   "Brewmaster|Spear Hand Strike": 2,
+   "Brewmaster|Expel Harm": 2,
+   "Brewmaster|Chi Burst": 1,
+   "Brewmaster|Provoke": 1,
+   "Brewmaster|Keg Smash": 2,
+   "Brewmaster|Breath of Fire": 2,
+   "Brewmaster|Blackout Kick": 2,
+   "Brewmaster|Tiger Palm": 2,
+   "Brewmaster|Purifying Brew": 2,
+   "Brewmaster|Invoke Niuzao, the Black Ox": 1,
+   "Brewmaster|Celestial Infusion": 1,
+   "Restoration|Riptide": 4,
+   "Restoration|Stormstream Totem": 1,
+   "Restoration|Healing Wave": 2,
+   "Restoration|Wind Shear": 1,
+   "Restoration|Unleash Life": 1,
+   "Restoration|Healing Stream Totem": 2,
+   "Restoration|Chain Heal": 1,
+   "Feral|Cat Form": 1,
+   "Feral|Frantic Frenzy": 1,
+   "Feral|Swipe": 7,
+   "Feral|Skull Bash": 1,
+   "Feral|Rake": 2,
+   "Feral|Primal Wrath": 4,
+   "Feral|Ravage": 1,
+   "Arms|Die by the Sword": 1,
+   "Arms|Cleave": 2,
+   "Arms|Execute": 1,
+   "Arms|Sweeping Strikes": 1,
+   "Outlaw|Keep It Rolling": 1,
+   "Outlaw|Roll the Bones": 1,
+   "Outlaw|Tricks of the Trade": 1,
+   "Outlaw|Blade Flurry": 2,
+   "Outlaw|Kick": 1,
+   "Outlaw|Blade Rush": 2,
+   "Outlaw|Instant Poison": 1,
+   "Outlaw|Between the Eyes": 4,
+   "Outlaw|Atrophic Poison": 1,
+   "Outlaw|Sinister Strike": 2,
+   "Outlaw|Killing Spree": 1,
+   "Outlaw|Preparation": 1,
+   "Brewmaster|Invoke Niuzao, the Black Ox [cooldown]": 1,
+   "Arms|Die by the Sword [cooldown]": 1,
+   "Outlaw|Keep It Rolling [cooldown]": 1,
+   "Outlaw|Blade Rush [cooldown]": 2,
+   "Outlaw|Killing Spree [cooldown]": 1,
+   "Outlaw|Preparation [cooldown]": 1
+  },
+  "pack_units": 16,
+  "alive_per_s": [
+   10,
+   10,
+   10,
+   10,
+   10,
+   10,
+   11,
+   11,
+   14,
+   14,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15
+  ],
+  "deaths_in_window": 1,
+  "party_dps": 2123234.1964747086,
+  "unit_ttd": {
+   "Thornclaw Gatherer 0028": [
+    -14.309,
+    null
+   ],
+   "Thornclaw Gatherer 0032": [
+    -14.308,
+    null
+   ],
+   "Earthwhisper Tender 0047": [
+    -12.291,
+    null
+   ],
+   "Earthwhisper Tender 0044": [
+    -11.71,
+    null
+   ],
+   "Thornclaw Gatherer 003E": [
+    -11.71,
+    null
+   ],
+   "Thornclaw Gatherer 0041": [
+    -8.783,
+    null
+   ],
+   "Curious Yearling 0049": [
+    -7.04,
+    null
+   ],
+   "Keen-Eyed Striker 003C": [
+    -7.03,
+    null
+   ],
+   "Spirit of Hunger 003D": [
+    -6.045,
+    null
+   ],
+   "Curious Yearling 00A4": [
+    -5.904,
+    null
+   ],
+   "Thornclaw Gatherer 009E": [
+    2.825,
+    null
+   ],
+   "Territorial Matriarch 0048": [
+    4.07,
+    null
+   ],
+   "Keen-Eyed Striker 0045": [
+    4.07,
+    null
+   ],
+   "Keen-Eyed Striker 0040": [
+    4.071,
+    null
+   ],
+   "Thornclaw Gatherer 003F": [
+    6.253,
+    null
+   ],
+   "Snake 0026": [
+    -0.02,
+    -0.02
+   ]
+  },
+  "enemy_casts": {
+   "241814|Earth Bolt|enemy_cast_begin": 6,
+   "241814|Healing Breeze|enemy_cast": 1,
+   "245855|Starvation Effigy|enemy_cast": 1,
+   "245567|Insatiable Hunger|enemy_cast_begin": 3,
+   "241814|Earth Bolt|enemy_cast": 2,
+   "245855|Feast of Misery|enemy_cast_begin": 1,
+   "245855|Feast of Misery|enemy_cast": 1,
+   "245567|Insatiable Hunger|enemy_cast": 2,
+   "241814|Healing Breeze|enemy_cast_begin": 1
+  },
+  "interrupts": {
+   "Earth Bolt|interrupted": 4,
+   "Healing Breeze|interrupted": 1,
+   "Melee|not-casting": 2
+  },
+  "party_taken": {
+   "Restoration": 47252.05259229488,
+   "Feral": 9835.562955732903,
+   "Arms": 92918.58529023368,
+   "Outlaw": 15665.039903542514
+  },
+  "party_taken_top": {
+   "Restoration": {
+    "Earth Bolt (Earthwhisper Tender)": 21928.747775162195,
+    "Rotten Ground (Thornclaw Gatherer)": 17264.856175001434,
+    "Rotten Supplies (Thornclaw Gatherer)": 8058.44864213125
+   },
+   "Feral": {
+    "Rotten Supplies (Thornclaw Gatherer)": 9835.562955732903,
+    "Rotten Ground (Thornclaw Gatherer)": 0.0
+   },
+   "Arms": {
+    "Rotten Ground (Thornclaw Gatherer)": 32888.72940230809,
+    "Melee (Thornclaw Gatherer)": 32030.430039616465,
+    "Rotten Supplies (Thornclaw Gatherer)": 27999.42584830912
+   },
+   "Outlaw": {
+    "Rotten Supplies (Thornclaw Gatherer)": 15665.039903542514
+   }
+  },
+  "deaths": [
+   [
+    "Brewmaster",
+    14.4
+   ],
+   [
+    "Restoration",
+    17.2
+   ],
+   [
+    "Feral",
+    15.7
+   ],
+   [
+    "Arms",
+    15.1
+   ],
+   [
+    "Outlaw",
+    28.8
+   ]
+  ],
+  "healer_hps": 152407.18837916976,
+  "healer_mana_first_last": [
+   283920,
+   251164
+  ]
+ },
+ {
+  "run": 4,
+  "suffix": "q",
+  "alive_s": 13.348,
+  "tank_died_s_after_stand": 10.348,
+  "vers_dr": 9.870370864868164,
+  "armor_val": 1622,
+  "dodge_pct": 125.766357421875,
+  "tank_taken": {
+   "incoming": 2080236.9726634035,
+   "absorbed": 1053686.8444710819,
+   "taken": 613997.003296374,
+   "damage_mult_cut": 88161.59724303267,
+   "stagger_tick": 261637.9982019778,
+   "avoided": 582343.9549828521
+  },
+  "counts": {
+   "hits": 29,
+   "miss_n": 5,
+   "dodge_n": 8
+  },
+  "absorb_by": {
+   "Stagger": 1005142.4183398262,
+   "Celestial Infusion": 21540.15582858855,
+   "Yu'lon's Grace": 2095.819598441714,
+   "Elixir of Determination": 24908.45070422535
+  },
+  "rows": {
+   "Earthwhisper Tender|Melee": {
+    "incoming": 4299135.0,
+    "n": 4,
+    "absorbed": 2232465,
+    "taken": 426290,
+    "staggered": 2188753,
+    "after_absorb_mult": 207335,
+    "avoided": 1433045.0,
+    "avoid_n": 2
+   },
+   "Stagger (self)|Stagger": {
+    "taken": 3492344,
+    "n": 26
+   },
+   "Keen-Eyed Striker|Melee": {
+    "incoming": 3926706.666666667,
+    "n": 3,
+    "absorbed": 1671041,
+    "taken": 522110,
+    "staggered": 1566884,
+    "after_absorb_mult": 162873,
+    "avoided": 1570682.6666666667,
+    "avoid_n": 2
+   },
+   "Thornclaw Gatherer|Melee": {
+    "incoming": 15118149.444444446,
+    "n": 18,
+    "absorbed": 8880881,
+    "taken": 2796856,
+    "staggered": 8408754,
+    "after_absorb_mult": 642463,
+    "avoided": 2748754.4444444445,
+    "avoid_n": 4
+   },
+   "Thornclaw Gatherer|Rotten Ground": {
+    "incoming": 551363,
+    "n": 1,
+    "absorbed": 275552,
+    "taken": 239792,
+    "staggered": 262220,
+    "after_absorb_mult": 36019
+   },
+   "Thornclaw Gatherer|Rotten Supplies": {
+    "incoming": 242238,
+    "n": 1,
+    "absorbed": 122483,
+    "taken": 104116,
+    "staggered": 107840,
+    "after_absorb_mult": 15639
+   },
+   "Curious Yearling|Melee": {
+    "avoided": 2020645.0,
+    "incoming": 2424774.0,
+    "avoid_n": 5,
+    "n": 1,
+    "absorbed": 294528,
+    "taken": 77720,
+    "staggered": 294528,
+    "after_absorb_mult": 31881
+   },
+   "Territorial Matriarch|Melee": {
+    "incoming": 1204637,
+    "n": 1,
+    "absorbed": 587662,
+    "taken": 536404,
+    "staggered": 587662,
+    "after_absorb_mult": 80571
+   }
+  },
+  "melee": {
+   "Earthwhisper Tender": {
+    "n": 6,
+    "landed": 4,
+    "after": 2866090,
+    "pre_armor": 4019921,
+    "avoided": 2
+   },
+   "Keen-Eyed Striker": {
+    "n": 5,
+    "landed": 3,
+    "after": 2356024,
+    "pre_armor": 3296087,
+    "avoided": 2
+   },
+   "Thornclaw Gatherer": {
+    "n": 22,
+    "landed": 18,
+    "after": 12369395,
+    "pre_armor": 17434112,
+    "avoided": 4
+   },
+   "Curious Yearling": {
+    "n": 6,
+    "avoided": 5,
+    "landed": 1,
+    "after": 404129,
+    "pre_armor": 568985
+   },
+   "Territorial Matriarch": {
+    "n": 1,
+    "landed": 1,
+    "after": 1204637,
+    "pre_armor": 1696040
+   }
+  },
+  "armor_share": 0.2893333964238955,
+  "tank_min_hp_5s": [
+   15,
+   8,
+   0,
+   null,
+   null,
+   null,
+   null
+  ],
+  "max_hp": 1466564,
+  "purified": 359363.8747377884,
+  "purify_n": 2,
+  "heal": {
+   "Leech (Brewmaster)": 20317.950254719806,
+   "Vital Flame (Brewmaster)": 29967.186095295172,
+   "Celestial Fortune (Brewmaster)": 74395.93946658674,
+   "Refreshing Drink (Brewmaster)": 7304.465088402757,
+   "Concentrated Silvermoon Health Potion (Brewmaster)": 41562.93077614623,
+   "Gift of the Ox (Brewmaster)": 36311.50734192388,
+   "Expel Harm (Brewmaster)": 5502.472280491459,
+   "Rune of Self-Mending (Brewmaster)": 7307.311956847468,
+   "Gai Plin's Imperial Brew (Brewmaster)": 89840.87503745878,
+   "Harmonic Surge (Brewmaster)": 490.1108780341624,
+   "Chi Burst (Brewmaster)": 3839.52652082709,
+   "Earth Shield (Restoration)": 7584.35720707222,
+   "Chain Heal (Restoration)": 71008.84027569673,
+   "Healing Rain (Restoration)": 9591.848966137248,
+   "Healing Wave (Restoration)": 18434.67186095295,
+   "Chain Heal (Restoration's Healing Stream Totem)": 3135.9754270302665,
+   "Healing Stream Totem (Restoration's Healing Stream Totem)": 23156.128258915192,
+   "Chain Heal (Restoration's Stormstream Totem)": 992.658076116272,
+   "Stormswell (Restoration)": 17155.45400059934,
+   "Rune of Unleashed Fire (Restoration)": 13901.408450704224,
+   "Earthliving Weapon (Restoration)": 2354.060533413245,
+   "Riptide (Restoration)": 12850.913994605933,
+   "Rune of Lingering (Restoration)": 1117.7704525022475,
+   "Stormstream Totem (Restoration's Stormstream Totem)": 8730.970931974827,
+   "Tidewaters (Restoration)": 4302.142643092598
+  },
+  "heal_total": 511157.47677554685,
+  "uptime": {
+   "Brewmaster|Shuffle": 77.41983817800418,
+   "Arms|Sudden Death": 70.87953251423433,
+   "Brewmaster|Celestial Infusion": 8.765358106083307,
+   "Feral|Clearcasting": 15.732694036559781,
+   "Restoration|Tidal Waves": 6.0758166017380875,
+   "Feral|Sudden Ambush": 7.91878933173509,
+   "Feral|Frantic Momentum": 67.9502547198082,
+   "Arms|Imminent Demise": 58.495654779742274,
+   "Restoration|Unleash Life": 72.56517830386574,
+   "Brewmaster|Blackout Combo": 7.551693137548695,
+   "Brewmaster|Potential Energy": 60.795624812706016,
+   "Arms|Executioner's Precision": 77.80940964938567,
+   "Brewmaster|Bloodlust": 54.779742283488154,
+   "Brewmaster|spell 450508": 99.99999999999999,
+   "Arms|Sweeping Strikes": 99.99999999999999,
+   "Arms|Executioner": 99.99999999999999,
+   "Arms|Collateral Damage": 99.99999999999999,
+   "Arms|Winding Up": 99.99999999999999,
+   "Arms|Master of Warfare": 94.38118070122863,
+   "Outlaw|Adrenaline Rush": 63.245430026970325,
+   "Restoration|Bloodlust": 54.78723404255319,
+   "Feral|Bloodlust": 54.78723404255319,
+   "Arms|Bloodlust": 54.78723404255319,
+   "Outlaw|Bloodlust": 54.78723404255319,
+   "Arms|Avatar": 42.21606233143542,
+   "Feral|Tiger's Fury": 40.02097692538207,
+   "Feral|Incarnation: Avatar of Ashamane": 39.871141744081505,
+   "Feral|Apex Predator's Craving": 38.964638897213064,
+   "Feral|Unseen Predator's Craving": 38.05064429127959,
+   "Outlaw|Blade Flurry": 35.121366496853454,
+   "Outlaw|Triple Threat": 26.078813305364097,
+   "Outlaw|Roll the Bones": 26.078813305364097,
+   "Outlaw|Between the Eyes": 10.922984716811506
+  },
+  "casts": {
+   "Brewmaster|Keg Smash": 2,
+   "Brewmaster|Breath of Fire": 2,
+   "Brewmaster|Expel Harm": 2,
+   "Brewmaster|Invoke Niuzao, the Black Ox": 1,
+   "Brewmaster|Chi Burst": 2,
+   "Brewmaster|Blackout Kick": 1,
+   "Brewmaster|Tiger Palm": 1,
+   "Brewmaster|Purifying Brew": 1,
+   "Brewmaster|Spinning Crane Kick": 1,
+   "Restoration|Chain Heal": 2,
+   "Restoration|Healing Wave": 1,
+   "Restoration|Stormstream Totem": 1,
+   "Restoration|Riptide": 2,
+   "Restoration|Healing Stream Totem": 2,
+   "Restoration|Wind Shear": 1,
+   "Feral|Rake": 3,
+   "Feral|Primal Wrath": 4,
+   "Feral|Skull Bash": 1,
+   "Feral|Swipe": 5,
+   "Arms|Execute": 2,
+   "Arms|Overpower": 2,
+   "Arms|Cleave": 4,
+   "Arms|Storm Bolt": 1,
+   "Outlaw|Instant Poison": 1,
+   "Outlaw|Atrophic Poison": 1,
+   "Outlaw|Blade Flurry": 1,
+   "Outlaw|Kick": 1,
+   "Outlaw|Keep It Rolling": 1,
+   "Outlaw|Roll the Bones": 1,
+   "Outlaw|Blade Rush": 1,
+   "Outlaw|Between the Eyes": 2,
+   "Brewmaster|Invoke Niuzao, the Black Ox [cooldown]": 1,
+   "Outlaw|Keep It Rolling [cooldown]": 1,
+   "Outlaw|Blade Rush [cooldown]": 1,
+   "Brewmaster|Concentrated Silvermoon Health Potion [consumable]": 1
+  },
+  "pack_units": 12,
+  "alive_per_s": [
+   7,
+   7,
+   7,
+   8,
+   8,
+   9,
+   10,
+   10,
+   11,
+   12,
+   12,
+   12,
+   12,
+   12
+  ],
+  "deaths_in_window": 0,
+  "party_dps": 1369393.3922685045,
+  "unit_ttd": {
+   "Thornclaw Gatherer 0028": [
+    -18.658,
+    null
+   ],
+   "Thornclaw Gatherer 0041": [
+    -14.323,
+    null
+   ],
+   "Earthwhisper Tender 0047": [
+    -13.915,
+    null
+   ],
+   "Thornclaw Gatherer 0032": [
+    -13.648,
+    null
+   ],
+   "Keen-Eyed Striker 003C": [
+    -12.992,
+    null
+   ],
+   "Thornclaw Gatherer 003E": [
+    -11.01,
+    null
+   ],
+   "Earthwhisper Tender 0044": [
+    -10.483,
+    null
+   ],
+   "Thornclaw Gatherer 003F": [
+    -0.494,
+    null
+   ],
+   "Curious Yearling 0099": [
+    1.145,
+    null
+   ],
+   "Curious Yearling 00A4": [
+    2.823,
+    null
+   ],
+   "Thornclaw Gatherer 009E": [
+    4.313,
+    null
+   ],
+   "Territorial Matriarch 00A8": [
+    5.719,
+    null
+   ]
+  },
+  "enemy_casts": {
+   "241814|Healing Breeze|enemy_cast_begin": 2,
+   "241814|Earth Bolt|enemy_cast_begin": 2
+  },
+  "interrupts": {
+   "Healing Breeze|interrupted": 2,
+   "Melee|not-casting": 2,
+   "Earth Bolt|interrupted": 1
+  },
+  "party_taken": {
+   "Restoration": 0.0,
+   "Feral": 49658.450704225346,
+   "Outlaw": 90379.45759664368
+  },
+  "party_taken_top": {
+   "Restoration": {
+    "Rotten Ground (Thornclaw Gatherer)": 0.0
+   },
+   "Feral": {
+    "Rotten Ground (Thornclaw Gatherer)": 27605.184297272997,
+    "Rotten Supplies (Thornclaw Gatherer)": 22053.266406952353
+   },
+   "Outlaw": {
+    "Rotten Ground (Thornclaw Gatherer)": 77806.11327539706,
+    "Rotten Supplies (Thornclaw Gatherer)": 12573.344321246628
+   }
+  },
+  "deaths": [
+   [
+    "Brewmaster",
+    10.3
+   ],
+   [
+    "Restoration",
+    15.3
+   ],
+   [
+    "Feral",
+    11.4
+   ],
+   [
+    "Arms",
+    12.0
+   ],
+   [
+    "Outlaw",
+    18.6
+   ]
+  ],
+  "healer_hps": 260140.32064728797,
+  "healer_mana_first_last": [
+   283920,
+   245850
+  ]
+ },
+ {
+  "run": 4,
+  "suffix": "r",
+  "alive_s": 32.0,
+  "tank_died_s_after_stand": null,
+  "vers_dr": 9.870370864868164,
+  "armor_val": 1712.0,
+  "dodge_pct": 29.45525360107422,
+  "tank_taken": {
+   "stagger_tick": 119429.53125,
+   "taken": 278012.78125,
+   "avoided": 1087746.9380037002,
+   "incoming": 1820205.219253699,
+   "absorbed": 517967.46875,
+   "damage_mult_cut": 55907.5625
+  },
+  "counts": {
+   "miss_n": 5,
+   "hits": 36,
+   "dodge_n": 43,
+   "parry_n": 1
+  },
+  "absorb_by": {
+   "Stagger": 498572.4375,
+   "Celestial Infusion": 16690.75,
+   "Yu'lon's Grace": 2704.28125
+  },
+  "rows": {
+   "Stagger (self)|Stagger": {
+    "taken": 3821745,
+    "n": 60
+   },
+   "Earthwhisper Tender|Melee": {
+    "avoided": 8889165.6,
+    "incoming": 12592984.600000003,
+    "avoid_n": 12,
+    "n": 5,
+    "absorbed": 2641987,
+    "taken": 790847,
+    "staggered": 2552768,
+    "after_absorb_mult": 270985
+   },
+   "Thornclaw Gatherer|Rotten Supplies": {
+    "incoming": 1004052,
+    "n": 4,
+    "absorbed": 558133,
+    "taken": 344038,
+    "staggered": 389376,
+    "after_absorb_mult": 101881
+   },
+   "Thornclaw Gatherer|Melee": {
+    "incoming": 35808162.947368406,
+    "n": 19,
+    "absorbed": 9608452,
+    "taken": 2762089,
+    "staggered": 9288507,
+    "after_absorb_mult": 969755,
+    "avoided": 22467866.947368417,
+    "avoid_n": 32
+   },
+   "Keen-Eyed Striker|Melee": {
+    "incoming": 6738122.5,
+    "n": 8,
+    "absorbed": 3766387,
+    "taken": 1177690,
+    "staggered": 3723667,
+    "after_absorb_mult": 446421,
+    "avoided": 1347624.5,
+    "avoid_n": 2
+   },
+   "Thornclaw Gatherer|Rotten Ground": {
+    "avoided": 2103244.96875,
+    "incoming": 2103244.96875,
+    "avoid_n": 3
+   }
+  },
+  "melee": {
+   "Earthwhisper Tender": {
+    "n": 17,
+    "avoided": 12,
+    "landed": 5,
+    "after": 3703819,
+    "pre_armor": 5313401
+   },
+   "Thornclaw Gatherer": {
+    "n": 51,
+    "landed": 19,
+    "after": 13340296,
+    "pre_armor": 19150545,
+    "avoided": 32
+   },
+   "Keen-Eyed Striker": {
+    "n": 10,
+    "landed": 8,
+    "after": 5390498,
+    "pre_armor": 7709301,
+    "avoided": 2
+   }
+  },
+  "armor_share": 0.3025651375001037,
+  "tank_min_hp_5s": [
+   25,
+   69,
+   51,
+   79,
+   77,
+   73,
+   79
+  ],
+  "max_hp": 1464870,
+  "purified": 278688.71875,
+  "purify_n": 7,
+  "heal": {
+   "Leech (Brewmaster)": 13779.78125,
+   "Refreshing Drink (Brewmaster)": 11189.09375,
+   "Vital Flame (Brewmaster)": 36608.09375,
+   "Celestial Fortune (Brewmaster)": 29470.625,
+   "Expel Harm (Brewmaster)": 1014.71875,
+   "Gift of the Ox (Brewmaster)": 14978.5625,
+   "Rune of Self-Mending (Brewmaster)": 737.46875,
+   "Gai Plin's Imperial Brew (Brewmaster)": 41819.40625,
+   "Chi Burst (Brewmaster)": 0.0,
+   "Harmonic Surge (Brewmaster)": 312.75,
+   "Earth Shield (Restoration)": 4211.3125,
+   "Healing Wave (Restoration)": 52252.6875,
+   "Ancestral Awakening (Restoration)": 6901.375,
+   "Chain Heal (Restoration)": 36511.65625,
+   "Chain Heal (Restoration's Healing Stream Totem)": 448.46875,
+   "Healing Stream Totem (Restoration's Healing Stream Totem)": 9797.28125,
+   "Chain Heal (Restoration's Stormstream Totem)": 410.65625,
+   "Stormswell (Restoration)": 5205.09375,
+   "Stormstream Totem (Restoration's Stormstream Totem)": 7795.6875,
+   "Riptide (Restoration)": 10951.0,
+   "Earthliving Weapon (Restoration)": 1351.53125,
+   "Tidewaters (Restoration)": 1404.0,
+   "Healing Rain (Restoration)": 7027.21875,
+   "Restorative Mists (Restoration)": 728.3125,
+   "Unleash Life (Restoration)": 4876.3125,
+   "Rune of Unleashed Fire (Restoration)": 4348.96875,
+   "Rune of Lingering (Restoration)": 846.65625
+  },
+  "heal_total": 304978.71875,
+  "uptime": {
+   "Restoration|Tidal Waves": 19.721875,
+   "Arms|Sudden Death": 4.00625,
+   "Brewmaster|Aspect of Harmony": 15.359375,
+   "Brewmaster|Blackout Combo": 10.25,
+   "Feral|Sudden Ambush": 22.653125,
+   "Outlaw|Blade Flurry": 85.721875,
+   "Brewmaster|Celestial Infusion": 30.328125,
+   "Brewmaster|Potential Energy": 59.784375,
+   "Feral|Apex Predator's Craving": 23.996875,
+   "Feral|Clearcasting": 3.265625,
+   "Brewmaster|Shuffle": 76.34375,
+   "Outlaw|Adrenaline Rush": 84.390625,
+   "Feral|Frantic Momentum": 62.071875,
+   "Outlaw|Opportunity": 36.84375,
+   "Restoration|Unleash Life": 31.259375,
+   "Feral|Tiger's Fury": 46.8875,
+   "Outlaw|Roll the Bones": 96.8,
+   "Outlaw|Double Trouble": 96.803125,
+   "Brewmaster|spell 450508": 100.0,
+   "Outlaw|Between the Eyes": 84.328125,
+   "Brewmaster|Bloodlust": 76.66875,
+   "Restoration|Bloodlust": 76.66875,
+   "Feral|Bloodlust": 76.66875,
+   "Outlaw|Bloodlust": 76.66875,
+   "Feral|Incarnation: Avatar of Ashamane": 74.909375,
+   "Feral|Unseen Predator's Craving": 73.5875,
+   "Outlaw|Slice and Dice": 53.78125
+  },
+  "casts": {
+   "Brewmaster|Paralysis": 2,
+   "Brewmaster|Celestial Infusion": 2,
+   "Brewmaster|Expel Harm": 2,
+   "Brewmaster|Chi Burst": 2,
+   "Brewmaster|Invoke Niuzao, the Black Ox": 1,
+   "Brewmaster|Keg Smash": 5,
+   "Brewmaster|Breath of Fire": 5,
+   "Brewmaster|Blackout Kick": 5,
+   "Brewmaster|Tiger Palm": 8,
+   "Brewmaster|Spear Hand Strike": 2,
+   "Brewmaster|Purifying Brew": 6,
+   "Restoration|Riptide": 6,
+   "Restoration|Stormstream Totem": 2,
+   "Restoration|Healing Wave": 7,
+   "Restoration|Healing Stream Totem": 2,
+   "Restoration|Unleash Life": 1,
+   "Restoration|Chain Heal": 4,
+   "Restoration|Chain Lightning": 1,
+   "Restoration|Totemic Projection": 1,
+   "Feral|Frantic Frenzy": 1,
+   "Feral|Primal Wrath": 6,
+   "Feral|Swipe": 9,
+   "Feral|Skull Bash": 2,
+   "Feral|Rake": 3,
+   "Feral|Ferocious Bite": 8,
+   "Feral|Ravage": 2,
+   "Outlaw|Instant Poison": 1,
+   "Outlaw|Blade Rush": 2,
+   "Outlaw|Kick": 2,
+   "Outlaw|Between the Eyes": 6,
+   "Outlaw|Atrophic Poison": 1,
+   "Outlaw|Sinister Strike": 4,
+   "Outlaw|Blind": 1,
+   "Outlaw|Blade Flurry": 3,
+   "Outlaw|Killing Spree": 2,
+   "Outlaw|Preparation": 1,
+   "Outlaw|Adrenaline Rush": 1,
+   "Outlaw|Pistol Shot": 2,
+   "Outlaw|Dispatch": 2,
+   "Outlaw|Evasion": 1,
+   "Outlaw|Coup de Grace": 1,
+   "Outlaw|Roll the Bones": 1,
+   "Brewmaster|Invoke Niuzao, the Black Ox [cooldown]": 1,
+   "Outlaw|Blade Rush [cooldown]": 2,
+   "Outlaw|Blind [cooldown]": 1,
+   "Outlaw|Killing Spree [cooldown]": 2,
+   "Outlaw|Preparation [cooldown]": 1,
+   "Outlaw|Adrenaline Rush [cooldown]": 1,
+   "Outlaw|Evasion [cooldown]": 1
+  },
+  "pack_units": 9,
+  "alive_per_s": [
+   8,
+   8,
+   8,
+   8,
+   9,
+   9,
+   9,
+   9,
+   9,
+   9,
+   9,
+   9,
+   9,
+   9,
+   9,
+   9,
+   9,
+   9,
+   9,
+   9,
+   9,
+   9,
+   9,
+   9,
+   9,
+   9,
+   9,
+   9,
+   9,
+   9,
+   9,
+   9,
+   9
+  ],
+  "deaths_in_window": 0,
+  "party_dps": 1787361.9375,
+  "unit_ttd": {
+   "Earthwhisper Tender 0047": [
+    -16.631,
+    139.028
+   ],
+   "Earthwhisper Tender 0044": [
+    -16.631,
+    130.582
+   ],
+   "Thornclaw Gatherer 003E": [
+    -16.031,
+    null
+   ],
+   "Thornclaw Gatherer 0041": [
+    -13.986,
+    null
+   ],
+   "Keen-Eyed Striker 003C": [
+    -13.986,
+    null
+   ],
+   "Thornclaw Gatherer 0028": [
+    -5.349,
+    null
+   ],
+   "Thornclaw Gatherer 0032": [
+    0.351,
+    140.489
+   ],
+   "Thornclaw Gatherer 009E": [
+    -4.437,
+    null
+   ],
+   "Thornclaw Gatherer 003F": [
+    -4.437,
+    null
+   ]
+  },
+  "enemy_casts": {
+   "241814|Healing Breeze|enemy_cast_begin": 2,
+   "241814|Earth Bolt|enemy_cast_begin": 10,
+   "241814|Earth Bolt|enemy_cast": 1
+  },
+  "interrupts": {
+   "Earth Bolt|interrupted": 5,
+   "Healing Breeze|interrupted": 1,
+   "Melee|not-casting": 4
+  },
+  "party_taken": {
+   "Feral": 91191.21875,
+   "Arms": 17740.5625,
+   "Outlaw": 93086.53125
+  },
+  "party_taken_top": {
+   "Feral": {
+    "Razor Dive (Keen-Eyed Striker)": 58987.71875,
+    "Rotten Ground (Thornclaw Gatherer)": 32203.5
+   },
+   "Arms": {
+    "Melee (Thornclaw Gatherer)": 17740.5625
+   },
+   "Outlaw": {
+    "Rotten Ground (Thornclaw Gatherer)": 78510.0,
+    "Rotten Supplies (Thornclaw Gatherer)": 14576.53125
+   }
+  },
+  "deaths": [
+   [
+    "Arms",
+    -1.7
+   ]
+  ],
+  "healer_hps": 231247.40625,
+  "healer_mana_first_last": [
+   283920,
+   219171
+  ]
+ },
+ {
+  "run": 5,
+  "suffix": "t",
+  "alive_s": 4.811,
+  "tank_died_s_after_stand": 1.811,
+  "vers_dr": 10.254630088806152,
+  "armor_val": 1802.0,
+  "dodge_pct": 144.08793258666992,
+  "tank_taken": {
+   "incoming": 876347.7447516109,
+   "absorbed": 513166.4934525047,
+   "taken": 394804.19871128665,
+   "damage_mult_cut": 39178.96487216795,
+   "stagger_tick": 83551.44460611099
+  },
+  "counts": {
+   "hits": 8
+  },
+  "absorb_by": {
+   "Stagger": 458330.4926210767,
+   "Yu'lon's Grace": 5542.29889835793,
+   "Elixir of Determination": 43407.60756599459,
+   "Celestial Infusion": 57249.428393265436
+  },
+  "rows": {
+   "Thornclaw Gatherer|Rotten Supplies": {
+    "incoming": 261897,
+    "n": 1,
+    "absorbed": 99091,
+    "taken": 141545,
+    "staggered": 85759,
+    "after_absorb_mult": 21261
+   },
+   "Stagger (self)|Stagger": {
+    "taken": 401966,
+    "n": 9
+   },
+   "Earthwhisper Tender|Earth Bolt": {
+    "incoming": 766787,
+    "n": 1,
+    "absorbed": 252513,
+    "taken": 447114,
+    "staggered": 252513,
+    "after_absorb_mult": 67160
+   },
+   "Thornclaw Gatherer|Melee": {
+    "incoming": 1152232,
+    "n": 2,
+    "absorbed": 943475,
+    "taken": 181494,
+    "staggered": 661689,
+    "after_absorb_mult": 27263
+   },
+   "Earthwhisper Tender|Melee": {
+    "incoming": 1497497,
+    "n": 2,
+    "absorbed": 939988,
+    "taken": 484703,
+    "staggered": 848325,
+    "after_absorb_mult": 72806
+   },
+   "Spirit of Hunger|Feast of Misery": {
+    "incoming": 537696,
+    "n": 2,
+    "absorbed": 233777,
+    "taken": 242581,
+    "staggered": 356742,
+    "after_absorb_mult": 0
+   }
+  },
+  "melee": {
+   "Thornclaw Gatherer": {
+    "n": 2,
+    "landed": 2,
+    "after": 1152232,
+    "pre_armor": 1674419
+   },
+   "Earthwhisper Tender": {
+    "n": 2,
+    "landed": 2,
+    "after": 1497497,
+    "pre_armor": 2158509
+   }
+  },
+  "armor_share": 0.3091397272572461,
+  "tank_min_hp_5s": [
+   0,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "max_hp": 1333240,
+  "purified": 0.0,
+  "purify_n": 0,
+  "heal": {
+   "Leech (Brewmaster)": 8949.698607358137,
+   "Vital Flame (Brewmaster)": 1166.4934525046767,
+   "Rune of Self-Mending (Brewmaster)": 10337.767615880275,
+   "Concentrated Silvermoon Health Potion (Brewmaster)": 110424.85969652879,
+   "Celestial Fortune (Brewmaster)": 77410.30970692165,
+   "Refreshing Drink (Brewmaster)": 6804.822282269798,
+   "Earth Shield (Restoration)": 5934.732903762212
+  },
+  "heal_total": 221028.6842652255,
+  "uptime": {
+   "Arms|Sudden Death": 70.73373519018915,
+   "Brewmaster|Aspect of Harmony": 18.374558303886925,
+   "Brewmaster|Celestial Infusion": 19.62170027021409,
+   "Brewmaster|Potential Energy": 100.0,
+   "Brewmaster|spell 450508": 100.0,
+   "Outlaw|Blade Flurry": 29.287050509249635,
+   "Arms|Imminent Demise": 27.166909166493454,
+   "Arms|Executioner's Precision": 27.166909166493454,
+   "Arms|Executioner": 26.95905217210559,
+   "Arms|Master of Warfare": 10.413635418831843,
+   "Outlaw|Triple Threat": 8.335065474953232,
+   "Outlaw|Roll the Bones": 8.335065474953232
+  },
+  "casts": {
+   "Brewmaster|Fortifying Brew": 1,
+   "Brewmaster|Celestial Infusion": 1,
+   "Feral|Cat Form": 1,
+   "Arms|Die by the Sword": 1,
+   "Outlaw|Tricks of the Trade": 1,
+   "Outlaw|Blade Flurry": 1,
+   "Outlaw|Keep It Rolling": 1,
+   "Outlaw|Roll the Bones": 1,
+   "Brewmaster|Fortifying Brew [cooldown]": 1,
+   "Arms|Die by the Sword [cooldown]": 1,
+   "Outlaw|Keep It Rolling [cooldown]": 1,
+   "Brewmaster|Concentrated Silvermoon Health Potion [consumable]": 1
+  },
+  "pack_units": 6,
+  "alive_per_s": [
+   5,
+   6,
+   6,
+   6,
+   6
+  ],
+  "deaths_in_window": 0,
+  "party_dps": 126383.28829765122,
+  "unit_ttd": {
+   "Thornclaw Gatherer 0028": [
+    -17.058,
+    null
+   ],
+   "Thornclaw Gatherer 0041": [
+    -11.957,
+    null
+   ],
+   "Keen-Eyed Striker 003C": [
+    -11.956,
+    null
+   ],
+   "Curious Yearling 0049": [
+    -8.862,
+    null
+   ],
+   "Spirit of Hunger 003D": [
+    -8.348,
+    null
+   ],
+   "Curious Yearling 00A4": [
+    -2.345,
+    null
+   ]
+  },
+  "enemy_casts": {
+   "245855|Feast of Misery|enemy_cast_begin": 1,
+   "245855|Feast of Misery|enemy_cast": 1,
+   "241814|Healing Breeze|enemy_cast_begin": 1,
+   "245567|Insatiable Hunger|enemy_cast": 1,
+   "245567|Insatiable Hunger|enemy_cast_begin": 1
+  },
+  "interrupts": {},
+  "party_taken": {
+   "Arms": 0.0
+  },
+  "party_taken_top": {
+   "Arms": {
+    "Melee (Thornclaw Gatherer)": 0.0
+   }
+  },
+  "deaths": [
+   [
+    "Brewmaster",
+    1.8
+   ],
+   [
+    "Feral",
+    7.9
+   ],
+   [
+    "Arms",
+    6.3
+   ]
+  ],
+  "healer_hps": 5934.732903762212,
+  "healer_mana_first_last": null
+ },
+ {
+  "run": 5,
+  "suffix": "u",
+  "alive_s": 19.38,
+  "tank_died_s_after_stand": 16.38,
+  "vers_dr": 8.527777671813965,
+  "armor_val": 1622.0,
+  "dodge_pct": 81.11689376831055,
+  "tank_taken": {
+   "avoided": 1167432.4551083595,
+   "incoming": 2609157.584107328,
+   "stagger_tick": 203627.29618163055,
+   "taken": 513709.7007223942,
+   "absorbed": 1081116.1506707948,
+   "damage_mult_cut": 48537.82249742002
+  },
+  "counts": {
+   "dodge_n": 23,
+   "hits": 45,
+   "miss_n": 7,
+   "parry_n": 2
+  },
+  "absorb_by": {
+   "Stagger": 1045664.0350877193,
+   "Celestial Infusion": 31976.470588235297,
+   "Yu'lon's Grace": 3710.2167182662542,
+   "Soulcoil Barrier": 28562.745098039217,
+   "Elixir of Determination": 11926.934984520125,
+   "Condensation": 1280.701754385965
+  },
+  "rows": {
+   "Earthwhisper Tender|Melee": {
+    "avoided": 665699.0,
+    "incoming": 1331398.0,
+    "avoid_n": 1,
+    "n": 1,
+    "absorbed": 510126,
+    "taken": 135256,
+    "staggered": 510126,
+    "after_absorb_mult": 20317
+   },
+   "Stagger (self)|Stagger": {
+    "taken": 3946297,
+    "n": 35
+   },
+   "Thornclaw Gatherer|Rotten Supplies": {
+    "incoming": 487702,
+    "n": 2,
+    "absorbed": 313349,
+    "taken": 140723,
+    "staggered": 216842,
+    "after_absorb_mult": 33630
+   },
+   "Thornclaw Gatherer|Melee": {
+    "avoided": 8838361.48,
+    "incoming": 25835210.480000008,
+    "avoid_n": 13,
+    "n": 25,
+    "absorbed": 13024278,
+    "taken": 3415238,
+    "staggered": 12322120,
+    "after_absorb_mult": 518791
+   },
+   "Spirit of Hunger|Feast of Misery": {
+    "incoming": 1264851,
+    "n": 5,
+    "absorbed": 705679,
+    "taken": 559172,
+    "staggered": 1010426,
+    "after_absorb_mult": 0
+   },
+   "Territorial Matriarch|Melee": {
+    "incoming": 7573065.5,
+    "n": 4,
+    "absorbed": 3211369,
+    "taken": 872672,
+    "staggered": 3211369,
+    "after_absorb_mult": 243425,
+    "avoided": 3245599.5,
+    "avoid_n": 3
+   },
+   "Curious Yearling|Melee": {
+    "incoming": 4254742.0,
+    "n": 6,
+    "absorbed": 1422687,
+    "taken": 580184,
+    "staggered": 1397867,
+    "after_absorb_mult": 124500,
+    "avoided": 2127371.0,
+    "avoid_n": 6
+   },
+   "Keen-Eyed Striker|Melee": {
+    "incoming": 5105205.0,
+    "n": 1,
+    "absorbed": 729315,
+    "taken": 0,
+    "staggered": 560991,
+    "after_absorb_mult": 0,
+    "avoided": 4375890.0,
+    "avoid_n": 6
+   },
+   "Spirit of Hunger|Melee": {
+    "avoided": 2682760.0,
+    "incoming": 4024140.0,
+    "avoid_n": 2,
+    "n": 1,
+    "absorbed": 1035228,
+    "taken": 306152,
+    "staggered": 1035228,
+    "after_absorb_mult": 0
+   },
+   "Thornclaw Gatherer|Rotten Ground": {
+    "avoided": 689160.0,
+    "incoming": 689160.0,
+    "avoid_n": 1
+   }
+  },
+  "melee": {
+   "Earthwhisper Tender": {
+    "n": 2,
+    "avoided": 1,
+    "landed": 1,
+    "after": 665699,
+    "pre_armor": 937256
+   },
+   "Thornclaw Gatherer": {
+    "n": 38,
+    "avoided": 13,
+    "landed": 25,
+    "after": 16996849,
+    "pre_armor": 24017214
+   },
+   "Territorial Matriarch": {
+    "n": 7,
+    "landed": 4,
+    "after": 4327466,
+    "pre_armor": 6102154,
+    "avoided": 3
+   },
+   "Curious Yearling": {
+    "n": 12,
+    "landed": 6,
+    "after": 2127371,
+    "pre_armor": 2985907,
+    "avoided": 6
+   },
+   "Keen-Eyed Striker": {
+    "n": 7,
+    "landed": 1,
+    "after": 729315,
+    "pre_armor": 993807,
+    "avoided": 6
+   },
+   "Spirit of Hunger": {
+    "n": 3,
+    "avoided": 2,
+    "landed": 1,
+    "after": 1341380,
+    "pre_armor": 1821562
+   }
+  },
+  "armor_share": 0.28943770408507463,
+  "tank_min_hp_5s": [
+   58,
+   62,
+   17,
+   0,
+   null,
+   null,
+   null
+  ],
+  "max_hp": 1464870,
+  "purified": 424045.4592363261,
+  "purify_n": 3,
+  "heal": {
+   "Leech (Brewmaster)": 21492.879256965945,
+   "Vital Flame (Brewmaster)": 53509.64912280702,
+   "Celestial Fortune (Brewmaster)": 69573.58101135191,
+   "Refreshing Drink (Brewmaster)": 8458.875128998969,
+   "Expel Harm (Brewmaster)": 2083.8493292053663,
+   "Gift of the Ox (Brewmaster)": 26422.34262125903,
+   "Gai Plin's Imperial Brew (Brewmaster)": 106011.35190918473,
+   "Chi Burst (Brewmaster)": 5562.848297213623,
+   "Harmonic Surge (Brewmaster)": 0.0,
+   "Rune of Self-Mending (Brewmaster)": 1259.0815273477813,
+   "Earth Shield (Restoration)": 6875.438596491228,
+   "Healing Wave (Restoration)": 17191.22807017544,
+   "Healing Rain (Restoration)": 1193.343653250774,
+   "Chain Heal (Restoration)": 16312.17750257998,
+   "Chain Heal (Restoration's Healing Stream Totem)": 1541.6924664602684,
+   "Healing Stream Totem (Restoration's Healing Stream Totem)": 19056.55314757482,
+   "Chain Heal (Restoration's Stormstream Totem)": 840.7120743034056,
+   "Stormswell (Restoration)": 13016.150670794634,
+   "Stormstream Totem (Restoration's Stormstream Totem)": 12639.370485036121,
+   "Riptide (Restoration)": 25294.582043343653,
+   "Ancestral Awakening (Restoration)": 6997.471620227038,
+   "Earthliving Weapon (Restoration)": 2119.8658410732714,
+   "Tidewaters (Restoration)": 2260.8359133126937,
+   "Healing Rain (Restoration's Surging Totem)": 735.5005159958721,
+   "Rune of Unleashed Fire (Restoration)": 2366.0990712074304,
+   "Rune of Lingering (Restoration)": 388.5964912280702,
+   "Unleash Life (Restoration)": 24280.082559339528
+  },
+  "heal_total": 447484.1589267286,
+  "uptime": {
+   "Brewmaster|Celestial Infusion": 29.035087719298247,
+   "Brewmaster|Shuffle": 75.38183694530444,
+   "Restoration|Tidal Waves": 18.730650154798763,
+   "Arms|Bloodlust": 4.484004127966976,
+   "Arms|Sudden Death": 38.41589267285862,
+   "Feral|Clearcasting": 5.557275541795666,
+   "Feral|Sudden Ambush": 5.2063983488132095,
+   "Brewmaster|Blackout Combo": 10.386996904024768,
+   "Brewmaster|Aspect of Harmony": 29.602683178534573,
+   "Brewmaster|Potential Energy": 68.96284829721363,
+   "Feral|Apex Predator's Craving": 12.972136222910217,
+   "Outlaw|Blade Flurry": 96.48606811145511,
+   "Feral|Frantic Momentum": 30.959752321981426,
+   "Outlaw|Opportunity": 38.62745098039216,
+   "Outlaw|Fang Strike": 5.180598555211558,
+   "Brewmaster|Bloodlust": 66.06811145510837,
+   "Brewmaster|spell 450508": 100.00000000000001,
+   "Outlaw|Jackpot": 98.85964912280703,
+   "Outlaw|Roll the Bones": 98.85964912280703,
+   "Outlaw|Adrenaline Rush": 67.15170278637771,
+   "Outlaw|Between the Eyes": 67.10526315789474,
+   "Restoration|Bloodlust": 66.06811145510837,
+   "Feral|Bloodlust": 66.06811145510837,
+   "Outlaw|Bloodlust": 66.06811145510837,
+   "Feral|Tiger's Fury": 58.69969040247678,
+   "Feral|Incarnation: Avatar of Ashamane": 58.60165118679051,
+   "Feral|Unseen Predator's Craving": 49.92776057791538,
+   "Outlaw|Slice and Dice": 43.746130030959755,
+   "Restoration|Unleash Life": 10.644994840041281
+  },
+  "casts": {
+   "Brewmaster|Expel Harm": 2,
+   "Brewmaster|Provoke": 1,
+   "Brewmaster|Keg Smash": 4,
+   "Brewmaster|Breath of Fire": 2,
+   "Brewmaster|Blackout Kick": 2,
+   "Brewmaster|Tiger Palm": 2,
+   "Brewmaster|Chi Burst": 1,
+   "Brewmaster|Invoke Niuzao, the Black Ox": 1,
+   "Brewmaster|Purifying Brew": 2,
+   "Brewmaster|Spinning Crane Kick": 1,
+   "Brewmaster|Spear Hand Strike": 1,
+   "Restoration|Riptide": 4,
+   "Restoration|Healing Wave": 1,
+   "Restoration|Stormstream Totem": 2,
+   "Restoration|Healing Stream Totem": 2,
+   "Restoration|Totemic Projection": 1,
+   "Restoration|Purify Spirit": 1,
+   "Restoration|Chain Lightning": 1,
+   "Restoration|Unleash Life": 1,
+   "Feral|Cat Form": 1,
+   "Feral|Frantic Frenzy": 1,
+   "Feral|Swipe": 3,
+   "Feral|Skull Bash": 1,
+   "Feral|Rake": 3,
+   "Feral|Primal Wrath": 1,
+   "Feral|Ferocious Bite": 2,
+   "Feral|Rip": 1,
+   "Feral|Remove Corruption": 1,
+   "Feral|Ravage": 1,
+   "Outlaw|Keep It Rolling": 1,
+   "Outlaw|Roll the Bones": 1,
+   "Outlaw|Cloak of Shadows": 1,
+   "Outlaw|Evasion": 1,
+   "Outlaw|Blade Rush": 2,
+   "Outlaw|Blind": 1,
+   "Outlaw|Instant Poison": 1,
+   "Outlaw|Between the Eyes": 3,
+   "Outlaw|Atrophic Poison": 1,
+   "Outlaw|Sinister Strike": 2,
+   "Outlaw|Killing Spree": 2,
+   "Outlaw|Preparation": 1,
+   "Outlaw|Blade Flurry": 1,
+   "Outlaw|Pistol Shot": 1,
+   "Outlaw|Dispatch": 1,
+   "Brewmaster|Invoke Niuzao, the Black Ox [cooldown]": 1,
+   "Outlaw|Keep It Rolling [cooldown]": 1,
+   "Outlaw|Cloak of Shadows [cooldown]": 1,
+   "Outlaw|Evasion [cooldown]": 1,
+   "Outlaw|Blade Rush [cooldown]": 2,
+   "Outlaw|Blind [cooldown]": 1,
+   "Outlaw|Killing Spree [cooldown]": 2,
+   "Outlaw|Preparation [cooldown]": 1
+  },
+  "pack_units": 18,
+  "alive_per_s": [
+   12,
+   12,
+   12,
+   13,
+   13,
+   13,
+   13,
+   14,
+   17,
+   17,
+   18,
+   18,
+   18,
+   18,
+   18,
+   18,
+   18,
+   18,
+   18,
+   18
+  ],
+  "deaths_in_window": 0,
+  "party_dps": 1491476.5221878225,
+  "unit_ttd": {
+   "Thornclaw Gatherer 0028": [
+    -18.918,
+    null
+   ],
+   "Thornclaw Gatherer 0041": [
+    -15.058,
+    null
+   ],
+   "Keen-Eyed Striker 003C": [
+    -15.058,
+    null
+   ],
+   "Earthwhisper Tender 0047": [
+    -14.908,
+    null
+   ],
+   "Earthwhisper Tender 0044": [
+    -13.406,
+    null
+   ],
+   "Spirit of Hunger 003D": [
+    -10.041,
+    null
+   ],
+   "Thornclaw Gatherer 003E": [
+    -4.81,
+    null
+   ],
+   "Territorial Matriarch 0048": [
+    -3.806,
+    null
+   ],
+   "Thornclaw Gatherer 003F": [
+    -3.645,
+    null
+   ],
+   "Curious Yearling 0049": [
+    -3.502,
+    null
+   ],
+   "Keen-Eyed Striker 0045": [
+    -3.502,
+    null
+   ],
+   "Keen-Eyed Striker 0040": [
+    -3.502,
+    null
+   ],
+   "Starvation Effigy 0145": [
+    -0.785,
+    null
+   ],
+   "Thornclaw Gatherer 009E": [
+    3.255,
+    null
+   ],
+   "Territorial Matriarch 00A8": [
+    4.703,
+    null
+   ],
+   "Curious Yearling 00A4": [
+    4.703,
+    null
+   ],
+   "Curious Yearling 0099": [
+    4.703,
+    null
+   ],
+   "Thornclaw Gatherer 0032": [
+    6.241,
+    null
+   ]
+  },
+  "enemy_casts": {
+   "241814|Healing Breeze|enemy_cast": 1,
+   "241814|Earth Bolt|enemy_cast_begin": 6,
+   "245567|Insatiable Hunger|enemy_cast": 3,
+   "245567|Insatiable Hunger|enemy_cast_begin": 3,
+   "241814|Earth Bolt|enemy_cast": 2
+  },
+  "interrupts": {
+   "Earth Bolt|interrupted": 2,
+   "Melee|not-casting": 1
+  },
+  "party_taken": {
+   "Restoration": 61417.698658410736,
+   "Feral": 28994.530443756452,
+   "Arms": 81553.71517027864,
+   "Outlaw": 24671.10423116615
+  },
+  "party_taken_top": {
+   "Restoration": {
+    "Razor Dive (Keen-Eyed Striker)": 24741.176470588238,
+    "Rotten Supplies (Thornclaw Gatherer)": 21170.123839009288,
+    "Rotten Ground (Thornclaw Gatherer)": 15506.39834881321
+   },
+   "Feral": {
+    "Earth Bolt (Earthwhisper Tender)": 28994.530443756452,
+    "Razor Dive (Keen-Eyed Striker)": 0.0,
+    "Rotten Ground (Thornclaw Gatherer)": 0.0
+   },
+   "Arms": {
+    "Melee (Territorial Matriarch)": 70812.64189886481,
+    "Rotten Supplies (Thornclaw Gatherer)": 10741.073271413828
+   },
+   "Outlaw": {
+    "Rotten Supplies (Thornclaw Gatherer)": 24671.10423116615
+   }
+  },
+  "deaths": [
+   [
+    "Brewmaster",
+    16.4
+   ],
+   [
+    "Brewmaster",
+    22.4
+   ],
+   [
+    "Restoration",
+    18.1
+   ],
+   [
+    "Feral",
+    21.2
+   ],
+   [
+    "Arms",
+    4.4
+   ],
+   [
+    "Outlaw",
+    22.5
+   ]
+  ],
+  "healer_hps": 199610.01031991746,
+  "healer_mana_first_last": [
+   283920,
+   264497
+  ]
+ },
+ {
+  "run": 5,
+  "suffix": "v",
+  "alive_s": 22.25,
+  "tank_died_s_after_stand": 19.25,
+  "vers_dr": 9.101852416992188,
+  "armor_val": 1712,
+  "dodge_pct": 29.665918350219727,
+  "tank_taken": {
+   "stagger_tick": 156873.2584269663,
+   "taken": 426424.62921348313,
+   "avoided": 1259093.5010511058,
+   "incoming": 2364580.242624139,
+   "absorbed": 758785.3483146067,
+   "damage_mult_cut": 68359.14606741573
+  },
+  "counts": {
+   "parry_n": 2,
+   "hits": 36,
+   "dodge_n": 37,
+   "miss_n": 1
+  },
+  "absorb_by": {
+   "Stagger": 720718.0224719101,
+   "Celestial Infusion": 19579.011235955055,
+   "Yu'lon's Grace": 5091.191011235955,
+   "Elixir of Determination": 13397.123595505618
+  },
+  "rows": {
+   "Stagger (self)|Stagger": {
+    "taken": 3490430,
+    "n": 37
+   },
+   "Earthwhisper Tender|Melee": {
+    "avoided": 3814350.0,
+    "incoming": 8391570.0,
+    "avoid_n": 5,
+    "n": 6,
+    "absorbed": 2924642,
+    "taken": 1111282,
+    "staggered": 2826876,
+    "after_absorb_mult": 345699
+   },
+   "Thornclaw Gatherer|Rotten Supplies": {
+    "incoming": 749606,
+    "n": 3,
+    "absorbed": 479783,
+    "taken": 212794,
+    "staggered": 327507,
+    "after_absorb_mult": 57029
+   },
+   "Earthwhisper Tender|Earth Bolt": {
+    "incoming": 1444532,
+    "n": 2,
+    "absorbed": 691883,
+    "taken": 624943,
+    "staggered": 536263,
+    "after_absorb_mult": 127706
+   },
+   "Thornclaw Gatherer|Melee": {
+    "avoided": 14200049.600000005,
+    "incoming": 23881901.600000013,
+    "avoid_n": 22,
+    "n": 15,
+    "absorbed": 7038070,
+    "taken": 2102264,
+    "staggered": 6596734,
+    "after_absorb_mult": 541518
+   },
+   "Curious Yearling|Melee": {
+    "incoming": 3340883.25,
+    "n": 4,
+    "absorbed": 1129876,
+    "taken": 290385,
+    "staggered": 1129876,
+    "after_absorb_mult": 64576,
+    "avoided": 1856046.25,
+    "avoid_n": 5
+   },
+   "Territorial Matriarch|Melee": {
+    "incoming": 9630682.0,
+    "n": 4,
+    "absorbed": 3199520,
+    "taken": 1254798,
+    "staggered": 3199520,
+    "after_absorb_mult": 361023,
+    "avoided": 4815341.0,
+    "avoid_n": 4
+   },
+   "Keen-Eyed Striker|Melee": {
+    "incoming": 2288028.0,
+    "n": 1,
+    "absorbed": 583185,
+    "taken": 156051,
+    "staggered": 583185,
+    "after_absorb_mult": 23440,
+    "avoided": 1525352.0,
+    "avoid_n": 2
+   },
+   "Spirit of Hunger|Melee": {
+    "avoided": 1081016.0,
+    "incoming": 2162032.0,
+    "avoid_n": 1,
+    "n": 1,
+    "absorbed": 836015,
+    "taken": 245001,
+    "staggered": 836015,
+    "after_absorb_mult": 0
+   },
+   "Thornclaw Gatherer|Rotten Ground": {
+    "avoided": 722675.5483870967,
+    "incoming": 722675.5483870967,
+    "avoid_n": 1
+   }
+  },
+  "melee": {
+   "Earthwhisper Tender": {
+    "n": 11,
+    "avoided": 5,
+    "landed": 6,
+    "after": 4577220,
+    "pre_armor": 6540594
+   },
+   "Thornclaw Gatherer": {
+    "n": 37,
+    "avoided": 22,
+    "landed": 15,
+    "after": 9681852,
+    "pre_armor": 13857416
+   },
+   "Curious Yearling": {
+    "n": 9,
+    "landed": 4,
+    "after": 1484837,
+    "pre_armor": 2088576,
+    "avoided": 5
+   },
+   "Territorial Matriarch": {
+    "n": 8,
+    "landed": 4,
+    "after": 4815341,
+    "pre_armor": 6850503,
+    "avoided": 4
+   },
+   "Keen-Eyed Striker": {
+    "n": 3,
+    "landed": 1,
+    "after": 762676,
+    "pre_armor": 1039267,
+    "avoided": 2
+   },
+   "Spirit of Hunger": {
+    "n": 2,
+    "avoided": 1,
+    "landed": 1,
+    "after": 1081016,
+    "pre_armor": 1489466
+   }
+  },
+  "armor_share": 0.296931949661953,
+  "tank_min_hp_5s": [
+   20,
+   64,
+   44,
+   29,
+   0,
+   null,
+   null
+  ],
+  "max_hp": 1466564,
+  "purified": 268670.3820224719,
+  "purify_n": 4,
+  "heal": {
+   "Leech (Brewmaster)": 20472.674157303372,
+   "Vital Flame (Brewmaster)": 46493.93258426966,
+   "Refreshing Drink (Brewmaster)": 9388.629213483146,
+   "Celestial Fortune (Brewmaster)": 73604.40449438202,
+   "Expel Harm (Brewmaster)": 3956.7191011235955,
+   "Gift of the Ox (Brewmaster)": 18272.94382022472,
+   "Concentrated Silvermoon Health Potion (Brewmaster)": 23573.977528089887,
+   "Chi Burst (Brewmaster)": 2758.876404494382,
+   "Gai Plin's Imperial Brew (Brewmaster)": 67167.55056179775,
+   "Rune of Self-Mending (Brewmaster)": 3227.4157303370785,
+   "Chain Heal (Restoration)": 43301.573033707864,
+   "Healing Stream Totem (Restoration's Healing Stream Totem)": 19327.415730337078,
+   "Stormswell (Restoration)": 522.7415730337078,
+   "Stormstream Totem (Restoration's Stormstream Totem)": 8246.786516853932,
+   "Earth Shield (Restoration)": 5077.61797752809,
+   "Unleash Life (Restoration)": 5513.573033707865,
+   "Healing Rain (Restoration)": 9351.955056179775,
+   "Riptide (Restoration)": 12742.47191011236,
+   "Earthliving Weapon (Restoration)": 1835.9550561797753,
+   "Healing Wave (Restoration)": 12388.67415730337,
+   "Ancestral Awakening (Restoration)": 6957.213483146067,
+   "Rune of Unleashed Fire (Restoration)": 4163.146067415731,
+   "Rune of Lingering (Restoration)": 553.4831460674158,
+   "Chain Heal (Restoration's Healing Stream Totem)": 2166.9662921348313
+  },
+  "heal_total": 401066.69662921346,
+  "uptime": {
+   "Brewmaster|Shuffle": 66.40898876404495,
+   "Restoration|Tidal Waves": 17.83820224719101,
+   "Brewmaster|Celestial Infusion": 20.876404494382022,
+   "Feral|Clearcasting": 12.4,
+   "Arms|Sudden Death": 33.86067415730337,
+   "Arms|Avatar": 0.31910112359550563,
+   "Arms|Sweeping Strikes": 3.0292134831460675,
+   "Outlaw|Fang Strike": 4.525842696629214,
+   "Outlaw|Blade Flurry": 95.98651685393259,
+   "Feral|Sudden Ambush": 31.55056179775281,
+   "Brewmaster|Blackout Combo": 5.532584269662921,
+   "Brewmaster|Potential Energy": 85.4876404494382,
+   "Outlaw|Opportunity": 40.60674157303371,
+   "Restoration|Unleash Life": 44.943820224719104,
+   "Feral|Unseen Predator's Craving": 56.710112359550564,
+   "Feral|Apex Predator's Craving": 11.613483146067416,
+   "Outlaw|Adrenaline Rush": 73.36629213483145,
+   "Outlaw|Between the Eyes": 71.87865168539327,
+   "Brewmaster|Bloodlust": 65.0561797752809,
+   "Brewmaster|spell 450508": 100.0,
+   "Outlaw|Double Trouble": 100.0,
+   "Outlaw|Roll the Bones": 100.0,
+   "Feral|Frantic Momentum": 70.4808988764045,
+   "Restoration|Bloodlust": 65.0561797752809,
+   "Feral|Bloodlust": 65.0561797752809,
+   "Outlaw|Bloodlust": 65.0561797752809,
+   "Outlaw|Slice and Dice": 64.56629213483146,
+   "Feral|Tiger's Fury": 64.02696629213483,
+   "Feral|Incarnation: Avatar of Ashamane": 63.93707865168539
+  },
+  "casts": {
+   "Brewmaster|Paralysis": 1,
+   "Brewmaster|Expel Harm": 4,
+   "Brewmaster|Black Ox Brew": 1,
+   "Brewmaster|Provoke": 1,
+   "Brewmaster|Chi Burst": 1,
+   "Brewmaster|Purifying Brew": 4,
+   "Brewmaster|Keg Smash": 3,
+   "Brewmaster|Breath of Fire": 3,
+   "Brewmaster|Spear Hand Strike": 1,
+   "Brewmaster|Invoke Niuzao, the Black Ox": 1,
+   "Brewmaster|Blackout Kick": 2,
+   "Brewmaster|Tiger Palm": 1,
+   "Brewmaster|Spinning Crane Kick": 3,
+   "Restoration|Riptide": 5,
+   "Restoration|Stormstream Totem": 1,
+   "Restoration|Healing Wave": 2,
+   "Restoration|Unleash Life": 1,
+   "Restoration|Healing Stream Totem": 2,
+   "Restoration|Chain Heal": 2,
+   "Feral|Cat Form": 1,
+   "Feral|Frantic Frenzy": 1,
+   "Feral|Swipe": 6,
+   "Feral|Rake": 4,
+   "Feral|Skull Bash": 2,
+   "Feral|Primal Wrath": 7,
+   "Feral|Shred": 1,
+   "Feral|Ravage": 1,
+   "Feral|Ferocious Bite": 1,
+   "Arms|Die by the Sword": 1,
+   "Arms|Charge": 1,
+   "Arms|Cleave": 1,
+   "Arms|Sweeping Strikes": 1,
+   "Outlaw|Blade Rush": 2,
+   "Outlaw|Instant Poison": 1,
+   "Outlaw|Blind": 1,
+   "Outlaw|Atrophic Poison": 1,
+   "Outlaw|Between the Eyes": 2,
+   "Outlaw|Sinister Strike": 2,
+   "Outlaw|Kick": 1,
+   "Outlaw|Dispatch": 2,
+   "Outlaw|Killing Spree": 2,
+   "Outlaw|Preparation": 1,
+   "Outlaw|Blade Flurry": 2,
+   "Outlaw|Pistol Shot": 2,
+   "Outlaw|Adrenaline Rush": 1,
+   "Brewmaster|Black Ox Brew [cooldown]": 1,
+   "Brewmaster|Invoke Niuzao, the Black Ox [cooldown]": 1,
+   "Arms|Die by the Sword [cooldown]": 1,
+   "Outlaw|Blade Rush [cooldown]": 2,
+   "Outlaw|Blind [cooldown]": 1,
+   "Outlaw|Killing Spree [cooldown]": 2,
+   "Outlaw|Preparation [cooldown]": 1,
+   "Outlaw|Adrenaline Rush [cooldown]": 1,
+   "Brewmaster|Concentrated Silvermoon Health Potion [consumable]": 1
+  },
+  "pack_units": 19,
+  "alive_per_s": [
+   8,
+   11,
+   11,
+   11,
+   11,
+   11,
+   12,
+   13,
+   13,
+   16,
+   17,
+   17,
+   17,
+   17,
+   17,
+   17,
+   17,
+   17,
+   17,
+   17,
+   17,
+   17,
+   17
+  ],
+  "deaths_in_window": 2,
+  "party_dps": 1780249.8876404495,
+  "unit_ttd": {
+   "Earthwhisper Tender 0047": [
+    -15.154,
+    null
+   ],
+   "Earthwhisper Tender 0044": [
+    -15.154,
+    null
+   ],
+   "Thornclaw Gatherer 003E": [
+    -15.154,
+    null
+   ],
+   "Thornclaw Gatherer 0041": [
+    -12.503,
+    null
+   ],
+   "Keen-Eyed Striker 003C": [
+    -12.502,
+    null
+   ],
+   "Spirit of Hunger 003D": [
+    -6.884,
+    null
+   ],
+   "Curious Yearling 0049": [
+    -4.878,
+    null
+   ],
+   "Thornclaw Gatherer 0028": [
+    -4.075,
+    null
+   ],
+   "Keen-Eyed Striker 0040": [
+    -2.871,
+    null
+   ],
+   "Territorial Matriarch 0048": [
+    -2.871,
+    null
+   ],
+   "Keen-Eyed Striker 0045": [
+    -2.87,
+    null
+   ],
+   "Thornclaw Gatherer 009E": [
+    2.524,
+    null
+   ],
+   "Thornclaw Gatherer 0032": [
+    3.026,
+    null
+   ],
+   "Curious Yearling 00A4": [
+    5.638,
+    null
+   ],
+   "Curious Yearling 0099": [
+    5.638,
+    null
+   ],
+   "Thornclaw Gatherer 003F": [
+    5.689,
+    null
+   ],
+   "Territorial Matriarch 00A8": [
+    6.491,
+    null
+   ],
+   "Snake 0026": [
+    2.12,
+    2.12
+   ],
+   "Timid Treehopper 0034": [
+    2.121,
+    2.121
+   ]
+  },
+  "enemy_casts": {
+   "241814|Earth Bolt|enemy_cast": 3,
+   "245855|Feast of Misery|enemy_cast_begin": 1,
+   "241814|Earth Bolt|enemy_cast_begin": 6,
+   "245855|Feast of Misery|enemy_cast": 1,
+   "245567|Insatiable Hunger|enemy_cast": 3,
+   "245567|Insatiable Hunger|enemy_cast_begin": 3,
+   "241814|Healing Breeze|enemy_cast_begin": 1
+  },
+  "interrupts": {
+   "Earth Bolt|interrupted": 3,
+   "Healing Breeze|interrupted": 1,
+   "Melee|not-casting": 3
+  },
+  "party_taken": {
+   "Restoration": 38043.910112359554,
+   "Feral": 39846.96629213483,
+   "Arms": 60411.730337078654,
+   "Outlaw": 120127.95505617978
+  },
+  "party_taken_top": {
+   "Restoration": {
+    "Rotten Supplies (Thornclaw Gatherer)": 24722.83146067416,
+    "Rotten Ground (Thornclaw Gatherer)": 13321.078651685393
+   },
+   "Feral": {
+    "Earth Bolt (Earthwhisper Tender)": 24333.70786516854,
+    "Rotten Ground (Thornclaw Gatherer)": 15513.258426966293
+   },
+   "Arms": {
+    "Melee (Territorial Matriarch)": 37906.247191011236,
+    "Melee (Thornclaw Gatherer)": 22505.483146067414
+   },
+   "Outlaw": {
+    "Feast of Misery (Spirit of Hunger)": 51665.88764044944,
+    "Rotten Ground (Thornclaw Gatherer)": 45704.808988764045,
+    "Rotten Supplies (Thornclaw Gatherer)": 22757.25842696629
+   }
+  },
+  "deaths": [
+   [
+    "Brewmaster",
+    19.2
+   ],
+   [
+    "Restoration",
+    26.2
+   ],
+   [
+    "Feral",
+    20.1
+   ],
+   [
+    "Arms",
+    4.8
+   ]
+  ],
+  "healer_hps": 226969.75280898876,
+  "healer_mana_first_last": [
+   283920,
+   254352
+  ]
+ },
+ {
+  "run": 5,
+  "suffix": "w",
+  "alive_s": 32.0,
+  "tank_died_s_after_stand": null,
+  "vers_dr": 8.527777671813965,
+  "armor_val": 1712.0,
+  "dodge_pct": 29.560585975646973,
+  "tank_taken": {
+   "stagger_tick": 117370.0625,
+   "taken": 268747.71875,
+   "incoming": 1647692.327068016,
+   "absorbed": 444694.84375,
+   "damage_mult_cut": 37397.3125,
+   "avoided": 1014222.5145680147
+  },
+  "counts": {
+   "hits": 35,
+   "miss_n": 9,
+   "dodge_n": 37,
+   "parry_n": 2
+  },
+  "absorb_by": {
+   "Stagger": 437323.28125,
+   "Celestial Infusion": 22406.5625,
+   "Yu'lon's Grace": 4472.375,
+   "Condensation": 1269.09375
+  },
+  "rows": {
+   "Stagger (self)|Stagger": {
+    "taken": 3755842,
+    "n": 60
+   },
+   "Thornclaw Gatherer|Melee": {
+    "incoming": 36039948.941176474,
+    "n": 17,
+    "absorbed": 8860468,
+    "taken": 2229826,
+    "staggered": 8592961,
+    "after_absorb_mult": 691997,
+    "avoided": 24257657.941176467,
+    "avoid_n": 35
+   },
+   "Keen-Eyed Striker|Melee": {
+    "incoming": 6836307.999999999,
+    "n": 5,
+    "absorbed": 2472464,
+    "taken": 703233,
+    "staggered": 2377984,
+    "after_absorb_mult": 242457,
+    "avoided": 3418154.0,
+    "avoid_n": 5
+   },
+   "Thornclaw Gatherer|Rotten Supplies": {
+    "incoming": 1038553,
+    "n": 4,
+    "absorbed": 575846,
+    "taken": 391572,
+    "staggered": 426905,
+    "after_absorb_mult": 71135
+   },
+   "Thornclaw Gatherer|Rotten Ground": {
+    "avoided": 500207.0,
+    "incoming": 1000414.0,
+    "avoid_n": 1,
+    "n": 1,
+    "absorbed": 220240,
+    "taken": 243406,
+    "staggered": 220240,
+    "after_absorb_mult": 36561
+   },
+   "Earthwhisper Tender|Earth Bolt": {
+    "incoming": 871369,
+    "n": 1,
+    "absorbed": 549178,
+    "taken": 280116,
+    "staggered": 411097,
+    "after_absorb_mult": 42075
+   },
+   "Earthwhisper Tender|Melee": {
+    "avoided": 1944162.0,
+    "incoming": 3240270.0,
+    "avoid_n": 3,
+    "n": 2,
+    "absorbed": 966306,
+    "taken": 230390,
+    "staggered": 966306,
+    "after_absorb_mult": 99412
+   },
+   "Spirit of Hunger|Feast of Misery": {
+    "incoming": 1637222.4,
+    "n": 5,
+    "absorbed": 585733,
+    "taken": 765542,
+    "staggered": 998852,
+    "after_absorb_mult": 13077,
+    "avoided": 272870.4,
+    "avoid_n": 1
+   },
+   "Spirit of Hunger|Melee": {
+    "avoided": 2062069.125,
+    "incoming": 2062069.125,
+    "avoid_n": 3
+   }
+  },
+  "melee": {
+   "Thornclaw Gatherer": {
+    "n": 52,
+    "landed": 17,
+    "after": 11782291,
+    "pre_armor": 16611970,
+    "avoided": 35
+   },
+   "Keen-Eyed Striker": {
+    "n": 10,
+    "landed": 5,
+    "after": 3418154,
+    "pre_armor": 4905960,
+    "avoided": 5
+   },
+   "Earthwhisper Tender": {
+    "n": 5,
+    "avoided": 3,
+    "landed": 2,
+    "after": 1296108,
+    "pre_armor": 1788451
+   },
+   "Spirit of Hunger": {
+    "n": 3,
+    "avoided": 3
+   }
+  },
+  "armor_share": 0.2926537746155251,
+  "tank_min_hp_5s": [
+   10,
+   69,
+   61,
+   64,
+   67,
+   54,
+   54
+  ],
+  "max_hp": 1466564,
+  "purified": 211320.875,
+  "purify_n": 7,
+  "heal": {
+   "Leech (Brewmaster)": 16044.25,
+   "Vital Flame (Brewmaster)": 32795.03125,
+   "Celestial Fortune (Brewmaster)": 34939.90625,
+   "Refreshing Drink (Brewmaster)": 7309.53125,
+   "Gai Plin's Imperial Brew (Brewmaster)": 50422.6875,
+   "Concentrated Silvermoon Health Potion (Brewmaster)": 16948.15625,
+   "Chi Burst (Brewmaster)": 0.0,
+   "Gift of the Ox (Brewmaster)": 17653.09375,
+   "Expel Harm (Brewmaster)": 2943.40625,
+   "Harmonic Surge (Brewmaster)": 410.9375,
+   "Rune of Self-Mending (Brewmaster)": 1522.40625,
+   "Earth Shield (Restoration)": 4490.625,
+   "Healing Wave (Restoration)": 26386.71875,
+   "Ancestral Awakening (Restoration)": 8211.25,
+   "Chain Heal (Restoration)": 21415.25,
+   "Rune of Unleashed Fire (Restoration)": 2880.3125,
+   "Chain Heal (Restoration's Stormstream Totem)": 905.75,
+   "Stormswell (Restoration)": 3148.96875,
+   "Stormstream Totem (Restoration's Stormstream Totem)": 5683.71875,
+   "Rune of Lingering (Restoration)": 1077.5625,
+   "Healing Stream Totem (Restoration's Healing Stream Totem)": 11427.1875,
+   "Riptide (Restoration)": 11550.53125,
+   "Tidewaters (Restoration)": 1616.96875,
+   "Healing Rain (Restoration's Surging Totem)": 1377.78125,
+   "Earthliving Weapon (Restoration)": 2077.90625,
+   "Unleash Life (Restoration)": 5228.875,
+   "Healing Rain (Restoration)": 2989.34375,
+   "Chain Heal (Restoration's Spirit Link Totem)": 0.0
+  },
+  "heal_total": 291458.15625,
+  "uptime": {
+   "Brewmaster|Aspect of Harmony": 8.1875,
+   "Restoration|Tidal Waves": 15.775,
+   "Brewmaster|Blackout Combo": 10.05625,
+   "Brewmaster|Potential Energy": 68.74375,
+   "Brewmaster|Celestial Infusion": 25.203125,
+   "Brewmaster|Shuffle": 74.775,
+   "Feral|Clearcasting": 4.03125,
+   "Outlaw|Between the Eyes": 68.196875,
+   "Feral|Apex Predator's Craving": 36.625,
+   "Arms|Master of Warfare": 47.61875,
+   "Arms|Sudden Death": 59.7875,
+   "Outlaw|Adrenaline Rush": 84.35625,
+   "Arms|Executioner's Precision": 16.48125,
+   "Feral|Sudden Ambush": 9.425,
+   "Restoration|Unleash Life": 32.7,
+   "Arms|Winding Up": 12.03125,
+   "Feral|Tiger's Fury": 46.878125,
+   "Arms|Violent Euphoria": 25.003125,
+   "Arms|Avatar": 62.515625,
+   "Feral|Unseen Predator's Craving": 62.5125,
+   "Outlaw|Roll the Bones": 97.09375,
+   "Outlaw|Triple Threat": 93.75625,
+   "Brewmaster|spell 450508": 100.0,
+   "Outlaw|Blade Flurry": 94.20625,
+   "Brewmaster|Bloodlust": 76.071875,
+   "Restoration|Bloodlust": 76.071875,
+   "Feral|Bloodlust": 76.071875,
+   "Arms|Bloodlust": 76.071875,
+   "Outlaw|Bloodlust": 76.071875,
+   "Feral|Incarnation: Avatar of Ashamane": 74.93125,
+   "Feral|Frantic Momentum": 67.803125,
+   "Arms|Sweeping Strikes": 65.296875,
+   "Outlaw|Slice and Dice": 52.525,
+   "Arms|Collateral Damage": 43.25,
+   "Arms|Imminent Demise": 40.86875,
+   "Arms|Executioner": 40.8375,
+   "Outlaw|Double Trouble": 3.340625
+  },
+  "casts": {
+   "Brewmaster|Keg Smash": 7,
+   "Brewmaster|Celestial Infusion": 2,
+   "Brewmaster|Black Ox Brew": 1,
+   "Brewmaster|Purifying Brew": 6,
+   "Brewmaster|Spear Hand Strike": 2,
+   "Brewmaster|Breath of Fire": 5,
+   "Brewmaster|Blackout Kick": 4,
+   "Brewmaster|Tiger Palm": 2,
+   "Brewmaster|Chi Burst": 1,
+   "Brewmaster|Expel Harm": 4,
+   "Brewmaster|Provoke": 2,
+   "Brewmaster|Invoke Niuzao, the Black Ox": 1,
+   "Brewmaster|Spinning Crane Kick": 2,
+   "Brewmaster|Paralysis": 1,
+   "Restoration|Riptide": 6,
+   "Restoration|Stormstream Totem": 1,
+   "Restoration|Healing Wave": 4,
+   "Restoration|Purify Spirit": 3,
+   "Restoration|Totemic Projection": 2,
+   "Restoration|Unleash Life": 1,
+   "Restoration|Healing Stream Totem": 2,
+   "Restoration|Chain Lightning": 2,
+   "Restoration|Chain Heal": 2,
+   "Restoration|Spirit Link Totem": 1,
+   "Feral|Cat Form": 2,
+   "Feral|Frantic Frenzy": 1,
+   "Feral|Swipe": 11,
+   "Feral|Rake": 3,
+   "Feral|Skull Bash": 1,
+   "Feral|Remove Corruption": 3,
+   "Feral|Primal Wrath": 8,
+   "Feral|Ravage": 1,
+   "Feral|Ferocious Bite": 2,
+   "Arms|Die by the Sword": 1,
+   "Arms|Sweeping Strikes": 1,
+   "Arms|Cleave": 7,
+   "Arms|Execute": 4,
+   "Arms|Overpower": 3,
+   "Arms|Storm Bolt": 1,
+   "Arms|Pummel": 1,
+   "Arms|Mortal Strike": 1,
+   "Arms|Slam": 1,
+   "Arms|Heroic Throw": 1,
+   "Outlaw|Roll the Bones": 2,
+   "Outlaw|Keep It Rolling": 1,
+   "Outlaw|Tricks of the Trade": 1,
+   "Outlaw|Blade Flurry": 3,
+   "Outlaw|Blade Rush": 2,
+   "Outlaw|Blind": 1,
+   "Outlaw|Instant Poison": 1,
+   "Outlaw|Between the Eyes": 5,
+   "Outlaw|Atrophic Poison": 1,
+   "Outlaw|Kick": 1,
+   "Outlaw|Killing Spree": 2,
+   "Outlaw|Preparation": 1,
+   "Outlaw|Adrenaline Rush": 1,
+   "Outlaw|Cloak of Shadows": 1,
+   "Outlaw|Evasion": 1,
+   "Brewmaster|Black Ox Brew [cooldown]": 1,
+   "Brewmaster|Invoke Niuzao, the Black Ox [cooldown]": 1,
+   "Arms|Die by the Sword [cooldown]": 1,
+   "Outlaw|Keep It Rolling [cooldown]": 1,
+   "Outlaw|Blade Rush [cooldown]": 2,
+   "Outlaw|Blind [cooldown]": 1,
+   "Outlaw|Killing Spree [cooldown]": 2,
+   "Outlaw|Preparation [cooldown]": 1,
+   "Outlaw|Adrenaline Rush [cooldown]": 1,
+   "Outlaw|Cloak of Shadows [cooldown]": 1,
+   "Outlaw|Evasion [cooldown]": 1,
+   "Brewmaster|Concentrated Silvermoon Health Potion [consumable]": 1
+  },
+  "pack_units": 11,
+  "alive_per_s": [
+   6,
+   6,
+   7,
+   7,
+   7,
+   7,
+   7,
+   7,
+   8,
+   8,
+   8,
+   8,
+   9,
+   9,
+   9,
+   9,
+   9,
+   9,
+   9,
+   9,
+   9,
+   10,
+   10,
+   10,
+   10,
+   10,
+   10,
+   10,
+   11,
+   11,
+   11,
+   11,
+   11
+  ],
+  "deaths_in_window": 0,
+  "party_dps": 1446708.71875,
+  "unit_ttd": {
+   "Thornclaw Gatherer 0028": [
+    -11.256,
+    null
+   ],
+   "Thornclaw Gatherer 0041": [
+    -6.925,
+    null
+   ],
+   "Thornclaw Gatherer 003E": [
+    -6.423,
+    135.284
+   ],
+   "Spirit of Hunger 003D": [
+    -4.588,
+    null
+   ],
+   "Keen-Eyed Striker 003C": [
+    -3.923,
+    null
+   ],
+   "Earthwhisper Tender 0047": [
+    -3.003,
+    129.639
+   ],
+   "Earthwhisper Tender 0044": [
+    -1.488,
+    136.157
+   ],
+   "Thornclaw Gatherer 003F": [
+    4.002,
+    null
+   ],
+   "Thornclaw Gatherer 009E": [
+    8.973,
+    null
+   ],
+   "Thornclaw Gatherer 0032": [
+    17.565,
+    null
+   ],
+   "Starvation Effigy 014E": [
+    24.933,
+    null
+   ]
+  },
+  "enemy_casts": {
+   "245855|Starvation Effigy|enemy_cast_begin": 2,
+   "241814|Earth Bolt|enemy_cast": 4,
+   "241814|Healing Breeze|enemy_cast_begin": 2,
+   "245855|Starvation Effigy|enemy_cast": 2,
+   "245855|Feast of Misery|enemy_cast_begin": 2,
+   "245567|Insatiable Hunger|enemy_cast_begin": 6,
+   "241814|Earth Bolt|enemy_cast_begin": 9,
+   "245855|Feast of Misery|enemy_cast": 2,
+   "245567|Insatiable Hunger|enemy_cast": 4
+  },
+  "interrupts": {
+   "Healing Breeze|interrupted": 2,
+   "Earth Bolt|interrupted": 3,
+   "Melee|not-casting": 2
+  },
+  "party_taken": {
+   "Restoration": 28939.625,
+   "Feral": 21028.625,
+   "Arms": 78237.9375,
+   "Outlaw": 36676.46875
+  },
+  "party_taken_top": {
+   "Restoration": {
+    "Rotten Ground (Thornclaw Gatherer)": 13556.71875,
+    "Rotten Supplies (Thornclaw Gatherer)": 8844.75,
+    "Feast of Misery (Spirit of Hunger)": 6538.15625
+   },
+   "Feral": {
+    "Rotten Supplies (Thornclaw Gatherer)": 13679.3125,
+    "Feast of Misery (Spirit of Hunger)": 7349.3125
+   },
+   "Arms": {
+    "Earth Bolt (Earthwhisper Tender)": 25388.625,
+    "Melee (Thornclaw Gatherer)": 18712.15625,
+    "Rotten Supplies (Thornclaw Gatherer)": 17304.90625,
+    "Rotten Ground (Thornclaw Gatherer)": 16832.25
+   },
+   "Outlaw": {
+    "Rotten Ground (Thornclaw Gatherer)": 31058.6875,
+    "Feast of Misery (Spirit of Hunger)": 5617.78125
+   }
+  },
+  "deaths": [],
+  "healer_hps": 166614.375,
+  "healer_mana_first_last": [
+   283920,
+   244989
+  ]
+ }
+]

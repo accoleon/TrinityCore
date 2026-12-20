@@ -1,0 +1,9 @@
+reference 28-60 s: staggered in 1207k/s, ticks 208k/s (64 ticks), pool from tick x20: start 453k end 3198k, max 7516k; cleared (in - ticks - pool change) 913k/s
+  tick amounts per 4 s: [43, 73, 81, 66, 103, 187, 143, 376]
+  reference landed melee with Shuffle=True: 66 hits, staggered share 0.70
+  reference Brewmaster stagger-clearing casts: Counter({'Purifying Brew': 9, 'Blackout Kick': 6, 'Celestial Infusion': 3, 'Black Ox Brew': 1})
+
+ours (239 alive s): staggered in 758k/s, ticks 116k/s, cleared 441k/s by spell Purifying Brew 328k, Unknown Ability 113k
+  pool before a clear: median 2274k, max 7221k
+  ours landed melee with Shuffle=True: 285 hits, staggered share 0.74
+  ours landed melee with Shuffle=False: 32 hits, staggered share 0.49

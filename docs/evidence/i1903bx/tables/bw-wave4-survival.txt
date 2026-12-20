@@ -1,0 +1,97 @@
+# ours: 6 parties; window stand-3..stand+29 s, cut at the tank's death
+party | alive s | tank dies after stand | min hp per 5 s | incoming k/s | avoided | absorbed | taken | stagger tick | heal in | party dps | units | deaths in window
+6:ad | 11.7 | 8.738 | [15, 27, 0, None, None, None, None] | 2306 | 1124 | 807 | 408 | 98 | 374 | 0.73M | 19 | 2
+6:ag | 32.0 | None | [36, 33, 33, 15, 17, 18, 27] | 4324 | 2559 | 1272 | 524 | 150 | 527 | 2.33M | 18 | 0
+6:ah | 32.0 | None | [36, 88, 74, 37, 72, 62, 62] | 2787 | 1923 | 607 | 274 | 75 | 300 | 1.77M | 11 | 0
+6:ai | 32.0 | None | [23, 88, 37, 16, 57, 57, 81] | 2424 | 1380 | 786 | 312 | 114 | 340 | 2.23M | 10 | 0
+6:aj | 32.0 | None | [4, 34, 33, 49, 57, 47, 54] | 3081 | 1897 | 850 | 379 | 126 | 408 | 1.91M | 14 | 0
+6:ak | 20.2 | 17.184 | [63, 62, 28, 21, 0, None, None] | 2913 | 1786 | 757 | 372 | 72 | 313 | 2.59M | 18 | 0
+
+## 1. pooled tank damage taken per alive second (160 s)
+stagger_tick 109k | taken 375k | incoming 3061k | absorbed 858k | damage_mult_cut 76k | avoided 1861k
+counts: {'hits': 294, 'dodge_n': 357, 'miss_n': 50, 'parry_n': 18}
+absorbed by spell k/s: {'Stagger': 833, 'Celestial Infusion': 21, 'Elixir of Determination': 15, "Yu'lon's Grace": 4, 'Soulcoil Barrier': 3, 'Condensation': 1}
+purified k/s 451, Purifying Brew clears 44 over 160 s
+median armor share of a landed normal swing 0.285, versatility DR 9.1%, armor 1622.0, max hp 1466564.0
+source | ability | n (avoided) | incoming k/s | avoided | absorbed | taken k/s | per landed
+Thornclaw Gatherer | Melee | 138 (195) | 1436 | 841 | 438 | 118 | 689k
+Territorial Matriarch | Melee | 25 (33) | 419 | 242 | 126 | 40 | 1131k
+Earthwhisper Tender | Melee | 27 (56) | 367 | 248 | 89 | 21 | 702k
+Keen-Eyed Striker | Melee | 31 (52) | 352 | 221 | 94 | 28 | 678k
+Curious Yearling | Melee | 26 (63) | 220 | 161 | 42 | 12 | 360k
+Spirit of Hunger | Melee | 5 (14) | 140 | 103 | 25 | 10 | 1165k
+Stagger (self) | Stagger | 301 (0) | 0 | 0 | 0 | 109 | 0k
+Spirit of Hunger | Feast of Misery | 23 (1) | 39 | 2 | 17 | 20 | 260k
+Thornclaw Gatherer | Rotten Ground | 1 (10) | 40 | 37 | 2 | 0 | 472k
+Earthwhisper Tender | Earth Bolt | 5 (1) | 28 | 5 | 13 | 9 | 762k
+Thornclaw Gatherer | Rotten Supplies | 13 (0) | 20 | 0 | 12 | 7 | 248k
+melee: creature | swings per alive s | avoided % | after-armor per landed | pre-armor per landed
+  Thornclaw Gatherer | 2.08 | 59 | 689k | 966k
+  Curious Yearling | 0.56 | 71 | 360k | 502k
+  Keen-Eyed Striker | 0.52 | 63 | 678k | 941k
+  Earthwhisper Tender | 0.52 | 67 | 702k | 979k
+  Territorial Matriarch | 0.36 | 57 | 1131k | 1573k
+  Spirit of Hunger | 0.12 | 74 | 1165k | 1547k
+
+## 2. pooled healing received k/s: 382
+  Gai Plin's Imperial Brew (Brewmaster) | 83.8k/s
+  Vital Flame (Brewmaster) | 59.2k/s
+  Celestial Fortune (Brewmaster) | 44.9k/s
+  Healing Wave (Restoration) | 37.9k/s
+  Gift of the Ox (Brewmaster) | 26.0k/s
+  Chain Heal (Restoration) | 23.3k/s
+  Leech (Brewmaster) | 22.1k/s
+  Riptide (Restoration) | 19.0k/s
+  Refreshing Drink (Brewmaster) | 9.7k/s
+  Healing Stream Totem (Restoration's Healing Stream Totem) | 7.8k/s
+  Concentrated Silvermoon Health Potion (Brewmaster) | 6.8k/s
+  Stormstream Totem (Restoration's Stormstream Totem) | 6.4k/s
+  Ancestral Awakening (Restoration) | 5.2k/s
+  Earth Shield (Restoration) | 4.9k/s
+  Unleash Life (Restoration) | 4.5k/s
+  Stormswell (Restoration) | 3.7k/s
+  Healing Rain (Restoration's Surging Totem) | 3.0k/s
+  Healing Rain (Restoration) | 2.6k/s
+  Earthliving Weapon (Restoration) | 2.2k/s
+  Rune of Unleashed Fire (Restoration) | 1.8k/s
+
+## 3. pooled uptime % (tracked auras)
+  Brewmaster: spell 450508 87, Shuffle 80, Potential Energy 74, Bloodlust 73, Celestial Infusion 32, Aspect of Harmony 24, Blackout Combo 15
+  Restoration: Bloodlust 68, Unleash Life 38, Tidal Waves 18
+  Feral: Incarnation: Avatar of Ashamane 87, Bloodlust 72, Frantic Momentum 72, Unseen Predator's Craving 57, Tiger's Fury 52, Apex Predator's Craving 38, Sudden Ambush 21, Clearcasting 5
+  Arms: Sweeping Strikes 45, Sudden Death 39, Avatar 39, Bloodlust 31, Executioner 30, Executioner's Precision 29, Imminent Demise 25, Master of Warfare 22, Winding Up 17, Collateral Damage 13, Violent Euphoria 13, Bladestorm 13
+  Outlaw: Roll the Bones 76, Blade Flurry 71, Adrenaline Rush 63, Bloodlust 60, Between the Eyes 55, Double Trouble 47, Slice and Dice 41, Triple Threat 25, Opportunity 18, Jackpot 3
+
+casts in window per party (sum / 6):
+  Brewmaster: Purifying Brew 7.2, Keg Smash 4.5, Breath of Fire 4.2, Blackout Kick 4.0, Tiger Palm 3.2, Spinning Crane Kick 2.2, Expel Harm 1.8, Spear Hand Strike 1.7, Celestial Infusion 1.5, Chi Burst 1.2, Invoke Niuzao, the Black Ox 1.0, Invoke Niuzao, the Black Ox [cooldown] 1.0, Provoke 1.0, Black Ox Brew 0.8, Black Ox Brew [cooldown] 0.8, Paralysis 0.7, Concentrated Silvermoon Health Potion [consumable] 0.3
+  Restoration: Riptide 5.0, Healing Wave 4.5, Chain Heal 3.5, Healing Stream Totem 2.0, Purify Spirit 1.3, Unleash Life 1.3, Astral Shift 1.0, Stormstream Totem 1.0, Astral Shift [cooldown] 1.0, Nature's Swiftness 0.8, Surging Totem 0.8, Wind Shear 0.8, Nature's Swiftness [cooldown] 0.7, Spirit Link Totem 0.3, Totemic Projection 0.3, Flame Shock 0.2
+  Feral: Primal Wrath 7.3, Swipe 7.2, Rake 2.5, Ravage 1.5, Cat Form 1.3, Remove Corruption 1.3, Skull Bash 1.3, Tiger's Fury 1.0, Incarnation: Avatar of Ashamane 1.0, Incarnation: Avatar of Ashamane [cooldown] 1.0, Ferocious Bite 1.0, Frantic Frenzy 0.7, Barkskin 0.3, Barkskin [cooldown] 0.3, Shred 0.2, Rip 0.2, Incapacitating Roar 0.2
+  Arms: Cleave 3.8, Execute 2.2, Overpower 1.2, Colossus Smash 1.0, Avatar 0.8, Avatar [cooldown] 0.8, Sweeping Strikes 0.7, Bladestorm 0.7, Bladestorm [cooldown] 0.7, Pummel 0.5, Charge 0.5, Heroic Throw 0.3, Die by the Sword 0.3, Die by the Sword [cooldown] 0.3, Storm Bolt 0.2, Mortal Strike 0.2, Heroic Strike 0.2
+  Outlaw: Between the Eyes 2.3, Blade Flurry 1.8, Adrenaline Rush 1.5, Adrenaline Rush [cooldown] 1.5, Blade Rush 1.5, Blade Rush [cooldown] 1.5, Sinister Strike 1.3, Killing Spree 1.3, Killing Spree [cooldown] 1.3, Instant Poison 1.0, Atrophic Poison 1.0, Pistol Shot 1.0, Dispatch 0.8, Kick 0.7, Blind 0.7, Preparation 0.7, Roll the Bones 0.7, Blind [cooldown] 0.7, Preparation [cooldown] 0.7, Evasion 0.3, Evasion [cooldown] 0.3, Keep It Rolling 0.3, Keep It Rolling [cooldown] 0.3, Cloak of Shadows 0.2, Cloak of Shadows [cooldown] 0.2, Tricks of the Trade 0.2
+
+## 4. pack
+  units in window median 16.0, deaths in window median 0.0, party dps median 2.07M (pooled 2.03M)
+  6:ad alive per s: 11 12 12 13 14 14 14 14 14 16 17 17
+  6:ag alive per s: 15 15 15 15 17 17 17 17 17 17 17 17 17 17 17 17 17 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18
+  6:ah alive per s: 7 7 7 7 7 7 7 7 8 8 8 8 10 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11
+
+## 5. enemy casts per party (entry|spell|type: sum/parties)
+  241814|Earth Bolt|enemy_cast: 2.5
+  241814|Earth Bolt|enemy_cast_begin: 8.0
+  241814|Healing Breeze|enemy_cast: 0.8
+  241814|Healing Breeze|enemy_cast_begin: 2.0
+  245567|Insatiable Hunger|enemy_cast: 3.2
+  245567|Insatiable Hunger|enemy_cast_begin: 3.5
+  245855|Feast of Misery|enemy_cast: 0.7
+  245855|Feast of Misery|enemy_cast_begin: 0.5
+  245855|Starvation Effigy|enemy_cast: 0.3
+  245855|Starvation Effigy|enemy_cast_begin: 0.3
+  interrupts: {'Earth Bolt|interrupted': 4.2, 'Healing Breeze|interrupted': 0.8, 'Melee|not-casting': 2.2}
+
+## 7. party damage taken per alive second (after armor), and deaths
+  Arms: 64k/s; Melee (Thornclaw Gatherer) 21k, Rotten Ground (Thornclaw Gatherer) 16k, Melee (Territorial Matriarch) 13k, Rotten Supplies (Thornclaw Gatherer) 8k
+  Restoration: 63k/s; Razor Dive (Keen-Eyed Striker) 23k, Feast of Misery (Spirit of Hunger) 14k, Rotten Ground (Thornclaw Gatherer) 13k, Rotten Supplies (Thornclaw Gatherer) 8k
+  Feral: 66k/s; Rotten Supplies (Thornclaw Gatherer) 22k, Razor Dive (Keen-Eyed Striker) 17k, Earth Bolt (Earthwhisper Tender) 16k, Feast of Misery (Spirit of Hunger) 11k
+  Outlaw: 66k/s; Rotten Ground (Thornclaw Gatherer) 33k, Rotten Supplies (Thornclaw Gatherer) 13k, Razor Dive (Keen-Eyed Striker) 8k, Feast of Misery (Spirit of Hunger) 7k
+  healer hps pooled 224 k; mana first/last [(283920, 283920), (283920, 238834), (283920, 230358), (283920, 223201), (282226, 173950), (283920, 252992)]
+  deaths: [('6:ad', [('Brewmaster', 8.7), ('Restoration', 11.4), ('Feral', 10.2), ('Arms', 9.4), ('Outlaw', 11.6)]), ('6:ag', [('Restoration', 21.4), ('Feral', 28.5), ('Arms', -2.2), ('Outlaw', 26.9)]), ('6:ah', [('Arms', 4.7), ('Outlaw', 16.8)]), ('6:ai', []), ('6:aj', [('Arms', 12.4), ('Outlaw', 23.4)]), ('6:ak', [('Brewmaster', 17.2), ('Restoration', 23.2), ('Feral', 17.7), ('Arms', 18.3), ('Outlaw', 27.3)])]

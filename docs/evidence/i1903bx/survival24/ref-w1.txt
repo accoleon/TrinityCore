@@ -1,0 +1,108 @@
+# reference window 28-60 s fight time (32 s); pages cover: damage taken True, healing True
+
+## 1. tank damage taken per second
+stagger_tick 161k | taken 421k | avoided 4789k | raw 7490k | absorbed 1303k | mitigated 1138k | hits 71 | avoided: {'dodge_n': 103, 'parry_n': 9, 'miss_n': 7}
+absorbed by spell (k/s): {'Stagger': 1207, 'Celestial Infusion': 80, 'Elixir of Determination': 40, 'Soulcoil Barrier': 17, "Yu'lon's Grace": 5, 'Condensation': 2}
+source | ability | n (avoided) | raw k/s | avoided | absorbed | other mitigated | taken k/s | raw per landed hit
+Thornclaw Gatherer | Melee | 32 (49) | 2608 | 1578 | 493 | 443 | 94 | 1031k
+Territorial Matriarch | Melee | 7 (18) | 2487 | 1790 | 337 | 287 | 72 | 3183k
+Keen-Eyed Striker | Melee | 13 (20) | 1074 | 651 | 205 | 177 | 40 | 1042k
+Spirit of Hunger | Melee | 6 (4) | 541 | 216 | 156 | 142 | 27 | 1731k
+Curious Yearling | Melee | 5 (22) | 443 | 361 | 39 | 36 | 7 | 525k
+Earthwhisper Tender | Melee | 3 (6) | 288 | 192 | 46 | 41 | 9 | 1024k
+Stagger (self) | Stagger | 64 (0) | 0 | 0 | 0 | 0 | 161 | 0k
+Spirit of Hunger | Feast of Misery | 5 (0) | 48 | 0 | 26 | 11 | 11 | 309k
+melee swings: creature | swings | avoided | raw per landed | after armor per landed
+  Thornclaw Gatherer | 81 | 49 | 1031k | 587k
+  Keen-Eyed Striker | 33 | 20 | 1042k | 605k
+  Curious Yearling | 27 | 22 | 525k | 292k
+  Territorial Matriarch | 25 | 18 | 3183k | 1871k
+  Spirit of Hunger | 10 | 4 | 1731k | 976k
+  Earthwhisper Tender | 9 | 6 | 1024k | 584k
+tank min health % per 5 s: 55 59 87 69 48 24 13 | max health 1331940
+
+## 2. tank healing received: 398k/s effective (+ absorbs 1350k/s, of which Stagger 1207k/s)
+  Celestial Fortune (Brewmaster) | 604 | 71.5k/s | overheal 84.4k/s
+  Vital Flame (Brewmaster) | 1025 | 71.2k/s | overheal 64.5k/s
+  Gai Plin's Imperial Brew (Brewmaster) | 9 | 52.2k/s | overheal 120.8k/s
+  Leech (Brewmaster) | 20 | 44.6k/s | overheal 17.0k/s
+  Gift of the Ox (Brewmaster) | 39 | 37.2k/s | overheal 24.6k/s
+  Refreshing Drink (Brewmaster) | 20 | 25.8k/s | overheal 0.5k/s
+  Concentrated Silvermoon Health Potion (Brewmaster) | 1 | 19.2k/s | overheal 0.0k/s
+  Chain Heal (Restoration) | 6 | 13.3k/s | overheal 0.9k/s
+  Healing Stream Totem (Restoration's Healing Stream Totem) | 14 | 10.3k/s | overheal 0.2k/s
+  Riptide (Restoration) | 18 | 9.5k/s | overheal 8.9k/s
+  Stormstream Totem (Restoration's Stormstream Totem) | 15 | 8.6k/s | overheal 1.4k/s
+  Earth Shield (Restoration) | 10 | 8.5k/s | overheal 0.5k/s
+  Healing Rain (Restoration) | 24 | 4.8k/s | overheal 4.5k/s
+  Healing Tide (Restoration's Healing Tide Totem) | 1 | 4.2k/s | overheal 0.0k/s
+  Stormswell (Restoration's Stormstream Totem) | 1 | 3.2k/s | overheal 0.0k/s
+  Tidewaters (Restoration) | 4 | 3.2k/s | overheal 5.8k/s
+  Harmonic Surge (Brewmaster) | 6 | 2.5k/s | overheal 1.2k/s
+  Ancestral Awakening (Restoration) | 1 | 2.2k/s | overheal 0.0k/s
+  Earthliving Weapon (Restoration) | 13 | 1.8k/s | overheal 1.4k/s
+  Chain Heal (Restoration's Stormstream Totem) | 3 | 1.5k/s | overheal 0.0k/s
+  Chain Heal (Restoration's Surging Totem) | 2 | 1.4k/s | overheal 0.0k/s
+  Rune of Self-Mending (Brewmaster) | 2 | 0.6k/s | overheal 0.0k/s
+  Rune of Unleashed Fire (Restoration) | 1 | 0.4k/s | overheal 0.0k/s
+  Rune of Lingering (Restoration) | 1 | 0.0k/s | overheal 0.0k/s
+  Chi Burst (Brewmaster) | 1 | 0.0k/s | overheal 6.1k/s
+
+## 3. buff uptime % (tank, then party)
+  Brewmaster: Devastating Power 100, Vivacious Vivification 100, Shuffle 100, Training of Niuzao 100, Riptide 100, Pretense of Instability 93, Warding Incense 91, Counterstrike 88, Elemental Resistance 87, Yu'lon's Grace 86, Light's Potential 83, Bloodlust 80, Invoke Niuzao, the Black Ox 78, Balanced Stratagem 78, Potential Energy 76, Ancestral Vigor 75, Rune of the Versatile Warrior 74, Refreshing Drink 63, Voracious Heart of Ula'tek 63, Arcanoweave Insight 63, Prismatic Bauble 60, Aspect of Harmony 57, Elevated Stagger 56, Earthliving Weapon 55, Venomcursed Ascendance 51, Devoured Strength 50, Celestial Infusion 49, Empty Barrel 45, Venomcursed Mastery 43, Elusive Brawler 42, Hot Potato 41, Blackout Combo 31, Balanced Stratagem 23, Wind Rush 22, Aspect of Harmony 19, Tiger's Lust 16, Aspect of Harmony 15, Lighter Than Air 6, Elixir of Determination 6, Rune of Lingering 6, Mantra of Purity 6, Soulcoil Barrier 5, Aspect of Harmony 4, Stoneform 2, Refreshing Drink 2
+  Feral: Warding Incense 91, Devastating Power 86, Venomcursed Haste 85, Bloodlust 80, Ancestral Vigor 75, Incarnation: Avatar of Ashamane 75, Overflowing Power 75, Potion of Recklessness 75, Predatory Swiftness 74, Frantic Momentum 74, Elemental Resistance 72, Akil'zon's Rite 71, Rune of Critical Power 70, Rune of Lingering 67, Unseen Predator's Craving 66, Voracious Heart of Ula'tek 63, Arcanoweave Insight 63, Killing Strikes 61, Devoured Strength 60, Clearcasting 59, Riptide 56, Soulcoil Barrier 53, Tiger's Fury 47, Overflowing Power 44, Earthliving Weapon 42, Barkskin 38, Venomcursed Ascendance 37, Sudden Ambush 34, Condensation 29, Savage Fury 25, Apex Predator's Craving 24, Stalking Predator 23, Incarnation: Avatar of Ashamane 22, Ravage 21, Matted Fur 18, Tiger Dash 16, Survival Instincts 13, Tiger's Tenacity 11, Frantic Frenzy 5, Prowl 1
+  Restoration: Warding Incense 91, Ancestral Vigor 87, Elemental Resistance 82, Devastating Power 81, Bloodlust 80, Rune of Critical Power 73, Rune of Lingering 68, Tidal Waves 67, Amplification Core 67, Healing Rain 67, Coalescing Water 64, Soul Fang Alacrity 64, Riptide 61, Spiritwalker's Grace 47, Earthliving Weapon 44, Astral Shift 38, Condensation 36, Venomcursed Mastery 35, Arcanoweave Insight 28, Refreshing Drink 25, Whirling Earth 20, Liquid Luster 15, Lustrous Gleam 15, Whirling Air 12, Whirling Water 12, Halazzi's Rite 9, Wind Barrier 8, Nature's Swiftness 7, Soulcoiler Ritual Vessel 6, Soulcoil Barrier 4, Stormstream Totem 3, Unleash Life 3, Ghost Wolf 2, Spirit Wolf 2, Refreshing Drink 2
+  Arms: Sweeping Strikes 100, Devastating Power 100, Warding Incense 91, Rune of Burning Haste 90, Wild Strikes 89, Executioner 89, Ancestral Vigor 87, Battle Stance 82, Arcanoweave Insight 82, Venomcursed Ascendance 81, Bloodlust 80, Liquid Luster 80, Lustrous Gleam 80, Collateral Damage 78, Elemental Resistance 68, Avatar 63, Executioner's Precision 58, Imminent Demise 56, Heroic Might 54, Master of Warfare 54, Violent Euphoria 50, Winding Up 47, War Machine 45, Sudden Death 45, Earthliving Weapon 37, Master of Warfare 34, Opportunist 34, Condensation 32, Colossus Smash 31, Wind Rush 26, Second Wind 26, Die by the Sword 25, Refreshing Drink 25, Tactician 24, Bladestorm 20, Defensive Stance 18, Jan'alai's Rite 18, Spell Reflection 16, Spell Reflection 16, Refreshing Drink 15, Relentless Pursuit 9, Soulcoil Barrier 9, Venomcursed Critical Strike 3
+  Outlaw: Devastating Power 100, Rune of the Versatile Warrior 100, Flawless Form 100, Acrobatic Strikes 100, Blade Flurry 99, Jackpot 96, Roll the Bones 96, Warding Incense 91, Between the Eyes 90, Loaded Dice 89, Ancestral Vigor 87, Liquid Luster 85, Lustrous Gleam 85, Adrenaline Rush 85, Bloodlust 80, Palmed Bullets 75, Venomcursed Haste 75, Smokescreen 75, Earthliving Weapon 70, Sprint 64, Blade Rush 63, Elemental Resistance 56, Escalating Blade 54, Venomcursed Ascendance 53, Refreshing Drink 46, Condensation 39, Refreshing Drink 31, Riptide 25, Arcanoweave Insight 25, Wind Rush 23, Feint 17, Opportunity 14, Killing Spree 13, Soulcoil Barrier 10
+
+friendly casts in window:
+  Brewmaster: Gift of the Ox 41, Purifying Brew 9, Breath of Fire 7, Keg Smash 7, Blackout Kick 6, Tiger Palm 6, Celestial Infusion 3, Provoke 1, Spinning Crane Kick 1, Voracious Heart of Ula'tek 1, Invoke Niuzao, the Black Ox 1, Light's Potential 1, Spear Hand Strike 1, Harpoon 1, Chi Burst 1, Black Ox Brew 1, Concentrated Silvermoon Health Potion 1
+  Feral: Ferocious Bite 9, Swipe 6, Rake 5, Ravage 4, Skull Bash 4, Primal Wrath 3, Burn Incense 1, Tiger Dash 1, Incarnation: Avatar of Ashamane 1, Tiger's Fury 1, Voracious Heart of Ula'tek 1, Potion of Recklessness 1, Frantic Frenzy 1, Barkskin 1, Prowl 1, Survival Instincts 1
+  Restoration: Chain Heal 8, Healing Wave 6, Riptide 5, Healing Stream Totem 2, Wind Rush Totem 1, Nature's Swiftness 1, Astral Shift 1, Stormstream Totem 1, Bloodlust 1, Soulcoiler Ritual Vessel 1, Surging Totem 1, Unleash Life 1, Spiritwalker's Grace 1, Purify Spirit 1, Liquid Luster 1, Totemic Projection 1, Blood Fury 1, Healing Tide Totem 1
+  Arms: Cleave 10, Execute 10, Mortal Strike 9, Overpower 6, Charge 2, Bladestorm 2, Pummel 2, Battle Stance 1, Liquid Luster 1, Colossus Smash 1, Avatar 1, Spell Reflection 1, Die by the Sword 1, Sweeping Strikes 1
+  Outlaw: Blade Flurry 12, Between the Eyes 11, Blade Rush 4, Sinister Strike 3, Pistol Shot 3, Kick 2, Adrenaline Rush 2, Killing Spree 2, Coup de Grace 2, Sprint 2, Dispatch 2, Roll the Bones 1, Keep It Rolling 1, Liquid Luster 1, Preparation 1, Shiv 1
+
+## 4. enemy units in the window: 19
+  Thornclaw Gatherer #2: first hit 20.8, death 92.999, time to death 72.185
+  Thornclaw Gatherer #6: first hit 20.9, death 102.448, time to death 81.581
+  Thornclaw Gatherer #1: first hit 21.4, death 104.219, time to death 82.805
+  Thornclaw Gatherer #3: first hit 21.4, death 101.798, time to death 80.384
+  Thornclaw Gatherer #5: first hit 23.8, death 104.32, time to death 80.555
+  Territorial Matriarch #1: first hit 25.8, death 119.824, time to death 94.068
+  Curious Yearling #1: first hit 25.8, death 46.449, time to death 20.661
+  Curious Yearling #2: first hit 25.8, death 45.622, time to death 19.834
+  Territorial Matriarch #3: first hit 27.0, death 148.983, time to death 122.03
+  Keen-Eyed Striker #2: first hit 27.0, death 106.486, time to death 79.533
+  Curious Yearling #3: first hit 27.0, death 51.553, time to death 24.6
+  Keen-Eyed Striker #3: first hit 27.0, death 109.502, time to death 82.549
+  Curious Yearling #4: first hit 27.0, death 54.482, time to death 27.529
+  Thornclaw Gatherer #4: first hit 27.0, death 101.96, time to death 74.924
+  Spirit of Hunger #2: first hit 28.1, death 62.151, time to death 34.005
+  Earthwhisper Tender #2: first hit 28.3, death 94.563, time to death 66.264
+  Keen-Eyed Striker #1: first hit 29.1, death 112.216, time to death 83.067
+  Starvation Effigy #1: first hit 35.7, death 48.435, time to death 12.771
+  Starvation Effigy #2: first hit 60.0, death -, time to death -
+  alive per second: 14 16 17 17 17 17 17 17 18 18 18 18 18 18 18 18 18 18 17 16 16 15 15 15 14 14 14 13 13 13 13 13 14
+  party damage into enemies: 6.64M/s
+
+## 5. enemy casts (begincast/cast):
+  Curious Yearling | Mother's Wrath | cast 4
+  Earthwhisper Tender | Earth Bolt | begincast 4
+  Earthwhisper Tender | Healing Breeze | begincast 1
+  Keen-Eyed Striker | Razor Dive | cast 5
+  Spirit of Hunger | Feast of Misery | begincast 1
+  Spirit of Hunger | Feast of Misery | cast 1
+  Spirit of Hunger | Starvation Effigy | begincast 2
+  Spirit of Hunger | Starvation Effigy | cast 2
+  Starvation Effigy | Insatiable Hunger | begincast 2
+  Starvation Effigy | Insatiable Hunger | cast 1
+  Thornclaw Gatherer | Rotten Ground | cast 15
+  interrupts: [(29.7, 'Outlaw', 'Earth Bolt'), (37.4, 'Arms', 'Healing Breeze'), (44.4, 'Feral', 'Earth Bolt'), (51.6, 'Outlaw', 'Earth Bolt'), (59.3, 'Arms', 'Earth Bolt')]
+
+## 7. party damage taken per second (amount + absorbed), top abilities
+  Outlaw: 59k/s; Feast of Misery (Spirit of Hunger) 35k, Rotten Supplies (Thornclaw Gatherer) 13k, Razor Dive (Keen-Eyed Striker) 11k
+  Arms: 116k/s; Razor Dive (Keen-Eyed Striker) 65k, Feast of Misery (Spirit of Hunger) 28k, Rotten Supplies (Thornclaw Gatherer) 22k
+  Restoration: 263k/s; Razor Dive (Keen-Eyed Striker) 202k, Rotten Supplies (Thornclaw Gatherer) 38k, Feast of Misery (Spirit of Hunger) 23k
+  Feral: 55k/s; Feast of Misery (Spirit of Hunger) 23k, Rotten Supplies (Thornclaw Gatherer) 16k, Rotten Ground (Thornclaw Gatherer) 16k
+  healer effective healing 280k/s
+  healer mana: first 100% at 29 s, last 82% at 60 s
