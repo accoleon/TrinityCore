@@ -7,14 +7,14 @@
 -- Predatory Swiftness 16974 grants 69369 on finishers; Aessina's Renewal 474678 heals on a hit over its health share; Fount of
 -- Strength 441675 raises maximum health during Frenzied Regeneration 22842; Wildshape Mastery 441678 acts on Bear Form 5487 and 441686;
 -- Heart of the Wild's Cat Form Feral Frenzy 1261868 strikes with 274838 at Heart of the Wild's multiplier; Ashamane's Guidance 391548
--- teaches its Incarnation 1244546 and Convoke the Spirits 391538 modifiers.
+-- teaches its Incarnation 1244546 and Convoke the Spirits 391538 modifiers; Pouncing Strikes 390772 empowers Shred 5221 from stealth.
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_dru_ferocious_bite_talents','spell_dru_unseen_attack',
     'spell_dru_unseen_slash_bleed','spell_dru_tigers_fury_stalking_predator','spell_dru_stalking_predator_consume','spell_dru_no_proc',
     'spell_dru_tigers_tenacity','spell_dru_tigers_tenacity_finisher','spell_dru_rip_and_tear','spell_dru_frantic_frenzy',
     'spell_dru_tooltip_bleed_copy','spell_dru_tear','spell_dru_double_clawed_rake','spell_dru_mark_of_the_wild_gift',
     'spell_dru_well_honed_instincts','spell_dru_predatory_swiftness','spell_dru_aessinas_renewal',
     'spell_dru_frenzied_regeneration_fount_of_strength','spell_dru_bear_form_wildshape_mastery','spell_dru_wildshape_mastery_bear',
-    'spell_dru_feral_frenzy_strike');
+    'spell_dru_feral_frenzy_strike','spell_dru_shred_pouncing_strikes');
 DELETE FROM `spell_script_names` WHERE `spell_id`=1261868 AND `ScriptName`='spell_dru_feral_frenzy';
 DELETE FROM `spell_script_names` WHERE `spell_id`=274838 AND `ScriptName`='spell_dru_tooltip_bleed_copy';
 INSERT INTO `spell_script_names` (`spell_id`,`ScriptName`) VALUES
@@ -47,7 +47,8 @@ INSERT INTO `spell_script_names` (`spell_id`,`ScriptName`) VALUES
 (441686,'spell_dru_wildshape_mastery_bear'),
 (274838,'spell_dru_feral_frenzy_strike'),
 (274838,'spell_dru_tooltip_bleed_copy'),
-(1261868,'spell_dru_feral_frenzy');
+(1261868,'spell_dru_feral_frenzy'),
+(5221,'spell_dru_shred_pouncing_strikes');
 
 DELETE FROM `spell_learn_spell` WHERE `entry`=391548 AND `SpellID` IN (1244546,391538);
 INSERT INTO `spell_learn_spell` (`entry`,`SpellID`,`Active`) VALUES

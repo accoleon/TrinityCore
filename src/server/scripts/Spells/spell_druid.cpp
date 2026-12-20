@@ -7115,6 +7115,57 @@ class spell_dru_feral_frenzy_strike : public SpellScript
     }
 };
 
+// 5221 - Shred
+// Pouncing Strikes 390772: a Shred cast from stealth deals effect 2 percent more damage, has double the critical strike chance and
+// generates Improved Shred 343232's effect 0 more combo points
+class spell_dru_shred_pouncing_strikes : public SpellScript
+{
+    static constexpr uint32 PouncingStrikes = 390772;
+    static constexpr uint32 ImprovedShred = 343232;
+
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 }, { ImprovedShred, EFFECT_0 } });
+    }
+
+    bool Load() override
+    {
+        _stealthed = GetCaster()->HasStealthAura() && GetCaster()->HasAura(PouncingStrikes);
+        return true;
+    }
+
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (_stealthed)
+            AddPct(pctMod, GetEffectInfo(EFFECT_2).CalcValue(GetCaster()));
+    }
+
+    void CalcCritChance(Unit const* /*victim*/, float& critChance) const
+    {
+        if (_stealthed)
+            critChance *= 2.0f;
+    }
+
+    void HandleAfterHit() const
+    {
+        if (!_stealthed || GetHitUnit() != GetExplTargetUnit())
+            return;
+
+        Unit* caster = GetCaster();
+        SpellInfo const* improvedShred = sSpellMgr->AssertSpellInfo(ImprovedShred, DIFFICULTY_NONE);
+        caster->EnergizeBySpell(caster, GetSpellInfo(), int32(improvedShred->GetEffect(EFFECT_0).CalcValue(caster)), POWER_COMBO_POINTS);
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_dru_shred_pouncing_strikes::CalculateDamage);
+        OnCalcCritChance += SpellOnCalcCritChanceFn(spell_dru_shred_pouncing_strikes::CalcCritChance);
+        AfterHit += SpellHitFn(spell_dru_shred_pouncing_strikes::HandleAfterHit);
+    }
+
+    bool _stealthed = false;
+};
+
 void AddSC_druid_spell_scripts()
 {
     RegisterSpellScript(spell_dru_eclipse_activate);
@@ -7170,6 +7221,7 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_bear_form_wildshape_mastery);
     RegisterSpellScript(spell_dru_wildshape_mastery_bear);
     RegisterSpellScript(spell_dru_feral_frenzy_strike);
+    RegisterSpellScript(spell_dru_shred_pouncing_strikes);
     RegisterSpellScript(spell_dru_frantic_frenzy);
     RegisterSpellScript(spell_dru_tooltip_bleed_copy);
     RegisterSpellAndAuraScriptPair(spell_dru_feral_frenzy, spell_dru_feral_frenzy_aura);
