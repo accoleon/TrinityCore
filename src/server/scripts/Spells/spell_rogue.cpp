@@ -1783,9 +1783,9 @@ namespace RollTheBonesSets
 
 // 1214909 - Roll the Bones
 // "Roll the dice of fate, providing a combat enhancement of random power": the roll lands on one of four set auras with
-// 55/30/10/5 percent odds. Sleight of Hand raises a One of a Kind or Double Trouble result by one level at its EFFECT_0
-// chance; the Loaded Dice buff from Adrenaline Rush raises the result by one level and is consumed. A new roll replaces the
-// current set and keeps its remaining time on top of the new duration.
+// 56/28/12/4 percent odds, Sleight of Hand scaling the odds of the upper three by its EFFECT_0 percent; the Loaded Dice
+// buff from Adrenaline Rush raises the result by one level and is consumed. A new roll replaces the current set and keeps
+// its remaining time on top of the new duration.
 class spell_rog_roll_the_bones_sets : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -1806,12 +1806,22 @@ class spell_rog_roll_the_bones_sets : public SpellScript
             }
         }
 
-        int32 const roll = irand(1, 100);
-        uint32 level = roll <= 55 ? 1 : roll <= 85 ? 2 : roll <= 95 ? 3 : 4;
-        if (level < 3)
-            if (AuraEffect const* sleight = caster->GetAuraEffect(RollTheBonesSets::SleightOfHand, EFFECT_0))
-                if (roll_chance(sleight->GetAmountAsInt()))
-                    ++level;
+        // 56/28/12/4 percent for one to four (SimulationCraft's random_roll from mass log analysis); Sleight of Hand raises
+        // the odds of results 2-4 by its EFFECT_0 percent of their own value and lowers result 1 by the same total
+        std::array<float, 4> odds = { 56.0f, 28.0f, 12.0f, 4.0f };
+        if (AuraEffect const* sleight = caster->GetAuraEffect(RollTheBonesSets::SleightOfHand, EFFECT_0))
+        {
+            for (std::size_t i = 1; i < odds.size(); ++i)
+            {
+                float const shift = odds[i] * sleight->GetAmountAsInt() / 100.0f;
+                odds[i] += shift;
+                odds[0] -= shift;
+            }
+        }
+        float const roll = frand(0.0f, 100.0f);
+        uint32 level = 1;
+        for (float aggregate = odds[0]; level < odds.size() && roll >= aggregate; ++level)
+            aggregate += odds[level];
         if (caster->HasAura(RollTheBonesSets::LoadedDiceBuff))
         {
             ++level;

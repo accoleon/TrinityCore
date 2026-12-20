@@ -65,6 +65,11 @@ when knows(462854) and self_level >= 16 and ready(462854) and any(party_members,
 # than 5 raid members and a cluster of 5 or more stands in range, the totems move onto it (the reference player
 # YrXcwT3CxzbGtPQg#1 projects its first Surging Totem 1.7 s after the drop).
 when knows(108287) and ready(108287) and in_combat and group_members >= 10 and own_summon_allies(225409, 11) >= 0 and own_summon_allies(225409, 11) < 5 and ally_cluster_count(11, 40) >= 5 -> cast_at 108287 at ally_cluster(11, 40)
+# In a party (under 10 members) the Surging Totem stays where it was dropped while the tank moves the fight: when its 11 yd
+# rain holds no enemy in combat or fewer than two members, the totems move onto the tank, so the Healing Rain pulses keep
+# healing the melee stack and striking with Acid Rain (the reference Restoration Rq8vjW6TXLaMwYPA#1 casts Totemic
+# Projection 9 times beside its 8 Surging Totems in the 236 s Hoardmonger fight).
+when knows(108287) and ready(108287) and in_combat and group_members < 10 and group_tank and own_summon_enemies(225409, 9) >= 0 and (own_summon_enemies(225409, 9) == 0 or own_summon_allies(225409, 9) < 2) -> cast_at 108287 at group_tank
 # Nature's Swiftness 378081 ahead of the heal priority: the spell after the activation is its consumer (a Riptide or
 # Stormstream Totem in between would consume it, as every Nature spell its modifiers touch does).
 # Nature's Swiftness 378081 (the next healing or damaging Nature spell instant and free; its cooldown starts when that spell

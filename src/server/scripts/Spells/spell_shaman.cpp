@@ -1892,6 +1892,9 @@ class spell_sha_healing_rain : public AuraScript
             return;
         // A Surging Totem's rain pulses at the totem, so it follows the totem when Totemic Projection moves it.
         Position const pos = totem ? rain->GetPosition() : at->GetPosition();
+        if (totem)
+            TC_LOG_DEBUG("spells.shaman", "Healing Rain 73920: Surging Totem of {} pulses at ({:.1f}, {:.1f}), {} ms left",
+                rain->GetOwner() ? rain->GetOwner()->GetName() : std::string("?"), pos.GetPositionX(), pos.GetPositionY(), GetDuration());
         rain->CastSpell(pos, SPELL_SHAMAN_HEALING_RAIN_HEAL, RainPulseTriggerFlags);
         Unit* shaman = totem ? rain->GetOwner() : rain;
         if (!shaman)
@@ -2046,7 +2049,11 @@ class spell_sha_totemic_projection : public SpellScript
             if (!shaman->m_SummonSlot[slot].IsEmpty())
                 if (Creature* totem = ObjectAccessor::GetCreature(*shaman, shaman->m_SummonSlot[slot]))
                     if (totem->IsTotem() && totem->IsAlive())
+                    {
+                        TC_LOG_DEBUG("spells.shaman", "Totemic Projection 108287: {} moves totem {} {:.1f} yd to ({:.1f}, {:.1f})", shaman->GetName(),
+                            totem->GetEntry(), totem->GetExactDist2d(dest->GetPositionX(), dest->GetPositionY()), dest->GetPositionX(), dest->GetPositionY());
                         totem->NearTeleportTo(Position(dest->GetPositionX(), dest->GetPositionY(), dest->GetPositionZ(), totem->GetOrientation()));
+                    }
     }
 
     void Register() override
