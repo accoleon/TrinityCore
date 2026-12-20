@@ -1,0 +1,24 @@
+=== run 3 Party-0-000000000001 members ['Kukokarna', 'Tuflashora', 'Tretrarreisa', 'Saedragliaxa', 'Viadoka'] run 1837s, idle windows >= 8.0s: 3, total 227s
+     25-   60s ( 35s): Items.consumable.nonex3
+        Items.consumable.none Kukokarna: {"category":"drink","why":"empty"}
+    421-  529s (108s): Group.gate.usex429, Group.stuck.stuckx5, Guide.step.holdx5, Group.follow.stopx2
+        Group.gate.use Tuflashora: {"group":"Party-0-000000000001","instance_id":1,"result":"used","boss":241812,"use_type":"creature","use_entry":245638,"spawn":11000458,"x":4219.08984375,"y":-5
+        Group.stuck.stuck Viadoka: {"group":"Party-0-000000000001","instance_id":1,"result":"recorded","classification":"cohered_idle","detail":"idle","measurement":"5 member(s), spread 7 yd, tan
+        Guide.step.hold Tretrarreisa: {"step":7,"kind":"instance_still_held","map":2825,"lfg_state":"none","guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Midnight Intr
+    652-  736s ( 84s): Group.gate.usex333, Guide.step.holdx10, Group.stuck.stuckx4, Group.follow.stopx2
+        Group.gate.use Tuflashora: {"group":"Party-0-000000000001","instance_id":1,"result":"used","boss":241812,"use_type":"creature","use_entry":245698,"spawn":11000498,"x":4248.1298828125,"y":
+        Guide.step.hold Saedragliaxa: {"step":0,"kind":"instance_still_held","map":2825,"lfg_state":"none","guide":"RestedXP Midnight\\caa) Midnight Intro Route 3 (H)","steps":135}
+        Group.stuck.stuck Viadoka: {"group":"Party-0-000000000001","instance_id":1,"result":"recorded","classification":"cohered_idle","detail":"idle","measurement":"5 member(s), spread 11 yd, ta
+=== run 3 Party-0-000000000002 members ['Viadokb', 'Kukokarnb', 'Tuflashorb', 'Tretrarreisb', 'Saedragliaxb'] run 1795s, idle windows >= 8.0s: 4, total 199s
+     26-   60s ( 34s): Items.consumable.nonex3
+        Items.consumable.none Kukokarnb: {"category":"drink","why":"empty"}
+    106-  119s ( 13s): Items.repair.repairedx1
+        Items.repair.repaired Saedragliaxb: {"how":"instance","map":2825,"copper":0,"broken":false,"left_copper":0,"vendor":0}
+    491-  550s ( 59s): Group.gate.usex234, Guide.step.holdx5, Group.stuck.stuckx3, Group.follow.stopx2
+        Group.gate.use Tuflashorb: {"group":"Party-0-000000000002","instance_id":2,"result":"used","boss":241812,"use_type":"creature","use_entry":245638,"spawn":11000458,"x":4219.08984375,"y":-5
+        Guide.step.hold Viadokb: {"step":0,"kind":"instance_still_held","map":2825,"lfg_state":"none","guide":"Leveling Guides\\The Loremaster\\Loremaster of Cataclysm","steps":1}
+        Group.stuck.stuck Viadokb: {"group":"Party-0-000000000002","instance_id":2,"result":"recorded","classification":"cohered_idle","detail":"idle","measurement":"5 member(s), spread 10 yd, ta
+    679-  772s ( 93s): Group.gate.usex369, Guide.step.holdx5, Group.stuck.stuckx4, Group.follow.stopx1
+        Group.gate.use Tuflashorb: {"group":"Party-0-000000000002","instance_id":2,"result":"used","boss":241812,"use_type":"creature","use_entry":245698,"spawn":11000498,"x":4248.1298828125,"y":
+        Guide.step.hold Viadokb: {"step":0,"kind":"instance_still_held","map":2825,"lfg_state":"none","guide":"Leveling Guides\\The Loremaster\\Loremaster of Cataclysm","steps":1}
+        Group.stuck.stuck Viadokb: {"group":"Party-0-000000000002","instance_id":2,"result":"recorded","classification":"cohered_idle","detail":"idle","measurement":"5 member(s), spread 7 yd, tan

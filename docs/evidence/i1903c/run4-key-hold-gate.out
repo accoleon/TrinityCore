@@ -1,0 +1,54 @@
+4|1797730509339||Tuflashore|supplied|{"category":"drink","item":260261,"name":"Bloom Nectar","count":20,"had":0,"copper":0,"mana":10.286800384521484}
+4|1797730509340||Kukokarne|supplied|{"category":"drink","item":260261,"name":"Bloom Nectar","count":20,"had":0,"copper":0,"mana":14.664102554321289}
+4|1797730509372|Party-0-000000000003|Saedragliaxe|keystone|{"group":"Party-0-000000000003","instance_id":3,"result":"holder","holder":"Kukokarne","challenge_mode":586,"level":2,"font":246779,"font_guid":"GameObject-0-1-2825-0-246
+4|1797730509373|Party-0-000000000003|Viadoke|keystone|{"group":"Party-0-000000000003","instance_id":3,"result":"gathering","waiting":"Kukokarne cannot use the Font yet (6.4 yd)","seconds":0.001}
+4|1797730509511|Party-0-000000000003|Viadoke|keystone|{"group":"Party-0-000000000003","instance_id":3,"result":"drink","healers":"Kukokarne to drink (13% mana)"}
+4|1797730514383|Party-0-000000000003|Viadoke|keystone|{"group":"Party-0-000000000003","instance_id":3,"result":"gathering","waiting":"drinking: Kukokarne drinking (37% mana)","seconds":5.011}
+4|1797730519392|Party-0-000000000003|Viadoke|keystone|{"group":"Party-0-000000000003","instance_id":3,"result":"gathering","waiting":"drinking: Kukokarne drinking (71% mana)","seconds":10.019}
+4|1797730524393|Party-0-000000000003|Viadoke|keystone|{"group":"Party-0-000000000003","instance_id":3,"result":"gathering","waiting":"drinking: Kukokarne drinking (100% mana)","seconds":15.02}
+4|1797730524835|Party-0-000000000003|Viadoke|keystone|{"group":"Party-0-000000000003","instance_id":3,"result":"drunk","seconds":15.323}
+4|1797730524835|Party-0-000000000003|Viadoke|keystone|{"group":"Party-0-000000000003","instance_id":3,"result":"ready_check","leader":"Viadoke"}
+4|1797730524845|Party-0-000000000003|Viadoke|keystone|{"group":"Party-0-000000000003","instance_id":3,"result":"countdown","leader":"Viadoke","countdown_s":5,"ready":5}
+4|1797730525650||Tuflashorf|supplied|{"category":"drink","item":260261,"name":"Bloom Nectar","count":20,"had":0,"copper":0,"mana":10.270400047302246}
+4|1797730525651||Kukokarnf|supplied|{"category":"drink","item":260261,"name":"Bloom Nectar","count":20,"had":0,"copper":0,"mana":16.316484451293945}
+4|1797730525659|Party-0-000000000004|Saedragliaxf|keystone|{"group":"Party-0-000000000004","instance_id":4,"result":"holder","holder":"Kukokarnf","challenge_mode":586,"level":2,"font":246779,"font_guid":"GameObject-0-1-2825-0-246
+4|1797730525659|Party-0-000000000004|Viadokf|keystone|{"group":"Party-0-000000000004","instance_id":4,"result":"gathering","waiting":"Kukokarnf cannot use the Font yet (6.4 yd)","seconds":0.001}
+4|1797730525780|Party-0-000000000004|Viadokf|keystone|{"group":"Party-0-000000000004","instance_id":4,"result":"drink","healers":"Kukokarnf drinking (21% mana)"}
+4|1797730529854|Party-0-000000000003|Kukokarne|keystone|{"group":"Party-0-000000000003","instance_id":3,"result":"insert","bag":255,"slot":36,"keystone":"Item-1-0-00000000000E9402","font_guid":"GameObject-0-1-2825-0-246779-000
+4|1797730530664|Party-0-000000000004|Viadokf|keystone|{"group":"Party-0-000000000004","instance_id":4,"result":"gathering","waiting":"drinking: Kukokarnf drinking (50% mana)","seconds":5.005}
+4|1797730535673|Party-0-000000000004|Viadokf|keystone|{"group":"Party-0-000000000004","instance_id":4,"result":"gathering","waiting":"drinking: Kukokarnf drinking (79% mana)","seconds":10.014}
+4|1797730538790|Party-0-000000000004|Viadokf|keystone|{"group":"Party-0-000000000004","instance_id":4,"result":"drunk","seconds":13.011}
+4|1797730538790|Party-0-000000000004|Viadokf|keystone|{"group":"Party-0-000000000004","instance_id":4,"result":"ready_check","leader":"Viadokf"}
+4|1797730538799|Party-0-000000000004|Viadokf|keystone|{"group":"Party-0-000000000004","instance_id":4,"result":"countdown","leader":"Viadokf","countdown_s":5,"ready":5}
+4|1797730539855|Party-0-000000000003|Saedragliaxe|keystone|{"group":"Party-0-000000000003","instance_id":3,"result":"running","challenge_mode":586,"level":2,"affixes":"165 0 0 0","elapsed_ms":10,"limit_s":1920,"difficulty":8,"hol
+4|1797730539855|Party-0-000000000003|Viadoke|healer_hold|{"group":"Party-0-000000000003","instance_id":3,"result":"held","pull_n":0,"healers":4,"waiting":"Saedragliaxe 0% mana 100% health, Tretrarreise 0% mana 100% health, Tufl
+4|1797730543802|Party-0-000000000004|Kukokarnf|keystone|{"group":"Party-0-000000000004","instance_id":4,"result":"insert","bag":255,"slot":36,"keystone":"Item-1-0-00000000000E94F7","font_guid":"GameObject-0-1-2825-0-246779-000
+4|1797730553809|Party-0-000000000004|Saedragliaxf|keystone|{"group":"Party-0-000000000004","instance_id":4,"result":"running","challenge_mode":586,"level":2,"affixes":"165 0 0 0","elapsed_ms":10,"limit_s":1920,"difficulty":8,"hol
+4|1797730601011|Party-0-000000000003|Viadoke|use|{"group":"Party-0-000000000003","instance_id":3,"result":"used","boss":241812,"use_type":"creature","use_entry":244941,"spawn":11000478,"x":4297.009765625,"y":-4982.25976
+4|1797730615890|Party-0-000000000004|Viadokf|use|{"group":"Party-0-000000000004","instance_id":4,"result":"used","boss":241812,"use_type":"creature","use_entry":244941,"spawn":11000478,"x":4297.009765625,"y":-4982.25976
+4|1797730848470|Party-0-000000000003|Viadoke|use|{"group":"Party-0-000000000003","instance_id":3,"result":"gave_up","reason":"stalled","boss":241812,"use_entry":245750,"spawn":11000480,"best_yd":22.809803009033203}
+4|1797730848692|Party-0-000000000004|Viadokf|use|{"group":"Party-0-000000000004","instance_id":4,"result":"used","boss":241812,"use_type":"creature","use_entry":245750,"spawn":11000480,"x":4166.18994140625,"y":-4971.970
+4|1797730871531|Party-0-000000000003|Viadoke|use|{"group":"Party-0-000000000003","instance_id":3,"result":"used","boss":241812,"use_type":"creature","use_entry":245716,"spawn":11000492,"x":4123.9501953125,"y":-5115.0800
+4|1797730877264|Party-0-000000000003|Viadoke|use|{"group":"Party-0-000000000003","instance_id":3,"result":"used","boss":241812,"use_type":"creature","use_entry":245716,"spawn":11000469,"x":4115.52978515625,"y":-5127.049
+4|1797730884642|Party-0-000000000004|Tuflashorf|use|{"group":"Party-0-000000000004","instance_id":4,"result":"used","boss":241812,"use_type":"creature","use_entry":245638,"spawn":11000458,"x":4219.08984375,"y":-5087.799804
+4|1797730898978|Party-0-000000000003|Tuflashore|use|{"group":"Party-0-000000000003","instance_id":3,"result":"used","boss":241812,"use_type":"creature","use_entry":245638,"spawn":11000458,"x":4219.08984375,"y":-5087.799804
+4|1797730984379|Party-0-000000000004|Saedragliaxf|use|{"group":"Party-0-000000000004","instance_id":4,"result":"used","boss":241812,"use_type":"creature","use_entry":245698,"spawn":11000498,"x":4248.1298828125,"y":-5169.5097
+4|1797730991436|Party-0-000000000004|Viadokf|use|{"group":"Party-0-000000000004","instance_id":4,"result":"used","boss":241812,"use_type":"creature","use_entry":245716,"spawn":11000453,"x":4308.97998046875,"y":-5178.649
+4|1797730993367|Party-0-000000000003|Tretrarreise|use|{"group":"Party-0-000000000003","instance_id":3,"result":"used","boss":241812,"use_type":"creature","use_entry":245698,"spawn":11000498,"x":4248.1298828125,"y":-5169.5097
+4|1797730999950|Party-0-000000000003|Viadoke|use|{"group":"Party-0-000000000003","instance_id":3,"result":"used","boss":241812,"use_type":"creature","use_entry":245716,"spawn":11000453,"x":4308.97998046875,"y":-5178.649
+4|1797731000643|Party-0-000000000004|Viadokf|use|{"group":"Party-0-000000000004","instance_id":4,"result":"used","boss":241812,"use_type":"creature","use_entry":245716,"spawn":11000479,"x":4348.2998046875,"y":-5170.25,"
+4|1797731009164|Party-0-000000000003|Viadoke|use|{"group":"Party-0-000000000003","instance_id":3,"result":"used","boss":241812,"use_type":"creature","use_entry":245716,"spawn":11000479,"x":4348.2998046875,"y":-5170.25,"
+4|1797731027587|Party-0-000000000004|Viadokf|use|{"group":"Party-0-000000000004","instance_id":4,"result":"used","boss":241812,"use_type":"creature","use_entry":245821,"spawn":12190011,"x":4259.5,"y":-5212.89990234375,"
+4|1797731031929|Party-0-000000000004|Viadokf|use|{"group":"Party-0-000000000004","instance_id":4,"result":"used","boss":241812,"use_type":"creature","use_entry":245821,"spawn":12190012,"x":4253.60009765625,"y":-5217.5,"
+4|1797731035746|Party-0-000000000004|Viadokf|use|{"group":"Party-0-000000000004","instance_id":4,"result":"used","boss":241812,"use_type":"creature","use_entry":245821,"spawn":12190010,"x":4260.7001953125,"y":-5219.5,"z
+4|1797731035977|Party-0-000000000003|Viadoke|use|{"group":"Party-0-000000000003","instance_id":3,"result":"used","boss":241812,"use_type":"creature","use_entry":245821,"spawn":12190011,"x":4259.5,"y":-5212.89990234375,"
+4|1797731040073|Party-0-000000000004|Viadokf|use|{"group":"Party-0-000000000004","instance_id":4,"result":"used","boss":241812,"use_type":"creature","use_entry":245821,"spawn":12190014,"x":4244.5,"y":-5215.7001953125,"z
+4|1797731040344|Party-0-000000000003|Viadoke|use|{"group":"Party-0-000000000003","instance_id":3,"result":"used","boss":241812,"use_type":"creature","use_entry":245821,"spawn":12190012,"x":4253.60009765625,"y":-5217.5,"
+4|1797731043748|Party-0-000000000004|Viadokf|use|{"group":"Party-0-000000000004","instance_id":4,"result":"used","boss":241812,"use_type":"creature","use_entry":245821,"spawn":12190013,"x":4247.2001953125,"y":-5221.2001
+4|1797731044149|Party-0-000000000003|Viadoke|use|{"group":"Party-0-000000000003","instance_id":3,"result":"used","boss":241812,"use_type":"creature","use_entry":245821,"spawn":12190010,"x":4260.7001953125,"y":-5219.5,"z
+4|1797731047931|Party-0-000000000004|Viadokf|use|{"group":"Party-0-000000000004","instance_id":4,"result":"used","boss":241812,"use_type":"creature","use_entry":245821,"spawn":12190015,"x":4239.60009765625,"y":-5218.799
+4|1797731048468|Party-0-000000000003|Viadoke|use|{"group":"Party-0-000000000003","instance_id":3,"result":"used","boss":241812,"use_type":"creature","use_entry":245821,"spawn":12190014,"x":4244.5,"y":-5215.7001953125,"z
+4|1797731052143|Party-0-000000000003|Viadoke|use|{"group":"Party-0-000000000003","instance_id":3,"result":"used","boss":241812,"use_type":"creature","use_entry":245821,"spawn":12190013,"x":4247.2001953125,"y":-5221.2001
+4|1797731056334|Party-0-000000000003|Viadoke|use|{"group":"Party-0-000000000003","instance_id":3,"result":"used","boss":241812,"use_type":"creature","use_entry":245821,"spawn":12190015,"x":4239.60009765625,"y":-5218.799
+4|1797731253774|Party-0-000000000003|Viadoke|healer_hold|{"group":"Party-0-000000000003","instance_id":3,"result":"held","pull_n":14,"healers":1,"waiting":"Kukokarne 92% mana 100% health"}
+4|1797731254507|Party-0-000000000004|Viadokf|healer_hold|{"group":"Party-0-000000000004","instance_id":4,"result":"held","pull_n":14,"healers":1,"waiting":"Kukokarnf 95% mana 100% health"}

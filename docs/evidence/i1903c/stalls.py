@@ -4,11 +4,12 @@ db=sqlite3.connect(f'file:{D}?mode=ro',uri=True)
 # parties: group -> member guids, start/end
 parties=collections.defaultdict(set); start={}; end={}
 ended=set()
-for t,g,p,ty in db.execute("select t,guid,payload,type from event where subsystem='Group' and feature='run' and type in ('enter','end','leave')"):
+for t,g,p,ty,rid in db.execute("select t,guid,payload,type,run_id from event where subsystem='Group' and feature='run' and type in ('enter','end','leave')"):
     try: d=json.loads(p)
     except: continue
-    grp=d.get('group'); 
+    grp=d.get('group')
     if not grp: continue
+    grp=f"run {rid} {grp}"   # group names restart at each boot
     if d.get('what')=='member': parties[grp].add(g)
     if d.get('what')=='start': start.setdefault(grp,t)
     end[grp]=max(end.get(grp,0),t)

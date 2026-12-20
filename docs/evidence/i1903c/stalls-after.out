@@ -1,0 +1,23 @@
+=== run 2 Party-0-000000000001 members ['Kukokarna', 'Tuflashora', 'Tretrarreisa', 'Saedragliaxa', 'Viadoka'] run 76s, idle windows >= 8.0s: 1, total 9s
+     12-   21s (  9s): Group.run.keystonex2, Combat.rotation.castx2
+        Group.run.keystone Viadoka: {"group":"Party-0-000000000001","instance_id":1,"result":"gathering","waiting":"drinking: Kukokarna drinking (95% mana)","seconds":15.006}
+        Combat.rotation.cast Tuflashora: {"what":"recuperate","result":"success","mounted":false,"resting":false,"hp":33.07490921020508}
+=== run 2 Party-0-000000000002 members ['Viadokb', 'Kukokarnb', 'Tuflashorb', 'Tretrarreisb', 'Saedragliaxb'] run 56s, idle windows >= 8.0s: 0, total 0s
+=== run 3 Party-0-000000000003 members ['Viadokc', 'Kukokarnc', 'Tuflashorc', 'Tretrarreisc', 'Saedragliaxc'] run 547s, idle windows >= 8.0s: 2, total 34s
+    364-  380s ( 16s): Group.stuck.stuckx1
+        Group.stuck.stuck Viadokc: {"group":"Party-0-000000000003","instance_id":3,"result":"recorded","classification":"cohered_idle","detail":"idle","measurement":"5 member(s), spread 5 yd, tan
+    475-  493s ( 18s): Guide.step.holdx5, Combat.dispel.endedx1, Group.stuck.stuckx1
+        Guide.step.hold Viadokc: {"step":0,"kind":"instance_still_held","map":2825,"lfg_state":"none","guide":"RestedXP Midnight\\cca) Harandar Route 3 (H)","steps":492}
+        Combat.dispel.ended Kukokarnc: {"app":31,"target":"Kukokarnc","target_guid":106,"aura":1238801,"why":"expire","mode":5,"age_ms":75638}
+        Group.stuck.stuck Viadokc: {"group":"Party-0-000000000003","instance_id":3,"result":"recorded","classification":"cohered_idle","detail":"idle","measurement":"5 member(s), spread 5 yd, tan
+=== run 3 Party-0-000000000004 members ['Viadokd', 'Kukokarnd', 'Tuflashord', 'Tretrarreisd', 'Saedragliaxd'] run 527s, idle windows >= 8.0s: 2, total 26s
+    326-  335s (  9s): Group.stuck.stuckx1
+        Group.stuck.stuck Viadokd: {"group":"Party-0-000000000004","instance_id":4,"result":"recorded","classification":"cohered_idle","detail":"idle","measurement":"5 member(s), spread 4 yd, tan
+    424-  441s ( 17s): Items.repair.repairedx3, Group.lead.regroupx1, Group.stuck.stuckx1
+        Items.repair.repaired Tuflashord: {"how":"instance","map":2825,"copper":0,"broken":false,"left_copper":0,"vendor":0}
+        Group.lead.regroup Viadokd: {"group":"Party-0-000000000004","instance_id":4,"result":"holding","hold":"walk","near":4,"members":5,"crossing":0,"radius":12,"why":"'Saedragliaxd' is 12 yd ba
+        Group.stuck.stuck Viadokd: {"group":"Party-0-000000000004","instance_id":4,"result":"recorded","classification":"cohered_idle","detail":"idle","measurement":"5 member(s), spread 8 yd, tan
+=== run 4 Party-0-000000000003 members ['Viadoke', 'Kukokarne', 'Tuflashore', 'Tretrarreise', 'Saedragliaxe'] run 806s, idle windows >= 8.0s: 0, total 0s
+=== run 4 Party-0-000000000004 members ['Viadokf', 'Kukokarnf', 'Tuflashorf', 'Tretrarreisf', 'Saedragliaxf'] run 789s, idle windows >= 8.0s: 1, total 8s
+    481-  489s (  8s): Group.lead.regroupx1
+        Group.lead.regroup Viadokf: {"group":"Party-0-000000000004","instance_id":4,"result":"gathered","near":5,"members":5,"crossing":0,"radius":12,"pack_engaged":false,"in_combat":false}
