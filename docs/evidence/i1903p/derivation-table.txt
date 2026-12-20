@@ -1,0 +1,45 @@
+run 6  ref +24 -> +2: level ratio 6.52
+creature                  n_o  ours raw  n_r   ref raw DamageMod ref gap our gap
+Avatar of Determination    37     49383   21    322334      6.53     4.0     2.0
+Curious Yearling          176     46096   71     65938      1.43     1.2     2.0
+Earthwhisper Tender       157     48577   44    132579      2.73     2.0     2.0
+Frigid Mauler             189     48458  110    175978      3.63     2.0     2.0
+Frostfang                 389     48650  197     88057      1.81     6.5     2.0
+Glacial Revenant          208     47900   26    132478      2.77     2.0     2.0
+Grizzled Warbringer        83     50136   40    154233      3.08     2.0     2.0
+Keen-Eyed Striker         109     49133   61    132190      2.69     2.0     2.0
+Loa Speaker Nanea           6     46015    3    219190      4.76     0.0     0.0
+Loyal Saberfang             5     53736   37    133561      2.49     2.0     0.0
+Nalorakk                   15     47808    7    355309      7.43    10.4     5.5
+Ruthless Totemcaller        5     47448   74     67468      1.42     2.0     0.0
+Sentinel of Winter         25     48455   28    306813      6.33     4.0     2.0
+Spirit of Hunger           36     49606   15    229558      4.63     2.0     2.0
+Stormbound Mystic          41     48461   14    110596      2.28     6.3     2.0
+Terra Rumbler             140     48450   41    132183      2.73     2.0     2.0
+Territorial Matriarch     206    128620  133    220578      1.71     2.0     2.0
+The Hoardmonger            14     49798   47    301404      6.05     1.0     2.0
+Thornclaw Gatherer        323     49315  286    131856      2.67     0.4     2.0
+family median: trash 2.68  boss 6.43
+
+  entry creature                 DamageModifier  source
+ 241808 Territorial Matriarch              1.71  own
+ 241809 Curious Yearling                   1.43  own
+ 241812 The Hoardmonger                   12.10  own
+ 241813 Thornclaw Gatherer                 2.67  own
+ 241814 Earthwhisper Tender                2.73  own
+ 241816 Keen-Eyed Striker                  2.69  own
+ 241869 Avatar of Determination            3.26  own
+ 241872 Frigid Mauler                      3.63  own
+ 241874 Frostfang                          1.81  own
+ 241876 Glacial Revenant                   2.77  own
+ 241911 Terra Rumbler                      2.73  own
+ 244100 Sentinel of Winter                 3.17  own
+ 244889 Loa Speaker Nanea                  2.68  family t
+ 245139 Stormbound Mystic                  2.28  own
+ 245143 Ruthless Totemcaller               1.42  own
+ 245145 Bonded Beasttamer                  2.68  family t
+ 245146 Grizzled Warbringer                3.08  own
+ 245190 Loyal Saberfang                    2.49  own
+ 245752 Keen-Eyed Striker                  2.69  own
+ 245855 Spirit of Hunger                   4.63  own
+ 246404 Nalorakk                           7.43  own
