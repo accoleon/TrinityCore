@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS `bot_dungeon_lust` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='Bots: the keystone route pulls a party lusts on (dungeon guide)';
 CREATE TABLE IF NOT EXISTS `bot_dungeon_chain_stand` (
   `map_id` INT UNSIGNED NOT NULL,
-  `chain` INT UNSIGNED NOT NULL COMMENT 'the bot_dungeon_pull_chain chain',
+  `chain` INT UNSIGNED NOT NULL COMMENT 'the pull chain',
   `kind` TINYINT UNSIGNED NOT NULL COMMENT '1 party: the members wait at x,y,z and the puller brings the pack there; 2 tank: the members come to the puller''s last pack',
   `x` FLOAT NOT NULL DEFAULT 0,
   `y` FLOAT NOT NULL DEFAULT 0,
