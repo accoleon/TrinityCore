@@ -6410,8 +6410,139 @@ class spell_monk_xuens_battlegear_spinning_crane_kick_damage : public SpellScrip
     }
 };
 
+// Brewmaster 12.1 class set (item set 2061). 2pc 1296617: Breath of Fire grants Hot Potato 1301477, and the next Keg Smash
+// spends it to hit its target with Fiery Shrapnel 1301619. 4pc 1296618: Fiery Shrapnel applies Scorched 1301410 to the
+// enemies it strikes and leaves In Flames 1301417 (area trigger 43497, Aflame 1301418 every second) - SimulationCraft's
+// mid2_brm_2pc_t / mid2_brm_4pc_t.
+enum BrewmasterClassSet121
+{
+    SPELL_MONK_BREWMASTER_12_1_2PC  = 1296617,
+    SPELL_MONK_BREWMASTER_12_1_4PC  = 1296618,
+    SPELL_MONK_HOT_POTATO           = 1301477,
+    SPELL_MONK_FIERY_SHRAPNEL       = 1301619,
+    SPELL_MONK_SCORCHED             = 1301410,
+    SPELL_MONK_AFLAME               = 1301418
+};
+
+// 115181 - Breath of Fire (Brewmaster): with the 2pc, grants Hot Potato
+class spell_monk_brewmaster_12_1_2pc_breath_of_fire : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_HOT_POTATO });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_MONK_BREWMASTER_12_1_2PC);
+    }
+
+    void HandleAfterCast() const
+    {
+        GetCaster()->CastSpell(GetCaster(), SPELL_MONK_HOT_POTATO, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_monk_brewmaster_12_1_2pc_breath_of_fire::HandleAfterCast);
+    }
+};
+
+// 121253 - Keg Smash: Hot Potato is spent on Fiery Shrapnel at the Keg Smash target
+class spell_monk_brewmaster_12_1_2pc_keg_smash : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_HOT_POTATO, SPELL_MONK_FIERY_SHRAPNEL });
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetExplTargetUnit();
+        if (!target || !caster->HasAura(SPELL_MONK_HOT_POTATO))
+            return;
+
+        caster->RemoveAurasDueToSpell(SPELL_MONK_HOT_POTATO);
+        caster->CastSpell(target, SPELL_MONK_FIERY_SHRAPNEL, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
+            .SetTriggeringSpell(GetSpell()));
+        TC_LOG_DEBUG("spells.monk", "Brewmaster 12.1 2pc: {} Keg Smash spends Hot Potato on Fiery Shrapnel at {} (4pc {})",
+            caster->GetName(), target->GetName(), caster->HasAura(SPELL_MONK_BREWMASTER_12_1_4PC));
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_monk_brewmaster_12_1_2pc_keg_smash::HandleAfterCast);
+    }
+};
+
+// 1301619 - Fiery Shrapnel: the 4pc applies Scorched to each enemy struck and leaves In Flames (effect 1); without the
+// 4pc effect 1 does nothing
+class spell_monk_fiery_shrapnel : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_SCORCHED });
+    }
+
+    void PreventInFlames(SpellEffIndex effIndex)
+    {
+        if (!GetCaster()->HasAura(SPELL_MONK_BREWMASTER_12_1_4PC))
+            PreventHitDefaultEffect(effIndex);
+    }
+
+    void HandleScorched(SpellEffIndex /*effIndex*/) const
+    {
+        if (GetCaster()->HasAura(SPELL_MONK_BREWMASTER_12_1_4PC))
+            GetCaster()->CastSpell(GetHitUnit(), SPELL_MONK_SCORCHED, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+    }
+
+    void Register() override
+    {
+        OnEffectLaunch += SpellEffectFn(spell_monk_fiery_shrapnel::PreventInFlames, EFFECT_1, SPELL_EFFECT_TRIGGER_MISSILE);
+        OnEffectHitTarget += SpellEffectFn(spell_monk_fiery_shrapnel::HandleScorched, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// 43497 - In Flames (1301417): Aflame 1301418 strikes each enemy inside every second, and once more as it expires
+struct at_monk_in_flames : AreaTriggerAI
+{
+    using AreaTriggerAI::AreaTriggerAI;
+
+    void OnUpdate(uint32 diff) override
+    {
+        _elapsed += diff;
+        while (_elapsed >= 1000)
+        {
+            _elapsed -= 1000;
+            Pulse();
+        }
+    }
+
+    void OnRemove() override
+    {
+        Pulse();
+    }
+
+    void Pulse() const
+    {
+        Unit* caster = at->GetCaster();
+        if (!caster)
+            return;
+        for (ObjectGuid const& guid : at->GetInsideUnits())
+            if (Unit* unit = ObjectAccessor::GetUnit(*caster, guid); unit && caster->IsValidAttackTarget(unit))
+                caster->CastSpell(unit, SPELL_MONK_AFLAME, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+    }
+
+    uint32 _elapsed = 0;
+};
+
 void AddSC_monk_spell_scripts()
 {
+    RegisterSpellScript(spell_monk_brewmaster_12_1_2pc_breath_of_fire);
+    RegisterSpellScript(spell_monk_brewmaster_12_1_2pc_keg_smash);
+    RegisterSpellScript(spell_monk_fiery_shrapnel);
+    RegisterAreaTriggerAI(at_monk_in_flames);
     RegisterSpellScript(spell_monk_xuens_battlegear_rising_sun_kick);
     RegisterSpellScript(spell_monk_xuens_battlegear_spinning_crane_kick);
     RegisterSpellScript(spell_monk_xuens_battlegear_spinning_crane_kick_damage);

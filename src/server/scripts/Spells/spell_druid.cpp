@@ -7166,8 +7166,105 @@ class spell_dru_shred_pouncing_strikes : public SpellScript
     bool _stealthed = false;
 };
 
+// Feral 12.1 class set 2pc 1296605: when Incarnation: Avatar of Ashamane 102543 (or Berserk 106951) ends, Halazzi's Fury
+// 1301600 lasts effect 0 milliseconds (effect 1 with Ashamane's Guidance 391548) per combo point spent while it was up.
+enum FeralClassSet121
+{
+    SPELL_DRUID_FERAL_12_1_2PC      = 1296605,
+    SPELL_DRUID_HALAZZIS_FURY       = 1301600,
+    SPELL_DRUID_ASHAMANES_GUIDANCE  = 391548
+};
+
+class spell_dru_feral_12_1_2pc : public AuraScript
+{
+public:
+    int32 TakeSpent()
+    {
+        return std::exchange(_spent, 0);
+    }
+
+    void Reset()
+    {
+        _spent = 0;
+    }
+
+private:
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ SPELL_DRUID_HALAZZIS_FURY }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+    }
+
+    // counts, never procs: the combo points a finisher spends while Incarnation or Berserk is up
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Unit* druid = GetTarget();
+        if (!druid->HasAura(SPELL_DRUID_INCARNATION_KING_OF_THE_JUNGLE) && !druid->HasAura(SPELL_DRUID_BERSERK_CAT))
+            return false;
+        if (Spell const* procSpell = eventInfo.GetProcSpell())
+            _spent += procSpell->GetPowerTypeCostAmount(POWER_COMBO_POINTS).value_or(0);
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_dru_feral_12_1_2pc::CheckProc);
+    }
+
+    int32 _spent = 0;
+};
+
+// 102543 - Incarnation: Avatar of Ashamane, 106951 - Berserk: the 12.1 2pc counts from the start and grants Halazzi's Fury
+// at the end
+class spell_dru_feral_12_1_2pc_cooldown : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_DRUID_FERAL_12_1_2PC, EFFECT_1 } }) && ValidateSpellInfo({ SPELL_DRUID_HALAZZIS_FURY });
+    }
+
+    spell_dru_feral_12_1_2pc* SetScript() const
+    {
+        Aura* set = GetTarget()->GetAura(SPELL_DRUID_FERAL_12_1_2PC);
+        return set ? set->GetScript<spell_dru_feral_12_1_2pc>() : nullptr;
+    }
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        if (spell_dru_feral_12_1_2pc* set = SetScript())
+            set->Reset();
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        Unit* druid = GetTarget();
+        spell_dru_feral_12_1_2pc* set = SetScript();
+        if (!set)
+            return;
+        int32 const spent = set->TakeSpent();
+        if (spent <= 0)
+            return;
+
+        SpellInfo const* setInfo = sSpellMgr->AssertSpellInfo(SPELL_DRUID_FERAL_12_1_2PC, DIFFICULTY_NONE);
+        bool const guidance = druid->HasSpell(SPELL_DRUID_INCARNATION_KING_OF_THE_JUNGLE) && druid->HasSpell(SPELL_DRUID_ASHAMANES_GUIDANCE);
+        int32 const perPoint = setInfo->GetEffect(guidance ? EFFECT_1 : EFFECT_0).CalcValue(druid);
+        int32 const duration = spent * perPoint;
+        druid->CastSpell(druid, SPELL_DRUID_HALAZZIS_FURY, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
+            .AddSpellMod(SPELLVALUE_DURATION, duration));
+        TC_LOG_DEBUG("spells.druid", "Feral 12.1 2pc: {} {} ended, {} combo points spent -> Halazzi's Fury {} ms", druid->GetName(),
+            GetId(), spent, duration);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_dru_feral_12_1_2pc_cooldown::HandleApply, EFFECT_0, SPELL_AURA_ANY, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_dru_feral_12_1_2pc_cooldown::HandleRemove, EFFECT_0, SPELL_AURA_ANY, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
 void AddSC_druid_spell_scripts()
 {
+    RegisterSpellScript(spell_dru_feral_12_1_2pc);
+    RegisterSpellScript(spell_dru_feral_12_1_2pc_cooldown);
     RegisterSpellScript(spell_dru_eclipse_activate);
     RegisterSpellScript(spell_dru_eclipse_mode);
     RegisterSpellScript(spell_dru_abundance);

@@ -5094,6 +5094,107 @@ class spell_item_janthrazet_the_soul_fang : public AuraScript
     }
 };
 
+// The damage of the Midnight item procs whose tooltip carries $<rolemult>: a tank specialization deals 0.66 of it
+// (the $rolemult description variable, SimulationCraft's unique_gear::role_mult).
+namespace ItemRoleMult
+{
+    float Get(Unit const* unit)
+    {
+        if (Player const* player = unit ? unit->ToPlayer() : nullptr)
+            if (ChrSpecializationEntry const* spec = player->GetPrimarySpecializationEntry())
+                if (spec->GetRole() == ChrSpecializationRole::Tank)
+                    return 0.66f;
+        return 1.0f;
+    }
+
+    // The enemy an item proc strikes: the proc's target when the wearer may attack it, else the wearer's victim or
+    // selected enemy (a healing spell's proc).
+    Unit* Enemy(Unit* wearer, ProcEventInfo const& eventInfo)
+    {
+        if (Unit* target = eventInfo.GetActionTarget(); target && target != wearer && wearer->IsValidAttackTarget(target))
+            return target;
+        if (Unit* victim = wearer->GetVictim(); victim && wearer->IsValidAttackTarget(victim))
+            return victim;
+        if (Player* player = wearer->ToPlayer())
+            if (Unit* selected = ObjectAccessor::GetUnit(*player, player->GetTarget()); selected && player->IsValidAttackTarget(selected))
+                return selected;
+        return nullptr;
+    }
+}
+
+// 1310082 - Call the Swarm (Band of the Swarmcaller): Acidbrood Scourge 1310088 strikes the enemies around the target.
+// 1310208 - Void Eruption (Midnight armor): Void Eruption 1310209 strikes the enemies around the target.
+// Effect 0 is a proc aura with no trigger spell; its amount is the item-level scaled damage, times $<rolemult>.
+template <uint32 DamageSpell>
+class spell_item_midnight_aoe_damage_proc : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ DamageSpell });
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* wearer = GetTarget();
+        Unit* enemy = ItemRoleMult::Enemy(wearer, eventInfo);
+        if (!enemy)
+            return;
+
+        int32 const damage = int32(aurEff->GetAmount() * ItemRoleMult::Get(wearer));
+        wearer->CastSpell(enemy, DamageSpell, CastSpellExtraArgs(aurEff)
+            .AddSpellMod(SPELLVALUE_BASE_POINT0, damage));
+        TC_LOG_DEBUG("spells.items", "Item proc {}: {} casts {} at {} for {} (item amount {})", GetId(), wearer->GetName(), DamageSpell,
+            enemy->GetName(), damage, aurEff->GetAmount());
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_item_midnight_aoe_damage_proc::HandleProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+// 1298023 - Zatha'tek, Breath of Corruption: Breath of Corruption 1305395 deals effect 0's item-level scaled damage
+// (times $<rolemult>), raised by effect 1 percent per stack of the wearer's Necrotic Tear 1305391 on the target, then adds
+// a stack (the client caps it).
+class spell_item_zathatek_breath_of_corruption : public AuraScript
+{
+    static constexpr uint32 SPELL_BREATH_OF_CORRUPTION = 1305395;
+    static constexpr uint32 SPELL_NECROTIC_TEAR = 1305391;
+
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ SPELL_BREATH_OF_CORRUPTION, SPELL_NECROTIC_TEAR }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* wearer = GetTarget();
+        Unit* enemy = ItemRoleMult::Enemy(wearer, eventInfo);
+        if (!enemy)
+            return;
+
+        uint8 const stacks = [&]() -> uint8
+        {
+            Aura const* tear = enemy->GetAura(SPELL_NECROTIC_TEAR, wearer->GetGUID());
+            return tear ? tear->GetStackAmount() : 0;
+        }();
+        float const perStack = GetSpellInfo()->GetEffect(EFFECT_1).CalcValue(wearer);
+        int32 const damage = int32(aurEff->GetAmount() * ItemRoleMult::Get(wearer) * (1.0f + stacks * perStack / 100.0f));
+        wearer->CastSpell(enemy, SPELL_BREATH_OF_CORRUPTION, CastSpellExtraArgs(aurEff)
+            .AddSpellMod(SPELLVALUE_BASE_POINT0, damage));
+        wearer->CastSpell(enemy, SPELL_NECROTIC_TEAR, CastSpellExtraArgs(aurEff));
+        TC_LOG_DEBUG("spells.items", "Item proc {}: {} Breath of Corruption at {} for {} (item amount {}, {} Necrotic Tear)", GetId(),
+            wearer->GetName(), enemy->GetName(), damage, aurEff->GetAmount(), stacks);
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_item_zathatek_breath_of_corruption::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
 // On-use trinket spells whose base points are 0: the item-level scaled values sit on the trinket's equip aura.
 namespace OnUseTrinkets
 {
@@ -5163,8 +5264,8 @@ class spell_item_font_of_venomous_rage : public AuraScript
 // 1297761 - Voracious Heart of Ula'tek: the equip aura 1297760 holds the primary stat gain (effect 0); effect 0 of the buff
 // raises Strength, effect 1 Agility, and the bearer gets the one of its own primary stat. While the buff lasts, each proc
 // (the buff's client proc flags and procs per minute) devours a morsel of the target: Devour Morsel 1305374 deals the
-// equip aura's effect 1 as Physical damage and Devoured Strength 1305376 adds a stack of the equip aura's effect 2 to the
-// bearer's primary stat (effect 0 Agility, effect 1 Strength).
+// equip aura's effect 1 (times $<rolemult>) as Physical damage and Devoured Strength 1305376 adds a stack of the equip
+// aura's effect 2 to the bearer's primary stat (effect 0 Agility, effect 1 Strength) until the buff ends.
 class spell_item_voracious_heart_of_ulatek : public AuraScript
 {
     static constexpr uint32 SPELL_HEART_EQUIP = 1297760;
@@ -5185,7 +5286,7 @@ class spell_item_voracious_heart_of_ulatek : public AuraScript
 
         if (int32 const damage = OnUseTrinkets::EquipAmount(player, SPELL_HEART_EQUIP, EFFECT_1))
             player->CastSpell(target, SPELL_DEVOUR_MORSEL, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
-                .AddSpellMod(SPELLVALUE_BASE_POINT0, damage));
+                .AddSpellMod(SPELLVALUE_BASE_POINT0, int32(damage * ItemRoleMult::Get(player))));
 
         if (int32 const stat = OnUseTrinkets::EquipAmount(player, SPELL_HEART_EQUIP, EFFECT_2))
         {
@@ -5203,11 +5304,18 @@ class spell_item_voracious_heart_of_ulatek : public AuraScript
         amount = player && player->GetPrimaryStat() == stat ? OnUseTrinkets::EquipAmount(player, SPELL_HEART_EQUIP, EFFECT_0) : 0;
     }
 
+    // Devoured Strength lasts only while the buff does (SimulationCraft: the stacking buff expires with it)
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        GetTarget()->RemoveAurasDueToSpell(SPELL_DEVOURED_STRENGTH);
+    }
+
     void Register() override
     {
         DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_item_voracious_heart_of_ulatek::CalcAmount, EFFECT_0, SPELL_AURA_MOD_STAT);
         DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_item_voracious_heart_of_ulatek::CalcAmount, EFFECT_1, SPELL_AURA_MOD_STAT);
         OnProc += AuraProcFn(spell_item_voracious_heart_of_ulatek::HandleProc);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_item_voracious_heart_of_ulatek::HandleRemove, EFFECT_0, SPELL_AURA_MOD_STAT, AURA_EFFECT_HANDLE_REAL);
     }
 };
 
@@ -5846,6 +5954,9 @@ void AddSC_item_spell_scripts()
     RegisterSpellScript(spell_item_twisted_horrors_tendril);
     RegisterSpellScript(spell_item_twisted_horrors_tendril_first_strike);
     RegisterSpellScript(spell_item_janthrazet_the_soul_fang);
+    RegisterSpellScriptWithArgs(spell_item_midnight_aoe_damage_proc<1310088>, "spell_item_call_the_swarm");
+    RegisterSpellScriptWithArgs(spell_item_midnight_aoe_damage_proc<1310209>, "spell_item_void_eruption");
+    RegisterSpellScript(spell_item_zathatek_breath_of_corruption);
     RegisterSpellScript(spell_item_rite_of_the_hashey);
     RegisterSpellScript(spell_item_vile_vial_venom);
     RegisterSpellScript(spell_item_seed_of_the_devouring_wild);
