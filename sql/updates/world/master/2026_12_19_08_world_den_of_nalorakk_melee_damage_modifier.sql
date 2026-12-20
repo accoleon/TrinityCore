@@ -1,5 +1,5 @@
--- DamageModifier = reference unmitigated melee swing at +2 / our raw swing at DamageModifier 1 (derive-damage-modifier.py,
--- docs/evidence/i1903p; reference report Rq8vjW6TXLaMwYPA +24, level multiplier ratio 6.52, Fortified 1.20 trash / Tyrannical 1.15 boss).
+-- DamageModifier = reference unmitigated melee swing at +2 / our raw swing at DamageModifier 1 (the derivation script
+-- under docs/evidence; reference report Rq8vjW6TXLaMwYPA +24, level multiplier ratio 6.52, Fortified 1.20 trash / Tyrannical 1.15 boss).
 -- The values apply to Mythic (23) and Mythic Keystone (8) only: own creature_template_difficulty rows copied from the DifficultyID 0 row;
 -- Normal/Heroic keep the 0 row (DamageModifier restored to 1). ContentTuningID = 0 on the new rows: Creature::ApplyLevelScaling then takes the
 -- map difficulty's tuning (Creature.cpp: 'if (!contentTuningId && !IsCritter())' -> mapDifficulty->ContentTuningID), the tuning a creature without
