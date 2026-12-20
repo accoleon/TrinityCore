@@ -26,6 +26,7 @@ when knows(30451) and ready(30451) and not is_moving and prepull_opener(30451) -
 # on the map, none while a member is exhausted), so one cast serves the raid. Out of a boss fight it is held while a boss
 # of the instance is left (`boss_reserve`).
 include _kits/lust.dsl 80353 80000000
+include _kits/lust_keystone.dsl 80353 30000000
 
 include _shared/recovery.dsl
 include _shared/trinkets.dsl

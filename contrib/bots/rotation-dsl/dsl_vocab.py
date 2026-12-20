@@ -228,6 +228,7 @@ GATES.update({
     "pet_can_bloodlust":           ("bool", 0),
     "lust_caster":                 ("bool", 0),   # this bot is its group's raid haste caster (one per group, none while a member is exhausted)
     "boss_fight":                  ("bool", 0),   # in combat with an encounter in progress, a boss victim, or (outside a raid) a victim of 10x the bot's health
+    "keystone_running":            ("bool", 0),   # the bot's map runs a Mythic Keystone (its challenge mode past the countdown)
     "boss_reserve":                ("bool", 1),   # arg = spell id; the spell is held for the next boss: out of a boss fight in an instance, a raid haste spell while a boss is left, another spell while the next boss is nearer than its cooldown (no guided run: every non-boss fight)
     "prepull_opener":              ("bool", 1),   # arg = spell id; the run's boss pre-pull countdown is on and the spell, started now, lands at the openers' moment
     "pet_aura_remaining":          ("int",  1),   # local://voidspark266-undeclared-names.txt - arg = spell id; find_pet_aura(id)->remaining.count() (ShouldBarbedShot / ShouldWildThrash)

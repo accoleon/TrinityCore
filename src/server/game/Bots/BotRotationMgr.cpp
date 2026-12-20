@@ -50,6 +50,7 @@
 #include "ObjectAccessor.h"
 #include "ObjectGuid.h"
 #include "Player.h"
+#include "ChallengeModeRun.h"
 #include "Map.h"
 #include "MoveSpline.h"
 #include "SharedDefines.h"
@@ -896,6 +897,7 @@ namespace BotRotationDsl
         // The bot fights a boss: its instance's encounter is in progress, or its victim is a boss creature or
         // (outside a raid) has ten times the bot's maximum health.
         { "boss_fight",              G_BossFight,            false },
+        { "keystone_running",        G_KeystoneRunning,      false },
         // The spell (a raid haste spell or a major cooldown) is held for the next boss of the bot's instance: out of a
         // boss fight, a raid haste spell while a boss is left, any other spell while the next boss's pull is nearer
         // (`BOT_RESERVE_YD_PER_S`) than the spell's cooldown; an instance with no guided run holds it out of every boss
@@ -3089,6 +3091,12 @@ namespace BotRotationDsl
                 }
                 case G_LustCaster:          return Value::Num(IsGroupLustCaster(bot) ? 1 : 0);
                 case G_BossFight:           return Value::Num(InBossFight(bot, ctx.UnitFor(TargetKind::Victim)) ? 1 : 0);
+                case G_KeystoneRunning:
+                {
+                    InstanceMap const* const instance = bot->GetMap() ? bot->GetMap()->ToInstanceMap() : nullptr;
+                    ChallengeModeRun const* const challenge = instance ? instance->GetChallengeModeRun() : nullptr;
+                    return Value::Num(challenge && challenge->GetState() == ChallengeModeRunState::Running ? 1 : 0);
+                }
                 case G_BossReserve:
                 {
                     if (node.Args.empty())
