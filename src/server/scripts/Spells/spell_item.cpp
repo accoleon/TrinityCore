@@ -5095,15 +5095,16 @@ class spell_item_janthrazet_the_soul_fang : public AuraScript
     }
 };
 
-// The damage of the Midnight item procs whose tooltip carries $<rolemult>: a tank specialization deals 0.66 of it
-// (the $rolemult description variable, SimulationCraft's unique_gear::role_mult).
+// The damage of the Midnight item procs whose tooltip carries $<rolemult>: a tank or healer specialization deals 0.66 of
+// it (the $rolemult description variable lists the tank and healer specialization auras; SimulationCraft's
+// unique_gear::role_mult).
 namespace ItemRoleMult
 {
     float Get(Unit const* unit)
     {
         if (Player const* player = unit ? unit->ToPlayer() : nullptr)
             if (ChrSpecializationEntry const* spec = player->GetPrimarySpecializationEntry())
-                if (spec->GetRole() == ChrSpecializationRole::Tank)
+                if (spec->GetRole() != ChrSpecializationRole::Dps)
                     return 0.66f;
         return 1.0f;
     }
