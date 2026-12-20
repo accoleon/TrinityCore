@@ -613,12 +613,14 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
             std::stable_sort(carried.begin(), carried.end(), [&](Creature const* x, Creature const* y) { return rank(x) < rank(y); });
         }
         // A trash fight's guard casters: the creatures fighting the party whose casts heal or crowd-control
-        // (`BotRotationMgr::GuardCasts`) and that no living member but the healer stands next to; a caster a member
-        // holds a guard order on stays one while it lives (the member on it stands next to it).
+        // (`BotRotationMgr::GuardCasts`), from the first moment they fight it, as retail parties keep a melee member on the
+        // Earthwhisper Tender (+2..+5: 3.7 yd from the nearest melee damage dealer at a Healing Breeze); a guard given only
+        // once no member stood next to the caster arrived after its cast began. A creature a carry holds is left to it.
         std::vector<Creature*> guards;
         if (!policy && !carryBoss)
         {
             BotTargetPlan::Lane const guardLane = controller.TargetLane();
+            BotInstanceController::Run const* const guardRun = controller.FindRun(groupGuid);
             for (Player* const member : members)
             {
                 if (!member->IsAlive())
@@ -629,6 +631,8 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                     if (!caster || !caster->IsAlive() || caster->GetMap() != map || caster->IsControlledByPlayer() || caster->IsDungeonBoss()
                         || std::find(guards.begin(), guards.end(), caster) != guards.end() || !reader->IsValidAttackTarget(caster)
                         || reader->GetExactDist(caster) > TargetPlanSearchYards)
+                        continue;
+                    if (guardRun && guardRun->Carry.Carried.count(caster->GetGUID()))
                         continue;
                     std::vector<uint32> const casts = BotRotationMgr::GuardCasts(caster);
                     if (std::none_of(casts.begin(), casts.end(), [&](uint32 spell)
@@ -647,8 +651,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                         if (other->IsAlive() && !sBotRotationMgr->IsPartyHealer(other)
                             && other->GetExactDist2d(caster) - caster->GetCombatReach() <= GuardNextToYards)
                             covered = true;
-                    if (held || !covered)
-                        guards.push_back(caster);
+                    guards.push_back(caster);
                     // One row per caster and state: guard (uncovered or held) or covered.
                     uint8 const state = held ? 2 : covered ? 0 : 1;
                     {
