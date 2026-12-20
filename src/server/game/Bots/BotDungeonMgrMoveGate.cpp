@@ -1009,6 +1009,9 @@ bool BotDungeonMgr::AreaOpenAllowed(Player* bot, float x, float y, float z, floa
         bool const packCounts = !run.Chain.ChainGathering || bot->GetGUID() == run.Tank;
         if ((packCounts && std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) != run.Pack.end()) || FightsParty(creature, group))
             continue;
+        // A keystone affix's caster is summoned into the party's fight, not a pack to pull.
+        if (BotRotationMgr::IsAffixCaster(creature->GetEntry()))
+            continue;
         if (PrePullOpenerWindow(run.Prep.PrePullBoss, run.Prep.PrePullStartMs, run.Prep.PrePullLandMs, creature->GetGUID(), getMSTime()))
             continue;
         if (caster && !AreaSelects(caster, sSpellMgr->GetSpellInfo(spellId, bot->GetMap()->GetDifficultyID()), explicitTarget, creature))
