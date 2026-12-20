@@ -192,6 +192,7 @@ namespace BotOrder
             case TargetRole::Focus: return "focus";
             case TargetRole::Add:   return "add";
             case TargetRole::Hold:  return "hold";
+            case TargetRole::Guard: return "guard";
         }
         return "unknown";
     }

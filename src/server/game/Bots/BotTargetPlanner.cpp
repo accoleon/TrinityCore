@@ -336,6 +336,39 @@ namespace BotTargetPlan
             uint32 const maxPerAdd = focus && focus->Kind == UnitKind::Priority ? std::min(config.MaxPerAdd, config.MaxPerAddWhileFocusAdd)
                 : config.MaxPerAdd;
             std::set<ObjectGuid> taken;
+            // A guard caster: the melee dealer with an interrupt on it keeps it, else the nearest one.
+            std::vector<Enemy const*> guards;
+            for (Enemy const& enemy : party.Enemies)
+                if (enemy.Kind == UnitKind::Guard && enemy.Health && !enemy.NoDamage)
+                    guards.push_back(&enemy);
+            std::sort(guards.begin(), guards.end(), [](Enemy const* a, Enemy const* b) { return a->SpawnOrder < b->SpawnOrder; });
+            for (Enemy const* caster : guards)
+            {
+                Dealer const* best = nullptr;
+                int bestTier = 0;
+                float bestYd = 0.0f;
+                for (Dealer const* dealer : free)
+                {
+                    if (dealer->Ranged || !dealer->Kicks || taken.count(dealer->Bot) || Refused(lane, dealer->Bot, caster->Guid, now))
+                        continue;
+                    Reach const* const reach = ReachOf(*dealer, caster->Guid);
+                    if (!reach)
+                        continue;
+                    Order const* const open = lane.OpenOrderOf(dealer->Bot);
+                    int const tier = open && open->Target == caster->Guid && open->Pick.Role == TargetRole::Guard ? 0 : 1;
+                    if (!best || tier < bestTier || (tier == bestTier && (reach->DistanceYd < bestYd
+                        || (reach->DistanceYd == bestYd && dealer->Bot < best->Bot))))
+                    {
+                        best = dealer;
+                        bestTier = tier;
+                        bestYd = reach->DistanceYd;
+                    }
+                }
+                if (!best)
+                    continue;
+                taken.insert(best->Bot);
+                give(*best, *caster, TargetRole::Guard, 1, 0, 0.0f);
+            }
             for (Enemy const* add : walking)
             {
                 float const seconds = std::max(add->EtaSec - config.ReactionSec, config.MinSec);

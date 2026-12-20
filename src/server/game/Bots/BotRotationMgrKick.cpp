@@ -71,6 +71,7 @@
 #include <map>
 #include <unordered_map>
 #include <set>
+#include "SmartScriptMgr.h"
 
 #include "BotRotationMgrInternal.h"
 #include "XalatathBargain.h"
@@ -1451,6 +1452,38 @@ bool BotRotationMgr::IsAffixCaster(uint32 entry)
         if (affix.Entry == entry)
             return true;
     return false;
+}
+
+std::vector<uint32> BotRotationMgr::GuardCasts(Creature const* creature)
+{
+    static std::mutex lock;
+    static std::unordered_map<uint32, std::vector<uint32>> byEntry;
+    uint32 const entry = creature->GetEntry();
+    {
+        std::lock_guard<std::mutex> guard(lock);
+        if (auto const found = byEntry.find(entry); found != byEntry.end())
+            return found->second;
+    }
+    std::set<uint32> spells;
+    for (uint32 const spell : creature->m_spells)
+        if (spell)
+            spells.insert(spell);
+    for (SmartScriptHolder const& holder : sSmartScriptMgr->GetScript(int32(entry), SMART_SCRIPT_TYPE_CREATURE))
+        if (holder.action.type == SMART_ACTION_CAST && holder.action.cast.spell)
+            spells.insert(holder.action.cast.spell);
+    std::vector<uint32> casts;
+    for (uint32 const spell : spells)
+        if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE))
+        {
+            if (info->CalcCastTime() <= 0 && !info->IsChanneled())
+                continue;
+            std::string reason;
+            if (OpenCastKickDanger(info, info->IsChanneled(), reason) <= 3)
+                casts.push_back(spell);
+        }
+    std::lock_guard<std::mutex> guard(lock);
+    byEntry[entry] = casts;
+    return casts;
 }
 
 bool BotRotationMgr::IsAffixCast(uint32 casterEntry, uint32 spell)

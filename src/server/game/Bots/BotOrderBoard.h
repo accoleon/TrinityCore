@@ -247,7 +247,8 @@ namespace BotOrder
     {
         Focus,      // the party's focus: the unit every dealer not given another target damages
         Add,        // a share of a walking add: the dealers sized to kill it before it reaches the boss's home
-        Hold        // no damage on the order's target (it takes none now, or its death must wait)
+        Hold,       // no damage on the order's target (it takes none now, or its death must wait)
+        Guard       // a melee kicker on a caster no member stands next to, so its casts open within a kick's reach
     };
     char const* TargetRoleName(TargetRole role);
 

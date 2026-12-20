@@ -932,6 +932,9 @@ public:
         std::vector<BotKickPlan::Need>& needs, std::vector<Unit*>& casters) const;
     /// \a entry casts a keystone affix cast the party stops (`AFFIX_CASTS`).
     static bool IsAffixCaster(uint32 entry);
+    /// The casts of \a creature (its SmartAI casts and creature spells) with a cast bar that heal, crowd-control or
+    /// hurt as a channel (`OpenCastKickDanger` 2 or 3): the casters a melee kicker stands on (`BotTargetPlan::UnitKind::Guard`). Read once per entry.
+    static std::vector<uint32> GuardCasts(Creature const* creature);
     /// The controller's tick after the kick plan: the open casts of \a needs no kick order covers are given to a member's
     /// stun, incapacitate or fear (`BotKickBoard::StopOrder`): a single-target stop for one cast, an area stop for two or
     /// more (walking to the spot for affix casts). A cast a kicker of its party can still take (its interrupt back before the

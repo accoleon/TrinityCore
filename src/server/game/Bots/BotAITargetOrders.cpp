@@ -45,6 +45,8 @@ namespace
 {
     /// The units of an engaged encounter are searched this far from the member it is read from.
     constexpr float TargetPlanSearchYards = 150.0f;
+    // A member this close to a caster's body stands next to it (a melee kick's reach with a step).
+    constexpr float GuardNextToYards = 8.0f;
     /// A dealer's rate counts only after this much of its fight (its first casts are no rate yet).
     constexpr uint32 FightRateMinMs = 3000;
     /// The per-unit damage map of a bot is cleared past this size (a long trash fight).
@@ -609,8 +611,49 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
             };
             std::stable_sort(carried.begin(), carried.end(), [&](Creature const* x, Creature const* y) { return rank(x) < rank(y); });
         }
-        // With no encounter engaged the party's fight is trash: the lane plans only the guide's kill-first creatures.
-        if (!policy && killFirst.empty() && !carryBoss)
+        // A trash fight's guard casters: the creatures fighting the party whose casts heal or crowd-control
+        // (`BotRotationMgr::GuardCasts`) and that no living member but the healer stands next to; a caster a member
+        // holds a guard order on stays one while it lives (the member on it stands next to it).
+        std::vector<Creature*> guards;
+        if (!policy && !carryBoss)
+        {
+            BotTargetPlan::Lane const guardLane = controller.TargetLane();
+            for (Player* const member : members)
+            {
+                if (!member->IsAlive())
+                    continue;
+                for (auto const& [guid, reference] : member->GetCombatManager().GetPvECombatRefs())
+                {
+                    Creature* const caster = reference->GetOther(member)->ToCreature();
+                    if (!caster || !caster->IsAlive() || caster->GetMap() != map || caster->IsControlledByPlayer() || caster->IsDungeonBoss()
+                        || std::find(guards.begin(), guards.end(), caster) != guards.end() || !reader->IsValidAttackTarget(caster)
+                        || reader->GetExactDist(caster) > TargetPlanSearchYards)
+                        continue;
+                    std::vector<uint32> const casts = BotRotationMgr::GuardCasts(caster);
+                    if (std::none_of(casts.begin(), casts.end(), [&](uint32 spell)
+                        {
+                            SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, caster->GetMap()->GetDifficultyID());
+                            return info && info->CanBeInterrupted(reader, caster);
+                        }))
+                        continue;
+                    bool held = false;
+                    for (Player* const other : members)
+                        if (BotOrder::Order const* const open = guardLane.OpenOrderOf(other->GetGUID()); open && open->Target == caster->GetGUID()
+                            && open->Pick.Role == BotOrder::TargetRole::Guard)
+                            held = true;
+                    bool covered = false;
+                    for (Player* const other : members)
+                        if (other->IsAlive() && !sBotRotationMgr->IsPartyHealer(other)
+                            && other->GetExactDist2d(caster) - caster->GetCombatReach() <= GuardNextToYards)
+                            covered = true;
+                    if (held || !covered)
+                        guards.push_back(caster);
+                }
+            }
+        }
+        // With no encounter engaged the party's fight is trash: the lane plans only the guide's kill-first creatures and the
+        // guard casters.
+        if (!policy && killFirst.empty() && !carryBoss && guards.empty())
             continue;
 
         BotTargetPlan::Party party;
@@ -669,6 +712,8 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                     if (creature->IsAlive() && reader->IsValidAttackTarget(creature) && fightsParty(creature))
                         addEnemy(creature, BotTargetPlan::UnitKind::Priority, int32(rank));
             }
+            for (Creature* const caster : guards)
+                addEnemy(caster, BotTargetPlan::UnitKind::Guard, 0);
             if (carryBoss)
             {
                 addEnemy(carryBoss, BotTargetPlan::UnitKind::Boss, 0);
@@ -732,6 +777,11 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
             dealer.CanAct = !member->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING)
                 && !member->HasUnitFlag(UNIT_FLAG_PACIFIED);
             dealer.Ranged = ResolveCombatPosture(member) == CombatPosture::Ranged;
+            {
+                uint32 cooldownLeftMs = 0;
+                uint32 cooldownMs = 0;
+                dealer.Kicks = sBotRotationMgr->KickSpellOf(member, cooldownLeftMs, cooldownMs) != nullptr;
+            }
             dealer.RatePerSec = ai->FightDamageRate();
             float const reachYd = dealer.Ranged ? PostureReach(member, CombatPosture::Ranged) - 1.0f : 5.0f;
             if (dealer.Alive)
