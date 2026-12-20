@@ -677,11 +677,15 @@ void ChallengeModeRun::ApplyScaling(Creature* creature) const
     if (creature->IsCritter() || creature->IsTotem() || creature->IsPet() || creature->IsControlledByPlayer() || creature->GetCharmerOrOwnerGUID().IsPlayer())
         return;
 
+    // Every enemy of the players: a hostile faction, or a neutral one players can attack (a neutral beast that joins its
+    // pack's fight). A faction friendly to players, and a creature players cannot attack, keep their own stats.
     FactionTemplateEntry const* faction = creature->GetFactionTemplateEntry();
-    if (!faction || !faction->IsHostileToPlayers())
+    bool const attackableNeutral = faction && !faction->IsHostileToPlayers() && !(faction->FriendGroup & FACTION_MASK_PLAYER)
+        && !creature->HasUnitFlag(UnitFlags(UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_IMMUNE_TO_PC | UNIT_FLAG_UNINTERACTIBLE));
+    if (!faction || (!faction->IsHostileToPlayers() && !attackableNeutral))
     {
         if (TempSummon const* summon = creature->ToTempSummon(); summon && summon->GetSummonerGUID().IsCreature())
-            TC_LOG_INFO("server.mythicplus", "Mythic+: summon {} ({} entry {}) of {} in keystone +{} instance {}: not scaled, faction {} is not hostile to players",
+            TC_LOG_INFO("server.mythicplus", "Mythic+: summon {} ({} entry {}) of {} in keystone +{} instance {}: not scaled, faction {} is not an enemy of players",
                 creature->GetName(), creature->GetGUID().ToString(), creature->GetEntry(), summon->GetSummonerGUID().ToString(), _level, _map->GetInstanceId(), creature->GetFaction());
         return;
     }
