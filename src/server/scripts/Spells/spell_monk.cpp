@@ -104,6 +104,10 @@ enum MonkSpells
     SPELL_MONK_CHI_TRANSFER                             = 1272452,
     SPELL_MONK_TIGERS_VIGOR                             = 451041,
     SPELL_MONK_MANTRA_OF_PURITY                         = 451036,
+    SPELL_MONK_BREATH_OF_FIRE_DOT                       = 123725,
+    SPELL_MONK_FLOW_OF_CHI_SPEED                        = 450574,
+    SPELL_MONK_FLOW_OF_CHI_DAMAGE_REDUCTION             = 450572,
+    SPELL_MONK_FLOW_OF_CHI_HEALING                      = 450571,
     SPELL_MONK_MANTRA_OF_PURITY_ABSORB                  = 451253,
     SPELL_MONK_BREWMASTER_MONK                          = 137023,
     SPELL_MONK_BURST_OF_LIFE_TALENT                     = 399226,
@@ -879,6 +883,13 @@ class spell_monk_stagger : public AuraScript
     {
         // Prevent default action (which would remove the aura)
         PreventDefaultAction();
+
+        // Breath of Fire 123725 EFFECT_1: an enemy burning from this monk's Breath of Fire deals that percent less damage to
+        // the monk. The aura type (269) is SPELL_AURA_MOD_IGNORE_TARGET_RESIST in this core, so the reduction is applied here.
+        if (Unit* attacker = dmgInfo.GetAttacker(); attacker && attacker != GetTarget())
+            if (AuraEffect const* burning = attacker->GetAuraEffect(SPELL_MONK_BREATH_OF_FIRE_DOT, EFFECT_1, GetTarget()->GetGUID()))
+                if (burning->GetAmount() < 0.0)
+                    dmgInfo.ModifyDamage(-int32(CalculatePct(SpellEffectValue(dmgInfo.GetDamage()), -burning->GetAmount())));
 
         // make sure damage doesn't come from stagger damage spell SPELL_MONK_STAGGER_DAMAGE_AURA
         if (SpellInfo const* dmgSpellInfo = dmgInfo.GetSpellInfo())
@@ -2357,6 +2368,47 @@ class spell_monk_mantra_of_purity_absorb : public AuraScript
     {
         DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_monk_mantra_of_purity_absorb::CalcAmount, EFFECT_0, SPELL_AURA_SCHOOL_ABSORB);
         OnEffectAbsorb += AuraEffectAbsorbFn(spell_monk_mantra_of_purity_absorb::Absorb, EFFECT_0);
+    }
+};
+
+// 450569 - Flow of Chi: EFFECT_4 (periodic dummy, 1 s) keeps the bonus of the monk's health band - above EFFECT_0 percent
+// 450574 (speed), between EFFECT_1 and EFFECT_0 450572 (damage taken), below EFFECT_1 450571 (healing taken); the
+// EFFECT_0..3 health triggers only remove the bonus of the band left.
+class spell_monk_flow_of_chi : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_4 } })
+            && ValidateSpellInfo({ SPELL_MONK_FLOW_OF_CHI_SPEED, SPELL_MONK_FLOW_OF_CHI_DAMAGE_REDUCTION, SPELL_MONK_FLOW_OF_CHI_HEALING });
+    }
+
+    void HandlePeriodic(AuraEffect const* /*aurEff*/)
+    {
+        Unit* monk = GetTarget();
+        AuraEffect const* high = GetEffect(EFFECT_0);
+        AuraEffect const* low = GetEffect(EFFECT_1);
+        if (!high || !low)
+            return;
+        float const pct = monk->GetHealthPct();
+        uint32 const wanted = pct > high->GetAmount() ? SPELL_MONK_FLOW_OF_CHI_SPEED
+            : pct >= low->GetAmount() ? SPELL_MONK_FLOW_OF_CHI_DAMAGE_REDUCTION : SPELL_MONK_FLOW_OF_CHI_HEALING;
+        for (uint32 bonus : { SPELL_MONK_FLOW_OF_CHI_SPEED, SPELL_MONK_FLOW_OF_CHI_DAMAGE_REDUCTION, SPELL_MONK_FLOW_OF_CHI_HEALING })
+            if (bonus != wanted)
+                monk->RemoveAurasDueToSpell(bonus, monk->GetGUID());
+        if (!monk->HasAura(wanted, monk->GetGUID()))
+            monk->CastSpell(monk, wanted, TRIGGERED_FULL_MASK);
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        for (uint32 bonus : { SPELL_MONK_FLOW_OF_CHI_SPEED, SPELL_MONK_FLOW_OF_CHI_DAMAGE_REDUCTION, SPELL_MONK_FLOW_OF_CHI_HEALING })
+            GetTarget()->RemoveAurasDueToSpell(bonus, GetTarget()->GetGUID());
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_monk_flow_of_chi::HandlePeriodic, EFFECT_4, SPELL_AURA_PERIODIC_DUMMY);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_monk_flow_of_chi::HandleRemove, EFFECT_4, SPELL_AURA_PERIODIC_DUMMY, AURA_EFFECT_HANDLE_REAL);
     }
 };
 
@@ -6447,6 +6499,7 @@ void AddSC_monk_spell_scripts()
     RegisterSpellScript(spell_monk_chi_burst_heal);
     RegisterAreaTriggerAI(at_monk_ring_of_peace);
     RegisterSpellScript(spell_monk_mantra_of_purity_absorb);
+    RegisterSpellScript(spell_monk_flow_of_chi);
     RegisterSpellScript(spell_monk_tigers_lust);
     RegisterSpellScript(spell_monk_ancient_teachings);
     RegisterSpellScript(spell_monk_chi_warding);

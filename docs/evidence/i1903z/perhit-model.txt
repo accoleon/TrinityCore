@@ -1,0 +1,13 @@
+ability                                                n   ref hit   coef    mods ref AP x pct |  ours hit ratio
+Tiger Palm (Blackout Combo + Counterstrike)           19   162,674  0.900  21.383        8,453 |   121,680  0.75
+                                                     137023 x1.03 x1.73, Face Palm x2, 1265138 x1.2, Blackout Combo x2.5, Counterstrike x2
+Keg Smash (single target)                             17    42,709  1.900   2.781        8,083 |    33,409  0.78
+                                                     137023 x1.03, 1265138 x1.2, primary x1.5 (EFFECT_7), Stormstout's Last Keg x1.5
+Blackout Kick                                         43    38,915  1.066   4.306        8,478 |    29,022  0.75
+                                                     spellmodMul of the before log
+Breath of Fire (single target, Balanced Stratagem up)  15    19,140  1.000   2.185        8,758 |    13,818  0.72
+                                                     137023 x1.03, Dragonfire Brew x2, Balanced Stratagem 451508 3% x2 stacks (assumed)
+Harmonic Surge (single target, 1 charge)              13    17,961  3.840   0.583        8,015 |    14,168  0.79
+                                                     SP coefficient 4.0 (SP/AP as ours), Harmonic Surge EFFECT_0 55% per charge, Balanced Stratagem 3% x2 (assumed)
+
+ours AP x pctDone (before log) 6,323

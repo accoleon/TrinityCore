@@ -1,0 +1,9 @@
+PASS  1  log  0 == 0  did not pass Validate\(\) function of script `spell_monk
+PASS  2  log  0 == 0  script `(spell_monk|at_monk)[a-z_]*` does not have
+PASS  3  log  0 == 0  ValidateSpell(Info|Effect): Spell (450508|450521|450711|4507
+PASS  4  log  1 >= 1  Reapplying update "2026_12_19_12_world_monk_brewmaster_talen
+PASS  5  db  19 == 19  SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN 
+PASS  6  db  4 == 4  SELECT COUNT(*) FROM spell_proc WHERE SpellId IN (450508,450
+PASS  7  db  1 == 1  SELECT COUNT(*) FROM areatrigger_create_properties WHERE Id=
+PASS  8  db  1 == 1  SELECT state='RELEASED' FROM updates WHERE name='2026_12_19_
+check: 8 passed, 0 failed
