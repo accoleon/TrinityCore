@@ -1,0 +1,41 @@
+ours: instances [3, 4] (+5), 2 run(s); retail: run 27421393 +5
+  instance 3: first pull to Hoardmonger end 716 s (kill)
+  instance 4: first pull to Hoardmonger end 556 s (kill)
+creature                 entry ability                      | o cst o cpm  o hit o dmg/ht | r cst rp cpm  r hit r dmg/ht |   cpm  d/ht
+Xal'atath               229227 Xal'atath's Bargain 461870   |     0  0.00    0.0        0 |     1 11.99      0        0 |     -     -
+?                       229296 461904 461904                |    94  0.00    0.0        0 |     0  0.00      0        0 |     -     -
+Xal'atath               236933 Void Pulsar 1216815          |     0  0.00    0.0        0 |     3  0.00      0        0 |     -     -
+Territorial Matriarch   241808 Melee 1                      |     0  0.00   17.0    76152 |     0  0.00     51   137367 |     -  0.55
+Curious Yearling        241809 Melee 1                      |     0  0.00    6.5    50645 |     0  0.00     38    56248 |     -  0.90
+Curious Yearling        241809 Mother's Wrath 1238053       |     0  0.00    0.0        0 |    10  3.61      0        0 |     -     -
+The Hoardmonger         241812 Melee 1                      |     0  0.00   10.5   251935 |     0  0.00     22   194695 |     -  1.29
+The Hoardmonger         241812 Spoiled Supplies 1234233     |     0  0.00    0.0        0 |     2  1.34      0        0 |     -     -
+The Hoardmonger         241812 Ravenous Bellow 1234681      |     2  0.98   55.0    45926 |     1  0.90     55    39622 |  1.10  1.16
+The Hoardmonger         241812 Spoiled Supplies 1234734     |   ~12  5.90    9.0   142645 |     0  0.00     18   101979 |     -  1.40
+The Hoardmonger         241812 Toxic Spores 1234846         |     0  0.00   21.0    46800 |     0  0.00     37    19263 |     -  2.43
+The Hoardmonger         241812 Resourceful Measures 1235072 |     6  2.95    0.0        0 |     1  0.90      0        0 |  3.29     -
+The Hoardmonger         241812 Resourceful Measures 1235075 |     0  0.00    0.0        0 |     1  0.90      0        0 |     -     -
+The Hoardmonger         241812 Resourceful Measures 1235076 |     0  0.00    0.0        0 |     1  0.90      0        0 |     -     -
+The Hoardmonger         241812 Hearty Bellow 1235125        |     2  0.98   45.0    46897 |     1  0.67     55    39922 |  1.46  1.17
+The Hoardmonger         241812 Bonespike Slam 1235129       |     2  0.98    0.0        0 |     2  1.34      0        0 |  0.73     -
+The Hoardmonger         241812 Bonespiked 1235405           |     0  0.00    5.5    20214 |     1  0.90      3    18511 |     -  1.09
+Thornclaw Gatherer      241813 Melee 1                      |     0  0.00   40.0    87822 |     0  0.00     98   105023 |     -  0.84
+Thornclaw Gatherer      241813 Rotten Supplies 1297699      |   ~28  2.62   14.0    42012 |     0  0.00     24    38297 |     -  1.10
+Thornclaw Gatherer      241813 Rotten Ground 1297701        |     0  0.00    9.0    83821 |    25  3.42     28    76017 |     -  1.10
+Earthwhisper Tender     241814 Melee 1                      |     0  0.00   22.5    33458 |     0  0.00     18    60846 |     - 0.55*
+Earthwhisper Tender     241814 Earth Bolt 1241214           |    27  4.01   10.0   130836 |     9  3.31      9   118795 |  1.21  1.10
+Earthwhisper Tender     241814 Healing Breeze 1297696       |     6  0.89    0.0        0 |     2  0.49      0        0 |  1.82     -
+Keen-Eyed Striker       241816 Melee 1                      |     0  0.00   13.0    81262 |     0  0.00     23    93398 |     -  0.87
+Keen-Eyed Striker       241816 Razor Dive 1238439           |     0  0.00   49.5    33823 |     0  0.00     43    43272 |     -  0.78
+Keen-Eyed Striker       241816 Razor Dive 1238440           |     0  0.00    0.0        0 |     5  2.68      0        0 |     -     -
+Starvation Effigy       245567 Insatiable Hunger 1238801    |     6  6.63    0.0        0 |     0  6.11      0        0 |  1.08     -
+Keen-Eyed Striker       245752 Melee 1                      |     0  0.00    2.5   157401 |     0  0.00      9    71414 |     - 2.20*
+Keen-Eyed Striker       245752 Razor Dive 1238439           |     0  0.00    5.5    40638 |     0  0.00     33    36998 |     -  1.10
+Keen-Eyed Striker       245752 Razor Dive 1238440           |     0  0.00    0.0        0 |     3  2.23      0        0 |     -     -
+Keen-Eyed Striker       245752 Scavenge 1239394             |     0  0.00    0.0        0 |     1  0.64      0        0 |     -     -
+Spirit of Hunger        245855 Melee 1                      |     0  0.00   11.0    93822 |     0  0.00     13    79939 |     - 1.17*
+Spirit of Hunger        245855 Feast of Misery 1238687      |    11  3.09    0.0        0 |     4  2.75      0        0 |  1.12     -
+Spirit of Hunger        245855 Feast of Misery 1238725      |   ~37 10.39   89.5    53180 |     0  0.00     85    37074 |     -  1.43
+Spirit of Hunger        245855 Starvation Effigy 1238760    |    14  3.93    0.0        0 |     4  2.75      0        0 |  1.43     -
+
+creature-minutes alive (ours summed over the instances / retail): Environment 0.00/5.95, Xal'atath 0.00/0.08, Xal'atath 0.00/0.00, Territorial Matriarch 3.58/3.12, Curious Yearling 2.04/3.31, The Hoardmonger 2.04/1.32, Thornclaw Gatherer 10.68/6.99, Earthwhisper Tender 6.74/3.63, Keen-Eyed Striker 3.30/2.05, Starvation Effigy 0.91/0.17, Keen-Eyed Striker 0.28/1.16, Spirit of Hunger 3.56/1.29, Snake 0.00/0.00, Timid Treehopper 0.00/0.00

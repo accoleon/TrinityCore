@@ -1,0 +1,8 @@
+log "encounter [0-9]+ .The Hoardmonger. .* closed kill" >= 4
+log "encounter [0-9]+ .The Hoardmonger. .* closed kill .*, 0 deaths," >= 4
+log "The Hoardmonger .* leaps to the (Bone|Meat|Mushroom) Pile" >= 12
+log "The Hoardmonger .* event Slam spell 123(4021|5129) result 0" >= 4
+log "The Hoardmonger .* event Bellow spell 123(4681|5125) result 0" >= 4
+log "The Hoardmonger .* event Spoiled Supplies spell 1234233 result 0" >= 4
+log "Rotten Mushroom [0-9]+ stepped on by" >= 18
+log "Rotten Mushroom [0-9]+ at .* bursts: Putrid Burst" == 0

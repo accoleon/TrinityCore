@@ -1,0 +1,9 @@
+PASS  1  log  4 >= 4  encounter [0-9]+ .The Hoardmonger. .* closed kill
+PASS  2  log  4 >= 4  encounter [0-9]+ .The Hoardmonger. .* closed kill .*, 0 deat
+PASS  3  log  12 >= 12  The Hoardmonger .* leaps to the (Bone|Meat|Mushroom) Pile
+PASS  4  log  4 >= 4  The Hoardmonger .* event Slam spell 123(4021|5129) result 0
+PASS  5  log  6 >= 4  The Hoardmonger .* event Bellow spell 123(4681|5125) result 
+PASS  6  log  4 >= 4  The Hoardmonger .* event Spoiled Supplies spell 1234233 resu
+PASS  7  log  35 >= 18  Rotten Mushroom [0-9]+ stepped on by
+PASS  8  log  0 == 0  Rotten Mushroom [0-9]+ at .* bursts: Putrid Burst
+check: 8 passed, 0 failed

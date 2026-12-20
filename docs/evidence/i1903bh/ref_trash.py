@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Per creature and ability of a retail Den of Nalorakk Mythic+ fight (Warcraft Logs), from the run start to the end of
 The Hoardmonger's pull: casts, creature-minutes alive (first to last event of each enemy instance), casts per minute alive,
-hits on players, damage (amount + absorbed) per hit and per cast, unmitigated per hit, direct/tick split.
+landed hits on players, damage (amount + absorbed) per hit (also over the non-tank players' hits) and per cast, unmitigated per hit, direct/tick split.
 Usage: ref_trash.py RUN_ID [RUN_ID...]  (docs/reference/mplus/den-of-nalorakk/<RUN_ID>.json)  --json OUT optional"""
 import json
 import os
@@ -40,6 +40,8 @@ def run(rid):
     hoard = next(p for p in d['pulls'] if p['boss'] == 'The Hoardmonger')
     end = fs + int(hoard['fight_end_s'] * 1000)
     act, abil = actors(code)
+    pd = w.query('{ reportData { report(code: "%s") { playerDetails(fightIDs: [%d]) } } }' % (code, fight))['reportData']['report']
+    tanks = {p['id'] for p in ((pd['playerDetails'].get('data') or {}).get('playerDetails') or {}).get('tanks', [])}
     npc = {i: a for i, a in act.items() if a['type'] == 'NPC'}
     casts = ev(code, fight, fs, end, 'Casts', 'Enemies')
     taken = ev(code, fight, fs, end, 'DamageTaken', 'Friendlies')
@@ -57,19 +59,24 @@ def run(rid):
     for (i, inst), (lo, hi) in life.items():
         alive_min[npc[i]['gameID']] += (hi - lo) / 60000.0
         count[npc[i]['gameID']].add((i, inst))
-    rows = defaultdict(lambda: dict(casts=0, hits=0, amount=0, unmit=0, ticks=0, tick_amount=0, direct=0, direct_amount=0))
+    rows = defaultdict(lambda: dict(casts=0, hits=0, amount=0, unmit=0, ticks=0, tick_amount=0, direct=0, direct_amount=0,
+                                    nt_hits=0, nt_amount=0))
     for e in casts:
         if e['type'] != 'cast' or e.get('sourceID') not in npc:
             continue
         rows[(npc[e['sourceID']]['gameID'], e['abilityGameID'])]['casts'] += 1
     for e in taken:
-        if e['type'] != 'damage' or e.get('sourceID') not in npc:
+        # A landed hit only (hitType 0 miss, 7 dodge, 8 parry, 10 immune are not).
+        if e['type'] != 'damage' or e.get('sourceID') not in npc or e.get('hitType') in (0, 7, 8, 10):
             continue
         r = rows[(npc[e['sourceID']]['gameID'], e['abilityGameID'])]
         a = e.get('amount', 0) + e.get('absorbed', 0)
         r['hits'] += 1
         r['amount'] += a
         r['unmit'] += e.get('unmitigatedAmount', a)
+        if e.get('targetID') not in tanks:
+            r['nt_hits'] += 1
+            r['nt_amount'] += a
         if e.get('tick'):
             r['ticks'] += 1
             r['tick_amount'] += a
