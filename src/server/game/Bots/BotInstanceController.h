@@ -363,6 +363,13 @@ public:
     uint32 GetInstanceId() const { return _instanceId; }
     uint32 GetMapId() const { return _mapId; }
 
+    /// (Re)load `characters.bot_dungeon_kill_first` (the guides' `kill_first` lines); at world init and by
+    /// `.bots navlinks reload`. Swapped whole.
+    static void LoadKillFirst(bool reload = false);
+    /// The creature entries the damage dealers of this instance's parties kill first while one fights them, in priority
+    /// order (the guide's `kill_first` lines; empty: none). The target lane plans them (`BotAI::PlanTargetOrders`).
+    std::vector<uint32> KillFirstEntries() const;
+
     /// The controller's mutex, held by `Lock`. While one thread holds another controller, a further controller is
     /// only try-locked: a lookup that cannot take it answers "no run".
     class TC_GAME_API Lock

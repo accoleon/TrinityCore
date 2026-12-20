@@ -606,6 +606,56 @@ TEST_CASE("Target planner: healers take the focus, a tank only a priority focus 
         REQUIRE(order.Bot != freeTank.Bot);
 }
 
+TEST_CASE("Target planner: on trash the dealers kill the first kill-first creature, the tank keeps the pack, the healers heal", "[bottarget]")
+{
+    // Route pull 5 of Den of Nalorakk: two Starvation Effigies (kill_first rank 0) and a Volatile Totem (rank 1) fight
+    // the party; the tank holds the Spirit of Hunger (not in the snapshot: only kill-first creatures are).
+    ObjectGuid const Effigy1 = Guid(801);
+    ObjectGuid const Effigy2 = Guid(802);
+    ObjectGuid const Totem = Guid(799);
+    ObjectGuid const Spirit = Guid(810);
+    Fixture f;
+    std::vector<Dealer> dealers;
+    dealers.push_back(MakeDealer(1, false, 100.0f, { Effigy1, Effigy2, Totem }));
+    dealers.push_back(MakeDealer(2, false, 120.0f, { Effigy1, Effigy2, Totem }));
+    dealers.push_back(MakeDealer(5, true, 90.0f, { Effigy1, Effigy2, Totem }));
+    Dealer healer = MakeDealer(3, true, 0.0f, { Effigy1, Effigy2, Totem });
+    healer.Role = MemberRole::Healer;
+    Dealer tank = MakeDealer(4, false, 50.0f, { Effigy1, Effigy2, Totem });
+    tank.Role = MemberRole::Tank;
+    tank.Tanking = Spirit;
+    dealers.push_back(healer);
+    dealers.push_back(tank);
+    Snapshot snapshot = Fight({ MakeEnemy(Effigy2, 245567, UnitKind::Priority, 0, 300000), MakeEnemy(Totem, 272074, UnitKind::Priority, 1, 50000),
+        MakeEnemy(Effigy1, 245567, UnitKind::Priority, 0, 300000) }, dealers);
+    snapshot.Parties[0].Encounter = 0;
+    snapshot.Parties[0].Trash = true;
+    std::vector<Order> const plan = f.PlanAndCommit(snapshot);
+    // The lowest rank, then the one summoned first: Effigy1, by every damage dealer, melee and ranged alike.
+    REQUIRE(CountOn(plan, Effigy1, BotOrder::TargetRole::Focus) == 3);
+    REQUIRE(CountOn(plan, Effigy2, BotOrder::TargetRole::Focus) == 0);
+    REQUIRE(CountOn(plan, Totem, BotOrder::TargetRole::Focus) == 0);
+    for (Order const& order : plan)
+        REQUIRE((order.Bot != healer.Bot && order.Bot != tank.Bot));
+
+    // Effigy1 dead: the next order goes to Effigy2. A tank that holds nothing takes it too.
+    Fixture g;
+    tank.Tanking = ObjectGuid::Empty;
+    dealers[4] = tank;
+    Snapshot next = Fight({ MakeEnemy(Effigy2, 245567, UnitKind::Priority, 0, 300000), MakeEnemy(Totem, 272074, UnitKind::Priority, 1, 50000) }, dealers);
+    next.Parties[0].Trash = true;
+    std::vector<Order> const nextPlan = g.PlanAndCommit(next);
+    REQUIRE(CountOn(nextPlan, Effigy2, BotOrder::TargetRole::Focus) == 4);
+    for (Order const& order : nextPlan)
+        REQUIRE(order.Bot != healer.Bot);
+
+    // No kill-first creature left: the party drops out of the snapshot and its orders close.
+    Snapshot empty;
+    empty.NowMs = Now + 1000;
+    g.PlanAndCommit(empty);
+    REQUIRE(g.OpenOf(dealers[0].Bot) == nullptr);
+}
+
 TEST_CASE("Target strategy: boss-through needs the projected healing over the projected damage taken by the margin", "[bottarget]")
 {
     StrategyInput input;

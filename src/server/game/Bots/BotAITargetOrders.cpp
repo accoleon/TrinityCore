@@ -35,6 +35,7 @@
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "SpellAuraDefines.h"
+#include "TemporarySummon.h"
 #include "Timer.h"
 #include <algorithm>
 #include <list>
@@ -549,6 +550,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
     BotTargetPlan::Config const config;
     BotTargetPlan::Snapshot snapshot;
     snapshot.NowMs = getMSTime();
+    std::vector<uint32> const killFirst = controller.KillFirstEntries();
 
     for (ObjectGuid const& groupGuid : controller.RunGroups())
     {
@@ -567,14 +569,21 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
         if (!reader)
             continue;
         Creature* boss = nullptr;
-        BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(reader, &boss);
+        BotEncounter::Policy const* policy = BotEncounter::ActivePolicy(reader, &boss);
         if (!policy || !boss)
+        {
+            policy = nullptr;
+            boss = nullptr;
+        }
+        // With no encounter engaged the party's fight is trash: the lane plans only the guide's kill-first creatures.
+        if (!policy && killFirst.empty())
             continue;
 
         BotTargetPlan::Party party;
         party.Guid = groupGuid;
-        party.Encounter = policy->DungeonEncounterId;
-        party.AddShield = policy->BossShieldAura != 0;
+        party.Encounter = policy ? policy->DungeonEncounterId : 0;
+        party.AddShield = policy && policy->BossShieldAura != 0;
+        party.Trash = !policy;
         std::vector<Unit*> units;
         auto const addEnemy = [&](Creature* creature, BotTargetPlan::UnitKind kind, int32 rank)
         {
@@ -593,11 +602,12 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
             enemy.X = creature->GetPositionX();
             enemy.Y = creature->GetPositionY();
             enemy.CombatReach = creature->GetCombatReach();
-            enemy.NoDamage = (kind == BotTargetPlan::UnitKind::Boss && policy->BossShieldAura && creature->HasAura(policy->BossShieldAura))
+            enemy.NoDamage = (kind == BotTargetPlan::UnitKind::Boss && policy && policy->BossShieldAura
+                    && creature->HasAura(policy->BossShieldAura))
                 || creature->IsImmunedToDamage(SPELL_SCHOOL_MASK_ALL);
             // A walking add held in place (a stun or root of the tactic orders) walks on when the hold ends: its time
             // left is its distance at its walking pace either way.
-            if (kind == BotTargetPlan::UnitKind::Walking)
+            if (kind == BotTargetPlan::UnitKind::Walking && boss)
             {
                 float const speed = creature->GetSpeed(MOVE_WALK);
                 if (speed > 0.0f)
@@ -606,12 +616,35 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
             party.Enemies.push_back(std::move(enemy));
             units.push_back(creature);
         };
-        for (Creature* const engaged : BotEncounter::EngagedBosses(reader, *policy))
-            if (engaged->IsAlive() && reader->IsValidAttackTarget(engaged))
-                addEnemy(engaged, BotTargetPlan::UnitKind::Boss, 0);
+        if (!policy)
+        {
+            // A kill-first creature is the party's while it fights a member, or a member summoned it (a prison on it).
+            auto const fightsParty = [&](Creature* creature)
+            {
+                Unit* const summoner = creature->IsSummon() ? creature->ToTempSummon()->GetSummonerUnit() : nullptr;
+                for (Player* const member : members)
+                    if (summoner == member || creature->IsInCombatWith(member))
+                        return true;
+                return false;
+            };
+            for (std::size_t rank = 0; rank < killFirst.size(); ++rank)
+            {
+                std::list<Creature*> found;
+                reader->GetCreatureListWithEntryInGrid(found, killFirst[rank], TargetPlanSearchYards);
+                for (Creature* const creature : found)
+                    if (creature->IsAlive() && reader->IsValidAttackTarget(creature) && fightsParty(creature))
+                        addEnemy(creature, BotTargetPlan::UnitKind::Priority, int32(rank));
+            }
+            if (party.Enemies.empty())
+                continue;
+        }
+        if (policy)
+            for (Creature* const engaged : BotEncounter::EngagedBosses(reader, *policy))
+                if (engaged->IsAlive() && reader->IsValidAttackTarget(engaged))
+                    addEnemy(engaged, BotTargetPlan::UnitKind::Boss, 0);
         if (party.Enemies.empty())
             continue;
-        for (uint32 const entry : policy->PriorityAdds)
+        for (uint32 const entry : policy ? policy->PriorityAdds : std::vector<uint32>())
         {
             bool const walking = Contains(policy->SpreadAdds, entry);
             std::list<Creature*> found;
@@ -646,6 +679,15 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                         dealer.Tanking = unit->GetGUID();
                         break;
                     }
+            // On trash the tank keeps the pack: any other creature it holds counts, before a kill-first one.
+            if (dealer.Role == BotTargetPlan::MemberRole::Tank && party.Trash)
+                for (Unit* const attacker : member->getAttackers())
+                    if (attacker->IsAlive() && attacker->GetVictim() == member
+                        && std::find(units.begin(), units.end(), attacker) == units.end())
+                    {
+                        dealer.Tanking = attacker->GetGUID();
+                        break;
+                    }
             dealer.Alive = member->IsAlive();
             dealer.CanAct = !member->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING)
                 && !member->HasUnitFlag(UNIT_FLAG_PACIFIED);
@@ -666,7 +708,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
             continue;
 
         // The strategy of the walking adds.
-        if (WalkingAddRite const* const rite = RiteOf(policy->DungeonEncounterId))
+        if (WalkingAddRite const* const rite = policy ? RiteOf(policy->DungeonEncounterId) : nullptr)
             ChooseWalkingAddStrategy(controller, map, *rite, groupGuid, members, boss, reader, policy->DungeonEncounterId,
                 snapshot.NowMs, party);
         snapshot.Parties.push_back(std::move(party));

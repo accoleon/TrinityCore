@@ -27,6 +27,8 @@
 #include "BotPositionOrders.h"
 #include "BotPullPlanOrders.h"
 #include "BotSoakOrders.h"
+#include "BotEventLog.h"
+#include "DatabaseEnv.h"
 #include "Group.h"
 #include "GroupMgr.h"
 #include "Log.h"
@@ -37,6 +39,7 @@
 #include "World.h"
 #include <algorithm>
 #include <optional>
+#include <shared_mutex>
 
 namespace
 {
@@ -626,6 +629,43 @@ void BotInstanceController::Update(InstanceMap* map, uint32 /*diff*/)
 
     CloseGoneRuns("no member of the party is in its dungeon state any more (a member that never enters the world "
         "again cannot give its own place up)");
+}
+
+namespace
+{
+    std::shared_mutex KillFirstLock;
+    std::map<uint32, std::vector<uint32>> KillFirstByMap;   // guarded by KillFirstLock
+}
+
+void BotInstanceController::LoadKillFirst(bool reload)
+{
+    std::map<uint32, std::vector<uint32>> fresh;
+    uint32 rows = 0;
+    if (PreparedQueryResult result = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_DUNGEON_KILL_FIRST)))
+    {
+        do
+        {
+            Field* const fields = result->Fetch();
+            fresh[fields[0].GetUInt32()].push_back(fields[1].GetUInt32());
+            ++rows;
+        } while (result->NextRow());
+    }
+    std::size_t const maps = fresh.size();
+    {
+        std::unique_lock<std::shared_mutex> guard(KillFirstLock);
+        KillFirstByMap.swap(fresh);
+    }
+    BotEvent ev("Debug", "startup", "kill_first");
+    ev.Str("phase", reload ? "reload" : "startup").UInt("rows", rows).UInt("maps", maps);
+    ev.By(reload ? "gm" : "framework");
+    ev.Emit();
+}
+
+std::vector<uint32> BotInstanceController::KillFirstEntries() const
+{
+    std::shared_lock<std::shared_mutex> guard(KillFirstLock);
+    auto const itr = KillFirstByMap.find(_mapId);
+    return itr == KillFirstByMap.end() ? std::vector<uint32>() : itr->second;
 }
 
 void BotInstanceController::OnInstanceMapUpdate(InstanceMap* map, uint32 diff)

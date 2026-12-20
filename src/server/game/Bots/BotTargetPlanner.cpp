@@ -493,6 +493,8 @@ namespace BotTargetPlan
                     healerFocus = boss;
             for (Dealer const* member : others)
             {
+                if (party.Trash && member->Role == MemberRole::Healer)
+                    continue;
                 if (member->Role == MemberRole::Tank)
                 {
                     if (!focus || Refused(lane, member->Bot, focus->Guid, now) || focus->Kind != UnitKind::Priority

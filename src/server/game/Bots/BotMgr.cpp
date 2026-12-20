@@ -16,6 +16,7 @@
  */
 
 #include "BotMgrInternal.h"
+#include "BotInstanceController.h"
 
 namespace
 {
@@ -345,6 +346,8 @@ void BotMgr::Initialize()
     // maps, not about a run. `.bots navlinks reload` re-runs this at runtime.
     sBotDungeonMgr->LoadNavLinks();
     sBotDungeonMgr->LoadDungeonGates();
+    // The guides' kill-first trash (`bot_dungeon_kill_first`), planned by each instance controller's target lane.
+    BotInstanceController::LoadKillFirst();
     // The encounter policies of the guides (`bot_encounter`); `.bots encounter reload` re-runs this at runtime.
     BotEncounter::LoadPolicies();
 

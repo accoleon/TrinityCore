@@ -3073,6 +3073,7 @@ public:
         {
             sBotDungeonMgr->LoadNavLinks(true);
             sBotDungeonMgr->LoadDungeonGates(true);
+            BotInstanceController::LoadKillFirst(true);
         }
 
         std::vector<uint32> const maps = sBotDungeonMgr->GetNavLinkMaps();
