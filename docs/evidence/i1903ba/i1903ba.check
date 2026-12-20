@@ -1,0 +1,6 @@
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id=264 AND LOCATE('own_summon_distance(225409) > 8 -> cast_at 108287 at victim', rotation) > 0 AND LOCATE('dot_still_running(188389)', rotation) > 0" == 1
+db characters "SELECT COUNT(*) FROM updates WHERE name='2026_12_18_01_characters_bot_rotation_generated.sql'" == 1
+log "Totemic Projection 108287: Kukokarn[a-z] moves totem 225409" >= 2
+log "Healing Rain 73920: Surging Totem of Kukokarn[a-z] pulses at .*, [0-9]{3} ms left" >= 2
+log "Roll the Bones 1214909 of Saedragliax[a-z] rolled set" >= 4
+log "encounter [0-9]+ .The Hoardmonger. .* closed kill" >= 2

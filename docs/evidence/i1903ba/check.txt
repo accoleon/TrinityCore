@@ -1,0 +1,7 @@
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='nat
+PASS  2  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_18_01_chara
+PASS  3  log  43 >= 2  Totemic Projection 108287: Kukokarn[a-z] moves totem 225409
+PASS  4  log  29 >= 2  Healing Rain 73920: Surging Totem of Kukokarn[a-z] pulses at
+PASS  5  log  29 >= 4  Roll the Bones 1214909 of Saedragliax[a-z] rolled set
+PASS  6  log  2 >= 2  encounter [0-9]+ .The Hoardmonger. .* closed kill
+check: 6 passed, 0 failed
