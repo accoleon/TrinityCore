@@ -400,6 +400,22 @@ class spell_rog_blade_flurry : public AuraScript
     Unit* _procTarget = nullptr;
 };
 
+// 22482 - Blade Flurry (the copy)
+// Each copy strikes the one enemy it is cast at: DB2 gives the effect 25 chain targets at full damage, which the copy script
+// does not use (it picks the targets and casts once per target), so the chain list is emptied.
+class spell_rog_blade_flurry_copy : public SpellScript
+{
+    void ClearChain(std::list<WorldObject*>& targets)
+    {
+        targets.clear();
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_rog_blade_flurry_copy::ClearChain, EFFECT_0, TARGET_UNIT_TARGET_ENEMY);
+    }
+};
+
 // 31230 - Cheat Death
 class spell_rog_cheat_death : public AuraScript
 {
@@ -1677,12 +1693,17 @@ class spell_rog_finisher_combo_point_damage : public SpellScript
             pctMod *= std::max(1, SpentComboPoints() + _superchargeBonus);
     }
 
-    // The damage bonus aura lands on the caster: its hit is the one that can add the second stack.
+    // The damage bonus aura lands on the caster: its hit is the one that can add the second stack. Each cast is its own
+    // stack with its own combo point duration ("multiple instances of this bonus can overlap": SpellMgr gives 315341
+    // separate stack durations).
     void HandleBonusStack()
     {
         Unit* caster = GetCaster();
         if (GetSpellInfo()->Id != BetweenTheEyes || GetHitUnit() != caster)
             return;
+        if (Aura const* bonus = caster->GetAura(BetweenTheEyes, caster->GetGUID()))
+            TC_LOG_DEBUG("spells.rogue", "Between the Eyes 315341: {} spent {} combo points, bonus {} stacks, {} ms left (max {} ms)",
+                caster->GetName(), SpentComboPoints(), bonus->GetStackAmount(), bonus->GetDuration(), bonus->GetMaxDuration());
         AuraEffect const* twoStacks = caster->GetAuraEffect(GravediggerDoubleStack, EFFECT_0);
         if (!twoStacks || !roll_chance(twoStacks->GetAmount()))
             return;
@@ -2240,6 +2261,7 @@ namespace OutlawSpells
     static constexpr uint32 BladeRushDamage = 271881;
     static constexpr uint32 BladeRushEnergy = 271896;
     static constexpr uint32 BladeFlurryStrike = 331850;
+    static constexpr uint32 BladeFlurryStrikeDeft = 429951;
     static constexpr uint32 DeftManeuvers = 381878;
     static constexpr uint32 DeftManeuversEnergize = 426586;
     static constexpr uint32 DancingSteel = 272026;
@@ -2451,17 +2473,20 @@ class spell_rog_blade_rush_damage : public SpellScript
 };
 
 // 13877 - Blade Flurry (cast)
-// The cast strikes nearby enemies with 331850.
+// The cast strikes nearby enemies with 331850, or with 429951 when the rogue has Deft Maneuvers 381878 (SimulationCraft
+// blade_flurry_t: deft_maneuvers ? 429951 : 331850; 429951 also carries Deadly Precision's spell label 3052).
 class spell_rog_blade_flurry_cast : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ OutlawSpells::BladeFlurryStrike });
+        return ValidateSpellInfo({ OutlawSpells::BladeFlurryStrike, OutlawSpells::BladeFlurryStrikeDeft });
     }
 
     void HandleAfterCast()
     {
-        GetCaster()->CastSpell(GetCaster(), OutlawSpells::BladeFlurryStrike, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
+        Unit* caster = GetCaster();
+        uint32 const strike = caster->HasAura(OutlawSpells::DeftManeuvers) ? OutlawSpells::BladeFlurryStrikeDeft : OutlawSpells::BladeFlurryStrike;
+        caster->CastSpell(caster, strike, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
     }
 
     void Register() override
@@ -2470,7 +2495,7 @@ class spell_rog_blade_flurry_cast : public SpellScript
     }
 };
 
-// 331850 - Blade Flurry (initial strike)
+// 331850, 429951 - Blade Flurry (initial strike)
 // Strikes up to 5 enemies (8 with Dancing Steel 272026). Deft Maneuvers 381878: EFFECT_1 combo points per target struck
 // (426586) and the energy cost rises by EFFECT_2 per target, up to EFFECT_3.
 class spell_rog_blade_flurry_strike : public SpellScript
@@ -2683,6 +2708,7 @@ void AddSC_rogue_spell_scripts()
     RegisterSpellScript(spell_rog_blade_rush_damage);
     RegisterSpellScript(spell_rog_blade_flurry_cast);
     RegisterSpellScript(spell_rog_blade_flurry_strike);
+    RegisterSpellScript(spell_rog_blade_flurry_copy);
     RegisterSpellScript(spell_rog_adrenaline_rush);
     RegisterSpellScript(spell_rog_preparation);
     RegisterSpellScript(spell_rog_thistle_tea);

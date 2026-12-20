@@ -982,7 +982,19 @@ void Aura::SetDuration(int32 duration, bool withMods)
 
     m_duration = duration;
     if (GetSpellInfo()->HasAttribute(SPELL_ATTR15_AURA_HAS_SEPARATE_STACK_DURATIONS))
+    {
         SetLastStackDuration(duration);
+        // The aura lasts until its last stack drops: a new stack with a shorter duration does not end the older ones.
+        if (duration > 0 && !m_stackDropTimes.empty())
+        {
+            int32 const lastDrop = int32(std::chrono::duration_cast<Milliseconds>((m_stackDropTimes.begin() + (std::ssize(m_stackDropTimes) - 1))->DropTime - GameTime::Now()).count());
+            if (lastDrop > m_duration)
+            {
+                m_duration = lastDrop;
+                m_maxDuration = std::max(m_maxDuration, lastDrop);
+            }
+        }
+    }
 
     SetNeedClientUpdateForTargets();
 }

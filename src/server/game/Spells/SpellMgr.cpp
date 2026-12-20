@@ -5355,6 +5355,14 @@ void SpellMgr::LoadSpellInfoCorrections()
         spellInfo->AttributesEx15 |= SPELL_ATTR15_AURA_HAS_SEPARATE_STACK_DURATIONS;
     });
 
+    // Between the Eyes (Outlaw): "Multiple instances of this bonus can overlap" - each cast's damage bonus is a stack lasting
+    // that cast's combo point duration (SpellDuration 910: 2 s + 2 s per combo point) instead of every cast refreshing all
+    // stacks (DB2 SpellMisc has no Attributes15 bit for it)
+    ApplySpellFix({ 315341 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->AttributesEx15 |= SPELL_ATTR15_AURA_HAS_SEPARATE_STACK_DURATIONS;
+    });
+
     // Judgment (Retribution Divine Toll): spell_pal_divine_toll casts it as a triggered spell at up to 5 enemies all
     // around the paladin; DB2 FacingCasterFlags 1 would fail every target behind the caster with UNIT_NOT_INFRONT
     // (Spell::CheckRange checks facing on triggered casts too). Only Divine Toll casts 406957; Judgment 20271 keeps it.

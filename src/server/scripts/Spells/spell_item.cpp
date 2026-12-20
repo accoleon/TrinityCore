@@ -24,12 +24,14 @@
 #include "ScriptMgr.h"
 #include <bit>
 #include "Battleground.h"
+#include "CellImpl.h"
 #include "CommonPredicates.h"
 #include "Containers.h"
 #include "Creature.h"
 #include "CreatureAIImpl.h"
 #include "DB2Stores.h"
 #include "GameTime.h"
+#include "GridNotifiersImpl.h"
 #include "Group.h"
 #include "Item.h"
 #include "Log.h"
@@ -5759,8 +5761,36 @@ class spell_item_perfected_guillotine : public SpellScript
         GetCaster()->CastSpell(GetHitUnit(), SPELL_VENOMFANG_DEBUFF, CastSpellExtraArgs(GetSpell()));
     }
 
+    // The ricochet: the chain search (7.5 yd jump for a ranged spell) can come back empty for an enemy the axe reaches;
+    // the second target is then the enemy nearest the first one within RicochetYd.
+    void HandleRicochet(std::list<WorldObject*>& targets) const
+    {
+        Unit* caster = GetCaster();
+        Unit* primary = GetExplTargetUnit();
+        std::size_t const found = targets.size();
+        if (targets.empty() && primary)
+        {
+            std::list<Unit*> enemies;
+            Trinity::AnyUnfriendlyUnitInObjectRangeCheck check(primary, caster, RicochetYd);
+            Trinity::UnitListSearcher searcher(primary, enemies, check);
+            Cell::VisitAllObjects(primary, searcher, RicochetYd);
+            Unit* nearest = nullptr;
+            for (Unit* enemy : enemies)
+                if (enemy != primary && enemy->IsAlive() && caster->IsValidAttackTarget(enemy) && !enemy->IsTotem() && !enemy->IsCritter()
+                    && (!nearest || primary->GetExactDist(enemy) < primary->GetExactDist(nearest)))
+                    nearest = enemy;
+            if (nearest)
+                targets.push_back(nearest);
+        }
+        TC_LOG_DEBUG("spells.item", "Perfected Guillotine 1306624: {} at {} ricochet chain {} -> {} targets", caster->GetName(),
+            primary ? primary->GetName() : std::string("none"), found, targets.size() + 1);
+    }
+
+    static constexpr float RicochetYd = 8.0f;
+
     void Register() override
     {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_item_perfected_guillotine::HandleRicochet, EFFECT_0, TARGET_UNIT_TARGET_ENEMY);
         CalcDamage += SpellCalcDamageFn(spell_item_perfected_guillotine::CalculateDamage);
         OnEffectHitTarget += SpellEffectFn(spell_item_perfected_guillotine::HandleVenomfang, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
     }

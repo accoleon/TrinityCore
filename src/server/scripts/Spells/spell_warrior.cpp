@@ -23,6 +23,7 @@
 
 #include "ScriptMgr.h"
 #include "CellImpl.h"
+#include "GameTime.h"
 #include "GridNotifiers.h"
 #include "Map.h"
 #include "MoveSpline.h"
@@ -3137,8 +3138,49 @@ enum WarriorSlayersDominance
     SPELL_WARRIOR_EXECUTIONER                       = 445584,
     SPELL_WARRIOR_BLADESTORM_SLAYER                 = 446035,
     SPELL_WARRIOR_OVERWHELMING_BLADES               = 444772,
-    SPELL_WARRIOR_OVERWHELMED                       = 445836
+    SPELL_WARRIOR_OVERWHELMED                       = 445836,
+    SPELL_WARRIOR_CLEAVE                            = 845
 };
+
+// 444775 - Reap the Storm: "When Cleave hits $s2 or more targets you have a $s3% chance to unleash a flurry of steel"
+// (Arms; Fury's Rampage rolls $s4). Its effects are dummies: Cleave (spell_warr_cleave_reap_the_storm) and Sudden Death
+// with Imminent Demise (spell_warr_sudden_death_spent) trigger 446005. Both share the aura's own proc recovery (500 ms) as
+// one internal cooldown, as SimulationCraft's reap_the_storm_icd; the aura never procs by itself.
+class spell_warr_reap_the_storm : public AuraScript
+{
+    bool CheckProc(ProcEventInfo& /*eventInfo*/)
+    {
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_warr_reap_the_storm::CheckProc);
+    }
+
+public:
+    bool TryStart()
+    {
+        TimePoint const now = GameTime::Now();
+        if (now < _ready)
+            return false;
+        _ready = now + Milliseconds(std::max<uint32>(GetSpellInfo()->ProcCooldown, 500));
+        return true;
+    }
+
+private:
+    TimePoint _ready = TimePoint::min();
+};
+
+// Whether a Reap the Storm trigger may fire now (the shared internal cooldown), starting the cooldown when it may.
+static bool TryReapTheStorm(Unit* warrior)
+{
+    Aura* talent = warrior->GetAura(SPELL_WARRIOR_REAP_THE_STORM_TALENT);
+    if (!talent)
+        return false;
+    spell_warr_reap_the_storm* script = talent->GetScript<spell_warr_reap_the_storm>();
+    return !script || script->TryStart();
+}
 
 // 444767 - Slayer's Dominance
 class spell_warr_slayers_dominance : public AuraScript
@@ -3149,16 +3191,19 @@ class spell_warr_slayers_dominance : public AuraScript
     }
 
     // Checked for the whole aura: effect 1 is a dummy, and its proc alone would start the proc cooldown.
+    // Cleave rolls for each enemy it hits (SimulationCraft cleave_t proc_slayers_strike_per_target); the first success starts
+    // the 500 ms proc cooldown (SpellAuraOptions ProcCategoryRecovery), so one Cleave triggers at most one Slayer's Strike.
     bool CheckProc(ProcEventInfo& eventInfo)
     {
         Unit* actor = eventInfo.GetActor();
         Unit* target = eventInfo.GetActionTarget();
-        if (!actor || !target || target != actor->GetVictim())
+        Spell const* procSpell = eventInfo.GetProcSpell();
+        bool const cleave = procSpell && procSpell->GetSpellInfo()->Id == SPELL_WARRIOR_CLEAVE;
+        if (!actor || !target || target == actor || (!cleave && target != actor->GetVictim()))
             return false;
 
         // One roll per ability used: the strikes an ability triggers (Raging Blow's and Crushing Blow's two hands,
         // Rampage's four strikes, Odyn's Fury's hits) are triggered spells and do not roll again.
-        Spell const* procSpell = eventInfo.GetProcSpell();
         if (!procSpell || procSpell->IsTriggered())
             return false;
 
@@ -3242,8 +3287,10 @@ class spell_warr_sudden_death_spent : public AuraScript
             });
             AuraEffect const* chance = warrior->GetAuraEffect(SPELL_WARRIOR_IMMINENT_DEMISE_TALENT, EFFECT_1);
             AuraEffect const* effectiveness = warrior->GetAuraEffect(SPELL_WARRIOR_IMMINENT_DEMISE_TALENT, EFFECT_2);
-            if (warrior->HasAura(SPELL_WARRIOR_REAP_THE_STORM_TALENT) && chance && effectiveness && roll_chance(chance->GetAmountAsInt()))
+            if (warrior->HasAura(SPELL_WARRIOR_REAP_THE_STORM_TALENT) && chance && effectiveness && roll_chance(chance->GetAmountAsInt())
+                && TryReapTheStorm(warrior))
             {
+                TC_LOG_DEBUG("spells.warrior", "Reap the Storm 446005: {} Sudden Death Execute", warrior->GetName());
                 CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
                 args.SetTriggeringSpell(eventInfo.GetProcSpell());
                 if (effectiveness->GetAmountAsInt() != 100)
@@ -3764,6 +3811,48 @@ class spell_warr_fervor_of_battle : public SpellScript
     int32 _hits = 0;
 };
 
+// 845 - Cleave: Reap the Storm 444775 - when Cleave hits EFFECT_1 or more targets, an EFFECT_2 percent chance to cast 446005
+// at full effect, behind the internal cooldown it shares with the Sudden Death trigger.
+class spell_warr_cleave_reap_the_storm : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_WARRIOR_REAP_THE_STORM_TALENT, EFFECT_2 } }) && ValidateSpellInfo({ SPELL_WARRIOR_REAP_THE_STORM_DAMAGE });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_WARRIOR_REAP_THE_STORM_TALENT);
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/)
+    {
+        ++_hits;
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* warrior = GetCaster();
+        AuraEffect const* minTargets = warrior->GetAuraEffect(SPELL_WARRIOR_REAP_THE_STORM_TALENT, EFFECT_1);
+        AuraEffect const* chance = warrior->GetAuraEffect(SPELL_WARRIOR_REAP_THE_STORM_TALENT, EFFECT_2);
+        if (!minTargets || !chance || _hits < minTargets->GetAmountAsInt() || !roll_chance(chance->GetAmountAsInt()) || !TryReapTheStorm(warrior))
+            return;
+        warrior->CastSpell(warrior, SPELL_WARRIOR_REAP_THE_STORM_DAMAGE, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+        TC_LOG_DEBUG("spells.warrior", "Reap the Storm 446005: {} Cleave hit {} targets", warrior->GetName(), _hits);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_warr_cleave_reap_the_storm::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+        AfterCast += SpellCastFn(spell_warr_cleave_reap_the_storm::HandleAfterCast);
+    }
+
+    int32 _hits = 0;
+};
+
 // 1464 - Slam: the Fervor of Battle Slam's damage bonus.
 class spell_warr_fervor_of_battle_slam : public SpellScript
 {
@@ -4183,6 +4272,8 @@ void AddSC_warrior_spell_scripts()
     RegisterSpellScript(spell_warr_warriors_wrath);
     RegisterSpellScript(spell_warr_mortal_wounds);
     RegisterSpellScript(spell_warr_fervor_of_battle);
+    RegisterSpellScript(spell_warr_cleave_reap_the_storm);
+    RegisterSpellScript(spell_warr_reap_the_storm);
     RegisterSpellScript(spell_warr_fervor_of_battle_slam);
     RegisterSpellScript(spell_warr_dreadnaught);
     RegisterSpellScript(spell_warr_dreadnaught_damage);

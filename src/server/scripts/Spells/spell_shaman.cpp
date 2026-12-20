@@ -1950,9 +1950,103 @@ class spell_sha_healing_rain : public AuraScript
         }
     }
 
+    // The pulse period follows the shaman's haste, as retail's rain pulses faster with haste. 73920 carries no
+    // SPELL_ATTR5_SPELL_HASTE_AFFECTS_PERIODIC, and a Surging Totem's rain is the totem's aura (a totem has no haste of
+    // its own), so the owning shaman's casting speed is applied here.
+    void CalcPeriod(AuraEffect const* /*aurEff*/, bool& isPeriodic, int32& period) const
+    {
+        if (!isPeriodic || period <= 0 || GetSpellInfo()->HasAttribute(SPELL_ATTR5_SPELL_HASTE_AFFECTS_PERIODIC))
+            return;
+        Unit* caster = GetCaster();
+        Unit* shaman = caster && caster->IsTotem() ? caster->GetOwner() : caster;
+        if (!shaman)
+            return;
+        int32 const base = period;
+        period = std::max(1, int32(period * *shaman->m_unitData->ModCastingSpeed));
+        TC_LOG_DEBUG("spells.shaman", "Healing Rain 73920: {} of {} pulses every {} ms (base {} ms)", caster->IsTotem() ? "Surging Totem rain" : "rain",
+            shaman->GetName(), period, base);
+    }
+
     void Register() override
     {
+        DoEffectCalcPeriodic += AuraEffectCalcPeriodicFn(spell_sha_healing_rain::CalcPeriod, EFFECT_2, SPELL_AURA_PERIODIC_DUMMY);
         OnEffectPeriodic += AuraEffectPeriodicFn(spell_sha_healing_rain::HandleEffectPeriodic, EFFECT_2, SPELL_AURA_PERIODIC_DUMMY);
+    }
+};
+
+// 382309 - Ancestral Awakening
+// "When you heal with your Healing Wave or Riptide you have a $s2% chance to summon an Ancestral spirit to aid you, instantly
+// healing an injured friendly party or raid target within 40 yards for $s1% of the amount healed. Critical strikes increase
+// this chance to $s3%." EFFECT_0 (a proc trigger aura with no trigger spell) holds the percent per rank; the spell_proc row
+// limits the proc to Healing Wave 77472 and Riptide 61295's heal. 382311 heals the most injured ally (spell_sha_ancestral_awakening_heal).
+class spell_sha_ancestral_awakening : public AuraScript
+{
+    static constexpr uint32 AncestralAwakeningHeal = 382311;
+
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ AncestralAwakeningHeal }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 } });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        HealInfo const* heal = eventInfo.GetHealInfo();
+        return heal && heal->GetHeal() > 0;
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* shaman = GetTarget();
+        bool const crit = (eventInfo.GetHitMask() & PROC_HIT_CRITICAL) != 0;
+        AuraEffect const* chance = GetEffect(crit ? EFFECT_2 : EFFECT_1);
+        if (!chance || !roll_chance(chance->GetAmount()))
+            return;
+        int32 const amount = int32(CalculatePct(eventInfo.GetHealInfo()->GetHeal(), aurEff->GetAmount()));
+        if (amount <= 0)
+            return;
+        TC_LOG_DEBUG("spells.shaman", "Ancestral Awakening 382309: {} {} heal {}{} -> {}% = {}", shaman->GetName(),
+            eventInfo.GetSpellInfo() ? eventInfo.GetSpellInfo()->Id : 0, eventInfo.GetHealInfo()->GetHeal(), crit ? " (crit)" : "",
+            aurEff->GetAmount(), amount);
+        shaman->CastSpell(shaman, AncestralAwakeningHeal, CastSpellExtraArgs(aurEff).AddSpellMod(SPELLVALUE_BASE_POINT0, amount));
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_sha_ancestral_awakening::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_sha_ancestral_awakening::HandleProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+// 382311 - Ancestral Awakening (heal): one injured ally within 40 yd, the one with the lowest health percent.
+class spell_sha_ancestral_awakening_heal : public SpellScript
+{
+    void SelectTarget(std::list<WorldObject*>& targets) const
+    {
+        WorldObject* pick = nullptr;
+        float lowest = 100.0f;
+        for (WorldObject* object : targets)
+        {
+            Unit* unit = object->ToUnit();
+            if (!unit || !unit->IsAlive() || unit->IsFullHealth())
+                continue;
+            if (unit->GetHealthPct() < lowest)
+            {
+                lowest = unit->GetHealthPct();
+                pick = object;
+            }
+        }
+        targets.clear();
+        if (pick)
+        {
+            targets.push_back(pick);
+            TC_LOG_DEBUG("spells.shaman", "Ancestral Awakening 382311: {} heals {} at {:.1f}%", GetCaster()->GetName(), pick->GetName(), lowest);
+        }
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_sha_ancestral_awakening_heal::SelectTarget, EFFECT_0, TARGET_UNIT_CASTER_AREA_RAID);
     }
 };
 
@@ -7077,6 +7171,8 @@ void AddSC_shaman_spell_scripts()
     RegisterSpellScript(spell_sha_flametongue_weapon_aura);
     RegisterSpellScript(spell_sha_hailstorm);
     RegisterSpellScript(spell_sha_healing_rain);
+    RegisterSpellScript(spell_sha_ancestral_awakening);
+    RegisterSpellScript(spell_sha_ancestral_awakening_heal);
     RegisterSpellScript(spell_sha_healing_rain_areatrigger);
     RegisterSpellScript(spell_sha_healing_rain_target_limit);
     RegisterSpellScript(spell_sha_surging_totem);

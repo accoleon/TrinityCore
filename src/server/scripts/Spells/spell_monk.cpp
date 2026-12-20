@@ -1606,6 +1606,88 @@ class spell_monk_blackout_kick : public SpellScript
     }
 };
 
+// 205523 - Blackout Kick (Brewmaster)
+// Invoke Niuzao, the Black Ox 132578: "Niuzao ... Stomps when you cast Blackout Kick, damaging all nearby enemies": while the
+// monk has the Invoke aura, each Blackout Kick makes the monk's Niuzao 73967 cast Stomp 227291 (8 yd around Niuzao), behind
+// Stomp's own 5 s cooldown (SimulationCraft blackout_kick_t::execute).
+class spell_monk_blackout_kick_niuzao_stomp : public SpellScript
+{
+    static constexpr uint32 InvokeNiuzao = 132578;
+    static constexpr uint32 NiuzaoEntry = 73967;
+    static constexpr uint32 Stomp = 227291;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ InvokeNiuzao, Stomp });
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* monk = GetCaster();
+        if (!monk->HasAura(InvokeNiuzao))
+            return;
+        std::list<TempSummon*> niuzaos;
+        monk->GetAllMinionsByEntry(niuzaos, NiuzaoEntry);
+        SpellInfo const* stomp = sSpellMgr->AssertSpellInfo(Stomp, monk->GetMap()->GetDifficultyID());
+        for (TempSummon* niuzao : niuzaos)
+        {
+            if (!niuzao->IsAlive())
+                continue;
+            if (niuzao->GetSpellHistory()->HasCooldown(stomp))
+            {
+                TC_LOG_DEBUG("spells.monk", "Niuzao Stomp 227291: {} Blackout Kick, Stomp on cooldown", monk->GetName());
+                continue;
+            }
+            SpellCastResult const result = niuzao->CastSpell(niuzao, Stomp, CastSpellExtraArgsInit{
+                .TriggerFlags = TriggerCastFlags(TRIGGERED_FULL_MASK & ~TRIGGERED_IGNORE_SPELL_AND_CATEGORY_CD),
+                .TriggeringSpell = GetSpell()
+            });
+            if (result == SPELL_CAST_OK && !niuzao->GetSpellHistory()->HasCooldown(stomp))
+                niuzao->GetSpellHistory()->StartCooldown(stomp, 0, nullptr);
+            TC_LOG_DEBUG("spells.monk", "Niuzao Stomp 227291: {} Blackout Kick, Niuzao stomps (result {})", monk->GetName(), uint32(result));
+        }
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_monk_blackout_kick_niuzao_stomp::HandleAfterCast);
+    }
+};
+
+// 115181 - Breath of Fire (Brewmaster)
+// "Targets affected by Keg Smash will also burn, taking $123725o1 Fire damage and dealing $123725s2% reduced damage to you":
+// an enemy hit that carries this monk's Keg Smash 121253 (or Special Delivery 196733, "drenched in brew, vulnerable to
+// Breath of Fire") burns with 123725 (SimulationCraft breath_of_fire_t::impact).
+class spell_monk_breath_of_fire_burn : public SpellScript
+{
+    static constexpr uint32 SpecialDelivery = 196733;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_BREATH_OF_FIRE_DOT, SPELL_MONK_KEG_SMASH, SpecialDelivery });
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/) const
+    {
+        Unit* monk = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!target || !target->IsAlive())
+            return;
+        if (!target->HasAura(SPELL_MONK_KEG_SMASH, monk->GetGUID()) && !target->HasAura(SpecialDelivery, monk->GetGUID()))
+            return;
+        monk->CastSpell(target, SPELL_MONK_BREATH_OF_FIRE_DOT, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+        TC_LOG_DEBUG("spells.monk", "Breath of Fire 123725: {} burns {}", monk->GetName(), target->GetName());
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_monk_breath_of_fire_burn::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
 // 115181 - Breath of Fire (Brewmaster)
 // Dragonfire Brew 383994 EFFECT_0 (a dummy aura): after Breath of Fire the monk breathes fire that many more times, 1.5 s
 // apart, each 387621, as SimulationCraft's breath_of_fire_t::execute.
@@ -6816,6 +6898,8 @@ void AddSC_monk_spell_scripts()
     RegisterSpellScript(spell_monk_thunder_focus_tea);
     RegisterSpellScript(spell_monk_tiger_palm);
     RegisterSpellScript(spell_monk_breath_of_fire_dragonfire_brew);
+    RegisterSpellScript(spell_monk_breath_of_fire_burn);
+    RegisterSpellScript(spell_monk_blackout_kick_niuzao_stomp);
     RegisterSpellScript(spell_monk_celestial_infusion);
     RegisterSpellScript(spell_monk_vital_flame);
     RegisterSpellScript(spell_monk_celestial_fortune);

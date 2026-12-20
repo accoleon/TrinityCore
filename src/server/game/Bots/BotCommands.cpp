@@ -689,6 +689,9 @@ public:
             // `.bots kill <bot> [<bot> ...]`: the bots die at once, in one call (forced deaths for a battle res test).
             { "kill", HandleBotsKillCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "enemycast", HandleBotsEnemyCastCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
+            // `.bots dummies <bot> <count> [entry] [radius] [seconds] [dmgPct]`: a pack of rooted enemies around a point
+            // in front of the bot, engaged with the bot and its group (a staged area-damage check).
+            { "dummies", HandleBotsDummiesCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             // The console's `.damage` for a HEALTH_PCT staging - an enemy near a bot set to a health percent.
             { "enemyhp", HandleBotsEnemyHpCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "open", HandleBotsOpenCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
@@ -3287,6 +3290,75 @@ public:
                 creature->DespawnOrUnsummon();
             }
         }, 250ms);
+    }
+
+    // .bots dummies <bot> <count> [entry] [radius] [seconds] [dmgPct]: <count> creatures of <entry> (default 225982, the
+    // Cleave Training Dummy), one at a point 4 yd in front of the bot and the rest on a circle of <radius> yd (default 3)
+    // round it, hostile, rooted, with health for a long fight, swinging at <dmgPct> percent of their damage (default 10).
+    // Each engages the bot and every member of its group within 40 yd; they despawn after <seconds> (default 120).
+    static bool HandleBotsDummiesCommand(ChatHandler* handler, std::string_view botName, uint32 count, Optional<uint32> entry, Optional<float> radius,
+        Optional<uint32> seconds, Optional<float> dmgPct)
+    {
+        Player* bot = ObjectAccessor::FindConnectedPlayerByName(botName);
+        uint32 const creatureEntry = entry.value_or(225982);
+        if (!bot || !bot->IsAlive() || count == 0 || count > 40 || !sObjectMgr->GetCreatureTemplate(creatureEntry))
+        {
+            handler->SendSysMessage("Usage: .bots dummies <bot> <count 1-40> [entry] [radius] [seconds] [dmgPct] (an online living bot, a known creature)");
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        float const ring = std::clamp(radius.value_or(3.0f), 0.5f, 20.0f);
+        Position const center = bot->GetNearPosition(4.0f, 0.0f);
+        std::vector<Player*> fighters{ bot };
+        if (Group* group = bot->GetGroup())
+            for (GroupReference const& ref : group->GetMembers())
+                if (Player* member = ref.GetSource(); member && member != bot && member->IsAlive() && member->IsInMap(bot) && member->GetDistance(bot) < 40.0f)
+                    fighters.push_back(member);
+
+        std::vector<Creature*> dummies;
+        for (uint32 i = 0; i < count; ++i)
+        {
+            Position pos = center;
+            if (i > 0)
+            {
+                float const angle = 2.0f * float(M_PI) * float(i - 1) / float(count - 1);
+                pos.Relocate(center.GetPositionX() + ring * std::cos(angle), center.GetPositionY() + ring * std::sin(angle), center.GetPositionZ());
+                bot->UpdateAllowedPositionZ(pos.m_positionX, pos.m_positionY, pos.m_positionZ);
+            }
+            TempSummon* dummy = bot->SummonCreature(creatureEntry, pos, TEMPSUMMON_TIMED_DESPAWN, Seconds(seconds.value_or(120)));
+            if (!dummy)
+                continue;
+            dummy->SetFaction(FACTION_MONSTER);
+            dummy->SetImmuneToAll(false);
+            dummy->RemoveUnitFlag(UNIT_FLAG_NON_ATTACKABLE);
+            dummy->SetUninteractible(false);
+            dummy->SetLevel(bot->GetLevel());
+            dummy->SetMaxHealth(uint64(bot->GetMaxHealth()) * 400);
+            dummy->SetFullHealth();
+            dummy->SetStatPctModifier(UNIT_MOD_DAMAGE_MAINHAND, TOTAL_PCT, std::max(0.0f, dmgPct.value_or(10.0f)) / 100.0f);
+            dummy->SetControlled(true, UNIT_STATE_ROOT);
+            dummy->SetFacingToObject(bot);
+            dummies.push_back(dummy);
+        }
+        if (dummies.empty())
+        {
+            handler->SendSysMessage(Trinity::StringFormat("Creature {} could not be summoned.", creatureEntry));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        for (Creature* dummy : dummies)
+            for (Player* fighter : fighters)
+                dummy->EngageWithTarget(fighter);
+        if (dummies.front()->AI())
+            dummies.front()->AI()->AttackStart(bot);
+        for (Player* fighter : fighters)
+            fighter->Attack(dummies.front(), true);
+        BotEvent("Debug", "test", "dummies").Bot(bot).By("gm").UInt("entry", creatureEntry).UInt("count", uint32(dummies.size()))
+            .Real("radius", ring).UInt("fighters", uint32(fighters.size())).Emit();
+        handler->SendSysMessage(Trinity::StringFormat("Bot '{}': {} x {} ({}) in a {:.1f} yd ring at ({:.1f}, {:.1f}, {:.1f}), health {} each, engaged with {} players",
+            bot->GetName(), dummies.size(), creatureEntry, dummies.front()->GetName(), ring, center.GetPositionX(), center.GetPositionY(),
+            center.GetPositionZ(), dummies.front()->GetMaxHealth(), fighters.size()));
+        return true;
     }
 
     static bool HandleBotsSummonCommand(ChatHandler* handler, std::string_view botName, uint32 creatureEntry, Optional<uint32> hpPct, Optional<float> dmgMult, Optional<std::string_view> mode)

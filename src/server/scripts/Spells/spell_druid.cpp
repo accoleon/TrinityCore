@@ -1650,16 +1650,43 @@ class spell_dru_claw_rampage : public AuraScript
     }
 };
 
+// The bite's Rampant Ferocity 391710 strike: the combo points spent, the extra-Energy bonus and the enemies struck.
+struct RampantFerocityArgs
+{
+    int32 ComboPoints = 0;
+    float EnergyBonus = 0.0f;
+    int32 Targets = 1;
+};
+
 // 22568 - Ferocious Bite, 441591 - Ravage
 // on the primary target: Sabertooth 202031 puts 391722 on it (effect 1 percent more bleed damage from the druid per combo
 // point spent), and Rampant Ferocity 391709 strikes every other enemy within 8 yd of it with 391710 times the combo points;
-// a free bite (Apex Predator's Craving) counts as 5 combo points
+// a free bite (Apex Predator's Craving) counts as 5 combo points. Rampant Ferocity's EFFECT_1: the extra Energy the bite
+// spends (its share of the power burn's maximum, as spell_dru_ferocious_bite_talents) raises the strike by up to that
+// percent, never on a free bite (SimulationCraft rampant_ferocity_t); past EFFECT_0 enemies each strike is reduced by
+// sqrt(EFFECT_0 / enemies).
 class spell_dru_ferocious_bite_secondary : public SpellScript
 {
+    static constexpr uint32 ApexPredatorsCravingBuff = 391882;
+
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
         return ValidateSpellInfo({ SPELL_DRUID_SABERTOOTH, SPELL_DRUID_RAMPANT_FEROCITY })
             && ValidateSpellEffect({ { SPELL_DRUID_SABERTOOTH_TALENT, EFFECT_1 } });
+    }
+
+    void HandleBeforeCast()
+    {
+        _free = GetCaster()->HasAura(ApexPredatorsCravingBuff);
+    }
+
+    void HandleLaunch(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        double maxExtra = GetEffectInfo().CalcValue(caster);
+        if (AuraEffect const* incarnation = caster->GetAuraEffect(SPELL_DRUID_INCARNATION_KING_OF_THE_JUNGLE, EFFECT_2))
+            maxExtra *= 1.0 + incarnation->GetAmount() / 100.0;
+        _energyShare = maxExtra > 0.0 ? float(std::min<double>(caster->GetPower(POWER_ENERGY), maxExtra) / maxExtra) : 0.0f;
     }
 
     void HandleHit(SpellEffIndex /*effIndex*/) const
@@ -1690,33 +1717,50 @@ class spell_dru_ferocious_bite_secondary : public SpellScript
         Trinity::AnyUnfriendlyUnitInObjectRangeCheck check(target, caster, 8.0f);
         Trinity::UnitListSearcher searcher(target, enemies, check);
         Cell::VisitAllObjects(target, searcher, 8.0f);
-        for (Unit* enemy : enemies)
-        {
-            if (enemy == target || !enemy->IsAlive() || !caster->IsValidAttackTarget(enemy))
-                continue;
+        enemies.remove_if([caster, target](Unit* enemy) { return enemy == target || !enemy->IsAlive() || !caster->IsValidAttackTarget(enemy); });
+        if (enemies.empty())
+            return;
 
+        RampantFerocityArgs strike;
+        strike.ComboPoints = comboPoints;
+        strike.Targets = int32(enemies.size());
+        if (AuraEffect const* bonus = caster->GetAuraEffect(SPELL_DRUID_RAMPANT_FEROCITY_TALENT, EFFECT_1); bonus && !_free)
+            strike.EnergyBonus = _energyShare * float(bonus->GetAmount()) / 100.0f;
+        TC_LOG_DEBUG("spells.druid", "Rampant Ferocity 391710: {} bite {} at {} combo points, energy share {:.2f}{} -> x{:.2f}, {} enemies",
+            caster->GetName(), GetSpellInfo()->Id, comboPoints, _energyShare, _free ? " (free)" : "", 1.0f + strike.EnergyBonus, strike.Targets);
+        for (Unit* enemy : enemies)
             caster->CastSpell(enemy, SPELL_DRUID_RAMPANT_FEROCITY, CastSpellExtraArgsInit{
                 .TriggerFlags = TRIGGERED_FULL_MASK,
                 .TriggeringSpell = GetSpell(),
-                .CustomArg = comboPoints
+                .CustomArg = strike
             });
-        }
     }
 
     void Register() override
     {
+        BeforeCast += SpellCastFn(spell_dru_ferocious_bite_secondary::HandleBeforeCast);
+        OnEffectLaunchTarget += SpellEffectFn(spell_dru_ferocious_bite_secondary::HandleLaunch, EFFECT_1, SPELL_EFFECT_POWER_BURN);
         OnEffectHitTarget += SpellEffectFn(spell_dru_ferocious_bite_secondary::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
     }
+
+    bool _free = false;
+    float _energyShare = 0.0f;
 };
 
 // 391710 - Rampant Ferocity
-// damage times the combo points of the bite that cast it
+// damage times the combo points of the bite that cast it, its extra-Energy bonus and the square-root reduction past
+// Rampant Ferocity 391709 EFFECT_0 enemies
 class spell_dru_rampant_ferocity : public SpellScript
 {
     void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
     {
-        if (int32 const* comboPoints = std::any_cast<int32>(&GetSpell()->m_customArg))
-            pctMod *= float(*comboPoints);
+        RampantFerocityArgs const* strike = std::any_cast<RampantFerocityArgs>(&GetSpell()->m_customArg);
+        if (!strike)
+            return;
+        pctMod *= float(strike->ComboPoints) * (1.0f + strike->EnergyBonus);
+        if (AuraEffect const* cap = GetCaster()->GetAuraEffect(SPELL_DRUID_RAMPANT_FEROCITY_TALENT, EFFECT_0))
+            if (int32 const limit = cap->GetAmountAsInt(); limit > 0 && strike->Targets > limit)
+                pctMod *= std::sqrt(float(limit) / float(strike->Targets));
     }
 
     void Register() override
