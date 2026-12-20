@@ -651,8 +651,8 @@ void BotRotationMgr::PlanLustOrders(BotInstanceController& controller, Map* map)
     };
 
     // The trash of a running Mythic Keystone: a party out of a boss pull lusts once a creature of at least
-    // Bot.Controller.KeystoneLustHealth maximum health is in its pull, by the member with a lust spell ready, the pull plan's
-    // moment after that creature joined. No member may be sated.
+    // Bot.Controller.KeystoneLustHealth maximum health is in its pull, by the member with a lust spell ready within the
+    // order's reach of that creature, the pull plan's moment after it qualifies. No member may be sated.
     std::map<ObjectGuid, BotLustPlan::KeystonePull>& pulls = controller.ResourceBoard().Lust.KeystonePulls;
     std::set<ObjectGuid> trashParties;
     InstanceMap const* const instance = map->ToInstanceMap();
@@ -708,7 +708,8 @@ void BotRotationMgr::PlanLustOrders(BotInstanceController& controller, Map* map)
                     uint32 casterSpell = 0;
                     for (Player const* const member : members)
                     {
-                        if (!member->IsAlive() || (caster && member->GetGUID() > caster->GetGUID()))
+                        if (!member->IsAlive() || (caster && member->GetGUID() > caster->GetGUID())
+                            || !member->IsWithinDistInMap(victim, BOT_LUST_REACH_YD))
                             continue;
                         for (uint32 const spell : BOT_LUST_AURAS)
                         {
