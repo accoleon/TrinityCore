@@ -20,6 +20,8 @@
 
 #include "BotDungeonMgr.h"
 #include "Define.h"
+#include "ObjectGuid.h"
+#include <vector>
 
 class Creature;
 class Player;
@@ -35,13 +37,16 @@ public:
     /// The pull of \a run just committed to its pack with \a head: plans the puller's approach. True when a way round is
     /// set (the puller walks it before it opens on the pack, `Step`); false when the straight approach is clear, the run has
     /// no route, or no way round exists (named in the `Group.pull.approach` row).
-    static bool Begin(Player* tank, BotDungeonMgr::Run& run, Creature* head);
+    /// \a pack is the pack the pull commits to. A chained pull's gather (`BotDungeonMgr::ChainBegin`) waits for the way
+    /// round's end and starts from there.
+    static bool Begin(Player* tank, BotDungeonMgr::Run& run, Creature* head, std::vector<ObjectGuid> const& pack);
     /// The puller's tick while a way round is set: walks to the next waypoint. True while the walk owns the puller; false
     /// once it ends (the last waypoint reached, the pack or the puller in combat, the head gone, or its bound spent).
     static bool Step(Player* tank, BotDungeonMgr::Run& run, uint32 now, bool movementOverridden);
     /// Drops a way round in progress (a new pull, a wipe).
     static void Clear(BotDungeonMgr::Run& run);
-    /// The route creature not fighting the party that stands, within its aggro radius plus margin, by the point
+    /// The route creature not fighting the party that stands, within its aggro radius plus margin (at least the walk
+    /// clear's range), by the point
     /// (\a x, \a y, \a z) or on the straight walk of \a puller to it; null when none.
     static Creature* RouteGuard(Player* puller, BotDungeonMgr::Run& run, float x, float y, float z);
 };

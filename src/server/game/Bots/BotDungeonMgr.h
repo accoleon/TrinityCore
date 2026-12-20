@@ -722,6 +722,7 @@ private:
             uint32 ApproachSinceMs = 0;
             uint32 ApproachMovedIdx = UINT32_MAX;
             ObjectGuid ApproachHead;
+            bool ApproachChain = false;     // the pack's chained pull is gathered once the way round ends
             /// Creatures seen fighting the party during the current pull that are not in `Pack` (one
             /// `Group.pull.add` row each).
             std::set<ObjectGuid> AddsSeen;   // bot-state: owner Run

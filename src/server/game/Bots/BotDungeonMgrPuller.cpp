@@ -1052,9 +1052,14 @@ bool BotDungeonMgr::PullerCommit(Player* bot, Run& run, uint32 now, bool movemen
     // the fight whatever the pull does). The re-open (`NearestAlivePackMember`) never opens on one left out.
     DropUnreachableMembers(bot, run, target, pack, density.EngagedGuids);
 
+    // The controller plans the approach (`BotPullApproachOrders`): a way round what the pull does not take is walked
+    // before the puller opens, and a chained pull's gather starts from its end.
+    bool const approach = std::string_view(picker) != "engaged" && run.Pick.RangedPullTarget != target->GetGUID()
+        && !run.Chain.ChainGathering && BotPullApproachOrders::Begin(bot, run, target, pack);
+
     // A pack of a chained pull the guide names takes the chain's other creatures: the tank gathers them before the
     // party engages. Never while the party fights already, nor on a ranged pull.
-    if (std::string_view(picker) != "engaged" && run.Pick.RangedPullTarget != target->GetGUID())
+    if (!approach && std::string_view(picker) != "engaged" && run.Pick.RangedPullTarget != target->GetGUID())
     {
         bool fighting = false;
         if (Group* const group = bot->GetGroup())
@@ -1170,9 +1175,7 @@ bool BotDungeonMgr::PullerCommit(Player* bot, Run& run, uint32 now, bool movemen
         return false;
     }
 
-    // The controller plans the approach: a way round what the pull does not take is walked before the puller opens.
-    if (std::string_view(picker) != "engaged" && !run.Chain.ChainGathering && BotPullApproachOrders::Begin(bot, run, target)
-        && BotPullApproachOrders::Step(bot, run, now, movementOverridden))
+    if (approach && BotPullApproachOrders::Step(bot, run, now, movementOverridden))
         return false;
 
     OpenOn(bot, target, movementOverridden);

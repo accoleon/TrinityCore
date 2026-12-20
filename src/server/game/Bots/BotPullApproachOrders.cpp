@@ -46,7 +46,7 @@ namespace
     /// A leg's navmesh walk longer than this many times its straight line (plus a margin) is no way round.
     constexpr float APPROACH_LEG_STRETCH = 1.6f;
     constexpr float APPROACH_LEG_MARGIN_YD = 8.0f;
-    /// The boon guard's margin past a creature's aggro radius.
+    /// The boon guard's margin past a creature's aggro radius (at least the walk clear's range).
     constexpr float GUARD_MARGIN_YD = 5.0f;
 
     bool OnFloor(float z, float a, float b)
@@ -56,7 +56,7 @@ namespace
 
     /// The creatures \a tank's approach to \a head must not wake: alive, aggressive, not fighting, not in the committed
     /// pack, on the walk's floor within its reach, and either off the route or a route spawn of another pull.
-    std::vector<BotPullApproach::Threat> Threats(Player* tank, Run const& run, BotDungeonRoute::Route const& route, Creature* head,
+    std::vector<BotPullApproach::Threat> Threats(Player* tank, std::vector<ObjectGuid> const& pack, Creature* head,
         std::vector<Creature*>& creatures)
     {
         std::vector<BotPullApproach::Threat> threats;
@@ -66,14 +66,13 @@ namespace
             if (!creature || !creature->IsInWorld() || !creature->IsAlive() || creature == head || creature->IsInCombat()
                 || !creature->HasReactState(REACT_AGGRESSIVE) || tank->GetExactDist2d(creature) > reach
                 || !OnFloor(creature->GetPositionZ(), tank->GetPositionZ(), head->GetPositionZ())
-                || std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) != run.Pack.end()
+                || std::find(pack.begin(), pack.end(), creature->GetGUID()) != pack.end()
                 || !IsFightableHostile(tank, creature))
                 continue;
             float const radius = AggroRadius(creature, tank) + APPROACH_MARGIN_YD;
             threats.push_back({ creature->GetPositionX(), creature->GetPositionY(), radius, spawnId });
             creatures.push_back(creature);
         }
-        (void)route;
         return threats;
     }
 
@@ -116,7 +115,7 @@ namespace
     }
 }
 
-bool BotPullApproachOrders::Begin(Player* tank, Run& run, Creature* head)
+bool BotPullApproachOrders::Begin(Player* tank, Run& run, Creature* head, std::vector<ObjectGuid> const& pack)
 {
     Clear(run);
     if (!tank || !head || tank->IsInCombat())
@@ -126,7 +125,7 @@ bool BotPullApproachOrders::Begin(Player* tank, Run& run, Creature* head)
         return false;
 
     std::vector<Creature*> creatures;
-    std::vector<BotPullApproach::Threat> const threats = Threats(tank, run, *route, head, creatures);
+    std::vector<BotPullApproach::Threat> const threats = Threats(tank, pack, head, creatures);
     BotPullApproach::Point const from{ tank->GetPositionX(), tank->GetPositionY() };
     BotPullApproach::Point const to{ head->GetPositionX(), head->GetPositionY() };
     std::vector<BotPullApproach::Plan> const plans = BotPullApproach::Plans(from, to, threats);
@@ -138,7 +137,7 @@ bool BotPullApproachOrders::Begin(Player* tank, Run& run, Creature* head)
     auto row = [&](char const* result)
     {
         BotEvent ev = RunRow("pull", "approach", tank, run.Group, run.InstanceId);
-        ev.Str("result", result).UInt("pull_n", run.Pulls).UInt("head_entry", head->GetEntry()).Str("head", head->GetName())
+        ev.Str("result", result).UInt("pull_n", run.Pulls + 1).UInt("head_entry", head->GetEntry()).Str("head", head->GetName())
             .UInt("head_spawn", head->GetSpawnId()).Real("head_yd", tank->GetExactDist2d(head)).UInt("threats", threats.size());
         if (firstCreature)
             ev.UInt("on_way_entry", firstCreature->GetEntry()).Str("on_way", firstCreature->GetName())
@@ -199,6 +198,7 @@ bool BotPullApproachOrders::Begin(Player* tank, Run& run, Creature* head)
         run.Pull.ApproachSinceMs = getMSTime() ? getMSTime() : 1;
         run.Pull.ApproachMovedIdx = UINT32_MAX;
         run.Pull.ApproachHead = head->GetGUID();
+        run.Pull.ApproachChain = true;
         std::string waypoints;
         for (Run::PullState::ApproachPoint const& p : run.Pull.Approach)
             waypoints += Trinity::StringFormat("{}({:.1f},{:.1f},{:.1f})", waypoints.empty() ? "" : " ", p.X, p.Y, p.Z);
@@ -241,7 +241,20 @@ bool BotPullApproachOrders::Step(Player* tank, Run& run, uint32 now, bool moveme
         RunRow("pull", "approach", tank, run.Group, run.InstanceId).Str("result", "ended").Str("why", end).UInt("pull_n", run.Pulls)
             .UInt("reached", run.Pull.ApproachIdx).UInt("waypoints_n", run.Pull.Approach.size())
             .Real("seconds", getMSTimeDiff(run.Pull.ApproachSinceMs, now) / 1000.0).Emit();
+        bool const chain = run.Pull.ApproachChain && head && head->IsAlive() && !tank->IsInCombat();
         Clear(run);
+        // The chained pull the commit held back is gathered from here.
+        if (chain)
+        {
+            std::size_t const before = run.Pack.size();
+            if (sBotDungeonMgr->ChainBegin(tank, run, run.Pack, now))
+                for (std::size_t i = before; i < run.Pack.size(); ++i)
+                {
+                    run.PackAlive[run.Pack[i]] = true;
+                    Creature const* const added = ObjectAccessor::GetCreature(*tank, run.Pack[i]);
+                    run.Pull.PackHealth[run.Pack[i]] = added && added->IsAlive() ? added->GetHealth() : 0;
+                }
+        }
         return false;
     }
 
@@ -267,6 +280,7 @@ void BotPullApproachOrders::Clear(Run& run)
     run.Pull.ApproachSinceMs = 0;
     run.Pull.ApproachMovedIdx = UINT32_MAX;
     run.Pull.ApproachHead.Clear();
+    run.Pull.ApproachChain = false;
 }
 
 Creature* BotPullApproachOrders::RouteGuard(Player* puller, Run& run, float x, float y, float z)
@@ -289,8 +303,9 @@ Creature* BotPullApproachOrders::RouteGuard(Player* puller, Run& run, float x, f
             if (!creature || !creature->IsInWorld() || !creature->IsAlive() || creature->IsInCombat()
                 || !OnFloor(creature->GetPositionZ(), puller->GetPositionZ(), z) || !IsFightableHostile(puller, creature))
                 continue;
+            // The walk to the boon clears what stands within `Bot.Dungeon.WalkClearRange` of it, past the aggro radius.
             BotPullApproach::Threat const threat{ creature->GetPositionX(), creature->GetPositionY(),
-                AggroRadius(creature, puller) + GUARD_MARGIN_YD, spawn };
+                std::max(AggroRadius(creature, puller) + GUARD_MARGIN_YD, sBotConfig->Dungeon.WalkClearRange), spawn };
             bool const atSpawn = std::hypot(x - threat.X, y - threat.Y) < threat.Radius;
             if (!atSpawn && BotPullApproach::FirstOnSegment(from, to, { threat }) < 0)
                 continue;
