@@ -22,6 +22,7 @@
  */
 
 #include "ScriptMgr.h"
+#include <bit>
 #include "Battleground.h"
 #include "CommonPredicates.h"
 #include "Containers.h"
@@ -5195,6 +5196,75 @@ class spell_item_zathatek_breath_of_corruption : public AuraScript
     }
 };
 
+// 1258209 - Powerful Eversong Diamond, 1258210 - Telluric Eversong Diamond: effect 0 per unique Midnight gem color
+// socketed in the wearer's equipment (Peridot, Garnet, Lapis, Amethyst: the gems' ItemNameDescriptionID, SimulationCraft's
+// gem_colors) goes on the stat effects (Powerful: critical strike damage and healing, effects 1-2; Telluric: maximum mana,
+// effect 1). Recounted on entering combat: the other items' gems may load after the meta gem's item.
+class spell_item_eversong_diamond : public AuraScript
+{
+    static constexpr std::array<int32, 4> GEM_COLORS = { 14262, 14276, 14277, 14278 };
+
+    static int32 UniqueGemColors(Player const* player)
+    {
+        uint32 seen = 0;
+        for (uint8 slot = EQUIPMENT_SLOT_START; slot < EQUIPMENT_SLOT_END; ++slot)
+        {
+            Item const* item = player->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
+            if (!item)
+                continue;
+            for (uint16 socket = 0; socket < MAX_GEM_SOCKETS; ++socket)
+            {
+                UF::SocketedGem const* gem = item->GetGem(socket);
+                ItemSparseEntry const* gemEntry = gem ? sItemSparseStore.LookupEntry(gem->ItemID) : nullptr;
+                if (!gemEntry)
+                    continue;
+                for (std::size_t i = 0; i < GEM_COLORS.size(); ++i)
+                    if (gemEntry->ItemNameDescriptionID == GEM_COLORS[i])
+                        seen |= 1u << i;
+            }
+        }
+        return std::popcount(seen);
+    }
+
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+    }
+
+    void CalcAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& canBeRecalculated)
+    {
+        canBeRecalculated = true;
+        Player const* player = GetUnitOwner()->ToPlayer();
+        if (!player)
+            return;
+        amount = GetSpellInfo()->GetEffect(EFFECT_0).CalcValue(player) * UniqueGemColors(player);
+    }
+
+    void HandleEnterLeaveCombat(bool isNowInCombat)
+    {
+        if (!isNowInCombat)
+            return;
+        for (AuraEffect* effect : GetAura()->GetAuraEffects())
+            if (effect && effect->GetEffIndex() != EFFECT_0 && effect->GetAuraType() != SPELL_AURA_DUMMY)
+                effect->RecalculateAmount();
+        if (Player const* player = GetUnitOwner()->ToPlayer())
+            TC_LOG_DEBUG("spells.items", "Eversong Diamond {}: {} has {} gem colors, effect 1 amount {}", GetId(), player->GetName(),
+                UniqueGemColors(player), GetEffect(EFFECT_1) ? float(GetEffect(EFFECT_1)->GetAmount()) : 0.0f);
+    }
+
+    void Register() override
+    {
+        if (m_scriptSpellId == 1258209)
+        {
+            DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_item_eversong_diamond::CalcAmount, EFFECT_1, SPELL_AURA_MOD_CRIT_DAMAGE_BONUS);
+            DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_item_eversong_diamond::CalcAmount, EFFECT_2, SPELL_AURA_MOD_CRITICAL_HEALING_AMOUNT);
+        }
+        else
+            DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_item_eversong_diamond::CalcAmount, EFFECT_1, SPELL_AURA_ANY);
+        OnEnterLeaveCombat += AuraEnterLeaveCombatFn(spell_item_eversong_diamond::HandleEnterLeaveCombat);
+    }
+};
+
 // On-use trinket spells whose base points are 0: the item-level scaled values sit on the trinket's equip aura.
 namespace OnUseTrinkets
 {
@@ -5957,6 +6027,7 @@ void AddSC_item_spell_scripts()
     RegisterSpellScriptWithArgs(spell_item_midnight_aoe_damage_proc<1310088>, "spell_item_call_the_swarm");
     RegisterSpellScriptWithArgs(spell_item_midnight_aoe_damage_proc<1310209>, "spell_item_void_eruption");
     RegisterSpellScript(spell_item_zathatek_breath_of_corruption);
+    RegisterSpellScript(spell_item_eversong_diamond);
     RegisterSpellScript(spell_item_rite_of_the_hashey);
     RegisterSpellScript(spell_item_vile_vial_venom);
     RegisterSpellScript(spell_item_seed_of_the_devouring_wild);

@@ -3,6 +3,7 @@
 --   Corruption: item-level scaled damage procs (spell_item.cpp).
 --   Brewmaster 12.1 class set: 2pc Hot Potato / Fiery Shrapnel, 4pc Scorched and In Flames (area trigger 43497).
 --   Feral 12.1 class set 2pc: Halazzi's Fury after Incarnation / Berserk, by the combo points spent during it.
+--   1258209 Powerful / 1258210 Telluric Eversong Diamond meta gems: amounts per unique gem color.
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_item_call_the_swarm','spell_item_void_eruption',
   'spell_item_zathatek_breath_of_corruption','spell_monk_brewmaster_12_1_2pc_breath_of_fire',
   'spell_monk_brewmaster_12_1_2pc_keg_smash','spell_monk_fiery_shrapnel','spell_dru_feral_12_1_2pc',
@@ -30,3 +31,9 @@ INSERT INTO `areatrigger_template` (`Id`, `IsCustom`, `Flags`, `ActionSetId`, `A
 DELETE FROM `areatrigger_create_properties` WHERE `Id`=43497 AND `IsCustom`=0;
 INSERT INTO `areatrigger_create_properties` (`Id`, `IsCustom`, `AreaTriggerId`, `IsAreatriggerCustom`, `Flags`, `MoveCurveId`, `ScaleCurveId`, `MorphCurveId`, `FacingCurveId`, `AnimId`, `AnimKitId`, `DecalPropertiesId`, `SpellForVisuals`, `MaxSummons`, `MaxUnits`, `PositionalSoundKitId`, `TimeToTargetScale`, `Speed`, `SpeedIsTime`, `Shape`, `ShapeData0`, `ShapeData1`, `ShapeData2`, `ShapeData3`, `ShapeData4`, `ShapeData5`, `ShapeData6`, `ShapeData7`, `Roll`, `Pitch`, `Yaw`, `TargetRoll`, `TargetPitch`, `TargetYaw`, `ScriptName`, `VerifiedBuild`) VALUES
 (43497, 0, 43497, 0, 0, 0, 0, 0, 0, -1, 0, 0, NULL, NULL, NULL, 0, 0, 1, 0, 0, 8, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, NULL, NULL, NULL, 'at_monk_in_flames', 0);
+
+-- 1258209 Powerful / 1258210 Telluric Eversong Diamond: per unique Midnight gem color socketed
+DELETE FROM `spell_script_names` WHERE `ScriptName`='spell_item_eversong_diamond';
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(1258209, 'spell_item_eversong_diamond'),
+(1258210, 'spell_item_eversong_diamond');
