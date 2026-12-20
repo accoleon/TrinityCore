@@ -1,0 +1,163 @@
+encounter 5: The Hoardmonger (3207), Mythic+, map 2825, kill, 0:48 (48.4 s), group 5, started 2026-12-20 09:24:21 PST
+
+Damage done
+player        spec                role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths
+Tuflashorq    Druid-Feral         dps     335.8  bot  11043920  228317    30.5     82.4      62.0       0
+Tretrarreisq  Warrior-Arms        dps     339.1  bot   9002028  186104    24.9     90.5      60.8       0
+Saedragliaxq  Rogue-Outlaw        dps     338.9  bot   8129794  168072    22.5     71.6      48.4       0
+Viadokq       Monk-Brewmaster     tank    335.8  bot   5899629  121966    16.3     91.7      69.5       0
+Kukokarnq     Shaman-Restoration  healer  338.4  bot   2087173   43149     5.8     81.2      53.3       0
+
+Healing done
+player        spec                role     ilvl   amount    hps  share%  overheal%
+Kukokarnq     Shaman-Restoration  healer  338.4  4208803  87011    65.8       70.7
+Viadokq       Monk-Brewmaster     tank    335.8  1461772  30220    22.9       83.4
+Tuflashorq    Druid-Feral         dps     335.8   422590   8736     6.6       81.8
+Tretrarreisq  Warrior-Arms        dps     339.1   229897   4753     3.6       72.8
+Saedragliaxq  Rogue-Outlaw        dps     338.9    72575   1500     1.1       91.2
+
+Damage taken by player
+player        role     amount  absorbed    dtps  deaths
+Viadokq       tank    5904688   4490334  122071       0
+Tretrarreisq  dps     1221743    454374   25258       0
+Tuflashorq    dps      909699    414720   18807       0
+Kukokarnq     healer   821809    526896   16990       0
+Saedragliaxq  dps      680702    455000   14073       0
+
+Damage taken by ability (top 10)
+  spell  ability           attacker                amount  share%  absorbed  hits  max_hit  victims
+      0  Melee             Territorial Matriarch  2608883    27.4   2337231     8    52335        1
+1234681  Ravenous Bellow   The Hoardmonger        2335227    24.5   2072725    55    31882        5
+ 124255  Stagger           player                 1226786    12.9    433725    89    26418        1
+1234846  Toxic Spores      The Hoardmonger        1126817    11.8    255543    32    67890        5
+      0  Melee             The Hoardmonger        1114924    11.7    850213     5   104654        1
+1234734  Spoiled Supplies  The Hoardmonger         936387     9.8    214546     9   111400        5
+      0  Melee             Curious Yearling        177341     1.9    177341     3        0        1
+1235405  Bonespiked        The Hoardmonger          12276     0.1         0     1    12276        1
+
+Spells (top 10 per player)
+player        kind    source    spell  name                     amount  share%  hits  crit%     avg  casts
+Viadokq       damage           100780  Tiger Palm              1403047    23.8    14   42.9  100218     14
+Viadokq       damage          1271011  Harmonic Surge           890309    15.1    18   33.3   49462
+Viadokq       damage           205523  Blackout Kick            632172    10.7    14   42.9   45155      9
+Viadokq       damage           452333  Overwhelming Force       567328     9.6    22    0.0   25788
+Viadokq       damage           450763  Aspect of Harmony        479552     8.1    40    0.0   11989
+Viadokq       damage          1265133  Empty Barrel             418989     7.1     7   42.9   59856
+Viadokq       damage           121253  Keg Smash                278547     4.7     7   42.9   39792      6
+Viadokq       damage          1292919  Coalescence              213786     3.6    38    0.0    5626
+Viadokq       damage           115181  Breath of Fire           198643     3.4     6   83.3   33107      7
+Viadokq       damage           196733  Special Delivery         175397     3.0    14   35.7   12528
+Kukokarnq     damage           378597  Acid Rain                894218    42.8    42   33.3   21291
+Kukokarnq     damage           285452  Lava Burst               586567    28.1     5  100.0  117313
+Kukokarnq     damage           188443  Chain Lightning          356928    17.1     4   75.0   89232      2
+Kukokarnq     damage           188389  Flame Shock              129365     6.2    20   40.0    6468
+Kukokarnq     damage           188196  Lightning Bolt            71291     3.4     1    0.0   71291      1
+Kukokarnq     damage          1310209  Void Eruption             38424     1.8     8   12.5    4803
+Kukokarnq     damage          1286970  Rune of Unleashed Fire     7372     0.4     1    0.0    7372
+Kukokarnq     damage          1287663  Rune of Lingering          3008     0.1     8    0.0     376
+Kukokarnq     absorb          1307578  Soulcoil Barrier        2008880    47.7    60    0.0   33481
+Kukokarnq     heal               1064  Chain Heal               362858     8.6    12   33.3   30238      3
+Tuflashorq    damage                0  Melee                   1506309    13.6    64   50.0   23536
+Tuflashorq    damage             1079  Rip                     1460841    13.2    39   35.9   37457      4
+Tuflashorq    damage            22568  Ferocious Bite          1247781    11.3     7   57.1  178254      7
+Tuflashorq    damage          1271863  Unseen Slash            1241025    11.2    24   25.0   51709
+Tuflashorq    damage           155722  Rake                    1068625     9.7    31   38.7   34472
+Tuflashorq    damage           441591  Ravage                   847487     7.7     4   25.0  211872      4
+Tuflashorq    damage          1244079  Frantic Frenzy           652324     5.9    23   39.1   28362
+Tuflashorq    damage           285381  Primal Wrath             436173     3.9     8   50.0   54522      4
+Tuflashorq    damage           391710  Rampant Ferocity         421773     3.8     5   60.0   84355
+Tuflashorq    damage           391356  Tear                     406233     3.7    13   53.8   31249
+Tretrarreisq  damage            12294  Mortal Strike           1976014    22.0    13   69.2  152001     12
+Tretrarreisq  damage           260798  Execute                 1273439    14.1    10   50.0  127344
+Tretrarreisq  damage            50622  Bladestorm               758086     8.4    13   23.1   58314
+Tretrarreisq  damage                0  Melee                    755961     8.4    23   30.4   32868
+Tretrarreisq  damage           446005  Reap the Storm           636058     7.1     4   75.0  159014
+Tretrarreisq  damage             7384  Overpower                625630     6.9     5   40.0  125126      5
+Tretrarreisq  damage           445579  Slayer's Strike          578967     6.4     5   60.0  115793
+Tretrarreisq  damage          1269383  Heroic Strike            508120     5.6     3   66.7  169373      3
+Tretrarreisq  damage          1306624  Perfected Guillotine     436936     4.9     3   33.3  145645
+Tretrarreisq  damage           262115  Deep Wounds              395103     4.4    43   51.2    9188
+Saedragliaxq  damage          1306624  Perfected Guillotine    1165402    14.3     6   50.0  194234
+Saedragliaxq  damage                0  Melee                    956870    11.8    72   58.3   13290
+Saedragliaxq  damage           315341  Between the Eyes         677781     8.3     6   66.7  112964      6
+Saedragliaxq  damage            86392  Main Gauche              639777     7.9    20   60.0   31989
+Saedragliaxq  damage             2098  Dispatch                 625113     7.7     6   83.3  104186      6
+Saedragliaxq  damage            57841  Killing Spree            560442     6.9     9   55.6   62271
+Saedragliaxq  damage            57842  Killing Spree            527501     6.5     9   44.4   58611
+Saedragliaxq  damage           271881  Blade Rush               499387     6.1     6   50.0   83231
+Saedragliaxq  damage           185763  Pistol Shot              346957     4.3    15   66.7   23130      5
+Saedragliaxq  damage            22482  Blade Flurry             331867     4.1    30    0.0   11062
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key           value  text
+0:00  cooldown   132578.0  Viadokq (tank) Invoke Niuzao, the Black Ox
+0:00  cooldown  1297761.0  Tuflashorq (dps) Voracious Heart of Ula'tek
+0:00  cooldown  1291894.0  Kukokarnq (healer) Soulcoiler Ritual Vessel
+0:00  cooldown   107574.0  Tretrarreisq (dps) Avatar
+0:00  cooldown   106898.0  Tuflashorq (dps) Stampeding Roar
+0:00  cooldown   102543.0  Tuflashorq (dps) Incarnation: Avatar of Ashamane
+0:00  cooldown   115203.0  Viadokq (tank) Fortifying Brew
+0:01  cooldown   381989.0  Saedragliaxq (dps) Keep It Rolling
+0:03  cooldown  1241059.0  Viadokq (tank) Celestial Infusion
+0:04  cooldown   446035.0  Tretrarreisq (dps) Bladestorm
+0:04  cooldown   115399.0  Viadokq (tank) Black Ox Brew
+0:07  cooldown    13750.0  Saedragliaxq (dps) Adrenaline Rush
+0:07  cooldown    51690.0  Saedragliaxq (dps) Killing Spree
+0:13  cooldown     2983.0  Saedragliaxq (dps) Sprint
+0:18  cooldown  1241059.0  Viadokq (tank) Celestial Infusion
+0:39  cooldown     2094.0  Saedragliaxq (dps) Blind
+0:46  cooldown  1241059.0  Viadokq (tank) Celestial Infusion
+
+Encounter note counts
+key        n
+cooldown  17
+
+Targets
+ entry  name                   max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+241812  The Hoardmonger          29740680     29740680    29740680        29740680     100.0       1.0       1
+241808  Territorial Matriarch     4885969      4229065     4229065         4229065     100.0       1.0       1
+241809  Curious Yearling          1019681       582362      582362          582362     100.0       1.0       1
+241809  Curious Yearling          1019681       514844      514844          514844     100.0       1.0       1
+229296  Orb of Ascendance         4248669            0           0               0                           0
+229296  Orb of Ascendance         4248669            0           0               0                           0
+229296  Orb of Ascendance         4248669            0           0               0                           0
+
+Damage by target per phase (players' damage_done rows); phase source: none
+phase  stage  t           entry  name                      M    k/s
+    1  Fight  0:00-0:48  241812  The Hoardmonger        29.7  614.8
+    1  Fight  0:00-0:48  241808  Territorial Matriarch   4.2   87.4
+    1  Fight  0:00-0:48  241809  Curious Yearling        1.1   22.7
+
+Enemy units: first damage taken, death and lifetime (s into the pull; alive = still alive at the kill)
+ entry  name                   unit    first_s  death_s  life_s
+241809  Curious Yearling       1           0.0  3.5         3.5
+241809  Curious Yearling       2           0.0  3.9         3.9
+241809  Curious Yearling       median           0 alive     3.7
+241808  Territorial Matriarch  1           0.0  19.6       19.6
+241808  Territorial Matriarch  median           0 alive    19.6
+241812  The Hoardmonger        1           0.4  48.4       48.0
+241812  The Hoardmonger        median           0 alive    48.0
+
+check: health lost over the targets 35066951, damage_all 35066951, damage_players 35066951; player damage rows (amount only, absorbs and overkill excluded) 35066951
+
+Interrupts: per enemy spell, the cast bars begun (Combat.timeline.entry cast_bar added, one per cast), interrupted (interrupt_outcome interrupted), kicks fired (interrupt what=kick), doubled (2+ kicks at one cast_id), wasted (interrupt_outcome not-casting or not-interruptible)
+  spell  ability            begun  interrupted  fraction  kicks  kicks/interrupted  doubled  wasted  kickers
+1234681  Ravenous Bellow        1            0       0.0      0                           0       0
+1235129  Bonespike Slam         1            0       0.0      0                           0       0
+ 461904  Cosmic Ascension       0            3                3                1.0        0       0  Kukokarnq (Shaman-Restoration) 1, Tuflashorq (Druid-Feral) 1, Viadokq (Monk-Brewmaster) 1
+   2782  Remove Corruption      0            0                0                           0       0
+ 115203  Fortifying Brew        0            0                0                           0       0
+ 218164  Detox                  0            0                0                           0       0
+1234740  Rotten Mushroom        0            0                0                           0       0
+
+Controller orders per spell (Group.controller.order: issued, refused by reason, expired, reassigned = issued with replaces, landed, missed)
+  spell  ability            issued  refused  expired  reassigned  landed  missed
+ 461904  Cosmic Ascension        5  range 3        0           1       3       0
+   2782  Remove Corruption       3  0              0           0       3       0
+ 115203  Fortifying Brew         0  0              0           0       0       1
+ 218164  Detox                   2  0              0           0       2       0
+1234740  Rotten Mushroom        10  0              0           0       8       2
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1903bn encounter 5 --json)
