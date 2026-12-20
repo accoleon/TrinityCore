@@ -134,6 +134,7 @@ constexpr float BARRIER_BEHIND_TANK  = 4.0f;
 // within BARRIER_RANGE of Zul'jarra. The barrier's own areatrigger (40192) has no create properties row.
 constexpr float BARRIER_HALF_ARC     = float(M_PI) / 3.0f;
 constexpr float BARRIER_RANGE        = 20.0f;
+constexpr float BARRIER_MAX_TANK_RANGE = 30.0f;
 }
 
 // 246409 - Zul'jarra
@@ -501,6 +502,14 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
         Unit* tank = me->GetVictim();
         if (!tank)
             return;
+        _barrierZuljarra = zuljarra->GetGUID();
+        // A victim out of the arena (a wiped party running back) gets no leap: she raises the barrier where she stands.
+        if (me->GetExactDist2d(tank) > BARRIER_MAX_TANK_RANGE)
+        {
+            SpellCastResult result = zuljarra->CastSpell(zuljarra, SPELL_DEFENSIVE_STANCE, TRIGGERED_FULL_MASK);
+            TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: {} is {:.1f} yd away: Zul'jarra stays at ({:.1f}, {:.1f}), Defensive Stance {} result {}", GameTime::GetGameTimeMS(), me->GetInstanceId(), tank->GetName(), me->GetExactDist2d(tank), zuljarra->GetPositionX(), zuljarra->GetPositionY(), uint32(SPELL_DEFENSIVE_STANCE), uint32(result));
+            return;
+        }
         float const angle = me->GetAbsoluteAngle(tank);
         float const dist = me->GetExactDist2d(tank) + BARRIER_BEHIND_TANK;
         Position dest(me->GetPositionX() + std::cos(angle) * dist, me->GetPositionY() + std::sin(angle) * dist, tank->GetPositionZ(), Position::NormalizeOrientation(angle + float(M_PI)));
@@ -509,10 +518,12 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
         dest.m_positionZ = z;
         zuljarra->RemoveUnitFlag(UNIT_FLAG_STUNNED);
         zuljarra->GetMotionMaster()->Clear();
-        zuljarra->GetMotionMaster()->MoveJump(1, dest, 20.0f);
-        zuljarra->CastSpell(zuljarra, SPELL_DEFENSIVE_STANCE, TRIGGERED_FULL_MASK);
-        _barrierZuljarra = zuljarra->GetGUID();
-        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Zul'jarra leaps behind {} to ({:.1f}, {:.1f}) from ({:.1f}, {:.1f}), Defensive Stance {}", GameTime::GetGameTimeMS(), me->GetInstanceId(), tank->GetName(), dest.GetPositionX(), dest.GetPositionY(), zuljarra->GetPositionX(), zuljarra->GetPositionY(), uint32(SPELL_DEFENSIVE_STANCE));
+        // Defensive Stance is a channel her movement interrupts (ChannelInterruptFlags 0x1018): she raises it as she lands.
+        JumpArrivalCastArgs arrival;
+        arrival.SpellId = SPELL_DEFENSIVE_STANCE;
+        arrival.Target = zuljarra->GetGUID();
+        zuljarra->GetMotionMaster()->MoveJump(1, dest, 20.0f, {}, {}, {}, false, false, {}, &arrival);
+        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Zul'jarra leaps behind {} to ({:.1f}, {:.1f}) from ({:.1f}, {:.1f}), Defensive Stance {} on landing", GameTime::GetGameTimeMS(), me->GetInstanceId(), tank->GetName(), dest.GetPositionX(), dest.GetPositionY(), zuljarra->GetPositionX(), zuljarra->GetPositionY(), uint32(SPELL_DEFENSIVE_STANCE));
     }
 
     static bool IsBehindBarrier(Unit const* nalorakk, Unit const* zuljarra, Unit const* player)
@@ -581,6 +592,14 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
         LogPlayerCombat("at the evade");
         EndFury("evade");
         UpdateBarrier(true);
+        // Overwhelming Onslaught moved her: back to her spawn point for the next pull.
+        if (Creature* zuljarra = GetZuljarra(); zuljarra && !zuljarra->IsInDist2d(&zuljarra->GetHomePosition(), 1.0f))
+        {
+            zuljarra->RemoveAurasDueToSpell(SPELL_ONSLAUGHT_STUN);
+            zuljarra->RemoveAurasDueToSpell(SPELL_DEFENSIVE_STANCE);
+            zuljarra->GetMotionMaster()->Clear();
+            zuljarra->NearTeleportTo(zuljarra->GetHomePosition());
+        }
         instance->SendEncounterUnit(ENCOUNTER_FRAME_DISENGAGE, me);
         // The Echoes are manual-despawn summons: Nalorakk's despawn below leaves them, and the respawned Nalorakk's
         // Reset clears only its own (empty) summon list, so a wipe left them standing for the next pull (round 1:
@@ -1198,6 +1217,8 @@ class spell_nalorakk_defensive_stance_aura : public AuraScript
     void PreventAreaTrigger(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
     {
         PreventDefaultAction();
+        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Zul'jarra Defensive Stance {} {} (duration {} ms, remove mode {})", GameTime::GetGameTimeMS(), GetTarget()->GetInstanceId(), uint32(SPELL_DEFENSIVE_STANCE),
+            GetTargetApplication()->GetRemoveMode() == AURA_REMOVE_NONE ? "applied" : "removed", GetDuration(), uint32(GetTargetApplication()->GetRemoveMode()));
     }
 
     void Register() override

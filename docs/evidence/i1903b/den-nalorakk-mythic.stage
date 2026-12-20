@@ -1,0 +1,37 @@
+# item 1903: Nalorakk Mythic (DifficultyID 23) cycle check: the reference party (12825-dungeon-mythic-plus-den-of-nalorakk.stage) with
+# the gear floor of slice/i1903a den-nalorakk-band.stage, at Nalorakk (The Hoardmonger and Sentinel of Winter cleared).
+# Round 2: gear provision <role> mplus 20 (the band gear dies to three unshielded Overwhelming Onslaught hits inside 54-91 s).
+
+bot Viadok BloodElf Female Monk Brewmaster 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CwQAAAAAAAAAAAAAAAAAAAAAAAAAAgZbzYGGzyMzGzMjBAAAAAAYZBzEzMwMM2gxMzMDzmtZGjlhltHYbb2wsAAALzy0ysNzyAAAAYYDMzAmGDAAYA
+  gear provision tank mplus 20
+  .bots give Viadok 241321 1
+
+bot Kukokarn Orc Female Shaman Restoration 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CgQAAAAAAAAAAAAAAAAAAAAAAAAAAgBAAAAzMzsstMmZmZMzYMjhFYDmxiGbDgZgNMzMMLzMGNLLzMbmxsxixMjhlZZAAwAYmBzMAMGMA
+  gear provision healer mplus 20
+  .bots give Kukokarn 241321 1
+
+bot Tuflashor Tauren Female Druid Feral 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmZ2YmZmxY2M2mZZGzMmZAAAAYLY2M8AmZUzYWMzMzsMmhBAAAAAwADAAAgmZZWmZmBAsAzMDwCDGAAAzshB
+  gear provision dps mplus 20
+  .bots give Tuflashor 241322 1
+
+bot Tretrarreis Troll Female Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear provision dps mplus 20
+  .bots give Tretrarreis 241324 1
+
+bot Saedragliax Undead Female Rogue Outlaw 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMLLzMzwMjZWMzMbDAAAAjBAjZxwADMLsQLsxAMzgBG
+  gear provision dps mplus 20
+  .bots give Saedragliax 241321 1
+
+party Viadok,Kukokarn,Tuflashor,Tretrarreis,Saedragliax
+  instance 2825 mythic
+  cleared 3207,3208

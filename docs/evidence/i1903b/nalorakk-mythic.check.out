@@ -1,0 +1,12 @@
+PASS  2  log  3 >= 2  Nalorakk: Mythic cycle \(difficulty 23\)
+PASS  3  log  3 >= 2  Mythic cycle step 1 \(1\) starts at \+130[0-9][0-9] ms \(due
+PASS  4  log  3 >= 2  Mythic cycle step 2 \(2\) starts at \+230[0-9][0-9] ms \(due
+PASS  5  log  3 >= 2  Mythic cycle step 6 \(3\) starts at \+540[0-9][0-9] ms \(due
+PASS  6  log  2 >= 2  Mythic cycle step 13 \(3\) starts at \+1190[0-9][0-9] ms \(d
+PASS  7  log  0 == 0  Mythic cycle step [0-9]+ \([0-9]\) skipped
+PASS  8  log  17 >= 4  Overwhelming Onslaught 1297792 on Zul'jarra result 0
+PASS  9  log  16 >= 4  Overwhelming Onslaught final hit: knockback 1297794, Zul'jar
+PASS  10  log  16 >= 4  Zul'jarra Defensive Stance 1261776 applied
+PASS  11  log  13 >= 2  Forceful Slam 1297797 at \(.*\) hits [1-9]
+PASS  12  log  0 == 0  Forceful Roar
+check: 11 passed, 0 failed

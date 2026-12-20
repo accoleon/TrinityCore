@@ -1,0 +1,12 @@
+# item 1903: Nalorakk Mythic cycle on the current boot (copies h and i), run with: observe i1903b check --since-boot <file>
+log "Nalorakk: Mythic cycle \(difficulty 23\)" >= 2
+log "Mythic cycle step 1 \(1\) starts at \+130[0-9][0-9] ms \(due \+13000 ms, late [0-9]{1,3} ms\)" >= 2
+log "Mythic cycle step 2 \(2\) starts at \+230[0-9][0-9] ms \(due \+23000 ms, late [0-9]{1,3} ms\)" >= 2
+log "Mythic cycle step 6 \(3\) starts at \+540[0-9][0-9] ms \(due \+54000 ms, late [0-9]{1,3} ms\)" >= 2
+log "Mythic cycle step 13 \(3\) starts at \+1190[0-9][0-9] ms \(due \+119000 ms, late [0-9]{1,3} ms\)" >= 2
+log "Mythic cycle step [0-9]+ \([0-9]\) skipped" == 0
+log "Overwhelming Onslaught 1297792 on Zul'jarra result 0" >= 4
+log "Overwhelming Onslaught final hit: knockback 1297794, Zul'jarra stunned 1" >= 4
+log "Zul'jarra Defensive Stance 1261776 applied" >= 4
+log "Forceful Slam 1297797 at \(.*\) hits [1-9]" >= 2
+log "Forceful Roar" == 0
