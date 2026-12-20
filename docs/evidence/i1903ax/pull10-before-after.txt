@@ -1,0 +1,100 @@
+== before: i1903au run_id 5 party f (build afdc6294485), route pull 10 gather
+window 583.4-618.0 s (34.6 s)
+melee taken: tank 2801k, other members 2662k (49% of all melee)
+all taken: tank 103k/s, other members 189k/s
+heals: healer 89k/s, tank self 12k/s, dps 23k/s; tank lowest health 43%
+tank casts: {119582: 3, 121253: 2, 119381: 1, 132578: 1, 115181: 1, 322101: 1}
+
+Kukokarnf      taken      5876k ( 126.1k/s) minhp -36.9% heal  144.0k/s dmg    26.8k/s cds 622:108271
+          2800k  ('Thornclaw Gatherer', 0, 'melee')
+          1138k  ('Territorial Matriarch', 0, 'melee')
+           482k  ('Thornclaw Gatherer', 1297699, 'spell')
+           384k  ('Earthwhisper Tender', 1241214, 'spell')
+           380k  ('Thornclaw Gatherer', 1297701, 'periodic')
+           365k  ('Curious Yearling', 0, 'melee')
+Saedragliaxf   taken      2768k (  59.4k/s) minhp -40.5% heal    2.9k/s dmg   117.5k/s cds 600:271877 601:13750 602:31224 602:5277 603:51690
+          1676k  ('Thornclaw Gatherer', 1297701, 'periodic')
+           672k  ('Territorial Matriarch', 0, 'melee')
+           420k  ('Keen-Eyed Striker', 1238439, 'periodic')
+             0k  ('Thornclaw Gatherer', 0, 'melee')
+             0k  ('Thornclaw Gatherer', 1297701, 'spell')
+Tretrarreisf   taken      3011k (  64.6k/s) minhp -68.9% heal    6.1k/s dmg    92.5k/s cds 606:107574 607:446035 614:118038
+          1332k  ('Territorial Matriarch', 0, 'melee')
+          1106k  ('Thornclaw Gatherer', 1297701, 'periodic')
+           573k  ('Thornclaw Gatherer', 0, 'melee')
+             0k  ('Earthwhisper Tender', 1241214, 'spell')
+Tuflashorf     taken      2591k (  55.6k/s) minhp -46.1% heal   13.5k/s dmg   109.0k/s cds 602:22812
+          1344k  ('Thornclaw Gatherer', 0, 'melee')
+           646k  ('Earthwhisper Tender', 0, 'melee')
+           601k  ('Thornclaw Gatherer', 1297701, 'periodic')
+Viadokf        taken      8222k ( 176.4k/s) minhp -24.6% heal   15.8k/s dmg    43.4k/s cds 593:119381 594:132578 606:115399 612:115203
+          4049k  ('Territorial Matriarch', 0, 'melee')
+          1344k  ('Earthwhisper Tender', 1241214, 'spell')
+          1331k  ('Thornclaw Gatherer', 0, 'melee')
+           870k  ('Viadokf', 124255, 'periodic')
+           381k  ('Curious Yearling', 0, 'melee')
+           247k  ('Thornclaw Gatherer', 1297699, 'spell')
+
+ 591.8 0098 Territorial Matriarc eng_by Viadok first_dmg Viado@0.9,Viado@4.4,Viado@5.4,Viado@5.9  off_tank@ 10.1 {'tank': 7, 'Saedr': 1, 'Tretr': 2, 'Kukok': 1}
+ 591.8 00A6 Curious Yearling     eng_by Viadok first_dmg Viado@0.9,Viado@2.5,Viado@3.5,Viado@4.4  off_tank@ -1.0 {'tank': 1}
+ 591.8 00AA Curious Yearling     eng_by Viadok first_dmg Viado@0.9,Viado@1.0,Kukok@1.4,Viado@1.8  off_tank@ -1.0 {'tank': 1}
+ 592.7 00A9 Thornclaw Gatherer   eng_by Viadok first_dmg Viado@3.5,Viado@4.5,Viado@5.0,Tufla@5.6  off_tank@  9.1 {'Saedr': 1, 'Tufla': 4, 'Tretr': 4, 'tank': 1, 'Kukok': 1}
+ 592.7 00AD Earthwhisper Tender  eng_by Viadok first_dmg Viado@1.0,Viado@2.0,Viado@3.0,Viado@4.0  off_tank@  9.1 {'Tufla': 1, 'Kukok': 1}
+ 603.2 00D6 Curious Yearling     eng_by Viadok first_dmg Viado@4.1,Viado@5.6,Viado@6.0,Viado@6.2  off_tank@ 18.5 {'tank': 3, 'Kukok': 4}
+ 603.2 00D8 Curious Yearling     eng_by Viadok first_dmg Viado@5.6,Viado@6.0,Viado@6.2,Viado@11.0 off_tank@ 18.5 {'tank': 3, 'Kukok': 4}
+ 603.2 00DA Curious Yearling     eng_by Viadok first_dmg Viado@4.1,Viado@5.6,Viado@6.0,Viado@6.2  off_tank@ 18.5 {'tank': 3, 'Kukok': 4}
+ 603.2 00DF Curious Yearling     eng_by Viadok first_dmg Viado@4.1,Viado@5.6,Viado@6.0,Viado@6.2  off_tank@ 18.5 {'tank': 3, 'Kukok': 4}
+ 603.2 00E0 Territorial Matriarc eng_by Viadok first_dmg Viado@1.0,Viado@2.0,Viado@3.0,Viado@4.0  off_tank@ 19.4 {'tank': 3, 'Kukok': 3}
+ 615.4 00D1 Thornclaw Gatherer   eng_by Viadok first_dmg Viado@1.0,Viado@2.0,Viado@3.0,Viado@4.0  off_tank@  7.7 {'tank': 2, 'Kukok': 4}
+ 616.9 00CA Thornclaw Gatherer   eng_by Viadok first_dmg Viado@3.8,Kukok@4.3,Kukok@6.1,Kukok@7.8  off_tank@  4.8 {'Kukok': 4}
+ 616.9 00CE Earthwhisper Tender  eng_by Viadok first_dmg                                          off_tank@ -1.0 {}
+ 616.9 00CF Earthwhisper Tender  eng_by Viadok first_dmg                                          off_tank@ -1.0 {}
+
+== after: i1903ax run_id 4 party c (build 8bae6aee65b), route pull 10 gather
+window 549.1-588.1 s (39.0 s)
+melee taken: tank 5334k, other members 0k (0% of all melee)
+all taken: tank 198k/s, other members 75k/s
+heals: healer 28k/s, tank self 25k/s, dps 15k/s; tank lowest health 41%
+tank casts: {121253: 5, 119582: 4, 115181: 3, 205523: 2, 322101: 2, 132578: 1, 100780: 1, 1241059: 1}
+
+Kukokarnc      taken      2307k (  49.2k/s) minhp -83.6% heal   44.9k/s dmg     8.1k/s cds 575:378081 587:108280 593:108271
+           872k  ('Earthwhisper Tender', 0, 'melee')
+           815k  ('Territorial Matriarch', 0, 'melee')
+           619k  ('Earthwhisper Tender', 1241214, 'spell')
+             0k  ('Thornclaw Gatherer', 1297701, 'spell')
+Saedragliaxc   taken      1644k (  35.1k/s) minhp -74.8% heal    2.1k/s dmg   175.3k/s cds 572:271877 583:31224 592:271877
+           931k  ('Thornclaw Gatherer', 1297701, 'periodic')
+           713k  ('Earthwhisper Tender', 1241214, 'spell')
+             0k  ('Thornclaw Gatherer', 1297701, 'spell')
+Tretrarreisc   taken      2647k (  56.4k/s) minhp -190.0% heal   11.9k/s dmg   126.3k/s cds 580:118038 593:107574
+          1331k  ('Territorial Matriarch', 0, 'melee')
+          1064k  ('Spirit of Hunger', 1238725, 'spell')
+           252k  ('Thornclaw Gatherer', 1297699, 'spell')
+             0k  ('Thornclaw Gatherer', 1297701, 'spell')
+Tuflashorc     taken      2398k (  51.1k/s) minhp -148.4% heal   10.8k/s dmg   157.7k/s cds 571:102543 580:22812
+          1245k  ('Territorial Matriarch', 0, 'melee')
+           999k  ('Spirit of Hunger', 1238725, 'spell')
+           154k  ('Thornclaw Gatherer', 1297699, 'spell')
+             0k  ('Thornclaw Gatherer', 1297701, 'spell')
+Viadokc        taken     14290k ( 304.7k/s) minhp -19.1% heal   48.8k/s dmg   152.0k/s cds 564:119381 565:132578 566:115203
+          4930k  ('Territorial Matriarch', 0, 'melee')
+          3652k  ('Thornclaw Gatherer', 0, 'melee')
+          1973k  ('Viadokc', 124255, 'periodic')
+          1274k  ('Spirit of Hunger', 0, 'melee')
+          1027k  ('Spirit of Hunger', 1238725, 'spell')
+           765k  ('Earthwhisper Tender', 1241214, 'spell')
+
+ 563.1 0098 Territorial Matriarc eng_by Viadok first_dmg Kukok@0.8,Viado@0.9,Viado@2.6,Viado@2.6  off_tank@ 29.9 {'tank': 7, 'Tretr': 1, 'Kukok': 1}
+ 563.1 00A6 Curious Yearling     eng_by Viadok first_dmg Kukok@0.8,Viado@0.9,Viado@4.9,Viado@5.2  off_tank@ -1.0 {'tank': 2}
+ 563.1 00AA Curious Yearling     eng_by Viadok first_dmg Kukok@0.8,Kukok@0.8,Kukok@0.8,Viado@0.9  off_tank@ -1.0 {'tank': 1}
+ 564.0 00A9 Thornclaw Gatherer   eng_by Viadok first_dmg Viado@1.9,Viado@2.4,Viado@2.9,Viado@3.9  off_tank@ -1.0 {'tank': 4}
+ 564.6 00AD Earthwhisper Tender  eng_by Viadok first_dmg Viado@1.8,Viado@2.1,Kukok@2.3,Viado@2.4  off_tank@ 28.7 {'tank': 1, 'Kukok': 2}
+ 576.7 00E1 Earthwhisper Tender  eng_by Viadok first_dmg Viado@5.1,Saedr@7.0,Saedr@7.0,Saedr@7.0  off_tank@ -1.0 {'tank': 4}
+ 576.7 00E3 Thornclaw Gatherer   eng_by Viadok first_dmg Viado@1.0,Viado@2.0,Viado@3.0,Tretr@3.8  off_tank@ -1.0 {'tank': 6}
+ 576.7 00E6 Spirit of Hunger     eng_by Viadok first_dmg Tretr@4.0,Tretr@4.0,Viado@8.5,Viado@9.9  off_tank@ -1.0 {'tank': 2}
+ 579.9 0184 Starvation Effigy    eng_by Tretra first_dmg Tretr@0.8,Viado@5.3,Viado@6.8,Viado@7.8  off_tank@ -1.0 {}
+ 581.7 00D6 Curious Yearling     eng_by Viadok first_dmg Viado@1.0,Viado@1.9,Viado@2.9,Saedr@3.5  off_tank@ -1.0 {'tank': 1}
+ 581.7 00D8 Curious Yearling     eng_by Viadok first_dmg Viado@1.0,Viado@2.0,Viado@2.1,Viado@3.1  off_tank@ -1.0 {}
+ 581.7 00DA Curious Yearling     eng_by Viadok first_dmg Viado@1.0,Viado@2.0,Viado@3.0,Saedr@3.5  off_tank@ -1.0 {}
+ 581.7 00DF Curious Yearling     eng_by Viadok first_dmg Viado@1.0,Viado@2.0,Viado@2.1,Viado@3.1  off_tank@ -1.0 {}
+ 581.7 00E0 Territorial Matriarc eng_by Viadok first_dmg Viado@1.0,Viado@2.0,Viado@2.0,Viado@2.9  off_tank@ 11.0 {'tank': 2, 'Tufla': 1}

@@ -1,0 +1,34 @@
+    0.2 Viadoke       boon pick {"boss": 241812, "use_entry": 257419, "spawn": 11000454, "aura": 1271545, "refresh_s": 0, "lacking": 5, "usable": 2, "yd": 133.10231018066406}
+    0.2 Viadoke       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 241813, "guard": "Thornclaw Gatherer", "guard_spawn": 11000473, "guard_yd": 20.113624572753906, "yd": 133.10231018066406}
+   17.0 Viadoke       route_pull {"route_pull": 1, "previous": 0, "boss": 241812, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000510, "yd": 95.15381622314453, "pack": 2}
+   17.0 Viadoke       chain      {"result": "nothing_to_gather", "chain": 12, "spawns": 4, "living": 2, "added": 0, "pack": 2, "tank_hp_pct": 100, "x": 4349.7998046875, "y": -4951.10009765625}
+   17.0 Viadoke       walk_plan  {"result": "planned", "pull_n": 1, "head_spawn": 11000510, "gather": false, "chain": 12, "legs": 1, "order": "11000510", "detours": 0, "blocked": 0, "route": true, "threats": 9, "asked_ms": 3}
+   17.1 Viadoke       walk_plan  {"result": "ended", "why": "opened", "pull_n": 1, "leg": 0, "legs": 1, "gather": false}
+   90.8 Viadoke       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 241813, "guard": "Thornclaw Gatherer", "guard_spawn": 11000485, "guard_yd": 9.591121673583984, "yd": 58.44241714477539}
+   95.6 Viadoke       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 241813, "guard": "Thornclaw Gatherer", "guard_spawn": 11000473, "guard_yd": 16.885799407958984, "yd": 58.44241714477539}
+   97.8 Viadoke       route_pull {"route_pull": 2, "previous": 1, "boss": 241812, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000485, "yd": 64.99092864990234, "pack": 2}
+   97.8 Viadoke       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 241813, "guard": "Thornclaw Gatherer", "guard_spawn": 11000485, "guard_yd": 9.591121673583984, "yd": 58.44241714477539}
+   97.9 Viadoke       walk_plan  {"result": "planned", "pull_n": 2, "head_spawn": 11000485, "gather": false, "chain": 0, "legs": 1, "order": "11000485", "detours": 0, "blocked": 0, "route": true, "threats": 12, "asked_ms": 80}
+   98.0 Viadoke       walk_plan  {"result": "ended", "why": "opened", "pull_n": 2, "leg": 0, "legs": 1, "gather": false}
+  163.6 Viadoke       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 245855, "guard": "Spirit of Hunger", "guard_spawn": 11000504, "guard_yd": 29.528282165527344, "yd": 16.950197219848633}
+  163.6 Viadoke       route_pull {"route_pull": 3, "previous": 2, "boss": 241812, "entry": 245855, "name": "Spirit of Hunger", "spawn_id": 11000504, "yd": 37.87437057495117, "pack": 4}
+  163.6 Viadoke       walk_plan  {"result": "planned", "pull_n": 3, "head_spawn": 11000504, "gather": false, "chain": 0, "legs": 1, "order": "11000504", "detours": 0, "blocked": 0, "route": true, "threats": 3, "asked_ms": 39}
+  163.8 Viadoke       walk_plan  {"result": "ended", "why": "opened", "pull_n": 3, "leg": 0, "legs": 1, "gather": false}
+  177.8 Viadoke       DIED by Earthwhisper Tender (241814)
+  181.1 Saedragliaxe  DIED by Spirit of Hunger (245855)
+  183.1 Tretrarreise  DIED by Spirit of Hunger (245855)
+  183.1 Tretrarreise  WIPE {"group":"Party-0-000000000005","instance_id":5,"result":"detected","dead":3,"members":5,"window_deaths":3,"window_s":30,"encounter":false,"wipe_n":1}
+  183.1 Tuflashore    WIPE {"group":"Party-0-000000000005","instance_id":5,"result":"regroup","dead":3,"members":5,"distance":135.91622924804688,"radius":10,"wipe_n":1}
+  185.1 Tuflashore    DIED by Spirit of Hunger (245855)
+  186.7 Kukokarne     DIED by Earthwhisper Tender (241814)
+  294.5 Viadoke       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 245855, "guard": "Spirit of Hunger", "guard_spawn": 11000504, "guard_yd": 29.586938858032227, "yd": 70.07778930664062}
+  323.4 Viadoke       route_pull {"route_pull": 3, "previous": 3, "boss": 241812, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000520, "yd": 134.2278289794922, "pack": 2}
+  399.1 Viadoke       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 245855, "guard": "Spirit of Hunger", "guard_spawn": 11000504, "guard_yd": 29.808656692504883, "yd": 70.07778930664062}
+  503.8 Viadoke       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 245855, "guard": "Spirit of Hunger", "guard_spawn": 11000504, "guard_yd": 29.906435012817383, "yd": 70.07778930664062}
+  608.7 Viadoke       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 245855, "guard": "Spirit of Hunger", "guard_spawn": 11000504, "guard_yd": 29.65471076965332, "yd": 70.07778930664062}
+  713.3 Viadoke       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 245855, "guard": "Spirit of Hunger", "guard_spawn": 11000504, "guard_yd": 29.906789779663086, "yd": 70.07778930664062}
+
+pull  t(s)  picker      head                  pack engaged  not-in-pack (time after pull)       deaths
+   1   17.0  route       Thornclaw Gatherer      2       2                                                               
+   2   97.8  route       Thornclaw Gatherer      2       2                                                               
+   3  163.6  route       Spirit of Hunger        4       5  Starvation Effigy 0 @5.7s                                    Viadoke,Saedragliaxe,Tretrarreise,Tuflashore,Kukokarne
