@@ -2202,7 +2202,14 @@ class spell_rog_coup_de_grace : public SpellScript
         Unit* target = GetHitUnit();
         if (!target)
             return;
+        // Cast through Dispatch's override (462127 ignores the override's cost), the spell takes no combo points:
+        // it spends the ones the rogue holds, as Dispatch would.
         int32 comboPoints = GetSpell()->GetPowerTypeCostAmount(POWER_COMBO_POINTS).value_or(0);
+        if (comboPoints <= 0)
+        {
+            comboPoints = caster->GetPower(POWER_COMBO_POINTS);
+            caster->ModifyPower(POWER_COMBO_POINTS, -comboPoints);
+        }
         if (AuraEffect const* bonus = caster->GetAuraEffect(CoupDeGraceTalent, EFFECT_2))
             comboPoints += bonus->GetAmount();
         int32 flawlessStacks = 0;
