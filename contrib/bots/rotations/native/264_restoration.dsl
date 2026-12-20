@@ -141,9 +141,16 @@ when knows(1064) and self_level >= 10 and ready(1064) and count(party_members, h
 # 1-10 Chain Heal 9.1 and Healing Wave 10.2 a minute (Chain Heal carries Deluge, Ancestral Reach, Totemic Rebound and the
 # 2-piece's Healing Rain). Two members at 95 percent take Chain Heal.
 when knows(1064) and self_level >= 10 and ready(1064) and in_combat and group_members < 10 and count(party_members, hp_pct <= 95) >= 2 and target_hp_pct <= 90 -> cast 1064 party_member
-when knows(8004) and self_level >= 4 and ready(8004) and in_combat and group_members < 10 and target_hp_pct <= 90 -> cast 8004 party_member
-# step 3: 8004 Healing Surge (Healing Wave 77472 for Restoration) - item 1125: the tank under a pack is healed from 80 percent, not 60.
-when knows(8004) and self_level >= 4 and ready(8004) and target_hp_pct <= 80 -> cast 8004 party_member
+# In a party (under 10 members) Healing Wave goes to a hurt member other than the tank, the most hurt band first: the
+# reference Restoration (Rq8vjW6TXLaMwYPA#1, +24) casts 20 of its 23 Healing Waves of route pulls 1-10 on itself and the
+# damage dealers (the Razor Dive bleeds) and 3 on the Brewmaster, whose own heals (Celestial Fortune, Gift of the Ox)
+# refill it; the tank takes Healing Wave from the projected-60% row above and from 70 percent below.
+when knows(8004) and self_level >= 4 and ready(8004) and in_combat and group_members < 10 and any(party_members, role != tank and hp_pct <= 60 and distance <= 40) -> cast 8004 first(party_members, role != tank and hp_pct <= 60 and distance <= 40)
+when knows(8004) and self_level >= 4 and ready(8004) and in_combat and group_members < 10 and any(party_members, role != tank and hp_pct <= 75 and distance <= 40) -> cast 8004 first(party_members, role != tank and hp_pct <= 75 and distance <= 40)
+when knows(8004) and self_level >= 4 and ready(8004) and in_combat and group_members < 10 and any(party_members, role != tank and hp_pct <= 90 and distance <= 40) -> cast 8004 first(party_members, role != tank and hp_pct <= 90 and distance <= 40)
+# step 3: 8004 Healing Surge (Healing Wave 77472 for Restoration) - item 1125: the tank under a pack is healed from 80
+# percent, not 60; in a party from 70 percent (the rows above take the other members).
+when knows(8004) and self_level >= 4 and ready(8004) and target_hp_pct <= 80 and (group_members < 2 or group_members >= 10 or target_hp_pct <= 70) -> cast 8004 party_member
 # Item 1125: no damage spell (steps 8-11) while a party member is below 70 percent; in a party (under 10 members) while one
 # is at 90 percent or less (the Mythic+ reference spends one global cooldown of 62 s on damage in a pull). In a raid (10+ members) Flame Shock and
 # Lava Burst stay off: the raid finder reference player spends its spare global cooldowns on Lightning Bolt only.
