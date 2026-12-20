@@ -61,6 +61,10 @@ namespace
         uint64 Forms = 0;
     };
     constexpr float URGENT_WALK_MIN_YD = 4.0f;
+    /// A tank's gather walk before it draws anything (out of combat) spends a charged row only while it banks more than this
+    /// many charges: the rest are for the walk with the drawn creatures at its heels. The reference Brewmaster rolls once
+    /// on its walk to route pull 10 and twice in the gather.
+    constexpr int32 GATHER_KEEP_CHARGES = 2;
     constexpr uint64 FORMS_CAT = uint64(1) << FORM_CAT_FORM;
     constexpr uint64 FORMS_CAT_BEAR = FORMS_CAT | (uint64(1) << FORM_BEAR_FORM);
 
@@ -551,6 +555,14 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
             NoteWalkSkip(i, "not_ready", yd);
             continue;
         }
+        if (gather && !me->IsInCombat())
+            if (SpellInfo const* const charged = sSpellMgr->GetSpellInfo(WalkAbilityCastSpell(me, row), me->GetMap()->GetDifficultyID());
+                charged && charged->ChargeCategoryId && me->GetSpellHistory()->GetMaxCharges(charged->ChargeCategoryId) > 0
+                && me->GetSpellHistory()->GetCharges(charged->ChargeCategoryId) <= GATHER_KEEP_CHARGES)
+            {
+                NoteWalkSkip(i, "kept_for_gather", yd);
+                continue;
+            }
         // A speed spell on a bot already well sped up (another speed spell; not a form's own speed, Cat Form's 30%) is spent
         // for nothing.
         if ((row.Kind == WalkAbilityKind::SelfSpeed || row.Kind == WalkAbilityKind::GroupSpeed) && me->GetSpeedRate(MOVE_RUN) >= 1.5f)

@@ -51,7 +51,11 @@ namespace
     /// The walk's margin past a creature's aggro radius: the party trails the puller and spreads behind it, and a creature
     /// that draws on the puller pulls the pack on its tail across it.
     constexpr float WALK_MARGIN_YD = 7.0f;
-    /// After the gather the puller brings the pack to the members' wait point when it stands farther than this from it.
+    /// The margin of a gather leg walked while the creatures the puller drew fight it: the members wait on its trail behind
+    /// it, nobody trails it, and the drawn creatures chase it at its heels. The reference Brewmaster's gather walk crosses the
+    /// Spirit of Hunger patrol's course (its Ring of Peace lands on it) while the patrol walks the far end.
+    constexpr float GATHER_FIGHT_MARGIN_YD = 2.0f;
+    /// After a carry gather the puller brings the pack to its boss when it stands farther than this from its front.
     constexpr float REGROUP_YD = 8.0f;
     /// Creatures this far above or below every point of the walk are on another floor.
     constexpr float WALK_HEIGHT_YD = 10.0f;
@@ -474,7 +478,7 @@ namespace
     /// within `LATER_DRAW_SKIP_YD` (the taunt's range bounds both).
     constexpr float LATER_DRAW_YD = 30.0f;
     constexpr float LATER_DRAW_SKIP_YD = 40.0f;
-    /// The gather's end: the puller stands at the members' wait point until this share of the creatures fighting the party
+    /// The gather's end: the puller stands until this share of the creatures fighting the party
     /// stands within `COLLAPSE_YD` of it (the reference's packs close to 6-9 yd round the tank before its area damage), or
     /// `COLLAPSE_MS` passes.
     constexpr float COLLAPSE_YD = 8.0f;
@@ -612,8 +616,8 @@ void BotPullApproachOrders::EndPlan(BotOrder::Board& board, Player* tank, Run& r
         sBotDungeonMgr->ChainEnd(tank, run, now, chainReason);
 }
 
-/// The gather's last step: the puller stands where it brought the pack (the members' wait point) and the creatures fighting
-/// the party close on it; the gather ends once `COLLAPSE_SHARE` of them stand within `COLLAPSE_YD` of the puller, or at
+/// The gather's last step: the puller stands where it drew its last pack (a carry gather: in front of its boss) and the
+/// creatures fighting the party close on it; the gather ends once `COLLAPSE_SHARE` of them stand within `COLLAPSE_YD` of the puller, or at
 /// `COLLAPSE_MS`.
 void BotPullApproachOrders::Collapse(BotOrder::Board& board, Player* tank, Run& run, uint32 now)
 {
@@ -862,7 +866,7 @@ void BotPullApproachOrders::Advance(BotOrder::Board& board, Player* tank, Run& r
     if (gather)
     {
         // The gather's bound or the puller's health stops the drawing: the creatures not drawn yet are left, and the
-        // puller brings what it drew back to the members' wait point and stands there as after the last creature.
+        // puller stands where it is as after the last creature.
         char const* const stop = getMSTimeDiff(run.Chain.ChainStartMs, now) >= (run.Pull.WalkCarryBoss.IsEmpty() ? BOT_DUNGEON_CHAIN_GATHER_MS : BOT_DUNGEON_CARRY_GATHER_MS) ? "timeout"
             : tank->GetHealthPct() < BOT_DUNGEON_CHAIN_TANK_HP_PCT ? "tank_health" : nullptr;
         if (stop && !run.Pull.WalkRegroup && run.Pull.WalkLegIdx < run.Pull.WalkLegs.size())
@@ -962,8 +966,9 @@ void BotPullApproachOrders::Advance(BotOrder::Board& board, Player* tank, Run& r
     {
         if (!gather)
             return EndPlan(board, tank, run, now, "no_legs", OrderState::Landed, Reason::None, nullptr);
-        // Every creature is drawn: the puller brings the pack back to the members' wait point (a point of its own walk
-        // clear of every creature not fighting), so the fight is not held where the last creature stood.
+        // Every creature is drawn: a gather stands where the puller drew its last pack and the members come to it (their
+        // wait point moves up its trail to it), as the reference Brewmaster stands at its last pack while the packs it drew
+        // close on it one by one; a carry gather walks the pack to its boss.
         Order const* const back = OpenOrder(board, run.Pull.WalkOrder);
         // A carry gather brings the pack to the boss: the walk ends in front of it, and the puller pulls it there (or the
         // boss joined on the way).
@@ -990,9 +995,17 @@ void BotPullApproachOrders::Advance(BotOrder::Board& board, Player* tank, Run& r
                 return Collapse(board, tank, run, now);
             return;
         }
+        if (!carryBoss)
+        {
+            run.Pull.WalkRegroup = true;
+            float const membersYd = sBotDungeonMgr->ChainStandAt(tank, run);
+            RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "stand").UInt("chain", run.Chain.ChainId)
+                .Real("members_yd", membersYd).Real("wait_x", run.Chain.ChainWait.GetPositionX()).Real("wait_y", run.Chain.ChainWait.GetPositionY())
+                .Real("tank_hp_pct", tank->GetHealthPct()).Real("seconds", getMSTimeDiff(run.Chain.ChainStartMs, now) / 1000.0).Emit();
+            return Collapse(board, tank, run, now);
+        }
         Position wait = run.Chain.ChainTrail.empty() ? Position(run.Chain.ChainStopX, run.Chain.ChainStopY, run.Chain.ChainStopZ)
             : run.Chain.ChainWait;
-        if (carryBoss)
         {
             // In front of the boss's body on the side the puller comes from.
             float const angle = carryBoss->GetAbsoluteAngle(tank);
@@ -1006,7 +1019,7 @@ void BotPullApproachOrders::Advance(BotOrder::Board& board, Player* tank, Run& r
         float const waitYd = tank->GetExactDist2d(wait);
         run.Pull.WalkRegroup = true;
         if (waitYd <= REGROUP_YD)
-            return carryBoss ? void() : Collapse(board, tank, run, now);
+            return;
         G3D::Vector3 const from(tank->GetPositionX(), tank->GetPositionY(), tank->GetPositionZ());
         G3D::Vector3 const to(wait.GetPositionX(), wait.GetPositionY(), wait.GetPositionZ());
         LegWay way;
@@ -1055,7 +1068,8 @@ void BotPullApproachOrders::Advance(BotOrder::Board& board, Player* tank, Run& r
     WalkWorld world;
     if (route)
     {
-        world = WalkThreats(tank, run, from, run.Pull.WalkLegs, run.Pull.WalkLegIdx, WALK_MARGIN_YD);
+        world = WalkThreats(tank, run, from, run.Pull.WalkLegs, run.Pull.WalkLegIdx,
+            gather && tank->IsInCombat() ? GATHER_FIGHT_MARGIN_YD : WALK_MARGIN_YD);
         std::vector<BotPullApproach::Point> walk;
         for (BotPullApproach::WalkPoint const& p : ahead)
             walk.push_back({ p.X, p.Y });
@@ -1248,7 +1262,8 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
         return false;
     }
 
-    // The members' wait point follows the puller's walk while it draws, and stays put while it brings the pack back.
+    // The members' wait point follows the puller's walk while it draws; at the stand it is the point beside the puller
+    // (`ChainStandAt`).
     // A carry gather's members follow the puller's walk to the boss too.
     if (run.Pull.WalkGather && (!run.Pull.WalkRegroup || !run.Pull.WalkCarryBoss.IsEmpty()))
         sBotDungeonMgr->ChainTrailStep(tank, run, now);
@@ -1257,7 +1272,7 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
     Order* const order = OpenOrder(board, run.Pull.WalkOrder);
     if (!order || order->Bot != tank->GetGUID())
     {
-        // The stand at the wait point: the puller stays where the pack closes on it.
+        // The stand: the puller stays where the pack closes on it.
         if (run.Pull.WalkGather && run.Pull.WalkRegroup && !movementOverridden && tank->isMoving()
             && BotAI::MayMoveBot(tank, MoveOwner::Run, "chain_collapse"))
         {

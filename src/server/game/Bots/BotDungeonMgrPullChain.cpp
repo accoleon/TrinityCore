@@ -33,6 +33,9 @@ namespace
     // A creature fighting the party within this of the wait point is in the members' fight: the melee members walk to it
     // and fight it while the tank draws the next legs (the tank fights within `BOT_DUNGEON_CHAIN_WAIT_KEEP_YD` of the point).
     constexpr float BOT_DUNGEON_CHAIN_FIGHT_YD = 26.0f;
+    // The gather's stand at the puller: the members stand at a trail point this far behind it (a healer in reach, the melee
+    // members a step from the pack the puller holds).
+    constexpr float BOT_DUNGEON_CHAIN_STAND_BACK_YD = 8.0f;
 
     template <typename RunT>
     Position ChainWaitOf(RunT const& run)
@@ -104,6 +107,32 @@ void BotDungeonMgr::ChainTrailStep(Player* bot, Run& run, uint32 now)
         run.Chain.ChainWaitIdx = uint32(i);
         break;
     }
+}
+
+float BotDungeonMgr::ChainStandAt(Player* bot, Run& run)
+{
+    if (run.Chain.ChainTrail.empty())
+    {
+        run.Chain.ChainTrail.emplace_back(run.Chain.ChainStopX, run.Chain.ChainStopY, run.Chain.ChainStopZ);
+        run.Chain.ChainWaitIdx = 0;
+    }
+    if (bot->GetExactDist2d(run.Chain.ChainTrail.back()) >= BOT_DUNGEON_CHAIN_TRAIL_STEP_YD)
+        run.Chain.ChainTrail.emplace_back(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+    uint32 chosen = uint32(run.Chain.ChainTrail.size() - 1);
+    for (size_t i = run.Chain.ChainTrail.size(); i-- > run.Chain.ChainWaitIdx;)
+    {
+        Position const& point = run.Chain.ChainTrail[i];
+        if (bot->GetExactDist2d(point) < BOT_DUNGEON_CHAIN_STAND_BACK_YD)
+            continue;
+        if (!ChainPointClear(bot, run, point.GetPositionX(), point.GetPositionY(), point.GetPositionZ()))
+            continue;
+        chosen = uint32(i);
+        break;
+    }
+    run.Chain.ChainWait = run.Chain.ChainTrail[chosen];
+    run.Chain.ChainWaitIdx = chosen;
+    run.Chain.ChainWaitMs = getMSTime() ? getMSTime() : 1;
+    return bot->GetExactDist2d(run.Chain.ChainWait);
 }
 
 void BotDungeonMgr::ChainEnd(Player* bot, Run& run, uint32 now, char const* reason)

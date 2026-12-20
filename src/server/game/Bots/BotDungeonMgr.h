@@ -2126,6 +2126,9 @@ private:
     void ChainEnd(Player* bot, Run& run, uint32 now, char const* reason);
     /// Extends the gather's trail with the tank's position and moves the members' wait point up it.
     void ChainTrailStep(Player* bot, Run& run, uint32 now);
+    /// The gather's stand at the puller: the members' wait point moves to the newest trail point at least
+    /// `BOT_DUNGEON_CHAIN_STAND_BACK_YD` behind it that stands clear, else to the puller's own spot; returns its distance.
+    float ChainStandAt(Player* bot, Run& run);
     /// Whether a member standing at \a x, \a y, \a z is outside every creature's aggro radius that does not fight the
     /// party (the chain's un-engaged creatures included).
     bool ChainPointClear(Player* bot, Run const& run, float x, float y, float z) const;

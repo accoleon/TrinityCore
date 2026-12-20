@@ -109,6 +109,9 @@ namespace
     constexpr int64 BOT_KICK_STEP_IN_MIN_LEFT_MS = BOT_INTERRUPT_MIN_REMAINING_MS;   // arrive with this much of the cast left
     constexpr float BOT_KICK_MELEE_KICK_RANGE = 8.0f;                                // a kick up to this far is a melee kick
     constexpr float BOT_KICK_AFFIX_STEP_IN_YD = 25.0f;                               // a melee kicker walks this far to a keystone affix caster
+    // A tank steps in only this far: a step beside it moves the pack it holds by no more than its own melee reach (the
+    // reference Brewmaster kicks the Earthwhisper Tender that closes on it, and drags no pack across the room for a kick).
+    constexpr float BOT_KICK_TANK_STEP_IN_YD = 5.0f;
 
     /// How far \a bot's melee kick steps in to \a caster: Bot.Timeline.KickStepInYards, farther to a keystone affix caster
     /// (its cast is long; the walk's time is still checked against the cast's end).
@@ -168,7 +171,7 @@ namespace BotRotationDetail
             why = bot->GetDistance(caster) > range ? "out_of_range" : "no_los";
             return KICK_NONE;
         }
-        if (sBotLfgMgr->IsPartyTank(bot))
+        if (sBotLfgMgr->IsPartyTank(bot) && bot->GetDistance(caster) > BOT_KICK_TANK_STEP_IN_YD)
         {
             why = "tank_no_step_in";
             return KICK_NONE;
@@ -741,7 +744,8 @@ void BotRotationMgr::PartyKickPass(Player* bot, BotTimeline::ListPtr const& list
 namespace
 {
     /// How \a bot's interrupt \a kick reaches \a caster from where it stands: in range, by a melee step-in (a melee
-    /// damage dealer within Bot.Timeline.KickStepInYards) and the walk's time, or not at all (`EvaluateKicker`'s terms).
+    /// damage dealer within Bot.Timeline.KickStepInYards, a tank within `BOT_KICK_TANK_STEP_IN_YD`) and the walk's time, or
+    /// not at all (`EvaluateKicker`'s terms).
     BotKickPlan::Reach KickReachOf(Player* bot, SpellInfo const* kick, Unit* caster)
     {
         BotKickPlan::Reach reach;
@@ -753,7 +757,8 @@ namespace
             reach.InRange = true;
             return reach;
         }
-        if (kick->GetMaxRange(false, bot) > BOT_KICK_MELEE_KICK_RANGE || sBotLfgMgr->IsPartyTank(bot) || sBotRotationMgr->IsPartyHealer(bot))
+        if (kick->GetMaxRange(false, bot) > BOT_KICK_MELEE_KICK_RANGE || sBotRotationMgr->IsPartyHealer(bot)
+            || (sBotLfgMgr->IsPartyTank(bot) && reach.DistanceYd > BOT_KICK_TANK_STEP_IN_YD))
             return reach;
         float const distance = bot->GetDistance(caster);
         if (distance > KickStepInYardsFor(caster))
