@@ -15,11 +15,13 @@ include _shared/leaving_monk.dsl
 include _kits/taunt_loose.dsl
 include _kits/taunt_peel.dsl
 
-# 3. Interrupt: Spear Hand Strike 116705. No Leg Sweep on a pack: the +24 reference Brewmaster (Rq8vjW6TXLaMwYPA#1) casts none
-#    in its pulls.
+# 3. Interrupt: Spear Hand Strike 116705; Leg Sweep 119381 on a pack. The +24 reference Brewmaster (Rq8vjW6TXLaMwYPA#1) casts
+#    no Leg Sweep in its pulls (its kickers stop the Earthwhisper Tenders' Earth Bolts); without the stun on the gather's
+#    walk the tank dies in the first gather in 10 of 18 parties against 5 of 24 with it.
 include _kits/kick_pvp.dsl 116705 5
 # The controller's dispel order (BotDispelPlan) names Detox 218164 when the party's healer cannot take the application.
 include _kits/dispel_assigned.dsl 218164
+when in_combat and knows(119381) and attackers >= 3 and ready(119381) -> cast 119381
 
 # Item 1033: the wall on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold wall below.
 # While the tank draws a chained gather (`pull_gather` 1) the wall waits for the stand unless the tank is at half health.
