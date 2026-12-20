@@ -56,3 +56,7 @@ print("== melee swings on the tank")
 for e in events("DamageTaken", "Friendlies", ", sourceID: %d" % TANK):
     if e.get("abilityGameID") == 1 and e.get("targetID", TANK) == TANK and e.get("type") == "damage":
         print(f"{e['t_s']:7.2f} {N.get(e.get('sourceID'))}#{e.get('sourceInstance',0)} hitType {e.get('hitType')}")
+print("== party casts (all players) with their target")
+for e in events("Casts", "Friendlies"):
+    if e.get("type") != "cast" or e.get("sourceID") == TANK: continue
+    print(f"{e['t_s']:7.2f} {N.get(e.get('sourceID'))}: {A.get(e.get('abilityGameID'), e.get('abilityGameID'))} ({e.get('abilityGameID')}) -> {N.get(e.get('targetID'), e.get('targetID'))}")

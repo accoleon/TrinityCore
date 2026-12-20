@@ -736,6 +736,7 @@ private:
                 bool Drawn = false;         // the leg's creature was drawn from range (the puller's taunt)
                 std::vector<ObjectGuid> Members;    // the rest of the leg's pack: drawn with it (assistance, a formation)
                 bool Deferred = false;      // the leg had no way round while the drawn creatures fought: moved to the end once
+                uint32 DrawFailedMs = 0;    // the puller's last refused draw of the leg's creature (the next try waits a second)
             };
             WalkPlanState Walk = WalkPlanState::None;
             uint32 WalkAskedMs = 0;

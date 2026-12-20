@@ -487,11 +487,12 @@ namespace
     }
 
     /// The puller draws the leg's creature with its taunt from where it stands: ready, within range and in sight.
-    bool RangedDraw(Player* tank, Run& run, Creature* target)
+    bool RangedDraw(Player* tank, Run& run, Creature* target, WalkLeg& leg, uint32 now)
     {
         uint32 const taunt = sBotRotationMgr->ResolveDerivedSpellId(tank, BotRotationDsl::DerivedSpell::Taunt);
         SpellInfo const* const info = taunt ? sSpellMgr->GetSpellInfo(taunt, tank->GetMap()->GetDifficultyID()) : nullptr;
-        if (!info || !tank->GetSpellHistory()->IsReady(info) || tank->IsNonMeleeSpellCast(false)
+        if (!info || !tank->GetSpellHistory()->IsReady(info) || tank->GetSpellHistory()->HasGlobalCooldown(info) || tank->IsNonMeleeSpellCast(false)
+            || (leg.DrawFailedMs && getMSTimeDiff(leg.DrawFailedMs, now) < 1000)
             || !tank->IsWithinDistInMap(target, std::max(0.0f, info->GetMaxRange(false, tank) - DRAW_SLACK_YD))
             || !tank->IsWithinLOSInMap(target))
             return false;
@@ -504,10 +505,12 @@ namespace
         if (tank->IsMounted() || tank->HasAuraType(SPELL_AURA_MOUNTED))
             BotTravelMgr::Dismount(tank);
         BotAI::FaceForAction(tank, target);
-        bool const cast = tank->CastSpell(target, taunt, CastSpellExtraArgs()) == SPELL_CAST_OK;
+        SpellCastResult const result = tank->CastSpell(target, taunt, CastSpellExtraArgs());
+        bool const cast = result == SPELL_CAST_OK;
+        leg.DrawFailedMs = cast ? 0 : (now ? now : 1);
         if (cast && tank->GetVictim() != target)
             tank->Attack(target, true);
-        RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", cast ? "draw" : "draw_failed").UInt("chain", run.Chain.ChainId)
+        RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", cast ? "draw" : "draw_failed").UInt("cast_result", uint32(result)).UInt("chain", run.Chain.ChainId)
             .UInt("entry", target->GetEntry()).Str("name", target->GetName()).UInt("spawn_id", uint32(target->GetSpawnId()))
             .UInt("leg", run.Pull.WalkLegIdx).UInt("spell", taunt).Real("distance", yd).Real("wait_yd", tank->GetExactDist2d(GatherWait(run)))
             .Real("tank_hp_pct", tank->GetHealthPct()).Real("seconds", getMSTimeDiff(run.Chain.ChainStartMs, getMSTime()) / 1000.0).Emit();
@@ -1271,14 +1274,15 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
             for (std::size_t i = run.Pull.WalkLegIdx + 1; i < run.Pull.WalkLegs.size(); ++i)
                 if (Creature* const later = ObjectAccessor::GetCreature(*tank, run.Pull.WalkLegs[i].Target);
                     later && later->IsAlive() && !later->IsInCombat() && tank->IsWithinDistInMap(later, LATER_DRAW_YD)
-                    && RangedDraw(tank, run, later))
+                    && RangedDraw(tank, run, later, run.Pull.WalkLegs[i], now))
                 {
                     run.Pull.WalkLegs[i].Drawn = true;
                     return finish(true);
                 }
         // The leg's creature is drawn from range when the puller sees it within its taunt's reach (on the way or at the
         // leg's end); the leg ends when it joins the fight.
-        if (!movementOverridden && !target->IsInCombat() && RangedDraw(tank, run, target))
+        if (!movementOverridden && !target->IsInCombat() && run.Pull.WalkLegIdx < run.Pull.WalkLegs.size()
+            && RangedDraw(tank, run, target, run.Pull.WalkLegs[run.Pull.WalkLegIdx], now))
         {
             if (run.Pull.WalkLegIdx < run.Pull.WalkLegs.size())
                 run.Pull.WalkLegs[run.Pull.WalkLegIdx].Drawn = true;
@@ -1320,7 +1324,10 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
         }
         return finish(true);
     }
-    if (!order->Walk.ArrivedMs)
+    // A gather leg's walk arrives once the puller stands within its creature's aggro radius: the leg's join bound runs
+    // from there, not from the leg's start (the walk to a far pack takes longer than the bound).
+    if (!order->Walk.ArrivedMs && (!run.Pull.WalkGather || !target || order->Walk.Open
+        || tank->IsWithinDist(target, AggroRadius(target, tank))))
         order->Walk.ArrivedMs = now ? now : 1;
 
     // The walk back to the members' wait point ends at its last waypoint.
