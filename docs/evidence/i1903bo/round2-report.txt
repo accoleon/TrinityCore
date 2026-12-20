@@ -1,0 +1,21 @@
+instances (first pull .. Hoardmonger pull .. end):
+  9 +2: trash 568 s, Hoardmonger kill
+  10 +2: trash 484 s, Hoardmonger kill
+  11 +5: trash 495 s, Hoardmonger kill
+  12 +5: trash 621 s, Hoardmonger kill
+
+caster to the nearest member at begun casts (yd):
+  +2 Earth Bolt     n  41 median   3.9  > 10 yd 0.32  > 25 yd 0.22
+  +2 Healing Breeze n  10 median   3.5  > 10 yd 0.30  > 25 yd 0.20
+  +5 Earth Bolt     n  35 median   3.0  > 10 yd 0.29  > 25 yd 0.11
+  +5 Healing Breeze n   7 median   8.4  > 10 yd 0.43  > 25 yd 0.14
+
+trash interrupts per member (all copies; retail +24: Brewmaster 13, Outlaw 11, Arms 11, Feral 9, Restoration 3 = 0.06):
+  Feral                    22  share 0.26
+  Brewmaster (tank)        20  share 0.23
+  Arms                     19  share 0.22
+  Restoration (healer)     15  share 0.17
+  Outlaw                   10  share 0.12
+
+guard orders by state: {'issued': 63, 'accepted': 63, 'fired': 50, 'landed': 50, 'missed': 6, 'refused': 7}; guard_caster rows: {'uncovered': 51, 'held': 51, 'covered': 6}
+facing refusals UNIT_NOT_INFRONT (not crowd control), whole run, per spell: {}

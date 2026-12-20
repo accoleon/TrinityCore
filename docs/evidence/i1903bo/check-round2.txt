@@ -1,0 +1,6 @@
+PASS  2  log  10 >= 4  Ascendant \(148\).*: 10 Orb of Ascendance \(229296\) summone
+PASS  3  log  95 >= 36  Ascendant \(148\).*success: Orb of Ascendance .* destroyed \
+FAIL  4  log  5 <= 4  Ascendant \(148\).*failure: Orb of Ascendance
+FAIL  5  log  1 == 0  Xal'atath's Gift 1221063 on .* x[3-9]
+PASS  6  log  4 >= 4  BotEncounterReport: encounter .* 'The Hoardmonger' .* closed
+check: 3 passed, 2 failed

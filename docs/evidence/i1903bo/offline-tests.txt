@@ -1,0 +1,4 @@
+$ docker exec -u 0 wow-i1903bo-builder bash /tmp/kicktest.sh   (offline-kick-tests.sh)
+17 cases, 95 assertions, 0 failed
+$ docker exec -u 0 wow-i1903bo-builder bash /tmp/targettest.sh   (offline-target-tests.sh)
+26 cases, 178 assertions, 0 failed
