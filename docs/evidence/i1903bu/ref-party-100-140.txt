@@ -1,0 +1,305 @@
+second | Monksea(Monk) | Murtaz(Druid) | Xhanon(Shaman) | Farover(Warrior) | Tomelvis(Rogue)
+ 100 | (4284,-5107) | (4287,-5107) | (4285,-5098) | (4286,-5108) | (4286,-5107)
+ 101 | (4282,-5108) | (4285,-5107) | (4285,-5098) | (4284,-5109) | (4286,-5110)
+ 102 | (4280,-5107) | (4282,-5106) | (4283,-5099) | - | (4282,-5109)
+ 103 | (4277,-5107) | (4278,-5106) | (4282,-5100) | (4282,-5110) | (4277,-5108)
+ 104 | (4274,-5108) | (4276,-5107) | (4278,-5102) | (4277,-5110) | (4277,-5103)
+ 105 | (4274,-5108) | (4274,-5109) | (4274,-5106) | (4274,-5109) | (4274,-5104)
+ 106 | (4272,-5106) | (4275,-5109) | (4274,-5106) | (4273,-5109) | (4274,-5105)
+ 107 | (4270,-5104) | (4271,-5106) | (4271,-5108) | (4275,-5110) | (4273,-5106)
+ 108 | (4264,-5101) | (4270,-5104) | (4269,-5108) | (4273,-5109) | (4274,-5105)
+ 109 | (4258,-5101) | (4268,-5103) | (4269,-5108) | (4268,-5105) | (4269,-5100)
+ 110 | (4248,-5099) | (4262,-5102) | (4268,-5108) | (4266,-5105) | (4267,-5103)
+ 111 | (4224,-5093) | - | (4263,-5108) | (4264,-5105) | (4263,-5102)
+ 112 | (4208,-5089) | (4254,-5105) | (4263,-5108) | (4263,-5104) | (4260,-5102)
+ 113 | (4202,-5088) | - | (4263,-5108) | (4259,-5104) | (4244,-5100)
+ 114 | (4192,-5085) | - | (4256,-5105) | (4254,-5103) | (4215,-5086)
+ 115 | (4180,-5085) | - | (4251,-5104) | (4251,-5101) | (4203,-5078)
+ 116 | (4172,-5087) | - | (4236,-5098) | (4245,-5100) | (4192,-5063)
+ 117 | (4162,-5094) | (4188,-5073) | (4229,-5095) | (4238,-5096) | (4188,-5067)
+ 118 | (4158,-5098) | (4184,-5074) | (4219,-5092) | (4233,-5096) | (4185,-5071)
+ 119 | (4153,-5128) | (4180,-5082) | - | (4228,-5094) | (4177,-5081)
+ 120 | (4149,-5127) | (4178,-5085) | (4195,-5083) | (4216,-5090) | (4172,-5087)
+ 121 | (4141,-5124) | (4173,-5089) | (4184,-5084) | (4184,-5077) | (4171,-5090)
+ 122 | (4130,-5124) | (4165,-5094) | (4169,-5096) | (4172,-5088) | (4166,-5095)
+ 123 | (4131,-5127) | (4162,-5098) | (4157,-5105) | (4168,-5093) | (4162,-5097)
+ 124 | (4135,-5124) | - | (4153,-5107) | (4156,-5104) | (4156,-5104)
+ 125 | (4147,-5114) | - | - | (4150,-5108) | (4153,-5108)
+ 126 | (4144,-5118) | (4144,-5116) | (4144,-5109) | (4144,-5113) | (4142,-5117)
+ 127 | (4138,-5120) | (4142,-5117) | (4144,-5109) | (4140,-5117) | (4143,-5118)
+ 128 | (4138,-5120) | (4140,-5119) | (4144,-5109) | (4139,-5118) | (4142,-5120)
+ 129 | (4139,-5124) | (4142,-5122) | (4144,-5109) | (4140,-5121) | (4144,-5123)
+ 130 | (4141,-5128) | (4144,-5124) | (4146,-5111) | (4143,-5125) | (4144,-5123)
+ 131 | (4141,-5130) | (4145,-5125) | (4148,-5112) | (4144,-5125) | -
+ 132 | (4141,-5130) | (4145,-5126) | (4148,-5112) | (4144,-5125) | (4144,-5126)
+ 133 | (4141,-5130) | (4145,-5128) | (4148,-5112) | (4141,-5130) | (4144,-5125)
+ 134 | (4141,-5130) | (4145,-5128) | (4139,-5112) | (4141,-5130) | (4143,-5124)
+ 135 | (4138,-5129) | (4145,-5128) | (4135,-5117) | (4142,-5129) | (4141,-5123)
+ 136 | (4138,-5128) | (4143,-5128) | (4134,-5124) | (4142,-5129) | (4140,-5123)
+ 137 | (4135,-5125) | (4140,-5129) | (4132,-5133) | (4142,-5129) | (4141,-5123)
+ 138 | (4137,-5127) | (4139,-5130) | (4132,-5133) | (4140,-5130) | (4140,-5123)
+ 139 | (4136,-5126) | (4139,-5130) | (4134,-5132) | (4137,-5129) | (4138,-5124)
+ 140 | - | - | - | - | -
+== casts (utility)
+ 100.16 Monksea(Monk)            Celestial Infusion -> Environment
+ 100.35 Monksea(Monk)            Gift of the Ox -> Environment
+ 101.03 Monksea(Monk)            Tiger Palm -> Keen-Eyed Striker
+ 101.59 Monksea(Monk)            Gift of the Ox -> Environment
+ 102.02 Monksea(Monk)            Breath of Fire -> Environment
+ 102.20 Monksea(Monk)            Purifying Brew -> Environment
+ 102.85 Monksea(Monk)            Gift of the Ox -> Environment
+ 103.03 Monksea(Monk)            Keg Smash -> Keen-Eyed Striker
+ 103.62 Monksea(Monk)            Harpoon -> Environment
+ 104.78 Monksea(Monk)            Gift of the Ox -> Environment
+ 105.05 Monksea(Monk)            Gift of the Ox -> Environment
+ 105.21 Monksea(Monk)            Chi Burst -> Environment
+ 105.28 Monksea(Monk)            Blackout Kick -> Territorial Matriarch
+ 105.30 Monksea(Monk)            Gift of the Ox -> Environment
+ 106.28 Monksea(Monk)            Tiger Palm -> Keen-Eyed Striker
+ 107.06 Monksea(Monk)            Gift of the Ox -> Environment
+ 107.28 Monksea(Monk)            Breath of Fire -> Environment
+ 108.28 Monksea(Monk)            Keg Smash -> Keen-Eyed Striker
+ 108.49 Monksea(Monk)            Purifying Brew -> Environment
+ 109.28 Monksea(Monk)            Breath of Fire -> Environment
+ 110.71 Monksea(Monk)            Roll -> Environment
+ 111.75 Monksea(Monk)            Expel Harm -> Environment
+ 112.60 Monksea(Monk)            Tiger's Lust -> Monksea
+ 114.02 Monksea(Monk)            Keg Smash -> Territorial Matriarch
+ 116.45 Monksea(Monk)            Ring of Peace -> Environment
+ 117.62 Monksea(Monk)            Provoke -> Thornclaw Gatherer
+ 118.08 Monksea(Monk)            Roll -> Environment
+ 119.85 Monksea(Monk)            Keg Smash -> Territorial Matriarch
+ 120.77 Monksea(Monk)            Roll -> Environment
+ 122.22 Monksea(Monk)            Blackout Kick -> Earthwhisper Tender
+ 122.25 Monksea(Monk)            Gift of the Ox -> Environment
+ 122.83 Monksea(Monk)            Spear Hand Strike -> Earthwhisper Tender
+ 123.41 Monksea(Monk)            Gift of the Ox -> Environment
+ 123.57 Monksea(Monk)            Breath of Fire -> Environment
+ 125.17 Monksea(Monk)            Purifying Brew -> Environment
+ 125.42 Monksea(Monk)            Gift of the Ox -> Environment
+ 125.62 Monksea(Monk)            Keg Smash -> Spirit of Hunger
+ 125.65 Monksea(Monk)            Gift of the Ox -> Environment
+ 126.45 Monksea(Monk)            Gift of the Ox -> Environment
+ 126.62 Monksea(Monk)            Breath of Fire -> Environment
+ 127.62 Monksea(Monk)            Celestial Infusion -> Environment
+ 127.64 Monksea(Monk)            Gift of the Ox -> Environment
+ 127.67 Monksea(Monk)            Gift of the Ox -> Environment
+ 127.90 Monksea(Monk)            Voracious Heart of Ula'tek -> Environment
+ 128.57 Monksea(Monk)            Blackout Kick -> Spirit of Hunger
+ 128.78 Monksea(Monk)            Provoke -> Spirit of Hunger
+ 129.08 Monksea(Monk)            Purifying Brew -> Environment
+ 129.58 Monksea(Monk)            Tiger Palm -> Spirit of Hunger
+ 129.65 Monksea(Monk)            Gift of the Ox -> Environment
+ 130.57 Monksea(Monk)            Keg Smash -> Starvation Effigy
+ 131.58 Monksea(Monk)            Breath of Fire -> Environment
+ 131.67 Monksea(Monk)            Gift of the Ox -> Environment
+ 132.59 Monksea(Monk)            Blackout Kick -> Starvation Effigy
+ 133.59 Monksea(Monk)            Tiger Palm -> Starvation Effigy
+ 133.65 Monksea(Monk)            Gift of the Ox -> Environment
+ 134.73 Monksea(Monk)            Keg Smash -> Thornclaw Gatherer
+ 134.80 Monksea(Monk)            Gift of the Ox -> Environment
+ 135.73 Monksea(Monk)            Breath of Fire -> Environment
+ 136.03 Monksea(Monk)            Purifying Brew -> Environment
+ 136.21 Monksea(Monk)            Gift of the Ox -> Environment
+ 136.88 Monksea(Monk)            Provoke -> Thornclaw Gatherer
+ 137.08 Monksea(Monk)            Gift of the Ox -> Environment
+ 137.55 Monksea(Monk)            Blackout Kick -> Thornclaw Gatherer
+ 138.03 Monksea(Monk)            Gift of the Ox -> Environment
+ 138.57 Monksea(Monk)            Tiger Palm -> Spirit of Hunger
+ 139.03 Monksea(Monk)            Gift of the Ox -> Environment
+ 139.56 Monksea(Monk)            Keg Smash -> Spirit of Hunger
+ 139.67 Monksea(Monk)            Gift of the Ox -> Environment
+ 139.75 Monksea(Monk)            Purifying Brew -> Environment
+ 100.77 Murtaz(Druid)            Ravage -> Territorial Matriarch
+ 101.76 Murtaz(Druid)            Swipe -> Environment
+ 102.76 Murtaz(Druid)            Rake -> Territorial Matriarch
+ 103.77 Murtaz(Druid)            Ferocious Bite -> Territorial Matriarch
+ 104.77 Murtaz(Druid)            Swipe -> Environment
+ 105.76 Murtaz(Druid)            Swipe -> Environment
+ 106.77 Murtaz(Druid)            Ravage -> Territorial Matriarch
+ 107.77 Murtaz(Druid)            Primal Wrath -> Environment
+ 108.76 Murtaz(Druid)            Swipe -> Environment
+ 109.77 Murtaz(Druid)            Swipe -> Environment
+ 110.76 Murtaz(Druid)            Swipe -> Environment
+ 112.11 Murtaz(Druid)            Tiger Dash -> Environment
+ 117.75 Murtaz(Druid)            Primal Wrath -> Environment
+ 118.75 Murtaz(Druid)            Rake -> Earthwhisper Tender
+ 119.74 Murtaz(Druid)            Rake -> Territorial Matriarch
+ 120.75 Murtaz(Druid)            Swipe -> Environment
+ 121.75 Murtaz(Druid)            Swipe -> Environment
+ 122.75 Murtaz(Druid)            Primal Wrath -> Environment
+ 123.66 Murtaz(Druid)            Skull Bash -> Earthwhisper Tender
+ 123.66 Murtaz(Druid)            Skull Bash -> Earthwhisper Tender
+ 123.84 Murtaz(Druid)            Swipe -> Environment
+ 126.87 Murtaz(Druid)            Rake -> Spirit of Hunger
+ 127.88 Murtaz(Druid)            Rake -> Spirit of Hunger
+ 128.78 Murtaz(Druid)            Incarnation: Avatar of Ashamane -> Environment
+ 128.78 Murtaz(Druid)            Voracious Heart of Ula'tek -> Environment
+ 129.18 Murtaz(Druid)            Primal Wrath -> Environment
+ 129.56 Murtaz(Druid)            Tiger's Fury -> Environment
+ 130.19 Murtaz(Druid)            Frantic Frenzy -> Environment
+ 131.19 Murtaz(Druid)            Ferocious Bite -> Spirit of Hunger
+ 131.71 Murtaz(Druid)            Prowl -> Environment
+ 132.18 Murtaz(Druid)            Rake -> Starvation Effigy
+ 133.19 Murtaz(Druid)            Ravage -> Starvation Effigy
+ 134.18 Murtaz(Druid)            Swipe -> Environment
+ 134.44 Murtaz(Druid)            Barkskin -> Environment
+ 135.19 Murtaz(Druid)            Ferocious Bite -> Spirit of Hunger
+ 136.18 Murtaz(Druid)            Swipe -> Environment
+ 137.18 Murtaz(Druid)            Primal Wrath -> Environment
+ 138.19 Murtaz(Druid)            Ravage -> Spirit of Hunger
+ 139.18 Murtaz(Druid)            Swipe -> Environment
+ 101.11 Xhanon(Shaman)           Chain Heal -> Xhanon
+ 101.27 Xhanon(Shaman)           Healing Stream Totem -> Environment
+ 101.27 Xhanon(Shaman)           Chain Heal -> Monksea
+ 103.51 Xhanon(Shaman)           Riptide -> Xhanon
+ 106.42 Xhanon(Shaman)           Chain Heal -> Xhanon
+ 109.72 Xhanon(Shaman)           Healing Wave -> Farover
+ 109.72 Xhanon(Shaman)           Totemic Projection -> Environment
+ 110.26 Xhanon(Shaman)           Riptide -> Tomelvis
+ 112.98 Xhanon(Shaman)           Healing Wave -> Farover
+ 113.22 Xhanon(Shaman)           Unleash Life -> Farover
+ 114.64 Xhanon(Shaman)           Ghost Wolf -> Environment
+ 117.76 Xhanon(Shaman)           Spirit Walk -> Environment
+ 122.47 Xhanon(Shaman)           Totemic Projection -> Environment
+ 122.69 Xhanon(Shaman)           Surging Totem -> Environment
+ 124.13 Xhanon(Shaman)           Riptide -> Monksea
+ 126.27 Xhanon(Shaman)           Chain Heal -> Monksea
+ 128.59 Xhanon(Shaman)           Healing Wave -> Monksea
+ 130.41 Xhanon(Shaman)           Wind Shear -> Earthwhisper Tender
+ 132.86 Xhanon(Shaman)           Harpoon -> Environment
+ 132.86 Xhanon(Shaman)           Flame Shock -> Thornclaw Gatherer
+ 132.86 Xhanon(Shaman)           Flame Shock -> Thornclaw Gatherer
+ 134.45 Xhanon(Shaman)           Healing Stream Totem -> Environment
+ 134.45 Xhanon(Shaman)           Chain Heal -> Tomelvis
+ 135.52 Xhanon(Shaman)           Unleash Life -> Xhanon
+ 136.41 Xhanon(Shaman)           Totemic Projection -> Environment
+ 136.97 Xhanon(Shaman)           Healing Stream Totem -> Environment
+ 136.97 Xhanon(Shaman)           Chain Heal -> Xhanon
+ 137.98 Xhanon(Shaman)           Riptide -> Xhanon
+ 100.83 Farover(Warrior)         Cleave -> Environment
+ 101.94 Farover(Warrior)         Overpower -> Keen-Eyed Striker
+ 103.06 Farover(Warrior)         Overpower -> Keen-Eyed Striker
+ 104.20 Farover(Warrior)         Cleave -> Environment
+ 105.31 Farover(Warrior)         Execute -> Keen-Eyed Striker
+ 106.44 Farover(Warrior)         Overpower -> Keen-Eyed Striker
+ 107.56 Farover(Warrior)         Cleave -> Environment
+ 108.11 Farover(Warrior)         Spell Reflection -> Environment
+ 108.69 Farover(Warrior)         Execute -> Territorial Matriarch
+ 109.80 Farover(Warrior)         Mortal Strike -> Territorial Matriarch
+ 110.91 Farover(Warrior)         Execute -> Territorial Matriarch
+ 112.02 Farover(Warrior)         Cleave -> Environment
+ 112.30 Farover(Warrior)         Defensive Stance -> Environment
+ 113.17 Farover(Warrior)         Execute -> Territorial Matriarch
+ 114.31 Farover(Warrior)         Impending Victory -> Territorial Matriarch
+ 115.46 Farover(Warrior)         Sweeping Strikes -> Environment
+ 116.21 Farover(Warrior)         Mortal Strike -> Territorial Matriarch
+ 117.96 Farover(Warrior)         Execute -> Territorial Matriarch
+ 121.11 Farover(Warrior)         Heroic Leap -> Environment
+ 121.89 Farover(Warrior)         Heroic Strike -> Earthwhisper Tender
+ 123.02 Farover(Warrior)         Cleave -> Environment
+ 124.49 Farover(Warrior)         Mortal Strike -> Territorial Matriarch
+ 126.02 Farover(Warrior)         Execute -> Spirit of Hunger
+ 127.14 Farover(Warrior)         Overpower -> Spirit of Hunger
+ 128.28 Farover(Warrior)         Cleave -> Environment
+ 128.85 Farover(Warrior)         Battle Stance -> Environment
+ 129.49 Farover(Warrior)         Colossus Smash -> Environment
+ 130.54 Farover(Warrior)         Bladestorm -> Environment
+ 131.00 Farover(Warrior)         Mortal Strike -> Spirit of Hunger
+ 131.95 Farover(Warrior)         Mortal Strike -> Spirit of Hunger
+ 132.60 Farover(Warrior)         Spell Reflection -> Environment
+ 132.86 Farover(Warrior)         Mortal Strike -> Spirit of Hunger
+ 133.80 Farover(Warrior)         Mortal Strike -> Spirit of Hunger
+ 134.73 Farover(Warrior)         Mortal Strike -> Spirit of Hunger
+ 134.83 Farover(Warrior)         Cleave -> Environment
+ 135.75 Farover(Warrior)         Execute -> Spirit of Hunger
+ 136.69 Farover(Warrior)         Execute -> Spirit of Hunger
+ 137.03 Farover(Warrior)         Pummel -> Earthwhisper Tender
+ 137.63 Farover(Warrior)         Cleave -> Environment
+ 138.56 Farover(Warrior)         Overpower -> Spirit of Hunger
+ 139.49 Farover(Warrior)         Overpower -> Spirit of Hunger
+ 100.16 Tomelvis(Rogue)          Dispatch -> Keen-Eyed Striker
+ 101.15 Tomelvis(Rogue)          Blade Rush -> Keen-Eyed Striker
+ 102.16 Tomelvis(Rogue)          Dispatch -> Thornclaw Gatherer
+ 102.43 Tomelvis(Rogue)          Feint -> Environment
+ 103.15 Tomelvis(Rogue)          Blade Flurry -> Environment
+ 103.15 Tomelvis(Rogue)          Blade Flurry -> Environment
+ 104.16 Tomelvis(Rogue)          Dispatch -> Keen-Eyed Striker
+ 105.16 Tomelvis(Rogue)          Pistol Shot -> Keen-Eyed Striker
+ 105.31 Tomelvis(Rogue)          Pistol Shot -> Keen-Eyed Striker
+ 105.46 Tomelvis(Rogue)          Pistol Shot -> Keen-Eyed Striker
+ 106.16 Tomelvis(Rogue)          Sinister Strike -> Keen-Eyed Striker
+ 107.16 Tomelvis(Rogue)          Between the Eyes -> Keen-Eyed Striker
+ 108.16 Tomelvis(Rogue)          Between the Eyes -> Keen-Eyed Striker
+ 109.17 Tomelvis(Rogue)          Blade Flurry -> Environment
+ 109.17 Tomelvis(Rogue)          Blade Flurry -> Environment
+ 109.38 Tomelvis(Rogue)          Sprint -> Environment
+ 110.16 Tomelvis(Rogue)          Coup de Grace -> Keen-Eyed Striker
+ 111.35 Tomelvis(Rogue)          Blade Rush -> Keen-Eyed Striker
+ 113.34 Tomelvis(Rogue)          Grappling Hook -> Environment
+ 114.38 Tomelvis(Rogue)          Roll the Bones -> Environment
+ 114.75 Tomelvis(Rogue)          Tricks of the Trade -> Monksea
+ 116.43 Tomelvis(Rogue)          Sinister Strike -> Earthwhisper Tender
+ 116.53 Tomelvis(Rogue)          Kick -> Earthwhisper Tender
+ 117.43 Tomelvis(Rogue)          Sinister Strike -> Earthwhisper Tender
+ 118.44 Tomelvis(Rogue)          Dispatch -> Earthwhisper Tender
+ 119.45 Tomelvis(Rogue)          Between the Eyes -> Earthwhisper Tender
+ 120.43 Tomelvis(Rogue)          Blade Flurry -> Environment
+ 120.43 Tomelvis(Rogue)          Blade Flurry -> Environment
+ 121.43 Tomelvis(Rogue)          Dispatch -> Curious Yearling
+ 122.61 Tomelvis(Rogue)          Sinister Strike -> Territorial Matriarch
+ 123.61 Tomelvis(Rogue)          Sinister Strike -> Territorial Matriarch
+ 124.61 Tomelvis(Rogue)          Coup de Grace -> Territorial Matriarch
+ 125.17 Tomelvis(Rogue)          Grappling Hook -> Environment
+ 126.09 Tomelvis(Rogue)          Adrenaline Rush -> Environment
+ 126.28 Tomelvis(Rogue)          Between the Eyes -> Spirit of Hunger
+ 127.09 Tomelvis(Rogue)          Blade Rush -> Spirit of Hunger
+ 127.90 Tomelvis(Rogue)          Blade Flurry -> Environment
+ 127.90 Tomelvis(Rogue)          Blade Flurry -> Environment
+ 128.72 Tomelvis(Rogue)          Kidney Shot -> Earthwhisper Tender
+ 129.71 Tomelvis(Rogue)          Pistol Shot -> Spirit of Hunger
+ 129.85 Tomelvis(Rogue)          Pistol Shot -> Spirit of Hunger
+ 130.02 Tomelvis(Rogue)          Pistol Shot -> Spirit of Hunger
+ 130.51 Tomelvis(Rogue)          Killing Spree -> Environment
+ 132.97 Tomelvis(Rogue)          Between the Eyes -> Starvation Effigy
+ 133.77 Tomelvis(Rogue)          Blade Flurry -> Environment
+ 133.77 Tomelvis(Rogue)          Blade Flurry -> Environment
+ 134.56 Tomelvis(Rogue)          Dispatch -> Starvation Effigy
+ 135.48 Tomelvis(Rogue)          Sinister Strike -> Spirit of Hunger
+ 136.28 Tomelvis(Rogue)          Dispatch -> Spirit of Hunger
+ 137.08 Tomelvis(Rogue)          Blade Rush -> Spirit of Hunger
+ 137.53 Tomelvis(Rogue)          Kick -> Earthwhisper Tender
+ 137.90 Tomelvis(Rogue)          Pistol Shot -> Spirit of Hunger
+ 138.05 Tomelvis(Rogue)          Pistol Shot -> Spirit of Hunger
+ 138.19 Tomelvis(Rogue)          Pistol Shot -> Spirit of Hunger
+ 138.34 Tomelvis(Rogue)          Sprint -> Environment
+ 138.69 Tomelvis(Rogue)          Sinister Strike -> Spirit of Hunger
+ 139.49 Tomelvis(Rogue)          Dispatch -> Spirit of Hunger
+== enemy first event (damage taken from a player): position
+ 100.01 Keen-Eyed Striker#4 at (4288.8,-5105.0) first hit by Farover(Warrior)
+ 100.02 Thornclaw Gatherer#6 at (4289.7,-5105.4) first hit by Farover(Warrior)
+ 100.02 Keen-Eyed Striker#3 at (4288.8,-5105.1) first hit by Farover(Warrior)
+ 100.02 Keen-Eyed Striker#2 at (4289.0,-5107.2) first hit by Farover(Warrior)
+ 100.02 Keen-Eyed Striker#1 at (4287.9,-5104.1) first hit by Farover(Warrior)
+ 100.02 Thornclaw Gatherer#5 at (4291.4,-5105.2) first hit by Farover(Warrior)
+ 100.02 Territorial Matriarch#1 at (4289.3,-5104.3) first hit by Farover(Warrior)
+ 100.02 Thornclaw Gatherer#1 at (4288.4,-5104.9) first hit by Farover(Warrior)
+ 100.02 Thornclaw Gatherer#4 at (4288.3,-5104.7) first hit by Farover(Warrior)
+ 100.02 Thornclaw Gatherer#3 at (4287.9,-5104.9) first hit by Farover(Warrior)
+ 100.02 Territorial Matriarch#3 at (4289.3,-5104.6) first hit by Farover(Warrior)
+ 114.77 Curious Yearling#5 at (4199.9,-5065.2) first hit by Monksea(Monk)
+ 114.78 Curious Yearling#6 at (4195.9,-5067.9) first hit by Monksea(Monk)
+ 114.78 Thornclaw Gatherer#7 at (4193.2,-5058.1) first hit by Monksea(Monk)
+ 114.78 Earthwhisper Tender#3 at (4189.5,-5060.7) first hit by Monksea(Monk)
+ 114.78 Territorial Matriarch#5 at (4194.8,-5062.6) first hit by Monksea(Monk)
+ 120.70 Curious Yearling#7 at (4167.3,-5157.6) first hit by Monksea(Monk)
+ 120.70 Curious Yearling#8 at (4164.3,-5158.3) first hit by Monksea(Monk)
+ 120.70 Curious Yearling#9 at (4160.8,-5156.0) first hit by Monksea(Monk)
+ 120.70 Territorial Matriarch#8 at (4164.9,-5152.7) first hit by Monksea(Monk)
+ 120.70 Curious Yearling#10 at (4160.0,-5153.6) first hit by Monksea(Monk)
+ 122.22 Spirit of Hunger#1 at (4120.5,-5124.6) first hit by Monksea(Monk)
+ 122.22 Thornclaw Gatherer#14 at (4124.5,-5122.1) first hit by Monksea(Monk)
+ 122.22 Earthwhisper Tender#1 at (4125.6,-5127.4) first hit by Monksea(Monk)
+ 124.42 Thornclaw Gatherer#8 at (4137.5,-5119.4) first hit by Xhanon(Shaman)
+ 129.13 Starvation Effigy#3 at (4143.3,-5127.8) first hit by Farover(Warrior)
+ 132.87 Thornclaw Gatherer#9 at (4139.3,-5081.6) first hit by Xhanon(Shaman)

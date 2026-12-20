@@ -94,7 +94,7 @@ for suf in sys.argv[4:]:
                 tdeath = t
     tagrows = [f"{d.get('result')}{'(' + d['name'] + ')' if d.get('name') and d.get('result') in ('tag', 'tagged', 'tag_skip') else ''} {(t - c0) / 1000:.1f}"
                for t, n, f, ty, p in rows for d in [J(p)] if ty == "chain" and d.get("chain") == CHAIN and t >= c0
-               and d.get("result") in ("stand_plan", "tag", "tagged", "tag_done", "tag_skip", "stand_clear")]
+               and d.get("result") in ("stand_plan", "tag", "tagged", "tag_done", "tag_skip", "tag_handback", "stand_clear")]
     kind = next((J(p).get("kind") for t, n, f, ty, p in rows if ty == "chain" and J(p).get("chain") == CHAIN and J(p).get("result") == "stand" and t >= c0), None)
     for t, ty, p in con.execute("select t,type,payload from event where run_id=? and type='enemy_cast_begin' and t between ? and ?", (run, c0, end + 10000)):
         d = J(p)
