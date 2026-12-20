@@ -57,6 +57,14 @@ enum MonkSpells
     SPELL_MONK_FACE_PALM                                = 389942,
     SPELL_MONK_EMPTY_BARREL_BUFF                        = 1265307,
     SPELL_MONK_EMPTY_BARREL_DAMAGE                      = 1265133,
+    SPELL_MONK_BLACKOUT_COMBO_BUFF                      = 228563,
+    SPELL_MONK_MEDITATIVE_FOCUS                         = 1271105,
+    SPELL_MONK_GAI_PLINS_IMPERIAL_BREW                  = 383700,
+    SPELL_MONK_GAI_PLINS_IMPERIAL_BREW_HEAL             = 383701,
+    SPELL_MONK_VITAL_FLAME_HEAL                         = 1263408,
+    SPELL_MONK_CELESTIAL_FORTUNE_HEAL                   = 216521,
+    SPELL_MONK_HIGH_TOLERANCE                           = 196737,
+    SPELL_MONK_ZEN_STATE                                = 1241136,
     SPELL_MONK_BREWMASTER_MONK                          = 137023,
     SPELL_MONK_BURST_OF_LIFE_TALENT                     = 399226,
     SPELL_MONK_BURST_OF_LIFE_HEAL                       = 399230,
@@ -844,6 +852,12 @@ class spell_monk_stagger : public AuraScript
         Unit* target = GetTarget();
         float agility = target->GetStat(STAT_AGILITY);
         float base = CalculatePct(agility, float(effect->GetAmount()));
+        // High Tolerance 196737 EFFECT_0 (a dummy aura): Stagger is that percent more effective
+        if (AuraEffect const* highTolerance = target->GetAuraEffect(SPELL_MONK_HIGH_TOLERANCE, EFFECT_0))
+            AddPct(base, highTolerance->GetAmount());
+        // Zen State 1241136 EFFECT_0 (a dummy aura): up to that percent more effective, by missing health
+        if (AuraEffect const* zenState = target->GetAuraEffect(SPELL_MONK_ZEN_STATE, EFFECT_0))
+            AddPct(base, zenState->GetAmount() * (100.0f - target->GetHealthPct()) / 100.0f);
         float K = sDB2Manager.EvaluateExpectedStat(ExpectedStatType::ArmorConstant, target->GetLevel(), -2, 0, Classes(target->GetClass()), 0);
 
         float newAmount = (base / (base + K));
@@ -1077,6 +1091,11 @@ class spell_monk_purifying_brew : public SpellScript
 
         BotAI::NoteStaggerCleared(caster, GetSpellInfo()->Id, cleared, total, newTotal);
 
+        // Gai Plin's Imperial Brew 383700 (a dummy aura talent): Purifying Brew heals EFFECT_0 percent of the damage it clears
+        if (AuraEffect const* gaiPlin = caster->GetAuraEffect(SPELL_MONK_GAI_PLINS_IMPERIAL_BREW, EFFECT_0))
+            if (int32 heal = int32(CalculatePct(cleared, gaiPlin->GetAmount())); heal > 0)
+                caster->CastSpell(caster, SPELL_MONK_GAI_PLINS_IMPERIAL_BREW_HEAL, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_BASE_POINT0, heal));
+
         Aura const* after = FindExistingStaggerEffect(caster);
         TC_LOG_DEBUG("spells.monk", "Purifying Brew 119582: {} cleared {:.0f} ({}% of the pool, minimum {}% of max health {}): pool {:.0f} -> {:.0f}, tick {:.0f} -> {:.0f}, stagger {} -> {}",
             caster->GetName(), cleared, clearPct, minPct, caster->GetMaxHealth(), total, newTotal, tickBefore, tickAfter, tierBefore, after ? after->GetId() : 0);
@@ -1145,7 +1164,18 @@ class spell_monk_keg_smash : public SpellScript
 
     void HandleBrewCooldowns(SpellEffIndex /*effIndex*/) const
     {
-        ReduceBrewCooldowns(GetCaster(), GetEffectValue(), GetSpellInfo()->Id);
+        Unit* caster = GetCaster();
+        SpellEffectValue seconds = GetEffectValue();
+        // Blackout Combo 228563 EFFECT_2 (a dummy aura): Keg Smash reduces the Brews by that many more seconds and spends
+        // the buff; Meditative Focus 1271105 EFFECT_2 adds milliseconds, as SimulationCraft's keg_smash_t::execute
+        if (AuraEffect const* combo = caster->GetAuraEffect(SPELL_MONK_BLACKOUT_COMBO_BUFF, EFFECT_2))
+        {
+            seconds += combo->GetAmount();
+            if (AuraEffect const* focus = caster->GetAuraEffect(SPELL_MONK_MEDITATIVE_FOCUS, EFFECT_2))
+                seconds += focus->GetAmount() / 1000.0;
+            caster->RemoveAurasDueToSpell(SPELL_MONK_BLACKOUT_COMBO_BUFF);
+        }
+        ReduceBrewCooldowns(caster, seconds, GetSpellInfo()->Id);
     }
 
     void HandleShuffle(SpellEffIndex /*effIndex*/) const
@@ -1324,6 +1354,67 @@ class spell_monk_celestial_infusion : public AuraScript
     void Register() override
     {
         OnEffectAbsorb += AuraEffectAbsorbFn(spell_monk_celestial_infusion::HandleAbsorb, EFFECT_0);
+    }
+};
+
+// 1262659 - Vital Flame: heals EFFECT_0 percent of the Fire or Nature damage the monk's spells deal
+class spell_monk_vital_flame : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_VITAL_FLAME_HEAL });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        DamageInfo const* damage = eventInfo.GetDamageInfo();
+        return damage && damage->GetDamage() > 0 && (damage->GetSchoolMask() & (SPELL_SCHOOL_MASK_FIRE | SPELL_SCHOOL_MASK_NATURE));
+    }
+
+    void HandleProc(AuraEffect* aurEff, ProcEventInfo& eventInfo) const
+    {
+        int32 const heal = CalculatePct(int32(eventInfo.GetDamageInfo()->GetDamage()), aurEff->GetAmount());
+        if (heal > 0)
+            GetTarget()->CastSpell(GetTarget(), SPELL_MONK_VITAL_FLAME_HEAL, CastSpellExtraArgs(aurEff).AddSpellMod(SPELLVALUE_BASE_POINT0, heal));
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_monk_vital_flame::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_monk_vital_flame::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 216519 - Celestial Fortune: a heal on the monk, with a chance equal to its critical strike chance, heals EFFECT_0
+// percent more as 216521
+class spell_monk_celestial_fortune : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_CELESTIAL_FORTUNE_HEAL });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        HealInfo const* heal = eventInfo.GetHealInfo();
+        if (!heal || heal->GetHeal() == 0 || heal->GetTarget() != GetTarget())
+            return false;
+        if (heal->GetSpellInfo() && heal->GetSpellInfo()->Id == SPELL_MONK_CELESTIAL_FORTUNE_HEAL)
+            return false;
+        return roll_chance(GetTarget()->GetUnitCriticalChanceDone(BASE_ATTACK));
+    }
+
+    void HandleProc(AuraEffect* aurEff, ProcEventInfo& eventInfo) const
+    {
+        int32 const heal = CalculatePct(int32(eventInfo.GetHealInfo()->GetHeal()), aurEff->GetAmount());
+        if (heal > 0)
+            GetTarget()->CastSpell(GetTarget(), SPELL_MONK_CELESTIAL_FORTUNE_HEAL, CastSpellExtraArgs(aurEff).AddSpellMod(SPELLVALUE_BASE_POINT0, heal));
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_monk_celestial_fortune::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_monk_celestial_fortune::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
     }
 };
 
@@ -5364,6 +5455,8 @@ void AddSC_monk_spell_scripts()
     RegisterSpellScript(spell_monk_tiger_palm);
     RegisterSpellScript(spell_monk_breath_of_fire_dragonfire_brew);
     RegisterSpellScript(spell_monk_celestial_infusion);
+    RegisterSpellScript(spell_monk_vital_flame);
+    RegisterSpellScript(spell_monk_celestial_fortune);
     RegisterSpellScript(spell_monk_tigers_lust);
     RegisterSpellScript(spell_monk_ancient_teachings);
     RegisterSpellScript(spell_monk_chi_warding);

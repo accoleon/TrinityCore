@@ -1,0 +1,7 @@
+ability                            id school   | ref hits   ref/hit | ours hits  ours/hit | ratio
+Word of Recall (OLD)                1 physical |      278   302,463 |        17   219,178 |  0.72
+Spoiled Supplies              1234734 magic    |       10   529,359 |         1    78,753 |  0.15
+Hearty Bellow                 1235125 physical |        4   865,104 |        15    30,458 |  0.04
+Ravenous Bellow               1234681 physical |        2   915,017 |        22    27,355 |  0.03
+physical hit-weighted ratio 0.25 over 3 abilities, median 0.04
+magic    hit-weighted ratio 0.15 over 1 abilities, median 0.15

@@ -1,0 +1,95 @@
+kind       spell rk  name                             verdict          effects (index:effect/aura>trigger=points) | scripts | read-by
+talent    119582  1  Purifying Brew                   script           0:3=50 1:3=8 | spell_monk_purifying_brew | yes
+talent    388505  1  Quick Sip                        DUMMY-NO-SCRIPT  0:6/4>383764=8 1:3=3 |  | 
+talent   1241059  1  Celestial Infusion               DUMMY-NO-SCRIPT  0:6/69 1:6/4=30 |  | 
+talent    115181  1  Breath of Fire                   core             0:2 |  | yes
+talent    124502  1  Gift of the Ox                   DUMMY-NO-SCRIPT  0:6/4=35 1:6/4=100 |  | 
+talent    383695  1  Improved Blackout Kick           core             0:6/108=20 |  | 
+talent    132578  1  Invoke Niuzao, the Black Ox      DUMMY-NO-SCRIPT  0:28 1:6/4=40 2:6/69 3:6/107 4:6/4=100 5:6/218=100 6:6/218=-50 7:6/219=-120 |  | 
+talent   1241136  1  Zen State                        DUMMY-NO-SCRIPT  0:6/4=15 |  | 
+talent    387638  1  Shadowboxing Treads              core             0:6/107=2 1:6/108=20 |  | 
+talent    383785  1  Counterstrike                    core             0:6/42>383800 |  | 
+talent    389942  1  Face Palm                        DUMMY-NO-SCRIPT  0:6/4=50 1:6/108=100 2:6/4=500 |  | 
+talent    386937  2  Anvil and Stave                  DUMMY-NO-SCRIPT  0:6/4=5 1:6/4=50 2:6/4=5 |  | 
+talent    383714  1  Training of Niuzao               DUMMY-NO-SCRIPT  0:6/4=5 1:3=2 2:3=3 |  | 
+talent    455139  1  Elixir of Determination          DUMMY-NO-SCRIPT  0:6/468>455179=40 1:6/4=30 2:6/4=8 |  | 
+talent    400629  1  Spirit of the Ox                 DUMMY-NO-SCRIPT  0:6/4 |  | 
+talent    322120  1  Shuffle                          DUMMY-NO-SCRIPT  0:6/4=100 |  | yes
+talent    121253  1  Keg Smash                        script           0:3 1:2 2:6/33=-20 3:3=3 4:6/4 5:3=5 6:3=5 7:3=50 | spell_monk_keg_smash | yes
+talent    218164  1  Detox                            core             0:38=100 1:38=100 |  | 
+talent    387276  1  Strength of Spirit               DUMMY-NO-SCRIPT  0:6/4=100 |  | 
+talent    116844  1  Ring of Peace                    DUMMY-NO-SCRIPT  0:3=1 1:179=1 |  | 
+talent    322113  1  Improved Touch of Death          script           0:6/4=15 1:6/4=35 | spell_monk_improved_touch_of_death | yes
+talent    450432  1  Pressure Points                  DUMMY-NO-SCRIPT  0:6/4=5 |  | yes
+talent    388812  1  Vivacious Vivification           core             0:6/42>392883=15 |  | 
+talent    388811  1  Grace of the Crane               core             0:6/118=6 |  | 
+talent    116841  1  Tiger's Lust                     script           0:6/31=70 | spell_monk_tigers_lust | yes
+talent    116705  1  Spear Hand Strike                core             0:68=1 |  | 
+talent    388664  1  Calming Presence                 core             0:6/87=-3 |  | 
+talent    392900  1  Vigorous Expulsion               core             0:6/108=6 1:6/107=15 |  | 
+talent    328670  1  Hasty Provocation                core             0:6/107=50 |  | 
+talent    450448  1  Peace and Prosperity             core             0:6/107=-5000 1:6/219=-500 |  | 
+talent    414131  1  Yu'lon's Grace                   script           0:6/23=10 1:6/4=10 | spell_monk_yulons_grace | yes
+talent    388674  2  Ferocity of Xuen                 core             0:6/79=2 1:6/531=2 2:6/429=2 |  | 
+talent    101643  1  Transcendence                    DUMMY-NO-SCRIPT  0:28 1:6/4 |  | 
+talent    449582  1  Lighter Than Air                 core             0:6/453=2000 |  | 
+talent    450426  2  Chi Proficiency                  core             0:6/79=5 1:6/108=5 2:6/108=5 |  | 
+talent    450569  1  Flow of Chi                      DUMMY-NO-SCRIPT  0:6/468>450581=90 1:6/468>450586=35 2:6/468>450584=35 3:6/468>450586=90 4:6/226=35 |  | 
+talent    388917  1  Fortifying Brew                  core             0:6/219=10 1:6/219=-20 |  | 
+talent    388813  1  Expeditious Fortification        core             0:6/107=-30000 |  | 
+talent    434774  1  Transcendence: Linked Spirits    DUMMY-NO-SCRIPT  0:6/4 |  | 
+talent   1272452  1  Chi Transfer                     DUMMY-NO-SCRIPT  0:6/4=60 |  | 
+talent    394123  1  Fatal Touch                      core             0:6/107=-90000 |  | 
+talent    450427  2  Martial Instincts                core             0:6/79=5 1:6/229=-2 2:6/429=5 3:6/531=2 |  | 
+talent    414132  1  Dance of the Wind                core             0:6/49=5 |  | 
+talent    115173  1  Celerity                         core             0:6/453=-5000 1:6/411=1 |  | 
+talent    344359  2  Ancient Arts                     core             0:6/107=-15000 1:6/107=-10000 |  | 
+talent    383994  1  Dragonfire Brew                  DUMMY-NO-SCRIPT  0:6/4=2 1:6/108=100 |  | 
+talent    383697  1  Sal'salabim's Strength           DUMMY-NO-SCRIPT  0:6/4 |  | yes
+talent    196737  1  High Tolerance                   DUMMY-NO-SCRIPT  0:6/4=5 1:6/108=20 2:6/4=4000 |  | 
+talent    115399  1  Black Ox Brew                    core             0:30=200 |  | yes
+talent    196736  1  Blackout Combo                   DUMMY-NO-SCRIPT  0:6/4=100 1:6/4=3 2:6/4=2 3:6/4=3 4:6/42>228563 5:6/4=3 |  | 
+talent    383707  1  Stormstout's Last Keg            DUMMY-NO-SCRIPT  0:6/4=50 1:6/411=1 2:6/107=10 |  | 
+talent   1262659  1  Vital Flame                      DUMMY-NO-SCRIPT  0:6/4=50 |  | 
+talent    393516  1  Pretense of Instability          core             0:6/42>393515=1 |  | 
+talent    196730  1  Special Delivery                 core             0:6/42>196734=3 |  | 
+talent    451024  1  Overwhelming Force               DUMMY-NO-SCRIPT  0:6/4=15 1:6/4=5 |  | yes
+talent    451041  1  Tiger's Vigor                    DUMMY-NO-SCRIPT  0:6/4=5000 |  | 
+talent    450875  1  Manifestation                    core             0:6/108=50 |  | 
+talent    450867  1  Purified Spirit                  DUMMY-NO-SCRIPT  0:6/4 1:6/4=4 |  | 
+talent    450892  1  Endless Draught                  core             0:6/411=1 1:6/411=1 |  | 
+talent    450965  1  Way of a Thousand Strikes        DUMMY-NO-SCRIPT  0:6/4=30 |  | 
+talent    450529  1  Coalescence                      DUMMY-NO-SCRIPT  0:6/4 1:6/4=100 2:6/4=50 |  | 
+talent    451017  1  Clarity of Purpose               DUMMY-NO-SCRIPT  0:6/4=300 1:6/4=100 |  | 
+talent    451036  1  Mantra of Purity                 DUMMY-NO-SCRIPT  0:6/107=10 1:6/4=10 2:6/4=100 |  | 
+talent    450889  1  Balanced Stratagem               DUMMY-NO-SCRIPT  0:6/4 |  | 
+talent    383700  1  Gai Plin's Imperial Brew         DUMMY-NO-SCRIPT  0:6/4=25 |  | 
+talent    123986  1  Chi Burst                        DUMMY-NO-SCRIPT  0:179=5 1:179 2:3=2 |  | 
+talent   1270958  1  Harmonic Surge                   DUMMY-NO-SCRIPT  0:6/4=55 1:6/4=10 2:6/4=10 3:6/4=40 4:6/4=2 5:6/4=2 6:6/4=5 7:6/4=5 |  | 
+talent   1271048  1  Potential Energy                 DUMMY-NO-SCRIPT  0:6/4 |  | 
+talent   1271105  1  Meditative Focus                 DUMMY-NO-SCRIPT  0:6/219=50 1:6/219=50 2:6/4=1000 3:6/218=100 4:6/219=250 |  | 
+talent   1261543  1  Fast Feet                        core             0:6/108=20 1:6/108=10 |  | 
+talent    387046  1  Elusive Footwork                 DUMMY-NO-SCRIPT  0:6/285>387047 1:3=1 2:6/108=5 |  | 
+talent   1263245  1  Heart of the Ox                  core             0:6/318=5 |  | 
+talent   1265141  1  Bring Me Another                 DUMMY-NO-SCRIPT  0:6/4=2 1:6/218=100 |  | 
+talent   1265138  2  Bring Me Another                 core             0:6/218=10 1:6/219 2:6/218=10 3:6/344 |  | 
+talent   1265129  1  Bring Me Another                 core             0:6/42>1265307=20 |  | 
+spec      117906  1  Mastery: Elusive Brawler         script           0:6/107 1:6/166 2:6/42>195630 | spell_monk_mastery_elusive_brawler | yes
+spec      120225  1  Leather Specialization           core             0:6/137=5 |  | 
+spec      137023  1  Brewmaster Monk                  core             0:6/108=3 1:6/108=3 2:6/429=3 3:6/531=3 4:6/344=106 5:6/108=25 6:6/108=92 7:6/108=25 8:6/108=73 9:6/108=92 10:6/108=70 11:6/108 12:6/108=80 13:6/218=-20 14:6/108=-100 15:6/108=-50 16:6/108=35 17:6/108=35 18:6/219=2 |  | yes
+spec      157445  1  Critical Strikes                 core             0:6/290=5 |  | 
+spec      162700  1  Stat Negation Aura - Agility Tan core             0:6/467=-100 1:6/467=-100 |  | 
+spec      216519  1  Celestial Fortune                DUMMY-NO-SCRIPT  0:6/4=70 1:6/422 |  | 
+spec      231602  1  Improved Vivify                  core             0:6/108=40 1:6/218=40 |  | 
+spec      245013  1  Brewmaster's Balance             DUMMY-NO-SCRIPT  0:6/142=55 1:6/87 2:6/4=45 |  | 
+spec      322102  1  Expel Harm                       core             0:6/107=-10000 |  | 
+spec      325095  1  Touch of Death                   DUMMY-NO-SCRIPT  0:6/4=200 |  | 
+spec      124146  1  Dual Wield                       core             0:40 |  | 
+spec      322729  1  Spinning Crane Kick              DUMMY-NO-SCRIPT  0:6/23>107270 1:6/4 2:6/4=15 |  | 
+spec      346104  1  Windwalker Monk Two-Hand Adjustm core             0:6/108 1:6/108 |  | 
+spec      115069  1  Stagger                          script           0:6/4=113 1:6/69 2:6/69 3:3=1000 4:6/4=58 | spell_monk_stagger | yes
+spec      462087  1  Brewmaster Monk                  core             0:6/218=50 1:6/218=-60 2:6/218=-33 |  | 
+spec      462088  1  Monk                             DUMMY-NO-SCRIPT  0:3 |  | 
+spec     1229376  1  Single-Button Assistant          DUMMY-NO-SCRIPT  0:3=25 |  | 
+spec     1256978  1  Brewmaster Monk                  core             0:6/647=-15 1:6/647=-15 |  | 
+spec     1258153  1  Brewmaster Monk                  core             0:6/457 1:6/457 2:6/312=25 3:6/137=45 4:6/10=950 5:6/187=-6 6:6/107=-500 7:6/240=3 8:6/366=96 9:6/108=-100 10:6/219=-20 11:6/219=-10 12:6/219=-90000 13:6/219=2 14:6/219=10 15:6/219=50 16:6/219=30 17:6/219=25 18:6/219=6 |  | 
