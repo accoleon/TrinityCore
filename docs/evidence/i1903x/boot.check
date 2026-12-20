@@ -1,0 +1,9 @@
+# Boot acceptance for the Outlaw talent scripts: no rogue script fails Validate() or mismatches its effect data,
+# the migrations applied, the rotation carries the Deft Maneuvers Blade Flurry rule.
+log "spell_rog_.*(did not match dbc|did not pass Validate)" == 0
+log "Validated [0-9]+ scripts" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_19_10_world_rogue_trickster_scripts.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id IN (51690,57841,441146,470347,271877,271881,331850,13750,1277933,381623,1267220) AND ScriptName LIKE 'spell_rog_%'" == 11
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_rog_grand_melee','spell_rog_deepening_shadows','spell_rog_kingsbane','spell_rog_sinister_strike','spell_rog_trickster_killing_spree')" == 0
+db "SELECT COUNT(*) FROM updates WHERE name='2026_12_18_01_characters_bot_rotation_generated.sql' AND hash='965635F4FE95E78729E50546133AFAE66C9C7407'" == 1
+db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id=260 AND rotation LIKE '%knows(381878)%'" >= 1

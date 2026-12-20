@@ -45,6 +45,9 @@ when knows(315341) and ready(315341) and in_combat and affordable(315341) and po
 when knows(51690) and ready(51690) and in_combat and victim and affordable(51690) and power(4) >= max_power(4) - 1 -> cast 51690 victim
 when knows(2098) and ready(2098) and in_combat and affordable(2098) and power(4) >= max_power(4) - 1 -> cast 2098
 when knows(196819) and ready(196819) and in_combat and affordable(196819) and not knows(2098) and power(4) >= max_power(4) - 1 -> cast 196819
+# Deft Maneuvers 381878 makes Blade Flurry's initial strike a builder (a combo point per enemy struck): cast it on cooldown
+# below the finisher threshold, also on one target (Restless Blades keeps its cooldown short).
+when knows(13877) and knows(381878) and ready(13877) and in_combat and target_enemies_within(8) >= 1 and power(4) <= max_power(4) - 2 -> cast 13877
 # Builders: Pistol Shot spends Opportunity 195627 while its shots fit under the combo point cap; Ambush
 # only while it is usable (Audacity or stealth); Sinister Strike otherwise.
 when knows(185763) and ready(185763) and in_combat and affordable(185763) and has_aura(195627) and power(4) <= max_power(4) - 2 -> cast 185763
