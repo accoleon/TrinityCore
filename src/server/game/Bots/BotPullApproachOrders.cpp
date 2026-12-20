@@ -327,6 +327,112 @@ namespace
         run.Pull.WalkOrder = 0;
         run.Pull.WalkHoldSinceMs = 0;
         run.Pull.WalkCheckMs = 0;
+        run.Pull.WalkSecureSinceMs = 0;
+        run.Pull.WalkSecureSpentMs = 0;
+        run.Pull.WalkSecureLeg = 0;
+        run.Pull.WalkSecureLegSpentMs = 0;
+    }
+
+    /// A drawn creature this close to the puller walks with it to the next leg.
+    constexpr float SECURE_YD = 10.0f;
+    /// The puller holds a drawn creature when the creature attacks it and the puller's threat on it is this many times any
+    /// other member's (a damage dealer's threat ceiling over several enemies is half the tank's, `Bot.Assist.ThreatCeilingAoe`).
+    constexpr float SECURE_LEAD = 2.0f;
+    /// The longest the puller works the drawn creatures before one leg, and over the whole gather.
+    constexpr uint32 SECURE_LEG_MS = 4000;
+    constexpr uint32 SECURE_TOTAL_MS = 12000;
+
+    /// The drawn creature beside the puller that it holds least (one attacking another member first, then the smallest lead
+    /// of the puller's threat over any other member's); nullptr when it holds every one. \a unheld counts those not held.
+    Creature* LeastHeld(Player* tank, Run const& run, uint32& unheld, float& worstLead)
+    {
+        unheld = 0;
+        worstLead = SECURE_LEAD;
+        Group const* const group = tank->GetGroup();
+        Creature* worst = nullptr;
+        for (auto const& [guid, alive] : run.PackAlive)
+        {
+            if (!alive)
+                continue;
+            Creature* const creature = ObjectAccessor::GetCreature(*tank, guid);
+            if (!creature || !creature->IsAlive() || !creature->IsInCombat() || !ThreatManager::CanHaveThreatList(creature)
+                || tank->GetExactDist2d(creature) > SECURE_YD || !tank->IsValidAttackTarget(creature))
+                continue;
+            float const mine = creature->GetThreatManager().GetThreat(tank);
+            float other = 0.0f;
+            if (group)
+                for (GroupReference const& reference : group->GetMembers())
+                    if (Player const* const member = reference.GetSource(); member && member != tank)
+                        other = std::max(other, creature->GetThreatManager().GetThreat(member));
+            float const lead = creature->GetVictim() != tank ? 0.0f
+                : other > 0.0f ? mine / other : (mine > 0.0f ? SECURE_LEAD : 0.0f);
+            if (lead >= SECURE_LEAD)
+                continue;
+            ++unheld;
+            if (!worst || lead < worstLead)
+            {
+                worst = creature;
+                worstLead = lead;
+            }
+        }
+        return worst;
+    }
+
+    /// During a chained gather the puller works the creatures it drags along until it holds each of them (they attack it
+    /// and its threat leads every other member's), bounded per leg and per gather, before it walks to the next creature:
+    /// the walk to a far creature otherwise leaves the drawn pack to the members' damage and heals. True while it works.
+    bool SecureDrawn(Player* tank, Run& run, uint32 now, bool movementOverridden)
+    {
+        uint32 const leg = run.Pull.WalkLegIdx + (run.Pull.WalkRegroup ? 2u : 1u);
+        if (run.Pull.WalkSecureLeg != leg)
+        {
+            run.Pull.WalkSecureLeg = leg;
+            run.Pull.WalkSecureLegSpentMs = 0;
+        }
+        uint32 unheld = 0;
+        float lead = 0.0f;
+        Creature* const worst = LeastHeld(tank, run, unheld, lead);
+        uint32 const elapsed = run.Pull.WalkSecureSinceMs ? getMSTimeDiff(run.Pull.WalkSecureSinceMs, now) : 0;
+        auto const end = [&](char const* why)
+        {
+            if (run.Pull.WalkSecureSinceMs)
+            {
+                run.Pull.WalkSecureSpentMs += elapsed;
+                run.Pull.WalkSecureLegSpentMs += elapsed;
+                run.Pull.WalkSecureSinceMs = 0;
+                RunRow("pull", "secure", tank, run.Group, run.InstanceId).Str("result", why).UInt("pull_n", run.Pulls)
+                    .UInt("leg", run.Pull.WalkLegIdx).Bool("regroup", run.Pull.WalkRegroup).UInt("unheld", unheld)
+                    .Real("seconds", elapsed / 1000.0).Real("gather_seconds", run.Pull.WalkSecureSpentMs / 1000.0)
+                    .Real("tank_hp_pct", tank->GetHealthPct()).Emit();
+            }
+            return false;
+        };
+        if (!worst)
+            return end("held");
+        if (run.Pull.WalkSecureLegSpentMs + elapsed >= SECURE_LEG_MS || run.Pull.WalkSecureSpentMs + elapsed >= SECURE_TOTAL_MS)
+            return end("bound");
+        if (!run.Pull.WalkSecureSinceMs)
+        {
+            run.Pull.WalkSecureSinceMs = now ? now : 1;
+            RunRow("pull", "secure", tank, run.Group, run.InstanceId).Str("result", "begin").UInt("pull_n", run.Pulls)
+                .UInt("leg", run.Pull.WalkLegIdx).Bool("regroup", run.Pull.WalkRegroup).UInt("unheld", unheld)
+                .UInt("entry", worst->GetEntry()).Str("name", worst->GetName()).Real("lead", lead)
+                .Str("victim", worst->GetVictim() ? worst->GetVictim()->GetName() : std::string())
+                .Real("tank_hp_pct", tank->GetHealthPct()).Emit();
+        }
+        if (movementOverridden)
+            return true;
+        if (tank->isMoving() && BotAI::MayMoveBot(tank, MoveOwner::Run, "pull_secure"))
+        {
+            tank->GetMotionMaster()->MoveIdle();
+            tank->StopMoving();
+        }
+        if (tank->IsMounted() || tank->HasAuraType(SPELL_AURA_MOUNTED))
+            BotTravelMgr::Dismount(tank);
+        if (tank->GetVictim() != worst)
+            tank->Attack(worst, true);
+        BotAI::FaceForAction(tank, worst);
+        return true;
     }
 }
 
@@ -802,6 +908,9 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
         board.Ack(order->Id, Reason::None, now);
         changed = true;
     }
+    if (run.Pull.WalkGather && SecureDrawn(tank, run, now, movementOverridden))
+        return finish(true);
+
     if (order->Walk.Hold)
     {
         hold();

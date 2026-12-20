@@ -1355,6 +1355,21 @@ void BotAI::UpdateChainGatherAssist()
             .Str("target", target->GetName()).UInt("entry", target->GetEntry()).Str("reason", "chain_gather").Emit();
     }
 
+    // The gathered creatures are the tank's to hold first: a member does not swing at one the tank has no threat on (it
+    // was drawn by walking into it), unless it attacks the member itself, and keeps under the tank's threat ceilings on the
+    // rest - the members' damage and area hits on a pack the tank only drags along is what turns it on them.
+    if (Player* const tank = ResolveInstanceTank(target); tank && tank != me && ThreatManager::CanHaveThreatList(target)
+        && target->GetVictim() != me && target->GetThreatManager().GetThreat(tank) <= 0.0f)
+    {
+        StopAssistAttack();
+        return;
+    }
+    if (AssistHoldsForThreat(target, nullptr))
+    {
+        StopAssistAttack();
+        return;
+    }
+
     if (me->GetVictim() != target)
     {
         if (me->IsMounted() || me->HasAuraType(SPELL_AURA_MOUNTED))

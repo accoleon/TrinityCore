@@ -738,6 +738,10 @@ private:
             uint64 WalkOrder = 0;           // the open pull-walk order of the current leg (0: none)
             uint32 WalkHoldSinceMs = 0;     // the current leg has had no way round since then (0: it has one)
             uint32 WalkCheckMs = 0;         // the controller's last check of the current leg's way
+            uint32 WalkSecureSinceMs = 0;   // the puller works the drawn creatures it does not hold yet since then (0: it walks)
+            uint32 WalkSecureSpentMs = 0;   // the gather's time spent working drawn creatures
+            uint32 WalkSecureLeg = 0;       // the leg (index + 1) `WalkSecureLegSpentMs` belongs to
+            uint32 WalkSecureLegSpentMs = 0;
             /// Creatures seen fighting the party during the current pull that are not in `Pack` (one
             /// `Group.pull.add` row each).
             std::set<ObjectGuid> AddsSeen;   // bot-state: owner Run
