@@ -1,0 +1,57 @@
+reference window 236 s; before 99 s pooled; after 93 s pooled
+
+== damage per second (all targets)
+ability                      ref dps  before dps ratio   after dps ratio
+Rip                           86,337      27,250  0.32      24,736  0.29 
+Rampant Ferocity              52,383           0  0.00           0  0.00 
+Ravage                        39,846      16,847  0.42      18,769  0.47 
+Ferocious Bite                35,736      10,612  0.30      17,911  0.50 
+Rake                          35,257      16,195  0.46      17,429  0.49 
+Frantic Frenzy                34,131           0  0.00       7,161  0.21 
+Dreadful Wound                29,487       7,842  0.27       6,552  0.22 
+Melee                         17,662      26,055  1.48      24,097  1.36 
+Unseen Swipe                  24,786           0  0.00           0  0.00 
+Shred                         23,398      21,193  0.91      21,414  0.92 
+Unseen Slash                  19,623           0  0.00      15,136  0.77 
+Tear                          19,121           0  0.00           0  0.00 
+Primal Wrath                  11,408           0  0.00           0  0.00 
+Swipe                          9,134           0  0.00           0  0.00 
+Twin Claw                      3,763       1,661  0.44       3,807  1.01 
+Devour Morsel                  1,367       3,435  2.51       2,620  1.92 
+Rune of Unleashed Fire           749       1,399  1.87         864  1.15 
+Rune of Lingering                  0         328  0.00         260  0.00 
+total                        444,186     132,818  0.30     160,755  0.36
+
+== casts per minute
+ability                       ref   before ratio    after ratio
+Melee                       85.38     0.00  0.00     0.00  0.00
+Shred                       19.31    21.91  1.13    22.03  1.14
+Ferocious Bite              10.67     6.09  0.57     7.13  0.67
+Ravage                       7.37     5.48  0.74     5.18  0.70
+Rake                         4.83     4.87  1.01     5.83  1.21
+Swipe                        2.80     0.00  0.00     0.00  0.00
+Primal Wrath                 2.29     0.00  0.00     0.00  0.00
+Tiger's Fury                 2.03     2.43  1.20     2.59  1.28
+Rip                          2.03     4.26  2.10     3.89  1.91
+Frantic Frenzy               1.27     2.43  1.92     1.94  1.53
+Incarnation: Avatar of Ash   0.76     1.22  1.60     1.30  1.70
+Cat Form                     0.00     1.22  0.00     1.30  0.00
+Stampeding Roar              0.00     1.22  0.00     1.30  0.00
+Voracious Heart of Ula'tek   0.00     1.22  0.00     1.30  0.00
+Bear Form                    0.00     1.22  0.00     1.30  0.00
+Tiger Dash                   0.00     0.61  0.00     1.30  0.00
+
+== damage per hit (per event; a bleed's tick is a hit)
+spell                            ref    before ratio     after ratio
+Shred 5221                    72,696    58,045  0.80    58,312  0.80 
+Rake 1822                     48,572    27,466  0.57    23,279  0.48 
+Rake 155722                   38,911    30,602  0.79    30,526  0.78 
+Rip 1079                      35,393    32,766  0.93    32,257  0.91 
+Ferocious Bite 22568         200,910   104,635  0.52   150,758  0.75 
+Ravage 441591                120,625   184,566  1.53   217,220  1.80 
+Dreadful Wound 441812         25,411    24,943  0.98    22,467  0.88 
+Unseen Slash 1263890          12,313         0  0.00    11,332  0.92 
+Unseen Slash 1271863          49,298         0  0.00    38,625  0.78 
+Frantic Frenzy 1244079        41,975         0  0.00    30,138  0.72 
+Tear 391356                   17,167         0  0.00         0  0.00 
+Twin Claw 1271636             42,315    32,763  0.77    44,056  1.04 

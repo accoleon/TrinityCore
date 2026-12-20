@@ -2077,7 +2077,8 @@ class spell_dru_unseen_attack : public SpellScript
 };
 
 // 1271863 - Unseen Slash (bleed)
-// the tick is effect 0's value times the Unseen Attack's multiplier, and a reapplication adds the damage the old bleed had left;
+// the tick is effect 0's attack power share times the Unseen Attack's multiplier, and a reapplication adds the damage the old bleed
+// had left
 class spell_dru_unseen_slash_bleed : public SpellScript
 {
     void HandleBeforeHit(SpellMissInfo missInfo)
@@ -2086,7 +2087,7 @@ class spell_dru_unseen_slash_bleed : public SpellScript
             return;
 
         if (AuraEffect const* old = GetHitUnit()->GetAuraEffect(GetSpellInfo()->Id, EFFECT_0, GetCaster()->GetGUID()))
-            _carried = old->GetAmount() * old->GetRemainingTicks();
+            _carried = (old->GetAmount() + ApTick()) * old->GetRemainingTicks();
     }
 
     void HandleAfterHit() const
@@ -2100,8 +2101,15 @@ class spell_dru_unseen_slash_bleed : public SpellScript
         if (float const* arg = std::any_cast<float>(&GetSpell()->m_customArg))
             multiplier = *arg;
 
+        // the tick is the aura amount plus the attack power share the core adds with the caster's modifiers, so the amount holds
+        // the multiplier's change to that share and the carried damage
         uint32 const ticks = std::max<uint32>(bleed->GetTotalTicks(), 1);
-        bleed->ChangeAmount(GetEffectInfo(EFFECT_0).CalcValue(GetCaster()) * multiplier + _carried / ticks);
+        bleed->ChangeAmount((multiplier - 1.0f) * ApTick() + _carried / ticks);
+    }
+
+    SpellEffectValue ApTick() const
+    {
+        return GetEffectInfo(EFFECT_0).BonusCoefficientFromAP * GetCaster()->GetTotalAttackPowerValue(BASE_ATTACK);
     }
 
     void Register() override
@@ -2200,7 +2208,10 @@ class spell_dru_tigers_tenacity_finisher : public AuraScript
     bool CheckProc(ProcEventInfo& eventInfo) const
     {
         Spell const* procSpell = eventInfo.GetProcSpell();
-        return procSpell && !procSpell->IsTriggered() && procSpell->GetPowerTypeCostAmount(POWER_COMBO_POINTS).value_or(0) > 0;
+        bool const finisher = procSpell && !procSpell->IsTriggered() && procSpell->GetPowerTypeCostAmount(POWER_COMBO_POINTS).value_or(0) > 0;
+        if (finisher)
+            TC_LOG_DEBUG("spells.druid", "Tiger's Tenacity: {} {} restores a combo point", GetTarget()->GetName(), procSpell->GetSpellInfo()->Id);
+        return finisher;
     }
 
     void Register() override
@@ -2230,10 +2241,15 @@ class spell_dru_rip_and_tear : public SpellScript
         int32 const period = tear->GetEffect(EFFECT_0).ApplyAuraPeriod;
         int32 const tearTicks = period > 0 ? std::max(tear->GetMaxDuration() / period, 1) : 1;
 
-        SpellEffectValue total = CalculatePct(rip->GetAmount() * rip->GetTotalTicks(), talent->GetAmount());
+        // Rip's tick before the caster's damage modifiers: its attack power coefficient (the aura amount holds no base points);
+        // Tear's own ticks take the caster's modifiers that apply to it
+        SpellEffectValue const ripTick = rip->GetAmount() + rip->GetSpellEffectInfo().BonusCoefficientFromAP * caster->GetTotalAttackPowerValue(BASE_ATTACK);
+        SpellEffectValue total = CalculatePct(ripTick * rip->GetTotalTicks(), talent->GetAmount());
         if (AuraEffect const* old = target->GetAuraEffect(FeralTalents::Tear, EFFECT_0, caster->GetGUID()))
             total += old->GetAmount() * old->GetRemainingTicks();
 
+        TC_LOG_DEBUG("spells.druid", "Rip and Tear: {} Rip on {} ({:.0f} base x {} ticks): Tear {:.0f} per tick over {} ticks",
+            caster->GetName(), target->GetName(), ripTick, rip->GetTotalTicks(), total / tearTicks, tearTicks);
         caster->CastSpell(target, FeralTalents::Tear, CastSpellExtraArgsInit{
             .TriggerFlags = TRIGGERED_FULL_MASK,
             .TriggeringSpell = GetSpell(),
