@@ -1,0 +1,136 @@
+== Warrior-Arms: reference (left) vs i1903ca-w4 all +24 parties (9) (right)
+reference: 113.97M over 102 in-combat s = 1.12M/cs;  ours: 125.11M over 219 in-combat s = 571.3k/cs (ratio 0.51)
+cpm = casts per in-combat minute; hit/c = damage events per cast of the spell or of the cast spell of the same name; % = share of the player's damage; /cs = damage per in-combat second;
+crit% ours is known for melee swings only (the telemetry's damage rows carry no crit); lost/cs = ref /cs - ours /cs.
+   spell ability                                  |   cpm  hit/c     %  dmg/hit crit%     /cs |   cpm  hit/c     %  dmg/hit crit%     /cs | ratio  lost/cs flag
+  446005 Reap the Storm                           |   0.0      -  21.3    83.3k    44  237.5k |   0.0      -  19.3   126.0k    44  110.5k |  0.47   127.0k low
+   50622 Bladestorm                               |   0.0 132.00  15.5    33.5k    45  173.4k |   0.0  69.17  17.2    52.0k    38   98.4k |  0.57    75.0k low
+     845 Cleave                                   |  15.3  11.08  12.6    49.9k    45  140.6k |  12.6   6.89  17.5    69.0k    38   99.9k |  0.71    40.7k 
+  315961 Dreadnaught                              |   0.0      -   8.9    38.8k    57   99.2k |   0.0      -  11.5    49.8k    48   65.5k |  0.66    33.8k 
+  260798 Execute                                  |   0.0   1.86   7.4   161.8k    63   82.4k |   0.0   1.30   4.0   128.5k    33   22.9k |  0.28    59.5k low
+    7384 Overpower                                |   8.2   1.93   4.0   168.7k    63   44.6k |   6.8   1.96   5.2   132.9k    49   29.7k |  0.67    14.9k 
+  445579 Slayer's Strike                          |   0.0      -   3.8   108.8k    45   42.6k |   0.0      -   2.8   110.1k    31   16.1k |  0.38    26.5k low
+ 1300660 Concussive Slam                          |   0.0      -   3.6    14.5k    57   40.7k |   0.0      -   2.5    24.0k    50   14.3k |  0.35    26.3k low
+  388539 Rend                                     |   0.0      -   3.5     7416    47   38.6k |   0.0      -   2.8     7147    38   16.0k |  0.42    22.5k low
+   12294 Mortal Strike                            |  13.5   1.09   2.5   112.5k    40   27.5k |   0.8  15.33   3.4    93.7k    30   19.7k |  0.71     7871 
+ 1306624 Perfected Guillotine                     |   0.0      -   3.0   155.6k    55   33.5k |   0.0      -   1.9   113.4k    29   10.9k |  0.32    22.6k low
+    1464 Slam                                     |   0.6  32.00   2.6    91.2k    53   28.6k |   0.0      -   2.7    92.2k    38   15.6k |  0.55    13.0k low
+ 1269383 Heroic Strike                            |   0.6  19.00   3.7   223.5k    58   41.6k |     -      -     -        -     -       - |  0.00    41.6k MISSING
+       0 Melee                                    |   0.0      -   1.7    35.1k    39   18.6k |   0.0      -   2.5    38.1k    39   14.5k |  0.78     4125 
+  262115 Deep Wounds                              |   0.0      -   2.3     9115    45   25.5k |   0.0      -   0.9     5950    35    4944 |  0.19    20.6k low
+  167105 Colossus Smash                           |   1.8  11.67   0.8    25.3k    46    8674 |   3.6   5.69   2.3    38.0k    31   12.9k |  1.48    -4180 
+ 1310209 Void Eruption                            |   0.0      -   0.8     7133    43    9012 |   0.0      -   1.2     8284    32    6922 |  0.77     2090 
+ 1310088 Acidbrood Scourge                        |   0.0      -   0.8    10.0k    39    8821 |   0.0      -   1.1    11.2k    34    6504 |  0.74     2317 
+ 1306639 Venomfang Burst                          |   0.0      -   0.9     4518    41   10.6k |   0.0      -   0.5     3999    25    2611 |  0.25     7964 low
+ 1306635 Venomfang                                |   0.0      -   0.2     2031    44    2745 |   0.0      -   0.3     2179    37    1453 |  0.53     1293 low
+ 1286970 Rune of Unleashed Fire                   |   0.0      -   0.1     5791     0     907 |   0.0      -   0.2     7154     0    1176 |  1.30     -269 
+ 1287663 Rune of Lingering                        |   0.0      -   0.0      364     0     378 |   0.0      -   0.1      418     0     332 |  0.88       46 
+   57755 Heroic Throw                             |     -      -     -        -     -       - |   1.1   2.50   0.0     4511    40     206 |     -     -206 ours-only
+  126664 Charge                                   |   0.6   1.00   0.0     1045     0      10 |   0.0   3.33   0.0     2523    30     115 | 11.26     -105 
+   52174 Heroic Leap                              |   0.6   0.00   0.0        -     -       0 |   0.0      -   0.0     2880     0     105 |     -     -105 ours-only
+  107570 Storm Bolt                               |     -      -     -        -     -       - |   0.8   1.00   0.0     3099    33      42 |     -      -42 ours-only
+  202168 Impending Victory                        |   0.6   1.00   0.0     3995     0      39 |     -      -     -        -     -       - |  0.00       39 MISSING
+   97462 Rallying Cry                             |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+     100 Charge                                   |   0.6   0.00   0.0        -     -       0 |   0.8   0.00   0.0        -     -       0 |     -        0 
+  386164 Battle Stance                            |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+    6552 Pummel                                   |   2.4   0.00   0.0        -     -       0 |   1.9   0.00   0.0        -     -       0 |     -        0 
+   23920 Spell Reflection                         |   2.4   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+  281000 Execute                                  |  16.5   0.00   0.0        -     -       0 |   8.2   0.00   0.0        -     -       0 |     -        0 
+  107574 Avatar                                   |   1.2   0.00   0.0        -     -       0 |   2.5   0.00   0.0        -     -       0 |     -        0 
+    6673 Battle Shout                             |     -      -     -        -     -       - |   0.8   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+ 1295132 Liquid Luster                            |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+  118038 Die by the Sword                         |   0.6   0.00   0.0        -     -       0 |   2.2   0.00   0.0        -     -       0 |     -        0 
+  260708 Sweeping Strikes                         |   2.4   0.00   0.0        -     -       0 |   2.2   0.00   0.0        -     -       0 |     -        0 
+  386208 Defensive Stance                         |   1.2   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+  446035 Bladestorm                               |   2.4   0.00   0.0        -     -       0 |   1.6   0.00   0.0        -     -       0 |     -        0 
+ 1295247 Concentrated Silvermoon Health Potion    |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+
+== Warrior-Arms: reference (left) vs i1903ca-w4 best party (w4 run 8 if) (right)
+reference: 113.97M over 102 in-combat s = 1.12M/cs;  ours: 79.31M over 78 in-combat s = 1.02M/cs (ratio 0.91)
+cpm = casts per in-combat minute; hit/c = damage events per cast of the spell or of the cast spell of the same name; % = share of the player's damage; /cs = damage per in-combat second;
+crit% ours is known for melee swings only (the telemetry's damage rows carry no crit); lost/cs = ref /cs - ours /cs.
+   spell ability                                  |   cpm  hit/c     %  dmg/hit crit%     /cs |   cpm  hit/c     %  dmg/hit crit%     /cs | ratio  lost/cs flag
+  446005 Reap the Storm                           |   0.0      -  21.3    83.3k    44  237.5k |   0.0      -  21.0   130.1k    45  214.1k |  0.90    23.4k 
+   50622 Bladestorm                               |   0.0 132.00  15.5    33.5k    45  173.4k |   0.0  94.00  19.7    55.5k    38  201.3k |  1.16   -27.9k 
+     845 Cleave                                   |  15.3  11.08  12.6    49.9k    45  140.6k |  17.7   8.57  18.6    74.9k    36  189.6k |  1.35   -49.0k 
+  315961 Dreadnaught                              |   0.0      -   8.9    38.8k    57   99.2k |   0.0      -   9.2    51.5k    44   93.3k |  0.94     5911 
+  260798 Execute                                  |   0.0   1.86   7.4   161.8k    63   82.4k |   0.0   1.56   4.4   139.3k    36   44.8k |  0.54    37.6k low
+    7384 Overpower                                |   8.2   1.93   4.0   168.7k    63   44.6k |   9.3   2.00   4.3   142.5k    42   44.0k |  0.99      647 
+  445579 Slayer's Strike                          |   0.0      -   3.8   108.8k    45   42.6k |   0.0      -   2.7   114.3k    32   27.9k |  0.66    14.7k 
+  388539 Rend                                     |   0.0      -   3.5     7416    47   38.6k |   0.0      -   3.1     7344    35   31.5k |  0.82     7029 
+ 1300660 Concussive Slam                          |   0.0      -   3.6    14.5k    57   40.7k |   0.0      -   2.6    25.7k    51   26.8k |  0.66    13.8k 
+   12294 Mortal Strike                            |  13.5   1.09   2.5   112.5k    40   27.5k |   2.3   7.67   2.8    98.0k    26   29.0k |  1.05    -1428 
+    1464 Slam                                     |   0.6  32.00   2.6    91.2k    53   28.6k |   0.0      -   2.6    99.5k    38   26.9k |  0.94     1739 
+ 1306624 Perfected Guillotine                     |   0.0      -   3.0   155.6k    55   33.5k |   0.0      -   1.3   141.9k    29   12.8k |  0.38    20.7k low
+ 1269383 Heroic Strike                            |   0.6  19.00   3.7   223.5k    58   41.6k |     -      -     -        -     -       - |  0.00    41.6k MISSING
+       0 Melee                                    |   0.0      -   1.7    35.1k    39   18.6k |   0.0      -   2.0    39.0k    35   20.1k |  1.08    -1475 
+  262115 Deep Wounds                              |   0.0      -   2.3     9115    45   25.5k |   0.0      -   0.9     6869    34    8742 |  0.34    16.8k low
+  167105 Colossus Smash                           |   1.8  11.67   0.8    25.3k    46    8674 |   4.6   8.33   2.4    38.4k    30   24.7k |  2.84   -16.0k 
+ 1310088 Acidbrood Scourge                        |   0.0      -   0.8    10.0k    39    8821 |   0.0      -   1.0    11.2k    32   10.5k |  1.19    -1676 
+ 1310209 Void Eruption                            |   0.0      -   0.8     7133    43    9012 |   0.0      -   0.8     8572    34    7714 |  0.86     1298 
+ 1306639 Venomfang Burst                          |   0.0      -   0.9     4518    41   10.6k |   0.0      -   0.3     4130    26    3079 |  0.29     7495 low
+ 1306635 Venomfang                                |   0.0      -   0.2     2031    44    2745 |   0.0      -   0.2     2039    38    1573 |  0.57     1172 low
+ 1286970 Rune of Unleashed Fire                   |   0.0      -   0.1     5791     0     907 |   0.0      -   0.1     7353     0     756 |  0.83      151 
+ 1287663 Rune of Lingering                        |   0.0      -   0.0      364     0     378 |   0.0      -   0.0      420     0     302 |  0.80       76 
+   57755 Heroic Throw                             |     -      -     -        -     -       - |   1.5   1.00   0.0     6335    50     163 |     -     -163 ours-only
+  126664 Charge                                   |   0.6   1.00   0.0     1045     0      10 |   0.0   4.00   0.0     2520    25     130 | 12.66     -119 
+  202168 Impending Victory                        |   0.6   1.00   0.0     3995     0      39 |     -      -     -        -     -       - |  0.00       39 MISSING
+  107570 Storm Bolt                               |     -      -     -        -     -       - |   0.8   1.00   0.0     2065     0      27 |     -      -27 ours-only
+   97462 Rallying Cry                             |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+     100 Charge                                   |   0.6   0.00   0.0        -     -       0 |   0.8   0.00   0.0        -     -       0 |     -        0 
+  386164 Battle Stance                            |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+    6552 Pummel                                   |   2.4   0.00   0.0        -     -       0 |   3.1   0.00   0.0        -     -       0 |     -        0 
+   52174 Heroic Leap                              |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+   23920 Spell Reflection                         |   2.4   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+  281000 Execute                                  |  16.5   0.00   0.0        -     -       0 |  12.3   0.00   0.0        -     -       0 |     -        0 
+  107574 Avatar                                   |   1.2   0.00   0.0        -     -       0 |   2.3   0.00   0.0        -     -       0 |     -        0 
+ 1295132 Liquid Luster                            |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+  118038 Die by the Sword                         |   0.6   0.00   0.0        -     -       0 |   0.8   0.00   0.0        -     -       0 |     -        0 
+  260708 Sweeping Strikes                         |   2.4   0.00   0.0        -     -       0 |   1.5   0.00   0.0        -     -       0 |     -        0 
+  386208 Defensive Stance                         |   1.2   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+  446035 Bladestorm                               |   2.4   0.00   0.0        -     -       0 |   2.3   0.00   0.0        -     -       0 |     -        0 
+ 1295247 Concentrated Silvermoon Health Potion    |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+
+== Warrior-Arms: reference (left) vs i1903ca-w4 all +24 parties (9), only the 1-s bins with >= 7 distinct targets damaged (both sides) (right)
+reference: 105.60M over 70 in-combat s = 1.51M/cs;  ours: 109.76M over 105 in-combat s = 1.05M/cs (ratio 0.69)
+cpm = casts per in-combat minute; hit/c = damage events per cast of the spell or of the cast spell of the same name; % = share of the player's damage; /cs = damage per in-combat second;
+crit% ours is known for melee swings only (the telemetry's damage rows carry no crit); lost/cs = ref /cs - ours /cs.
+   spell ability                                  |   cpm  hit/c     %  dmg/hit crit%     /cs |   cpm  hit/c     %  dmg/hit crit%     /cs | ratio  lost/cs flag
+  446005 Reap the Storm                           |   0.0      -  21.7    83.0k    45  327.2k |   0.0      -  21.4   128.2k    45  223.4k |  0.68   103.8k 
+   50622 Bladestorm                               |   0.0 132.00  16.8    33.5k    45  253.0k |   0.0 170.50  16.5    53.0k    38  172.0k |  0.68    81.0k 
+     845 Cleave                                   |  18.9  12.50  13.0    49.9k    45  195.9k |  17.7   9.13  18.3    70.8k    36  190.8k |  0.97     5041 
+  315961 Dreadnaught                              |   0.0      -   8.9    38.4k    57  134.9k |   0.0      -  11.8    49.2k    45  123.7k |  0.92    11.2k 
+  260798 Execute                                  |   0.0   1.95   7.0   172.1k    67  105.7k |   0.0   1.59   4.2   130.9k    31   43.6k |  0.41    62.1k low
+    7384 Overpower                                |  10.3   1.92   4.0   182.7k    65   60.0k |  12.0   1.81   4.8   137.4k    47   49.7k |  0.83    10.3k 
+  388539 Rend                                     |   0.0      -   3.6     7490    47   54.2k |   0.0      -   2.9     7251    39   30.7k |  0.57    23.5k low
+ 1300660 Concussive Slam                          |   0.0      -   3.8    14.6k    58   57.1k |   0.0      -   2.6    24.3k    51   27.6k |  0.48    29.5k low
+  445579 Slayer's Strike                          |   0.0      -   3.5   114.7k    44   52.4k |   0.0      -   2.7   110.9k    30   28.5k |  0.54    23.9k low
+    1464 Slam                                     |   0.9  27.00   2.5    95.9k    48   37.0k |   0.0      -   2.7   100.6k    45   27.8k |  0.75     9198 
+   12294 Mortal Strike                            |  17.1   1.00   2.2   114.9k    40   32.8k |   1.1  15.00   2.6    94.3k    27   26.9k |  0.82     5900 
+ 1269383 Heroic Strike                            |   0.0      -   3.7   229.5k    53   55.7k |     -      -     -        -     -       - |  0.00    55.7k MISSING
+ 1306624 Perfected Guillotine                     |   0.0      -   2.1   159.5k    57   31.9k |   0.0      -   1.5   140.3k    25   16.0k |  0.50    15.9k low
+  262115 Deep Wounds                              |   0.0      -   2.2     9281    44   33.7k |   0.0      -   0.8     6292    35    8569 |  0.25    25.1k low
+       0 Melee                                    |   0.0      -   1.4    36.4k    35   20.8k |   0.0      -   1.9    39.1k    35   20.1k |  0.96      737 
+  167105 Colossus Smash                           |   2.6  11.67   0.8    25.3k    46   12.7k |   4.0   9.14   2.2    37.8k    30   23.0k |  1.82   -10.4k 
+ 1310088 Acidbrood Scourge                        |   0.0      -   0.9    10.0k    39   12.9k |   0.0      -   1.1    11.5k    37   11.9k |  0.93      927 
+ 1310209 Void Eruption                            |   0.0      -   0.8     6902    41   11.4k |   0.0      -   1.2     8345    32   12.2k |  1.07     -802 
+ 1306639 Venomfang Burst                          |   0.0      -   1.0     4567    42   14.9k |   0.0      -   0.5     4056    27    5215 |  0.35     9659 low
+ 1306635 Venomfang                                |   0.0      -   0.2     1959    45    2938 |   0.0      -   0.2     1887    33    1581 |  0.54     1357 low
+ 1286970 Rune of Unleashed Fire                   |   0.0      -   0.1     5894     0    1010 |   0.0      -   0.1     7238     0    1172 |  1.16     -161 
+ 1287663 Rune of Lingering                        |   0.0      -   0.0      368     0     463 |   0.0      -   0.0      420     0     352 |  0.76      111 
+   52174 Heroic Leap                              |     -      -     -        -     -       - |   0.0      -   0.0     2880     0     219 |     -     -219 ours-only
+   57755 Heroic Throw                             |     -      -     -        -     -       - |   0.0      -   0.0    10.2k   100      97 |     -      -97 ours-only
+  126664 Charge                                   |     -      -     -        -     -       - |   0.0   3.00   0.0     2172     0      62 |     -      -62 ours-only
+  107570 Storm Bolt                               |     -      -     -        -     -       - |   1.1   1.00   0.0     2278     0      43 |     -      -43 ours-only
+   97462 Rallying Cry                             |   0.9   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+     100 Charge                                   |     -      -     -        -     -       - |   0.6   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+    6552 Pummel                                   |   3.4   0.00   0.0        -     -       0 |   1.7   0.00   0.0        -     -       0 |     -        0 
+   23920 Spell Reflection                         |   2.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+  281000 Execute                                  |  18.9   0.00   0.0        -     -       0 |  12.6   0.00   0.0        -     -       0 |     -        0 
+  107574 Avatar                                   |   1.7   0.00   0.0        -     -       0 |   1.1   0.00   0.0        -     -       0 |     -        0 
+    6673 Battle Shout                             |     -      -     -        -     -       - |   0.6   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+ 1295132 Liquid Luster                            |   0.9   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+  118038 Die by the Sword                         |   0.9   0.00   0.0        -     -       0 |   0.6   0.00   0.0        -     -       0 |     -        0 
+  260708 Sweeping Strikes                         |   1.7   0.00   0.0        -     -       0 |   1.1   0.00   0.0        -     -       0 |     -        0 
+  446035 Bladestorm                               |   3.4   0.00   0.0        -     -       0 |   1.1   0.00   0.0        -     -       0 |     -        0 
+ 1295247 Concentrated Silvermoon Health Potion    |   0.9   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
