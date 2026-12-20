@@ -1,0 +1,120 @@
+
+=== The Hoardmonger (3207): reference 236 s (+24)
+  Druid-Feral: ours 2 pull(s), 99 s pooled
+    Shred                        ref  19.29  ours  25.38  ratio  1.32  TOP5 ok
+    Ferocious Bite               ref  10.66  ours   5.44  ratio  0.51  TOP5 LOW
+    Ravage                       ref   7.36  ours   5.44  ratio  0.74  TOP5 LOW
+    Rake                         ref   4.82  ours   5.44  ratio  1.13  TOP5 ok
+    Rip                          ref   2.03  ours   3.63  ratio  1.79       HIGH
+    Skull Bash                   ref   3.55  ours   0.00  ratio  0.00  TOP5 LOW
+    Swipe                        ref   2.79  ours   0.00  ratio  0.00       LOW
+    Tiger's Fury                 ref   2.03  ours   2.42  ratio  1.19       ok
+    Primal Wrath                 ref   2.28  ours   0.00  ratio  0.00       LOW
+    Frantic Frenzy               ref   1.27  ours   1.81  ratio  1.43       HIGH
+    Remove Corruption            ref   1.52  ours   0.00  ratio  0.00       LOW
+    Bear Form                    ref   1.27  ours   1.21  ratio  0.95       ok
+    Tiger Dash                   ref   0.51  ours   1.21  ratio  2.38       HIGH
+    Cat Form                     ref   0.00  ours   1.21  ratio -       
+    Stampeding Roar              ref   0.00  ours   1.21  ratio -       
+    Incarnation: Avatar of Ashamane ref   0.76  ours   1.21  ratio  1.59       HIGH
+    Voracious Heart of Ula'tek   ref   0.76  ours   1.21  ratio  1.59       HIGH
+    Frenzied Regeneration        ref   1.02  ours   0.00  ratio  0.00       LOW
+    Barkskin                     ref   0.76  ours   0.00  ratio  0.00       LOW
+    Prowl                        ref   0.76  ours   0.00  ratio  0.00       LOW
+    Shadowmeld                   ref   0.51  ours   0.00  ratio  0.00       LOW
+  Warrior-Arms: ours 2 pull(s), 99 s pooled
+    Mortal Strike                ref  19.29  ours  15.71  ratio  0.81  TOP5 ok
+    Execute                      ref  14.21  ours  14.50  ratio  1.02  TOP5 ok
+    Overpower                    ref   8.12  ours  10.27  ratio  1.26  TOP5 ok
+    Heroic Strike                ref   5.08  ours   6.04  ratio  1.19  TOP5 ok
+    Cleave                       ref   5.58  ours   3.63  ratio  0.65  TOP5 LOW
+    Charge                       ref   3.81  ours   3.02  ratio  0.79       ok
+    Slam                         ref   1.27  ours   2.42  ratio  1.90       HIGH
+    Colossus Smash               ref   2.03  ours   2.42  ratio  1.19       ok
+    Bladestorm                   ref   2.28  ours   1.21  ratio  0.53       LOW
+    Spell Reflection             ref   1.52  ours   0.00  ratio  0.00       LOW
+    Pummel                       ref   1.52  ours   0.00  ratio  0.00       LOW
+    Avatar                       ref   1.02  ours   1.21  ratio  1.19       ok
+    Heroic Throw                 ref   0.00  ours   1.21  ratio -       
+    Battle Stance                ref   1.02  ours   0.00  ratio  0.00       LOW
+    Defensive Stance             ref   1.02  ours   0.00  ratio  0.00       LOW
+    Sweeping Strikes             ref   0.76  ours   0.00  ratio  0.00       LOW
+    Die by the Sword             ref   0.51  ours   0.00  ratio  0.00       LOW
+  Rogue-Outlaw: ours 2 pull(s), 99 s pooled
+    Pistol Shot                  ref   6.60  ours  36.26  ratio  5.49  TOP5 HIGH
+    Sinister Strike              ref  17.00  ours  15.71  ratio  0.92  TOP5 ok
+    Dispatch                     ref  10.66  ours  16.92  ratio  1.59  TOP5 HIGH
+    Between the Eyes             ref  12.18  ours   6.04  ratio  0.50  TOP5 LOW
+    Blade Flurry                 ref   7.11  ours   0.00  ratio  0.00  TOP5 LOW
+    Blade Rush                   ref   3.30  ours   2.42  ratio  0.73       LOW
+    Sprint                       ref   3.05  ours   1.21  ratio  0.40       LOW
+    Feint                        ref   2.79  ours   0.00  ratio  0.00       LOW
+    Coup de Grace                ref   2.54  ours   0.00  ratio  0.00       LOW
+    Roll the Bones               ref   1.52  ours   2.42  ratio  1.59       HIGH
+    Killing Spree                ref   2.03  ours   1.21  ratio  0.60       LOW
+    Adrenaline Rush              ref   2.03  ours   1.21  ratio  0.60       LOW
+    Grappling Hook               ref   1.52  ours   0.00  ratio  0.00       LOW
+    Kick                         ref   1.02  ours   0.00  ratio  0.00       LOW
+    Crimson Vial                 ref   1.02  ours   0.00  ratio  0.00       LOW
+    Keep It Rolling              ref   0.76  ours   0.00  ratio  0.00       LOW
+    Preparation                  ref   0.25  ours   0.60  ratio  2.38       HIGH
+    Kidney Shot                  ref   0.51  ours   0.00  ratio  0.00       LOW
+  Monk-Brewmaster: ours 2 pull(s), 99 s pooled
+    Gift of the Ox               ref  26.14  ours   0.00  ratio  0.00  TOP5 LOW
+    Tiger Palm                   ref  11.93  ours  12.69  ratio  1.06  TOP5 ok
+    Blackout Kick                ref  11.68  ours  12.09  ratio  1.04  TOP5 ok
+    Keg Smash                    ref  10.41  ours   9.07  ratio  0.87  TOP5 ok
+    Spinning Crane Kick          ref   0.00  ours  10.27  ratio -       
+    Breath of Fire               ref  10.15  ours   9.07  ratio  0.89  TOP5 ok
+    Purifying Brew               ref   8.63  ours   6.04  ratio  0.70       LOW
+    Roll                         ref   3.55  ours   0.00  ratio  0.00       LOW
+    Celestial Infusion           ref   2.28  ours   0.00  ratio  0.00       LOW
+    Chi Burst                    ref   0.76  ours   1.81  ratio  2.38       HIGH
+    Tiger's Lust                 ref   1.27  ours   0.00  ratio  0.00       LOW
+    Spear Hand Strike            ref   1.27  ours   0.00  ratio  0.00       LOW
+    Black Ox Brew                ref   1.02  ours   0.00  ratio  0.00       LOW
+    Detox                        ref   0.76  ours   0.00  ratio  0.00       LOW
+    Harpoon                      ref   0.76  ours   0.00  ratio  0.00       LOW
+    Touch of Death               ref   0.25  ours   0.60  ratio  2.38       HIGH
+    Invoke Niuzao, the Black Ox  ref   0.51  ours   0.00  ratio  0.00       LOW
+    Expel Harm                   ref   0.51  ours   0.00  ratio  0.00       LOW
+    Voracious Heart of Ula'tek   ref   0.51  ours   0.00  ratio  0.00       LOW
+  Shaman-Restoration: ours 2 pull(s), 99 s pooled
+    Chain Heal                   ref   8.63  ours   6.04  ratio  0.70  TOP5 LOW
+    Lava Burst                   ref   3.05  ours   8.46  ratio  2.78  TOP5 HIGH
+    Flame Shock                  ref   4.57  ours   7.25  ratio  1.59  TOP5 HIGH
+    Riptide                      ref   6.85  ours   5.44  ratio  0.79  TOP5 ok
+    Healing Wave                 ref   4.31  ours   0.00  ratio  0.00  TOP5 LOW
+    Healing Stream Totem         ref   2.28  ours   3.63  ratio  1.59       HIGH
+    Healing Rain                 ref   0.00  ours   3.02  ratio -       
+    Lightning Bolt               ref   2.54  ours   3.02  ratio  1.19       ok
+    Totemic Projection           ref   2.28  ours   0.00  ratio  0.00       LOW
+    Harpoon                      ref   2.28  ours   0.00  ratio  0.00       LOW
+    Surging Totem                ref   2.03  ours   1.21  ratio  0.60       LOW
+    Stormstream Totem            ref   1.78  ours   1.21  ratio  0.68       LOW
+    Unleash Life                 ref   1.52  ours   0.00  ratio  0.00       LOW
+    Nature's Swiftness           ref   1.02  ours   1.21  ratio  1.19       ok
+    Ghost Wolf                   ref   1.02  ours   1.21  ratio  1.19       ok
+    Soulcoiler Ritual Vessel     ref   0.25  ours   1.21  ratio  4.76       HIGH
+    Spirit Walk                  ref   0.51  ours   1.21  ratio  2.38       HIGH
+    Wind Shear                   ref   0.51  ours   0.00  ratio  0.00       LOW
+    Spiritwalker's Grace         ref   0.51  ours   0.00  ratio  0.00       LOW
+    Wind Rush Totem              ref   0.51  ours   0.00  ratio  0.00       LOW
+    Astral Shift                 ref   0.51  ours   0.00  ratio  0.00       LOW
+    Blood Fury                   ref   0.51  ours   0.00  ratio  0.00       LOW
+    Healing Tide Totem           ref   0.51  ours   0.00  ratio  0.00       LOW
+    Poison Cleansing Totem       ref   0.51  ours   0.00  ratio  0.00       LOW
+
+=== Sentinel of Winter (3208): reference 221 s (+24)
+  Druid-Feral: no pulls of ours
+  Warrior-Arms: no pulls of ours
+  Rogue-Outlaw: no pulls of ours
+  Monk-Brewmaster: no pulls of ours
+  Shaman-Restoration: no pulls of ours
+
+=== Nalorakk (3209): reference 221 s (+24)
+  Warrior-Arms: no pulls of ours
+  Druid-Feral: no pulls of ours
+  Rogue-Outlaw: no pulls of ours
+  Monk-Brewmaster: no pulls of ours
+  Shaman-Restoration: no pulls of ours

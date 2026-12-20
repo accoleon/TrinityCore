@@ -1147,6 +1147,24 @@ class spell_monk_keg_smash : public SpellScript
     }
 };
 
+// Overwhelming Force 451024 (Master of Harmony): Tiger Palm and Blackout Kick deal EFFECT_0 percent of their damage to the
+// primary target again as 452333, as SimulationCraft's overwhelming_force_t::impact does.
+static void TriggerOverwhelmingForce(Spell* spell, Unit* caster, Unit* target, int32 damage)
+{
+    static constexpr uint32 OverwhelmingForce = 451024;
+    static constexpr uint32 OverwhelmingForceDamage = 452333;
+    if (!target || damage <= 0 || target != spell->m_targets.GetUnitTarget())
+        return;
+    AuraEffect const* talent = caster->GetAuraEffect(OverwhelmingForce, EFFECT_0);
+    if (!talent)
+        return;
+    int32 const amount = CalculatePct(damage, talent->GetAmount());
+    if (amount <= 0)
+        return;
+    caster->CastSpell(target, OverwhelmingForceDamage, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
+        .SetTriggeringSpell(spell).AddSpellMod(SPELLVALUE_BASE_POINT0, amount));
+}
+
 // 205523 - Blackout Kick (Brewmaster)
 class spell_monk_blackout_kick : public SpellScript
 {
@@ -1167,9 +1185,15 @@ class spell_monk_blackout_kick : public SpellScript
         GrantShuffle(GetCaster(), GetEffectInfo(EFFECT_1).CalcValue(GetCaster()), GetSpellInfo()->Id);
     }
 
+    void HandleOverwhelmingForce()
+    {
+        TriggerOverwhelmingForce(GetSpell(), GetCaster(), GetHitUnit(), GetHitDamage());
+    }
+
     void Register() override
     {
         OnEffectHitTarget += SpellEffectFn(spell_monk_blackout_kick::HandleShuffle, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+        AfterHit += SpellHitFn(spell_monk_blackout_kick::HandleOverwhelmingForce);
     }
 };
 
@@ -1192,9 +1216,15 @@ class spell_monk_tiger_palm : public SpellScript
         ReduceBrewCooldowns(GetCaster(), GetEffectValue(), GetSpellInfo()->Id);
     }
 
+    void HandleOverwhelmingForce()
+    {
+        TriggerOverwhelmingForce(GetSpell(), GetCaster(), GetHitUnit(), GetHitDamage());
+    }
+
     void Register() override
     {
         OnEffectHitTarget += SpellEffectFn(spell_monk_tiger_palm::HandleBrewCooldowns, EFFECT_2, SPELL_EFFECT_DUMMY);
+        AfterHit += SpellHitFn(spell_monk_tiger_palm::HandleOverwhelmingForce);
     }
 };
 

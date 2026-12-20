@@ -4108,11 +4108,14 @@ void Spell::_cast(bool skipCheck)
 
     // a successful cast of a player or its pet/guardian, for the open boss encounter's report. A triggered cast of an
     // active spell the player has in its spellbook (Unhinged's Mortal Strike) counts as a cast, as the combat log's
-    // SPELL_CAST_SUCCESS that Warcraft Logs counts does.
+    // SPELL_CAST_SUCCESS that Warcraft Logs counts does. A repeat the spell triggers of itself (Fan the Hammer's extra
+    // Pistol Shots) is part of its cast.
     auto reportedCast = [this](Unit const* unitCaster)
     {
         if (!IsTriggered())
             return m_fromClient || !m_fromScript;
+        if (!m_originalCastId.IsEmpty() && m_originalCastId.GetEntry() == m_spellInfo->Id)
+            return false;
         Player const* player = unitCaster->ToPlayer();
         return player && !m_spellInfo->IsPassive() && player->HasActiveSpell(m_spellInfo->Id);
     };
