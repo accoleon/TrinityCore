@@ -994,11 +994,11 @@ class spell_rog_prey_on_the_weak : public AuraScript
 // 79096 - Restless Blades
 class spell_rog_restless_blades : public AuraScript
 {
-    // 315341 Between the Eyes, 271877 Blade Rush, 381989 Keep It Rolling and 1214909 Roll the Bones are the current spell ids of
-    // the tooltip's list beside the older ids.
-    static uint32 constexpr Spells[] = { SPELL_ROGUE_ADRENALINE_RUSH, SPELL_ROGUE_BETWEEN_THE_EYES, SPELL_ROGUE_SPRINT,
-        SPELL_ROGUE_GRAPPLING_HOOK, SPELL_ROGUE_VANISH, SPELL_ROGUE_KILLING_SPREE, SPELL_ROGUE_MARKED_FOR_DEATH,
-        315341, SPELL_ROGUE_BLADE_FLURRY, 271877, 381989, 1214909 };
+    // The tooltip's list: Adrenaline Rush, Between the Eyes 315341, Blade Flurry, Blade Rush 271877, Grappling Hook,
+    // Keep It Rolling 381989, Killing Spree, Roll the Bones 1214909 and Sprint. Every id must exist in the client data:
+    // one missing id fails Validate() and leaves the aura without its script.
+    static uint32 constexpr Spells[] = { SPELL_ROGUE_ADRENALINE_RUSH, 315341, SPELL_ROGUE_BLADE_FLURRY, 271877,
+        SPELL_ROGUE_GRAPPLING_HOOK, 381989, SPELL_ROGUE_KILLING_SPREE, 1214909, SPELL_ROGUE_SPRINT };
 
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
