@@ -56,7 +56,7 @@ No +24 party of either wave reached route pull 10: after the first gather's wipe
 creatures by the dream arrival (party l: `gave_up engaged_elsewhere` on the Spirit of Hunger at 445 s, Starvation Effigies
 on the members, `sync alive_again` repeated). The +2 regression party t: route pull 10 at 115 s (i1903bt r: 143 s, route
 pulls 1-8 one by one), gather 31.8 s, 8 swings (6 landed), tank 83% at the stand, arrival 1.4/8.1/14.1 s, alive, 0 deaths.
-The Hoardmonger: see the report.
+The Hoardmonger (t): pulled 435 s, kill 33.8 s (i1903bt r: 477 s, 34.8 s; i1903bp 499-574 s).
 
 ## Open
 
