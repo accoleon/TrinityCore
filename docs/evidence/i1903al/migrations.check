@@ -1,0 +1,9 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_19_16_world_den_of_nalorakk_heart_of_rage_spawns.sql' AND state='RELEASED'" == 1
+db world "SELECT COUNT(*) FROM creature WHERE guid BETWEEN 12197000 AND 12197008 AND map=2825" == 8
+db world "SELECT COUNT(*) FROM creature WHERE map=2825 AND id=245145" == 4
+db world "SELECT COUNT(*) FROM creature WHERE map=2825 AND id=245190" == 4
+db world "SELECT COUNT(*) FROM creature WHERE map=2825 AND id=245143" == 5
+db world "SELECT ROUND(position_x) FROM creature WHERE guid=11000483" == 4646
+db world "SELECT COUNT(*) FROM creature_formations WHERE leaderGUID IN (11000468,11000645,11000460,11000470,11000481)" == 20
+log "Den of Nalorakk.*error|creature_formations.*(11000|12197)" == 0
+log DBErrors.log "1100046[08]|1100048[13]|1100064[2-5]|1219700" == 0
