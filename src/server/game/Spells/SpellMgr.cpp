@@ -5776,6 +5776,12 @@ void SpellMgr::LoadSpellInfoTargetCaps()
         spellInfo->_LoadSqrtTargetLimit(5, 0, {}, EFFECT_6, {}, {});
     });
 
+    // Breath of Fire (Brewmaster): one target takes full damage, the others sqrt(1/N)
+    ApplySpellFix({ 115181 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(1, 1, {}, {}, {}, {});
+    });
+
     // Odyn's Fury
     ApplySpellFix({ 385060, 385061, 385062 }, [](SpellInfo* spellInfo)
     {

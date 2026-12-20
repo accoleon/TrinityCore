@@ -103,6 +103,8 @@ enum MonkSpells
     SPELL_MONK_ELUSIVE_BRAWLER                          = 195630,
     SPELL_MONK_CHI_TRANSFER                             = 1272452,
     SPELL_MONK_TIGERS_VIGOR                             = 451041,
+    SPELL_MONK_MANTRA_OF_PURITY                         = 451036,
+    SPELL_MONK_MANTRA_OF_PURITY_ABSORB                  = 451253,
     SPELL_MONK_BREWMASTER_MONK                          = 137023,
     SPELL_MONK_BURST_OF_LIFE_TALENT                     = 399226,
     SPELL_MONK_BURST_OF_LIFE_HEAL                       = 399230,
@@ -911,8 +913,20 @@ class spell_monk_stagger : public AuraScript
             // The share moved into the pool is not in a SpellAbsorbLog (the aura's own absorb is prevented)
             BotAI::NoteAbsorbPart(GetTarget(), SPELL_MONK_STAGGER, uint32(absorbAmount));
 
+            // Mantra of Purity 451253: the next $w1 damage staggered is prevented instead of entering the pool
+            if (AuraEffect* mantra = target->GetAuraEffect(SPELL_MONK_MANTRA_OF_PURITY_ABSORB, EFFECT_0))
+            {
+                float const prevented = std::min<float>(absorbAmount, float(mantra->GetAmount()));
+                absorbAmount -= prevented;
+                if (mantra->GetAmount() - prevented <= 0.0)
+                    mantra->GetBase()->Remove();
+                else
+                    mantra->ChangeAmount(mantra->GetAmount() - prevented);
+            }
+
             // Cast stagger and make it tick on each tick
-            AddAndRefreshStagger(absorbAmount);
+            if (absorbAmount > 0)
+                AddAndRefreshStagger(absorbAmount);
         }
     }
 
@@ -1343,10 +1357,18 @@ class spell_monk_purifying_brew : public SpellScript
         SetVitality(caster, GetVitality(caster) + amount);
     }
 
+    // Mantra of Purity 451036: Purifying Brew grants 451253, which prevents the next damage that would be staggered
+    void HandleMantraOfPurity() const
+    {
+        if (GetCaster()->HasAura(SPELL_MONK_MANTRA_OF_PURITY))
+            GetCaster()->CastSpell(GetCaster(), SPELL_MONK_MANTRA_OF_PURITY_ABSORB, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
+    }
+
     void Register() override
     {
         OnEffectHitTarget += SpellEffectFn(spell_monk_purifying_brew::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
         AfterCast += SpellCastFn(spell_monk_purifying_brew::HandleClarityOfPurpose);
+        AfterCast += SpellCastFn(spell_monk_purifying_brew::HandleMantraOfPurity);
     }
 };
 
@@ -2305,6 +2327,36 @@ struct at_monk_ring_of_peace : AreaTriggerAI
         if (!caster || !caster->IsValidAttackTarget(unit))
             return;
         caster->CastSpell(at->GetPosition(), SPELL_MONK_RING_OF_PEACE_KNOCKBACK, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+    }
+};
+
+// 451253 - Mantra of Purity: the absorb only takes damage that Stagger would pool (spell_monk_stagger spends it), never a
+// hit directly. Its size is Mantra of Purity 451036 EFFECT_2 percent of attack power (proposed: the client tooltip
+// variable $<value> is not in the client data this tree reads).
+class spell_monk_mantra_of_purity_absorb : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_MONK_MANTRA_OF_PURITY, EFFECT_2 } });
+    }
+
+    void CalcAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/)
+    {
+        Unit* monk = GetUnitOwner();
+        SpellEffectValue const pct = sSpellMgr->AssertSpellInfo(SPELL_MONK_MANTRA_OF_PURITY, DIFFICULTY_NONE)->GetEffect(EFFECT_2).CalcValue(monk);
+        amount = CalculatePct(SpellEffectValue(monk->GetTotalAttackPowerValue(BASE_ATTACK)), pct);
+    }
+
+    void Absorb(AuraEffect* /*aurEff*/, DamageInfo& /*dmgInfo*/, uint32& absorbAmount)
+    {
+        PreventDefaultAction();
+        absorbAmount = 0;
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_monk_mantra_of_purity_absorb::CalcAmount, EFFECT_0, SPELL_AURA_SCHOOL_ABSORB);
+        OnEffectAbsorb += AuraEffectAbsorbFn(spell_monk_mantra_of_purity_absorb::Absorb, EFFECT_0);
     }
 };
 
@@ -6394,6 +6446,7 @@ void AddSC_monk_spell_scripts()
     RegisterSpellScript(spell_monk_chi_burst_damage);
     RegisterSpellScript(spell_monk_chi_burst_heal);
     RegisterAreaTriggerAI(at_monk_ring_of_peace);
+    RegisterSpellScript(spell_monk_mantra_of_purity_absorb);
     RegisterSpellScript(spell_monk_tigers_lust);
     RegisterSpellScript(spell_monk_ancient_teachings);
     RegisterSpellScript(spell_monk_chi_warding);

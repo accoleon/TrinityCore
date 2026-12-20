@@ -14,7 +14,7 @@ DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_monk_aspect_of_ha
     'spell_monk_celestial_brew_master_of_harmony','spell_monk_vivify_harmonic_surge','spell_monk_harmonic_surge_damage',
     'spell_monk_harmonic_surge_heal','spell_monk_balanced_stratagem','spell_monk_special_delivery','spell_monk_special_delivery_toss',
     'spell_monk_anvil_and_stave','spell_monk_elixir_of_determination','spell_monk_gift_of_the_ox','spell_monk_expel_harm_brewmaster',
-    'spell_monk_chi_burst','spell_monk_chi_burst_damage','spell_monk_chi_burst_heal');
+    'spell_monk_chi_burst','spell_monk_chi_burst_damage','spell_monk_chi_burst_heal','spell_monk_mantra_of_purity_absorb');
 INSERT INTO `spell_script_names` (`spell_id`,`ScriptName`) VALUES
 (450508,'spell_monk_aspect_of_harmony'),
 (450711,'spell_monk_aspect_of_harmony_spender'),
@@ -32,7 +32,8 @@ INSERT INTO `spell_script_names` (`spell_id`,`ScriptName`) VALUES
 (322101,'spell_monk_expel_harm_brewmaster'),
 (123986,'spell_monk_chi_burst'),
 (148135,'spell_monk_chi_burst_damage'),
-(130654,'spell_monk_chi_burst_heal');
+(130654,'spell_monk_chi_burst_heal'),
+(451253,'spell_monk_mantra_of_purity_absorb');
 
 -- Aspect of Harmony: the monk's damage and healing at hit, triggered spells included
 -- Balanced Stratagem: melee abilities and spells at cast
