@@ -30,3 +30,14 @@ BaseAttackTime 0. `Creature::ApplyLevelScaling` (Creature.cpp, `if (!contentTuni
 without an own row gets today (map 2825: Mythic 3025, Keystone 1279). BaseAttackTime is unchanged (2.0 s); Avatar / Sentinel / Hoardmonger carry DamageModifier x (reference interval / 2000 ms).
 Check (run_id 5, `den-nalorakk-mythic-normal.stage`, `round2/enc4` Normal, `round2/enc5` Mythic): Mythic Nalorakk max health 17690500 (same as i1903g encounter 2), melee 5 hits 1194381 total (before 1179223, 5 hits);
 Normal Nalorakk max health 7563630, melee max hit 12679 at DamageModifier 1. Raw: RAW-WINDOWS.md.
+
+## Round 3 (slice i1903s): BaseAttackTime on creature_template, per-swing DamageModifier at the real interval
+Migration edited in place: BaseAttackTime 241812=1000, 241869=4000, 244100=4000 (all difficulties); DamageModifier at 23/8: Hoardmonger 12.10, Avatar 3.26, Sentinel 3.17
+(derive-damage-modifier.py on i1903d round 2 run 6 reproduces these in its table). DamageModifier 0 rows stay 1 (Normal/Heroic). Boot applied it (updates hash B9326757..., RELEASED), rows read back as above; no fights run (scope cut).
+Nalorakk: 13 swings, same-target gaps 2.0 s between cast-bound pauses (4 gaps at 1.9-2.1, none at 1.0 or 4.0): 2000 kept.
+Reference same-target ability-1 gap counts (every swing incl. zero-amount rows), `swing-intervals.txt`:
+Open question for Avatar / Sentinel: the script's 4.0 s uses only rows with unmitigatedAmount > 0; counting the zero-amount rows too (swings the tank avoided or fully absorbed),
+both swing every 2.0 s (Avatar 36 gaps at 2.0 vs 2 at 4.0; Sentinel 58 vs 1). Their damaging swings are 4 s apart only if the zero rows are avoided swings; if they are,
+BaseAttackTime 2000 with DamageModifier 6.52 / 6.34 (the previous values) is the interval. The Hoardmonger is 1.0 s either way (36 gaps at 1.0). Needs a retail swing-timer read (boss-mod / combat log SWING_MISSED) to settle.
+## Next
+- Settle Avatar / Sentinel interval (above) before relying on 4000. Run the staged Mythic party fight and one Normal Hoardmonger pull (swing 1.0 s, health unchanged) once wanted.
