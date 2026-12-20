@@ -1139,6 +1139,16 @@ private:
             /// When the gathered party began waiting for its healers to drink before the ready check (0: not waiting).
             uint32 KeyDrinkSinceMs = 0;
             std::set<ObjectGuid> KeyReady;   // bot-state: owner Run
+            /// The members that answered the ready check, ready or not.
+            std::set<ObjectGuid> KeyAnswered;   // bot-state: owner Run
+            /// The gathered party's preparation (`BotDungeonPrepRules::KeystonePrep`, the lowest member's stage), when it
+            /// began, when its current stage began, whether its bound ran out (the ready check then goes on), and how
+            /// often a ready check with a member not ready sent the party back to prepare.
+            uint8 KeyPrepStage = 0;
+            uint32 KeyPrepSinceMs = 0;
+            uint32 KeyPrepStageMs = 0;
+            bool KeyPrepGaveUp = false;
+            uint8 KeyRegathers = 0;
         };
         KeystoneState Keystone;
 
@@ -1990,6 +2000,9 @@ private:
     /// (CMSG_START_CHALLENGE_MODE). The party holds through the challenge mode's own countdown and goes on once its
     /// timer runs. True while the phase owns the member's tick. `Group.run.keystone` rows.
     bool UpdateKeystone(Player* bot, Run& run, uint32 now, bool movementOverridden);
+    /// Before the keystone goes in, the party is buffed before anyone uses a consumable: true while a Mythic run's
+    /// keystone start is undecided, or gathering with a member still lacking a party buff the group can give.
+    static bool KeystonePrepHoldsConsumables(Run const& run, Map const* map);
     /// Whether every other alive member of the run stands within
     /// `Bot.Dungeon.PartyGatherRadius` of `bot` - what the puller waits for
     /// before it opens on the next pack. \a outWorstName / \a outWorstDistance

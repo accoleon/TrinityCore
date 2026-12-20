@@ -20,8 +20,8 @@
 
 #include "Define.h"
 
-/// The between-pulls mana decisions of a dungeon run (BotDungeonMgr's healer hold and keystone start), on plain
-/// values so they are tested offline.
+/// The between-pulls mana decisions and the keystone start's readiness test of a dungeon run (BotDungeonMgr's healer
+/// hold and keystone start), on plain values so they are tested offline.
 namespace BotDungeonPrepRules
 {
     /// A healer below its ready line regains no mana in a hold: mana is its shortfall (health is the lower one only
@@ -36,6 +36,46 @@ namespace BotDungeonPrepRules
     constexpr bool KeystoneWaitsForDrink(bool drinking, float manaPct, float healthPct, bool ready, uint32 drinksCarried)
     {
         return manaPct < 100.0f && (drinking || (!ready && drinksCarried > 0 && manaPct <= healthPct));
+    }
+
+    /// What a party member still lacks before the keystone goes in, in the order a player party prepares: the party
+    /// buffs the group can give, then the buffs of the consumables it carries (a dish eaten to its Well Fed tick), then
+    /// full health and mana. The party moves to the ready check at `Ready` for every member.
+    enum class KeystonePrep : uint8 { Buffs = 0, Consumables = 1, Resources = 2, Ready = 3 };
+
+    /// Health and mana at or above this percent count as full.
+    constexpr float KEYSTONE_FULL_PCT = 99.0f;
+
+    /// A member's stage: \a buffsMissing party buffs it lacks that a member can cast, \a consumablesMissing carried
+    /// consumables whose buff it lacks, \a eating a dish's eating aura before its Well Fed tick, \a manaPct 100 for a
+    /// member without mana.
+    constexpr KeystonePrep KeystonePrepStage(uint32 buffsMissing, uint32 consumablesMissing, bool eating, float healthPct, float manaPct)
+    {
+        if (buffsMissing)
+            return KeystonePrep::Buffs;
+        if (consumablesMissing || eating)
+            return KeystonePrep::Consumables;
+        if (healthPct < KEYSTONE_FULL_PCT || manaPct < KEYSTONE_FULL_PCT)
+            return KeystonePrep::Resources;
+        return KeystonePrep::Ready;
+    }
+
+    constexpr char const* KeystonePrepName(KeystonePrep stage)
+    {
+        switch (stage)
+        {
+            case KeystonePrep::Buffs:       return "buffs";
+            case KeystonePrep::Consumables: return "consumables";
+            case KeystonePrep::Resources:   return "resources";
+            default:                        return "ready";
+        }
+    }
+
+    /// A member uses its consumables only once the whole party stands at \a partyStage `Consumables` or later: a dish
+    /// eaten before the buffs are out is stood up by the buff casts.
+    constexpr bool KeystoneConsumablesOpen(KeystonePrep partyStage)
+    {
+        return partyStage >= KeystonePrep::Consumables;
     }
 
     /// The drinks a member that drinks is stocked with at a run's start: none while it carries \a low or more,

@@ -17,6 +17,7 @@
 
 #include "tc_catch2.h"
 #include "BotDungeonPrepRules.h"
+#include <string>
 
 using namespace BotDungeonPrepRules;
 
@@ -50,4 +51,25 @@ TEST_CASE("BotDungeonPrepRules: a short stack of drinks is topped up once", "[bo
     REQUIRE(DrinksToSupply(3, 5, 20) == 17);
     REQUIRE(DrinksToSupply(5, 5, 20) == 0);
     REQUIRE(DrinksToSupply(40, 5, 20) == 0);
+}
+
+TEST_CASE("BotDungeonPrepRules: the keystone waits for buffs, then consumables, then full health and mana", "[bots][dungeonprep]")
+{
+    // A missing party buff comes first, whatever else is missing.
+    REQUIRE(KeystonePrepStage(1, 2, false, 50.0f, 40.0f) == KeystonePrep::Buffs);
+    // Buffed: a carried flask without its aura, or a dish being eaten before its Well Fed tick.
+    REQUIRE(KeystonePrepStage(0, 1, false, 100.0f, 100.0f) == KeystonePrep::Consumables);
+    REQUIRE(KeystonePrepStage(0, 0, true, 100.0f, 100.0f) == KeystonePrep::Consumables);
+    // Buffed and fed: health or mana short of full.
+    REQUIRE(KeystonePrepStage(0, 0, false, 80.0f, 100.0f) == KeystonePrep::Resources);
+    REQUIRE(KeystonePrepStage(0, 0, false, 100.0f, 60.0f) == KeystonePrep::Resources);
+    REQUIRE(KeystonePrepStage(0, 0, false, 99.5f, 100.0f) == KeystonePrep::Ready);
+    REQUIRE(std::string(KeystonePrepName(KeystonePrep::Consumables)) == "consumables");
+}
+
+TEST_CASE("BotDungeonPrepRules: consumables wait until the party is buffed", "[bots][dungeonprep]")
+{
+    REQUIRE_FALSE(KeystoneConsumablesOpen(KeystonePrep::Buffs));
+    REQUIRE(KeystoneConsumablesOpen(KeystonePrep::Consumables));
+    REQUIRE(KeystoneConsumablesOpen(KeystonePrep::Ready));
 }

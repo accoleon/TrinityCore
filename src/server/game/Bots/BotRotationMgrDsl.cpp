@@ -480,8 +480,10 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         idleState.IdleLine = line;
     };
 
+    // A dish eaten for its Well Fed buff holds the casts too, ready or not, until its periodic Become Well Fed has ticked.
     bool const sittingToRecover = !bot->IsInCombat() && !bot->IsStandState()
-        && (sBotQuestMgr->IsDrinking(bot) || sBotQuestMgr->IsEating(bot)) && !IsReadyForCombat(bot);
+        && (((sBotQuestMgr->IsDrinking(bot) || sBotQuestMgr->IsEating(bot)) && !IsReadyForCombat(bot))
+            || BotConsumables::EatingBeforeTick(bot));
 
     // Whether a hostile cast target sees the bot, by the core's own test (`Spell::CheckCast`: the line runs from the
     // target to the caster, M2 models ignored; a charge's line ignores none), read once per unit per walk.

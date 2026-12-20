@@ -1667,7 +1667,7 @@ public:
 
     // .bots stats <bot>: read-only. The character sheet the bot fights with: level, average equipped item level,
     // primary stats, attack and spell power, each secondary rating with its percent, the school damage percent
-    // multipliers, and every aura on the bot that raises a primary stat or damage done.
+    // multipliers, every aura on the bot that raises a primary stat or damage done, and every non-passive aura.
     static bool HandleBotsStatsCommand(ChatHandler* handler, std::string_view botName)
     {
         Player* bot = FindOnlineBotForDebug(handler, botName);
@@ -1696,6 +1696,18 @@ public:
                 handler->SendSysMessage(Trinity::StringFormat("  aura {} '{}' eff {} type {} misc {} amount {}",
                     aurEff->GetId(), aurEff->GetSpellInfo()->SpellName->Str[sWorld->GetDefaultDbcLocale()], uint32(aurEff->GetEffIndex()),
                     uint32(type), aurEff->GetMiscValue(), aurEff->GetAmount()));
+        // Every aura on the bot that is not a passive (raid buffs such as Skyfury's mastery, consumables, Well Fed).
+        {
+            std::string auras;
+            for (auto const& [auraId, application] : bot->GetAppliedAuras())
+            {
+                SpellInfo const* const info = application->GetBase()->GetSpellInfo();
+                if (info->IsPassive())
+                    continue;
+                auras += Trinity::StringFormat("{}{} '{}'", auras.empty() ? "" : ", ", auraId, info->SpellName->Str[sWorld->GetDefaultDbcLocale()]);
+            }
+            handler->SendSysMessage(Trinity::StringFormat("  auras: {}", auras));
+        }
         // One line per equipped item: its item level, quality, bonus lists and each template stat slot as
         // `type=value` after the item level stamina and combat rating multipliers Player::_ApplyItemBonuses applies.
         for (uint8 slot = EQUIPMENT_SLOT_START; slot < EQUIPMENT_SLOT_END; ++slot)

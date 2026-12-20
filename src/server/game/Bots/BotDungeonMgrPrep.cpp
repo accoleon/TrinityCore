@@ -24,6 +24,7 @@
 #include "MythicPlusPackets.h"
 #include "PartyPackets.h"
 #include "WorldSession.h"
+#include <array>
 
 namespace
 {
@@ -66,6 +67,76 @@ namespace
         KEYSTONE_DONE      = 5,     // the challenge mode's timer runs
         KEYSTONE_SKIPPED   = 6      // no keystone start in this run
     };
+    /// The longest the gathered party prepares at the Font (party buffs, consumables, health and mana) before the
+    /// ready check goes on without what is still missing.
+    constexpr uint32 BOT_DUNGEON_KEYSTONE_PREP_MS = 75000;
+    /// A ready check that ends with a member not ready sends the party back to prepare this many times at most.
+    constexpr uint8 BOT_DUNGEON_KEYSTONE_REGATHERS = 2;
+
+    /// The raid buffs (Power Word: Fortitude, Arcane Intellect, Battle Shout, Mark of the Wild, Skyfury; Blessing of
+    /// the Bronze lands a different aura on each class, so it is not read here): the spell a member casts and the aura
+    /// it leaves.
+    struct RaidBuff { uint32 Cast; uint32 Aura; char const* Name; };
+    constexpr RaidBuff RAID_BUFFS[] = { { 21562, 21562, "Power Word: Fortitude" }, { 1459, 1459, "Arcane Intellect" },
+        { 6673, 6673, "Battle Shout" }, { 1126, 1126, "Mark of the Wild" }, { 462854, 462854, "Skyfury" } };
+
+    /// The raid buffs a bot member of \a group alive on \a map can cast.
+    std::array<bool, std::size(RAID_BUFFS)> CastableRaidBuffs(Group const* group, Map const* map)
+    {
+        std::array<bool, std::size(RAID_BUFFS)> castable = { };
+        for (GroupReference const& reference : group->GetMembers())
+        {
+            Player* const member = reference.GetSource();
+            if (!member || !member->IsInWorld() || member->GetMap() != map || !member->IsAlive() || IsRealPlayer(member))
+                continue;
+            for (std::size_t i = 0; i < std::size(RAID_BUFFS); ++i)
+                if (member->HasSpell(RAID_BUFFS[i].Cast))
+                    castable[i] = true;
+        }
+        return castable;
+    }
+
+    /// The castable raid buffs \a member lacks, their names appended to \a names.
+    uint32 MissingRaidBuffs(std::array<bool, std::size(RAID_BUFFS)> const& castable, Player const* member, std::string& names)
+    {
+        uint32 missing = 0;
+        for (std::size_t i = 0; i < std::size(RAID_BUFFS); ++i)
+            if (castable[i] && !member->HasAura(RAID_BUFFS[i].Aura))
+            {
+                ++missing;
+                names += Trinity::StringFormat("{}{}", names.empty() ? "" : "/", RAID_BUFFS[i].Name);
+            }
+        return missing;
+    }
+
+    /// \a member's keystone preparation stage (`BotDungeonPrepRules::KeystonePrepStage`), what it lacks in \a detail.
+    BotDungeonPrepRules::KeystonePrep MemberKeystonePrep(std::array<bool, std::size(RAID_BUFFS)> const& castable, Player* member,
+        std::string& detail)
+    {
+        std::string buffs;
+        uint32 const buffsMissing = MissingRaidBuffs(castable, member, buffs);
+        std::string consumables;
+        uint32 const consumablesMissing = IsRealPlayer(member) ? 0 : BotConsumables::PrePullBuffsMissing(member, consumables);
+        bool const eating = BotConsumables::EatingBeforeTick(member);
+        float const mana = member->GetMaxPower(POWER_MANA) > 0 ? member->GetPowerPct(POWER_MANA) : 100.0f;
+        BotDungeonPrepRules::KeystonePrep const stage = BotDungeonPrepRules::KeystonePrepStage(buffsMissing, consumablesMissing,
+            eating, member->GetHealthPct(), mana);
+        switch (stage)
+        {
+            case BotDungeonPrepRules::KeystonePrep::Buffs:
+                detail = member->GetName() + " lacks " + buffs;
+                break;
+            case BotDungeonPrepRules::KeystonePrep::Consumables:
+                detail = member->GetName() + (eating ? std::string(" eating") : std::string()) + (consumables.empty() ? std::string() : " lacks " + consumables);
+                break;
+            case BotDungeonPrepRules::KeystonePrep::Resources:
+                detail = Trinity::StringFormat("{} {:.0f}% health {:.0f}% mana", member->GetName(), member->GetHealthPct(), mana);
+                break;
+            default:
+                break;
+        }
+        return stage;
+    }
     /// A countdown that never reaches its end (the puller is stuck between holds) is dropped after this long.
     constexpr uint32 BOT_DUNGEON_PREPULL_STALE_MS = 30000;
     /// The pre-pull spots of a boss the guide walks into: ranged and healers this far behind the melee edge, members of a
@@ -510,32 +581,18 @@ bool BotDungeonMgr::HealerReadyHolds(Player* bot, Run& run, uint32 now, bool mov
         waiting.clear();
     std::size_t const lowMana = waiting.size();
 
-    // The raid buffs (Power Word: Fortitude, Arcane Intellect, Battle Shout, Mark of the Wild, Skyfury; Blessing of
-    // the Bronze lands a different aura on each class, so it is not read here): a member lacking one that a bot in the group can cast holds the pull until it is recast, as after
-    // a wipe.
-    struct RaidBuff { uint32 Cast; uint32 Aura; };
-    static constexpr RaidBuff raidBuffs[] = { { 21562, 21562 }, { 1459, 1459 }, { 6673, 6673 }, { 1126, 1126 },
-        { 462854, 462854 } };
-    bool castable[std::size(raidBuffs)] = { };
-    std::vector<Player*> members;
+    // A member lacking a raid buff (RAID_BUFFS) that a bot in the group can cast holds the pull until it is recast, as
+    // after a wipe.
+    std::array<bool, std::size(RAID_BUFFS)> const castable = CastableRaidBuffs(group, bot->GetMap());
     for (GroupReference const& reference : group->GetMembers())
     {
         Player* const member = reference.GetSource();
         if (!member || !member->IsInWorld() || member->GetMapId() != run.MapId || !member->IsAlive())
             continue;
-        members.push_back(member);
-        for (std::size_t i = 0; i < std::size(raidBuffs); ++i)
-            if (!IsRealPlayer(member) && member->HasSpell(raidBuffs[i].Cast))
-                castable[i] = true;
+        std::string names;
+        if (MissingRaidBuffs(castable, member, names) && std::find(waiting.begin(), waiting.end(), member) == waiting.end())
+            waiting.push_back(member);
     }
-    for (Player* const member : members)
-        for (std::size_t i = 0; i < std::size(raidBuffs); ++i)
-            if (castable[i] && !member->HasAura(raidBuffs[i].Aura))
-            {
-                if (std::find(waiting.begin(), waiting.end(), member) == waiting.end())
-                    waiting.push_back(member);
-                break;
-            }
 
     auto const describe = [&waiting]()
     {
@@ -981,6 +1038,16 @@ bool BotDungeonMgr::EntryQuestHolds(Player* bot, Run& run, uint32 now, bool move
     return false;
 }
 
+bool BotDungeonMgr::KeystonePrepHoldsConsumables(Run const& run, Map const* map)
+{
+    if (!map || map->GetId() != run.MapId || map->GetDifficultyID() != DIFFICULTY_MYTHIC || run.Pulls || run.Wipe || run.Ending)
+        return false;
+    if (run.Keystone.KeyPhase == KEYSTONE_NONE)
+        return true;
+    return run.Keystone.KeyPhase == KEYSTONE_GATHER && !run.Keystone.KeyPrepGaveUp
+        && !BotDungeonPrepRules::KeystoneConsumablesOpen(BotDungeonPrepRules::KeystonePrep(run.Keystone.KeyPrepStage));
+}
+
 bool BotDungeonMgr::UpdateKeystone(Player* bot, Run& run, uint32 now, bool movementOverridden)
 {
     if (run.Keystone.KeyPhase == KEYSTONE_DONE || run.Keystone.KeyPhase == KEYSTONE_SKIPPED || run.Entry || run.Ending)
@@ -1082,7 +1149,12 @@ bool BotDungeonMgr::UpdateKeystone(Player* bot, Run& run, uint32 now, bool movem
         run.Keystone.KeyLevel = holderLevel;
         run.Keystone.KeyPhaseMs = now ? now : 1;
         run.Keystone.KeyReady.clear();
+        run.Keystone.KeyAnswered.clear();
         run.Keystone.KeyDrinkSinceMs = 0;
+        run.Keystone.KeyPrepStage = uint8(BotDungeonPrepRules::KeystonePrep::Buffs);
+        run.Keystone.KeyPrepSinceMs = 0;
+        run.Keystone.KeyPrepStageMs = 0;
+        run.Keystone.KeyPrepGaveUp = false;
         RunRow("run", "keystone", bot, run.Group, run.InstanceId).Str("result", "holder").Str("holder", holder->GetName())
             .UInt("challenge_mode", holderChallengeMode).UInt("level", holderLevel).UInt("font", font->GetEntry())
             .Str("font_guid", font->GetGUID().ToString()).Real("font_yd", bot->GetExactDist2d(font)).Str("keys", keys).Emit();
@@ -1094,8 +1166,11 @@ bool BotDungeonMgr::UpdateKeystone(Player* bot, Run& run, uint32 now, bool movem
     }
 
     static char const* const PhaseNames[] = { "none", "gather", "ready_check", "countdown", "inserted", "done", "skipped" };
-    if (getMSTimeDiff(run.Keystone.KeyPhaseMs, now) >= BOT_DUNGEON_KEYSTONE_PHASE_MS)
-        return skip("timeout", Trinity::StringFormat("phase {} took {} s", PhaseNames[run.Keystone.KeyPhase], BOT_DUNGEON_KEYSTONE_PHASE_MS / IN_MILLISECONDS));
+    // The gathered party's preparation has its own bound on top of the phase's.
+    uint32 const phaseBoundMs = BOT_DUNGEON_KEYSTONE_PHASE_MS
+        + (run.Keystone.KeyPhase == KEYSTONE_GATHER && run.Keystone.KeyPrepSinceMs ? BOT_DUNGEON_KEYSTONE_PREP_MS : 0);
+    if (getMSTimeDiff(run.Keystone.KeyPhaseMs, now) >= phaseBoundMs)
+        return skip("timeout", Trinity::StringFormat("phase {} took {} s", PhaseNames[run.Keystone.KeyPhase], phaseBoundMs / IN_MILLISECONDS));
 
     Player* const holder = ObjectAccessor::GetPlayer(*bot, run.Keystone.KeyHolder);
     GameObject* const font = map->GetGameObject(run.Keystone.KeyFont);
@@ -1104,14 +1179,37 @@ bool BotDungeonMgr::UpdateKeystone(Player* bot, Run& run, uint32 now, bool movem
 
     ObjectGuid const guid = bot->GetGUID();
 
-    // Each member answers the leader's ready check from its own session.
-    if (run.Keystone.KeyPhase == KEYSTONE_READY && group->IsReadyCheckStarted() && !run.Keystone.KeyReady.count(guid) && bot->IsAlive() && !bot->IsInCombat())
+    // Each member answers the leader's ready check from its own session: ready when it has every party buff the group
+    // can give, its carried consumables' buffs and full health and mana (or the preparation's bound ran out).
+    if (run.Keystone.KeyPhase == KEYSTONE_READY && group->IsReadyCheckStarted() && !run.Keystone.KeyReady.count(guid)
+        && !run.Keystone.KeyAnswered.count(guid) && bot->IsAlive() && !bot->IsInCombat())
     {
+        std::string lacking;
+        bool const ready = MemberKeystonePrep(CastableRaidBuffs(group, map), bot, lacking) == BotDungeonPrepRules::KeystonePrep::Ready
+            || run.Keystone.KeyPrepGaveUp;
         WorldPackets::Party::ReadyCheckResponseClient response((WorldPacket(CMSG_READY_CHECK_RESPONSE)));
-        response.IsReady = true;
+        response.IsReady = ready;
         bot->GetSession()->HandleReadyCheckResponseOpcode(response);
-        run.Keystone.KeyReady.insert(guid);
-        RunRow("run", "keystone", bot, run.Group, run.InstanceId).Str("result", "ready").Real("font_yd", bot->GetExactDist2d(font)).Emit();
+        run.Keystone.KeyAnswered.insert(guid);
+        if (ready)
+            run.Keystone.KeyReady.insert(guid);
+        RunRow("run", "keystone", bot, run.Group, run.InstanceId).Str("result", ready ? "ready" : "not_ready").Str("lacking", lacking)
+            .Real("font_yd", bot->GetExactDist2d(font)).Emit();
+    }
+
+    // A gathered member short of health or mana tops it up from its bags once the party is buffed and fed.
+    if (run.Keystone.KeyPhase == KEYSTONE_GATHER && run.Keystone.KeyPrepSinceMs && !run.Keystone.KeyPrepGaveUp
+        && run.Keystone.KeyPrepStage >= uint8(BotDungeonPrepRules::KeystonePrep::Resources) && !IsRealPlayer(bot)
+        && bot->IsAlive() && !bot->IsInCombat() && bot->IsStandState() && !bot->IsNonMeleeSpellCast(false))
+    {
+        uint32 itemEntry = 0;
+        uint32 spellId = 0;
+        if (bot->GetMaxPower(POWER_MANA) > 0 && bot->GetPowerPct(POWER_MANA) < BotDungeonPrepRules::KEYSTONE_FULL_PCT
+            && !sBotQuestMgr->IsDrinking(bot) && BotConsumables::Count(bot, BotConsumables::Category::Drink))
+            BotConsumables::Use(bot, BotConsumables::Category::Drink, false, itemEntry, spellId);
+        else if (bot->GetHealthPct() < BotDungeonPrepRules::KEYSTONE_FULL_PCT && !sBotQuestMgr->IsEating(bot)
+            && BotConsumables::Count(bot, BotConsumables::Category::Food))
+            BotConsumables::Use(bot, BotConsumables::Category::Food, false, itemEntry, spellId);
     }
 
     // The group leader drives the phase (the puller when the leader is not on the map).
@@ -1136,6 +1234,67 @@ bool BotDungeonMgr::UpdateKeystone(Player* bot, Run& run, uint32 now, bool movem
             }
             if (waiting.empty() && !holder->GetGameObjectIfCanInteractWith(font->GetGUID(), GAMEOBJECT_TYPE_KEYSTONE_RECEPTACLE))
                 waiting = Trinity::StringFormat("{} cannot use the Font yet ({:.1f} yd)", holder->GetName(), holder->GetExactDist2d(font));
+
+            // A player party is ready before the keystone goes in: the party buffs first, then each member's carried
+            // consumables (a dish eaten to its Well Fed tick; `KeystonePrepHoldsConsumables` holds them until the buffs
+            // are out), then full health and mana. The party's stage is its lowest member's; each change is a row.
+            if (waiting.empty() && !run.Keystone.KeyPrepGaveUp)
+            {
+                using BotDungeonPrepRules::KeystonePrep;
+                if (!run.Keystone.KeyPrepSinceMs)
+                {
+                    run.Keystone.KeyPrepSinceMs = now ? now : 1;
+                    run.Keystone.KeyPrepStageMs = run.Keystone.KeyPrepSinceMs;
+                    run.Keystone.KeyPrepStage = uint8(KeystonePrep::Buffs);
+                    RunRow("run", "keystone", bot, run.Group, run.InstanceId).Str("result", "prep").Str("stage", "buffs")
+                        .Real("seconds", getMSTimeDiff(run.Keystone.KeyPhaseMs, now) / 1000.0).Emit();
+                }
+                std::array<bool, std::size(RAID_BUFFS)> const castable = CastableRaidBuffs(group, map);
+                KeystonePrep party = KeystonePrep::Ready;
+                std::string lacking;
+                for (GroupReference const& reference : group->GetMembers())
+                {
+                    Player* const member = reference.GetSource();
+                    if (!member || !member->IsInWorld() || member->GetMap() != map || !member->IsAlive())
+                        continue;
+                    std::string detail;
+                    KeystonePrep const stage = MemberKeystonePrep(castable, member, detail);
+                    if (stage == KeystonePrep::Ready)
+                        continue;
+                    if (stage < party)
+                    {
+                        party = stage;
+                        lacking.clear();
+                    }
+                    if (stage == party)
+                        lacking += (lacking.empty() ? "" : "; ") + detail;
+                }
+                if (uint8(party) != run.Keystone.KeyPrepStage)
+                {
+                    RunRow("run", "keystone", bot, run.Group, run.InstanceId).Str("result", "prep")
+                        .Str("stage", BotDungeonPrepRules::KeystonePrepName(party))
+                        .Str("from", BotDungeonPrepRules::KeystonePrepName(KeystonePrep(run.Keystone.KeyPrepStage)))
+                        .Real("stage_seconds", getMSTimeDiff(run.Keystone.KeyPrepStageMs, now) / 1000.0)
+                        .Real("seconds", getMSTimeDiff(run.Keystone.KeyPrepSinceMs, now) / 1000.0).Str("lacking", lacking).Emit();
+                    TC_LOG_INFO("bots", "Bot '{}' keystone: party preparation {} -> {} after {:.1f} s{}", bot->GetName(),
+                        BotDungeonPrepRules::KeystonePrepName(KeystonePrep(run.Keystone.KeyPrepStage)), BotDungeonPrepRules::KeystonePrepName(party),
+                        getMSTimeDiff(run.Keystone.KeyPrepSinceMs, now) / 1000.0, lacking.empty() ? std::string() : " (" + lacking + ")");
+                    run.Keystone.KeyPrepStage = uint8(party);
+                    run.Keystone.KeyPrepStageMs = now ? now : 1;
+                }
+                if (party != KeystonePrep::Ready)
+                {
+                    if (getMSTimeDiff(run.Keystone.KeyPrepSinceMs, now) >= BOT_DUNGEON_KEYSTONE_PREP_MS)
+                    {
+                        run.Keystone.KeyPrepGaveUp = true;
+                        RunRow("run", "keystone", bot, run.Group, run.InstanceId).Str("result", "prep_gave_up")
+                            .Str("stage", BotDungeonPrepRules::KeystonePrepName(party)).Str("lacking", lacking)
+                            .UInt("seconds", BOT_DUNGEON_KEYSTONE_PREP_MS / IN_MILLISECONDS).Emit();
+                    }
+                    else
+                        waiting = Trinity::StringFormat("{}: {}", BotDungeonPrepRules::KeystonePrepName(party), lacking);
+                }
+            }
 
             // A player party fills its healer's mana before the timer starts: a healer that is drinking, or that is
             // below its ready line with a drink to drink, is waited for (bounded) once the party stands at the Font.
@@ -1223,7 +1382,20 @@ bool BotDungeonMgr::UpdateKeystone(Player* bot, Run& run, uint32 now, bool movem
                     notReady += (notReady.empty() ? "" : ", ") + member->GetName();
             }
             if (!notReady.empty())
-                return skip("not_ready", "the ready check ended without: " + notReady);
+            {
+                if (run.Keystone.KeyRegathers >= BOT_DUNGEON_KEYSTONE_REGATHERS)
+                    return skip("not_ready", "the ready check ended without: " + notReady);
+                // A member answered not ready: the party prepares again, as players do after a failed ready check.
+                ++run.Keystone.KeyRegathers;
+                run.Keystone.KeyPhase = KEYSTONE_GATHER;
+                run.Keystone.KeyPhaseMs = now ? now : 1;
+                run.Keystone.KeyReady.clear();
+                run.Keystone.KeyAnswered.clear();
+                run.Keystone.KeyPrepSinceMs = 0;
+                RunRow("run", "keystone", bot, run.Group, run.InstanceId).Str("result", "regather").Str("not_ready", notReady)
+                    .UInt("regathers", run.Keystone.KeyRegathers).Emit();
+                return false;
+            }
 
             run.Keystone.KeyPhase = KEYSTONE_COUNTDOWN;
             run.Keystone.KeyPhaseMs = now ? now : 1;
@@ -1261,6 +1433,25 @@ bool BotDungeonMgr::UpdateKeystone(Player* bot, Run& run, uint32 now, bool movem
             .Str("keystone", keystone->GetGUID().ToString()).Str("font_guid", font->GetGUID().ToString()).Real("font_yd", bot->GetExactDist2d(font)).Emit();
         TC_LOG_INFO("bots", "Bot '{}' keystone: inserts keystone {} (bag {} slot {}) into Font of Power {}", bot->GetName(),
             keystone->GetGUID().ToString(), uint32(insert.Bag), insert.Slot, font->GetGUID().ToString());
+        // Each member's auras as the keystone goes in, with its health and mana: what the party starts the timer with.
+        for (GroupReference const& reference : group->GetMembers())
+        {
+            Player const* const member = reference.GetSource();
+            if (!member || !member->IsInWorld() || member->GetMap() != map)
+                continue;
+            std::string auras;
+            for (auto const& [auraId, application] : member->GetAppliedAuras())
+            {
+                SpellInfo const* const info = application->GetBase()->GetSpellInfo();
+                if (info->IsPassive())
+                    continue;
+                auras += Trinity::StringFormat("{}{} {}", auras.empty() ? "" : "; ", auraId, info->SpellName->Str[DEFAULT_LOCALE]);
+            }
+            RunRow("run", "keystone", bot, run.Group, run.InstanceId).Str("result", "member_at_insert").Str("member", member->GetName())
+                .Real("health_pct", member->GetHealthPct()).Real("mana_pct", member->GetMaxPower(POWER_MANA) > 0 ? member->GetPowerPct(POWER_MANA) : 100.0f)
+                .Str("auras", auras).Emit();
+            TC_LOG_INFO("bots", "Bot '{}' keystone: at the insert {:.0f}% health, auras: {}", member->GetName(), member->GetHealthPct(), auras);
+        }
         bot->GetSession()->HandleStartChallengeMode(insert);
         if (!map->GetChallengeModeRun())
             return skip("refused", "the Font of Power refused the keystone (the server.mythicplus line gives the reason)");

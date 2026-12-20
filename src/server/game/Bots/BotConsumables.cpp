@@ -444,6 +444,32 @@ bool UsePrePullConsumables(Player* bot)
     return false;
 }
 
+uint32 PrePullBuffsMissing(Player* bot, std::string& names)
+{
+    if (!bot)
+        return 0;
+    uint32 missing = 0;
+    for (Category category : { Category::AugmentRune, Category::WellFed, Category::Flask })
+    {
+        bool buffed = false;
+        if (!Carries(bot, category, buffed) || buffed)
+            continue;
+        ++missing;
+        names += Trinity::StringFormat("{}{}", names.empty() ? "" : "/", Name(category));
+    }
+    return missing;
+}
+
+bool EatingBeforeTick(Player const* bot)
+{
+    if (!bot || bot->IsStandState())
+        return false;
+    for (AuraEffect const* effect : bot->GetAuraEffectsByType(SPELL_AURA_PERIODIC_TRIGGER_SPELL))
+        if (effect->GetSpellInfo()->HasAuraInterruptFlag(SpellAuraInterruptFlags::Standing) && effect->GetTickNumber() == 0)
+            return true;
+    return false;
+}
+
 uint32 SupplyDrinks(Player* bot, uint32 low, uint32 stack)
 {
     if (!bot || !bot->IsInWorld() || bot->GetMaxPower(POWER_MANA) <= 0)

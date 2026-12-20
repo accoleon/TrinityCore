@@ -19,6 +19,7 @@
 #define TRINITYCORE_BOT_CONSUMABLES_H
 
 #include "Define.h"
+#include <string>
 #include <string_view>
 
 class Item;
@@ -70,6 +71,14 @@ namespace BotConsumables
     /// flask whose buff the bot lacks (a rune by its own aura, a dish by any Well Fed aura, one whose first effect names Become Well Fed 1219179). Returns true
     /// when one was used.
     bool UsePrePullConsumables(Player* bot);
+
+    /// The carried augment rune, Well Fed dish and flask whose buff \a bot lacks (the test `UsePrePullConsumables`
+    /// uses), their category names appended to \a names. A dish being eaten counts as missing until its Well Fed lands.
+    uint32 PrePullBuffsMissing(Player* bot, std::string& names);
+
+    /// \a bot sits with a food aura (one standing up ends) whose periodic trigger, such as a dish's Become Well Fed
+    /// 1219179 after 10 s seated, has not ticked yet: a cast that stands it up loses the buff the seat is for.
+    bool EatingBeforeTick(Player const* bot);
 
     /// A dungeon party member that drinks for mana and carries fewer than \a low usable drinks is stocked up to
     /// \a stack of the strongest vendor-sold drink it can use (a plain vendor item, no extended cost or condition),
