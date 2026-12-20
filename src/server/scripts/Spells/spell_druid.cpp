@@ -487,18 +487,43 @@ class spell_dru_bristling_fur : public AuraScript
 // 768 - CatForm - SPELL_DRUID_CAT_FORM
 class spell_dru_cat_form : public AuraScript
 {
+    static constexpr uint32 LycarasTeachingsTalent = 378988;
+    static constexpr uint32 LycarasInspirationTalent = 1232897;
+    static constexpr uint32 LycarasCat = 378990;
+
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_DRUID_PROWL });
+        return ValidateSpellInfo({ SPELL_DRUID_PROWL }) && ValidateSpellEffect({ { LycarasCat, EFFECT_1 } });
+    }
+
+    // Lycara's Teachings 378988 (effect 0 percent critical strike) and Lycara's Inspiration 1232897 (378990's effect 1 percent
+    // Stamina) while in the form, through 378990
+    void HandleAfterApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        Unit* target = GetTarget();
+        AuraEffect const* teachings = target->GetAuraEffect(LycarasTeachingsTalent, EFFECT_0);
+        bool const inspiration = target->HasAura(LycarasInspirationTalent);
+        if (!teachings && !inspiration)
+            return;
+
+        SpellInfo const* catBuff = sSpellMgr->AssertSpellInfo(LycarasCat, DIFFICULTY_NONE);
+        target->CastSpell(target, LycarasCat, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .SpellValueOverrides = {
+                { SPELLVALUE_BASE_POINT0, teachings ? teachings->GetAmount() : SpellEffectValue(0) },
+                { SPELLVALUE_BASE_POINT1, inspiration ? SpellEffectValue(catBuff->GetEffect(EFFECT_1).CalcValue(target)) : SpellEffectValue(0) } }
+        });
     }
 
     void HandleAfterRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
     {
         GetTarget()->RemoveOwnedAura(SPELL_DRUID_PROWL);
+        GetTarget()->RemoveAurasDueToSpell(LycarasCat);
     }
 
     void Register() override
     {
+        AfterEffectApply += AuraEffectApplyFn(spell_dru_cat_form::HandleAfterApply, EFFECT_0, SPELL_AURA_MOD_SHAPESHIFT, AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
         AfterEffectRemove += AuraEffectRemoveFn(spell_dru_cat_form::HandleAfterRemove, EFFECT_0, SPELL_AURA_MOD_SHAPESHIFT, AURA_EFFECT_HANDLE_REAL);
     }
 };
@@ -1824,12 +1849,22 @@ class spell_dru_tigers_fury_bleed_snapshot : public AuraScript
         _snapshotPct = TigersFuryPeriodicPct(GetCaster());
     }
 
-    void CalcTick(AuraEffect const* /*aurEff*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    void CalcTick(AuraEffect const* /*aurEff*/, Unit* victim, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
     {
-        float const nowPct = TigersFuryPeriodicPct(GetCaster());
+        Unit* caster = GetCaster();
+        float const nowPct = TigersFuryPeriodicPct(caster);
         if (nowPct != _snapshotPct)
             pctMod *= (100.0f + _snapshotPct) / (100.0f + nowPct);
+
+        // Exacerbating Wounds 1271839: an enemy with the druid's Dreadful Wound 441812 takes effect 1 percent (the cat value) more
+        // from the druid's bleeds
+        if (caster && victim)
+            if (AuraEffect const* exacerbating = caster->GetAuraEffect(ExacerbatingWounds, EFFECT_1))
+                if (victim->HasAura(SPELL_DRUID_DREADFUL_WOUND, caster->GetGUID()))
+                    AddPct(pctMod, exacerbating->GetAmount());
     }
+
+    static constexpr uint32 ExacerbatingWounds = 1271839;
 
     void Register() override
     {
@@ -2279,6 +2314,93 @@ class spell_dru_tear : public AuraScript
     }
 };
 
+// 1822 - Rake
+// Double-Clawed Rake 391700: Rake's bleed 155722 also goes on effect 0 more enemies within 8 yd of the target, those without it first
+class spell_dru_double_clawed_rake : public SpellScript
+{
+    void HandleAfterHit() const
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        AuraEffect const* talent = caster->GetAuraEffect(DoubleClawedRake, EFFECT_0);
+        if (!target || target != GetExplTargetUnit() || !talent || GetSpell()->IsTriggered())
+            return;
+
+        std::list<Unit*> enemies = FeralTalents::EnemiesAround(caster, target, 8.0f);
+        enemies.remove(target);
+        std::vector<Unit*> others(enemies.begin(), enemies.end());
+        std::ranges::stable_partition(others, [caster](Unit* enemy) { return !enemy->HasAura(RakeBleed, caster->GetGUID()); });
+        int32 const extra = std::min<int32>(int32(talent->GetAmount()), int32(others.size()));
+        for (int32 i = 0; i < extra; ++i)
+            caster->CastSpell(others[i], RakeBleed, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell()
+            });
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_dru_double_clawed_rake::HandleAfterHit);
+    }
+
+    static constexpr uint32 DoubleClawedRake = 391700;
+    static constexpr uint32 RakeBleed = 155722;
+};
+
+// 1126 - Mark of the Wild
+// Gift of the Wild 1262034: effect 0 percent more Versatility on the druid itself
+class spell_dru_mark_of_the_wild_gift : public AuraScript
+{
+    void CalculateAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/) const
+    {
+        Unit* caster = GetCaster();
+        if (!caster || caster != GetUnitOwner())
+            return;
+
+        if (AuraEffect const* gift = caster->GetAuraEffect(GiftOfTheWild, EFFECT_0))
+            AddPct(amount, gift->GetAmount());
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_dru_mark_of_the_wild_gift::CalculateAmount, EFFECT_0, SPELL_AURA_MOD_VERSATILITY);
+    }
+
+    static constexpr uint32 GiftOfTheWild = 1262034;
+};
+
+// 396425 - Well-Honed Instincts (Well-Honed Instincts 377847's effect 1 casts it below its health percent)
+// casts Frenzied Regeneration 22842, at most once per 377847's effect 0 seconds
+class spell_dru_well_honed_instincts : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ FrenziedRegeneration }) && ValidateSpellEffect({ { WellHonedInstincts, EFFECT_0 } });
+    }
+
+    void HandleDummy(SpellEffIndex /*effIndex*/) const
+    {
+        Unit* caster = GetCaster();
+        AuraEffect const* talent = caster->GetAuraEffect(WellHonedInstincts, EFFECT_0);
+        if (!talent || caster->GetSpellHistory()->HasCooldown(GetSpellInfo()->Id))
+            return;
+
+        caster->GetSpellHistory()->AddCooldown(GetSpellInfo()->Id, 0, Seconds(talent->GetAmountAsInt()));
+        caster->CastSpell(caster, FrenziedRegeneration, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_dru_well_honed_instincts::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+
+    static constexpr uint32 WellHonedInstincts = 377847;
+    static constexpr uint32 FrenziedRegeneration = 22842;
+};
+
 // 1243807 - Frantic Frenzy
 // the druid flickers effect 0 times, 200 ms apart, to the enemies in front of it (the cast target when the cone holds none),
 // clawing each with Frantic Frenzy 1244079 (a hit and a bleed on every enemy within 8 yd of it) and gaining 1278969's combo point
@@ -2396,11 +2518,21 @@ class spell_dru_ferocious_bite : public SpellScript
             SetEffectValue(maxExtraConsumedPower);
         }
 
-        _damageMultiplier = std::min<SpellEffectValue>(caster->GetPower(POWER_ENERGY), maxExtraConsumedPower) / maxExtraConsumedPower;
+        // Apex Predator's Craving 391882: the free bite deals the maximum damage
+        if (_apex)
+            _damageMultiplier = 1.0f;
+        else
+            _damageMultiplier = std::min<SpellEffectValue>(caster->GetPower(POWER_ENERGY), maxExtraConsumedPower) / maxExtraConsumedPower;
+    }
+
+    void HandleBeforeCast()
+    {
+        _apex = GetCaster()->HasAura(FeralTalents::ApexPredatorsCravingBuff);
     }
 
     void Register() override
     {
+        BeforeCast += SpellCastFn(spell_dru_ferocious_bite::HandleBeforeCast);
         OnEffectLaunchTarget += SpellEffectFn(spell_dru_ferocious_bite::HandleLaunchTarget, EFFECT_1, SPELL_EFFECT_POWER_BURN);
         OnEffectHitTarget += SpellEffectFn(spell_dru_ferocious_bite::HandleHitTargetBurn, EFFECT_1, SPELL_EFFECT_POWER_BURN);
         OnEffectHitTarget += SpellEffectFn(spell_dru_ferocious_bite::HandleHitTargetDmg, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
@@ -2408,6 +2540,7 @@ class spell_dru_ferocious_bite : public SpellScript
 
 private:
     float _damageMultiplier = 0.0f;
+    bool _apex = false;
 };
 
 // 274837 - Feral Frenzy
@@ -6737,6 +6870,9 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_tigers_tenacity_finisher);
     RegisterSpellScript(spell_dru_rip_and_tear);
     RegisterSpellScript(spell_dru_tear);
+    RegisterSpellScript(spell_dru_double_clawed_rake);
+    RegisterSpellScript(spell_dru_mark_of_the_wild_gift);
+    RegisterSpellScript(spell_dru_well_honed_instincts);
     RegisterSpellScript(spell_dru_frantic_frenzy);
     RegisterSpellScript(spell_dru_tooltip_bleed_copy);
     RegisterSpellAndAuraScriptPair(spell_dru_feral_frenzy, spell_dru_feral_frenzy_aura);
