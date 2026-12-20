@@ -3197,8 +3197,8 @@ class spell_warr_slayers_dominance : public AuraScript
         return ValidateSpellInfo({ SPELL_WARRIOR_SLAYERS_STRIKE }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
     }
 
-    // The target of a Slayer's Strike rolled on \a target: it when it stands in melee reach, else the warrior's victim in
-    // melee reach (a Cleave target past melee reach), else none.
+    // The target of a Slayer's Strike rolled on \a target: it when it stands in melee reach, else (a Cleave target past
+    // melee reach) the warrior's victim in melee reach, else the nearest enemy attacking the warrior in melee reach, else none.
     static Unit* StrikeTarget(Unit* actor, Unit* target)
     {
         if (target && actor->IsWithinMeleeRange(target))
@@ -3206,7 +3206,12 @@ class spell_warr_slayers_dominance : public AuraScript
         Unit* const victim = actor->GetVictim();
         if (victim && victim != target && victim->IsAlive() && actor->IsValidAttackTarget(victim) && actor->IsWithinMeleeRange(victim))
             return victim;
-        return nullptr;
+        Unit* nearest = nullptr;
+        for (Unit* const attacker : actor->getAttackers())
+            if (attacker != target && attacker->IsAlive() && actor->IsValidAttackTarget(attacker) && actor->IsWithinMeleeRange(attacker)
+                && (!nearest || actor->GetExactDistSq(attacker) < actor->GetExactDistSq(nearest)))
+                nearest = attacker;
+        return nearest;
     }
 
     // Checked for the whole aura: effect 1 is a dummy, and its proc alone would start the proc cooldown.
@@ -3222,13 +3227,12 @@ class spell_warr_slayers_dominance : public AuraScript
             return false;
         // Slayer's Strike is a melee-range strike (RangeIndex 2) the core refuses past melee reach. A victim the ability reached
         // from range does not roll. A Cleave target past melee reach (Cleave's cone reaches 8 yd) still rolls, as every Cleave
-        // target does in SimulationCraft's cleave_t, and its strike goes to the warrior's victim when that one stands in melee
-        // reach (`StrikeTarget`); with no such target it does not roll, or its success would start the proc cooldown with a
-        // strike that cannot land.
+        // target does in SimulationCraft's cleave_t, and its strike goes to an enemy in melee reach (`StrikeTarget`); with
+        // no such enemy it does not roll, or its success would start the proc cooldown with a strike that cannot land.
         if (!StrikeTarget(actor, target))
         {
             if (cleave)
-                TC_LOG_DEBUG("spells.warrior", "Slayer's Dominance 444767: {} Cleave on {} out of melee reach ({:.1f} yd, reach {:.1f}), no victim in reach",
+                TC_LOG_DEBUG("spells.warrior", "Slayer's Dominance 444767: {} Cleave on {} out of melee reach ({:.1f} yd, reach {:.1f}), no enemy in reach",
                     actor->GetName(), target->GetName(), actor->GetExactDist(target), actor->GetMeleeRange(target));
             return false;
         }

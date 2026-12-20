@@ -49,8 +49,9 @@ namespace
     constexpr float TargetPlanSearchYards = 150.0f;
     // A member this close to a caster's body stands next to it (a melee kick's reach with a step).
     constexpr float GuardNextToYards = 8.0f;
-    /// At a chained gather's stand the pack stacks on this spot: a guard caster farther from it than this (beyond its body)
-    /// is outside the stacked pack, and the melee dealers stay on the pack's cleave targets instead of walking to it.
+    /// At a chained gather with a guide stand the pack stacks on one spot (the members' wait point, then the tank): a guard
+    /// caster farther from it than this (beyond its body) is outside the stacked pack, and the melee dealers stay on the
+    /// pack's cleave targets instead of walking to it.
     constexpr float StandPackYards = 10.0f;
     /// A dealer's rate counts only after this much of its fight (its first casts are no rate yet).
     constexpr uint32 FightRateMinMs = 3000;
@@ -625,16 +626,16 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
         {
             BotTargetPlan::Lane const guardLane = controller.TargetLane();
             BotInstanceController::Run const* const guardRun = controller.FindRun(groupGuid);
-            // At a guide stand (`stand chain`) the gather draws the pack onto one spot: a `party` stand's spot while it is
-            // gathered and fought, the tank for a `tank` stand once it is fought. The guard lane keeps a melee dealer only on
-            // a caster inside that pack; one away from it is drawn in by the gather or left to a ranged kick.
+            // At a guide stand (`stand chain`) the gather draws the pack onto the tank: while the tank gathers, the members
+            // wait at the chain's wait point, and once the gathered pack is fought it stacks on the tank. The guard lane keeps
+            // a melee dealer only on a caster inside that spot's pack; one away from it is drawn in by the gather or left to a
+            // ranged kick, and the melee stay on the stacked pack's cleave targets.
             std::optional<Position> standPack;
-            if (guardRun && guardRun->MapId == map->GetId())
+            if (guardRun && guardRun->MapId == map->GetId() && guardRun->Chain.StandKind != BotDungeonMgr::ChainStandKind::None)
             {
-                if (guardRun->Chain.StandKind == BotDungeonMgr::ChainStandKind::Party
-                    && (guardRun->Chain.ChainGathering || guardRun->Chain.ChainFighting))
-                    standPack = guardRun->Chain.StandPos;
-                else if (guardRun->Chain.StandKind == BotDungeonMgr::ChainStandKind::Tank && guardRun->Chain.ChainFighting)
+                if (guardRun->Chain.ChainGathering)
+                    standPack = guardRun->Chain.ChainWait;
+                else if (guardRun->Chain.ChainFighting)
                     for (Player* const member : members)
                         if (member->IsAlive() && sBotLfgMgr->IsPartyTank(member))
                             standPack = member->GetPosition();
