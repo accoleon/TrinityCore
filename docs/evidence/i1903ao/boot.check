@@ -31,10 +31,10 @@ log "Spell [0-9]+ .*of script `spell_rog_" == 0
 db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_19_13_world_rogue_trickster_scripts.sql' AND hash=UPPER('c659719cbc58cf2b1907e7e8d2cbd12b070e78da')" == 1
 db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id IN (57841,57842) AND ScriptName='spell_rog_killing_spree_strike'" == 2
 db world "SELECT COUNT(*) FROM spell_script_names WHERE (spell_id=13877 AND ScriptName IN ('spell_rog_blade_flurry','spell_rog_blade_flurry_cast')) OR (spell_id=76806 AND ScriptName='spell_rog_mastery_main_gauche')" == 3
-db world "SELECT state='RELEASED' FROM updates WHERE name='2026_12_19_17_world_monk_counterstrike_procs.sql'" == 1
+db world "SELECT state='RELEASED' FROM updates WHERE name='2026_12_20_01_world_monk_counterstrike_procs.sql'" == 1
 db world "SELECT COUNT(*) FROM spell_proc WHERE (SpellId=383785 AND HitMask=0x14) OR (SpellId=383800 AND SpellFamilyName=53 AND SpellFamilyMask0=0x400 AND ProcFlags=0x10)" == 2
 log "spell_proc.*(383785|383800)" == 0
-db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_19_18_world_monk_purified_spirit_single_target.sql'" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_20_02_world_monk_purified_spirit_single_target.sql'" == 1
 db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=450820 AND ScriptName='spell_monk_residual_single_target'" == 1
 log "spell_monk_residual_single_target" == 0
 log "Spell 450820 .*won't have effect|spell_monk_residual_single_target.*not.*(found|exist)" == 0
@@ -45,13 +45,13 @@ log "264_restoration|rotation.*264.*(refus|error|fail)" == 0
 log "(did not pass Validate|did not match dbc|does not have|won.t be executed).*`(spell|at)_(warr|rog|monk)_" == 0
 log "Spell [0-9]+ .*of script `(spell|at)_(warr|rog|monk)_" == 0
 log "ValidateSpell(Info|Effect): Spell (113746|383800|322729|107270|8647) does not exist" == 0
-db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_19_19_world_monk_mystic_touch_counterstrike.sql' AND state='RELEASED'" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_20_03_world_monk_mystic_touch_counterstrike.sql' AND state='RELEASED'" == 1
 db world "SELECT COUNT(*) FROM spell_script_names WHERE (spell_id=8647 AND ScriptName='spell_monk_mystic_touch') OR (spell_id=383800 AND ScriptName='spell_monk_counterstrike') OR (spell_id=322729 AND ScriptName='spell_monk_counterstrike_spinning_crane_kick') OR (spell_id=107270 AND ScriptName='spell_monk_counterstrike_spinning_crane_kick_damage')" == 4
 db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_19_17_world_monk_mystic_touch_counterstrike.sql'" == 0
 db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id IN (102,103,104,62,63,64,262,263,258,66,70,268,269,1467,1473) AND rotation LIKE '%assigned_dispel_spell%'" == 15
 db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id=264 AND rotation LIKE '%assigned_dispel_spell == 77130%' AND rotation LIKE '%dispel_magic_curse%'" == 1
 log "Spell (77130|88423|4987|527|115450|383016|392378|393024|390632|388874) .*(does not exist|not found)" == 0
-db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_19_20_world_improved_cure_scripts.sql' AND state='RELEASED'" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_20_04_world_improved_cure_scripts.sql' AND state='RELEASED'" == 1
 db world "SELECT COUNT(*) FROM spell_script_names WHERE (spell_id=77130 AND ScriptName='spell_sha_purify_spirit') OR (spell_id=88423 AND ScriptName='spell_dru_natures_cure') OR (spell_id=4987 AND ScriptName='spell_pal_cleanse') OR (spell_id=527 AND ScriptName='spell_pri_purify') OR (spell_id=115450 AND ScriptName='spell_monk_detox')" == 5
 log "spell_(sha_purify_spirit|dru_natures_cure|pal_cleanse|pri_purify|monk_detox)" == 0
 db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id=264 AND rotation LIKE '%count(party_members, hp_pct <= 90) >= 2 and target_projected_hp_pct <= 59 -> cast 1064 party_member%'" == 1
