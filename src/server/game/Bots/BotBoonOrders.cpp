@@ -23,6 +23,7 @@
 #include "BotGuideMgr.h"
 #include "BotIds.h"
 #include "BotInstanceController.h"
+#include "BotKeystoneOrders.h"
 #include "BotOrderEmit.h"
 #include "BotSteer.h"
 #include "BotTravelMgr.h"
@@ -130,7 +131,8 @@ namespace
     {
         run.Gates.BoonActive = false;
         needGone = false;
-        if (!run.Guided || !puller || !puller->IsAlive() || puller->IsInCombat())
+        // The keystone start holds the party at the Font: the boon is decided once the run goes on.
+        if (!run.Guided || !puller || !puller->IsAlive() || puller->IsInCombat() || BotKeystoneOrders::Starting(run))
             return false;
         if (!step || step->Action != BotGuideAction::Kill)
         {

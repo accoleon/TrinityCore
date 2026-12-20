@@ -52,6 +52,8 @@ public:
     /// Whether the keystone start holds \a run's members' own pre-pull consumables on \a map: until it is decided, and
     /// while the gathered party prepares (the controller's consume orders use them then).
     static bool HoldsConsumables(BotDungeonMgr::Run const& run, Map const* map);
+    /// Whether \a run's keystone start is under way: from the gather to the challenge mode's own countdown.
+    static bool Starting(BotDungeonMgr::Run const& run);
 };
 
 #endif // TRINITYCORE_BOT_KEYSTONE_ORDERS_H

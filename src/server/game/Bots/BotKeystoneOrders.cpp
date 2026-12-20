@@ -51,6 +51,7 @@
 #include "WorldSession.h"
 #include <array>
 #include <cmath>
+#include <set>
 #include <vector>
 
 namespace
@@ -290,15 +291,24 @@ bool BotKeystoneOrders::HoldsConsumables(Run const& run, Map const* map)
     return run.Keystone.KeyPhase == KEYSTONE_GATHER && !run.Keystone.KeyPrepGaveUp;
 }
 
+bool BotKeystoneOrders::Starting(Run const& run)
+{
+    return run.Keystone.KeyPhase >= KEYSTONE_GATHER && run.Keystone.KeyPhase <= KEYSTONE_INSERTED;
+}
+
 void BotKeystoneOrders::Plan(BotInstanceController& controller, InstanceMap* map)
 {
     uint32 const now = getMSTime();
+    // The parties whose start is under way keep their walkers' landed walk orders: the walker stands by the Font on them.
+    std::set<ObjectGuid> starting;
     for (ObjectGuid const& groupGuid : controller.RunGroups())
     {
         Run* const runPtr = controller.FindRun(groupGuid);
         if (!runPtr)
             continue;
         Run& run = *runPtr;
+        if (Starting(run))
+            starting.insert(run.Group);
         Lane lane(controller, map, run, now);
         lane.Sweep();
 
@@ -850,9 +860,10 @@ void BotKeystoneOrders::Plan(BotInstanceController& controller, InstanceMap* map
     }
 
     // Closed records of runs long past are dropped.
-    controller.OrderBoard().EraseIf([now](Order const& order)
+    controller.OrderBoard().EraseIf([now, &starting](Order const& order)
     {
-        return order.Kind == OrderKind::Keystone && !BotOrder::IsOpen(order.State) && BotOrder::Diff(now, order.StateMs) > int64(KEEP_MS);
+        return order.Kind == OrderKind::Keystone && !BotOrder::IsOpen(order.State) && BotOrder::Diff(now, order.StateMs) > int64(KEEP_MS)
+            && !(order.Key.Step == KeystoneStep::Walk && order.State == OrderState::Landed && starting.count(order.Party));
     });
 }
 
