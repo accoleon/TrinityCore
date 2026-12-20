@@ -1,0 +1,16 @@
+# positions-t0 (2026-12-19 23:58:40 UTC, 50 s after boot)
+online rows 444, on map 0 429
+zones: {'6170': 427, '15969': 2}
+grids: {(48, 32): 427, (16, 40): 2}
+cells (66.7 yd) holding players: 9; top 10: [((390, 257), 178), ((388, 257), 93), ((389, 256), 57), ((390, 258), 48), ((389, 257), 30), ((388, 258), 10), ((389, 258), 9), ((134, 320), 2), ((388, 256), 2)]
+players within 100 yd of a player: min 1 p50 380 p95 425 max 426 mean 367.5; ordered pairs 157642
+players within 533.33 yd of a player: min 1 p50 426 p95 426 max 426 mean 424.0; ordered pairs 181904
+distance to the crowd centroid (-8836, -118): p50 106 p90 121 max 17430 yd
+# positions-t1 (2026-12-20 00:09:15 UTC, after window 6)
+online rows 432, on map 0 428
+zones: {'6170': 423, '12': 4, '15969': 1}
+grids: {(48, 32): 417, (49, 32): 6, (49, 31): 4, (16, 40): 1}
+cells (66.7 yd) holding players: 30; top 10: [((388, 256), 144), ((388, 257), 48), ((387, 259), 37), ((389, 256), 35), ((389, 258), 31), ((387, 258), 23), ((388, 258), 17), ((391, 260), 16), ((390, 258), 12), ((387, 257), 9)]
+players within 100 yd of a player: min 0 p50 258 p95 280 max 305 mean 187.9; ordered pairs 80400
+players within 533.33 yd of a player: min 0 p50 423 p95 424 max 426 mean 419.4; ordered pairs 179516
+distance to the crowd centroid (-8819, -136): p50 79 p90 213 max 17409 yd
