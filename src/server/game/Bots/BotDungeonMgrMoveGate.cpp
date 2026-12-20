@@ -1159,6 +1159,9 @@ namespace
     constexpr uint32 BOT_DUNGEON_BOON_MAX_TRIES = 5;
     constexpr uint32 BOT_DUNGEON_BOON_STALL_MS = 90000;
     constexpr uint32 BOT_DUNGEON_BOON_WALK_MS = 3000;
+    constexpr uint32 BOT_DUNGEON_BOON_RETRY_MS = 1500;
+    // The use spell's reach (Burn Incense: Three Yards): the user stands this close to the creature before it clicks.
+    constexpr float BOT_DUNGEON_BOON_USE_YARDS = 2.0f;
 
     /// Whether \a member meets the use of \a boon now: a gameobject has no conditions; a creature's spellclick row fits it
     /// (requirements against the live creature, when it is loaded, and the spellclick conditions).
@@ -1312,7 +1315,10 @@ bool BotDungeonMgr::BoonEval(Player* bot, Run& run, BotGuideStep const& step, ui
         else
         {
             float const yd = std::hypot(pick->X - bot->GetPositionX(), pick->Y - bot->GetPositionY());
-            bool const crossing = IsCrossing(bot) || now < run.Gates.BoonSettleMs;
+            // The clock runs only over consecutive ticks the boon acts in: the route's pulls and fights in between
+            // do not spend it.
+            bool const crossing = IsCrossing(bot) || now < run.Gates.BoonSettleMs || !run.Gates.BoonActMs
+                || getMSTimeDiff(run.Gates.BoonActMs, now) > 2000;
             if (yd < run.Gates.BoonBest - 1.0f || crossing)
             {
                 run.Gates.BoonBest = std::min(yd, run.Gates.BoonBest);
@@ -1341,6 +1347,7 @@ bool BotDungeonMgr::BoonEval(Player* bot, Run& run, BotGuideStep const& step, ui
 
 bool BotDungeonMgr::BoonAct(Player* bot, Run& run, BoonTarget const& boon, uint32 now, bool movementOverridden)
 {
+    run.Gates.BoonActMs = now ? now : 1;
     if (IsCrossing(bot))
         return true;
     Run::GateState::GateSpawn const& sp = boon.Spawn;
@@ -1438,6 +1445,18 @@ bool BotDungeonMgr::BoonAct(Player* bot, Run& run, BoonTarget const& boon, uint3
         return true;
     }
 
+    // The use spell reaches a few yards: the user walks up to the creature first.
+    if (live && user->GetExactDist2d(live) > BOT_DUNGEON_BOON_USE_YARDS)
+    {
+        walkUser(live->GetPositionX(), live->GetPositionY(), live->GetPositionZ());
+        return true;
+    }
+    if (user->isMoving())
+    {
+        user->StopMoving();
+        return true;
+    }
+
     BotTravelMgr::PlanHop plan;
     plan.Kind = sp.Type == 1 ? 1 : 2;
     plan.HasSrc = true;
@@ -1465,7 +1484,11 @@ bool BotDungeonMgr::BoonAct(Player* bot, Run& run, BoonTarget const& boon, uint3
         row("used").UInt("tries", tries).Str("summary", summary).Emit();
     }
     else
-        row("refused").Str("reason", BotTravelMgr::HopFailReasonName(reason)).UInt("tries", tries).Str("summary", summary).Emit();
+    {
+        run.Gates.BoonSettleMs = now + BOT_DUNGEON_BOON_RETRY_MS;
+        row("refused").Str("reason", BotTravelMgr::HopFailReasonName(reason)).UInt("tries", tries).Str("summary", summary)
+            .Real("yd", live ? user->GetExactDist2d(live) : -1.0f).Emit();
+    }
     if (tries >= BOT_DUNGEON_BOON_MAX_TRIES)
     {
         run.Gates.BoonGaveUp.insert(sp.Key);

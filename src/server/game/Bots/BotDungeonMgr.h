@@ -951,6 +951,7 @@ private:
             uint32 BoonTryMs = 0;
             uint32 BoonMoveMs = 0;
             uint32 BoonSettleMs = 0;
+            uint32 BoonActMs = 0;       // the last tick the boon acted: its stall clock runs only while it acts
             ObjectGuid BoonUser;
         };
         GateState Gates;
