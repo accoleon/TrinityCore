@@ -1146,7 +1146,10 @@ void ApplyResidualPeriodic(Unit* caster, Unit* target, uint32 spellId, SpellEffe
     int32 const perTick = int32((amount + remaining) / ticks);
     if (perTick <= 0)
         return;
-    caster->CastSpell(target, spellId, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_BASE_POINT0, perTick));
+    // The custom argument names the one target: Purified Spirit 450820 is an area aura round the caster (TARGET_DEST_CASTER,
+    // TARGET_UNIT_DEST_AREA_ENEMY, 40 yd), which spell_monk_residual_single_target narrows to it.
+    caster->CastSpell(target, spellId, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_BASE_POINT0, perTick)
+        .SetCustomArg(target->GetGUID()));
 }
 
 // Aspect of Harmony 450508: the vitality pool is the talent's EFFECT_4 amount (the 450521/450711 tooltips show $450508w5).
@@ -1811,6 +1814,23 @@ class spell_monk_aspect_of_harmony : public AuraScript
     {
         OnProc += AuraProcFn(spell_monk_aspect_of_harmony::HandleProc);
         AfterEffectRemove += AuraEffectRemoveFn(spell_monk_aspect_of_harmony::HandleRemove, EFFECT_4, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 450820 - Purified Spirit (damage): ExpelPurifiedSpirit casts it once per enemy in combat with that enemy's share; the
+// spell's own area (every enemy within 40 yd of the monk, idle creatures and critters included) is narrowed to the enemy
+// the cast names, so an idle pack in range is not pulled and each enemy carries only its own share.
+class spell_monk_residual_single_target : public SpellScript
+{
+    void FilterTargets(std::list<WorldObject*>& targets)
+    {
+        ObjectGuid const* named = std::any_cast<ObjectGuid>(&GetSpell()->m_customArg);
+        targets.remove_if([named](WorldObject const* target) { return !named || target->GetGUID() != *named; });
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_monk_residual_single_target::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
     }
 };
 
@@ -6614,6 +6634,7 @@ void AddSC_monk_spell_scripts()
     RegisterSpellScript(spell_monk_celestial_fortune);
     RegisterSpellScript(spell_monk_aspect_of_harmony);
     RegisterSpellScript(spell_monk_aspect_of_harmony_spender);
+    RegisterSpellScript(spell_monk_residual_single_target);
     RegisterSpellScript(spell_monk_celestial_brew_master_of_harmony);
     RegisterSpellScript(spell_monk_vivify_harmonic_surge);
     RegisterSpellScript(spell_monk_harmonic_surge_damage);
