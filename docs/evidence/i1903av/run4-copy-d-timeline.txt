@@ -1,0 +1,23 @@
+02:23:29 Viadokd      Group.pull.pull              (4350,-4951,105) {"picker": "route", "name": "Thornclaw Gatherer", "pull_n": 1, "result": "pulling"}
+02:23:51 Viadokd      Group.pull.pull              (4278,-4994,88) {"picker": "route", "name": "Thornclaw Gatherer", "pull_n": 2, "result": "pulling"}
+02:24:12 Viadokd      Group.pull.pull              (4304,-5001,98) {"picker": "route", "name": "Spirit of Hunger", "pull_n": 3, "result": "pulling"}
+02:24:52 Viadokd      Group.pull.pull              (4322,-5025,99) {"picker": "route", "name": "Thornclaw Gatherer", "pull_n": 4, "result": "pulling"}
+02:25:06 Viadokd      Group.pull.pull              (4322,-5027,100) {"picker": "route", "name": "Curious Yearling", "pull_n": 5, "result": "pulling"}
+02:25:24 Viadokd      Group.pull.pull              (4279,-5054,98) {"picker": "route", "name": "Territorial Matriarch", "pull_n": 6, "result": "pulling"}
+02:25:42 Viadokd      Group.pull.pull              (4306,-5104,99) {"picker": "route", "name": "Keen-Eyed Striker", "pull_n": 7, "result": "pulling"}
+02:25:52 Viadokd      Group.pull.pull              (4304,-5103,98) {"picker": "route", "name": "Curious Yearling", "pull_n": 8, "result": "pulling"}
+02:26:51 Viadokd      Combat.death.died            (4164,-5130,97) {"killer_name": ""}
+02:26:51 Saedragliaxd Group.recovery.start         (4164,-5121,96) {"route_points": 88, "in_combat": true, "dead": 1}
+02:26:51 Viadokd      Group.recovery.point         (4164,-5130,97) {"why": "corpse", "route_goal": 87, "route_points": 88, "anchor": "Viadokd"}
+02:26:51 Viadokd      Group.recovery.call          (4164,-5130,97) {"call": "wait_battle_res", "carrier": "Tuflashord", "dead_ms": 0, "wipe": false}
+02:26:52 Tuflashord   Combat.rotation.resurrect    (4165,-5132,97) {"target": "Viadokd", "spell": 20484, "in_combat": true}
+02:26:53 Viadokd      Combat.death.revived         (4165,-5132,97) {"how": "resurrected_by_player", "dead_ms": 2641}
+02:26:53 Saedragliaxd Group.recovery.resume_state  (4164,-5138,98) {"state": "wait", "seconds": 2.512, "buffs_missing": 3, "lacking": "Viadokd: Battle Shout/Mark of the Wild/Skyfury", "bound": false}
+02:26:59 Saedragliaxd Group.recovery.resume_state  (4165,-5148,99) {"state": "gather", "seconds": 8.04, "buffs_missing": 0, "lacking": "", "bound": false}
+02:27:00 Saedragliaxd Group.recovery.resume_state  (4164,-5139,99) {"state": "top_up", "seconds": 9.047, "buffs_missing": 0, "lacking": "", "bound": false}
+02:27:04 Saedragliaxd Group.recovery.resume_state  (4164,-5130,97) {"state": "go", "seconds": 13.567, "buffs_missing": 0, "lacking": "", "bound": false}
+02:27:04 Saedragliaxd Group.recovery.resume        (4164,-5130,97) {"seconds": 13.567, "wipe": false, "run_backs": 0, "bound": false}
+02:27:05 Viadokd      Group.pull.pull              (4164,-5130,97) {"picker": "route", "name": "Curious Yearling", "pull_n": 9, "result": "pulling"}
+02:27:47 Viadokd      Group.pull.pull              (4259,-5169,98) {"picker": "engaged", "name": "Spirit of Hunger", "pull_n": 10, "result": "pulling"}
+
+recovery at 02:26:51: death(s), 1 death(s); first death to resume 14 s; first death to next pull 14 s

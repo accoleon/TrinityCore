@@ -1,0 +1,25 @@
+02:23:38 Viadoke      Group.pull.pull              (4350,-4951,105) {"picker": "route", "name": "Thornclaw Gatherer", "pull_n": 1, "result": "pulling"}
+02:24:01 Viadoke      Group.pull.pull              (4276,-4994,88) {"picker": "route", "name": "Thornclaw Gatherer", "pull_n": 2, "result": "pulling"}
+02:24:25 Viadoke      Group.pull.pull              (4284,-4997,91) {"picker": "route", "name": "Thornclaw Gatherer", "pull_n": 3, "result": "pulling"}
+02:24:30 Viadoke      Group.pull.pull              (4298,-5032,101) {"picker": "engaged", "name": "Earthwhisper Tender", "pull_n": 4, "result": "pulling"}
+02:24:44 Viadoke      Group.pull.pull              (4305,-5027,100) {"picker": "engaged", "name": "Spirit of Hunger", "pull_n": 5, "result": "pulling"}
+02:25:05 Viadoke      Group.pull.pull              (4322,-5026,99) {"picker": "route", "name": "Thornclaw Gatherer", "pull_n": 6, "result": "pulling"}
+02:25:19 Viadoke      Group.pull.pull              (4322,-5029,100) {"picker": "route", "name": "Curious Yearling", "pull_n": 7, "result": "pulling"}
+02:25:35 Viadoke      Group.pull.pull              (4278,-5054,98) {"picker": "route", "name": "Territorial Matriarch", "pull_n": 8, "result": "pulling"}
+02:25:54 Viadoke      Group.pull.pull              (4308,-5103,99) {"picker": "route", "name": "Keen-Eyed Striker", "pull_n": 9, "result": "pulling"}
+02:26:05 Viadoke      Group.pull.pull              (4305,-5103,99) {"picker": "route", "name": "Curious Yearling", "pull_n": 10, "result": "pulling"}
+02:26:44 Viadoke      Combat.death.died            (4181,-5074,91) {"killer_name": ""}
+02:26:44 Saedragliaxe Group.recovery.start         (4174,-5092,94) {"route_points": 91, "in_combat": true, "dead": 1}
+02:26:44 Viadoke      Group.recovery.point         (4181,-5074,91) {"why": "corpse", "route_goal": 90, "route_points": 91, "anchor": "Viadoke"}
+02:26:44 Viadoke      Group.recovery.call          (4181,-5074,91) {"call": "wait_battle_res", "carrier": "Tuflashore", "dead_ms": 0, "wipe": false}
+02:26:45 Tuflashore   Combat.rotation.resurrect    (4170,-5080,93) {"target": "Viadoke", "spell": 20484, "in_combat": true}
+02:27:11 Kukokarne    Combat.rotation.resurrect    (4170,-5066,89) {"target": "Viadoke", "spell": 2008, "in_combat": false}
+02:27:11 Viadoke      Group.recovery.call          (4181,-5074,91) {"call": "wait_res", "carrier": "Tuflashore", "dead_ms": 26651, "wipe": false}
+02:27:19 Viadoke      Combat.death.revived         (4170,-5066,89) {"how": "resurrected_by_player", "dead_ms": 35372}
+02:27:20 Saedragliaxe Group.recovery.resume_state  (4179,-5072,91) {"state": "gather", "seconds": 35.193, "buffs_missing": 1, "lacking": "Viadoke: Skyfury", "bound": false}
+02:27:21 Saedragliaxe Group.recovery.resume_state  (4180,-5072,91) {"state": "top_up", "seconds": 36.199, "buffs_missing": 1, "lacking": "Viadoke: Skyfury", "bound": false}
+02:27:28 Saedragliaxe Group.recovery.resume_state  (4181,-5074,91) {"state": "go", "seconds": 43.739, "buffs_missing": 0, "lacking": "", "bound": false}
+02:27:28 Saedragliaxe Group.recovery.resume        (4181,-5074,91) {"seconds": 43.739, "wipe": false, "run_backs": 0, "bound": false}
+02:27:28 Viadoke      Group.pull.pull              (4181,-5074,91) {"picker": "route", "name": "Curious Yearling", "pull_n": 11, "result": "pulling"}
+
+recovery at 02:26:44: death(s), 1 death(s); first death to resume 44 s; first death to next pull 44 s

@@ -1,0 +1,20 @@
+02:24:55 Viadokf      Group.pull.pull              (4350,-4951,105) {"picker": "route", "name": "Thornclaw Gatherer", "pull_n": 1, "result": "pulling"}
+02:25:18 Viadokf      Group.pull.pull              (4279,-4994,89) {"picker": "route", "name": "Thornclaw Gatherer", "pull_n": 2, "result": "pulling"}
+02:26:24 Viadokf      Group.pull.pull              (4324,-5021,100) {"picker": "route", "name": "Thornclaw Gatherer", "pull_n": 3, "result": "pulling"}
+02:26:43 Viadokf      Group.pull.pull              (4323,-5025,99) {"picker": "route", "name": "Earthwhisper Tender", "pull_n": 4, "result": "pulling"}
+02:26:45 Viadokf      Combat.death.died            (4321,-5026,99) {"killer_name": ""}
+02:26:45 Saedragliaxf Group.recovery.start         (4315,-5032,99) {"route_points": 34, "in_combat": true, "dead": 1}
+02:26:45 Viadokf      Group.recovery.point         (4321,-5026,99) {"why": "corpse", "route_goal": 32, "route_points": 34, "anchor": "Viadokf"}
+02:26:45 Viadokf      Group.recovery.call          (4321,-5026,99) {"call": "wait_battle_res", "carrier": "Tuflashorf", "dead_ms": 0, "wipe": false}
+02:26:46 Tuflashorf   Combat.rotation.resurrect    (4312,-5034,99) {"target": "Viadokf", "spell": 20484, "in_combat": true}
+02:26:48 Viadokf      Combat.death.revived         (4312,-5034,99) {"how": "resurrected_by_player", "dead_ms": 2773}
+02:26:48 Saedragliaxf Group.recovery.resume_state  (4303,-5037,100) {"state": "wait", "seconds": 3.019, "buffs_missing": 2, "lacking": "Viadokf: Mark of the Wild/Skyfury", "bound": false}
+02:26:56 Saedragliaxf Group.recovery.resume_state  (4311,-5032,99) {"state": "gather", "seconds": 10.555, "buffs_missing": 0, "lacking": "", "bound": false}
+02:26:57 Saedragliaxf Group.recovery.resume_state  (4318,-5028,99) {"state": "go", "seconds": 11.558, "buffs_missing": 0, "lacking": "", "bound": false}
+02:26:57 Saedragliaxf Group.recovery.resume        (4318,-5028,99) {"seconds": 11.558, "wipe": false, "run_backs": 0, "bound": false}
+02:27:00 Viadokf      Group.pull.pull              (4321,-5026,99) {"picker": "route", "name": "Curious Yearling", "pull_n": 5, "result": "pulling"}
+02:27:18 Viadokf      Group.pull.pull              (4283,-5053,98) {"picker": "route", "name": "Territorial Matriarch", "pull_n": 6, "result": "pulling"}
+02:27:36 Viadokf      Group.pull.pull              (4311,-5105,99) {"picker": "route", "name": "Keen-Eyed Striker", "pull_n": 7, "result": "pulling"}
+02:27:47 Viadokf      Group.pull.pull              (4307,-5104,99) {"picker": "route", "name": "Curious Yearling", "pull_n": 8, "result": "pulling"}
+
+recovery at 02:26:45: death(s), 1 death(s); first death to resume 12 s; first death to next pull 14 s

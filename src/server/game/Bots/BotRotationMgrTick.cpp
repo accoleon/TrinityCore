@@ -269,7 +269,8 @@ namespace
     // when the bot has an interrupt rule whose kick spell is known and ready, an enemy cast is
     // inside this bot's window (claim honoured, via IsCastingInterruptible), and the bot's own
     // cast is not an item cast (the questing controller's channeled quest items, e.g. Milly's
-    // Fire Extinguisher, must never be broken).
+    // Fire Extinguisher, must never be broken) nor a resurrection (a battle res raising the tank
+    // outweighs one kick).
     bool CastingKickException(Player* bot)
     {
         if (!sBotConfig->Rotation.CastingKick)
@@ -277,7 +278,8 @@ namespace
 
         for (uint32 i = CURRENT_FIRST_NON_MELEE_SPELL; i < CURRENT_AUTOREPEAT_SPELL; ++i)
             if (Spell* own = bot->GetCurrentSpell(CurrentSpellTypes(i)))
-                if (own->m_CastItem)
+                if (own->m_CastItem || (own->m_spellInfo && (own->m_spellInfo->HasEffect(SPELL_EFFECT_RESURRECT)
+                    || own->m_spellInfo->HasAttribute(SPELL_ATTR8_ENFORCE_IN_COMBAT_RESSURECTION_LIMIT))))
                     return false;
 
         // The rotation's kick rules resolve against the bot's current victim, so only a cast
