@@ -641,9 +641,22 @@ bool BotRecoveryOrders::Execute(BotInstanceController& controller, Player* bot, 
 
     if (movementOverridden)
         return finish(true);
+    // The cleared route crosses the instance's nav links the way the tank did (a drop, a lift, a jump the navmesh does not
+    // join): a walk that cannot reach the waypoint on the mesh takes the link, as the march and the follow do. The
+    // crossing owns the member until it lands (`UpdateCross`), and the stall clock waits for it.
     bool const walking = bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE;
+    bool const reissue = !walking || f.WalkTarget != target || !f.WalkMs || getMSTimeDiff(f.WalkMs, now) >= WALK_REISSUE_MS;
+    if (sBotDungeonMgr->TryNavLinkCross(bot, gx, gy, gz, "run_back")
+        || (reissue && sBotDungeonMgr->TryNavLinkApproach(bot, gx, gy, gz, "run_back")))
+    {
+        f.BestMs = now ? now : 1;
+        f.BestYd = f.Step == RecoveryStep::RunBack && f.RouteAt < route.size()
+            ? bot->GetExactDist(route[f.RouteAt][0], route[f.RouteAt][1], route[f.RouteAt][2]) : bot->GetExactDist(gx, gy, gz);
+        f.WalkTarget = 0xFFFFFFFF;
+        return finish(true);
+    }
     // A walk is issued when the member stands, its target moved on, or (a walk that stopped short) every WALK_REISSUE_MS.
-    if (!walking || f.WalkTarget != target || !f.WalkMs || getMSTimeDiff(f.WalkMs, now) >= WALK_REISSUE_MS)
+    if (reissue)
     {
         f.WalkMs = now ? now : 1;
         f.WalkTarget = target;
