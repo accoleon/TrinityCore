@@ -1197,6 +1197,7 @@ struct ResurrectionData
     uint32 Health;
     uint32 Mana;
     uint32 Aura;
+    bool CombatResurrection = false;    // the spell enforces the combat resurrection limit (a battle resurrection)
 };
 
 struct GroupUpdateCounter
@@ -2178,7 +2179,8 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         float GetEmpowerMinHoldStagePercent() const { return m_empowerMinHoldStagePercent; }
         void SetEmpowerMinHoldStagePercent(float empowerMinHoldStagePercent) { m_empowerMinHoldStagePercent = empowerMinHoldStagePercent; }
 
-        void SetResurrectRequestData(WorldObject const* caster, uint32 health, uint32 mana, uint32 appliedAura);
+        void SetResurrectRequestData(WorldObject const* caster, uint32 health, uint32 mana, uint32 appliedAura, bool combatResurrection = false);
+        bool IsResurrectRequestCombatResurrection() const { return _resurrectionData && _resurrectionData->CombatResurrection; }
         void ClearResurrectRequestData()
         {
             _resurrectionData.reset();

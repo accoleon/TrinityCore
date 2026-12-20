@@ -141,6 +141,9 @@ void ChallengeModeRun::BeginTimer()
     _timerStartMs = GameTime::GetGameTimeMS();
     _startTime = GameTime::GetGameTime();
 
+    if (InstanceScript* instanceScript = _map->GetInstanceScript())
+        instanceScript->StartKeystoneCombatResurrections();
+
     _map->DoOnPlayers([this](Player* player)
     {
         SendElapsedTimer(player);

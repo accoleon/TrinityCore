@@ -39,6 +39,9 @@
 #define OUT_LOAD_INST_DATA_COMPLETE    TC_LOG_DEBUG("scripts", "Instance Data Load for Instance {} (Map {}, Instance Id: {}) is complete.", instance->GetMapName(), instance->GetId(), instance->GetInstanceId())
 #define OUT_LOAD_INST_DATA_FAIL        TC_LOG_ERROR("scripts", "Unable to load Instance Data for Instance {} (Map {}, Instance Id: {}).", instance->GetMapName(), instance->GetId(), instance->GetInstanceId())
 
+// a Mythic Keystone run gains one combat resurrection charge this often (milliseconds)
+constexpr uint32 KEYSTONE_COMBAT_RESURRECTION_INTERVAL = 10 * 60 * 1000;
+
 class AreaBoundary;
 class Creature;
 class GameObject;
@@ -374,6 +377,13 @@ class TC_GAME_API InstanceScript : public ZoneScript
         void ResetCombatResurrections();
         uint8 GetCombatResurrectionCharges() const { return _combatResurrectionCharges; }
         uint32 GetCombatResurrectionChargeInterval() const;
+        // A Mythic Keystone run shares its combat resurrection charges across the whole dungeon: one when its timer
+        // starts and one more every KEYSTONE_COMBAT_RESURRECTION_INTERVAL, spent by a combat resurrection in or out of
+        // a boss encounter; an encounter's start and end leave them alone.
+        void StartKeystoneCombatResurrections();
+        bool IsKeystoneCombatResurrection() const;
+        // A combat resurrection spends a charge now: a boss encounter is in progress, or the keystone run's pool applies.
+        bool IsCombatResurrectionLimited() const { return IsEncounterInProgress() || IsKeystoneCombatResurrection(); }
 
         void RegisterPersistentScriptValue(PersistentInstanceScriptValueBase* value) { _persistentScriptValues.push_back(value); }
         std::string const& GetHeader() const { return headers; }
@@ -433,6 +443,7 @@ class TC_GAME_API InstanceScript : public ZoneScript
         uint32 _combatResurrectionTimer;
         uint8 _combatResurrectionCharges; // the counter for available battle resurrections
         bool _combatResurrectionTimerStarted;
+        bool _keystoneCombatResurrections;
         bool _weeklyRewardCredited;
         bool _seasonCrestsAwarded;
 

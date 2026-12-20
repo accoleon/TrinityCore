@@ -25539,7 +25539,7 @@ void Player::UpdatePvP(bool state, bool _override)
     }
 }
 
-void Player::SetResurrectRequestData(WorldObject const* caster, uint32 health, uint32 mana, uint32 appliedAura)
+void Player::SetResurrectRequestData(WorldObject const* caster, uint32 health, uint32 mana, uint32 appliedAura, bool combatResurrection /*= false*/)
 {
     ASSERT(!IsResurrectRequested());
     _resurrectionData.reset(new ResurrectionData());
@@ -25548,6 +25548,7 @@ void Player::SetResurrectRequestData(WorldObject const* caster, uint32 health, u
     _resurrectionData->Health = health;
     _resurrectionData->Mana = mana;
     _resurrectionData->Aura = appliedAura;
+    _resurrectionData->CombatResurrection = combatResurrection;
 }
 
                                                            //slot to be excluded while counting

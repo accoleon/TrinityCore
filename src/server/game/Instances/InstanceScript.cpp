@@ -46,6 +46,7 @@
 #include "World.h"
 #include "WorldSession.h"
 #include "WorldStateMgr.h"
+#include "ChallengeModeRun.h"
 #include <cstdarg>
 
 #ifdef TRINITY_API_USE_DYNAMIC_LINKING
@@ -69,7 +70,7 @@ DungeonEncounterEntry const* BossInfo::GetDungeonEncounterForDifficulty(Difficul
 }
 
 InstanceScript::InstanceScript(InstanceMap* map) noexcept : instance(map), _instanceSpawnGroups(sObjectMgr->GetInstanceSpawnGroupsForMap(map->GetId())),
-_entranceId(0), _temporaryEntranceId(0), _combatResurrectionTimer(0), _combatResurrectionCharges(0), _combatResurrectionTimerStarted(false), _weeklyRewardCredited(false), _seasonCrestsAwarded(false)
+_entranceId(0), _temporaryEntranceId(0), _combatResurrectionTimer(0), _combatResurrectionCharges(0), _combatResurrectionTimerStarted(false), _keystoneCombatResurrections(false), _weeklyRewardCredited(false), _seasonCrestsAwarded(false)
 {
 #ifdef TRINITY_API_USE_DYNAMIC_LINKING
     uint32 scriptId = sObjectMgr->GetInstanceTemplate(map->GetId())->ScriptId;
@@ -433,8 +434,13 @@ bool InstanceScript::SetBossState(uint32 id, EncounterState state)
                 case IN_PROGRESS:
                 {
                     uint32 resInterval = GetCombatResurrectionChargeInterval();
-                    InitializeCombatResurrections(1, resInterval);
-                    SendEncounterStart(1, 9, resInterval, resInterval);
+                    if (IsKeystoneCombatResurrection())
+                        SendEncounterStart(_combatResurrectionCharges, 9, resInterval, _combatResurrectionTimer);
+                    else
+                    {
+                        InitializeCombatResurrections(1, resInterval);
+                        SendEncounterStart(1, 9, resInterval, resInterval);
+                    }
                     if (clientEncounter)
                     {
                         bossInfo->EncounterStartTimeMS = std::max<uint32>(GameTime::GetGameTimeMS(), 1);
@@ -454,7 +460,8 @@ bool InstanceScript::SetBossState(uint32 id, EncounterState state)
                 }
                 case FAIL:
                 {
-                    ResetCombatResurrections();
+                    if (!IsKeystoneCombatResurrection())
+                        ResetCombatResurrections();
                     SendEncounterEnd();
                     sendClientEncounterEnd(false);
                     BotEncounterReport::Close(instance, id, "wipe");
@@ -467,7 +474,8 @@ bool InstanceScript::SetBossState(uint32 id, EncounterState state)
                 }
                 case DONE:
                 {
-                    ResetCombatResurrections();
+                    if (!IsKeystoneCombatResurrection())
+                        ResetCombatResurrections();
                     SendEncounterEnd();
                     sendClientEncounterEnd(true);
                     BotEncounterReport::Close(instance, id, "kill");
@@ -501,7 +509,8 @@ bool InstanceScript::SetBossState(uint32 id, EncounterState state)
                     // button, `C_InstanceEncounter.IsEncounterSuppressingRelease`) otherwise stays on after the reset
                     if (bossInfo->state == IN_PROGRESS)
                     {
-                        ResetCombatResurrections();
+                        if (!IsKeystoneCombatResurrection())
+                            ResetCombatResurrections();
                         SendEncounterEnd();
                         sendClientEncounterEnd(false);
                         instance->DoOnPlayers([](Player* player)
@@ -1049,6 +1058,14 @@ char const* InstanceScript::GetBossStateName(uint8 state)
 
 void InstanceScript::UpdateCombatResurrection(uint32 diff)
 {
+    // the keystone run is over (timed, depleted, reset or abandoned): its pool ends with it
+    if (_keystoneCombatResurrections && !IsKeystoneCombatResurrection())
+    {
+        _keystoneCombatResurrections = false;
+        ResetCombatResurrections();
+        return;
+    }
+
     if (!_combatResurrectionTimerStarted)
         return;
 
@@ -1093,8 +1110,30 @@ void InstanceScript::ResetCombatResurrections()
     _combatResurrectionTimerStarted = false;
 }
 
+void InstanceScript::StartKeystoneCombatResurrections()
+{
+    _keystoneCombatResurrections = true;
+    InitializeCombatResurrections(1, KEYSTONE_COMBAT_RESURRECTION_INTERVAL);
+
+    WorldPackets::Instance::InstanceEncounterGainCombatResurrectionCharge gainCombatResurrectionCharge;
+    gainCombatResurrectionCharge.InCombatResCount = _combatResurrectionCharges;
+    gainCombatResurrectionCharge.CombatResChargeRecovery = _combatResurrectionTimer;
+    instance->SendToPlayers(gainCombatResurrectionCharge.Write());
+}
+
+bool InstanceScript::IsKeystoneCombatResurrection() const
+{
+    if (!_keystoneCombatResurrections)
+        return false;
+    ChallengeModeRun const* run = instance->GetChallengeModeRun();
+    return run && run->GetState() == ChallengeModeRunState::Running;
+}
+
 uint32 InstanceScript::GetCombatResurrectionChargeInterval() const
 {
+    if (IsKeystoneCombatResurrection())
+        return KEYSTONE_COMBAT_RESURRECTION_INTERVAL;
+
     uint32 interval = 0;
     if (uint32 playerCount = instance->GetPlayers().size())
         interval = 90 * MINUTE * IN_MILLISECONDS / playerCount;

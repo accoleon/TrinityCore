@@ -214,7 +214,7 @@ namespace BotBattleResPlan
 
         std::vector<BotBattleResPlan::Dead const*> needs;
         for (BotBattleResPlan::Dead const& dead : snapshot.Dead)
-            if (!dead.Requested && !lane.OpenOrderOn(dead.Guid))
+            if (dead.Needed && !dead.Requested && !lane.OpenOrderOn(dead.Guid))
                 needs.push_back(&dead);
         std::sort(needs.begin(), needs.end(), [](BotBattleResPlan::Dead const* a, BotBattleResPlan::Dead const* b)
         {

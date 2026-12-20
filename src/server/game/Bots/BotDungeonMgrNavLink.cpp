@@ -688,7 +688,10 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
     // use_link hold decides the hop and the members follow it across (FollowUseLink). A member that reaches the mouth
     // while the tank holds there would take the snow Ethereal Pyre toward the guide's next point (the stall probe), then the
     // hub pyre back toward the tank, and fight in the dream alone.
-    if (chosen->UseType)
+    // A recovery's run-back is each member's own walk to the regroup point (the tank may be a runner itself): neither the
+    // tank's mouth nor its party gather applies to it.
+    bool const runBack = reason && std::string(reason) == "run_back";
+    if (chosen->UseType && !runBack)
     {
         if (runRef && runRef->Tank != bot->GetGUID())
             if (Player* const tank = ObjectAccessor::FindConnectedPlayer(runRef->Tank))
@@ -797,7 +800,7 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
     // `Bot.Dungeon.PartyGatherRadius`, none mid-hop), with the gather hold's bound and rows (hold = use_link). A party
     // left behind in a fight's last seconds crossed after it or not at all. The
     // probe cadence is not spent while it holds, so the hop goes the tick the party has closed up.
-    if (chosen->UseType)
+    if (chosen->UseType && !runBack)
     {
         if (runRef && runRef->Tank == bot->GetGUID()
             && GatherHold(bot, *runRef, runRef->Gather.LinkGather, now, /*beforeWalk=*/true, "use_link",

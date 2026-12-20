@@ -49,6 +49,32 @@ TEST_CASE("BotRecoveryRules: a boss fight waits for a ready battle res with a ch
     REQUIRE(DecideDeath(view) == DeathCall::Release);
 }
 
+TEST_CASE("BotRecoveryRules: a keystone trash fight battle-reses its tank or healer", "[bots][recovery]")
+{
+    DeathView view;
+    view.Keystone = true;
+    view.TankOrHealer = true;
+    view.PartyInCombat = true;
+    view.BattleResReady = true;
+    view.Charges = 1;
+    view.Carrier = true;
+    REQUIRE(DecideDeath(view) == DeathCall::WaitBattleRes);
+    // A damage dealer waits for the resurrection after the fight.
+    view.TankOrHealer = false;
+    REQUIRE(DecideDeath(view) == DeathCall::WaitRes);
+    view.TankOrHealer = true;
+    // The fight over: the normal resurrection, the charge kept.
+    view.PartyInCombat = false;
+    REQUIRE(DecideDeath(view) == DeathCall::WaitRes);
+    view.PartyInCombat = true;
+    // No charge, or no keystone run: the carrier after the fight.
+    view.Charges = 0;
+    REQUIRE(DecideDeath(view) == DeathCall::WaitRes);
+    view.Charges = 1;
+    view.Keystone = false;
+    REQUIRE(DecideDeath(view) == DeathCall::WaitRes);
+}
+
 TEST_CASE("BotRecoveryRules: a trash death waits for the carrier, bounded", "[bots][recovery]")
 {
     DeathView view;
@@ -97,12 +123,40 @@ TEST_CASE("BotRecoveryRules: the run-back walks the route leg by leg", "[bots][r
     REQUIRE(RunBackNext(route, 1, 6, 9, 0, 0, 4.0f) == 2);
     // Standing on the corner (3): the turn north.
     REQUIRE(RunBackNext(route, 3, 6, 30, 0, 0, 4.0f) == 4);
-    // A waypoint is reached before the next is taken: past it by 10 yd is not reaching it.
-    REQUIRE(RunBackNext(route, 2, 6, 30, 0, 0, 4.0f) == 2);
+    // A waypoint the member's own path passed a few yards off: the nearer point along is the waypoint.
+    REQUIRE(RunBackNext(route, 2, 6, 30, 0, 0, 4.0f) == 4);
+    REQUIRE(RunBackNext(route, 1, 6, 19, 5, 0, 4.0f) == 2);
+    // Ahead by more than twice the arrive range is not reaching a point.
+    REQUIRE(RunBackNext(route, 1, 6, 40, 15, 0, 4.0f) == 1);
     REQUIRE(RunBackNext(route, 5, 6, 30, 20, 0, 4.0f) == 6);
     // Walking back down the route works the same way.
     REQUIRE(RunBackNext(route, 6, 2, 30, 30, 0, 4.0f) == 5);
     REQUIRE(RunBackNext({}, 0, 3, 0, 0, 0, 4.0f) == 3);
+}
+
+TEST_CASE("BotRecoveryRules: a run-back walks to a hop's near side and takes the link there", "[bots][recovery]")
+{
+    // East along the hub to a pyre at (24, 0), then the leader's teleport to (200, 100, 90) and on north.
+    std::vector<Point> route = { { 0, 0, 0 }, { 6, 0, 0 }, { 12, 0, 0 }, { 18, 0, 0 }, { 24, 0, 0 },
+        { 200, 100, 90 }, { 200, 106, 90 }, { 200, 112, 90 }, { 200, 118, 90 } };
+    REQUIRE(RouteHop(route, 4, 5));
+    REQUIRE_FALSE(RouteHop(route, 3, 4));
+    // The walk's point stops before the hop.
+    REQUIRE(RunBackAhead(route, 1, 8, 4) == 4);
+    REQUIRE(RunBackAhead(route, 3, 8, 4) == 4);
+    REQUIRE(RunBackAhead(route, 5, 8, 4) == 8);
+    // The waypoint does not jump over the hop by nearness, only by reaching its near side.
+    REQUIRE(RunBackNext(route, 3, 8, 17, 0, 0, 5.0f) == 4);
+    REQUIRE(RunBackNext(route, 4, 8, 24, 1, 0, 5.0f) == 5);
+    // Waypoint 5 across the hop, the member still at the pyre: the hop is pending from 4.
+    REQUIRE(PendingHopFrom(route, 5, 24, 1, 0) == 4);
+    // Across: nothing pending.
+    REQUIRE(PendingHopFrom(route, 5, 200, 101, 90) == route.size());
+    REQUIRE(PendingHopFrom(route, 3, 18, 0, 0) == route.size());
+    // Back down the route (goal 0): the hop is crossed from its far side the same way.
+    REQUIRE(RunBackAhead(route, 7, 0, 4) == 5);
+    REQUIRE(RunBackNext(route, 5, 0, 200, 101, 90, 5.0f) == 4);
+    REQUIRE(PendingHopFrom(route, 4, 200, 101, 90) == 5);
 }
 
 TEST_CASE("BotRecoveryRules: a wipe regroups a stretch of route before the pull", "[bots][recovery]")

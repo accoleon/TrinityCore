@@ -197,7 +197,11 @@ void BotRotationMgr::PlanBattleResOrders(BotInstanceController& controller, Map*
         && sBotConfig->Resurrect.Enabled;
     InstanceMap* const instance = map->ToInstanceMap();
     InstanceScript* const script = instance ? instance->GetInstanceScript() : nullptr;
-    snapshot.Encounter = script && script->IsEncounterInProgress();
+    bool const encounter = script && script->IsEncounterInProgress();
+    // A keystone run's charges are the whole dungeon's: a tank or healer that dies in a trash fight is raised in it, as
+    // retail groups do; the damage dealers wait for the resurrection after the fight.
+    bool const keystone = script && script->IsKeystoneCombatResurrection();
+    snapshot.Encounter = encounter;
     snapshot.Charges = script ? script->GetCombatResurrectionCharges() : 0;
 
     std::map<ObjectGuid, uint32> hazardSpells;
@@ -211,8 +215,14 @@ void BotRotationMgr::PlanBattleResOrders(BotInstanceController& controller, Map*
             std::vector<Player*> const members = MembersOn(group, map);
             if (members.empty())
                 continue;
-            if (snapshot.Encounter)
+            bool const fighting = std::any_of(members.begin(), members.end(),
+                [](Player const* member) { return member->IsAlive() && member->IsInCombat(); });
+            bool const window = encounter || (keystone && fighting);
+            if (window)
+            {
+                snapshot.Encounter = true;
                 snapshot.Parties.push_back(groupGuid);
+            }
 
             std::vector<Player*> dead;
             for (Player* const member : members)
@@ -231,8 +241,9 @@ void BotRotationMgr::PlanBattleResOrders(BotInstanceController& controller, Map*
                 auto const since = lane.Own().DeadSince.find(entry.Guid);
                 entry.DiedMs = since != lane.Own().DeadSince.end() ? since->second : now;
                 entry.Requested = member->IsResurrectRequested();
+                entry.Needed = encounter || entry.Role == BotOrder::MemberRole::Tank || entry.Role == BotOrder::MemberRole::Healer;
                 uint32 hazardSpell = 0;
-                entry.InHazard = snapshot.Encounter && CorpseInHazard(member, hazardSpell);
+                entry.InHazard = window && CorpseInHazard(member, hazardSpell);
                 if (entry.InHazard)
                     hazardSpells[entry.Guid] = hazardSpell;
                 snapshot.Dead.push_back(std::move(entry));

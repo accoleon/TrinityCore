@@ -329,6 +329,7 @@ bool BotRecoveryOrders::PlanRun(BotInstanceController& controller, InstanceMap* 
     // The dead: each corpse's call.
     InstanceScript* const script = map->GetInstanceScript();
     bool const encounter = script && script->IsEncounterInProgress();
+    bool const keystone = script && script->IsKeystoneCombatResurrection();
     uint32 const charges = script ? script->GetCombatResurrectionCharges() : 0;
     float const reach = std::max(0.0f, sBotConfig->CorpseRecovery.RezReachYards);
     bool battleResReady = false;
@@ -351,6 +352,8 @@ bool BotRecoveryOrders::PlanRun(BotInstanceController& controller, InstanceMap* 
         view.Wipe = run.Wipe;
         view.AllDead = living.empty();
         view.Encounter = encounter;
+        view.Keystone = keystone;
+        view.TankOrHealer = corpse->GetGUID() == run.Tank || HealerOf(corpse);
         view.Charges = charges;
         view.BattleResReady = battleResReady;
         view.PartyInCombat = partyInCombat;
@@ -374,7 +377,7 @@ bool BotRecoveryOrders::PlanRun(BotInstanceController& controller, InstanceMap* 
             order.Recovery.Call = uint8(call);
             order.Recovery.Detail = BotRecoveryRules::DeathCallName(call);
             RecoveryRow("call", corpse, run).Str("call", BotRecoveryRules::DeathCallName(call)).Bool("wipe", view.Wipe)
-                .Bool("all_dead", view.AllDead).Bool("encounter", encounter).UInt("charges", charges)
+                .Bool("all_dead", view.AllDead).Bool("encounter", encounter).Bool("keystone", keystone).UInt("charges", charges)
                 .Bool("battle_res_ready", battleResReady).Str("carrier", carrier ? carrier->GetName() : std::string())
                 .Bool("party_in_combat", partyInCombat).UInt("dead_ms", view.DeadMs).UInt("out_of_combat_ms", view.OutOfCombatMs)
                 .UInt("order_id", order.Id).Emit();
@@ -559,6 +562,9 @@ bool BotRecoveryOrders::Execute(BotInstanceController& controller, Player* bot, 
     float gy = f.Y;
     float gz = f.Z;
     uint32 target = 0xFFFFFFFE;
+    // A waypoint across a hop of the route (the leader took a nav link there) that the member has not crossed: the hop's
+    // near-side route point, else route.size().
+    std::size_t hopFrom = route.size();
     char const* why = "dungeon_regroup";
     if (f.Step == RecoveryStep::RunBack)
     {
@@ -576,10 +582,10 @@ bool BotRecoveryOrders::Execute(BotInstanceController& controller, Player* bot, 
                 f.BestMs = now ? now : 1;
             }
             atGoal = f.RouteAt == f.RouteGoal;
-            std::size_t ahead = f.RouteAt;
-            for (std::size_t n = 0; n < RUN_BACK_LOOKAHEAD && ahead != f.RouteGoal; ++n)
-                ahead = ahead < f.RouteGoal ? ahead + 1 : ahead - 1;
-            if (ahead != f.RouteGoal)
+            std::size_t const ahead = BotRecoveryRules::RunBackAhead(route, f.RouteAt, f.RouteGoal, RUN_BACK_LOOKAHEAD);
+            hopFrom = BotRecoveryRules::PendingHopFrom(route, f.RouteAt, bot->GetPositionX(), bot->GetPositionY(),
+                bot->GetPositionZ());
+            if (ahead != f.RouteGoal || hopFrom < route.size())
             {
                 gx = route[ahead][0];
                 gy = route[ahead][1];
@@ -615,7 +621,21 @@ bool BotRecoveryOrders::Execute(BotInstanceController& controller, Player* bot, 
             f.BestMs = now ? now : 1;
         }
         uint32 const stalledMs = getMSTimeDiff(f.BestMs, now);
-        if (!atGoal && stalledMs >= RUN_BACK_STALL_MS)
+        if (hopFrom < route.size())
+        {
+            // The link is the way: skipping on along the far side would only pull the walk away from its mouth. A member
+            // that cannot take it is put across after RUN_BACK_STUCK_MS.
+            if (stalledMs >= RUN_BACK_STUCK_MS)
+            {
+                RecoveryRow("relocated", bot, run).Str("why", "hop").UInt("route_at", f.RouteAt).UInt("hop_from", uint32(hopFrom))
+                    .Real("yd", bot->GetExactDist(route[f.RouteAt][0], route[f.RouteAt][1], route[f.RouteAt][2]))
+                    .UInt("stalled_ms", stalledMs).Emit();
+                bot->NearTeleportTo(route[f.RouteAt][0], route[f.RouteAt][1], route[f.RouteAt][2], bot->GetOrientation());
+                f.BestMs = 0;
+                return finish(true);
+            }
+        }
+        else if (!atGoal && stalledMs >= RUN_BACK_STALL_MS)
         {
             // No nearer to this waypoint: the next one along.
             RecoveryRow("skip", bot, run).UInt("route_at", f.RouteAt).Real("yd", f.BestYd).UInt("stalled_ms", stalledMs).Emit();
@@ -645,6 +665,19 @@ bool BotRecoveryOrders::Execute(BotInstanceController& controller, Player* bot, 
     // The cleared route crosses the instance's nav links the way the tank did (a drop, a lift, a jump the navmesh does not
     // join): a walk that cannot reach the waypoint on the mesh takes the link, as the march and the follow do. The
     // crossing owns the member until it lands (`UpdateCross`), and the stall clock waits for it.
+    // Short of a hop's link the walk goes to the hop's near side, never toward the far side: the far side's own path is a
+    // long walk round (the Ethereal Pyre's far side is reached on foot only back through the hub), which led the member
+    // out of the mouth again. The link itself is asked with the far side as its target.
+    float wx = gx, wy = gy, wz = gz;
+    bool holdAtHop = false;
+    if (hopFrom < route.size())
+    {
+        wx = route[hopFrom][0];
+        wy = route[hopFrom][1];
+        wz = route[hopFrom][2];
+        target = uint32(hopFrom) | 0x80000000u;
+        holdAtHop = bot->GetExactDist(wx, wy, wz) <= REGROUP_HOLD_YD;
+    }
     bool const walking = bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE;
     bool const reissue = !walking || f.WalkTarget != target || !f.WalkMs || getMSTimeDiff(f.WalkMs, now) >= WALK_REISSUE_MS;
     if (sBotDungeonMgr->TryNavLinkCross(bot, gx, gy, gz, "run_back")
@@ -656,6 +689,12 @@ bool BotRecoveryOrders::Execute(BotInstanceController& controller, Player* bot, 
         f.WalkTarget = 0xFFFFFFFF;
         return finish(true);
     }
+    if (holdAtHop)
+    {
+        if (ai)
+            ai->ClaimMove(MoveOwner::Run, "dungeon_run_back_hop", getMSTime() + 1000);
+        return finish(true);
+    }
     // A walk is issued when the member stands, its target moved on, or (a walk that stopped short) every WALK_REISSUE_MS.
     if (reissue)
     {
@@ -664,7 +703,7 @@ bool BotRecoveryOrders::Execute(BotInstanceController& controller, Player* bot, 
         if (ai)
             ai->ClaimMove(MoveOwner::Run, why, getMSTime() + WALK_REISSUE_MS * 2);
         if (BotAI::MayMoveBot(bot, MoveOwner::Run, why))
-            BotSteer::MoveTo(bot, gx, gy, gz, why);
+            BotSteer::MoveTo(bot, wx, wy, wz, why);
     }
     return finish(true);
 }

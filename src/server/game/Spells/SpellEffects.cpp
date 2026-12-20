@@ -493,7 +493,7 @@ void Spell::EffectResurrectNew()
     uint32 health = GetEffectValueAsInt();
     uint32 mana = effectInfo->MiscValue;
     ExecuteLogEffectResurrect(effectInfo->Effect, player);
-    player->SetResurrectRequestData(m_caster, health, mana, 0);
+    player->SetResurrectRequestData(m_caster, health, mana, 0, m_spellInfo->HasAttribute(SPELL_ATTR8_ENFORCE_IN_COMBAT_RESSURECTION_LIMIT));
     SendResurrectRequest(player);
 }
 
@@ -3832,7 +3832,7 @@ void Spell::EffectResurrect()
 
     ExecuteLogEffectResurrect(effectInfo->Effect, player);
 
-    player->SetResurrectRequestData(m_caster, health, mana, 0);
+    player->SetResurrectRequestData(m_caster, health, mana, 0, m_spellInfo->HasAttribute(SPELL_ATTR8_ENFORCE_IN_COMBAT_RESSURECTION_LIMIT));
     SendResurrectRequest(player);
 }
 
@@ -5604,7 +5604,7 @@ void Spell::EffectResurrectWithAura()
         return;
 
     ExecuteLogEffectResurrect(effectInfo->Effect, target);
-    target->SetResurrectRequestData(m_caster, health, mana, resurrectAura);
+    target->SetResurrectRequestData(m_caster, health, mana, resurrectAura, m_spellInfo->HasAttribute(SPELL_ATTR8_ENFORCE_IN_COMBAT_RESSURECTION_LIMIT));
     SendResurrectRequest(target);
 }
 

@@ -56,6 +56,7 @@
 #include "ScriptedCreature.h"
 #include "SmartAI.h"
 #include "Map.h"
+#include "InstanceScript.h"
 #include "SharedDefines.h"
 #include "Spell.h"
 #include "SpellHistory.h"
@@ -313,8 +314,12 @@ bool BotRotationMgr::TryResurrectPartyMember(Player* bot, bool inCombat)
     // out-of-combat resurrection comes first - it is the one that is *for* this -
     // and the battle res is the fallback for a bot whose only resurrection is that
     // one (a druid's Rebirth works out of combat too).
+    // In a keystone run every battle res spends one of the dungeon's shared charges, out of combat too: out of combat
+    // it is cast only on the controller's order, never as the fallback.
+    InstanceScript const* const script = bot->GetInstanceScript();
+    bool const pooled = script && script->IsKeystoneCombatResurrection();
     uint32 const attempts[2] = { inCombat ? spells.BattleRes : spells.OutOfCombat,
-                                 inCombat ? 0u : spells.BattleRes };
+                                 inCombat || (pooled && !ordered) ? 0u : spells.BattleRes };
 
     for (uint32 const spellId : attempts)
     {

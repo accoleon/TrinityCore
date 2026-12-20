@@ -735,8 +735,8 @@ void BotMgr::AcceptResurrectRequest(Player* bot, WorldSession* session)
     // the corpse rules must not wait behind a request that cannot be answered.
     //
     // Keep this test identical to the handler's own refusal
-    // (`WorldSession::HandleResurrectResponse`: `IsEncounterInProgress() &&
-    // !GetCombatResurrectionCharges()`) and do NOT narrow it - not to
+    // (`WorldSession::HandleResurrectResponse`: an encounter in progress, or a
+    // keystone run's pool and a combat resurrection, with no charge left) and do NOT narrow it - not to
     // `caster->IsInCombat()`, not to "the caster is in the encounter". The
     // handler bare-returns on that path *without* clearing the request, so a
     // request it refuses would sit pending for ever with nothing able to answer
@@ -747,7 +747,9 @@ void BotMgr::AcceptResurrectRequest(Player* bot, WorldSession* session)
     // bot in the instance for good. Change either half only together.
     if (caster)
         if (InstanceScript* instance = caster->GetInstanceScript())
-            if (instance->IsEncounterInProgress() && !instance->GetCombatResurrectionCharges())
+            if ((instance->IsEncounterInProgress()
+                    || (instance->IsKeystoneCombatResurrection() && bot->IsResurrectRequestCombatResurrection()))
+                && !instance->GetCombatResurrectionCharges())
             {
                 BotEvent("Combat", "death", "resurrection_answer").Bot(bot).Str("what", "declined").Str("resurrecter", casterName)
                     .Str("resurrecter_guid", casterGuid.ToString()).Str("reason", "combat_resurrection_charge_spent").Emit();

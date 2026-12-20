@@ -77,12 +77,14 @@ namespace BotBattleResPlan
         uint32 DiedMs = 0;
         bool InHazard = false;          // the corpse lies in a lasting hazard (a harmful liquid, a ground effect)
         bool Requested = false;         // a resurrect request is pending on it
+        bool Needed = true;             // a battle res is planned for it (in a keystone run's trash fight: a tank or healer)
     };
 
     struct Snapshot
     {
         uint32 NowMs = 0;
-        bool Encounter = false;         // an encounter of the instance is in progress
+        bool Encounter = false;         // a battle res window is open: an encounter of the instance is in progress, or a
+                                        // party of a keystone run (whose charges are the whole dungeon's) is in combat
         uint32 Charges = 0;             // its combat resurrection charges now
         std::vector<ObjectGuid> Parties;
         std::vector<Agent> Agents;

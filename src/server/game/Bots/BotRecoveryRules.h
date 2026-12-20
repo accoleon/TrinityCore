@@ -22,6 +22,7 @@
 #include <array>
 #include <cmath>
 #include <cstddef>
+#include <initializer_list>
 #include <vector>
 
 /// The death and wipe recovery decisions of a dungeon run (`BotRecoveryOrders`), on plain values so they are tested
@@ -49,6 +50,8 @@ namespace BotRecoveryRules
         bool Wipe = false;              // the run's wipe latch is on (enough of the party is dead)
         bool AllDead = false;           // no living member of the party is on the map
         bool Encounter = false;         // a boss encounter of the instance is in progress
+        bool Keystone = false;          // a keystone run's shared battle resurrection charges apply (the whole dungeon)
+        bool TankOrHealer = false;      // the dead member is the run's tank or a healer
         uint32 Charges = 0;             // the instance's battle resurrection charges
         bool BattleResReady = false;    // a living member carries a battle resurrection off cooldown
         bool Carrier = false;           // a living member in reach carries a resurrection
@@ -66,7 +69,9 @@ namespace BotRecoveryRules
     /// The dead member's call. A wipe (the latch, or nobody left standing) releases everyone together. In an encounter a
     /// ready battle resurrection with a charge is waited for; otherwise a resurrection after the fight is waited for
     /// while a carrier lives (the core holds the release while the encounter runs anyway). Out of an encounter a carrier
-    /// is waited for up to `ResWaitMs` from the death and `ResAfterCombatMs` past the fight's end.
+    /// is waited for up to `ResWaitMs` from the death and `ResAfterCombatMs` past the fight's end. In a keystone run a
+    /// tank or healer that dies in a trash fight waits for the battle resurrection while a charge and a ready one are
+    /// there (the dungeon's shared charges are spent on the roles a pull cannot finish without).
     inline DeathCall DecideDeath(DeathView const& view, DeathConfig const& config = {})
     {
         if (view.Wipe || view.AllDead)
@@ -77,6 +82,8 @@ namespace BotRecoveryRules
                 return DeathCall::WaitBattleRes;
             return view.Carrier ? DeathCall::WaitRes : DeathCall::Release;
         }
+        if (view.Keystone && view.TankOrHealer && view.PartyInCombat && view.BattleResReady && view.Charges > 0)
+            return DeathCall::WaitBattleRes;
         if (!view.Carrier)
             return DeathCall::Release;
         if (view.DeadMs >= config.ResWaitMs)
@@ -125,11 +132,31 @@ namespace BotRecoveryRules
         return best;
     }
 
-    /// The next waypoint of a run-back from route index \a at toward route index \a goal, the member at (x, y, z): the
-    /// waypoint advances one point toward the goal while the member stands within \a arriveYd of it, so the member walks
-    /// the route leg by leg rather than one straight line. Returns \a goal once it is reached.
+    /// Consecutive route points further apart than this are a hop, not a walked step: the leader crossed a nav link (a
+    /// gameobject's teleport, a drop, a jump) between them.
+    constexpr float ROUTE_HOP_YD = 20.0f;
+
+    /// The route index one step from \a at toward \a goal.
+    inline std::size_t RouteStep(std::size_t at, std::size_t goal)
+    {
+        return at < goal ? at + 1 : (at > goal ? at - 1 : at);
+    }
+
+    /// True when the step from route index \a from to \a to is a hop (`ROUTE_HOP_YD`).
+    inline bool RouteHop(std::vector<Point> const& route, std::size_t from, std::size_t to, float hopYd = ROUTE_HOP_YD)
+    {
+        if (from >= route.size() || to >= route.size() || from == to)
+            return false;
+        return Dist(route[from], route[to][0], route[to][1], route[to][2]) > hopYd;
+    }
+
+    /// The next waypoint of a run-back from route index \a at toward route index \a goal, the member at (x, y, z). The
+    /// member walks the route leg by leg rather than one straight line: the waypoint moves on to the point of the next
+    /// \a window points (up to the next hop) the member stands nearest, when that one is nearer than the waypoint and
+    /// within twice \a arriveYd (the member's own path passes a point a few yards off the leader's line), then one point
+    /// toward the goal while the member stands within \a arriveYd of it. Returns \a goal once it is reached.
     inline std::size_t RunBackNext(std::vector<Point> const& route, std::size_t at, std::size_t goal, float x, float y, float z,
-        float arriveYd)
+        float arriveYd, std::size_t window = 4)
     {
         if (route.empty())
             return goal;
@@ -137,9 +164,60 @@ namespace BotRecoveryRules
             at = route.size() - 1;
         if (goal >= route.size())
             goal = route.size() - 1;
+        float atYd = Dist(route[at], x, y, z);
+        std::size_t best = at;
+        float bestYd = atYd;
+        std::size_t probe = at;
+        for (std::size_t n = 0; n < window && probe != goal; ++n)
+        {
+            std::size_t const next = RouteStep(probe, goal);
+            if (RouteHop(route, probe, next))
+                break;
+            probe = next;
+            float const yd = Dist(route[probe], x, y, z);
+            if (yd < bestYd)
+            {
+                best = probe;
+                bestYd = yd;
+            }
+        }
+        if (best != at && bestYd <= arriveYd * 2.0f)
+            at = best;
         while (at != goal && Dist(route[at], x, y, z) <= arriveYd)
-            at = at < goal ? at + 1 : at - 1;
+            at = RouteStep(at, goal);
         return at;
+    }
+
+    /// The route point a run-back walks to from waypoint \a at: up to \a lookahead points on toward \a goal, stopping
+    /// before a hop (the member walks to the hop's near side and takes the link there).
+    inline std::size_t RunBackAhead(std::vector<Point> const& route, std::size_t at, std::size_t goal, std::size_t lookahead)
+    {
+        std::size_t ahead = at;
+        for (std::size_t n = 0; n < lookahead && ahead != goal; ++n)
+        {
+            std::size_t const next = RouteStep(ahead, goal);
+            if (RouteHop(route, ahead, next))
+                break;
+            ahead = next;
+        }
+        return ahead;
+    }
+
+    /// When waypoint \a at is the far side of a hop the member has not crossed yet: the hop's near-side route point (the
+    /// neighbour of \a at across the hop that the member stands nearer than \a at), else route.size().
+    inline std::size_t PendingHopFrom(std::vector<Point> const& route, std::size_t at, float x, float y, float z)
+    {
+        if (at >= route.size())
+            return route.size();
+        float const atYd = Dist(route[at], x, y, z);
+        for (std::size_t n : { at - 1, at + 1 })
+        {
+            if (n >= route.size())
+                continue;
+            if (RouteHop(route, n, at) && Dist(route[n], x, y, z) < atYd)
+                return n;
+        }
+        return route.size();
     }
 
     /// The route index a regroup after a wipe stands at: \a backYd of walked route before \a wipeIndex (the point

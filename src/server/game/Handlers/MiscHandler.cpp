@@ -478,7 +478,9 @@ void WorldSession::HandleResurrectResponse(WorldPackets::Misc::ResurrectResponse
     {
         if (InstanceScript* instance = ressPlayer->GetInstanceScript())
         {
-            if (instance->IsEncounterInProgress())
+            // a keystone run's pool is spent by a combat resurrection only, in or out of a boss encounter
+            if (instance->IsEncounterInProgress()
+                || (instance->IsKeystoneCombatResurrection() && GetPlayer()->IsResurrectRequestCombatResurrection()))
             {
                 if (!instance->GetCombatResurrectionCharges())
                     return;
