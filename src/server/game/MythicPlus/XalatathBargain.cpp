@@ -48,9 +48,12 @@ constexpr uint32 NPC_DEVOURING_RIFT = 257810;
 // Every bargain is cast after 60 s of party combat, the interval of Xal'atath's Bargain: Pulsar.
 constexpr uint32 BARGAIN_INTERVAL_MS = 60 * IN_MILLISECONDS;
 
-// Ascendant: 10 orbs around the party (retail fact). The ring radius and the Unstable Power absorb (the orb's scaled max
-// health: the spell's DB2 base points are 1) are not published.
+// Ascendant: 10 orbs around the party (retail fact), two at a time one second apart (the retail logs' Cosmic Ascension
+// begincasts of a wave: offsets 0, 0, 1, 1, 2, 2, 3, 3, 4, 4 s). The ring radius and the Unstable Power absorb (the orb's
+// scaled max health: the spell's DB2 base points are 1) are not published.
 constexpr uint32 ASCENDANT_ORB_COUNT = 10;
+constexpr uint32 ASCENDANT_ORBS_PER_STEP = 2;
+constexpr uint32 ASCENDANT_STEP_MS = 1000;
 constexpr float  ASCENDANT_ORB_RADIUS = 10.0f;
 constexpr double ASCENDANT_SHIELD_PCT_OF_HEALTH = 100.0;
 // a cast that neither finished nor failed (a cast that could not start) resolves this long after its DB2 cast time
@@ -163,7 +166,7 @@ public:
     XalatathBargainAscendant(ChallengeModeRun const* run, InstanceMap* map)
         : XalatathBargain(run, map, KEYSTONE_AFFIX_XALATATHS_BARGAIN_ASCENDANT, "Ascendant", SPELL_BARGAIN_ASCENDANT) { }
 
-    bool HasActive() const override { return !_orbs.empty(); }
+    bool HasActive() const override { return !_orbs.empty() || _wave.Left > 0; }
 
     std::string Stage(Player* /*player*/, bool succeed) override
     {
@@ -200,15 +203,46 @@ public:
 protected:
     void OnCastComplete(Creature* /*xalatath*/, Player* fighter) override
     {
-        uint32 castMs = GetCastTimeMs(SPELL_COSMIC_ASCENSION_CAST);
-        uint32 now = GameTime::GetGameTimeMS();
-        std::vector<std::string> results;
-        int64 shield = 0;
-        for (uint32 i = 0; i < ASCENDANT_ORB_COUNT; ++i)
+        _wave = Wave();
+        _wave.Fighter = fighter->GetGUID();
+        _wave.FighterName = fighter->GetName();
+        _wave.Center = fighter->GetPosition();
+        _wave.Left = ASCENDANT_ORB_COUNT;
+        _wave.NextMs = GameTime::GetGameTimeMS();
+        _wave.StartMs = _wave.NextMs;
+        SummonDueOrbs(fighter);
+    }
+
+    // The wave's orbs that are due: two a step, round the fighter where it stands now (where it stood at the cast when it
+    // is gone), each at its own place on the ring.
+    void SummonDueOrbs(Player* fighter)
+    {
+        uint32 const now = GameTime::GetGameTimeMS();
+        if (!_wave.Left || int32(now - _wave.NextMs) < 0)
+            return;
+        if (fighter && fighter->IsInWorld() && fighter->GetMap() == _map)
+            _wave.Center = fighter->GetPosition();
+        uint32 const castMs = GetCastTimeMs(SPELL_COSMIC_ASCENSION_CAST);
+        for (uint32 n = 0; n < ASCENDANT_ORBS_PER_STEP && _wave.Left; ++n)
         {
-            Position pos = fighter->GetPosition();
-            fighter->MovePositionToFirstCollision(pos, ASCENDANT_ORB_RADIUS, float(2 * M_PI) * i / ASCENDANT_ORB_COUNT);
-            Creature* orb = SummonBargainCreature(NPC_ORB_OF_ASCENDANCE, pos, fighter);
+            uint32 const i = ASCENDANT_ORB_COUNT - _wave.Left;
+            --_wave.Left;
+            Position pos = _wave.Center;
+            if (fighter && fighter->IsInWorld() && fighter->GetMap() == _map)
+                fighter->MovePositionToFirstCollision(pos, ASCENDANT_ORB_RADIUS, float(2 * M_PI) * i / ASCENDANT_ORB_COUNT);
+            else
+                pos.RelocateOffset({ ASCENDANT_ORB_RADIUS * std::cos(float(2 * M_PI) * i / ASCENDANT_ORB_COUNT),
+                    ASCENDANT_ORB_RADIUS * std::sin(float(2 * M_PI) * i / ASCENDANT_ORB_COUNT), 0.0f });
+            Player* levelSource = fighter;
+            if (!levelSource)
+                _map->DoOnPlayers([&levelSource](Player* player)
+                {
+                    if (!levelSource && player->IsAlive() && !player->IsGameMaster())
+                        levelSource = player;
+                });
+            if (!levelSource)
+                continue;
+            Creature* orb = SummonBargainCreature(NPC_ORB_OF_ASCENDANCE, pos, levelSource);
             if (!orb)
                 continue;
 
@@ -217,21 +251,28 @@ protected:
             amounts[EFFECT_0] = std::round(orb->CountPctFromMaxHealth(ASCENDANT_SHIELD_PCT_OF_HEALTH));
             amounts[EFFECT_2] = -100;
             ApplyAuraWithAmounts(orb, orb, SPELL_UNSTABLE_POWER, (1 << EFFECT_0) | (1 << EFFECT_2), amounts.data());
-            shield = GetAuraAmount(orb, SPELL_UNSTABLE_POWER, EFFECT_0);
+            _wave.Shield = GetAuraAmount(orb, SPELL_UNSTABLE_POWER, EFFECT_0);
+            _wave.Level = orb->GetLevel();
+            _wave.MaxHealth = orb->GetMaxHealth();
 
             SpellCastResult result = orb->CastSpell(orb, SPELL_COSMIC_ASCENSION_CAST, CastSpellExtraArgs());
-            results.push_back(Trinity::StringFormat("{}", uint32(result)));
+            _wave.Results.push_back(Trinity::StringFormat("{}", uint32(result)));
             _orbs.push_back({ orb->GetGUID(), now + castMs + ASCENDANT_CAST_GRACE_MS });
+            ++_wave.Summoned;
         }
-
-        Creature const* first = _orbs.empty() ? nullptr : _map->GetCreature(_orbs.front().Guid);
-        TC_LOG_INFO("server.mythicplus", "{}: {} Orb of Ascendance ({}) summoned around {}: level {}, max health {}, Unstable Power {} absorb {}, Cosmic Ascension {} "
-            "cast {} ms, cast results {}", Prefix(), _orbs.size(), NPC_ORB_OF_ASCENDANCE, fighter->GetName(), first ? first->GetLevel() : 0,
-            first ? first->GetMaxHealth() : 0, SPELL_UNSTABLE_POWER, shield, SPELL_COSMIC_ASCENSION_CAST, castMs, fmt::format("{}", fmt::join(results, " ")));
+        _wave.NextMs += ASCENDANT_STEP_MS;
+        if (_wave.Left)
+            return;
+        TC_LOG_INFO("server.mythicplus", "{}: {} Orb of Ascendance ({}) summoned around {} over {} ms ({} a step, {} ms apart): level {}, max health {}, "
+            "Unstable Power {} absorb {}, Cosmic Ascension {} cast {} ms, cast results {}", Prefix(), _wave.Summoned, NPC_ORB_OF_ASCENDANCE, _wave.FighterName,
+            now - _wave.StartMs, ASCENDANT_ORBS_PER_STEP, ASCENDANT_STEP_MS, _wave.Level, _wave.MaxHealth, SPELL_UNSTABLE_POWER, _wave.Shield,
+            SPELL_COSMIC_ASCENSION_CAST, castMs, fmt::format("{}", fmt::join(_wave.Results, " ")));
     }
 
     void UpdateActive(uint32 /*diff*/) override
     {
+        if (_wave.Left)
+            SummonDueOrbs(ObjectAccessor::GetPlayer(_map, _wave.Fighter));
         uint32 now = GameTime::GetGameTimeMS();
         for (std::size_t i = 0; i < _orbs.size();)
         {
@@ -285,6 +326,7 @@ protected:
                 ++count;
             }
         _orbs.clear();
+        _wave = Wave();
         return Trinity::StringFormat("{} Orb(s) of Ascendance", count);
     }
 
@@ -297,6 +339,22 @@ private:
         uint32 ResolveMs;
     };
     std::vector<Orb> _orbs;
+    // The wave being summoned: the orbs still to come and when the next step is due.
+    struct Wave
+    {
+        ObjectGuid Fighter;
+        std::string FighterName;
+        Position Center;
+        uint32 Left = 0;
+        uint32 NextMs = 0;
+        uint32 StartMs = 0;
+        uint32 Summoned = 0;
+        uint8 Level = 0;
+        uint64 MaxHealth = 0;
+        int64 Shield = 0;
+        std::vector<std::string> Results;
+    };
+    Wave _wave;
 };
 
 // ----- Voidbound -----------------------------------------------------------------------------------------------------------

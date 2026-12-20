@@ -364,6 +364,16 @@ namespace BotKickPlan
         }
     }
 
+    /// Of two kickers that both stand in range of a cast, whether \a a is asked before \a b (the order is rank order otherwise):
+    /// a non-healer first, then the shorter interrupt reach (a melee kick takes the cast in melee, a ranged one stays for the
+    /// casters only it reaches).
+    static bool InRangeBefore(Kicker const& a, Kicker const& b)
+    {
+        if (a.Healer != b.Healer)
+            return !a.Healer;
+        return a.RangeYd + 1.0f < b.RangeYd;
+    }
+
     std::vector<Order> PlanKicks(Snapshot const& snapshot, Lane const& lane, Config const& config,
         std::vector<Unassigned>* unassigned)
     {
@@ -493,8 +503,14 @@ namespace BotKickPlan
                 }
                 if (reach->InRange)
                 {
-                    inRange = kicker;
-                    break;
+                    if (kicker->Bot == need.Planned)
+                    {
+                        inRange = kicker;
+                        break;
+                    }
+                    if (!inRange || InRangeBefore(*kicker, *inRange))
+                        inRange = kicker;
+                    continue;
                 }
                 bool const canStepIn = reach->StepIn && Diff(need.EndMs, now) - int64(reach->TravelMs) >= int64(config.StepInMinLeftMs);
                 if (kicker->Bot == need.Planned)

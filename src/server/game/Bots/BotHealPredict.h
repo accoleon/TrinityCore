@@ -128,6 +128,9 @@ public:
     /// A creature's cast starting (`Spell::cast`): remembers the cast's root spell so a spell it triggers
     /// is credited to it, and when the creature last cast that spell.
     void NoteCast(Spell const* spell);
+    /// A dungeon creature began a cast with a cast bar (`enemy_cast_begin`): with `enemy_cast` (went off) and the kicks and stops,
+    /// the casts cut by the caster's death or another hold.
+    void NoteCastBegin(Spell const* spell);
     /// A creature's heal (`Unit::HealBySpell`) in a dungeon: one `Combat|timeline|enemy_heal` event.
     static void NoteEnemyHeal(Unit const* healer, Unit const* target, SpellInfo const* spell, uint32 heal, uint32 gain);
     /// Game time (ms) of \a caster's last `Spell::cast` of \a spellId within the last 10 minutes; 0 when none. Keyed by the

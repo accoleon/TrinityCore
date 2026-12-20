@@ -926,12 +926,18 @@ public:
     /// it, as kick needs of \a group; their casters are added to \a casters (the kick reach is read for them).
     void AddAffixKickNeeds(Map* map, ObjectGuid group, Player* anchor, std::vector<BotKickPlan::Need>& needs, std::vector<Unit*>& casters) const;
     static bool IsAffixCast(uint32 casterEntry, uint32 spell);
+    /// The interruptible casts and channels open on the creatures in combat with \a members that no timeline entry or affix
+    /// need named: kick needs of \a group ranked by the spell data (`OpenCastKickDanger`); their casters are added to \a casters.
+    void AddOpenCastKickNeeds(BotInstanceController& controller, Map* map, ObjectGuid group, std::vector<Player*> const& members, Player* anchor,
+        std::vector<BotKickPlan::Need>& needs, std::vector<Unit*>& casters) const;
     /// \a entry casts a keystone affix cast the party stops (`AFFIX_CASTS`).
     static bool IsAffixCaster(uint32 entry);
     /// The controller's tick after the kick plan: the open casts of \a needs no kick order covers are given to a member's
     /// stun, incapacitate or fear (`BotKickBoard::StopOrder`): a single-target stop for one cast, an area stop for two or
-    /// more (walking to the spot for affix casts). Requires the controller's lock.
-    void PlanStopOrders(BotInstanceController& controller, Map* map, std::vector<BotKickPlan::Need> const& needs);
+    /// more (walking to the spot for affix casts). A cast a kicker of its party can still take (its interrupt back before the
+    /// cast's last window, \a kickers) waits for the stop's own last window. Requires the controller's lock.
+    void PlanStopOrders(BotInstanceController& controller, Map* map, std::vector<BotKickPlan::Need> const& needs,
+        std::vector<BotKickPlan::Kicker> const& kickers);
     /// The executor of \a bot's stop order: walks to its spot, casts it, or drops it. True while it holds the bot.
     bool ExecuteStopOrder(Player* bot, uint32 nowMs);
     /// The cast site: \a bot's kick at \a caster's cast \a castId was accepted by the core (SPELL_CAST_OK).

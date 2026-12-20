@@ -298,6 +298,9 @@ namespace BotRotationDetail
     void AddTimelineCasters(Unit const* unit, Map const* map, std::vector<Unit*>& enemies);
     void CollectPredictedCasts(Unit* enemy, uint32 horizonMs, std::vector<PredictedCast>& out);
     int EntryKickDanger(BotTimeline::Entry const& entry, SpellInfo const* info, std::string& reason);
+    /// The danger rank of an open cast no timeline entry names, from its spell data: 2 heal, 3 crowd control or a channel that
+    /// hurts the party, 4 damage, 5 the rest.
+    int OpenCastKickDanger(SpellInfo const* info, bool channel, std::string& reason);
     bool IsCastBarSource(BotTimeline::Entry const& entry);
 
     /// One heal a party healer's cast in progress (or a hot/shield already on a member) lands on one member.

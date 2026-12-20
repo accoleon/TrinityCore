@@ -3712,6 +3712,8 @@ SpellCastResult Spell::prepare(SpellCastTargets const& targets, AuraEffect const
         if (Creature* caster = m_caster->ToCreature())
             if (caster->IsAIEnabled())
                 caster->AI()->OnSpellStart(GetSpellInfo());
+        if (m_caster->IsCreature() && !willCastDirectly)
+            sBotHealPredict->NoteCastBegin(this);
 
         if (willCastDirectly)
             cast(true);

@@ -57,6 +57,8 @@ namespace BotKickPlan
         uint32 CooldownLeftMs = 0;
         uint32 CooldownMs = 0;          // the interrupt's full cooldown
         bool Alive = true;
+        bool Healer = false;            // the party's healer: asked after the others
+        float RangeYd = 0.0f;           // the interrupt's reach: of the kickers in range, the shortest reach is asked first
     };
 
     /// How \a Bot's interrupt reaches \a Caster from where it stands now.
@@ -168,7 +170,9 @@ namespace BotKickPlan
     };
 
     /// The new orders for the needs no open order covers. Needs are taken by danger, then by end; each goes to the
-    /// first kicker in rank order of its group that: is alive, has not failed this cast already, will have its
+    /// kicker of its group that stands in range (of those, a non-healer before the healer, then the shortest interrupt reach,
+    /// so a ranged interrupt is kept for the casters out of melee, then rank order), else the first melee step-in in rank
+    /// order, that: is alive, has not failed this cast already, will have its
     /// interrupt back before the cast's last window (its cooldown now and the kicks it is already committed to), and
     /// reaches the caster (in range first, then a melee step-in that arrives in time). A cast predicted from SmartAI timers
     /// (`Need::Timer`) is ordered once its due time is within PredictLeadMs (plus the shortest step-in walk when no kicker

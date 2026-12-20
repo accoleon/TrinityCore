@@ -112,6 +112,18 @@ void BotHealPredict::SetHitSpell(Spell const* spell)
     tlHitSpell = spell;
 }
 
+void BotHealPredict::NoteCastBegin(Spell const* spell)
+{
+    Unit const* const caster = spell && spell->GetCaster() ? spell->GetCaster()->ToUnit() : nullptr;
+    if (!caster || !caster->IsCreature() || caster->IsControlledByPlayer() || spell->IsTriggered() || spell->GetCastTime() <= 0
+        || !caster->GetMap()->IsDungeon())
+        return;
+    BotEvent("Combat", "timeline", "enemy_cast_begin").By("framework").UInt("caster_entry", caster->GetEntry())
+        .UInt("caster_guid", caster->GetGUID().GetCounter()).UInt("spell", spell->GetSpellInfo()->Id)
+        .UInt("cast_id", spell->m_castId.GetCounter()).UInt("cast_ms", uint32(spell->GetCastTime())).UInt("map", caster->GetMapId())
+        .UInt("instance_id", caster->GetInstanceId()).Emit();
+}
+
 void BotHealPredict::NoteCast(Spell const* spell)
 {
     if (!spell)

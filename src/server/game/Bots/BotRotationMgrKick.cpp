@@ -862,6 +862,8 @@ void BotRotationMgr::PlanKickOrders(BotInstanceController& controller, Map* map)
             kicker.Name = member->GetName();
             kicker.KickSpell = kick->Id;
             kicker.Alive = member->IsAlive();
+            kicker.Healer = IsPartyHealer(member);
+            kicker.RangeYd = kick->GetMaxRange(false, member);
             auto const rank = kickBoard.InterruptRank.find(member->GetGUID());
             kicker.Rank = rank == kickBoard.InterruptRank.end() ? uint8(BOT_INTERRUPT_NO_RANK) : rank->second;
             snapshot.Kickers.push_back(kicker);
@@ -943,6 +945,7 @@ void BotRotationMgr::PlanKickOrders(BotInstanceController& controller, Map* map)
                 casters.push_back(caster);
         }
         AddAffixKickNeeds(map, groupGuid, anchor, snapshot.Needs, casters);
+        AddOpenCastKickNeeds(controller, map, groupGuid, members, anchor, snapshot.Needs, casters);
         for (KickerUnit const& kicker : kickers)
             for (Unit* const caster : casters)
                 if (KickStopsCaster(kicker.Bot, kicker.Kick, caster))
@@ -986,7 +989,7 @@ void BotRotationMgr::PlanKickOrders(BotInstanceController& controller, Map* map)
     board.Sweep(snapshot, config);
     std::vector<BotKickPlan::Unassigned> unassigned;
     board.Commit(BotKickPlan::PlanKicks(snapshot, board, config, &unassigned), now);
-    PlanStopOrders(controller, map, snapshot.Needs);
+    PlanStopOrders(controller, map, snapshot.Needs, snapshot.Kickers);
     // An open cast no kicker can take, once per cast instance: which kickers were passed over and why.
     for (BotKickPlan::Unassigned const& open : unassigned)
         if (KickSkipOnce(ObjectGuid::Empty, open.What->CastId.GetCounter(), open.What->Spell))
@@ -1213,6 +1216,9 @@ namespace
     constexpr float STOP_SPOT_REACHED_YD = 1.5f;
     /// An area stop's radius is shortened by this (the walk's last step, the caster's drift).
     constexpr float STOP_RADIUS_MARGIN_YD = 0.75f;
+    /// A stop on a cast a kicker can still take is ordered only this long before the stop's own last moment (its cast and
+    /// hold delay, the kick band's last window): the controller's tick and the executor's tick fit in it.
+    constexpr uint32 STOP_LAST_WINDOW_MS = 900;
     /// At most this many stops are ordered per party per pass.
     constexpr uint32 STOP_ORDERS_PER_PASS = 3;
 
@@ -1365,6 +1371,66 @@ void BotRotationMgr::AddAffixKickNeeds(Map* map, ObjectGuid group, Player* ancho
     }
 }
 
+void BotRotationMgr::AddOpenCastKickNeeds(BotInstanceController& controller, Map* map, ObjectGuid group, std::vector<Player*> const& members,
+    Player* anchor, std::vector<BotKickPlan::Need>& needs, std::vector<Unit*>& casters) const
+{
+    uint32 const now = getMSTime();
+    std::vector<Creature*> seen;
+    for (Player* const member : members)
+    {
+        if (!member->IsAlive())
+            continue;
+        for (auto const& [guid, reference] : member->GetCombatManager().GetPvECombatRefs())
+        {
+            Creature* const caster = reference->GetOther(member)->ToCreature();
+            if (!caster || !caster->IsAlive() || caster->GetMap() != map || caster->IsControlledByPlayer() || IsAffixCaster(caster->GetEntry())
+                || std::find(seen.begin(), seen.end(), caster) != seen.end())
+                continue;
+            seen.push_back(caster);
+            if (anchor->GetExactDist(caster) > AFFIX_CASTER_SEARCH_YD)
+                continue;
+            for (uint32 i = CURRENT_FIRST_NON_MELEE_SPELL; i < CURRENT_AUTOREPEAT_SPELL; ++i)
+            {
+                Spell* const spell = caster->GetCurrentSpell(CurrentSpellTypes(i));
+                if (!spell || !spell->m_spellInfo || spell->m_castId.IsEmpty() || spell->IsTriggered())
+                    continue;
+                bool const channel = spell->getState() == SPELL_STATE_CHANNELING;
+                if (!channel && !(spell->getState() == SPELL_STATE_PREPARING && spell->GetCastTime() > 0))
+                    continue;
+                if (!spell->m_spellInfo->CanBeInterrupted(anchor, caster))
+                    continue;
+                if (std::any_of(needs.begin(), needs.end(), [&](BotKickPlan::Need const& other)
+                    {
+                        return other.CastId == spell->m_castId || (other.CastId.IsEmpty() && other.Caster == caster->GetGUID() && other.Spell == spell->m_spellInfo->Id);
+                    }))
+                    continue;
+                int32 const left = channel ? spell->GetTimer() : spell->GetRemainingCastTime();
+                if (left <= 0)
+                    continue;
+                std::string reason;
+                BotKickPlan::Need need;
+                need.Group = group;
+                need.Caster = caster->GetGUID();
+                need.CasterEntry = caster->GetEntry();
+                need.Spell = spell->m_spellInfo->Id;
+                need.CastId = spell->m_castId;
+                need.StartMs = now;
+                need.EndMs = now + uint32(left);
+                need.Danger = uint8(OpenCastKickDanger(spell->m_spellInfo, channel, reason));
+                need.Planned = BotPullPlanOrders::PlannedBot(controller, group, BotPullPlan::EntryKind::Kick, need.Spell, need.CasterEntry, need.StartMs);
+                needs.push_back(need);
+                if (std::find(casters.begin(), casters.end(), caster) == casters.end())
+                    casters.push_back(caster);
+                if (KickSkipOnce(ObjectGuid::Empty, spell->m_castId.GetCounter(), 0))
+                    BotEvent("Group", "controller", "kick_open_need").By("framework").UInt("caster_entry", need.CasterEntry)
+                        .UInt("caster_guid", caster->GetGUID().GetCounter()).UInt("spell", need.Spell).UInt("cast_id", spell->m_castId.GetCounter())
+                        .Bool("channel", channel).UInt("end_in_ms", uint32(left)).UInt("danger", need.Danger).Str("why", reason)
+                        .UInt("instance_id", map->GetInstanceId()).Emit();
+            }
+        }
+    }
+}
+
 bool BotRotationMgr::IsAffixCaster(uint32 entry)
 {
     for (AffixCast const& affix : AFFIX_CASTS)
@@ -1381,7 +1447,8 @@ bool BotRotationMgr::IsAffixCast(uint32 casterEntry, uint32 spell)
     return false;
 }
 
-void BotRotationMgr::PlanStopOrders(BotInstanceController& controller, Map* map, std::vector<BotKickPlan::Need> const& needs)
+void BotRotationMgr::PlanStopOrders(BotInstanceController& controller, Map* map, std::vector<BotKickPlan::Need> const& needs,
+    std::vector<BotKickPlan::Kicker> const& kickers)
 {
     BotKickBoard& kickBoard = controller.KickBoard();
     BotKickPlan::Lane lane = controller.KickLane();
@@ -1412,7 +1479,7 @@ void BotRotationMgr::PlanStopOrders(BotInstanceController& controller, Map* map,
         if (!group)
             continue;
 
-        struct Open { BotKickPlan::Need const* Need; Unit* Caster; bool Affix; };
+        struct Open { BotKickPlan::Need const* Need; Unit* Caster; bool Affix; bool KickLater; };
         std::vector<Open> open;
         for (BotKickPlan::Need const& need : needs)
         {
@@ -1426,7 +1493,14 @@ void BotRotationMgr::PlanStopOrders(BotInstanceController& controller, Map* map,
             Unit* const caster = MapUnit(map, need.Caster);
             if (!caster || !caster->IsAlive() || caster->HasUnitState(UNIT_STATE_CONTROLLED))
                 continue;
-            open.push_back({ &need, caster, IsAffixCast(need.CasterEntry, need.Spell) });
+            // A kicker of the party whose interrupt is back before the cast's last window may still take it (it walks into
+            // reach, its order is given on a later tick): the stop waits for its own last window.
+            uint32 const lastWindow = need.EndMs - config.MinRemainingMs;
+            bool const kickLater = std::any_of(kickers.begin(), kickers.end(), [&](BotKickPlan::Kicker const& kicker)
+            {
+                return kicker.Group == groupGuid && kicker.Alive && kicker.KickSpell && !BotKickPlan::After(now + kicker.CooldownLeftMs, lastWindow);
+            });
+            open.push_back({ &need, caster, IsAffixCast(need.CasterEntry, need.Spell), kickLater });
         }
         if (open.empty())
             continue;
@@ -1513,6 +1587,8 @@ void BotRotationMgr::PlanStopOrders(BotInstanceController& controller, Map* map,
                                     continue;
                                 if (BotKickPlan::Diff(o.Need->EndMs, now) < int64(walkMs + castMs + config.MinRemainingMs))
                                     continue;
+                                if (!o.Affix && o.KickLater && BotKickPlan::Diff(o.Need->EndMs, now) > int64(walkMs + castMs + config.MinRemainingMs + STOP_LAST_WINDOW_MS))
+                                    continue;
                                 if (s == 0 && !member->IsWithinLOSInMap(o.Caster))
                                     continue;
                                 pick.Covers.push_back(i);
@@ -1537,6 +1613,8 @@ void BotRotationMgr::PlanStopOrders(BotInstanceController& controller, Map* map,
                             if (o.Caster->IsImmunedToSpell(hold, MAX_EFFECT_MASK, member))
                                 continue;
                             if (BotKickPlan::Diff(o.Need->EndMs, now) < int64(castMs + config.MinRemainingMs))
+                                continue;
+                            if (!o.Affix && o.KickLater && BotKickPlan::Diff(o.Need->EndMs, now) > int64(castMs + config.MinRemainingMs + STOP_LAST_WINDOW_MS))
                                 continue;
                             Pick pick;
                             pick.Bot = member;

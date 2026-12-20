@@ -270,6 +270,47 @@ namespace BotRotationDetail
         return 5;
     }
 
+    int OpenCastKickDanger(SpellInfo const* info, bool channel, std::string& reason)
+    {
+        int const spellRank = SpellKickDanger(info, reason);
+        if (spellRank < 4)
+            return spellRank;
+        auto const damages = [](SpellInfo const* spell)
+        {
+            for (SpellEffectInfo const& effect : spell->GetEffects())
+            {
+                switch (effect.Effect)
+                {
+                    case SPELL_EFFECT_SCHOOL_DAMAGE:
+                    case SPELL_EFFECT_WEAPON_DAMAGE:
+                    case SPELL_EFFECT_WEAPON_DAMAGE_NOSCHOOL:
+                    case SPELL_EFFECT_NORMALIZED_WEAPON_DMG:
+                    case SPELL_EFFECT_WEAPON_PERCENT_DAMAGE:
+                    case SPELL_EFFECT_HEALTH_LEECH:
+                    case SPELL_EFFECT_ENVIRONMENTAL_DAMAGE:
+                        return true;
+                    default:
+                        break;
+                }
+                if (effect.IsAura(SPELL_AURA_PERIODIC_DAMAGE) || effect.IsAura(SPELL_AURA_PERIODIC_DAMAGE_PERCENT) || effect.IsAura(SPELL_AURA_PERIODIC_LEECH))
+                    return true;
+            }
+            return false;
+        };
+        bool hurts = damages(info);
+        for (SpellEffectInfo const& effect : info->GetEffects())
+            if (!hurts && effect.TriggerSpell)
+                if (SpellInfo const* const triggered = sSpellMgr->GetSpellInfo(effect.TriggerSpell, DIFFICULTY_NONE))
+                    hurts = damages(triggered);
+        if (hurts && channel)
+        {
+            reason = "channel_damage";
+            return 3;
+        }
+        reason = hurts ? "damage" : "other";
+        return hurts ? 4 : 5;
+    }
+
     bool IsCastBarSource(BotTimeline::Entry const& entry)
     {
         return std::string_view(entry.Source) == "cast_bar";
