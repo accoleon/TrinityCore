@@ -58,6 +58,9 @@ enum MonkSpells
     SPELL_MONK_FACE_PALM                                = 389942,
     SPELL_MONK_EMPTY_BARREL_BUFF                        = 1265307,
     SPELL_MONK_EMPTY_BARREL_DAMAGE                      = 1265133,
+    SPELL_MONK_BRING_ME_ANOTHER_DRINK                   = 1265141,
+    SPELL_MONK_REFRESHING_DRINK                         = 1265140,
+    SPELL_MONK_REFRESHING_DRINK_HEAL                    = 1265145,
     SPELL_MONK_BLACKOUT_COMBO_BUFF                      = 228563,
     SPELL_MONK_MEDITATIVE_FOCUS                         = 1271105,
     SPELL_MONK_GAI_PLINS_IMPERIAL_BREW                  = 383700,
@@ -2224,6 +2227,60 @@ class spell_monk_gift_of_the_ox : public AuraScript
     void Register() override
     {
         OnProc += AuraProcFn(spell_monk_gift_of_the_ox::HandleProc);
+    }
+};
+
+// 1241059 - Celestial Infusion, 322507 - Celestial Brew, 115203 - Fortifying Brew: Bring Me Another 1265141 taps a fresh keg
+// on the cast, a Refreshing Drink 1265140 on the monk and nearby allies (the spell's own area and target cap) and an Empty
+// Barrel 1265307 (SimulationCraft's bring_me_another_3 callback).
+class spell_monk_bring_me_another_drink : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_REFRESHING_DRINK, SPELL_MONK_EMPTY_BARREL_BUFF });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_MONK_BRING_ME_ANOTHER_DRINK);
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* monk = GetCaster();
+        monk->CastSpell(monk, SPELL_MONK_REFRESHING_DRINK, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
+        monk->CastSpell(monk, SPELL_MONK_EMPTY_BARREL_BUFF, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
+        TC_LOG_DEBUG("spells.monk", "Bring Me Another 1265141: {} {} taps a Refreshing Drink and an Empty Barrel", monk->GetName(), GetSpellInfo()->Id);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_monk_bring_me_another_drink::HandleAfterCast);
+    }
+};
+
+// 1265140 - Refreshing Drink: the first damage taken drinks it, the monk's heal over time 1265145 on its holder (spell_proc
+// charge 1 ends the aura).
+class spell_monk_refreshing_drink : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_REFRESHING_DRINK_HEAL });
+    }
+
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
+    {
+        Unit* target = GetTarget();
+        Unit* caster = GetCaster();
+        if (!caster)
+            caster = target;
+        caster->CastSpell(target, SPELL_MONK_REFRESHING_DRINK_HEAL, TRIGGERED_FULL_MASK);
+        TC_LOG_DEBUG("spells.monk", "Refreshing Drink 1265140: {} drinks ({}'s)", target->GetName(), caster->GetName());
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_monk_refreshing_drink::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
     }
 };
 
@@ -6786,6 +6843,8 @@ void AddSC_monk_spell_scripts()
     RegisterSpellScript(spell_monk_anvil_and_stave);
     RegisterSpellAndAuraScriptPair(spell_monk_elixir_of_determination, spell_monk_elixir_of_determination_aura);
     RegisterSpellScript(spell_monk_gift_of_the_ox);
+    RegisterSpellScript(spell_monk_bring_me_another_drink);
+    RegisterSpellScript(spell_monk_refreshing_drink);
     RegisterSpellScript(spell_monk_expel_harm_brewmaster);
     RegisterSpellScript(spell_monk_chi_burst);
     RegisterSpellScript(spell_monk_chi_burst_damage);
