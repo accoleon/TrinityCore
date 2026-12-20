@@ -1,0 +1,20 @@
+# Blade Flurry: every copy batch goes to at most 7 targets (none on the struck target: the chain list is cleared)
+log "Blade Flurry 13877: .* to [1-7] targets" >= 1
+log "Blade Flurry 13877: .* to ([89]|[1-9][0-9]) targets" == 0
+# Between the Eyes: stacks keep their own durations
+log "Between the Eyes 315341: .* bonus [2-9] stacks" >= 1
+# Slayer's Dominance rolls on Cleave targets
+log "Slayer's Dominance 444767: .* Cleave roll on .* -> Slayer's Strike" >= 1
+# Reap the Storm from Cleave and from Sudden Death
+log "Reap the Storm 446005: .* Cleave hit" >= 1
+log "Reap the Storm 446005: .* Sudden Death" >= 1
+# Niuzao stomps on Blackout Kick
+log "Niuzao Stomp 227291: .* Niuzao stomps" >= 1
+# Breath of Fire burn on Keg Smash targets
+log "Breath of Fire 123725" >= 1
+# Surging Totem rain hasted by the owner
+log "Healing Rain 73920: Surging Totem rain .* casting speed 0\.[0-9]" >= 1
+# Rampant Ferocity multi-target bonus
+log "Rampant Ferocity 391710" >= 1
+# Ancestral Awakening heal (not reached: the staged healer casts no Healing Wave/Riptide)
+log "Ancestral Awakening 382311" >= 1

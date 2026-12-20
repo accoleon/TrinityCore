@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Per-fix dummy checks of item 1903's spell batch over one telemetry run.
 
-usage: dummy_checks.py EVENTS.sqlite RUN_ID
+usage: dummy_checks.py EVENTS.sqlite RUN_ID [LAST_SECONDS]
 
 Reads `Combat damage done`, `Combat heal done` and `Combat rotation cast_verified` rows of the staged party
 (dummy-party.stage) for one run_id and prints one block per fix.
@@ -15,7 +15,7 @@ from collections import defaultdict
 ROGUE, ARMS, FERAL, BREW, RESTO = "Saedragliax", "Tretrarreis", "Tuflashor", "Viadok", "Kukokarn"
 
 
-def load(path, run):
+def load(path, run, last=None):
     db = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
     names = dict(db.execute("SELECT guid, name FROM bot"))
     rows = []
@@ -26,6 +26,9 @@ def load(path, run):
         p = json.loads(payload)
         rows.append((t, names.get(guid, str(guid)), feature, p))
     rows.sort(key=lambda r: r[0])
+    if last and rows:
+        end = rows[-1][0]
+        rows = [r for r in rows if r[0] >= end - last * 1000]
     return rows
 
 
@@ -144,7 +147,7 @@ def resto(rows):
 
 def main():
     path, run = sys.argv[1], int(sys.argv[2])
-    rows = load(path, run)
+    rows = load(path, run, int(sys.argv[3]) if len(sys.argv) > 3 else None)
     print(f"run {run}: {len(rows)} rows, {span(rows):.0f} s of damage")
     for check in (blade_flurry, slayer, feral, brew, resto):
         check(rows)

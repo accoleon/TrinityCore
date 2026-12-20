@@ -1,0 +1,18 @@
+run 8: 74194 rows, 151 s of damage
+== Blade Flurry 22482: copies per source hit (<= 7), never on the source hit's target
+  22482 rows 5938; source instants 711; copies per source: median 4.0, max 10.0; copies on a single source's own target: 8
+  initial strike rows: 331850 0, 429951 115
+== Arms: Slayer's Strike 445579 per Cleave 845 cast; Reap the Storm 446005 volleys
+  Cleave volleys 26 (median 8.0 targets), 23 on 3+ targets; Slayer's Strike volleys 40; 3+-target Cleaves followed by a Slayer's Strike within 0.7 s: 16
+  Reap the Storm volleys 30; min gap 1 ms
+  Perfected Guillotine 1306624: 34 volleys, hits per volley 1.00
+== Feral: Rampant Ferocity 391710 per hit and per bite
+  536 hits in 60 bites; targets per bite median 11.0; per hit median 37679
+== Brewmaster: Niuzao's Stomp 227291 per Blackout Kick 205523; Breath of Fire burn 123725
+  Invoke Niuzao casts 2, Blackout Kick casts 28, Stomp volleys 7 (targets per volley median 11), Stomp per hit median 12897
+  Blackout Kicks inside the first Niuzao's 25 s: 5, Stomp volleys there: 4
+  Niuzao melee per hit median 12208 (24 swings)
+  burn ticks 807 on 13 targets; tick gap median 2000.0 ms; Breath of Fire casts 21
+== Restoration: Acid Rain 378597 volley interval; Ancestral Awakening 382311
+  Acid Rain volleys 95; interval peaks (s: count) [(1.7, 51), (1.5, 10), (1.8, 10), (0.9, 4), (0.6, 4), (0.7, 3)]
+  Healing Wave + Riptide heals 0, Ancestral Awakening heals 0

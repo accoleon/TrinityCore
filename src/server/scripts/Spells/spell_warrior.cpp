@@ -3201,6 +3201,10 @@ class spell_warr_slayers_dominance : public AuraScript
         bool const cleave = procSpell && procSpell->GetSpellInfo()->Id == SPELL_WARRIOR_CLEAVE;
         if (!actor || !target || target == actor || (!cleave && target != actor->GetVictim()))
             return false;
+        // Slayer's Strike is a melee-range strike: a Cleave target past its reach (the cone reaches 8 yd) does not roll, or
+        // its success would start the proc cooldown with a strike that cannot land.
+        if (cleave && target != actor->GetVictim() && !actor->IsWithinMeleeRange(target))
+            return false;
 
         // One roll per ability used: the strikes an ability triggers (Raging Blow's and Crushing Blow's two hands,
         // Rampage's four strikes, Odyn's Fury's hits) are triggered spells and do not roll again.
@@ -3222,10 +3226,13 @@ class spell_warr_slayers_dominance : public AuraScript
         PreventDefaultAction();
 
         Unit* caster = eventInfo.GetActor();
-        caster->CastSpell(eventInfo.GetActionTarget(), SPELL_WARRIOR_SLAYERS_STRIKE, CastSpellExtraArgsInit{
+        SpellCastResult const result = caster->CastSpell(eventInfo.GetActionTarget(), SPELL_WARRIOR_SLAYERS_STRIKE, CastSpellExtraArgsInit{
             .TriggerFlags = TRIGGERED_FULL_MASK,
             .TriggeringSpell = eventInfo.GetProcSpell()
         });
+        if (result != SPELL_CAST_OK)
+            TC_LOG_DEBUG("spells.warrior", "Slayer's Dominance 444767: {} Slayer's Strike at {} failed ({}, {:.1f} yd)", caster->GetName(),
+                eventInfo.GetActionTarget()->GetName(), uint32(result), caster->GetDistance(eventInfo.GetActionTarget()));
 
         // Imminent Demise 444769: every EFFECT_0 (3) Slayer's Strikes grant Sudden Death, when the warrior has Sudden Death.
         if (AuraEffect const* imminentDemise = caster->GetAuraEffect(SPELL_WARRIOR_IMMINENT_DEMISE_TALENT, EFFECT_0))

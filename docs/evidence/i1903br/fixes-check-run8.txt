@@ -1,0 +1,12 @@
+PASS  2  log  854 >= 1  Blade Flurry 13877: .* to [1-7] targets
+PASS  3  log  0 == 0  Blade Flurry 13877: .* to ([89]|[1-9][0-9]) targets
+PASS  5  log  16 >= 1  Between the Eyes 315341: .* bonus [2-9] stacks
+PASS  7  log  13 >= 1  Slayer's Dominance 444767: .* Cleave roll on .* -> Slayer's 
+PASS  9  log  4 >= 1  Reap the Storm 446005: .* Cleave hit
+PASS  10  log  25 >= 1  Reap the Storm 446005: .* Sudden Death
+PASS  12  log  6 >= 1  Niuzao Stomp 227291: .* Niuzao stomps
+PASS  14  log  244 >= 1  Breath of Fire 123725
+PASS  16  log  7 >= 1  Healing Rain 73920: Surging Totem rain .* casting speed 0\.[
+PASS  18  log  41 >= 1  Rampant Ferocity 391710
+FAIL  20  log  0 >= 1  Ancestral Awakening 382311
+check: 10 passed, 1 failed
