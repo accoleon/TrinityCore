@@ -638,6 +638,18 @@ void SmartScript::ProcessAction(SmartScriptHolder& e, Unit* unit, uint32 var0, u
                         uint32(target->IsWithinLOSInMap(me, LINEOFSIGHT_CHECK_VMAP, VMAP::ModelIgnoreFlags::M2)),
                         uint32(me->IsWithinLOS(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::M2)),
                         me->GetVictim() ? me->GetVictim()->GetName() : std::string("-"), uint32(me->isMoving()));
+                // A cast refused by a mechanic: the caster's control flags and the auras that carry a mechanic.
+                if (me && result == SPELL_FAILED_PREVENTED_BY_MECHANIC)
+                {
+                    std::string held;
+                    for (auto const& [auraId, app] : me->GetAppliedAuras())
+                        if (Aura const* aura = app->GetBase(); aura->GetSpellInfo()->GetAllEffectsMechanicMask() || aura->GetSpellInfo()->Mechanic)
+                            held += Trinity::StringFormat(" {} ({} mech {:#x} caster {} left {})", auraId, aura->GetSpellInfo()->SpellName->Str[DEFAULT_LOCALE],
+                                aura->GetSpellInfo()->GetAllEffectsMechanicMask(), aura->GetCaster() ? aura->GetCaster()->GetName() : std::string("-"), aura->GetDuration());
+                    TC_LOG_INFO("scripts.ai.los", "SmartAI cast held: {} (spawn {}) spell {} flags {:#x} flags2 {:#x} stunned {} rooted {} auras:{}",
+                        me->GetEntry(), me->GetSpawnId(), e.action.cast.spell, uint32(me->m_unitData->Flags), uint32(me->m_unitData->Flags2),
+                        uint32(me->HasUnitState(UNIT_STATE_STUNNED)), uint32(me->HasUnitState(UNIT_STATE_ROOT)), held);
+                }
 
                 TC_LOG_DEBUG("scripts.ai", "SmartScript::ProcessAction:: SMART_ACTION_CAST:: {} casts spell {} on target {} with castflags {} result {}",
                     me ? me->GetGUID() : go->GetGUID(), e.action.cast.spell, target->GetGUID(), e.action.cast.castFlags, uint32(result));
