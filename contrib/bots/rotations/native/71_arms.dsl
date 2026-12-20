@@ -32,12 +32,12 @@ include _kits/defend_deadly.dsl 118038 10
 include _kits/defend_hp.dsl 184364 10 35
 # Stances and defensives as the +24 reference Arms (Rq8vjW6TXLaMwYPA#1) uses them: Defensive Stance 386208 while the tank draws
 # a chained gather (18.2 and 112.3 s, each gather's start), Battle Stance 386164 back once the pack stacks (33.9 and 128.8 s)
-# and out of combat; Spell Reflection 23920 on its cooldown in combat (every 23-27 s: 38.6, 62.8, 85.3, 108.1 s); Impending
-# Victory 202168 on a hurt warrior (114.3 s).
-when in_combat and knows(386208) and ready(386208) and pull_gather == 1 and not has_aura(386208) -> cast 386208 self
-when knows(386164) and ready(386164) and not has_aura(386164) and (not in_combat or (pull_gather != 1 and pack_stacked(8, 70))) -> cast 386164 self
+# and outside a gather; Spell Reflection 23920 on its cooldown in combat (every 23-27 s: 38.6, 62.8, 85.3, 108.1 s); Impending
+# Victory 202168 at half health (once, 114.3 s).
+when knows(386208) and ready(386208) and pull_gather == 1 and not has_aura(386208) -> cast 386208 self
+when knows(386164) and ready(386164) and not has_aura(386164) and pull_gather != 1 and pack_stacked(8, 70) -> cast 386164 self
 when in_combat and knows(23920) and ready(23920) and attackers >= 1 and not has_aura(23920) -> cast 23920 self
-when in_combat and victim and knows(202168) and ready(202168) and self_hp_pct <= 70 and affordable(202168) -> cast 202168 victim
+when in_combat and victim and knows(202168) and ready(202168) and self_hp_pct <= 50 and affordable(202168) -> cast 202168 victim
 # step 2: 6673 Battle Shout
 when knows(6673) and self_level >= 10 and ready(6673) and any(party_members, hp_pct > 0 and distance <= 40 and not has_aura(6673)) and not weapon_imbued(6673) and not poison_class_up(6673) and not heal_not_needed(6673) and not dot_still_running(6673) -> cast 6673
 # Battle Stance 386164 (lasts until cancelled): +3% critical strike chance and +3% critical damage of the Arms strikes;

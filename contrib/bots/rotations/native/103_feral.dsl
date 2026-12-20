@@ -38,8 +38,10 @@ when knows(102543) and self_level >= 10 and ready(102543) and in_combat and vict
 when knows(106951) and not knows(102543) and self_level >= 10 and ready(106951) and in_combat and victim and pack_stacked(8, 70) and not own_aura_up(106951) -> cast 106951
 # step 6: 1244258 Chomp
 include _kits/buff.dsl 1244258 10
-# step 7: 274837 Feral Frenzy (5 combo points over its channel: cast at 2 or fewer, as SimulationCraft's Feral list does)
-when knows(274837) and self_level >= 10 and ready(274837) and in_combat and victim and power(4) <= 2 -> cast 274837 victim
+# step 7: 274837 Feral Frenzy (5 combo points over its channel: cast at 2 or fewer, as SimulationCraft's Feral list does).
+# With the Frantic Frenzy talent the core casts this row as Frantic Frenzy 1243807 (a spell override), so it is held as the
+# Frantic Frenzy row below is: for the stacked pack and a target in melee reach.
+when knows(274837) and self_level >= 10 and ready(274837) and in_combat and victim and pack_stacked(8, 70) and target_distance <= 5 and power(4) <= 2 -> cast 274837 victim
 # step 8: 1243807 Frantic Frenzy
 # Frantic Frenzy waits for the chained gather's pack to stack on the tank (`pack_stacked(8, 70)`), as Tiger's Fury and Incarnation do:
 # its five strikes each claw every enemy within 8 yd of the struck one, so it goes on the collapsed pack at the stand (the
