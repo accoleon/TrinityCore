@@ -10,7 +10,7 @@
   RefType 6); members gather within 60 yd of the entrance (max 180 s) and walk into the areatrigger, which teleports
   them through its TELEPORT action.
 - Den of Nalorakk entrance: areatrigger 524013 at map 0 (3257.57, -6307.87, 370.04) -> world_safe_locs 912190
-  (SQL 2026_12_19_01_world_den_of_nalorakk_entrance.sql), position from Zygor LibRover data_dungeons.lua:547.
+  (SQL 2026_12_19_03_world_den_of_nalorakk_entrance.sql), position from Zygor LibRover data_dungeons.lua:547.
 
 ## Between runs
 - `den-of-nalorakk-reset.stage` places the party at the Torntusk Overlook flight point; `.bots unbind <bot> 2825`
