@@ -1,0 +1,13 @@
+(False, 'behind=0 fresh') 168
+(False, 'behind=0 stale') 227
+(False, 'behind>0 fresh') 63
+(False, 'behind>0 stale') 1
+(True, 'behind=0 fresh') 44
+(True, 'behind=0 stale') 69
+(True, 'behind>0 fresh') 57
+95 1797750283332 3 2 4163.9013671875 -5123.83447265625 0.5632416009902954 Starvation Effigy 4248.52783203125 -5070.39501953125  'Territorial Matriarch' 154 (4161.25, -5119.70) in reach, behind; 'Spirit of Hunger' 164 (4176.73, -5088.91) out of reach, in front; 'Thornclaw Gatherer' 171 (4161.16, -5122.02) in reach, behind; 'Curious Yearling' 172 (4161.42, -5121.19) in reach, behind; 'Earthwhisper Tender' 175 (4165.49, -5084.62) out of reach, in front; 'Spirit of Hunger' 190 (4164.15, -5085.50) out of reach, in front; 'Thor
+95 1797750284338 5 0 4166.8115234375 -5121.884765625 0.5622609853744507 Starvation Effigy 4248.52783203125 -5070.39501953125  'Territorial Matriarch' 154 (4161.25, -5119.70) in reach, behind; 'Spirit of Hunger' 164 (4174.20, -5096.49) out of reach, in front; 'Thornclaw Gatherer' 171 (4162.84, -5122.05) in reach, behind; 'Curious Yearling' 172 (4162.67, -5121.40) in reach, behind; 'Earthwhisper Tender' 175 (4165.49, -5084.62) out of reach, in front; 'Spirit of Hunger' 190 (4164.19, -5086.05) out of reach, in front; 'Thor
+95 1797750292521 3 11 4188.69970703125 -5108.8154296875 3.369624376296997 Starvation Effigy 4184.6220703125 -5109.76171875  'Territorial Matriarch' 154 (4188.91, -5107.09) in reach, behind; 'Spirit of Hunger' 164 (4187.35, -5109.00) in reach, in front; 'Thornclaw Gatherer' 171 (4187.30, -5108.99) in reach, in front; 'Curious Yearling' 172 (4187.35, -5108.88) in reach, in front; 'Earthwhisper Tender' 175 (4188.50, -5105.99) in reach, behind; 'Spirit of Hunger' 190 (4191.01, -5105.84) in reach, behind; 'Thornclaw Gather
+95 1797750300371 5 4 4190.54638671875 -5109.73681640625 1.2561391592025757 Starvation Effigy 4191.61083984375 -5106.46630859375  'Territorial Matriarch' 154 (4188.91, -5107.09) in reach, in front; 'Spirit of Hunger' 164 (4187.35, -5109.00) in reach, behind; 'Thornclaw Gatherer' 171 (4187.30, -5108.99) in reach, behind; 'Earthwhisper Tender' 175 (4188.50, -5105.99) in reach, in front; 'Spirit of Hunger' 190 (4190.91, -5105.96) in reach, in front; 'Thornclaw Gatherer' 204 (4187.23, -5108.70) in reach, behind; 'Earthwhisper T
+---
+Counter({('target_near', 'spread'): 13, ('target_far', 'spread'): 9, ('target_far', 'stacked'): 6, ('target_near', 'stacked'): 2})

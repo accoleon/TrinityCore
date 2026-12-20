@@ -1,0 +1,59 @@
+PASS  2  log  3 == 3  did not pass Validate.*`spell_dru_(inner_peace|eclipse_aura)
+PASS  3  log  0 == 0  Spell [0-9]+ .*of script `(spell|at)_(warr|sha|rog|dru|monk)
+PASS  4  log  0 == 0  spell_rog_.*(did not match dbc|did not pass Validate)
+PASS  5  log  1 == 1  Validated [0-9]+ scripts
+PASS  6  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_19_13_world
+PASS  7  db  11 == 11  SELECT COUNT(*) FROM spell_script_names WHERE spell_id IN (5
+PASS  8  db  0 == 0  SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN 
+PASS  9  db  1 >= 1  SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id=2
+PASS  10  log  0 == 0  of script `spell_(warr|sha)_[a-z_]*` .*(did not match|does n
+PASS  11  log  0 == 0  did not pass Validate\(\) function of script `spell_(warr|sh
+PASS  12  log  0 == 0  Spell .* of script `spell_(warr|sha)_
+PASS  13  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_19_12_world
+PASS  14  db  17 == 17  SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN 
+PASS  15  db  0 == 0  SELECT COUNT(*) FROM spell_script_names WHERE (spell_id IN (
+PASS  16  log  0 == 0  did not pass Validate\(\) function of script `spell_monk
+PASS  17  log  0 == 0  script `(spell_monk|at_monk)[a-z_]*` does not have
+PASS  18  log  0 == 0  ValidateSpell(Info|Effect): Spell (450508|450521|450711|4507
+PASS  19  db  19 == 19  SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN 
+PASS  20  db  4 == 4  SELECT COUNT(*) FROM spell_proc WHERE SpellId IN (450508,450
+PASS  21  db  1 == 1  SELECT COUNT(*) FROM areatrigger_create_properties WHERE Id=
+PASS  22  db  1 == 1  SELECT state='RELEASED' FROM updates WHERE name='2026_12_19_
+PASS  23  log  0 == 0  Validate\(\) function of script .spell_dru_(predatory_swiftn
+PASS  24  log  0 == 0  did not match dbc effect data.*spell_dru_(predatory_swiftnes
+PASS  25  log  0 == 0  spell_learn_spell
+PASS  26  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_19_14_world
+PASS  27  db  2 == 2  SELECT COUNT(*) FROM spell_learn_spell WHERE entry=391548 AN
+PASS  28  db  9 == 9  SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN 
+PASS  29  log  0 == 0  spell_rog_.*(did not match dbc|did not pass Validate|does no
+PASS  30  log  0 == 0  Spell [0-9]+ .*of script `spell_rog_
+PASS  31  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_19_13_world
+PASS  32  db  2 == 2  SELECT COUNT(*) FROM spell_script_names WHERE spell_id IN (5
+PASS  33  db  3 == 3  SELECT COUNT(*) FROM spell_script_names WHERE (spell_id=1387
+PASS  34  db  1 == 1  SELECT state='RELEASED' FROM updates WHERE name='2026_12_19_
+PASS  35  db  2 == 2  SELECT COUNT(*) FROM spell_proc WHERE (SpellId=383785 AND Hi
+PASS  36  log  0 == 0  spell_proc.*(383785|383800)
+PASS  37  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_19_18_world
+PASS  38  db  1 == 1  SELECT COUNT(*) FROM spell_script_names WHERE spell_id=45082
+PASS  39  log  0 == 0  spell_monk_residual_single_target
+PASS  40  log  0 == 0  Spell 450820 .*won't have effect|spell_monk_residual_single_
+PASS  41  log  1 >= 1  World initialized
+PASS  42  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_18_01_chara
+PASS  43  db  1 == 1  SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id=2
+PASS  44  log  0 == 0  264_restoration|rotation.*264.*(refus|error|fail)
+PASS  45  log  0 == 0  (did not pass Validate|did not match dbc|does not have|won.t
+PASS  46  log  0 == 0  Spell [0-9]+ .*of script `(spell|at)_(warr|rog|monk)_
+PASS  47  log  0 == 0  ValidateSpell(Info|Effect): Spell (113746|383800|322729|1072
+PASS  48  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_19_19_world
+PASS  49  db  4 == 4  SELECT COUNT(*) FROM spell_script_names WHERE (spell_id=8647
+PASS  50  db  0 == 0  SELECT COUNT(*) FROM updates WHERE name='2026_12_19_17_world
+PASS  51  db  15 == 15  SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id I
+PASS  52  db  1 == 1  SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id=2
+PASS  53  log  0 == 0  Spell (77130|88423|4987|527|115450|383016|392378|393024|3906
+PASS  54  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_19_20_world
+PASS  55  db  5 == 5  SELECT COUNT(*) FROM spell_script_names WHERE (spell_id=7713
+PASS  56  log  0 == 0  spell_(sha_purify_spirit|dru_natures_cure|pal_cleanse|pri_pu
+PASS  57  db  1 == 1  SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='nat
+PASS  58  db  1 == 1  SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='nat
+PASS  59  log  0 == 0  268_brewmaster|rotation.*268.*(refus|error|fail|unknown)
+check: 58 passed, 0 failed
