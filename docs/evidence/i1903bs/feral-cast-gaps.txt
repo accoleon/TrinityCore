@@ -1,0 +1,40 @@
+# Feral cast gaps (rotation cast_verified intervals in combat, <= 8 s, between combat spells), classified by what the gap holds
+# energy: the cast that ends the gap starts at or within 8 of its Energy cost (Bite/Ravage 50 by the rule, Shred 40, Swipe/Rake 35, Primal Wrath/Rip 20)
+## before: i1903bm runs 3-4 (20 +24 parties; $RUNTIME_ROOT/evidence/i1903bm/bots-events-final.sqlite.zst)
+in-combat intervals 8385 gaps 1368 0.163
+457 0.306 energy:-
+193 0.124 energy:behind+hazard
+117 0.077 not_energy:behind+hazard
+114 0.076 not_energy:-
+44 0.035 energy:behind+new_target+target_switch
+17 0.032 not_energy:behind+encounter+new_target+target_switch
+36 0.032 not_energy:behind+new_target+target_switch
+38 0.03 not_energy:new_target
+34 0.024 energy:new_target
+27 0.02 not_energy:behind+encounter+hazard
+12 0.02 not_energy:behind+encounter+target_switch
+16 0.019 not_energy:behind+hazard+target_switch
+28 0.018 not_energy:behind+hazard+new_target
+16 0.016 not_energy:behind+hazard+new_target+target_switch
+21 0.016 energy:behind+encounter+hazard
+18 0.014 energy:behind+hazard+target_switch
+energy share of excess gap time 0.572
+## after: i1903bs runs 3-4 (8 +24 parties; $RUNTIME_ROOT/evidence/i1903bs/bots-events-final.sqlite.zst)
+in-combat intervals 2820 gaps 406 0.144
+184 0.418 energy:-
+26 0.067 not_energy:behind+hazard
+32 0.066 not_energy:-
+26 0.066 energy:behind+hazard
+7 0.042 not_energy:behind+encounter+new_target+target_switch
+9 0.034 not_energy:behind+encounter+hazard
+15 0.026 not_energy:new_target
+11 0.022 energy:new_target
+8 0.018 energy:behind+new_target+target_switch
+5 0.017 energy:behind
+8 0.016 energy:hazard
+6 0.014 energy:behind+target_switch
+4 0.014 not_energy:behind+hazard+new_target+target_switch
+2 0.014 not_energy:new_target+target_switch
+5 0.013 energy:behind+hazard+new_target
+4 0.011 energy:target_switch
+energy share of excess gap time 0.642

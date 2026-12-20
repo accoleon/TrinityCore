@@ -1,0 +1,77 @@
+parties: 8 ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']
+
+== cone facing (key start to first wipe)
+  spell     845 enemies  3-4: casts  165 turned 0.07 struck/cast 3.02 -> 3.10  share 0.94 -> 0.97
+  spell     845 enemies  5-6: casts    4 turned 0.25 struck/cast 3.75 -> 4.50  share 0.75 -> 0.90
+  spell     845 enemies   7+: casts   16 turned 0.06 struck/cast 8.31 -> 8.50  share 0.91 -> 0.93
+  spell  100780 enemies  3-4: casts  202 turned 0.00 struck/cast 3.14 -> 3.15  share 1.00 -> 1.00
+  spell  100780 enemies   7+: casts    7 turned 0.43 struck/cast 8.29 -> 9.00  share 0.74 -> 0.81
+  spell  115181 enemies  3-4: casts  121 turned 0.07 struck/cast 2.85 -> 2.93  share 0.89 -> 0.92
+  spell  115181 enemies  5-6: casts    8 turned 0.38 struck/cast 2.50 -> 2.88  share 0.49 -> 0.56
+  spell  115181 enemies   7+: casts   10 turned 0.40 struck/cast 6.10 -> 6.80  share 0.63 -> 0.70
+  spell  205523 enemies  3-4: casts  147 turned 0.01 struck/cast 3.14 -> 3.16  share 0.99 -> 1.00
+  spell  205523 enemies  5-6: casts    3 turned 0.33 struck/cast 3.00 -> 4.00  share 0.53 -> 0.71
+  spell  205523 enemies   7+: casts   11 turned 0.27 struck/cast 6.00 -> 7.00  share 0.62 -> 0.73
+  spell  441591 enemies  3-4: casts   62 turned 0.03 struck/cast 3.18 -> 3.21  share 0.98 -> 0.99
+  spell  441591 enemies  5-6: casts    2 turned 0.50 struck/cast 4.50 -> 5.00  share 0.82 -> 0.91
+  spell  441591 enemies   7+: casts    3 turned 0.00 struck/cast 11.33 -> 11.33  share 1.00 -> 1.00
+
+== crit flag on spell damage rows
+  Arms         spell/periodic rows  24365 crit   9005 (0.37)
+  Brewmaster   spell/periodic rows  35124 crit   5930 (0.17)
+  Feral        spell/periodic rows  26100 crit   9852 (0.38)
+  Outlaw       spell/periodic rows  78831 crit  13894 (0.18)
+  Restoration  spell/periodic rows   7147 crit   2387 (0.33)
+
+== tracked aura uptime over the window (mean of the parties)
+  Arms           260708: uptime 0.85  applications 48
+  Arms           445584: uptime 0.76  applications 63
+  Arms           445606: uptime 0.61  applications 97
+  Arms          1300670: uptime 0.57  applications 300
+  Arms           334783: uptime 0.51  applications 72
+  Arms           386633: uptime 0.46  applications 363
+  Arms          1269391: uptime 0.44  applications 334
+  Arms           107574: uptime 0.36  applications 83
+  Arms            52437: uptime 0.25  applications 367
+  Arms          1270731: uptime 0.16  applications 88
+  Arms           446035: uptime 0.11  applications 88
+  Arms             2825: uptime 0.06  applications 7
+  Arms          1295132: uptime 0.06  applications 16
+  Arms           195627: uptime 0.00  applications 8
+  Brewmaster     450508: uptime 1.00  applications 0
+  Brewmaster     215479: uptime 0.68  applications 474
+  Brewmaster    1270990: uptime 0.49  applications 525
+  Brewmaster    1241059: uptime 0.34  applications 106
+  Brewmaster     450711: uptime 0.19  applications 114
+  Brewmaster     228563: uptime 0.17  applications 641
+  Brewmaster    1236616: uptime 0.11  applications 16
+  Brewmaster       2825: uptime 0.07  applications 8
+  Feral         1263939: uptime 0.82  applications 68
+  Feral          391876: uptime 0.47  applications 216
+  Feral            5217: uptime 0.45  applications 133
+  Feral         1301600: uptime 0.37  applications 45
+  Feral          102543: uptime 0.33  applications 50
+  Feral          252071: uptime 0.33  applications 50
+  Feral         1236994: uptime 0.11  applications 16
+  Feral          135700: uptime 0.11  applications 681
+  Feral            2825: uptime 0.07  applications 8
+  Feral         1244483: uptime 0.06  applications 144
+  Feral          391882: uptime 0.03  applications 186
+  Feral          102547: uptime 0.01  applications 112
+  Feral          195627: uptime 0.00  applications 6
+  Outlaw         315496: uptime 0.90  applications 9
+  Outlaw        1214909: uptime 0.86  applications 130
+  Outlaw          13877: uptime 0.72  applications 142
+  Outlaw         315341: uptime 0.44  applications 190
+  Outlaw        1214934: uptime 0.40  applications 60
+  Outlaw         195627: uptime 0.35  applications 517
+  Outlaw        1214935: uptime 0.33  applications 51
+  Outlaw          13750: uptime 0.24  applications 73
+  Outlaw        1214937: uptime 0.13  applications 19
+  Outlaw        1295132: uptime 0.11  applications 16
+  Outlaw        1301405: uptime 0.09  applications 228
+  Outlaw           2825: uptime 0.07  applications 8
+  Restoration     73685: uptime 0.34  applications 153
+  Restoration   1295132: uptime 0.11  applications 16
+  Restoration     53390: uptime 0.10  applications 479
+  Restoration      2825: uptime 0.07  applications 8

@@ -1,0 +1,104 @@
+### arms
+ -- ALL reference: 113.97M over 102 in-combat s = 1.12M/cs;  ours: 519.95M over 1563 in-combat s = 332.6k/cs (ratio 0.30)
+      50622 Bladestorm                           ref cpm   0.0 hit/c 132.00 | ours cpm   0.0 hit/c  21.73
+        845 Cleave                               ref cpm  15.3 hit/c  11.08 | ours cpm   8.0 hit/c   2.22
+     260798 Execute                              ref cpm   0.0 hit/c   1.86 | ours cpm   0.0 hit/c   1.27
+       7384 Overpower                            ref cpm   8.2 hit/c   1.93 | ours cpm   8.2 hit/c   1.57
+      12294 Mortal Strike                        ref cpm  13.5 hit/c   1.09 | ours cpm   7.4 hit/c   2.95
+    1269383 Heroic Strike                        ref cpm   0.6 hit/c  19.00 | ours cpm   2.5 hit/c   1.44
+       1464 Slam                                 ref cpm   0.6 hit/c  32.00 | ours cpm   1.4 hit/c   4.89
+     167105 Colossus Smash                       ref cpm   1.8 hit/c  11.67 | ours cpm   2.8 hit/c   2.01
+     281000 Execute                              ref cpm  16.5 hit/c   0.00 | ours cpm  15.9 hit/c   0.00
+     107574 Avatar                               ref cpm   1.2 hit/c   0.00 | ours cpm   1.5 hit/c   0.00
+     260708 Sweeping Strikes                     ref cpm   2.4 hit/c   0.00 | ours cpm   1.8 hit/c   0.00
+     446035 Bladestorm                           ref cpm   2.4 hit/c   0.00 | ours cpm   1.6 hit/c   0.00
+ -- 7+ reference: 105.60M over 70 in-combat s = 1.51M/cs;  ours: 5.33M over 11 in-combat s = 484.7k/cs (ratio 0.32)
+        845 Cleave                               ref cpm  18.9 hit/c  12.50 | ours cpm  16.4 hit/c   8.33
+      50622 Bladestorm                           ref cpm   0.0 hit/c 132.00 | ours cpm     - hit/c      -
+     260798 Execute                              ref cpm   0.0 hit/c   1.95 | ours cpm   0.0 hit/c   1.50
+       7384 Overpower                            ref cpm  10.3 hit/c   1.92 | ours cpm   5.5 hit/c   2.00
+      12294 Mortal Strike                        ref cpm  17.1 hit/c   1.00 | ours cpm   0.0 hit/c      -
+       1464 Slam                                 ref cpm   0.9 hit/c  27.00 | ours cpm   0.0 hit/c      -
+    1269383 Heroic Strike                        ref cpm   0.0 hit/c      - | ours cpm     - hit/c      -
+     167105 Colossus Smash                       ref cpm   2.6 hit/c  11.67 | ours cpm   5.5 hit/c   2.00
+     281000 Execute                              ref cpm  18.9 hit/c   0.00 | ours cpm  10.9 hit/c   0.00
+     107574 Avatar                               ref cpm   1.7 hit/c   0.00 | ours cpm   5.5 hit/c   0.00
+     260708 Sweeping Strikes                     ref cpm   1.7 hit/c   0.00 | ours cpm     - hit/c      -
+     446035 Bladestorm                           ref cpm   3.4 hit/c   0.00 | ours cpm     - hit/c      -
+### feral
+ -- ALL reference: 144.98M over 96 in-combat s = 1.51M/cs;  ours: 498.12M over 1735 in-combat s = 287.2k/cs (ratio 0.19)
+       1079 Rip                                  ref cpm   0.0 hit/c      - | ours cpm   1.5 hit/c  58.88
+     155722 Rake                                 ref cpm   0.0 hit/c  13.65 | ours cpm   0.0 hit/c   8.45
+     441591 Ravage                               ref cpm   6.9 hit/c  11.45 | ours cpm   5.3 hit/c   1.91
+     106785 Swipe                                ref cpm  16.2 hit/c  10.27 | ours cpm  10.7 hit/c   2.33
+     285381 Primal Wrath                         ref cpm   6.9 hit/c  11.09 | ours cpm   5.2 hit/c   2.62
+      22568 Ferocious Bite                       ref cpm  11.9 hit/c   1.00 | ours cpm   5.8 hit/c   1.00
+       1822 Rake                                 ref cpm  10.6 hit/c   2.00 | ours cpm   6.8 hit/c   1.00
+       5221 Shred                                ref cpm     - hit/c      - | ours cpm   7.1 hit/c   1.00
+     102547 Prowl                                ref cpm   0.6 hit/c   0.00 | ours cpm     - hit/c      -
+       5215 Prowl                                ref cpm   0.6 hit/c   0.00 | ours cpm     - hit/c      -
+ -- 7+ reference: 139.99M over 72 in-combat s = 1.94M/cs;  ours: 14.12M over 13 in-combat s = 1.09M/cs (ratio 0.56)
+       1079 Rip                                  ref cpm   0.0 hit/c      - | ours cpm   0.0 hit/c      -
+     441591 Ravage                               ref cpm   8.3 hit/c  12.30 | ours cpm   9.2 hit/c   5.50
+     285381 Primal Wrath                         ref cpm   7.5 hit/c  12.56 | ours cpm  13.8 hit/c  10.33
+     155722 Rake                                 ref cpm   0.0 hit/c  15.69 | ours cpm   0.0 hit/c  12.00
+      22568 Ferocious Bite                       ref cpm  15.8 hit/c   1.00 | ours cpm  13.8 hit/c   1.00
+     106785 Swipe                                ref cpm  15.8 hit/c  12.63 | ours cpm   4.6 hit/c   0.00
+       1822 Rake                                 ref cpm  10.8 hit/c   2.00 | ours cpm   9.2 hit/c   1.00
+     102547 Prowl                                ref cpm   0.8 hit/c   0.00 | ours cpm     - hit/c      -
+### outlaw
+ -- ALL reference: 101.96M over 114 in-combat s = 894.4k/cs;  ours: 577.49M over 1646 in-combat s = 350.9k/cs (ratio 0.39)
+     315341 Between the Eyes                     ref cpm  10.5 hit/c   1.00 | ours cpm   7.5 hit/c   1.00
+       2098 Dispatch                             ref cpm   8.9 hit/c   1.00 | ours cpm  12.5 hit/c   1.00
+     193315 Sinister Strike                      ref cpm   8.9 hit/c   1.00 | ours cpm  11.2 hit/c   1.00
+      13750 Adrenaline Rush                      ref cpm   1.6 hit/c   0.00 | ours cpm   1.3 hit/c   0.00
+     315496 Slice and Dice                       ref cpm   0.5 hit/c   0.00 | ours cpm     - hit/c      -
+     381989 Keep It Rolling                      ref cpm   1.1 hit/c   0.00 | ours cpm   0.6 hit/c   0.00
+    1214909 Roll the Bones                       ref cpm   1.1 hit/c   0.00 | ours cpm   2.3 hit/c   0.00
+     271877 Blade Rush                           ref cpm   4.7 hit/c   0.00 | ours cpm   3.0 hit/c   0.00
+    1224098 Tricks of the Trade                  ref cpm   1.1 hit/c   0.00 | ours cpm     - hit/c      -
+ -- 7+ reference: 96.65M over 76 in-combat s = 1.27M/cs;  ours: 16.65M over 10 in-combat s = 1.67M/cs (ratio 1.31)
+     315341 Between the Eyes                     ref cpm  13.4 hit/c   1.00 | ours cpm   6.0 hit/c   2.00
+       2098 Dispatch                             ref cpm  11.8 hit/c   1.00 | ours cpm  12.0 hit/c   1.00
+     193315 Sinister Strike                      ref cpm   9.5 hit/c   1.00 | ours cpm     - hit/c      -
+     381989 Keep It Rolling                      ref cpm   1.6 hit/c   0.00 | ours cpm     - hit/c      -
+    1214909 Roll the Bones                       ref cpm   0.8 hit/c   0.00 | ours cpm     - hit/c      -
+     271877 Blade Rush                           ref cpm   6.3 hit/c   0.00 | ours cpm     - hit/c      -
+      13750 Adrenaline Rush                      ref cpm   2.4 hit/c   0.00 | ours cpm     - hit/c      -
+### brewmaster
+ -- ALL reference: 51.31M over 108 in-combat s = 474.1k/cs;  ours: 293.89M over 1744 in-combat s = 168.5k/cs (ratio 0.36)
+     100780 Tiger Palm                           ref cpm   8.3 hit/c   1.00 | ours cpm  16.3 hit/c   1.00
+     121253 Keg Smash                            ref cpm  11.6 hit/c  10.19 | ours cpm   9.8 hit/c   2.18
+     205523 Blackout Kick                        ref cpm  10.0 hit/c   2.89 | ours cpm  11.2 hit/c   1.87
+     115181 Breath of Fire                       ref cpm  10.5 hit/c  10.63 | ours cpm   8.7 hit/c   1.91
+     322109 Touch of Death                       ref cpm   0.6 hit/c   1.00 | ours cpm   0.6 hit/c   1.00
+    1241059 Celestial Infusion                   ref cpm   3.3 hit/c   0.00 | ours cpm   2.0 hit/c   0.00
+ -- 7+ reference: 49.27M over 82 in-combat s = 600.9k/cs;  ours: 7.41M over 34 in-combat s = 218.1k/cs (ratio 0.36)
+     121253 Keg Smash                            ref cpm  13.2 hit/c  11.28 | ours cpm   8.8 hit/c   7.40
+     205523 Blackout Kick                        ref cpm  11.7 hit/c   3.00 | ours cpm   7.1 hit/c   3.00
+     100780 Tiger Palm                           ref cpm  10.2 hit/c   1.00 | ours cpm   5.3 hit/c   1.00
+     115181 Breath of Fire                       ref cpm  11.7 hit/c  12.31 | ours cpm   5.3 hit/c   5.67
+     322109 Touch of Death                       ref cpm   0.7 hit/c   1.00 | ours cpm     - hit/c      -
+    1241059 Celestial Infusion                   ref cpm   3.7 hit/c   0.00 | ours cpm   3.5 hit/c   0.00
+### restoration
+ -- ALL reference: 9.23M over 106 in-combat s = 87.3k/cs;  ours: 73.49M over 1773 in-combat s = 41.5k/cs (ratio 0.47)
+     188443 Chain Lightning                      ref cpm   0.6 hit/c   3.00 | ours cpm   1.7 hit/c   2.18
+     188196 Lightning Bolt                       ref cpm     - hit/c      - | ours cpm   1.3 hit/c   0.92
+     470411 Flame Shock                          ref cpm     - hit/c      - | ours cpm   2.0 hit/c   0.00
+       1064 Chain Heal                           ref cpm   9.1 hit/c   0.00 | ours cpm   2.2 hit/c   0.00
+      77472 Healing Wave                         ref cpm  10.2 hit/c   0.00 | ours cpm  13.6 hit/c   0.00
+       8004 Healing Surge                        ref cpm     - hit/c      - | ours cpm   6.9 hit/c   0.00
+      73685 Unleash Life                         ref cpm   2.3 hit/c   0.00 | ours cpm   2.7 hit/c   0.00
+      51505 Lava Burst                           ref cpm     - hit/c      - | ours cpm   2.4 hit/c   0.00
+      61295 Riptide                              ref cpm   9.7 hit/c   0.00 | ours cpm   8.5 hit/c   0.00
+       5394 Healing Stream Totem                 ref cpm   2.8 hit/c   0.00 | ours cpm   4.2 hit/c   0.00
+     444995 Surging Totem                        ref cpm   2.3 hit/c   0.00 | ours cpm   2.4 hit/c   0.00
+ -- 7+ reference: 4.15M over 16 in-combat s = 259.2k/cs;  ours: 1.15M over 6 in-combat s = 191.5k/cs (ratio 0.74)
+     188443 Chain Lightning                      ref cpm   3.8 hit/c   3.00 | ours cpm     - hit/c      -
+      77472 Healing Wave                         ref cpm  11.2 hit/c   0.00 | ours cpm     - hit/c      -
+       8004 Healing Surge                        ref cpm     - hit/c      - | ours cpm  10.0 hit/c   0.00
+     444995 Surging Totem                        ref cpm   3.8 hit/c   0.00 | ours cpm     - hit/c      -
+       1064 Chain Heal                           ref cpm  11.2 hit/c   0.00 | ours cpm  10.0 hit/c   0.00
+      73685 Unleash Life                         ref cpm   7.5 hit/c   0.00 | ours cpm     - hit/c      -
+       5394 Healing Stream Totem                 ref cpm     - hit/c      - | ours cpm  10.0 hit/c   0.00
+      61295 Riptide                              ref cpm  11.2 hit/c   0.00 | ours cpm  20.0 hit/c   0.00
