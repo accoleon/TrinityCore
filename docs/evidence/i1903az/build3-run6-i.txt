@@ -1,0 +1,122 @@
+    0.3 Viadoki       boon pick {"boss": 241812, "use_entry": 257419, "spawn": 11000454, "aura": 1271545, "refresh_s": 0, "lacking": 5, "usable": 2, "yd": 132.971923828125}
+    0.3 Viadoki       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 241813, "guard": "Thornclaw Gatherer", "guard_spawn": 11000473, "guard_yd": 21.533409118652344, "yd": 132.971923828125}
+   17.8 Viadoki       route_pull {"route_pull": 1, "previous": 0, "boss": 241812, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000510, "yd": 95.15381622314453, "pack": 2}
+   17.9 Viadoki       chain      {"result": "nothing_to_gather", "chain": 12, "spawns": 4, "living": 2, "added": 0, "pack": 2, "tank_hp_pct": 100, "x": 4349.7998046875, "y": -4951.10009765625}
+   17.9 Viadoki       walk_plan  {"result": "planned", "pull_n": 1, "head_spawn": 11000510, "gather": false, "chain": 12, "legs": 1, "order": "11000510", "detours": 0, "blocked": 0, "route": true, "threats": 8, "asked_ms": 80}
+   18.0 Viadoki       walk_plan  {"result": "ended", "why": "opened", "pull_n": 1, "leg": 0, "legs": 1, "gather": false}
+   81.2 Viadoki       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 241814, "guard": "Earthwhisper Tender", "guard_spawn": 11000539, "guard_yd": 34.70259094238281, "yd": 64.57257843017578}
+   85.0 Viadoki       route_pull {"route_pull": 2, "previous": 1, "boss": 241812, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000485, "yd": 72.53845977783203, "pack": 2}
+   85.1 Viadoki       approach   {"result": "blocked", "when": "plan", "pull_n": 2, "leg": 0, "legs": 1, "head_entry": 241813, "head": "Thornclaw Gatherer", "head_spawn": 11000485, "from_x": 4274.974609375, "from_y": -4992.5498046875, "head_yd": 71.1928939819336, "threats": 14, "on_way_entry": 245855, "on_way": "Spirit of Hunger", "on_way_spawn": 11000504, "on_way_radius": 15.5, "on_way_x": 4316.5498046875, "on_way_y": -5015.39990234375, "on_way_lin
+   85.1 Viadoki       walk_plan  {"result": "planned", "pull_n": 2, "head_spawn": 11000485, "gather": false, "chain": 0, "legs": 1, "order": "11000485", "detours": 0, "blocked": 1, "route": true, "threats": 14, "asked_ms": 20}
+   85.1 Viadoki       approach   {"result": "blocked", "when": "leg_start", "pull_n": 2, "leg": 0, "legs": 1, "head_entry": 241813, "head": "Thornclaw Gatherer", "head_spawn": 11000485, "from_x": 4274.974609375, "from_y": -4992.5498046875, "head_yd": 71.1928939819336, "threats": 14, "on_way_entry": 245855, "on_way": "Spirit of Hunger", "on_way_spawn": 11000504, "on_way_radius": 15.5, "on_way_x": 4316.5498046875, "on_way_y": -5015.39990234375, "on_wa
+   86.7 Viadoki       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 245855, "guard": "Spirit of Hunger", "guard_spawn": 11000504, "guard_yd": 16.267534255981445, "yd": 64.57257843017578}
+   95.1 Viadoki       walk_plan  {"result": "ended", "why": "no_way", "pull_n": 2, "leg": 0, "legs": 1, "gather": false}
+  164.0 Tuflashori    boon use {"result": "form", "boss": 241812, "use_type": "creature", "use_entry": 257419, "spawn": 11000454, "aura": 1271545, "order_id": 20, "form_spell": 5487, "cast_result": 0}
+  164.5 Tuflashori    boon use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 257419, "spawn": 11000454, "aura": 1271545, "order_id": 20, "tries": 1, "summary": "spellclicked creature 257419 'Warding Incense' (spell 0)"}
+  168.6 Viadoki       route_pull {"route_pull": 3, "previous": 2, "boss": 241812, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000520, "yd": 46.99502944946289, "pack": 2}
+  173.8 Viadoki       walk_plan  {"result": "planned", "pull_n": 3, "head_spawn": 11000520, "gather": false, "chain": 0, "legs": 1, "order": "11000520", "detours": 0, "blocked": 0, "route": true, "threats": 4, "asked_ms": 0}
+  173.9 Viadoki       walk_plan  {"result": "ended", "why": "opened", "pull_n": 3, "leg": 0, "legs": 1, "gather": false}
+  211.5 Saedragliaxi  DIED by Spirit of Hunger (245855)
+  214.5 Tretrarreisi  DIED by Spirit of Hunger (245855)
+  238.1 Kukokarni     DIED by Keen-Eyed Striker (241816)
+  238.1 Kukokarni     WIPE {"group":"Party-0-000000000008","instance_id":1,"result":"detected","dead":3,"members":5,"window_deaths":3,"window_s":30,"encounter":false,"wipe_n":1}
+  238.1 Viadoki       WIPE {"group":"Party-0-000000000008","instance_id":1,"result":"regroup","dead":3,"members":5,"distance":129.14170837402344,"radius":10,"wipe_n":1}
+  241.4 Viadoki       DIED by Spirit of Hunger (245855)
+  242.8 Tuflashori    DIED by Spirit of Hunger (245855)
+  286.9 Viadoki       route_pull {"route_pull": 4, "previous": 3, "boss": 241812, "entry": 241809, "name": "Curious Yearling", "spawn_id": 11000522, "yd": 167.64231872558594, "pack": 3}
+  287.0 Viadoki       approach   {"result": "blocked", "when": "plan", "pull_n": 4, "leg": 0, "legs": 1, "head_entry": 241809, "head": "Curious Yearling", "head_spawn": 11000522, "from_x": 4373.4423828125, "from_y": -4951.38720703125, "head_yd": 150.52487182617188, "threats": 17, "on_way_entry": 241813, "on_way": "Thornclaw Gatherer", "on_way_spawn": 11000508, "on_way_radius": 14.600000381469727, "on_way_x": 4290.25, "on_way_y": -5045.3798828125, "o
+  287.0 Viadoki       walk_plan  {"result": "planned", "pull_n": 4, "head_spawn": 11000522, "gather": false, "chain": 0, "legs": 1, "order": "11000522", "detours": 0, "blocked": 1, "route": true, "threats": 17, "asked_ms": 50}
+  287.0 Viadoki       approach   {"result": "blocked", "when": "leg_start", "pull_n": 4, "leg": 0, "legs": 1, "head_entry": 241809, "head": "Curious Yearling", "head_spawn": 11000522, "from_x": 4373.4423828125, "from_y": -4951.38720703125, "head_yd": 150.52487182617188, "threats": 17, "on_way_entry": 241813, "on_way": "Thornclaw Gatherer", "on_way_spawn": 11000508, "on_way_radius": 14.600000381469727, "on_way_x": 4290.25, "on_way_y": -5045.379882812
+  294.0 Viadoki       approach   {"result": "blocked_straight", "when": "walking", "pull_n": 4, "leg": 0, "legs": 1, "head_entry": 241809, "head": "Curious Yearling", "head_spawn": 11000522, "from_x": 4373.4423828125, "from_y": -4951.38720703125, "head_yd": 150.52487182617188, "threats": 17, "tried": "straight no_path"}
+  294.1 Viadoki       walk_plan  {"result": "ended", "why": "opened", "pull_n": 4, "leg": 0, "legs": 1, "gather": false}
+  383.6 Viadoki       route_pull {"route_pull": 4, "previous": 4, "boss": 241812, "entry": 241808, "name": "Territorial Matriarch", "spawn_id": 11000527, "yd": 29.259309768676758, "pack": 2}
+  383.6 Viadoki       walk_plan  {"result": "planned", "pull_n": 7, "head_spawn": 11000527, "gather": false, "chain": 0, "legs": 1, "order": "11000527", "detours": 0, "blocked": 0, "route": true, "threats": 6, "asked_ms": 31}
+  383.7 Viadoki       walk_plan  {"result": "ended", "why": "opened", "pull_n": 7, "leg": 0, "legs": 1, "gather": false}
+  430.3 Viadoki       route_pull {"route_pull": 5, "previous": 4, "boss": 241812, "entry": 241809, "name": "Curious Yearling", "spawn_id": 11000543, "yd": 72.76681518554688, "pack": 4}
+  430.4 Viadoki       walk_plan  {"result": "planned", "pull_n": 8, "head_spawn": 11000543, "gather": false, "chain": 0, "legs": 1, "order": "11000543", "detours": 0, "blocked": 0, "route": true, "threats": 6, "asked_ms": 70}
+  430.5 Viadoki       walk_plan  {"result": "ended", "why": "opened", "pull_n": 8, "leg": 0, "legs": 1, "gather": false}
+  471.1 Kukokarni     DIED by Keen-Eyed Striker (241816)
+  475.4 Viadoki       DIED by Keen-Eyed Striker (241816)
+  482.4 Tuflashori    DIED by Keen-Eyed Striker (241816)
+  482.4 Tuflashori    WIPE {"group":"Party-0-000000000008","instance_id":1,"result":"detected","dead":3,"members":5,"window_deaths":3,"window_s":30,"encounter":false,"wipe_n":2}
+  482.4 Saedragliaxi  WIPE {"group":"Party-0-000000000008","instance_id":1,"result":"regroup","dead":3,"members":5,"distance":188.1516571044922,"radius":10,"wipe_n":2}
+  484.4 Tretrarreisi  DIED by Keen-Eyed Striker (241816)
+  497.8 Saedragliaxi  DIED by Territorial Matriarch (241808)
+  528.1 Viadoki       route_pull {"route_pull": 9, "previous": 5, "boss": 241812, "entry": 241816, "name": "Keen-Eyed Striker", "spawn_id": 11000545, "yd": 184.12738037109375, "pack": 1}
+  528.1 Viadoki       approach   {"result": "blocked", "when": "plan", "pull_n": 9, "leg": 0, "legs": 1, "head_entry": 241816, "head": "Keen-Eyed Striker", "head_spawn": 11000545, "from_x": 4370.51806640625, "from_y": -4951.06640625, "head_yd": 166.67926025390625, "threats": 16, "on_way_entry": 241816, "on_way": "Keen-Eyed Striker", "on_way_spawn": 11000514, "on_way_radius": 15.899999618530273, "on_way_x": 4333.490234375, "on_way_y": -4981.9765625, 
+  528.1 Viadoki       walk_plan  {"result": "planned", "pull_n": 9, "head_spawn": 11000545, "gather": false, "chain": 0, "legs": 1, "order": "11000545", "detours": 0, "blocked": 1, "route": true, "threats": 16, "asked_ms": 51}
+  528.1 Viadoki       approach   {"result": "blocked", "when": "leg_start", "pull_n": 9, "leg": 0, "legs": 1, "head_entry": 241816, "head": "Keen-Eyed Striker", "head_spawn": 11000545, "from_x": 4370.51806640625, "from_y": -4951.06640625, "head_yd": 166.67926025390625, "threats": 16, "on_way_entry": 241816, "on_way": "Keen-Eyed Striker", "on_way_spawn": 11000514, "on_way_radius": 15.899999618530273, "on_way_x": 4333.490234375, "on_way_y": -4981.9765
+  538.2 Viadoki       walk_plan  {"result": "ended", "why": "no_way", "pull_n": 9, "leg": 0, "legs": 1, "gather": false}
+  636.2 Tretrarreisi  DIED by Spirit of Hunger (245855)
+  636.2 Tuflashori    DIED by Spirit of Hunger (245855)
+  715.9 Viadoki       route_pull {"route_pull": 10, "previous": 9, "boss": 241812, "entry": 241809, "name": "Curious Yearling", "spawn_id": 11000530, "yd": 110.50044250488281, "pack": 5}
+  715.9 Viadoki       chain      {"result": "begin", "chain": 21, "spawns": 18, "living": 17, "added": 12, "pack": 17, "tank_hp_pct": 100, "x": 4308.27294921875, "y": -5045.9755859375}
+  715.9 Viadoki       approach   {"result": "blocked", "when": "plan", "pull_n": 11, "leg": 0, "legs": 17, "head_entry": 241809, "head": "Curious Yearling", "head_spawn": 11000530, "from_x": 4308.27294921875, "from_y": -5045.9755859375, "head_yd": 110.08733367919922, "threats": 49, "on_way_entry": 245855, "on_way": "Spirit of Hunger", "on_way_spawn": 11000518, "on_way_radius": 15.5, "on_way_x": 4253.8798828125, "on_way_y": -5072.58984375, "on_way_li
+  715.9 Viadoki       approach   {"result": "detour", "when": "plan", "pull_n": 11, "leg": 5, "legs": 17, "head_entry": 241813, "head": "Thornclaw Gatherer", "head_spawn": 11000622, "from_x": 4189.52001953125, "from_y": -5060.68994140625, "head_yd": 88.55792999267578, "threats": 19, "on_way_entry": 245855, "on_way": "Spirit of Hunger", "on_way_spawn": 11000565, "on_way_radius": 15.5, "on_way_x": 4161.8515625, "on_way_y": -5108.79443359375, "on_way_l
+  715.9 Viadoki       approach   {"result": "detour", "when": "plan", "pull_n": 11, "leg": 13, "legs": 17, "head_entry": 241813, "head": "Thornclaw Gatherer", "head_spawn": 11000603, "from_x": 4164.85986328125, "from_y": -5152.72021484375, "head_yd": 75.5514144897461, "threats": 8, "on_way_entry": 245855, "on_way": "Spirit of Hunger", "on_way_spawn": 11000565, "on_way_radius": 15.5, "on_way_x": 4161.43017578125, "on_way_y": -5116.5, "on_way_line_yd"
+  715.9 Viadoki       walk_plan  {"result": "planned", "pull_n": 11, "head_spawn": 11000530, "gather": true, "chain": 21, "legs": 17, "order": "11000530,11000525,11000505,11000529,11000535,11000622,11000625,11000620,11000608,11000613,11000611,11000618,11000619,11000603,11000601,11000594,11000600", "detours": 2, "blocked": 1, "route": true, "threats": 49, "asked_ms": 9}
+  715.9 Viadoki       chain      {"result": "target", "chain": 21, "entry": 241809, "name": "Curious Yearling", "spawn_id": 11000530, "order": 0, "distance": 110.50044250488281, "waypoints_n": 0, "hold": false, "seconds": 0}
+  726.0 Viadoki       chain      {"result": "skip", "why": "no_join", "chain": 21, "entry": 241809, "name": "Curious Yearling", "spawn_id": 11000530, "distance": 39.92979431152344}
+  726.0 Viadoki       chain      {"result": "target", "chain": 21, "entry": 241809, "name": "Curious Yearling", "spawn_id": 11000525, "order": 1, "distance": 43.91480255126953, "waypoints_n": 0, "hold": false, "seconds": 10.049}
+  727.8 Viadoki       chain      {"result": "draw", "chain": 21, "entry": 241809, "name": "Curious Yearling", "spawn_id": 11000525, "leg": 1, "spell": 115546, "distance": 31.479938507080078, "wait_yd": 17.590139389038086, "tank_hp_pct": 100, "seconds": 11.881}
+  727.9 Viadoki       chain      {"result": "target", "chain": 21, "entry": 241808, "name": "Territorial Matriarch", "spawn_id": 11000505, "order": 2, "distance": 32.563873291015625, "waypoints_n": 0, "hold": false, "seconds": 11.971}
+  728.7 Viadoki       chain      {"result": "target", "chain": 21, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000622, "order": 5, "distance": 117.47565460205078, "waypoints_n": 2, "hold": false, "seconds": 12.776}
+  747.8 Viadoki       chain      {"result": "draw", "chain": 21, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000594, "leg": 5, "spell": 115546, "distance": 30.59959602355957, "wait_yd": 20.630090713500977, "tank_hp_pct": 100, "seconds": 31.889}
+  752.6 Viadoki       approach   {"result": "detour", "when": "leg_start", "pull_n": 11, "leg": 8, "legs": 17, "head_entry": 241809, "head": "Curious Yearling", "head_spawn": 11000608, "from_x": 4151.51904296875, "from_y": -5093.189453125, "head_yd": 60.94911193847656, "threats": 9, "on_way_entry": 245855, "on_way": "Spirit of Hunger", "on_way_spawn": 11000565, "on_way_radius": 15.5, "on_way_x": 4167.580078125, "on_way_y": -5133.18017578125, "on_way
+  752.6 Viadoki       chain      {"result": "target", "chain": 21, "entry": 241809, "name": "Curious Yearling", "spawn_id": 11000608, "order": 8, "distance": 61.080772399902344, "waypoints_n": 2, "hold": false, "seconds": 36.72}
+  755.5 Viadoki       secure     {"result": "begin", "pull_n": 11, "leg": 8, "regroup": false, "unheld": 1, "entry": 241814, "name": "Earthwhisper Tender", "lead": 1.5370779037475586, "victim": "Viadoki", "tank_hp_pct": 86.18611145019531}
+  755.9 Viadoki       secure     {"result": "held", "pull_n": 11, "leg": 8, "regroup": false, "unheld": 0, "seconds": 0.39, "gather_seconds": 0.39, "tank_hp_pct": 76.868896484375}
+  758.5 Viadoki       walk_plan  {"result": "ended", "why": "tank_health", "pull_n": 11, "leg": 8, "legs": 17, "gather": true}
+  758.5 Viadoki       chain      {"result": "tank_health", "chain": 21, "pull_n": 11, "seconds": 42.61, "pack": 12, "alive": 10, "dropped": 6, "joined": 1, "skipped": 1, "tank_hp_pct": 39.06338882446289, "stop_yd": 177.36337280273438, "wait_yd": 18.739002227783203, "trail": 73, "wait_idx": 66}
+  762.1 Viadoki       DIED by Spirit of Hunger (245855)
+  764.9 Kukokarni     DIED by Earthwhisper Tender (241814)
+  765.1 Tuflashori    DIED by Spirit of Hunger (245855)
+  765.1 Tuflashori    WIPE {"group":"Party-0-000000000008","instance_id":1,"result":"detected","dead":3,"members":5,"window_deaths":3,"window_s":30,"encounter":false,"wipe_n":3}
+
+pull  t(s)  picker      head                  pack engaged  not-in-pack (time after pull)       deaths
+   1   17.8  route       Thornclaw Gatherer      2       2                                                               
+   2   85.0  route       Thornclaw Gatherer      2       2                                                               
+   3  173.8  route       Thornclaw Gatherer      3       4  Starvation Effigy 0 @6.0s; Starvation Effigy 0 @30.2s; Starv Saedragliaxi,Tretrarreisi,Kukokarni,Viadoki,Tuflashori
+   4  286.9  route       Curious Yearling        3       1  Thornclaw Gatherer 11000508 @30.7s                           
+   5  317.7  engaged     Thornclaw Gatherer      3       3  Curious Yearling 11000522 @56.0s                             
+   6  378.8  engaged     Curious Yearling        1       0                                                               
+   7  383.6  route       Territorial Matriarc    2       2                                                               
+   8  430.3  route       Curious Yearling        4       4                                                               Kukokarni,Viadoki,Tuflashori,Tretrarreisi,Saedragliaxi
+   9  528.1  route       Keen-Eyed Striker       1       1  Spirit of Hunger 11000504 @42.7s                             
+  10  570.8  engaged     Spirit of Hunger        1       1  Starvation Effigy 0 @3.5s; Starvation Effigy 0 @29.4s; Starv Tretrarreisi,Tuflashori
+  11  715.9  route       Curious Yearling        5      13  Starvation Effigy 0 @40.3s; Spirit of Hunger 11000565 @45.0s Viadoki,Kukokarni,Tuflashori
+== Spirit 00003D first hit 176.6 s, wipe at 242.849 (66.3 s)
+   done   22.04M  Thornclaw Gatherer (241813)
+   done   14.20M  Keen-Eyed Striker (241816)
+   done   13.05M  Spirit of Hunger (245855)
+   done   10.12M  Starvation Effigy (245567)
+   done    4.59M  Viadoki (0)
+   Spirit of Hunger     first hit    0.0 s  killed -
+   Starvation Effigy    first hit    3.4 s  killed   23.6 s
+   Starvation Effigy    first hit   27.5 s  killed   35.6 s
+   Starvation Effigy    first hit   53.0 s  killed -
+   Kukokarni      taken   4.26M Keen-Eyed Striker:1238439 2.22M, Spirit of Hunger:1238725 2.03M, Thornclaw Gatherer:1297699 0.00M
+   Saedragliaxi   taken   1.67M Keen-Eyed Striker:1238439 1.15M, Spirit of Hunger:1238725 0.52M, Thornclaw Gatherer:1297699 0.00M, Thornclaw Gatherer:1297701 0.00M
+   Tretrarreisi   taken   2.67M Spirit of Hunger:1238725 2.43M, Thornclaw Gatherer:1297699 0.24M
+   Tuflashori     taken   7.25M Spirit of Hunger:1238725 3.52M, Keen-Eyed Striker:1238439 2.09M, Spirit of Hunger:0 1.64M
+   Viadoki        taken  27.01M Keen-Eyed Striker:0 12.74M, Viadoki:124255 5.17M, Spirit of Hunger:1238725 3.58M, Thornclaw Gatherer:0 2.81M
+   deaths: 211.5 Saedragliaxi by Spirit of Hunger; 214.5 Tretrarreisi by Spirit of Hunger; 238.1 Kukokarni by Keen-Eyed Striker; 241.4 Viadoki by Spirit of Hunger; 242.8 Tuflashori by Spirit of Hunger
+   cooldowns: 176.7 Kukok 378081, 177.8 Viado 119381, 180.5 Tretr 118038, 180.9 Viado 132578, 182.0 Saedr 271877, 183.4 Viado 115203, 184.6 Saedr 31224, 184.8 Saedr 5277, 185.2 Saedr 381989, 185.6 Viado 115399, 186.0 Saedr 51690, 190.1 Tretr 107574, 199.7 Saedr 13750, 207.6 Kukok 108280, 208.7 Tufla 102543, 209.7 Kukok 108271, 210.3 Tufla 22812, 228.2 Viado 119381, 237.2 Kukok 378081, 241.4 Viado 115399
+== Spirit 0000E6 first hit 755.9 s, open at None (nan s)
+   done    1.92M  Earthwhisper Tender (241814)
+   done    1.47M  Starvation Effigy (245567)
+   done    0.96M  Viadoki (0)
+   done    0.36M  Thornclaw Gatherer (241813)
+   done    0.30M  Spirit of Hunger (245855)
+   done    0.29M  Territorial Matriarch (241808)
+   done    0.00M  Snake (254923)
+   Spirit of Hunger     first hit    0.0 s  killed -
+   Starvation Effigy    first hit    3.7 s  killed -
+   Spirit of Hunger     first hit    6.4 s  killed -
+   Kukokarni      taken   1.92M Thornclaw Gatherer:0 0.63M, Spirit of Hunger:1238725 0.62M, Thornclaw Gatherer:1297699 0.34M, Earthwhisper Tender:1241214 0.33M
+   Saedragliaxi   taken   0.28M Spirit of Hunger:1238725 0.28M, Starvation Effigy:1238801 0.00M
+   Tretrarreisi   taken   1.04M Spirit of Hunger:1238725 1.04M
+   Tuflashori     taken   2.61M Spirit of Hunger:0 1.17M, Spirit of Hunger:1238725 1.00M, Thornclaw Gatherer:1297701 0.44M, Territorial Matriarch:0 0.00M
+   Viadoki        taken   7.71M Thornclaw Gatherer:0 3.80M, Earthwhisper Tender:1241214 2.07M, Viadoki:124255 1.31M, Spirit of Hunger:1238725 0.53M
+   deaths: 762.1 Viadoki by Spirit of Hunger; 764.9 Kukokarni by Earthwhisper Tender; 765.1 Tuflashori by Spirit of Hunger
+   cooldowns: 757.4 Kukok 108280, 760.3 Tretr 118038, 760.3 Kukok 108271, 760.4 Tufla 22812, 761.5 Saedr 31224, 761.6 Tretr 446035, 761.7 Saedr 5277

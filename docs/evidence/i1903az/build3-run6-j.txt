@@ -1,0 +1,110 @@
+    0.1 Viadokj       boon pick {"boss": 241812, "use_entry": 257419, "spawn": 11000454, "aura": 1271545, "refresh_s": 0, "lacking": 5, "usable": 2, "yd": 133.27244567871094}
+    0.1 Viadokj       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 241813, "guard": "Thornclaw Gatherer", "guard_spawn": 11000473, "guard_yd": 19.654027938842773, "yd": 133.27244567871094}
+   15.2 Viadokj       route_pull {"route_pull": 1, "previous": 0, "boss": 241812, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000510, "yd": 95.15381622314453, "pack": 2}
+   15.3 Viadokj       chain      {"result": "nothing_to_gather", "chain": 12, "spawns": 4, "living": 2, "added": 0, "pack": 2, "tank_hp_pct": 100, "x": 4349.7998046875, "y": -4951.10009765625}
+   15.3 Viadokj       walk_plan  {"result": "planned", "pull_n": 1, "head_spawn": 11000510, "gather": false, "chain": 12, "legs": 1, "order": "11000510", "detours": 0, "blocked": 0, "route": true, "threats": 9, "asked_ms": 81}
+   15.4 Viadokj       walk_plan  {"result": "ended", "why": "opened", "pull_n": 1, "leg": 0, "legs": 1, "gather": false}
+   89.1 Viadokj       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 241814, "guard": "Earthwhisper Tender", "guard_spawn": 11000539, "guard_yd": 34.70259094238281, "yd": 69.32376098632812}
+  103.4 Viadokj       route_pull {"route_pull": 2, "previous": 1, "boss": 241812, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000485, "yd": 77.87266540527344, "pack": 2}
+  103.4 Viadokj       walk_plan  {"result": "planned", "pull_n": 2, "head_spawn": 11000485, "gather": false, "chain": 0, "legs": 1, "order": "11000485", "detours": 0, "blocked": 0, "route": true, "threats": 13, "asked_ms": 41}
+  103.5 Viadokj       walk_plan  {"result": "ended", "why": "opened", "pull_n": 2, "leg": 0, "legs": 1, "gather": false}
+  163.6 Viadokj       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 245855, "guard": "Spirit of Hunger", "guard_spawn": 11000504, "guard_yd": 29.538755416870117, "yd": 12.58449649810791}
+  166.7 Viadokj       route_pull {"route_pull": 3, "previous": 2, "boss": 241812, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000520, "yd": 53.496986389160156, "pack": 2}
+  169.3 Viadokj       walk_plan  {"result": "planned", "pull_n": 3, "head_spawn": 11000504, "gather": false, "chain": 0, "legs": 1, "order": "11000504", "detours": 0, "blocked": 0, "route": true, "threats": 5, "asked_ms": 101}
+  169.4 Viadokj       walk_plan  {"result": "ended", "why": "opened", "pull_n": 3, "leg": 0, "legs": 1, "gather": false}
+  210.3 Saedragliaxj  DIED by Spirit of Hunger (245855)
+  266.8 Tuflashorj    boon use {"result": "form", "boss": 241812, "use_type": "creature", "use_entry": 257419, "spawn": 11000454, "aura": 1271545, "order_id": 52, "form_spell": 5487, "cast_result": 91}
+  267.1 Tuflashorj    boon use {"result": "form", "boss": 241812, "use_type": "creature", "use_entry": 257419, "spawn": 11000454, "aura": 1271545, "order_id": 52, "form_spell": 5487, "cast_result": 91}
+  267.3 Tuflashorj    boon use {"result": "form", "boss": 241812, "use_type": "creature", "use_entry": 257419, "spawn": 11000454, "aura": 1271545, "order_id": 52, "form_spell": 5487, "cast_result": 0}
+  267.6 Tuflashorj    boon use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 257419, "spawn": 11000454, "aura": 1271545, "order_id": 52, "tries": 1, "summary": "spellclicked creature 257419 'Warding Incense' (spell 0)"}
+  271.7 Viadokj       walk_plan  {"result": "planned", "pull_n": 4, "head_spawn": 11000520, "gather": false, "chain": 0, "legs": 1, "order": "11000520", "detours": 0, "blocked": 0, "route": true, "threats": 4, "asked_ms": 100}
+  271.8 Viadokj       walk_plan  {"result": "ended", "why": "opened", "pull_n": 4, "leg": 0, "legs": 1, "gather": false}
+  307.3 Tretrarreisj  DIED by Thornclaw Gatherer (241813)
+  340.7 Viadokj       route_pull {"route_pull": 4, "previous": 3, "boss": 241812, "entry": 241814, "name": "Earthwhisper Tender", "spawn_id": 11000528, "yd": 17.852319717407227, "pack": 3}
+  340.7 Viadokj       walk_plan  {"result": "planned", "pull_n": 5, "head_spawn": 11000528, "gather": false, "chain": 0, "legs": 1, "order": "11000528", "detours": 0, "blocked": 0, "route": true, "threats": 1, "asked_ms": 9}
+  340.8 Viadokj       walk_plan  {"result": "ended", "why": "opened", "pull_n": 5, "leg": 0, "legs": 1, "gather": false}
+  428.3 Viadokj       route_pull {"route_pull": 4, "previous": 4, "boss": 241812, "entry": 241809, "name": "Curious Yearling", "spawn_id": 11000522, "yd": 49.93043899536133, "pack": 3}
+  428.4 Viadokj       walk_plan  {"result": "planned", "pull_n": 6, "head_spawn": 11000522, "gather": false, "chain": 0, "legs": 1, "order": "11000522", "detours": 0, "blocked": 0, "route": true, "threats": 2, "asked_ms": 11}
+  428.5 Viadokj       walk_plan  {"result": "ended", "why": "opened", "pull_n": 6, "leg": 0, "legs": 1, "gather": false}
+  484.1 Viadokj       route_pull {"route_pull": 5, "previous": 4, "boss": 241812, "entry": 241809, "name": "Curious Yearling", "spawn_id": 11000543, "yd": 72.09789276123047, "pack": 4}
+  484.2 Viadokj       walk_plan  {"result": "planned", "pull_n": 7, "head_spawn": 11000543, "gather": false, "chain": 0, "legs": 1, "order": "11000543", "detours": 0, "blocked": 0, "route": true, "threats": 2, "asked_ms": 43}
+  484.3 Viadokj       walk_plan  {"result": "ended", "why": "opened", "pull_n": 7, "leg": 0, "legs": 1, "gather": false}
+  550.8 Viadokj       route_pull {"route_pull": 9, "previous": 5, "boss": 241812, "entry": 241816, "name": "Keen-Eyed Striker", "spawn_id": 11000545, "yd": 38.494239807128906, "pack": 1}
+  550.9 Viadokj       walk_plan  {"result": "planned", "pull_n": 8, "head_spawn": 11000545, "gather": false, "chain": 0, "legs": 1, "order": "11000545", "detours": 0, "blocked": 0, "route": true, "threats": 1, "asked_ms": 40}
+  551.0 Viadokj       walk_plan  {"result": "ended", "why": "opened", "pull_n": 8, "leg": 0, "legs": 1, "gather": false}
+  591.3 Viadokj       route_pull {"route_pull": 10, "previous": 9, "boss": 241812, "entry": 241809, "name": "Curious Yearling", "spawn_id": 11000530, "yd": 119.25031280517578, "pack": 5}
+  591.3 Viadokj       chain      {"result": "begin", "chain": 21, "spawns": 18, "living": 17, "added": 12, "pack": 17, "tank_hp_pct": 98.72027587890625, "x": 4313.54296875, "y": -5099.4912109375}
+  591.3 Viadokj       approach   {"result": "detour", "when": "plan", "pull_n": 9, "leg": 0, "legs": 17, "head_entry": 241809, "head": "Curious Yearling", "head_spawn": 11000530, "from_x": 4313.54296875, "from_y": -5099.4912109375, "head_yd": 118.74400329589844, "threats": 45, "on_way_entry": 245855, "on_way": "Spirit of Hunger", "on_way_spawn": 11000518, "on_way_radius": 15.5, "on_way_x": 4253.8798828125, "on_way_y": -5072.58984375, "on_way_line_yd
+  591.3 Viadokj       approach   {"result": "detour", "when": "plan", "pull_n": 9, "leg": 5, "legs": 17, "head_entry": 241813, "head": "Thornclaw Gatherer", "head_spawn": 11000622, "from_x": 4189.52001953125, "from_y": -5060.68994140625, "head_yd": 88.55792999267578, "threats": 20, "on_way_entry": 245855, "on_way": "Spirit of Hunger", "on_way_spawn": 11000565, "on_way_radius": 15.5, "on_way_x": 4161.43017578125, "on_way_y": -5116.5, "on_way_line_yd"
+  591.3 Viadokj       approach   {"result": "detour", "when": "plan", "pull_n": 9, "leg": 13, "legs": 17, "head_entry": 241813, "head": "Thornclaw Gatherer", "head_spawn": 11000603, "from_x": 4164.85986328125, "from_y": -5152.72021484375, "head_yd": 77.3276138305664, "threats": 8, "on_way_entry": 245855, "on_way": "Spirit of Hunger", "on_way_spawn": 11000565, "on_way_radius": 15.5, "on_way_x": 4167.76416015625, "on_way_y": -5128.9091796875, "on_way_
+  591.3 Viadokj       walk_plan  {"result": "planned", "pull_n": 9, "head_spawn": 11000530, "gather": true, "chain": 21, "legs": 17, "order": "11000530,11000525,11000505,11000529,11000535,11000622,11000625,11000620,11000608,11000613,11000611,11000618,11000619,11000603,11000601,11000594,11000600", "detours": 3, "blocked": 0, "route": true, "threats": 45, "asked_ms": 30}
+  591.3 Viadokj       chain      {"result": "target", "chain": 21, "entry": 241809, "name": "Curious Yearling", "spawn_id": 11000530, "order": 0, "distance": 119.25031280517578, "waypoints_n": 4, "hold": false, "seconds": 0}
+  605.2 Viadokj       chain      {"result": "draw", "chain": 21, "entry": 241809, "name": "Curious Yearling", "spawn_id": 11000530, "leg": 0, "spell": 115546, "distance": 31.43596076965332, "wait_yd": 23.231430053710938, "tank_hp_pct": 100, "seconds": 13.93}
+  605.3 Viadokj       chain      {"result": "target", "chain": 21, "entry": 241809, "name": "Curious Yearling", "spawn_id": 11000525, "order": 1, "distance": 35.349117279052734, "waypoints_n": 0, "hold": false, "seconds": 13.96}
+  606.5 Viadokj       approach   {"result": "blocked", "when": "leg_start", "pull_n": 9, "leg": 5, "legs": 17, "head_entry": 241813, "head": "Thornclaw Gatherer", "head_spawn": 11000622, "from_x": 4222.94677734375, "from_y": -5065.45068359375, "head_yd": 112.8779296875, "threats": 25, "on_way_entry": 245855, "on_way": "Spirit of Hunger", "on_way_spawn": 11000565, "on_way_radius": 15.5, "on_way_x": 4162.71728515625, "on_way_y": -5092.2548828125, "on_
+  606.5 Viadokj       chain      {"result": "target", "chain": 21, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000622, "order": 5, "distance": 113.75884246826172, "waypoints_n": 0, "hold": true, "seconds": 15.199}
+  611.7 Viadokj       approach   {"result": "detour", "when": "walking", "pull_n": 9, "leg": 5, "legs": 17, "head_entry": 241813, "head": "Thornclaw Gatherer", "head_spawn": 11000622, "from_x": 4221.94775390625, "from_y": -5065.57470703125, "head_yd": 111.94799041748047, "threats": 25, "side": 0, "waypoints_n": 0, "waypoints": "", "length_yd": 111.94799041748047, "tried": ""}
+  611.7 Viadokj       chain      {"result": "target", "chain": 21, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000622, "order": 5, "distance": 112.91635131835938, "waypoints_n": 0, "hold": false, "seconds": 20.39}
+  617.6 Viadokj       chain      {"result": "target", "chain": 21, "entry": 241809, "name": "Curious Yearling", "spawn_id": 11000608, "order": 8, "distance": 80.68618774414062, "waypoints_n": 0, "hold": false, "seconds": 26.335}
+  623.1 Viadokj       chain      {"result": "target", "chain": 21, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000603, "order": 13, "distance": 51.70005416870117, "waypoints_n": 3, "hold": false, "seconds": 31.821}
+  625.0 Viadokj       secure     {"result": "begin", "pull_n": 9, "leg": 13, "regroup": false, "unheld": 1, "entry": 241808, "name": "Territorial Matriarch", "lead": 0, "victim": "Kukokarnj", "tank_hp_pct": 62.2657470703125}
+  625.1 Viadokj       secure     {"result": "held", "pull_n": 9, "leg": 13, "regroup": false, "unheld": 0, "seconds": 0.062, "gather_seconds": 0.062, "tank_hp_pct": 61.19282913208008}
+  625.4 Viadokj       secure     {"result": "begin", "pull_n": 9, "leg": 13, "regroup": false, "unheld": 1, "entry": 241809, "name": "Curious Yearling", "lead": 1.9272445440292358, "victim": "Viadokj", "tank_hp_pct": 50.58736038208008}
+  625.8 Viadokj       secure     {"result": "held", "pull_n": 9, "leg": 13, "regroup": false, "unheld": 0, "seconds": 0.383, "gather_seconds": 0.445, "tank_hp_pct": 61.969947814941406}
+  629.8 Viadokj       walk_plan  {"result": "ended", "why": "tank_health", "pull_n": 9, "leg": 13, "legs": 17, "gather": true}
+  629.8 Viadokj       chain      {"result": "tank_health", "chain": 21, "pull_n": 9, "seconds": 38.48, "pack": 14, "alive": 13, "dropped": 4, "joined": 1, "skipped": 0, "tank_hp_pct": 44.348228454589844, "stop_yd": 164.95050048828125, "wait_yd": 20.465778350830078, "trail": 76, "wait_idx": 66}
+  635.2 Viadokj       DIED by Earthwhisper Tender (241814)
+  636.7 Kukokarnj     DIED by Spirit of Hunger (245855)
+  639.0 Tretrarreisj  DIED by Thornclaw Gatherer (241813)
+  639.0 Tretrarreisj  WIPE {"group":"Party-0-000000000009","instance_id":2,"result":"detected","dead":3,"members":5,"window_deaths":3,"window_s":30,"encounter":false,"wipe_n":1}
+  639.0 Saedragliaxj  WIPE {"group":"Party-0-000000000009","instance_id":2,"result":"regroup","dead":3,"members":5,"distance":334.31292724609375,"radius":10,"wipe_n":1}
+  640.5 Tuflashorj    DIED by Territorial Matriarch (241808)
+  647.0 Saedragliaxj  DIED by Spirit of Hunger (245855)
+
+pull  t(s)  picker      head                  pack engaged  not-in-pack (time after pull)       deaths
+   1   15.3  route       Thornclaw Gatherer      2       2                                                               
+   2  103.4  route       Thornclaw Gatherer      2       2                                                               
+   3  169.2  route       Spirit of Hunger        1       2  Starvation Effigy 0 @4.7s; Starvation Effigy 0 @29.3s; Starv Saedragliaxj
+   4  271.6  route       Thornclaw Gatherer      2       2                                                               Tretrarreisj
+   5  340.7  route       Earthwhisper Tender     3       3                                                               
+   6  428.3  route       Curious Yearling        3       3                                                               
+   7  484.1  route       Curious Yearling        4       4                                                               
+   8  550.8  route       Keen-Eyed Striker       1       1                                                               
+   9  591.3  route       Curious Yearling        5      14  Starvation Effigy 0 @30.0s                                   Viadokj,Kukokarnj,Tretrarreisj,Tuflashorj,Saedragliaxj
+== Spirit 00003D first hit 169.3 s, killed at 254.909 (85.6 s)
+   done   44.19M  Spirit of Hunger (245855)
+   done   13.23M  Starvation Effigy (245567)
+   done    2.36M  Viadokj (0)
+   done    0.00M  Snake (254923)
+   Spirit of Hunger     first hit    0.0 s  killed   85.6 s
+   Starvation Effigy    first hit    4.6 s  killed    9.7 s
+   Starvation Effigy    first hit   29.2 s  killed   34.7 s
+   Starvation Effigy    first hit   53.8 s  killed   62.8 s
+   Starvation Effigy    first hit   78.2 s  killed -
+   Kukokarnj      taken   3.12M Spirit of Hunger:1238725 3.12M
+   Saedragliaxj   taken   2.12M Spirit of Hunger:1238725 2.12M
+   Tretrarreisj   taken   3.84M Spirit of Hunger:1238725 3.84M
+   Tuflashorj     taken   3.62M Spirit of Hunger:1238725 3.62M
+   Viadokj        taken  11.92M Spirit of Hunger:0 5.48M, Spirit of Hunger:1238725 3.72M, Viadokj:124255 2.72M
+   deaths: 210.3 Saedragliaxj by Spirit of Hunger
+   cooldowns: 174.4 Saedr 31224, 174.6 Saedr 5277, 177.8 Tretr 107574, 178.2 Saedr 271877, 178.8 Tretr 446035, 178.8 Kukok 378081, 179.0 Viado 322109, 180.1 Kukok 108271, 191.3 Saedr 51690, 194.3 Saedr 271877, 196.9 Saedr 13750, 197.1 Viado 115399, 203.1 Kukok 108280, 205.7 Saedr 381989, 206.2 Tufla 102543, 207.2 Tufla 22812, 210.5 Tretr 446035, 226.8 Tretr 107574, 229.7 Tretr 97462, 233.4 Tretr 118038, 238.9 Kukok 378081, 239.8 Tretr 446035
+== Spirit 0000E6 first hit 618.6 s, wipe at 646.968 (28.4 s)
+   done    1.73M  Thornclaw Gatherer (241813)
+   done    1.69M  Starvation Effigy (245567)
+   done    1.31M  Viadokj (0)
+   done    1.08M  Curious Yearling (241809)
+   done    0.84M  Earthwhisper Tender (241814)
+   done    0.79M  Spirit of Hunger (245855)
+   done    0.66M  Territorial Matriarch (241808)
+   done    0.00M  Snake (254923)
+   Spirit of Hunger     first hit    0.0 s  killed -
+   Starvation Effigy    first hit   12.1 s  killed -
+   Spirit of Hunger     first hit   17.5 s  killed -
+   Starvation Effigy    first hit   22.3 s  killed -
+   Kukokarnj      taken   3.11M Spirit of Hunger:0 2.02M, Spirit of Hunger:1238725 0.73M, Earthwhisper Tender:1241214 0.36M
+   Saedragliaxj   taken   1.79M Thornclaw Gatherer:1297701 0.95M, Spirit of Hunger:1238725 0.84M, Spirit of Hunger:0 0.00M, Thornclaw Gatherer:0 0.00M
+   Tretrarreisj   taken   2.47M Thornclaw Gatherer:1297701 1.00M, Territorial Matriarch:0 0.78M, Thornclaw Gatherer:0 0.53M, Thornclaw Gatherer:1297699 0.18M
+   Tuflashorj     taken   2.04M Earthwhisper Tender:0 0.83M, Territorial Matriarch:0 0.71M, Thornclaw Gatherer:1297701 0.49M
+   Viadokj        taken   8.83M Thornclaw Gatherer:0 2.09M, Earthwhisper Tender:1241214 1.44M, Viadokj:124255 1.43M, Territorial Matriarch:0 1.29M
+   deaths: 635.2 Viadokj by Earthwhisper Tender; 636.7 Kukokarnj by Spirit of Hunger; 639.0 Tretrarreisj by Thornclaw Gatherer; 640.5 Tuflashorj by Territorial Matriarch; 647.0 Saedragliaxj by Spirit of Hunger
+   cooldowns: 621.8 Kukok 378081, 623.7 Kukok 108271, 627.6 Tretr 118038, 636.1 Saedr 271877, 638.5 Saedr 31224, 638.6 Tretr 97462, 639.1 Saedr 5277, 643.1 Saedr 13750, 644.9 Saedr 51690
