@@ -1,9 +1,8 @@
--- Den of Nalorakk (map 2825): trash spawn points and pack links from pooled retail Mythic+ runs (+2..+25, 24 runs;
--- docs/evidence/i1903al/README.md, table 1).
+-- Den of Nalorakk (map 2825): trash spawn points and pack links from pooled retail Mythic+ runs (+2..+25).
 -- Positions: the stretch between The Hoardmonger and Sentinel of Winter was drafted from Wowhead sightings (spread 7-19 yd).
 -- A creature's retail spawn point is where it stands at its first damage taken (at most 1 s after its first combat event),
 -- the same point (median spread <= 1.5 yd) in N runs; each is matched to the nearest spawn of the same creature id. z is the
--- navmesh height at the point. Moves of 2 yd or less are left alone (docs/evidence/i1903al/place-24.tsv).
+-- navmesh height at the point. Moves of 2 yd or less are left alone.
 UPDATE `creature` SET `position_x`=4278.30, `position_y`=-5612.80, `position_z`=73.28 WHERE `guid`=12195031 AND `id`=241808; -- Territorial Matriarch: 15.3 yd, first hit here in 19 runs (old z 73.2)
 UPDATE `creature` SET `position_x`=4221.70, `position_y`=-5487.20, `position_z`=70.98 WHERE `guid`=12195009 AND `id`=241808; -- Territorial Matriarch: 12.0 yd, first hit here in 13 runs (old z 69)
 UPDATE `creature` SET `position_x`=4313.00, `position_y`=-5601.80, `position_z`=73.20 WHERE `guid`=12195041 AND `id`=241808; -- Territorial Matriarch: 11.5 yd, first hit here in 11 runs (old z 73.2)
@@ -33,7 +32,7 @@ UPDATE `creature` SET `position_x`=4308.10, `position_y`=-5635.90, `position_z`=
 
 -- Pack links: creatures engaged within 2.5 s of each other in at least 80% of the runs that engaged both (4 runs or more),
 -- spawned within 13 yd of each other, become one formation that aggroes together (groupAI 3, no formation movement).
--- The Foraging spawns had none (docs/evidence/i1903al/packs-24.tsv).
+-- The Foraging spawns had none.
 DELETE FROM `creature_formations` WHERE `leaderGUID` IN (11000473,11000500,11000510,11000542,11000551,11000566,11000592,11000579,11000619,11000625)
     OR `memberGUID` IN (11000473,11000485,11000500,11000520,11000510,11000513,11000514,11000533,11000542,11000543,11000551,11000557,11000567,
                         11000553,11000558,11000566,11000562,11000564,11000592,11000579,11000580,11000585,11000608,11000611,11000613,11000618,11000619,

@@ -1,7 +1,6 @@
 -- Den of Nalorakk (map 2825), The Heart of Rage causeway: the trash packs of Mythic Dungeon Tools groups 67-72 placed and
 -- linked from pooled retail Mythic+ runs (+2..+25). A creature's spawn point is where it stands at its first damage taken
 -- (at most 1 s after its first combat event), the same point in N of the 24 runs read; Wowhead sightings agree within 1 yd.
--- Table 1 of docs/evidence/i1903al/README.md.
 --   g67 Ruthless Totemcaller + 2 Stormbound Mystic: present, unlinked -> formation.
 --   g68 Grizzled Warbringer (rider 245148) alone: 11000483 stood at (4777,-4874); retail (4670.7,-4888.6), 19 runs.
 --   g69 Bonded Beasttamer + Loyal Saberfang + 2 Ruthless Totemcaller: ours stood 45 yd short at (4695,-4885), the two
