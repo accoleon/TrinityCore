@@ -738,6 +738,7 @@ private:
             bool WalkGather = false;        // the plan gathers a chained pull (`Chain.ChainGathering` from the plan on)
             bool WalkRegroup = false;       // every creature is drawn: the puller brings the pack to the members' wait point
             uint32 WalkCollapseMs = 0;      // the puller stands at the wait point for the pack to close on it since then (0: not yet)
+            std::string WalkStopWhy;        // the gather stopped drawing before its last creature (timeout, tank_health; empty: it drew every one)
             std::vector<WalkLeg> WalkLegs;   // bot-state: owner Run
             uint32 WalkLegIdx = 0;
             uint64 WalkOrder = 0;           // the open pull-walk order of the current leg (0: none)

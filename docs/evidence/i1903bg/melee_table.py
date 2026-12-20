@@ -2,7 +2,7 @@
 """Creature melee per hit before armor, every Den of Nalorakk trash entry: the reference (Rq8vjW6TXLaMwYPA#1, the whole
 fight's melee 1 on players, Warcraft Logs unmitigatedAmount of the non-critical hits, the source's Mother's Wrath 1238053
 stacks at the hit from the enemy Buffs events) against ours (telemetry damage.taken melee rows: `original` + `clean`
-(CleanDamage, the armor part plus the avoided part) = the swing before armor, of normal/dodge/parry/block swings; swing interval from consecutive rows of one source). Usage: melee_table.py OURS_DB [...]"""
+(CleanDamage, the armor part plus the avoided part) = the swing before armor, of normal/dodge/parry/block swings; swing interval from consecutive rows of one source). Usage: melee_table.py OURS_DB[:SUFFIXES] [...] (SUFFIXES: the staged parties' name suffixes to read, e.g. abc)"""
 import collections, json, os, sqlite3, statistics as st, sys
 from pathlib import Path
 ROOT = Path("/home/accoleon/wowmidnight")
@@ -40,27 +40,31 @@ for e in melee:
     g = game.get(e["sourceID"])
     if g not in name: continue
     k = (e["sourceID"], e.get("sourceInstance", 0))
-    if k in last and e["timestamp"] - last[k] < 6000: swing[g].append(e["timestamp"] - last[k])
-    last[k] = e["timestamp"]
+    kv = k + (e["targetID"],)
+    if kv in last and e["timestamp"] - last[kv] < 6000: swing[g].append(e["timestamp"] - last[kv])
+    last[kv] = e["timestamp"]
     if e.get("hitType") == 1 and e.get("unmitigatedAmount"):
         ref[g][stack_at(k, e["timestamp"])].append(e["unmitigatedAmount"])
 ours = collections.defaultdict(list); oswing = collections.defaultdict(list)
-for db in sys.argv[1:]:
+for arg in sys.argv[1:]:
+    db, _, sufs = arg.partition(":")
     con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
     olast = {}
-    for t, p in con.execute("select t, payload from event where feature='damage' and type='taken' and json_extract(payload,'$.kind')='melee' order by t"):
+    for t, p, who in con.execute("select e.t, e.payload, b.name from event e join bot b on b.guid=e.guid where e.feature='damage' and e.type='taken' "
+                                 "and json_extract(e.payload,'$.kind')='melee' order by e.t"):
+        if sufs and who[-1:] not in sufs: continue
         d = json.loads(p); g = d.get("source_entry")
         if not g: continue
-        k = d.get("source_guid")
+        k = (d.get("source_guid"), who)      # the swing interval on one victim
         if k in olast and t - olast[k] < 6000: oswing[g].append(t - olast[k])
         olast[k] = t
         if d.get("outcome") in ("normal", "dodge", "parry", "block") and d.get("clean"):
             ours[g].append(d["clean"] + d.get("original", 0))
-print(f"{'entry':>7s} {'name':24s} {'ref n':>6s} {'ref 0 stk':>10s} {'ref by stacks (median M, n)':40s} {'ref swing':>9s} | {'ours n':>6s} {'ours':>7s} {'swing':>6s} {'ours/ref0':>9s}")
+print(f"{'entry':>7s} {'name':24s} {'ref n':>6s} {'ref 0 stk':>10s} {'ref all':>7s} {'ref by stacks (median M, n)':40s} {'ref swing':>9s} | {'ours n':>6s} {'ours':>7s} {'swing':>6s} {'ours/ref0':>9s}")
 for g in sorted(set(ref) | set(ours), key=lambda g: name.get(g, str(g))):
     r = ref.get(g, {}); allr = [x for v in r.values() for x in v]
     r0 = st.median(r[0]) if r.get(0) else None
     bys = " ".join(f"{s}:{st.median(v)/1e6:.2f}({len(v)})" for s, v in sorted(r.items()) if s)
     o = st.median(ours[g]) if ours.get(g) else None
-    print(f"{g:7d} {name.get(g, '?')[:24]:24s} {len(allr):6d} {r0/1e6 if r0 else 0:9.2f}M {bys[:40]:40s} {st.median(swing[g])/1000 if swing.get(g) else 0:8.2f}s | "
+    print(f"{g:7d} {name.get(g, '?')[:24]:24s} {len(allr):6d} {r0/1e6 if r0 else 0:9.2f}M {st.median(allr)/1e6 if allr else 0:6.2f}M {bys[:40]:40s} {st.median(swing[g])/1000 if swing.get(g) else 0:8.2f}s | "
           f"{len(ours.get(g, [])):6d} {o/1e6 if o else 0:6.2f}M {st.median(oswing[g])/1000 if oswing.get(g) else 0:5.2f}s {o/r0 if o and r0 else 0:9.2f}")

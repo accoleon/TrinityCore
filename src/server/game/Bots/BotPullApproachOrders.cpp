@@ -32,6 +32,7 @@
 #include <algorithm>
 #include <cmath>
 #include <string>
+#include <string_view>
 #include <utility>
 
 namespace
@@ -334,6 +335,7 @@ namespace
         run.Pull.WalkGather = false;
         run.Pull.WalkRegroup = false;
         run.Pull.WalkCollapseMs = 0;
+        run.Pull.WalkStopWhy.clear();
         run.Pull.WalkLegs.clear();
         run.Pull.WalkLegIdx = 0;
         run.Pull.WalkOrder = 0;
@@ -569,7 +571,8 @@ void BotPullApproachOrders::Collapse(BotOrder::Board& board, Player* tank, Run& 
     RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", stacked ? "collapsed" : "collapse_bound").UInt("chain", run.Chain.ChainId)
         .UInt("fighting", fighting).UInt("near", near).Real("far_yd", farYd).UInt("far_entry", farEntry).UInt("stand_ms", spent)
         .Real("tank_hp_pct", tank->GetHealthPct()).Real("seconds", getMSTimeDiff(run.Chain.ChainStartMs, now) / 1000.0).Emit();
-    EndPlan(board, tank, run, now, "gathered", OrderState::Landed, Reason::None, "gathered");
+    std::string const why = run.Pull.WalkStopWhy.empty() ? "gathered" : run.Pull.WalkStopWhy;
+    EndPlan(board, tank, run, now, why.c_str(), OrderState::Landed, Reason::None, why.c_str());
 }
 
 /// Makes the plan of an asked pull: the gather's legs (a chained pull) or the one leg to the head, each leg's way.
@@ -717,13 +720,22 @@ void BotPullApproachOrders::Advance(BotOrder::Board& board, Player* tank, Run& r
     Group* const group = tank->GetGroup();
     bool const gather = run.Pull.WalkGather;
 
-    if (gather)
+    if (gather && !run.Pull.WalkRegroup && run.Pull.WalkLegIdx < run.Pull.WalkLegs.size())
     {
-        // The walk back and the stand at the wait point have their own bounds.
-        if (!run.Pull.WalkRegroup && getMSTimeDiff(run.Chain.ChainStartMs, now) >= BOT_DUNGEON_CHAIN_GATHER_MS)
-            return EndPlan(board, tank, run, now, "timeout", OrderState::Expired, Reason::Deadline, "timeout");
-        if (tank->GetHealthPct() < BOT_DUNGEON_CHAIN_TANK_HP_PCT)
-            return EndPlan(board, tank, run, now, "tank_health", OrderState::Cancelled, Reason::OtherOrder, "tank_health");
+        // The gather's bound or the puller's health stops the drawing: the creatures not drawn yet are left, and the
+        // puller brings what it drew back to the members' wait point and stands there as after the last creature.
+        char const* const stop = getMSTimeDiff(run.Chain.ChainStartMs, now) >= BOT_DUNGEON_CHAIN_GATHER_MS ? "timeout"
+            : tank->GetHealthPct() < BOT_DUNGEON_CHAIN_TANK_HP_PCT ? "tank_health" : nullptr;
+        if (stop)
+        {
+            RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "stop").Str("why", stop).UInt("chain", run.Chain.ChainId)
+                .UInt("leg", run.Pull.WalkLegIdx).UInt("legs", run.Pull.WalkLegs.size()).Real("tank_hp_pct", tank->GetHealthPct())
+                .Real("wait_yd", tank->GetExactDist2d(GatherWait(run))).Real("seconds", getMSTimeDiff(run.Chain.ChainStartMs, now) / 1000.0).Emit();
+            CloseOrder(board, run, std::string_view(stop) == "timeout" ? OrderState::Expired : OrderState::Cancelled,
+                std::string_view(stop) == "timeout" ? Reason::Deadline : Reason::OtherOrder, now);
+            run.Pull.WalkStopWhy = stop;
+            run.Pull.WalkLegIdx = uint32(run.Pull.WalkLegs.size());
+        }
     }
     else if (tank->IsInCombat())
     {
