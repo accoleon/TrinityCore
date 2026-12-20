@@ -868,9 +868,15 @@ class spell_rog_mastery_main_gauche : public AuraScript
         return ValidateSpellInfo({ SPELL_ROGUE_MAIN_GAUCHE });
     }
 
+    // Blade Flurry's copies (22482) and Main Gauche itself do not trigger Main Gauche: a copy that did would feed Blade
+    // Flurry again for every enemy it strikes.
     bool HandleCheckProc(ProcEventInfo& eventInfo)
     {
-        return eventInfo.GetDamageInfo() && eventInfo.GetDamageInfo()->GetVictim();
+        DamageInfo const* damageInfo = eventInfo.GetDamageInfo();
+        if (!damageInfo || !damageInfo->GetVictim())
+            return false;
+        SpellInfo const* spellInfo = damageInfo->GetSpellInfo();
+        return !spellInfo || (spellInfo->Id != SPELL_ROGUE_BLADE_FLURRY_EXTRA_ATTACK && spellInfo->Id != SPELL_ROGUE_MAIN_GAUCHE);
     }
 
     void HandleProc(AuraEffect* aurEff, ProcEventInfo& procInfo)
