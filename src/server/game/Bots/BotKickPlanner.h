@@ -117,6 +117,7 @@ namespace BotKickPlan
         uint32 PredictLeadMs = 800;     // a SmartAI timer's cast is ordered this long before its due time (plus a step-in's walk)
         uint32 PredictHoldMs = 8000;    // a predicted order follows its cast's moving due time for this long after its issue
         uint32 KeepMs = 15000;          // a closed record stays this long (reassignment history, the veto)
+        uint8 HealerMaxDanger = 3;      // the healer is asked only for casts of this danger or worse (heal, control, deadly)
     };
 
     /// The kick lane's own state: keyed by caster, the kicks planned on it so far.
@@ -173,7 +174,7 @@ namespace BotKickPlan
     /// The new orders for the needs no open order covers. Needs are taken by danger, then by end; each goes to the
     /// kicker of its group that stands in range (of those, a non-healer before the healer, then the shortest interrupt reach,
     /// so a ranged interrupt is kept for the casters out of melee, then the fewest kicks fired or landed in the lane's records,
-    /// then rank order), else the first melee step-in in rank
+    /// then rank order; the healer only for casts of `HealerMaxDanger` or worse), else the first melee step-in in rank
     /// order, that: is alive, has not failed this cast already, will have its
     /// interrupt back before the cast's last window (its cooldown now and the kicks it is already committed to), and
     /// reaches the caster (in range first, then a melee step-in that arrives in time). A cast predicted from SmartAI timers
@@ -182,7 +183,7 @@ namespace BotKickPlan
     /// (`Need::Planned`) is asked before the ranked ones and takes the cast when it meets the same tests. A cast whose caster a
     /// tactic stun covers (`BotOrder::StunCoversKick`) gets no order.
     /// An open cast the pass gave no kicker, and why each kicker of its group was passed over (`name:reason,...`;
-    /// reasons dead, no_kick, tried, cooldown, conflict, no_reach, out_of_reach, wait_planned).
+    /// reasons dead, no_kick, healer_kept, tried, cooldown, conflict, no_reach, out_of_reach, wait_planned).
     struct Unassigned
     {
         Need const* What = nullptr;

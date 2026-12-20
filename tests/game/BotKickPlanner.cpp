@@ -522,3 +522,26 @@ TEST_CASE("Kick planner: of equal kickers in range, the one with fewer recent ki
     REQUIRE(plan2.size() == 1);
     REQUIRE(plan2[0].Bot == Guid(1));
 }
+
+TEST_CASE("Kick planner: the healer's interrupt is kept for heal, control and deadly casts", "[botkick]")
+{
+    Snapshot snapshot = Base();
+    snapshot.Kickers[0].CooldownLeftMs = 9000;
+    snapshot.Kickers[1].CooldownLeftMs = 9000;
+    snapshot.Kickers[2].Healer = true;
+    snapshot.Kickers[2].RangeYd = 30.0f;
+    BotOrder::Board boardOrders;
+    State boardState;
+    Lane board(boardOrders, boardState);
+    // A damage cast (danger 4) the others cannot take: no order, the healer passed over as kept.
+    snapshot.Needs = { OpenCast(Shivercore, 11, 2500, 4) };
+    std::vector<Unassigned> unassigned;
+    REQUIRE(PlanKicks(snapshot, board, Config(), &unassigned).empty());
+    REQUIRE(unassigned.size() == 1);
+    REQUIRE(unassigned[0].Why.find("k3:healer_kept") != std::string::npos);
+    // A heal (danger 2): the healer takes it.
+    snapshot.Needs = { OpenCast(Shivercore, 12, 2500, 2) };
+    std::vector<Order> const plan = PlanKicks(snapshot, board, Config());
+    REQUIRE(plan.size() == 1);
+    REQUIRE(plan[0].Bot == Guid(3));
+}
