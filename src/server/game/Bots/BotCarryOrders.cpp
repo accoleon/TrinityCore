@@ -450,7 +450,37 @@ bool BotCarryOrders::WaypointRound(Player* bot, float x, float y, float z, float
     std::size_t exit = enter + 1;
     while (exit + 1 < points.size() && inside(points[exit]))
         ++exit;
-    for (BotPullApproach::Plan const& plan : BotPullApproach::Plans(from, { points[exit].x, points[exit].y }, threats))
+    // Disks that overlap are gone round as one (a pack's creatures stand a few yards apart: a rim point of one lies in the
+    // next and every side reads blocked): the smallest disk holding both, until none overlap.
+    std::vector<BotPullApproach::Threat> merged = threats;
+    for (bool again = true; again;)
+    {
+        again = false;
+        for (std::size_t i = 0; i < merged.size() && !again; ++i)
+            for (std::size_t j = i + 1; j < merged.size() && !again; ++j)
+            {
+                BotPullApproach::Threat const a = merged[i], b = merged[j];
+                float const d = std::hypot(b.X - a.X, b.Y - a.Y);
+                if (d >= a.Radius + b.Radius)
+                    continue;
+                BotPullApproach::Threat both = a.Radius >= d + b.Radius ? a : b.Radius >= d + a.Radius ? b : a;
+                if (a.Radius < d + b.Radius && b.Radius < d + a.Radius)
+                {
+                    float const r = (d + a.Radius + b.Radius) / 2.0f;
+                    float const f = d > 0.0f ? (r - a.Radius) / d : 0.0f;
+                    both.X = a.X + (b.X - a.X) * f;
+                    both.Y = a.Y + (b.Y - a.Y) * f;
+                    both.Radius = r;
+                }
+                merged[i] = both;
+                merged.erase(merged.begin() + j);
+                again = true;
+            }
+    }
+    while (exit + 1 < points.size() && std::any_of(merged.begin(), merged.end(), [&](BotPullApproach::Threat const& t)
+        { return std::hypot(points[exit].x - t.X, points[exit].y - t.Y) <= t.Radius; }))
+        ++exit;
+    for (BotPullApproach::Plan const& plan : BotPullApproach::Plans(from, { points[exit].x, points[exit].y }, merged))
     {
         if (plan.Blocked || plan.Waypoints.empty())
             continue;
@@ -468,6 +498,18 @@ bool BotCarryOrders::WaypointRound(Player* bot, float x, float y, float z, float
             return keep(true);
         }
     }
-    row("no_way", uint32(points.size()), enter);
-    return keep(false);
+    // A walk whose end lies within a waiting creature's reach goes there (a gate or a stop beside a deferred pack): no way
+    // round reaches it.
+    if (std::any_of(merged.begin(), merged.end(), [&](BotPullApproach::Threat const& t) { return std::hypot(x - t.X, y - t.Y) <= t.Radius; }))
+    {
+        row("into", uint32(points.size()), enter);
+        return keep(false);
+    }
+    // No way round on this floor: the member holds where it stands rather than walk into the waiting creatures (its
+    // walk's own stall and give-up rules end the walk).
+    wx = bot->GetPositionX();
+    wy = bot->GetPositionY();
+    wz = bot->GetPositionZ();
+    row("hold", uint32(points.size()), enter);
+    return keep(true);
 }

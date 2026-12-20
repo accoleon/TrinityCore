@@ -56,7 +56,8 @@ public:
     static bool HoldsDamage(Player* bot, Unit* creature);
     /// A member's own walk of \a bot to (\a x, \a y, \a z) (a run back to the party, a nav-link approach) whose navmesh path
     /// passes within the aggro reach of a creature waiting for its carry boss: where to walk first in (\a wx, \a wy, \a wz)
-    /// (the path point before the reach, then a rim waypoint round it), true; false when the path keeps clear. \a caller names
+    /// (the path point before the reach, then a rim waypoint round it; where the member stands when no way round is clear),
+    /// true; false when the path keeps clear. \a caller names
     /// the walk on the `Travel carry round` row.
     static bool WaypointRound(Player* bot, float x, float y, float z, float& wx, float& wy, float& wz, char const* caller = "");
     /// The walk to \a head has no way round the waiting \a blocker: the head's route pull is deferred behind \a blocker's
