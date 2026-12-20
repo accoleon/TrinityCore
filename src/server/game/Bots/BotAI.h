@@ -329,6 +329,9 @@ public:
     /// \a phase is `start` (`Spell::prepare`), `end` (`Spell::_cast`'s cast-end check) or `autorepeat`
     /// (`Unit::_UpdateAutoRepeatSpell`); any other result or a non-bot caster returns at once.
     static void NoteFacingRefusal(Spell const* spell, uint32 result, char const* phase);
+    /// A bot's spell that must face its unit target (`SPELL_FACING_FLAG_INFRONT`) turns the bot to it when it is not in
+    /// front, unless crowd control holds the bot (`Spell::prepare`, before the cast's checks).
+    static void FaceBeforeCast(Spell const* spell);
     /// `Spell::prepare` started a bot's cast: records the cast site the cast-end check and
     /// the autorepeat shots name, then runs `NoteFacingCastStart`.
     static void NoteCastPrepared(Spell const* spell);

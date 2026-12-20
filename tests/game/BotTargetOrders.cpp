@@ -783,3 +783,75 @@ TEST_CASE("Output model: a healer's mana over the kill and the rites' stacks", "
     REQUIRE(load.Events == 1);
     REQUIRE(std::fabs(load.MeanStacks - 44.0 / 60.0) < 1e-9);
 }
+
+TEST_CASE("Target planner: a trash guard caster gets the nearest melee dealer with an interrupt, who keeps it", "[bottarget]")
+{
+    // An Earthwhisper Tender (Healing Breeze) casting 30 yd from the party: one melee kicker stands on it; the ranged
+    // dealer, the melee dealer without an interrupt, the healer and the tank are not sent; no other order is given.
+    ObjectGuid const Tender = Guid(820);
+    ObjectGuid const Tender2 = Guid(821);
+    Fixture f;
+    std::vector<Dealer> dealers;
+    Dealer far = MakeDealer(1, false, 100.0f, { Tender, Tender2 }, 30.0f);
+    far.Kicks = true;
+    Dealer nearMelee = MakeDealer(2, false, 100.0f, { Tender, Tender2 }, 20.0f);
+    nearMelee.Kicks = true;
+    Dealer noKick = MakeDealer(3, false, 100.0f, { Tender, Tender2 }, 5.0f);
+    Dealer ranged = MakeDealer(4, true, 100.0f, { Tender, Tender2 }, 5.0f);
+    ranged.Kicks = true;
+    Dealer healer = MakeDealer(5, true, 0.0f, { Tender, Tender2 }, 5.0f);
+    healer.Role = MemberRole::Healer;
+    healer.Kicks = true;
+    Dealer tank = MakeDealer(6, false, 50.0f, { Tender, Tender2 }, 5.0f);
+    tank.Role = MemberRole::Tank;
+    tank.Kicks = true;
+    for (Dealer const& d : { far, nearMelee, noKick, ranged, healer, tank })
+        dealers.push_back(d);
+    Snapshot snapshot = Fight({ MakeEnemy(Tender, 241814, UnitKind::Guard, 0, 400000) }, dealers);
+    snapshot.Parties[0].Encounter = 0;
+    snapshot.Parties[0].Trash = true;
+    std::vector<Order> const plan = f.PlanAndCommit(snapshot);
+    REQUIRE(plan.size() == 1);
+    REQUIRE(plan[0].Bot == Guid(2));
+    REQUIRE(plan[0].Target == Tender);
+    REQUIRE(plan[0].Pick.Role == BotOrder::TargetRole::Guard);
+
+    // The guard keeps its caster though another kicker now stands nearer; a second caster gets the next melee kicker.
+    dealers[0].Reaches = { { Tender, 4.0f, true }, { Tender2, 25.0f, true } };
+    dealers[1].Reaches = { { Tender, 9.0f, true }, { Tender2, 15.0f, true } };
+    Snapshot second = Fight({ MakeEnemy(Tender, 241814, UnitKind::Guard, 0, 400000), MakeEnemy(Tender2, 241814, UnitKind::Guard, 0, 400000) },
+        dealers, Now + 1000);
+    second.Parties[0].Encounter = 0;
+    second.Parties[0].Trash = true;
+    std::vector<Order> const plan2 = f.PlanAndCommit(second);
+    REQUIRE(plan2.size() == 2);
+    REQUIRE(CountOn(plan2, Tender, BotOrder::TargetRole::Guard) == 1);
+    REQUIRE(CountOn(plan2, Tender2, BotOrder::TargetRole::Guard) == 1);
+    for (Order const& order : plan2)
+        REQUIRE((order.Target == Tender) == (order.Bot == Guid(2)));
+}
+
+TEST_CASE("Target planner: a guard caster with a kill-first creature takes its kicker first, the rest kill the kill-first", "[bottarget]")
+{
+    ObjectGuid const Tender = Guid(820);
+    ObjectGuid const Effigy = Guid(801);
+    Fixture f;
+    std::vector<Dealer> dealers;
+    for (uint64 i = 1; i <= 3; ++i)
+    {
+        Dealer d = MakeDealer(i, i == 3, 100.0f, { Tender, Effigy }, 10.0f);
+        d.Kicks = true;
+        dealers.push_back(d);
+    }
+    Snapshot snapshot = Fight({ MakeEnemy(Effigy, 245567, UnitKind::Priority, 0, 300000), MakeEnemy(Tender, 241814, UnitKind::Guard, 0, 400000) },
+        dealers);
+    snapshot.Parties[0].Encounter = 0;
+    snapshot.Parties[0].Trash = true;
+    std::vector<Order> const plan = f.PlanAndCommit(snapshot);
+    REQUIRE(plan.size() == 3);
+    REQUIRE(CountOn(plan, Tender, BotOrder::TargetRole::Guard) == 1);
+    REQUIRE(CountOn(plan, Effigy, BotOrder::TargetRole::Focus) == 2);
+    for (Order const& order : plan)
+        if (order.Target == Tender)
+            REQUIRE(order.Bot == Guid(1));
+}

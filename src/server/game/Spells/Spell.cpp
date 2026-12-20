@@ -3578,6 +3578,10 @@ SpellCastResult Spell::prepare(SpellCastTargets const& targets, AuraEffect const
     if (!m_CastItem)
         m_powerCost = m_spellInfo->CalcPowerCost(m_caster, m_spellSchoolMask, this);
 
+    // A bot's spell that must face its unit target turns to it here, after everything that moves or turns the caster.
+    if (m_caster->GetTypeId() == TYPEID_PLAYER)
+        BotAI::FaceBeforeCast(this);
+
     int32 param1 = 0, param2 = 0;
     SpellCastResult result = CheckCast(true, &param1, &param2);
     if (m_spellInfo->Id == 31935 && m_caster->IsPlayer()) // GCDiag

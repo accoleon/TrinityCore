@@ -172,7 +172,8 @@ namespace BotKickPlan
 
     /// The new orders for the needs no open order covers. Needs are taken by danger, then by end; each goes to the
     /// kicker of its group that stands in range (of those, a non-healer before the healer, then the shortest interrupt reach,
-    /// so a ranged interrupt is kept for the casters out of melee, then rank order), else the first melee step-in in rank
+    /// so a ranged interrupt is kept for the casters out of melee, then the fewest kicks fired or landed in the lane's records,
+    /// then rank order), else the first melee step-in in rank
     /// order, that: is alive, has not failed this cast already, will have its
     /// interrupt back before the cast's last window (its cooldown now and the kicks it is already committed to), and
     /// reaches the caster (in range first, then a melee step-in that arrives in time). A cast predicted from SmartAI timers

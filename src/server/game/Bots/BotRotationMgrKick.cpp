@@ -1481,6 +1481,10 @@ std::vector<uint32> BotRotationMgr::GuardCasts(Creature const* creature)
             if (OpenCastKickDanger(info, info->IsChanneled(), reason) <= 3)
                 casts.push_back(spell);
         }
+    std::string list;
+    for (uint32 const spell : spells)
+        list += (list.empty() ? "" : ",") + std::to_string(spell) + (std::find(casts.begin(), casts.end(), spell) != casts.end() ? "*" : "");
+    TC_LOG_INFO("bots", "Guard casts of creature {} '{}': {} (spells {}; * = guard cast)", entry, creature->GetName(), casts.size(), list);
     std::lock_guard<std::mutex> guard(lock);
     byEntry[entry] = casts;
     return casts;

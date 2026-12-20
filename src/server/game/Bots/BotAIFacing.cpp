@@ -887,6 +887,20 @@ void BotAI::NoteExternalHit(WorldObject const* caster, uint32 spellId, Unit cons
     sBotRotationMgr->NoteExternalOutcome(bot, spellId, target);
 }
 
+void BotAI::FaceBeforeCast(Spell const* spell)
+{
+    if (!(spell->GetSpellInfo()->FacingCasterFlags & SPELL_FACING_FLAG_INFRONT))
+        return;
+    BotAI* const ai = BotAIOfCaster(spell);
+    if (!ai)
+        return;
+    Player* const bot = ai->me;
+    Unit* const target = spell->m_targets.GetUnitTarget();
+    if (!target || target == bot || bot->HasUnitState(UNIT_STATE_LOST_CONTROL) || bot->HasInArc(float(M_PI), target))
+        return;
+    bot->SetOrientation(bot->GetAbsoluteAngle(target));
+}
+
 void BotAI::NoteFacingRefusal(Spell const* spell, uint32 result, char const* phase)
 {
     if (result != SPELL_FAILED_UNIT_NOT_INFRONT && result != SPELL_FAILED_NOT_INFRONT)

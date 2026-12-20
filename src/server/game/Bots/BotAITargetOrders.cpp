@@ -39,6 +39,7 @@
 #include "Timer.h"
 #include <algorithm>
 #include <list>
+#include <mutex>
 #include <unordered_map>
 
 namespace
@@ -648,6 +649,27 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                             covered = true;
                     if (held || !covered)
                         guards.push_back(caster);
+                    // One row per caster and state: guard (uncovered or held) or covered.
+                    uint8 const state = held ? 2 : covered ? 0 : 1;
+                    {
+                        static std::mutex lock;
+                        static std::unordered_map<uint64, uint8> last;
+                        std::lock_guard<std::mutex> hold(lock);
+                        if (last.size() > 4096)
+                            last.clear();
+                        auto const [itr, fresh] = last.try_emplace(caster->GetGUID().GetRawValue(0) ^ (uint64(map->GetInstanceId()) << 40), state);
+                        if (fresh || itr->second != state)
+                        {
+                            itr->second = state;
+                            float nearestYd = 1000.0f;
+                            for (Player* const other : members)
+                                if (other->IsAlive() && !sBotRotationMgr->IsPartyHealer(other))
+                                    nearestYd = std::min(nearestYd, other->GetExactDist2d(caster) - caster->GetCombatReach());
+                            BotEvent("Group", "controller", "guard_caster").By("framework").UInt("caster_entry", caster->GetEntry())
+                                .UInt("caster_guid", caster->GetGUID().GetCounter()).Str("state", state == 2 ? "held" : state == 1 ? "uncovered" : "covered")
+                                .Real("nearest_yd", nearestYd).UInt("instance_id", map->GetInstanceId()).Emit();
+                        }
+                    }
                 }
             }
         }

@@ -498,3 +498,27 @@ TEST_CASE("Kick board: a human's landed kick is the human's own record and cance
             ++open;
     REQUIRE(open == 0);
 }
+
+TEST_CASE("Kick planner: of equal kickers in range, the one with fewer recent kicks takes the cast; a healer and a longer reach come after", "[botkick]")
+{
+    Snapshot snapshot = Base();
+    snapshot.Kickers[0].RangeYd = 5.0f;
+    snapshot.Kickers[1].RangeYd = 5.0f;
+    snapshot.Kickers[2].RangeYd = 30.0f;
+    snapshot.Kickers[2].Healer = true;
+    BotOrder::Board boardOrders;
+    State boardState;
+    Lane board(boardOrders, boardState);
+    // Kicker 1 (first in rank) landed a kick on another cast; its interrupt is back (a long cast later).
+    board.Outcome(Guid(1), "k1", Shivercore2, 244759, Guid(10), Shroud, 6552, OrderReason::None, Now - 1000);
+    snapshot.Needs = { OpenCast(Shivercore, 11, 2500) };
+    std::vector<Order> const plan = PlanKicks(snapshot, board, Config());
+    REQUIRE(plan.size() == 1);
+    REQUIRE(plan[0].Bot == Guid(2));
+
+    // With kicker 2 on cooldown the first in rank takes it, not the healer's longer reach.
+    snapshot.Kickers[1].CooldownLeftMs = 9000;
+    std::vector<Order> const plan2 = PlanKicks(snapshot, board, Config());
+    REQUIRE(plan2.size() == 1);
+    REQUIRE(plan2[0].Bot == Guid(1));
+}

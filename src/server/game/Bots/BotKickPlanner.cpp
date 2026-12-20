@@ -16,6 +16,7 @@
  */
 
 #include "BotKickPlanner.h"
+#include <cmath>
 #include <algorithm>
 #include <cstdlib>
 
@@ -367,11 +368,16 @@ namespace BotKickPlan
     /// Of two kickers that both stand in range of a cast, whether \a a is asked before \a b (the order is rank order otherwise):
     /// a non-healer first, then the shorter interrupt reach (a melee kick takes the cast in melee, a ranged one stays for the
     /// casters only it reaches).
-    static bool InRangeBefore(Kicker const& a, Kicker const& b)
+    // Of two kickers in range: a non-healer first, then the shorter interrupt reach, then the one with fewer kicks in the
+    // lane's records (fired or landed, the last KeepMs), so equal kickers take turns instead of the first in rank taking all.
+    static bool InRangeBefore(Kicker const& a, Kicker const& b, std::map<ObjectGuid, uint32> const& recent)
     {
         if (a.Healer != b.Healer)
             return !a.Healer;
-        return a.RangeYd + 1.0f < b.RangeYd;
+        if (std::fabs(a.RangeYd - b.RangeYd) > 1.0f)
+            return a.RangeYd < b.RangeYd;
+        auto const count = [&recent](ObjectGuid bot) { auto const itr = recent.find(bot); return itr == recent.end() ? 0u : itr->second; };
+        return count(a.Bot) < count(b.Bot);
     }
 
     std::vector<Order> PlanKicks(Snapshot const& snapshot, Lane const& lane, Config const& config,
@@ -382,9 +388,14 @@ namespace BotKickPlan
 
         // The ends of the casts each kicker is committed to and has not kicked yet.
         std::vector<std::pair<ObjectGuid, uint32>> committed;
+        std::map<ObjectGuid, uint32> recent;
         for (Order const& order : lane.Orders())
+        {
             if (IsUnfired(order.State))
                 committed.emplace_back(order.Bot, order.Kick.EndMs);
+            if (order.State == OrderState::Fired || order.State == OrderState::Landed)
+                ++recent[order.Bot];
+        }
 
         std::vector<Need const*> needs;
         for (Need const& need : snapshot.Needs)
@@ -508,7 +519,7 @@ namespace BotKickPlan
                         inRange = kicker;
                         break;
                     }
-                    if (!inRange || InRangeBefore(*kicker, *inRange))
+                    if (!inRange || InRangeBefore(*kicker, *inRange, recent))
                         inRange = kicker;
                     continue;
                 }
