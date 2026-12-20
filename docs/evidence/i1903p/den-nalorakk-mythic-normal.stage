@@ -1,0 +1,73 @@
+# item 1903 (i1903g): the i1903e round 3 stage, copies d, e, f, on the Spectral Slash touch-reach build.
+
+
+bot Viadokd BloodElf Female Monk Brewmaster 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CwQAAAAAAAAAAAAAAAAAAAAAAAAAAgZbzYGGzyMzGzMjBAAAAAAYZBzEzMwMM2gxMzMDzmtZGjlhltHYbb2wsAAALzy0ysNzyAAAAYYDMzAmGDAAYA
+  gear provision tank mplus 20
+  .bots give Viadokd 241321 1
+
+bot Kukokarnd Orc Female Shaman Restoration 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CgQAAAAAAAAAAAAAAAAAAAAAAAAAAgBAAAAzMzsstMmZmZMzYMjhFYDmxiGbDgZgNMzMMLzMGNLLzMbmxsxixMjhlZZAAwAYmBzMAMGMA
+  gear provision healer mplus 20
+  .bots give Kukokarnd 241321 1
+
+bot Tuflashord Tauren Female Druid Feral 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmZ2YmZmxY2M2mZZGzMmZAAAAYLY2M8AmZUzYWMzMzsMmhBAAAAAwADAAAgmZZWmZmBAsAzMDwCDGAAAzshB
+  gear provision dps mplus 20
+  .bots give Tuflashord 241322 1
+
+bot Tretrarreisd Troll Female Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear provision dps mplus 20
+  .bots give Tretrarreisd 241324 1
+
+bot Saedragliaxd Undead Female Rogue Outlaw 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMLLzMzwMjZWMzMbDAAAAjBAjZxwADMLsQLsxAMzgBG
+  gear provision dps mplus 20
+  .bots give Saedragliaxd 241321 1
+
+party Viadokd,Kukokarnd,Tuflashord,Tretrarreisd,Saedragliaxd
+  instance 2825 mythic
+  cleared 3207,3208
+
+
+bot Viadoke BloodElf Female Monk Brewmaster 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CwQAAAAAAAAAAAAAAAAAAAAAAAAAAgZbzYGGzyMzGzMjBAAAAAAYZBzEzMwMM2gxMzMDzmtZGjlhltHYbb2wsAAALzy0ysNzyAAAAYYDMzAmGDAAYA
+  gear provision tank mplus 20
+  .bots give Viadoke 241321 1
+
+bot Kukokarne Orc Female Shaman Restoration 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CgQAAAAAAAAAAAAAAAAAAAAAAAAAAgBAAAAzMzsstMmZmZMzYMjhFYDmxiGbDgZgNMzMMLzMGNLLzMbmxsxixMjhlZZAAwAYmBzMAMGMA
+  gear provision healer mplus 20
+  .bots give Kukokarne 241321 1
+
+bot Tuflashore Tauren Female Druid Feral 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmZ2YmZmxY2M2mZZGzMmZAAAAYLY2M8AmZUzYWMzMzsMmhBAAAAAwADAAAgmZZWmZmBAsAzMDwCDGAAAzshB
+  gear provision dps mplus 20
+  .bots give Tuflashore 241322 1
+
+bot Tretrarreise Troll Female Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear provision dps mplus 20
+  .bots give Tretrarreise 241324 1
+
+bot Saedragliaxe Undead Female Rogue Outlaw 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMLLzMzwMjZWMzMbDAAAAjBAjZxwADMLsQLsxAMzgBG
+  gear provision dps mplus 20
+  .bots give Saedragliaxe 241321 1
+
+party Viadoke,Kukokarne,Tuflashore,Tretrarreise,Saedragliaxe
+  instance 2825 normal
+  cleared 3207,3208
+
+

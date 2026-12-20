@@ -9,7 +9,7 @@ Attack speed: trash gaps are 2.0 s in both. Avatar of Determination and Sentinel
 The Hoardmonger every 1.0 s: BaseAttackTime 4000/4000/1000, DamageModifier = ratio x 2000 / BaseAttackTime (the swing scales with BaseAttackTime).
 Nalorakk: 7 reference swings, gaps cast-bound (10 s mode), left at 2000. Frostfang / Thornclaw / Yearling gap modes (6.5, 0.4, 1.2) are several mobs on one tank: 2000 kept.
 
-DamageModifier is written on DifficultyID 0 rows: the Den creatures have no row at 23 or 8 (the fallback chain Mythic Keystone -> Mythic -> ... -> 0 reaches 0), and a copied
+(Superseded by round 2 below.) DamageModifier was written on DifficultyID 0 rows: the Den creatures have no row at 23 or 8 (the fallback chain Mythic Keystone -> Mythic -> ... -> 0 reaches 0), and a copied
 row would carry ContentTuningID 3906 and replace the map difficulty's tuning (`ApplyLevelScaling`). Normal/Heroic therefore get the value too (no evidence for them; the dungeon is run on Mythic/keystone).
 
 ## Result (after, run_id 2; ref/ours column of after-run2.txt inverted = ours/ref)
@@ -23,3 +23,10 @@ tank damage taken 3.40M / 3.20M / 2.80M (1.68M / 1.41M / 1.47M absorbed). +2 ent
 ## Next
 - Check Hoardmonger/Avatar/Sentinel (BaseAttackTime change) and Frigid Mauler in a run that reaches them; Nanea's own ratio if more reference swings exist.
 - A lower-key reference: re-run the script, regenerate the migration (ids 2026_12_19_08).
+
+## Round 2: scoped to Mythic (23) and Mythic Keystone (8)
+The migration now inserts own rows for DifficultyID 23 and 8 (copied from the 0 row, DamageModifier overridden, ContentTuningID 0) and restores the 0 rows to DamageModifier 1 and
+BaseAttackTime 0. `Creature::ApplyLevelScaling` (Creature.cpp, `if (!contentTuningId && !IsCritter())`) takes the map difficulty's tuning when the row's is 0, the same tuning a creature
+without an own row gets today (map 2825: Mythic 3025, Keystone 1279). BaseAttackTime is unchanged (2.0 s); Avatar / Sentinel / Hoardmonger carry DamageModifier x (reference interval / 2000 ms).
+Check (run_id 5, `den-nalorakk-mythic-normal.stage`, `round2/enc4` Normal, `round2/enc5` Mythic): Mythic Nalorakk max health 17690500 (same as i1903g encounter 2), melee 5 hits 1194381 total (before 1179223, 5 hits);
+Normal Nalorakk max health 7563630, melee max hit 12679 at DamageModifier 1. Raw: RAW-WINDOWS.md.
