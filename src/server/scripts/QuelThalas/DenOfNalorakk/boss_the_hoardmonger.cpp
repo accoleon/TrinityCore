@@ -406,12 +406,7 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
 
         TC_LOG_DEBUG("spells.cast.hoardmonger", "The Hoardmonger is empowered by pile {}: bellow {}, slam {}", _lastPileEntry, _bellowSpell, _slamSpell);
 
-        // The ability this pile replaced comes up 5 s later instead of waiting for the 30 s repeat.
-        if (_lastPileEntry == NPC_BONE_PILE)
-            events.RescheduleEvent(EVENT_EARTHSHATTER_SLAM, 5s);
-        else if (_lastPileEntry == NPC_MEAT_PILE)
-            events.RescheduleEvent(EVENT_RAVENOUS_BELLOW, 5s);
-
+        // The empowered ability keeps its 40 s cycle (the logs' empowered slam and bellow come on the cycle, not after the pile).
         HoldAfterLanding();
     }
 

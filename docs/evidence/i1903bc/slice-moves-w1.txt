@@ -1,0 +1,54 @@
+== instance 1: 18 readings, 36 s engaged
+    2.0  ( 4245.2, -5246.8) hp  95.6  victim Viadokg          6.3 yd  d   0.0
+    4.0  ( 4245.2, -5246.8) hp  90.3  victim Viadokg          6.3 yd  d   0.0
+    6.0  ( 4259.7, -5259.9) hp  81.2  victim Viadokg          7.9 yd  d  19.5  MOVE 19.5 yd after 4 s held
+    8.0  ( 4259.7, -5259.9) hp  73.1  victim Viadokg          6.9 yd  d   0.0
+   10.0  ( 4260.9, -5247.5) hp  63.2  victim Viadokg          8.2 yd  d  12.5  MOVE 12.5 yd after 4 s held
+   12.0  ( 4257.9, -5227.8) hp  61.3  victim Viadokg         12.2 yd  d  19.9  MOVE 19.9 yd after 2 s held
+   14.0  ( 4246.5, -5240.9) hp  55.7  victim Viadokg          7.0 yd  d  17.4  MOVE 17.4 yd after 2 s held
+   16.0  ( 4246.5, -5240.9) hp  49.9  victim Viadokg          7.0 yd  d   0.0
+   18.0  ( 4246.5, -5240.9) hp  45.8  victim Viadokg          7.0 yd  d   0.0
+   20.0  ( 4246.5, -5240.9) hp  40.1  victim Viadokg          7.0 yd  d   0.0
+   22.0  ( 4220.6, -5235.9) hp  37.8  victim Viadokg         50.9 yd  d  26.4  MOVE 26.4 yd after 8 s held
+   24.1  ( 4220.6, -5235.9) hp  36.2  victim Viadokg         36.2 yd  d   0.0
+   26.1  ( 4220.6, -5235.9) hp  33.3  victim Viadokg         21.5 yd  d   0.0
+   28.1  ( 4220.6, -5235.9) hp  26.3  victim Viadokg          6.7 yd  d   0.0
+   30.1  ( 4220.6, -5235.9) hp  19.4  victim Viadokg          6.4 yd  d   0.0
+   32.1  ( 4220.6, -5235.9) hp  15.2  victim Viadokg          6.4 yd  d   0.0
+   34.1  ( 4220.6, -5235.9) hp   6.6  victim Viadokg          6.4 yd  d   0.0
+   36.1  ( 4220.6, -5235.9) hp   0.1  victim Viadokg          6.4 yd  d   0.0
+  moves 5 in 36 s -> 8.31 per min
+  hold before move: median 4 s, min 2, max 8; distance median 19.5 yd, min 12.5, max 26.4
+    4.0  leap the Bone Pile 22.4 yd
+    6.7  event Bellow 1234681 result 0
+    9.7  leap the Meat Pile 41.6 yd
+   11.7  leap the slam spot 25.8 yd
+   12.6  event Slam 1235129 result 0
+   17.6  event Bellow 1235125 result 0
+   20.6  leap the Mushroom Pile 29.1 yd
+== instance 2: 16 readings, 32 s engaged
+    2.0  ( 4246.2, -5245.5) hp  95.9  victim Viadokh          6.3 yd  d   0.0
+    4.0  ( 4246.2, -5245.5) hp  90.4  victim Viadokh          6.3 yd  d   0.0
+    6.0  ( 4259.9, -5259.9) hp  82.5  victim Viadokh          6.9 yd  d  19.9  MOVE 19.9 yd after 4 s held
+    8.0  ( 4259.9, -5259.9) hp  75.0  victim Viadokh          6.9 yd  d   0.0
+   10.0  ( 4261.0, -5247.8) hp  64.6  victim Viadokh          7.5 yd  d  12.1  MOVE 12.1 yd after 4 s held
+   12.0  ( 4259.7, -5225.5) hp  62.2  victim Viadokh          6.1 yd  d  22.3  MOVE 22.3 yd after 2 s held
+   14.0  ( 4246.5, -5240.9) hp  54.5  victim Viadokh          6.9 yd  d  20.3  MOVE 20.3 yd after 2 s held
+   16.0  ( 4246.5, -5240.9) hp  44.8  victim Viadokh          6.9 yd  d   0.0
+   18.0  ( 4229.1, -5237.6) hp  39.5  victim Viadokh         19.2 yd  d  17.7  MOVE 17.7 yd after 4 s held
+   20.0  ( 4220.8, -5236.0) hp  35.7  victim Viadokh         12.9 yd  d   8.5  MOVE 8.5 yd after 2 s held
+   22.0  ( 4220.8, -5236.0) hp  28.1  victim Viadokh          6.9 yd  d   0.0
+   24.1  ( 4220.8, -5236.0) hp  24.6  victim Viadokh         24.3 yd  d   0.0
+   26.1  ( 4220.8, -5236.0) hp  20.8  victim Viadokh          9.6 yd  d   0.0
+   28.1  ( 4220.8, -5236.0) hp  16.6  victim Viadokh          6.9 yd  d   0.0
+   30.1  ( 4220.8, -5236.0) hp   9.7  victim Viadokh          6.9 yd  d   0.0
+   32.1  ( 4220.8, -5236.0) hp   5.4  victim Viadokh          6.9 yd  d   0.0
+  moves 6 in 32 s -> 11.22 per min
+  hold before move: median 3 s, min 2, max 4; distance median 18.8 yd, min 8.5, max 22.3
+    4.1  leap the Bone Pile 22.6 yd
+    6.7  event Bellow 1234681 result 0
+    9.7  leap the Meat Pile 41.5 yd
+   11.8  leap the slam spot 26.0 yd
+   12.7  event Slam 1235129 result 0
+   17.4  leap the Mushroom Pile 29.1 yd
+   19.3  event Bellow 1235125 result 0

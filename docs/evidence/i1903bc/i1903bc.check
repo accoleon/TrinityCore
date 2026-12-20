@@ -1,0 +1,6 @@
+log "encounter [0-9]+ .The Hoardmonger. .* closed kill" >= 2
+log "The Hoardmonger .* leaps to the (Bone|Meat|Mushroom) Pile" >= 6
+log "The Hoardmonger .* leaps to the slam spot" >= 1
+log "The Hoardmonger .* event Slam spell 123(4021|5129) result 0" >= 2
+log "The Hoardmonger .* event Bellow spell 123(4681|5125) result 0" >= 2
+log "The Hoardmonger .* at \(" >= 20

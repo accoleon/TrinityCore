@@ -1,0 +1,116 @@
+##### run 24748409 +2 (2AhFmPGyctndH8JY#35) boss 181.058-223.574
+boss damage-taken events with x/y: 1392
+  t(s)  rel   boss x      boss y     d_from_held
+   187     8    5258.4     4256.2    15.9  MOVE 15.9 yd after 6 s held
+   189    10    5261.9     4261.8     6.6  MOVE 6.6 yd after 2 s held
+   195    16    5236.1     4261.9    25.8  MOVE 25.8 yd after 6 s held
+   197    18    5218.5     4263.7    17.7  MOVE 17.7 yd after 2 s held
+   201    22    5240.9     4246.5    28.3  MOVE 28.3 yd after 4 s held
+   205    26    5235.4     4217.9    29.1  MOVE 29.1 yd after 4 s held
+moves: 6 in 46 s -> 7.83 per min
+hold before move: median 4 s, min 2, max 6
+move distance: median 21.7 yd, min 6.6, max 29.1
+boss casts with x/y (begincast and cast):
+   188.9 cast        1235075    5261.9    4261.8
+   194.5 cast        1234681    5261.9    4261.8
+   197.4 cast        1235072    5218.5    4263.7
+   204.8 cast        1235129    5240.9    4246.5
+   204.8 cast        1235405    5240.9    4246.5
+   207.2 cast        1235076    5235.4    4217.9
+   213.3 cast        1234233    5235.3    4218.3
+enemies the party damaged in the window (actor id, name, npc id, first, last hit s):
+   1034 The Hoardmonger                241812   182.1   224.3
+##### run 27453127 +3 (BKmLRjCTyhGfntd3#1) boss 214.56-286.946
+boss damage-taken events with x/y: 1700
+  t(s)  rel   boss x      boss y     d_from_held
+   216     4    5238.1     4247.9    12.3  MOVE 12.3 yd after 2 s held
+   218     6    5233.6     4241.4     7.9  MOVE 7.9 yd after 2 s held
+   226    14    5237.8     4244.2     5.1  MOVE 5.1 yd after 8 s held
+   228    16    5235.4     4217.9    26.4  MOVE 26.4 yd after 2 s held
+   232    20    5240.9     4246.5    29.1  MOVE 29.1 yd after 4 s held
+   246    34    5218.5     4263.7    28.3  MOVE 28.3 yd after 14 s held
+   260    48    5223.4     4262.8     5.0  MOVE 5.0 yd after 14 s held
+   262    50    5237.9     4255.9    16.0  MOVE 16.0 yd after 2 s held
+   264    52    5244.7     4246.9    11.2  MOVE 11.2 yd after 2 s held
+   270    58    5260.9     4260.9    21.4  MOVE 21.4 yd after 6 s held
+   278    66    5240.9     4246.5    24.6  MOVE 24.6 yd after 8 s held
+moves: 11 in 76 s -> 8.68 per min
+hold before move: median 4 s, min 2, max 14
+move distance: median 16.0 yd, min 5.0, max 29.1
+boss casts with x/y (begincast and cast):
+   224.2 cast        1234681    5231.8    4242.3
+   228.4 cast        1235076    5235.4    4217.9
+   235.7 cast        1234021    5240.9    4246.5
+   247.8 cast        1235072    5218.5    4263.7
+   250.4 cast        1234233    5218.5    4263.7
+   269.1 cast        1235125    5247.8    4249.3
+   272.1 cast        1235075    5261.9    4261.8
+   281.8 cast        1235129    5240.9    4246.5
+enemies the party damaged in the window (actor id, name, npc id, first, last hit s):
+     22 The Hoardmonger                241812   214.3   286.7
+     11 Keen-Eyed Striker              241816   217.9   246.2
+##### run 25942770 +4 (QN2hGZJcCbpRAjDr#2) boss 251.361-327.511
+boss damage-taken events with x/y: 1511
+  t(s)  rel   boss x      boss y     d_from_held
+   263    14    5261.9     4261.8    15.9  MOVE 15.9 yd after 12 s held
+   269    20    5240.9     4246.5    26.0  MOVE 26.0 yd after 6 s held
+   275    26    5218.5     4263.7    28.3  MOVE 28.3 yd after 6 s held
+   293    44    5232.4     4265.4    14.0  MOVE 14.0 yd after 18 s held
+   295    46    5236.6     4269.8     6.1  MOVE 6.1 yd after 2 s held
+   297    48    5236.5     4263.4     6.5  MOVE 6.5 yd after 2 s held
+   299    50    5235.4     4217.9    45.5  MOVE 45.5 yd after 2 s held
+   307    58    5236.3     4227.6     9.7  MOVE 9.7 yd after 8 s held
+   309    60    5239.9     4241.2    14.1  MOVE 14.1 yd after 2 s held
+   311    62    5240.9     4246.5     5.3  MOVE 5.3 yd after 2 s held
+moves: 10 in 80 s -> 7.5 per min
+hold before move: median 4 s, min 2, max 18
+move distance: median 14.0 yd, min 5.3, max 45.5
+boss casts with x/y (begincast and cast):
+   261.4 cast        1234681    5249.3    4255.6
+   264.4 cast        1235075    5261.9    4261.8
+   272.9 cast        1235129    5240.9    4246.5
+   276.5 cast        1235072    5218.5    4263.7
+   282.7 cast        1234233    5218.5    4263.7
+   293.5 cast        1235405    5227.6    4264.6
+   299.5 cast        1235076    5235.4    4217.9
+   305.1 cast        1235125    5235.4    4217.9
+   314.2 cast        1235129    5240.9    4246.5
+   319.3 cast        1235405    5240.9    4246.5
+   322.8 cast        1234233    5240.9    4246.5
+enemies the party damaged in the window (actor id, name, npc id, first, last hit s):
+    145 Curious Yearling               241809   249.2   259.8
+    140 Territorial Matriarch          241808   249.2   284.7
+    148 The Hoardmonger                241812   252.8   327.7
+##### run 27421393 +5 (cnCZBPXW96R3bQ4z#7) boss 289.707-368.978
+boss damage-taken events with x/y: 1772
+  t(s)  rel   boss x      boss y     d_from_held
+   291     4    5247.4     4250.8     8.3  MOVE 8.3 yd after 2 s held
+   299    12    5252.1     4254.4     5.9  MOVE 5.9 yd after 8 s held
+   301    14    5261.9     4261.8    12.3  MOVE 12.3 yd after 2 s held
+   305    18    5253.3     4251.2    13.7  MOVE 13.7 yd after 4 s held
+   307    20    5240.9     4246.5    13.2  MOVE 13.2 yd after 2 s held
+   313    26    5218.5     4263.7    28.3  MOVE 28.3 yd after 6 s held
+   331    44    5224.9     4262.9     6.5  MOVE 6.5 yd after 18 s held
+   333    46    5231.6     4252.7    12.3  MOVE 12.3 yd after 2 s held
+   335    48    5237.1     4244.2    10.0  MOVE 10.0 yd after 2 s held
+   337    50    5235.4     4217.9    26.4  MOVE 26.4 yd after 2 s held
+   345    58    5240.8     4225.5     9.4  MOVE 9.4 yd after 8 s held
+   349    62    5240.9     4246.5    20.9  MOVE 20.9 yd after 4 s held
+moves: 12 in 83 s -> 8.67 per min
+hold before move: median 3 s, min 2, max 18
+move distance: median 12.3 yd, min 5.9, max 28.3
+boss casts with x/y (begincast and cast):
+   298.6 cast        1234681    5247.4    4250.8
+   301.5 cast        1235075    5261.9    4261.8
+   311.3 cast        1235129    5240.9    4246.5
+   313.7 cast        1235072    5218.5    4263.7
+   321.1 cast        1234233    5219.1    4263.9
+   338.0 cast        1235076    5235.4    4217.9
+   343.6 cast        1235125    5235.4    4217.9
+   350.2 cast        1235405    5240.9    4246.5
+   352.7 cast        1235129    5240.9    4246.5
+   361.2 cast        1234233    5240.9    4246.5
+enemies the party damaged in the window (actor id, name, npc id, first, last hit s):
+    135 Territorial Matriarch          241808   287.8   335.5
+    143 Curious Yearling               241809   288.7   300.1
+    141 The Hoardmonger                241812   289.6   368.8
