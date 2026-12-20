@@ -37,6 +37,7 @@
 #include "Map.h"
 #include "TemporarySummon.h"
 #include "den_of_nalorakk.h"
+#include "nalorakk_mythic_cycle.h"
 #include <limits>
 
 namespace
@@ -54,7 +55,17 @@ enum NalorakkSpells : uint32
     SPELL_ECHOING_FURY              = 1243408,
     SPELL_DEMORALIZING_SCREAM       = 1262253,
     SPELL_SPECTRAL_SLASH            = 1255577,
-    SPELL_FORCEFUL_ROAR             = 1255385
+    SPELL_FORCEFUL_ROAR             = 1255385,
+
+    // Mythic and Mythic Keystone only (NalorakkMythicCycle)
+    SPELL_ONSLAUGHT_START           = 1243569, // instant: effect 0 (dummy) on Zul'jarra, who leaps behind the tank
+    SPELL_OVERWHELMING_ONSLAUGHT    = 1297792, // 7 s cast on Zul'jarra; a 3 s aura ticking 1297793 every second
+    SPELL_ONSLAUGHT_DAMAGE          = 1297793, // physical damage to every player within 100 yd, effect mechanic 33
+    SPELL_ONSLAUGHT_KNOCKBACK       = 1297794, // the final hit: knock back every player within 100 yd
+    SPELL_ONSLAUGHT_STUN            = 1297796, // the final hit: Zul'jarra stunned 5 s (nearby entry)
+    SPELL_DEFENSIVE_STANCE          = 1261776, // Zul'jarra's barrier while Onslaught runs (10.1 s)
+    SPELL_DEFENSIVE_STANCE_BEHIND   = 1261781, // on a player behind the barrier: -80% damage taken from mechanic 33
+    SPELL_FORCEFUL_SLAM             = 1297797  // 5 s cast at Zul'jarra's position, 6 yd: with no player hit she screams
 };
 
 enum NalorakkMisc : uint32
@@ -86,6 +97,8 @@ constexpr Milliseconds FURY_ACTIVATION_GAP = 500ms;
 constexpr Milliseconds FURY_CAP_PER_ECHO = 2s;
 // An Echo charges at a player's base run (rate 1.0).
 constexpr float ECHO_CHARGE_SPEED_RATE = 1.0f;
+// A Mythic cycle step that cannot start this long after its time is skipped.
+constexpr Milliseconds MYTHIC_STEP_GIVE_UP = 5s;
 
 enum NalorakkTexts : uint8
 {
@@ -114,6 +127,13 @@ constexpr float ECHO_INTERCEPT_RANGE = 3.5f;
 constexpr float ECHO_REACH_RANGE     = 4.0f;
 constexpr float ECHO_SLASH_RANGE     = 10.0f;
 constexpr float ROAR_PUSH_FORCE      = -5.0f;
+// Zul'jarra lands this far behind the tank, on the line from Nalorakk through the tank (Method: "Zul'jarra will jump
+// behind you and put up a shield that the entire group needs to stand behind").
+constexpr float BARRIER_BEHIND_TANK  = 4.0f;
+// A player is behind the barrier within this cone (half angle) around the direction pointing away from Nalorakk, and
+// within BARRIER_RANGE of Zul'jarra. The barrier's own areatrigger (40192) has no create properties row.
+constexpr float BARRIER_HALF_ARC     = float(M_PI) / 3.0f;
+constexpr float BARRIER_RANGE        = 20.0f;
 }
 
 // 246409 - Zul'jarra
@@ -341,6 +361,7 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
     {
         TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: i{} Nalorakk defeated at {}/{} health", me->GetInstanceId(), me->GetHealth(), me->GetMaxHealth());
         EndFury();
+        UpdateBarrier(true);
         events.Reset();
         summons.DespawnAll();
         me->InterruptNonMeleeSpells(true);
@@ -402,10 +423,153 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
         BossAI::JustEngagedWith(who);
         instance->SendEncounterUnit(ENCOUNTER_FRAME_ENGAGE, me, 1);
         TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: engaged by {}", GameTime::GetGameTimeMS(), me->GetInstanceId(), who ? who->GetName() : "none");
-        me->SetPower(POWER_ENERGY, 0);
         _cycleStep = 0;
         _furyActive = false;
+        // Mythic (23) and Mythic Keystone (8) run the retail 65 s cycle; Normal runs the energy timeline.
+        _mythic = me->GetMap()->IsMythic() || me->GetMap()->IsMythicPlus();
+        _sincePull = 0ms;
+        _mythicNext = 0;
+        if (_mythic)
+        {
+            me->SetPower(POWER_ENERGY, NalorakkMythicCycle::EnergyAt(0ms, MAX_ENERGY));
+            TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Mythic cycle (difficulty {}), energy {}", GameTime::GetGameTimeMS(), me->GetInstanceId(), uint32(me->GetMap()->GetDifficultyID()), me->GetPower(POWER_ENERGY));
+            return;
+        }
+        me->SetPower(POWER_ENERGY, 0);
         events.ScheduleEvent(EVENT_ENERGY, ENERGY_TICK);
+    }
+
+    // The Mythic cycle: the energy bar follows it, and the next step starts at its time once no cast holds Nalorakk
+    // (a late step starts late; the steps after it keep the cycle's times). A step that cannot start within
+    // MYTHIC_STEP_GIVE_UP of its time is skipped.
+    void MythicTick()
+    {
+        using namespace NalorakkMythicCycle;
+        if (!_furyActive)
+            me->SetPower(POWER_ENERGY, EnergyAt(_sincePull, MAX_ENERGY));
+        if (me->HasUnitState(UNIT_STATE_CASTING))
+            return;
+        Milliseconds const due = DueAt(_mythicNext);
+        if (_sincePull < due)
+            return;
+
+        Cast const what = CastAt(_mythicNext);
+        bool started = false;
+        switch (what)
+        {
+            case Cast::EchoingMaul:
+                started = CastEchoingMaul();
+                break;
+            case Cast::OverwhelmingOnslaught:
+                started = StartOnslaught();
+                break;
+            case Cast::ForcefulSlam:
+                started = CastForcefulSlam();
+                break;
+            case Cast::FuryOfTheWarGod:
+                if (!_furyActive)
+                {
+                    me->SetPower(POWER_ENERGY, MAX_ENERGY);
+                    StartFury();
+                }
+                started = _furyActive;
+                break;
+        }
+        Milliseconds const late = _sincePull - due;
+        if (started || late >= MYTHIC_STEP_GIVE_UP)
+        {
+            TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Mythic cycle step {} ({}) {} at +{} ms (due +{} ms, late {} ms)", GameTime::GetGameTimeMS(), me->GetInstanceId(), _mythicNext, uint32(what), started ? "starts" : "skipped", _sincePull.count(), due.count(), late.count());
+            ++_mythicNext;
+        }
+    }
+
+    // Overwhelming Onslaught: 1243569 sends Zul'jarra behind the tank (PlaceBarrier), then the 7 s cast on her.
+    bool StartOnslaught()
+    {
+        Creature* zuljarra = GetZuljarra();
+        if (!zuljarra || !me->GetVictim())
+            return false;
+        me->CastSpell(me, SPELL_ONSLAUGHT_START, TRIGGERED_FULL_MASK);
+        SpellCastResult result = me->CastSpell(zuljarra, SPELL_OVERWHELMING_ONSLAUGHT, CastSpellExtraArgs());
+        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Overwhelming Onslaught {} on Zul'jarra result {}", GameTime::GetGameTimeMS(), me->GetInstanceId(), uint32(SPELL_OVERWHELMING_ONSLAUGHT), uint32(result));
+        return result == SPELL_CAST_OK;
+    }
+
+    // 1243569 effect 0 reached Zul'jarra: she leaps BARRIER_BEHIND_TANK behind the tank and raises Defensive Stance.
+    void PlaceBarrier(Creature* zuljarra)
+    {
+        Unit* tank = me->GetVictim();
+        if (!tank)
+            return;
+        float const angle = me->GetAbsoluteAngle(tank);
+        float const dist = me->GetExactDist2d(tank) + BARRIER_BEHIND_TANK;
+        Position dest(me->GetPositionX() + std::cos(angle) * dist, me->GetPositionY() + std::sin(angle) * dist, tank->GetPositionZ(), Position::NormalizeOrientation(angle + float(M_PI)));
+        float z = dest.GetPositionZ();
+        zuljarra->UpdateAllowedPositionZ(dest.GetPositionX(), dest.GetPositionY(), z);
+        dest.m_positionZ = z;
+        zuljarra->RemoveUnitFlag(UNIT_FLAG_STUNNED);
+        zuljarra->GetMotionMaster()->Clear();
+        zuljarra->GetMotionMaster()->MoveJump(1, dest, 20.0f);
+        zuljarra->CastSpell(zuljarra, SPELL_DEFENSIVE_STANCE, TRIGGERED_FULL_MASK);
+        _barrierZuljarra = zuljarra->GetGUID();
+        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Zul'jarra leaps behind {} to ({:.1f}, {:.1f}) from ({:.1f}, {:.1f}), Defensive Stance {}", GameTime::GetGameTimeMS(), me->GetInstanceId(), tank->GetName(), dest.GetPositionX(), dest.GetPositionY(), zuljarra->GetPositionX(), zuljarra->GetPositionY(), uint32(SPELL_DEFENSIVE_STANCE));
+    }
+
+    static bool IsBehindBarrier(Unit const* nalorakk, Unit const* zuljarra, Unit const* player)
+    {
+        if (zuljarra->GetExactDist2d(player) > BARRIER_RANGE)
+            return false;
+        float const away = zuljarra->GetAbsoluteAngle(nalorakk) + float(M_PI);
+        float const off = Position::NormalizeOrientation(zuljarra->GetAbsoluteAngle(player) - away);
+        return std::min(off, 2.0f * float(M_PI) - off) <= BARRIER_HALF_ARC;
+    }
+
+    // Before each Onslaught hit: the players behind Zul'jarra's barrier carry 1261781, the others lose it; \a last
+    // takes it from everyone after the final hit.
+    void UpdateBarrier(bool last)
+    {
+        Creature* zuljarra = ObjectAccessor::GetCreature(*me, _barrierZuljarra);
+        bool const raised = zuljarra && zuljarra->HasAura(SPELL_DEFENSIVE_STANCE) && !last;
+        std::string behind;
+        for (MapReference const& ref : me->GetMap()->GetPlayers())
+        {
+            Player* player = ref.GetSource();
+            if (raised && player->IsAlive() && IsBehindBarrier(me, zuljarra, player))
+            {
+                if (!player->HasAura(SPELL_DEFENSIVE_STANCE_BEHIND))
+                    zuljarra->CastSpell(player, SPELL_DEFENSIVE_STANCE_BEHIND, TRIGGERED_FULL_MASK);
+                behind += Trinity::StringFormat("{}{}", behind.empty() ? "" : ", ", player->GetName());
+            }
+            else
+                player->RemoveAurasDueToSpell(SPELL_DEFENSIVE_STANCE_BEHIND);
+        }
+        if (!last)
+            TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Defensive Stance {}: behind the barrier: {}", GameTime::GetGameTimeMS(), me->GetInstanceId(), raised ? "up" : "down", behind.empty() ? "none" : behind);
+    }
+
+    // The aura's tick: Nalorakk's hit (1297793) on every player; the final tick knocks them back and stuns Zul'jarra.
+    void OnslaughtTick(Unit* zuljarra, AuraEffect const* aurEff)
+    {
+        bool const lastHit = aurEff->GetTickNumber() >= aurEff->GetTotalTicks();
+        UpdateBarrier(false);
+        me->CastSpell(me, SPELL_ONSLAUGHT_DAMAGE, CastSpellExtraArgs(aurEff));
+        if (!lastHit)
+            return;
+        UpdateBarrier(true);
+        me->CastSpell(me, SPELL_ONSLAUGHT_KNOCKBACK, CastSpellExtraArgs(aurEff));
+        me->CastSpell(zuljarra, SPELL_ONSLAUGHT_STUN, CastSpellExtraArgs(aurEff));
+        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Overwhelming Onslaught final hit: knockback {}, Zul'jarra stunned {}", GameTime::GetGameTimeMS(), me->GetInstanceId(), uint32(SPELL_ONSLAUGHT_KNOCKBACK), zuljarra->HasAura(SPELL_ONSLAUGHT_STUN) ? 1 : 0);
+    }
+
+    // Forceful Slam lands where Zul'jarra stands.
+    bool CastForcefulSlam()
+    {
+        Creature* zuljarra = GetZuljarra();
+        if (!zuljarra)
+            return false;
+        SpellCastResult result = me->CastSpell(zuljarra->GetPosition(), SPELL_FORCEFUL_SLAM, CastSpellExtraArgs());
+        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Forceful Slam {} at Zul'jarra ({:.1f}, {:.1f}) result {}", GameTime::GetGameTimeMS(), me->GetInstanceId(), uint32(SPELL_FORCEFUL_SLAM), zuljarra->GetPositionX(), zuljarra->GetPositionY(), uint32(result));
+        return result == SPELL_CAST_OK;
     }
 
     void EnterEvadeMode(EvadeReason /*why*/) override
@@ -416,6 +580,7 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
         TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: evades ({} Echoes despawn)", GameTime::GetGameTimeMS(), me->GetInstanceId(), uint32(summons.size()));
         LogPlayerCombat("at the evade");
         EndFury("evade");
+        UpdateBarrier(true);
         instance->SendEncounterUnit(ENCOUNTER_FRAME_DISENGAGE, me);
         // The Echoes are manual-despawn summons: Nalorakk's despawn below leaves them, and the respawned Nalorakk's
         // Reset clears only its own (empty) summon list, so a wipe left them standing for the next pull (round 1:
@@ -428,6 +593,7 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
     void JustDied(Unit* /*killer*/) override
     {
         EndFury();
+        UpdateBarrier(true);
         _JustDied();
         instance->SendEncounterUnit(ENCOUNTER_FRAME_DISENGAGE, me);
     }
@@ -473,7 +639,14 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
     // is not listed (a self aura, no damage).
     void GetUpcomingCasts(std::vector<UpcomingCast>& out) const override
     {
-        if (_furyActive || _defeated)
+        if (_defeated)
+            return;
+        if (_mythic)
+        {
+            GetMythicUpcomingCasts(out);
+            return;
+        }
+        if (_furyActive)
             return;
         Milliseconds tickIn = 0ms;
         bool found = false;
@@ -518,6 +691,47 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
             cast.Due = due;
             cast.Kind = step.Kind;
             cast.HitSpellId = step.Hit;
+            out.push_back(cast);
+        }
+    }
+
+    // The Mythic cycle's next casts within one cycle: Echoing Maul's hit lands on random players, Overwhelming
+    // Onslaught's (1297793, 7 s after its cast starts) on every player, Forceful Slam on the tank who soaks it.
+    void GetMythicUpcomingCasts(std::vector<UpcomingCast>& out) const
+    {
+        using namespace NalorakkMythicCycle;
+        if (Spell const* const current = me->GetCurrentSpell(CURRENT_GENERIC_SPELL))
+            if (current->GetSpellInfo()->Id == SPELL_ECHOING_MAUL && current->getState() == SPELL_STATE_PREPARING)
+            {
+                UpcomingCast hit;
+                hit.SpellId = SPELL_ECHOING_MAUL_DAMAGE;
+                hit.Due = Milliseconds(std::max<int32>(0, current->GetTimer()));
+                hit.Kind = Target::Random;
+                out.push_back(hit);
+            }
+        for (uint32 index = _mythicNext; index < _mythicNext + StepsPerCycle; ++index)
+        {
+            UpcomingCast cast;
+            cast.Due = std::max(0ms, DueAt(index) - _sincePull);
+            switch (CastAt(index))
+            {
+                case Cast::EchoingMaul:
+                    cast.SpellId = SPELL_ECHOING_MAUL;
+                    cast.Kind = Target::Random;
+                    cast.HitSpellId = SPELL_ECHOING_MAUL_DAMAGE;
+                    break;
+                case Cast::OverwhelmingOnslaught:
+                    cast.SpellId = SPELL_OVERWHELMING_ONSLAUGHT;
+                    cast.Kind = Target::Aoe;
+                    cast.HitSpellId = SPELL_ONSLAUGHT_DAMAGE;
+                    break;
+                case Cast::ForcefulSlam:
+                    cast.SpellId = SPELL_FORCEFUL_SLAM;
+                    cast.Kind = Target::Victim;
+                    break;
+                case Cast::FuryOfTheWarGod:
+                    continue; // a self aura, no damage
+            }
             out.push_back(cast);
         }
     }
@@ -636,8 +850,8 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
             _furyActive = false;
             _furyQueue.clear();
             _lastFuryEndMs = GameTime::GetGameTimeMS();
-            // The bar empties with the channel; the next cycle starts from 0.
-            me->SetPower(POWER_ENERGY, 0);
+            // The bar empties with the channel; the next cycle starts from 0 (Mythic: it follows the cycle).
+            me->SetPower(POWER_ENERGY, _mythic ? NalorakkMythicCycle::EnergyAt(_sincePull, MAX_ENERGY) : 0);
             _cycleStep = 0;
         }
         me->RemoveAurasDueToSpell(SPELL_FURY_OF_THE_WAR_GOD);
@@ -743,6 +957,11 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
             return;
 
         events.Update(diff);
+        if (_mythic && !_defeated)
+        {
+            _sincePull += Milliseconds(diff);
+            MythicTick();
+        }
 
         while (uint32 eventId = events.ExecuteEvent())
         {
@@ -778,6 +997,10 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
 private:
     bool _defeated = false;
     bool _furyActive = false;
+    bool _mythic = false;
+    Milliseconds _sincePull = 0ms;      // Mythic: the fight's time, the cycle's clock
+    uint32 _mythicNext = 0;            // Mythic: the next NalorakkMythicCycle step
+    ObjectGuid _barrierZuljarra;
     uint32 _cycleStep = 0;             // 0: first Maul due, 1: Forceful Roar due, 2: second Maul due, 3: Fury due
     std::vector<ObjectGuid> _furyQueue; // the Echoes this Fury still activates, in order
     ObjectGuid _furyZuljarra;
@@ -910,6 +1133,127 @@ class spell_nalorakk_fury_impact : public SpellScript
     }
 };
 
+// 1243569 - Overwhelming Onslaught (effect 0 on Zul'jarra)
+class spell_nalorakk_onslaught_start : public SpellScript
+{
+    void HandleDummy(SpellEffIndex /*effIndex*/)
+    {
+        Creature* caster = GetCaster()->ToCreature();
+        Creature* zuljarra = GetHitCreature();
+        if (!caster || !zuljarra || zuljarra->GetEntry() != NPC_ZULJARRA)
+            return;
+        if (boss_nalorakk_loa_of_war* ai = CAST_AI(boss_nalorakk_loa_of_war, caster->AI()))
+            ai->PlaceBarrier(zuljarra);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_nalorakk_onslaught_start::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// 1297792 - Overwhelming Onslaught (the aura on Zul'jarra)
+// The periodic trigger would be cast by Zul'jarra, the aura's target; the hits are Nalorakk's (1297793 around him).
+class spell_nalorakk_overwhelming_onslaught : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_ONSLAUGHT_DAMAGE, SPELL_ONSLAUGHT_KNOCKBACK, SPELL_ONSLAUGHT_STUN, SPELL_DEFENSIVE_STANCE_BEHIND });
+    }
+
+    void HandlePeriodic(AuraEffect const* aurEff)
+    {
+        PreventDefaultAction();
+        Creature* caster = GetCaster() ? GetCaster()->ToCreature() : nullptr;
+        if (!caster)
+            return;
+        if (boss_nalorakk_loa_of_war* ai = CAST_AI(boss_nalorakk_loa_of_war, caster->AI()))
+            ai->OnslaughtTick(GetTarget(), aurEff);
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_nalorakk_overwhelming_onslaught::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+    }
+};
+
+// 1261776 - Defensive Stance
+// Effect 0 summons a Path Helper (1270826, no summon properties) and effect 1 names areatrigger 40192 (no create
+// properties): neither runs; boss_nalorakk_loa_of_war::UpdateBarrier gives 1261781 to the players behind her.
+class spell_nalorakk_defensive_stance : public SpellScript
+{
+    void PreventTrigger(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_nalorakk_defensive_stance::PreventTrigger, EFFECT_0, SPELL_EFFECT_TRIGGER_SPELL);
+    }
+};
+
+class spell_nalorakk_defensive_stance_aura : public AuraScript
+{
+    void PreventAreaTrigger(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        PreventDefaultAction();
+    }
+
+    void Register() override
+    {
+        OnEffectApply += AuraEffectApplyFn(spell_nalorakk_defensive_stance_aura::PreventAreaTrigger, EFFECT_1, SPELL_AURA_AREA_TRIGGER, AURA_EFFECT_HANDLE_REAL);
+        OnEffectRemove += AuraEffectRemoveFn(spell_nalorakk_defensive_stance_aura::PreventAreaTrigger, EFFECT_1, SPELL_AURA_AREA_TRIGGER, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 1297796 - Stunned (Zul'jarra, the Onslaught's final hit): effect 1 names no areatrigger.
+class spell_nalorakk_onslaught_stun : public AuraScript
+{
+    void PreventAreaTrigger(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        PreventDefaultAction();
+    }
+
+    void Register() override
+    {
+        OnEffectApply += AuraEffectApplyFn(spell_nalorakk_onslaught_stun::PreventAreaTrigger, EFFECT_1, SPELL_AURA_AREA_TRIGGER, AURA_EFFECT_HANDLE_REAL);
+        OnEffectRemove += AuraEffectRemoveFn(spell_nalorakk_onslaught_stun::PreventAreaTrigger, EFFECT_1, SPELL_AURA_AREA_TRIGGER, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 1297797 - Forceful Slam: with no player within 6 yd of the impact, Zul'jarra takes it and screams (1262253).
+class spell_nalorakk_forceful_slam : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_DEMORALIZING_SCREAM });
+    }
+
+    void CheckSoak(std::list<WorldObject*>& targets)
+    {
+        Unit* caster = GetCaster();
+        WorldLocation const* dest = GetExplTargetDest();
+        std::string names;
+        for (WorldObject const* target : targets)
+            names += Trinity::StringFormat("{}{}", names.empty() ? "" : ", ", target->GetName());
+        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Forceful Slam {} at ({:.1f}, {:.1f}) hits {}: {}", GameTime::GetGameTimeMS(), caster->GetInstanceId(), uint32(SPELL_FORCEFUL_SLAM),
+            dest ? dest->GetPositionX() : 0.0f, dest ? dest->GetPositionY() : 0.0f, uint32(targets.size()), names.empty() ? "none" : names);
+        if (!targets.empty())
+            return;
+        if (Creature* zuljarra = caster->FindNearestCreature(NPC_ZULJARRA, 150.0f, true))
+        {
+            TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Forceful Slam unsoaked: Zul'jarra Demoralizing Scream {}", GameTime::GetGameTimeMS(), caster->GetInstanceId(), uint32(SPELL_DEMORALIZING_SCREAM));
+            zuljarra->CastSpell(zuljarra, SPELL_DEMORALIZING_SCREAM, TRIGGERED_FULL_MASK);
+        }
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_nalorakk_forceful_slam::CheckSoak, EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
+    }
+};
+
 // 39693 - Forceful Roar (created by 1255385 effect 0)
 struct at_nalorakk_forceful_roar : AreaTriggerAI
 {
@@ -951,5 +1295,10 @@ void AddSC_boss_nalorakk_loa_of_war()
     RegisterSpellScript(spell_nalorakk_echoing_maul_damage);
     RegisterSpellScript(spell_nalorakk_fury_charge);
     RegisterSpellScript(spell_nalorakk_fury_impact);
+    RegisterSpellScript(spell_nalorakk_onslaught_start);
+    RegisterSpellScript(spell_nalorakk_overwhelming_onslaught);
+    RegisterSpellAndAuraScriptPair(spell_nalorakk_defensive_stance, spell_nalorakk_defensive_stance_aura);
+    RegisterSpellScript(spell_nalorakk_onslaught_stun);
+    RegisterSpellScript(spell_nalorakk_forceful_slam);
     RegisterAreaTriggerAI(at_nalorakk_forceful_roar);
 }
