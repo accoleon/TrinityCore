@@ -520,6 +520,38 @@ namespace
 
 namespace
 {
+    /// The gather's ring: a ground spell at the puller's feet that knocks every enemy entering it away (Ring of Peace 116844,
+    /// area trigger 718). The reference Brewmaster drops it as the pack it drew closes on it while it walks to the next pack
+    /// (route pull 10, 116.45 s): the pack reaches its stand 11 s after the tag with no swing on the way.
+    constexpr uint32 GATHER_RING_SPELL = 116844;
+    /// The ring is dropped when a creature attacking the puller stands within this and the walk ahead is at least
+    /// `GATHER_RING_WALK_YD` long.
+    constexpr float GATHER_RING_NEAR_YD = 6.0f;
+    constexpr float GATHER_RING_WALK_YD = 15.0f;
+
+    bool GatherRing(Player* tank, Run& run, float toX, float toY)
+    {
+        if (!tank->IsInCombat() || !tank->HasSpell(GATHER_RING_SPELL) || tank->GetExactDist2d(toX, toY) < GATHER_RING_WALK_YD
+            || tank->IsNonMeleeSpellCast(false))
+            return false;
+        SpellInfo const* const info = sSpellMgr->GetSpellInfo(GATHER_RING_SPELL, tank->GetMap()->GetDifficultyID());
+        if (!info || !tank->GetSpellHistory()->IsReady(info) || tank->GetSpellHistory()->HasGlobalCooldown(info))
+            return false;
+        uint32 near = 0;
+        for (auto const& [guid, alive] : run.PackAlive)
+            if (Creature const* const creature = alive ? ObjectAccessor::GetCreature(*tank, guid) : nullptr; creature && creature->IsAlive()
+                && creature->GetVictim() == tank && tank->GetExactDist2d(creature) <= GATHER_RING_NEAR_YD)
+                ++near;
+        if (!near)
+            return false;
+        SpellCastResult const result = tank->CastSpell(tank->GetPosition(), GATHER_RING_SPELL, CastSpellExtraArgs());
+        RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", result == SPELL_CAST_OK ? "ring" : "ring_failed")
+            .UInt("chain", run.Chain.ChainId).UInt("leg", run.Pull.WalkLegIdx).UInt("near", near).UInt("cast_result", uint32(result))
+            .Real("walk_yd", tank->GetExactDist2d(toX, toY)).Real("tank_hp_pct", tank->GetHealthPct())
+            .Real("seconds", getMSTimeDiff(run.Chain.ChainStartMs, getMSTime()) / 1000.0).Emit();
+        return result == SPELL_CAST_OK;
+    }
+
     /// The carry gather's end: the puller pulls the boss it brought the pack to (its taunt, else its attack).
     bool DrawBoss(Player* tank, Creature* boss)
     {
@@ -1309,7 +1341,10 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
         if (movementOverridden)
             return finish(true);
         BotPullApproach::WalkPoint const& p = order->Walk.Waypoints[order->Walk.Next];
-        // A gather's walk spends the puller's speed and dash abilities: it keeps ahead of the creatures it drew.
+        // A gather's walk spends the puller's speed and dash abilities and drops its ring on the creatures closing on it:
+        // it keeps ahead of the creatures it drew. The walk back to the stand does not: the pack closes there.
+        if (run.Pull.WalkGather && !run.Pull.WalkRegroup && GatherRing(tank, run, p.X, p.Y))
+            return finish(true);
         if (run.Pull.WalkGather && BotAI::MayMoveBot(tank, MoveOwner::Run, "pull_walk") && BotAI::UseGatherWalkAbility(tank, p.X, p.Y, p.Z))
             return finish(true);
         bool const pointing = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE && tank->isMoving();
@@ -1364,6 +1399,8 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
     if (tank->GetVictim() != target)
         tank->Attack(target, true);
     if (movementOverridden)
+        return finish(true);
+    if (GatherRing(tank, run, target->GetPositionX(), target->GetPositionY()))
         return finish(true);
     if (BotAI::MayMoveBot(tank, MoveOwner::Run, "chain_gather") && (BotAI::UseGatherWalkAbility(tank, target->GetPositionX(),
         target->GetPositionY(), target->GetPositionZ()) || BotAI::UsePullWalkAbility(tank, target)))

@@ -347,7 +347,7 @@ uint32 BotDungeonMgr::PullGatherPhase(Player* bot) const
         return 0;
 
     Run const& r = *entry;
-    if (r.MapId != bot->GetMapId() || !r.Pull.WalkGather || !r.Chain.ChainGathering || !sBotLfgMgr->IsPartyTank(bot))
+    if (r.MapId != bot->GetMapId() || !r.Pull.WalkGather || !r.Chain.ChainGathering)
         return 0;
     return r.Pull.WalkCollapseMs ? 2 : 1;
 }

@@ -109,13 +109,14 @@ when knows(444995) and ready(444995) and in_combat and group_members >= 10 and s
 # Surging Totem in a party (under 10 members): on cooldown at the tank in combat, whether or not anyone is hurt. Its Healing
 # Rain heals the melee stack and, with Acid Rain 378443, strikes the enemies in it: the reference Restoration
 # (Rq8vjW6TXLaMwYPA#1, +24) casts it 8 times in the 236 s Hoardmonger fight (every 25-34 s) and its Acid Rain 378597 is half
-# of that player's damage there (32 hits/min).
-when knows(444995) and ready(444995) and in_combat and group_members < 10 and self_mana_pct >= 15 and group_tank -> cast_at 444995 at group_tank
+# of that player's damage there (32 hits/min). While the tank draws a chained gather (`pull_gather` 1) the totem waits for
+# its stand: the reference places it (Totemic Projection, Surging Totem 122.5-122.7 s) as its tank stops at route pull 11.
+when knows(444995) and ready(444995) and in_combat and group_members < 10 and self_mana_pct >= 15 and pull_gather != 1 and group_tank -> cast_at 444995 at group_tank
 # Healing Rain on the most hurt member with 3+ at 90 percent or less (a shaman without Surging Totem), Healing Stream Totem
 # and Surging Totem once two members are hurt, Chain Heal from 3 members at 90 percent.
 when knows(73920) and ready(73920) and in_combat and self_mana_pct >= 20 and not is_moving and count(party_members, hp_pct <= 90) >= 3 -> cast_at 73920 at lowest_friend
 when knows(5394) and ready(5394) and in_combat and self_mana_pct >= 15 and count(party_members, hp_pct <= 95) >= 2 -> cast 5394 self
-when knows(444995) and ready(444995) and in_combat and self_mana_pct >= 15 and count(party_members, hp_pct <= 95) >= 2 -> cast 444995 self
+when knows(444995) and ready(444995) and in_combat and self_mana_pct >= 15 and pull_gather != 1 and count(party_members, hp_pct <= 95) >= 2 -> cast 444995 self
 when knows(1064) and self_level >= 10 and ready(1064) and count(party_members, hp_pct <= 90) >= 3 and target_hp_pct <= 90 -> cast 1064 party_member
 # In a party (under 10 members) Chain Heal from two members at 90 percent and Healing Wave from 90 percent: the Mythic+ reference
 # Restoration (Rq8vjW6TXLaMwYPA#1, +24) casts Chain Heal 12, Healing Wave 11, Riptide 9 and one damage spell in the 62 s of its
