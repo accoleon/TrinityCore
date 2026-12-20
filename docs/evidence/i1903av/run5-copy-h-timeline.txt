@@ -1,0 +1,79 @@
+02:31:09 Viadokh      Group.pull.pull              (4350,-4951,105) {"picker": "route", "name": "Thornclaw Gatherer", "pull_n": 1, "result": "pulling"}
+02:31:32 Viadokh      Group.pull.pull              (4277,-4994,88) {"picker": "route", "name": "Thornclaw Gatherer", "pull_n": 2, "result": "pulling"}
+02:31:51 Viadokh      Group.pull.pull              (4321,-5010,98) {"picker": "route", "name": "Spirit of Hunger", "pull_n": 3, "result": "pulling"}
+02:32:18 Tuflashorh   Combat.rotation.resurrect    (4316,-5024,99) {"target": "Viadokh", "spell": 50769, "in_combat": false}
+02:32:18 Viadokh      Combat.death.died            (4320,-5025,99) {"killer_name": ""}
+02:32:18 Saedragliaxh Group.recovery.start         (4316,-5023,99) {"route_points": 35, "in_combat": false, "dead": 1}
+02:32:18 Viadokh      Group.recovery.point         (4320,-5025,99) {"why": "corpse", "route_goal": 34, "route_points": 35, "anchor": "Viadokh"}
+02:32:18 Viadokh      Group.recovery.call          (4320,-5025,99) {"call": "wait_res", "carrier": "Tuflashorh", "dead_ms": 0, "wipe": false}
+02:32:26 Viadokh      Combat.death.revived         (4316,-5024,99) {"how": "resurrected_by_player", "dead_ms": 8405}
+02:32:27 Saedragliaxh Group.recovery.resume_state  (4320,-5025,99) {"state": "gather", "seconds": 8.555, "buffs_missing": 1, "lacking": "Viadokh: Skyfury", "bound": false}
+02:32:27 Saedragliaxh Group.recovery.resume_state  (4320,-5025,99) {"state": "top_up", "seconds": 9.056, "buffs_missing": 1, "lacking": "Viadokh: Skyfury", "bound": false}
+02:32:31 Saedragliaxh Group.recovery.resume_state  (4320,-5025,99) {"state": "go", "seconds": 13.078, "buffs_missing": 0, "lacking": "", "bound": false}
+02:32:31 Saedragliaxh Group.recovery.resume        (4320,-5025,99) {"seconds": 13.078, "wipe": false, "run_backs": 0, "bound": false}
+02:32:38 Viadokh      Group.pull.pull              (4322,-5025,99) {"picker": "route", "name": "Thornclaw Gatherer", "pull_n": 4, "result": "pulling"}
+02:32:51 Viadokh      Group.pull.pull              (4322,-5028,100) {"picker": "route", "name": "Curious Yearling", "pull_n": 5, "result": "pulling"}
+02:33:07 Viadokh      Group.pull.pull              (4278,-5054,98) {"picker": "route", "name": "Territorial Matriarch", "pull_n": 6, "result": "pulling"}
+02:33:26 Viadokh      Group.pull.pull              (4310,-5101,99) {"picker": "route", "name": "Keen-Eyed Striker", "pull_n": 7, "result": "pulling"}
+02:33:37 Viadokh      Group.pull.pull              (4307,-5101,99) {"picker": "route", "name": "Curious Yearling", "pull_n": 8, "result": "pulling"}
+02:33:42 Tuflashorh   Combat.rotation.resurrect    (4284,-5084,100) {"target": "Viadokh", "spell": 50769, "in_combat": false}
+02:33:42 Viadokh      Combat.death.died            (4276,-5077,98) {"killer_name": ""}
+02:33:42 Saedragliaxh Group.recovery.start         (4285,-5083,100) {"route_points": 60, "in_combat": false, "dead": 1}
+02:33:42 Viadokh      Group.recovery.point         (4276,-5077,98) {"why": "corpse", "route_goal": 59, "route_points": 60, "anchor": "Viadokh"}
+02:33:42 Viadokh      Group.recovery.call          (4276,-5077,98) {"call": "wait_res", "carrier": "Tuflashorh", "dead_ms": 0, "wipe": false}
+02:33:43 Kukokarnh    Combat.death.died            (4281,-5081,99) {"killer_name": ""}
+02:33:43 Kukokarnh    Group.recovery.call          (4281,-5081,99) {"call": "wait_res", "carrier": "Tuflashorh", "dead_ms": 0, "wipe": false}
+02:33:44 Tuflashorh   Combat.death.died            (4284,-5084,100) {"killer_name": ""}
+02:33:44 Saedragliaxh Group.wipe.wipe              (4276,-5077,98) {"dead": 3, "result": "detected"}
+02:33:44 Saedragliaxh Group.recovery.point         (4276,-5077,98) {"why": "wipe", "route_goal": 54, "route_points": 60}
+02:33:44 Tuflashorh   Group.recovery.call          (4284,-5084,100) {"call": "release", "carrier": "", "dead_ms": 0, "wipe": true}
+02:33:44 Kukokarnh    Group.recovery.call          (4281,-5081,99) {"call": "release", "carrier": "", "dead_ms": 1001, "wipe": true}
+02:33:44 Viadokh      Group.recovery.call          (4276,-5077,98) {"call": "release", "carrier": "", "dead_ms": 2012, "wipe": true}
+02:33:44 Tuflashorh   Combat.death.held            (4284,-5084,100) {"rule": "RecoveryRelease"}
+02:33:44 Kukokarnh    Combat.death.held            (4281,-5081,99) {"rule": "RecoveryRelease"}
+02:33:44 Viadokh      Combat.death.held            (4276,-5077,98) {"rule": "RecoveryRelease"}
+02:33:46 Tretrarreish Combat.death.died            (4276,-5077,98) {"killer_name": ""}
+02:33:46 Tretrarreish Group.recovery.call          (4276,-5077,98) {"call": "release", "carrier": "", "dead_ms": 0, "wipe": true}
+02:33:46 Tretrarreish Combat.death.held            (4276,-5077,98) {"rule": "RecoveryRelease"}
+02:33:47 Saedragliaxh Combat.death.died            (4276,-5077,98) {"killer_name": ""}
+02:33:47 Saedragliaxh Group.recovery.call          (4276,-5077,98) {"call": "release", "carrier": "", "dead_ms": 0, "wipe": true}
+02:33:47 Saedragliaxh Combat.death.held            (4276,-5077,98) {"rule": "RecoveryRelease"}
+02:33:50 Saedragliaxh Combat.death.revived         (4411,-4920,19) {"how": "dungeon_entrance", "dead_ms": 3341}
+02:33:50 Viadokh      Combat.death.revived         (4411,-4920,19) {"how": "dungeon_entrance", "dead_ms": 8398}
+02:33:51 Kukokarnh    Combat.death.revived         (4411,-4920,19) {"how": "dungeon_entrance", "dead_ms": 7518}
+02:33:51 Tuflashorh   Combat.death.revived         (4411,-4920,19) {"how": "dungeon_entrance", "dead_ms": 6618}
+02:33:53 Tretrarreish Combat.death.revived         (4411,-4920,19) {"how": "dungeon_entrance", "dead_ms": 7240}
+02:33:53 Saedragliaxh Group.recovery.resume_state  (4429,-4919,16) {"state": "gather", "seconds": 10.523, "buffs_missing": 2, "lacking": "Tretrarreish: Mark of the Wild/Skyfury", "bound": false}
+02:33:58 Saedragliaxh Travel.navlink.approach      (4469,-4913,14) {"result": "walking"}
+02:33:59 Saedragliaxh Travel.navlink.approach      (4475,-4912,13) {"result": "crossing"}
+02:33:59 Saedragliaxh Travel.navlink.cross         (4475,-4912,13) {"result": "hop"}
+02:33:59 Viadokh      Travel.navlink.approach      (4469,-4914,14) {"result": "walking"}
+02:33:59 Tuflashorh   Travel.navlink.approach      (4469,-4914,14) {"result": "walking"}
+02:34:00 Viadokh      Travel.navlink.approach      (4475,-4913,13) {"result": "crossing"}
+02:34:00 Viadokh      Travel.navlink.cross         (4475,-4913,13) {"result": "hop"}
+02:34:00 Kukokarnh    Travel.navlink.approach      (4469,-4914,14) {"result": "walking"}
+02:34:00 Tuflashorh   Travel.navlink.approach      (4475,-4913,13) {"result": "crossing"}
+02:34:00 Tuflashorh   Travel.navlink.cross         (4475,-4913,13) {"result": "hop"}
+02:34:00 Kukokarnh    Travel.navlink.approach      (4475,-4914,13) {"result": "crossing"}
+02:34:00 Kukokarnh    Travel.navlink.cross         (4475,-4914,13) {"result": "hop"}
+02:34:01 Tretrarreish Travel.navlink.approach      (4469,-4914,14) {"result": "walking"}
+02:34:02 Saedragliaxh Travel.navlink.cross         (4350,-4951,105) {"result": "crossed"}
+02:34:02 Tretrarreish Travel.navlink.approach      (4475,-4912,13) {"result": "crossing"}
+02:34:02 Tretrarreish Travel.navlink.cross         (4475,-4912,13) {"result": "hop"}
+02:34:03 Viadokh      Travel.navlink.cross         (4350,-4951,105) {"result": "crossed"}
+02:34:03 Tuflashorh   Travel.navlink.cross         (4350,-4951,105) {"result": "crossed"}
+02:34:04 Kukokarnh    Travel.navlink.cross         (4350,-4951,105) {"result": "crossed"}
+02:34:05 Tretrarreish Travel.navlink.cross         (4350,-4951,105) {"result": "crossed"}
+02:34:26 Saedragliaxh Group.recovery.arrived       (4304,-5094,98) {"seconds": 35.081, "route_goal": 54, "route_points": 60}
+02:34:27 Tuflashorh   Group.recovery.arrived       (4304,-5094,98) {"seconds": 35.091, "route_goal": 54, "route_points": 60}
+02:34:29 Viadokh      Group.recovery.arrived       (4304,-5094,98) {"seconds": 38.222, "route_goal": 54, "route_points": 60}
+02:34:31 Kukokarnh    Group.recovery.arrived       (4304,-5094,98) {"seconds": 39.893, "route_goal": 54, "route_points": 60}
+02:34:31 Tretrarreish Group.recovery.arrived       (4304,-5094,98) {"seconds": 38.029, "route_goal": 54, "route_points": 60}
+02:34:31 Saedragliaxh Group.recovery.resume_state  (4307,-5101,99) {"state": "go", "seconds": 48.693, "buffs_missing": 0, "lacking": "", "bound": false}
+02:34:31 Saedragliaxh Group.recovery.resume        (4307,-5101,99) {"seconds": 48.693, "wipe": true, "run_backs": 5, "bound": false}
+02:34:31 Saedragliaxh Group.wipe.recover           (4307,-5101,99) {"seconds": 46.681, "result": "regrouped"}
+02:35:35 Viadokh      Group.pull.pull              (4166,-5095,94) {"picker": "engaged", "name": "Spirit of Hunger", "pull_n": 9, "result": "pulling"}
+02:35:42 Viadokh      Group.pull.pull              (4166,-5095,94) {"picker": "route", "name": "Curious Yearling", "pull_n": 10, "result": "pulling"}
+
+recovery at 02:32:18: death(s), 1 death(s); first death to resume 13 s; first death to next pull 20 s; first death to next engagement 22 s
+recovery at 02:33:42: wipe, 5 death(s); first death to resume 49 s; first death to next pull 113 s; first death to next engagement 58 s

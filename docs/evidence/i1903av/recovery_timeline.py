@@ -7,7 +7,7 @@ regroup point (`Group.recovery.point`), the run-backs (`Group.recovery.arrived` 
 hops `Travel.navlink.*` of the runners), the resume and the next pull (`Group.pull.pull result=pulling`). Prints the
 timeline and one summary line per recovery: first death to resume, and first death to the next pull.
 
-usage: recovery_timeline.py <bots-events.sqlite> [since_epoch_ms] [name_suffix]
+usage: recovery_timeline.py <bots-events.sqlite> [since_epoch_ms] [name_suffix] [until_epoch_ms]
 
 name_suffix keeps one party of a wave staged with `--suffix X` (bot names ending in X).
 """
@@ -17,18 +17,19 @@ from datetime import datetime, timezone, timedelta
 db = sqlite3.connect(f'file:{sys.argv[1]}?mode=ro', uri=True)
 since = int(sys.argv[2]) if len(sys.argv) > 2 else 0
 suffix = sys.argv[3] if len(sys.argv) > 3 else ''
+until = int(sys.argv[4]) if len(sys.argv) > 4 else 1 << 62
 PST = timezone(timedelta(hours=-8))
 
 rows = db.execute("""
 select e.t, coalesce(b.name, ''), e.subsystem || '.' || e.feature || '.' || e.type, e.payload, e.x, e.y, e.z
 from event e left join bot b on b.guid = e.guid
-where e.t >= ? and (
+where e.t >= ? and e.t < ? and (
   (e.subsystem = 'Group' and e.feature in ('recovery', 'wipe'))
   or (e.subsystem = 'Combat' and e.feature = 'death' and e.type in ('died', 'revived', 'held'))
   or (e.subsystem = 'Combat' and e.feature = 'rotation' and e.type = 'resurrect' and e.payload like '%"raised"%')
   or (e.subsystem = 'Group' and e.feature = 'pull' and e.type = 'pull' and e.payload like '%"pulling"%')
   or (e.subsystem = 'Travel' and e.feature = 'navlink' and e.payload like '%run_back%'))
-order by e.t, e.id""", (since,)).fetchall()
+order by e.t, e.id""", (since, until)).fetchall()
 
 def hms(t):
     return datetime.fromtimestamp(t / 1000, PST).strftime('%H:%M:%S')
@@ -75,10 +76,22 @@ for t, name, kind, payload, x, y, z in rows:
 if open_rec is not None:
     summaries.append(open_rec)
 
+# The next engagement: the first `Group.pull.engaged` row of the party's bots at or after the resume (a chained gather
+# that goes on after the resume engages without a new `pull` row).
+def next_engage(resume):
+    for (t,) in db.execute("""
+select e.t from event e left join bot b on b.guid = e.guid
+where e.t >= ? and e.subsystem = 'Group' and e.feature = 'pull' and e.type = 'engaged' and coalesce(b.name, '') like ?
+order by e.t limit 1""", (resume, '%' + suffix)):
+        return t
+    return None
+
 print()
 for s in summaries:
     d0 = s['first_death'] or s['start']
     res = f"{(s['resume'] - d0) / 1000:.0f} s" if s['resume'] else 'not resumed'
     nxt = f"{(s['pull'] - d0) / 1000:.0f} s" if s['pull'] else 'no pull yet'
+    eng = next_engage(s['resume']) if s['resume'] else None
+    nen = f"{(eng - d0) / 1000:.0f} s" if eng else 'no engagement yet'
     print(f"recovery at {hms(d0)}: {'wipe' if s['wipe'] else 'death(s)'}, {s['deaths']} death(s); first death to resume {res}; "
-          f"first death to next pull {nxt}")
+          f"first death to next pull {nxt}; first death to next engagement {nen}")

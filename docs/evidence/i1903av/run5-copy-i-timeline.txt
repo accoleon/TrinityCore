@@ -1,0 +1,77 @@
+02:31:13 Viadoki      Group.pull.pull              (4350,-4951,105) {"picker": "route", "name": "Thornclaw Gatherer", "pull_n": 1, "result": "pulling"}
+02:31:36 Viadoki      Group.pull.pull              (4278,-4994,88) {"picker": "route", "name": "Thornclaw Gatherer", "pull_n": 2, "result": "pulling"}
+02:32:01 Viadoki      Group.pull.pull              (4291,-5006,94) {"picker": "route", "name": "Thornclaw Gatherer", "pull_n": 3, "result": "pulling"}
+02:32:05 Viadoki      Group.pull.pull              (4303,-5034,100) {"picker": "engaged", "name": "Earthwhisper Tender", "pull_n": 4, "result": "pulling"}
+02:32:15 Viadoki      Combat.death.died            (4301,-5035,100) {"killer_name": ""}
+02:32:16 Saedragliaxi Group.recovery.start         (4303,-5038,100) {"route_points": 38, "in_combat": true, "dead": 1}
+02:32:16 Viadoki      Group.recovery.point         (4301,-5035,100) {"why": "corpse", "route_goal": 37, "route_points": 38, "anchor": "Viadoki"}
+02:32:16 Viadoki      Group.recovery.call          (4301,-5035,100) {"call": "wait_battle_res", "carrier": "Tuflashori", "dead_ms": 0, "wipe": false}
+02:32:16 Tuflashori   Combat.rotation.resurrect    (4303,-5039,100) {"target": "Viadoki", "spell": 20484, "in_combat": true}
+02:32:17 Viadoki      Combat.death.revived         (4303,-5039,100) {"how": "resurrected_by_player", "dead_ms": 1993}
+02:32:18 Saedragliaxi Group.recovery.resume_state  (4303,-5038,100) {"state": "wait", "seconds": 2.002, "buffs_missing": 3, "lacking": "Viadoki: Battle Shout/Mark of the Wild/Skyfury", "bound": false}
+02:32:20 Viadoki      Group.pull.pull              (4303,-5039,100) {"picker": "engaged", "name": "Spirit of Hunger", "pull_n": 5, "result": "pulling"}
+02:32:25 Saedragliaxi Group.recovery.resume_state  (4305,-5035,100) {"state": "go", "seconds": 9.559, "buffs_missing": 0, "lacking": "", "bound": false}
+02:32:25 Saedragliaxi Group.recovery.resume        (4305,-5035,100) {"seconds": 9.559, "wipe": false, "run_backs": 0, "bound": false}
+02:32:29 Viadoki      Group.pull.pull              (4303,-5039,100) {"picker": "walk_clear", "name": "Thornclaw Gatherer", "pull_n": 6, "result": "pulling"}
+02:32:50 Viadoki      Group.pull.pull              (4323,-5030,100) {"picker": "route", "name": "Curious Yearling", "pull_n": 7, "result": "pulling"}
+02:33:08 Viadoki      Group.pull.pull              (4278,-5054,98) {"picker": "route", "name": "Territorial Matriarch", "pull_n": 8, "result": "pulling"}
+02:33:28 Viadoki      Group.pull.pull              (4308,-5104,99) {"picker": "route", "name": "Keen-Eyed Striker", "pull_n": 9, "result": "pulling"}
+02:33:39 Viadoki      Group.pull.pull              (4306,-5103,99) {"picker": "route", "name": "Curious Yearling", "pull_n": 10, "result": "pulling"}
+02:33:48 Tuflashori   Combat.rotation.resurrect    (4267,-5062,98) {"target": "Viadoki", "spell": 50769, "in_combat": false}
+02:33:48 Viadoki      Combat.death.died            (4258,-5057,98) {"killer_name": ""}
+02:33:48 Saedragliaxi Group.recovery.start         (4266,-5063,98) {"route_points": 66, "in_combat": false, "dead": 1}
+02:33:48 Viadoki      Group.recovery.point         (4258,-5057,98) {"why": "corpse", "route_goal": 65, "route_points": 66, "anchor": "Viadoki"}
+02:33:48 Viadoki      Group.recovery.call          (4258,-5057,98) {"call": "wait_res", "carrier": "Tuflashori", "dead_ms": 0, "wipe": false}
+02:33:49 Kukokarni    Combat.death.died            (4264,-5062,98) {"killer_name": ""}
+02:33:49 Kukokarni    Group.recovery.call          (4264,-5062,98) {"call": "wait_res", "carrier": "Tuflashori", "dead_ms": 0, "wipe": false}
+02:33:50 Tuflashori   Combat.death.died            (4267,-5062,98) {"killer_name": ""}
+02:33:51 Saedragliaxi Group.wipe.wipe              (4258,-5057,98) {"dead": 3, "result": "detected"}
+02:33:51 Saedragliaxi Group.recovery.point         (4258,-5057,98) {"why": "wipe", "route_goal": 59, "route_points": 66}
+02:33:51 Tuflashori   Group.recovery.call          (4267,-5062,98) {"call": "release", "carrier": "", "dead_ms": 0, "wipe": true}
+02:33:51 Kukokarni    Group.recovery.call          (4264,-5062,98) {"call": "release", "carrier": "", "dead_ms": 1503, "wipe": true}
+02:33:51 Viadoki      Group.recovery.call          (4258,-5057,98) {"call": "release", "carrier": "", "dead_ms": 2503, "wipe": true}
+02:33:51 Tuflashori   Combat.death.held            (4267,-5062,98) {"rule": "RecoveryRelease"}
+02:33:51 Kukokarni    Combat.death.held            (4264,-5062,98) {"rule": "RecoveryRelease"}
+02:33:51 Viadoki      Combat.death.held            (4258,-5057,98) {"rule": "RecoveryRelease"}
+02:33:52 Tretrarreisi Combat.death.died            (4258,-5057,98) {"killer_name": ""}
+02:33:52 Tretrarreisi Group.recovery.call          (4258,-5057,98) {"call": "release", "carrier": "", "dead_ms": 0, "wipe": true}
+02:33:52 Tretrarreisi Combat.death.held            (4258,-5057,98) {"rule": "RecoveryRelease"}
+02:33:53 Saedragliaxi Combat.death.died            (4258,-5057,98) {"killer_name": ""}
+02:33:53 Saedragliaxi Group.recovery.call          (4258,-5057,98) {"call": "release", "carrier": "", "dead_ms": 0, "wipe": true}
+02:33:53 Saedragliaxi Combat.death.held            (4258,-5057,98) {"rule": "RecoveryRelease"}
+02:33:54 Viadoki      Combat.death.revived         (4411,-4920,19) {"how": "dungeon_entrance", "dead_ms": 6419}
+02:33:55 Kukokarni    Combat.death.revived         (4411,-4920,19) {"how": "dungeon_entrance", "dead_ms": 5532}
+02:33:55 Tuflashori   Combat.death.revived         (4411,-4920,19) {"how": "dungeon_entrance", "dead_ms": 4648}
+02:33:56 Tretrarreisi Combat.death.revived         (4411,-4920,19) {"how": "dungeon_entrance", "dead_ms": 4766}
+02:33:58 Saedragliaxi Combat.death.revived         (4411,-4920,19) {"how": "dungeon_entrance", "dead_ms": 4887}
+02:33:58 Saedragliaxi Group.recovery.resume_state  (4412,-4921,19) {"state": "gather", "seconds": 9.525, "buffs_missing": 5, "lacking": "Saedragliaxi: Battle Shout/Mark of the Wild/Skyfury; Tretrarreisi: Mark of the Wild/Skyfury", "bound": false}
+02:34:04 Tuflashori   Travel.navlink.approach      (4470,-4915,13) {"result": "walking"}
+02:34:04 Viadoki      Travel.navlink.approach      (4470,-4915,13) {"result": "walking"}
+02:34:05 Tuflashori   Travel.navlink.approach      (4475,-4914,13) {"result": "crossing"}
+02:34:05 Tuflashori   Travel.navlink.cross         (4475,-4914,13) {"result": "hop"}
+02:34:05 Kukokarni    Travel.navlink.approach      (4470,-4915,13) {"result": "walking"}
+02:34:05 Viadoki      Travel.navlink.approach      (4475,-4914,13) {"result": "crossing"}
+02:34:05 Viadoki      Travel.navlink.cross         (4475,-4914,13) {"result": "hop"}
+02:34:05 Saedragliaxi Travel.navlink.approach      (4470,-4914,14) {"result": "walking"}
+02:34:06 Kukokarni    Travel.navlink.approach      (4475,-4914,13) {"result": "crossing"}
+02:34:06 Kukokarni    Travel.navlink.cross         (4475,-4914,13) {"result": "hop"}
+02:34:06 Saedragliaxi Travel.navlink.approach      (4475,-4913,13) {"result": "crossing"}
+02:34:06 Saedragliaxi Travel.navlink.cross         (4475,-4913,13) {"result": "hop"}
+02:34:07 Tretrarreisi Travel.navlink.cross         (4475,-4913,13) {"result": "hop"}
+02:34:08 Tuflashori   Travel.navlink.cross         (4350,-4951,105) {"result": "crossed"}
+02:34:08 Viadoki      Travel.navlink.cross         (4350,-4951,105) {"result": "crossed"}
+02:34:09 Kukokarni    Travel.navlink.cross         (4350,-4951,105) {"result": "crossed"}
+02:34:09 Saedragliaxi Travel.navlink.cross         (4350,-4951,105) {"result": "crossed"}
+02:34:11 Tretrarreisi Travel.navlink.cross         (4350,-4951,105) {"result": "crossed"}
+02:34:30 Tuflashori   Group.recovery.arrived       (4296,-5084,99) {"seconds": 34.817, "route_goal": 59, "route_points": 66}
+02:34:31 Saedragliaxi Group.recovery.arrived       (4296,-5084,99) {"seconds": 33.462, "route_goal": 59, "route_points": 66}
+02:34:33 Viadoki      Group.recovery.arrived       (4296,-5084,99) {"seconds": 37.847, "route_goal": 59, "route_points": 66}
+02:34:35 Kukokarni    Group.recovery.arrived       (4296,-5084,99) {"seconds": 39.568, "route_goal": 59, "route_points": 66}
+02:34:35 Saedragliaxi Group.recovery.resume_state  (4292,-5091,100) {"state": "go", "seconds": 46.67, "buffs_missing": 0, "lacking": "", "bound": false}
+02:34:35 Saedragliaxi Group.recovery.resume        (4292,-5091,100) {"seconds": 46.67, "wipe": true, "run_backs": 4, "bound": false}
+02:34:35 Saedragliaxi Group.wipe.recover           (4292,-5091,100) {"seconds": 44.167, "result": "regrouped"}
+02:35:29 Viadoki      Group.pull.pull              (4153,-5090,95) {"picker": "route", "name": "Spirit of Hunger", "pull_n": 11, "result": "pulling"}
+02:35:42 Viadoki      Group.pull.pull              (4156,-5089,94) {"picker": "route", "name": "Curious Yearling", "pull_n": 12, "result": "pulling"}
+
+recovery at 02:32:15: death(s), 1 death(s); first death to resume 10 s; first death to next pull 13 s; first death to next engagement 14 s
+recovery at 02:33:48: wipe, 5 death(s); first death to resume 47 s; first death to next pull 101 s; first death to next engagement 52 s

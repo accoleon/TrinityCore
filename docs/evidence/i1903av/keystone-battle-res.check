@@ -1,0 +1,2 @@
+log Server.log "Mythic\+: instance [0-9]+ \(map 2825\) shares its combat resurrection charges: 1 charge, one more every 600 s" >= 3
+log Server.log "Mythic\+: instance [0-9]+ \(map 2825\) spends a combat resurrection charge \(out of an encounter\): 0 charges left" >= 1
