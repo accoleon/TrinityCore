@@ -3185,6 +3185,13 @@ static bool TryReapTheStorm(Unit* warrior)
 // 444767 - Slayer's Dominance
 class spell_warr_slayers_dominance : public AuraScript
 {
+    static constexpr uint32 ExecuteCast = 163201;
+    static constexpr uint32 ExecuteMassacreCast = 281000;
+    static constexpr uint32 ExecuteDamage = 260798;
+    static constexpr uint32 MortalStrike = 12294;
+    static constexpr uint32 Slam = 1464;
+    static constexpr uint32 HeroicStrike = 1269383;
+
     bool Validate(SpellInfo const* spellInfo) override
     {
         return ValidateSpellInfo({ SPELL_WARRIOR_SLAYERS_STRIKE }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
@@ -3207,8 +3214,16 @@ class spell_warr_slayers_dominance : public AuraScript
             return false;
 
         // One roll per ability used: the strikes an ability triggers (Raging Blow's and Crushing Blow's two hands,
-        // Rampage's four strikes, Odyn's Fury's hits) are triggered spells and do not roll again.
-        if (!procSpell || procSpell->IsTriggered())
+        // Rampage's four strikes, Odyn's Fury's hits) are triggered spells and do not roll again. The Arms abilities
+        // SimulationCraft's warrior_attack_t lets roll (proc_slayers_strike) roll also when triggered: Execute's damage
+        // 260798 (the cast 163201 / 281000 only triggers it), Unhinged's Mortal Strikes and Fervor of Battle's Slam or
+        // Heroic Strike.
+        if (!procSpell)
+            return false;
+        uint32 const procId = procSpell->GetSpellInfo()->Id;
+        if (procId == ExecuteCast || procId == ExecuteMassacreCast)
+            return false;
+        if (procSpell->IsTriggered() && procId != ExecuteDamage && procId != MortalStrike && procId != Slam && procId != HeroicStrike)
             return false;
 
         Player const* player = actor->ToPlayer();
