@@ -1,0 +1,10 @@
+== party e (instance 5), keystone start t=1797778922227
+-- lust (guide: route pull 7 Spirit of Hunger at 34.3 s, route pull 20 Avatar of Determination at 679.7 s)
+     168.7 s order  Kukokarne spell 2825 route_pull 7 victim 245855 spawn 11000504 from_pull 0 ms
+     171.7 s order  Kukokarne landed  target 245855 from_pull 3020 ms
+-- chained gathers
+     519.0 s chain 21 begin living 17 pack 17
+     555.6 s chain 21 collapse_begin fighting 12 near8yd 5 far 23 yd entry 241814 stand 0 ms tank 100%
+     557.4 s chain 21 collapsed fighting 12 near8yd 10 far 21 yd entry 241814 stand 1811 ms tank 0%
+     557.4 s chain 21 END tank_health after 38.4 s pack 16 alive 15 skipped 1 tank 0% min 0%
+-- deaths 11: 558 Tuflashore, 558 Viadoke, 558 Kukokarne, 559 Tretrarreise, 560 Saedragliaxe, 602 Tuflashore, 605 Saedragliaxe, 642 Saedragliaxe, 643 Tretrarreise, 749 Tuflashore, 802 Kukokarne

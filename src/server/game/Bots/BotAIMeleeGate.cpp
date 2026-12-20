@@ -960,6 +960,13 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
         if (!stepping && UpdateEncounterPairStand(target))
             return;
 
+        // A tank with two or more of its attackers behind it in melee reach steps off them before any held spot keeps it
+        // there (a player dodges, parries and blocks nothing from behind: Unit::RollMeleeOutcomeAgainst), except while it
+        // still draws a chained gather (the pull-walk orders move it).
+        if (!stepping && isTank && tankBehind >= 2 && sBotDungeonMgr->PullGatherPhase(me) != 1
+            && TankStepBack(target, inReach, uint32(tankBehind), tankAttackers))
+            return;
+
         bool tankGated = false;
         if (!stepping && isTank && sBotDungeonMgr->TankHoldsSpot(me, target, &tankGated))
             return;
@@ -1307,9 +1314,28 @@ bool BotAI::TankStepBack(Unit* target, bool inReach, uint32 behind, uint32 attac
     float const y0 = me->GetPositionY();
     float const z0 = me->GetPositionZ();
 
-    // Straight back first; a point out of line of sight tries the next of 5 rotated bearings
-    // (NPCBots' 0.31 pi steps, cumulative).
+    // Away from the attackers in melee reach first (their centroid's bearing; the facing when they balance out), so they
+    // close on the tank from one side; a point out of line of sight tries the next of 5 rotated bearings (NPCBots' 0.31 pi
+    // steps, cumulative).
     float orientation = me->GetOrientation();
+    {
+        float cx = 0.0f, cy = 0.0f;
+        uint32 n = 0;
+        for (Unit const* attacker : me->getAttackers())
+            if (attacker->IsAlive() && attacker->IsWithinMeleeRange(me))
+            {
+                cx += attacker->GetPositionX();
+                cy += attacker->GetPositionY();
+                ++n;
+            }
+        if (n >= 2)
+        {
+            cx /= float(n);
+            cy /= float(n);
+            if (me->GetExactDist2d(cx, cy) > 0.5f)
+                orientation = me->GetAbsoluteAngle(cx, cy);
+        }
+    }
     bool found = false;
     float x = x0, y = y0, z = z0;
     float floor0 = me->GetFloorZ();

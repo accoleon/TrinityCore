@@ -1,0 +1,77 @@
+== party s: chain21 begin 591.8 s, collapse 633.626 s, tank death 637.471 s; window 623.6-637.5
+sec  hp%  orig_k stag_k taken_k healed_k swings avoided
+  0    98      46      0       46      107      0      0
+  1    97     341    239       92       80      4      3
+  2    98      51      0       51       62      0      0
+  3    99      51      0       43       54      1      1
+  4    99      51      0       36       33      0      0
+  5    98    2523   1874      399      415      1      0
+  6    98      88      0       62       44      0      0
+  7    49    2127    950      870      189      1      0
+  8    71     152      0      152      460      0      0
+  9    65     792    499      261      157      5      3
+ 10    66     350     97      132      142      1      1
+ 11    69    3677   2575      603      649      8      4
+ 12    32    1262    644      592       35      1      0
+ 13     0    2069    993      754      286      4      1
+-- taken by source (k/s over the window, n, avoided, staggered k/s, absorbed k/s)
+   Territorial Matria:melee             126 n   8 avoid   4 orig    543 stag    372 abs    398
+   Stagger                              118 n  26 avoid   0 orig    149 stag      0 abs     27
+   Curious Yearling:melee                24 n  13 avoid   7 orig    150 stag    107 abs    108
+   Thornclaw Gatherer:melee              19 n   3 avoid   1 orig     78 stag     48 abs     57
+   Earthwhisper Tende:melee               9 n   2 avoid   1 orig     45 stag     35 abs     35
+   Thornclaw Gatherer:1297699             0 n   1 avoid   0 orig     16 stag      7 abs     16
+   Thornclaw Gatherer:1297701             0 n   1 avoid   1 orig      0 stag      0 abs      0
+-- healing received (k/s)
+   Brew    1263408    54.2
+   Brew     216521    29.5
+   Brew    1265145    17.2
+   Resto     61295    16.5
+   Brew     143924    15.3
+   Brew     124507    10.9
+   Resto      1064     9.7
+   Brew     383701     7.6
+   Resto       379     6.8
+   Resto     52042     5.0
+   Brew     322101     4.0
+   Brew    1287908     3.6
+   Resto   1263002     3.5
+   Resto    458357     3.0
+   Resto    462425     2.2
+   Brew    1271045     2.1
+-- absorbed by aura (k/s): 115069 569, 1241059 32, 455179 29, 414143 9, 1300642 2
+-- Brew casts: 100780x3, 121253x2, 322101x2, 115181x1, 1241059x1, 119582x1, 205523x1
+-- Resto casts: 61295x2, 188443x1
+-- rows
+  624.6 Outlaw controller.order {"order_id":95,"kind":"kick","bot":"Saedragliaxs","party":18,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"cancelle
+  625.0 Brew   cooldown.cast {"spell":115203,"line":87,"haste":false,"opener":false,"cooldown_ms":360000,"encounter":false,"in_combat":true,"target_entry":0,"victim_entry":241809}
+  625.0 Brew   controller.order {"order_id":96,"kind":"defensive","bot":"Viadoks","party":18,"target_guid":185,"target_entry":0,"spell":115203,"spell_name":"Fortifying Brew","state":"fired","r
+  626.7 Brew   controller.order {"order_id":96,"kind":"defensive","bot":"Viadoks","party":18,"target_guid":185,"target_entry":0,"spell":115203,"spell_name":"Fortifying Brew","state":"missed","
+  627.8 Brew   controller.order {"order_id":93,"kind":"pull_walk","bot":"Viadoks","party":18,"target_guid":209,"target_entry":241813,"spell":0,"spell_name":"","state":"fired","reason":"","atte
+  628.9 Brew   damage.stagger_cleared {"spell":119582,"amount":1322534,"pool_before":2204224,"pool_after":881689}
+  630.1 Arms   controller.order {"order_id":97,"kind":"kick","bot":"Tretrarreiss","party":18,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"issued",
+  630.1 Arms   controller.order {"order_id":97,"kind":"kick","bot":"Tretrarreiss","party":18,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"accepted
+  630.7 Brew   controller.order {"order_id":93,"kind":"pull_walk","bot":"Viadoks","party":18,"target_guid":209,"target_entry":241813,"spell":0,"spell_name":"","state":"landed","reason":"","att
+  630.7 Brew   controller.order {"order_id":98,"kind":"pull_walk","bot":"Viadoks","party":18,"target_guid":207,"target_entry":241814,"spell":0,"spell_name":"","state":"issued","reason":"","att
+  630.7 Brew   controller.order {"order_id":98,"kind":"pull_walk","bot":"Viadoks","party":18,"target_guid":207,"target_entry":241814,"spell":0,"spell_name":"","state":"accepted","reason":"","a
+  630.7 Brew   controller.order {"order_id":98,"kind":"pull_walk","bot":"Viadoks","party":18,"target_guid":207,"target_entry":241814,"spell":0,"spell_name":"","state":"fired","reason":"","atte
+  631.2 Arms   controller.order {"order_id":97,"kind":"kick","bot":"Tretrarreiss","party":18,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"fired","
+  631.2 Arms   controller.order {"order_id":97,"kind":"kick","bot":"Tretrarreiss","party":18,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"landed",
+  631.4 Brew   controller.order {"order_id":98,"kind":"pull_walk","bot":"Viadoks","party":18,"target_guid":207,"target_entry":241814,"spell":0,"spell_name":"","state":"landed","reason":"","att
+  631.4 Brew   controller.order {"order_id":99,"kind":"pull_walk","bot":"Viadoks","party":18,"target_guid":202,"target_entry":241813,"spell":0,"spell_name":"","state":"issued","reason":"","att
+  631.4 Brew   controller.order {"order_id":99,"kind":"pull_walk","bot":"Viadoks","party":18,"target_guid":202,"target_entry":241813,"spell":0,"spell_name":"","state":"accepted","reason":"","a
+  631.4 Brew   controller.order {"order_id":99,"kind":"pull_walk","bot":"Viadoks","party":18,"target_guid":202,"target_entry":241813,"spell":0,"spell_name":"","state":"fired","reason":"","atte
+  631.9 Brew   controller.order {"order_id":99,"kind":"pull_walk","bot":"Viadoks","party":18,"target_guid":202,"target_entry":241813,"spell":0,"spell_name":"","state":"landed","reason":"","att
+  631.9 Brew   controller.order {"order_id":100,"kind":"pull_walk","bot":"Viadoks","party":18,"target_guid":0,"target_entry":0,"spell":0,"spell_name":"","state":"issued","reason":"","attempt":
+  631.9 Brew   controller.order {"order_id":100,"kind":"pull_walk","bot":"Viadoks","party":18,"target_guid":0,"target_entry":0,"spell":0,"spell_name":"","state":"accepted","reason":"","attempt
+  633.5 Brew   controller.order {"order_id":100,"kind":"pull_walk","bot":"Viadoks","party":18,"target_guid":0,"target_entry":0,"spell":0,"spell_name":"","state":"fired","reason":"","attempt":0
+  635.5 Brew   controller.order {"order_id":101,"kind":"kick","bot":"Viadoks","party":18,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"issued","rea
+  635.5 Brew   controller.order {"order_id":101,"kind":"kick","bot":"Viadoks","party":18,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"accepted","r
+  636.4 Brew   controller.order {"order_id":101,"kind":"kick","bot":"Viadoks","party":18,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"fired","reas
+  636.4 Brew   controller.order {"order_id":101,"kind":"kick","bot":"Viadoks","party":18,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"landed","rea
+  636.4 Feral  controller.order {"order_id":102,"kind":"kick","bot":"Tuflashors","party":18,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"issued","
+  636.4 Feral  controller.order {"order_id":102,"kind":"kick","bot":"Tuflashors","party":18,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"accepted"
+  636.6 Brew   consumable.none {"category":"healthstone","why":"empty"}
+  637.2 Brew   consumable.none {"category":"heal_potion","why":"empty"}
+  637.5 Brew   damage.stagger_cleared {"spell":0,"amount":4331203,"pool_before":4331203,"pool_after":0}
+  637.5 Brew   death.died {"cause":"creature","env_type":0,"killer_entry":241809,"killer_guid":"Creature-0-1-2825-0-241809-00000000D8","killer_name":"Curious Yearling","killer_level":89,
