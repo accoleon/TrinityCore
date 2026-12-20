@@ -184,6 +184,10 @@ namespace BotRotationDsl
         { "blade_dance",     BotRotationDsl::DerivedSpell::BladeDance }
     };
     uint32 DoNotDispelAuraOn(Unit const* unit, DispelType type);
+    /// The count dispel effect \a effect of \a info removes when \a bot casts it on \a target: its value with the bot's
+    /// spell mods, with an improved cure's 0-point effect at its full value while the bot has the talent
+    /// (`BotDispelPlan::CureEffectValue`, as the class spell script sets it). Above zero: the effect removes its type.
+    double DispelEffectValue(Player* bot, SpellInfo const* info, SpellEffectInfo const& effect, Unit* target);
 } // namespace BotRotationDsl
 
 namespace BotRotationDetail

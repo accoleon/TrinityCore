@@ -6969,8 +6969,35 @@ class spell_sha_earthen_harmony : public SpellScript
     }
 };
 
+enum ShamanPurifySpiritSpells
+{
+    SPELL_SHAMAN_IMPROVED_PURIFY_SPIRIT = 383016
+};
+
+// 77130 - Purify Spirit: its Curse dispel effects carry no points; Improved Purify Spirit (383016, a dummy aura) gives them the
+// cure's full dispel count
+class spell_sha_purify_spirit : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_IMPROVED_PURIFY_SPIRIT });
+    }
+
+    void CompleteDispel(SpellEffIndex /*effIndex*/)
+    {
+        if (GetEffectValue() <= 0.0 && GetCaster()->HasAura(SPELL_SHAMAN_IMPROVED_PURIFY_SPIRIT))
+            SetEffectValue(100.0);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_sha_purify_spirit::CompleteDispel, EFFECT_ALL, SPELL_EFFECT_DISPEL);
+    }
+};
+
 void AddSC_shaman_spell_scripts()
 {
+    RegisterSpellScript(spell_sha_purify_spirit);
     RegisterSpellScript(spell_sha_earthen_harmony);
     RegisterSpellScript(spell_sha_whirling_water);
     RegisterSpellScript(spell_sha_surging_totem_tremor);

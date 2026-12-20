@@ -7261,8 +7261,35 @@ class spell_dru_feral_12_1_2pc_cooldown : public AuraScript
     }
 };
 
+enum DruidNaturesCureSpells
+{
+    SPELL_DRUID_IMPROVED_NATURES_CURE = 392378
+};
+
+// 88423 - Nature's Cure: its Curse and Poison dispel effects carry no points; Improved Nature's Cure (392378, a dummy aura) gives them the
+// cure's full dispel count
+class spell_dru_natures_cure : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_DRUID_IMPROVED_NATURES_CURE });
+    }
+
+    void CompleteDispel(SpellEffIndex /*effIndex*/)
+    {
+        if (GetEffectValue() <= 0.0 && GetCaster()->HasAura(SPELL_DRUID_IMPROVED_NATURES_CURE))
+            SetEffectValue(100.0);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_dru_natures_cure::CompleteDispel, EFFECT_ALL, SPELL_EFFECT_DISPEL);
+    }
+};
+
 void AddSC_druid_spell_scripts()
 {
+    RegisterSpellScript(spell_dru_natures_cure);
     RegisterSpellScript(spell_dru_feral_12_1_2pc);
     RegisterSpellScript(spell_dru_feral_12_1_2pc_cooldown);
     RegisterSpellScript(spell_dru_eclipse_activate);

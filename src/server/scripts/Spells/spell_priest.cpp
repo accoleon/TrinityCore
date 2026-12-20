@@ -7116,8 +7116,35 @@ class spell_pri_cosmic_ripple_heal : public SpellScript
     }
 };
 
+enum PriestPurifySpells
+{
+    SPELL_PRIEST_IMPROVED_PURIFY = 390632
+};
+
+// 527 - Purify: its Disease dispel effects carry no points; Improved Purify (390632, a dummy aura) gives them the
+// cure's full dispel count
+class spell_pri_purify : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PRIEST_IMPROVED_PURIFY });
+    }
+
+    void CompleteDispel(SpellEffIndex /*effIndex*/)
+    {
+        if (GetEffectValue() <= 0.0 && GetCaster()->HasAura(SPELL_PRIEST_IMPROVED_PURIFY))
+            SetEffectValue(100.0);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_pri_purify::CompleteDispel, EFFECT_ALL, SPELL_EFFECT_DISPEL);
+    }
+};
+
 void AddSC_priest_spell_scripts()
 {
+    RegisterSpellScript(spell_pri_purify);
     RegisterSpellScript(spell_pri_penance_tier_set);
     RegisterSpellScript(spell_pri_mind_blast_tier_set);
     RegisterSpellScript(spell_pri_angelic_bulwark);

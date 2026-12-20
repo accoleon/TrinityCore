@@ -77,7 +77,7 @@ namespace
         uint32 mask = 0;
         for (SpellEffectInfo const& effect : info->GetEffects())
             if (effect.IsEffect(SPELL_EFFECT_DISPEL)
-                && bot->ApplyEffectModifiers(info, effect.EffectIndex, effect.CalcValue(bot, nullptr, nullptr)) > 0.0)
+                && BotRotationDsl::DispelEffectValue(bot, info, effect, nullptr) > 0.0)
                 mask |= SpellInfo::GetDispelMask(DispelType(effect.MiscValue));
         return mask;
     }

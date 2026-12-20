@@ -6315,8 +6315,35 @@ class spell_pal_blessing_of_anshe : public AuraScript
     }
 };
 
+enum PaladinCleanseSpells
+{
+    SPELL_PALADIN_IMPROVED_CLEANSE = 393024
+};
+
+// 4987 - Cleanse: its Poison and Disease dispel effects carry no points; Improved Cleanse (393024, a dummy aura) gives them the
+// cure's full dispel count
+class spell_pal_cleanse : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PALADIN_IMPROVED_CLEANSE });
+    }
+
+    void CompleteDispel(SpellEffIndex /*effIndex*/)
+    {
+        if (GetEffectValue() <= 0.0 && GetCaster()->HasAura(SPELL_PALADIN_IMPROVED_CLEANSE))
+            SetEffectValue(100.0);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_pal_cleanse::CompleteDispel, EFFECT_ALL, SPELL_EFFECT_DISPEL);
+    }
+};
+
 void AddSC_paladin_spell_scripts()
 {
+    RegisterSpellScript(spell_pal_cleanse);
     RegisterSpellScript(spell_pal_endless_gleam);
     RegisterSpellScript(spell_pal_walk_into_light_hammer);
     RegisterSpellScript(spell_pal_walk_into_light_wings);

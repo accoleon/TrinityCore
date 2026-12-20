@@ -218,6 +218,37 @@ namespace BotDispelPlan
     /// The new orders: for each need with no open order on its bearer, one order to the best candidate (see the
     /// namespace). \a needs receives the needs with their no-candidate mark.
     std::vector<Order> PlanDispels(Snapshot const& snapshot, Lane const& lane, Config const& config, std::vector<Need>& needs);
+
+    /// A healer's cure whose extra types are dispel effects with no points, completed by an "Improved" talent that is a
+    /// dummy aura with no data link to the cure: the class spell script gives those effects the cure's full value while
+    /// the caster has the talent, and the bot's dispel reads ask the same pair here.
+    struct ImprovedCure
+    {
+        uint32 Cure;
+        uint32 Talent;
+    };
+
+    inline constexpr ImprovedCure ImprovedCures[] =
+    {
+        { 77130, 383016 },  // Purify Spirit: Curse with Improved Purify Spirit
+        { 88423, 392378 },  // Nature's Cure: Curse and Poison with Improved Nature's Cure
+        { 4987, 393024 },   // Cleanse: Poison and Disease with Improved Cleanse
+        { 527, 390632 },    // Purify: Disease with Improved Purify
+        { 115450, 388874 }, // Detox (Mistweaver): Poison and Disease with Improved Detox
+    };
+
+    /// The value a cure's dispel effect carries: the full dispel count (100) for a 0-point effect of an improved cure
+    /// whose talent the caster has, else \a value. \a hasTalent answers whether the caster has a talent aura.
+    template <typename HasTalent>
+    double CureEffectValue(uint32 cure, double value, HasTalent&& hasTalent)
+    {
+        if (value > 0.0)
+            return value;
+        for (ImprovedCure const& entry : ImprovedCures)
+            if (entry.Cure == cure && hasTalent(entry.Talent))
+                return 100.0;
+        return value;
+    }
 }
 
 #endif // TRINITYCORE_BOT_DISPEL_PLANNER_H

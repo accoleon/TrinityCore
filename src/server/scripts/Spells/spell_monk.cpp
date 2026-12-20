@@ -6665,8 +6665,35 @@ class spell_monk_counterstrike_spinning_crane_kick_damage : public SpellScript
     }
 };
 
+enum MonkDetoxSpells
+{
+    SPELL_MONK_IMPROVED_DETOX = 388874
+};
+
+// 115450 - Detox (Mistweaver): its Poison and Disease dispel effects carry no points; Improved Detox (388874, a dummy aura) gives them the
+// cure's full dispel count
+class spell_monk_detox : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_IMPROVED_DETOX });
+    }
+
+    void CompleteDispel(SpellEffIndex /*effIndex*/)
+    {
+        if (GetEffectValue() <= 0.0 && GetCaster()->HasAura(SPELL_MONK_IMPROVED_DETOX))
+            SetEffectValue(100.0);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_monk_detox::CompleteDispel, EFFECT_ALL, SPELL_EFFECT_DISPEL);
+    }
+};
+
 void AddSC_monk_spell_scripts()
 {
+    RegisterSpellScript(spell_monk_detox);
     RegisterSpellScript(spell_monk_mystic_touch);
     RegisterSpellScript(spell_monk_counterstrike);
     RegisterSpellScript(spell_monk_counterstrike_spinning_crane_kick);

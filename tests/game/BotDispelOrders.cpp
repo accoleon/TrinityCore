@@ -509,3 +509,21 @@ TEST_CASE("Dispel lane: a human's dispel is its own record and cancels the bot's
             recorded = true;
     REQUIRE(recorded);
 }
+
+TEST_CASE("Dispel reads: an improved cure's 0-point dispel effect counts only with its talent", "[botdispel]")
+{
+    std::set<uint32> known;
+    auto const has = [&known](uint32 talent) { return known.count(talent) != 0; };
+
+    // Purify Spirit 77130 EFFECT_1 (Curse) has no points: without Improved Purify Spirit it removes nothing.
+    REQUIRE(BotDispelPlan::CureEffectValue(77130, 0.0, has) == 0.0);
+    known.insert(383016);
+    REQUIRE(BotDispelPlan::CureEffectValue(77130, 0.0, has) == 100.0);
+    // Its Magic effect keeps its own value, and another cure's talent does not complete it.
+    REQUIRE(BotDispelPlan::CureEffectValue(77130, 100.0, has) == 100.0);
+    REQUIRE(BotDispelPlan::CureEffectValue(88423, 0.0, has) == 0.0);
+    known.insert(392378);
+    REQUIRE(BotDispelPlan::CureEffectValue(88423, 0.0, has) == 100.0);
+    // A spell that is not an improved cure is left at its value.
+    REQUIRE(BotDispelPlan::CureEffectValue(2782, 0.0, has) == 0.0);
+}

@@ -1009,7 +1009,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             uint32 covered = 0;
             for (SpellEffectInfo const& effect : castInfo->GetEffects())
                 if (effect.IsEffect(SPELL_EFFECT_DISPEL)
-                    && bot->ApplyEffectModifiers(castInfo, effect.EffectIndex, effect.CalcValue(bot, nullptr, castTarget)) > 0.0)
+                    && BotRotationDsl::DispelEffectValue(bot, castInfo, effect, castTarget) > 0.0)
                     covered |= SpellInfo::GetDispelMask(DispelType(effect.MiscValue));
             uint32 listed = 0;
             for (uint32 type = DISPEL_MAGIC; !listed && type < DISPEL_MAX; ++type)

@@ -70,6 +70,7 @@
 #include <set>
 #include "BotPerf.h"
 #include "BotRotationMgrInternal.h"
+#include "BotDispelPlanner.h"
 
 using namespace BotRotationDetail;
 
@@ -1961,7 +1962,7 @@ namespace BotRotationDsl
                 return true;
             for (SpellEffectInfo const& effect : info->GetEffects())
                 if (effect.IsEffect(SPELL_EFFECT_DISPEL) && (SpellInfo::GetDispelMask(DispelType(effect.MiscValue)) & (1u << type))
-                    && bot->ApplyEffectModifiers(info, effect.EffectIndex, effect.CalcValue(bot, nullptr, nullptr)) > 0.0)
+                    && BotRotationDsl::DispelEffectValue(bot, info, effect, nullptr) > 0.0)
                     return true;
             return false;
         }
@@ -3458,6 +3459,12 @@ namespace BotRotationDsl
         /// type is \a type (`DISPEL_NONE` = any type), or 0. A cure removes every aura of its type, so a
         /// unit carrying a listed aura of type T is not a type-T dispel target at all. An encounter's carried
         /// aura counts as listed while its dispel waits (`BotEncounter::DispelHeld`).
+        double DispelEffectValue(Player* bot, SpellInfo const* info, SpellEffectInfo const& effect, Unit* target)
+        {
+            double const value = bot->ApplyEffectModifiers(info, effect.EffectIndex, effect.CalcValue(bot, nullptr, target));
+            return BotDispelPlan::CureEffectValue(info->Id, value, [bot](uint32 talent) { return bot->HasAura(talent); });
+        }
+
         uint32 DoNotDispelAuraOn(Unit const* unit, DispelType type)
         {
             if (!unit)
