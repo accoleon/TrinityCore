@@ -1868,6 +1868,10 @@ static void ShamanSetBonusEvent(Unit* shaman, uint32 setSpellId, uint32 spellId,
 
 static Creature* GetSurgingTotem(Unit const* shaman);
 
+// A Healing Rain pulse's heal and Acid Rain strike are triggered casts: a shaman casting or on the global cooldown still
+// pulses, and the pulse neither starts nor interrupts the shaman's own cast. Procs stay allowed.
+static constexpr TriggerCastFlags RainPulseTriggerFlags = TriggerCastFlags(TRIGGERED_FULL_MASK & ~TRIGGERED_DISALLOW_PROC_EVENTS);
+
 // 73920 - Healing Rain (Aura)
 // A Surging Totem's rain (the totem carries the aura) pulses at the totem once its area trigger has run out, for the
 // totem's whole duration; the talents and the set bonus are the owning shaman's.
@@ -1888,7 +1892,7 @@ class spell_sha_healing_rain : public AuraScript
             return;
         // A Surging Totem's rain pulses at the totem, so it follows the totem when Totemic Projection moves it.
         Position const pos = totem ? rain->GetPosition() : at->GetPosition();
-        rain->CastSpell(pos, SPELL_SHAMAN_HEALING_RAIN_HEAL, TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
+        rain->CastSpell(pos, SPELL_SHAMAN_HEALING_RAIN_HEAL, RainPulseTriggerFlags);
         Unit* shaman = totem ? rain->GetOwner() : rain;
         if (!shaman)
             return;
@@ -1914,9 +1918,12 @@ class spell_sha_healing_rain : public AuraScript
             return;
 
         SpellInfo const* damage = sSpellMgr->AssertSpellInfo(SPELL_SHAMAN_ACID_RAIN_DAMAGE, shaman->GetMap()->GetDifficultyID());
-        CastSpellExtraArgs args(TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
+        CastSpellExtraArgs args(RainPulseTriggerFlags);
         args.AddSpellMod(SPELLVALUE_MAX_TARGETS, damage->GetEffect(EFFECT_1).CalcValueAsInt(shaman));
-        shaman->CastSpell(pos, SPELL_SHAMAN_ACID_RAIN_DAMAGE, args);
+        SpellCastResult const result = shaman->CastSpell(pos, SPELL_SHAMAN_ACID_RAIN_DAMAGE, args);
+        if (result != SPELL_CAST_OK)
+            TC_LOG_DEBUG("spells.shaman", "Acid Rain 378443: {} pulse at ({:.1f}, {:.1f}) cast result {}", shaman->GetName(), pos.GetPositionX(),
+                pos.GetPositionY(), uint32(result));
     }
 
     // The Restoration 12.1 class set 4pc: at each Healing Rain pulse, effect 1's count of allies inside the rain that carry
