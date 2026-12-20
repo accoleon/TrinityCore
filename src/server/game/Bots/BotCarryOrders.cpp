@@ -92,7 +92,10 @@ namespace
         {
             if (carry.Done.count(entry))
                 continue;
-            Creature* const boss = tank->FindNearestCreature(entry, CARRY_BOSS_SEARCH_YD, false);
+            // The search takes one live state: a living boss first, else its corpse.
+            Creature* boss = tank->FindNearestCreature(entry, CARRY_BOSS_SEARCH_YD, true);
+            if (!boss)
+                boss = tank->FindNearestCreature(entry, CARRY_BOSS_SEARCH_YD, false);
             if (boss && (!boss->IsAlive() || BotDungeonMgr::FightsParty(boss, group)))
             {
                 carry.Done.insert(entry);
@@ -121,7 +124,7 @@ namespace
             {
                 auto const [member, yd] = NearestMember(group, creature);
                 RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", "woken").UInt("boss", entry)
-                    .UInt("entry", creature->GetEntry()).Str("name", creature->GetName()).UInt("spawn_id", creature->GetSpawnId())
+                    .Bool("carried", BotCarryOrders::IntoOf(run, creature) != 0).UInt("entry", creature->GetEntry()).Str("name", creature->GetName()).UInt("spawn_id", creature->GetSpawnId())
                     .Str("nearest", member ? member->GetName() : std::string()).Real("nearest_yd", member ? yd : -1.0f)
                     .Str("victim", creature->GetVictim() ? creature->GetVictim()->GetName() : std::string()).UInt("pull_n", run.Pulls)
                     .Real("x", creature->GetPositionX()).Real("y", creature->GetPositionY()).Emit();
