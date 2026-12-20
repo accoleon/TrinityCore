@@ -3170,7 +3170,8 @@ void Spell::EffectInterruptCast()
     if (botKicker)
         BotEvent("Combat", "rotation", "interrupt_outcome").Bot(botKicker).UInt("victim_entry", unitTarget->GetEntry())
             .UInt("victim_guid", unitTarget->GetGUID().GetCounter()).UInt("cast", enemyCastId.GetCounter()).UInt("spell", enemySpellId)
-            .Str("result", outcome).Emit();
+            .Str("result", outcome).UInt("kick_spell", m_spellInfo->Id).Bool("triggered", IsTriggered())
+            .UInt("by_aura", m_triggeredByAuraSpell ? m_triggeredByAuraSpell->Id : 0).Emit();
     // The kick order board of a bot instance takes the outcome: a bot's kick lands or misses, anyone's landed
     // interrupt closes the orders on that cast.
     if (Unit* const kicker = m_caster ? m_caster->ToUnit() : nullptr; kicker && (botKicker || interrupted))

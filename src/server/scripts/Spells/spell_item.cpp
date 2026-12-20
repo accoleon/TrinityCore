@@ -5692,6 +5692,32 @@ class spell_item_potion_of_recklessness : public AuraScript
     uint8 _lowest = 0;
 };
 
+// 1295132 - Liquid Luster: "Drink to apply Lustrous Gleam every $t1 seconds for $d, increasing your Versatility by $s1". The
+// periodic trigger carries the potion's item-scaled Versatility; Lustrous Gleam 1295147 (5 stacks) has no amount of its own
+// and takes it per stack.
+class spell_item_liquid_luster : public AuraScript
+{
+    static constexpr uint32 SPELL_LUSTROUS_GLEAM = 1295147;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_LUSTROUS_GLEAM });
+    }
+
+    void HandlePeriodic(AuraEffect const* aurEff)
+    {
+        PreventDefaultAction();
+        CastSpellExtraArgs args(aurEff);
+        args.AddSpellMod(SPELLVALUE_BASE_POINT0, aurEff->GetAmount());
+        GetTarget()->CastSpell(GetTarget(), SPELL_LUSTROUS_GLEAM, args);
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_item_liquid_luster::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+    }
+};
+
 // 1291728 - Zul'jin's Guillotine Technique: "You have a chance to follow up your attacks with Guillotine, hurling a massive axe
 // in an arc at your target to deal $s1 Physical damage. Damage increased by $s2% for every 1% health the target is missing."
 // eff0 is a dummy carrying the item-scaled damage; DB2 procs it (3 procs per minute) and this script casts Guillotine 1306604,
@@ -6044,4 +6070,5 @@ void AddSC_item_spell_scripts()
     RegisterSpellScript(spell_item_venomfang_debuff);
     RegisterSpellScript(spell_item_venomfang_burst);
     RegisterSpellScript(spell_item_potion_of_recklessness);
+    RegisterSpellScript(spell_item_liquid_luster);
 }

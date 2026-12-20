@@ -625,6 +625,19 @@ void SmartScript::ProcessAction(SmartScriptHolder& e, Unit* unit, uint32 var0, u
                 else
                     successfulSpellCast = true;
 
+                // A cast refused for line of sight: where the caster and its target stand, and which check refuses
+                // (the target's sight of the caster with and without gameobjects, the caster's sight of the target's feet).
+                if (me && result == SPELL_FAILED_LINE_OF_SIGHT)
+                    TC_LOG_INFO("scripts.ai.los", "SmartAI LoS: {} {} (spawn {}) spell {} at {} ({:.1f} {:.1f} {:.1f}) -> {} ({:.1f} {:.1f} {:.1f}) yd {:.1f} dz {:.1f} unit_los {} unit_vmap_los {} dest_los {} victim {} moving {}",
+                        me->GetEntry(), me->GetName(), me->GetSpawnId(), e.action.cast.spell, me->GetMapId(),
+                        me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), target->GetName(),
+                        target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), me->GetExactDist(target),
+                        target->GetPositionZ() - me->GetPositionZ(),
+                        uint32(target->IsWithinLOSInMap(me, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::M2)),
+                        uint32(target->IsWithinLOSInMap(me, LINEOFSIGHT_CHECK_VMAP, VMAP::ModelIgnoreFlags::M2)),
+                        uint32(me->IsWithinLOS(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::M2)),
+                        me->GetVictim() ? me->GetVictim()->GetName() : std::string("-"), uint32(me->isMoving()));
+
                 TC_LOG_DEBUG("scripts.ai", "SmartScript::ProcessAction:: SMART_ACTION_CAST:: {} casts spell {} on target {} with castflags {} result {}",
                     me ? me->GetGUID() : go->GetGUID(), e.action.cast.spell, target->GetGUID(), e.action.cast.castFlags, uint32(result));
             }
