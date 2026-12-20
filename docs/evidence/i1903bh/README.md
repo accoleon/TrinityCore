@@ -93,4 +93,4 @@ At +5 the per-hit ratios carry the Ascendant Gift stacks (Feast of Misery 1.43, 
 - **Toxic Spores** spread: retail +5 37 hits at 22.7k; ours 16-26 hits, 24k-61k per hit (stacks on 3-4 members at +5).
 - Spoiled Supplies first cast 28.8 s vs the pooled 31.4 s median (0.92, in band); not changed.
 - Guide: the root guide patch `root-guide-hoardmonger-soak.patch` (the encounter 3207 block) must land with the compiled SQL
-  `sql/updates/characters/master/2026_12_20_04_characters_bot_encounter_guides_hoardmonger_mushroom_soak.sql`.
+  `sql/updates/characters/master/2026_12_18_02_characters_bot_encounter_guides_generated.sql`.
