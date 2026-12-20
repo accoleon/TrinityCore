@@ -1,0 +1,5 @@
+# i1903as round 2 boot: Blackout Combo proc row and the Ravage arc script are loaded
+db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId=196736 AND SpellFamilyName=53 AND SpellFamilyMask0=16" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=441591 AND ScriptName='spell_dru_ravage_arc'" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name IN ('2026_12_20_06_world_monk_blackout_combo_proc.sql','2026_12_20_07_world_druid_ravage_arc.sql')" == 2
+log "spell_dru_ravage_arc|spell_dru_spec_split_passive" == 0

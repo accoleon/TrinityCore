@@ -1132,7 +1132,8 @@ BrewmasterTalentState& GetBrewmasterTalentState(Unit const* monk)
 
 // A residual periodic (Aspect of Harmony 450763, Coalescence 1292919, Purified Spirit 450820): the amount plus what the
 // target's running copy has left is spread over the spell's ticks. The three carry SPELL_ATTR3_IGNORE_CASTER_MODIFIERS,
-// so the per-tick base points are the damage.
+// so the per-tick base points are the damage. A spell with SPELL_ATTR10_ROLLING_PERIODIC gets the running copy's
+// remainder from the aura itself (AuraEffect::CalculateAmount), so only the new amount is passed for it.
 void ApplyResidualPeriodic(Unit* caster, Unit* target, uint32 spellId, SpellEffectValue amount)
 {
     if (!target || amount <= 0.0)
@@ -1141,8 +1142,9 @@ void ApplyResidualPeriodic(Unit* caster, Unit* target, uint32 spellId, SpellEffe
     int32 const period = info->GetEffect(EFFECT_0).ApplyAuraPeriod;
     int32 const ticks = period > 0 ? std::max<int32>(1, info->GetMaxDuration() / period) : 1;
     SpellEffectValue remaining = 0.0;
-    if (AuraEffect const* running = target->GetAuraEffect(spellId, EFFECT_0, caster->GetGUID()))
-        remaining = running->GetAmount() * running->GetRemainingTicks();
+    if (!info->HasAttribute(SPELL_ATTR10_ROLLING_PERIODIC))
+        if (AuraEffect const* running = target->GetAuraEffect(spellId, EFFECT_0, caster->GetGUID()))
+            remaining = running->GetAmount() * running->GetRemainingTicks();
     int32 const perTick = int32((amount + remaining) / ticks);
     if (perTick <= 0)
         return;
