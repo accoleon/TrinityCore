@@ -39,10 +39,12 @@ when in_combat and knows(1241059) and stand_ms > 0 and stand_ms <= 6000 and not 
 # Through the rest of the stand Purifying Brew spends every charge (SimulationCraft's `purifying_brew` row has no condition; the
 # reference Brewmaster purifies nine times in the first 28 s, one every 3.2 s, each a Keg Smash or Tiger Palm after the charge
 # came back), Celestial Infusion is cast on its cooldown (the reference: 1, 11 and 24 s into the stand) and Black Ox Brew
-# refills the brews once both Purifying Brew charges are spent (the reference: 15 s into the stand, right after a purify).
+# refills the brews once both Purifying Brew charges and Celestial Infusion are spent (the reference: 15 s into the stand,
+# right after a purify; SimulationCraft's `black_ox_brew,if=cooldown.celestial_brew.charges_fractional<1`), so its reset
+# gives the stand another Celestial Infusion.
 when in_combat and knows(119582) and stand_ms > 0 and (has_aura(124273) or has_aura(124274) or has_aura(124275)) and ready(119582) -> cast 119582
 when in_combat and knows(1241059) and stand_ms > 0 and victim and target_distance <= 8 and not has_aura(450711) and attackers >= 1 and ready(1241059) -> cast 1241059
-when in_combat and knows(115399) and stand_ms > 0 and charges(119582) == 0 and ready(115399) -> cast 115399
+when in_combat and knows(115399) and stand_ms > 0 and charges(119582) == 0 and not ready(1241059) and ready(115399) -> cast 115399
 # Master of Harmony (Aspect of Harmony 450508): Celestial Infusion starts the vitality draw 450711 and grants the Potential
 # Energy charges Harmonic Surge spends. A cast while a draw runs ends that draw and expels its whole remaining pool at once
 # as Purified Spirit 450820 (spell_monk.cpp StartAspectOfHarmonySpender, SimulationCraft's spender_t::trigger), so no
@@ -64,8 +66,8 @@ when in_combat and knows(322507) and attackers >= 1 and self_hp_pct <= 70 and re
 #    the charges are banked for the stand, where the pack closes on the tank and the reference Brewmaster purifies
 #    every 3-4 seconds.
 when in_combat and knows(119582) and (has_aura(124273) or (has_aura(124274) and (pull_gather != 1 or charges(119582) >= 2)) or (has_aura(124275) and charges(119582) >= 2)) and ready(119582) -> cast 119582
-# Black Ox Brew waits out the gather's walk (its 2 min cooldown belongs to the stand).
-when in_combat and knows(115399) and attackers >= 1 and charges(119582) == 0 and pull_gather != 1 and ready(115399) -> cast 115399
+# Black Ox Brew waits out the gather's walk unless the tank is at half health (its 2 min cooldown belongs to the stand).
+when in_combat and knows(115399) and attackers >= 1 and charges(119582) == 0 and (pull_gather != 1 or self_hp_pct <= 50) and ready(115399) -> cast 115399
 
 # 6. Short cooldowns: Invoke Niuzao 132578 on a big pack, not while the tank still draws a chained gather (the pack
 #    stands on the tank only once it is brought back).
