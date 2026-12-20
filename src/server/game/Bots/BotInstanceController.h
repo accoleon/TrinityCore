@@ -140,16 +140,37 @@ struct BotKickBoard
     /// GameTime ms of the last expired-claim sweep of this board (`ReleaseStaleInterruptClaims`): once per world tick.
     uint32 ClaimsSweptMs = 0;
 
-    /// Drop \a guid's per-bot entries (rank, step-in, engage clock).
+    /// A crowd-control stop the controller ordered on open enemy casts no kick covers (`BotRotationMgr::PlanStopOrders`):
+    /// a stun, incapacitate or fear on one caster, or round the bot (from \a Spot, walked to first when \a Walk) on every
+    /// caster in its radius. \a Casts are the cast instances it covers; the kick lane leaves them to it until \a ExpireMs.
+    struct StopOrder
+    {
+        uint32 Spell = 0;
+        ObjectGuid Party;
+        ObjectGuid Target;              // the caster a single-target stop (or an area stop that needs a unit target) is cast at
+        float SpotX = 0.0f, SpotY = 0.0f, SpotZ = 0.0f;
+        bool Area = false;
+        bool Walk = false;
+        uint32 IssuedMs = 0;
+        uint32 ExpireMs = 0;
+        uint32 LastMoveMs = 0;
+        std::vector<ObjectGuid> Casts;
+        std::vector<ObjectGuid> Casters;   // the caster of each of Casts
+    };
+    /// Keyed by bot guid.
+    std::map<ObjectGuid, StopOrder> Stops;                           // bot-state: owner BotKickBoard
+
+    /// Drop \a guid's per-bot entries (rank, step-in, engage clock, stop).
     void EraseBot(ObjectGuid guid)
     {
         InterruptRank.erase(guid);
         StepIn.erase(guid);
         KickEngageMs.erase(guid);
+        Stops.erase(guid);
     }
     std::size_t CountBot(ObjectGuid guid) const
     {
-        return InterruptRank.count(guid) + StepIn.count(guid) + KickEngageMs.count(guid);
+        return InterruptRank.count(guid) + StepIn.count(guid) + KickEngageMs.count(guid) + Stops.count(guid);
     }
 };
 

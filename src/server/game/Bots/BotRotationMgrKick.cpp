@@ -73,6 +73,7 @@
 #include <set>
 
 #include "BotRotationMgrInternal.h"
+#include "XalatathBargain.h"
 
 using namespace BotRotationDetail;
 
@@ -941,6 +942,7 @@ void BotRotationMgr::PlanKickOrders(BotInstanceController& controller, Map* map)
             if (std::find(casters.begin(), casters.end(), caster) == casters.end())
                 casters.push_back(caster);
         }
+        AddAffixKickNeeds(map, groupGuid, anchor, snapshot.Needs, casters);
         for (KickerUnit const& kicker : kickers)
             for (Unit* const caster : casters)
                 if (KickStopsCaster(kicker.Bot, kicker.Kick, caster))
@@ -971,9 +973,20 @@ void BotRotationMgr::PlanKickOrders(BotInstanceController& controller, Map* map)
                     snapshot.OpenCasts.push_back(spell->m_castId);
     }
 
+    // A cast a stop order covers is the stop's: no kick is planned for it.
+    {
+        std::set<ObjectGuid> stopped;
+        for (auto const& [bot, stop] : kickBoard.Stops)
+            stopped.insert(stop.Casts.begin(), stop.Casts.end());
+        if (!stopped.empty())
+            snapshot.Needs.erase(std::remove_if(snapshot.Needs.begin(), snapshot.Needs.end(),
+                [&stopped](BotKickPlan::Need const& need) { return !need.CastId.IsEmpty() && stopped.count(need.CastId); }), snapshot.Needs.end());
+    }
+
     board.Sweep(snapshot, config);
     std::vector<BotKickPlan::Unassigned> unassigned;
     board.Commit(BotKickPlan::PlanKicks(snapshot, board, config, &unassigned), now);
+    PlanStopOrders(controller, map, snapshot.Needs);
     // An open cast no kicker can take, once per cast instance: which kickers were passed over and why.
     for (BotKickPlan::Unassigned const& open : unassigned)
         if (KickSkipOnce(ObjectGuid::Empty, open.What->CastId.GetCounter(), open.What->Spell))
@@ -987,6 +1000,7 @@ void BotRotationMgr::PlanKickOrders(BotInstanceController& controller, Map* map)
 
 void BotRotationMgr::ExecuteKickOrders(Player* bot, uint32 nowMs)
 {
+    ExecuteStopOrder(bot, nowMs);
     struct Mine { uint64 Id; BotKickPlan::OrderState State; ObjectGuid Caster; ObjectGuid CastId; uint32 Spell; uint32 EndMs; bool StepIn; };
     std::vector<Mine> mine;
     {
@@ -1171,4 +1185,518 @@ void BotRotationMgr::NoteKickOutcome(Unit* kicker, Unit* victim, ObjectGuid cast
     kickBoard.Controller()->KickLane().Outcome(recorded ? player->GetGUID() : ObjectGuid::Empty, recorded ? player->GetName() : std::string(),
         victim->GetGUID(), victim->GetEntry(), castId, spellId, kickSpellId, reason, getMSTime());
     BotOrder::EmitChanges(kickBoard.Controller()->OrderBoard(), victim->GetMap());
+}
+
+// ---------------------------------------------------------------------------------------------------------
+// Crowd-control stops: the open enemy casts no kick covers (kicks on cooldown, no kicker in reach, more casts than
+// kickers) and the keystone affix casts a party must stop, taken by a stun, incapacitate or fear.
+// ---------------------------------------------------------------------------------------------------------
+
+namespace
+{
+    /// The keystone affix casts a party stops, by caster entry and spell: the Orbs of Ascendance of Xal'atath's Bargain:
+    /// Ascendant cast Cosmic Ascension, which a kick, a stun, an incapacitate or a fear interrupts.
+    struct AffixCast { uint32 Entry; uint32 Spell; };
+    constexpr AffixCast AFFIX_CASTS[] =
+    {
+        { NPC_ORB_OF_ASCENDANCE, SPELL_COSMIC_ASCENSION_CAST },
+    };
+    /// How far round the party's anchor the affix casters are looked for.
+    constexpr float AFFIX_CASTER_SEARCH_YD = 40.0f;
+    /// The kick danger of an affix cast: after a deadly cast, before every other.
+    constexpr uint8 AFFIX_CAST_DANGER = 2;
+    /// The highest kick danger a stop is spent on (4: a cast that hits a member).
+    constexpr uint8 STOP_MAX_DANGER = 4;
+    /// The longest walk to an area stop's spot (affix casts only; a stop on other casts is cast where the bot stands).
+    constexpr float STOP_WALK_MAX_YD = 14.0f;
+    /// The spot an area stop is cast from is reached within this.
+    constexpr float STOP_SPOT_REACHED_YD = 1.5f;
+    /// An area stop's radius is shortened by this (the walk's last step, the caster's drift).
+    constexpr float STOP_RADIUS_MARGIN_YD = 0.75f;
+    /// At most this many stops are ordered per party per pass.
+    constexpr uint32 STOP_ORDERS_PER_PASS = 3;
+
+    /// One crowd-control ability that stops a cast. \a Area: its effect is round the bot (\a Radius from the spell data
+    /// when 0); \a NeedsTarget: it is cast at a unit (its area, if any, is still round the bot). \a HoldSpell: the spell
+    /// that carries the hold when it is not \a Spell (a totem's or a missile's). \a DelayMs: from the cast to the hold.
+    struct StopAbility
+    {
+        uint8 Class;
+        uint32 Spell;
+        bool Area;
+        bool NeedsTarget;
+        uint32 HoldSpell = 0;
+        float Radius = 0.0f;
+        uint32 DelayMs = 0;
+    };
+
+    bool AppliesCastStop(SpellInfo const* info)
+    {
+        for (SpellEffectInfo const& effect : info->GetEffects())
+            if (effect.IsAura() && (effect.ApplyAuraName == SPELL_AURA_MOD_STUN || effect.ApplyAuraName == SPELL_AURA_MOD_STUN_DISABLE_GRAVITY
+                || effect.ApplyAuraName == SPELL_AURA_MOD_CONFUSE || effect.ApplyAuraName == SPELL_AURA_MOD_FEAR))
+                return true;
+        return false;
+    }
+
+    float SpellAreaRadius(SpellInfo const* info)
+    {
+        float radius = 0.0f;
+        for (SpellEffectInfo const& effect : info->GetEffects())
+            if (effect.IsEffect() && effect.IsTargetingArea())
+                radius = std::max({ radius, effect.CalcRadius(nullptr, SpellTargetIndex::TargetA).Max,
+                    effect.CalcRadius(nullptr, SpellTargetIndex::TargetB).Max });
+        return radius;
+    }
+
+    /// The stops, checked against the spell data once: the hold spell applies a stun, incapacitate (confuse) or fear,
+    /// each of which stops the unit's cast (`Unit::SetControlled`).
+    std::vector<StopAbility> const& StopTable()
+    {
+        static std::vector<StopAbility> const table = []
+        {
+            std::vector<StopAbility> const listed =
+            {
+                { CLASS_MONK, 119381, true, false },                        // Leg Sweep
+                { CLASS_MONK, 115078, false, true },                        // Paralysis
+                { CLASS_DRUID, 99, true, false },                           // Incapacitating Roar
+                { CLASS_DRUID, 5211, false, true },                         // Mighty Bash
+                { CLASS_WARRIOR, 5246, true, true },                        // Intimidating Shout (its target and the enemies round the warrior)
+                { CLASS_WARRIOR, 107570, false, true, 132169, 0.0f, 300 },  // Storm Bolt (the stun is its missile's)
+                { CLASS_SHAMAN, 192058, true, false, 118905, 0.0f, 500 },   // Capacitor Totem (the totem's Static Charge)
+                { CLASS_PALADIN, 853, false, true },                        // Hammer of Justice
+                { CLASS_PALADIN, 115750, true, false },                     // Blinding Light
+                { CLASS_DEATH_KNIGHT, 221562, false, true },                // Asphyxiate
+                { CLASS_DEMON_HUNTER, 179057, true, false },                // Chaos Nova
+                { CLASS_PRIEST, 8122, true, false },                        // Psychic Scream
+                { CLASS_WARLOCK, 5484, true, false },                       // Howl of Terror
+                { CLASS_WARLOCK, 6789, false, true },                       // Mortal Coil
+                { CLASS_ROGUE, 2094, false, true },                         // Blind
+            };
+            std::vector<StopAbility> kept;
+            for (StopAbility ability : listed)
+            {
+                SpellInfo const* const info = sSpellMgr->GetSpellInfo(ability.Spell, DIFFICULTY_NONE);
+                SpellInfo const* const hold = sSpellMgr->GetSpellInfo(ability.HoldSpell ? ability.HoldSpell : ability.Spell, DIFFICULTY_NONE);
+                if (!info || !hold || !AppliesCastStop(hold))
+                {
+                    TC_LOG_ERROR("misc", "BotRotationMgr: stop spell {} (hold {}) applies no stun, incapacitate or fear in the spell data; dropped",
+                        ability.Spell, ability.HoldSpell);
+                    continue;
+                }
+                if (ability.Area && ability.Radius <= 0.0f)
+                    ability.Radius = SpellAreaRadius(hold);
+                if (ability.Area && ability.Radius <= 0.0f)
+                {
+                    TC_LOG_ERROR("misc", "BotRotationMgr: area stop spell {} has no area radius in the spell data; dropped", ability.Spell);
+                    continue;
+                }
+                kept.push_back(ability);
+            }
+            TC_LOG_INFO("server.loading", ">> Loaded {} of {} bot stop abilities", kept.size(), listed.size());
+            return kept;
+        }();
+        return table;
+    }
+
+    /// The one-rule program that casts a stop: at the bot itself, or at its tactic target.
+    BotRotationDsl::Program const* StopProgram(uint32 spellId, bool atTarget)
+    {
+        static std::mutex mutex;
+        static std::map<std::pair<uint32, bool>, std::unique_ptr<BotRotationDsl::Program>> programs;
+        std::lock_guard<std::mutex> lock(mutex);
+        std::unique_ptr<BotRotationDsl::Program>& slot = programs[{ spellId, atTarget }];
+        if (!slot)
+        {
+            slot = std::make_unique<BotRotationDsl::Program>();
+            std::string const text = Trinity::StringFormat("when knows({0}) and ready({0}) and affordable({0}) -> cast {0} {1}",
+                spellId, atTarget ? "tactic_target" : "self");
+            std::string error;
+            if (!BotRotationDsl::Parse(text, *slot, error))
+            {
+                TC_LOG_ERROR("misc", "BotRotationMgr: stop program '{}' does not parse: {}", text, error);
+                slot = std::make_unique<BotRotationDsl::Program>();
+            }
+        }
+        return slot->Empty() ? nullptr : slot.get();
+    }
+
+    bool CastStillOpen(Unit const* caster, ObjectGuid castId)
+    {
+        if (!caster || !caster->IsAlive())
+            return false;
+        for (uint32 i = CURRENT_FIRST_NON_MELEE_SPELL; i < CURRENT_AUTOREPEAT_SPELL; ++i)
+            if (Spell const* const spell = caster->GetCurrentSpell(CurrentSpellTypes(i)))
+                if (spell->m_castId == castId && (spell->getState() == SPELL_STATE_PREPARING || spell->getState() == SPELL_STATE_CHANNELING))
+                    return true;
+        return false;
+    }
+}
+
+void BotRotationMgr::AddAffixKickNeeds(Map* map, ObjectGuid group, Player* anchor, std::vector<BotKickPlan::Need>& needs,
+    std::vector<Unit*>& casters) const
+{
+    uint32 const now = getMSTime();
+    for (AffixCast const& affix : AFFIX_CASTS)
+    {
+        std::list<Creature*> found;
+        anchor->GetCreatureListWithEntryInGrid(found, affix.Entry, AFFIX_CASTER_SEARCH_YD);
+        for (Creature* const caster : found)
+        {
+            if (!caster->IsAlive() || caster->GetMap() != map || !anchor->IsValidAttackTarget(caster))
+                continue;
+            Spell* const open = KickableCast(caster, affix.Spell, anchor);
+            if (!open || open->m_castId.IsEmpty())
+                continue;
+            if (std::any_of(needs.begin(), needs.end(), [&](BotKickPlan::Need const& other) { return other.CastId == open->m_castId; }))
+                continue;
+            BotKickPlan::Need need;
+            need.Group = group;
+            need.Caster = caster->GetGUID();
+            need.CasterEntry = caster->GetEntry();
+            need.Spell = affix.Spell;
+            need.CastId = open->m_castId;
+            need.StartMs = now;
+            need.EndMs = now + uint32(std::max<int32>(0, open->GetRemainingCastTime()));
+            need.Danger = AFFIX_CAST_DANGER;
+            needs.push_back(need);
+            if (std::find(casters.begin(), casters.end(), caster) == casters.end())
+                casters.push_back(caster);
+        }
+    }
+}
+
+bool BotRotationMgr::IsAffixCast(uint32 casterEntry, uint32 spell)
+{
+    for (AffixCast const& affix : AFFIX_CASTS)
+        if (affix.Entry == casterEntry && affix.Spell == spell)
+            return true;
+    return false;
+}
+
+void BotRotationMgr::PlanStopOrders(BotInstanceController& controller, Map* map, std::vector<BotKickPlan::Need> const& needs)
+{
+    BotKickBoard& kickBoard = controller.KickBoard();
+    BotKickPlan::Lane lane = controller.KickLane();
+    BotKickPlan::Config const config = KickPlanConfig();
+    uint32 const now = getMSTime();
+
+    // A stop past its time is dropped (its executor drops the ones it cast or can no longer cast).
+    for (auto itr = kickBoard.Stops.begin(); itr != kickBoard.Stops.end();)
+    {
+        if (BotKickPlan::After(now, itr->second.ExpireMs))
+        {
+            BotEvent("Group", "controller", "stop_dropped").By("framework").UInt("bot_guid", itr->first.GetCounter())
+                .UInt("spell", itr->second.Spell).Str("why", "expired").UInt("casts", uint32(itr->second.Casts.size()))
+                .UInt("instance_id", map->GetInstanceId()).Emit();
+            itr = kickBoard.Stops.erase(itr);
+        }
+        else
+            ++itr;
+    }
+    std::set<ObjectGuid> covered;
+    for (auto const& [bot, stop] : kickBoard.Stops)
+        covered.insert(stop.Casts.begin(), stop.Casts.end());
+
+    std::vector<StopAbility> const& table = StopTable();
+    for (ObjectGuid const& groupGuid : controller.RunGroups())
+    {
+        Group* const group = sGroupMgr->GetGroupByGUID(groupGuid);
+        if (!group)
+            continue;
+
+        struct Open { BotKickPlan::Need const* Need; Unit* Caster; bool Affix; };
+        std::vector<Open> open;
+        for (BotKickPlan::Need const& need : needs)
+        {
+            if (need.Group != groupGuid || need.CastId.IsEmpty() || need.Danger > STOP_MAX_DANGER || covered.count(need.CastId))
+                continue;
+            if (BotKickPlan::Diff(need.EndMs, now) < int64(config.MinRemainingMs) + 250)
+                continue;
+            BotKickPlan::Order const* const latest = lane.LatestForCast(need.CastId);
+            if (latest && (BotKickPlan::IsOpen(latest->State) || latest->State == BotKickPlan::OrderState::Landed))
+                continue;
+            Unit* const caster = MapUnit(map, need.Caster);
+            if (!caster || !caster->IsAlive() || caster->HasUnitState(UNIT_STATE_CONTROLLED))
+                continue;
+            open.push_back({ &need, caster, IsAffixCast(need.CasterEntry, need.Spell) });
+        }
+        if (open.empty())
+            continue;
+
+        std::vector<Player*> members;
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player* const member = reference.GetSource())
+                if (member->IsInWorld() && member->GetMap() == map && sBotMgr->IsBotLoggedIn(member->GetGUID()) && member->IsAlive()
+                    && member->IsInCombat() && !member->HasUnitState(UNIT_STATE_CONTROLLED) && !kickBoard.Stops.count(member->GetGUID()))
+                    members.push_back(member);
+
+        for (uint32 pass = 0; pass < STOP_ORDERS_PER_PASS && !open.empty(); ++pass)
+        {
+            struct Pick
+            {
+                Player* Bot = nullptr;
+                StopAbility const* Ability = nullptr;
+                Position Spot;
+                float WalkYd = 0.0f;
+                Unit* Target = nullptr;
+                std::vector<std::size_t> Covers;
+                bool Healer = false;
+            };
+            Pick best;
+            auto const better = [&best](Pick const& pick)
+            {
+                if (pick.Covers.size() != best.Covers.size())
+                    return pick.Covers.size() > best.Covers.size();
+                if (pick.Healer != best.Healer)
+                    return !pick.Healer;
+                return pick.WalkYd < best.WalkYd;
+            };
+
+            for (Player* const member : members)
+            {
+                bool const healer = IsPartyHealer(member);
+                float const speed = std::max(1.0f, member->GetSpeed(MOVE_RUN));
+                for (StopAbility const& ability : table)
+                {
+                    if (ability.Class != member->GetClass() || !member->HasSpell(ability.Spell))
+                        continue;
+                    SpellInfo const* const info = sSpellMgr->GetSpellInfo(ability.Spell, DIFFICULTY_NONE);
+                    SpellInfo const* const hold = sSpellMgr->GetSpellInfo(ability.HoldSpell ? ability.HoldSpell : ability.Spell, DIFFICULTY_NONE);
+                    if (!info || !hold || !member->GetSpellHistory()->IsReady(info))
+                        continue;
+                    uint32 const castMs = uint32(std::max<int32>(0, info->CalcCastTime())) + ability.DelayMs;
+
+                    if (ability.Area)
+                    {
+                        std::vector<Position> spots = { member->GetPosition() };
+                        Position centroid;
+                        uint32 affixCount = 0;
+                        for (Open const& o : open)
+                            if (o.Affix)
+                            {
+                                spots.push_back(o.Caster->GetPosition());
+                                centroid.Relocate(centroid.GetPositionX() + o.Caster->GetPositionX(), centroid.GetPositionY() + o.Caster->GetPositionY(),
+                                    centroid.GetPositionZ() + o.Caster->GetPositionZ());
+                                ++affixCount;
+                            }
+                        if (affixCount > 1)
+                            spots.emplace_back(centroid.GetPositionX() / affixCount, centroid.GetPositionY() / affixCount, centroid.GetPositionZ() / affixCount);
+                        for (std::size_t s = 0; s < spots.size(); ++s)
+                        {
+                            Position const& spot = spots[s];
+                            float const walkYd = s == 0 ? 0.0f : member->GetExactDist2d(spot);
+                            if (walkYd > STOP_WALK_MAX_YD)
+                                continue;
+                            uint32 const walkMs = uint32(walkYd / speed * 1000.0f);
+                            Pick pick;
+                            pick.Bot = member;
+                            pick.Ability = &ability;
+                            pick.Spot = spot;
+                            pick.WalkYd = walkYd;
+                            pick.Healer = healer;
+                            for (std::size_t i = 0; i < open.size(); ++i)
+                            {
+                                Open const& o = open[i];
+                                if (walkYd > 0.0f && !o.Affix)
+                                    continue;
+                                if (o.Caster->GetExactDist(spot) > ability.Radius + o.Caster->GetCombatReach() - STOP_RADIUS_MARGIN_YD)
+                                    continue;
+                                if (o.Caster->IsImmunedToSpell(hold, MAX_EFFECT_MASK, member))
+                                    continue;
+                                if (BotKickPlan::Diff(o.Need->EndMs, now) < int64(walkMs + castMs + config.MinRemainingMs))
+                                    continue;
+                                if (s == 0 && !member->IsWithinLOSInMap(o.Caster))
+                                    continue;
+                                pick.Covers.push_back(i);
+                            }
+                            // An area stop is kept for two casts or more; one cast is a kick's or a single-target stop's.
+                            if (pick.Covers.size() < 2)
+                                continue;
+                            if (ability.NeedsTarget)
+                                pick.Target = open[pick.Covers.front()].Caster;
+                            if (!best.Bot || better(pick))
+                                best = pick;
+                        }
+                    }
+                    else
+                    {
+                        float const range = info->GetMaxRange(false, member);
+                        for (std::size_t i = 0; i < open.size(); ++i)
+                        {
+                            Open const& o = open[i];
+                            if (member->GetDistance(o.Caster) > range || !member->IsWithinLOSInMap(o.Caster) || !member->IsValidAttackTarget(o.Caster))
+                                continue;
+                            if (o.Caster->IsImmunedToSpell(hold, MAX_EFFECT_MASK, member))
+                                continue;
+                            if (BotKickPlan::Diff(o.Need->EndMs, now) < int64(castMs + config.MinRemainingMs))
+                                continue;
+                            Pick pick;
+                            pick.Bot = member;
+                            pick.Ability = &ability;
+                            pick.Spot = member->GetPosition();
+                            pick.Target = o.Caster;
+                            pick.Healer = healer;
+                            pick.Covers.push_back(i);
+                            if (!best.Bot || better(pick))
+                                best = pick;
+                            break;
+                        }
+                    }
+                }
+            }
+            if (!best.Bot)
+                break;
+
+            BotKickBoard::StopOrder stop;
+            stop.Spell = best.Ability->Spell;
+            stop.Party = groupGuid;
+            stop.Target = best.Target ? best.Target->GetGUID() : ObjectGuid::Empty;
+            stop.SpotX = best.Spot.GetPositionX();
+            stop.SpotY = best.Spot.GetPositionY();
+            stop.SpotZ = best.Spot.GetPositionZ();
+            stop.Area = best.Ability->Area;
+            stop.Walk = best.WalkYd > 0.0f;
+            stop.IssuedMs = now;
+            uint32 lastEnd = now;
+            std::string casts;
+            uint32 affix = 0;
+            for (std::size_t i : best.Covers)
+            {
+                Open const& o = open[i];
+                stop.Casts.push_back(o.Need->CastId);
+                stop.Casters.push_back(o.Need->Caster);
+                covered.insert(o.Need->CastId);
+                if (BotKickPlan::Diff(o.Need->EndMs, lastEnd) > 0)
+                    lastEnd = o.Need->EndMs;
+                casts += (casts.empty() ? "" : ",") + Trinity::StringFormat("{}:{}", o.Need->CasterEntry, o.Need->Spell);
+                affix += o.Affix ? 1 : 0;
+            }
+            stop.ExpireMs = lastEnd;
+            kickBoard.Stops[best.Bot->GetGUID()] = stop;
+            BotEvent("Group", "controller", "stop_order").By("framework").Str("bot", best.Bot->GetName()).UInt("spell", stop.Spell)
+                .Bool("area", stop.Area).UInt("covers", uint32(best.Covers.size())).UInt("affix_casts", affix).Real("walk_yd", best.WalkYd)
+                .Str("casts", casts).UInt("end_in_ms", uint32(std::max<int64>(0, BotKickPlan::Diff(lastEnd, now))))
+                .UInt("instance_id", map->GetInstanceId()).Emit();
+
+            members.erase(std::remove(members.begin(), members.end(), best.Bot), members.end());
+            std::vector<Open> rest;
+            for (std::size_t i = 0; i < open.size(); ++i)
+                if (std::find(best.Covers.begin(), best.Covers.end(), i) == best.Covers.end())
+                    rest.push_back(open[i]);
+            open = std::move(rest);
+        }
+    }
+}
+
+bool BotRotationMgr::ExecuteStopOrder(Player* bot, uint32 nowMs)
+{
+    BotKickBoard::StopOrder stop;
+    {
+        BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(bot);
+        if (!kickBoard.Controlled())
+            return false;
+        auto const itr = kickBoard->Stops.find(bot->GetGUID());
+        if (itr == kickBoard->Stops.end())
+            return false;
+        stop = itr->second;
+    }
+    BotAI* const ai = dynamic_cast<BotAI*>(bot->GetAI());
+    auto const drop = [&](char const* why, bool cast)
+    {
+        {
+            BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(bot);
+            kickBoard->Stops.erase(bot->GetGUID());
+        }
+        if (ai && stop.Walk)
+            ai->ReleaseMove(MoveOwner::Kick, why);
+        BotEvent("Combat", "rotation", cast ? "stop_cast" : "stop_dropped").Bot(bot).UInt("spell", stop.Spell).Str("why", why)
+            .UInt("casts", uint32(stop.Casts.size())).Bool("area", stop.Area).UInt("after_ms", nowMs - stop.IssuedMs).Emit();
+    };
+
+    // The casts it was ordered for: every one still open on its caster, else nothing is left to stop.
+    uint32 openCasts = 0;
+    Unit* target = stop.Target.IsEmpty() ? nullptr : ObjectAccessor::GetUnit(*bot, stop.Target);
+    for (std::size_t i = 0; i < stop.Casts.size() && i < stop.Casters.size(); ++i)
+    {
+        Unit* const unit = ObjectAccessor::GetUnit(*bot, stop.Casters[i]);
+        if (!CastStillOpen(unit, stop.Casts[i]))
+            continue;
+        ++openCasts;
+        // An area stop cast at a unit takes a caster whose cast is still open.
+        if (stop.Area && target && !std::any_of(stop.Casts.begin(), stop.Casts.end(),
+            [target](ObjectGuid const& castId) { return CastStillOpen(target, castId); }))
+            target = unit;
+    }
+    if (!openCasts)
+    {
+        drop("casts_ended", false);
+        return false;
+    }
+    if (!bot->IsAlive() || bot->HasUnitState(UNIT_STATE_CONTROLLED))
+    {
+        drop("cannot_act", false);
+        return false;
+    }
+    SpellInfo const* const info = sSpellMgr->GetSpellInfo(stop.Spell, DIFFICULTY_NONE);
+    if (!info || !bot->GetSpellHistory()->IsReady(info))
+    {
+        drop("cooldown", false);
+        return false;
+    }
+
+    Position const spot(stop.SpotX, stop.SpotY, stop.SpotZ);
+    if (stop.Area && stop.Walk && bot->GetExactDist2d(spot) > STOP_SPOT_REACHED_YD)
+    {
+        if (!BotAI::MayMoveBot(bot, MoveOwner::Kick, "stop_walk"))
+            return true;
+        if (ai)
+            ai->ClaimMove(MoveOwner::Kick, "stop_walk", nowMs + 600);
+        bool move = false;
+        {
+            BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(bot);
+            auto const itr = kickBoard->Stops.find(bot->GetGUID());
+            if (itr != kickBoard->Stops.end() && (!itr->second.LastMoveMs || getMSTimeDiff(itr->second.LastMoveMs, nowMs) >= 300))
+            {
+                itr->second.LastMoveMs = nowMs ? nowMs : 1;
+                move = true;
+            }
+        }
+        if (move)
+        {
+            if (stop.LastMoveMs == 0)
+                BotEvent("Combat", "rotation", "stop_walk").Bot(bot).UInt("spell", stop.Spell).Real("distance", bot->GetExactDist2d(spot)).Emit();
+            bot->GetMotionMaster()->MovePoint(0, spot.GetPositionX(), spot.GetPositionY(), spot.GetPositionZ());
+        }
+        return true;
+    }
+
+    bool const atTarget = target != nullptr && (!stop.Area || std::any_of(StopTable().begin(), StopTable().end(),
+        [&](StopAbility const& a) { return a.Spell == stop.Spell && a.NeedsTarget; }));
+    if (atTarget && !target)
+    {
+        drop("no_target", false);
+        return false;
+    }
+    BotRotationDsl::Program const* const program = StopProgram(stop.Spell, atTarget);
+    if (!program)
+    {
+        drop("no_program", false);
+        return false;
+    }
+    if (bot->GetCurrentSpell(CURRENT_GENERIC_SPELL))
+        bot->InterruptSpell(CURRENT_GENERIC_SPELL, false);
+    if (bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL))
+        bot->InterruptSpell(CURRENT_CHANNELED_SPELL, true);
+    if (atTarget)
+        BotEncounter::SetTacticTarget(bot, target);
+    bool const fired = RunDslRotation(bot, *program, false);
+    if (atTarget)
+        BotEncounter::SetTacticTarget(bot, nullptr);
+    if (fired)
+    {
+        drop("cast", true);
+        return true;
+    }
+    return true;
 }

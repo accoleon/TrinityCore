@@ -922,6 +922,16 @@ public:
     /// The executor: \a bot acknowledges its open orders (Accepted or Refused{reason}, the checks it would make to
     /// carry them out), walks in to an accepted step-in order's caster and back.
     void ExecuteKickOrders(Player* bot, uint32 nowMs);
+    /// The keystone affix casts the party stops (`AFFIX_CASTS`: caster entry and spell) that \a anchor's map holds open near
+    /// it, as kick needs of \a group; their casters are added to \a casters (the kick reach is read for them).
+    void AddAffixKickNeeds(Map* map, ObjectGuid group, Player* anchor, std::vector<BotKickPlan::Need>& needs, std::vector<Unit*>& casters) const;
+    static bool IsAffixCast(uint32 casterEntry, uint32 spell);
+    /// The controller's tick after the kick plan: the open casts of \a needs no kick order covers are given to a member's
+    /// stun, incapacitate or fear (`BotKickBoard::StopOrder`): a single-target stop for one cast, an area stop for two or
+    /// more (walking to the spot for affix casts). Requires the controller's lock.
+    void PlanStopOrders(BotInstanceController& controller, Map* map, std::vector<BotKickPlan::Need> const& needs);
+    /// The executor of \a bot's stop order: walks to its spot, casts it, or drops it. True while it holds the bot.
+    bool ExecuteStopOrder(Player* bot, uint32 nowMs);
     /// The cast site: \a bot's kick at \a caster's cast \a castId was accepted by the core (SPELL_CAST_OK).
     void FireKickOrder(Player* bot, Unit* caster, ObjectGuid castId, uint32 spellId, uint32 kickSpellId);
     // ---- Tactic orders (an instance with a controller; the orders are the tactic records of `BotInstanceController::OrderBoard()`) ----------
