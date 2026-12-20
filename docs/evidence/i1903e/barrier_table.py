@@ -10,16 +10,29 @@ import sys
 from collections import defaultdict
 
 line_re = re.compile(r"\[(\d+)\] i(\d+) (.*)")
-inst = defaultdict(lambda: {"ons": [], "slams": [], "names": set(), "dead": {}, "end": None, "pull": None})
+pulls = defaultdict(list)     # instance -> one record per pull (a 'Mythic cycle (difficulty 23)' line opens it)
+
+
+def new_pull():
+    return {"ons": [], "slams": [], "names": set(), "end": None, "pull": None}
+
+
+inst = {}
 for raw in sys.stdin:
     m = line_re.search(raw)
     if not m:
         continue
     ms, i, text = int(m.group(1)), m.group(2), m.group(3)
-    d = inst[i]
     if "Mythic cycle (difficulty 23)" in text:
+        d = new_pull()
         d["pull"] = ms
-    elif "Overwhelming Onslaught 1297792 on Zul'jarra result 0" in text:
+        pulls[i].append(d)
+        inst[i] = d
+        continue
+    if i not in inst:
+        continue
+    d = inst[i]
+    if "Overwhelming Onslaught 1297792 on Zul'jarra result 0" in text:
         d["ons"].append({"ms": ms, "ticks": []})
     elif "Defensive Stance" in text and "behind the barrier:" in text and d["ons"]:
         names = text.split("behind the barrier: ", 1)[1].strip()
@@ -31,15 +44,12 @@ for raw in sys.stdin:
         d["slams"].append((ms, int(hm.group(1)), (hm.group(2) or "").strip()))
     elif "Forceful Slam unsoaked" in text and d["slams"]:
         d["slams"][-1] = d["slams"][-1] + ("unsoaked",)
-    elif re.search(r"Nalorakk: (evades|defeated|dies|killed)", text):
+    elif re.search(r"Nalorakk: evades", text):
         d["end"] = (ms, text)
-    for nm in re.findall(r"(\w+) \(\d+\) dies|player (\w+) died", text):
-        pass
 
-for i in sorted(inst, key=int):
-    d = inst[i]
+for i, d in sorted(((i, d) for i in pulls for d in pulls[i]), key=lambda x: (int(x[0]), x[1]["pull"])):
     party = sorted(d["names"])
-    print(f"instance i{i}: party seen behind the barrier: {', '.join(party) or '-'}")
+    print(f"instance i{i} pull at {d['pull']} ms: party seen behind the barrier: {', '.join(party) or '-'}")
     if d["pull"] is not None and d["end"]:
         print(f"  end {(d['end'][0] - d['pull']) / 1000:.1f} s after the pull: {d['end'][1]}")
     for k, o in enumerate(d["ons"], 1):

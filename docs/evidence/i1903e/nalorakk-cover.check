@@ -1,0 +1,8 @@
+# item 1903 (i1903e): Nalorakk Mythic cover and Forceful Slam soak, round 2 boot (copies d, e, f), run with: observe i1903e check --since-boot <file>
+# The per-Onslaught rule (every living member behind the barrier for >= 2 of its 3 hits) is barrier_table.py's table (round2-barrier-table.txt).
+log "Nalorakk: Mythic cycle \(difficulty 23\)" >= 3
+log "Overwhelming Onslaught 1297792 on Zul'jarra result 0" >= 6
+log "Defensive Stance up: behind the barrier: none" == 0
+log "Forceful Slam 1297797 at \(.*\) hits 0" == 0
+log "Forceful Slam unsoaked" == 0
+log Bots.log "Bot cover: \w+ takes slot" >= 15
