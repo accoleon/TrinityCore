@@ -1,0 +1,54 @@
+reference Rq8vjW6TXLaMwYPA#1: encounter 3208 Sentinel of Winter, dungeon-mythic-plus, 5 players, kill 221.3 s, keystone 24, window 928995-1150279 ms of the run; phases at []; raid damage taken 440 k/s; deaths 0
+  raid damage done 1.72 M/s by target:
+    244100 Sentinel of Winter: 177.8 M
+    241874 Frostfang: 69.4 M
+    241872 Frigid Mauler: 59.7 M
+    241911 Terra Rumbler: 38.7 M
+    244759 Fractured Shivercore: 35.3 M
+    cast 1234314 : n 6 [41.0, 57.4, 102.3, 107.3, 167.6, 173.5]
+    cast 1235548 : n 4 [6.6, 68.9, 132.0, 195.2]
+    cast 1235623 : n 4 [14.6, 76.9, 140.1, 203.3]
+    cast 1235656 : n 3 [52.4, 115.6, 178.8]
+    cast 1235783 : n 4 [26.0, 89.1, 152.2, 215.4]
+    cast 1236289 Blizzard's Wrath: n 6 [20.7, 81.1, 144.0, 144.5, 206.2, 209.3]
+    cast 1296518 : n 5 [6.8, 25.4, 43.6, 61.8, 87.3]
+    cast 1297749 : n 2 [60.1, 60.3]
+    cast 1309919 : n 1 [42.2]
+  damage done per player (5):
+    Druid-Feral                   503.8 k/s
+    Warrior-Arms                  475.5 k/s
+    Rogue-Outlaw                  464.7 k/s
+    Monk-Brewmaster               219.3 k/s
+    Shaman-Restoration             57.9 k/s
+
+per role over 5 players, 221.3 s (summed k/s)
+  tank     1 players  damage    219.3  healing    189.0  taken    224.5
+  healer   1 players  damage     57.9  healing    186.1  taken     43.2
+  dps      3 players  damage   1444.1  healing     81.1  taken    172.7
+per spec (median k/s per player), median item level 338.0
+  Monk-Brewmaster           1  damage    219.3  healing    189.0  taken    224.5
+  Shaman-Restoration        1  damage     57.9  healing    186.1  taken     43.2
+  Druid-Feral               1  damage    503.8  healing     32.0  taken     58.9
+  Rogue-Outlaw              1  damage    464.7  healing     21.1  taken     45.9
+  Warrior-Arms              1  damage    475.5  healing     27.9  taken     67.9
+
+damage taken per second by ability (the kill)
+   1235658 Frozen Tempest                      100.6 k/s
+    124255 Stagger                              98.5 k/s
+   1296519 Rumbling Ward                        89.1 k/s
+         1 Melee                                80.0 k/s
+   1235549 Glacial Torment                      46.5 k/s
+   1236289 Blizzard's Wrath                     10.6 k/s
+   1265400 Frostbite                             7.0 k/s
+   1263590 Rimeshatter                           5.8 k/s
+   1235795 Shattering Frostspike                 2.2 k/s
+
+interrupts (per enemy spell: cast bars begun, completed, interrupted; kicks fired at the bars)
+   1235829 Winter's Shroud                    begun  18  completed   0  interrupted  12  fraction  0.67  kicks  13  per interrupted  1.00  not landed  0.15
+   1309919 Frigid Roar                        begun   8  completed   1  interrupted   6  fraction  0.75  kicks   7  per interrupted  1.17  not landed  0.71
+   1235548 Glacial Torment                    begun   4  completed   4  interrupted   0  fraction  0.00  kicks   0  per interrupted     -  not landed     -
+   1235623 Raging Squall                      begun   4  completed   4  interrupted   0  fraction  0.00  kicks   0  per interrupted     -  not landed     -
+   1235783 Shattering Frostspike              begun   4  completed   4  interrupted   0  fraction  0.00  kicks   0  per interrupted     -  not landed     -
+   1235656 Frozen Tempest                     begun   3  completed   3  interrupted   0  fraction  0.00  kicks   0  per interrupted     -  not landed     -
+  interrupts per kicker spec: Rogue-Outlaw 8, Warrior-Arms 7, Druid-Feral 5, Shaman-Restoration 1, Monk-Brewmaster 1
+  kick casts 22, landed 13, not landed fraction 0.41

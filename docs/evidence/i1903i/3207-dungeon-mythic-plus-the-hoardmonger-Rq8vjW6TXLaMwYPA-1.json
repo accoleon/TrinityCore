@@ -1,0 +1,1774 @@
+{
+ "schema": 4,
+ "encounter_id": 3207,
+ "encounter_name": "The Hoardmonger",
+ "difficulty": "dungeon-mythic-plus",
+ "wcl_difficulty": 10,
+ "game_difficulty": 8,
+ "size": 5,
+ "report": "Rq8vjW6TXLaMwYPA",
+ "fight": 1,
+ "duration_s": 236.402,
+ "phases": [],
+ "deaths": 0,
+ "damage_taken": {
+  "amount": 141452564,
+  "per_s": 598356.0375969746,
+  "by_spell": {
+   "1235125": {
+    "name": "Hearty Bellow",
+    "amount": 42365457,
+    "absorbed": 1982535,
+    "per_s": 179209.3848613802,
+    "hits": 220,
+    "misses": 0,
+    "players_hit": 5,
+    "players_hit_capped": true,
+    "source": "The Hoardmonger"
+   },
+   "124255": {
+    "name": "Stagger",
+    "amount": 26363401,
+    "absorbed": 4253146,
+    "per_s": 111519.36531839833,
+    "hits": 470,
+    "misses": 0,
+    "players_hit": 1,
+    "players_hit_capped": false,
+    "source": "Monk-Brewmaster"
+   },
+   "1": {
+    "name": "Melee",
+    "amount": 20763935,
+    "absorbed": 3694781,
+    "per_s": 87833.161309972,
+    "hits": 109,
+    "misses": 169,
+    "players_hit": 1,
+    "players_hit_capped": false,
+    "source": "The Hoardmonger, Thornclaw Gatherer, Territorial Matriarch, Earthwhisper Tender"
+   },
+   "1234681": {
+    "name": "Ravenous Bellow",
+    "amount": 19361747,
+    "absorbed": 1773571,
+    "per_s": 81901.79017097995,
+    "hits": 110,
+    "misses": 0,
+    "players_hit": 5,
+    "players_hit_capped": true,
+    "source": "The Hoardmonger"
+   },
+   "1234734": {
+    "name": "Spoiled Supplies",
+    "amount": 18495870,
+    "absorbed": 2490935,
+    "per_s": 78239.05889121073,
+    "hits": 40,
+    "misses": 0,
+    "players_hit": 5,
+    "players_hit_capped": true,
+    "source": "The Hoardmonger"
+   },
+   "1234846": {
+    "name": "Toxic Spores",
+    "amount": 7139920,
+    "absorbed": 1634580,
+    "per_s": 30202.451755907314,
+    "hits": 51,
+    "misses": 0,
+    "players_hit": 3,
+    "players_hit_capped": false,
+    "source": "The Hoardmonger"
+   },
+   "1297699": {
+    "name": "Rotten Supplies",
+    "amount": 4283970,
+    "absorbed": 669164,
+    "per_s": 18121.54719503219,
+    "hits": 17,
+    "misses": 0,
+    "players_hit": 4,
+    "players_hit_capped": false,
+    "source": "Thornclaw Gatherer"
+   },
+   "1235405": {
+    "name": "Bonespiked",
+    "amount": 2315154,
+    "absorbed": 270087,
+    "per_s": 9793.29278094094,
+    "hits": 28,
+    "misses": 0,
+    "players_hit": 4,
+    "players_hit_capped": false,
+    "source": "The Hoardmonger"
+   },
+   "1241214": {
+    "name": "Earth Bolt",
+    "amount": 363110,
+    "absorbed": 211492,
+    "per_s": 1535.9853131530192,
+    "hits": 1,
+    "misses": 0,
+    "players_hit": 1,
+    "players_hit_capped": false,
+    "source": "Earthwhisper Tender"
+   }
+  }
+ },
+ "damage_done": {
+  "amount": 366596336,
+  "per_s": 1550732.8025989628,
+  "targets": [
+   {
+    "entry": 241812,
+    "name": "The Hoardmonger",
+    "type": "Boss",
+    "amount": 197952651,
+    "per_s": 837356.0756677185
+   },
+   {
+    "entry": 241813,
+    "name": "Thornclaw Gatherer",
+    "type": "NPC",
+    "amount": 95471819,
+    "per_s": 403853.685671018
+   },
+   {
+    "entry": 241814,
+    "name": "Earthwhisper Tender",
+    "type": "NPC",
+    "amount": 39421582,
+    "per_s": 166756.55028299254
+   },
+   {
+    "entry": 241808,
+    "name": "Territorial Matriarch",
+    "type": "NPC",
+    "amount": 27504468,
+    "per_s": 116346.17304422129
+   },
+   {
+    "entry": 241809,
+    "name": "Curious Yearling",
+    "type": "NPC",
+    "amount": 6245816,
+    "per_s": 26420.31793301241
+   }
+  ],
+  "players": [
+   {
+    "spec": "Druid-Feral",
+    "type": "Druid",
+    "amount": 106047815,
+    "per_s": 448591.02291858784
+   },
+   {
+    "spec": "Warrior-Arms",
+    "type": "Warrior",
+    "amount": 104682127,
+    "per_s": 442814.0497965331
+   },
+   {
+    "spec": "Rogue-Outlaw",
+    "type": "Rogue",
+    "amount": 98573413,
+    "per_s": 416973.6846557982
+   },
+   {
+    "spec": "Monk-Brewmaster",
+    "type": "Monk",
+    "amount": 45790414,
+    "per_s": 193697.2360639927
+   },
+   {
+    "spec": "Shaman-Restoration",
+    "type": "Shaman",
+    "amount": 11502567,
+    "per_s": 48656.80916405107
+   }
+  ]
+ },
+ "table_duration_s": 236.402,
+ "median_item_level": 338,
+ "players": [
+  {
+   "name": "Druid-Feral 1",
+   "actor_id": 2,
+   "spec": "Druid-Feral",
+   "role": "dps",
+   "item_level": 335,
+   "active_s": 236.149,
+   "stats": {
+    "primary": "Agility",
+    "primary_value": 2676,
+    "crit": 788,
+    "haste": 917,
+    "mastery": 1481,
+    "versatility": 164,
+    "stamina": 45516
+   },
+   "cast_counts": {
+    "1079": {
+     "name": "Rip",
+     "n": 8
+    },
+    "1822": {
+     "name": "Rake",
+     "n": 19
+    },
+    "2782": {
+     "name": "Remove Corruption",
+     "n": 6
+    },
+    "5217": {
+     "name": "Tiger's Fury",
+     "n": 8
+    },
+    "5221": {
+     "name": "Shred",
+     "n": 76
+    },
+    "5487": {
+     "name": "Bear Form",
+     "n": 5
+    },
+    "8936": {
+     "name": "Regrowth",
+     "n": 1
+    },
+    "22568": {
+     "name": "Ferocious Bite",
+     "n": 42
+    },
+    "22812": {
+     "name": "Barkskin",
+     "n": 3
+    },
+    "22842": {
+     "name": "Frenzied Regeneration",
+     "n": 4
+    },
+    "58984": {
+     "name": "Shadowmeld",
+     "n": 2
+    },
+    "61336": {
+     "name": "Survival Instincts",
+     "n": 1
+    },
+    "93985": {
+     "name": "Skull Bash",
+     "n": 7
+    },
+    "102543": {
+     "name": "Incarnation: Avatar of Ashamane",
+     "n": 3
+    },
+    "102547": {
+     "name": "Prowl",
+     "n": 3
+    },
+    "106785": {
+     "name": "Swipe",
+     "n": 11
+    },
+    "106839": {
+     "name": "Skull Bash",
+     "n": 7
+    },
+    "252216": {
+     "name": "Tiger Dash",
+     "n": 2
+    },
+    "285381": {
+     "name": "Primal Wrath",
+     "n": 9
+    },
+    "441591": {
+     "name": "Ravage",
+     "n": 29
+    },
+    "1236994": {
+     "name": "Potion of Recklessness",
+     "n": 1
+    },
+    "1243807": {
+     "name": "Frantic Frenzy",
+     "n": 5
+    },
+    "1297761": {
+     "name": "Voracious Heart of Ula'tek",
+     "n": 3
+    }
+   },
+   "abilities": {
+    "damage": {
+     "1079": {
+      "name": "Rip",
+      "amount": 24901479,
+      "casts": 8,
+      "per_cast": 3112684.875
+     },
+     "22568": {
+      "name": "Ferocious Bite",
+      "amount": 20807415,
+      "casts": 42,
+      "per_cast": 495414.64285714284
+     },
+     "441591": {
+      "name": "Ravage",
+      "amount": 16371440,
+      "casts": 29,
+      "per_cast": 564532.4137931034
+     },
+     "1263660": {
+      "name": "Unseen Predator",
+      "amount": 10486265,
+      "casts": 0,
+      "per_cast": null
+     },
+     "1822": {
+      "name": "Rake",
+      "amount": 8325138,
+      "casts": 19,
+      "per_cast": 438165.15789473685
+     }
+    },
+    "healing": {
+     "22842": {
+      "name": "Frenzied Regeneration",
+      "amount": 3254609,
+      "casts": 4,
+      "per_cast": 813652.25
+     },
+     "48438": {
+      "name": "Wild Growth",
+      "amount": 2895585,
+      "casts": 0,
+      "per_cast": null
+     },
+     "143924": {
+      "name": "Leech",
+      "amount": 2327725,
+      "casts": 0,
+      "per_cast": null
+     },
+     "474683": {
+      "name": "Aessina's Renewal",
+      "amount": 826160,
+      "casts": 0,
+      "per_cast": null
+     },
+     "385787": {
+      "name": "Matted Fur",
+      "amount": 756132,
+      "casts": 0,
+      "per_cast": null
+     }
+    }
+   },
+   "buffs_received": {},
+   "damage_done": {
+    "amount": 106047815,
+    "per_s": 448591.02291858784
+   },
+   "healing_done": {
+    "amount": 10341141,
+    "per_s": 43743.88118543837
+   },
+   "damage_taken": {
+    "amount": 20602758,
+    "per_s": 87151.36927775569
+   },
+   "cooldown_casts": {
+    "22812": {
+     "name": "Barkskin",
+     "n": 3,
+     "cooldown_s": 60.0
+    },
+    "58984": {
+     "name": "Shadowmeld",
+     "n": 2,
+     "cooldown_s": 120.0
+    },
+    "61336": {
+     "name": "Survival Instincts",
+     "n": 1,
+     "cooldown_s": 180.0
+    },
+    "102543": {
+     "name": "Incarnation: Avatar of Ashamane",
+     "n": 3,
+     "cooldown_s": 180.0
+    },
+    "1236994": {
+     "name": "Potion of Recklessness",
+     "n": 1,
+     "cooldown_s": 300.0
+    },
+    "1297761": {
+     "name": "Voracious Heart of Ula'tek",
+     "n": 3,
+     "cooldown_s": 90.0
+    }
+   }
+  },
+  {
+   "name": "Warrior-Arms 1",
+   "actor_id": 4,
+   "spec": "Warrior-Arms",
+   "role": "dps",
+   "item_level": 339,
+   "active_s": 236.144,
+   "stats": {
+    "primary": "Strength",
+    "primary_value": 3238,
+    "crit": 1115,
+    "haste": 1167,
+    "mastery": 830,
+    "versatility": 543,
+    "stamina": 49976
+   },
+   "cast_counts": {
+    "100": {
+     "name": "Charge",
+     "n": 7
+    },
+    "845": {
+     "name": "Cleave",
+     "n": 22
+    },
+    "1464": {
+     "name": "Slam",
+     "n": 5
+    },
+    "6552": {
+     "name": "Pummel",
+     "n": 6
+    },
+    "7384": {
+     "name": "Overpower",
+     "n": 32
+    },
+    "12294": {
+     "name": "Mortal Strike",
+     "n": 76
+    },
+    "23920": {
+     "name": "Spell Reflection",
+     "n": 6
+    },
+    "97462": {
+     "name": "Rallying Cry",
+     "n": 1
+    },
+    "107574": {
+     "name": "Avatar",
+     "n": 4
+    },
+    "118038": {
+     "name": "Die by the Sword",
+     "n": 2
+    },
+    "126664": {
+     "name": "Charge",
+     "n": 8
+    },
+    "167105": {
+     "name": "Colossus Smash",
+     "n": 8
+    },
+    "260708": {
+     "name": "Sweeping Strikes",
+     "n": 3
+    },
+    "281000": {
+     "name": "Execute",
+     "n": 56
+    },
+    "386164": {
+     "name": "Battle Stance",
+     "n": 4
+    },
+    "386208": {
+     "name": "Defensive Stance",
+     "n": 4
+    },
+    "446035": {
+     "name": "Bladestorm",
+     "n": 9
+    },
+    "1269383": {
+     "name": "Heroic Strike",
+     "n": 20
+    },
+    "1295132": {
+     "name": "Liquid Luster",
+     "n": 1
+    },
+    "1295247": {
+     "name": "Concentrated Silvermoon Health Potion",
+     "n": 1
+    }
+   },
+   "abilities": {
+    "damage": {
+     "227847": {
+      "name": "Bladestorm",
+      "amount": 13811247,
+      "casts": 9,
+      "per_cast": 1534583.0
+     },
+     "446005": {
+      "name": "Reap the Storm",
+      "amount": 11849109,
+      "casts": 0,
+      "per_cast": null
+     },
+     "12294": {
+      "name": "Mortal Strike",
+      "amount": 11676945,
+      "casts": 76,
+      "per_cast": 153644.01315789475
+     },
+     "5308": {
+      "name": "Execute",
+      "amount": 10754525,
+      "casts": 56,
+      "per_cast": 192045.0892857143
+     },
+     "7384": {
+      "name": "Overpower",
+      "amount": 10022334,
+      "casts": 32,
+      "per_cast": 313197.9375
+     }
+    },
+    "healing": {
+     "383104": {
+      "name": "Fueled by Violence",
+      "amount": 3046408,
+      "casts": 0,
+      "per_cast": null
+     },
+     "143924": {
+      "name": "Leech",
+      "amount": 1870346,
+      "casts": 0,
+      "per_cast": null
+     },
+     "445630": {
+      "name": "Death Drive",
+      "amount": 535280,
+      "casts": 0,
+      "per_cast": null
+     },
+     "386208": {
+      "name": "Defensive Stance",
+      "amount": 500507,
+      "casts": 4,
+      "per_cast": 125126.75
+     },
+     "1295247": {
+      "name": "Concentrated Silvermoon Health Potion",
+      "amount": 403619,
+      "casts": 1,
+      "per_cast": 403619.0
+     }
+    }
+   },
+   "buffs_received": {},
+   "damage_done": {
+    "amount": 104682127,
+    "per_s": 442814.0497965331
+   },
+   "healing_done": {
+    "amount": 7202433,
+    "per_s": 30466.88691297028
+   },
+   "damage_taken": {
+    "amount": 18177889,
+    "per_s": 76893.97297823199
+   },
+   "cooldown_casts": {
+    "97462": {
+     "name": "Rallying Cry",
+     "n": 1,
+     "cooldown_s": 180.0
+    },
+    "107574": {
+     "name": "Avatar",
+     "n": 4,
+     "cooldown_s": 90.0
+    },
+    "118038": {
+     "name": "Die by the Sword",
+     "n": 2,
+     "cooldown_s": 120.0
+    },
+    "446035": {
+     "name": "Bladestorm",
+     "n": 9,
+     "cooldown_s": 90.0
+    },
+    "1295132": {
+     "name": "Liquid Luster",
+     "n": 1,
+     "cooldown_s": 300.0
+    },
+    "1295247": {
+     "name": "Concentrated Silvermoon Health Potion",
+     "n": 1,
+     "cooldown_s": 300.0
+    }
+   }
+  },
+  {
+   "name": "Rogue-Outlaw 1",
+   "actor_id": 5,
+   "spec": "Rogue-Outlaw",
+   "role": "dps",
+   "item_level": 338,
+   "active_s": 235.971,
+   "stats": {
+    "primary": "Agility",
+    "primary_value": 3035,
+    "crit": 1359,
+    "haste": 958,
+    "mastery": 514,
+    "versatility": 747,
+    "stamina": 47746
+   },
+   "cast_counts": {
+    "408": {
+     "name": "Kidney Shot",
+     "n": 2
+    },
+    "1766": {
+     "name": "Kick",
+     "n": 4
+    },
+    "1966": {
+     "name": "Feint",
+     "n": 11
+    },
+    "2094": {
+     "name": "Blind",
+     "n": 1
+    },
+    "2098": {
+     "name": "Dispatch",
+     "n": 42
+    },
+    "2983": {
+     "name": "Sprint",
+     "n": 12
+    },
+    "13750": {
+     "name": "Adrenaline Rush",
+     "n": 8
+    },
+    "13877": {
+     "name": "Blade Flurry",
+     "n": 14
+    },
+    "51690": {
+     "name": "Killing Spree",
+     "n": 8
+    },
+    "185311": {
+     "name": "Crimson Vial",
+     "n": 4
+    },
+    "185763": {
+     "name": "Pistol Shot",
+     "n": 26
+    },
+    "193315": {
+     "name": "Sinister Strike",
+     "n": 67
+    },
+    "195457": {
+     "name": "Grappling Hook",
+     "n": 6
+    },
+    "271877": {
+     "name": "Blade Rush",
+     "n": 13
+    },
+    "315341": {
+     "name": "Between the Eyes",
+     "n": 48
+    },
+    "381989": {
+     "name": "Keep It Rolling",
+     "n": 3
+    },
+    "426586": {
+     "name": "Blade Flurry",
+     "n": 14
+    },
+    "441776": {
+     "name": "Coup de Grace",
+     "n": 10
+    },
+    "1214909": {
+     "name": "Roll the Bones",
+     "n": 6
+    },
+    "1277933": {
+     "name": "Preparation",
+     "n": 1
+    },
+    "1295132": {
+     "name": "Liquid Luster",
+     "n": 1
+    }
+   },
+   "abilities": {
+    "damage": {
+     "13877": {
+      "name": "Blade Flurry",
+      "amount": 40339006,
+      "casts": 14,
+      "per_cast": 2881357.5714285714
+     },
+     "51690": {
+      "name": "Killing Spree",
+      "amount": 9972527,
+      "casts": 8,
+      "per_cast": 1246565.875
+     },
+     "315341": {
+      "name": "Between the Eyes",
+      "amount": 6640778,
+      "casts": 48,
+      "per_cast": 138349.54166666666
+     },
+     "2098": {
+      "name": "Dispatch",
+      "amount": 6494934,
+      "casts": 42,
+      "per_cast": 154641.2857142857
+     },
+     "1": {
+      "name": "Melee",
+      "amount": 5974540,
+      "casts": 0,
+      "per_cast": null
+     }
+    },
+    "healing": {
+     "143924": {
+      "name": "Leech",
+      "amount": 3529247,
+      "casts": 0,
+      "per_cast": null
+     },
+     "185311": {
+      "name": "Crimson Vial",
+      "amount": 947890,
+      "casts": 4,
+      "per_cast": 236972.5
+     },
+     "1267220": {
+      "name": "Danger Sense",
+      "amount": 435684,
+      "casts": 0,
+      "per_cast": null
+     },
+     "426605": {
+      "name": "Slice and Dice",
+      "amount": 385154,
+      "casts": 0,
+      "per_cast": null
+     },
+     "1302265": {
+      "name": "Omnium Folio",
+      "amount": 176724,
+      "casts": 0,
+      "per_cast": null
+     }
+    }
+   },
+   "buffs_received": {},
+   "damage_done": {
+    "amount": 98573413,
+    "per_s": 416973.6846557982
+   },
+   "healing_done": {
+    "amount": 5474699,
+    "per_s": 23158.429285708244
+   },
+   "damage_taken": {
+    "amount": 15680106,
+    "per_s": 66328.1444319422
+   },
+   "cooldown_casts": {
+    "2094": {
+     "name": "Blind",
+     "n": 1,
+     "cooldown_s": 120.0
+    },
+    "2983": {
+     "name": "Sprint",
+     "n": 12,
+     "cooldown_s": 120.0
+    },
+    "13750": {
+     "name": "Adrenaline Rush",
+     "n": 8,
+     "cooldown_s": 180.0
+    },
+    "51690": {
+     "name": "Killing Spree",
+     "n": 8,
+     "cooldown_s": 180.0
+    },
+    "271877": {
+     "name": "Blade Rush",
+     "n": 13,
+     "cooldown_s": 60.0
+    },
+    "381989": {
+     "name": "Keep It Rolling",
+     "n": 3,
+     "cooldown_s": 360.0
+    },
+    "1277933": {
+     "name": "Preparation",
+     "n": 1,
+     "cooldown_s": 240.0
+    },
+    "1295132": {
+     "name": "Liquid Luster",
+     "n": 1,
+     "cooldown_s": 300.0
+    }
+   }
+  },
+  {
+   "name": "Monk-Brewmaster 1",
+   "actor_id": 1,
+   "spec": "Monk-Brewmaster",
+   "role": "tank",
+   "item_level": 335,
+   "active_s": 236.389,
+   "stats": {
+    "primary": "Agility",
+    "primary_value": 2520,
+    "crit": 1154,
+    "haste": 215,
+    "mastery": 818,
+    "versatility": 1486,
+    "stamina": 66597
+   },
+   "cast_counts": {
+    "100780": {
+     "name": "Tiger Palm",
+     "n": 47
+    },
+    "109132": {
+     "name": "Roll",
+     "n": 14
+    },
+    "115078": {
+     "name": "Paralysis",
+     "n": 1
+    },
+    "115181": {
+     "name": "Breath of Fire",
+     "n": 40
+    },
+    "115399": {
+     "name": "Black Ox Brew",
+     "n": 4
+    },
+    "115546": {
+     "name": "Provoke",
+     "n": 1
+    },
+    "116705": {
+     "name": "Spear Hand Strike",
+     "n": 5
+    },
+    "116841": {
+     "name": "Tiger's Lust",
+     "n": 5
+    },
+    "116844": {
+     "name": "Ring of Peace",
+     "n": 1
+    },
+    "119582": {
+     "name": "Purifying Brew",
+     "n": 34
+    },
+    "121253": {
+     "name": "Keg Smash",
+     "n": 41
+    },
+    "123986": {
+     "name": "Chi Burst",
+     "n": 3
+    },
+    "124503": {
+     "name": "Gift of the Ox",
+     "n": 51
+    },
+    "124506": {
+     "name": "Gift of the Ox",
+     "n": 52
+    },
+    "132578": {
+     "name": "Invoke Niuzao, the Black Ox",
+     "n": 2
+    },
+    "205523": {
+     "name": "Blackout Kick",
+     "n": 46
+    },
+    "218164": {
+     "name": "Detox",
+     "n": 3
+    },
+    "322101": {
+     "name": "Expel Harm",
+     "n": 2
+    },
+    "322109": {
+     "name": "Touch of Death",
+     "n": 1
+    },
+    "377081": {
+     "name": "Harpoon",
+     "n": 3
+    },
+    "434763": {
+     "name": "Transcendence",
+     "n": 1
+    },
+    "434766": {
+     "name": "Transcendence: Transfer",
+     "n": 1
+    },
+    "1236616": {
+     "name": "Light's Potential",
+     "n": 1
+    },
+    "1241059": {
+     "name": "Celestial Infusion",
+     "n": 9
+    },
+    "1297761": {
+     "name": "Voracious Heart of Ula'tek",
+     "n": 2
+    }
+   },
+   "abilities": {
+    "damage": {
+     "100780": {
+      "name": "Tiger Palm",
+      "amount": 13307810,
+      "casts": 47,
+      "per_cast": 283144.89361702127
+     },
+     "121253": {
+      "name": "Keg Smash",
+      "amount": 6079171,
+      "casts": 41,
+      "per_cast": 148272.46341463414
+     },
+     "452333": {
+      "name": "Overwhelming Force",
+      "amount": 5359568,
+      "casts": 0,
+      "per_cast": null
+     },
+     "205523": {
+      "name": "Blackout Kick",
+      "amount": 3962545,
+      "casts": 46,
+      "per_cast": 86142.28260869565
+     },
+     "115181": {
+      "name": "Breath of Fire",
+      "amount": 3462143,
+      "casts": 40,
+      "per_cast": 86553.575
+     }
+    },
+    "healing": {
+     "216521": {
+      "name": "Celestial Fortune",
+      "amount": 9094857,
+      "casts": 0,
+      "per_cast": null
+     },
+     "383701": {
+      "name": "Gai Plin's Imperial Brew",
+      "amount": 6902511,
+      "casts": 0,
+      "per_cast": null
+     },
+     "1263408": {
+      "name": "Vital Flame",
+      "amount": 6863974,
+      "casts": 0,
+      "per_cast": null
+     },
+     "1241059": {
+      "name": "Celestial Infusion",
+      "amount": 6028765,
+      "casts": 9,
+      "per_cast": 669862.7777777778
+     },
+     "1265145": {
+      "name": "Refreshing Drink",
+      "amount": 5526833,
+      "casts": 0,
+      "per_cast": null
+     }
+    }
+   },
+   "buffs_received": {},
+   "damage_done": {
+    "amount": 45790414,
+    "per_s": 193697.2360639927
+   },
+   "healing_done": {
+    "amount": 50220195,
+    "per_s": 212435.57584115193
+   },
+   "damage_taken": {
+    "amount": 63413598,
+    "per_s": 268244.76104263077
+   },
+   "cooldown_casts": {
+    "115399": {
+     "name": "Black Ox Brew",
+     "n": 4,
+     "cooldown_s": 120.0
+    },
+    "132578": {
+     "name": "Invoke Niuzao, the Black Ox",
+     "n": 2,
+     "cooldown_s": 120.0
+    },
+    "322109": {
+     "name": "Touch of Death",
+     "n": 1,
+     "cooldown_s": 180.0
+    },
+    "1236616": {
+     "name": "Light's Potential",
+     "n": 1,
+     "cooldown_s": 300.0
+    },
+    "1241059": {
+     "name": "Celestial Infusion",
+     "n": 9,
+     "cooldown_s": 90.0
+    },
+    "1297761": {
+     "name": "Voracious Heart of Ula'tek",
+     "n": 2,
+     "cooldown_s": 90.0
+    }
+   }
+  },
+  {
+   "name": "Shaman-Restoration 1",
+   "actor_id": 3,
+   "spec": "Shaman-Restoration",
+   "role": "healer",
+   "item_level": 338,
+   "active_s": 235.998,
+   "stats": {
+    "primary": "Intellect",
+    "primary_value": 3762,
+    "crit": 1154,
+    "haste": 621,
+    "mastery": 634,
+    "versatility": 1209,
+    "stamina": 52083
+   },
+   "cast_counts": {
+    "974": {
+     "name": "Earth Shield",
+     "n": 1
+    },
+    "1064": {
+     "name": "Chain Heal",
+     "n": 34
+    },
+    "2645": {
+     "name": "Ghost Wolf",
+     "n": 4
+    },
+    "5394": {
+     "name": "Healing Stream Totem",
+     "n": 9
+    },
+    "33697": {
+     "name": "Blood Fury",
+     "n": 2
+    },
+    "51505": {
+     "name": "Lava Burst",
+     "n": 12
+    },
+    "57994": {
+     "name": "Wind Shear",
+     "n": 2
+    },
+    "58875": {
+     "name": "Spirit Walk",
+     "n": 2
+    },
+    "61295": {
+     "name": "Riptide",
+     "n": 27
+    },
+    "73685": {
+     "name": "Unleash Life",
+     "n": 6
+    },
+    "77472": {
+     "name": "Healing Wave",
+     "n": 17
+    },
+    "79206": {
+     "name": "Spiritwalker's Grace",
+     "n": 2
+    },
+    "98008": {
+     "name": "Spirit Link Totem",
+     "n": 1
+    },
+    "108271": {
+     "name": "Astral Shift",
+     "n": 2
+    },
+    "108280": {
+     "name": "Healing Tide Totem",
+     "n": 2
+    },
+    "108287": {
+     "name": "Totemic Projection",
+     "n": 9
+    },
+    "188196": {
+     "name": "Lightning Bolt",
+     "n": 10
+    },
+    "188389": {
+     "name": "Flame Shock",
+     "n": 9
+    },
+    "192077": {
+     "name": "Wind Rush Totem",
+     "n": 2
+    },
+    "377081": {
+     "name": "Harpoon",
+     "n": 9
+    },
+    "378081": {
+     "name": "Nature's Swiftness",
+     "n": 4
+    },
+    "383013": {
+     "name": "Poison Cleansing Totem",
+     "n": 2
+    },
+    "444995": {
+     "name": "Surging Totem",
+     "n": 8
+    },
+    "470411": {
+     "name": "Flame Shock",
+     "n": 9
+    },
+    "1267068": {
+     "name": "Stormstream Totem",
+     "n": 7
+    },
+    "1291894": {
+     "name": "Soulcoiler Ritual Vessel",
+     "n": 1
+    },
+    "1295132": {
+     "name": "Liquid Luster",
+     "n": 1
+    },
+    "1295247": {
+     "name": "Concentrated Silvermoon Health Potion",
+     "n": 1
+    }
+   },
+   "abilities": {
+    "damage": {
+     "73921": {
+      "name": "Healing Rain",
+      "amount": 7625233,
+      "casts": 0,
+      "per_cast": null
+     },
+     "51505": {
+      "name": "Lava Burst",
+      "amount": 2079146,
+      "casts": 12,
+      "per_cast": 173262.16666666666
+     },
+     "188196": {
+      "name": "Lightning Bolt",
+      "amount": 816137,
+      "casts": 10,
+      "per_cast": 81613.7
+     },
+     "188389": {
+      "name": "Flame Shock",
+      "amount": 753710,
+      "casts": 9,
+      "per_cast": 83745.55555555556
+     },
+     "1310209": {
+      "name": "Void Eruption",
+      "amount": 192343,
+      "casts": 0,
+      "per_cast": null
+     }
+    },
+    "healing": {
+     "1064": {
+      "name": "Chain Heal",
+      "amount": 12211581,
+      "casts": 34,
+      "per_cast": 359164.14705882355
+     },
+     "73921": {
+      "name": "Healing Rain",
+      "amount": 10001633,
+      "casts": 0,
+      "per_cast": null
+     },
+     "1267745": {
+      "name": "Stormstream Totem",
+      "amount": 6430486,
+      "casts": 7,
+      "per_cast": 918640.8571428572
+     },
+     "77472": {
+      "name": "Healing Wave",
+      "amount": 6049593,
+      "casts": 17,
+      "per_cast": 355858.4117647059
+     },
+     "61295": {
+      "name": "Riptide",
+      "amount": 5518702,
+      "casts": 27,
+      "per_cast": 204396.37037037036
+     }
+    }
+   },
+   "buffs_received": {},
+   "damage_done": {
+    "amount": 11502567,
+    "per_s": 48656.80916405107
+   },
+   "healing_done": {
+    "amount": 69149367,
+    "per_s": 292507.53800729266
+   },
+   "damage_taken": {
+    "amount": 23578213,
+    "per_s": 99737.789866414
+   },
+   "cooldown_casts": {
+    "33697": {
+     "name": "Blood Fury",
+     "n": 2,
+     "cooldown_s": 120.0
+    },
+    "58875": {
+     "name": "Spirit Walk",
+     "n": 2,
+     "cooldown_s": 60.0
+    },
+    "79206": {
+     "name": "Spiritwalker's Grace",
+     "n": 2,
+     "cooldown_s": 120.0
+    },
+    "98008": {
+     "name": "Spirit Link Totem",
+     "n": 1,
+     "cooldown_s": 180.0
+    },
+    "108271": {
+     "name": "Astral Shift",
+     "n": 2,
+     "cooldown_s": 120.0
+    },
+    "108280": {
+     "name": "Healing Tide Totem",
+     "n": 2,
+     "cooldown_s": 180.0
+    },
+    "192077": {
+     "name": "Wind Rush Totem",
+     "n": 2,
+     "cooldown_s": 120.0
+    },
+    "378081": {
+     "name": "Nature's Swiftness",
+     "n": 4,
+     "cooldown_s": 60.0
+    },
+    "383013": {
+     "name": "Poison Cleansing Totem",
+     "n": 2,
+     "cooldown_s": 120.0
+    },
+    "1291894": {
+     "name": "Soulcoiler Ritual Vessel",
+     "n": 1,
+     "cooldown_s": 120.0
+    },
+    "1295132": {
+     "name": "Liquid Luster",
+     "n": 1,
+     "cooldown_s": 300.0
+    },
+    "1295247": {
+     "name": "Concentrated Silvermoon Health Potion",
+     "n": 1,
+     "cooldown_s": 300.0
+    }
+   }
+  }
+ ],
+ "casts": {
+  "1234021": {
+   "name": null,
+   "n": 1,
+   "t_s": [
+    20.6
+   ],
+   "start_t_s": [
+    16.6
+   ]
+  },
+  "1234233": {
+   "name": null,
+   "n": 5,
+   "t_s": [
+    30.8,
+    75.7,
+    116.6,
+    156.7,
+    196.8
+   ],
+   "start_t_s": [
+    30.8,
+    75.7,
+    116.6,
+    156.7,
+    196.8
+   ]
+  },
+  "1234681": {
+   "name": "Ravenous Bellow",
+   "n": 2,
+   "t_s": [
+    8.2,
+    50.4
+   ],
+   "start_t_s": [
+    5.2,
+    47.4
+   ]
+  },
+  "1235072": {
+   "name": null,
+   "n": 1,
+   "t_s": [
+    72.8
+   ],
+   "start_t_s": [
+    71.8
+   ]
+  },
+  "1235075": {
+   "name": null,
+   "n": 1,
+   "t_s": [
+    22.9
+   ],
+   "start_t_s": [
+    21.9
+   ]
+  },
+  "1235076": {
+   "name": null,
+   "n": 1,
+   "t_s": [
+    143.3
+   ],
+   "start_t_s": [
+    142.3
+   ]
+  },
+  "1235125": {
+   "name": "Hearty Bellow",
+   "n": 4,
+   "t_s": [
+    95.2,
+    135.4,
+    175.5,
+    215.5
+   ],
+   "start_t_s": [
+    92.2,
+    132.4,
+    172.5,
+    212.5
+   ]
+  },
+  "1235129": {
+   "name": null,
+   "n": 5,
+   "t_s": [
+    63.2,
+    107.3,
+    150.6,
+    188.2,
+    228.2
+   ],
+   "start_t_s": [
+    59.1,
+    103.2,
+    146.6,
+    184.2,
+    224.2
+   ]
+  },
+  "1235405": {
+   "name": "Bonespiked",
+   "n": 27,
+   "t_s": [
+    69.2,
+    72.1,
+    72.3,
+    74.3,
+    78.0,
+    84.1,
+    84.4,
+    85.0,
+    86.9,
+    87.7,
+    88.7,
+    89.0,
+    90.0,
+    90.6,
+    106.4,
+    167.3,
+    169.0,
+    169.8,
+    171.9,
+    201.4,
+    201.7,
+    202.3,
+    204.1,
+    204.8,
+    205.9,
+    206.2,
+    209.5
+   ],
+   "start_t_s": [
+    69.2,
+    72.1,
+    72.3,
+    74.3,
+    78.0,
+    84.1,
+    84.4,
+    85.0,
+    86.9,
+    87.7,
+    88.7,
+    89.0,
+    90.0,
+    90.6,
+    106.4,
+    167.3,
+    169.0,
+    169.8,
+    171.9,
+    201.4,
+    201.7,
+    202.3,
+    204.1,
+    204.8,
+    205.9,
+    206.2,
+    209.5
+   ]
+  },
+  "1238053": {
+   "name": null,
+   "n": 2,
+   "t_s": [
+    6.0,
+    6.3
+   ],
+   "start_t_s": [
+    6.0,
+    6.3
+   ]
+  },
+  "1241214": {
+   "name": "Earth Bolt",
+   "n": 1,
+   "t_s": [
+    2.9
+   ],
+   "start_t_s": [
+    0.4,
+    11.3,
+    18.6,
+    23.4,
+    25.9,
+    40.5,
+    55.2,
+    67.2,
+    75.7,
+    85.9,
+    99.9,
+    102.6,
+    111.0,
+    117.0
+   ]
+  },
+  "1297696": {
+   "name": null,
+   "n": 1,
+   "t_s": [
+    25.7
+   ],
+   "start_t_s": [
+    4.0,
+    22.2,
+    33.2,
+    61.1,
+    93.9
+   ]
+  },
+  "1297701": {
+   "name": null,
+   "n": 26,
+   "t_s": [
+    6.1,
+    6.1,
+    6.1,
+    7.3,
+    8.5,
+    8.5,
+    8.5,
+    16.5,
+    16.9,
+    17.3,
+    18.1,
+    18.6,
+    25.5,
+    26.8,
+    28.2,
+    37.4,
+    37.7,
+    40.9,
+    41.3,
+    42.6,
+    42.9,
+    42.9,
+    43.7,
+    58.3,
+    58.3,
+    58.3
+   ],
+   "start_t_s": [
+    6.1,
+    6.1,
+    6.1,
+    7.3,
+    8.5,
+    8.5,
+    8.5,
+    16.5,
+    16.9,
+    17.3,
+    18.1,
+    18.6,
+    25.5,
+    26.8,
+    28.2,
+    37.4,
+    37.7,
+    40.9,
+    41.3,
+    42.6,
+    42.9,
+    42.9,
+    43.7,
+    58.3,
+    58.3,
+    58.3
+   ]
+  }
+ },
+ "ability_names": {
+  "1": "Melee",
+  "124255": "Stagger",
+  "1234681": "Ravenous Bellow",
+  "1234734": "Spoiled Supplies",
+  "1234846": "Toxic Spores",
+  "1235125": "Hearty Bellow",
+  "1235405": "Bonespiked",
+  "1241214": "Earth Bolt",
+  "1297699": "Rotten Supplies"
+ },
+ "report_start_ms": 1795809143645,
+ "fight_start_ms": 278677,
+ "interrupts": {
+  "spells": {
+   "1241214": {
+    "name": "Earth Bolt",
+    "begun": 14,
+    "completed": 1,
+    "interrupted": 9,
+    "kicks": 12,
+    "kicks_on_interrupted": 12,
+    "kicks_not_landed": 4,
+    "interrupted_fraction": 0.6428571428571429,
+    "kicks_per_interrupted": 1.3333333333333333,
+    "kicks_not_landed_fraction": 0.3333333333333333
+   },
+   "1297696": {
+    "name": "Healing Breeze",
+    "begun": 5,
+    "completed": 1,
+    "interrupted": 4,
+    "kicks": 4,
+    "kicks_on_interrupted": 4,
+    "kicks_not_landed": 1,
+    "interrupted_fraction": 0.8,
+    "kicks_per_interrupted": 1.0,
+    "kicks_not_landed_fraction": 0.25
+   },
+   "1235129": {
+    "name": "Bonespike Slam",
+    "begun": 5,
+    "completed": 5,
+    "interrupted": 0,
+    "kicks": 0,
+    "kicks_on_interrupted": 0,
+    "kicks_not_landed": 0,
+    "interrupted_fraction": 0.0,
+    "kicks_per_interrupted": null,
+    "kicks_not_landed_fraction": null
+   },
+   "1235125": {
+    "name": "Hearty Bellow",
+    "begun": 4,
+    "completed": 4,
+    "interrupted": 0,
+    "kicks": 0,
+    "kicks_on_interrupted": 0,
+    "kicks_not_landed": 0,
+    "interrupted_fraction": 0.0,
+    "kicks_per_interrupted": null,
+    "kicks_not_landed_fraction": null
+   },
+   "1234681": {
+    "name": "Ravenous Bellow",
+    "begun": 2,
+    "completed": 2,
+    "interrupted": 0,
+    "kicks": 0,
+    "kicks_on_interrupted": 0,
+    "kicks_not_landed": 0,
+    "interrupted_fraction": 0.0,
+    "kicks_per_interrupted": null,
+    "kicks_not_landed_fraction": null
+   },
+   "1234021": {
+    "name": "Earthshatter Slam",
+    "begun": 1,
+    "completed": 1,
+    "interrupted": 0,
+    "kicks": 0,
+    "kicks_on_interrupted": 0,
+    "kicks_not_landed": 0,
+    "interrupted_fraction": 0.0,
+    "kicks_per_interrupted": null,
+    "kicks_not_landed_fraction": null
+   },
+   "1235072": {
+    "name": "Resourceful Measures",
+    "begun": 1,
+    "completed": 1,
+    "interrupted": 0,
+    "kicks": 0,
+    "kicks_on_interrupted": 0,
+    "kicks_not_landed": 0,
+    "interrupted_fraction": 0.0,
+    "kicks_per_interrupted": null,
+    "kicks_not_landed_fraction": null
+   },
+   "1235075": {
+    "name": "Resourceful Measures",
+    "begun": 1,
+    "completed": 1,
+    "interrupted": 0,
+    "kicks": 0,
+    "kicks_on_interrupted": 0,
+    "kicks_not_landed": 0,
+    "interrupted_fraction": 0.0,
+    "kicks_per_interrupted": null,
+    "kicks_not_landed_fraction": null
+   },
+   "1235076": {
+    "name": "Resourceful Measures",
+    "begun": 1,
+    "completed": 1,
+    "interrupted": 0,
+    "kicks": 0,
+    "kicks_on_interrupted": 0,
+    "kicks_not_landed": 0,
+    "interrupted_fraction": 0.0,
+    "kicks_per_interrupted": null,
+    "kicks_not_landed_fraction": null
+   }
+  },
+  "interrupt_events": 14,
+  "by_spec": {
+   "Monk-Brewmaster": 4,
+   "Rogue-Outlaw": 4,
+   "Warrior-Arms": 3,
+   "Druid-Feral": 2,
+   "Shaman-Restoration": 1
+  },
+  "kick_casts": 24,
+  "kick_casts_landed": 11,
+  "kick_casts_not_landed_fraction": 0.5416666666666666,
+  "not_landed_note": null
+ },
+ "keystone": 24,
+ "window_ms": [
+  278677,
+  515079
+ ],
+ "interrupt_runs": []
+}

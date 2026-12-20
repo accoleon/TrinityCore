@@ -1014,6 +1014,9 @@ class spell_rog_restless_blades : public AuraScript
             SpellHistory* history = GetTarget()->GetSpellHistory();
             for (uint32 spellId : Spells)
                 history->ModifyCooldown(spellId, cdExtra, true);
+
+            TC_LOG_DEBUG("spells.rogue", "Restless Blades 79096: {} spent {} combo points on {}, cooldowns {} ms",
+                GetTarget()->GetName(), *spentCP, procInfo.GetProcSpell()->GetSpellInfo()->Id, cdExtra.count());
         }
     }
 

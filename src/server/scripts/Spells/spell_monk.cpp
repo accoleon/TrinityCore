@@ -47,6 +47,8 @@
 enum MonkSpells
 {
     SPELL_MONK_BLACK_OX_BREW                            = 115399,
+    SPELL_MONK_BREATH_OF_FIRE_BREWMASTER                = 115181,
+    SPELL_MONK_SALSALABIMS_STRENGTH                     = 383697,
     SPELL_MONK_BREWMASTER_MONK                          = 137023,
     SPELL_MONK_BURST_OF_LIFE_TALENT                     = 399226,
     SPELL_MONK_BURST_OF_LIFE_HEAL                       = 399230,
@@ -1125,10 +1127,23 @@ class spell_monk_keg_smash : public SpellScript
         GrantShuffle(GetCaster(), GetEffectValue(), GetSpellInfo()->Id);
     }
 
+    // Sal'salabim's Strength 383697 is a dummy aura talent: Keg Smash resets the remaining cooldown of Breath of Fire
+    void HandleSalsalabimsStrength() const
+    {
+        Unit* caster = GetCaster();
+        if (!caster->HasAura(SPELL_MONK_SALSALABIMS_STRENGTH))
+            return;
+
+        TC_LOG_DEBUG("spells.monk", "Sal'salabim's Strength 383697: {} Keg Smash resets Breath of Fire 115181 ({} ms left)",
+            caster->GetName(), caster->GetSpellHistory()->GetRemainingCooldown(sSpellMgr->AssertSpellInfo(SPELL_MONK_BREATH_OF_FIRE_BREWMASTER, DIFFICULTY_NONE)).count());
+        caster->GetSpellHistory()->ResetCooldown(SPELL_MONK_BREATH_OF_FIRE_BREWMASTER, true);
+    }
+
     void Register() override
     {
         OnEffectHitTarget += SpellEffectFn(spell_monk_keg_smash::HandleBrewCooldowns, EFFECT_3, SPELL_EFFECT_DUMMY);
         OnEffectHitTarget += SpellEffectFn(spell_monk_keg_smash::HandleShuffle, EFFECT_5, SPELL_EFFECT_DUMMY);
+        AfterCast += SpellCastFn(spell_monk_keg_smash::HandleSalsalabimsStrength);
     }
 };
 

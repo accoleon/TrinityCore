@@ -1,0 +1,61 @@
+reference Rq8vjW6TXLaMwYPA#1: encounter 3207 The Hoardmonger, dungeon-mythic-plus, 5 players, kill 236.4 s, keystone 24, window 278677-515079 ms of the run; phases at []; raid damage taken 598 k/s; deaths 0
+  raid damage done 1.55 M/s by target:
+    241812 The Hoardmonger: 198.0 M
+    241813 Thornclaw Gatherer: 95.5 M
+    241814 Earthwhisper Tender: 39.4 M
+    241808 Territorial Matriarch: 27.5 M
+    241809 Curious Yearling: 6.2 M
+    cast 1234021 : n 1 [20.6]
+    cast 1234233 : n 5 [30.8, 75.7, 116.6, 156.7, 196.8]
+    cast 1234681 Ravenous Bellow: n 2 [8.2, 50.4]
+    cast 1235072 : n 1 [72.8]
+    cast 1235075 : n 1 [22.9]
+    cast 1235076 : n 1 [143.3]
+    cast 1235125 Hearty Bellow: n 4 [95.2, 135.4, 175.5, 215.5]
+    cast 1235129 : n 5 [63.2, 107.3, 150.6, 188.2, 228.2]
+    cast 1235405 Bonespiked: n 27 [69.2, 72.1, 72.3, 74.3, 78.0, 84.1, 84.4, 85.0, 86.9, 87.7, 88.7, 89.0, 90.0, 90.6]
+    cast 1238053 : n 2 [6.0, 6.3]
+    cast 1241214 Earth Bolt: n 1 [2.9]
+    cast 1297696 : n 1 [25.7]
+    cast 1297701 : n 26 [6.1, 6.1, 6.1, 7.3, 8.5, 8.5, 8.5, 16.5, 16.9, 17.3, 18.1, 18.6, 25.5, 26.8]
+  damage done per player (5):
+    Druid-Feral                   448.6 k/s
+    Warrior-Arms                  442.8 k/s
+    Rogue-Outlaw                  417.0 k/s
+    Monk-Brewmaster               193.7 k/s
+    Shaman-Restoration             48.7 k/s
+
+per role over 5 players, 236.4 s (summed k/s)
+  tank     1 players  damage    193.7  healing    212.4  taken    268.2
+  healer   1 players  damage     48.7  healing    292.5  taken     99.7
+  dps      3 players  damage   1308.4  healing     97.4  taken    230.4
+per spec (median k/s per player), median item level 338.0
+  Monk-Brewmaster           1  damage    193.7  healing    212.4  taken    268.2
+  Shaman-Restoration        1  damage     48.7  healing    292.5  taken     99.7
+  Druid-Feral               1  damage    448.6  healing     43.7  taken     87.2
+  Rogue-Outlaw              1  damage    417.0  healing     23.2  taken     66.3
+  Warrior-Arms              1  damage    442.8  healing     30.5  taken     76.9
+
+damage taken per second by ability (the kill)
+   1235125 Hearty Bellow                       179.2 k/s
+    124255 Stagger                             111.5 k/s
+         1 Melee                                87.8 k/s
+   1234681 Ravenous Bellow                      81.9 k/s
+   1234734 Spoiled Supplies                     78.2 k/s
+   1234846 Toxic Spores                         30.2 k/s
+   1297699 Rotten Supplies                      18.1 k/s
+   1235405 Bonespiked                            9.8 k/s
+   1241214 Earth Bolt                            1.5 k/s
+
+interrupts (per enemy spell: cast bars begun, completed, interrupted; kicks fired at the bars)
+   1241214 Earth Bolt                         begun  14  completed   1  interrupted   9  fraction  0.64  kicks  12  per interrupted  1.33  not landed  0.33
+   1297696 Healing Breeze                     begun   5  completed   1  interrupted   4  fraction  0.80  kicks   4  per interrupted  1.00  not landed  0.25
+   1235129 Bonespike Slam                     begun   5  completed   5  interrupted   0  fraction  0.00  kicks   0  per interrupted     -  not landed     -
+   1235125 Hearty Bellow                      begun   4  completed   4  interrupted   0  fraction  0.00  kicks   0  per interrupted     -  not landed     -
+   1234681 Ravenous Bellow                    begun   2  completed   2  interrupted   0  fraction  0.00  kicks   0  per interrupted     -  not landed     -
+   1234021 Earthshatter Slam                  begun   1  completed   1  interrupted   0  fraction  0.00  kicks   0  per interrupted     -  not landed     -
+   1235072 Resourceful Measures               begun   1  completed   1  interrupted   0  fraction  0.00  kicks   0  per interrupted     -  not landed     -
+   1235075 Resourceful Measures               begun   1  completed   1  interrupted   0  fraction  0.00  kicks   0  per interrupted     -  not landed     -
+   1235076 Resourceful Measures               begun   1  completed   1  interrupted   0  fraction  0.00  kicks   0  per interrupted     -  not landed     -
+  interrupts per kicker spec: Monk-Brewmaster 4, Rogue-Outlaw 4, Warrior-Arms 3, Druid-Feral 2, Shaman-Restoration 1
+  kick casts 24, landed 11, not landed fraction 0.54

@@ -41,9 +41,11 @@ when in_combat and knows(132578) and attackers >= 4 and ready(132578) -> cast 13
 #    Every Energy spender below keeps 40 Energy for it.
 when victim and knows(121253) and power(3) >= 40 and ready(121253) -> cast 121253 victim
 
-# 8. Breath of Fire 115181, then Blackout Kick 205523 (no Energy).
+# 8. Breath of Fire 115181 (Sal'salabim's Strength 383697 resets it on every Keg Smash), then Blackout Kick 205523 (no
+#    Energy). Tiger Palm spends Blackout Combo 228563 above the Keg Smash reserve, or with the 25 Energy it costs while
+#    Keg Smash is not ready: the reference Brewmaster casts one Tiger Palm per Blackout Kick (12 per minute each).
 include _kits/aoe_combat.dsl 115181 8 1
-when victim and knows(100780) and has_aura(228563) and (power(3) >= 65 or not knows(121253)) and ready(100780) -> cast 100780 victim
+when victim and knows(100780) and has_aura(228563) and (power(3) >= 65 or not knows(121253) or (power(3) >= 25 and not ready(121253))) and ready(100780) -> cast 100780 victim
 when victim and knows(205523) and ready(205523) -> cast 205523 victim
 
 # 9. Exploding Keg 325153 on a pack; Expel Harm 322101 (15 Energy) above the Keg Smash reserve.
