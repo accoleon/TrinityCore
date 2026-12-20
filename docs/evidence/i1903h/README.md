@@ -77,7 +77,7 @@ Retail: 13 hits in one 97 s trial (6 casts, 12 patches): 1.1 per patch. Ratio af
   and the Beasttamer dies by 16 s on Mythic 0 (copies B, C); a +10 key run reaching the Totemcaller pack and the
   Avatars of Determination (spawns 12195065/12195086) measures both.
 
-- Rotten Ground ticks per puddle are 7x retail: the puddle lands 1 s after Rotten Supplies (missile) under the hit player,
+- Rotten Ground ticks per puddle are 3.5x retail: the puddle lands 1 s after Rotten Supplies (missile) under the hit player,
   who takes its first tick before the hazard scan moves it. A `bot_hazard_spell_area` row (or a pending-impact note on the
   1297699 missile) would move the target before it lands.
 - Copy D wiped (10 deaths) and released at the entrance; four Gatherers (spawn 11000562 and its pack, guid ...0053/55/4F/51)
