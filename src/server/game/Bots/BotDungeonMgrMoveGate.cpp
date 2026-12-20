@@ -156,7 +156,7 @@ bool BotDungeonMgr::GateEval(Player* bot, Run& run, BotGuideStep const& step, ui
     }
 
     Run::GateState::GateSpawn const* pick = nullptr;
-    float best = 0.0f;
+    std::vector<Run::GateState::GateSpawn const*> open;
     for (Run::GateState::GateSpawn const& sp : run.Gates.GateSpawns)
     {
         if (run.Gates.GateUsed.count(sp.Key))
@@ -178,9 +178,42 @@ bool BotDungeonMgr::GateEval(Player* bot, Run& run, BotGuideStep const& step, ui
                 if ((group->flags & SPAWNGROUP_FLAG_MANUAL_SPAWN) && !(group->flags & SPAWNGROUP_FLAG_SYSTEM) && !map->IsSpawnGroupActive(group->groupId))
                     continue;
         }
-        float const d = std::hypot(sp.X - bot->GetPositionX(), sp.Y - bot->GetPositionY());
         if (sp.Key == run.Gates.GateCur) { pick = &sp; break; }
-        if (!pick || d < best) { pick = &sp; best = d; }
+        open.push_back(&sp);
+    }
+    if (!pick && !open.empty())
+    {
+        // A new use is chosen by its approach: the one whose straight walk from the puller wakes the fewest creatures
+        // not fighting the party (one off the run's pull route counts twice), the nearest among equals.
+        BotDungeonRoute::Route const* const route = RunRoute(bot, run);
+        std::vector<BotDungeonRoute::Threat> threats;
+        for (auto const& [spawnId, creature] : map->GetCreatureBySpawnIdStore())
+        {
+            if (!creature || !creature->IsInWorld() || !creature->IsAlive() || creature->IsInCombat() || creature->IsCritter()
+                || !IsFightableHostile(bot, creature))
+                continue;
+            threats.push_back({ creature->GetPositionX(), creature->GetPositionY(),
+                AggroRadius(creature, bot) + BOT_DUNGEON_CLEAR_SPOT_MARGIN, route && !route->Holds(spawnId) ? 2u : 1u });
+        }
+        std::vector<std::pair<float, float>> targets;
+        std::size_t nearest = 0;
+        for (std::size_t i = 0; i < open.size(); ++i)
+        {
+            targets.emplace_back(open[i]->X, open[i]->Y);
+            if (std::hypot(open[i]->X - bot->GetPositionX(), open[i]->Y - bot->GetPositionY())
+                < std::hypot(open[nearest]->X - bot->GetPositionX(), open[nearest]->Y - bot->GetPositionY()))
+                nearest = i;
+        }
+        uint32 cost = 0;
+        std::size_t const chosen = BotDungeonRoute::PickApproach(bot->GetPositionX(), bot->GetPositionY(), targets, threats, &cost);
+        pick = open[chosen];
+        RunRow("gate", "pick", bot, run.Group, run.InstanceId).UInt("boss", gate->BossEntry).UInt("use_entry", pick->Entry)
+            .UInt("spawn", pick->Key & 0xFFFFFFFFFFFFFFull).UInt("cost", cost)
+            .Real("yd", std::hypot(pick->X - bot->GetPositionX(), pick->Y - bot->GetPositionY()))
+            .UInt("nearest_spawn", open[nearest]->Key & 0xFFFFFFFFFFFFFFull)
+            .UInt("nearest_cost", BotDungeonRoute::ApproachCost(bot->GetPositionX(), bot->GetPositionY(), open[nearest]->X,
+                open[nearest]->Y, threats))
+            .UInt("candidates", open.size()).UInt("threats", threats.size()).Emit();
     }
     if (!pick)
         return giveUp("no_spawn_left");

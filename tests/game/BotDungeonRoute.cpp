@@ -107,3 +107,23 @@ TEST_CASE("BotDungeonRoute::Pending gives the reached pulls with a living spawn,
     dead = { 10, 20, 21, 30, 40 };
     CHECK(Pending(route, isReached, isAlive).empty());
 }
+
+TEST_CASE("BotDungeonRoute::ApproachCost counts the threats whose aggro radius reaches the walk", "[BotDungeonRoute]")
+{
+    std::vector<Threat> const threats = { { 50.0f, 10.0f, 12.0f, 1 }, { 50.0f, 30.0f, 12.0f, 2 }, { 120.0f, 0.0f, 15.0f, 1 } };
+    REQUIRE(ApproachCost(0.0f, 0.0f, 100.0f, 0.0f, threats) == 1);    // the first reaches the line, the third is past its end
+    REQUIRE(ApproachCost(0.0f, 0.0f, 110.0f, 0.0f, threats) == 2);    // the walk's end comes within the third's radius
+    REQUIRE(ApproachCost(0.0f, 0.0f, 0.0f, 100.0f, threats) == 0);
+    REQUIRE(ApproachCost(50.0f, 30.0f, 50.0f, 30.0f, threats) == 2);  // a standing spot inside the second's radius only
+}
+
+TEST_CASE("BotDungeonRoute::PickApproach takes the cheapest approach, the nearest among equal costs", "[BotDungeonRoute]")
+{
+    std::vector<Threat> const threats = { { 20.0f, 0.0f, 10.0f, 2 } };
+    std::vector<std::pair<float, float>> const targets = { { 30.0f, 0.0f }, { 0.0f, 80.0f }, { 0.0f, 60.0f } };
+    uint32 cost = 99;
+    REQUIRE(PickApproach(0.0f, 0.0f, targets, threats, &cost) == 2);
+    REQUIRE(cost == 0);
+    REQUIRE(PickApproach(0.0f, 0.0f, targets, {}) == 0);
+    REQUIRE(PickApproach(0.0f, 0.0f, {}, threats) == 0);
+}

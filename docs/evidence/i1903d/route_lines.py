@@ -8,6 +8,12 @@ Winter 918.8 s, Nalorakk 1422.9 s): the line stands before that boss's `kill` li
 Heart of Rage: our spawns there are not retail's (the reference's 4854/-4866 and 4813/-4870 packs hold Beasttamers,
 Saberfangs and Totemcallers we spawn at 4695/-4885 and 4618/-4894), so every forces-bearing spawn of the wing is on the
 route, in walking order (east), standing in for the reference's 174 forces there.
+Linked spawns: a route pull takes every spawn our world brings into its fight - the other members of a route spawn's
+creature_formations group (formations-2825.tsv, groupAI 3: members assist each other) and the hostile spawns within
+ASSIST_YD of a route spawn (Creature::CallAssistance, CreatureFamilyAssistanceRadius 10 plus both combat reaches),
+transitively. The reference fought none of them (no reference unit pairs to them): the item 1274 stretch spawns and
+their drafted formations link more creatures than retail's packs, so the route carries them and leaves out DROP_PULLS
+instead (route pull 12, the reference pull 2 Spirit of Hunger pack at the west Salmon Pool, 37 forces).
 Prints the lines, the forces per boss segment and the total against 729."""
 import csv, json, math, sys
 
@@ -16,11 +22,17 @@ WEIGHTS = {241869: 28, 245145: 6, 241814: 7, 241872: 9, 241874: 5, 241876: 7, 24
 BOSSES = {241812, 244100, 246404}
 BOSS_PULLS = [(270.0, 241812, "The Hoardmonger"), (918.8, 244100, "Sentinel of Winter"), (1422.9, 246404, "Nalorakk")]
 JOIN_YD, JOIN_S = 45.0, 30.0
+ASSIST_YD = 12.0
+DROP_PULLS = {12}
 HEART = lambda s: float(s["x"]) > 4550 and float(s["y"]) > -4950
 
 
 def main():
     route = json.load(open(sys.argv[1]))
+    formations = {}
+    for r in csv.DictReader(open(sys.argv[3]), delimiter="\t"):
+        formations.setdefault(int(r["leaderGUID"]), set()).update({int(r["leaderGUID"]), int(r["memberGUID"])})
+    group_of = {m: g for g in formations.values() for m in g}
     spawns = {int(s["guid"]): s for s in csv.DictReader(open(sys.argv[2]), delimiter="\t")
               if set(s["spawnDifficulties"].split(",")) & {"8", "23"}}
     hits = sorted((u for p in route["pulls"] for u in p["units"] if u.get("spawn") and u["entry"] not in BOSSES
@@ -45,6 +57,22 @@ def main():
     if cur:
         heart_pulls.append(cur)
 
+    pulls = [p for i, p in enumerate(pulls, 1) if i not in DROP_PULLS]
+    hostile = {sp for sp, s in spawns.items() if int(s["id"]) in WEIGHTS or s["name"] == "Curious Yearling"}
+    xy = lambda sp: (float(spawns[sp]["x"]), float(spawns[sp]["y"]))
+    taken = {u["spawn"] for p in pulls for u in p} | set(heart)
+    linked = {}
+    for p in pulls:   # each pull's linked spawns, in route order: the first pull that reaches a spawn takes it
+        stack = [u["spawn"] for u in p]
+        while stack:
+            a = stack.pop()
+            near = set(group_of.get(a, ())) | {b for b in hostile if math.dist(xy(a), xy(b)) <= ASSIST_YD}
+            for b in sorted(near - taken):
+                taken.add(b)
+                s = spawns[b]
+                p.append({"spawn": b, "entry": int(s["id"]), "name": s["name"], "first_s": p[-1]["first_s"], "linked": True})
+                stack.append(b)
+
     def boss_of(t):
         for at, entry, name in BOSS_PULLS:
             if t < at:
@@ -61,9 +89,11 @@ def main():
         names = {}
         for u in p:
             names[u["name"]] = names.get(u["name"], 0) + 1
+        hit = [u for u in p if not u.get("linked")]
+        linked = len(p) - len(hit)
         out.append((entry, f'route keystone {n} spawn {",".join(str(u["spawn"]) for u in p)} | reference first hit '
-                           f'{p[0]["first_s"]:.0f}-{p[-1]["first_s"]:.0f} s, {f} forces: '
-                           + ", ".join(f"{k} x{v}" for k, v in sorted(names.items()))))
+                           f'{hit[0]["first_s"]:.0f}-{hit[-1]["first_s"]:.0f} s' + (f' and {linked} linked' if linked else '')
+                           + f', {f} forces: ' + ", ".join(f"{k} x{v}" for k, v in sorted(names.items()))))
     for p in heart_pulls:
         n += 1
         f = sum(WEIGHTS[int(spawns[sp]["id"])] for sp in p)

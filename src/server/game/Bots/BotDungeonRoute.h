@@ -28,6 +28,7 @@
 #include <map>
 #include <memory>
 #include <unordered_set>
+#include <utility>
 #include <vector>
 
 namespace BotDungeonRoute
@@ -82,6 +83,24 @@ namespace BotDungeonRoute
     /// \a max of them (0 = every one).
     TC_GAME_API std::vector<std::size_t> Pending(Route const& route, std::function<bool(uint32)> const& reached,
         std::function<bool(uint64)> const& alive, std::size_t max = 0);
+
+    /// A creature a walk may wake: where it stands, its aggro radius and what waking it costs.
+    struct Threat
+    {
+        float X = 0.0f;
+        float Y = 0.0f;
+        float Radius = 0.0f;
+        uint32 Weight = 1;
+    };
+
+    /// The cost of the straight approach from (\a fromX, \a fromY) to (\a toX, \a toY): the weight of every threat whose
+    /// aggro radius reaches the segment.
+    TC_GAME_API uint32 ApproachCost(float fromX, float fromY, float toX, float toY, std::vector<Threat> const& threats);
+
+    /// The index into \a targets (x, y) of the cheapest approach from (\a fromX, \a fromY), the nearest among equal costs;
+    /// \a targets.size() when it is empty. \a cost, when given, receives the chosen approach's cost.
+    TC_GAME_API std::size_t PickApproach(float fromX, float fromY, std::vector<std::pair<float, float>> const& targets,
+        std::vector<Threat> const& threats, uint32* cost = nullptr);
 }
 
 #endif
