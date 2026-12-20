@@ -1,0 +1,41 @@
+$ python3 -I ref-bf-ratio.py
+('-', '-', '-') 34 median 0.360 p10 0.360 p90 0.524
+('-', 'FF', '-') 179 median 0.477 p10 0.450 p90 0.554
+('-', 'FF', 'AR') 330 median 0.522 p10 0.522 p90 0.554
+all 543 0.5219850134313587
+bf buffs sample 13750.13877.51690.59628.195627.315341.315496.441326.455144.1214935.1229746.1235057.1264426.1265931.1271545.1287770.1297663.1301405.1310414.1317581.
+versatility on bf [(0, 2108)]
+amount/unm bf 0.7350171830907212
+
+$ python3 -I ref-bf-sources.py
+groups 543 attributed 520
+315585 hits 1088 BF procs 1 0.00 ratio med 0.571
+1 hits 584 BF procs 225 0.39 ratio med 0.522
+1306635 hits 247 BF procs 1 0.00 ratio med 0.357
+1287663 hits 223 BF procs 0 0.00 
+86392 hits 159 BF procs 64 0.40 ratio med 0.522
+1306639 hits 156 BF procs 0 0.00 
+429951 hits 79 BF procs 2 0.03 ratio med 0.389
+185763 hits 78 BF procs 30 0.38 ratio med 0.497
+193315 hits 67 BF procs 28 0.42 ratio med 0.522
+57841 hits 64 BF procs 31 0.48 ratio med 0.554
+57842 hits 64 BF procs 30 0.47 ratio med 0.538
+1310209 hits 59 BF procs 0 0.00 
+1265918 hits 52 BF procs 24 0.46 ratio med 0.522
+315341 hits 48 BF procs 19 0.40 ratio med 0.522
+441144 hits 47 BF procs 20 0.43 ratio med 0.522
+271881 hits 44 BF procs 2 0.05 ratio med 0.337
+1286970 hits 42 BF procs 0 0.00 
+2098 hits 42 BF procs 21 0.50 ratio med 0.522
+1306624 hits 34 BF procs 0 0.00 
+197834 hits 29 BF procs 11 0.38 ratio med 0.522
+1305395 hits 15 BF procs 1 0.07 ratio med 0.438
+462140 hits 10 BF procs 4 0.40 ratio med 0.538
+462239 hits 10 BF procs 3 0.30 ratio med 0.522
+462240 hits 10 BF procs 3 0.30 ratio med 0.522
+
+$ python3 -I offline-bf-mg.py
+party e copies before 8456 median 6198
+after: dropped (ineligible source) 65 kept 8391 median x1.125 6972 with Nimble Flurry x1.25 8715
+kept by source [(86392, 7649), ('swing', 592), (441144, 29), (197834, 26), (2098, 24), (315341, 22), (185763, 20), (57841, 13), (462140, 8), (193315, 4), (462239, 2), (462240, 2)]
+MG before 719 after (eligible logged sources + white swings, before off-hand removal) 575

@@ -1,0 +1,8 @@
+# i1903ad boot: no rogue script error, the edited rogue migration re-applied (Killing Spree off-hand 57842 bound to spell_rog_killing_spree_strike), the i1903ab boot rows unchanged.
+log "spell_rog_.*(did not match dbc|did not pass Validate|does not have|won.t be executed)" == 0
+log "Spell [0-9]+ .*of script `spell_rog_" == 0
+log "(did not pass Validate|did not match dbc|does not have|won.t be executed).*`(spell|at)_(warr|sha|rog|dru|monk)_" == 3
+log "Validated [0-9]+ scripts" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_19_13_world_rogue_trickster_scripts.sql' AND hash=UPPER('c659719cbc58cf2b1907e7e8d2cbd12b070e78da')" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id IN (57841,57842) AND ScriptName='spell_rog_killing_spree_strike'" == 2
+db world "SELECT COUNT(*) FROM spell_script_names WHERE (spell_id=13877 AND ScriptName IN ('spell_rog_blade_flurry','spell_rog_blade_flurry_cast')) OR (spell_id=76806 AND ScriptName='spell_rog_mastery_main_gauche')" == 3
