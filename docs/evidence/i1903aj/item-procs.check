@@ -1,0 +1,10 @@
+# item 1903 i1903aj: one staged copy of den-key2.stage (suffix k): the item and set proc debug lines fire on trash
+log Server.log "Item proc 1310082: \S+k casts 1310088" >= 1
+log Server.log "Item proc 1310208: \S+k casts 1310209" >= 1
+log Server.log "Item proc 1310208: Kukokarnk casts 1310209 at .* for 3407 " >= 1
+log Server.log "Item proc 1310082: Viadokk casts 1310088 at .* for 4543 " >= 1
+log Server.log "Item proc 1298023: Saedragliaxk Breath of Corruption" >= 1
+log Server.log "Brewmaster 12.1 2pc: Viadokk Keg Smash spends Hot Potato" >= 1
+log Server.log "Feral 12.1 2pc: Tuflashork [0-9]+ ended, [0-9]+ combo points spent -> Halazzi.s Fury" >= 1
+log Server.log "Eversong Diamond 1258209: Tretrarreisk has 4 gem colors, effect 1 amount 0.6" >= 1
+log Server.log "Eversong Diamond 1258210: Kukokarnk has 4 gem colors, effect 1 amount 4" >= 1

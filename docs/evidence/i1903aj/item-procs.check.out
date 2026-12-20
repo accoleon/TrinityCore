@@ -1,0 +1,10 @@
+PASS  2  log  23 >= 1  Item proc 1310082: \S+k casts 1310088
+PASS  3  log  21 >= 1  Item proc 1310208: \S+k casts 1310209
+PASS  4  log  4 >= 1  Item proc 1310208: Kukokarnk casts 1310209 at .* for 3407 
+PASS  5  log  5 >= 1  Item proc 1310082: Viadokk casts 1310088 at .* for 4543 
+PASS  6  log  4 >= 1  Item proc 1298023: Saedragliaxk Breath of Corruption
+PASS  7  log  3 >= 1  Brewmaster 12.1 2pc: Viadokk Keg Smash spends Hot Potato
+PASS  8  log  1 >= 1  Feral 12.1 2pc: Tuflashork [0-9]+ ended, [0-9]+ combo points
+PASS  9  log  3 >= 1  Eversong Diamond 1258209: Tretrarreisk has 4 gem colors, eff
+PASS  10  log  3 >= 1  Eversong Diamond 1258210: Kukokarnk has 4 gem colors, effect
+check: 9 passed, 0 failed

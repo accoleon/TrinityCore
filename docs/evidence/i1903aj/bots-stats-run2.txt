@@ -1,0 +1,122 @@
+# bots stats during the den-key2-k run (build ab52909bbeb5), trash
+$ observe i1903aj console 'bots stats Tuflashork'
+Tuflashork level 90 spec 103 ilvl 335.8 | str 269 agi 2543 sta 47314 int 618 | ap 3625 sp 3480 | health 1088222
+  rating crit 1092 (39.74% spell, 39.74% melee) haste 837 (19.02%, spell haste mult 0.7638) mastery 1278 (37.78 points) vers 328 (6.07%)
+  rating per percent at level 90: crit 46.00 haste 44.00 mastery 46.00 vers 54.00 | school pct done phys 1.000 holy 1.000 fire 1.000 nature 1.000 frost 1.000 shadow 1.000 arcane 1.000 | aura vers 6
+  aura 378990 'Lycara's Teachings' eff 1 type 137 misc 0 amount 4
+  aura 6673 'Battle Shout' eff 2 type 137 misc 0 amount 0
+  aura 86097 'Leather Specialization' eff 2 type 137 misc 0 amount 0
+  aura 86097 'Leather Specialization' eff 1 type 137 misc 0 amount 0
+  aura 86097 'Leather Specialization' eff 0 type 137 misc 0 amount 5
+  aura 449182 'Ursoc's Spirit' eff 0 type 137 misc 0 amount 4
+  aura 1233713 'Hearty Well Fed' eff 10 type 29 misc -2 amount 50
+  aura 1233713 'Hearty Well Fed' eff 9 type 29 misc 2 amount 0
+  aura 1264426 'Void-Touched' eff 0 type 29 misc -2 amount 25
+  aura 20550 'Endurance' eff 0 type 29 misc 2 amount 1
+  aura 1126 'Mark of the Wild' eff 0 type 471 misc 0 amount 6
+  aura 1310414 'Devastating Power' eff 0 type 189 misc 1792 amount 140
+  aura 1297664 'Akil'zon's Rite' eff 0 type 189 misc 33554432 amount 0
+  aura 1287772 'Rune of Critical Power' eff 0 type 189 misc 1792 amount 83
+  aura 1235108 'Flask of the Magisters' eff 0 type 189 misc 33554432 amount 165
+  aura 1233713 'Hearty Well Fed' eff 8 type 189 misc 0 amount 0
+  aura 6673 'Battle Shout' eff 0 type 166 misc 0 amount 5
+  aura 449646 'Savage Fury' eff 0 type 193 misc 0 amount 10
+  auras: 768 'Cat Form', 1126 'Mark of the Wild', 5217 'Tiger's Fury', 6673 'Battle Shout', 48629 'Cat Form', 132334 'Trainer Heal Cooldown', 206151 'Challenger's Burden', 378990 'Lycara's Teachings', 391873 'Tiger's Tenacity', 393903 'Ursine Vigor', 404468 'Flight Style: Steady', 441585 'Ravage', 449646 'Savage Fury', 449864 'Predator', 462854 'Skyfury', 1219179 'Become Well Fed', 1233713 'Hearty Well Fed', 1235108 'Flask of the Magisters', 1263939 'Unseen Predator's Craving', 1264426 'Void-Touched', 1287772 'Rune of Critical Power', 1297664 'Akil'zon's Rite', 1301600 'Halazzi's Fury', 1305773 'Ward of the Uncoiled', 1310414 'Devastating Power', 1315099 'Eye of the Lynx'
+$ observe i1903aj console 'bots stats Viadokk'
+Viadokk level 90 spec 268 ilvl 335.8 | str 264 agi 2441 sta 66583 int 622 | ap 4705 sp 4517 | health 1331660
+  rating crit 1232 (37.78% spell, 37.78% melee) haste 1011 (22.98%, spell haste mult 0.8132) mastery 863 (33.76 points) vers 730 (13.52%)
+  rating per percent at level 90: crit 46.00 haste 44.00 mastery 46.00 vers 54.00 | school pct done phys 1.082 holy 1.082 fire 1.082 nature 1.082 frost 1.082 shadow 1.082 arcane 1.082 | aura vers 3
+  aura 6673 'Battle Shout' eff 2 type 137 misc 0 amount 0
+  aura 120225 'Leather Specialization' eff 0 type 137 misc 0 amount 5
+  aura 1258153 'Brewmaster Monk' eff 3 type 137 misc 0 amount 45
+  aura 1229746 'Arcanoweave Insight' eff 0 type 29 misc -2 amount 16
+  aura 1233713 'Hearty Well Fed' eff 10 type 29 misc -2 amount 50
+  aura 1233713 'Hearty Well Fed' eff 9 type 29 misc 2 amount 0
+  aura 1264426 'Void-Touched' eff 0 type 29 misc -2 amount 25
+  aura 450427 'Martial Instincts' eff 0 type 79 misc 1 amount 4
+  aura 450426 'Chi Proficiency' eff 0 type 79 misc 126 amount 4
+  aura 388674 'Ferocity of Xuen' eff 0 type 79 misc 127 amount 4
+  aura 1126 'Mark of the Wild' eff 0 type 471 misc 0 amount 3
+  aura 1310414 'Devastating Power' eff 0 type 189 misc 1792 amount 245
+  aura 1317581 'Venomcursed Ascendance' eff 3 type 189 misc 1879048192 amount -72
+  aura 1317581 'Venomcursed Ascendance' eff 2 type 189 misc 33554432 amount -72
+  aura 1317581 'Venomcursed Ascendance' eff 1 type 189 misc 917504 amount 427
+  aura 1317581 'Venomcursed Ascendance' eff 0 type 189 misc 1792 amount -72
+  aura 1297663 'Halazzi's Rite' eff 0 type 189 misc 1792 amount 0
+  aura 1287770 'Rune of the Versatile Warrior' eff 0 type 189 misc 1879048192 amount 83
+  aura 1235057 'Flask of Thalassian Resistance' eff 0 type 189 misc 1879048192 amount 152
+  aura 1233713 'Hearty Well Fed' eff 8 type 189 misc 0 amount 0
+  aura 117906 'Mastery: Elusive Brawler' eff 1 type 166 misc 0 amount 33.76087188720703
+  aura 6673 'Battle Shout' eff 0 type 166 misc 0 amount 5
+  auras: 974 'Earth Shield', 1126 'Mark of the Wild', 6673 'Battle Shout', 132334 'Trainer Heal Cooldown', 195630 'Elusive Brawler', 206151 'Challenger's Burden', 215479 'Shuffle', 228563 'Blackout Combo', 387047 'Elusive Footwork', 392883 'Vivacious Vivification', 404468 'Flight Style: Steady', 414143 'Yu'lon's Grace', 450521 'Aspect of Harmony', 450574 'Flow of Chi', 451514 'Balanced Stratagem', 462854 'Skyfury', 1219179 'Become Well Fed', 1229746 'Arcanoweave Insight', 1233713 'Hearty Well Fed', 1235057 'Flask of Thalassian Resistance', 1264426 'Void-Touched', 1270990 'Potential Energy', 1287770 'Rune of the Versatile Warrior', 1297663 'Halazzi's Rite', 1305773 'Ward of the Uncoiled', 1310414 'Devastating Power', 1315099 'Eye of the Lynx', 1317581 'Venomcursed Ascendance'
+$ observe i1903aj console 'bots stats Tretrarreisk'
+Tretrarreisk level 90 spec 71 ilvl 339.1 | str 3138 agi 430 sta 49967 int 419 | ap 4398 sp 0 | health 1099274
+  rating crit 1178 (32.61% spell, 32.61% melee) haste 1116 (25.36%, spell haste mult 0.7109) mastery 947 (30.59 points) vers 264 (4.89%)
+  rating per percent at level 90: crit 46.00 haste 44.00 mastery 46.00 vers 54.00 | school pct done phys 1.000 holy 1.000 fire 1.000 nature 1.000 frost 1.000 shadow 1.000 arcane 1.000 | aura vers 3
+  aura 6673 'Battle Shout' eff 2 type 137 misc 0 amount 0
+  aura 86101 'Plate Specialization' eff 0 type 137 misc 0 amount 5
+  aura 382939 'Reinforced Plates' eff 0 type 137 misc 0 amount 10
+  aura 1229746 'Arcanoweave Insight' eff 0 type 29 misc -2 amount 16
+  aura 384124 'Armored to the Teeth' eff 0 type 29 misc 0 amount 285
+  aura 1233713 'Hearty Well Fed' eff 10 type 29 misc -2 amount 50
+  aura 1233713 'Hearty Well Fed' eff 9 type 29 misc 2 amount 0
+  aura 1264426 'Void-Touched' eff 0 type 29 misc -2 amount 25
+  aura 1126 'Mark of the Wild' eff 0 type 471 misc 0 amount 3
+  aura 1310414 'Devastating Power' eff 0 type 189 misc 1792 amount 140
+  aura 1287774 'Rune of Burning Haste' eff 0 type 189 misc 917504 amount 166
+  aura 1297655 'Jan'alai's Rite' eff 0 type 189 misc 917504 amount 0
+  aura 1235110 'Flask of the Blood Knights' eff 0 type 189 misc 917504 amount 165
+  aura 1233713 'Hearty Well Fed' eff 8 type 189 misc 0 amount 0
+  aura 6673 'Battle Shout' eff 0 type 166 misc 0 amount 8
+  aura 248622 'In For The Kill' eff 0 type 193 misc 0 amount 10
+  aura 382946 'Wild Strikes' eff 0 type 193 misc 0 amount 2
+  aura 392778 'Wild Strikes' eff 0 type 319 misc 0 amount 20
+  auras: 1126 'Mark of the Wild', 6673 'Battle Shout', 32216 'Victorious', 52437 'Sudden Death', 91404 'Summon Zuni (Lvl 1)', 132334 'Trainer Heal Cooldown', 199854 'Tactician', 202147 'Second Wind', 202164 'Bounding Stride', 206151 'Challenger's Burden', 207400 'Ancestral Vigor', 248622 'In For The Kill', 260708 'Sweeping Strikes', 386633 'Executioner's Precision', 392778 'Wild Strikes', 404468 'Flight Style: Steady', 445584 'Executioner', 445606 'Imminent Demise', 456120 'Opportunist', 458245 'Second Wind', 458386 'Even You Have Limits', 462854 'Skyfury', 1219179 'Become Well Fed', 1229746 'Arcanoweave Insight', 1233713 'Hearty Well Fed', 1235110 'Flask of the Blood Knights', 1238687 'Feast of Misery', 1258209 'Powerful Eversong Diamond', 1264426 'Void-Touched', 1269391 'Master of Warfare', 1269394 'Master of Warfare', 1287774 'Rune of Burning Haste', 1297655 'Jan'alai's Rite', 1305773 'Ward of the Uncoiled', 1310414 'Devastating Power', 1315099 'Eye of the Lynx'
+$ observe i1903aj console 'bots stats Saedragliaxk'
+Saedragliaxk level 90 spec 260 ilvl 338.9 | str 517 agi 2903 sta 47721 int 420 | ap 3788 sp 0 | health 1049862
+  rating crit 1720 (46.65% spell, 46.65% melee) haste 1078 (24.50%, spell haste mult 0.6179) mastery 425 (19.24 points) vers 688 (12.74%)
+  rating per percent at level 90: crit 46.00 haste 44.00 mastery 46.00 vers 54.00 | school pct done phys 1.000 holy 1.000 fire 1.000 nature 1.000 frost 1.000 shadow 1.000 arcane 1.000 | aura vers 6
+  aura 6673 'Battle Shout' eff 2 type 137 misc 0 amount 0
+  aura 86092 'Leather Specialization' eff 0 type 137 misc 0 amount 5
+  aura 1267210 'Quick Fingers' eff 0 type 137 misc 0 amount 3
+  aura 381877 'Combat Stamina' eff 0 type 137 misc 0 amount 5
+  aura 1233713 'Hearty Well Fed' eff 10 type 29 misc -2 amount 50
+  aura 1233713 'Hearty Well Fed' eff 9 type 29 misc 2 amount 0
+  aura 1264426 'Void-Touched' eff 0 type 29 misc -2 amount 25
+  aura 1126 'Mark of the Wild' eff 0 type 471 misc 0 amount 3
+  aura 381619 'Thief's Versatility' eff 0 type 471 misc 0 amount 3
+  aura 1310414 'Devastating Power' eff 0 type 189 misc 1792 amount 245
+  aura 1297663 'Halazzi's Rite' eff 0 type 189 misc 1792 amount 0
+  aura 1287770 'Rune of the Versatile Warrior' eff 0 type 189 misc 1879048192 amount 83
+  aura 1317581 'Venomcursed Ascendance' eff 3 type 189 misc 1879048192 amount -73
+  aura 1317581 'Venomcursed Ascendance' eff 2 type 189 misc 33554432 amount -73
+  aura 1317581 'Venomcursed Ascendance' eff 1 type 189 misc 917504 amount -73
+  aura 1317581 'Venomcursed Ascendance' eff 0 type 189 misc 1792 amount 434
+  aura 1307927 'Venomcursed Haste' eff 1 type 189 misc 1912604416 amount -63
+  aura 1307927 'Venomcursed Haste' eff 0 type 189 misc 917504 amount 378
+  aura 1235057 'Flask of Thalassian Resistance' eff 0 type 189 misc 1879048192 amount 152
+  aura 1233713 'Hearty Well Fed' eff 8 type 189 misc 0 amount 0
+  aura 6673 'Battle Shout' eff 0 type 166 misc 0 amount 5
+  aura 193539 'Alacrity' eff 0 type 193 misc 14 amount 30
+  auras: 1126 'Mark of the Wild', 6673 'Battle Shout', 8679 'Wound Poison', 108211 'Leeching Poison', 132334 'Trainer Heal Cooldown', 206151 'Challenger's Burden', 207400 'Ancestral Vigor', 256171 'Loaded Dice', 271896 'Blade Rush', 315341 'Between the Eyes', 315496 'Slice and Dice', 381637 'Atrophic Poison', 382024 'Earthliving Weapon', 404468 'Flight Style: Steady', 441326 'Flawless Form', 441786 'Escalating Blade', 455144 'Acrobatic Strikes', 459485 'Unseen Blade', 462568 'Elemental Resistance', 462854 'Skyfury', 1214909 'Roll the Bones', 1214934 'Double Trouble', 1219179 'Become Well Fed', 1233713 'Hearty Well Fed', 1235057 'Flask of Thalassian Resistance', 1238687 'Feast of Misery', 1264426 'Void-Touched', 1265931 'Palmed Bullets', 1287770 'Rune of the Versatile Warrior', 1297663 'Halazzi's Rite', 1305773 'Ward of the Uncoiled', 1307927 'Venomcursed Haste', 1310414 'Devastating Power', 1317581 'Venomcursed Ascendance'
+$ observe i1903aj console 'bots stats Kukokarnk'
+Kukokarnk level 90 spec 264 ilvl 338.4 | str 270 agi 617 sta 52132 int 3809 | ap 1017 sp 3809 | health 1042640
+  rating crit 1588 (39.07% spell, 39.07% melee) haste 891 (20.25%, spell haste mult 0.8316) mastery 459 (24.98 points) vers 839 (15.54%)
+  rating per percent at level 90: crit 46.00 haste 44.00 mastery 46.00 vers 54.00 | school pct done phys 1.000 holy 1.000 fire 1.000 nature 1.000 frost 1.000 shadow 1.000 arcane 1.000 | aura vers 3
+  aura 52127 'Water Shield' eff 2 type 137 misc 0 amount 3
+  aura 6673 'Battle Shout' eff 2 type 137 misc 0 amount 0
+  aura 86100 'Mail Specialization' eff 0 type 137 misc 0 amount 5
+  aura 381689 'Brimming with Life' eff 0 type 137 misc 0 amount 15
+  aura 1229746 'Arcanoweave Insight' eff 0 type 29 misc -2 amount 67
+  aura 1233713 'Hearty Well Fed' eff 10 type 29 misc -2 amount 50
+  aura 1233713 'Hearty Well Fed' eff 9 type 29 misc 2 amount 0
+  aura 1264426 'Void-Touched' eff 0 type 29 misc -2 amount 25
+  aura 1126 'Mark of the Wild' eff 0 type 471 misc 0 amount 3
+  aura 1310414 'Devastating Power' eff 0 type 189 misc 1792 amount 210
+  aura 1287772 'Rune of Critical Power' eff 0 type 189 misc 1792 amount 249
+  aura 1305360 'Soul Fang Alacrity' eff 0 type 189 misc 917504 amount 138
+  aura 1297663 'Halazzi's Rite' eff 0 type 189 misc 1792 amount 0
+  aura 1235057 'Flask of Thalassian Resistance' eff 0 type 189 misc 1879048192 amount 152
+  aura 1233713 'Hearty Well Fed' eff 8 type 189 misc 0 amount 0
+  aura 6673 'Battle Shout' eff 0 type 166 misc 0 amount 5
+  auras: 1126 'Mark of the Wild', 6673 'Battle Shout', 52127 'Water Shield', 58875 'Spirit Walk', 73920 'Healing Rain', 77762 'Lava Surge', 132334 'Trainer Heal Cooldown', 206151 'Challenger's Burden', 245686 'Fashionable!', 382021 'Earthliving Weapon', 382022 'Earthliving Weapon', 383648 'Earth Shield', 404468 'Flight Style: Steady', 457390 'Wind Barrier', 457481 'Tidecaller's Guard', 462568 'Elemental Resistance', 462854 'Skyfury', 470077 'Coalescing Water', 1219179 'Become Well Fed', 1229746 'Arcanoweave Insight', 1233713 'Hearty Well Fed', 1235057 'Flask of Thalassian Resistance', 1238687 'Feast of Misery', 1258210 'Telluric Eversong Diamond', 1264426 'Void-Touched', 1287772 'Rune of Critical Power', 1297663 'Halazzi's Rite', 1305360 'Soul Fang Alacrity', 1305773 'Ward of the Uncoiled', 1307888 'Healing Rain', 1310414 'Devastating Power'
