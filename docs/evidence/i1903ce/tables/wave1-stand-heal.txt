@@ -1,0 +1,24 @@
+ka | tank dies 32.2 healer dies 8.6 | SST@-0.2 Surg@13.2 HST@21.5 HST@22.5
+     rain pulses 10 heals 32 targets/pulse {2: 2, 3: 4, 4: 4} by member {'Viad': 10, 'Niuz': 8, 'Saed': 1, 'Tret': 8, 'Tufl': 5} first 6.604
+     Stormstream interval median 1.15 Healing Stream 0.74 | Tidewaters heals 7
+kb | tank dies 58.9 healer dies 57.5 | HST@-2.5 SST@1.5 SST@3.8 Surg@9.9 HST@10.7 SST@21.9 TP@27.7 HST@29.8 HST@31.5
+     rain pulses 29 heals 99 targets/pulse {1: 5, 2: 1, 3: 5, 4: 13, 5: 5} by member {'Kuko': 6, 'Tufl': 24, 'Viad': 16, 'Saed': 22, 'Niuz': 14, 'Tret': 17} first 9.912
+     Stormstream interval median 0.63 Healing Stream 1.14 | Tidewaters heals 11
+kc | no stand
+kd | tank dies 42.7 healer dies 45.4 | SST@5.3 SST@7.3 SST@9.3 Surg@12.3 HST@13.1 HST@14.1
+     rain pulses 23 heals 61 targets/pulse {1: 8, 2: 2, 3: 3, 4: 10} by member {'Kuko': 10, 'Tret': 13, 'Viad': 14, 'Saed': 11, 'Niuz': 12, 'Tufl': 1} first 1.651
+     Stormstream interval median 0.29 Healing Stream 1.14 | Tidewaters heals 5
+ke | tank dies 63.3 healer dies 55.5 | SST@-5.3 SST@-1.0 Surg@6.4 HST@7.1 HST@9.1 SST@26.9 HST@30.9
+     rain pulses 24 heals 68 targets/pulse {1: 4, 2: 3, 3: 11, 4: 5, 5: 1} by member {'Tufl': 19, 'Kuko': 7, 'Viad': 14, 'Tret': 17, 'Niuz': 11} first 1.398
+     Stormstream interval median 1.15 Healing Stream 1.14 | Tidewaters heals 7
+kf | tank dies 32.4 healer dies 29.6 | SST@6.3 Surg@13.2 HST@14.9 HST@16.0
+     rain pulses 31 heals 71 targets/pulse {1: 4, 2: 14, 3: 13} by member {'Saed': 21, 'Kuko': 2, 'Tufl': 2, 'Viad': 27, 'Niuz': 19} first 2.753
+     Stormstream interval median 1.12 Healing Stream 1.12 | Tidewaters heals 11
+kg | tank dies 15.8 healer dies 17.0 | HST@-0.6 HST@0.4 SST@3.5 Surg@10.6 HST@16.5
+     rain pulses 8 heals 29 targets/pulse {1: 2, 3: 1, 4: 1, 5: 4} by member {'Tufl': 2, 'Tret': 6, 'Saed': 6, 'Viad': 5, 'Niuz': 5, 'Kuko': 5} first 1.114
+     Stormstream interval median 1.11 Healing Stream 0.5700000000000001 | Tidewaters heals 4
+kh | no stand
+pooled rain targets/pulse {1: 23, 2: 22, 3: 37, 4: 33, 5: 10}; mean 2.88
+1267745 volley interval median 0.63 s (n 136)
+52042 volley interval median 1.12 s (n 100)
+casts per minute while tank and healer live (150 s): RT 10.4, CH 9.6, HW 7.2, Purify 5.2, HST 4.4, UL 3.6, SST 3.6, AS 2.4, Kick 2.0, Surg 2.0, NS 1.6, CL 1.6, HTT 1.2, FS 0.8, SLT 0.8, TP 0.4
