@@ -962,8 +962,8 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
             Creature* const creature = unit->ToCreature();
             if (!info || !creature || !creature->IsAlive() || run.Pick.PullSkip.count(creature->GetGUID())
                 || run.Pick.RangedPullDone.count(creature->GetGUID()) || IsEncounterBoss(creature) || laterStepKill(creature)
-                || BotAI::HoldsUnreachable(bot, creature->GetGUID()) || !density.Refusal(bot, creature).empty()
-                || !RangedPullable(bot, run, creature, /*fromPoint=*/true))
+                || BotAI::HoldsUnreachable(bot, creature->GetGUID()) || RouteWalksPast(bot, run, creature)
+                || !density.Refusal(bot, creature).empty() || !RangedPullable(bot, run, creature, /*fromPoint=*/true))
                 continue;
             float x = run.Pick.RangedPullX, y = run.Pick.RangedPullY, z = run.Pick.RangedPullZ;
             uint32 tested = 0;

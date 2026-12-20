@@ -996,6 +996,17 @@ bool BotDungeonMgr::PullerCommit(Player* bot, Run& run, uint32 now, bool movemen
             return true;
     }
 
+    // A carried route pull (`route ... into BOSS`) is opened only by its carry gather: a commit on one before its boss can
+    // be pulled is named (the pickers walk past it).
+    if (std::string_view(picker) != "engaged")
+        for (ObjectGuid const& guid : pack)
+            if (Creature* const creature = ObjectAccessor::GetCreature(*bot, guid))
+                if (uint32 const into = CarryOf(bot, run, creature); into && !CarryBossReady(bot, run, into))
+                    RunRow("pull", "carry", bot, run.Group, run.InstanceId).Str("result", "commit_before_ready").Str("picker", picker)
+                        .UInt("spawn_id", creature->GetSpawnId()).Str("name", creature->GetName()).Bool("head", creature == target)
+                        .Bool("fighting", FightsParty(creature, bot->GetGroup())).Bool("in_combat", creature->IsInCombat())
+                        .Bool("walks_past", RouteWalksPast(bot, run, creature)).Emit();
+
     run.Gather.WaitLogMs = 0;
     run.Pull.NoPackLogMs = 0;
     run.Pull.BossRoomHoldSinceMs = 0;
