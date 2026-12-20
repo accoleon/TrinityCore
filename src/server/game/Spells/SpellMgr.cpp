@@ -3974,6 +3974,16 @@ void SpellMgr::LoadSpellInfoCorrections()
         spellInfo->AttributesEx3 |= SPELL_ATTR3_IGNORE_CASTER_MODIFIERS;
     });
 
+    // Feast of Misery (Spirit of Hunger): the periodic aura's tick is the Spirit's leech 1238725, which the aura script casts;
+    // the trigger names it so the tick's damage is read from the aura's effect.
+    ApplySpellFix({ 1238687 }, [](SpellInfo* spellInfo)
+    {
+        ApplySpellEffectFix(spellInfo, EFFECT_0, [](SpellEffectInfo* spellEffectInfo)
+        {
+            spellEffectInfo->TriggerSpell = 1238725;
+        });
+    });
+
     // Paralyze
     ApplySpellFix({ 48278 }, [](SpellInfo* spellInfo)
     {

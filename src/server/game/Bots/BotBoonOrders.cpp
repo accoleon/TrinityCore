@@ -25,6 +25,7 @@
 #include "BotInstanceController.h"
 #include "BotKeystoneOrders.h"
 #include "BotOrderEmit.h"
+#include "BotPullApproachOrders.h"
 #include "BotSteer.h"
 #include "BotTravelMgr.h"
 #include "ConditionMgr.h"
@@ -258,6 +259,23 @@ namespace
                     return Decide(controller, map, run, step, group, puller, now, acting, needGone);
                 }
             }
+
+            // A route creature by the spawn or on the walk to it is the route's to pull first, in route order: the boon
+            // waits (its stall clock paused) and the route's pulls go on.
+            if (Creature* const guard = BotPullApproachOrders::RouteGuard(puller, run, pick->X, pick->Y, pick->Z))
+            {
+                if (run.Gates.BoonGuard != guard->GetGUID())
+                {
+                    run.Gates.BoonGuard = guard->GetGUID();
+                    BoonRow("wait", puller, run).Str("reason", "route_first").UInt("boss", boon.BossEntry).UInt("use_entry", boon.Entry)
+                        .UInt("spawn", pick->Key & 0xFFFFFFFFFFFFFFull).UInt("guard_entry", guard->GetEntry()).Str("guard", guard->GetName())
+                        .UInt("guard_spawn", guard->GetSpawnId()).Real("guard_yd", guard->GetExactDist2d(pick->X, pick->Y))
+                        .Real("yd", yd).Emit();
+                }
+                run.Gates.BoonBestMs = now ? now : 1;
+                return false;
+            }
+            run.Gates.BoonGuard.Clear();
 
             run.Gates.BoonActive = true;
             run.Gates.BoonStepOrder = step->Order;

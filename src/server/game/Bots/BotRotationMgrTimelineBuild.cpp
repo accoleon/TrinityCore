@@ -91,7 +91,7 @@ namespace
     {
         for (SpellEffectInfo const& effect : info->GetEffects())
         {
-            if (!IsHitDamageEffect(effect))
+            if (!CarriesDamage(effect))
                 continue;
             for (SpellTargetIndex index : { SpellTargetIndex::TargetA, SpellTargetIndex::TargetB })
             {
@@ -562,7 +562,7 @@ namespace
             for (SpellEffectInfo const& effect : info->GetEffects())
             {
                 hasHit = hasHit || IsHitDamageEffect(effect);
-                if (IsPeriodicDamageEffect(effect))
+                if (IsPeriodicDamageEffect(effect) || PeriodicTriggerHit(effect))
                     periodMs = std::max<uint32>(periodMs, effect.ApplyAuraPeriod ? effect.ApplyAuraPeriod : 1000);
             }
             entry.PeriodMs = periodMs;
@@ -624,13 +624,23 @@ namespace
                     uint32 ticks = 0;
                     for (SpellEffectInfo const& effect : info->GetEffects())
                     {
-                        if (!IsPeriodicDamageEffect(effect))
+                        SpellInfo const* const tickHit = PeriodicTriggerHit(effect);
+                        if (!IsPeriodicDamageEffect(effect) && !tickHit)
                             continue;
                         uint32 const period = effect.ApplyAuraPeriod ? effect.ApplyAuraPeriod : 1000;
                         int32 const durationMs = channelRemainingMs ? int32(channelRemainingMs) : info->GetDuration();
                         if (durationMs <= 0)
                             continue;
                         uint32 const count = std::max<uint32>(1, uint32(durationMs) / period);
+                        // A periodic trigger's tick is its triggered spell's hit (the learned average of that spell
+                        // once it has landed, else its effects), cast by the aura's caster.
+                        if (tickHit)
+                        {
+                            bool tickLearned = false;
+                            periodicTotal += EstimateHitDamage(enemy, tickHit, member, nullptr, tickLearned) * float(count);
+                            ticks = std::max(ticks, count);
+                            continue;
+                        }
                         int32 const base = int32(spell ? spell->CalculateDamage(effect, member) : effect.CalcValue(enemy, nullptr, member));
                         periodicTotal += float(enemy->SpellDamageBonusDone(member, info, base, DOT, effect, 1, spell)) * levelScale * float(count);
                         ticks = std::max(ticks, count);

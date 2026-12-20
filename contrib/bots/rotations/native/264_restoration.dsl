@@ -27,6 +27,9 @@ include _kits/defend_deadly.dsl 108271 42
 include _kits/defend_hp.dsl 108271 42 35
 # Item 1033: Spirit Link Totem when Bot.Timeline.GroupCooldownMembers members are projected deadly, one per window (party claim); healers have the first call.
 include _kits/group_cd.dsl 98008
+# Healing Tide Totem 108280 the same way, the next window's group cooldown (Rq8vjW6TXLaMwYPA#1 Restoration casts Spirit Link
+# Totem 6 and Healing Tide Totem 8 times).
+include _kits/group_cd.dsl 108280
 # The instance controller's sequence plan: the raid cooldown its order names, issued shortly before the planned
 # raid damage window (assigned_group_cooldown_spell); group_cooldown_claimed lets the order's holder through.
 include _kits/group_cd_assigned.dsl 108280

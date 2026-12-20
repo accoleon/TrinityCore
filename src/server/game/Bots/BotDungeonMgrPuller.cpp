@@ -16,6 +16,7 @@
  */
 
 #include "BotDungeonMgrInternal.h"
+#include "BotPullApproachOrders.h"
 
 namespace
 {
@@ -252,6 +253,15 @@ bool BotDungeonMgr::PullerFightPack(Player* bot, Run& run, uint32 now, bool move
     if (run.Chain.ChainGathering)
     {
         ChainGatherStep(bot, run, now, movementOverridden);
+        run.Pull.PackIdleMs = 0;
+        run.Pull.PackLastTickMs = now;
+        return false;
+    }
+
+    // The controller's way round (`BotPullApproachOrders`): the puller walks round what the pull does not take before it
+    // opens on the pack.
+    if (!run.Pull.Approach.empty() && BotPullApproachOrders::Step(bot, run, now, movementOverridden))
+    {
         run.Pull.PackIdleMs = 0;
         run.Pull.PackLastTickMs = now;
         return false;
@@ -1159,6 +1169,11 @@ bool BotDungeonMgr::PullerCommit(Player* bot, Run& run, uint32 now, bool movemen
             RangedPullGiveUp(bot, run, target, "taunt_failed");
         return false;
     }
+
+    // The controller plans the approach: a way round what the pull does not take is walked before the puller opens.
+    if (std::string_view(picker) != "engaged" && !run.Chain.ChainGathering && BotPullApproachOrders::Begin(bot, run, target)
+        && BotPullApproachOrders::Step(bot, run, now, movementOverridden))
+        return false;
 
     OpenOn(bot, target, movementOverridden);
     return false;

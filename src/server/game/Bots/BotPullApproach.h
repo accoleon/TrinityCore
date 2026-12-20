@@ -1,0 +1,63 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef TRINITYCORE_BOT_PULL_APPROACH_H
+#define TRINITYCORE_BOT_PULL_APPROACH_H
+
+#include "Define.h"
+#include <utility>
+#include <vector>
+
+/// The controller's pull approach planner: the walk of the puller to the pack a pull opens on keeps out of the aggro radius
+/// of every creature the pull does not take (a spawn off the run's pull route, a pack the route pulls later). A straight
+/// approach that enters such a radius goes round it by rim waypoints; an approach with no way round is named. Pure geometry
+/// on plain numbers (x, y on the floor): `BotPullApproachOrders` reads the world into it and walks the waypoints.
+namespace BotPullApproach
+{
+    /// A creature the approach must not wake: where it stands and its aggro radius with the walk's margin.
+    struct Threat
+    {
+        float X = 0.0f;
+        float Y = 0.0f;
+        float Radius = 0.0f;
+        uint64 Id = 0;
+    };
+
+    using Point = std::pair<float, float>;
+
+    /// The index into \a threats of the first threat (nearest \a from along the segment) whose disk the segment from \a from
+    /// to \a to enters, or -1. A disk that already holds \a from is not counted (the walker is inside it already).
+    /// \a along receives the distance from \a from to the segment's nearest point to that threat.
+    TC_GAME_API int32 FirstOnSegment(Point from, Point to, std::vector<Threat> const& threats, float* along = nullptr);
+
+    /// One way round.
+    struct Plan
+    {
+        std::vector<Point> Waypoints;   // walked in order before the approach to the destination (empty: the straight walk is clear)
+        float Length = 0.0f;            // the walk from the start through the waypoints to the destination
+        bool Blocked = false;           // no way round: a threat's disk holds the destination or a waypoint, or the walk winds too long
+        int32 Blocker = -1;             // the threat that blocks it (index into the threats)
+        int32 Side = 0;                 // +1 counter-clockwise round the first threat, -1 clockwise, 0 straight
+    };
+
+    /// The ways from \a from to \a to round \a threats: the straight walk when no disk is on it, else one plan per side of the
+    /// first threat (each later threat on the way is gone round on its shorter side), the shorter unblocked plan first. Each
+    /// waypoint is a rim point of the threat's disk every 30 degrees, a yard outside it. At most \a maxWaypoints per plan.
+    TC_GAME_API std::vector<Plan> Plans(Point from, Point to, std::vector<Threat> const& threats, uint32 maxWaypoints = 12);
+}
+
+#endif // TRINITYCORE_BOT_PULL_APPROACH_H

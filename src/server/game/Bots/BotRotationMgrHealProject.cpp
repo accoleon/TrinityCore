@@ -124,6 +124,26 @@ namespace BotRotationDetail
             || effect.IsEffect(SPELL_EFFECT_NORMALIZED_WEAPON_DMG) || effect.IsEffect(SPELL_EFFECT_WEAPON_PERCENT_DAMAGE);
     }
 
+    SpellInfo const* PeriodicTriggerHit(SpellEffectInfo const& effect)
+    {
+        if (!effect.IsAura(SPELL_AURA_PERIODIC_TRIGGER_SPELL) || !effect.TriggerSpell)
+            return nullptr;
+        SpellInfo const* const triggered = sSpellMgr->GetSpellInfo(effect.TriggerSpell, DIFFICULTY_NONE);
+        if (!triggered)
+            return nullptr;
+        for (SpellEffectInfo const& hit : triggered->GetEffects())
+            if (IsHitDamageEffect(hit))
+                return triggered;
+        return nullptr;
+    }
+
+    bool CarriesDamage(SpellEffectInfo const& effect)
+    {
+        return IsHitDamageEffect(effect)
+            || (effect.IsAura() && (effect.ApplyAuraName == SPELL_AURA_PERIODIC_DAMAGE || effect.ApplyAuraName == SPELL_AURA_PERIODIC_LEECH))
+            || PeriodicTriggerHit(effect) != nullptr;
+    }
+
     bool IsAreaTarget(SpellImplicitTargetInfo const& target)
     {
         SpellTargetSelectionCategories const category = target.GetSelectionCategory();
@@ -196,7 +216,7 @@ namespace BotRotationDetail
         bool area = false;
         for (SpellEffectInfo const& effect : info->GetEffects())
         {
-            if (!IsHitDamageEffect(effect))
+            if (!CarriesDamage(effect))
                 continue;
             for (SpellTargetIndex index : { SpellTargetIndex::TargetA, SpellTargetIndex::TargetB })
             {

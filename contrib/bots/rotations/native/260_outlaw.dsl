@@ -15,6 +15,9 @@ include _shared/leaving_rogue.dsl
 include _kits/kick.dsl 1766 6
 # step 1: 5277 Evasion
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
+# Cloak of Shadows 31224 on the bot's own deadly projection ahead of Evasion (a magic leech such as Feast of Misery is not
+# dodged); Rq8vjW6TXLaMwYPA#1 Outlaw casts Cloak 6, Evasion 6, Feint 57 and Crimson Vial 9 times.
+include _kits/defend_deadly.dsl 31224 58
 include _kits/defend_deadly.dsl 5277 21
 include _kits/defend_hp.dsl 5277 21 35
 # step 2: 8679 Wound Poison

@@ -256,6 +256,12 @@ namespace BotRotationDsl
 namespace BotRotationDetail
 {
     bool IsHitDamageEffect(SpellEffectInfo const& effect);
+    /// The spell a periodic trigger aura effect casts each tick when that spell deals a hit (Feast of Misery's leech),
+    /// else null.
+    SpellInfo const* PeriodicTriggerHit(SpellEffectInfo const& effect);
+    /// Whether \a effect lands damage on the units its targets select: a hit, a periodic damage or leech aura, or a
+    /// periodic trigger of a hit.
+    bool CarriesDamage(SpellEffectInfo const& effect);
     bool IsAreaTarget(SpellImplicitTargetInfo const& target);
     float EstimateHitDamage(Unit* caster, SpellInfo const* info, Unit* member, Spell* spell, bool& learned, bool skipLearned = false,
         uint32 damageSplit = 1);

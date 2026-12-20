@@ -27,6 +27,8 @@ include _kits/kick.dsl 6552 7
 # step 1: 184364 Enraged Regeneration
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
 include _kits/defend_deadly.dsl 184364 10
+# Die by the Sword 118038 on the bot's own deadly projection (Rq8vjW6TXLaMwYPA#1 Arms casts it 7 times, beside Rallying Cry 12).
+include _kits/defend_deadly.dsl 118038 10
 include _kits/defend_hp.dsl 184364 10 35
 # step 2: 6673 Battle Shout
 when knows(6673) and self_level >= 10 and ready(6673) and any(party_members, hp_pct > 0 and distance <= 40 and not has_aura(6673)) and not weapon_imbued(6673) and not poison_class_up(6673) and not heal_not_needed(6673) and not dot_still_running(6673) -> cast 6673

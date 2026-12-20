@@ -714,6 +714,14 @@ private:
             /// The pack is a ranged pull (`RangedPullHead`): the tank taunted it from where it stands and holds there; the
             /// pack's idle timeout gives it up.
             bool PackRanged = false;
+            /// The puller's way round to the pack (`BotPullApproachOrders`): the waypoints it walks before it opens on
+            /// `ApproachHead`, the next one, since when, and the waypoint its last point move went to.
+            struct ApproachPoint { float X = 0.0f; float Y = 0.0f; float Z = 0.0f; };
+            std::vector<ApproachPoint> Approach;
+            uint32 ApproachIdx = 0;
+            uint32 ApproachSinceMs = 0;
+            uint32 ApproachMovedIdx = UINT32_MAX;
+            ObjectGuid ApproachHead;
             /// Creatures seen fighting the party during the current pull that are not in `Pack` (one
             /// `Group.pull.add` row each).
             std::set<ObjectGuid> AddsSeen;   // bot-state: owner Run
@@ -958,6 +966,7 @@ private:
             uint32 BoonRetryMs = 0;
             uint32 BoonMoveMs = 0;
             uint32 BoonActMs = 0;       // the last tick the puller walked to the boon: its stall clock runs only then
+            ObjectGuid BoonGuard;       // the route creature the boon last waited for (`BotPullApproachOrders::RouteGuard`)
         };
         GateState Gates;
 
@@ -2326,6 +2335,7 @@ private:
     friend class BotInstanceController;
     friend class BotKeystoneOrders;
     friend class BotBoonOrders;
+    friend class BotPullApproachOrders;
     /// The event-summoned bosses of every map that has rows in
     /// `world.instance_event_summoned` (map id -> the rows). Loaded once, read by
     /// `FullClear`.
