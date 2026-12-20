@@ -1,0 +1,8 @@
+# Brewmaster talent scripts (item 1903): each new mechanic is seen at least once this boot, no script fails Validate()
+log "did not pass Validate\(\) function of script `spell_monk_(keg_smash|tiger_palm|breath_of_fire_dragonfire_brew|celestial_infusion|stagger_debuff_aura)`" == 0
+log "Training of Niuzao 383733: Viadok. stagger level" >= 1
+log "DmgDone .*owner Viadok. spell 387621 " >= 1
+log "Empty Barrel 1265307: Viadok. Keg Smash tosses" >= 1
+log "DmgDone .*owner Viadok. spell 1265133 " >= 1
+log "DmgDone .*owner Viadok. spell 452333 " >= 1
+log "DmgDone .*owner Viadok. spell 121253 eff 1 .*pctDone" >= 1

@@ -49,6 +49,14 @@ enum MonkSpells
     SPELL_MONK_BLACK_OX_BREW                            = 115399,
     SPELL_MONK_BREATH_OF_FIRE_BREWMASTER                = 115181,
     SPELL_MONK_SALSALABIMS_STRENGTH                     = 383697,
+    SPELL_MONK_STORMSTOUTS_LAST_KEG                     = 383707,
+    SPELL_MONK_TRAINING_OF_NIUZAO                       = 383714,
+    SPELL_MONK_TRAINING_OF_NIUZAO_BUFF                  = 383733,
+    SPELL_MONK_DRAGONFIRE_BREW                          = 383994,
+    SPELL_MONK_DRAGONFIRE_BREW_DAMAGE                   = 387621,
+    SPELL_MONK_FACE_PALM                                = 389942,
+    SPELL_MONK_EMPTY_BARREL_BUFF                        = 1265307,
+    SPELL_MONK_EMPTY_BARREL_DAMAGE                      = 1265133,
     SPELL_MONK_BREWMASTER_MONK                          = 137023,
     SPELL_MONK_BURST_OF_LIFE_TALENT                     = 399226,
     SPELL_MONK_BURST_OF_LIFE_HEAL                       = 399230,
@@ -960,6 +968,27 @@ class spell_monk_stagger_debuff_aura : public AuraScript
 
         // Set amount on damage aura (or cast it if needed)
         CastOrChangeTickDamage(perTick);
+
+        UpdateTrainingOfNiuzao(GetTarget(), GetId());
+    }
+
+    // Training of Niuzao 383714 is a dummy aura talent: 383733 gives EFFECT_0 points of mastery per Stagger level
+    // (Light 1, Moderate 2, Heavy 3), as SimulationCraft's training_of_niuzao_buff_t.
+    static void UpdateTrainingOfNiuzao(Unit* monk, uint32 staggerSpellId)
+    {
+        AuraEffect const* talent = monk->GetAuraEffect(SPELL_MONK_TRAINING_OF_NIUZAO, EFFECT_0);
+        if (!talent)
+            return;
+        int32 const level = staggerSpellId == SPELL_MONK_STAGGER_HEAVY ? 3 : staggerSpellId == SPELL_MONK_STAGGER_MODERATE ? 2 : 1;
+        int32 const mastery = level * talent->GetAmountAsInt();
+        if (AuraEffect const* buff = monk->GetAuraEffect(SPELL_MONK_TRAINING_OF_NIUZAO_BUFF, EFFECT_0))
+        {
+            if (buff->GetAmountAsInt() == mastery)
+                return;
+            monk->RemoveAurasDueToSpell(SPELL_MONK_TRAINING_OF_NIUZAO_BUFF);
+        }
+        monk->CastSpell(monk, SPELL_MONK_TRAINING_OF_NIUZAO_BUFF, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_BASE_POINT0, mastery));
+        TC_LOG_DEBUG("spells.monk", "Training of Niuzao 383733: {} stagger level {} -> mastery +{}", monk->GetName(), level, mastery);
     }
 
     void OnRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes mode)
@@ -979,6 +1008,7 @@ class spell_monk_stagger_debuff_aura : public AuraScript
 
         // Remove damage aura
         GetTarget()->RemoveAura(SPELL_MONK_STAGGER_DAMAGE_AURA);
+        GetTarget()->RemoveAurasDueToSpell(SPELL_MONK_TRAINING_OF_NIUZAO_BUFF);
     }
 
     void Register() override
@@ -1109,8 +1139,8 @@ class spell_monk_keg_smash : public SpellScript
 {
     bool Validate(SpellInfo const* spellInfo) override
     {
-        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_5 } })
-            && ValidateSpellInfo({ SPELL_MONK_SHUFFLE, SPELL_MONK_SHUFFLE_TALENT, SPELL_MONK_STAGGER, SPELL_MONK_PURIFYING_BREW });
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_7 } })
+            && ValidateSpellInfo({ SPELL_MONK_SHUFFLE, SPELL_MONK_SHUFFLE_TALENT, SPELL_MONK_STAGGER, SPELL_MONK_PURIFYING_BREW, SPELL_MONK_EMPTY_BARREL_DAMAGE });
     }
 
     void HandleBrewCooldowns(SpellEffIndex /*effIndex*/) const
@@ -1139,11 +1169,36 @@ class spell_monk_keg_smash : public SpellScript
         caster->GetSpellHistory()->ResetCooldown(SPELL_MONK_BREATH_OF_FIRE_BREWMASTER, true);
     }
 
+    // EFFECT_7: the primary target takes that percent more; Stormstout's Last Keg 383707 EFFECT_0 (a dummy aura talent)
+    // multiplies it again, as SimulationCraft's keg_smash_t target_multiplier entries.
+    void CalcPrimaryTarget(SpellEffectInfo const& /*effInfo*/, Unit const* victim, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (victim != GetExplTargetUnit())
+            return;
+        AddPct(pctMod, GetEffectInfo(EFFECT_7).CalcValue(GetCaster()));
+        if (AuraEffect const* lastKeg = GetCaster()->GetAuraEffect(SPELL_MONK_STORMSTOUTS_LAST_KEG, EFFECT_0))
+            AddPct(pctMod, lastKeg->GetAmount());
+    }
+
+    // Empty Barrel 1265307 (Bring Me Another): the next Keg Smash tosses the barrel 1265133 at its target and spends the buff
+    void HandleEmptyBarrel() const
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetExplTargetUnit();
+        if (!target || !caster->HasAura(SPELL_MONK_EMPTY_BARREL_BUFF))
+            return;
+        caster->RemoveAurasDueToSpell(SPELL_MONK_EMPTY_BARREL_BUFF);
+        caster->CastSpell(target, SPELL_MONK_EMPTY_BARREL_DAMAGE, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
+        TC_LOG_DEBUG("spells.monk", "Empty Barrel 1265307: {} Keg Smash tosses the barrel at {}", caster->GetName(), target->GetName());
+    }
+
     void Register() override
     {
         OnEffectHitTarget += SpellEffectFn(spell_monk_keg_smash::HandleBrewCooldowns, EFFECT_3, SPELL_EFFECT_DUMMY);
         OnEffectHitTarget += SpellEffectFn(spell_monk_keg_smash::HandleShuffle, EFFECT_5, SPELL_EFFECT_DUMMY);
+        CalcDamage += SpellCalcDamageFn(spell_monk_keg_smash::CalcPrimaryTarget);
         AfterCast += SpellCastFn(spell_monk_keg_smash::HandleSalsalabimsStrength);
+        AfterCast += SpellCastFn(spell_monk_keg_smash::HandleEmptyBarrel);
     }
 };
 
@@ -1161,8 +1216,26 @@ static void TriggerOverwhelmingForce(Spell* spell, Unit* caster, Unit* target, i
     int32 const amount = CalculatePct(damage, talent->GetAmount());
     if (amount <= 0)
         return;
-    caster->CastSpell(target, OverwhelmingForceDamage, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
-        .SetTriggeringSpell(spell).AddSpellMod(SPELLVALUE_BASE_POINT0, amount));
+
+    // Enemies in a line in front of the monk, the target included; damage reduced above EFFECT_1 targets (sqrt(N0/N)).
+    float const range = sSpellMgr->AssertSpellInfo(OverwhelmingForceDamage, DIFFICULTY_NONE)->GetMaxRange(false);
+    std::list<Unit*> enemies;
+    Trinity::AnyUnfriendlyUnitInObjectRangeCheck check(caster, caster, range + caster->GetCombatReach());
+    Trinity::UnitListSearcher searcher(caster, enemies, check);
+    Cell::VisitAllObjects(caster, searcher, range + caster->GetCombatReach());
+    std::vector<Unit*> struck{ target };
+    for (Unit* enemy : enemies)
+        if (enemy != target && enemy->IsInCombat() && caster->IsValidAttackTarget(enemy)
+            && caster->HasInLine(enemy, enemy->GetCombatReach(), caster->GetCombatReach()))
+            struck.push_back(enemy);
+
+    int32 const fullTargets = talent->GetBase()->GetEffect(EFFECT_1) ? talent->GetBase()->GetEffect(EFFECT_1)->GetAmountAsInt() : 0;
+    int32 each = amount;
+    if (fullTargets > 0 && int32(struck.size()) > fullTargets)
+        each = int32(amount * std::sqrt(float(fullTargets) / float(struck.size())));
+    for (Unit* enemy : struck)
+        caster->CastSpell(enemy, OverwhelmingForceDamage, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
+            .SetTriggeringSpell(spell).AddSpellMod(SPELLVALUE_BASE_POINT0, each));
 }
 
 // 205523 - Blackout Kick (Brewmaster)
@@ -1197,6 +1270,63 @@ class spell_monk_blackout_kick : public SpellScript
     }
 };
 
+// 115181 - Breath of Fire (Brewmaster)
+// Dragonfire Brew 383994 EFFECT_0 (a dummy aura): after Breath of Fire the monk breathes fire that many more times, 1.5 s
+// apart, each 387621, as SimulationCraft's breath_of_fire_t::execute.
+class spell_monk_breath_of_fire_dragonfire_brew : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_DRAGONFIRE_BREW_DAMAGE });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_MONK_DRAGONFIRE_BREW);
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        AuraEffect const* talent = caster->GetAuraEffect(SPELL_MONK_DRAGONFIRE_BREW, EFFECT_0);
+        if (!talent)
+            return;
+        for (int32 i = 1; i <= talent->GetAmountAsInt(); ++i)
+            caster->m_Events.AddEventAtOffset([caster]
+            {
+                if (caster->IsAlive())
+                    caster->CastSpell(caster, SPELL_MONK_DRAGONFIRE_BREW_DAMAGE, TRIGGERED_FULL_MASK);
+            }, Milliseconds(1500 * i));
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_monk_breath_of_fire_dragonfire_brew::HandleAfterCast);
+    }
+};
+
+// 1241059 - Celestial Infusion: the absorb takes EFFECT_1 percent of each hit, up to its total
+class spell_monk_celestial_infusion : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+    }
+
+    void HandleAbsorb(AuraEffect* /*aurEff*/, DamageInfo& dmgInfo, uint32& absorbAmount) const
+    {
+        AuraEffect const* share = GetEffect(EFFECT_1);
+        if (!share)
+            return;
+        absorbAmount = std::min<uint32>(absorbAmount, CalculatePct(dmgInfo.GetDamage(), share->GetAmount()));
+    }
+
+    void Register() override
+    {
+        OnEffectAbsorb += AuraEffectAbsorbFn(spell_monk_celestial_infusion::HandleAbsorb, EFFECT_0);
+    }
+};
+
 // 100780 - Tiger Palm
 class spell_monk_tiger_palm : public SpellScript
 {
@@ -1213,7 +1343,11 @@ class spell_monk_tiger_palm : public SpellScript
 
     void HandleBrewCooldowns(SpellEffIndex /*effIndex*/) const
     {
-        ReduceBrewCooldowns(GetCaster(), GetEffectValue(), GetSpellInfo()->Id);
+        SpellEffectValue seconds = GetEffectValue();
+        // Face Palm 389942 EFFECT_2 (a dummy aura) adds milliseconds to Tiger Palm's Brew cooldown reduction
+        if (AuraEffect const* facePalm = GetCaster()->GetAuraEffect(SPELL_MONK_FACE_PALM, EFFECT_2))
+            seconds += facePalm->GetAmount() / 1000.0;
+        ReduceBrewCooldowns(GetCaster(), seconds, GetSpellInfo()->Id);
     }
 
     void HandleOverwhelmingForce()
@@ -5228,6 +5362,8 @@ void AddSC_monk_spell_scripts()
     RegisterSpellScript(spell_monk_stagger_debuff_aura);
     RegisterSpellScript(spell_monk_thunder_focus_tea);
     RegisterSpellScript(spell_monk_tiger_palm);
+    RegisterSpellScript(spell_monk_breath_of_fire_dragonfire_brew);
+    RegisterSpellScript(spell_monk_celestial_infusion);
     RegisterSpellScript(spell_monk_tigers_lust);
     RegisterSpellScript(spell_monk_ancient_teachings);
     RegisterSpellScript(spell_monk_chi_warding);
