@@ -417,7 +417,8 @@ void BotRotationMgr::OnTimelineGroupCooldownCast(Player* bot, SpellInfo const* i
         return;
     BotEvent("Combat", "timeline", "group_cooldown").Bot(bot).UInt("spell", info->Id).Str("spell_name", (*info->SpellName)[LOCALE_enUS])
         .UInt("members_deadly", uint32(deadly.size())).Str("members", names).UInt("threshold", sBotTimeline->GroupCooldownMembers())
-        .Bool("healer", IsPartyHealer(bot)).UInt("window_ms", sBotTimeline->HorizonMs()).UInt("order_id", orderId).Emit();
+        .Bool("healer", IsPartyHealer(bot)).UInt("window_ms", sBotTimeline->HorizonMs()).UInt("order_id", orderId)
+        .Real("party_incoming_6s_pct", PartyIncomingPct(bot, 6000)).UInt("pack_arrivals_3s", PackArrivals(bot, 3000)).Emit();
     if (!deadly.empty())
         sBotTimeline->AddWatch("group_cooldown", std::move(deadly), bot->GetName(), info->Id, now, names);
 }

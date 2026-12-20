@@ -143,6 +143,9 @@ namespace BotRotationDsl
         G_ElemIncomingPct,
         // The survival projection's consumers
         G_SelfDeadly, G_TargetExternalClaimed, G_GroupCooldownClaimed, G_DeadlyCount,
+        // The party's projected health loss and the attackers walking in (`BotRotationMgr::PartyIncomingPct`, `PackArrivals`),
+        // and a `party_members` element's projection (`projected_hp_pct`, `projected_loss_pct(ms)`)
+        G_PartyIncomingPct, G_PackArrivals, G_ElemProjectedHpPct, G_ElemProjectedLossPct,
         G_GroupCooldownMembers, G_ElemDeadly, G_ElemDeadlyByAbility, G_ElemExternalClaimed,
         // An encounter's raid damage event the healers' raid cooldowns answer (BotEncounter::RaidCooldownWindow)
         G_RaidCooldownWindow,

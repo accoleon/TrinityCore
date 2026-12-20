@@ -64,10 +64,11 @@ public:
     bool IsEnabled() const { return _predictMs > 0; }
     uint32 GetPredictMs() const { return _predictMs; }
 
-    /// Damage \a victim really took (the applied amount). A player's window feeds the projection;
-    /// a creature's (hit by a player or a player's pet) is the drain rate a SMART_EVENT_HEALTH_PCT
-    /// prediction reads.
-    void OnDamage(Unit const* victim, uint64 damage);
+    /// Damage \a victim really took (the applied amount) and the part of the hit its absorbs took (\a absorbed: shields and
+    /// a Brewmaster's Stagger). A player's window feeds the projection; a creature's (hit by a player or a player's pet) is
+    /// the drain rate a SMART_EVENT_HEALTH_PCT prediction reads. \a selfTick: the victim's own periodic damage (Stagger's
+    /// ticks), counted in the damage rate and left out of the health share (it is the deferred part of earlier hits).
+    void OnDamage(Unit const* victim, uint64 damage, uint64 absorbed = 0, bool selfTick = false);
     /// Healing \a target really received (the effective gain, overheal excluded).
     void OnHeal(Unit const* target, uint64 heal);
     /// Drop \a guid's window (logout: the HealPredict entry of BotMgr::LogoutBot's teardown list).
@@ -91,6 +92,10 @@ public:
         bool FromFirstEvent = false;
         uint64 FirstDamage = 0;
         uint64 FirstHeal = 0;
+        /// The health share's two sums (`BotHealProjectMath::HealthShare`): the damage applied from hits other than the
+        /// member's own periodic damage, and the absorbed part of those hits.
+        uint64 ShareApplied = 0;
+        uint64 Absorbed = 0;
     };
     Window Read(ObjectGuid guid) const;
 
@@ -174,13 +179,15 @@ private:
         std::array<uint64, BUCKETS> Damage = { };
         std::array<uint64, BUCKETS> Heal = { };
         std::array<uint32, BUCKETS> Hits = { };
+        std::array<uint64, BUCKETS> ShareApplied = { };
+        std::array<uint64, BUCKETS> Absorbed = { };
         uint32 FirstMs = 0;
         uint32 LastMs = 0;
         uint64 FirstDamage = 0;
         uint64 FirstHeal = 0;
     };
 
-    void Add(Unit const* unit, uint64 damage, uint64 heal);
+    void Add(Unit const* unit, uint64 damage, uint64 heal, uint64 shareApplied = 0, uint64 absorbed = 0);
 
     uint32 _predictMs = 0;
     mutable std::mutex _lock;

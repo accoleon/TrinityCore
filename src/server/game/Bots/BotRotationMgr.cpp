@@ -993,6 +993,10 @@ namespace BotRotationDsl
         // A `party_members` element's predicted incoming damage within N ms, % of its max
         // health (the `target_incoming_pct` value of that member); `lead_*` symbols as there.
         { "incoming_pct",            G_ElemIncomingPct,      true, 1 },
+        // A `party_members` element's projected health (`target_projected_hp_pct` of that member) and its projected health
+        // loss within N ms (the loss term of the same projection, every source on the health scale).
+        { "projected_hp_pct",        G_ElemProjectedHpPct,   true  },
+        { "projected_loss_pct",      G_ElemProjectedLossPct, true, 1 },
         // The survival projection's consumers. `self_deadly`: the bot's own projection is deadly (after
         // the claimed externals); `deadly`: a party member's; `deadly_by_ability`: the driver is a boss
         // ability or a hit that alone takes the member below the floor, never melee attrition; `external_claimed`: a party
@@ -1003,6 +1007,12 @@ namespace BotRotationDsl
         { "target_external_claimed", G_TargetExternalClaimed, false },
         { "group_cooldown_claimed",  G_GroupCooldownClaimed, false },
         { "deadly_count",            G_DeadlyCount,          false },
+        // The sum over the party's members of each one's projected health loss within N ms (% of that member's maximum
+        // health; `ProjectedHealthPct`'s loss: casts, swings in reach and of the attackers walking in, the periodic damage
+        // on the member, on the health scale); `pack_arrivals(ms)`: the attackers on a member, out of their reach, that
+        // arrive within N ms. `lead_*` symbols as in `target_incoming_pct`.
+        { "party_incoming_pct",      G_PartyIncomingPct,     false, 1 },
+        { "pack_arrivals",           G_PackArrivals,         false, 1 },
         { "group_cooldown_members",  G_GroupCooldownMembers, false },
         { "raid_cooldown_window",    G_RaidCooldownWindow,   false },
         { "deadly",                  G_ElemDeadly,           true  },
@@ -2300,6 +2310,21 @@ namespace BotRotationDsl
             return pct;
         }
 
+        /// A look-ahead argument: N ms, or a `lead_*` symbol's `Bot.Heal.LeadMs.*` key; 0 when absent or not positive.
+        uint32 LookAheadArg(Expr const& node, Context& ctx, Element const* element)
+        {
+            if (node.Args.empty())
+                return 0;
+            int64 ms = EvalNumber(*node.Args[0], ctx, element);
+            if (ms == -1)
+                ms = sBotHealPredict->GetLeadMs(BotHealPredict::Lead::Absorb);
+            else if (ms == -2)
+                ms = sBotHealPredict->GetLeadMs(BotHealPredict::Lead::External);
+            else if (ms == -3)
+                ms = sBotHealPredict->GetLeadMs(BotHealPredict::Lead::Heal);
+            return ms > 0 ? uint32(std::min<int64>(ms, 60000)) : 0;
+        }
+
         /// One gate. The mapping of each name onto an engine fact is the table above; the pointer
         /// gates ask the manager (`TargetSource`), so both rotation kinds read the same scan.
         Value GateValue(GateId gate, Expr const& node, Context& ctx, Element const* element)
@@ -2984,6 +3009,31 @@ namespace BotRotationDsl
                             .UInt("threshold", sBotTimeline->GroupCooldownMembers()).Bool("blocked", sBotRotationMgr->GroupCooldownBlocked(bot)).Emit();
                     return Value::Num(int64(count));
                 }
+                case G_PartyIncomingPct:
+                {
+                    uint32 const ms = LookAheadArg(node, ctx, element);
+                    return Value::Num(ms ? int64(sBotRotationMgr->PartyIncomingPct(bot, ms)) : 0);
+                }
+                case G_PackArrivals:
+                {
+                    uint32 const ms = LookAheadArg(node, ctx, element);
+                    return Value::Num(ms ? int64(sBotRotationMgr->PackArrivals(bot, ms)) : 0);
+                }
+                case G_ElemProjectedHpPct:
+                {
+                    Unit* const unit = element && element->Unit ? element->Unit : static_cast<Unit*>(bot);
+                    return Value::Num(int64(sBotRotationMgr->ProjectedHealthPct(bot, unit)));
+                }
+                case G_ElemProjectedLossPct:
+                {
+                    Unit* const unit = element && element->Unit ? element->Unit : static_cast<Unit*>(bot);
+                    uint32 const ms = LookAheadArg(node, ctx, element);
+                    if (!ms || !sBotHealPredict->IsIncomingEnabled())
+                        return Value::Num(0);
+                    BotRotationMgr::HealProjection p;
+                    sBotRotationMgr->ProjectedHealthPct(bot, unit, &p, ms, false);
+                    return Value::Num(int64(p.LossPct));
+                }
                 case G_GroupCooldownMembers:
                     return Value::Num(sBotTimeline->GroupCooldown() ? int64(sBotTimeline->GroupCooldownMembers()) : 99);
                 case G_RaidCooldownWindow:
@@ -3531,7 +3581,7 @@ namespace BotRotationDsl
     /// (`first(party_members, incoming_pct(...) >= N)`): such a rule heals like a `party_member` one.
     bool TargetPicksOnIncoming(Expr const& node)
     {
-        if (node.Type == Expr::Kind::Gate && (node.Gate == G_ElemIncomingPct || node.Gate == G_ElemDeadly
+        if (node.Type == Expr::Kind::Gate && (node.Gate == G_ElemIncomingPct || node.Gate == G_ElemProjectedLossPct || node.Gate == G_ElemProjectedHpPct || node.Gate == G_ElemDeadly
             || node.Gate == G_ElemDeadlyByAbility || node.Gate == G_ElemExternalClaimed))
             return true;
         for (Expr const* const arg : node.Args)

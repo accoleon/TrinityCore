@@ -114,6 +114,8 @@ public:
         bool Deadly = false;
         bool DeadlyIfUnkicked = false;  // some member is deadly when this cast is not kicked (its damage unhalved)
         bool InRange = true;            // a melee stream: the victim is inside the attacker's reach
+        uint32 ArriveMs = 0;            // a melee stream out of reach: ms from the build until the attacker reaches its victim
+                                        // (`BotHealProjectMath::ArrivalMs`, the victim's walk to a gather's stand included)
         bool Boss = false;              // the caster is a dungeon or world boss (its abilities are timeline abilities)
         uint8 KickRank = 0;             // the kick danger rank (1 deadly .. 5 the rest) of an interruptible entry, 0 = not ranked
         std::string KickReason;         // why that rank

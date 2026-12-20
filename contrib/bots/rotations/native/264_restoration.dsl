@@ -30,6 +30,11 @@ include _kits/group_cd.dsl 98008
 # Healing Tide Totem 108280 the same way, the next window's group cooldown (Rq8vjW6TXLaMwYPA#1 Restoration casts Spirit Link
 # Totem 6 and Healing Tide Totem 8 times).
 include _kits/group_cd.dsl 108280
+# In a party (under 10 members) no stand puts three members under the deadly floor (only the tank under the pack is): Healing
+# Tide Totem when the party's projected health loss within 6 s sums to 300 percent of a member's health, Spirit Link Totem at
+# 250 percent, the next window (every source on the health scale: the tank's Stagger and absorbs, the arriving pack, bleeds).
+include _kits/group_cd_party.dsl 108280 300
+include _kits/group_cd_party.dsl 98008 250
 # The instance controller's sequence plan: the raid cooldown its order names, issued shortly before the planned
 # raid damage window (assigned_group_cooldown_spell); group_cooldown_claimed lets the order's holder through.
 include _kits/group_cd_assigned.dsl 108280
@@ -115,8 +120,9 @@ when knows(73685) and ready(73685) and in_combat and group_members < 10 and keys
 when knows(1064) and ready(1064) and in_combat and group_members < 10 and keystone_running and count(party_members, alive and hp_pct <= 90 and distance <= 40) >= 2 and any(party_members, alive and hp_pct <= 90 and distance <= 40 and (role != tank or hp_pct <= 70)) -> cast 1064 lowest_hp(party_members, alive and hp_pct <= 90 and distance <= 40 and (role != tank or hp_pct <= 70))
 when knows(8004) and ready(8004) and in_combat and group_members < 10 and keystone_running and any(party_members, alive and hp_pct <= 85 and distance <= 40 and (role != tank or hp_pct <= 70)) -> cast 8004 lowest_hp(party_members, alive and hp_pct <= 85 and distance <= 40 and (role != tank or hp_pct <= 70))
 when knows(1064) and ready(1064) and in_combat and group_members < 10 and keystone_running and group_tank and group_tank_hp * 100 <= group_tank_max_hp * 85 -> cast 1064 group_tank
-# Item 1033: pre-Riptide: the first member with enemy damage worth 15 percent of its health landing within Bot.Heal.LeadMs (item 995, from Discipline's Power Word: Shield row).
-when knows(61295) and ready(61295) and not keystone_running -> cast 61295 first(party_members, incoming_pct(lead_absorb) >= 15 and not has_aura(61295))
+# Item 1033: pre-Riptide: the first member projected to lose 15 percent of its health within Bot.Heal.LeadMs (item 995, from
+# Discipline's Power Word: Shield row): casts, the melee on it and of the pack still walking in, and the bleeds on it.
+when knows(61295) and ready(61295) and not keystone_running -> cast 61295 first(party_members, projected_loss_pct(lead_absorb) >= 15 and not has_aura(61295))
 # Riptide on cooldown, spread first: a member at 85 percent or less without the bot's Riptide, else one with it.
 when knows(61295) and self_level >= 10 and ready(61295) and not target_aura(61295) and target_hp_pct <= 85 and not keystone_running -> cast 61295 party_member
 when knows(61295) and self_level >= 10 and ready(61295) and in_combat and target_hp_pct <= 85 and not keystone_running -> cast 61295 party_member
@@ -127,6 +133,10 @@ when knows(73685) and ready(73685) and in_combat and group_members < 10 and targ
 # In a party (under 10 members) with two or more members at 90 percent or less, Chain Heal takes the member projected below
 # 60 percent ahead of the single-target Healing Wave: the reference Restoration (Rq8vjW6TXLaMwYPA#1, +24) casts Chain Heal 37,
 # Healing Wave 17 and Riptide 27 in the Hoardmonger fight, where the tank's melee and the party-wide damage overlap.
+# In a party Healing Wave first goes to a member other than the tank projected under 60 percent (the health-scale
+# projection: a Razor Dive bleed's ticks count, the tank's Stagger and absorbs hold its projection up), ahead of the
+# party_member rows below, which rank the tank first.
+when knows(8004) and self_level >= 4 and ready(8004) and in_combat and group_members < 10 and any(party_members, role != tank and projected_hp_pct <= 60 and distance <= 40) -> cast 8004 first(party_members, role != tank and projected_hp_pct <= 60 and distance <= 40)
 when knows(1064) and self_level >= 10 and ready(1064) and in_combat and group_members < 10 and count(party_members, hp_pct <= 95) >= 2 and target_projected_hp_pct <= 59 and not keystone_running -> cast 1064 party_member
 # Item 1033: top off with Healing Surge the member projected below 60 percent (item 1125: was 50).
 when knows(8004) and ready(8004) and target_projected_hp_pct <= 59 and not keystone_running -> cast 8004 party_member
@@ -165,10 +175,10 @@ when knows(1064) and self_level >= 10 and ready(1064) and in_combat and group_me
 # In a party (under 10 members) Healing Wave goes to a hurt member other than the tank, the most hurt band first: the
 # reference Restoration (Rq8vjW6TXLaMwYPA#1, +24) casts 20 of its 23 Healing Waves of route pulls 1-10 on itself and the
 # damage dealers (the Razor Dive bleeds) and 3 on the Brewmaster, whose own heals (Celestial Fortune, Gift of the Ox)
-# refill it; the tank takes Healing Wave from the projected-60% row above and from 70 percent below.
-when knows(8004) and self_level >= 4 and ready(8004) and in_combat and group_members < 10 and any(party_members, role != tank and hp_pct <= 60 and distance <= 40) -> cast 8004 first(party_members, role != tank and hp_pct <= 60 and distance <= 40)
-when knows(8004) and self_level >= 4 and ready(8004) and in_combat and group_members < 10 and any(party_members, role != tank and hp_pct <= 75 and distance <= 40) -> cast 8004 first(party_members, role != tank and hp_pct <= 75 and distance <= 40)
-when knows(8004) and self_level >= 4 and ready(8004) and in_combat and group_members < 10 and any(party_members, role != tank and hp_pct <= 90 and distance <= 40) -> cast 8004 first(party_members, role != tank and hp_pct <= 90 and distance <= 40)
+# refill it; the tank takes Healing Wave from the projected-60% row above and from 70 percent below. The bands read the
+# member's projected health (its 60 percent band is the row ahead of Chain Heal above).
+when knows(8004) and self_level >= 4 and ready(8004) and in_combat and group_members < 10 and any(party_members, role != tank and projected_hp_pct <= 75 and distance <= 40) -> cast 8004 first(party_members, role != tank and projected_hp_pct <= 75 and distance <= 40)
+when knows(8004) and self_level >= 4 and ready(8004) and in_combat and group_members < 10 and any(party_members, role != tank and projected_hp_pct <= 90 and distance <= 40) -> cast 8004 first(party_members, role != tank and projected_hp_pct <= 90 and distance <= 40)
 # step 3: 8004 Healing Surge (Healing Wave 77472 for Restoration) - item 1125: the tank under a pack is healed from 80
 # percent, not 60; in a party from 70 percent (the rows above take the other members).
 when knows(8004) and self_level >= 4 and ready(8004) and target_hp_pct <= 80 and (group_members < 2 or group_members >= 10 or target_hp_pct <= 70) and not keystone_running -> cast 8004 party_member

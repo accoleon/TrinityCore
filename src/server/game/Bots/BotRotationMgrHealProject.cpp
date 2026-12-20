@@ -30,6 +30,7 @@
 #include "SpellAuras.h"
 #include "BotHazardMgr.h"
 #include "BotHealPredict.h"
+#include "BotHealProjectMath.h"
 #include "BotConsumables.h"
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
@@ -1051,7 +1052,43 @@ void BotRotationMgr::LogPredictedCast(Player const* bot, Unit* caster, uint32 sp
     ev.UInt("victim_count", count).Str("victims", victims.empty() ? std::string("nobody in the party") : victims).Emit();
 }
 
-float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealProjection* out) const
+namespace
+{
+    /// The periodic damage ticks landing on \a member within \a lookAheadMs from the auras already on it: an enemy's
+    /// (bleeds, poisons, damage over time) into \a hostile, the member's own (a Brewmaster's Stagger pool) into \a own.
+    /// Each tick is its amount as `AuraEffect::HandlePeriodicDamageAurasTick` computes it (the caster's bonus done, the
+    /// member's bonus taken; a percent aura of the member's maximum health), before absorbs.
+    void PeriodicDamageWithin(Unit* member, uint32 lookAheadMs, float& hostile, float& own)
+    {
+        hostile = own = 0.0f;
+        for (AuraType type : { SPELL_AURA_PERIODIC_DAMAGE, SPELL_AURA_PERIODIC_DAMAGE_PERCENT, SPELL_AURA_PERIODIC_LEECH })
+            for (AuraEffect const* const auraEffect : member->GetAuraEffectsByType(type))
+            {
+                Unit* const caster = auraEffect->GetCaster();
+                bool const self = auraEffect->GetCasterGUID() == member->GetGUID();
+                if (!self && (!caster || !caster->IsHostileTo(member)))
+                    continue;
+                uint32 const ticks = BotHealProjectMath::PeriodicTicksWithin(auraEffect->GetPeriodicTimer(), auraEffect->GetPeriod(),
+                    auraEffect->GetBase()->GetDuration(), lookAheadMs);
+                if (!ticks)
+                    continue;
+                float amount = float(std::max(0, auraEffect->GetAmountAsInt()));
+                if (type == SPELL_AURA_PERIODIC_DAMAGE_PERCENT)
+                    amount = float(member->GetMaxHealth()) * amount / 100.0f;
+                else if (type == SPELL_AURA_PERIODIC_DAMAGE && caster && !self)
+                {
+                    uint32 const stacks = !auraEffect->GetSpellEffectInfo().EffectAttributes.HasFlag(SpellEffectAttributes::SuppressPointsStacking)
+                        ? auraEffect->GetBase()->GetStackAmount() : 1;
+                    uint32 const done = caster->SpellDamageBonusDone(member, auraEffect->GetSpellInfo(), uint32(amount), DOT,
+                        auraEffect->GetSpellEffectInfo(), stacks, nullptr, auraEffect);
+                    amount = float(member->SpellDamageBonusTaken(caster, auraEffect->GetSpellInfo(), done, DOT));
+                }
+                (self ? own : hostile) += amount * float(ticks);
+            }
+    }
+}
+
+float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealProjection* out, uint32 lookAheadMsArg, bool listCasts) const
 {
     float const nowPct = member ? member->GetHealthPct() : 0.0f;
     if (out)
@@ -1064,7 +1101,7 @@ float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealPr
         return nowPct;
 
     float const maxHealth = float(std::max<uint64>(1, member->GetMaxHealth()));
-    uint32 const lookAheadMs = sBotHealPredict->GetPredictMs();
+    uint32 const lookAheadMs = lookAheadMsArg ? lookAheadMsArg : sBotHealPredict->GetPredictMs();
     float const lookAheadS = float(lookAheadMs) / 1000.0f;
     bool const predict = sBotHealPredict->IsIncomingEnabled();
 
@@ -1079,34 +1116,50 @@ float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealPr
     // (a) cast bars and (c) predicted casts landing within the look-ahead.
     // The heal line (\a out) lists the predicted casts of the longest lead time too; the
     // projection counts the look-ahead's.
-    std::vector<HealProjection::Cast>* const casts = out ? &out->Casts : nullptr;
-    uint32 const listMs = out && predict ? std::max({ lookAheadMs, sBotHealPredict->GetLeadMs(BotHealPredict::Lead::Absorb),
+    std::vector<HealProjection::Cast>* const casts = out && listCasts ? &out->Casts : nullptr;
+    uint32 const listMs = casts && predict ? std::max({ lookAheadMs, sBotHealPredict->GetLeadMs(BotHealPredict::Lead::Absorb),
         sBotHealPredict->GetLeadMs(BotHealPredict::Lead::External), sBotHealPredict->GetLeadMs(BotHealPredict::Lead::Heal) }) : lookAheadMs;
     float const incomingPct = IncomingCastPct(bot, member, listMs, casts, lookAheadMs);
 
     // (b) The melee swings due within the look-ahead from an attacker on the member, inside its
     // reach: the first when the attack timer runs out, then one per attack speed. Each is the
-    // attacker's average weapon damage after the member's armor.
+    // attacker's average weapon damage after the member's armor. With the predicted casts on, an attacker
+    // still walking in counts the swings after its arrival.
     float swingPct = 0.0f;
     float swings = 0.0f;
+    float arrivingPct = 0.0f;
+    float arrivingSwings = 0.0f;
+    uint32 arriving = 0;
     BotTimeline::ListPtr const timeline = sBotTimeline->IsEnabled() && member->IsPlayer() ? AcquireTimeline(member) : nullptr;
     if (timeline)
     {
-        // The list's melee streams on the member, inside the attacker's reach.
+        // The list's melee streams on the member.
         uint32 const age = GameTime::GetGameTimeMS() - timeline->BuiltMs;
         for (BotTimeline::Entry const& entry : timeline->Entries)
         {
-            if (entry.SpellId || !entry.InRange)
+            if (entry.SpellId || (!entry.InRange && !predict))
                 continue;
             for (BotTimeline::Target const& target : entry.Targets)
             {
                 if (target.Member != member->GetGUID())
                     continue;
-                uint32 const timer = entry.DueMs > age ? entry.DueMs - age : 0;
                 uint32 const speed = std::max<uint32>(1, entry.IntervalMs);
+                if (!entry.InRange)
+                {
+                    if (entry.ArriveMs == BotHealProjectMath::NEVER_MS)
+                        continue;
+                    uint32 const arrive = entry.ArriveMs > age ? entry.ArriveMs - age : 0;
+                    float const count = BotHealProjectMath::SwingsWithin(lookAheadMs, arrive, speed, true);
+                    if (arrive <= lookAheadMs)
+                        ++arriving;
+                    arrivingSwings += count;
+                    arrivingPct += count * target.HitDamage * 100.0f / maxHealth;
+                    continue;
+                }
+                uint32 const timer = entry.DueMs > age ? entry.DueMs - age : 0;
                 if (timer > lookAheadMs)
                     continue;
-                float const count = predict ? std::max(1.0f, float(lookAheadMs) / float(speed))
+                float const count = predict ? BotHealProjectMath::SwingsWithin(lookAheadMs, timer, speed, false)
                     : float(1 + (lookAheadMs - timer) / speed);
                 swings += count;
                 swingPct += count * target.HitDamage * 100.0f / maxHealth;
@@ -1143,6 +1196,7 @@ float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealPr
 
     float projected;
     float damageRate = 0.0f, healRate = 0.0f, rateLoss = 0.0f, eventsLoss = 0.0f, loss = 0.0f;
+    float periodicPct = 0.0f, staggerPct = 0.0f, share = 1.0f;
     if (!predict)
     {
         // The projection (`Bot.Heal.IncomingPredict` on): the window's net rate plus every
@@ -1152,16 +1206,25 @@ float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealPr
     else
     {
         // The loss is the larger of the window's damage rate over the look-ahead and the
-        // hits already due (cast bars, predicted casts, swings) - the window's rate already holds
+        // hits already due (cast bars, predicted casts, swings, the arriving attackers' swings, the periodic
+        // damage already ticking on the member) - the window's rate already holds
         // the past hits of the same sources, so the two are never added. The rate leaves out the
         // window's opening hit (one hit a moment ago is the window's start, not a rate).
+        // The rate is health really lost; the events are before absorbs, so they are put on the health scale by the
+        // member's health share (shields and Stagger take the rest), and the member's own Stagger ticks are added back.
         float const rateDamagePct = float(window.Damage - window.FirstDamage) * 100.0f / maxHealth;
         float const rateHealPct = float(window.Heal - window.FirstHeal) * 100.0f / maxHealth;
         damageRate = rateDamagePct / windowS;
         healRate = rateHealPct / windowS;
         rateLoss = damageRate * lookAheadS;
-        eventsLoss = incomingPct + swingPct;
-        loss = std::max(rateLoss, eventsLoss);
+        float periodic = 0.0f, own = 0.0f;
+        PeriodicDamageWithin(member, lookAheadMs, periodic, own);
+        periodicPct = periodic * 100.0f / maxHealth;
+        staggerPct = own * 100.0f / maxHealth;
+        share = BotHealProjectMath::HealthShare(window.ShareApplied, window.Absorbed, uint64(maxHealth / 100.0f));
+        float const eventsRaw = incomingPct + swingPct + arrivingPct + periodicPct;
+        eventsLoss = eventsRaw * share + staggerPct;
+        loss = BotHealProjectMath::ProjectedLossPct(rateLoss, eventsRaw, share, staggerPct);
         projected = std::clamp(nowPct - loss + healRate * lookAheadS, 0.0f, 100.0f);
     }
 
@@ -1181,6 +1244,88 @@ float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealPr
         out->RateLossPct = rateLoss;
         out->EventsLossPct = eventsLoss;
         out->LossPct = loss;
+        out->CastPct = incomingPct;
+        out->ArrivingPct = arrivingPct;
+        out->ArrivingSwings = arrivingSwings;
+        out->Arriving = arriving;
+        out->PeriodicPct = periodicPct;
+        out->StaggerPct = staggerPct;
+        out->HealthShare = share;
+        out->LookAheadMs = lookAheadMs;
     }
     return projected;
+}
+
+float BotRotationMgr::PartyIncomingPct(Player const* bot, uint32 lookAheadMs) const
+{
+    if (!bot || !sBotHealPredict->IsIncomingEnabled() || !lookAheadMs)
+        return 0.0f;
+    float sum = 0.0f;
+    auto const add = [&](Player* member)
+    {
+        if (!member || !member->IsAlive() || member->GetMap() != bot->GetMap())
+            return;
+        HealProjection p;
+        ProjectedHealthPct(bot, member, &p, lookAheadMs, false);
+        sum += p.LossPct;
+    };
+    if (Group const* const group = bot->GetGroup())
+    {
+        for (GroupReference const& reference : group->GetMembers())
+            add(reference.GetSource());
+    }
+    else
+        add(const_cast<Player*>(bot));
+    return sum;
+}
+
+uint32 BotRotationMgr::PackArrivals(Player const* bot, uint32 withinMs) const
+{
+    if (!bot || !sBotTimeline->IsEnabled())
+        return 0;
+    BotTimeline::ListPtr const timeline = AcquireTimeline(const_cast<Player*>(bot));
+    if (!timeline)
+        return 0;
+    uint32 const age = GameTime::GetGameTimeMS() - timeline->BuiltMs;
+    uint32 count = 0;
+    for (BotTimeline::Entry const& entry : timeline->Entries)
+    {
+        if (entry.SpellId || entry.InRange || entry.ArriveMs == BotHealProjectMath::NEVER_MS)
+            continue;
+        if ((entry.ArriveMs > age ? entry.ArriveMs - age : 0) <= withinMs)
+            ++count;
+    }
+    return count;
+}
+
+void BotRotationMgr::LogPartyProjection(Player* bot) const
+{
+    if (!bot || !bot->IsInCombat() || !sBotHealPredict->IsIncomingEnabled() || !IsPartyHealer(bot))
+        return;
+    uint32 const now = GameTime::GetGameTimeMS();
+    if (!sBotTimeline->Throttle(Trinity::StringFormat("hproj:{}", bot->GetGUID().GetCounter()), now, 1000))
+        return;
+    float const party6s = PartyIncomingPct(bot, 6000);
+    uint32 const arrivals3s = PackArrivals(bot, 3000);
+    auto const emit = [&](Player* member)
+    {
+        if (!member || !member->IsAlive() || member->GetMap() != bot->GetMap())
+            return;
+        HealProjection p;
+        ProjectedHealthPct(bot, member, &p, 0, false);
+        FightSpan(BotEvent("Combat", "heal", "projection").Bot(bot), bot).Str("member", member->GetName())
+            .UInt("member_guid", member->GetGUID().GetCounter()).Real("now_pct", p.NowPct).Real("projected_pct", p.ProjectedPct)
+            .Real("loss_pct", p.LossPct).Real("rate_loss_pct", p.RateLossPct).Real("due_pct", p.EventsLossPct)
+            .Real("melee_pct", p.SwingPct).Real("swings", p.Swings).Real("arriving_pct", p.ArrivingPct).UInt("arriving", p.Arriving)
+            .Real("periodic_pct", p.PeriodicPct).Real("stagger_pct", p.StaggerPct).Real("cast_pct", p.CastPct)
+            .Real("health_share", p.HealthShare).Real("heal_rate_pct_per_sec", p.HealRatePctPerSec).UInt("look_ahead_ms", p.LookAheadMs)
+            .Real("party_incoming_6s_pct", party6s).UInt("pack_arrivals_3s", arrivals3s).Emit();
+    };
+    if (Group const* const group = bot->GetGroup())
+    {
+        for (GroupReference const& reference : group->GetMembers())
+            emit(reference.GetSource());
+    }
+    else
+        emit(bot);
 }

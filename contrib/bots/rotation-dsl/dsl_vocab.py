@@ -312,6 +312,14 @@ GATES.update({
     "target_external_claimed":     ("bool", 0),   # a party external or defensive already claims the step target's predicted hit
     "group_cooldown_claimed":      ("bool", 0),   # a group cooldown stands for this window, or a party healer still has the first call
     "deadly_count":                ("int",  0),   # party members projected deadly within the horizon
+    # the sum over the party's members of each one's projected health loss within N ms (% of that member's maximum health:
+    # casts, swings in reach and of the attackers walking in, periodic damage on the member, on the health scale)
+    "party_incoming_pct":          ("int",  1),
+    # the attackers on a party member, out of their reach, that arrive within N ms
+    "pack_arrivals":               ("int",  1),
+    # a `party_members` element's projected health and its projected health loss within N ms (BotRotationMgr::ProjectedHealthPct)
+    "projected_hp_pct":            ("int",  0),
+    "projected_loss_pct":          ("int",  1),
     "group_cooldown_members":      ("int",  0),   # Bot.Timeline.GroupCooldownMembers (99 with the key off)
     "raid_cooldown_window":        ("bool", 0),   # an encounter raid damage event's window (BotEncounter::RaidCooldownWindow)
     "deadly":                      ("bool", 0),
@@ -345,6 +353,8 @@ ELEMENT_FIELDS: frozenset[str] = frozenset((
     "spell_id", "stacks", "remaining_ms", "dispel_type", "dispellable",
     # item 810: a target block's candidate (the target layer's source answers them)
     "distance", "pack", "is_objective", "incoming_pct",
+    # a party member's projection
+    "projected_hp_pct", "projected_loss_pct",
     # item 1033 phase C
     "deadly", "deadly_by_ability", "external_claimed",
     # a party member stands still in a pending impact it has to have walked out of

@@ -463,6 +463,8 @@ namespace BotRotationDetail
 
 bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& program, bool debug)
 {
+    // A party healer's projection of every member, once a second in combat (`Combat.heal.projection`).
+    LogPartyProjection(bot);
     BotRotationDsl::Context ctx(bot, bot->GetVictim(), *this);
     // The first rule that wanted to cast and what stopped it, for `Combat.rotation.idle`.
     BotRotationState& idleState = StateFor(bot);
@@ -1436,7 +1438,9 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                     if (predicting && p.IncomingPredict)
                         ev.Real("loss_pct", p.LossPct).Real("rate_loss_pct", p.RateLossPct).Real("damage_rate_pct_per_sec", p.DamageRatePctPerSec)
                             .Real("look_ahead_s", float(sBotHealPredict->GetPredictMs()) / 1000.0f).Real("due_pct", p.EventsLossPct)
-                            .Real("heal_rate_pct_per_sec", p.HealRatePctPerSec).Str("predicted", predicted);
+                            .Real("heal_rate_pct_per_sec", p.HealRatePctPerSec).Str("predicted", predicted)
+                            .Real("arriving_pct", p.ArrivingPct).UInt("arriving", p.Arriving).Real("periodic_pct", p.PeriodicPct)
+                            .Real("stagger_pct", p.StaggerPct).Real("health_share", p.HealthShare);
                     ev.Emit();
                 }
 

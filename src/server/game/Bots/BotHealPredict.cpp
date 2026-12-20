@@ -67,14 +67,17 @@ void BotHealPredict::Load()
         .UInt("lead_external_ms", _leadMs[1]).UInt("lead_heal_ms", _leadMs[2]).Emit();
 }
 
-void BotHealPredict::OnDamage(Unit const* victim, uint64 damage)
+void BotHealPredict::OnDamage(Unit const* victim, uint64 damage, uint64 absorbed, bool selfTick)
 {
-    if (!IsEnabled() || !victim || !damage)
+    if (!IsEnabled() || !victim || (!damage && !absorbed))
         return;
     // A creature's window is only the drain rate a HEALTH_PCT prediction reads.
     if (!victim->IsPlayer() && !IsIncomingEnabled())
         return;
-    Add(victim, damage, 0);
+    if (selfTick)
+        Add(victim, damage, 0);
+    else
+        Add(victim, damage, 0, damage, victim->IsPlayer() ? absorbed : 0);
 }
 
 void BotHealPredict::OnEnemySpellHit(Unit const* attacker, Unit const* victim, SpellInfo const* spell, uint64 amount)
@@ -551,7 +554,7 @@ void BotHealPredict::OnHeal(Unit const* target, uint64 heal)
     Add(target, 0, heal);
 }
 
-void BotHealPredict::Add(Unit const* unit, uint64 damage, uint64 heal)
+void BotHealPredict::Add(Unit const* unit, uint64 damage, uint64 heal, uint64 shareApplied, uint64 absorbed)
 {
     uint32 const now = GameTime::GetGameTimeMS();
     uint32 const slot = now / BUCKET_MS;
@@ -580,8 +583,12 @@ void BotHealPredict::Add(Unit const* unit, uint64 damage, uint64 heal)
         entry.Damage[index] = 0;
         entry.Heal[index] = 0;
         entry.Hits[index] = 0;
+        entry.ShareApplied[index] = 0;
+        entry.Absorbed[index] = 0;
     }
 
+    entry.ShareApplied[index] += shareApplied;
+    entry.Absorbed[index] += absorbed;
     entry.Damage[index] += damage;
     entry.Heal[index] += heal;
     if (damage)
@@ -625,6 +632,8 @@ BotHealPredict::Window BotHealPredict::Read(ObjectGuid guid) const
         window.Damage += entry.Damage[i];
         window.Heal += entry.Heal[i];
         window.Hits += entry.Hits[i];
+        window.ShareApplied += entry.ShareApplied[i];
+        window.Absorbed += entry.Absorbed[i];
     }
 
     // The window covers from its first event, or from the oldest bucket still counted.

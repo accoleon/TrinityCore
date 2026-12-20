@@ -321,6 +321,9 @@ public:
     /// gather, or the stand ended: the pack collapsed or the stand's bound passed). The rotations hold their burst cooldowns
     /// on it, as the reference players hold them until the gathered pack is compacted on the tank.
     bool PullPackStacked(Player* bot, float yd, float pct) const;
+    /// While \a bot draws a chained gather toward a `Party` stand (`PullGatherPhase` 1): the milliseconds its walk to the
+    /// stand spot still takes at its run speed (the creatures chasing it reach it only after it stops); 0 otherwise.
+    uint32 PullStandWalkMs(Player* bot) const;
 
     /// The run's first gather owns `bot`'s movement - it is
     /// walking to a placed party object to take from it, or it is a placer

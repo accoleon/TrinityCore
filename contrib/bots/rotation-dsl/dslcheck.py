@@ -150,6 +150,8 @@ DERIVED_GATES = frozenset((
     "distance", "pack", "is_objective",
     # item 995
     "incoming_pct",
+    # a party member's projection
+    "projected_hp_pct", "projected_loss_pct",
     # item 1033 phase C
     "deadly", "deadly_by_ability", "external_claimed",
 ))

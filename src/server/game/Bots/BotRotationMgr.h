@@ -1187,8 +1187,17 @@ public:
         float DamageRatePctPerSec = 0.0f;   // the window's damage rate, the window's first hit excluded
         float HealRatePctPerSec = 0.0f;
         float RateLossPct = 0.0f;           // damage rate x look-ahead
-        float EventsLossPct = 0.0f;         // cast bars + predicted casts + swings due within the look-ahead
+        float EventsLossPct = 0.0f;         // the events on the health scale: (casts + swings + arriving swings + periodic) x
+                                            // the health share + the member's own Stagger ticks
         float LossPct = 0.0f;
+        float CastPct = 0.0f;               // cast bars + predicted casts within the look-ahead (before absorbs)
+        float ArrivingPct = 0.0f;           // the swings of the attackers still walking in, from their arrival (before absorbs)
+        float ArrivingSwings = 0.0f;
+        uint32 Arriving = 0;                // attackers on the member out of reach that arrive within the look-ahead
+        float PeriodicPct = 0.0f;           // the ticks of the enemy periodic damage auras already on the member (before absorbs)
+        float StaggerPct = 0.0f;            // the member's own periodic damage ticks (a Brewmaster's Stagger pool)
+        float HealthShare = 1.0f;           // applied / (applied + absorbed) of the member's window (`BotHealProjectMath::HealthShare`)
+        uint32 LookAheadMs = 0;
     };
 
     /// \a member's health percent `Bot.Heal.PredictMs` ahead, as \a bot's party-heal
@@ -1197,7 +1206,17 @@ public:
     /// the member within the look-ahead, minus the melee swings due on it within the look-ahead.
     /// Clamped to 0..100. With the key at 0 it is the health now. \a out, when given, receives
     /// the terms (the log path; the pick itself passes null and allocates nothing).
-    float ProjectedHealthPct(Player const* bot, Unit* member, HealProjection* out = nullptr) const;
+    /// \a lookAheadMs: the look-ahead (0 = `Bot.Heal.PredictMs`); \a listCasts: \a out receives each cast (the heal line).
+    float ProjectedHealthPct(Player const* bot, Unit* member, HealProjection* out = nullptr, uint32 lookAheadMs = 0,
+        bool listCasts = true) const;
+    /// The party gate `party_incoming_pct(ms)`: the sum over \a bot's alive party members on its map of each one's projected
+    /// health loss within \a lookAheadMs (`HealProjection::LossPct`, % of that member's maximum health).
+    float PartyIncomingPct(Player const* bot, uint32 lookAheadMs) const;
+    /// The party gate `pack_arrivals(ms)`: the creatures attacking a member of \a bot's party from out of their reach that
+    /// arrive within \a withinMs (the timeline's melee streams, `BotTimeline::Entry::ArriveMs`).
+    uint32 PackArrivals(Player const* bot, uint32 withinMs) const;
+    /// One `Combat.heal.projection` event per party member, at most once a second per healer, while \a bot is in combat.
+    void LogPartyProjection(Player* bot) const;
 
     /// The enemy damage landing on \a member within \a horizonMs, % of its max health:
     /// every cast bar of an engaged enemy and, with `Bot.Heal.IncomingPredict`, every cast its

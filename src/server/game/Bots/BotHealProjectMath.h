@@ -1,0 +1,92 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along with
+ * this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef TRINITYCORE_BOT_HEAL_PROJECT_MATH_H
+#define TRINITYCORE_BOT_HEAL_PROJECT_MATH_H
+
+#include "Define.h"
+#include <algorithm>
+#include <limits>
+
+/// The arithmetic of a healer's projection of one member's health (`BotRotationMgr::ProjectedHealthPct`), kept free of
+/// units so the offline tests read it: when a creature walking in reaches its victim, how many swings and periodic ticks
+/// land inside a look-ahead, the share of the member's incoming damage that reaches its health, and the projected loss.
+namespace BotHealProjectMath
+{
+    /// A creature that never reaches its victim inside any look-ahead.
+    constexpr uint32 NEVER_MS = std::numeric_limits<uint32>::max();
+
+    /// Milliseconds until a creature \a distYd from its victim stands inside its melee reach \a reachYd, running at
+    /// \a speedYdPerS, plus \a victimWalkMs: the victim's own remaining walk to where it stops (a tank bringing a chained
+    /// gather to its stand). 0 inside reach; `NEVER_MS` for a creature that cannot move.
+    inline uint32 ArrivalMs(float distYd, float reachYd, float speedYdPerS, uint32 victimWalkMs)
+    {
+        if (distYd <= reachYd)
+            return 0;
+        if (speedYdPerS <= 0.1f)
+            return NEVER_MS;
+        float const ms = (distYd - reachYd) / speedYdPerS * 1000.0f + float(victimWalkMs);
+        return ms >= float(NEVER_MS) ? NEVER_MS : uint32(ms);
+    }
+
+    /// The swings one melee stream lands inside \a lookAheadMs. A creature inside reach whose next swing is due within the
+    /// look-ahead counts its swing rate, at least one swing (`max(1, look-ahead / attack time)`); a creature still walking
+    /// in counts the part of the look-ahead left after it arrives, `(look-ahead - arrival) / attack time`.
+    inline float SwingsWithin(uint32 lookAheadMs, uint32 firstMs, uint32 intervalMs, bool arriving)
+    {
+        float const interval = float(std::max<uint32>(1, intervalMs));
+        if (firstMs > lookAheadMs)
+            return 0.0f;
+        if (arriving)
+            return float(lookAheadMs - firstMs) / interval;
+        return std::max(1.0f, float(lookAheadMs) / interval);
+    }
+
+    /// The ticks of a periodic aura effect inside \a lookAheadMs: the next one at \a timerMs (at least 1 ms), then one per
+    /// \a periodMs, none past the aura's remaining \a durationMs (negative: permanent).
+    inline uint32 PeriodicTicksWithin(int32 timerMs, int32 periodMs, int32 durationMs, uint32 lookAheadMs)
+    {
+        if (periodMs <= 0)
+            return 0;
+        uint32 ticks = 0;
+        for (int64 at = std::max<int32>(1, timerMs); at <= int64(lookAheadMs) && (durationMs < 0 || at <= durationMs); at += periodMs)
+            ++ticks;
+        return ticks;
+    }
+
+    /// The share of a member's incoming damage that reaches its health: the damage applied over (applied + absorbed) in its
+    /// window, 1 while the window holds less than \a minTotal (too little to learn from). Absorbs here are every shield and
+    /// a Brewmaster's Stagger, which moves its part of each hit into the pool that ticks later.
+    inline float HealthShare(uint64 applied, uint64 absorbed, uint64 minTotal)
+    {
+        uint64 const total = applied + absorbed;
+        if (!total || total < minTotal)
+            return 1.0f;
+        return float(applied) / float(total);
+    }
+
+    /// The projected loss over the look-ahead, % of the member's maximum health: the larger of the window's damage rate
+    /// (already health applied) and the events due (\a eventsRawPct before absorbs, times \a share, plus the Stagger ticks
+    /// \a deferredPct the member will take from its own pool). The two are never added: the rate holds the past hits of
+    /// the same sources.
+    inline float ProjectedLossPct(float rateLossPct, float eventsRawPct, float share, float deferredPct)
+    {
+        return std::max(rateLossPct, eventsRawPct * std::clamp(share, 0.0f, 1.0f) + deferredPct);
+    }
+}
+
+#endif

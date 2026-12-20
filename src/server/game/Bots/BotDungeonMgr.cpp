@@ -399,6 +399,22 @@ bool BotDungeonMgr::PullPackStacked(Player* bot, float yd, float pct) const
     return !fighting || float(near) * 100.0f >= pct * float(fighting);
 }
 
+uint32 BotDungeonMgr::PullStandWalkMs(Player* bot) const
+{
+    if (PullGatherPhase(bot) != 1)
+        return 0;
+
+    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+    if (!entry)
+        return 0;
+
+    Run const& r = *entry;
+    if (r.Chain.StandKind != ChainStandKind::Party)
+        return 0;
+    float const speed = std::max(1.0f, bot->GetSpeed(MOVE_RUN));
+    return uint32(bot->GetExactDist2d(r.Chain.StandPos) / speed * 1000.0f);
+}
+
 bool BotDungeonMgr::ConjureOwnsMovement(Player* bot) const
 {
     if (!bot || !bot->IsInWorld() || !bot->IsAlive() || bot->IsInCombat())

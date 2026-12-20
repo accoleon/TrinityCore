@@ -17,6 +17,7 @@
 // BotRotationMgr: building the party timeline (scripted enemy casts, heal effects, kick danger and control names).
 
 #include "BotRotationMgr.h"
+#include "BotHealProjectMath.h"
 #include "BotPerf.h"
 #include "BotAI.h"
 #include "BotCombatMetrics.h"
@@ -809,6 +810,13 @@ namespace
                 entry.LandMs = entry.DueMs;
                 entry.IntervalMs = std::max<uint32>(1, enemy->GetBaseAttackTime(BASE_ATTACK));
                 entry.InRange = enemy->HasUnitState(UNIT_STATE_MELEE_ATTACKING) && enemy->IsWithinMeleeRange(victimMember);
+                // Out of reach (walking in, or chasing a tank that brings a chained gather to its stand): when it arrives.
+                if (!entry.InRange)
+                {
+                    uint32 const walkMs = sBotLfgMgr->IsPartyTank(victimMember) ? sBotDungeonMgr->PullStandWalkMs(victimMember) : 0;
+                    entry.ArriveMs = BotHealProjectMath::ArrivalMs(enemy->GetExactDist(victimMember), enemy->GetMeleeRange(victimMember),
+                        enemy->GetSpeed(MOVE_RUN), walkMs);
+                }
                 float const levelScale = enemy->GetDamageMultiplierForTarget(victimMember);
                 float const average = (float(*enemy->m_unitData->MinDamage) + float(*enemy->m_unitData->MaxDamage)) / 2.0f * levelScale;
                 uint32 const reduced = Unit::IsDamageReducedByArmor(SPELL_SCHOOL_MASK_NORMAL)
