@@ -36,14 +36,23 @@ KEEP = ('call', 'carrier', 'why', 'state', 'seconds', 'route_goal', 'route_point
 
 open_rec = None
 summaries = []
+last_death = None
+deaths_at_last = 0
 for t, name, kind, payload, x, y, z in rows:
     p = json.loads(payload)
     if kind == 'Combat.death.held' and p.get('rule') not in ('RecoveryRelease',):
         continue
     brief = {k: p[k] for k in KEEP if k in p}
     print(f"{hms(t)} {name:12s} {kind:28s} ({x:.0f},{y:.0f},{z:.0f}) {json.dumps(brief)}")
+    if kind == 'Combat.death.died' and open_rec is None:
+        deaths_at_last = deaths_at_last + 1 if last_death == t else 1
+        last_death = t
     if kind == 'Group.recovery.start':
-        open_rec = {'start': t, 'first_death': None, 'resume': None, 'pull': None, 'wipe': False, 'deaths': 0}
+        # The death that opens a recovery is written in the same tick, just before the start row.
+        near = last_death is not None and t - last_death <= 1000
+        open_rec = {'start': t, 'first_death': last_death if near else None, 'resume': None, 'pull': None, 'wipe': False,
+                    'deaths': deaths_at_last if near else 0}
+        continue
     if open_rec is not None:
         if kind == 'Combat.death.died':
             open_rec['deaths'] += 1

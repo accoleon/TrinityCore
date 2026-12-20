@@ -1,0 +1,107 @@
+01:32:01 Viadok       Group.pull.pull              (4332,-4987,101) {"picker": "walk_clear", "name": "Thornclaw Gatherer", "pull_n": 1, "result": "pulling"}
+01:32:13 Viadok       Group.pull.pull              (4335,-5002,102) {"picker": "walk_clear", "name": "Spirit of Hunger", "pull_n": 2, "result": "pulling"}
+01:32:37 Viadok       Group.pull.pull              (4302,-4988,96) {"picker": "engaged", "name": "Keen-Eyed Striker", "pull_n": 3, "result": "pulling"}
+01:32:49 Viadok       Group.pull.pull              (4297,-4976,97) {"picker": "walk_clear", "name": "Keen-Eyed Striker", "pull_n": 4, "result": "pulling"}
+01:33:00 Viadok       Group.pull.pull              (4289,-4958,95) {"picker": "walk_clear", "name": "Keen-Eyed Striker", "pull_n": 5, "result": "pulling"}
+01:33:20 Viadok       Group.pull.pull              (4282,-4975,88) {"picker": "walk_clear", "name": "Thornclaw Gatherer", "pull_n": 6, "result": "pulling"}
+01:33:25 Tuflashor    Combat.death.died            (4267,-4996,87) {"killer_name": ""}
+01:33:25 Viadok       Combat.death.died            (4276,-4982,87) {"killer_name": ""}
+01:33:25 Kukokarn     Combat.death.died            (4277,-4982,87) {"killer_name": ""}
+01:33:25 Tretrarreis  Combat.death.died            (4267,-4996,87) {"killer_name": ""}
+01:33:25 Saedragliax  Combat.death.died            (4267,-4995,87) {"killer_name": ""}
+01:33:25 Tuflashor    Group.wipe.wipe              (4267,-4996,87) {"dead": 5, "result": "detected"}
+01:33:25 Tuflashor    Group.recovery.start         (4267,-4996,87) {"route_points": 37, "in_combat": false, "dead": 5}
+01:33:25 Tuflashor    Group.recovery.point         (4267,-4996,87) {"why": "wipe", "route_goal": 30, "route_points": 37}
+01:33:25 Tuflashor    Group.recovery.call          (4267,-4996,87) {"call": "release", "carrier": "", "dead_ms": 0, "wipe": true}
+01:33:25 Viadok       Group.recovery.call          (4276,-4982,87) {"call": "release", "carrier": "", "dead_ms": 0, "wipe": true}
+01:33:25 Kukokarn     Group.recovery.call          (4277,-4982,87) {"call": "release", "carrier": "", "dead_ms": 0, "wipe": true}
+01:33:25 Tretrarreis  Group.recovery.call          (4267,-4996,87) {"call": "release", "carrier": "", "dead_ms": 0, "wipe": true}
+01:33:25 Saedragliax  Group.recovery.call          (4267,-4995,87) {"call": "release", "carrier": "", "dead_ms": 0, "wipe": true}
+01:33:25 Tuflashor    Combat.death.held            (4267,-4996,87) {"rule": "RecoveryRelease"}
+01:33:25 Viadok       Combat.death.held            (4276,-4982,87) {"rule": "RecoveryRelease"}
+01:33:25 Kukokarn     Combat.death.held            (4277,-4982,87) {"rule": "RecoveryRelease"}
+01:33:25 Tretrarreis  Combat.death.held            (4267,-4996,87) {"rule": "RecoveryRelease"}
+01:33:25 Saedragliax  Combat.death.held            (4267,-4995,87) {"rule": "RecoveryRelease"}
+01:33:30 Viadok       Combat.death.revived         (4411,-4920,19) {"how": "dungeon_entrance", "dead_ms": 5588}
+01:33:31 Kukokarn     Combat.death.revived         (4411,-4920,19) {"how": "dungeon_entrance", "dead_ms": 5911}
+01:33:31 Tuflashor    Combat.death.revived         (4411,-4920,19) {"how": "dungeon_entrance", "dead_ms": 6221}
+01:33:31 Tretrarreis  Combat.death.revived         (4411,-4920,19) {"how": "dungeon_entrance", "dead_ms": 6543}
+01:33:32 Saedragliax  Combat.death.revived         (4411,-4920,19) {"how": "dungeon_entrance", "dead_ms": 6863}
+01:33:32 Tuflashor    Group.recovery.resume_state  (4413,-4920,18) {"state": "gather", "seconds": 6.531, "buffs_missing": 8, "lacking": "Tuflashor: Skyfury; Viadok: Skyfury; Kukokarn: Skyfury; Tretrarreis: Mark of the Wild/Skyfury; Saedragliax: Battle Shout/Mark of the Wild/Skyfury", "bound": false}
+01:33:37 Kukokarn     Group.recovery.skip          (4439,-4927,13) {"route_at": 1, "yd": 6.057216167449951, "stalled_ms": 6006}
+01:33:38 Viadok       Group.recovery.skip          (4446,-4927,14) {"route_at": 2, "yd": 8.002970695495605, "stalled_ms": 6004}
+01:33:39 Tuflashor    Group.recovery.skip          (4446,-4927,14) {"route_at": 2, "yd": 8.248360633850098, "stalled_ms": 6007}
+01:33:39 Saedragliax  Group.recovery.skip          (4446,-4927,14) {"route_at": 2, "yd": 8.088191032409668, "stalled_ms": 6009}
+01:33:39 Tretrarreis  Group.recovery.skip          (4446,-4927,14) {"route_at": 2, "yd": 8.01630687713623, "stalled_ms": 6001}
+01:33:43 Kukokarn     Group.recovery.skip          (4446,-4927,14) {"route_at": 2, "yd": 20.511621475219727, "stalled_ms": 6002}
+01:33:44 Viadok       Group.recovery.skip          (4453,-4927,12) {"route_at": 3, "yd": 20.94910430908203, "stalled_ms": 6002}
+01:33:45 Tuflashor    Group.recovery.skip          (4453,-4927,12) {"route_at": 3, "yd": 20.94910430908203, "stalled_ms": 6008}
+01:33:45 Saedragliax  Group.recovery.skip          (4453,-4927,12) {"route_at": 3, "yd": 20.94910430908203, "stalled_ms": 6005}
+01:33:45 Tretrarreis  Group.recovery.skip          (4453,-4927,12) {"route_at": 3, "yd": 20.94910430908203, "stalled_ms": 6005}
+01:33:49 Kukokarn     Group.recovery.skip          (4453,-4927,12) {"route_at": 3, "yd": 20.94910430908203, "stalled_ms": 6007}
+01:33:50 Viadok       Group.recovery.skip          (4459,-4927,14) {"route_at": 4, "yd": 20.533273696899414, "stalled_ms": 6001}
+01:33:51 Tuflashor    Group.recovery.skip          (4459,-4927,14) {"route_at": 4, "yd": 20.533273696899414, "stalled_ms": 6004}
+01:33:51 Saedragliax  Group.recovery.skip          (4459,-4927,14) {"route_at": 4, "yd": 20.533273696899414, "stalled_ms": 6006}
+01:33:51 Tretrarreis  Group.recovery.skip          (4459,-4927,14) {"route_at": 4, "yd": 20.533273696899414, "stalled_ms": 6006}
+01:33:55 Kukokarn     Group.recovery.skip          (4459,-4927,14) {"route_at": 4, "yd": 20.533273696899414, "stalled_ms": 6009}
+01:33:56 Viadok       Group.recovery.skip          (4466,-4923,14) {"route_at": 5, "yd": 20.12938690185547, "stalled_ms": 6006}
+01:33:57 Tuflashor    Group.recovery.skip          (4466,-4923,14) {"route_at": 5, "yd": 20.12938690185547, "stalled_ms": 6005}
+01:33:57 Saedragliax  Group.recovery.skip          (4466,-4923,14) {"route_at": 5, "yd": 20.12938690185547, "stalled_ms": 6005}
+01:33:57 Tretrarreis  Group.recovery.skip          (4466,-4923,14) {"route_at": 5, "yd": 20.12938690185547, "stalled_ms": 6005}
+01:34:01 Kukokarn     Group.recovery.skip          (4466,-4923,14) {"route_at": 5, "yd": 20.12938690185547, "stalled_ms": 6001}
+01:34:02 Viadok       Group.recovery.skip          (4472,-4919,13) {"route_at": 6, "yd": 20.204389572143555, "stalled_ms": 6003}
+01:34:03 Tuflashor    Group.recovery.skip          (4472,-4919,13) {"route_at": 6, "yd": 20.204389572143555, "stalled_ms": 6000}
+01:34:03 Saedragliax  Group.recovery.skip          (4472,-4919,13) {"route_at": 6, "yd": 20.204389572143555, "stalled_ms": 6000}
+01:34:03 Tretrarreis  Group.recovery.skip          (4472,-4919,13) {"route_at": 6, "yd": 20.204389572143555, "stalled_ms": 6009}
+01:34:07 Kukokarn     Group.recovery.skip          (4472,-4919,13) {"route_at": 6, "yd": 20.204389572143555, "stalled_ms": 6002}
+01:34:08 Viadok       Travel.navlink.approach      (4428,-4922,16) {"result": "walking"}
+01:34:09 Tuflashor    Travel.navlink.approach      (4424,-4923,16) {"result": "walking"}
+01:34:09 Saedragliax  Travel.navlink.approach      (4424,-4923,16) {"result": "walking"}
+01:34:09 Tretrarreis  Travel.navlink.approach      (4428,-4922,16) {"result": "walking"}
+01:34:13 Kukokarn     Travel.navlink.approach      (4430,-4922,15) {"result": "walking"}
+01:34:15 Tuflashor    Travel.navlink.approach      (4475,-4914,13) {"result": "in_mouth"}
+01:34:15 Saedragliax  Travel.navlink.approach      (4475,-4913,13) {"result": "in_mouth"}
+01:34:16 Tretrarreis  Travel.navlink.approach      (4475,-4913,13) {"result": "in_mouth"}
+01:34:20 Kukokarn     Travel.navlink.approach      (4475,-4913,13) {"result": "in_mouth"}
+01:34:21 Tuflashor    Travel.navlink.approach      (4428,-4921,16) {"result": "walking"}
+01:34:21 Saedragliax  Travel.navlink.approach      (4427,-4921,16) {"result": "walking"}
+01:34:22 Tretrarreis  Travel.navlink.approach      (4431,-4920,15) {"result": "walking"}
+01:34:26 Kukokarn     Travel.navlink.approach      (4434,-4920,15) {"result": "walking"}
+01:34:27 Tuflashor    Travel.navlink.approach      (4475,-4912,13) {"result": "in_mouth"}
+01:34:27 Saedragliax  Travel.navlink.approach      (4475,-4912,13) {"result": "in_mouth"}
+01:34:28 Tretrarreis  Travel.navlink.approach      (4475,-4913,13) {"result": "in_mouth"}
+01:34:32 Kukokarn     Travel.navlink.approach      (4475,-4913,13) {"result": "in_mouth"}
+01:34:33 Tuflashor    Travel.navlink.approach      (4428,-4921,16) {"result": "walking"}
+01:34:33 Saedragliax  Travel.navlink.approach      (4427,-4921,16) {"result": "walking"}
+01:34:34 Tretrarreis  Travel.navlink.approach      (4432,-4921,15) {"result": "walking"}
+01:34:38 Kukokarn     Travel.navlink.approach      (4434,-4920,15) {"result": "walking"}
+01:34:39 Tuflashor    Travel.navlink.approach      (4475,-4913,13) {"result": "in_mouth"}
+01:34:39 Saedragliax  Travel.navlink.approach      (4475,-4911,13) {"result": "in_mouth"}
+01:34:40 Tretrarreis  Travel.navlink.approach      (4475,-4913,13) {"result": "in_mouth"}
+01:34:44 Kukokarn     Travel.navlink.approach      (4475,-4913,13) {"result": "in_mouth"}
+01:34:45 Tuflashor    Travel.navlink.approach      (4427,-4921,16) {"result": "walking"}
+01:34:45 Saedragliax  Travel.navlink.approach      (4428,-4921,16) {"result": "walking"}
+01:34:46 Tretrarreis  Travel.navlink.approach      (4432,-4920,15) {"result": "walking"}
+01:34:50 Kukokarn     Travel.navlink.approach      (4434,-4920,15) {"result": "walking"}
+01:34:51 Tuflashor    Travel.navlink.approach      (4475,-4913,13) {"result": "in_mouth"}
+01:34:51 Saedragliax  Travel.navlink.approach      (4475,-4914,13) {"result": "in_mouth"}
+01:34:52 Tretrarreis  Travel.navlink.approach      (4475,-4914,13) {"result": "in_mouth"}
+01:34:56 Kukokarn     Travel.navlink.approach      (4475,-4913,13) {"result": "in_mouth"}
+01:34:57 Tuflashor    Travel.navlink.approach      (4428,-4921,16) {"result": "walking"}
+01:34:57 Saedragliax  Travel.navlink.approach      (4428,-4921,16) {"result": "walking"}
+01:34:58 Tretrarreis  Travel.navlink.approach      (4432,-4921,15) {"result": "walking"}
+01:35:02 Kukokarn     Travel.navlink.approach      (4434,-4920,15) {"result": "walking"}
+01:35:03 Tuflashor    Travel.navlink.approach      (4475,-4915,13) {"result": "in_mouth"}
+01:35:03 Saedragliax  Travel.navlink.approach      (4475,-4914,13) {"result": "in_mouth"}
+01:35:04 Tretrarreis  Travel.navlink.approach      (4475,-4913,13) {"result": "in_mouth"}
+01:35:08 Kukokarn     Travel.navlink.approach      (4475,-4914,13) {"result": "in_mouth"}
+01:35:09 Tuflashor    Travel.navlink.approach      (4428,-4921,16) {"result": "walking"}
+01:35:09 Saedragliax  Travel.navlink.approach      (4428,-4921,16) {"result": "walking"}
+01:35:10 Tretrarreis  Travel.navlink.approach      (4432,-4920,15) {"result": "walking"}
+01:35:14 Kukokarn     Travel.navlink.approach      (4434,-4921,15) {"result": "walking"}
+01:35:15 Tuflashor    Travel.navlink.approach      (4475,-4914,13) {"result": "in_mouth"}
+01:35:15 Saedragliax  Travel.navlink.approach      (4475,-4914,13) {"result": "in_mouth"}
+01:35:16 Tretrarreis  Travel.navlink.approach      (4475,-4913,13) {"result": "in_mouth"}
+01:35:20 Kukokarn     Travel.navlink.approach      (4475,-4914,13) {"result": "in_mouth"}
+
+recovery at 01:33:25: death(s), 5 death(s); first death to resume not resumed; first death to next pull no pull yet
