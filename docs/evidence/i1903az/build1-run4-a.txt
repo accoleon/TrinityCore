@@ -1,0 +1,70 @@
+    0.2 Viadoka       boon pick {"boss": 241812, "use_entry": 257419, "spawn": 11000454, "aura": 1271545, "refresh_s": 0, "lacking": 5, "usable": 2, "yd": 133.1818084716797}
+    0.2 Viadoka       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 241813, "guard": "Thornclaw Gatherer", "guard_spawn": 11000473, "guard_yd": 17.932994842529297, "yd": 133.1818084716797}
+   15.4 Viadoka       route_pull {"route_pull": 1, "previous": 0, "boss": 241812, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000510, "yd": 95.15381622314453, "pack": 2}
+   15.4 Viadoka       chain      {"result": "nothing_to_gather", "chain": 12, "spawns": 4, "living": 2, "added": 0, "pack": 2, "tank_hp_pct": 100, "x": 4349.7998046875, "y": -4951.10009765625}
+   15.4 Viadoka       walk_plan  {"result": "planned", "pull_n": 1, "head_spawn": 11000510, "gather": false, "chain": 12, "legs": 1, "order": "11000510", "detours": 0, "blocked": 0, "route": true, "threats": 8, "asked_ms": 42}
+   15.5 Viadoka       walk_plan  {"result": "ended", "why": "opened", "pull_n": 1, "leg": 0, "legs": 1, "gather": false}
+   79.6 Viadoka       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 245855, "guard": "Spirit of Hunger", "guard_spawn": 11000504, "guard_yd": 15.817093849182129, "yd": 71.4850845336914}
+   83.4 Viadoka       route_pull {"route_pull": 2, "previous": 1, "boss": 241812, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000485, "yd": 77.90149688720703, "pack": 2}
+   83.5 Viadoka       approach   {"result": "blocked", "when": "plan", "pull_n": 2, "leg": 0, "legs": 1, "head_entry": 241813, "head": "Thornclaw Gatherer", "head_spawn": 11000485, "from_x": 4277.95703125, "from_y": -4977.1904296875, "head_yd": 76.56652069091797, "threats": 13, "on_way_entry": 245855, "on_way": "Spirit of Hunger", "on_way_spawn": 11000504, "on_way_radius": 15.5, "on_way_x": 4316.5498046875, "on_way_y": -5015.39990234375, "on_way_lin
+   83.5 Viadoka       walk_plan  {"result": "planned", "pull_n": 2, "head_spawn": 11000485, "gather": false, "chain": 0, "legs": 1, "order": "11000485", "detours": 0, "blocked": 1, "route": true, "threats": 13, "asked_ms": 40}
+   83.5 Viadoka       approach   {"result": "blocked", "when": "leg_start", "pull_n": 2, "leg": 0, "legs": 1, "head_entry": 241813, "head": "Thornclaw Gatherer", "head_spawn": 11000485, "from_x": 4277.95703125, "from_y": -4977.1904296875, "head_yd": 76.56652069091797, "threats": 13, "on_way_entry": 245855, "on_way": "Spirit of Hunger", "on_way_spawn": 11000504, "on_way_radius": 15.5, "on_way_x": 4316.5498046875, "on_way_y": -5015.39990234375, "on_wa
+   92.6 Viadoka       approach   {"result": "detour", "when": "walking", "pull_n": 2, "leg": 0, "legs": 1, "head_entry": 241813, "head": "Thornclaw Gatherer", "head_spawn": 11000485, "from_x": 4277.95703125, "from_y": -4977.1904296875, "head_yd": 76.56652069091797, "threats": 14, "side": 0, "waypoints_n": 0, "waypoints": "", "length_yd": 76.56652069091797, "tried": ""}
+   92.7 Viadoka       walk_plan  {"result": "ended", "why": "opened", "pull_n": 2, "leg": 0, "legs": 1, "gather": false}
+  166.5 Tuflashora    boon use {"result": "form", "boss": 241812, "use_type": "creature", "use_entry": 257419, "spawn": 11000454, "aura": 1271545, "order_id": 20, "form_spell": 5487, "cast_result": 0}
+  167.3 Tuflashora    boon use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 257419, "spawn": 11000454, "aura": 1271545, "order_id": 20, "tries": 1, "summary": "spellclicked creature 257419 'Warding Incense' (spell 0)"}
+  171.3 Viadoka       route_pull {"route_pull": 3, "previous": 2, "boss": 241812, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000520, "yd": 48.031700134277344, "pack": 3}
+  171.3 Viadoka       walk_plan  {"result": "planned", "pull_n": 3, "head_spawn": 11000520, "gather": false, "chain": 0, "legs": 1, "order": "11000520", "detours": 0, "blocked": 0, "route": true, "threats": 5, "asked_ms": 1}
+  171.4 Viadoka       walk_plan  {"result": "ended", "why": "opened", "pull_n": 3, "leg": 0, "legs": 1, "gather": false}
+  188.9 Viadoka       DIED by Earthwhisper Tender (241814)
+  189.6 Saedragliaxa  DIED by Spirit of Hunger (245855)
+  191.6 Tuflashora    DIED by Spirit of Hunger (245855)
+  191.6 Tuflashora    WIPE {"group":"Party-0-000000000001","instance_id":1,"result":"detected","dead":3,"members":5,"window_deaths":3,"window_s":30,"encounter":false,"wipe_n":1}
+  191.6 Kukokarna     WIPE {"group":"Party-0-000000000001","instance_id":1,"result":"regroup","dead":3,"members":5,"distance":131.5806121826172,"radius":10,"wipe_n":1}
+  193.6 Tretrarreisa  DIED by Spirit of Hunger (245855)
+  212.7 Kukokarna     DIED by Thornclaw Gatherer (241813)
+  323.2 Viadoka       route_pull {"route_pull": 4, "previous": 3, "boss": 241812, "entry": 241809, "name": "Curious Yearling", "spawn_id": 11000506, "yd": 133.8240509033203, "pack": 3}
+  323.2 Viadoka       walk_plan  {"result": "planned", "pull_n": 5, "head_spawn": 11000506, "gather": false, "chain": 0, "legs": 1, "order": "11000506", "detours": 0, "blocked": 0, "route": true, "threats": 12, "asked_ms": 30}
+  323.3 Viadoka       walk_plan  {"result": "ended", "why": "opened", "pull_n": 5, "leg": 0, "legs": 1, "gather": false}
+  383.0 Viadoka       route_pull {"route_pull": 5, "previous": 4, "boss": 241812, "entry": 241808, "name": "Territorial Matriarch", "spawn_id": 11000542, "yd": 91.4651870727539, "pack": 4}
+  383.1 Viadoka       approach   {"result": "blocked", "when": "plan", "pull_n": 6, "leg": 0, "legs": 1, "head_entry": 241808, "head": "Territorial Matriarch", "head_spawn": 11000542, "from_x": 4266.15283203125, "from_y": -5039.9501953125, "head_yd": 91.46435546875, "threats": 12, "on_way_entry": 245855, "on_way": "Spirit of Hunger", "on_way_spawn": 11000504, "on_way_radius": 15.5, "on_way_x": 4296.27001953125, "on_way_y": -5114.47021484375, "on_way
+  383.1 Viadoka       walk_plan  {"result": "planned", "pull_n": 6, "head_spawn": 11000542, "gather": false, "chain": 0, "legs": 1, "order": "11000542", "detours": 0, "blocked": 1, "route": true, "threats": 12, "asked_ms": 51}
+  383.1 Viadoka       approach   {"result": "blocked", "when": "leg_start", "pull_n": 6, "leg": 0, "legs": 1, "head_entry": 241808, "head": "Territorial Matriarch", "head_spawn": 11000542, "from_x": 4266.15283203125, "from_y": -5039.9501953125, "head_yd": 91.46435546875, "threats": 12, "on_way_entry": 245855, "on_way": "Spirit of Hunger", "on_way_spawn": 11000504, "on_way_radius": 15.5, "on_way_x": 4296.27001953125, "on_way_y": -5114.47021484375, "o
+  393.1 Viadoka       walk_plan  {"result": "ended", "why": "no_way", "pull_n": 6, "leg": 0, "legs": 1, "gather": false}
+  438.7 Kukokarna     DIED by Spirit of Hunger (245855)
+  441.8 Viadoka       DIED by Keen-Eyed Striker (241816)
+  447.5 Tuflashora    DIED by Keen-Eyed Striker (241816)
+  447.5 Tuflashora    WIPE {"group":"Party-0-000000000001","instance_id":1,"result":"detected","dead":3,"members":5,"window_deaths":3,"window_s":30,"encounter":false,"wipe_n":2}
+  447.5 Saedragliaxa  WIPE {"group":"Party-0-000000000001","instance_id":1,"result":"regroup","dead":3,"members":5,"distance":205.76414489746094,"radius":10,"wipe_n":2}
+  447.6 Tretrarreisa  DIED by Territorial Matriarch (241808)
+  458.5 Saedragliaxa  DIED by Spirit of Hunger (245855)
+  550.7 Saedragliaxa  DIED by Spirit of Hunger (245855)
+  577.3 Tretrarreisa  DIED by Spirit of Hunger (245855)
+  577.3 Tuflashora    DIED by Spirit of Hunger (245855)
+  577.3 Tuflashora    WIPE {"group":"Party-0-000000000001","instance_id":1,"result":"detected","dead":3,"members":5,"window_deaths":3,"window_s":30,"encounter":false,"wipe_n":3}
+
+pull  t(s)  picker      head                  pack engaged  not-in-pack (time after pull)       deaths
+   1   15.4  route       Thornclaw Gatherer      2       2                                                               
+   2   83.4  route       Thornclaw Gatherer      2       2                                                               
+   3  171.3  route       Thornclaw Gatherer      3       5  Earthwhisper Tender 11000528 @1.0s; Thornclaw Gatherer 11000 Viadoka,Saedragliaxa,Tuflashora,Tretrarreisa,Kukokarna
+   4  299.3  engaged     Starvation Effigy       1       0                                                               
+   5  323.2  route       Curious Yearling        3       3                                                               
+   6  383.0  route       Territorial Matriarc    4       1  Spirit of Hunger 11000504 @17.9s                             
+   7  400.9  engaged     Spirit of Hunger        1       5  Starvation Effigy 0 @3.0s; Keen-Eyed Striker 11000514 @27.7s Kukokarna,Viadoka,Tuflashora,Tretrarreisa,Saedragliaxa
+   8  495.7  engaged     Keen-Eyed Striker       4       1  Starvation Effigy 0 @23.5s                                   
+   9  538.5  engaged     Spirit of Hunger        5       1  Starvation Effigy 0 @2.5s; Starvation Effigy 0 @26.8s        Saedragliaxa,Tretrarreisa,Tuflashora
+== Spirit 00003D first hit 172.2 s, wipe at 212.732 (40.5 s)
+   done    9.92M  Earthwhisper Tender (241814)
+   done    6.73M  Spirit of Hunger (245855)
+   done    4.44M  Thornclaw Gatherer (241813)
+   done    3.53M  Starvation Effigy (245567)
+   done    1.51M  Viadoka (0)
+   Spirit of Hunger     first hit    0.0 s  killed -
+   Starvation Effigy    first hit    3.0 s  killed   14.6 s
+   Kukokarna      taken   3.58M Spirit of Hunger:1238725 1.87M, Thornclaw Gatherer:0 0.85M, Earthwhisper Tender:1241214 0.58M, Thornclaw Gatherer:1297699 0.28M
+   Saedragliaxa   taken   1.36M Spirit of Hunger:0 1.36M, Thornclaw Gatherer:0 0.00M
+   Tretrarreisa   taken   3.35M Spirit of Hunger:0 2.33M, Spirit of Hunger:1238725 1.03M
+   Tuflashora     taken   4.75M Spirit of Hunger:0 1.61M, Spirit of Hunger:1238725 0.96M, Earthwhisper Tender:1241214 0.76M, Earthwhisper Tender:0 0.72M
+   Viadoka        taken  10.09M Earthwhisper Tender:0 4.20M, Spirit of Hunger:0 2.37M, Viadoka:124255 1.71M, Spirit of Hunger:1238725 1.20M
+   deaths: 188.9 Viadoka by Earthwhisper Tender; 189.6 Saedragliaxa by Spirit of Hunger; 191.6 Tuflashora by Spirit of Hunger; 193.6 Tretrarreisa by Spirit of Hunger; 212.7 Kukokarna by Thornclaw Gatherer
+   cooldowns: 175.3 Tufla 22812, 175.8 Viado 119381, 176.2 Kukok 378081, 176.8 Viado 132578, 177.2 Tretr 118038, 177.2 Viado 115203, 177.4 Saedr 271877, 178.6 Kukok 108271, 178.8 Saedr 31224, 179.0 Saedr 5277, 184.5 Tretr 107574, 184.8 Saedr 51690

@@ -450,6 +450,10 @@ namespace
     /// A gather leg's creature within the puller's taunt range (less this) and in its sight is drawn from where the puller
     /// stands: the creature walks to the puller, which does not walk into it.
     constexpr float DRAW_SLACK_YD = 2.0f;
+    /// A later leg's creature is drawn first when it stands within this of the puller and the leg's own creature is not
+    /// within `LATER_DRAW_SKIP_YD` (the taunt's range bounds both).
+    constexpr float LATER_DRAW_YD = 30.0f;
+    constexpr float LATER_DRAW_SKIP_YD = 40.0f;
     /// While a drawn creature attacks the puller and its health is under this, the puller does not stand farther than
     /// `LEASH_YD` from the members' wait point (the healer's reach less the members' wait radius): it walks back.
     constexpr float LEASH_HP_PCT = 80.0f;
@@ -1019,6 +1023,17 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
             order->Walk.MovedIdx = UINT32_MAX;
             return finish(true);
         }
+        // A later leg's creature the puller already sees within its taunt's reach (and this leg's does not) is drawn from
+        // where it stands; its leg ends when it joins the fight.
+        if (!movementOverridden && !target->IsInCombat() && !tank->IsWithinDistInMap(target, LATER_DRAW_SKIP_YD))
+            for (std::size_t i = run.Pull.WalkLegIdx + 1; i < run.Pull.WalkLegs.size(); ++i)
+                if (Creature* const later = ObjectAccessor::GetCreature(*tank, run.Pull.WalkLegs[i].Target);
+                    later && later->IsAlive() && !later->IsInCombat() && tank->IsWithinDistInMap(later, LATER_DRAW_YD)
+                    && RangedDraw(tank, run, later))
+                {
+                    run.Pull.WalkLegs[i].Drawn = true;
+                    return finish(true);
+                }
         // The leg's creature is drawn from range when the puller sees it within its taunt's reach (on the way or at the
         // leg's end); the leg ends when it joins the fight.
         if (!movementOverridden && !target->IsInCombat() && RangedDraw(tank, run, target))

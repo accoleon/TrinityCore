@@ -1,0 +1,70 @@
+    0.3 Viadokg       boon pick {"boss": 241812, "use_entry": 257419, "spawn": 11000454, "aura": 1271545, "refresh_s": 0, "lacking": 5, "usable": 2, "yd": 133.48080444335938}
+    0.3 Viadokg       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 241813, "guard": "Thornclaw Gatherer", "guard_spawn": 11000473, "guard_yd": 20.235177993774414, "yd": 133.48080444335938}
+   15.4 Viadokg       route_pull {"route_pull": 1, "previous": 0, "boss": 241812, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000510, "yd": 95.15381622314453, "pack": 2}
+   15.4 Viadokg       chain      {"result": "nothing_to_gather", "chain": 12, "spawns": 4, "living": 2, "added": 0, "pack": 2, "tank_hp_pct": 100, "x": 4349.7998046875, "y": -4951.10009765625}
+   15.4 Viadokg       walk_plan  {"result": "planned", "pull_n": 1, "head_spawn": 11000510, "gather": false, "chain": 12, "legs": 1, "order": "11000510", "detours": 0, "blocked": 0, "route": true, "threats": 9, "asked_ms": 11}
+   15.5 Viadokg       walk_plan  {"result": "ended", "why": "opened", "pull_n": 1, "leg": 0, "legs": 1, "gather": false}
+   85.4 Viadokg       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 241814, "guard": "Earthwhisper Tender", "guard_spawn": 11000539, "guard_yd": 34.70259094238281, "yd": 69.22883605957031}
+   89.2 Viadokg       route_pull {"route_pull": 2, "previous": 1, "boss": 241812, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000485, "yd": 76.91179656982422, "pack": 2}
+   89.2 Viadokg       walk_plan  {"result": "planned", "pull_n": 2, "head_spawn": 11000485, "gather": false, "chain": 0, "legs": 1, "order": "11000485", "detours": 0, "blocked": 0, "route": true, "threats": 13, "asked_ms": 20}
+   89.3 Viadokg       walk_plan  {"result": "ended", "why": "opened", "pull_n": 2, "leg": 0, "legs": 1, "gather": false}
+  160.5 Tuflashorg    boon use {"result": "form", "boss": 241812, "use_type": "creature", "use_entry": 257419, "spawn": 11000454, "aura": 1271545, "order_id": 22, "form_spell": 5487, "cast_result": 0}
+  161.2 Tuflashorg    boon use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 257419, "spawn": 11000454, "aura": 1271545, "order_id": 22, "tries": 1, "summary": "spellclicked creature 257419 'Warding Incense' (spell 0)"}
+  163.5 Viadokg       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 245855, "guard": "Spirit of Hunger", "guard_spawn": 11000504, "guard_yd": 29.673582077026367, "yd": 7.988320350646973}
+  163.5 Viadokg       route_pull {"route_pull": 3, "previous": 2, "boss": 241812, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000520, "yd": 47.72370147705078, "pack": 2}
+  169.1 Viadokg       walk_plan  {"result": "planned", "pull_n": 3, "head_spawn": 11000504, "gather": false, "chain": 0, "legs": 1, "order": "11000504", "detours": 0, "blocked": 0, "route": true, "threats": 5, "asked_ms": 82}
+  169.2 Viadokg       walk_plan  {"result": "ended", "why": "opened", "pull_n": 3, "leg": 0, "legs": 1, "gather": false}
+  242.0 Viadokg       walk_plan  {"result": "planned", "pull_n": 4, "head_spawn": 11000520, "gather": false, "chain": 0, "legs": 1, "order": "11000520", "detours": 0, "blocked": 0, "route": true, "threats": 4, "asked_ms": 90}
+  242.1 Viadokg       walk_plan  {"result": "ended", "why": "opened", "pull_n": 4, "leg": 0, "legs": 1, "gather": false}
+  258.7 Tretrarreisg  DIED by Keen-Eyed Striker (241816)
+  325.0 Viadokg       route_pull {"route_pull": 4, "previous": 3, "boss": 241812, "entry": 241814, "name": "Earthwhisper Tender", "spawn_id": 11000528, "yd": 20.2100830078125, "pack": 3}
+  325.0 Viadokg       walk_plan  {"result": "planned", "pull_n": 5, "head_spawn": 11000528, "gather": false, "chain": 0, "legs": 1, "order": "11000528", "detours": 0, "blocked": 0, "route": true, "threats": 2, "asked_ms": 71}
+  325.1 Viadokg       walk_plan  {"result": "ended", "why": "opened", "pull_n": 5, "leg": 0, "legs": 1, "gather": false}
+  389.5 Viadokg       route_pull {"route_pull": 4, "previous": 4, "boss": 241812, "entry": 241809, "name": "Curious Yearling", "spawn_id": 11000522, "yd": 52.48197937011719, "pack": 3}
+  389.6 Viadokg       walk_plan  {"result": "planned", "pull_n": 6, "head_spawn": 11000522, "gather": false, "chain": 0, "legs": 1, "order": "11000522", "detours": 0, "blocked": 0, "route": true, "threats": 2, "asked_ms": 70}
+  389.7 Viadokg       walk_plan  {"result": "ended", "why": "opened", "pull_n": 6, "leg": 0, "legs": 1, "gather": false}
+  435.3 Viadokg       route_pull {"route_pull": 5, "previous": 4, "boss": 241812, "entry": 241808, "name": "Territorial Matriarch", "spawn_id": 11000542, "yd": 74.6452407836914, "pack": 4}
+  435.4 Viadokg       walk_plan  {"result": "planned", "pull_n": 7, "head_spawn": 11000542, "gather": false, "chain": 0, "legs": 1, "order": "11000542", "detours": 0, "blocked": 0, "route": true, "threats": 5, "asked_ms": 51}
+  435.4 Viadokg       walk_plan  {"result": "ended", "why": "opened", "pull_n": 7, "leg": 0, "legs": 1, "gather": false}
+  446.5 Kukokarng     DIED by Keen-Eyed Striker (241816)
+  456.0 Viadokg       DIED by Keen-Eyed Striker (241816)
+  468.1 Tretrarreisg  DIED by Keen-Eyed Striker (241816)
+  468.1 Tretrarreisg  WIPE {"group":"Party-0-000000000006","instance_id":3,"result":"detected","dead":3,"members":5,"window_deaths":3,"window_s":30,"encounter":false,"wipe_n":1}
+  468.1 Tuflashorg    WIPE {"group":"Party-0-000000000006","instance_id":3,"result":"regroup","dead":3,"members":5,"distance":194.2954864501953,"radius":10,"wipe_n":1}
+  469.7 Saedragliaxg  DIED by Territorial Matriarch (241808)
+  470.2 Tuflashorg    DIED by Keen-Eyed Striker (241816)
+  509.2 Viadokg       route_pull {"route_pull": 9, "previous": 5, "boss": 241812, "entry": 241816, "name": "Keen-Eyed Striker", "spawn_id": 11000545, "yd": 184.79566955566406, "pack": 1}
+  509.3 Viadokg       approach   {"result": "blocked", "when": "plan", "pull_n": 8, "leg": 0, "legs": 1, "head_entry": 241816, "head": "Keen-Eyed Striker", "head_spawn": 11000545, "from_x": 4371.9716796875, "from_y": -4951.21630859375, "head_yd": 167.3485107421875, "threats": 9, "tried": "straight no_path"}
+  509.3 Viadokg       walk_plan  {"result": "planned", "pull_n": 8, "head_spawn": 11000545, "gather": false, "chain": 0, "legs": 1, "order": "11000545", "detours": 0, "blocked": 1, "route": true, "threats": 9, "asked_ms": 31}
+  509.4 Viadokg       walk_plan  {"result": "ended", "why": "opened", "pull_n": 8, "leg": 0, "legs": 1, "gather": false}
+  584.5 Viadokg       route_pull {"route_pull": 13, "previous": 9, "boss": 241812, "entry": 241808, "name": "Territorial Matriarch", "spawn_id": 11000542, "yd": 134.3714599609375, "pack": 3}
+  584.5 Viadokg       approach   {"result": "blocked", "when": "plan", "pull_n": 9, "leg": 0, "legs": 1, "head_entry": 241808, "head": "Territorial Matriarch", "head_spawn": 11000542, "from_x": 4342.39990234375, "from_y": -4985.60009765625, "head_yd": 134.2930908203125, "threats": 2, "tried": "straight no_path"}
+  584.5 Viadokg       walk_plan  {"result": "planned", "pull_n": 9, "head_spawn": 11000542, "gather": false, "chain": 0, "legs": 1, "order": "11000542", "detours": 0, "blocked": 1, "route": true, "threats": 2, "asked_ms": 73}
+  584.6 Viadokg       walk_plan  {"result": "ended", "why": "opened", "pull_n": 9, "leg": 0, "legs": 1, "gather": false}
+
+pull  t(s)  picker      head                  pack engaged  not-in-pack (time after pull)       deaths
+   1   15.4  route       Thornclaw Gatherer      2       2                                                               
+   2   89.2  route       Thornclaw Gatherer      2       2                                                               
+   3  169.0  route       Spirit of Hunger        1       2  Starvation Effigy 0 @3.7s; Starvation Effigy 0 @28.3s; Starv 
+   4  242.0  route       Thornclaw Gatherer      2       2                                                               Tretrarreisg
+   5  325.0  route       Earthwhisper Tender     3       3                                                               
+   6  389.5  route       Curious Yearling        3       3                                                               
+   7  435.3  route       Territorial Matriarc    4       4                                                               Kukokarng,Viadokg,Tretrarreisg,Saedragliaxg,Tuflashorg
+   8  509.2  route       Keen-Eyed Striker       1       0                                                               
+   9  584.5  route       Territorial Matriarc    3       3                                                               
+== Spirit 00003D first hit 169.1 s, killed at 237.94 (68.8 s)
+   done   44.02M  Spirit of Hunger (245855)
+   done   10.60M  Starvation Effigy (245567)
+   done    1.15M  Viadokg (0)
+   done    0.00M  Timid Treehopper (254924)
+   Spirit of Hunger     first hit    0.0 s  killed   68.8 s
+   Starvation Effigy    first hit    3.5 s  killed    9.1 s
+   Starvation Effigy    first hit   28.2 s  killed   34.2 s
+   Starvation Effigy    first hit   52.9 s  killed   58.0 s
+   Kukokarng      taken   3.07M Spirit of Hunger:1238725 3.07M
+   Saedragliaxg   taken   2.59M Spirit of Hunger:1238725 2.59M
+   Tretrarreisg   taken   3.33M Spirit of Hunger:1238725 3.33M
+   Tuflashorg     taken   3.56M Spirit of Hunger:1238725 3.56M
+   Viadokg        taken   5.79M Spirit of Hunger:1238725 3.15M, Spirit of Hunger:0 1.37M, Viadokg:124255 1.27M
+   deaths: none
+   cooldowns: 170.2 Saedr 271877, 177.0 Tretr 118038, 177.0 Saedr 31224, 177.2 Tretr 107574, 177.2 Saedr 5277, 177.8 Kukok 108271, 183.4 Saedr 51690, 184.4 Saedr 271877, 185.5 Saedr 13750, 201.0 Kukok 108280, 203.3 Viado 322109, 203.8 Kukok 378081, 204.2 Tufla 22812, 205.9 Saedr 271877, 206.1 Viado 115399, 206.1 Tufla 102543, 220.0 Saedr 271877, 229.8 Tretr 107574, 235.3 Saedr 51690, 235.5 Saedr 13750

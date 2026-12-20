@@ -1,0 +1,68 @@
+    0.1 Viadoke       boon pick {"boss": 241812, "use_entry": 257419, "spawn": 11000454, "aura": 1271545, "refresh_s": 0, "lacking": 5, "usable": 2, "yd": 133.27244567871094}
+    0.1 Viadoke       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 241813, "guard": "Thornclaw Gatherer", "guard_spawn": 11000473, "guard_yd": 19.388200759887695, "yd": 133.27244567871094}
+   15.3 Viadoke       route_pull {"route_pull": 1, "previous": 0, "boss": 241812, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000510, "yd": 95.15381622314453, "pack": 2}
+   15.3 Viadoke       chain      {"result": "nothing_to_gather", "chain": 12, "spawns": 4, "living": 2, "added": 0, "pack": 2, "tank_hp_pct": 100, "x": 4349.7998046875, "y": -4951.10009765625}
+   15.3 Viadoke       walk_plan  {"result": "planned", "pull_n": 1, "head_spawn": 11000510, "gather": false, "chain": 12, "legs": 1, "order": "11000510", "detours": 0, "blocked": 0, "route": true, "threats": 9, "asked_ms": 51}
+   15.4 Viadoke       walk_plan  {"result": "ended", "why": "opened", "pull_n": 1, "leg": 0, "legs": 1, "gather": false}
+   77.7 Viadoke       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 245855, "guard": "Spirit of Hunger", "guard_spawn": 11000504, "guard_yd": 16.97610855102539, "yd": 66.65872192382812}
+   81.5 Viadoke       route_pull {"route_pull": 2, "previous": 1, "boss": 241812, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000485, "yd": 73.57952117919922, "pack": 2}
+   81.6 Viadoke       approach   {"result": "blocked", "when": "plan", "pull_n": 2, "leg": 0, "legs": 1, "head_entry": 241813, "head": "Thornclaw Gatherer", "head_spawn": 11000485, "from_x": 4277.47265625, "from_y": -4985.21240234375, "head_yd": 72.47521209716797, "threats": 13, "on_way_entry": 245855, "on_way": "Spirit of Hunger", "on_way_spawn": 11000504, "on_way_radius": 15.5, "on_way_x": 4314.43359375, "on_way_y": -5025.646484375, "on_way_line_y
+   81.6 Viadoke       walk_plan  {"result": "planned", "pull_n": 2, "head_spawn": 11000485, "gather": false, "chain": 0, "legs": 1, "order": "11000485", "detours": 0, "blocked": 1, "route": true, "threats": 13, "asked_ms": 100}
+   81.7 Viadoke       walk_plan  {"result": "ended", "why": "opened", "pull_n": 2, "leg": 0, "legs": 1, "gather": false}
+  149.5 Viadoke       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 241814, "guard": "Earthwhisper Tender", "guard_spawn": 11000539, "guard_yd": 34.70259094238281, "yd": 37.59934997558594}
+  155.2 Viadoke       route_pull {"route_pull": 3, "previous": 2, "boss": 241812, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000520, "yd": 62.90338134765625, "pack": 3}
+  155.2 Viadoke       approach   {"result": "detour", "when": "plan", "pull_n": 3, "leg": 0, "legs": 1, "head_entry": 241813, "head": "Thornclaw Gatherer", "head_spawn": 11000520, "from_x": 4299.30029296875, "from_y": -5004.580078125, "head_yd": 62.752315521240234, "threats": 8, "on_way_entry": 241814, "on_way": "Earthwhisper Tender", "on_way_spawn": 11000539, "on_way_radius": 14.600000381469727, "on_way_x": 4298.259765625, "on_way_y": -5039.3798828
+  155.2 Viadoke       walk_plan  {"result": "planned", "pull_n": 3, "head_spawn": 11000520, "gather": false, "chain": 0, "legs": 1, "order": "11000520", "detours": 1, "blocked": 0, "route": true, "threats": 8, "asked_ms": 60}
+  156.8 Viadoke       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 241814, "guard": "Earthwhisper Tender", "guard_spawn": 11000528, "guard_yd": 36.57746505737305, "yd": 29.43516731262207}
+  159.1 Viadoke       walk_plan  {"result": "ended", "why": "opened", "pull_n": 3, "leg": 0, "legs": 1, "gather": false}
+  174.5 Tretrarreise  DIED by Spirit of Hunger (245855)
+  185.2 Viadoke       DIED by Earthwhisper Tender (241814)
+  185.4 Saedragliaxe  DIED by Keen-Eyed Striker (241816)
+  185.4 Saedragliaxe  WIPE {"group":"Party-0-000000000004","instance_id":1,"result":"detected","dead":3,"members":5,"window_deaths":3,"window_s":30,"encounter":false,"wipe_n":1}
+  185.4 Tuflashore    WIPE {"group":"Party-0-000000000004","instance_id":1,"result":"regroup","dead":3,"members":5,"distance":161.37490844726562,"radius":10,"wipe_n":1}
+  186.5 Tuflashore    DIED by Thornclaw Gatherer (241813)
+  187.8 Kukokarne     DIED by Earthwhisper Tender (241814)
+  191.3 Viadoke       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 245855, "guard": "Spirit of Hunger", "guard_spawn": 11000504, "guard_yd": 29.589374542236328, "yd": 133.04620361328125}
+  296.1 Viadoke       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 245855, "guard": "Spirit of Hunger", "guard_spawn": 11000504, "guard_yd": 29.576459884643555, "yd": 72.11933898925781}
+  296.1 Viadoke       route_pull {"route_pull": 4, "previous": 3, "boss": 241812, "entry": 241809, "name": "Curious Yearling", "spawn_id": 11000522, "yd": 152.11151123046875, "pack": 3}
+  296.2 Viadoke       approach   {"result": "blocked", "when": "plan", "pull_n": 4, "leg": 0, "legs": 1, "head_entry": 241809, "head": "Curious Yearling", "head_spawn": 11000522, "from_x": 4356.2666015625, "from_y": -4958.6669921875, "head_yd": 133.05618286132812, "threats": 14, "on_way_entry": 245855, "on_way": "Spirit of Hunger", "on_way_spawn": 11000504, "on_way_radius": 15.5, "on_way_x": 4316.5498046875, "on_way_y": -5015.39990234375, "on_way_li
+  296.2 Viadoke       walk_plan  {"result": "planned", "pull_n": 4, "head_spawn": 11000522, "gather": false, "chain": 0, "legs": 1, "order": "11000522", "detours": 0, "blocked": 1, "route": true, "threats": 14, "asked_ms": 100}
+  296.2 Viadoke       approach   {"result": "blocked", "when": "leg_start", "pull_n": 4, "leg": 0, "legs": 1, "head_entry": 241809, "head": "Curious Yearling", "head_spawn": 11000522, "from_x": 4356.2666015625, "from_y": -4958.6669921875, "head_yd": 133.05618286132812, "threats": 14, "on_way_entry": 245855, "on_way": "Spirit of Hunger", "on_way_spawn": 11000504, "on_way_radius": 15.5, "on_way_x": 4316.5498046875, "on_way_y": -5015.39990234375, "on_w
+  306.3 Viadoke       walk_plan  {"result": "ended", "why": "no_way", "pull_n": 4, "leg": 0, "legs": 1, "gather": false}
+  400.7 Viadoke       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 245855, "guard": "Spirit of Hunger", "guard_spawn": 11000504, "guard_yd": 29.942548751831055, "yd": 72.11933898925781}
+  400.7 Viadoke       route_pull {"route_pull": 5, "previous": 4, "boss": 241812, "entry": 241809, "name": "Curious Yearling", "spawn_id": 11000543, "yd": 176.26124572753906, "pack": 4}
+  400.7 Viadoke       approach   {"result": "blocked", "when": "plan", "pull_n": 5, "leg": 0, "legs": 1, "head_entry": 241809, "head": "Curious Yearling", "head_spawn": 11000543, "from_x": 4356.2666015625, "from_y": -4958.6669921875, "head_yd": 160.10171508789062, "threats": 16, "on_way_entry": 241813, "on_way": "Thornclaw Gatherer", "on_way_spawn": 11000520, "on_way_radius": 14.649999618530273, "on_way_x": 4317.14990234375, "on_way_y": -5064.740234
+  400.7 Viadoke       walk_plan  {"result": "planned", "pull_n": 5, "head_spawn": 11000543, "gather": false, "chain": 0, "legs": 1, "order": "11000543", "detours": 0, "blocked": 1, "route": true, "threats": 16, "asked_ms": 40}
+  400.7 Viadoke       approach   {"result": "blocked", "when": "leg_start", "pull_n": 5, "leg": 0, "legs": 1, "head_entry": 241809, "head": "Curious Yearling", "head_spawn": 11000543, "from_x": 4356.2666015625, "from_y": -4958.6669921875, "head_yd": 160.10171508789062, "threats": 16, "on_way_entry": 241813, "on_way": "Thornclaw Gatherer", "on_way_spawn": 11000520, "on_way_radius": 14.649999618530273, "on_way_x": 4317.14990234375, "on_way_y": -5064.7
+  406.5 Viadoke       approach   {"result": "blocked_straight", "when": "walking", "pull_n": 5, "leg": 0, "legs": 1, "head_entry": 241809, "head": "Curious Yearling", "head_spawn": 11000543, "from_x": 4356.2666015625, "from_y": -4958.6669921875, "head_yd": 160.10171508789062, "threats": 16, "on_way_entry": 241813, "on_way": "Thornclaw Gatherer", "on_way_spawn": 11000520, "on_way_radius": 14.649999618530273, "on_way_x": 4317.14990234375, "on_way_y": 
+  406.6 Viadoke       walk_plan  {"result": "ended", "why": "opened", "pull_n": 5, "leg": 0, "legs": 1, "gather": false}
+  431.6 Viadoke       route_pull {"route_pull": 6, "previous": 5, "boss": 241812, "entry": 241814, "name": "Earthwhisper Tender", "spawn_id": 11000539, "yd": 124.69548797607422, "pack": 4}
+  431.7 Viadoke       approach   {"result": "blocked", "when": "plan", "pull_n": 6, "leg": 0, "legs": 1, "head_entry": 241814, "head": "Earthwhisper Tender", "head_spawn": 11000539, "from_x": 4356.2666015625, "from_y": -4958.6669921875, "head_yd": 99.39498901367188, "threats": 8, "tried": "straight no_path"}
+  431.7 Viadoke       walk_plan  {"result": "planned", "pull_n": 6, "head_spawn": 11000539, "gather": false, "chain": 0, "legs": 1, "order": "11000539", "detours": 0, "blocked": 1, "route": true, "threats": 8, "asked_ms": 50}
+  431.8 Viadoke       walk_plan  {"result": "ended", "why": "opened", "pull_n": 6, "leg": 0, "legs": 1, "gather": false}
+  505.4 Viadoke       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 245855, "guard": "Spirit of Hunger", "guard_spawn": 11000504, "guard_yd": 29.913105010986328, "yd": 68.30182647705078}
+  610.2 Viadoke       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 245855, "guard": "Spirit of Hunger", "guard_spawn": 11000504, "guard_yd": 29.898723602294922, "yd": 68.30182647705078}
+
+pull  t(s)  picker      head                  pack engaged  not-in-pack (time after pull)       deaths
+   1   15.3  route       Thornclaw Gatherer      2       2                                                               
+   2   81.5  route       Thornclaw Gatherer      2       2                                                               
+   3  155.2  route       Thornclaw Gatherer      3       7  Thornclaw Gatherer 11000508 @6.3s; Earthwhisper Tender 11000 Tretrarreise,Viadoke,Saedragliaxe,Tuflashore,Kukokarne
+   4  296.1  route       Curious Yearling        3       0                                                               
+   5  400.7  route       Curious Yearling        4       0                                                               
+   6  431.6  route       Earthwhisper Tender     4       0                                                               
+== Spirit 00003D first hit 161.5 s, wipe at 187.819 (26.3 s)
+   done   15.79M  Thornclaw Gatherer (241813)
+   done   13.81M  Earthwhisper Tender (241814)
+   done   10.94M  Keen-Eyed Striker (241816)
+   done    8.04M  Spirit of Hunger (245855)
+   done    3.54M  Viadoke (0)
+   done    3.53M  Starvation Effigy (245567)
+   Spirit of Hunger     first hit    0.0 s  killed -
+   Starvation Effigy    first hit    4.2 s  killed    9.8 s
+   Kukokarne      taken   2.68M Spirit of Hunger:0 0.84M, Earthwhisper Tender:1241214 0.70M, Spirit of Hunger:1238725 0.66M, Earthwhisper Tender:0 0.48M
+   Saedragliaxe   taken   3.13M Keen-Eyed Striker:0 1.43M, Spirit of Hunger:1238725 1.26M, Thornclaw Gatherer:1297701 0.44M
+   Tretrarreise   taken   3.32M Keen-Eyed Striker:1238439 1.96M, Spirit of Hunger:1238725 1.36M
+   Tuflashore     taken   3.57M Thornclaw Gatherer:0 2.31M, Spirit of Hunger:1238725 0.93M, Thornclaw Gatherer:1297701 0.33M
+   Viadoke        taken  22.06M Thornclaw Gatherer:0 6.05M, Viadoke:124255 3.97M, Keen-Eyed Striker:0 3.57M, Earthwhisper Tender:0 2.87M
+   deaths: 174.5 Tretrarreise by Spirit of Hunger; 185.2 Viadoke by Earthwhisper Tender; 185.4 Saedragliaxe by Keen-Eyed Striker; 186.5 Tuflashore by Thornclaw Gatherer; 187.8 Kukokarne by Earthwhisper Tender
+   cooldowns: 162.7 Viado 119381, 162.9 Viado 115203, 163.7 Viado 132578, 165.0 Saedr 31224, 165.2 Saedr 271877, 165.4 Kukok 108271, 166.6 Viado 115399, 169.8 Tufla 22812, 173.9 Saedr 51690, 174.4 Tretr 107574, 174.9 Kukok 378081, 178.9 Saedr 381989

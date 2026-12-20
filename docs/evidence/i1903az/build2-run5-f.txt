@@ -1,0 +1,59 @@
+    0.2 Viadokf       boon pick {"boss": 241812, "use_entry": 257419, "spawn": 11000454, "aura": 1271545, "refresh_s": 0, "lacking": 5, "usable": 2, "yd": 133.7783966064453}
+    0.2 Viadokf       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 241813, "guard": "Thornclaw Gatherer", "guard_spawn": 11000473, "guard_yd": 20.06169319152832, "yd": 133.7783966064453}
+   15.3 Viadokf       route_pull {"route_pull": 1, "previous": 0, "boss": 241812, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000510, "yd": 95.15381622314453, "pack": 2}
+   15.4 Viadokf       chain      {"result": "nothing_to_gather", "chain": 12, "spawns": 4, "living": 2, "added": 0, "pack": 2, "tank_hp_pct": 100, "x": 4349.7998046875, "y": -4951.10009765625}
+   15.4 Viadokf       walk_plan  {"result": "planned", "pull_n": 1, "head_spawn": 11000510, "gather": false, "chain": 12, "legs": 1, "order": "11000510", "detours": 0, "blocked": 0, "route": true, "threats": 9, "asked_ms": 71}
+   15.5 Viadokf       walk_plan  {"result": "ended", "why": "opened", "pull_n": 1, "leg": 0, "legs": 1, "gather": false}
+   76.0 Viadokf       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 241814, "guard": "Earthwhisper Tender", "guard_spawn": 11000539, "guard_yd": 34.70259094238281, "yd": 64.65514373779297}
+   79.7 Viadokf       route_pull {"route_pull": 2, "previous": 1, "boss": 241812, "entry": 245855, "name": "Spirit of Hunger", "spawn_id": 11000504, "yd": 50.668174743652344, "pack": 1}
+   79.7 Viadokf       walk_plan  {"result": "planned", "pull_n": 2, "head_spawn": 11000504, "gather": false, "chain": 0, "legs": 1, "order": "11000504", "detours": 0, "blocked": 0, "route": true, "threats": 14, "asked_ms": 1}
+   79.8 Viadokf       walk_plan  {"result": "ended", "why": "opened", "pull_n": 2, "leg": 0, "legs": 1, "gather": false}
+  117.5 Tretrarreisf  DIED by Spirit of Hunger (245855)
+  144.0 Tuflashorf    DIED by Spirit of Hunger (245855)
+  169.7 Saedragliaxf  DIED by Spirit of Hunger (245855)
+  169.7 Saedragliaxf  WIPE {"group":"Party-0-000000000005","instance_id":2,"result":"detected","dead":3,"members":5,"window_deaths":2,"window_s":30,"encounter":false,"wipe_n":1}
+  169.7 Kukokarnf     WIPE {"group":"Party-0-000000000005","instance_id":2,"result":"regroup","dead":3,"members":5,"distance":150.36985778808594,"radius":10,"wipe_n":1}
+  225.0 Viadokf       DIED by Spirit of Hunger (245855)
+  239.0 Viadokf       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 241813, "guard": "Thornclaw Gatherer", "guard_spawn": 11000473, "guard_yd": 15.889522552490234, "yd": 133.04620361328125}
+  251.1 Viadokf       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 245855, "guard": "Spirit of Hunger", "guard_spawn": 11000504, "guard_yd": 75.83357238769531, "yd": 133.04620361328125}
+  257.6 Viadokf       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 241813, "guard": "Thornclaw Gatherer", "guard_spawn": 11000473, "guard_yd": 21.533409118652344, "yd": 133.04620361328125}
+  377.8 Viadokf       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 241813, "guard": "Thornclaw Gatherer", "guard_spawn": 11000485, "guard_yd": 9.591121673583984, "yd": 32.75831604003906}
+  381.8 Viadokf       route_pull {"route_pull": 2, "previous": 2, "boss": 241812, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000485, "yd": 40.27754211425781, "pack": 2}
+  381.9 Viadokf       walk_plan  {"result": "planned", "pull_n": 4, "head_spawn": 11000485, "gather": false, "chain": 0, "legs": 1, "order": "11000485", "detours": 0, "blocked": 0, "route": true, "threats": 8, "asked_ms": 81}
+  382.0 Viadokf       walk_plan  {"result": "ended", "why": "opened", "pull_n": 4, "leg": 0, "legs": 1, "gather": false}
+  446.3 Viadokf       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 241814, "guard": "Earthwhisper Tender", "guard_spawn": 11000539, "guard_yd": 34.70259094238281, "yd": 42.79329299926758}
+  450.8 Viadokf       route_pull {"route_pull": 3, "previous": 2, "boss": 241812, "entry": 245855, "name": "Spirit of Hunger", "spawn_id": 11000504, "yd": 43.672027587890625, "pack": 4}
+  450.9 Viadokf       walk_plan  {"result": "planned", "pull_n": 5, "head_spawn": 11000504, "gather": false, "chain": 0, "legs": 1, "order": "11000504", "detours": 0, "blocked": 0, "route": true, "threats": 5, "asked_ms": 75}
+  451.0 Viadokf       walk_plan  {"result": "ended", "why": "opened", "pull_n": 5, "leg": 0, "legs": 1, "gather": false}
+  519.2 Tretrarreisf  DIED by Spirit of Hunger (245855)
+
+pull  t(s)  picker      head                  pack engaged  not-in-pack (time after pull)       deaths
+   1   15.3  route       Thornclaw Gatherer      2       2                                                               
+   2   79.7  route       Spirit of Hunger        1       2  Starvation Effigy 0 @3.7s; Starvation Effigy 0 @28.4s; Starv Tretrarreisf,Tuflashorf,Saedragliaxf,Viadokf
+   3  346.0  engaged     Starvation Effigy       1       1                                                               
+   4  381.8  route       Thornclaw Gatherer      2       2                                                               
+   5  450.8  route       Spirit of Hunger        4       5  Starvation Effigy 0 @5.1s; Starvation Effigy 0 @29.0s; Starv Tretrarreisf
+== Spirit 00003D first hit 80.2 s, wipe at 519.181 (439.0 s)
+   done   81.31M  Spirit of Hunger (245855)
+   done   54.36M  Thornclaw Gatherer (241813)
+   done   30.91M  Starvation Effigy (245567)
+   done    5.07M  Viadokf (0)
+   done    0.00M  Kukokarnf (0)
+   done    0.00M  Timid Treehopper (254924)
+   Spirit of Hunger     first hit    0.0 s  killed -
+   Starvation Effigy    first hit    3.3 s  killed   10.5 s
+   Starvation Effigy    first hit   28.1 s  killed   34.7 s
+   Starvation Effigy    first hit   53.0 s  killed   61.1 s
+   Starvation Effigy    first hit   78.1 s  killed   87.8 s
+   Starvation Effigy    first hit  102.1 s  killed -
+   Starvation Effigy    first hit  128.2 s  killed  297.6 s
+   Starvation Effigy    first hit  376.1 s  killed  384.3 s
+   Starvation Effigy    first hit  399.7 s  killed  404.7 s
+   Starvation Effigy    first hit  423.8 s  killed  430.0 s
+   Kukokarnf      taken   7.04M Spirit of Hunger:1238725 7.04M, :0 0.00M
+   Saedragliaxf   taken   6.24M Spirit of Hunger:1238725 6.24M, Thornclaw Gatherer:1297701 0.00M
+   Tretrarreisf   taken   6.48M Spirit of Hunger:1238725 6.23M, Thornclaw Gatherer:1297699 0.25M, Thornclaw Gatherer:1297701 0.00M
+   Tuflashorf     taken   8.41M Spirit of Hunger:1238725 7.49M, Thornclaw Gatherer:1297699 0.46M, Thornclaw Gatherer:1297701 0.46M
+   Viadokf        taken  30.67M Spirit of Hunger:1238725 10.47M, Spirit of Hunger:0 6.75M, Viadokf:124255 6.54M, Thornclaw Gatherer:0 6.43M
+   deaths: 117.5 Tretrarreisf by Spirit of Hunger; 144.0 Tuflashorf by Spirit of Hunger; 169.7 Saedragliaxf by Spirit of Hunger; 225.0 Viadokf by Spirit of Hunger; 519.2 Tretrarreisf by Spirit of Hunger
+   cooldowns: 80.6 Tretr 107574, 83.2 Viado 115399, 84.6 Saedr 51690, 87.2 Tretr 118038, 87.4 Saedr 31224, 87.6 Saedr 5277, 88.0 Kukok 108271, 91.5 Tufla 22812, 92.0 Saedr 13750, 107.1 Saedr 271877, 114.6 Kukok 378081, 114.8 Kukok 108280, 116.4 Tufla 102543, 130.2 Saedr 271877, 135.7 Viado 115203, 137.4 Saedr 381989, 142.3 Viado 115399, 143.3 Saedr 271877, 146.3 Saedr 51690, 151.7 Saedr 13750, 167.6 Saedr 271877, 168.0 Viado 322109, 177.2 Kukok 378081, 195.3 Viado 115399, 208.9 Viado 119381, 238.9 Kukok 378081, 370.5 Saedr 13750, 370.5 Tretr 107574, 371.7 Saedr 51690, 372.4 Tufla 102543
