@@ -1444,6 +1444,10 @@ void BotAI::RefreshCarriedTarget(Player* anchor)
 
 bool BotAI::AssistEngageTarget(Unit* target, Player* anchor)
 {
+    // The party tank holding a pack takes the attacker that lets it face the most of the pack (a player dodges, parries
+    // and blocks nothing from behind).
+    target = TankPackTarget(target);
+
     // The ceiling sits on top of the three-target rule -
     // the enemy stays picked (the assist must not re-decide it every tick), the
     // bot just does not swing at it while it is over the line. `false` here means

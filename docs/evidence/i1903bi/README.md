@@ -16,6 +16,8 @@ healing received by spell, absorbs by aura, the tank's and healer's casts, purif
 | 1 | 4 | 63667355317 (Anvil and Stave, pull_gather, purify banking, Niuzao/Fortifying Brew at the stand) | a b c | d |
 | 2 | 5 | 6cf88b0d0b5 (Fortifying Brew projection row waits for the stand; potion in the stage) | e f g | h |
 | 3 | 6 | e51a129841c (tank steps off attackers behind it before a held spot keeps it) | i j k | l |
+| 4 | 7 | fe19b983283 (the step: 12 points 5 yd round the tank, the most of the pack in front) | m n o | p |
+| 5 | 7 (same boot as wave 4) | fe19b983283 | q r s t | - |
 
 ## Tank sustain by source, route pull 10 (k/s)
 
@@ -25,16 +27,12 @@ VF Vital Flame 1263408, GP Gai Plin's Imperial Brew 383701, CF Celestial Fortune
 (absorb), CI Celestial Infusion 1241059 (absorb), GotO Gift of the Ox 124507, RD Refreshing Drink 1265145, pot Concentrated
 Silvermoon Health Potion 1295247; resto = every Restoration heal on the tank.
 
-| party | VF | GP | CF | EoD | Leech | CI | GotO | RD | pot | resto | total | purifies | alive after stand |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| reference | 77 | 66 | 56 | 41 | 32 | 32 | 27 | 14 | (15 in spirit1) | ~100 | 442 | 8 in 33 s (125-158 s) | survives |
-| before q | 40 | 6 | 24 | 12 | 15 | 34 | 14 | 0 | 0 | 82 | 234 | 2 in 16 s | 6.0 s |
-| before s | 54 | 8 | 30 | 29 | 15 | 32 | 11 | 17 | 0 | 47 | 252 | 1 in 14 s | 3.8 s |
-| w1 b | 57 | 54 | 51 | 22 | 19 | 32 | 25 | 0 | 0 | 146 | 410 | 3 in 17 s | 7.2 s |
-| w1 c | 28 | 24 | 36 | 13 | 13 | 4 | 17 | 8 | 0 | 86 | 230 | 2 in 17 s | 6.9 s |
-| w2 e | 46 | 24 | 64 | 14 | 17 | 0 | 14 | 5 | 48 | 19 | 268 | 2 in 12 s | 2.1 s (stand at 42% after a tank_health stop) |
-| w2 f | 23 | 4 | 18 | 8 | 6 | 0 | - | 0 | 0 | 53 | 119 | 2 in 14 s | 3.8 s |
-| w2 g | 34 | 29 | 41 | 12 | 12 | 33 | 17 | 12 | 0 | 56 | 261 | 1 in 14 s | 4.1 s |
+Rows from `sustain_row.py`; "behind" = landed melee hits taken at a dodge chance of 100% or more (only a hit from behind
+or while casting lands there; a lower bound), steps = the tank's step-backs in the window.
+
+| party | VF | GP | CF | EoD | Leech | CI | GotO | RD | pot | resto | total | purifies | alive after stand | behind, steps |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| reference | 77 | 66 | 56 | 41 | 32 | 32 | 27 | 14 | (15 in spirit1) | ~100 | 442 | 8 in 33 s (125-158 s) | survives | avoids 96 of 185 swings |
 
 w1 a died in the gather (tank_health stop, 4 s later), before the stand.
 

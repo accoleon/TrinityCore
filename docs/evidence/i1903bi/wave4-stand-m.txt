@@ -1,0 +1,298 @@
+== party m: chain21 begin 523.9 s, collapse - s, tank death 736.536 s; window 523.9-736.5
+sec  hp%  orig_k stag_k taken_k healed_k swings avoided
+  0     0       0      0        0        0      0      0
+  1     0       0      0        0        0      0      0
+  2     0       0      0        0        0      0      0
+  3     0       0      0        0        0      0      0
+  9     0       0      0        0        0      0      0
+ 14   100       0      0        0        0      1      1
+ 15     0       0      0        0        2      0      0
+ 16     0       0      0        0        0      0      0
+ 17   100       0      0        0        0      1      1
+ 18   100       0      0        0        0      2      2
+ 19    92    1030    782      215      100      2      0
+ 20    74    1074    757      287      401      2      1
+ 21    98      47      0       47       25      2      2
+ 22    74    1125    508      545      281      1      0
+ 23    97      88      0       88      337      0      0
+ 24    92      81      0       81       34      0      0
+ 25    93     333    114       74       74      3      3
+ 26    82     562    224      299      138      0      0
+ 27    64     546    214      284      191      0      0
+ 28    74      79      0       79       31      1      1
+ 29    71      66      0       66      216      0      0
+ 30    52    2186   1621      500       90      1      0
+ 31    76      83      0       58      356      0      0
+ 32    77      77      0       54       97      1      1
+ 33    93      77      0       54      264      0      0
+ 34    98      77      0       54      124      1      1
+ 35    98      77      0       54       51      0      0
+ 36   100      71      0       49       76      2      2
+ 37    98      71      0       49       43      0      0
+ 38    99      60      0       42       48      0      0
+ 39    99      60      0       42       21      1      1
+ 40    99      60      0       42       42      0      0
+ 41    63    2542   1196      904      925      2      1
+ 42   100      44      0        0        0      0      0
+ 43   100     717    496        0        0      2      1
+ 44    98     732    536       99       76      1      0
+ 45    91     620    451      150       48      2      1
+ 46    89      78      0       78       46      1      1
+ 47    67    1884   1355      473      372      2      1
+ 48    74     197      0      197      172      1      1
+ 49    46    2711   1862      773      321      2      1
+ 50    46    1205    420      613      655      1      0
+ 51    35     842    547      274       71      2      1
+ 52    28     174      0      174      154      0      0
+ 53    50     720    448      254      633      2      1
+ 54    60     153      0      153      662      0      0
+ 55    81     760    461      281       56      2      1
+ 56    84     169      0      169      421      1      1
+ 57    80     631    295      301      175      2      1
+ 58    95      76      0       63      189      1      1
+ 59    72    2776   2057      648      252      2      1
+ 60    77     447    112      267      456      1      1
+ 61    65     877    540      319      194      2      1
+ 62    63     225      0      225      345      1      1
+ 63    97      90      0       90      262      2      2
+ 64    94      83      0       83       52      1      1
+ 65    96      75      0       75      103      1      1
+ 66    97      75      0       75       91      0      0
+ 67    94      70      0       70       66      0      0
+ 68    97      64      0       64       94      0      0
+ 69    93     601    429      120      120      2      1
+ 70    99      22      0       15       15      0      0
+ 71    94     736    573      101       28      2      1
+ 72    98      72      0       50      123      0      0
+ 73    99      66      0       46       46      2      2
+ 74    99      61      0       42       42      0      0
+ 75    92     840    624      128      128      2      1
+ 76    99      40      0       28       28      0      0
+ 77    99      36      0       17       17      2      2
+ 78    99      33      0       23       23      0      0
+ 79    92     710    512      124       98      2      1
+ 80    98      69      0       48       74      0      0
+ 81    99      64      0       45       45      2      2
+ 82    99      23      0       16       16      0      0
+ 83    85    2468   1789      472      285      1      0
+ 84    77     195      0      195      332      0      0
+ 85    91     164      0      151      150      1      1
+ 86    86     164      0      164       62      0      0
+ 87    85     150      0      150       98      1      1
+ 88    95     150      0      150      289      0      0
+ 89    88     150      0      150      127      0      0
+ 90    92     105      0      105       91      0      0
+ 91    98      55      0       55      143      0      0
+ 92    99      51      0       51       58      1      1
+ 93    98      25      0       25       35      0      0
+ 94     0       0      0        0        0      0      0
+ 95    91     255    224      138       14      0      0
+ 96    88     235    118      164      140      0      0
+ 97    92     226    186      134      238      0      0
+ 98    76     252    182      161       48      0      0
+ 99    73     243    172      157      105      1      1
+100    79      38      0       38      287      0      0
+101    81      36      0       36       77      1      1
+102    99      35      0       35      289      0      0
+103    99      35      0       35       44      1      1
+104   100      35      0       21       29      0      0
+105    99      32      0       22       26      1      1
+106    99      29      0       11        4      0      0
+107    99      28      0       20       20      1      1
+108    99      27      0       19       26      0      0
+109   100      13      0        9        9      1      1
+110     0       0      0        0        0      0      0
+111   100       0      0        0        0      1      1
+112     0       0      0        0        0      0      0
+113   100       0      0        0        0      1      1
+114     0       0      0        0        0      0      0
+115     0       0      0        0        2      0      0
+116     0       0      0        0        0      0      0
+117     0       0      0        0        0      0      0
+118   100       0      0        0        0      1      1
+119     0       0      0        0        0      0      0
+120   100       0      0        0        0      1      1
+121     0       0      0        0        0      0      0
+122     0       0      0        0        0      0      0
+123    93     264    228      150       70      0      0
+124    98       8      0        8       88      0      0
+125    88     289    229      175       30      0      0
+126    85     266    214      159      304      0      0
+127    86     280    140      210       37      1      1
+128    86      26      0       26       36      0      0
+129    87      26      0       13       61      1      1
+130    90      24      0       23       60      0      0
+131    97      24      0       24       71      1      1
+132    97      24      0       24       15      0      0
+133    99      24      0       24       48      1      1
+134    98      22      0       22       22      0      0
+135    98      22      0       22       32      1      1
+136    99      18      0       18       24      0      0
+137    99       9      0        9        9      1      1
+138     0       0      0        0        0      0      0
+139   100       0      0        0        0      1      1
+140     0       0      0        0        0      0      0
+141     0       0      0        0        0      0      0
+142     0       0      0        0        0      0      0
+143   100       0      0        0        0      1      1
+144     0       0      0        0        0      0      0
+145   100       0      0        0        0      1      1
+146     0       0      0        0       18      0      0
+147     0       0      0        0        0      0      0
+148     0       0      0        0        0      0      0
+149    94     259    238       98       98      0      0
+150    95     280    238      113       74      0      0
+151    92     273    237      108      147      0      0
+152    94     277    238      111       56      0      0
+153    93     298    238      116       83      1      1
+154    93      61      0       60       96      0      0
+155    98      61      0       61       90      0      0
+156    98      61      0       61       61      0      0
+157    98      61      0       61       30      0      0
+158    96      61      0       61       28      0      0
+159    95      61      0       48        4      0      0
+160    93      61      0       61       27      0      0
+161    92      61      0       48        0      0      0
+162    89      61      0       61       20      0      0
+163    89      61      0       48       28      0      0
+164     0       0      0        0       12      0      0
+165     0       0      0        0       98      0      0
+166     0       0      0        0       27      0      0
+167     0       0      0        0        0      0      0
+168     0       0      0        0        0      0      0
+169     0       0      0        0        1      0      0
+170   100       0      0        0        0      1      1
+171     0       0      0        0        0      0      0
+172    99     689    513      154      154      2      1
+173    99      18      0       18        5      1      1
+174    99      16      0       16       29      2      2
+175    99      16      0       16       10      0      0
+176    83     948    746      292      300      2      1
+177    90     320    224      208       67      0      0
+178    71     860    661      293      106      2      1
+179    58     349    217      241      552      0      0
+180    78    1006    782      315       54      3      2
+181    87     114      0      114      257      0      0
+182    63     667    268      361       46      3      2
+183    65     109      0       96       96      0      0
+184    31    2113   1519      574      165      3      1
+185    38     202      0       27      268      0      0
+186    63     772    497      255      430      3      2
+187    83     106      0      106      318      0      0
+188    11    1865    856      972      296      3      1
+189    70     150      0      150     1041      0      0
+190    58    1861   1296      547       40      3      1
+191    49     231      0      196      146      0      0
+192    48     789    437      234      718      3      2
+193    98      86      0       60      135      0      0
+194    83    1947   1448      336      110      3      1
+195    90     201      0      141      300      0      0
+196    91     201      0      141      205      2      2
+197    91     169      0      142      144      0      0
+198    85     699    404      278      222      2      1
+199    91     110      0      110      167      0      0
+200    85     764    497      246      246      1      0
+201    98      55      0       42       42      0      0
+202    85     316    145      244       76      2      2
+203    88     314    230      186      233      0      0
+204    73     951    705      340      147      2      1
+205    60     361    217      252      112      0      0
+206    59    2034   1500      628      599      3      1
+207    83     176      0      176      481      0      0
+208    27    2364   1113      741       66      3      0
+209    17     191      0      191      225      0      0
+210     5    1893   1329      543      195      3      1
+211     7     274      0      245      267      0      0
+212     0     814    472      148       46      1      0
+-- taken by source (k/s over the window, n, avoided, staggered k/s, absorbed k/s)
+   Stagger                               55 n 299 avoid   0 orig     61 stag      0 abs      6
+   Thornclaw Gatherer:melee              18 n  45 avoid  15 orig     90 stag     66 abs     68
+   Territorial Matria:melee              18 n  33 avoid  25 orig     75 stag     52 abs     54
+   Spirit of Hunger:1238725              15 n  25 avoid   1 orig     28 stag     24 abs     13
+   Spirit of Hunger:melee                 9 n  34 avoid  27 orig     38 stag     26 abs     28
+   Thornclaw Gatherer:1297701             3 n   7 avoid   4 orig      7 stag      3 abs      3
+   Earthwhisper Tende:melee               3 n  27 avoid  24 orig      9 stag      5 abs      6
+   Curious Yearling:melee                 0 n   7 avoid   6 orig      1 stag      1 abs      1
+   Thornclaw Gatherer:1297699             0 n   2 avoid   0 orig      2 stag      1 abs      2
+-- landed melee hits 49, at a dodge chance of 100% or more (from behind) 11; tank step-backs 0
+-- healing received (k/s)
+   Brew    1263408    16.1
+   Brew     383701    15.8
+   Brew     216521    12.3
+   Resto     77472    12.2
+   Resto      1064    11.0
+   Resto     61295     8.4
+   Brew     143924     6.8
+   Resto     73921     4.7
+   Brew     124507     4.3
+   Resto       379     2.9
+   Brew    1295247     2.8
+   Brew    1265145     2.7
+   Resto   1267745     2.5
+   Resto   1263002     2.2
+   Resto     52042     2.0
+   Resto    382024     1.7
+-- absorbed by aura (k/s): 115069 178, 1241059 9, 455179 5, 414143 4, 1300642 1
+-- Brew casts: 100780x47, 205523x32, 121253x29, 115181x23, 119582x23, 322101x8, 1241059x5, 119381x3, 322109x1, 132578x1
+-- Resto casts: 77472x34, 61295x29, 1064x17, 470411x7, 188443x3, 378081x3, 108271x1, 108280x1, 188196x1
+-- rows
+  523.9 Brew   controller.order {"order_id":97,"kind":"pull_walk","bot":"Viadokm","party":13,"target_guid":170,"target_entry":241809,"spell":0,"spell_name":"","state":"issued","reason":"","att
+  523.9 Brew   controller.order {"order_id":97,"kind":"pull_walk","bot":"Viadokm","party":13,"target_guid":170,"target_entry":241809,"spell":0,"spell_name":"","state":"accepted","reason":"","a
+  533.1 Brew   controller.order {"order_id":97,"kind":"pull_walk","bot":"Viadokm","party":13,"target_guid":170,"target_entry":241809,"spell":0,"spell_name":"","state":"fired","reason":"","atte
+  537.2 Brew   controller.order {"order_id":97,"kind":"pull_walk","bot":"Viadokm","party":13,"target_guid":170,"target_entry":241809,"spell":0,"spell_name":"","state":"landed","reason":"","att
+  537.2 Brew   controller.order {"order_id":98,"kind":"pull_walk","bot":"Viadokm","party":13,"target_guid":166,"target_entry":241809,"spell":0,"spell_name":"","state":"issued","reason":"","att
+  537.2 Brew   controller.order {"order_id":98,"kind":"pull_walk","bot":"Viadokm","party":13,"target_guid":166,"target_entry":241809,"spell":0,"spell_name":"","state":"accepted","reason":"","a
+  537.2 Brew   controller.order {"order_id":98,"kind":"pull_walk","bot":"Viadokm","party":13,"target_guid":166,"target_entry":241809,"spell":0,"spell_name":"","state":"fired","reason":"","atte
+  538.2 Brew   controller.order {"order_id":98,"kind":"pull_walk","bot":"Viadokm","party":13,"target_guid":166,"target_entry":241809,"spell":0,"spell_name":"","state":"landed","reason":"","att
+  538.2 Brew   controller.order {"order_id":99,"kind":"pull_walk","bot":"Viadokm","party":13,"target_guid":227,"target_entry":241813,"spell":0,"spell_name":"","state":"issued","reason":"","att
+  538.2 Brew   controller.order {"order_id":99,"kind":"pull_walk","bot":"Viadokm","party":13,"target_guid":227,"target_entry":241813,"spell":0,"spell_name":"","state":"accepted","reason":"","a
+  539.2 Brew   cooldown.cast {"spell":119381,"line":85,"haste":false,"opener":false,"cooldown_ms":60000,"encounter":false,"in_combat":true,"target_entry":241809,"victim_entry":241809}
+  540.8 Brew   controller.order {"order_id":99,"kind":"pull_walk","bot":"Viadokm","party":13,"target_guid":227,"target_entry":241813,"spell":0,"spell_name":"","state":"missed","reason":"range"
+  540.8 Brew   controller.order {"order_id":100,"kind":"pull_walk","bot":"Viadokm","party":13,"target_guid":230,"target_entry":245855,"spell":0,"spell_name":"","state":"issued","reason":"","at
+  540.8 Brew   controller.order {"order_id":100,"kind":"pull_walk","bot":"Viadokm","party":13,"target_guid":230,"target_entry":245855,"spell":0,"spell_name":"","state":"accepted","reason":"","
+  543.2 Brew   damage.stagger_cleared {"spell":119582,"amount":329999,"pool_before":549999,"pool_after":219999}
+  543.3 Brew   controller.order {"order_id":100,"kind":"pull_walk","bot":"Viadokm","party":13,"target_guid":230,"target_entry":245855,"spell":0,"spell_name":"","state":"missed","reason":"range
+  543.3 Brew   controller.order {"order_id":101,"kind":"pull_walk","bot":"Viadokm","party":13,"target_guid":225,"target_entry":241814,"spell":0,"spell_name":"","state":"issued","reason":"","at
+  543.3 Brew   controller.order {"order_id":101,"kind":"pull_walk","bot":"Viadokm","party":13,"target_guid":225,"target_entry":241814,"spell":0,"spell_name":"","state":"accepted","reason":"","
+  544.9 Brew   damage.stagger_cleared {"spell":119582,"amount":673553,"pool_before":1122588,"pool_after":449035}
+  545.1 Feral  controller.order {"order_id":102,"kind":"kick","bot":"Tuflashorm","party":13,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"issued","
+  545.1 Feral  controller.order {"order_id":102,"kind":"kick","bot":"Tuflashorm","party":13,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"accepted"
+  545.9 Brew   controller.order {"order_id":101,"kind":"pull_walk","bot":"Viadokm","party":13,"target_guid":225,"target_entry":241814,"spell":0,"spell_name":"","state":"missed","reason":"range
+  545.9 Brew   controller.order {"order_id":103,"kind":"pull_walk","bot":"Viadokm","party":13,"target_guid":214,"target_entry":241809,"spell":0,"spell_name":"","state":"issued","reason":"","at
+  545.9 Brew   controller.order {"order_id":103,"kind":"pull_walk","bot":"Viadokm","party":13,"target_guid":214,"target_entry":241809,"spell":0,"spell_name":"","state":"accepted","reason":"","
+  545.9 Brew   controller.order {"order_id":103,"kind":"pull_walk","bot":"Viadokm","party":13,"target_guid":214,"target_entry":241809,"spell":0,"spell_name":"","state":"fired","reason":"","att
+  546.0 Feral  controller.order {"order_id":102,"kind":"kick","bot":"Tuflashorm","party":13,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"fired","r
+  546.0 Feral  controller.order {"order_id":102,"kind":"kick","bot":"Tuflashorm","party":13,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"landed","
+  552.6 Resto  controller.order {"order_id":104,"kind":"kick","bot":"Kukokarnm","party":13,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"issued","r
+  552.6 Resto  controller.order {"order_id":104,"kind":"kick","bot":"Kukokarnm","party":13,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"accepted",
+  553.3 Resto  controller.order {"order_id":104,"kind":"kick","bot":"Kukokarnm","party":13,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"fired","re
+  553.3 Resto  controller.order {"order_id":104,"kind":"kick","bot":"Kukokarnm","party":13,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"landed","r
+  553.3 Arms   controller.order {"order_id":105,"kind":"kick","bot":"Tretrarreism","party":13,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"issued"
+  553.3 Arms   controller.order {"order_id":105,"kind":"kick","bot":"Tretrarreism","party":13,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"accepte
+  555.1 Brew   damage.stagger_cleared {"spell":119582,"amount":1251628,"pool_before":2086047,"pool_after":834419}
+  555.3 Arms   controller.order {"order_id":105,"kind":"kick","bot":"Tretrarreism","party":13,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"cancell
+  556.0 Brew   controller.order {"order_id":103,"kind":"pull_walk","bot":"Viadokm","party":13,"target_guid":214,"target_entry":241809,"spell":0,"spell_name":"","state":"missed","reason":"no_ou
+  556.0 Brew   controller.order {"order_id":106,"kind":"pull_walk","bot":"Viadokm","party":13,"target_guid":218,"target_entry":241809,"spell":0,"spell_name":"","state":"issued","reason":"","at
+  556.0 Brew   controller.order {"order_id":106,"kind":"pull_walk","bot":"Viadokm","party":13,"target_guid":218,"target_entry":241809,"spell":0,"spell_name":"","state":"accepted","reason":"","
+  556.6 Arms   controller.order {"order_id":107,"kind":"kick","bot":"Tretrarreism","party":13,"target_guid":173,"target_entry":241814,"spell":1297696,"spell_name":"Healing Breeze","state":"iss
+  556.6 Arms   controller.order {"order_id":107,"kind":"kick","bot":"Tretrarreism","party":13,"target_guid":173,"target_entry":241814,"spell":1297696,"spell_name":"Healing Breeze","state":"acc
+  558.4 Arms   controller.order {"order_id":107,"kind":"kick","bot":"Tretrarreism","party":13,"target_guid":173,"target_entry":241814,"spell":1297696,"spell_name":"Healing Breeze","state":"fir
+  558.4 Arms   controller.order {"order_id":107,"kind":"kick","bot":"Tretrarreism","party":13,"target_guid":173,"target_entry":241814,"spell":1297696,"spell_name":"Healing Breeze","state":"lan
+  558.5 Brew   controller.order {"order_id":106,"kind":"pull_walk","bot":"Viadokm","party":13,"target_guid":218,"target_entry":241809,"spell":0,"spell_name":"","state":"missed","reason":"range
+  558.5 Brew   controller.order {"order_id":108,"kind":"pull_walk","bot":"Viadokm","party":13,"target_guid":216,"target_entry":241809,"spell":0,"spell_name":"","state":"issued","reason":"","at
+  558.5 Brew   controller.order {"order_id":108,"kind":"pull_walk","bot":"Viadokm","party":13,"target_guid":216,"target_entry":241809,"spell":0,"spell_name":"","state":"accepted","reason":"","
+  559.1 Brew   controller.order {"order_id":108,"kind":"pull_walk","bot":"Viadokm","party":13,"target_guid":216,"target_entry":241809,"spell":0,"spell_name":"","state":"cancelled","reason":"ot
+  559.1 Brew   controller.order {"order_id":109,"kind":"pull_walk","bot":"Viadokm","party":13,"target_guid":216,"target_entry":241809,"spell":0,"spell_name":"","state":"issued","reason":"","at
+  559.1 Brew   controller.order {"order_id":109,"kind":"pull_walk","bot":"Viadokm","party":13,"target_guid":216,"target_entry":241809,"spell":0,"spell_name":"","state":"accepted","reason":"","
+  561.6 Brew   controller.order {"order_id":109,"kind":"pull_walk","bot":"Viadokm","party":13,"target_guid":216,"target_entry":241809,"spell":0,"spell_name":"","state":"cancelled","reason":"ot
+  561.6 Brew   controller.order {"order_id":110,"kind":"pull_walk","bot":"Viadokm","party":13,"target_guid":216,"target_entry":241809,"spell":0,"spell_name":"","state":"issued","reason":"","at
+  561.6 Brew   controller.order {"order_id":110,"kind":"pull_walk","bot":"Viadokm","party":13,"target_guid":216,"target_entry":241809,"spell":0,"spell_name":"","state":"accepted","reason":"","
+  562.7 Feral  controller.order {"order_id":111,"kind":"kick","bot":"Tuflashorm","party":13,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"issued","
+  562.7 Feral  controller.order {"order_id":111,"kind":"kick","bot":"Tuflashorm","party":13,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"accepted"
+  563.5 Feral  controller.order {"order_id":111,"kind":"kick","bot":"Tuflashorm","party":13,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"fired","r
+  563.5 Feral  controller.order {"order_id":111,"kind":"kick","bot":"Tuflashorm","party":13,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"landed","
+  563.5 Outlaw controller.order {"order_id":112,"kind":"kick","bot":"Saedragliaxm","party":13,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"issued"
+  563.5 Outlaw controller.order {"order_id":112,"kind":"kick","bot":"Saedragliaxm","party":13,"target_guid":173,"target_entry":241814,"spell":1241214,"spell_name":"Earth Bolt","state":"accepte
+  564.8 Brew   damage.stagger_cleared {"spell":0,"amount":8,"pool_before":8,"pool_after":0}
+  564.9 Brew   controller.order {"order_id":110,"kind":"pull_walk","bot":"Viadokm","party":13,"target_guid":216,"target_entry":241809,"spell":0,"spell_name":"","state":"cancelled","reason":"ot
+  564.9 Brew   controller.order {"order_id":113,"kind":"pull_walk","bot":"Viadokm","party":13,"target_guid":0,"target_entry":0,"spell":0,"spell_name":"","state":"issued","reason":"","attempt":

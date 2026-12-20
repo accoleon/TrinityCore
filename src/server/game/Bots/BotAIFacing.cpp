@@ -963,6 +963,52 @@ bool BotAI::TankPackFacing(WorldObject const* target, float& orientation) const
     return true;
 }
 
+Unit* BotAI::TankPackTarget(Unit* target)
+{
+    constexpr float SwingHalfArcRad = float(M_PI) / 3.0f;
+    constexpr float SwingMarginRad = 0.1f;
+
+    if (!target || !me->IsInCombat() || !sBotConfig->Combat.TankFrontArc || !me->GetMap()->IsDungeon() || !sBotLfgMgr->IsPartyTank(me))
+        return target;
+    Creature const* const creature = target->ToCreature();
+    if (!creature || creature->IsDungeonBoss() || creature->isWorldBoss() || target->GetVictim() != me || !target->IsWithinMeleeRange(me))
+        return target;
+    std::vector<Unit*> inReach;
+    std::vector<float> bearings;
+    for (Unit* attacker : me->getAttackers())
+        if (attacker->IsAlive() && attacker->IsWithinMeleeRange(me) && me->IsValidAttackTarget(attacker))
+        {
+            inReach.push_back(attacker);
+            bearings.push_back(me->GetAbsoluteAngle(attacker));
+        }
+    if (inReach.size() < 3)
+        return target;
+    auto const front = [&](Unit const* unit)
+    {
+        float const facing = BotTankFacing::PackFacing(me->GetAbsoluteAngle(unit), bearings, SwingHalfArcRad - SwingMarginRad);
+        return BotTankFacing::InFront(facing, bearings);
+    };
+    uint32 const current = front(target);
+    Unit* best = target;
+    uint32 bestFront = current + 1;
+    for (Unit* unit : inReach)
+    {
+        Creature const* const other = unit->ToCreature();
+        if (unit == target || !other || other->IsDungeonBoss() || other->isWorldBoss())
+            continue;
+        if (uint32 const count = front(unit); count > bestFront)
+        {
+            best = unit;
+            bestFront = count;
+        }
+    }
+    if (best != target && me->GetVictim() != best)
+        BotEvent("Combat", "target", "tank_pack").Bot(me).Str("from", target->GetName()).UInt("from_entry", target->GetEntry())
+            .Str("to", best->GetName()).UInt("to_entry", best->GetEntry()).UInt("in_reach", inReach.size())
+            .UInt("front_before", current).UInt("front_after", bestFront).Emit();
+    return best;
+}
+
 bool BotAI::CleaveFacing(WorldObject const* target, float& orientation) const
 {
     // A frontal cleave's cone (Crash Lightning, Cleave: 120 degrees) and the melee swing's arc (Unit::GetAttackSwingError:

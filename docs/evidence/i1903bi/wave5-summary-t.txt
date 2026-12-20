@@ -1,0 +1,10 @@
+== party t (instance 20), keystone start t=1797782110012
+-- lust (guide: route pull 7 Spirit of Hunger at 34.3 s, route pull 20 Avatar of Determination at 679.7 s)
+     163.9 s order  Kukokarnt spell 2825 route_pull 7 victim 245855 spawn 11000504 from_pull 0 ms
+     167.5 s order  Kukokarnt landed  target 245855 from_pull 3631 ms
+-- chained gathers
+     522.8 s chain 21 begin living 17 pack 17
+     571.3 s chain 21 collapse_begin fighting 5 near8yd 1 far 10 yd entry 241808 stand 0 ms tank 68%
+     574.6 s chain 21 collapsed fighting 5 near8yd 4 far 8 yd entry 241814 stand 3362 ms tank 98%
+     574.6 s chain 21 END timeout after 51.8 s pack 7 alive 7 skipped 1 tank 98% min 54%
+-- deaths 10: 421 Tretrarreist, 423 Kukokarnt, 527 Tretrarreist, 567 Saedragliaxt, 584 Viadokt, 585 Tretrarreist, 586 Tuflashort, 586 Kukokarnt, 642 Tretrarreist, 668 Tuflashort

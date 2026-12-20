@@ -356,6 +356,10 @@ public:
     /// puts the most attackers in melee reach in its front half, where it dodges, parries and blocks them
     /// (`BotTankFacing::PackFacing`); false when facing the target itself does as well.
     bool TankPackFacing(WorldObject const* target, float& orientation) const;
+    /// The party tank's target among the attackers in its melee reach: the one whose facing (`BotTankFacing::PackFacing`)
+    /// puts two or more more of them in front than \a target's does; \a target otherwise (out of a dungeon, a boss, a
+    /// target not on the tank or out of its reach, fewer than three in reach).
+    Unit* TankPackTarget(Unit* target);
 
 public:
     /// This bot's open fight record (owned by its map thread; BotFightMgr).
