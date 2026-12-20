@@ -349,7 +349,8 @@ namespace BotTargetPlan
                 float bestYd = 0.0f;
                 for (Dealer const* dealer : free)
                 {
-                    if (dealer->Ranged || !dealer->Kicks || taken.count(dealer->Bot) || Refused(lane, dealer->Bot, caster->Guid, now))
+                    if (dealer->Ranged || !dealer->Kicks || taken.count(dealer->Bot) || Refused(lane, dealer->Bot, caster->Guid, now)
+                        || (!caster->Handler.IsEmpty() && dealer->Bot != caster->Handler))
                         continue;
                     Reach const* const reach = ReachOf(*dealer, caster->Guid);
                     if (!reach)

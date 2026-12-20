@@ -622,6 +622,8 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
         // caster, and a guard given only once no member stands next to it arrives after its cast began. A creature a carry
         // holds is left to it.
         std::vector<Creature*> guards;
+        Creature* farGuard = nullptr;
+        ObjectGuid farGuardHandler;
         if (!policy && !carryBoss)
         {
             BotTargetPlan::Lane const guardLane = controller.TargetLane();
@@ -642,8 +644,8 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
             }
             // Of the guard casters outside the stand's pack one keeps a guard: a melee kicker interrupts it so it walks into
             // the stack (the reference's tagger kicks the far Earthwhisper Tender and it follows into the stack). The one a
-            // guard order already holds keeps it, else the nearest to the pack.
-            Creature* farGuard = nullptr;
+            // guard order already holds keeps it, else the nearest to the pack. While the stand has a tagger, that guard is
+            // the tagger's alone: the other melee stay on the stack, where a far caster's neighbours would turn on them.
             bool farGuardHeld = false;
             float farGuardYd = 0.0f;
             for (Player* const member : members)
@@ -710,7 +712,13 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                 }
             }
             if (farGuard)
+            {
                 guards.push_back(farGuard);
+                if (guardRun && !guardRun->Chain.Tagger.IsEmpty())
+                    for (Player* const member : members)
+                        if (member->GetGUID() == guardRun->Chain.Tagger && member->IsAlive())
+                            farGuardHandler = member->GetGUID();
+            }
         }
         // With no encounter engaged the party's fight is trash: the lane plans only the guide's kill-first creatures and the
         // guard casters.
@@ -774,7 +782,13 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                         addEnemy(creature, BotTargetPlan::UnitKind::Priority, int32(rank));
             }
             for (Creature* const caster : guards)
+            {
                 addEnemy(caster, BotTargetPlan::UnitKind::Guard, 0);
+                if (caster == farGuard && !farGuardHandler.IsEmpty())
+                    for (BotTargetPlan::Enemy& enemy : party.Enemies)
+                        if (enemy.Guid == caster->GetGUID())
+                            enemy.Handler = farGuardHandler;
+            }
             if (carryBoss)
             {
                 addEnemy(carryBoss, BotTargetPlan::UnitKind::Boss, 0);

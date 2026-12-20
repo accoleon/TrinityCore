@@ -32,6 +32,9 @@ include _kits/defend_deadly.dsl 118038 10
 include _kits/defend_hp.dsl 184364 10 35
 # step 2: 6673 Battle Shout
 when knows(6673) and self_level >= 10 and ready(6673) and any(party_members, hp_pct > 0 and distance <= 40 and not has_aura(6673)) and not weapon_imbued(6673) and not poison_class_up(6673) and not heal_not_needed(6673) and not dot_still_running(6673) -> cast 6673
+# Battle Stance 386164 (lasts until cancelled): +3% critical strike chance and +3% critical damage of the Arms strikes;
+# the reference Arms (Rq8vjW6TXLaMwYPA#1) holds it 90% of its first stand and leaves it only for Defensive Stance 386208.
+when knows(386164) and not has_aura(386164) and not has_aura(386208) and ready(386164) -> cast 386164 self
 # Three or more enemies within 8 yd of the target: SimulationCraft midnight's slayer_aoe list in the order the +24
 # reference Arms (Rq8vjW6TXLaMwYPA#1, route pulls 1-10) casts it: Cleave on every Rend-less pack first, Sweeping Strikes
 # when it drops, Colossus Smash then Avatar then Bladestorm, Cleave on cooldown (its Fervor of Battle Slam is the only Slam:

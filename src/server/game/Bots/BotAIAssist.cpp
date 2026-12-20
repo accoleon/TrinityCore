@@ -1290,15 +1290,23 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
     // In a chained pull a damage dealer takes the lowest-health creature fighting the party when it needs a target, and
     // the marks do not move it off it.
     bool const chainFocus = !isTank && sBotDungeonMgr->ChainPullFocus(me);
+    auto const chainUsable = [&](Unit* unit)
+    {
+        Creature* const creature = unit ? unit->ToCreature() : nullptr;
+        return creature && creature->IsAlive() && !creature->IsControlledByPlayer() && me->IsValidAttackTarget(creature)
+            && !CarriesNoDamageMark(creature) && IsAssistTargetInReach(creature) && IsPartyFighting(creature)
+            && sBotDungeonMgr->OpenAllowed(me, creature, "assist");
+    };
+    if (chainFocus && target && !ordered)
+        if (Unit* const stacked = ChainStackSwitch(target, chainUsable))
+        {
+            StopPartyAssist(Trinity::StringFormat("it stands outside the stack on the tank; '{}' (entry {}) is in it",
+                stacked->GetName(), stacked->GetEntry()).c_str());
+            target = nullptr;
+        }
     if (chainFocus && !target && !ordered)
     {
-        Unit* const low = ChainFocusPick([&](Unit* unit)
-        {
-            Creature* const creature = unit ? unit->ToCreature() : nullptr;
-            return creature && creature->IsAlive() && !creature->IsControlledByPlayer() && me->IsValidAttackTarget(creature)
-                && !CarriesNoDamageMark(creature) && IsAssistTargetInReach(creature) && IsPartyFighting(creature)
-                && sBotDungeonMgr->OpenAllowed(me, creature, "assist");
-        });
+        Unit* const low = ChainFocusPick(chainUsable);
         if (low)
         {
             target = low;
@@ -1380,6 +1388,12 @@ void BotAI::UpdateChainGatherAssist()
         StopPartyAssist("it is out of the reach of the chained pull's wait point");
         target = nullptr;
     }
+    if (Unit* const stacked = ChainStackSwitch(target, usable))
+    {
+        StopPartyAssist(Trinity::StringFormat("it stands outside the stack on the tank; '{}' (entry {}) is in it",
+            stacked->GetName(), stacked->GetEntry()).c_str());
+        target = nullptr;
+    }
 
     if (!target)
     {
@@ -1437,17 +1451,47 @@ Unit* BotAI::ChainFocusPick(std::function<bool(Unit*)> const& usable) const
     Group* const group = me->GetGroup();
     if (!group)
         return nullptr;
+    // From the stand on the pack stacks on the tank: a creature in that stack (within a melee cleave's reach of the tank)
+    // goes before one outside it, so the melee strike from the stack and their cleaves reach the pack.
+    Position stack;
+    bool const stacked = sBotDungeonMgr->ChainStackAnchor(me, stack);
+    auto const outside = [&](Unit const* unit)
+    {
+        return stacked && unit->GetExactDist2d(stack) - unit->GetCombatReach() > ChainStackYards;
+    };
     Unit* best = nullptr;
+    bool bestOutside = false;
     for (GroupReference const& reference : group->GetMembers())
     {
         Player* const member = reference.GetSource();
         if (!member || member->GetMap() != me->GetMap())
             continue;
         for (Unit* const attacker : member->getAttackers())
-            if (attacker && (!best || attacker->GetHealth() < best->GetHealth()) && usable(attacker))
-                best = attacker;
+        {
+            if (!attacker)
+                continue;
+            bool const out = outside(attacker);
+            if (best && (out > bestOutside || (out == bestOutside && attacker->GetHealth() >= best->GetHealth())))
+                continue;
+            if (!usable(attacker))
+                continue;
+            best = attacker;
+            bestOutside = out;
+        }
     }
     return best;
+}
+
+Unit* BotAI::ChainStackSwitch(Unit* target, std::function<bool(Unit*)> const& usable) const
+{
+    Position stack;
+    if (!target || !sBotDungeonMgr->ChainStackAnchor(me, stack)
+        || target->GetExactDist2d(stack) - target->GetCombatReach() <= ChainStackLeaveYards)
+        return nullptr;
+    Unit* const pick = ChainFocusPick(usable);
+    if (!pick || pick == target || pick->GetExactDist2d(stack) - pick->GetCombatReach() > ChainStackYards)
+        return nullptr;
+    return pick;
 }
 
 void BotAI::RefreshCarriedTarget(Player* anchor)

@@ -585,6 +585,15 @@ private:
     /// The lowest-health creature attacking a party member that \a usable accepts (null when none): a chained pull's
     /// damage dealers kill its creatures lowest health first.
     Unit* ChainFocusPick(std::function<bool(Unit*)> const& usable) const;
+    /// From a chained gather's stand on (`BotDungeonMgr::ChainStackAnchor`): when \a target stands more than
+    /// `ChainStackLeaveYards` from the stack on the tank and \a usable accepts a creature within `ChainStackYards` of it,
+    /// that creature (the chain focus's pick); null otherwise. The gap between the two keeps a member from switching back
+    /// and forth on a creature at the stack's edge.
+    Unit* ChainStackSwitch(Unit* target, std::function<bool(Unit*)> const& usable) const;
+    /// The stack on the tank: a creature within this of the tank's position (its body excluded) is in it, the reach of a
+    /// melee cleave (Cleave's cone and Swipe's radius are 8 yd).
+    static constexpr float ChainStackYards = 8.0f;
+    static constexpr float ChainStackLeaveYards = 12.0f;
     /// A bearer holding its carried area at its spot keeps fighting from there: when its target died, left the fight or
     /// the controller ordered another, it takes the assist's pick (`ResolvePartyAssistTarget`) and attacks it without the
     /// posture's walk, which the carried spot owns.

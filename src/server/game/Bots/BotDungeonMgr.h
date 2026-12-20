@@ -338,6 +338,10 @@ public:
     /// Whether \a bot, a member other than the tank, is in a chained pull (gathering or fighting it): its damage goes to
     /// the lowest-health creature fighting the party first (`BotAI::ChainFocusPick`).
     bool ChainPullFocus(Player* bot);
+    /// Once a chained gather reached its stand (`StandAtMs`), while the pack closes on the tank or is fought there: the
+    /// tank's position, where the pack stacks. False before the stand, after the fight, or with the tank dead. The
+    /// damage dealers' chain focus (`BotAI::ChainFocusPick`) takes a creature in that stack before one outside it.
+    bool ChainStackAnchor(Player* bot, Position& anchor) const;
     /// Whether \a bot is the tagger of its run's chained gather (the guide's `stand chain N party ... tag` spawns) and
     /// is away from the stand: it tags its packs and brings them to the stand, and the party assist leaves it alone.
     bool ChainTagging(Player* bot);

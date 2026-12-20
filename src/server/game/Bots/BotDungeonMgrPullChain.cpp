@@ -378,6 +378,23 @@ bool BotDungeonMgr::ChainPullFocus(Player* bot)
     return (run.Chain.ChainGathering || run.Chain.ChainFighting) && run.Tank != bot->GetGUID() && !run.Wipe && !run.Ending && !run.Pack.empty();
 }
 
+bool BotDungeonMgr::ChainStackAnchor(Player* bot, Position& anchor) const
+{
+    if (!bot || !bot->IsInWorld() || !bot->IsAlive() || !bot->GetMap() || !bot->GetMap()->IsDungeon())
+        return false;
+    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+    if (!entry || !entry.Member() || entry->MapId != bot->GetMapId())
+        return false;
+    Run const& run = *entry;
+    if (!run.Chain.StandAtMs || (!run.Chain.ChainGathering && !run.Chain.ChainFighting) || run.Wipe || run.Ending)
+        return false;
+    Player* const tank = ObjectAccessor::GetPlayer(*bot, run.Tank);
+    if (!tank || !tank->IsAlive() || tank->GetMap() != bot->GetMap())
+        return false;
+    anchor = tank->GetPosition();
+    return true;
+}
+
 bool BotDungeonMgr::ChainGatherOwnsMovement(Player* bot)
 {
     if (!bot || !bot->IsInWorld() || !bot->IsAlive() || !bot->GetMap() || !bot->GetMap()->IsDungeon())

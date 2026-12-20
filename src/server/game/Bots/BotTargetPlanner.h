@@ -50,7 +50,7 @@
 /// A trash fight (`Party::Trash`, no encounter engaged) has only the guide's kill-first creatures that fight the party, as
 /// priority adds: every dealer takes the first, the tank only while it tanks nothing else, the healers keep healing; and
 /// the casters whose casts heal or crowd-control (`Guard`): each is given the nearest melee dealer with an interrupt (the one
-/// on it keeps it), before the walking adds and the focus.
+/// on it keeps it; a guard with a `Handler` goes only to that member), before the walking adds and the focus.
 /// A dealer holds at most one open order. It acknowledges on its next tick (`Accepted`, or `Refused` with the reason the
 /// executor found: dead, stunned, out of range, the target dead); a dealer that refused a target is not ordered to it again
 /// for `RetryHoldMs`, and its slot on an add goes to the next candidate as a reassignment. The order's outcome is the
@@ -90,6 +90,8 @@ namespace BotTargetPlan
         float X = 0.0f;
         float Y = 0.0f;
         float CombatReach = 0.0f;
+        ObjectGuid Handler;             // Guard: the only member given it (a stand's tagger for a caster outside the
+                                        // stand's pack); empty: the nearest melee member with an interrupt
     };
 
     /// One enemy a dealer reaches, and how.
