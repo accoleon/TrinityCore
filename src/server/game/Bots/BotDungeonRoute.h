@@ -27,6 +27,7 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <unordered_map>
 #include <unordered_set>
 #include <utility>
 #include <vector>
@@ -45,24 +46,44 @@ namespace BotDungeonRoute
         uint32 Ordinal = 0;
         uint64 SpawnId = 0;
         uint32 BossEntry = 0;
+        uint32 IntoBoss = 0;
+        uint32 KeyMin = 0;
+        uint32 KeyMax = 0;
     };
 
-    /// One route pull: its number, the guide kill it precedes (0 = none) and its spawns in their ordinal order.
+    /// One route pull: its number, the guide kill it precedes (0 = none) and its spawns in their ordinal order. A pull
+    /// carried into its boss's pull (`route ... into BOSS [keys MIN[-MAX]]`) names that boss in `IntoBoss`, and the
+    /// keystone levels the carry holds at (`KeyMin` 0: every level, `KeyMax` 0: no upper bound).
     struct Pull
     {
         uint32 Number = 0;
         uint32 BossEntry = 0;
+        uint32 IntoBoss = 0;
+        uint32 KeyMin = 0;
+        uint32 KeyMax = 0;
         std::vector<uint64> Spawns;
     };
 
-    /// A map's route of one difficulty: its pulls in number order and every spawn on it.
+    /// A map's route of one difficulty: its pulls in number order, every spawn on it and the pull each spawn is on.
     struct Route
     {
         std::vector<Pull> Pulls;
         std::unordered_set<uint64> Spawns;
+        std::unordered_map<uint64, std::size_t> PullOf;   // spawn id -> index into Pulls
 
         bool Holds(uint64 spawnId) const { return Spawns.count(spawnId) != 0; }
+        /// The pull \a spawnId is on; null when none.
+        Pull const* PullOfSpawn(uint64 spawnId) const
+        {
+            auto const it = PullOf.find(spawnId);
+            return it == PullOf.end() ? nullptr : &Pulls[it->second];
+        }
     };
+
+    /// The boss \a pull is carried into at keystone level \a keyLevel (0: no keystone), 0 when it is fought where it is
+    /// pulled: a pull with `IntoBoss` whose key range holds the level (a pull with a key range is never carried without a
+    /// keystone).
+    TC_GAME_API uint32 CarriedInto(Pull const& pull, uint32 keyLevel);
 
     /// (map, difficulty) -> route.
     using Routes = std::map<std::pair<uint32, uint32>, std::shared_ptr<Route const>>;

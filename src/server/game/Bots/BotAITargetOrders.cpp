@@ -575,15 +575,45 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
             policy = nullptr;
             boss = nullptr;
         }
+        // A carry (`route ... into BOSS`): the boss the party pulled with carried route creatures alive and those creatures,
+        // while both fight the party. With no encounter policy the boss fight plans them: the carried creatures are the
+        // priority adds (after the kill-first creatures, the smallest first), the boss keeps the melee dealers' cleave.
+        std::vector<Creature*> carried;
+        Creature* carryBoss = nullptr;
+        if (BotInstanceController::Run const* const run = controller.FindRun(groupGuid); run && !run->PullRoute.CarryBoss.IsEmpty())
+        {
+            auto const fightsParty = [&](Creature const* creature)
+            {
+                for (Player* const member : members)
+                    if (creature->IsInCombatWith(member))
+                        return true;
+                return false;
+            };
+            Creature* const b = ObjectAccessor::GetCreature(*reader, run->PullRoute.CarryBoss);
+            if (b && b->IsAlive() && fightsParty(b))
+            {
+                for (ObjectGuid const& guid : run->PullRoute.Carried)
+                    if (Creature* const c = ObjectAccessor::GetCreature(*reader, guid); c && c->IsAlive()
+                        && reader->IsValidAttackTarget(c) && fightsParty(c))
+                        carried.push_back(c);
+                if (!carried.empty())
+                    carryBoss = b;
+            }
+            std::stable_sort(carried.begin(), carried.end(), [](Creature const* a, Creature const* b)
+            {
+                return a->GetMaxHealth() != b->GetMaxHealth() ? a->GetMaxHealth() < b->GetMaxHealth()
+                    : a->GetGUID().GetCounter() < b->GetGUID().GetCounter();
+            });
+        }
         // With no encounter engaged the party's fight is trash: the lane plans only the guide's kill-first creatures.
-        if (!policy && killFirst.empty())
+        if (!policy && killFirst.empty() && !carryBoss)
             continue;
 
         BotTargetPlan::Party party;
         party.Guid = groupGuid;
         party.Encounter = policy ? policy->DungeonEncounterId : 0;
         party.AddShield = policy && policy->BossShieldAura != 0;
-        party.Trash = !policy;
+        party.Trash = !policy && !carryBoss;
         std::vector<Unit*> units;
         auto const addEnemy = [&](Creature* creature, BotTargetPlan::UnitKind kind, int32 rank)
         {
@@ -634,6 +664,12 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                 for (Creature* const creature : found)
                     if (creature->IsAlive() && reader->IsValidAttackTarget(creature) && fightsParty(creature))
                         addEnemy(creature, BotTargetPlan::UnitKind::Priority, int32(rank));
+            }
+            if (carryBoss)
+            {
+                addEnemy(carryBoss, BotTargetPlan::UnitKind::Boss, 0);
+                for (std::size_t i = 0; i < carried.size(); ++i)
+                    addEnemy(carried[i], BotTargetPlan::UnitKind::Priority, int32(killFirst.size() + i));
             }
             if (party.Enemies.empty())
                 continue;

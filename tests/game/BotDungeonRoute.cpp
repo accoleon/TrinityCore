@@ -127,3 +127,41 @@ TEST_CASE("BotDungeonRoute::PickApproach takes the cheapest approach, the neares
     REQUIRE(PickApproach(0.0f, 0.0f, targets, {}) == 0);
     REQUIRE(PickApproach(0.0f, 0.0f, {}, threats) == 0);
 }
+
+TEST_CASE("BotDungeonRoute::Build keeps a pull's carry and the pull of each spawn", "[BotDungeonRoute]")
+{
+    Row a = R(2825, 8, 13, 0, 564, 241812);
+    a.IntoBoss = 241812;
+    a.KeyMin = 15;
+    Row b = R(2825, 8, 13, 1, 592, 241812);
+    b.IntoBoss = 241812;
+    b.KeyMin = 15;
+    Row c = R(2825, 8, 12, 0, 594, 241812);
+    Routes const routes = Build({ a, b, c });
+    Route const& route = *routes.at({ 2825, 8 });
+    REQUIRE(route.Pulls.size() == 2);
+    CHECK(route.Pulls[0].IntoBoss == 0);
+    CHECK(route.Pulls[1].IntoBoss == 241812);
+    CHECK(route.Pulls[1].KeyMin == 15);
+    REQUIRE(route.PullOfSpawn(592) != nullptr);
+    CHECK(route.PullOfSpawn(592)->Number == 13);
+    CHECK(route.PullOfSpawn(594)->Number == 12);
+    CHECK(route.PullOfSpawn(1) == nullptr);
+}
+
+TEST_CASE("BotDungeonRoute::CarriedInto holds the carry to its keystone levels", "[BotDungeonRoute]")
+{
+    Pull pull;
+    CHECK(CarriedInto(pull, 24) == 0);
+    pull.IntoBoss = 241812;
+    CHECK(CarriedInto(pull, 0) == 241812);
+    CHECK(CarriedInto(pull, 2) == 241812);
+    pull.KeyMin = 4;
+    CHECK(CarriedInto(pull, 0) == 0);
+    CHECK(CarriedInto(pull, 2) == 0);
+    CHECK(CarriedInto(pull, 4) == 241812);
+    CHECK(CarriedInto(pull, 24) == 241812);
+    pull.KeyMax = 9;
+    CHECK(CarriedInto(pull, 9) == 241812);
+    CHECK(CarriedInto(pull, 10) == 0);
+}

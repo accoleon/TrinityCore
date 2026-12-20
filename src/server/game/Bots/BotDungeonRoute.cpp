@@ -49,8 +49,12 @@ namespace BotDungeonRoute
                 route.Pulls.emplace_back();
                 route.Pulls.back().Number = row.Pull;
                 route.Pulls.back().BossEntry = row.BossEntry;
+                route.Pulls.back().IntoBoss = row.IntoBoss;
+                route.Pulls.back().KeyMin = row.KeyMin;
+                route.Pulls.back().KeyMax = row.KeyMax;
             }
             route.Pulls.back().Spawns.push_back(row.SpawnId);
+            route.PullOf[row.SpawnId] = route.Pulls.size() - 1;
         }
 
         if (dropped)
@@ -59,6 +63,17 @@ namespace BotDungeonRoute
         for (auto& [key, route] : building)
             out.emplace(key, std::make_shared<Route const>(std::move(route)));
         return out;
+    }
+
+    uint32 CarriedInto(Pull const& pull, uint32 keyLevel)
+    {
+        if (!pull.IntoBoss)
+            return 0;
+        if (!pull.KeyMin && !pull.KeyMax)
+            return pull.IntoBoss;
+        if (!keyLevel || keyLevel < pull.KeyMin || (pull.KeyMax && keyLevel > pull.KeyMax))
+            return 0;
+        return pull.IntoBoss;
     }
 
     uint32 RunDifficulty(bool challengeMode, uint32 mapDifficulty)

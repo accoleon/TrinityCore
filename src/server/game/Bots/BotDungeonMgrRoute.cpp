@@ -47,6 +47,9 @@ void BotDungeonMgr::LoadRoutes(bool reload)
             row.Ordinal = fields[3].GetUInt32();
             row.SpawnId = fields[4].GetUInt64();
             row.BossEntry = fields[5].GetUInt32();
+            row.IntoBoss = fields[6].GetUInt32();
+            row.KeyMin = fields[7].GetUInt32();
+            row.KeyMax = fields[8].GetUInt32();
             rows.push_back(row);
         } while (result->NextRow());
     }
@@ -70,7 +73,9 @@ BotDungeonRoute::Route const* BotDungeonMgr::RunRoute(Player* bot, Run& run)
         return run.PullRoute.Route.get();
 
     InstanceMap const* const instance = map->ToInstanceMap();
-    uint32 const difficulty = BotDungeonRoute::RunDifficulty(instance && instance->GetChallengeModeRun(), uint32(map->GetDifficultyID()));
+    ChallengeModeRun const* const challenge = instance ? instance->GetChallengeModeRun() : nullptr;
+    run.PullRoute.KeyLevel = challenge ? challenge->GetLevel() : 0;
+    uint32 const difficulty = BotDungeonRoute::RunDifficulty(challenge != nullptr, uint32(map->GetDifficultyID()));
     if (difficulty == run.PullRoute.Difficulty)
         return run.PullRoute.Route.get();
 
@@ -107,7 +112,13 @@ bool BotDungeonMgr::RouteWalksPast(Player* bot, Run& run, Creature* creature)
                     break;
                 }
 
-    if (!BotDungeonRoute::WalksPast(route, creature->GetSpawnId(), IsEncounterBoss(creature), fighting))
+    // A carried pull (`route ... into BOSS`) waits, walked past, until its boss can be pulled: the carry gather takes it then.
+    bool const carryWaits = !fighting && !IsEncounterBoss(creature) && [&]
+    {
+        uint32 const boss = CarryOf(bot, run, creature);
+        return boss && !CarryBossReady(bot, run, boss);
+    }();
+    if (!carryWaits && !BotDungeonRoute::WalksPast(route, creature->GetSpawnId(), IsEncounterBoss(creature), fighting))
         return false;
 
     if (run.PullRoute.WalkedPast.insert(creature->GetGUID()).second)
@@ -115,6 +126,40 @@ bool BotDungeonMgr::RouteWalksPast(Player* bot, Run& run, Creature* creature)
             .UInt("spawn_id", creature->GetSpawnId()).Real("yd", bot->GetExactDist(creature))
             .Real("x", creature->GetPositionX()).Real("y", creature->GetPositionY()).Emit();
     return true;
+}
+
+uint32 BotDungeonMgr::CarryOf(Player* bot, Run& run, Creature const* creature)
+{
+    BotDungeonRoute::Route const* const route = creature ? RunRoute(bot, run) : nullptr;
+    BotDungeonRoute::Pull const* const pull = route ? route->PullOfSpawn(creature->GetSpawnId()) : nullptr;
+    return pull ? BotDungeonRoute::CarriedInto(*pull, run.PullRoute.KeyLevel) : 0;
+}
+
+Creature* BotDungeonMgr::CarryBossReady(Player* bot, Run& run, uint32 entry)
+{
+    /// A carried pull's boss is looked for this far from the puller (the carried pulls stand within the route range of it).
+    constexpr float CARRY_BOSS_SEARCH_YD = 250.0f;
+    constexpr uint32 CARRY_BOSS_READ_MS = 1000;
+    uint32 const now = getMSTime();
+    auto const it = run.PullRoute.CarryReady.find(entry);
+    if (it != run.PullRoute.CarryReady.end() && getMSTimeDiff(it->second.first, now) < CARRY_BOSS_READ_MS)
+    {
+        if (it->second.second.IsEmpty())
+            return nullptr;
+        Creature* const known = ObjectAccessor::GetCreature(*bot, it->second.second);
+        if (known && known->IsAlive() && !known->IsInCombat())
+            return known;
+    }
+    Creature* const boss = bot->FindNearestCreature(entry, CARRY_BOSS_SEARCH_YD, true);
+    bool const ready = boss && !boss->IsInCombat() && !boss->IsImmuneToPC() && !boss->HasUnitFlag(UNIT_FLAG_NON_ATTACKABLE)
+        && !boss->HasUnitFlag(UNIT_FLAG_UNINTERACTIBLE) && IsFightableHostile(bot, boss);
+    bool const wasReady = it != run.PullRoute.CarryReady.end() && !it->second.second.IsEmpty();
+    if (it == run.PullRoute.CarryReady.end() || wasReady != ready)
+        RunRow("pull", "carry", bot, run.Group, run.InstanceId).Str("result", ready ? "boss_ready" : "boss_waits").UInt("boss", entry)
+            .Bool("found", boss != nullptr).Bool("immune", boss && boss->IsImmuneToPC()).Bool("in_combat", boss && boss->IsInCombat())
+            .UInt("key_level", run.PullRoute.KeyLevel).Real("yd", boss ? bot->GetExactDist(boss) : -1.0f).Emit();
+    run.PullRoute.CarryReady[entry] = { now ? now : 1, ready ? boss->GetGUID() : ObjectGuid::Empty };
+    return ready ? boss : nullptr;
 }
 
 Creature* BotDungeonMgr::PickRoutePull(Player* bot, Run& run, PullDensity const& density, std::vector<ObjectGuid>& outPack,
@@ -144,7 +189,8 @@ Creature* BotDungeonMgr::PickRoutePull(Player* bot, Run& run, PullDensity const&
         {
             Creature* const creature = it->second;
             if (!creature || !creature->IsInWorld() || !creature->IsAlive() || !IsFightableHostile(bot, creature)
-                || BotAI::HoldsUnreachable(bot, creature->GetGUID()) || run.Pick.PullSkip.count(creature->GetGUID()))
+                || BotAI::HoldsUnreachable(bot, creature->GetGUID()) || run.Pick.PullSkip.count(creature->GetGUID())
+                || RouteWalksPast(bot, run, creature))
                 continue;
             if (out)
                 *out = creature;

@@ -74,6 +74,11 @@ namespace
     constexpr float GUARD_MARGIN_YD = 5.0f;
     /// A closed record stays this long.
     constexpr uint32 KEEP_MS = 30000;
+    /// A carry gather (`route ... into BOSS`): its bound (the draws and the walk to the boss), the chain id its rows carry
+    /// (the boss entry with this bit) and how far in front of the boss's body the puller stops before it pulls the boss.
+    constexpr uint32 CARRY_GATHER_MS = 90000;
+    constexpr uint32 CARRY_CHAIN_BIT = 0x80000000u;
+    constexpr float CARRY_BOSS_FRONT_YD = 3.0f;
 
     /// The creatures a walk must not wake, read from the world: alive, aggressive, not fighting, not in the run's pack,
     /// within \a reach of (\a cx, \a cy) and between the floor heights \a zLo and \a zHi. A creature on the move is a
@@ -340,6 +345,7 @@ namespace
         run.Pull.WalkRegroup = false;
         run.Pull.WalkCollapseMs = 0;
         run.Pull.WalkStopWhy.clear();
+        run.Pull.WalkCarryBoss.Clear();
         run.Pull.WalkLegs.clear();
         run.Pull.WalkLegIdx = 0;
         run.Pull.WalkOrder = 0;
@@ -501,6 +507,35 @@ namespace
     }
 }
 
+namespace
+{
+    /// The carry gather's end: the puller pulls the boss it brought the pack to (its taunt, else its attack).
+    bool DrawBoss(Player* tank, Creature* boss)
+    {
+        if (tank->IsMounted() || tank->HasAuraType(SPELL_AURA_MOUNTED))
+            BotTravelMgr::Dismount(tank);
+        BotAI::FaceForAction(tank, boss);
+        uint32 const taunt = sBotRotationMgr->ResolveDerivedSpellId(tank, BotRotationDsl::DerivedSpell::Taunt);
+        SpellInfo const* const info = taunt ? sSpellMgr->GetSpellInfo(taunt, tank->GetMap()->GetDifficultyID()) : nullptr;
+        bool const cast = info && tank->GetSpellHistory()->IsReady(info) && !tank->IsNonMeleeSpellCast(false)
+            && tank->IsWithinDistInMap(boss, info->GetMaxRange(false, tank)) && tank->IsWithinLOSInMap(boss)
+            && tank->CastSpell(boss, taunt, CastSpellExtraArgs()) == SPELL_CAST_OK;
+        if (tank->GetVictim() != boss)
+            tank->Attack(boss, true);
+        return cast || boss->IsInCombat();
+    }
+
+    /// The carried creatures still alive.
+    uint32 CarriedAlive(Player* tank, Run const& run)
+    {
+        uint32 alive = 0;
+        for (ObjectGuid const& guid : run.PullRoute.Carried)
+            if (Creature const* const creature = ObjectAccessor::GetCreature(*tank, guid); creature && creature->IsAlive())
+                ++alive;
+        return alive;
+    }
+}
+
 /// The chain the committed pack holds a spawn of and the run has not gathered yet (`bot_dungeon_pull_chain`), with its
 /// spawns in ordinal order; 0 when none.
 uint32 BotPullApproachOrders::FindChain(Player* tank, Run const& run, std::vector<uint64>& spawns)
@@ -586,10 +621,32 @@ void BotPullApproachOrders::MakePlan(Player* tank, Run& run, uint32 now)
     BotDungeonRoute::Route const* const route = sBotDungeonMgr->RunRoute(tank, run);
     Group* const group = tank->GetGroup();
 
-    // A chained pull the committed pack holds a spawn of: its living spawns join the pack and are drawn one by one.
+    // A chained pull the committed pack holds a spawn of: its living spawns join the pack and are drawn one by one. A
+    // carried route pull (`route ... into BOSS`) of the head is gathered with every other pull carried into the same boss,
+    // and the gather ends at the boss, which the puller pulls with them alive.
     std::vector<uint64> chainSpawns;
-    uint32 const chain = run.Pull.WalkChainAllowed && !run.Chain.ChainGathering && !tank->IsInCombat()
-        ? FindChain(tank, run, chainSpawns) : 0;
+    uint32 chain = 0;
+    Creature* carryBoss = nullptr;
+    if (run.Pull.WalkChainAllowed && !run.Chain.ChainGathering && !tank->IsInCombat())
+    {
+        uint32 const into = route && head ? sBotDungeonMgr->CarryOf(tank, run, head) : 0;
+        carryBoss = into ? sBotDungeonMgr->CarryBossReady(tank, run, into) : nullptr;
+        if (carryBoss)
+        {
+            chain = CARRY_CHAIN_BIT | into;
+            for (BotDungeonRoute::Pull const& pull : route->Pulls)
+                if (BotDungeonRoute::CarriedInto(pull, run.PullRoute.KeyLevel) == into)
+                    chainSpawns.insert(chainSpawns.end(), pull.Spawns.begin(), pull.Spawns.end());
+            // A pull chain that holds a carried spawn is gathered here: it is not gathered again on its own.
+            std::lock_guard<std::recursive_mutex> navLock(sBotDungeonMgr->_navMutex);
+            if (auto const of = sBotDungeonMgr->_pullChainOf.find(run.MapId); of != sBotDungeonMgr->_pullChainOf.end())
+                for (uint64 const spawn : chainSpawns)
+                    if (auto const it = of->second.find(spawn); it != of->second.end())
+                        run.Chain.ChainsDone.insert(it->second);
+        }
+        else
+            chain = FindChain(tank, run, chainSpawns);
+    }
     std::vector<Creature*> stops;
     std::vector<uint32> ordinal;
     uint32 added = 0;
@@ -623,7 +680,7 @@ void BotPullApproachOrders::MakePlan(Player* tank, Run& run, uint32 now)
             .Real("tank_hp_pct", tank->GetHealthPct()).Real("x", tank->GetPositionX()).Real("y", tank->GetPositionY()).Emit();
     }
 
-    bool const gather = chain && added;
+    bool const gather = chain && (added || (carryBoss && living));
     std::vector<WalkLeg> legs;
     if (gather)
     {
@@ -673,12 +730,23 @@ void BotPullApproachOrders::MakePlan(Player* tank, Run& run, uint32 now)
         run.Chain.ChainOrder.clear();
         for (WalkLeg const& leg : legs)
             run.Chain.ChainOrder.push_back(leg.Target);
+        if (carryBoss)
+        {
+            run.PullRoute.CarryBoss = carryBoss->GetGUID();
+            run.PullRoute.Carried.clear();
+            for (WalkLeg const& leg : legs)
+                run.PullRoute.Carried.insert(leg.Target);
+            RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", "gather").UInt("boss", carryBoss->GetEntry())
+                .Str("boss_name", carryBoss->GetName()).UInt("key_level", run.PullRoute.KeyLevel).UInt("creatures", legs.size())
+                .Real("boss_yd", tank->GetExactDist(carryBoss)).Emit();
+        }
     }
     else if (head && head->IsAlive())
         legs.push_back({ head->GetGUID(), head->GetEntry(), head->GetSpawnId(), {}, false });
 
     run.Pull.WalkLegs = std::move(legs);
     run.Pull.WalkGather = gather;
+    run.Pull.WalkCarryBoss = gather && carryBoss ? carryBoss->GetGUID() : ObjectGuid::Empty;
     run.Pull.WalkLegIdx = 0;
     run.Pull.WalkOrder = 0;
     run.Pull.WalkHoldSinceMs = 0;
@@ -728,7 +796,7 @@ void BotPullApproachOrders::Advance(BotOrder::Board& board, Player* tank, Run& r
     {
         // The gather's bound or the puller's health stops the drawing: the creatures not drawn yet are left, and the
         // puller brings what it drew back to the members' wait point and stands there as after the last creature.
-        char const* const stop = getMSTimeDiff(run.Chain.ChainStartMs, now) >= BOT_DUNGEON_CHAIN_GATHER_MS ? "timeout"
+        char const* const stop = getMSTimeDiff(run.Chain.ChainStartMs, now) >= (run.Pull.WalkCarryBoss.IsEmpty() ? BOT_DUNGEON_CHAIN_GATHER_MS : CARRY_GATHER_MS) ? "timeout"
             : tank->GetHealthPct() < BOT_DUNGEON_CHAIN_TANK_HP_PCT ? "tank_health" : nullptr;
         if (stop && !run.Pull.WalkRegroup && run.Pull.WalkLegIdx < run.Pull.WalkLegs.size())
         {
@@ -802,18 +870,48 @@ void BotPullApproachOrders::Advance(BotOrder::Board& board, Player* tank, Run& r
         // Every creature is drawn: the puller brings the pack back to the members' wait point (a point of its own walk
         // clear of every creature not fighting), so the fight is not held where the last creature stood.
         Order const* const back = OpenOrder(board, run.Pull.WalkOrder);
+        // A carry gather brings the pack to the boss: the walk ends in front of it, and the puller pulls it there (or the
+        // boss joined on the way).
+        Creature* const carryBoss = run.Pull.WalkCarryBoss.IsEmpty() ? nullptr : ObjectAccessor::GetCreature(*tank, run.Pull.WalkCarryBoss);
+        if (!run.Pull.WalkCarryBoss.IsEmpty() && (!carryBoss || !carryBoss->IsAlive()))
+            return EndPlan(board, tank, run, now, "carry_boss_gone", OrderState::Cancelled, Reason::TargetGone, "carry_boss_gone");
+        if (carryBoss && run.Pull.WalkRegroup)
+        {
+            bool const joined = BotDungeonMgr::FightsParty(carryBoss, group);
+            if (joined || !back || back->Walk.ArrivedMs || getMSTimeDiff(back->IssuedMs, now) >= LEG_WALK_MS)
+            {
+                bool const drawn = joined || DrawBoss(tank, carryBoss);
+                RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", joined ? "boss_joined" : drawn ? "boss_pulled" : "boss_pull_failed")
+                    .UInt("boss", carryBoss->GetEntry()).Real("boss_yd", tank->GetExactDist(carryBoss))
+                    .UInt("carried_alive", CarriedAlive(tank, run)).Real("seconds", getMSTimeDiff(run.Chain.ChainStartMs, now) / 1000.0)
+                    .Real("tank_hp_pct", tank->GetHealthPct()).Emit();
+                return EndPlan(board, tank, run, now, "gathered", OrderState::Landed, Reason::None, "gathered");
+            }
+            return;
+        }
         if (run.Pull.WalkRegroup)
         {
             if (!back || back->Walk.ArrivedMs || getMSTimeDiff(back->IssuedMs, now) >= LEG_WALK_MS)
                 return Collapse(board, tank, run, now);
             return;
         }
-        Position const wait = run.Chain.ChainTrail.empty() ? Position(run.Chain.ChainStopX, run.Chain.ChainStopY, run.Chain.ChainStopZ)
+        Position wait = run.Chain.ChainTrail.empty() ? Position(run.Chain.ChainStopX, run.Chain.ChainStopY, run.Chain.ChainStopZ)
             : run.Chain.ChainWait;
+        if (carryBoss)
+        {
+            // In front of the boss's body on the side the puller comes from.
+            float const angle = carryBoss->GetAbsoluteAngle(tank);
+            float const yd = carryBoss->GetCombatReach() + CARRY_BOSS_FRONT_YD;
+            float x = carryBoss->GetPositionX() + yd * std::cos(angle);
+            float y = carryBoss->GetPositionY() + yd * std::sin(angle);
+            float z = carryBoss->GetPositionZ();
+            carryBoss->UpdateAllowedPositionZ(x, y, z);
+            wait.Relocate(x, y, z);
+        }
         float const waitYd = tank->GetExactDist2d(wait);
         run.Pull.WalkRegroup = true;
         if (waitYd <= REGROUP_YD)
-            return Collapse(board, tank, run, now);
+            return carryBoss ? void() : Collapse(board, tank, run, now);
         G3D::Vector3 const from(tank->GetPositionX(), tank->GetPositionY(), tank->GetPositionZ());
         G3D::Vector3 const to(wait.GetPositionX(), wait.GetPositionY(), wait.GetPositionZ());
         LegWay way;
@@ -834,7 +932,7 @@ void BotPullApproachOrders::Advance(BotOrder::Board& board, Player* tank, Run& r
         if (way.Found)
             fresh.Walk.Waypoints = way.Waypoints;
         fresh.Walk.Waypoints.push_back({ to.x, to.y, to.z });
-        RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "regroup").UInt("chain", run.Chain.ChainId)
+        RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", carryBoss ? "carry_to_boss" : "regroup").UInt("chain", run.Chain.ChainId)
             .Real("wait_yd", waitYd).Real("wait_x", to.x).Real("wait_y", to.y).UInt("waypoints_n", fresh.Walk.Waypoints.size())
             .Bool("way_found", way.Found).Str("tried", way.Tried).Real("seconds", getMSTimeDiff(run.Chain.ChainStartMs, now) / 1000.0).Emit();
         run.Pull.WalkOrder = board.Issue(std::move(fresh), now).Id;
@@ -1015,7 +1113,8 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
     }
 
     // The members' wait point follows the puller's walk while it draws, and stays put while it brings the pack back.
-    if (run.Pull.WalkGather && !run.Pull.WalkRegroup)
+    // A carry gather's members follow the puller's walk to the boss too.
+    if (run.Pull.WalkGather && (!run.Pull.WalkRegroup || !run.Pull.WalkCarryBoss.IsEmpty()))
         sBotDungeonMgr->ChainTrailStep(tank, run, now);
 
     BotOrder::Board& board = controller.OrderBoard();

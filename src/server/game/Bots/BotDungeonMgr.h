@@ -743,6 +743,7 @@ private:
             bool WalkRegroup = false;       // every creature is drawn: the puller brings the pack to the members' wait point
             uint32 WalkCollapseMs = 0;      // the puller stands at the wait point for the pack to close on it since then (0: not yet)
             std::string WalkStopWhy;        // the gather stopped drawing before its last creature (timeout, tank_health; empty: it drew every one)
+            ObjectGuid WalkCarryBoss;       // a carry gather: the boss the regroup brings the pack to, then pulls
             std::vector<WalkLeg> WalkLegs;   // bot-state: owner Run
             uint32 WalkLegIdx = 0;
             uint64 WalkOrder = 0;           // the open pull-walk order of the current leg (0: none)
@@ -890,6 +891,14 @@ private:
             ObjectGuid LastHead;
             /// The creatures a pick walked past because they are off the route, each named once.
             std::set<ObjectGuid> WalkedPast;   // bot-state: owner Run
+            /// The keystone level of the run (0: no challenge mode), read with the route.
+            uint32 KeyLevel = 0;
+            /// The carry (`route ... into BOSS`): per boss entry, whether the boss can be pulled now and when that was
+            /// read (the carried pulls wait, walked past, until it can); the boss a carry gather brings its creatures to and
+            /// the creatures it drew (the target lane's priority adds while the boss fight lasts).
+            std::map<uint32, std::pair<uint32, ObjectGuid>> CarryReady;   // bot-state: owner Run
+            ObjectGuid CarryBoss;
+            std::set<ObjectGuid> Carried;   // bot-state: owner Run
         };
         PullRouteState PullRoute;
 
@@ -1743,6 +1752,11 @@ private:
     /// Whether the run walks past \a creature: it has a route and the creature is a spawn off it, no encounter boss and
     /// not fighting the party. Named once per creature (`Group.pull.route_skip`).
     bool RouteWalksPast(Player* bot, Run& run, Creature* creature);
+    /// The boss a living route pull of \a creature is carried into at the run's keystone level (`route ... into`), 0 when none.
+    uint32 CarryOf(Player* bot, Run& run, Creature const* creature);
+    /// The boss of \a entry when it can be pulled now (alive, out of combat, not immune to players), null when not; read at
+    /// most once a second per boss.
+    Creature* CarryBossReady(Player* bot, Run& run, uint32 entry);
     /// The next pack of the run's route: the first pending route pull (its guide kill reached, a spawn alive) with a
     /// living creature within `BOT_DUNGEON_ROUTE_RANGE_YD` that `PickNextPack` accepts as a head, its pack limited to
     /// the route. \a densityRefused counts the density gate's refusals (the caller holds instead of walking on).
