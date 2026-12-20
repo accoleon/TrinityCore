@@ -1,6 +1,6 @@
 # i1903an: trash kill priority as guide data, planned by the instance controller's target lane (item 1903)
 
-Base: bots 9cbf695b3c6. One staged copy (`den-key2.stage`, i1903ai's +2 party, `--suffix a`), telemetry run_id 2,
+Base: 4640dc8aab9 (the slice's start). One staged copy (`den-key2.stage`, i1903ai's +2 party, `--suffix a`), telemetry run_id 2,
 stopped after keystone route pull 13 (no boss pull). Raw window: `RAW-WINDOWS.md`.
 
 ## Reference (`kill_first.py`, read offline from the Warcraft Logs response cache)
