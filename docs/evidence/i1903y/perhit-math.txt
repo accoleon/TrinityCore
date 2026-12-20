@@ -1,0 +1,9 @@
+multipliers: Battlefield Commander x1.029 (all), Opportunist x1.130 on Overpower (30/46 reference Overpower hits carried 456120), Culling Cyclone x1.100 on Bladestorm (median 2 targets per strike)
+ability                 ref unmit  ours post  before  AP-norm     now
+Mortal Strike              73,736     58,536    0.79     0.87    0.89
+Overpower                  79,694     53,482    0.67     0.75    0.87
+Heroic Strike             110,494     66,578    0.60     0.67    0.69
+Bladestorm                 30,562     25,816    0.84     0.93    1.05
+Execute                    70,568     62,412    0.88     0.97    1.00
+Deep Wounds (tick)          8,571      1,810    0.21     0.23    0.24
+reference Deep Wounds on the boss, normal ticks: n 130 min 2,312 median 10,466 max 18,670

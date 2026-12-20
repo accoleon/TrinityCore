@@ -297,6 +297,11 @@ enum ShamanRestorationTotemicSpells
     SPELL_SHAMAN_STORMSTREAM_TOTEM_OVERRIDE     = 1267089,
     SPELL_SHAMAN_STORMSTREAM_TOTEM_SWIFTNESS    = 1267120,
     SPELL_SHAMAN_STORMSTREAM_TOTEM_HEAL         = 1267745,
+    SPELL_SHAMAN_ELEMENTAL_RESISTANCE_TALENT    = 462368,
+    SPELL_SHAMAN_ELEMENTAL_RESISTANCE_BUFF      = 462568,
+    SPELL_SHAMAN_SPIRIT_LINK_TOTEM_SUMMON       = 98008,
+    SPELL_SHAMAN_SPOUTING_SPIRITS               = 462383,
+    SPELL_SHAMAN_SPOUTING_SPIRITS_HEAL          = 462384,
     SPELL_SHAMAN_STORMSWELL                     = 1268684,
     SPELL_SHAMAN_HEALING_STREAM_TOTEM_RESTO     = 5394,
     SPELL_SHAMAN_RIPTIDE_HEAL                   = 61295,
@@ -2115,6 +2120,14 @@ class spell_sha_stream_totem_heal : public SpellScript
         AuraEffect const* catalyst = shaman ? shaman->GetAuraEffect(SPELL_SHAMAN_PRIMAL_CATALYST, EFFECT_1) : nullptr;
         if (catalyst && roll_chance(catalyst->GetAmount()))
             ApplyEarthliving(shaman, GetHitUnit());
+
+        // Elemental Resistance 462368: "Healing from Healing Stream Totem reduces Fire, Frost, and Nature damage taken by
+        // $462568s1% for $462568d." The talent's proc aura names no spell; the totem's heal applies the buff.
+        if (shaman && GetHitUnit() && shaman->HasAura(SPELL_SHAMAN_ELEMENTAL_RESISTANCE_TALENT))
+            shaman->CastSpell(GetHitUnit(), SPELL_SHAMAN_ELEMENTAL_RESISTANCE_BUFF, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell()
+            });
     }
 
     void Register() override
@@ -6561,11 +6574,29 @@ class spell_sha_restoration_totem_summon : public SpellScript
         shaman->CastSpell(target, SPELL_SHAMAN_CHAIN_HEAL_HEAL, args);
     }
 
+    // Spouting Spirits 462383: "Spirit Link Totem ... restores $462384s1 health to all nearby allies $m2 $Lsecond:seconds; after it is
+    // dropped." Effect 1 holds the delay in seconds; 462384 heals the allies around the drop point.
+    void SpoutingSpirits(Unit* shaman) const
+    {
+        if (GetSpellInfo()->Id != SPELL_SHAMAN_SPIRIT_LINK_TOTEM_SUMMON)
+            return;
+        AuraEffect const* spouting = shaman->GetAuraEffect(SPELL_SHAMAN_SPOUTING_SPIRITS, EFFECT_1);
+        WorldLocation const* dest = GetExplTargetDest();
+        if (!spouting || !dest)
+            return;
+        Position const drop = dest->GetPosition();
+        shaman->m_Events.AddEventAtOffset([shaman, drop]()
+        {
+            shaman->CastSpell(drop, SPELL_SHAMAN_SPOUTING_SPIRITS_HEAL, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+        }, Seconds(std::max<int32>(0, spouting->GetAmountAsInt())));
+    }
+
     void HandleCast() const
     {
         Unit* shaman = GetCaster();
         SwellingTides(shaman);
         LivelyTotems(shaman);
+        SpoutingSpirits(shaman);
     }
 
     void Register() override

@@ -2518,7 +2518,11 @@ void Unit::AttackerStateUpdate(Unit* victim, WeaponAttackType attType, bool extr
             // Rage reward
             if (this != victim && damageInfo.HitOutCome != MELEE_HIT_MISS && GetPowerType() == POWER_RAGE)
             {
-                float const rageReward = CalcMeleeAttackRageGain(this, attType);
+                float rageReward = CalcMeleeAttackRageGain(this, attType);
+                // Seasoned Soldier 279423 (Arms): "Your auto attack critical strikes generate $s1% more Rage", effect 0 a dummy.
+                if (damageInfo.HitOutCome == MELEE_HIT_CRIT)
+                    if (AuraEffect const* seasonedSoldier = GetAuraEffect(279423, EFFECT_0))
+                        AddPct(rageReward, seasonedSoldier->GetAmount());
                 if (rageReward > 0.0f)
                 {
                     damageInfo.HitInfo |= HITINFO_RAGE_GAIN;
