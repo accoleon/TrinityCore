@@ -1,0 +1,21 @@
+BEGIN {"group":"Party-0-00000000000C","instance_id":12,"result":"begin","chain":21,"spawns":18,"living":17,"added":12,"pack":17,"tank_hp_pct":100,"x":4311.02734375,"y":-5094.72021484375}
+0.0 chain {'result': 'begin', 'tank_hp_pct': 100}
+0.0 approach {'result': 'detour', 'leg': 0, 'legs': 4, 'waypoints_n': 4, 'tried': 'side -1 path_enters'}
+0.0 walk_plan {'result': 'planned', 'legs': 4, 'order': '11000530+4,11000594+3,11000622+2,11000608+4'}
+0.0 chain {'result': 'target', 'name': 'Curious Yearling', 'spawn_id': 11000530, 'order': 0, 'distance': 115.6, 'waypoints_n': 4, 'hold': False}
+0.0 move_ability {'spell': 116841, 'name': "Tiger's Lust", 'kind': 'self_speed', 'why': 'gather', 'walk_yd': 45.8, 'result': 'ok'}
+1.0 move_ability {'spell': 109132, 'name': 'Roll', 'kind': 'forward_teleport', 'why': 'gather', 'walk_yd': 33.8, 'result': 'ok'}
+7.8 chain {'result': 'draw', 'name': 'Curious Yearling', 'spawn_id': 11000530, 'leg': 0, 'spell': 115546, 'distance': 31.5, 'tank_hp_pct': 100}
+7.9 chain {'result': 'pack_drawn', 'why': 'joined', 'leg': 0, 'members': 4, 'not_joined': 4}
+7.9 approach {'result': 'blocked_straight', 'leg': 1, 'legs': 8, 'tried': 'side -1 path_enters; side 1 blocked by Territorial Matriarch'}
+7.9 chain {'result': 'target', 'name': 'Thornclaw Gatherer', 'spawn_id': 11000594, 'order': 1, 'distance': 85.7, 'waypoints_n': 0, 'hold': False}
+7.9 move_ability {'spell': 109132, 'name': 'Roll', 'kind': 'forward_teleport', 'why': 'gather', 'walk_yd': 85.6, 'result': 'ok'}
+8.7 chain {'result': 'ring', 'leg': 1, 'near': 1, 'walk_yd': 67.0, 'tank_hp_pct': 100}
+8.9 move_ability {'spell': 109132, 'name': 'Roll', 'kind': 'forward_teleport', 'why': 'gather', 'walk_yd': 65.9, 'result': 'ok'}
+9.4 chain {'result': 'stop', 'why': 'tank_health', 'leg': 1, 'legs': 8, 'tank_hp_pct': 43.2}
+9.4 chain {'result': 'stand', 'tank_hp_pct': 43.2}
+9.4 chain {'result': 'collapse_begin', 'fighting': 2, 'near': 1, 'tank_hp_pct': 43.2}
+9.5 chain {'result': 'collapsed', 'fighting': 2, 'near': 2, 'tank_hp_pct': 43.2}
+9.5 walk_plan {'result': 'ended', 'why': 'tank_health', 'leg': 8, 'legs': 8}
+9.5 chain {'result': 'tank_health', 'tank_hp_pct': 43.2}
+33.0 died {}
