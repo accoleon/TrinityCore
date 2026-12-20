@@ -953,6 +953,9 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
         // A tank given a home order waits in reach of a still boss's home while the script holds the boss away.
         if (!stepping && isTank && UpdateTankHomeOrder())
             return;
+        // An encounter with a cover rule and an arena: the tank holds the boss from the arena centre's side.
+        if (!stepping && isTank && UpdateTankCoverHold(target))
+            return;
         // A pair stand order: the spot whose melee reaches both bosses.
         if (!stepping && UpdateEncounterPairStand(target))
             return;

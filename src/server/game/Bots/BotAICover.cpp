@@ -17,6 +17,7 @@
 
 #include "BotAIInternal.h"
 #include "BotEncounterCover.h"
+#include "BotHazardMgr.h"
 #include "ScriptedCreature.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
@@ -30,6 +31,8 @@ namespace
     constexpr uint32 COVER_LEAD_MS = 3000;         // the window opens this long before the caster's announced cast starts
     constexpr uint32 COVER_SLACK_MS = 1500;        // and stays open this long after the announced cast's end
     constexpr float COVER_FLOOR_STEP_YD = 3.0f;    // a slot whose floor lies further than this from the cover's is off its floor
+    constexpr uint32 COVER_HIT_NEAR_MS = 1500;     // the covered cast's first hit this near: the cover outranks the hazard escape
+    constexpr float COVER_REACH_CLEAR_YD = 0.5f;   // a slot stands this far outside a still creature's reach
 
     /// Whether the caster's announced timeline (`ScriptedCastTimeline`) lists the rule's spell due within the lead time; the
     /// ms until it starts.
@@ -54,8 +57,9 @@ namespace
     /// the one nearest the caster), the same cast announced due within the lead time or begun since (`windowEndMs`, kept
     /// from the announcement to the cast's end), else a covering creature holding the cast's aura and the nearest living
     /// caster.
-    bool FindCover(Player* bot, BotEncounter::CoverRule const& rule, Creature*& cover, Creature*& caster, uint32& windowEndMs)
+    bool FindCover(Player* bot, BotEncounter::CoverRule const& rule, Creature*& cover, Creature*& caster, uint32& windowEndMs, uint32& hitInMs)
     {
+        hitInMs = 0;
         cover = nullptr;
         caster = nullptr;
         std::list<Creature*> casters;
@@ -66,6 +70,7 @@ namespace
         if (covers.empty())
             return false;
         Creature* nearestCaster = nullptr;
+        uint32 const nowMs = getMSTime();
         for (Creature* const candidate : casters)
         {
             if (!candidate->IsAlive() || !candidate->IsInCombat())
@@ -73,7 +78,6 @@ namespace
             if (!nearestCaster || bot->GetExactDist2d(candidate) < bot->GetExactDist2d(nearestCaster))
                 nearestCaster = candidate;
             uint32 dueMs = 0;
-            uint32 const nowMs = getMSTime();
             if (!BotEncounter::CoverWindowHolds(nowMs, windowEndMs) && AnnouncedCast(candidate, rule.CastSpell, dueMs)
                 && BotEncounter::CoverWindowOpens(dueMs, COVER_LEAD_MS))
             {
@@ -85,6 +89,11 @@ namespace
             if (!announced && (!spell || spell->GetSpellInfo()->Id != rule.CastSpell))
                 continue;
             caster = candidate;
+            // The covered cast's first hit: the rest of its cast when it is under way, else the end of the announced cast.
+            if (spell && spell->GetSpellInfo()->Id == rule.CastSpell)
+                hitInMs = uint32(std::max(0, spell->GetTimer()));
+            else
+                hitInMs = uint32(std::max<int32>(0, int32(windowEndMs - nowMs) - int32(COVER_SLACK_MS)));
             Unit* const target = spell ? spell->m_targets.GetUnitTarget() : nullptr;
             for (Creature* const covering : covers)
                 if (covering == target)
@@ -138,8 +147,9 @@ bool BotAI::UpdateEncounterCover()
     BotEncounter::CoverRule const* rule = nullptr;
     Creature* cover = nullptr;
     Creature* caster = nullptr;
+    uint32 hitInMs = 0;
     for (BotEncounter::CoverRule const& candidate : policy->Covers)
-        if (FindCover(me, candidate, cover, caster, _coverWindowEndMs))
+        if (FindCover(me, candidate, cover, caster, _coverWindowEndMs, hitInMs))
         {
             rule = &candidate;
             break;
@@ -173,6 +183,40 @@ bool BotAI::UpdateEncounterCover()
         count = uint32(others.size());
         yd = rule->StandYd;
     }
+    // The still creatures whose reach hurts a member standing there (an Echo of Nalorakk's touch). Until the covered cast's
+    // first hit is near, a member inside one leaves it first (the hazard escape runs) and no slot lies inside one.
+    bool const hitFar = hitInMs > COVER_HIT_NEAR_MS;
+    std::vector<BotHazard::Hazard> reaches;
+    if (hitFar)
+    {
+        for (BotHazard::Hazard const& hazard : BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE))
+            if (hazard.ReachEntry && hazard.Source && !hazard.Frontal)
+                reaches.push_back(hazard);
+        for (BotHazard::Hazard const& hazard : reaches)
+            if (hazard.Inside)
+            {
+                if (_coverReachLogMs == 0 || getMSTimeDiff(_coverReachLogMs, getMSTime()) > 3000)
+                {
+                    _coverReachLogMs = getMSTime() ? getMSTime() : 1;
+                    BotEvent("Combat", "encounter", "stand").Bot(me).Str("kind", "cover_reach_first").UInt("spell", rule->CastSpell)
+                        .Str("source", hazard.Source->GetName()).Real("yd", me->GetExactDist2d(hazard.Source)).UInt("hit_in_ms", hitInMs).Emit();
+                }
+                return false;
+            }
+    }
+    auto const clearOfReaches = [&](float px, float py)
+    {
+        for (BotHazard::Hazard const& hazard : reaches)
+        {
+            float cx = 0.0f;
+            float cy = 0.0f;
+            BotHazard::GetCentre(hazard, cx, cy);
+            if (std::hypot(px - cx, py - cy) < hazard.Radius + me->GetCombatReach() + hazard.Source->GetCombatReach() + COVER_REACH_CLEAR_YD)
+                return false;
+        }
+        return true;
+    };
+
     float coverX = 0.0f;
     float coverY = 0.0f;
     CoverPosition(cover, coverX, coverY);
@@ -180,24 +224,49 @@ bool BotAI::UpdateEncounterCover()
     float y = 0.0f;
     float z = cover->GetPositionZ();
     // A slot off the cover's floor (past a ledge, over a drop) is walked to and never reached: the slot moves in toward
-    // the cover, then onto the line behind it, until its floor is the cover's.
+    // the cover, then onto the line behind it, until its floor is the cover's. A slot inside a still creature's reach is
+    // turned along the arc (the tank's line does not turn) before it is given up.
     {
         float const halfArc = tank ? 0.0f : rule->HalfArc;
         bool placed = false;
-        for (float const arcShare : { 1.0f, 0.5f, 0.0f })
+        for (bool const needClear : { true, false })
         {
-            for (float const share : { 1.0f, 0.75f, 0.5f, 0.3f })
+            for (float const arcShare : { 1.0f, 0.5f, 0.0f })
             {
-                float const slotYd = std::max(yd * share, COVER_MIN_YD + 1.0f);
-                BotEncounter::CoverSpot(coverX, coverY, caster->GetPositionX(), caster->GetPositionY(), slotYd, halfArc * arcShare, index,
-                    count, x, y);
-                z = cover->GetPositionZ();
-                me->UpdateAllowedPositionZ(x, y, z);
-                if (std::fabs(z - cover->GetPositionZ()) <= COVER_FLOOR_STEP_YD)
+                for (float const share : { 1.0f, 0.75f, 0.5f, 0.3f })
                 {
-                    placed = true;
-                    break;
+                    float const slotYd = std::max(yd * share, COVER_MIN_YD + 1.0f);
+                    for (float const turn : { 0.0f, 0.15f, -0.15f, 0.3f, -0.3f, 0.45f, -0.45f })
+                    {
+                        if (turn != 0.0f && (!needClear || tank || reaches.empty()))
+                            continue;
+                        BotEncounter::CoverSpot(coverX, coverY, caster->GetPositionX(), caster->GetPositionY(), slotYd, halfArc * arcShare,
+                            index, count, x, y);
+                        if (turn != 0.0f)
+                        {
+                            float const dx = x - coverX;
+                            float const dy = y - coverY;
+                            x = coverX + dx * std::cos(turn) - dy * std::sin(turn);
+                            y = coverY + dx * std::sin(turn) + dy * std::cos(turn);
+                            if (!BotEncounter::InCover(coverX, coverY, caster->GetPositionX(), caster->GetPositionY(), x, y, COVER_MIN_YD,
+                                yd + COVER_HOLD_SLACK_YD, rule->HalfArc))
+                                continue;
+                        }
+                        if (needClear && !clearOfReaches(x, y))
+                            continue;
+                        z = cover->GetPositionZ();
+                        me->UpdateAllowedPositionZ(x, y, z);
+                        if (std::fabs(z - cover->GetPositionZ()) <= COVER_FLOOR_STEP_YD)
+                        {
+                            placed = true;
+                            break;
+                        }
+                    }
+                    if (placed)
+                        break;
                 }
+                if (placed)
+                    break;
             }
             if (placed)
                 break;
@@ -243,5 +312,54 @@ bool BotAI::UpdateEncounterCover()
         return true;
     }
     EncounterMoveTo(x, y, z, "cover");
+    return true;
+}
+
+bool BotAI::UpdateTankCoverHold(Unit* target)
+{
+    // An encounter with a cover rule and an arena: Zul'jarra-style cover creatures land behind the tank, so the fight walks the
+    // way the tank faces away from. The tank holds the boss from the arena centre's side, which keeps the leap, the slams and
+    // the members' slots on the floor.
+    constexpr float CENTRE_NEAR_YD = 6.0f;       // the boss this near the centre has no side to hold it from
+    constexpr float SIDE_TOLERANCE = 0.7f;       // radians either side of the bearing from the boss to the centre
+    if (!target || !me->IsAlive() || !me->IsInCombat() || !sBotLfgMgr->IsPartyTank(me))
+        return false;
+    Creature* boss = nullptr;
+    BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(me, &boss);
+    if (!policy || policy->Covers.empty() || policy->Arena.Radius <= 0.0f || !boss || boss != target || !boss->IsAlive()
+        || boss->GetVictim() != me || boss->isMoving()
+        || me->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_ROOT | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING | UNIT_STATE_CASTING))
+        return false;
+    float const centreYd = std::hypot(policy->Arena.X - boss->GetPositionX(), policy->Arena.Y - boss->GetPositionY());
+    if (centreYd < CENTRE_NEAR_YD)
+        return false;
+    float const toCentre = std::atan2(policy->Arena.Y - boss->GetPositionY(), policy->Arena.X - boss->GetPositionX());
+    float const tankBearing = std::atan2(me->GetPositionY() - boss->GetPositionY(), me->GetPositionX() - boss->GetPositionX());
+    float const off = std::fabs(std::remainder(tankBearing - toCentre, 2.0f * float(M_PI)));
+    if (off <= SIDE_TOLERANCE && me->IsWithinMeleeRange(boss))
+        return false;
+    float const standYd = std::max(me->GetMeleeRange(boss) - 1.0f, 2.0f);
+    float const x = boss->GetPositionX() + std::cos(toCentre) * standYd;
+    float const y = boss->GetPositionY() + std::sin(toCentre) * standYd;
+    float const z = EncounterSpotFloor(me, x, y);
+    uint32 const now = getMSTime();
+    if (!_encounterStillHomeLogMs || getMSTimeDiff(_encounterStillHomeLogMs, now) >= 5000)
+    {
+        _encounterStillHomeLogMs = now ? now : 1;
+        BotEvent("Combat", "encounter", "stand").Bot(me).Str("kind", "tank_cover_hold").UInt("encounter", policy->DungeonEncounterId)
+            .Real("spot_x", x).Real("spot_y", y).Real("spot_yd", me->GetExactDist2d(x, y)).Real("centre_yd", centreYd)
+            .Real("off_rad", off).Emit();
+    }
+    MotionMaster* const motion = me->GetMotionMaster();
+    if (me->GetExactDist2d(x, y) > 1.5f)
+    {
+        if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE)
+            motion->Remove(CHASE_MOTION_TYPE);
+        EncounterMoveTo(x, y, z, "tank_cover_hold");
+        return true;
+    }
+    if (me->isMoving())
+        me->StopMoving();
+    FaceForAction(me, boss);
     return true;
 }

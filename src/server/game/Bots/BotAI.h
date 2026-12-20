@@ -829,6 +829,7 @@ private:
     bool UpdateTankSoakOrder(Unit* target);
     /// The tank's open home order: waits at its spot, in reach of a still boss's home; true while that owns the movement.
     bool UpdateTankHomeOrder();
+    bool UpdateTankCoverHold(Unit* target);
     /// Whether the tank stands in a tank soak set (`BotTankOrders::InSoakSet`): no other effect walks it off.
     bool TankSoakHeld() const;
     /// A hunter's pet whose victim is a boss of the engaged encounter, with another of its bosses standing still within
@@ -1327,6 +1328,7 @@ private:
     ObjectGuid _coverLoggedCover;
     uint32 _coverLoggedMs = 0;
     bool _coverArrivedLogged = false;
+    uint32 _coverReachLogMs = 0;            // bot-state: owner Cover; when the last "left an Echo first" line was written
     uint32 _coverWindowEndMs = 0;       // the end of the cover window opened by the caster's announced cast (getMSTime)
     uint32 _cleaveHoldLogMs = 0;
     /// The spot `UpdatePetCleaveSpot` moved the pet to, and when it was picked (re-picked every second).
