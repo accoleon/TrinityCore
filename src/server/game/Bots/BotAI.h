@@ -912,6 +912,9 @@ public:
     /// The party tank's pull approach to \a target (a dungeon pull or a chain gather): a ready gap closer or leap
     /// (`UseWalkAbility`, why `pull`); true when one carried the tank.
     static bool UsePullWalkAbility(Player* bot, Unit* target);
+    /// The party tank's walk of a chained gather to \a x, \a y, \a z ahead of the creatures it drew: its speed and dash
+    /// movement abilities (`UseWalkAbility` "gather"). True when one moved it (the walk is issued again from where it lands).
+    static bool UseGatherWalkAbility(Player* bot, float x, float y, float z);
 private:
 public:
     /// True while the bot walks out of an encounter cast aimed at it (`UpdateEncounterWalkOut`).

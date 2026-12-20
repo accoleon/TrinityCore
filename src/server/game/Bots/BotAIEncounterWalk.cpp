@@ -86,6 +86,7 @@ namespace
         { 252216, WalkAbilityKind::SelfSpeed,       10.0f, 0.0f,  252216, 0,     true,  "Tiger Dash",      WalkUse::Melee, false, FORMS_CAT },
         { 1850,   WalkAbilityKind::SelfSpeed,       10.0f, 0.0f,  1850,   0,     true,  "Dash",            WalkUse::Melee, false, FORMS_CAT },
         { 48265,  WalkAbilityKind::SelfSpeed,       10.0f, 0.0f,  48265,  0,     false, "Death's Advance", WalkUse::Melee },
+        { 116841, WalkAbilityKind::SelfSpeed,       10.0f, 0.0f,  116841, 0,     false, "Tiger's Lust",    WalkUse::Melee },
         { 195072, WalkAbilityKind::ForwardTeleport, 10.0f, 15.0f, 0,      0,     false, "Fel Rush",        WalkUse::Melee },
         { 115008, WalkAbilityKind::ForwardTeleport, 10.0f, 15.0f, 0,      0,     false, "Chi Torpedo",     WalkUse::Melee },
         { 109132, WalkAbilityKind::ForwardTeleport, 10.0f, 15.0f, 0,      0,     false, "Roll",            WalkUse::Melee },
@@ -124,10 +125,15 @@ namespace
 
     /// Whether the bot may spend \a row on this walk, whatever its length and landing: the row's use, the bot's role and
     /// form, a walk to the victim (\a chase) or to a point, an urgent walk, and for a global cooldown row the victim's reach.
-    bool WalkAbilityApplies(Player* bot, WalkAbility const& row, bool tank, bool chase, bool urgent, bool outOfReach)
+    /// A tank's gather walk (\a gather: it walks ahead of the creatures it drew to the next pack) spends its speed and dash
+    /// rows as any melee bot does.
+    bool WalkAbilityApplies(Player* bot, WalkAbility const& row, bool tank, bool chase, bool urgent, bool outOfReach, bool gather)
     {
         if (row.Use == WalkUse::Urgent && !urgent)
             return false;
+        if (tank && gather)
+            return row.Kind == WalkAbilityKind::SelfSpeed || row.Kind == WalkAbilityKind::GroupSpeed
+                || row.Kind == WalkAbilityKind::ForwardTeleport || row.Kind == WalkAbilityKind::GroundSpeed;
         if (tank && (!row.Tank || !chase || urgent))
             return false;
         if (row.Kind == WalkAbilityKind::TargetCharge && !chase)
@@ -257,7 +263,7 @@ void BotAI::UpdateFightWalk(uint32 now)
         bool const tank = sBotLfgMgr->IsPartyTank(me);
         bool const outOfReach = WalkVictimOutOfReach(me);
         for (uint8 i = 0; i < WALK_ABILITY_COUNT; ++i)
-            if (WalkAbilityApplies(me, WalkAbilities[i], tank, _fightWalk.Chase, _fightWalk.Urgent, outOfReach)
+            if (WalkAbilityApplies(me, WalkAbilities[i], tank, _fightWalk.Chase, _fightWalk.Urgent, outOfReach, _fightWalk.Why == "gather")
                 && WalkAbilityReady(me, WalkAbilities[i]))
                 _fightWalk.Ready.push_back(i);
         if (_walkPreCastRow < WALK_ABILITY_COUNT && getMSTimeDiff(_walkPreCastMs, now) <= 1000)
@@ -447,9 +453,11 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
             }
     // The tank spends a row only on its approach to its victim: on a walk to a point (a hazard escape) it would drag the
     // boss through the raid. Another bot closes only on an enemy already in the fight.
+    // A tank's gather walk (`BotPullApproachOrders`) is a walk to a point ahead of the creatures it drew.
+    bool const gather = tank && !target && !strcmp(why, "gather");
     if (char const* const gate = target ? (tank ? nullptr : !me->IsInCombat() ? "bot_out_of_combat"
             : !target->IsInCombat() ? "victim_out_of_combat" : nullptr)
-        : tank ? "tank_point" : !me->IsInCombat() ? "bot_out_of_combat" : nullptr)
+        : gather ? nullptr : tank ? "tank_point" : !me->IsInCombat() ? "bot_out_of_combat" : nullptr)
     {
         NoteWalkGate(gate);
         return 0;
@@ -526,7 +534,7 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
     for (uint8 i = 0; i < WALK_ABILITY_COUNT; ++i)
     {
         WalkAbility const& row = WalkAbilities[i];
-        if (!WalkAbilityApplies(me, row, tank, chase, urgent, outOfReach))
+        if (!WalkAbilityApplies(me, row, tank, chase, urgent, outOfReach, gather))
         {
             NoteWalkSkip(i, "not_applicable", yd);
             continue;
@@ -704,6 +712,14 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
         return moved ? 2 : 1;
     }
     return 0;
+}
+
+bool BotAI::UseGatherWalkAbility(Player* bot, float x, float y, float z)
+{
+    BotAI* const ai = bot ? dynamic_cast<BotAI*>(bot->GetAI()) : nullptr;
+    if (!ai || !sBotLfgMgr->IsPartyTank(bot) || bot->GetExactDist2d(x, y) < FIGHT_WALK_MIN_YD)
+        return false;
+    return ai->UseWalkAbility(x, y, z, "gather", false, nullptr) == 2;
 }
 
 bool BotAI::UsePullWalkAbility(Player* bot, Unit* target)

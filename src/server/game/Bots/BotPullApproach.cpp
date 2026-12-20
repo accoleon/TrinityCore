@@ -187,6 +187,75 @@ namespace BotPullApproach
         return order;
     }
 
+    std::vector<std::vector<uint32>> GatherPacks(Point from, std::vector<Stop> const& stops, float linkYd)
+    {
+        // Union of the stops of one group within linkYd of each other or sharing a link.
+        std::vector<uint32> root(stops.size());
+        for (std::size_t i = 0; i < stops.size(); ++i)
+            root[i] = uint32(i);
+        auto find = [&](uint32 i)
+        {
+            while (root[i] != i)
+                i = root[i] = root[root[i]];
+            return i;
+        };
+        for (std::size_t i = 0; i < stops.size(); ++i)
+            for (std::size_t j = i + 1; j < stops.size(); ++j)
+                if (stops[i].Group == stops[j].Group && ((stops[i].Link && stops[i].Link == stops[j].Link)
+                    || Dist({ stops[i].X, stops[i].Y }, { stops[j].X, stops[j].Y }) <= linkYd))
+                    root[find(uint32(i))] = find(uint32(j));
+        std::vector<std::vector<uint32>> packs;
+        std::vector<int32> packOf(stops.size(), -1);
+        for (std::size_t i = 0; i < stops.size(); ++i)
+        {
+            uint32 const r = find(uint32(i));
+            if (packOf[r] < 0)
+            {
+                packOf[r] = int32(packs.size());
+                packs.emplace_back();
+            }
+            packs[packOf[r]].push_back(uint32(i));
+        }
+        std::vector<std::vector<uint32>> order;
+        std::vector<bool> taken(packs.size(), false);
+        Point cur = from;
+        while (order.size() < packs.size())
+        {
+            int64 best = -1;
+            float bestYd = 0.0f;
+            uint32 bestGroup = 0;
+            for (std::size_t p = 0; p < packs.size(); ++p)
+            {
+                if (taken[p])
+                    continue;
+                uint32 const group = stops[packs[p].front()].Group;
+                float yd = -1.0f;
+                for (uint32 const i : packs[p])
+                {
+                    float const d = Dist(cur, { stops[i].X, stops[i].Y });
+                    if (yd < 0.0f || d < yd)
+                        yd = d;
+                }
+                if (best < 0 || group < bestGroup || (group == bestGroup && yd < bestYd))
+                {
+                    best = int64(p);
+                    bestYd = yd;
+                    bestGroup = group;
+                }
+            }
+            taken[best] = true;
+            std::vector<Stop> members;
+            for (uint32 const i : packs[best])
+                members.push_back({ stops[i].X, stops[i].Y, 0, 0 });
+            std::vector<uint32> pack;
+            for (uint32 const k : GatherOrder(cur, members))
+                pack.push_back(packs[best][k]);
+            cur = { stops[pack.front()].X, stops[pack.front()].Y };
+            order.push_back(std::move(pack));
+        }
+        return order;
+    }
+
     int32 FirstOnWalk(Point from, std::vector<Point> const& points, std::vector<Threat> const& threats)
     {
         Point cur = from;

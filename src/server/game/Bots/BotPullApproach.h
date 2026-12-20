@@ -55,11 +55,19 @@ namespace BotPullApproach
         float X = 0.0f;
         float Y = 0.0f;
         uint32 Group = 0;
+        uint64 Link = 0;    // creatures of one group sharing a nonzero link aggro together (a formation whose members assist each other)
     };
 
     /// The order the puller standing at \a from draws \a stops in (indexes into \a stops): group by group in ascending
     /// group order, each group's creatures nearest first from where the walk stands (the previous creature drawn).
     TC_GAME_API std::vector<uint32> GatherOrder(Point from, std::vector<Stop> const& stops);
+
+    /// The packs a chained pull draws, in the order the puller standing at \a from draws them (indexes into \a stops): a
+    /// pack is the stops of one group joined by a chain of neighbours within \a linkYd of each other (a creature drawn calls
+    /// those within its assistance radius) or sharing a nonzero link. Packs go group by group in ascending group order, each
+    /// group's nearest pack first from where the walk stands (the previous pack's nearest member); a pack's members nearest
+    /// first from there.
+    TC_GAME_API std::vector<std::vector<uint32>> GatherPacks(Point from, std::vector<Stop> const& stops, float linkYd);
 
     /// The index of the first threat (in walk order) whose disk the walk from \a from through \a points enters, or -1.
     TC_GAME_API int32 FirstOnWalk(Point from, std::vector<Point> const& points, std::vector<Threat> const& threats);
