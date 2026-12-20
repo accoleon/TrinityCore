@@ -1,5 +1,5 @@
-db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_18_01_world_den_of_nalorakk_font_of_power.sql'" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_19_01_world_den_of_nalorakk_font_of_power.sql'" == 1
 db world "SELECT COUNT(*) FROM gameobject WHERE guid=99282500 AND id=246779 AND map=2825 AND spawnDifficulties='8,23'" == 1
 db world "SELECT COUNT(*) FROM scenarios WHERE map=2825 AND difficulty=8 AND scenario_A=3371" == 1
 log "Mythic\+: DisplaySeason" >= 1
-db world "SELECT COUNT(*) FROM updates WHERE name=\"2026_12_18_02_world_den_of_nalorakk_map_entrance.sql\"" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name=\"2026_12_19_02_world_den_of_nalorakk_map_entrance.sql\"" == 1

@@ -1,0 +1,14 @@
+PASS  2  db  1 == 1  SELECT COUNT(*) FROM gameobject WHERE guid=99282500 AND id=2
+PASS  3  db  1 == 1  SELECT COUNT(*) FROM areatrigger_map_entrance WHERE PortLocI
+PASS  5  log  1 >= 1  keystone: holder 'Kukokarna' with keystone 586 \+2
+PASS  6  log  1 >= 1  Bot 'Viadoka' keystone: the party is gathered at the Font of
+PASS  7  log  1 >= 1  Bot 'Viadoka' keystone: all 5 members ready, countdown 5 s
+PASS  8  log  1 >= 1  Bot 'Kukokarna' keystone: inserts keystone
+PASS  9  log  1 >= 1  CMSG_START_CHALLENGE_MODE from Kukokarna: bag 255 slot [0-9]
+PASS  10  log  0 == 0  cannot start a keystone
+PASS  12  log  1 >= 1  Mythic\+: instance [0-9]+ \(map 2825\) switched to difficult
+PASS  13  log  1 >= 1  Mythic\+: Player-[^ ]+ started keystone 586 \+2 in instance 
+PASS  14  log  1 >= 1  Mythic\+: timer started for keystone 586 \+2 in instance [0-
+PASS  15  log  1 >= 1  keystone: challenge mode 586 \+2 running \(affixes 165 0 0 0
+PASS  16  log  0 == 0  keystone: no keystone start
+check: 13 passed, 0 failed

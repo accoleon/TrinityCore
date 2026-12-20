@@ -29,9 +29,9 @@
 - No gameobject of type 49 was spawned on map 2825 (template 246779 'Font of Power' type 49 exists; its spawns were
   maps 1763, 2526, 2515, 2830, 1594, 1762). No retail point is published (Wowhead's object page does not list Den of
   Nalorakk). Placed at 4417.0 -4919.4 17.7, 6.5 yd from the Instance Portal (gameobject 11000010) towards the first
-  pack, spawn difficulties 8 and 23: `2026_12_18_01_world_den_of_nalorakk_font_of_power.sql`. The position is an
+  pack, spawn difficulties 8 and 23: `2026_12_19_01_world_den_of_nalorakk_font_of_power.sql`. The position is an
   approximation.
-- `instance 2825 mythic` had no map entrance (`areatrigger_map_entrance`); `2026_12_18_02_world_den_of_nalorakk_map_entrance.sql`
+- `instance 2825 mythic` had no map entrance (`areatrigger_map_entrance`); `2026_12_19_02_world_den_of_nalorakk_map_entrance.sql`
   adds world_safe_locs 912190, which is also where `InstanceMap::StartChallengeMode` puts the party at the start.
 - MapChallengeMode 586 'Den of Nalorakk': MapID 2825, CriteriaCount1 1920 (the timer, 1920 s; raider.io
   keystone_time_ms 1920999), CriteriaCount2 1536 (+2), CriteriaCount3 1152 (+3). The challenge scenario is

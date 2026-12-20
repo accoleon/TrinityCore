@@ -1,0 +1,16 @@
+# one +2 start, stopped after the first pull (item 1902 re-check after the port): one party, counts >= 1
+db world "SELECT COUNT(*) FROM gameobject WHERE guid=99282500 AND id=246779 AND map=2825 AND spawnDifficulties='8,23'" == 1
+db world "SELECT COUNT(*) FROM areatrigger_map_entrance WHERE PortLocID=912190" == 1
+# both parties: the holder is picked, the leader's ready check and countdown, the insert through the handler
+log Bots.log "keystone: holder 'Kukokarna' with keystone 586 \+2" >= 1
+log Bots.log "Bot 'Viadoka' keystone: the party is gathered at the Font of Power, ready check started" >= 1
+log Bots.log "Bot 'Viadoka' keystone: all 5 members ready, countdown 5 s" >= 1
+log Bots.log "Bot 'Kukokarna' keystone: inserts keystone" >= 1
+log "CMSG_START_CHALLENGE_MODE from Kukokarna: bag 255 slot [0-9]+ gameobject GameObject-.*-2825-.*-246779-" >= 1
+log "cannot start a keystone" == 0
+# the challenge mode: difficulty switch, +2 with this week's +2 affixes (Lindormi's Guidance 165), the 10 s countdown, the timer
+log "Mythic\+: instance [0-9]+ \(map 2825\) switched to difficulty 8" >= 1
+log "Mythic\+: Player-[^ ]+ started keystone 586 \+2 in instance [0-9]+ \(map 2825\), affixes 165 0 0 0, 5 players, countdown 10 s" >= 1
+log "Mythic\+: timer started for keystone 586 \+2 in instance [0-9]+, limit 1920 s" >= 1
+log Bots.log "keystone: challenge mode 586 \+2 running \(affixes 165 0 0 0\)" >= 1
+log Bots.log "keystone: no keystone start" == 0
