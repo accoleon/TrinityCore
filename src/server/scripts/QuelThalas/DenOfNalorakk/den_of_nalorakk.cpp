@@ -19,6 +19,7 @@
 #include "AreaTriggerAI.h"
 #include "Creature.h"
 #include "GameObject.h"
+#include "GameTime.h"
 #include "GameObjectAI.h"
 #include "GridDefines.h"
 #include "InstanceScript.h"
@@ -152,11 +153,42 @@ struct go_den_of_nalorakk_barrel_of_apples : public GameObjectAI
     }
 };
 
+namespace DenOfNalorakkNanea
+{
+enum
+{
+    SPELL_NANEA_LIGHTNING_BOLT      = 1290205, // 2.5 s, interruptible, a random player
+    SPELL_NANEA_EARTHQUAKE          = 1296722, // 4 s, dummy on the enemies in 100 yd (spell_den_of_nalorakk_earthquake)
+    SPELL_EARTHQUAKE_PATCH          = 1247366, // areatrigger 38933 (30 s) at the destination + Nature damage in 10 yd
+    SPELL_EARTHQUAKE_AURA           = 1247367, // periodic Nature + screen effect while inside areatrigger 38933
+    SPELL_NANEA_VOLATILE_TOTEM      = 1309925, // 3 s, dummy on self (spell_den_of_nalorakk_volatile_totem)
+    SPELL_VOLATILE_TOTEM_SUMMON     = 1309924, // summon Volatile Totem 272074 at the destination, SummonProperties 5066
+    SPELL_VOLATILE_FLAMES_PERIODIC  = 1309932, // the totem's 2.5 s periodic aura with no trigger spell in its data
+    SPELL_VOLATILE_FLAMES           = 1309931, // Fire damage to every enemy in range
+    SPELL_GRAVELY_WOUNDED           = 1251027, // the trial lost: dummy aura
+    SPELL_NANEA_HEAL                = 1264753, // heals 100% of her health
+    NPC_VOLATILE_TOTEM              = 272074,
+
+    EVENT_NANEA_LIGHTNING_BOLT      = 1,
+    EVENT_NANEA_EARTHQUAKE,
+    EVENT_NANEA_VOLATILE_TOTEM,
+    EVENT_NANEA_RECOVER
+};
+
+constexpr uint32 EARTHQUAKE_TARGETS = 2;
+constexpr uint32 VOLATILE_TOTEMS_PER_CAST = 3;
+}
+
+using namespace DenOfNalorakkNanea;
+
 // 244889 - Loa Speaker Nanea. In the dream she only speaks (the instance plays her lines); beside the snow pyre (her
 // spirit, spawn group on Sentinel of Winter DONE) she calls the party back; in Nalorakk's arena she is the trial.
+// The trial (Mythic+ logs): Lightning Bolt from the pull and between her other casts, Earthquake at 6 s then every
+// 15.8 s, Volatile Totem at 13.5 s then every 29-33 s. At 1 health she is beaten, not killed: Gravely Wounded and a full
+// Heal, and she stands down.
 struct npc_den_of_nalorakk_loa_speaker_nanea : public ScriptedAI
 {
-    npc_den_of_nalorakk_loa_speaker_nanea(Creature* creature) : ScriptedAI(creature) { }
+    npc_den_of_nalorakk_loa_speaker_nanea(Creature* creature) : ScriptedAI(creature), summons(creature) { }
 
     bool IsArena() const { return me->GetPositionZ() < 0.0f; }
 
@@ -191,13 +223,242 @@ struct npc_den_of_nalorakk_loa_speaker_nanea : public ScriptedAI
             AttackStart(player);
     }
 
-    void UpdateAI(uint32 /*diff*/) override
+    void JustEngagedWith(Unit* /*who*/) override
     {
+        if (!IsArena() || _beaten)
+            return;
+
+        _events.Reset();
+        _engagedAt = GameTime::GetGameTimeMS();
+        _events.ScheduleEvent(EVENT_NANEA_LIGHTNING_BOLT, 0s);
+        _events.ScheduleEvent(EVENT_NANEA_EARTHQUAKE, 6s, 7s);
+        _events.ScheduleEvent(EVENT_NANEA_VOLATILE_TOTEM, 12500ms, 14500ms);
+        TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: Loa Speaker Nanea {} engaged, trial abilities scheduled", me->GetGUID().ToString());
+    }
+
+    void EnterEvadeMode(EvadeReason why) override
+    {
+        _events.Reset();
+        summons.DespawnAll();
+        ScriptedAI::EnterEvadeMode(why);
+    }
+
+    void JustSummoned(Creature* summon) override
+    {
+        summons.Summon(summon);
+        if (me->IsEngaged())
+            DoZoneInCombat(summon);
+    }
+
+    void SummonedCreatureDespawn(Creature* summon) override { summons.Despawn(summon); }
+
+    void DamageTaken(Unit* /*attacker*/, uint32& damage, DamageEffectType /*damageType*/, SpellInfo const* /*spellInfo*/) override
+    {
+        if (!IsArena() || damage < me->GetHealth())
+            return;
+
+        damage = me->GetHealth() > 1 ? me->GetHealth() - 1 : 0;
+        if (_beaten)
+            return;
+
+        _beaten = true;
+        _events.Reset();
+        me->InterruptNonMeleeSpells(true);
+        DoCastSelf(SPELL_GRAVELY_WOUNDED, true);
+        DoCastSelf(SPELL_NANEA_HEAL, true);
+        me->SetImmuneToPC(true);
+        me->CombatStop(true);
+        me->GetThreatManager().ClearAllThreat();
+        summons.DespawnAll();
+        TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: Loa Speaker Nanea {} beaten: Gravely Wounded {} Heal {}, health {}%",
+            me->GetGUID().ToString(), me->HasAura(SPELL_GRAVELY_WOUNDED) ? 1 : 0, uint32(SPELL_NANEA_HEAL), uint32(me->GetHealthPct()));
+        if (InstanceScript* instance = me->GetInstanceScript())
+            instance->SetData(DATA_NALORAKK_TRIAL, TRIAL_PASSED);
+        _events.ScheduleEvent(EVENT_NANEA_RECOVER, 10500ms);
+    }
+
+    void UpdateAI(uint32 diff) override
+    {
+        _events.Update(diff);
+        if (_beaten)
+        {
+            if (_events.ExecuteEvent() == EVENT_NANEA_RECOVER)
+                me->RemoveAurasDueToSpell(SPELL_GRAVELY_WOUNDED);
+            return;
+        }
+
         if (!UpdateVictim())
             return;
 
+        if (me->HasUnitState(UNIT_STATE_CASTING))
+            return;
+
+        while (uint32 eventId = _events.ExecuteEvent())
+        {
+            switch (eventId)
+            {
+                case EVENT_NANEA_LIGHTNING_BOLT:
+                    if (Unit* target = SelectTarget(SelectTargetMethod::Random, 0, 60.0f, true))
+                        LogCast(SPELL_NANEA_LIGHTNING_BOLT, DoCast(target, SPELL_NANEA_LIGHTNING_BOLT));
+                    _events.Repeat(6s, 8500ms);
+                    break;
+                case EVENT_NANEA_EARTHQUAKE:
+                    LogCast(SPELL_NANEA_EARTHQUAKE, DoCastSelf(SPELL_NANEA_EARTHQUAKE));
+                    _events.Repeat(15800ms);
+                    break;
+                case EVENT_NANEA_VOLATILE_TOTEM:
+                    LogCast(SPELL_NANEA_VOLATILE_TOTEM, DoCastSelf(SPELL_NANEA_VOLATILE_TOTEM));
+                    _events.Repeat(29s, 33s);
+                    break;
+                default:
+                    break;
+            }
+
+            if (me->HasUnitState(UNIT_STATE_CASTING))
+                return;
+        }
+
         DoMeleeAttackIfReady();
     }
+
+    void LogCast(uint32 spellId, SpellCastResult result) const
+    {
+        TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: Loa Speaker Nanea {} begins {} at {} ms into the trial, result {}", me->GetGUID().ToString(),
+            spellId, (GameTime::GetGameTimeMS() - _engagedAt), uint32(result));
+    }
+
+private:
+    EventMap _events;
+    SummonList summons;
+    uint32 _engagedAt = 0;
+    bool _beaten = false;
+};
+
+// 1296722 - Earthquake (Loa Speaker Nanea): two random players each get an Earthquake patch (1247366) under them.
+class spell_den_of_nalorakk_earthquake : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_EARTHQUAKE_PATCH });
+    }
+
+    void FilterTargets(std::list<WorldObject*>& targets)
+    {
+        targets.remove_if([](WorldObject const* target) { return !target->IsPlayer(); });
+        Trinity::Containers::RandomResize(targets, EARTHQUAKE_TARGETS);
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!caster || !target)
+            return;
+
+        caster->CastSpell(target->GetPosition(), SPELL_EARTHQUAKE_PATCH, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetOriginalCastId(GetSpell()->m_castId));
+        TC_LOG_DEBUG("scripts", "Den of Nalorakk: Earthquake patch under {} at {:.1f} {:.1f} {:.1f}", target->GetName(), target->GetPositionX(),
+            target->GetPositionY(), target->GetPositionZ());
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_den_of_nalorakk_earthquake::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
+        OnEffectHitTarget += SpellEffectFn(spell_den_of_nalorakk_earthquake::HandleHit, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// areatrigger 38933 (Earthquake 1247366, 30 s): the players inside have Earthquake 1247367 from Nanea.
+struct at_den_of_nalorakk_earthquake : AreaTriggerAI
+{
+    using AreaTriggerAI::AreaTriggerAI;
+
+    void OnUnitEnter(Unit* unit) override
+    {
+        Unit* caster = at->GetCaster();
+        if (!caster || !unit->IsPlayer())
+            return;
+
+        caster->CastSpell(unit, SPELL_EARTHQUAKE_AURA, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+    }
+
+    void OnUnitExit(Unit* unit, AreaTriggerExitReason /*reason*/) override
+    {
+        unit->RemoveAurasDueToSpell(SPELL_EARTHQUAKE_AURA, at->GetCasterGuid());
+    }
+};
+
+// 1309925 - Volatile Totem (Loa Speaker Nanea): three Volatile Totems 272074 (1309924) around her.
+class spell_den_of_nalorakk_volatile_totem : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_VOLATILE_TOTEM_SUMMON });
+    }
+
+    void HandleDummy(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        float const start = frand(0.0f, 2.0f * float(M_PI));
+        for (uint32 i = 0; i < VOLATILE_TOTEMS_PER_CAST; ++i)
+        {
+            float const angle = start + i * 2.0f * float(M_PI) / VOLATILE_TOTEMS_PER_CAST;
+            Position pos = caster->GetNearPosition(frand(8.0f, 14.0f), angle - caster->GetOrientation());
+            caster->CastSpell(pos, SPELL_VOLATILE_TOTEM_SUMMON, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetOriginalCastId(GetSpell()->m_castId));
+        }
+    }
+
+    void Register() override
+    {
+        OnEffectHit += SpellEffectFn(spell_den_of_nalorakk_volatile_totem::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// 1309932 - Volatile Flames (the totem's periodic aura): each tick sends Volatile Flames 1309931 at every enemy.
+class spell_den_of_nalorakk_volatile_flames : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_VOLATILE_FLAMES });
+    }
+
+    void HandlePeriodic(AuraEffect const* aurEff)
+    {
+        PreventDefaultAction();
+        GetTarget()->CastSpell(nullptr, SPELL_VOLATILE_FLAMES, CastSpellExtraArgs(aurEff));
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_den_of_nalorakk_volatile_flames::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+    }
+};
+
+// 272074 - Volatile Totem: rooted, it burns the party with Volatile Flames until it is destroyed.
+struct npc_den_of_nalorakk_volatile_totem : public ScriptedAI
+{
+    npc_den_of_nalorakk_volatile_totem(Creature* creature) : ScriptedAI(creature)
+    {
+        me->SetReactState(REACT_PASSIVE);
+    }
+
+    void IsSummonedBy(WorldObject* summoner) override
+    {
+        me->SetControlled(true, UNIT_STATE_ROOT);
+        DoCastSelf(SPELL_VOLATILE_FLAMES_PERIODIC, true);
+        if (Creature* nanea = Object::ToCreature(summoner); nanea && nanea->IsEngaged())
+            DoZoneInCombat();
+        TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: Volatile Totem {} summoned at {:.1f} {:.1f} {:.1f} (faction {}, Volatile Flames {}, health {})",
+            me->GetGUID().ToString(), me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), me->GetFaction(),
+            me->HasAura(SPELL_VOLATILE_FLAMES_PERIODIC) ? 1 : 0, me->GetMaxHealth());
+    }
+
+    void JustDied(Unit* killer) override
+    {
+        TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: Volatile Totem {} destroyed by {}", me->GetGUID().ToString(),
+            killer ? killer->GetName() : std::string("unknown"));
+    }
+
+    void UpdateAI(uint32 /*diff*/) override { }
 };
 
 // 245821 - Food Offering: the six urns before The Hoardmonger (a manual spawn group the instance spawns at Offerings Acquired
@@ -713,4 +974,9 @@ void AddSC_den_of_nalorakk()
     RegisterGameObjectAI(go_den_of_nalorakk_barrel_of_apples);
     RegisterDenOfNalorakkCreatureAI(npc_den_of_nalorakk_offering);
     RegisterDenOfNalorakkCreatureAI(npc_den_of_nalorakk_loa_speaker_nanea);
+    RegisterSpellScript(spell_den_of_nalorakk_earthquake);
+    RegisterAreaTriggerAI(at_den_of_nalorakk_earthquake);
+    RegisterSpellScript(spell_den_of_nalorakk_volatile_totem);
+    RegisterSpellScript(spell_den_of_nalorakk_volatile_flames);
+    RegisterDenOfNalorakkCreatureAI(npc_den_of_nalorakk_volatile_totem);
 }
