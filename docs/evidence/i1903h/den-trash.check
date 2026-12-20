@@ -1,0 +1,11 @@
+# item 1903 (i1903h): Thornclaw Gatherer Rotten Supplies, Earthquake as a ground hazard, cleared staging spares Nanea.
+log "SMART_ACTION_CAST:: Creature-0-1-2825-0-241813-.* casts spell 1297699 .* result 0" >= 4
+log "SMART_ACTION_CAST:: Creature-0-1-2825-0-241813-.* casts spell 1297700 .* result 0" >= 4
+log "Loa Speaker Nanea .* engaged, trial abilities scheduled" >= 2
+log "Earthquake patch under" >= 4
+log "Loa Speaker Nanea .* beaten: Gravely Wounded 1" >= 2
+log "Nalorakk's trial state 3" >= 2
+log "SMART_ACTION_CAST:: Creature-0-1-2825-0-245143-.* casts spell 1246820 .* result 0" >= 2
+log "SMART_ACTION_CAST:: Creature-0-1-2825-0-248666-.* casts spell 1246821 .* result 0" >= 1
+log "SMART_ACTION_CAST:: Creature-0-1-2825-0-245145-.* casts spell 1266207" >= 1
+log "Glacial Tomb .* summoned on" >= 1
