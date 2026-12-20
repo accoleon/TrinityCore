@@ -95,6 +95,22 @@ when has_aura(378081) and knows(188196) and victim and count(party_members, hp_p
 # Stormstream Totem 1267068: a Riptide or Nature's Swiftness grant (the override 1267089 on Healing Stream Totem) is cast
 # at once, whether or not a Healing Stream Totem charge is ready; the button resolves to the override.
 when knows(5394) and has_aura(1267089) and in_combat -> cast 5394 self
+# In a party (under 10 members) while the tank draws a chained gather (`pull_gather` 1), Riptide on the tank when it carries
+# none: the reference Restoration (Rq8vjW6TXLaMwYPA#1, +24) puts Riptide on its tank at full health 14 s before the stand and
+# again 1.2 s before it, so the heal over time is running when the pack lands.
+when knows(61295) and ready(61295) and group_members < 10 and pull_gather == 1 and group_tank and not target_aura(61295) -> cast 61295 group_tank
+# At a guide stand in a party (`stand_ms`), the reference Restoration's order and targets (Rq8vjW6TXLaMwYPA#1, +24, the 30 s
+# from its first stand): Surging Totem at the tank as it stops, then its heals on whoever's health is lowest now, itself
+# under the Razor Dive bleeds first (Healing Wave 5 of 6 on itself), the Brewmaster only at 70 percent or less, since
+# Stagger holds the tank's health up while its projected loss reads far past its maximum (the reference casts 7 heals on its
+# tank in those 30 s, ours 206, 122 of them with the tank at 90 percent or more). Riptide spread, Unleash Life, Chain Heal
+# from two members at 90 percent, Healing Wave on one at 85 percent, then Chain Heal onto the tank at 85 percent.
+when knows(444995) and ready(444995) and in_combat and group_members < 10 and stand_ms > 0 and self_mana_pct >= 15 and group_tank -> cast_at 444995 at group_tank
+when knows(61295) and ready(61295) and in_combat and group_members < 10 and stand_ms > 0 and any(party_members, alive and hp_pct <= 90 and distance <= 40 and (role != tank or hp_pct <= 70) and not has_my_aura(61295)) -> cast 61295 lowest_hp(party_members, alive and hp_pct <= 90 and distance <= 40 and (role != tank or hp_pct <= 70) and not has_my_aura(61295))
+when knows(73685) and ready(73685) and in_combat and group_members < 10 and stand_ms > 0 and any(party_members, alive and hp_pct <= 85 and distance <= 40 and (role != tank or hp_pct <= 70)) -> cast 73685 lowest_hp(party_members, alive and hp_pct <= 85 and distance <= 40 and (role != tank or hp_pct <= 70))
+when knows(1064) and ready(1064) and in_combat and group_members < 10 and stand_ms > 0 and count(party_members, alive and hp_pct <= 90 and distance <= 40) >= 2 and any(party_members, alive and hp_pct <= 90 and distance <= 40 and (role != tank or hp_pct <= 70)) -> cast 1064 lowest_hp(party_members, alive and hp_pct <= 90 and distance <= 40 and (role != tank or hp_pct <= 70))
+when knows(8004) and ready(8004) and in_combat and group_members < 10 and stand_ms > 0 and any(party_members, alive and hp_pct <= 85 and distance <= 40 and (role != tank or hp_pct <= 70)) -> cast 8004 lowest_hp(party_members, alive and hp_pct <= 85 and distance <= 40 and (role != tank or hp_pct <= 70))
+when knows(1064) and ready(1064) and in_combat and group_members < 10 and stand_ms > 0 and group_tank and group_tank_hp * 100 <= group_tank_max_hp * 85 -> cast 1064 group_tank
 # Item 1033: pre-Riptide: the first member with enemy damage worth 15 percent of its health landing within Bot.Heal.LeadMs (item 995, from Discipline's Power Word: Shield row).
 when knows(61295) and ready(61295) -> cast 61295 first(party_members, incoming_pct(lead_absorb) >= 15 and not has_aura(61295))
 # Riptide on cooldown, spread first: a member at 85 percent or less without the bot's Riptide, else one with it.
@@ -107,9 +123,9 @@ when knows(73685) and ready(73685) and in_combat and group_members < 10 and targ
 # In a party (under 10 members) with two or more members at 90 percent or less, Chain Heal takes the member projected below
 # 60 percent ahead of the single-target Healing Wave: the reference Restoration (Rq8vjW6TXLaMwYPA#1, +24) casts Chain Heal 37,
 # Healing Wave 17 and Riptide 27 in the Hoardmonger fight, where the tank's melee and the party-wide damage overlap.
-when knows(1064) and self_level >= 10 and ready(1064) and in_combat and group_members < 10 and count(party_members, hp_pct <= 95) >= 2 and target_projected_hp_pct <= 59 -> cast 1064 party_member
+when knows(1064) and self_level >= 10 and ready(1064) and in_combat and group_members < 10 and count(party_members, hp_pct <= 95) >= 2 and target_projected_hp_pct <= 59 and (stand_ms == 0 or group_members >= 10) -> cast 1064 party_member
 # Item 1033: top off with Healing Surge the member projected below 60 percent (item 1125: was 50).
-when knows(8004) and ready(8004) and target_projected_hp_pct <= 59 -> cast 8004 party_member
+when knows(8004) and ready(8004) and target_projected_hp_pct <= 59 and (stand_ms == 0 or group_members >= 10) -> cast 8004 party_member
 # Surging Totem 444995 (replaces Healing Rain) in a raid: on cooldown at the densest ally cluster within its 40 yd range
 # (the member whose 11 yd Healing Rain circle holds the most raid members, 5 or more), else at the tank, so its Healing
 # Rain heals six allies a pulse as the retail raid shaman's does (Wowhead / Icy Veins / Method: keep Surging Totem down at
@@ -121,10 +137,9 @@ when knows(444995) and ready(444995) and in_combat and group_members >= 10 and s
 # (Rq8vjW6TXLaMwYPA#1, +24) casts it 8 times in the 236 s Hoardmonger fight (every 25-34 s) and its Acid Rain 378597 is half
 # of that player's damage there (32 hits/min). While the tank draws a chained gather (`pull_gather` 1) the totem waits for
 # its stand and the pack closing on the tank (`pull_gather` 0): the reference places it (Totemic Projection, Surging Totem
-# 122.5-122.7 s) as its tank stops at route pull 11, and 7.5 s into its first stand as the pack stands on its tank. At a
-# guide stand (`stand_ms`) the totem goes down 5 s in even while the tank still draws the gather's last packs (the gather
-# phase stays 1 to the tank's death in some stands, and the stand then had no Surging Totem at all).
-when knows(444995) and ready(444995) and in_combat and group_members < 10 and self_mana_pct >= 15 and (pull_gather == 0 or stand_ms >= 5000) and group_tank -> cast_at 444995 at group_tank
+# 122.5-122.7 s) as its tank stops at route pull 11, and 7.5 s into its first stand as the pack stands on its tank (the
+# stand block above drops it as the tank stops).
+when knows(444995) and ready(444995) and in_combat and group_members < 10 and self_mana_pct >= 15 and pull_gather == 0 and group_tank -> cast_at 444995 at group_tank
 # Healing Rain on the most hurt member with 3+ at 90 percent or less (a shaman without Surging Totem), Healing Stream Totem
 # and Surging Totem once two members are hurt, Chain Heal from 3 members at 90 percent.
 when knows(73920) and ready(73920) and in_combat and self_mana_pct >= 20 and not is_moving and count(party_members, hp_pct <= 90) >= 3 -> cast_at 73920 at lowest_friend
