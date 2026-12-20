@@ -359,7 +359,7 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
                 {
                     // The carry lane's way round a creature that waits for its carry boss (`BotCarryOrders`).
                     float wx = a.Px, wy = a.Py, wz = a.Pz;
-                    BotCarryOrders::WaypointRound(bot, a.Px, a.Py, wx, wy, wz);
+                    BotCarryOrders::WaypointRound(bot, a.Px, a.Py, a.Pz, wx, wy, wz);
                     BotSteer::MoveTo(bot, wx, wy, wz, "dungeon_navlink_approach");
                 }
             return true;
@@ -610,7 +610,7 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
     if (BotAI::MayMoveBot(bot, MoveOwner::Run, "dungeon_navlink_approach"))
     {
         float wx = approach.Px, wy = approach.Py, wz = approach.Pz;
-        BotCarryOrders::WaypointRound(bot, approach.Px, approach.Py, wx, wy, wz);
+        BotCarryOrders::WaypointRound(bot, approach.Px, approach.Py, approach.Pz, wx, wy, wz);
         BotSteer::MoveTo(bot, wx, wy, wz, "dungeon_navlink_approach");
     }
     return true;

@@ -910,6 +910,10 @@ private:
             std::map<ObjectGuid, uint32> Waiting;   // bot-state: owner Run (creature -> the carry boss entry it waits for)
             /// The carry bosses that fought the party or died: their carried and deferred pulls wait no more.
             std::set<uint32> Done;   // bot-state: owner Run
+            /// The carry bosses the puller does not pull yet (a carried pull of it still lives, not gathered), and since when
+            /// each has been ready while held (the hold is bounded).
+            std::set<uint32> HeldBosses;               // bot-state: owner Run
+            std::map<uint32, uint32> ReadyHeldMs;      // bot-state: owner Run
             /// Route pulls deferred behind a carry: route pull number -> the carry boss entry. They wait until that boss
             /// fights the party or is dead.
             std::map<uint32, uint32> Deferred;   // bot-state: owner Run

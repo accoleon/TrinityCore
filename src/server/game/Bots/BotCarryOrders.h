@@ -46,15 +46,18 @@ public:
     static uint32 IntoOf(BotDungeonMgr::Run const& run, Creature const* creature);
     /// Whether \a creature waits, walked past, for its carry boss (the lane's last decision).
     static bool Waits(BotDungeonMgr::Run const& run, Creature const* creature);
+    /// Whether the puller holds its pull of \a boss: a pull carried into it still lives, not gathered yet (the carry gather
+    /// comes first; bounded once the boss is ready).
+    static bool HoldsBoss(BotDungeonMgr::Run const& run, Creature const* boss);
     /// The boss of \a entry while the lane decided it can be pulled, null when it waits.
     static Creature* ReadyBoss(Player* tank, BotDungeonMgr::Run const& run, uint32 entry);
     /// Whether \a bot holds its damage on \a creature: a creature the carry gather drags to its boss, still farther than the
     /// hold distance from the boss and not attacking \a bot.
     static bool HoldsDamage(Player* bot, Unit* creature);
-    /// A member's own walk of \a bot to (\a x, \a y) (a run back to the party, a nav-link approach) that would pass within the
-    /// aggro reach of a creature waiting for its carry boss: the first rim waypoint round it in (\a wx, \a wy, \a wz), true;
-    /// false when the straight walk keeps clear (or no way round is found).
-    static bool WaypointRound(Player* bot, float x, float y, float& wx, float& wy, float& wz);
+    /// A member's own walk of \a bot to (\a x, \a y, \a z) (a run back to the party, a nav-link approach) whose navmesh path
+    /// passes within the aggro reach of a creature waiting for its carry boss: where to walk first in (\a wx, \a wy, \a wz)
+    /// (the path point before the reach, then a rim waypoint round it), true; false when the path keeps clear.
+    static bool WaypointRound(Player* bot, float x, float y, float z, float& wx, float& wy, float& wz);
     /// The walk to \a head has no way round the waiting \a blocker: the head's route pull is deferred behind \a blocker's
     /// carry (it waits until that boss fights the party or dies). False when the head is on no route pull or is carried.
     static bool Defer(BotDungeonMgr::Run& run, Player* tank, Creature* head, Creature* blocker);

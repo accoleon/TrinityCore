@@ -503,7 +503,8 @@ bool BotDungeonMgr::PullerPrePickHolds(Player* bot, Run& run, uint32 now, bool m
             {
                 Creature* const boss = bot->FindNearestCreature(entry, BOT_DUNGEON_PREPULL_REACH_YD + 30.0f);
                 if (!boss || !IsEncounterBoss(boss) || boss->IsInCombat() || run.Prep.PrePullDone == boss->GetGUID()
-                    || bot->GetExactDist2d(boss) > AggroRadius(boss, bot) + BOT_DUNGEON_PREPULL_REACH_YD)
+                    || bot->GetExactDist2d(boss) > AggroRadius(boss, bot) + BOT_DUNGEON_PREPULL_REACH_YD
+                    || BotCarryOrders::HoldsBoss(run, boss))
                     continue;
                 if (run.Prep.PrePullBoss != boss->GetGUID() || !run.Prep.PrePullEndMs)
                 {
@@ -984,6 +985,12 @@ std::optional<bool> BotDungeonMgr::PullerGuideWalk(Player* bot, Run& run, uint32
         bool bossRoom = false;
         bool bossRoomHold = false;
         target = PickGuideTarget(bot, run, walkStep, density, pack, &bossRoom, &bossRoomHold);
+        // The carry lane holds a boss whose carried pulls still live (`BotCarryOrders`): their gather pulls it.
+        if (target && BotCarryOrders::HoldsBoss(run, target))
+        {
+            HoldAnchor(bot, movementOverridden);
+            return false;
+        }
         // The boss's room holds a pack the density gate refused: the boss waits with it, bounded.
         if (target && bossRoomHold && BossRoomHolds(bot, run, now, movementOverridden, density))
             return false;

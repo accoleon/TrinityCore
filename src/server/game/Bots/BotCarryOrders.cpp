@@ -24,6 +24,7 @@
 #include "Creature.h"
 #include "Group.h"
 #include "Map.h"
+#include "PathGenerator.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "Timer.h"
@@ -44,6 +45,8 @@ namespace
     constexpr float CARRY_BOSS_SEARCH_YD = 250.0f;
     constexpr float CARRY_NEIGHBOUR_YD = 10.0f;
     constexpr float CARRY_HOLD_YD = 30.0f;
+    /// How long a ready boss is held for its carry gather before the puller may pull it alone.
+    constexpr uint32 CARRY_BOSS_HOLD_MS = 60000;
     /// A member's own walk keeps this far past a waiting creature's aggro radius; a rim waypoint this near the member is
     /// passed for the next one.
     constexpr float CARRY_ROUND_MARGIN_YD = 5.0f;
@@ -186,6 +189,34 @@ namespace
                     }
             }
         carry.Waiting = std::move(waiting);
+
+        // The bosses the puller holds: a carried pull of it still lives and does not fight the party (its gather comes
+        // first), bounded once the boss is ready.
+        uint32 const now = getMSTime();
+        carry.HeldBosses.clear();
+        for (uint32 const entry : bosses)
+        {
+            if (carry.Done.count(entry))
+                continue;
+            bool living = false;
+            for (BotDungeonRoute::Pull const& pull : route->Pulls)
+                if (BotDungeonRoute::CarriedInto(pull, key) == entry)
+                    ForSpawns(map, pull.Spawns, [&](Creature* creature) { living = living || !BotDungeonMgr::FightsParty(creature, group); });
+            if (!living)
+                continue;
+            bool const ready = !carry.Ready[entry].IsEmpty();
+            if (ready && !carry.ReadyHeldMs.count(entry))
+                carry.ReadyHeldMs[entry] = now ? now : 1;
+            if (ready && getMSTimeDiff(carry.ReadyHeldMs[entry], now) >= CARRY_BOSS_HOLD_MS)
+            {
+                if (carry.ReadyHeldMs[entry] != 0xFFFFFFFF)
+                    RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", "boss_hold_bound").UInt("boss", entry)
+                        .UInt("key_level", key).Emit();
+                carry.ReadyHeldMs[entry] = 0xFFFFFFFF;
+                continue;
+            }
+            carry.HeldBosses.insert(entry);
+        }
     }
 
     /// The carried creatures the gather drags that the members do not hit yet: farther than `CARRY_HOLD_YD` from the boss.
@@ -232,6 +263,11 @@ uint32 BotCarryOrders::IntoOf(Run const& run, Creature const* creature)
     return pull ? BotDungeonRoute::CarriedInto(*pull, run.PullRoute.KeyLevel) : 0;
 }
 
+bool BotCarryOrders::HoldsBoss(Run const& run, Creature const* boss)
+{
+    return boss && run.Carry.HeldBosses.count(boss->GetEntry()) != 0;
+}
+
 bool BotCarryOrders::Waits(Run const& run, Creature const* creature)
 {
     return creature && run.Carry.Waiting.count(creature->GetGUID()) != 0;
@@ -276,7 +312,7 @@ bool BotCarryOrders::Defer(Run& run, Player* tank, Creature* head, Creature* blo
     return true;
 }
 
-bool BotCarryOrders::WaypointRound(Player* bot, float x, float y, float& wx, float& wy, float& wz)
+bool BotCarryOrders::WaypointRound(Player* bot, float x, float y, float z, float& wx, float& wy, float& wz)
 {
     if (!bot || !bot->GetMap() || !bot->GetMap()->IsDungeon())
         return false;
@@ -288,10 +324,40 @@ bool BotCarryOrders::WaypointRound(Player* bot, float x, float y, float& wx, flo
         if (Creature const* const creature = ObjectAccessor::GetCreature(*bot, guid); creature && creature->IsAlive() && !creature->IsInCombat())
             threats.push_back({ creature->GetPositionX(), creature->GetPositionY(), AggroRadius(creature, bot) + CARRY_ROUND_MARGIN_YD,
                 creature->GetSpawnId() });
-    BotPullApproach::Point const from{ bot->GetPositionX(), bot->GetPositionY() };
-    if (threats.empty() || BotPullApproach::FirstOnSegment(from, { x, y }, threats) < 0)
+    if (threats.empty())
         return false;
-    for (BotPullApproach::Plan const& plan : BotPullApproach::Plans(from, { x, y }, threats))
+
+    // The walk's navmesh path: the first of its segments that enters a disk. The member walks the path up to the point before
+    // it, then from there round the disk to the first path point past it.
+    PathGenerator path(bot);
+    if (!path.CalculatePath(x, y, z, false) || path.GetPath().size() < 2)
+        return false;
+    Movement::PointsArray const& points = path.GetPath();
+    auto const inside = [&](G3D::Vector3 const& p)
+    {
+        for (BotPullApproach::Threat const& t : threats)
+            if (std::hypot(p.x - t.X, p.y - t.Y) <= t.Radius)
+                return true;
+        return false;
+    };
+    std::size_t enter = points.size();
+    for (std::size_t i = 0; i + 1 < points.size() && enter == points.size(); ++i)
+        if (BotPullApproach::FirstOnSegment({ points[i].x, points[i].y }, { points[i + 1].x, points[i + 1].y }, threats) >= 0)
+            enter = i;
+    if (enter == points.size())
+        return false;
+    BotPullApproach::Point const from{ bot->GetPositionX(), bot->GetPositionY() };
+    if (std::hypot(points[enter].x - from.first, points[enter].y - from.second) > CARRY_ROUND_REACHED_YD * 2.0f)
+    {
+        wx = points[enter].x;
+        wy = points[enter].y;
+        wz = points[enter].z;
+        return true;
+    }
+    std::size_t exit = enter + 1;
+    while (exit + 1 < points.size() && inside(points[exit]))
+        ++exit;
+    for (BotPullApproach::Plan const& plan : BotPullApproach::Plans(from, { points[exit].x, points[exit].y }, threats))
     {
         if (plan.Blocked || plan.Waypoints.empty())
             continue;
@@ -299,12 +365,12 @@ bool BotCarryOrders::WaypointRound(Player* bot, float x, float y, float& wx, flo
         {
             if (std::hypot(p.first - from.first, p.second - from.second) <= CARRY_ROUND_REACHED_YD)
                 continue;
-            float const z = bot->GetMap()->GetHeight(bot->GetPhaseShift(), p.first, p.second, bot->GetPositionZ() + 5.0f, true, 20.0f);
-            if (!std::isfinite(z) || z <= INVALID_HEIGHT)
+            float const h = bot->GetMap()->GetHeight(bot->GetPhaseShift(), p.first, p.second, bot->GetPositionZ() + 5.0f, true, 20.0f);
+            if (!std::isfinite(h) || h <= INVALID_HEIGHT)
                 break;
             wx = p.first;
             wy = p.second;
-            wz = z;
+            wz = h;
             return true;
         }
     }
