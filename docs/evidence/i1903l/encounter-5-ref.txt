@@ -1,0 +1,261 @@
+encounter 5: The Hoardmonger (3207), Mythic+, map 2825, kill, 0:45 (45.7 s), group 5, started 2026-12-19 20:16:42 PST
+
+Damage done
+player        spec                role     ilvl  bot   amount     dps  share%  active%  cast/min  deaths
+Tretrarreise  Warrior-Arms        dps     339.1  bot  8671354  189683    35.7     93.4      63.0       0
+Tuflashore    Druid-Feral         dps     335.8  bot  6766062  148005    27.9     83.5      57.7       0
+Saedragliaxe  Rogue-Outlaw        dps     338.9  bot  4397841   96201    18.1     90.2      60.4       0
+Viadoke       Monk-Brewmaster     tank    335.8  bot  3160843   69142    13.0     77.6      63.0       0
+Kukokarne     Shaman-Restoration  healer  338.4  bot  1288499   28185     5.3     73.8      47.2       0
+
+Healing done
+player        spec                role     ilvl   amount    hps  share%  overheal%
+Kukokarne     Shaman-Restoration  healer  338.4  3519967  76998    85.7       28.9
+Tuflashore    Druid-Feral         dps     335.8   502941  11002    12.2       76.2
+Tretrarreise  Warrior-Arms        dps     339.1    84032   1838     2.0       63.8
+
+Damage taken by player
+player        role     amount  absorbed   dtps  deaths
+Tuflashore    dps     1158205    295629  25335       0
+Saedragliaxe  dps     1009949         0  22092       0
+Viadoke       tank     982602    719899  21494       0
+Tretrarreise  dps      940052    219956  20563       0
+Kukokarne     healer   475157    291541  10394       0
+
+Damage taken by ability (top 10)
+  spell  ability          attacker          amount  share%  absorbed  hits  max_hit  victims
+1234681  Ravenous Bellow  The Hoardmonger  1424874    31.2   1002091    55   112039        5
+1235125  Hearty Bellow    The Hoardmonger  1377383    30.2    287450    55   126039        5
+1235129  Bonespike Slam   The Hoardmonger  1332353    29.2         0     3   465586        3
+ 124255  Stagger          player            226527     5.0     98162    75     6287        1
+      0  Melee            The Hoardmonger   159852     3.5    139322     4    11035        1
+1235405  Bonespiked       The Hoardmonger    44976     1.0         0     4    13530        3
+
+Spells (top 10 per player)
+player        kind    source        spell  name                     amount  share%  hits  crit%     avg  casts
+Viadoke       damage               100780  Tiger Palm              1148633    36.3     9   22.2  127626      9
+Viadoke       damage               322109  Touch of Death           511811    16.2     1    0.0  511811      1
+Viadoke       damage               452333  Overwhelming Force       356186    11.3    17    0.0   20952
+Viadoke       damage               205523  Blackout Kick            276140     8.7     8   25.0   34518      8
+Viadoke       damage              1305374  Devour Morsel            246203     7.8    12   33.3   20517
+Viadoke       damage               115181  Breath of Fire           187870     5.9     8   50.0   23484      8
+Viadoke       damage                    0  Melee                    141672     4.5    13   30.8   10898
+Viadoke       damage               121253  Keg Smash                139764     4.4     8   25.0   17470      7
+Viadoke       damage              1286970  Rune of Unleashed Fire    76748     2.4    10    0.0    7675
+Viadoke       damage               107270  Spinning Crane Kick       61152     1.9    32   31.2    1911
+Kukokarne     damage               285452  Lava Burst               643734    50.0     6  100.0  107289
+Kukokarne     damage               188196  Lightning Bolt           397857    30.9     4   50.0   99464      4
+Kukokarne     damage               188389  Flame Shock              201993    15.7    31   45.2    6516
+Kukokarne     damage              1286970  Rune of Unleashed Fire    35139     2.7     5    0.0    7028
+Kukokarne     damage              1287663  Rune of Lingering          9776     0.8    26    0.0     376
+Kukokarne     absorb              1307578  Soulcoil Barrier         881538    25.0    67    0.0   13157
+Kukokarne     heal                   1064  Chain Heal               873686    24.8    15   40.0   58246      5
+Kukokarne     heal                1268684  Stormswell               392871    11.2     4    0.0   98218
+Kukokarne     heal    pet 256196  1267745  Stormstream Totem        358109    10.2    24   37.5   14921
+Kukokarne     heal                  61295  Riptide                  293001     8.3    24   37.5   12208      4
+Tuflashore    damage                 1079  Rip                     1286854    19.0    37   43.2   34780      3
+Tuflashore    damage                    0  Melee                   1166416    17.2    70   35.7   16663
+Tuflashore    damage                 5221  Shred                   1112011    16.4    19   31.6   58527     18
+Tuflashore    damage               155722  Rake                     781256    11.5    26   42.3   30048
+Tuflashore    damage               441591  Ravage                   746615    11.0     3   33.3  248872      3
+Tuflashore    damage                22568  Ferocious Bite           716088    10.6     7   28.6  102298      7
+Tuflashore    damage               441812  Dreadful Wound           331962     4.9    13   30.8   25536
+Tuflashore    damage              1271636  Twin Claw                270661     4.0     7   14.3   38666
+Tuflashore    damage                 1822  Rake                     164145     2.4     4   75.0   41036      4
+Tuflashore    damage              1305374  Devour Morsel            118682     1.8     8   12.5   14835
+Tretrarreise  damage                12294  Mortal Strike           2057976    23.7    15   60.0  137198     15
+Tretrarreise  damage                50622  Bladestorm              1156842    13.3    22   40.9   52584
+Tretrarreise  damage               260798  Execute                 1089373    12.6    10   30.0  108937
+Tretrarreise  damage               445579  Slayer's Strike          967709    11.2    11   18.2   87974
+Tretrarreise  damage                    0  Melee                    931336    10.7    24   62.5   38806
+Tretrarreise  damage              1269383  Heroic Strike            538490     6.2     5   40.0  107698      5
+Tretrarreise  damage               446005  Reap the Storm           420106     4.8     4   25.0  105026
+Tretrarreise  damage                 7384  Overpower                324321     3.7     3   33.3  108107      3
+Tretrarreise  damage               262115  Deep Wounds              324097     3.7    43   30.2    7537
+Tretrarreise  damage              1306624  Perfected Guillotine     269118     3.1     2   50.0  134559
+Saedragliaxe  damage                86392  Main Gauche             1183388    26.9    48   41.7   24654
+Saedragliaxe  damage                    0  Melee                    674407    15.3    61   45.9   11056
+Saedragliaxe  damage                 2098  Dispatch                 619964    14.1    11   36.4   56360     11
+Saedragliaxe  damage              1306624  Perfected Guillotine     559108    12.7     4   50.0  139777
+Saedragliaxe  damage               185763  Pistol Shot              530572    12.1    27   51.9   19651      9
+Saedragliaxe  damage               315341  Between the Eyes         309477     7.0     4   50.0   77369      4
+Saedragliaxe  damage               193315  Sinister Strike          167834     3.8    12   41.7   13986     12
+Saedragliaxe  damage               197834  Sinister Strike          109683     2.5     9   22.2   12187
+Saedragliaxe  damage              1306635  Venomfang                 93890     2.1    35   40.0    2683
+Saedragliaxe  damage              1286970  Rune of Unleashed Fire    67144     1.5     9    0.0    7460
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key           value  text
+0:00  cooldown     2983.0  Saedragliaxe (dps) Sprint
+0:00  cooldown    13750.0  Saedragliaxe (dps) Adrenaline Rush
+0:00  cooldown  1297761.0  Tuflashore (dps) Voracious Heart of Ula'tek
+0:00  cooldown  1291894.0  Kukokarne (healer) Soulcoiler Ritual Vessel
+0:00  cooldown   107574.0  Tretrarreise (dps) Avatar
+0:00  cooldown   102543.0  Tuflashore (dps) Incarnation: Avatar of Ashamane
+0:03  cooldown   446035.0  Tretrarreise (dps) Bladestorm
+0:06  cooldown    51690.0  Saedragliaxe (dps) Killing Spree
+0:07  cooldown  1277933.0  Saedragliaxe (dps) Preparation
+0:29  cooldown     5277.0  Saedragliaxe (dps) Evasion
+0:31  cooldown   106898.0  Tuflashore (dps) Stampeding Roar
+0:31  cooldown   446035.0  Tretrarreise (dps) Bladestorm
+0:38  cooldown   381989.0  Saedragliaxe (dps) Keep It Rolling
+0:42  cooldown   322109.0  Viadoke (tank) Touch of Death
+
+Encounter note counts
+key        n
+cooldown  14
+
+Targets
+ entry  name             max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+241812  The Hoardmonger    24292008     24284599    24284599        24284599     100.0       1.0       1
+
+Enemy units: first damage taken, death and lifetime (s into the pull; alive = still alive at the kill)
+ entry  name             unit    first_s  death_s  life_s
+241812  The Hoardmonger  1           0.0  45.7       45.7
+241812  The Hoardmonger  median           0 alive    45.7
+
+check: health lost over the targets 24284599, damage_all 24284599, damage_players 24284599; player damage rows (amount only, absorbs and overkill excluded) 24284599
+
+Interrupts: per enemy spell, the cast bars begun (Combat.timeline.entry cast_bar added, one per cast), interrupted (interrupt_outcome interrupted), kicks fired (interrupt what=kick), doubled (2+ kicks at one cast_id), wasted (interrupt_outcome not-casting or not-interruptible)
+  spell  ability          begun  interrupted  fraction  kicks  kicks/interrupted  doubled  wasted  kickers
+1234681  Ravenous Bellow      1            0       0.0      0                           0       0
+1235125  Hearty Bellow        1            0       0.0      0                           0       0
+1235129  Bonespike Slam       1            0       0.0      0                           0       0
+no Group.controller.order rows in this pull's log (the controller's order board writes them): no order columns
+
+Interrupts against the reference (Warcraft Logs, Mythic+ keystone 24, one kill; compare the rates, not the counts: the bots run Normal and the reference is a Mythic+ run)
+  spell  ability          fraction  ref_fraction  kicks/interrupted  ref_kicks/interrupted  ref_begun
+1234681  Ravenous Bellow       0.0           0.0                                                    2
+1235125  Hearty Bellow         0.0           0.0                                                    4
+1235129  Bonespike Slam        0.0           0.0                                                    5
+1241214  Earth Bolt                          0.6                                       1.3         14
+1297696  Healing Breeze                      0.8                                       1.0          5
+reference interrupts per kicker spec: Monk-Brewmaster 4, Rogue-Outlaw 4, Warrior-Arms 3, Druid-Feral 2, Shaman-Restoration 1
+reference kick casts that did not land: 0.54
+
+Reference kill: Warcraft Logs Rq8vjW6TXLaMwYPA#1 (i1903i/3207-dungeon-mythic-plus-the-hoardmonger-Rq8vjW6TXLaMwYPA-1.json)
+kill time 45.7 s against the reference 236.4 s, band 236.4 - 295.5 s (x1.25): faster than the reference: mechanics missing or broken
+
+Damage taken by ability against the reference (Warcraft Logs' grouping: one row per ability id, every source merged, melee = 1; amount + absorbed; ratio = ours k/s / reference k/s; low < 0.75, high > 1.33)
+spell    ref_spell  ability           source               match       k/s  ref_k/s  ratio  flag                                                        hits  ref_hits  players  ref_players
+1235125  1235125    Hearty Bellow     The Hoardmonger      id         30.1    179.2   0.17  low (review: missing or weak mechanic, or positioning)        55       220        5  5+
+124255   124255     Stagger           player               id          5.0    111.5   0.04  low (review: missing or weak mechanic, or positioning)        75       470        1  1
+1        1          Melee             The Hoardmonger      id          3.5     87.8   0.04  low (review: missing or weak mechanic, or positioning)         4       109        1  1
+1234681  1234681    Ravenous Bellow   The Hoardmonger      id         31.2     81.9   0.38  low (review: missing or weak mechanic, or positioning)        55       110        5  5+
+         1234734    Spoiled Supplies  The Hoardmonger      ref only    0.0     78.2   0.00  missing (review: missing or weak mechanic, or positioning)     0        40        0  5+
+         1234846    Toxic Spores      The Hoardmonger      ref only    0.0     30.2   0.00  missing (review: missing or weak mechanic, or positioning)     0        51        0  3
+         1297699    Rotten Supplies   Thornclaw Gatherer   ref only    0.0     18.1   0.00  missing (review: missing or weak mechanic, or positioning)     0        17        0  4
+1235405  1235405    Bonespiked        The Hoardmonger      id          1.0      9.8   0.10  low (review: missing or weak mechanic, or positioning)         4        28        3  4
+         1241214    Earth Bolt        Earthwhisper Tender  ref only    0.0      1.5   0.00  missing (review: missing or weak mechanic, or positioning)     0         1        0  1
+1235129             Bonespike Slam    The Hoardmonger      ours only  29.1      0.0         high                                                           3         0        3
+total 99.9 k/s against the reference 598.4 k/s: ratio 0.17 low (review: missing or weak mechanic, or positioning) (ref_players 5+: Warcraft Logs lists at most 5 targets per ability)
+boss casts whose spell id is no row above (a cast id differs from the id that deals the damage):
+  1238053 Mother's Wrath: n 2
+  1297701 Rotten Ground: n 26
+  1234021 Earthshatter Slam: n 1
+  1235075 Resourceful Measures: n 1
+  1297696 Healing Breeze: n 1
+  1234233 Spoiled Supplies: n 5; the damage row of the same name: 1234734
+  1235072 Resourceful Measures: n 1
+  1235076 Resourceful Measures: n 1
+
+Raid damage done 531.2 k/s against the reference 1550.7 k/s: ratio 0.34
+by target (ours = damage_players: health removed by players and pets; reference = Warcraft Logs' total)
+ entry  name                   units     M  ref_M  ratio  flag
+241812  The Hoardmonger            1  24.3  198.0   0.12  low
+241813  Thornclaw Gatherer         0   0.0   95.5   0.00  missing
+241814  Earthwhisper Tender        0   0.0   39.4   0.00  missing
+241808  Territorial Matriarch      0   0.0   27.5   0.00  missing
+241809  Curious Yearling           0   0.0    6.2   0.00  missing
+
+Spawns: the reference file has no `spawns` (tools/wcl-ref/wcl-ref rebuild --online writes it)
+
+Damage by target per phase, ours (players' damage_done rows); phase source: none
+phase  stage  t           entry  name                M    k/s
+    1  Fight  0:00-0:45  241812  The Hoardmonger  24.3  531.2
+
+Damage by target per phase against the reference: the reference file has no `damage_done.phases` (tools/wcl-ref/wcl-ref rebuild --online writes it)
+
+Enemy unit lifetimes against the reference: the reference file has no `adds` (tools/wcl-ref/wcl-ref rebuild --online writes it)
+
+DPS per spec (median over the spec's players) against the reference kill's same spec
+spec                n    k/s  ref_n  ref_k/s  ratio  flag
+Warrior-Arms        1  189.7      1    442.8   0.43  low
+Druid-Feral         1  148.0      1    448.6   0.33  low
+Rogue-Outlaw        1   96.2      1    417.0   0.23  low
+Monk-Brewmaster     1   69.1      1    193.7   0.36  low
+Shaman-Restoration  1   28.2      1     48.7   0.58  low
+
+Raid totals against the reference (k/s: ours over 45.7 s, the reference over 236.4 s)
+metric    k/s  ref_k/s  ratio  flag
+DPS     531.2   1550.7   0.34  low
+HPS      89.8    602.3   0.15  low
+DTPS     99.9    598.4   0.17  low (review)
+median item level: ours 338.4, reference 338.0
+
+Per role: players and summed k/s (DPS damage done, HPS healing done, DTPS damage taken)
+role    n  ref_n    dps  ref_dps  ratio   hps  ref_hps  ratio  dtps  ref_dtps  ratio  flags
+tank    1      1   69.1    193.7   0.36   0.0    212.4   0.00  21.5     268.2   0.08  dps low, hps low, dtps low (review)
+healer  1      1   28.2     48.7   0.58  77.0    292.5   0.26  10.4      99.7   0.10  dps low, hps low, dtps low (review)
+dps     3      3  433.9   1308.4   0.33  12.8     97.4   0.13  68.0     230.4   0.30  dps low, hps low, dtps low (review)
+
+Per spec: players and median k/s per player
+spec                role    n  ref_n    dps  ref_dps  ratio   hps  ref_hps  ratio  dtps  ref_dtps  ratio
+Monk-Brewmaster     tank    1      1   69.1    193.7   0.36   0.0    212.4   0.00  21.5     268.2   0.08
+Shaman-Restoration  healer  1      1   28.2     48.7   0.58  77.0    292.5   0.26  10.4      99.7   0.10
+Druid-Feral         dps     1      1  148.0    448.6   0.33  11.0     43.7   0.25  25.3      87.2   0.29
+Rogue-Outlaw        dps     1      1   96.2    417.0   0.23   0.0     23.2   0.00  22.1      66.3   0.33
+Warrior-Arms        dps     1      1  189.7    442.8   0.43   1.8     30.5   0.06  20.6      76.9   0.27
+
+Cooldowns used per spec: casts of spells with a DB2 cooldown of 60 s or more, summed over the spec's players; /min = casts per player per minute of the fight (ours 46 s, the reference 236 s); a spell another cast triggers is not a cast
+spec                n  ref_n  ours                                                                                                                                                                                  reference                                                                                                                                                                                                                                                                                                                                                                                                    ratio per minute
+Monk-Brewmaster     1      1  Touch of Death 1 (1.31/min)                                                                                                                                                           Celestial Infusion 9 (2.28/min), Black Ox Brew 4 (1.02/min), Invoke Niuzao, the Black Ox 2 (0.51/min), Voracious Heart of Ula'tek 2 (0.51/min), Light's Potential 1 (0.25/min), Touch of Death 1 (0.25/min)                                                                                                                                                                                                  Touch of Death 5.17 high (review)
+Shaman-Restoration  1      1  Nature's Swiftness 1 (1.31/min), Soulcoiler Ritual Vessel 1 (1.31/min), Spirit Walk 1 (1.31/min)                                                                                      Nature's Swiftness 4 (1.02/min), Astral Shift 2 (0.51/min), Blood Fury 2 (0.51/min), Healing Tide Totem 2 (0.51/min), Poison Cleansing Totem 2 (0.51/min), Spirit Walk 2 (0.51/min), Spiritwalker's Grace 2 (0.51/min), Wind Rush Totem 2 (0.51/min), Concentrated Silvermoon Health Potion 1 (0.25/min), Liquid Luster 1 (0.25/min), Soulcoiler Ritual Vessel 1 (0.25/min), Spirit Link Totem 1 (0.25/min)  Nature's Swiftness 1.29, Soulcoiler Ritual Vessel 5.17 high (review), Spirit Walk 2.59 high (review)
+Druid-Feral         1      1  Incarnation: Avatar of Ashamane 1 (1.31/min), Stampeding Roar 1 (1.31/min), Voracious Heart of Ula'tek 1 (1.31/min)                                                                   Barkskin 3 (0.76/min), Incarnation: Avatar of Ashamane 3 (0.76/min), Voracious Heart of Ula'tek 3 (0.76/min), Shadowmeld 2 (0.51/min), Potion of Recklessness 1 (0.25/min), Survival Instincts 1 (0.25/min)                                                                                                                                                                                                  Incarnation: Avatar of Ashamane 1.72 high (review), Stampeding Roar  high (review), Voracious Heart of Ula'tek 1.72 high (review)
+Rogue-Outlaw        1      1  Blade Rush 2 (2.62/min), Adrenaline Rush 1 (1.31/min), Evasion 1 (1.31/min), Keep It Rolling 1 (1.31/min), Killing Spree 1 (1.31/min), Preparation 1 (1.31/min), Sprint 1 (1.31/min)  Blade Rush 13 (3.30/min), Sprint 12 (3.05/min), Adrenaline Rush 8 (2.03/min), Killing Spree 8 (2.03/min), Keep It Rolling 3 (0.76/min), Blind 1 (0.25/min), Liquid Luster 1 (0.25/min), Preparation 1 (0.25/min)                                                                                                                                                                                             Blade Rush 0.80, Adrenaline Rush 0.65, Evasion  high (review), Keep It Rolling 1.72 high (review), Killing Spree 0.65, Preparation 5.17 high (review), Sprint 0.43
+Warrior-Arms        1      1  Bladestorm 2 (2.62/min), Avatar 1 (1.31/min)                                                                                                                                          Bladestorm 9 (2.28/min), Avatar 4 (1.02/min), Die by the Sword 2 (0.51/min), Concentrated Silvermoon Health Potion 1 (0.25/min), Liquid Luster 1 (0.25/min), Rallying Cry 1 (0.25/min)                                                                                                                                                                                                                       Bladestorm 1.15, Avatar 1.29
+
+Boss casts: the reference timeline (s into the fight)
+  spell  name                   n  times
+1241214  Earth Bolt             1  2.9
+1238053  Mother's Wrath         2  6.0, 6.3
+1297701  Rotten Ground         26  6.1, 6.1, 6.1, 7.3, 8.5, 8.5, 8.5, 16.5, 16.9, 17.3, 18.1, 18.6, 25.5, 26.8, 28.2, 37.4, 37.7, 40.9, 41.3, 42.6, 42.9, 42.9, 43.7, 58.3, 58.3, 58.3
+1234681  Ravenous Bellow        2  8.2, 50.4
+1234021  Earthshatter Slam      1  20.6
+1235075  Resourceful Measures   1  22.9
+1297696  Healing Breeze         1  25.7
+1234233  Spoiled Supplies       5  30.8, 75.7, 116.6, 156.7, 196.8
+1235129  Bonespike Slam         5  63.2, 107.3, 150.6, 188.2, 228.2
+1235405  Bonespiked            27  69.2, 72.1, 72.3, 74.3, 78.0, 84.1, 84.4, 85.0, 86.9, 87.7, 88.7, 89.0, 90.0, 90.6, 106.4, 167.3, 169.0, 169.8, 171.9, 201.4, 201.7, 202.3, 204.1, 204.8, 205.9, 206.2, 209.5
+1235072  Resourceful Measures   1  72.8
+1235125  Hearty Bellow          4  95.2, 135.4, 175.5, 215.5
+1235076  Resourceful Measures   1  143.3
+
+Boss cast timing against the reference (our casts: the boss script's Server.log lines, logged when it starts the cast; reference: the reference's cast starts (a cast bar's begincast, an instant cast's time); both sides cut at 45.7 s, the shorter kill)
+count and mean interval ratio = ours / reference, ok within 0.75 - 1.33; times in s from the pull
+spell    name                  n  ref_n  count  flag     first  ref_first  every  ref_every  every_vs  every_flag
+1241214  Earth Bolt            0      6   0.00  missing               0.4               8.0            n/a
+1297696  Healing Breeze        0      3   0.00  missing               4.0              14.6            n/a
+1234681  Ravenous Bellow       0      1   0.00  missing               5.2                              n/a
+1238053  Mother's Wrath        0      2   0.00  missing               6.0               0.3            n/a
+1297701  Rotten Ground         0     18   0.00  missing               6.1               2.2            n/a
+1234021  Earthshatter Slam     0      1   0.00  missing              16.6                              n/a
+1235075  Resourceful Measures  0      1   0.00  missing              21.9                              n/a
+1234233  Spoiled Supplies      0      1   0.00  missing              30.8                              n/a
+  1241214 Earth Bolt: ours -; reference 0.4, 11.3, 18.6, 23.4, 25.9, 40.5
+  1297696 Healing Breeze: ours -; reference 4.0, 22.2, 33.2
+  1234681 Ravenous Bellow: ours -; reference 5.2
+  1238053 Mother's Wrath: ours -; reference 6.0, 6.3
+  1297701 Rotten Ground: ours -; reference 6.1, 7.3, 8.5, 16.5, 16.9, 17.3, 18.1, 18.6, ...
+  1234021 Earthshatter Slam: ours -; reference 16.6
+  1235075 Resourceful Measures: ours -; reference 21.9
+  1234233 Spoiled Supplies: ours -; reference 30.8
+Below: our stage notes beside the reference phases, then the timed boss-script notes.
+no phases in either
+no encounter notes besides cooldowns
+
+review: 14 items where ours is better than the reference beyond 1.33 (damage taken under 0.75) (9 ability, 2 raid, 3 role); an unverified sandbox value, not good play; --json: ref.review
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1903l encounter 5 --json)
