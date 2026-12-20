@@ -19,6 +19,7 @@
 #include "BotCarryOrders.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotDungeonRoute.h"
+#include "BotEventLog.h"
 #include "BotInstanceController.h"
 #include "BotPullApproach.h"
 #include "Creature.h"
@@ -324,6 +325,12 @@ bool BotCarryOrders::WaypointRound(Player* bot, float x, float y, float z, float
         if (Creature const* const creature = ObjectAccessor::GetCreature(*bot, guid); creature && creature->IsAlive() && !creature->IsInCombat())
             threats.push_back({ creature->GetPositionX(), creature->GetPositionY(), AggroRadius(creature, bot) + CARRY_ROUND_MARGIN_YD,
                 creature->GetSpawnId() });
+    auto const row = [&](char const* result, uint32 points, std::size_t at)
+    {
+        BotEvent("Travel", "carry", "round").Bot(bot).Str("result", result).UInt("threats", uint32(threats.size()))
+            .UInt("points", points).UInt("enter", uint32(at)).Real("to_x", x).Real("to_y", y)
+            .Real("way_x", wx).Real("way_y", wy).Emit();
+    };
     if (threats.empty())
         return false;
 
@@ -331,7 +338,10 @@ bool BotCarryOrders::WaypointRound(Player* bot, float x, float y, float z, float
     // it, then from there round the disk to the first path point past it.
     PathGenerator path(bot);
     if (!path.CalculatePath(x, y, z, false) || path.GetPath().size() < 2)
+    {
+        row("no_path", uint32(path.GetPath().size()), 0);
         return false;
+    }
     Movement::PointsArray const& points = path.GetPath();
     auto const inside = [&](G3D::Vector3 const& p)
     {
@@ -345,13 +355,17 @@ bool BotCarryOrders::WaypointRound(Player* bot, float x, float y, float z, float
         if (BotPullApproach::FirstOnSegment({ points[i].x, points[i].y }, { points[i + 1].x, points[i + 1].y }, threats) >= 0)
             enter = i;
     if (enter == points.size())
+    {
+        row("clear", uint32(points.size()), enter);
         return false;
+    }
     BotPullApproach::Point const from{ bot->GetPositionX(), bot->GetPositionY() };
     if (std::hypot(points[enter].x - from.first, points[enter].y - from.second) > CARRY_ROUND_REACHED_YD * 2.0f)
     {
         wx = points[enter].x;
         wy = points[enter].y;
         wz = points[enter].z;
+        row("before", uint32(points.size()), enter);
         return true;
     }
     std::size_t exit = enter + 1;
@@ -371,8 +385,10 @@ bool BotCarryOrders::WaypointRound(Player* bot, float x, float y, float z, float
             wx = p.first;
             wy = p.second;
             wz = h;
+            row("round", uint32(points.size()), enter);
             return true;
         }
     }
+    row("no_way", uint32(points.size()), enter);
     return false;
 }
