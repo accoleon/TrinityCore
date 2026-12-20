@@ -1,0 +1,4026 @@
+{
+ "pulls": [
+  {
+   "n": 1,
+   "start_s": 20.814,
+   "end_s": 218.995,
+   "units": [
+    {
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_s": 20.814,
+     "death_s": 92.999,
+     "x": 4272.0,
+     "y": -5002.8,
+     "spawn": 11000510,
+     "yd": 0.0
+    },
+    {
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_s": 20.867,
+     "death_s": 102.448,
+     "x": 4262.9,
+     "y": -5003.3,
+     "spawn": 11000513,
+     "yd": 0.0
+    },
+    {
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_s": 21.414,
+     "death_s": 104.219,
+     "x": 4340.8,
+     "y": -5017.9,
+     "spawn": 11000485,
+     "yd": 5.2
+    },
+    {
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_s": 21.414,
+     "death_s": 101.798,
+     "x": 4334.7,
+     "y": -5016.0,
+     "spawn": 11000473,
+     "yd": 12.9
+    },
+    {
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_s": 23.765,
+     "death_s": 104.32,
+     "x": 4318.3,
+     "y": -5061.8,
+     "spawn": 11000520,
+     "yd": 3.2
+    },
+    {
+     "entry": 241808,
+     "name": "Territorial Matriarch",
+     "first_s": 25.756,
+     "death_s": 119.824,
+     "x": 4259.1,
+     "y": -5051.4,
+     "spawn": 11000527,
+     "yd": 0.1
+    },
+    {
+     "entry": 241809,
+     "name": "Curious Yearling",
+     "first_s": 25.788,
+     "death_s": 46.449,
+     "x": 4257.2,
+     "y": -5047.6,
+     "spawn": 11000506,
+     "yd": 0.0
+    },
+    {
+     "entry": 241809,
+     "name": "Curious Yearling",
+     "first_s": 25.788,
+     "death_s": 45.622,
+     "x": 4262.0,
+     "y": -5052.6,
+     "spawn": 11000522,
+     "yd": 0.1
+    },
+    {
+     "entry": 241808,
+     "name": "Territorial Matriarch",
+     "first_s": 26.953,
+     "death_s": 148.983,
+     "x": 4315.2,
+     "y": -5117.1,
+     "spawn": 11000542,
+     "yd": 0.1
+    },
+    {
+     "entry": 241816,
+     "name": "Keen-Eyed Striker",
+     "first_s": 26.953,
+     "death_s": 106.486,
+     "x": 4311.3,
+     "y": -5120.1,
+     "spawn": 11000514,
+     "yd": 0.1
+    },
+    {
+     "entry": 241809,
+     "name": "Curious Yearling",
+     "first_s": 26.953,
+     "death_s": 51.553,
+     "x": 4314.7,
+     "y": -5113.6
+    },
+    {
+     "entry": 241816,
+     "name": "Keen-Eyed Striker",
+     "first_s": 26.953,
+     "death_s": 109.502,
+     "x": 4315.3,
+     "y": -5121.4,
+     "spawn": 11000533,
+     "yd": 0.1
+    },
+    {
+     "entry": 241809,
+     "name": "Curious Yearling",
+     "first_s": 26.953,
+     "death_s": 54.482,
+     "x": 4320.0,
+     "y": -5114.6,
+     "spawn": 11000543,
+     "yd": 0.0
+    },
+    {
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_s": 27.036,
+     "death_s": 101.96,
+     "x": 4293.2,
+     "y": -5044.6,
+     "spawn": 11000508,
+     "yd": 3.1
+    },
+    {
+     "entry": 245855,
+     "name": "Spirit of Hunger",
+     "first_s": 28.146,
+     "death_s": 62.151,
+     "x": 4300.8,
+     "y": -5077.4,
+     "spawn": 11000504,
+     "yd": 31.3
+    },
+    {
+     "entry": 241814,
+     "name": "Earthwhisper Tender",
+     "first_s": 28.299,
+     "death_s": 94.563,
+     "x": 4303.2,
+     "y": -5052.7,
+     "spawn": 11000528,
+     "yd": 8.3
+    },
+    {
+     "entry": 241816,
+     "name": "Keen-Eyed Striker",
+     "first_s": 29.149,
+     "death_s": 112.216,
+     "x": 4313.1,
+     "y": -5062.1,
+     "spawn": 11000500,
+     "yd": 6.6
+    },
+    {
+     "entry": 245567,
+     "name": "Starvation Effigy",
+     "first_s": 35.664,
+     "death_s": 48.435,
+     "x": 4295.2,
+     "y": -5030.7
+    },
+    {
+     "entry": 245567,
+     "name": "Starvation Effigy",
+     "first_s": 59.961,
+     "death_s": null,
+     "x": 4292.5,
+     "y": -5048.8
+    },
+    {
+     "entry": 241816,
+     "name": "Keen-Eyed Striker",
+     "first_s": 69.189,
+     "death_s": 105.344,
+     "x": 4297.4,
+     "y": -5078.8,
+     "spawn": 11000545,
+     "yd": 21.4
+    },
+    {
+     "entry": 241809,
+     "name": "Curious Yearling",
+     "first_s": 114.774,
+     "death_s": 141.201,
+     "x": 4199.9,
+     "y": -5065.2,
+     "spawn": 11000530,
+     "yd": 0.0
+    },
+    {
+     "entry": 241809,
+     "name": "Curious Yearling",
+     "first_s": 114.775,
+     "death_s": 144.004,
+     "x": 4195.9,
+     "y": -5067.9,
+     "spawn": 11000525,
+     "yd": 0.0
+    },
+    {
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_s": 114.775,
+     "death_s": 206.991,
+     "x": 4193.2,
+     "y": -5058.1,
+     "spawn": 11000529,
+     "yd": 0.0
+    },
+    {
+     "entry": 241814,
+     "name": "Earthwhisper Tender",
+     "first_s": 114.776,
+     "death_s": 202.805,
+     "x": 4189.5,
+     "y": -5060.7,
+     "spawn": 11000535,
+     "yd": 0.0
+    },
+    {
+     "entry": 241808,
+     "name": "Territorial Matriarch",
+     "first_s": 114.776,
+     "death_s": 212.992,
+     "x": 4194.8,
+     "y": -5062.6,
+     "spawn": 11000505,
+     "yd": 0.0
+    },
+    {
+     "entry": 241809,
+     "name": "Curious Yearling",
+     "first_s": 120.701,
+     "death_s": 149.257,
+     "x": 4167.3,
+     "y": -5157.6,
+     "spawn": 11000618,
+     "yd": 0.0
+    },
+    {
+     "entry": 241809,
+     "name": "Curious Yearling",
+     "first_s": 120.701,
+     "death_s": 150.409,
+     "x": 4164.3,
+     "y": -5158.3,
+     "spawn": 11000611,
+     "yd": 0.0
+    },
+    {
+     "entry": 241809,
+     "name": "Curious Yearling",
+     "first_s": 120.701,
+     "death_s": 149.257,
+     "x": 4160.8,
+     "y": -5156.0,
+     "spawn": 11000613,
+     "yd": 0.0
+    },
+    {
+     "entry": 241808,
+     "name": "Territorial Matriarch",
+     "first_s": 120.701,
+     "death_s": 218.995,
+     "x": 4164.9,
+     "y": -5152.7,
+     "spawn": 11000619,
+     "yd": 0.1
+    },
+    {
+     "entry": 241809,
+     "name": "Curious Yearling",
+     "first_s": 120.701,
+     "death_s": 150.666,
+     "x": 4160.0,
+     "y": -5153.6,
+     "spawn": 11000608,
+     "yd": 0.1
+    },
+    {
+     "entry": 245855,
+     "name": "Spirit of Hunger",
+     "first_s": 122.225,
+     "death_s": 197.938,
+     "x": 4120.5,
+     "y": -5124.6,
+     "spawn": 11000625,
+     "yd": 0.8
+    },
+    {
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_s": 122.225,
+     "death_s": 208.316,
+     "x": 4124.5,
+     "y": -5122.1,
+     "spawn": 11000622,
+     "yd": 1.1
+    },
+    {
+     "entry": 241814,
+     "name": "Earthwhisper Tender",
+     "first_s": 122.225,
+     "death_s": 201.905,
+     "x": 4125.6,
+     "y": -5127.4,
+     "spawn": 11000620,
+     "yd": 0.1
+    },
+    {
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_s": 124.42,
+     "death_s": 209.696,
+     "x": 4137.5,
+     "y": -5119.4,
+     "spawn": 11000594,
+     "yd": 48.2
+    },
+    {
+     "entry": 245567,
+     "name": "Starvation Effigy",
+     "first_s": 129.134,
+     "death_s": 134.603,
+     "x": 4143.3,
+     "y": -5127.8
+    },
+    {
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_s": 132.874,
+     "death_s": 217.954,
+     "x": 4139.3,
+     "y": -5081.6,
+     "spawn": 11000603,
+     "yd": 2.2
+    },
+    {
+     "entry": 245567,
+     "name": "Starvation Effigy",
+     "first_s": 156.245,
+     "death_s": 162.898,
+     "x": 4128.8,
+     "y": -5101.4
+    },
+    {
+     "entry": 245567,
+     "name": "Starvation Effigy",
+     "first_s": 179.589,
+     "death_s": 189.387,
+     "x": 4123.1,
+     "y": -5107.0
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "start_s": 235.247,
+   "end_s": 507.69,
+   "units": [
+    {
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_s": 235.247,
+     "death_s": 337.677,
+     "x": 4311.5,
+     "y": -5168.7,
+     "spawn": 11000564,
+     "yd": 2.5
+    },
+    {
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_s": 235.247,
+     "death_s": 341.726,
+     "x": 4307.9,
+     "y": -5170.8,
+     "spawn": 11000562,
+     "yd": 0.0
+    },
+    {
+     "entry": 241814,
+     "name": "Earthwhisper Tender",
+     "first_s": 236.207,
+     "death_s": 310.228,
+     "x": 4306.6,
+     "y": -5177.7,
+     "spawn": 11000592,
+     "yd": 0.0
+    },
+    {
+     "entry": 241808,
+     "name": "Territorial Matriarch",
+     "first_s": 238.656,
+     "death_s": 349.015,
+     "x": 4265.5,
+     "y": -5151.1,
+     "spawn": 11000551,
+     "yd": 0.0
+    },
+    {
+     "entry": 241809,
+     "name": "Curious Yearling",
+     "first_s": 238.656,
+     "death_s": 277.577,
+     "x": 4265.2,
+     "y": -5154.1,
+     "spawn": 11000567,
+     "yd": 0.1
+    },
+    {
+     "entry": 241809,
+     "name": "Curious Yearling",
+     "first_s": 238.656,
+     "death_s": 277.28,
+     "x": 4265.2,
+     "y": -5147.9,
+     "spawn": 11000557,
+     "yd": 0.0
+    },
+    {
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_s": 245.308,
+     "death_s": 347.917,
+     "x": 4274.8,
+     "y": -5178.2
+    },
+    {
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_s": 246.124,
+     "death_s": 339.755,
+     "x": 4274.9,
+     "y": -5179.9
+    },
+    {
+     "entry": 241812,
+     "name": "The Hoardmonger",
+     "first_s": 270.198,
+     "death_s": 507.69,
+     "x": 4242.4,
+     "y": -5250.6,
+     "spawn": 11000640,
+     "yd": 0.1
+    },
+    {
+     "entry": 241814,
+     "name": "Earthwhisper Tender",
+     "first_s": 326.465,
+     "death_s": 390.068,
+     "x": 4254.1,
+     "y": -5208.2,
+     "spawn": 11000591,
+     "yd": 59.5
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "start_s": 519.841,
+   "end_s": 634.913,
+   "units": [
+    {
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_s": 519.841,
+     "death_s": 616.533,
+     "x": 4230.1,
+     "y": -5435.5,
+     "spawn": 12195014,
+     "yd": 12.0
+    },
+    {
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_s": 520.687,
+     "death_s": 611.592,
+     "x": 4262.4,
+     "y": -5437.4,
+     "spawn": 12195089,
+     "yd": 4.5
+    },
+    {
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_s": 520.687,
+     "death_s": 619.79,
+     "x": 4260.6,
+     "y": -5431.4,
+     "spawn": 12195090,
+     "yd": 15.8
+    },
+    {
+     "entry": 241816,
+     "name": "Keen-Eyed Striker",
+     "first_s": 522.436,
+     "death_s": 613.314,
+     "x": 4228.9,
+     "y": -5463.1,
+     "spawn": 12195017,
+     "yd": 9.8
+    },
+    {
+     "entry": 241814,
+     "name": "Earthwhisper Tender",
+     "first_s": 522.436,
+     "death_s": 570.794,
+     "x": 4234.2,
+     "y": -5458.6,
+     "spawn": 12195015,
+     "yd": 0.6
+    },
+    {
+     "entry": 241808,
+     "name": "Territorial Matriarch",
+     "first_s": 523.676,
+     "death_s": 634.913,
+     "x": 4219.6,
+     "y": -5491.6,
+     "spawn": 12195009,
+     "yd": 12.4
+    },
+    {
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_s": 525.117,
+     "death_s": 616.137,
+     "x": 4236.0,
+     "y": -5462.2,
+     "spawn": 12195016,
+     "yd": 10.9
+    },
+    {
+     "entry": 241809,
+     "name": "Curious Yearling",
+     "first_s": 525.162,
+     "death_s": 553.221,
+     "x": 4223.3,
+     "y": -5479.9,
+     "spawn": 12195013,
+     "yd": 3.9
+    },
+    {
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_s": 526.776,
+     "death_s": 616.303,
+     "x": 4263.0,
+     "y": -5455.1,
+     "spawn": 12195020,
+     "yd": 0.2
+    },
+    {
+     "entry": 241813,
+     "name": "Thornclaw Gatherer",
+     "first_s": 526.776,
+     "death_s": 620.253,
+     "x": 4260.9,
+     "y": -5461.0,
+     "spawn": 12195021,
+     "yd": 27.0
+    },
+    {
+     "entry": 241814,
+     "name": "Earthwhisper Tender",
+     "first_s": 526.776,
+     "death_s": 585.047,
+     "x": 4259.0,
+     "y": -5457.6,
+     "spawn": 12195019,
+     "yd": 2.3
+    },
+    {
+     "entry": 241808,
+     "name": "Territorial Matriarch",
+     "first_s": 528.846,
+     "death_s": 634.145,
+     "x": 4247.7,
+     "y": -5459.8,
+     "spawn": 12195003,
+     "yd": 10.4
+    },
+    {
+     "entry": 241809,
+     "name": "Curious Yearling",
+     "first_s": 529.863,
+     "death_s": 554.743,
+     "x": 4249.8,
+     "y": -5458.4,
+     "spawn": 12195012,
+     "yd": 24.1
+    },
+    {
+     "entry": 241809,
+     "name": "Curious Yearling",
+     "first_s": 530.047,
+     "death_s": 556.684,
+     "x": 4249.7,
+     "y": -5458.8,
+     "spawn": 12195004,
+     "yd": 22.3
+    },
+    {
+     "entry": 241809,
+     "name": "Curious Yearling",
+     "first_s": 530.057,
+     "death_s": 551.055,
+     "x": 4249.3,
+     "y": -5460.1,
+     "spawn": 12195007,
+     "yd": 16.9
+    },
+    {
+     "entry": 241814,
+     "name": "Earthwhisper Tender",
+     "first_s": 574.239,
+     "death_s": 627.824,
+     "x": 4246.1,
+     "y": -5488.9,
+     "spawn": 12195027,
+     "yd": 0.5
+    },
+    {
+     "entry": 241816,
+     "name": "Keen-Eyed Striker",
+     "first_s": 574.239,
+     "death_s": 630.666,
+     "x": 4251.2,
+     "y": -5492.5,
+     "spawn": 12195028,
+     "yd": 1.6
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "start_s": 650.501,
+   "end_s": 774.039,
+   "units": [
+    {
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_s": 650.501,
+     "death_s": 756.86,
+     "x": 4335.9,
+     "y": -5636.5,
+     "spawn": 12195047,
+     "yd": 0.8
+    },
+    {
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_s": 650.501,
+     "death_s": 755.383,
+     "x": 4338.1,
+     "y": -5638.7,
+     "spawn": 12195049,
+     "yd": 7.5
+    },
+    {
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_s": 650.501,
+     "death_s": 755.674,
+     "x": 4337.1,
+     "y": -5641.5,
+     "spawn": 12195048,
+     "yd": 20.9
+    },
+    {
+     "entry": 241808,
+     "name": "Territorial Matriarch",
+     "first_s": 652.948,
+     "death_s": 766.463,
+     "x": 4313.0,
+     "y": -5601.8,
+     "spawn": 12195041,
+     "yd": 11.5
+    },
+    {
+     "entry": 241809,
+     "name": "Curious Yearling",
+     "first_s": 652.948,
+     "death_s": 695.704,
+     "x": 4315.5,
+     "y": -5601.0,
+     "spawn": 12195042,
+     "yd": 2.8
+    },
+    {
+     "entry": 241809,
+     "name": "Curious Yearling",
+     "first_s": 652.948,
+     "death_s": 694.682,
+     "x": 4310.3,
+     "y": -5602.9,
+     "spawn": 12195034,
+     "yd": 28.3
+    },
+    {
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_s": 655.743,
+     "death_s": 752.523,
+     "x": 4386.4,
+     "y": -5590.5,
+     "spawn": 12195050,
+     "yd": 1.0
+    },
+    {
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_s": 655.744,
+     "death_s": 750.744,
+     "x": 4386.6,
+     "y": -5593.8,
+     "spawn": 12195051,
+     "yd": 0.8
+    },
+    {
+     "entry": 241872,
+     "name": "Frigid Mauler",
+     "first_s": 659.915,
+     "death_s": 763.764,
+     "x": 4410.7,
+     "y": -5529.9,
+     "spawn": 12195052,
+     "yd": 2.8
+    },
+    {
+     "entry": 241872,
+     "name": "Frigid Mauler",
+     "first_s": 670.631,
+     "death_s": 768.485,
+     "x": 4435.7,
+     "y": -5515.5,
+     "spawn": 12195057,
+     "yd": 4.8
+    },
+    {
+     "entry": 241911,
+     "name": "Terra Rumbler",
+     "first_s": 670.631,
+     "death_s": 774.039,
+     "x": 4439.7,
+     "y": -5520.3,
+     "spawn": 12195056,
+     "yd": 19.1
+    },
+    {
+     "entry": 241876,
+     "name": "Glacial Revenant",
+     "first_s": 671.104,
+     "death_s": 757.673,
+     "x": 4444.4,
+     "y": -5516.1,
+     "spawn": 12195058,
+     "yd": 11.8
+    },
+    {
+     "entry": 241869,
+     "name": "Avatar of Determination",
+     "first_s": 673.848,
+     "death_s": 732.435,
+     "x": 4479.2,
+     "y": -5493.5,
+     "spawn": 12195065,
+     "yd": 30.0
+    },
+    {
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_s": 674.249,
+     "death_s": 752.656,
+     "x": 4478.1,
+     "y": -5521.9,
+     "spawn": 12195059,
+     "yd": 3.0
+    },
+    {
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_s": 674.249,
+     "death_s": 746.702,
+     "x": 4472.2,
+     "y": -5520.7,
+     "spawn": 12195061,
+     "yd": 10.2
+    },
+    {
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_s": 674.746,
+     "death_s": 743.632,
+     "x": 4480.2,
+     "y": -5523.5,
+     "spawn": 12195060,
+     "yd": 0.9
+    },
+    {
+     "entry": 241872,
+     "name": "Frigid Mauler",
+     "first_s": 679.377,
+     "death_s": 768.22,
+     "x": 4500.8,
+     "y": -5537.2,
+     "spawn": 12195091,
+     "yd": 4.1
+    },
+    {
+     "entry": 241872,
+     "name": "Frigid Mauler",
+     "first_s": 679.902,
+     "death_s": 767.757,
+     "x": 4504.2,
+     "y": -5540.9,
+     "spawn": 12195092,
+     "yd": 2.1
+    },
+    {
+     "entry": 246591,
+     "name": "Glacial Tomb",
+     "first_s": 682.159,
+     "death_s": null,
+     "x": 4496.0,
+     "y": -5533.2
+    },
+    {
+     "entry": 246591,
+     "name": "Glacial Tomb",
+     "first_s": 682.159,
+     "death_s": 686.178,
+     "x": 4493.6,
+     "y": -5540.2
+    },
+    {
+     "entry": 246591,
+     "name": "Glacial Tomb",
+     "first_s": 682.229,
+     "death_s": null,
+     "x": 4481.7,
+     "y": -5528.7
+    },
+    {
+     "entry": 246591,
+     "name": "Glacial Tomb",
+     "first_s": 682.321,
+     "death_s": null,
+     "x": 4496.9,
+     "y": -5543.6
+    },
+    {
+     "entry": 246591,
+     "name": "Glacial Tomb",
+     "first_s": 702.8,
+     "death_s": 709.6,
+     "x": 4499.3,
+     "y": -5534.3
+    },
+    {
+     "entry": 246591,
+     "name": "Glacial Tomb",
+     "first_s": 702.8,
+     "death_s": 709.158,
+     "x": 4498.9,
+     "y": -5534.0
+    },
+    {
+     "entry": 246591,
+     "name": "Glacial Tomb",
+     "first_s": 702.8,
+     "death_s": null,
+     "x": 4493.3,
+     "y": -5536.3
+    },
+    {
+     "entry": 246591,
+     "name": "Glacial Tomb",
+     "first_s": 702.8,
+     "death_s": null,
+     "x": 4490.3,
+     "y": -5533.1
+    },
+    {
+     "entry": 246591,
+     "name": "Glacial Tomb",
+     "first_s": 702.8,
+     "death_s": 706.617,
+     "x": 4493.9,
+     "y": -5530.7
+    },
+    {
+     "entry": 246591,
+     "name": "Glacial Tomb",
+     "first_s": 724.681,
+     "death_s": 731.447,
+     "x": 4498.2,
+     "y": -5543.6
+    },
+    {
+     "entry": 246591,
+     "name": "Glacial Tomb",
+     "first_s": 724.681,
+     "death_s": null,
+     "x": 4502.5,
+     "y": -5540.7
+    },
+    {
+     "entry": 246591,
+     "name": "Glacial Tomb",
+     "first_s": 724.681,
+     "death_s": 732.768,
+     "x": 4504.8,
+     "y": -5538.9
+    },
+    {
+     "entry": 246591,
+     "name": "Glacial Tomb",
+     "first_s": 724.681,
+     "death_s": 733.27,
+     "x": 4494.4,
+     "y": -5540.3
+    },
+    {
+     "entry": 246591,
+     "name": "Glacial Tomb",
+     "first_s": 724.682,
+     "death_s": null,
+     "x": 4498.5,
+     "y": -5539.5
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "start_s": 788.615,
+   "end_s": 1142.89,
+   "units": [
+    {
+     "entry": 241872,
+     "name": "Frigid Mauler",
+     "first_s": 788.615,
+     "death_s": 883.022,
+     "x": 4484.9,
+     "y": -5411.3,
+     "spawn": 12195071,
+     "yd": 16.1
+    },
+    {
+     "entry": 241872,
+     "name": "Frigid Mauler",
+     "first_s": 788.615,
+     "death_s": 886.767,
+     "x": 4491.3,
+     "y": -5412.3,
+     "spawn": 12195072,
+     "yd": 19.1
+    },
+    {
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_s": 789.856,
+     "death_s": 861.782,
+     "x": 4486.0,
+     "y": -5368.1,
+     "spawn": 12195077,
+     "yd": 0.3
+    },
+    {
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_s": 789.856,
+     "death_s": 868.182,
+     "x": 4484.8,
+     "y": -5371.5,
+     "spawn": 12195078,
+     "yd": 0.7
+    },
+    {
+     "entry": 241876,
+     "name": "Glacial Revenant",
+     "first_s": 793.165,
+     "death_s": 866.655,
+     "x": 4498.1,
+     "y": -5333.9,
+     "spawn": 12195085,
+     "yd": 7.3
+    },
+    {
+     "entry": 241869,
+     "name": "Avatar of Determination",
+     "first_s": 793.165,
+     "death_s": 886.458,
+     "x": 4507.6,
+     "y": -5333.6,
+     "spawn": 12195086,
+     "yd": 3.9
+    },
+    {
+     "entry": 241911,
+     "name": "Terra Rumbler",
+     "first_s": 793.286,
+     "death_s": 1026.622,
+     "x": 4511.8,
+     "y": -5339.2,
+     "spawn": 12195084,
+     "yd": 4.7
+    },
+    {
+     "entry": 250478,
+     "name": "The Winter Squall",
+     "first_s": 796.451,
+     "death_s": 829.684,
+     "x": 4518.6,
+     "y": -5301.5,
+     "spawn": 12195087,
+     "yd": 1.3
+    },
+    {
+     "entry": 246591,
+     "name": "Glacial Tomb",
+     "first_s": 801.561,
+     "death_s": null,
+     "x": 4515.0,
+     "y": -5297.8
+    },
+    {
+     "entry": 246591,
+     "name": "Glacial Tomb",
+     "first_s": 801.561,
+     "death_s": 807.133,
+     "x": 4517.2,
+     "y": -5297.6
+    },
+    {
+     "entry": 246591,
+     "name": "Glacial Tomb",
+     "first_s": 801.561,
+     "death_s": 807.565,
+     "x": 4516.9,
+     "y": -5296.7
+    },
+    {
+     "entry": 246591,
+     "name": "Glacial Tomb",
+     "first_s": 802.128,
+     "death_s": 809.877,
+     "x": 4514.7,
+     "y": -5302.6
+    },
+    {
+     "entry": 246591,
+     "name": "Glacial Tomb",
+     "first_s": 819.371,
+     "death_s": 826.696,
+     "x": 4519.1,
+     "y": -5306.5
+    },
+    {
+     "entry": 246591,
+     "name": "Glacial Tomb",
+     "first_s": 819.371,
+     "death_s": 824.022,
+     "x": 4512.5,
+     "y": -5303.3
+    },
+    {
+     "entry": 246591,
+     "name": "Glacial Tomb",
+     "first_s": 819.371,
+     "death_s": 823.418,
+     "x": 4513.0,
+     "y": -5303.5
+    },
+    {
+     "entry": 246591,
+     "name": "Glacial Tomb",
+     "first_s": 819.371,
+     "death_s": 825.811,
+     "x": 4517.7,
+     "y": -5297.0
+    },
+    {
+     "entry": 246591,
+     "name": "Glacial Tomb",
+     "first_s": 842.812,
+     "death_s": 849.098,
+     "x": 4520.2,
+     "y": -5303.0
+    },
+    {
+     "entry": 246591,
+     "name": "Glacial Tomb",
+     "first_s": 842.812,
+     "death_s": null,
+     "x": 4516.8,
+     "y": -5304.4
+    },
+    {
+     "entry": 246591,
+     "name": "Glacial Tomb",
+     "first_s": 842.812,
+     "death_s": null,
+     "x": 4517.5,
+     "y": -5303.1
+    },
+    {
+     "entry": 246591,
+     "name": "Glacial Tomb",
+     "first_s": 842.812,
+     "death_s": 849.932,
+     "x": 4522.7,
+     "y": -5304.7
+    },
+    {
+     "entry": 246591,
+     "name": "Glacial Tomb",
+     "first_s": 842.812,
+     "death_s": 850.943,
+     "x": 4523.1,
+     "y": -5301.0
+    },
+    {
+     "entry": 246591,
+     "name": "Glacial Tomb",
+     "first_s": 862.702,
+     "death_s": 867.482,
+     "x": 4513.9,
+     "y": -5301.8
+    },
+    {
+     "entry": 246591,
+     "name": "Glacial Tomb",
+     "first_s": 862.702,
+     "death_s": 867.666,
+     "x": 4514.5,
+     "y": -5302.0
+    },
+    {
+     "entry": 246591,
+     "name": "Glacial Tomb",
+     "first_s": 862.702,
+     "death_s": null,
+     "x": 4519.2,
+     "y": -5301.4
+    },
+    {
+     "entry": 246591,
+     "name": "Glacial Tomb",
+     "first_s": 862.702,
+     "death_s": null,
+     "x": 4513.7,
+     "y": -5301.9
+    },
+    {
+     "entry": 246591,
+     "name": "Glacial Tomb",
+     "first_s": 883.376,
+     "death_s": 888.127,
+     "x": 4519.4,
+     "y": -5308.0
+    },
+    {
+     "entry": 246591,
+     "name": "Glacial Tomb",
+     "first_s": 883.376,
+     "death_s": null,
+     "x": 4518.4,
+     "y": -5307.0
+    },
+    {
+     "entry": 246591,
+     "name": "Glacial Tomb",
+     "first_s": 883.376,
+     "death_s": 889.75,
+     "x": 4523.4,
+     "y": -5307.4
+    },
+    {
+     "entry": 246591,
+     "name": "Glacial Tomb",
+     "first_s": 883.376,
+     "death_s": 889.928,
+     "x": 4523.8,
+     "y": -5307.9
+    },
+    {
+     "entry": 246591,
+     "name": "Glacial Tomb",
+     "first_s": 883.376,
+     "death_s": 889.128,
+     "x": 4521.6,
+     "y": -5304.1
+    },
+    {
+     "entry": 241872,
+     "name": "Frigid Mauler",
+     "first_s": 896.277,
+     "death_s": 1015.849,
+     "x": 4548.9,
+     "y": -5390.4,
+     "spawn": 12195082,
+     "yd": 11.0
+    },
+    {
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_s": 897.542,
+     "death_s": 993.399,
+     "x": 4550.4,
+     "y": -5385.5,
+     "spawn": 12195080,
+     "yd": 6.4
+    },
+    {
+     "entry": 241872,
+     "name": "Frigid Mauler",
+     "first_s": 897.542,
+     "death_s": 1014.336,
+     "x": 4544.1,
+     "y": -5394.3,
+     "spawn": 12195083,
+     "yd": 33.1
+    },
+    {
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_s": 897.542,
+     "death_s": 994.726,
+     "x": 4549.2,
+     "y": -5389.6,
+     "spawn": 12195081,
+     "yd": 2.7
+    },
+    {
+     "entry": 241874,
+     "name": "Frostfang",
+     "first_s": 898.796,
+     "death_s": 992.163,
+     "x": 4539.1,
+     "y": -5384.8,
+     "spawn": 12195079,
+     "yd": 19.3
+    },
+    {
+     "entry": 244100,
+     "name": "Sentinel of Winter",
+     "first_s": 920.167,
+     "death_s": 1142.89,
+     "x": 4576.0,
+     "y": -5216.2,
+     "spawn": 12190000,
+     "yd": 11.4
+    },
+    {
+     "entry": 244759,
+     "name": "Fractured Shivercore",
+     "first_s": 948.92,
+     "death_s": 962.588,
+     "x": 4572.6,
+     "y": -5181.1
+    },
+    {
+     "entry": 244759,
+     "name": "Fractured Shivercore",
+     "first_s": 949.329,
+     "death_s": 978.993,
+     "x": 4570.6,
+     "y": -5196.0
+    },
+    {
+     "entry": 244759,
+     "name": "Fractured Shivercore",
+     "first_s": 1011.708,
+     "death_s": 1023.982,
+     "x": 4572.0,
+     "y": -5180.6
+    },
+    {
+     "entry": 244759,
+     "name": "Fractured Shivercore",
+     "first_s": 1011.74,
+     "death_s": 1028.938,
+     "x": 4574.8,
+     "y": -5195.3
+    },
+    {
+     "entry": 244759,
+     "name": "Fractured Shivercore",
+     "first_s": 1074.878,
+     "death_s": 1089.185,
+     "x": 4569.3,
+     "y": -5180.9
+    },
+    {
+     "entry": 244759,
+     "name": "Fractured Shivercore",
+     "first_s": 1074.878,
+     "death_s": 1095.148,
+     "x": 4563.9,
+     "y": -5194.8
+    },
+    {
+     "entry": 244759,
+     "name": "Fractured Shivercore",
+     "first_s": 1138.025,
+     "death_s": null,
+     "x": 4571.6,
+     "y": -5181.6
+    },
+    {
+     "entry": 244759,
+     "name": "Fractured Shivercore",
+     "first_s": 1138.383,
+     "death_s": null,
+     "x": 4574.2,
+     "y": -5196.3
+    },
+    {
+     "entry": 245146,
+     "name": "Grizzled Warbringer",
+     "first_s": 1175.169,
+     "death_s": null,
+     "x": 4670.7,
+     "y": -4888.4
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "start_s": 1200.06,
+   "end_s": 1621.745,
+   "units": [
+    {
+     "entry": 245139,
+     "name": "Stormbound Mystic",
+     "first_s": 1200.06,
+     "death_s": 1269.556,
+     "x": 4859.1,
+     "y": -4864.5,
+     "spawn": 11000470,
+     "yd": 0.0
+    },
+    {
+     "entry": 245190,
+     "name": "Loyal Saberfang",
+     "first_s": 1200.061,
+     "death_s": 1268.562,
+     "x": 4853.5,
+     "y": -4865.8
+    },
+    {
+     "entry": 245143,
+     "name": "Ruthless Totemcaller",
+     "first_s": 1200.061,
+     "death_s": 1286.927,
+     "x": 4854.6,
+     "y": -4870.7
+    },
+    {
+     "entry": 245143,
+     "name": "Ruthless Totemcaller",
+     "first_s": 1200.061,
+     "death_s": 1283.218,
+     "x": 4853.1,
+     "y": -4858.4
+    },
+    {
+     "entry": 245145,
+     "name": "Bonded Beasttamer",
+     "first_s": 1200.061,
+     "death_s": 1315.641,
+     "x": 4854.1,
+     "y": -4862.6
+    },
+    {
+     "entry": 245146,
+     "name": "Grizzled Warbringer",
+     "first_s": 1203.434,
+     "death_s": 1311.14,
+     "x": 4898.6,
+     "y": -4865.0,
+     "spawn": 11000486,
+     "yd": 37.1
+    },
+    {
+     "entry": 245146,
+     "name": "Grizzled Warbringer",
+     "first_s": 1203.434,
+     "death_s": 1270.567,
+     "x": 4896.4,
+     "y": -4855.4,
+     "spawn": 11000482,
+     "yd": 38.3
+    },
+    {
+     "entry": 245139,
+     "name": "Stormbound Mystic",
+     "first_s": 1204.759,
+     "death_s": 1272.334,
+     "x": 4903.1,
+     "y": -4859.9,
+     "spawn": 11000481,
+     "yd": 37.3
+    },
+    {
+     "entry": 248666,
+     "name": "Magma Totem",
+     "first_s": 1210.484,
+     "death_s": 1213.184,
+     "x": 4879.3,
+     "y": -4854.5
+    },
+    {
+     "entry": 248666,
+     "name": "Magma Totem",
+     "first_s": 1224.368,
+     "death_s": 1240.469,
+     "x": 4885.4,
+     "y": -4864.9
+    },
+    {
+     "entry": 248666,
+     "name": "Magma Totem",
+     "first_s": 1228.018,
+     "death_s": 1273.239,
+     "x": 4875.1,
+     "y": -4860.4
+    },
+    {
+     "entry": 248666,
+     "name": "Magma Totem",
+     "first_s": 1243.842,
+     "death_s": 1276.333,
+     "x": 4872.9,
+     "y": -4857.6
+    },
+    {
+     "entry": 248666,
+     "name": "Magma Totem",
+     "first_s": 1258.213,
+     "death_s": 1258.234,
+     "x": 4875.0,
+     "y": -4852.3
+    },
+    {
+     "entry": 248666,
+     "name": "Magma Totem",
+     "first_s": 1259.543,
+     "death_s": 1260.073,
+     "x": 4875.9,
+     "y": -4851.5
+    },
+    {
+     "entry": 244889,
+     "name": "Loa Speaker Nanea",
+     "first_s": 1301.256,
+     "death_s": 1407.877,
+     "x": 4982.8,
+     "y": -4850.1,
+     "spawn": 12190001,
+     "yd": 5.6
+    },
+    {
+     "entry": 272074,
+     "name": "Volatile Totem",
+     "first_s": 1317.733,
+     "death_s": 1319.136,
+     "x": 4979.6,
+     "y": -4862.3
+    },
+    {
+     "entry": 272074,
+     "name": "Volatile Totem",
+     "first_s": 1318.855,
+     "death_s": 1322.661,
+     "x": 4998.9,
+     "y": -4840.1
+    },
+    {
+     "entry": 272074,
+     "name": "Volatile Totem",
+     "first_s": 1320.196,
+     "death_s": 1322.174,
+     "x": 4975.8,
+     "y": -4835.4
+    },
+    {
+     "entry": 272074,
+     "name": "Volatile Totem",
+     "first_s": 1350.611,
+     "death_s": 1351.867,
+     "x": 4990.3,
+     "y": -4844.5
+    },
+    {
+     "entry": 272074,
+     "name": "Volatile Totem",
+     "first_s": 1351.905,
+     "death_s": 1355.201,
+     "x": 4999.2,
+     "y": -4823.3
+    },
+    {
+     "entry": 272074,
+     "name": "Volatile Totem",
+     "first_s": 1354.713,
+     "death_s": 1358.595,
+     "x": 4997.9,
+     "y": -4876.8
+    },
+    {
+     "entry": 272074,
+     "name": "Volatile Totem",
+     "first_s": 1379.845,
+     "death_s": 1381.418,
+     "x": 4981.8,
+     "y": -4841.9
+    },
+    {
+     "entry": 272074,
+     "name": "Volatile Totem",
+     "first_s": 1380.897,
+     "death_s": 1384.206,
+     "x": 4988.6,
+     "y": -4822.0
+    },
+    {
+     "entry": 272074,
+     "name": "Volatile Totem",
+     "first_s": 1383.527,
+     "death_s": 1383.558,
+     "x": 4959.3,
+     "y": -4840.6
+    },
+    {
+     "entry": 245145,
+     "name": "Bonded Beasttamer",
+     "first_s": 1402.862,
+     "death_s": 1621.745,
+     "x": 4814.6,
+     "y": -4873.7
+    },
+    {
+     "entry": 245139,
+     "name": "Stormbound Mystic",
+     "first_s": 1402.863,
+     "death_s": 1490.431,
+     "x": 4817.9,
+     "y": -4869.3,
+     "spawn": 11000460,
+     "yd": 0.0
+    },
+    {
+     "entry": 245190,
+     "name": "Loyal Saberfang",
+     "first_s": 1402.863,
+     "death_s": 1491.353,
+     "x": 4811.6,
+     "y": -4862.2
+    },
+    {
+     "entry": 245145,
+     "name": "Bonded Beasttamer",
+     "first_s": 1402.863,
+     "death_s": 1541.024,
+     "x": 4813.2,
+     "y": -4865.4
+    },
+    {
+     "entry": 245190,
+     "name": "Loyal Saberfang",
+     "first_s": 1402.863,
+     "death_s": 1490.569,
+     "x": 4813.9,
+     "y": -4877.0
+    },
+    {
+     "entry": 246404,
+     "name": "Nalorakk",
+     "first_s": 1423.974,
+     "death_s": null,
+     "x": 5014.7,
+     "y": -4836.1,
+     "spawn": 11000646,
+     "yd": 10.0
+    }
+   ]
+  }
+ ],
+ "unpaired_units": [
+  {
+   "entry": 241809,
+   "name": "Curious Yearling",
+   "first_s": 26.953,
+   "death_s": 51.553,
+   "x": 4314.7,
+   "y": -5113.6
+  },
+  {
+   "entry": 245567,
+   "name": "Starvation Effigy",
+   "first_s": 35.664,
+   "death_s": 48.435,
+   "x": 4295.2,
+   "y": -5030.7
+  },
+  {
+   "entry": 245567,
+   "name": "Starvation Effigy",
+   "first_s": 59.961,
+   "death_s": null,
+   "x": 4292.5,
+   "y": -5048.8
+  },
+  {
+   "entry": 245567,
+   "name": "Starvation Effigy",
+   "first_s": 129.134,
+   "death_s": 134.603,
+   "x": 4143.3,
+   "y": -5127.8
+  },
+  {
+   "entry": 245567,
+   "name": "Starvation Effigy",
+   "first_s": 156.245,
+   "death_s": 162.898,
+   "x": 4128.8,
+   "y": -5101.4
+  },
+  {
+   "entry": 245567,
+   "name": "Starvation Effigy",
+   "first_s": 179.589,
+   "death_s": 189.387,
+   "x": 4123.1,
+   "y": -5107.0
+  },
+  {
+   "entry": 241813,
+   "name": "Thornclaw Gatherer",
+   "first_s": 245.308,
+   "death_s": 347.917,
+   "x": 4274.8,
+   "y": -5178.2
+  },
+  {
+   "entry": 241813,
+   "name": "Thornclaw Gatherer",
+   "first_s": 246.124,
+   "death_s": 339.755,
+   "x": 4274.9,
+   "y": -5179.9
+  },
+  {
+   "entry": 246591,
+   "name": "Glacial Tomb",
+   "first_s": 682.159,
+   "death_s": null,
+   "x": 4496.0,
+   "y": -5533.2
+  },
+  {
+   "entry": 246591,
+   "name": "Glacial Tomb",
+   "first_s": 682.159,
+   "death_s": 686.178,
+   "x": 4493.6,
+   "y": -5540.2
+  },
+  {
+   "entry": 246591,
+   "name": "Glacial Tomb",
+   "first_s": 682.229,
+   "death_s": null,
+   "x": 4481.7,
+   "y": -5528.7
+  },
+  {
+   "entry": 246591,
+   "name": "Glacial Tomb",
+   "first_s": 682.321,
+   "death_s": null,
+   "x": 4496.9,
+   "y": -5543.6
+  },
+  {
+   "entry": 246591,
+   "name": "Glacial Tomb",
+   "first_s": 702.8,
+   "death_s": 709.6,
+   "x": 4499.3,
+   "y": -5534.3
+  },
+  {
+   "entry": 246591,
+   "name": "Glacial Tomb",
+   "first_s": 702.8,
+   "death_s": 709.158,
+   "x": 4498.9,
+   "y": -5534.0
+  },
+  {
+   "entry": 246591,
+   "name": "Glacial Tomb",
+   "first_s": 702.8,
+   "death_s": null,
+   "x": 4493.3,
+   "y": -5536.3
+  },
+  {
+   "entry": 246591,
+   "name": "Glacial Tomb",
+   "first_s": 702.8,
+   "death_s": null,
+   "x": 4490.3,
+   "y": -5533.1
+  },
+  {
+   "entry": 246591,
+   "name": "Glacial Tomb",
+   "first_s": 702.8,
+   "death_s": 706.617,
+   "x": 4493.9,
+   "y": -5530.7
+  },
+  {
+   "entry": 246591,
+   "name": "Glacial Tomb",
+   "first_s": 724.681,
+   "death_s": 731.447,
+   "x": 4498.2,
+   "y": -5543.6
+  },
+  {
+   "entry": 246591,
+   "name": "Glacial Tomb",
+   "first_s": 724.681,
+   "death_s": null,
+   "x": 4502.5,
+   "y": -5540.7
+  },
+  {
+   "entry": 246591,
+   "name": "Glacial Tomb",
+   "first_s": 724.681,
+   "death_s": 732.768,
+   "x": 4504.8,
+   "y": -5538.9
+  },
+  {
+   "entry": 246591,
+   "name": "Glacial Tomb",
+   "first_s": 724.681,
+   "death_s": 733.27,
+   "x": 4494.4,
+   "y": -5540.3
+  },
+  {
+   "entry": 246591,
+   "name": "Glacial Tomb",
+   "first_s": 724.682,
+   "death_s": null,
+   "x": 4498.5,
+   "y": -5539.5
+  },
+  {
+   "entry": 246591,
+   "name": "Glacial Tomb",
+   "first_s": 801.561,
+   "death_s": null,
+   "x": 4515.0,
+   "y": -5297.8
+  },
+  {
+   "entry": 246591,
+   "name": "Glacial Tomb",
+   "first_s": 801.561,
+   "death_s": 807.133,
+   "x": 4517.2,
+   "y": -5297.6
+  },
+  {
+   "entry": 246591,
+   "name": "Glacial Tomb",
+   "first_s": 801.561,
+   "death_s": 807.565,
+   "x": 4516.9,
+   "y": -5296.7
+  },
+  {
+   "entry": 246591,
+   "name": "Glacial Tomb",
+   "first_s": 802.128,
+   "death_s": 809.877,
+   "x": 4514.7,
+   "y": -5302.6
+  },
+  {
+   "entry": 246591,
+   "name": "Glacial Tomb",
+   "first_s": 819.371,
+   "death_s": 826.696,
+   "x": 4519.1,
+   "y": -5306.5
+  },
+  {
+   "entry": 246591,
+   "name": "Glacial Tomb",
+   "first_s": 819.371,
+   "death_s": 824.022,
+   "x": 4512.5,
+   "y": -5303.3
+  },
+  {
+   "entry": 246591,
+   "name": "Glacial Tomb",
+   "first_s": 819.371,
+   "death_s": 823.418,
+   "x": 4513.0,
+   "y": -5303.5
+  },
+  {
+   "entry": 246591,
+   "name": "Glacial Tomb",
+   "first_s": 819.371,
+   "death_s": 825.811,
+   "x": 4517.7,
+   "y": -5297.0
+  },
+  {
+   "entry": 246591,
+   "name": "Glacial Tomb",
+   "first_s": 842.812,
+   "death_s": 849.098,
+   "x": 4520.2,
+   "y": -5303.0
+  },
+  {
+   "entry": 246591,
+   "name": "Glacial Tomb",
+   "first_s": 842.812,
+   "death_s": null,
+   "x": 4516.8,
+   "y": -5304.4
+  },
+  {
+   "entry": 246591,
+   "name": "Glacial Tomb",
+   "first_s": 842.812,
+   "death_s": null,
+   "x": 4517.5,
+   "y": -5303.1
+  },
+  {
+   "entry": 246591,
+   "name": "Glacial Tomb",
+   "first_s": 842.812,
+   "death_s": 849.932,
+   "x": 4522.7,
+   "y": -5304.7
+  },
+  {
+   "entry": 246591,
+   "name": "Glacial Tomb",
+   "first_s": 842.812,
+   "death_s": 850.943,
+   "x": 4523.1,
+   "y": -5301.0
+  },
+  {
+   "entry": 246591,
+   "name": "Glacial Tomb",
+   "first_s": 862.702,
+   "death_s": 867.482,
+   "x": 4513.9,
+   "y": -5301.8
+  },
+  {
+   "entry": 246591,
+   "name": "Glacial Tomb",
+   "first_s": 862.702,
+   "death_s": 867.666,
+   "x": 4514.5,
+   "y": -5302.0
+  },
+  {
+   "entry": 246591,
+   "name": "Glacial Tomb",
+   "first_s": 862.702,
+   "death_s": null,
+   "x": 4519.2,
+   "y": -5301.4
+  },
+  {
+   "entry": 246591,
+   "name": "Glacial Tomb",
+   "first_s": 862.702,
+   "death_s": null,
+   "x": 4513.7,
+   "y": -5301.9
+  },
+  {
+   "entry": 246591,
+   "name": "Glacial Tomb",
+   "first_s": 883.376,
+   "death_s": 888.127,
+   "x": 4519.4,
+   "y": -5308.0
+  },
+  {
+   "entry": 246591,
+   "name": "Glacial Tomb",
+   "first_s": 883.376,
+   "death_s": null,
+   "x": 4518.4,
+   "y": -5307.0
+  },
+  {
+   "entry": 246591,
+   "name": "Glacial Tomb",
+   "first_s": 883.376,
+   "death_s": 889.75,
+   "x": 4523.4,
+   "y": -5307.4
+  },
+  {
+   "entry": 246591,
+   "name": "Glacial Tomb",
+   "first_s": 883.376,
+   "death_s": 889.928,
+   "x": 4523.8,
+   "y": -5307.9
+  },
+  {
+   "entry": 246591,
+   "name": "Glacial Tomb",
+   "first_s": 883.376,
+   "death_s": 889.128,
+   "x": 4521.6,
+   "y": -5304.1
+  },
+  {
+   "entry": 244759,
+   "name": "Fractured Shivercore",
+   "first_s": 948.92,
+   "death_s": 962.588,
+   "x": 4572.6,
+   "y": -5181.1
+  },
+  {
+   "entry": 244759,
+   "name": "Fractured Shivercore",
+   "first_s": 949.329,
+   "death_s": 978.993,
+   "x": 4570.6,
+   "y": -5196.0
+  },
+  {
+   "entry": 244759,
+   "name": "Fractured Shivercore",
+   "first_s": 1011.708,
+   "death_s": 1023.982,
+   "x": 4572.0,
+   "y": -5180.6
+  },
+  {
+   "entry": 244759,
+   "name": "Fractured Shivercore",
+   "first_s": 1011.74,
+   "death_s": 1028.938,
+   "x": 4574.8,
+   "y": -5195.3
+  },
+  {
+   "entry": 244759,
+   "name": "Fractured Shivercore",
+   "first_s": 1074.878,
+   "death_s": 1089.185,
+   "x": 4569.3,
+   "y": -5180.9
+  },
+  {
+   "entry": 244759,
+   "name": "Fractured Shivercore",
+   "first_s": 1074.878,
+   "death_s": 1095.148,
+   "x": 4563.9,
+   "y": -5194.8
+  },
+  {
+   "entry": 244759,
+   "name": "Fractured Shivercore",
+   "first_s": 1138.025,
+   "death_s": null,
+   "x": 4571.6,
+   "y": -5181.6
+  },
+  {
+   "entry": 244759,
+   "name": "Fractured Shivercore",
+   "first_s": 1138.383,
+   "death_s": null,
+   "x": 4574.2,
+   "y": -5196.3
+  },
+  {
+   "entry": 245146,
+   "name": "Grizzled Warbringer",
+   "first_s": 1175.169,
+   "death_s": null,
+   "x": 4670.7,
+   "y": -4888.4
+  },
+  {
+   "entry": 245190,
+   "name": "Loyal Saberfang",
+   "first_s": 1200.061,
+   "death_s": 1268.562,
+   "x": 4853.5,
+   "y": -4865.8
+  },
+  {
+   "entry": 245143,
+   "name": "Ruthless Totemcaller",
+   "first_s": 1200.061,
+   "death_s": 1286.927,
+   "x": 4854.6,
+   "y": -4870.7
+  },
+  {
+   "entry": 245143,
+   "name": "Ruthless Totemcaller",
+   "first_s": 1200.061,
+   "death_s": 1283.218,
+   "x": 4853.1,
+   "y": -4858.4
+  },
+  {
+   "entry": 245145,
+   "name": "Bonded Beasttamer",
+   "first_s": 1200.061,
+   "death_s": 1315.641,
+   "x": 4854.1,
+   "y": -4862.6
+  },
+  {
+   "entry": 248666,
+   "name": "Magma Totem",
+   "first_s": 1210.484,
+   "death_s": 1213.184,
+   "x": 4879.3,
+   "y": -4854.5
+  },
+  {
+   "entry": 248666,
+   "name": "Magma Totem",
+   "first_s": 1224.368,
+   "death_s": 1240.469,
+   "x": 4885.4,
+   "y": -4864.9
+  },
+  {
+   "entry": 248666,
+   "name": "Magma Totem",
+   "first_s": 1228.018,
+   "death_s": 1273.239,
+   "x": 4875.1,
+   "y": -4860.4
+  },
+  {
+   "entry": 248666,
+   "name": "Magma Totem",
+   "first_s": 1243.842,
+   "death_s": 1276.333,
+   "x": 4872.9,
+   "y": -4857.6
+  },
+  {
+   "entry": 248666,
+   "name": "Magma Totem",
+   "first_s": 1258.213,
+   "death_s": 1258.234,
+   "x": 4875.0,
+   "y": -4852.3
+  },
+  {
+   "entry": 248666,
+   "name": "Magma Totem",
+   "first_s": 1259.543,
+   "death_s": 1260.073,
+   "x": 4875.9,
+   "y": -4851.5
+  },
+  {
+   "entry": 272074,
+   "name": "Volatile Totem",
+   "first_s": 1317.733,
+   "death_s": 1319.136,
+   "x": 4979.6,
+   "y": -4862.3
+  },
+  {
+   "entry": 272074,
+   "name": "Volatile Totem",
+   "first_s": 1318.855,
+   "death_s": 1322.661,
+   "x": 4998.9,
+   "y": -4840.1
+  },
+  {
+   "entry": 272074,
+   "name": "Volatile Totem",
+   "first_s": 1320.196,
+   "death_s": 1322.174,
+   "x": 4975.8,
+   "y": -4835.4
+  },
+  {
+   "entry": 272074,
+   "name": "Volatile Totem",
+   "first_s": 1350.611,
+   "death_s": 1351.867,
+   "x": 4990.3,
+   "y": -4844.5
+  },
+  {
+   "entry": 272074,
+   "name": "Volatile Totem",
+   "first_s": 1351.905,
+   "death_s": 1355.201,
+   "x": 4999.2,
+   "y": -4823.3
+  },
+  {
+   "entry": 272074,
+   "name": "Volatile Totem",
+   "first_s": 1354.713,
+   "death_s": 1358.595,
+   "x": 4997.9,
+   "y": -4876.8
+  },
+  {
+   "entry": 272074,
+   "name": "Volatile Totem",
+   "first_s": 1379.845,
+   "death_s": 1381.418,
+   "x": 4981.8,
+   "y": -4841.9
+  },
+  {
+   "entry": 272074,
+   "name": "Volatile Totem",
+   "first_s": 1380.897,
+   "death_s": 1384.206,
+   "x": 4988.6,
+   "y": -4822.0
+  },
+  {
+   "entry": 272074,
+   "name": "Volatile Totem",
+   "first_s": 1383.527,
+   "death_s": 1383.558,
+   "x": 4959.3,
+   "y": -4840.6
+  },
+  {
+   "entry": 245145,
+   "name": "Bonded Beasttamer",
+   "first_s": 1402.862,
+   "death_s": 1621.745,
+   "x": 4814.6,
+   "y": -4873.7
+  },
+  {
+   "entry": 245190,
+   "name": "Loyal Saberfang",
+   "first_s": 1402.863,
+   "death_s": 1491.353,
+   "x": 4811.6,
+   "y": -4862.2
+  },
+  {
+   "entry": 245145,
+   "name": "Bonded Beasttamer",
+   "first_s": 1402.863,
+   "death_s": 1541.024,
+   "x": 4813.2,
+   "y": -4865.4
+  },
+  {
+   "entry": 245190,
+   "name": "Loyal Saberfang",
+   "first_s": 1402.863,
+   "death_s": 1490.569,
+   "x": 4813.9,
+   "y": -4877.0
+  }
+ ],
+ "unhit_spawns": [
+  {
+   "spawn": 11000430,
+   "entry": 211137,
+   "name": "Path Helper",
+   "x": 4438.4,
+   "y": -4921.2,
+   "grp": 0
+  },
+  {
+   "spawn": 11000431,
+   "entry": 246409,
+   "name": "Zul'jarra",
+   "x": 4480.2,
+   "y": -4908.6,
+   "grp": 0
+  },
+  {
+   "spawn": 11000432,
+   "entry": 213786,
+   "name": "Path Helper",
+   "x": 4476.8,
+   "y": -4912.7,
+   "grp": 0
+  },
+  {
+   "spawn": 11000433,
+   "entry": 211151,
+   "name": "Path Helper",
+   "x": 4437.6,
+   "y": -4914.2,
+   "grp": 0
+  },
+  {
+   "spawn": 11000434,
+   "entry": 211149,
+   "name": "Path Helper",
+   "x": 4475.7,
+   "y": -4907.3,
+   "grp": 0
+  },
+  {
+   "spawn": 11000435,
+   "entry": 211149,
+   "name": "Path Helper",
+   "x": 4433.3,
+   "y": -4923.5,
+   "grp": 0
+  },
+  {
+   "spawn": 11000436,
+   "entry": 254929,
+   "name": "Papa",
+   "x": 4467.2,
+   "y": -4894.5,
+   "grp": 0
+  },
+  {
+   "spawn": 11000437,
+   "entry": 211152,
+   "name": "Path Helper",
+   "x": 4440.2,
+   "y": -4917.2,
+   "grp": 0
+  },
+  {
+   "spawn": 11000438,
+   "entry": 211150,
+   "name": "Path Helper",
+   "x": 4433.2,
+   "y": -4915.4,
+   "grp": 0
+  },
+  {
+   "spawn": 11000439,
+   "entry": 255407,
+   "name": "Gulpling",
+   "x": 4449.5,
+   "y": -4925.3,
+   "grp": 0
+  },
+  {
+   "spawn": 11000440,
+   "entry": 254927,
+   "name": "Fetid Roach",
+   "x": 4474.1,
+   "y": -4897.8,
+   "grp": 0
+  },
+  {
+   "spawn": 11000441,
+   "entry": 211151,
+   "name": "Path Helper",
+   "x": 4478.5,
+   "y": -4917.9,
+   "grp": 0
+  },
+  {
+   "spawn": 11000442,
+   "entry": 255827,
+   "name": "Helper",
+   "x": 4449.1,
+   "y": -4912.3,
+   "grp": 0
+  },
+  {
+   "spawn": 11000443,
+   "entry": 211111,
+   "name": "Path Helper",
+   "x": 4434.6,
+   "y": -4918.7,
+   "grp": 0
+  },
+  {
+   "spawn": 11000444,
+   "entry": 211137,
+   "name": "Path Helper",
+   "x": 4484.7,
+   "y": -4908.6,
+   "grp": 0
+  },
+  {
+   "spawn": 11000445,
+   "entry": 255407,
+   "name": "Gulpling",
+   "x": 4481.9,
+   "y": -4936.0,
+   "grp": 0
+  },
+  {
+   "spawn": 11000446,
+   "entry": 255407,
+   "name": "Gulpling",
+   "x": 4464.9,
+   "y": -4938.7,
+   "grp": 0
+  },
+  {
+   "spawn": 11000447,
+   "entry": 210930,
+   "name": "Path Helper",
+   "x": 4477.4,
+   "y": -4914.2,
+   "grp": 0
+  },
+  {
+   "spawn": 11000448,
+   "entry": 248897,
+   "name": "Ethereal Pyre",
+   "x": 4480.9,
+   "y": -4911.9,
+   "grp": 0
+  },
+  {
+   "spawn": 11000449,
+   "entry": 254927,
+   "name": "Fetid Roach",
+   "x": 4446.1,
+   "y": -4916.7,
+   "grp": 0
+  },
+  {
+   "spawn": 11000450,
+   "entry": 255407,
+   "name": "Gulpling",
+   "x": 4474.5,
+   "y": -4918.2,
+   "grp": 0
+  },
+  {
+   "spawn": 11000451,
+   "entry": 254927,
+   "name": "Fetid Roach",
+   "x": 4468.2,
+   "y": -4927.4,
+   "grp": 0
+  },
+  {
+   "spawn": 11000452,
+   "entry": 245139,
+   "name": "Stormbound Mystic",
+   "x": 4618.7,
+   "y": -4888.3,
+   "grp": 0
+  },
+  {
+   "spawn": 11000453,
+   "entry": 245716,
+   "name": "Barrel of Apples",
+   "x": 4309.0,
+   "y": -5178.6,
+   "grp": 0
+  },
+  {
+   "spawn": 11000454,
+   "entry": 257419,
+   "name": "Warding Incense",
+   "x": 4330.2,
+   "y": -5025.9,
+   "grp": 0
+  },
+  {
+   "spawn": 11000455,
+   "entry": 210930,
+   "name": "Path Helper",
+   "x": 4333.8,
+   "y": -4955.5,
+   "grp": 0
+  },
+  {
+   "spawn": 11000456,
+   "entry": 255420,
+   "name": "Sprocket",
+   "x": 4490.0,
+   "y": -4891.1,
+   "grp": 0
+  },
+  {
+   "spawn": 11000457,
+   "entry": 248908,
+   "name": "Ethereal Pyre",
+   "x": 4339.3,
+   "y": -4942.7,
+   "grp": 0
+  },
+  {
+   "spawn": 11000458,
+   "entry": 245638,
+   "name": "Salmon Pool",
+   "x": 4219.1,
+   "y": -5087.8,
+   "grp": 0
+  },
+  {
+   "spawn": 11000459,
+   "entry": 210930,
+   "name": "Path Helper",
+   "x": 4304.5,
+   "y": -4987.8,
+   "grp": 0
+  },
+  {
+   "spawn": 11000461,
+   "entry": 244889,
+   "name": "Loa Speaker Nanea",
+   "x": 4316.5,
+   "y": -4958.4,
+   "grp": 0
+  },
+  {
+   "spawn": 11000462,
+   "entry": 211151,
+   "name": "Path Helper",
+   "x": 4302.1,
+   "y": -4979.3,
+   "grp": 0
+  },
+  {
+   "spawn": 11000463,
+   "entry": 261055,
+   "name": "Ethereal Pyre",
+   "x": 4526.5,
+   "y": -4905.7,
+   "grp": 0
+  },
+  {
+   "spawn": 11000464,
+   "entry": 210932,
+   "name": "Path Helper",
+   "x": 4550.5,
+   "y": -4902.9,
+   "grp": 0
+  },
+  {
+   "spawn": 11000465,
+   "entry": 211150,
+   "name": "Path Helper",
+   "x": 4487.5,
+   "y": -4915.5,
+   "grp": 0
+  },
+  {
+   "spawn": 11000466,
+   "entry": 254924,
+   "name": "Timid Treehopper",
+   "x": 4341.4,
+   "y": -5012.5,
+   "grp": 0
+  },
+  {
+   "spawn": 11000467,
+   "entry": 255407,
+   "name": "Gulpling",
+   "x": 4478.9,
+   "y": -4887.2,
+   "grp": 0
+  },
+  {
+   "spawn": 11000468,
+   "entry": 245143,
+   "name": "Ruthless Totemcaller",
+   "x": 4617.3,
+   "y": -4894.1,
+   "grp": 0
+  },
+  {
+   "spawn": 11000469,
+   "entry": 245716,
+   "name": "Barrel of Apples",
+   "x": 4115.5,
+   "y": -5127.0,
+   "grp": 0
+  },
+  {
+   "spawn": 11000471,
+   "entry": 254923,
+   "name": "Snake",
+   "x": 4328.0,
+   "y": -4994.7,
+   "grp": 0
+  },
+  {
+   "spawn": 11000472,
+   "entry": 252041,
+   "name": "Satiated Avatar of Starvation",
+   "x": 4305.5,
+   "y": -5008.5,
+   "grp": 0
+  },
+  {
+   "spawn": 11000474,
+   "entry": 211152,
+   "name": "Path Helper",
+   "x": 4301.2,
+   "y": -4974.0,
+   "grp": 0
+  },
+  {
+   "spawn": 11000475,
+   "entry": 211149,
+   "name": "Path Helper",
+   "x": 4296.4,
+   "y": -4987.4,
+   "grp": 0
+  },
+  {
+   "spawn": 11000476,
+   "entry": 254927,
+   "name": "Fetid Roach",
+   "x": 4549.1,
+   "y": -4901.7,
+   "grp": 0
+  },
+  {
+   "spawn": 11000477,
+   "entry": 211137,
+   "name": "Path Helper",
+   "x": 4290.3,
+   "y": -4986.3,
+   "grp": 0
+  },
+  {
+   "spawn": 11000478,
+   "entry": 244941,
+   "name": "Berry Bush",
+   "x": 4297.0,
+   "y": -4982.3,
+   "grp": 0
+  },
+  {
+   "spawn": 11000479,
+   "entry": 245716,
+   "name": "Barrel of Apples",
+   "x": 4348.3,
+   "y": -5170.2,
+   "grp": 0
+  },
+  {
+   "spawn": 11000480,
+   "entry": 245750,
+   "name": "Berry Bush",
+   "x": 4166.2,
+   "y": -4972.0,
+   "grp": 0
+  },
+  {
+   "spawn": 11000483,
+   "entry": 245146,
+   "name": "Grizzled Warbringer",
+   "x": 4777.2,
+   "y": -4874.2,
+   "grp": 0
+  },
+  {
+   "spawn": 11000484,
+   "entry": 210932,
+   "name": "Path Helper",
+   "x": 4626.6,
+   "y": -4894.3,
+   "grp": 0
+  },
+  {
+   "spawn": 11000487,
+   "entry": 211150,
+   "name": "Path Helper",
+   "x": 4300.6,
+   "y": -4984.2,
+   "grp": 0
+  },
+  {
+   "spawn": 11000488,
+   "entry": 254924,
+   "name": "Timid Treehopper",
+   "x": 4337.8,
+   "y": -4995.2,
+   "grp": 0
+  },
+  {
+   "spawn": 11000489,
+   "entry": 210932,
+   "name": "Path Helper",
+   "x": 4509.7,
+   "y": -4908.2,
+   "grp": 0
+  },
+  {
+   "spawn": 11000490,
+   "entry": 211152,
+   "name": "Path Helper",
+   "x": 4488.9,
+   "y": -4905.4,
+   "grp": 0
+  },
+  {
+   "spawn": 11000491,
+   "entry": 213786,
+   "name": "Path Helper",
+   "x": 4302.2,
+   "y": -4983.6,
+   "grp": 0
+  },
+  {
+   "spawn": 11000492,
+   "entry": 245716,
+   "name": "Barrel of Apples",
+   "x": 4124.0,
+   "y": -5115.1,
+   "grp": 0
+  },
+  {
+   "spawn": 11000493,
+   "entry": 245139,
+   "name": "Stormbound Mystic",
+   "x": 4619.6,
+   "y": -4899.1,
+   "grp": 0
+  },
+  {
+   "spawn": 11000494,
+   "entry": 246409,
+   "name": "Zul'jarra",
+   "x": 4957.3,
+   "y": -4844.6,
+   "grp": 0
+  },
+  {
+   "spawn": 11000495,
+   "entry": 254927,
+   "name": "Fetid Roach",
+   "x": 4649.2,
+   "y": -4904.7,
+   "grp": 0
+  },
+  {
+   "spawn": 11000496,
+   "entry": 254927,
+   "name": "Fetid Roach",
+   "x": 4640.9,
+   "y": -4863.9,
+   "grp": 0
+  },
+  {
+   "spawn": 11000497,
+   "entry": 254923,
+   "name": "Snake",
+   "x": 4276.7,
+   "y": -4987.5,
+   "grp": 0
+  },
+  {
+   "spawn": 11000498,
+   "entry": 245698,
+   "name": "Salmon Pool",
+   "x": 4248.1,
+   "y": -5169.5,
+   "grp": 0
+  },
+  {
+   "spawn": 11000499,
+   "entry": 254923,
+   "name": "Snake",
+   "x": 4202.3,
+   "y": -5024.5,
+   "grp": 0
+  },
+  {
+   "spawn": 11000501,
+   "entry": 241809,
+   "name": "Curious Yearling",
+   "x": 4159.7,
+   "y": -4998.9,
+   "grp": 0
+  },
+  {
+   "spawn": 11000502,
+   "entry": 241809,
+   "name": "Curious Yearling",
+   "x": 4194.8,
+   "y": -4981.8,
+   "grp": 0
+  },
+  {
+   "spawn": 11000503,
+   "entry": 245855,
+   "name": "Spirit of Hunger",
+   "x": 4238.6,
+   "y": -4991.6,
+   "grp": 0
+  },
+  {
+   "spawn": 11000507,
+   "entry": 254924,
+   "name": "Timid Treehopper",
+   "x": 4193.4,
+   "y": -4986.8,
+   "grp": 0
+  },
+  {
+   "spawn": 11000509,
+   "entry": 254923,
+   "name": "Snake",
+   "x": 4169.1,
+   "y": -5021.8,
+   "grp": 0
+  },
+  {
+   "spawn": 11000511,
+   "entry": 241816,
+   "name": "Keen-Eyed Striker",
+   "x": 4259.2,
+   "y": -4967.4,
+   "grp": 0
+  },
+  {
+   "spawn": 11000512,
+   "entry": 254924,
+   "name": "Timid Treehopper",
+   "x": 4163.8,
+   "y": -4968.3,
+   "grp": 0
+  },
+  {
+   "spawn": 11000515,
+   "entry": 241809,
+   "name": "Curious Yearling",
+   "x": 4196.5,
+   "y": -4986.3,
+   "grp": 0
+  },
+  {
+   "spawn": 11000516,
+   "entry": 254923,
+   "name": "Snake",
+   "x": 4238.3,
+   "y": -5065.3,
+   "grp": 0
+  },
+  {
+   "spawn": 11000517,
+   "entry": 241809,
+   "name": "Curious Yearling",
+   "x": 4153.7,
+   "y": -5000.5,
+   "grp": 0
+  },
+  {
+   "spawn": 11000518,
+   "entry": 245855,
+   "name": "Spirit of Hunger",
+   "x": 4253.9,
+   "y": -5072.6,
+   "grp": 0
+  },
+  {
+   "spawn": 11000519,
+   "entry": 241808,
+   "name": "Territorial Matriarch",
+   "x": 4166.2,
+   "y": -4997.2,
+   "grp": 0
+  },
+  {
+   "spawn": 11000521,
+   "entry": 210930,
+   "name": "Path Helper",
+   "x": 4310.7,
+   "y": -5035.9,
+   "grp": 0
+  },
+  {
+   "spawn": 11000523,
+   "entry": 241816,
+   "name": "Keen-Eyed Striker",
+   "x": 4259.7,
+   "y": -4963.9,
+   "grp": 0
+  },
+  {
+   "spawn": 11000524,
+   "entry": 210930,
+   "name": "Path Helper",
+   "x": 4298.7,
+   "y": -5129.2,
+   "grp": 0
+  },
+  {
+   "spawn": 11000526,
+   "entry": 241808,
+   "name": "Territorial Matriarch",
+   "x": 4209.5,
+   "y": -4981.6,
+   "grp": 0
+  },
+  {
+   "spawn": 11000531,
+   "entry": 254924,
+   "name": "Timid Treehopper",
+   "x": 4160.3,
+   "y": -5003.5,
+   "grp": 0
+  },
+  {
+   "spawn": 11000532,
+   "entry": 241808,
+   "name": "Territorial Matriarch",
+   "x": 4162.1,
+   "y": -5003.6,
+   "grp": 0
+  },
+  {
+   "spawn": 11000534,
+   "entry": 254924,
+   "name": "Timid Treehopper",
+   "x": 4323.9,
+   "y": -5132.4,
+   "grp": 0
+  },
+  {
+   "spawn": 11000536,
+   "entry": 254923,
+   "name": "Snake",
+   "x": 4224.6,
+   "y": -4997.0,
+   "grp": 0
+  },
+  {
+   "spawn": 11000537,
+   "entry": 241809,
+   "name": "Curious Yearling",
+   "x": 4162.0,
+   "y": -4992.3,
+   "grp": 0
+  },
+  {
+   "spawn": 11000538,
+   "entry": 254924,
+   "name": "Timid Treehopper",
+   "x": 4258.3,
+   "y": -4968.8,
+   "grp": 0
+  },
+  {
+   "spawn": 11000539,
+   "entry": 241814,
+   "name": "Earthwhisper Tender",
+   "x": 4298.3,
+   "y": -5039.4,
+   "grp": 0
+  },
+  {
+   "spawn": 11000540,
+   "entry": 241816,
+   "name": "Keen-Eyed Striker",
+   "x": 4211.8,
+   "y": -5028.7,
+   "grp": 0
+  },
+  {
+   "spawn": 11000541,
+   "entry": 245855,
+   "name": "Spirit of Hunger",
+   "x": 4178.7,
+   "y": -5021.0,
+   "grp": 0
+  },
+  {
+   "spawn": 11000544,
+   "entry": 254923,
+   "name": "Snake",
+   "x": 4300.0,
+   "y": -5079.2,
+   "grp": 0
+  },
+  {
+   "spawn": 11000546,
+   "entry": 247012,
+   "name": "Waystone",
+   "x": 4339.9,
+   "y": -4931.4,
+   "grp": 0
+  },
+  {
+   "spawn": 11000547,
+   "entry": 241809,
+   "name": "Curious Yearling",
+   "x": 4167.9,
+   "y": -5039.3,
+   "grp": 0
+  },
+  {
+   "spawn": 11000548,
+   "entry": 252041,
+   "name": "Satiated Avatar of Starvation",
+   "x": 4328.0,
+   "y": -5143.8,
+   "grp": 0
+  },
+  {
+   "spawn": 11000549,
+   "entry": 241816,
+   "name": "Keen-Eyed Striker",
+   "x": 4164.0,
+   "y": -5037.6,
+   "grp": 0
+  },
+  {
+   "spawn": 11000550,
+   "entry": 241809,
+   "name": "Curious Yearling",
+   "x": 4165.0,
+   "y": -5041.7,
+   "grp": 0
+  },
+  {
+   "spawn": 11000552,
+   "entry": 254924,
+   "name": "Timid Treehopper",
+   "x": 4282.8,
+   "y": -5157.3,
+   "grp": 0
+  },
+  {
+   "spawn": 11000553,
+   "entry": 241813,
+   "name": "Thornclaw Gatherer",
+   "x": 4344.4,
+   "y": -5165.8,
+   "grp": 0
+  },
+  {
+   "spawn": 11000554,
+   "entry": 241808,
+   "name": "Territorial Matriarch",
+   "x": 4160.2,
+   "y": -5041.2,
+   "grp": 0
+  },
+  {
+   "spawn": 11000555,
+   "entry": 254923,
+   "name": "Snake",
+   "x": 4180.1,
+   "y": -5085.9,
+   "grp": 0
+  },
+  {
+   "spawn": 11000556,
+   "entry": 211152,
+   "name": "Path Helper",
+   "x": 4350.9,
+   "y": -5164.1,
+   "grp": 0
+  },
+  {
+   "spawn": 11000558,
+   "entry": 241813,
+   "name": "Thornclaw Gatherer",
+   "x": 4350.9,
+   "y": -5163.1,
+   "grp": 0
+  },
+  {
+   "spawn": 11000559,
+   "entry": 254924,
+   "name": "Timid Treehopper",
+   "x": 4191.9,
+   "y": -5100.2,
+   "grp": 0
+  },
+  {
+   "spawn": 11000560,
+   "entry": 210930,
+   "name": "Path Helper",
+   "x": 4339.8,
+   "y": -5163.8,
+   "grp": 0
+  },
+  {
+   "spawn": 11000561,
+   "entry": 252041,
+   "name": "Satiated Avatar of Starvation",
+   "x": 4186.8,
+   "y": -5101.8,
+   "grp": 0
+  },
+  {
+   "spawn": 11000563,
+   "entry": 213786,
+   "name": "Path Helper",
+   "x": 4345.8,
+   "y": -5167.7,
+   "grp": 0
+  },
+  {
+   "spawn": 11000565,
+   "entry": 245855,
+   "name": "Spirit of Hunger",
+   "x": 4167.0,
+   "y": -5071.4,
+   "grp": 0
+  },
+  {
+   "spawn": 11000566,
+   "entry": 241814,
+   "name": "Earthwhisper Tender",
+   "x": 4350.3,
+   "y": -5170.3,
+   "grp": 0
+  },
+  {
+   "spawn": 11000568,
+   "entry": 254923,
+   "name": "Snake",
+   "x": 4325.5,
+   "y": -5173.4,
+   "grp": 0
+  },
+  {
+   "spawn": 11000569,
+   "entry": 211150,
+   "name": "Path Helper",
+   "x": 4344.0,
+   "y": -5167.4,
+   "grp": 0
+  },
+  {
+   "spawn": 11000570,
+   "entry": 211151,
+   "name": "Path Helper",
+   "x": 4345.0,
+   "y": -5172.5,
+   "grp": 0
+  },
+  {
+   "spawn": 11000571,
+   "entry": 211137,
+   "name": "Path Helper",
+   "x": 4353.6,
+   "y": -5167.9,
+   "grp": 0
+  },
+  {
+   "spawn": 11000572,
+   "entry": 210930,
+   "name": "Path Helper",
+   "x": 4301.3,
+   "y": -5171.8,
+   "grp": 0
+  },
+  {
+   "spawn": 11000573,
+   "entry": 254923,
+   "name": "Snake",
+   "x": 4237.9,
+   "y": -5151.1,
+   "grp": 0
+  },
+  {
+   "spawn": 11000574,
+   "entry": 211150,
+   "name": "Path Helper",
+   "x": 4308.5,
+   "y": -5174.1,
+   "grp": 0
+  },
+  {
+   "spawn": 11000575,
+   "entry": 211151,
+   "name": "Path Helper",
+   "x": 4303.6,
+   "y": -5175.1,
+   "grp": 0
+  },
+  {
+   "spawn": 11000576,
+   "entry": 211152,
+   "name": "Path Helper",
+   "x": 4313.9,
+   "y": -5174.1,
+   "grp": 0
+  },
+  {
+   "spawn": 11000577,
+   "entry": 211149,
+   "name": "Path Helper",
+   "x": 4348.7,
+   "y": -5174.2,
+   "grp": 0
+  },
+  {
+   "spawn": 11000578,
+   "entry": 213786,
+   "name": "Path Helper",
+   "x": 4307.7,
+   "y": -5172.6,
+   "grp": 0
+  },
+  {
+   "spawn": 11000579,
+   "entry": 241816,
+   "name": "Keen-Eyed Striker",
+   "x": 4216.6,
+   "y": -5141.2,
+   "grp": 0
+  },
+  {
+   "spawn": 11000580,
+   "entry": 241816,
+   "name": "Keen-Eyed Striker",
+   "x": 4214.2,
+   "y": -5145.7,
+   "grp": 0
+  },
+  {
+   "spawn": 11000581,
+   "entry": 260195,
+   "name": "Magical Mountain Seagull",
+   "x": 4308.9,
+   "y": -5177.6,
+   "grp": 0
+  },
+  {
+   "spawn": 11000582,
+   "entry": 213786,
+   "name": "Path Helper",
+   "x": 4248.8,
+   "y": -5170.1,
+   "grp": 0
+  },
+  {
+   "spawn": 11000583,
+   "entry": 211151,
+   "name": "Path Helper",
+   "x": 4243.6,
+   "y": -5166.4,
+   "grp": 0
+  },
+  {
+   "spawn": 11000584,
+   "entry": 211150,
+   "name": "Path Helper",
+   "x": 4253.4,
+   "y": -5169.8,
+   "grp": 0
+  },
+  {
+   "spawn": 11000585,
+   "entry": 241816,
+   "name": "Keen-Eyed Striker",
+   "x": 4218.8,
+   "y": -5145.4,
+   "grp": 0
+  },
+  {
+   "spawn": 11000586,
+   "entry": 254923,
+   "name": "Snake",
+   "x": 4161.5,
+   "y": -5088.2,
+   "grp": 0
+  },
+  {
+   "spawn": 11000587,
+   "entry": 241808,
+   "name": "Territorial Matriarch",
+   "x": 4216.1,
+   "y": -5144.7,
+   "grp": 0
+  },
+  {
+   "spawn": 11000588,
+   "entry": 210930,
+   "name": "Path Helper",
+   "x": 4212.4,
+   "y": -5150.6,
+   "grp": 0
+  },
+  {
+   "spawn": 11000589,
+   "entry": 211149,
+   "name": "Path Helper",
+   "x": 4304.7,
+   "y": -5179.0,
+   "grp": 0
+  },
+  {
+   "spawn": 11000590,
+   "entry": 211149,
+   "name": "Path Helper",
+   "x": 4251.0,
+   "y": -5164.6,
+   "grp": 0
+  },
+  {
+   "spawn": 11000593,
+   "entry": 245855,
+   "name": "Spirit of Hunger",
+   "x": 4248.9,
+   "y": -5165.7,
+   "grp": 0
+  },
+  {
+   "spawn": 11000595,
+   "entry": 211137,
+   "name": "Path Helper",
+   "x": 4312.8,
+   "y": -5178.6,
+   "grp": 0
+  },
+  {
+   "spawn": 11000596,
+   "entry": 245752,
+   "name": "Keen-Eyed Striker",
+   "x": 4288.7,
+   "y": -4958.5,
+   "grp": 0
+  },
+  {
+   "spawn": 11000597,
+   "entry": 211137,
+   "name": "Path Helper",
+   "x": 4250.2,
+   "y": -5174.0,
+   "grp": 0
+  },
+  {
+   "spawn": 11000598,
+   "entry": 211152,
+   "name": "Path Helper",
+   "x": 4245.2,
+   "y": -5173.9,
+   "grp": 0
+  },
+  {
+   "spawn": 11000599,
+   "entry": 254923,
+   "name": "Snake",
+   "x": 4186.9,
+   "y": -5136.8,
+   "grp": 0
+  },
+  {
+   "spawn": 11000600,
+   "entry": 241814,
+   "name": "Earthwhisper Tender",
+   "x": 4138.3,
+   "y": -5069.8,
+   "grp": 0
+  },
+  {
+   "spawn": 11000601,
+   "entry": 241814,
+   "name": "Earthwhisper Tender",
+   "x": 4143.5,
+   "y": -5071.8,
+   "grp": 0
+  },
+  {
+   "spawn": 11000602,
+   "entry": 210930,
+   "name": "Path Helper",
+   "x": 4244.4,
+   "y": -5171.0,
+   "grp": 0
+  },
+  {
+   "spawn": 11000604,
+   "entry": 254924,
+   "name": "Timid Treehopper",
+   "x": 4219.0,
+   "y": -5170.6,
+   "grp": 0
+  },
+  {
+   "spawn": 11000605,
+   "entry": 254924,
+   "name": "Timid Treehopper",
+   "x": 4122.9,
+   "y": -5091.7,
+   "grp": 0
+  },
+  {
+   "spawn": 11000606,
+   "entry": 254923,
+   "name": "Snake",
+   "x": 4141.3,
+   "y": -5103.4,
+   "grp": 0
+  },
+  {
+   "spawn": 11000607,
+   "entry": 254923,
+   "name": "Snake",
+   "x": 4181.2,
+   "y": -5158.3,
+   "grp": 0
+  },
+  {
+   "spawn": 11000609,
+   "entry": 211149,
+   "name": "Path Helper",
+   "x": 4126.5,
+   "y": -5116.8,
+   "grp": 0
+  },
+  {
+   "spawn": 11000610,
+   "entry": 245825,
+   "name": "LT Offering Stalker",
+   "x": 4269.0,
+   "y": -5209.7,
+   "grp": 0
+  },
+  {
+   "spawn": 11000612,
+   "entry": 257419,
+   "name": "Warding Incense",
+   "x": 4188.2,
+   "y": -5175.6,
+   "grp": 0
+  },
+  {
+   "spawn": 11000614,
+   "entry": 211137,
+   "name": "Path Helper",
+   "x": 4123.8,
+   "y": -5111.1,
+   "grp": 0
+  },
+  {
+   "spawn": 11000615,
+   "entry": 213786,
+   "name": "Path Helper",
+   "x": 4127.5,
+   "y": -5115.3,
+   "grp": 0
+  },
+  {
+   "spawn": 11000616,
+   "entry": 254924,
+   "name": "Timid Treehopper",
+   "x": 4141.6,
+   "y": -5139.3,
+   "grp": 0
+  },
+  {
+   "spawn": 11000617,
+   "entry": 211150,
+   "name": "Path Helper",
+   "x": 4126.2,
+   "y": -5113.5,
+   "grp": 0
+  },
+  {
+   "spawn": 11000621,
+   "entry": 210930,
+   "name": "Path Helper",
+   "x": 4125.8,
+   "y": -5125.0,
+   "grp": 0
+  },
+  {
+   "spawn": 11000623,
+   "entry": 211151,
+   "name": "Path Helper",
+   "x": 4122.4,
+   "y": -5118.4,
+   "grp": 0
+  },
+  {
+   "spawn": 11000624,
+   "entry": 211152,
+   "name": "Path Helper",
+   "x": 4119.6,
+   "y": -5115.9,
+   "grp": 0
+  },
+  {
+   "spawn": 11000626,
+   "entry": 244041,
+   "name": "Meat Pile",
+   "x": 4267.3,
+   "y": -5214.1,
+   "grp": 0
+  },
+  {
+   "spawn": 11000627,
+   "entry": 211151,
+   "name": "Path Helper",
+   "x": 4116.3,
+   "y": -5125.5,
+   "grp": 0
+  },
+  {
+   "spawn": 11000628,
+   "entry": 213786,
+   "name": "Path Helper",
+   "x": 4117.6,
+   "y": -5128.9,
+   "grp": 0
+  },
+  {
+   "spawn": 11000629,
+   "entry": 211150,
+   "name": "Path Helper",
+   "x": 4116.1,
+   "y": -5129.8,
+   "grp": 0
+  },
+  {
+   "spawn": 11000630,
+   "entry": 211149,
+   "name": "Path Helper",
+   "x": 4117.1,
+   "y": -5127.6,
+   "grp": 0
+  },
+  {
+   "spawn": 11000631,
+   "entry": 211152,
+   "name": "Path Helper",
+   "x": 4114.5,
+   "y": -5124.2,
+   "grp": 0
+  },
+  {
+   "spawn": 11000632,
+   "entry": 211137,
+   "name": "Path Helper",
+   "x": 4113.5,
+   "y": -5129.8,
+   "grp": 0
+  },
+  {
+   "spawn": 11000633,
+   "entry": 241805,
+   "name": "Avatar of Starvation",
+   "x": 4259.1,
+   "y": -5245.3,
+   "grp": 0
+  },
+  {
+   "spawn": 11000634,
+   "entry": 241805,
+   "name": "Avatar of Starvation",
+   "x": 4232.7,
+   "y": -5238.9,
+   "grp": 0
+  },
+  {
+   "spawn": 11000635,
+   "entry": 241805,
+   "name": "Avatar of Starvation",
+   "x": 4254.2,
+   "y": -5239.9,
+   "grp": 0
+  },
+  {
+   "spawn": 11000636,
+   "entry": 241805,
+   "name": "Avatar of Starvation",
+   "x": 4247.4,
+   "y": -5236.9,
+   "grp": 0
+  },
+  {
+   "spawn": 11000637,
+   "entry": 241805,
+   "name": "Avatar of Starvation",
+   "x": 4239.6,
+   "y": -5236.5,
+   "grp": 0
+  },
+  {
+   "spawn": 11000638,
+   "entry": 244061,
+   "name": "Mushroom Pile",
+   "x": 4212.3,
+   "y": -5235.7,
+   "grp": 0
+  },
+  {
+   "spawn": 11000639,
+   "entry": 241805,
+   "name": "Avatar of Starvation",
+   "x": 4228.2,
+   "y": -5244.4,
+   "grp": 0
+  },
+  {
+   "spawn": 11000641,
+   "entry": 244036,
+   "name": "Bone Pile",
+   "x": 4266.4,
+   "y": -5266.6,
+   "grp": 0
+  },
+  {
+   "spawn": 11000642,
+   "entry": 245143,
+   "name": "Ruthless Totemcaller",
+   "x": 4701.2,
+   "y": -4922.6,
+   "grp": 0
+  },
+  {
+   "spawn": 11000643,
+   "entry": 245190,
+   "name": "Loyal Saberfang",
+   "x": 4695.0,
+   "y": -4886.8,
+   "grp": 0
+  },
+  {
+   "spawn": 11000644,
+   "entry": 245143,
+   "name": "Ruthless Totemcaller",
+   "x": 4689.8,
+   "y": -4849.3,
+   "grp": 0
+  },
+  {
+   "spawn": 11000645,
+   "entry": 245145,
+   "name": "Bonded Beasttamer",
+   "x": 4695.4,
+   "y": -4884.0,
+   "grp": 0
+  },
+  {
+   "spawn": 12190002,
+   "entry": 244889,
+   "name": "Loa Speaker Nanea",
+   "x": 4587.0,
+   "y": -5185.5,
+   "grp": 12190
+  },
+  {
+   "spawn": 12190003,
+   "entry": 247012,
+   "name": "Waystone",
+   "x": 4256.0,
+   "y": -5290.0,
+   "grp": 0
+  },
+  {
+   "spawn": 12190004,
+   "entry": 247012,
+   "name": "Waystone",
+   "x": 4486.0,
+   "y": -4905.5,
+   "grp": 12192
+  },
+  {
+   "spawn": 12190010,
+   "entry": 245821,
+   "name": "Food Offering",
+   "x": 4260.7,
+   "y": -5219.5,
+   "grp": 12193
+  },
+  {
+   "spawn": 12190011,
+   "entry": 245821,
+   "name": "Food Offering",
+   "x": 4259.5,
+   "y": -5212.9,
+   "grp": 12193
+  },
+  {
+   "spawn": 12190012,
+   "entry": 245821,
+   "name": "Food Offering",
+   "x": 4253.6,
+   "y": -5217.5,
+   "grp": 12193
+  },
+  {
+   "spawn": 12190013,
+   "entry": 245821,
+   "name": "Food Offering",
+   "x": 4247.2,
+   "y": -5221.2,
+   "grp": 12193
+  },
+  {
+   "spawn": 12190014,
+   "entry": 245821,
+   "name": "Food Offering",
+   "x": 4244.5,
+   "y": -5215.7,
+   "grp": 12193
+  },
+  {
+   "spawn": 12190015,
+   "entry": 245821,
+   "name": "Food Offering",
+   "x": 4239.6,
+   "y": -5218.8,
+   "grp": 12193
+  },
+  {
+   "spawn": 12195000,
+   "entry": 241814,
+   "name": "Earthwhisper Tender",
+   "x": 4206.5,
+   "y": -5476.7,
+   "grp": 0
+  },
+  {
+   "spawn": 12195001,
+   "entry": 241814,
+   "name": "Earthwhisper Tender",
+   "x": 4207.2,
+   "y": -5484.0,
+   "grp": 0
+  },
+  {
+   "spawn": 12195002,
+   "entry": 241813,
+   "name": "Thornclaw Gatherer",
+   "x": 4228.5,
+   "y": -5489.0,
+   "grp": 0
+  },
+  {
+   "spawn": 12195005,
+   "entry": 241809,
+   "name": "Curious Yearling",
+   "x": 4208.1,
+   "y": -5470.4,
+   "grp": 0
+  },
+  {
+   "spawn": 12195006,
+   "entry": 241809,
+   "name": "Curious Yearling",
+   "x": 4227.6,
+   "y": -5472.6,
+   "grp": 0
+  },
+  {
+   "spawn": 12195008,
+   "entry": 241808,
+   "name": "Territorial Matriarch",
+   "x": 4246.6,
+   "y": -5481.2,
+   "grp": 0
+  },
+  {
+   "spawn": 12195010,
+   "entry": 241809,
+   "name": "Curious Yearling",
+   "x": 4234.9,
+   "y": -5488.9,
+   "grp": 0
+  },
+  {
+   "spawn": 12195011,
+   "entry": 241809,
+   "name": "Curious Yearling",
+   "x": 4236.8,
+   "y": -5513.9,
+   "grp": 0
+  },
+  {
+   "spawn": 12195018,
+   "entry": 241816,
+   "name": "Keen-Eyed Striker",
+   "x": 4232.1,
+   "y": -5636.9,
+   "grp": 0
+  },
+  {
+   "spawn": 12195022,
+   "entry": 241808,
+   "name": "Territorial Matriarch",
+   "x": 4254.4,
+   "y": -5632.6,
+   "grp": 0
+  },
+  {
+   "spawn": 12195023,
+   "entry": 241809,
+   "name": "Curious Yearling",
+   "x": 4253.1,
+   "y": -5629.0,
+   "grp": 0
+  },
+  {
+   "spawn": 12195024,
+   "entry": 241809,
+   "name": "Curious Yearling",
+   "x": 4247.1,
+   "y": -5629.0,
+   "grp": 0
+  },
+  {
+   "spawn": 12195025,
+   "entry": 241911,
+   "name": "Terra Rumbler",
+   "x": 4261.0,
+   "y": -5675.4,
+   "grp": 0
+  },
+  {
+   "spawn": 12195026,
+   "entry": 241911,
+   "name": "Terra Rumbler",
+   "x": 4260.5,
+   "y": -5667.9,
+   "grp": 0
+  },
+  {
+   "spawn": 12195029,
+   "entry": 241816,
+   "name": "Keen-Eyed Striker",
+   "x": 4279.4,
+   "y": -5681.3,
+   "grp": 0
+  },
+  {
+   "spawn": 12195030,
+   "entry": 241816,
+   "name": "Keen-Eyed Striker",
+   "x": 4273.3,
+   "y": -5684.8,
+   "grp": 0
+  },
+  {
+   "spawn": 12195031,
+   "entry": 241808,
+   "name": "Territorial Matriarch",
+   "x": 4292.5,
+   "y": -5618.6,
+   "grp": 0
+  },
+  {
+   "spawn": 12195032,
+   "entry": 241874,
+   "name": "Frostfang",
+   "x": 4280.8,
+   "y": -5607.6,
+   "grp": 0
+  },
+  {
+   "spawn": 12195033,
+   "entry": 241874,
+   "name": "Frostfang",
+   "x": 4283.8,
+   "y": -5611.0,
+   "grp": 0
+  },
+  {
+   "spawn": 12195035,
+   "entry": 241809,
+   "name": "Curious Yearling",
+   "x": 4299.0,
+   "y": -5633.0,
+   "grp": 0
+  },
+  {
+   "spawn": 12195036,
+   "entry": 241808,
+   "name": "Territorial Matriarch",
+   "x": 4296.6,
+   "y": -5667.4,
+   "grp": 0
+  },
+  {
+   "spawn": 12195037,
+   "entry": 241809,
+   "name": "Curious Yearling",
+   "x": 4296.0,
+   "y": -5672.8,
+   "grp": 0
+  },
+  {
+   "spawn": 12195038,
+   "entry": 241809,
+   "name": "Curious Yearling",
+   "x": 4300.6,
+   "y": -5670.6,
+   "grp": 0
+  },
+  {
+   "spawn": 12195039,
+   "entry": 241911,
+   "name": "Terra Rumbler",
+   "x": 4309.5,
+   "y": -5619.1,
+   "grp": 0
+  },
+  {
+   "spawn": 12195040,
+   "entry": 241816,
+   "name": "Keen-Eyed Striker",
+   "x": 4314.9,
+   "y": -5618.0,
+   "grp": 0
+  },
+  {
+   "spawn": 12195043,
+   "entry": 241809,
+   "name": "Curious Yearling",
+   "x": 4339.6,
+   "y": -5604.0,
+   "grp": 0
+  },
+  {
+   "spawn": 12195044,
+   "entry": 241808,
+   "name": "Territorial Matriarch",
+   "x": 4342.1,
+   "y": -5671.5,
+   "grp": 0
+  },
+  {
+   "spawn": 12195045,
+   "entry": 241809,
+   "name": "Curious Yearling",
+   "x": 4345.2,
+   "y": -5677.1,
+   "grp": 0
+  },
+  {
+   "spawn": 12195046,
+   "entry": 241809,
+   "name": "Curious Yearling",
+   "x": 4349.4,
+   "y": -5673.4,
+   "grp": 0
+  },
+  {
+   "spawn": 12195053,
+   "entry": 241911,
+   "name": "Terra Rumbler",
+   "x": 4422.1,
+   "y": -5577.6,
+   "grp": 0
+  },
+  {
+   "spawn": 12195054,
+   "entry": 241911,
+   "name": "Terra Rumbler",
+   "x": 4443.6,
+   "y": -5566.0,
+   "grp": 0
+  },
+  {
+   "spawn": 12195055,
+   "entry": 241911,
+   "name": "Terra Rumbler",
+   "x": 4431.6,
+   "y": -5573.9,
+   "grp": 0
+  },
+  {
+   "spawn": 12195062,
+   "entry": 241874,
+   "name": "Frostfang",
+   "x": 4453.3,
+   "y": -5456.9,
+   "grp": 0
+  },
+  {
+   "spawn": 12195063,
+   "entry": 241874,
+   "name": "Frostfang",
+   "x": 4460.1,
+   "y": -5458.0,
+   "grp": 0
+  },
+  {
+   "spawn": 12195064,
+   "entry": 241874,
+   "name": "Frostfang",
+   "x": 4441.2,
+   "y": -5470.5,
+   "grp": 0
+  },
+  {
+   "spawn": 12195066,
+   "entry": 241911,
+   "name": "Terra Rumbler",
+   "x": 4490.1,
+   "y": -5474.3,
+   "grp": 0
+  },
+  {
+   "spawn": 12195067,
+   "entry": 241876,
+   "name": "Glacial Revenant",
+   "x": 4468.3,
+   "y": -5489.5,
+   "grp": 0
+  },
+  {
+   "spawn": 12195068,
+   "entry": 241876,
+   "name": "Glacial Revenant",
+   "x": 4502.0,
+   "y": -5487.3,
+   "grp": 0
+  },
+  {
+   "spawn": 12195069,
+   "entry": 241876,
+   "name": "Glacial Revenant",
+   "x": 4461.1,
+   "y": -5456.3,
+   "grp": 0
+  },
+  {
+   "spawn": 12195070,
+   "entry": 241876,
+   "name": "Glacial Revenant",
+   "x": 4475.8,
+   "y": -5414.1,
+   "grp": 0
+  },
+  {
+   "spawn": 12195073,
+   "entry": 241911,
+   "name": "Terra Rumbler",
+   "x": 4514.2,
+   "y": -5441.7,
+   "grp": 0
+  },
+  {
+   "spawn": 12195074,
+   "entry": 241911,
+   "name": "Terra Rumbler",
+   "x": 4509.0,
+   "y": -5389.4,
+   "grp": 0
+  },
+  {
+   "spawn": 12195075,
+   "entry": 241876,
+   "name": "Glacial Revenant",
+   "x": 4496.1,
+   "y": -5383.2,
+   "grp": 0
+  },
+  {
+   "spawn": 12195076,
+   "entry": 241876,
+   "name": "Glacial Revenant",
+   "x": 4543.2,
+   "y": -5430.8,
+   "grp": 0
+  },
+  {
+   "spawn": 12195088,
+   "entry": 251189,
+   "name": "Snow Orb Stalker",
+   "x": 4611.6,
+   "y": -5188.0,
+   "grp": 0
+  }
+ ]
+}
