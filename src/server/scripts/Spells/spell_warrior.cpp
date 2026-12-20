@@ -3201,9 +3201,9 @@ class spell_warr_slayers_dominance : public AuraScript
         bool const cleave = procSpell && procSpell->GetSpellInfo()->Id == SPELL_WARRIOR_CLEAVE;
         if (!actor || !target || target == actor || (!cleave && target != actor->GetVictim()))
             return false;
-        // Slayer's Strike is a melee-range strike: a Cleave target past its reach (the cone reaches 8 yd) does not roll, or
-        // its success would start the proc cooldown with a strike that cannot land.
-        if (cleave && target != actor->GetVictim() && !actor->IsWithinMeleeRange(target))
+        // Slayer's Strike is a melee-range strike: a target past its reach (a Cleave target in the 8 yd cone, a victim the
+        // ability reached from range) does not roll, or its success would start the proc cooldown with a strike that cannot land.
+        if (!actor->IsWithinMeleeRange(target))
             return false;
 
         // One roll per ability used: the strikes an ability triggers (Raging Blow's and Crushing Blow's two hands,
@@ -3226,8 +3226,10 @@ class spell_warr_slayers_dominance : public AuraScript
         PreventDefaultAction();
 
         Unit* caster = eventInfo.GetActor();
+        // The strike lands through Bladestorm, whose SPELL_AURA_DISABLE_CASTING_EXCEPT_ABILITIES refuses a triggered spell
+        // outside its ability list unless the cast ignores the caster's aura state.
         SpellCastResult const result = caster->CastSpell(eventInfo.GetActionTarget(), SPELL_WARRIOR_SLAYERS_STRIKE, CastSpellExtraArgsInit{
-            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggerFlags = TRIGGERED_FULL_MASK | TRIGGERED_IGNORE_CASTER_AURASTATE,
             .TriggeringSpell = eventInfo.GetProcSpell()
         });
         if (result != SPELL_CAST_OK)

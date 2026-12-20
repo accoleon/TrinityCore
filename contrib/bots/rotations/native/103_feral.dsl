@@ -41,8 +41,10 @@ when knows(274837) and self_level >= 10 and ready(274837) and in_combat and vict
 # step 8: 1243807 Frantic Frenzy
 # Frantic Frenzy waits while the party's tank draws a chained gather (`pull_gather` 1), as Tiger's Fury and Incarnation do:
 # its five strikes each claw every enemy within 8 yd of the struck one, so it goes on the collapsed pack at the stand (the
-# +24 reference Feral, Rq8vjW6TXLaMwYPA#1: 219 hits a cast at its first stand).
-when knows(1243807) and self_level >= 10 and ready(1243807) and in_combat and victim and pull_gather != 1 and power(4) <= 2 -> cast 1243807 victim
+# +24 reference Feral, Rq8vjW6TXLaMwYPA#1: 219 hits a cast at its first stand), and only with its target in melee reach:
+# the core takes the cast with no unit in range (its targets are a cone in front of the druid, else the cast target) and
+# the strikes then miss a target 20-60 yd away (every i1903bw/i1903by stand cast: 0 hits).
+when knows(1243807) and self_level >= 10 and ready(1243807) and in_combat and victim and pull_gather != 1 and target_distance <= 5 and power(4) <= 2 -> cast 1243807 victim
 # step 9: 391528 Convoke the Spirits (inside Tiger's Fury)
 when knows(391528) and self_level >= 48 and ready(391528) and in_combat and victim and has_aura(5217) -> cast 391528 victim
 # Incarnation 252071 turns Prowl 5215 into 102547 (aura 332) and allows it once in combat: the Prowl spends 252071
@@ -53,15 +55,16 @@ when knows(1822) and in_combat and victim and (has_aura(102547) or has_aura(5215
 # The finishers wait for 5 combo points (power 4), as SimulationCraft's Feral list spends them; Ferocious Bite also goes
 # under Apex Predator's Craving 391882 (a free bite at full damage). Ravage 441585 turns the Ferocious Bite cast into
 # Ravage 441591. Two enemies in cleave range of the target (the twins of The Twin Fangs) make Primal Wrath the Rip: it
-# puts Rip on every enemy within 10 yd. SimulationCraft's aoe_finisher recasts it when the target's or a boss's Rip has
-# under 6.5 s left outside Incarnation (the pandemic window inside it), and the +24 reference Feral (Rq8vjW6TXLaMwYPA#1)
+# puts Rip on every enemy within 10 yd. SimulationCraft's aoe_finisher recasts it when the target's Rip has under 6.5 s
+# left outside Incarnation (the pandemic window inside it); not on `boss_missing_my_aura`, which at +24 takes every trash
+# creature within 40 yd (20 times the druid's health) and recast Primal Wrath every 1-3 s on creatures out of its reach, and the +24 reference Feral (Rq8vjW6TXLaMwYPA#1)
 # casts it every 8 s with bites between; three or more enemies within 8 yd without the druid's Rip also recast it when they
 # outnumber the ripped ones there (one newcomer, or a few arriving at a ripped pack, does not spend the combo points). One target refreshes Rip inside its pandemic window (30% of 19.2 s at 5 combo points with Circle of
 # Life and Death: 5.7 s), so the combo points go to Ferocious Bite in between.
 # step 10: 22568 Ferocious Bite (Apex Predator's Craving)
 when knows(22568) and self_level >= 7 and ready(22568) and in_combat and victim and has_aura(391882) -> cast 22568 victim
 # step 11: 285381 Primal Wrath
-when knows(285381) and self_level >= 10 and ready(285381) and victim and in_combat and power(4) >= 5 and target_enemies_within(8) >= 2 and (((not has_aura(102543) and not has_aura(106951)) and (target_aura_remaining(1079) <= 6500 or boss_missing_my_aura(1079, 6500))) or ((has_aura(102543) or has_aura(106951)) and (target_aura_remaining(1079) <= 5700 or boss_missing_my_aura(1079, 5700))) or (count(nearby_enemies, distance <= 8 and not has_my_aura(1079)) >= 3 and count(nearby_enemies, distance <= 8 and not has_my_aura(1079)) > count(nearby_enemies, distance <= 8 and has_my_aura(1079)))) -> cast 285381 victim
+when knows(285381) and self_level >= 10 and ready(285381) and victim and in_combat and power(4) >= 5 and target_enemies_within(8) >= 2 and (((not has_aura(102543) and not has_aura(106951)) and target_aura_remaining(1079) <= 6500) or ((has_aura(102543) or has_aura(106951)) and target_aura_remaining(1079) <= 5700) or (count(nearby_enemies, distance <= 8 and not has_my_aura(1079)) >= 3 and count(nearby_enemies, distance <= 8 and not has_my_aura(1079)) > count(nearby_enemies, distance <= 8 and has_my_aura(1079)))) -> cast 285381 victim
 # step 12: 1079 Rip (one target)
 when knows(1079) and self_level >= 21 and ready(1079) and in_combat and victim and power(4) >= 5 and target_enemies_within(8) < 2 and target_aura_remaining(1079) <= 5700 -> cast 1079 victim
 # step 13: 22568 Ferocious Bite at 50 Energy or more: its 25 Energy cost and the 25 extra Energy it consumes for up to 100%
@@ -73,8 +76,8 @@ when knows(22568) and self_level >= 7 and ready(22568) and in_combat and victim 
 # with Swipe, 17 casts a minute, and Shreds 1.5 a minute), else Shred.
 # step 14: 1822 Rake (target)
 when knows(1822) and self_level >= 10 and ready(1822) and in_combat and victim and power(4) <= 4 and target_aura_remaining(155722) <= 4500 -> cast 1822 victim
-# step 15: 1822 Rake (another boss)
-when knows(1822) and self_level >= 10 and ready(1822) and in_combat and power(4) <= 4 and boss_missing_my_aura(155722, 4500) -> cast 1822 boss_missing_my_aura(155722, 4500)
+# step 15: 1822 Rake (another boss), not in a pack: at +24 `boss_missing_my_aura` takes any trash creature within 40 yd
+when knows(1822) and self_level >= 10 and ready(1822) and in_combat and power(4) <= 4 and target_enemies_within(8) < 3 and boss_missing_my_aura(155722, 4500) -> cast 1822 boss_missing_my_aura(155722, 4500)
 # Double-Clawed Rake 391700 in a pack (SimulationCraft aoe_builder `rake,target_if=refreshable` before Swipe, the +24
 # reference Feral's Rake bleed on 20 enemies in 125 s): Rake an enemy within 8 yd without the druid's Rake before Swipe,
 # except inside Incarnation/Berserk or on Clearcasting 135700, where Swipe goes first.
