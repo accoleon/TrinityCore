@@ -1,0 +1,6 @@
+# wave 2 (parties fa-fh +24, fi +2; build 919f2b62a5b: no-target retry, range-limited random casts, Earth Bolt 2.5-4.7 s), Server.log.2026-12-20_23-08-21
+entry name | spell | units | engaged s | casts | casts/engaged min | s with 2+ on threat | casts per such min | first cast median s | interval median s (n) | no-target fires | refusals by result
+241813 Thornclaw Gatherer | 1297699 | 66 | 15261 | 302 | 1.19 | 5306 | 3.42 | 9.2 | 17.7 (240) | 0 | {71: 37}
+241813 Thornclaw Gatherer | 1297700 | 66 | 15261 | 275 | 1.08 | 5306 | 3.11 | 10.7 | 17.8 (214) | 0 | {130: 9}
+241814 Earthwhisper Tender | 1241214 | 29 | 5617 | 437 | 4.67 | 2658 | 9.86 | 0.4 | 5.2 (408) | 25 | {91: 177, 172: 30, 71: 1, 75: 1}
+241816 Keen-Eyed Striker | 1238440 | 31 | 6932 | 79 | 0.68 | 1478 | 3.21 | 12.6 | 22.2 (52) | 33 | {172: 1}

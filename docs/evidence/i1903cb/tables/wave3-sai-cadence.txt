@@ -1,0 +1,6 @@
+# wave 3 (parties ga-gh +24, gi +2; build 919f2b62a5b + Restoration Healing Wave rows, run 6), Server.log of boot 23-08-21
+entry name | spell | units | engaged s | casts | casts/engaged min | s with 2+ on threat | casts per such min | first cast median s | interval median s (n) | no-target fires | refusals by result
+241813 Thornclaw Gatherer | 1297699 | 60 | 12019 | 246 | 1.23 | 4260 | 3.46 | 8.8 | 17.8 (192) | 0 | {71: 38, 118: 2, 172: 2}
+241813 Thornclaw Gatherer | 1297700 | 60 | 12019 | 222 | 1.11 | 4260 | 3.13 | 10.1 | 17.8 (169) | 0 | {130: 6}
+241814 Earthwhisper Tender | 1241214 | 24 | 5745 | 472 | 4.93 | 3172 | 8.93 | 1.1 | 5.4 (448) | 43 | {91: 190, 172: 35, 75: 5, 71: 3, 13: 1}
+241816 Keen-Eyed Striker | 1238440 | 33 | 4696 | 76 | 0.97 | 1692 | 2.70 | 9.9 | 22.0 (46) | 40 | {172: 1}
