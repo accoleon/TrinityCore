@@ -444,12 +444,12 @@ struct npc_den_of_nalorakk_volatile_totem : public ScriptedAI
     void IsSummonedBy(WorldObject* summoner) override
     {
         me->SetControlled(true, UNIT_STATE_ROOT);
-        DoCastSelf(SPELL_VOLATILE_FLAMES_PERIODIC, true);
+        SpellCastResult const result = DoCastSelf(SPELL_VOLATILE_FLAMES_PERIODIC, true);
         if (Creature* nanea = Object::ToCreature(summoner); nanea && nanea->IsEngaged())
             DoZoneInCombat();
-        TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: Volatile Totem {} summoned at {:.1f} {:.1f} {:.1f} (faction {}, Volatile Flames {}, health {})",
+        TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: Volatile Totem {} summoned at {:.1f} {:.1f} {:.1f} (faction {}, Volatile Flames {} result {}, health {})",
             me->GetGUID().ToString(), me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), me->GetFaction(),
-            me->HasAura(SPELL_VOLATILE_FLAMES_PERIODIC) ? 1 : 0, me->GetMaxHealth());
+            me->HasAura(SPELL_VOLATILE_FLAMES_PERIODIC) ? 1 : 0, uint32(result), me->GetMaxHealth());
     }
 
     void JustDied(Unit* killer) override
