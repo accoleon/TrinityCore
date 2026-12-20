@@ -1,0 +1,5 @@
+db "SELECT COUNT(*) FROM updates WHERE name='2026_12_20_04_characters_bot_dungeon_guide_den_lust.sql' AND state='RELEASED'" == 1
+db "SELECT COUNT(*) FROM bot_dungeon_lust WHERE map_id=2825 AND difficulty_id=8 AND pull IN (7,20)" == 2
+db "SELECT COUNT(*) FROM bot_dungeon_lust l JOIN bot_dungeon_route_pull r ON r.map_id=l.map_id AND r.difficulty_id=l.difficulty_id AND r.pull=l.pull" == 11
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_20_12_world_den_of_nalorakk_matriarch_damage_modifier.sql' AND state='RELEASED'" == 1
+db world "SELECT COUNT(*) FROM creature_template_difficulty WHERE Entry=241808 AND DifficultyID IN (8,23) AND ABS(DamageModifier-4.48)<0.001" == 2

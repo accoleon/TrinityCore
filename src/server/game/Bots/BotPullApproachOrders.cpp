@@ -720,13 +720,13 @@ void BotPullApproachOrders::Advance(BotOrder::Board& board, Player* tank, Run& r
     Group* const group = tank->GetGroup();
     bool const gather = run.Pull.WalkGather;
 
-    if (gather && !run.Pull.WalkRegroup && run.Pull.WalkLegIdx < run.Pull.WalkLegs.size())
+    if (gather)
     {
         // The gather's bound or the puller's health stops the drawing: the creatures not drawn yet are left, and the
         // puller brings what it drew back to the members' wait point and stands there as after the last creature.
         char const* const stop = getMSTimeDiff(run.Chain.ChainStartMs, now) >= BOT_DUNGEON_CHAIN_GATHER_MS ? "timeout"
             : tank->GetHealthPct() < BOT_DUNGEON_CHAIN_TANK_HP_PCT ? "tank_health" : nullptr;
-        if (stop)
+        if (stop && !run.Pull.WalkRegroup && run.Pull.WalkLegIdx < run.Pull.WalkLegs.size())
         {
             RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "stop").Str("why", stop).UInt("chain", run.Chain.ChainId)
                 .UInt("leg", run.Pull.WalkLegIdx).UInt("legs", run.Pull.WalkLegs.size()).Real("tank_hp_pct", tank->GetHealthPct())
