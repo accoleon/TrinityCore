@@ -27,8 +27,9 @@ when knows(1126) and self_level >= 9 and ready(1126) and any(party_members, hp_p
 include _kits/buff.dsl 768 10
 # step 4: 5217 Tiger's Fury (on cooldown; Killing Strikes makes the first one after entering combat give Ravage)
 when knows(5217) and self_level >= 10 and ready(5217) and in_combat and victim and not own_aura_up(5217) -> cast 5217
-# step 5: 106951 Berserk
-when knows(106951) and self_level >= 10 and ready(106951) and in_combat and victim and not own_aura_up(106951) -> cast 106951
+# step 5: 102543 Incarnation: Avatar of Ashamane (the talent that replaces Berserk: the reference casts it on cooldown), else 106951 Berserk
+when knows(102543) and self_level >= 10 and ready(102543) and in_combat and victim and not own_aura_up(102543) -> cast 102543
+when knows(106951) and not knows(102543) and self_level >= 10 and ready(106951) and in_combat and victim and not own_aura_up(106951) -> cast 106951
 # step 6: 1244258 Chomp
 include _kits/buff.dsl 1244258 10
 # step 7: 274837 Feral Frenzy (5 combo points over its channel: cast at 2 or fewer, as SimulationCraft's Feral list does)
@@ -40,13 +41,15 @@ when knows(391528) and self_level >= 48 and ready(391528) and in_combat and vict
 # The finishers wait for 5 combo points (power 4), as SimulationCraft's Feral list spends them; Ferocious Bite also goes
 # under Apex Predator's Craving 391882 (a free bite at full damage). Ravage 441585 turns the Ferocious Bite cast into
 # Ravage 441591. Two enemies in cleave range of the target (the twins of The Twin Fangs) make Primal Wrath the Rip: it
-# puts Rip on every enemy within 10 yd, refreshed when the target's or a boss's Rip has 6.5 s or less left.
+# puts Rip on every enemy within 10 yd, refreshed when the target's or a boss's Rip is inside the pandemic window or an enemy
+# within 8 yd has none. One target refreshes Rip inside its pandemic window (30% of 19.2 s at 5 combo points with Circle of
+# Life and Death: 5.7 s), so the combo points go to Ferocious Bite in between.
 # step 10: 22568 Ferocious Bite (Apex Predator's Craving)
 when knows(22568) and self_level >= 7 and ready(22568) and in_combat and victim and has_aura(391882) -> cast 22568 victim
 # step 11: 285381 Primal Wrath
-when knows(285381) and self_level >= 10 and ready(285381) and victim and in_combat and power(4) >= 5 and target_enemies_within(8) >= 2 and (target_aura_remaining(1079) <= 6500 or boss_missing_my_aura(1079, 6500)) -> cast 285381 victim
+when knows(285381) and self_level >= 10 and ready(285381) and victim and in_combat and power(4) >= 5 and target_enemies_within(8) >= 2 and (target_aura_remaining(1079) <= 5700 or boss_missing_my_aura(1079, 5700) or enemy_without_my_aura(1079, 8)) -> cast 285381 victim
 # step 12: 1079 Rip (one target)
-when knows(1079) and self_level >= 21 and ready(1079) and in_combat and victim and power(4) >= 5 and target_enemies_within(8) < 2 and target_aura_remaining(1079) <= 7200 -> cast 1079 victim
+when knows(1079) and self_level >= 21 and ready(1079) and in_combat and victim and power(4) >= 5 and target_enemies_within(8) < 2 and target_aura_remaining(1079) <= 5700 -> cast 1079 victim
 # step 13: 22568 Ferocious Bite
 when knows(22568) and self_level >= 7 and ready(22568) and in_combat and victim and power(4) >= 5 -> cast 22568 victim
 # The builders run below 5 combo points: Rake kept on the target and on every boss (its bleed 155722 refreshed at

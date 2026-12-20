@@ -1552,6 +1552,17 @@ void AuraEffect::HandleProc(AuraApplication* aurApp, ProcEventInfo& eventInfo)
     GetBase()->CallScriptAfterEffectProcHandlers(this, aurApp, eventInfo);
 }
 
+// Wildshape Mastery 441678: Ironfur 192081 and Frenzied Regeneration 22842 persist when the druid goes from Bear Form to Cat Form
+static bool IsKeptInCatFormByWildshapeMastery(Unit const* target, uint32 spellId, uint64 newStance)
+{
+    constexpr uint32 WildshapeMastery = 441678;
+    constexpr uint32 Ironfur = 192081;
+    constexpr uint32 FrenziedRegeneration = 22842;
+    return (spellId == Ironfur || spellId == FrenziedRegeneration)
+        && newStance == (UI64LIT(1) << (FORM_CAT_FORM - 1))
+        && target->HasAura(WildshapeMastery);
+}
+
 void AuraEffect::HandleShapeshiftBoosts(Unit* target, bool apply) const
 {
     uint32 spellId = 0;
@@ -1688,7 +1699,8 @@ void AuraEffect::HandleShapeshiftBoosts(Unit* target, bool apply) const
             uint64 newStance = newAura ? (UI64LIT(1) << (newAura->GetMiscValue() - 1)) : 0;
 
             // If the stances are not compatible with the spell, remove it
-            if (itr->second->GetBase()->IsRemovedOnShapeLost(target) && !(itr->second->GetBase()->GetSpellInfo()->Stances & newStance))
+            if (itr->second->GetBase()->IsRemovedOnShapeLost(target) && !(itr->second->GetBase()->GetSpellInfo()->Stances & newStance)
+                && !IsKeptInCatFormByWildshapeMastery(target, itr->second->GetBase()->GetId(), newStance))
                 target->RemoveAura(itr);
             else
                 ++itr;

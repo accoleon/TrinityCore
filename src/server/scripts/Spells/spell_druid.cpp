@@ -1964,9 +1964,46 @@ namespace FeralTalents
     constexpr uint32 UnseenSwipe = 1263908;
     constexpr uint32 FranticFrenzyStrike = 1244079;
     constexpr uint32 FranticFrenzyEnergize = 1278969;
+    constexpr uint32 UnseenPredatorCraving = 1263658;   // rank 2: Unseen Attacks grant Unseen Predator's Craving
+    constexpr uint32 UnseenPredatorsCravingBuff = 1263939;
 
     constexpr float UnseenSwipeRadius = 8.0f;
     constexpr std::size_t UnseenSwipeMinTargets = 4; // more than 3 enemies around the target make it Unseen Swipe
+
+    // Unseen Predator rank 2 1263658: an Unseen Attack grants Unseen Predator's Craving 1263939 (damage done, periodic damage and
+    // auto attack damage by the talent's effect 0 percent, the trait rank's value) for its duration per combo point spent to
+    // trigger it; a running buff is extended by that time, as SimulationCraft's EXTEND refresh
+    void GrantUnseenPredatorsCraving(Unit* caster, int32 comboPoints)
+    {
+        AuraEffect const* talent = caster->GetAuraEffect(UnseenPredatorCraving, EFFECT_0);
+        if (!talent || talent->GetAmount() <= 0 || comboPoints <= 0)
+            return;
+
+        SpellInfo const* buffInfo = sSpellMgr->GetSpellInfo(UnseenPredatorsCravingBuff, DIFFICULTY_NONE);
+        if (!buffInfo)
+            return;
+
+        int32 const added = std::max(buffInfo->GetDuration(), 0) * comboPoints;
+        if (Aura* buff = caster->GetAura(UnseenPredatorsCravingBuff, caster->GetGUID()))
+        {
+            int32 const duration = buff->GetDuration() + added;
+            buff->SetMaxDuration(std::max(buff->GetMaxDuration(), duration));
+            buff->SetDuration(duration);
+            TC_LOG_DEBUG("spells.druid", "Unseen Predator's Craving: {} extended by {} ms to {} ms", caster->GetName(), added, duration);
+            return;
+        }
+
+        SpellEffectValue const pct = talent->GetAmount();
+        caster->CastSpell(caster, UnseenPredatorsCravingBuff, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .SpellValueOverrides = {
+                { SPELLVALUE_BASE_POINT0, pct },
+                { SPELLVALUE_BASE_POINT1, pct },
+                { SPELLVALUE_BASE_POINT2, pct },
+                { SPELLVALUE_DURATION, added } }
+        });
+        TC_LOG_DEBUG("spells.druid", "Unseen Predator's Craving: {} gains {}% for {} ms", caster->GetName(), float(pct), added);
+    }
 
     std::list<Unit*> EnemiesAround(Unit* caster, WorldObject* center, float radius)
     {
@@ -2001,13 +2038,14 @@ namespace FeralTalents
             caster->GetName(), swipe ? "Unseen Swipe" : "Unseen Slash", target->GetName(), comboPoints, energyMod);
 
         if (swipe)
-        {
             caster->CastSpell(target, UnseenSwipe, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK, .CustomArg = multiplier });
-            return;
+        else
+        {
+            caster->CastSpell(target, UnseenSlash, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK, .CustomArg = multiplier });
+            caster->CastSpell(target, UnseenSlashBleed, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK, .CustomArg = multiplier });
         }
 
-        caster->CastSpell(target, UnseenSlash, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK, .CustomArg = multiplier });
-        caster->CastSpell(target, UnseenSlashBleed, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK, .CustomArg = multiplier });
+        GrantUnseenPredatorsCraving(caster, comboPoints);
     }
 }
 
@@ -2566,9 +2604,24 @@ private:
 
         caster->CastSpell(target, SPELL_DRUID_FERAL_FRENZY_STRIKE, CastSpellExtraArgsInit{
             .TriggerFlags = TRIGGERED_FULL_MASK,
-            .TriggeringAura = GetEffect(EFFECT_1)
+            .TriggeringAura = GetEffect(EFFECT_1),
+            .CustomArg = StrikeMultiplier(caster)
         });
     }
+
+    // Heart of the Wild's Cat Form Feral Frenzy 1261868 strikes for Heart of the Wild 1261867 effect 1 percent
+    float StrikeMultiplier(Unit* caster) const
+    {
+        if (GetId() != HeartOfTheWildCat)
+            return 1.0f;
+        SpellInfo const* heart = sSpellMgr->GetSpellInfo(HeartOfTheWild, DIFFICULTY_NONE);
+        if (!heart || heart->GetEffects().size() <= EFFECT_1)
+            return 1.0f;
+        return float(heart->GetEffect(EFFECT_1).CalcValue(caster) / 100.0);
+    }
+
+    static constexpr uint32 HeartOfTheWild = 1261867;
+    static constexpr uint32 HeartOfTheWildCat = 1261868;
 
     void Register() override
     {
@@ -6824,6 +6877,244 @@ class spell_dru_eclipse_mode : public SpellScript
     }
 };
 
+// 16974 - Predatory Swiftness
+// a finishing move has effect 2 percent per combo point it spent to grant 69369 (the next Regrowth or Entangling Roots instant,
+// free and castable in all forms); one roll per cast, not per enemy a Primal Wrath hits
+class spell_dru_predatory_swiftness : public AuraScript
+{
+    static constexpr uint32 PredatorySwiftnessBuff = 69369;
+
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ PredatorySwiftnessBuff }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 } });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Spell const* procSpell = eventInfo.GetProcSpell();
+        if (!procSpell || procSpell->m_castId == _lastCastId)
+            return false;
+
+        int32 const comboPoints = procSpell->GetPowerTypeCostAmount(POWER_COMBO_POINTS).value_or(0);
+        if (comboPoints <= 0)
+            return false;
+
+        _lastCastId = procSpell->m_castId;
+        AuraEffect const* chance = GetEffect(EFFECT_2);
+        return chance && roll_chance(float(chance->GetAmount() * comboPoints));
+    }
+
+    void HandleProc(ProcEventInfo& /*eventInfo*/) const
+    {
+        GetTarget()->CastSpell(GetTarget(), PredatorySwiftnessBuff, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_dru_predatory_swiftness::CheckProc);
+        OnProc += AuraProcFn(spell_dru_predatory_swiftness::HandleProc);
+    }
+
+    ObjectGuid _lastCastId;
+};
+
+// 474678 - Aessina's Renewal
+// effect 0 heals with 474683 only when a hit deals more than effect 1 percent of the druid's maximum health (the internal
+// cooldown is the aura's proc recovery)
+class spell_dru_aessinas_renewal : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+    }
+
+    bool CheckProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo) const
+    {
+        DamageInfo const* damageInfo = eventInfo.GetDamageInfo();
+        if (!damageInfo || !damageInfo->GetDamage())
+            return false;
+
+        Unit const* target = GetTarget();
+        SpellEffectValue const threshold = GetSpellInfo()->GetEffect(EFFECT_1).CalcValue(target);
+        return double(damageInfo->GetDamage()) > double(target->GetMaxHealth()) * threshold / 100.0;
+    }
+
+    void Register() override
+    {
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_dru_aessinas_renewal::CheckProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+// 22842 - Frenzied Regeneration
+// Fount of Strength 441675: the druid's maximum health is raised by its effect 2 percent while Frenzied Regeneration lasts;
+// the health percent is kept, as the core's maximum health percent aura does
+class spell_dru_frenzied_regeneration_fount_of_strength : public AuraScript
+{
+    static constexpr uint32 FountOfStrength = 441675;
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* target = GetTarget();
+        AuraEffect const* fount = target->GetAuraEffect(FountOfStrength, EFFECT_2);
+        if (!fount || fount->GetAmount() <= 0)
+            return;
+
+        float const healthPct = target->GetHealthPct();
+        target->ApplyStatPctModifier(UNIT_MOD_HEALTH, TOTAL_PCT, float(fount->GetAmount()));
+        _applied = true;
+        if (target->IsAlive())
+            target->SetHealth(std::max<uint64>(CalculatePct(target->GetMaxHealth(), healthPct), 1));
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (!_applied)
+            return;
+
+        _applied = false;
+        Unit* target = GetTarget();
+        float const healthPct = target->GetHealthPct();
+        target->SetStatPctModifier(UNIT_MOD_HEALTH, TOTAL_PCT, target->GetTotalAuraMultiplier(SPELL_AURA_MOD_INCREASE_HEALTH_PERCENT)
+            * target->GetTotalAuraMultiplier(SPELL_AURA_MOD_INCREASE_HEALTH_PERCENT2));
+        if (target->IsAlive())
+            target->SetHealth(std::max<uint64>(CalculatePct(target->GetMaxHealth(), healthPct), 1));
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_dru_frenzied_regeneration_fount_of_strength::HandleApply, EFFECT_0, SPELL_AURA_OBS_MOD_HEALTH, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_dru_frenzied_regeneration_fount_of_strength::HandleRemove, EFFECT_0, SPELL_AURA_OBS_MOD_HEALTH, AURA_EFFECT_HANDLE_REAL);
+    }
+
+    bool _applied = false;
+};
+
+// 5487 - Bear Form
+// Wildshape Mastery 441678: entering Bear Form grants 441686; leaving it for Cat Form grants 441685 with its effect 0 percent of
+// Bear Form's armor (5487 effect 2) and Stamina (1178 effect 1) bonuses
+class spell_dru_bear_form_wildshape_mastery : public AuraScript
+{
+    static constexpr uint32 WildshapeMastery = 441678;
+    static constexpr uint32 WildshapeMasteryCat = 441685;
+    static constexpr uint32 WildshapeMasteryBear = 441686;
+    static constexpr uint32 BearFormPassive = 1178;
+
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ WildshapeMasteryBear }) && ValidateSpellEffect({ { WildshapeMasteryCat, EFFECT_2 },
+            { BearFormPassive, EFFECT_1 }, { spellInfo->Id, EFFECT_2 } });
+    }
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        Unit* target = GetTarget();
+        if (target->HasAura(WildshapeMastery))
+            target->CastSpell(target, WildshapeMasteryBear, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        Unit* target = GetTarget();
+        if (GetTargetApplication()->GetRemoveMode() == AURA_REMOVE_BY_DEATH || !target->HasAura(WildshapeMastery))
+            return;
+
+        Unit::AuraEffectList const& shapeshifts = target->GetAuraEffectsByType(SPELL_AURA_MOD_SHAPESHIFT);
+        if (std::ranges::none_of(shapeshifts, [](AuraEffect const* shapeshift) { return shapeshift->GetMiscValue() == FORM_CAT_FORM; }))
+            return;
+
+        SpellInfo const* retain = sSpellMgr->AssertSpellInfo(WildshapeMasteryCat, DIFFICULTY_NONE);
+        double const share = retain->GetEffect(EFFECT_0).CalcValue(target) / 100.0;
+        SpellEffectValue const armor = GetSpellInfo()->GetEffect(EFFECT_2).CalcValue(target) * share;
+        SpellEffectValue const stamina = sSpellMgr->AssertSpellInfo(BearFormPassive, DIFFICULTY_NONE)->GetEffect(EFFECT_1).CalcValue(target) * share;
+        target->CastSpell(target, WildshapeMasteryCat, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .SpellValueOverrides = { { SPELLVALUE_BASE_POINT1, armor }, { SPELLVALUE_BASE_POINT2, stamina } }
+        });
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_dru_bear_form_wildshape_mastery::HandleApply, EFFECT_0, SPELL_AURA_MOD_SHAPESHIFT, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_dru_bear_form_wildshape_mastery::HandleRemove, EFFECT_0, SPELL_AURA_MOD_SHAPESHIFT, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 441686 - Wildshape Mastery
+// the druid heals for effect 0 percent of the damage taken over 441688's duration; a new hit adds to the heal a running 441688
+// has left
+class spell_dru_wildshape_mastery_bear : public AuraScript
+{
+    static constexpr uint32 WildshapeMasteryHeal = 441688;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { WildshapeMasteryHeal, EFFECT_0 } });
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo) const
+    {
+        DamageInfo const* damageInfo = eventInfo.GetDamageInfo();
+        if (!damageInfo || !damageInfo->GetDamage())
+            return;
+
+        Unit* target = GetTarget();
+        SpellInfo const* healInfo = sSpellMgr->AssertSpellInfo(WildshapeMasteryHeal, DIFFICULTY_NONE);
+        int32 const period = healInfo->GetEffect(EFFECT_0).ApplyAuraPeriod;
+        int32 const ticks = period > 0 ? std::max(healInfo->GetDuration() / period, 1) : 1;
+        double total = CalculatePct(double(damageInfo->GetDamage()), aurEff->GetAmount());
+        if (AuraEffect const* running = target->GetAuraEffect(WildshapeMasteryHeal, EFFECT_0, target->GetGUID()))
+            total += double(running->GetAmount()) * running->GetRemainingTicks();
+
+        target->CastSpell(target, WildshapeMasteryHeal, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringAura = aurEff,
+            .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, SpellEffectValue(total / ticks) } }
+        });
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_dru_wildshape_mastery_bear::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 274838 - Feral Frenzy
+// a strike of Heart of the Wild's Cat Form Feral Frenzy 1261868 deals its hit and bleed times the multiplier it was cast with
+// (Heart of the Wild 1261867 effect 1 percent)
+class spell_dru_feral_frenzy_strike : public SpellScript
+{
+    float Multiplier() const
+    {
+        if (float const* multiplier = std::any_cast<float>(&GetSpell()->m_customArg))
+            return *multiplier;
+        return 1.0f;
+    }
+
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        pctMod *= Multiplier();
+    }
+
+    void HandleAfterHit() const
+    {
+        float const multiplier = Multiplier();
+        Aura* aura = GetHitAura();
+        AuraEffect* bleed = aura ? aura->GetEffect(EFFECT_1) : nullptr;
+        if (!bleed || multiplier == 1.0f)
+            return;
+
+        // the tick is the aura amount plus the attack power share the core adds with the caster's modifiers
+        SpellEffectValue const apTick = GetEffectInfo(EFFECT_1).BonusCoefficientFromAP * GetCaster()->GetTotalAttackPowerValue(BASE_ATTACK);
+        bleed->ChangeAmount(bleed->GetAmount() + (multiplier - 1.0f) * apTick);
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_dru_feral_frenzy_strike::CalculateDamage);
+        AfterHit += SpellHitFn(spell_dru_feral_frenzy_strike::HandleAfterHit);
+    }
+};
+
 void AddSC_druid_spell_scripts()
 {
     RegisterSpellScript(spell_dru_eclipse_activate);
@@ -6873,6 +7164,12 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_double_clawed_rake);
     RegisterSpellScript(spell_dru_mark_of_the_wild_gift);
     RegisterSpellScript(spell_dru_well_honed_instincts);
+    RegisterSpellScript(spell_dru_predatory_swiftness);
+    RegisterSpellScript(spell_dru_aessinas_renewal);
+    RegisterSpellScript(spell_dru_frenzied_regeneration_fount_of_strength);
+    RegisterSpellScript(spell_dru_bear_form_wildshape_mastery);
+    RegisterSpellScript(spell_dru_wildshape_mastery_bear);
+    RegisterSpellScript(spell_dru_feral_frenzy_strike);
     RegisterSpellScript(spell_dru_frantic_frenzy);
     RegisterSpellScript(spell_dru_tooltip_bleed_copy);
     RegisterSpellAndAuraScriptPair(spell_dru_feral_frenzy, spell_dru_feral_frenzy_aura);
