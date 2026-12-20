@@ -65,6 +65,10 @@ namespace
     /// many charges: the rest are for the walk with the drawn creatures at its heels. The reference Brewmaster rolls once
     /// on its walk to route pull 10 and twice in the gather.
     constexpr int32 GATHER_KEEP_CHARGES = 2;
+    /// A tank's gather walk in combat spends one movement ability at a time, this far apart, so its dashes and speed cover the
+    /// whole walk with the drawn creatures at its heels: the reference Brewmaster rolls 3.4 and 2.9 s apart and casts Tiger's
+    /// Lust 2.1 s after its last roll, then walks the pack back to the stand.
+    constexpr uint32 GATHER_ABILITY_GAP_MS = 2800;
     constexpr uint64 FORMS_CAT = uint64(1) << FORM_CAT_FORM;
     constexpr uint64 FORMS_CAT_BEAR = FORMS_CAT | (uint64(1) << FORM_BEAR_FORM);
 
@@ -555,6 +559,20 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
             NoteWalkSkip(i, "not_ready", yd);
             continue;
         }
+        // Out of combat a gather walk spends only a charged row's spare charges (below); a row without charges is kept for
+        // the walk with the drawn creatures at its heels.
+        if (gather && !me->IsInCombat())
+            if (SpellInfo const* const plain = sSpellMgr->GetSpellInfo(WalkAbilityCastSpell(me, row), me->GetMap()->GetDifficultyID());
+                plain && !plain->ChargeCategoryId)
+            {
+                NoteWalkSkip(i, "kept_for_gather", yd);
+                continue;
+            }
+        if (gather && me->IsInCombat() && _gatherWalkAbilityMs && getMSTimeDiff(_gatherWalkAbilityMs, now) < GATHER_ABILITY_GAP_MS)
+        {
+            NoteWalkSkip(i, "gather_gap", yd);
+            continue;
+        }
         if (gather && !me->IsInCombat())
             if (SpellInfo const* const charged = sSpellMgr->GetSpellInfo(WalkAbilityCastSpell(me, row), me->GetMap()->GetDifficultyID());
                 charged && charged->ChargeCategoryId && me->GetSpellHistory()->GetMaxCharges(charged->ChargeCategoryId) > 0
@@ -717,6 +735,8 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
             NoteWalkSkip(i, "cast_refused", yd);
             continue;
         }
+        if (gather && me->IsInCombat())
+            _gatherWalkAbilityMs = now ? now : 1;
         TC_LOG_INFO("bots", "Bot '{}' walk_ability {} ({}) kind {} why {} walk_yd {:.1f} tank {}", me->GetName(), row.Name, castId,
             WalkAbilityKindName(row.Kind), why, yd, tank ? 1 : 0);
         bool const moved = row.Kind == WalkAbilityKind::ForwardTeleport || row.Kind == WalkAbilityKind::PointLeap

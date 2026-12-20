@@ -315,6 +315,12 @@ public:
     /// began (the puller reached it; at least 1), while that chain still gathers or fights; 0 otherwise. Every member reads
     /// it: the rotations hold their major cooldowns while the gather is drawn and spend them from the stand's start.
     uint32 PullStandMs(Player* bot) const;
+    /// The rotation gate `pack_stacked(yd, pct)`: the pack of `bot`'s run's chained gather stands stacked on its puller. False
+    /// while the puller draws the gather or brings it back (`PullGatherPhase` 1); at the stand (phase 2) true once at least
+    /// \a pct percent of the creatures fighting the party stand within \a yd yards of the puller; true otherwise (no chained
+    /// gather, or the stand ended: the pack collapsed or the stand's bound passed). The rotations hold their burst cooldowns
+    /// on it, as the reference players hold them until the gathered pack is compacted on the tank.
+    bool PullPackStacked(Player* bot, float yd, float pct) const;
 
     /// The run's first gather owns `bot`'s movement - it is
     /// walking to a placed party object to take from it, or it is a placer

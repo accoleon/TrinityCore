@@ -1004,6 +1004,8 @@ bool BotDungeonMgr::AreaOpenAllowed(Player* bot, float x, float y, float z, floa
     // The search covers the largest combat reach a creature is checked with below (Nek'zali's is 11 yd).
     Cell::VisitAllObjects(x, y, bot->GetMap(), searcher, radius + BOT_DUNGEON_AREA_OPEN_MARGIN + 30.0f);
 
+    bool const drawHold = run.Chain.ChainGathering && run.Pull.WalkGather && !run.Pull.WalkCollapseMs && bot != tank
+        && bot->GetGUID() != run.Chain.Tagger;
     Creature* hit = nullptr;
     for (Unit* unit : found)
     {
@@ -1013,6 +1015,13 @@ bool BotDungeonMgr::AreaOpenAllowed(Player* bot, float x, float y, float z, floa
         // During a chained pull's gather a member's area spell takes only what fights the party: the chain's creatures
         // the tank has not reached are in the pack but would come for the member.
         bool const packCounts = !run.Chain.ChainGathering || bot->GetGUID() == run.Tank;
+        // While the puller draws the gather and brings it back, a member other than the tagger hits nothing that attacks the
+        // puller: the gathered pack is hit at the stand.
+        if (drawHold && FightsParty(creature, group) && creature->GetVictim() == tank)
+        {
+            hit = creature;
+            break;
+        }
         if ((packCounts && std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) != run.Pack.end()) || FightsParty(creature, group))
             continue;
         // A keystone affix's caster is summoned into the party's fight, not a pack to pull.

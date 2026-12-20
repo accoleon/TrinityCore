@@ -893,6 +893,10 @@ namespace BotRotationDsl
         // Milliseconds since the stand of the run's chained gather with a guide stand began, while that chain gathers or
         // fights (at least 1), 0 otherwise (`BotDungeonMgr::PullStandMs`).
         { "stand_ms",                G_StandMs,              false },
+        // The pack of the run's chained gather stands stacked on its puller: at least the second argument's percent of the
+        // creatures fighting the party within the first argument's yards of it at the stand, false while the gather is drawn,
+        // true outside a chained gather and once the stand ended (`BotDungeonMgr::PullPackStacked`).
+        { "pack_stacked",            G_PackStacked,          false, 2 },
         { "carries",                 G_Carries,              false, 1 },
         { "movement_is_flying",      G_MovementIsFlying,     false },
         { "pet_can_bloodlust",       G_PetCanBloodlust,      false },
@@ -3241,6 +3245,11 @@ namespace BotRotationDsl
                 case G_FirstGather:         return Value::Num(sBotDungeonMgr->IsFirstGather(bot) ? 1 : 0);
                 case G_PullGather:          return Value::Num(sBotDungeonMgr->PullGatherPhase(bot));
                 case G_StandMs:             return Value::Num(sBotDungeonMgr->PullStandMs(bot));
+                case G_PackStacked:
+                    if (node.Args.size() < 2)
+                        return Value::Num(1);
+                    return Value::Num(sBotDungeonMgr->PullPackStacked(bot, float(EvalNumber(*node.Args[0], ctx, element)),
+                        float(EvalNumber(*node.Args[1], ctx, element))) ? 1 : 0);
                 case G_Carries:
                 {
                     if (node.Args.empty())

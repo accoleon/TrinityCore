@@ -23,28 +23,30 @@ include _kits/dispel_assigned.dsl 2782
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
 include _kits/defend_deadly.dsl 22812 10
 include _kits/defend_hp.dsl 22812 10 35
+# Survival Instincts 61336 on a hurt druid (the +24 reference Feral, Rq8vjW6TXLaMwYPA#1: 25 s into its first stand).
+when in_combat and knows(61336) and ready(61336) and self_hp_pct <= 50 and not has_aura(61336) -> cast 61336
 # step 2: 1126 Mark of the Wild
 when knows(1126) and self_level >= 9 and ready(1126) and any(party_members, hp_pct > 0 and distance <= 40 and not has_aura(1126)) and not weapon_imbued(1126) and not poison_class_up(1126) and not heal_not_needed(1126) and not dot_still_running(1126) -> cast 1126
 # step 3: 768 Cat Form
 include _kits/buff.dsl 768 10
 # step 4: 5217 Tiger's Fury (on cooldown; Killing Strikes makes the first one after entering combat give Ravage)
-# Tiger's Fury and Incarnation wait while the party's tank draws a chained gather (`pull_gather` 1): the reference Feral casts
-# both 5.0 s into its first stand (Rq8vjW6TXLaMwYPA#1, +24).
-when knows(5217) and self_level >= 10 and ready(5217) and in_combat and victim and pull_gather != 1 and not own_aura_up(5217) -> cast 5217
+# Tiger's Fury and Incarnation wait for the chained gather's pack to stack on the tank (`pack_stacked(8, 70)`): the reference
+# Feral casts both 5.0 s into its first stand, into 17 creatures (Rq8vjW6TXLaMwYPA#1, +24).
+when knows(5217) and self_level >= 10 and ready(5217) and in_combat and victim and pack_stacked(8, 70) and not own_aura_up(5217) -> cast 5217
 # step 5: 102543 Incarnation: Avatar of Ashamane (the talent that replaces Berserk: the reference casts it on cooldown), else 106951 Berserk
-when knows(102543) and self_level >= 10 and ready(102543) and in_combat and victim and pull_gather != 1 and not own_aura_up(102543) -> cast 102543
-when knows(106951) and not knows(102543) and self_level >= 10 and ready(106951) and in_combat and victim and pull_gather != 1 and not own_aura_up(106951) -> cast 106951
+when knows(102543) and self_level >= 10 and ready(102543) and in_combat and victim and pack_stacked(8, 70) and not own_aura_up(102543) -> cast 102543
+when knows(106951) and not knows(102543) and self_level >= 10 and ready(106951) and in_combat and victim and pack_stacked(8, 70) and not own_aura_up(106951) -> cast 106951
 # step 6: 1244258 Chomp
 include _kits/buff.dsl 1244258 10
 # step 7: 274837 Feral Frenzy (5 combo points over its channel: cast at 2 or fewer, as SimulationCraft's Feral list does)
 when knows(274837) and self_level >= 10 and ready(274837) and in_combat and victim and power(4) <= 2 -> cast 274837 victim
 # step 8: 1243807 Frantic Frenzy
-# Frantic Frenzy waits while the party's tank draws a chained gather (`pull_gather` 1), as Tiger's Fury and Incarnation do:
+# Frantic Frenzy waits for the chained gather's pack to stack on the tank (`pack_stacked(8, 70)`), as Tiger's Fury and Incarnation do:
 # its five strikes each claw every enemy within 8 yd of the struck one, so it goes on the collapsed pack at the stand (the
 # +24 reference Feral, Rq8vjW6TXLaMwYPA#1: 219 hits a cast at its first stand), and only with its target in melee reach:
 # the core takes the cast with no unit in range (its targets are a cone in front of the druid, else the cast target) and
 # the strikes then miss a target 20-60 yd away (every i1903bw/i1903by stand cast: 0 hits).
-when knows(1243807) and self_level >= 10 and ready(1243807) and in_combat and victim and pull_gather != 1 and target_distance <= 5 and power(4) <= 2 -> cast 1243807 victim
+when knows(1243807) and self_level >= 10 and ready(1243807) and in_combat and victim and pack_stacked(8, 70) and target_distance <= 5 and power(4) <= 2 -> cast 1243807 victim
 # step 9: 391528 Convoke the Spirits (inside Tiger's Fury)
 when knows(391528) and self_level >= 48 and ready(391528) and in_combat and victim and has_aura(5217) -> cast 391528 victim
 # Incarnation 252071 turns Prowl 5215 into 102547 (aura 332) and allows it once in combat: the Prowl spends 252071
@@ -63,8 +65,9 @@ when knows(1822) and in_combat and victim and (has_aura(102547) or has_aura(5215
 # Life and Death: 5.7 s), so the combo points go to Ferocious Bite in between.
 # step 10: 22568 Ferocious Bite (Apex Predator's Craving)
 when knows(22568) and self_level >= 7 and ready(22568) and in_combat and victim and has_aura(391882) -> cast 22568 victim
-# step 11: 285381 Primal Wrath
-when knows(285381) and self_level >= 10 and ready(285381) and victim and in_combat and power(4) >= 5 and target_enemies_within(8) >= 2 and (((not has_aura(102543) and not has_aura(106951)) and target_aura_remaining(1079) <= 6500) or ((has_aura(102543) or has_aura(106951)) and target_aura_remaining(1079) <= 5700) or (count(nearby_enemies, distance <= 8 and not has_my_aura(1079)) >= 3 and count(nearby_enemies, distance <= 8 and not has_my_aura(1079)) > count(nearby_enemies, distance <= 8 and has_my_aura(1079)))) -> cast 285381 victim
+# step 11: 285381 Primal Wrath, also held for the chained gather's pack to stack on the tank (the reference: +5 s into 17
+# creatures at its first stand, +7 s at route pull 10, none in the gather).
+when knows(285381) and self_level >= 10 and ready(285381) and victim and in_combat and pack_stacked(8, 70) and power(4) >= 5 and target_enemies_within(8) >= 2 and (((not has_aura(102543) and not has_aura(106951)) and target_aura_remaining(1079) <= 6500) or ((has_aura(102543) or has_aura(106951)) and target_aura_remaining(1079) <= 5700) or (count(nearby_enemies, distance <= 8 and not has_my_aura(1079)) >= 3 and count(nearby_enemies, distance <= 8 and not has_my_aura(1079)) > count(nearby_enemies, distance <= 8 and has_my_aura(1079)))) -> cast 285381 victim
 # step 12: 1079 Rip (one target)
 when knows(1079) and self_level >= 21 and ready(1079) and in_combat and victim and power(4) >= 5 and target_enemies_within(8) < 2 and target_aura_remaining(1079) <= 5700 -> cast 1079 victim
 # step 13: 22568 Ferocious Bite at 50 Energy or more: its 25 Energy cost and the 25 extra Energy it consumes for up to 100%

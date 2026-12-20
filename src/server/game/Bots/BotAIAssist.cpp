@@ -1368,12 +1368,21 @@ void BotAI::UpdateChainGatherAssist()
 
     CombatPosture const posture = ResolveCombatPosture(me);
     float const reach = PostureReach(me, posture);
+    // While the puller draws the gather and brings it back (`PullGatherPhase` 1) the member holds its damage on what the
+    // puller drew until the pack reaches the stand: it fights only a creature that attacks a member other than the puller.
+    bool const drawing = sBotDungeonMgr->PullGatherPhase(me) == 1;
     auto const usable = [&](Unit* unit) -> bool
     {
         Creature* const creature = unit ? unit->ToCreature() : nullptr;
         if (!creature || !creature->IsAlive() || creature->IsControlledByPlayer() || !me->IsValidAttackTarget(creature)
             || CarriesNoDamageMark(creature))
             return false;
+        if (drawing)
+        {
+            Player* const attacked = creature->GetVictim() ? creature->GetVictim()->ToPlayer() : nullptr;
+            if (!attacked || sBotLfgMgr->IsPartyTank(attacked))
+                return false;
+        }
         if (posture == CombatPosture::Melee ? !me->IsWithinMeleeRange(creature) && !sBotDungeonMgr->ChainFightReach(me, creature)
                                             : me->GetDistance(creature) > reach)
             return false;

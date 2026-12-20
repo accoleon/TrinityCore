@@ -61,6 +61,9 @@ GATES: dict[str, tuple[str, int]] = {
     # Milliseconds since the stand of the run's chained gather with a guide stand began, while that chain gathers or fights
     # (at least 1), 0 otherwise (BotDungeonMgr::PullStandMs).
     "stand_ms": ("int", 0),
+    # The run's chained gather's pack stands stacked on its puller: (yards, percent) of the creatures fighting the party;
+    # false while the gather is drawn, true outside one and once the stand ended (BotDungeonMgr::PullPackStacked).
+    "pack_stacked": ("bool", 2),
     "has_pet": ("bool", 0),
     # Item 344: the body reads `Args[0]` as a core `DispelType` and narrows the scan to it
     # (`HasDebuffOfType(bot, type)`) - the family filters its own *harmful* auras by type, so a bare

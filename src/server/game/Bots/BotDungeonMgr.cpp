@@ -368,6 +368,37 @@ uint32 BotDungeonMgr::PullStandMs(Player* bot) const
     return std::max<uint32>(1, getMSTimeDiff(r.Chain.StandAtMs, getMSTime()));
 }
 
+bool BotDungeonMgr::PullPackStacked(Player* bot, float yd, float pct) const
+{
+    if (!bot || !bot->IsInWorld() || !bot->GetGroup())
+        return true;
+
+    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+    if (!entry)
+        return true;
+
+    Run const& r = *entry;
+    if (r.MapId != bot->GetMapId() || !r.Pull.WalkGather || !r.Chain.ChainGathering)
+        return true;
+    if (!r.Pull.WalkCollapseMs)
+        return false;
+    Player* const tank = r.Tank.IsEmpty() ? nullptr : ObjectAccessor::GetPlayer(*bot, r.Tank);
+    if (!tank || !tank->IsAlive() || tank->GetMap() != bot->GetMap())
+        return true;
+    Group const* const group = bot->GetGroup();
+    uint32 fighting = 0, near = 0;
+    for (ObjectGuid const& guid : r.Pack)
+    {
+        Creature const* const creature = ObjectAccessor::GetCreature(*tank, guid);
+        if (!creature || !creature->IsAlive() || !FightsParty(creature, group))
+            continue;
+        ++fighting;
+        if (tank->GetExactDist2d(creature) <= yd)
+            ++near;
+    }
+    return !fighting || float(near) * 100.0f >= pct * float(fighting);
+}
+
 bool BotDungeonMgr::ConjureOwnsMovement(Player* bot) const
 {
     if (!bot || !bot->IsInWorld() || !bot->IsAlive() || bot->IsInCombat())

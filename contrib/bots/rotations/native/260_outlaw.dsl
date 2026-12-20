@@ -20,16 +20,20 @@ include _kits/kick.dsl 1766 6
 include _kits/defend_deadly.dsl 31224 58
 include _kits/defend_deadly.dsl 5277 21
 include _kits/defend_hp.dsl 5277 21 35
+# Feint 1966 while the tank draws a chained gather and creatures attack the rogue (the tagger brings its tags to the stand:
+# the +24 reference Outlaw, Rq8vjW6TXLaMwYPA#1, Feints 3.4 s before its first stand), or on a hurt rogue.
+when in_combat and knows(1966) and ready(1966) and not has_aura(1966) and affordable(1966) and ((pull_gather == 1 and attackers >= 2) or self_hp_pct <= 50) -> cast 1966
 # Lethal poison: Instant Poison 315584 (the reference Outlaw's: 315585 strikes 103/min on The Hoardmonger, Rq8vjW6TXLaMwYPA#1);
 # Wound Poison only when Instant Poison is not known. One lethal poison is up at a time (poison_class_up).
-include _kits/buff.dsl 315584 10
-include _kits/buff.dsl 8679 23
+# The poisons are applied out of combat only (they last an hour): the reference Outlaw casts none in a pull.
+when knows(315584) and self_level >= 10 and ready(315584) and not in_combat and not own_aura_up(315584) and not weapon_imbued(315584) and not poison_class_up(315584) -> cast 315584
+when knows(8679) and self_level >= 23 and ready(8679) and not in_combat and not own_aura_up(8679) and not weapon_imbued(8679) and not poison_class_up(8679) -> cast 8679
 # step 4: 381637 Atrophic Poison
-include _kits/buff.dsl 381637 10
+when knows(381637) and self_level >= 10 and ready(381637) and not in_combat and not own_aura_up(381637) and not weapon_imbued(381637) and not poison_class_up(381637) -> cast 381637
 # step 5: 5761 Numbing Poison
-include _kits/buff.dsl 5761 54
+when knows(5761) and self_level >= 54 and ready(5761) and not in_combat and not own_aura_up(5761) and not weapon_imbued(5761) and not poison_class_up(5761) -> cast 5761
 # step 6: 3408 Crippling Poison
-include _kits/buff.dsl 3408 10
+when knows(3408) and self_level >= 10 and ready(3408) and not in_combat and not own_aura_up(3408) and not weapon_imbued(3408) and not poison_class_up(3408) -> cast 3408
 # Single-target priority after SimulationCraft's midnight Outlaw list. Combo points are power(4); energy is power(3).
 # Roll the Bones 1214909 lands on one set aura: One of a Kind 1214933, Double Trouble 1214934, Triple Threat 1214935, Jackpot 1214937.
 # Cooldowns: Adrenaline Rush, Blade Flurry at 2+ targets, Roll the Bones when no set is up or to raise One of a Kind or

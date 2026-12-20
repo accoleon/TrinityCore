@@ -30,6 +30,14 @@ include _kits/defend_deadly.dsl 184364 10
 # Die by the Sword 118038 on the bot's own deadly projection (Rq8vjW6TXLaMwYPA#1 Arms casts it 7 times, beside Rallying Cry 12).
 include _kits/defend_deadly.dsl 118038 10
 include _kits/defend_hp.dsl 184364 10 35
+# Stances and defensives as the +24 reference Arms (Rq8vjW6TXLaMwYPA#1) uses them: Defensive Stance 386208 while the tank draws
+# a chained gather (18.2 and 112.3 s, each gather's start), Battle Stance 386164 back once the pack stacks (33.9 and 128.8 s)
+# and out of combat; Spell Reflection 23920 on its cooldown in combat (every 23-27 s: 38.6, 62.8, 85.3, 108.1 s); Impending
+# Victory 202168 on a hurt warrior (114.3 s).
+when in_combat and knows(386208) and ready(386208) and pull_gather == 1 and not has_aura(386208) -> cast 386208 self
+when knows(386164) and ready(386164) and not has_aura(386164) and (not in_combat or (pull_gather != 1 and pack_stacked(8, 70))) -> cast 386164 self
+when in_combat and knows(23920) and ready(23920) and attackers >= 1 and not has_aura(23920) -> cast 23920 self
+when in_combat and victim and knows(202168) and ready(202168) and self_hp_pct <= 70 and affordable(202168) -> cast 202168 victim
 # step 2: 6673 Battle Shout
 when knows(6673) and self_level >= 10 and ready(6673) and any(party_members, hp_pct > 0 and distance <= 40 and not has_aura(6673)) and not weapon_imbued(6673) and not poison_class_up(6673) and not heal_not_needed(6673) and not dot_still_running(6673) -> cast 6673
 # Battle Stance 386164 (lasts until cancelled): +3% critical strike chance and +3% critical damage of the Arms strikes;
@@ -46,12 +54,12 @@ when knows(386164) and not has_aura(386164) and not has_aura(386208) and ready(3
 when knows(845) and knows(772) and ready(845) and in_combat and victim and affordable(845) and target_enemies_within(8) >= 3 and not target_aura(388539) -> cast 845 victim
 when knows(260708) and ready(260708) and in_combat and victim and target_enemies_within(8) >= 3 and not has_aura(260708) -> cast 260708
 when knows(163201) and ready(163201) and in_combat and victim and target_enemies_within(8) >= 3 and aura_stacks(52437) >= 2 and cd_remaining(167105) < 2000 and affordable(163201) -> cast 163201 victim
-when knows(167105) and ready(167105) and in_combat and pull_gather != 1 and victim and target_enemies_within(8) >= 3 -> cast 167105 victim
+when knows(167105) and ready(167105) and in_combat and pack_stacked(8, 70) and victim and target_enemies_within(8) >= 3 -> cast 167105 victim
 when knows(262161) and ready(262161) and in_combat and victim and target_enemies_within(8) >= 3 -> cast 262161 victim
-when knows(107574) and ready(107574) and in_combat and pull_gather != 1 and victim and target_enemies_within(8) >= 3 and not has_aura(107574) and (not boss_reserve(107574)) -> cast 107574 self
+when knows(107574) and ready(107574) and in_combat and pack_stacked(8, 70) and victim and target_enemies_within(8) >= 3 and not has_aura(107574) and (not boss_reserve(107574)) -> cast 107574 self
 when knows(228920) and ready(228920) and in_combat and victim and target_enemies_within(8) >= 3 and target_aura(208086) and (not boss_reserve(228920)) -> cast 228920 victim
 when knows(845) and ready(845) and in_combat and victim and affordable(845) and target_enemies_within(8) >= 3 and aura_stacks(334783) >= 3 -> cast 845 victim
-when knows(227847) and ready(227847) and in_combat and pull_gather != 1 and victim and target_enemies_within(8) >= 3 and (knows(444780) or not boss_reserve(227847)) -> cast 227847 victim
+when knows(227847) and ready(227847) and in_combat and pack_stacked(8, 70) and victim and target_enemies_within(8) >= 3 and (knows(444780) or not boss_reserve(227847)) -> cast 227847 victim
 when knows(163201) and ready(163201) and in_combat and victim and target_enemies_within(8) >= 3 and aura_stacks(52437) >= 2 and affordable(163201) -> cast 163201 victim
 when knows(163201) and ready(163201) and in_combat and victim and target_enemies_within(8) >= 3 and has_aura(52437) and affordable(163201) -> cast 163201 victim
 when knows(845) and ready(845) and in_combat and victim and affordable(845) and target_enemies_within(8) >= 3 -> cast 845 victim
@@ -72,15 +80,16 @@ when knows(260708) and ready(260708) and in_combat and target_enemies_within(8) 
 when knows(845) and knows(772) and ready(845) and in_combat and victim and affordable(845) and (target_aura_remaining(388539) <= 1500 or (cd_remaining(167105) < 2000 and target_aura_remaining(388539) <= 10000)) -> cast 845 victim
 when knows(772) and not knows(845) and ready(772) and in_combat and victim and affordable(772) and target_aura_remaining(388539) <= 1500 -> cast 772 victim
 # Inside an instance a major cooldown (a cooldown over 60 s) is held for the next boss while its pull comes within the cooldown (`boss_reserve`); outside an instance it is used as before.
-# Colossus Smash 167105, Avatar 107574 and Bladestorm 227847 wait while the party's tank draws a chained gather (`pull_gather` 1):
-# the reference Arms casts them in that order 4.6-5.5 s into its first stand (Rq8vjW6TXLaMwYPA#1, +24).
-when knows(107574) and ready(107574) and in_combat and pull_gather != 1 and victim and not has_aura(107574) and (not boss_reserve(107574)) -> cast 107574 self
+# Colossus Smash 167105, Avatar 107574 and Bladestorm 227847 wait for the chained gather's pack to stack on the tank
+# (`pack_stacked(8, 70)`: 70 percent of the creatures fighting the party within 8 yd of it, or the stand's end): the reference
+# Arms casts them in that order 4.6-5.5 s into its first stand, into 17 creatures (Rq8vjW6TXLaMwYPA#1, +24).
+when knows(107574) and ready(107574) and in_combat and pack_stacked(8, 70) and victim and not has_aura(107574) and (not boss_reserve(107574)) -> cast 107574 self
 when knows(228920) and ready(228920) and in_combat and victim and (not boss_reserve(228920)) -> cast 228920 victim
 when knows(163201) and ready(163201) and in_combat and victim and aura_stacks(52437) >= 2 and affordable(163201) -> cast 163201 victim
-when knows(167105) and ready(167105) and in_combat and pull_gather != 1 and victim -> cast 167105 victim
+when knows(167105) and ready(167105) and in_combat and pack_stacked(8, 70) and victim -> cast 167105 victim
 when knows(262161) and ready(262161) and in_combat and victim -> cast 262161 victim
 when knows(436358) and ready(436358) and in_combat and victim and target_aura(208086) -> cast 436358 victim
-when knows(227847) and ready(227847) and in_combat and pull_gather != 1 and victim and (target_aura(208086) or has_aura(107574)) and (knows(444780) or not boss_reserve(227847)) -> cast 227847 victim
+when knows(227847) and ready(227847) and in_combat and pack_stacked(8, 70) and victim and (target_aura(208086) or has_aura(107574)) and (knows(444780) or not boss_reserve(227847)) -> cast 227847 victim
 when knows(12294) and ready(12294) and in_combat and victim and (target_hp_pct < 20 or (knows(281001) and target_hp_pct < 35)) and aura_stacks(386633) >= 2 and affordable(12294) -> cast 12294 victim
 when knows(12294) and ready(12294) and in_combat and victim and not (target_hp_pct < 20 or (knows(281001) and target_hp_pct < 35)) and affordable(12294) -> cast 12294 victim
 when knows(163201) and ready(163201) and in_combat and victim and (has_aura(52437) or (target_hp_pct < 20 or (knows(281001) and target_hp_pct < 35))) and affordable(163201) -> cast 163201 victim
@@ -90,6 +99,5 @@ when knows(7384) and ready(7384) and in_combat and victim -> cast 7384 victim
 when knows(845) and ready(845) and in_combat and affordable(845) and (target_enemies_within(8) >= 2 or (knows(772) and target_aura_remaining(388539) <= 5000)) -> cast 845 victim
 when knows(772) and not knows(845) and ready(772) and in_combat and victim and affordable(772) and target_aura_remaining(388539) <= 5000 -> cast 772 victim
 when knows(1680) and ready(1680) and in_combat and affordable(1680) and target_enemies_within(8) >= 3 -> cast 1680
-when knows(227847) and ready(227847) and in_combat and pull_gather != 1 and victim and target_enemies_within(8) >= 2 and (knows(444780) or not boss_reserve(227847)) -> cast 227847 victim
+when knows(227847) and ready(227847) and in_combat and pack_stacked(8, 70) and victim and target_enemies_within(8) >= 2 and (knows(444780) or not boss_reserve(227847)) -> cast 227847 victim
 when knows(1464) and ready(1464) and in_combat and victim and power(1) >= 50 and affordable(1464) -> cast 1464 victim
-include _kits/buff_nolevel.dsl 57755
