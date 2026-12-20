@@ -1,0 +1,8 @@
+# Boot of slice i1903ah: no warrior, rogue or monk script fails Validate() or misses its effect; the Mystic Touch / Counterstrike
+# migration is applied through the updater and binds its four scripts.
+log "(did not pass Validate|did not match dbc|does not have|won.t be executed).*`(spell|at)_(warr|rog|monk)_" == 0
+log "Spell [0-9]+ .*of script `(spell|at)_(warr|rog|monk)_" == 0
+log "ValidateSpell(Info|Effect): Spell (113746|383800|322729|107270|8647) does not exist" == 0
+log "Validated [0-9]+ scripts" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_19_17_world_monk_mystic_touch_counterstrike.sql' AND state='RELEASED'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE (spell_id=8647 AND ScriptName='spell_monk_mystic_touch') OR (spell_id=383800 AND ScriptName='spell_monk_counterstrike') OR (spell_id=322729 AND ScriptName='spell_monk_counterstrike_spinning_crane_kick') OR (spell_id=107270 AND ScriptName='spell_monk_counterstrike_spinning_crane_kick_damage')" == 4

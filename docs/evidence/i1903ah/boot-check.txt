@@ -1,0 +1,7 @@
+PASS  3  log  0 == 0  (did not pass Validate|did not match dbc|does not have|won.t
+PASS  4  log  0 == 0  Spell [0-9]+ .*of script `(spell|at)_(warr|rog|monk)_
+PASS  5  log  0 == 0  ValidateSpell(Info|Effect): Spell (113746|383800|322729|1072
+PASS  6  log  1 == 1  Validated [0-9]+ scripts
+PASS  7  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_19_17_world
+PASS  8  db  4 == 4  SELECT COUNT(*) FROM spell_script_names WHERE (spell_id=8647
+check: 6 passed, 0 failed
