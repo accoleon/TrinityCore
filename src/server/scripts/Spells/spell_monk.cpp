@@ -158,6 +158,7 @@ enum MonkSpells
     SPELL_MONK_SOOTHING_MIST_VISUAL                     = 117899,
     SPELL_MONK_STAGGER                                  = 115069,
     SPELL_MONK_STAGGER_DAMAGE_AURA                      = 124255,
+    SPELL_MONK_INVOKE_NIUZAO                            = 132578,
     SPELL_MONK_STAGGER_HEAVY                            = 124273,
     SPELL_MONK_STAGGER_LIGHT                            = 124275,
     SPELL_MONK_STAGGER_MODERATE                         = 124274,
@@ -985,7 +986,8 @@ class spell_monk_stagger_damage_aura : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_MONK_STAGGER_LIGHT, SPELL_MONK_STAGGER_MODERATE, SPELL_MONK_STAGGER_HEAVY });
+        return ValidateSpellInfo({ SPELL_MONK_STAGGER_LIGHT, SPELL_MONK_STAGGER_MODERATE, SPELL_MONK_STAGGER_HEAVY })
+            && ValidateSpellEffect({ { SPELL_MONK_INVOKE_NIUZAO, EFFECT_1 } });
     }
 
     void OnPeriodicDamage(AuraEffect const* aurEff)
@@ -1014,9 +1016,46 @@ class spell_monk_stagger_damage_aura : public AuraScript
         }
     }
 
+    // Invoke Niuzao, the Black Ox 132578: "While active, $s2% of damage delayed by Stagger is instead Staggered by Niuzao": each
+    // tick drains the pool in full, the monk takes EFFECT_1 percent less of it (the reference log's Stagger ticks carry 40%
+    // mitigation for the 25 s of the monk's 132578 aura and none outside it).
+    void CalculateDamage(AuraEffect const* /*aurEff*/, Unit const* victim, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (AuraEffect const* niuzao = victim->GetAuraEffect(SPELL_MONK_INVOKE_NIUZAO, EFFECT_1, victim->GetGUID()))
+            AddPct(pctMod, -std::min<float>(100.0f, float(niuzao->GetAmount())));
+    }
+
     void Register() override
     {
         OnEffectPeriodic += AuraEffectPeriodicFn(spell_monk_stagger_damage_aura::OnPeriodicDamage, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE);
+        DoEffectCalcDamageAndHealing += AuraEffectCalcDamageFn(spell_monk_stagger_damage_aura::CalculateDamage, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE);
+    }
+};
+
+// 132578 - Invoke Niuzao, the Black Ox
+// The aura's EFFECT_2 is a physical absorb of no amount: the first hit the monk takes would use it up and remove the aura (and
+// with it the Stagger share above) at once. It absorbs nothing and holds for the aura's 25 s.
+class spell_monk_invoke_niuzao_aura : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 } });
+    }
+
+    void CalculateAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/)
+    {
+        amount = -1;
+    }
+
+    void HandleAbsorb(AuraEffect* /*aurEff*/, DamageInfo& /*dmgInfo*/, uint32& absorbAmount)
+    {
+        absorbAmount = 0;
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_monk_invoke_niuzao_aura::CalculateAmount, EFFECT_2, SPELL_AURA_SCHOOL_ABSORB);
+        OnEffectAbsorb += AuraEffectAbsorbFn(spell_monk_invoke_niuzao_aura::HandleAbsorb, EFFECT_2);
     }
 };
 
@@ -1609,8 +1648,7 @@ class spell_monk_blackout_kick : public SpellScript
 // 205523 - Blackout Kick (Brewmaster)
 // Invoke Niuzao, the Black Ox 132578: "Niuzao ... Stomps when you cast Blackout Kick, damaging all nearby enemies": while the
 // monk's Niuzao 73967 stands, each Blackout Kick makes it cast Stomp 227291 (8 yd around Niuzao), behind Stomp's own 5 s
-// cooldown (SimulationCraft blackout_kick_t::execute). The guardian is the test, not the 132578 aura on the monk: that aura's
-// zero-amount absorb effect (EFFECT_2) is used up by the first hit the monk takes, which removes the aura early.
+// cooldown (SimulationCraft blackout_kick_t::execute). The guardian is the test, not the 132578 aura on the monk.
 class spell_monk_blackout_kick_niuzao_stomp : public SpellScript
 {
     static constexpr uint32 InvokeNiuzao = 132578;
@@ -6913,6 +6951,7 @@ void AddSC_monk_spell_scripts()
     RegisterSpellScript(spell_monk_soothing_mist_visual);
     RegisterSpellScript(spell_monk_stagger);
     RegisterSpellScript(spell_monk_stagger_damage_aura);
+    RegisterSpellScript(spell_monk_invoke_niuzao_aura);
     RegisterSpellScript(spell_monk_stagger_debuff_aura);
     RegisterSpellScript(spell_monk_thunder_focus_tea);
     RegisterSpellScript(spell_monk_tiger_palm);
