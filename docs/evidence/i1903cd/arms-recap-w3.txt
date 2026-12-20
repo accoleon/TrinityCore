@@ -1,0 +1,52 @@
+4:la arms dies 19.8 s after the stand (tank dies 20.5 s); taken 3876k (196k/s); hp% [4, 16, 14, None, 22, None, None, 11, 5, 3, None, None, None, None, None]
+    arms-tank yd per 2 s: [19.9, 13.9, 12.6, 9.4, 9.6, 9.1, 18.5, 30.7, 39.5, 13.4]
+    top: Keen-Eyed Striker | 1238439 2967k, Thornclaw Gatherer | 1297701 714k, Thornclaw Gatherer | 1297699 194k
+    last 8 s: Keen-Eyed Striker | 1238439 2055k
+4:lb no stand
+4:lc arms dies 0.7 s after the stand (tank dies 12.6 s); taken 1596k (2313k/s); hp% [0, None, None, None, None, None, None, None, None, None, None, None, None, None, None]
+    arms-tank yd per 2 s: []
+    top: Territorial Matriarch | Melee 1381k, Spirit of Hunger | 1238725 215k
+    last 8 s: Territorial Matriarch | Melee 1381k, Spirit of Hunger | 1238725 215k
+4:ld arms dies 17.4 s after the stand (tank lives); taken 3414k (196k/s); hp% [None, None, None, None, 100, 100, None, 100, 45, None, None, None, None, None, None]
+    arms-tank yd per 2 s: [11.0, 15.7, 17.2, 6.0, 4.9, 8.8, 5.5, 7.9, 10.6]
+    top: Thornclaw Gatherer | 1297701 2630k, Thornclaw Gatherer | 1297699 784k
+    last 8 s: Thornclaw Gatherer | 1297701 2630k, Thornclaw Gatherer | 1297699 522k
+4:le no stand
+4:lf arms dies 9.5 s after the stand (tank lives); taken 1427k (150k/s); hp% [None, None, None, 68, None, None, None, None, None, None, None, None, None, None, None]
+    arms-tank yd per 2 s: [30.1, 22.1, 25.6, 27.2, 25.2]
+    top: Thornclaw Gatherer | Melee 585k, Thornclaw Gatherer | 1297701 535k, Thornclaw Gatherer | 1297699 307k
+    last 8 s: Thornclaw Gatherer | Melee 585k, Thornclaw Gatherer | 1297701 535k, Thornclaw Gatherer | 1297699 307k
+4:lg no stand
+4:lh no stand
+4:li arms lives after the stand (tank lives); taken 3665k (122k/s); hp% [78, 83, 78, 59, None, None, None, None, None, 59, None, None, None, None, None]
+    arms-tank yd per 2 s: [10.9, 14.2, 16.1, 6.4, 0.8, 5.5, 3.9, 13.0, 2.1, 6.8, 10.2, 9.9, 6.9, 3.1, 16.8]
+    top: Keen-Eyed Striker | 1238439 1583k, Thornclaw Gatherer | 1297701 1558k, Thornclaw Gatherer | 1297699 524k
+
+5 parties, Arms deaths in the window 4 at [0.69, 9.53, 17.417, 19.779]; Arms alive 77 s pooled
+Arms damage taken (after mitigation, before absorbs) per alive second, pooled:
+  Thornclaw Gatherer | 1297701                     70.2k/s
+  Keen-Eyed Striker | 1238439                      58.8k/s
+  Thornclaw Gatherer | 1297699                     23.4k/s
+  Territorial Matriarch | Melee                    17.8k/s
+  Thornclaw Gatherer | Melee                        7.6k/s
+  Spirit of Hunger | 1238725                        2.8k/s
+last 8 s before the Arms death, per death:
+  Thornclaw Gatherer | 1297701                      791k
+  Keen-Eyed Striker | 1238439                       514k
+  Territorial Matriarch | Melee                     345k
+  Thornclaw Gatherer | 1297699                      207k
+  Thornclaw Gatherer | Melee                        146k
+  Spirit of Hunger | 1238725                         54k
+healing received by Arms per alive second: Kukokarn 1064 21.6k, self 143924 20.2k, self 458245 7.3k, Kukokarn 1267745 7.2k, Kukokarn 61295 4.3k, Kukokarn 73685 3.9k, self 383104 2.6k, Kukokarn 73921 2.3k, Kukokarn 1268684 2.2k, Kukokarn 52042 1.9k, Kukokarn 1263002 1.9k, self 202147 1.6k
+Arms melee swings received by source (from behind): Thornclaw Gatherer 2 (0), Territorial Matriarch 1 (1)
+creature swings by victim role in the stand window (until the tank dies):
+  Thornclaw Gatherer           tank 260, arms 2, outlaw 1
+  Keen-Eyed Striker            tank 74
+  Territorial Matriarch        tank 55, arms 1
+  Earthwhisper Tender          tank 52
+  Curious Yearling             tank 42
+  Spirit of Hunger             tank 7, healer 1
+Arms defensives cast (stand -5 s to cut): {'Die by the Sword': 3}
+tank threat casts in the window: {'Keg Smash': 15, 'Breath of Fire': 11, 'Purifying Brew': 15}
+Arms threat_hold rows: {'hold_ceiling': 11, 'resume_under_line': 8}
+Arms-to-tank distance: median 10.9 yd, p25 6.8, p75 17.2
