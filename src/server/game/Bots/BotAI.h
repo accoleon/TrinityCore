@@ -1327,6 +1327,7 @@ private:
     ObjectGuid _coverLoggedCover;
     uint32 _coverLoggedMs = 0;
     bool _coverArrivedLogged = false;
+    uint32 _coverWindowEndMs = 0;       // the end of the cover window opened by the caster's announced cast (getMSTime)
     uint32 _cleaveHoldLogMs = 0;
     /// The spot `UpdatePetCleaveSpot` moved the pet to, and when it was picked (re-picked every second).
     struct PetCleaveSpot

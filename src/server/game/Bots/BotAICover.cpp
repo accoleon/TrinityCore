@@ -17,6 +17,9 @@
 
 #include "BotAIInternal.h"
 #include "BotEncounterCover.h"
+#include "ScriptedCreature.h"
+#include "SpellInfo.h"
+#include "SpellMgr.h"
 
 namespace
 {
@@ -24,10 +27,33 @@ namespace
     constexpr float COVER_HOLD_SLACK_YD = 3.0f;    // a member inside the arc within the stand and this holds where it stands
     constexpr float COVER_MIN_YD = 1.0f;           // nearer than this to the cover the bearing from it means nothing
     constexpr float COVER_ARRIVED_YD = 1.5f;       // a member this near its spot has arrived
+    constexpr uint32 COVER_LEAD_MS = 3000;         // the window opens this long before the caster's announced cast starts
+    constexpr uint32 COVER_SLACK_MS = 1500;        // and stays open this long after the announced cast's end
+
+    /// Whether the caster's announced timeline (`ScriptedCastTimeline`) lists the rule's spell due within the lead time; the
+    /// ms until it starts.
+    bool AnnouncedCast(Creature const* caster, uint32 spellId, uint32& dueMs)
+    {
+        ScriptedCastTimeline const* const timeline = dynamic_cast<ScriptedCastTimeline const*>(caster->GetAI());
+        if (!timeline)
+            return false;
+        std::vector<ScriptedCastTimeline::UpcomingCast> upcoming;
+        timeline->GetUpcomingCasts(upcoming);
+        bool found = false;
+        for (ScriptedCastTimeline::UpcomingCast const& next : upcoming)
+            if (next.SpellId == spellId && (!found || uint32(next.Due.count()) < dueMs))
+            {
+                dueMs = uint32(std::max<int64>(0, next.Due.count()));
+                found = true;
+            }
+        return found;
+    }
 
     /// The cover window of one rule now: the caster's cast of the rule's spell (the covering creature its target, else
-    /// the one nearest the caster), else a covering creature holding the cast's aura and the nearest living caster.
-    bool FindCover(Player* bot, BotEncounter::CoverRule const& rule, Creature*& cover, Creature*& caster)
+    /// the one nearest the caster), the same cast announced due within the lead time or begun since (`windowEndMs`, kept
+    /// from the announcement to the cast's end), else a covering creature holding the cast's aura and the nearest living
+    /// caster.
+    bool FindCover(Player* bot, BotEncounter::CoverRule const& rule, Creature*& cover, Creature*& caster, uint32& windowEndMs)
     {
         cover = nullptr;
         caster = nullptr;
@@ -45,11 +71,20 @@ namespace
                 continue;
             if (!nearestCaster || bot->GetExactDist2d(candidate) < bot->GetExactDist2d(nearestCaster))
                 nearestCaster = candidate;
+            uint32 dueMs = 0;
+            uint32 const nowMs = getMSTime();
+            if (!BotEncounter::CoverWindowHolds(nowMs, windowEndMs) && AnnouncedCast(candidate, rule.CastSpell, dueMs)
+                && BotEncounter::CoverWindowOpens(dueMs, COVER_LEAD_MS))
+            {
+                SpellInfo const* const info = sSpellMgr->GetSpellInfo(rule.CastSpell, candidate->GetMap()->GetDifficultyID());
+                windowEndMs = BotEncounter::CoverWindowEnd(nowMs, dueMs, info ? info->CalcCastTime() : 0, COVER_SLACK_MS);
+            }
+            bool const announced = BotEncounter::CoverWindowHolds(nowMs, windowEndMs);
             Spell const* const spell = candidate->GetCurrentSpell(CURRENT_GENERIC_SPELL);
-            if (!spell || spell->GetSpellInfo()->Id != rule.CastSpell)
+            if (!announced && (!spell || spell->GetSpellInfo()->Id != rule.CastSpell))
                 continue;
             caster = candidate;
-            Unit* const target = spell->m_targets.GetUnitTarget();
+            Unit* const target = spell ? spell->m_targets.GetUnitTarget() : nullptr;
             for (Creature* const covering : covers)
                 if (covering == target)
                     cover = covering;
@@ -103,7 +138,7 @@ bool BotAI::UpdateEncounterCover()
     Creature* cover = nullptr;
     Creature* caster = nullptr;
     for (BotEncounter::CoverRule const& candidate : policy->Covers)
-        if (FindCover(me, candidate, cover, caster))
+        if (FindCover(me, candidate, cover, caster, _coverWindowEndMs))
         {
             rule = &candidate;
             break;

@@ -95,3 +95,23 @@ TEST_CASE("BotEncounter cover: in front of the cover, beside it or too far is no
     REQUIRE(BotEncounter::InCover(CoverX, CoverY, 10.0f, 0.0f, -6.0f, 0.5f, 1.0f, 10.0f, Arc35));
     REQUIRE(BotEncounter::InCover(CoverX, CoverY, 10.0f, 0.0f, -6.0f, -0.5f, 1.0f, 10.0f, Arc35));
 }
+
+TEST_CASE("BotEncounter cover: an announced cast opens the window within the lead time and holds through the cast", "[bots][encounter][cover]")
+{
+    REQUIRE(BotEncounter::CoverWindowOpens(2500, 3000));
+    REQUIRE(BotEncounter::CoverWindowOpens(3000, 3000));
+    REQUIRE_FALSE(BotEncounter::CoverWindowOpens(3001, 3000));
+    // Announced 3 s ahead of a 7 s cast: open for 3 + 7 + 1.5 s.
+    uint32 const end = BotEncounter::CoverWindowEnd(10000, 3000, 7000, 1500);
+    REQUIRE(end == 21500);
+    REQUIRE(BotEncounter::CoverWindowHolds(10000, end));
+    REQUIRE(BotEncounter::CoverWindowHolds(20999, end));
+    REQUIRE_FALSE(BotEncounter::CoverWindowHolds(21500, end));
+    // No window recorded.
+    REQUIRE_FALSE(BotEncounter::CoverWindowHolds(5000, 0));
+    // Across the clock's wrap.
+    uint32 const wrapEnd = BotEncounter::CoverWindowEnd(0xFFFFF000u, 3000, 7000, 1500);
+    REQUIRE(BotEncounter::CoverWindowHolds(0xFFFFF000u, wrapEnd));
+    REQUIRE(BotEncounter::CoverWindowHolds(2000, wrapEnd));
+    REQUIRE_FALSE(BotEncounter::CoverWindowHolds(9000, wrapEnd));
+}

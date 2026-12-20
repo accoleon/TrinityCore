@@ -50,6 +50,16 @@ namespace BotEncounter
         float const off = std::remainder(std::atan2(y - coverY, x - coverX) - away, 2.0f * float(M_PI));
         return std::fabs(off) <= halfArc;
     }
+
+    /// Whether an announced cast due in `dueMs` opens the window: within the lead time `leadMs`.
+    inline bool CoverWindowOpens(uint32 dueMs, uint32 leadMs) { return dueMs <= leadMs; }
+
+    /// When the window an announcement opens at `nowMs` ends: the cast starts `dueMs` later, runs `castMs`, and the window
+    /// holds `slackMs` past it.
+    inline uint32 CoverWindowEnd(uint32 nowMs, uint32 dueMs, uint32 castMs, uint32 slackMs) { return nowMs + dueMs + castMs + slackMs; }
+
+    /// Whether the window ending at `endMs` still holds at `nowMs` (a wrapping millisecond clock).
+    inline bool CoverWindowHolds(uint32 nowMs, uint32 endMs) { return endMs != 0 && int32(endMs - nowMs) > 0; }
 }
 
 #endif

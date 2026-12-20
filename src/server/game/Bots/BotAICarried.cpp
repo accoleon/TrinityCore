@@ -134,6 +134,8 @@ namespace
 bool BotAI::UpdateChargeBlock()
 {
     constexpr float BLOCK_SPOT_ARRIVED_YD = 1.0f;
+    constexpr int64 BLOCK_IMPACT_HORIZON_MS = 6000;   // a block spot inside an announced impact landing this soon is not taken
+    constexpr float BLOCK_IMPACT_MARGIN_YD = 1.5f;
     constexpr float BLOCK_SPOT_MOVED_YD = 1.5f;
     constexpr int32 BLOCK_CAST_GRACE_MS = 300;
 
@@ -282,6 +284,21 @@ bool BotAI::UpdateChargeBlock()
         _blockWaiting = false;
         return false;
     }
+
+    // A spot inside an announced impact (`BotHazard::NotePendingImpact`) that is not this member's to soak is not stood on:
+    // the hazard escape keeps the member out of the impact instead.
+    if (Map const* const map = me->GetMap())
+        for (BotHazard::PendingImpactInfo const& impact : BotHazard::PendingImpactsOf(map->GetId(), map->GetInstanceId(), 0))
+        {
+            if (impact.Exempt == me->GetGUID() || impact.Radius <= 0.0f || impact.InMs > BLOCK_IMPACT_HORIZON_MS)
+                continue;
+            if (std::hypot(mine.X - impact.X, mine.Y - impact.Y) <= impact.Radius + BLOCK_IMPACT_MARGIN_YD)
+            {
+                endBlock("impact");
+                _blockWaiting = false;
+                return false;
+            }
+        }
 
     // A wait spot (no runner of its own: the blocker stands in front of the still creatures until one runs).
     if (waiting)
