@@ -124,13 +124,15 @@ Creature* BotDungeonMgr::PickRoutePull(Player* bot, Run& run, PullDensity const&
         return nullptr;
 
     Map* const map = bot->GetMap();
-    // A route pull's guide kill is reached when the run's guide order has come to that kill's step; a boss the guide
-    // does not name holds nothing back.
-    auto const reached = [&run](uint32 boss)
+    // A route pull's guide kill is reached when the guide step the run acts on has come to that kill's order; a boss the
+    // guide does not name holds nothing back.
+    BotGuideStep const* const current = CurrentGuideStep(run);
+    uint32 const currentOrder = current ? current->Order : run.Walk.GuideOrder;
+    auto const reached = [&run, currentOrder](uint32 boss)
     {
         for (BotGuideStep const& step : run.Guide->Steps)
             if (step.Action == BotGuideAction::Kill && step.NpcId == boss)
-                return step.Order <= run.Walk.GuideOrder;
+                return step.Order <= currentOrder;
         return true;
     };
     // The creatures of a spawn the puller may still pull: alive, hostile, not given up on.
