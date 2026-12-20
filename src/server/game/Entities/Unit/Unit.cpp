@@ -7610,13 +7610,17 @@ float Unit::SpellCritChanceTaken(Unit const* caster, Spell* spell, AuraEffect co
             return 0.f;
     }
 
-    // for this types the bonus was already added in GetUnitCriticalChance, do not add twice
-    if (caster && spellInfo->DmgClass != SPELL_DAMAGE_CLASS_MELEE && spellInfo->DmgClass != SPELL_DAMAGE_CLASS_RANGED)
-    {
+    // The caster's abilities named by the target's aura (Rend 388539 with Bloodletting, Fazed 441224): GetUnitCriticalChanceTaken
+    // has no spell to test the class mask against, so this is the only place it applies, for every damage class.
+    if (caster)
         crit_chance += GetTotalAuraModifier(SPELL_AURA_MOD_CRIT_CHANCE_FOR_CASTER_WITH_ABILITIES, [caster, spellInfo](AuraEffect const* aurEff) -> bool
         {
             return aurEff->GetCasterGUID() == caster->GetGUID() && aurEff->IsAffectingSpell(spellInfo);
         });
+
+    // for this types the bonus was already added in GetUnitCriticalChance, do not add twice
+    if (caster && spellInfo->DmgClass != SPELL_DAMAGE_CLASS_MELEE && spellInfo->DmgClass != SPELL_DAMAGE_CLASS_RANGED)
+    {
         crit_chance += GetTotalAuraModifier(SPELL_AURA_MOD_CRIT_CHANCE_FOR_CASTER, [caster](AuraEffect const* aurEff) -> bool
         {
             return aurEff->GetCasterGUID() == caster->GetGUID();

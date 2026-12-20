@@ -6557,8 +6557,120 @@ struct at_monk_in_flames : AreaTriggerAI
     uint32 _elapsed = 0;
 };
 
+// 8647 - Mystic Touch: "Your damage weakens the target, increasing Physical damage taken by $113746s1%." The passive is a dummy
+// that DB2 procs on the monk's melee, ranged, spell and periodic damage; each hit that deals damage applies Mystic Touch 113746
+// to its target.
+class spell_monk_mystic_touch : public AuraScript
+{
+    static constexpr uint32 SPELL_MONK_MYSTIC_TOUCH_DEBUFF = 113746;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_MYSTIC_TOUCH_DEBUFF });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        DamageInfo const* damageInfo = eventInfo.GetDamageInfo();
+        Unit const* target = eventInfo.GetActionTarget();
+        return damageInfo && damageInfo->GetDamage() > 0 && target && target != GetTarget() && target->IsAlive();
+    }
+
+    void HandleProc(AuraEffect* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        GetTarget()->CastSpell(eventInfo.GetActionTarget(), SPELL_MONK_MYSTIC_TOUCH_DEBUFF, CastSpellExtraArgs(aurEff));
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_monk_mystic_touch::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_monk_mystic_touch::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 383800 - Counterstrike: "Your next Tiger Palm or Spinning Crane Kick deals 100% increased damage." Effect 0 is the Tiger Palm
+// modifier; effect 1 is a dummy carrying the Spinning Crane Kick bonus whose trigger spell field names Spinning Crane Kick 101546
+// and is not a spell to cast on proc. Tiger Palm spends the charge; the Brewmaster channel 322729 spends it when it starts
+// (spell_monk_counterstrike_spinning_crane_kick).
+class spell_monk_counterstrike : public AuraScript
+{
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        return spellInfo && spellInfo->Id == SPELL_MONK_TIGER_PALM;
+    }
+
+    void PreventSpinningCraneKickCast(AuraEffect* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_monk_counterstrike::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_monk_counterstrike::PreventSpinningCraneKickCast, EFFECT_1, SPELL_AURA_DUMMY);
+    }
+};
+
+// 322729 - Spinning Crane Kick (Brewmaster channel): a channel that starts with Counterstrike 383800 on the monk consumes it;
+// every 107270 pulse of that channel deals 383800 effect 1 percent more (spell_monk_counterstrike_spinning_crane_kick_damage).
+class spell_monk_counterstrike_spinning_crane_kick : public AuraScript
+{
+public:
+    static constexpr uint32 SPELL_MONK_COUNTERSTRIKE_BUFF = 383800;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_MONK_COUNTERSTRIKE_BUFF, EFFECT_1 } });
+    }
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* monk = GetTarget();
+        AuraEffect const* counterstrike = monk->GetAuraEffect(SPELL_MONK_COUNTERSTRIKE_BUFF, EFFECT_1);
+        if (!counterstrike)
+            return;
+        BonusPct = counterstrike->GetAmountAsInt();
+        monk->RemoveAurasDueToSpell(SPELL_MONK_COUNTERSTRIKE_BUFF);
+        TC_LOG_DEBUG("spells.monk", "Counterstrike 383800 of {} consumed by Spinning Crane Kick 322729: +{}% damage this channel",
+            monk->GetName(), BonusPct);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_monk_counterstrike_spinning_crane_kick::HandleApply, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL);
+    }
+
+    int32 BonusPct = 0;
+};
+
+// 107270 - Spinning Crane Kick (damage): the pulses of a Brewmaster channel 322729 that consumed Counterstrike 383800.
+class spell_monk_counterstrike_spinning_crane_kick_damage : public SpellScript
+{
+    static constexpr uint32 SPELL_MONK_SPINNING_CRANE_KICK_BREWMASTER = 322729;
+
+    void CalcCounterstrikeBonus(SpellEffectInfo const& /*effectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        Unit* caster = GetCaster();
+        Aura* channel = caster->GetAura(SPELL_MONK_SPINNING_CRANE_KICK_BREWMASTER, caster->GetGUID());
+        if (spell_monk_counterstrike_spinning_crane_kick const* script = channel ? channel->GetScript<spell_monk_counterstrike_spinning_crane_kick>() : nullptr)
+            if (script->BonusPct > 0)
+                AddPct(pctMod, script->BonusPct);
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_monk_counterstrike_spinning_crane_kick_damage::CalcCounterstrikeBonus);
+    }
+};
+
 void AddSC_monk_spell_scripts()
 {
+    RegisterSpellScript(spell_monk_mystic_touch);
+    RegisterSpellScript(spell_monk_counterstrike);
+    RegisterSpellScript(spell_monk_counterstrike_spinning_crane_kick);
+    RegisterSpellScript(spell_monk_counterstrike_spinning_crane_kick_damage);
     RegisterSpellScript(spell_monk_brewmaster_12_1_2pc_breath_of_fire);
     RegisterSpellScript(spell_monk_brewmaster_12_1_2pc_keg_smash);
     RegisterSpellScript(spell_monk_fiery_shrapnel);
