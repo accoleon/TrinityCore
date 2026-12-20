@@ -342,7 +342,6 @@ namespace
         run.Pull.WalkSecureSpentMs = 0;
         run.Pull.WalkSecureLeg = 0;
         run.Pull.WalkSecureLegSpentMs = 0;
-        run.Pull.WalkLeashing = false;
     }
 
     /// A drawn creature this close to the puller walks with it to the next leg.
@@ -454,12 +453,6 @@ namespace
     /// within `LATER_DRAW_SKIP_YD` (the taunt's range bounds both).
     constexpr float LATER_DRAW_YD = 30.0f;
     constexpr float LATER_DRAW_SKIP_YD = 40.0f;
-    /// While a drawn creature attacks the puller and its health is under this, the puller does not stand farther than
-    /// `LEASH_YD` from the members' wait point (the healer's reach less the members' wait radius): it walks back.
-    constexpr float LEASH_HP_PCT = 80.0f;
-    constexpr float LEASH_YD = 32.0f;
-    constexpr float LEASH_BACK_YD = 24.0f;
-
     /// The members' wait point of the gather in progress.
     Position GatherWait(Run const& run)
     {
@@ -492,36 +485,6 @@ namespace
             .UInt("leg", run.Pull.WalkLegIdx).UInt("spell", taunt).Real("distance", yd).Real("wait_yd", tank->GetExactDist2d(GatherWait(run)))
             .Real("tank_hp_pct", tank->GetHealthPct()).Real("seconds", getMSTimeDiff(run.Chain.ChainStartMs, getMSTime()) / 1000.0).Emit();
         return cast;
-    }
-
-    /// The puller under attack and hurt walks back within the healer's reach of the members' wait point before it walks on.
-    /// True while it walks back.
-    bool Leash(Player* tank, Run& run, bool movementOverridden)
-    {
-        Position const wait = GatherWait(run);
-        float const yd = tank->GetExactDist2d(wait);
-        bool const hurt = tank->GetHealthPct() < LEASH_HP_PCT && !tank->getAttackers().empty();
-        if (!run.Pull.WalkLeashing)
-        {
-            if (!hurt || yd <= LEASH_YD)
-                return false;
-            run.Pull.WalkLeashing = true;
-            RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "leash").UInt("chain", run.Chain.ChainId)
-                .UInt("leg", run.Pull.WalkLegIdx).Real("wait_yd", yd).Real("tank_hp_pct", tank->GetHealthPct())
-                .UInt("attackers", uint32(tank->getAttackers().size())).Real("seconds", getMSTimeDiff(run.Chain.ChainStartMs, getMSTime()) / 1000.0).Emit();
-        }
-        else if (yd <= LEASH_BACK_YD || tank->getAttackers().empty())
-        {
-            run.Pull.WalkLeashing = false;
-            return false;
-        }
-        if (movementOverridden)
-            return true;
-        MotionMaster* const motion = tank->GetMotionMaster();
-        bool const pointing = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE && tank->isMoving();
-        if (!pointing && BotAI::MayMoveBot(tank, MoveOwner::Run, "pull_leash"))
-            motion->MovePoint(0, wait.GetPositionX(), wait.GetPositionY(), wait.GetPositionZ());
-        return true;
     }
 }
 
@@ -1018,11 +981,6 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
 
     if (run.Pull.WalkGather && target && !order->Walk.Open)
     {
-        if (Leash(tank, run, movementOverridden))
-        {
-            order->Walk.MovedIdx = UINT32_MAX;
-            return finish(true);
-        }
         // A later leg's creature the puller already sees within its taunt's reach (and this leg's does not) is drawn from
         // where it stands; its leg ends when it joins the fight.
         if (!movementOverridden && !target->IsInCombat() && !tank->IsWithinDistInMap(target, LATER_DRAW_SKIP_YD))

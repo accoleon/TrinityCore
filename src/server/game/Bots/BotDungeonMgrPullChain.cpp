@@ -30,6 +30,32 @@ namespace
     // The members keep their wait point while the tank stands within this of it and the point stays clear: they stand
     // (a healer casts) while the tank draws nearby, and walk up the trail only when it leaves their reach.
     constexpr float BOT_DUNGEON_CHAIN_WAIT_KEEP_YD = 24.0f;
+    // A creature fighting the party within this of the wait point is in the members' fight: the melee members walk to it
+    // and fight it while the tank draws the next legs (the tank fights within `BOT_DUNGEON_CHAIN_WAIT_KEEP_YD` of the point).
+    constexpr float BOT_DUNGEON_CHAIN_FIGHT_YD = 26.0f;
+
+    template <typename RunT>
+    Position ChainWaitOf(RunT const& run)
+    {
+        return run.Chain.ChainTrail.empty() ? Position(run.Chain.ChainStopX, run.Chain.ChainStopY, run.Chain.ChainStopZ) : run.Chain.ChainWait;
+    }
+}
+
+bool BotDungeonMgr::ChainFightReach(Player* bot, Unit* creature)
+{
+    if (!bot || !creature || !creature->IsAlive() || !creature->IsInCombat() || !bot->GetMap() || !bot->GetMap()->IsDungeon())
+        return false;
+    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+    if (!entry || entry->MapId != bot->GetMapId())
+        return false;
+    Run const& run = *entry;
+    if (!run.Chain.ChainGathering || run.Wipe || run.Ending)
+        return false;
+    Unit* const victim = creature->GetVictim();
+    Player* const player = victim ? victim->ToPlayer() : nullptr;
+    if (!player || !bot->GetGroup() || player->GetGroup() != bot->GetGroup())
+        return false;
+    return creature->GetExactDist2d(ChainWaitOf(run)) <= BOT_DUNGEON_CHAIN_FIGHT_YD;
 }
 
 
@@ -169,7 +195,12 @@ bool BotDungeonMgr::ChainGatherOwnsMovement(Player* bot)
     MotionMaster* const motion = bot->GetMotionMaster();
     MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
     // Until the tank's trail has its first point the wait point is the stop point.
-    Position const wait = run.Chain.ChainTrail.empty() ? Position(run.Chain.ChainStopX, run.Chain.ChainStopY, run.Chain.ChainStopZ) : run.Chain.ChainWait;
+    Position const wait = ChainWaitOf(run);
+    // A melee member fighting a creature of the party's fight within the fight reach of the wait point: its combat
+    // posture places it (UpdateChainGatherAssist).
+    if (Unit* const victim = bot->GetVictim(); victim && BotAI::ResolveCombatPosture(bot) == BotAI::CombatPosture::Melee
+        && ChainFightReach(bot, victim))
+        return true;
     if (bot->GetExactDist2d(wait) > BOT_DUNGEON_CHAIN_MEMBER_YD)
     {
         // The member walks up the tank's trail, a step at a time from the trail point nearest it, so its walk stays on

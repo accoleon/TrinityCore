@@ -1325,7 +1325,8 @@ void BotAI::UpdateChainGatherAssist()
         if (!creature || !creature->IsAlive() || creature->IsControlledByPlayer() || !me->IsValidAttackTarget(creature)
             || CarriesNoDamageMark(creature))
             return false;
-        if (posture == CombatPosture::Melee ? !me->IsWithinMeleeRange(creature) : me->GetDistance(creature) > reach)
+        if (posture == CombatPosture::Melee ? !me->IsWithinMeleeRange(creature) && !sBotDungeonMgr->ChainFightReach(me, creature)
+                                            : me->GetDistance(creature) > reach)
             return false;
         if (!me->IsWithinLOSInMap(creature))
             return false;
@@ -1379,6 +1380,9 @@ void BotAI::UpdateChainGatherAssist()
             me->SetInCombatWith(target);
     }
     FaceForAction(me, target);
+    // A melee member walks to the party's fight within the wait point's fight reach and takes its place there.
+    if (posture == CombatPosture::Melee && sBotDungeonMgr->ChainFightReach(me, target))
+        UpdateCombatPosture(target, ResolveInstanceTank(target));
 }
 
 Unit* BotAI::ChainFocusPick(std::function<bool(Unit*)> const& usable) const

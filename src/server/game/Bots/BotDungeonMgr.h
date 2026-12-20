@@ -322,6 +322,9 @@ public:
     /// to the wait point (`ChainTrailStep`) and fights only what already fights the party: true while the gather owns its
     /// movement (it moves it).
     bool ChainGatherOwnsMovement(Player* bot);
+    /// Whether \a creature, fighting \a bot's party during its chained gather, stands within the members' fight reach of
+    /// the wait point (`BOT_DUNGEON_CHAIN_FIGHT_YD`): a melee member walks to it and fights it there.
+    bool ChainFightReach(Player* bot, Unit* creature);
     /// Whether \a bot, a member other than the tank, is in a chained pull (gathering or fighting it): its damage goes to
     /// the lowest-health creature fighting the party first (`BotAI::ChainFocusPick`).
     bool ChainPullFocus(Player* bot);
@@ -743,7 +746,6 @@ private:
             uint32 WalkSecureSpentMs = 0;   // the gather's time spent working drawn creatures
             uint32 WalkSecureLeg = 0;       // the leg (index + 1) `WalkSecureLegSpentMs` belongs to
             uint32 WalkSecureLegSpentMs = 0;
-            bool WalkLeashing = false;      // the puller walks back within the healer's reach of the members' wait point
             /// Creatures seen fighting the party during the current pull that are not in `Pack` (one
             /// `Group.pull.add` row each).
             std::set<ObjectGuid> AddsSeen;   // bot-state: owner Run
