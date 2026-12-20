@@ -477,8 +477,8 @@ namespace BotKickPlan
                     passed(kicker, kicker->Alive ? "no_kick" : "dead");
                     continue;
                 }
-                // The healer's interrupt is kept for the casts that heal, crowd-control or kill (danger 1-3): the retail
-                // Den of Nalorakk healers kick 1-3 times a run (0.06 of the party's kicks), mostly Healing Breeze.
+                // The healer's interrupt is kept for the casts that heal, crowd-control or kill (danger 1-3): retail healers
+                // kick rarely, and a heal is what they kick.
                 if (kicker->Healer && need.Danger > config.HealerMaxDanger)
                 {
                     passed(kicker, "healer_kept");

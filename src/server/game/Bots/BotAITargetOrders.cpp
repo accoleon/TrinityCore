@@ -613,9 +613,9 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
             std::stable_sort(carried.begin(), carried.end(), [&](Creature const* x, Creature const* y) { return rank(x) < rank(y); });
         }
         // A trash fight's guard casters: the creatures fighting the party whose casts heal or crowd-control
-        // (`BotRotationMgr::GuardCasts`), from the first moment they fight it, as retail parties keep a melee member on the
-        // Earthwhisper Tender (+2..+5: 3.7 yd from the nearest melee damage dealer at a Healing Breeze); a guard given only
-        // once no member stood next to the caster arrived after its cast began. A creature a carry holds is left to it.
+        // (`BotRotationMgr::GuardCasts`), from the first moment they fight it: retail parties keep a melee member on such a
+        // caster, and a guard given only once no member stands next to it arrives after its cast began. A creature a carry
+        // holds is left to it.
         std::vector<Creature*> guards;
         if (!policy && !carryBoss)
         {

@@ -204,8 +204,8 @@ public:
 protected:
     void OnCastComplete(Creature* /*xalatath*/, Player* fighter) override
     {
-        // The ring lies round the party's tank: the retail log's waves removed whole by the tank's Incapacitating Roar (10 yd
-        // round the druid) while the other members stood 20-38 yd off the party's centre.
+        // The ring lies round the party's tank: retail waves are removed whole by the tank's Incapacitating Roar (10 yd round
+        // the druid) while the other members stand far off the party's centre.
         Player* const centre = FindTank(fighter);
         _wave = Wave();
         _wave.Fighter = centre->GetGUID();
