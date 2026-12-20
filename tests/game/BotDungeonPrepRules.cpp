@@ -33,12 +33,15 @@ TEST_CASE("BotDungeonPrepRules: a dry healer short on mana is not held for", "[b
 
 TEST_CASE("BotDungeonPrepRules: the keystone waits for a healer to drink to full", "[bots][dungeonprep]")
 {
-    REQUIRE(KeystoneWaitsForDrink(true, 70.0f, true, 19));
-    REQUIRE_FALSE(KeystoneWaitsForDrink(true, 100.0f, true, 19));
-    REQUIRE(KeystoneWaitsForDrink(false, 44.0f, false, 20));
+    REQUIRE(KeystoneWaitsForDrink(true, 70.0f, 100.0f, true, 19));
+    REQUIRE_FALSE(KeystoneWaitsForDrink(true, 100.0f, 100.0f, true, 19));
+    REQUIRE(KeystoneWaitsForDrink(false, 44.0f, 95.0f, false, 20));
     // Nothing to drink: the key goes in.
-    REQUIRE_FALSE(KeystoneWaitsForDrink(false, 44.0f, false, 0));
-    REQUIRE_FALSE(KeystoneWaitsForDrink(false, 95.0f, true, 20));
+    REQUIRE_FALSE(KeystoneWaitsForDrink(false, 44.0f, 95.0f, false, 0));
+    REQUIRE_FALSE(KeystoneWaitsForDrink(false, 95.0f, 100.0f, true, 20));
+    // Full mana, not ready for its health (a staged bot at 21% health): a drink gives nothing.
+    REQUIRE_FALSE(KeystoneWaitsForDrink(false, 100.0f, 21.0f, false, 20));
+    REQUIRE_FALSE(KeystoneWaitsForDrink(false, 60.0f, 21.0f, false, 20));
 }
 
 TEST_CASE("BotDungeonPrepRules: a short stack of drinks is topped up once", "[bots][dungeonprep]")

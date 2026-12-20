@@ -32,10 +32,10 @@ namespace BotDungeonPrepRules
     }
 
     /// Before the keystone goes in, a healer is waited for while it drinks to full, or while it is below its ready
-    /// line with a drink to drink.
-    constexpr bool KeystoneWaitsForDrink(bool drinking, float manaPct, bool ready, uint32 drinksCarried)
+    /// line for mana (not health, which it heals itself) with a drink to drink.
+    constexpr bool KeystoneWaitsForDrink(bool drinking, float manaPct, float healthPct, bool ready, uint32 drinksCarried)
     {
-        return (drinking && manaPct < 100.0f) || (!ready && drinksCarried > 0);
+        return manaPct < 100.0f && (drinking || (!ready && drinksCarried > 0 && manaPct <= healthPct));
     }
 
     /// The drinks a member that drinks is stocked with at a run's start: none while it carries \a low or more,

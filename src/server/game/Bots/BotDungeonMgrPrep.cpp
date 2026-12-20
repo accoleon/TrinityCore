@@ -1150,7 +1150,7 @@ bool BotDungeonMgr::UpdateKeystone(Player* bot, Run& run, uint32 now, bool movem
                         continue;
                     bool const drinkingNow = sBotQuestMgr->IsDrinking(member);
                     bool const sipping = drinkingNow && member->GetPowerPct(POWER_MANA) < 100.0f;
-                    if (BotDungeonPrepRules::KeystoneWaitsForDrink(drinkingNow, member->GetPowerPct(POWER_MANA),
+                    if (BotDungeonPrepRules::KeystoneWaitsForDrink(drinkingNow, member->GetPowerPct(POWER_MANA), member->GetHealthPct(),
                         sBotRotationMgr->IsReadyForCombat(member), BotConsumables::Count(member, BotConsumables::Category::Drink)))
                         drinking += Trinity::StringFormat("{}{} {} ({:.0f}% mana)", drinking.empty() ? "" : ", ", member->GetName(),
                             sipping ? "drinking" : "to drink", member->GetPowerPct(POWER_MANA));
