@@ -1,0 +1,138 @@
+encounter 10: Sentinel of Winter (3208), Mythic, map 2825, kill, 0:37 (38.0 s), group 5, started 2026-12-19 17:11:05 PST
+
+Damage done
+player       spec                role     ilvl  bot   amount     dps  share%  active%  cast/min  deaths
+Tretrarreis  Warrior-Arms        dps     339.1  bot  5694477  149941    31.8     86.6      52.1       0
+Tuflashor    Druid-Feral         dps     335.8  bot  5089240  134005    28.4     85.1      58.5       0
+Saedragliax  Rogue-Outlaw        dps     338.9  bot  4285381  112839    23.9     97.5      61.6       0
+Kukokarn     Shaman-Restoration  healer  338.4  bot  1610599   42409     9.0     98.6      47.4       0
+Viadok       Monk-Brewmaster     tank    335.8  bot  1219438   32109     6.8     63.0      47.4       0
+
+Healing done
+player       spec                role     ilvl   amount    hps  share%  overheal%
+Kukokarn     Shaman-Restoration  healer  338.4  3262663  85909    89.8       37.0
+Tuflashor    Druid-Feral         dps     335.8   368981   9716    10.2       80.6
+Tretrarreis  Warrior-Arms        dps     339.1     1840     48     0.1       99.3
+
+Damage taken by player
+player       role     amount  absorbed   dtps  deaths
+Saedragliax  dps     1304546    416659  34350       0
+Tretrarreis  dps     1047391    727041  27579       0
+Tuflashor    dps      839601     12131  22108       0
+Viadok       tank     422146    373602  11116       0
+Kukokarn     healer   246492    114199   6490       0
+
+Damage taken by ability (top 10)
+  spell  ability                attacker            amount  share%  absorbed  hits  max_hit  victims
+1235795  Shattering Frostspike  Sentinel of Winter  910691    23.6     98636     4   256161        4
+1235549  Glacial Torment        Sentinel of Winter  873563    22.6    597671    15    57759        3
+1235635  Raging Squall          Sentinel of Winter  837490    21.7    421087     3   302356        3
+1235641  Raging Squall          entry 244696        816286    21.1    152636     6   136449        3
+      0  Melee                  Sentinel of Winter  356413     9.2    320351    10    11376        1
+ 124255  Stagger                player               65733     1.7     53251    34     3098        1
+
+Spells (top 10 per player)
+player       kind    source    spell  name                     amount  share%  hits  crit%     avg  casts
+Viadok       damage           205523  Blackout Kick            334888    27.5    10   30.0   33489      9
+Viadok       damage          1305374  Devour Morsel            185153    15.2     9   33.3   20573
+Viadok       damage           100780  Tiger Palm               163135    13.4     2    0.0   81568      2
+Viadok       damage           121253  Keg Smash                117102     9.6     7   28.6   16729      6
+Viadok       damage                0  Melee                    115164     9.4    11   36.4   10469
+Viadok       damage           322109  Touch of Death            89506     7.3     1    0.0   89506      1
+Viadok       damage           115181  Breath of Fire            87474     7.2     4   50.0   21868      3
+Viadok       damage           107270  Spinning Crane Kick       70307     5.8    36   36.1    1953
+Viadok       damage          1286970  Rune of Unleashed Fire    45429     3.7     6    0.0    7572
+Viadok       damage          1287663  Rune of Lingering         11280     0.9    30    0.0     376
+Kukokarn     damage           285452  Lava Burst               744435    46.2     7  100.0  106348
+Kukokarn     damage           188196  Lightning Bolt           401886    25.0     3  100.0  133962      3
+Kukokarn     damage           378597  Acid Rain                199664    12.4     9   55.6   22185
+Kukokarn     damage           188389  Flame Shock              183186    11.4    28   46.4    6542
+Kukokarn     damage           188443  Chain Lightning           43566     2.7     1    0.0   43566      1
+Kukokarn     damage          1286970  Rune of Unleashed Fire    28462     1.8     4    0.0    7116
+Kukokarn     damage          1287663  Rune of Lingering          9400     0.6    25    0.0     376
+Kukokarn     absorb          1307578  Soulcoil Barrier        1233757    37.8    40    0.0   30844
+Kukokarn     heal              61295  Riptide                  376828    11.5    10   60.0   37683      3
+Kukokarn     heal               1064  Chain Heal               316538     9.7    12   25.0   26378
+Tuflashor    damage             1079  Rip                      773777    15.2    27   25.9   28658      2
+Tuflashor    damage             5221  Shred                    761338    15.0    13   38.5   58564     13
+Tuflashor    damage                0  Melee                    750190    14.7    50   28.0   15004
+Tuflashor    damage            22568  Ferocious Bite           625384    12.3     6   16.7  104231      6
+Tuflashor    damage           155722  Rake                     591198    11.6    19   57.9   31116
+Tuflashor    damage           441591  Ravage                   554737    10.9     2   50.0  277368      2
+Tuflashor    damage          1271636  Twin Claw                276785     5.4     6   33.3   46131
+Tuflashor    damage           441812  Dreadful Wound           216273     4.2     9   33.3   24030
+Tuflashor    damage           106785  Swipe                    132490     2.6     3  100.0   44163      2
+Tuflashor    damage           391710  Rampant Ferocity         127450     2.5     3    0.0   42483
+Tretrarreis  damage            12294  Mortal Strike           1461205    25.7    12   66.7  121767      6
+Tretrarreis  damage                0  Melee                    637798    11.2    21   42.9   30371
+Tretrarreis  damage             7384  Overpower                560146     9.8     5   60.0  112029      5
+Tretrarreis  damage          1269383  Heroic Strike            555396     9.8     4   50.0  138849      4
+Tretrarreis  damage            50622  Bladestorm               421417     7.4    13   30.8   32417
+Tretrarreis  damage           260798  Execute                  270060     4.7     3   33.3   90020
+Tretrarreis  damage           446005  Reap the Storm           242180     4.3     3   33.3   80727
+Tretrarreis  damage          1306624  Perfected Guillotine     228523     4.0     2   50.0  114262
+Tretrarreis  damage              845  Cleave                   226715     4.0     6   50.0   37786      5
+Tretrarreis  damage           262115  Deep Wounds              226243     4.0    29   37.9    7801
+Saedragliax  damage            86392  Main Gauche             1513686    35.3    57   59.6   26556
+Saedragliax  damage                0  Melee                    646206    15.1    57   54.4   11337
+Saedragliax  damage          1306624  Perfected Guillotine     569964    13.3     4   25.0  142491
+Saedragliax  damage             2098  Dispatch                 458726    10.7    10   50.0   45873      9
+Saedragliax  damage           185763  Pistol Shot              455765    10.6    21   90.5   21703      7
+Saedragliax  damage           193315  Sinister Strike          179992     4.2    16   50.0   11250     16
+Saedragliax  damage           197834  Sinister Strike          111532     2.6     7   85.7   15933
+Saedragliax  damage          1306635  Venomfang                108009     2.5    28   35.7    3857
+Saedragliax  damage           315341  Between the Eyes          93914     2.2     1  100.0   93914      1
+Saedragliax  damage          1306639  Venomfang Burst           63325     1.5    12   58.3    5277
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key           value  text
+0:03  cooldown  1291894.0  Kukokarn (healer) Soulcoiler Ritual Vessel
+0:06  cooldown   107574.0  Tretrarreis (dps) Avatar
+0:07  cooldown  1277933.0  Saedragliax (dps) Preparation
+0:10  cooldown  1297761.0  Tuflashor (dps) Voracious Heart of Ula'tek
+0:11  cooldown  1297761.0  Viadok (tank) Voracious Heart of Ula'tek
+0:15  cooldown   381989.0  Saedragliax (dps) Keep It Rolling
+0:17  cooldown   106898.0  Tuflashor (dps) Stampeding Roar
+0:20  cooldown   102543.0  Tuflashor (dps) Incarnation: Avatar of Ashamane
+0:22  cooldown   446035.0  Tretrarreis (dps) Bladestorm
+0:33  cooldown   322109.0  Viadok (tank) Touch of Death
+0:33  cooldown     2983.0  Saedragliax (dps) Sprint
+
+Encounter note counts
+key        n
+cooldown  11
+
+Targets
+ entry  name                  max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+244100  Sentinel of Winter      17199096     17191525    17191525        17191525     100.0       1.0       1
+244759  Fractured Shivercore      682504       682504      682504          682504     100.0       1.0       1
+244759  Fractured Shivercore      682504        25106       25106           25106     100.0       1.0       0
+
+Damage by target per phase (players' damage_done rows); phase source: none
+phase  stage  t           entry  name                     M    k/s
+    1  Fight  0:00-0:37  244100  Sentinel of Winter    17.2  452.9
+    1  Fight  0:00-0:37  244759  Fractured Shivercore   0.7   18.6
+
+Enemy units: first damage taken, death and lifetime (s into the pull; alive = still alive at the kill)
+ entry  name                  unit    first_s  death_s  life_s
+244759  Fractured Shivercore  1          28.0  33.4        5.3
+244759  Fractured Shivercore  2          29.1  alive       8.9
+244759  Fractured Shivercore  median           1 alive     5.3
+244100  Sentinel of Winter    1           0.0  38.0       38.0
+244100  Sentinel of Winter    median           0 alive    38.0
+
+check: health lost over the targets 17899135, damage_all 17899135, damage_players 17899135; player damage rows (amount only, absorbs and overkill excluded) 17899135
+
+Interrupts: per enemy spell, the cast bars begun (Combat.timeline.entry cast_bar added, one per cast), interrupted (interrupt_outcome interrupted), kicks fired (interrupt what=kick), doubled (2+ kicks at one cast_id), wasted (interrupt_outcome not-casting or not-interruptible)
+  spell  ability          begun  interrupted  fraction  kicks  kicks/interrupted  doubled  wasted  kickers
+1235829  Winter's Shroud      2            2       1.0      2                1.0        0       0  Kukokarn (Shaman-Restoration) 1, Tuflashor (Druid-Feral) 1
+  77130  Purify Spirit        0            0                0                           0       0
+
+Controller orders per spell (Group.controller.order: issued, refused by reason, expired, reassigned = issued with replaces, landed, missed)
+  spell  ability          issued  refused  expired  reassigned  landed  missed
+1235829  Winter's Shroud       2  0              0           0       2       0
+  77130  Purify Spirit         2  0              0           0       2       0
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1901a encounter 10 --json)

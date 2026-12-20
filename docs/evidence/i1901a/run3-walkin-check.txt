@@ -1,0 +1,6 @@
+PASS  3  log  1 >= 1  Walk-in: group .* set difficulty .* -> 23 through the client
+PASS  4  log  1 >= 1  Staged group .* registered \(travel 2825 difficulty 23
+PASS  5  db  5 == 5  SELECT COUNT(*) FROM character_instance_lock WHERE mapId=282
+PASS  6  db  5 == 5  SELECT COUNT(*) FROM character_instance_lock WHERE mapId=282
+PASS  8  db  0 == 0  SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.gu
+check: 5 passed, 0 failed

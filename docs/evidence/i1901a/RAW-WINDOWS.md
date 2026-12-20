@@ -1,2 +1,2 @@
 # Raw windows, i1901a
-- `$RUNTIME_ROOT/evidence/i1901a/bots-events.sqlite.zst` (= /home/accoleon/wowmidnight-runtime/evidence/i1901a/bots-events.sqlite.zst), zstd of the slice's final bots-events.sqlite (run_id 1-10), md5 of the .zst 4a22724aea3185df39307814515cc9aa; md5 of the uncompressed database 9ece43fb3f34381e24c549620592a525.
+- /home/accoleon/wowmidnight-runtime/evidence/i1901a/bots-events.sqlite.zst: zstd of the slice's final bots-events.sqlite (run_id 1-12; this port's walk-in and clear are run_id 11-12, encounters 9-11). md5 of the .zst d98c913d240a3de9c1a3b47a23d31ef6; md5 of the uncompressed database 97adb1e755ecf983d3f1765f7a5bb126.
