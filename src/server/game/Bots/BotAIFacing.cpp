@@ -17,6 +17,7 @@
 
 #include "BotConsumables.h"
 #include "BotAIInternal.h"
+#include "BotTankFacing.h"
 
 namespace
 {
@@ -931,12 +932,35 @@ void BotAI::FaceForAction(Player* bot, WorldObject const* target)
         if (ai->_faceHold.Active && ai->_faceHold.Target != target->GetGUID())
             return;
         float orientation = 0.0f;
-        if (!ai->CleaveFacing(target, orientation))
+        if (!ai->CleaveFacing(target, orientation) && !ai->TankPackFacing(target, orientation))
             orientation = bot->GetAbsoluteAngle(target);
         bot->SetOrientation(orientation);
         return;
     }
     bot->SetInFront(target);
+}
+
+bool BotAI::TankPackFacing(WorldObject const* target, float& orientation) const
+{
+    // The melee swing's arc (Unit::GetAttackSwingError: 120 degrees) bounds the turn, less this margin.
+    constexpr float SwingHalfArcRad = float(M_PI) / 3.0f;
+    constexpr float SwingMarginRad = 0.1f;
+
+    Unit const* const victim = target->ToUnit();
+    if (!victim || !me->IsInCombat() || me->IsFriendlyTo(victim) || !sBotConfig->Combat.TankFrontArc || !sBotLfgMgr->IsPartyTank(me))
+        return false;
+    std::vector<float> bearings;
+    for (Unit const* attacker : me->getAttackers())
+        if (attacker->IsAlive() && attacker->IsWithinMeleeRange(me))
+            bearings.push_back(me->GetAbsoluteAngle(attacker));
+    if (bearings.size() < 2)
+        return false;
+    float const targetBearing = me->GetAbsoluteAngle(target);
+    float const facing = BotTankFacing::PackFacing(targetBearing, bearings, SwingHalfArcRad - SwingMarginRad);
+    if (facing == targetBearing)
+        return false;
+    orientation = Position::NormalizeOrientation(facing);
+    return true;
 }
 
 bool BotAI::CleaveFacing(WorldObject const* target, float& orientation) const

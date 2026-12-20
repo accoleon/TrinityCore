@@ -352,6 +352,10 @@ public:
     /// On its cleave spot, facing an action at one of the spot's two bosses: the bearing between the two when both lie
     /// inside the frontal cone a cleave and a melee swing need from it; false otherwise.
     bool CleaveFacing(WorldObject const* target, float& orientation) const;
+    /// A party tank in combat facing an action at a hostile target: the bearing inside the target's swing arc that
+    /// puts the most attackers in melee reach in its front half, where it dodges, parries and blocks them
+    /// (`BotTankFacing::PackFacing`); false when facing the target itself does as well.
+    bool TankPackFacing(WorldObject const* target, float& orientation) const;
 
 public:
     /// This bot's open fight record (owned by its map thread; BotFightMgr).
