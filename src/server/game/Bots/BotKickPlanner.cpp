@@ -527,7 +527,7 @@ namespace BotKickPlan
                 if (canStepIn && !stepIn)
                     stepIn = kicker;
                 else if (!canStepIn)
-                    passed(kicker, "out_of_reach");
+                    passed(kicker, ("out_of_reach(" + std::to_string(int(reach->DistanceYd + 0.5f)) + ")").c_str());
             }
             if (waitForPlanned)
                 continue;

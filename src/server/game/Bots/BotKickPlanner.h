@@ -69,6 +69,7 @@ namespace BotKickPlan
         bool InRange = false;           // in the interrupt's range with line of sight
         bool StepIn = false;            // a melee kicker that may walk in
         uint32 TravelMs = 0;            // the walk's time
+        float DistanceYd = 0.0f;        // from the kicker to the caster
     };
 
     /// One enemy cast to kick: a cast bar that is open (\a CastId set) or a cast the party's timeline expects.

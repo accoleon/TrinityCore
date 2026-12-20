@@ -737,6 +737,7 @@ namespace
         BotKickPlan::Reach reach;
         reach.Bot = bot->GetGUID();
         reach.Caster = caster->GetGUID();
+        reach.DistanceYd = bot->GetDistance(caster);
         if (KickInRange(bot, kick, caster))
         {
             reach.InRange = true;
@@ -1219,6 +1220,9 @@ namespace
     /// A stop on a cast a kicker can still take is ordered only this long before the stop's own last moment (its cast and
     /// hold delay, the kick band's last window): the controller's tick and the executor's tick fit in it.
     constexpr uint32 STOP_LAST_WINDOW_MS = 900;
+    /// A stop on affix casts waits until the first of the casts it covers has this long left past the stop's own last moment:
+    /// a wave's casters appear over a few seconds, and the stop cast then covers the whole wave.
+    constexpr uint32 STOP_AFFIX_WINDOW_MS = 2000;
     /// At most this many stops are ordered per party per pass.
     constexpr uint32 STOP_ORDERS_PER_PASS = 3;
 
@@ -1596,6 +1600,17 @@ void BotRotationMgr::PlanStopOrders(BotInstanceController& controller, Map* map,
                             // An area stop is kept for two casts or more; one cast is a kick's or a single-target stop's.
                             if (pick.Covers.size() < 2)
                                 continue;
+                            // Affix casts: only once the first of them is in the stop's window.
+                            bool affixOnly = true;
+                            bool affixDue = false;
+                            for (std::size_t i : pick.Covers)
+                            {
+                                affixOnly = affixOnly && open[i].Affix;
+                                affixDue = affixDue || (open[i].Affix && BotKickPlan::Diff(open[i].Need->EndMs, now)
+                                    <= int64(walkMs + castMs + config.MinRemainingMs + STOP_AFFIX_WINDOW_MS));
+                            }
+                            if (affixOnly && !affixDue)
+                                continue;
                             if (ability.NeedsTarget)
                                 pick.Target = open[pick.Covers.front()].Caster;
                             if (!best.Bot || better(pick))
@@ -1615,6 +1630,8 @@ void BotRotationMgr::PlanStopOrders(BotInstanceController& controller, Map* map,
                             if (BotKickPlan::Diff(o.Need->EndMs, now) < int64(castMs + config.MinRemainingMs))
                                 continue;
                             if (!o.Affix && o.KickLater && BotKickPlan::Diff(o.Need->EndMs, now) > int64(castMs + config.MinRemainingMs + STOP_LAST_WINDOW_MS))
+                                continue;
+                            if (o.Affix && BotKickPlan::Diff(o.Need->EndMs, now) > int64(castMs + config.MinRemainingMs + STOP_AFFIX_WINDOW_MS))
                                 continue;
                             Pick pick;
                             pick.Bot = member;

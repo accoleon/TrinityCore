@@ -1,0 +1,68 @@
+## +2..+5 (24748409 27453127 25942770 27421393)
+run 24748409 +2 2AhFmPGyctndH8JY#35: 10 interrupts
+
+run 27453127 +3 BKmLRjCTyhGfntd3#1: 14 interrupts
+
+run 25942770 +4 QN2hGZJcCbpRAjDr#2: 8 interrupts
+
+run 27421393 +5 cnCZBPXW96R3bQ4z#7: 23 interrupts
+
+per player: interrupts, the kick used, and what it cut
+  +2  Windwalker Monk (dps)                      3  gap median 20.4 s    _kick Spear Hand Strike x2, Scavenge 1239394 x1, Healing Breeze 1297696 x1, None None x1, _kick Leg Sweep x1
+  +2  Restoration Shaman (healers)               1                       Earth Bolt 1241214 x1, _kick Wind Shear x1
+  +2  Blood DeathKnight (tanks)                  4  gap median 23.0 s    _kick Mind Freeze x4, Earth Bolt 1241214 x3, Healing Breeze 1297696 x1
+  +2  BeastMastery Hunter (dps)                  2  gap median 47.6 s    _kick Counter Shot x2, Healing Breeze 1297696 x1, Earth Bolt 1241214 x1
+  +3  Protection Warrior (tanks)                 6  gap median 16.7 s    Earth Bolt 1241214 x5, _kick Pummel x5, None None x1, _kick Shockwave x1
+  +3  Arcane Mage (dps)                          2  gap median 44.8 s    _kick Counterspell x2, Earth Bolt 1241214 x1, Healing Breeze 1297696 x1
+  +3  Enhancement Shaman (dps)                   2  gap median 31.6 s    None None x1, _kick Capacitor Totem x1, Earth Bolt 1241214 x1, _kick Wind Shear x1
+  +3  Windwalker Monk (dps)                      4  gap median 30.0 s    None None x2, _kick Leg Sweep x2, Healing Breeze 1297696 x2, _kick Spear Hand Strike x2
+  +4  Destruction Warlock (dps)                  4  gap median 31.1 s    _kick Spell Lock x3, Earth Bolt 1241214 x2, None None x1, _kick Mortal Coil x1, Healing Breeze 1297696 x1
+  +4  Brewmaster Monk (tanks)                    3  gap median 50.7 s    Earth Bolt 1241214 x3, _kick Spear Hand Strike x3
+  +4  Arcane Mage (dps)                          1                       Healing Breeze 1297696 x1, _kick Counterspell x1
+  +5  Subtlety Rogue (dps)                       4  gap median 33.4 s    Earth Bolt 1241214 x4, _kick Kick x4
+  +5  Blood DeathKnight (tanks)                  6  gap median 27.6 s    _kick Mind Freeze x6, Earth Bolt 1241214 x5, Healing Breeze 1297696 x1
+  +5  Elemental Shaman (dps)                    10  gap median 11.7 s    _kick Wind Shear x6, None None x4, _kick Earthquake x4, Earth Bolt 1241214 x3, Healing Breeze 1297696 x3
+  +5  Restoration Shaman (healers)               2  gap median 97.5 s    Healing Breeze 1297696 x2, _kick Wind Shear x2
+  +5  Balance Druid (dps)                        1                       Earth Bolt 1241214 x1, _kick Solar Beam x1
+
+kicked cast vs another enemy cast open at the same moment (count)
+  kicked  1241214 while  1238801 open: 3
+  kicked  1297696 while  1297696 open: 3
+  kicked     None while  1241214 open: 2
+  kicked  1297696 while  1238801 open: 1
+  kicked  1297696 while  1241214 open: 1
+  kicked  1241214 while  1239394 open: 1
+
+per spell: begun, went off, interrupted (kick), cut otherwise (death, stun), interrupted share of begun
+   1241214 begun  79 went off  27 interrupted  30 cut otherwise  22  interrupted share 0.38  not went off 0.66
+   1297696 begun  25 went off   4 interrupted  14 cut otherwise   7  interrupted share 0.56  not went off 0.84
+   1238801 begun  33 went off  16 interrupted   0 cut otherwise  17  interrupted share 0.00  not went off 0.52
+   1239394 begun   4 went off   2 interrupted   1 cut otherwise   1  interrupted share 0.25  not went off 0.50
+
+## +24 (26582959, the staged party's report)
+run 26582959 +24 Rq8vjW6TXLaMwYPA#1: 51 interrupts
+
+per player: interrupts, the kick used, and what it cut
+  +24 Outlaw Rogue (dps)                        13  gap median 16.4 s    Earth Bolt 1241214 x11, _kick Kick x11, None None x2, _kick Kidney Shot x1, _kick Blind x1
+  +24 Arms Warrior (dps)                        12  gap median 21.9 s    _kick Pummel x11, Earth Bolt 1241214 x8, Healing Breeze 1297696 x3, None None x1, _kick Storm Bolt x1
+  +24 Feral Druid (dps)                          9  gap median 22.9 s    _kick Skull Bash x9, Earth Bolt 1241214 x7, Healing Breeze 1297696 x2
+  +24 Brewmaster Monk (tanks)                   14  gap median 20.6 s    _kick Spear Hand Strike x13, Earth Bolt 1241214 x8, Healing Breeze 1297696 x5, None None x1, _kick Leg Sweep x1
+  +24 Restoration Shaman (healers)               3  gap median 80.0 s    _kick Wind Shear x3, Earth Bolt 1241214 x2, Healing Breeze 1297696 x1
+
+kicked cast vs another enemy cast open at the same moment (count)
+  kicked  1241214 while  1238801 open: 4
+  kicked  1297696 while  1238801 open: 3
+  kicked  1297696 while  1238687 open: 1
+  kicked  1241214 while  1238760 open: 1
+  kicked  1241214 while  1238687 open: 1
+  kicked  1297696 while  1234681 open: 1
+  kicked  1241214 while  1234021 open: 1
+  kicked  1297696 while  1235129 open: 1
+  kicked  1297696 while  1235125 open: 1
+  kicked  1241214 while  1235129 open: 1
+
+per spell: begun, went off, interrupted (kick), cut otherwise (death, stun), interrupted share of begun
+   1241214 begun  44 went off   2 interrupted  36 cut otherwise   6  interrupted share 0.82  not went off 0.95
+   1297696 begun  16 went off   1 interrupted  11 cut otherwise   4  interrupted share 0.69  not went off 0.94
+   1238801 begun   8 went off   3 interrupted   0 cut otherwise   5  interrupted share 0.00  not went off 0.62
+   1239394 begun   1 went off   1 interrupted   0 cut otherwise   0  interrupted share 0.00  not went off 0.00

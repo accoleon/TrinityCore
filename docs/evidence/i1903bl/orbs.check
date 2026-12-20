@@ -1,0 +1,6 @@
+# Xal'atath's Bargain: Ascendant at +5 (instances 3, 4): orbs summoned two a second over 4 s, stopped vs finished; Gift stacks on creatures.
+log Server.log "Ascendant \(148\).*: 10 Orb of Ascendance \(229296\) summoned around .* over [34][0-9]{3} ms \(2 a step, 1000 ms apart\)" >= 4
+log Server.log "Ascendant \(148\).*success: Orb of Ascendance .* destroyed \(Cosmic Ascension interrupted\)" >= 36
+log Server.log "Ascendant \(148\).*failure: Orb of Ascendance" <= 4
+log Server.log "Xal'atath's Gift 1221063 on .* x[3-9]" == 0
+log Server.log "BotEncounterReport: encounter .* 'The Hoardmonger' .* closed kill .* 0 deaths" >= 4
