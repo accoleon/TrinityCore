@@ -64,6 +64,8 @@ float HealthPct(Unit const* unit)
         float versDr = 0.0f;       // the victim's versatility damage reduction, percent
         std::string takenAuras;    // the victim's damage-taken percent auras on the swing's school: `spell:amount`
         float blockPct = 0.0f, critBlockPct = 0.0f, parryPct = 0.0f, dodgePct = 0.0f;   // the victim's chances at the swing
+        bool front = true;         // the attacker stands in the victim's front half (it can dodge, parry and block it)
+        bool castNoDefense = false; // the victim's cast or channel takes its dodge, parry and block away
     };
 
     void EmitTaken(TakenRow const& r)
@@ -126,7 +128,8 @@ float HealthPct(Unit const* unit)
             .UInt("hp", r.beforeHit ? (killed ? 0 : victim->GetHealth() - removed) : victim->GetHealth()).UInt("max_hp", victim->GetMaxHealth()).Bool("killed", killed);
         if (r.melee)
             ev.UInt("clean", r.clean).UInt("armor", r.armor).Real("vers_dr", r.versDr).Str("taken_auras", r.takenAuras)
-                .Real("block_pct", r.blockPct).Real("crit_block_pct", r.critBlockPct).Real("parry_pct", r.parryPct).Real("dodge_pct", r.dodgePct);
+                .Real("block_pct", r.blockPct).Real("crit_block_pct", r.critBlockPct).Real("parry_pct", r.parryPct).Real("dodge_pct", r.dodgePct)
+                .Bool("front", r.front).Bool("cast_no_defense", r.castNoDefense);
         ev.Emit();
     }
 
@@ -364,6 +367,8 @@ void BotAI::NoteMeleeTaken(CalcDamageInfo const* info)
         r.blockPct = victimPlayer->m_activePlayerData->BlockPercentage;
         r.parryPct = victimPlayer->m_activePlayerData->ParryPercentage;
         r.dodgePct = victimPlayer->m_activePlayerData->DodgePercentage;
+        r.front = !info->Attacker || victim->HasInArc(float(M_PI), info->Attacker);
+        r.castNoDefense = victim->IsCastingWithoutDefense();
         r.critBlockPct = victimPlayer->GetTotalAuraModifier(SPELL_AURA_MOD_BLOCK_CRIT_CHANCE);
     }
     for (AuraType type : { SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN, SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN_PCT })
