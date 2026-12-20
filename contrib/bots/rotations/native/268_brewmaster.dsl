@@ -33,8 +33,10 @@ when in_combat and knows(115203) and self_hp_pct <= 35 and ready(115203) -> cast
 # Celestial Infusion row casts while 450711 is up: the reference Brewmaster casts none of its nine with 450711 up. It draws a
 # pool near its cap - 95 percent of maximum health (450508 EFFECT_4; the pool holds at most the monk's maximum health,
 # SimulationCraft also asks both charges banked, and the bot has no maximum-charges read) - and as a filler below Keg Smash
-# and Breath of Fire a pool of 30 percent or more, so a pull does not open on an empty pool the last draw expelled.
-when in_combat and knows(1241059) and has_aura(450508) and not has_aura(450711) and self_aura_amount_hp_pct(450508, 4) >= 95 and attackers >= 1 and ready(1241059) -> cast 1241059
+# and Breath of Fire a pool of 30 percent or more, so a pull does not open on an empty pool the last draw expelled. Both
+# draw rows wait for the victim in melee reach: the draw spends 40 percent of the damage the monk deals in its 10 seconds,
+# and a draw started while the tank chases its target expires with the pool almost whole.
+when in_combat and victim and target_distance <= 8 and knows(1241059) and has_aura(450508) and not has_aura(450711) and self_aura_amount_hp_pct(450508, 4) >= 95 and attackers >= 1 and ready(1241059) -> cast 1241059
 when in_combat and knows(1241059) and not has_aura(450711) and attackers >= 1 and self_hp_pct <= 70 and ready(1241059) -> cast 1241059
 when in_combat and knows(322507) and attackers >= 1 and self_hp_pct <= 70 and ready(322507) -> cast 322507
 
@@ -62,7 +64,7 @@ when victim and knows(205523) and ready(205523) -> cast 205523 victim
 when in_combat and knows(325153) and enemies_within(8) >= 3 and ready(325153) -> cast_at 325153 at victim
 when in_combat and knows(322101) and self_hp_pct <= 80 and (power(3) >= 55 or not knows(121253)) and ready(322101) -> cast 322101
 # Celestial Infusion as the Master of Harmony filler (see section 4): a pool of 30 percent of maximum health or more.
-when in_combat and knows(1241059) and has_aura(450508) and not has_aura(450711) and self_aura_amount_hp_pct(450508, 4) >= 30 and attackers >= 1 and ready(1241059) -> cast 1241059
+when in_combat and victim and target_distance <= 8 and knows(1241059) and has_aura(450508) and not has_aura(450711) and self_aura_amount_hp_pct(450508, 4) >= 30 and attackers >= 1 and ready(1241059) -> cast 1241059
 
 # 10. Chi Burst 123986; execute: Touch of Death 322109.
 when victim and knows(123986) and ready(123986) -> cast 123986 victim
