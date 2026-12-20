@@ -831,8 +831,9 @@ private:
             /// route (null = the map has none for it: every pack is pulled as before).
             uint32 Difficulty = 0;
             std::shared_ptr<BotDungeonRoute::Route const> Route;
-            /// The route pull the last `route` pick opened on (0 = none yet).
+            /// The route pull and the head the last `route` pick chose (0 / empty = none yet).
             uint32 LastPull = 0;
+            ObjectGuid LastHead;
             /// The creatures a pick walked past because they are off the route, each named once.
             std::set<ObjectGuid> WalkedPast;   // bot-state: owner Run
         };

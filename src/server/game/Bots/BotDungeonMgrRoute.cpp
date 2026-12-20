@@ -84,6 +84,7 @@ BotDungeonRoute::Route const* BotDungeonMgr::RunRoute(Player* bot, Run& run)
     run.PullRoute.Difficulty = difficulty;
     run.PullRoute.Route = route;
     run.PullRoute.LastPull = 0;
+    run.PullRoute.LastHead = ObjectGuid::Empty;
     run.PullRoute.WalkedPast.clear();
     RunRow("pull", "route", bot, run.Group, run.InstanceId).Str("result", route ? "active" : "none").UInt("difficulty", difficulty)
         .UInt("pulls", route ? route->Pulls.size() : 0).UInt("spawns", route ? route->Spawns.size() : 0).Emit();
@@ -179,11 +180,14 @@ Creature* BotDungeonMgr::PickRoutePull(Player* bot, Run& run, PullDensity const&
             /*onTheWay=*/false, &densityRefused, /*engagedOnly=*/false, &pull.Spawns);
         if (target)
         {
-            RunRow("pull", "route_pull", bot, run.Group, run.InstanceId).UInt("route_pull", pull.Number)
-                .UInt("previous", run.PullRoute.LastPull).UInt("boss", pull.BossEntry).UInt("entry", target->GetEntry())
-                .Str("name", target->GetName()).UInt("spawn_id", target->GetSpawnId()).Real("yd", bot->GetExactDist(target))
-                .UInt("pack", outPack.size()).Emit();
+            // The pick repeats every tick until the pull commits (the party and patrol holds): one row per head.
+            if (run.PullRoute.LastHead != target->GetGUID())
+                RunRow("pull", "route_pull", bot, run.Group, run.InstanceId).UInt("route_pull", pull.Number)
+                    .UInt("previous", run.PullRoute.LastPull).UInt("boss", pull.BossEntry).UInt("entry", target->GetEntry())
+                    .Str("name", target->GetName()).UInt("spawn_id", target->GetSpawnId()).Real("yd", bot->GetExactDist(target))
+                    .UInt("pack", outPack.size()).Emit();
             run.PullRoute.LastPull = pull.Number;
+            run.PullRoute.LastHead = target->GetGUID();
             return target;
         }
         if (IsCrossing(bot) || densityRefused)
