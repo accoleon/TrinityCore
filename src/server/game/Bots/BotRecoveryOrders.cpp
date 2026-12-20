@@ -66,6 +66,24 @@ namespace
     // A closed recovery order stays on the board this long.
     constexpr uint32 KEEP_MS = 60000;
 
+    // A combat reference to a creature farther than this that does not attack the member is no fight of the recovery's.
+    constexpr float FIGHT_REACH_YD = 50.0f;
+
+    /// Whether \a member fights: in combat with an attacker, or with a living creature within `FIGHT_REACH_YD`. A summon
+    /// that engages every player in its radius and never moves (Den of Nalorakk's Starvation Effigy, 180 s) keeps a member
+    /// that left it far behind in combat with nothing to fight.
+    bool Fights(Player* member)
+    {
+        if (!member->IsInCombat())
+            return false;
+        if (!member->getAttackers().empty())
+            return true;
+        for (auto const& [guid, reference] : member->GetCombatManager().GetPvECombatRefs())
+            if (Unit* const other = reference->GetOther(member); other && other->IsAlive() && member->IsWithinDistInMap(other, FIGHT_REACH_YD))
+                return true;
+        return false;
+    }
+
     BotEvent RecoveryRow(char const* type, Player const* actor, Run const& run)
     {
         BotEvent ev("Group", "recovery", type);
@@ -247,7 +265,7 @@ bool BotRecoveryOrders::PlanRun(BotInstanceController& controller, InstanceMap* 
         if (member->IsAlive())
         {
             living.push_back(member);
-            partyInCombat = partyInCombat || member->IsInCombat();
+            partyInCombat = partyInCombat || Fights(member);
         }
         else
             dead.push_back(member);
@@ -440,7 +458,7 @@ bool BotRecoveryOrders::PlanRun(BotInstanceController& controller, InstanceMap* 
             m.Healer = HealerOf(member);
             std::string names;
             m.BuffsMissing = BotRaidBuffs::Missing(castable, member, names);
-            m.InCombat = member->IsInCombat();
+            m.InCombat = Fights(member);
             lacking += m.BuffsMissing;
             if (m.BuffsMissing)
                 lackingNames += (lackingNames.empty() ? "" : "; ") + member->GetName() + ": " + names;
@@ -551,7 +569,7 @@ bool BotRecoveryOrders::Execute(BotInstanceController& controller, Player* bot, 
         return owns;
     };
     // A fight on the way (a patrol, the wiped pack following) is fought first.
-    if (bot->IsInCombat())
+    if (Fights(bot))
         return finish(false);
 
     BotAI* const ai = dynamic_cast<BotAI*>(bot->GetAI());

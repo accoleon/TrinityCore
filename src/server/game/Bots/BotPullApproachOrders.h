@@ -52,6 +52,9 @@ public:
     static bool Execute(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, uint32 now, bool movementOverridden);
     /// The route creature not fighting the party that stands, within its aggro radius plus margin (at least the walk
     /// clear's range), by the point (\a x, \a y, \a z) or on the straight walk of \a puller to it; null when none.
+    /// The spells \a bot's rotation leaves to the stand opener now: while a chained gather with a guide stand runs, its spec's
+    /// held `STAND_OPENER` spells; from the stand, its opener steps not cast yet. Empty below `STAND_OPENER_RELEASE_HP_PCT`.
+    static void StandOpenerHeld(Player* bot, std::vector<uint32>& out);
     static Creature* RouteGuard(Player* puller, BotDungeonMgr::Run& run, float x, float y, float z);
 
 private:

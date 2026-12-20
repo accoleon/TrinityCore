@@ -661,27 +661,52 @@ namespace
         uint32 NeedAura;
         uint8 Target;
         uint32 AtMs;
+        bool Hold;      // the rotation keeps the spell for the stand while the gather runs (`StandOpenerHeld`)
     };
     constexpr StandOpenerRow STAND_OPENER[] =
     {
-        { 268, 132578, 0, OPENER_SELF, 0 },             // Invoke Niuzao, the Black Ox (30.1 s)
-        { 268, 119582, 0, OPENER_SELF, 0 },             // Purifying Brew (30.2 s)
-        { 268, 1241059, 0, OPENER_SELF, 1000 },         // Celestial Infusion (32.1 s)
-        { 264, 378081, 0, OPENER_SELF, 100 },           // Nature's Swiftness (31.1 s): grants Stormstream Totem
-        { 264, 108271, 0, OPENER_SELF, 700 },           // Astral Shift (31.7 s)
-        { 264, 5394, 1267089, OPENER_SELF, 1200 },      // Stormstream Totem, the Healing Stream Totem override (32.2 s)
-        { 264, 444995, 0, OPENER_TANK_GROUND, 7500 },   // Surging Totem at the tank (38.5 s)
-        { 260, 1966, 0, OPENER_SELF, 0 },               // Feint (27.6 s, on the walk in)
-        { 260, 13750, 0, OPENER_SELF, 1900 },           // Adrenaline Rush (32.9 s)
-        { 71, 167105, 0, OPENER_VICTIM, 4600 },         // Colossus Smash (35.7 s)
-        { 71, 107574, 0, OPENER_SELF, 4700 },           // Avatar (35.7 s)
-        { 71, 227847, 0, OPENER_VICTIM, 5500 },         // Bladestorm (36.5 s)
-        { 103, 5217, 0, OPENER_SELF, 5000 },            // Tiger's Fury (36.0 s)
-        { 103, 102543, 0, OPENER_SELF, 5000 },          // Incarnation: Avatar of Ashamane (36.0 s)
-        { 103, 22812, 0, OPENER_SELF, 6600 },           // Barkskin (37.6 s)
+        { 268, 132578, 0, OPENER_SELF, 0, true },             // Invoke Niuzao, the Black Ox (30.1 s)
+        { 268, 119582, 0, OPENER_SELF, 0, false },             // Purifying Brew (30.2 s)
+        { 268, 1241059, 0, OPENER_SELF, 1000, true },         // Celestial Infusion (32.1 s)
+        { 264, 378081, 0, OPENER_SELF, 100, true },           // Nature's Swiftness (31.1 s): grants Stormstream Totem
+        { 264, 108271, 0, OPENER_SELF, 700, false },           // Astral Shift (31.7 s)
+        { 264, 5394, 1267089, OPENER_SELF, 1200, true },      // Stormstream Totem, the Healing Stream Totem override (32.2 s)
+        { 264, 444995, 0, OPENER_TANK_GROUND, 7500, true },   // Surging Totem at the tank (38.5 s)
+        { 260, 1966, 0, OPENER_SELF, 0, false },               // Feint (27.6 s, on the walk in)
+        { 260, 13750, 0, OPENER_SELF, 1900, true },           // Adrenaline Rush (32.9 s)
+        { 71, 167105, 0, OPENER_VICTIM, 4600, true },         // Colossus Smash (35.7 s)
+        { 71, 107574, 0, OPENER_SELF, 4700, true },           // Avatar (35.7 s)
+        { 71, 227847, 0, OPENER_VICTIM, 5500, true },         // Bladestorm (36.5 s)
+        { 103, 5217, 0, OPENER_SELF, 5000, true },            // Tiger's Fury (36.0 s)
+        { 103, 102543, 0, OPENER_SELF, 5000, true },          // Incarnation: Avatar of Ashamane (36.0 s)
+        { 103, 22812, 0, OPENER_SELF, 6600, false },           // Barkskin (37.6 s)
     };
     /// A planned opener cast not made within this of its moment is missed.
     constexpr uint32 STAND_OPENER_WINDOW_MS = 8000;
+    /// Below this health the rotation is free to cast a held opener spell (a defensive it needs now).
+    constexpr float STAND_OPENER_RELEASE_HP_PCT = 40.0f;
+}
+
+void BotPullApproachOrders::StandOpenerHeld(Player* bot, std::vector<uint32>& out)
+{
+    out.clear();
+    if (!bot->IsInCombat() || !bot->GetMap() || !bot->GetMap()->IsDungeon() || bot->GetHealthPct() < STAND_OPENER_RELEASE_HP_PCT)
+        return;
+    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+    if (!entry || entry->MapId != bot->GetMapId() || entry->Wipe || entry->Ending)
+        return;
+    Run const& run = *entry;
+    if (run.Chain.ChainGathering && run.Chain.StandKind != BotDungeonMgr::ChainStandKind::None && !run.Chain.StandAtMs)
+    {
+        uint32 const spec = uint32(bot->GetPrimarySpecialization());
+        for (StandOpenerRow const& row : STAND_OPENER)
+            if (row.Spec == spec && row.Hold)
+                out.push_back(row.Spell);
+        return;
+    }
+    for (auto const& step : run.Chain.Opener)
+        if (step.Bot == bot->GetGUID() && step.State == 0)
+            out.push_back(step.Spell);
 }
 
 void BotPullApproachOrders::PlanStandOpener(Player* tank, Run& run, uint32 standMs)
