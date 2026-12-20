@@ -1090,31 +1090,26 @@ void BotPullApproachOrders::Advance(BotOrder::Board& board, Player* tank, Run& r
     // No way round: a walking creature in the way may walk off, so the puller holds; a creature that stands is walked
     // past straight, as the pull would without a plan.
     bool const holdNow = replan && !way.Found && (way.Roamer || carryBlocker);
-    // While the drawn creatures fight the puller it does not stand and wait for a way round: the leg goes to the gather's
-    // end once (a walking creature in the way may have walked off by then), and is left when it has no way then either.
-    if (gather && holdNow && tank->IsInCombat())
+    // While the drawn creatures fight the puller it does not stand and wait for a way round while another pack can be drawn:
+    // the leg goes to the gather's end once (a walking creature in the way may have walked off by then). When only deferred
+    // legs are left the puller holds for the way to open, bounded as before.
+    bool anotherLeg = false;
+    for (std::size_t i = run.Pull.WalkLegIdx + 1; i < run.Pull.WalkLegs.size() && !anotherLeg; ++i)
+        anotherLeg = !run.Pull.WalkLegs[i].Deferred;
+    if (gather && holdNow && tank->IsInCombat() && !leg.Deferred && anotherLeg)
     {
-        bool const defer = !leg.Deferred && run.Pull.WalkLegIdx + 1 < run.Pull.WalkLegs.size();
-        RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", defer ? "defer" : "no_way_fighting").UInt("chain", run.Chain.ChainId)
+        RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "defer").UInt("chain", run.Chain.ChainId)
             .UInt("entry", target->GetEntry()).Str("name", target->GetName()).UInt("spawn_id", uint32(target->GetSpawnId()))
             .UInt("leg", run.Pull.WalkLegIdx).UInt("members", leg.Members.size()).Str("tried", way.Tried)
             .Real("seconds", getMSTimeDiff(run.Chain.ChainStartMs, now) / 1000.0).Emit();
         CloseOrder(board, run, OrderState::Missed, Reason::Range, now);
         run.Pull.WalkHoldSinceMs = 0;
         run.Pull.WalkCheckMs = 0;
-        if (defer)
-        {
-            WalkLeg moved = std::move(leg);
-            moved.Deferred = true;
-            moved.Waypoints.clear();
-            run.Pull.WalkLegs.erase(run.Pull.WalkLegs.begin() + run.Pull.WalkLegIdx);
-            run.Pull.WalkLegs.push_back(std::move(moved));
-        }
-        else
-        {
-            run.Chain.ChainSkipped.insert(leg.Target);
-            run.Chain.ChainSkipped.insert(leg.Members.begin(), leg.Members.end());
-        }
+        WalkLeg moved = std::move(leg);
+        moved.Deferred = true;
+        moved.Waypoints.clear();
+        run.Pull.WalkLegs.erase(run.Pull.WalkLegs.begin() + run.Pull.WalkLegIdx);
+        run.Pull.WalkLegs.push_back(std::move(moved));
         return;
     }
     if (replan)
@@ -1291,6 +1286,9 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
     if (order->Walk.Hold)
     {
         hold();
+        if (run.Pull.WalkGather)
+            if (Creature const* const held = order->Target.IsEmpty() ? nullptr : ObjectAccessor::GetCreature(*tank, order->Target))
+                GatherRing(tank, run, held->GetPositionX(), held->GetPositionY());
         return finish(true);
     }
 

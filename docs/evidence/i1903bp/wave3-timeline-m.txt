@@ -1,0 +1,36 @@
+BEGIN {"group":"Party-0-00000000000C","instance_id":12,"result":"begin","chain":21,"spawns":18,"living":17,"added":12,"pack":17,"tank_hp_pct":100,"x":4303.0703125,"y":-5103.224609375}
+0.0 chain {'result': 'begin', 'tank_hp_pct': 100}
+0.0 approach {'result': 'detour', 'leg': 0, 'legs': 4, 'waypoints_n': 4, 'tried': 'side -1 path_enters'}
+0.0 walk_plan {'result': 'planned', 'legs': 4, 'order': '11000530+4,11000594+3,11000622+2,11000608+4'}
+0.0 chain {'result': 'target', 'name': 'Curious Yearling', 'spawn_id': 11000530, 'order': 0, 'distance': 110.4, 'waypoints_n': 4, 'hold': False}
+0.0 move_ability {'spell': 116841, 'name': "Tiger's Lust", 'kind': 'self_speed', 'why': 'gather', 'walk_yd': 44.4, 'result': 'ok'}
+1.0 move_ability {'spell': 109132, 'name': 'Roll', 'kind': 'forward_teleport', 'why': 'gather', 'walk_yd': 32.2, 'result': 'ok'}
+2.5 move_ability {'spell': 109132, 'name': 'Roll', 'kind': 'forward_teleport', 'why': 'gather', 'walk_yd': 11.4, 'result': 'ok'}
+3.7 move_ability {'spell': 109132, 'name': 'Roll', 'kind': 'forward_teleport', 'why': 'gather', 'walk_yd': 57.3, 'result': 'ok'}
+5.2 chain {'result': 'draw', 'name': 'Curious Yearling', 'spawn_id': 11000530, 'leg': 0, 'spell': 115546, 'distance': 31.4, 'tank_hp_pct': 100}
+5.3 chain {'result': 'pack_drawn', 'why': 'joined', 'leg': 0, 'members': 4, 'not_joined': 4}
+5.3 approach {'result': 'blocked_straight', 'leg': 1, 'legs': 8, 'tried': 'side -1 no_path; side 1 blocked by Territorial Matriarch'}
+5.3 chain {'result': 'target', 'name': 'Thornclaw Gatherer', 'spawn_id': 11000594, 'order': 1, 'distance': 85.4, 'waypoints_n': 0, 'hold': False}
+7.3 chain {'result': 'ring', 'leg': 1, 'near': 1, 'walk_yd': 68.5, 'tank_hp_pct': 100}
+9.3 secure {'result': 'begin', 'leg': 1, 'unheld': 1, 'name': 'Curious Yearling', 'tank_hp_pct': 58.9}
+9.3 secure {'result': 'held', 'leg': 1, 'unheld': 0, 'tank_hp_pct': 58.9}
+12.4 chain {'result': 'pack_drawn', 'why': 'joined', 'leg': 1, 'members': 3, 'not_joined': 3}
+12.4 approach {'result': 'detour', 'leg': 2, 'legs': 11, 'waypoints_n': 4, 'tried': ''}
+12.4 chain {'result': 'target', 'name': 'Thornclaw Gatherer', 'spawn_id': 11000622, 'order': 2, 'distance': 75.7, 'waypoints_n': 4, 'hold': False}
+13.6 chain {'result': 'defer', 'name': 'Thornclaw Gatherer', 'spawn_id': 11000622, 'leg': 2, 'members': 2, 'tried': 'side 1 blocked by Spirit of Hunger; side -1 blocked by Spirit of Hunger'}
+13.7 chain {'result': 'defer', 'name': 'Curious Yearling', 'spawn_id': 11000608, 'leg': 2, 'members': 4, 'tried': 'side 1 blocked by Spirit of Hunger; side -1 blocked by Spirit of Hunger'}
+13.8 chain {'result': 'defer', 'name': 'Earthwhisper Tender', 'spawn_id': 11000601, 'leg': 6, 'members': 0, 'tried': 'side 1 blocked by Spirit of Hunger; side -1 blocked by Spirit of Hunger'}
+13.9 chain {'result': 'defer', 'name': 'Thornclaw Gatherer', 'spawn_id': 11000603, 'leg': 7, 'members': 0, 'tried': 'side 1 blocked by Spirit of Hunger; side -1 blocked by Spirit of Hunger'}
+14.0 approach {'result': 'detour', 'leg': 7, 'legs': 11, 'waypoints_n': 3, 'tried': ''}
+14.0 chain {'result': 'target', 'name': 'Thornclaw Gatherer', 'spawn_id': 11000622, 'order': 7, 'distance': 70.9, 'waypoints_n': 3, 'hold': False}
+18.3 move_ability {'spell': 109132, 'name': 'Roll', 'kind': 'forward_teleport', 'why': 'gather', 'walk_yd': 52.6, 'result': 'ok'}
+19.3 chain {'result': 'draw', 'name': 'Thornclaw Gatherer', 'spawn_id': 11000622, 'leg': 7, 'spell': 115546, 'distance': 30.5, 'tank_hp_pct': 98.8}
+19.4 chain {'result': 'target', 'name': 'Curious Yearling', 'spawn_id': 11000608, 'order': 8, 'distance': 42.0, 'waypoints_n': 0, 'hold': False}
+22.2 chain {'result': 'target', 'name': 'Thornclaw Gatherer', 'spawn_id': 11000603, 'order': 10, 'distance': 56.1, 'waypoints_n': 0, 'hold': False}
+26.5 chain {'result': 'stop', 'why': 'tank_health', 'leg': 10, 'legs': 11, 'tank_hp_pct': 40.4}
+26.5 chain {'result': 'regroup', 'waypoints_n': 1, 'tried': ''}
+28.2 chain {'result': 'collapse_begin', 'fighting': 16, 'near': 7, 'tank_hp_pct': 43.9}
+31.4 chain {'result': 'collapsed', 'fighting': 16, 'near': 13, 'tank_hp_pct': 62.5}
+31.4 walk_plan {'result': 'ended', 'why': 'tank_health', 'leg': 11, 'legs': 11}
+31.4 chain {'result': 'tank_health', 'tank_hp_pct': 62.5}
+32.1 died {}
