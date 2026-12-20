@@ -20,8 +20,9 @@
 
 #include "Define.h"
 
-/// The between-pulls mana decisions and the keystone start's readiness test of a dungeon run (BotDungeonMgr's healer
-/// hold and keystone start), on plain values so they are tested offline.
+/// The between-pulls mana decisions, the keystone start's readiness test and top-up, and the guide boon's user pick of a
+/// dungeon run (BotDungeonMgr's healer hold, `BotKeystoneOrders`, `BotBoonOrders`), on plain values so they are tested
+/// offline.
 namespace BotDungeonPrepRules
 {
     /// A healer below its ready line regains no mana in a hold: mana is its shortfall (health is the lower one only
@@ -76,6 +77,27 @@ namespace BotDungeonPrepRules
     constexpr bool KeystoneConsumablesOpen(KeystonePrep partyStage)
     {
         return partyStage >= KeystonePrep::Consumables;
+    }
+
+    /// What a gathered member at the resources stage tops up from its bags: mana first (a member with mana below full,
+    /// not drinking, carrying a drink), else health (below full, not eating, carrying food).
+    enum class KeystoneTopUp : uint8 { None, Drink, Eat };
+    constexpr KeystoneTopUp KeystoneTopUpOf(bool hasMana, float manaPct, bool drinking, uint32 drinks, float healthPct, bool eating,
+        uint32 foods)
+    {
+        if (hasMana && manaPct < KEYSTONE_FULL_PCT && !drinking && drinks)
+            return KeystoneTopUp::Drink;
+        if (healthPct < KEYSTONE_FULL_PCT && !eating && foods)
+            return KeystoneTopUp::Eat;
+        return KeystoneTopUp::None;
+    }
+
+    /// A guide boon's user: a member that meets the use now (\a meets) beats one that must take the boon's form first, and
+    /// among equals the nearer to the spawn. Whether the candidate at \a yd replaces the user picked so far (none:
+    /// \a haveUser false).
+    constexpr bool BoonUserBetter(bool meets, float yd, bool haveUser, bool userMeets, float userYd)
+    {
+        return !haveUser || (meets && !userMeets) || (meets == userMeets && yd < userYd);
     }
 
     /// The drinks a member that drinks is stocked with at a run's start: none while it carries \a low or more,

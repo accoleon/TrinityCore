@@ -123,6 +123,8 @@ namespace
             case OrderKind::BattleRes:      return "Battle res";
             case OrderKind::Defensive:      return "Defensive";
             case OrderKind::Lust:           return "Lust";
+            case OrderKind::Keystone:       return "Key";
+            case OrderKind::Boon:           return "Boon";
         }
         return "Order";
     }
@@ -314,6 +316,17 @@ std::optional<BotOrderChat::Item> BotInstanceController::Describe(BotOrder::Chan
                 item.Topic = boss;
             }
             item.Priority = 2;
+            break;
+        case OrderKind::Keystone:
+            // The keystone start's own announcements carry it (holder, drinking, key in); a member's order is no line.
+            return std::nullopt;
+        case OrderKind::Boon:
+            if (std::string const use = CreatureName(change.TargetEntry); !use.empty())
+            {
+                item.Joiner = "uses";
+                item.Topic = use;
+            }
+            item.Priority = 4;
             break;
     }
     return item;

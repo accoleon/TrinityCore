@@ -18,6 +18,8 @@
 #include "BotInstanceController.h"
 #include "BotConfig.h"
 #include "BotAI.h"
+#include "BotBoonOrders.h"
+#include "BotKeystoneOrders.h"
 #include "BotCombatMetrics.h"
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
@@ -62,6 +64,9 @@ namespace
     constexpr uint32 BOT_INSTANCE_TANK_PLAN_INTERVAL_MS = 100;
     /// The target orders are planned this often.
     constexpr uint32 BOT_INSTANCE_TARGET_PLAN_INTERVAL_MS = 500;
+    // The run's preparation lanes: the keystone start and the guide boons.
+    constexpr uint32 BOT_INSTANCE_KEYSTONE_PLAN_INTERVAL_MS = 200;
+    constexpr uint32 BOT_INSTANCE_BOON_PLAN_INTERVAL_MS = 250;
 
     /// The controllers this thread holds, innermost last.
     thread_local std::vector<BotInstanceController*> tHeld;
@@ -619,6 +624,16 @@ void BotInstanceController::Update(InstanceMap* map, uint32 /*diff*/)
     {
         _targetBoard.LastPlanMs = now;
         BotAI::PlanTargetOrders(*this, map);
+    }
+    if (map && getMSTimeDiff(_keystoneLastPlanMs, now) >= BOT_INSTANCE_KEYSTONE_PLAN_INTERVAL_MS)
+    {
+        _keystoneLastPlanMs = now;
+        BotKeystoneOrders::Plan(*this, map);
+    }
+    if (map && getMSTimeDiff(_boonLastPlanMs, now) >= BOT_INSTANCE_BOON_PLAN_INTERVAL_MS)
+    {
+        _boonLastPlanMs = now;
+        BotBoonOrders::Plan(*this, map);
     }
     if (map)
         UpdateChat(map, now);

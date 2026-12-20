@@ -939,8 +939,10 @@ private:
             std::map<ObjectGuid, uint32> GateHeldWalkMs; // bot-state: owner Run - a held use: when each member was last sent walking to the spawn
             std::map<ObjectGuid, uint32> GateHeldUsers; // bot-state: owner Run - a held use: the member that started it and its click spell
             bool GateHeld = false;
-            /// The boons (`bot_dungeon_boon`): the spawns of each boon entry on the map (built once per entry), the ones
-            /// given up, the tries per spawn, the chosen one, its user and the settle of the user's click cast.
+            /// The boons (`bot_dungeon_boon`), decided by the controller (`BotBoonOrders`): the spawns of each boon entry
+            /// on the map (built once per entry), the ones given up, the tries per spawn, the chosen one and the puller's
+            /// best distance to it; whether the party needs a boon before its next pull, for which guide order, which
+            /// boon and spawn, and when the next use may be ordered. The puller writes its walk's clocks.
             std::map<uint64, std::vector<GateSpawn>> BoonSpawns;   // key = type << 56 | entry
             std::set<uint64> BoonGaveUp;
             std::map<uint64, uint32> BoonTries;
@@ -948,11 +950,14 @@ private:
             uint64 BoonCur = 0;
             float BoonBest = 0.0f;
             uint32 BoonBestMs = 0;
-            uint32 BoonTryMs = 0;
+            bool BoonActive = false;
+            uint32 BoonStepOrder = 0;
+            DungeonBoon BoonPick;
+            GateSpawn BoonSpawn;
+            uint32 BoonLacking = 0;
+            uint32 BoonRetryMs = 0;
             uint32 BoonMoveMs = 0;
-            uint32 BoonSettleMs = 0;
-            uint32 BoonActMs = 0;       // the last tick the boon acted: its stall clock runs only while it acts
-            ObjectGuid BoonUser;
+            uint32 BoonActMs = 0;       // the last tick the puller walked to the boon: its stall clock runs only then
         };
         GateState Gates;
 
@@ -1151,7 +1156,8 @@ private:
         };
         PrepState Prep;
 
-        /// The keystone start (`UpdateKeystone`) of a run on Mythic difficulty: `KeyPhase` is a `KeystonePhase`,
+        /// The keystone start of a run on Mythic difficulty, decided by the controller (`BotKeystoneOrders`): `KeyPhase` is
+        /// a `KeystonePhase`,
         /// `KeyHolder` the member whose Mythic Keystone is for this dungeon, `KeyFont` the instance's Font of Power,
         /// `KeyChallengeMode` / `KeyLevel` the keystone's dungeon and level, `KeyPhaseMs` when the current phase began,
         /// `KeyCountdownEndMs` when the leader's countdown ends, `KeyLogMs` the throttle on the gather line and
@@ -1810,18 +1816,18 @@ private:
     /// nearest it uses it through `BotTravelMgr::ExecutePlanHop`. Always true while the gate is open.
     bool GateAct(Player* bot, Run& run, GateTarget const& gate, uint32 now, bool movementOverridden);
 
-    /// The boon of \a step (`bot_dungeon_boon`) the party still needs: true with \a boon naming the chosen spawn while
-    /// a living member lacks the boon's aura and a usable spawn and a member able to use it are left.
+    /// The boon of \a step the controller decided the party uses before its next pull (`BotBoonOrders`): true with
+    /// \a boon naming the spawn and whether the puller \a bot stands by it.
     struct BoonTarget
     {
         DungeonBoon Boon;
         Run::GateState::GateSpawn Spawn;
         bool Arrived = false;
     };
-    bool BoonEval(Player* bot, Run& run, BotGuideStep const& step, uint32 now, BoonTarget& out);
-    /// One tick of a boon: the puller marches to the spawn, then the chosen member (the use's conditions met, else
-    /// after casting the boon's form spell) uses it through `BotTravelMgr::ExecutePlanHop` and stands for its cast.
-    bool BoonAct(Player* bot, Run& run, BoonTarget const& boon, uint32 now, bool movementOverridden);
+    bool BoonOf(Player* bot, Run& run, BotGuideStep const& step, uint32 now, BoonTarget& out);
+    /// One tick of the puller's walk to a boon: it marches the party to the spawn (nav links, near-mouth approach) and
+    /// holds by it while the controller's boon order is carried out.
+    bool BoonWalk(Player* bot, Run& run, BoonTarget const& boon, uint32 now, bool movementOverridden);
 
     /// The step's point is on this instance map and the puller is still beyond
     /// its arrive radius - the walk `WalkToGuideStep` would make this tick
@@ -2036,16 +2042,6 @@ private:
     /// Before the first pull the party waits, bounded by `BOT_DUNGEON_ENTRY_QUEST_HOLD_MS`, for the members that
     /// still owe an entry quest.
     bool EntryQuestHolds(Player* bot, Run& run, uint32 now, bool movementOverridden);
-    /// The keystone start of a run on Mythic difficulty, before its first pull, as a player party starts one: the member
-    /// whose Mythic Keystone is for this dungeon (the highest level when several are) is the holder; the puller and the
-    /// holder walk to the instance's Font of Power and the party follows; the group leader runs a ready check, then its
-    /// countdown; at the countdown's end the holder inserts the keystone through `WorldSession::HandleStartChallengeMode`
-    /// (CMSG_START_CHALLENGE_MODE). The party holds through the challenge mode's own countdown and goes on once its
-    /// timer runs. True while the phase owns the member's tick. `Group.run.keystone` rows.
-    bool UpdateKeystone(Player* bot, Run& run, uint32 now, bool movementOverridden);
-    /// Before the keystone goes in, the party is buffed before anyone uses a consumable: true while a Mythic run's
-    /// keystone start is undecided, or gathering with a member still lacking a party buff the group can give.
-    static bool KeystonePrepHoldsConsumables(Run const& run, Map const* map);
     /// Whether every other alive member of the run stands within
     /// `Bot.Dungeon.PartyGatherRadius` of `bot` - what the puller waits for
     /// before it opens on the next pack. \a outWorstName / \a outWorstDistance
@@ -2328,6 +2324,8 @@ private:
     /// Lock order: controller -> BotCombatMetrics::_mutex -> _navMutex; nothing that holds the
     /// metrics mutex calls back into this manager (BotCombatMetrics takes IsDrivingRun *before* its lock).
     friend class BotInstanceController;
+    friend class BotKeystoneOrders;
+    friend class BotBoonOrders;
     /// The event-summoned bosses of every map that has rows in
     /// `world.instance_event_summoned` (map id -> the rows). Loaded once, read by
     /// `FullClear`.

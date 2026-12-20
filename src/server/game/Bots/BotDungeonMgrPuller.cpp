@@ -847,11 +847,11 @@ std::optional<bool> BotDungeonMgr::PullerGuideWalk(Player* bot, Run& run, uint32
         // on into them; with nothing on the way the walk goes on as before.
         // A dungeon gate (`bot_dungeon_gate`) holds the step that kills its boss: the walk and the walk
         // clear aim at the gate's next spawn, and the member nearest it uses it.
-        // A boon (`bot_dungeon_boon`) of the step the party still needs goes first: the walk aims at its spawn and a
-        // member able to use it uses it.
+        // A boon (`bot_dungeon_boon`) of the step the controller decided the party uses first: the walk aims at its
+        // spawn and the controller's boon order has a member able to use it use it.
         GateTarget gate;
         BoonTarget boon;
-        bool const boonActive = BoonEval(bot, run, *step, now, boon);
+        bool const boonActive = BoonOf(bot, run, *step, now, boon);
         bool const gateActive = !boonActive && GateEval(bot, run, *step, now, gate);
         bool const useActive = boonActive || gateActive;
         bool const useArrived = boonActive ? boon.Arrived : gate.Arrived;
@@ -947,7 +947,7 @@ std::optional<bool> BotDungeonMgr::PullerGuideWalk(Player* bot, Run& run, uint32
                 return false;
         }
 
-        if (boonActive ? BoonAct(bot, run, boon, now, movementOverridden)
+        if (boonActive ? BoonWalk(bot, run, boon, now, movementOverridden)
             : gateActive ? GateAct(bot, run, gate, now, movementOverridden) : WalkToGuideStep(bot, run, walkStep, now, movementOverridden))
             return false;
 

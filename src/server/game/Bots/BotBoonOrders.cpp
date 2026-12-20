@@ -1,0 +1,552 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "BotBoonOrders.h"
+#include "BotAI.h"
+#include "BotDungeonPrepRules.h"
+#include "BotEventLog.h"
+#include "BotGroupEvent.h"
+#include "BotGuideMgr.h"
+#include "BotIds.h"
+#include "BotInstanceController.h"
+#include "BotOrderEmit.h"
+#include "BotSteer.h"
+#include "BotTravelMgr.h"
+#include "ConditionMgr.h"
+#include "Creature.h"
+#include "GameObject.h"
+#include "Group.h"
+#include "GroupMgr.h"
+#include "Map.h"
+#include "MotionMaster.h"
+#include "ObjectAccessor.h"
+#include "ObjectMgr.h"
+#include "Player.h"
+#include "SpellAuras.h"
+#include "Timer.h"
+#include <algorithm>
+#include <cmath>
+#include <vector>
+
+namespace
+{
+    using BotOrder::Order;
+    using BotOrder::OrderKind;
+    using BotOrder::OrderState;
+    using BotOrder::Reason;
+    using Run = BotInstanceController::Run;
+    using DungeonBoon = BotDungeonMgr::DungeonBoon;
+    using GateSpawn = Run::GateState::GateSpawn;
+
+    // How close the puller stands to the spawn before the user is ordered; how close the user stands before it casts the
+    // form spell; the settle of the user's click cast (Den of Nalorakk's Burn Incense, 4 s); the tries and the stall after
+    // which a spawn is given up; the walk claim and the retry after a refused use.
+    constexpr float BOON_ARRIVE_YARDS = 8.0f;
+    constexpr float BOON_FORM_YARDS = 6.0f;
+    constexpr uint32 BOON_SETTLE_MS = 5000;
+    constexpr uint32 BOON_MAX_TRIES = 5;
+    constexpr uint32 BOON_STALL_MS = 90000;
+    constexpr uint32 BOON_WALK_MS = 3000;
+    constexpr uint32 BOON_RETRY_MS = 1500;
+    constexpr uint32 BOON_TRY_MS = 250;
+    // The use spell's reach (Burn Incense: Three Yards): the user stands this close to the creature before it clicks.
+    constexpr float BOON_USE_YARDS = 2.0f;
+    // An issued order not acknowledged within this is refused{unknown}; a closed record stays this long.
+    constexpr uint32 ORDER_ACK_MS = 2000;
+    constexpr uint32 KEEP_MS = 60000;
+
+    /// Whether \a member meets the use of \a boon now: a gameobject has no conditions; a creature's spellclick row fits it
+    /// (requirements against the live creature, when it is loaded, and the spellclick conditions).
+    bool BoonMeets(DungeonBoon const& boon, Player* member, Creature* live)
+    {
+        if (boon.UseType != 2)
+            return true;
+        for (auto const& [entry, info] : sObjectMgr->GetSpellClickInfoMapBounds(boon.Entry))
+        {
+            if (live && !info.IsFitToRequirements(member, live))
+                continue;
+            if (sConditionMgr->IsObjectMeetingSpellClickConditions(boon.Entry, info.spellId, member, live))
+                return true;
+        }
+        return false;
+    }
+
+    /// Whether \a member can use \a boon: it meets the use now, or it knows the boon's form spell.
+    bool BoonCanUse(DungeonBoon const& boon, Player* member, Creature* live)
+    {
+        return BoonMeets(boon, member, live) || (boon.FormSpell && member->HasSpell(boon.FormSpell));
+    }
+
+    BotEvent BoonRow(char const* type, Player const* actor, Run const& run)
+    {
+        BotEvent ev("Group", "boon", type);
+        ev.Bot(actor).By("   ");
+        GroupJoinKey(ev, run.Group, run.InstanceId);
+        return ev;
+    }
+
+    /// The living members of \a group on \a map.
+    std::vector<Player*> LivingOn(Group* group, Map const* map)
+    {
+        std::vector<Player*> out;
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player* const member = reference.GetSource(); member && member->IsInWorld() && member->GetMap() == map && member->IsAlive())
+                out.push_back(member);
+        return out;
+    }
+
+    Creature* LiveCreature(Map* map, GateSpawn const& spawn)
+    {
+        return spawn.Type == 2 && map ? map->GetCreatureBySpawnId(spawn.Key & 0xFFFFFFFFFFFFFFull) : nullptr;
+    }
+
+    /// The open boon order of \a party (one at a time), or null.
+    Order* OpenOfParty(BotOrder::Board& board, ObjectGuid party)
+    {
+        for (Order const& order : std::as_const(board).Of(OrderKind::Boon))
+            if (order.Party == party && BotOrder::IsOpen(order.State))
+                return board.Find(order.Id);
+        return nullptr;
+    }
+
+    /// The party's boon decision of \a run (the run's `Gates.Boon*` state): whether it needs the boon of its current
+    /// guide step before its next pull, read from the puller. \a needGone: no boon of the step is needed any more.
+    bool Decide(BotInstanceController& controller, Map* map, Run& run, BotGuideStep const* step, Group* group, Player* puller,
+        uint32 now, bool acting, bool& needGone)
+    {
+        run.Gates.BoonActive = false;
+        needGone = false;
+        if (!run.Guided || !puller || !puller->IsAlive() || puller->IsInCombat())
+            return false;
+        if (!step || step->Action != BotGuideAction::Kill)
+        {
+            needGone = true;
+            return false;
+        }
+        std::vector<DungeonBoon> const boons = sBotDungeonMgr->CopyDungeonBoons(run.MapId);
+        std::vector<Player*> const living = LivingOn(group, map);
+        std::vector<uint32> const entries = step->NpcEntries();
+        needGone = true;
+        for (DungeonBoon const& boon : boons)
+        {
+            if (boon.BossEntry != step->NpcId && std::find(entries.begin(), entries.end(), boon.BossEntry) == entries.end())
+                continue;
+
+            // Needed while a living member lacks the aura, or holds it under the refresh time.
+            uint32 lacking = 0;
+            for (Player* const member : living)
+            {
+                Aura const* const aura = member->GetAura(boon.Aura);
+                if (!aura || (boon.RefreshS && aura->GetDuration() >= 0 && uint32(aura->GetDuration()) < boon.RefreshS * 1000))
+                    ++lacking;
+            }
+            if (!lacking)
+                continue;
+            needGone = false;
+
+            uint64 const entryKey = (uint64(boon.UseType) << 56) | boon.Entry;
+            auto built = run.Gates.BoonSpawns.find(entryKey);
+            if (built == run.Gates.BoonSpawns.end())
+            {
+                std::vector<GateSpawn> spawns;
+                if (boon.UseType == 2)
+                {
+                    for (auto const& [spawnId, data] : sObjectMgr->GetAllCreatureData())
+                        if (data.id == boon.Entry && data.mapId == run.MapId)
+                            spawns.push_back({ (uint64(2) << 56) | spawnId, 2, boon.Entry, 0, data.spawnPoint.GetPositionX(), data.spawnPoint.GetPositionY(), data.spawnPoint.GetPositionZ() });
+                }
+                else
+                {
+                    for (auto const& [spawnId, data] : sObjectMgr->GetAllGameObjectData())
+                        if (data.id == boon.Entry && data.mapId == run.MapId)
+                            spawns.push_back({ (uint64(1) << 56) | spawnId, 1, boon.Entry, 0, data.spawnPoint.GetPositionX(), data.spawnPoint.GetPositionY(), data.spawnPoint.GetPositionZ() });
+                }
+                built = run.Gates.BoonSpawns.emplace(entryKey, std::move(spawns)).first;
+            }
+
+            GateSpawn const* pick = nullptr;
+            GateSpawn const* nearest = nullptr;
+            float nearestYd = 0.0f;
+            uint32 usable = 0;
+            for (GateSpawn const& sp : built->second)
+            {
+                if (run.Gates.BoonGaveUp.count(sp.Key))
+                    continue;
+                uint64 const spawnId = sp.Key & 0xFFFFFFFFFFFFFFull;
+                if (sp.Type == 2)
+                {
+                    if (Creature* live = map->GetCreatureBySpawnId(spawnId))
+                        if (!live->IsAlive() || !live->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK))
+                            continue;
+                }
+                else if (GameObject* live = map->GetGameObjectBySpawnId(spawnId))
+                    if (!live->isSpawned() || live->HasFlag(GO_FLAG_NOT_SELECTABLE))
+                        continue;
+                ++usable;
+                if (sp.Key == run.Gates.BoonCur)
+                    pick = &sp;
+                float const yd = std::hypot(sp.X - puller->GetPositionX(), sp.Y - puller->GetPositionY());
+                if (!nearest || yd < nearestYd)
+                {
+                    nearest = &sp;
+                    nearestYd = yd;
+                }
+            }
+            if (!pick)
+                pick = nearest;
+            if (!pick)
+                continue;
+
+            // A member of the run able to use it: else the party is not walked to it.
+            Creature* const live = LiveCreature(map, *pick);
+            bool able = false;
+            for (Player* const member : living)
+                if (controller.HasMember(member->GetGUID()) && BoonCanUse(boon, member, live))
+                    able = true;
+            if (!able)
+            {
+                if (run.Gates.BoonLogged.insert(entryKey).second)
+                    BoonRow("skip", puller, run).UInt("boss", boon.BossEntry).UInt("use_entry", boon.Entry)
+                        .UInt("aura", boon.Aura).Str("reason", "none_can_use").Emit();
+                continue;
+            }
+
+            float const yd = std::hypot(pick->X - puller->GetPositionX(), pick->Y - puller->GetPositionY());
+            if (run.Gates.BoonCur != pick->Key)
+            {
+                run.Gates.BoonCur = pick->Key;
+                run.Gates.BoonBest = yd;
+                run.Gates.BoonBestMs = now ? now : 1;
+                BoonRow("pick", puller, run).UInt("boss", boon.BossEntry).UInt("use_entry", boon.Entry)
+                    .UInt("spawn", pick->Key & 0xFFFFFFFFFFFFFFull).UInt("aura", boon.Aura).UInt("refresh_s", boon.RefreshS)
+                    .UInt("lacking", lacking).UInt("usable", usable).Real("yd", yd).Emit();
+            }
+            else
+            {
+                // The stall clock runs only while the puller walks to the spawn: the route's pulls and fights in between,
+                // a link crossing and the user's own part do not spend it.
+                bool const paused = sBotDungeonMgr->IsCrossing(puller) || acting || !run.Gates.BoonActMs
+                    || getMSTimeDiff(run.Gates.BoonActMs, now) > 2000;
+                if (yd < run.Gates.BoonBest - 1.0f || paused)
+                {
+                    run.Gates.BoonBest = std::min(yd, run.Gates.BoonBest);
+                    run.Gates.BoonBestMs = now ? now : 1;
+                }
+                else if (yd > BOON_ARRIVE_YARDS && getMSTimeDiff(run.Gates.BoonBestMs, now) >= BOON_STALL_MS)
+                {
+                    run.Gates.BoonGaveUp.insert(pick->Key);
+                    run.Gates.BoonCur = 0;
+                    BoonRow("use", puller, run).Str("result", "gave_up").Str("reason", "stalled")
+                        .UInt("boss", boon.BossEntry).UInt("use_entry", boon.Entry).UInt("spawn", pick->Key & 0xFFFFFFFFFFFFFFull)
+                        .Real("best_yd", run.Gates.BoonBest).Emit();
+                    return Decide(controller, map, run, step, group, puller, now, acting, needGone);
+                }
+            }
+
+            run.Gates.BoonActive = true;
+            run.Gates.BoonStepOrder = step->Order;
+            run.Gates.BoonPick = boon;
+            run.Gates.BoonSpawn = *pick;
+            run.Gates.BoonLacking = lacking;
+            return true;
+        }
+        return false;
+    }
+}
+
+void BotBoonOrders::Plan(BotInstanceController& controller, InstanceMap* map)
+{
+    uint32 const now = getMSTime();
+    BotOrder::Board& board = controller.OrderBoard();
+    for (ObjectGuid const& groupGuid : controller.RunGroups())
+    {
+        Run* const runPtr = controller.FindRun(groupGuid);
+        if (!runPtr)
+            continue;
+        Run& run = *runPtr;
+        Group* const group = sGroupMgr->GetGroupByGUID(run.Group);
+        if (!group || map->GetId() != run.MapId)
+            continue;
+        Player* const puller = ObjectAccessor::GetPlayer(map, run.Tank);
+
+        // A use executed or refused by its user is a try of the spawn; the spawn is given up after its tries.
+        for (Order const& view : std::as_const(board).Of(OrderKind::Boon))
+        {
+            if (view.Party != run.Group || view.Boon.Counted)
+                continue;
+            if (view.State == OrderState::Issued && BotOrder::Diff(now, view.IssuedMs) > int64(ORDER_ACK_MS))
+            {
+                Order* const order = board.Find(view.Id);
+                board.SetState(*order, OrderState::Refused, Reason::Unknown, now);
+            }
+            bool const tried = view.Boon.FiredMs || view.State == OrderState::Missed;
+            if (!tried && !BotOrder::IsFailed(view.State))
+                continue;
+            Order* const order = board.Find(view.Id);
+            order->Boon.Counted = true;
+            run.Gates.BoonRetryMs = now + (view.State == OrderState::Fired ? 0 : BOON_RETRY_MS);
+            if (!tried)
+                continue;
+            uint32 const tries = ++run.Gates.BoonTries[view.Boon.SpawnKey];
+            if (tries >= BOON_MAX_TRIES)
+            {
+                run.Gates.BoonGaveUp.insert(view.Boon.SpawnKey);
+                if (run.Gates.BoonCur == view.Boon.SpawnKey)
+                    run.Gates.BoonCur = 0;
+                if (Player* const user = ObjectAccessor::GetPlayer(map, view.Bot))
+                    BoonRow("use", user, run).Str("result", "gave_up").UInt("boss", view.Boon.BossEntry)
+                        .Str("use_type", view.Boon.UseType == 1 ? "gameobject" : "creature").UInt("use_entry", view.TargetEntry)
+                        .UInt("spawn", view.Boon.SpawnId).UInt("aura", view.Boon.Aura).UInt("tries", tries).Emit();
+            }
+        }
+
+        Order* open = OpenOfParty(board, run.Group);
+        bool needGone = false;
+        BotGuideStep const* const step = run.Guided ? sBotDungeonMgr->CurrentGuideStep(run) : nullptr;
+        bool const active = Decide(controller, map, run, step, group, puller, now, open && open->State == OrderState::Fired, needGone);
+        open = OpenOfParty(board, run.Group);
+        if (!active)
+        {
+            // Every living member carries the aura: the open use landed; else (a fight, the step moved on) it is withdrawn.
+            if (open)
+                board.SetState(*open, needGone && open->Boon.FiredMs ? OrderState::Landed : OrderState::Cancelled,
+                    needGone ? (open->Boon.FiredMs ? Reason::None : Reason::NeedGone) : Reason::WindowClosed, now);
+            BotOrder::EmitChanges(board, map);
+            continue;
+        }
+
+        GateSpawn const spawn = run.Gates.BoonSpawn;
+        if (open && open->Boon.SpawnKey != spawn.Key)
+        {
+            board.SetState(*open, OrderState::Cancelled, Reason::OtherOrder, now);
+            open = nullptr;
+        }
+        // A use that fired and gave nothing within its settle is missed: the next use is ordered.
+        if (open && open->State == OrderState::Fired && getMSTimeDiff(open->Boon.FiredMs, now) >= BOON_SETTLE_MS)
+        {
+            board.SetState(*open, OrderState::Missed, Reason::NoOutcome, now);
+            open = nullptr;
+        }
+
+        bool const arrived = puller && std::hypot(spawn.X - puller->GetPositionX(), spawn.Y - puller->GetPositionY()) <= BOON_ARRIVE_YARDS;
+        if (!open && arrived && int32(now - run.Gates.BoonRetryMs) >= 0)
+        {
+            // The user: the member nearest the spawn that meets the use now, else the nearest that knows the form spell.
+            DungeonBoon const& boon = run.Gates.BoonPick;
+            Creature* const live = LiveCreature(map, spawn);
+            Player* user = nullptr;
+            bool userMeets = false;
+            float best = 0.0f;
+            for (Player* const member : LivingOn(group, map))
+            {
+                if (BotIds::IsRealPlayer(member) || sBotDungeonMgr->IsCrossing(member) || member->IsInCombat()
+                    || !controller.HasMember(member->GetGUID()))
+                    continue;
+                bool const meets = BoonMeets(boon, member, live);
+                if (!meets && !(boon.FormSpell && member->HasSpell(boon.FormSpell)))
+                    continue;
+                float const d = std::hypot(spawn.X - member->GetPositionX(), spawn.Y - member->GetPositionY());
+                if (BotDungeonPrepRules::BoonUserBetter(meets, d, user != nullptr, userMeets, best))
+                {
+                    user = member;
+                    userMeets = meets;
+                    best = d;
+                }
+            }
+            if (user)
+            {
+                Order order;
+                order.Kind = OrderKind::Boon;
+                order.Bot = user->GetGUID();
+                order.BotName = user->GetName();
+                order.Party = run.Group;
+                order.Target = live ? live->GetGUID() : ObjectGuid::Empty;
+                order.TargetEntry = boon.Entry;
+                order.Spell = userMeets ? 0 : boon.FormSpell;
+                order.Boon.BossEntry = boon.BossEntry;
+                order.Boon.UseType = spawn.Type;
+                order.Boon.SpawnKey = spawn.Key;
+                order.Boon.SpawnId = spawn.Key & 0xFFFFFFFFFFFFFFull;
+                order.Boon.X = spawn.X;
+                order.Boon.Y = spawn.Y;
+                order.Boon.Z = spawn.Z;
+                order.Boon.Aura = boon.Aura;
+                order.Boon.FormSpell = boon.FormSpell;
+                order.Boon.Meets = userMeets;
+                order.Boon.Try = run.Gates.BoonTries[spawn.Key] + 1;
+                order.Boon.Lacking = run.Gates.BoonLacking;
+                board.Issue(std::move(order), now);
+            }
+        }
+        BotOrder::EmitChanges(board, map);
+    }
+
+    board.EraseIf([now](Order const& order)
+    {
+        return order.Kind == OrderKind::Boon && !BotOrder::IsOpen(order.State) && BotOrder::Diff(now, order.StateMs) > int64(KEEP_MS);
+    });
+}
+
+bool BotBoonOrders::Execute(BotInstanceController& controller, Player* bot, Run& run, uint32 now, bool movementOverridden)
+{
+    BotOrder::Board& board = controller.OrderBoard();
+    Order* order = nullptr;
+    for (Order const& view : std::as_const(board).Of(OrderKind::Boon))
+        if (view.Bot == bot->GetGUID() && BotOrder::IsOpen(view.State))
+            order = board.Find(view.Id);
+    if (!order)
+        return false;
+
+    Map* const map = bot->GetMap();
+    bool changed = false;
+    auto const finish = [&](bool owns)
+    {
+        if (changed)
+            BotOrder::EmitChanges(board, map);
+        return owns;
+    };
+
+    if (order->State == OrderState::Issued)
+    {
+        Reason const refusal = !bot->IsAlive() ? Reason::Dead : bot->IsInCombat() || sBotDungeonMgr->IsCrossing(bot) ? Reason::Busy : Reason::None;
+        board.Ack(order->Id, refusal, now);
+        changed = true;
+        if (refusal != Reason::None)
+            return finish(false);
+    }
+
+    BotAI* const ai = dynamic_cast<BotAI*>(bot->GetAI());
+    // The click's cast breaks on movement: the user stands until the cast ends.
+    if (order->State == OrderState::Fired)
+    {
+        if (!bot->IsInCombat() && bot->HasUnitState(UNIT_STATE_CASTING))
+        {
+            if (ai)
+                ai->ClaimMove(MoveOwner::Run, "dungeon_boon_cast", getMSTime() + 1000);
+            bot->GetMotionMaster()->MoveIdle();
+            bot->StopMoving();
+            return finish(true);
+        }
+        return finish(false);
+    }
+
+    if (bot->IsInCombat() || sBotDungeonMgr->IsCrossing(bot))
+        return finish(false);
+    if (order->Boon.TryMs && getMSTimeDiff(order->Boon.TryMs, now) < BOON_TRY_MS)
+        return finish(true);
+    order->Boon.TryMs = now ? now : 1;
+
+    DungeonBoon boon;
+    boon.MapId = run.MapId;
+    boon.BossEntry = order->Boon.BossEntry;
+    boon.UseType = order->Boon.UseType;
+    boon.Entry = order->TargetEntry;
+    boon.Aura = order->Boon.Aura;
+    boon.FormSpell = order->Boon.FormSpell;
+    GateSpawn spawn;
+    spawn.Key = order->Boon.SpawnKey;
+    spawn.Type = order->Boon.UseType;
+    spawn.Entry = order->TargetEntry;
+    spawn.X = order->Boon.X;
+    spawn.Y = order->Boon.Y;
+    spawn.Z = order->Boon.Z;
+    Creature* const live = LiveCreature(map, spawn);
+
+    auto const row = [&](char const* result)
+    {
+        BotEvent ev = BoonRow("use", bot, run);
+        ev.Str("result", result).UInt("boss", boon.BossEntry).Str("use_type", spawn.Type == 1 ? "gameobject" : "creature")
+            .UInt("use_entry", boon.Entry).UInt("spawn", order->Boon.SpawnId).UInt("aura", boon.Aura).UInt("order_id", order->Id);
+        return ev;
+    };
+    auto const walk = [&](float x, float y, float z)
+    {
+        if (movementOverridden)
+            return;
+        if (ai)
+            ai->ClaimMove(MoveOwner::Run, "dungeon_boon_use", getMSTime() + BOON_WALK_MS);
+        BotSteer::MoveTo(bot, x, y, z, "dungeon_boon_use");
+    };
+
+    if (!BoonMeets(boon, bot, live))
+    {
+        if (!boon.FormSpell || !bot->HasSpell(boon.FormSpell))
+        {
+            board.SetState(*order, OrderState::Missed, Reason::NotKnown, now);
+            changed = true;
+            return finish(false);
+        }
+        // The user takes the boon's form at the spawn (its own rotation may leave the form on the walk there).
+        float const yd = std::hypot(spawn.X - bot->GetPositionX(), spawn.Y - bot->GetPositionY());
+        if (yd > BOON_FORM_YARDS)
+        {
+            walk(spawn.X, spawn.Y, spawn.Z);
+            return finish(true);
+        }
+        if (bot->HasUnitState(UNIT_STATE_CASTING))
+            return finish(true);
+        SpellCastResult const r = bot->CastSpell(bot, boon.FormSpell, CastSpellExtraArgs(TRIGGERED_NONE));
+        row("form").UInt("form_spell", boon.FormSpell).UInt("cast_result", uint32(r)).Emit();
+        return finish(true);
+    }
+
+    // The use spell reaches a few yards: the user walks up to the creature first.
+    if (live && bot->GetExactDist2d(live) > BOON_USE_YARDS)
+    {
+        walk(live->GetPositionX(), live->GetPositionY(), live->GetPositionZ());
+        return finish(true);
+    }
+    if (bot->isMoving())
+    {
+        bot->StopMoving();
+        return finish(true);
+    }
+
+    BotTravelMgr::PlanHop plan;
+    plan.Kind = spawn.Type == 1 ? 1 : 2;
+    plan.HasSrc = true;
+    plan.Src = WorldLocation(run.MapId, spawn.X, spawn.Y, spawn.Z, 0.0f);
+    plan.RefType = spawn.Type == 1 ? 2 : 1;
+    plan.RefId = boon.Entry;
+    plan.Title = "dungeon boon use";
+    WorldLocation walkTo;
+    float walkArrive = 0.0f;
+    std::string summary;
+    BotTravelMgr::HopFailReason reason = BotTravelMgr::HopFailReason::None;
+    BotTravelMgr::HopOutcome const outcome = sBotTravelMgr->ExecutePlanHop(bot, plan, walkTo, walkArrive, summary, reason);
+    if (outcome == BotTravelMgr::HopOutcome::Wait)
+        return finish(true);
+    if (outcome == BotTravelMgr::HopOutcome::Walk)
+    {
+        walk(walkTo.GetPositionX(), walkTo.GetPositionY(), walkTo.GetPositionZ());
+        return finish(true);
+    }
+    if (outcome == BotTravelMgr::HopOutcome::Executed)
+    {
+        order->Boon.FiredMs = now ? now : 1;
+        row("used").UInt("tries", order->Boon.Try).Str("summary", summary).Emit();
+        board.SetState(*order, OrderState::Fired, Reason::None, now);
+    }
+    else
+    {
+        row("refused").Str("reason", BotTravelMgr::HopFailReasonName(reason)).UInt("tries", order->Boon.Try).Str("summary", summary)
+            .Real("yd", live ? bot->GetExactDist2d(live) : -1.0f).Emit();
+        board.SetState(*order, OrderState::Missed, Reason::Range, now);
+    }
+    changed = true;
+    return finish(true);
+}

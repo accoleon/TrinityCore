@@ -144,6 +144,21 @@ namespace BotOrder
                         .Int("fired_from_pull_ms", order.Lust.FiredMs && order.Lust.PullMs ? Diff(order.Lust.FiredMs, order.Lust.PullMs) : -1)
                         .UInt("buffed", order.Lust.Buffed).UInt("candidates", order.Lust.Candidates);
                     break;
+                case OrderKind::Keystone:
+                    event.Str("step", KeystoneStepName(order.Key.Step)).Str("detail", order.Key.Detail).UInt("tries", order.Key.Tries);
+                    if (order.Key.Step == KeystoneStep::Walk)
+                        event.Real("spot_x", order.Key.X).Real("spot_y", order.Key.Y).Real("reach", order.Key.ReachYd);
+                    else if (order.Key.Step == KeystoneStep::Insert)
+                        event.Int("fire_in_ms", order.Key.FireAtMs ? Diff(order.Key.FireAtMs, order.StateMs) : 0);
+                    else if (order.Key.Step == KeystoneStep::Answer)
+                        event.Bool("ready", order.Key.Ready);
+                    break;
+                case OrderKind::Boon:
+                    event.UInt("boss", order.Boon.BossEntry).Str("use_type", order.Boon.UseType == 1 ? "gameobject" : "creature")
+                        .UInt("spawn", order.Boon.SpawnId).UInt("aura", order.Boon.Aura).Bool("meets", order.Boon.Meets)
+                        .UInt("try", order.Boon.Try).UInt("lacking", order.Boon.Lacking)
+                        .Real("spot_x", order.Boon.X).Real("spot_y", order.Boon.Y);
+                    break;
             }
             event.Emit();
         }

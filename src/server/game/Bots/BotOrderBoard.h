@@ -39,7 +39,7 @@
 /// does not matter; no rule compares the times of two kinds that sit on different clocks.
 namespace BotOrder
 {
-    enum class OrderKind : uint8 { Kick, Tactic, GroupCooldown, External, Dispel, Soak, WalkOut, Stand, Spread, Stack, Target, Tank, BattleRes, Defensive, Lust };
+    enum class OrderKind : uint8 { Kick, Tactic, GroupCooldown, External, Dispel, Soak, WalkOut, Stand, Spread, Stack, Target, Tank, BattleRes, Defensive, Lust, Keystone, Boon };
 
     /// Issued -> Accepted | Refused -> Fired -> Landed | Missed | Expired, plus Cancelled.
     enum class OrderState : uint8 { Issued, Accepted, Refused, Fired, Landed, Missed, Expired, Cancelled };
@@ -310,6 +310,48 @@ namespace BotOrder
         uint32 Candidates = 0;          // the members that could cast one when the order was issued
     };
 
+    /// What a keystone order asks of its member (`BotKeystoneOrders`): the walk to the Font of Power, a party buff, the
+    /// carried consumables, eating and drinking to full, the leader's ready check and countdown, the member's answer to the
+    /// ready check and the holder's insert.
+    enum class KeystoneStep : uint8 { Walk, Buff, Consume, Eat, Drink, ReadyCheck, Answer, Countdown, Insert };
+    char const* KeystoneStepName(KeystoneStep step);
+
+    /// The fields of a keystone order. A buff's `Spell` is the party buff; a walk's and an insert's `Target` the Font.
+    struct KeystoneFields
+    {
+        KeystoneStep Step = KeystoneStep::Walk;
+        float X = 0.0f;                 // a walk: the spot by the Font
+        float Y = 0.0f;
+        float Z = 0.0f;
+        float ReachYd = 0.0f;           // a walk: the member stands within this of the Font
+        uint32 FireAtMs = 0;            // an insert: the countdown's end (getMSTime())
+        bool Ready = false;             // an answer: ready or not
+        std::string Detail;             // what the member lacked when the order was issued
+        uint32 TryMs = 0;               // the executor's last attempt (getMSTime())
+        uint32 Tries = 0;
+    };
+
+    /// The fields of a boon order (`BotBoonOrders`): the member walks to a guide boon's spawn, takes its form spell when it
+    /// does not meet the use, and uses it. The order's `TargetEntry` is the used entry and its `Spell` the form spell (0: none).
+    struct BoonFields
+    {
+        uint32 BossEntry = 0;           // the guide step's boss the boon is used before
+        uint8 UseType = 0;              // 1 gameobject, 2 creature
+        uint64 SpawnKey = 0;            // the spawn's key in the run's boon state (type << 56 | spawn id)
+        uint64 SpawnId = 0;
+        uint32 FormSpell = 0;           // the boon's form spell (taken when the member does not meet the use)
+        float X = 0.0f;                 // the spawn's point
+        float Y = 0.0f;
+        float Z = 0.0f;
+        uint32 Aura = 0;                // the aura the use gives the party
+        bool Meets = false;             // the member met the use when it was picked (else it takes the form first)
+        uint32 Try = 0;                 // the order's place among the uses of the spawn (1st, 2nd, ...)
+        uint32 TryMs = 0;               // the executor's last attempt (getMSTime())
+        uint32 FiredMs = 0;             // the use was executed
+        uint32 Lacking = 0;             // the members without the aura when it was issued
+        bool Counted = false;           // the controller counted the order among the spawn's tries
+    };
+
     struct Order
     {
         uint64 Id = 0;                  // one sequence for every kind
@@ -344,6 +386,8 @@ namespace BotOrder
         BattleResFields Res;
         DefensiveFields Defense;
         LustFields Lust;
+        KeystoneFields Key;
+        BoonFields Boon;
     };
 
     /// One state change, as the order stood after it.
@@ -406,8 +450,8 @@ namespace BotOrder
     /// Whether \a bot holds an unfired (Issued, Accepted) tactic, group cooldown or external order of a kind other than
     /// \a own: such a bot is busy for the planner of \a own. Kick orders (interrupts, off the global cooldown), soak,
     /// walk-out, stand, spread and stack orders (where the bot stands, not what it casts), target orders (what the bot
-    /// damages between its other actions) and defensive orders (the bot's own defensive, off the global cooldown) neither
-    /// make a bot busy nor are blocked by this rule.
+    /// damages between its other actions), defensive orders (the bot's own defensive, off the global cooldown) and the
+    /// out-of-combat keystone and boon orders neither make a bot busy nor are blocked by this rule.
     bool BusyForOtherKind(Board const& board, ObjectGuid bot, OrderKind own);
 
     /// Whether a tactic stun order covers the kick of a cast on \a caster that must be fired by \a deadlineMs: a stun

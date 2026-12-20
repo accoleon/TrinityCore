@@ -16,6 +16,8 @@
  */
 
 #include "BotDungeonMgrInternal.h"
+#include "BotBoonOrders.h"
+#include "BotKeystoneOrders.h"
 #include "BotRouter.h"
 #include "BotQuestMgr.h"
 #include "MiscPackets.h"
@@ -504,7 +506,7 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
 
     // A carried flask goes on out of combat before a pull, as a player drinks one in the raid; at a keystone start only
     // once the party buffs are out.
-    if (!bot->IsInCombat() && !KeystonePrepHoldsConsumables(run, bot->GetMap()))
+    if (!bot->IsInCombat() && !BotKeystoneOrders::HoldsConsumables(run, bot->GetMap()))
     {
         uint32& flaskCheck = run.Prep.FlaskCheckMs[bot->GetGUID()];
         if (!flaskCheck || getMSTimeDiff(flaskCheck, now) >= BOT_DUNGEON_FLASK_CHECK_MS)
@@ -517,7 +519,10 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
     if (BotPerf::Timed(BotPerf::Id::DungeonConjure, [&] { return UpdateConjure(bot, run, now, movementOverridden); }))
         return;
 
-    if (UpdateKeystone(bot, run, now, movementOverridden))
+    // The controller's keystone and boon orders of this member (`BotKeystoneOrders`, `BotBoonOrders`).
+    if (BotKeystoneOrders::Execute(*controller, bot, run, now, movementOverridden))
+        return;
+    if (BotBoonOrders::Execute(*controller, bot, run, now, movementOverridden))
         return;
 
     // The cohesion row is written before the puller acts, so a gate use or a pull in this tick reads

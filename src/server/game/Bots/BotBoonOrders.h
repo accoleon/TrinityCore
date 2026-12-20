@@ -1,0 +1,47 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef TRINITYCORE_BOT_BOON_ORDERS_H
+#define TRINITYCORE_BOT_BOON_ORDERS_H
+
+#include "BotDungeonMgr.h"
+#include "Define.h"
+
+class BotInstanceController;
+class InstanceMap;
+class Player;
+
+/// The boon lane of the instance's order board: a guide boon (`bot_dungeon_boon`, the guide's `boon` line) is an object a
+/// member uses for a party aura before the step's boss. The controller decides, per tick, whether the party needs the boon
+/// of its current guide step before its next pull (a living member lacks the aura, or holds it under the refresh time; a
+/// usable spawn and a member able to use it are left) and which spawn: the decision is the run's `Gates.Boon*` state, which
+/// the puller reads (`BotDungeonMgr::BoonOf`) to walk the party to the spawn before the route's next pull. Once the
+/// puller stands by the spawn, the controller picks the user (a member that meets the use now, else one that knows the
+/// boon's form spell; the nearer among equals) and gives it a boon order (`BotOrder::BoonFields`): walk to the spawn,
+/// take the form, use it. The order lands when every living member carries the aura; a use that gives nothing is tried
+/// again, and a spawn is given up after its tries or its stall.
+class TC_GAME_API BotBoonOrders
+{
+public:
+    /// The controller's tick: every run of the instance.
+    static void Plan(BotInstanceController& controller, InstanceMap* map);
+    /// \a bot's tick (`BotDungeonMgr::UpdateBot`, the controller held): carries out its open boon order. Returns true
+    /// while the order owns the bot's movement.
+    static bool Execute(BotInstanceController& controller, Player* bot, BotDungeonMgr::Run& run, uint32 now, bool movementOverridden);
+};
+
+#endif // TRINITYCORE_BOT_BOON_ORDERS_H

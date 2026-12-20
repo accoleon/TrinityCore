@@ -73,3 +73,30 @@ TEST_CASE("BotDungeonPrepRules: consumables wait until the party is buffed", "[b
     REQUIRE(KeystoneConsumablesOpen(KeystonePrep::Consumables));
     REQUIRE(KeystoneConsumablesOpen(KeystonePrep::Ready));
 }
+
+TEST_CASE("BotDungeonPrepRules: a gathered member drinks to full mana first, then eats to full health", "[bots][dungeonprep]")
+{
+    // Short of both: the drink first.
+    REQUIRE(KeystoneTopUpOf(true, 60.0f, false, 20, 80.0f, false, 20) == KeystoneTopUp::Drink);
+    // Already drinking: the health is topped up beside it.
+    REQUIRE(KeystoneTopUpOf(true, 60.0f, true, 20, 80.0f, false, 20) == KeystoneTopUp::Eat);
+    // No drink carried: food for the health; no mana bar: the mana counts as full.
+    REQUIRE(KeystoneTopUpOf(true, 60.0f, false, 0, 80.0f, false, 20) == KeystoneTopUp::Eat);
+    REQUIRE(KeystoneTopUpOf(false, 0.0f, false, 20, 80.0f, false, 20) == KeystoneTopUp::Eat);
+    // Full, eating, or nothing to use: none.
+    REQUIRE(KeystoneTopUpOf(true, 99.0f, false, 20, 99.0f, false, 20) == KeystoneTopUp::None);
+    REQUIRE(KeystoneTopUpOf(true, 100.0f, false, 20, 80.0f, true, 20) == KeystoneTopUp::None);
+    REQUIRE(KeystoneTopUpOf(true, 60.0f, false, 0, 80.0f, false, 0) == KeystoneTopUp::None);
+}
+
+TEST_CASE("BotDungeonPrepRules: a boon's user meets the use first, then stands nearest", "[bots][dungeonprep]")
+{
+    // The first candidate is the user.
+    REQUIRE(BoonUserBetter(false, 30.0f, false, false, 0.0f));
+    // A member that meets the use beats a nearer one that must take the form.
+    REQUIRE(BoonUserBetter(true, 30.0f, true, false, 5.0f));
+    REQUIRE_FALSE(BoonUserBetter(false, 5.0f, true, true, 30.0f));
+    // Among equals the nearer.
+    REQUIRE(BoonUserBetter(false, 5.0f, true, false, 30.0f));
+    REQUIRE_FALSE(BoonUserBetter(true, 30.0f, true, true, 5.0f));
+}

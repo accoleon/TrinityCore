@@ -38,6 +38,25 @@ namespace BotOrder
             case OrderKind::BattleRes:     return "battle_res";
             case OrderKind::Defensive:     return "defensive";
             case OrderKind::Lust:          return "lust";
+            case OrderKind::Keystone:      return "keystone";
+            case OrderKind::Boon:          return "boon";
+        }
+        return "unknown";
+    }
+
+    char const* KeystoneStepName(KeystoneStep step)
+    {
+        switch (step)
+        {
+            case KeystoneStep::Walk:       return "walk";
+            case KeystoneStep::Buff:       return "buff";
+            case KeystoneStep::Consume:    return "consume";
+            case KeystoneStep::Eat:        return "eat";
+            case KeystoneStep::Drink:      return "drink";
+            case KeystoneStep::ReadyCheck: return "ready_check";
+            case KeystoneStep::Answer:     return "answer";
+            case KeystoneStep::Countdown:  return "countdown";
+            case KeystoneStep::Insert:     return "insert";
         }
         return "unknown";
     }
@@ -270,7 +289,8 @@ namespace BotOrder
         for (Order const& order : board.All())
             if (order.Bot == bot && order.Kind != OrderKind::Kick && order.Kind != OrderKind::Soak && order.Kind != OrderKind::WalkOut
                 && order.Kind != OrderKind::Stand && order.Kind != OrderKind::Spread && order.Kind != OrderKind::Stack
-                && order.Kind != OrderKind::Target && order.Kind != OrderKind::Tank && order.Kind != OrderKind::Defensive && order.Kind != own
+                && order.Kind != OrderKind::Target && order.Kind != OrderKind::Tank && order.Kind != OrderKind::Defensive
+                && order.Kind != OrderKind::Keystone && order.Kind != OrderKind::Boon && order.Kind != own
                 && IsUnfired(order.State))
                 return true;
         return false;
