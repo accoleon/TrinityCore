@@ -1,0 +1,35 @@
+# python3 -I docs/evidence/i1903an/effigy_orders.py <i1903an bots-events.sqlite> 2 245567  (after: party a +2, kill_first orders)
+unit | engaged (local) | order issued after engage, s (per member) | first damage after engage, s | time to kill, s | damage on it per member
+Starvation Effigy 000000013F | 23:56:20.344 | Saedragliaxa 0.4 Tretrarreisa 0.4 Tuflashora 0.4 | Saedragliaxa 0.9 Tretrarreisa 0.9 Tuflashora 0.9 | 1.5 | Kukokarna 15206 Saedragliaxa 223930 Tretrarreisa 155710 Tuflashora 28043 Viadoka 28248
+Starvation Effigy 0000000142 | 23:58:06.069 | Saedragliaxa 0.3 Tretrarreisa 0.3 Tuflashora 0.3 | Saedragliaxa 0.8 Tretrarreisa 1.3 Tuflashora 1.3 | 2.2 | Saedragliaxa 366233 Tretrarreisa 18772 Tuflashora 66132
+Starvation Effigy 0000000145 | 23:58:31.959 | Saedragliaxa 0.1 Tretrarreisa 0.1 Tuflashora 0.1 | Saedragliaxa 1.6 Tretrarreisa 1.6 Tuflashora 5.6 | 7.3 | Kukokarna 44535 Saedragliaxa 68176 Tretrarreisa 173717 Tuflashora 109919 Viadoka 101072
+Starvation Effigy 0000000147 | 23:58:36.007 | Saedragliaxa 3.6 Tretrarreisa 3.6 Tuflashora 3.6 | Saedragliaxa 4.1 Tretrarreisa 6.1 Tuflashora 5.1 | 7.9 | Saedragliaxa 66812 Tretrarreisa 138589 Tuflashora 122989 Viadoka 122747
+Starvation Effigy 0000000155 | 23:59:25.503 | Saedragliaxa 0.4 Tretrarreisa 0.4 Tuflashora 0.4 | Saedragliaxa 1.4 | 1.7 | Saedragliaxa 111359 Tretrarreisa 21188 Viadoka 318590
+pooled: 5 killed, time to kill from engage median 2.2 s, worst 7.9 s (reference: 9.4 s median from the summon, 20 instances in four logged runs +2..+24; docs/evidence/i1903an/effigy.txt)
+
+# the same on slice i1903ai's run 3 (before: no kill_first; suffix a = +2, suffix b = +24)
+unit | engaged (local) | order issued after engage, s (per member) | first damage after engage, s | time to kill, s | damage on it per member
+Starvation Effigy 000000013E | 23:02:29.223 | none | none | 2.2 | Saedragliaxa 188959 Tretrarreisa 64739 Tuflashora 59398 Viadoka 138041
+Starvation Effigy 0000000143 | 23:04:25.523 | none | none | 51.7 | Saedragliaxa 98870 Tretrarreisa 220633 Tuflashora 109749 Viadoka 18187
+Starvation Effigy 0000000147 | 23:04:35.492 | none | none | 21.0 | Kukokarna 95598 Saedragliaxa 378943 Viadoka 179600
+Starvation Effigy 0000000149 | 23:04:50.195 | none | none | 5.1 | Tuflashora 114913 Viadoka 336224
+Starvation Effigy 000000014B | 23:05:00.371 | none | none | 2.5 | Saedragliaxa 51863 Tuflashora 227247 Viadoka 172027
+Starvation Effigy 0000000155 | 23:06:07.327 | none | none | 7.7 | Kukokarnb 83465 Saedragliaxb 1415462 Tretrarreisb 695925 Tuflashorb 722843 Viadokb 615514
+Starvation Effigy 0000000159 | 23:06:32.967 | none | none | 5.6 | Kukokarnb 178282 Saedragliaxb 1695207 Tretrarreisb 911224 Tuflashorb 193514 Viadokb 554982
+Starvation Effigy 000000015E | 23:06:59.281 | none | none | 21.7 | Kukokarnb 161251 Tuflashorb 1747051 Viadokb 1624907
+Starvation Effigy 0000000158 | 23:07:08.925 | none | none | 1.4 | Saedragliaxa 273022 Tretrarreisa 21824 Tuflashora 89974 Viadoka 66317
+Starvation Effigy 0000000161 | 23:07:24.879 | none | none | alive/despawned | Kukokarnb 78926 Tuflashorb 552605 Viadokb 1930963
+Starvation Effigy 000000015C | 23:09:22.590 | none | none | 1.5 | Saedragliaxa 30490 Tretrarreisa 289289 Tuflashora 131358
+pooled: 10 killed, time to kill from engage median 5.4 s, worst 51.7 s (reference: 9.4 s median from the summon, 20 instances in four logged runs +2..+24; docs/evidence/i1903an/effigy.txt)
+
+# Insatiable Hunger 1238801 on i1903an run 2 (telemetry timeline/dispel rows)
+23:58:37.965|timeline|enemy_cast|{"caster_entry":245567,"caster_guid":325,"spell":1238801,"cast_ms":6000,"map":2825,"instance_id":1}
+23:58:37.966|dispel|applied|{"app":1,"target":"Saedragliaxa","target_guid":99,"aura":1238801,"aura_name":"Insatiable Hunger","caster":"Starvation Effigy","caster_entry":245567,"dispel_type
+23:58:37.966|dispel|applied|{"app":2,"target":"Tretrarreisa","target_guid":98,"aura":1238801,"aura_name":"Insatiable Hunger","caster":"Starvation Effigy","caster_entry":245567,"dispel_type
+23:58:37.966|dispel|applied|{"app":3,"target":"Kukokarna","target_guid":96,"aura":1238801,"aura_name":"Insatiable Hunger","caster":"Starvation Effigy","caster_entry":245567,"dispel_type":"
+23:58:37.966|dispel|applied|{"app":4,"target":"Tuflashora","target_guid":97,"aura":1238801,"aura_name":"Insatiable Hunger","caster":"Starvation Effigy","caster_entry":245567,"dispel_type":
+23:58:37.966|dispel|applied|{"app":5,"target":"Viadoka","target_guid":95,"aura":1238801,"aura_name":"Insatiable Hunger","caster":"Starvation Effigy","caster_entry":245567,"dispel_type":"cu
+23:58:42.011|timeline|enemy_cast|{"caster_entry":245567,"caster_guid":327,"spell":1238801,"cast_ms":6000,"map":2825,"instance_id":1}
+
+# deaths / wipes in run 2
+0
