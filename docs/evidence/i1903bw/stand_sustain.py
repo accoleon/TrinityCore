@@ -10,7 +10,7 @@ J = lambda p: json.loads(p) if p and p.startswith("{") else {}
 NAMES = ["Viadok", "Kukokarn", "Tuflashor", "Tretrarreis", "Saedragliax"]
 pool = collections.defaultdict(float)
 for suf in sys.argv[4:]:
-    party = [n + suf for n in NAMES]
+    party = [n[:12 - len(suf)] + suf for n in NAMES]
     tank = "Viadok" + suf
     rows = con.execute("select e.t,b.name,e.feature,e.type,e.payload from event e join bot b on b.guid=e.guid where e.run_id=? and b.name in (%s)"
                        " order by e.t" % ",".join("?" * len(party)), (run, *party)).fetchall()

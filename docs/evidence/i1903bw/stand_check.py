@@ -15,7 +15,7 @@ print("party | stand s after chain begin | swings in gather (landed) | tank hp a
       " | deaths 60 s | lust after stand (qualified at) | stand cooldowns cast at the stand / in the gather (g: s after chain begin) | tags (cast s, hp) | tagger hp at stand"
       " | route pull 10 (chain 21 begin s) | wipe: hold, resume, re-pull")
 for suf in sys.argv[3:]:
-    party = [n + suf for n in NAMES]
+    party = [n[:12 - len(suf)] + suf for n in NAMES]
     tank, tagger_names = "Viadok" + suf, set(party)
     rows = con.execute("select e.t,b.name,e.feature,e.type,e.payload from event e join bot b on b.guid=e.guid where e.run_id=? and b.name in (%s)"
                        " order by e.t" % ",".join("?" * len(party)), (run, *party)).fetchall()

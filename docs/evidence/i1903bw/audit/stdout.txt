@@ -1,0 +1,54 @@
+Damage done by player, +24 Den of Nalorakk (Fortified, Tyrannical, Xal'atath's Guile on both sides)
+Reference Rq8vjW6TXLaMwYPA#1 fight time 0-125 s (route pulls 1-10); ours key start to the party's first wipe.
+In-combat seconds: a player's damage events (pets included) and casts, merged where <= 5 s apart, +1 s per interval.
+tgt/s = mean distinct hostile targets damaged per 1-s bin in which the player dealt damage.
+Damage = health removed on hostile creatures (overkill excluded), pets/guardians on the owner.
+
+== bw waves 1-2 all +24 parties (16) vs reference
+spec                   ref dmg  ref cs   ref /cs   ref /s | ours dmg/party  ours cs  seg cs  ours /cs  ours /s ratio /cs ratio /pull tgt/s ref tgt/s ours
+Monk-Brewmaster         51.31M     108    474.1k   410.5k |         11.33M       60      57    187.4k   143.0k      0.40        2.21     10.74       5.01
+Shaman-Restoration       9.23M     106     87.3k    73.8k |          1.78M       45      41     39.2k    22.4k      0.45        1.92      6.41       3.45
+Warrior-Arms           113.97M     102     1.12M   911.7k |         15.78M       36      40    441.2k   199.2k      0.40        1.38     10.51       4.20
+Rogue-Outlaw           101.96M     114    894.4k   815.7k |         10.60M       32      36    327.9k   133.8k      0.37        1.04      9.39       4.20
+Druid-Feral            144.98M      96     1.51M    1.16M |         17.14M       40      45    423.7k   216.3k      0.28        1.18     10.97       4.63
+party (sum of /cs)                         4.08M    3.37M |                                     1.42M               0.35
+  ours: 16 parties, mean window 79 s, mean route pulls engaged 1.0 (pull_n); reference 125 s, 10 route pulls
+
+== bw waves 1-2 best party (bw run 3 c) vs reference
+spec                   ref dmg  ref cs   ref /cs   ref /s | ours dmg/party  ours cs  seg cs  ours /cs  ours /s ratio /cs ratio /pull tgt/s ref tgt/s ours
+Monk-Brewmaster         51.31M     108    474.1k   410.5k |          7.70M       40      31    190.6k   133.2k      0.40        1.50     10.74       7.49
+Shaman-Restoration       9.23M     106     87.3k    73.8k |          3.05M       28      21    109.2k    52.7k      1.25        3.30      6.41       5.48
+Warrior-Arms           113.97M     102     1.12M   911.7k |         36.94M       31      30     1.20M   639.1k      1.07        3.24     10.51       8.00
+Rogue-Outlaw           101.96M     114    894.4k   815.7k |         19.35M       27      26    709.6k   334.7k      0.79        1.90      9.39       7.67
+Druid-Feral            144.98M      96     1.51M    1.16M |         25.20M       31      22    823.0k   436.0k      0.55        1.74     10.97       7.73
+party (sum of /cs)                         4.08M    3.37M |                                     3.03M               0.74
+  ours: 1 parties, mean window 58 s, mean route pulls engaged 1.0 (pull_n); reference 125 s, 10 route pulls
+
+== bw waves 3-4 all +24 parties (16) vs reference
+spec                   ref dmg  ref cs   ref /cs   ref /s | ours dmg/party  ours cs  seg cs  ours /cs  ours /s ratio /cs ratio /pull tgt/s ref tgt/s ours
+Monk-Brewmaster         51.31M     108    474.1k   410.5k |         15.29M       56      53    275.1k   206.1k      0.58        2.98     10.74       8.32
+Shaman-Restoration       9.23M     106     87.3k    73.8k |          2.71M       39      34     70.0k    36.5k      0.80        2.94      6.41       5.58
+Warrior-Arms           113.97M     102     1.12M   911.7k |         11.94M       30      23    398.6k   160.9k      0.36        1.05     10.51       5.63
+Rogue-Outlaw           101.96M     114    894.4k   815.7k |         13.87M       33      28    416.6k   186.9k      0.47        1.36      9.39       5.94
+Druid-Feral            144.98M      96     1.51M    1.16M |         29.51M       42      41    697.7k   397.8k      0.46        2.04     10.97       7.80
+party (sum of /cs)                         4.08M    3.37M |                                     1.86M               0.46
+  ours: 16 parties, mean window 74 s, mean route pulls engaged 1.0 (pull_n); reference 125 s, 10 route pulls
+
+Per party (bw waves 1-2), damage per in-combat second, sum of the five:
+  run 3 c: 3.03M (0.74 of ref) window 58 s, first wipe, pulls 1; Brew 190.6k, Rest 109.2k, Arms 1.20M, Outl 709.6k, Fera 823.0k
+  run 4 o: 2.63M (0.64 of ref) window 69 s, first wipe, pulls 1; Brew 221.7k, Rest 80.2k, Arms 1.29M, Outl 374.5k, Fera 659.2k
+  run 3 e: 2.17M (0.53 of ref) window 67 s, first wipe, pulls 1; Brew 364.1k, Rest 42.7k, Arms 447.6k, Outl 459.4k, Fera 853.0k
+  run 4 l: 1.87M (0.46 of ref) window 54 s, first wipe, pulls 1; Brew 200.7k, Rest 34.9k, Arms 226.0k, Outl 602.3k, Fera 808.3k
+  run 4 q: 1.83M (0.45 of ref) window 84 s, first wipe, pulls 1; Brew 352.4k, Rest 70.3k, Arms 21.1k, Outl 521.2k, Fera 869.4k
+  run 4 k: 1.75M (0.43 of ref) window 49 s, first wipe, pulls 1; Brew 212.4k, Rest 49.9k, Arms 503.6k, Outl 230.0k, Fera 755.6k
+  run 4 p: 1.35M (0.33 of ref) window 51 s, first wipe, pulls 1; Brew 135.2k, Rest 87.3k, Arms 505.2k, Outl 267.1k, Fera 355.6k
+  run 4 n: 1.19M (0.29 of ref) window 51 s, first wipe, pulls 1; Brew 229.2k, Rest 65.5k, Arms 480.0k, Outl 21.8k, Fera 397.3k
+  run 3 g: 1.10M (0.27 of ref) window 49 s, first wipe, pulls 1; Brew 152.3k, Rest 25.8k, Arms 284.9k, Outl 355.0k, Fera 277.7k
+  run 3 f: 1.07M (0.26 of ref) window 48 s, first wipe, pulls 1; Brew 117.5k, Rest 3792, Arms 548.9k, Outl 22.0k, Fera 376.9k
+  run 3 b: 1.01M (0.25 of ref) window 425 s, last event, pulls 1; Brew 164.2k, Rest 27.8k, Arms 362.6k, Outl 223.6k, Fera 236.1k
+  run 3 d: 1.01M (0.25 of ref) window 69 s, first wipe, pulls 1; Brew 181.5k, Rest 34.7k, Arms 58.0k, Outl 447.5k, Fera 287.5k
+  run 4 r: 862.2k (0.21 of ref) window 50 s, first wipe, pulls 1; Brew 138.2k, Rest 25.2k, Arms 96.1k, Outl 229.3k, Fera 373.4k
+  run 3 h: 801.2k (0.20 of ref) window 48 s, first wipe, pulls 1; Brew 95.2k, Rest 24.5k, Arms 81.1k, Outl 204.2k, Fera 396.2k
+  run 3 a: 638.5k (0.16 of ref) window 55 s, first wipe, pulls 1; Brew 131.2k, Rest 16.9k, Arms 247.5k, Outl 53.6k, Fera 189.3k
+  run 4 m: 341.3k (0.08 of ref) window 42 s, first wipe, pulls 1; Brew 68.6k, Rest 16.7k, Arms 137.3k, Outl 109.5k, Fera 9209
+

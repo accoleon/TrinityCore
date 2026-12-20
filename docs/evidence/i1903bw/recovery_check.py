@@ -10,7 +10,7 @@ con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
 NAMES = ["Viadok", "Kukokarn", "Tuflashor", "Tretrarreis", "Saedragliax"]
 print("party | wipe s | point goal/safe (wiped, home blocker) | hold ends s | deaths before resume | resume s | re-pull s (entry) | deaths / kills after resume | end of data s")
 for suf in sys.argv[3:]:
-    party = [n + suf for n in NAMES]
+    party = [n[:12 - len(suf)] + suf for n in NAMES]
     rows = con.execute("select e.t,b.name,e.feature,e.type,e.payload from event e join bot b on b.guid=e.guid where e.run_id=? and b.name in (%s) order by e.t"
                        % ",".join("?" * 5), (run, *party)).fetchall()
     start = next((t for t, n, f, ty, p in rows if ty == "keystone" and '"running"' in p), None)
