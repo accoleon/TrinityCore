@@ -55,7 +55,7 @@ db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_20_04_world_improved_
 db world "SELECT COUNT(*) FROM spell_script_names WHERE (spell_id=77130 AND ScriptName='spell_sha_purify_spirit') OR (spell_id=88423 AND ScriptName='spell_dru_natures_cure') OR (spell_id=4987 AND ScriptName='spell_pal_cleanse') OR (spell_id=527 AND ScriptName='spell_pri_purify') OR (spell_id=115450 AND ScriptName='spell_monk_detox')" == 5
 log "spell_(sha_purify_spirit|dru_natures_cure|pal_cleanse|pri_purify|monk_detox)" == 0
 db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id=264 AND rotation LIKE '%count(party_members, hp_pct <= 90) >= 2 and target_projected_hp_pct <= 59 -> cast 1064 party_member%'" == 1
-db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id=268 AND rotation LIKE '%self_aura_amount_hp_pct(450508, 4) >= 95%' AND rotation LIKE '%self_aura_amount_hp_pct(450508, 4) >= 30%' AND rotation NOT LIKE '%has_aura(450508) and attackers >= 1 and ready(1241059)%'" == 1
+db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id=268 AND rotation LIKE '%self_aura_amount_hp_pct(450508, 4) >= 95%' AND rotation LIKE '%self_aura_amount_hp_pct(450508, 4) >= 10%' AND rotation NOT LIKE '%has_aura(450508) and attackers >= 1 and ready(1241059)%'" == 1
 log "268_brewmaster|rotation.*268.*(refus|error|fail|unknown)" == 0
 # i1903as: the druid spec-split passives are scripted; the Brewmaster rows no longer cast Celestial Infusion during a draw
 db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName='spell_dru_spec_split_passive' AND spell_id IN (474530,474541,1270592)" == 3
