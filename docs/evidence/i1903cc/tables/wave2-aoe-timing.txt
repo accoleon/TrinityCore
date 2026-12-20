@@ -1,0 +1,74 @@
+=== w1: (time from the stand s / creatures damaged by the player in the next 3 s)
+Brewmaster   Keg Smash          ref: -10/3 -5/7 +0/13 +6/18 +11/18 +15/16 +19/15 +23/13 +28/14
+                                ours pooled: before the stand 4 casts, median 6 creatures; after 15 casts, median 7 creatures; first cast after the stand per party median +0.2 s
+Brewmaster   Breath of Fire     ref: -3/8 +4/16 +9/18 +13/18 +18/15 +21/14 +27/14 +29/14
+                                ours pooled: before the stand 4 casts, median 6 creatures; after 13 casts, median 7 creatures; first cast after the stand per party median +4.3 s
+Brewmaster   Invoke Niuzao      ref: -1/8
+                                ours pooled: before the stand 0 casts; after 6 casts, median 7 creatures; first cast after the stand per party median +0.4 s
+Arms         Bladestorm         ref: +5/17 +16/16
+                                ours pooled: before the stand 0 casts; after 8 casts, median 7 creatures; first cast after the stand per party median +4.0 s
+Arms         Cleave             ref: +0/6 +4/14 +9/18 +11/18 +14/18 +19/15 +22/14 +24/13 +26/13 +29/14
+                                ours pooled: before the stand 0 casts; after 24 casts, median 7 creatures; first cast after the stand per party median +3.1 s
+Arms         Avatar             ref: +5/17
+                                ours pooled: before the stand 0 casts; after 8 casts, median 10 creatures; first cast after the stand per party median +1.6 s
+Arms         Colossus Smash     ref: +5/17
+                                ours pooled: before the stand 0 casts; after 7 casts, median 7 creatures; first cast after the stand per party median +1.7 s
+Arms         Sweeping Strikes   ref: -11/0 +21/14
+                                ours pooled: before the stand 0 casts; after 3 casts, median 7 creatures; first cast after the stand per party median +1.2 s
+Outlaw       Blade Flurry       ref: -3/10 +6/17 +10/14 +13/18 +19/14 +26/13
+                                ours pooled: before the stand 0 casts; after 11 casts, median 7 creatures; first cast after the stand per party median +1.5 s
+Outlaw       Killing Spree      ref: +2/12 +16/15
+                                ours pooled: before the stand 0 casts; after 12 casts, median 7 creatures; first cast after the stand per party median +5.5 s
+Outlaw       Blade Rush         ref: -1/11 +7/17 +14/18 +22/14
+                                ours pooled: before the stand 2 casts, median 5 creatures; after 14 casts, median 7 creatures; first cast after the stand per party median +4.0 s
+Outlaw       Adrenaline Rush    ref: +2/12 +16/13
+                                ours pooled: before the stand 0 casts; after 12 casts, median 5 creatures; first cast after the stand per party median +0.6 s
+Feral        Primal Wrath       ref: +5/17 +11/18 +21/14
+                                ours pooled: before the stand 0 casts; after 10 casts, median 7 creatures; first cast after the stand per party median +16.1 s
+Feral        Frantic Frenzy     ref: +6/18
+                                ours pooled: before the stand 0 casts; after 2 casts, median 7 creatures; first cast after the stand per party median +17.2 s
+Feral        Swipe              ref: +9/18 +16/16 +19/15 +22/14 +24/13 +27/14 +29/13
+                                ours pooled: before the stand 0 casts; after 14 casts, median 7 creatures; first cast after the stand per party median +15.1 s
+Feral        Incarnation        ref: +5/17
+                                ours pooled: before the stand 0 casts; after 6 casts, median 7 creatures; first cast after the stand per party median +13.1 s
+Feral        Tiger's Fury       ref: +5/17
+                                ours pooled: before the stand 0 casts; after 3 casts, median 7 creatures; first cast after the stand per party median +13.2 s
+Restoration  Chain Heal         ref: +1/5 +2/7 +5/16 +14/17 +19/14 +20/14 +24/8 +29/0
+                                ours pooled: before the stand 0 casts; after 18 casts, median 7 creatures; first cast after the stand per party median +11.1 s
+=== w2: (time from the stand s / creatures damaged by the player in the next 3 s)
+Brewmaster   Keg Smash          ref: -19/8 -14/4 -8/7 -2/14 +4/13 +9/15 +13/16 +18/16 +23/14 +27/14
+                                ours pooled: before the stand 12 casts, median 6 creatures; after 25 casts, median 11 creatures; first cast after the stand per party median +2.6 s
+Brewmaster   Breath of Fire     ref: -20/9 -15/4 -13/3 +2/11 +5/15 +10/15 +14/16 +19/16 +25/14
+                                ours pooled: before the stand 15 casts, median 3 creatures; after 17 casts, median 11 creatures; first cast after the stand per party median +5.4 s
+Brewmaster   Invoke Niuzao      ref: -
+                                ours pooled: before the stand 0 casts; after 14 casts, median 12 creatures; first cast after the stand per party median +0.9 s
+Arms         Bladestorm         ref: +9/16
+                                ours pooled: before the stand 2 casts, median 1 creatures; after 10 casts, median 13 creatures; first cast after the stand per party median +10.8 s
+Arms         Cleave             ref: -21/11 -18/8 -14/4 -10/3 +1/6 +6/16 +13/15 +16/16 +18/16 +21/15 +25/14 +29/10
+                                ours pooled: before the stand 0 casts; after 36 casts, median 12 creatures; first cast after the stand per party median +2.2 s
+Arms         Avatar             ref: -
+                                ours pooled: before the stand 0 casts; after 12 casts, median 12 creatures; first cast after the stand per party median +9.0 s
+Arms         Colossus Smash     ref: +7/16
+                                ours pooled: before the stand 1 casts, median 0 creatures; after 9 casts, median 14 creatures; first cast after the stand per party median +9.8 s
+Arms         Sweeping Strikes   ref: -7/2 +23/14
+                                ours pooled: before the stand 0 casts; after 8 casts, median 4 creatures; first cast after the stand per party median +2.8 s
+Outlaw       Blade Flurry       ref: -19/8 -13/4 -2/5 +6/15 +12/17 +18/16 +27/11
+                                ours pooled: before the stand 0 casts; after 14 casts, median 6 creatures; first cast after the stand per party median +1.8 s
+Outlaw       Killing Spree      ref: +9/15
+                                ours pooled: before the stand 0 casts; after 8 casts, median 5 creatures; first cast after the stand per party median +8.3 s
+Outlaw       Blade Rush         ref: -21/11 -11/3 +5/14 +15/16 +28/11
+                                ours pooled: before the stand 2 casts, median 1 creatures; after 17 casts, median 9 creatures; first cast after the stand per party median +5.2 s
+Outlaw       Adrenaline Rush    ref: +4/13
+                                ours pooled: before the stand 0 casts; after 8 casts, median 5 creatures; first cast after the stand per party median +2.4 s
+Feral        Primal Wrath       ref: -14/4 -4/7 +1/5 +7/15 +15/16 +25/14
+                                ours pooled: before the stand 0 casts; after 14 casts, median 11 creatures; first cast after the stand per party median +10.1 s
+Feral        Frantic Frenzy     ref: +8/15
+                                ours pooled: before the stand 0 casts; after 4 casts, median 12 creatures; first cast after the stand per party median +13.6 s
+Feral        Swipe              ref: -20/11 -17/6 -16/5 -13/4 -12/3 -11/3 -1/6 -0/5 +2/6 +12/16 +14/16 +17/16 +22/14 +24/14 +26/14 +28/11
+                                ours pooled: before the stand 0 casts; after 31 casts, median 10 creatures; first cast after the stand per party median +4.2 s
+Feral        Incarnation        ref: +7/15
+                                ours pooled: before the stand 0 casts; after 8 casts, median 12 creatures; first cast after the stand per party median +8.3 s
+Feral        Tiger's Fury       ref: +8/15
+                                ours pooled: before the stand 0 casts; after 8 casts, median 10 creatures; first cast after the stand per party median +8.3 s
+Restoration  Chain Heal         ref: -21/8 -21/7 -16/4 +4/5 +12/9 +15/6 +29/1
+                                ours pooled: before the stand 3 casts, median 1 creatures; after 23 casts, median 1 creatures; first cast after the stand per party median +8.9 s

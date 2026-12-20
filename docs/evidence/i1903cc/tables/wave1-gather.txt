@@ -1,0 +1,484 @@
+
+=================== Window 1: the first gather (route pulls 1-8) ===================
+reference: gather 16.0 s, stand 31.0 s, read 10.0-61.0 s, new pack 19 creatures
+ours: 5 +24 parties with the chain's begin and stand rows: 2fa begin 15 stand 40 (+24) end +18, 2fc begin 16 stand 26 (+10) end +30, 2fe begin 16 stand 45 (+29) end +26, 2fg begin 17 stand 26 (+9) end +30, 2fi begin 15 stand 39 (+24) end +30
+
+-- (a) first damage on the new pack relative to the stand (s), damage per second on it in the gather and the stack
+player       | ref first  gather/s   stack/s |   ours first (median, range)  gather/s   stack/s | parties hitting before the stand
+Brewmaster   |      -9.6       26k      852k |              -20.2 (-25..-6)       41k      458k | 5/5
+Restoration  |       3.0         0      117k |                +2.4 (+0..+3)       0.0       43k | 0/5
+Arms         |      -4.0        4k     1.79M |               +0.3 (-12..+1)       0.0      690k | 1/5
+Outlaw       |     -10.2       76k     1.85M |                +0.1 (-8..+1)       0.0      845k | 2/5
+Feral        |       1.4         0     2.55M |               +6.9 (+1..+14)       0.0      228k | 0/5
+
+-- (a) distinct creatures damaged per 2-s bin, by time from the stand (ref | ours median over parties)
+                       -16 -14 -12 -10  -8  -6  -4  -2   0   2   4   6   8  10  12  14  16  18  20  22  24  26  28
+Brewmaster ref           0   0   0   2   2   1   6   6   8  13  15  15  18  18  18  18  17  16  15  14  14  13  13
+           ours          4   5   4   2   4   3   6   5   7  12  12  12   7   7   7  13  13  10  10  10  10   7   7
+Restoratio ref           0   0   0   0   0   0   0   0   0   0   7   5  18   8  11   8  17  15  14   9   7   5   8
+           ours          0   0   0   0   0   0   0   0   0   7   5   2   7   5   5   1   5   2   2   2   3   6   5
+Arms       ref           0   0   0   0   0   0   1   0   6   6  12  14  18  18  18  18  17  16  15  14  14  13  13
+           ours          0   0   0   0   0   0   0   0   7   7   7   7   7   7   7   7   2   7   7   7   7   7   7
+Outlaw     ref           0   0   0   2   2   5   5   8  10  11  11  14  17  14   8  18  16  13  15  13  13  13  13
+           ours          0   0   0   0   0   0   0   0   7   7   7   4   7  12   7   7  13  10  10   7  10   7   7
+Feral      ref           0   0   0   0   0   0   0   0   0   7   7  14  18  18  18  18  17  15  15  14  14  13  14
+           ours          0   0   0   0   0   0   0   0   0   0   0   1   1   7   7   7   7   6  10   6  10   7   7
+
+-- (a) the reference pack's compaction (creatures with a position sample, alive): spread = mean yd to the centroid
+   t-stand  n  spread  mean yd to tank  within 8 yd of tank  share of creatures within 10 yd in the tank's front half
+      -10   4   35.5     36.2        0     None
+       -8   4   32.9     42.0        1      1.0
+       -6   6   27.5     61.7        0     None
+       -4  11   44.2     46.1        0     None
+       -2  11   24.2     26.9        2      0.5
+       +0  12   16.3     16.5        6     0.71
+       +2  13   11.2     11.6        9     0.89
+       +4  16   10.5      9.8       11     0.91
+       +6  16    5.0      7.4       13     0.93
+       +8  18    4.1      5.4       14     0.94
+      +10  18    2.0      3.7       18      1.0
+      +12  18    2.4      3.8       18     0.94
+      +14  18    1.4      5.6       17      1.0
+      +16  16    1.1      4.1       16      1.0
+      +18  15    1.6      4.9       15      1.0
+      +20  15    2.1      3.5       14      1.0
+      +22  14    3.0      5.6       12      1.0
+      +24  13    2.0      6.0       12      1.0
+      +26  13    1.5      4.9       12      1.0
+      +28  14    2.2      5.6       12      1.0
+   ours, the chain's own compaction rows (collapse_begin / collapse_bound / collapsed: fighting, near, far_yd):
+   2fa: +0s collapse_begin f17 n5 far54
+   2fc: -1s stop f n far0; +0s collapse_begin f7 n3 far18; +1s collapsed f7 n6 far11
+   2fe: -15s stop f n far0; +0s collapse_begin f12 n2 far53; +4s collapsed f12 n10 far19
+   2fg: -1s stop f n far0; +0s collapse_begin f7 n4 far14; +1s collapsed f7 n6 far9
+   2fi: -11s stop f n far0; +0s collapse_begin f16 n0 far38; +4s collapsed f16 n13 far14
+
+-- (b) the tank: path and swings
+reference tank moved 339 yd in the gather (14 s sampled), 76 yd in the 30 s stack
+reference tank per second (t-stand, x, y, facing deg, yd moved): -17:4912,4479,263,0.0; -15:4945,4341,47,141.6; -13:4963,4334,12,19.6; -12:4985,4329,10,22.8; -11:5005,4326,8,20.4; -10:5017,4324,14,11.6; -9:5029,4321,16,12.4; -8:5057,4320,20,28.2; -7:5064,4323,358,7.9; -6:5082,4322,4,18.3; -5:5094,4318,53,12.3; -4:5086,4314,84,8.6; -3:5074,4312,76,11.9; -2:5062,4310,86,12.4; -1:5051,4310,75,11.4; +0:5041,4307,51,10.4; +1:5037,4307,5,4.2; +2:5036,4305,357,2.0; +3:5037,4306,353,1.1; +4:5034,4303,338,4.3; +5:5031,4301,336,3.5; +6:5030,4302,342,1.8; +7:5030,4302,349,0.3; +8:5030,4303,353,0.9; +9:5030,4303,1,0.5; +10:5029,4302,356,1.5; +11:5029,4302,355,0.3; +12:5029,4302,360,0.2; +13:5029,4297,309,5.1; +14:5029,4296,305,0.9; +15:5029,4294,303,2.1; +16:5029,4294,297,0.2; +17:5034,4296,214,5.6; +18:5038,4298,187,4.0; +19:5040,4300,176,3.3; +20:5040,4298,188,1.7; +21:5041,4299,183,1.5; +22:5042,4301,192,2.4; +23:5045,4302,175,3.6; +24:5048,4303,170,2.9; +25:5050,4303,166,2.0; +26:5052,4303,163,2.5; +27:5054,4304,165,2.2; +28:5055,4303,165,0.8; +29:5056,4299,173,4.6
+reference swings on the tank, gather: 6 (0.4/s), from behind 4 (67%); by creature from behind: {'Thornclaw Gatherer': 3, 'Keen-Eyed Striker': 1}
+reference swings on the tank, stack: 184 (6.1/s), from behind 3 (2%); by creature from behind: {'Keen-Eyed Striker': 2, 'Thornclaw Gatherer': 1}
+reference swings per 5-s bin (t-stand: swings/behind): -10:1/1 -5:5/3 +0:22/2 +5:31/0 +10:40/1 +15:33/0 +20:31/0 +25:27/0
+ours swings on the tank, gather: 54 over 5 parties, from behind 10 (19%); stack: 535 (4.0/s), from behind 69 (13%); by creature from behind (stack): {241813: 31, 241816: 15, 241814: 8, 241808: 7, 241809: 6, 245855: 2}
+ours swings per 5-s bin pooled (t-stand: swings/behind): -25:2/0 -20:4/2 -15:10/1 -10:25/2 -5:13/5 +0:64/17 +5:92/34 +10:112/6 +15:107/1 +20:94/8 +25:66/3
+ours tank moved (median): gather 242 yd, stack 68 yd per 30 s
+ours tank cone casts (Breath of Fire / Blackout Kick line): 92, enemies in reach median 7.0, struck before turning median 7.0, after 7.0, turned 33
+
+-- (c) casters
+reference creature casts in the window: Thornclaw Gatherer Rotten Ground cast x15; Keen-Eyed Striker Razor Dive cast x5; Earthwhisper Tender Earth Bolt begincast x4; Curious Yearling Mother's Wrath cast x4; Spirit of Hunger Starvation Effigy begincast x2; Spirit of Hunger Starvation Effigy cast x2; Starvation Effigy Insatiable Hunger begincast x2; Earthwhisper Tender Healing Breeze begincast x1; Spirit of Hunger Feast of Misery begincast x1; Spirit of Hunger Feast of Misery cast x1; Starvation Effigy Insatiable Hunger cast x1
+   -2.5s Earthwhisper Tender#2 begincast Earth Bolt, 23.4 yd from the tank, interrupted by [[29.7, 'Tomelvis', 'Kick']]
+   +2.0s Spirit of Hunger#2 begincast Starvation Effigy, 5.0 yd from the tank, interrupted by -
+   +4.8s Earthwhisper Tender#2 begincast Healing Breeze, 2.2 yd from the tank, interrupted by [[37.4, 'Farover', 'Pummel']]
+   +5.6s Spirit of Hunger#2 begincast Feast of Misery, 5.1 yd from the tank, interrupted by -
+   +5.6s Starvation Effigy#1 begincast Insatiable Hunger, 5.1 yd from the tank, interrupted by -
+  +12.0s Starvation Effigy#1 begincast Insatiable Hunger, 7.4 yd from the tank, interrupted by -
+  +12.4s Earthwhisper Tender#2 begincast Earth Bolt, 3.0 yd from the tank, interrupted by [[44.4, 'Murtaz', 'Skull Bash']]
+  +18.5s Earthwhisper Tender#2 begincast Earth Bolt, 9.3 yd from the tank, interrupted by [[51.6, 'Tomelvis', 'Kick']]
+  +26.6s Spirit of Hunger#2 begincast Starvation Effigy, 4.8 yd from the tank, interrupted by -
+  +27.0s Earthwhisper Tender#2 begincast Earth Bolt, 4.9 yd from the tank, interrupted by [[59.3, 'Farover', 'Pummel']]
+reference interrupts in the window: -1.3s Tomelvis Kick -> Earthwhisper Tender Earth Bolt; +6.4s Farover Pummel -> Earthwhisper Tender Healing Breeze; +13.4s Murtaz Skull Bash -> Earthwhisper Tender Earth Bolt; +20.6s Tomelvis Kick -> Earthwhisper Tender Earth Bolt; +28.3s Farover Pummel -> Earthwhisper Tender Earth Bolt
+reference casting creatures' distance to the tank per 2-s bin (t-stand from the window start):
+  Thornclaw Gatherer 6.3       . . . . . 12 26 22 30 11 6 6 4 4 3 3 3 5 4 5 2 4 5 4 4  died None
+  Keen-Eyed Striker 10.3       . . . . . . . . 31 . . . . . 20 4 3 6 6 2 1 3 5 4 4  died None
+  Curious Yearling 13.3        . . . . . . . . 24 31 42 39 28 21 8 3 3 5 4 5 3 . . . .  died 51.553
+  Curious Yearling 13.4        . . . . . . . . 25 . . . . . 10 3 3 5 3 5 2 4 . . .  died 54.482
+  Earthwhisper Tender 12.2     . . . . . . . . . 16 10 6 2 6 3 4 3 8 4 8 11 9 8 6 6  died None
+  Curious Yearling 13.1        . . . . . . . 70 . . . 6 0 4 3 3 3 5 . . . . . . .  died 46.449
+  Thornclaw Gatherer 6.1       . . . . . 18 . . . . 4 6 4 4 3 3 3 7 5 2 1 4 4 4 4  died None
+  Thornclaw Gatherer 6.4       . . . . . . . . 51 21 3 5 4 6 3 4 3 7 4 5 7 8 7 5 4  died None
+  Spirit of Hunger 11.2        . . . . . . . . . 8 2 5 5 6 5 5 6 5 4 5 2 3 4 3 7  died None
+  Thornclaw Gatherer 6.6       . . . . . 63 71 75 81 51 26 11 1 4 3 4 5 5 4 5 2 4 5 4 4  died None
+  Keen-Eyed Striker 10.1       . . . . . . . . . 7 6 4 4 4 2 3 3 5 5 4 2 17 12 9 6  died None
+  Keen-Eyed Striker 10.2       . . . . . . . . 30 . . . 36 5 2 2 2 6 4 5 2 4 5 4 8  died None
+  Starvation Effigy 18.1       . . . . . . . . . . . . 10 5 7 8 7 3 2 . . . . . .  died 48.435
+  Curious Yearling 13.2        . . . . . . . 64 64 34 21 8 1 4 3 3 3 5 . . . . . . .  died 45.622
+ours Earthwhisper Tender casts begun (pooled over 5 parties): {('Earth Bolt', 'not interrupted'): 37, ('Healing Breeze', 'not interrupted'): 6, ('Healing Breeze', 'interrupted'): 7, ('Earth Bolt', 'interrupted'): 23}
+ours Earthwhisper Tender cast begins: victim_yd median 9.1, home_yd median 13.1, per party 14.6; time from the stand: 
+   2fa: -17s Earth Bolt victim Viadokfa 25 yd home 2; -16s Earth Bolt victim Viadokfa 10 yd home 16; -11s Earth Bolt victim Viadokfa 19 yd home 17; -7s Earth Bolt victim Viadokfa 37 yd home 8; -4s Healing Breeze victim Viadokfa 29 yd home 8; -1s Earth Bolt victim Viadokfa 11 yd home 8; +6s Earth Bolt victim Kukokarnfa 9 yd home 6; +9s Earth Bolt victim Kukokarnfa 24 yd home 17; +11s Healing Breeze victim Kukokarnfa 28 yd home 17; +14s Earth Bolt victim Viadokfa 21 yd home 20; +16s Earth Bolt victim Kukokarnfa 5 yd home 3
+   2fc: -4s Earth Bolt victim Viadokfc 41 yd home 11; -4s Earth Bolt victim Viadokfc 33 yd home 13; -2s Healing Breeze victim Viadokfc 15 yd home 11; +0s Healing Breeze victim Viadokfc 5 yd home 10; +5s Earth Bolt victim Viadokfc 2 yd home 22; +8s Earth Bolt victim Viadokfc 2 yd home 17; +14s Earth Bolt victim Viadokfc 3 yd home 24; +14s Earth Bolt victim Viadokfc 3 yd home 19; +21s Earth Bolt victim Viadokfc 3 yd home 24; +21s Earth Bolt victim Viadokfc 4 yd home 19; +27s Earth Bolt victim Viadokfc 3 yd home 22; +29s Healing Breeze victim Viadokfc 3 yd home 32
+   2fe: -23s Earth Bolt victim Viadokfe 31 yd home 14; -23s Earth Bolt victim Viadokfe 21 yd home 20; -19s Earth Bolt victim Viadokfe 18 yd home 13; -18s Earth Bolt victim Viadokfe 40 yd home 12; -14s Healing Breeze victim Viadokfe 56 yd home 16; -12s Earth Bolt victim Viadokfe 45 yd home 11; -10s Earth Bolt victim Viadokfe 35 yd home 16; -9s Healing Breeze victim Viadokfe 27 yd home 11; -8s Earth Bolt victim Viadokfe 32 yd home 16; -5s Earth Bolt victim Viadokfe 32 yd home 11; +0s Earth Bolt victim Viadokfe 4 yd home 8; +1s Earth Bolt victim Viadokfe 3 yd home 5; +6s Earth Bolt victim Viadokfe 3 yd home 5; +9s Earth Bolt victim Viadokfe 5 yd home 10; +9s Earth Bolt victim Viadokfe 7 yd home 6; +15s Healing Breeze victim Viadokfe 3 yd home 9; +17s Earth Bolt victim Viadokfe 3 yd home 7; +21s Earth Bolt victim Viadokfe 3 yd home 7; +21s Earth Bolt victim Viadokfe 3 yd home 9
+   2fg: -4s Earth Bolt victim Viadokfg 45 yd home 9; -3s Earth Bolt victim Viadokfg 13 yd home 22; -2s Earth Bolt victim Viadokfg 15 yd home 9; +1s Healing Breeze victim Viadokfg 9 yd home 18; +4s Earth Bolt victim Viadokfg 9 yd home 18; +5s Earth Bolt victim Viadokfg 9 yd home 28; +7s Healing Breeze victim Viadokfg 15 yd home 28; +10s Earth Bolt victim Viadokfg 4 yd home 31; +14s Earth Bolt victim Viadokfg 4 yd home 31; +15s Earth Bolt victim Viadokfg 5 yd home 28; +18s Earth Bolt victim Viadokfg 5 yd home 28; +20s Earth Bolt victim Viadokfg 4 yd home 31; +26s Earth Bolt victim Viadokfg 5 yd home 33; +26s Earth Bolt victim Viadokfg 4 yd home 31
+   2fi: -19s Earth Bolt victim Viadokfi 45 yd home 5; -15s Earth Bolt victim Viadokfi 11 yd home 17; -12s Earth Bolt victim Viadokfi 36 yd home 24; -8s Healing Breeze victim Viadokfi 23 yd home 25; -7s Earth Bolt victim Viadokfi 20 yd home 23; -4s Earth Bolt victim Viadokfi 10 yd home 25; +1s Earth Bolt victim Viadokfi 14 yd home 10; +2s Earth Bolt victim Viadokfi 12 yd home 15; +7s Healing Breeze victim Viadokfi 11 yd home 10; +8s Earth Bolt victim Viadokfi 3 yd home 7; +11s Earth Bolt victim Viadokfi 7 yd home 1; +13s Earth Bolt victim Viadokfi 3 yd home 4; +18s Earth Bolt victim Viadokfi 3 yd home 8; +19s Earth Bolt victim Viadokfi 3 yd home 10; +24s Earth Bolt victim Viadokfi 6 yd home 3; +25s Earth Bolt victim Viadokfi 4 yd home 9; +27s Healing Breeze victim Viadokfi 7 yd home 3
+ours guard_caster rows: {'uncovered': 16, 'held': 16}
+ours kick_unassigned rows 42, per-bot reasons {'out_of_reach': 145, 'healer_kept': 24, 'cooldown': 23, 'dead': 11, 'conflict': 3, 'tried': 4}
+ours kicks per party by spec: Brewmaster 1.8, Restoration 1.0, Arms 1.0, Outlaw 1.6, Feral 0.6
+
+-- (d) census: casts per minute over the window (ref window minutes 0.85; ours pooled casts / pooled window minutes)
+
+Brewmaster  (ours 4.3 pooled minutes)
+  category                           ability                               ref/min ours/min  flag
+  crowd control / stun / knockback / slow Paralysis                                 0.0      1.4  ref never
+  damage / healing / cooldown        Keg Smash                                10.6      7.9  
+  damage / healing / cooldown        Breath of Fire                            9.4      6.9  
+  damage / healing / cooldown        Blackout Kick                             8.2      7.4  
+  damage / healing / cooldown        Tiger Palm                                7.1      8.1  
+  damage / healing / cooldown        Voracious Heart of Ula'tek                1.2      1.2  
+  damage / healing / cooldown        Spinning Crane Kick                       1.2      1.2  
+  damage / healing / cooldown        Light's Potential                         1.2      0.0  OURS NEVER
+  damage / healing / cooldown        Chi Burst                                 1.2      1.2  
+  defensive                          Purifying Brew                           10.6     10.9  
+  defensive                          Celestial Infusion                        3.5      3.2  
+  defensive                          Fortifying Brew                           1.2      0.9  
+  defensive                          Invoke Niuzao, the Black Ox               1.2      1.2  
+  defensive                          Black Ox Brew                             1.2      1.4  
+  defensive                          Concentrated Silvermoon Health Potio      1.2      0.7  
+  defensive                          Expel Harm                                0.0      0.7  ref never
+  interrupt                          Spear Hand Strike                         1.2      2.1  
+  movement                           Roll                                      3.5      3.9  
+  movement                           Harpoon                                   1.2      0.0  OURS NEVER
+  movement                           Tiger's Lust                              1.2      1.2  
+  utility                            Provoke                                   2.4      1.8  
+  utility                            Liquid Luster                             0.0      1.2  ref never
+
+Restoration  (ours 4.3 pooled minutes)
+  category                           ability                               ref/min ours/min  flag
+  damage / healing / cooldown        Chain Heal                                9.4      6.9  
+  damage / healing / cooldown        Riptide                                   8.2      7.9  
+  damage / healing / cooldown        Healing Wave                              7.1      3.9  
+  damage / healing / cooldown        Healing Stream Totem                      2.4      1.8  
+  damage / healing / cooldown        Stormstream Totem                         1.2      1.2  
+  damage / healing / cooldown        Unleash Life                              1.2      1.6  
+  damage / healing / cooldown        Healing Tide Totem                        1.2      0.0  OURS NEVER
+  damage / healing / cooldown        Surging Totem                             1.2      0.9  
+  damage / healing / cooldown        Nature's Swiftness                        1.2      1.4  
+  damage / healing / cooldown        Blood Fury                                1.2      0.0  OURS NEVER
+  damage / healing / cooldown        Spirit Link Totem                         0.0      0.5  ref never
+  damage / healing / cooldown        Healing Surge                             0.0      2.5  ref never
+  defensive                          Astral Shift                              1.2      0.9  
+  interrupt                          Wind Shear                                0.0      1.2  ref never
+  movement                           Totemic Projection                        1.2      0.2  ours < half
+  movement                           Spiritwalker's Grace                      1.2      0.0  OURS NEVER
+  movement                           Wind Rush Totem                           1.2      0.0  OURS NEVER
+  movement                           Ghost Wolf                                1.2      0.5  ours < half
+  movement                           Spirit Walk                               0.0      1.2  ref never
+  utility                            Purify Spirit                             1.2      0.7  
+  utility                            Gather Berries                            1.2      0.0  OURS NEVER
+  utility                            Liquid Luster                             1.2      1.2  
+  utility                            Bloodlust                                 1.2      0.7  
+  utility                            Soulcoiler Ritual Vessel                  1.2      1.2  
+  utility                            Skyfury                                   0.0      0.5  ref never
+
+Arms  (ours 4.3 pooled minutes)
+  category                           ability                               ref/min ours/min  flag
+  crowd control / stun / knockback / slow Heroic Throw                              0.0      0.2  ref never
+  crowd control / stun / knockback / slow Storm Bolt                                0.0      0.7  ref never
+  damage / healing / cooldown        Execute                                  12.9      3.0  ours < half
+  damage / healing / cooldown        Cleave                                   11.8      6.2  
+  damage / healing / cooldown        Mortal Strike                            10.6      1.2  ours < half
+  damage / healing / cooldown        Overpower                                 7.1      2.8  ours < half
+  damage / healing / cooldown        Sweeping Strikes                          2.4      0.9  ours < half
+  damage / healing / cooldown        Bladestorm                                2.4      0.9  ours < half
+  damage / healing / cooldown        Avatar                                    1.2      1.4  
+  damage / healing / cooldown        Colossus Smash                            1.2      1.8  
+  damage / healing / cooldown        Heroic Strike                             0.0      0.2  ref never
+  defensive                          Defensive Stance                          1.2      0.2  ours < half
+  defensive                          Spell Reflection                          1.2      0.7  
+  defensive                          Die by the Sword                          1.2      0.7  
+  defensive                          Rallying Cry                              0.0      0.2  ref never
+  defensive                          Impending Victory                         0.0      0.7  ref never
+  interrupt                          Pummel                                    2.4      1.2  ours < half
+  movement                           Charge                                    2.4      1.4  
+  movement                           Heroic Leap                               0.0      0.9  ref never
+  utility                            Liquid Luster                             1.2      0.9  
+  utility                            Battle Stance                             1.2      0.0  OURS NEVER
+  utility                            Battle Shout                              0.0      0.2  ref never
+
+Outlaw  (ours 4.3 pooled minutes)
+  category                           ability                               ref/min ours/min  flag
+  crowd control / stun / knockback / slow Sap                                       1.2      0.0  OURS NEVER
+  crowd control / stun / knockback / slow Blind                                     0.0      1.4  ref never
+  damage / healing / cooldown        Between the Eyes                         12.9      5.5  ours < half
+  damage / healing / cooldown        Pistol Shot                               8.2      3.2  ours < half
+  damage / healing / cooldown        Blade Flurry                              7.1      3.7  
+  damage / healing / cooldown        Blade Rush                                4.7      3.5  
+  damage / healing / cooldown        Sinister Strike                           4.7      3.2  
+  damage / healing / cooldown        Dispatch                                  2.4      3.0  
+  damage / healing / cooldown        Coup de Grace                             2.4      0.9  ours < half
+  damage / healing / cooldown        Killing Spree                             2.4      2.3  
+  damage / healing / cooldown        Adrenaline Rush                           2.4      2.3  
+  damage / healing / cooldown        Keep It Rolling                           1.2      0.9  
+  damage / healing / cooldown        Preparation                               1.2      1.2  
+  damage / healing / cooldown        Roll the Bones                            1.2      1.4  
+  defensive                          Feint                                     1.2      1.6  
+  defensive                          Cloak of Shadows                          0.0      0.7  ref never
+  defensive                          Evasion                                   0.0      0.9  ref never
+  interrupt                          Kick                                      2.4      1.8  
+  movement                           Sprint                                    3.5      1.2  ours < half
+  movement                           Grappling Hook                            1.2      0.0  OURS NEVER
+  utility                            Liquid Luster                             1.2      1.2  
+  utility                            Stealth                                   1.2      0.0  OURS NEVER
+  utility                            Shiv                                      1.2      0.0  OURS NEVER
+  utility                            Tricks of the Trade                       0.0      1.2  ref never
+
+Feral  (ours 4.3 pooled minutes)
+  category                           ability                               ref/min ours/min  flag
+  damage / healing / cooldown        Ferocious Bite                           10.6      0.9  ours < half
+  damage / healing / cooldown        Swipe                                     8.2      3.2  ours < half
+  damage / healing / cooldown        Rake                                      5.9      0.5  ours < half
+  damage / healing / cooldown        Ravage                                    4.7      0.2  ours < half
+  damage / healing / cooldown        Primal Wrath                              3.5      3.2  
+  damage / healing / cooldown        Potion of Recklessness                    1.2      1.2  
+  damage / healing / cooldown        Incarnation: Avatar of Ashamane           1.2      1.2  
+  damage / healing / cooldown        Voracious Heart of Ula'tek                1.2      1.2  
+  damage / healing / cooldown        Frantic Frenzy                            1.2      1.2  
+  damage / healing / cooldown        Tiger's Fury                              1.2      1.2  
+  defensive                          Barkskin                                  1.2      0.2  ours < half
+  defensive                          Survival Instincts                        1.2      0.2  ours < half
+  interrupt                          Skull Bash                                2.4      0.7  ours < half
+  movement                           Tiger Dash                                1.2      0.7  
+  movement                           Stampeding Roar                           1.2      1.2  
+  utility                            Prowl                                     2.4      1.2  ours < half
+  utility                            Burn Incense                              1.2      0.0  OURS NEVER
+  utility                            Mark of the Wild                          0.0      0.2  ref never
+  utility                            Cat Form                                  0.0      1.6  ref never
+  utility                            Remove Corruption                         0.0      0.5  ref never
+
+=================== Window 2: route pull 10 ===================
+reference: gather 107.0 s, stand 122.0 s, read 100.0-152.0 s, new pack 16 creatures
+ours: 6 +24 parties with the chain's begin and stand rows: 2fb begin 722 stand 751 (+29) end +6, 2fc begin 619 stand 644 (+25) end +30, 2fd begin 553 stand 584 (+31) end +11, 2fg begin 693 stand 711 (+18) end +14, 2fh begin 569 stand 588 (+19) end +30, 2fi begin 567 stand 586 (+19) end +22
+
+-- (a) first damage on the new pack relative to the stand (s), damage per second on it in the gather and the stack
+player       | ref first  gather/s   stack/s |   ours first (median, range)  gather/s   stack/s | parties hitting before the stand
+Brewmaster   |      -7.2       25k      562k |              -11.2 (-20..-7)       42k      327k | 6/6
+Restoration  |       2.4         0       61k |                -3.7 (-9..+6)        3k       36k | 4/6
+Arms         |      -0.9        9k      905k |                +0.1 (-8..+4)       0.0      743k | 1/6
+Outlaw       |      -5.6       94k      845k |                +0.1 (-8..+0)       0.0      308k | 1/6
+Feral        |      -4.3       61k     1.64M |                -2.0 (-8..+0)       20k      537k | 3/6
+
+-- (a) distinct creatures damaged per 2-s bin, by time from the stand (ref | ours median over parties)
+                       -16 -14 -12 -10  -8  -6  -4  -2   0   2   4   6   8  10  12  14  16  18  20  22  24  26  28
+Brewmaster ref           5   4   3   2   7   7   7  11  11   6  13  15  15  15  16  16  16  16  15  14  14  14  11
+           ours          0   1   0   4   6   7   8   7   9  10  10  10  12  12  12  12  13  13  13  14  15  15  15
+Restoratio ref           0   4   3   2   2   0   0   0   0   4   9  15   5   4   5   6   6   9   6  14   8   1  11
+           ours          0   0   0   0   0   1   2   0   0   0   1   2   1   5   5  12   9  10   9   9   4   4   2
+Arms       ref           5   4   3   3   2   2   2   3   6   6  15  16  16  16  16  15  16  16  15  14  14  14  11
+           ours          0   0   0   0   0   0   0   0   4   6   6  12  12  11  12  12  13  13  13  14  15  15  15
+Outlaw     ref           5   4   3   1   0   5   5   5   5   8  13  14  15  15  16  16  13  14  15  10  14  13  11
+           ours          0   0   0   0   0   0   0   0   4   7   9  11   9   9  10   8  12  12  12  12  15  15  14
+Feral      ref           5   4   3   2   2   7   7   6   5   5   8  15  15  15  16  15  16  16  15  15  14  14  11
+           ours          0   0   0   0   0   0   2   3   4   3   9   8  11  12  12  12  12  13  13  14  15  15  15
+
+-- (a) the reference pack's compaction (creatures with a position sample, alive): spread = mean yd to the centroid
+   t-stand  n  spread  mean yd to tank  within 8 yd of tank  share of creatures within 10 yd in the tank's front half
+      -21  11    0.9      4.3       11      1.0
+      -19   8    1.1      5.4        7      1.0
+      -17   6    1.1      3.6        6      1.0
+      -15   4    2.1      7.7        2      1.0
+      -13   4    1.7     13.7        0     None
+      -11   3    1.9     21.2        0     None
+       -9   2    1.2     55.2        0     None
+       -7   7   27.7     37.8        0     None
+       -5   7   26.7     41.1        0     None
+       -3   7   25.5     54.8        0     None
+       -1  11   36.8     47.9        0     None
+       +1  11   28.7     37.3        3      1.0
+       +3  12   19.1     18.7        2      0.8
+       +5  15   11.2     10.6       11      0.5
+       +7  16    8.5      7.3       14     0.86
+       +9  16    6.2      7.6       14      1.0
+      +11  17    7.8      7.8       15      1.0
+      +13  16    5.2      6.2       14      1.0
+      +15  16    2.8      5.6       14     0.53
+      +17  16    1.8      3.6       16      1.0
+      +19  16    1.3      4.2       16      1.0
+      +21  15    1.4      3.7       15      1.0
+      +23  14    2.3      7.7        8      1.0
+      +25  14    1.9      2.5       13     0.36
+      +27  13    1.2      4.8       13      1.0
+      +29   9    2.1      4.5        8      1.0
+   ours, the chain's own compaction rows (collapse_begin / collapse_bound / collapsed: fighting, near, far_yd):
+   2fb: +0s stop f n far0; +0s collapse_begin f14 n2 far71
+   2fc: +0s stop f n far0; +0s collapse_begin f13 n9 far29; +1s collapsed f13 n11 far29
+   2fd: +0s stop f n far0; +0s collapse_begin f14 n5 far54
+   2fg: +0s stop f n far0; +0s collapse_begin f9 n0 far67
+   2fh: +0s collapse_begin f17 n3 far71; +7s collapsed f17 n14 far56; +7s gathered f n far0
+   2fi: +0s stop f n far0; +0s collapse_begin f12 n0 far43; +8s collapse_bound f12 n9 far17
+
+-- (b) the tank: path and swings
+reference tank moved 172 yd in the gather (15 s sampled), 98 yd in the 30 s stack
+reference tank per second (t-stand, x, y, facing deg, yd moved): -17:5108,4274,255,0.0; -16:5106,4272,287,3.5; -15:5103,4268,298,4.2; -14:5101,4262,343,6.2; -13:5101,4256,91,6.2; -12:5099,4250,103,6.9; -11:5095,4231,102,19.0; -10:5090,4209,103,22.9; -9:5087,4198,97,10.8; -8:5083,4187,95,11.7; -7:5086,4176,80,11.9; -6:5087,4172,80,4.2; -5:5093,4163,83,10.5; -4:5109,4155,15,17.9; -3:5126,4155,354,17.4; -2:5128,4151,13,4.3; -1:5122,4134,62,17.7; +0:5126,4130,86,5.8; +1:5126,4132,146,2.4; +2:5122,4137,140,6.4; +3:5116,4146,121,11.0; +4:5118,4144,128,2.9; +5:5120,4138,204,5.9; +6:5120,4138,249,0.6; +7:5127,4141,241,7.7; +8:5128,4141,229,1.5; +9:5130,4141,203,1.9; +10:5130,4141,202,0.7; +11:5130,4141,205,0.2; +12:5130,4141,202,0.7; +13:5129,4139,218,2.8; +14:5126,4137,210,3.2; +15:5126,4136,221,1.4; +16:5128,4138,231,2.9; +17:5127,4135,249,3.2; +18:5126,4133,262,2.0; +19:5125,4133,273,0.8; +20:5123,4134,298,2.1; +21:5125,4131,286,3.3; +22:5124,4127,291,3.9; +23:5121,4126,297,2.7; +24:5125,4130,294,5.6; +25:5124,4126,237,4.7; +26:5120,4124,291,4.6; +27:5117,4124,320,2.7; +28:5116,4125,337,2.2; +29:5114,4125,346,1.7
+reference swings on the tank, gather: 1 (0.1/s), from behind 0 (0%); by creature from behind: {}
+reference swings on the tank, stack: 163 (5.4/s), from behind 20 (12%); by creature from behind: {'Curious Yearling': 12, 'Territorial Matriarch': 4, 'Thornclaw Gatherer': 4}
+reference swings per 5-s bin (t-stand: swings/behind): -25:10/0 -20:13/0 -15:1/0 +0:14/6 +5:29/5 +10:29/2 +15:36/2 +20:30/3 +25:25/2
+ours swings on the tank, gather: 51 over 6 parties, from behind 11 (22%); stack: 426 (3.8/s), from behind 83 (19%); by creature from behind (stack): {241814: 29, 241813: 26, 241809: 15, 241808: 12, 245855: 1}
+ours swings per 5-s bin pooled (t-stand: swings/behind): -40:1/0 -35:1/0 -30:1/0 -25:4/0 -20:1/0 -15:1/0 -10:14/3 -5:28/8 +0:60/31 +5:63/19 +10:83/12 +15:83/10 +20:76/4 +25:61/7
+ours tank moved (median): gather 194 yd, stack 25 yd per 30 s
+ours tank cone casts (Breath of Fire / Blackout Kick line): 57, enemies in reach median 11, struck before turning median 8, after 9, turned 30
+
+-- (c) casters
+reference creature casts in the window: Thornclaw Gatherer Rotten Ground cast x15; Earthwhisper Tender Earth Bolt begincast x9; Curious Yearling Mother's Wrath cast x6; Keen-Eyed Striker Razor Dive cast x2; Earthwhisper Tender Healing Breeze begincast x2; Spirit of Hunger Starvation Effigy begincast x1; Spirit of Hunger Starvation Effigy cast x1; Starvation Effigy Insatiable Hunger begincast x1; Spirit of Hunger Feast of Misery begincast x1; Spirit of Hunger Feast of Misery cast x1
+   -7.2s Earthwhisper Tender#3 begincast Earth Bolt, 24.2 yd from the tank, interrupted by [[116.5, 'Tomelvis', 'Kick']]
+   +0.0s Earthwhisper Tender#1 begincast Earth Bolt, 5.0 yd from the tank, interrupted by [[122.8, 'Monksea', 'Spear Hand Strike']]
+   +1.2s Earthwhisper Tender#3 begincast Earth Bolt, 49.1 yd from the tank, interrupted by [[123.7, 'Murtaz', 'Skull Bash']]
+   +4.0s Spirit of Hunger#1 begincast Starvation Effigy, 4.4 yd from the tank, interrupted by -
+   +6.5s Earthwhisper Tender#1 begincast Earth Bolt, 3.3 yd from the tank, interrupted by -
+   +7.3s Earthwhisper Tender#3 begincast Healing Breeze, 12.3 yd from the tank, interrupted by [[130.4, 'Xhanon', 'Wind Shear']]
+   +7.7s Starvation Effigy#3 begincast Insatiable Hunger, 2.3 yd from the tank, interrupted by -
+   +9.3s Spirit of Hunger#1 begincast Feast of Misery, 3.1 yd from the tank, interrupted by -
+  +14.2s Earthwhisper Tender#3 begincast Earth Bolt, 4.1 yd from the tank, interrupted by [[137.0, 'Farover', 'Pummel']]
+  +14.7s Earthwhisper Tender#1 begincast Earth Bolt, 5.7 yd from the tank, interrupted by [[137.5, 'Tomelvis', 'Kick']]
+  +20.6s Earthwhisper Tender#3 begincast Earth Bolt, 3.9 yd from the tank, interrupted by [[143.6, 'Murtaz', 'Skull Bash']]
+  +22.6s Earthwhisper Tender#1 begincast Healing Breeze, 5.1 yd from the tank, interrupted by [[146.4, 'Monksea', 'Spear Hand Strike']]
+  +27.8s Earthwhisper Tender#3 begincast Earth Bolt, 6.3 yd from the tank, interrupted by [[151.2, 'Farover', 'Pummel']]
+  +29.9s Earthwhisper Tender#1 begincast Earth Bolt, 5.0 yd from the tank, interrupted by [[153.7, 'Tomelvis', 'Kick']]
+reference interrupts in the window: -5.5s Tomelvis Kick -> Earthwhisper Tender Earth Bolt; +0.8s Monksea Spear Hand Strike -> Earthwhisper Tender Earth Bolt; +1.7s Murtaz Skull Bash -> Earthwhisper Tender Earth Bolt; +6.7s Tomelvis Kidney Shot -> Earthwhisper Tender None; +8.4s Xhanon Wind Shear -> Earthwhisper Tender Healing Breeze; +15.0s Farover Pummel -> Earthwhisper Tender Earth Bolt; +15.5s Tomelvis Kick -> Earthwhisper Tender Earth Bolt; +21.6s Murtaz Skull Bash -> Earthwhisper Tender Earth Bolt; +24.4s Monksea Spear Hand Strike -> Earthwhisper Tender Healing Breeze; +29.2s Farover Pummel -> Earthwhisper Tender Earth Bolt
+reference casting creatures' distance to the tank per 2-s bin (t-stand from the window start):
+  Keen-Eyed Striker 10.3       4 5 4 6 13 . . . . . . . . . . . . . . . . . . . . .  died 109.502
+  Curious Yearling 13.6        . . . . . . . 20 20 36 40 40 6 6 4 4 3 3 7 6 5 3 . . . .  died 144.004
+  Thornclaw Gatherer 6.7       . . . . . . . 27 27 43 47 45 19 12 8 6 3 4 5 3 4 4 10 3 5 4  died None
+  Starvation Effigy 18.3       . . . . . . . . . . . . . . 7 3 3 . . . . . . . . .  died 134.603
+  Curious Yearling 13.8        . . . . . . . . . . 42 32 23 7 1 4 3 2 3 3 6 3 8 1 5 .  died 150.409
+  Curious Yearling 13.10       . . . . . . . . . . 35 . . 4 1 5 3 1 4 3 3 3 9 2 5 .  died 150.666
+  Earthwhisper Tender 12.1     . . . . . . . . . . . 3 9 1 1 8 8 8 6 3 3 3 6 4 5 4  died None
+  Earthwhisper Tender 12.3     . . . . . . . 26 34 50 55 53 27 22 13 12 3 3 7 6 5 4 7 1 4 8  died None
+  Thornclaw Gatherer 6.8       . . . . . . . . . . . . 10 4 3 4 3 3 5 3 5 4 11 8 8 4  died None
+  Curious Yearling 13.5        . . . . . . . 25 27 41 45 44 10 6 4 4 3 3 6 6 5 . . . . .  died 141.201
+  Keen-Eyed Striker 10.2       4 5 3 . . . . . . . . . . . . . . . . . . . . . . .  died 106.486
+  Thornclaw Gatherer 6.14      . . . . . . . . . . . 6 8 1 2 4 4 4 8 5 4 3 8 2 5 6  died None
+  Spirit of Hunger 11.1        . . . . . . . . . . . 5 8 2 1 2 2 3 6 5 4 5 5 1 6 1  died None
+  Curious Yearling 13.7        . . . . . . . . . . 43 34 24 8 1 4 4 3 4 3 4 3 9 3 5 .  died 149.257
+  Curious Yearling 13.9        . . . . . . . . . . 38 . . 5 1 4 3 2 5 2 4 3 5 2 5 .  died 149.257
+  Thornclaw Gatherer 6.5       6 8 . . . . . . . . . . . . . . . . . . . . . . . .  died 104.32
+ours Earthwhisper Tender casts begun (pooled over 6 parties): {('Healing Breeze', 'not interrupted'): 14, ('Earth Bolt', 'not interrupted'): 67, ('Earth Bolt', 'interrupted'): 26, ('Healing Breeze', 'interrupted'): 8}
+ours Earthwhisper Tender cast begins: victim_yd median 21.4, home_yd median 23.9, per party 19.2; time from the stand: 
+   2fb: -18s Healing Breeze victim Viadokfb 61 yd home 8; -17s Earth Bolt victim Viadokfb 45 yd home 15; -14s Earth Bolt victim Viadokfb 39 yd home 8; -12s Healing Breeze victim Viadokfb 22 yd home 6; -9s Earth Bolt victim Viadokfb 25 yd home 36; -8s Earth Bolt victim Viadokfb 38 yd home 6; -6s Earth Bolt victim Tuflashorfb 2 yd home 34; -3s Earth Bolt victim Viadokfb 10 yd home 58; -2s Earth Bolt victim Viadokfb 53 yd home 22; +1s Healing Breeze victim Viadokfb 20 yd home 55; +1s Earth Bolt victim Tuflashorfb 21 yd home 48; +3s Earth Bolt victim Viadokfb 3 yd home 6; +3s Earth Bolt victim Viadokfb 55 yd home 38; +4s Earth Bolt victim Viadokfb 37 yd home 48; +4s Earth Bolt victim Viadokfb 20 yd home 55
+   2fc: -10s Earth Bolt victim Viadokfc 45 yd home 18; -10s Earth Bolt victim Viadokfc 45 yd home 21; -6s Earth Bolt victim Viadokfc 30 yd home 23; -6s Earth Bolt victim Viadokfc 35 yd home 25; -5s Earth Bolt victim Viadokfc 10 yd home 13; -3s Healing Breeze victim Viadokfc 26 yd home 25; +0s Earth Bolt victim Viadokfc 29 yd home 25; +1s Healing Breeze victim Viadokfc 25 yd home 23; +5s Earth Bolt victim Viadokfc 24 yd home 30; +6s Earth Bolt victim Viadokfc 51 yd home 25; +7s Earth Bolt victim Viadokfc 20 yd home 52; +8s Earth Bolt victim Viadokfc 41 yd home 30; +10s Healing Breeze victim Viadokfc 36 yd home 30; +12s Earth Bolt victim Viadokfc 26 yd home 50; +15s Earth Bolt victim Viadokfc 3 yd home 68; +16s Earth Bolt victim Viadokfc 13 yd home 27; +19s Earth Bolt victim Viadokfc 13 yd home 27; +21s Earth Bolt victim Viadokfc 3 yd home 68; +21s Earth Bolt victim Viadokfc 3 yd home 74; +26s Earth Bolt victim Viadokfc 3 yd home 68; +27s Earth Bolt victim Viadokfc 3 yd home 30; +29s Healing Breeze victim Viadokfc 3 yd home 68; +29s Earth Bolt victim Viadokfc 3 yd home 74
+   2fd: -17s Earth Bolt victim Viadokfd 45 yd home 22; -17s Earth Bolt victim Viadokfd 45 yd home 24; -14s Healing Breeze victim Viadokfd 30 yd home 24; -14s Earth Bolt victim Viadokfd 28 yd home 22; -9s Earth Bolt victim Viadokfd 54 yd home 21; -8s Earth Bolt victim Viadokfd 19 yd home 16; -8s Earth Bolt victim Viadokfd 53 yd home 24; -5s Healing Breeze victim Viadokfd 34 yd home 21; -1s Earth Bolt victim Viadokfd 3 yd home 44; -1s Earth Bolt victim Viadokfd 18 yd home 21; +0s Earth Bolt victim Viadokfd 55 yd home 16; +3s Earth Bolt victim Viadokfd 55 yd home 16; +5s Earth Bolt victim Viadokfd 3 yd home 43; +6s Healing Breeze victim Viadokfd 43 yd home 27; +7s Earth Bolt victim Tretrarreifd 8 yd home 35; +10s Earth Bolt victim Kukokarnfd 9 yd home 27
+   2fg: -4s Earth Bolt victim Viadokfg 45 yd home 10; -4s Earth Bolt victim Viadokfg 45 yd home 12; -1s Earth Bolt victim Viadokfg 34 yd home 10; +1s Earth Bolt victim Viadokfg 31 yd home 14; +3s Earth Bolt victim Viadokfg 23 yd home 5; +3s Healing Breeze victim Viadokfg 39 yd home 10; +3s Earth Bolt victim Tuflashorfg 33 yd home 3; +4s Earth Bolt victim Viadokfg 31 yd home 14; +7s Earth Bolt victim Viadokfg 39 yd home 10; +7s Earth Bolt victim Kukokarnfg 35 yd home 21; +9s Earth Bolt victim Kukokarnfg 45 yd home 21; +11s Earth Bolt victim Kukokarnfg 39 yd home 14; +12s Healing Breeze victim Kukokarnfg 32 yd home 21; +13s Healing Breeze victim Kukokarnfg 7 yd home 22
+   2fh: -6s Healing Breeze victim Viadokfh 79 yd home 6; -5s Earth Bolt victim Viadokfh 45 yd home 18; -3s Earth Bolt victim Viadokfh 38 yd home 6; -2s Earth Bolt victim Viadokfh 27 yd home 18; +1s Earth Bolt victim Tuflashorfh 3 yd home 8; +2s Earth Bolt victim Viadokfh 42 yd home 35; +3s Earth Bolt victim Viadokfh 30 yd home 21; +6s Earth Bolt victim Viadokfh 3 yd home 41; +7s Earth Bolt victim Viadokfh 31 yd home 44; +7s Earth Bolt victim Viadokfh 2 yd home 22; +7s Earth Bolt victim Viadokfh 18 yd home 31; +9s Healing Breeze victim Viadokfh 30 yd home 44; +11s Healing Breeze victim Viadokfh 2 yd home 41; +12s Earth Bolt victim Viadokfh 3 yd home 46; +14s Earth Bolt victim Viadokfh 2 yd home 22; +15s Earth Bolt victim Viadokfh 14 yd home 59; +15s Earth Bolt victim Viadokfh 2 yd home 41; +18s Healing Breeze victim Viadokfh 3 yd home 22; +20s Earth Bolt victim Viadokfh 2 yd home 46; +20s Earth Bolt victim Viadokfh 3 yd home 71; +22s Earth Bolt victim Viadokfh 3 yd home 22; +24s Earth Bolt victim Viadokfh 4 yd home 41; +26s Healing Breeze victim Viadokfh 5 yd home 48; +27s Earth Bolt victim Viadokfh 4 yd home 41; +29s Earth Bolt victim Viadokfh 3 yd home 73
+   2fi: -8s Earth Bolt victim Viadokfi 45 yd home 18; -7s Earth Bolt victim Viadokfi 45 yd home 20; -6s Earth Bolt victim Viadokfi 9 yd home 1; -3s Earth Bolt victim Viadokfi 45 yd home 34; -3s Healing Breeze victim Viadokfi 17 yd home 24; -0s Earth Bolt victim Viadokfi 9 yd home 34; +1s Earth Bolt victim Viadokfi 41 yd home 24; +1s Earth Bolt victim Viadokfi 13 yd home 15; +2s Healing Breeze victim Viadokfi 22 yd home 34; +5s Earth Bolt victim Viadokfi 17 yd home 23; +6s Earth Bolt victim Viadokfi 8 yd home 34; +7s Healing Breeze victim Viadokfi 3 yd home 21; +9s Earth Bolt victim Viadokfi 6 yd home 51; +11s Healing Breeze victim Viadokfi 11 yd home 36; +12s Earth Bolt victim Viadokfi 4 yd home 20; +12s Earth Bolt victim Viadokfi 3 yd home 20; +15s Earth Bolt victim Viadokfi 4 yd home 52; +16s Earth Bolt victim Viadokfi 3 yd home 20; +16s Earth Bolt victim Viadokfi 6 yd home 38; +19s Earth Bolt victim Viadokfi 3 yd home 20; +19s Earth Bolt victim Viadokfi 3 yd home 20; +22s Earth Bolt victim Tretrarreifi 4 yd home 40
+ours guard_caster rows: {'uncovered': 28, 'held': 23, 'covered': 5}
+ours kick_unassigned rows 85, per-bot reasons {'out_of_reach': 212, 'healer_kept': 59, 'cooldown': 123, 'tried': 8, 'conflict': 10, 'dead': 13}
+ours kicks per party by spec: Brewmaster 1.0, Restoration 1.0, Arms 1.0, Outlaw 1.2, Feral 1.3
+
+-- (d) census: casts per minute over the window (ref window minutes 0.87; ours pooled casts / pooled window minutes)
+
+Brewmaster  (ours 4.9 pooled minutes)
+  category                           ability                               ref/min ours/min  flag
+  crowd control / stun / knockback / slow Ring of Peace                             1.2      0.0  OURS NEVER
+  crowd control / stun / knockback / slow Paralysis                                 0.0      1.2  ref never
+  damage / healing / cooldown        Keg Smash                                11.5      6.3  
+  damage / healing / cooldown        Breath of Fire                           10.4      6.1  
+  damage / healing / cooldown        Tiger Palm                                9.2      4.0  ours < half
+  damage / healing / cooldown        Blackout Kick                             9.2      5.7  
+  damage / healing / cooldown        Voracious Heart of Ula'tek                1.2      0.6  
+  damage / healing / cooldown        Chi Burst                                 1.2      1.2  
+  damage / healing / cooldown        Touch of Death                            0.0      0.4  ref never
+  damage / healing / cooldown        Spinning Crane Kick                       0.0      1.4  ref never
+  defensive                          Purifying Brew                           10.4      8.3  
+  defensive                          Celestial Infusion                        3.5      1.4  ours < half
+  defensive                          Fortifying Brew                           1.2      1.0  
+  defensive                          Black Ox Brew                             1.2      1.6  
+  defensive                          Expel Harm                                1.2      0.6  
+  defensive                          Invoke Niuzao, the Black Ox               0.0      1.0  ref never
+  defensive                          Concentrated Silvermoon Health Potio      0.0      1.0  ref never
+  interrupt                          Spear Hand Strike                         2.3      1.2  
+  movement                           Roll                                      3.5      4.5  
+  movement                           Harpoon                                   2.3      0.0  OURS NEVER
+  movement                           Tiger's Lust                              1.2      1.2  
+  utility                            Provoke                                   4.6      2.8  
+  utility                            Liquid Luster                             0.0      0.4  ref never
+
+Restoration  (ours 4.9 pooled minutes)
+  category                           ability                               ref/min ours/min  flag
+  damage / healing / cooldown        Healing Wave                              8.1      7.7  
+  damage / healing / cooldown        Riptide                                   6.9      8.3  
+  damage / healing / cooldown        Chain Heal                                6.9      3.8  
+  damage / healing / cooldown        Healing Stream Totem                      3.5      2.8  
+  damage / healing / cooldown        Unleash Life                              2.3      2.0  
+  damage / healing / cooldown        Surging Totem                             2.3      1.0  ours < half
+  damage / healing / cooldown        Flame Shock                               1.2      0.6  
+  damage / healing / cooldown        Stormstream Totem                         0.0      1.6  ref never
+  damage / healing / cooldown        Healing Tide Totem                        0.0      0.4  ref never
+  damage / healing / cooldown        Spirit Link Totem                         0.0      0.8  ref never
+  damage / healing / cooldown        Drink                                     0.0      1.0  ref never
+  damage / healing / cooldown        Lightning Bolt                            0.0      0.4  ref never
+  damage / healing / cooldown        Chain Lightning                           0.0      0.4  ref never
+  damage / healing / cooldown        Healing Surge                             0.0      4.0  ref never
+  damage / healing / cooldown        Nature's Swiftness                        0.0      1.0  ref never
+  defensive                          Astral Shift                              0.0      1.0  ref never
+  interrupt                          Wind Shear                                1.2      1.2  
+  movement                           Totemic Projection                        3.5      0.2  ours < half
+  movement                           Harpoon                                   1.2      0.0  OURS NEVER
+  movement                           Ghost Wolf                                1.2      0.0  OURS NEVER
+  movement                           Spirit Walk                               1.2      0.6  
+  utility                            Purify Spirit                             0.0      0.8  ref never
+  utility                            Soulcoiler Ritual Vessel                  0.0      0.2  ref never
+  utility                            Skyfury                                   0.0      0.4  ref never
+
+Arms  (ours 4.9 pooled minutes)
+  category                           ability                               ref/min ours/min  flag
+  crowd control / stun / knockback / slow Storm Bolt                                0.0      0.6  ref never
+  damage / healing / cooldown        Cleave                                   13.8      5.3  ours < half
+  damage / healing / cooldown        Execute                                  11.5      4.9  ours < half
+  damage / healing / cooldown        Mortal Strike                            11.5      0.6  ours < half
+  damage / healing / cooldown        Overpower                                10.4      3.8  ours < half
+  damage / healing / cooldown        Sweeping Strikes                          2.3      1.2  
+  damage / healing / cooldown        Colossus Smash                            1.2      1.8  
+  damage / healing / cooldown        Heroic Strike                             1.2      0.0  OURS NEVER
+  damage / healing / cooldown        Bladestorm                                1.2      0.6  
+  damage / healing / cooldown        Recuperate                                0.0      0.8  ref never
+  damage / healing / cooldown        Slam                                      0.0      0.2  ref never
+  damage / healing / cooldown        Avatar                                    0.0      1.2  ref never
+  defensive                          Spell Reflection                          2.3      0.4  ours < half
+  defensive                          Defensive Stance                          1.2      0.4  ours < half
+  defensive                          Impending Victory                         1.2      0.8  
+  defensive                          Die by the Sword                          0.0      1.0  ref never
+  interrupt                          Pummel                                    2.3      1.2  
+  movement                           Heroic Leap                               1.2      1.2  
+  movement                           Charge                                    0.0      1.0  ref never
+  utility                            Battle Stance                             1.2      0.4  ours < half
+  utility                            Liquid Luster                             0.0      0.2  ref never
+  utility                            Battle Shout                              0.0      0.2  ref never
+
+Outlaw  (ours 4.9 pooled minutes)
+  category                           ability                               ref/min ours/min  flag
+  crowd control / stun / knockback / slow Kidney Shot                               1.2      0.0  OURS NEVER
+  crowd control / stun / knockback / slow Blind                                     0.0      0.6  ref never
+  damage / healing / cooldown        Pistol Shot                              11.5      2.4  ours < half
+  damage / healing / cooldown        Dispatch                                 10.4      5.3  
+  damage / healing / cooldown        Between the Eyes                          9.2      3.0  ours < half
+  damage / healing / cooldown        Sinister Strike                           9.2      5.1  
+  damage / healing / cooldown        Blade Flurry                              8.1      2.4  ours < half
+  damage / healing / cooldown        Blade Rush                                5.8      2.4  ours < half
+  damage / healing / cooldown        Coup de Grace                             3.5      0.6  ours < half
+  damage / healing / cooldown        Roll the Bones                            2.3      1.8  
+  damage / healing / cooldown        Keep It Rolling                           1.2      0.6  
+  damage / healing / cooldown        Killing Spree                             1.2      0.4  ours < half
+  damage / healing / cooldown        Adrenaline Rush                           1.2      0.6  
+  damage / healing / cooldown        Preparation                               0.0      0.2  ref never
+  damage / healing / cooldown        Recuperate                                0.0      1.2  ref never
+  defensive                          Feint                                     1.2      0.4  ours < half
+  defensive                          Cloak of Shadows                          0.0      1.0  ref never
+  defensive                          Evasion                                   0.0      0.8  ref never
+  interrupt                          Kick                                      2.3      1.4  
+  movement                           Sprint                                    3.5      1.0  ours < half
+  movement                           Grappling Hook                            2.3      0.0  OURS NEVER
+  utility                            Tricks of the Trade                       1.2      1.0  
+  utility                            Liquid Luster                             0.0      0.2  ref never
+
+Feral  (ours 4.9 pooled minutes)
+  category                           ability                               ref/min ours/min  flag
+  crowd control / stun / knockback / slow Incapacitating Roar                       0.0      0.4  ref never
+  damage / healing / cooldown        Swipe                                    18.5      3.8  ours < half
+  damage / healing / cooldown        Ferocious Bite                            9.2      3.4  ours < half
+  damage / healing / cooldown        Primal Wrath                              6.9      2.4  ours < half
+  damage / healing / cooldown        Rake                                      6.9      2.8  ours < half
+  damage / healing / cooldown        Ravage                                    6.9      1.8  ours < half
+  damage / healing / cooldown        Voracious Heart of Ula'tek                1.2      0.8  
+  damage / healing / cooldown        Frantic Frenzy                            1.2      1.0  
+  damage / healing / cooldown        Incarnation: Avatar of Ashamane           1.2      0.6  
+  damage / healing / cooldown        Tiger's Fury                              1.2      1.2  
+  damage / healing / cooldown        Potion of Recklessness                    0.0      0.2  ref never
+  damage / healing / cooldown        Rip                                       0.0      0.4  ref never
+  damage / healing / cooldown        Recuperate                                0.0      0.6  ref never
+  damage / healing / cooldown        Shred                                     0.0      1.6  ref never
+  defensive                          Barkskin                                  1.2      1.0  
+  defensive                          Survival Instincts                        0.0      0.2  ref never
+  interrupt                          Skull Bash                                2.3      2.6  
+  movement                           Tiger Dash                                1.2      1.2  
+  movement                           Stampeding Roar                           0.0      0.2  ref never
+  utility                            Prowl                                     1.2      0.6  
+  utility                            Mark of the Wild                          0.0      0.2  ref never
+  utility                            Cat Form                                  0.0      0.8  ref never
+  utility                            Remove Corruption                         0.0      0.8  ref never
