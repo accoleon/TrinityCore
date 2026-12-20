@@ -40,6 +40,7 @@
 #include <algorithm>
 #include <list>
 #include <mutex>
+#include <optional>
 #include <unordered_map>
 
 namespace
@@ -48,6 +49,9 @@ namespace
     constexpr float TargetPlanSearchYards = 150.0f;
     // A member this close to a caster's body stands next to it (a melee kick's reach with a step).
     constexpr float GuardNextToYards = 8.0f;
+    /// At a chained gather's stand the pack stacks on this spot: a guard caster farther from it than this (beyond its body)
+    /// is outside the stacked pack, and the melee dealers stay on the pack's cleave targets instead of walking to it.
+    constexpr float StandPackYards = 10.0f;
     /// A dealer's rate counts only after this much of its fight (its first casts are no rate yet).
     constexpr uint32 FightRateMinMs = 3000;
     /// The per-unit damage map of a bot is cleared past this size (a long trash fight).
@@ -621,6 +625,20 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
         {
             BotTargetPlan::Lane const guardLane = controller.TargetLane();
             BotInstanceController::Run const* const guardRun = controller.FindRun(groupGuid);
+            // At a guide stand (`stand chain`) the gather draws the pack onto one spot: a `party` stand's spot while it is
+            // gathered and fought, the tank for a `tank` stand once it is fought. The guard lane keeps a melee dealer only on
+            // a caster inside that pack; one away from it is drawn in by the gather or left to a ranged kick.
+            std::optional<Position> standPack;
+            if (guardRun && guardRun->MapId == map->GetId())
+            {
+                if (guardRun->Chain.StandKind == BotDungeonMgr::ChainStandKind::Party
+                    && (guardRun->Chain.ChainGathering || guardRun->Chain.ChainFighting))
+                    standPack = guardRun->Chain.StandPos;
+                else if (guardRun->Chain.StandKind == BotDungeonMgr::ChainStandKind::Tank && guardRun->Chain.ChainFighting)
+                    for (Player* const member : members)
+                        if (member->IsAlive() && sBotLfgMgr->IsPartyTank(member))
+                            standPack = member->GetPosition();
+            }
             for (Player* const member : members)
             {
                 if (!member->IsAlive())
@@ -633,6 +651,8 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                         || reader->GetExactDist(caster) > TargetPlanSearchYards)
                         continue;
                     if (guardRun && guardRun->Carry.Carried.count(caster->GetGUID()))
+                        continue;
+                    if (standPack && standPack->GetExactDist2d(caster) - caster->GetCombatReach() > StandPackYards)
                         continue;
                     std::vector<uint32> const casts = BotRotationMgr::GuardCasts(caster);
                     if (std::none_of(casts.begin(), casts.end(), [&](uint32 spell)
