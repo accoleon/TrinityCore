@@ -36,6 +36,13 @@ when in_combat and knows(115203) and pull_gather == 2 and melee_attackers_within
 when in_combat and knows(132578) and stand_ms > 0 and victim and attackers >= 3 and ready(132578) -> cast 132578
 when in_combat and knows(119582) and stand_ms > 0 and stand_ms <= 3000 and (has_aura(124273) or has_aura(124274) or has_aura(124275)) and ready(119582) -> cast 119582
 when in_combat and knows(1241059) and stand_ms > 0 and stand_ms <= 6000 and not has_aura(450711) and attackers >= 1 and ready(1241059) -> cast 1241059
+# Through the rest of the stand Purifying Brew spends every charge (SimulationCraft's `purifying_brew` row has no condition; the
+# reference Brewmaster purifies nine times in the first 28 s, one every 3.2 s, each a Keg Smash or Tiger Palm after the charge
+# came back), Celestial Infusion is cast on its cooldown (the reference: 1, 11 and 24 s into the stand) and Black Ox Brew
+# refills the brews once both Purifying Brew charges are spent (the reference: 15 s into the stand, right after a purify).
+when in_combat and knows(119582) and stand_ms > 0 and (has_aura(124273) or has_aura(124274) or has_aura(124275)) and ready(119582) -> cast 119582
+when in_combat and knows(1241059) and stand_ms > 0 and victim and target_distance <= 8 and not has_aura(450711) and attackers >= 1 and ready(1241059) -> cast 1241059
+when in_combat and knows(115399) and stand_ms > 0 and charges(119582) == 0 and ready(115399) -> cast 115399
 # Master of Harmony (Aspect of Harmony 450508): Celestial Infusion starts the vitality draw 450711 and grants the Potential
 # Energy charges Harmonic Surge spends. A cast while a draw runs ends that draw and expels its whole remaining pool at once
 # as Purified Spirit 450820 (spell_monk.cpp StartAspectOfHarmonySpender, SimulationCraft's spender_t::trigger), so no
@@ -57,7 +64,8 @@ when in_combat and knows(322507) and attackers >= 1 and self_hp_pct <= 70 and re
 #    the charges are banked for the stand, where the pack closes on the tank and the reference Brewmaster purifies
 #    every 3-4 seconds.
 when in_combat and knows(119582) and (has_aura(124273) or (has_aura(124274) and (pull_gather != 1 or charges(119582) >= 2)) or (has_aura(124275) and charges(119582) >= 2)) and ready(119582) -> cast 119582
-when in_combat and knows(115399) and attackers >= 1 and charges(119582) == 0 and ready(115399) -> cast 115399
+# Black Ox Brew waits out the gather's walk (its 2 min cooldown belongs to the stand).
+when in_combat and knows(115399) and attackers >= 1 and charges(119582) == 0 and pull_gather != 1 and ready(115399) -> cast 115399
 
 # 6. Short cooldowns: Invoke Niuzao 132578 on a big pack, not while the tank still draws a chained gather (the pack
 #    stands on the tank only once it is brought back).
@@ -68,6 +76,10 @@ when in_combat and knows(132578) and attackers >= 4 and pull_gather != 1 and rea
 #    Blackout Kick. Then Keg Smash 121253 on cooldown (40 Energy, 15 yd): the pack threat, Shuffle and the Brew cooldowns;
 #    every Energy spender below keeps 40 Energy for it.
 when victim and knows(100780) and has_aura(228563) and power(3) >= 25 and ready(100780) -> cast 100780 victim
+# Blackout Kick 205523 when no Blackout Combo is up, ahead of Keg Smash (SimulationCraft:
+# `blackout_kick,if=talent.blackout_combo.enabled&!buff.blackout_combo.up`): the reference Brewmaster's stand cycle is Keg
+# Smash, Blackout Kick, Breath of Fire, Tiger Palm - one Blackout Kick and one combo Tiger Palm every 4.5 s.
+when victim and knows(205523) and not has_aura(228563) and ready(205523) -> cast 205523 victim
 when victim and knows(121253) and power(3) >= 40 and ready(121253) -> cast 121253 victim
 
 # 8. Breath of Fire 115181 (Sal'salabim's Strength 383697 resets it on every Keg Smash), then Blackout Kick 205523 (no
@@ -92,10 +104,11 @@ when victim and knows(322109) and target_hp_pct <= 15 and ready(322109) -> cast 
 
 # 11. Filler with spare Energy (25 above the Keg Smash reserve): Spinning Crane Kick 322729 replaces
 #     Tiger Palm 100780 at 8+ enemies; before Keg Smash is bought it is the pack filler at 3+. With Keg Smash the filler
-#     Tiger Palm spends only Energy near its cap: the reference Brewmaster casts 46 of its 47 Tiger Palms on a Blackout Combo
+#     Tiger Palm spends the Energy above the Keg Smash reserve (SimulationCraft: `tiger_palm,if=energy>50-energy.regen*2`;
+#     each Tiger Palm takes 1 s off the brews): the reference Brewmaster casts 46 of its 47 Tiger Palms on a Blackout Combo
 #     (section 8) and lands 91 percent of them with the Counterstrike charge 383800.
 when in_combat and knows(322729) and ((knows(121253) and power(3) >= 65 and enemies_within(8) >= 8) or (not knows(121253) and power(3) >= 25 and enemies_within(8) >= 3)) and ready(322729) -> cast 322729
-when victim and knows(100780) and ((knows(121253) and power(3) >= 90) or (not knows(121253) and power(3) >= 25)) and ready(100780) -> cast 100780 victim
+when victim and knows(100780) and ((knows(121253) and power(3) >= 65) or (not knows(121253) and power(3) >= 25)) and ready(100780) -> cast 100780 victim
 
 # 15. Swing.
 when in_combat -> start_attack victim else current_target
