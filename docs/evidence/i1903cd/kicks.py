@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""Earthwhisper Tender 241814 casts and their interrupts in the first stand window (the tank's chain 12 'stand' row -5 s
+to +30 s), per party: casts begun, interrupted (and by whom), completed, kicks that landed on a caster not casting, and
+the kick_unassigned reasons. Reference (Rq8vjW6TXLaMwYPA#1, stand 31 s, window 26-61 s): 5 begun, 5 interrupted (Outlaw
+Kick 29.7/51.6, Arms Pummel 37.3/59.3, Feral Skull Bash 44.4), 0 completed.
+Usage: kicks.py DB RUN:SUF,SUF ..."""
+import json, re, sqlite3, sys
+from collections import Counter
+con = sqlite3.connect(f"file:{sys.argv[1]}?mode=ro", uri=True)
+names = {g: n for g, n in con.execute("select guid,name from bot")}
+ROLE = (("Viadok", "Brewmaster"), ("Kukokarn", "Restoration"), ("Tuflashor", "Feral"), ("Tretrar", "Arms"), ("Saedrag", "Outlaw"))
+TENDER = 241814
+tot = Counter(); by_role = Counter(); why = Counter(); n = 0
+
+
+def role(name):
+    for b, r in ROLE:
+        if name.startswith(b):
+            return r
+    return name
+
+
+for spec in sys.argv[2:]:
+    run, sufs = spec.split(":"); run = int(run)
+    for suf in sufs.split(","):
+        party = {g: nm for g, nm in names.items() if nm.endswith(suf) and any(nm.startswith(b) for b, _ in ROLE)}
+        tank = [g for g, nm in party.items() if nm.startswith("Viadok")]
+        if not tank:
+            continue
+        st = inst = None
+        for t, p in con.execute("select t,payload from event where run_id=? and guid=? and feature='pull' and type='chain' order by t", (run, tank[0])):
+            d = json.loads(p)
+            if d.get("chain") == 12 and d.get("result") == "stand":
+                st, inst = t, d["instance_id"]; break
+        if not st:
+            print(f"{run}:{suf} no stand"); continue
+        n += 1
+        a, b = st - 5000, st + 30000
+        begins = [(t, json.loads(p)) for t, p in con.execute("select t,payload from event where run_id=? and type='enemy_cast_begin' and t between ? and ? and json_extract(payload,'$.instance_id')=? and json_extract(payload,'$.caster_entry')=?", (run, a, b, inst, TENDER))]
+        done = con.execute("select count(*) from event where run_id=? and type='enemy_cast' and t between ? and ? and json_extract(payload,'$.instance_id')=? and json_extract(payload,'$.caster_entry')=?", (run, a, b, inst, TENDER)).fetchone()[0]
+        kicks = Counter(); kick_t = []; wasted = 0
+        # A landed kick also writes 'not-casting' rows in the same tick (the cast is already gone): such a row within 3 s
+        # after an interrupt of the same caster is that kick, not a kick spent on a caster that was not casting.
+        outs = []
+        for g in party:
+            for t, p in con.execute("select t,payload from event where run_id=? and guid=? and type='interrupt_outcome' and t between ? and ? and json_extract(payload,'$.victim_entry')=?", (run, g, a, b, TENDER)):
+                outs.append((t, g, json.loads(p)))
+        outs.sort(key=lambda r: r[0])
+        for i, (t, g, d) in enumerate(outs):
+            if d["result"] == "interrupted":
+                kicks[role(party[g])] += 1; kick_t.append(f"{role(party[g])} {(t - st) / 1000:+.1f}")
+            elif not any(d2["result"] == "interrupted" and d2["victim_guid"] == d["victim_guid"] and 0 <= t - t2 <= 3000 for t2, _, d2 in outs[:i]):
+                wasted += 1
+        for (p,) in con.execute("select payload from event where run_id=? and type='kick_unassigned' and t between ? and ? and json_extract(payload,'$.instance_id')=? and json_extract(payload,'$.caster_entry')=?", (run, a, b, inst, TENDER)):
+            for r in re.findall(r":([a-z_]+)", json.loads(p).get("why", "")):
+                why[r] += 1
+        casters = len({d["caster_guid"] for _, d in begins})
+        far = sorted(round(d.get("victim_yd", 0)) for _, d in begins)
+        ints = sum(kicks.values())
+        tot.update({"begun": len(begins), "interrupted": ints, "completed": done, "wasted": wasted, "casters": casters})
+        by_role.update(kicks)
+        print(f"{run}:{suf} Tenders {casters}, begun {len(begins)}, interrupted {ints}, completed {done}, kicks on no cast {wasted}; "
+              f"kicks {sorted(kick_t, key=lambda s: float(s.split()[1]))}; victim_yd at begin {far}")
+print(f"\n{n} parties: per party begun {tot['begun'] / max(1, n):.1f}, interrupted {tot['interrupted'] / max(1, n):.1f} "
+      f"({tot['interrupted'] / max(1, tot['begun']):.0%}), completed {tot['completed'] / max(1, n):.1f}, kicks on no cast "
+      f"{tot['wasted'] / max(1, n):.1f}, Tenders {tot['casters'] / max(1, n):.1f}")
+print("interrupts by member:", dict(by_role.most_common()))
+print("kick_unassigned reasons (per member listed):", dict(why.most_common()))

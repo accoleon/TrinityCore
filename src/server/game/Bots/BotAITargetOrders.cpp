@@ -53,6 +53,8 @@ namespace
     /// caster farther from it than this (beyond its body) is outside the stacked pack, and the melee dealers stay on the
     /// pack's cleave targets instead of walking to it.
     constexpr float StandPackYards = 10.0f;
+    /// A stand's guard caster outside its pack gets the tagger's guard only within this of the pack.
+    constexpr float StandFarGuardYards = 20.0f;
     /// A dealer's rate counts only after this much of its fight (its first casts are no rate yet).
     constexpr uint32 FightRateMinMs = 3000;
     /// The per-unit damage map of a bot is cleared past this size (a long trash fight).
@@ -711,14 +713,22 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                     }
                 }
             }
-            if (farGuard)
+            // With a stand tagger the far guard is the tagger's once it is back from its tags and the caster stands within
+            // `StandFarGuardYards` of the pack: a tagger given it while it tags, or sent further out, walks into the packs
+            // round the caster and dies.
+            if (farGuard && guardRun && !guardRun->Chain.Tagger.IsEmpty())
             {
-                guards.push_back(farGuard);
-                if (guardRun && !guardRun->Chain.Tagger.IsEmpty())
-                    for (Player* const member : members)
-                        if (member->GetGUID() == guardRun->Chain.Tagger && member->IsAlive())
-                            farGuardHandler = member->GetGUID();
+                Player* tagger = nullptr;
+                for (Player* const member : members)
+                    if (member->GetGUID() == guardRun->Chain.Tagger && member->IsAlive())
+                        tagger = member;
+                if (tagger && !sBotDungeonMgr->ChainTagging(tagger) && farGuardYd <= StandFarGuardYards)
+                    farGuardHandler = tagger->GetGUID();
+                else
+                    farGuard = nullptr;
             }
+            if (farGuard)
+                guards.push_back(farGuard);
         }
         // With no encounter engaged the party's fight is trash: the lane plans only the guide's kill-first creatures and the
         // guard casters.
