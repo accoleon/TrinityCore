@@ -1,0 +1,19 @@
+== party t (instance 19), keystone start t=1797776047180
+-- lust (guide: route pull 7 Spirit of Hunger at 34.3 s, route pull 20 Avatar of Determination at 679.7 s)
+      62.9 s order  Kukokarnt spell 2825 route_pull 7 victim 245855 spawn 11000504 from_pull 200 ms
+      66.0 s order  Kukokarnt landed  target 245855 from_pull 3221 ms
+      95.8 s order  Kukokarnt landed own target 0 from_pull 0 ms
+-- chained gathers
+     154.0 s chain 21 begin living 17 pack 17
+     201.3 s chain 21 collapsed fighting 0 near8yd 0 far 0 yd entry 0 stand 0 ms tank 100%
+     201.3 s chain 21 END timeout after 47.4 s pack 10 alive 0 skipped 3 tank 100% min 96%
+     263.4 s chain 11 begin living 7 pack 7
+     282.4 s chain 11 collapse_begin fighting 7 near8yd 0 far 67 yd entry 241814 stand 0 ms tank 100%
+     290.5 s chain 11 collapse_bound fighting 5 near8yd 3 far 39 yd entry 241814 stand 8088 ms tank 100%
+     290.5 s chain 11 END gathered after 27.1 s pack 7 alive 5 skipped 1 tank 100% min 95%
+     673.6 s chain 51 begin living 21 pack 21
+     729.7 s chain 51 collapse_begin fighting 1 near8yd 0 far 13 yd entry 241814 stand 0 ms tank 99%
+     730.2 s chain 51 collapsed fighting 1 near8yd 1 far 0 yd entry 0 stand 522 ms tank 99%
+     745.5 s chain 61 begin living 11 pack 11
+-- deaths 0: 
+-- encounter 3207 The Hoardmonger: pulled 561.9 s (reference The Hoardmonger 270 s), ended 598.9 s, kill, 37.0 s
