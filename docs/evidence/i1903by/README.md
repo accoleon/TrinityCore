@@ -7,8 +7,9 @@ two-letter suffixes per wave (9 concurrent +24 parties and one +2 copy each), no
 |---|---|---|---|---|---|
 | baseline | i1903bw runs 5-6 | 9d0ba4e4cb8 / 9d82a94f4ac | 16 parties | - | `bw-baseline-stand24.txt` |
 | 1 | 4 | dba6e48a2ae (Clearcasting spell_proc, Adrenaline Rush global cooldown, Roll the Bones / Keep It Rolling, Frantic Frenzy gather hold, Primal Wrath majority rule, Sudden Death Execute ahead of Cleave; the Prowl script not yet bound) | ba-bi | bj | `wave1-stand24.txt` |
-| 2 | 6 | 084193bc63e (+ Slayer's Strike through Bladestorm and only in melee reach, Prowl 102547 script row, Frantic Frenzy only in melee reach, Primal Wrath and the boss Rake off `boss_missing_my_aura`) | ca-ci | cj | `wave2-stand24.txt`, `audit/` |
-| 3 | 7 | 084193bc63e (same as wave 2) | da-di | dj | `wave3-stand24.txt`, `audit-w23/` |
+| 2 | 6 | 084193bc63e (+ Slayer's Strike through Bladestorm and only in melee reach, Prowl 102547 script row, Frantic Frenzy only in melee reach, Primal Wrath and the boss Rake off `boss_missing_my_aura`) | ca-ci | cj | `wave23-stand24.txt`, `audit-w12/` (waves 1-2) |
+| 3 | 6 | 084193bc63e (same as wave 2) | da-di | dj | `wave23-stand24.txt`, `audit-w23/` (waves 2-3) |
+| 4 | 8 | 75a7d0d4db2 (+ Slayer's Dominance rolls on Execute's damage, Unhinged's Mortal Strikes and Fervor of Battle's Slam/Heroic Strike) | ea-ei | ej | `wave4-stand24.txt`, `audit-w4/` |
 
 Readers (offline, both sides by one rule):
 - `extract_by.py DB LABEL OUT.json [RUN,...]` - i1903-audit24's `extract_ours.py` plus the damage rows' crit flag, the tracked
