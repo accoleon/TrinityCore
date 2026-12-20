@@ -107,6 +107,15 @@ namespace
 {
     constexpr int64 BOT_KICK_STEP_IN_MIN_LEFT_MS = BOT_INTERRUPT_MIN_REMAINING_MS;   // arrive with this much of the cast left
     constexpr float BOT_KICK_MELEE_KICK_RANGE = 8.0f;                                // a kick up to this far is a melee kick
+    constexpr float BOT_KICK_AFFIX_STEP_IN_YD = 25.0f;                               // a melee kicker walks this far to a keystone affix caster
+
+    /// How far \a bot's melee kick steps in to \a caster: Bot.Timeline.KickStepInYards, farther to a keystone affix caster
+    /// (its cast is long; the walk's time is still checked against the cast's end).
+    float KickStepInYardsFor(Unit const* caster)
+    {
+        float const yards = sBotTimeline->KickStepInYards();
+        return caster->IsCreature() && BotRotationMgr::IsAffixCaster(caster->GetEntry()) ? std::max(yards, BOT_KICK_AFFIX_STEP_IN_YD) : yards;
+    }
 
     // The enemy cast instance of \a caster that is the timeline entry \a spellId, or null.
     Spell* KickableCast(Unit* caster, uint32 spellId, Unit* kicker)
@@ -169,7 +178,7 @@ namespace BotRotationDetail
             return KICK_NONE;
         }
         float const distance = bot->GetDistance(caster);
-        if (distance > sBotTimeline->KickStepInYards())
+        if (distance > KickStepInYardsFor(caster))
         {
             why = Trinity::StringFormat("beyond_step_in_yards({:.1f})", distance);
             return KICK_NONE;
@@ -746,7 +755,7 @@ namespace
         if (kick->GetMaxRange(false, bot) > BOT_KICK_MELEE_KICK_RANGE || sBotLfgMgr->IsPartyTank(bot) || sBotRotationMgr->IsPartyHealer(bot))
             return reach;
         float const distance = bot->GetDistance(caster);
-        if (distance > sBotTimeline->KickStepInYards())
+        if (distance > KickStepInYardsFor(caster))
             return reach;
         float const speed = std::max(1.0f, bot->GetSpeed(MOVE_RUN));
         reach.StepIn = true;
@@ -805,7 +814,7 @@ namespace
             BotKickPlan::Config const config = KickPlanConfig();
             if (why == "caster_immune")
                 return Reason::Immune;
-            if (bot->GetDistance(caster) <= sBotTimeline->KickStepInYards()
+            if (bot->GetDistance(caster) <= KickStepInYardsFor(caster)
                 && BotKickPlan::Diff(endMs - config.MinRemainingMs, nowMs) > int64(config.PlannedWaitMs))
                 return Reason::None;
             return Reason::Range;
@@ -1211,8 +1220,9 @@ namespace
     constexpr uint8 AFFIX_CAST_DANGER = 2;
     /// The highest kick danger a stop is spent on (4: a cast that hits a member).
     constexpr uint8 STOP_MAX_DANGER = 4;
-    /// The longest walk to an area stop's spot (affix casts only; a stop on other casts is cast where the bot stands).
-    constexpr float STOP_WALK_MAX_YD = 14.0f;
+    /// The longest walk to an area stop's spot (affix casts only; a stop on other casts is cast where the bot stands); the
+    /// walk's time is checked against the casts' ends.
+    constexpr float STOP_WALK_MAX_YD = 25.0f;
     /// The spot an area stop is cast from is reached within this.
     constexpr float STOP_SPOT_REACHED_YD = 1.5f;
     /// An area stop's radius is shortened by this (the walk's last step, the caster's drift).
@@ -1791,7 +1801,12 @@ bool BotRotationMgr::ExecuteStopOrder(Player* bot, uint32 nowMs)
     if (bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL))
         bot->InterruptSpell(CURRENT_CHANNELED_SPELL, true);
     if (atTarget)
+    {
         BotEncounter::SetTacticTarget(bot, target);
+        // Storm Bolt, Hammer of Justice, Mortal Coil...: a stop that must face its target turns to it first.
+        if (info->FacingCasterFlags & SPELL_FACING_FLAG_INFRONT)
+            BotAI::FaceForAction(bot, target);
+    }
     bool const fired = RunDslRotation(bot, *program, false);
     if (atTarget)
         BotEncounter::SetTacticTarget(bot, nullptr);
