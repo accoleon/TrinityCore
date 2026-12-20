@@ -1,0 +1,36 @@
+# i1903ab telemetry run_id 6, party f (+24): the Strikers' engagement and the Purified Spirit tick that pulled them
+## pull events (time PST | bot | type | payload)
+22:16:22.314|Viadokf|route_skip|{"group":"Party-0-000000000006","instance_id":2,"entry":241816,"name":"Keen-Eyed Striker","spawn_id":11000511,"yd":93.16620635986328,"x":4259.25,"y":-4967.3798828125}
+22:16:22.314|Viadokf|route_skip|{"group":"Party-0-000000000006","instance_id":2,"entry":245752,"name":"Keen-Eyed Striker","spawn_id":11000596,"yd":63.037384033203125,"x":4288.740234375,"y":-4958.490234375}
+22:16:22.314|Viadokf|route_skip|{"group":"Party-0-000000000006","instance_id":2,"entry":241816,"name":"Keen-Eyed Striker","spawn_id":11000523,"yd":92.16362762451172,"x":4259.740234375,"y":-4963.93994140625}
+22:16:22.314|Viadokf|route_skip|{"group":"Party-0-000000000006","instance_id":2,"entry":241816,"name":"Keen-Eyed Striker","spawn_id":11000540,"yd":159.4851531982422,"x":4211.77001953125,"y":-5028.68017578125}
+22:17:20.699|Viadokf|engaged|{"group":"Party-0-000000000006","instance_id":2,"entry":241816,"name":"Keen-Eyed Striker","spawn_id":11000511,"guid":"Creature-0-1-2825-0-241816-000000009E","victim":"Viadokf","in_pack":false,"x":4259.25,"y":-4967.3798828125}
+22:17:20.699|Viadokf|engaged|{"group":"Party-0-000000000006","instance_id":2,"entry":241816,"name":"Keen-Eyed Striker","spawn_id":11000523,"guid":"Creature-0-1-2825-0-241816-00000000A7","victim":"Viadokf","in_pack":false,"x":4259.740234375,"y":-4963.93994140625}
+22:17:20.699|Viadokf|engaged|{"group":"Party-0-000000000006","instance_id":2,"entry":245752,"name":"Keen-Eyed Striker","spawn_id":11000596,"guid":"Creature-0-1-2825-0-245752-0000000066","victim":"Viadokf","in_pack":false,"x":4288.740234375,"y":-4958.490234375}
+22:17:20.699|Viadokf|add|{"group":"Party-0-000000000006","instance_id":2,"pull_n":1,"entry":241816,"name":"Keen-Eyed Striker","spawn_id":11000511,"link":"none","tank_yd":28.52861213684082,"nearest_member_yd":28.52861213684082,"pack_yd":28.314844131469727,"x":4259.25,"y":-4967.3798828125,"victim":"Viadokf"}
+22:17:20.699|Viadokf|add|{"group":"Party-0-000000000006","instance_id":2,"pull_n":1,"entry":241816,"name":"Keen-Eyed Striker","spawn_id":11000523,"link":"none","tank_yd":30.08562660217285,"nearest_member_yd":30.08562660217285,"pack_yd":30.527847290039062,"x":4259.740234375,"y":-4963.93994140625,"victim":"Viadokf"}
+22:17:20.699|Viadokf|add|{"group":"Party-0-000000000006","instance_id":2,"pull_n":1,"entry":245752,"name":"Keen-Eyed Striker","spawn_id":11000596,"link":"none","tank_yd":24.42207145690918,"nearest_member_yd":23.170827865600586,"pack_yd":26.905941009521484,"x":4288.740234375,"y":-4958.490234375,"victim":"Viadokf"}
+## closest approach of each member to the Strikers before 22:17:20.7 (yd; 11000511, 11000523 2D, 11000596 3D)
+Kukokarnf|42.0|43.2|34.8
+Saedragliaxf|26.1|28.2|34.6
+Tretrarreisf|26.7|29.5|34.5
+Tuflashorf|27.2|29.9|34.5
+Viadokf|26.1|28.3|35.6
+## first Purified Spirit 450820 tick by Viadokf on a Striker (period 2 s: applied ~22:17:20.7)
+22:17:22.690|Viadokf|{"spell":450820,"target":"Timid Treehopper","target_guid":"Creature-0-1-2825-0-254924-00000000B2","target_entry":254924,"amount":16,"kind":"periodic","killed":true}
+22:17:22.691|Viadokf|{"spell":450820,"target":"Keen-Eyed Striker","target_guid":"Creature-0-1-2825-0-241816-000000009E","target_entry":241816,"amount":145075,"kind":"periodic","killed":false}
+22:17:22.691|Viadokf|{"spell":450820,"target":"Keen-Eyed Striker","target_guid":"Creature-0-1-2825-0-241816-00000000A7","target_entry":241816,"amount":145075,"kind":"periodic","killed":false}
+22:17:22.691|Viadokf|{"spell":450820,"target":"Thornclaw Gatherer","target_guid":"Creature-0-1-2825-0-241813-00000000A0","target_entry":241813,"amount":145075,"kind":"periodic","killed":false}
+22:17:22.691|Viadokf|{"spell":450820,"target":"Keen-Eyed Striker","target_guid":"Creature-0-1-2825-0-245752-0000000066","target_entry":245752,"amount":145075,"kind":"periodic","killed":false}
+22:17:24.689|Viadokf|{"spell":450820,"target":"Keen-Eyed Striker","target_guid":"Creature-0-1-2825-0-241816-000000009E","target_entry":241816,"amount":145075,"kind":"periodic","killed":false}
+## Server.log (i1903ab-Server.log.zst) lines 22925-22934: one expel hits a Timid Treehopper critter, both idle 241816, the Gatherer and the idle 245752
+DEBUGDmgTaken victim 254924 spell 450820 type 2 in 135998 takenMod 1.0000 out 135998
+DEBUGDmgDone caster 0 owner Viadokf spell 450820 eff 0 type 2 school 8 base 135998 sp 4917 spcoef 0.000 ap 5122 apcoef 0.000 flat 0 pctDone 1.0000 pre 135998 post 135998 spellmodMul 1.0000 mods[]
+DEBUGDmgTaken victim 241816 spell 450820 type 2 in 135998 takenMod 1.0000 out 135998
+DEBUGDmgDone caster 0 owner Viadokf spell 450820 eff 0 type 2 school 8 base 135998 sp 4917 spcoef 0.000 ap 5122 apcoef 0.000 flat 0 pctDone 1.0000 pre 135998 post 135998 spellmodMul 1.0000 mods[]
+DEBUGDmgTaken victim 241816 spell 450820 type 2 in 135998 takenMod 1.0000 out 135998
+DEBUGDmgDone caster 0 owner Viadokf spell 450820 eff 0 type 2 school 8 base 135998 sp 4917 spcoef 0.000 ap 5122 apcoef 0.000 flat 0 pctDone 1.0000 pre 135998 post 135998 spellmodMul 1.0000 mods[]
+DEBUGDmgTaken victim 241813 spell 450820 type 2 in 135998 takenMod 1.0000 out 135998
+DEBUGDmgDone caster 0 owner Viadokf spell 450820 eff 0 type 2 school 8 base 135998 sp 4917 spcoef 0.000 ap 5122 apcoef 0.000 flat 0 pctDone 1.0000 pre 135998 post 135998 spellmodMul 1.0000 mods[]
+DEBUGDmgTaken victim 245752 spell 450820 type 2 in 135998 takenMod 1.0000 out 135998
+DEBUGDmgDone caster 0 owner Tretrarreise spell 262115 eff 0 type 2 school 1 base 0 sp 0 spcoef 0.000 ap 4456 apcoef 0.242 flat 1080 pctDone 1.0789 pre 1165 post 1898 spellmodMul 1.6291 mods[1258398:p3

@@ -1,0 +1,8 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_19_16_world_monk_purified_spirit_single_target.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=450820 AND ScriptName='spell_monk_residual_single_target'" == 1
+log "spell_monk_residual_single_target" == 0
+log "Spell 450820 .*won't have effect|spell_monk_residual_single_target.*not.*(found|exist)" == 0
+log "World initialized" >= 1
+db "SELECT COUNT(*) FROM updates WHERE name='2026_12_18_01_characters_bot_rotation_generated.sql' AND hash='7D630FC2A82F65C53D03B878990280EA8217CEDA'" == 1
+db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id=264 AND rotation LIKE '%group_members >= 10 or count(party_members, hp_pct <= 90) == 0%' AND rotation LIKE '%group_members < 10 and count(party_members, hp_pct <= 90) >= 2%'" == 1
+log "264_restoration|rotation.*264.*(refus|error|fail)" == 0
