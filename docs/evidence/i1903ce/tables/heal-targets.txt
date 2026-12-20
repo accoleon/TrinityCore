@@ -1,0 +1,6 @@
+# cb wave 3 (run 6, ga-gh)
+direct heal casts by target {'tank': 53, 'dps': 17, 'self': 8} | heal picks on tank 49 at >=90% 24 | healer self-heal k/s while alive 66
+# ce wave 1 (run 4)
+direct heal casts by target {'dps': 19, 'tank': 50, 'self': 6} | heal picks on tank 47 at >=90% 29 | healer self-heal k/s while alive 35
+# ce wave 2 (run 5)
+direct heal casts by target {'tank': 43, 'self': 5, 'dps': 17} | heal picks on tank 39 at >=90% 22 | healer self-heal k/s while alive 56
