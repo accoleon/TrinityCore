@@ -1133,7 +1133,8 @@ bool Unit::HasBreakableByDamageCrowdControlAura(Unit const* excludeCasterChannel
             cleanDamage ? cleanDamage->absorbed_damage : 0, spellProto, cleanDamage && cleanDamage->hitOutCome == MELEE_HIT_CRIT);
     // A bot's hit (any specialization), the same applied amount (`Combat.damage.done`).
     if (!forwardedDamage)
-        BotAI::NoteDamageDone(attacker, victim, killed ? health : damageTaken, uint32(damagetype), spellProto, killed);
+        BotAI::NoteDamageDone(attacker, victim, killed ? health : damageTaken, uint32(damagetype), spellProto, killed,
+            cleanDamage && cleanDamage->hitOutCome == MELEE_HIT_CRIT);
 
     // The healer's projected-health window (`Bot.Heal.PredictMs`): the same applied
     // amount, for a player victim. With the key at 0 this is one bool read.
@@ -3888,6 +3889,7 @@ void Unit::_ApplyAura(AuraApplication* aurApp, uint32 effMask)
         if (Map* map = FindMap(); map && map->GetEncounterBook())
             BotEncounterReport::OnAuraApply(map->GetEncounterBook(), player, aura, caster);
         BotDispelObs::OnApply(player, aura);
+        BotAI::NoteTrackedAura(player, aura, true, 0);
 
         if (sConditionMgr->IsSpellUsedInSpellClickConditions(aura->GetId()))
             player->UpdateVisibleObjectInteractions(false, true, false, false);
@@ -3925,6 +3927,7 @@ void Unit::_UnapplyAura(AuraApplicationMap::iterator& i, AuraRemoveMode removeMo
         if (Map* map = FindMap(); map && map->GetEncounterBook())
             BotEncounterReport::OnAuraRemove(map->GetEncounterBook(), player, aura);
         BotDispelObs::OnRemove(player, aura, uint8(removeMode));
+        BotAI::NoteTrackedAura(player, aura, false, uint8(removeMode));
     }
     else if (GetTypeId() == TYPEID_UNIT)
         BotEncounter::NoteControlAura(this, aura, false, uint8(removeMode));

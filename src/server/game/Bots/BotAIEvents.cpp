@@ -248,7 +248,7 @@ void BotAI::NoteHealDone(HealInfo const& healInfo, bool crit, bool periodic)
     ev.Emit();
 }
 
-void BotAI::NoteDamageDone(Unit* attacker, Unit* victim, uint32 amount, uint32 damageType, SpellInfo const* spellInfo, bool killed)
+void BotAI::NoteDamageDone(Unit* attacker, Unit* victim, uint32 amount, uint32 damageType, SpellInfo const* spellInfo, bool killed, bool crit)
 {
     sBotRotationMgr->NoteDamageDealt(attacker, victim, amount);
     if (!victim)
@@ -277,9 +277,28 @@ void BotAI::NoteDamageDone(Unit* attacker, Unit* victim, uint32 amount, uint32 d
     BotEvent ev("Combat", "damage", "done");
     ev.Bot(bot).UInt("spell", spellInfo ? spellInfo->Id : 0).Str("target", victim->GetName())
         .Str("target_guid", victim->GetGUID().ToString()).UInt("target_entry", victim->GetEntry())
-        .UInt("amount", amount).Str("kind", kind).Bool("killed", killed);
+        .UInt("amount", amount).Str("kind", kind).Bool("killed", killed).Bool("crit", crit);
     if (attacker != bot)
         ev.Str("source", attacker->GetName()).UInt("source_entry", attacker->GetEntry());
+    ev.Emit();
+}
+
+void BotAI::NoteTrackedAura(Player* player, Aura const* aura, bool applied, uint8 removeMode)
+{
+    if (!player || !aura || !sBotEventLog->Enabled())
+        return;
+    std::vector<uint32> const& tracked = sBotConfig->EventLog.TrackedAuras;
+    if (tracked.empty() || std::find(tracked.begin(), tracked.end(), aura->GetId()) == tracked.end())
+        return;
+    if (!player->GetSession() || !player->GetSession()->IsBotSession())
+        return;
+    Unit const* const caster = aura->GetCaster();
+    BotEvent ev("Combat", "metrics", "aura");
+    ev.Bot(player).Str("what", applied ? "apply" : "remove").UInt("spell", aura->GetId()).Bool("tracked", true)
+        .Str("caster", caster ? caster->GetName() : std::string()).Bool("self", caster == player)
+        .UInt("stacks", aura->GetStackAmount()).Int("max_duration_ms", aura->GetMaxDuration()).Int("remaining_ms", aura->GetDuration());
+    if (!applied)
+        ev.UInt("remove_mode", removeMode);
     ev.Emit();
 }
 

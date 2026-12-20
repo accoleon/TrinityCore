@@ -1009,6 +1009,28 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
                 PickMeleeDpsAngle(target, wantAngle, wantTolerance);
             else
                 _dpsSpot = DpsSpot();
+            // A melee damage dealer in reach whose spot behind the target lies in the ground hazard it just stepped out of
+            // keeps its spot: the walk back behind went into the hazard again and the escape out of it, a cycle of moves
+            // the casts waited on.
+            constexpr uint32 GroundHazardRecentMs = 6000;
+            if (wantBehind && inReach && _lastGroundHazard.Ms && getMSTimeDiff(_lastGroundHazard.Ms, now) < GroundHazardRecentMs)
+            {
+                float const behind = target->GetOrientation() + wantAngle;
+                float const reachYd = target->GetCombatReach() + 1.0f;
+                float const spotX = target->GetPositionX() + std::cos(behind) * reachYd;
+                float const spotY = target->GetPositionY() + std::sin(behind) * reachYd;
+                if (std::hypot(spotX - _lastGroundHazard.X, spotY - _lastGroundHazard.Y) < _lastGroundHazard.Radius + 1.0f)
+                {
+                    wantBehind = false;
+                    if (!_lastGroundHazard.Noted)
+                    {
+                        _lastGroundHazard.Noted = true;
+                        BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "behind_in_hazard").Str("target", target->GetName())
+                            .UInt("entry", target->GetEntry()).Real("radius", _lastGroundHazard.Radius)
+                            .Real("off_facing_deg", AngleOffDeg(target->GetAbsoluteAngle(me), target->GetOrientation())).Emit();
+                    }
+                }
+            }
             // A spot the navmesh does not reach from here (`MeleeReachFallback`) is replaced by the reachable spot it picked
             // while the target stands where it stood at the pick.
             if (_meleeFallback.Target != target->GetGUID() || target->GetExactDist2d(&_meleeFallback.TargetPos) > 3.0f)

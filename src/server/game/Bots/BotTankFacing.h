@@ -73,4 +73,59 @@ namespace BotTankFacing
     }
 }
 
+/// A cone or line ability's facing toward a pack, as a free function of the enemies' bearings and distances: the facing that
+/// strikes the most of them, the target kept inside the shape. BotAIFacing.cpp calls it before a bot's cone or line cast.
+namespace BotConeFacing
+{
+    struct Enemy
+    {
+        float Bearing = 0.0f;   // absolute, radians
+        float Dist = 0.0f;      // 2D centre distance from the caster
+        float Reach = 0.0f;     // the enemy's combat reach
+    };
+
+    /// Whether \a enemy is struck faced at \a facing: inside the cone's half angle \a halfCone, or with \a lineWidth above 0
+    /// inside the front half and within \a lineWidth plus its reach of the line (`Position::HasInLine`). An enemy whose body
+    /// overlaps the caster's is struck whatever its bearing (`WorldObjectSpellConeTargetCheck`).
+    inline bool Hit(float facing, Enemy const& enemy, float halfCone, float lineWidth)
+    {
+        constexpr float HalfPi = 1.57079632679489661923f;
+        float const off = std::fabs(BotTankFacing::AngleDiff(enemy.Bearing, facing));
+        if (lineWidth > 0.0f)
+            return off < HalfPi && std::fabs(std::sin(off)) * enemy.Dist < lineWidth + enemy.Reach;
+        return off <= halfCone || enemy.Dist <= enemy.Reach;
+    }
+
+    inline unsigned Count(float facing, std::vector<Enemy> const& enemies, float halfCone, float lineWidth)
+    {
+        unsigned count = 0;
+        for (Enemy const& enemy : enemies)
+            if (Hit(facing, enemy, halfCone, lineWidth))
+                ++count;
+        return count;
+    }
+
+    /// The facing within \a maxOffset of \a centre that strikes the most of \a enemies, the one nearest \a centre among
+    /// equals; \a centre itself when no turn strikes more. \a best receives the count struck there.
+    inline float BestFacing(float centre, std::vector<Enemy> const& enemies, float halfCone, float lineWidth, float maxOffset,
+        unsigned& best, float step = 0.0436f)
+    {
+        best = Count(centre, enemies, halfCone, lineWidth);
+        float bestOffset = 0.0f;
+        if (best == enemies.size() || step <= 0.0f)
+            return centre;
+        for (float magnitude = step; magnitude <= maxOffset + 1e-4f; magnitude += step)
+            for (float const sign : { 1.0f, -1.0f })
+            {
+                unsigned const count = Count(centre + sign * magnitude, enemies, halfCone, lineWidth);
+                if (count > best)
+                {
+                    best = count;
+                    bestOffset = sign * magnitude;
+                }
+            }
+        return centre + bestOffset;
+    }
+}
+
 #endif // TRINITYCORE_BOT_TANK_FACING_H

@@ -141,6 +141,13 @@ uint32 Classify(ItemTemplate const* proto)
         {
             if (effect.IsAura(SPELL_AURA_MOD_STAT) || effect.IsAura(SPELL_AURA_MOD_RATING))
                 raises = raises || effect.BasePoints > 0 || effect.Scaling.Coefficient > 0.0f;
+            // A potion whose buff triggers a rating or stat aura on a period (Liquid Luster 1295132: Lustrous Gleam
+            // 1295147 every 6 s) raises it too.
+            if (effect.IsAura(SPELL_AURA_PERIODIC_TRIGGER_SPELL) && effect.TriggerSpell)
+                if (SpellInfo const* const triggered = sSpellMgr->GetSpellInfo(effect.TriggerSpell, DIFFICULTY_NONE))
+                    for (SpellEffectInfo const& inner : triggered->GetEffects())
+                        if (inner.IsAura(SPELL_AURA_MOD_STAT) || inner.IsAura(SPELL_AURA_MOD_RATING))
+                            raises = true;
             if (effect.IsEffect(SPELL_EFFECT_HEAL) || effect.IsEffect(SPELL_EFFECT_HEAL_PCT)
                 || effect.IsEffect(SPELL_EFFECT_ENERGIZE) || effect.IsEffect(SPELL_EFFECT_ENERGIZE_PCT))
                 restores = true;

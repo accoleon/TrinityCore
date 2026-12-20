@@ -473,6 +473,7 @@ public:
         int32 KeepFiles = 0; // Bot.EventLog.KeepFiles
         int32 Level = 0; // Bot.EventLog.Level
         int32 MaxAgeDays = 0; // Bot.EventLog.MaxAgeDays
+        std::vector<uint32> TrackedAuras; // Bot.EventLog.TrackedAuras, parsed: the distinct non-zero spell ids of a comma/space separated list
     } EventLog;
     struct
     {

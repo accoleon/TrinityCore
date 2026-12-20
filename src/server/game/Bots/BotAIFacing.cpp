@@ -889,10 +889,12 @@ void BotAI::NoteExternalHit(WorldObject const* caster, uint32 spellId, Unit cons
 
 void BotAI::FaceBeforeCast(Spell const* spell)
 {
-    if (!(spell->GetSpellInfo()->FacingCasterFlags & SPELL_FACING_FLAG_INFRONT))
-        return;
     BotAI* const ai = BotAIOfCaster(spell);
     if (!ai)
+        return;
+    if (ai->FaceConePack(spell))
+        return;
+    if (!(spell->GetSpellInfo()->FacingCasterFlags & SPELL_FACING_FLAG_INFRONT))
         return;
     Player* const bot = ai->me;
     Unit* const target = spell->m_targets.GetUnitTarget();
@@ -1024,6 +1026,107 @@ Unit* BotAI::TankPackTarget(Unit* target)
             .Str("to", best->GetName()).UInt("to_entry", best->GetEntry()).UInt("in_reach", inReach.size())
             .UInt("front_before", current).UInt("front_after", bestFront).Emit();
     return best;
+}
+
+bool BotAI::FaceConePack(Spell const* spell)
+{
+    constexpr uint32 ConePackMin = 3;
+    constexpr float ConeMarginRad = 0.05f;
+    constexpr uint32 TigerPalm = 100780;
+    constexpr uint32 BlackoutKick = 205523;
+    constexpr uint32 OverwhelmingForce = 451024;
+    constexpr uint32 OverwhelmingForceDamage = 452333;
+
+    if (spell->IsTriggered())
+        return false;
+    SpellInfo const* const info = spell->GetSpellInfo();
+    Player* const bot = me;
+    if (!bot->IsInCombat() || bot->HasUnitState(UNIT_STATE_LOST_CONTROL | UNIT_STATE_ROTATING))
+        return false;
+    // Held cast keeps its own target in front.
+    if (_faceHold.Active)
+        return false;
+
+    float radius = 0.0f;
+    float halfCone = 0.0f;
+    float lineWidth = 0.0f;
+    char const* shape = "cone";
+    for (SpellEffectInfo const& effect : info->GetEffects())
+    {
+        for (SpellTargetIndex index : { SpellTargetIndex::TargetA, SpellTargetIndex::TargetB })
+        {
+            SpellImplicitTargetInfo const& implicit = index == SpellTargetIndex::TargetA ? effect.TargetA : effect.TargetB;
+            if (implicit.GetSelectionCategory() != TARGET_SELECT_CATEGORY_CONE || implicit.GetCheckType() != TARGET_CHECK_ENEMY
+                || implicit.GetReferenceType() != TARGET_REFERENCE_TYPE_CASTER)
+                continue;
+            radius = std::max(radius, effect.CalcRadius(bot, index).Max);
+            float const cone = info->ConeAngle != 0.0f ? std::fabs(info->ConeAngle) : 180.0f;
+            halfCone = std::max(halfCone, float(M_PI) / 180.0f * cone * 0.5f);
+        }
+    }
+    if (info->HasAttribute(SPELL_ATTR0_CU_CONE_BACK))
+        return false;
+    if (info->HasAttribute(SPELL_ATTR0_CU_CONE_LINE) && radius > 0.0f)
+    {
+        lineWidth = info->Width ? info->Width : bot->GetCombatReach();
+        shape = "line";
+    }
+    if (radius <= 0.0f && (info->Id == TigerPalm || info->Id == BlackoutKick) && bot->HasAura(OverwhelmingForce))
+    {
+        // Overwhelming Force (spell_monk.cpp TriggerOverwhelmingForce): a line of the monk's reach in front of it.
+        if (SpellInfo const* const line = sSpellMgr->GetSpellInfo(OverwhelmingForceDamage, DIFFICULTY_NONE))
+            radius = line->GetMaxRange(false) + bot->GetCombatReach();
+        lineWidth = bot->GetCombatReach();
+        shape = "line";
+    }
+    if (radius <= 0.0f || (halfCone <= 0.0f && lineWidth <= 0.0f))
+        return false;
+
+    std::list<Unit*> units;
+    Trinity::AnyUnfriendlyUnitInObjectRangeCheck check(bot, bot, radius + 5.0f);
+    Trinity::UnitListSearcher searcher(bot, units, check);
+    Cell::VisitAllObjects(bot, searcher, radius + 5.0f);
+    std::vector<BotConeFacing::Enemy> enemies;
+    for (Unit* unit : units)
+    {
+        if (!unit->IsAlive() || !unit->IsInCombat() || !bot->IsValidAttackTarget(unit))
+            continue;
+        float const dist = bot->GetExactDist2d(unit);
+        if (dist > radius + unit->GetCombatReach())
+            continue;
+        enemies.push_back({ bot->GetAbsoluteAngle(unit), dist, unit->GetCombatReach() });
+    }
+    if (enemies.size() < ConePackMin)
+        return false;
+
+    // The target stays inside the shape (and a unit-targeted spell's front arc); without one the turn is free.
+    Unit* const target = spell->m_targets.GetUnitTarget() && spell->m_targets.GetUnitTarget() != bot
+        ? spell->m_targets.GetUnitTarget() : bot->GetVictim();
+    float centre = bot->GetOrientation();
+    float maxOffset = float(M_PI);
+    if (target && target != bot && target->IsAlive())
+    {
+        centre = bot->GetAbsoluteAngle(target);
+        float const dist = bot->GetExactDist2d(target);
+        if (lineWidth > 0.0f)
+            maxOffset = dist > lineWidth + target->GetCombatReach()
+                ? std::asin(std::min(1.0f, (lineWidth + target->GetCombatReach()) / dist)) - ConeMarginRad : float(M_PI_2) - ConeMarginRad;
+        else
+            maxOffset = halfCone - ConeMarginRad;
+        maxOffset = std::max(0.0f, std::min(maxOffset, float(M_PI_2) - ConeMarginRad));
+    }
+    float const facingBefore = bot->GetOrientation();
+    unsigned const before = BotConeFacing::Count(facingBefore, enemies, halfCone, lineWidth);
+    unsigned after = 0;
+    float const facing = Position::NormalizeOrientation(BotConeFacing::BestFacing(centre, enemies, halfCone, lineWidth, maxOffset, after));
+    bool const turned = after > before;
+    if (turned)
+        bot->SetOrientation(facing);
+    BotEvent("Combat", "facing", "cone").Bot(bot).UInt("spell", info->Id).Str("shape", shape).UInt("enemies", uint32(enemies.size()))
+        .UInt("before", before).UInt("after", turned ? after : before).Bool("turned", turned)
+        .Real("turn_deg", turned ? AngleOffDeg(facing, facingBefore) : 0.0f).Real("radius", radius)
+        .Real("cone_deg", halfCone * 360.0f / float(M_PI)).Real("line_width", lineWidth).Emit();
+    return turned;
 }
 
 bool BotAI::CleaveFacing(WorldObject const* target, float& orientation) const

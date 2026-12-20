@@ -1252,6 +1252,12 @@ bool BotAI::UpdateCombatHazardAvoidance()
                 .Bool("keeps_posture", chosenKeepsPosture).Bool("hold_relaxed", chosenHoldRelaxed).Bool("late", chosenLate)
                 .Int("cast_left_ms", castLeftMs).Real("path_yd", chosenPathYd).Real("budget_yd", budgetYd).Emit();
         else
+        {
+            _lastGroundHazard.Ms = getMSTime() ? getMSTime() : 1;
+            _lastGroundHazard.X = threatX;
+            _lastGroundHazard.Y = threatY;
+            _lastGroundHazard.Radius = threat->Radius;
+            _lastGroundHazard.Noted = false;
             BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "ground").Str("source", source).Str("spell", spell)
                 .UInt("spell_id", threat->SpellId).UInt("trigger_spell_id", threat->TriggerSpellId).UInt("reach_entry", threat->ReachEntry)
                 .UInt("aura_spell_id", threat->AuraSpellId).UInt("aura_trigger_spell_id", threat->AuraTriggerSpellId)
@@ -1260,6 +1266,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
                 .Str("chosen", BotHazard::GetEscapeKindName(chosenKind)).UInt("candidates", chosenCandidates).UInt("safe", chosenSafe)
                 .Real("spot_x", x).Real("spot_y", y).Real("victim_yd", chosenVictimYd).Real("limit_yd", hold.Has ? hold.Limit : 0.0f)
                 .Bool("keeps_posture", chosenKeepsPosture).Bool("hold_relaxed", chosenHoldRelaxed).Emit();
+        }
     }
 
     float const z = me->GetPositionZ();

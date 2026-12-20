@@ -204,6 +204,7 @@ namespace
         c.EventLog.KeepFiles = sConfigMgr->GetIntDefault("Bot.EventLog.KeepFiles", 4, true);
         c.EventLog.Level = sConfigMgr->GetIntDefault("Bot.EventLog.Level", 1, true);
         c.EventLog.MaxAgeDays = sConfigMgr->GetIntDefault("Bot.EventLog.MaxAgeDays", 7, true);
+        c.EventLog.TrackedAuras = ParseDungeonIds(sConfigMgr->GetStringDefault("Bot.EventLog.TrackedAuras", "", true));
         c.Fight.EliteMult = sConfigMgr->GetFloatDefault("Bot.Fight.EliteMult", 2.5f, true);
         c.Fight.GreyWeight = sConfigMgr->GetFloatDefault("Bot.Fight.GreyWeight", 0.25f, true);
         c.Fight.LevelGapStep = sConfigMgr->GetFloatDefault("Bot.Fight.LevelGapStep", 0.15f, true);

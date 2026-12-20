@@ -158,7 +158,10 @@ public:
     static void NoteHealDone(HealInfo const& healInfo, bool crit, bool periodic);
     /// One `Combat.damage.done` row per hit a bot (or its pet or guardian) deals (`Unit::DealDamage`): the applied
     /// amount, the figure `BotCombatMetrics::OnDamage` adds to `dealt` for the bot itself. A non-bot attacker returns after the owner lookup.
-    static void NoteDamageDone(Unit* attacker, Unit* victim, uint32 amount, uint32 damageType, SpellInfo const* spellInfo, bool killed);
+    static void NoteDamageDone(Unit* attacker, Unit* victim, uint32 amount, uint32 damageType, SpellInfo const* spellInfo, bool killed, bool crit = false);
+    /// A bot's aura listed in `Bot.EventLog.TrackedAuras` applied or removed: one `Combat.metrics.aura` row (`what` apply /
+    /// remove), in and out of boss encounters, so a buff's uptime over trash compares with a reference player's.
+    static void NoteTrackedAura(Player* player, Aura const* aura, bool applied, uint8 removeMode);
     /// This bot's damage a second in its current fight (0: no damage yet); the target planner sizes add shares by it.
     float FightDamageRate() const;
     /// This bot's effective healing in its current fight, and since when it measures the fight (0: out of combat).
@@ -355,6 +358,11 @@ public:
     /// On its cleave spot, facing an action at one of the spot's two bosses: the bearing between the two when both lie
     /// inside the frontal cone a cleave and a melee swing need from it; false otherwise.
     bool CleaveFacing(WorldObject const* target, float& orientation) const;
+    /// Before a bot's own cone ability (an enemy cone target, Cleave 102 degrees, Ravage 110, Breath of Fire) or the
+    /// line Overwhelming Force strikes from Tiger Palm and Blackout Kick, with 3 or more enemies in its reach: the bot
+    /// turns to the facing that strikes the most of them, its target kept inside (`BotConeFacing::BestFacing`), and
+    /// writes `Combat.facing.cone`. True when it turned.
+    bool FaceConePack(Spell const* spell);
     /// A party tank in combat facing an action at a hostile target: the bearing inside the target's swing arc that
     /// puts the most attackers in melee reach in its front half, where it dodges, parries and blocks them
     /// (`BotTankFacing::PackFacing`); false when facing the target itself does as well.
@@ -1875,6 +1883,16 @@ private:
     uint32 _breathHoldOffMs = 0;        // an episode that arrived still under water: the next one waits from here
     float _breathX = 0.0f, _breathY = 0.0f, _breathZ = 0.0f;
     bool _hazardHasMove = false;
+    // The last ground hazard the bot stepped out of (centre, radius, when): a melee damage dealer in reach whose spot
+    // behind its target lies in it keeps its spot instead of walking back into it (UpdateCombatPosture).
+    struct
+    {
+        uint32 Ms = 0;
+        float X = 0.0f;
+        float Y = 0.0f;
+        float Radius = 0.0f;
+        bool Noted = false;
+    } _lastGroundHazard;
     bool _hazardArrived = false;        // the bot stands on the spot of the open hazard episode (no move under way)
     ObjectGuid _hazardCastKey;          // the cast the hazard escape last decided to let finish
     BotHazard::EscapeKind _hazardKind = BotHazard::EscapeKind::Refused;  // how the ordered spot was chosen
