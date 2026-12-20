@@ -1,0 +1,176 @@
+encounter 13: Nalorakk (3209), Mythic, map 2825, kill, 2:12 (133.0 s), group 5, started 2026-12-19 18:11:52 PST
+
+Damage done
+player        spec                role     ilvl  bot   amount    dps  share%  active%  cast/min  deaths
+Tretrarreisf  Warrior-Arms        dps     311.0  bot  6826607  51328    31.9     62.6      37.0       0
+Tuflashorf    Druid-Feral         dps     311.0  bot  6793220  51077    31.8     63.9      42.4       0
+Kukokarnf     Shaman-Restoration  healer  311.0  bot  2983394  22432    14.0     61.9      30.7       0
+Saedragliaxf  Rogue-Outlaw        dps     311.0  bot  2541178  19107    11.9     46.8      31.1       0
+Viadokf       Monk-Brewmaster     tank    311.0  bot  2233996  16797    10.4     43.0      38.3       0
+
+Healing done
+player        spec                role     ilvl    amount    hps  share%  overheal%
+Kukokarnf     Shaman-Restoration  healer  311.0  10690539  80381    77.4       21.3
+Tuflashorf    Druid-Feral         dps     311.0   1283108   9648     9.3       68.1
+Viadokf       Monk-Brewmaster     tank    311.0   1016458   7643     7.4        0.0
+Tretrarreisf  Warrior-Arms        dps     311.0    618789   4653     4.5        9.4
+Saedragliaxf  Rogue-Outlaw        dps     311.0    194665   1464     1.4        0.0
+
+Damage taken by player
+player        role     amount  absorbed   dtps  deaths
+Viadokf       tank    5825566   3413778  43802       0
+Kukokarnf     healer  3953917    206820  29729       0
+Saedragliaxf  dps     2895704         0  21772       0
+Tretrarreisf  dps     2613378         0  19650       0
+Tuflashorf    dps     2074477         0  15598       0
+
+Damage taken by ability (top 10)
+  spell  ability                 attacker           amount  share%  absorbed  hits  max_hit  victims
+1255577  Spectral Slash          Echo of Nalorakk  5886488    33.9    898357    78   184217        5
+1297797  Forceful Slam           Nalorakk          3717104    21.4   1258310     8   571849        4
+1297793  Overwhelming Onslaught  Nalorakk          2208199    12.7    387897    59    46462        5
+1242887  Echoing Maul            Nalorakk          1899209    10.9         0    12   179198        4
+ 124255  Stagger                 player            1233314     7.1    350094   191    13933        1
+1243408  Echoing Fury            Echo of Nalorakk  1065946     6.1    439644    18    66397        5
+1242887  Echoing Maul            Echo of Nalorakk   814633     4.7         0     5   172648        3
+      0  Melee                   Nalorakk           336736     1.9    286296    10    21382        1
+1255577  Spectral Slash          player             201413     1.2         0     3    67535        1
+
+Spells (top 10 per player)
+player        kind    source    spell  name                         amount  share%  hits  crit%     avg  casts
+Viadokf       damage           205523  Blackout Kick                475158    21.3    20   50.0   23758     15
+Viadokf       damage           121253  Keg Smash                    374373    16.8    33   36.4   11345     19
+Viadokf       damage           322109  Touch of Death               362999    16.2     1    0.0  362999      1
+Viadokf       damage           100780  Tiger Palm                   299819    13.4     5   60.0   59964      5
+Viadokf       damage          1286970  Rune of Unleashed Fire       216572     9.7    27    0.0    8021
+Viadokf       damage                0  Melee                        164064     7.3    25   32.0    6563
+Viadokf       damage           115181  Breath of Fire               159700     7.1    13   30.8   12285      9
+Viadokf       damage           107270  Spinning Crane Kick          141831     6.3   118   39.0    1202
+Viadokf       damage          1287663  Rune of Lingering             39480     1.8   105    0.0     376
+Viadokf       absorb          1241059  Celestial Infusion           575312    56.6    50    0.0   11506      3
+Kukokarnf     damage           378597  Acid Rain                   1530388    51.3   107   20.6   14303
+Kukokarnf     damage           285452  Lava Burst                   518880    17.4     6  100.0   86480
+Kukokarnf     damage           188443  Chain Lightning              449443    15.1     8   50.0   56180      4
+Kukokarnf     damage           188389  Flame Shock                  326001    10.9    71   32.4    4592
+Kukokarnf     damage          1286970  Rune of Unleashed Fire        76990     2.6    10    0.0    7699
+Kukokarnf     damage           188196  Lightning Bolt                55292     1.9     1    0.0   55292      1
+Kukokarnf     damage          1287663  Rune of Lingering             19176     0.6    51    0.0     376
+Kukokarnf     damage                0  Melee                          7224     0.2    14   35.7     516
+Kukokarnf     heal              61295  Riptide                     2207497    20.6   119   37.0   18550     20
+Kukokarnf     heal               1064  Chain Heal                  2094883    19.6    64   35.9   32733      3
+Tuflashorf    damage             1079  Rip                         1383863    20.4    72   38.9   19220      1
+Tuflashorf    damage                0  Melee                        934513    13.8    81   43.2   11537
+Tuflashorf    damage           106785  Swipe                        622733     9.2    43   37.2   14482     43
+Tuflashorf    damage           155722  Rake                         602049     8.9    31   41.9   19421
+Tuflashorf    damage           285381  Primal Wrath                 588678     8.7    21   42.9   28032     16
+Tuflashorf    damage           391710  Rampant Ferocity             574985     8.5    14   42.9   41070
+Tuflashorf    damage           441591  Ravage                       572631     8.4     6   33.3   95438      4
+Tuflashorf    damage            22568  Ferocious Bite               519306     7.6     5   60.0  103861      5
+Tuflashorf    damage           441812  Dreadful Wound               444296     6.5    24   50.0   18512
+Tuflashorf    damage             5221  Shred                        150678     2.2     4   25.0   37670      4
+Tretrarreisf  damage            12294  Mortal Strike               1187837    17.4    22    4.5   53993     10
+Tretrarreisf  damage           446005  Reap the Storm              1074858    15.7    15   40.0   71657
+Tretrarreisf  damage           260798  Execute                      956143    14.0    18   11.1   53119
+Tretrarreisf  damage            50622  Bladestorm                   825765    12.1    35   11.4   23593
+Tretrarreisf  damage           445579  Slayer's Strike              672272     9.8    10   30.0   67227
+Tretrarreisf  damage                0  Melee                        590414     8.6    26   19.2   22708
+Tretrarreisf  damage              845  Cleave                       269188     3.9    13    0.0   20707     16
+Tretrarreisf  damage           262115  Deep Wounds                  232698     3.4    80   11.2    2909
+Tretrarreisf  damage          1250580  Seed of the Devouring Wild   157657     2.3     4    0.0   39414      2
+Tretrarreisf  damage           388539  Rend                         156141     2.3    39   15.4    4004
+Saedragliaxf  damage                0  Melee                        531379    20.9    87   19.5    6108
+Saedragliaxf  damage            86392  Main Gauche                  463089    18.2    67   14.9    6912
+Saedragliaxf  damage           185763  Pistol Shot                  461209    18.1    39   28.2   11826     13
+Saedragliaxf  damage             2098  Dispatch                     438767    17.3    12   25.0   36564     12
+Saedragliaxf  damage           193315  Sinister Strike              162547     6.4    23   13.0    7067     23
+Saedragliaxf  damage           315341  Between the Eyes             159803     6.3     3   33.3   53268      3
+Saedragliaxf  damage          1286970  Rune of Unleashed Fire       153294     6.0    20    0.0    7665
+Saedragliaxf  damage           197834  Sinister Strike              105165     4.1    13   15.4    8090
+Saedragliaxf  damage          1287663  Rune of Lingering             38728     1.5   103    0.0     376
+Saedragliaxf  damage             8680  Wound Poison                  27197     1.1    56    7.1     486
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key           value  text
+0:00  cooldown    13750.0  Saedragliaxf (dps) Adrenaline Rush
+0:00  cooldown   107574.0  Tretrarreisf (dps) Avatar
+0:00  cooldown   102543.0  Tuflashorf (dps) Incarnation: Avatar of Ashamane
+0:04  cooldown   446035.0  Tretrarreisf (dps) Bladestorm
+0:05  cooldown     2983.0  Saedragliaxf (dps) Sprint
+0:05  cooldown    51690.0  Saedragliaxf (dps) Killing Spree
+0:06  cooldown  1277933.0  Saedragliaxf (dps) Preparation
+0:23  cooldown   106898.0  Tuflashorf (dps) Stampeding Roar
+0:23  cooldown  1250580.0  Tretrarreisf (dps) Seed of the Devouring Wild
+0:28  cooldown   115399.0  Viadokf (tank) Black Ox Brew
+0:55  cooldown  1241059.0  Viadokf (tank) Celestial Infusion
+1:03  cooldown   446035.0  Tretrarreisf (dps) Bladestorm
+1:06  cooldown     2983.0  Saedragliaxf (dps) Sprint
+1:10  cooldown   107574.0  Tretrarreisf (dps) Avatar
+1:27  cooldown     5277.0  Saedragliaxf (dps) Evasion
+1:30  cooldown   102543.0  Tuflashorf (dps) Incarnation: Avatar of Ashamane
+1:30  cooldown   381989.0  Saedragliaxf (dps) Keep It Rolling
+1:48  cooldown   108271.0  Kukokarnf (healer) Astral Shift
+1:53  cooldown  1250580.0  Tretrarreisf (dps) Seed of the Devouring Wild
+1:56  cooldown   446035.0  Tretrarreisf (dps) Bladestorm
+1:58  cooldown   115399.0  Viadokf (tank) Black Ox Brew
+2:04  cooldown   322109.0  Viadokf (tank) Touch of Death
+2:05  cooldown  1241059.0  Viadokf (tank) Celestial Infusion
+2:06  cooldown  1241059.0  Viadokf (tank) Celestial Infusion
+2:06  cooldown     2983.0  Saedragliaxf (dps) Sprint
+
+Encounter note counts
+key        n
+cooldown  25
+
+Targets
+ entry  name              max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+246404  Nalorakk            17690500     17513595    17513595        17513595     100.0       1.0       0
+247301  Echo of Nalorakk     2730016      2014685     2014685         2014685     100.0       1.0       0
+246409  Zul'jarra            1365008            0      529802               0       0.0                 0
+247301  Echo of Nalorakk     2730016       453924      453924          453924     100.0       1.0       0
+247301  Echo of Nalorakk     2730016       360843      360843          360843     100.0       1.0       0
+247301  Echo of Nalorakk     2730016       315054      315054          315054     100.0       1.0       0
+247301  Echo of Nalorakk     2730016       188959      188959          188959     100.0       1.0       0
+247301  Echo of Nalorakk     2730016       164661      164661          164661     100.0       1.0       0
+247301  Echo of Nalorakk     2730016       134898      134898          134898     100.0       1.0       0
+247301  Echo of Nalorakk     2730016        93594       93594           93594     100.0       1.0       0
+247301  Echo of Nalorakk     2730016        56245       56245           56245     100.0       1.0       0
+247301  Echo of Nalorakk     2730016        35258       35258           35258     100.0       1.0       0
+247301  Echo of Nalorakk     2730016        35040       35040           35040     100.0       1.0       0
+247301  Echo of Nalorakk     2730016        11639       11639           11639     100.0       1.0       0
+
+Damage by target per phase (players' damage_done rows); phase source: none
+phase  stage  t           entry  name                 M    k/s
+    1  Fight  0:00-2:12  246404  Nalorakk          17.5  131.7
+    1  Fight  0:00-2:12  247301  Echo of Nalorakk   3.9   29.1
+
+Enemy units: first damage taken, death and lifetime (s into the pull; alive = still alive at the kill)
+ entry  name              unit    first_s  death_s   life_s
+247301  Echo of Nalorakk  1           9.3  alive     123.7
+247301  Echo of Nalorakk  2          10.5  alive     122.5
+247301  Echo of Nalorakk  3          11.3  alive     121.7
+247301  Echo of Nalorakk  4          34.8  alive     98.2
+247301  Echo of Nalorakk  5          74.9  alive     58.1
+247301  Echo of Nalorakk  6          75.0  alive     58.0
+247301  Echo of Nalorakk  7          75.0  alive     58.0
+247301  Echo of Nalorakk  8         100.8  alive     32.2
+247301  Echo of Nalorakk  9         101.3  alive     31.6
+247301  Echo of Nalorakk  10        125.8  alive     7.2
+247301  Echo of Nalorakk  11        125.8  alive     7.2
+247301  Echo of Nalorakk  12        126.5  alive     6.5
+247301  Echo of Nalorakk  median           12 alive  -
+246404  Nalorakk          1           0.0  alive     133.0
+246404  Nalorakk          median           1 alive   -
+
+check: health lost over the targets 21378395, damage_all 21908197, damage_players 21378395; player damage rows (amount only, absorbs and overkill excluded) 21378395
+
+Interrupts: per enemy spell, the cast bars begun (Combat.timeline.entry cast_bar added, one per cast), interrupted (interrupt_outcome interrupted), kicks fired (interrupt what=kick), doubled (2+ kicks at one cast_id), wasted (interrupt_outcome not-casting or not-interruptible)
+  spell  ability        begun  interrupted  fraction  kicks  kicks/interrupted  doubled  wasted  kickers
+1297797  Forceful Slam      5            0       0.0      0                           0       0
+
+Controller orders per spell (Group.controller.order: issued, refused by reason, expired, reassigned = issued with replaces, landed, missed)
+  spell  ability        issued  refused  expired  reassigned  landed  missed
+1297797  Forceful Slam       4  0              0           0       4       0
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1903e encounter 13 --json)

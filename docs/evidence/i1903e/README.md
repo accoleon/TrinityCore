@@ -45,3 +45,27 @@ i1903b's unshielded party: 12 of 46 ticks with anyone behind, death in 54-91 s. 
 
 `nalorakk-cover.check(.out)` counts raw lines over the whole round 2 boot, including dead-party ticks and the wiped
 parties' own re-pulls; the table above is the per-copy verdict.
+
+## Round 3 (d16914d3b79, run_id 8, copies d/e/f = i4/i5/i6; round3-barrier-table.txt, round3-encounter-11..13.txt)
+Changes: the cover window opens from the caster's announced cast (`ScriptedCastTimeline::GetUpcomingCasts` lists the rule's
+spell due within a 3 s lead; kept per bot until the announced cast's start + cast time + 1.5 s, or the cast / the cover's aura
+holds); the charge-block spot (Echo block, aura 1243002) is not taken when it lies inside an announced pending impact
+landing within 6 s that is not the member's to soak (the hazard escape keeps the member out). Catch2 `[cover]` 42 assertions
+in 5 cases pass.
+
+| copy | Onslaught 1 | 2 | 3 | 4 | Slams hit (1..4) | result, time alive |
+|---|---|---|---|---|---|---|
+| d i4 | 5 5 5 ok | 5 5 5 ok | 5 5 5 ok | 5 5 5 ok | 2, 1, 1, 1 | kill 142.0 s, no death |
+| e i5 | 5 5 5 ok | 5 5 5 ok | 5 5 5 ok | 4 4 4 FAIL (Kukokarne never behind) | 1, 2, 1, 1 | kill 130.7 s, 2 deaths (Spectral Slash 114 s, 125 s) |
+| f i6 | 5 5 5 ok | 5 5 5 ok | 5 5 5 ok | 5 5 5 ok | 2, 1, 4, 1 | kill 133.0 s, no death |
+
+Onslaught: 11 of 12 pass (round 2: 10 of 17 with the wiped re-pulls; the 6 first-pull Onslaughts 1-3 of d/e/f were 5 ok/1 FAIL
+per copy at best). Slam 2 hits the tank alone in d and f, tank plus the healer in e; Slam 3 in f hits 4 (fail: the only slam with more
+than one other). Slam 1 hits the tank plus one melee in d and f. Kills 3 of 3 (round 2: 0 of 3), Spectral Slash deaths 2 of 15 member-pulls.
+
+## Next
+- Slam 1 and 3 hit one extra member in some copies (the member that stands where the tank soak impact is announced, `i6` slam 3
+  hit 4): the barrier-spot / Echo-block check covers only the charge-block spot; read the `Combat.avoid.hazard` lines at i6 +93 s.
+- Onslaught 4 in e: Kukokarne (healer) never behind for 3 ticks; read its `Bot cover:` and heal-position lines near +103 s.
+- The main session applies `den-of-nalorakk.guide.diff` and the compiler diffs to the root repo at landing; the slice's migration
+  `2026_12_19_02_characters_bot_encounter_guides_generated.sql` is the compiled result (root guide hashes match).

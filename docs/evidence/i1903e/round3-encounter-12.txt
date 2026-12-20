@@ -1,0 +1,171 @@
+encounter 12: Nalorakk (3209), Mythic, map 2825, kill, 2:10 (130.7 s), group 5, started 2026-12-19 18:11:52 PST
+
+Damage done
+player        spec                role     ilvl  bot   amount    dps  share%  active%  cast/min  deaths
+Tretrarreise  Warrior-Arms        dps     311.0  bot  6393677  48912    31.9     67.5      38.6       0
+Tuflashore    Druid-Feral         dps     311.0  bot  6019283  46048    30.0     57.7      38.6       0
+Saedragliaxe  Rogue-Outlaw        dps     311.0  bot  2821705  21586    14.1     49.0      31.7       1
+Kukokarne     Shaman-Restoration  healer  311.0  bot  2746770  21013    13.7     67.1      31.2       1
+Viadoke       Monk-Brewmaster     tank    311.0  bot  2082912  15935    10.4     42.4      38.1       0
+
+Healing done
+player        spec                role     ilvl   amount    hps  share%  overheal%
+Kukokarne     Shaman-Restoration  healer  311.0  6737282  51541    74.3       32.3
+Tuflashore    Druid-Feral         dps     311.0  1190059   9104    13.1       66.9
+Viadoke       Monk-Brewmaster     tank    311.0   676814   5178     7.5        0.0
+Tretrarreise  Warrior-Arms        dps     311.0   365451   2796     4.0       36.6
+Saedragliaxe  Rogue-Outlaw        dps     311.0    98063    750     1.1        0.0
+
+Damage taken by player
+player        role     amount  absorbed   dtps  deaths
+Viadoke       tank    4658679   2537698  35639       0
+Kukokarne     healer  2689835    183492  20578       1
+Saedragliaxe  dps     2424950         0  18551       1
+Tuflashore    dps     1965129         0  15033       0
+Tretrarreise  dps     1197232         0   9159       0
+
+Damage taken by ability (top 10)
+  spell  ability                 attacker           amount  share%  absorbed  hits  max_hit  victims
+1255577  Spectral Slash          Echo of Nalorakk  3683217    28.5    357246    39   184217        4
+1297797  Forceful Slam           Nalorakk          2344157    18.1   1127125     5   407108        2
+1297793  Overwhelming Onslaught  Nalorakk          2105907    16.3    460801    53    99232        5
+1242887  Echoing Maul            Nalorakk          1900566    14.7         0    12   176980        4
+ 124255  Stagger                 player            1107525     8.6    150680   211    12573        1
+1243408  Echoing Fury            Echo of Nalorakk  1012723     7.8    445594    17    66738        4
+1242887  Echoing Maul            Echo of Nalorakk   493539     3.8         0     3   169243        3
+      0  Melee                   Nalorakk           288191     2.2    179744     8    40586        2
+
+Spells (top 10 per player)
+player        kind    source      spell  name                     amount  share%  hits  crit%     avg  casts
+Viadoke       damage             121253  Keg Smash                402343    19.3    34   41.2   11834     19
+Viadoke       damage             205523  Blackout Kick            388867    18.7    17   41.2   22875     17
+Viadoke       damage             322109  Touch of Death           362999    17.4     1    0.0  362999      1
+Viadoke       damage             100780  Tiger Palm               207075     9.9     3   33.3   69025      3
+Viadoke       damage            1286970  Rune of Unleashed Fire   200900     9.6    25    0.0    8036
+Viadoke       damage             115181  Breath of Fire           181057     8.7    12   58.3   15088      9
+Viadoke       damage                  0  Melee                    170413     8.2    23   47.8    7409
+Viadoke       damage             107270  Spinning Crane Kick      129026     6.2   102   46.1    1265
+Viadoke       damage            1287663  Rune of Lingering         40232     1.9   107    0.0     376
+Viadoke       absorb            1241059  Celestial Infusion       353877    52.3    26    0.0   13611      2
+Kukokarne     damage             285452  Lava Burst              1012646    36.9    12  100.0   84387
+Kukokarne     damage             378597  Acid Rain                866621    31.6    60   21.7   14444
+Kukokarne     damage             188196  Lightning Bolt           421086    15.3     6   33.3   70181      6
+Kukokarne     damage             188389  Flame Shock              362212    13.2    79   29.1    4585
+Kukokarne     damage            1286970  Rune of Unleashed Fire    61592     2.2     8    0.0    7699
+Kukokarne     damage            1287663  Rune of Lingering         19176     0.7    51    0.0     376
+Kukokarne     damage                  0  Melee                      3437     0.1     8   12.5     430
+Kukokarne     heal                 1064  Chain Heal              1469366    21.8    47   38.3   31263      2
+Kukokarne     heal                61295  Riptide                 1063682    15.8   101   27.7   10532     15
+Kukokarne     heal    pet 3527    52042  Healing Stream Totem    1011606    15.0   138   37.0    7330
+Tuflashore    damage               1079  Rip                     1093895    18.2    59   30.5   18541      2
+Tuflashore    damage                  0  Melee                    870804    14.5    80   40.0   10885
+Tuflashore    damage             106785  Swipe                    715254    11.9    44   50.0   16256     34
+Tuflashore    damage             391710  Rampant Ferocity         662187    11.0    17   41.2   38952
+Tuflashore    damage             155722  Rake                     651623    10.8    37   40.5   17611
+Tuflashore    damage             285381  Primal Wrath             649765    10.8    20   60.0   32488     11
+Tuflashore    damage              22568  Ferocious Bite           491399     8.2     6   33.3   81900      6
+Tuflashore    damage             441591  Ravage                   249519     4.1     2   50.0  124760      2
+Tuflashore    damage               5221  Shred                    179579     3.0     5   40.0   35916      5
+Tuflashore    damage            1286970  Rune of Unleashed Fire   130519     2.2    21    0.0    6215
+Tretrarreise  damage             260798  Execute                 1141131    17.8    13   38.5   87779
+Tretrarreise  damage              12294  Mortal Strike            826350    12.9    13   15.4   63565     11
+Tretrarreise  damage              50622  Bladestorm               737009    11.5    18   27.8   40945
+Tretrarreise  damage             446005  Reap the Storm           666315    10.4    11    9.1   60574
+Tretrarreise  damage                  0  Melee                    631839     9.9    30   23.3   21061
+Tretrarreise  damage             445579  Slayer's Strike          459091     7.2     7   14.3   65584
+Tretrarreise  damage               7384  Overpower                343135     5.4     9   11.1   38126      7
+Tretrarreise  damage             262115  Deep Wounds              285558     4.5    71   21.1    4022
+Tretrarreise  damage                845  Cleave                   284533     4.5    11   27.3   25867     18
+Tretrarreise  damage            1269383  Heroic Strike            226216     3.5     3   66.7   75405      3
+Saedragliaxe  damage              86392  Main Gauche              569954    20.2    77   24.7    7402
+Saedragliaxe  damage                  0  Melee                    522772    18.5    85   24.7    6150
+Saedragliaxe  damage               2098  Dispatch                 515763    18.3    15   20.0   34384     15
+Saedragliaxe  damage             185763  Pistol Shot              515119    18.3    42   38.1   12265     14
+Saedragliaxe  damage             315341  Between the Eyes         192075     6.8     3   66.7   64025      3
+Saedragliaxe  damage             193315  Sinister Strike          166270     5.9    21   23.8    7918     21
+Saedragliaxe  damage            1286970  Rune of Unleashed Fire   138140     4.9    18    0.0    7674
+Saedragliaxe  damage             197834  Sinister Strike          127321     4.5    15   26.7    8488
+Saedragliaxe  damage               8680  Wound Poison              37443     1.3    71   16.9     527
+Saedragliaxe  damage            1287663  Rune of Lingering         36848     1.3    98    0.0     376
+
+Deaths
+t     player          spell  ability         killer
+1:54  Kukokarne     1255577  Spectral Slash  Echo of Nalorakk
+2:05  Saedragliaxe  1255577  Spectral Slash  Echo of Nalorakk
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key           value  text
+0:00  cooldown    13750.0  Saedragliaxe (dps) Adrenaline Rush
+0:00  cooldown   102543.0  Tuflashore (dps) Incarnation: Avatar of Ashamane
+0:00  cooldown   381989.0  Saedragliaxe (dps) Keep It Rolling
+0:00  cooldown   107574.0  Tretrarreise (dps) Avatar
+0:04  cooldown   446035.0  Tretrarreise (dps) Bladestorm
+0:05  cooldown     2983.0  Saedragliaxe (dps) Sprint
+0:05  cooldown    51690.0  Saedragliaxe (dps) Killing Spree
+0:06  cooldown  1277933.0  Saedragliaxe (dps) Preparation
+0:23  cooldown  1250580.0  Tretrarreise (dps) Seed of the Devouring Wild
+0:24  cooldown   106898.0  Tuflashore (dps) Stampeding Roar
+1:11  cooldown   107574.0  Tretrarreise (dps) Avatar
+1:14  cooldown     2983.0  Saedragliaxe (dps) Sprint
+1:16  cooldown   446035.0  Tretrarreise (dps) Bladestorm
+1:30  cooldown   102543.0  Tuflashore (dps) Incarnation: Avatar of Ashamane
+1:33  cooldown   115399.0  Viadoke (tank) Black Ox Brew
+1:44  cooldown   108271.0  Kukokarne (healer) Astral Shift
+1:55  cooldown  1250580.0  Tretrarreise (dps) Seed of the Devouring Wild
+1:58  cooldown  1241059.0  Viadoke (tank) Celestial Infusion
+2:01  cooldown     5277.0  Saedragliaxe (dps) Evasion
+2:03  cooldown   322109.0  Viadoke (tank) Touch of Death
+2:08  cooldown  1241059.0  Viadoke (tank) Celestial Infusion
+
+Encounter note counts
+key        n
+cooldown  21
+
+Targets
+ entry  name              max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+246404  Nalorakk            17690500     17507397    17507397        17507397     100.0       1.0       0
+247301  Echo of Nalorakk     2730016       685968      685968          685968     100.0       1.0       0
+246409  Zul'jarra            1365008            0      529802               0       0.0                 0
+247301  Echo of Nalorakk     2730016       353508      353508          353508     100.0       1.0       0
+247301  Echo of Nalorakk     2730016       281010      281010          281010     100.0       1.0       0
+247301  Echo of Nalorakk     2730016       232279      232279          232279     100.0       1.0       0
+247301  Echo of Nalorakk     2730016       220502      220502          220502     100.0       1.0       0
+247301  Echo of Nalorakk     2730016       178847      178847          178847     100.0       1.0       0
+247301  Echo of Nalorakk     2730016       153372      153372          153372     100.0       1.0       0
+247301  Echo of Nalorakk     2730016       126141      126141          126141     100.0       1.0       0
+247301  Echo of Nalorakk     2730016       125499      125499          125499     100.0       1.0       0
+247301  Echo of Nalorakk     2730016       106267      106267          106267     100.0       1.0       0
+247301  Echo of Nalorakk     2730016        93557       93557           93557     100.0       1.0       0
+
+Damage by target per phase (players' damage_done rows); phase source: none
+phase  stage  t           entry  name                 M    k/s
+    1  Fight  0:00-2:10  246404  Nalorakk          17.5  134.0
+    1  Fight  0:00-2:10  247301  Echo of Nalorakk   2.6   19.6
+
+Enemy units: first damage taken, death and lifetime (s into the pull; alive = still alive at the kill)
+ entry  name              unit    first_s  death_s   life_s
+247301  Echo of Nalorakk  1           9.3  alive     121.4
+247301  Echo of Nalorakk  2           9.5  alive     121.2
+247301  Echo of Nalorakk  3          34.1  alive     96.6
+247301  Echo of Nalorakk  4          35.1  alive     95.6
+247301  Echo of Nalorakk  5          57.7  alive     73.1
+247301  Echo of Nalorakk  6          75.4  alive     55.3
+247301  Echo of Nalorakk  7          75.9  alive     54.8
+247301  Echo of Nalorakk  8          76.1  alive     54.6
+247301  Echo of Nalorakk  9          99.4  alive     31.3
+247301  Echo of Nalorakk  10         99.4  alive     31.3
+247301  Echo of Nalorakk  11        122.7  alive     8.0
+247301  Echo of Nalorakk  median           11 alive  -
+246404  Nalorakk          1           0.0  alive     130.7
+246404  Nalorakk          median           1 alive   -
+
+check: health lost over the targets 20064347, damage_all 20594149, damage_players 20064347; player damage rows (amount only, absorbs and overkill excluded) 20064347
+
+Interrupts: per enemy spell, the cast bars begun (Combat.timeline.entry cast_bar added, one per cast), interrupted (interrupt_outcome interrupted), kicks fired (interrupt what=kick), doubled (2+ kicks at one cast_id), wasted (interrupt_outcome not-casting or not-interruptible)
+  spell  ability        begun  interrupted  fraction  kicks  kicks/interrupted  doubled  wasted  kickers
+1297797  Forceful Slam      7            0       0.0      0                           0       0
+
+Controller orders per spell (Group.controller.order: issued, refused by reason, expired, reassigned = issued with replaces, landed, missed)
+  spell  ability        issued  refused  expired  reassigned  landed  missed
+1297797  Forceful Slam       4  0              0           0       4       0
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1903e encounter 12 --json)
