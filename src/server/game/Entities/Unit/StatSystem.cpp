@@ -27,6 +27,8 @@
 #include "SharedDefines.h"
 #include "SpellAuras.h"
 #include "SpellAuraEffects.h"
+#include "SpellInfo.h"
+#include "SpellMgr.h"
 #include "World.h"
 #include <G3D/g3dmath.h>
 #include <algorithm>
@@ -569,6 +571,36 @@ void Player::UpdateVersatilityDamageDone()
         UpdateDamagePhysical(RANGED_ATTACK);
     else
         UpdateDamagePhysical(BASE_ATTACK);
+}
+
+float Player::GetLeechPct() const
+{
+    return std::max(0.0f, GetRatingBonusValue(CR_LIFESTEAL) + float(GetTotalAuraModifier(SPELL_AURA_MOD_LEECH)));
+}
+
+void Player::UpdateLeech()
+{
+    SetUpdateFieldValue(m_values.ModifyValue(&Unit::m_unitData).ModifyValue(&UF::UnitData::Lifesteal), GetLeechPct());
+}
+
+// Leech 143924 heals the player for the leech percent of the damage or healing it did; the Leech heal itself does not leech.
+void Player::HandleLeech(uint32 amount, SpellInfo const* source)
+{
+    static constexpr uint32 SPELL_LEECH = 143924;
+    if (!amount || !IsAlive() || (source && source->Id == SPELL_LEECH))
+        return;
+
+    float const pct = GetLeechPct();
+    if (pct <= 0.0f)
+        return;
+
+    uint32 const heal = uint32(CalculatePct(float(amount), pct));
+    SpellInfo const* leech = sSpellMgr->GetSpellInfo(SPELL_LEECH, DIFFICULTY_NONE);
+    if (!heal || !leech)
+        return;
+
+    HealInfo healInfo(this, this, heal, leech, leech->GetSchoolMask());
+    HealBySpell(healInfo);
 }
 
 void Player::UpdateHealingDonePercentMod()

@@ -5458,10 +5458,12 @@ void Player::UpdateRating(CombatRating cr)
         case CR_CORRUPTION_RESISTANCE:
             UpdateCorruption();
             break;
+        case CR_LIFESTEAL:
+            UpdateLeech();
+            break;
         case CR_SPEED:
         case CR_RESILIENCE_PLAYER_DAMAGE:
         case CR_RESILIENCE_CRIT_TAKEN:
-        case CR_LIFESTEAL:
             break;
         case CR_HASTE_MELEE:
         case CR_HASTE_RANGED:

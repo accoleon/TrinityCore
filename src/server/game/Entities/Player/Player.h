@@ -2325,6 +2325,10 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         void UpdateAllRatings();
         void UpdateMastery();
         void UpdateVersatilityDamageDone();
+        // Leech: the percent of damage and healing done that heals the player (rating plus SPELL_AURA_MOD_LEECH)
+        float GetLeechPct() const;
+        void UpdateLeech();
+        void HandleLeech(uint32 amount, SpellInfo const* source);
         void UpdateHealingDonePercentMod();
         bool CanUseMastery() const;
 

@@ -516,7 +516,7 @@ NonDefaultConstructible<pAuraEffectHandler> AuraEffectHandler[TOTAL_AURAS]=
     &AuraEffect::HandleUnused,                                    //440 SPELL_AURA_440
     &AuraEffect::HandleNULL,                                      //441 SPELL_AURA_441
     &AuraEffect::HandleUnused,                                    //442 SPELL_AURA_MOD_READINESS
-    &AuraEffect::HandleNULL,                                      //443 SPELL_AURA_MOD_LEECH
+    &AuraEffect::HandleModLeech,                                  //443 SPELL_AURA_MOD_LEECH
     &AuraEffect::HandleUnused,                                    //444 SPELL_AURA_444
     &AuraEffect::HandleUnused,                                    //445 SPELL_AURA_445
     &AuraEffect::HandleNULL,                                      //446 SPELL_AURA_BONUS_ACTION_BAR clientside
@@ -4217,6 +4217,15 @@ void AuraEffect::HandleModVersatilityByPct(AuraApplication const* aurApp, uint8 
         target->UpdateHealingDonePercentMod();
         target->UpdateVersatilityDamageDone();
     }
+}
+
+void AuraEffect::HandleModLeech(AuraApplication const* aurApp, uint8 mode, bool /*apply*/) const
+{
+    if (!(mode & (AURA_EFFECT_HANDLE_CHANGE_AMOUNT_MASK | AURA_EFFECT_HANDLE_STAT)))
+        return;
+
+    if (Player* target = aurApp->GetTarget()->ToPlayer())
+        target->UpdateLeech();
 }
 
 void AuraEffect::HandleAuraModMaxPower(AuraApplication const* aurApp, uint8 mode, bool apply) const

@@ -1020,6 +1020,9 @@ bool Unit::HasBreakableByDamageCrowdControlAura(Unit const* excludeCasterChannel
 
             killer->UpdateCriteria(CriteriaType::DamageDealt, health > damageDone ? damageDone : health, 0, 0, victim);
             killer->UpdateCriteria(CriteriaType::HighestDamageDone, damageDone);
+
+            if (damagetype != NODAMAGE && damagetype != SELF_DAMAGE)
+                killer->HandleLeech(std::min<uint32>(damageTaken, health), spellProto);
         }
     }
 
@@ -7098,6 +7101,8 @@ int32 Unit::HealBySpell(HealInfo& healInfo, bool critical /*= false*/, bool peri
     // calculate heal absorb and reduce healing
     Unit::CalcHealAbsorb(healInfo);
     Unit::DealHeal(healInfo, critical);
+    if (Player* healer = Object::ToPlayer(healInfo.GetHealer()))
+        healer->HandleLeech(healInfo.GetEffectiveHeal(), healInfo.GetSpellInfo());
     // The bot's heal with its effective, overheal and absorbed parts (`Combat.heal.done`).
     BotAI::NoteHealDone(healInfo, critical, periodic);
     // The direct healing a player healer delivered, per healer and target (the survival projection's
