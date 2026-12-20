@@ -16,6 +16,8 @@
  */
 
 #include "BotDungeonMgrInternal.h"
+#include "SpellInfo.h"
+#include "SpellMgr.h"
 
 namespace
 {
@@ -39,6 +41,10 @@ namespace
 
     // A tagger gives a tag creature up when it has walked to it this long without drawing it.
     constexpr uint32 BOT_DUNGEON_CHAIN_TAG_MS = 15000;
+    // A tagger with a ranged tag (`ChainRangedTag`) stands this far inside the spell's range of the tag creature to cast it.
+    constexpr float BOT_DUNGEON_CHAIN_TAG_RANGE_MARGIN_YD = 4.0f;
+    // A ranged tagger the creatures it drew already attack tags the next pack while its health is at least this.
+    constexpr float BOT_DUNGEON_CHAIN_TAG_ATTACKED_HP_PCT = 50.0f;
 
     template <typename RunT>
     Position ChainWaitOf(RunT const& run)
@@ -153,6 +159,16 @@ void BotDungeonMgr::ChainPartyWait(Player* bot, Run& run)
         .Real("seconds", run.Chain.ChainStartMs ? getMSTimeDiff(run.Chain.ChainStartMs, getMSTime()) / 1000.0 : 0.0).Emit();
 }
 
+SpellInfo const* BotDungeonMgr::ChainRangedTag(Player* bot)
+{
+    // Pistol Shot, Heroic Throw, Moonfire (Lunar Inspiration, castable in Cat Form): a tagger's ranged pull.
+    for (uint32 const spell : { 185763u, 57755u, 155625u })
+        if (bot->HasSpell(spell))
+            if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE); info && info->GetMaxRange(false, bot) > 10.0f)
+                return info;
+    return nullptr;
+}
+
 bool BotDungeonMgr::ChainTagStep(Player* bot, Run& run)
 {
     Group* const group = bot->GetGroup();
@@ -184,8 +200,10 @@ bool BotDungeonMgr::ChainTagStep(Player* bot, Run& run)
         return false;
     }
     // A tagger the creatures it drew already attack walks into no further pack: the rest go back to the puller's legs, and
-    // it brings what it drew to the stand.
-    if (run.Chain.TagTarget != target->GetGUID() && !run.Chain.TagTarget.IsEmpty() && !bot->getAttackers().empty())
+    // it brings what it drew to the stand. A ranged tagger tags the next pack from range while its health holds.
+    SpellInfo const* const rangedTag = ChainRangedTag(bot);
+    if (run.Chain.TagTarget != target->GetGUID() && !run.Chain.TagTarget.IsEmpty() && !bot->getAttackers().empty()
+        && (!rangedTag || bot->GetHealthPct() < BOT_DUNGEON_CHAIN_TAG_ATTACKED_HP_PCT))
     {
         for (ObjectGuid const& guid : run.Chain.Tags)
             if (Creature* const creature = ObjectAccessor::GetCreature(*bot, guid); creature && creature->IsAlive() && !FightsParty(creature, group))
@@ -222,10 +240,47 @@ bool BotDungeonMgr::ChainTagStep(Player* bot, Run& run)
             .Real("distance", bot->GetExactDist(target)).Emit();
         return true;
     }
-    // The tag is the tagger's walk into the creature's aggro radius (a body pull): the pack follows it back to the stand.
     MotionMaster* const motion = bot->GetMotionMaster();
     if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
         BotTravelMgr::Dismount(bot);
+    // A ranged tag (the reference Outlaw's Pistol Shot): the tagger walks within the spell's range of the creature, casts it
+    // there and the pack follows it to the stand.
+    if (rangedTag)
+    {
+        float const range = std::max(5.0f, rangedTag->GetMaxRange(false, bot) - BOT_DUNGEON_CHAIN_TAG_RANGE_MARGIN_YD);
+        float const yd = bot->GetExactDist(target);
+        if (yd <= range && bot->IsWithinLOSInMap(target))
+        {
+            if (bot->isMoving() && BotAI::MayMoveBot(bot, MoveOwner::Run, "chain_tag"))
+            {
+                motion->MoveIdle();
+                bot->StopMoving();
+            }
+            if (!bot->IsNonMeleeSpellCast(false) && !bot->GetSpellHistory()->HasGlobalCooldown(rangedTag)
+                && bot->GetSpellHistory()->IsReady(rangedTag))
+            {
+                bot->SetFacingToObject(target);
+                SpellCastResult const result = bot->CastSpell(target, rangedTag->Id);
+                RunRow("pull", "chain", bot, run.Group, run.InstanceId).Str("result", result == SPELL_CAST_OK ? "tag_cast" : "tag_cast_failed")
+                    .UInt("chain", run.Chain.ChainId).UInt("spell", rangedTag->Id).UInt("cast_result", uint32(result))
+                    .UInt("entry", target->GetEntry()).UInt("spawn_id", uint32(target->GetSpawnId())).Real("distance", yd)
+                    .Real("hp_pct", bot->GetHealthPct()).Real("seconds", getMSTimeDiff(run.Chain.ChainStartMs, now) / 1000.0).Emit();
+            }
+            return true;
+        }
+        float const angle = target->GetAbsoluteAngle(bot);
+        float const x = target->GetPositionX() + std::cos(angle) * (range - 1.0f);
+        float const y = target->GetPositionY() + std::sin(angle) * (range - 1.0f);
+        float z = target->GetPositionZ();
+        bot->UpdateAllowedPositionZ(x, y, z);
+        bool const pointing = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE && bot->isMoving();
+        if ((!pointing || run.Chain.TagSinceMs == now) && BotAI::MayMoveBot(bot, MoveOwner::Run, "chain_tag"))
+            motion->MovePoint(0, yd <= range ? target->GetPositionX() : x, yd <= range ? target->GetPositionY() : y,
+                yd <= range ? target->GetPositionZ() : z, true);
+        return true;
+    }
+    // Without one the tag is the tagger's walk into the creature's aggro radius (a body pull): the pack follows it back to
+    // the stand.
     bool const pointing = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE && bot->isMoving();
     if ((!pointing || run.Chain.TagSinceMs == now) && BotAI::MayMoveBot(bot, MoveOwner::Run, "chain_tag"))
         motion->MovePoint(0, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), true);

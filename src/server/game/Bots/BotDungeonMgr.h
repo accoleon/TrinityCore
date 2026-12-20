@@ -42,6 +42,7 @@ class Creature;
 class Group;
 class Player;
 class Unit;
+class SpellInfo;
 struct BotGuideRoute;
 struct BotGuideStep;
 struct DungeonEncounterEntry;
@@ -908,6 +909,22 @@ private:
             uint32 TagSinceMs = 0;
             /// Tag creatures the tagger hands back to the puller (it is attacked before it reached them): the puller's legs.
             std::vector<ObjectGuid> TagsHandback;   // bot-state: owner Run
+            /// The stand's start (`BotPullApproachOrders::Collapse`, `getMSTime`; 0: not reached since the chain began): the lust
+            /// lane's keystone lust qualifies there when the chain holds a `lust` route pull.
+            uint32 StandAtMs = 0;
+            /// The stand opener (`BotPullApproachOrders::PlanStandOpener`): each member's casts planned from the stand's start,
+            /// carried out by `BotRotationMgr::RunStandOpener`.
+            struct OpenerStep
+            {
+                ObjectGuid Bot;
+                uint32 Spell = 0;
+                uint32 NeedAura = 0;        // cast only while the member carries this aura (0: none)
+                uint8 Target = 0;           // 0 self, 1 the member's victim, 2 the ground at the tank
+                uint32 FireAtMs = 0;        // getMSTime
+                uint32 DeadlineMs = 0;
+                uint8 State = 0;            // 0 planned, 1 cast, 2 missed
+            };
+            std::vector<OpenerStep> Opener;   // bot-state: owner Run
         };
         ChainState Chain;
 
@@ -2163,6 +2180,8 @@ private:
     /// The tagger's step: walks to the next tag creature not fighting the party yet; false when none is left (it walks to
     /// the stand like the other members).
     bool ChainTagStep(Player* bot, Run& run);
+    /// The ranged spell \a bot tags a chain's tag creature with (null: none; the tag is a body pull).
+    static SpellInfo const* ChainRangedTag(Player* bot);
     /// Whether a member standing at \a x, \a y, \a z is outside every creature's aggro radius that does not fight the
     /// party (the chain's un-engaged creatures included).
     bool ChainPointClear(Player* bot, Run const& run, float x, float y, float z) const;

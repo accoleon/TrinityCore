@@ -556,6 +556,29 @@ bool BotRecoveryOrders::Execute(BotInstanceController& controller, Player* bot, 
 
     BotAI* const ai = dynamic_cast<BotAI*>(bot->GetAI());
     BotOrder::RecoveryFields& f = order->Recovery;
+
+    // A wipe's run-back waits where the member stood up while the members still alive fight: run back one by one, each
+    // walks into the wiped pack and dies again. Once no living member fights, the pack goes home and the run-back starts.
+    if (f.Step == RecoveryStep::RunBack && run.Recovery.Wipe && !run.Recovery.CombatEndMs)
+    {
+        if (!f.WipeHeldMs)
+        {
+            f.WipeHeldMs = now ? now : 1;
+            RecoveryRow("wipe_hold", bot, run).UInt("order_id", order->Id).Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY())
+                .Real("regroup_yd", bot->GetExactDist(f.X, f.Y, f.Z)).Emit();
+        }
+        if (bot->isMoving() && BotAI::MayMoveBot(bot, MoveOwner::Run, "dungeon_wipe_hold"))
+        {
+            bot->GetMotionMaster()->MoveIdle();
+            bot->StopMoving();
+        }
+        return finish(true);
+    }
+    if (f.WipeHeldMs && f.Step == RecoveryStep::RunBack)
+    {
+        RecoveryRow("wipe_hold_end", bot, run).UInt("order_id", order->Id).Real("seconds", getMSTimeDiff(f.WipeHeldMs, now) / 1000.0).Emit();
+        f.WipeHeldMs = 0;
+    }
     std::vector<BotRecoveryRules::Point> const& route = run.Recovery.Route;
 
     // The walk's target: the regroup point, or on a run-back the route point RUN_BACK_LOOKAHEAD points past the

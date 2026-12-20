@@ -392,6 +392,7 @@ namespace BotOrder
         uint32 WalkTarget = 0xFFFFFFFF; // and the route point it walked to
         float BestYd = 0.0f;            // the run-back's nearest approach to its waypoint and when it improved: a stall
         uint32 BestMs = 0;              // skips the waypoint
+        uint32 WipeHeldMs = 0;          // a wipe's run-back held while living members fight (getMSTime(); 0: not held)
         std::string Detail;
     };
 

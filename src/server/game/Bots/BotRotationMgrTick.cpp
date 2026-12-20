@@ -405,6 +405,8 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             RunDefensiveOrders(bot);
             // Every tick, casting or not: the lust order is acknowledged, and cast once the pull plan's moment has come.
             RunLustOrders(bot);
+            // Every tick, casting or not: the stand opener's due casts.
+            RunStandOpener(bot);
             // Every tick, casting or not: the tactic orders are acknowledged and a due link stops the bot's cast.
             bool cast = false;
             RunTacticOrders(bot, nullptr, false, cast, true);

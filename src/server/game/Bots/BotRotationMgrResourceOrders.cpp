@@ -686,7 +686,20 @@ void BotRotationMgr::PlanLustOrders(BotInstanceController& controller, Map* map)
             BotLustPlan::KeystonePull& pull = it->second;
             if (fresh)
                 pull.PullMs = snapshot.NowMs;
-            if (pull.Victim.IsEmpty())
+            // A chained gather with a guide stand that holds a `lust` route pull lusts at the stand's start (the reference
+            // lusts 3.3 s after its first stand): the route pull's creatures joining the fight during the gather do not
+            // qualify it before the stand, and at the stand every creature fighting the party may be the order's victim.
+            BotInstanceController::Run const* const run = controller.FindRun(groupGuid);
+            bool const standGather = run && run->MapId == map->GetId() && run->Chain.StandKind != BotDungeonMgr::ChainStandKind::None
+                && (run->Chain.ChainGathering || run->Chain.ChainFighting);
+            uint32 standPull = 0;
+            if (standGather)
+                for (std::vector<ObjectGuid> const* guids : { &run->Chain.ChainOrder, &run->Pack })
+                    for (ObjectGuid const& guid : *guids)
+                        if (Creature const* const creature = ObjectAccessor::GetCreature(*members.front(), guid); creature && !standPull)
+                            standPull = BotInstanceController::KeystoneLustPull(map->GetId(), creature->GetSpawnId());
+            bool const atStand = standPull && run->Chain.StandAtMs;
+            if (pull.Victim.IsEmpty() && (!standPull || atStand))
             {
                 Creature const* victim = nullptr;
                 uint32 victimPull = 0;
@@ -697,8 +710,9 @@ void BotRotationMgr::PlanLustOrders(BotInstanceController& controller, Map* map)
                         Creature const* const creature = other ? other->ToCreature() : nullptr;
                         if (!creature || !creature->IsAlive() || creature->IsDungeonBoss() || creature->isWorldBoss())
                             continue;
-                        uint32 const routePull = BotInstanceController::KeystoneLustPull(map->GetId(), creature->GetSpawnId());
-                        if (!routePull)
+                        uint32 const routePull = atStand ? standPull : BotInstanceController::KeystoneLustPull(map->GetId(), creature->GetSpawnId());
+                        if (!routePull || (atStand && run->Chain.StandPos.GetExactDist2d(creature) > BOT_LUST_REACH_YD / 2.0f
+                            && run->Chain.StandKind == BotDungeonMgr::ChainStandKind::Party))
                             continue;
                         if (!victim || creature->GetMaxHealth() > victim->GetMaxHealth())
                         {
@@ -736,7 +750,8 @@ void BotRotationMgr::PlanLustOrders(BotInstanceController& controller, Map* map)
                         pull.BotName = caster->GetName();
                         pull.Spell = casterSpell;
                         BotEvent("Combat", "controller", "keystone_lust").Bot(caster).By("framework").UInt("party", groupGuid.GetCounter()).UInt("spell", casterSpell).UInt("victim_entry", pull.VictimEntry)
-                            .UInt("victim_spawn", victim->GetSpawnId()).UInt("route_pull", victimPull).UInt("victim_max_hp", victim->GetMaxHealth()).UInt("from_pull_ms", pull.QualifiedMs).Emit();
+                            .UInt("victim_spawn", victim->GetSpawnId()).UInt("route_pull", victimPull).UInt("victim_max_hp", victim->GetMaxHealth()).UInt("from_pull_ms", pull.QualifiedMs)
+                            .Str("at", atStand ? "stand" : "route_pull").Int("from_stand_ms", atStand ? BotOrder::Diff(snapshot.NowMs, run->Chain.StandAtMs) : 0).Emit();
                     }
                 }
             }
@@ -871,6 +886,72 @@ void BotRotationMgr::RunLustOrders(Player* bot)
     else if (SkipLogOnce(bot, 0xF0000060u | (due->Spell & 0xFFFF)))
         BotEvent("Combat", "rotation", "lust_order").Bot(bot).Str("what", "refused").UInt("spell", due->Spell)
             .UInt("order_id", due->Id).UInt("result", uint32(result)).Emit();
+}
+
+void BotRotationMgr::RunStandOpener(Player* bot)
+{
+    if (!bot->IsAlive() || !bot->GetMap() || !bot->GetMap()->IsDungeon())
+        return;
+    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+    if (!entry || entry->MapId != bot->GetMapId() || entry->Chain.Opener.empty())
+        return;
+    uint32 const now = getMSTime();
+    for (auto& step : entry->Chain.Opener)
+    {
+        if (step.Bot != bot->GetGUID() || step.State != 0 || BotOrder::After(step.FireAtMs, now))
+            continue;
+        SpellInfo const* const info = sSpellMgr->GetSpellInfo(step.Spell, DIFFICULTY_NONE);
+        char const* missed = nullptr;
+        if (!info || !bot->HasSpell(step.Spell))
+            missed = "not_known";
+        else if (!BotOrder::After(step.DeadlineMs, now))
+            missed = !bot->GetSpellHistory()->IsReady(info) ? "cooldown" : step.NeedAura && !bot->HasAura(step.NeedAura) ? "no_aura" : "late";
+        if (missed)
+        {
+            step.State = 2;
+            BotEvent("Combat", "rotation", "stand_opener").Bot(bot).Str("what", "missed").Str("why", missed).UInt("spell", step.Spell)
+                .Int("from_stand_ms", BotOrder::Diff(now, entry->Chain.StandAtMs)).Emit();
+            continue;
+        }
+        if (!bot->GetSpellHistory()->IsReady(info) || (step.NeedAura && !bot->HasAura(step.NeedAura)) || !CanAct(bot)
+            || bot->IsNonMeleeSpellCast(false) || bot->GetSpellHistory()->HasGlobalCooldown(info))
+            continue;
+        Unit* victim = nullptr;
+        Player* tank = nullptr;
+        if (step.Target == 1)
+        {
+            victim = bot->GetVictim();
+            if (!victim || !victim->IsAlive() || !bot->IsValidAttackTarget(victim))
+                continue;
+        }
+        else if (step.Target == 2)
+        {
+            tank = ObjectAccessor::GetPlayer(*bot, entry->Tank);
+            if (!tank || !tank->IsAlive() || !bot->IsWithinDistInMap(tank, info->GetMaxRange(false, bot)))
+                continue;
+        }
+        SpellCastResult result;
+        {
+            BotCastSiteScope const castSite(BotCastSite::Rotation);
+            if (step.Target == 1)
+                result = bot->CastSpell(victim, step.Spell);
+            else if (step.Target == 2)
+                result = bot->CastSpell(tank->GetPosition(), step.Spell);
+            else
+                result = bot->CastSpell(bot, step.Spell);
+        }
+        if (result == SPELL_CAST_OK)
+        {
+            step.State = 1;
+            BotEvent("Combat", "rotation", "stand_opener").Bot(bot).Str("what", "cast").UInt("spell", step.Spell)
+                .Int("from_stand_ms", BotOrder::Diff(now, entry->Chain.StandAtMs)).Int("late_ms", BotOrder::Diff(now, step.FireAtMs))
+                .Real("hp_pct", bot->GetHealthPct()).Emit();
+            return;
+        }
+        if (SkipLogOnce(bot, 0xF0000070u | (step.Spell & 0xFFFF)))
+            BotEvent("Combat", "rotation", "stand_opener").Bot(bot).Str("what", "refused").UInt("spell", step.Spell)
+                .UInt("result", uint32(result)).Emit();
+    }
 }
 
 bool BotRotationMgr::LustOrderHolds(Player* bot) const

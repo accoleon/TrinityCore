@@ -1068,6 +1068,9 @@ public:
     /// The executor, every engaged tick: \a bot acknowledges its lust order (or refuses it with the reason) and casts it
     /// once the pull plan's moment has come.
     void RunLustOrders(Player* bot);
+    /// The executor, every tick: \a bot casts its steps of its party's stand opener (`Run::Chain.Opener`) whose moment has
+    /// come, each once, by its deadline.
+    void RunStandOpener(Player* bot);
     /// Whether the rotation's own lust rows wait for \a bot's party's lust order (`lust_caster` reads false): the party's
     /// pull plan holds a lust entry not yet spent whose window is open, or a lust order of the party is open.
     bool LustOrderHolds(Player* bot) const;

@@ -59,6 +59,9 @@ private:
     static void MakePlan(Player* tank, BotDungeonMgr::Run& run, uint32 now);
     static void Advance(BotOrder::Board& board, Player* tank, BotDungeonMgr::Run& run, uint32 now);
     static void Collapse(BotOrder::Board& board, Player* tank, BotDungeonMgr::Run& run, uint32 now);
+    /// The stand opener, planned at the stand's start: each living member's casts of `STAND_OPENER` its spec knows, at the
+    /// row's offset from the stand (the reference party's casts at its first stand), into `Run::Chain.Opener`.
+    static void PlanStandOpener(Player* tank, BotDungeonMgr::Run& run, uint32 standMs);
     static void EndPlan(BotOrder::Board& board, Player* tank, BotDungeonMgr::Run& run, uint32 now, char const* why,
         BotOrder::OrderState state, BotOrder::Reason reason, char const* chainReason);
 };

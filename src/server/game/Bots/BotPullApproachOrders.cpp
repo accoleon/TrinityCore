@@ -30,6 +30,8 @@
 #include "ObjectAccessor.h"
 #include "PathGenerator.h"
 #include "Player.h"
+#include "SpellHistory.h"
+#include "SpellMgr.h"
 #include "Timer.h"
 #include "World.h"
 #include <algorithm>
@@ -647,6 +649,73 @@ void BotPullApproachOrders::EndPlan(BotOrder::Board& board, Player* tank, Run& r
         sBotDungeonMgr->ChainEnd(tank, run, now, chainReason);
 }
 
+namespace
+{
+    enum : uint8 { OPENER_SELF = 0, OPENER_VICTIM = 1, OPENER_TANK_GROUND = 2 };
+    /// The stand opener: per spec, the casts of the reference party (Warcraft Logs Rq8vjW6TXLaMwYPA#1, Den of Nalorakk +24)
+    /// at its first stand, at their offset from the stand (fight 31.0 s); the keystone lust (34.3 s) is the lust lane's.
+    struct StandOpenerRow
+    {
+        uint32 Spec;
+        uint32 Spell;
+        uint32 NeedAura;
+        uint8 Target;
+        uint32 AtMs;
+    };
+    constexpr StandOpenerRow STAND_OPENER[] =
+    {
+        { 268, 132578, 0, OPENER_SELF, 0 },             // Invoke Niuzao, the Black Ox (30.1 s)
+        { 268, 119582, 0, OPENER_SELF, 0 },             // Purifying Brew (30.2 s)
+        { 268, 1241059, 0, OPENER_SELF, 1000 },         // Celestial Infusion (32.1 s)
+        { 264, 378081, 0, OPENER_SELF, 100 },           // Nature's Swiftness (31.1 s): grants Stormstream Totem
+        { 264, 108271, 0, OPENER_SELF, 700 },           // Astral Shift (31.7 s)
+        { 264, 5394, 1267089, OPENER_SELF, 1200 },      // Stormstream Totem, the Healing Stream Totem override (32.2 s)
+        { 264, 444995, 0, OPENER_TANK_GROUND, 7500 },   // Surging Totem at the tank (38.5 s)
+        { 260, 1966, 0, OPENER_SELF, 0 },               // Feint (27.6 s, on the walk in)
+        { 260, 13750, 0, OPENER_SELF, 1900 },           // Adrenaline Rush (32.9 s)
+        { 71, 167105, 0, OPENER_VICTIM, 4600 },         // Colossus Smash (35.7 s)
+        { 71, 107574, 0, OPENER_SELF, 4700 },           // Avatar (35.7 s)
+        { 71, 227847, 0, OPENER_VICTIM, 5500 },         // Bladestorm (36.5 s)
+        { 103, 5217, 0, OPENER_SELF, 5000 },            // Tiger's Fury (36.0 s)
+        { 103, 102543, 0, OPENER_SELF, 5000 },          // Incarnation: Avatar of Ashamane (36.0 s)
+        { 103, 22812, 0, OPENER_SELF, 6600 },           // Barkskin (37.6 s)
+    };
+    /// A planned opener cast not made within this of its moment is missed.
+    constexpr uint32 STAND_OPENER_WINDOW_MS = 8000;
+}
+
+void BotPullApproachOrders::PlanStandOpener(Player* tank, Run& run, uint32 standMs)
+{
+    run.Chain.Opener.clear();
+    Group* const group = tank->GetGroup();
+    if (!group)
+        return;
+    std::string plan;
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const member = reference.GetSource();
+        if (!member || !member->IsAlive() || member->GetMap() != tank->GetMap())
+            continue;
+        uint32 const spec = uint32(member->GetPrimarySpecialization());
+        for (StandOpenerRow const& row : STAND_OPENER)
+        {
+            if (row.Spec != spec || !member->HasSpell(row.Spell))
+                continue;
+            std::decay_t<decltype(run.Chain.Opener)>::value_type step;
+            step.Bot = member->GetGUID();
+            step.Spell = row.Spell;
+            step.NeedAura = row.NeedAura;
+            step.Target = row.Target;
+            step.FireAtMs = standMs + row.AtMs;
+            step.DeadlineMs = step.FireAtMs + STAND_OPENER_WINDOW_MS;
+            run.Chain.Opener.push_back(step);
+            plan += Trinity::StringFormat("{}{}:{}@{}", plan.empty() ? "" : " ", member->GetName(), row.Spell, row.AtMs);
+        }
+    }
+    RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "stand_opener").UInt("chain", run.Chain.ChainId)
+        .UInt("steps", run.Chain.Opener.size()).Str("plan", plan).Emit();
+}
+
 /// The gather's last step: the puller stands at its stand (`Advance`; a carry gather: in front of its boss) and the
 /// creatures fighting the party close on it; the gather ends once `COLLAPSE_SHARE` of them stand within `COLLAPSE_YD` of the puller, or at
 /// `COLLAPSE_MS`.
@@ -675,6 +744,12 @@ void BotPullApproachOrders::Collapse(BotOrder::Board& board, Player* tank, Run& 
     if (fresh)
     {
         run.Pull.WalkCollapseMs = now ? now : 1;
+        if (run.Chain.StandKind != BotDungeonMgr::ChainStandKind::None)
+        {
+            uint32 const standMs = getMSTime();
+            run.Chain.StandAtMs = standMs ? standMs : 1;
+            PlanStandOpener(tank, run, run.Chain.StandAtMs);
+        }
         Position const wait = GatherWait(run);
         RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "stand").UInt("chain", run.Chain.ChainId)
             .Str("kind", run.Chain.StandKind == BotDungeonMgr::ChainStandKind::Party ? "party"
@@ -774,8 +849,8 @@ void BotPullApproachOrders::MakePlan(Player* tank, Run& run, uint32 now)
     Player* tagger = nullptr;
     if (stand.Kind == BotDungeonMgr::ChainStandKind::Party && !stand.Tags.empty())
     {
-        // A `Party` stand's tag creatures are a member's to draw: the damage dealer nearest the first of them; the puller's
-        // legs leave them out.
+        // A `Party` stand's tag creatures are a member's to draw: the damage dealer with a ranged tag nearest the first of
+        // them, else the damage dealer nearest it; the puller's legs leave them out.
         for (uint64 const spawn : stand.Tags)
             for (std::size_t i = 0; i < stops.size(); ++i)
                 if (stops[i]->GetSpawnId() == spawn && !BotDungeonMgr::FightsParty(stops[i], group))
@@ -786,7 +861,7 @@ void BotPullApproachOrders::MakePlan(Player* tank, Run& run, uint32 now)
             for (GroupReference const& reference : group->GetMembers())
                 if (Player* const member = reference.GetSource(); member && member != tank && member->IsAlive() && member->GetMap() == tank->GetMap()
                     && !sBotLfgMgr->IsPartyTank(member) && !sBotRotationMgr->IsPartyHealer(member) && sBotMgr->IsDrivenBot(member->GetGUID()))
-                    if (float const yd = member->GetExactDist2d(first); yd < best)
+                    if (float const yd = member->GetExactDist2d(first) + (BotDungeonMgr::ChainRangedTag(member) ? 0.0f : 1000.0f); yd < best)
                     {
                         best = yd;
                         tagger = member;
@@ -870,6 +945,8 @@ void BotPullApproachOrders::MakePlan(Player* tank, Run& run, uint32 now)
         run.Chain.Tagger = tagger ? tagger->GetGUID() : ObjectGuid::Empty;
         run.Chain.TagTarget = ObjectGuid::Empty;
         run.Chain.TagSinceMs = 0;
+        run.Chain.StandAtMs = 0;
+        run.Chain.Opener.clear();
         if (stand.Kind != BotDungeonMgr::ChainStandKind::None)
             RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "stand_plan").UInt("chain", chain)
                 .Str("kind", stand.Kind == BotDungeonMgr::ChainStandKind::Party ? "party" : "tank")
