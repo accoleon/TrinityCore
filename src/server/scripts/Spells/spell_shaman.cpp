@@ -1950,21 +1950,26 @@ class spell_sha_healing_rain : public AuraScript
         }
     }
 
-    // The pulse period follows the shaman's haste, as retail's rain pulses faster with haste. 73920 carries no
-    // SPELL_ATTR5_SPELL_HASTE_AFFECTS_PERIODIC, and a Surging Totem's rain is the totem's aura (a totem has no haste of
-    // its own), so the owning shaman's casting speed is applied here.
+    // The pulse period follows the shaman's haste (73920 carries SPELL_ATTR5_SPELL_HASTE_AFFECTS_PERIODIC, which the core
+    // applies with the caster's casting speed). A Surging Totem's rain is the totem's own aura and a totem has no haste,
+    // so its period takes the owning shaman's casting speed instead of the totem's.
     void CalcPeriod(AuraEffect const* /*aurEff*/, bool& isPeriodic, int32& period) const
     {
-        if (!isPeriodic || period <= 0 || GetSpellInfo()->HasAttribute(SPELL_ATTR5_SPELL_HASTE_AFFECTS_PERIODIC))
+        Unit* totem = GetCaster();
+        if (!isPeriodic || period <= 0 || !totem || !totem->IsTotem())
             return;
-        Unit* caster = GetCaster();
-        Unit* shaman = caster && caster->IsTotem() ? caster->GetOwner() : caster;
-        if (!shaman)
+        Unit* shaman = totem->GetOwner();
+        float const totemSpeed = *totem->m_unitData->ModCastingSpeed;
+        if (!shaman || totemSpeed <= 0.0f)
             return;
         int32 const base = period;
-        period = std::max(1, int32(period * *shaman->m_unitData->ModCastingSpeed));
-        TC_LOG_DEBUG("spells.shaman", "Healing Rain 73920: {} of {} pulses every {} ms (base {} ms)", caster->IsTotem() ? "Surging Totem rain" : "rain",
-            shaman->GetName(), period, base);
+        float const speed = *shaman->m_unitData->ModCastingSpeed;
+        if (GetSpellInfo()->HasAttribute(SPELL_ATTR5_SPELL_HASTE_AFFECTS_PERIODIC))
+            period = std::max(1, int32(period * speed / totemSpeed));
+        else
+            period = std::max(1, int32(period * speed));
+        TC_LOG_DEBUG("spells.shaman", "Healing Rain 73920: Surging Totem rain of {} pulses every {} ms (base {} ms, casting speed {:.3f})",
+            shaman->GetName(), int32(period * (GetSpellInfo()->HasAttribute(SPELL_ATTR5_SPELL_HASTE_AFFECTS_PERIODIC) ? totemSpeed : 1.0f)), base, speed);
     }
 
     void Register() override

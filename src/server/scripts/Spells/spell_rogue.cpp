@@ -24,6 +24,7 @@
 #include "ScriptMgr.h"
 #include "CellImpl.h"
 #include "Containers.h"
+#include "GameTime.h"
 #include "GridNotifiersImpl.h"
 #include "Log.h"
 #include "ObjectAccessor.h"
@@ -1702,8 +1703,8 @@ class spell_rog_finisher_combo_point_damage : public SpellScript
         if (GetSpellInfo()->Id != BetweenTheEyes || GetHitUnit() != caster)
             return;
         if (Aura const* bonus = caster->GetAura(BetweenTheEyes, caster->GetGUID()))
-            TC_LOG_DEBUG("spells.rogue", "Between the Eyes 315341: {} spent {} combo points, bonus {} stacks, {} ms left (max {} ms)",
-                caster->GetName(), SpentComboPoints(), bonus->GetStackAmount(), bonus->GetDuration(), bonus->GetMaxDuration());
+            TC_LOG_DEBUG("spells.rogue", "Between the Eyes 315341: {} spent {} combo points, bonus {} stacks, {} ms left (max {} ms) [{} ms]",
+                caster->GetName(), SpentComboPoints(), bonus->GetStackAmount(), bonus->GetDuration(), bonus->GetMaxDuration(), GameTime::GetGameTimeMS());
         AuraEffect const* twoStacks = caster->GetAuraEffect(GravediggerDoubleStack, EFFECT_0);
         if (!twoStacks || !roll_chance(twoStacks->GetAmount()))
             return;

@@ -503,7 +503,10 @@ m_lastProcAttemptTime(GameTime::Now() - Seconds(10)), m_lastProcSuccessTime(Game
     m_maxDuration = CalcMaxDuration(createInfo.Caster);
     m_duration = m_maxDuration;
     if (GetSpellInfo()->HasAttribute(SPELL_ATTR15_AURA_HAS_SEPARATE_STACK_DURATIONS))
-        m_stackDropTimes.insert({ .DropTime = GameTime::Now() + Milliseconds(m_maxDuration), .StackAmount = m_stackAmount });
+    {
+        m_lastAddedStackDrop = GameTime::Now() + Milliseconds(m_maxDuration);
+        m_stackDropTimes.insert({ .DropTime = m_lastAddedStackDrop, .StackAmount = m_stackAmount });
+    }
 
     m_procCharges = CalcMaxCharges(createInfo.Caster);
     m_isUsingCharges = m_procCharges != 0;
@@ -1071,10 +1074,14 @@ void Aura::SetLastStackDuration(int32 duration)
     if (m_stackDropTimes.empty())
         return;
 
-    auto latestStacksItr = m_stackDropTimes.begin() + (std::ssize(m_stackDropTimes) - 1);
+    // The stacks added last, which need not drop last: a refresh with a shorter duration leaves older stacks dropping later.
+    auto latestStacksItr = m_stackDropTimes.find({ .DropTime = m_lastAddedStackDrop, .StackAmount = 0 });
+    if (latestStacksItr == m_stackDropTimes.end())
+        latestStacksItr = m_stackDropTimes.begin() + (std::ssize(m_stackDropTimes) - 1);
     int32 stackAmount = latestStacksItr->StackAmount;
     m_stackDropTimes.erase(latestStacksItr);
-    AddStackDropTime(GameTime::Now() + Milliseconds(duration), stackAmount);
+    m_lastAddedStackDrop = GameTime::Now() + Milliseconds(duration);
+    AddStackDropTime(m_lastAddedStackDrop, stackAmount);
 }
 
 void Aura::SetCharges(uint8 charges)
@@ -1210,7 +1217,8 @@ bool Aura::ModStackAmount(int32 num, AuraRemoveMode removeMode /*= AURA_REMOVE_B
     {
         if (num > 0)
         {
-            AddStackDropTime(GameTime::Now() + Milliseconds(m_maxDuration), std::clamp(num, 1, maxStackAmount));
+            m_lastAddedStackDrop = GameTime::Now() + Milliseconds(m_maxDuration);
+            AddStackDropTime(m_lastAddedStackDrop, std::clamp(num, 1, maxStackAmount));
             int32 overflowStacks = oldStackAmount + num - stackAmount;
             if (overflowStacks > 0)
                 RemoveStackDropTime(overflowStacks);
@@ -1383,7 +1391,8 @@ void Aura::SetLoadedState(int32 maxDuration, int32 duration, int32 charges, uint
     {
         // per-stack durations are not saved, all stacks drop when the loaded duration ends
         m_stackDropTimes.clear();
-        m_stackDropTimes.insert({ .DropTime = GameTime::Now() + Milliseconds(duration), .StackAmount = m_stackAmount });
+        m_lastAddedStackDrop = GameTime::Now() + Milliseconds(duration);
+        m_stackDropTimes.insert({ .DropTime = m_lastAddedStackDrop, .StackAmount = m_stackAmount });
     }
     Unit* caster = GetCaster();
     for (AuraEffect* effect : GetAuraEffects())

@@ -1,8 +1,8 @@
 -- Blade Flurry copy 22482 strikes only its own target; Blade Flurry's Deft Maneuvers strike 429951; Reap the Storm from
--- Cleave and its shared internal cooldown; Niuzao's Stomp on Blackout Kick; Breath of Fire's burn on brewed enemies;
+-- Cleave and its shared internal cooldown; Niuzao's Stomp on Blackout Kick at the monk's attack power; Breath of Fire's burn on brewed enemies;
 -- Ancestral Awakening (item 1903)
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_rog_blade_flurry_copy', 'spell_warr_cleave_reap_the_storm',
-    'spell_warr_reap_the_storm', 'spell_monk_blackout_kick_niuzao_stomp', 'spell_monk_breath_of_fire_burn',
+    'spell_warr_reap_the_storm', 'spell_monk_blackout_kick_niuzao_stomp', 'spell_monk_niuzao_stomp', 'spell_monk_breath_of_fire_burn',
     'spell_sha_ancestral_awakening', 'spell_sha_ancestral_awakening_heal');
 DELETE FROM `spell_script_names` WHERE `spell_id` = 429951 AND `ScriptName` = 'spell_rog_blade_flurry_strike';
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
@@ -11,6 +11,7 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (845, 'spell_warr_cleave_reap_the_storm'),
 (444775, 'spell_warr_reap_the_storm'),
 (205523, 'spell_monk_blackout_kick_niuzao_stomp'),
+(227291, 'spell_monk_niuzao_stomp'),
 (115181, 'spell_monk_breath_of_fire_burn'),
 (382309, 'spell_sha_ancestral_awakening'),
 (382311, 'spell_sha_ancestral_awakening_heal');

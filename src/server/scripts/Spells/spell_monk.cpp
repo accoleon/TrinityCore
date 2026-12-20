@@ -1608,8 +1608,9 @@ class spell_monk_blackout_kick : public SpellScript
 
 // 205523 - Blackout Kick (Brewmaster)
 // Invoke Niuzao, the Black Ox 132578: "Niuzao ... Stomps when you cast Blackout Kick, damaging all nearby enemies": while the
-// monk has the Invoke aura, each Blackout Kick makes the monk's Niuzao 73967 cast Stomp 227291 (8 yd around Niuzao), behind
-// Stomp's own 5 s cooldown (SimulationCraft blackout_kick_t::execute).
+// monk's Niuzao 73967 stands, each Blackout Kick makes it cast Stomp 227291 (8 yd around Niuzao), behind Stomp's own 5 s
+// cooldown (SimulationCraft blackout_kick_t::execute). The guardian is the test, not the 132578 aura on the monk: that aura's
+// zero-amount absorb effect (EFFECT_2) is used up by the first hit the monk takes, which removes the aura early.
 class spell_monk_blackout_kick_niuzao_stomp : public SpellScript
 {
     static constexpr uint32 InvokeNiuzao = 132578;
@@ -1624,8 +1625,6 @@ class spell_monk_blackout_kick_niuzao_stomp : public SpellScript
     void HandleAfterCast() const
     {
         Unit* monk = GetCaster();
-        if (!monk->HasAura(InvokeNiuzao))
-            return;
         std::list<TempSummon*> niuzaos;
         monk->GetAllMinionsByEntry(niuzaos, NiuzaoEntry);
         SpellInfo const* stomp = sSpellMgr->AssertSpellInfo(Stomp, monk->GetMap()->GetDifficultyID());
@@ -1651,6 +1650,26 @@ class spell_monk_blackout_kick_niuzao_stomp : public SpellScript
     void Register() override
     {
         AfterCast += SpellCastFn(spell_monk_blackout_kick_niuzao_stomp::HandleAfterCast);
+    }
+};
+
+// 227291 - Stomp (Niuzao)
+// Niuzao's attack power is the monk's (SimulationCraft niuzao_pet_t owner_coeff.ap_from_ap = 1): the creature's own attack
+// power gives the stomp almost no damage, so EFFECT_0 is BonusCoefficientFromAP times the owning monk's attack power.
+class spell_monk_niuzao_stomp : public SpellScript
+{
+    void CalculateDamage(SpellEffectInfo const& spellEffectInfo, Unit const* /*victim*/, int32& damage, int32& /*flatMod*/, float& /*pctMod*/) const
+    {
+        Unit* niuzao = GetCaster();
+        Unit* monk = niuzao ? niuzao->GetOwner() : nullptr;
+        if (!monk)
+            return;
+        damage = int32(monk->GetTotalAttackPowerValue(BASE_ATTACK) * spellEffectInfo.BonusCoefficientFromAP);
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_monk_niuzao_stomp::CalculateDamage);
     }
 };
 
@@ -6900,6 +6919,7 @@ void AddSC_monk_spell_scripts()
     RegisterSpellScript(spell_monk_breath_of_fire_dragonfire_brew);
     RegisterSpellScript(spell_monk_breath_of_fire_burn);
     RegisterSpellScript(spell_monk_blackout_kick_niuzao_stomp);
+    RegisterSpellScript(spell_monk_niuzao_stomp);
     RegisterSpellScript(spell_monk_celestial_infusion);
     RegisterSpellScript(spell_monk_vital_flame);
     RegisterSpellScript(spell_monk_celestial_fortune);

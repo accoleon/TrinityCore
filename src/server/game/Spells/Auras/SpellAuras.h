@@ -440,6 +440,7 @@ class TC_GAME_API Aura
         int32 m_maxDuration;                                // Max aura duration
         int32 m_duration;                                   // Current time
         Trinity::Containers::FlatSet<AuraStackDropInfo> m_stackDropTimes;
+        TimePoint m_lastAddedStackDrop;                     // drop time of the stacks added last (SetLastStackDuration moves them)
         std::vector<SpellPowerEntry const*> m_periodicCosts;// Periodic costs
         int32 m_timeCla;                                    // Timer for power per sec calcultion
         int32 m_updateTargetMapInterval;                    // Timer for UpdateTargetMapOfEffect

@@ -3347,10 +3347,12 @@ public:
             return false;
         }
         for (Creature* dummy : dummies)
+        {
             for (Player* fighter : fighters)
                 dummy->EngageWithTarget(fighter);
-        if (dummies.front()->AI())
-            dummies.front()->AI()->AttackStart(bot);
+            if (dummy->AI())
+                dummy->AI()->AttackStart(bot);
+        }
         for (Player* fighter : fighters)
             fighter->Attack(dummies.front(), true);
         BotEvent("Debug", "test", "dummies").Bot(bot).By("gm").UInt("entry", creatureEntry).UInt("count", uint32(dummies.size()))

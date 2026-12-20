@@ -3210,7 +3210,11 @@ class spell_warr_slayers_dominance : public AuraScript
         Player const* player = actor->ToPlayer();
         bool const arms = player && player->GetPrimarySpecialization() == ChrSpecialization::WarriorArms;
         AuraEffect const* chance = GetEffect(arms ? EFFECT_1 : EFFECT_0);
-        return chance && roll_chance(chance->GetAmountAsInt());
+        bool const procs = chance && roll_chance(chance->GetAmountAsInt());
+        if (cleave)
+            TC_LOG_DEBUG("spells.warrior", "Slayer's Dominance 444767: {} Cleave roll on {}{} -> {}", actor->GetName(), target->GetName(),
+                target == actor->GetVictim() ? " (victim)" : "", procs ? "Slayer's Strike" : "no");
+        return procs;
     }
 
     void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
