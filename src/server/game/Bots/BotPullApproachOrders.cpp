@@ -333,6 +333,7 @@ namespace
         run.Pull.WalkChainAllowed = false;
         run.Pull.WalkGather = false;
         run.Pull.WalkRegroup = false;
+        run.Pull.WalkCollapseMs = 0;
         run.Pull.WalkLegs.clear();
         run.Pull.WalkLegIdx = 0;
         run.Pull.WalkOrder = 0;
@@ -453,6 +454,12 @@ namespace
     /// within `LATER_DRAW_SKIP_YD` (the taunt's range bounds both).
     constexpr float LATER_DRAW_YD = 30.0f;
     constexpr float LATER_DRAW_SKIP_YD = 40.0f;
+    /// The gather's end: the puller stands at the members' wait point until this share of the creatures fighting the party
+    /// stands within `COLLAPSE_YD` of it (the reference's packs close to 6-9 yd round the tank before its area damage), or
+    /// `COLLAPSE_MS` passes.
+    constexpr float COLLAPSE_YD = 8.0f;
+    constexpr float COLLAPSE_SHARE = 0.8f;
+    constexpr uint32 COLLAPSE_MS = 8000;
     /// The members' wait point of the gather in progress.
     Position GatherWait(Run const& run)
     {
@@ -519,6 +526,50 @@ void BotPullApproachOrders::EndPlan(BotOrder::Board& board, Player* tank, Run& r
     ClearPlan(run);
     if (gathering && chainReason && tank)
         sBotDungeonMgr->ChainEnd(tank, run, now, chainReason);
+}
+
+/// The gather's last step: the puller stands where it brought the pack (the members' wait point) and the creatures fighting
+/// the party close on it; the gather ends once `COLLAPSE_SHARE` of them stand within `COLLAPSE_YD` of the puller, or at
+/// `COLLAPSE_MS`.
+void BotPullApproachOrders::Collapse(BotOrder::Board& board, Player* tank, Run& run, uint32 now)
+{
+    Group* const group = tank->GetGroup();
+    uint32 fighting = 0, near = 0;
+    float farYd = 0.0f;
+    uint32 farEntry = 0;
+    for (ObjectGuid const& guid : run.Pack)
+    {
+        Creature* const creature = ObjectAccessor::GetCreature(*tank, guid);
+        if (!creature || !creature->IsAlive() || !BotDungeonMgr::FightsParty(creature, group))
+            continue;
+        ++fighting;
+        float const yd = tank->GetExactDist2d(creature);
+        if (yd <= COLLAPSE_YD)
+            ++near;
+        else if (yd > farYd)
+        {
+            farYd = yd;
+            farEntry = creature->GetEntry();
+        }
+    }
+    bool const fresh = !run.Pull.WalkCollapseMs;
+    if (fresh)
+        run.Pull.WalkCollapseMs = now ? now : 1;
+    uint32 const spent = getMSTimeDiff(run.Pull.WalkCollapseMs, now);
+    bool const stacked = float(near) >= COLLAPSE_SHARE * float(fighting);
+    if (!fresh && !stacked && spent < COLLAPSE_MS)
+        return;
+    if (fresh && !stacked)
+    {
+        RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "collapse_begin").UInt("chain", run.Chain.ChainId)
+            .UInt("fighting", fighting).UInt("near", near).Real("far_yd", farYd).UInt("far_entry", farEntry)
+            .Real("tank_hp_pct", tank->GetHealthPct()).Real("seconds", getMSTimeDiff(run.Chain.ChainStartMs, now) / 1000.0).Emit();
+        return;
+    }
+    RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", stacked ? "collapsed" : "collapse_bound").UInt("chain", run.Chain.ChainId)
+        .UInt("fighting", fighting).UInt("near", near).Real("far_yd", farYd).UInt("far_entry", farEntry).UInt("stand_ms", spent)
+        .Real("tank_hp_pct", tank->GetHealthPct()).Real("seconds", getMSTimeDiff(run.Chain.ChainStartMs, now) / 1000.0).Emit();
+    EndPlan(board, tank, run, now, "gathered", OrderState::Landed, Reason::None, "gathered");
 }
 
 /// Makes the plan of an asked pull: the gather's legs (a chained pull) or the one leg to the head, each leg's way.
@@ -668,7 +719,8 @@ void BotPullApproachOrders::Advance(BotOrder::Board& board, Player* tank, Run& r
 
     if (gather)
     {
-        if (getMSTimeDiff(run.Chain.ChainStartMs, now) >= BOT_DUNGEON_CHAIN_GATHER_MS)
+        // The walk back and the stand at the wait point have their own bounds.
+        if (!run.Pull.WalkRegroup && getMSTimeDiff(run.Chain.ChainStartMs, now) >= BOT_DUNGEON_CHAIN_GATHER_MS)
             return EndPlan(board, tank, run, now, "timeout", OrderState::Expired, Reason::Deadline, "timeout");
         if (tank->GetHealthPct() < BOT_DUNGEON_CHAIN_TANK_HP_PCT)
             return EndPlan(board, tank, run, now, "tank_health", OrderState::Cancelled, Reason::OtherOrder, "tank_health");
@@ -735,15 +787,15 @@ void BotPullApproachOrders::Advance(BotOrder::Board& board, Player* tank, Run& r
         if (run.Pull.WalkRegroup)
         {
             if (!back || back->Walk.ArrivedMs || getMSTimeDiff(back->IssuedMs, now) >= LEG_WALK_MS)
-                return EndPlan(board, tank, run, now, "gathered", OrderState::Landed, Reason::None, "gathered");
+                return Collapse(board, tank, run, now);
             return;
         }
         Position const wait = run.Chain.ChainTrail.empty() ? Position(run.Chain.ChainStopX, run.Chain.ChainStopY, run.Chain.ChainStopZ)
             : run.Chain.ChainWait;
         float const waitYd = tank->GetExactDist2d(wait);
-        if (waitYd <= REGROUP_YD)
-            return EndPlan(board, tank, run, now, "gathered", OrderState::Landed, Reason::None, "gathered");
         run.Pull.WalkRegroup = true;
+        if (waitYd <= REGROUP_YD)
+            return Collapse(board, tank, run, now);
         G3D::Vector3 const from(tank->GetPositionX(), tank->GetPositionY(), tank->GetPositionZ());
         G3D::Vector3 const to(wait.GetPositionX(), wait.GetPositionY(), wait.GetPositionZ());
         LegWay way;
@@ -951,7 +1003,16 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
     BotOrder::Board& board = controller.OrderBoard();
     Order* const order = OpenOrder(board, run.Pull.WalkOrder);
     if (!order || order->Bot != tank->GetGUID())
+    {
+        // The stand at the wait point: the puller stays where the pack closes on it.
+        if (run.Pull.WalkGather && run.Pull.WalkRegroup && !movementOverridden && tank->isMoving()
+            && BotAI::MayMoveBot(tank, MoveOwner::Run, "chain_collapse"))
+        {
+            motion->MoveIdle();
+            tank->StopMoving();
+        }
         return run.Pull.WalkGather ? true : hold();   // between legs: the controller issues the next one
+    }
 
     Map* const map = tank->GetMap();
     bool changed = false;
