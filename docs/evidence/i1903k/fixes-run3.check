@@ -1,0 +1,4 @@
+# item 1903 i1903k, run 3 boot (parties a/b, Server.log of that boot): Spoiled Supplies cast, Rumbling Ward holds a shield, Glacial Tomb on the dungeon's tuning
+log Server.log "event Spoiled Supplies spell 1234233 result 0" >= 1
+log Server.log "Rumbling Ward shield [1-9]" >= 1
+log Server.log "Glacial Tomb .* summoned on .* content tuning [1-9]" >= 1

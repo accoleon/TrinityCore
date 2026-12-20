@@ -997,8 +997,8 @@ class spell_den_of_nalorakk_rumbling_ward : public AuraScript
 };
 
 // 1238687 - Feast of Misery (Spirit of Hunger): the cast puts the periodic aura on every player within 60 yd; each tick
-// the Spirit casts 1238725 (health leech) at that player. Logged at INFO on scripts.nalorakk: the cast, its targets and
-// each tick's caster state.
+// the Spirit casts 1238725 (health leech) at that player. The aura's default periodic trigger lands no leech, so the
+// aura script casts it from the Spirit. The cast's target count is logged at INFO on scripts.nalorakk, a refused leech too.
 class spell_den_of_nalorakk_feast_of_misery : public SpellScript
 {
     void LogTargets(std::list<WorldObject*>& targets) const
@@ -1022,7 +1022,6 @@ class spell_den_of_nalorakk_feast_of_misery_aura : public AuraScript
         return ValidateSpellInfo({ SPELL_FEAST_OF_MISERY_LEECH });
     }
 
-    // The Spirit casts the leech at the player each tick; the cast's result is logged.
     void HandlePeriodic(AuraEffect const* aurEff)
     {
         PreventDefaultAction();
@@ -1030,8 +1029,9 @@ class spell_den_of_nalorakk_feast_of_misery_aura : public AuraScript
         SpellCastResult result = SPELL_FAILED_CASTER_DEAD;
         if (caster && caster->IsAlive())
             result = caster->CastSpell(GetTarget(), SPELL_FEAST_OF_MISERY_LEECH, CastSpellExtraArgs(aurEff));
-        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Feast of Misery tick {} on {}: caster {} leech {} result {}", GameTime::GetGameTimeMS(), GetTarget()->GetInstanceId(),
-            aurEff->GetTickNumber(), GetTarget()->GetName(), caster ? caster->GetGUID().ToString() : std::string("none"), SPELL_FEAST_OF_MISERY_LEECH, uint32(result));
+        if (result != SPELL_CAST_OK)
+            TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Feast of Misery tick {} on {}: caster {} leech {} result {}", GameTime::GetGameTimeMS(), GetTarget()->GetInstanceId(),
+                aurEff->GetTickNumber(), GetTarget()->GetName(), caster ? caster->GetGUID().ToString() : std::string("none"), SPELL_FEAST_OF_MISERY_LEECH, uint32(result));
     }
 
     void Register() override
