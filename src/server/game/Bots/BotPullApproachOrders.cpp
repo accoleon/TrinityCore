@@ -168,8 +168,14 @@ namespace
         int32 Side = 0;
         float Length = 0.0f;
         int32 OnWay = -1;                               // the first threat on the straight walk (index into the world)
+        bool Roamer = false;                            // no way round, and a creature in the way walks (it may walk off)
         std::string Tried;                              // per side why it was refused
     };
+
+    bool Roams(Creature const* creature)
+    {
+        return creature->isMoving() || creature->GetDefaultMovementType() != IDLE_MOTION_TYPE;
+    }
 
     LegWay PlanLeg(Player* tank, G3D::Vector3 const& from, Creature const* target, WalkWorld const& world)
     {
@@ -177,10 +183,12 @@ namespace
         BotPullApproach::Point const a{ from.x, from.y };
         BotPullApproach::Point const b{ target->GetPositionX(), target->GetPositionY() };
         way.OnWay = BotPullApproach::FirstOnSegment(a, b, world.Threats);
+        way.Roamer = way.OnWay >= 0 && Roams(world.Creatures[way.OnWay]);
         for (BotPullApproach::Plan const& plan : BotPullApproach::Plans(a, b, world.Threats))
         {
             if (plan.Blocked)
             {
+                way.Roamer = way.Roamer || (plan.Blocker >= 0 && Roams(world.Creatures[plan.Blocker]));
                 way.Tried += Trinity::StringFormat("{}side {} blocked by {}", way.Tried.empty() ? "" : "; ", plan.Side,
                     plan.Blocker >= 0 ? world.Creatures[plan.Blocker]->GetName() : std::string("-"));
                 continue;
@@ -563,24 +571,27 @@ void BotPullApproachOrders::Advance(BotOrder::Board& board, Player* tank, Run& r
     }
     if (order && !replan)
         return;
+    // No way round: a walking creature in the way may walk off, so the puller holds; a creature that stands is walked
+    // past straight, as the pull would without a plan.
+    bool const holdNow = replan && !way.Found && way.Roamer;
     if (replan)
     {
-        if (order && !order->Walk.Hold && way.Found && way.Waypoints.size() == ahead.size())
+        std::vector<BotPullApproach::WalkPoint> const want = way.Found ? way.Waypoints : std::vector<BotPullApproach::WalkPoint>();
+        if (order && order->Walk.Hold == holdNow && want.size() == ahead.size())
         {
-            // Same shape as the walk in progress: re-issue only when the way changed.
+            // The walk in progress already is this way: re-issued only when the way changed.
             bool same = true;
             for (std::size_t i = 0; i < ahead.size() && same; ++i)
-                same = std::hypot(ahead[i].X - way.Waypoints[i].X, ahead[i].Y - way.Waypoints[i].Y) < 2.0f;
+                same = std::hypot(ahead[i].X - want[i].X, ahead[i].Y - want[i].Y) < 2.0f;
             if (same)
                 return;
         }
-        if (order && order->Walk.Hold && !way.Found)
-            return;   // still no way round: the hold goes on
-        LegRow(tank, run, run.Pull.WalkLegIdx, target, from, world, way, way.Found ? "detour" : "blocked", order ? "walking" : "leg_start");
+        LegRow(tank, run, run.Pull.WalkLegIdx, target, from, world, way, way.Found ? "detour" : holdNow ? "blocked" : "blocked_straight",
+            order ? "walking" : "leg_start");
         leg.Replanned = true;
         CloseOrder(board, run, OrderState::Cancelled, Reason::OtherOrder, now);
         order = nullptr;
-        ahead = way.Waypoints;
+        ahead = want;
     }
 
     Order fresh;
@@ -595,7 +606,7 @@ void BotPullApproachOrders::Advance(BotOrder::Board& board, Player* tank, Run& r
     fresh.Walk.Legs = uint32(run.Pull.WalkLegs.size());
     fresh.Walk.Waypoints = ahead;
     fresh.Walk.Open = !gather;
-    fresh.Walk.Hold = replan && !way.Found;
+    fresh.Walk.Hold = holdNow;
     if (fresh.Walk.Hold)
     {
         fresh.Walk.Waypoints.clear();
