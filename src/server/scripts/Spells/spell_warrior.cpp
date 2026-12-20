@@ -130,6 +130,8 @@ enum WarriorSpells
     SPELL_WARRIOR_SHOW_NO_MERCY                     = 444771,
     SPELL_WARRIOR_BATTLEFIELD_COMMANDER             = 424742,
     SPELL_WARRIOR_CULLING_CYCLONE                   = 444778,
+    SPELL_WARRIOR_SWEEPING_STRIKES_ARMS             = 260708,
+    SPELL_WARRIOR_BROAD_STROKES                     = 1261049,
     SPELL_WARRIOR_TAUNT                             = 355,
     SPELL_WARRIOR_THUNDER_BLAST                     = 435615,
     SPELL_WARRIOR_THUNDER_CLAP_SLOW                 = 435203,
@@ -584,6 +586,8 @@ class spell_warr_cold_steel_hot_blood_bloodthirst : public SpellScript
     }
 };
 
+static void AddSweepingStrikesStacks(Unit* warrior, int32 stacks, Spell const* triggeringSpell);
+
 // 167105 - Colossus Smash
 // 262161 - Warbreaker
 class spell_warr_colossus_smash : public SpellScript
@@ -624,6 +628,10 @@ class spell_warr_colossus_smash : public SpellScript
             TC_LOG_DEBUG("spells.warrior", "Heroic Might: {} Colossus Smash {} spends {} stacks", caster->GetName(), GetSpellInfo()->Id,
                 int32(heroicMight->GetStackAmount()));
         caster->RemoveAurasDueToSpell(SPELL_WARRIOR_HEROIC_MIGHT);
+
+        // Broad Strokes 1261049: "Colossus Smash grants $s1 stacks of Sweeping Strikes."
+        if (AuraEffect const* broadStrokes = caster->GetAuraEffect(SPELL_WARRIOR_BROAD_STROKES, EFFECT_0))
+            AddSweepingStrikesStacks(caster, broadStrokes->GetAmountAsInt(), GetSpell());
 
         // Tactical Edge 1261051: "Colossus Smash immediately grants $s1 use of Sudden Death."
         if (AuraEffect const* tacticalEdge = caster->GetAuraEffect(SPELL_WARRIOR_TACTICAL_EDGE, EFFECT_0))
@@ -3704,6 +3712,112 @@ class spell_warr_dreadnaught_damage : public SpellScript
 };
 
 
+// Adds \a stacks to the warrior's Sweeping Strikes 260708 (applying it first), capped at the aura's cumulative limit.
+static void AddSweepingStrikesStacks(Unit* warrior, int32 stacks, Spell const* triggeringSpell)
+{
+    Aura* sweeping = warrior->GetAura(SPELL_WARRIOR_SWEEPING_STRIKES_ARMS);
+    int32 const before = sweeping ? sweeping->GetStackAmount() : 0;
+    if (!sweeping)
+    {
+        warrior->CastSpell(warrior, SPELL_WARRIOR_SWEEPING_STRIKES_ARMS, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = triggeringSpell
+        });
+        sweeping = warrior->GetAura(SPELL_WARRIOR_SWEEPING_STRIKES_ARMS);
+    }
+    if (!sweeping)
+        return;
+    int32 const cap = std::max<int32>(1, sweeping->GetSpellInfo()->StackAmount);
+    sweeping->SetStackAmount(uint8(std::clamp(before + stacks, 1, cap)));
+    sweeping->RefreshDuration();
+}
+
+// 260708 - Sweeping Strikes (Arms)
+// "Your next $s4 damaging single-target abilities hit $s1 additional $Ltarget:targets; within 8 yds for $s2% damage." The cast grants
+// effect 3's count of stacks; effect 0 (a ChainTargets modifier) gives the abilities the extra target, and
+// spell_warr_sweeping_strikes_hit spends one stack per ability that hit two or more targets.
+class spell_warr_sweeping_strikes_cast : public SpellScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_3 } });
+    }
+
+    bool Load() override
+    {
+        return !GetSpell()->IsTriggered();
+    }
+
+    void HandleBeforeCast()
+    {
+        Aura const* sweeping = GetCaster()->GetAura(SPELL_WARRIOR_SWEEPING_STRIKES_ARMS);
+        _before = sweeping ? sweeping->GetStackAmount() : 0;
+    }
+
+    void HandleAfterHit() const
+    {
+        Unit* warrior = GetCaster();
+        Aura* sweeping = warrior->GetAura(SPELL_WARRIOR_SWEEPING_STRIKES_ARMS);
+        if (!sweeping)
+            return;
+        int32 const cap = std::max<int32>(1, sweeping->GetSpellInfo()->StackAmount);
+        sweeping->SetStackAmount(uint8(std::clamp(_before + int32(GetEffectInfo(EFFECT_3).CalcValue(warrior)), 1, cap)));
+    }
+
+    void Register() override
+    {
+        BeforeCast += SpellCastFn(spell_warr_sweeping_strikes_cast::HandleBeforeCast);
+        AfterHit += SpellHitFn(spell_warr_sweeping_strikes_cast::HandleAfterHit);
+    }
+
+    int32 _before = 0;
+};
+
+// 12294 - Mortal Strike, 7384 - Overpower, 1464 - Slam, 1269383 - Heroic Strike, 260798 - Execute, 772 - Rend,
+// 34428 - Victory Rush, 202168 - Impending Victory: the abilities Sweeping Strikes 260708 effect 0 gives an extra target.
+// The extra target takes effect 1's percent of the hit; an ability that hit two or more targets spends one stack.
+class spell_warr_sweeping_strikes_hit : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_WARRIOR_SWEEPING_STRIKES_ARMS, EFFECT_1 } });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_WARRIOR_SWEEPING_STRIKES_ARMS);
+    }
+
+    void CalculateSweepDamage(SpellEffectInfo const& spellEffectInfo, Unit const* victim, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (GetUnitTargetIndexForEffect(victim->GetGUID(), spellEffectInfo.EffectIndex) <= 0)
+            return;
+        if (AuraEffect const* percent = GetCaster()->GetAuraEffect(SPELL_WARRIOR_SWEEPING_STRIKES_ARMS, EFFECT_1))
+            ApplyPct(pctMod, percent->GetAmount());
+    }
+
+    void HandleAfterCast() const
+    {
+        for (SpellEffectInfo const& effect : GetSpellInfo()->GetEffects())
+        {
+            if (!effect.IsEffect(SPELL_EFFECT_SCHOOL_DAMAGE) && !effect.IsEffect(SPELL_EFFECT_WEAPON_PERCENT_DAMAGE)
+                && !effect.IsEffect(SPELL_EFFECT_NORMALIZED_WEAPON_DMG) && !effect.IsEffect(SPELL_EFFECT_WEAPON_DAMAGE)
+                && !effect.IsAura(SPELL_AURA_PERIODIC_DAMAGE))
+                continue;
+            if (GetUnitTargetCountForEffect(effect.EffectIndex) >= 2)
+                if (Aura* sweeping = GetCaster()->GetAura(SPELL_WARRIOR_SWEEPING_STRIKES_ARMS))
+                    sweeping->ModStackAmount(-1);
+            return;
+        }
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_warr_sweeping_strikes_hit::CalculateSweepDamage);
+        AfterCast += SpellCastFn(spell_warr_sweeping_strikes_hit::HandleAfterCast);
+    }
+};
+
 // 456120 - Opportunist (Slayer buff from a Tactician reset)
 // The Overpower that its spell modifiers raised spends the whole buff (SimulationCraft overpower_t expires it on execute).
 class spell_warr_opportunist_buff : public AuraScript
@@ -3901,6 +4015,8 @@ void AddSC_warrior_spell_scripts()
     RegisterSpellScript(spell_warr_executioner_show_no_mercy);
     RegisterSpellScript(spell_warr_battle_shout_battlefield_commander);
     RegisterSpellScript(spell_warr_culling_cyclone);
+    RegisterSpellScript(spell_warr_sweeping_strikes_cast);
+    RegisterSpellScript(spell_warr_sweeping_strikes_hit);
     RegisterSpellScript(spell_warr_tenderize);
     RegisterSpellAndAuraScriptPair(spell_warr_thunder_blast, spell_warr_thunder_blast_aura);
     RegisterSpellScript(spell_warr_thunder_clap);

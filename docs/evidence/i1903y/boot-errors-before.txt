@@ -1,0 +1,16 @@
+ERRORSpell `5246` Effect `Index: EFFECT_2 Target: 15` of script `spell_warr_intimidating_shout` did not match dbc effect data - handler bound to hook `OnObjectAreaTargetSelect` of SpellScript won't be executed
+ERRORSpell `5246` Effect `Index: EFFECT_3 Target: 15` of script `spell_warr_intimidating_shout` did not match dbc effect data - handler bound to hook `OnObjectAreaTargetSelect` of SpellScript won't be executed
+ERRORSpell `18765` did not pass Validate() function of script `spell_warr_sweeping_strikes` - script will be not added to the spell
+ERRORSpell `35429` of script `spell_warr_sweeping_strikes` does not have apply aura effect - handler bound to hook `DoCheckProc` of AuraScript won't be executed
+ERRORSpell `35429` Effect `Index: EFFECT_0, AuraName: SPELL_AURA_4` of script `spell_warr_sweeping_strikes` did not match dbc effect data - handler bound to hook `OnEffectProc` of AuraScript won't be executed
+ERRORSpell `35429` did not pass Validate() function of script `spell_warr_sweeping_strikes` - script will be not added to the spell
+ERRORSpell `107574` Effect `Index: EFFECT_5, Effect: SPELL_EFFECT_77` of script `spell_warr_avatar` did not match dbc effect data - handler bound to hook `OnEffectHitTarget` of SpellScript won't be executed
+ERRORSpell `114052` Effect `Index: EFFECT_8, AuraName: SPELL_AURA_4` of script `spell_sha_ascendance_restoration` did not match dbc effect data - handler bound to hook `OnEffectProc` of AuraScript won't be executed
+ERRORSpell `187881` Effect `Index: EFFECT_4 Target: 1` of script `spell_sha_stormweaver` did not match dbc effect data - handler bound to hook `OnObjectTargetSelect` of SpellScript won't be executed
+ERRORSpell `188443` Effect `Index: EFFECT_2, Effect: SPELL_EFFECT_3` of script `spell_sha_chain_lightning_crash_lightning` did not match dbc effect data - handler bound to hook `OnEffectLaunch` of SpellScript won't be executed
+ERRORSpell `197214` Effect `Index: EFFECT_3 Target: 129` of script `spell_sha_molten_thunder_sundering` did not match dbc effect data - handler bound to hook `OnObjectAreaTargetSelect` of SpellScript won't be executed
+ERRORSpell `215568` Effect `Index: EFFECT_0, Effect: SPELL_EFFECT_2` of script `spell_warr_bloodthirst` did not match dbc effect data - handler bound to hook `OnEffectHitTarget` of SpellScript won't be executed
+ERRORSpell `342240` Effect `Index: EFFECT_3, Effect: SPELL_EFFECT_3` of script `spell_sha_ice_strike` did not match dbc effect data - handler bound to hook `OnEffectHit` of SpellScript won't be executed
+ERRORSpell `394062` did not pass Validate() function of script `spell_warr_improved_whirlwind_cleave` - script will be not added to the spell
+ERRORSpell `394063` script `spell_warr_improved_whirlwind_cleave` does not have a damage effect - handler bound to hook `CalcDamage` of SpellScript won't be executed
+ERRORSpell `394063` did not pass Validate() function of script `spell_warr_improved_whirlwind_cleave` - script will be not added to the spell

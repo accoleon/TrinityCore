@@ -1846,7 +1846,9 @@ void Spell::SelectImplicitTargetObjectTargets(SpellEffectInfo const& spellEffect
 
 void Spell::SelectImplicitChainTargets(SpellEffectInfo const& spellEffectInfo, SpellImplicitTargetInfo const& targetType, WorldObject* target, uint32 effMask)
 {
-    int32 maxTargets = spellEffectInfo.ChainTargets;
+    // The count includes the primary target, so a single-target effect (ChainTargets 0) counts one before a ChainTargets
+    // modifier ("hits 1 additional target", Sweeping Strikes) adds to it.
+    int32 maxTargets = std::max<int32>(spellEffectInfo.ChainTargets, 1);
     if (Player* modOwner = m_caster->GetSpellModOwner())
         modOwner->ApplySpellMod(m_spellInfo, SpellModOp::ChainTargets, maxTargets, this);
 

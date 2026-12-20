@@ -304,6 +304,7 @@ enum ShamanRestorationTotemicSpells
     SPELL_SHAMAN_HEALING_SURGE_HEAL             = 8004,
     SPELL_SHAMAN_CHAIN_HEAL_HEAL                = 1064,
     SPELL_SHAMAN_WHIRLING_EARTH_RESTO           = 453406,
+    SPELL_SHAMAN_WHIRLING_WATER                 = 453407,
     SPELL_SHAMAN_NATURES_SWIFTNESS_RESTO        = 378081,
     SPELL_SHAMAN_ANCESTRAL_SWIFTNESS_RESTO      = 443454,
     SPELL_SHAMAN_SWELLING_TIDES                 = 1312843,
@@ -631,7 +632,7 @@ class spell_sha_ascendance_restoration : public AuraScript
         allies.remove_if([&](Unit* ally) { return ally == healed || !ally->IsAlive() || ally->IsFullHealth() || !shaman->IsInRaidWith(ally); });
         allies.sort([](Unit const* a, Unit const* b) { return a->GetHealthPct() < b->GetHealthPct(); });
         SpellInfo const* healingWave = sSpellMgr->AssertSpellInfo(SPELL_SHAMAN_HEALING_WAVE_HEAL, GetCastDifficulty());
-        int32 const basePoints = CalculatePct(healingWave->GetEffect(EFFECT_0).CalcValue(shaman), effectiveness->GetAmount());
+        int32 const basePoints = int32(CalculatePct(healingWave->GetEffect(EFFECT_0).CalcValue(shaman), effectiveness->GetAmount()));
         int32 count = std::max<int32>(1, aurEff->GetAmountAsInt());
         for (Unit* ally : allies)
         {
@@ -5762,12 +5763,74 @@ class spell_sha_totemic_rebound : public AuraScript
     }
 };
 
+// 453407 - Whirling Water (Whirling Elements, Restoration)
+// "Your next Healing Wave also heals an ally inside of your Healing Rain at $s1% effectiveness." The Healing Wave the shaman casts
+// spends the mote: the most injured other ally within the Healing Rain heal's radius of the Surging Totem (or the Healing Rain
+// area) gets a triggered Healing Wave whose base heal is effect 0's percent of the spell's own.
+class spell_sha_whirling_water : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_HEALING_WAVE_HEAL, SPELL_SHAMAN_HEALING_RAIN_HEAL, SPELL_SHAMAN_HEALING_RAIN_AT });
+    }
+
+    static bool CheckProc(AuraScript const&, ProcEventInfo const& procInfo)
+    {
+        Spell const* procSpell = procInfo.GetProcSpell();
+        return procInfo.GetSpellInfo() && procInfo.GetSpellInfo()->Id == SPELL_SHAMAN_HEALING_WAVE_HEAL && procSpell && !procSpell->IsTriggered();
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo const& procInfo)
+    {
+        Unit* shaman = GetTarget();
+        WorldObject const* rain = GetSurgingTotem(shaman);
+        if (!rain)
+            rain = shaman->GetAreaTrigger(SPELL_SHAMAN_HEALING_RAIN_AT);
+        if (!rain)
+            return;
+        SpellEffectInfo const& rainHeal = sSpellMgr->AssertSpellInfo(SPELL_SHAMAN_HEALING_RAIN_HEAL, GetCastDifficulty())->GetEffect(EFFECT_0);
+        float radius = rainHeal.CalcRadius(shaman, SpellTargetIndex::TargetB).Max;
+        if (radius <= 0.0f)
+            radius = rainHeal.CalcRadius(shaman).Max;
+        std::list<Unit*> allies;
+        Trinity::AnyFriendlyUnitInObjectRangeCheck check(rain, shaman, radius, true);
+        Trinity::UnitListSearcher searcher(rain, allies, check);
+        Cell::VisitAllObjects(rain, searcher, radius);
+        Unit* healed = procInfo.GetActionTarget();
+        Unit* target = nullptr;
+        for (Unit* ally : allies)
+            if (ally != healed && ally->IsAlive() && !ally->IsFullHealth() && shaman->IsInRaidWith(ally)
+                && (!target || ally->GetHealthPct() < target->GetHealthPct()))
+                target = ally;
+        if (!target)
+            return;
+        SpellInfo const* healingWave = sSpellMgr->AssertSpellInfo(SPELL_SHAMAN_HEALING_WAVE_HEAL, GetCastDifficulty());
+        shaman->CastSpell(target, SPELL_SHAMAN_HEALING_WAVE_HEAL, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringAura = aurEff,
+            .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, int32(CalculatePct(healingWave->GetEffect(EFFECT_0).CalcValue(shaman), aurEff->GetAmount())) } }
+        });
+    }
+
+    void Spend(ProcEventInfo& /*procInfo*/)
+    {
+        Remove();
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_sha_whirling_water::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_sha_whirling_water::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+        AfterProc += AuraProcFn(spell_sha_whirling_water::Spend);
+    }
+};
+
 // 444995 - Surging Totem: Whirling Elements 445024 puts Whirling Air 453409 (and, for a healer, Whirling Earth 453406) on the shaman
 class spell_sha_surging_totem_whirling_elements : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_SHAMAN_WHIRLING_AIR });
+        return ValidateSpellInfo({ SPELL_SHAMAN_WHIRLING_AIR, SPELL_SHAMAN_WHIRLING_EARTH_RESTO, SPELL_SHAMAN_WHIRLING_WATER });
     }
 
     bool Load() override
@@ -5782,12 +5845,14 @@ class spell_sha_surging_totem_whirling_elements : public SpellScript
             .TriggeringSpell = GetSpell()
         });
 
-        // A healer's motes also hold Earth: Whirling Earth 453406, spent by the next Chain Heal (spell_sha_chain_heal_whirling_earth).
+        // A healer's motes also hold Earth: Whirling Earth 453406, spent by the next Chain Heal (spell_sha_chain_heal_whirling_earth),
+        // and Water: Whirling Water 453407, spent by the next Healing Wave (spell_sha_whirling_water).
         if (!IsEnhancementShaman(GetCaster()))
-            GetCaster()->CastSpell(GetCaster(), SPELL_SHAMAN_WHIRLING_EARTH_RESTO, CastSpellExtraArgsInit{
-                .TriggerFlags = TRIGGERED_FULL_MASK,
-                .TriggeringSpell = GetSpell()
-            });
+            for (uint32 mote : { uint32(SPELL_SHAMAN_WHIRLING_EARTH_RESTO), uint32(SPELL_SHAMAN_WHIRLING_WATER) })
+                GetCaster()->CastSpell(GetCaster(), mote, CastSpellExtraArgsInit{
+                    .TriggerFlags = TRIGGERED_FULL_MASK,
+                    .TriggeringSpell = GetSpell()
+                });
     }
 
     void Register() override
@@ -6876,6 +6941,7 @@ class spell_sha_earthen_harmony : public SpellScript
 void AddSC_shaman_spell_scripts()
 {
     RegisterSpellScript(spell_sha_earthen_harmony);
+    RegisterSpellScript(spell_sha_whirling_water);
     RegisterSpellScript(spell_sha_surging_totem_tremor);
     RegisterSpellScript(spell_sha_surging_totem_recall);
     RegisterSpellScript(spell_sha_surging_totem_periodic);

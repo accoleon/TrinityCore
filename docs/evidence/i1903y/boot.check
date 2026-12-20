@@ -1,0 +1,7 @@
+# item 1903 i1903y: one boot, no warrior or shaman script error; the talent migration applied through the updater.
+log Server.log "of script `spell_(warr|sha)_[a-z_]*` .*(did not match|does not have|won't be executed)" == 0
+log Server.log "did not pass Validate\(\) function of script `spell_(warr|sha)_" == 0
+log Server.log "Spell .* of script `spell_(warr|sha)_" == 0
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_19_12_world_arms_resto_talent_scripts.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_warr_opportunist_buff','spell_warr_executioner_show_no_mercy','spell_warr_battle_shout_battlefield_commander','spell_warr_culling_cyclone','spell_sha_earthen_harmony','spell_sha_whirling_water','spell_warr_sweeping_strikes_cast','spell_warr_sweeping_strikes_hit')" == 16
+db world "SELECT COUNT(*) FROM spell_script_names WHERE (spell_id IN (18765,35429) AND ScriptName='spell_warr_sweeping_strikes') OR (spell_id IN (394062,394063) AND ScriptName='spell_warr_improved_whirlwind_cleave') OR (spell_id=215568 AND ScriptName='spell_warr_bloodthirst') OR spell_id=107574" == 0
