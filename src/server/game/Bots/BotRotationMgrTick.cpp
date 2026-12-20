@@ -17,6 +17,7 @@
 // BotRotationMgr: UpdateBot (the per-tick rotation entry) and the encounter tactic orders it runs.
 
 #include "BotRotationMgr.h"
+#include "BotBoonOrders.h"
 #include "BotConfig.h"
 #include "BotPerf.h"
 #include "BotAI.h"
@@ -467,6 +468,13 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // before its vendor is seated. A fight ends the summon (BotVendorMgr) and the rotation runs again.
     if (!bot->IsInCombat() && sBotVendorMgr->IsSummoning(bot))
         return;
+    // A member using the party's boon at a gather's stand holds its rotation until the use's cast ends: a form shift or
+    // a cast would end the boon's form or break its cast.
+    if (BotBoonOrders::HoldsBot(bot))
+    {
+        diag(14, "boon_use");
+        return;
+    }
 
     // The heal swap policy runs here, ahead of the return
     // below, because it is the one decision that has to be made *while the bot is

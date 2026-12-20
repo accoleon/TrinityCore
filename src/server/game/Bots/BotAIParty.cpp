@@ -16,6 +16,7 @@
  */
 
 #include "BotAIInternal.h"
+#include "BotBoonOrders.h"
 
 namespace
 {
@@ -488,6 +489,14 @@ void BotAI::UpdateInstanceParty()
     // after it. The far mouth is handed back to the follow the tick the hop ends.
     if (sBotDungeonMgr->IsCrossing(me))
         return;
+
+    // A member using the party's boon at a gather's stand (`BotBoonOrders`) walks to it and casts its use in the fight;
+    // the assist and the stand's posture wait until the cast ends.
+    if (mechanic(MoveOwner::Boon, "BotBoonOrders", BotBoonOrders::HoldsBot(me)))
+    {
+        StopAssistAttack();
+        return;
+    }
 
     // A member walking to the party's Refreshment Table or
     // Soulwell to take from it, or a placer standing still to cast it - the

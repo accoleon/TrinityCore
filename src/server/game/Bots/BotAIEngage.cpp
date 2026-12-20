@@ -443,6 +443,7 @@ uint8 MoveOwnerRank(MoveOwner owner)
         case MoveOwner::Cover:     return 8;
         case MoveOwner::Hazard:    return 7;
         case MoveOwner::TankSwap:  return 6;
+        case MoveOwner::Boon:      return 6;
         case MoveOwner::Kick:      return 5;
         case MoveOwner::Stand:     return 4;
         case MoveOwner::Assist:    return 3;
@@ -466,6 +467,7 @@ char const* MoveOwnerName(MoveOwner owner)
         case MoveOwner::Cover:     return "cover";
         case MoveOwner::Hazard:    return "hazard";
         case MoveOwner::TankSwap:  return "tank_swap";
+        case MoveOwner::Boon:      return "boon";
         case MoveOwner::Kick:      return "kick";
         case MoveOwner::Stand:     return "stand";
         case MoveOwner::Assist:    return "assist";

@@ -1162,7 +1162,7 @@ void BotDungeonMgr::OpenOn(Player* bot, Unit* target, bool movementOverridden)
 
 bool BotDungeonMgr::BoonOf(Player* bot, Run& run, BotGuideStep const& step, uint32 now, BoonTarget& out)
 {
-    if (!run.Gates.BoonActive || run.Gates.BoonStepOrder != step.Order || bot->IsInCombat())
+    if (!run.Gates.BoonActive || run.Gates.BoonAtStand || run.Gates.BoonStepOrder != step.Order || bot->IsInCombat())
         return false;
     run.Walk.GuideProgressMs = now;
     run.Walk.GuideStepMs = now;

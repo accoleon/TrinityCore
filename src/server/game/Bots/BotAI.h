@@ -104,6 +104,7 @@ enum class MoveOwner : uint8
     Run       = 13,  // BotDungeonMgr's march, holds, pulls, crossings
     Follow    = 14,  // FollowPartyAnchor
     Cover     = 15,  // UpdateEncounterCover
+    Boon      = 16,  // BotBoonOrders: the walk to a boon and its use at a gather's stand
 };
 
 /// The precedence of `BotAI::UpdateInstanceParty`: a higher rank takes over a lower one and refuses it while held.

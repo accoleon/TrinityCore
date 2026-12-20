@@ -26,6 +26,7 @@
 #include "BotKeystoneOrders.h"
 #include "BotOrderEmit.h"
 #include "BotPullApproachOrders.h"
+#include "BotRotationMgr.h"
 #include "BotSteer.h"
 #include "BotTravelMgr.h"
 #include "ConditionMgr.h"
@@ -67,6 +68,9 @@ namespace
     constexpr uint32 BOON_TRY_MS = 250;
     // The use spell's reach (Burn Incense: Three Yards): the user stands this close to the creature before it clicks.
     constexpr float BOON_USE_YARDS = 2.0f;
+    // A chained gather's party stand this close to a boon spawn has the boon used in its fight (Den of Nalorakk's first
+    // stand is 28 yards from Warding Incense; the reference Feral burns it 27-31 s into the key, at the stand).
+    constexpr float BOON_STAND_YARDS = 40.0f;
     // An issued order not acknowledged within this is refused{unknown}; a closed record stays this long.
     constexpr uint32 ORDER_ACK_MS = 2000;
     constexpr uint32 KEEP_MS = 60000;
@@ -91,6 +95,31 @@ namespace
     bool BoonCanUse(DungeonBoon const& boon, Player* member, Creature* live)
     {
         return BoonMeets(boon, member, live) || (boon.FormSpell && member->HasSpell(boon.FormSpell));
+    }
+
+    /// Whether \a member may use the boon at a gather's stand: a member of the run, neither the puller (it holds the pack)
+    /// nor the party's healer.
+    bool StandUser(BotInstanceController& controller, Run const& run, Player* member)
+    {
+        return controller.HasMember(member->GetGUID()) && member->GetGUID() != run.Tank && !sBotRotationMgr->IsPartyHealer(member);
+    }
+
+    /// Whether the run fights at a chained gather's party stand the boon may be used from: the stand is latched once its
+    /// collapse began, and holds while that chain's gather or fight lasts.
+    bool AtStand(Run& run)
+    {
+        if (run.Wipe || run.Ending || (!run.Chain.ChainGathering && !run.Chain.ChainFighting))
+        {
+            run.Gates.BoonStandChain = 0;
+            return false;
+        }
+        if (run.Chain.ChainGathering && run.Chain.StandKind == BotDungeonMgr::ChainStandKind::Party && run.Chain.StandAtMs
+            && run.Gates.BoonStandChain != run.Chain.ChainId)
+        {
+            run.Gates.BoonStandChain = run.Chain.ChainId;
+            run.Gates.BoonStandPos = run.Chain.StandPos;
+        }
+        return run.Gates.BoonStandChain && run.Gates.BoonStandChain == run.Chain.ChainId;
     }
 
     BotEvent BoonRow(char const* type, Player const* actor, Run const& run)
@@ -131,9 +160,13 @@ namespace
         uint32 now, bool acting, bool& needGone)
     {
         run.Gates.BoonActive = false;
+        run.Gates.BoonAtStand = false;
         needGone = false;
+        // At a chained gather's party stand beside the spawn a member uses the boon in the fight; elsewhere the puller
+        // walks the party to it between pulls.
+        bool const atStand = AtStand(run);
         // The keystone start holds the party at the Font: the boon is decided once the run goes on.
-        if (!run.Guided || !puller || !puller->IsAlive() || puller->IsInCombat() || BotKeystoneOrders::Starting(run))
+        if (!run.Guided || !puller || !puller->IsAlive() || (puller->IsInCombat() && !atStand) || BotKeystoneOrders::Starting(run))
             return false;
         if (!step || step->Action != BotGuideAction::Kill)
         {
@@ -181,24 +214,71 @@ namespace
                 built = run.Gates.BoonSpawns.emplace(entryKey, std::move(spawns)).first;
             }
 
+            auto const spent = [&](GateSpawn const& sp)
+            {
+                if (run.Gates.BoonGaveUp.count(sp.Key))
+                    return true;
+                uint64 const spawnId = sp.Key & 0xFFFFFFFFFFFFFFull;
+                if (sp.Type == 2)
+                {
+                    if (Creature* live = map->GetCreatureBySpawnId(spawnId))
+                        if (!live->IsAlive() || !live->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK))
+                            return true;
+                }
+                else if (GameObject* live = map->GetGameObjectBySpawnId(spawnId))
+                    if (!live->isSpawned() || live->HasFlag(GO_FLAG_NOT_SELECTABLE))
+                        return true;
+                return false;
+            };
+
+            if (atStand)
+            {
+                // The usable spawn nearest the stand, within its reach: a member of the stand walks to it in the fight.
+                Position const& stand = run.Gates.BoonStandPos;
+                GateSpawn const* pick = nullptr;
+                float pickYd = BOON_STAND_YARDS;
+                for (GateSpawn const& sp : built->second)
+                    if (float const yd = std::hypot(sp.X - stand.GetPositionX(), sp.Y - stand.GetPositionY()); !spent(sp) && yd <= pickYd)
+                    {
+                        pick = &sp;
+                        pickYd = yd;
+                    }
+                if (!pick)
+                    continue;
+                Creature* const live = LiveCreature(map, *pick);
+                bool able = false;
+                for (Player* const member : living)
+                    if (StandUser(controller, run, member) && BoonCanUse(boon, member, live))
+                        able = true;
+                if (!able)
+                    continue;
+                if (run.Gates.BoonCur != pick->Key)
+                {
+                    BoonRow("pick", puller, run).UInt("boss", boon.BossEntry).UInt("use_entry", boon.Entry)
+                            .UInt("spawn", pick->Key & 0xFFFFFFFFFFFFFFull).UInt("aura", boon.Aura).UInt("refresh_s", boon.RefreshS)
+                            .UInt("lacking", lacking).Str("at", "stand").UInt("chain", run.Gates.BoonStandChain).Real("stand_yd", pickYd)
+                            .Real("yd", std::hypot(pick->X - puller->GetPositionX(), pick->Y - puller->GetPositionY())).Emit();
+                    run.Gates.BoonCur = pick->Key;
+                    run.Gates.BoonBestMs = now ? now : 1;
+                }
+                run.Gates.BoonGuard.Clear();
+                run.Gates.BoonActive = true;
+                run.Gates.BoonAtStand = true;
+                run.Gates.BoonStepOrder = step->Order;
+                run.Gates.BoonPick = boon;
+                run.Gates.BoonSpawn = *pick;
+                run.Gates.BoonLacking = lacking;
+                return true;
+            }
+
             GateSpawn const* pick = nullptr;
             GateSpawn const* nearest = nullptr;
             float nearestYd = 0.0f;
             uint32 usable = 0;
             for (GateSpawn const& sp : built->second)
             {
-                if (run.Gates.BoonGaveUp.count(sp.Key))
+                if (spent(sp))
                     continue;
-                uint64 const spawnId = sp.Key & 0xFFFFFFFFFFFFFFull;
-                if (sp.Type == 2)
-                {
-                    if (Creature* live = map->GetCreatureBySpawnId(spawnId))
-                        if (!live->IsAlive() || !live->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK))
-                            continue;
-                }
-                else if (GameObject* live = map->GetGameObjectBySpawnId(spawnId))
-                    if (!live->isSpawned() || live->HasFlag(GO_FLAG_NOT_SELECTABLE))
-                        continue;
                 ++usable;
                 if (sp.Key == run.Gates.BoonCur)
                     pick = &sp;
@@ -362,7 +442,15 @@ void BotBoonOrders::Plan(BotInstanceController& controller, InstanceMap* map)
             open = nullptr;
         }
 
-        bool const arrived = puller && std::hypot(spawn.X - puller->GetPositionX(), spawn.Y - puller->GetPositionY()) <= BOON_ARRIVE_YARDS;
+        bool const atStand = run.Gates.BoonAtStand;
+        if (open && open->Boon.AtStand != atStand)
+        {
+            board.SetState(*open, OrderState::Cancelled, Reason::OtherOrder, now);
+            open = nullptr;
+        }
+        // At a gather's stand the puller holds the pack where it is: the user walks to the spawn from the stand.
+        bool const arrived = atStand
+            || (puller && std::hypot(spawn.X - puller->GetPositionX(), spawn.Y - puller->GetPositionY()) <= BOON_ARRIVE_YARDS);
         if (!open && arrived && int32(now - run.Gates.BoonRetryMs) >= 0)
         {
             // The user: the member nearest the spawn that meets the use now, else the nearest that knows the form spell.
@@ -373,8 +461,8 @@ void BotBoonOrders::Plan(BotInstanceController& controller, InstanceMap* map)
             float best = 0.0f;
             for (Player* const member : LivingOn(group, map))
             {
-                if (BotIds::IsRealPlayer(member) || sBotDungeonMgr->IsCrossing(member) || member->IsInCombat()
-                    || !controller.HasMember(member->GetGUID()))
+                if (BotIds::IsRealPlayer(member) || sBotDungeonMgr->IsCrossing(member) || !controller.HasMember(member->GetGUID())
+                    || (atStand ? !StandUser(controller, run, member) : member->IsInCombat()))
                     continue;
                 bool const meets = BoonMeets(boon, member, live);
                 if (!meets && !(boon.FormSpell && member->HasSpell(boon.FormSpell)))
@@ -409,6 +497,7 @@ void BotBoonOrders::Plan(BotInstanceController& controller, InstanceMap* map)
                 order.Boon.Meets = userMeets;
                 order.Boon.Try = run.Gates.BoonTries[spawn.Key] + 1;
                 order.Boon.Lacking = run.Gates.BoonLacking;
+                order.Boon.AtStand = atStand;
                 board.Issue(std::move(order), now);
             }
         }
@@ -419,6 +508,19 @@ void BotBoonOrders::Plan(BotInstanceController& controller, InstanceMap* map)
     {
         return order.Kind == OrderKind::Boon && !BotOrder::IsOpen(order.State) && BotOrder::Diff(now, order.StateMs) > int64(KEEP_MS);
     });
+}
+
+bool BotBoonOrders::HoldsBot(Player const* bot)
+{
+    if (!bot || !bot->IsAlive() || !bot->IsInCombat() || !bot->GetMap() || !bot->GetMap()->IsDungeon())
+        return false;
+    BotControllerRef const controller = BotControllerRef::OfObject(bot);
+    if (!controller)
+        return false;
+    for (Order const& view : std::as_const(controller->OrderBoard()).Of(OrderKind::Boon))
+        if (view.Bot == bot->GetGUID() && view.Boon.AtStand && BotOrder::IsOpen(view.State))
+            return view.State != OrderState::Fired || bot->HasUnitState(UNIT_STATE_CASTING);
+    return false;
 }
 
 bool BotBoonOrders::Execute(BotInstanceController& controller, Player* bot, Run& run, uint32 now, bool movementOverridden)
@@ -442,7 +544,8 @@ bool BotBoonOrders::Execute(BotInstanceController& controller, Player* bot, Run&
 
     if (order->State == OrderState::Issued)
     {
-        Reason const refusal = !bot->IsAlive() ? Reason::Dead : bot->IsInCombat() || sBotDungeonMgr->IsCrossing(bot) ? Reason::Busy : Reason::None;
+        Reason const refusal = !bot->IsAlive() ? Reason::Dead
+            : (bot->IsInCombat() && !order->Boon.AtStand) || sBotDungeonMgr->IsCrossing(bot) ? Reason::Busy : Reason::None;
         board.Ack(order->Id, refusal, now);
         changed = true;
         if (refusal != Reason::None)
@@ -453,7 +556,7 @@ bool BotBoonOrders::Execute(BotInstanceController& controller, Player* bot, Run&
     // The click's cast breaks on movement: the user stands until the cast ends.
     if (order->State == OrderState::Fired)
     {
-        if (!bot->IsInCombat() && bot->HasUnitState(UNIT_STATE_CASTING))
+        if ((!bot->IsInCombat() || order->Boon.AtStand) && bot->HasUnitState(UNIT_STATE_CASTING))
         {
             if (ai)
                 ai->ClaimMove(MoveOwner::Run, "dungeon_boon_cast", getMSTime() + 1000);
@@ -464,7 +567,7 @@ bool BotBoonOrders::Execute(BotInstanceController& controller, Player* bot, Run&
         return finish(false);
     }
 
-    if (bot->IsInCombat() || sBotDungeonMgr->IsCrossing(bot))
+    if ((bot->IsInCombat() && !order->Boon.AtStand) || sBotDungeonMgr->IsCrossing(bot))
         return finish(false);
     if (order->Boon.TryMs && getMSTimeDiff(order->Boon.TryMs, now) < BOON_TRY_MS)
         return finish(true);
@@ -533,6 +636,37 @@ bool BotBoonOrders::Execute(BotInstanceController& controller, Player* bot, Run&
     if (bot->isMoving())
     {
         bot->StopMoving();
+        return finish(true);
+    }
+
+    // In the fight the click is the core's spellclick on the creature (the travel hop's use refuses a fight).
+    if (bot->IsInCombat())
+    {
+        bool fit = false, handled = false;
+        if (live)
+            for (auto const& [entry, info] : sObjectMgr->GetSpellClickInfoMapBounds(live->GetEntry()))
+            {
+                if (!info.IsFitToRequirements(bot, live)
+                    || !sConditionMgr->IsObjectMeetingSpellClickConditions(live->GetEntry(), info.spellId, bot, live))
+                    continue;
+                fit = true;
+                handled = live->HandleSpellClick(bot, -1, info.spellId, TRIGGERED_NONE, &info) || handled;
+            }
+        if (live && live->IsAIEnabled())
+            live->AI()->OnSpellClick(bot, handled);
+        if (handled)
+        {
+            order->Boon.FiredMs = now ? now : 1;
+            row("used").UInt("tries", order->Boon.Try).Str("at", "stand").Real("hp_pct", bot->GetHealthPct()).Emit();
+            board.SetState(*order, OrderState::Fired, Reason::None, now);
+        }
+        else
+        {
+            row("refused").Str("reason", !live ? "no_creature" : fit ? "cast_result" : "spellclick_refused").Str("at", "stand")
+                .UInt("tries", order->Boon.Try).Real("yd", live ? bot->GetExactDist2d(live) : -1.0f).Emit();
+            board.SetState(*order, OrderState::Missed, Reason::Range, now);
+        }
+        changed = true;
         return finish(true);
     }
 

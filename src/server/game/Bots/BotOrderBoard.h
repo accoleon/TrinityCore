@@ -352,6 +352,7 @@ namespace BotOrder
         uint32 FiredMs = 0;             // the use was executed
         uint32 Lacking = 0;             // the members without the aura when it was issued
         bool Counted = false;           // the controller counted the order among the spawn's tries
+        bool AtStand = false;           // used in the fight at a chained gather's party stand beside the spawn
     };
 
     /// The fields of a pull-walk order (`BotPullApproachOrders`): the puller walks the leg's waypoints, then opens the pull
