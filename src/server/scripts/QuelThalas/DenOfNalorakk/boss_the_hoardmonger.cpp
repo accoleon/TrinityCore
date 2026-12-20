@@ -544,9 +544,10 @@ private:
 };
 
 // 1234233 - Spoiled Supplies
-// The periodic-trigger effect names no spell: each tick throws a Spoiled Supplies hit at a random player and/or a Rotten
-// Mushroom at a spot near a random player. Odd ticks throw the hit, even ticks the mushroom; with Overflowing Supplies every tick
-// also throws a mushroom.
+// The periodic-trigger effect names no spell: each of the six ticks (1100 ms) throws Spoiled Supplies at random players, two on
+// an odd tick and one on an even tick (nine hits a channel, the Mythic+ logs' 1.3-1.5, 2.0-2.4, 3.5-3.7, 3.9-4.5, 5.7-5.9 and
+// 6.1-7.1 s after the cast), and a Rotten Mushroom at a spot near a random player on the even ticks; with Overflowing Supplies
+// every tick also throws a mushroom.
 class spell_hoardmonger_spoiled_supplies : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -562,12 +563,13 @@ class spell_hoardmonger_spoiled_supplies : public AuraScript
         if (!boss || !boss->IsAIEnabled())
             return;
 
-        Unit* target = boss->AI()->SelectTarget(SelectTargetMethod::Random, 0, 100.0f, true, true);
-        if (!target)
+        bool const oddTick = aurEff->GetTickNumber() & 1;
+        std::list<Unit*> targets;
+        boss->AI()->SelectTargetList(targets, oddTick ? 2 : 1, SelectTargetMethod::Random, 0, 100.0f, true, true);
+        if (targets.empty())
             return;
 
-        bool oddTick = aurEff->GetTickNumber() & 1;
-        if (oddTick)
+        for (Unit* const target : targets)
             boss->CastSpell(target, SPELL_SPOILED_SUPPLIES_THROW, CastSpellExtraArgsInit{
                 .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
                 .TriggeringAura = aurEff
