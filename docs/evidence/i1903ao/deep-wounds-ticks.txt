@@ -1,0 +1,30 @@
+# Deep Wounds 262115 ticks on The Hoardmonger (241812), i1903ai run (telemetry Combat/damage/done, encounter 1, opened 1797750688279): ms since pull | amount
+3584 | 7040
+4589 | 7181
+5586 | 7251
+6583 | 7321
+7587 | 3345
+8590 | 7321
+9593 | 7321
+14505 | 2479
+15510 | 2479
+16507 | 5425
+17511 | 5425
+18505 | 2479
+19509 | 7113
+20504 | 9873
+21504 | 4511
+22510 | 9873
+23506 | 4511
+24509 | 8853
+25505 | 4045
+26507 | 10319
+27512 | 5725
+28504 | 12530
+29505 | 5768
+30509 | 8883
+31504 | 8732
+32508 | 9732
+# encounter_spell 262115 encounter 1: crits|hits|amount|max_hit
+14|26|175535|12530
+# pairs a tick apart: 7321/3345 = 2.19, 5425/2479 = 2.19, 9873/4511 = 2.19, 8853/4045 = 2.19 - the 'drops' are a critical tick followed by a normal one

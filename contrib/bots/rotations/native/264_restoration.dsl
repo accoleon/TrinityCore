@@ -85,6 +85,10 @@ when knows(61295) and ready(61295) -> cast 61295 first(party_members, incoming_p
 # Riptide on cooldown, spread first: a member at 85 percent or less without the bot's Riptide, else one with it.
 when knows(61295) and self_level >= 10 and ready(61295) and not target_aura(61295) and target_hp_pct <= 85 -> cast 61295 party_member
 when knows(61295) and self_level >= 10 and ready(61295) and in_combat and target_hp_pct <= 85 -> cast 61295 party_member
+# In a party (under 10 members) with two or more members at 90 percent or less, Chain Heal takes the member projected below
+# 60 percent ahead of the single-target Healing Wave: the reference Restoration (Rq8vjW6TXLaMwYPA#1, +24) casts Chain Heal 37,
+# Healing Wave 17 and Riptide 27 in the Hoardmonger fight, where the tank's melee and the party-wide damage overlap.
+when knows(1064) and self_level >= 10 and ready(1064) and in_combat and group_members < 10 and count(party_members, hp_pct <= 90) >= 2 and target_projected_hp_pct <= 59 -> cast 1064 party_member
 # Item 1033: top off with Healing Surge the member projected below 60 percent (item 1125: was 50).
 when knows(8004) and ready(8004) and target_projected_hp_pct <= 59 -> cast 8004 party_member
 # Surging Totem 444995 (replaces Healing Rain) in a raid: on cooldown at the densest ally cluster within its 40 yd range

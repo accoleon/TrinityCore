@@ -103,7 +103,7 @@ namespace BotRotationDsl
         G_InBattleground, G_InArena, G_UnderPlayerAttack,
         // The gates `native`'s rotations carry: the engine's old
         // *derived* defaults written out explicitly, the level gate, and the target-side readings.
-        G_SelfLevel, G_SelfPower, G_OwnAuraUp, G_SelfAuraRemaining, G_WeaponImbued, G_PoisonClassUp,
+        G_SelfLevel, G_SelfPower, G_OwnAuraUp, G_SelfAuraRemaining, G_SelfAuraAmountHpPct, G_WeaponImbued, G_PoisonClassUp,
         G_HealNotNeeded,
         G_DotStillRunning, G_TargetAura, G_TargetAuraRemaining, G_TargetAuraStacks, G_TargetHpPct,
         G_TargetProjectedHpPct, G_TargetIncomingPct,

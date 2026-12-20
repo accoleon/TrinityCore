@@ -147,6 +147,7 @@ GATES: dict[str, tuple[str, int]] = {
     # ---------------------------------------------------------------------------------------
     "self_level": ("int", 0),                 # `bot_rotation`.`min_level`
     "self_aura_remaining": ("int", 1),        # `self_aura_remaining_max_ms` (ms on the bot's aura)
+    "self_aura_amount_hp_pct": ("int", 2),    # effect N's amount of the bot's aura, percent of its maximum health
     "self_power": ("int", 0),                 # `min_power` / `max_power` (the bot's primary power)
     "target_hp_pct": ("int", 0),              # `target_hp_max` / `target_hp_min` (the step's target)
     # Item 766: the step's target's projected health percent `Bot.Heal.PredictMs` ahead - its health now,

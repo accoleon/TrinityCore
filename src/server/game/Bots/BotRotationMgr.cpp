@@ -849,6 +849,7 @@ namespace BotRotationDsl
         { "self_power",              G_SelfPower,            false },
         { "own_aura_up",             G_OwnAuraUp,            false, 1 },
         { "self_aura_remaining",     G_SelfAuraRemaining,    false, 1 },  // emitter column `self_aura_remaining_max_ms`
+        { "self_aura_amount_hp_pct", G_SelfAuraAmountHpPct,  false, 2 },
         { "weapon_imbued",           G_WeaponImbued,         false, 1 },
         { "poison_class_up",         G_PoisonClassUp,        false, 1 },
         { "heal_not_needed",         G_HealNotNeeded,        false, 1 },
@@ -2810,6 +2811,19 @@ namespace BotRotationDsl
 
                     Aura* const aura = FindAura(bot, uint32(EvalNumber(*node.Args[0], ctx, element)));
                     return Value::Num(aura ? int64(std::max<int32>(0, aura->GetDuration())) : 0);
+                }
+                // The amount of effect N of the bot's own aura as a percent of its maximum health (a pool or an absorb
+                // the aura holds, such as Aspect of Harmony 450508 EFFECT_4's vitality); 0 when the aura is absent.
+                case G_SelfAuraAmountHpPct:
+                {
+                    if (node.Args.size() < 2 || !bot->GetMaxHealth())
+                        return Value::Num(0);
+
+                    int64 const index = EvalNumber(*node.Args[1], ctx, element);
+                    if (index < 0 || index >= MAX_SPELL_EFFECTS)
+                        return Value::Num(0);
+                    AuraEffect const* const effect = bot->GetAuraEffect(uint32(EvalNumber(*node.Args[0], ctx, element)), uint8(index));
+                    return Value::Num(effect ? int64(effect->GetAmount() * 100.0 / double(bot->GetMaxHealth())) : 0);
                 }
                 case G_WeaponImbued:
                 {

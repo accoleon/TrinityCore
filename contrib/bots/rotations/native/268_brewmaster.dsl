@@ -27,9 +27,14 @@ when in_combat and knows(322507) and self_deadly and not has_aura(322507) and re
 # 4. Defensives: Fortifying Brew 115203; Celestial Infusion 1241059 / Celestial Brew 322507. Expel Harm
 #    322101 sits below Keg Smash (section 9).
 when in_combat and knows(115203) and self_hp_pct <= 35 and ready(115203) -> cast 115203
-# Master of Harmony (Aspect of Harmony 450508): Celestial Infusion on cooldown in combat - it starts the vitality draw
-# 450711 and grants the Potential Energy charges Harmonic Surge spends (the reference keeps 450711 up a quarter of the fight).
-when in_combat and knows(1241059) and has_aura(450508) and attackers >= 1 and ready(1241059) -> cast 1241059
+# Master of Harmony (Aspect of Harmony 450508): Celestial Infusion starts the vitality draw 450711 and grants the Potential
+# Energy charges Harmonic Surge spends. SimulationCraft's midnight master_of_harmony list: it continues a running draw
+# (450711 up, Empty Barrel 1265133 down), else draws a pool near its cap - 95 percent of maximum health (450508 EFFECT_4;
+# the pool holds at most the monk's maximum health, SimulationCraft also asks both charges banked, and the bot has no
+# maximum-charges read) - and as a filler below Keg Smash and Breath of Fire a pool of 30 percent or more, so a pull does
+# not open on an empty pool the last draw expelled.
+when in_combat and knows(1241059) and has_aura(450508) and has_aura(450711) and not has_aura(1265133) and attackers >= 1 and ready(1241059) -> cast 1241059
+when in_combat and knows(1241059) and has_aura(450508) and self_aura_amount_hp_pct(450508, 4) >= 95 and attackers >= 1 and ready(1241059) -> cast 1241059
 when in_combat and knows(1241059) and attackers >= 1 and self_hp_pct <= 70 and ready(1241059) -> cast 1241059
 when in_combat and knows(322507) and attackers >= 1 and self_hp_pct <= 70 and ready(322507) -> cast 322507
 
@@ -56,6 +61,8 @@ when victim and knows(205523) and ready(205523) -> cast 205523 victim
 # 9. Exploding Keg 325153 on a pack; Expel Harm 322101 (15 Energy) above the Keg Smash reserve.
 when in_combat and knows(325153) and enemies_within(8) >= 3 and ready(325153) -> cast_at 325153 at victim
 when in_combat and knows(322101) and self_hp_pct <= 80 and (power(3) >= 55 or not knows(121253)) and ready(322101) -> cast 322101
+# Celestial Infusion as the Master of Harmony filler (see section 4): a pool of 30 percent of maximum health or more.
+when in_combat and knows(1241059) and has_aura(450508) and self_aura_amount_hp_pct(450508, 4) >= 30 and attackers >= 1 and ready(1241059) -> cast 1241059
 
 # 10. Chi Burst 123986; execute: Touch of Death 322109.
 when victim and knows(123986) and ready(123986) -> cast 123986 victim

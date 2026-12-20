@@ -929,8 +929,8 @@ SpellEffectValue AuraEffect::CalculateAmount(Unit* caster)
         _estimatedAmount = std::clamp(*_estimatedAmount, SpellEffectInfo::MinValue, SpellEffectInfo::MaxValue);
     }
 
-    // The rolling carry of each (re)calculation: `self 1` is a recalculation of the running effect itself (no new
-    // application), whose remaining ticks are spread over a full new duration although the aura's duration is unchanged.
+    // The rolling carry of each (re)calculation: `self 1` is the running effect counting itself, as a refresh does
+    // (`Aura::SetStackAmount` recalculates before `Aura::RefreshTimers` restarts the duration).
     if (rolling)
         TC_LOG_DEBUG("spells.dmgcalc", "RollingPeriodic {} eff {} caster {} owner {} self {} remaining_ms {} aura_ms {} remaining_dmg {:.0f} new_ticks {:.2f} extra_ticks {:.2f} base {:.0f} amount {:.0f} estimate {:.0f} carry {:.0f}",
             GetId(), GetEffIndex(), caster ? caster->GetName() : std::string("?"), unitOwner->GetName(), rollingSelf ? 1 : 0,
