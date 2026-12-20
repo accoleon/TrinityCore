@@ -1,0 +1,164 @@
+encounter 17: The Hoardmonger (3207), Mythic+, map 2825, kill, 0:43 (43.7 s), group 5, started 2026-12-20 08:25:52 PST
+
+Damage done
+player        spec                role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths
+Saedragliaxt  Rogue-Outlaw        dps     338.9  bot  11224583  257044    30.8     85.5      60.5       0
+Tuflashort    Druid-Feral         dps     335.8  bot  11167238  255730    30.6     82.7      59.1       0
+Tretrarreist  Warrior-Arms        dps     339.1  bot   7813334  178926    21.4     91.0      68.7       0
+Viadokt       Monk-Brewmaster     tank    335.8  bot   5084201  116429    13.9     83.8      64.6       0
+Kukokarnt     Shaman-Restoration  healer  338.4  bot   1205401   27604     3.3     84.2      61.8       0
+
+Healing done
+player        spec                role     ilvl   amount    hps  share%  overheal%
+Kukokarnt     Shaman-Restoration  healer  338.4  3914545  89643    75.9       76.6
+Viadokt       Monk-Brewmaster     tank    335.8   908451  20804    17.6       87.5
+Tuflashort    Druid-Feral         dps     335.8   209994   4809     4.1       90.4
+Tretrarreist  Warrior-Arms        dps     339.1   102441   2346     2.0       82.8
+Saedragliaxt  Rogue-Outlaw        dps     338.9    21235    486     0.4       98.9
+
+Damage taken by player
+player        role     amount  absorbed   dtps  deaths
+Viadokt       tank    2393220   2097297  54805       0
+Kukokarnt     healer  1136909     62560  26035       0
+Tuflashort    dps      958296    482127  21945       0
+Tretrarreist  dps      915487    401776  20965       0
+Saedragliaxt  dps      775410    418406  17757       0
+
+Damage taken by ability (top 10)
+  spell  ability           attacker          amount  share%  absorbed  hits  max_hit  victims
+1234681  Ravenous Bellow   The Hoardmonger  2270313    36.7   1798936    55   184131        5
+      0  Melee             The Hoardmonger  1200876    19.4   1102811     5    38022        1
+1234846  Toxic Spores      The Hoardmonger   898997    14.5     92993    27    62702        5
+1234734  Spoiled Supplies  The Hoardmonger   884861    14.3    194205     9   108388        5
+ 124255  Stagger           player            459375     7.4    273221    72    15279        1
+1235129  Bonespike Slam    The Hoardmonger   421746     6.8         0     1   421746        1
+1235405  Bonespiked        The Hoardmonger    43154     0.7         0     3    15566        2
+
+Spells (top 10 per player)
+player        kind    source        spell  name                     amount  share%  hits  crit%     avg  casts
+Viadokt       damage               100780  Tiger Palm               831444    16.4     8   37.5  103930      8
+Viadokt       damage              1265133  Empty Barrel             524073    10.3     8   50.0   65509
+Viadokt       damage               322109  Touch of Death           513297    10.1     1    0.0  513297      1
+Viadokt       damage               205523  Blackout Kick            508077    10.0    10   60.0   50808      8
+Viadokt       damage              1271011  Harmonic Surge           489722     9.6    10   20.0   48972
+Viadokt       damage               121253  Keg Smash                455696     9.0    11   45.5   41427      8
+Viadokt       damage               450763  Aspect of Harmony        317485     6.2    48    0.0    6614
+Viadokt       damage               452333  Overwhelming Force       284335     5.6    14    0.0   20310
+Viadokt       damage              1292919  Coalescence              209655     4.1    31    0.0    6763
+Viadokt       damage                    0  Melee                    193648     3.8    17   29.4   11391
+Kukokarnt     damage               378597  Acid Rain                829615    68.8    39   30.8   21272
+Kukokarnt     damage               285452  Lava Burst               245816    20.4     2  100.0  122908
+Kukokarnt     damage               188389  Flame Shock               98583     8.2    14   42.9    7042
+Kukokarnt     damage              1310209  Void Eruption             21078     1.7     4   25.0    5270
+Kukokarnt     damage              1286970  Rune of Unleashed Fire     7301     0.6     1    0.0    7301
+Kukokarnt     damage              1287663  Rune of Lingering          3008     0.2     8    0.0     376
+Kukokarnt     absorb              1307578  Soulcoil Barrier        1673116    42.7    68    0.0   24605
+Kukokarnt     heal                   1064  Chain Heal               506874    12.9    14   35.7   36205      4
+Kukokarnt     heal    pet 256196  1267745  Stormstream Totem        380747     9.7    66   47.0    5769
+Kukokarnt     heal                  77472  Healing Wave             335948     8.6    11   72.7   30541     11
+Tuflashort    damage              1271863  Unseen Slash            1655960    14.8    23   30.4   71998
+Tuflashort    damage                 1079  Rip                     1532753    13.7    36   44.4   42576      3
+Tuflashort    damage               441591  Ravage                  1439688    12.9     6   33.3  239948      6
+Tuflashort    damage                    0  Melee                   1328106    11.9    63   33.3   21081
+Tuflashort    damage                 5221  Shred                   1195941    10.7    13   76.9   91995     12
+Tuflashort    damage                22568  Ferocious Bite           983132     8.8     6   33.3  163855      6
+Tuflashort    damage               155722  Rake                     972859     8.7    24   50.0   40536
+Tuflashort    damage               441812  Dreadful Wound           448383     4.0    19   10.5   23599
+Tuflashort    damage              1244079  Frantic Frenzy           321822     2.9     9   33.3   35758
+Tuflashort    damage               391356  Tear                     301125     2.7    12   41.7   25094
+Tretrarreist  damage               260798  Execute                 1365593    17.5    10   70.0  136559
+Tretrarreist  damage                12294  Mortal Strike           1212856    15.5    11   36.4  110260     11
+Tretrarreist  damage                50622  Bladestorm               772538     9.9     9   66.7   85838
+Tretrarreist  damage               445579  Slayer's Strike          768853     9.8     6   83.3  128142
+Tretrarreist  damage               446005  Reap the Storm           677469     8.7     6   66.7  112912
+Tretrarreist  damage                    0  Melee                    508255     6.5    19   15.8   26750
+Tretrarreist  damage                 7384  Overpower                397126     5.1     3   66.7  132375      3
+Tretrarreist  damage              1306624  Perfected Guillotine     352035     4.5     4    0.0   88009
+Tretrarreist  damage              1269383  Heroic Strike            341921     4.4     2  100.0  170960      2
+Tretrarreist  damage                  845  Cleave                   291065     3.7     7   42.9   41581      6
+Saedragliaxt  damage                22482  Blade Flurry            3384612    30.2    48    0.0   70513
+Saedragliaxt  damage                    0  Melee                   1226608    10.9    95   41.1   12912
+Saedragliaxt  damage                86392  Main Gauche              961518     8.6    32   50.0   30047
+Saedragliaxt  damage               315341  Between the Eyes         711555     6.3     5   60.0  142311      5
+Saedragliaxt  damage                57842  Killing Spree            650150     5.8    18   38.9   36119
+Saedragliaxt  damage                57841  Killing Spree            580642     5.2    18   27.8   32258
+Saedragliaxt  damage              1306624  Perfected Guillotine     514140     4.6     3   33.3  171380
+Saedragliaxt  damage               331850  Blade Flurry             512723     4.6    11   45.5   46611
+Saedragliaxt  damage               185763  Pistol Shot              467791     4.2    18   72.2   25988      6
+Saedragliaxt  damage               441144  Unseen Blade             455788     4.1    11   45.5   41435
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key           value  text
+0:00  cooldown     2983.0  Saedragliaxt (dps) Sprint
+0:00  cooldown  1297761.0  Viadokt (tank) Voracious Heart of Ula'tek
+0:00  cooldown    13750.0  Saedragliaxt (dps) Adrenaline Rush
+0:00  cooldown  1297761.0  Tuflashort (dps) Voracious Heart of Ula'tek
+0:00  cooldown  1291894.0  Kukokarnt (healer) Soulcoiler Ritual Vessel
+0:00  cooldown   107574.0  Tretrarreist (dps) Avatar
+0:00  cooldown    31224.0  Saedragliaxt (dps) Cloak of Shadows
+0:00  cooldown   102543.0  Tuflashort (dps) Incarnation: Avatar of Ashamane
+0:00  cooldown     5277.0  Saedragliaxt (dps) Evasion
+0:01  cooldown   115203.0  Viadokt (tank) Fortifying Brew
+0:03  cooldown   446035.0  Tretrarreist (dps) Bladestorm
+0:10  cooldown   106898.0  Tuflashort (dps) Stampeding Roar
+0:12  cooldown  1241059.0  Viadokt (tank) Celestial Infusion
+0:14  cooldown    51690.0  Saedragliaxt (dps) Killing Spree
+0:24  cooldown  1277933.0  Saedragliaxt (dps) Preparation
+0:25  cooldown    13750.0  Saedragliaxt (dps) Adrenaline Rush
+0:25  cooldown  1241059.0  Viadokt (tank) Celestial Infusion
+0:28  cooldown    51690.0  Saedragliaxt (dps) Killing Spree
+0:31  cooldown     2094.0  Saedragliaxt (dps) Blind
+0:40  cooldown   322109.0  Viadokt (tank) Touch of Death
+
+Encounter note counts
+key        n
+cooldown  20
+
+Targets
+ entry  name               max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+241812  The Hoardmonger      29740680     29733160    29733160        29733160     100.0       1.0       1
+229296  Orb of Ascendance     4248669            0           0               0                           0
+229296  Orb of Ascendance     4248669            0           0               0                           0
+229296  Orb of Ascendance     4248669            0           0               0                           0
+229296  Orb of Ascendance     4248669            0           0               0                           0
+229296  Orb of Ascendance     4248669            0           0               0                           0
+229296  Orb of Ascendance     4248669            0           0               0                           0
+229296  Orb of Ascendance     4248669            0           0               0                           0
+229296  Orb of Ascendance     4248669            0           0               0                           0
+
+Damage by target per phase (players' damage_done rows); phase source: none
+phase  stage  t           entry  name                M    k/s
+    1  Fight  0:00-0:43  241812  The Hoardmonger  29.7  681.1
+
+Enemy units: first damage taken, death and lifetime (s into the pull; alive = still alive at the kill)
+ entry  name             unit    first_s  death_s  life_s
+241812  The Hoardmonger  1           0.0  43.7       43.7
+241812  The Hoardmonger  median           0 alive    43.7
+
+check: health lost over the targets 29733160, damage_all 29733160, damage_players 29733160; player damage rows (amount only, absorbs and overkill excluded) 29733160
+
+Interrupts: per enemy spell, the cast bars begun (Combat.timeline.entry cast_bar added, one per cast), interrupted (interrupt_outcome interrupted), kicks fired (interrupt what=kick), doubled (2+ kicks at one cast_id), wasted (interrupt_outcome not-casting or not-interruptible)
+  spell  ability            begun  interrupted  fraction  kicks  kicks/interrupted  doubled  wasted  kickers
+1234681  Ravenous Bellow        1            0       0.0      0                           0       0
+1235129  Bonespike Slam         1            0       0.0      0                           0       0
+ 461904  Cosmic Ascension       0            4                4                1.0        0       0  Kukokarnt (Shaman-Restoration) 1, Saedragliaxt (Rogue-Outlaw) 1, Tretrarreist (Warrior-Arms) 1, Tuflashort (Druid-Feral) 1
+   2782  Remove Corruption      0            0                0                           0       0
+   5277  Evasion                0            0                0                           0       0
+  31224  Cloak of Shadows       0            0                0                           0       0
+ 115203  Fortifying Brew        0            0                0                           0       0
+ 218164  Detox                  0            0                0                           0       0
+1234740  Rotten Mushroom        0            0                0                           0       0
+
+Controller orders per spell (Group.controller.order: issued, refused by reason, expired, reassigned = issued with replaces, landed, missed)
+  spell  ability            issued  refused  expired  reassigned  landed  missed
+ 461904  Cosmic Ascension        4  0              0           0       4       0
+   2782  Remove Corruption       2  0              0           0       2       0
+   5277  Evasion                 0  0              0           0       1       0
+  31224  Cloak of Shadows        0  0              0           0       1       0
+ 115203  Fortifying Brew         0  0              0           0       0       1
+ 218164  Detox                   2  0              0           0       2       0
+1234740  Rotten Mushroom        10  0              0           0      10       0
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1903bl encounter 17 --json)
