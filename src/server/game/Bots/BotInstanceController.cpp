@@ -698,6 +698,13 @@ std::vector<uint32> BotInstanceController::KillFirstEntries() const
     return itr == KillFirstByMap.end() ? std::vector<uint32>() : itr->second;
 }
 
+bool BotInstanceController::IsKillFirst(uint32 mapId, uint32 entry)
+{
+    std::shared_lock<std::shared_mutex> guard(KillFirstLock);
+    auto const itr = KillFirstByMap.find(mapId);
+    return itr != KillFirstByMap.end() && std::find(itr->second.begin(), itr->second.end(), entry) != itr->second.end();
+}
+
 void BotInstanceController::OnInstanceMapUpdate(InstanceMap* map, uint32 diff)
 {
     if (std::shared_ptr<BotInstanceController> const controller = Registry().Find(map->GetInstanceId()))

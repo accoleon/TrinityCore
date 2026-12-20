@@ -559,6 +559,10 @@ std::vector<BotAI::TankThreatEntry> BotAI::BuildTankThreatView()
     {
         if (!IsAssistTargetInReach(mob) || CarriesNoDamageMark(mob))
             continue;
+        // A kill-first creature (a guide `kill_first` line) is the damage dealers' to kill where it stands; the tank keeps
+        // the rest.
+        if (mob->GetTypeId() == TYPEID_UNIT && BotInstanceController::IsKillFirst(me->GetMapId(), mob->GetEntry()))
+            continue;
         view.push_back(ClassifyForTank(mob));
     }
     return view;

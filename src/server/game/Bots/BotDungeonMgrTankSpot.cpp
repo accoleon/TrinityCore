@@ -583,6 +583,9 @@ bool BotDungeonMgr::TankSightPull(Player* tank, Run& run, Unit* target, bool inR
     Creature* const creature = target->ToCreature();
     if (!creature || !creature->IsAlive())
         return false;
+    // A kill-first creature (a summon such as Starvation Effigy) is killed where it stands: it never walks out to a sight point.
+    if (BotInstanceController::IsKillFirst(tank->GetMapId(), creature->GetEntry()))
+        return false;
     ObjectGuid const guid = target->GetGUID();
 
     auto const row = [&](char const* result)

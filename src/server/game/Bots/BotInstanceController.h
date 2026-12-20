@@ -369,6 +369,8 @@ public:
     /// The creature entries the damage dealers of this instance's parties kill first while one fights them, in priority
     /// order (the guide's `kill_first` lines; empty: none). The target lane plans them (`BotAI::PlanTargetOrders`).
     std::vector<uint32> KillFirstEntries() const;
+    /// Whether \a entry is one of map \a mapId's kill-first creatures (`LoadKillFirst`).
+    static bool IsKillFirst(uint32 mapId, uint32 entry);
 
     /// The controller's mutex, held by `Lock`. While one thread holds another controller, a further controller is
     /// only try-locked: a lookup that cannot take it answers "no run".
