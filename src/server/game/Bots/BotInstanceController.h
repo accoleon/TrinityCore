@@ -390,6 +390,12 @@ public:
     /// The creature entries the damage dealers of this instance's parties kill first while one fights them, in priority
     /// order (the guide's `kill_first` lines; empty: none). The target lane plans them (`BotAI::PlanTargetOrders`).
     std::vector<uint32> KillFirstEntries() const;
+    /// (Re)load `characters.bot_dungeon_carry_kill` (the guides' `carry_kill` lines); at world init and by
+    /// `.bots navlinks reload`. Swapped whole.
+    static void LoadCarryKill(bool reload = false);
+    /// The order the damage dealers kill the creatures carried into boss \a bossEntry's pull in (the guide's `carry_kill`
+    /// line of the boss; empty: none). The target lane plans them first, in this order (`BotAI::PlanTargetOrders`).
+    std::vector<uint32> CarryKillEntries(uint32 bossEntry) const;
     /// Whether \a entry is one of map \a mapId's kill-first creatures (`LoadKillFirst`).
     static bool IsKillFirst(uint32 mapId, uint32 entry);
     /// (Re)load `characters.bot_dungeon_lust` (the guides' `lust` lines) with the spawns of each named Mythic Keystone
@@ -455,7 +461,7 @@ public:
 
     /// The instance map's tick (its worker, end of `InstanceMap::Update`): plans the kick orders of the runs' parties
     /// (`BotRotationMgr::PlanKickOrders`), their tactic orders (`BotRotationMgr::PlanTacticOrders`) and their group cooldown
-    /// orders (`BotRotationMgr::PlanCooldownOrders`) and their external orders (`BotRotationMgr::PlanExternalOrders`) and dispel orders (`BotRotationMgr::PlanDispelOrders`) and soak orders (`BotSoakOrders::Plan`) and walk-out and stand orders (`BotPositionOrders::Plan`) and tank orders (`BotTankOrders::Plan`) and the damage dealers' target orders (`BotAI::PlanTargetOrders`) and the battle res and personal defensive orders (`BotRotationMgr::PlanResourceOrders`) and the keystone start's orders (`BotKeystoneOrders::Plan`) and the guide boons' orders (`BotBoonOrders::Plan`) and the pull walk's orders (`BotPullApproachOrders::Plan`) and the death and wipe recovery's orders (`BotRecoveryOrders::Plan`), and closes the runs whose party is gone, throttled to one check every two seconds.
+    /// orders (`BotRotationMgr::PlanCooldownOrders`) and their external orders (`BotRotationMgr::PlanExternalOrders`) and dispel orders (`BotRotationMgr::PlanDispelOrders`) and soak orders (`BotSoakOrders::Plan`) and walk-out and stand orders (`BotPositionOrders::Plan`) and tank orders (`BotTankOrders::Plan`) and the damage dealers' target orders (`BotAI::PlanTargetOrders`) and the battle res and personal defensive orders (`BotRotationMgr::PlanResourceOrders`) and the keystone start's orders (`BotKeystoneOrders::Plan`) and the guide boons' orders (`BotBoonOrders::Plan`) and the carry decisions (`BotCarryOrders::Plan`) and the pull walk's orders (`BotPullApproachOrders::Plan`) and the death and wipe recovery's orders (`BotRecoveryOrders::Plan`), and closes the runs whose party is gone, throttled to one check every two seconds.
     void Update(InstanceMap* map, uint32 diff);
 
     // ---- InstanceMap hooks --------------------------------------------------------------------------------------

@@ -1,0 +1,387 @@
+diff --git a/dungeon_guides/den-of-nalorakk.guide b/dungeon_guides/den-of-nalorakk.guide
+index 41ef4f3..e432ca7 100644
+--- a/dungeon_guides/den-of-nalorakk.guide
++++ b/dungeon_guides/den-of-nalorakk.guide
+@@ -71,8 +71,15 @@ route keystone 9 spawn 11000545 | reference first hit 69-69 s, 7 forces: Keen-Ey
+ route keystone 10 spawn 11000530,11000525,11000529,11000535,11000505 | reference first hit 115-115 s, 20 forces: Curious Yearling x2, Earthwhisper Tender x1, Territorial Matriarch x1, Thornclaw Gatherer x1
+ route keystone 11 spawn 11000618,11000611,11000613,11000619,11000608,11000625,11000620,11000622 | reference first hit 121-122 s; the Spirit of Hunger 11000625 pack joins at 122 s in the pooled runs (21 of 24), 8 forces plus the Spirit pack: Curious Yearling x4, Territorial Matriarch x1
+ route keystone 12 spawn 11000594,11000603,11000600,11000601 | reference first hit 124-133 s and 2 linked, 24 forces: Earthwhisper Tender x2, Thornclaw Gatherer x2
+-route keystone 13 spawn 11000564,11000562,11000592 | reference first hit 235-236 s, 17 forces: Earthwhisper Tender x1, Thornclaw Gatherer x2
+-route keystone 14 spawn 11000551,11000567,11000557 | reference first hit 239-239 s, 8 forces: Curious Yearling x2, Territorial Matriarch x1
++# Route pulls 13 and 14 are carried into The Hoardmonger's pull: the party walks past them until the boss's gate is
++# open, gathers them, brings them into the room and pulls the boss while they live. Per stored run
++# (docs/evidence/i1903bj/ref-carry.txt): route 14 (Territorial Matriarch, two Curious Yearlings) fights with the boss at
++# +4, +5 and +11..+25, its first hit 3-40 s before the boss pull; route 13 (Earthwhisper Tender, Thornclaw Gatherers) at
++# +21..+25 only (+15..+19 kill it 60-120 s before the boss). Route 13's lower bound sits between +19 and +21, the nearest
++# logged levels without and with it.
++route keystone 13 spawn 11000564,11000562,11000592 into 241812 keys 20 | reference first hit 235-236 s, 17 forces: Earthwhisper Tender x1, Thornclaw Gatherer x2
++route keystone 14 spawn 11000551,11000567,11000557 into 241812 keys 4 | reference first hit 239-239 s, 8 forces: Curious Yearling x2, Territorial Matriarch x1
++carry_kill 241812 241809 241814 | the carried kill order: Curious Yearlings die 2-22 s into the boss fight, the Earthwhisper Tender next (40-94 s at +21..+25), the Thornclaw Gatherers and the Territorial Matriarch with the boss's cleave
+ kill 241812 4251.58 -5241.55 2514 | The Hoardmonger
+ tip EVERYONE Before the fight, gather six offerings from the Berry Bushes, Salmon Pools and Barrels of Apples; the boss stays immune until then.
+ tip EVERYONE Spoiled Supplies grows Rotten Mushrooms around the room. Step on them to destroy them before they burst as Putrid Burst, which can wipe the party.
+diff --git a/tools/dungeon-guide/README.md b/tools/dungeon-guide/README.md
+index cf30e31..26b3289 100644
+--- a/tools/dungeon-guide/README.md
++++ b/tools/dungeon-guide/README.md
+@@ -36,6 +36,7 @@ gate 241812 28803 6                # boss entry, world state id, value (done whe
+ with creature 244941 | comment     # an entry the party uses for the gate (gameobject|creature [gossip M O])
+ boon 241812 creature 257419 aura 1271545 [refresh S] [form SPELL] | comment   # an object used for a party aura
+ kill_first 245567 [ENTRY...] | comment   # trash the damage dealers switch to while it fights the party
++carry_kill 241812 241809 [ENTRY...] | comment   # the kill order of the creatures carried into the boss's pull
+ lust route 7 | comment             # a Mythic Keystone route pull the party casts its Bloodlust on
+ walk X Y Z UIMAP | label           # a point walked before the next kill (z is for the checks only)
+ kill 241812 X Y UIMAP [radius R] | boss name
+@@ -64,6 +65,20 @@ Fury of the Aspects) 3 s later from the member with the spell ready within 40 yd
+ sated. Keystone trash with no `lust` line is never lusted on; a boss pull's lust is its pull plan's. Table
+ `bot_dungeon_lust` (`map_id`, `difficulty_id` = 8, `pull`), its spawns read from `bot_dungeon_route_pull`.
+ 
++A `route DIFFICULTY PULL spawn S[,S...] [into BOSS [keys MIN[-MAX]]] | label` line is one pull of the difficulty's pull
++route (`keystone` = Mythic Keystone, DifficultyID 8), in route order, bound to the `kill` after it. `into BOSS` (the
++entry of that next `kill`) carries the pull into the boss's pull: once the boss can be pulled (its gate is open), the
++puller gathers every carried pull of the boss as one chained pull, brings the creatures to the boss and pulls it while
++they live; the damage dealers kill the carried creatures first (`BotTargetPlan`, after the guide's kill-first
++creatures, in the `carry_kill` order) while their cleave reaches the boss. `keys MIN[-MAX]` holds the carry to those keystone levels; at other
++levels the pull is fought where it is pulled. Table `bot_dungeon_route_pull` (`into_boss`, `key_min`, `key_max`),
++compiled by `--encounters`; `BotCarryOrders` (what waits for the carry boss), `BotPullApproachOrders` (the carry
++gather).
++
++A `carry_kill BOSS ENTRY [ENTRY...] | comment` line is the order the damage dealers kill the creatures carried into
++BOSS's pull in (a `route ... into BOSS` line names the boss): the listed entries first, in order, then the rest. Table
++`bot_dungeon_carry_kill` (`map_id`, `boss_entry`, `idx`, `entry`), loaded by `BotInstanceController::LoadCarryKill`.
++
+ Run order is file order. A `tip` follows its `kill` (or opens the guide); a `walk` belongs to the next `kill`;
+ a `use` ends a walk chain, so walks come after it, never before. There is no gather step kind.
+ 
+diff --git a/tools/dungeon-guide/compile_dungeon_guide.py b/tools/dungeon-guide/compile_dungeon_guide.py
+index b9b5632..86e2874 100755
+--- a/tools/dungeon-guide/compile_dungeon_guide.py
++++ b/tools/dungeon-guide/compile_dungeon_guide.py
+@@ -143,14 +143,19 @@ class Pull:
+ 
+ @dataclass
+ class RoutePull:
+-    """A `route DIFFICULTY PULL spawn S[,S...] | label` line: one pull of the difficulty's pull route, in route order,
+-    bound to the `kill` line after it (`boss`, 0 after the last kill)."""
++    """A `route DIFFICULTY PULL spawn S[,S...] [into BOSS [keys MIN[-MAX]]] | label` line: one pull of the difficulty's
++    pull route, in route order, bound to the `kill` line after it (`boss`, 0 after the last kill). `into` carries the
++    pull into that boss's pull: the party brings the pull's creatures to the boss and pulls the boss while they live;
++    `keys` limits the carry to those Mythic Keystone levels (MAX 0: no upper bound)."""
+     line: int
+     difficulty: int
+     number: int
+     spawns: list
+     label: str
+     boss: int = 0
++    into: int = 0
++    key_min: int = 0
++    key_max: int = 0
+ 
+ 
+ @dataclass
+@@ -236,6 +241,7 @@ class Guide:
+     boons: list = field(default_factory=list)
+     kill_first: list = field(default_factory=list)  # (line, creature entry, comment), in priority order
+     lusts: list = field(default_factory=list)       # (line, Mythic Keystone route pull number, comment), in file order
++    carry_kills: list = field(default_factory=list)  # (line, carry boss entry, creature entry, comment), in kill order
+     kills: list = field(default_factory=list)
+     pulls: list = field(default_factory=list)
+     pull_entries: dict = field(default_factory=dict)  # spawn id -> creature entry, read from world.creature
+@@ -433,6 +439,15 @@ def _check_body(guide, path, problems, line):
+     for boon in guide.boons:
+         if boon.boss not in kill_entries:
+             problems.add(path, boon.line, f"boon boss {boon.boss} is not the entry of a `kill` line")
++    route_bosses(guide)
++    for r in guide.routes:
++        if r.into and r.into != r.boss:
++            problems.add(path, r.line, f"route pull {r.number} goes into {r.into}, not the next `kill` "
++                                       f"({r.boss or 'none after it'})")
++    carried_into = {r.into for r in guide.routes if r.into}
++    for line, boss, _e, _c in getattr(guide, "carry_kills", []):
++        if boss not in carried_into:
++            problems.add(path, line, f"carry_kill boss {boss} has no `route ... into {boss}` line")
+     ids = 0
+     for k in guide.kills:
+         ids += 1 + len(k.tips)
+@@ -544,6 +559,19 @@ def _parse_line(g, word, rest, lineno, pending, prev):
+                     raise _Bad(f"kill_first entry {entry} is already given on line {other[0]}")
+             g.kill_first.append((lineno, entry, comment))
+         return prev
++    if word == "carry_kill":
++        head, comment = _split_label(rest)
++        t = head.split()
++        if len(t) < 2:
++            raise _Bad("expected `carry_kill BOSS ENTRY [ENTRY...] | comment`")
++        boss = _uint(t[0], "carry boss entry")
++        for x in t[1:]:
++            entry = _uint(x, "creature entry")
++            for other in g.carry_kills:
++                if other[1] == boss and other[2] == entry:
++                    raise _Bad(f"carry_kill entry {entry} of boss {boss} is already given on line {other[0]}")
++            g.carry_kills.append((lineno, boss, entry, comment))
++        return prev
+     if word == "lust":
+         head, comment = _split_label(rest)
+         t = head.split()
+@@ -606,12 +634,29 @@ def _parse_line(g, word, rest, lineno, pending, prev):
+         head, label = _split_label(rest)
+         t = head.split(None, 3)
+         if len(t) != 4 or t[2] != "spawn":
+-            raise _Bad("expected `route DIFFICULTY PULL spawn SPAWN[,SPAWN...] | label`")
++            raise _Bad("expected `route DIFFICULTY PULL spawn SPAWN[,SPAWN...] [into BOSS [keys MIN[-MAX]]] | label`")
+         difficulty = ROUTE_DIFFICULTIES.get(t[0].lower()) or _uint(t[0], "difficulty (keystone, mythic, heroic, normal or a DifficultyID)")
+         number = _uint(t[1], "route pull number")
+         if number == 0:
+             raise _Bad("a route pull number starts at 1")
+-        spawns = [_uint(x, "spawn id", 0xFFFFFFFFFFFFFFFF) for x in t[3].replace(" ", "").split(",")]
++        m = re.match(r"(.*?)\s+(into\b.*)$", t[3])
++        spawn_text, carry = (m.group(1), m.group(2)) if m else (t[3], "")
++        into, key_min, key_max = 0, 0, 0
++        if carry:
++            c = carry.split()
++            if len(c) not in (2, 4) or c[0] != "into" or (len(c) == 4 and c[2] != "keys"):
++                raise _Bad("expected `into BOSS [keys MIN[-MAX]]` after the spawns")
++            into = _uint(c[1], "into boss entry")
++            if len(c) == 4:
++                m = re.fullmatch(r"(\d+)(?:-(\d+))?", c[3])
++                if not m:
++                    raise _Bad("expected `keys MIN` or `keys MIN-MAX` (keystone levels)")
++                key_min, key_max = int(m.group(1)), int(m.group(2) or 0)
++                if key_min == 0 or (key_max and key_max < key_min):
++                    raise _Bad("a keys range starts at 1 and does not end below its start")
++            if difficulty != ROUTE_DIFFICULTIES["keystone"] and len(c) == 4:
++                raise _Bad("`keys` is for a keystone route")
++        spawns = [_uint(x, "spawn id", 0xFFFFFFFFFFFFFFFF) for x in spawn_text.replace(" ", "").split(",")]
+         if len(set(spawns)) != len(spawns):
+             raise _Bad("a spawn is listed twice in the route pull")
+         for other in g.routes:
+@@ -622,9 +667,9 @@ def _parse_line(g, word, rest, lineno, pending, prev):
+             if set(other.spawns) & set(spawns):
+                 raise _Bad(f"spawn {sorted(set(other.spawns) & set(spawns))[0]} is already on route pull {other.number} "
+                            f"(line {other.line})")
+-        g.routes.append(RoutePull(lineno, difficulty, number, spawns, label))
++        g.routes.append(RoutePull(lineno, difficulty, number, spawns, label, 0, into, key_min, key_max))
+         return prev
+-    raise _Bad(f"unknown line {word!r} (dungeon, raid, map, floor, faction, levels, tip, use, gate, with, boon, kill_first, lust, walk, "
++    raise _Bad(f"unknown line {word!r} (dungeon, raid, map, floor, faction, levels, tip, use, gate, with, boon, kill_first, carry_kill, lust, walk, "
+                "kill, pull, route, wing, encounter)")
+ 
+ 
+@@ -1031,6 +1076,11 @@ def check_world(guide, world, uimap_index, problems):
+     for line, entry, _c in guide.kill_first:
+         if entry not in known:
+             problems.add(path, line, f"kill_first entry {entry} is not in world.creature_template")
++    carried = {e for _l, _b, e, _c in guide.carry_kills}
++    known = world.creature_names(carried) if carried else {}
++    for line, _boss, entry, _c in guide.carry_kills:
++        if entry not in known:
++            problems.add(path, line, f"carry_kill entry {entry} is not in world.creature_template")
+     uses = _uses_of(guide)
+     creature_ids = {e for _l, t, e, _m, _o in uses if t == "creature"}
+     object_ids = {e for _l, t, e, _m, _o in uses if t == "gameobject"}
+@@ -1194,6 +1244,18 @@ KILL_FIRST_SQL = (
+     "  PRIMARY KEY (`map_id`, `entry`)\n"
+     ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='Bots: trash the damage dealers kill first (dungeon guide)';\n")
+ 
++# `bot_dungeon_carry_kill`: the order the damage dealers kill the creatures carried into a boss's pull in
++# (`route ... into BOSS`; BotInstanceController's target lane, BotAI::PlanTargetOrders).
++CARRY_KILL_SQL = (
++    "CREATE TABLE IF NOT EXISTS `bot_dungeon_carry_kill` (\n"
++    "  `map_id` INT UNSIGNED NOT NULL,\n"
++    "  `boss_entry` INT UNSIGNED NOT NULL COMMENT 'the boss the creatures are carried into',\n"
++    "  `idx` INT UNSIGNED NOT NULL COMMENT 'the kill order: the lowest first',\n"
++    "  `entry` INT UNSIGNED NOT NULL COMMENT 'a carried creature entry',\n"
++    "  `comment` VARCHAR(255) NOT NULL DEFAULT '',\n"
++    "  PRIMARY KEY (`map_id`, `boss_entry`, `entry`)\n"
++    ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='Bots: the kill order of the creatures carried into a boss pull (dungeon guide)';\n")
++
+ # `bot_dungeon_lust`: the Mythic Keystone route pulls the party lusts on (BotRotationMgr::PlanLustOrders, its spawns
+ # from `bot_dungeon_route_pull`).
+ LUST_SQL = (
+@@ -1246,6 +1308,8 @@ ROUTE_PULL_SQL = (
+     "  PRIMARY KEY (`map_id`, `difficulty_id`, `pull`, `ordinal`),\n"
+     "  UNIQUE KEY `spawn` (`map_id`, `difficulty_id`, `spawn_id`)\n"
+     ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='Bots: the pull route of a dungeon difficulty (dungeon guide)';\n")
++# The carry columns `into_boss`, `key_min`, `key_max` (`route ... into BOSS [keys MIN[-MAX]]`) are added by `route_sql`
++# when missing, so the migration re-runs.
+ 
+ 
+ def route_bosses(body):
+@@ -1270,16 +1334,24 @@ def check_routes_world(guides, world, problems):
+ 
+ def route_sql(guides):
+     """`bot_dungeon_route_pull` holds only guide rows: every row is deleted and each guide's route inserted again."""
+-    out = [ROUTE_PULL_SQL, "DELETE FROM `bot_dungeon_route_pull`;\n"]
++    out = [ROUTE_PULL_SQL,
++           _add_column_sql("bot_dungeon_route_pull", "into_boss", "INT UNSIGNED NOT NULL DEFAULT 0 COMMENT "
++                           "''the boss pull the route pull is carried into (route ... into), 0 = fought where it is pulled''"),
++           _add_column_sql("bot_dungeon_route_pull", "key_min", "INT UNSIGNED NOT NULL DEFAULT 0 COMMENT "
++                           "''the lowest keystone level the carry holds at, 0 = every level''"),
++           _add_column_sql("bot_dungeon_route_pull", "key_max", "INT UNSIGNED NOT NULL DEFAULT 0 COMMENT "
++                           "''the highest keystone level the carry holds at, 0 = no upper bound''"),
++           "DELETE FROM `bot_dungeon_route_pull`;\n"]
+     rows = []
+     for g in guides:
+         for body in _bodies(g):
+             route_bosses(body)
+-            rows += [f"({g.map_id}, {r.difficulty}, {r.number}, {n}, {sp}, {body.pull_entries.get(sp, 0)}, {r.boss})"
++            rows += [f"({g.map_id}, {r.difficulty}, {r.number}, {n}, {sp}, {body.pull_entries.get(sp, 0)}, {r.boss}, "
++                     f"{r.into}, {r.key_min}, {r.key_max})"
+                      for r in body.routes for n, sp in enumerate(r.spawns)]
+     if rows:
+         out.append("INSERT INTO `bot_dungeon_route_pull` (`map_id`, `difficulty_id`, `pull`, `ordinal`, `spawn_id`, `entry`, "
+-                   "`boss_entry`) VALUES\n" + ",\n".join(rows) + ";\n")
++                   "`boss_entry`, `into_boss`, `key_min`, `key_max`) VALUES\n" + ",\n".join(rows) + ";\n")
+     return "".join(out)
+ 
+ 
+@@ -1305,6 +1377,7 @@ def guide_sql(guide, names, spawns, entrance, offline):
+     out.append(f"DELETE FROM bot_dungeon_boon WHERE map_id = {m};\n")
+     out.append(f"DELETE FROM bot_dungeon_kill_first WHERE map_id = {m};\n")
+     out.append(f"DELETE FROM bot_dungeon_lust WHERE map_id = {m};\n")
++    out.append(f"DELETE FROM bot_dungeon_carry_kill WHERE map_id = {m};\n")
+     i = 0
+     for body in _bodies(guide):
+         for r in step_records(body, names):
+@@ -1351,6 +1424,11 @@ def guide_sql(guide, names, spawns, entrance, offline):
+     for idx, (_line, entry, comment) in enumerate(guide.kill_first):
+         out.append("INSERT INTO bot_dungeon_kill_first (map_id,idx,entry,comment) VALUES (%d,%d,%d,%s);\n"
+                    % (m, idx, entry, q(comment[:255])))
++    idx = {}
++    for _line, boss, entry, comment in guide.carry_kills:
++        idx[boss] = idx.get(boss, -1) + 1
++        out.append("INSERT INTO bot_dungeon_carry_kill (map_id,boss_entry,idx,entry,comment) VALUES (%d,%d,%d,%d,%s);\n"
++                   % (m, boss, idx[boss], entry, q(comment[:255])))
+     for _line, number, comment in guide.lusts:
+         out.append("INSERT INTO bot_dungeon_lust (map_id,difficulty_id,pull,comment) VALUES (%d,%d,%d,%s);\n"
+                    % (m, ROUTE_DIFFICULTIES["keystone"], number, q(comment[:255])))
+@@ -1371,6 +1449,7 @@ def render(compiled, offline):
+         head += WING_COLUMN_SQL
+     head += BOON_SQL
+     head += KILL_FIRST_SQL
++    head += CARRY_KILL_SQL
+     head += LUST_SQL
+     if not offline and any(b.pulls for g, *_rest in compiled for b in _bodies(g)):
+         head += PULL_CHAIN_SQL
+diff --git a/tools/dungeon-guide/tests/test_dungeon_guide.py b/tools/dungeon-guide/tests/test_dungeon_guide.py
+index 823f880..d3a4f35 100755
+--- a/tools/dungeon-guide/tests/test_dungeon_guide.py
++++ b/tools/dungeon-guide/tests/test_dungeon_guide.py
+@@ -100,7 +100,8 @@ def test_den_sql_rows():
+         "DELETE FROM bot_dungeon_gate WHERE map_id = 2825;",
+         "DELETE FROM bot_dungeon_boon WHERE map_id = 2825;",
+         "DELETE FROM bot_dungeon_kill_first WHERE map_id = 2825;",
+-        "DELETE FROM bot_dungeon_lust WHERE map_id = 2825;"]
++        "DELETE FROM bot_dungeon_lust WHERE map_id = 2825;",
++        "DELETE FROM bot_dungeon_carry_kill WHERE map_id = 2825;"]
+     steps = [l for l in lines if l.startswith("INSERT INTO bot_guide_step (")]
+     assert len(steps) == 20
+     ids = [int(re.search(r"VALUES \((\d+),'native'", l).group(1)) for l in steps]
+@@ -918,9 +919,9 @@ def test_route_rows_bind_each_pull_to_the_next_kill(tmp_path):
+     assert "CREATE TABLE IF NOT EXISTS `bot_dungeon_route_pull`" in sql
+     assert ("DELETE FROM `bot_dungeon_route_pull`;\n"
+             "INSERT INTO `bot_dungeon_route_pull` (`map_id`, `difficulty_id`, `pull`, `ordinal`, `spawn_id`, `entry`, "
+-            "`boss_entry`) VALUES\n"
+-            "(900, 8, 1, 0, 5001, 700, 10),\n(900, 8, 1, 1, 5002, 701, 10),\n(900, 8, 2, 0, 5003, 702, 10),\n"
+-            "(900, 23, 1, 0, 5004, 703, 0);\n") in sql
++            "`boss_entry`, `into_boss`, `key_min`, `key_max`) VALUES\n"
++            "(900, 8, 1, 0, 5001, 700, 10, 0, 0, 0),\n(900, 8, 1, 1, 5002, 701, 10, 0, 0, 0),\n"
++            "(900, 8, 2, 0, 5003, 702, 10, 0, 0, 0),\n(900, 23, 1, 0, 5004, 703, 0, 0, 0, 0);\n") in sql
+     assert route_online(tmp_path, world) == (sql, [])
+ 
+ 
+@@ -946,3 +947,94 @@ def test_den_route_lines():
+     assert not problems
+     assert len(guide.routes) == 28 and sum(len(r.spawns) for r in guide.routes) == 125
+     assert {r.difficulty for r in guide.routes} == {8}
++
++
++CARRY = (SMALL.replace("kill 10 ", "route keystone 1 spawn 5001,5002 | first\n"
++                                   "route keystone 2 spawn 5003 into 10 keys 4 | carried from +4\n"
++                                   "route keystone 3 spawn 5005 into 10 keys 4-9 | carried at +4..+9\n"
++                                   "route mythic 1 spawn 5006 into 10 | carried on Mythic\nkill 10 "))
++
++
++def test_route_into_parses_the_boss_and_the_keys():
++    guide, problems = parse(CARRY)
++    assert not problems, problems
++    assert [(r.number, r.difficulty, r.spawns, r.into, r.key_min, r.key_max, r.label) for r in guide.routes] == [
++        (1, 8, [5001, 5002], 0, 0, 0, "first"), (2, 8, [5003], 10, 4, 0, "carried from +4"),
++        (3, 8, [5005], 10, 4, 9, "carried at +4..+9"), (1, 23, [5006], 10, 0, 0, "carried on Mythic")]
++
++
++@pytest.mark.parametrize("line,fragment", [
++    ("route keystone 2 spawn 5003 into", "expected `into BOSS [keys MIN[-MAX]]`"),
++    ("route keystone 2 spawn 5003 into 10 keys", "expected `into BOSS [keys MIN[-MAX]]`"),
++    ("route keystone 2 spawn 5003 into 10 levels 4", "expected `into BOSS [keys MIN[-MAX]]`"),
++    ("route keystone 2 spawn 5003 into 10 keys 4+", "expected `keys MIN` or `keys MIN-MAX`"),
++    ("route keystone 2 spawn 5003 into 10 keys 0", "starts at 1"),
++    ("route keystone 2 spawn 5003 into 10 keys 9-4", "does not end below its start"),
++    ("route mythic 2 spawn 5003 into 10 keys 4", "`keys` is for a keystone route"),
++])
++def test_route_into_refusals_name_their_line(line, fragment):
++    problems = refusal(SMALL + "route keystone 1 spawn 5001,5002 | a\n" + line + "\n")
++    assert problems[0][1] == 16 and fragment in problems[0][2]
++
++
++def test_route_into_names_the_next_kill():
++    text = SMALL.replace("kill 10 ", "route keystone 1 spawn 5001 into 11 | not the next kill\nkill 10 ")
++    problems = refusal(text)
++    assert [(p[1], p[2]) for p in problems] == [(9, "route pull 1 goes into 11, not the next `kill` (10)")]
++    text = SMALL + "route keystone 1 spawn 5001 into 10 | after the last kill\n"
++    problems = refusal(text)
++    assert [(p[1], p[2]) for p in problems] == [(15, "route pull 1 goes into 10, not the next `kill` (none after it)")]
++
++
++def test_route_into_rows_carry_the_boss_and_keys(tmp_path):
++    world = json.loads(json.dumps(WORLD))
++    world["pulls"] = {"5001": 700, "5002": 701, "5003": 702, "5005": 704, "5006": 705}
++    sql, problems = route_online(tmp_path, world, CARRY)
++    assert not problems, problems
++    for column in ("into_boss", "key_min", "key_max"):
++        assert (f"AND TABLE_NAME = 'bot_dungeon_route_pull' AND COLUMN_NAME = '{column}');\n"
++                f"SET @s := IF(@c = 0, 'ALTER TABLE `bot_dungeon_route_pull` ADD COLUMN `{column}` INT UNSIGNED") in sql
++    assert ("(900, 8, 1, 0, 5001, 700, 10, 0, 0, 0),\n(900, 8, 1, 1, 5002, 701, 10, 0, 0, 0),\n"
++            "(900, 8, 2, 0, 5003, 702, 10, 10, 4, 0),\n(900, 8, 3, 0, 5005, 704, 10, 10, 4, 9),\n"
++            "(900, 23, 1, 0, 5006, 705, 10, 10, 0, 0);\n") in sql
++    # The column adds come before the DELETE and the INSERT that name them.
++    assert sql.index("COLUMN_NAME = 'key_max'") < sql.index("DELETE FROM `bot_dungeon_route_pull`")
++
++
++def test_den_carries_route_13_and_14_into_the_hoardmonger():
++    guide, problems = parse(open(DEN, encoding="utf-8").read(), DEN)
++    assert not problems
++    carried = [(r.number, r.into, r.key_min, r.key_max) for r in guide.routes if r.into]
++    assert carried == [(13, 241812, 20, 0), (14, 241812, 4, 0)]
++
++
++def test_carry_kill_keeps_the_order_per_boss():
++    text = CARRY + "carry_kill 10 702 | first\ncarry_kill 10 704 700 | then\n"
++    guide, problems = parse(text)
++    assert not problems, problems
++    assert [(b, e, c) for _l, b, e, c in guide.carry_kills] == [(10, 702, "first"), (10, 704, "then"), (10, 700, "then")]
++
++
++@pytest.mark.parametrize("line,fragment", [
++    ("carry_kill 10 | x", "expected `carry_kill BOSS ENTRY"),
++    ("carry_kill 10 7x | x", "creature entry"),
++    ("carry_kill 10 702 | a\ncarry_kill 10 702 | b", "carry_kill entry 702 of boss 10 is already given on line"),
++])
++def test_carry_kill_refusals(line, fragment):
++    problems = refusal(CARRY + line + "\n")
++    assert fragment in problems[0][2]
++
++
++def test_carry_kill_names_a_carry_boss():
++    problems = refusal(SMALL + "carry_kill 10 702 | no route goes into 10\n")
++    assert [p[2] for p in problems] == ["carry_kill boss 10 has no `route ... into 10` line"]
++
++
++def test_den_carry_kill_rows():
++    guide, problems = parse(open(DEN, encoding="utf-8").read(), DEN)
++    assert not problems
++    assert [(b, e) for _l, b, e, _c in guide.carry_kills] == [(241812, 241809), (241812, 241814)]
++    sql = offline_sql(os.path.join(REPO, "dungeon_guides"))
++    assert "CREATE TABLE IF NOT EXISTS `bot_dungeon_carry_kill`" in sql
++    rows = [l for l in sql.splitlines() if l.startswith("INSERT INTO bot_dungeon_carry_kill")]
++    assert [r.split("VALUES ")[1][:22] for r in rows] == ["(2825,241812,0,241809,", "(2825,241812,1,241814,"]

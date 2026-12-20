@@ -3074,6 +3074,7 @@ public:
             sBotDungeonMgr->LoadNavLinks(true);
             sBotDungeonMgr->LoadDungeonGates(true);
             BotInstanceController::LoadKillFirst(true);
+            BotInstanceController::LoadCarryKill(true);
             BotInstanceController::LoadKeystoneLust(true);
         }
 

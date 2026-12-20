@@ -329,9 +329,6 @@ public:
     /// Whether \a creature, fighting \a bot's party during its chained gather, stands within the members' fight reach of
     /// the wait point (`BOT_DUNGEON_CHAIN_FIGHT_YD`): a melee member walks to it and fights it there.
     bool ChainFightReach(Player* bot, Unit* creature);
-    /// Whether \a bot holds its damage on \a creature: a creature a carry gather (`route ... into BOSS`) drags to its boss,
-    /// still farther than `BOT_DUNGEON_CARRY_HOLD_YD` from the boss and not attacking \a bot.
-    bool CarryHoldsDamage(Player* bot, Unit* creature);
     /// Whether \a bot, a member other than the tank, is in a chained pull (gathering or fighting it): its damage goes to
     /// the lowest-health creature fighting the party first (`BotAI::ChainFocusPick`).
     bool ChainPullFocus(Player* bot);
@@ -896,14 +893,37 @@ private:
             std::set<ObjectGuid> WalkedPast;   // bot-state: owner Run
             /// The keystone level of the run (0: no challenge mode), read with the route.
             uint32 KeyLevel = 0;
-            /// The carry (`route ... into BOSS`): per boss entry, whether the boss can be pulled now and when that was
-            /// read (the carried pulls wait, walked past, until it can); the boss a carry gather brings its creatures to and
-            /// the creatures it drew (the target lane's priority adds while the boss fight lasts).
-            std::map<uint32, std::pair<uint32, ObjectGuid>> CarryReady;   // bot-state: owner Run
-            ObjectGuid CarryBoss;
-            std::set<ObjectGuid> Carried;   // bot-state: owner Run
         };
         PullRouteState PullRoute;
+
+        /// The carry lane's decisions (`BotCarryOrders`, route pulls carried into a boss's pull: `route ... into BOSS`),
+        /// read by the pickers, the pull walk, the target lane and the members.
+        struct CarryState
+        {
+            /// When the lane last decided (getMSTime(); 0 = never).
+            uint32 PlanMs = 0;
+            /// Per carry boss entry read so far: the boss while it can be pulled (empty: it waits).
+            std::map<uint32, ObjectGuid> Ready;   // bot-state: owner Run
+            /// The creatures that wait, walked past, until their boss can be pulled: the carried pulls' creatures, the
+            /// creatures standing beside them (a pull of one would wake the carried pack), and the pulls deferred because
+            /// the walk to them has no way round a waiting creature. Rebuilt on each decision.
+            std::map<ObjectGuid, uint32> Waiting;   // bot-state: owner Run (creature -> the carry boss entry it waits for)
+            /// The carry bosses that fought the party or died: their carried and deferred pulls wait no more.
+            std::set<uint32> Done;   // bot-state: owner Run
+            /// Route pulls deferred behind a carry: route pull number -> the carry boss entry. They wait until that boss
+            /// fights the party or is dead.
+            std::map<uint32, uint32> Deferred;   // bot-state: owner Run
+            /// The waiting creatures named as woken before their boss could be pulled (one row each), and the neighbours
+            /// named as waiting.
+            std::set<ObjectGuid> Woken;       // bot-state: owner Run
+            std::set<ObjectGuid> Named;       // bot-state: owner Run
+            /// The boss a carry gather brings its creatures to and the creatures it drew (the target lane's carried adds
+            /// while the boss fight lasts), and the drawn creatures the members do not hit yet (still far from the boss).
+            ObjectGuid Boss;
+            std::set<ObjectGuid> Carried;     // bot-state: owner Run
+            std::set<ObjectGuid> HeldDamage;  // bot-state: owner Run
+        };
+        CarryState Carry;
 
         /// The tank's hold spot and the sight pull (BotDungeonMgrTankSpot.cpp).
         struct SpotState
@@ -1755,11 +1775,6 @@ private:
     /// Whether the run walks past \a creature: it has a route and the creature is a spawn off it, no encounter boss and
     /// not fighting the party. Named once per creature (`Group.pull.route_skip`).
     bool RouteWalksPast(Player* bot, Run& run, Creature* creature);
-    /// The boss a living route pull of \a creature is carried into at the run's keystone level (`route ... into`), 0 when none.
-    uint32 CarryOf(Player* bot, Run& run, Creature const* creature);
-    /// The boss of \a entry when it can be pulled now (alive, out of combat, not immune to players), null when not; read at
-    /// most once a second per boss.
-    Creature* CarryBossReady(Player* bot, Run& run, uint32 entry);
     /// The next pack of the run's route: the first pending route pull (its guide kill reached, a spawn alive) with a
     /// living creature within `BOT_DUNGEON_ROUTE_RANGE_YD` that `PickNextPack` accepts as a head, its pack limited to
     /// the route. \a densityRefused counts the density gate's refusals (the caller holds instead of walking on).
@@ -2339,6 +2354,7 @@ private:
     friend class BotInstanceController;
     friend class BotKeystoneOrders;
     friend class BotBoonOrders;
+    friend class BotCarryOrders;
     friend class BotPullApproachOrders;
     friend class BotRecoveryOrders;
     /// The event-summoned bosses of every map that has rows in

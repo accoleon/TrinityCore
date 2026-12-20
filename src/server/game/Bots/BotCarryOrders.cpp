@@ -1,0 +1,268 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+
+#include "BotCarryOrders.h"
+#include "BotDungeonMgrInternal.h"
+#include "BotDungeonRoute.h"
+#include "BotInstanceController.h"
+#include "Creature.h"
+#include "Group.h"
+#include "Map.h"
+#include "ObjectAccessor.h"
+#include "Player.h"
+#include "Timer.h"
+#include <algorithm>
+#include <limits>
+
+namespace
+{
+    using Run = BotInstanceController::Run;
+
+    /// How often the lane decides; how far from the puller a carry boss is looked for (the carried pulls stand within the
+    /// route range of it); how near a carried creature another creature stands to wait with it (a pull of it wakes the
+    /// carried pack: their aggro and assist reach); how near its boss a dragged carried creature comes before the damage
+    /// dealers hit it (the Mythic+ logs: the carried pack takes no damage on the walk, the first hits land 2-8 s before the
+    /// boss pull).
+    constexpr uint32 CARRY_PLAN_MS = 500;
+    constexpr float CARRY_BOSS_SEARCH_YD = 250.0f;
+    constexpr float CARRY_NEIGHBOUR_YD = 10.0f;
+    constexpr float CARRY_HOLD_YD = 30.0f;
+
+    /// The living creatures of \a spawns on \a map.
+    template <typename F>
+    void ForSpawns(Map* map, std::vector<uint64> const& spawns, F&& fn)
+    {
+        for (uint64 const spawn : spawns)
+        {
+            auto const range = map->GetCreatureBySpawnIdStore().equal_range(spawn);
+            for (auto it = range.first; it != range.second; ++it)
+                if (Creature* const creature = it->second; creature && creature->IsInWorld() && creature->IsAlive())
+                    fn(creature);
+        }
+    }
+
+    /// The nearest member of \a group to \a creature and its distance.
+    std::pair<Player*, float> NearestMember(Group const* group, Creature const* creature)
+    {
+        std::pair<Player*, float> best{ nullptr, std::numeric_limits<float>::max() };
+        if (!group)
+            return best;
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player* const member = reference.GetSource(); member && member->IsInWorld() && member->GetMap() == creature->GetMap())
+                if (float const yd = member->GetExactDist(creature); yd < best.second)
+                    best = { member, yd };
+        return best;
+    }
+
+    void Decide(Run& run, Player* tank, Map* map, BotDungeonRoute::Route const* route)
+    {
+        Run::CarryState& carry = run.Carry;
+        uint32 const key = run.PullRoute.KeyLevel;
+        std::set<uint32> bosses;
+        if (route)
+            for (BotDungeonRoute::Pull const& pull : route->Pulls)
+                if (uint32 const into = BotDungeonRoute::CarriedInto(pull, key))
+                    bosses.insert(into);
+        if (bosses.empty())
+        {
+            carry.Waiting.clear();
+            carry.Deferred.clear();
+            return;
+        }
+        Group* const group = tank->GetGroup();
+
+        // Each carry boss: ready (it can be pulled now), done (it fought the party or died: its carry is over) or waiting.
+        std::set<uint32> waits;
+        for (uint32 const entry : bosses)
+        {
+            if (carry.Done.count(entry))
+                continue;
+            Creature* const boss = tank->FindNearestCreature(entry, CARRY_BOSS_SEARCH_YD, false);
+            if (boss && (!boss->IsAlive() || BotDungeonMgr::FightsParty(boss, group)))
+            {
+                carry.Done.insert(entry);
+                carry.Ready[entry] = ObjectGuid::Empty;
+                RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", "boss_done").UInt("boss", entry)
+                    .Bool("alive", boss->IsAlive()).UInt("key_level", key).Emit();
+                continue;
+            }
+            bool const ready = boss && !boss->IsInCombat() && !boss->IsImmuneToPC() && !boss->HasUnitFlag(UNIT_FLAG_NON_ATTACKABLE)
+                && !boss->HasUnitFlag(UNIT_FLAG_UNINTERACTIBLE) && IsFightableHostile(tank, boss);
+            auto const it = carry.Ready.find(entry);
+            bool const wasReady = it != carry.Ready.end() && !it->second.IsEmpty();
+            if (it == carry.Ready.end() || wasReady != ready)
+                RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", ready ? "boss_ready" : "boss_waits").UInt("boss", entry)
+                    .Bool("found", boss != nullptr).Bool("immune", boss && boss->IsImmuneToPC()).Bool("in_combat", boss && boss->IsInCombat())
+                    .UInt("key_level", key).Real("yd", boss ? tank->GetExactDist(boss) : -1.0f).Emit();
+            carry.Ready[entry] = ready ? boss->GetGUID() : ObjectGuid::Empty;
+            if (!ready)
+                waits.insert(entry);
+        }
+
+        // A waiting creature the party fights now was woken before its boss could be pulled.
+        for (auto const& [guid, entry] : carry.Waiting)
+            if (Creature* const creature = ObjectAccessor::GetCreature(*tank, guid); creature && creature->IsAlive()
+                && BotDungeonMgr::FightsParty(creature, group) && carry.Woken.insert(guid).second)
+            {
+                auto const [member, yd] = NearestMember(group, creature);
+                RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", "woken").UInt("boss", entry)
+                    .UInt("entry", creature->GetEntry()).Str("name", creature->GetName()).UInt("spawn_id", creature->GetSpawnId())
+                    .Str("nearest", member ? member->GetName() : std::string()).Real("nearest_yd", member ? yd : -1.0f)
+                    .Str("victim", creature->GetVictim() ? creature->GetVictim()->GetName() : std::string()).UInt("pull_n", run.Pulls)
+                    .Real("x", creature->GetPositionX()).Real("y", creature->GetPositionY()).Emit();
+            }
+
+        // The waiting creatures: the carried pulls of a waiting boss, the deferred pulls of a boss not done, the creatures
+        // standing beside a carried one.
+        std::map<ObjectGuid, uint32> waiting;
+        std::vector<Creature*> carried;
+        auto const wait = [&](Creature* creature, uint32 entry)
+        {
+            if (!BotDungeonMgr::FightsParty(creature, group))
+                waiting.emplace(creature->GetGUID(), entry);
+        };
+        for (BotDungeonRoute::Pull const& pull : route->Pulls)
+            if (uint32 const into = BotDungeonRoute::CarriedInto(pull, key); into && waits.count(into))
+                ForSpawns(map, pull.Spawns, [&](Creature* creature)
+                {
+                    wait(creature, into);
+                    if (!BotDungeonMgr::FightsParty(creature, group))
+                        carried.push_back(creature);
+                });
+        for (auto it = carry.Deferred.begin(); it != carry.Deferred.end();)
+        {
+            if (carry.Done.count(it->second))
+            {
+                RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", "deferred_released").UInt("route_pull", it->first)
+                    .UInt("boss", it->second).Emit();
+                it = carry.Deferred.erase(it);
+                continue;
+            }
+            for (BotDungeonRoute::Pull const& pull : route->Pulls)
+                if (pull.Number == it->first)
+                    ForSpawns(map, pull.Spawns, [&](Creature* creature) { wait(creature, it->second); });
+            ++it;
+        }
+        if (!carried.empty())
+            for (auto const& [spawnId, creature] : map->GetCreatureBySpawnIdStore())
+            {
+                if (!creature || !creature->IsInWorld() || !creature->IsAlive() || creature->IsInCombat() || waiting.count(creature->GetGUID())
+                    || !creature->HasReactState(REACT_AGGRESSIVE) || IsEncounterBoss(creature) || !IsFightableHostile(tank, creature))
+                    continue;
+                for (Creature const* c : carried)
+                    if (creature->GetExactDist(c) <= CARRY_NEIGHBOUR_YD)
+                    {
+                        uint32 const entry = waiting.at(c->GetGUID());
+                        waiting.emplace(creature->GetGUID(), entry);
+                        if (carry.Named.insert(creature->GetGUID()).second)
+                            RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", "neighbour_waits").UInt("boss", entry)
+                                .UInt("entry", creature->GetEntry()).Str("name", creature->GetName()).UInt("spawn_id", creature->GetSpawnId())
+                                .UInt("beside_spawn", c->GetSpawnId()).Real("yd", creature->GetExactDist(c)).Emit();
+                        break;
+                    }
+            }
+        carry.Waiting = std::move(waiting);
+    }
+
+    /// The carried creatures the gather drags that the members do not hit yet: farther than `CARRY_HOLD_YD` from the boss.
+    void DecideHolds(Run& run, Player* tank)
+    {
+        Run::CarryState& carry = run.Carry;
+        carry.HeldDamage.clear();
+        if (!run.Chain.ChainGathering || run.Pull.WalkCarryBoss.IsEmpty() || run.Wipe || run.Ending)
+            return;
+        Creature const* const boss = ObjectAccessor::GetCreature(*tank, run.Pull.WalkCarryBoss);
+        if (!boss)
+            return;
+        for (ObjectGuid const& guid : carry.Carried)
+            if (Creature const* const creature = ObjectAccessor::GetCreature(*tank, guid); creature && creature->IsAlive()
+                && creature->GetExactDist2d(boss) > CARRY_HOLD_YD)
+                carry.HeldDamage.insert(guid);
+    }
+}
+
+void BotCarryOrders::Plan(BotInstanceController& controller, InstanceMap* map)
+{
+    uint32 const now = getMSTime();
+    for (ObjectGuid const& groupGuid : controller.RunGroups())
+    {
+        Run* const runPtr = controller.FindRun(groupGuid);
+        if (!runPtr || map->GetId() != runPtr->MapId)
+            continue;
+        Run& run = *runPtr;
+        Player* const tank = ObjectAccessor::GetPlayer(map, run.Tank);
+        if (!tank || !tank->IsInWorld())
+            continue;
+        DecideHolds(run, tank);
+        if (run.Carry.PlanMs && getMSTimeDiff(run.Carry.PlanMs, now) < CARRY_PLAN_MS)
+            continue;
+        run.Carry.PlanMs = now ? now : 1;
+        Decide(run, tank, map, sBotDungeonMgr->RunRoute(tank, run));
+    }
+}
+
+uint32 BotCarryOrders::IntoOf(Run const& run, Creature const* creature)
+{
+    BotDungeonRoute::Route const* const route = run.PullRoute.Route.get();
+    BotDungeonRoute::Pull const* const pull = route && creature ? route->PullOfSpawn(creature->GetSpawnId()) : nullptr;
+    return pull ? BotDungeonRoute::CarriedInto(*pull, run.PullRoute.KeyLevel) : 0;
+}
+
+bool BotCarryOrders::Waits(Run const& run, Creature const* creature)
+{
+    return creature && run.Carry.Waiting.count(creature->GetGUID()) != 0;
+}
+
+Creature* BotCarryOrders::ReadyBoss(Player* tank, Run const& run, uint32 entry)
+{
+    auto const it = run.Carry.Ready.find(entry);
+    if (!tank || it == run.Carry.Ready.end() || it->second.IsEmpty() || run.Carry.Done.count(entry))
+        return nullptr;
+    Creature* const boss = ObjectAccessor::GetCreature(*tank, it->second);
+    return boss && boss->IsAlive() && !boss->IsInCombat() ? boss : nullptr;
+}
+
+bool BotCarryOrders::HoldsDamage(Player* bot, Unit* creature)
+{
+    if (!bot || !creature || !bot->GetMap() || !bot->GetMap()->IsDungeon())
+        return false;
+    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+    if (!entry || entry->MapId != bot->GetMapId())
+        return false;
+    return entry->Carry.HeldDamage.count(creature->GetGUID()) && creature->GetVictim() != bot;
+}
+
+bool BotCarryOrders::Defer(Run& run, Player* tank, Creature* head, Creature* blocker)
+{
+    BotDungeonRoute::Route const* const route = run.PullRoute.Route.get();
+    BotDungeonRoute::Pull const* const pull = route && head ? route->PullOfSpawn(head->GetSpawnId()) : nullptr;
+    auto const by = blocker ? run.Carry.Waiting.find(blocker->GetGUID()) : run.Carry.Waiting.end();
+    if (!pull || by == run.Carry.Waiting.end() || BotDungeonRoute::CarriedInto(*pull, run.PullRoute.KeyLevel))
+        return false;
+    uint32 const boss = by->second;
+    run.Carry.Deferred[pull->Number] = boss;
+    ForSpawns(tank->GetMap(), pull->Spawns, [&](Creature* creature)
+    {
+        if (!BotDungeonMgr::FightsParty(creature, tank->GetGroup()))
+            run.Carry.Waiting.emplace(creature->GetGUID(), boss);
+    });
+    RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", "defer").UInt("route_pull", pull->Number).UInt("boss", boss)
+        .UInt("head_spawn", head->GetSpawnId()).Str("head", head->GetName()).UInt("blocker_spawn", blocker->GetSpawnId())
+        .Str("blocker", blocker->GetName()).Real("blocker_yd", tank->GetExactDist(blocker)).UInt("pull_n", run.Pulls).Emit();
+    return true;
+}

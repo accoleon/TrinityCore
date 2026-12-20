@@ -577,10 +577,10 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
         }
         // A carry (`route ... into BOSS`): the boss the party pulled with carried route creatures alive and those creatures,
         // while both fight the party. With no encounter policy the boss fight plans them: the carried creatures are the
-        // priority adds (after the kill-first creatures, the smallest first), the boss keeps the melee dealers' cleave.
+        // priority adds (after the kill-first creatures, in the guide's carry kill order), the boss keeps the melee dealers' cleave.
         std::vector<Creature*> carried;
         Creature* carryBoss = nullptr;
-        if (BotInstanceController::Run const* const run = controller.FindRun(groupGuid); run && !run->PullRoute.CarryBoss.IsEmpty())
+        if (BotInstanceController::Run const* const run = controller.FindRun(groupGuid); run && !run->Carry.Boss.IsEmpty())
         {
             auto const fightsParty = [&](Creature const* creature)
             {
@@ -589,21 +589,25 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                         return true;
                 return false;
             };
-            Creature* const b = ObjectAccessor::GetCreature(*reader, run->PullRoute.CarryBoss);
+            Creature* const b = ObjectAccessor::GetCreature(*reader, run->Carry.Boss);
             if (b && b->IsAlive() && fightsParty(b))
             {
-                for (ObjectGuid const& guid : run->PullRoute.Carried)
+                for (ObjectGuid const& guid : run->Carry.Carried)
                     if (Creature* const c = ObjectAccessor::GetCreature(*reader, guid); c && c->IsAlive()
                         && reader->IsValidAttackTarget(c) && fightsParty(c))
                         carried.push_back(c);
                 if (!carried.empty())
                     carryBoss = b;
             }
-            std::stable_sort(carried.begin(), carried.end(), [](Creature const* a, Creature const* b)
+            // The guide's kill order of the boss's carried creatures (`carry_kill`): the listed entries first, in order,
+            // then the rest.
+            std::vector<uint32> const order = b ? controller.CarryKillEntries(b->GetEntry()) : std::vector<uint32>();
+            auto const rank = [&](Creature const* c)
             {
-                return a->GetMaxHealth() != b->GetMaxHealth() ? a->GetMaxHealth() < b->GetMaxHealth()
-                    : a->GetGUID().GetCounter() < b->GetGUID().GetCounter();
-            });
+                auto const at = std::find(order.begin(), order.end(), c->GetEntry());
+                return at == order.end() ? order.size() : std::size_t(at - order.begin());
+            };
+            std::stable_sort(carried.begin(), carried.end(), [&](Creature const* x, Creature const* y) { return rank(x) < rank(y); });
         }
         // With no encounter engaged the party's fight is trash: the lane plans only the guide's kill-first creatures.
         if (!policy && killFirst.empty() && !carryBoss)

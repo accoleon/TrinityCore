@@ -16,6 +16,7 @@
  */
 
 #include "BotAIInternal.h"
+#include "BotCarryOrders.h"
 
 namespace
 {
@@ -1375,7 +1376,7 @@ void BotAI::UpdateChainGatherAssist()
         return;
     }
     // A carried pack is dragged to its boss unhurt: the members hit it once it nears the boss.
-    if (sBotDungeonMgr->CarryHoldsDamage(me, target))
+    if (BotCarryOrders::HoldsDamage(me, target))
     {
         StopAssistAttack();
         return;

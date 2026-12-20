@@ -16,6 +16,7 @@
  */
 
 #include "BotDungeonMgrInternal.h"
+#include "BotCarryOrders.h"
 #include "BotPullApproachOrders.h"
 
 namespace
@@ -206,6 +207,30 @@ bool BotDungeonMgr::PullerFightPack(Player* bot, Run& run, uint32 now, bool move
             return false;
         }
         run.Prep.HealerHoldReopen = false;
+    }
+
+    // The carry lane deferred the pack behind a carry (`BotCarryOrders`: the walk to it has no way round a creature that
+    // waits for its carry boss): no creature of it fights the party and every living one waits, so the pack is let go
+    // until the lane releases it.
+    if (!bot->IsInCombat() && std::all_of(run.PackAlive.begin(), run.PackAlive.end(), [&](std::pair<ObjectGuid const, bool> const& entry)
+        {
+            Creature* const creature = entry.second ? ObjectAccessor::GetCreature(*bot, entry.first) : nullptr;
+            return !creature || !creature->IsAlive() || (BotCarryOrders::Waits(run, creature) && !FightsParty(creature, bot->GetGroup()));
+        }))
+    {
+        RunRow("pull", "pull", bot, run.Group, run.InstanceId).Str("result", "gave_up").UInt("pull_n", run.Pulls).Str("reason", "carry_waits")
+            .Real("seconds", (now - run.Pull.PackStartedMs) / 1000.0).Emit();
+        run.Pack.clear();
+        run.PackAlive.clear();
+        run.Pull.PackHealth.clear();
+        run.Pull.PackClearedLogged = false;
+        run.Pull.PackClearedMs = 0;
+        run.Pull.PackStartedMs = 0;
+        run.Pull.PackIdleMs = 0;
+        run.Pull.PackLastTickMs = 0;
+        run.Pull.PackEngaged = false;
+        run.Pull.PackWalkClear = false;
+        return false;
     }
 
     // Every member left standing is one the puller dropped as unreachable and never engaged
@@ -995,17 +1020,6 @@ bool BotDungeonMgr::PullerCommit(Player* bot, Run& run, uint32 now, bool movemen
         case PartyHoldDecision::Left:
             return true;
     }
-
-    // A carried route pull (`route ... into BOSS`) is opened only by its carry gather: a commit on one before its boss can
-    // be pulled is named (the pickers walk past it).
-    if (std::string_view(picker) != "engaged")
-        for (ObjectGuid const& guid : pack)
-            if (Creature* const creature = ObjectAccessor::GetCreature(*bot, guid))
-                if (uint32 const into = CarryOf(bot, run, creature); into && !CarryBossReady(bot, run, into))
-                    RunRow("pull", "carry", bot, run.Group, run.InstanceId).Str("result", "commit_before_ready").Str("picker", picker)
-                        .UInt("spawn_id", creature->GetSpawnId()).Str("name", creature->GetName()).Bool("head", creature == target)
-                        .Bool("fighting", FightsParty(creature, bot->GetGroup())).Bool("in_combat", creature->IsInCombat())
-                        .Bool("walks_past", RouteWalksPast(bot, run, creature)).Emit();
 
     run.Gather.WaitLogMs = 0;
     run.Pull.NoPackLogMs = 0;

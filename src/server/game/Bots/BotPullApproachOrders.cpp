@@ -16,6 +16,7 @@
  */
 
 #include "BotPullApproachOrders.h"
+#include "BotCarryOrders.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotOrderEmit.h"
 #include "BotPullApproach.h"
@@ -528,7 +529,7 @@ namespace
     uint32 CarriedAlive(Player* tank, Run const& run)
     {
         uint32 alive = 0;
-        for (ObjectGuid const& guid : run.PullRoute.Carried)
+        for (ObjectGuid const& guid : run.Carry.Carried)
             if (Creature const* const creature = ObjectAccessor::GetCreature(*tank, guid); creature && creature->IsAlive())
                 ++alive;
         return alive;
@@ -628,8 +629,8 @@ void BotPullApproachOrders::MakePlan(Player* tank, Run& run, uint32 now)
     Creature* carryBoss = nullptr;
     if (run.Pull.WalkChainAllowed && !run.Chain.ChainGathering && !tank->IsInCombat())
     {
-        uint32 const into = route && head ? sBotDungeonMgr->CarryOf(tank, run, head) : 0;
-        carryBoss = into ? sBotDungeonMgr->CarryBossReady(tank, run, into) : nullptr;
+        uint32 const into = route && head ? BotCarryOrders::IntoOf(run, head) : 0;
+        carryBoss = into ? BotCarryOrders::ReadyBoss(tank, run, into) : nullptr;
         if (carryBoss)
         {
             chain = CARRY_CHAIN_BIT | into;
@@ -731,10 +732,10 @@ void BotPullApproachOrders::MakePlan(Player* tank, Run& run, uint32 now)
             run.Chain.ChainOrder.push_back(leg.Target);
         if (carryBoss)
         {
-            run.PullRoute.CarryBoss = carryBoss->GetGUID();
-            run.PullRoute.Carried.clear();
+            run.Carry.Boss = carryBoss->GetGUID();
+            run.Carry.Carried.clear();
             for (WalkLeg const& leg : legs)
-                run.PullRoute.Carried.insert(leg.Target);
+                run.Carry.Carried.insert(leg.Target);
             RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", "gather").UInt("boss", carryBoss->GetEntry())
                 .Str("boss_name", carryBoss->GetName()).UInt("key_level", run.PullRoute.KeyLevel).UInt("creatures", legs.size())
                 .Real("boss_yd", tank->GetExactDist(carryBoss)).Emit();
@@ -972,9 +973,28 @@ void BotPullApproachOrders::Advance(BotOrder::Board& board, Player* tank, Run& r
     }
     if (order && !replan)
         return;
+    // No way round a creature that waits for its carry boss (`BotCarryOrders`): the straight walk would wake it before its
+    // boss can be pulled. The pull is deferred behind the carry; a gather's leg holds (and is left at its bound).
+    Creature* carryBlocker = nullptr;
+    if (replan && !way.Found && !run.Carry.Waiting.empty())
+    {
+        std::vector<BotPullApproach::Threat> waiting;
+        std::vector<Creature*> waitingCreatures;
+        for (std::size_t i = 0; i < world.Threats.size(); ++i)
+            if (BotCarryOrders::Waits(run, world.Creatures[i]))
+            {
+                waiting.push_back(world.Threats[i]);
+                waitingCreatures.push_back(world.Creatures[i]);
+            }
+        int32 const on = BotPullApproach::FirstOnSegment({ from.x, from.y }, { target->GetPositionX(), target->GetPositionY() }, waiting);
+        if (on >= 0)
+            carryBlocker = waitingCreatures[on];
+    }
+    if (carryBlocker && !gather && BotCarryOrders::Defer(run, tank, target, carryBlocker))
+        return EndPlan(board, tank, run, now, "carry_blocked", OrderState::Cancelled, Reason::OtherOrder, nullptr);
     // No way round: a walking creature in the way may walk off, so the puller holds; a creature that stands is walked
     // past straight, as the pull would without a plan.
-    bool const holdNow = replan && !way.Found && way.Roamer;
+    bool const holdNow = replan && !way.Found && (way.Roamer || carryBlocker);
     if (replan)
     {
         std::vector<BotPullApproach::WalkPoint> const want = way.Found ? way.Waypoints : std::vector<BotPullApproach::WalkPoint>();

@@ -1,0 +1,59 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+
+#ifndef TRINITYCORE_BOT_CARRY_ORDERS_H
+#define TRINITYCORE_BOT_CARRY_ORDERS_H
+
+#include "BotDungeonMgr.h"
+#include "Define.h"
+
+class BotInstanceController;
+class Creature;
+class InstanceMap;
+class Player;
+class Unit;
+
+/// The carry lane of the instance controller: route pulls carried into a boss's pull (the guide's `route ... into BOSS
+/// [keys MIN[-MAX]]`). The controller decides, per tick, which creatures wait walked past until their boss can be pulled
+/// (alive, out of combat, not immune to players: its gate is open): the carried pulls' creatures, every creature standing
+/// beside one (its pull would wake the carried pack), and the route pulls deferred behind the carry because the walk to
+/// them has no way round a waiting creature (they wait until the boss fights the party or dies). The decision is the
+/// run's `Carry` state: the pickers walk past a waiting creature (`BotDungeonMgr::RouteWalksPast` reads `Waits`), the pull
+/// walk (`BotPullApproachOrders`) gathers the carried pulls as one pull once the boss is ready (`ReadyBoss`), and the
+/// members hold their damage on a carried creature the gather drags while it is still far from the boss (`HoldsDamage`).
+/// A waiting creature that fights the party before its boss is ready is named (`pull carry woken`).
+class TC_GAME_API BotCarryOrders
+{
+public:
+    /// The controller's tick: every run of the instance.
+    static void Plan(BotInstanceController& controller, InstanceMap* map);
+    /// The boss \a creature's route pull is carried into at the run's keystone level, 0 when none.
+    static uint32 IntoOf(BotDungeonMgr::Run const& run, Creature const* creature);
+    /// Whether \a creature waits, walked past, for its carry boss (the lane's last decision).
+    static bool Waits(BotDungeonMgr::Run const& run, Creature const* creature);
+    /// The boss of \a entry while the lane decided it can be pulled, null when it waits.
+    static Creature* ReadyBoss(Player* tank, BotDungeonMgr::Run const& run, uint32 entry);
+    /// Whether \a bot holds its damage on \a creature: a creature the carry gather drags to its boss, still farther than the
+    /// hold distance from the boss and not attacking \a bot.
+    static bool HoldsDamage(Player* bot, Unit* creature);
+    /// The walk to \a head has no way round the waiting \a blocker: the head's route pull is deferred behind \a blocker's
+    /// carry (it waits until that boss fights the party or dies). False when the head is on no route pull or is carried.
+    static bool Defer(BotDungeonMgr::Run& run, Player* tank, Creature* head, Creature* blocker);
+};
+
+#endif // TRINITYCORE_BOT_CARRY_ORDERS_H
