@@ -121,8 +121,10 @@ when knows(444995) and ready(444995) and in_combat and group_members >= 10 and s
 # (Rq8vjW6TXLaMwYPA#1, +24) casts it 8 times in the 236 s Hoardmonger fight (every 25-34 s) and its Acid Rain 378597 is half
 # of that player's damage there (32 hits/min). While the tank draws a chained gather (`pull_gather` 1) the totem waits for
 # its stand and the pack closing on the tank (`pull_gather` 0): the reference places it (Totemic Projection, Surging Totem
-# 122.5-122.7 s) as its tank stops at route pull 11, and 7.5 s into its first stand as the pack stands on its tank.
-when knows(444995) and ready(444995) and in_combat and group_members < 10 and self_mana_pct >= 15 and pull_gather == 0 and group_tank -> cast_at 444995 at group_tank
+# 122.5-122.7 s) as its tank stops at route pull 11, and 7.5 s into its first stand as the pack stands on its tank. At a
+# guide stand (`stand_ms`) the totem goes down 5 s in even while the tank still draws the gather's last packs (the gather
+# phase stays 1 to the tank's death in some stands, and the stand then had no Surging Totem at all).
+when knows(444995) and ready(444995) and in_combat and group_members < 10 and self_mana_pct >= 15 and (pull_gather == 0 or stand_ms >= 5000) and group_tank -> cast_at 444995 at group_tank
 # Healing Rain on the most hurt member with 3+ at 90 percent or less (a shaman without Surging Totem), Healing Stream Totem
 # and Surging Totem once two members are hurt, Chain Heal from 3 members at 90 percent.
 when knows(73920) and ready(73920) and in_combat and self_mana_pct >= 20 and not is_moving and count(party_members, hp_pct <= 90) >= 3 -> cast_at 73920 at lowest_friend

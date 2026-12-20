@@ -389,7 +389,8 @@ static std::vector<Creature*> ShamanTotems(Unit const* shaman)
     return totems;
 }
 
-// Tidewaters 462424: casting Surging Totem (Healing Rain without it) heals each ally carrying the shaman's Riptide by 462425.
+// Tidewaters 462424: casting Surging Totem (Healing Rain without it) or the class set's Healing Rain heals each ally carrying
+// the shaman's Riptide by 462425.
 static void Tidewaters(Unit* shaman)
 {
     if (!shaman->HasAura(SPELL_SHAMAN_TIDEWATERS))
@@ -1868,6 +1869,26 @@ static void ShamanSetBonusEvent(Unit* shaman, uint32 setSpellId, uint32 spellId,
 
 static Creature* GetSurgingTotem(Unit const* shaman);
 
+// The period of a shaman's periodic aura scaled by the shaman's casting speed: the aura's caster is the shaman, or one of
+// its totems (Healing Rain of a Surging Totem, Healing Stream and Stormstream Totem), which has no haste of its own. A
+// spell with SPELL_ATTR5_SPELL_HASTE_AFFECTS_PERIODIC also gets the caster's casting speed from the core afterwards, so
+// a totem's is divided out and a shaman's left to the core.
+static void ShamanHastedPeriod(AuraEffect const* aurEff, bool isPeriodic, int32& period)
+{
+    Unit* caster = aurEff->GetCaster();
+    if (!isPeriodic || period <= 0 || !caster)
+        return;
+    bool const coreHaste = aurEff->GetSpellInfo()->HasAttribute(SPELL_ATTR5_SPELL_HASTE_AFFECTS_PERIODIC);
+    Unit* shaman = caster->IsTotem() ? caster->GetOwner() : caster;
+    if (!shaman || (coreHaste && shaman == caster))
+        return;
+    float const speed = *shaman->m_unitData->ModCastingSpeed;
+    float const casterSpeed = *caster->m_unitData->ModCastingSpeed;
+    if (speed <= 0.0f || casterSpeed <= 0.0f)
+        return;
+    period = std::max(1, int32(period * (coreHaste ? speed / casterSpeed : speed)));
+}
+
 // A Healing Rain pulse's heal and Acid Rain strike are triggered casts: a shaman casting or on the global cooldown still
 // pulses, and the pulse neither starts nor interrupts the shaman's own cast. Procs stay allowed.
 static constexpr TriggerCastFlags RainPulseTriggerFlags = TriggerCastFlags(TRIGGERED_FULL_MASK & ~TRIGGERED_DISALLOW_PROC_EVENTS);
@@ -1950,31 +1971,23 @@ class spell_sha_healing_rain : public AuraScript
         }
     }
 
-    // The pulse period follows the shaman's haste (73920 carries SPELL_ATTR5_SPELL_HASTE_AFFECTS_PERIODIC, which the core
-    // applies with the caster's casting speed). A Surging Totem's rain is the totem's own aura and a totem has no haste,
-    // so its period takes the owning shaman's casting speed instead of the totem's.
-    void CalcPeriod(AuraEffect const* /*aurEff*/, bool& isPeriodic, int32& period) const
+    // The pulse period follows the shaman's casting speed, the rain cast by a Surging Totem too (the totem has no haste of
+    // its own), and is read again at every pulse, so a haste buff gained while the rain lasts (Bloodlust) quickens the
+    // pulses that follow.
+    void CalcPeriod(AuraEffect const* aurEff, bool& isPeriodic, int32& period) const
     {
-        Unit* totem = GetCaster();
-        if (!isPeriodic || period <= 0 || !totem || !totem->IsTotem())
-            return;
-        Unit* shaman = totem->GetOwner();
-        float const totemSpeed = *totem->m_unitData->ModCastingSpeed;
-        if (!shaman || totemSpeed <= 0.0f)
-            return;
-        int32 const base = period;
-        float const speed = *shaman->m_unitData->ModCastingSpeed;
-        if (GetSpellInfo()->HasAttribute(SPELL_ATTR5_SPELL_HASTE_AFFECTS_PERIODIC))
-            period = std::max(1, int32(period * speed / totemSpeed));
-        else
-            period = std::max(1, int32(period * speed));
-        TC_LOG_DEBUG("spells.shaman", "Healing Rain 73920: Surging Totem rain of {} pulses every {} ms (base {} ms, casting speed {:.3f})",
-            shaman->GetName(), int32(period * (GetSpellInfo()->HasAttribute(SPELL_ATTR5_SPELL_HASTE_AFFECTS_PERIODIC) ? totemSpeed : 1.0f)), base, speed);
+        ShamanHastedPeriod(aurEff, isPeriodic, period);
+    }
+
+    void UpdatePeriod(AuraEffect* aurEff)
+    {
+        aurEff->CalculatePeriodic(GetCaster(), false);
     }
 
     void Register() override
     {
         DoEffectCalcPeriodic += AuraEffectCalcPeriodicFn(spell_sha_healing_rain::CalcPeriod, EFFECT_2, SPELL_AURA_PERIODIC_DUMMY);
+        OnEffectUpdatePeriodic += AuraEffectUpdatePeriodicFn(spell_sha_healing_rain::UpdatePeriod, EFFECT_2, SPELL_AURA_PERIODIC_DUMMY);
         OnEffectPeriodic += AuraEffectPeriodicFn(spell_sha_healing_rain::HandleEffectPeriodic, EFFECT_2, SPELL_AURA_PERIODIC_DUMMY);
     }
 };
@@ -2256,6 +2269,27 @@ class spell_sha_stream_totem_heal : public SpellScript
 
 using spell_sha_healing_stream_totem_heal = spell_sha_stream_totem_heal<false>;
 using spell_sha_stormstream_totem_heal = spell_sha_stream_totem_heal<true>;
+
+// 5672 - Healing Stream, 1267765 - Stormstream Totem (the totem's periodic aura): the totem heals every period at the
+// owning shaman's casting speed, read again at every heal, as the totem itself has no haste.
+class spell_sha_stream_totem_periodic : public AuraScript
+{
+    void CalcPeriod(AuraEffect const* aurEff, bool& isPeriodic, int32& period) const
+    {
+        ShamanHastedPeriod(aurEff, isPeriodic, period);
+    }
+
+    void UpdatePeriod(AuraEffect* aurEff)
+    {
+        aurEff->CalculatePeriodic(GetCaster(), false);
+    }
+
+    void Register() override
+    {
+        DoEffectCalcPeriodic += AuraEffectCalcPeriodicFn(spell_sha_stream_totem_periodic::CalcPeriod, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+        OnEffectUpdatePeriodic += AuraEffectUpdatePeriodicFn(spell_sha_stream_totem_periodic::UpdatePeriod, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+    }
+};
 
 // 201900 - Hot Hand
 class spell_sha_hot_hand : public AuraScript
@@ -5295,6 +5329,9 @@ class spell_sha_restoration_set_2pc : public AuraScript
             .TriggeringAura = aurEff,
             .SpellValueOverrides = { { SPELLVALUE_DURATION, aurEff->GetAmount() } }
         });
+        // The set's Healing Rain counts as a Healing Rain cast for Tidewaters (the reference Restoration's Tidewaters heals
+        // land with each set rain, Surging Totem talented).
+        Tidewaters(shaman);
         ShamanSetBonusEvent(shaman, SPELL_SHAMAN_RESTORATION_SET_2PC, SPELL_SHAMAN_HEALING_RAIN, target);
     }
 
@@ -7176,6 +7213,7 @@ void AddSC_shaman_spell_scripts()
     RegisterSpellScript(spell_sha_flametongue_weapon_aura);
     RegisterSpellScript(spell_sha_hailstorm);
     RegisterSpellScript(spell_sha_healing_rain);
+    RegisterSpellScript(spell_sha_stream_totem_periodic);
     RegisterSpellScript(spell_sha_ancestral_awakening);
     RegisterSpellScript(spell_sha_ancestral_awakening_heal);
     RegisterSpellScript(spell_sha_healing_rain_areatrigger);
