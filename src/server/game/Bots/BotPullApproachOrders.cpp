@@ -79,7 +79,8 @@ namespace
         std::vector<Creature*> Creatures;   // per threat
     };
 
-    WalkWorld ReadThreats(Player* tank, Run const& run, float cx, float cy, float reach, float zLo, float zHi, float margin)
+    WalkWorld ReadThreats(Player* tank, Run const& run, float cx, float cy, float reach, float zLo, float zHi, float margin,
+        std::vector<ObjectGuid> const* later = nullptr, Creature const* legTarget = nullptr)
     {
         WalkWorld world;
         for (auto const& [spawnId, creature] : tank->GetMap()->GetCreatureBySpawnIdStore())
@@ -87,10 +88,15 @@ namespace
             if (!creature || !creature->IsInWorld() || !creature->IsAlive() || creature->IsInCombat()
                 || !creature->HasReactState(REACT_AGGRESSIVE) || creature->GetExactDist2d(cx, cy) > reach
                 || creature->GetPositionZ() < zLo - WALK_HEIGHT_YD || creature->GetPositionZ() > zHi + WALK_HEIGHT_YD
-                || std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) != run.Pack.end()
                 || !IsFightableHostile(tank, creature))
                 continue;
             float const radius = AggroRadius(creature, tank) + margin;
+            // The pull's own creatures are drawn on purpose, except a later leg's creature away from this leg's: the walk
+            // goes round it so it is not woken before its turn (one standing beside this leg's creature comes with it).
+            if (std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) != run.Pack.end()
+                && (!later || std::find(later->begin(), later->end(), creature->GetGUID()) == later->end()
+                    || (legTarget && creature->GetExactDist2d(legTarget) <= radius)))
+                continue;
             world.Threats.push_back({ creature->GetPositionX(), creature->GetPositionY(), radius, spawnId });
             world.Creatures.push_back(creature);
             if (creature->isMoving() && !creature->movespline->Finalized())
@@ -120,7 +126,12 @@ namespace
             }
         float const cx = (minX + maxX) / 2.0f, cy = (minY + maxY) / 2.0f;
         float const reach = std::hypot(maxX - minX, maxY - minY) / 2.0f + WALK_SEARCH_SLACK_YD;
-        return ReadThreats(tank, run, cx, cy, reach, zLo, zHi, margin);
+        // A gather's later legs (after `first`) are walked round on the way to the leg at `first`.
+        std::vector<ObjectGuid> later;
+        for (std::size_t i = first + 1; i < legs.size(); ++i)
+            later.push_back(legs[i].Target);
+        Creature const* const legTarget = first < legs.size() ? ObjectAccessor::GetCreature(*tank, legs[first].Target) : nullptr;
+        return ReadThreats(tank, run, cx, cy, reach, zLo, zHi, margin, &later, legTarget);
     }
 
     /// Whether the navmesh walk of \a tank from \a from to \a to stays out of every threat's disk and within its stretch;
@@ -654,13 +665,15 @@ void BotPullApproachOrders::MakePlan(Player* tank, Run& run, uint32 now)
     std::string order;
     uint32 detours = 0, blocked = 0;
     G3D::Vector3 from(tank->GetPositionX(), tank->GetPositionY(), tank->GetPositionZ());
-    WalkWorld const world = route ? WalkThreats(tank, run, from, run.Pull.WalkLegs, 0, WALK_MARGIN_YD) : WalkWorld();
+    std::size_t threats = 0;
     for (std::size_t i = 0; i < run.Pull.WalkLegs.size(); ++i)
     {
         WalkLeg& leg = run.Pull.WalkLegs[i];
         Creature const* const target = ObjectAccessor::GetCreature(*tank, leg.Target);
         if (!target)
             continue;
+        WalkWorld const world = route ? WalkThreats(tank, run, from, run.Pull.WalkLegs, i, WALK_MARGIN_YD) : WalkWorld();
+        threats = std::max(threats, world.Threats.size());
         order += Trinity::StringFormat("{}{}", order.empty() ? "" : ",", leg.Spawn);
         if (route)
         {
@@ -676,7 +689,7 @@ void BotPullApproachOrders::MakePlan(Player* tank, Run& run, uint32 now)
     RunRow("pull", "walk_plan", tank, run.Group, run.InstanceId).Str("result", "planned").UInt("pull_n", run.Pulls)
         .UInt("head_spawn", head ? head->GetSpawnId() : 0).Bool("gather", gather).UInt("chain", chain).UInt("legs", run.Pull.WalkLegs.size())
         .Str("order", order).UInt("detours", detours).UInt("blocked", blocked).Bool("route", route != nullptr)
-        .UInt("threats", world.Threats.size()).Real("asked_ms", getMSTimeDiff(run.Pull.WalkAskedMs, now)).Emit();
+        .UInt("threats", threats).Real("asked_ms", getMSTimeDiff(run.Pull.WalkAskedMs, now)).Emit();
 }
 
 /// The controller's step of a planned walk: closes the current leg when its creature joined the fight (or it is spent),
