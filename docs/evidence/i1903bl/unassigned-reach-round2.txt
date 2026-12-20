@@ -1,0 +1,32 @@
+('1241214', 'Kukokarn') out_of_reach n 29 median yd 45 min 18
+('1241214', 'Saedragliax') out_of_reach n 44 median yd 38.5 min 11
+('1241214', 'Tretrarreis') out_of_reach n 43 median yd 31 min 11
+('1241214', 'Tuflashor') out_of_reach n 33 median yd 37 min 14
+('1241214', 'Viadok') out_of_reach n 42 median yd 29.5 min 2
+('1297696', 'Kukokarn') out_of_reach n 5 median yd 46 min 34
+('1297696', 'Saedragliax') out_of_reach n 10 median yd 35.0 min 13
+('1297696', 'Tretrarreis') out_of_reach n 7 median yd 36 min 13
+('1297696', 'Tuflashor') out_of_reach n 7 median yd 43 min 22
+('1297696', 'Viadok') out_of_reach n 11 median yd 33 min 2
+('1241214', 'Kukokarn', 'cooldown') 35
+('1241214', 'Saedragliax', 'conflict') 10
+('1241214', 'Saedragliax', 'cooldown') 9
+('1241214', 'Saedragliax', 'tried') 1
+('1241214', 'Tretrarreis', 'conflict') 2
+('1241214', 'Tretrarreis', 'cooldown') 15
+('1241214', 'Tretrarreis', 'tried') 4
+('1241214', 'Tuflashor', 'cooldown') 31
+('1241214', 'Viadok', 'conflict') 4
+('1241214', 'Viadok', 'cooldown') 18
+('1297696', 'Kukokarn', 'cooldown') 10
+('1297696', 'Kukokarn', 'tried') 1
+('1297696', 'Saedragliax', 'conflict') 1
+('1297696', 'Saedragliax', 'cooldown') 2
+('1297696', 'Saedragliax', 'tried') 3
+('1297696', 'Tretrarreis', 'conflict') 4
+('1297696', 'Tretrarreis', 'cooldown') 3
+('1297696', 'Tretrarreis', 'tried') 2
+('1297696', 'Tuflashor', 'cooldown') 9
+('1297696', 'Viadok', 'conflict') 1
+('1297696', 'Viadok', 'cooldown') 3
+('1297696', 'Viadok', 'tried') 1
