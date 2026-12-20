@@ -1079,6 +1079,21 @@ void BotPullApproachOrders::Advance(BotOrder::Board& board, Player* tank, Run& r
                 return Collapse(board, tank, run, now);
             return;
         }
+        // The tag creatures the tagger handed back are the puller's last legs.
+        if (!carryBoss && !run.Chain.TagsHandback.empty() && run.Pull.WalkStopWhy.empty())
+        {
+            uint32 handed = 0;
+            for (ObjectGuid const& guid : run.Chain.TagsHandback)
+                if (Creature* const creature = ObjectAccessor::GetCreature(*tank, guid); creature && creature->IsAlive()
+                    && !BotDungeonMgr::FightsParty(creature, group))
+                {
+                    run.Pull.WalkLegs.push_back({ creature->GetGUID(), creature->GetEntry(), creature->GetSpawnId(), {}, false });
+                    ++handed;
+                }
+            run.Chain.TagsHandback.clear();
+            if (handed)
+                return;
+        }
         // A `Tank` stand: the puller stands where it drew its last pack and the members' wait point moves up its trail to it.
         if (!carryBoss && run.Chain.StandKind == BotDungeonMgr::ChainStandKind::Tank)
         {
@@ -1354,7 +1369,12 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
     // stays put while it brings the pack back (a `Tank` stand: the point beside the puller, `ChainStandAt`). A carry
     // gather's members follow the puller's walk to the boss too.
     if (run.Pull.WalkGather && run.Chain.StandKind == BotDungeonMgr::ChainStandKind::Party)
-        sBotDungeonMgr->ChainPartyWait(tank, run);
+    {
+        // The members come to the stand as the puller walks the pack back to it (the reference party reaches its stand
+        // with the Brewmaster); until then they wait at the stop point, out of the packs' way.
+        if (run.Pull.WalkRegroup)
+            sBotDungeonMgr->ChainPartyWait(tank, run);
+    }
     else if (run.Pull.WalkGather && (!run.Pull.WalkRegroup || !run.Pull.WalkCarryBoss.IsEmpty()))
         sBotDungeonMgr->ChainTrailStep(tank, run, now);
 

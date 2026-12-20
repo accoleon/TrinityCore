@@ -906,6 +906,8 @@ private:
             ObjectGuid Tagger;
             ObjectGuid TagTarget;
             uint32 TagSinceMs = 0;
+            /// Tag creatures the tagger hands back to the puller (it is attacked before it reached them): the puller's legs.
+            std::vector<ObjectGuid> TagsHandback;   // bot-state: owner Run
         };
         ChainState Chain;
 
@@ -2155,7 +2157,7 @@ private:
     /// The gather's stand at the puller: the members' wait point moves to the newest trail point at least
     /// `BOT_DUNGEON_CHAIN_STAND_BACK_YD` behind it that stands clear, else to the puller's own spot; returns its distance.
     float ChainStandAt(Player* bot, Run& run);
-    /// A `Party` stand's members' wait point: their stop point until the stand is clear of every creature not fighting the
+    /// A `Party` stand's members' wait point, from the puller's walk back to it: their stop point until the stand is clear of every creature not fighting the
     /// party, the stand from then on.
     void ChainPartyWait(Player* bot, Run& run);
     /// The tagger's step: walks to the next tag creature not fighting the party yet; false when none is left (it walks to

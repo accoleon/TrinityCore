@@ -183,6 +183,25 @@ bool BotDungeonMgr::ChainTagStep(Player* bot, Run& run)
         }
         return false;
     }
+    // A tagger the creatures it drew already attack walks into no further pack: the rest go back to the puller's legs, and
+    // it brings what it drew to the stand.
+    if (run.Chain.TagTarget != target->GetGUID() && !run.Chain.TagTarget.IsEmpty() && !bot->getAttackers().empty())
+    {
+        for (ObjectGuid const& guid : run.Chain.Tags)
+            if (Creature* const creature = ObjectAccessor::GetCreature(*bot, guid); creature && creature->IsAlive() && !FightsParty(creature, group))
+                run.Chain.TagsHandback.push_back(guid);
+        RunRow("pull", "chain", bot, run.Group, run.InstanceId).Str("result", "tag_handback").UInt("chain", run.Chain.ChainId)
+            .UInt("creatures", run.Chain.TagsHandback.size()).UInt("attackers", bot->getAttackers().size()).Real("hp_pct", bot->GetHealthPct())
+            .Real("seconds", getMSTimeDiff(run.Chain.ChainStartMs, now) / 1000.0).Emit();
+        run.Chain.Tags.clear();
+        run.Chain.TagTarget = ObjectGuid::Empty;
+        if (bot->isMoving() && BotAI::MayMoveBot(bot, MoveOwner::Run, "chain_tag_done"))
+        {
+            bot->GetMotionMaster()->MoveIdle();
+            bot->StopMoving();
+        }
+        return false;
+    }
     if (run.Chain.TagTarget != target->GetGUID())
     {
         if (Creature const* const previous = run.Chain.TagTarget.IsEmpty() ? nullptr : ObjectAccessor::GetCreature(*bot, run.Chain.TagTarget))
@@ -290,6 +309,7 @@ void BotDungeonMgr::ChainEnd(Player* bot, Run& run, uint32 now, char const* reas
     run.Chain.Tagger = ObjectGuid::Empty;
     run.Chain.TagTarget = ObjectGuid::Empty;
     run.Chain.TagSinceMs = 0;
+    run.Chain.TagsHandback.clear();
 }
 
 bool BotDungeonMgr::ChainPullFocus(Player* bot)
