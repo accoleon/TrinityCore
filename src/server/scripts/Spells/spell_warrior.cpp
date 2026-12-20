@@ -3211,7 +3211,12 @@ class spell_warr_slayers_dominance : public AuraScript
         // Slayer's Strike is a melee-range strike: a target past its reach (a Cleave target in the 8 yd cone, a victim the
         // ability reached from range) does not roll, or its success would start the proc cooldown with a strike that cannot land.
         if (!actor->IsWithinMeleeRange(target))
+        {
+            if (cleave)
+                TC_LOG_DEBUG("spells.warrior", "Slayer's Dominance 444767: {} Cleave on {} out of melee reach ({:.1f} yd, reach {:.1f})",
+                    actor->GetName(), target->GetName(), actor->GetExactDist(target), actor->GetMeleeRange(target));
             return false;
+        }
 
         // One roll per ability used: the strikes an ability triggers (Raging Blow's and Crushing Blow's two hands,
         // Rampage's four strikes, Odyn's Fury's hits) are triggered spells and do not roll again. The Arms abilities
