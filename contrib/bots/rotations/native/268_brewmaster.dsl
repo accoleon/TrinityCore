@@ -73,11 +73,11 @@ when victim and knows(123986) and ready(123986) -> cast 123986 victim
 when victim and knows(322109) and target_hp_pct <= 15 and ready(322109) -> cast 322109 victim
 
 # 11. Filler with spare Energy (25 above the Keg Smash reserve): Spinning Crane Kick 322729 replaces
-#     Tiger Palm 100780 at 8+ enemies; before Keg Smash is bought it is the pack filler at 3+. With Counterstrike
-#     383785 the filler Tiger Palm waits for its charge 383800 (+100 percent) unless Energy is near its cap: the reference
-#     Brewmaster lands 91 percent of its Tiger Palms with the charge.
+#     Tiger Palm 100780 at 8+ enemies; before Keg Smash is bought it is the pack filler at 3+. With Keg Smash the filler
+#     Tiger Palm spends only Energy near its cap: the reference Brewmaster casts 46 of its 47 Tiger Palms on a Blackout Combo
+#     (section 8) and lands 91 percent of them with the Counterstrike charge 383800.
 when in_combat and knows(322729) and ((knows(121253) and power(3) >= 65 and enemies_within(8) >= 8) or (not knows(121253) and power(3) >= 25 and enemies_within(8) >= 3)) and ready(322729) -> cast 322729
-when victim and knows(100780) and ((power(3) >= 65 and (has_aura(383800) or not has_aura(383785) or power(3) >= 90)) or (not knows(121253) and power(3) >= 25)) and ready(100780) -> cast 100780 victim
+when victim and knows(100780) and ((knows(121253) and power(3) >= 90) or (not knows(121253) and power(3) >= 25)) and ready(100780) -> cast 100780 victim
 
 # 15. Swing.
 when in_combat -> start_attack victim else current_target

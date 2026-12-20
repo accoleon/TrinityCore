@@ -8885,6 +8885,9 @@ void Spell::PreprocessSpellLaunch(TargetInfo& targetInfo)
     }
 
     targetInfo.IsCrit = roll_chance(critChance);
+    if (m_originalCaster && m_originalCaster->IsPlayer() && m_spellInfo->HasAttribute(SPELL_ATTR0_CU_CAN_CRIT))
+        TC_LOG_DEBUG("spells.dmgcalc", "CritRoll caster {} spell {} target {} chance {:.2f} crit {} triggered {}", m_originalCaster->GetName(),
+            m_spellInfo->Id, unit->GetEntry(), critChance, targetInfo.IsCrit, IsTriggered());
 }
 
 void Spell::DoEffectOnLaunchTarget(TargetInfo& targetInfo, float multiplier, SpellEffectInfo const& spellEffectInfo)

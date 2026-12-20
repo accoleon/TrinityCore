@@ -3704,6 +3704,81 @@ class spell_warr_mortal_wounds : public AuraScript
     }
 };
 
+// The Slam Fervor of Battle casts: its damage bonus, carried as the cast's custom argument.
+struct FervorOfBattleSlam
+{
+    int32 DamagePct = 0;
+};
+
+// 845 - Cleave: Fervor of Battle 202316 - "If Cleave or Whirlwind hits $s1 or more targets you also Slam your primary target.
+// This Slam deals $s2% additional damage."
+class spell_warr_fervor_of_battle : public SpellScript
+{
+    static constexpr uint32 SPELL_WARRIOR_FERVOR_OF_BATTLE = 202316;
+    static constexpr uint32 SPELL_WARRIOR_SLAM = 1464;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_WARRIOR_FERVOR_OF_BATTLE, EFFECT_1 } }) && ValidateSpellInfo({ SPELL_WARRIOR_SLAM });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_WARRIOR_FERVOR_OF_BATTLE);
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/)
+    {
+        ++_hits;
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* warrior = GetCaster();
+        AuraEffect const* minTargets = warrior->GetAuraEffect(SPELL_WARRIOR_FERVOR_OF_BATTLE, EFFECT_0);
+        AuraEffect const* damagePct = warrior->GetAuraEffect(SPELL_WARRIOR_FERVOR_OF_BATTLE, EFFECT_1);
+        if (!minTargets || !damagePct || _hits < minTargets->GetAmountAsInt())
+            return;
+
+        Unit* target = GetExplTargetUnit();
+        if (!target || !target->IsAlive() || !warrior->IsValidAttackTarget(target))
+            target = warrior->GetVictim();
+        if (!target || !target->IsAlive() || !warrior->IsWithinMeleeRange(target) || !warrior->IsValidAttackTarget(target))
+            return;
+
+        warrior->CastSpell(target, SPELL_WARRIOR_SLAM, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell(),
+            .CustomArg = FervorOfBattleSlam{ .DamagePct = damagePct->GetAmountAsInt() }
+        });
+        TC_LOG_DEBUG("spells.warrior", "Fervor of Battle: {} Cleave hit {} targets -> Slam at {} (+{}%)", warrior->GetName(), _hits,
+            target->GetName(), damagePct->GetAmountAsInt());
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_warr_fervor_of_battle::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+        AfterCast += SpellCastFn(spell_warr_fervor_of_battle::HandleAfterCast);
+    }
+
+    int32 _hits = 0;
+};
+
+// 1464 - Slam: the Fervor of Battle Slam's damage bonus.
+class spell_warr_fervor_of_battle_slam : public SpellScript
+{
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit const* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (FervorOfBattleSlam const* fervor = std::any_cast<FervorOfBattleSlam>(&GetSpell()->m_customArg))
+            AddPct(pctMod, fervor->DamagePct);
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_warr_fervor_of_battle_slam::CalculateDamage);
+    }
+};
+
 // 7384 - Overpower: Dreadnaught 262150 - "Overpower's impact causes a seismic wave, dealing $315961s1 damage to all enemies in a
 // $315961A1 yd line around your target." Each target Overpower hits sends a wave 315961 (a line from the warrior through that
 // target, effect 0's radius long) that strikes the other enemies in it, not the target that sent it.
@@ -4107,6 +4182,8 @@ void AddSC_warrior_spell_scripts()
     RegisterSpellScript(spell_warr_victory_rush);
     RegisterSpellScript(spell_warr_warriors_wrath);
     RegisterSpellScript(spell_warr_mortal_wounds);
+    RegisterSpellScript(spell_warr_fervor_of_battle);
+    RegisterSpellScript(spell_warr_fervor_of_battle_slam);
     RegisterSpellScript(spell_warr_dreadnaught);
     RegisterSpellScript(spell_warr_dreadnaught_damage);
 }

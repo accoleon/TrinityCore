@@ -52,8 +52,10 @@ when knows(22568) and self_level >= 7 and ready(22568) and in_combat and victim 
 when knows(285381) and self_level >= 10 and ready(285381) and victim and in_combat and power(4) >= 5 and target_enemies_within(8) >= 2 and (target_aura_remaining(1079) <= 5700 or boss_missing_my_aura(1079, 5700) or enemy_without_my_aura(1079, 8)) -> cast 285381 victim
 # step 12: 1079 Rip (one target)
 when knows(1079) and self_level >= 21 and ready(1079) and in_combat and victim and power(4) >= 5 and target_enemies_within(8) < 2 and target_aura_remaining(1079) <= 5700 -> cast 1079 victim
-# step 13: 22568 Ferocious Bite
-when knows(22568) and self_level >= 7 and ready(22568) and in_combat and victim and power(4) >= 5 -> cast 22568 victim
+# step 13: 22568 Ferocious Bite at 50 Energy or more: its 25 Energy cost and the 25 extra Energy it consumes for up to 100%
+# more damage (the reference Feral bites at a median of 106 Energy). The builders below need 4 combo points or fewer, so at 5
+# the druid pools Energy for the bite.
+when knows(22568) and self_level >= 7 and ready(22568) and in_combat and victim and power(4) >= 5 and power(3) >= 50 -> cast 22568 victim
 # The builders run below 5 combo points: Rake kept on the target and on every boss (its bleed 155722 refreshed at
 # 4.5 s left), Swipe on two or more enemies in cleave range of the target (the retail Feral on The Twin Fangs builds
 # with Swipe, 17 casts a minute, and Shreds 1.5 a minute), else Shred.

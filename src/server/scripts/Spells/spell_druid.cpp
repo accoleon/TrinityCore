@@ -2091,7 +2091,7 @@ class spell_dru_ferocious_bite_talents : public SpellScript
     {
         Unit* caster = GetCaster();
         double maxExtra = GetEffectInfo().CalcValue(caster);
-        if (AuraEffect const* incarnation = caster->GetAuraEffect(SPELL_DRUID_INCARNATION_KING_OF_THE_JUNGLE, EFFECT_1))
+        if (AuraEffect const* incarnation = caster->GetAuraEffect(SPELL_DRUID_INCARNATION_KING_OF_THE_JUNGLE, EFFECT_2))
             maxExtra *= 1.0 + incarnation->GetAmount() / 100.0;
 
         _energyMod = _free ? 1.0f : (maxExtra > 0.0 ? float(std::min<double>(caster->GetPower(POWER_ENERGY), maxExtra) / maxExtra) : 0.0f);
@@ -2583,7 +2583,7 @@ class spell_dru_ferocious_bite : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellEffect({ { SPELL_DRUID_INCARNATION_KING_OF_THE_JUNGLE, EFFECT_1 } });
+        return ValidateSpellEffect({ { SPELL_DRUID_INCARNATION_KING_OF_THE_JUNGLE, EFFECT_2 } });
     }
 
     void HandleHitTargetBurn(SpellEffIndex /*effIndex*/)
@@ -2604,7 +2604,8 @@ class spell_dru_ferocious_bite : public SpellScript
 
         SpellEffectValue maxExtraConsumedPower = GetEffectValue();
 
-        if (AuraEffect* auraEffect = caster->GetAuraEffect(SPELL_DRUID_INCARNATION_KING_OF_THE_JUNGLE, EFFECT_1))
+        // "consumes up to ${$s2*(1+$102543s3/100)} additional Energy": Incarnation's effect 2 (its Energy cost reduction) scales it.
+        if (AuraEffect* auraEffect = caster->GetAuraEffect(SPELL_DRUID_INCARNATION_KING_OF_THE_JUNGLE, EFFECT_2))
         {
             SpellEffectValue multiplier = 1.0 + auraEffect->GetAmount() / 100.0;
             maxExtraConsumedPower = maxExtraConsumedPower * multiplier;
