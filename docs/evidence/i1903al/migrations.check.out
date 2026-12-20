@@ -1,0 +1,14 @@
+PASS  1  db  2 == 2  SELECT COUNT(*) FROM updates WHERE name IN ('2026_12_19_16_w
+PASS  2  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_19_16_world
+PASS  3  db  8 == 8  SELECT COUNT(*) FROM creature WHERE guid BETWEEN 12197000 AN
+PASS  4  db  4 == 4  SELECT COUNT(*) FROM creature WHERE map=2825 AND id=245145
+PASS  5  db  4 == 4  SELECT COUNT(*) FROM creature WHERE map=2825 AND id=245190
+PASS  6  db  5 == 5  SELECT COUNT(*) FROM creature WHERE map=2825 AND id=245143
+PASS  7  db  46707 == 46707  SELECT ROUND(position_x*10) FROM creature WHERE guid=1100048
+PASS  8  db  49031 == 49031  SELECT ROUND(position_x*10) FROM creature WHERE guid=1100048
+PASS  9  db  45493 == 45493  SELECT ROUND(position_x*10) FROM creature WHERE guid=1219508
+PASS  10  db  20 == 20  SELECT COUNT(*) FROM creature_formations WHERE leaderGUID IN
+PASS  11  db  30 == 30  SELECT COUNT(*) FROM creature_formations WHERE leaderGUID IN
+PASS  12  log  0 == 0  creature_formations|CreatureGroup
+PASS  13  log  0 == 0  1100046[08]|1100048[1-6]|1100064[2-5]|1219700|11000(473|485|
+check: 13 passed, 0 failed

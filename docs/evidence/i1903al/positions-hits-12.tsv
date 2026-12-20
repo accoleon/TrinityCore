@@ -1,0 +1,436 @@
+runs: 12 (keys [2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24])
+id	name	cluster x,y	spread yd	units	runs	per-run	our guid	our x,y	dist yd	verdict
+241869	Avatar of Determination	4507.6,-5333.6	0.0	11	11	1.00	12195086	4508.4,-5329.7	4.0	ok
+241869	Avatar of Determination	4481.8,-5490.1	2.0	3	3	1.00	-	-	33.2	MISSING
+241869	Avatar of Determination	4459.3,-5512.6	0.0	1	1	1.00	12195065	4449.6,-5498.1	17.4	sparse
+241869	Avatar of Determination	4496.3,-5346.1	0.0	1	1	1.00	-	-	159.0	sparse
+241869	Avatar of Determination	4453.7,-5516.8	0.0	1	1	1.00	12195065	4449.6,-5498.1	19.1	sparse
+241869	Avatar of Determination	-	-	-	-	-	12195065	4449.6,-5498.1	-	unseen
+245145	Bonded Beasttamer	4813.2,-4865.4	0.0	10	10	1.00	12197000	4813.2,-4865.4	0.0	ok
+245145	Bonded Beasttamer	4740.4,-4879.3	0.0	9	9	1.00	11000645	4740.4,-4879.3	0.0	ok
+245145	Bonded Beasttamer	4814.6,-4873.7	0.0	9	9	1.00	12197002	4814.6,-4873.7	0.0	ok
+245145	Bonded Beasttamer	4854.1,-4862.6	0.0	8	8	1.00	12197004	4854.1,-4862.6	0.0	ok
+245145	Bonded Beasttamer	4828.4,-4870.4	0.0	1	1	1.00	-	-	-	sparse
+245145	Bonded Beasttamer	4808.1,-4874.3	0.0	1	1	1.00	-	-	-	sparse
+245145	Bonded Beasttamer	4768.8,-4883.4	0.0	1	1	1.00	-	-	-	sparse
+241809	Curious Yearling	4162.8,-5156.8	2.2	46	12	3.83	11000611	4164.3,-5158.3	2.1	ok
+241809	Curious Yearling	4276.2,-5615.5	3.1	20	10	2.00	12195034	4283.6,-5612.4	8.0	misplaced
+241809	Curious Yearling	4265.2,-5152.9	1.5	19	10	1.90	11000567	4265.2,-5154	1.1	ok
+241809	Curious Yearling	4315.9,-5114.1	1.8	18	10	1.80	11000543	4320,-5114.6	4.1	ok
+241809	Curious Yearling	4315.5,-5601.0	0.0	15	8	1.88	12195042	4313.2,-5602.5	2.7	ok
+241809	Curious Yearling	4219.9,-5485.2	3.2	14	6	2.33	12195013	4221.8,-5483.5	2.5	ok
+241809	Curious Yearling	4237.8,-5483.9	4.8	6	2	3.00	12195010	4234.9,-5488.9	5.7	sparse
+241809	Curious Yearling	4233.4,-5463.5	4.1	5	2	2.50	12195004	4228.3,-5464.8	5.3	sparse
+241809	Curious Yearling	4213.4,-5460.0	1.3	4	1	4.00	12195005	4208.1,-5470.4	11.6	sparse
+241809	Curious Yearling	4257.4,-5630.7	3.6	3	3	1.00	12195023	4253.1,-5629	4.6	ok
+241809	Curious Yearling	4225.7,-5493.1	0.7	3	1	3.00	12195010	4234.9,-5488.9	10.1	sparse
+241809	Curious Yearling	4252.1,-5645.4	0.0	3	3	1.00	12195024	4247.1,-5629	17.1	misplaced
+241809	Curious Yearling	4211.2,-5452.1	0.3	3	1	3.00	12195005	4208.1,-5470.4	18.6	sparse
+241809	Curious Yearling	4249.7,-5458.8	0.4	3	1	3.00	12195007	4234.7,-5468.7	18.0	sparse
+241809	Curious Yearling	4289.1,-5135.6	1.6	2	1	2.00	-	-	26.8	sparse
+241809	Curious Yearling	4312.9,-5610.7	0.8	2	1	2.00	-	-	26.3	sparse
+241809	Curious Yearling	4197.8,-5459.0	1.8	2	2	1.00	12195005	4208.1,-5470.4	15.4	sparse
+241809	Curious Yearling	4212.0,-5442.6	0.5	2	1	2.00	-	-	27.5	sparse
+241809	Curious Yearling	4278.8,-5047.8	2.2	2	1	2.00	11000522	4262,-5052.5	17.4	sparse
+241809	Curious Yearling	4148.1,-5131.1	0.8	2	1	2.00	-	-	25.3	sparse
+241809	Curious Yearling	4197.9,-5066.5	2.4	2	1	2.00	11000530	4199.9,-5065.2	2.4	sparse
+241809	Curious Yearling	4245.2,-5638.0	0.0	1	1	1.00	-	-	54.0	sparse
+241809	Curious Yearling	4289.1,-5617.8	0.0	1	1	1.00	12195035	4299,-5633	18.1	sparse
+241809	Curious Yearling	4343.6,-5598.3	0.0	1	1	1.00	12195043	4339.6,-5604	7.0	sparse
+241809	Curious Yearling	4261.8,-5182.0	0.0	1	1	1.00	-	-	34.3	sparse
+241809	Curious Yearling	4217.6,-5437.1	0.0	1	1	1.00	-	-	29.7	sparse
+241809	Curious Yearling	4316.2,-5090.3	0.0	1	1	1.00	-	-	66.1	sparse
+241809	Curious Yearling	4257.2,-5047.6	0.0	1	1	1.00	11000506	4257.2,-5047.6	0.0	sparse
+241809	Curious Yearling	4262.0,-5052.6	0.0	1	1	1.00	11000522	4262,-5052.5	0.1	sparse
+241809	Curious Yearling	-	-	-	-	-	11000501	4159.7,-4998.9	-	unseen
+241809	Curious Yearling	-	-	-	-	-	11000502	4194.8,-4981.8	-	unseen
+241809	Curious Yearling	-	-	-	-	-	11000506	4257.2,-5047.6	-	unseen
+241809	Curious Yearling	-	-	-	-	-	11000515	4196.5,-4986.3	-	unseen
+241809	Curious Yearling	-	-	-	-	-	11000517	4153.7,-5000.5	-	unseen
+241809	Curious Yearling	-	-	-	-	-	11000522	4262,-5052.5	-	unseen
+241809	Curious Yearling	-	-	-	-	-	11000525	4195.9,-5067.9	-	unseen
+241809	Curious Yearling	-	-	-	-	-	11000530	4199.9,-5065.2	-	unseen
+241809	Curious Yearling	-	-	-	-	-	11000537	4162,-4992.3	-	unseen
+241809	Curious Yearling	-	-	-	-	-	11000547	4167.9,-5039.3	-	unseen
+241809	Curious Yearling	-	-	-	-	-	11000550	4165,-5041.7	-	unseen
+241809	Curious Yearling	-	-	-	-	-	11000557	4265.2,-5147.9	-	unseen
+241809	Curious Yearling	-	-	-	-	-	11000608	4160,-5153.5	-	unseen
+241809	Curious Yearling	-	-	-	-	-	11000613	4160.8,-5156	-	unseen
+241809	Curious Yearling	-	-	-	-	-	11000618	4167.3,-5157.6	-	unseen
+241809	Curious Yearling	-	-	-	-	-	12195004	4228.3,-5464.8	-	unseen
+241809	Curious Yearling	-	-	-	-	-	12195005	4208.1,-5470.4	-	unseen
+241809	Curious Yearling	-	-	-	-	-	12195006	4227.6,-5472.6	-	unseen
+241809	Curious Yearling	-	-	-	-	-	12195007	4234.7,-5468.7	-	unseen
+241809	Curious Yearling	-	-	-	-	-	12195010	4234.9,-5488.9	-	unseen
+241809	Curious Yearling	-	-	-	-	-	12195011	4236.8,-5513.9	-	unseen
+241809	Curious Yearling	-	-	-	-	-	12195012	4246.2,-5482.2	-	unseen
+241809	Curious Yearling	-	-	-	-	-	12195035	4299,-5633	-	unseen
+241809	Curious Yearling	-	-	-	-	-	12195037	4296,-5672.8	-	unseen
+241809	Curious Yearling	-	-	-	-	-	12195038	4300.6,-5670.6	-	unseen
+241809	Curious Yearling	-	-	-	-	-	12195043	4339.6,-5604	-	unseen
+241809	Curious Yearling	-	-	-	-	-	12195045	4345.2,-5677.1	-	unseen
+241809	Curious Yearling	-	-	-	-	-	12195046	4349.4,-5673.4	-	unseen
+241814	Earthwhisper Tender	4259.0,-5457.6	0.0	8	8	1.00	12195019	4261,-5456.3	2.4	ok
+241814	Earthwhisper Tender	4234.2,-5458.6	0.0	7	7	1.00	12195015	4234.3,-5458	0.6	ok
+241814	Earthwhisper Tender	4246.1,-5488.9	0.0	7	7	1.00	12195027	4246.3,-5488.4	0.5	ok
+241814	Earthwhisper Tender	4125.6,-5127.4	0.0	7	7	1.00	11000620	4125.6,-5127.4	0.0	ok
+241814	Earthwhisper Tender	4299.3,-5045.4	0.0	4	4	1.00	11000528	4299.3,-5045.4	0.0	ok
+241814	Earthwhisper Tender	4306.6,-5177.7	0.0	4	4	1.00	11000592	4306.6,-5177.7	0.0	ok
+241814	Earthwhisper Tender	4350.3,-5170.3	0.0	4	4	1.00	11000566	4350.3,-5170.3	0.0	ok
+241814	Earthwhisper Tender	4322.6,-5169.8	2.5	2	2	1.00	11000591	4307,-5181.2	19.4	sparse
+241814	Earthwhisper Tender	4249.6,-5472.2	1.1	2	1	2.00	-	-	43.3	sparse
+241814	Earthwhisper Tender	4313.2,-5170.6	0.0	1	1	1.00	11000591	4307,-5181.2	12.3	sparse
+241814	Earthwhisper Tender	4303.2,-5052.7	0.0	1	1	1.00	11000539	4298.3,-5039.4	14.2	sparse
+241814	Earthwhisper Tender	4189.5,-5060.7	0.0	1	1	1.00	11000535	4189.5,-5060.7	0.0	sparse
+241814	Earthwhisper Tender	-	-	-	-	-	11000535	4189.5,-5060.7	-	unseen
+241814	Earthwhisper Tender	-	-	-	-	-	11000539	4298.3,-5039.4	-	unseen
+241814	Earthwhisper Tender	-	-	-	-	-	11000591	4307,-5181.2	-	unseen
+241814	Earthwhisper Tender	-	-	-	-	-	11000600	4138.3,-5069.8	-	unseen
+241814	Earthwhisper Tender	-	-	-	-	-	11000601	4143.5,-5071.8	-	unseen
+241814	Earthwhisper Tender	-	-	-	-	-	12195000	4206.5,-5476.7	-	unseen
+241814	Earthwhisper Tender	-	-	-	-	-	12195001	4207.2,-5484	-	unseen
+244759	Fractured Shivercore	4573.6,-5196.8	3.8	12	7	1.71	-	-	-	MISSING
+244759	Fractured Shivercore	4571.7,-5180.9	2.2	9	4	2.25	-	-	-	MISSING
+244759	Fractured Shivercore	4602.6,-5190.7	1.6	3	3	1.00	-	-	-	MISSING
+244759	Fractured Shivercore	4582.2,-5208.2	2.4	3	2	1.50	-	-	-	sparse
+244759	Fractured Shivercore	4600.4,-5203.1	2.9	2	2	1.00	-	-	-	sparse
+244759	Fractured Shivercore	4561.6,-5217.4	2.4	2	2	1.00	-	-	-	sparse
+244759	Fractured Shivercore	4585.3,-5219.8	2.8	2	2	1.00	-	-	-	sparse
+244759	Fractured Shivercore	4600.1,-5179.1	1.3	2	2	1.00	-	-	-	sparse
+244759	Fractured Shivercore	4622.6,-5209.3	0.0	1	1	1.00	-	-	-	sparse
+244759	Fractured Shivercore	4538.2,-5209.8	0.0	1	1	1.00	-	-	-	sparse
+244759	Fractured Shivercore	4559.0,-5202.6	0.0	1	1	1.00	-	-	-	sparse
+244759	Fractured Shivercore	4591.1,-5229.0	0.0	1	1	1.00	-	-	-	sparse
+244759	Fractured Shivercore	4572.5,-5232.6	0.0	1	1	1.00	-	-	-	sparse
+244759	Fractured Shivercore	4616.3,-5204.9	0.0	1	1	1.00	-	-	-	sparse
+244759	Fractured Shivercore	4584.9,-5196.1	0.0	1	1	1.00	-	-	-	sparse
+244759	Fractured Shivercore	4611.3,-5210.4	0.0	1	1	1.00	-	-	-	sparse
+244759	Fractured Shivercore	4598.7,-5227.8	0.0	1	1	1.00	-	-	-	sparse
+244759	Fractured Shivercore	4569.9,-5219.4	0.0	1	1	1.00	-	-	-	sparse
+241872	Frigid Mauler	4413.4,-5534.8	0.0	12	12	1.00	12195052	4408.2,-5531.2	6.3	misplaced
+241872	Frigid Mauler	4435.7,-5515.5	0.0	11	11	1.00	12195057	4432.7,-5511.7	4.8	ok
+241872	Frigid Mauler	4500.8,-5537.2	1.1	10	5	2.00	12195091	4497.3,-5535	4.1	ok
+241872	Frigid Mauler	4484.9,-5411.3	0.0	9	9	1.00	12195071	4483.5,-5395.2	16.2	misplaced
+241872	Frigid Mauler	4491.3,-5412.3	0.0	9	9	1.00	12195072	4479.8,-5427.5	19.1	misplaced
+241872	Frigid Mauler	4548.9,-5390.4	0.0	8	8	1.00	12195082	4543.3,-5380.9	11.0	misplaced
+241872	Frigid Mauler	4548.6,-5398.0	1.5	6	6	1.00	-	-	38.9	MISSING
+241872	Frigid Mauler	4481.4,-5429.2	0.0	1	1	1.00	-	-	66.0	sparse
+241872	Frigid Mauler	4539.8,-5386.6	0.0	1	1	1.00	-	-	25.3	sparse
+241872	Frigid Mauler	4471.0,-5446.7	0.0	1	1	1.00	-	-	86.3	sparse
+241872	Frigid Mauler	4423.8,-5522.6	0.0	1	1	1.00	-	-	84.4	sparse
+241872	Frigid Mauler	4486.8,-5388.8	0.0	1	1	1.00	-	-	34.3	sparse
+241872	Frigid Mauler	4533.1,-5382.1	0.0	1	1	1.00	12195083	4517.8,-5374.2	17.2	sparse
+241872	Frigid Mauler	-	-	-	-	-	12195083	4517.8,-5374.2	-	unseen
+241872	Frigid Mauler	-	-	-	-	-	12195092	4506.2,-5540.7	-	unseen
+241874	Frostfang	4336.8,-5638.6	2.3	33	11	3.00	12195047	4336.3,-5635.8	2.8	ok
+241874	Frostfang	4455.6,-5458.2	2.4	33	11	3.00	12195062	4453.3,-5456.9	2.6	ok
+241874	Frostfang	4386.5,-5592.1	1.7	24	12	2.00	12195051	4386.6,-5593	0.9	ok
+241874	Frostfang	4484.6,-5370.7	1.9	24	12	2.00	12195078	4484.1,-5371.4	0.9	ok
+241874	Frostfang	4556.4,-5394.6	4.0	24	8	3.00	12195079	4556.1,-5393.9	0.8	ok
+241874	Frostfang	4282.1,-5609.6	2.2	22	11	2.00	12195033	4283.8,-5611	2.2	ok
+241874	Frostfang	4478.2,-5521.6	3.3	21	7	3.00	12195059	4475.8,-5519.9	2.9	ok
+241874	Frostfang	-	-	-	-	-	12195032	4280.8,-5607.6	-	unseen
+241874	Frostfang	-	-	-	-	-	12195048	4342.9,-5621.4	-	unseen
+241874	Frostfang	-	-	-	-	-	12195049	4344.6,-5635.1	-	unseen
+241874	Frostfang	-	-	-	-	-	12195050	4386.6,-5589.6	-	unseen
+241874	Frostfang	-	-	-	-	-	12195060	4481.1,-5523.2	-	unseen
+241874	Frostfang	-	-	-	-	-	12195061	4469.6,-5530.5	-	unseen
+241874	Frostfang	-	-	-	-	-	12195063	4460.1,-5458	-	unseen
+241874	Frostfang	-	-	-	-	-	12195064	4441.2,-5470.5	-	unseen
+241874	Frostfang	-	-	-	-	-	12195077	4486.3,-5368	-	unseen
+241874	Frostfang	-	-	-	-	-	12195080	4552.7,-5379.5	-	unseen
+241874	Frostfang	-	-	-	-	-	12195081	4546.9,-5388.1	-	unseen
+241876	Glacial Revenant	4441.9,-5512.7	0.0	9	9	1.00	12195058	4432.6,-5515.1	9.6	misplaced
+241876	Glacial Revenant	4455.1,-5486.7	3.2	9	6	1.50	12195067	4468.3,-5489.5	13.5	misplaced
+241876	Glacial Revenant	4499.5,-5333.9	1.4	7	7	1.00	12195085	4503.1,-5328.5	6.5	misplaced
+241876	Glacial Revenant	4519.5,-5395.5	0.4	4	4	1.00	-	-	26.4	MISSING
+241876	Glacial Revenant	4475.9,-5424.6	3.3	3	2	1.50	12195070	4475.8,-5414.1	10.5	sparse
+241876	Glacial Revenant	4471.3,-5451.7	1.9	2	1	2.00	12195069	4461.1,-5456.3	11.2	sparse
+241876	Glacial Revenant	4493.9,-5340.9	1.8	2	2	1.00	-	-	42.4	sparse
+241876	Glacial Revenant	4460.8,-5471.2	1.9	2	1	2.00	12195069	4461.1,-5456.3	14.9	sparse
+241876	Glacial Revenant	4438.0,-5503.6	0.0	1	1	1.00	-	-	52.6	sparse
+241876	Glacial Revenant	4431.2,-5518.5	0.0	1	1	1.00	-	-	69.0	sparse
+241876	Glacial Revenant	4443.8,-5500.1	0.0	1	1	1.00	-	-	47.1	sparse
+241876	Glacial Revenant	4517.1,-5386.3	0.0	1	1	1.00	12195075	4496.1,-5383.2	21.2	sparse
+241876	Glacial Revenant	4509.5,-5359.0	0.0	1	1	1.00	-	-	27.7	sparse
+241876	Glacial Revenant	4415.0,-5527.9	0.0	1	1	1.00	-	-	85.2	sparse
+241876	Glacial Revenant	4535.1,-5403.2	0.0	1	1	1.00	-	-	28.8	sparse
+241876	Glacial Revenant	4476.4,-5435.0	0.0	1	1	1.00	12195070	4475.8,-5414.1	20.9	sparse
+241876	Glacial Revenant	4422.2,-5523.6	0.0	1	1	1.00	-	-	77.7	sparse
+241876	Glacial Revenant	4515.1,-5364.4	0.0	1	1	1.00	-	-	26.7	sparse
+241876	Glacial Revenant	4524.5,-5384.5	0.0	1	1	1.00	-	-	28.4	sparse
+241876	Glacial Revenant	-	-	-	-	-	12195068	4502,-5487.3	-	unseen
+241876	Glacial Revenant	-	-	-	-	-	12195069	4461.1,-5456.3	-	unseen
+241876	Glacial Revenant	-	-	-	-	-	12195070	4475.8,-5414.1	-	unseen
+241876	Glacial Revenant	-	-	-	-	-	12195075	4496.1,-5383.2	-	unseen
+241876	Glacial Revenant	-	-	-	-	-	12195076	4543.2,-5430.8	-	unseen
+246591	Glacial Tomb	4518.4,-5303.1	5.5	111	10	11.10	-	-	-	MISSING
+246591	Glacial Tomb	4496.6,-5535.1	5.4	60	5	12.00	-	-	-	MISSING
+246591	Glacial Tomb	4538.4,-5374.6	5.3	42	3	14.00	-	-	-	MISSING
+246591	Glacial Tomb	4427.1,-5505.0	4.5	6	1	6.00	-	-	-	sparse
+246591	Glacial Tomb	4502.4,-5330.6	2.3	5	3	1.67	-	-	-	MISSING
+246591	Glacial Tomb	4487.1,-5344.6	1.3	5	1	5.00	-	-	-	sparse
+246591	Glacial Tomb	4519.9,-5379.4	2.8	2	1	2.00	-	-	-	sparse
+246591	Glacial Tomb	4552.2,-5241.7	1.8	2	1	2.00	-	-	-	sparse
+246591	Glacial Tomb	4560.5,-5231.8	1.7	2	1	2.00	-	-	-	sparse
+246591	Glacial Tomb	4423.6,-5515.7	0.0	1	1	1.00	-	-	-	sparse
+246591	Glacial Tomb	4415.6,-5534.2	0.0	1	1	1.00	-	-	-	sparse
+246591	Glacial Tomb	4499.8,-5346.2	0.0	1	1	1.00	-	-	-	sparse
+246591	Glacial Tomb	4528.0,-5386.2	0.0	1	1	1.00	-	-	-	sparse
+246591	Glacial Tomb	4511.1,-5326.3	0.0	1	1	1.00	-	-	-	sparse
+246591	Glacial Tomb	4481.7,-5528.7	0.0	1	1	1.00	-	-	-	sparse
+245146	Grizzled Warbringer	4897.6,-4860.6	4.6	22	11	2.00	-	-	37.7	MISSING
+245146	Grizzled Warbringer	4670.7,-4888.4	0.0	11	11	1.00	-	-	29.8	MISSING
+245146	Grizzled Warbringer	4878.1,-4858.1	3.0	2	1	2.00	-	-	56.9	sparse
+245146	Grizzled Warbringer	-	-	-	-	-	11000482	4934.5,-4851	-	unseen
+245146	Grizzled Warbringer	-	-	-	-	-	11000483	4646.5,-4871	-	unseen
+245146	Grizzled Warbringer	-	-	-	-	-	11000486	4935.3,-4859.4	-	unseen
+245752	Keen-Eyed Striker	4293.3,-4971.6	0.0	1	1	1.00	11000596	4288.7,-4958.5	13.9	sparse
+245752	Keen-Eyed Striker	4295.9,-4979.2	0.0	1	1	1.00	11000596	4288.7,-4958.5	21.9	sparse
+245752	Keen-Eyed Striker	4291.3,-4965.7	0.0	1	1	1.00	11000596	4288.7,-4958.5	7.7	sparse
+245752	Keen-Eyed Striker	-	-	-	-	-	11000596	4288.7,-4958.5	-	unseen
+241816	Keen-Eyed Striker	4216.6,-5145.4	2.4	27	9	3.00	11000585	4218.8,-5145.4	2.2	ok
+241816	Keen-Eyed Striker	4312.9,-5120.8	2.1	20	11	1.82	11000514	4311.3,-5120	1.8	ok
+241816	Keen-Eyed Striker	4315.0,-5068.4	0.0	10	10	1.00	11000500	4315,-5068.4	0.0	ok
+241816	Keen-Eyed Striker	4251.2,-5492.5	0.0	9	9	1.00	12195028	4249.8,-5493.3	1.6	ok
+241816	Keen-Eyed Striker	4228.9,-5463.1	1.9	8	8	1.00	12195017	4238,-5466.7	9.8	misplaced
+241816	Keen-Eyed Striker	4311.4,-5638.1	0.0	5	5	1.00	12195040	4314.9,-5618	20.4	misplaced
+241816	Keen-Eyed Striker	4279.9,-5091.0	0.0	3	3	1.00	11000545	4279.9,-5091	0.0	ok
+241816	Keen-Eyed Striker	4259.4,-4965.6	1.8	2	1	2.00	11000511	4259.2,-4967.4	1.8	sparse
+241816	Keen-Eyed Striker	4308.9,-5056.1	0.0	1	1	1.00	-	-	65.6	sparse
+241816	Keen-Eyed Striker	4255.9,-5470.7	0.0	1	1	1.00	-	-	167.9	sparse
+241816	Keen-Eyed Striker	4299.3,-5630.3	0.0	1	1	1.00	-	-	54.7	sparse
+241816	Keen-Eyed Striker	4247.5,-5464.4	0.0	1	1	1.00	-	-	173.2	sparse
+241816	Keen-Eyed Striker	4253.0,-5479.8	0.0	1	1	1.00	-	-	158.5	sparse
+241816	Keen-Eyed Striker	4310.2,-5615.4	0.0	1	1	1.00	-	-	72.7	sparse
+241816	Keen-Eyed Striker	4317.7,-5115.5	0.0	1	1	1.00	11000533	4315.3,-5121.4	6.4	sparse
+241816	Keen-Eyed Striker	4320.0,-5632.5	0.0	1	1	1.00	-	-	63.5	sparse
+241816	Keen-Eyed Striker	-	-	-	-	-	11000511	4259.2,-4967.4	-	unseen
+241816	Keen-Eyed Striker	-	-	-	-	-	11000523	4259.7,-4963.9	-	unseen
+241816	Keen-Eyed Striker	-	-	-	-	-	11000533	4315.3,-5121.4	-	unseen
+241816	Keen-Eyed Striker	-	-	-	-	-	11000540	4211.8,-5028.7	-	unseen
+241816	Keen-Eyed Striker	-	-	-	-	-	11000549	4164,-5037.6	-	unseen
+241816	Keen-Eyed Striker	-	-	-	-	-	11000579	4216.6,-5141.2	-	unseen
+241816	Keen-Eyed Striker	-	-	-	-	-	11000580	4214.2,-5145.7	-	unseen
+241816	Keen-Eyed Striker	-	-	-	-	-	12195018	4232.1,-5636.9	-	unseen
+241816	Keen-Eyed Striker	-	-	-	-	-	12195029	4279.4,-5681.3	-	unseen
+241816	Keen-Eyed Striker	-	-	-	-	-	12195030	4273.3,-5684.8	-	unseen
+244889	Loa Speaker Nanea	4982.8,-4850.1	0.0	11	11	1.00	12190001	4986,-4845.5	5.6	misplaced
+244889	Loa Speaker Nanea	-	-	-	-	-	11000461	4316.5,-4958.4	-	unseen
+244889	Loa Speaker Nanea	-	-	-	-	-	12190002	4587,-5185.5	-	unseen
+245190	Loyal Saberfang	4813.9,-4872.1	4.9	21	12	1.75	12197003	4812.4,-4876	4.2	ok
+245190	Loyal Saberfang	4740.2,-4882.4	0.1	10	10	1.00	11000643	4746,-4879.7	6.4	misplaced
+245190	Loyal Saberfang	4853.5,-4865.6	0.2	10	10	1.00	12197005	4852,-4865	1.6	ok
+245190	Loyal Saberfang	4832.6,-4866.1	0.0	1	1	1.00	12197001	4811,-4867.6	21.7	sparse
+245190	Loyal Saberfang	4768.3,-4883.3	0.0	1	1	1.00	-	-	45.5	sparse
+245190	Loyal Saberfang	4843.6,-4867.1	0.0	1	1	1.00	-	-	32.6	sparse
+245190	Loyal Saberfang	4949.2,-4851.8	0.0	1	1	1.00	-	-	139.1	sparse
+245190	Loyal Saberfang	-	-	-	-	-	12197001	4811,-4867.6	-	unseen
+248666	Magma Totem	4875.8,-4860.4	9.3	52	9	5.78	-	-	-	MISSING
+248666	Magma Totem	4741.4,-4875.4	5.7	21	7	3.00	-	-	-	MISSING
+248666	Magma Totem	4841.0,-4867.1	6.8	11	3	3.67	-	-	-	MISSING
+248666	Magma Totem	4805.4,-4870.8	6.2	9	3	3.00	-	-	-	MISSING
+248666	Magma Totem	4763.2,-4878.9	6.3	6	4	1.50	-	-	-	MISSING
+248666	Magma Totem	4676.2,-4896.4	3.6	4	1	4.00	-	-	-	sparse
+248666	Magma Totem	4898.2,-4856.0	3.3	3	1	3.00	-	-	-	sparse
+248666	Magma Totem	4820.9,-4861.6	0.9	2	1	2.00	-	-	-	sparse
+248666	Magma Totem	4651.2,-4898.4	1.9	2	2	1.00	-	-	-	sparse
+248666	Magma Totem	4767.9,-4873.2	2.5	2	2	1.00	-	-	-	sparse
+248666	Magma Totem	4822.3,-4868.4	0.0	1	1	1.00	-	-	-	sparse
+248666	Magma Totem	4813.0,-4871.5	0.0	1	1	1.00	-	-	-	sparse
+248666	Magma Totem	4810.3,-4857.9	0.0	1	1	1.00	-	-	-	sparse
+248666	Magma Totem	4728.8,-4888.5	0.0	1	1	1.00	-	-	-	sparse
+248666	Magma Totem	4692.7,-4896.2	0.0	1	1	1.00	-	-	-	sparse
+248666	Magma Totem	4657.7,-4903.1	0.0	1	1	1.00	-	-	-	sparse
+248666	Magma Totem	4904.1,-4858.0	0.0	1	1	1.00	-	-	-	sparse
+248666	Magma Totem	4963.9,-4837.2	0.0	1	1	1.00	-	-	-	sparse
+248666	Magma Totem	4970.2,-4835.1	0.0	1	1	1.00	-	-	-	sparse
+248666	Magma Totem	4780.9,-4879.6	0.0	1	1	1.00	-	-	-	sparse
+248666	Magma Totem	4847.5,-4857.8	0.0	1	1	1.00	-	-	-	sparse
+248666	Magma Totem	4738.1,-4888.3	0.0	1	1	1.00	-	-	-	sparse
+248666	Magma Totem	4899.7,-4863.5	0.0	1	1	1.00	-	-	-	sparse
+248666	Magma Totem	4722.8,-4875.4	0.0	1	1	1.00	-	-	-	sparse
+246404	Nalorakk	5016.0,-4846.0	0.0	9	9	1.00	11000646	5016,-4846	0.0	ok
+246404	Nalorakk	5014.4,-4835.2	0.9	2	2	1.00	-	-	-	sparse
+245143	Ruthless Totemcaller	4853.6,-4864.5	5.3	22	11	2.00	12197006	4864,-4860	11.3	misplaced
+245143	Ruthless Totemcaller	4738.8,-4875.3	1.2	9	9	1.00	11000644	4744.5,-4874	5.8	misplaced
+245143	Ruthless Totemcaller	4740.8,-4886.0	0.2	9	9	1.00	11000642	4744.5,-4884.5	4.0	ok
+245143	Ruthless Totemcaller	4831.8,-4866.0	2.8	2	1	2.00	-	-	32.3	sparse
+245143	Ruthless Totemcaller	4617.3,-4893.9	0.2	2	2	1.00	11000468	4617.3,-4894.1	0.2	sparse
+245143	Ruthless Totemcaller	4688.9,-4890.8	0.0	1	1	1.00	-	-	71.7	sparse
+245143	Ruthless Totemcaller	4698.6,-4890.5	0.0	1	1	1.00	-	-	81.4	sparse
+245143	Ruthless Totemcaller	-	-	-	-	-	11000468	4617.3,-4894.1	-	unseen
+245143	Ruthless Totemcaller	-	-	-	-	-	12197007	4864,-4869	-	unseen
+244100	Sentinel of Winter	4587.7,-5209.9	0.0	10	10	1.00	12190000	4587.1,-5213.5	3.6	ok
+244100	Sentinel of Winter	4581.9,-5216.3	0.0	1	1	1.00	-	-	-	sparse
+251189	Snow Orb Stalker	4611.3,-5189.1	0.0	12	12	1.00	12195088	4611.6,-5188	1.1	ok
+245855	Spirit of Hunger	4121.6,-5124.4	2.1	10	10	1.00	11000625	4119.9,-5124.2	1.8	ok
+245855	Spirit of Hunger	4303.2,-5078.1	2.5	2	2	1.00	-	-	30.9	sparse
+245855	Spirit of Hunger	4168.6,-5133.7	0.0	1	1	1.00	-	-	62.3	sparse
+245855	Spirit of Hunger	4226.8,-5150.9	0.0	1	1	1.00	-	-	26.6	sparse
+245855	Spirit of Hunger	4238.5,-4991.1	0.0	1	1	1.00	11000503	4238.6,-4991.6	0.5	sparse
+245855	Spirit of Hunger	4302.4,-5134.1	0.0	1	1	1.00	-	-	26.1	sparse
+245855	Spirit of Hunger	-	-	-	-	-	11000503	4238.6,-4991.6	-	unseen
+245855	Spirit of Hunger	-	-	-	-	-	11000504	4297.5,-5108.5	-	unseen
+245855	Spirit of Hunger	-	-	-	-	-	11000518	4253.9,-5072.6	-	unseen
+245855	Spirit of Hunger	-	-	-	-	-	11000541	4178.7,-5021	-	unseen
+245855	Spirit of Hunger	-	-	-	-	-	11000565	4167,-5071.4	-	unseen
+245855	Spirit of Hunger	-	-	-	-	-	11000593	4248.9,-5165.7	-	unseen
+245567	Starvation Effigy	4140.2,-5125.4	6.4	12	9	1.33	-	-	-	MISSING
+245567	Starvation Effigy	4120.1,-5127.5	4.4	5	4	1.25	-	-	-	MISSING
+245567	Starvation Effigy	4125.7,-5133.7	1.7	2	2	1.00	-	-	-	sparse
+245567	Starvation Effigy	4121.1,-5108.8	2.6	2	2	1.00	-	-	-	sparse
+245567	Starvation Effigy	4306.1,-5078.8	0.0	1	1	1.00	-	-	-	sparse
+245567	Starvation Effigy	4185.8,-5161.3	0.0	1	1	1.00	-	-	-	sparse
+245567	Starvation Effigy	4203.7,-5156.8	0.0	1	1	1.00	-	-	-	sparse
+245567	Starvation Effigy	4326.8,-5104.9	0.0	1	1	1.00	-	-	-	sparse
+245567	Starvation Effigy	4159.3,-5140.3	0.0	1	1	1.00	-	-	-	sparse
+245567	Starvation Effigy	4236.7,-4991.1	0.0	1	1	1.00	-	-	-	sparse
+245567	Starvation Effigy	4304.2,-5153.9	0.0	1	1	1.00	-	-	-	sparse
+245567	Starvation Effigy	4121.1,-5142.8	0.0	1	1	1.00	-	-	-	sparse
+245567	Starvation Effigy	4132.7,-5145.0	0.0	1	1	1.00	-	-	-	sparse
+245567	Starvation Effigy	4304.0,-5089.6	0.0	1	1	1.00	-	-	-	sparse
+245567	Starvation Effigy	4295.2,-5030.7	0.0	1	1	1.00	-	-	-	sparse
+245567	Starvation Effigy	4292.5,-5048.8	0.0	1	1	1.00	-	-	-	sparse
+245567	Starvation Effigy	4128.8,-5101.4	0.0	1	1	1.00	-	-	-	sparse
+245139	Stormbound Mystic	4817.9,-4869.3	0.0	9	9	1.00	11000460	4817.9,-4869.3	0.0	ok
+245139	Stormbound Mystic	4903.1,-4859.9	0.0	9	9	1.00	-	-	37.3	MISSING
+245139	Stormbound Mystic	4859.1,-4864.5	0.0	9	9	1.00	11000470	4859.1,-4864.5	0.0	ok
+245139	Stormbound Mystic	4619.6,-4899.1	0.0	1	1	1.00	11000493	4619.6,-4899.1	0.0	sparse
+245139	Stormbound Mystic	4618.7,-4888.3	0.0	1	1	1.00	11000452	4618.7,-4888.3	0.0	sparse
+245139	Stormbound Mystic	4866.9,-4858.9	0.0	1	1	1.00	-	-	73.2	sparse
+245139	Stormbound Mystic	4835.2,-4866.8	0.0	1	1	1.00	-	-	105.5	sparse
+245139	Stormbound Mystic	-	-	-	-	-	11000452	4618.7,-4888.3	-	unseen
+245139	Stormbound Mystic	-	-	-	-	-	11000481	4940,-4854.5	-	unseen
+245139	Stormbound Mystic	-	-	-	-	-	11000493	4619.6,-4899.1	-	unseen
+241911	Terra Rumbler	4439.7,-5520.3	0.0	11	11	1.00	12195056	4421.6,-5514.2	19.1	misplaced
+241911	Terra Rumbler	4511.8,-5339.3	2.2	9	9	1.00	12195084	4512.8,-5334.6	4.8	ok
+241911	Terra Rumbler	4308.5,-5634.8	1.7	7	7	1.00	12195039	4309.5,-5619.1	15.7	misplaced
+241911	Terra Rumbler	4519.5,-5405.3	2.5	4	4	1.00	12195074	4509,-5389.4	19.1	misplaced
+241911	Terra Rumbler	4510.1,-5353.0	3.0	2	2	1.00	-	-	88.8	sparse
+241911	Terra Rumbler	4494.7,-5346.5	0.0	1	1	1.00	-	-	97.2	sparse
+241911	Terra Rumbler	4419.8,-5529.2	0.0	1	1	1.00	-	-	43.8	sparse
+241911	Terra Rumbler	4516.2,-5394.0	0.0	1	1	1.00	-	-	47.7	sparse
+241911	Terra Rumbler	4318.2,-5614.1	0.0	1	1	1.00	-	-	78.9	sparse
+241911	Terra Rumbler	4508.0,-5414.9	0.0	1	1	1.00	-	-	27.5	sparse
+241911	Terra Rumbler	4533.8,-5396.7	0.0	1	1	1.00	-	-	49.1	sparse
+241911	Terra Rumbler	-	-	-	-	-	12195025	4261,-5675.4	-	unseen
+241911	Terra Rumbler	-	-	-	-	-	12195026	4260.5,-5667.9	-	unseen
+241911	Terra Rumbler	-	-	-	-	-	12195053	4422.1,-5577.6	-	unseen
+241911	Terra Rumbler	-	-	-	-	-	12195054	4443.6,-5566	-	unseen
+241911	Terra Rumbler	-	-	-	-	-	12195055	4431.6,-5573.9	-	unseen
+241911	Terra Rumbler	-	-	-	-	-	12195066	4490.1,-5474.3	-	unseen
+241911	Terra Rumbler	-	-	-	-	-	12195073	4514.2,-5441.7	-	unseen
+241808	Territorial Matriarch	4164.9,-5152.7	0.0	12	12	1.00	11000619	4164.9,-5152.7	0.0	ok
+241808	Territorial Matriarch	4278.3,-5612.8	0.0	10	10	1.00	12195031	4292.5,-5618.6	15.3	misplaced
+241808	Territorial Matriarch	4265.5,-5151.1	0.0	9	9	1.00	11000551	4265.5,-5151.1	0.0	ok
+241808	Territorial Matriarch	4315.2,-5117.1	0.0	8	8	1.00	11000542	4315.2,-5117.1	0.0	ok
+241808	Territorial Matriarch	4221.8,-5487.9	0.7	8	6	1.33	12195009	4231.8,-5493.8	11.7	misplaced
+241808	Territorial Matriarch	4313.1,-5602.0	0.2	6	6	1.00	12195041	4323.3,-5606.9	11.4	misplaced
+241808	Territorial Matriarch	4253.5,-5637.6	0.0	5	5	1.00	12195022	4254.4,-5632.6	5.1	misplaced
+241808	Territorial Matriarch	4225.4,-5497.0	1.4	2	1	2.00	-	-	26.4	sparse
+241808	Territorial Matriarch	4201.6,-5462.6	1.8	2	2	1.00	-	-	38.7	sparse
+241808	Territorial Matriarch	4236.9,-5466.8	0.5	2	1	2.00	12195003	4240.1,-5467	3.2	sparse
+241808	Territorial Matriarch	4259.1,-5051.4	0.0	2	2	1.00	11000527	4259,-5051.4	0.1	sparse
+241808	Territorial Matriarch	4301.4,-5623.2	0.0	1	1	1.00	-	-	44.5	sparse
+241808	Territorial Matriarch	4312.9,-5610.6	0.0	1	1	1.00	-	-	59.1	sparse
+241808	Territorial Matriarch	4223.8,-5480.3	0.0	1	1	1.00	12195003	4240.1,-5467	21.0	sparse
+241808	Territorial Matriarch	4265.4,-5159.6	0.0	1	1	1.00	-	-	51.5	sparse
+241808	Territorial Matriarch	4239.9,-5486.5	0.0	1	1	1.00	12195008	4246.6,-5481.2	8.5	sparse
+241808	Territorial Matriarch	4324.5,-5116.6	0.0	1	1	1.00	-	-	92.4	sparse
+241808	Territorial Matriarch	4262.6,-5188.3	0.0	1	1	1.00	-	-	63.7	sparse
+241808	Territorial Matriarch	4225.0,-5429.7	0.0	1	1	1.00	-	-	40.2	sparse
+241808	Territorial Matriarch	4264.9,-5615.1	0.0	1	1	1.00	-	-	61.2	sparse
+241808	Territorial Matriarch	4303.6,-5599.1	0.0	1	1	1.00	-	-	68.7	sparse
+241808	Territorial Matriarch	4315.8,-5091.2	0.0	1	1	1.00	-	-	69.4	sparse
+241808	Territorial Matriarch	4229.7,-5466.9	0.0	1	1	1.00	12195003	4240.1,-5467	10.4	sparse
+241808	Territorial Matriarch	4194.8,-5062.6	0.0	1	1	1.00	11000505	4194.8,-5062.6	0.0	sparse
+241808	Territorial Matriarch	4247.7,-5459.8	0.0	1	1	1.00	12195003	4240.1,-5467	10.5	sparse
+241808	Territorial Matriarch	-	-	-	-	-	11000505	4194.8,-5062.6	-	unseen
+241808	Territorial Matriarch	-	-	-	-	-	11000519	4166.2,-4997.2	-	unseen
+241808	Territorial Matriarch	-	-	-	-	-	11000526	4209.5,-4981.6	-	unseen
+241808	Territorial Matriarch	-	-	-	-	-	11000527	4259,-5051.4	-	unseen
+241808	Territorial Matriarch	-	-	-	-	-	11000532	4162.1,-5003.6	-	unseen
+241808	Territorial Matriarch	-	-	-	-	-	11000554	4160.2,-5041.2	-	unseen
+241808	Territorial Matriarch	-	-	-	-	-	11000587	4216.1,-5144.7	-	unseen
+241808	Territorial Matriarch	-	-	-	-	-	12195003	4240.1,-5467	-	unseen
+241808	Territorial Matriarch	-	-	-	-	-	12195008	4246.6,-5481.2	-	unseen
+241808	Territorial Matriarch	-	-	-	-	-	12195036	4296.6,-5667.4	-	unseen
+241808	Territorial Matriarch	-	-	-	-	-	12195044	4342.1,-5671.5	-	unseen
+241812	The Hoardmonger	4242.4,-5250.6	0.0	10	10	1.00	11000640	4242.4,-5250.6	0.0	ok
+241812	The Hoardmonger	4235.4,-5245.9	0.0	1	1	1.00	-	-	-	sparse
+241812	The Hoardmonger	4252.8,-5248.8	0.0	1	1	1.00	-	-	-	sparse
+250478	The Winter Squall	4518.6,-5301.5	0.0	12	12	1.00	12195087	4519.3,-5300.5	1.2	ok
+241813	Thornclaw Gatherer	4312.6,-5170.7	4.5	29	12	2.42	11000564	4312.9,-5170.7	0.3	ok
+241813	Thornclaw Gatherer	4340.1,-5017.1	5.4	24	12	2.00	11000485	4339.4,-5022.9	5.8	misplaced
+241813	Thornclaw Gatherer	4260.6,-5437.1	2.6	22	11	2.00	12195089	4258.3,-5435.5	2.8	ok
+241813	Thornclaw Gatherer	4260.6,-5455.2	2.6	20	10	2.00	12195020	4263.2,-5455.2	2.6	ok
+241813	Thornclaw Gatherer	4342.7,-5166.1	5.5	14	8	1.75	11000553	4344.4,-5165.8	1.7	ok
+241813	Thornclaw Gatherer	4317.1,-5064.7	0.0	11	11	1.00	11000520	4317.1,-5064.7	0.0	ok
+241813	Thornclaw Gatherer	4124.7,-5121.7	0.7	10	10	1.00	11000622	4124.7,-5121	0.7	ok
+241813	Thornclaw Gatherer	4230.1,-5435.5	0.0	10	10	1.00	12195014	4232.5,-5423.7	12.0	misplaced
+241813	Thornclaw Gatherer	4230.6,-5457.6	2.8	9	9	1.00	12195016	4244,-5469.6	18.0	misplaced
+241813	Thornclaw Gatherer	4272.0,-5002.8	0.0	5	5	1.00	11000510	4272,-5002.8	0.0	ok
+241813	Thornclaw Gatherer	4294.9,-5044.6	2.2	4	4	1.00	11000508	4290.2,-5045.4	4.8	ok
+241813	Thornclaw Gatherer	4262.9,-5003.3	0.0	4	4	1.00	11000513	4262.9,-5003.3	0.0	ok
+241813	Thornclaw Gatherer	4139.3,-5081.6	0.0	3	3	1.00	11000603	4140.5,-5079.8	2.2	ok
+241813	Thornclaw Gatherer	4306.9,-5052.9	0.0	1	1	1.00	-	-	57.0	sparse
+241813	Thornclaw Gatherer	4248.2,-5448.3	0.0	1	1	1.00	12195090	4244.8,-5431	17.6	sparse
+241813	Thornclaw Gatherer	4246.5,-5461.7	0.0	1	1	1.00	-	-	30.7	sparse
+241813	Thornclaw Gatherer	4252.7,-5472.0	0.0	1	1	1.00	12195021	4262.5,-5487.9	18.7	sparse
+241813	Thornclaw Gatherer	4193.2,-5058.1	0.0	1	1	1.00	11000529	4193.2,-5058.1	0.0	sparse
+241813	Thornclaw Gatherer	-	-	-	-	-	11000473	4347.1,-5012.5	-	unseen
+241813	Thornclaw Gatherer	-	-	-	-	-	11000529	4193.2,-5058.1	-	unseen
+241813	Thornclaw Gatherer	-	-	-	-	-	11000558	4350.9,-5163.1	-	unseen
+241813	Thornclaw Gatherer	-	-	-	-	-	11000562	4307.9,-5170.8	-	unseen
+241813	Thornclaw Gatherer	-	-	-	-	-	11000594	4145.5,-5071.8	-	unseen
+241813	Thornclaw Gatherer	-	-	-	-	-	12195002	4228.5,-5489	-	unseen
+241813	Thornclaw Gatherer	-	-	-	-	-	12195021	4262.5,-5487.9	-	unseen
+241813	Thornclaw Gatherer	-	-	-	-	-	12195090	4244.8,-5431	-	unseen
+229537	Voidbound Emissary	4249.2,-5227.6	0.0	1	1	1.00	-	-	-	sparse
+229537	Voidbound Emissary	4318.0,-5604.1	0.0	1	1	1.00	-	-	-	sparse
+229537	Voidbound Emissary	4542.0,-5376.7	0.0	1	1	1.00	-	-	-	sparse
+229537	Voidbound Emissary	4583.5,-5214.7	0.0	1	1	1.00	-	-	-	sparse
+229537	Voidbound Emissary	4139.8,-5122.8	0.0	1	1	1.00	-	-	-	sparse
+229537	Voidbound Emissary	4852.8,-4864.7	0.0	1	1	1.00	-	-	-	sparse
+272074	Volatile Totem	4979.6,-4862.3	0.0	4	4	1.00	-	-	-	MISSING
+272074	Volatile Totem	4988.0,-4862.1	0.0	3	3	1.00	-	-	-	MISSING
+272074	Volatile Totem	4985.5,-4852.1	0.0	3	3	1.00	-	-	-	MISSING
+272074	Volatile Totem	4969.1,-4829.0	0.0	3	2	1.50	-	-	-	sparse
+272074	Volatile Totem	4998.9,-4840.1	0.0	3	3	1.00	-	-	-	MISSING
+272074	Volatile Totem	4975.8,-4835.4	0.0	3	3	1.00	-	-	-	MISSING
+272074	Volatile Totem	4981.8,-4841.9	0.0	3	3	1.00	-	-	-	MISSING
+272074	Volatile Totem	4968.4,-4843.4	0.0	2	2	1.00	-	-	-	sparse
+272074	Volatile Totem	4997.9,-4876.8	0.0	2	2	1.00	-	-	-	sparse
+272074	Volatile Totem	4966.5,-4867.4	0.0	2	2	1.00	-	-	-	sparse
+272074	Volatile Totem	4967.7,-4877.0	2.8	2	2	1.00	-	-	-	sparse
+272074	Volatile Totem	4971.3,-4857.6	0.0	2	2	1.00	-	-	-	sparse
+272074	Volatile Totem	4987.4,-4833.7	0.0	1	1	1.00	-	-	-	sparse
+272074	Volatile Totem	4977.6,-4850.5	0.0	1	1	1.00	-	-	-	sparse
+272074	Volatile Totem	4959.3,-4840.6	0.0	1	1	1.00	-	-	-	sparse
+272074	Volatile Totem	4963.0,-4850.6	0.0	1	1	1.00	-	-	-	sparse
+272074	Volatile Totem	5006.1,-4871.9	0.0	1	1	1.00	-	-	-	sparse
+272074	Volatile Totem	4996.1,-4857.1	0.0	1	1	1.00	-	-	-	sparse
+272074	Volatile Totem	4975.4,-4870.4	0.0	1	1	1.00	-	-	-	sparse
+272074	Volatile Totem	4999.2,-4823.3	0.0	1	1	1.00	-	-	-	sparse
+272074	Volatile Totem	4988.6,-4822.0	0.0	1	1	1.00	-	-	-	sparse
+272074	Volatile Totem	4990.3,-4844.5	0.0	1	1	1.00	-	-	-	sparse
+236933	Xal'atath	4305.5,-5149.2	0.0	1	1	1.00	-	-	-	sparse
+236933	Xal'atath	4158.8,-5125.4	0.0	1	1	1.00	-	-	-	sparse
+236933	Xal'atath	4223.9,-5234.2	0.0	1	1	1.00	-	-	-	sparse
+236933	Xal'atath	4234.1,-5499.2	0.0	1	1	1.00	-	-	-	sparse
+236933	Xal'atath	4433.2,-5503.9	0.0	1	1	1.00	-	-	-	sparse
+236933	Xal'atath	4515.3,-5319.8	0.0	1	1	1.00	-	-	-	sparse
+236933	Xal'atath	4559.0,-5201.9	0.0	1	1	1.00	-	-	-	sparse
+236933	Xal'atath	4807.2,-4872.3	0.0	1	1	1.00	-	-	-	sparse
+236933	Xal'atath	4860.8,-4861.0	0.0	1	1	1.00	-	-	-	sparse
+236933	Xal'atath	4993.5,-4848.6	0.0	1	1	1.00	-	-	-	sparse
+230937	Xal'atath	4123.2,-5120.9	0.0	1	1	1.00	-	-	-	sparse
+230937	Xal'atath	4248.0,-5229.3	0.0	1	1	1.00	-	-	-	sparse
+230937	Xal'atath	4234.9,-5529.7	0.0	1	1	1.00	-	-	-	sparse
+230937	Xal'atath	4490.4,-5408.3	0.0	1	1	1.00	-	-	-	sparse
+230937	Xal'atath	4523.3,-5287.4	0.0	1	1	1.00	-	-	-	sparse
+230937	Xal'atath	4559.6,-5216.6	0.0	1	1	1.00	-	-	-	sparse
+230937	Xal'atath	4674.7,-4891.3	0.0	1	1	1.00	-	-	-	sparse
+230937	Xal'atath	4965.9,-4856.5	0.0	1	1	1.00	-	-	-	sparse
+230937	Xal'atath	4244.2,-4985.0	0.0	1	1	1.00	-	-	-	sparse

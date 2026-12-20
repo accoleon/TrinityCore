@@ -1,9 +1,13 @@
-db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_19_16_world_den_of_nalorakk_heart_of_rage_spawns.sql' AND state='RELEASED'" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name IN ('2026_12_19_16_world_den_of_nalorakk_heart_of_rage_spawns.sql','2026_12_20_01_world_den_of_nalorakk_trash_positions_packs.sql') AND state='RELEASED'" == 2
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_19_16_world_den_of_nalorakk_heart_of_rage_spawns.sql' AND hash='0A90629C90E95279365D1DBACDE15672FA7990C0'" == 1
 db world "SELECT COUNT(*) FROM creature WHERE guid BETWEEN 12197000 AND 12197008 AND map=2825" == 8
 db world "SELECT COUNT(*) FROM creature WHERE map=2825 AND id=245145" == 4
 db world "SELECT COUNT(*) FROM creature WHERE map=2825 AND id=245190" == 4
 db world "SELECT COUNT(*) FROM creature WHERE map=2825 AND id=245143" == 5
-db world "SELECT ROUND(position_x) FROM creature WHERE guid=11000483" == 4646
+db world "SELECT ROUND(position_x*10) FROM creature WHERE guid=11000483" == 46707
+db world "SELECT ROUND(position_x*10) FROM creature WHERE guid=11000481" == 49031
+db world "SELECT ROUND(position_x*10) FROM creature WHERE guid=12195083" == 45493
 db world "SELECT COUNT(*) FROM creature_formations WHERE leaderGUID IN (11000468,11000645,11000460,11000470,11000481)" == 20
-log "Den of Nalorakk.*error|creature_formations.*(11000|12197)" == 0
-log DBErrors.log "1100046[08]|1100048[13]|1100064[2-5]|1219700" == 0
+db world "SELECT COUNT(*) FROM creature_formations WHERE leaderGUID IN (11000473,11000500,11000510,11000542,11000551,11000566,11000592,11000579,11000619,11000625)" == 30
+log "creature_formations|CreatureGroup" == 0
+log DBErrors.log "1100046[08]|1100048[1-6]|1100064[2-5]|1219700|11000(473|485|500|520|510|513|514|533|542|543|551|557|567|553|558|566|562|564|592|579|580|585|608|611|613|618|619|620|622|625)" == 0
