@@ -3167,11 +3167,14 @@ void Spell::EffectInterruptCast()
     }
 
     char const* const outcome = interrupted ? "interrupted" : (sawCast ? "not-interruptible" : "not-casting");
+    // The core's interrupt of a SPELL_ATTR7_CAN_CAUSE_INTERRUPT hit on a creature (SPELL_INTERRUPT_NONPLAYER: Skull Bash's
+    // dummy and its charge each cast it after the kick's own interrupt) is no kick: only a cast it stops is recorded.
+    if (m_spellInfo->Id == SPELL_INTERRUPT_NONPLAYER && !interrupted)
+        return;
     if (botKicker)
         BotEvent("Combat", "rotation", "interrupt_outcome").Bot(botKicker).UInt("victim_entry", unitTarget->GetEntry())
             .UInt("victim_guid", unitTarget->GetGUID().GetCounter()).UInt("cast", enemyCastId.GetCounter()).UInt("spell", enemySpellId)
-            .Str("result", outcome).UInt("kick_spell", m_spellInfo->Id).Bool("triggered", IsTriggered())
-            .UInt("by_aura", m_triggeredByAuraSpell ? m_triggeredByAuraSpell->Id : 0).Emit();
+            .Str("result", outcome).UInt("kick_spell", m_spellInfo->Id).Emit();
     // The kick order board of a bot instance takes the outcome: a bot's kick lands or misses, anyone's landed
     // interrupt closes the orders on that cast.
     if (Unit* const kicker = m_caster ? m_caster->ToUnit() : nullptr; kicker && (botKicker || interrupted))
