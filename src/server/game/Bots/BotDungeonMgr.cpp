@@ -337,6 +337,21 @@ bool BotDungeonMgr::IsFirstGather(Player* bot) const
         && r.Prep.ConjurePlaced.find(bot->GetGUID()) == r.Prep.ConjurePlaced.end();
 }
 
+uint32 BotDungeonMgr::PullGatherPhase(Player* bot) const
+{
+    if (!bot || !bot->IsInWorld() || !bot->GetGroup())
+        return 0;
+
+    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+    if (!entry)
+        return 0;
+
+    Run const& r = *entry;
+    if (r.MapId != bot->GetMapId() || !r.Pull.WalkGather || !r.Chain.ChainGathering || !sBotLfgMgr->IsPartyTank(bot))
+        return 0;
+    return r.Pull.WalkCollapseMs ? 2 : 1;
+}
+
 bool BotDungeonMgr::ConjureOwnsMovement(Player* bot) const
 {
     if (!bot || !bot->IsInWorld() || !bot->IsAlive() || bot->IsInCombat())

@@ -55,6 +55,9 @@ GATES: dict[str, tuple[str, int]] = {
     # Item 869: true while the bot's LFG run is held at its first gather (no pull opened yet) and the
     # bot has not yet placed its party object (Refreshment Table / Soulwell) for the run.
     "first_gather": ("bool", 0),
+    # 1 while the bot pulls a chained gather (drawing, bringing the pack back), 2 while it stands for the pack to close on
+    # it, 0 otherwise (BotDungeonMgr::PullGatherPhase).
+    "pull_gather": ("int", 0),
     "has_pet": ("bool", 0),
     # Item 344: the body reads `Args[0]` as a core `DispelType` and narrows the scan to it
     # (`HasDebuffOfType(bot, type)`) - the family filters its own *harmful* auras by type, so a bare

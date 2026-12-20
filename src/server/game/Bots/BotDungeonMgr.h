@@ -306,6 +306,10 @@ public:
     /// gather, a wipe regroup), so the placing rule fires once per run.
     bool IsFirstGather(Player* bot) const;
 
+    /// The rotation gate `pull_gather`: 1 while `bot` pulls a chained gather of its run (drawing the chain's creatures or
+    /// bringing them back to the members' wait point), 2 while it stands there for the pack to close on it, 0 otherwise.
+    uint32 PullGatherPhase(Player* bot) const;
+
     /// The run's first gather owns `bot`'s movement - it is
     /// walking to a placed party object to take from it, or it is a placer
     /// (knows 190336 / 29893) that has not placed yet and must stand still for

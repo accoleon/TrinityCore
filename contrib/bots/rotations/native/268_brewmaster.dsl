@@ -27,6 +27,8 @@ when in_combat and knows(322507) and self_deadly and not has_aura(322507) and re
 # 4. Defensives: Fortifying Brew 115203; Celestial Infusion 1241059 / Celestial Brew 322507. Expel Harm
 #    322101 sits below Keg Smash (section 9).
 when in_combat and knows(115203) and self_hp_pct <= 35 and ready(115203) -> cast 115203
+# The gather's stand (`pull_gather` 2): the pack closes on the tank, Fortifying Brew is planned for it.
+when in_combat and knows(115203) and pull_gather == 2 and melee_attackers_within(8) >= 5 and not has_aura(115203) and ready(115203) -> cast 115203
 # Master of Harmony (Aspect of Harmony 450508): Celestial Infusion starts the vitality draw 450711 and grants the Potential
 # Energy charges Harmonic Surge spends. A cast while a draw runs ends that draw and expels its whole remaining pool at once
 # as Purified Spirit 450820 (spell_monk.cpp StartAspectOfHarmonySpender, SimulationCraft's spender_t::trigger), so no
@@ -42,12 +44,15 @@ when in_combat and knows(322507) and attackers >= 1 and self_hp_pct <= 70 and re
 
 # 5. Active mitigation: Purifying Brew 119582 on Heavy Stagger 124273 or Moderate Stagger 124274, and on
 #    any Stagger once both charges are banked (a full bank wastes its recharge); Black Ox Brew 115399
-#    refills it.
-when in_combat and knows(119582) and (has_aura(124273) or has_aura(124274) or (has_aura(124275) and charges(119582) >= 2)) and ready(119582) -> cast 119582
+#    refills it. While the tank draws a chained gather (`pull_gather` 1) a Moderate pool waits for the second charge:
+#    the charges are banked for the stand, where the pack closes on the tank and the reference Brewmaster purifies
+#    every 3-4 seconds.
+when in_combat and knows(119582) and (has_aura(124273) or (has_aura(124274) and (pull_gather != 1 or charges(119582) >= 2)) or (has_aura(124275) and charges(119582) >= 2)) and ready(119582) -> cast 119582
 when in_combat and knows(115399) and attackers >= 1 and charges(119582) == 0 and ready(115399) -> cast 115399
 
-# 6. Short cooldowns: Invoke Niuzao 132578 on a big pack.
-when in_combat and knows(132578) and attackers >= 4 and ready(132578) -> cast 132578
+# 6. Short cooldowns: Invoke Niuzao 132578 on a big pack, not while the tank still draws a chained gather (the pack
+#    stands on the tank only once it is brought back).
+when in_combat and knows(132578) and attackers >= 4 and pull_gather != 1 and ready(132578) -> cast 132578
 
 # 7. Tiger Palm 100780 spends Blackout Combo 228563 first: Keg Smash would otherwise take the empowerment (Blackout Combo
 #    empowers the next Tiger Palm or Keg Smash), and the reference Brewmaster casts 46 of its 47 Tiger Palms right after a

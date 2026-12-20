@@ -2123,25 +2123,14 @@ class spell_monk_special_delivery_toss : public SpellScript
 };
 
 // 386937 - Anvil and Stave (spell_proc: a dodge or a miss taken)
-// Each proc reduces the Brews' cooldowns by EFFECT_0 tenths of a second, EFFECT_1 percent less for each further attacker,
-// counting EFFECT_2 attackers at most.
+// Each proc reduces the Brews' cooldowns by EFFECT_0 tenths of a second. The tooltip's per-attacker reduction (EFFECT_1,
+// EFFECT_2) is not applied, as SimulationCraft's monk_t::assess_damage: a Brewmaster's Purifying Brew rate against a large
+// pack in the Warcraft Logs reference is reached only with the full reduction per dodge.
 class spell_monk_anvil_and_stave : public AuraScript
 {
-    bool Validate(SpellInfo const* spellInfo) override
-    {
-        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 } });
-    }
-
     void HandleProc(AuraEffect* aurEff, ProcEventInfo& /*eventInfo*/)
     {
-        Unit* monk = GetTarget();
-        SpellEffectValue seconds = aurEff->GetAmount() / 10.0;
-        AuraEffect const* perAttacker = GetEffect(EFFECT_1);
-        AuraEffect const* maxAttackers = GetEffect(EFFECT_2);
-        int32 const attackers = std::min<int32>(int32(monk->getAttackers().size()), maxAttackers ? maxAttackers->GetAmountAsInt() : 1);
-        for (int32 i = 1; i < attackers && perAttacker; ++i)
-            seconds = seconds * (100.0 - perAttacker->GetAmount()) / 100.0;
-        ReduceBrewCooldowns(monk, seconds, GetId());
+        ReduceBrewCooldowns(GetTarget(), aurEff->GetAmount() / 10.0, GetId());
     }
 
     void Register() override
