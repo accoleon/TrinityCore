@@ -17,6 +17,7 @@ INSERT INTO `spell_script_names` (`spell_id`,`ScriptName`) VALUES
 (462240,'spell_rog_coup_de_grace_damage'),
 (51690,'spell_rog_killing_spree'),
 (57841,'spell_rog_killing_spree_strike'),
+(57842,'spell_rog_killing_spree_strike'),
 (441146,'spell_rog_unseen_blade'),
 (470347,'spell_rog_supercharger'),
 (271877,'spell_rog_blade_rush'),

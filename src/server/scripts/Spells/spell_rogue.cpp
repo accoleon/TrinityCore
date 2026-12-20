@@ -254,17 +254,43 @@ class spell_rog_blackjack : public AuraScript
 };
 
 // 13877, 33735, (check 51211, 65956) - Blade Flurry
-// 13877 (Outlaw): a damaging hit on one target also strikes up to EFFECT_2 other enemies within melee range (plus
-// Dancing Steel 272026's EFFECT_2) for EFFECT_1 percent of the damage (22482). The older ids copy the whole hit to one
-// nearby enemy.
+// 13877 (Outlaw): an Outlaw ability (SpellFamilyFlags[1] 0x400000, poisons excepted) or a melee swing that damages one
+// target also strikes up to EFFECT_2 other enemies within melee range (plus Dancing Steel 272026's EFFECT_2) for EFFECT_1
+// percent of the hit before armor (22482). The copy keeps the rogue's Versatility, Grand Melee's EFFECT_1 and the percent
+// modifiers on spell label 2941 (Flawless Form's EFFECT_2 with Nimble Flurry, Adrenaline Rush's EFFECT_4); 22482 itself
+// ignores caster modifiers, so the script applies them. Blade Flurry's own strikes and Blade Rush's area strike do not
+// copy. The older ids copy the whole hit to one nearby enemy.
 class spell_rog_blade_flurry : public AuraScript
 {
     static constexpr uint32 DancingSteel = 272026;
     static constexpr uint32 GrandMelee = 193358;
+    static constexpr uint32 BladeFlurryStrike = 331850;
+    static constexpr uint32 BladeFlurryStrikeAlt = 429951;
+    static constexpr uint32 BladeRushDamage = 271881;
+    static constexpr int32 BladeFlurryLabel = 2941;
 
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
         return ValidateSpellInfo({ SPELL_ROGUE_BLADE_FLURRY_EXTRA_ATTACK });
+    }
+
+    static bool IsOutlawSource(DamageInfo const* damageInfo)
+    {
+        SpellInfo const* spellInfo = damageInfo->GetSpellInfo();
+        if (!spellInfo)
+            return damageInfo->GetDamageType() == DIRECT_DAMAGE;
+        switch (spellInfo->Id)
+        {
+            case SPELL_ROGUE_BLADE_FLURRY_EXTRA_ATTACK:
+            case BladeFlurryStrike:
+            case BladeFlurryStrikeAlt:
+            case BladeRushDamage:
+                return false;
+            default:
+                break;
+        }
+        return spellInfo->SpellFamilyName == SPELLFAMILY_ROGUE && (spellInfo->SpellFamilyFlags[1] & 0x400000)
+            && spellInfo->Dispel != DISPEL_POISON;
     }
 
     bool CheckProc(ProcEventInfo& eventInfo)
@@ -274,6 +300,8 @@ class spell_rog_blade_flurry : public AuraScript
             return false;
         if (damageInfo->GetSpellInfo() && damageInfo->GetSpellInfo()->Id == SPELL_ROGUE_BLADE_FLURRY_EXTRA_ATTACK)
             return false;
+        if (m_scriptSpellId == SPELL_ROGUE_BLADE_FLURRY)
+            return IsOutlawSource(damageInfo);
         _procTarget = GetTarget()->SelectNearbyTarget(eventInfo.GetActionTarget());
         return _procTarget != nullptr;
     }
@@ -290,6 +318,20 @@ class spell_rog_blade_flurry : public AuraScript
         }
     }
 
+    // The source hit before the primary target's armor and absorbs, critical strike included.
+    static float PreArmorDamage(Unit* rogue, DamageInfo const* damageInfo)
+    {
+        float dealt = float(damageInfo->GetDamage() + damageInfo->GetAbsorb() + damageInfo->GetResist() + damageInfo->GetBlock());
+        Unit* primary = damageInfo->GetVictim();
+        if (!primary || !Unit::IsDamageReducedByArmor(damageInfo->GetSchoolMask(), damageInfo->GetSpellInfo()))
+            return dealt;
+        constexpr uint32 probe = 1000000;
+        uint32 const reduced = Unit::CalcArmorReducedDamage(rogue, primary, probe, damageInfo->GetSpellInfo(), damageInfo->GetAttackType());
+        if (!reduced)
+            return dealt;
+        return dealt * float(probe) / float(reduced);
+    }
+
     void HandleOutlawProc(AuraEffect* aurEff, ProcEventInfo& eventInfo)
     {
         PreventDefaultAction();
@@ -299,11 +341,22 @@ class spell_rog_blade_flurry : public AuraScript
         if (!damageInfo)
             return;
         int32 const percent = GetEffect(EFFECT_1) ? GetEffect(EFFECT_1)->GetAmount() : 0;
-        int32 damage = CalculatePct(int32(damageInfo->GetDamage()), percent);
+        float damage = CalculatePct(PreArmorDamage(rogue, damageInfo), percent);
         // Grand Melee 193358 (a Roll the Bones result): EFFECT_1 percent more Blade Flurry damage.
-        if (AuraEffect const* grandMelee = rogue->GetAuraEffect(GrandMelee, EFFECT_1))
-            AddPct(damage, grandMelee->GetAmountAsInt());
-        if (damage <= 0)
+        float grandMelee = 0.0f;
+        if (AuraEffect const* grandMeleeEff = rogue->GetAuraEffect(GrandMelee, EFFECT_1))
+            grandMelee = float(grandMeleeEff->GetAmount());
+        AddPct(damage, grandMelee);
+        float versatility = 0.0f;
+        if (Player const* player = rogue->ToPlayer())
+            versatility = player->GetRatingBonusValue(CR_VERSATILITY_DAMAGE_DONE) + player->GetTotalAuraModifier(SPELL_AURA_MOD_VERSATILITY);
+        AddPct(damage, versatility);
+        float labelMod = 1.0f;
+        for (AuraEffect const* labelEff : rogue->GetAuraEffectsByType(SPELL_AURA_ADD_PCT_MODIFIER_BY_SPELL_LABEL))
+            if (labelEff->GetMiscValueB() == BladeFlurryLabel && labelEff->GetMiscValue() == int32(SpellModOp::HealingAndDamage))
+                AddPct(labelMod, float(labelEff->GetAmount()));
+        damage *= labelMod;
+        if (damage < 1.0f)
             return;
         int32 maxTargets = GetSpellInfo()->GetEffects().size() > EFFECT_2 ? GetSpellInfo()->GetEffect(EFFECT_2).CalcValue(rogue) : 4;
         if (AuraEffect const* dancingSteel = rogue->GetAuraEffect(DancingSteel, EFFECT_2))
@@ -320,11 +373,17 @@ class spell_rog_blade_flurry : public AuraScript
         });
         if (int32(targets.size()) > maxTargets)
             Trinity::Containers::RandomResize(targets, maxTargets);
+        if (targets.empty())
+            return;
 
+        int32 const copy = int32(damage);
+        TC_LOG_DEBUG("spells.rogue", "Blade Flurry 13877: {} copies {} ({} dealt, {} before armor) x{}% grand melee {} versatility {:.1f} label x{:.2f} -> {} to {} targets",
+            rogue->GetName(), damageInfo->GetSpellInfo() ? damageInfo->GetSpellInfo()->Id : 0, damageInfo->GetDamage(),
+            int32(PreArmorDamage(rogue, damageInfo)), percent, grandMelee, versatility, labelMod, copy, targets.size());
         for (Unit* target : targets)
         {
             CastSpellExtraArgs args(aurEff);
-            args.AddSpellBP0(damage);
+            args.AddSpellBP0(copy);
             rogue->CastSpell(target, SPELL_ROGUE_BLADE_FLURRY_EXTRA_ATTACK, args);
         }
     }
@@ -709,15 +768,33 @@ class spell_rog_mastery_main_gauche : public AuraScript
         return ValidateSpellInfo({ SPELL_ROGUE_MAIN_GAUCHE });
     }
 
-    // Blade Flurry's copies (22482) and Main Gauche itself do not trigger Main Gauche: a copy that did would feed Blade
-    // Flurry again for every enemy it strikes.
+    // Main Gauche comes from main-hand melee swings and the main-hand strikes: Sinister Strike and its extra strike,
+    // Ambush, Dispatch, Coup de Grace, Unseen Blade, Blade Rush and Killing Spree's main-hand strike. Off-hand swings,
+    // Pistol Shot, Between the Eyes, poisons, Blade Flurry's copies and Main Gauche itself do not.
     bool HandleCheckProc(ProcEventInfo& eventInfo)
     {
         DamageInfo const* damageInfo = eventInfo.GetDamageInfo();
         if (!damageInfo || !damageInfo->GetVictim())
             return false;
         SpellInfo const* spellInfo = damageInfo->GetSpellInfo();
-        return !spellInfo || (spellInfo->Id != SPELL_ROGUE_BLADE_FLURRY_EXTRA_ATTACK && spellInfo->Id != SPELL_ROGUE_MAIN_GAUCHE);
+        if (!spellInfo)
+            return damageInfo->GetDamageType() == DIRECT_DAMAGE && damageInfo->GetAttackType() == BASE_ATTACK;
+        switch (spellInfo->Id)
+        {
+            case 193315: // Sinister Strike
+            case 197834: // Sinister Strike (extra strike)
+            case 8676:   // Ambush
+            case 2098:   // Dispatch
+            case 462140: // Coup de Grace
+            case 462239:
+            case 462240:
+            case 441144: // Unseen Blade
+            case 271881: // Blade Rush
+            case 57841:  // Killing Spree (main hand)
+                return true;
+            default:
+                return false;
+        }
     }
 
     void HandleProc(AuraEffect* aurEff, ProcEventInfo& procInfo)
@@ -2129,6 +2206,7 @@ namespace OutlawSpells
 {
     static constexpr uint32 KillingSpree = 51690;
     static constexpr uint32 KillingSpreeStrike = 57841;
+    static constexpr uint32 KillingSpreeOffHandStrike = 57842;
     static constexpr uint32 KillingSpreeComboPoint = 1235074;
     static constexpr uint32 DeeperStratagem = 193531;
     static constexpr uint32 DeviousStratagem = 394321;
@@ -2148,9 +2226,10 @@ namespace OutlawSpells
 
 // 51690 - Killing Spree
 // Finisher: the aura lasts 500 ms per combo point spent (SpellDuration 1319: DurationPerResource 500, MaxDuration 3500) and
-// fires a strike at a random enemy within 10 yards on application and on each 500 ms tick (combo points + 1 strikes),
+// fires a main-hand (57841) and an off-hand (57842) strike, each at an enemy within 10 yards that favours the rogue's
+// target, on application and on each 500 ms tick (combo points + 1 pairs),
 // each tick restoring 1235074's combo point. Each combo point spent above 5 (6 with Deeper or Devious Stratagem, 7 with
-// both) raises the strikes' damage by EFFECT_3 percent. Devious Distractions 441263 Fazes every target struck.
+// both) raises the strikes' damage by EFFECT_3 percent. Devious Distractions 441263 Fazes each main-hand strike's target.
 // Trickster: Flawless Form 441321 grants a Flawless Form stack; Disorienting Strikes 441274 lets the next EFFECT_1
 // strikes of Unseen Blade ignore its cooldown.
 class spell_rog_killing_spree_aura : public AuraScript
@@ -2158,7 +2237,7 @@ class spell_rog_killing_spree_aura : public AuraScript
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
         using namespace OutlawSpells;
-        return ValidateSpellInfo({ KillingSpreeStrike, KillingSpreeComboPoint, RogueTrickster::Fazed })
+        return ValidateSpellInfo({ KillingSpreeStrike, KillingSpreeOffHandStrike, KillingSpreeComboPoint, RogueTrickster::Fazed })
             && ValidateSpellEffect({ { KillingSpree, EFFECT_3 } });
     }
 
@@ -2178,10 +2257,20 @@ public:
         });
         if (targets.empty())
             return;
-        Unit* victim = Trinity::Containers::SelectRandomContainerElement(targets);
+        Unit* const primary = rogue->GetVictim();
+        bool const primaryInRange = primary && std::find(targets.begin(), targets.end(), primary) != targets.end();
+        // Each strike prefers the rogue's target: (1 + 1 / enemies) / 3, otherwise any enemy in range.
+        auto pick = [&]() -> Unit*
+        {
+            if (primaryInRange && (targets.size() == 1 || roll_chance(100.0f * (1.0f + 1.0f / float(targets.size())) / 3.0f)))
+                return primary;
+            return Trinity::Containers::SelectRandomContainerElement(targets);
+        };
+        Unit* victim = pick();
         rogue->CastSpell(victim, KillingSpreeStrike, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetCustomArg(_damageMultiplier));
         if (rogue->HasAura(DeviousDistractions))
             rogue->CastSpell(victim, RogueTrickster::Fazed, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+        rogue->CastSpell(pick(), KillingSpreeOffHandStrike, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetCustomArg(_damageMultiplier));
     }
 
     void HandlePeriodic(AuraEffect const* /*aurEff*/)
@@ -2256,7 +2345,7 @@ class spell_rog_killing_spree : public SpellScript
     int32 _bonus = 0;
 };
 
-// 57841 - Killing Spree (strike): Killing Spree's combo point bonus multiplies the damage.
+// 57841, 57842 - Killing Spree (main-hand and off-hand strikes): Killing Spree's combo point bonus multiplies the damage.
 class spell_rog_killing_spree_strike : public SpellScript
 {
     void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
