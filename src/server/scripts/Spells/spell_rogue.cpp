@@ -22,7 +22,9 @@
  */
 
 #include "ScriptMgr.h"
+#include "CellImpl.h"
 #include "Containers.h"
+#include "GridNotifiersImpl.h"
 #include "Log.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
@@ -254,8 +256,13 @@ class spell_rog_blackjack : public AuraScript
 };
 
 // 13877, 33735, (check 51211, 65956) - Blade Flurry
+// 13877 (Outlaw): a damaging hit on one target also strikes up to EFFECT_2 other enemies within melee range (plus
+// Dancing Steel 272026's EFFECT_2) for EFFECT_1 percent of the damage (22482). The older ids copy the whole hit to one
+// nearby enemy.
 class spell_rog_blade_flurry : public AuraScript
 {
+    static constexpr uint32 DancingSteel = 272026;
+
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
         return ValidateSpellInfo({ SPELL_ROGUE_BLADE_FLURRY_EXTRA_ATTACK });
@@ -263,8 +270,13 @@ class spell_rog_blade_flurry : public AuraScript
 
     bool CheckProc(ProcEventInfo& eventInfo)
     {
+        DamageInfo* damageInfo = eventInfo.GetDamageInfo();
+        if (!damageInfo || !damageInfo->GetDamage())
+            return false;
+        if (damageInfo->GetSpellInfo() && damageInfo->GetSpellInfo()->Id == SPELL_ROGUE_BLADE_FLURRY_EXTRA_ATTACK)
+            return false;
         _procTarget = GetTarget()->SelectNearbyTarget(eventInfo.GetActionTarget());
-        return _procTarget && eventInfo.GetDamageInfo();
+        return _procTarget != nullptr;
     }
 
     void HandleProc(AuraEffect* aurEff, ProcEventInfo& eventInfo)
@@ -279,11 +291,47 @@ class spell_rog_blade_flurry : public AuraScript
         }
     }
 
+    void HandleOutlawProc(AuraEffect* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+
+        DamageInfo* damageInfo = eventInfo.GetDamageInfo();
+        Unit* rogue = GetTarget();
+        if (!damageInfo)
+            return;
+        int32 const percent = GetEffect(EFFECT_1) ? GetEffect(EFFECT_1)->GetAmount() : 0;
+        int32 const damage = CalculatePct(int32(damageInfo->GetDamage()), percent);
+        if (damage <= 0)
+            return;
+        int32 maxTargets = GetSpellInfo()->GetEffects().size() > EFFECT_2 ? GetSpellInfo()->GetEffect(EFFECT_2).CalcValue(rogue) : 4;
+        if (AuraEffect const* dancingSteel = rogue->GetAuraEffect(DancingSteel, EFFECT_2))
+            maxTargets += dancingSteel->GetAmount();
+
+        std::list<Unit*> targets;
+        Trinity::AnyUnfriendlyUnitInObjectRangeCheck check(rogue, rogue, NOMINAL_MELEE_RANGE);
+        Trinity::UnitListSearcher<Trinity::AnyUnfriendlyUnitInObjectRangeCheck> searcher(rogue, targets, check);
+        Cell::VisitAllObjects(rogue, searcher, NOMINAL_MELEE_RANGE);
+        Unit* const primary = eventInfo.GetActionTarget();
+        targets.remove_if([rogue, primary](Unit* unit)
+        {
+            return unit == primary || !unit->IsInCombat() || !rogue->IsWithinLOSInMap(unit) || unit->IsTotem() || unit->IsCritter();
+        });
+        if (int32(targets.size()) > maxTargets)
+            Trinity::Containers::RandomResize(targets, maxTargets);
+
+        for (Unit* target : targets)
+        {
+            CastSpellExtraArgs args(aurEff);
+            args.AddSpellBP0(damage);
+            rogue->CastSpell(target, SPELL_ROGUE_BLADE_FLURRY_EXTRA_ATTACK, args);
+        }
+    }
+
     void Register() override
     {
         DoCheckProc += AuraCheckProcFn(spell_rog_blade_flurry::CheckProc);
         if (m_scriptSpellId == SPELL_ROGUE_BLADE_FLURRY)
-            OnEffectProc += AuraEffectProcFn(spell_rog_blade_flurry::HandleProc, EFFECT_0, SPELL_AURA_MOD_POWER_REGEN_PERCENT);
+            OnEffectProc += AuraEffectProcFn(spell_rog_blade_flurry::HandleOutlawProc, EFFECT_0, SPELL_AURA_DUMMY);
         else
             OnEffectProc += AuraEffectProcFn(spell_rog_blade_flurry::HandleProc, EFFECT_0, SPELL_AURA_MOD_MELEE_HASTE);
     }
