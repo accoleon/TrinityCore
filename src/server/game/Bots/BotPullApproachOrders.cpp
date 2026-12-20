@@ -63,7 +63,8 @@ namespace
     constexpr uint32 LEG_WALK_MS = 30000;
     constexpr uint32 LEG_HOLD_MS = 10000;
     /// While the creatures the gather drew fight the puller, a leg with no way round, or a creature that does not join
-    /// once the puller stands at it, is left after this: the drawn pack does not beat on a puller that stands still.
+    /// while the puller stands in its melee reach, is left after this: the drawn pack does not beat on a puller that
+    /// stands still.
     constexpr uint32 LEG_FIGHTING_MS = 2500;
     /// The current leg's way is checked again this often while it is walked.
     constexpr uint32 LEG_CHECK_MS = 250;
@@ -766,8 +767,8 @@ void BotPullApproachOrders::Advance(BotOrder::Board& board, Player* tank, Run& r
             done = "skipped", state = OrderState::Missed, reason = Reason::NoOutcome;
         else if (!gather && order && order->State == OrderState::Fired)
             done = "opened";
-        else if (order && order->Walk.ArrivedMs
-            && getMSTimeDiff(order->Walk.ArrivedMs, now) >= (fighting ? LEG_FIGHTING_MS : BOT_DUNGEON_CHAIN_TARGET_MS))
+        else if (order && order->Walk.ArrivedMs && getMSTimeDiff(order->Walk.ArrivedMs, now)
+            >= (fighting && tank->IsWithinMeleeRange(target) ? LEG_FIGHTING_MS : BOT_DUNGEON_CHAIN_TARGET_MS))
             done = "no_join", state = OrderState::Missed, reason = Reason::NoOutcome;
         else if (order && !order->Walk.ArrivedMs && !order->Walk.Hold && getMSTimeDiff(order->IssuedMs, now) >= LEG_WALK_MS)
             done = "walk_timeout", state = OrderState::Expired, reason = Reason::Deadline;
