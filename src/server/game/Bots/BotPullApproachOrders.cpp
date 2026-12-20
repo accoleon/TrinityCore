@@ -20,6 +20,7 @@
 #include "BotDungeonMgrInternal.h"
 #include "BotOrderEmit.h"
 #include "BotPullApproach.h"
+#include "BotTankFacing.h"
 #include "Creature.h"
 #include "CreatureGroups.h"
 #include "Group.h"
@@ -647,6 +648,48 @@ void BotPullApproachOrders::EndPlan(BotOrder::Board& board, Player* tank, Run& r
         sBotDungeonMgr->ChainEnd(tank, run, now, chainReason);
 }
 
+namespace
+{
+    /// While the pack closes on the puller at its stand (the plan holds it there, so the melee gate's step and pack target do
+    /// not run), the puller turns to put the most of the creatures in its melee reach in front of it, its victim inside the
+    /// swing arc (a player dodges, parries and blocks nothing from behind). True when it turned.
+    bool FaceStandPack(Player* tank, uint32& turned)
+    {
+        constexpr float SwingHalfArcRad = float(M_PI) / 3.0f - 0.1f;
+        constexpr float MinTurnRad = 0.26f;
+        if (tank->isMoving() || tank->IsNonMeleeSpellCast(false) || tank->HasUnitState(UNIT_STATE_LOST_CONTROL | UNIT_STATE_ROTATING))
+            return false;
+        std::vector<float> bearings;
+        for (Unit* const attacker : tank->getAttackers())
+            if (attacker->IsAlive() && attacker->IsWithinMeleeRange(tank))
+                bearings.push_back(tank->GetAbsoluteAngle(attacker));
+        if (bearings.size() < 2)
+            return false;
+        float facing = 0.0f;
+        unsigned best = 0;
+        Unit const* const victim = tank->GetVictim();
+        if (victim && victim->IsWithinMeleeRange(tank))
+        {
+            facing = BotTankFacing::PackFacing(tank->GetAbsoluteAngle(victim), bearings, SwingHalfArcRad);
+            best = BotTankFacing::InFront(facing, bearings);
+        }
+        else
+            for (float const bearing : bearings)
+                if (float const candidate = BotTankFacing::PackFacing(bearing, bearings, SwingHalfArcRad);
+                    BotTankFacing::InFront(candidate, bearings) > best)
+                {
+                    best = BotTankFacing::InFront(candidate, bearings);
+                    facing = candidate;
+                }
+        unsigned const here = BotTankFacing::InFront(tank->GetOrientation(), bearings);
+        if (best <= here || std::fabs(BotTankFacing::AngleDiff(facing, tank->GetOrientation())) < MinTurnRad)
+            return false;
+        tank->SetFacingTo(Position::NormalizeOrientation(facing));
+        ++turned;
+        return true;
+    }
+}
+
 /// The gather's last step: the puller stands at its stand (`Advance`; a carry gather: in front of its boss) and the
 /// creatures fighting the party close on it; the gather ends once `COLLAPSE_SHARE` of them stand within `COLLAPSE_YD` of the puller, or at
 /// `COLLAPSE_MS`.
@@ -675,6 +718,7 @@ void BotPullApproachOrders::Collapse(BotOrder::Board& board, Player* tank, Run& 
     if (fresh)
     {
         run.Pull.WalkCollapseMs = now ? now : 1;
+        run.Pull.WalkCollapseTurns = 0;
         // The stand's start: the lust lane and the rotation gate `stand_ms` read it.
         if (run.Chain.StandKind != BotDungeonMgr::ChainStandKind::None)
         {
@@ -689,6 +733,7 @@ void BotPullApproachOrders::Collapse(BotOrder::Board& board, Player* tank, Run& 
             .Real("x", tank->GetPositionX()).Real("y", tank->GetPositionY()).UInt("fighting", fighting)
             .Real("tank_hp_pct", tank->GetHealthPct()).Real("seconds", getMSTimeDiff(run.Chain.ChainStartMs, now) / 1000.0).Emit();
     }
+    FaceStandPack(tank, run.Pull.WalkCollapseTurns);
     uint32 const spent = getMSTimeDiff(run.Pull.WalkCollapseMs, now);
     bool const stacked = float(near) >= COLLAPSE_SHARE * float(fighting);
     if (!fresh && !stacked && spent < COLLAPSE_MS)
@@ -702,6 +747,7 @@ void BotPullApproachOrders::Collapse(BotOrder::Board& board, Player* tank, Run& 
     }
     RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", stacked ? "collapsed" : "collapse_bound").UInt("chain", run.Chain.ChainId)
         .UInt("fighting", fighting).UInt("near", near).Real("far_yd", farYd).UInt("far_entry", farEntry).UInt("stand_ms", spent)
+        .UInt("turns", run.Pull.WalkCollapseTurns)
         .Real("tank_hp_pct", tank->GetHealthPct()).Real("seconds", getMSTimeDiff(run.Chain.ChainStartMs, now) / 1000.0).Emit();
     std::string const why = run.Pull.WalkStopWhy.empty() ? "gathered" : run.Pull.WalkStopWhy;
     EndPlan(board, tank, run, now, why.c_str(), OrderState::Landed, Reason::None, why.c_str());

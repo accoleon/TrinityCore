@@ -1,0 +1,34 @@
+== reference stand 31.0 s + 15 s: damage taken by source/ability (n, landed, avoided, unmitigated k/s, health removed k/s)
+   Thornclaw Gatherer           Melee                    n  39 landed  12 avoided  27 raw     820k/s removed     71k/s
+   Keen-Eyed Striker            Melee                    n  14 landed   5 avoided   9 raw     351k/s removed     28k/s
+   Spirit of Hunger             Melee                    n   3 landed   3 avoided   0 raw     347k/s removed     33k/s
+   Territorial Matriarch        Melee                    n  11 landed   2 avoided   9 raw     288k/s removed     21k/s
+   Monksea                      Stagger                  n  30 landed  30 avoided   0 raw     248k/s removed    105k/s
+   Curious Yearling             Melee                    n  21 landed   5 avoided  16 raw     175k/s removed     14k/s
+   Spirit of Hunger             Feast of Misery          n   5 landed   5 avoided   0 raw     103k/s removed     23k/s
+   Earthwhisper Tender          Melee                    n   5 landed   1 avoided   4 raw      69k/s removed      6k/s
+   total n 128 landed 63 avoided 65 raw 2401k/s removed 302k/s
+   distinct melee attackers per 5 s: [11, 17, 17]
+== reference healing received by the tank (effective, k/s over 15 s; Stagger rows are absorbs)
+   Monksea        Stagger                                  941k/s
+   Monksea        Celestial Infusion                        87k/s
+   Monksea        Vital Flame                               85k/s
+   Monksea        Celestial Fortune                         59k/s
+   Xhanon         Soulcoil Barrier                          36k/s
+   Monksea        Gift of the Ox                            31k/s
+   Monksea        Refreshing Drink                          31k/s
+   Monksea        Leech                                     29k/s
+   Monksea        Gai Plin's Imperial Brew                  20k/s
+   Stormstream Totem Stormstream Totem                         13k/s
+   Monksea        Yu'lon's Grace                            10k/s
+   Xhanon         Earth Shield                               9k/s
+   Xhanon         Chain Heal                                 8k/s
+   Stormstream Totem Stormswell                                 7k/s
+   Xhanon         Tidewaters                                 7k/s
+   Xhanon         Healing Rain                               6k/s
+   Monksea        Harmonic Surge                             4k/s
+   Stormstream Totem Chain Heal                                 3k/s
+   Xhanon         Riptide                                    3k/s
+   Xhanon         Earthliving Weapon                         3k/s
+   Monksea        Chi Burst                                  0k/s
+   total without Stagger 450k/s
