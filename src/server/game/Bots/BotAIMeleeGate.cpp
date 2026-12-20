@@ -1031,6 +1031,83 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
                     }
                 }
             }
+            // In a dungeon run a melee damage dealer's spot round its target stays out of the lasting ground areas there
+            // (area triggers, persistent area auras, announced impacts: Rotten Ground in a stacked pack): a spot in one is
+            // turned round the target to the nearest angle out of every one, off the target's front unless the target
+            // fights this bot. The combat hazard escape walks the bot out of an area it stands in; this keeps the chase
+            // from walking it back in.
+            bool groundTurn = false;
+            if (!isTank && me->GetMap()->IsDungeon())
+            {
+                std::vector<BotHazard::Hazard> const hazards = BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE);
+                std::vector<std::pair<std::pair<float, float>, float>> grounds;
+                for (BotHazard::Hazard const& hazard : hazards)
+                {
+                    if (!hazard.Source || hazard.Frontal || (!hazard.HasPoint && hazard.Source->ToUnit()))
+                        continue;
+                    float cx = 0.0f;
+                    float cy = 0.0f;
+                    BotHazard::GetCentre(hazard, cx, cy);
+                    grounds.push_back({ { cx, cy }, hazard.Radius + me->GetCombatReach() + 0.5f });
+                }
+                if (!grounds.empty())
+                {
+                    float const reachYd = target->GetCombatReach() + 1.0f;
+                    auto const inGround = [&](float x, float y)
+                    {
+                        for (auto const& [centre, radius] : grounds)
+                            if (std::hypot(x - centre.first, y - centre.second) < radius)
+                                return true;
+                        return false;
+                    };
+                    auto const spotInGround = [&](float rel)
+                    {
+                        float const abs = target->GetOrientation() + rel;
+                        return inGround(target->GetPositionX() + std::cos(abs) * reachYd, target->GetPositionY() + std::sin(abs) * reachYd);
+                    };
+                    float const from = wantBehind ? wantAngle : target->GetRelativeAngle(me);
+                    bool const stuckIn = wantBehind ? spotInGround(from) : inGround(me->GetPositionX(), me->GetPositionY());
+                    if (stuckIn)
+                    {
+                        bool const frontOkay = targetVictim == me;
+                        float found = 0.0f;
+                        bool any = false;
+                        for (bool const front : { false, true })
+                        {
+                            if (any)
+                                break;
+                            for (uint32 step = 1; step <= 9 && !any; ++step)
+                                for (float const sign : { 1.0f, -1.0f })
+                                {
+                                    float const rel = Position::NormalizeOrientation(from + sign * float(step) * float(M_PI) / 9.0f);
+                                    float const offFront = std::min(rel, 2.0f * float(M_PI) - rel);
+                                    if (!front && !frontOkay && offFront < float(M_PI) / 3.0f)
+                                        continue;
+                                    if (spotInGround(rel))
+                                        continue;
+                                    found = rel;
+                                    any = true;
+                                    break;
+                                }
+                        }
+                        if (any)
+                        {
+                            groundTurn = !(installedBehind && std::fabs(_meleeChaseAngle - found) < 0.01f);
+                            wantBehind = true;
+                            wantAngle = found;
+                            wantTolerance = float(M_PI) / 18.0f;
+                            if (groundTurn && getMSTimeDiff(_meleeGroundTurnLogMs, now) >= 1000)
+                            {
+                                _meleeGroundTurnLogMs = now ? now : 1;
+                                BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "ground_turn").Str("target", target->GetName())
+                                    .UInt("entry", target->GetEntry()).UInt("grounds", uint32(grounds.size()))
+                                    .Real("from_deg", from * 180.0f / float(M_PI)).Real("to_deg", found * 180.0f / float(M_PI))
+                                    .Bool("in_reach", inReach).Emit();
+                            }
+                        }
+                    }
+                }
+            }
             // A spot the navmesh does not reach from here (`MeleeReachFallback`) is replaced by the reachable spot it picked
             // while the target stands where it stood at the pick.
             if (_meleeFallback.Target != target->GetGUID() || target->GetExactDist2d(&_meleeFallback.TargetPos) > 3.0f)
@@ -1123,7 +1200,7 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
             {
                 bool const behindOkay = ChaseAngle(wantAngle, wantTolerance)
                     .IsAngleOkay(target->GetRelativeAngle(me));
-                issue = (!installedAngle && now >= _nextMeleeChaseRetryMs)
+                issue = (!installedAngle && (now >= _nextMeleeChaseRetryMs || groundTurn))
                     || (installedAngle && stuck && (!inReach || !behindOkay));
             }
             else

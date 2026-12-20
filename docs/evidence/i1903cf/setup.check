@@ -1,0 +1,8 @@
+db world "SELECT spawnDifficulties FROM creature WHERE guid=11000539" == 1,2,205
+db world "SELECT COUNT(*) FROM creature_formations WHERE leaderGUID=11000542 AND memberGUID=12197020" == 1
+db "SELECT COUNT(*) FROM bot_dungeon_pull_chain WHERE map_id=2825 AND chain=12 AND spawn_id=12197020" == 1
+db "SELECT COUNT(*) FROM bot_dungeon_pull_chain WHERE map_id=2825 AND spawn_id=11000539" == 0
+db "SELECT COUNT(*) FROM bot_dungeon_route_pull WHERE spawn_id=11000539" == 0
+db "SELECT COUNT(*) FROM bot_dungeon_route_pull WHERE spawn_id=12197020" == 1
+db "SELECT state FROM updates WHERE name='2026_12_20_07_characters_bot_dungeon_guide_den_first_gather.sql'" == RELEASED
+db world "SELECT state FROM updates WHERE name='2026_12_20_22_world_den_of_nalorakk_first_gather_spawns.sql'" == RELEASED

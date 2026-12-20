@@ -1243,7 +1243,8 @@ namespace
     constexpr uint32 STOP_ORDERS_PER_PASS = 3;
 
     /// One crowd-control ability that stops a cast. \a Area: its effect is round the bot (\a Radius from the spell data
-    /// when 0); \a NeedsTarget: it is cast at a unit (its area, if any, is still round the bot). \a HoldSpell: the spell
+    /// when 0); \a NeedsTarget: it is cast at a unit (its area, if any, is still round the bot). A single-target stop whose
+    /// spell has no range of its own (a cone from the bot) reaches \a Radius. \a HoldSpell: the spell
     /// that carries the hold when it is not \a Spell (a totem's or a missile's). \a DelayMs: from the cast to the hold.
     struct StopAbility
     {
@@ -1297,6 +1298,9 @@ namespace
                 { CLASS_WARLOCK, 5484, true, false },                       // Howl of Terror
                 { CLASS_WARLOCK, 6789, false, true },                       // Mortal Coil
                 { CLASS_ROGUE, 2094, false, true },                         // Blind
+                { CLASS_ROGUE, 408, false, true },                          // Kidney Shot
+                { CLASS_DRUID, 22570, false, true, 203123 },                // Maim (the stun is its script's)
+                { CLASS_WARRIOR, 46968, false, true, 132168, 10.0f },       // Shockwave (a cone in front: its stun is its script's)
             };
             std::vector<StopAbility> kept;
             for (StopAbility ability : listed)
@@ -1560,6 +1564,11 @@ void BotRotationMgr::PlanStopOrders(BotInstanceController& controller, Map* map,
         }
         if (open.empty())
             continue;
+        // By danger, then by end: a single-target stop takes the first open cast it reaches.
+        std::stable_sort(open.begin(), open.end(), [](Open const& a, Open const& b)
+        {
+            return a.Need->Danger != b.Need->Danger ? a.Need->Danger < b.Need->Danger : BotKickPlan::Diff(a.Need->EndMs, b.Need->EndMs) < 0;
+        });
 
         std::vector<Player*> members;
         for (GroupReference const& reference : group->GetMembers())
@@ -1581,8 +1590,18 @@ void BotRotationMgr::PlanStopOrders(BotInstanceController& controller, Map* map,
                 bool Healer = false;
             };
             Pick best;
-            auto const better = [&best](Pick const& pick)
+            // The most dangerous cast a pick stops (the lowest danger value), as the kick planner takes its needs.
+            auto const danger = [&open](Pick const& pick)
             {
+                uint8 worst = 0xFF;
+                for (std::size_t i : pick.Covers)
+                    worst = std::min(worst, open[i].Need->Danger);
+                return worst;
+            };
+            auto const better = [&best, &danger](Pick const& pick)
+            {
+                if (danger(pick) != danger(best))
+                    return danger(pick) < danger(best);
                 if (pick.Covers.size() != best.Covers.size())
                     return pick.Covers.size() > best.Covers.size();
                 if (pick.Healer != best.Healer)
@@ -1671,7 +1690,7 @@ void BotRotationMgr::PlanStopOrders(BotInstanceController& controller, Map* map,
                     }
                     else
                     {
-                        float const range = info->GetMaxRange(false, member);
+                        float const range = std::max(info->GetMaxRange(false, member), ability.Radius);
                         for (std::size_t i = 0; i < open.size(); ++i)
                         {
                             Open const& o = open[i];
