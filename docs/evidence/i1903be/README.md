@@ -25,8 +25,9 @@ The remaining per-hit gap is the known 0.75-0.85 pre-armor stat/critical gap of 
 - **Refreshing Drink 1265145 never healed: fixed.** Bring Me Another rank 3 (1265141, SimulationCraft `bring_me_another_3`):
   Celestial Infusion, Celestial Brew and Fortifying Brew tap a Refreshing Drink 1265140 on the monk and nearby allies
   (SpellTargetRestrictions MaxTargets 3) and an Empty Barrel; the drink's first damage taken (SpellAuraOptions
-  ProcTypeMask 664232) heals 1265145 (4.0 AP per tick). Nothing applied 1265140 before. Run 4: 1265145 heals the tank
-  9-19k/s (reference 14-22k/s received), and 16-100 drinks per member across the run.
+  ProcTypeMask 664232) heals 1265145 (4.0 AP per tick). Nothing applied 1265140 before. Run 4: the Brewmaster's 1265145
+  healing (monk and allies) is 11-19k/s in spirit1 and 9-10k/s in pull10 (the reference's 45k/s and 23k/s), 8-100 drinks per
+  member across the run.
 - Vital Flame, Gai Plin, Celestial Fortune, Gift of the Ox, Elixir of Determination, Purifying Brew rate: proportional to
   the damage the tank takes and deals. The reference tank takes 2349k/s unmitigated melee from 10-15 creatures (199 swings
   in 41 s, 110 dodges driving Anvil and Stave's brew reduction); ours 183-493k/s from 1-3 (28-92 swings). With a pack in
@@ -62,4 +63,4 @@ run 4, not yet run) answers.
 
 ## Times
 Spirit of Hunger kill: b 67.4 s, c 70.8 s, a 114 s (reference 28-34 s). No party reached The Hoardmonger (reference
-270 s); deaths per party a 7, b 12, c 15 over 0-900 s.
+270 s); deaths per party over the whole run (to the restart at about 900-1000 s): a 13, b 21, c 21.
