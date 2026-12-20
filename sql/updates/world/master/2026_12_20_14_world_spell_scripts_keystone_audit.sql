@@ -1,6 +1,6 @@
 -- Blade Flurry copy 22482 strikes only its own target; Blade Flurry's Deft Maneuvers strike 429951; Reap the Storm from
 -- Cleave and its shared internal cooldown; Niuzao's Stomp on Blackout Kick at the monk's attack power; Breath of Fire's burn on brewed enemies;
--- Ancestral Awakening (item 1903)
+-- Ancestral Awakening
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_rog_blade_flurry_copy', 'spell_warr_cleave_reap_the_storm',
     'spell_warr_reap_the_storm', 'spell_monk_blackout_kick_niuzao_stomp', 'spell_monk_niuzao_stomp', 'spell_monk_breath_of_fire_burn',
     'spell_sha_ancestral_awakening', 'spell_sha_ancestral_awakening_heal');
