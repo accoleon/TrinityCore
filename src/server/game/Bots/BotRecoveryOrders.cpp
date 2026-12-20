@@ -68,6 +68,8 @@ namespace
 
     // A combat reference to a creature farther than this that does not attack the member is no fight of the recovery's.
     constexpr float FIGHT_REACH_YD = 50.0f;
+    // A wipe's run-back waits for the members still fighting at most this long from the wipe's call.
+    constexpr uint32 WIPE_HOLD_MAX_MS = 45000;
 
     /// Whether \a member fights: in combat with an attacker, or with a living creature within `FIGHT_REACH_YD`. A summon
     /// that engages every player in its radius and never moves (Den of Nalorakk's Starvation Effigy, 180 s) keeps a member
@@ -577,7 +579,10 @@ bool BotRecoveryOrders::Execute(BotInstanceController& controller, Player* bot, 
 
     // A wipe's run-back waits where the member stood up while the members still alive fight: run back one by one, each
     // walks into the wiped pack and dies again. Once no living member fights, the pack goes home and the run-back starts.
-    if (f.Step == RecoveryStep::RunBack && run.Recovery.Wipe && !run.Recovery.CombatEndMs)
+    // The hold is bounded from the wipe's call (a lone tank can hold the pack for minutes): the held members then run back
+    // together and the party fights the rest of the pack as one.
+    if (f.Step == RecoveryStep::RunBack && run.Recovery.Wipe && !run.Recovery.CombatEndMs
+        && (!run.WipeWatch.WipeSinceMs || getMSTimeDiff(run.WipeWatch.WipeSinceMs, now) < WIPE_HOLD_MAX_MS))
     {
         if (!f.WipeHeldMs)
         {
