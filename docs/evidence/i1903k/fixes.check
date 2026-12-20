@@ -1,0 +1,5 @@
+# item 1903 i1903k: the never-hit abilities this slice fixes, on a +2 run from the entrance (two parties)
+log Server.log "event Spoiled Supplies spell 1234233 result 0" >= 2
+log Server.log "Rumbling Ward shield [1-9]" >= 1
+log Server.log "Glacial Tomb .* summoned on .* content tuning [1-9]" >= 1
+log Server.log "Feast of Misery tick .* result 0" >= 1

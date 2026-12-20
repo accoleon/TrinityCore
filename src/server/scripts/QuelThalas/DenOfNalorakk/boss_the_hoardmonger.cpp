@@ -217,6 +217,18 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
         out.push_back(cast);
     }
 
+    // A refused cast (a stun) is tried again on the next update; only the cast that starts is logged.
+    void CastSpoiledSupplies()
+    {
+        SpellCastResult const result = DoCastSelf(SPELL_SPOILED_SUPPLIES);
+        if (result != SPELL_CAST_OK)
+            return;
+        LogEventCast("Spoiled Supplies", SPELL_SPOILED_SUPPLIES, result);
+        _suppliesDue = false;
+        _energy = 0;
+        me->SetPower(POWER_ENERGY, 0);
+    }
+
     // The energy count advances with time, whatever the boss is doing.
     void UpdateEnergy(uint32 diff)
     {
@@ -355,6 +367,10 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
 
         UpdateEnergy(diff);
 
+        // Spoiled Supplies is instant: a full bar casts it whenever no other cast runs, a walk to a pile included.
+        if (_suppliesDue && !me->HasUnitState(UNIT_STATE_CASTING))
+            CastSpoiledSupplies();
+
         if (_movingToPile)
         {
             // A point movement that the path cannot finish still ends in the cast after 20 s.
@@ -373,21 +389,6 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
 
         if (_measuresStarted < _measuresCrossed && StartResourcefulMeasures())
             return;
-
-        if (_suppliesDue)
-        {
-            // A refused cast (a stun) is tried again on the next update; only the cast that starts is logged.
-            SpellCastResult const result = DoCastSelf(SPELL_SPOILED_SUPPLIES);
-            if (result == SPELL_CAST_OK)
-            {
-                LogEventCast("Spoiled Supplies", SPELL_SPOILED_SUPPLIES, result);
-                _suppliesDue = false;
-                _energy = 0;
-                me->SetPower(POWER_ENERGY, 0);
-            }
-            if (me->HasUnitState(UNIT_STATE_CASTING))
-                return;
-        }
 
         switch (events.ExecuteEvent())
         {

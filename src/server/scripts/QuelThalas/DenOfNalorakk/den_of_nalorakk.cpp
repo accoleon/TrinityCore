@@ -1015,11 +1015,23 @@ class spell_den_of_nalorakk_feast_of_misery : public SpellScript
 
 class spell_den_of_nalorakk_feast_of_misery_aura : public AuraScript
 {
-    void HandlePeriodic(AuraEffect const* aurEff) const
+    static constexpr uint32 SPELL_FEAST_OF_MISERY_LEECH = 1238725;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
     {
+        return ValidateSpellInfo({ SPELL_FEAST_OF_MISERY_LEECH });
+    }
+
+    // The Spirit casts the leech at the player each tick; the cast's result is logged.
+    void HandlePeriodic(AuraEffect const* aurEff)
+    {
+        PreventDefaultAction();
         Unit* caster = GetCaster();
-        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Feast of Misery tick {} on {}: caster {} alive {}", GameTime::GetGameTimeMS(), GetTarget()->GetInstanceId(),
-            aurEff->GetTickNumber(), GetTarget()->GetName(), caster ? caster->GetGUID().ToString() : std::string("none"), caster && caster->IsAlive() ? 1 : 0);
+        SpellCastResult result = SPELL_FAILED_CASTER_DEAD;
+        if (caster && caster->IsAlive())
+            result = caster->CastSpell(GetTarget(), SPELL_FEAST_OF_MISERY_LEECH, CastSpellExtraArgs(aurEff));
+        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Feast of Misery tick {} on {}: caster {} leech {} result {}", GameTime::GetGameTimeMS(), GetTarget()->GetInstanceId(),
+            aurEff->GetTickNumber(), GetTarget()->GetName(), caster ? caster->GetGUID().ToString() : std::string("none"), SPELL_FEAST_OF_MISERY_LEECH, uint32(result));
     }
 
     void Register() override
