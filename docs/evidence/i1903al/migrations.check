@@ -1,5 +1,5 @@
-db world "SELECT COUNT(*) FROM updates WHERE name IN ('2026_12_19_16_world_den_of_nalorakk_heart_of_rage_spawns.sql','2026_12_20_01_world_den_of_nalorakk_trash_positions_packs.sql') AND state='RELEASED'" == 2
-db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_19_16_world_den_of_nalorakk_heart_of_rage_spawns.sql' AND hash='0A90629C90E95279365D1DBACDE15672FA7990C0'" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name IN ('2026_12_20_05_world_den_of_nalorakk_heart_of_rage_spawns.sql','2026_12_20_06_world_den_of_nalorakk_trash_positions_packs.sql') AND state='RELEASED'" == 2
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_20_05_world_den_of_nalorakk_heart_of_rage_spawns.sql' AND hash='0A90629C90E95279365D1DBACDE15672FA7990C0'" == 1
 db world "SELECT COUNT(*) FROM creature WHERE guid BETWEEN 12197000 AND 12197008 AND map=2825" == 8
 db world "SELECT COUNT(*) FROM creature WHERE map=2825 AND id=245145" == 4
 db world "SELECT COUNT(*) FROM creature WHERE map=2825 AND id=245190" == 4
