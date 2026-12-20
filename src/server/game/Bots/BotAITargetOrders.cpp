@@ -652,8 +652,8 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                         continue;
                     if (guardRun && guardRun->Carry.Carried.count(caster->GetGUID()))
                         continue;
-                    if (standPack && standPack->GetExactDist2d(caster) - caster->GetCombatReach() > StandPackYards)
-                        continue;
+                    float const standYd = standPack ? standPack->GetExactDist2d(caster) - caster->GetCombatReach() : -1.0f;
+                    bool const offStand = standPack && standYd > StandPackYards;
                     std::vector<uint32> const casts = BotRotationMgr::GuardCasts(caster);
                     if (std::none_of(casts.begin(), casts.end(), [&](uint32 spell)
                         {
@@ -671,9 +671,10 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                         if (other->IsAlive() && !sBotRotationMgr->IsPartyHealer(other)
                             && other->GetExactDist2d(caster) - caster->GetCombatReach() <= GuardNextToYards)
                             covered = true;
-                    guards.push_back(caster);
-                    // One row per caster and state: guard (uncovered or held) or covered.
-                    uint8 const state = held ? 2 : covered ? 0 : 1;
+                    if (!offStand)
+                        guards.push_back(caster);
+                    // One row per caster and state: guard (uncovered or held), covered, or outside the stand's pack.
+                    uint8 const state = offStand ? 3 : held ? 2 : covered ? 0 : 1;
                     {
                         static std::mutex lock;
                         static std::unordered_map<uint64, uint8> last;
@@ -689,8 +690,8 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                                 if (other->IsAlive() && !sBotRotationMgr->IsPartyHealer(other))
                                     nearestYd = std::min(nearestYd, other->GetExactDist2d(caster) - caster->GetCombatReach());
                             BotEvent("Group", "controller", "guard_caster").By("framework").UInt("caster_entry", caster->GetEntry())
-                                .UInt("caster_guid", caster->GetGUID().GetCounter()).Str("state", state == 2 ? "held" : state == 1 ? "uncovered" : "covered")
-                                .Real("nearest_yd", nearestYd).UInt("instance_id", map->GetInstanceId()).Emit();
+                                .UInt("caster_guid", caster->GetGUID().GetCounter()).Str("state", state == 3 ? "off_stand" : state == 2 ? "held" : state == 1 ? "uncovered" : "covered")
+                                .Real("nearest_yd", nearestYd).Real("stand_yd", standYd).UInt("instance_id", map->GetInstanceId()).Emit();
                         }
                     }
                 }

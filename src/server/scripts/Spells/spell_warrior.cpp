@@ -3197,6 +3197,18 @@ class spell_warr_slayers_dominance : public AuraScript
         return ValidateSpellInfo({ SPELL_WARRIOR_SLAYERS_STRIKE }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
     }
 
+    // The target of a Slayer's Strike rolled on \a target: it when it stands in melee reach, else the warrior's victim in
+    // melee reach (a Cleave target past melee reach), else none.
+    static Unit* StrikeTarget(Unit* actor, Unit* target)
+    {
+        if (target && actor->IsWithinMeleeRange(target))
+            return target;
+        Unit* const victim = actor->GetVictim();
+        if (victim && victim != target && victim->IsAlive() && actor->IsValidAttackTarget(victim) && actor->IsWithinMeleeRange(victim))
+            return victim;
+        return nullptr;
+    }
+
     // Checked for the whole aura: effect 1 is a dummy, and its proc alone would start the proc cooldown.
     // Cleave rolls for each enemy it hits (SimulationCraft cleave_t proc_slayers_strike_per_target); the first success starts
     // the 500 ms proc cooldown (SpellAuraOptions ProcCategoryRecovery), so one Cleave triggers at most one Slayer's Strike.
@@ -3208,12 +3220,15 @@ class spell_warr_slayers_dominance : public AuraScript
         bool const cleave = procSpell && procSpell->GetSpellInfo()->Id == SPELL_WARRIOR_CLEAVE;
         if (!actor || !target || target == actor || (!cleave && target != actor->GetVictim()))
             return false;
-        // Slayer's Strike is a melee-range strike: a target past its reach (a Cleave target in the 8 yd cone, a victim the
-        // ability reached from range) does not roll, or its success would start the proc cooldown with a strike that cannot land.
-        if (!actor->IsWithinMeleeRange(target))
+        // Slayer's Strike is a melee-range strike (RangeIndex 2) the core refuses past melee reach. A victim the ability reached
+        // from range does not roll. A Cleave target past melee reach (Cleave's cone reaches 8 yd) still rolls, as every Cleave
+        // target does in SimulationCraft's cleave_t, and its strike goes to the warrior's victim when that one stands in melee
+        // reach (`StrikeTarget`); with no such target it does not roll, or its success would start the proc cooldown with a
+        // strike that cannot land.
+        if (!StrikeTarget(actor, target))
         {
             if (cleave)
-                TC_LOG_DEBUG("spells.warrior", "Slayer's Dominance 444767: {} Cleave on {} out of melee reach ({:.1f} yd, reach {:.1f})",
+                TC_LOG_DEBUG("spells.warrior", "Slayer's Dominance 444767: {} Cleave on {} out of melee reach ({:.1f} yd, reach {:.1f}), no victim in reach",
                     actor->GetName(), target->GetName(), actor->GetExactDist(target), actor->GetMeleeRange(target));
             return false;
         }
@@ -3248,13 +3263,16 @@ class spell_warr_slayers_dominance : public AuraScript
         Unit* caster = eventInfo.GetActor();
         // The strike lands through Bladestorm, whose SPELL_AURA_DISABLE_CASTING_EXCEPT_ABILITIES refuses a triggered spell
         // outside its ability list unless the cast ignores the caster's aura state.
-        SpellCastResult const result = caster->CastSpell(eventInfo.GetActionTarget(), SPELL_WARRIOR_SLAYERS_STRIKE, CastSpellExtraArgsInit{
+        Unit* const strikeTarget = StrikeTarget(caster, eventInfo.GetActionTarget());
+        if (!strikeTarget)
+            return;
+        SpellCastResult const result = caster->CastSpell(strikeTarget, SPELL_WARRIOR_SLAYERS_STRIKE, CastSpellExtraArgsInit{
             .TriggerFlags = TRIGGERED_FULL_MASK | TRIGGERED_IGNORE_CASTER_AURASTATE,
             .TriggeringSpell = eventInfo.GetProcSpell()
         });
         if (result != SPELL_CAST_OK)
             TC_LOG_DEBUG("spells.warrior", "Slayer's Dominance 444767: {} Slayer's Strike at {} failed ({}, {:.1f} yd)", caster->GetName(),
-                eventInfo.GetActionTarget()->GetName(), uint32(result), caster->GetDistance(eventInfo.GetActionTarget()));
+                strikeTarget->GetName(), uint32(result), caster->GetDistance(strikeTarget));
 
         // Imminent Demise 444769: every EFFECT_0 (3) Slayer's Strikes grant Sudden Death, when the warrior has Sudden Death.
         if (AuraEffect const* imminentDemise = caster->GetAuraEffect(SPELL_WARRIOR_IMMINENT_DEMISE_TALENT, EFFECT_0))
