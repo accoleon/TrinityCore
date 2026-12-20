@@ -31,6 +31,8 @@
 #include "SpellHistory.h"
 #include "SpellMgr.h"
 #include "SpellScript.h"
+#include <mutex>
+#include <unordered_map>
 
 enum RogueSpells
 {
@@ -412,18 +414,18 @@ class spell_rog_deepening_shadows : public AuraScript
     }
 };
 
-// 51667 - Cut to the Chase (Subtlety; called by 196819 Eviscerate and 32645 Envenom)
+// 51667 - Cut to the Chase (called by 196819 Eviscerate, 32645 Envenom, 2098 Dispatch and 441776 Coup de Grace)
 // The finisher extends Slice and Dice by effect 0 seconds per combo point spent, or applies it for that long when it
 // is down (SimulationCraft `trigger_cut_to_the_chase` -> `extend_duration_or_trigger`), capped at the pandemic
 // limit of a full-length cast: (max combo points + 1) x Slice and Dice's base duration x 1.3.
-static void TriggerCutToTheChase(Unit* caster, Spell const* spell)
+static void TriggerCutToTheChase(Unit* caster, Spell const* spell, Optional<int32> comboPointsOverride = {})
 {
     if (!caster)
         return;
     AuraEffect const* cutToTheChase = caster->GetAuraEffect(SPELL_ROGUE_CUT_TO_THE_CHASE, EFFECT_0);
     if (!cutToTheChase)
         return;
-    int32 const comboPoints = GetFinishingMoveCPCost(spell).value_or(0);
+    int32 const comboPoints = comboPointsOverride ? *comboPointsOverride : GetFinishingMoveCPCost(spell).value_or(0);
     if (comboPoints <= 0)
         return;
     SpellInfo const* sliceAndDiceInfo = sSpellMgr->GetSpellInfo(SPELL_ROGUE_SLICE_AND_DICE, DIFFICULTY_NONE);
@@ -1636,6 +1638,8 @@ class spell_rog_venomous_wounds : public AuraScript
 // its stack amount (EFFECT_0 MiscValue, SPELL_AURA_TRIGGER_SPELL_ON_STACK_AMOUNT) the caster gains Gravedigger 1265935,
 // which makes the next Between the Eyes free. That Between the Eyes deals damage for the combo points held, grants
 // 1279356's combo points, resets its cooldown and spends the stacks.
+// Gravedigger 1265861: a Between the Eyes hit has EFFECT_0 percent to apply a second stack of its damage bonus.
+// Cut to the Chase 51667: Dispatch grants Slice and Dice for the combo points it spends.
 class spell_rog_finisher_combo_point_damage : public SpellScript
 {
     static constexpr uint32 FreeDispatch = 1301405;
@@ -1647,6 +1651,7 @@ class spell_rog_finisher_combo_point_damage : public SpellScript
     static constexpr uint32 PalmedBullets = 1265931;
     static constexpr uint32 GravediggerBuff = 1265935;
     static constexpr uint32 GravediggerEnergize = 1279356;
+    static constexpr uint32 GravediggerDoubleStack = 1265861;
 
     void HandleBeforeCast()
     {
@@ -1674,9 +1679,26 @@ class spell_rog_finisher_combo_point_damage : public SpellScript
             pctMod *= std::max(1, SpentComboPoints());
     }
 
+    // The damage bonus aura lands on the caster: its hit is the one that can add the second stack.
+    void HandleBonusStack()
+    {
+        Unit* caster = GetCaster();
+        if (GetSpellInfo()->Id != BetweenTheEyes || GetHitUnit() != caster)
+            return;
+        AuraEffect const* twoStacks = caster->GetAuraEffect(GravediggerDoubleStack, EFFECT_0);
+        if (!twoStacks || !roll_chance(twoStacks->GetAmount()))
+            return;
+        if (Aura* bonus = caster->GetAura(BetweenTheEyes, caster->GetGUID()))
+        {
+            bonus->ModStackAmount(1);
+            TC_LOG_DEBUG("spells.rogue", "Gravedigger 1265861: {} Between the Eyes bonus at {} stacks", caster->GetName(), bonus->GetStackAmount());
+        }
+    }
+
     void HandleAfterHit()
     {
-        if (_hitHandled)
+        HandleBonusStack();
+        if (_hitHandled || GetHitUnit() == GetCaster())
             return;
         _hitHandled = true;
 
@@ -1721,6 +1743,15 @@ class spell_rog_finisher_combo_point_damage : public SpellScript
         }
     }
 
+    // Cut to the Chase 51667: Dispatch grants Slice and Dice for the combo points it spends.
+    void HandleAfterCast()
+    {
+        if (GetSpellInfo()->Id != Dispatch)
+            return;
+        int32 const spent = _maxComboPoints ? GetCaster()->GetMaxPower(POWER_COMBO_POINTS) : SpentComboPoints();
+        TriggerCutToTheChase(GetCaster(), GetSpell(), spent);
+    }
+
     static int32 PalmedBulletsStacks()
     {
         if (SpellInfo const* info = sSpellMgr->GetSpellInfo(PalmedBullets, DIFFICULTY_NONE))
@@ -1734,6 +1765,7 @@ class spell_rog_finisher_combo_point_damage : public SpellScript
         BeforeCast += SpellCastFn(spell_rog_finisher_combo_point_damage::HandleBeforeCast);
         CalcDamage += SpellCalcDamageFn(spell_rog_finisher_combo_point_damage::CalculateDamage);
         AfterHit += SpellHitFn(spell_rog_finisher_combo_point_damage::HandleAfterHit);
+        AfterCast += SpellCastFn(spell_rog_finisher_combo_point_damage::HandleAfterCast);
     }
 
     bool _maxComboPoints = false;
@@ -1970,6 +2002,237 @@ class spell_rog_outlaw_tier_set_4pc : public AuraScript
     }
 };
 
+namespace RogueTrickster
+{
+    static constexpr uint32 UnseenBladeTalent = 441146;
+    static constexpr uint32 UnseenBladeDamage = 441144;
+    static constexpr uint32 UnseenBladeCooldown = 459485;
+    static constexpr uint32 Fazed = 441224;
+    static constexpr uint32 FlawlessFormTalent = 441321;
+    static constexpr uint32 FlawlessForm = 441326;
+    static constexpr uint32 CoupDeGraceTalent = 441423;
+    static constexpr uint32 EscalatingBlade = 441786;
+    static constexpr uint32 CoupDeGraceReady = 462127;
+    static constexpr std::array<uint32, 3> CoupDeGraceDamage = { 462140, 462239, 462240 };
+    static constexpr std::array<Milliseconds, 3> CoupDeGraceDelay = { 0ms, 300ms, 1000ms };
+    static constexpr uint32 DisorientingStrikesTalent = 441274;
+    static constexpr uint32 FlashingSteelTalent = 1276630;
+    static constexpr uint32 CleverCombatantTalent = 1276679;
+    static constexpr uint32 PistolShot = 185763;
+
+    // Disorienting Strikes: the strikes of Unseen Blade left that ignore its cooldown, per rogue. Map threads update
+    // different rogues at once, so the table is locked.
+    class FreeStrikes
+    {
+    public:
+        static void Set(ObjectGuid guid, int32 count)
+        {
+            std::lock_guard<std::mutex> lock(_lock);
+            _strikes[guid] = count;
+        }
+
+        static bool Take(ObjectGuid guid)
+        {
+            std::lock_guard<std::mutex> lock(_lock);
+            auto itr = _strikes.find(guid);
+            if (itr == _strikes.end() || itr->second <= 0)
+                return false;
+            --itr->second;
+            return true;
+        }
+
+    private:
+        static inline std::mutex _lock;
+        static inline std::unordered_map<ObjectGuid, int32> _strikes;
+    };
+
+    // One Unseen Blade strike: its damage, Fazed on the target, a Flawless Form stack and an Escalating Blade stack; at
+    // Escalating Blade's maximum stacks the next Dispatch becomes Coup de Grace (462127 overrides 2098 with 441776).
+    static void Strike(Unit* caster, Unit* target)
+    {
+        CastSpellExtraArgs const args(TRIGGERED_FULL_MASK);
+        caster->CastSpell(target, UnseenBladeDamage, args);
+        caster->CastSpell(target, Fazed, args);
+        if (caster->HasAura(FlawlessFormTalent))
+            caster->CastSpell(caster, FlawlessForm, args);
+        if (caster->HasAura(CoupDeGraceTalent) && !caster->HasAura(CoupDeGraceReady))
+        {
+            caster->CastSpell(caster, EscalatingBlade, args);
+            Aura const* escalating = caster->GetAura(EscalatingBlade);
+            if (escalating && escalating->GetStackAmount() >= escalating->GetSpellInfo()->StackAmount)
+                caster->CastSpell(caster, CoupDeGraceReady, args);
+        }
+    }
+
+    // Unseen Blade 441146: Sinister Strike, Ambush and (with Clever Combatant) Pistol Shot also strike with an Unseen
+    // Blade, once per 459485's duration; the talent's proc cooldown spaces two triggers of one cast. Flashing Steel's
+    // EFFECT_1 is the chance to strike twice.
+    static void TriggerUnseenBlade(Unit* caster, Unit* target)
+    {
+        if (!caster || !target || caster == target || !caster->HasAura(UnseenBladeTalent))
+            return;
+        SpellHistory* history = caster->GetSpellHistory();
+        if (history->HasCooldown(UnseenBladeTalent))
+            return;
+        bool freeStrike = false;
+        if (caster->HasAura(UnseenBladeCooldown))
+        {
+            freeStrike = FreeStrikes::Take(caster->GetGUID());
+            if (!freeStrike)
+                return;
+        }
+        SpellInfo const* talent = sSpellMgr->AssertSpellInfo(UnseenBladeTalent, DIFFICULTY_NONE);
+        history->AddCooldown(UnseenBladeTalent, 0, Milliseconds(std::max<uint32>(talent->ProcCooldown, 1)));
+
+        Strike(caster, target);
+        bool twice = false;
+        if (AuraEffect const* flashingSteel = caster->GetAuraEffect(FlashingSteelTalent, EFFECT_1))
+        {
+            twice = roll_chance(flashingSteel->GetAmount());
+            if (twice)
+                Strike(caster, target);
+        }
+        if (!freeStrike)
+            caster->CastSpell(caster, UnseenBladeCooldown, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+
+        Aura const* escalating = caster->GetAura(EscalatingBlade);
+        TC_LOG_DEBUG("spells.rogue", "Unseen Blade 441146: {} strikes {}{}{} escalating {} coup_ready {}", caster->GetName(),
+            target->GetName(), twice ? " twice" : "", freeStrike ? " (Disorienting Strikes)" : "",
+            escalating ? escalating->GetStackAmount() : 0, caster->HasAura(CoupDeGraceReady) ? 1 : 0);
+    }
+}
+
+// 193315 - Sinister Strike
+// 8676 - Ambush
+// 185763 - Pistol Shot (with Clever Combatant 1276679)
+class spell_rog_unseen_blade_trigger : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        using namespace RogueTrickster;
+        return ValidateSpellInfo({ UnseenBladeTalent, UnseenBladeDamage, UnseenBladeCooldown, Fazed, FlawlessForm, EscalatingBlade,
+            CoupDeGraceReady });
+    }
+
+    void HandleAfterHit()
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (_done || !target || target == caster)
+            return;
+        _done = true;
+        if (GetSpellInfo()->Id == RogueTrickster::PistolShot && !caster->HasAura(RogueTrickster::CleverCombatantTalent))
+            return;
+        RogueTrickster::TriggerUnseenBlade(caster, target);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_rog_unseen_blade_trigger::HandleAfterHit);
+    }
+
+    bool _done = false;
+};
+
+// 441776 - Coup de Grace (Dispatch at Escalating Blade's maximum stacks)
+// Strikes three times (462140 now, 462239 after 300 ms, 462240 after 1 s) as a finisher that spent the combo points
+// plus the talent's EFFECT_2; on a target Fazed by the caster it grants the talent's EFFECT_1 stacks of Flawless Form.
+// It grants Cut to the Chase's Slice and Dice and spends Escalating Blade.
+class spell_rog_coup_de_grace : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        using namespace RogueTrickster;
+        return ValidateSpellInfo({ CoupDeGraceTalent, FlawlessForm, EscalatingBlade, CoupDeGraceReady, Fazed })
+            && ValidateSpellInfo(CoupDeGraceDamage);
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/)
+    {
+        using namespace RogueTrickster;
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!target)
+            return;
+        int32 comboPoints = GetSpell()->GetPowerTypeCostAmount(POWER_COMBO_POINTS).value_or(0);
+        if (AuraEffect const* bonus = caster->GetAuraEffect(CoupDeGraceTalent, EFFECT_2))
+            comboPoints += bonus->GetAmount();
+        int32 flawlessStacks = 0;
+        if (target->HasAura(Fazed, caster->GetGUID()))
+            if (AuraEffect const* stacks = caster->GetAuraEffect(CoupDeGraceTalent, EFFECT_1))
+                flawlessStacks = stacks->GetAmount();
+        for (int32 i = 0; i < flawlessStacks; ++i)
+            caster->CastSpell(caster, FlawlessForm, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+
+        ObjectGuid const targetGuid = target->GetGUID();
+        for (std::size_t i = 0; i < CoupDeGraceDamage.size(); ++i)
+        {
+            uint32 const spellId = CoupDeGraceDamage[i];
+            if (CoupDeGraceDelay[i] == 0ms)
+            {
+                caster->CastSpell(target, spellId, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()).SetCustomArg(comboPoints));
+                continue;
+            }
+            caster->m_Events.AddEventAtOffset([caster, targetGuid, spellId, comboPoints]()
+            {
+                if (Unit* victim = ObjectAccessor::GetUnit(*caster, targetGuid))
+                    if (victim->IsAlive())
+                        caster->CastSpell(victim, spellId, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetCustomArg(comboPoints));
+            }, CoupDeGraceDelay[i]);
+        }
+
+        TriggerCutToTheChase(caster, GetSpell(), comboPoints);
+        caster->RemoveAurasDueToSpell(EscalatingBlade);
+        caster->RemoveAurasDueToSpell(CoupDeGraceReady);
+        TC_LOG_DEBUG("spells.rogue", "Coup de Grace 441776: {} on {} at {} combo points, Flawless Form +{}", caster->GetName(),
+            target->GetName(), comboPoints, flawlessStacks);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_rog_coup_de_grace::HandleHit, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// 462140, 462239, 462240 - Dispatch (Coup de Grace): the damage effect is per combo point of the Coup de Grace.
+class spell_rog_coup_de_grace_damage : public SpellScript
+{
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (int32 const* comboPoints = std::any_cast<int32>(&GetSpell()->m_customArg))
+            pctMod *= std::max(1, *comboPoints);
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_rog_coup_de_grace_damage::CalculateDamage);
+    }
+};
+
+// 51690 - Killing Spree (Trickster)
+// Flawless Form 441321: Killing Spree grants a Flawless Form stack. Disorienting Strikes 441274: the next EFFECT_1
+// strikes of Unseen Blade ignore its cooldown.
+class spell_rog_trickster_killing_spree : public SpellScript
+{
+    void HandleAfterCast()
+    {
+        using namespace RogueTrickster;
+        Unit* caster = GetCaster();
+        if (caster->HasAura(FlawlessFormTalent))
+            caster->CastSpell(caster, FlawlessForm, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+        if (AuraEffect const* disorienting = caster->GetAuraEffect(DisorientingStrikesTalent, EFFECT_1))
+        {
+            FreeStrikes::Set(caster->GetGUID(), disorienting->GetAmount());
+            TC_LOG_DEBUG("spells.rogue", "Disorienting Strikes 441274: {} Killing Spree, {} free Unseen Blade strikes", caster->GetName(), disorienting->GetAmount());
+        }
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_rog_trickster_killing_spree::HandleAfterCast);
+    }
+};
+
 void AddSC_rogue_spell_scripts()
 {
     RegisterSpellScript(spell_rog_finisher_combo_point_damage);
@@ -2026,4 +2289,8 @@ void AddSC_rogue_spell_scripts()
     RegisterSpellScript(spell_rog_vanish);
     RegisterSpellScript(spell_rog_vanish_aura);
     RegisterSpellScript(spell_rog_venomous_wounds);
+    RegisterSpellScript(spell_rog_unseen_blade_trigger);
+    RegisterSpellScript(spell_rog_coup_de_grace);
+    RegisterSpellScript(spell_rog_coup_de_grace_damage);
+    RegisterSpellScript(spell_rog_trickster_killing_spree);
 }

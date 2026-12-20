@@ -1,0 +1,241 @@
+== 378436 Master Poisoner dur=0
+   e0 eff=6 aura=108 bp=20.0 misc=3/0 trig=0 amp=0.0 mask=['0x4000', '0x2000', '0x80200', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e1 eff=6 aura=108 bp=20.0 misc=12/0 trig=0 amp=0.0 mask=['0x10000000', '0x0', '0x80000', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e2 eff=6 aura=108 bp=20.0 misc=12/0 trig=381664 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 470668 Forced Induction dur=0
+   e0 eff=6 aura=4 bp=1.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 470347 Supercharger dur=0
+   e0 eff=6 aura=4 bp=1.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e1 eff=6 aura=4 bp=2.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 378996 Recuperator dur=0
+   e0 eff=6 aura=219 bp=1.0 misc=3/2945 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 1259480 Fast Action dur=0
+   e0 eff=6 aura=107 bp=-8000.0 misc=11/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x8000'] coef=0.0 ap=0.0 tgt=1/0
+   e1 eff=6 aura=107 bp=1.0 misc=12/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x8000'] coef=0.0 ap=0.0 tgt=1/0
+   e2 eff=6 aura=107 bp=1.0 misc=23/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x8000'] coef=0.0 ap=0.0 tgt=1/0
+== 1259498 Expert Duelist dur=0
+   e0 eff=6 aura=107 bp=2.0 misc=12/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x8000'] coef=0.0 ap=0.0 tgt=1/0
+   e1 eff=6 aura=107 bp=2.0 misc=23/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x8000'] coef=0.0 ap=0.0 tgt=1/0
+== 381878 Deft Maneuvers dur=0
+   e0 eff=6 aura=218 bp=100.0 misc=0/2941 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e1 eff=6 aura=4 bp=1.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e2 eff=6 aura=4 bp=5.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e3 eff=6 aura=4 bp=30.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 61329 Combat Potency dur=0
+   e0 eff=6 aura=110 bp=16.0 misc=3/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 271877 Blade Rush dur=0 cd=60000/0
+   e0 eff=3 aura=0 bp=100.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=6/0
+== 381839 Sleight of Hand dur=0
+   e0 eff=6 aura=4 bp=20.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 381989 Keep It Rolling dur=0 cd=360000/0
+   e0 eff=3 aura=0 bp=30000.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 1259481 Dragon-Bone Dice dur=0
+   e0 eff=6 aura=219 bp=5.0 misc=3/5707 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e1 eff=6 aura=219 bp=5.0 misc=23/5707 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e2 eff=6 aura=219 bp=10.0 misc=32/5707 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e3 eff=6 aura=219 bp=5.0 misc=33/5707 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 395422 Improved Adrenaline Rush dur=0
+   e0 eff=6 aura=4 bp=0.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 1256630 Menacing Rush dur=0
+   e0 eff=6 aura=107 bp=20.0 misc=32/0 trig=0 amp=0.0 mask=['0x0', '0x80', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e1 eff=6 aura=107 bp=20.0 misc=33/0 trig=0 amp=0.0 mask=['0x0', '0x80', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 256170 Loaded Dice dur=0 proc=100% charges=0 stack=0 flags=None icd=0
+   e0 eff=6 aura=42 bp=0.0 misc=0/0 trig=256171 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 13750 Adrenaline Rush dur=15000 cd=180000/0
+   e0 eff=6 aura=110 bp=75.0 misc=3/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e1 eff=6 aura=342 bp=20.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e2 eff=6 aura=107 bp=0.0 misc=21/0 trig=0 amp=0.0 mask=['0x24042200', '0x10000800', '0x40000', '0x438024'] coef=0.0 ap=0.0 tgt=1/0
+   e3 eff=6 aura=108 bp=0.0 misc=0/0 trig=0 amp=0.0 mask=['0x200', '0x800000', '0x0', '0x18024'] coef=0.0 ap=0.0 tgt=1/0
+   e4 eff=6 aura=218 bp=0.0 misc=0/2941 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e5 eff=6 aura=418 bp=50.0 misc=3/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e6 eff=6 aura=226 bp=0.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e7 eff=6 aura=108 bp=-17.0 misc=19/0 trig=0 amp=0.0 mask=['0x0', '0x800000', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e8 eff=6 aura=108 bp=-17.0 misc=1/0 trig=0 amp=0.0 mask=['0x0', '0x800000', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 1259499 Crescendo of Violence dur=0
+   e0 eff=6 aura=108 bp=10.0 misc=0/0 trig=0 amp=0.0 mask=['0x220000', '0x800000', '0x0', '0x18000'] coef=0.0 ap=0.0 tgt=1/0
+   e1 eff=6 aura=108 bp=10.0 misc=22/0 trig=0 amp=0.0 mask=['0x220000', '0x800000', '0x0', '0x18000'] coef=0.0 ap=0.0 tgt=1/0
+== 35551 Fatal Flourish dur=0 proc=100% charges=0 stack=0 flags=None icd=0
+   e0 eff=6 aura=42 bp=25.0 misc=0/0 trig=35546 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 196938 Quick Draw dur=0
+   e0 eff=6 aura=107 bp=20.0 misc=12/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x1000'] coef=0.0 ap=0.0 tgt=1/0
+== 455143 Acrobatic Strikes dur=0 proc=100% charges=0 stack=0 flags=None icd=0
+   e0 eff=6 aura=42 bp=10.0 misc=0/0 trig=455144 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 1277933 Preparation dur=0 cd=240000/0
+   e0 eff=3 aura=0 bp=0.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 381846 Fan the Hammer dur=0 proc=100% charges=0 stack=0 flags=None icd=500
+   e0 eff=6 aura=4 bp=1.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e1 eff=6 aura=107 bp=5.0 misc=37/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x1000'] coef=0.0 ap=0.0 tgt=1/0
+   e2 eff=6 aura=4 bp=20.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 1259469 Grand Melee dur=0
+   e0 eff=6 aura=107 bp=8.0 misc=12/0 trig=0 amp=0.0 mask=['0x0', '0x800', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 381828 Ace Up Your Sleeve dur=0 proc=100% charges=0 stack=0 flags=None icd=0
+   e0 eff=6 aura=4 bp=3.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 272026 Dancing Steel dur=0
+   e0 eff=6 aura=454 bp=0.0 misc=1712/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e1 eff=6 aura=107 bp=3000.0 misc=1/0 trig=0 amp=0.0 mask=['0x0', '0x800', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e2 eff=6 aura=4 bp=3.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 381619 Thief's Versatility dur=0
+   e0 eff=6 aura=471 bp=3.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 394321 Devious Stratagem dur=0
+   e0 eff=6 aura=63 bp=1.0 misc=4/0 trig=0 amp=0.0 mask=['0x120000', '0x801009', '0x12020000', '0x118010'] coef=0.0 ap=0.0 tgt=1/0
+   e1 eff=6 aura=418 bp=1.0 misc=4/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e2 eff=6 aura=4 bp=5.0 misc=4/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e3 eff=6 aura=108 bp=5.0 misc=0/0 trig=0 amp=0.0 mask=['0x20000', '0x801009', '0x10020000', '0x18000'] coef=0.0 ap=0.0 tgt=1/0
+   e4 eff=6 aura=108 bp=5.0 misc=22/0 trig=0 amp=0.0 mask=['0x100000', '0x1001', '-0x7ffe0000', '0x10'] coef=0.0 ap=0.0 tgt=1/0
+== 14161 Ruthlessness dur=0 proc=100% charges=0 stack=0 flags=None icd=0
+   e0 eff=6 aura=4 bp=0.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 381877 Combat Stamina dur=0
+   e0 eff=6 aura=137 bp=5.0 misc=0/4 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e1 eff=3 aura=0 bp=3.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=0/0
+== 279876 Opportunity dur=0
+   e0 eff=6 aura=4 bp=30.0 misc=15/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 2094 Blind dur=60000 proc=100% charges=1 stack=0 flags=None icd=0 cd=120000/0
+   e0 eff=6 aura=33 bp=-60.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=6/0
+   e1 eff=6 aura=5 bp=0.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=6/0
+== 57934 Tricks of the Trade dur=30000 proc=100% charges=0 stack=0 flags=None icd=100 cd=30000/0
+   e0 eff=130 aura=0 bp=100.0 misc=36000/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=57/0
+   e1 eff=6 aura=4 bp=0.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e2 eff=6 aura=4 bp=100.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=57/0
+== 231691 Improved Sprint dur=0
+   e0 eff=6 aura=107 bp=-60000.0 misc=11/0 trig=0 amp=0.0 mask=['0x40', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 381621 Tight Spender dur=0
+   e0 eff=6 aura=108 bp=-6.0 misc=14/0 trig=0 amp=0.0 mask=['0x360000', '0x801009', '0x12000000', '0x18000'] coef=0.0 ap=0.0 tgt=1/0
+== 394931 Thrill Seeking dur=0
+   e0 eff=6 aura=411 bp=1.0 misc=1206/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e1 eff=6 aura=411 bp=1.0 misc=2303/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 31224 Cloak of Shadows dur=5000 cd=120000/0
+   e0 eff=6 aura=186 bp=-200.0 misc=126/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e1 eff=64 aura=0 bp=0.0 misc=0/0 trig=35729 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e2 eff=6 aura=87 bp=0.0 misc=1/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 5938 Shiv dur=0 cd=0/0
+   e0 eff=2 aura=0 bp=0.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=1.253999948501587 tgt=6/0
+   e1 eff=3 aura=0 bp=0.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=6/0
+   e2 eff=30 aura=0 bp=1.0 misc=4/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e3 eff=38 aura=0 bp=100.0 misc=9/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=6/0
+== 1776 Gouge dur=4000 proc=100% charges=1 stack=0 flags=None icd=0 cd=0/25000
+   e0 eff=6 aura=12 bp=0.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=6/0
+   e1 eff=30 aura=0 bp=1.0 misc=4/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 79008 Elusiveness dur=0
+   e0 eff=6 aura=107 bp=-20.0 misc=12/0 trig=0 amp=0.0 mask=['0x8000000', '0x0', '0x0', '0x0'] coef=0.25 ap=0.0 tgt=1/0
+   e1 eff=6 aura=107 bp=-20.0 misc=12/0 trig=0 amp=0.0 mask=['0x20', '0x0', '0x0', '0x0'] coef=0.25 ap=0.0 tgt=1/0
+== 381542 Deadly Precision dur=0
+   e0 eff=6 aura=107 bp=5.0 misc=7/0 trig=0 amp=0.0 mask=['0x24000306', '0x40016', '0x260808', '-0x7f37cedc'] coef=0.0 ap=0.0 tgt=1/0
+   e1 eff=6 aura=219 bp=5.0 misc=7/3052 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=0/0
+== 193546 Iron Stomach dur=0
+   e0 eff=6 aura=108 bp=25.0 misc=3/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x8'] coef=0.0 ap=0.0 tgt=1/0
+== 378427 Nimble Fingers dur=0
+   e0 eff=6 aura=107 bp=-10.0 misc=14/0 trig=0 amp=0.0 mask=['0x8000000', '0x0', '0x0', '0x8'] coef=0.0 ap=0.0 tgt=1/0
+== 1267210 Quick Fingers dur=0
+   e0 eff=6 aura=137 bp=3.0 misc=0/2 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 381543 Virulent Poisons dur=0
+   e0 eff=6 aura=108 bp=10.0 misc=0/0 trig=0 amp=0.0 mask=['0x10010000', '0x0', '0x80010', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e1 eff=6 aura=108 bp=10.0 misc=22/0 trig=0 amp=0.0 mask=['0x10000', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 193531 Deeper Stratagem dur=0
+   e0 eff=6 aura=63 bp=1.0 misc=4/0 trig=0 amp=0.0 mask=['0x120000', '0x801009', '0x12020000', '0x138010'] coef=0.0 ap=0.0 tgt=1/0
+   e1 eff=6 aura=418 bp=1.0 misc=4/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e2 eff=6 aura=4 bp=5.0 misc=4/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e3 eff=6 aura=108 bp=5.0 misc=0/0 trig=0 amp=0.0 mask=['0x20000', '0x801009', '0x10020000', '0x18000'] coef=0.0 ap=0.0 tgt=1/0
+   e4 eff=6 aura=108 bp=5.0 misc=22/0 trig=0 amp=0.0 mask=['0x100000', '0x1001', '-0x7ffe0000', '0x10'] coef=0.0 ap=0.0 tgt=1/0
+   e5 eff=6 aura=219 bp=2.0 misc=37/2943 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 193539 Alacrity dur=0 proc=0% charges=0 stack=0 flags=None icd=0
+   e0 eff=6 aura=193 bp=15.0 misc=14/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e1 eff=6 aura=4 bp=5.0 misc=14/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 381988 Swift Slasher dur=0
+   e0 eff=6 aura=107 bp=0.0 misc=3/0 trig=0 amp=0.0 mask=['0x40000', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e1 eff=6 aura=226 bp=100.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 423647 Graceful Guile dur=0
+   e0 eff=6 aura=411 bp=1.0 misc=2190/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 428377 Precision Shot dur=0
+   e0 eff=6 aura=107 bp=10.0 misc=5/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x8020'] coef=0.0 ap=0.0 tgt=1/0
+   e1 eff=6 aura=108 bp=20.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x8020'] coef=0.0 ap=0.0 tgt=1/0
+== 469779 Thistle Tea dur=0
+   e0 eff=6 aura=396 bp=30.0 misc=3/1 trig=381623 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e1 eff=6 aura=4 bp=30.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 280716 Leeching Poison dur=0
+   e0 eff=6 aura=4 bp=0.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 14983 Vigor dur=0
+   e0 eff=6 aura=35 bp=50.0 misc=3/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.25 ap=0.0 tgt=1/0
+   e1 eff=6 aura=110 bp=5.0 misc=3/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.25 ap=0.0 tgt=1/0
+== 1267220 Danger Sense dur=0
+   e0 eff=6 aura=69 bp=0.0 misc=127/-10 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e1 eff=6 aura=4 bp=20.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e2 eff=6 aura=4 bp=20.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 5277 Evasion dur=10000 cd=0/120000
+   e0 eff=6 aura=49 bp=200.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e1 eff=6 aura=87 bp=0.0 misc=127/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e2 eff=6 aura=87 bp=0.0 misc=126/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 381637 Atrophic Poison dur=3600000 proc=30% charges=0 stack=0 flags=None icd=0
+   e0 eff=6 aura=42 bp=3.0 misc=0/0 trig=392388 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 378813 Fleet Footed dur=0
+   e0 eff=6 aura=129 bp=15.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 1267216 Deep Cuts dur=0
+   e0 eff=6 aura=108 bp=6.0 misc=0/0 trig=0 amp=0.0 mask=['0x320000', '0x801009', '0x10000000', '0x18000'] coef=0.0 ap=0.0 tgt=1/0
+   e1 eff=6 aura=108 bp=6.0 misc=22/0 trig=0 amp=0.0 mask=['0x320000', '0x801009', '0x10000000', '0x18000'] coef=0.0 ap=0.0 tgt=1/0
+== 51690 Killing Spree dur=0 proc=0% charges=0 stack=0 flags=None icd=0 cd=180000/0
+   e0 eff=6 aura=226 bp=0.0 misc=3/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e1 eff=6 aura=33 bp=25.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e2 eff=6 aura=4 bp=40.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e3 eff=6 aura=4 bp=15.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 441321 Flawless Form dur=0
+   e0 eff=6 aura=4 bp=0.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 441423 Coup de Grace dur=0
+   e0 eff=6 aura=4 bp=40.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e1 eff=6 aura=4 bp=5.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e2 eff=6 aura=4 bp=5.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 441429 Cloud Cover dur=0
+   e0 eff=6 aura=4 bp=6000.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e1 eff=6 aura=4 bp=6000.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 441274 Disorienting Strikes dur=0
+   e0 eff=6 aura=108 bp=-10.0 misc=11/0 trig=0 amp=0.0 mask=['0x0', '0x800000', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e1 eff=6 aura=4 bp=2.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e2 eff=6 aura=454 bp=-10.0 misc=2461/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 441273 Surprising Strikes dur=0
+   e0 eff=6 aura=219 bp=50.0 misc=32/3301 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 441367 Nimble Flurry dur=0 proc=100% charges=0 stack=0 flags=None icd=0
+   e0 eff=6 aura=219 bp=25.0 misc=23/3303 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e1 eff=6 aura=4 bp=7.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e2 eff=6 aura=4 bp=50.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 441263 Devious Distractions dur=0 proc=100% charges=0 stack=0 flags=None icd=0
+   e0 eff=6 aura=4 bp=5.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 441403 So Tricky dur=0
+   e0 eff=6 aura=4 bp=1.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e1 eff=6 aura=219 bp=3594000.0 misc=1/3304 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e2 eff=6 aura=332 bp=1224098.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x20000', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 441346 Thousand Cuts dur=0 proc=100% charges=0 stack=0 flags=None icd=0
+   e0 eff=6 aura=107 bp=10.0 misc=3/0 trig=0 amp=0.0 mask=['0x40000', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 441146 Unseen Blade dur=0 proc=100% charges=0 stack=0 flags=None icd=750
+   e0 eff=6 aura=4 bp=10000.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 441247 Smoke dur=0
+   e0 eff=6 aura=219 bp=-5.0 misc=23/3301 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 423683 Featherfoot dur=0
+   e0 eff=6 aura=107 bp=30.0 misc=3/0 trig=0 amp=0.0 mask=['0x40', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e1 eff=6 aura=107 bp=4000.0 misc=1/0 trig=0 amp=0.0 mask=['0x40', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 1276679 Clever Combatant dur=0
+   e0 eff=6 aura=107 bp=20.0 misc=7/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x20'] coef=0.0 ap=0.0 tgt=1/0
+   e1 eff=6 aura=107 bp=10.0 misc=7/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '-0x80000000'] coef=0.0 ap=0.0 tgt=1/0
+== 1276630 Flashing Steel dur=0
+   e0 eff=6 aura=219 bp=-5000.0 misc=1/6014 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e1 eff=6 aura=4 bp=25.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 1276626 Hoodwink dur=0
+   e0 eff=6 aura=219 bp=3.0 misc=3/3301 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e1 eff=6 aura=219 bp=3.0 misc=12/3301 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 231719 Deadened Nerves dur=0
+   e0 eff=6 aura=87 bp=-5.0 misc=1/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 1265861 Gravedigger dur=0
+   e0 eff=6 aura=4 bp=45.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 441326 Flawless Form dur=12000 proc=101% charges=0 stack=5 flags=None icd=0
+   e0 eff=6 aura=108 bp=4.0 misc=0/0 trig=0 amp=0.0 mask=['0x120000', '0x801001', '0x10000000', '0x18000'] coef=0.0 ap=0.0 tgt=1/0
+   e1 eff=6 aura=108 bp=4.0 misc=22/0 trig=0 amp=0.0 mask=['0x120000', '0x801001', '0x10000000', '0x18000'] coef=0.0 ap=0.0 tgt=1/0
+   e2 eff=6 aura=218 bp=0.0 misc=0/2941 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 441786 Escalating Blade dur=-1 proc=101% charges=0 stack=4 flags=None icd=0
+   e0 eff=6 aura=4 bp=4.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 455144 Acrobatic Strikes dur=3000 proc=101% charges=0 stack=10 flags=None icd=0
+   e0 eff=6 aura=344 bp=3.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+   e1 eff=6 aura=129 bp=1.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=1/0
+== 441224 Fazed dur=10000 proc=101% charges=0 stack=1 flags=None icd=0
+   e0 eff=6 aura=271 bp=5.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x400000', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=6/0
+   e1 eff=6 aura=343 bp=5.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=6/0
+   e2 eff=6 aura=269 bp=0.0 misc=127/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=6/0
+   e3 eff=6 aura=501 bp=0.0 misc=0/0 trig=0 amp=0.0 mask=['0x2400020c', '0x0', '0x40808', '-0x7fbfdedc'] coef=0.0 ap=0.0 tgt=6/0
+   e4 eff=6 aura=308 bp=0.0 misc=0/0 trig=0 amp=0.0 mask=['0x120000', '0x801001', '0x10000000', '0x18000'] coef=0.0 ap=0.0 tgt=6/0
+   e5 eff=6 aura=645 bp=-5.0 misc=0/0 trig=0 amp=0.0 mask=['0x0', '0x0', '0x0', '0x0'] coef=0.0 ap=0.0 tgt=6/0
