@@ -22,6 +22,8 @@ include _kits/taunt_peel.dsl
 
 # 3. Interrupt: Skull Bash 106839 (charges in from 13 yd).
 include _kits/kick_pvp.dsl 106839 13
+# The controller's dispel order (BotDispelPlan) names Remove Corruption 2782 when the party's healer cannot take the application.
+include _kits/dispel_assigned.dsl 2782
 
 # Item 1033: the wall on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold wall below.
 when in_combat and knows(61336) and self_deadly and not has_aura(22812) and not has_aura(61336) and ready(61336) -> cast 61336

@@ -256,10 +256,12 @@ class spell_rog_blackjack : public AuraScript
 // 13877, 33735, (check 51211, 65956) - Blade Flurry
 // 13877 (Outlaw): an Outlaw ability (SpellFamilyFlags[1] 0x400000, poisons excepted) or a melee swing that damages one
 // target also strikes up to EFFECT_2 other enemies within melee range (plus Dancing Steel 272026's EFFECT_2) for EFFECT_1
-// percent of the hit before armor (22482). The copy keeps the rogue's Versatility, Grand Melee's EFFECT_1 and the percent
-// modifiers on spell label 2941 (Flawless Form's EFFECT_2 with Nimble Flurry, Adrenaline Rush's EFFECT_4); 22482 itself
-// ignores caster modifiers, so the script applies them. Blade Flurry's own strikes and Blade Rush's area strike do not
-// copy. The older ids copy the whole hit to one nearby enemy.
+// percent of the hit before armor (22482; the Grand Melee talent 1259469 raises EFFECT_1). The source hit already carries
+// the rogue's Versatility, so the copy adds none; it keeps Grand Melee 193358's EFFECT_1 and the percent modifiers on spell
+// label 2941 that a buff carries (Flawless Form's EFFECT_2 with Nimble Flurry, Adrenaline Rush's EFFECT_4). Deft Maneuvers
+// 381878's label 2941 modifier is for Blade Flurry's own strike 331850 and does not raise the copy. 22482 itself ignores
+// caster modifiers, so the script applies them. Blade Flurry's own strikes and Blade Rush's area strike do not copy. The
+// older ids copy the whole hit to one nearby enemy.
 class spell_rog_blade_flurry : public AuraScript
 {
     static constexpr uint32 DancingSteel = 272026;
@@ -268,6 +270,7 @@ class spell_rog_blade_flurry : public AuraScript
     static constexpr uint32 BladeFlurryStrikeAlt = 429951;
     static constexpr uint32 BladeRushDamage = 271881;
     static constexpr int32 BladeFlurryLabel = 2941;
+    static constexpr uint32 DeftManeuvers = 381878;
 
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
@@ -347,13 +350,10 @@ class spell_rog_blade_flurry : public AuraScript
         if (AuraEffect const* grandMeleeEff = rogue->GetAuraEffect(GrandMelee, EFFECT_1))
             grandMelee = float(grandMeleeEff->GetAmount());
         AddPct(damage, grandMelee);
-        float versatility = 0.0f;
-        if (Player const* player = rogue->ToPlayer())
-            versatility = player->GetRatingBonusValue(CR_VERSATILITY_DAMAGE_DONE) + player->GetTotalAuraModifier(SPELL_AURA_MOD_VERSATILITY);
-        AddPct(damage, versatility);
         float labelMod = 1.0f;
         for (AuraEffect const* labelEff : rogue->GetAuraEffectsByType(SPELL_AURA_ADD_PCT_MODIFIER_BY_SPELL_LABEL))
-            if (labelEff->GetMiscValueB() == BladeFlurryLabel && labelEff->GetMiscValue() == int32(SpellModOp::HealingAndDamage))
+            if (labelEff->GetMiscValueB() == BladeFlurryLabel && labelEff->GetMiscValue() == int32(SpellModOp::HealingAndDamage)
+                && labelEff->GetId() != DeftManeuvers)
                 AddPct(labelMod, float(labelEff->GetAmount()));
         damage *= labelMod;
         if (damage < 1.0f)
@@ -377,9 +377,9 @@ class spell_rog_blade_flurry : public AuraScript
             return;
 
         int32 const copy = int32(damage);
-        TC_LOG_DEBUG("spells.rogue", "Blade Flurry 13877: {} copies {} ({} dealt, {} before armor) x{}% grand melee {} versatility {:.1f} label x{:.2f} -> {} to {} targets",
+        TC_LOG_DEBUG("spells.rogue", "Blade Flurry 13877: {} copies {} ({} dealt, {} before armor) x{}% grand melee {} label x{:.2f} -> {} to {} targets",
             rogue->GetName(), damageInfo->GetSpellInfo() ? damageInfo->GetSpellInfo()->Id : 0, damageInfo->GetDamage(),
-            int32(PreArmorDamage(rogue, damageInfo)), percent, grandMelee, versatility, labelMod, copy, targets.size());
+            int32(PreArmorDamage(rogue, damageInfo)), percent, grandMelee, labelMod, copy, targets.size());
         for (Unit* target : targets)
         {
             CastSpellExtraArgs args(aurEff);

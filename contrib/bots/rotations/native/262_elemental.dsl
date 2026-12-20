@@ -28,6 +28,8 @@ include _shared/leaving_shaman.dsl
 when knows(8004) and self_level >= 4 and ready(8004) and in_combat and self_hp_pct <= 50 and not is_moving -> cast 8004 self
 # step 0: 57994 Wind Shear
 include _kits/kick.dsl 57994 12
+# The controller's dispel order (BotDispelPlan) names Cleanse Spirit 51886 when the party's healer cannot take the application.
+include _kits/dispel_assigned.dsl 51886
 # An encounter's walking add (it walks to where it must not arrive): slowed, rooted or stunned before the damage.
 when knows(196840) and ready(196840) and in_combat and victim and victim_walking_add and not victim_slowed and not target_aura(196840) -> cast 196840 victim
 # step 1: 108271 Astral Shift

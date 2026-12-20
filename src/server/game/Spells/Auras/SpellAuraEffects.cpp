@@ -859,6 +859,9 @@ SpellEffectValue AuraEffect::CalculateAmount(Unit* caster)
     SpellEffectValue rollingRemaining = 0;
     float rollingExtraTicks = 0.0f;
     float rollingNewTicks = 0.0f;
+    bool rollingSelf = false;
+    int32 rollingRemainingMs = 0;
+    SpellEffectValue const rollingBase = amount;
     bool const hasEstimate = caster && GetBase()->GetType() == UNIT_AURA_TYPE &&
         (GetAuraType() == SPELL_AURA_PERIODIC_DAMAGE || GetAuraType() == SPELL_AURA_PERIODIC_LEECH || GetAuraType() == SPELL_AURA_PERIODIC_HEAL);
     if (GetSpellInfo()->HasAttribute(SPELL_ATTR10_ROLLING_PERIODIC) && _period > 0 && GetTotalTicks())
@@ -870,9 +873,11 @@ SpellEffectValue AuraEffect::CalculateAmount(Unit* caster)
             if (aurEff->GetCasterGUID() != GetCasterGUID() || aurEff->GetId() != GetId() || aurEff->GetEffIndex() != GetEffIndex())
                 continue;
             rolling = true;
+            rollingSelf = rollingSelf || aurEff == this;
             rollingRemaining += aurEff->GetEstimatedAmount().value_or(aurEff->GetAmount()) * static_cast<float>(aurEff->GetRemainingTicks());
             remainingMs = std::max(remainingMs, aurEff->GetBase()->GetDuration());
         }
+        rollingRemainingMs = remainingMs;
 
         if (rolling)
         {
@@ -923,6 +928,14 @@ SpellEffectValue AuraEffect::CalculateAmount(Unit* caster)
         *_estimatedAmount += _rollingPeriodicAmount;
         _estimatedAmount = std::clamp(*_estimatedAmount, SpellEffectInfo::MinValue, SpellEffectInfo::MaxValue);
     }
+
+    // The rolling carry of each (re)calculation: `self 1` is a recalculation of the running effect itself (no new
+    // application), whose remaining ticks are spread over a full new duration although the aura's duration is unchanged.
+    if (rolling)
+        TC_LOG_DEBUG("spells.dmgcalc", "RollingPeriodic {} eff {} caster {} owner {} self {} remaining_ms {} aura_ms {} remaining_dmg {:.0f} new_ticks {:.2f} extra_ticks {:.2f} base {:.0f} amount {:.0f} estimate {:.0f} carry {:.0f}",
+            GetId(), GetEffIndex(), caster ? caster->GetName() : std::string("?"), unitOwner->GetName(), rollingSelf ? 1 : 0,
+            rollingRemainingMs, GetBase()->GetDuration(), rollingRemaining, rollingNewTicks, rollingExtraTicks, rollingBase, amount,
+            _estimatedAmount.value_or(0.0), _rollingPeriodicAmount);
 
     return amount;
 }

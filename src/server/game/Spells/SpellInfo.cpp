@@ -652,6 +652,26 @@ SpellEffectValue SpellEffectInfo::CalcValue(WorldObject const* caster /*= nullpt
                     break;
             }
             break;
+        case SPELL_EFFECT_DISPEL:
+            // A healer's cure carries the types its "Improved" talent adds as dispel effects with no points; the talent is a
+            // dummy aura, so the effect removes every aura of its type only while the caster has it (the value the cure's
+            // other effects carry).
+            if (value <= 0.0 && casterUnit)
+            {
+                struct DispelTalent { uint32 Spell; uint32 Talent; };
+                static constexpr DispelTalent DispelTalents[] =
+                {
+                    { 77130, 383016 },  // Purify Spirit: Curse with Improved Purify Spirit
+                    { 88423, 392378 },  // Nature's Cure: Curse and Poison with Improved Nature's Cure
+                    { 4987, 393024 },   // Cleanse: Poison and Disease with Improved Cleanse
+                    { 527, 390632 },    // Purify: Disease with Improved Purify
+                    { 115450, 388874 }, // Detox (Mistweaver): Poison and Disease with Improved Detox
+                };
+                for (DispelTalent const& entry : DispelTalents)
+                    if (entry.Spell == _spellInfo->Id && casterUnit->HasAura(entry.Talent))
+                        value = 100.0;
+            }
+            break;
         default:
             break;
     }

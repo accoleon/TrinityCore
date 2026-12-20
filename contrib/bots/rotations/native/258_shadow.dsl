@@ -18,6 +18,8 @@ include _shared/leaving_priest.dsl
 
 # step 0: 15487 Silence
 include _kits/kick.dsl 15487 26
+# The controller's dispel order (BotDispelPlan) names Purify Disease 213634 when the party's healer cannot take the application.
+include _kits/dispel_assigned.dsl 213634
 # Angelic Feather 121536 on the bot itself once a walk of 10 yd or more starts (hazard escape, soak, stand walk): its
 # 40 percent speed (121557, 5 s) lands at once; a charge is spent whenever one is ready and no speed buff is up.
 when knows(121536) and in_combat and charges(121536) >= 1 and is_moving and walk_remaining >= 10 and not has_aura(121557) and not has_aura(65081) -> cast 121536 self

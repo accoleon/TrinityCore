@@ -22,6 +22,8 @@ include _kits/taunt_peel.dsl
 # 3. Interrupt: Rebuke 96231; Avenger's Shield 31935 silences a caster while Rebuke is on cooldown.
 include _kits/kick_pvp.dsl 96231 5
 when in_combat and knows(31935) and not ready(96231) and ready(31935) and kick_target(in_battleground or in_arena, 30) -> cast 31935 kick_target(in_battleground or in_arena, 30)
+# The controller's dispel order (BotDispelPlan) names Cleanse Toxins 213644 when the party's healer cannot take the application.
+include _kits/dispel_assigned.dsl 213644
 
 # 4. Defensives by severity: Lay on Hands 633, Divine Shield 642 once Lay on Hands is spent, Guardian of
 #    Ancient Kings 86659, Ardent Defender 31850 (never both walls at once), Word of Glory 85673 - free

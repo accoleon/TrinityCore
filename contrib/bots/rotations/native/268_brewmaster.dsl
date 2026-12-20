@@ -17,6 +17,8 @@ include _kits/taunt_peel.dsl
 
 # 3. Interrupt: Spear Hand Strike 116705; Leg Sweep 119381 on a pack.
 include _kits/kick_pvp.dsl 116705 5
+# The controller's dispel order (BotDispelPlan) names Detox 218164 when the party's healer cannot take the application.
+include _kits/dispel_assigned.dsl 218164
 when in_combat and knows(119381) and attackers >= 3 and ready(119381) -> cast 119381
 
 # Item 1033: the wall on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold wall below.

@@ -21,6 +21,8 @@ when knows(465) and ready(465) and not has_aura(465) -> cast 465 self
 # than named here, and `role == tank` is the same test the deleted switch used.
 include _kits/taunt_peel.dsl
 include _kits/kick.dsl 96231 27
+# The controller's dispel order (BotDispelPlan) names Cleanse Toxins 213644 when the party's healer cannot take the application.
+include _kits/dispel_assigned.dsl 213644
 # Gap closer: Divine Steed 190784 (a 100% speed mount, off the global cooldown) while the victim is more than 20 yd away,
 # the SimulationCraft `divine_steed,if=movement.distance>...`; one at a time (the race's steed aura is down). A Cavalier
 # 230332 build (2 charges) casts it only with both charges banked: one steed per recharge, the 30-60 s per-player spacing

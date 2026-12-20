@@ -17,6 +17,8 @@ include _shared/leaving_monk.dsl
 # than named here, and `role == tank` is the same test the deleted switch used.
 include _kits/taunt_peel.dsl
 include _kits/kick.dsl 116705 18
+# The controller's dispel order (BotDispelPlan) names Detox 218164 when the party's healer cannot take the application.
+include _kits/dispel_assigned.dsl 218164
 # An encounter's walking add (it walks to where it must not arrive): slowed, rooted or stunned before the damage.
 when knows(116095) and ready(116095) and in_combat and victim and victim_walking_add and not victim_slowed and not target_aura(116095) -> cast 116095 victim
 when knows(119381) and ready(119381) and in_combat and victim and victim_walking_add and victim_stun_dr == 0 and enemies_within(6) >= 1 -> cast 119381 self
