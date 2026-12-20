@@ -32,6 +32,29 @@ include _kits/defend_deadly.dsl 118038 10
 include _kits/defend_hp.dsl 184364 10 35
 # step 2: 6673 Battle Shout
 when knows(6673) and self_level >= 10 and ready(6673) and any(party_members, hp_pct > 0 and distance <= 40 and not has_aura(6673)) and not weapon_imbued(6673) and not poison_class_up(6673) and not heal_not_needed(6673) and not dot_still_running(6673) -> cast 6673
+# Three or more enemies within 8 yd of the target: SimulationCraft midnight's slayer_aoe list in the order the +24
+# reference Arms (Rq8vjW6TXLaMwYPA#1, route pulls 1-10) casts it: Cleave on every Rend-less pack first, Sweeping Strikes
+# when it drops, Colossus Smash then Avatar then Bladestorm, Cleave on cooldown (its Fervor of Battle Slam is the only Slam:
+# no hand-cast Slam or Heroic Strike in a pack), Execute on Sudden Death, Overpower, Mortal Strike last. Execute's phase is
+# 35% with Massacre 281001. Unrelenting Onslaught 444780 cuts Bladestorm's cooldown by 5 s per Executioner stack on each
+# Sudden Death Execute, so with it Bladestorm is not held for the next boss.
+when knows(845) and knows(772) and ready(845) and in_combat and victim and affordable(845) and target_enemies_within(8) >= 3 and not target_aura(388539) -> cast 845 victim
+when knows(260708) and ready(260708) and in_combat and victim and target_enemies_within(8) >= 3 and not has_aura(260708) -> cast 260708
+when knows(163201) and ready(163201) and in_combat and victim and target_enemies_within(8) >= 3 and aura_stacks(52437) >= 2 and cd_remaining(167105) < 2000 and affordable(163201) -> cast 163201 victim
+when knows(167105) and ready(167105) and in_combat and victim and target_enemies_within(8) >= 3 -> cast 167105 victim
+when knows(262161) and ready(262161) and in_combat and victim and target_enemies_within(8) >= 3 -> cast 262161 victim
+when knows(107574) and ready(107574) and in_combat and victim and target_enemies_within(8) >= 3 and not has_aura(107574) and (not boss_reserve(107574)) -> cast 107574 self
+when knows(228920) and ready(228920) and in_combat and victim and target_enemies_within(8) >= 3 and target_aura(208086) and (not boss_reserve(228920)) -> cast 228920 victim
+when knows(845) and ready(845) and in_combat and victim and affordable(845) and target_enemies_within(8) >= 3 and aura_stacks(334783) >= 3 -> cast 845 victim
+when knows(227847) and ready(227847) and in_combat and victim and target_enemies_within(8) >= 3 and (knows(444780) or not boss_reserve(227847)) -> cast 227847 victim
+when knows(163201) and ready(163201) and in_combat and victim and target_enemies_within(8) >= 3 and aura_stacks(52437) >= 2 and affordable(163201) -> cast 163201 victim
+when knows(845) and ready(845) and in_combat and victim and affordable(845) and target_enemies_within(8) >= 3 -> cast 845 victim
+when knows(7384) and ready(7384) and in_combat and victim and target_enemies_within(8) >= 3 and knows(262150) and charges(7384) >= 2 -> cast 7384 victim
+when knows(163201) and ready(163201) and in_combat and victim and target_enemies_within(8) >= 3 and has_aura(52437) and affordable(163201) -> cast 163201 victim
+when knows(7384) and ready(7384) and in_combat and victim and target_enemies_within(8) >= 3 and knows(262150) -> cast 7384 victim
+when knows(163201) and ready(163201) and in_combat and victim and target_enemies_within(8) >= 3 and (target_hp_pct < 20 or (knows(281001) and target_hp_pct < 35)) and affordable(163201) -> cast 163201 victim
+when knows(12294) and ready(12294) and in_combat and victim and target_enemies_within(8) >= 3 and affordable(12294) -> cast 12294 victim
+when knows(7384) and ready(7384) and in_combat and victim and target_enemies_within(8) >= 3 -> cast 7384 victim
 # Single target after SimulationCraft's midnight slayer_st / slayer_execute lists: Sweeping Strikes on two or more targets,
 # Avatar, Execute at two Sudden Death 52437 stacks, Colossus Smash, Bladestorm inside Colossus Smash 208086 or Avatar,
 # Mortal Strike, Execute on Sudden Death or in the execute phase, the upgraded Slam (Master of Warfare 1269391: Heroic
@@ -50,16 +73,16 @@ when knows(163201) and ready(163201) and in_combat and victim and aura_stacks(52
 when knows(167105) and ready(167105) and in_combat and victim -> cast 167105 victim
 when knows(262161) and ready(262161) and in_combat and victim -> cast 262161 victim
 when knows(436358) and ready(436358) and in_combat and victim and target_aura(208086) -> cast 436358 victim
-when knows(227847) and ready(227847) and in_combat and victim and (target_aura(208086) or has_aura(107574)) and (not boss_reserve(227847)) -> cast 227847 victim
-when knows(12294) and ready(12294) and in_combat and victim and target_hp_pct < 20 and aura_stacks(386633) >= 2 and affordable(12294) -> cast 12294 victim
-when knows(12294) and ready(12294) and in_combat and victim and target_hp_pct >= 20 and affordable(12294) -> cast 12294 victim
-when knows(163201) and ready(163201) and in_combat and victim and (has_aura(52437) or target_hp_pct < 20) and affordable(163201) -> cast 163201 victim
+when knows(227847) and ready(227847) and in_combat and victim and (target_aura(208086) or has_aura(107574)) and (knows(444780) or not boss_reserve(227847)) -> cast 227847 victim
+when knows(12294) and ready(12294) and in_combat and victim and (target_hp_pct < 20 or (knows(281001) and target_hp_pct < 35)) and aura_stacks(386633) >= 2 and affordable(12294) -> cast 12294 victim
+when knows(12294) and ready(12294) and in_combat and victim and not (target_hp_pct < 20 or (knows(281001) and target_hp_pct < 35)) and affordable(12294) -> cast 12294 victim
+when knows(163201) and ready(163201) and in_combat and victim and (has_aura(52437) or (target_hp_pct < 20 or (knows(281001) and target_hp_pct < 35))) and affordable(163201) -> cast 163201 victim
 when knows(1464) and ready(1464) and in_combat and victim and has_aura(1269391) and power(1) >= 50 and affordable(1464) -> cast 1464 victim
 when knows(7384) and ready(7384) and in_combat and victim -> cast 7384 victim
 # slayer_st `cleave,if=active_enemies=2|dot.rend_dot.remains<=5` after Overpower; Rend alone when Cleave is not talented.
 when knows(845) and ready(845) and in_combat and affordable(845) and (target_enemies_within(8) >= 2 or (knows(772) and target_aura_remaining(388539) <= 5000)) -> cast 845 victim
 when knows(772) and not knows(845) and ready(772) and in_combat and victim and affordable(772) and target_aura_remaining(388539) <= 5000 -> cast 772 victim
 when knows(1680) and ready(1680) and in_combat and affordable(1680) and target_enemies_within(8) >= 3 -> cast 1680
-when knows(227847) and ready(227847) and in_combat and victim and target_enemies_within(8) >= 2 and (not boss_reserve(227847)) -> cast 227847 victim
+when knows(227847) and ready(227847) and in_combat and victim and target_enemies_within(8) >= 2 and (knows(444780) or not boss_reserve(227847)) -> cast 227847 victim
 when knows(1464) and ready(1464) and in_combat and victim and power(1) >= 50 and affordable(1464) -> cast 1464 victim
 include _kits/buff_nolevel.dsl 57755

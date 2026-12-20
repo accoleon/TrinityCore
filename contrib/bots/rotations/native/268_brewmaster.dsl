@@ -75,8 +75,11 @@ when in_combat and knows(322101) and self_hp_pct <= 80 and (power(3) >= 55 or no
 # percent of its maximum health; a 30 percent floor left a 32 s boss pull with one cast at 28 s.
 when in_combat and victim and target_distance <= 8 and knows(1241059) and has_aura(450508) and not has_aura(450711) and self_aura_amount_hp_pct(450508, 4) >= 10 and attackers >= 1 and ready(1241059) -> cast 1241059
 
-# 10. Chi Burst 123986; execute: Touch of Death 322109.
+# 10. Chi Burst 123986; Touch of Death 322109 on a target the core marks with Touch of Death Notification 1221044 (its
+#     health under the monk's maximum health: Improved Touch of Death kills it outright, the reference's 1.05M per hit),
+#     else at 15 percent.
 when victim and knows(123986) and ready(123986) -> cast 123986 victim
+when victim and knows(322109) and target_aura(1221044) and ready(322109) -> cast 322109 victim
 when victim and knows(322109) and target_hp_pct <= 15 and ready(322109) -> cast 322109 victim
 
 # 11. Filler with spare Energy (25 above the Keg Smash reserve): Spinning Crane Kick 322729 replaces
