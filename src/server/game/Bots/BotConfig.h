@@ -182,7 +182,6 @@ public:
     {
         bool BattleResOrders = false; // Bot.Controller.BattleResOrders
         bool DefensiveOrders = false; // Bot.Controller.DefensiveOrders
-        uint32 KeystoneLustHealth = 0; // Bot.Controller.KeystoneLustHealth
         struct
         {
             bool Enable = false; // Bot.Controller.Chat.Enable

@@ -831,6 +831,8 @@ enum CharacterDatabaseStatements : uint32
     CHAR_SEL_BOT_DUNGEON_GATES,
     CHAR_SEL_BOT_DUNGEON_BOONS,
     CHAR_SEL_BOT_DUNGEON_KILL_FIRST,
+    // Bots (local): the guide's keystone lust route pulls (`bot_dungeon_lust`) with their spawns (`bot_dungeon_route_pull`).
+    CHAR_SEL_BOT_DUNGEON_LUST,
     // Bots (local): the guide's chained pulls (`bot_dungeon_pull_chain`): the spawns one pull gathers.
     CHAR_SEL_BOT_DUNGEON_PULL_CHAINS,
     CHAR_SEL_BOT_DUNGEON_ROUTE_PULLS,

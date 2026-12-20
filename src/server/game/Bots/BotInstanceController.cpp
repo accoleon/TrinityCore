@@ -43,6 +43,7 @@
 #include "World.h"
 #include <algorithm>
 #include <optional>
+#include <set>
 #include <shared_mutex>
 
 namespace
@@ -696,6 +697,50 @@ std::vector<uint32> BotInstanceController::KillFirstEntries() const
     std::shared_lock<std::shared_mutex> guard(KillFirstLock);
     auto const itr = KillFirstByMap.find(_mapId);
     return itr == KillFirstByMap.end() ? std::vector<uint32>() : itr->second;
+}
+
+namespace
+{
+    std::shared_mutex KeystoneLustLock;
+    std::map<uint32, std::map<uint64, uint32>> KeystoneLustByMap;   // map -> spawn -> route pull; guarded by KeystoneLustLock
+}
+
+void BotInstanceController::LoadKeystoneLust(bool reload)
+{
+    std::map<uint32, std::map<uint64, uint32>> fresh;
+    std::set<std::pair<uint32, uint32>> pulls;
+    uint32 rows = 0;
+    if (PreparedQueryResult result = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_DUNGEON_LUST)))
+    {
+        do
+        {
+            Field* const fields = result->Fetch();
+            uint32 const mapId = fields[0].GetUInt32();
+            uint32 const pull = fields[1].GetUInt32();
+            fresh[mapId].emplace(fields[2].GetUInt64(), pull);
+            pulls.emplace(mapId, pull);
+            ++rows;
+        } while (result->NextRow());
+    }
+    std::size_t const maps = fresh.size();
+    {
+        std::unique_lock<std::shared_mutex> guard(KeystoneLustLock);
+        KeystoneLustByMap.swap(fresh);
+    }
+    BotEvent ev("Debug", "startup", "keystone_lust");
+    ev.Str("phase", reload ? "reload" : "startup").UInt("spawns", rows).UInt("pulls", pulls.size()).UInt("maps", maps);
+    ev.By(reload ? "gm" : "framework");
+    ev.Emit();
+}
+
+uint32 BotInstanceController::KeystoneLustPull(uint32 mapId, uint64 spawnId)
+{
+    std::shared_lock<std::shared_mutex> guard(KeystoneLustLock);
+    auto const map = KeystoneLustByMap.find(mapId);
+    if (map == KeystoneLustByMap.end())
+        return 0;
+    auto const spawn = map->second.find(spawnId);
+    return spawn == map->second.end() ? 0 : spawn->second;
 }
 
 bool BotInstanceController::IsKillFirst(uint32 mapId, uint32 entry)

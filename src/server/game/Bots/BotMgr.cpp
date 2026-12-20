@@ -348,6 +348,8 @@ void BotMgr::Initialize()
     sBotDungeonMgr->LoadDungeonGates();
     // The guides' kill-first trash (`bot_dungeon_kill_first`), planned by each instance controller's target lane.
     BotInstanceController::LoadKillFirst();
+    // The guides' keystone lust route pulls (`bot_dungeon_lust`), ordered by each instance controller's lust lane.
+    BotInstanceController::LoadKeystoneLust();
     // The encounter policies of the guides (`bot_encounter`); `.bots encounter reload` re-runs this at runtime.
     BotEncounter::LoadPolicies();
 

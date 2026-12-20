@@ -371,6 +371,11 @@ public:
     std::vector<uint32> KillFirstEntries() const;
     /// Whether \a entry is one of map \a mapId's kill-first creatures (`LoadKillFirst`).
     static bool IsKillFirst(uint32 mapId, uint32 entry);
+    /// (Re)load `characters.bot_dungeon_lust` (the guides' `lust` lines) with the spawns of each named Mythic Keystone
+    /// route pull; at world init and by `.bots navlinks reload`. Swapped whole.
+    static void LoadKeystoneLust(bool reload = false);
+    /// The Mythic Keystone route pull the guide lusts on that holds the creature spawn \a spawnId of map \a mapId, 0 for none.
+    static uint32 KeystoneLustPull(uint32 mapId, uint64 spawnId);
 
     /// The controller's mutex, held by `Lock`. While one thread holds another controller, a further controller is
     /// only try-locked: a lookup that cannot take it answers "no run".

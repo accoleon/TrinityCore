@@ -304,7 +304,7 @@ namespace BotDefensivePlan
 
 /// The lust lane of the instance's order board: the raid's Bloodlust (or Heroism, Time Warp, Fury of the Aspects) cast by
 /// one member at the pull plan's moment (`BotPullPlan`, its `Lust` entry), or, on the trash of a running Mythic Keystone,
-/// at the moment a creature of `Bot.Controller.KeystoneLustHealth` maximum health joins the party's pull.
+/// at the moment a creature of a route pull the guide's `lust` lines name (`bot_dungeon_lust`) joins the party's pull.
 ///
 /// One order per party and pull, to the member the plan's entry names, fired at the pull plus the entry's moment and by its
 /// window's end. The member acknowledges it (or refuses: dead, stunned, silenced, the spell unknown or not back by the
@@ -368,7 +368,7 @@ namespace BotLustPlan
     struct KeystonePull
     {
         uint32 PullMs = 0;              // the first member in combat
-        uint32 QualifiedMs = 0;         // from the pull, when a creature of the lust health threshold joined it
+        uint32 QualifiedMs = 0;         // from the pull, when a creature of a guide lust route pull joined it
         ObjectGuid Victim;              // that creature (the order's reach is measured to it)
         uint32 VictimEntry = 0;
         ObjectGuid Bot;                 // the member that casts the lust

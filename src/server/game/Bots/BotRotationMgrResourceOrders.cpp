@@ -650,15 +650,14 @@ void BotRotationMgr::PlanLustOrders(BotInstanceController& controller, Map* map)
         }
     };
 
-    // The trash of a running Mythic Keystone: a party out of a boss pull lusts once a creature of at least
-    // Bot.Controller.KeystoneLustHealth maximum health is in its pull, by the member with a lust spell ready within the
-    // order's reach of that creature, the pull plan's moment after it qualifies. No member may be sated.
+    // The trash of a running Mythic Keystone: a party out of a boss pull lusts once a creature of a route pull the guide's
+    // `lust` lines name is in its pull (the one of most maximum health among them), by the member with a lust spell ready
+    // within the order's reach of that creature, the pull plan's moment after it qualifies. No member may be sated.
     std::map<ObjectGuid, BotLustPlan::KeystonePull>& pulls = controller.ResourceBoard().Lust.KeystonePulls;
     std::set<ObjectGuid> trashParties;
     InstanceMap const* const instance = map->ToInstanceMap();
     ChallengeModeRun const* const challenge = instance ? instance->GetChallengeModeRun() : nullptr;
-    uint32 const threshold = sBotConfig->Controller.KeystoneLustHealth;
-    if (challenge && challenge->GetState() == ChallengeModeRunState::Running && threshold)
+    if (challenge && challenge->GetState() == ChallengeModeRunState::Running)
     {
         std::set<ObjectGuid> groups;
         for (MapReference const& reference : map->GetPlayers())
@@ -690,16 +689,22 @@ void BotRotationMgr::PlanLustOrders(BotInstanceController& controller, Map* map)
             if (pull.Victim.IsEmpty())
             {
                 Creature const* victim = nullptr;
+                uint32 victimPull = 0;
                 for (Player* const member : members)
                     for (auto const& [guid, reference] : member->GetCombatManager().GetPvECombatRefs())
                     {
                         Unit* const other = reference->GetOther(member);
                         Creature const* const creature = other ? other->ToCreature() : nullptr;
-                        if (!creature || !creature->IsAlive() || creature->IsDungeonBoss() || creature->isWorldBoss()
-                            || creature->GetMaxHealth() < threshold)
+                        if (!creature || !creature->IsAlive() || creature->IsDungeonBoss() || creature->isWorldBoss())
+                            continue;
+                        uint32 const routePull = BotInstanceController::KeystoneLustPull(map->GetId(), creature->GetSpawnId());
+                        if (!routePull)
                             continue;
                         if (!victim || creature->GetMaxHealth() > victim->GetMaxHealth())
+                        {
                             victim = creature;
+                            victimPull = routePull;
+                        }
                     }
                 bool const sated = std::any_of(members.begin(), members.end(), [](Player const* member) { return member->IsAlive() && IsSated(member); });
                 if (victim && !sated)
@@ -731,7 +736,7 @@ void BotRotationMgr::PlanLustOrders(BotInstanceController& controller, Map* map)
                         pull.BotName = caster->GetName();
                         pull.Spell = casterSpell;
                         BotEvent("Combat", "controller", "keystone_lust").Bot(caster).By("framework").UInt("party", groupGuid.GetCounter()).UInt("spell", casterSpell).UInt("victim_entry", pull.VictimEntry)
-                            .UInt("victim_max_hp", victim->GetMaxHealth()).UInt("from_pull_ms", pull.QualifiedMs).Emit();
+                            .UInt("victim_spawn", victim->GetSpawnId()).UInt("route_pull", victimPull).UInt("victim_max_hp", victim->GetMaxHealth()).UInt("from_pull_ms", pull.QualifiedMs).Emit();
                     }
                 }
             }
