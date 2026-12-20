@@ -67,7 +67,7 @@ namespace BotConsumables
     bool UsePrePullFlask(Player* bot);
 
     /// Before a pull, out of combat inside an instance: use the first of a carried augment rune, a Well Fed dish and a
-    /// flask whose buff the bot lacks (a rune by its own aura, a dish by any aura named \"Well Fed\"). Returns true
+    /// flask whose buff the bot lacks (a rune by its own aura, a dish by any Well Fed aura, one whose first effect names Become Well Fed 1219179). Returns true
     /// when one was used.
     bool UsePrePullConsumables(Player* bot);
 

@@ -31,6 +31,7 @@
 #include "CommonPredicates.h"
 #include "Containers.h"
 #include "CreatureAI.h"
+#include "DatabaseEnv.h"
 #include "DB2Stores.h"
 #include "GameTime.h"
 #include "GridNotifiersImpl.h"
@@ -5845,23 +5846,87 @@ private:
     ObjectGuid _lastCastId;
 };
 
-// 1219179 - Become Well Fed: a Hearty dish (the periodic aura that triggers this spell is named "Hearty ...") leaves the
-// Hearty Well Fed aura (1285644) on the eater.
+// 1219179 - Become Well Fed: triggered every 10 s by a dish's eating aura. `spell_well_fed` (generated from the dish
+// tooltips) names per dish the Well Fed aura it leaves and, per stat, which of this spell's effect values and what
+// coefficient give the amount. The aura takes the rating on effect 8, stamina on effect 9 and primary stat on effect 10.
 class spell_gen_become_well_fed : public SpellScript
 {
-    static constexpr uint32 SPELL_HEARTY_WELL_FED = 1285644;
+    struct Row { std::string Stat; uint32 BuffSpell; uint8 SourceEffect; float Coefficient; bool Choice; };
 
-    bool Validate(SpellInfo const* /*spellInfo*/) override
+    static std::unordered_map<uint32, std::vector<Row>> const& Rows()
     {
-        return ValidateSpellInfo({ SPELL_HEARTY_WELL_FED });
+        static std::unordered_map<uint32, std::vector<Row>> const rows = []
+        {
+            std::unordered_map<uint32, std::vector<Row>> loaded;
+            if (QueryResult result = WorldDatabase.Query("SELECT `EatSpell`, `Stat`, `BuffSpell`, `SourceEffect`, `Coefficient`, `Choice` FROM `spell_well_fed`"))
+            {
+                do
+                {
+                    Field* fields = result->Fetch();
+                    loaded[fields[0].GetUInt32()].push_back({ fields[1].GetString(), fields[2].GetUInt32(), fields[3].GetUInt8(),
+                        fields[4].GetFloat(), fields[5].GetUInt8() != 0 });
+                } while (result->NextRow());
+            }
+            return loaded;
+        }();
+        return rows;
+    }
+
+    static uint32 RatingOf(std::string const& stat)
+    {
+        if (stat == "crit")
+            return CR_CRIT_MELEE;
+        if (stat == "haste")
+            return CR_HASTE_MELEE;
+        if (stat == "mastery")
+            return CR_MASTERY;
+        if (stat == "versatility")
+            return CR_VERSATILITY_DAMAGE_DONE;
+        return MAX_COMBAT_RATING;
     }
 
     void HandleDummy(SpellEffIndex /*effIndex*/)
     {
+        Player* eater = GetHitUnit() ? GetHitUnit()->ToPlayer() : nullptr;
         SpellInfo const* dish = GetSpell()->GetTriggeredByAuraSpell();
-        char const* name = dish && dish->SpellName ? dish->SpellName->Str[DEFAULT_LOCALE] : nullptr;
-        if (name && strncmp(name, "Hearty", 6) == 0)
-            GetHitUnit()->CastSpell(GetHitUnit(), SPELL_HEARTY_WELL_FED, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+        if (!eater || !dish)
+            return;
+        auto const it = Rows().find(dish->Id);
+        if (it == Rows().end())
+            return;
+
+        // A "highest secondary stat" dish: the eater's highest combat rating picks one of its rows.
+        Row const* chosen = nullptr;
+        for (Row const& row : it->second)
+            if (row.Choice && RatingOf(row.Stat) != MAX_COMBAT_RATING
+                && (!chosen || eater->m_activePlayerData->CombatRatings[RatingOf(row.Stat)] > eater->m_activePlayerData->CombatRatings[RatingOf(chosen->Stat)]))
+                chosen = &row;
+
+        uint32 buff = 0;
+        SpellEffectValue rating = 0, stamina = 0, primary = 0;
+        for (Row const& row : it->second)
+        {
+            if (row.Choice && &row != chosen)
+                continue;
+            if (row.SourceEffect >= GetSpellInfo()->GetEffects().size())
+                continue;
+            SpellEffectValue const amount = std::round(GetSpellInfo()->GetEffect(SpellEffIndex(row.SourceEffect)).CalcValue(eater) * row.Coefficient);
+            buff = row.BuffSpell;
+            if (row.Stat == "primary")
+                primary = amount;
+            else if (row.Stat == "stamina")
+                stamina = amount;
+            else
+                rating = amount; // a two-stat buff's rating effect carries both ratings with the one amount
+        }
+        if (!buff || !sSpellMgr->GetSpellInfo(buff, DIFFICULTY_NONE))
+            return;
+
+        CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
+        args.AddSpellMod(SPELLVALUE_BASE_POINT8, rating);
+        args.AddSpellMod(SPELLVALUE_BASE_POINT9, stamina);
+        args.AddSpellMod(SPELLVALUE_BASE_POINT10, primary);
+        eater->CastSpell(eater, buff, args);
     }
 
     void Register() override

@@ -391,13 +391,14 @@ bool UsePrePullFlask(Player* bot)
 
 namespace
 {
+    // A Well Fed aura: its first effect is a dummy aura naming "Become Well Fed" (1219179), the spell that leaves it.
     bool HasWellFedAura(Player const* bot)
     {
         for (auto const& [id, application] : bot->GetAppliedAuras())
         {
-            LocalizedString const* const spellName = application->GetBase()->GetSpellInfo()->SpellName;
-            char const* const name = spellName ? spellName->Str[DEFAULT_LOCALE] : nullptr;
-            if (name && strstr(name, "Well Fed"))
+            SpellInfo const* const info = application->GetBase()->GetSpellInfo();
+            if (!info->GetEffects().empty() && info->GetEffect(EFFECT_0).IsAura(SPELL_AURA_DUMMY)
+                && info->GetEffect(EFFECT_0).TriggerSpell == 1219179)
                 return true;
         }
         return false;
