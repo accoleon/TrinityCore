@@ -1,0 +1,8 @@
+# Brewmaster tank melee taken in i1903ai run_id 3 (telemetry Combat/damage/taken, Viadoka guid 95 and Viadokb guid 100): outcome, hits whose recorded dodge_pct >= 100 (an attack that could not be dodged: from behind, or the monk casting), hits with dodge_pct < 100, attacker is The Hoardmonger 241812
+# query: select outcome, sum(dodge_pct>=100), sum(dodge_pct<100), source_entry=241812 ... kind='melee' group by outcome, boss
+dodge|182|118|0
+dodge|4|3|1
+miss|14|23|0
+normal|168|142|0
+normal|2|3|1
+parry|0|7|0
