@@ -1094,11 +1094,20 @@ void InstanceScript::AddCombatResurrectionCharge()
     gainCombatResurrectionCharge.InCombatResCount = _combatResurrectionCharges;
     gainCombatResurrectionCharge.CombatResChargeRecovery = _combatResurrectionTimer;
     instance->SendToPlayers(gainCombatResurrectionCharge.Write());
+
+    if (IsKeystoneCombatResurrection())
+        TC_LOG_INFO("server.mythicplus", "Mythic+: instance {} (map {}) gains a combat resurrection charge: {} charges, the next in {} s",
+            instance->GetInstanceId(), instance->GetId(), uint32(_combatResurrectionCharges), _combatResurrectionTimer / IN_MILLISECONDS);
 }
 
 void InstanceScript::UseCombatResurrection()
 {
     --_combatResurrectionCharges;
+
+    if (IsKeystoneCombatResurrection())
+        TC_LOG_INFO("server.mythicplus", "Mythic+: instance {} (map {}) spends a combat resurrection charge ({}): {} charges left",
+            instance->GetInstanceId(), instance->GetId(), IsEncounterInProgress() ? "in an encounter" : "out of an encounter",
+            uint32(_combatResurrectionCharges));
 
     instance->SendToPlayers(WorldPackets::Instance::InstanceEncounterInCombatResurrection().Write());
 }
@@ -1114,6 +1123,8 @@ void InstanceScript::StartKeystoneCombatResurrections()
 {
     _keystoneCombatResurrections = true;
     InitializeCombatResurrections(1, KEYSTONE_COMBAT_RESURRECTION_INTERVAL);
+    TC_LOG_INFO("server.mythicplus", "Mythic+: instance {} (map {}) shares its combat resurrection charges: {} charge, one more every {} s",
+        instance->GetInstanceId(), instance->GetId(), uint32(_combatResurrectionCharges), KEYSTONE_COMBAT_RESURRECTION_INTERVAL / IN_MILLISECONDS);
 
     WorldPackets::Instance::InstanceEncounterGainCombatResurrectionCharge gainCombatResurrectionCharge;
     gainCombatResurrectionCharge.InCombatResCount = _combatResurrectionCharges;
