@@ -1,6 +1,6 @@
 db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_warr_fervor_of_battle','spell_warr_fervor_of_battle_slam')" == 2
 db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_20_10_world_warrior_fervor_of_battle.sql'" == 1
-log "Fervor of Battle: Tretrarreisa Cleave hit" >= 1
-log "CritRoll caster Tretrarreisa spell 12294 target 241812" >= 5
-log "CritRoll caster Viadoka spell 100780 target 241812" >= 3
+log "Fervor of Battle: Tretrarreis[a-z] Cleave hit" >= 1
+log "CritRoll caster Tretrarreis[a-z] spell 12294 target 241812" >= 5
+log "CritRoll caster Viadok[a-z] spell 100780 target 241812" >= 3
 log "encounter [0-9]+ .The Hoardmonger. .* closed kill" >= 1

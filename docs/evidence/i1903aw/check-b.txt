@@ -1,0 +1,7 @@
+PASS  1  db  2 == 2  SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN 
+PASS  2  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_20_10_world
+PASS  3  log  6 >= 1  Fervor of Battle: Tretrarreis[a-z] Cleave hit
+PASS  4  log  11 >= 5  CritRoll caster Tretrarreis[a-z] spell 12294 target 241812
+PASS  5  log  8 >= 3  CritRoll caster Viadok[a-z] spell 100780 target 241812
+PASS  6  log  1 >= 1  encounter [0-9]+ .The Hoardmonger. .* closed kill
+check: 6 passed, 0 failed
