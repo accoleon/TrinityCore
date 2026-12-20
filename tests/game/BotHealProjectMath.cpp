@@ -46,8 +46,9 @@ TEST_CASE("Swings inside the look-ahead: the swing rate in reach, the time left 
 
 TEST_CASE("Periodic ticks left inside the look-ahead stop at the aura's end", "[BotHealProjectMath]")
 {
-    // next tick in 500 ms, every 1 s, 10 s left: 500, 1500 inside 2.5 s
-    CHECK(PeriodicTicksWithin(500, 1000, 10000, 2500) == 2);
+    // next tick in 500 ms, every 1 s, 10 s left: 500, 1500 inside 2.4 s; 2500 too inside 2.5 s
+    CHECK(PeriodicTicksWithin(500, 1000, 10000, 2400) == 2);
+    CHECK(PeriodicTicksWithin(500, 1000, 10000, 2500) == 3);
     // the aura ends at 1.2 s: only the 500 ms tick
     CHECK(PeriodicTicksWithin(500, 1000, 1200, 2500) == 1);
     // a permanent aura (Stagger's pool ticks every 500 ms)
