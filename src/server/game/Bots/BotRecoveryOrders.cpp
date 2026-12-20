@@ -353,7 +353,8 @@ bool BotRecoveryOrders::PlanRun(BotInstanceController& controller, InstanceMap* 
         view.AllDead = living.empty();
         view.Encounter = encounter;
         view.Keystone = keystone;
-        view.TankOrHealer = corpse->GetGUID() == run.Tank || HealerOf(corpse);
+        // The party's tank by its role: `run.Tank` is re-resolved every tick and names a living member once the tank died.
+        view.TankOrHealer = sBotLfgMgr->IsPartyTank(corpse) || HealerOf(corpse);
         view.Charges = charges;
         view.BattleResReady = battleResReady;
         view.PartyInCombat = partyInCombat;

@@ -159,6 +159,19 @@ TEST_CASE("BotRecoveryRules: a run-back walks to a hop's near side and takes the
     REQUIRE(PendingHopFrom(route, 4, 200, 101, 90) == 5);
 }
 
+TEST_CASE("BotRecoveryRules: a run-back cuts the loop where the leader's walk came back", "[bots][recovery]")
+{
+    // East, a detour north to an object and back, then on east.
+    std::vector<Point> route = { { 0, 0, 0 }, { 6, 0, 0 }, { 12, 0, 0 }, { 12, 6, 0 }, { 12, 12, 0 }, { 12, 18, 0 },
+        { 12, 12, 0 }, { 12, 6, 0 }, { 12.5f, 0.5f, 0 }, { 18, 0, 0 }, { 24, 0, 0 } };
+    // At the detour's foot the waypoint is past the detour.
+    REQUIRE(RunBackNext(route, 2, 10, 12, 0, 0, 4.0f) == 9);
+    // A spot the walk passed at another height is not the same spot.
+    std::vector<Point> bridge = { { 0, 0, 0 }, { 6, 0, 0 }, { 12, 0, 0 }, { 12, 6, 3 }, { 12, 12, 6 }, { 6, 12, 9 },
+        { 0, 6, 12 }, { 6, 0, 15 }, { 12, 0, 18 } };
+    REQUIRE(RunBackNext(bridge, 1, 8, 6, 0, 0, 4.0f) == 2);
+}
+
 TEST_CASE("BotRecoveryRules: a wipe regroups a stretch of route before the pull", "[bots][recovery]")
 {
     std::vector<Point> route;

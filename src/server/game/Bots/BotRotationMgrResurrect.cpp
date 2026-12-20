@@ -340,6 +340,14 @@ bool BotRotationMgr::TryResurrectPartyMember(Player* bot, bool inCombat)
         if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
             BotTravelMgr::Dismount(bot);
         BotAI::FaceForAction(bot, target);
+        // A spell the bot's form refuses (a feral druid's Rebirth in Cat Form, SPELL_FAILED_NOT_SHAPESHIFT): a player's
+        // client leaves the form before the cast.
+        if (bot->GetShapeshiftForm() != FORM_NONE && info->CheckShapeshift(bot->GetShapeshiftForm()) != SPELL_CAST_OK)
+        {
+            BotEvent("Combat", "rotation", "resurrect").Bot(bot).Str("what", "unshift").Str("target", target->GetName())
+                .UInt("spell", spellId).UInt("form", uint32(bot->GetShapeshiftForm())).Emit();
+            bot->RemoveAurasByType(SPELL_AURA_MOD_SHAPESHIFT);
+        }
 
         SpellCastResult result;
         {

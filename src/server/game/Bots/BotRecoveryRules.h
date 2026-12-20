@@ -151,12 +151,13 @@ namespace BotRecoveryRules
     }
 
     /// The next waypoint of a run-back from route index \a at toward route index \a goal, the member at (x, y, z). The
-    /// member walks the route leg by leg rather than one straight line: the waypoint moves on to the point of the next
-    /// \a window points (up to the next hop) the member stands nearest, when that one is nearer than the waypoint and
-    /// within twice \a arriveYd (the member's own path passes a point a few yards off the leader's line), then one point
-    /// toward the goal while the member stands within \a arriveYd of it. Returns \a goal once it is reached.
+    /// member walks the route leg by leg rather than one straight line: the waypoint moves on to the furthest point toward
+    /// the goal, up to the next hop, that the member stands within twice \a arriveYd of (its own path passes a point a few
+    /// yards off the leader's line, and where the leader's walk came back past the same spot - a detour to an object, a
+    /// pack pulled back - the loop between is cut), then one point toward the goal while the member stands within
+    /// \a arriveYd of it. Returns \a goal once it is reached.
     inline std::size_t RunBackNext(std::vector<Point> const& route, std::size_t at, std::size_t goal, float x, float y, float z,
-        float arriveYd, std::size_t window = 4)
+        float arriveYd)
     {
         if (route.empty())
             return goal;
@@ -164,25 +165,16 @@ namespace BotRecoveryRules
             at = route.size() - 1;
         if (goal >= route.size())
             goal = route.size() - 1;
-        float atYd = Dist(route[at], x, y, z);
-        std::size_t best = at;
-        float bestYd = atYd;
         std::size_t probe = at;
-        for (std::size_t n = 0; n < window && probe != goal; ++n)
+        while (probe != goal)
         {
             std::size_t const next = RouteStep(probe, goal);
             if (RouteHop(route, probe, next))
                 break;
             probe = next;
-            float const yd = Dist(route[probe], x, y, z);
-            if (yd < bestYd)
-            {
-                best = probe;
-                bestYd = yd;
-            }
+            if (Dist(route[probe], x, y, z) <= arriveYd * 2.0f)
+                at = probe;
         }
-        if (best != at && bestYd <= arriveYd * 2.0f)
-            at = best;
         while (at != goal && Dist(route[at], x, y, z) <= arriveYd)
             at = RouteStep(at, goal);
         return at;

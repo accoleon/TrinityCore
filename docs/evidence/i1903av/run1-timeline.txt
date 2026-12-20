@@ -1,0 +1,77 @@
+01:52:07 Viadok       Group.pull.pull              (4173,-5108,96) {"picker": "engaged", "name": "Spirit of Hunger", "pull_n": 8, "result": "pulling"}
+01:52:12 Viadok       Group.pull.pull              (4173,-5108,96) {"picker": "route", "name": "Curious Yearling", "pull_n": 9, "result": "pulling"}
+01:52:27 Viadok       Combat.death.died            (4269,-5152,99) {"killer_name": ""}
+01:52:27 Saedragliax  Group.recovery.start         (4251,-5147,99) {"route_points": 91, "in_combat": true, "dead": 1}
+01:52:27 Viadok       Group.recovery.point         (4269,-5152,99) {"why": "corpse", "route_goal": 90, "route_points": 91, "anchor": "Viadok"}
+01:52:27 Viadok       Group.recovery.call          (4269,-5152,99) {"call": "wait_res", "carrier": "Tuflashor", "dead_ms": 0, "wipe": false}
+01:52:42 Kukokarn     Combat.rotation.resurrect    (4269,-5152,99) {"target": "Viadok", "spell": 2008, "in_combat": false}
+01:52:51 Viadok       Combat.death.revived         (4269,-5152,99) {"how": "resurrected_by_player", "dead_ms": 23402}
+01:52:51 Saedragliax  Group.recovery.resume_state  (4256,-5148,98) {"state": "gather", "seconds": 23.633, "buffs_missing": 1, "lacking": "Viadok: Skyfury", "bound": false}
+01:52:54 Saedragliax  Group.recovery.resume_state  (4268,-5152,99) {"state": "top_up", "seconds": 26.648, "buffs_missing": 0, "lacking": "", "bound": false}
+01:52:57 Saedragliax  Group.recovery.resume_state  (4269,-5152,99) {"state": "go", "seconds": 29.664, "buffs_missing": 0, "lacking": "", "bound": false}
+01:52:57 Saedragliax  Group.recovery.resume        (4269,-5152,99) {"seconds": 29.664, "wipe": false, "run_backs": 0, "bound": false}
+01:52:57 Viadok       Group.pull.pull              (4269,-5152,99) {"picker": "route", "name": "Thornclaw Gatherer", "pull_n": 10, "result": "pulling"}
+01:54:06 Viadok       Group.pull.pull              (4256,-5170,98) {"picker": "engaged", "name": "Spirit of Hunger", "pull_n": 11, "result": "pulling"}
+01:54:30 Viadok       Group.pull.pull              (4340,-5170,101) {"picker": "engaged", "name": "Thornclaw Gatherer", "pull_n": 12, "result": "pulling"}
+01:55:20 Viadok       Group.pull.pull              (4125,-5118,101) {"picker": "engaged", "name": "Thornclaw Gatherer", "pull_n": 13, "result": "pulling"}
+01:55:25 Viadok       Combat.death.died            (4122,-5120,101) {"killer_name": ""}
+01:55:25 Saedragliax  Group.recovery.start         (4126,-5123,101) {"route_points": 178, "in_combat": true, "dead": 1}
+01:55:25 Viadok       Group.recovery.point         (4122,-5120,101) {"why": "corpse", "route_goal": 177, "route_points": 178, "anchor": "Viadok"}
+01:55:25 Viadok       Group.recovery.call          (4122,-5120,101) {"call": "wait_res", "carrier": "Tuflashor", "dead_ms": 0, "wipe": false}
+01:55:26 Kukokarn     Combat.death.died            (4134,-5117,99) {"killer_name": ""}
+01:55:26 Kukokarn     Group.recovery.call          (4134,-5117,99) {"call": "wait_battle_res", "carrier": "Tuflashor", "dead_ms": 0, "wipe": false}
+01:55:27 Tuflashor    Combat.death.died            (4127,-5123,101) {"killer_name": ""}
+01:55:28 Saedragliax  Group.wipe.wipe              (4126,-5123,101) {"dead": 3, "result": "detected"}
+01:55:28 Saedragliax  Group.recovery.point         (4126,-5123,101) {"why": "wipe", "route_goal": 171, "route_points": 178}
+01:55:28 Tuflashor    Group.recovery.call          (4127,-5123,101) {"call": "release", "carrier": "", "dead_ms": 0, "wipe": true}
+01:55:28 Kukokarn     Group.recovery.call          (4134,-5117,99) {"call": "release", "carrier": "", "dead_ms": 1503, "wipe": true}
+01:55:28 Viadok       Group.recovery.call          (4122,-5120,101) {"call": "release", "carrier": "", "dead_ms": 2506, "wipe": true}
+01:55:28 Tuflashor    Combat.death.held            (4127,-5123,101) {"rule": "RecoveryRelease"}
+01:55:28 Kukokarn     Combat.death.held            (4134,-5117,99) {"rule": "RecoveryRelease"}
+01:55:28 Viadok       Combat.death.held            (4122,-5120,101) {"rule": "RecoveryRelease"}
+01:55:29 Tretrarreis  Combat.death.died            (4123,-5122,101) {"killer_name": ""}
+01:55:29 Tretrarreis  Group.recovery.call          (4123,-5122,101) {"call": "release", "carrier": "", "dead_ms": 0, "wipe": true}
+01:55:29 Tretrarreis  Combat.death.held            (4123,-5122,101) {"rule": "RecoveryRelease"}
+01:55:30 Saedragliax  Combat.death.died            (4125,-5123,101) {"killer_name": ""}
+01:55:30 Saedragliax  Group.recovery.call          (4125,-5123,101) {"call": "release", "carrier": "", "dead_ms": 0, "wipe": true}
+01:55:30 Saedragliax  Combat.death.held            (4125,-5123,101) {"rule": "RecoveryRelease"}
+01:55:33 Viadok       Combat.death.revived         (4411,-4920,19) {"how": "dungeon_entrance", "dead_ms": 7921}
+01:55:33 Kukokarn     Combat.death.revived         (4411,-4920,19) {"how": "dungeon_entrance", "dead_ms": 7048}
+01:55:34 Tuflashor    Combat.death.revived         (4411,-4920,19) {"how": "dungeon_entrance", "dead_ms": 6185}
+01:55:35 Tretrarreis  Combat.death.revived         (4411,-4920,19) {"how": "dungeon_entrance", "dead_ms": 6324}
+01:55:37 Saedragliax  Combat.death.revived         (4411,-4920,19) {"how": "dungeon_entrance", "dead_ms": 6975}
+01:55:37 Saedragliax  Group.recovery.resume_state  (4411,-4920,19) {"state": "gather", "seconds": 11.568, "buffs_missing": 5, "lacking": "Saedragliax: Battle Shout/Mark of the Wild/Skyfury; Tretrarreis: Mark of the Wild/Skyfury", "bound": false}
+01:55:41 Tuflashor    Travel.navlink.approach      (4467,-4920,13) {"result": "walking"}
+01:55:41 Viadok       Travel.navlink.approach      (4467,-4920,13) {"result": "walking"}
+01:55:42 Kukokarn     Travel.navlink.approach      (4467,-4920,13) {"result": "walking"}
+01:55:42 Tuflashor    Travel.navlink.approach      (4476,-4915,13) {"result": "crossing"}
+01:55:42 Tuflashor    Travel.navlink.cross         (4476,-4915,13) {"result": "hop"}
+01:55:43 Viadok       Travel.navlink.approach      (4475,-4915,13) {"result": "crossing"}
+01:55:43 Viadok       Travel.navlink.cross         (4475,-4915,13) {"result": "hop"}
+01:55:43 Tretrarreis  Travel.navlink.approach      (4467,-4920,13) {"result": "walking"}
+01:55:43 Kukokarn     Travel.navlink.approach      (4476,-4916,13) {"result": "crossing"}
+01:55:43 Kukokarn     Travel.navlink.cross         (4476,-4916,13) {"result": "hop"}
+01:55:44 Saedragliax  Travel.navlink.approach      (4467,-4920,13) {"result": "walking"}
+01:55:44 Tretrarreis  Travel.navlink.approach      (4476,-4916,13) {"result": "crossing"}
+01:55:44 Tretrarreis  Travel.navlink.cross         (4476,-4916,13) {"result": "hop"}
+01:55:45 Saedragliax  Travel.navlink.approach      (4476,-4916,13) {"result": "crossing"}
+01:55:45 Saedragliax  Travel.navlink.cross         (4476,-4916,13) {"result": "hop"}
+01:55:45 Tuflashor    Travel.navlink.cross         (4350,-4951,105) {"result": "crossed"}
+01:55:46 Viadok       Travel.navlink.cross         (4350,-4951,105) {"result": "crossed"}
+01:55:46 Kukokarn     Travel.navlink.cross         (4350,-4951,105) {"result": "crossed"}
+01:55:47 Tretrarreis  Travel.navlink.cross         (4350,-4951,105) {"result": "crossed"}
+01:55:48 Saedragliax  Travel.navlink.cross         (4350,-4951,105) {"result": "crossed"}
+01:57:27 Tuflashor    Group.recovery.arrived       (4172,-5126,98) {"seconds": 113.436, "route_goal": 171, "route_points": 178}
+01:57:30 Saedragliax  Group.recovery.arrived       (4172,-5126,98) {"seconds": 113.234, "route_goal": 171, "route_points": 178}
+01:57:37 Viadok       Group.recovery.arrived       (4172,-5126,98) {"seconds": 123.857, "route_goal": 171, "route_points": 178}
+01:57:39 Tretrarreis  Group.recovery.arrived       (4172,-5126,98) {"seconds": 123.425, "route_goal": 171, "route_points": 178}
+01:57:43 Saedragliax  Group.recovery.resume_state  (4165,-5124,97) {"state": "go", "seconds": 137.794, "buffs_missing": 0, "lacking": "", "bound": false}
+01:57:43 Saedragliax  Group.recovery.resume        (4165,-5124,97) {"seconds": 137.794, "wipe": true, "run_backs": 4, "bound": false}
+01:57:43 Saedragliax  Group.wipe.recover           (4165,-5124,97) {"seconds": 135.288, "result": "regrouped"}
+01:58:17 Viadok       Group.pull.pull              (4155,-5007,90) {"picker": "engaged", "name": "Territorial Matriarch", "pull_n": 14, "result": "pulling"}
+01:58:24 Viadok       Group.pull.pull              (4154,-5011,90) {"picker": "engaged", "name": "Territorial Matriarch", "pull_n": 15, "result": "pulling"}
+01:58:36 Viadok       Group.pull.pull              (4168,-4980,92) {"picker": "engaged", "name": "Keen-Eyed Striker", "pull_n": 16, "result": "pulling"}
+01:58:51 Viadok       Group.pull.pull              (4178,-4989,91) {"picker": "walk_clear", "name": "Curious Yearling", "pull_n": 17, "result": "pulling"}
+
+recovery at 01:52:27: death(s), 1 death(s); first death to resume 30 s; first death to next pull 30 s
+recovery at 01:55:25: wipe, 5 death(s); first death to resume 138 s; first death to next pull 172 s
