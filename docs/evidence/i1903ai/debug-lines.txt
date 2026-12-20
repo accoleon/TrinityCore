@@ -1,0 +1,33 @@
+# debug line counts, Server.log of the boot running ccff17103bc1 (parties a +2 and b +24, telemetry run_id 3); a / b per party
+   817  Blade Flurry 13877:
+    17  Killing Spree 51690:
+    43  Deft Maneuvers 381878:
+    34  Supercharger 470347:
+    16  Coup de Grace 441776:
+    65  Unseen Blade 441146:
+    28  Gravedigger 1265861:
+   114  Unseen Predator's Craving
+   114  Unseen Predator: 
+    20  Frantic Frenzy:
+   179  Rip and Tear:
+    83  Tiger's Tenacity:
+    73  Harmonic Surge 1271011:
+    23  Aspect of Harmony 450711:
+   204  Training of Niuzao
+     8  Purified Spirit 450820
+    89  Gift of the Ox 124502
+    89  Empty Barrel 1265307
+    23  Chi Burst 123986
+     6  Elixir of Determination
+   261  Quick Sip
+   123  Sal'salabim
+     0  won't have effect
+# first lines
+DEBUGBlade Flurry 13877: Saedragliaxb copies 315341 (179466 dealt, 218540 before armor) x36% grand melee 0 versatility 28.4 label x2.40 -> 242388 to 1 targets
+DEBUGBlade Flurry 13877: Saedragliaxb copies 0 (6413 dealt, 7809 before armor) x36% grand melee 0 versatility 28.4 label x2.40 -> 8661 to 1 targets
+DEBUGKilling Spree 51690: Saedragliaxb at 7 combo points (+0 supercharged), 2904 ms, damage x1.00
+DEBUGKilling Spree 51690: Saedragliaxa at 6 combo points (+0 supercharged), 2489 ms, damage x1.00
+DEBUGPurified Spirit 450820: Viadokb expels 571457 vitality on 1 enemies
+DEBUGPurified Spirit 450820: Viadokb expels 66320 vitality on 2 enemies
+DEBUGAspect of Harmony 450711: Viadokb draws on 7819 vitality
+DEBUGAspect of Harmony 450711: Viadoka draws on 1317 vitality

@@ -1,0 +1,103 @@
+# party b (+24, affixes 9 10 147): the wipe on route pull 5 (Spirit of Hunger 11000504 pack), telemetry run_id 3
+## pulls 1-5: pulling / cleared / engaged / deaths / wipe (time PST | bot | type | x y z | payload)
+23:01:37.257|Viadokb|pull/route_skip|4349.8 -4951.1 104.9|{"group":"Party-0-000000000002","instance_id":2,"entry":241816,"name":"Keen-Eyed Striker","spawn_id":11000511,"yd":93.16620635986328,"x":4259.25,"y":-4967.3798828125}
+23:01:37.257|Viadokb|pull/route_skip|4349.8 -4951.1 104.9|{"group":"Party-0-000000000002","instance_id":2,"entry":245855,"name":"Spirit of Hunger","spawn_id":11000503,"yd":119.64497375488281,"x":4238.6201171875,"y":-4991.60009765625}
+23:01:37.257|Viadokb|pull/route_skip|4349.8 -4951.1 104.9|{"group":"Party-0-000000000002","instance_id":2,"entry":245752,"name":"Keen-Eyed Striker","spawn_id":11000596,"yd":63.037384033203125,"x":4288.740234375,"y":-4958.490234375}
+23:01:37.257|Viadokb|pull/route_skip|4349.8 -4951.1 104.9|{"group":"Party-0-000000000002","instance_id":2,"entry":241816,"name":"Keen-Eyed Striker","spawn_id":11000523,"yd":92.16362762451172,"x":4259.740234375,"y":-4963.93994140625}
+23:01:37.257|Viadokb|pull/route_pull|4349.8 -4951.1 104.9|{"group":"Party-0-000000000002","instance_id":2,"route_pull":1,"previous":0,"boss":241812,"entry":241813,"name":"Thornclaw Gatherer","spawn_id":11000510,"yd":95.15381622314453,"pack":2}
+23:01:37.257|Viadokb|pull/route_skip|4349.8 -4951.1 104.9|{"group":"Party-0-000000000002","instance_id":2,"entry":241816,"name":"Keen-Eyed Striker","spawn_id":11000540,"yd":159.4851531982422,"x":4211.77001953125,"y":-5028.68017578125}
+23:01:37.257|Viadokb|pull/pull|4349.8 -4951.1 104.9|{"group":"Party-0-000000000002","instance_id":2,"result":"pulling","picker":"route","entry":241813,"name":"Thornclaw Gatherer","pack":2,"linked":2,"linked_puller_pool":1,"pull_n":1,"target_x":4272.0400390625,"target_y":-5002.7900390625,"target_yd":92.55381774902344,"tank_hp_pct":100,"gather_worst_yd":0,"gather_worst":"","gather_
+23:01:46.710|Viadokb|pull/engaged|4292.9 -4988.9 94.1|{"group":"Party-0-000000000002","instance_id":2,"entry":241813,"name":"Thornclaw Gatherer","spawn_id":11000510,"guid":"Creature-0-1-2825-0-241813-000000003F","victim":"Viadokb","in_pack":true,"x":4272.0400390625,"y":-5002.7900390625}
+23:01:47.591|Viadokb|pull/engaged|4287.8 -4992.3 92.1|{"group":"Party-0-000000000002","instance_id":2,"entry":241813,"name":"Thornclaw Gatherer","spawn_id":11000513,"guid":"Creature-0-1-2825-0-241813-00000000A0","victim":"Viadokb","in_pack":true,"x":4262.8701171875,"y":-5003.2998046875}
+23:02:37.177|Saedragliaxb|pull/pull|4299.6 -4987.6 95.7|{"group":"Party-0-000000000002","instance_id":2,"result":"cleared","pull_n":1,"kills":2,"deaths":0}
+23:02:41.177|Viadokb|pull/route_pull|4304.2 -4989.9 96.3|{"group":"Party-0-000000000002","instance_id":2,"route_pull":2,"previous":1,"boss":241812,"entry":241813,"name":"Thornclaw Gatherer","spawn_id":11000485,"yd":46.5769157409668,"pack":2}
+23:02:41.177|Viadokb|pull/pull|4304.2 -4989.9 96.3|{"group":"Party-0-000000000002","instance_id":2,"result":"pulling","picker":"route","entry":241813,"name":"Thornclaw Gatherer","pack":2,"linked":2,"linked_puller_pool":2,"pull_n":2,"target_x":4340.7880859375,"target_y":-5017.99560546875,"target_yd":43.92691421508789,"tank_hp_pct":100,"gather_worst_yd":2.848308563232422,"gather_w
+23:02:41.217|Viadokb|pull/engaged|4304.4 -4990.0 96.3|{"group":"Party-0-000000000002","instance_id":2,"entry":241813,"name":"Thornclaw Gatherer","spawn_id":11000485,"guid":"Creature-0-1-2825-0-241813-0000000032","victim":"Viadokb","in_pack":true,"x":4340.81005859375,"y":-5017.93017578125}
+23:02:42.725|Viadokb|pull/engaged|4304.4 -4990.0 96.3|{"group":"Party-0-000000000002","instance_id":2,"entry":241813,"name":"Thornclaw Gatherer","spawn_id":11000473,"guid":"Creature-0-1-2825-0-241813-0000000028","victim":"Viadokb","in_pack":true,"x":4347.08984375,"y":-5012.509765625}
+23:03:37.661|Saedragliaxb|pull/pull|4309.3 -4982.2 97.5|{"group":"Party-0-000000000002","instance_id":2,"result":"cleared","pull_n":2,"kills":4,"deaths":0}
+23:03:41.663|Viadokb|pull/route_pull|4309.6 -4980.3 97.7|{"group":"Party-0-000000000002","instance_id":2,"route_pull":3,"previous":2,"boss":241812,"entry":241813,"name":"Thornclaw Gatherer","spawn_id":11000520,"yd":84.81184387207031,"pack":2}
+23:03:41.664|Viadokb|pull/pull|4309.6 -4980.3 97.7|{"group":"Party-0-000000000002","instance_id":2,"result":"pulling","picker":"route","entry":241813,"name":"Thornclaw Gatherer","pack":2,"linked":2,"linked_puller_pool":2,"pull_n":3,"target_x":4317.14990234375,"target_y":-5064.740234375,"target_yd":82.1618423461914,"tank_hp_pct":95.94352722167969,"gather_worst_yd":2.4499392509460
+23:03:44.897|Viadokb|pull/engaged|4310.6 -5003.4 97.5|{"group":"Party-0-000000000002","instance_id":2,"entry":241813,"name":"Thornclaw Gatherer","spawn_id":11000520,"guid":"Creature-0-1-2825-0-241813-0000000041","victim":"Viadokb","in_pack":true,"x":4317.14990234375,"y":-5064.740234375}
+23:03:46.413|Viadokb|pull/engaged|4310.2 -4993.7 97.1|{"group":"Party-0-000000000002","instance_id":2,"entry":241816,"name":"Keen-Eyed Striker","spawn_id":11000500,"guid":"Creature-0-1-2825-0-241816-000000003C","victim":"Viadokb","in_pack":true,"x":4314.990234375,"y":-5068.39990234375}
+23:04:45.834|Saedragliaxb|pull/pull|4315.5 -5001.2 97.7|{"group":"Party-0-000000000002","instance_id":2,"result":"cleared","pull_n":3,"kills":6,"deaths":0}
+23:04:57.706|Viadokb|pull/route_skip|4320.7 -4996.5 98.2|{"group":"Party-0-000000000002","instance_id":2,"entry":245855,"name":"Spirit of Hunger","spawn_id":11000518,"yd":101.28973388671875,"x":4253.8798828125,"y":-5072.58984375}
+23:04:57.706|Viadokb|pull/route_pull|4320.7 -4996.5 98.2|{"group":"Party-0-000000000002","instance_id":2,"route_pull":4,"previous":3,"boss":241812,"entry":241809,"name":"Curious Yearling","spawn_id":11000522,"yd":81.1965560913086,"pack":3}
+23:04:57.706|Viadokb|pull/pull|4320.7 -4996.5 98.2|{"group":"Party-0-000000000002","instance_id":2,"result":"pulling","picker":"route","entry":241809,"name":"Curious Yearling","pack":3,"linked":3,"linked_puller_pool":3,"pull_n":4,"target_x":4261.97998046875,"target_y":-5052.5498046875,"target_yd":77.6965560913086,"tank_hp_pct":100,"gather_worst_yd":3.314967632293701,"gather_wors
+23:05:05.245|Viadokb|pull/engaged|4282.9 -5034.4 97.9|{"group":"Party-0-000000000002","instance_id":2,"entry":241809,"name":"Curious Yearling","spawn_id":11000522,"guid":"Creature-0-1-2825-0-241809-00000000A6","victim":"Viadokb","in_pack":true,"x":4261.97998046875,"y":-5052.5498046875}
+23:05:05.976|Viadokb|pull/engaged|4287.4 -5029.0 102.0|{"group":"Party-0-000000000002","instance_id":2,"entry":241809,"name":"Curious Yearling","spawn_id":11000506,"guid":"Creature-0-1-2825-0-241809-000000009B","victim":"Tretrarreisb","in_pack":true,"x":4257.2001953125,"y":-5047.56005859375}
+23:05:05.976|Viadokb|pull/engaged|4287.4 -5029.0 102.0|{"group":"Party-0-000000000002","instance_id":2,"entry":241808,"name":"Territorial Matriarch","spawn_id":11000527,"guid":"Creature-0-1-2825-0-241808-00000000AA","victim":"Tretrarreisb","in_pack":true,"x":4259.0498046875,"y":-5051.419921875}
+23:05:46.897|Saedragliaxb|pull/pull|4297.1 -5017.7 99.8|{"group":"Party-0-000000000002","instance_id":2,"result":"cleared","pull_n":4,"kills":9,"deaths":0}
+23:05:50.898|Viadokb|pull/route_skip|4306.9 -5011.5 98.2|{"group":"Party-0-000000000002","instance_id":2,"entry":241808,"name":"Territorial Matriarch","spawn_id":11000526,"yd":102.5042953491211,"x":4209.47021484375,"y":-4981.60009765625}
+23:05:50.898|Viadokb|pull/route_pull|4306.9 -5011.5 98.2|{"group":"Party-0-000000000002","instance_id":2,"route_pull":5,"previous":4,"boss":241812,"entry":241814,"name":"Earthwhisper Tender","spawn_id":11000539,"yd":29.24687385559082,"pack":3}
+23:05:54.680|Viadokb|pull/route_pull|4306.9 -5011.5 98.2|{"group":"Party-0-000000000002","instance_id":2,"route_pull":5,"previous":5,"boss":241812,"entry":245855,"name":"Spirit of Hunger","spawn_id":11000504,"yd":46.75746154785156,"pack":4}
+23:05:54.934|Viadokb|pull/pull|4306.9 -5011.5 98.2|{"group":"Party-0-000000000002","instance_id":2,"result":"pulling","picker":"route","entry":245855,"name":"Spirit of Hunger","pack":4,"linked":4,"linked_puller_pool":4,"pull_n":5,"target_x":4307.38720703125,"target_y":-5057.6513671875,"target_yd":42.653419494628906,"tank_hp_pct":100,"gather_worst_yd":3.8324780464172363,"gather_w
+23:05:55.246|Viadokb|pull/engaged|4306.3 -5013.5 98.9|{"group":"Party-0-000000000002","instance_id":2,"entry":241814,"name":"Earthwhisper Tender","spawn_id":11000539,"guid":"Creature-0-1-2825-0-241814-0000000047","victim":"Viadokb","in_pack":true,"x":4298.259765625,"y":-5039.3798828125}
+23:05:56.075|Viadokb|pull/engaged|4306.3 -5013.5 98.9|{"group":"Party-0-000000000002","instance_id":2,"entry":241814,"name":"Earthwhisper Tender","spawn_id":11000528,"guid":"Creature-0-1-2825-0-241814-0000000044","victim":"Tretrarreisb","in_pack":true,"x":4299.31005859375,"y":-5045.43994140625}
+23:05:56.156|Viadokb|pull/engaged|4306.3 -5013.5 98.9|{"group":"Party-0-000000000002","instance_id":2,"entry":241813,"name":"Thornclaw Gatherer","spawn_id":11000508,"guid":"Creature-0-1-2825-0-241813-000000003E","victim":"Viadokb","in_pack":true,"x":4294.90625,"y":-5044.0068359375}
+23:06:02.342|Viadokb|pull/engaged|4302.1 -5029.9 100.5|{"group":"Party-0-000000000002","instance_id":2,"entry":245855,"name":"Spirit of Hunger","spawn_id":11000504,"guid":"Creature-0-1-2825-0-245855-000000003D","victim":"Viadokb","in_pack":true,"x":4311.35400390625,"y":-5039.572265625}
+23:06:07.327|Viadokb|pull/engaged|4302.1 -5029.9 100.5|{"group":"Party-0-000000000002","instance_id":2,"entry":245567,"name":"Starvation Effigy","spawn_id":0,"guid":"Creature-0-1-2825-0-245567-0000000155","victim":"Tretrarreisb","in_pack":false,"x":4304.318359375,"y":-5033.24951171875}
+23:06:07.327|Viadokb|pull/add|4302.1 -5029.9 100.5|{"group":"Party-0-000000000002","instance_id":2,"pull_n":5,"entry":245567,"name":"Starvation Effigy","spawn_id":0,"link":"assist","tank_yd":3.985823631286621,"nearest_member_yd":1.4352000951766968,"pack_yd":0.7235466241836548,"x":4304.318359375,"y":-5033.24951171875,"victim":"Tretrarreisb"}
+23:06:32.967|Viadokb|pull/engaged|4304.4 -5034.1 100.0|{"group":"Party-0-000000000002","instance_id":2,"entry":245567,"name":"Starvation Effigy","spawn_id":0,"guid":"Creature-0-1-2825-0-245567-0000000159","victim":"Tretrarreisb","in_pack":false,"x":4303.99462890625,"y":-5032.60986328125}
+23:06:32.967|Viadokb|pull/add|4304.4 -5034.1 100.0|{"group":"Party-0-000000000002","instance_id":2,"pull_n":5,"entry":245567,"name":"Starvation Effigy","spawn_id":0,"link":"assist","tank_yd":1.5708433389663696,"nearest_member_yd":1.5708433389663696,"pack_yd":0.8676796555519104,"x":4303.99462890625,"y":-5032.60986328125,"victim":"Tretrarreisb"}
+23:06:38.957|Tretrarreisb|death/died|4308.0 -5030.5 99.3|{"cause":"creature","env_type":0,"killer_entry":245855,"killer_guid":"Creature-0-1-2825-0-245855-000000003D","killer_name":"Spirit of Hunger","killer_level":90,"killer_raw_level":91,"killer_max_hp":40767760,"bot_max_hp":999360,"map":2825,"x":4307.98876953125,"y":-5030.5439453125,"z":99.32239532470703,"instance":true,"attackers":
+23:06:38.966|Saedragliaxb|death/died|4308.4 -5030.3 99.3|{"cause":"creature","env_type":0,"killer_entry":245855,"killer_guid":"Creature-0-1-2825-0-245855-000000003D","killer_name":"Spirit of Hunger","killer_level":90,"killer_raw_level":91,"killer_max_hp":40767760,"bot_max_hp":955840,"map":2825,"x":4308.38525390625,"y":-5030.30029296875,"z":99.25794219970703,"instance":true,"attackers"
+23:06:59.281|Viadokb|pull/engaged|4303.8 -5036.3 100.0|{"group":"Party-0-000000000002","instance_id":2,"entry":245567,"name":"Starvation Effigy","spawn_id":0,"guid":"Creature-0-1-2825-0-245567-000000015E","victim":"Kukokarnb","in_pack":false,"x":4305.2919921875,"y":-5033.25341796875}
+23:06:59.281|Viadokb|pull/add|4303.8 -5036.3 100.0|{"group":"Party-0-000000000002","instance_id":2,"pull_n":5,"entry":245567,"name":"Starvation Effigy","spawn_id":0,"link":"assist","tank_yd":3.4017117023468018,"nearest_member_yd":3.4017117023468018,"pack_yd":0.691047728061676,"x":4305.2919921875,"y":-5033.25341796875,"victim":"Kukokarnb"}
+23:07:24.879|Viadokb|pull/engaged|4303.8 -5036.3 100.0|{"group":"Party-0-000000000002","instance_id":2,"entry":245567,"name":"Starvation Effigy","spawn_id":0,"guid":"Creature-0-1-2825-0-245567-0000000161","victim":"Kukokarnb","in_pack":false,"x":4304.22900390625,"y":-5033.75244140625}
+23:07:24.879|Viadokb|pull/add|4303.8 -5036.3 100.0|{"group":"Party-0-000000000002","instance_id":2,"pull_n":5,"entry":245567,"name":"Starvation Effigy","spawn_id":0,"link":"assist","tank_yd":2.586303234100342,"nearest_member_yd":2.586303234100342,"pack_yd":0.950617253780365,"x":4304.22900390625,"y":-5033.75244140625,"victim":"Kukokarnb"}
+23:07:29.520|Kukokarnb|death/died|4309.4 -5005.7 97.8|{"cause":"creature","env_type":0,"killer_entry":245855,"killer_guid":"Creature-0-1-2825-0-245855-000000003D","killer_name":"Spirit of Hunger","killer_level":90,"killer_raw_level":91,"killer_max_hp":40767760,"bot_max_hp":572627,"map":2825,"x":4309.35986328125,"y":-5005.65185546875,"z":97.84331512451172,"instance":true,"attackers"
+23:07:29.520|Kukokarnb|wipe/wipe|4309.4 -5005.7 97.8|{"group":"Party-0-000000000002","instance_id":2,"result":"detected","dead":3,"members":5,"window_deaths":1,"window_s":30,"encounter":false,"wipe_n":1}
+23:07:29.522|Viadokb|wipe/wipe|4303.8 -5036.3 100.0|{"group":"Party-0-000000000002","instance_id":2,"result":"regroup","dead":3,"members":5,"distance":158.00514221191406,"radius":10,"wipe_n":1}
+23:07:43.555|Viadokb|death/died|4304.3 -5035.4 99.9|{"cause":"creature","env_type":0,"killer_entry":245855,"killer_guid":"Creature-0-1-2825-0-245855-000000003D","killer_name":"Spirit of Hunger","killer_level":90,"killer_raw_level":91,"killer_max_hp":40767760,"bot_max_hp":333310,"map":2825,"x":4304.326171875,"y":-5035.3935546875,"z":99.9320297241211,"instance":true,"attackers":2,"
+23:07:48.671|Tuflashorb|death/died|4321.7 -4991.2 98.3|{"cause":"creature","env_type":0,"killer_entry":245855,"killer_guid":"Creature-0-1-2825-0-245855-000000003D","killer_name":"Spirit of Hunger","killer_level":90,"killer_raw_level":91,"killer_max_hp":40767760,"bot_max_hp":435298,"map":2825,"x":4321.66455078125,"y":-4991.2294921875,"z":98.29351043701172,"instance":true,"attackers":
+
+## route pull 5 (1797750354934 + 115 s): damage taken by source | spell | victim | n | mean original | damage | absorbed
+Viadokb|124255|Viadokb|205|72867|13437734|1500072
+Spirit of Hunger|1238725|Tuflashorb|20|261316|5196788|29549
+Spirit of Hunger|0|Viadokb|36|539864|4374341|15060779
+Spirit of Hunger|1238725|Kukokarnb|18|233613|3844138|360904
+Spirit of Hunger|1238725|Viadokb|20|259416|2753461|2434870
+Earthwhisper Tender|0|Viadokb|44|347330|2729537|12142989
+Spirit of Hunger|1238725|Tretrarreisb|9|289376|2317086|287299
+Spirit of Hunger|1238725|Saedragliaxb|9|274610|2244058|227440
+Thornclaw Gatherer|0|Viadokb|41|227420|1743288|7319079
+Spirit of Hunger|0|Tuflashorb|1|1678429|1678429|0
+Thornclaw Gatherer|1297699|Tuflashorb|4|180434|605832|24905
+Earthwhisper Tender|1241214|Tuflashorb|1|546017|474712|0
+Earthwhisper Tender|1241214|Viadokb|1|796097|299370|451759
+Earthwhisper Tender|0|Tretrarreisb|1|0|0|0
+Thornclaw Gatherer|1297699|Tretrarreisb|1|0|0|0
+Thornclaw Gatherer|1297701|Tretrarreisb|1|0|0|0
+Thornclaw Gatherer|1297701|Tuflashorb|2|0|0|0
+
+## maximum health per 10 s of route pull 5 (s from pulling | bot | max | min): Insatiable Hunger 1238801 (Starvation Effigy 245567, SmartAI every 6-6.5 s; SpellEffect aura 133 MOD_INCREASE_HEALTH_PERCENT -15, radius index 48) stacks
+10|Kukokarnb|1042680|886278
+40|Kukokarnb|1042680|885275
+60|Kukokarnb|1145650|1041500
+70|Kukokarnb|973802|973802
+90|Kukokarnb|1040560|572627
+10|Saedragliaxb|954440|892401
+40|Saedragliaxb|953920|812464
+0|Tretrarreisb|999020|999020
+10|Tretrarreisb|1000480|850408
+40|Tretrarreisb|998460|849456
+0|Tuflashorb|1088636|1088636
+10|Tuflashorb|1088636|1017874
+20|Tuflashorb|1019078|926435
+30|Tuflashorb|1019078|1019078
+40|Tuflashorb|1088636|925340
+60|Tuflashorb|1198916|1089924
+70|Tuflashorb|1019078|839241
+90|Tuflashorb|823294|593963
+110|Tuflashorb|435298|435298
+0|Viadokb|1464870|1331200
+10|Viadokb|1464320|1244672
+20|Viadokb|1244672|1244672
+30|Viadokb|1246579|1244672
+40|Viadokb|1464870|1246579
+50|Viadokb|1466564|1464870
+60|Viadokb|1464870|1464870
+70|Viadokb|1245139|1025024
+80|Viadokb|1025024|805376
+90|Viadokb|806610|586625
+100|Viadokb|586625|333310
