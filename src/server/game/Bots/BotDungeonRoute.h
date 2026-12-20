@@ -1,0 +1,87 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+// A dungeon's pull route (`bot_dungeon_route_pull`, the guide's `route` lines): the creature spawns a run of one
+// difficulty pulls, grouped into ordered route pulls, each bound to the guide kill it precedes. The run pulls the
+// route's packs in order and walks past every other spawn. Free functions of plain numbers: BotDungeonMgrRoute.cpp
+// calls them; tests/game/BotDungeonRoute.cpp checks them offline.
+
+#ifndef TRINITYCORE_BOT_DUNGEON_ROUTE_H
+#define TRINITYCORE_BOT_DUNGEON_ROUTE_H
+
+#include "Define.h"
+#include <functional>
+#include <map>
+#include <memory>
+#include <unordered_set>
+#include <vector>
+
+namespace BotDungeonRoute
+{
+    /// The Mythic Keystone difficulty (DifficultyID 8): a route of it applies to a map whose challenge mode runs.
+    constexpr uint32 KEYSTONE_DIFFICULTY = 8;
+
+    /// One row of `bot_dungeon_route_pull`.
+    struct Row
+    {
+        uint32 MapId = 0;
+        uint32 Difficulty = 0;
+        uint32 Pull = 0;
+        uint32 Ordinal = 0;
+        uint64 SpawnId = 0;
+        uint32 BossEntry = 0;
+    };
+
+    /// One route pull: its number, the guide kill it precedes (0 = none) and its spawns in their ordinal order.
+    struct Pull
+    {
+        uint32 Number = 0;
+        uint32 BossEntry = 0;
+        std::vector<uint64> Spawns;
+    };
+
+    /// A map's route of one difficulty: its pulls in number order and every spawn on it.
+    struct Route
+    {
+        std::vector<Pull> Pulls;
+        std::unordered_set<uint64> Spawns;
+
+        bool Holds(uint64 spawnId) const { return Spawns.count(spawnId) != 0; }
+    };
+
+    /// (map, difficulty) -> route.
+    using Routes = std::map<std::pair<uint32, uint32>, std::shared_ptr<Route const>>;
+
+    /// The routes of \a rows: pulls by number, spawns by ordinal; a spawn listed twice in one route keeps its first pull,
+    /// a row with no pull number or no spawn is dropped. \a dropped counts the dropped rows.
+    TC_GAME_API Routes Build(std::vector<Row> rows, uint32* dropped = nullptr);
+
+    /// The difficulty whose route a run follows: Mythic Keystone while the map's challenge mode exists, else the map's own.
+    TC_GAME_API uint32 RunDifficulty(bool challengeMode, uint32 mapDifficulty);
+
+    /// Whether a run on \a route walks past the creature of \a spawnId: a spawned creature (spawn id set) that is not on
+    /// the route, not an encounter boss and not already fighting the party. No route walks past nothing.
+    TC_GAME_API bool WalksPast(Route const* route, uint64 spawnId, bool encounterBoss, bool fightingParty);
+
+    /// The indexes into \a route.Pulls the run may pull now, in route order: a pull whose guide kill the run has reached
+    /// (\a reached(boss entry); a pull with boss 0 always) and that still has a spawn \a alive answers for. At most
+    /// \a max of them (0 = every one).
+    TC_GAME_API std::vector<std::size_t> Pending(Route const& route, std::function<bool(uint32)> const& reached,
+        std::function<bool(uint64)> const& alive, std::size_t max = 0);
+}
+
+#endif

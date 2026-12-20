@@ -69,7 +69,8 @@ bool BotDungeonMgr::ChainBegin(Player* bot, Run& run, std::vector<ObjectGuid>& p
         for (auto it = range.first; it != range.second; ++it)
         {
             Creature* const creature = it->second;
-            if (!creature || !creature->IsAlive() || !IsFightableHostile(bot, creature) || BotAI::HoldsUnreachable(bot, creature->GetGUID()))
+            if (!creature || !creature->IsAlive() || !IsFightableHostile(bot, creature) || BotAI::HoldsUnreachable(bot, creature->GetGUID())
+                || RouteWalksPast(bot, run, creature))
                 continue;
             ++living;
             run.Chain.ChainOrder.push_back(creature->GetGUID());

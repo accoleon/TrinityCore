@@ -409,7 +409,8 @@ void BotDungeonMgr::LogPullRefusal(Player* bot, Creature const* creature, std::s
 }
 
 Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& density,
-    std::vector<ObjectGuid>& outPack, float range, bool onTheWay, uint32* densityRefused, bool engagedOnly)
+    std::vector<ObjectGuid>& outPack, float range, bool onTheWay, uint32* densityRefused, bool engagedOnly,
+    std::vector<uint64> const* onlySpawns)
 {
     BotPerf::Scope const perfScope(BotPerf::Id::DungeonPickNextPack);
     if (range <= 0.0f)
@@ -549,6 +550,9 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
         pool.erase(std::remove_if(pool.begin(), pool.end(),
             [bot](Unit const* unit) { return BotAI::HoldsUnreachable(bot, unit->GetGUID()); }), pool.end());
         skipFiltered(pool, head);
+        // A run with a pull route leaves the spawns off it out of the pack: they are walked past.
+        pool.erase(std::remove_if(pool.begin(), pool.end(),
+            [&](Unit* unit) { return unit != head && RouteWalksPast(bot, run, unit->ToCreature()); }), pool.end());
         return pool;
     };
     auto const packOf = [&](Creature* head)
@@ -710,7 +714,8 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
             Creature* const other = unit->ToCreature();
             if (!other || other == head || visited.count(other->GetGUID())
                 || std::find(pack.begin(), pack.end(), other->GetGUID()) != pack.end()
-                || density.EngagedGuids.count(other->GetGUID()) || !other->HasReactState(REACT_AGGRESSIVE))
+                || density.EngagedGuids.count(other->GetGUID()) || !other->HasReactState(REACT_AGGRESSIVE)
+                || RouteWalksPast(bot, run, other))
                 continue;
 
             float const aggro = other->GetAttackDistance(bot) + BOT_DUNGEON_PATH_AGGRO_MARGIN;
@@ -780,6 +785,17 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
         // a head again.
         if (onTheWay && run.Pick.PullSkip.count(creature->GetGUID()))
             continue;
+
+        // The route pick asks for the heads of one route pull only.
+        if (onlySpawns && std::find(onlySpawns->begin(), onlySpawns->end(), creature->GetSpawnId()) == onlySpawns->end())
+            continue;
+
+        // A run with a pull route walks past the spawns off it (the fight already on is not filtered).
+        if (!engagedOnly && RouteWalksPast(bot, run, creature))
+        {
+            ++run.Pick.PullRefused["route_skip"];
+            continue;
+        }
 
         BotPerf::Scope refusalScope(BotPerf::Id::DungeonPickRefusals);
         // A later guide step's kill target (Baron Silverlaine, step 7 of Shadowfang Keep, 28-31 yd from
@@ -1770,6 +1786,8 @@ Creature* BotDungeonMgr::PickBossRoomTrash(Player* bot, Run& run, Creature* boss
         if (std::find(bossPack.begin(), bossPack.end(), creature->GetGUID()) != bossPack.end())
             return true;
         if (BotAI::HoldsUnreachable(bot, creature->GetGUID()) || run.Pick.PullSkip.count(creature->GetGUID()))
+            return true;
+        if (RouteWalksPast(bot, run, creature))
             return true;
         if (!seenBy[creature->GetGUID()]->IsWithinLOSInMap(creature))
             return true;

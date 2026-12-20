@@ -283,6 +283,7 @@ void BotDungeonMgr::LoadPullChains(bool reload)
     }
     BotEvent("Debug", "startup", "pull_chains").By(reload ? "gm" : "framework").Str("phase", reload ? "reload" : "startup")
         .UInt("rows", rows).Emit();
+    LoadRoutes(reload);
 }
 
 std::vector<BotDungeonMgr::DungeonGate> BotDungeonMgr::CopyDungeonGates(uint32 mapId) const

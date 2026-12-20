@@ -18,6 +18,7 @@
 #ifndef TRINITYCORE_BOT_DUNGEON_MGR_H
 #define TRINITYCORE_BOT_DUNGEON_MGR_H
 
+#include "BotDungeonRoute.h"
 #include "BotRunTick.h"
 #include "BotTravelMgr.h"
 #include "Define.h"
@@ -455,6 +456,8 @@ public:
     void LoadDungeonGates(bool reload = false);
     /// (Re)load `characters.bot_dungeon_pull_chain` with the gates: the spawns each chained pull of a map gathers.
     void LoadPullChains(bool reload = false);
+    /// (Re)load `characters.bot_dungeon_route_pull`: the pull routes by map and difficulty (with the pull chains).
+    void LoadRoutes(bool reload = false);
     /// The gates of \a mapId (for `.bots navlinks list`).
     std::vector<DungeonGate> CopyDungeonGates(uint32 mapId) const;
     std::vector<uint32> GetGateMaps() const;
@@ -820,6 +823,20 @@ private:
             std::vector<ObjectGuid> ChainOrder;   // bot-state: owner Run
         };
         ChainState Chain;
+
+        /// The pull route the run follows (BotDungeonMgrRoute.cpp, `bot_dungeon_route_pull`).
+        struct PullRouteState
+        {
+            /// The run difficulty the route was last resolved for (`BotDungeonRoute::RunDifficulty`; 0 = never) and its
+            /// route (null = the map has none for it: every pack is pulled as before).
+            uint32 Difficulty = 0;
+            std::shared_ptr<BotDungeonRoute::Route const> Route;
+            /// The route pull the last `route` pick opened on (0 = none yet).
+            uint32 LastPull = 0;
+            /// The creatures a pick walked past because they are off the route, each named once.
+            std::set<ObjectGuid> WalkedPast;   // bot-state: owner Run
+        };
+        PullRouteState PullRoute;
 
         /// The tank's hold spot and the sight pull (BotDungeonMgrTankSpot.cpp).
         struct SpotState
@@ -1669,7 +1686,19 @@ private:
     /// \a engagedOnly only the creatures already fighting the party are candidates.
     Creature* PickNextPack(Player* bot, Run& run, PullDensity const& density,
         std::vector<ObjectGuid>& outPack, float range, bool onTheWay = false, uint32* densityRefused = nullptr,
-        bool engagedOnly = false);
+        bool engagedOnly = false, std::vector<uint64> const* onlySpawns = nullptr);
+
+    /// The pull route \a run follows now: the map's route of the run's difficulty (Mythic Keystone while the
+    /// challenge mode exists), re-resolved when that difficulty changes; null when the map has none.
+    BotDungeonRoute::Route const* RunRoute(Player* bot, Run& run);
+    /// Whether the run walks past \a creature: it has a route and the creature is a spawn off it, no encounter boss and
+    /// not fighting the party. Named once per creature (`Group.pull.route_skip`).
+    bool RouteWalksPast(Player* bot, Run& run, Creature* creature);
+    /// The next pack of the run's route: the first pending route pull (its guide kill reached, a spawn alive) with a
+    /// living creature within `BOT_DUNGEON_ROUTE_RANGE_YD` that `PickNextPack` accepts as a head, its pack limited to
+    /// the route. \a densityRefused counts the density gate's refusals (the caller holds instead of walking on).
+    Creature* PickRoutePull(Player* bot, Run& run, PullDensity const& density, std::vector<ObjectGuid>& outPack,
+        uint32& densityRefused);
 
     /// Before the pull commits on \a target, a patrol (its waypoint path) or a wanderer (its wander area) that
     /// reaches the planned fight (the tank's spot with `BOT_DUNGEON_PARTY_SPREAD_YD`, or the head) and is un-engaged and
@@ -2263,6 +2292,8 @@ private:
     /// under `_navMutex`.
     std::map<uint32, std::map<uint64, uint32>> _pullChainOf;
     std::map<uint32, std::map<uint32, std::vector<uint64>>> _pullChains;
+    /// The pull routes by (map, difficulty); swapped whole on reload, under `_navMutex`.
+    BotDungeonRoute::Routes _routes;
     /// The nav-link hops in flight, by bot guid, and each bot's per-(bot, link)
     /// cooldown (link id -> the ms it may next be used). Both erased in `StopBot`.
     std::map<ObjectGuid, NavHop> _navHops;   // bot-state: teardown BotDungeonMgr::ClearNavState

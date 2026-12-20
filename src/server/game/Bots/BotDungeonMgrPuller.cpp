@@ -850,6 +850,30 @@ std::optional<bool> BotDungeonMgr::PullerGuideWalk(Player* bot, Run& run, uint32
         GateTarget gate;
         bool const gateActive = GateEval(bot, run, *step, now, gate);
         BotGuideStep const& walkStep = SpawnAnchoredStep(bot, run, *step);
+
+        // A run with a pull route pulls the route's next pack, in route order, before the walk goes on: the walk
+        // reaches the route's packs, and the walk clear below takes only route creatures. A density refusal holds the
+        // walk as the walk clear's does.
+        if (!IsCrossing(bot))
+        {
+            uint32 refusedRoute = 0;
+            target = PickRoutePull(bot, run, density, pack, refusedRoute);
+            if (target)
+            {
+                HoldAnchor(bot, movementOverridden);
+                picker = "route";
+                break;
+            }
+            if (IsCrossing(bot))
+                return false;
+            if (refusedRoute && !run.Pull.EngagedHoldGaveUp)
+            {
+                run.Walk.GuideProgressMs = now;
+                HoldAnchor(bot, movementOverridden);
+                EmitPullHeld(bot, run, now, density, "density", "route", 0.0f);
+                return false;
+            }
+        }
         if (walkClearRange > 0.0f && !IsCrossing(bot) && (gateActive ? !gate.Arrived : GuideStepAhead(bot, run, walkStep)))
         {
             uint32 refusedOnTheWay = 0;
@@ -1040,7 +1064,7 @@ bool BotDungeonMgr::PullerCommit(Player* bot, Run& run, uint32 now, bool movemen
     run.Pull.PackIdleMs = 0;
     run.Pull.PackLastTickMs = now;
     run.Pull.PackEngaged = false;
-    run.Pull.PackWalkClear = std::string_view(picker) == "walk_clear";
+    run.Pull.PackWalkClear = std::string_view(picker) == "walk_clear" || std::string_view(picker) == "route";
     if (std::string_view(picker) == "guide")
         run.Pull.PackLinked = run.Pull.PackLinkedPuller = uint32(run.Pack.size());
 
