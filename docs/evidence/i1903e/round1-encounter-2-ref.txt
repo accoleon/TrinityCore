@@ -1,0 +1,705 @@
+encounter 2: Nalorakk (3209), Mythic, map 2825, kill, 1:39 (99.8 s), group 5, started 2026-12-19 17:50:29 PST
+
+Damage done
+player        spec                role     ilvl  bot   amount    dps  share%  active%  cast/min  deaths
+Tretrarreisa  Warrior-Arms        dps     311.0  bot  7351908  73691    37.9     87.8      48.7       0
+Tuflashora    Druid-Feral         dps     311.0  bot  5706650  57200    29.4     64.2      42.7       0
+Saedragliaxa  Rogue-Outlaw        dps     309.0  bot  2600521  26066    13.4     67.2      43.3       0
+Kukokarna     Shaman-Restoration  healer  311.0  bot  1954141  19587    10.1     73.7      36.1       0
+Viadoka       Monk-Brewmaster     tank    311.0  bot  1803464  18077     9.3     50.2      43.3       0
+
+Healing done
+player        spec                role     ilvl   amount    hps  share%  overheal%
+Kukokarna     Shaman-Restoration  healer  311.0  8620572  86407    75.4       23.3
+Tuflashora    Druid-Feral         dps     311.0  1698138  17021    14.9       45.6
+Tretrarreisa  Warrior-Arms        dps     311.0   586956   5883     5.1        6.8
+Viadoka       Monk-Brewmaster     tank    311.0   432305   4333     3.8        0.0
+Saedragliaxa  Rogue-Outlaw        dps     309.0    96946    972     0.8        0.0
+
+Damage taken by player
+player        role     amount  absorbed   dtps  deaths
+Tuflashora    dps     3678417         0  36870       0
+Tretrarreisa  dps     3028949         0  30360       0
+Viadoka       tank    2871232   1646609  28779       0
+Kukokarna     healer  2508965    150415  25148       0
+Saedragliaxa  dps     2028497         0  20332       0
+
+Damage taken by ability (top 10)
+  spell  ability                 attacker           amount  share%  absorbed  hits  max_hit  victims
+1255577  Spectral Slash          Echo of Nalorakk  4994456    35.4    230890    58   145263        5
+1297797  Forceful Slam           Nalorakk          3241808    23.0    735023     7   571849        5
+1297793  Overwhelming Onslaught  Nalorakk          2370819    16.8    339847    45   232313        5
+1242887  Echoing Maul            Nalorakk          1909613    13.5         0    12   179571        4
+ 124255  Stagger                 player             648961     4.6    179480   128    11903        1
+1243408  Echoing Fury            Echo of Nalorakk   343185     2.4     55607     6    66168        4
+1242887  Echoing Maul            Echo of Nalorakk   310351     2.2         0     2   161163        2
+      0  Melee                   Nalorakk           296867     2.1    256177     8    11219        1
+
+Spells (top 10 per player)
+player        kind    source      spell  name                     amount  share%  hits  crit%     avg  casts
+Viadoka       damage             322109  Touch of Death           399298    22.1     1    0.0  399298      1
+Viadoka       damage             205523  Blackout Kick            373449    20.7    18   27.8   20747     18
+Viadoka       damage             121253  Keg Smash                281057    15.6    23   47.8   12220     15
+Viadoka       damage             100780  Tiger Palm               186618    10.3     5   20.0   37324      5
+Viadoka       damage                  0  Melee                    165580     9.2    25   32.0    6623
+Viadoka       damage            1286970  Rune of Unleashed Fire   143248     7.9    18    0.0    7958
+Viadoka       damage             107270  Spinning Crane Kick      131021     7.3   102   50.0    1285
+Viadoka       damage             115181  Breath of Fire            93113     5.2     7   42.9   13302      7
+Viadoka       damage            1287663  Rune of Lingering         30080     1.7    80    0.0     376
+Viadoka       absorb            1241059  Celestial Infusion       251859    58.3    37    0.0    6807      1
+Kukokarna     damage             378597  Acid Rain                965942    49.4    61   29.5   15835
+Kukokarna     damage             285452  Lava Burst               522206    26.7     6  100.0   87034
+Kukokarna     damage             188389  Flame Shock              337663    17.3    67   35.8    5040
+Kukokarna     damage             188196  Lightning Bolt            54642     2.8     1    0.0   54642      1
+Kukokarna     damage            1286970  Rune of Unleashed Fire    53893     2.8     7    0.0    7699
+Kukokarna     damage            1287663  Rune of Lingering         14664     0.8    39    0.0     376
+Kukokarna     damage                  0  Melee                      5131     0.3    11   18.2     466
+Kukokarna     heal                 1064  Chain Heal              1704986    19.8    48   39.6   35521      1
+Kukokarna     heal                61295  Riptide                 1681150    19.5   112   32.1   15010     16
+Kukokarna     heal    pet 3527    52042  Healing Stream Totem    1183063    13.7   118   35.6   10026
+Tuflashora    damage               1079  Rip                     1101515    19.3    54   40.7   20398      2
+Tuflashora    damage                  0  Melee                    765967    13.4    75   33.3   10213
+Tuflashora    damage             441591  Ravage                   736279    12.9     4   75.0  184070      4
+Tuflashora    damage             155722  Rake                     674957    11.8    38   39.5   17762
+Tuflashora    damage             106785  Swipe                    625278    11.0    35   57.1   17865     24
+Tuflashora    damage              22568  Ferocious Bite           395153     6.9     4   50.0   98788      4
+Tuflashora    damage             285381  Primal Wrath             333360     5.8    13   23.1   25643      8
+Tuflashora    damage             441812  Dreadful Wound           287160     5.0    16   37.5   17948
+Tuflashora    damage               5221  Shred                    278411     4.9     8   37.5   34801      8
+Tuflashora    damage             391710  Rampant Ferocity         219943     3.9     6   33.3   36657
+Tretrarreisa  damage              12294  Mortal Strike           1373834    18.7    19   10.5   72307     14
+Tretrarreisa  damage             260798  Execute                 1114850    15.2    14   28.6   79632
+Tretrarreisa  damage                  0  Melee                    817265    11.1    38   13.2   21507
+Tretrarreisa  damage              50622  Bladestorm               755483    10.3    18   16.7   41971
+Tretrarreisa  damage             446005  Reap the Storm           711524     9.7    12    8.3   59294
+Tretrarreisa  damage             445579  Slayer's Strike          623283     8.5     9   11.1   69254
+Tretrarreisa  damage               7384  Overpower                375192     5.1    10    0.0   37519      9
+Tretrarreisa  damage                845  Cleave                   296640     4.0     9   22.2   32960     12
+Tretrarreisa  damage             262115  Deep Wounds              236419     3.2    58   15.5    4076
+Tretrarreisa  damage            1269383  Heroic Strike            234566     3.2     5    0.0   46913      5
+Saedragliaxa  damage                  0  Melee                    548194    21.1    91   24.2    6024
+Saedragliaxa  damage              86392  Main Gauche              512416    19.7    76   19.7    6742
+Saedragliaxa  damage             185763  Pistol Shot              476934    18.3    36   55.6   13248     12
+Saedragliaxa  damage               2098  Dispatch                 440924    17.0    14   14.3   31495     14
+Saedragliaxa  damage             193315  Sinister Strike          207558     8.0    26   34.6    7983     26
+Saedragliaxa  damage             315341  Between the Eyes         128049     4.9     3   33.3   42683      3
+Saedragliaxa  damage            1286970  Rune of Unleashed Fire   114217     4.4    15    0.0    7614
+Saedragliaxa  damage             197834  Sinister Strike          106765     4.1    13   23.1    8213
+Saedragliaxa  damage               8680  Wound Poison              33128     1.3    64   21.9     518
+Saedragliaxa  damage            1287663  Rune of Lingering         32336     1.2    86    0.0     376
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key           value  text
+0:00  cooldown     2983.0  Saedragliaxa (dps) Sprint
+0:00  cooldown    13750.0  Saedragliaxa (dps) Adrenaline Rush
+0:00  cooldown   381989.0  Saedragliaxa (dps) Keep It Rolling
+0:00  cooldown   102543.0  Tuflashora (dps) Incarnation: Avatar of Ashamane
+0:00  cooldown   107574.0  Tretrarreisa (dps) Avatar
+0:04  cooldown   446035.0  Tretrarreisa (dps) Bladestorm
+0:09  cooldown   106898.0  Tuflashora (dps) Stampeding Roar
+0:11  cooldown    51690.0  Saedragliaxa (dps) Killing Spree
+0:11  cooldown  1277933.0  Saedragliaxa (dps) Preparation
+0:20  cooldown  1250580.0  Tretrarreisa (dps) Seed of the Devouring Wild
+0:22  cooldown    98008.0  Kukokarna (healer) Spirit Link Totem
+0:53  cooldown     5277.0  Saedragliaxa (dps) Evasion
+0:54  cooldown  1241059.0  Viadoka (tank) Celestial Infusion
+1:01  cooldown     2983.0  Saedragliaxa (dps) Sprint
+1:02  cooldown   107574.0  Tretrarreisa (dps) Avatar
+1:06  cooldown   446035.0  Tretrarreisa (dps) Bladestorm
+1:20  cooldown   322109.0  Viadoka (tank) Touch of Death
+1:30  cooldown   102543.0  Tuflashora (dps) Incarnation: Avatar of Ashamane
+1:33  cooldown   115399.0  Viadoka (tank) Black Ox Brew
+
+Encounter note counts
+key        n
+cooldown  19
+
+Targets
+ entry  name              max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+246404  Nalorakk            17690500     17513595    17513595        17513595     100.0       1.0       0
+247301  Echo of Nalorakk     2730016       534612      534612          534612     100.0       1.0       0
+247301  Echo of Nalorakk     2730016       291151      291151          291151     100.0       1.0       0
+247301  Echo of Nalorakk     2730016       279127      279127          279127     100.0       1.0       0
+246409  Zul'jarra            1365008            0      264901               0       0.0                 0
+247301  Echo of Nalorakk     2730016       247947      247947          247947     100.0       1.0       0
+247301  Echo of Nalorakk     2730016       215358      215358          215358     100.0       1.0       0
+247301  Echo of Nalorakk     2730016       140371      140371          140371     100.0       1.0       0
+247301  Echo of Nalorakk     2730016        61444       61444           61444     100.0       1.0       0
+247301  Echo of Nalorakk     2730016        57515       57515           57515     100.0       1.0       0
+247301  Echo of Nalorakk     2730016        52614       52614           52614     100.0       1.0       0
+247301  Echo of Nalorakk     2730016        12169       12169           12169     100.0       1.0       0
+247301  Echo of Nalorakk     2730016        10781       10781           10781     100.0       1.0       0
+
+Enemy units: first damage taken, death and lifetime (s into the pull; alive = still alive at the kill)
+ entry  name              unit    first_s  death_s   life_s
+247301  Echo of Nalorakk  1           9.2  alive     90.6
+247301  Echo of Nalorakk  2          23.3  alive     76.5
+247301  Echo of Nalorakk  3          34.1  alive     65.7
+247301  Echo of Nalorakk  4          34.1  alive     65.7
+247301  Echo of Nalorakk  5          35.6  alive     64.2
+247301  Echo of Nalorakk  6          36.8  alive     63.0
+247301  Echo of Nalorakk  7          74.8  alive     25.0
+247301  Echo of Nalorakk  8          75.8  alive     24.0
+247301  Echo of Nalorakk  9          89.5  alive     10.2
+247301  Echo of Nalorakk  10         99.1  alive     0.7
+247301  Echo of Nalorakk  11         99.5  alive     0.2
+247301  Echo of Nalorakk  median           11 alive  -
+246404  Nalorakk          1           0.0  alive     99.8
+246404  Nalorakk          median           1 alive   -
+
+check: health lost over the targets 19416684, damage_all 19681585, damage_players 19416684; player damage rows (amount only, absorbs and overkill excluded) 19416684
+
+Interrupts: per enemy spell, the cast bars begun (Combat.timeline.entry cast_bar added, one per cast), interrupted (interrupt_outcome interrupted), kicks fired (interrupt what=kick), doubled (2+ kicks at one cast_id), wasted (interrupt_outcome not-casting or not-interruptible)
+  spell  ability            begun  interrupted  fraction  kicks  kicks/interrupted  doubled  wasted  kickers
+1297797  Forceful Slam          6            0       0.0      0                           0       0
+   5277  Evasion                0            0                0                           0       0
+  22812  Barkskin               0            0                0                           0       0
+  98008  Spirit Link Totem      0            0                0                           0       0
+
+Controller orders per spell (Group.controller.order: issued, refused by reason, expired, reassigned = issued with replaces, landed, missed)
+  spell  ability            issued  refused     expired  reassigned  landed  missed
+1297797  Forceful Slam           3  0                 0           0       3       0
+   5277  Evasion                 2  cooldown 1        0           1       0       0
+  22812  Barkskin                1  0                 0           0       0       0
+  98008  Spirit Link Totem       1  0                 0           0       0       1
+
+Interrupts against the reference (Warcraft Logs, Mythic+ keystone 24, one kill; compare the rates, not the counts: the bots run Normal and the reference is a Mythic+ run)
+  spell  ability            fraction  ref_fraction  kicks/interrupted  ref_kicks/interrupted  ref_begun
+1297797  Forceful Slam           0.0           0.0                                                    7
+   5277  Evasion
+  22812  Barkskin
+  98008  Spirit Link Totem
+1241214  Earth Bolt                            0.8                                       1.2         64
+1309919  Frigid Roar                           0.8                                       1.0         34
+1297696  Healing Breeze                        0.7                                       1.1         22
+1246687  Lightning Bolt                        0.6                                       1.1         24
+1235829  Winter's Shroud                       0.7                                       1.0         18
+1290205  Lightning Bolt                        0.8                                       1.4         14
+1297778  Arc Lightning                         0.6                                       1.0         12
+reference interrupts per kicker spec: Rogue-Outlaw 45, Warrior-Arms 39, Monk-Brewmaster 32, Druid-Feral 26, Shaman-Restoration 15, other 1
+reference kick casts that did not land: 0.41
+
+Reference kill: Warcraft Logs Rq8vjW6TXLaMwYPA#1 (docs/reference/wcl/12825-dungeon-mythic-plus-den-of-nalorakk.json)
+kill time 99.8 s against the reference 1646.5 s, band 1646.5 - 2058.1 s (x1.25): faster than the reference: mechanics missing or broken
+
+Damage taken by ability against the reference (Warcraft Logs' grouping: one row per ability id, every source merged, melee = 1; amount + absorbed; ratio = ours k/s / reference k/s; low < 0.75, high > 1.33)
+spell    ref_spell  ability                 source                                                       match       k/s  ref_k/s  ratio  flag                                                        hits  ref_hits  players  ref_players
+124255   124255     Stagger                 player                                                       id          6.5    129.4   0.05  low (review: missing or weak mechanic, or positioning)       128      2816        1  1
+1        1          Melee                   Nalorakk                                                     id          3.0    117.9   0.03  low (review: missing or weak mechanic, or positioning)         8      1255        1  2
+         1296519    Rumbling Ward           Terra Rumbler                                                ref only    0.0     35.9   0.00  missing (review: missing or weak mechanic, or positioning)     0       496        0  5+
+         1238439    Razor Dive              Keen-Eyed Striker                                            ref only    0.0     27.4   0.00  missing (review: missing or weak mechanic, or positioning)     0       197        0  4
+         1235125    Hearty Bellow           The Hoardmonger                                              ref only    0.0     25.7   0.00  missing (review: missing or weak mechanic, or positioning)     0       220        0  5+
+         1246957    Primal Echo             Grizzled Warbringer                                          ref only    0.0     23.1   0.00  missing (review: missing or weak mechanic, or positioning)     0       164        0  5+
+1297793  1297793    Overwhelming Onslaught  Nalorakk                                                     id         23.8     20.9   1.14  ok                                                            45       124        5  5+
+         1297699    Rotten Supplies         Thornclaw Gatherer                                           ref only    0.0     15.4   0.00  missing (review: missing or weak mechanic, or positioning)     0       106        0  5+
+         1235658    Frozen Tempest          Sentinel of Winter                                           ref only    0.0     13.5   0.00  missing (review: missing or weak mechanic, or positioning)     0       135        0  5+
+         1238725    Feast of Misery         Spirit of Hunger                                             ref only    0.0     11.8   0.00  missing (review: missing or weak mechanic, or positioning)     0        95        0  5+
+         1234681    Ravenous Bellow         The Hoardmonger                                              ref only    0.0     11.8   0.00  missing (review: missing or weak mechanic, or positioning)     0       110        0  5+
+         1234734    Spoiled Supplies        The Hoardmonger                                              ref only    0.0     11.2   0.00  missing (review: missing or weak mechanic, or positioning)     0        40        0  5+
+1242887  1242887    Echoing Maul            Echo of Nalorakk, Nalorakk                                   id         22.3     10.7   2.08  high                                                          14        20        4  4
+         1309931    Volatile Flames         Volatile Totem                                               ref only    0.0      9.3   0.00  missing (review: missing or weak mechanic, or positioning)     0        65        0  5+
+         1246847    Shoot                   Bonded Beasttamer                                            ref only    0.0      8.7   0.00  missing (review: missing or weak mechanic, or positioning)     0        60        0  1
+         1309964    Harsh Winter            The Winter Squall                                            ref only    0.0      8.1   0.00  missing (review: missing or weak mechanic, or positioning)     0        73        0  5+
+         1241464    Glacial Tomb            Avatar of Determination                                      ref only    0.0      7.8   0.00  missing (review: missing or weak mechanic, or positioning)     0        69        0  5+
+         1239871    Cryo Surge              Glacial Revenant                                             ref only    0.0      6.4   0.00  missing (review: missing or weak mechanic, or positioning)     0        45        0  5+
+         1235549    Glacial Torment         Sentinel of Winter                                           ref only    0.0      6.3   0.00  missing (review: missing or weak mechanic, or positioning)     0        28        0  4
+         1265400    Frostbite               Frostfang                                                    ref only    0.0      5.6   0.00  missing (review: missing or weak mechanic, or positioning)     0        45        0  2
+1243408  1243408    Echoing Fury            Echo of Nalorakk                                             id          3.4      5.5   0.63  low (review: missing or weak mechanic, or positioning)         6        30        4  4
+         1246825    Searing Magma           Magma Totem                                                  ref only    0.0      5.0   0.00  missing (review: missing or weak mechanic, or positioning)     0        51        0  5+
+         1297701    Rotten Ground           Thornclaw Gatherer                                           ref only    0.0      4.9   0.00  missing (review: missing or weak mechanic, or positioning)     0        20        0  5+
+         1234846    Toxic Spores            The Hoardmonger                                              ref only    0.0      4.3   0.00  missing (review: missing or weak mechanic, or positioning)     0        51        0  3
+         1247366    Earthquake              Loa Speaker Nanea                                            ref only    0.0      4.3   0.00  missing (review: missing or weak mechanic, or positioning)     0        13        0  4
+1297797  1297797    Forceful Slam           Nalorakk                                                     id         32.5      3.1  10.43  high                                                           7         6        5  1
+         1252825    Harsh Winds             Shaman-Restoration, Rogue-Outlaw, Druid-Feral, Warrior-Arms  ref only    0.0      2.2   0.00  missing (review: missing or weak mechanic, or positioning)     0        16        0  4
+         1311572    Melee                   Grizzled Warbringer                                          ref only    0.0      2.1   0.00  missing (review: missing or weak mechanic, or positioning)     0        26        0  1
+         1242953    Echo of Nalorakk        Echo of Nalorakk                                             ref only    0.0      1.5   0.00  missing (review: missing or weak mechanic, or positioning)     0         7        0  1
+         1236289    Blizzard's Wrath        Sentinel of Winter                                           ref only    0.0      1.4   0.00  missing (review: missing or weak mechanic, or positioning)     0         4        0  1
+         1235405    Bonespiked              The Hoardmonger                                              ref only    0.0      1.4   0.00  missing (review: missing or weak mechanic, or positioning)     0        28        0  4
+         1241214    Earth Bolt              Earthwhisper Tender                                          ref only    0.0      1.2   0.00  missing (review: missing or weak mechanic, or positioning)     0         5        0  2
+         1263590    Rimeshatter             Fractured Shivercore                                         ref only    0.0      0.8   0.00  missing (review: missing or weak mechanic, or positioning)     0         5        0  2
+         3          Falling                 Environment                                                  ref only    0.0      0.5   0.00  missing (review: missing or weak mechanic, or positioning)     0         5        0  2
+         1240280    Pulverize               Avatar of Determination                                      ref only    0.0      0.4   0.00  missing (review: missing or weak mechanic, or positioning)     0         1        0  1
+         1235795    Shattering Frostspike   Sentinel of Winter                                           ref only    0.0      0.3   0.00  missing (review: missing or weak mechanic, or positioning)     0         1        0  1
+1255577             Spectral Slash          Echo of Nalorakk                                             ours only  50.1      0.0         high                                                          58         0        5
+         1238801    Insatiable Hunger       Starvation Effigy                                            ref only    0.0      0.0         ok                                                             0         0        0  0
+total 141.5 k/s against the reference 546.1 k/s: ratio 0.26 low (review: missing or weak mechanic, or positioning) (ref_players 5+: Warcraft Logs lists at most 5 targets per ability)
+boss casts whose spell id is no row above (a cast id differs from the id that deals the damage):
+  1235829 Winter's Shroud: n 0
+  1297778 Arc Lightning: n 0
+  1238440 Razor Dive: n 21; the damage row of the same name: 1238439
+  1238760 Starvation Effigy: n 5
+  1238687 Feast of Misery: n 4; the damage row of the same name: 1238725
+  1238053 Mother's Wrath: n 18
+  1239394 Scavenge: n 1
+  1234021 Earthshatter Slam: n 1
+  1235075 Resourceful Measures: n 1
+  1297696 Healing Breeze: n 1
+  1234233 Spoiled Supplies: n 5; the damage row of the same name: 1234734
+  1235129 Bonespike Slam: n 5
+  1235072 Resourceful Measures: n 1
+  1235076 Resourceful Measures: n 1
+  1309947 Harsh Winter: n 1; the damage row of the same name: 1309964
+  1241226 Bloodrush: n 13
+  1239860 Cryo Surge: n 8; the damage row of the same name: 1239871
+  1296518 Rumbling Ward: n 16; the damage row of the same name: 1296519
+  1241463 Glacial Tomb: n 8; the damage row of the same name: 1241464
+  1266178 Snowdrift: n 2
+  1309919 Frigid Roar: n 3
+  1235548 Glacial Torment: n 4; the damage row of the same name: 1235549
+  1235623 Raging Squall: n 4
+  1235783 Shattering Frostspike: n 4; the damage row of the same name: 1235795
+  1234314 Snowdrift: n 6
+  1235656 Frozen Tempest: n 3; the damage row of the same name: 1235658
+  1297749 Frozen Tempest: n 2; the damage row of the same name: 1235658
+  1253083 Create Bonfire: n 1
+  1246820 Magma Totem: n 10
+  1246821 Searing Magma: n 10; the damage row of the same name: 1246825
+  1246860 Bestial Wrath: n 16
+  1266207 Reposition: n 16
+  1246986 Poison Spear Volley: n 8
+  1246687 Lightning Bolt: n 1
+  1290205 Lightning Bolt: n 2
+  1296722 Earthquake: n 6; the damage row of the same name: 1247366
+  1309925 Volatile Totem: n 3
+  1251027 Gravely Wounded: n 1
+  1264753 Heal: n 1
+  1242860 Echoing Maul: n 7; the damage row of the same name: 1242887
+  1243569 Overwhelming Onslaught: n 7; the damage row of the same name: 1297793
+  1297792 Overwhelming Onslaught: n 7; the damage row of the same name: 1297793
+  1243011 Fury of the War God: n 3
+  1243273 Fury of the War God: n 3
+  1243002 Fury of the War God: n 3
+
+Raid damage done 194.6 k/s against the reference 1988.6 k/s: ratio 0.10
+by target (ours = damage_players: health removed by players and pets; reference = Warcraft Logs' total)
+ entry  name                     units     M  ref_M  ratio  flag
+241813  Thornclaw Gatherer           0   0.0  543.3   0.00  missing
+241874  Frostfang                    0   0.0  303.7   0.00  missing
+241808  Territorial Matriarch        0   0.0  249.9   0.00  missing
+241872  Frigid Mauler                0   0.0  239.1   0.00  missing
+241812  The Hoardmonger              0   0.0  198.1   0.00  missing
+241814  Earthwhisper Tender          0   0.0  195.6   0.00  missing
+246404  Nalorakk                     1  17.5  182.5   0.10  low
+244100  Sentinel of Winter           0   0.0  178.3   0.00  missing
+241816  Keen-Eyed Striker            0   0.0  146.7   0.00  missing
+241911  Terra Rumbler                0   0.0  127.1   0.00  missing
+241809  Curious Yearling             0   0.0  117.4   0.00  missing
+241869  Avatar of Determination      0   0.0  108.7   0.00  missing
+245146  Grizzled Warbringer          0   0.0   92.6   0.00  missing
+245855  Spirit of Hunger             0   0.0   86.5   0.00  missing
+245145  Bonded Beasttamer            0   0.0   77.4   0.00  missing
+245139  Stormbound Mystic            0   0.0   73.3   0.00  missing
+244889  Loa Speaker Nanea            0   0.0   65.3   0.00  missing
+245190  Loyal Saberfang              0   0.0   65.2   0.00  missing
+245143  Ruthless Totemcaller         0   0.0   54.3   0.00  missing
+241876  Glacial Revenant             0   0.0   51.6   0.00  missing
+246591  Glacial Tomb                 0   0.0   35.6   0.00  missing
+244759  Fractured Shivercore         0   0.0   35.3   0.00  missing
+250478  The Winter Squall            0   0.0   27.2   0.00  missing
+245567  Starvation Effigy            0   0.0   14.4   0.00  missing
+272074  Volatile Totem               0   0.0    4.9   0.00  missing
+248666  Magma Totem                  0   0.0    0.5   0.00  missing
+247301  Echo of Nalorakk            11   1.9    0.0         high
+246409  Zul'jarra                    1   0.0    0.0         ok
+
+Spawns: enemy NPC units per entry, ours (hostile creatures that took damage in the pull; a creature nothing damaged is not counted) against the reference's Warcraft Logs instanceCount; per kill and per minute (ours 99.8 s, the reference 1646.5 s); ratio = ours per minute / reference per minute; low < 0.75, high > 1.33
+ entry  name                     units  ref_units  ratio/kill  /min  ref_/min  ratio/min  flag
+246591  Glacial Tomb                 0         36         0.0   0.0       1.3       0.00  missing
+241813  Thornclaw Gatherer           0         21         0.0   0.0       0.8       0.00  missing
+241874  Frostfang                    0         19         0.0   0.0       0.7       0.00  missing
+241808  Territorial Matriarch        0         18         0.0   0.0       0.7       0.00  missing
+241809  Curious Yearling             0         18         0.0   0.0       0.7       0.00  missing
+272074  Volatile Totem               0          9         0.0   0.0       0.3       0.00  missing
+241814  Earthwhisper Tender          0          8         0.0   0.0       0.3       0.00  missing
+241872  Frigid Mauler                0          8         0.0   0.0       0.3       0.00  missing
+244759  Fractured Shivercore         0          8         0.0   0.0       0.3       0.00  missing
+241816  Keen-Eyed Striker            0          6         0.0   0.0       0.2       0.00  missing
+248666  Magma Totem                  0          6         0.0   0.0       0.2       0.00  missing
+245567  Starvation Effigy            0          5         0.0   0.0       0.2       0.00  missing
+245139  Stormbound Mystic            0          4         0.0   0.0       0.1       0.00  missing
+245143  Ruthless Totemcaller         0          3         0.0   0.0       0.1       0.00  missing
+245145  Bonded Beasttamer            0          3         0.0   0.0       0.1       0.00  missing
+245146  Grizzled Warbringer          0          3         0.0   0.0       0.1       0.00  missing
+245148  Grizzled Warbringer          0          3         0.0   0.0       0.1       0.00  missing
+245190  Loyal Saberfang              0          3         0.0   0.0       0.1       0.00  missing
+241869  Avatar of Determination      0          2         0.0   0.0       0.1       0.00  missing
+241876  Glacial Revenant             0          2         0.0   0.0       0.1       0.00  missing
+241911  Terra Rumbler                0          2         0.0   0.0       0.1       0.00  missing
+245855  Spirit of Hunger             0          2         0.0   0.0       0.1       0.00  missing
+246404  Nalorakk                     1          1         1.0   0.6       0.0      16.50  high
+241812  The Hoardmonger              0          1         0.0   0.0       0.0       0.00  missing
+244100  Sentinel of Winter           0          1         0.0   0.0       0.0       0.00  missing
+244889  Loa Speaker Nanea            0          1         0.0   0.0       0.0       0.00  missing
+245752  Keen-Eyed Striker            0          1         0.0   0.0       0.0       0.00  missing
+250478  The Winter Squall            0          1         0.0   0.0       0.0       0.00  missing
+251189  Snow Orb Stalker             0          1         0.0   0.0       0.0       0.00  missing
+247301  Echo of Nalorakk            11          0               6.6       0.0             high
+246409  Zul'jarra                    1          0               0.6       0.0             high
+
+Damage by target per phase, ours (players' damage_done rows); phase source: none
+phase  stage  t           entry  name                 M    k/s
+    1  Fight  0:00-1:39  246404  Nalorakk          17.5  175.5
+    1  Fight  0:00-1:39  247301  Echo of Nalorakk   1.9   19.1
+
+Damage by target per phase against the reference (phases pair by position; ours cut by none; ratio = ours M / reference M, ratio/s = ours k/s / reference k/s; low < 0.75, high > 1.33, minor = under 1% of the kill's damage)
+phase  stage  ref_phase   entry  name                 M  ref_M  ratio    k/s  ref_k/s  ratio/s  flag
+    1  Fight             246404  Nalorakk          17.5    0.0         175.5      0.0           high
+    1  Fight             247301  Echo of Nalorakk   1.9    0.0          19.1      0.0           high
+
+Enemy unit lifetimes against the reference: median seconds from first damage taken to death over the units that died (units alive at the kill are counted apart); ratio = ours / reference; low < 0.75, high > 1.33
+ entry  name                     units  ref_units  alive  ref_alive  median_s  ref_median_s  ratio  flag
+246591  Glacial Tomb                 0         36      0         13                     6.4         n/a
+241813  Thornclaw Gatherer           0         20      0          0                    90.2         n/a
+241809  Curious Yearling             0         18      0          0                    28.3         n/a
+241874  Frostfang                    0         13      0          0                    95.0         n/a
+272074  Volatile Totem               0          9      0          0                     2.0         n/a
+241808  Territorial Matriarch        0          8      0          0                   107.8         n/a
+241814  Earthwhisper Tender          0          8      0          0                    64.9         n/a
+241872  Frigid Mauler                0          8      0          0                    98.0         n/a
+244759  Fractured Shivercore         0          8      0          2                    15.8         n/a
+241816  Keen-Eyed Striker            0          6      0          0                    81.0         n/a
+248666  Magma Totem                  0          6      0          0                     9.4         n/a
+245567  Starvation Effigy            0          5      0          1                     8.2         n/a
+245139  Stormbound Mystic            0          3      0          0                    69.5         n/a
+245145  Bonded Beasttamer            0          3      0          0                   138.2         n/a
+245146  Grizzled Warbringer          0          3      0          1                    87.4         n/a
+245190  Loyal Saberfang              0          3      0          0                    87.7         n/a
+241869  Avatar of Determination      0          2      0          0                    75.9         n/a
+241876  Glacial Revenant             0          2      0          0                    80.0         n/a
+241911  Terra Rumbler                0          2      0          0                   168.4         n/a
+245143  Ruthless Totemcaller         0          2      0          0                    85.0         n/a
+245855  Spirit of Hunger             0          2      0          0                    54.9         n/a
+246404  Nalorakk                     1          1      1          1                                 n/a
+241812  The Hoardmonger              0          1      0          0                   237.5         n/a
+244100  Sentinel of Winter           0          1      0          0                   222.7         n/a
+244889  Loa Speaker Nanea            0          1      0          0                   106.6         n/a
+250478  The Winter Squall            0          1      0          0                    33.2         n/a
+247301  Echo of Nalorakk            11          0     11          0                                 n/a
+
+Reference enemy units (s into the kill)
+ entry  name                     unit    first_s  death_s   life_s
+246591  Glacial Tomb             1         682.2  alive     964.3
+246591  Glacial Tomb             2         682.2  686.2     4.0
+246591  Glacial Tomb             3         682.2  alive     964.3
+246591  Glacial Tomb             4         682.3  alive     964.2
+246591  Glacial Tomb             5         702.8  709.6     6.8
+246591  Glacial Tomb             6         702.8  709.2     6.4
+246591  Glacial Tomb             7         702.8  alive     943.7
+246591  Glacial Tomb             8         702.8  alive     943.7
+246591  Glacial Tomb             9         702.8  706.6     3.8
+246591  Glacial Tomb             10        724.7  731.4     6.8
+246591  Glacial Tomb             11        724.7  alive     921.8
+246591  Glacial Tomb             12        724.7  732.8     8.1
+246591  Glacial Tomb             13        724.7  733.3     8.6
+246591  Glacial Tomb             14        724.7  alive     921.8
+246591  Glacial Tomb             15        801.6  alive     844.9
+246591  Glacial Tomb             16        801.6  807.1     5.6
+246591  Glacial Tomb             17        801.6  807.6     6.0
+246591  Glacial Tomb             18        802.1  809.9     7.7
+246591  Glacial Tomb             19        819.4  826.7     7.3
+246591  Glacial Tomb             20        819.4  824.0     4.7
+246591  Glacial Tomb             21        819.4  823.4     4.0
+246591  Glacial Tomb             22        819.4  825.8     6.4
+246591  Glacial Tomb             23        842.8  849.1     6.3
+246591  Glacial Tomb             24        842.8  alive     803.7
+246591  Glacial Tomb             25        842.8  alive     803.7
+246591  Glacial Tomb             26        842.8  849.9     7.1
+246591  Glacial Tomb             27        842.8  850.9     8.1
+246591  Glacial Tomb             28        862.7  867.5     4.8
+246591  Glacial Tomb             29        862.7  867.7     5.0
+246591  Glacial Tomb             30        862.7  alive     783.8
+246591  Glacial Tomb             31        862.7  alive     783.8
+246591  Glacial Tomb             32        883.4  888.1     4.8
+246591  Glacial Tomb             33        883.4  alive     763.1
+246591  Glacial Tomb             34        883.4  889.8     6.4
+246591  Glacial Tomb             35        883.4  889.9     6.6
+246591  Glacial Tomb             36        883.4  889.1     5.8
+246591  Glacial Tomb             median           13 alive  6.4
+241813  Thornclaw Gatherer       2          20.8  93.0      72.2
+241813  Thornclaw Gatherer       6          20.9  102.4     81.6
+241813  Thornclaw Gatherer       1          21.4  104.2     82.8
+241813  Thornclaw Gatherer       3          21.4  101.8     80.4
+241813  Thornclaw Gatherer       5          23.8  104.3     80.6
+241813  Thornclaw Gatherer       4          27.0  102.0     74.9
+241813  Thornclaw Gatherer       7         114.8  207.0     92.2
+241813  Thornclaw Gatherer       14        122.2  208.3     86.1
+241813  Thornclaw Gatherer       8         124.4  209.7     85.3
+241813  Thornclaw Gatherer       9         132.9  218.0     85.1
+241813  Thornclaw Gatherer       11        235.2  337.7     102.4
+241813  Thornclaw Gatherer       13        235.2  341.7     106.5
+241813  Thornclaw Gatherer       10        245.3  347.9     102.6
+241813  Thornclaw Gatherer       12        246.1  339.8     93.6
+241813  Thornclaw Gatherer       16        519.8  616.5     96.7
+241813  Thornclaw Gatherer       17        520.7  611.6     90.9
+241813  Thornclaw Gatherer       18        520.7  619.8     99.1
+241813  Thornclaw Gatherer       15        525.1  616.1     91.0
+241813  Thornclaw Gatherer       19        526.8  616.3     89.5
+241813  Thornclaw Gatherer       20        526.8  620.3     93.5
+241813  Thornclaw Gatherer       median           0 alive   90.2
+241809  Curious Yearling         1          25.8  46.4      20.7
+241809  Curious Yearling         2          25.8  45.6      19.8
+241809  Curious Yearling         3          27.0  51.6      24.6
+241809  Curious Yearling         4          27.0  54.5      27.5
+241809  Curious Yearling         5         114.8  141.2     26.4
+241809  Curious Yearling         6         114.8  144.0     29.2
+241809  Curious Yearling         7         120.7  149.3     28.6
+241809  Curious Yearling         8         120.7  150.4     29.7
+241809  Curious Yearling         9         120.7  149.3     28.6
+241809  Curious Yearling         10        120.7  150.7     30.0
+241809  Curious Yearling         11        238.7  277.6     38.9
+241809  Curious Yearling         12        238.7  277.3     38.6
+241809  Curious Yearling         13        525.2  553.2     28.1
+241809  Curious Yearling         14        529.9  554.7     24.9
+241809  Curious Yearling         15        530.0  556.7     26.6
+241809  Curious Yearling         16        530.1  551.1     21.0
+241809  Curious Yearling         17        652.9  695.7     42.8
+241809  Curious Yearling         18        652.9  694.7     41.7
+241809  Curious Yearling         median           0 alive   28.3
+241874  Frostfang                3         650.5  756.9     106.4
+241874  Frostfang                4         650.5  755.4     104.9
+241874  Frostfang                7         650.5  755.7     105.2
+241874  Frostfang                5         655.7  752.5     96.8
+241874  Frostfang                6         655.7  750.7     95.0
+241874  Frostfang                8         674.2  746.7     72.5
+241874  Frostfang                9         674.2  752.7     78.4
+241874  Frostfang                10        674.7  743.6     68.9
+241874  Frostfang                14        789.9  861.8     71.9
+241874  Frostfang                15        789.9  868.2     78.3
+241874  Frostfang                16        897.5  993.4     95.9
+241874  Frostfang                18        897.5  994.7     97.2
+241874  Frostfang                19        898.8  992.2     93.4
+241874  Frostfang                median           0 alive   95.0
+272074  Volatile Totem           3        1317.7  1319.1    1.4
+272074  Volatile Totem           2        1318.9  1322.7    3.8
+272074  Volatile Totem           1        1320.2  1322.2    2.0
+272074  Volatile Totem           4        1350.6  1351.9    1.3
+272074  Volatile Totem           5        1351.9  1355.2    3.3
+272074  Volatile Totem           6        1354.7  1358.6    3.9
+272074  Volatile Totem           8        1379.8  1381.4    1.6
+272074  Volatile Totem           9        1380.9  1384.2    3.3
+272074  Volatile Totem           7        1383.5  1383.6    0.0
+272074  Volatile Totem           median           0 alive   2.0
+241808  Territorial Matriarch    1          25.8  119.8     94.1
+241808  Territorial Matriarch    3          27.0  149.0     122.0
+241808  Territorial Matriarch    5         114.8  213.0     98.2
+241808  Territorial Matriarch    8         120.7  219.0     98.3
+241808  Territorial Matriarch    7         238.7  349.0     110.4
+241808  Territorial Matriarch    10        523.7  634.9     111.2
+241808  Territorial Matriarch    11        528.8  634.1     105.3
+241808  Territorial Matriarch    14        652.9  766.5     113.5
+241808  Territorial Matriarch    median           0 alive   107.8
+241814  Earthwhisper Tender      2          28.3  94.6      66.3
+241814  Earthwhisper Tender      3         114.8  202.8     88.0
+241814  Earthwhisper Tender      1         122.2  201.9     79.7
+241814  Earthwhisper Tender      5         236.2  310.2     74.0
+241814  Earthwhisper Tender      4         326.5  390.1     63.6
+241814  Earthwhisper Tender      6         522.4  570.8     48.4
+241814  Earthwhisper Tender      7         526.8  585.0     58.3
+241814  Earthwhisper Tender      8         574.2  627.8     53.6
+241814  Earthwhisper Tender      median           0 alive   64.9
+241872  Frigid Mauler            1         659.9  763.8     103.8
+241872  Frigid Mauler            2         670.6  768.5     97.9
+241872  Frigid Mauler            3         679.4  768.2     88.8
+241872  Frigid Mauler            4         679.9  767.8     87.9
+241872  Frigid Mauler            5         788.6  886.8     98.2
+241872  Frigid Mauler            6         788.6  883.0     94.4
+241872  Frigid Mauler            7         896.3  1015.8    119.6
+241872  Frigid Mauler            8         897.5  1014.3    116.8
+241872  Frigid Mauler            median           0 alive   98.0
+244759  Fractured Shivercore     2         948.9  962.6     13.7
+244759  Fractured Shivercore     1         949.3  979.0     29.7
+244759  Fractured Shivercore     4        1011.7  1024.0    12.3
+244759  Fractured Shivercore     3        1011.7  1028.9    17.2
+244759  Fractured Shivercore     5        1074.9  1095.1    20.3
+244759  Fractured Shivercore     6        1074.9  1089.2    14.3
+244759  Fractured Shivercore     7        1138.0  alive     508.5
+244759  Fractured Shivercore     8        1138.4  alive     508.1
+244759  Fractured Shivercore     median           2 alive   15.8
+241816  Keen-Eyed Striker        2          27.0  106.5     79.5
+241816  Keen-Eyed Striker        3          27.0  109.5     82.5
+241816  Keen-Eyed Striker        1          29.1  112.2     83.1
+241816  Keen-Eyed Striker        4          69.2  105.3     36.2
+241816  Keen-Eyed Striker        5         522.4  613.3     90.9
+241816  Keen-Eyed Striker        6         574.2  630.7     56.4
+241816  Keen-Eyed Striker        median           0 alive   81.0
+248666  Magma Totem              1        1210.5  1213.2    2.7
+248666  Magma Totem              2        1224.4  1240.5    16.1
+248666  Magma Totem              3        1228.0  1273.2    45.2
+248666  Magma Totem              4        1243.8  1276.3    32.5
+248666  Magma Totem              5        1258.2  1258.2    0.0
+248666  Magma Totem              6        1259.5  1260.1    0.5
+248666  Magma Totem              median           0 alive   9.4
+245567  Starvation Effigy        1          35.7  48.4      12.8
+245567  Starvation Effigy        2          60.0  alive     1586.5
+245567  Starvation Effigy        3         129.1  134.6     5.5
+245567  Starvation Effigy        4         156.2  162.9     6.7
+245567  Starvation Effigy        5         179.6  189.4     9.8
+245567  Starvation Effigy        median           1 alive   8.2
+245139  Stormbound Mystic        2        1200.1  1269.6    69.5
+245139  Stormbound Mystic        3        1204.8  1272.3    67.6
+245139  Stormbound Mystic        4        1402.9  1490.4    87.6
+245139  Stormbound Mystic        median           0 alive   69.5
+245145  Bonded Beasttamer        1        1200.1  1315.6    115.6
+245145  Bonded Beasttamer        2        1402.9  1621.7    218.9
+245145  Bonded Beasttamer        3        1402.9  1541.0    138.2
+245145  Bonded Beasttamer        median           0 alive   138.2
+245146  Grizzled Warbringer      1        1175.2  alive     471.3
+245146  Grizzled Warbringer      2        1203.4  1311.1    107.7
+245146  Grizzled Warbringer      3        1203.4  1270.6    67.1
+245146  Grizzled Warbringer      median           1 alive   87.4
+245190  Loyal Saberfang          2        1200.1  1268.6    68.5
+245190  Loyal Saberfang          1        1402.9  1491.4    88.5
+245190  Loyal Saberfang          3        1402.9  1490.6    87.7
+245190  Loyal Saberfang          median           0 alive   87.7
+241869  Avatar of Determination  1         673.8  732.4     58.6
+241869  Avatar of Determination  2         793.2  886.5     93.3
+241869  Avatar of Determination  median           0 alive   75.9
+241876  Glacial Revenant         1         671.1  757.7     86.6
+241876  Glacial Revenant         2         793.2  866.7     73.5
+241876  Glacial Revenant         median           0 alive   80.0
+241911  Terra Rumbler            1         670.6  774.0     103.4
+241911  Terra Rumbler            2         793.3  1026.6    233.3
+241911  Terra Rumbler            median           0 alive   168.4
+245143  Ruthless Totemcaller     2        1200.1  1286.9    86.9
+245143  Ruthless Totemcaller     3        1200.1  1283.2    83.2
+245143  Ruthless Totemcaller     median           0 alive   85.0
+245855  Spirit of Hunger         2          28.1  62.2      34.0
+245855  Spirit of Hunger         1         122.2  197.9     75.7
+245855  Spirit of Hunger         median           0 alive   54.9
+241812  The Hoardmonger          0         270.2  507.7     237.5
+241812  The Hoardmonger          median           0 alive   237.5
+244100  Sentinel of Winter       0         920.2  1142.9    222.7
+244100  Sentinel of Winter       median           0 alive   222.7
+244889  Loa Speaker Nanea        0        1301.3  1407.9    106.6
+244889  Loa Speaker Nanea        median           0 alive   106.6
+246404  Nalorakk                 0        1424.0  alive     222.5
+246404  Nalorakk                 median           1 alive   -
+250478  The Winter Squall        0         796.5  829.7     33.2
+250478  The Winter Squall        median           0 alive   33.2
+
+DPS per spec (median over the spec's players) against the reference kill's same spec
+spec                n   k/s  ref_n  ref_k/s  ratio  flag
+Warrior-Arms        1  73.7      1    540.7   0.14  low
+Druid-Feral         1  57.2      1    617.5   0.09  low
+Rogue-Outlaw        1  26.1      1    511.2   0.05  low
+Shaman-Restoration  1  19.6      1     56.7   0.35  low
+Monk-Brewmaster     1  18.1      1    262.5   0.07  low
+
+Raid totals against the reference (k/s: ours over 99.8 s, the reference over 1646.5 s)
+metric    k/s  ref_k/s  ratio  flag
+DPS     194.6   1988.6   0.10  low
+HPS     114.6    553.3   0.21  low
+DTPS    141.5    543.3   0.26  low (review)
+median item level: ours 311.0, reference 338.0
+
+Per role: players and summed k/s (DPS damage done, HPS healing done, DTPS damage taken)
+role    n  ref_n    dps  ref_dps  ratio   hps  ref_hps  ratio  dtps  ref_dtps  ratio  flags
+tank    1      1   18.1    262.5   0.07   4.3    249.8   0.02  28.8     299.8   0.10  dps low, hps low, dtps low (review)
+healer  1      1   19.6     56.7   0.35  86.4    222.1   0.39  25.1      67.6   0.37  dps low, hps low, dtps low (review)
+dps     3      3  157.0   1669.4   0.09  23.9     81.4   0.29  87.6     175.9   0.50  dps low, hps low, dtps low (review)
+
+Per spec: players and median k/s per player
+spec                role    n  ref_n   dps  ref_dps  ratio   hps  ref_hps  ratio  dtps  ref_dtps  ratio
+Monk-Brewmaster     tank    1      1  18.1    262.5   0.07   4.3    249.8   0.02  28.8     299.8   0.10
+Shaman-Restoration  healer  1      1  19.6     56.7   0.35  86.4    222.1   0.39  25.1      67.6   0.37
+Druid-Feral         dps     1      1  57.2    617.5   0.09  17.0     34.0   0.50  36.9      62.5   0.59
+Rogue-Outlaw        dps     1      1  26.1    511.2   0.05   1.0     19.0   0.05  20.3      48.3   0.42
+Warrior-Arms        dps     1      1  73.7    540.7   0.14   5.9     28.4   0.21  30.4      65.1   0.47
+
+Cooldowns used per spec: casts of spells with a DB2 cooldown of 60 s or more, summed over the spec's players; /min = casts per player per minute of the fight (ours 100 s, the reference 1647 s); a spell another cast triggers is not a cast
+spec                n  ref_n  ours                                                                                                                                                                                  reference                                                                                                                                                                                                                                                                                                                                                                                                                                                              ratio per minute
+Monk-Brewmaster     1      1  Black Ox Brew 1 (0.60/min), Celestial Infusion 1 (0.60/min), Touch of Death 1 (0.60/min)                                                                                              Celestial Infusion 64 (2.33/min), Black Ox Brew 23 (0.84/min), Voracious Heart of Ula'tek 15 (0.55/min), Invoke Niuzao, the Black Ox 13 (0.47/min), Touch of Death 11 (0.40/min), Fortifying Brew 9 (0.33/min), Light's Potential 6 (0.22/min), Leg Sweep 3 (0.11/min), Concentrated Silvermoon Health Potion 2 (0.07/min)                                                                                                                                             Black Ox Brew 0.72, Celestial Infusion 0.26, Touch of Death 1.50 high (review)
+Shaman-Restoration  1      1  Nature's Swiftness 2 (1.20/min), Spirit Walk 2 (1.20/min), Spirit Link Totem 1 (0.60/min)                                                                                             Nature's Swiftness 21 (0.77/min), Spirit Walk 13 (0.47/min), Soulcoiler Ritual Vessel 12 (0.44/min), Spiritwalker's Grace 10 (0.36/min), Astral Shift 8 (0.29/min), Blood Fury 8 (0.29/min), Healing Tide Totem 8 (0.29/min), Wind Rush Totem 8 (0.29/min), Spirit Link Totem 6 (0.22/min), Liquid Luster 5 (0.18/min), Bloodlust 3 (0.11/min), Concentrated Silvermoon Health Potion 2 (0.07/min), Poison Cleansing Totem 2 (0.07/min), Capacitor Totem 1 (0.04/min)  Nature's Swiftness 1.57 high (review), Spirit Walk 2.54 high (review), Spirit Link Totem 2.75 high (review)
+Druid-Feral         1      1  Incarnation: Avatar of Ashamane 2 (1.20/min), Stampeding Roar 1 (0.60/min)                                                                                                            Barkskin 21 (0.77/min), Incarnation: Avatar of Ashamane 16 (0.58/min), Voracious Heart of Ula'tek 16 (0.58/min), Shadowmeld 11 (0.40/min), Stampeding Roar 7 (0.26/min), Survival Instincts 6 (0.22/min), Potion of Recklessness 5 (0.18/min)                                                                                                                                                                                                                          Incarnation: Avatar of Ashamane 2.06 high (review), Stampeding Roar 2.36 high (review)
+Rogue-Outlaw        1      1  Blade Rush 2 (1.20/min), Sprint 2 (1.20/min), Adrenaline Rush 1 (0.60/min), Evasion 1 (0.60/min), Keep It Rolling 1 (0.60/min), Killing Spree 1 (0.60/min), Preparation 1 (0.60/min)  Blade Rush 92 (3.35/min), Sprint 77 (2.81/min), Adrenaline Rush 47 (1.71/min), Killing Spree 47 (1.71/min), Keep It Rolling 21 (0.77/min), Preparation 7 (0.26/min), Cloak of Shadows 6 (0.22/min), Evasion 6 (0.22/min), Liquid Luster 6 (0.22/min), Blind 5 (0.18/min), Vanish 3 (0.11/min), Shroud of Concealment 2 (0.07/min)                                                                                                                                      Blade Rush 0.36, Sprint 0.43, Adrenaline Rush 0.35, Evasion 2.75 high (review), Keep It Rolling 0.79, Killing Spree 0.35, Preparation 2.36 high (review)
+Warrior-Arms        1      1  Avatar 2 (1.20/min), Bladestorm 2 (1.20/min), Coiled Fangstone 2 (1.20/min), Seed of the Devouring Wild 1 (0.60/min)                                                                  Bladestorm 51 (1.86/min), Avatar 23 (0.84/min), Die by the Sword 12 (0.44/min), Rallying Cry 7 (0.26/min), Liquid Luster 6 (0.22/min), Concentrated Silvermoon Health Potion 3 (0.11/min), Shadowmeld 1 (0.04/min)                                                                                                                                                                                                                                                     Avatar 1.44 high (review), Bladestorm 0.65, Coiled Fangstone  high (review), Seed of the Devouring Wild  high (review)
+
+Boss casts: the reference timeline (s into the fight)
+  spell  name                      n  times
+1235829  Winter's Shroud           0
+1297778  Arc Lightning             0
+1238440  Razor Dive               21  30.5, 35.8, 39.4, 51.5, 58.0, 61.6, 70.1, 73.4, 79.9, 83.5, 90.8, 95.3, 100.5, 106.6, 532.9, 553.5, 574.6, 583.1, 595.2, 604.9, 628.8
+1297701  Rotten Ground           176  32.1, 32.3, 35.4, 47.1, 47.1, 47.1, 47.7, 47.7, 49.5, 51.6, 52.7, 52.7, 52.7, 52.8, 54.2, 64.1, 64.1, 67.8, 67.8, 67.8, 67.8, 68.2, 71.0, 81.2, 84.7, 84.7, 84.9, 85.1, 85.4, 99.3, 103.4, 125.3, 129.3, 129.3, 133.3, 143.4, 143.4, 143.4, 143.4, 144.2, 146.4, 146.6, 146.6, 146.6, 151.1, 161.2, 161.2, 161.6, 161.6, 163.2, 163.7, 164.1, 164.4, 168.5, 168.9, 169.3, 169.8, 170.7, 178.3, 178.6, 178.6, 180.1, 180.5, 181.5, 182.3, 186.3, 195.2, 195.2, 195.2, 195.2, 196.8, 199.7, 199.7, 199.7, 200.4, 203.8, 213.0, 244.1, 250.5, 251.5, 252.0, 260.4, 260.4, 261.6, 261.6, 277.4, 277.4, 277.4, 278.6, 279.8, 279.8, 279.8, 287.8, 288.2, 288.6, 289.4, 289.9, 296.8, 298.0, 299.5, 308.7, 309.0, 312.2, 312.6, 313.9, 314.2, 314.2, 315.0, 329.6, 329.6, 329.6, 530.8, 530.8, 530.8, 531.2, 531.8, 533.2, 534.1, 534.9, 535.2, 535.5, 536.3, 536.4, 547.8, 547.8, 547.8, 547.9, 548.3, 548.3, 548.3, 548.4, 548.9, 549.4, 553.1, 553.1, 553.1, 555.6, 555.6, 555.9, 556.5, 557.7, 564.3, 564.9, 564.9, 564.9, 565.3, 565.3, 570.6, 573.0, 573.0, 573.0, 582.3, 582.8, 582.8, 583.6, 585.0, 585.1, 587.7, 588.3, 591.2, 600.5, 600.5, 600.9, 607.0, 607.0, 607.0, 607.0, 609.4, 609.4, 609.4, 609.4, 617.5, 617.5, 617.5, 617.5, 617.5
+1238760  Starvation Effigy         5  34.5, 59.1, 127.5, 154.2, 178.9
+1238687  Feast of Misery           4  38.1, 132.8, 160.2, 185.7
+1238801  Insatiable Hunger         3  42.6, 162.3, 187.8
+1238053  Mother's Wrath           18  45.6, 46.4, 51.5, 54.4, 141.2, 144.0, 149.2, 149.2, 150.4, 150.7, 277.3, 277.6, 551.1, 553.2, 554.7, 556.6, 694.7, 695.7
+1239394  Scavenge                  1  86.9
+1241214  Earth Bolt                5  167.1, 274.2, 557.2, 564.6, 583.2
+1234681  Ravenous Bellow           2  279.5, 321.6
+1234021  Earthshatter Slam         1  291.9
+1235075  Resourceful Measures      1  294.2
+1297696  Healing Breeze            1  297.0
+1234233  Spoiled Supplies          5  302.0, 347.0, 387.9, 428.0, 468.0
+1235129  Bonespike Slam            5  334.5, 378.5, 421.9, 459.5, 499.5
+1235405  Bonespiked               27  340.5, 343.4, 343.6, 345.6, 349.3, 355.4, 355.7, 356.3, 358.1, 359.0, 360.0, 360.2, 361.3, 361.9, 377.7, 438.6, 440.3, 441.1, 443.2, 472.7, 473.0, 473.6, 475.4, 476.1, 477.2, 477.5, 480.8
+1235072  Resourceful Measures      1  344.1
+1235125  Hearty Bellow             4  366.5, 406.7, 446.8, 486.8
+1235076  Resourceful Measures      1  414.6
+1309947  Harsh Winter              1  509.4
+1241226  Bloodrush                13  650.2, 650.2, 650.2, 655.7, 655.7, 673.2, 673.3, 673.3, 789.7, 789.7, 896.3, 896.3, 896.3
+1239860  Cryo Surge                8  680.1, 700.8, 722.6, 742.0, 803.1, 822.6, 843.2, 863.1
+1296518  Rumbling Ward            16  680.1, 698.3, 716.5, 737.2, 757.8, 800.7, 819.8, 838.3, 856.5, 875.3, 897.1, 928.4, 947.0, 965.2, 983.4, 1008.9
+1241463  Glacial Tomb              8  682.1, 702.8, 724.6, 801.5, 819.3, 842.8, 862.7, 883.3
+1240280  Pulverize                 5  690.2, 719.3, 809.2, 837.5, 870.8
+1266178  Snowdrift                 2  757.6, 866.6
+1309919  Frigid Roar               3  907.1, 908.3, 963.8
+1235548  Glacial Torment           4  928.2, 990.5, 1053.6, 1116.8
+1235623  Raging Squall             4  936.2, 998.5, 1061.7, 1124.9
+1236289  Blizzard's Wrath          6  942.3, 1002.7, 1065.6, 1066.1, 1127.8, 1130.9
+1235783  Shattering Frostspike     4  947.6, 1010.7, 1073.9, 1137.0
+1234314  Snowdrift                 6  962.6, 979.0, 1023.9, 1028.9, 1089.2, 1095.1
+1235656  Frozen Tempest            3  974.0, 1037.2, 1100.4
+1297749  Frozen Tempest            2  981.7, 981.9
+1253083  Create Bonfire            1  1144.1
+1246957  Primal Echo               9  1183.2, 1211.2, 1222.1, 1234.2, 1245.1, 1257.3, 1268.2, 1280.4, 1303.4
+1246847  Shoot                   141  1202.1, 1204.5, 1208.1, 1212.2, 1215.2, 1217.9, 1220.3, 1222.7, 1225.1, 1227.6, 1230.0, 1232.4, 1235.2, 1238.5, 1240.9, 1243.3, 1245.7, 1248.7, 1251.8, 1254.3, 1256.7, 1259.1, 1261.5, 1265.2, 1267.6, 1270.0, 1272.5, 1274.9, 1277.3, 1280.3, 1283.4, 1285.8, 1288.2, 1309.0, 1311.3, 1435.1, 1436.3, 1438.7, 1438.7, 1441.6, 1441.6, 1443.6, 1443.6, 1446.0, 1446.0, 1448.4, 1448.4, 1450.8, 1450.8, 1453.3, 1453.3, 1455.7, 1456.7, 1458.1, 1459.3, 1461.8, 1463.0, 1465.0, 1465.4, 1467.8, 1467.8, 1470.2, 1470.2, 1472.7, 1472.7, 1475.1, 1475.1, 1477.5, 1477.5, 1480.0, 1482.4, 1482.4, 1484.8, 1484.8, 1488.5, 1489.7, 1490.9, 1492.1, 1493.3, 1494.5, 1495.7, 1497.0, 1498.2, 1499.4, 1500.6, 1501.8, 1503.5, 1504.3, 1506.7, 1509.1, 1509.6, 1511.6, 1514.0, 1514.3, 1516.4, 1517.6, 1518.8, 1520.0, 1521.2, 1522.4, 1523.7, 1524.9, 1527.2, 1527.3, 1529.7, 1529.7, 1532.1, 1534.6, 1537.0, 1537.3, 1540.6, 1540.6, 1543.1, 1545.5, 1547.9, 1550.8, 1554.0, 1556.4, 1558.9, 1561.3, 1563.7, 1567.4, 1569.8, 1572.2, 1576.3, 1579.5, 1582.0, 1584.4, 1586.8, 1589.3, 1592.9, 1595.3, 1597.8, 1601.5, 1603.9, 1606.3, 1608.7, 1611.1, 1613.5, 1616.0, 1619.6
+1246820  Magma Totem              10  1208.6, 1212.2, 1224.3, 1228.0, 1240.1, 1243.7, 1256.3, 1259.5, 1271.7, 1275.3
+1246821  Searing Magma            10  1208.6, 1212.2, 1224.4, 1228.0, 1240.2, 1243.8, 1256.3, 1259.5, 1271.7, 1275.3
+1246860  Bestial Wrath            16  1208.6, 1235.3, 1262.0, 1288.7, 1431.9, 1433.1, 1458.5, 1459.8, 1485.3, 1486.5, 1510.8, 1514.4, 1537.4, 1564.1, 1589.7, 1616.4
+1266207  Reposition               16  1212.2, 1277.7, 1305.7, 1430.6, 1435.5, 1453.7, 1462.2, 1478.0, 1485.3, 1501.0, 1512.0, 1524.1, 1537.4, 1548.4, 1572.6, 1598.2
+1246986  Poison Spear Volley       8  1215.0, 1221.1, 1233.2, 1240.5, 1251.4, 1262.3, 1285.4, 1308.5
+1246687  Lightning Bolt            1  1239.3
+1290205  Lightning Bolt            2  1302.7, 1345.6
+1296722  Earthquake                6  1310.5, 1326.3, 1342.0, 1357.8, 1373.6, 1389.4
+1309925  Volatile Totem            3  1316.8, 1349.6, 1378.7
+1251027  Gravely Wounded           1  1397.4
+1264753  Heal                      1  1397.5
+1242860  Echoing Maul              7  1432.1, 1457.2, 1497.2, 1522.2, 1563.6, 1587.2, 1628.2
+1243569  Overwhelming Onslaught    7  1436.2, 1461.1, 1501.2, 1526.2, 1566.2, 1591.2, 1631.2
+1297792  Overwhelming Onslaught    7  1443.2, 1468.1, 1508.2, 1533.2, 1573.2, 1598.2, 1638.2
+1297797  Forceful Slam             6  1451.2, 1476.2, 1516.2, 1541.2, 1581.2, 1606.2
+1243011  Fury of the War God       3  1477.2, 1542.2, 1607.2
+1243273  Fury of the War God       3  1477.2, 1542.2, 1607.2
+1243002  Fury of the War God       3  1478.2, 1543.2, 1608.2
+
+Boss cast timing against the reference (our casts: the boss script's Server.log lines, logged when it starts the cast; reference: the reference's cast starts (a cast bar's begincast, an instant cast's time); both sides cut at 99.8 s, the shorter kill)
+count and mean interval ratio = ours / reference, ok within 0.75 - 1.33; times in s from the pull
+spell    name               n  ref_n  count  flag     first  ref_first  every  ref_every  every_vs  every_flag
+1241214  Earth Bolt         0      7   0.00  missing              28.5               9.6            n/a
+1238440  Razor Dive         0     12   0.00  missing              30.5               5.9            n/a
+1297701  Rotten Ground      0     20   0.00  missing              32.1               3.5            n/a
+1238760  Starvation Effigy  0      2   0.00  missing              33.0              24.6            n/a
+1297696  Healing Breeze     0      3   0.00  missing              35.8              28.7            n/a
+1238687  Feast of Misery    0      1   0.00  missing              36.6                              n/a
+1238801  Insatiable Hunger  0      3   0.00  missing              36.6              12.3            n/a
+1238053  Mother's Wrath     0      4   0.00  missing              45.6               2.9            n/a
+1239394  Scavenge           0      1   0.00  missing              83.9                              n/a
+  1241214 Earth Bolt: ours -; reference 28.5, 43.4, 49.5, 58.0, 72.6, 78.7, 86.0
+  1238440 Razor Dive: ours -; reference 30.5, 35.8, 39.4, 51.5, 58.0, 61.6, 70.1, 73.4, ...
+  1297701 Rotten Ground: ours -; reference 32.1, 32.3, 35.4, 47.1, 47.7, 49.5, 51.6, 52.7, ...
+  1238760 Starvation Effigy: ours -; reference 33.0, 57.6
+  1297696 Healing Breeze: ours -; reference 35.8, 65.3, 93.2
+  1238687 Feast of Misery: ours -; reference 36.6
+  1238801 Insatiable Hunger: ours -; reference 36.6, 43.0, 61.2
+  1238053 Mother's Wrath: ours -; reference 45.6, 46.4, 51.5, 54.4
+  1239394 Scavenge: ours -; reference 83.9
+Below: our stage notes beside the reference phases, then the timed boss-script notes.
+no phases in either
+no encounter notes besides cooldowns
+
+review: 38 items where ours is better than the reference beyond 1.33 (damage taken under 0.75) (33 ability, 2 raid, 3 role); an unverified sandbox value, not good play; --json: ref.review
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1903e encounter 2 --json)

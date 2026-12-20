@@ -1,0 +1,80 @@
+instance i1: party seen behind the barrier: Kukokarna, Saedragliaxa, Tretrarreisa, Tuflashora, Viadoka
+  Onslaught 1 at +13.0 s: ticks 2/5 5/5 5/5; ticks with every seen member behind 2/3
+      +21.0 s up: Kukokarna, Viadoka
+      +22.0 s up: Saedragliaxa, Tretrarreisa, Tuflashora, Kukokarna, Viadoka
+      +23.0 s up: Saedragliaxa, Tretrarreisa, Tuflashora, Kukokarna, Viadoka
+  Onslaught 2 at +38.0 s: ticks 4/5 5/5 5/5; ticks with every seen member behind 2/3
+      +46.0 s up: Saedragliaxa, Tretrarreisa, Tuflashora, Viadoka
+      +47.0 s up: Saedragliaxa, Tretrarreisa, Tuflashora, Kukokarna, Viadoka
+      +48.0 s up: Saedragliaxa, Tretrarreisa, Tuflashora, Kukokarna, Viadoka
+  Onslaught 3 at +78.0 s: ticks 4/5 5/5 5/5; ticks with every seen member behind 2/3
+      +86.0 s up: Saedragliaxa, Tretrarreisa, Kukokarna, Viadoka
+      +87.0 s up: Saedragliaxa, Tretrarreisa, Tuflashora, Kukokarna, Viadoka
+      +88.0 s up: Saedragliaxa, Tretrarreisa, Tuflashora, Kukokarna, Viadoka
+  Forceful Slam 1 at +28.0 s: hits 1 Viadoka
+  Forceful Slam 2 at +53.0 s: hits 5 Saedragliaxa, Tuflashora, Kukokarna, Viadoka, Tretrarreisa
+  Forceful Slam 3 at +93.0 s: hits 1 Viadoka
+instance i2: party seen behind the barrier: Kukokarnb, Saedragliaxb, Tretrarreisb, Tuflashorb, Viadokb
+  end -40.0 s after the pull: Nalorakk: evades (13 Echoes despawn)
+  Onslaught 1 at +-186.0 s: ticks 4/5 5/5 5/5; ticks with every seen member behind 2/3
+      +-178.0 s up: Saedragliaxb, Tretrarreisb, Kukokarnb, Viadokb
+      +-177.0 s up: Saedragliaxb, Tretrarreisb, Tuflashorb, Kukokarnb, Viadokb
+      +-176.0 s up: Saedragliaxb, Tretrarreisb, Tuflashorb, Kukokarnb, Viadokb
+  Onslaught 2 at +-161.0 s: ticks 4/5 4/5 4/5; ticks with every seen member behind 0/3; never behind: Kukokarnb
+      +-153.0 s up: Saedragliaxb, Tretrarreisb, Tuflashorb, Viadokb
+      +-152.0 s up: Saedragliaxb, Tretrarreisb, Tuflashorb, Viadokb
+      +-151.0 s up: Saedragliaxb, Tretrarreisb, Tuflashorb, Viadokb
+  Onslaught 3 at +-121.0 s: ticks 4/5 4/5 4/5; ticks with every seen member behind 0/3; never behind: Kukokarnb
+      +-113.0 s up: Saedragliaxb, Tretrarreisb, Tuflashorb, Viadokb
+      +-112.0 s up: Saedragliaxb, Tretrarreisb, Tuflashorb, Viadokb
+      +-111.0 s up: Saedragliaxb, Tretrarreisb, Tuflashorb, Viadokb
+  Onslaught 4 at +-96.0 s: ticks 0/5 1/5 1/5; ticks with every seen member behind 0/3; never behind: Saedragliaxb, Tretrarreisb, Tuflashorb, Viadokb
+      +-88.0 s up: none
+      +-87.0 s up: Kukokarnb
+      +-86.0 s up: Kukokarnb
+  Onslaught 5 at +-56.0 s: ticks 0/5(down) 0/5(down) 0/5(down); ticks with every seen member behind 0/3; never behind: Kukokarnb, Saedragliaxb, Tretrarreisb, Tuflashorb, Viadokb
+      +-48.0 s down: none
+      +-47.0 s down: none
+      +-46.0 s down: none
+  Onslaught 6 at +13.0 s: ticks 3/5 4/5 5/5; ticks with every seen member behind 1/3
+      +21.0 s up: Saedragliaxb, Kukokarnb, Viadokb
+      +22.0 s up: Saedragliaxb, Tuflashorb, Kukokarnb, Viadokb
+      +23.0 s up: Saedragliaxb, Tretrarreisb, Tuflashorb, Kukokarnb, Viadokb
+  Forceful Slam 1 at +-171.0 s: hits 1 Viadokb
+  Forceful Slam 2 at +-146.0 s: hits 5 Kukokarnb, Tretrarreisb, Saedragliaxb, Tuflashorb, Viadokb
+  Forceful Slam 3 at +-106.0 s: hits 1 Viadokb
+  Forceful Slam 4 at +-81.0 s: hits 0 none UNSOAKED
+  Forceful Slam 5 at +-41.0 s: hits 0 none UNSOAKED
+  Forceful Slam 6 at +28.0 s: hits 1 Viadokb
+instance i3: party seen behind the barrier: Kukokarnc, Saedragliaxc, Tretrarreisc, Tuflashorc, Viadokc
+  end 193.6 s after the pull: Nalorakk: evades (0 Echoes despawn)
+  Onslaught 1 at +13.0 s: ticks 3/5 5/5 5/5; ticks with every seen member behind 2/3
+      +21.0 s up: Tretrarreisc, Kukokarnc, Viadokc
+      +22.0 s up: Saedragliaxc, Tretrarreisc, Tuflashorc, Kukokarnc, Viadokc
+      +23.0 s up: Saedragliaxc, Tretrarreisc, Tuflashorc, Kukokarnc, Viadokc
+  Onslaught 2 at +38.0 s: ticks 5/5 5/5 5/5; ticks with every seen member behind 3/3
+      +46.0 s up: Saedragliaxc, Tretrarreisc, Tuflashorc, Kukokarnc, Viadokc
+      +47.0 s up: Saedragliaxc, Tretrarreisc, Tuflashorc, Kukokarnc, Viadokc
+      +48.0 s up: Saedragliaxc, Tretrarreisc, Tuflashorc, Kukokarnc, Viadokc
+  Onslaught 3 at +78.0 s: ticks 2/5 2/5 2/5; ticks with every seen member behind 0/3; never behind: Kukokarnc, Saedragliaxc, Tuflashorc
+      +86.0 s up: Tretrarreisc, Viadokc
+      +87.0 s up: Tretrarreisc, Viadokc
+      +88.0 s up: Tretrarreisc, Viadokc
+  Onslaught 4 at +103.0 s: ticks 1/5 1/5 1/5; ticks with every seen member behind 0/3; never behind: Kukokarnc, Saedragliaxc, Tretrarreisc, Tuflashorc
+      +111.0 s up: Viadokc
+      +112.0 s up: Viadokc
+      +113.0 s up: Viadokc
+  Onslaught 5 at +143.0 s: ticks 0/5 0/5 0/5; ticks with every seen member behind 0/3; never behind: Kukokarnc, Saedragliaxc, Tretrarreisc, Tuflashorc, Viadokc
+      +151.0 s up: none
+      +152.6 s up: none
+      +153.0 s up: none
+  Onslaught 6 at +168.0 s: ticks 0/5 0/5 0/5; ticks with every seen member behind 0/3; never behind: Kukokarnc, Saedragliaxc, Tretrarreisc, Tuflashorc, Viadokc
+      +176.0 s up: none
+      +177.0 s up: none
+      +178.0 s up: none
+  Forceful Slam 1 at +28.0 s: hits 2 Viadokc, Kukokarnc
+  Forceful Slam 2 at +53.0 s: hits 5 Kukokarnc, Tuflashorc, Viadokc, Saedragliaxc, Tretrarreisc
+  Forceful Slam 3 at +93.0 s: hits 1 Viadokc
+  Forceful Slam 4 at +118.0 s: hits 1 Viadokc
+  Forceful Slam 5 at +158.0 s: hits 0 none UNSOAKED
+  Forceful Slam 6 at +183.0 s: hits 0 none UNSOAKED

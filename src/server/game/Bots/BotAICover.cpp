@@ -25,14 +25,19 @@ namespace
     constexpr float COVER_MIN_YD = 1.0f;           // nearer than this to the cover the bearing from it means nothing
     constexpr float COVER_ARRIVED_YD = 1.5f;       // a member this near its spot has arrived
 
-    /// The cover window of one rule now: the caster's cast at a covering creature, else a covering creature holding the
-    /// cast's aura and the nearest living caster.
+    /// The cover window of one rule now: the caster's cast of the rule's spell (the covering creature its target, else
+    /// the one nearest the caster), else a covering creature holding the cast's aura and the nearest living caster.
     bool FindCover(Player* bot, BotEncounter::CoverRule const& rule, Creature*& cover, Creature*& caster)
     {
         cover = nullptr;
         caster = nullptr;
         std::list<Creature*> casters;
         bot->GetCreatureListWithEntryInGrid(casters, rule.CasterEntry, COVER_SEARCH_YD);
+        std::list<Creature*> covers;
+        bot->GetCreatureListWithEntryInGrid(covers, rule.CoverEntry, COVER_SEARCH_YD);
+        std::erase_if(covers, [](Creature const* candidate) { return !candidate->IsAlive(); });
+        if (covers.empty())
+            return false;
         Creature* nearestCaster = nullptr;
         for (Creature* const candidate : casters)
         {
@@ -43,27 +48,44 @@ namespace
             Spell const* const spell = candidate->GetCurrentSpell(CURRENT_GENERIC_SPELL);
             if (!spell || spell->GetSpellInfo()->Id != rule.CastSpell)
                 continue;
+            caster = candidate;
             Unit* const target = spell->m_targets.GetUnitTarget();
-            if (Creature* const targetCreature = target ? target->ToCreature() : nullptr; targetCreature && targetCreature->GetEntry() == rule.CoverEntry
-                && targetCreature->IsAlive())
-            {
-                cover = targetCreature;
-                caster = candidate;
-                return true;
-            }
+            for (Creature* const covering : covers)
+                if (covering == target)
+                    cover = covering;
+            if (!cover)
+                cover = *std::min_element(covers.begin(), covers.end(), [candidate](Creature const* a, Creature const* b)
+                {
+                    return candidate->GetExactDist2dSq(a) < candidate->GetExactDist2dSq(b);
+                });
+            return true;
         }
         if (!nearestCaster)
             return false;
-        std::list<Creature*> covers;
-        bot->GetCreatureListWithEntryInGrid(covers, rule.CoverEntry, COVER_SEARCH_YD);
         for (Creature* const candidate : covers)
-            if (candidate->IsAlive() && candidate->HasAura(rule.CastSpell))
+            if (candidate->HasAura(rule.CastSpell))
             {
                 cover = candidate;
                 caster = nearestCaster;
                 return true;
             }
         return false;
+    }
+
+    /// Where the covering creature stands for the window: the end of its move while it moves (a leap to its spot).
+    void CoverPosition(Creature const* cover, float& x, float& y)
+    {
+        x = cover->GetPositionX();
+        y = cover->GetPositionY();
+        if (cover->movespline && !cover->movespline->Finalized())
+        {
+            G3D::Vector3 const dest = cover->movespline->FinalDestination();
+            if (dest.x != 0.0f || dest.y != 0.0f)
+            {
+                x = dest.x;
+                y = dest.y;
+            }
+        }
     }
 }
 
@@ -115,14 +137,17 @@ bool BotAI::UpdateEncounterCover()
         count = uint32(others.size());
         yd = rule->StandYd;
     }
+    float coverX = 0.0f;
+    float coverY = 0.0f;
+    CoverPosition(cover, coverX, coverY);
     float x = 0.0f;
     float y = 0.0f;
-    BotEncounter::CoverSpot(cover->GetPositionX(), cover->GetPositionY(), caster->GetPositionX(), caster->GetPositionY(), yd,
-        tank ? 0.0f : rule->HalfArc, index, count, x, y);
+    BotEncounter::CoverSpot(coverX, coverY, caster->GetPositionX(), caster->GetPositionY(), yd, tank ? 0.0f : rule->HalfArc, index, count,
+        x, y);
 
     float const spotYd = me->GetExactDist2d(x, y);
-    bool const inCover = BotEncounter::InCover(cover->GetPositionX(), cover->GetPositionY(), caster->GetPositionX(), caster->GetPositionY(),
-        me->GetPositionX(), me->GetPositionY(), COVER_MIN_YD, yd + COVER_HOLD_SLACK_YD, rule->HalfArc);
+    bool const inCover = BotEncounter::InCover(coverX, coverY, caster->GetPositionX(), caster->GetPositionY(), me->GetPositionX(),
+        me->GetPositionY(), COVER_MIN_YD, yd + COVER_HOLD_SLACK_YD, rule->HalfArc);
     bool const arrived = spotYd <= COVER_ARRIVED_YD || (!tank && inCover);
 
     uint32 const now = getMSTime();
@@ -142,8 +167,8 @@ bool BotAI::UpdateEncounterCover()
         if (!_coverArrivedLogged)
         {
             _coverArrivedLogged = true;
-            TC_LOG_INFO("bots", "Bot cover: {} behind {} ({:.1f} yd from it, {:.1f} yd from the spot)", me->GetName(), cover->GetName(),
-                me->GetExactDist2d(cover), spotYd);
+            TC_LOG_INFO("bots", "Bot cover: {} behind {} ({:.1f} yd from its spot ({:.1f}, {:.1f}), {:.1f} yd from the slot)", me->GetName(),
+                cover->GetName(), me->GetExactDist2d(coverX, coverY), coverX, coverY, spotYd);
         }
         if (me->isMoving() && _encounterMoveGen
             && me->GetMotionMaster()->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE) == _encounterMoveGen)
