@@ -1,0 +1,21 @@
+01:25:11 Viadok       Group.pull.pull              (4332,-4987,101) {"picker": "walk_clear", "name": "Thornclaw Gatherer", "pull_n": 1, "result": "pulling"}
+01:25:23 Viadok       Group.pull.pull              (4335,-5002,102) {"picker": "walk_clear", "name": "Spirit of Hunger", "pull_n": 2, "result": "pulling"}
+01:25:47 Viadok       Group.pull.pull              (4302,-4988,96) {"picker": "engaged", "name": "Keen-Eyed Striker", "pull_n": 3, "result": "pulling"}
+01:25:59 Viadok       Group.pull.pull              (4297,-4976,97) {"picker": "walk_clear", "name": "Keen-Eyed Striker", "pull_n": 4, "result": "pulling"}
+01:26:13 Viadok       Group.pull.pull              (4290,-4965,92) {"picker": "walk_clear", "name": "Keen-Eyed Striker", "pull_n": 5, "result": "pulling"}
+01:26:29 Viadok       Group.pull.pull              (4281,-4974,88) {"picker": "walk_clear", "name": "Thornclaw Gatherer", "pull_n": 6, "result": "pulling"}
+01:26:48 Viadok       Group.pull.pull              (4269,-4990,86) {"picker": "walk_clear", "name": "Spirit of Hunger", "pull_n": 7, "result": "pulling"}
+01:27:06 Viadok       Group.pull.pull              (4240,-5023,92) {"picker": "walk_clear", "name": "Curious Yearling", "pull_n": 8, "result": "pulling"}
+01:27:21 Viadok       Group.pull.pull              (4225,-5049,86) {"picker": "walk_clear", "name": "Curious Yearling", "pull_n": 9, "result": "pulling"}
+01:27:44 Viadok       Combat.death.died            (4166,-5110,95) {"killer_name": ""}
+01:27:44 Tuflashor    Group.recovery.start         (4163,-5114,96) {"route_points": 70, "in_combat": true, "dead": 1}
+01:27:44 Viadok       Group.recovery.point         (4166,-5110,95) {"why": "corpse", "route_goal": 69, "route_points": 70, "anchor": "Viadok"}
+01:27:44 Viadok       Group.recovery.call          (4166,-5110,95) {"call": "wait_res", "carrier": "Tuflashor", "dead_ms": 0, "wipe": false}
+01:28:30 Kukokarn     Combat.rotation.resurrect    (4166,-5110,95) {"target": "Viadok", "spell": 2008, "in_combat": false}
+01:28:39 Viadok       Combat.death.revived         (4166,-5110,95) {"how": "resurrected_by_player", "dead_ms": 54997}
+01:28:39 Tuflashor    Group.recovery.resume_state  (4166,-5110,95) {"state": "top_up", "seconds": 54.797, "buffs_missing": 1, "lacking": "Viadok: Skyfury", "bound": false}
+01:28:45 Tuflashor    Group.recovery.resume_state  (4166,-5110,95) {"state": "go", "seconds": 60.812, "buffs_missing": 0, "lacking": "", "bound": false}
+01:28:45 Tuflashor    Group.recovery.resume        (4166,-5110,95) {"seconds": 60.812, "wipe": false, "run_backs": 0, "bound": false}
+01:29:29 Viadok       Group.pull.pull              (4189,-5162,99) {"picker": "walk_clear", "name": "Keen-Eyed Striker", "pull_n": 10, "result": "pulling"}
+
+recovery at 01:27:44: death(s), 0 death(s); first death to resume 61 s; first death to next pull 104 s

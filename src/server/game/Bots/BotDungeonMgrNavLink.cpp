@@ -984,12 +984,11 @@ bool BotDungeonMgr::UpdateCross(Player* bot, uint32 now, bool movementOverridden
 
     // A hop yields to a mechanic. A ground/front-arc hazard owns the bot's
     // movement and its escape spline must not be overwritten by the
-    // hop's re-emit; a wipe owns it too, and a hop that returned true
-    // here would make `UpdateWipe` unreachable for this bot for up to the 12 s
-    // deadline. Either way the hop is *dropped* (one line) and the tick handed
+    // hop's re-emit; a wipe owns it too, unless the member's own recovery order (`BotRecoveryOrders`, a run-back
+    // or regroup) took the hop. Either way the hop is *dropped* (one line) and the tick handed
     // back - the per-link cooldown still keeps the crossing from re-committing at
     // once.
-    if (movementOverridden || run.Wipe)
+    if (movementOverridden || (run.Wipe && !run.Recovery.Holds.count(bot->GetGUID())))
     {
         crossRow("dropped").Str("why", movementOverridden ? "hazard" : "wipe").Emit();
         // A swim hop a mechanic cut short leaves the bot in the pool: its link is free again for the next probe.

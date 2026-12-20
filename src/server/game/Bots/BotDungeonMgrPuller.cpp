@@ -73,7 +73,7 @@ bool BotDungeonMgr::PullerPrelude(Player* bot, Run& run, uint32 now)
     // The pull does not restart the wipe. While the party is
     // regrouping, the run opens no new pack, does not re-open the one it lost, and
     // does not let the close-in watchdog tear the pulled pack's book down (that
-    // would lose the pull it has already paid for). `WipeRegroup` owns the
+    // would lose the pull it has already paid for). `BotRecoveryOrders` owns the
     // members' movement; 0204's rule still holds one level up - a corpse that is
     // not coming back must not hold the run for good - because the wipe itself is
     // bounded (`Bot.Dungeon.WipeRecoverySeconds` / `WipeMaxRecoveries`) and the

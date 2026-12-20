@@ -1,0 +1,65 @@
+01:13:09 Viadok       Combat.death.died            (4162,-5104,95) {"killer_name": ""}
+01:13:09 Tuflashor    Group.recovery.start         (4169,-5107,95) {"route_points": 75, "in_combat": true, "dead": 1}
+01:13:09 Viadok       Group.recovery.call          (4162,-5104,95) {"call": "wait_res", "carrier": "Tuflashor", "dead_ms": 0, "wipe": false}
+01:13:15 Tretrarreis  Combat.death.died            (4128,-5119,100) {"killer_name": "Territorial Matriarch"}
+01:13:15 Tretrarreis  Group.recovery.call          (4128,-5119,100) {"call": "wait_res", "carrier": "Tuflashor", "dead_ms": 0, "wipe": false}
+01:13:17 Tuflashor    Combat.death.died            (4151,-5109,96) {"killer_name": "Territorial Matriarch"}
+01:13:17 Kukokarn     Group.wipe.wipe              (4197,-5099,95) {"dead": 3, "result": "detected"}
+01:13:17 Kukokarn     Group.recovery.point         (4197,-5099,95) {"why": "wipe", "route_goal": 65, "route_points": 75}
+01:13:17 Tuflashor    Group.recovery.call          (4151,-5109,96) {"call": "release", "carrier": "Kukokarn", "dead_ms": 0, "wipe": true}
+01:13:17 Viadok       Group.recovery.call          (4162,-5104,95) {"call": "release", "carrier": "Kukokarn", "dead_ms": 8550, "wipe": true}
+01:13:17 Tretrarreis  Group.recovery.call          (4128,-5119,100) {"call": "release", "carrier": "Kukokarn", "dead_ms": 2008, "wipe": true}
+01:13:17 Tuflashor    Combat.death.held            (4151,-5109,96) {"rule": "RecoveryRelease"}
+01:13:17 Viadok       Combat.death.held            (4162,-5104,95) {"rule": "RecoveryRelease"}
+01:13:17 Tretrarreis  Combat.death.held            (4128,-5119,100) {"rule": "RecoveryRelease"}
+01:13:23 Viadok       Combat.death.revived         (4411,-4920,19) {"how": "dungeon_entrance", "dead_ms": 13978}
+01:13:23 Tuflashor    Combat.death.revived         (4411,-4920,19) {"how": "dungeon_entrance", "dead_ms": 6323}
+01:13:24 Tretrarreis  Combat.death.revived         (4411,-4920,19) {"how": "dungeon_entrance", "dead_ms": 8662}
+01:13:24 Tuflashor    Group.recovery.resume_state  (4408,-4921,19) {"state": "wait", "seconds": 15.085, "buffs_missing": 4, "lacking": "Tuflashor: Skyfury; Viadok: Skyfury; Tretrarreis: Mark of the Wild/Skyfury", "bound": false}
+01:13:30 Viadok       Group.recovery.skip          (4445,-4927,13) {"route_at": 2, "yd": 7.9738593101501465, "stalled_ms": 6009}
+01:13:30 Tretrarreis  Group.recovery.skip          (4439,-4927,14) {"route_at": 1, "yd": 6.660333156585693, "stalled_ms": 6008}
+01:13:36 Viadok       Group.recovery.skip          (4453,-4927,13) {"route_at": 3, "yd": 20.36865234375, "stalled_ms": 6003}
+01:13:36 Tretrarreis  Group.recovery.skip          (4445,-4927,13) {"route_at": 2, "yd": 20.50743293762207, "stalled_ms": 6003}
+01:13:42 Viadok       Group.recovery.skip          (4459,-4928,14) {"route_at": 4, "yd": 20.907072067260742, "stalled_ms": 6004}
+01:13:42 Tretrarreis  Group.recovery.skip          (4453,-4927,13) {"route_at": 3, "yd": 20.36865234375, "stalled_ms": 6005}
+01:13:48 Viadok       Group.recovery.skip          (4466,-4924,14) {"route_at": 5, "yd": 20.331504821777344, "stalled_ms": 6007}
+01:13:48 Tretrarreis  Group.recovery.skip          (4459,-4928,14) {"route_at": 4, "yd": 20.907072067260742, "stalled_ms": 6008}
+01:13:54 Viadok       Group.recovery.skip          (4472,-4920,13) {"route_at": 6, "yd": 20.717906951904297, "stalled_ms": 6008}
+01:13:54 Tretrarreis  Group.recovery.skip          (4466,-4924,14) {"route_at": 5, "yd": 20.331504821777344, "stalled_ms": 6007}
+01:14:00 Viadok       Group.recovery.skip          (4477,-4916,13) {"route_at": 7, "yd": 20.11920928955078, "stalled_ms": 6002}
+01:14:00 Tretrarreis  Group.recovery.skip          (4472,-4920,13) {"route_at": 6, "yd": 20.717906951904297, "stalled_ms": 6004}
+01:14:06 Tretrarreis  Group.recovery.skip          (4477,-4916,13) {"route_at": 7, "yd": 20.11920928955078, "stalled_ms": 6003}
+01:14:08 Tuflashor    Group.recovery.resume_state  (4435,-4929,14) {"state": "gather", "seconds": 59.369, "buffs_missing": 3, "lacking": "Tuflashor: Skyfury; Viadok: Skyfury; Tretrarreis: Skyfury", "bound": false}
+01:14:08 Viadok       Group.recovery.skip          (4417,-4923,18) {"route_at": 8, "yd": 9.55451774597168, "stalled_ms": 6003}
+01:14:14 Tretrarreis  Group.recovery.skip          (4404,-4926,20) {"route_at": 8, "yd": 9.331039428710938, "stalled_ms": 6002}
+01:14:14 Viadok       Group.recovery.skip          (4380,-4942,23) {"route_at": 9, "yd": 48.83823013305664, "stalled_ms": 6000}
+01:14:15 Tuflashor    Group.recovery.skip          (4432,-4930,13) {"route_at": 0, "yd": 23.241193771362305, "stalled_ms": 6009}
+01:14:20 Tretrarreis  Group.recovery.skip          (4371,-4949,26) {"route_at": 9, "yd": 62.45585250854492, "stalled_ms": 6009}
+01:14:20 Viadok       Group.recovery.skip          (4370,-4950,26) {"route_at": 10, "yd": 94.90428924560547, "stalled_ms": 6008}
+01:14:21 Tuflashor    Group.recovery.skip          (4432,-4930,13) {"route_at": 1, "yd": 19.205717086791992, "stalled_ms": 6008}
+01:14:26 Tretrarreis  Group.recovery.skip          (4370,-4951,26) {"route_at": 10, "yd": 106.05537414550781, "stalled_ms": 6006}
+01:14:26 Viadok       Group.recovery.skip          (4370,-4950,26) {"route_at": 11, "yd": 112.08504486083984, "stalled_ms": 6006}
+01:14:27 Tuflashor    Group.recovery.skip          (4432,-4930,13) {"route_at": 2, "yd": 13.702574729919434, "stalled_ms": 6006}
+01:14:32 Tretrarreis  Group.recovery.skip          (4370,-4951,26) {"route_at": 11, "yd": 111.91873931884766, "stalled_ms": 6001}
+01:14:33 Tuflashor    Group.recovery.skip          (4432,-4930,13) {"route_at": 3, "yd": 7.179541110992432, "stalled_ms": 6001}
+01:14:33 Viadok       Group.recovery.skip          (4370,-4951,26) {"route_at": 12, "yd": 80.12798309326172, "stalled_ms": 6002}
+01:14:38 Tretrarreis  Group.recovery.skip          (4370,-4951,26) {"route_at": 12, "yd": 81.80077362060547, "stalled_ms": 6007}
+01:14:39 Tuflashor    Group.recovery.skip          (4432,-4930,13) {"route_at": 5, "yd": 7.322200775146484, "stalled_ms": 6000}
+01:14:43 Viadok       Group.recovery.skip          (4370,-4950,26) {"route_at": 13, "yd": 82.37317657470703, "stalled_ms": 6005}
+01:14:45 Tuflashor    Group.recovery.skip          (4432,-4930,13) {"route_at": 6, "yd": 13.291975975036621, "stalled_ms": 6001}
+01:14:47 Tretrarreis  Group.recovery.skip          (4370,-4952,26) {"route_at": 13, "yd": 81.82884979248047, "stalled_ms": 6005}
+01:14:49 Viadok       Group.recovery.skip          (4370,-4952,26) {"route_at": 14, "yd": 84.04072570800781, "stalled_ms": 6005}
+01:14:51 Tuflashor    Group.recovery.skip          (4432,-4930,13) {"route_at": 7, "yd": 20.907072067260742, "stalled_ms": 6003}
+01:14:56 Viadok       Group.recovery.skip          (4370,-4952,27) {"route_at": 15, "yd": 85.76823425292969, "stalled_ms": 6000}
+01:14:57 Tuflashor    Group.recovery.skip          (4382,-4935,24) {"route_at": 8, "yd": 27.38511848449707, "stalled_ms": 6000}
+01:14:59 Tretrarreis  Group.recovery.skip          (4370,-4951,26) {"route_at": 14, "yd": 83.57681274414062, "stalled_ms": 6005}
+01:15:03 Tuflashor    Group.recovery.skip          (4370,-4951,26) {"route_at": 9, "yd": 84.84318542480469, "stalled_ms": 6007}
+01:15:04 Viadok       Group.recovery.skip          (4371,-4952,26) {"route_at": 16, "yd": 86.55199432373047, "stalled_ms": 6002}
+01:15:08 Tretrarreis  Group.recovery.skip          (4370,-4950,26) {"route_at": 15, "yd": 85.43843078613281, "stalled_ms": 6003}
+01:15:09 Tuflashor    Group.recovery.skip          (4370,-4952,27) {"route_at": 10, "yd": 106.06623077392578, "stalled_ms": 6005}
+01:15:15 Viadok       Group.recovery.skip          (4371,-4952,26) {"route_at": 17, "yd": 88.37417602539062, "stalled_ms": 6005}
+01:15:15 Tuflashor    Group.recovery.skip          (4370,-4951,26) {"route_at": 11, "yd": 112.27230072021484, "stalled_ms": 6004}
+01:15:22 Tuflashor    Group.recovery.skip          (4370,-4951,26) {"route_at": 12, "yd": 80.11860656738281, "stalled_ms": 6008}
+01:15:22 Viadok       Group.recovery.skip          (4371,-4951,26) {"route_at": 18, "yd": 91.64212799072266, "stalled_ms": 6008}
+01:15:27 Tretrarreis  Group.recovery.skip          (4324,-5003,100) {"route_at": 16, "yd": 24.2268009185791, "stalled_ms": 6005}
+

@@ -355,7 +355,7 @@ std::vector<std::string> BotDungeonMgr::ConjurePending(Player* bot, Run const& r
 
 // A between-fights hold (conjure, entry quest, healer ready) keeps the party standing by choice: the guide step it
 // holds is not a walk that got nowhere nor a target that stayed absent, so both of the step's give-up clocks
-// (`Bot.Dungeon.GuideWalkTimeoutSeconds`) restart while it holds, as `UpdateWipe` and the leash hold do.
+// (`Bot.Dungeon.GuideWalkTimeoutSeconds`) restart while it holds, as the recovery lane (`BotRecoveryOrders`) and the leash hold do.
 void BotDungeonMgr::KeepGuideClocks(Run& run, uint32 now)
 {
     if (!run.Guided)

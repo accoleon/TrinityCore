@@ -1078,8 +1078,8 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::HoldHumanLeash(Player* bot, Run&
     // The guide's own clocks are a bound on a walk that gets *nowhere*, and a hold
     // is not a failed walk: while the party stands still for its player the step
     // it is on keeps its whole budget, instead of being given up - and stepped
-    // over - by the 60 s watchdog mid-leash. It is the same reset `UpdateWipe`
-    // makes for the same reason.
+    // over - by the 60 s watchdog mid-leash. It is the same reset the recovery
+    // lane (`BotRecoveryOrders`) makes for the same reason.
     run.Walk.GuideStepMs = now;
     run.Walk.GuideProgressMs = now;
     run.Walk.GuideBestDistance = 0.0f;

@@ -520,7 +520,7 @@ public:
     /// need a second one).
     void LeaveDungeonRun(ObjectGuid ggroupId, std::vector<ObjectGuid> const& bots, std::string const& why);
 
-    /// The map-thread entry point (BotDungeonMgr::UpdateEnding/UpdateWipe/LeaveOnHumanLeash
+    /// The map-thread entry point (BotDungeonMgr::UpdateEnding/LeaveOnHumanLeash, BotRecoveryOrders' wipe bound
     /// run on MapUpdate.Threads workers). `LeaveDungeonRun` writes `_assignment`, `_staleDungeonSinceMs`
     /// and `_fills` and removes group members, so the map side only appends the request here and
     /// `WorldTick` drains it on the world thread (one tick later). Safe from any thread.

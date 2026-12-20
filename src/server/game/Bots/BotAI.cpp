@@ -213,16 +213,10 @@ void BotAI::UpdateAI(uint32 diff)
         _talentHoldReleased = false;
     }
 
-    // Stuck party: a bot that is *down* still gives the dungeon run
-    // its tick. The run controller is otherwise reached from a living member alone
-    // (`UpdateAI` returns at the corpse-recovery gate below, before
-    // `BotDungeonMgr::UpdateBot`), so a party wiped to its last member would have no tick
-    // left at all: neither the wipe's latch could open again nor the recovery bound
-    // (`Bot.Dungeon.WipeRecoverySeconds` / `WipeMaxRecoveries`) could fire, and the
-    // death that took the last member would go unrecorded. The controller runs its
-    // downed book for exactly this caller (`BotDungeonMgr::UpdateWipeDowned`) -
-    // movement is overridden because a corpse's movement belongs to its recovery,
-    // never to the run.
+    // A bot that is *down* still gives the dungeon run its tick (`UpdateAI` returns at the corpse-recovery gate below):
+    // its death is booked (`SyncRun`) and a party that died mid-ending is still taken out. The wipe latch, its bound
+    // and the corpse's call are the controller's (`BotRecoveryOrders`). Movement is overridden because a corpse's
+    // movement belongs to its recovery, never to the run.
     if (!me->IsAlive())
     {
         BotCastSiteScope const castSite(BotCastSite::Dungeon);
