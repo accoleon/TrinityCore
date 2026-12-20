@@ -50,4 +50,37 @@ rows per party from the slice telemetry). Raw windows: `RAW-WINDOWS.md`.
 
 ## 3. Check
 
-WAVE4
+Waves 1 and 2 ran builds with a defect each (the puller let go of every cleared pack; the boss search saw corpses only):
+their parties were parked and are not counted. Per wave: the build, the copies, and each copy's carry outcome
+(`waveN-carry-rows.txt`; encounters `encounter-N.txt/.json`, plain telemetry reports: no stored 3207 Mythic+ reference
+for `--ref`).
+
+| wave (build) | copy | carry outcome | boss |
+|---|---|---|---|
+| 3 (2229d0e88e3) | +5 inst 8 | route 13 deferred, route 14 waits, `boss_ready` then gather, `boss_pulled carried_alive=3` | enc 4 kill 79.6 s, 0 deaths (retail +5 79.3 s) |
+| 3 | +5 inst 7 | route 14 woken by the healer's death run-back (`dungeon_run_back`) | (parked) |
+| 3 | +15 inst 9, 10 | route 14 woken by feral druids walking back after death (`dungeon_navlink_approach`) | (parked) |
+| 3 | +2 inst 11 | no carry | enc 3 kill 32.7 s, 0 deaths |
+| 4 (7b6eadcfab9: members' way round) | +5 inst 7, 8, 9 | route 14 waits, gather, boss pulled with 3 carried alive | enc 5/6/8 kills 73.7 / 91.2 / 69.6 s, 0 deaths |
+| 4 | +15 inst 10 | the guide's prepull pulled the boss alone, route 14 after (`boss_done` then `route_pull 14`) | enc 9 interrupted |
+| 4 | +2 inst 13 | no carry | enc 7 kill 30.9 s |
+| 5 (a3e3422704f: boss hold, path-based way round) | +15 x3, +5 x2 | route 14 woken in inst 11, 12, 13 by Tuflashor druids (a run back via nav link 480 whose mouth is at (4584,-5181); steer legs through (4265,-5150)) and a Void Eruption 1310209 proc from a fight 14 yd away | enc 10 +2 kill 34 s; parked |
+| 6 (1e88c4b6bca: `Travel carry round` row) | +5 inst 4, 5 | route 14 waits, gather, `boss_pulled carried_alive=3` | enc 12/13 kills 72.8 / 71.0 s, 0 deaths |
+| 6 | +15 inst 1, 3 | route 14 woken by Tuflashorh/j on the same run back (`dungeon_navlink_approach`, leg (4275,-5089) to (4266,-5167)) while every `round` row reads `clear` | - |
+| 6 | +15 inst 2 | route 14 woken by its own tank at route pull 23 (08:26:16) | (stopped) |
+
+Carried kill order in the boss fight (encounter reports, `Enemy units`): Curious Yearlings first (0.2-20 s), the
+Territorial Matriarch next (7-27 s), as the reference's +4/+5 kills. `i1903bj.check` (thresholds sized for wave 3) on the
+last boot: 2 kills, 0 deaths, 0 wipes (`check-result.txt`).
+
+## 4. Still open
+
+- +15: no copy has reached the boss with route 14 alive. The member walks that wake it go through `BotSteer` legs that
+  `WaypointRound` does not see: in wave 6 its mesh path from (4275,-5089) to the nav link 480 mouth (31 points) reads
+  `clear` while the steer's leg on the same call crosses (4265,-5150). Next: log the path's points (or their nearest
+  distance to each disk) in the `round` row, or move the check onto the steer's leg path for run-owned walks.
+- The run back's nav link choice (link 480, mouth 300 yd off for a target 100 yd away) is the nav-link picker's
+  question, not the carry lane's.
+- An area proc (Void Eruption 1310209) from a fight 14 yd from the carried pack wakes it; the retail route pulls route 11/12
+  where a pack this close does not take damage.
+- +24 never reached the boss in any wave (route pull 10 wipes as in i1903bf).

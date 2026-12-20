@@ -1,0 +1,172 @@
+encounter 13: The Hoardmonger (3207), Mythic+, map 2825, kill, 1:11 (71.0 s), group 5, started 2026-12-20 08:22:27 PST
+
+Damage done
+player        spec                role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths
+Tuflashork    Druid-Feral         dps     335.8  bot  11641838  163935    29.9     72.5      49.8       0
+Tretrarreisk  Warrior-Arms        dps     339.1  bot  10314566  145245    26.5     94.9      65.9       0
+Saedragliaxk  Rogue-Outlaw        dps     338.9  bot   9370020  131944    24.1     84.1      55.8       0
+Viadokk       Monk-Brewmaster     tank    335.8  bot   5399118   76028    13.9     67.3      53.2       0
+Kukokarnk     Shaman-Restoration  healer  338.4  bot   2175149   30629     5.6     69.3      49.0       0
+
+Healing done
+player        spec                role     ilvl   amount    hps  share%  overheal%
+Kukokarnk     Shaman-Restoration  healer  338.4  4913425  69189    54.0       59.0
+Viadokk       Monk-Brewmaster     tank    335.8  2417583  34043    26.6       68.4
+Tuflashork    Druid-Feral         dps     335.8  1100540  15497    12.1       65.2
+Tretrarreisk  Warrior-Arms        dps     339.1   426190   6001     4.7       56.7
+Saedragliaxk  Rogue-Outlaw        dps     338.9   236241   3327     2.6       69.0
+
+Damage taken by player
+player        role     amount  absorbed   dtps  deaths
+Viadokk       tank    6480711   3979275  91258       0
+Tuflashork    dps     1886473    397916  26564       0
+Saedragliaxk  dps     1344366    468632  18931       0
+Tretrarreisk  dps     1252537    323826  17638       0
+Kukokarnk     healer  1251503    471960  17623       0
+
+Damage taken by ability (top 10)
+  spell  ability           attacker           amount  share%  absorbed  hits  max_hit  victims
+      0  Melee             The Hoardmonger   2744820    22.5   2082024    11   105674        1
+1245593  Putrid Burst      The Hoardmonger   2166955    17.7    409508    15   151112        5
+1235125  Hearty Bellow     The Hoardmonger   1669427    13.7    301918    55   139653        5
+1234681  Ravenous Bellow   The Hoardmonger   1640372    13.4   1588346    55    16400        5
+1234734  Spoiled Supplies  The Hoardmonger   1411591    11.6    301169    11   157721        5
+ 124255  Stagger           player            1369679    11.2    274335   139    21709        1
+1235129  Bonespike Slam    The Hoardmonger    671157     5.5    331162     1   339995        1
+1235405  Bonespiked        The Hoardmonger    485549     4.0    297107    27    17356        4
+      0  Melee             Curious Yearling    56040     0.5     56040     1        0        1
+
+Spells (top 10 per player)
+player        kind    source      spell  name                     amount  share%  hits  crit%     avg  casts
+Viadokk       damage             100780  Tiger Palm              1078031    20.0    13   30.8   82925     13
+Viadokk       damage             121253  Keg Smash                593135    11.0    15   73.3   39542     11
+Viadokk       damage             322109  Touch of Death           535039     9.9     1    0.0  535039      1
+Viadokk       damage             205523  Blackout Kick            488952     9.1    13   38.5   37612     10
+Viadokk       damage             452333  Overwhelming Force       360793     6.7    23    0.0   15687
+Viadokk       damage            1271011  Harmonic Surge           340930     6.3     9   22.2   37881
+Viadokk       damage             148135  Chi Burst                321675     6.0     3   66.7  107225
+Viadokk       damage            1292919  Coalescence              237725     4.4    62    0.0    3834
+Viadokk       damage            1265133  Empty Barrel             224962     4.2     4   50.0   56240
+Viadokk       damage             450763  Aspect of Harmony        220878     4.1    22    0.0   10040
+Kukokarnk     damage             378597  Acid Rain               1124919    51.7    51   43.1   22057
+Kukokarnk     damage             188443  Chain Lightning          839090    38.6    11   54.5   76281      4
+Kukokarnk     damage             188389  Flame Shock              121388     5.6    26   26.9    4669
+Kukokarnk     damage            1286970  Rune of Unleashed Fire    43915     2.0     6    0.0    7319
+Kukokarnk     damage            1310209  Void Eruption             35577     1.6     9   22.2    3953
+Kukokarnk     damage            1287663  Rune of Lingering          9400     0.4    25    0.0     376
+Kukokarnk     damage                  0  Melee                       860     0.0     3    0.0     287
+Kukokarnk     absorb            1307578  Soulcoil Barrier        1316591    26.8    45    0.0   29258
+Kukokarnk     heal                61295  Riptide                  704640    14.3    56   35.7   12583     11
+Kukokarnk     heal    pet 3527    52042  Healing Stream Totem     546391    11.1    66   37.9    8279
+Tuflashork    damage               1079  Rip                     1706310    14.7    63   34.9   27084      6
+Tuflashork    damage                  0  Melee                   1638512    14.1    97   50.5   16892
+Tuflashork    damage            1271863  Unseen Slash            1508946    13.0    33   42.4   45726
+Tuflashork    damage             441591  Ravage                  1185278    10.2     8   37.5  148160      6
+Tuflashork    damage             391710  Rampant Ferocity        1029416     8.8    12   75.0   85785
+Tuflashork    damage             155722  Rake                     881518     7.6    36   50.0   24487
+Tuflashork    damage               5221  Shred                    859976     7.4    21   57.1   40951     21
+Tuflashork    damage              22568  Ferocious Bite           745648     6.4    10   10.0   74565     10
+Tuflashork    damage             391356  Tear                     476769     4.1    19   52.6   25093
+Tuflashork    damage             441812  Dreadful Wound           359990     3.1    17   41.2   21176
+Tretrarreisk  damage              12294  Mortal Strike           2638925    25.6    25   52.0  105557     21
+Tretrarreisk  damage             260798  Execute                 1322588    12.8    11   63.6  120235
+Tretrarreisk  damage              50622  Bladestorm              1266752    12.3    28   28.6   45241
+Tretrarreisk  damage                  0  Melee                    894399     8.7    34   50.0   26306
+Tretrarreisk  damage             445579  Slayer's Strike          763806     7.4    11   36.4   69437
+Tretrarreisk  damage            1269383  Heroic Strike            606832     5.9     6  100.0  101139      6
+Tretrarreisk  damage               7384  Overpower                530706     5.1     9   44.4   58967      9
+Tretrarreisk  damage             262115  Deep Wounds              366134     3.5    58   50.0    6313
+Tretrarreisk  damage                845  Cleave                   298885     2.9     9   33.3   33209      8
+Tretrarreisk  damage            1306624  Perfected Guillotine     295857     2.9     5   20.0   59171
+Saedragliaxk  damage            1306624  Perfected Guillotine    1641955    17.5    13   53.8  126304
+Saedragliaxk  damage                  0  Melee                   1494009    15.9   165   45.5    9055
+Saedragliaxk  damage              86392  Main Gauche              750015     8.0    39   28.2   19231
+Saedragliaxk  damage               2098  Dispatch                 693429     7.4    14   64.3   49531     14
+Saedragliaxk  damage              22482  Blade Flurry             617820     6.6    64    0.0    9653
+Saedragliaxk  damage              57842  Killing Spree            552373     5.9    11   45.5   50216
+Saedragliaxk  damage             315341  Between the Eyes         544759     5.8     9   66.7   60529      9
+Saedragliaxk  damage              57841  Killing Spree            533803     5.7    11   36.4   48528
+Saedragliaxk  damage             185763  Pistol Shot              520839     5.6    27   66.7   19290      9
+Saedragliaxk  damage            1265918  Scoundrel Strike         329659     3.5    15   33.3   21977
+
+Deaths
+no rows
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key           value  text
+0:00  cooldown  1297761.0  Tuflashork (dps) Voracious Heart of Ula'tek
+0:00  cooldown  1297761.0  Viadokk (tank) Voracious Heart of Ula'tek
+0:00  cooldown  1291894.0  Kukokarnk (healer) Soulcoiler Ritual Vessel
+0:02  cooldown   115203.0  Viadokk (tank) Fortifying Brew
+0:03  cooldown   446035.0  Tretrarreisk (dps) Bladestorm
+0:03  cooldown   115399.0  Viadokk (tank) Black Ox Brew
+0:06  cooldown  1241059.0  Viadokk (tank) Celestial Infusion
+0:07  cooldown   322109.0  Viadokk (tank) Touch of Death
+0:10  cooldown    13750.0  Saedragliaxk (dps) Adrenaline Rush
+0:10  cooldown    51690.0  Saedragliaxk (dps) Killing Spree
+0:23  cooldown    31224.0  Saedragliaxk (dps) Cloak of Shadows
+0:24  cooldown     5277.0  Saedragliaxk (dps) Evasion
+0:41  cooldown  1241059.0  Viadokk (tank) Celestial Infusion
+0:51  cooldown   381989.0  Saedragliaxk (dps) Keep It Rolling
+0:53  cooldown   106898.0  Tuflashork (dps) Stampeding Roar
+0:54  cooldown   107574.0  Tretrarreisk (dps) Avatar
+0:54  cooldown   446035.0  Tretrarreisk (dps) Bladestorm
+1:03  cooldown     2983.0  Saedragliaxk (dps) Sprint
+1:10  cooldown    51690.0  Saedragliaxk (dps) Killing Spree
+
+Encounter note counts
+key        n
+cooldown  19
+
+Targets
+ entry  name                   max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+241812  The Hoardmonger          29740680     29740680    29740680        29740680     100.0       1.0       1
+241808  Territorial Matriarch     4885969      4885969     4885969         4885969     100.0       1.0       1
+241809  Curious Yearling          1019681      1019681     1019681         1019681     100.0       1.0       1
+241809  Curious Yearling          1019681       237469      237469          237469     100.0       1.0       1
+229296  Orb of Ascendance         4248669            0           0               0                           0
+229296  Orb of Ascendance         4248669            0           0               0                           0
+229296  Orb of Ascendance         4248669            0           0               0                           0
+229296  Orb of Ascendance         4248669            0           0               0                           0
+229296  Orb of Ascendance         4248669            0           0               0                           0
+229296  Orb of Ascendance         4248669            0           0               0                           0
+229296  Orb of Ascendance         4248669            0           0               0                           0
+229296  Orb of Ascendance         4248669            0           0               0                           0
+229296  Orb of Ascendance         4248669            0           0               0                           0
+229296  Orb of Ascendance         4248669            0           0               0                           0
+
+Damage by target per phase (players' damage_done rows); phase source: none
+phase  stage  t           entry  name                      M    k/s
+    1  Fight  0:00-1:11  241812  The Hoardmonger        29.7  418.8
+    1  Fight  0:00-1:11  241808  Territorial Matriarch   4.9   68.8
+    1  Fight  0:00-1:11  241809  Curious Yearling        1.3   17.7
+
+Enemy units: first damage taken, death and lifetime (s into the pull; alive = still alive at the kill)
+ entry  name                   unit    first_s  death_s  life_s
+241809  Curious Yearling       1           0.1  0.2         0.1
+241809  Curious Yearling       2           0.8  5.0         4.2
+241809  Curious Yearling       median           0 alive     2.2
+241808  Territorial Matriarch  1           0.6  7.9         7.2
+241808  Territorial Matriarch  median           0 alive     7.2
+241812  The Hoardmonger        1           1.9  71.0       69.1
+241812  The Hoardmonger        median           0 alive    69.1
+
+check: health lost over the targets 35883799, damage_all 35883799, damage_players 35883799; player damage rows (amount only, absorbs and overkill excluded) 35883799
+
+Interrupts: per enemy spell, the cast bars begun (Combat.timeline.entry cast_bar added, one per cast), interrupted (interrupt_outcome interrupted), kicks fired (interrupt what=kick), doubled (2+ kicks at one cast_id), wasted (interrupt_outcome not-casting or not-interruptible)
+  spell  ability           begun  interrupted  fraction  kicks  kicks/interrupted  doubled  wasted  kickers
+1235129  Bonespike Slam        2            0       0.0      0                           0       0
+1234681  Ravenous Bellow       1            0       0.0      0                           0       0
+1235125  Hearty Bellow         1            0       0.0      0                           0       0
+ 461904  Cosmic Ascension      0            2                2                1.0        0       0  Kukokarnk (Shaman-Restoration) 1, Viadokk (Monk-Brewmaster) 1
+   5277  Evasion               0            0                0                           0       0
+  31224  Cloak of Shadows      0            0                0                           0       0
+ 115203  Fortifying Brew       0            0                0                           0       0
+
+Controller orders per spell (Group.controller.order: issued, refused by reason, expired, reassigned = issued with replaces, landed, missed)
+ spell  ability           issued  refused     expired  reassigned  landed  missed
+461904  Cosmic Ascension       0  0                 0           0       2       0
+  5277  Evasion                1  cooldown 1        0           0       1       0
+ 31224  Cloak of Shadows       1  cooldown 1        0           1       1       0
+115203  Fortifying Brew        0  0                 0           0       0       1
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1903bj encounter 13 --json)

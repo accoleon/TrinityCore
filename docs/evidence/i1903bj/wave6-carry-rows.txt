@@ -1,0 +1,112 @@
+##### instance 1 +15
+  08:10:25 carry      result=boss_waits boss=241812 found=False immune=False in_combat=False key_level=15 yd=-1
+  08:18:43 carry      result=woken boss=241812 carried=True entry=241808 name=Territorial Matriarch spawn_id=11000551 nearest=Tuflashorh nearest_yd=3.1 victim=Tuflashorh pull_n=8 x=4265.4 y=-5149.7
+  08:18:43 carry      result=woken boss=241812 carried=True entry=241809 name=Curious Yearling spawn_id=11000557 nearest=Tuflashorh nearest_yd=1.3 victim=Tuflashorh pull_n=8 x=4265.2 y=-5147.9
+  08:18:43 carry      result=woken boss=241812 carried=True entry=241809 name=Curious Yearling spawn_id=11000567 nearest=Tuflashorh nearest_yd=4.6 victim=Tuflashorh pull_n=8 x=4265.1 y=-5151.2
+  08:21:33 route_pull route_pull=13 previous=10 boss=241812 entry=241813 name=Thornclaw Gatherer spawn_id=11000562 yd=161.1 pack=4
+  08:21:33 carry      result=defer route_pull=13 boss=241812 head_spawn=11000562 head=Thornclaw Gatherer blocker_spawn=11000557 blocker=Curious Yearling blocker_yd=114.6 pull_n=9
+  08:21:33 walk_plan  result=ended why=carry_blocked pull_n=9 leg=0 legs=1 gather=False
+  08:24:01 carry      result=defer route_pull=15 boss=241812 head_spawn=11000591 head=Earthwhisper Tender blocker_spawn=11000562 blocker=Thornclaw Gatherer blocker_yd=30.0 pull_n=12
+  08:24:01 walk_plan  result=ended why=carry_blocked pull_n=12 leg=0 legs=1 gather=False
+  08:24:01 pull       result=gave_up pull_n=12 reason=carry_waits waiting=1 seconds=0.1
+  08:24:04 engaged    name=Thornclaw Gatherer spawn_id=11000562 victim=Viadokh in_pack=False route_pull=13
+  08:24:04 engaged    name=Thornclaw Gatherer spawn_id=11000564 victim=Viadokh in_pack=False route_pull=13
+  08:24:04 engaged    name=Earthwhisper Tender spawn_id=11000592 victim=Viadokh in_pack=False route_pull=13
+  08:24:05 carry      result=woken boss=241812 carried=False entry=241813 name=Thornclaw Gatherer spawn_id=11000562 nearest=Viadokh nearest_yd=7.7 victim=Viadokh pull_n=13 x=4306.6 y=-5172.0
+  08:24:05 carry      result=woken boss=241812 carried=False entry=241813 name=Thornclaw Gatherer spawn_id=11000564 nearest=Viadokh nearest_yd=11.8 victim=Viadokh pull_n=13 x=4311.3 y=-5171.5
+  08:24:05 carry      result=woken boss=241812 carried=False entry=241814 name=Earthwhisper Tender spawn_id=11000591 nearest=Viadokh nearest_yd=6.5 victim=Viadokh pull_n=13 x=4306.5 y=-5180.9
+  08:24:05 carry      result=woken boss=241812 carried=False entry=241814 name=Earthwhisper Tender spawn_id=11000592 nearest=Viadokh nearest_yd=5.5 victim=Viadokh pull_n=13 x=4306.6 y=-5177.7
+##### instance 2 +15
+  08:10:37 carry      result=boss_waits boss=241812 found=False immune=False in_combat=False key_level=15 yd=-1
+  08:19:43 route_pull route_pull=12 previous=11 boss=241812 entry=241813 name=Thornclaw Gatherer spawn_id=11000603 yd=34.3 pack=4
+  08:20:39 route_pull route_pull=13 previous=12 boss=241812 entry=241813 name=Thornclaw Gatherer spawn_id=11000562 yd=184.9 pack=4
+  08:20:39 carry      result=defer route_pull=13 boss=241812 head_spawn=11000562 head=Thornclaw Gatherer blocker_spawn=11000557 blocker=Curious Yearling blocker_yd=136.6 pull_n=13
+  08:20:39 walk_plan  result=ended why=carry_blocked pull_n=13 leg=0 legs=1 gather=False
+  08:22:31 carry      result=defer route_pull=15 boss=241812 head_spawn=11000591 head=Earthwhisper Tender blocker_spawn=11000562 blocker=Thornclaw Gatherer blocker_yd=30.0 pull_n=16
+  08:22:31 walk_plan  result=ended why=carry_blocked pull_n=16 leg=0 legs=1 gather=False
+  08:22:31 pull       result=gave_up pull_n=16 reason=carry_waits waiting=1 seconds=0.1
+  08:22:34 engaged    name=Thornclaw Gatherer spawn_id=11000562 victim=Viadoki in_pack=False route_pull=13
+  08:22:34 engaged    name=Thornclaw Gatherer spawn_id=11000564 victim=Viadoki in_pack=False route_pull=13
+  08:22:34 engaged    name=Earthwhisper Tender spawn_id=11000592 victim=Viadoki in_pack=False route_pull=13
+  08:22:35 carry      result=woken boss=241812 carried=False entry=241813 name=Thornclaw Gatherer spawn_id=11000562 nearest=Viadoki nearest_yd=9.0 victim=Viadoki pull_n=17 x=4307.7 y=-5170.9
+  08:22:35 carry      result=woken boss=241812 carried=False entry=241813 name=Thornclaw Gatherer spawn_id=11000564 nearest=Viadoki nearest_yd=8.6 victim=Viadoki pull_n=17 x=4309.9 y=-5172.9
+  08:22:35 carry      result=woken boss=241812 carried=False entry=241814 name=Earthwhisper Tender spawn_id=11000591 nearest=Tretrarreisi nearest_yd=2.6 victim=Viadoki pull_n=17 x=4307.0 y=-5181.2
+  08:22:35 carry      result=woken boss=241812 carried=False entry=241814 name=Earthwhisper Tender spawn_id=11000592 nearest=Viadoki nearest_yd=2.8 victim=Viadoki pull_n=17 x=4306.3 y=-5177.7
+  08:26:16 engaged    name=Territorial Matriarch spawn_id=11000551 victim=Viadoki in_pack=False route_pull=14
+  08:26:16 engaged    name=Curious Yearling spawn_id=11000557 victim=Viadoki in_pack=False route_pull=14
+  08:26:16 engaged    name=Curious Yearling spawn_id=11000567 victim=Viadoki in_pack=False route_pull=14
+  08:26:16 carry      result=woken boss=241812 carried=True entry=241808 name=Territorial Matriarch spawn_id=11000551 nearest=Viadoki nearest_yd=5.1 victim=Viadoki pull_n=23 x=4265.5 y=-5151.1
+  08:26:16 carry      result=woken boss=241812 carried=True entry=241809 name=Curious Yearling spawn_id=11000557 nearest=Viadoki nearest_yd=3.0 victim=Viadoki pull_n=23 x=4265.2 y=-5147.9
+  08:26:16 carry      result=woken boss=241812 carried=True entry=241809 name=Curious Yearling spawn_id=11000567 nearest=Viadoki nearest_yd=7.4 victim=Viadoki pull_n=23 x=4265.1 y=-5153.9
+##### instance 3 +15
+  08:10:34 carry      result=boss_waits boss=241812 found=False immune=False in_combat=False key_level=15 yd=-1
+  08:19:25 carry      result=woken boss=241812 carried=True entry=241808 name=Territorial Matriarch spawn_id=11000551 nearest=Tuflashorj nearest_yd=0.6 victim=Tuflashorj pull_n=9 x=4265.1 y=-5151.4
+  08:19:25 carry      result=woken boss=241812 carried=True entry=241809 name=Curious Yearling spawn_id=11000557 nearest=Tuflashorj nearest_yd=4.3 victim=Tuflashorj pull_n=9 x=4264.7 y=-5147.5
+  08:19:25 carry      result=woken boss=241812 carried=True entry=241809 name=Curious Yearling spawn_id=11000567 nearest=Tuflashorj nearest_yd=1.3 victim=Tuflashorj pull_n=9 x=4265.2 y=-5152.9
+  08:22:14 route_pull route_pull=13 previous=10 boss=241812 entry=241813 name=Thornclaw Gatherer spawn_id=11000562 yd=192.2 pack=4
+  08:22:14 carry      result=defer route_pull=13 boss=241812 head_spawn=11000562 head=Thornclaw Gatherer blocker_spawn=11000557 blocker=Curious Yearling blocker_yd=143.8 pull_n=10
+  08:22:14 walk_plan  result=ended why=carry_blocked pull_n=10 leg=0 legs=1 gather=False
+  08:24:20 carry      result=defer route_pull=15 boss=241812 head_spawn=11000591 head=Earthwhisper Tender blocker_spawn=11000562 blocker=Thornclaw Gatherer blocker_yd=30.0 pull_n=13
+  08:24:20 walk_plan  result=ended why=carry_blocked pull_n=13 leg=0 legs=1 gather=False
+  08:24:20 pull       result=gave_up pull_n=13 reason=carry_waits waiting=1 seconds=0.1
+  08:24:24 engaged    name=Thornclaw Gatherer spawn_id=11000562 victim=Viadokj in_pack=False route_pull=13
+  08:24:24 engaged    name=Thornclaw Gatherer spawn_id=11000564 victim=Viadokj in_pack=False route_pull=13
+  08:24:24 engaged    name=Earthwhisper Tender spawn_id=11000592 victim=Viadokj in_pack=False route_pull=13
+  08:24:24 carry      result=woken boss=241812 carried=False entry=241813 name=Thornclaw Gatherer spawn_id=11000562 nearest=Viadokj nearest_yd=8.2 victim=Viadokj pull_n=14 x=4307.2 y=-5171.5
+  08:24:24 carry      result=woken boss=241812 carried=False entry=241813 name=Thornclaw Gatherer spawn_id=11000564 nearest=Viadokj nearest_yd=11.8 victim=Viadokj pull_n=14 x=4311.8 y=-5171.3
+  08:24:24 carry      result=woken boss=241812 carried=False entry=241814 name=Earthwhisper Tender spawn_id=11000591 nearest=Viadokj nearest_yd=5.9 victim=Viadokj pull_n=14 x=4307.0 y=-5181.2
+  08:24:24 carry      result=woken boss=241812 carried=False entry=241814 name=Earthwhisper Tender spawn_id=11000592 nearest=Viadokj nearest_yd=3.5 victim=Viadokj pull_n=14 x=4305.5 y=-5177.6
+  08:25:55 engaged    name=Territorial Matriarch spawn_id=11000551 victim=Viadokj in_pack=False route_pull=14
+  08:25:55 engaged    name=Curious Yearling spawn_id=11000557 victim=Viadokj in_pack=False route_pull=14
+  08:25:55 engaged    name=Curious Yearling spawn_id=11000567 victim=Viadokj in_pack=False route_pull=14
+##### instance 4 +5
+  08:11:30 carry      result=boss_waits boss=241812 found=False immune=False in_combat=False key_level=5 yd=-1
+  08:16:42 route_pull route_pull=12 previous=11 boss=241812 entry=241813 name=Thornclaw Gatherer spawn_id=11000603 yd=37.3 pack=4
+  08:17:19 route_pull route_pull=13 previous=12 boss=241812 entry=241813 name=Thornclaw Gatherer spawn_id=11000562 yd=178.7 pack=4
+  08:17:19 carry      result=defer route_pull=13 boss=241812 head_spawn=11000562 head=Thornclaw Gatherer blocker_spawn=11000557 blocker=Curious Yearling blocker_yd=130.3 pull_n=13
+  08:17:19 walk_plan  result=ended why=carry_blocked pull_n=13 leg=0 legs=1 gather=False
+  08:18:43 carry      result=defer route_pull=15 boss=241812 head_spawn=11000591 head=Earthwhisper Tender blocker_spawn=11000562 blocker=Thornclaw Gatherer blocker_yd=30.0 pull_n=16
+  08:18:43 walk_plan  result=ended why=carry_blocked pull_n=16 leg=0 legs=1 gather=False
+  08:18:43 pull       result=gave_up pull_n=16 reason=carry_waits waiting=1 seconds=0.1
+  08:18:46 engaged    name=Thornclaw Gatherer spawn_id=11000562 victim=Viadokk in_pack=False route_pull=13
+  08:18:46 engaged    name=Thornclaw Gatherer spawn_id=11000564 victim=Viadokk in_pack=False route_pull=13
+  08:18:46 engaged    name=Earthwhisper Tender spawn_id=11000592 victim=Viadokk in_pack=False route_pull=13
+  08:18:46 carry      result=woken boss=241812 carried=False entry=241813 name=Thornclaw Gatherer spawn_id=11000562 nearest=Viadokk nearest_yd=9.7 victim=Viadokk pull_n=17 x=4307.8 y=-5170.8
+  08:18:46 carry      result=woken boss=241812 carried=False entry=241813 name=Thornclaw Gatherer spawn_id=11000564 nearest=Viadokk nearest_yd=13.8 victim=Viadokk pull_n=17 x=4312.8 y=-5170.7
+  08:18:46 carry      result=woken boss=241812 carried=False entry=241814 name=Earthwhisper Tender spawn_id=11000591 nearest=Viadokk nearest_yd=7.4 victim=Viadokk pull_n=17 x=4306.9 y=-5181.1
+  08:18:46 carry      result=woken boss=241812 carried=False entry=241814 name=Earthwhisper Tender spawn_id=11000592 nearest=Viadokk nearest_yd=5.9 victim=Viadokk pull_n=17 x=4306.6 y=-5177.7
+  08:22:10 carry      result=boss_ready boss=241812 found=True immune=False in_combat=False key_level=5 yd=12.9
+  08:22:10 route_pull route_pull=14 previous=13 boss=241812 entry=241809 name=Curious Yearling spawn_id=11000567 yd=89.2 pack=3
+  08:22:10 carry      result=gather boss=241812 boss_name=The Hoardmonger key_level=5 creatures=3 boss_yd=12.9
+  08:22:18 engaged    name=Territorial Matriarch spawn_id=11000551 victim=Viadokk in_pack=True route_pull=14
+  08:22:18 engaged    name=Curious Yearling spawn_id=11000557 victim=Viadokk in_pack=True route_pull=14
+  08:22:18 engaged    name=Curious Yearling spawn_id=11000567 victim=Viadokk in_pack=True route_pull=14
+  08:22:27 carry      result=boss_pulled boss=241812 boss_yd=10.6 carried_alive=3 seconds=17.1 tank_hp_pct=100
+  08:22:28 carry      result=boss_done boss=241812 alive=True key_level=5
+  08:22:28 carry      result=deferred_released route_pull=13 boss=241812
+  08:22:28 carry      result=deferred_released route_pull=15 boss=241812
+##### instance 5 +5
+  08:10:43 carry      result=boss_waits boss=241812 found=False immune=False in_combat=False key_level=5 yd=-1
+  08:16:07 route_pull route_pull=13 previous=10 boss=241812 entry=241813 name=Thornclaw Gatherer spawn_id=11000562 yd=180.5 pack=4
+  08:16:27 carry      result=defer route_pull=13 boss=241812 head_spawn=11000562 head=Thornclaw Gatherer blocker_spawn=11000557 blocker=Curious Yearling blocker_yd=83.0 pull_n=10
+  08:16:27 walk_plan  result=ended why=carry_blocked pull_n=10 leg=0 legs=1 gather=False
+  08:17:45 carry      result=defer route_pull=15 boss=241812 head_spawn=11000591 head=Earthwhisper Tender blocker_spawn=11000562 blocker=Thornclaw Gatherer blocker_yd=30.0 pull_n=13
+  08:17:45 walk_plan  result=ended why=carry_blocked pull_n=13 leg=0 legs=1 gather=False
+  08:17:45 pull       result=gave_up pull_n=13 reason=carry_waits waiting=1 seconds=0.1
+  08:17:49 engaged    name=Thornclaw Gatherer spawn_id=11000562 victim=Viadokl in_pack=False route_pull=13
+  08:17:49 engaged    name=Thornclaw Gatherer spawn_id=11000564 victim=Viadokl in_pack=False route_pull=13
+  08:17:49 engaged    name=Earthwhisper Tender spawn_id=11000592 victim=Viadokl in_pack=False route_pull=13
+  08:17:49 carry      result=woken boss=241812 carried=False entry=241813 name=Thornclaw Gatherer spawn_id=11000562 nearest=Viadokl nearest_yd=8.4 victim=Viadokl pull_n=14 x=4307.3 y=-5171.4
+  08:17:49 carry      result=woken boss=241812 carried=False entry=241813 name=Thornclaw Gatherer spawn_id=11000564 nearest=Viadokl nearest_yd=12.3 victim=Viadokl pull_n=14 x=4312.1 y=-5171.1
+  08:17:49 carry      result=woken boss=241812 carried=False entry=241814 name=Earthwhisper Tender spawn_id=11000591 nearest=Viadokl nearest_yd=6.2 victim=Viadokl pull_n=14 x=4307.0 y=-5181.2
+  08:17:49 carry      result=woken boss=241812 carried=False entry=241814 name=Earthwhisper Tender spawn_id=11000592 nearest=Viadokl nearest_yd=3.9 victim=Viadokl pull_n=14 x=4305.7 y=-5177.6
+  08:21:21 carry      result=boss_ready boss=241812 found=True immune=False in_combat=False key_level=5 yd=12.9
+  08:21:21 route_pull route_pull=14 previous=13 boss=241812 entry=241809 name=Curious Yearling spawn_id=11000567 yd=89.2 pack=3
+  08:21:21 carry      result=gather boss=241812 boss_name=The Hoardmonger key_level=5 creatures=3 boss_yd=12.9
+  08:21:29 engaged    name=Territorial Matriarch spawn_id=11000551 victim=Viadokl in_pack=True route_pull=14
+  08:21:29 engaged    name=Curious Yearling spawn_id=11000557 victim=Viadokl in_pack=True route_pull=14
+  08:21:29 engaged    name=Curious Yearling spawn_id=11000567 victim=Viadokl in_pack=True route_pull=14
+  08:21:38 carry      result=boss_pulled boss=241812 boss_yd=10.8 carried_alive=3 seconds=17.0 tank_hp_pct=100
+  08:21:38 carry      result=boss_done boss=241812 alive=True key_level=5
+  08:21:38 carry      result=deferred_released route_pull=13 boss=241812
+  08:21:38 carry      result=deferred_released route_pull=15 boss=241812

@@ -1,0 +1,4 @@
+FAIL  1  log  2 >= 5  encounter [0-9]+ .The Hoardmonger. .* closed kill
+FAIL  2  log  2 >= 5  encounter [0-9]+ .The Hoardmonger. .* closed kill .*, 0 deat
+PASS  3  log  0 == 0  encounter [0-9]+ .The Hoardmonger. .* closed wipe
+check: 1 passed, 2 failed
