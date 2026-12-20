@@ -1,0 +1,7 @@
+# observe i1903bl check orbs.check, round 4 (build b8b4f02b4f2: 7 yd ring), staged copies o, p (+2), m, n (+5); 11 of the 13 finished orbs in instance 15 (a ring 27-36 yd from the tank, past the 14 yd stop walk and the 10 yd kick step-in)
+PASS  2  log  9 >= 4  Ascendant \(148\).*: 10 Orb of Ascendance \(229296\) summone
+PASS  3  log  77 >= 36  Ascendant \(148\).*success: Orb of Ascendance .* destroyed \
+FAIL  4  log  13 <= 4  Ascendant \(148\).*failure: Orb of Ascendance
+FAIL  5  log  7 == 0  Xal'atath's Gift 1221063 on .* x[3-9]
+PASS  6  log  4 >= 4  BotEncounterReport: encounter .* 'The Hoardmonger' .* closed
+check: 3 passed, 2 failed
