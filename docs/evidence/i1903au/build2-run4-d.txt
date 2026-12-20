@@ -1,0 +1,34 @@
+    0.2 Viadokd       boon pick {"boss": 241812, "use_entry": 257419, "spawn": 11000454, "aura": 1271545, "refresh_s": 0, "lacking": 5, "usable": 2, "yd": 133.62112426757812}
+    0.2 Viadokd       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 241813, "guard": "Thornclaw Gatherer", "guard_spawn": 11000473, "guard_yd": 18.86113166809082, "yd": 133.62112426757812}
+   15.4 Viadokd       route_pull {"route_pull": 1, "previous": 0, "boss": 241812, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000510, "yd": 95.15381622314453, "pack": 2}
+   15.4 Viadokd       chain      {"result": "nothing_to_gather", "chain": 12, "spawns": 4, "living": 2, "added": 0, "pack": 2, "tank_hp_pct": 100, "x": 4349.7998046875, "y": -4951.10009765625}
+   15.4 Viadokd       walk_plan  {"result": "planned", "pull_n": 1, "head_spawn": 11000510, "gather": false, "chain": 12, "legs": 1, "order": "11000510", "detours": 0, "blocked": 0, "route": true, "threats": 8, "asked_ms": 71}
+   15.5 Viadokd       walk_plan  {"result": "ended", "why": "opened", "pull_n": 1, "leg": 0, "legs": 1, "gather": false}
+   77.1 Viadokd       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 241814, "guard": "Earthwhisper Tender", "guard_spawn": 11000539, "guard_yd": 34.70259094238281, "yd": 68.6487808227539}
+   77.9 Viadokd       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 245855, "guard": "Spirit of Hunger", "guard_spawn": 11000504, "guard_yd": 16.74920082092285, "yd": 68.6487808227539}
+   80.9 Viadokd       route_pull {"route_pull": 2, "previous": 1, "boss": 241812, "entry": 245855, "name": "Spirit of Hunger", "spawn_id": 11000504, "yd": 55.08072280883789, "pack": 1}
+   81.0 Viadokd       walk_plan  {"result": "planned", "pull_n": 2, "head_spawn": 11000504, "gather": false, "chain": 0, "legs": 1, "order": "11000504", "detours": 0, "blocked": 0, "route": true, "threats": 12, "asked_ms": 89}
+   81.1 Viadokd       walk_plan  {"result": "ended", "why": "opened", "pull_n": 2, "leg": 0, "legs": 1, "gather": false}
+  150.1 Viadokd       boon wait {"reason": "route_first", "boss": 241812, "use_entry": 257419, "spawn": 11000454, "guard_entry": 241814, "guard": "Earthwhisper Tender", "guard_spawn": 11000539, "guard_yd": 34.70259094238281, "yd": 39.369972229003906}
+  154.8 Viadokd       route_pull {"route_pull": 2, "previous": 2, "boss": 241812, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000485, "yd": 46.5628547668457, "pack": 2}
+  154.8 Viadokd       walk_plan  {"result": "planned", "pull_n": 3, "head_spawn": 11000485, "gather": false, "chain": 0, "legs": 1, "order": "11000485", "detours": 0, "blocked": 0, "route": true, "threats": 5, "asked_ms": 80}
+  154.9 Viadokd       walk_plan  {"result": "ended", "why": "opened", "pull_n": 3, "leg": 0, "legs": 1, "gather": false}
+  220.9 Tuflashord    boon use {"result": "form", "boss": 241812, "use_type": "creature", "use_entry": 257419, "spawn": 11000454, "aura": 1271545, "order_id": 50, "form_spell": 5487, "cast_result": 0}
+  221.9 Tuflashord    boon use {"result": "used", "boss": 241812, "use_type": "creature", "use_entry": 257419, "spawn": 11000454, "aura": 1271545, "order_id": 50, "tries": 1, "summary": "spellclicked creature 257419 'Warding Incense' (spell 0)"}
+  225.9 Viadokd       route_pull {"route_pull": 3, "previous": 2, "boss": 241812, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000520, "yd": 47.53177261352539, "pack": 2}
+  226.0 Viadokd       walk_plan  {"result": "planned", "pull_n": 4, "head_spawn": 11000520, "gather": false, "chain": 0, "legs": 1, "order": "11000520", "detours": 0, "blocked": 0, "route": true, "threats": 3, "asked_ms": 82}
+  226.1 Viadokd       walk_plan  {"result": "ended", "why": "opened", "pull_n": 4, "leg": 0, "legs": 1, "gather": false}
+  277.2 Viadokd       route_pull {"route_pull": 4, "previous": 3, "boss": 241812, "entry": 241814, "name": "Earthwhisper Tender", "spawn_id": 11000528, "yd": 19.194311141967773, "pack": 3}
+  277.3 Viadokd       walk_plan  {"result": "planned", "pull_n": 5, "head_spawn": 11000528, "gather": false, "chain": 0, "legs": 1, "order": "11000528", "detours": 0, "blocked": 0, "route": true, "threats": 1, "asked_ms": 70}
+  277.4 Viadokd       walk_plan  {"result": "ended", "why": "opened", "pull_n": 5, "leg": 0, "legs": 1, "gather": false}
+  331.8 Viadokd       route_pull {"route_pull": 4, "previous": 4, "boss": 241812, "entry": 241809, "name": "Curious Yearling", "spawn_id": 11000522, "yd": 39.8268928527832, "pack": 3}
+  331.8 Viadokd       walk_plan  {"result": "planned", "pull_n": 6, "head_spawn": 11000522, "gather": false, "chain": 0, "legs": 1, "order": "11000522", "detours": 0, "blocked": 0, "route": true, "threats": 2, "asked_ms": 11}
+  331.9 Viadokd       walk_plan  {"result": "ended", "why": "opened", "pull_n": 6, "leg": 0, "legs": 1, "gather": false}
+
+pull  t(s)  picker      head                  pack engaged  not-in-pack (time after pull)       deaths
+   1   15.4  route       Thornclaw Gatherer      2       2                                                               
+   2   80.9  route       Spirit of Hunger        1       2  Starvation Effigy 0 @6.4s; Starvation Effigy 0 @30.2s; Starv 
+   3  154.8  route       Thornclaw Gatherer      2       2                                                               
+   4  225.9  route       Thornclaw Gatherer      2       2                                                               
+   5  277.2  route       Earthwhisper Tender     3       3                                                               
+   6  331.8  route       Curious Yearling        3       3                                                               

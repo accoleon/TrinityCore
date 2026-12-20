@@ -136,7 +136,7 @@ bool BotDungeonMgr::TankHoldsSpotLocked(Player* tank, Run& run, Unit* target, bo
 {
     if (!tank->IsAlive() || run.Wipe || run.Ending || IsCrossing(tank))
         return false;
-    // The chained pull's gather moves the tank (`ChainGatherStep`).
+    // The chained pull's gather moves the tank (the pull-walk orders, `BotPullApproachOrders`).
     if (run.Chain.ChainGathering)
         return true;
     if (tank->HasUnitState(UNIT_STATE_ROOT | UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED) || tank->GetVehicle())

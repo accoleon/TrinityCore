@@ -734,6 +734,7 @@ private:
             ObjectGuid WalkHead;
             bool WalkChainAllowed = false;  // the commit allows a chained gather (no member was fighting)
             bool WalkGather = false;        // the plan gathers a chained pull (`Chain.ChainGathering` from the plan on)
+            bool WalkRegroup = false;       // every creature is drawn: the puller brings the pack to the members' wait point
             std::vector<WalkLeg> WalkLegs;   // bot-state: owner Run
             uint32 WalkLegIdx = 0;
             uint64 WalkOrder = 0;           // the open pull-walk order of the current leg (0: none)
