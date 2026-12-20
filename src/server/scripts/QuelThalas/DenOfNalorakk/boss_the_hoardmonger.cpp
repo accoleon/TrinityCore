@@ -76,6 +76,9 @@ static constexpr Milliseconds BellowOpening = 6s;
 static constexpr Milliseconds SlamOpening = 18s;
 static constexpr Milliseconds AbilityRepeat = 40s;
 static constexpr Milliseconds EnergyStep = 400ms;
+// The bar fills with time, casts and pile walks included (the Mythic+ repeat is 40.0-40.5 s); the pull starts it at 28,
+// so the first Spoiled Supplies comes 28.8 s in (Mythic+ logs: 27.9/29.2/30.4 s, min/median/p90).
+static constexpr uint32 EnergyOpening = 28;
 
 // 241812 - The Hoardmonger
 struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
@@ -103,6 +106,8 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
         me->SetMaxPower(POWER_ENERGY, ENERGY_MAX);
         me->SetPower(POWER_ENERGY, 0);
         _energy = 0;
+        _energyMs = 0;
+        _suppliesDue = false;
         me->RemoveUnitFlag2(UNIT_FLAG2_REGENERATE_POWER);
         _measuresCrossed = 0;
         _measuresStarted = 0;
@@ -148,7 +153,10 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
         BossAI::JustEngagedWith(who);
         instance->SendEncounterUnit(ENCOUNTER_FRAME_ENGAGE, me, 1);
 
-        events.ScheduleEvent(EVENT_ENERGY_TICK, EnergyStep);
+        _energy = EnergyOpening;
+        _energyMs = 0;
+        _suppliesDue = false;
+        me->SetPower(POWER_ENERGY, _energy);
         events.ScheduleEvent(EVENT_RAVENOUS_BELLOW, BellowOpening);
         events.ScheduleEvent(EVENT_EARTHSHATTER_SLAM, SlamOpening);
     }
@@ -195,22 +203,37 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
         me->StopMoving();
     }
 
-    // Spoiled Supplies comes when the _energy count reaches ENERGY_MAX: (ENERGY_MAX - _energy - 1)
-    // EnergyStep ticks after the pending EVENT_ENERGY_TICK. UpdateAI runs no event while the boss casts, so every
-    // cast before it holds the count (HeldByCasts).
+    // Spoiled Supplies comes when the _energy count reaches ENERGY_MAX: (ENERGY_MAX - _energy) EnergySteps less the
+    // part of the current step already run; a full bar waits only for the cast in progress.
     void GetUpcomingCasts(std::vector<UpcomingCast>& out) const override
     {
-        for (EventMap::PendingEvent const& pending : events.GetPendingEvents())
-            if (pending.Id == EVENT_ENERGY_TICK)
+        if (!me->IsEngaged())
+            return;
+        UpcomingCast cast;
+        cast.SpellId = SPELL_SPOILED_SUPPLIES;
+        int32 const dueMs = _suppliesDue ? 0 : int32(EnergyStep.count()) * int32(ENERGY_MAX - _energy) - int32(_energyMs);
+        cast.Due = Milliseconds(std::max<int32>(0, dueMs));
+        cast.Kind = Target::Self;
+        out.push_back(cast);
+    }
+
+    // The energy count advances with time, whatever the boss is doing.
+    void UpdateEnergy(uint32 diff)
+    {
+        if (_suppliesDue)
+            return;
+        _energyMs += diff;
+        while (_energyMs >= uint32(EnergyStep.count()) && !_suppliesDue)
+        {
+            _energyMs -= uint32(EnergyStep.count());
+            if (++_energy >= ENERGY_MAX)
             {
-                UpcomingCast cast;
-                cast.SpellId = SPELL_SPOILED_SUPPLIES;
-                cast.Due = pending.Due + EnergyStep * std::max<int32>(0, ENERGY_MAX - int32(_energy) - 1);
-                cast.Kind = Target::Self;
-                cast.HeldByCasts = true;
-                out.push_back(cast);
-                return;
+                _energy = ENERGY_MAX;
+                _energyMs = 0;
+                _suppliesDue = true;
             }
+        }
+        me->SetPower(POWER_ENERGY, _energy);
     }
 
     // Each ability event's SpellCastResult with the boss's stun state, at INFO on scripts.nalorakk.
@@ -330,6 +353,8 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
         if (!UpdateVictim())
             return;
 
+        UpdateEnergy(diff);
+
         if (_movingToPile)
         {
             // A point movement that the path cannot finish still ends in the cast after 20 s.
@@ -349,23 +374,23 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
         if (_measuresStarted < _measuresCrossed && StartResourcefulMeasures())
             return;
 
+        if (_suppliesDue)
+        {
+            // A refused cast (a stun) is tried again on the next update; only the cast that starts is logged.
+            SpellCastResult const result = DoCastSelf(SPELL_SPOILED_SUPPLIES);
+            if (result == SPELL_CAST_OK)
+            {
+                LogEventCast("Spoiled Supplies", SPELL_SPOILED_SUPPLIES, result);
+                _suppliesDue = false;
+                _energy = 0;
+                me->SetPower(POWER_ENERGY, 0);
+            }
+            if (me->HasUnitState(UNIT_STATE_CASTING))
+                return;
+        }
+
         switch (events.ExecuteEvent())
         {
-            case EVENT_ENERGY_TICK:
-            {
-                // The count is kept here and mirrored to the energy bar: the cadence does not depend on the bar's write.
-                if (++_energy >= ENERGY_MAX)
-                {
-                    _energy = 0;
-                    me->SetPower(POWER_ENERGY, 0);
-                    TC_LOG_DEBUG("spells.cast.hoardmonger", "The Hoardmonger casts Spoiled Supplies (1234233) at 100 energy");
-                    LogEventCast("Spoiled Supplies", SPELL_SPOILED_SUPPLIES, DoCastSelf(SPELL_SPOILED_SUPPLIES));
-                }
-                else
-                    me->SetPower(POWER_ENERGY, _energy);
-                events.Repeat(EnergyStep);
-                break;
-            }
             case EVENT_RAVENOUS_BELLOW:
                 TC_LOG_DEBUG("spells.cast.hoardmonger", "The Hoardmonger casts {} ({})", _bellowSpell == SPELL_RAVENOUS_BELLOW ? "Ravenous Bellow" : "Hearty Bellow", _bellowSpell);
                 LogEventCast("Bellow", _bellowSpell, DoCastSelf(_bellowSpell));
@@ -385,6 +410,8 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
 
 private:
     uint32 _energy = 0;
+    uint32 _energyMs = 0;
+    bool _suppliesDue = false;
     uint32 _measuresCrossed = 0;
     uint32 _measuresStarted = 0;
     bool _movingToPile = false;

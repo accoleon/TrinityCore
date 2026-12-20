@@ -686,10 +686,17 @@ struct npc_den_of_nalorakk_glacial_tomb : public ScriptedAI
         me->SetControlled(true, UNIT_STATE_ROOT);
     }
 
+    // The trapped player summons the tomb (the aura's linked summon), so TempSummon::InitStats scales it with the
+    // player's content tuning (none): the tomb takes the dungeon's tuning from the map difficulty instead.
+    // Creature::UpdateLevelDependantStats keeps Challenger's Might on the new base health.
     void IsSummonedBy(WorldObject* summoner) override
     {
-        TC_LOG_DEBUG("scripts", "Den of Nalorakk: Glacial Tomb {} summoned on {} (faction {})", me->GetGUID().ToString(),
-            summoner ? summoner->GetName() : std::string("nobody"), me->GetFaction());
+        uint64 const maxHealthBefore = me->GetMaxHealth();
+        if (summoner && summoner->IsPlayer())
+            me->SelectLevel();
+        TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: Glacial Tomb {} summoned on {} (faction {}): content tuning {} level {}, max health {} -> {}",
+            me->GetGUID().ToString(), summoner ? summoner->GetName() : std::string("nobody"), me->GetFaction(),
+            int32(me->m_unitData->ContentTuningID), me->GetLevel(), maxHealthBefore, me->GetMaxHealth());
     }
 
     void JustDied(Unit* killer) override
@@ -956,6 +963,71 @@ private:
     bool _eating = false;
 };
 
+// 1296518 - Rumbling Ward (Terra Rumbler): the absorb effect has no points of its own. The shield holds a fifth of the
+// Rumbler's maximum health; the Nature pulse (effect 1) belongs to the same aura, so it stops when the shield breaks.
+class spell_den_of_nalorakk_rumbling_ward : public AuraScript
+{
+    static constexpr float SHIELD_PCT_OF_MAX_HEALTH = 20.0f;
+
+    void CalculateAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/) const
+    {
+        if (Unit* caster = GetCaster())
+            amount = SpellEffectValue(caster->CountPctFromMaxHealth(SHIELD_PCT_OF_MAX_HEALTH));
+    }
+
+    void AfterApply(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/) const
+    {
+        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Terra Rumbler {}: Rumbling Ward shield {} (max health {})", GameTime::GetGameTimeMS(),
+            GetTarget()->GetInstanceId(), GetTarget()->GetGUID().ToString(), aurEff->GetAmount(), GetTarget()->GetMaxHealth());
+    }
+
+    void AfterRemove(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/) const
+    {
+        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Terra Rumbler {}: Rumbling Ward removed (mode {}, shield left {}, pulses {})", GameTime::GetGameTimeMS(),
+            GetTarget()->GetInstanceId(), GetTarget()->GetGUID().ToString(), uint32(GetTargetApplication()->GetRemoveMode()), aurEff->GetAmount(),
+            GetAura()->GetEffect(EFFECT_1) ? GetAura()->GetEffect(EFFECT_1)->GetTickNumber() : 0);
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_den_of_nalorakk_rumbling_ward::CalculateAmount, EFFECT_0, SPELL_AURA_SCHOOL_ABSORB);
+        AfterEffectApply += AuraEffectApplyFn(spell_den_of_nalorakk_rumbling_ward::AfterApply, EFFECT_0, SPELL_AURA_SCHOOL_ABSORB, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_den_of_nalorakk_rumbling_ward::AfterRemove, EFFECT_0, SPELL_AURA_SCHOOL_ABSORB, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 1238687 - Feast of Misery (Spirit of Hunger): the cast puts the periodic aura on every player within 60 yd; each tick
+// the Spirit casts 1238725 (health leech) at that player. Logged at INFO on scripts.nalorakk: the cast, its targets and
+// each tick's caster state.
+class spell_den_of_nalorakk_feast_of_misery : public SpellScript
+{
+    void LogTargets(std::list<WorldObject*>& targets) const
+    {
+        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Spirit of Hunger {}: Feast of Misery {} selected {} targets", GameTime::GetGameTimeMS(),
+            GetCaster()->GetInstanceId(), GetCaster()->GetGUID().ToString(), GetSpellInfo()->Id, targets.size());
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_den_of_nalorakk_feast_of_misery::LogTargets, EFFECT_0, TARGET_UNIT_SRC_AREA_ENEMY);
+    }
+};
+
+class spell_den_of_nalorakk_feast_of_misery_aura : public AuraScript
+{
+    void HandlePeriodic(AuraEffect const* aurEff) const
+    {
+        Unit* caster = GetCaster();
+        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Feast of Misery tick {} on {}: caster {} alive {}", GameTime::GetGameTimeMS(), GetTarget()->GetInstanceId(),
+            aurEff->GetTickNumber(), GetTarget()->GetName(), caster ? caster->GetGUID().ToString() : std::string("none"), caster && caster->IsAlive() ? 1 : 0);
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_den_of_nalorakk_feast_of_misery_aura::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+    }
+};
+
 void AddSC_den_of_nalorakk()
 {
     RegisterSpellScript(spell_den_of_nalorakk_placing_offering);
@@ -979,4 +1051,6 @@ void AddSC_den_of_nalorakk()
     RegisterSpellScript(spell_den_of_nalorakk_volatile_totem);
     RegisterSpellScript(spell_den_of_nalorakk_volatile_flames);
     RegisterDenOfNalorakkCreatureAI(npc_den_of_nalorakk_volatile_totem);
+    RegisterSpellScript(spell_den_of_nalorakk_rumbling_ward);
+    RegisterSpellAndAuraScriptPair(spell_den_of_nalorakk_feast_of_misery, spell_den_of_nalorakk_feast_of_misery_aura);
 }
