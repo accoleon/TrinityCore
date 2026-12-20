@@ -509,7 +509,7 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
         if (!flaskCheck || getMSTimeDiff(flaskCheck, now) >= BOT_DUNGEON_FLASK_CHECK_MS)
         {
             flaskCheck = now ? now : 1;
-            BotConsumables::UsePrePullFlask(bot);
+            BotConsumables::UsePrePullConsumables(bot);
         }
     }
 

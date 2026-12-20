@@ -75,6 +75,8 @@ char const* Name(Category category)
         case Category::Healthstone: return "healthstone";
         case Category::Flask:       return "flask";
         case Category::DamagePotion: return "damage_potion";
+        case Category::WellFed:     return "well_fed";
+        case Category::AugmentRune: return "augment_rune";
         default:                    return "?";
     }
 }
@@ -114,6 +116,19 @@ uint32 Classify(ItemTemplate const* proto)
     // A flask (consumable subclass 3) is a timed self buff of its own spell, used before a pull.
     if (proto->GetSubClass() == ITEM_SUBCLASS_FLASK)
         return spell->HasEffect(SPELL_EFFECT_APPLY_AURA) ? BIT(Category::Flask) : 0;
+
+    // An augment rune (consumable subclass 8) is a timed stat aura of its own spell, used before a pull.
+    if (proto->GetSubClass() == ITEM_SUBCLASS_CONSUMABLE_OTHER)
+    {
+        for (SpellEffectInfo const& effect : spell->GetEffects())
+            if (effect.IsAura(SPELL_AURA_MOD_STAT) && spell->GetDuration() > 0)
+                return BIT(Category::AugmentRune);
+    }
+
+    // A dish that leaves the Well Fed buff: a periodic aura triggering "Become Well Fed" (1219179).
+    for (SpellEffectInfo const& effect : spell->GetEffects())
+        if (effect.IsAura(SPELL_AURA_PERIODIC_TRIGGER_SPELL) && effect.TriggerSpell == 1219179)
+            return BIT(Category::WellFed);
 
     // A combat potion (consumable subclass 1) whose on-use spell is a timed buff raising a stat or a combat rating
     // (Light's Potential's primary stat, Potion of Recklessness' secondary ratings) and heals or restores nothing: a
@@ -372,6 +387,55 @@ bool UsePrePullFlask(Player* bot)
     uint32 itemEntry = 0;
     uint32 spellId = 0;
     return Use(bot, Category::Flask, false, itemEntry, spellId) == UseResult::Used;
+}
+
+namespace
+{
+    bool HasWellFedAura(Player const* bot)
+    {
+        for (auto const& [id, application] : bot->GetAppliedAuras())
+        {
+            LocalizedString const* const spellName = application->GetBase()->GetSpellInfo()->SpellName;
+            char const* const name = spellName ? spellName->Str[DEFAULT_LOCALE] : nullptr;
+            if (name && strstr(name, "Well Fed"))
+                return true;
+        }
+        return false;
+    }
+
+    // True when the bot carries an item of \a category (a category with an aura of its own is checked by that aura).
+    bool Carries(Player* bot, Category category, bool& buffed)
+    {
+        bool carries = false;
+        bot->ForEachItem(ItemSearchLocation::Inventory, [&](Item* item) -> ItemSearchCallbackResult
+        {
+            ItemTemplate const* proto = item ? item->GetTemplate() : nullptr;
+            if (!proto || !(Classify(proto) & BIT(category)) || bot->CanUseItem(proto) != EQUIP_ERR_OK)
+                return ItemSearchCallbackResult::Continue;
+            carries = true;
+            if (category == Category::WellFed ? HasWellFedAura(bot) : bot->HasAura(UseSpell(proto)))
+                buffed = true;
+            return ItemSearchCallbackResult::Continue;
+        });
+        return carries;
+    }
+}
+
+bool UsePrePullConsumables(Player* bot)
+{
+    if (!bot || !bot->IsAlive() || bot->IsInCombat() || bot->IsNonMeleeSpellCast(false) || !bot->GetMap()->IsDungeon())
+        return false;
+    for (Category category : { Category::AugmentRune, Category::WellFed, Category::Flask })
+    {
+        bool buffed = false;
+        if (!Carries(bot, category, buffed) || buffed)
+            continue;
+        uint32 itemEntry = 0;
+        uint32 spellId = 0;
+        if (Use(bot, category, false, itemEntry, spellId) == UseResult::Used)
+            return true;
+    }
+    return false;
 }
 
 uint32 SupplyDrinks(Player* bot, uint32 low, uint32 stack)

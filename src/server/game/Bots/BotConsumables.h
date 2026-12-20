@@ -32,7 +32,7 @@ struct ItemTemplate;
 /// one-shot use with its fall-through reasons.
 namespace BotConsumables
 {
-    enum class Category : uint8 { Drink = 0, Food, HealPotion, ManaPotion, Healthstone, Flask, DamagePotion, Count };
+    enum class Category : uint8 { Drink = 0, Food, HealPotion, ManaPotion, Healthstone, Flask, DamagePotion, WellFed, AugmentRune, Count };
 
     char const* Name(Category category);
     bool ParseCategory(std::string_view text, Category& out);
@@ -65,6 +65,11 @@ namespace BotConsumables
     /// Before a pull, out of combat inside an instance: use a carried flask whose aura the bot lacks (one flask
     /// aura at a time, as the game keeps it). Returns true when one was used.
     bool UsePrePullFlask(Player* bot);
+
+    /// Before a pull, out of combat inside an instance: use the first of a carried augment rune, a Well Fed dish and a
+    /// flask whose buff the bot lacks (a rune by its own aura, a dish by any aura named \"Well Fed\"). Returns true
+    /// when one was used.
+    bool UsePrePullConsumables(Player* bot);
 
     /// A dungeon party member that drinks for mana and carries fewer than \a low usable drinks is stocked up to
     /// \a stack of the strongest vendor-sold drink it can use (a plain vendor item, no extended cost or condition),

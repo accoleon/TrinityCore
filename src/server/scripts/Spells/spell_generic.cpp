@@ -5845,6 +5845,31 @@ private:
     ObjectGuid _lastCastId;
 };
 
+// 1219179 - Become Well Fed: a Hearty dish (the periodic aura that triggers this spell is named "Hearty ...") leaves the
+// Hearty Well Fed aura (1285644) on the eater.
+class spell_gen_become_well_fed : public SpellScript
+{
+    static constexpr uint32 SPELL_HEARTY_WELL_FED = 1285644;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_HEARTY_WELL_FED });
+    }
+
+    void HandleDummy(SpellEffIndex /*effIndex*/)
+    {
+        SpellInfo const* dish = GetSpell()->GetTriggeredByAuraSpell();
+        char const* name = dish && dish->SpellName ? dish->SpellName->Str[DEFAULT_LOCALE] : nullptr;
+        if (name && strncmp(name, "Hearty", 6) == 0)
+            GetHitUnit()->CastSpell(GetHitUnit(), SPELL_HEARTY_WELL_FED, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_gen_become_well_fed::HandleDummy, EFFECT_8, SPELL_EFFECT_DUMMY);
+    }
+};
+
 void AddSC_generic_spell_scripts()
 {
     RegisterSpellScript(spell_gen_absorb0_hitlimit1);
@@ -6063,4 +6088,5 @@ void AddSC_generic_spell_scripts()
     RegisterSpellScriptWithArgs(spell_gen_proc_from_spells, "spell_warr_burst_of_power_proc", std::vector<uint32>{ 435791 });
     // 456270 Snap Induction: Demoralizing Shout
     RegisterSpellScriptWithArgs(spell_gen_proc_from_spells, "spell_warr_snap_induction_proc", std::vector<uint32>{ 1160 });
+    RegisterSpellScript(spell_gen_become_well_fed);
 }
