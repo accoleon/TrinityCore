@@ -153,6 +153,34 @@ namespace
         return ReadThreats(tank, run, cx, cy, reach, zLo, zHi, margin, &later, legTarget);
     }
 
+    /// The creatures the gather drew that have not reached the puller and stand ahead of it on its way to \a toX, \a toY
+    /// (within `DRAWN_AHEAD_DEG` of the walk's heading, farther than `DRAWN_NEAR_YD`): the next leg goes round them, as the
+    /// reference Brewmaster walks past route pull 10's pack on its south side while the pack closes on it, not through it.
+    void AddDrawnAhead(Player* tank, Run const& run, float toX, float toY, WalkWorld& world)
+    {
+        constexpr float DRAWN_NEAR_YD = 10.0f;
+        constexpr float DRAWN_RADIUS_YD = 6.0f;
+        constexpr float DRAWN_AHEAD_DEG = 60.0f;
+        Group* const group = tank->GetGroup();
+        float const heading = std::atan2(toY - tank->GetPositionY(), toX - tank->GetPositionX());
+        float const toYd = tank->GetExactDist2d(toX, toY);
+        for (ObjectGuid const& guid : run.Pack)
+        {
+            Creature* const creature = ObjectAccessor::GetCreature(*tank, guid);
+            if (!creature || !creature->IsAlive() || !BotDungeonMgr::FightsParty(creature, group))
+                continue;
+            float const yd = tank->GetExactDist2d(creature);
+            if (yd <= DRAWN_NEAR_YD || yd >= toYd)
+                continue;
+            float off = std::fabs(std::remainder(tank->GetAbsoluteAngle(creature) - heading, 2.0f * float(M_PI)));
+            if (off > DRAWN_AHEAD_DEG * float(M_PI) / 180.0f)
+                continue;
+            world.Threats.push_back({ creature->GetPositionX(), creature->GetPositionY(), DRAWN_RADIUS_YD + creature->GetCombatReach(),
+                creature->GetSpawnId() });
+            world.Creatures.push_back(creature);
+        }
+    }
+
     /// Whether the navmesh walk of \a tank from \a from to \a to stays out of every threat's disk and within its stretch;
     /// \a z receives the walk's end height.
     bool LegClear(Player* tank, G3D::Vector3 const& from, float toX, float toY, float toZ, std::vector<BotPullApproach::Threat> const& threats,
@@ -205,9 +233,10 @@ namespace
         std::string Tried;                              // per side why it was refused
     };
 
+    /// A creature not fighting that walks (it may walk off the way); a drawn creature chasing the puller is not waited for.
     bool Roams(Creature const* creature)
     {
-        return creature->isMoving() || creature->GetDefaultMovementType() != IDLE_MOTION_TYPE;
+        return !creature->IsInCombat() && (creature->isMoving() || creature->GetDefaultMovementType() != IDLE_MOTION_TYPE);
     }
 
     LegWay PlanLeg(Player* tank, G3D::Vector3 const& from, G3D::Vector3 const& to, WalkWorld const& world)
@@ -1070,6 +1099,8 @@ void BotPullApproachOrders::Advance(BotOrder::Board& board, Player* tank, Run& r
     {
         world = WalkThreats(tank, run, from, run.Pull.WalkLegs, run.Pull.WalkLegIdx,
             gather && tank->IsInCombat() ? GATHER_FIGHT_MARGIN_YD : WALK_MARGIN_YD);
+        if (gather && tank->IsInCombat())
+            AddDrawnAhead(tank, run, target->GetPositionX(), target->GetPositionY(), world);
         std::vector<BotPullApproach::Point> walk;
         for (BotPullApproach::WalkPoint const& p : ahead)
             walk.push_back({ p.X, p.Y });

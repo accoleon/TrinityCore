@@ -1,0 +1,32 @@
+BEGIN {"group":"Party-0-000000000004","instance_id":4,"result":"begin","chain":21,"spawns":18,"living":17,"added":12,"pack":17,"tank_hp_pct":100.00000762939453,"x":4303.9892578125,"y":-5102.40771484375}
+0.0 chain {'result': 'begin', 'tank_hp_pct': 100.0}
+0.0 approach {'result': 'detour', 'leg': 0, 'legs': 4, 'waypoints_n': 4, 'tried': 'side -1 path_enters'}
+0.0 walk_plan {'result': 'planned', 'legs': 4, 'order': '11000530+4,11000594+3,11000622+2,11000608+4'}
+0.0 chain {'result': 'target', 'name': 'Curious Yearling', 'spawn_id': 11000530, 'order': 0, 'distance': 111.0, 'waypoints_n': 4, 'hold': False}
+0.0 move_ability {'spell': 116841, 'name': "Tiger's Lust", 'kind': 'self_speed', 'why': 'gather', 'walk_yd': 44.5, 'result': 'ok'}
+1.0 move_ability {'spell': 109132, 'name': 'Roll', 'kind': 'forward_teleport', 'why': 'gather', 'walk_yd': 32.4, 'result': 'ok'}
+7.6 chain {'result': 'draw', 'name': 'Curious Yearling', 'spawn_id': 11000530, 'leg': 0, 'spell': 115546, 'distance': 31.4, 'tank_hp_pct': 100}
+7.7 chain {'result': 'pack_drawn', 'why': 'joined', 'leg': 0, 'members': 4, 'not_joined': 4}
+7.7 chain {'result': 'defer', 'name': 'Thornclaw Gatherer', 'spawn_id': 11000594, 'leg': 1, 'members': 3, 'tried': 'side 1 blocked by Territorial Matriarch; side -1 blocked by Spirit of Hunger'}
+7.8 chain {'result': 'target', 'name': 'Thornclaw Gatherer', 'spawn_id': 11000622, 'order': 1, 'distance': 120.5, 'waypoints_n': 0, 'hold': False}
+7.8 move_ability {'spell': 109132, 'name': 'Roll', 'kind': 'forward_teleport', 'why': 'gather', 'walk_yd': 120.0, 'result': 'ok'}
+8.6 chain {'result': 'ring', 'leg': 1, 'near': 1, 'walk_yd': 102.5, 'tank_hp_pct': 100}
+8.8 move_ability {'spell': 109132, 'name': 'Roll', 'kind': 'forward_teleport', 'why': 'gather', 'walk_yd': 101.3, 'result': 'landing_los'}
+9.0 secure {'result': 'begin', 'leg': 1, 'unheld': 1, 'name': 'Curious Yearling', 'tank_hp_pct': 100}
+10.7 secure {'result': 'held', 'leg': 1, 'unheld': 0, 'tank_hp_pct': 100}
+10.7 move_ability {'spell': 109132, 'name': 'Roll', 'kind': 'forward_teleport', 'why': 'gather', 'walk_yd': 100.0, 'result': 'ok'}
+10.9 secure {'result': 'begin', 'leg': 1, 'unheld': 1, 'name': 'Earthwhisper Tender', 'tank_hp_pct': 100}
+11.2 secure {'result': 'held', 'leg': 1, 'unheld': 0, 'tank_hp_pct': 100}
+18.0 move_ability {'spell': 109132, 'name': 'Roll', 'kind': 'forward_teleport', 'why': 'gather', 'walk_yd': 42.1, 'result': 'ok'}
+18.5 chain {'result': 'draw_failed', 'name': 'Thornclaw Gatherer', 'spawn_id': 11000622, 'leg': 1, 'spell': 115546, 'distance': 30.5, 'tank_hp_pct': 100}
+19.0 chain {'result': 'target', 'name': 'Curious Yearling', 'spawn_id': 11000608, 'order': 2, 'distance': 45.6, 'waypoints_n': 0, 'hold': False}
+21.0 chain {'result': 'draw', 'name': 'Curious Yearling', 'spawn_id': 11000608, 'leg': 2, 'spell': 115546, 'distance': 31.5, 'tank_hp_pct': 100}
+21.1 chain {'result': 'target', 'name': 'Thornclaw Gatherer', 'spawn_id': 11000594, 'order': 7, 'distance': 52.2, 'waypoints_n': 0, 'hold': False}
+22.2 chain {'result': 'pack_drawn', 'why': 'joined', 'leg': 7, 'members': 3, 'not_joined': 3}
+22.2 approach {'result': 'detour', 'leg': 8, 'legs': 11, 'waypoints_n': 4, 'tried': ''}
+22.2 chain {'result': 'target', 'name': 'Earthwhisper Tender', 'spawn_id': 11000601, 'order': 8, 'distance': 44.4, 'waypoints_n': 4, 'hold': False}
+23.7 chain {'result': 'target', 'name': 'Thornclaw Gatherer', 'spawn_id': 11000603, 'order': 10, 'distance': 25.1, 'waypoints_n': 0, 'hold': False}
+23.8 chain {'result': 'stand', 'tank_hp_pct': 90.5}
+23.8 chain {'result': 'collapse_begin', 'fighting': 17, 'near': 1, 'tank_hp_pct': 90.5}
+29.6 died {}
+36.4 chain {'result': 'wipe', 'tank_hp_pct': 100}
