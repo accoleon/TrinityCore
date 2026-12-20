@@ -1,0 +1,79 @@
+
+Monk-Brewmaster
+  ability                      tick ref n ref unmit med | ours n ours post med ap/sp pctDone spellmod | ratio
+  Tiger Palm                           28       155,092 |     15       125,215  5206   1.279   21.383 | 0.81
+  Overwhelming Force                   80        25,426 |     58        13,908  5230   1.000    1.000 | 0.55
+  Coalescence                  dot    183         8,750 |    145         3,497  5253   1.000    1.000 | 0.40
+  Touch of Death                        1     1,465,134 |      1       512,689  5253   1.000    1.000 | 0.35
+  Aspect of Harmony            dot    112        14,331 |     63         2,016  4686   1.000    1.000 | 0.14
+  Blackout Kick                        28        38,945 |     29        33,312  5206   1.277    4.521 | 0.86
+  Keg Smash                            22        43,015 |     21        34,649  5724   2.770    1.236 | 0.81
+  Harmonic Surge                       25        18,960 |     14        15,685  5316   0.719    1.030 | 0.83
+  Empty Barrel                         10        57,463 |     14        53,563  5724   1.264    2.400 | 0.93
+  Breath of Fire                       23        19,305 |     17        17,433  5378   1.281    2.369 | 0.90
+  Purified Spirit              dot     12        25,550 |     20       135,998  4976   1.000    1.000 | 5.32
+  Word of Recall (OLD)                 33        12,113 |
+  Special Delivery                     23        10,707 |     32         8,621  5253   1.264    1.236 | 0.81
+  Aflame                              107         2,060 |
+
+Druid-Feral
+  ability                      tick ref n ref unmit med | ours n ours post med ap/sp pctDone spellmod | ratio
+  Ravage                               17       241,145 |     14        51,050  3991   1.258   10.106 | 0.21
+  Ferocious Bite                       21       166,137 |      8        80,513  4084   1.287   10.388 | 0.48
+  Word of Recall (OLD)                199        11,215 |
+  Rip                          dot    110        19,660 |    107        21,641  3936   1.177   14.245 | 1.10
+  Rake                         dot     81        17,143 |     91        17,253  3761   1.172   12.977 | 1.01
+  Shred                                26        48,161 |      3        39,418  3495   1.121    3.708 | 0.82
+  Unseen Slash                 dot     40        26,694 |     64        19,125  4178   1.109    8.932 | 0.72
+  Dreadful Wound               dot     61        16,814 |     37        21,578  4178   1.184    8.539 | 1.28
+  Tear                         dot     46        12,860 |     53        18,128  3684   1.000    1.000 | 1.41
+  Twin Claw                            13        41,457 |      3        44,148  3919   1.109    3.275 | 1.06
+  Frantic Frenzy               dot     11        31,243 |     31         7,347  3684   1.121    5.500 | 0.24
+  Unseen Swipe                         12        29,756 |
+  Unseen Slash                         25        10,455 |     16        13,345  4166   1.109    4.258 | 1.28
+  Primal Wrath                          6        41,370 |     20        36,441  3550   6.690    9.660 | 0.88
+
+Shaman-Restoration
+  ability                      tick ref n ref unmit med | ours n ours post med ap/sp pctDone spellmod | ratio
+  Acid Rain                            73        15,469 |     18        14,285  3753   1.185    3.211 | 0.92
+  Lightning Bolt                        5        78,911 |      5        65,324  3809   1.174    8.596 | 0.83
+  Flame Shock                  dot     28         4,404 |     31         3,941  3809   1.185    6.545 | 0.89
+  Void Eruption                         8         4,205 |
+  Flame Shock                           3         7,895 |      5         6,626  3809   1.185    6.545 | 0.84
+  Rune of Unleashed Fire                2         5,825 |      4         7,134  3781   1.185    1.000 | 1.22
+  Rune of Lingering            dot     16           364 |
+  Word of Recall (OLD)                  3           352 |
+
+Warrior-Arms
+  ability                      tick ref n ref unmit med | ours n ours post med ap/sp pctDone spellmod | ratio
+  Spell Reflection                      5       742,132 |
+  Mortal Strike                        39        73,736 |     41        64,622  4456   1.079    2.720 | 0.88
+  Slayer's Strike                      26        70,054 |      8        66,740  4398   1.079    1.683 | 0.95
+  Word of Recall (OLD)                 68        25,988 |
+  Bladestorm                           50        30,562 |     53        32,678  4456   1.151    2.346 | 1.07
+  Perfected Guillotine                 12       131,873 |      9       139,487  4398   1.067    1.000 | 1.06
+  Execute                              17        70,568 |     25        63,913  4456   2.107    2.780 | 0.91
+  Reap the Storm                       20        62,902 |     19        62,141  4398   1.065    1.737 | 0.99
+  Overpower                            16        79,694 |     14        73,936  4456   1.066    4.142 | 0.93
+  Deep Wounds                  dot    130         8,571 |    145         1,951  4456   1.079    1.737 | 0.23
+  Heroic Strike                         6       110,494 |     14        69,524  4456   1.060    2.365 | 0.63
+  Cleave                               10        40,444 |     13        37,843  4456   1.079    3.462 | 0.94
+  Rend                         dot     58         3,233 |     71         3,066  4456   1.079    1.737 | 0.95
+  Venomfang                    dot     83         2,188 |     92         1,083  4456   1.079    1.000 | 0.49
+
+Rogue-Outlaw
+  ability                      tick ref n ref unmit med | ours n ours post med ap/sp pctDone spellmod | ratio
+  Between the Eyes                     28       123,646 |     12        77,351  3807   8.609    2.795 | 0.63
+  Main Gauche                          92        28,309 |    376        21,253  3807   1.243    1.616 | 0.75
+  Word of Recall (OLD)                285         5,539 |
+  Dispatch                             28        83,136 |     16        50,218  3788   8.488    2.484 | 0.60
+  Perfected Guillotine                 16       139,360 |     18       126,189  3807   1.232    1.000 | 0.91
+  Killing Spree                        34        61,340 |
+  Killing Spree                        30        61,120 |     26        27,462  3865   1.238    2.609 | 0.45
+  Blade Flurry                         35        33,228 |   2524         7,103  3807   1.000    1.000 | 0.21
+  Unseen Blade                         32        44,837 |     13        32,304  3807   1.243    2.424 | 0.72
+  Scoundrel Strike                     31        32,450 |
+  Blade Rush                           11        89,771 |      5        55,878  3788   2.433    1.616 | 0.62
+  Pistol Shot                          36        21,976 |     36        15,662  3798   1.011    4.265 | 0.71
+  Sinister Strike                      39        17,993 |     15        11,567  3807   1.216    1.939 | 0.64
+  Dispatch (Coup de Grace)              6        73,324 |      3        74,731  3865  18.650    3.439 | 1.02

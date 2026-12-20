@@ -1,0 +1,37 @@
+# debug line counts, Server.log of the boot running 981911f9af4 (parties e +2 and f +24, run_id 6)
+    12  Killing Spree 51690:
+    22  Deft Maneuvers 381878:
+    24  Supercharger 470347:
+    11  Coup de Grace 441776:
+    41  Unseen Blade 441146:
+    19  Gravedigger 1265861:
+    58  Unseen Predator's Craving
+    58  Unseen Predator: 
+    12  Frantic Frenzy:
+    94  Rip and Tear:
+    49  Tiger's Tenacity:
+    31  Harmonic Surge 1271011:
+    11  Aspect of Harmony 450711:
+    93  Training of Niuzao
+     4  Purified Spirit 450820
+    24  Gift of the Ox 124502
+    41  Empty Barrel 1265307
+    20  Chi Burst 123986
+     1  Elixir of Determination
+   114  Quick Sip
+    62  Sal'salabim
+     0  won't have effect
+# first line of each
+DEBUGKilling Spree 51690: Saedragliaxe at 6 combo points (+0 supercharged), 2489 ms, damage x1.00
+DEBUGKilling Spree 51690: Saedragliaxf at 6 combo points (+0 supercharged), 2489 ms, damage x1.00
+DEBUGDeft Maneuvers 381878: Saedragliaxf Blade Flurry struck 2, +2 combo points, -10 energy
+DEBUGDeft Maneuvers 381878: Saedragliaxe Blade Flurry struck 2, +2 combo points, -10 energy
+DEBUGSupercharger 470347: Saedragliaxf finisher +3 combo points, 1 supercharged left
+DEBUGSupercharger 470347: Saedragliaxe finisher +3 combo points, 1 supercharged left
+DEBUGUnseen Predator's Craving: Tuflashorf gains 15% for 5000 ms
+DEBUGUnseen Predator's Craving: Tuflashorf extended by 5000 ms to 8990 ms
+DEBUGHarmonic Surge 1271011: Viadokf spends 6 Potential Energy on Thornclaw Gatherer
+DEBUGHarmonic Surge 1271011: Viadokf spends 1 Potential Energy on Thornclaw Gatherer
+DEBUGAspect of Harmony 450711: Viadokf draws on 5050 vitality
+DEBUGAspect of Harmony 450711: Viadoke draws on 21640 vitality
+# Sweeping Strikes 260708 and Skyfury 462854 have no debug line: Sweeping Strikes rotation cast rows Tretrarreise 8, Tretrarreisf 1 (telemetry Combat.rotation.cast spell 260708); Skyfury on all 10 members at the insert (keystone-lines.txt)

@@ -1,0 +1,65 @@
+# party f (+24, affixes 9 10 147): the wipe on its first route pull (telemetry run_id 6, event ids 15280..30437)
+## pulls, deaths, wipe (time PST | bot | feature | type | x | y | z | payload)
+22:16:22.314|Viadokf|pull|route_pull|4349.8|-4951.1|104.9|{"group":"Party-0-000000000006","instance_id":2,"route_pull":1,"previous":0,"boss":241812,"entry":241813,"name":"Thornclaw Gatherer","spawn_id":11000510,"yd":95.15381622314453,"pack":2}
+22:16:22.314|Viadokf|pull|chain|4349.8|-4951.1|104.9|{"group":"Party-0-000000000006","instance_id":2,"result":"nothing_to_gather","chain":12,"spawns":4,"living":2,"added":0,"pack":2,"tank_hp_pct":100,"x":4349.7998046875,"y":-4951.10009765625}
+22:16:22.314|Viadokf|pull|pull|4349.8|-4951.1|104.9|{"group":"Party-0-000000000006","instance_id":2,"result":"pulling","picker":"route","entry":241813,"name":"Thornclaw Gatherer","pack":2,"linked":2,"linked_puller_pool":1,"pull_n":1,"target_x":4272.0400390625,"target_y":-5002.7900390625,"target_yd":92.55381774902344,"tank_hp_pct":100,"gather_worst_yd":0,"gather_worst":"","gather_
+22:17:25.619|Viadokf|pull|pull|4284.0|-4981.6|91.4|{"group":"Party-0-000000000006","instance_id":2,"result":"gave_up","why":"engaged_elsewhere","pull_n":1,"seconds":63.305,"engaged":3,"entry":0,"name":"","distance":0}
+22:17:25.627|Viadokf|pull|pull|4284.0|-4981.6|91.4|{"group":"Party-0-000000000006","instance_id":2,"result":"pulling","picker":"engaged","entry":241816,"name":"Keen-Eyed Striker","pack":3,"linked":2,"linked_puller_pool":2,"pull_n":2,"target_x":4280.78271484375,"target_y":-4979.62841796875,"target_yd":0.45461368560791016,"tank_hp_pct":88.10563659667969,"gather_worst_yd":11.351193
+22:17:28.565|Kukokarnf|death|died|4297.1|-4985.7|95.5|{"cause":"creature","env_type":0,"killer_entry":241816,"killer_guid":"Creature-0-1-2825-0-241816-000000009E","killer_name":"Keen-Eyed Striker","killer_level":89,"killer_raw_level":90,"killer_max_hp":24460658,"bot_max_hp":1146904,"map":2825,"x":4297.10791015625,"y":-4985.650390625,"z":95.52288055419922,"instance":true,"attackers"
+22:17:38.970|Viadokf|death|died|4284.0|-4981.6|91.4|{"cause":"creature","env_type":0,"killer_entry":241816,"killer_guid":"Creature-0-1-2825-0-241816-000000009E","killer_name":"Keen-Eyed Striker","killer_level":89,"killer_raw_level":90,"killer_max_hp":24460658,"bot_max_hp":1333220,"map":2825,"x":4283.97900390625,"y":-4981.5927734375,"z":91.38472747802734,"instance":true,"attackers
+22:17:49.201|Tretrarreisf|death|died|4281.3|-4980.1|89.5|{"cause":"creature","env_type":0,"killer_entry":241816,"killer_guid":"Creature-0-1-2825-0-241816-000000009E","killer_name":"Keen-Eyed Striker","killer_level":89,"killer_raw_level":90,"killer_max_hp":24460658,"bot_max_hp":999340,"map":2825,"x":4281.345703125,"y":-4980.072265625,"z":89.5467300415039,"instance":true,"attackers":1,"
+22:17:49.201|Tretrarreisf|wipe|wipe|4281.3|-4980.1|89.5|{"group":"Party-0-000000000006","instance_id":2,"result":"detected","dead":3,"members":5,"window_deaths":3,"window_s":30,"encounter":false,"wipe_n":1}
+22:17:49.201|Tuflashorf|wipe|wipe|4281.2|-4979.9|89.4|{"group":"Party-0-000000000006","instance_id":2,"result":"regroup","dead":3,"members":5,"distance":142.66677856445312,"radius":10,"wipe_n":1}
+22:17:50.670|Saedragliaxf|death|died|4281.1|-4980.7|89.7|{"cause":"creature","env_type":0,"killer_entry":245752,"killer_guid":"Creature-0-1-2825-0-245752-0000000066","killer_name":"Keen-Eyed Striker","killer_level":89,"killer_raw_level":90,"killer_max_hp":24460658,"bot_max_hp":955820,"map":2825,"x":4281.0849609375,"y":-4980.70263671875,"z":89.67903900146484,"instance":true,"attackers"
+22:17:51.395|Tuflashorf|death|died|4289.4|-4978.1|93.7|{"cause":"creature","env_type":0,"killer_entry":241816,"killer_guid":"Creature-0-1-2825-0-241816-000000009E","killer_name":"Keen-Eyed Striker","killer_level":89,"killer_raw_level":90,"killer_max_hp":24460658,"bot_max_hp":1484882,"map":2825,"x":4289.4296875,"y":-4978.06201171875,"z":93.7004623413086,"instance":true,"attackers":3,
+22:17:57.201|Tuflashorf|wipe|recover|4410.7|-4919.9|18.7|{"group":"Party-0-000000000006","instance_id":2,"result":"regrouped","seconds":8,"radius":10,"wipe_n":1}
+22:18:31.022|Viadokf|pull|pull|4367.4|-4937.0|27.9|{"group":"Party-0-000000000006","instance_id":2,"result":"gave_up","pull_n":2,"reason":"disengaged","seconds":65.394,"entry":245752,"name":"Keen-Eyed Striker","distance":118.18006896972656}
+
+## damage taken by source/spell/victim in the window (n, mean original, damage, absorbed)
+Keen-Eyed Striker|0|Viadokf|22|300430|1523347|4857295
+Keen-Eyed Striker|0|Saedragliaxf|17|85983|1128511|163695
+Keen-Eyed Striker|0|Tuflashorf|1|639336|555845|0
+Keen-Eyed Striker|1238439|Tuflashorf|6|313546|1472964|187064
+Keen-Eyed Striker|1238439|Tretrarreisf|6|262907|1371440|0
+Keen-Eyed Striker|1238439|Kukokarnf|6|384345|1950532|62558
+Keen-Eyed Striker|1238439|Saedragliaxf|1|0|0|0
+Thornclaw Gatherer|0|Viadokf|39|208461|1629115|6256180
+Thornclaw Gatherer|1297699|Viadokf|2|260345|119721|382986
+Thornclaw Gatherer|1297699|Saedragliaxf|2|267362|464894|0
+Thornclaw Gatherer|1297699|Kukokarnf|1|231851|147245|62488
+Thornclaw Gatherer|1297701|Tretrarreisf|3|193693|494366|12456
+Thornclaw Gatherer|1297701|Tuflashorf|2|0|0|0
+Thornclaw Gatherer|1297701|Saedragliaxf|2|267737|465547|0
+Viadokf|124255|Viadokf|113|27253|2495338|584363
+
+## damage done per bot (rows, amount) and per target
+Kukokarnf|107|2506555
+Saedragliaxf|4451|43723375
+Tretrarreisf|574|23133499
+Tuflashorf|587|21733975
+Viadokf|688|14706282
+Thornclaw Gatherer|Creature-0-1-2825-0-241813-000000003F|27178510|1
+Thornclaw Gatherer|Creature-0-1-2825-0-241813-00000000A0|27178510|1
+Keen-Eyed Striker|Creature-0-1-2825-0-241816-000000009E|16327357|0
+Keen-Eyed Striker|Creature-0-1-2825-0-241816-00000000A7|22307757|0
+Keen-Eyed Striker|Creature-0-1-2825-0-245752-0000000066|10316182|0
+Viadokf|Player-1-00000078|2495338|0
+
+## healing done per bot (rows, effective, amount)
+Kukokarnf|364|4172619|7089478
+Tretrarreisf|69|264115|934998
+Tuflashorf|61|699479|3673680
+Viadokf|508|2443343|6805785
+
+## reference Rq8vjW6TXLaMwYPA#1 (+24), first 130 s of the key, the same abilities (wcl-ref events 12825 --difficulty m+ --ability 1,1238439,1297699,1297701 --type damage)
+source | ability | n | unmitigated median | max | taken+absorbed median | first s | last s | targets
+Curious Yearling | 1 | 41 | 519389 | 548974 | 0 | 33.36 | 129.666 | Monk-Brewmaster#1
+Earthwhisper Tender | 1 | 21 | 1030418 | 1049823 | 0 | 32.748 | 128.354 | Monk-Brewmaster#1
+Keen-Eyed Striker | 1 | 110 | 1030994 | 1096533 | 0 | 24.951 | 105.606 | Monk-Brewmaster#1
+Keen-Eyed Striker | 1238439 | 132 | 270667 | 541335 | 234640 | 30.872 | 116.932 | Druid-Feral#2,Rogue-Outlaw#5,Shaman-Restoration#3,Warrior-Arms#4
+Niuzao | 1 | 17 | 3431 | 4027 | 2761 | 30.135 | 55.465 | Spirit of Hunger
+Spirit of Hunger | 1 | 14 | 1744033 | 1830456 | 925414 | 29.31 | 129.554 | Monk-Brewmaster#1
+Territorial Matriarch | 1 | 75 | 1731661 | 5186198 | 0 | 33.857 | 129.642 | Monk-Brewmaster#1
+Thornclaw Gatherer | 1 | 195 | 1029796 | 1086424 | 0 | 24.465 | 128.553 | Monk-Brewmaster#1
+Thornclaw Gatherer | 1297699 | 30 | 309333 | 324930 | 249048 | 28.68 | 128.255 | Druid-Feral#2,Rogue-Outlaw#5,Shaman-Restoration#3,Warrior-Arms#4
+Thornclaw Gatherer | 1297701 | 1 | 593920 | 593920 | 501412 | 55.221 | 55.221 | Druid-Feral#2

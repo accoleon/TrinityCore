@@ -1,0 +1,24 @@
+22:14:53.510|Saedragliaxe|1|holder|{5","instance_id":1,"result":"holder","holder":"Kukokarne","challenge_mode":586,"level":2,"font":246779,"font_guid":"GameObject-0-1-2825-0-246779-0000000009","font_yd":6.353072643280029,"keys":"Kukokarne 586 +2"}
+22:14:53.664|Viadoke|1|prep|{5","instance_id":1,"result":"prep","stage":"buffs","seconds":0.153}
+22:15:09.669|Saedragliaxf|2|holder|{6","instance_id":2,"result":"holder","holder":"Kukokarnf","challenge_mode":586,"level":24,"font":246779,"font_guid":"GameObject-0-1-2825-0-246779-0000000009","font_yd":6.353072643280029,"keys":"Kukokarnf 586 +24"}
+22:15:09.790|Viadokf|2|prep|{6","instance_id":2,"result":"prep","stage":"buffs","seconds":0.122}
+22:15:24.682|Viadoke|1|prep|{5","instance_id":1,"result":"prep","stage":"consumables","from":"buffs","stage_seconds":31.018,"seconds":31.018,"lacking":"Saedragliaxe lacks augment_rune/well_fed/flask; Tretrarreise lacks augment_rune/well_fed/flask; 
+22:15:25.350|Viadokf|2|prep|{6","instance_id":2,"result":"prep","stage":"consumables","from":"buffs","stage_seconds":15.559,"seconds":15.559,"lacking":"Saedragliaxf lacks augment_rune/well_fed/flask; Tretrarreisf lacks augment_rune/well_fed/flask; 
+22:15:49.720|Viadoke|1|prep|{5","instance_id":1,"result":"prep","stage":"ready","from":"consumables","stage_seconds":25.039,"seconds":56.057,"lacking":""}
+22:15:49.720|Viadoke|1|ready_check|{5","instance_id":1,"result":"ready_check","leader":"Viadoke"}
+22:15:49.730|Saedragliaxe|1|ready|{5","instance_id":1,"result":"ready","lacking":"","font_yd":0.6783004999160767}
+22:15:49.730|Tretrarreise|1|ready|{5","instance_id":1,"result":"ready","lacking":"","font_yd":4.764591217041016}
+22:15:49.730|Tuflashore|1|ready|{5","instance_id":1,"result":"ready","lacking":"","font_yd":5.078465461730957}
+22:15:49.730|Kukokarne|1|ready|{5","instance_id":1,"result":"ready","lacking":"","font_yd":2.4774491786956787}
+22:15:49.730|Viadoke|1|countdown|{5","instance_id":1,"result":"countdown","leader":"Viadoke","countdown_s":5,"ready":5}
+22:15:50.384|Viadokf|2|prep|{6","instance_id":2,"result":"prep","stage":"ready","from":"consumables","stage_seconds":25.034,"seconds":40.593,"lacking":""}
+22:15:50.384|Viadokf|2|ready_check|{6","instance_id":2,"result":"ready_check","leader":"Viadokf"}
+22:15:50.393|Saedragliaxf|2|ready|{6","instance_id":2,"result":"ready","lacking":"","font_yd":3.3127689361572266}
+22:15:50.393|Tretrarreisf|2|ready|{6","instance_id":2,"result":"ready","lacking":"","font_yd":4.401610851287842}
+22:15:50.393|Tuflashorf|2|ready|{6","instance_id":2,"result":"ready","lacking":"","font_yd":5.656431674957275}
+22:15:50.393|Kukokarnf|2|ready|{6","instance_id":2,"result":"ready","lacking":"","font_yd":2.48758602142334}
+22:15:50.393|Viadokf|2|countdown|{6","instance_id":2,"result":"countdown","leader":"Viadokf","countdown_s":5,"ready":5}
+22:15:54.732|Kukokarne|1|insert|{5","instance_id":1,"result":"insert","bag":255,"slot":36,"keystone":"Item-1-0-00000000000E944B","font_guid":"GameObject-0-1-2825-0-246779-0000000009","font_yd":2.4774491786956787}
+22:15:55.397|Kukokarnf|2|insert|{6","instance_id":2,"result":"insert","bag":255,"slot":36,"keystone":"Item-1-0-00000000000E94E2","font_guid":"GameObject-0-1-2825-0-246779-0000000009","font_yd":2.48758602142334}
+22:16:04.733|Saedragliaxe|1|running|{5","instance_id":1,"result":"running","challenge_mode":586,"level":2,"affixes":"165 0 0 0","elapsed_ms":10,"limit_s":1920,"difficulty":8,"holder":"Kukokarne","seconds":10.002}
+22:16:05.400|Saedragliaxf|2|running|{6","instance_id":2,"result":"running","challenge_mode":586,"level":24,"affixes":"9 10 147 0","elapsed_ms":10,"limit_s":1920,"difficulty":8,"holder":"Kukokarnf","seconds":10.003}

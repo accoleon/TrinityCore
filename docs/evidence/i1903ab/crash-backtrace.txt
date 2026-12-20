@@ -1,0 +1,16 @@
+# worldserver 00ec60b23b63 (the merge before the Outlaw fix), SIGSEGV 22:09:53 PST, ~1 min after the keystone insert; gdb bt on the coredumpctl core
+# preceded in Server.log by: ERROR Script: `spell_rog_supercharger` Spell: `470347` AuraScript::GetTarget called in a hook in which the call won't have effect!
+#0  Unit::GetAuraEffect(unsigned int, unsigned char, ObjectGuid) const ()
+#1  ConsumeSupercharge(Unit*) ()
+#2  spell_rog_finisher_combo_point_damage::HandleBeforeCast() ()
+#3  Spell::_cast(bool) ()
+#4  Spell::prepare(SpellCastTargets const&, AuraEffect const*) ()
+#5  BotRotationMgr::RunDslRotation(Player*, BotRotationDsl::Program const&, bool) ()
+#6  BotRotationMgr::UpdateBot(Player*, unsigned int) ()
+#7  BotAI::UpdateAI(unsigned int) ()
+#8  Unit::AIUpdateTick(unsigned int) ()
+#9  Player::Update(unsigned int) ()
+#10 Map::Update(unsigned int) ()
+#11 InstanceMap::Update(unsigned int) ()
+# cause: spell_rog_supercharger::Consume() called GetTarget() from outside an aura hook (null) -> null->GetAuraEffect.
+# spell_rog_killing_spree_aura::Strike() had the same call from spell_rog_killing_spree's SpellScript. Both now use GetUnitOwner() (981911f9af4).
