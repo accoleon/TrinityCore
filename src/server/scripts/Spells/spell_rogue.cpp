@@ -2569,6 +2569,48 @@ class spell_rog_adrenaline_rush : public SpellScript
     }
 };
 
+// 13750 - Adrenaline Rush
+// EFFECT_2 is a flat global cooldown modifier with no amount of its own: while Adrenaline Rush is up the global cooldown
+// recovers faster by the rogue's haste, up to 200 ms at 25% haste (SimulationCraft rogue_action_t::gcd); the EFFECT_6
+// periodic dummy recalculates it every second as the haste changes.
+class spell_rog_adrenaline_rush_aura : public AuraScript
+{
+    static constexpr float MaxReductionMs = 200.0f;
+    static constexpr float HasteCap = 0.25f;
+
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_6 } });
+    }
+
+    static int32 GlobalCooldownReduction(Unit const* owner)
+    {
+        float const haste = owner->m_unitData->ModSpellHaste;
+        if (haste <= 0.0f)
+            return 0;
+        float const share = std::clamp(1.0f / haste - 1.0f, 0.0f, HasteCap) / HasteCap;
+        return -int32(MaxReductionMs * share);
+    }
+
+    void CalculateAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& canBeRecalculated) const
+    {
+        amount = GlobalCooldownReduction(GetUnitOwner());
+        canBeRecalculated = true;
+    }
+
+    void HandlePeriodic(AuraEffect const* /*aurEff*/)
+    {
+        if (AuraEffect* gcd = GetEffect(EFFECT_2))
+            gcd->RecalculateAmount();
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_rog_adrenaline_rush_aura::CalculateAmount, EFFECT_2, SPELL_AURA_ADD_FLAT_MODIFIER);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_rog_adrenaline_rush_aura::HandlePeriodic, EFFECT_6, SPELL_AURA_PERIODIC_DUMMY);
+    }
+};
+
 // 1277933 - Preparation
 class spell_rog_preparation : public SpellScript
 {
@@ -2710,7 +2752,7 @@ void AddSC_rogue_spell_scripts()
     RegisterSpellScript(spell_rog_blade_flurry_cast);
     RegisterSpellScript(spell_rog_blade_flurry_strike);
     RegisterSpellScript(spell_rog_blade_flurry_copy);
-    RegisterSpellScript(spell_rog_adrenaline_rush);
+    RegisterSpellAndAuraScriptPair(spell_rog_adrenaline_rush, spell_rog_adrenaline_rush_aura);
     RegisterSpellScript(spell_rog_preparation);
     RegisterSpellScript(spell_rog_thistle_tea);
     RegisterSpellScript(spell_rog_danger_sense);

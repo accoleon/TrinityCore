@@ -35,7 +35,9 @@ when knows(6673) and self_level >= 10 and ready(6673) and any(party_members, hp_
 # Three or more enemies within 8 yd of the target: SimulationCraft midnight's slayer_aoe list in the order the +24
 # reference Arms (Rq8vjW6TXLaMwYPA#1, route pulls 1-10) casts it: Cleave on every Rend-less pack first, Sweeping Strikes
 # when it drops, Colossus Smash then Avatar then Bladestorm, Cleave on cooldown (its Fervor of Battle Slam is the only Slam:
-# no hand-cast Slam or Heroic Strike in a pack), Execute on Sudden Death, Overpower, Mortal Strike last. Execute's phase is
+# no hand-cast Slam or Heroic Strike in a pack), Execute on Sudden Death ahead of the Cleave on cooldown (each Sudden Death
+# Execute unleashes Reap the Storm on the pack: the reference's Executes 21 a minute at its first stand, Reap the Storm 23%
+# of its damage there), Overpower, Mortal Strike last. Execute's phase is
 # 35% with Massacre 281001. Unrelenting Onslaught 444780 cuts Bladestorm's cooldown by 5 s per Executioner stack on each
 # Sudden Death Execute, so with it Bladestorm is not held for the next boss.
 when knows(845) and knows(772) and ready(845) and in_combat and victim and affordable(845) and target_enemies_within(8) >= 3 and not target_aura(388539) -> cast 845 victim
@@ -48,9 +50,9 @@ when knows(228920) and ready(228920) and in_combat and victim and target_enemies
 when knows(845) and ready(845) and in_combat and victim and affordable(845) and target_enemies_within(8) >= 3 and aura_stacks(334783) >= 3 -> cast 845 victim
 when knows(227847) and ready(227847) and in_combat and pull_gather != 1 and victim and target_enemies_within(8) >= 3 and (knows(444780) or not boss_reserve(227847)) -> cast 227847 victim
 when knows(163201) and ready(163201) and in_combat and victim and target_enemies_within(8) >= 3 and aura_stacks(52437) >= 2 and affordable(163201) -> cast 163201 victim
+when knows(163201) and ready(163201) and in_combat and victim and target_enemies_within(8) >= 3 and has_aura(52437) and affordable(163201) -> cast 163201 victim
 when knows(845) and ready(845) and in_combat and victim and affordable(845) and target_enemies_within(8) >= 3 -> cast 845 victim
 when knows(7384) and ready(7384) and in_combat and victim and target_enemies_within(8) >= 3 and knows(262150) and charges(7384) >= 2 -> cast 7384 victim
-when knows(163201) and ready(163201) and in_combat and victim and target_enemies_within(8) >= 3 and has_aura(52437) and affordable(163201) -> cast 163201 victim
 when knows(7384) and ready(7384) and in_combat and victim and target_enemies_within(8) >= 3 and knows(262150) -> cast 7384 victim
 when knows(163201) and ready(163201) and in_combat and victim and target_enemies_within(8) >= 3 and (target_hp_pct < 20 or (knows(281001) and target_hp_pct < 35)) and affordable(163201) -> cast 163201 victim
 when knows(12294) and ready(12294) and in_combat and victim and target_enemies_within(8) >= 3 and affordable(12294) -> cast 12294 victim

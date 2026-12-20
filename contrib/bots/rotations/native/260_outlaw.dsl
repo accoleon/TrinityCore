@@ -32,9 +32,10 @@ include _kits/buff.dsl 5761 54
 include _kits/buff.dsl 3408 10
 # Single-target priority after SimulationCraft's midnight Outlaw list. Combo points are power(4); energy is power(3).
 # Roll the Bones 1214909 lands on one set aura: One of a Kind 1214933, Double Trouble 1214934, Triple Threat 1214935, Jackpot 1214937.
-# Cooldowns: Adrenaline Rush, Blade Flurry at 2+ targets, Roll the Bones when no set is up or to raise One of a Kind with
-# Loaded Dice 256171, Keep It Rolling on any set (the +24 reference Outlaw, Rq8vjW6TXLaMwYPA#1, casts it 1-15 s after a
-# roll, 21 times against 34 rolls: about 1.1 a minute each), Blade Rush on cooldown also inside Adrenaline Rush (the
+# Cooldowns: Adrenaline Rush, Blade Flurry at 2+ targets, Roll the Bones when no set is up or to raise One of a Kind or
+# Double Trouble with Loaded Dice 256171, Keep It Rolling only on Triple Threat or Jackpot, the sets it keeps (the +24
+# reference Outlaw, Rq8vjW6TXLaMwYPA#1, rolls Jackpot with Loaded Dice and keeps it 0-125 s with Keep It Rolling at 1.3
+# and 54.9 s after the roll: Jackpot on 95% of its hits), Blade Rush on cooldown also inside Adrenaline Rush (the
 # reference's Blade Rush every 7-12 s through its Adrenaline Rushes), Preparation.
 # Tricks of the Trade 1224098 stays on the party tank (an hour-long threat redirect; the reference recasts it on the
 # Brewmaster nine times a run, before the pull and whenever it fell off) and Slice and Dice 315496 is cast before the pull
@@ -48,8 +49,8 @@ when knows(315496) and ready(315496) and not in_combat and not movement_is_mount
 when knows(13750) and ready(13750) and in_combat and victim and pull_gather != 1 and not has_aura(13750) -> cast 13750
 when knows(13877) and ready(13877) and in_combat and not has_aura(13877) and target_enemies_within(8) >= 2 -> cast 13877
 when knows(1214909) and ready(1214909) and in_combat and victim and not has_aura(1214933) and not has_aura(1214934) and not has_aura(1214935) and not has_aura(1214937) -> cast 1214909
-when knows(1214909) and ready(1214909) and in_combat and victim and has_aura(1214933) and has_aura(256171) -> cast 1214909
-when knows(381989) and ready(381989) and in_combat and (has_aura(1214933) or has_aura(1214934) or has_aura(1214935) or has_aura(1214937)) -> cast 381989
+when knows(1214909) and ready(1214909) and in_combat and victim and (has_aura(1214933) or has_aura(1214934)) and has_aura(256171) -> cast 1214909
+when knows(381989) and ready(381989) and in_combat and (has_aura(1214935) or has_aura(1214937)) -> cast 381989
 when knows(271877) and ready(271877) and in_combat and victim -> cast 271877 victim
 when knows(1277933) and ready(1277933) and in_combat and cd_remaining(13750) > 30000 and cd_remaining(315341) > 0 and cd_remaining(51690) > 0 -> cast 1277933
 # The Outlaw 12.1 class set 4-piece's 1301405 makes the next Dispatch free at the maximum combo points: spend it first.

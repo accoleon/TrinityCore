@@ -4967,6 +4967,28 @@ protected:
     bool ToCatForm() const override { return true; }
 };
 
+// 102547 - Prowl (Incarnation: Avatar of Ashamane 252071 turns Prowl 5215 into it)
+// 252071 allows the use of Prowl once while in combat: the Prowl spends it.
+class spell_dru_incarnation_prowl : public SpellScript
+{
+    static constexpr uint32 IncarnationProwl = 252071;
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        if (caster->IsInCombat() && caster->HasAura(IncarnationProwl))
+        {
+            caster->RemoveAurasDueToSpell(IncarnationProwl);
+            TC_LOG_DEBUG("spells.druid", "Incarnation: Avatar of Ashamane 252071: {} spent its in-combat Prowl", caster->GetName());
+        }
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dru_incarnation_prowl::HandleAfterCast);
+    }
+};
+
 // 80313 - Pulverize
 class spell_dru_pulverize : public SpellScript
 {
@@ -7563,6 +7585,7 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_orbital_strike_damage);
     RegisterSpellScript(spell_dru_power_of_the_archdruid);
     RegisterSpellScript(spell_dru_prowl);
+    RegisterSpellScript(spell_dru_incarnation_prowl);
     RegisterSpellScript(spell_dru_pulverize);
     RegisterSpellScript(spell_dru_pulverize_thrash);
     RegisterSpellScript(spell_dru_pulverize_trigger_periodic);
