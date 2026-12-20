@@ -902,7 +902,7 @@ public:
             return 0;
         --_charged;
         int32 bonus = GetEffect(EFFECT_1) ? GetEffect(EFFECT_1)->GetAmountAsInt() : 0;
-        if (AuraEffect const* forcedInduction = GetTarget()->GetAuraEffect(470668, EFFECT_0))
+        if (AuraEffect const* forcedInduction = GetUnitOwner()->GetAuraEffect(470668, EFFECT_0))
             bonus += forcedInduction->GetAmountAsInt();
         return bonus;
     }
@@ -2166,7 +2166,7 @@ public:
     void Strike() const
     {
         using namespace OutlawSpells;
-        Unit* rogue = GetTarget();
+        Unit* rogue = GetUnitOwner();
         std::list<Unit*> targets;
         float const range = 10.0f;
         Trinity::AnyUnfriendlyUnitInObjectRangeCheck check(rogue, rogue, range);
