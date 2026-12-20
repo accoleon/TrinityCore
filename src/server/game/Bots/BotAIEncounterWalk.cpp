@@ -718,7 +718,8 @@ bool BotAI::UsePullWalkAbility(Player* bot, Unit* target)
 void BotAI::EncounterMoveTo(float x, float y, float z, char const* why, bool hazards)
 {
     // The owner of the encounter's move, by its kind.
-    MoveOwner const owner = !strcmp(why, "walk_out") ? MoveOwner::WalkOut : !strcmp(why, "arena") ? MoveOwner::Arena
+    MoveOwner const owner = !strcmp(why, "walk_out") ? MoveOwner::WalkOut : !strcmp(why, "cover") ? MoveOwner::Cover
+        : !strcmp(why, "arena") ? MoveOwner::Arena
         : !strcmp(why, "taunt_return") || !strcmp(why, "taunt_close") ? MoveOwner::TankSwap : MoveOwner::Stand;
     if (!MayMove(owner, why))
         return;

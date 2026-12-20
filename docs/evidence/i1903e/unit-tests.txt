@@ -1,0 +1,15 @@
+Catch2: tests/game/BotEncounterCover.cpp, BUILD_TESTING=1 configure in /build/.dev-loop-tests of wow-i1903e-builder (uid 1000).
+The whole 'tests' target does not compile on bots c97346b12b7 (LFGQueue.h 'unknown type name LfgProposal' in tests/game/LfgJoinResultName.cpp, BotGuideMgr.h 'unknown type name ObjectGuid' in tests/game/BotQuestGuideParse.cpp: headers that are not self-contained); the cover test object is built by its own make target and linked with Catch2Main:
+$ cd tests && make game/BotEncounterCover.cpp.o && c++ -fuse-ld=mold CMakeFiles/tests.dir/game/BotEncounterCover.cpp.o -o cover-tests libCatch2Main.a libCatch2.a && ./cover-tests "[cover]"
+Filters: [cover]
+Randomness seeded to: 2464877855
+===============================================================================
+All tests passed (31 assertions in 4 test cases)
+
+
+Compiler (tools/dungeon-guide, patched copy with compile_dungeon_guide.py.diff and the cover tests below, run from a repo-shaped scratch dir):
+$ uv run --with pytest python -m pytest -q tests/test_dungeon_guide.py
+=========================== short test summary info ============================
+FAILED tests/test_dungeon_guide.py::test_den_sql_rows - assert False
+1 failed, 93 passed in 0.54s
+test_den_sql_rows fails only in the scratch copy: its header line carries the absolute scratch path (_rel() resolves against the root repo the symlinked tools/lib points at: '-- Den of Nalorakk (instance map 2825): /home/accoleon/wowmidnight-runtime/evidence/i1903e/work/dungeon_guides/den-of-nalorakk.guide sha256 ...'); the 9 cover tests pass (pytest -k cover: 9 passed).

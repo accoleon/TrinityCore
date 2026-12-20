@@ -235,6 +235,19 @@ uint32 LoadPolicies(bool reload)
         } while (result->NextRow());
     }
 
+    if (PreparedQueryResult result = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_ENCOUNTER_COVERS)))
+    {
+        do
+        {
+            Field* const f = result->Fetch();
+            if (Policy* const p = policyOf(f[0].GetUInt32(), "bot_encounter_cover"))
+            {
+                p->Covers.push_back({ f[1].GetUInt32(), f[2].GetUInt32(), f[3].GetUInt32(), f[4].GetFloat(), f[5].GetFloat(), f[6].GetFloat() });
+                ++rules;
+            }
+        } while (result->NextRow());
+    }
+
     if (PreparedQueryResult result = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_ENCOUNTER_RAID_COOLDOWNS)))
     {
         do
@@ -440,6 +453,9 @@ std::vector<std::string> DumpPolicy(Policy const& policy)
             DumpFloat(policy.Arena.Radius)));
     for (WalkOutRule const& rule : policy.WalkOuts)
         lines.push_back(Trinity::StringFormat("  walk_out caster={} spell={} yards={}", rule.CasterEntry, rule.CastSpell, DumpFloat(rule.Yards)));
+    for (CoverRule const& rule : policy.Covers)
+        lines.push_back(Trinity::StringFormat("  cover cover={} caster={} spell={} stand={} tank={} half_arc={}", rule.CoverEntry,
+            rule.CasterEntry, rule.CastSpell, DumpFloat(rule.StandYd), DumpFloat(rule.TankYd), DumpFloat(rule.HalfArc)));
     for (RaidCooldownRule const& rule : policy.RaidCooldowns)
         lines.push_back(Trinity::StringFormat("  raid_cooldown spell={} from_ms={} to_ms={}", rule.CastSpell, rule.FromMs, rule.ToMs));
     for (TacticRule const& rule : policy.Tactics)

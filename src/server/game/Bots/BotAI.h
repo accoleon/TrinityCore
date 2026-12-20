@@ -103,6 +103,7 @@ enum class MoveOwner : uint8
     FaceHold  = 12,  // RestoreFaceHoldChase
     Run       = 13,  // BotDungeonMgr's march, holds, pulls, crossings
     Follow    = 14,  // FollowPartyAnchor
+    Cover     = 15,  // UpdateEncounterCover
 };
 
 /// The precedence of `BotAI::UpdateInstanceParty`: a higher rank takes over a lower one and refuses it while held.
@@ -781,6 +782,10 @@ private:
     /// plans the bot's party the spot is the controller's walk-out order (`ExecuteWalkOutOrder`); elsewhere the bot picks
     /// it itself.
     bool UpdateEncounterWalkOut();
+    /// The encounter's cover rule (`BotEncounter::CoverRule`): while its caster casts its spell at the covering creature,
+    /// and while the cover holds the spell's aura, the member walks to and holds its spot behind the cover; true while
+    /// that owns the movement.
+    bool UpdateEncounterCover();
     /// The executor of the bot's walk-out order for \a caster's cast of \a rule (`BotPositionPlan`): refuses it while it
     /// is not fired when the bot is held in place or cannot reach the spot before the cast ends, takes the order's spot as
     /// the walk-out's and fires it once the bot stands there. No value when the controller does not plan the bot's party;
@@ -1318,6 +1323,10 @@ private:
     uint32 _cleaveSpotLogMs = 0;
     /// The soak order the tank last logged walking into (0: none).
     uint64 _tankSoakLogged = 0;
+    // The cover window the bot last logged its spot for (the covering creature and the caster's cast).
+    ObjectGuid _coverLoggedCover;
+    uint32 _coverLoggedMs = 0;
+    bool _coverArrivedLogged = false;
     uint32 _cleaveHoldLogMs = 0;
     /// The spot `UpdatePetCleaveSpot` moved the pet to, and when it was picked (re-picked every second).
     struct PetCleaveSpot

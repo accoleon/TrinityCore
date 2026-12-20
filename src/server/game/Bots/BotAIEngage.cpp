@@ -434,12 +434,13 @@ uint8 MoveOwnerRank(MoveOwner owner)
 {
     switch (owner)
     {
-        case MoveOwner::Liquid:    return 13;
-        case MoveOwner::Breath:    return 12;
-        case MoveOwner::Soak:      return 11;
-        case MoveOwner::Intercept: return 10;
-        case MoveOwner::Arena:     return 9;
-        case MoveOwner::WalkOut:   return 8;
+        case MoveOwner::Liquid:    return 14;
+        case MoveOwner::Breath:    return 13;
+        case MoveOwner::Soak:      return 12;
+        case MoveOwner::Intercept: return 11;
+        case MoveOwner::Arena:     return 10;
+        case MoveOwner::WalkOut:   return 9;
+        case MoveOwner::Cover:     return 8;
         case MoveOwner::Hazard:    return 7;
         case MoveOwner::TankSwap:  return 6;
         case MoveOwner::Kick:      return 5;
@@ -462,6 +463,7 @@ char const* MoveOwnerName(MoveOwner owner)
         case MoveOwner::Intercept: return "intercept";
         case MoveOwner::Arena:     return "arena";
         case MoveOwner::WalkOut:   return "walk_out";
+        case MoveOwner::Cover:     return "cover";
         case MoveOwner::Hazard:    return "hazard";
         case MoveOwner::TankSwap:  return "tank_swap";
         case MoveOwner::Kick:      return "kick";

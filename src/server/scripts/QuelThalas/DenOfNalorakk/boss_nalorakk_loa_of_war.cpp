@@ -17,6 +17,7 @@
 
 #include "AreaTrigger.h"
 #include "AreaTriggerAI.h"
+#include "BotHazardMgr.h"
 #include "CombatManager.h"
 #include "Creature.h"
 #include "CreatureAIImpl.h"
@@ -580,6 +581,11 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
             return false;
         SpellCastResult result = me->CastSpell(zuljarra->GetPosition(), SPELL_FORCEFUL_SLAM, CastSpellExtraArgs());
         TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Forceful Slam {} at Zul'jarra ({:.1f}, {:.1f}) result {}", GameTime::GetGameTimeMS(), me->GetInstanceId(), uint32(SPELL_FORCEFUL_SLAM), zuljarra->GetPositionX(), zuljarra->GetPositionY(), uint32(result));
+        // The impact is announced for the tank, who soaks it (the bots' tank soak).
+        if (result == SPELL_CAST_OK)
+            if (Spell const* const slam = me->GetCurrentSpell(CURRENT_GENERIC_SPELL); slam && slam->GetSpellInfo()->Id == SPELL_FORCEFUL_SLAM)
+                BotHazard::NotePendingImpact(me, zuljarra->GetPositionX(), zuljarra->GetPositionY(), BotHazard::GetAreaSpellRadius(SPELL_FORCEFUL_SLAM, me),
+                    SPELL_FORCEFUL_SLAM, uint32(std::max(slam->GetCastTime(), 0)), me->GetVictim() ? me->GetVictim()->GetGUID() : ObjectGuid::Empty);
         return result == SPELL_CAST_OK;
     }
 

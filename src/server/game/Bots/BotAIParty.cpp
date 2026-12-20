@@ -460,6 +460,11 @@ void BotAI::UpdateInstanceParty()
     if (mechanic(MoveOwner::WalkOut, "UpdateEncounterWalkOut", UpdateEncounterWalkOut()))
         return;
 
+    // A member behind an encounter's cover holds there for the cast it covers from; the hazard escape and the chases
+    // wait until it ends.
+    if (mechanic(MoveOwner::Cover, "UpdateEncounterCover", UpdateEncounterCover()))
+        return;
+
     if (mechanic(MoveOwner::Hazard, "UpdateCombatHazardAvoidance", UpdateCombatHazardAvoidance()))
     {
         if (_carriedActive && _carriedHasSpot && !_carriedMoving && !_hazardAvoidActive && !sBotDungeonMgr->IsWipeRecovery(me))

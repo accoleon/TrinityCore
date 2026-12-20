@@ -67,6 +67,8 @@ class WorldObject;
 ///   * walk out: the target of a creature's `CastSpell` (and the carrier of its aura) walks `Yards` from the other
 ///     members for the cast and its aura; the others do not follow. When the cast lands on the tank the boss is on, the
 ///     other tank taunts the boss, so it stays at its stand; without a taunt ready the target steps only a few yards out;
+///   * cover: while a creature casts `CastSpell` at a covering creature (a barrier) and while the cover holds the spell's
+///     aura, every member stands behind the cover, away from the caster (`BotAI::UpdateEncounterCover`);
 ///   * arena: the round floor the fight stays on (an island once its bridges withdraw): a walk of a member on the arena's
 ///     floor that would end outside the disk of `Radius` round (`X`, `Y`) ends at its rim, and a member outside it
 ///     walks back in;
@@ -205,6 +207,20 @@ namespace BotEncounter
         float Radius = 0.0f;    // 0: none
     };
 
+    /// While a creature of `CasterEntry` casts `CastSpell` at a creature of `CoverEntry`, and while that creature holds
+    /// the spell's aura, every member of the party stands behind the covering creature on the side away from the caster:
+    /// the tank on that line `TankYd` behind it, the other members `StandYd` behind it on an arc of `HalfArc` each side
+    /// of the line (`CoverSpot`).
+    struct CoverRule
+    {
+        uint32 CoverEntry = 0;
+        uint32 CasterEntry = 0;
+        uint32 CastSpell = 0;
+        float StandYd = 0.0f;
+        float TankYd = 0.0f;
+        float HalfArc = 0.0f;       // radians
+    };
+
     struct RaidCooldownRule
     {
         uint32 CastSpell = 0;
@@ -235,6 +251,7 @@ namespace BotEncounter
         CarriedRule Carried;
         ArenaRule Arena;
         std::vector<WalkOutRule> WalkOuts;
+        std::vector<CoverRule> Covers;
         std::vector<RaidCooldownRule> RaidCooldowns;
         std::vector<TacticRule> Tactics;
     };
