@@ -39,7 +39,7 @@ db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=450820 AND Scri
 log "spell_monk_residual_single_target" == 0
 log "Spell 450820 .*won't have effect|spell_monk_residual_single_target.*not.*(found|exist)" == 0
 log "World initialized" >= 1
-db "SELECT COUNT(*) FROM updates WHERE name='2026_12_18_01_characters_bot_rotation_generated.sql' AND hash='D8A946F631F0B30B639597DB7BFDA01517EFCD61'" == 1
+db "SELECT COUNT(*) FROM updates WHERE name='2026_12_18_01_characters_bot_rotation_generated.sql' AND hash='448A2B2AA37CA1DDC3433551E7ADE7C5EBC5EAC3'" == 1
 db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE spec_id=264 AND rotation LIKE '%group_members >= 10 or count(party_members, hp_pct <= 90) == 0%' AND rotation LIKE '%group_members < 10 and count(party_members, hp_pct <= 90) >= 2%'" == 1
 log "264_restoration|rotation.*264.*(refus|error|fail)" == 0
 log "(did not pass Validate|did not match dbc|does not have|won.t be executed).*`(spell|at)_(warr|rog|monk)_" == 0
