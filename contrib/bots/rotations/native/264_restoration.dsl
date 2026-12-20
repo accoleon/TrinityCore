@@ -65,11 +65,12 @@ when knows(462854) and self_level >= 16 and ready(462854) and any(party_members,
 # than 5 raid members and a cluster of 5 or more stands in range, the totems move onto it (the reference player
 # YrXcwT3CxzbGtPQg#1 projects its first Surging Totem 1.7 s after the drop).
 when knows(108287) and ready(108287) and in_combat and group_members >= 10 and own_summon_allies(225409, 11) >= 0 and own_summon_allies(225409, 11) < 5 and ally_cluster_count(11, 40) >= 5 -> cast_at 108287 at ally_cluster(11, 40)
-# In a party (under 10 members) the Surging Totem stays where it was dropped while the tank moves the fight: when its 11 yd
-# rain holds no enemy in combat or fewer than two members, the totems move onto the tank, so the Healing Rain pulses keep
-# healing the melee stack and striking with Acid Rain (the reference Restoration Rq8vjW6TXLaMwYPA#1 casts Totemic
-# Projection 9 times beside its 8 Surging Totems in the 236 s Hoardmonger fight).
-when knows(108287) and ready(108287) and in_combat and group_members < 10 and group_tank and own_summon_enemies(225409, 9) >= 0 and (own_summon_enemies(225409, 9) == 0 or own_summon_allies(225409, 9) < 2) -> cast_at 108287 at group_tank
+# In a party (under 10 members) the Surging Totem stays where it was dropped while the fight moves (The Hoardmonger
+# relocates every few seconds and the party chases it 20-55 yd): when the totem stands more than 8 yd from the bot's
+# victim, the totems move onto the victim, so the Healing Rain pulses keep striking it with Acid Rain and healing the
+# melee around it (the reference Restoration Rq8vjW6TXLaMwYPA#1 casts Totemic Projection 9 times beside its 8 Surging
+# Totems in the 236 s Hoardmonger fight).
+when knows(108287) and ready(108287) and in_combat and group_members < 10 and victim and own_summon_distance(225409) > 8 -> cast_at 108287 at victim
 # Nature's Swiftness 378081 ahead of the heal priority: the spell after the activation is its consumer (a Riptide or
 # Stormstream Totem in between would consume it, as every Nature spell its modifiers touch does).
 # Nature's Swiftness 378081 (the next healing or damaging Nature spell instant and free; its cooldown starts when that spell
@@ -128,8 +129,9 @@ when knows(8004) and self_level >= 4 and ready(8004) and target_hp_pct <= 80 -> 
 # Lava Burst stay off: the raid finder reference player spends its spare global cooldowns on Lightning Bolt only.
 # step 8: 188443 Chain Lightning on two or more enemies (target_enemies_within counts the target), Lightning Bolt on one
 when knows(188443) and self_level >= 24 and ready(188443) and in_combat and not own_aura_up(188443) and not weapon_imbued(188443) and not poison_class_up(188443) and not heal_not_needed(188443) and not dot_still_running(188443) and count(party_members, hp_pct < 70) == 0 and (group_members >= 10 or count(party_members, hp_pct <= 90) == 0) and target_enemies_within(10) >= 2 -> cast 188443
-# step 9: 470411 Flame Shock
-when knows(470411) and self_level >= 10 and ready(470411) and in_combat and not own_aura_up(470411) and not weapon_imbued(470411) and not poison_class_up(470411) and not heal_not_needed(470411) and not dot_still_running(470411) and count(party_members, hp_pct < 70) == 0 and (group_members >= 10 or count(party_members, hp_pct <= 90) == 0) and group_members < 10 -> cast 470411
+# step 9: 470411 Flame Shock. The cast only triggers 188389, whose aura holds the periodic damage, so the refresh gate reads
+# 188389 (on 470411 it never holds and Flame Shock was recast on every free global cooldown).
+when knows(470411) and self_level >= 10 and ready(470411) and in_combat and not own_aura_up(470411) and not weapon_imbued(470411) and not poison_class_up(470411) and not heal_not_needed(470411) and not dot_still_running(188389) and count(party_members, hp_pct < 70) == 0 and (group_members >= 10 or count(party_members, hp_pct <= 90) == 0) and group_members < 10 -> cast 470411
 # step 10: 51505 Lava Burst
 when knows(51505) and self_level >= 11 and ready(51505) and in_combat and not own_aura_up(51505) and not weapon_imbued(51505) and not poison_class_up(51505) and not heal_not_needed(51505) and not dot_still_running(51505) and count(party_members, hp_pct < 70) == 0 and (group_members >= 10 or count(party_members, hp_pct <= 90) == 0) and group_members < 10 -> cast 51505
 # step 11: 188196 Lightning Bolt
