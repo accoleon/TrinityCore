@@ -187,13 +187,12 @@ bool BotAI::UpdateEncounterCover()
     // first hit is near, a member inside one leaves it first (the hazard escape runs) and no slot lies inside one.
     bool const hitFar = hitInMs > COVER_HIT_NEAR_MS;
     std::vector<BotHazard::Hazard> reaches;
-    if (hitFar)
     {
         for (BotHazard::Hazard const& hazard : BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE))
             if (hazard.ReachEntry && hazard.Source && !hazard.Frontal)
                 reaches.push_back(hazard);
         for (BotHazard::Hazard const& hazard : reaches)
-            if (hazard.Inside)
+            if (hitFar && hazard.Inside)
             {
                 if (_coverReachLogMs == 0 || getMSTimeDiff(_coverReachLogMs, getMSTime()) > 3000)
                 {
