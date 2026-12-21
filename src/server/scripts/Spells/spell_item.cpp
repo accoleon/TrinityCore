@@ -4971,9 +4971,7 @@ namespace TwistedHorrorsTendril
 
 // 1310404 - Twisted Horror's Tendril: the equip aura holds the item-level scaled Critical Strike of one
 // Devastating Power application on effect 0; the buff has 0 base points and keeps a separate duration per stack.
-// The proc rate is SpellProcsPerMinute 137 (20 a minute, no haste term). The `spells.ppm` debug line of each proc
-// carries the rolls since the one before: how many, the sum of their chances (the expected procs) and the longest
-// gap between two of them.
+// The proc rate is SpellProcsPerMinute 137 (20 a minute, no haste term).
 class spell_item_twisted_horrors_tendril : public AuraScript
 {
     static constexpr uint32 SPELL_DEVASTATING_POWER = 1310414;
@@ -4985,27 +4983,12 @@ class spell_item_twisted_horrors_tendril : public AuraScript
 
     bool CheckProc(ProcEventInfo& eventInfo)
     {
-        if (!TwistedHorrorsTendril::CheckProc(eventInfo))
-            return false;
-        TimePoint const now = GameTime::Now();
-        if (Milliseconds const gap = std::chrono::duration_cast<Milliseconds>(now - _lastAttempt); _attempts && gap > _longestGap)
-            _longestGap = gap;
-        _lastAttempt = now;
-        ++_attempts;
-        _chanceSum += GetAura()->CalcPPMProcChance(GetTarget()) / 100.0f;
-        return true;
+        return TwistedHorrorsTendril::CheckProc(eventInfo);
     }
 
     void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
     {
         PreventDefaultAction();
-        TC_LOG_DEBUG("spells.ppm", "Twisted Horror's Tendril: {} proc after {} rolls, expected {:.2f}, longest gap {:.2f} s, on {} by {}",
-            GetTarget()->GetName(), _attempts, _chanceSum, std::chrono::duration_cast<FloatSeconds>(_longestGap).count(),
-            eventInfo.GetActionTarget() ? eventInfo.GetActionTarget()->GetName() : "-",
-            eventInfo.GetSpellInfo() ? eventInfo.GetSpellInfo()->Id : 0);
-        _attempts = 0;
-        _chanceSum = 0.0f;
-        _longestGap = Milliseconds::zero();
         GetTarget()->CastSpell(GetTarget(), SPELL_DEVASTATING_POWER, CastSpellExtraArgs(aurEff)
             .SetTriggeringSpell(eventInfo.GetProcSpell())
             .AddSpellMod(SPELLVALUE_BASE_POINT0, aurEff->GetAmount()));
@@ -5016,11 +4999,6 @@ class spell_item_twisted_horrors_tendril : public AuraScript
         DoCheckProc += AuraCheckProcFn(spell_item_twisted_horrors_tendril::CheckProc);
         OnEffectProc += AuraEffectProcFn(spell_item_twisted_horrors_tendril::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
     }
-
-    uint32 _attempts = 0;
-    float _chanceSum = 0.0f;
-    TimePoint _lastAttempt;
-    Milliseconds _longestGap = Milliseconds::zero();
 };
 
 // 1310446 - Twisted Horror's Tendril: the first strike after the proc cooldown (5 s) always procs and starts the
@@ -5053,7 +5031,7 @@ class spell_item_twisted_horrors_tendril_first_strike : public AuraScript
         if (_struck.size() >= STRUCK_LIMIT)
             _struck.clear();
         bool const isNew = _struck.insert(target->GetGUID()).second;
-        TC_LOG_DEBUG("spells.ppm", "Twisted Horror's Tendril: {} first strike on {} ({}) by {}: {}", owner->GetName(), target->GetName(),
+        TC_LOG_DEBUG("spells", "Twisted Horror's Tendril: {} first strike on {} ({}) by {}: {}", owner->GetName(), target->GetName(),
             target->GetGUID().GetCounter(), eventInfo.GetSpellInfo() ? eventInfo.GetSpellInfo()->Id : 0, isNew ? "new target" : "struck before");
         if (!isNew)
             return;
