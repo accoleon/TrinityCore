@@ -54,6 +54,9 @@ namespace
     /// caster farther from it than this (beyond its body) is outside the stacked pack, and the melee dealers stay on the
     /// pack's cleave targets instead of walking to it.
     constexpr float StandPackYards = 10.0f;
+    /// At a chained gather's stand a kill-first creature farther than this from the tank (beyond its body) is outside the
+    /// stacked pack's cleave: the summoner of kill-first creatures (Spirit of Hunger) is the damage dealers' priority before it.
+    constexpr float StandCleaveYards = 8.0f;
     /// A stand's guard caster outside its pack gets the tagger's guard only within this of the pack.
     constexpr float StandFarGuardYards = 20.0f;
     /// A dealer's rate counts only after this much of its fight (its first casts are no rate yet).
@@ -800,13 +803,23 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                         return true;
                 return false;
             };
+            // At a gather's stand with a summoner fighting: a kill-first creature within the stack's cleave first, then the
+            // summoner, then the kill-first creatures away from the stack.
+            Player* standTank = nullptr;
+            if (!summoners.empty())
+                for (Player* const member : members)
+                    if (member->IsAlive() && sBotLfgMgr->IsPartyTank(member))
+                        standTank = member;
             for (std::size_t rank = 0; rank < killFirst.size(); ++rank)
             {
                 std::list<Creature*> found;
                 reader->GetCreatureListWithEntryInGrid(found, killFirst[rank], TargetPlanSearchYards);
                 for (Creature* const creature : found)
                     if (creature->IsAlive() && reader->IsValidAttackTarget(creature) && fightsParty(creature))
-                        addEnemy(creature, BotTargetPlan::UnitKind::Priority, int32(rank));
+                    {
+                        bool const away = standTank && standTank->GetExactDist2d(creature) - creature->GetCombatReach() > StandCleaveYards;
+                        addEnemy(creature, BotTargetPlan::UnitKind::Priority, away ? int32(killFirst.size() + 1 + rank) : int32(rank));
+                    }
             }
             for (Creature* const summoner : summoners)
                 addEnemy(summoner, BotTargetPlan::UnitKind::Priority, int32(killFirst.size()));

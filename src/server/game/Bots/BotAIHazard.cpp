@@ -17,6 +17,7 @@
 
 #include "BotAIInternal.h"
 #include "BotBoonOrders.h"
+#include "BotPullApproachOrders.h"
 
 namespace
 {
@@ -530,6 +531,12 @@ bool BotAI::UpdateCombatHazardAvoidance()
 
         candidates.push_back(hazard);
     }
+
+    // At a chained gather's stand the stand lane steps the tank out of a lasting ground area itself (toward the stack point,
+    // the pack in front): the escape takes no claim while every effect the tank stands in is such ground.
+    if (!candidates.empty() && std::all_of(candidates.begin(), candidates.end(), [](BotHazard::Hazard const& hazard)
+        { return BotPullApproachOrders::StandGround(hazard); }) && BotPullApproachOrders::StandTakesGround(me))
+        candidates.clear();
 
     // Every effect in reach is a shape the escape spot must stay out of, in the same
     // distance metric `Worst` measures: the radius plus both combat reaches is what `GetDistance` takes off.

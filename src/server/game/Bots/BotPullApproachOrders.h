@@ -24,6 +24,7 @@
 #include "ObjectGuid.h"
 
 class BotInstanceController;
+namespace BotHazard { struct Hazard; }
 class Creature;
 class InstanceMap;
 class Player;
@@ -78,6 +79,15 @@ public:
     static bool StandOwns(Player* tank);
     /// Whether \a bot's run is in a chained gather's stand's first `STAND_LANE_MS` (the stand lane's window).
     static bool AtGatherStand(Player* bot);
+    /// The gather tagger's stop: once the puller walks its pack back (\a next is not the tag in progress) or the stand began,
+    /// \a tagger takes no further pack; the creatures it did not tag are left to the puller (`tag_late` row). True when it stopped.
+    static bool TaggerStops(Player* tagger, BotDungeonMgr::Run& run, Creature const* next);
+    /// A lasting ground area (an area trigger or dynamic object that is no line, front arc, mover, impact still to land or data
+    /// row: Rotten Ground): the stand lane steps the tank out of it itself.
+    static bool StandGround(BotHazard::Hazard const& hazard);
+    /// Whether the stand lane takes \a tank out of a lasting ground area (`StandGround`): the tank of a run in its gather
+    /// stand's lane window, not held. The combat hazard escape takes no claim for such ground then.
+    static bool StandTakesGround(Player* tank);
     /// Whether the stand lane's step of \a tank is in flight (the run's own chases leave it to its end).
     static bool StandStepping(Player* tank);
     /// Whether \a creature summons a kill-first creature of the guide (a SmartAI cast or a creature spell with a summon

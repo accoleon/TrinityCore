@@ -1628,6 +1628,11 @@ namespace
     constexpr float STAND_STACK_STEP_YD = 3.0f;
     constexpr float STAND_STACK_SPEED = 4.0f;
     constexpr uint32 STAND_ANCHOR_MAX_MS = 12000;
+    /// A lasting ground area under the tank (Rotten Ground) is stepped out of to the spot out of every ground area, at
+    /// `STAND_GROUND_RINGS_YD` from the tank, nearest the stack point (the stand's origin when none), facing the pack, at
+    /// `STAND_GROUND_SPEED` (a backpedal's pace).
+    constexpr float STAND_GROUND_RINGS_YD[] = { 2.5f, 4.0f, 5.5f, 7.0f, 9.0f };
+    constexpr float STAND_GROUND_SPEED = 4.5f;
     /// A step's end stays within this of the party's healer, in its sight.
     constexpr float STAND_HEALER_YD = 30.0f;
     /// The lane holds the tank (no chase) while a creature that walks fights the party within this of it.
@@ -1863,6 +1868,16 @@ void BotPullApproachOrders::StandPackRow(BotInstanceController& controller, Play
         .Real("stack_x", state.Anchor.IsEmpty() ? 0.0f : state.StackPoint.GetPositionX())
         .Real("stack_y", state.Anchor.IsEmpty() ? 0.0f : state.StackPoint.GetPositionY())
         .Str("gate", state.Gate).Str("lane_src", state.LaneSrc).UInt("steps", state.Steps).UInt("cuts", state.Cuts)
+        .UInt("ground_steps", state.GroundSteps).Bool("in_ground", [&]()
+        {
+            std::vector<BotHazard::Hazard> const hazards = BotHazard::CollectShared(tank, BotHazard::SEARCH_RANGE);
+            return std::any_of(hazards.begin(), hazards.end(), [&](BotHazard::Hazard const& hazard)
+            {
+                float hx = 0.0f, hy = 0.0f;
+                BotHazard::GetCentre(hazard, hx, hy);
+                return StandGround(hazard) && tank->GetExactDist2d(hx, hy) <= hazard.Radius + tank->GetCombatReach();
+            });
+        }())
         .Int("posture_age_ms", state.PostureMs ? int32(getMSTimeDiff(state.PostureMs, now)) : -1).Int("lane_age_ms", state.LaneMs ? int32(getMSTimeDiff(state.LaneMs, now)) : -1)
         .UInt("tank_cast", tank->GetCurrentSpell(CURRENT_GENERIC_SPELL) ? tank->GetCurrentSpell(CURRENT_GENERIC_SPELL)->GetSpellInfo()->Id : 0)
         .UInt("tank_channel", tank->GetCurrentSpell(CURRENT_CHANNELED_SPELL) ? tank->GetCurrentSpell(CURRENT_CHANNELED_SPELL)->GetSpellInfo()->Id : 0)
@@ -1901,7 +1916,24 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
     MotionMaster* const motion = tank->GetMotionMaster();
     std::vector<StandUnit> const units = StandUnits(tank, run, state, now);
 
-    // A step in flight runs to its end.
+    // A lasting ground area the tank stands in, and whether a spot is in one.
+    std::vector<BotHazard::Hazard> const hazards = BotHazard::CollectShared(tank, BotHazard::SEARCH_RANGE);
+    auto const groundAt = [&](float x, float y)
+    {
+        return std::any_of(hazards.begin(), hazards.end(), [&](BotHazard::Hazard const& hazard)
+        {
+            if (!StandGround(hazard))
+                return false;
+            float hx = 0.0f, hy = 0.0f;
+            BotHazard::GetCentre(hazard, hx, hy);
+            return std::hypot(x - hx, y - hy) <= hazard.Radius + tank->GetCombatReach();
+        });
+    };
+    bool const inGround = groundAt(tank->GetPositionX(), tank->GetPositionY());
+
+    // A step in flight runs to its end, unless the tank stands in ground and the step ends in it too.
+    if (state.Stepping && inGround && groundAt(state.StepSpot.GetPositionX(), state.StepSpot.GetPositionY()))
+        state.Stepping = false;
     if (state.Stepping)
     {
         MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
@@ -1982,6 +2014,70 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
     bool const pack = StandCentroid(units, [](StandUnit const& u)
         { return (u.Kind == StandUnitKind::Coming || u.Kind == StandUnitKind::Held) && u.Yd <= STAND_HOLD_YD; }, cx, cy, spread);
     bool const owns = pack || anchor;
+    if (inGround)
+    {
+        // Out of the ground to the spot nearest the stack point (the stand's origin when none), the pack kept in front.
+        float const facing = pack && std::hypot(cx - tank->GetPositionX(), cy - tank->GetPositionY()) > 0.5f
+            ? tank->GetAbsoluteAngle(cx, cy) : anchor ? tank->GetAbsoluteAngle(anchor)
+            : tank->GetVictim() ? tank->GetAbsoluteAngle(tank->GetVictim()) : tank->GetOrientation();
+        Position const& goal = anchor ? state.StackPoint : state.Origin;
+        Player* const healer = StandHealer(tank);
+        Creature* hereNearest = nullptr;
+        float hereMargin = 0.0f;
+        bool const hereClear = sBotDungeonMgr->ClearOfUnengaged(tank, run, tank->GetPositionX(), tank->GetPositionY(), tank->GetPositionZ(),
+            hereNearest, hereMargin);
+        auto const clear = [&](float x, float y, float z)
+        {
+            Creature* nearest = nullptr;
+            float margin = 0.0f;
+            return sBotDungeonMgr->ClearOfUnengaged(tank, run, x, y, z, nearest, margin) || (!hereClear && margin >= hereMargin);
+        };
+        StandRefusals refused;
+        float best = -std::numeric_limits<float>::max();
+        float tx = 0.0f, ty = 0.0f, tz = 0.0f;
+        for (float const ring : STAND_GROUND_RINGS_YD)
+            for (uint32 k = 0; k < 16; ++k)
+            {
+                float const angle = float(k) * float(M_PI) / 8.0f;
+                float const dx = std::cos(angle), dy = std::sin(angle);
+                float const x = tank->GetPositionX() + dx * ring;
+                float const y = tank->GetPositionY() + dy * ring;
+                // The pack stays in front: a step through it costs as much as its length again.
+                float const through = pack ? std::max(0.0f, dx * std::cos(facing) + dy * std::sin(facing)) * ring : 0.0f;
+                float const score = -ring - 0.5f * goal.GetExactDist2d(x, y) - through;
+                if (score <= best)
+                    continue;
+                float z = 0.0f;
+                if (!StandSpotSafe(tank, clear, healer, hazards, x, y, z, &refused))
+                    continue;
+                best = score;
+                tx = x, ty = y, tz = z;
+            }
+        bool const found = best > -std::numeric_limits<float>::max();
+        if (found && StandLaunchStep(tank, tx, ty, tz, facing, STAND_GROUND_SPEED))
+        {
+            state.Stepping = true;
+            state.StepSpot.Relocate(tx, ty, tz);
+            state.StepMs = now ? now : 1;
+            state.StepWhy = "ground";
+            state.Gate = "ground";
+            ++state.Steps;
+            ++state.GroundSteps;
+            RunRow("pull", "stand", tank, run.Group, run.InstanceId).Str("result", "ground_step").UInt("chain", run.Chain.ChainId)
+                .Real("x", tx).Real("y", ty).Real("step_yd", tank->GetExactDist2d(tx, ty)).Real("goal_yd", goal.GetExactDist2d(tx, ty))
+                .Bool("anchor", anchor != nullptr).Bool("pack", pack).Real("tank_hp_pct", tank->GetHealthPct()).Real("seconds", standMs / 1000.0).Emit();
+            return true;
+        }
+        state.Gate = found ? "ground_refused" : "ground_none";
+        if (!state.GroundNoneMs || getMSTimeDiff(state.GroundNoneMs, now) >= STAND_STEP_GAP_MS)
+        {
+            state.GroundNoneMs = now ? now : 1;
+            RunRow("pull", "stand", tank, run.Group, run.InstanceId).Str("result", state.Gate).UInt("chain", run.Chain.ChainId)
+                .UInt("ground", refused.Ground).UInt("hazard", refused.Hazard).UInt("healer", refused.Healer).UInt("unengaged", refused.Unengaged)
+                .Real("seconds", standMs / 1000.0).Emit();
+        }
+        return true;
+    }
     if (!owns)
     {
         state.StepWhy = "";
@@ -2021,7 +2117,6 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
         float const x = tank->GetPositionX() + std::cos(bearing) * step;
         float const y = tank->GetPositionY() + std::sin(bearing) * step;
         float z = 0.0f;
-        std::vector<BotHazard::Hazard> const hazards = BotHazard::CollectShared(tank, BotHazard::SEARCH_RANGE);
         if (StandSpotSafe(tank, clear, healer, hazards, x, y, z) && StandLaunchStep(tank, x, y, z, facing, STAND_STACK_SPEED))
         {
             state.Stepping = true;
@@ -2078,7 +2173,6 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
             else
                 ax = ay = 0.0f;
         }
-        std::vector<BotHazard::Hazard> const hazards = BotHazard::CollectShared(tank, BotHazard::SEARCH_RANGE);
         StandRefusals refused;
         float best = -std::numeric_limits<float>::max();
         float tx = 0.0f, ty = 0.0f, tz = 0.0f;
@@ -2167,6 +2261,52 @@ bool BotPullApproachOrders::SummonsKillFirst(Creature const* creature)
     std::lock_guard<std::mutex> guard(lock);
     byEntry[key] = summons;
     return summons;
+}
+
+bool BotPullApproachOrders::TaggerStops(Player* tagger, Run& run, Creature const* next)
+{
+    // Once the puller walks its pack back (or the stand began) the tagger takes no further pack: it reaches the stand with
+    // the puller (the reference taggers are at the stand when the pack lands); the creatures it did not tag wait.
+    if (!run.Chain.StandAtMs && !(run.Pull.WalkRegroup && next && run.Chain.TagTarget != next->GetGUID()))
+        return false;
+    Group const* const group = tagger->GetGroup();
+    uint32 left = 0;
+    for (ObjectGuid const& guid : run.Chain.Tags)
+        if (Creature* const creature = ObjectAccessor::GetCreature(*tagger, guid); creature && creature->IsAlive()
+            && !BotDungeonMgr::FightsParty(creature, group))
+        {
+            run.Chain.ChainSkipped.insert(guid);
+            ++left;
+        }
+    Player* const tank = ObjectAccessor::GetPlayer(*tagger, run.Tank);
+    uint32 const now = getMSTime();
+    RunRow("pull", "chain", tagger, run.Group, run.InstanceId).Str("result", "tag_late").UInt("chain", run.Chain.ChainId)
+        .UInt("creatures", left).Real("tank_yd", tank ? tagger->GetExactDist2d(tank) : -1.0f).Bool("stand", run.Chain.StandAtMs != 0)
+        .Real("stand_s", run.Chain.StandAtMs ? getMSTimeDiff(run.Chain.StandAtMs, now) / 1000.0 : -1.0)
+        .Real("seconds", run.Chain.ChainStartMs ? getMSTimeDiff(run.Chain.ChainStartMs, now) / 1000.0 : 0.0).Emit();
+    run.Chain.Tags.clear();
+    run.Chain.TagTarget = ObjectGuid::Empty;
+    if (tagger->isMoving() && BotAI::MayMoveBot(tagger, MoveOwner::Run, "chain_tag_done"))
+    {
+        tagger->GetMotionMaster()->MoveIdle();
+        tagger->StopMoving();
+    }
+    return true;
+}
+
+bool BotPullApproachOrders::StandGround(BotHazard::Hazard const& hazard)
+{
+    return hazard.Source && !hazard.Source->ToUnit() && !hazard.Frontal && !hazard.Moving && hazard.HalfWidth <= 0.0f && !hazard.LandsAtMs
+        && !hazard.TriggerSpellId && !hazard.ReachEntry && !hazard.HasPoint;
+}
+
+bool BotPullApproachOrders::StandTakesGround(Player* tank)
+{
+    if (!tank || !tank->IsAlive() || tank->HasUnitState(UNIT_STATE_ROOT | UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING)
+        || tank->GetVehicle())
+        return false;
+    BotRunRef const entry = BotRunRef::OfBot(tank->GetGUID());
+    return entry.Member() && entry && entry->Tank == tank->GetGUID() && AtGatherStand(tank);
 }
 
 bool BotPullApproachOrders::StandStepping(Player* tank)

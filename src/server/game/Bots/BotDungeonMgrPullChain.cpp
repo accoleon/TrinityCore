@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotPullApproachOrders.h"
 #include "BotDungeonMgrInternal.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
@@ -208,29 +209,9 @@ bool BotDungeonMgr::ChainTagStep(Player* bot, Run& run)
         }
         return false;
     }
-    // Once the puller walks its pack back (or the stand began) the tagger takes no further pack: it reaches the stand
-    // with the puller (the reference taggers are at the stand when the pack lands); the creatures it did not tag wait.
-    if (run.Chain.StandAtMs || (run.Pull.WalkRegroup && run.Chain.TagTarget != target->GetGUID()))
-    {
-        uint32 left = 0;
-        for (ObjectGuid const& guid : run.Chain.Tags)
-            if (Creature* const creature = ObjectAccessor::GetCreature(*bot, guid); creature && creature->IsAlive() && !FightsParty(creature, group))
-            {
-                run.Chain.ChainSkipped.insert(guid);
-                ++left;
-            }
-        RunRow("pull", "chain", bot, run.Group, run.InstanceId).Str("result", "tag_late").UInt("chain", run.Chain.ChainId)
-            .UInt("creatures", left).Real("stand_yd", bot->GetExactDist2d(ChainWaitOf(run))).Bool("stand", run.Chain.StandAtMs != 0)
-            .Real("seconds", getMSTimeDiff(run.Chain.ChainStartMs, now) / 1000.0).Emit();
-        run.Chain.Tags.clear();
-        run.Chain.TagTarget = ObjectGuid::Empty;
-        if (bot->isMoving() && BotAI::MayMoveBot(bot, MoveOwner::Run, "chain_tag_done"))
-        {
-            bot->GetMotionMaster()->MoveIdle();
-            bot->StopMoving();
-        }
+    // The run's pull-walk lane decides when the tagger takes no further pack.
+    if (BotPullApproachOrders::TaggerStops(bot, run, target))
         return false;
-    }
     // A tagger the creatures it drew already attack walks into no further pack: the rest go back to the puller's legs, and
     // it brings what it drew to the stand. A ranged tagger tags the next pack from range while its health holds.
     SpellInfo const* const rangedTag = ChainRangedTag(bot);
