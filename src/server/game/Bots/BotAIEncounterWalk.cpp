@@ -68,15 +68,16 @@ namespace
     constexpr int32 GATHER_KEEP_CHARGES = 2;
     /// The tank's gather walk with creatures drawn (in combat) is paced as the reference Brewmaster's (Roll at -1.9, +1.0 and
     /// +4.5 s from its first tag, Tiger's Lust at +6.6 s; the pack 10-40 yd behind it): a dash when a creature attacking it is
-    /// within GATHER_HEELS_YD (about to swing), or for a leg of GATHER_LONG_LEG_YD or more at most once per
-    /// GATHER_DASH_SPACING_MS; one charge is kept for the walk back to the stand. A speed spell waits for the pack: two or
-    /// more creatures attacking it within GATHER_PACK_YD, or the walk back.
+    /// within GATHER_HEELS_YD (about to swing), or for a leg of GATHER_LONG_LEG_YD or more, at most once per
+    /// GATHER_DASH_SPACING_MS either way; no charge is kept for the walk back (the reference rolls none there: Tiger's Lust
+    /// and the Shaman's Wind Rush Totem carry it). A speed spell waits for the pack: two or more creatures attacking it
+    /// within GATHER_PACK_YD, or the walk back.
     constexpr float GATHER_HEELS_YD = 8.0f;
     constexpr float GATHER_LONG_LEG_YD = 20.0f;
     constexpr uint32 GATHER_DASH_SPACING_MS = 3000;
     constexpr float GATHER_PACK_YD = 12.0f;
     constexpr uint32 GATHER_PACK_MIN = 2;
-    constexpr int32 GATHER_KEEP_FOR_REGROUP = 1;
+    constexpr int32 GATHER_KEEP_FOR_REGROUP = 0;
     constexpr uint64 FORMS_CAT = uint64(1) << FORM_CAT_FORM;
     constexpr uint64 FORMS_CAT_BEAR = FORMS_CAT | (uint64(1) << FORM_BEAR_FORM);
 
@@ -804,13 +805,16 @@ namespace
 
     /// The party's speed spells on the tank's gather walk, as the reference party's (Rq8vjW6TXLaMwYPA#1): the Feral's
     /// Stampeding Roar as the tank sets out to the first pack within its radius, the Shaman's Wind Rush Totem ahead of the
-    /// tank on its walk back to the stand. \a regroup: the walk back.
+    /// tank on its walk back to the stand. \a regroup: the walk back; \a x, \a y: the walk's next point. The walk back's
+    /// points are a few yards apart and the Shaman waits at the stand, so the walk left there is the tank's distance to the
+    /// Shaman, and the totem goes toward it; the tank's own Tiger's Lust or Roll on that walk does not hold the totem back
+    /// (the reference casts both, Tiger's Lust 1.6 s before the totem).
     void GatherPartySpeed(Player* tank, float x, float y, bool regroup)
     {
         Group* const group = tank->GetGroup();
-        if (!group || tank->GetExactDist2d(x, y) < GATHER_SPEED_MIN_WALK_YD || tank->GetSpeedRate(MOVE_RUN) >= 1.5f)
+        if (!group)
             return;
-        if (!regroup && tank->IsInCombat())
+        if (!regroup && (tank->IsInCombat() || tank->GetExactDist2d(x, y) < GATHER_SPEED_MIN_WALK_YD || tank->GetSpeedRate(MOVE_RUN) >= 1.5f))
             return;
         for (GroupReference const& reference : group->GetMembers())
         {
@@ -832,10 +836,10 @@ namespace
                 continue;
             }
             if (!member || member->GetClass() != CLASS_SHAMAN || !tank->IsWithinDistInMap(member, WIND_RUSH_TOTEM_RANGE_YD)
-                || !PartySpeedCaster(tank, member, WIND_RUSH_TOTEM))
+                || tank->GetExactDist2d(member) < GATHER_SPEED_MIN_WALK_YD || !PartySpeedCaster(tank, member, WIND_RUSH_TOTEM))
                 continue;
-            float const angle = tank->GetAbsoluteAngle(x, y);
-            float const ahead = std::min(WIND_RUSH_TOTEM_AHEAD_YD, tank->GetExactDist2d(x, y));
+            float const angle = tank->GetAbsoluteAngle(member);
+            float const ahead = WIND_RUSH_TOTEM_AHEAD_YD;
             float const tx = tank->GetPositionX() + std::cos(angle) * ahead;
             float const ty = tank->GetPositionY() + std::sin(angle) * ahead;
             float const tz = EncounterSpotFloor(tank, tx, ty);

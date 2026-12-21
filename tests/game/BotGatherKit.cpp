@@ -68,17 +68,19 @@ TEST_CASE("Gather kit: the untagged cluster counts only the creatures not yet hi
     REQUIRE(best == 5);   // the nearest centre whose circle holds both
 }
 
-TEST_CASE("Gather kit: a dash waits for the heels or a long leg and keeps one charge for the walk back", "[botgatherkit]")
+TEST_CASE("Gather kit: a dash waits for the heels or a long leg, spaced, and keeps a charge only when asked", "[botgatherkit]")
 {
-    REQUIRE(BotGatherKit::DashPace(1, 5.0f, 500, 2, false) == Pace::Heels);
+    REQUIRE(BotGatherKit::DashPace(1, 5.0f, 0, 2, false) == Pace::Heels);
+    REQUIRE(BotGatherKit::DashPace(1, 5.0f, 500, 2, false) == Pace::Hold);   // the heels wait for the spacing too
+    REQUIRE(BotGatherKit::DashPace(1, 5.0f, 3500, 1, false) == Pace::Heels);  // the last charge is spent
     REQUIRE(BotGatherKit::DashPace(0, 25.0f, 0, 2, false) == Pace::LongLeg);
     REQUIRE(BotGatherKit::DashPace(0, 25.0f, 1500, 2, false) == Pace::Hold);
     REQUIRE(BotGatherKit::DashPace(0, 25.0f, 3500, 2, false) == Pace::LongLeg);
     REQUIRE(BotGatherKit::DashPace(0, 12.0f, 9000, 3, false) == Pace::Hold);
-    REQUIRE(BotGatherKit::DashPace(2, 25.0f, 0, 1, false) == Pace::KeepCharge);
-    REQUIRE(BotGatherKit::DashPace(2, 25.0f, 0, 1, true) == Pace::Heels);
+    REQUIRE(BotGatherKit::DashPace(2, 25.0f, 0, 1, false, 20.0f, 3000, 1) == Pace::KeepCharge);
+    REQUIRE(BotGatherKit::DashPace(2, 25.0f, 0, 1, true, 20.0f, 3000, 1) == Pace::Heels);
     // A spell with no charges (-1) is never kept.
-    REQUIRE(BotGatherKit::DashPace(1, 5.0f, 0, -1, false) == Pace::Heels);
+    REQUIRE(BotGatherKit::DashPace(1, 5.0f, 0, -1, false, 20.0f, 3000, 1) == Pace::Heels);
 }
 
 TEST_CASE("Gather kit: a speed spell waits for the drawn pack or the walk back", "[botgatherkit]")

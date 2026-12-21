@@ -71,15 +71,18 @@ namespace BotGatherKit
 
     /// A dash (Roll, Chi Torpedo) on the gather walk with creatures drawn: \a heels attackers within the heels distance,
     /// \a legYd the leg left, \a sinceDashMs since the last gather dash (0: none yet), \a charges banked, \a regroup the
-    /// walk back. One charge is kept until the walk back.
+    /// walk back. Dashes are at least \a spacingMs apart, a creature at the heels included; \a keepForRegroup charges wait
+    /// for the walk back.
     inline Pace DashPace(unsigned heels, float legYd, unsigned sinceDashMs, int charges, bool regroup,
-        float longLegYd = 20.0f, unsigned spacingMs = 3000, int keepForRegroup = 1)
+        float longLegYd = 20.0f, unsigned spacingMs = 3000, int keepForRegroup = 0)
     {
         if (!regroup && charges >= 0 && charges <= keepForRegroup)
             return Pace::KeepCharge;
+        if (sinceDashMs && sinceDashMs < spacingMs)
+            return Pace::Hold;
         if (heels)
             return Pace::Heels;
-        if (legYd >= longLegYd && (!sinceDashMs || sinceDashMs >= spacingMs))
+        if (legYd >= longLegYd)
             return Pace::LongLeg;
         return Pace::Hold;
     }

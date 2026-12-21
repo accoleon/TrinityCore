@@ -42,6 +42,7 @@
 #include "SpellInfo.h"
 #include "SpellMgr.h"
 #include "SpellScript.h"
+#include "Timer.h"
 #include <array>
 #include <deque>
 
@@ -1159,8 +1160,32 @@ private:
 struct BrewmasterTalentState
 {
     SpellEffectValue QuickSipShuffleMs = 0.0;
-    SpellEffectValue LastPurified = 0.0;
+    std::deque<std::pair<uint32, SpellEffectValue>> Purified;   // (getMSTime, amount) of each Purifying Brew's clear
     SpellEffectValue GiftOfTheOxDamage = 0.0;
+
+    /// Elixir of Determination's "recently Purified damage": what Purifying Brew cleared in the last
+    /// RECENTLY_PURIFIED_MS. The reference Brewmaster's procs (Rq8vjW6TXLaMwYPA#1, +24: 1.29M, 1.38M and 0.32M absorbed,
+    /// 30 percent of 4.3M, 4.6M and 1.1M) match its purifies of the 10 s before each proc, not its last purify alone
+    /// (the third proc follows one purify after a 17 s pause) nor 15 s of them.
+    static constexpr uint32 RECENTLY_PURIFIED_MS = 10000;
+
+    void NotePurified(SpellEffectValue amount)
+    {
+        uint32 const now = getMSTime();
+        Purified.emplace_back(now, amount);
+        while (!Purified.empty() && getMSTimeDiff(Purified.front().first, now) > RECENTLY_PURIFIED_MS)
+            Purified.pop_front();
+    }
+
+    SpellEffectValue RecentlyPurified() const
+    {
+        uint32 const now = getMSTime();
+        SpellEffectValue sum = 0.0;
+        for (auto const& [ms, amount] : Purified)
+            if (getMSTimeDiff(ms, now) <= RECENTLY_PURIFIED_MS)
+                sum += amount;
+        return sum;
+    }
 };
 
 BrewmasterTalentState& GetBrewmasterTalentState(Unit const* monk)
@@ -1367,7 +1392,7 @@ class spell_monk_purifying_brew : public SpellScript
         SetStaggerPool(caster, stagger, newTotal, tickAfter);
 
         BotAI::NoteStaggerCleared(caster, GetSpellInfo()->Id, cleared, total, newTotal);
-        GetBrewmasterTalentState(caster).LastPurified = cleared;
+        GetBrewmasterTalentState(caster).NotePurified(cleared);
 
         // Gai Plin's Imperial Brew 383700 (a dummy aura talent): Purifying Brew heals EFFECT_0 percent of the damage it clears
         if (AuraEffect const* gaiPlin = caster->GetAuraEffect(SPELL_MONK_GAI_PLINS_IMPERIAL_BREW, EFFECT_0))
@@ -2298,8 +2323,9 @@ class spell_monk_anvil_and_stave : public AuraScript
     }
 };
 
-// 455179 - Elixir of Determination: the absorb is Elixir of Determination 455139 EFFECT_1 percent of the damage the last
-// Purifying Brew cleared, at least EFFECT_2 percent of maximum health; 455180 marks the cooldown.
+// 455179 - Elixir of Determination: the absorb is Elixir of Determination 455139 EFFECT_1 percent of the damage Purifying
+// Brew cleared recently (BrewmasterTalentState::RecentlyPurified), at least EFFECT_2 percent of maximum health; 455180
+// marks the cooldown.
 class spell_monk_elixir_of_determination : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -2336,7 +2362,7 @@ class spell_monk_elixir_of_determination_aura : public AuraScript
         Unit* monk = GetUnitOwner();
         SpellInfo const* talent = sSpellMgr->AssertSpellInfo(SPELL_MONK_ELIXIR_OF_DETERMINATION, DIFFICULTY_NONE);
         SpellEffectValue const minimum = CalculatePct(SpellEffectValue(monk->GetMaxHealth()), talent->GetEffect(EFFECT_2).CalcValue(monk));
-        SpellEffectValue const share = CalculatePct(GetBrewmasterTalentState(monk).LastPurified, talent->GetEffect(EFFECT_1).CalcValue(monk));
+        SpellEffectValue const share = CalculatePct(GetBrewmasterTalentState(monk).RecentlyPurified(), talent->GetEffect(EFFECT_1).CalcValue(monk));
         amount = std::max(minimum, share);
         TC_LOG_DEBUG("spells.monk", "Elixir of Determination 455179: {} absorbs {:.0f}", monk->GetName(), amount);
     }
