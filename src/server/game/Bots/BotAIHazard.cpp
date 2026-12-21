@@ -534,9 +534,25 @@ bool BotAI::UpdateCombatHazardAvoidance()
 
     // At a chained gather's stand the stand lane steps the tank out of a lasting ground area itself (toward the stack point,
     // the pack in front): the escape takes no claim while every effect the tank stands in is such ground.
-    if (!candidates.empty() && std::all_of(candidates.begin(), candidates.end(), [](BotHazard::Hazard const& hazard)
-        { return BotPullApproachOrders::StandGround(hazard); }) && BotPullApproachOrders::StandTakesGround(me))
-        candidates.clear();
+    if (!candidates.empty() && sBotLfgMgr->IsPartyTank(me))
+    {
+        auto const other = std::find_if(candidates.begin(), candidates.end(), [](BotHazard::Hazard const& hazard)
+            { return !BotPullApproachOrders::StandGround(hazard); });
+        char const* const refusal = other == candidates.end() ? BotPullApproachOrders::StandGroundRefusal(me) : "other_hazard";
+        // One row per change of the answer while the tank stands in an effect.
+        if (_standGroundAnswer != refusal)
+        {
+            _standGroundAnswer = refusal;
+            BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "stand_ground").Str("refusal", refusal)
+                .UInt("candidates", uint32(candidates.size())).UInt("other_spell", other != candidates.end() ? other->SpellId : 0)
+                .Bool("other_unit", other != candidates.end() && other->Source && other->Source->ToUnit())
+                .Bool("other_frontal", other != candidates.end() && other->Frontal).Bool("other_moving", other != candidates.end() && other->Moving)
+                .Bool("other_point", other != candidates.end() && other->HasPoint).UInt("other_reach", other != candidates.end() ? other->ReachEntry : 0)
+                .Bool("other_lands", other != candidates.end() && other->LandsAtMs != 0).Emit();
+        }
+        if (!*refusal)
+            candidates.clear();
+    }
 
     // Every effect in reach is a shape the escape spot must stay out of, in the same
     // distance metric `Worst` measures: the radius plus both combat reaches is what `GetDistance` takes off.

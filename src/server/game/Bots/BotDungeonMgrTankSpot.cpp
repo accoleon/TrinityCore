@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotPullApproachOrders.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotTankOrders.h"
 
@@ -147,7 +148,8 @@ bool BotDungeonMgr::TankHoldsSpotLocked(BotInstanceController& controller, Playe
     // out of one walks into the next, and the melee members round the pack stand in them. The tank steps the pack out of
     // the pile, as the reference Brewmaster moves its stack 10 yd at +13-18 s; the pack follows it and the melee follow
     // the pack.
-    if (run.Chain.ChainFighting && BotTankOrders::GroundStepper::Step(controller, tank, run))
+    // Within the stand lane's window the lane steps the tank out of ground itself (`BotPullApproachOrders::StandTakesGround`).
+    if (run.Chain.ChainFighting && !BotPullApproachOrders::StandTakesGround(tank) && BotTankOrders::GroundStepper::Step(controller, tank, run))
         return true;
 
     // While the party shelters from an instance hazard the tank fights from its shelter spot: the pack comes to it.

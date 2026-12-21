@@ -739,11 +739,13 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
         // At a chained gather's stand the creature that summons a kill-first creature (Spirit of Hunger) is the damage
         // dealers' priority after the kill-first creatures, the rest cleaved (the reference Arms Warrior single-targets it).
         std::vector<Creature*> summoners;
+        uint32 atStand = 0;
         if (!policy && !carryBoss)
             for (Player* const member : members)
             {
                 if (!member->IsAlive() || !BotPullApproachOrders::AtGatherStand(member))
                     continue;
+                ++atStand;
                 for (auto const& [guid, reference] : member->GetCombatManager().GetPvECombatRefs())
                     if (Creature* const creature = reference->GetOther(member)->ToCreature(); creature && creature->IsAlive()
                         && creature->GetMap() == map && !creature->IsControlledByPlayer() && reader->IsValidAttackTarget(creature)
@@ -806,6 +808,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
             // At a gather's stand with a summoner fighting: a kill-first creature within the stack's cleave first, then the
             // summoner, then the kill-first creatures away from the stack.
             Player* standTank = nullptr;
+            uint32 killFirstNear = 0, killFirstAway = 0;
             if (!summoners.empty())
                 for (Player* const member : members)
                     if (member->IsAlive() && sBotLfgMgr->IsPartyTank(member))
@@ -819,7 +822,27 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                     {
                         bool const away = standTank && standTank->GetExactDist2d(creature) - creature->GetCombatReach() > StandCleaveYards;
                         addEnemy(creature, BotTargetPlan::UnitKind::Priority, away ? int32(killFirst.size() + 1 + rank) : int32(rank));
+                        (away ? killFirstAway : killFirstNear) += 1;
                     }
+            }
+            // One row per party each time the stand's ranking changes: members at the stand, summoners, kill-first near and away.
+            if (atStand || !summoners.empty())
+            {
+                static std::mutex lock;
+                static std::unordered_map<uint64, uint32> last;
+                uint32 const key = (std::min<uint32>(atStand, 15) << 12) | (std::min<uint32>(uint32(summoners.size()), 15) << 8)
+                    | (std::min<uint32>(killFirstNear, 15) << 4) | std::min<uint32>(killFirstAway, 15);
+                std::lock_guard<std::mutex> hold(lock);
+                if (last.size() > 4096)
+                    last.clear();
+                auto const [itr, fresh] = last.try_emplace(groupGuid.GetRawValue(0), key);
+                if (fresh || itr->second != key)
+                {
+                    itr->second = key;
+                    BotEvent("Group", "controller", "stand_focus").By("framework").UInt("party", groupGuid.GetCounter())
+                        .UInt("at_stand", atStand).UInt("summoners", uint32(summoners.size())).UInt("kill_first_near", killFirstNear)
+                        .UInt("kill_first_away", killFirstAway).Bool("tank", standTank != nullptr).UInt("instance_id", map->GetInstanceId()).Emit();
+                }
             }
             for (Creature* const summoner : summoners)
                 addEnemy(summoner, BotTargetPlan::UnitKind::Priority, int32(killFirst.size()));

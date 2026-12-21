@@ -1894,6 +1894,7 @@ private:
     struct BlockedEscapeSpot { float X = 0.0f; float Y = 0.0f; uint32 Ms = 0; };
     std::vector<BlockedEscapeSpot> _hazardBlockedSpots;
     uint32 _hazardClearedMs = 0;
+    char const* _standGroundAnswer = nullptr;   // the stand lane's last answer on ground under the tank (`stand_ground` row)
     /// The victim hold the ordered spot was chosen under.
     float _hazardHoldLimit = 0.0f;
     bool _hazardAvoidActive = false;

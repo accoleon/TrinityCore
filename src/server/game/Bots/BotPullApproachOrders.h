@@ -88,6 +88,8 @@ public:
     /// Whether the stand lane takes \a tank out of a lasting ground area (`StandGround`): the tank of a run in its gather
     /// stand's lane window, not held. The combat hazard escape takes no claim for such ground then.
     static bool StandTakesGround(Player* tank);
+    /// Why the stand lane does not take \a tank out of ground (`StandTakesGround`): "" when it does.
+    static char const* StandGroundRefusal(Player* tank);
     /// Whether the stand lane's step of \a tank is in flight (the run's own chases leave it to its end).
     static bool StandStepping(Player* tank);
     /// Whether \a creature summons a kill-first creature of the guide (a SmartAI cast or a creature spell with a summon

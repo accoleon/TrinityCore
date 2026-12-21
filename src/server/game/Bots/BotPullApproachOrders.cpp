@@ -1887,7 +1887,10 @@ void BotPullApproachOrders::StandPackRow(BotInstanceController& controller, Play
 
 bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tank, Run& run, char const* source)
 {
-    if (!run.Chain.StandAtMs || run.Chain.StandKind == BotDungeonMgr::ChainStandKind::None || !tank->IsAlive())
+    // The stand's start is set only for a chain with a stand and cleared when the next chain begins; the chain's end (the
+    // pack collapsed, the walk's order closed) clears the stand's kind but not the lane, which runs while the party fights
+    // the gathered pack.
+    if (!run.Chain.StandAtMs || !tank->IsAlive())
         return false;
     uint32 const now = getMSTime();
     uint32 const standMs = getMSTimeDiff(run.Chain.StandAtMs, now);
@@ -2302,11 +2305,29 @@ bool BotPullApproachOrders::StandGround(BotHazard::Hazard const& hazard)
 
 bool BotPullApproachOrders::StandTakesGround(Player* tank)
 {
-    if (!tank || !tank->IsAlive() || tank->HasUnitState(UNIT_STATE_ROOT | UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING)
-        || tank->GetVehicle())
-        return false;
+    return !*StandGroundRefusal(tank);
+}
+
+char const* BotPullApproachOrders::StandGroundRefusal(Player* tank)
+{
+    if (!tank || !tank->IsAlive())
+        return "dead";
+    if (tank->HasUnitState(UNIT_STATE_ROOT | UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING) || tank->GetVehicle())
+        return "held";
     BotRunRef const entry = BotRunRef::OfBot(tank->GetGUID());
-    return entry.Member() && entry && entry->Tank == tank->GetGUID() && AtGatherStand(tank);
+    if (!entry.Member() || !entry)
+        return "no_run";
+    if (entry->Tank != tank->GetGUID())
+        return "not_tank";
+    if (entry->MapId != tank->GetMapId() || entry->Wipe || entry->Ending)
+        return "run_over";
+    if (!entry->Chain.StandAtMs)
+        return "no_stand";
+    if (!entry->Chain.ChainGathering && !entry->Chain.ChainFighting)
+        return "chain_over";
+    if (getMSTimeDiff(entry->Chain.StandAtMs, getMSTime()) > STAND_LANE_MS)
+        return "late";
+    return "";
 }
 
 bool BotPullApproachOrders::StandStepping(Player* tank)
@@ -2328,7 +2349,7 @@ bool BotPullApproachOrders::AtGatherStand(Player* bot)
         return false;
     BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
     if (!entry || entry->MapId != bot->GetMapId() || entry->Wipe || entry->Ending || !entry->Chain.StandAtMs
-        || entry->Chain.StandKind == BotDungeonMgr::ChainStandKind::None || (!entry->Chain.ChainGathering && !entry->Chain.ChainFighting))
+        || (!entry->Chain.ChainGathering && !entry->Chain.ChainFighting))
         return false;
     return getMSTimeDiff(entry->Chain.StandAtMs, getMSTime()) <= STAND_LANE_MS;
 }
