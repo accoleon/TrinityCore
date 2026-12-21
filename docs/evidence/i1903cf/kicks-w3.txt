@@ -1,0 +1,16 @@
+7:oa no stand
+7:ob no stand
+7:oc Tenders 1, begun 7, interrupted 4, completed 3, kicks on no cast 0; kicks ['Restoration +4.7', 'Outlaw +8.8', 'Brewmaster +15.0', 'Feral +25.1']; stops ordered {'115078': 1, '107570': 1}, cast 2; victim_yd at begin [2, 3, 4, 8, 10, 21, 22]
+7:od no stand
+7:oe Tenders 1, begun 8, interrupted 4, completed 4, kicks on no cast 0; kicks ['Brewmaster -1.6', 'Restoration +3.6', 'Feral +8.8', 'Feral +25.0']; stops ordered {}, cast 0; victim_yd at begin [3, 5, 5, 5, 5, 7, 7, 23]
+7:of no stand
+7:og Tenders 1, begun 7, interrupted 5, completed 1, kicks on no cast 0; kicks ['Restoration +4.2', 'Brewmaster +8.3', 'Feral +13.5', 'Arms +18.7', 'Brewmaster +23.8']; stops ordered {'107570': 1}, cast 1; victim_yd at begin [3, 4, 4, 5, 5, 6, 15]
+7:oh Tenders 1, begun 8, interrupted 1, completed 7, kicks on no cast 0; kicks ['Restoration +6.0']; stops ordered {'107570': 1}, cast 1; victim_yd at begin [10, 39, 48, 52, 54, 54, 54, 56]
+7:oi Tenders 1, begun 6, interrupted 3, completed 2, kicks on no cast 0; kicks ['Brewmaster -2.5', 'Restoration +7.1', 'Outlaw +11.4']; stops ordered {'2094': 1}, cast 1; victim_yd at begin [1, 4, 8, 10, 12, 34]
+
+5 parties: per party begun 7.2, interrupted 3.4 (47%), completed 3.4, kicks on no cast 0.0, Tenders 1.0
+interrupts by member: {'Restoration': 5, 'Brewmaster': 5, 'Feral': 4, 'Outlaw': 2, 'Arms': 1}
+stops on Tender casts ordered 5 (by spell {'107570': 3, '115078': 1, '2094': 1}), stop casts by the party in the window 5
+kick_unassigned reasons (per member listed): {'out_of_reach': 46, 'dead': 17, 'cooldown': 13, 'tried': 3, 'conflict': 1}
+
+whole run windows (9 parties): Tender casts begun 91, interrupted 33 (36%), completed 39; Earth Bolt hits on the party 26 for 19.6M; interrupts by member {'Brewmaster': 12, 'Feral': 7, 'Restoration': 6, 'Arms': 5, 'Outlaw': 3}
