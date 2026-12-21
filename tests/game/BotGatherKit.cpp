@@ -34,12 +34,13 @@ namespace
 
 TEST_CASE("Gather kit: the cluster pick takes the creature with the most others round it", "[botgatherkit]")
 {
-    // One creature alone at 5 yd, a pack of three round (12, 0), one far pack member at 20 yd.
-    std::vector<BotGatherKit::Point> const points = { At(5.0f, 0.0f), At(-1.0f, 12.0f), At(12.0f, 0.0f), At(14.0f, 3.0f),
-        At(11.0f, -4.0f), At(20.0f, 1.0f) };
+    // One creature alone at 5 yd, a pack of four round (12, 0), one pack straggler at (20, 1).
+    std::vector<BotGatherKit::Point> const points = { At(0.0f, -5.0f), At(12.0f, 0.0f), At(14.0f, 2.0f), At(10.0f, 1.0f),
+        At(13.0f, -2.0f), At(20.0f, 1.0f) };
     std::size_t count = 0;
     std::size_t const best = BotGatherKit::BestCluster(points, 8.0f, 15.0f, count);
-    REQUIRE(best == 2);
+    // (13, -2) is the only circle that also holds the straggler (7.6 yd): five, against four for the other pack members.
+    REQUIRE(best == 4);
     REQUIRE(count == 5);
 }
 
