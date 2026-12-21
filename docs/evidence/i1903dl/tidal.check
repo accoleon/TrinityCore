@@ -1,0 +1,5 @@
+db world "SELECT CONCAT(SpellFamilyName,'/',SpellFamilyMask0,'/',SpellFamilyMask2,'/',AttributesMask) FROM spell_proc WHERE SpellId = 53390" == 11/256/65536/24
+log Server.log "Shaman\.tidal_waves_consumed '[^']+' spell (77472|1064) triggered 0" >= 10
+log Server.log "Shaman\.tidal_waves_consumed '[^']+' spell ([0-9]+ triggered 1|8004|61295)" == 0
+log Server.log "Shaman\.tidal_waves '[^']+' granted 1 " >= 10
+log Server.log "Shaman\.cast_time '[^']+' spell [0-9]+ triggered 0 real_ms [0-9]+ computed_ms [1-9][0-9]* .*tidal_waves_at_start 1" >= 20

@@ -1,0 +1,6 @@
+PASS  1  db  11/256/65536/24 == 11/256/65536/24  SELECT CONCAT(SpellFamilyName,'/',SpellFamilyMask0,'/',Spell
+PASS  2  log  26 >= 10  Shaman\.tidal_waves_consumed '[^']+' spell (77472|1064) trig
+PASS  3  log  0 == 0  Shaman\.tidal_waves_consumed '[^']+' spell ([0-9]+ triggered
+PASS  4  log  49 >= 10  Shaman\.tidal_waves '[^']+' granted 1 
+PASS  5  log  27 >= 20  Shaman\.cast_time '[^']+' spell [0-9]+ triggered 0 real_ms [
+check: 5 passed, 0 failed

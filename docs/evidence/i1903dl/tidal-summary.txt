@@ -1,0 +1,12 @@
+# python3 -I tidal-summary.py <raw lines>, the i1903dl boot's Shaman.cast_time / Shaman.tidal_waves lines
+hardcast HW/CH 62 tidal up at start 31 pct 50
+up n 31 median computed/hasted_base 0.560 min 0.000 max 0.811 median real_ms 969
+down n 31 median computed/hasted_base 1.000 min 0.000 max 1.000 median real_ms 1355
+triggered HW/CH 62 with tidal up 35
+consumed by Counter({('1064', '0'): 15, ('77472', '0'): 11})
+granted Counter({('1', '2'): 29, ('1', '1'): 20})
+Tidal Waves only (mod_applied 1, no Unleash Life) n 12 median computed/hasted_base 0.800 median real_ms 1359.5 median hasted_base_ms 1705.5
+Tidal Waves and Unleash Life n 15 median computed/hasted_base 0.480 median real_ms 832 median hasted_base_ms 1707
+no modifier n 20 median computed/hasted_base 1.000 median real_ms 1665.5 median hasted_base_ms 1663.0
+cast-time HW/CH (computed>0) 55 Tidal Waves up at start 27
+instant HW/CH (computed 0, not triggered) 7 Tidal Waves up 4 mod_applied 0
