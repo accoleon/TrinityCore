@@ -21,6 +21,7 @@
 #include "BotAI.h"
 #include "BotEventLog.h"
 #include "BotExternalPlanner.h"
+#include "BotGatherCapacity.h"
 #include "BotHazardMgr.h"
 #include "BotHealPredict.h"
 #include "BotInstanceController.h"
@@ -710,9 +711,14 @@ void BotRotationMgr::PlanLustOrders(BotInstanceController& controller, Map* map)
                 for (uint64 const spawn : sBotDungeonMgr->PullChainSpawns(run->MapId, run->Chain.ChainId))
                     if ((standPull = BotInstanceController::KeystoneLustPull(map->GetId(), spawn)))
                         break;
-            bool const atStand = standPull && (run->Chain.StandAtMs || run->Pull.WalkCollapseMs
+            // A pull the gather gate takes `forced` (its projection says the party cannot outlast it) is a lust pull too, at
+            // its stand's start when it is a chained gather: the lust is planned for the pull the party is least able to survive.
+            std::set<ObjectGuid> const* forcedCreatures = nullptr;
+            bool const forced = BotGatherCapacity::ForcedFight(controller, groupGuid, &forcedCreatures);
+            bool const standWait = standPull || (forced && chainGather);
+            bool const atStand = standWait && (run->Chain.StandAtMs || run->Pull.WalkCollapseMs
                 || (run->Chain.StandKind == BotDungeonMgr::ChainStandKind::None && run->Chain.ChainFighting));
-            if (pull.Victim.IsEmpty() && (!standPull || atStand))
+            if (pull.Victim.IsEmpty() && (!standWait || atStand))
             {
                 Creature const* victim = nullptr;
                 uint32 victimPull = 0;
@@ -723,8 +729,13 @@ void BotRotationMgr::PlanLustOrders(BotInstanceController& controller, Map* map)
                         Creature const* const creature = other ? other->ToCreature() : nullptr;
                         if (!creature || !creature->IsAlive() || creature->IsDungeonBoss() || creature->isWorldBoss())
                             continue;
-                        uint32 const routePull = atStand ? standPull : BotInstanceController::KeystoneLustPull(map->GetId(), creature->GetSpawnId());
-                        if (!routePull || (atStand && run->Chain.StandPos.GetExactDist2d(creature) > BOT_LUST_REACH_YD / 2.0f
+                        bool const forcedOne = forced && forcedCreatures && forcedCreatures->count(creature->GetGUID());
+                        uint32 routePull = atStand && standPull ? standPull : BotInstanceController::KeystoneLustPull(map->GetId(), creature->GetSpawnId());
+                        if (forcedOne && !routePull)
+                            if (BotDungeonRoute::Route const* const route = run ? run->PullRoute.Route.get() : nullptr)
+                                if (BotDungeonRoute::Pull const* const routed = route->PullOfSpawn(creature->GetSpawnId()))
+                                    routePull = routed->Number;
+                        if ((!routePull && !forcedOne) || (atStand && run->Chain.StandPos.GetExactDist2d(creature) > BOT_LUST_REACH_YD / 2.0f
                             && run->Chain.StandKind == BotDungeonMgr::ChainStandKind::Party))
                             continue;
                         if (!victim || creature->GetMaxHealth() > victim->GetMaxHealth())
@@ -734,7 +745,30 @@ void BotRotationMgr::PlanLustOrders(BotInstanceController& controller, Map* map)
                         }
                     }
                 bool const sated = std::any_of(members.begin(), members.end(), [](Player const* member) { return member->IsAlive() && IsSated(member); });
-                if (victim && !sated)
+                // A guide lust pull is passed by while the gate's forecast names a forced route pull before the guide's next
+                // lust pull: the lust is held for it.
+                uint32 heldFor = 0;
+                if (victim && !forced && victimPull)
+                    if (BotGatherCapacity::Ahead const* const ahead = BotGatherCapacity::ForcedAhead(controller, groupGuid))
+                    {
+                        uint32 const nextLust = BotInstanceController::NextKeystoneLustPull(map->GetId(), victimPull);
+                        for (uint32 const number : ahead->Pulls)
+                            if (number > victimPull && (!nextLust || number < nextLust) && !heldFor)
+                                heldFor = number;
+                    }
+                if (heldFor)
+                {
+                    static std::mutex heldLock;
+                    static std::set<std::pair<uint64, uint32>> heldLogged;
+                    std::lock_guard<std::mutex> hold(heldLock);
+                    if (heldLogged.size() > 4096)
+                        heldLogged.clear();
+                    if (heldLogged.emplace(groupGuid.GetRawValue(0) ^ (uint64(map->GetInstanceId()) << 40), victimPull).second)
+                        BotEvent("Combat", "controller", "keystone_lust").By("framework").UInt("party", groupGuid.GetCounter()).Str("at", "held")
+                            .UInt("route_pull", victimPull).UInt("forced_pull", heldFor).UInt("victim_entry", victim->GetEntry())
+                            .Bool("sated", sated).UInt("instance_id", map->GetInstanceId()).Emit();
+                }
+                if (victim && !sated && !heldFor)
                 {
                     Player const* caster = nullptr;
                     uint32 casterSpell = 0;
@@ -764,7 +798,8 @@ void BotRotationMgr::PlanLustOrders(BotInstanceController& controller, Map* map)
                         pull.Spell = casterSpell;
                         BotEvent("Combat", "controller", "keystone_lust").Bot(caster).By("framework").UInt("party", groupGuid.GetCounter()).UInt("spell", casterSpell).UInt("victim_entry", pull.VictimEntry)
                             .UInt("victim_spawn", victim->GetSpawnId()).UInt("route_pull", victimPull).UInt("victim_max_hp", victim->GetMaxHealth()).UInt("from_pull_ms", pull.QualifiedMs)
-                            .Str("at", atStand ? "stand" : "route_pull").Int("from_stand_ms", atStand && run->Chain.StandAtMs ? BotOrder::Diff(snapshot.NowMs, run->Chain.StandAtMs) : 0).Emit();
+                            .Str("at", forced ? (atStand ? "forced_stand" : "forced") : atStand ? "stand" : "route_pull")
+                            .Int("from_stand_ms", atStand && run->Chain.StandAtMs ? BotOrder::Diff(snapshot.NowMs, run->Chain.StandAtMs) : 0).Emit();
                     }
                 }
             }

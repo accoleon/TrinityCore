@@ -119,6 +119,9 @@ namespace
     constexpr uint32 END_EMPTY_SAMPLES = 2;
     // The least distance two route pulls' creatures count as drawn together at (the creature assistance radius when larger).
     constexpr float LINK_MIN_YD = 10.0f;
+    // The forecast of the forced route pulls ahead: made every FORECAST_MS, read while younger than FORECAST_STALE_MS.
+    constexpr uint32 FORECAST_MS = 5000;
+    constexpr uint32 FORECAST_STALE_MS = 15000;
     // Packs per route pull a candidate tells apart, and the key of the spawns off the route.
     constexpr uint32 UNIT_SLOTS = 16;
     constexpr uint32 MAX_ROUTE_PULL = 0xFFFFFFFFu / UNIT_SLOTS - 1;
@@ -238,6 +241,27 @@ namespace
                     if (member->HasSpell(spell) && !member->GetSpellHistory()->HasCooldown(spell))
                         return true;
         return false;
+    }
+
+    /// The party's lust as the forced pull's plan reads it: sated, ready, on cooldown or none.
+    char const* LustState(std::vector<Player*> const& members)
+    {
+        for (Player* const member : members)
+            if (member->IsAlive())
+                for (uint32 const aura : SATED_AURAS)
+                    if (member->HasAura(aura))
+                        return "sated";
+        bool known = false;
+        for (Player* const member : members)
+            if (member->IsAlive())
+                for (uint32 const spell : LUST_SPELLS)
+                    if (member->HasSpell(spell))
+                    {
+                        if (!member->GetSpellHistory()->HasCooldown(spell))
+                            return "ready";
+                        known = true;
+                    }
+        return known ? "cooldown" : "none";
     }
 
     /// The party's seeded single-target damage a second: Σ living members' model rate times SEED_DAMAGE_FACTOR.
@@ -764,6 +788,7 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
     d.ProjInflow = chosenSurv.Inflow / BURST;
     d.ProjDamage = chosenKill.DamageStart;
     d.Proj = chosenSurv.Members;
+    d.Forced = !chosenPass;
     for (uint32 const number : chosenSet)
         for (Creature* const creature : byPull[number])
             d.Creatures.insert(creature->GetGUID());
@@ -777,6 +802,20 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
         projected << p.Name << ':' << p.Role << ':' << uint32(p.Incoming / 1000.0) << "k:" << Fmt(p.Survival, a, sizeof(a)) << ' ';
     }
     std::size_t const chosen = chosenSet.size();
+    // The plan of the cooldown lanes for this pull: a forced one spends the lust and the held cooldowns (the reserve lets
+    // them go); a passing one holds them while the forecast names a forced route pull ahead.
+    std::ostringstream plan;
+    if (d.Forced)
+        plan << "forced lust:" << LustState(members) << " reserve:release";
+    else if (!party.Forecast.Pulls.empty() && party.Forecast.ComputedMs && getMSTimeDiff(party.Forecast.ComputedMs, now) < FORECAST_STALE_MS)
+    {
+        plan << "hold_for:";
+        for (std::size_t i = 0; i < party.Forecast.Pulls.size(); ++i)
+            plan << (i ? "," : "") << party.Forecast.Pulls[i];
+        plan << " lust:" << LustState(members);
+    }
+    else
+        plan << "none";
 
     RunRow("pull", "capacity", tank, run.Group, run.InstanceId).Str("result", "decide").UInt("chain", chain).UInt("seq", d.Seq)
         .UInt("key_level", run.PullRoute.KeyLevel).Str("candidates", candidates.str()).UInt("chosen", creaturesAt).UInt("ceiling", ceiling)
@@ -786,7 +825,8 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
         .Str("members", projected.str()).Real("proj_inflow", d.ProjInflow).Real("proj_damage", d.ProjDamage).Real("d1", d1)
         .Real("damage_mult", fit.DamageMult).Real("aoe_exp", fit.AoeExp).Real("tank_reach", fit.TankReach).Real("other_reach", fit.OtherReach)
         .Real("party_heal", chosenSurv.Heal).Real("oom_s", chosenSurv.OomSec).Real("scale", fit.Scale).UInt("rows_known", known)
-        .UInt("rows_unknown", unknown).Str("defensives", defensives.str()).Bool("lust", lust).Str("seed_damage", perMember).Emit();
+        .UInt("rows_unknown", unknown).Str("defensives", defensives.str()).Bool("lust", lust).Str("seed_damage", perMember)
+        .Str("plan", plan.str()).Emit();
     return trimmed;
 }
 
@@ -1187,5 +1227,137 @@ void BotGatherCapacity::Track(BotInstanceController& controller, InstanceMap* ma
         Party& party = board.Parties[group];
         SeedModel(party.Fit, tank);
         Sample(party, tank, *run, now);
+        if (!party.Forecast.ComputedMs || getMSTimeDiff(party.Forecast.ComputedMs, now) >= FORECAST_MS)
+            Forecast(party, tank, *run, now);
+    }
+}
+
+bool BotGatherCapacity::ForcedFight(BotInstanceController& controller, ObjectGuid group, std::set<ObjectGuid> const** creatures)
+{
+    auto const it = controller.GatherCapacity().Parties.find(group);
+    if (it == controller.GatherCapacity().Parties.end() || !it->second.Open.Open || !it->second.Open.Forced)
+        return false;
+    if (creatures)
+        *creatures = &it->second.Open.Creatures;
+    return true;
+}
+
+BotGatherCapacity::Ahead const* BotGatherCapacity::ForcedAhead(BotInstanceController& controller, ObjectGuid group)
+{
+    auto const it = controller.GatherCapacity().Parties.find(group);
+    if (it == controller.GatherCapacity().Parties.end())
+        return nullptr;
+    Ahead const& ahead = it->second.Forecast;
+    if (!ahead.ComputedMs || getMSTimeDiff(ahead.ComputedMs, getMSTime()) >= FORECAST_STALE_MS)
+        return nullptr;
+    return &ahead;
+}
+
+void BotGatherCapacity::Forecast(Party& party, Player* tank, BotDungeonMgr::Run& run, uint32 now)
+{
+    Ahead& ahead = party.Forecast;
+    ahead.ComputedMs = now ? now : 1;
+    ahead.FromPull = run.PullRoute.LastPull;
+    ahead.Pulls.clear();
+    ahead.KillSec = ahead.SurvSec = -1.0;
+    BotDungeonRoute::Route const* const route = run.PullRoute.Route.get();
+    Map* const map = tank->GetMap();
+    Group* const group = tank->GetGroup();
+    if (!route || !party.Fit.Seeded || !group)
+        return;
+    std::vector<Player*> const members = Members(tank);
+    uint32 const keyLevel = run.PullRoute.KeyLevel ? run.PullRoute.KeyLevel : 2;
+    Model const& fit = party.Fit;
+    double const d1 = SeedDamage(members, nullptr) * fit.DamageMult;
+    if (d1 <= 0.0)
+        return;
+    std::map<ObjectGuid, double> defensiveSec;
+    for (Player* const member : members)
+        if (member->IsAlive())
+            defensiveSec[member->GetGUID()] = ReadyDefensiveSec(member, nullptr);
+    float const linkYd = std::max(LINK_MIN_YD, sWorld->getFloatConfig(CONFIG_CREATURE_FAMILY_ASSISTANCE_RADIUS));
+    auto const leader = [](Creature const* creature) -> uint64
+    {
+        FormationInfo const* const formation = sFormationMgr->GetFormationInfo(creature->GetSpawnId());
+        return formation ? formation->LeaderSpawnId : 0;
+    };
+    std::ostringstream detail;
+    // Each route pull after the last one picked, up to the next boss pull: its living creatures (not fighting) split into packs
+    // as the gate splits them; a pack whose kill time times KILL_MARGIN is past a member's survival fails alone.
+    for (BotDungeonRoute::Pull const& pull : route->Pulls)
+    {
+        if (pull.Number <= run.PullRoute.LastPull)
+            continue;
+        if (pull.BossEntry)
+            break;
+        std::vector<Creature*> creatures;
+        for (uint64 const spawn : pull.Spawns)
+        {
+            auto const range = map->GetCreatureBySpawnIdStore().equal_range(spawn);
+            for (auto it = range.first; it != range.second; ++it)
+                if (Creature* const creature = it->second; creature && creature->IsAlive() && !BotDungeonMgr::FightsParty(creature, group))
+                    creatures.push_back(creature);
+        }
+        if (creatures.empty())
+            continue;
+        std::vector<std::size_t> root(creatures.size());
+        for (std::size_t i = 0; i < root.size(); ++i)
+            root[i] = i;
+        std::function<std::size_t(std::size_t)> const find = [&](std::size_t i) { return root[i] == i ? i : root[i] = find(root[i]); };
+        for (std::size_t i = 0; i < creatures.size(); ++i)
+            for (std::size_t j = i + 1; j < creatures.size(); ++j)
+                if (creatures[i]->GetExactDist2d(creatures[j]) <= linkYd || (leader(creatures[i]) && leader(creatures[i]) == leader(creatures[j])))
+                    root[find(i)] = find(j);
+        std::map<std::size_t, std::vector<Creature*>> packs;
+        for (std::size_t i = 0; i < creatures.size(); ++i)
+            packs[find(i)].push_back(creatures[i]);
+        for (auto const& [r, pack] : packs)
+        {
+            std::vector<Target> targets;
+            double rawTank = 0.0, rawOther = 0.0;
+            float x = 0.0f, y = 0.0f;
+            for (Creature* const creature : pack)
+            {
+                targets.push_back({ double(creature->GetHealth()), double(creature->GetMaxHealth()) });
+                double t = 0.0, o = 0.0;
+                if (!LookupIncoming(creature->GetEntry(), keyLevel, t, o))
+                {
+                    t = fit.InflowPerHealth * double(creature->GetMaxHealth());
+                    o = t * SEED_OTHER_PER_TANK;
+                }
+                rawTank += t;
+                rawOther += o;
+                x += creature->GetPositionX() / float(pack.size());
+                y += creature->GetPositionY() / float(pack.size());
+            }
+            SimResult const kill = Simulate(targets, d1, fit.AoeExp, false);
+            double const killSec = kill.Killed ? fit.DrawSec + kill.KillSec : -1.0;
+            SurvivalProj const surv = ProjectSurvival(fit, tank, members, rawTank, rawOther, defensiveSec);
+            bool const pass = kill.Killed && (surv.Min < 0.0 || killSec * KILL_MARGIN <= surv.Min);
+            if (pass)
+                continue;
+            if (ahead.Pulls.empty())
+            {
+                ahead.X = x;
+                ahead.Y = y;
+                ahead.KillSec = killSec;
+                ahead.SurvSec = surv.Min;
+            }
+            if (ahead.Pulls.empty() || ahead.Pulls.back() != pull.Number)
+            {
+                ahead.Pulls.push_back(pull.Number);
+                char a[16], b[16];
+                detail << pull.Number << ':' << pack.size() << ':' << Fmt(killSec, a, sizeof(a)) << '/' << Fmt(surv.Min, b, sizeof(b)) << ' ';
+            }
+        }
+    }
+    std::ostringstream key;
+    for (uint32 const number : ahead.Pulls)
+        key << number << ',';
+    if (key.str() != ahead.Emitted)
+    {
+        ahead.Emitted = key.str();
+        RunRow("pull", "capacity", tank, run.Group, run.InstanceId).Str("result", "ahead").UInt("from_pull", ahead.FromPull)
+            .Str("forced_pulls", detail.str()).Real("x", ahead.X).Real("y", ahead.Y).Emit();
     }
 }

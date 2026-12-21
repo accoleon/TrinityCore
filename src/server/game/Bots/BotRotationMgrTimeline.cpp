@@ -23,6 +23,7 @@
 #include "BotDungeonMgr.h"
 #include "BotEncounter.h"
 #include "BotPullPlanOrders.h"
+#include "BotGatherCapacity.h"
 #include "BotInstanceController.h"
 #include "BotOrderEmit.h"
 #include "BotTacticPlanner.h"
@@ -41,6 +42,7 @@
 #include "DisableMgr.h"
 #include "Group.h"
 #include "GroupMgr.h"
+#include "InstanceScript.h"
 #include "GameTime.h"
 #include "GridNotifiers.h"
 #include "GridNotifiersImpl.h"
@@ -258,10 +260,39 @@ bool BotRotationMgr::HasOtherPartyHealer(Player* bot) const
     return false;
 }
 
+namespace
+{
+    // The pace a party covers the route at, for the forced pull's arrival (the cooldown reserve's pace).
+    constexpr float FORCED_HOLD_YD_PER_S = 6.0f;
+}
+
 bool BotRotationMgr::GroupCooldownBlocked(Player* bot, uint32 spell) const
 {
     if (!sBotTimeline->GroupCooldown() || !bot->GetMap())
         return true;
+    // Out of a boss fight, while the gather gate's forecast names a forced pack ahead that the party reaches within the
+    // spell's cooldown, the instance controller keeps the group cooldown for that pull (the forced pull itself spends it).
+    if (spell && bot->GetMap()->IsDungeon())
+        if (Group const* const group = bot->GetGroup())
+            if (InstanceScript const* const instance = bot->GetInstanceScript(); !instance || !instance->IsEncounterInProgress())
+                if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE))
+                    if (BotControllerRef const controller = BotControllerRef::OfObject(bot);
+                        controller && !BotGatherCapacity::ForcedFight(*controller, group->GetGUID()))
+                        if (BotGatherCapacity::Ahead const* const ahead = BotGatherCapacity::ForcedAhead(*controller, group->GetGUID());
+                            ahead && !ahead->Pulls.empty())
+                        {
+                            uint32 const recoveryMs = std::max(info->RecoveryTime, info->CategoryRecoveryTime);
+                            float const aheadYd = bot->GetExactDist2d(ahead->X, ahead->Y);
+                            uint32 const etaMs = uint32(aheadYd / FORCED_HOLD_YD_PER_S * 1000.0f);
+                            if (etaMs < recoveryMs)
+                            {
+                                if (sBotTimeline->Throttle(Trinity::StringFormat("fgc:{}:{}", bot->GetGUID().GetCounter(), spell), GameTime::GetGameTimeMS(), 30000))
+                                    BotEvent("Combat", "cooldown", "reserve").Bot(bot).UInt("spell", spell).Str("why", "forced_group_cd")
+                                        .UInt("cooldown_ms", recoveryMs).UInt("forced_pull", ahead->Pulls.front()).Real("forced_yd", aheadYd)
+                                        .UInt("eta_ms", etaMs).Emit();
+                                return true;
+                            }
+                        }
     // On a map with a controller the group cooldown board answers (its planner ranks the healers first).
     if (std::optional<bool> const planned = CooldownOrderGate(bot, spell))
         return *planned;

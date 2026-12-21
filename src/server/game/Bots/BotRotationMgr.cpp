@@ -34,6 +34,7 @@
 #include "BotPrePull.h"
 #include "BotLfgMgr.h"
 #include "BotQuestMgr.h"
+#include "BotGatherCapacity.h"
 #include "BotGatherKit.h"
 #include "BotTankFacing.h"
 #include "CellImpl.h"
@@ -577,9 +578,35 @@ namespace
             BotRunRef const run = BotRunRef::OfBot(bot->GetGUID());
             guidedRun = run && run->Guided;
         }
-        uint32 const etaMs = bossLeft ? BotPrePull::BossEtaMs(distanceYd, BOT_RESERVE_YD_PER_S) : 0;
+        uint32 etaMs = bossLeft ? BotPrePull::BossEtaMs(distanceYd, BOT_RESERVE_YD_PER_S) : 0;
         BotPrePull::ReserveWhy const why = BotPrePull::Reserve(true, false, IsLustSpell(spellId), guidedRun, bossLeft, etaMs, cooldownMs);
-        bool const hold = BotPrePull::ReserveHolds(why);
+        bool hold = BotPrePull::ReserveHolds(why);
+        char const* whyName = BotPrePull::ReserveWhyName(why);
+        // A pull the gather gate takes `forced` spends the reserve; while its forecast names a forced pack ahead that the
+        // party reaches within the spell's cooldown, the spell is held for it as for a boss.
+        if (Group const* const group = bot->GetGroup(); group && !IsLustSpell(spellId))
+            if (BotControllerRef const controller = BotControllerRef::OfObject(bot))
+            {
+                if (BotGatherCapacity::ForcedFight(*controller, group->GetGUID()))
+                {
+                    hold = false;
+                    whyName = "forced_fight";
+                }
+                else if (BotGatherCapacity::Ahead const* const ahead = BotGatherCapacity::ForcedAhead(*controller, group->GetGUID());
+                    ahead && !ahead->Pulls.empty() && !hold)
+                {
+                    float const aheadYd = bot->GetExactDist2d(ahead->X, ahead->Y);
+                    uint32 const aheadEtaMs = BotPrePull::BossEtaMs(aheadYd, BOT_RESERVE_YD_PER_S);
+                    if (aheadEtaMs < cooldownMs)
+                    {
+                        hold = true;
+                        whyName = "forced_within_cooldown";
+                        distanceYd = aheadYd;
+                        etaMs = aheadEtaMs;
+                        bossEntry = 0;
+                    }
+                }
+            }
 
         if (hold && bot->IsInCombat())
         {
@@ -597,7 +624,7 @@ namespace
                 }
             }
             if (emit)
-                BotEvent("Combat", "cooldown", "reserve").Bot(bot).UInt("spell", spellId).Str("why", BotPrePull::ReserveWhyName(why))
+                BotEvent("Combat", "cooldown", "reserve").Bot(bot).UInt("spell", spellId).Str("why", whyName)
                     .UInt("cooldown_ms", cooldownMs).UInt("boss_entry", bossEntry).Real("boss_yd", distanceYd)
                     .UInt("eta_ms", etaMs).UInt("victim_entry", victim && victim->ToCreature() ? victim->GetEntry() : 0).Emit();
         }

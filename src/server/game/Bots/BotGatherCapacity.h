@@ -134,6 +134,7 @@ public:
         std::vector<MemberProj> Proj;
         std::set<ObjectGuid> Creatures;
         std::map<ObjectGuid, MemberSeen> Seen;
+        bool Forced = false;            // even the head's pack fails: the cooldown plan spends on this pull
         uint32 Samples = 0;
         double Removed = 0.0;
         double InflowSum = 0.0;
@@ -141,11 +142,25 @@ public:
         float TankMinPct = 100.0f;
     };
 
+    /// The route pulls ahead of a run whose packs fail alone (each will be a `forced` decision when the party reaches it),
+    /// projected with the party's model and its state now.
+    struct Ahead
+    {
+        uint32 ComputedMs = 0;
+        uint32 FromPull = 0;            // the route pulls after this one were tested
+        std::vector<uint32> Pulls;      // the failing route pulls, in route order
+        float X = 0.0f, Y = 0.0f;       // the first failing pack's centre
+        double KillSec = -1.0;          // the first failing pack's projected kill and survival
+        double SurvSec = -1.0;
+        std::string Emitted;            // the last `ahead` row's pulls
+    };
+
     struct Party
     {
         Model Fit;
         Segment Fight;
         Decision Open;
+        Ahead Forecast;
         uint32 Decisions = 0;
     };
 
@@ -166,8 +181,13 @@ public:
     static void NoteIncoming(Unit const* attacker, Unit const* victim, uint64 amount);
     /// Read `characters.bot_gather_incoming` (boot).
     static void LoadIncoming();
+    /// True while \a group's open decision is `forced` (its creatures in \a creatures when given).
+    static bool ForcedFight(BotInstanceController& controller, ObjectGuid group, std::set<ObjectGuid> const** creatures = nullptr);
+    /// \a group's last forecast of the forced route pulls ahead (null when none was made in the last FORECAST_STALE_MS).
+    static Ahead const* ForcedAhead(BotInstanceController& controller, ObjectGuid group);
 
 private:
+    static void Forecast(Party& party, Player* tank, BotDungeonMgr::Run& run, uint32 now);
     static void Sample(Party& party, Player* tank, BotDungeonMgr::Run& run, uint32 now);
     static void Learn(Party& party, Player* tank, BotDungeonMgr::Run& run, uint32 now);
 };

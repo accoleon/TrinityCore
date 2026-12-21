@@ -787,6 +787,18 @@ uint32 BotInstanceController::KeystoneLustPull(uint32 mapId, uint64 spawnId)
     return spawn == map->second.end() ? 0 : spawn->second;
 }
 
+uint32 BotInstanceController::NextKeystoneLustPull(uint32 mapId, uint32 afterPull)
+{
+    std::shared_lock<std::shared_mutex> guard(KeystoneLustLock);
+    auto const map = KeystoneLustByMap.find(mapId);
+    uint32 next = 0;
+    if (map != KeystoneLustByMap.end())
+        for (auto const& [spawn, pull] : map->second)
+            if (pull > afterPull && (!next || pull < next))
+                next = pull;
+    return next;
+}
+
 bool BotInstanceController::IsKillFirst(uint32 mapId, uint32 entry)
 {
     std::shared_lock<std::shared_mutex> guard(KillFirstLock);
