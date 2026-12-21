@@ -1088,6 +1088,8 @@ namespace DenOfNalorakkRazorDive
 enum
 {
     SPELL_RAZOR_DIVE_BLEED = 1238439,
+    NPC_KEEN_EYED_STRIKER   = 241816,
+    NPC_KEEN_EYED_STRIKER_2 = 245752,
     STORED_VICTIM_ID       = 1238440     // the Striker's SmartScript stored-target list holding its previous dive victim
 };
 
@@ -1122,6 +1124,22 @@ class spell_den_of_nalorakk_razor_dive : public SpellScript
         // Every player of the instance in reach, not only the Striker's threat list: while the tank gathers, the
         // Strikers' threat lists hold the tank and one or two taggers, and the retail first dives reach the healer 40 yd off.
         Unit* const top = striker->GetVictim();
+        // A player another Striker is diving at (its jump still in the air, the bleed not landed) counts as bleeding.
+        GuidUnorderedSet inFlight;
+        for (uint32 entry : { DenOfNalorakkRazorDive::NPC_KEEN_EYED_STRIKER, DenOfNalorakkRazorDive::NPC_KEEN_EYED_STRIKER_2 })
+        {
+            std::list<Creature*> others;
+            striker->GetCreatureListWithEntryInGrid(others, entry, 100.0f);
+            for (Creature* other : others)
+            {
+                if (other == striker || other->GetMotionMaster()->GetCurrentMovementGeneratorType() != EFFECT_MOTION_TYPE)
+                    continue;
+                if (SmartAI* const otherSmart = dynamic_cast<SmartAI*>(other->AI()))
+                    if (ObjectVector const* stored = otherSmart->GetScript()->GetStoredTargetVector(DenOfNalorakkRazorDive::STORED_VICTIM_ID, *other))
+                        for (WorldObject* victim : *stored)
+                            inFlight.insert(victim->GetGUID());
+            }
+        }
         std::vector<Player*> clean, bleeding;
         for (MapReference const& ref : striker->GetMap()->GetPlayers())
         {
@@ -1129,7 +1147,7 @@ class spell_den_of_nalorakk_razor_dive : public SpellScript
             if (!player || player == top || !player->IsAlive() || !striker->IsValidAttackTarget(player)
                 || !striker->IsWithinDistInMap(player, DenOfNalorakkRazorDive::DiveRange) || !striker->IsWithinLOSInMap(player))
                 continue;
-            (player->HasAura(DenOfNalorakkRazorDive::SPELL_RAZOR_DIVE_BLEED) ? bleeding : clean).push_back(player);
+            (player->HasAura(DenOfNalorakkRazorDive::SPELL_RAZOR_DIVE_BLEED) || inFlight.contains(player->GetGUID()) ? bleeding : clean).push_back(player);
         }
         std::vector<Player*> const& candidates = clean.empty() ? bleeding : clean;
 
