@@ -112,15 +112,20 @@ when victim and knows(100780) and has_aura(228563) and power(3) >= 25 and (pull_
 # `blackout_kick,if=talent.blackout_combo.enabled&!buff.blackout_combo.up`): the reference Brewmaster's stand cycle is Keg
 # Smash, Blackout Kick, Breath of Fire, Tiger Palm - one Blackout Kick and one combo Tiger Palm every 4.5 s.
 when victim and knows(205523) and not has_aura(228563) and ready(205523) -> cast 205523 victim
+# Breath of Fire 115181 ahead of Keg Smash (SimulationCraft's master_of_harmony list: `breath_of_fire` above `keg_smash`):
+# Sal'salabim's Strength 383697 resets it on every Keg Smash, and it ignites the next Keg Smash (the 12.1 class set 2pc,
+# Fiery Shrapnel 1301619 and the 4pc's Aflame 1301418). The reference Brewmaster's stand cycle is Keg Smash, Blackout
+# Kick or Breath of Fire, the other, Tiger Palm: 11.4 Keg Smashes and 10.2 Breaths of Fire per minute. With Keg Smash's
+# charges given back by every Empty Barrel (Bring Me Another 1265138), a Keg Smash row above it spent the Energy on Keg
+# Smash after Keg Smash (21 per minute) and Breath of Fire fell to 6.5 per minute.
+when in_combat and knows(115181) and enemies_within(8) >= 1 and (pull_gather != 1 or enemies_in_front(8) >= 3) and ready(115181) -> cast 115181
 # Keg Smash strikes its target and the enemies within 8 yd of it: the creature within its 15 yd with the most others round
 # it, else the victim.
 when victim and knows(121253) and power(3) >= 40 and enemy_cluster_count(8, 15) >= 2 and ready(121253) -> cast 121253 enemy_cluster(8, 15)
 when victim and knows(121253) and power(3) >= 40 and ready(121253) -> cast 121253 victim
 
-# 8. Breath of Fire 115181 (Sal'salabim's Strength 383697 resets it on every Keg Smash), then Blackout Kick 205523 (no
-#    Energy); the Tiger Palm that spends its Blackout Combo is in section 7. In the gather's walk Breath of Fire waits for
-#    3 creatures in its front cone (section 6b).
-when in_combat and knows(115181) and enemies_within(8) >= 1 and (pull_gather != 1 or enemies_in_front(8) >= 3) and ready(115181) -> cast 115181
+# 8. Blackout Kick 205523 (no Energy); Breath of Fire is in section 7 above Keg Smash, and the Tiger Palm that spends its
+#    Blackout Combo is in section 7. In the gather's walk Breath of Fire waits for 3 creatures in its front cone (section 6b).
 when victim and knows(205523) and ready(205523) -> cast 205523 victim
 
 # 9. Exploding Keg 325153 on a pack; Expel Harm 322101 (15 Energy) above the Keg Smash reserve on a hurt monk only: the +24
@@ -134,12 +139,11 @@ when in_combat and knows(322101) and self_hp_pct <= 50 and (pull_gather != 1 or 
 # percent of its maximum health; a 30 percent floor left a 32 s boss pull with one cast at 28 s.
 when in_combat and victim and target_distance <= 8 and knows(1241059) and has_aura(450508) and not has_aura(450711) and self_aura_amount_hp_pct(450508, 4) >= 10 and attackers >= 1 and pull_gather != 1 and not has_aura(1241059) and ready(1241059) -> cast 1241059
 
-# 10. Chi Burst 123986 on a pack (3 or more enemies within 8 yd) or on a lone target: the reference Brewmaster
-#     (Rq8vjW6TXLaMwYPA#1) casts it on its cooldown inside its stands, 10.5 hits per cast; ours cast it on 2.2 enemies, the
-#     cooldown spent before the pack stacked. Touch of Death 322109 on a target the core marks with Touch of Death
-#     Notification 1221044 (its health under the monk's maximum health: Improved Touch of Death kills it outright, the
-#     reference's 1.05M per hit), else at 15 percent.
-when victim and knows(123986) and (enemies_within(8) >= 3 or attackers <= 1) and ready(123986) -> cast 123986 victim
+# 10. Chi Burst 123986 on its cooldown (SimulationCraft's `chi_burst`; the reference Brewmaster casts it every 33 s inside its
+#     stands); Touch of Death 322109 on a target the core marks with Touch of Death Notification 1221044 (its
+#     health under the monk's maximum health: Improved Touch of Death kills it outright, the reference's 1.05M per hit),
+#     else at 15 percent.
+when victim and knows(123986) and ready(123986) -> cast 123986 victim
 when victim and knows(322109) and target_aura(1221044) and ready(322109) -> cast 322109 victim
 when victim and knows(322109) and target_hp_pct <= 15 and ready(322109) -> cast 322109 victim
 
