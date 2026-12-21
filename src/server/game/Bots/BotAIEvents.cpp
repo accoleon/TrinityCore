@@ -352,6 +352,10 @@ void BotAI::NoteWhiteHitDone(Unit* attacker, Unit* victim, WeaponAttackType attT
     for (AuraEffect const* eff : bot->GetAuraEffectsByType(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE))
         if (eff->GetMiscValue() & SPELL_SCHOOL_MASK_NORMAL)
             note(eff);
+    // The critical strike rating auras (an item's stacking proc carries its stacks in the amount).
+    for (AuraEffect const* eff : bot->GetAuraEffectsByType(SPELL_AURA_MOD_RATING))
+        if (eff->GetMiscValue() & (1 << CR_CRIT_MELEE))
+            note(eff);
     char const* hand = attType == OFF_ATTACK ? "off" : attType == RANGED_ATTACK ? "ranged" : "main";
     BotEvent("Combat", "damage", "white").Bot(bot).UInt("spell", spell).Str("hand", hand).Str("outcome", outcome)
         .UInt("original", original).UInt("absorbed", absorbed).UInt("target_entry", victim->GetEntry())
@@ -359,7 +363,7 @@ void BotAI::NoteWhiteHitDone(Unit* attacker, Unit* victim, WeaponAttackType attT
         .Real("phys_pct", bot->m_activePlayerData->ModDamageDonePercent[SPELL_SCHOOL_NORMAL])
         .Real("auto_pct", autoPct).Real("total_pct", bot->GetPctModifierValue(unitMod, TOTAL_PCT))
         .Real("vers_pct", bot->GetRatingBonusValue(CR_VERSATILITY_DAMAGE_DONE) + bot->GetTotalAuraModifier(SPELL_AURA_MOD_VERSATILITY))
-        .Real("crit_pct", bot->m_activePlayerData->CritPercentage).Real("primary", bot->GetStat(bot->GetPrimaryStat()))
+        .Real("crit_pct", bot->m_activePlayerData->CritPercentage).UInt("crit_rating", uint32(bot->m_activePlayerData->CombatRatings[CR_CRIT_MELEE])).Real("primary", bot->GetStat(bot->GetPrimaryStat()))
         .Str("auras", auras).Emit();
 }
 
