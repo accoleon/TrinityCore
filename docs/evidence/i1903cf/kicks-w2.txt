@@ -1,0 +1,16 @@
+6:na Tenders 1, begun 5, interrupted 2, completed 1, kicks on no cast 0; kicks ['Arms +3.9', 'Outlaw +10.5']; stops ordered {'115078': 1, '2094': 1, '408': 1}, cast 3; victim_yd at begin [4, 4, 10, 14, 153]
+6:nb Tenders 1, begun 7, interrupted 5, completed 2, kicks on no cast 0; kicks ['Restoration +5.4', 'Brewmaster +9.4', 'Arms +14.5', 'Outlaw +19.7', 'Brewmaster +25.8']; stops ordered {'107570': 1, '46968': 1}, cast 2; victim_yd at begin [3, 4, 4, 5, 17, 17, 23]
+6:nc Tenders 1, begun 7, interrupted 4, completed 3, kicks on no cast 0; kicks ['Outlaw +2.8', 'Brewmaster +8.9', 'Feral +17.5', 'Restoration +22.6']; stops ordered {'2094': 1}, cast 1; victim_yd at begin [3, 3, 4, 5, 8, 18, 34]
+6:nd Tenders 1, begun 8, interrupted 5, completed 3, kicks on no cast 0; kicks ['Arms +0.1', 'Outlaw +6.0', 'Feral +12.8', 'Restoration +24.4', 'Brewmaster +28.6']; stops ordered {'115078': 1}, cast 1; victim_yd at begin [4, 5, 6, 7, 8, 8, 10, 24]
+6:ne Tenders 1, begun 5, interrupted 4, completed 0, kicks on no cast 0; kicks ['Outlaw +13.2', 'Brewmaster +19.2', 'Arms +24.8', 'Feral +30.0']; stops ordered {'2094': 1}, cast 1; victim_yd at begin [4, 4, 9, 32, 33]
+6:nf no stand
+6:ng no stand
+6:nh Tenders 1, begun 7, interrupted 4, completed 3, kicks on no cast 0; kicks ['Brewmaster -0.8', 'Feral +17.3', 'Brewmaster +22.4', 'Restoration +27.4']; stops ordered {'107570': 1, '46968': 1}, cast 1; victim_yd at begin [5, 5, 6, 14, 15, 16, 27]
+6:ni Tenders 1, begun 5, interrupted 3, completed 2, kicks on no cast 0; kicks ['Restoration +6.6', 'Brewmaster +10.7', 'Outlaw +15.8']; stops ordered {'115078': 1}, cast 1; victim_yd at begin [2, 2, 16, 16, 20]
+
+7 parties: per party begun 6.3, interrupted 3.9 (61%), completed 2.0, kicks on no cast 0.0, Tenders 1.0
+interrupts by member: {'Brewmaster': 8, 'Outlaw': 6, 'Restoration': 5, 'Arms': 4, 'Feral': 4}
+stops on Tender casts ordered 11 (by spell {'115078': 3, '2094': 3, '107570': 2, '46968': 2, '408': 1}), stop casts by the party in the window 10
+kick_unassigned reasons (per member listed): {'out_of_reach': 52, 'dead': 5, 'tried': 5, 'cooldown': 4, 'conflict': 4}
+
+whole run windows (9 parties): Tender casts begun 112, interrupted 49 (44%), completed 44; Earth Bolt hits on the party 41 for 29.5M; interrupts by member {'Brewmaster': 18, 'Feral': 10, 'Restoration': 9, 'Arms': 6, 'Outlaw': 6}

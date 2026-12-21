@@ -1,0 +1,240 @@
++24 Den of Nalorakk, Arms / Outlaw / Feral against the reference Rq8vjW6TXLaMwYPA#1 over two windows:
+the first gather's stand (stand to +30 s; reference 31-61 s fight time) and the whole route-pull window (ours key start to
+the first wipe, reference 0-125 s). Per ability: casts per in-combat minute, hits per cast, damage per hit, crit rate,
+damage per in-combat second; hits per cast in the 1-s bins with 11+ distinct targets damaged; tracked aura uptime as the
+share of the player's damage events with the aura up (reference: the event's buffs field; ours: Combat.metrics.aura
+apply/remove intervals); party damage into the stand per second.
+
+reference party damage into the stand (31-61 s): 7.17M/s
+
+==== cf-w2: 9 +24 parties, 7 reached the stand
+party damage into the stand (stand to +30 s) per s: median 3.28M (0.46), best 5.25M, worst 109k; per party: 6nb 5.25M, 6ne 4.26M, 6nd 3.63M, 6nh 3.28M, 6nc 1.10M, 6ni 862k, 6na 109k
+  Monk-Brewmaster      stand /s median 390k vs ref 852k (0.46)
+  Shaman-Restoration   stand /s median 37k vs ref 117k (0.32)
+  Warrior-Arms         stand /s median 1.01M vs ref 1.79M (0.56)
+  Rogue-Outlaw         stand /s median 500k vs ref 1.85M (0.27)
+  Druid-Feral          stand /s median 617k vs ref 2.55M (0.24)
+
+-- Warrior-Arms stand window (ours stand to +30 s, ref 31-61 s): reference 1.74M/cs over 31 cs; ours 1.29M/cs over 162 cs (ratio 0.74)
+ability                            |   cpm   h/c h/c11   /hit crit    /cs |   cpm   h/c h/c11   /hit crit    /cs | ratio   lost
+Bladestorm                         |   3.9 136.5 136.5    36k   40   319k |   3.3 107.7 127.5    56k   42   339k |  1.06   -20k
+Reap the Storm                     |   0.0   0.0   0.0    81k   41   397k |   0.0   0.0   0.0   139k   40   242k |  0.61   154k
+Cleave                             |  19.4  12.4  13.4    47k   40   189k |  16.0  10.1  13.1    77k   39   208k |  1.10   -18k
+Dreadnaught                        |   0.0   0.0   0.0    35k   53   150k |   0.0   0.0   0.0    72k   55   118k |  0.79    32k
+Execute                            |  21.4   2.0   2.0   184k   64   131k |  10.0   1.3   1.5   200k   61    44k |  0.34    87k
+Overpower                          |  11.7   2.0   2.0   181k   67    70k |   7.4   2.0   2.0   155k   42    39k |  0.55    32k
+Slayer's Strike                    |   0.0   0.0   0.0   124k   47    68k |   0.0   0.0   0.0   166k   57    38k |  0.56    30k
+Concussive Slam                    |   0.0   0.0   0.0    15k   52    61k |   0.0   0.0   0.0    27k   45    39k |  0.64    22k
+Rend                               |   0.0   0.0   0.0     8k   42    63k |   0.0   0.0   0.0     8k   42    33k |  0.53    30k
+Mortal Strike                      |  17.5   1.0   1.0   108k   33    32k |   1.1  23.3  14.3   107k   34    46k |  1.46   -15k
+Slam                               |   0.0   0.0   0.0   101k   50    39k |   0.4  44.0  42.0   125k   61    34k |  0.87     5k
+Heroic Strike                      |   0.0   0.0   0.0   273k   62    71k |                                      |  0.00    71k
+Colossus Smash                     |   1.9  12.0  12.0    26k   50    10k |   5.6   9.9  14.2    49k   45    45k |  4.49   -35k
+Perfected Guillotine               |   0.0   0.0   0.0   158k   62    41k |   0.0   0.0   0.0    87k   33     8k |  0.20    33k
+Melee                              |   0.0   0.0   0.0    38k   30    25k |   0.0   0.0   0.0    48k   46    21k |  0.86     3k
+Deep Wounds                        |   0.0   0.0   0.0     9k   39    34k |   0.0   0.0   0.0    10k   44    11k |  0.31    24k
+Acidbrood Scourge                  |   0.0   0.0   0.0     9k   34    13k |   0.0   0.0   0.0    12k   36    10k |  0.74     3k
+Void Eruption                      |   0.0   0.0   0.0     7k   40    11k |   0.0   0.0   0.0     9k   33     9k |  0.83     2k
+Venomfang Burst                    |   0.0   0.0   0.0     5k   36    10k |   0.0   0.0   0.0     5k   40     6k |  0.54     5k
+Venomfang                          |   0.0   0.0   0.0     2k   47     2k |   0.0   0.0   0.0     2k   37     2k |  0.94    152
+Charge                             |                                      |   1.5   1.8   0.0     3k   43    140 |  0.00   -140
+Heroic Throw                       |                                      |   1.1   1.7   0.0     5k   40    140 |  0.00   -140
+Shockwave                          |                                      |   0.4   5.0   0.0     3k   20     94 |  0.00    -94
+Storm Bolt                         |                                      |   0.4   1.0   0.0     6k  100     35 |  0.00    -35
+Spell Reflection                   |   1.9   0.0   0.0      0    0      0 |                                      |  0.00      0
+Rallying Cry                       |                                      |   0.7   0.0   0.0      0    0      0 |  0.00      0
+Sweeping Strikes                   |   1.9   0.0   0.0      0    0      0 |   2.2   0.0   0.0      0    0      0 |  0.00      0
+Liquid Luster                      |   1.9   0.0   0.0      0    0      0 |                                      |  0.00      0
+
+-- Warrior-Arms all (ours key start to first wipe, ref 0-125 s): reference 1.12M/cs over 102 cs; ours 694k/cs over 335 cs (ratio 0.62)
+ability                            |   cpm   h/c h/c11   /hit crit    /cs |   cpm   h/c h/c11   /hit crit    /cs | ratio   lost
+Reap the Storm                     |   0.0   0.0   0.0    83k   44   237k |   0.0   0.0   0.0   136k   40   127k |  0.53   111k
+Bladestorm                         |   2.4 132.0 132.0    34k   45   173k |   2.1  85.1 127.5    56k   42   172k |  0.99     2k
+Cleave                             |  15.3  11.1  12.7    50k   45   141k |  10.0   8.7  13.5    76k   40   111k |  0.79    30k
+Dreadnaught                        |   0.0   0.0   0.0    39k   57    99k |   0.0   0.0   0.0    69k   55    59k |  0.60    40k
+Execute                            |  16.5   1.9   1.9   162k   63    82k |   6.4   1.3   1.5   183k   59    25k |  0.30    57k
+Overpower                          |   8.2   1.9   1.9   169k   63    45k |   4.8   1.9   2.0   143k   40    21k |  0.48    23k
+Slayer's Strike                    |   0.0   0.0   0.0   109k   45    43k |   0.0   0.0   0.0   161k   57    22k |  0.52    21k
+Concussive Slam                    |   0.0   0.0   0.0    15k   57    41k |   0.0   0.0   0.0    27k   46    20k |  0.49    21k
+Rend                               |   0.0   0.0   0.0     7k   47    39k |   0.0   0.0   0.0     8k   43    20k |  0.52    19k
+Mortal Strike                      |  13.5   1.1   1.0   113k   40    28k |   1.3  12.1  14.3   110k   39    28k |  1.01   -352
+Slam                               |   0.6  32.0  25.0    91k   53    29k |   0.2  48.0  42.0   124k   62    18k |  0.62    11k
+Heroic Strike                      |   0.6  19.0   0.0   224k   58    42k |   0.2   1.0   0.0   158k  100    470 |  0.01    41k
+Perfected Guillotine               |   0.0   0.0   0.0   156k   55    34k |   0.0   0.0   0.0    79k   19     8k |  0.23    26k
+Deep Wounds                        |   0.0   0.0   0.0     9k   45    26k |   0.0   0.0   0.0     9k   45     6k |  0.25    19k
+Melee                              |   0.0   0.0   0.0    35k   39    19k |   0.0   0.0   0.0    44k   43    13k |  0.68     6k
+Colossus Smash                     |   1.8  11.7  11.7    25k   46     9k |   3.4   8.2  14.2    48k   44    22k |  2.59   -14k
+Acidbrood Scourge                  |   0.0   0.0   0.0    10k   39     9k |   0.0   0.0   0.0    12k   36     8k |  0.85     1k
+Void Eruption                      |   0.0   0.0   0.0     7k   43     9k |   0.0   0.0   0.0     9k   34     6k |  0.72     3k
+Venomfang Burst                    |   0.0   0.0   0.0     5k   41    11k |   0.0   0.0   0.0     5k   41     4k |  0.42     6k
+Venomfang                          |   0.0   0.0   0.0     2k   44     3k |   0.0   0.0   0.0     2k   38     2k |  0.70    814
+Heroic Throw                       |                                      |   1.1   2.7   0.0     4k   31    177 |  0.00   -177
+Charge                             |   1.2   1.0   0.0    522    0     10 |   0.9   3.0   0.0     3k   40    125 | 12.19   -114
+Heroic Leap                        |   0.6   0.0   0.0      0    0      0 |   0.0   0.0   0.0     2k   29     76 |  0.00    -76
+Shockwave                          |                                      |   0.4   3.0   0.0     3k   17     51 |  0.00    -51
+Impending Victory                  |   0.6   1.0   0.0     4k    0     39 |                                      |  0.00     39
+Storm Bolt                         |                                      |   0.5   1.0   0.0     3k   33     31 |  0.00    -31
+Spell Reflection                   |   2.4   0.0   0.0      0    0      0 |                                      |  0.00      0
+Rallying Cry                       |   0.6   0.0   0.0      0    0      0 |   0.4   0.0   0.0      0    0      0 |  0.00      0
+   aura uptime (share of own damage events with it up)  stand: ref / ours   all: ref / ours
+     260708 Sweeping Strikes                    1.00 /  0.99    0.91 /  0.93
+      52437 Sudden Death                        0.48 /  0.43    0.40 /  0.40
+     445584 Executioner                         1.00 /  0.91    0.99 /  0.81
+     334783 Collateral Damage                   0.95 /  0.77    0.88 /  0.68
+     445606 Imminent Demise                     0.61 /  0.46    0.63 /  0.46
+    1269391 Master of Warfare                   0.44 /  0.47    0.35 /  0.45
+    1300670 Winding Up                          0.55 /  0.24    0.54 /  0.26
+     107574 Avatar                              0.79 /  0.90    0.45 /  0.77
+     446035 Bladestorm                          0.26 /  0.33    0.24 /  0.28
+    1270731 Violent Euphoria                    0.66 /  0.32    0.47 /  0.29
+     386633 Executioner's Precision             0.66 /  0.51    0.64 /  0.45
+       2825 Bloodlust                           0.97 /  0.94    0.61 /  0.75
+
+-- Rogue-Outlaw stand window (ours stand to +30 s, ref 31-61 s): reference 1.80M/cs over 31 cs; ours 814k/cs over 152 cs (ratio 0.45)
+ability                            |   cpm   h/c h/c11   /hit crit    /cs |   cpm   h/c h/c11   /hit crit    /cs | ratio   lost
+Blade Flurry                       |  19.4 149.9 115.2    24k    2  1.17M |   6.3 234.6 524.7    20k    1   496k |  0.42   677k
+Blade Rush                         |   5.8  14.7  14.7   107k   57   152k |   5.1  11.1  15.5    72k   55    68k |  0.44    85k
+Killing Spree                      |   3.9  16.0  11.5    95k   47    99k |   4.3  13.5  28.7    48k   41    47k |  0.48    52k
+Between the Eyes                   |  21.4   1.0   1.0   204k   73    73k |  11.8   1.0   1.0   133k   47    26k |  0.36    47k
+Melee                              |   0.0   0.0   0.0    14k   56    54k |   0.0   0.0   0.0    14k   50    26k |  0.48    28k
+Main Gauche                        |   0.0   0.0   0.0    45k   57    51k |   0.0   0.0   0.0    33k   38    28k |  0.54    24k
+Instant Poison                     |   0.0   0.0   0.0     3k   53    57k |   1.6 359.5 1215.0     2k   42    17k |  0.30    40k
+Void Eruption                      |   0.0   0.0   0.0    10k   57    26k |   0.0   0.0   0.0    11k   42    19k |  0.73     7k
+Perfected Guillotine               |   0.0   0.0   0.0   196k   50    25k |   0.0   0.0   0.0   114k   44    19k |  0.74     7k
+Venomfang Burst                    |   0.0   0.0   0.0     7k   61    16k |   0.0   0.0   0.0     6k   45    20k |  1.29    -4k
+Dispatch                           |   3.9   1.0   1.0   276k  100    18k |   6.7   1.0   0.9   124k   47    14k |  0.77     4k
+Dispatch (Coup de Grace)           |   0.0   0.0   0.0    88k   67    17k |   0.0   0.0   0.0    61k   22     4k |  0.21    14k
+Unseen Blade                       |   0.0   0.0   0.0    70k   40    11k |   0.0   0.0   0.0    60k   62     6k |  0.56     5k
+Pistol Shot                        |   5.8   1.0   1.0    61k  100     6k |   3.9   3.5   3.4    29k   66     7k |  1.14   -837
+Scoundrel Strike                   |   0.0   0.0   0.0    61k   75     8k |   0.0   0.0   0.0    34k   25     4k |  0.56     3k
+Sinister Strike                    |   7.8   1.2   1.2    36k   40     6k |   5.5   1.9   2.0    21k   41     4k |  0.62     2k
+Breath of Corruption               |   0.0   0.0   0.0    42k   67     4k |   0.0   0.0   0.0    39k   46     3k |  0.82    736
+Venomfang                          |   0.0   0.0   0.0     2k   39     2k |   0.0   0.0   0.0     3k   40     4k |  2.15    -2k
+Rune of Unleashed Fire             |   0.0   0.0   0.0     6k    0    769 |   0.0   0.0   0.0     8k    0     1k |  1.85   -655
+Shiv                               |   1.9   1.0   1.0     7k    0    227 |                                      |  0.00    227
+Evasion                            |                                      |   0.8   0.0   0.0      0    0      0 |  0.00      0
+Cloak of Shadows                   |                                      |   0.8   0.0   0.0      0    0      0 |  0.00      0
+Keep It Rolling                    |                                      |   0.4   0.0   0.0      0    0      0 |  0.00      0
+Kick                               |   1.9   0.0   0.0      0    0      0 |   2.0   0.0   0.0      0    0      0 |  0.00      0
+Adrenaline Rush                    |   3.9   0.0   0.0      0    0      0 |   4.7   0.0   0.0      0    0      0 |  0.00      0
+Sprint                             |   3.9   0.0   0.0      0    0      0 |                                      |  0.00      0
+Atrophic Poison                    |                                      |   2.0   0.0   0.0      0    0      0 |  0.00      0
+Liquid Luster                      |   1.9   0.0   0.0      0    0      0 |                                      |  0.00      0
+
+-- Rogue-Outlaw all (ours key start to first wipe, ref 0-125 s): reference 894k/cs over 114 cs; ours 602k/cs over 230 cs (ratio 0.67)
+ability                            |   cpm   h/c h/c11   /hit crit    /cs |   cpm   h/c h/c11   /hit crit    /cs | ratio   lost
+Blade Flurry                       |  15.8 113.1  91.8    19k    2   560k |   5.7 191.9 524.7    19k    1   352k |  0.63   208k
+Blade Rush                         |   4.7  11.1  13.3    89k   55    78k |   4.4   9.3  15.5    72k   54    49k |  0.63    29k
+Killing Spree                      |   1.6  16.0  12.0    81k   44    34k |   3.4  12.8  28.7    49k   41    36k |  1.04    -2k
+Main Gauche                        |   0.0   0.0   0.0    39k   52    28k |   0.0   0.0   0.0    32k   37    21k |  0.77     7k
+Melee                              |   0.0   0.0   0.0    12k   54    29k |   0.0   0.0   0.0    14k   49    20k |  0.68     9k
+Between the Eyes                   |  10.5   1.0   1.1   158k   60    28k |   9.1   1.0   1.0   129k   43    20k |  0.71     8k
+Instant Poison                     |   0.0   0.0   0.0     3k   54    29k |   2.1 201.6 1215.0     2k   41    13k |  0.44    16k
+Perfected Guillotine               |   0.0   0.0   0.0   162k   67    21k |   0.0   0.0   0.0   129k   47    20k |  0.95     1k
+Venomfang Burst                    |   0.0   0.0   0.0     6k   60    14k |   0.0   0.0   0.0     6k   45    16k |  1.14    -2k
+Dispatch                           |   8.9   1.0   1.0   121k   59    18k |   5.0   1.0   0.9   120k   47    10k |  0.55     8k
+Void Eruption                      |   0.0   0.0   0.0    10k   53    11k |   0.0   0.0   0.0    11k   43    15k |  1.30    -3k
+Pistol Shot                        |  15.3   1.0   1.0    34k   86     9k |   3.4   3.8   3.4    27k   63     6k |  0.67     3k
+Unseen Blade                       |   0.0   0.0   0.0    46k   30     8k |   0.0   0.0   0.0    51k   48     6k |  0.74     2k
+Dispatch (Coup de Grace)           |   0.0   0.0   0.0    63k   50     8k |   0.0   0.0   0.0    53k   27     3k |  0.45     4k
+Scoundrel Strike                   |   0.0   0.0   0.0    38k   43     7k |   0.0   0.0   0.0    33k   25     3k |  0.50     4k
+Sinister Strike                    |   8.9   1.6   1.6    24k   44     6k |   4.4   1.9   2.0    20k   42     3k |  0.51     3k
+Breath of Corruption               |   0.0   0.0   0.0    33k   45     3k |   0.0   0.0   0.0    35k   35     3k |  1.08   -272
+Venomfang                          |   0.0   0.0   0.0     2k   50     3k |   0.0   0.0   0.0     3k   39     4k |  1.63    -2k
+Rune of Unleashed Fire             |   0.0   0.0   0.0     6k    0    780 |   0.0   0.0   0.0     8k    0     2k |  1.98   -767
+Shiv                               |   0.5   1.0   1.0     7k    0     62 |                                      |  0.00     62
+Evasion                            |                                      |   1.6   0.0   0.0      0    0      0 |  0.00      0
+Cloak of Shadows                   |                                      |   1.6   0.0   0.0      0    0      0 |  0.00      0
+Keep It Rolling                    |   1.1   0.0   0.0      0    0      0 |   1.0   0.0   0.0      0    0      0 |  0.00      0
+Kick                               |   2.1   0.0   0.0      0    0      0 |   1.6   0.0   0.0      0    0      0 |  0.00      0
+Grappling Hook                     |   1.6   0.0   0.0      0    0      0 |                                      |  0.00      0
+Adrenaline Rush                    |   1.6   0.0   0.0      0    0      0 |   3.6   0.0   0.0      0    0      0 |  0.00      0
+Tricks of the Trade                |   1.1   0.0   0.0      0    0      0 |   2.3   0.0   0.0      0    0      0 |  0.00      0
+Sap                                |   0.5   0.0   0.0      0    0      0 |                                      |  0.00      0
+   aura uptime (share of own damage events with it up)  stand: ref / ours   all: ref / ours
+    1214909 Roll the Bones                      0.00 /  0.98    0.00 /  0.98
+    1214933 One of a Kind                       0.00 /  0.00    0.00 /  0.00
+    1214934 Double Trouble                      0.00 /  0.60    0.00 /  0.63
+    1214935 Triple Threat                       0.00 /  0.24    0.04 /  0.21
+    1214937 Jackpot                             1.00 /  0.15    0.95 /  0.14
+     315341 Between the Eyes                    0.99 /  0.69    0.98 /  0.71
+      13750 Adrenaline Rush                     0.97 /  0.99    0.62 /  0.87
+      13877 Blade Flurry                        1.00 /  0.97    0.99 /  0.95
+     315496 Slice and Dice                      1.00 /  0.90    1.00 /  0.89
+      59628 Tricks of the Trade                 1.00 /  0.00    1.00 /  0.00
+    1301405 Fang Strike                         0.00 /  0.10    0.04 /  0.09
+     195627 Opportunity                         0.18 /  0.35    0.38 /  0.35
+       2825 Bloodlust                           0.92 /  0.95    0.55 /  0.92
+
+-- Druid-Feral stand window (ours stand to +30 s, ref 31-61 s): reference 2.49M/cs over 31 cs; ours 895k/cs over 158 cs (ratio 0.36)
+ability                            |   cpm   h/c h/c11   /hit crit    /cs |   cpm   h/c h/c11   /hit crit    /cs | ratio   lost
+Rip                                |   0.0   0.0   0.0    48k   45   633k |   0.0   0.0   0.0    39k   46   216k |  0.34   417k
+Rampant Ferocity                   |   0.0   0.0   0.0    64k   46   388k |   0.0   0.0   0.0    53k   39   141k |  0.36   247k
+Frantic Frenzy                     |   2.0 219.0 219.0    49k   37   350k |   1.5   0.0   0.0      0    0      0 |  0.00   350k
+Dreadful Wound                     |   0.0   0.0   0.0    39k   46   200k |   0.0   0.0   0.0    32k   42    66k |  0.33   133k
+Unseen Swipe                       |   0.0   0.0   0.0    23k   39   138k |   0.0   0.0   0.0    43k   42   122k |  0.88    17k
+Tear                               |   0.0   0.0   0.0    27k   40   149k |   0.0   0.0   0.0    43k   39    67k |  0.45    82k
+Ravage                             |   7.8  14.0  14.0    70k   43   127k |   4.9  12.8  13.2    66k   45    70k |  0.55    57k
+Rake                               |   9.8  19.2  81.0    47k   51   145k |   3.4  10.0   9.8    39k   68    22k |  0.15   123k
+Swipe                              |  13.7  14.3  14.3    36k   84   118k |   7.2   8.3  10.5    42k   60    42k |  0.36    76k
+Primal Wrath                       |   5.9  14.7  14.7    57k   36    82k |   5.7  14.3  15.6    52k   45    71k |  0.87    11k
+Ferocious Bite                     |  17.6   1.0   1.0   308k   44    90k |   7.6   1.0   1.1   240k   55    30k |  0.34    60k
+Melee                              |   0.0   0.0   0.0    15k   53    25k |   0.0   0.0   0.0    25k   41    16k |  0.63     9k
+Acidbrood Scourge                  |   0.0   0.0   0.0     8k   38    24k |   0.0   0.0   0.0    12k   39    14k |  0.61     9k
+Void Eruption                      |   0.0   0.0   0.0     6k   33    11k |   0.0   0.0   0.0     9k   42    11k |  0.95    546
+Devour Morsel                      |   0.0   0.0   0.0    21k   60     7k |   0.0   0.0   0.0    22k   33     4k |  0.55     3k
+Unseen Slash                       |   0.0   0.0   0.0    22k   40     4k |                                      |  0.00     4k
+Twin Claw                          |   0.0   0.0   0.0    28k    0     2k |   0.0   0.0   0.0    42k   20     1k |  0.72    519
+Potion of Recklessness             |   2.0   0.0   0.0      0    0      0 |                                      |  0.00      0
+Prowl                              |   2.0   0.0   0.0      0    0      0 |   2.3   0.0   0.0      0    0      0 |  0.00      0
+Skull Bash                         |   7.8   0.0   0.0      0    0      0 |   0.8   0.0   0.0      0    0      0 |  0.00      0
+Mark of the Wild                   |                                      |   1.1   0.0   0.0      0    0      0 |  0.00      0
+Voracious Heart of Ula'tek         |   2.0   0.0   0.0      0    0      0 |                                      |  0.00      0
+Barkskin                           |   2.0   0.0   0.0      0    0      0 |   1.1   0.0   0.0      0    0      0 |  0.00      0
+Tiger's Fury                       |   2.0   0.0   0.0      0    0      0 |   2.7   0.0   0.0      0    0      0 |  0.00      0
+Remove Corruption                  |                                      |   2.3   0.0   0.0      0    0      0 |  0.00      0
+Tiger Dash                         |   2.0   0.0   0.0      0    0      0 |                                      |  0.00      0
+Survival Instincts                 |   2.0   0.0   0.0      0    0      0 |                                      |  0.00      0
+Burn Incense                       |   2.0   0.0   0.0      0    0      0 |                                      |  0.00      0
+
+-- Druid-Feral all (ours key start to first wipe, ref 0-125 s): reference 1.51M/cs over 96 cs; ours 661k/cs over 312 cs (ratio 0.44)
+ability                            |   cpm   h/c h/c11   /hit crit    /cs |   cpm   h/c h/c11   /hit crit    /cs | ratio   lost
+Rip                                |   0.0   0.0   0.0    37k   39   376k |   0.2 1389.0   0.0    37k   43   166k |  0.44   211k
+Rampant Ferocity                   |   0.0   0.0   0.0    59k   43   222k |   0.0   0.0   0.0    57k   39    97k |  0.44   125k
+Dreadful Wound                     |   0.0   0.0   0.0    31k   44   142k |   0.0   0.0   0.0    31k   43    49k |  0.34    94k
+Frantic Frenzy                     |   1.2 174.5 174.5    44k   38   160k |   1.9  12.8   0.0    24k   40    10k |  0.06   150k
+Unseen Swipe                       |   0.0   0.0   0.0    22k   40    88k |   0.0   0.0   0.0    42k   41    81k |  0.91     8k
+Tear                               |   0.0   0.0   0.0    20k   38    91k |   0.0   0.0   0.0    40k   40    45k |  0.49    46k
+Ravage                             |   6.9  11.5  12.3    66k   41    87k |   3.7  10.5  13.2    69k   46    44k |  0.51    42k
+Swipe                              |  16.2  10.3  13.0    32k   84    89k |   7.9   6.5  10.5    38k   59    33k |  0.37    56k
+Rake                               |  10.6  15.7  21.0    35k   45    97k |   3.7  11.3  10.1    33k   57    23k |  0.24    74k
+Primal Wrath                       |   6.9  11.1  13.5    48k   41    61k |   5.2  10.0  15.6    50k   42    44k |  0.71    18k
+Ferocious Bite                     |  11.9   1.0   1.0   247k   37    49k |   7.7   1.0   1.1   220k   48    28k |  0.58    21k
+Melee                              |   0.0   0.0   0.0    13k   47    18k |   0.0   0.0   0.0    23k   38    14k |  0.78     4k
+Acidbrood Scourge                  |   0.0   0.0   0.0     9k   42    13k |   0.0   0.0   0.0    12k   41    12k |  0.92     1k
+Void Eruption                      |   0.0   0.0   0.0     7k   41     8k |   0.0   0.0   0.0     9k   43     9k |  1.09   -713
+Devour Morsel                      |   0.0   0.0   0.0    21k   60     2k |   0.0   0.0   0.0    23k   40     3k |  1.19   -415
+Unseen Slash                       |   0.0   0.0   0.0    23k   40     2k |   0.0   0.0   0.0    32k   38     2k |  0.68    778
+Twin Claw                          |   0.0   0.0   0.0    35k   20     2k |   0.0   0.0   0.0    51k   44     1k |  0.81    347
+Rune of Unleashed Fire             |   0.0   0.0   0.0     6k    0    886 |   0.0   0.0   0.0     7k    0     1k |  1.32   -288
+Shred                              |                                      |   0.4   1.0   0.0    63k   50    405 |  0.00   -405
+Potion of Recklessness             |   0.6   0.0   0.0      0    0      0 |                                      |  0.00      0
+Prowl                              |   1.2   0.0   0.0      0    0      0 |   1.5   0.0   0.0      0    0      0 |  0.00      0
+Skull Bash                         |   6.2   0.0   0.0      0    0      0 |   1.5   0.0   0.0      0    0      0 |  0.00      0
+Mark of the Wild                   |                                      |   1.0   0.0   0.0      0    0      0 |  0.00      0
+Voracious Heart of Ula'tek         |   0.6   0.0   0.0      0    0      0 |                                      |  0.00      0
+Barkskin                           |   0.6   0.0   0.0      0    0      0 |   1.2   0.0   0.0      0    0      0 |  0.00      0
+Tiger's Fury                       |   1.9   0.0   0.0      0    0      0 |   2.3   0.0   0.0      0    0      0 |  0.00      0
+Remove Corruption                  |                                      |   1.3   0.0   0.0      0    0      0 |  0.00      0
+Shadowmeld                         |   0.6   0.0   0.0      0    0      0 |                                      |  0.00      0
+   aura uptime (share of own damage events with it up)  stand: ref / ours   all: ref / ours
+    1263939 Unseen Predator's Craving           0.86 /  0.90    0.94 /  0.92
+    1301600 Halazzi's Fury                      0.00 /  0.00    0.50 /  0.21
+     391876 Frantic Momentum                    0.98 /  0.82    0.96 /  0.79
+    1244483 Sudden Ambush                       0.49 /  0.42    0.47 /  0.31
+     391882 Apex Predator's Craving             0.28 /  0.29    0.27 /  0.29
+     135700 Clearcasting                        0.79 /  0.64    0.59 /  0.58
+     102543 Incarnation: Avatar of Ashamane     0.99 /  0.97    0.49 /  0.72
+     252071 Incarnation: Avatar of Ashamane     0.36 /  0.00    0.16 /  0.00
+       5217 Tiger's Fury                        0.70 /  0.60    0.58 /  0.58
+       2825 Bloodlust                           0.99 /  0.98    0.58 /  0.72
