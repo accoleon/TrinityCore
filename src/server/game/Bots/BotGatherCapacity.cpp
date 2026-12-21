@@ -22,6 +22,7 @@
 #include "BotOutputModel.h"
 #include "ChallengeModeRun.h"
 #include "Creature.h"
+#include "CreatureGroups.h"
 #include "Group.h"
 #include "Map.h"
 #include "ObjectAccessor.h"
@@ -33,6 +34,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <functional>
 #include <iterator>
 #include <limits>
 #include <sstream>
@@ -83,6 +85,9 @@ namespace
     constexpr uint32 END_EMPTY_SAMPLES = 2;
     // The least distance two route pulls' creatures count as drawn together at (the creature assistance radius when larger).
     constexpr float LINK_MIN_YD = 10.0f;
+    // Packs per route pull a candidate tells apart, and the key of the spawns off the route.
+    constexpr uint32 UNIT_SLOTS = 16;
+    constexpr uint32 MAX_ROUTE_PULL = 0xFFFFFFFFu / UNIT_SLOTS - 1;
 
     double AoeFactor(double n) { return n <= 1.0 ? std::max(n, 0.0) : std::pow(n, AOE_EXP); }
 
@@ -236,31 +241,79 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
     Map* const map = tank->GetMap();
     Group* const group = tank->GetGroup();
 
-    // The chain's living creatures grouped by route pull, in route order (spawns off the route last).
-    std::map<uint32, std::vector<Creature*>> byPull;
-    std::map<uint64, uint32> pullOfSpawn;
+    float const linkYd = std::max(LINK_MIN_YD, sWorld->getFloatConfig(CONFIG_CREATURE_FAMILY_ASSISTANCE_RADIUS));
+    // The chain's living creatures grouped by route pull (spawns off the route last), each route pull split into its packs:
+    // creatures of one formation, or within the assistance radius of each other, are one pack. A unit's key is its route
+    // pull times UNIT_SLOTS plus its pack's rank by distance from the puller, so the keys run in route order.
+    std::map<uint32, std::vector<Creature*>> pullCreatures;
     for (uint64 const spawn : spawns)
     {
         BotDungeonRoute::Pull const* const pull = route->PullOfSpawn(spawn);
-        uint32 const number = pull ? pull->Number : std::numeric_limits<uint32>::max();
-        pullOfSpawn[spawn] = number;
+        uint32 const number = pull ? pull->Number : MAX_ROUTE_PULL;
         auto const range = map->GetCreatureBySpawnIdStore().equal_range(spawn);
         for (auto it = range.first; it != range.second; ++it)
             if (Creature* const creature = it->second; creature && creature->IsAlive() && !BotDungeonMgr::FightsParty(creature, group))
-                byPull[number].push_back(creature);
+                pullCreatures[number].push_back(creature);
+    }
+    std::map<uint32, std::vector<Creature*>> byPull;
+    std::map<uint64, uint32> pullOfSpawn;
+    for (auto const& [number, creatures] : pullCreatures)
+    {
+        std::vector<std::size_t> root(creatures.size());
+        for (std::size_t i = 0; i < root.size(); ++i)
+            root[i] = i;
+        std::function<std::size_t(std::size_t)> const find = [&](std::size_t i) { return root[i] == i ? i : root[i] = find(root[i]); };
+        auto const leader = [](Creature const* creature) -> uint64
+        {
+            FormationInfo const* const formation = sFormationMgr->GetFormationInfo(creature->GetSpawnId());
+            return formation ? formation->LeaderSpawnId : 0;
+        };
+        for (std::size_t i = 0; i < creatures.size(); ++i)
+            for (std::size_t j = i + 1; j < creatures.size(); ++j)
+                if (creatures[i]->GetExactDist2d(creatures[j]) <= linkYd || (leader(creatures[i]) && leader(creatures[i]) == leader(creatures[j])))
+                    root[find(i)] = find(j);
+        std::map<std::size_t, std::vector<Creature*>> packs;
+        for (std::size_t i = 0; i < creatures.size(); ++i)
+            packs[find(i)].push_back(creatures[i]);
+        std::vector<std::pair<float, std::vector<Creature*>>> ranked;
+        for (auto& [r, pack] : packs)
+        {
+            float nearest = std::numeric_limits<float>::max();
+            for (Creature const* const creature : pack)
+                nearest = std::min(nearest, tank->GetExactDist2d(creature));
+            ranked.emplace_back(nearest, std::move(pack));
+        }
+        std::sort(ranked.begin(), ranked.end(), [](auto const& a, auto const& b) { return a.first < b.first; });
+        for (std::size_t k = 0; k < ranked.size() && k < UNIT_SLOTS; ++k)
+        {
+            uint32 const key = number * UNIT_SLOTS + uint32(k);
+            for (Creature* const creature : ranked[k].second)
+            {
+                byPull[key].push_back(creature);
+                pullOfSpawn[creature->GetSpawnId()] = key;
+            }
+        }
     }
     if (byPull.size() < 2)
         return false;
     std::vector<uint32> order;
-    for (auto const& [number, creatures] : byPull)
-        order.push_back(number);
+    for (auto const& [key, creatures] : byPull)
+        order.push_back(key);
 
-    // The committed pack's route pulls are always taken.
-    std::size_t minPulls = 1;
-    for (std::size_t i = 0; i < order.size(); ++i)
+    // The pack of the pull's head is always taken (else the committed pack's units).
+    std::size_t minPulls = 0;
+    for (std::size_t i = 0; i < order.size() && !minPulls; ++i)
         for (Creature* const creature : byPull[order[i]])
-            if (std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) != run.Pack.end())
-                minPulls = std::max(minPulls, i + 1);
+            if (creature->GetGUID() == run.Pull.WalkHead)
+                minPulls = i + 1;
+    if (!minPulls)
+    {
+        minPulls = 1;
+        for (std::size_t i = 0; i < order.size(); ++i)
+            for (Creature* const creature : byPull[order[i]])
+                if (std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) != run.Pack.end())
+                    minPulls = std::max(minPulls, i + 1);
+    }
 
     BotGatherCapacity::Board& board = controller.GatherCapacity();
     Party& party = board.Parties[run.Group];
@@ -294,7 +347,6 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
     // A candidate is a prefix of the route pulls closed over the creature assistance radius: a later route pull with a
     // creature that close to one of the candidate's is drawn with it (it assists, or stands where the fight is), so it
     // counts in the candidate's projection and is taken with it.
-    float const linkYd = std::max(LINK_MIN_YD, sWorld->getFloatConfig(CONFIG_CREATURE_FAMILY_ASSISTANCE_RADIUS));
     auto const linked = [&](uint32 a, uint32 b)
     {
         for (Creature const* const x : byPull[a])
@@ -365,7 +417,23 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
     }
     bool const trimmed = chosenSet.size() < order.size();
     if (trimmed)
-        spawns.erase(std::remove_if(spawns.begin(), spawns.end(), [&](uint64 spawn) { return !chosenSet.count(pullOfSpawn[spawn]); }), spawns.end());
+    {
+        auto const left = [&](uint64 spawn) { auto const it = pullOfSpawn.find(spawn); return it != pullOfSpawn.end() && !chosenSet.count(it->second); };
+        spawns.erase(std::remove_if(spawns.begin(), spawns.end(), left), spawns.end());
+        // The committed pack's creatures the gather leaves out are not this pull's: the next commit takes them.
+        for (auto it = run.Pack.begin(); it != run.Pack.end();)
+        {
+            Creature const* const creature = map->GetCreature(*it);
+            if (creature && left(creature->GetSpawnId()))
+            {
+                run.PackAlive.erase(*it);
+                run.Pull.PackHealth.erase(*it);
+                it = run.Pack.erase(it);
+            }
+            else
+                ++it;
+        }
+    }
 
     Decision& d = party.Open;
     d = Decision();
@@ -383,8 +451,8 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
         for (Creature* const creature : byPull[number])
             d.Creatures.insert(creature->GetGUID());
     std::ostringstream pulls;
-    for (uint32 const number : chosenSet)
-        pulls << (pulls.tellp() > 0 ? "," : "") << number;
+    for (uint32 const key : chosenSet)
+        pulls << (pulls.tellp() > 0 ? "," : "") << key / UNIT_SLOTS << '.' << key % UNIT_SLOTS;
     std::size_t const chosen = chosenSet.size();
 
     RunRow("pull", "capacity", tank, run.Group, run.InstanceId).Str("result", "decide").UInt("chain", chain).UInt("seq", d.Seq)
