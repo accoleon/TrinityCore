@@ -1,0 +1,51 @@
+party top_route_pull wipes first_wipe_route_pull first_deaths(before first wipe)
+pa 10 2 1 Viadok<Territorial Matriarch:> Kukokarn<Thornclaw Gatherer:> Saedraglia<Thornclaw Gatherer:>
+pb 11 2 1 Kukokarn<Spirit of Hunger:> Tuflashor<Thornclaw Gatherer:> Viadok<Thornclaw Gatherer:> Tretrarrei<Spirit of Hunger:>
+pc 10 2 1 Tretrarrei<Curious Yearling:> Viadok<Thornclaw Gatherer:> Tuflashor<Keen-Eyed Striker:>
+pd 1 1 1 Viadok<Earthwhisper Tender:> Kukokarn<Territorial Matriarch:> Tuflashor<Territorial Matriarch:>
+pe 10 3 1 Viadok<Territorial Matriarch:> Tuflashor<Territorial Matriarch:> Tretrarrei<Keen-Eyed Striker:>
+pf 11 2 1 Tuflashor<Keen-Eyed Striker:> Viadok<Territorial Matriarch:> Tretrarrei<Territorial Matriarch:>
+pg 11 3 1 Kukokarn<Spirit of Hunger:> Tretrarrei<Keen-Eyed Striker:> Viadok<Territorial Matriarch:> Tuflashor<Thornclaw Gatherer:>
+ph 10 2 1 Viadok<Keen-Eyed Striker:> Kukokarn<Territorial Matriarch:> Tuflashor<Keen-Eyed Striker:>
+pi 11 2 1 Tretrarrei<Thornclaw Gatherer:> Saedraglia<Keen-Eyed Striker:> Kukokarn<Spirit of Hunger:>
+pj 26 0 - 
+qa 10 2 1 Kukokarn<Spirit of Hunger:> Viadok<Thornclaw Gatherer:> Tuflashor<Territorial Matriarch:> Tretrarrei<Keen-Eyed Striker:>
+qb 11 2 1 Tuflashor<Thornclaw Gatherer:> Viadok<Thornclaw Gatherer:> Tretrarrei<Earthwhisper Tender:>
+qc 10 2 1 Viadok<Keen-Eyed Striker:> Kukokarn<Thornclaw Gatherer:> Kukokarn<Thornclaw Gatherer:>
+qd 10 2 1 Viadok<Thornclaw Gatherer:> Tuflashor<Keen-Eyed Striker:> Kukokarn<Territorial Matriarch:> Tretrarrei<Thornclaw Gatherer:>
+qe 11 2 1 Kukokarn<Keen-Eyed Striker:> Kukokarn<Keen-Eyed Striker:> Viadok<Territorial Matriarch:>
+qf 11 3 1 Kukokarn<Keen-Eyed Striker:> Viadok<Thornclaw Gatherer:> Tretrarrei<Territorial Matriarch:> Tuflashor<Territorial Matriarch:> Kukokarn<Spirit of Hunger:>
+qg 11 2 1 Kukokarn<Thornclaw Gatherer:> Saedraglia<Keen-Eyed Striker:> Tretrarrei<Spirit of Hunger:>
+qh 10 2 1 Viadok<Territorial Matriarch:> Tuflashor<Territorial Matriarch:> Tretrarrei<Territorial Matriarch:>
+qi 10 2 1 Kukokarn<Keen-Eyed Striker:> Saedraglia<Thornclaw Gatherer:> Tretrarrei<Thornclaw Gatherer:>
+qj 21 0 - 
+
+party chain12_first_tag_to_stand_s tank_hp_at_stand alive@+15 alive@+30 alive@+60 tank_alive@+15/+30/+60
+pa no stand
+pb 17.0 96 5 4 0 y/y/n
+pc no stand
+pd no stand
+pe 23.4 74 5 0 0 y/n/n
+pf 15.0 90 5 5 0 y/y/n
+pg 22.8 57 5 3 0 y/y/n
+ph no stand
+pi 15.0 72 5 3 0 y/y/n
+pj 31.9 80 5 5 5 y/y/y
+qa 22.1 81 5 5 0 y/y/n
+qb 24.3 75 5 5 0 y/y/n
+qc no stand
+qd no stand
+qe 21.7 77 4 1 0 y/n/n
+qf 18.9 60 5 5 0 y/y/n
+qg 19.3 74 0 0 0 n/n/n
+qh 17.8 97 5 1 0 y/n/n
+qi 19.7 30 2 1 0 y/y/n
+qj 24.9 96 5 5 5 y/y/y
+
+pooled over 20 +24 parties
+first gather without a stand (party lost before it): 6/20
+first tag -> stand s median 20.7; tank health at the stand median 76%
+members alive at stand +15/+30/+60 s, mean: 4.36 / 3.07 / 0.71
+tank alive at stand +15/+30/+60 s: 13/14 / 10/14 / 2/14
+route pull 10 reached (any time): 19/20; top route pull median 10.5, max 26
+first wipe at route pull 1: 18/20; parties with no wipe: 2
