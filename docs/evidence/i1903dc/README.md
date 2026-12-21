@@ -43,7 +43,7 @@ Built (generic, every dungeon):
   path reaches the pack's centre (with the party's spread) before the projected kill joins the candidate's projection (health and
   incoming). Row field `patrols` on `decide`, `:p<spawn:entry:s>` in `forced_pulls`.
 - **`Run.PullRoute.LastPull` in chained gathers**: the forecast raises it to the highest route pull of the committed pack.
-- Shared helper `BotDungeonDetail::PatrolsReaching` (BotDungeonMgrInternal.cpp).
+- The patrol rules live in the controller's patrol lane `BotPatrolOrders` (BotPatrolOrders.{h,cpp}): `Reaching` (the shared helper), `DrawPatrols` / `DrawCrossedBy` (the hold spot's draw test, called from `BotDungeonMgr::PickHoldSpot`), `Joiners` (the capacity lane's joiner test), `StandSpot` (called from `BotAI::UpdateCombatPosture`); the per-member stand state is `BotInstanceController::PatrolState()`, keyed group then member. `BotDungeonMgr` holds no patrol logic.
 - Guide: a patrol note for route pulls 10-12 (`root-guide-patrol-note.patch`, comment lines only; the guide is in the root
   repo, not applied here).
 
@@ -79,3 +79,28 @@ pull 11 no longer wipes.
 - The capacity lane counts a patrol in few decisions (wave 1: tb, tc, tf; wave 2: uj) and in most forecasts; a patrol that is
   itself a route pull's creature (11000504 route pull 7, 11000508 route pull 6, 11000603 route pull 12) is counted as a joiner of
   an earlier pack as well as in its own pull: the joiner test does not yet skip creatures of the section's own route pulls.
+
+## Wave 3: the patrol lane build (9 parties + a +2 copy, va-vi +24, vj +2, 30 min)
+
+Build 39098eff221 (rebased onto bots dbd492521e0; the patrol rules moved out of BotDungeonMgr into `BotPatrolOrders`; the capacity
+joiner test skips creatures of route pulls, so 11000504 route 7, 11000508 route 6 and 11000603 route 12 no longer count as joiners of
+an earlier pack). Run_id 5 of the archive. Tables: `w3-patrols.md`, `w3-capacity.md`, `w3-spirit.md`.
+
+| | wave 2 (ua-ui) | wave 3 (va-vi) |
+|---|---|---|
+| Spirits fought per +24 party | 3.4 (31/9) | 3.8 (34/9) |
+| Spirit adds: 11000565 / 11000518 / 11000504 (rows) | 2 / 1 / 7 | 1 / 0 / 9 (11000565 also once in vj, +2) |
+| wipes per party, mean (max) | 0.56 (1) | 0.22 (1) |
+| where (route pull: wipes) | 2: 2, 4: 3 | 11: 2 (vc at 574 s, forced 3-creature pull next to a 346 s Spirit fight; vi at 548 s, a capacity pull of 6 that 11000565 joined) |
+| deaths (+24) | 37: Spirit 16, Matriarch 8, Striker 7, Tender 6 | 20: Spirit 10, Matriarch 5, Striker 3, Tender 2 (2.2 per party) |
+| route pull at 30 min | 12: 9 | 12: 8, 11: 1 |
+| The Hoardmonger (+24) | none | none |
+| +2 copy: The Hoardmonger kill (key s) | 535 | 480 |
+| Spirit time to die, killed fights (median) | 63.9 s | 69.4 s (38 fights) |
+| Feast channels per party (median, +2 included) | 10 | 11 |
+| `patrol_stand` rows | moved 55, no_spot 144 | moved 101 (11000504 80, 11000508 21), no_spot 440 (11000504 436, 11000508 4) |
+| decisions / forecasts counting a patrol | few decisions, most forecasts | none (every patrol on the path is a route pull creature or in the pack) |
+
+The wipe rate stays below wave 2's and the patrol stand rows are present, 11000565 joins one +24 party of nine. Two wipes fall at route
+pull 11 (wave 2: none; wave 1: 6); neither is a patrol join except vi's. The forecast's `from_pull` values are higher (15 in 6 parties)
+because the forecast no longer adds the route-pull patrol to an earlier pack.
