@@ -1,0 +1,16 @@
+== reference shaman, stand 31.0 s + 32 s: taken (before absorbs) 8.60M = 269k/s
+  NPC 1238439 Razor Dive: 6.66M (208k/s) absorbed 0.66M n=27
+  NPC 1297699 Rotten Supplies: 1.21M (38k/s) absorbed 0.06M n=5
+  NPC 1238725 Feast of Misery: 0.73M (23k/s) absorbed 0.14M n=5
+  Razor Dive on Monk: 0 ticks, 0.00M, per tick median 0k max 0k, most ticks in one second 0, unmitigated median 0k
+  Razor Dive on Druid: 0 ticks, 0.00M, per tick median 0k max 0k, most ticks in one second 0, unmitigated median 0k
+  Razor Dive on Shaman: 27 ticks, 6.66M, per tick median 234k max 466k, most ticks in one second 1, unmitigated median 271k
+  Razor Dive on Warrior: 12 ticks, 2.29M, per tick median 175k max 261k, most ticks in one second 1, unmitigated median 284k
+  Razor Dive on Rogue: 4 ticks, 0.68M, per tick median 171k max 171k, most ticks in one second 1, unmitigated median 257k
+  self heal 226k/s: Healing Wave 59, Chain Heal 34, Ancestral Awakening 23, Riptide 18, Stormstream Totem 16, Healing Rain 15, Healing Stream Totem 14, Nature's Guardian 13
+  from others 16k/s: Refreshing Drink(Monk) 10, Chi Burst(Monk) 3, Harmonic Surge(Monk) 2, Rune of Unleashed Fire(Rogue) 0, Rune of Lingering(Rogue) 0
+  absorbs on the shaman 0.85M: Soulcoil Barrier 1307578 0.41M, Condensation 1300642 0.37M, Wind Barrier 457387 0.07M
+  buff Astral Shift 108271: up 38% of the window; applybuff@+0.7 removebuff@+12.7
+  buff Soulcoil Barrier 1307578: up 183% of the window; applybuff@+6.8 applybuff@+7.3 applybuff@+7.8 applybuff@+8.4 applybuff@+8.7 removebuff@+9.8 removebuff@+10.1 removebuff@+10.1 removebuff@+11.1 removebuff@+24.2
+  casts: Astral Shift 108271@+0.7, Soulcoiler Ritual Vessel 1291894@+5.2, Spiritwalker's Grace 79206@+11.0, Healing Stream Totem 5394@+14.0, Healing Stream Totem 5394@+24.4, Healing Tide Totem 108280@+28.8
+  distance at hits: tank median 9.5 yd (n=37), nearest Keen-Eyed Striker 20.6 yd (n=28), nearest Spirit of Hunger 9.3 yd (n=18)

@@ -25,6 +25,10 @@ include _kits/kick.dsl 57994 12
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
 include _kits/defend_deadly.dsl 108271 42
 include _kits/defend_hp.dsl 108271 42 35
+# In a party (under 10 members) Astral Shift also on the bot's own projection: its projected loss within 2.5 s at 50 percent of
+# its health or more, or its projected health at 35 percent or less (the projection counts the bleeds ticking on it, the
+# casts and swings on it), so a stand's Razor Dive ticks and Feast of Misery are met before its health drops.
+when knows(108271) and ready(108271) and in_combat and group_members < 10 and not has_aura(108271) and (projected_loss_pct(2500) >= 50 or projected_hp_pct <= 35) -> cast 108271 self
 # Item 1033: Spirit Link Totem when Bot.Timeline.GroupCooldownMembers members are projected deadly, one per window (party claim); healers have the first call.
 include _kits/group_cd.dsl 98008
 # Healing Tide Totem 108280 the same way, the next window's group cooldown (Rq8vjW6TXLaMwYPA#1 Restoration casts Spirit Link
@@ -110,6 +114,15 @@ when knows(61295) and ready(61295) and group_members < 10 and pull_gather == 1 a
 # and magic health shares and its own heals hold its projection near its health 2.5 s later, so a Staggering tank at 90
 # percent or more stays out of the 85/90 bands (the reference casts 7 heals on its tank in those 30 s).
 when knows(444995) and ready(444995) and in_combat and group_members < 10 and stand_ms > 0 and self_mana_pct >= 15 and group_tank -> cast_at 444995 at group_tank
+# In a party (under 10 members) the healer heals itself first while its own projection falls under 70 percent (the bleeds
+# ticking on it count: Razor Dive 1238439 from the Keen-Eyed Strikers) and it is at 90 percent or less, unless another
+# member is at half health or less while the healer stands above 60 percent: the reference Restoration (Rq8vjW6TXLaMwYPA#1,
+# +24) casts 11 of its 22 heals in the 32 s from its first stand on itself (Chain Heal, Healing Wave, Riptide, Unleash Life)
+# while Razor Dive ticks on it, and heals itself at 226k a second against the 269k it takes.
+when knows(61295) and ready(61295) and in_combat and group_members < 10 and self_hp_pct <= 90 and projected_hp_pct <= 70 and not has_aura(61295) and (self_hp_pct <= 60 or count(party_members, alive and not is_self and hp_pct <= 50 and distance <= 40) == 0) -> cast 61295 self
+when knows(73685) and ready(73685) and in_combat and group_members < 10 and self_hp_pct <= 85 and projected_hp_pct <= 70 and (self_hp_pct <= 60 or count(party_members, alive and not is_self and hp_pct <= 50 and distance <= 40) == 0) -> cast 73685 self
+when knows(1064) and ready(1064) and in_combat and group_members < 10 and self_hp_pct <= 90 and projected_hp_pct <= 70 and count(party_members, alive and not is_self and hp_pct <= 90 and distance <= 40) >= 1 and (self_hp_pct <= 60 or count(party_members, alive and not is_self and hp_pct <= 50 and distance <= 40) == 0) -> cast 1064 self
+when knows(8004) and ready(8004) and in_combat and group_members < 10 and self_hp_pct <= 90 and projected_hp_pct <= 70 and (self_hp_pct <= 60 or count(party_members, alive and not is_self and hp_pct <= 50 and distance <= 40) == 0) -> cast 8004 self
 # Item 1033: pre-Riptide: the first member projected to lose 15 percent of its health within Bot.Heal.LeadMs (item 995, from
 # Discipline's Power Word: Shield row): casts, the melee on it and of the pack still walking in, and the bleeds on it.
 when knows(61295) and ready(61295) -> cast 61295 first(party_members, projected_loss_pct(lead_absorb) >= 15 and not has_aura(61295))
@@ -152,9 +165,10 @@ when knows(73920) and ready(73920) and in_combat and self_mana_pct >= 20 and not
 when knows(5394) and ready(5394) and in_combat and self_mana_pct >= 15 and (group_members < 10 or count(party_members, hp_pct <= 95) >= 2) -> cast 5394 self
 when knows(444995) and ready(444995) and in_combat and self_mana_pct >= 15 and pull_gather == 0 and count(party_members, hp_pct <= 95) >= 2 -> cast 444995 self
 # Chain Lightning 188443 into a big pack (5 or more enemies within 10 yd of the victim) in a party while no member is under
-# 80 percent and none is projected under 70 percent within 2 s: the reference spends a spare global cooldown there on it
+# 80 percent and none is projected under 70 percent (the heal projection: the bleeds ticking on a member count, so the
+# reference's stands under Razor Dive spend no global cooldown on damage): the reference spends a spare global cooldown there on it
 # (Rq8vjW6TXLaMwYPA#1, 9 casts in the run), not on Flame Shock or Lava Burst.
-when knows(188443) and ready(188443) and in_combat and victim and group_members < 10 and self_mana_pct >= 20 and target_enemies_within(10) >= 5 and count(party_members, hp_pct <= 80) == 0 and count(party_members, hp_pct - incoming_pct(2000) < 70) == 0 -> cast 188443 victim
+when knows(188443) and ready(188443) and in_combat and victim and group_members < 10 and self_mana_pct >= 20 and target_enemies_within(10) >= 5 and count(party_members, hp_pct <= 80) == 0 and count(party_members, alive and projected_hp_pct < 70) == 0 -> cast 188443 victim
 when knows(1064) and self_level >= 10 and ready(1064) and count(party_members, hp_pct <= 90) >= 3 and target_hp_pct <= 90 -> cast 1064 party_member
 # In a party (under 10 members) Chain Heal from two members at 95 percent and Healing Wave from 90 percent: the Mythic+ reference
 # Restoration (Rq8vjW6TXLaMwYPA#1, +24) casts Chain Heal 12, Healing Wave 11, Riptide 9 and one damage spell in the 62 s of its
