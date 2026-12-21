@@ -51,18 +51,18 @@
 
 ## Per party: wipes and where, route pull at 30 min
 
-| party | key | wipes | wipe at (key s @ route pull) | route pull at 30 min | last route pull (key s) | first decision -> outcome |
-|---|---|---|---|---|---|---|
-| sa | 24 | 3 | 264@4 532@11 891@11 | 11 | 510 | 8/17 -> kill 103 s |
-| sb | 24 | 2 | 310@4 618@11 | 11 | 593 | 8/17 -> reset 161 s |
-| sc | 24 | 2 | 172@4 771@11 | 11 | 729 | 8/17 -> kill 78 s |
-| sd | 24 | 1 | 532@11 | 12 | 917 | 8/17 -> kill 111 s |
-| se | 24 | 1 | 478@11 | 12 | 859 | 8/17 -> kill 90 s |
-| sf | 24 | 3 | 161@4 564@11 837@11 | 11 | 517 | 8/17 -> kill 85 s |
-| sg | 24 | 1 | 593@11 | 11 | 549 | 8/17 -> kill 88 s |
-| sh | 24 | 1 | 278@5 | 10 | 722 | 8/17 -> kill 91 s |
-| si | 24 | 0 |  | 12 | 570 | 8/17 -> kill 137 s |
-| sj | 2 | 0 |  | 21 | 774 | 17/17 -> kill 39 s |
+| party | key | wipes | wipe at (key s @ route pull) | route pull at 30 min | last route pull (key s) | bosses killed (key s) | first decision -> outcome |
+|---|---|---|---|---|---|---|---|
+| sa | 24 | 3 | 264@4 532@11 891@11 | 11 | 510 | - | 8/17 -> kill 103 s |
+| sb | 24 | 2 | 310@4 618@11 | 11 | 593 | - | 8/17 -> reset 161 s |
+| sc | 24 | 2 | 172@4 771@11 | 11 | 729 | - | 8/17 -> kill 78 s |
+| sd | 24 | 1 | 532@11 | 12 | 917 | - | 8/17 -> kill 111 s |
+| se | 24 | 1 | 478@11 | 12 | 859 | - | 8/17 -> kill 90 s |
+| sf | 24 | 3 | 161@4 564@11 837@11 | 11 | 517 | - | 8/17 -> kill 85 s |
+| sg | 24 | 1 | 593@11 | 11 | 549 | - | 8/17 -> kill 88 s |
+| sh | 24 | 1 | 278@5 | 10 | 722 | - | 8/17 -> kill 91 s |
+| si | 24 | 0 |  | 12 | 570 | - | 8/17 -> kill 137 s |
+| sj | 2 | 0 |  | 21 | 774 | Hoardmonger 446 | 17/17 -> kill 39 s |
 
 ## Projection error (measured / projected), per closed decision
 

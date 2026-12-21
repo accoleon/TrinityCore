@@ -9,6 +9,8 @@ import json
 import sqlite3
 import sys
 
+BOSSES = {241812: "Hoardmonger", 244100: "Sentinel", 246404: "Nalorakk"}
+
 
 def main():
     db, run = sys.argv[1], int(sys.argv[2])
@@ -16,7 +18,7 @@ def main():
     con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
     rows = con.execute(
         "SELECT t, feature, type, payload FROM event WHERE run_id=? AND subsystem='Group' AND ("
-        "(feature='pull' AND type IN ('capacity','route_pull','chain')) OR (feature='run' AND type='keystone') "
+        "(feature='pull' AND type IN ('capacity','route_pull','chain','kill')) OR (feature='run' AND type='keystone') "
         "OR (feature='wipe' AND type='wipe')) ORDER BY id", (run,)).fetchall()
     parties = {}
     for t, feature, typ, payload in rows:
@@ -25,7 +27,7 @@ def main():
         if not g:
             continue
         party = parties.setdefault(g, {"start": None, "level": None, "holder": "", "decide": [], "outcome": [], "route": [],
-                                       "wipes": [], "stands": []})
+                                       "wipes": [], "stands": [], "bosses": []})
         if feature == "run" and p.get("result") == "running" and party["start"] is None:
             party["start"], party["level"], party["holder"] = t, p.get("level"), p.get("holder", "")
         elif typ == "capacity" and p.get("result") == "decide":
@@ -34,6 +36,8 @@ def main():
             party["outcome"].append((t, p))
         elif typ == "route_pull":
             party["route"].append((t, p.get("route_pull")))
+        elif typ == "kill" and p.get("entry") in BOSSES:
+            party["bosses"].append((t, BOSSES[p["entry"]]))
         elif typ == "wipe":
             party["wipes"].append(t)
         elif typ == "chain" and p.get("result") == "stand":
@@ -65,8 +69,8 @@ def main():
                   f"{o.get('damage', float('nan')) / 1e6:.2f}M | {o.get('tank_min_pct', float('nan')):.0f} |")
 
     print(f"\n## Per party: wipes and where, route pull at {minutes:.0f} min\n")
-    print(f"| party | key | wipes | wipe at (key s @ route pull) | route pull at {minutes:.0f} min | last route pull (key s) | first decision -> outcome |")
-    print("|---|---|---|---|---|---|---|")
+    print(f"| party | key | wipes | wipe at (key s @ route pull) | route pull at {minutes:.0f} min | last route pull (key s) | bosses killed (key s) | first decision -> outcome |")
+    print("|---|---|---|---|---|---|---|---|")
     for g, party in sorted(parties.items(), key=lambda kv: kv[1]["holder"]):
         if party["start"] is None:
             continue
@@ -80,7 +84,8 @@ def main():
         firstcell = (f"{first['chosen']}/{first['ceiling']} -> {fo['outcome'] if fo else 'open'}"
                      f"{' ' + format(fo['fight_s'], '.0f') + ' s' if fo else ''}") if first else "-"
         print(f"| {party['holder'][-2:]} | {party['level']} | {len(wipes)} | {where} | {last[1]} | "
-              f"{rel(party, last[0]) if last[0] else float('nan'):.0f} | {firstcell} |")
+              f"{rel(party, last[0]) if last[0] else float('nan'):.0f} | "
+              f"{' '.join(f'{name} {rel(party, bt):.0f}' for bt, name in party['bosses'] if bt <= cut) or '-'} | {firstcell} |")
 
     errs = []
     for party in parties.values():

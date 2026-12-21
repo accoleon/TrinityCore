@@ -24,18 +24,18 @@
 
 ## Per party: wipes and where, route pull at 30 min
 
-| party | key | wipes | wipe at (key s @ route pull) | route pull at 30 min | last route pull (key s) | first decision -> outcome |
-|---|---|---|---|---|---|---|
-| qa | 24 | 1 | 84@1 | 9 | 409 | 14/15 -> wipe 71 s |
-| qb | 24 | 3 | 47@1 194@2 261@2 | 2 | 230 | 14/15 -> wipe 56 s |
-| qc | 24 | 1 | 84@1 | 1 | 18 | 14/15 -> wipe 102 s |
-| qd | 24 | 1 | 71@1 | 5 | 365 | 14/15 -> wipe 59 s |
-| qe | 24 | 1 | 70@1 | 1 | 15 | 14/15 -> wipe 57 s |
-| qf | 24 | 1 | 83@1 | 1 | 16 | 14/15 -> wipe 85 s |
-| qg | 24 | 1 | 81@1 | 1 | 15 | 14/15 -> wipe 78 s |
-| qh | 24 | 1 | 54@1 | 1 | 17 | 14/15 -> wipe 89 s |
-| qi | 24 | 1 | 64@1 | 1 | 18 | 14/15 -> open |
-| qj | 2 | 0 |  | 13 | 165 | 17/17 -> kill 42 s |
+| party | key | wipes | wipe at (key s @ route pull) | route pull at 30 min | last route pull (key s) | bosses killed (key s) | first decision -> outcome |
+|---|---|---|---|---|---|---|---|
+| qa | 24 | 1 | 84@1 | 9 | 409 | - | 14/15 -> wipe 71 s |
+| qb | 24 | 3 | 47@1 194@2 261@2 | 2 | 230 | - | 14/15 -> wipe 56 s |
+| qc | 24 | 1 | 84@1 | 1 | 18 | - | 14/15 -> wipe 102 s |
+| qd | 24 | 1 | 71@1 | 5 | 365 | - | 14/15 -> wipe 59 s |
+| qe | 24 | 1 | 70@1 | 1 | 15 | - | 14/15 -> wipe 57 s |
+| qf | 24 | 1 | 83@1 | 1 | 16 | - | 14/15 -> wipe 85 s |
+| qg | 24 | 1 | 81@1 | 1 | 15 | - | 14/15 -> wipe 78 s |
+| qh | 24 | 1 | 54@1 | 1 | 17 | - | 14/15 -> wipe 89 s |
+| qi | 24 | 1 | 64@1 | 1 | 18 | - | 14/15 -> open |
+| qj | 2 | 0 |  | 13 | 165 | - | 17/17 -> kill 42 s |
 
 ## Projection error (measured / projected), per closed decision
 

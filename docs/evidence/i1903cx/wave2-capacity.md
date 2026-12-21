@@ -58,18 +58,18 @@
 
 ## Per party: wipes and where, route pull at 30 min
 
-| party | key | wipes | wipe at (key s @ route pull) | route pull at 30 min | last route pull (key s) | first decision -> outcome |
-|---|---|---|---|---|---|---|
-| ra | 24 | 3 | 151@5 611@11 894@11 | 11 | 533 | 8/13 -> kill 84 s |
-| rb | 24 | 2 | 87@1 935@11 | 12 | 1344 | 8/13 -> reset 317 s |
-| rc | 24 | 2 | 73@1 752@11 | 12 | 1110 | 8/13 -> wipe 57 s |
-| rd | 24 | 2 | 184@1 574@11 | 12 | 910 | 8/13 -> kill 142 s |
-| re | 24 | 0 |  | 12 | 513 | 8/13 -> kill 120 s |
-| rf | 24 | 2 | 107@1 991@11 | 12 | 1460 | 8/13 -> wipe 406 s |
-| rg | 24 | 3 | 130@1 708@11 1118@11 | 11 | 641 | 8/13 -> wipe 168 s |
-| rh | 24 | 2 | 193@4 810@11 | 11 | 1125 | 8/13 -> reset 106 s |
-| ri | 24 | 2 | 389@11 694@11 | 12 | 964 | 8/13 -> kill 96 s |
-| rj | 2 | 0 |  | 26 | 1758 | 17/17 -> kill 39 s |
+| party | key | wipes | wipe at (key s @ route pull) | route pull at 30 min | last route pull (key s) | bosses killed (key s) | first decision -> outcome |
+|---|---|---|---|---|---|---|---|
+| ra | 24 | 3 | 151@5 611@11 894@11 | 11 | 533 | - | 8/13 -> kill 84 s |
+| rb | 24 | 2 | 87@1 935@11 | 12 | 1344 | - | 8/13 -> reset 317 s |
+| rc | 24 | 2 | 73@1 752@11 | 12 | 1110 | - | 8/13 -> wipe 57 s |
+| rd | 24 | 2 | 184@1 574@11 | 12 | 910 | - | 8/13 -> kill 142 s |
+| re | 24 | 0 |  | 12 | 513 | - | 8/13 -> kill 120 s |
+| rf | 24 | 2 | 107@1 991@11 | 12 | 1460 | - | 8/13 -> wipe 406 s |
+| rg | 24 | 3 | 130@1 708@11 1118@11 | 11 | 641 | - | 8/13 -> wipe 168 s |
+| rh | 24 | 2 | 193@4 810@11 | 11 | 1125 | - | 8/13 -> reset 106 s |
+| ri | 24 | 2 | 389@11 694@11 | 12 | 964 | - | 8/13 -> kill 96 s |
+| rj | 2 | 0 |  | 26 | 1758 | Hoardmonger 490 Sentinel 1149 | 17/17 -> kill 39 s |
 
 ## Projection error (measured / projected), per closed decision
 
