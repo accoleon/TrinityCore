@@ -1,0 +1,641 @@
+
+## party pb run 7: chain begin -20.0 s, deaths at -3.2, +26.5
+rel | party taken k | tank taken k | heal k (overheal %) | top spells k | casts (target@hp) | mana % | Riptides | HR pulses | ES heals | lowest | enemies (3 s) | deadly
+-21 | 0 | 0 | 0 (-) |  |  |  | 0 | 0 | 0 | - | 0 | 
+-20 | 0 | 0 | 2 (96) | Riptide 2, Ancestral Awakening 0 | Riptide>Brewmaster@91% | 100 | 0 | 0 | 0 | Arms 100% | 0 | 
+-19 | 0 | 0 | 0 (-) |  |  |  | 0 | 0 | 0 | Arms 100% | 0 | 
+-18 | 0 | 0 | 0 (100) |  | Healing Stream Totem | 100 | 1 | 1 | 0 | Arms 100% | 0 | 
+-17 | 0 | 0 | 0 (100) |  | Healing Stream Totem | 99 | 1 | 0 | 0 | Arms 100% | 0 | 
+-16 | 0 | 0 | 0 (100) |  |  |  | 1 | 0 | 0 | Arms 100% | 0 | 
+-15 | 0 | 0 | 0 (100) |  |  |  | 1 | 0 | 0 | Arms 100% | 0 | 
+-14 | 0 | 0 | 0 (100) |  |  |  | 1 | 0 | 0 | Arms 100% | 0 | 
+-13 | 0 | 0 | 0 (100) |  |  |  | 1 | 0 | 0 | Arms 100% | 0 | 
+-12 | 563 | 563 | 10 (88) | Earth Shield 10 |  |  | 1 | 0 | 1 | Brewmaster 99% | 2 | Brewmaster
+-11 | 0 | 0 | 0 (100) |  |  |  | 1 | 0 | 0 | Brewmaster 98% | 2 | 
+-10 | 0 | 0 | 12 (73) | Riptide 12 |  |  | 1 | 0 | 0 | Brewmaster 99% | 2 | 
+-9 | 0 | 0 | 0 (100) |  |  |  | 1 | 0 | 0 | Brewmaster 98% | 0 | Brewmaster
+-8 | 1568 | 1568 | 29 (45) | Earth Shield 22, Riptide 7 |  |  | 1 | 0 | 1 | Brewmaster 48% | 2 | Brewmaster
+-7 | 263 | 263 | 0 (100) |  |  |  | 1 | 0 | 0 | Brewmaster 38% | 4 | Brewmaster
+-6 | 0 | 0 | 2 (97) | Earthliving 1, spell 1287665 0 | Nature's Swiftness>Restoration@91% | 100 | 1 | 0 | 0 | Brewmaster 73% | 5 | 
+-5 | 1054 | 1054 | 49 (17) | Earth Shield 22, Riptide 16, Healing Stream Totem 12 |  |  | 1 | 0 | 1 | Brewmaster 63% | 6 | Brewmaster
+-4 | 4486 | 2544 | 4 (88) | Healing Stream Totem 4 |  |  | 1 | 0 | 0 | Brewmaster 31% | 11 | Brewmaster
+-3 | 722 | 722 | 291 (7) | Riptide 191, Ancestral Awakening 87, Healing Stream Totem 12 | Riptide>Feral@89% | 100 | 1 | 0 | 0 | Brewmaster 50% | 11 | 
+-2 | 277 | 0 | 60 (29) | spell 1263002 46, Healing Stream Totem 10, Earthliving 4 |  |  | 1 | 0 | 0 | Brewmaster 36% | 9 | Brewmaster
+-1 | 194 | 0 | 25 (81) | Healing Stream Totem 22, spell 1287665 2 | Healing Stream Totem | 100 | 1 | 1 | 0 | Brewmaster 59% | 4 | 
++0 | 194 | 0 | 2 (97) | spell 1287665 2 | Astral Shift>Restoration@91%; Spirit Link Totem | 99 | 1 | 0 | 0 | Arms 57% | 3 | 
++1 | 182 | 0 | 8 (94) | Earthliving 5, spell 1287665 2 |  |  | 1 | 0 | 0 | Arms 51% | 1 | Brewmaster
++2 | 182 | 0 | 2 (93) | spell 1287665 2 |  |  | 1 | 0 | 0 | Arms 42% | 1 | 
++3 | 1931 | 1750 | 177 (49) | Riptide 105, spell 1263002 46, Earth Shield 18, Earthliving 5 |  |  | 1 | 1 | 1 | Arms 39% | 9 | Brewmaster
++4 | 182 | 0 | 53 (43) | spell 1263002 46, Earthliving 4, spell 1287665 2 | Riptide>Brewmaster@63% | 100 | 1 | 1 | 0 | Arms 36% | 9 | 
++5 | 2372 | 2190 | 212 (22) | Riptide 62, spell 1263002 48, spell 462425 41, Ancestral Awakening 31 | Surging Totem | 99 | 1 | 2 | 0 | Arms 53% | 10 | Brewmaster
++6 | 177 | 0 | 32 (52) | Healing Rain 25, Earthliving 5, spell 1287665 2 | Riptide>Arms@32% | 94 | 2 | 3 | 0 | Arms 50% | 9 | 
++7 | 2361 | 2112 | 385 (21) | Chain Heal 314, Totemic Rebound 42, Earth Shield 16, Healing Stream Totem 10 | Healing Tide Totem>Restoration@91% | 94 | 2 | 0 | 1 | Arms 51% | 10 | Brewmaster
++8 | 858 | 611 | 458 (17) | Unleash Life 362, spell 1263002 48, Healing Rain 30, Riptide 6 | Unleash Life>Arms@43% | 93 | 3 | 5 | 0 | Arms 82% | 11 | Arms
++9 | 0 | 0 | 40 (61) | Healing Rain 29, Healing Stream Totem 8, spell 1287665 2 |  |  | 3 | 5 | 0 | Arms 91% | 12 | 
++10 | 822 | 0 | 570 (52) | Chain Heal 373, spell 1268684 119, Stormstream 25, Totemic Rebound 17 | Stormstream Totem | 94 | 3 | 0 | 0 | Arms 81% | 4 | 
++11 | 957 | 692 | 434 (30) | Healing Wave 313, Stormstream 62, Healing Stream Totem 20, Healing Rain 16 | Totemic Projection; Chain Lightning | 93 | 3 | 4 | 1 | Arms 88% | 4 | Brewmaster
++12 | 290 | 0 | 4 (97) | Earthliving 4 |  |  | 3 | 3 | 0 | Arms 100% | 5 | Brewmaster
++13 | 1328 | 813 | 34 (92) | Stormstream 22, Riptide 7, Earthliving 5 | Wind Shear; Healing Wave>Arms@86% | 94 | 3 | 3 | 0 | Brewmaster 91% | 6 | Brewmaster
++14 | 453 | 0 | 35 (71) | Stormstream 22, Healing Stream Totem 13 | Healing Wave; Flame Shock | 91 | 3 | 4 | 0 | Brewmaster 90% | 5 | 
++15 | 836 | 563 | 171 (55) | Ancestral Awakening 86, Stormstream 42, Earth Shield 19, Healing Stream Totem 15 |  |  | 3 | 0 | 1 | Brewmaster 94% | 4 | Brewmaster
++16 | 547 | 0 | 126 (29) | Stormstream 90, Healing Stream Totem 23, Riptide 7, Earthliving 5 |  |  | 3 | 4 | 0 | Feral 66% | 3 | Brewmaster
++17 | 4109 | 4109 | 240 (13) | Riptide 103, Stormstream 76, Healing Stream Totem 29, Healing Rain 19 | Healing Wave>Arms@100% | 92 | 3 | 3 | 0 | Brewmaster 39% | 11 | Brewmaster
++18 | 659 | 0 | 381 (6) | Riptide 203, spell 1287908 62, spell 1263002 54, Earth Shield 37 | Chain Lightning; Riptide>Feral@70%; Riptide>Restoration@59% | 91 | 2 | 2 | 1 | Brewmaster 69% | 12 | 
++19 | 1956 | 1699 | 127 (3) | Stormstream 68, Earth Shield 34, Riptide 18, Earthliving 5 |  |  | 3 | 0 | 1 | Brewmaster 40% | 12 | Brewmaster
++20 | 257 | 0 | 889 (11) | Chain Heal 502, spell 462425 154, Stormstream 96, Healing Rain 55 |  |  | 4 | 5 | 0 | Brewmaster 76% | 13 | 
++21 | 3601 | 2398 | 145 (7) | Stormstream 93, Riptide 18, Healing Rain 15, Earthliving 14 | Chain Heal |  | 4 | 2 | 0 | Feral 20% | 13 | Brewmaster
++22 | 347 | 0 | 493 (25) | Chain Heal 209, Stormstream 75, Healing Rain 74, spell 1263002 62 | Totemic Projection | 86 | 4 | 8 | 0 | Feral 35% | 13 | 
++23 | 2057 | 1710 | 652 (28) | Chain Heal 370, Healing Rain 127, spell 462425 62, Stormstream 59 | Chain Heal>Feral@74% | 89 | 4 | 9 | 1 | Feral 70% | 13 | Brewmaster
++24 | 347 | 0 | 434 (46) | Healing Wave 189, Chain Heal 97, Healing Stream Totem 51, Stormstream 40 | Chain Heal>Feral@56%; Healing Stream Totem | 83 | 3 | 3 | 0 | Feral 100% | 12 | 
++25 | 4505 | 4167 | 78 (43) | Stormstream 47, Healing Rain 23, Earthliving 6, spell 1287665 1 | Healing Wave>Feral@65% | 84 | 3 | 4 | 0 | Feral 87% | 13 | Brewmaster
++26 | 2153 | 681 | 131 (13) | Healing Stream Totem 66, Healing Rain 30, Earth Shield 19, Earthliving 11 |  |  | 2 | 2 | 1 | Brewmaster 80% | 14 | Restoration
++27 | 6687 | 6346 | 168 (14) | Healing Rain 61, Healing Stream Totem 39, Stormstream 39, Riptide 18 |  |  | 2 | 4 | 0 | Brewmaster 9% | 14 | Brewmaster
++28 | 341 | 0 | 567 (2) | Riptide 445, Healing Stream Totem 65, Healing Rain 49, Earthliving 6 | Chain Lightning | 83 | 2 | 2 | 0 | Brewmaster 56% | 13 | Feral,Restoration
++29 | 7128 | 6600 | 1210 (7) | spell 1268684 539, Chain Heal 409, Healing Stream Totem 86, Totemic Rebound 52 | Stormstream Totem; Chain Lightning; Riptide>Brewmaster@0% | 84 | 2 | 4 | 1 | Brewmaster 88% | 12 | Brewmaster,Feral
++30 | 728 | 209 | 394 (30) | Unleash Life 274, Stormstream 45, Riptide 39, Healing Stream Totem 23 | Unleash Life>Feral@77% | 84 | 3 | 0 | 0 | Brewmaster 62% | 12 | Restoration
+casts: rel | spell | target | hp at cast | target damage next 3 s % | overheal % | s to next spike
+  -19.6 | Riptide | Brewmaster | 91 | 0.0 |  | 15.6
+  -17.2 | Healing Stream Totem | - |  |  |  | 13.2
+  -16.2 | Healing Stream Totem | - |  |  |  | 12.2
+  -5.0 | Nature's Swiftness | Restoration | 91 | 0.0 |  | 1.0
+  -2.1 | Riptide | Feral | 89 | 0.0 |  | 5.1
+  -0.2 | Healing Stream Totem | - |  |  |  | 3.2
+  +0.3 | Astral Shift | Restoration | 91 | 0.0 |  | 2.7
+  +0.8 | Spirit Link Totem | - |  |  |  | 2.2
+  +4.2 | Riptide | Brewmaster | 63 | 149.4 |  | 0.8
+  +5.1 | Surging Totem | - |  |  |  | -0.1
+  +6.2 | Riptide | Arms | 32 | 45.1 |  | 0.8
+  +7.5 | Healing Tide Totem | Restoration | 91 | 0.0 |  | -0.5
+  +8.5 | Unleash Life | Arms | 43 | 98.9 |  | 8.5
+  +10.1 | Stormstream Totem | - |  |  |  | 6.9
+  +11.2 | Totemic Projection | - |  |  |  | 5.8
+  +11.5 | Chain Lightning | Keen-Eyed Striker |  |  |  | 5.5
+  +13.3 | Wind Shear | - |  |  |  | 3.7
+  +13.7 | Healing Wave | Arms | 86 | 0.0 |  | 3.3
+  +14.7 | Healing Wave | - |  |  |  | 2.3
+  +14.7 | Flame Shock | Thornclaw Gatherer |  |  |  | 2.3
+  +17.4 | Healing Wave | Arms | 100 | 0.0 |  | -0.4
+  +18.6 | Chain Lightning | Thornclaw Gatherer |  |  |  | 0.4
+  +18.6 | Riptide | Feral | 70 | 143.4 |  | 0.4
+  +18.8 | Riptide | Restoration | 59 | 0.0 |  | 0.2
+  +21.8 | Chain Heal | - |  |  |  | -0.8
+  +22.1 | Totemic Projection | - |  |  |  | 0.9
+  +23.1 | Chain Heal | Feral | 74 | 86.2 | 21 | -0.1
+  +24.6 | Chain Heal | Feral | 56 | 85.2 | 72 | 0.4
+  +24.9 | Healing Stream Totem | - |  |  |  | 0.1
+  +25.9 | Healing Wave | Feral | 65 | 85.4 |  | -0.9
+  +28.2 | Chain Lightning | Thornclaw Gatherer |  |  |  | 0.8
+  +29.5 | Stormstream Totem | - |  |  |  | -0.5
+  +29.6 | Chain Lightning | - |  |  |  | -0.6
+  +29.6 | Riptide | Brewmaster | 0 | 123.1 |  | -0.6
+  +30.8 | Unleash Life | Feral | 77 | 0.0 |  | 
+projection at heal pick: rel | heal | target | now % | projected % | loss % (rate loss) | incoming | actual next 2.5 s: original % / health removed % | hp 2.5 s later
+  +12.4 | Healing Wave | Restoration | 100 | 91 | 9 (0) |  | 59.2 / 0.0 | 100
+  +15.1 | Healing Wave | Arms | 100 | 76 | 49 (11) |  | 0.0 / 0.0 | 100
+
+## party pc run 7: chain begin -19.4 s, deaths at +1.1
+rel | party taken k | tank taken k | heal k (overheal %) | top spells k | casts (target@hp) | mana % | Riptides | HR pulses | ES heals | lowest | enemies (3 s) | deadly
+-20 | 0 | 0 | 2 (99) | Riptide 2, Ancestral Awakening 0 |  |  | 0 | 0 | 0 | Brewmaster 100% | 0 | 
+-19 | 0 | 0 | 0 (-) |  | Riptide>Brewmaster@91% | 100 | 0 | 0 | 0 | Brewmaster 100% | 0 | 
+-18 | 0 | 0 | 0 (100) |  |  |  | 0 | 0 | 0 | Brewmaster 100% | 0 | 
+-17 | 0 | 0 | 0 (100) |  | Healing Stream Totem | 100 | 1 | 1 | 0 | Brewmaster 100% | 0 | 
+-16 | 0 | 0 | 0 (100) |  | Healing Stream Totem | 99 | 1 | 0 | 0 | Arms 100% | 0 | 
+-15 | 0 | 0 | 0 (100) |  |  |  | 1 | 0 | 0 | Arms 100% | 0 | 
+-14 | 0 | 0 | 0 (100) |  |  |  | 1 | 0 | 0 | Arms 100% | 0 | 
+-13 | 1580 | 1580 | 18 (83) | Earth Shield 13, Earthliving 4 |  |  | 1 | 0 | 1 | Brewmaster 90% | 4 | Brewmaster
+-12 | 0 | 0 | 16 (72) | Riptide 16 |  |  | 1 | 0 | 0 | Brewmaster 86% | 4 | 
+-11 | 0 | 0 | 5 (86) | Earthliving 5 |  |  | 1 | 0 | 0 | Brewmaster 82% | 4 | 
+-10 | 0 | 0 | 0 (100) |  |  |  | 1 | 0 | 0 | Brewmaster 83% | 0 | 
+-9 | 251 | 251 | 26 (90) | Earth Shield 19, Riptide 6 |  |  | 1 | 0 | 1 | Brewmaster 71% | 1 | Brewmaster
+-8 | 251 | 251 | 0 (100) |  | Healing Wave>Feral@87% | 100 | 1 | 0 | 0 | Brewmaster 55% | 2 | Brewmaster
+-7 | 738 | 738 | 43 (37) | Healing Stream Totem 28, Riptide 15 |  |  | 1 | 0 | 0 | Brewmaster 79% | 3 | Brewmaster
+-6 | 297 | 0 | 16 (45) | Healing Stream Totem 12, Earthliving 3 |  |  | 1 | 0 | 0 | Brewmaster 81% | 3 | 
+-5 | 0 | 0 | 1 (99) | Earthliving 1 |  |  | 1 | 0 | 0 | Brewmaster 83% | 3 | Brewmaster
+-4 | 780 | 780 | 237 (41) | Ancestral Awakening 105, Riptide 96, Earth Shield 25, Healing Stream Totem 12 | Riptide>Feral@111% | 100 | 1 | 0 | 1 | Brewmaster 64% | 4 | 
+-3 | 2267 | 1426 | 26 (33) | Healing Stream Totem 22, Earthliving 3 | Nature's Swiftness>Restoration@110% | 100 | 1 | 0 | 0 | Outlaw 24% | 8 | Brewmaster,Outlaw
+-2 | 748 | 748 | 37 (77) | Healing Wave 29, Riptide 8 |  |  | 3 | 0 | 0 | Outlaw 24% | 8 | Brewmaster,Outlaw
+-1 | 0 | 0 | 0 (100) |  | Stormstream Totem | 100 | 3 | 0 | 0 | Outlaw 24% | 7 | Brewmaster
++0 | 0 | 0 | 142 (45) | Chain Heal 87, Stormstream 55 | Healing Wave>Feral@140%; Healing Tide Totem>Restoration@110%; Astral Shift>Restoration@110% | 99 | 3 | 0 | 0 | Outlaw 24% | 3 | 
++1 | 549 | 0 | 10 (91) | Healing Rain 10 | Surging Totem | 99 | 2 | 2 | 0 | Brewmaster 58% | 2 | Outlaw
++2 | 0 | 0 | 162 (29) | Riptide 108, Ancestral Awakening 54 | Riptide>Brewmaster@58%; Totemic Projection | 93 | 2 | 0 | 0 | Brewmaster 75% | 2 | 
++3 | 0 | 0 | 29 (59) | Stormstream 21, Healing Rain 8 | Wind Shear | 94 | 2 | 1 | 0 | Brewmaster 80% | 1 | 
++4 | 0 | 0 | 92 (61) | Chain Heal 72, Totemic Rebound 13, Healing Rain 7 |  |  | 2 | 1 | 0 | Brewmaster 90% | 2 | 
++5 | 574 | 574 | 138 (61) | Chain Heal 79, Totemic Rebound 25, Healing Stream Totem 16, Earth Shield 12 | Healing Stream Totem | 91 | 3 | 0 | 1 | Brewmaster 96% | 4 | Brewmaster
++6 | 568 | 568 | 40 (72) | Healing Stream Totem 35, Earthliving 4, Healing Rain 0 | Chain Heal>Brewmaster@78% | 94 | 3 | 2 | 0 | Brewmaster 95% | 6 | 
++7 | 715 | 573 | 177 (30) | Unleash Life 113, Healing Stream Totem 44, Stormstream 19 |  |  | 3 | 1 | 0 | Feral 97% | 7 | Brewmaster
++8 | 708 | 708 | 63 (39) | Stormstream 34, Healing Stream Totem 19, Earth Shield 11 | Chain Lightning; Unleash Life>Feral@119%; Flame Shock | 92 | 3 | 0 | 1 | Brewmaster 99% | 7 | 
++9 | 1651 | 1385 | 50 (53) | Healing Stream Totem 28, Stormstream 17, Earthliving 5 |  |  | 3 | 0 | 0 | Brewmaster 93% | 8 | Brewmaster
++10 | 694 | 564 | 40 (39) | Healing Stream Totem 23, Riptide 17 |  |  | 3 | 0 | 0 | Arms 100% | 8 | 
++11 | 1482 | 1221 | 46 (66) | Earth Shield 23, Healing Stream Totem 18, Earthliving 5 | Chain Lightning | 92 | 3 | 0 | 1 | Brewmaster 76% | 8 | Brewmaster
++12 | 1321 | 788 | 33 (56) | Stormstream 22, Riptide 10 |  |  | 3 | 0 | 0 | Brewmaster 51% | 9 | 
++13 | 540 | 540 | 499 (56) | Chain Heal 444, spell 462425 55 | Spirit Link Totem | 91 | 3 | 4 | 0 | Brewmaster 98% | 9 | Brewmaster
++14 | 1397 | 585 | 121 (52) | Stormstream 45, Healing Stream Totem 35, Healing Rain 20, Riptide 16 | Chain Heal>Brewmaster@76% | 94 | 3 | 4 | 0 | Feral 62% | 9 | 
++15 | 688 | 688 | 530 (38) | Healing Wave 248, Ancestral Awakening 148, Riptide 78, Earth Shield 14 |  |  | 3 | 4 | 1 | Arms 100% | 8 | Brewmaster
++16 | 0 | 0 | 0 (100) |  | Healing Wave; Riptide>Feral@103% | 89 | 3 | 4 | 0 | Arms 100% | 7 | 
++17 | 1872 | 1052 | 7 (76) | Riptide 7 |  |  | 2 | 0 | 0 | Arms 36% | 8 | Brewmaster
++18 | 486 | 486 | 340 (7) | Riptide 180, Ancestral Awakening 90, Healing Rain 59, Earthliving 11 | Chain Lightning | 88 | 2 | 4 | 0 | Arms 65% | 8 | 
++19 | 1514 | 1345 | 51 (53) | Healing Rain 26, Earth Shield 15, Earthliving 10 | Chain Lightning; Riptide>Arms@40% | 90 | 2 | 4 | 1 | Arms 55% | 8 | Brewmaster
++20 | 174 | 0 | 329 (12) | Healing Wave 173, Ancestral Awakening 87, Healing Rain 56, Riptide 8 |  |  | 2 | 4 | 0 | Arms 70% | 8 | 
++21 | 1349 | 1175 | 243 (3) | Healing Wave 159, Ancestral Awakening 79, Earthliving 5 | Healing Wave>Arms@68% | 90 | 2 | 0 | 0 | Arms 88% | 8 | Brewmaster
++22 | 689 | 514 | 34 (35) | Riptide 15, Earth Shield 14, Earthliving 5 | Healing Wave>Arms@70% | 88 | 2 | 0 | 1 | Brewmaster 86% | 8 | 
++23 | 1338 | 1163 | 312 (39) | Chain Heal 171, Healing Wave 103, Totemic Rebound 29, Riptide 6 | Healing Stream Totem | 86 | 2 | 0 | 0 | Brewmaster 78% | 8 | Brewmaster
++24 | 796 | 621 | 58 (25) | Healing Stream Totem 53, Earthliving 4 | Healing Wave>Arms@88% | 87 | 2 | 0 | 0 | Arms 90% | 9 | 
++25 | 1541 | 1154 | 165 (62) | Chain Heal 47, spell 462425 44, Earth Shield 29, Healing Stream Totem 29 |  |  | 2 | 3 | 2 | Restoration 89% | 9 | Brewmaster
++26 | 899 | 645 | 56 (38) | Healing Stream Totem 35, Healing Rain 12, Earthliving 5, spell 143924 3 | Chain Heal>Brewmaster@78% | 85 | 2 | 3 | 0 | Arms 81% | 9 | 
++27 | 638 | 203 | 264 (11) | Unleash Life 144, spell 1263002 57, Healing Stream Totem 40, Healing Rain 11 | Chain Lightning; Flame Shock; Unleash Life>Arms@76% | 84 | 2 | 3 | 0 | Arms 84% | 9 | 
++28 | 525 | 0 | 54 (47) | Healing Stream Totem 27, Healing Rain 13, Earthliving 11, spell 1287665 2 |  |  | 2 | 3 | 0 | Arms 50% | 6 | 
++29 | 1274 | 1010 | 330 (5) | Healing Wave 274, Healing Stream Totem 22, Riptide 18, Earth Shield 14 |  |  | 2 | 0 | 1 | Arms 61% | 7 | Brewmaster
++30 | 271 | 0 | 517 (30) | Healing Wave 429, Healing Stream Totem 31, Healing Rain 27, Riptide 17 | Healing Wave>Arms@86% | 84 | 2 | 3 | 0 | Arms 86% | 7 | 
+casts: rel | spell | target | hp at cast | target damage next 3 s % | overheal % | s to next spike
+  -18.9 | Riptide | Brewmaster | 91 | 0.0 |  | 5.9
+  -16.5 | Healing Stream Totem | - |  |  |  | 3.5
+  -15.5 | Healing Stream Totem | - |  |  |  | 2.5
+  -7.5 | Healing Wave | Feral | 87 | 0.0 |  | 0.5
+  -3.3 | Riptide | Feral | 111 | 0.0 |  | -0.7
+  -2.3 | Nature's Swiftness | Restoration | 110 | 0.0 |  | -0.7
+  -0.6 | Stormstream Totem | - |  |  |  | 5.6
+  +0.4 | Healing Wave | Feral | 140 | 0.0 |  | 4.6
+  +0.7 | Healing Tide Totem | Restoration | 110 | 0.0 |  | 4.3
+  +0.9 | Astral Shift | Restoration | 110 | 0.0 |  | 4.1
+  +1.5 | Surging Totem | - |  |  |  | 3.5
+  +2.7 | Riptide | Brewmaster | 58 | 0.0 |  | 2.3
+  +2.8 | Totemic Projection | - |  |  |  | 2.2
+  +3.0 | Wind Shear | - |  |  |  | 2.0
+  +5.0 | Healing Stream Totem | - |  |  |  | 0.0
+  +6.0 | Chain Heal | Brewmaster | 78 | 126.0 |  | -0.0
+  +8.3 | Chain Lightning | Thornclaw Gatherer |  |  |  | -0.3
+  +8.3 | Unleash Life | Feral | 119 | 0.0 |  | -0.3
+  +8.6 | Flame Shock | Thornclaw Gatherer |  |  |  | -0.6
+  +11.7 | Chain Lightning | Thornclaw Gatherer |  |  |  | -0.7
+  +13.1 | Spirit Link Totem | - |  |  |  | 0.9
+  +14.4 | Chain Heal | Brewmaster | 76 | 46.9 |  | -0.4
+  +16.4 | Healing Wave | - |  |  |  | 0.6
+  +16.4 | Riptide | Feral | 103 | 0.0 |  | 0.6
+  +18.4 | Chain Lightning | Thornclaw Gatherer |  |  |  | 0.6
+  +19.7 | Chain Lightning | Thornclaw Gatherer |  |  |  | -0.7
+  +19.7 | Riptide | Arms | 40 | 47.6 |  | -0.7
+  +21.8 | Healing Wave | Arms | 68 | 47.6 | 11 | -0.8
+  +23.0 | Healing Wave | Arms | 70 | 47.2 | 23 | -1.0
+  +23.0 | Healing Stream Totem | - |  |  |  | -0.0
+  +24.2 | Healing Wave | Arms | 88 | 70.9 |  | -0.2
+  +26.3 | Chain Heal | Brewmaster | 78 | 57.8 |  | -0.3
+  +27.5 | Chain Lightning | Thornclaw Gatherer |  |  |  | -0.5
+  +27.5 | Flame Shock | Thornclaw Gatherer |  |  |  | -0.5
+  +27.7 | Unleash Life | Arms | 76 | 96.5 |  | -0.7
+  +30.6 | Healing Wave | Arms | 86 | 0.0 |  | 
+projection at heal pick: rel | heal | target | now % | projected % | loss % (rate loss) | incoming | actual next 2.5 s: original % / health removed % | hp 2.5 s later
+  -9.8 | Healing Wave | Feral | 100 | 91 | 9 (0) |  | 0.0 / 0.0 | 100
+  +21.9 | Healing Wave | Arms | 88 | 49 | 86 (54) | 56% spell 1241214 from 'Earthwhisper Tender' in 0.9 s, hit in 1.1 s learned | 31.7 / 27.6 | 97
+
+## party pd run 7: chain begin -22.0 s, deaths at +3.8, +26.9
+rel | party taken k | tank taken k | heal k (overheal %) | top spells k | casts (target@hp) | mana % | Riptides | HR pulses | ES heals | lowest | enemies (3 s) | deadly
+-22 | 0 | 0 | 0 (100) |  | Riptide>Brewmaster@107% | 100 | 0 | 0 | 0 | Brewmaster 100% | 0 | 
+-21 | 0 | 0 | 0 (-) |  |  |  | 0 | 0 | 0 | Brewmaster 100% | 0 | 
+-20 | 0 | 0 | 0 (100) |  | Healing Stream Totem | 100 | 1 | 1 | 0 | Brewmaster 100% | 0 | 
+-19 | 0 | 0 | 0 (100) |  | Healing Stream Totem | 99 | 1 | 0 | 0 | Arms 100% | 0 | 
+-18 | 0 | 0 | 0 (100) |  |  |  | 1 | 0 | 0 | Arms 100% | 0 | 
+-17 | 0 | 0 | 0 (100) |  |  |  | 1 | 0 | 0 | Arms 100% | 0 | 
+-16 | 0 | 0 | 0 (100) |  |  |  | 1 | 0 | 0 | Arms 100% | 0 | 
+-15 | 0 | 0 | 0 (100) |  |  |  | 1 | 0 | 0 | Arms 100% | 0 | 
+-14 | 1544 | 1544 | 11 (86) | Earth Shield 11 |  |  | 1 | 0 | 1 | Brewmaster 89% | 2 | Brewmaster
+-13 | 0 | 0 | 0 (100) |  |  |  | 1 | 0 | 0 | Brewmaster 84% | 2 | 
+-12 | 0 | 0 | 6 (86) | Riptide 6 |  |  | 1 | 0 | 0 | Brewmaster 81% | 2 | 
+-11 | 769 | 769 | 32 (57) | Earth Shield 32 |  |  | 1 | 0 | 1 | Brewmaster 64% | 1 | 
+-10 | 0 | 0 | 18 (54) | Riptide 18 |  |  | 1 | 0 | 0 | Brewmaster 63% | 1 | 
+-9 | 0 | 0 | 0 (100) |  |  |  | 1 | 0 | 0 | Brewmaster 60% | 2 | 
+-8 | 0 | 0 | 0 (100) |  |  |  | 1 | 0 | 0 | Brewmaster 59% | 1 | 
+-7 | 832 | 832 | 40 (33) | Earth Shield 29, Riptide 9, Healing Stream Totem 2 | Nature's Swiftness>Restoration@118% | 100 | 1 | 0 | 1 | Brewmaster 42% | 4 | Brewmaster
+-6 | 0 | 0 | 42 (38) | spell 1263002 27, Healing Stream Totem 11, Earthliving 3 |  |  | 1 | 0 | 0 | Brewmaster 55% | 4 | Outlaw
+-5 | 626 | 626 | 8 (83) | Riptide 8 |  |  | 1 | 0 | 0 | Brewmaster 53% | 5 | Brewmaster
+-4 | 1815 | 1815 | 138 (5) | Riptide 90, Earth Shield 34, Healing Stream Totem 12, spell 1287665 2 | Riptide>Feral@81% | 100 | 1 | 0 | 1 | Brewmaster 12% | 6 | 
+-3 | 0 | 0 | 145 (43) | Chain Heal 128, Healing Stream Totem 11, Earthliving 4, spell 1287665 2 | Healing Stream Totem | 100 | 1 | 0 | 0 | Brewmaster 82% | 6 | Brewmaster
+-2 | 0 | 0 | 0 (100) |  |  |  | 0 | 0 | 0 | Brewmaster 95% | 4 | Outlaw
+-1 | 277 | 0 | 62 (46) | Riptide 62 | Riptide>Brewmaster@102% | 99 | 1 | 0 | 0 | Brewmaster 99% | 3 | 
++0 | 537 | 0 | 10 (95) | Healing Stream Totem 6, Earthliving 4 | Spirit Link Totem; Astral Shift>Restoration@129% | 99 | 1 | 0 | 0 | Arms 97% | 2 | Arms,Brewmaster,Outlaw
++1 | 1329 | 252 | 536 (33) | spell 1268684 281, Chain Heal 88, Stormstream 68, spell 462384 54 | Stormstream Totem; Wind Shear | 97 | 2 | 0 | 1 | Arms 63% | 3 | Brewmaster
++2 | 2135 | 1048 | 206 (0) | Stormstream 123, spell 1263002 46, Healing Stream Totem 27, Earthliving 8 | Purify Spirit | 97 | 2 | 0 | 0 | Arms 25% | 5 | Arms,Outlaw
++3 | 1861 | 747 | 198 (9) | spell 462425 94, Healing Rain 58, Healing Stream Totem 47 | Surging Totem | 97 | 2 | 6 | 0 | Outlaw 69% | 6 | Brewmaster
++4 | 1391 | 584 | 327 (0) | Riptide 215, Stormstream 80, Earth Shield 21, Earthliving 10 | Riptide>Outlaw@56% | 92 | 2 | 0 | 1 | Feral 48% | 7 | 
++5 | 2118 | 1537 | 241 (8) | Unleash Life 110, Stormstream 66, Healing Rain 38, Healing Stream Totem 23 | Unleash Life>Outlaw@63% | 92 | 2 | 5 | 0 | Feral 50% | 8 | Brewmaster
++6 | 471 | 330 | 778 (27) | Chain Heal 520, spell 462425 129, Healing Rain 42, Healing Stream Totem 26 | Healing Tide Totem>Restoration@129% | 92 | 3 | 10 | 0 | Feral 99% | 8 | 
++7 | 418 | 418 | 95 (54) | Healing Rain 39, Healing Stream Totem 33, Stormstream 18, Earthliving 5 |  |  | 3 | 8 | 0 | Brewmaster 100% | 8 | Brewmaster
++8 | 1809 | 1331 | 243 (76) | Chain Heal 129, spell 1268684 67, Healing Stream Totem 15, Earth Shield 14 | Stormstream Totem | 93 | 3 | 0 | 1 | Outlaw 62% | 8 | 
++9 | 649 | 649 | 177 (24) | Stormstream 70, Healing Rain 55, Healing Stream Totem 40, Riptide 7 | Chain Lightning | 92 | 3 | 6 | 0 | Outlaw 75% | 12 | Brewmaster
++10 | 2429 | 1716 | 236 (13) | Stormstream 126, Healing Rain 60, Healing Stream Totem 25, Riptide 14 |  |  | 3 | 6 | 0 | Outlaw 52% | 13 | 
++11 | 0 | 0 | 384 (33) | spell 462425 140, Chain Heal 139, Totemic Rebound 35, Riptide 23 |  |  | 3 | 5 | 0 | Outlaw 62% | 13 | Brewmaster
++12 | 3714 | 3714 | 147 (0) | Stormstream 112, Earth Shield 16, Earthliving 11, Riptide 7 | Totemic Projection | 91 | 3 | 0 | 1 | Brewmaster 60% | 13 | 
++13 | 871 | 0 | 213 (11) | Stormstream 109, Healing Rain 55, Earth Shield 21, Healing Stream Totem 17 | Purify Spirit; Chain Heal>Brewmaster@84% | 94 | 3 | 6 | 1 | Outlaw 60% | 17 | Brewmaster
++14 | 3667 | 3416 | 579 (8) | Riptide 276, Ancestral Awakening 138, Stormstream 75, Healing Rain 41 | Riptide>Restoration@101% | 91 | 3 | 6 | 0 | Brewmaster 59% | 17 | 
++15 | 1217 | 966 | 350 (7) | Stormstream 84, Riptide 72, Healing Rain 70, spell 1263002 52 | Riptide>Feral@61% | 91 | 3 | 6 | 1 | Feral 66% | 17 | Brewmaster
++16 | 2196 | 1945 | 121 (10) | spell 1263002 52, Stormstream 50, Earthliving 10, Riptide 6 |  |  | 4 | 0 | 0 | Feral 69% | 16 | 
++17 | 1390 | 1155 | 475 (16) | Chain Heal 296, Stormstream 60, spell 1263002 52, Totemic Rebound 26 |  |  | 3 | 3 | 0 | Feral 80% | 16 | Brewmaster
++18 | 3812 | 3577 | 106 (19) | Stormstream 42, Healing Rain 22, Earth Shield 19, Earthliving 15 | Chain Heal>Feral@53% | 91 | 3 | 3 | 1 | Brewmaster 65% | 16 | 
++19 | 1138 | 903 | 85 (13) | Chain Heal 63, Earthliving 12, Riptide 8, spell 1287665 2 |  |  | 3 | 0 | 0 | Brewmaster 46% | 16 | Brewmaster
++20 | 2220 | 1984 | 254 (44) | Chain Heal 170, Stormstream 63, Totemic Rebound 18, spell 1287665 2 | Chain Heal>Outlaw@95% | 89 | 3 | 0 | 0 | Feral 64% | 16 | 
++21 | 2037 | 1606 | 382 (32) | Healing Wave 210, spell 462425 89, Stormstream 53, Healing Rain 11 | Chain Heal>Brewmaster@67% | 86 | 3 | 3 | 0 | Feral 73% | 15 | Brewmaster
++22 | 3765 | 3114 | 602 (10) | Riptide 173, Healing Wave 150, Healing Rain 127, Ancestral Awakening 49 | Healing Wave>Feral@68% | 83 | 3 | 6 | 1 | Outlaw 80% | 16 | 
++23 | 1905 | 1253 | 71 (10) | Stormstream 56, Riptide 7, Earthliving 6, spell 1287665 2 |  | 81 | 3 | 0 | 0 | Outlaw 56% | 16 | Brewmaster
++24 | 2544 | 2346 | 412 (20) | Chain Heal 234, Healing Rain 80, Stormstream 54, Totemic Rebound 18 | Healing Wave>Feral@71%; Riptide>Outlaw@78% |  | 4 | 4 | 0 | Outlaw 62% | 16 | Outlaw
++25 | 530 | 331 | 47 (44) | Stormstream 30, Healing Rain 12, Earthliving 6 |  |  | 4 | 2 | 0 | Outlaw 54% | 16 | Brewmaster,Restoration
++26 | 2959 | 1675 | 557 (15) | Chain Heal 295, Unleash Life 144, Totemic Rebound 43, Riptide 30 | Chain Heal>Outlaw@62% | 80 | 4 | 2 | 1 | Brewmaster 96% | 16 | 
++27 | 1120 | 1120 | 6 (68) | Earthliving 6 | Purify Spirit; Chain Heal>Outlaw@68%; Unleash Life>Outlaw@74% | 75 | 4 | 0 | 0 | Brewmaster 82% | 15 | Brewmaster,Feral,Restoration
++28 | 3333 | 2428 | 124 (15) | spell 1263002 57, Riptide 26, Earth Shield 22, Healing Rain 12 |  |  | 4 | 2 | 1 | Brewmaster 32% | 16 | 
++29 | 3190 | 1430 | 816 (42) | Nature's Guardian 354, Ancestral Awakening 268, spell 462425 94, Healing Rain 30 |  |  | 3 | 4 | 1 | Feral 3% | 17 | Brewmaster,Feral,Restoration
++30 | 3501 | 2574 | 759 (0) | Healing Wave 694, Riptide 30, Healing Rain 14, Earthliving 12 | Healing Wave>Brewmaster@65% | 75 | 3 | 1 | 0 | Feral 6% | 17 | Feral
+casts: rel | spell | target | hp at cast | target damage next 3 s % | overheal % | s to next spike
+  -21.7 | Riptide | Brewmaster | 107 | 0.0 |  | 7.7
+  -19.2 | Healing Stream Totem | - |  |  |  | 5.2
+  -18.2 | Healing Stream Totem | - |  |  |  | 4.2
+  -6.4 | Nature's Swiftness | Restoration | 118 | 0.0 |  | 2.4
+  -3.3 | Riptide | Feral | 81 | 0.0 |  | -0.7
+  -2.1 | Healing Stream Totem | - |  |  |  | 3.1
+  -0.6 | Riptide | Brewmaster | 102 | 37.3 |  | 1.6
+  +0.5 | Spirit Link Totem | - |  |  |  | 0.5
+  +0.5 | Astral Shift | Restoration | 129 | 0.0 |  | 0.5
+  +1.5 | Stormstream Totem | - |  |  |  | -0.5
+  +1.9 | Wind Shear | - |  |  |  | -0.9
+  +2.5 | Purify Spirit | - |  |  |  | -0.5
+  +3.8 | Surging Totem | - |  |  |  | -0.8
+  +4.8 | Riptide | Outlaw | 56 | 29.2 |  | -0.8
+  +5.8 | Unleash Life | Outlaw | 63 | 50.2 |  | -0.8
+  +6.8 | Healing Tide Totem | Restoration | 129 | 0.0 |  | 1.2
+  +8.6 | Stormstream Totem | - |  |  |  | -0.6
+  +9.8 | Chain Lightning | Curious Yearling |  |  |  | 0.2
+  +12.8 | Totemic Projection | - |  |  |  | -0.8
+  +13.4 | Purify Spirit | - |  |  |  | 0.6
+  +13.5 | Chain Heal | Brewmaster | 84 | 389.4 |  | 0.5
+  +14.7 | Riptide | Restoration | 101 | 0.0 | 0 | -0.7
+  +15.7 | Riptide | Feral | 61 | 55.5 |  | -0.7
+  +18.7 | Chain Heal | Feral | 53 | 54.2 | 11 | -0.7
+  +20.1 | Chain Heal | Outlaw | 95 | 64.4 | 45 | -0.1
+  +21.4 | Chain Heal | Brewmaster | 67 | 427.4 |  | -0.4
+  +22.7 | Healing Wave | Feral | 68 | 17.9 | 0 | -0.7
+  +24.0 | Healing Wave | Feral | 71 | 0.0 |  | 0.0
+  +24.0 | Riptide | Outlaw | 78 | 176.2 |  | 0.0
+  +26.2 | Chain Heal | Outlaw | 62 | 114.0 | 15 | -0.2
+  +27.2 | Purify Spirit | - |  |  |  | -0.2
+  +27.5 | Chain Heal | Outlaw | 68 | 0.0 |  | -0.5
+  +27.5 | Unleash Life | Outlaw | 74 | 0.0 |  | -0.5
+  +30.5 | Healing Wave | Brewmaster | 65 | 156.3 |  | -0.5
+projection at heal pick: rel | heal | target | now % | projected % | loss % (rate loss) | incoming | actual next 2.5 s: original % / health removed % | hp 2.5 s later
+
+## party pe run 7: chain begin -21.9 s, deaths at +7.6, +9.9, +11.7, +13.3, +15.8, +16.8
+rel | party taken k | tank taken k | heal k (overheal %) | top spells k | casts (target@hp) | mana % | Riptides | HR pulses | ES heals | lowest | enemies (3 s) | deadly
+-22 | 0 | 0 | 2 (99) | Riptide 2, Ancestral Awakening 0 | Riptide>Brewmaster@107% | 100 | 0 | 0 | 0 | Brewmaster 100% | 0 | 
+-21 | 0 | 0 | 0 (-) |  |  |  | 0 | 0 | 0 | Brewmaster 100% | 0 | 
+-20 | 0 | 0 | 0 (100) |  | Healing Stream Totem | 100 | 1 | 1 | 0 | Brewmaster 100% | 0 | 
+-19 | 0 | 0 | 0 (100) |  |  | 99 | 1 | 0 | 0 | Brewmaster 100% | 0 | 
+-18 | 0 | 0 | 0 (100) |  | Healing Stream Totem |  | 1 | 0 | 0 | Arms 100% | 0 | 
+-17 | 0 | 0 | 0 (100) |  |  |  | 1 | 0 | 0 | Arms 100% | 0 | 
+-16 | 0 | 0 | 0 (100) |  |  |  | 1 | 0 | 0 | Arms 100% | 0 | 
+-15 | 658 | 658 | 13 (84) | Earth Shield 11, Riptide 3 |  |  | 1 | 0 | 1 | Arms 100% | 2 | Brewmaster
+-14 | 0 | 0 | 0 (100) |  |  |  | 1 | 0 | 0 | Brewmaster 99% | 2 | 
+-13 | 839 | 839 | 0 (100) |  |  |  | 1 | 0 | 0 | Brewmaster 73% | 3 | 
+-12 | 0 | 0 | 17 (83) | Riptide 17 |  |  | 1 | 0 | 0 | Brewmaster 72% | 1 | 
+-11 | 0 | 0 | 0 (100) |  |  |  | 1 | 0 | 0 | Brewmaster 68% | 1 | Brewmaster
+-10 | 0 | 0 | 0 (100) |  |  |  | 1 | 0 | 0 | Brewmaster 64% | 0 | 
+-9 | 0 | 0 | 7 (90) | Riptide 7 |  |  | 1 | 0 | 0 | Brewmaster 60% | 0 | Brewmaster
+-8 | 257 | 257 | 30 (85) | Earth Shield 30 |  |  | 1 | 3 | 1 | Brewmaster 55% | 1 | 
+-7 | 751 | 751 | 8 (88) | Riptide 8 | Healing Wave>Arms@100%; Nature's Swiftness>Restoration@91% | 98 | 1 | 0 | 0 | Brewmaster 35% | 2 | Brewmaster
+-6 | 1356 | 513 | 2 (97) | Healing Rain 2, spell 143924 0 |  |  | 1 | 3 | 0 | Outlaw 23% | 5 | Outlaw
+-5 | 0 | 0 | 21 (20) | Healing Stream Totem 21 |  |  | 1 | 0 | 0 | Outlaw 23% | 5 | Brewmaster
+-4 | 1048 | 1048 | 47 (39) | Earth Shield 28, Riptide 18, Healing Stream Totem 1 |  |  | 1 | 0 | 1 | Outlaw 23% | 5 | Outlaw
+-3 | 1513 | 1513 | 90 (44) | Riptide 73, Healing Stream Totem 17 | Riptide>Feral@87% | 100 | 1 | 0 | 0 | Outlaw 23% | 5 | Brewmaster,Outlaw
+-2 | 277 | 0 | 113 (5) | Unleash Life 94, Healing Stream Totem 19 | Unleash Life>Feral@104% | 100 | 1 | 0 | 0 | Outlaw 23% | 6 | Brewmaster,Outlaw
+-1 | 1277 | 1000 | 74 (16) | Riptide 57, Earth Shield 17 | Riptide>Brewmaster@76% | 100 | 2 | 0 | 1 | Outlaw 24% | 5 | Brewmaster
++0 | 1039 | 234 | 58 (54) | spell 462425 50, Healing Rain 8 | Astral Shift>Restoration@100%; Surging Totem | 99 | 2 | 1 | 0 | Outlaw 27% | 5 | Arms
++1 | 1480 | 916 | 450 (18) | Chain Heal 380, Totemic Rebound 58, Riptide 7, Earthliving 5 | Healing Tide Totem>Restoration@100% | 94 | 3 | 0 | 0 | Outlaw 43% | 7 | Brewmaster
++2 | 791 | 246 | 495 (9) | Chain Heal 388, Totemic Rebound 56, Healing Rain 35, Earth Shield 13 |  |  | 3 | 4 | 1 | Arms 40% | 8 | 
++3 | 1713 | 1194 | 1161 (25) | spell 1268684 527, Chain Heal 478, Stormstream 59, spell 1263002 45 | Stormstream Totem | 95 | 3 | 8 | 0 | Arms 78% | 8 | Brewmaster
++4 | 1141 | 622 | 189 (33) | Riptide 109, Stormstream 46, Healing Rain 26, Earthliving 5 | Chain Heal>Outlaw@49% | 94 | 3 | 4 | 0 | Arms 55% | 8 | 
++5 | 2646 | 1985 | 438 (37) | Chain Heal 247, Stormstream 57, Totemic Rebound 38, Healing Rain 33 | Riptide>Arms@44%; Wind Shear; Healing Stream Totem | 94 | 3 | 5 | 1 | Arms 49% | 12 | Brewmaster
++6 | 1172 | 667 | 269 (27) | Stormstream 79, Healing Rain 67, spell 1263002 50, Healing Stream Totem 38 |  |  | 4 | 10 | 0 | Arms 27% | 11 | 
++7 | 2759 | 2269 | 52 (64) | Healing Rain 39, Earthliving 11, spell 1287665 2 | Purify Spirit; Chain Heal | 94 | 4 | 11 | 0 | Brewmaster 86% | 12 | Brewmaster
++8 | 379 | 379 | 129 (43) | Stormstream 43, Healing Rain 36, Healing Stream Totem 27, Riptide 18 |  |  | 4 | 10 | 0 | Brewmaster 85% | 12 | 
++9 | 3845 | 3845 | 87 (33) | Healing Stream Totem 43, Stormstream 23, Earth Shield 21 |  |  | 3 | 0 | 1 | Feral 100% | 13 | Brewmaster
++10 | 200 | 0 | 0 (100) |  | Chain Lightning; Flame Shock | 95 | 3 | 5 | 0 | Feral 100% | 14 | Restoration
++11 | 4665 | 0 | 971 (20) | Nature's Guardian 781, spell 1263002 54, Stormstream 47, Healing Stream Totem 39 | Totemic Projection | 94 | 2 | 4 | 1 | Brewmaster 34% | 14 | Brewmaster
++12 | 1032 | 0 | 860 (0) | Chain Heal 458, Healing Rain 111, Stormstream 73, spell 462425 62 | Spirit Link Totem | 95 | 2 | 5 | 0 | Restoration 17% | 13 | Restoration
++13 | 4286 | 3747 | 152 (0) | spell 462384 108, Earth Shield 26, Earthliving 14, spell 1287665 5 | Healing Wave; Earth Shield>Brewmaster@26% | 96 | 2 | 0 | 1 | Brewmaster 58% | 16 | Brewmaster
++14 | 1724 | 1289 | 5 (0) | spell 1287665 5 |  |  | 0 | 0 | 0 | Outlaw 49% | 16 | 
++15 | 3868 | 3006 | 10 (0) | spell 1287665 5, Earthliving 5 |  |  | 0 | 0 | 0 | Brewmaster 28% | 16 | Brewmaster,Outlaw
++16 | 753 | 753 | 9 (0) | Earthliving 7, spell 1287665 3 |  |  | 0 | 0 | 0 | Feral 96% | 15 | 
++17 | 0 | 0 | 0 (-) |  |  |  | 0 | 0 | 0 | Feral 96% | 14 | 
++18 | 0 | 0 | 0 (-) |  |  |  | 0 | 0 | 0 | Feral 96% | 2 | 
++19 | 0 | 0 | 0 (-) |  |  |  | 0 | 0 | 0 | Feral 96% | 0 | 
++20 | 0 | 0 | 0 (-) |  | Water Shield>Restoration@91% | 96 | 0 | 0 | 0 | Feral 96% | 0 | 
++21 | 0 | 0 | 0 (-) |  |  |  | 0 | 0 | 0 | Feral 97% | 0 | 
++22 | 0 | 0 | 0 (-) |  | Skyfury>Restoration@91% | 96 | 0 | 0 | 0 | Feral 97% | 0 | 
++23 | 0 | 0 | 0 (-) |  |  |  | 0 | 0 | 0 | Feral 97% | 0 | 
++24 | 0 | 0 | 0 (-) |  | Earth Shield>Brewmaster@107% | 96 | 0 | 0 | 0 | Feral 97% | 0 | 
++25 | 0 | 0 | 0 (-) |  |  |  | 0 | 0 | 0 | Feral 97% | 0 | 
++26 | 0 | 0 | 0 (-) |  |  |  | 0 | 0 | 0 | Feral 97% | 0 | 
++27 | 0 | 0 | 0 (-) |  |  |  | 0 | 0 | 0 | Feral 97% | 0 | 
++28 | 0 | 0 | 0 (-) |  |  |  | 0 | 0 | 0 | Feral 97% | 0 | 
++29 | 0 | 0 | 0 (-) |  |  |  | 0 | 0 | 0 | Feral 97% | 0 | 
++30 | 0 | 0 | 0 (-) |  |  |  | 0 | 0 | 0 | Feral 97% | 0 | 
+casts: rel | spell | target | hp at cast | target damage next 3 s % | overheal % | s to next spike
+  -21.4 | Riptide | Brewmaster | 107 | 0.0 |  | 15.4
+  -19.0 | Healing Stream Totem | - |  |  |  | 13.0
+  -18.0 | Healing Stream Totem | - |  |  |  | 12.0
+  -6.4 | Healing Wave | Arms | 100 | 0.0 |  | 0.4
+  -6.4 | Nature's Swiftness | Restoration | 91 | 0.0 |  | 0.4
+  -2.4 | Riptide | Feral | 87 | 0.0 |  | -0.6
+  -1.3 | Unleash Life | Feral | 104 | 0.0 |  | 0.3
+  -0.1 | Riptide | Brewmaster | 76 | 112.1 |  | -0.9
+  +0.5 | Astral Shift | Restoration | 100 | 0.0 |  | 0.5
+  +0.8 | Surging Totem | - |  |  |  | 0.2
+  +1.9 | Healing Tide Totem | Restoration | 100 | 0.0 |  | -0.9
+  +3.8 | Stormstream Totem | - |  |  |  | -0.8
+  +4.9 | Chain Heal | Outlaw | 49 | 0.0 | 45 | 0.1
+  +5.1 | Riptide | Arms | 44 | 151.5 |  | -0.1
+  +5.2 | Wind Shear | - |  |  |  | -0.2
+  +5.9 | Healing Stream Totem | - |  |  |  | -0.9
+  +7.5 | Purify Spirit | - |  |  |  | -0.5
+  +8.0 | Chain Heal | - |  |  |  | -1.0
+  +10.8 | Chain Lightning | Thornclaw Gatherer |  |  |  | 0.2
+  +10.8 | Flame Shock | Thornclaw Gatherer |  |  |  | 0.2
+  +11.9 | Totemic Projection | - |  |  |  | -0.9
+  +12.5 | Spirit Link Totem | - |  |  |  | 0.5
+  +13.2 | Healing Wave | - |  |  |  | -0.2
+  +13.2 | Earth Shield | Brewmaster | 26 | 645.5 |  | -0.2
+  +20.8 | Water Shield | Restoration | 91 | 0.0 |  | 
+  +22.1 | Skyfury | Restoration | 91 | 0.0 |  | 
+  +24.2 | Earth Shield | Brewmaster | 107 | 0.0 |  | 
+projection at heal pick: rel | heal | target | now % | projected % | loss % (rate loss) | incoming | actual next 2.5 s: original % / health removed % | hp 2.5 s later
+  -8.7 | Healing Wave | Arms | 100 | 90 | 10 (0) |  | 0.0 / 0.0 | 100
+  +10.9 | Healing Wave | Feral | 100 | 0 | 244 (0) |  | 199.7 / 110.5 | 0
+
+## party pf run 7: chain begin -19.3 s, deaths at +4.0
+rel | party taken k | tank taken k | heal k (overheal %) | top spells k | casts (target@hp) | mana % | Riptides | HR pulses | ES heals | lowest | enemies (3 s) | deadly
+-20 | 0 | 0 | 2 (95) | Riptide 2 |  |  | 0 | 0 | 0 | Brewmaster 100% | 0 | 
+-19 | 0 | 0 | 0 (-) |  | Riptide>Brewmaster@91% | 100 | 0 | 0 | 0 | Brewmaster 100% | 0 | 
+-18 | 0 | 0 | 0 (-) |  |  |  | 0 | 0 | 0 | Brewmaster 100% | 0 | 
+-17 | 0 | 0 | 2 (99) | spell 1263002 2 | Healing Stream Totem | 100 | 1 | 1 | 0 | Arms 100% | 0 | 
+-16 | 0 | 0 | 0 (100) |  | Healing Stream Totem | 99 | 1 | 0 | 0 | Arms 100% | 0 | 
+-15 | 0 | 0 | 0 (100) |  |  |  | 1 | 0 | 0 | Arms 100% | 0 | 
+-14 | 0 | 0 | 0 (100) |  |  |  | 1 | 0 | 0 | Arms 100% | 0 | 
+-13 | 0 | 0 | 0 (100) |  |  |  | 1 | 0 | 0 | Arms 100% | 0 | 
+-12 | 0 | 0 | 0 (100) |  |  |  | 1 | 0 | 0 | Arms 100% | 0 | 
+-11 | 702 | 702 | 11 (67) | Earth Shield 11 |  |  | 1 | 0 | 1 | Brewmaster 98% | 2 | Brewmaster
+-10 | 0 | 0 | 0 (100) |  |  |  | 1 | 0 | 0 | Brewmaster 97% | 2 | 
+-9 | 846 | 846 | 6 (88) | Riptide 6 |  |  | 1 | 0 | 0 | Brewmaster 73% | 3 | Brewmaster
+-8 | 0 | 0 | 0 (100) |  |  |  | 1 | 0 | 0 | Brewmaster 69% | 1 | 
+-7 | 793 | 793 | 38 (72) | Earth Shield 31, Riptide 7 |  |  | 1 | 0 | 1 | Brewmaster 38% | 2 | Brewmaster
+-6 | 599 | 599 | 0 (100) |  | Nature's Swiftness>Restoration@91% | 100 | 1 | 0 | 0 | Brewmaster 42% | 3 | Brewmaster
+-5 | 1119 | 1119 | 0 (100) |  |  |  | 1 | 0 | 0 | Brewmaster 93% | 5 | Brewmaster
+-4 | 260 | 260 | 15 (71) | Healing Stream Totem 9, Riptide 6 |  |  | 1 | 0 | 0 | Brewmaster 87% | 5 | 
+-3 | 1598 | 800 | 30 (36) | Earth Shield 25, Earthliving 5 |  |  | 1 | 0 | 1 | Outlaw 42% | 5 | Brewmaster,Outlaw
+-2 | 297 | 0 | 173 (9) | Riptide 85, spell 1263002 49, Ancestral Awakening 39 | Riptide>Arms@67% | 100 | 1 | 0 | 0 | Outlaw 42% | 6 | 
+-1 | 0 | 0 | 140 (19) | Riptide 120, Healing Stream Totem 13, Earthliving 5, spell 1287665 2 |  |  | 1 | 0 | 0 | Outlaw 47% | 6 | 
++0 | 1070 | 794 | 7 (25) | Earthliving 5, spell 1287665 2 | Riptide>Brewmaster@83%; Astral Shift>Restoration@91% | 99 | 1 | 0 | 0 | Outlaw 47% | 4 | 
++1 | 537 | 0 | 256 (2) | spell 462425 104, Chain Heal 103, Healing Rain 28, Earthliving 9 | Healing Tide Totem>Restoration@91%; Wind Shear | 99 | 1 | 1 | 0 | Outlaw 47% | 2 | Arms
++2 | 537 | 0 | 204 (5) | spell 462425 106, spell 1263002 46, Healing Rain 37, Riptide 7 | Surging Totem | 100 | 2 | 3 | 0 | Arms 35% | 3 | Arms
++3 | 1870 | 0 | 467 (6) | Unleash Life 390, spell 1263002 46, Riptide 19, Earthliving 10 | Unleash Life>Arms@35% | 95 | 2 | 3 | 0 | Outlaw 53% | 3 | 
++4 | 1133 | 1133 | 465 (50) | Ancestral Awakening 230, Healing Wave 174, spell 1263002 45, Earth Shield 12 | Totemic Projection | 96 | 2 | 0 | 1 | Brewmaster 94% | 5 | 
++5 | 1427 | 813 | 97 (85) | Chain Heal 51, spell 1268684 30, Riptide 15 | Stormstream Totem | 96 | 2 | 1 | 0 | Outlaw 86% | 7 | Brewmaster
++6 | 1408 | 1408 | 226 (18) | Riptide 150, Stormstream 67, Earthliving 9 | Healing Wave>Outlaw@49%; Riptide>Outlaw@86% | 96 | 1 | 1 | 0 | Feral 90% | 7 | 
++7 | 564 | 564 | 188 (65) | Chain Heal 169, Earth Shield 12, Riptide 7 | Healing Stream Totem | 96 | 1 | 2 | 1 | Brewmaster 96% | 7 | Brewmaster
++8 | 1237 | 1237 | 41 (64) | Stormstream 21, Healing Stream Totem 20 | Flame Shock | 96 | 2 | 1 | 0 | Brewmaster 89% | 6 | 
++9 | 2864 | 2864 | 57 (52) | Stormstream 26, Healing Stream Totem 25, Earthliving 5 |  |  | 2 | 1 | 0 | Brewmaster 42% | 10 | Brewmaster
++10 | 1472 | 1197 | 542 (46) | Chain Heal 399, spell 1263002 51, Totemic Rebound 28, Stormstream 23 |  |  | 2 | 0 | 0 | Brewmaster 75% | 11 | 
++11 | 1829 | 1647 | 538 (38) | Chain Heal 401, spell 1263002 53, Totemic Rebound 30, Earth Shield 26 | Spirit Link Totem; Chain Heal>Brewmaster@75% | 96 | 2 | 0 | 1 | Brewmaster 100% | 12 | Brewmaster
++12 | 489 | 489 | 83 (85) | spell 462384 44, Healing Stream Totem 39, spell 143924 0 | Chain Lightning |  | 2 | 1 | 0 | Brewmaster 100% | 11 | 
++13 | 1805 | 1588 | 70 (42) | Stormstream 39, Riptide 19, Earthliving 9, spell 1287665 2 |  |  | 2 | 0 | 0 | Brewmaster 90% | 11 | Brewmaster
++14 | 1553 | 1340 | 126 (29) | Stormstream 53, Healing Stream Totem 40, Earth Shield 16, Healing Rain 7 |  |  | 2 | 1 | 1 | Feral 85% | 13 | Brewmaster
++15 | 1076 | 1076 | 145 (0) | Stormstream 73, Healing Stream Totem 24, Riptide 18, Healing Rain 15 | Chain Lightning; Totemic Projection | 97 | 2 | 2 | 0 | Brewmaster 86% | 13 | 
++16 | 1946 | 1768 | 188 (0) | Stormstream 77, Healing Rain 63, Healing Stream Totem 24, Earthliving 14 | Chain Lightning | 96 | 2 | 4 | 0 | Outlaw 77% | 13 | Brewmaster
++17 | 1124 | 1124 | 119 (0) | Stormstream 59, Healing Stream Totem 28, Earth Shield 16, Riptide 7 |  |  | 2 | 0 | 1 | Outlaw 83% | 15 | 
++18 | 2629 | 2629 | 431 (9) | Chain Heal 195, Healing Rain 102, spell 462425 41, Totemic Rebound 36 | Chain Lightning | 97 | 1 | 5 | 0 | Brewmaster 72% | 15 | Brewmaster
++19 | 1842 | 870 | 58 (40) | Healing Rain 26, Healing Stream Totem 20, Riptide 6, Earthliving 5 | Chain Heal>Outlaw@79% | 98 | 1 | 4 | 0 | Feral 43% | 16 | 
++20 | 2402 | 1963 | 815 (3) | Healing Wave 361, Riptide 261, Healing Rain 80, Stormstream 47 |  |  | 1 | 6 | 1 | Outlaw 83% | 16 | Brewmaster
++21 | 672 | 235 | 831 (26) | Chain Heal 400, spell 1268684 357, Totemic Rebound 39, Stormstream 26 | Healing Wave>Feral@100%; Riptide>Feral@73%; Stormstream Totem | 95 | 1 | 2 | 0 | Outlaw 86% | 16 | 
++22 | 2202 | 1766 | 243 (12) | Stormstream 146, Healing Rain 59, Healing Stream Totem 22, Earthliving 10 |  |  | 2 | 6 | 0 | Outlaw 80% | 15 | Brewmaster
++23 | 1013 | 353 | 472 (29) | Unleash Life 145, Chain Heal 141, Stormstream 59, spell 1263002 56 |  |  | 2 | 5 | 0 | Feral 79% | 15 | 
++24 | 1568 | 1139 | 243 (20) | Riptide 105, Stormstream 55, Healing Rain 29, Healing Stream Totem 20 | Chain Heal>Outlaw@86%; Unleash Life>Outlaw@82%; Riptide>Outlaw@88% | 93 | 2 | 7 | 1 | Feral 71% | 15 | Brewmaster
++25 | 2271 | 1419 | 126 (1) | Stormstream 103, Healing Rain 10, Earthliving 10, spell 1287665 2 |  |  | 2 | 1 | 0 | Outlaw 55% | 15 | 
++26 | 4051 | 3629 | 546 (28) | Chain Heal 349, Stormstream 92, Healing Rain 42, Totemic Rebound 27 |  |  | 2 | 4 | 0 | Feral 68% | 16 | Brewmaster
++27 | 422 | 0 | 512 (23) | Chain Heal 453, Totemic Rebound 53, Earthliving 6 | Chain Heal>Feral@76% | 92 | 2 | 0 | 0 | Feral 65% | 16 | 
++28 | 1834 | 1200 | 489 (41) | Healing Wave 316, Stormstream 56, spell 462425 43, Healing Rain 25 | Surging Totem; Chain Heal>Outlaw@72% | 89 | 2 | 3 | 1 | Feral 87% | 16 | Brewmaster
++29 | 3518 | 3104 | 304 (31) | Chain Heal 183, Stormstream 69, Healing Rain 50, spell 143924 1 | Healing Stream Totem; Healing Wave>Feral@80% | 87 | 2 | 3 | 0 | Brewmaster 78% | 14 | Brewmaster
++30 | 1036 | 613 | 611 (42) | Chain Heal 367, Healing Stream Totem 62, Stormstream 56, spell 462425 53 |  |  | 2 | 2 | 1 | Restoration 94% | 15 | 
+casts: rel | spell | target | hp at cast | target damage next 3 s % | overheal % | s to next spike
+  -18.9 | Riptide | Brewmaster | 91 | 0.0 |  | 13.9
+  -16.5 | Healing Stream Totem | - |  |  |  | 11.5
+  -15.5 | Healing Stream Totem | - |  |  |  | 10.5
+  -5.8 | Nature's Swiftness | Restoration | 91 | 0.0 |  | 0.8
+  -1.1 | Riptide | Arms | 67 | 73.9 | 20 | 1.1
+  +0.2 | Riptide | Brewmaster | 83 | 54.1 |  | -0.2
+  +0.4 | Astral Shift | Restoration | 91 | 0.0 |  | -0.4
+  +1.5 | Healing Tide Totem | Restoration | 91 | 0.0 |  | 1.5
+  +1.6 | Wind Shear | - |  |  |  | 1.4
+  +2.2 | Surging Totem | - |  |  |  | 0.8
+  +3.4 | Unleash Life | Arms | 35 | 122.8 |  | -0.4
+  +4.8 | Totemic Projection | - |  |  |  | -0.8
+  +5.3 | Stormstream Totem | - |  |  |  | -0.3
+  +6.7 | Healing Wave | Outlaw | 49 | 0.0 |  | -0.7
+  +6.7 | Riptide | Outlaw | 86 | 0.0 |  | -0.7
+  +7.3 | Healing Stream Totem | - |  |  |  | 0.7
+  +8.6 | Flame Shock | Thornclaw Gatherer |  |  |  | -0.6
+  +11.4 | Spirit Link Totem | - |  |  |  | -0.4
+  +11.6 | Chain Heal | Brewmaster | 75 | 203.9 |  | -0.6
+  +12.6 | Chain Lightning | - |  |  |  | 0.4
+  +15.3 | Chain Lightning | Thornclaw Gatherer |  |  |  | -0.3
+  +15.7 | Totemic Projection | - |  |  |  | -0.7
+  +16.6 | Chain Lightning | Thornclaw Gatherer |  |  |  | -0.6
+  +18.4 | Chain Lightning | Thornclaw Gatherer |  |  |  | -0.4
+  +19.7 | Chain Heal | Outlaw | 79 | 55.1 | 0 | -0.7
+  +21.0 | Healing Wave | Feral | 100 | 60.9 |  | 1.0
+  +21.0 | Riptide | Feral | 73 | 60.9 |  | 1.0
+  +21.0 | Stormstream Totem | - |  |  |  | 1.0
+  +24.4 | Chain Heal | Outlaw | 86 | 93.2 |  | -0.4
+  +24.4 | Unleash Life | Outlaw | 82 | 93.2 |  | -0.4
+  +24.7 | Riptide | Outlaw | 88 | 92.9 |  | -0.7
+  +27.7 | Chain Heal | Feral | 76 | 59.8 | 30 | 0.3
+  +28.4 | Surging Totem | - |  |  |  | -0.4
+  +28.7 | Chain Heal | Outlaw | 72 | 16.6 | 30 | -0.7
+  +29.2 | Healing Stream Totem | - |  |  |  | -0.2
+  +29.7 | Healing Wave | Feral | 80 | 19.8 |  | -0.7
+projection at heal pick: rel | heal | target | now % | projected % | loss % (rate loss) | incoming | actual next 2.5 s: original % / health removed % | hp 2.5 s later
+  +18.7 | Healing Wave | Feral | 100 | 53 | 54 (8) | 54% spell 1241214 from 'Earthwhisper Tender' in 0.8 s, hit in 1.1 s learned | 85.7 / 74.5 | 100
+
+## party pg run 7: chain begin -18.7 s, deaths at +18.4, +21.8
+rel | party taken k | tank taken k | heal k (overheal %) | top spells k | casts (target@hp) | mana % | Riptides | HR pulses | ES heals | lowest | enemies (3 s) | deadly
+-19 | 0 | 0 | 2 (96) | Riptide 2 | Riptide>Brewmaster@91% | 100 | 0 | 0 | 0 | Arms 100% | 0 | 
+-18 | 0 | 0 | 0 (-) |  |  |  | 0 | 0 | 0 | Arms 100% | 0 | 
+-17 | 0 | 0 | 0 (100) |  |  |  | 1 | 0 | 0 | Arms 100% | 0 | 
+-16 | 0 | 0 | 0 (-) |  |  |  | 1 | 0 | 0 | Arms 100% | 0 | 
+-15 | 0 | 0 | 0 (-) |  |  |  | 1 | 0 | 0 | Arms 100% | 0 | 
+-14 | 0 | 0 | 0 (100) |  | Healing Stream Totem | 100 | 1 | 0 | 0 | Arms 100% | 0 | 
+-13 | 0 | 0 | 0 (100) |  | Healing Stream Totem | 99 | 1 | 0 | 0 | Arms 100% | 0 | 
+-12 | 611 | 611 | 13 (77) | Earth Shield 13 |  |  | 1 | 0 | 1 | Arms 100% | 2 | Brewmaster
+-11 | 0 | 0 | 4 (90) | Earthliving 4 |  |  | 1 | 0 | 0 | Brewmaster 99% | 2 | 
+-10 | 0 | 0 | 0 (100) |  |  |  | 1 | 0 | 0 | Brewmaster 98% | 2 | 
+-9 | 0 | 0 | 11 (69) | Riptide 6, Earthliving 4 |  |  | 1 | 0 | 0 | Brewmaster 98% | 0 | 
+-8 | 828 | 828 | 27 (61) | Earth Shield 27 |  |  | 1 | 0 | 1 | Brewmaster 69% | 1 | Brewmaster
+-7 | 821 | 821 | 6 (95) | Earthliving 6 |  |  | 1 | 0 | 0 | Brewmaster 33% | 2 | 
+-6 | 0 | 0 | 28 (42) | Riptide 21, Earthliving 7 | Nature's Swiftness>Restoration@100% | 100 | 1 | 0 | 0 | Brewmaster 36% | 3 | Brewmaster
+-5 | 272 | 272 | 0 (100) |  |  |  | 1 | 0 | 0 | Brewmaster 40% | 4 | 
+-4 | 0 | 0 | 32 (50) | Riptide 17, Healing Stream Totem 15 |  |  | 1 | 0 | 0 | Brewmaster 45% | 3 | 
+-3 | 1844 | 1844 | 30 (38) | Earth Shield 30 |  |  | 1 | 0 | 1 | Brewmaster 27% | 6 | Brewmaster
+-2 | 684 | 0 | 303 (21) | Riptide 202, Ancestral Awakening 101 |  |  | 1 | 0 | 0 | Brewmaster 36% | 6 | Outlaw
+-1 | 1014 | 767 | 41 (14) | Riptide 18, Earth Shield 12, Healing Stream Totem 11, spell 143924 0 | Riptide>Feral@87% | 100 | 1 | 0 | 1 | Brewmaster 16% | 7 | Brewmaster
++0 | 0 | 0 | 140 (36) | Chain Heal 89, spell 462425 36, Healing Rain 12, spell 1287665 2 | Astral Shift>Restoration@88%; Healing Tide Totem>Restoration@88% | 100 | 1 | 2 | 0 | Outlaw 38% | 6 | 
++1 | 0 | 0 | 193 (25) | Riptide 85, Ancestral Awakening 36, Healing Rain 36, spell 462425 35 | Surging Totem | 100 | 3 | 4 | 0 | Outlaw 51% | 4 | 
++2 | 0 | 0 | 33 (37) | Healing Rain 17, Healing Stream Totem 16, spell 143924 0 | Riptide>Outlaw@40%; Totemic Projection | 94 | 2 | 4 | 0 | Outlaw 54% | 3 | 
++3 | 0 | 0 | 146 (10) | Unleash Life 113, Healing Stream Totem 13, Healing Rain 8, Riptide 6 | Unleash Life>Outlaw@60% | 94 | 2 | 2 | 0 | Outlaw 66% | 2 | 
++4 | 0 | 0 | 388 (57) | Healing Wave 334, Ancestral Awakening 24, Healing Stream Totem 14, Riptide 13 |  |  | 3 | 7 | 0 | Arms 100% | 1 | 
++5 | 593 | 593 | 69 (87) | Chain Heal 59, Earth Shield 9 | Wind Shear; Stormstream Totem | 96 | 3 | 3 | 1 | Arms 100% | 2 | Brewmaster
++6 | 732 | 732 | 25 (96) | Stormstream 21, Chain Heal 4 | Healing Stream Totem; Healing Wave>Outlaw@75% | 95 | 3 | 5 | 0 | Brewmaster 93% | 3 | Brewmaster
++7 | 729 | 729 | 19 (84) | Healing Rain 15, Earthliving 4 |  |  | 3 | 3 | 0 | Arms 100% | 6 | 
++8 | 2042 | 1903 | 77 (47) | Healing Stream Totem 32, Healing Rain 17, Earth Shield 13, Earthliving 8 |  |  | 3 | 5 | 1 | Brewmaster 77% | 9 | Brewmaster
++9 | 623 | 623 | 146 (32) | Stormstream 65, Healing Rain 48, Earth Shield 21, Earthliving 10 |  |  | 3 | 8 | 1 | Brewmaster 91% | 9 | 
++10 | 1701 | 1701 | 142 (86) | Chain Heal 71, Healing Rain 28, Stormstream 21, Healing Stream Totem 17 | Chain Lightning; Flame Shock | 96 | 3 | 10 | 0 | Brewmaster 74% | 9 | Brewmaster
++11 | 1288 | 1288 | 336 (57) | Chain Heal 143, spell 1263002 51, Healing Stream Totem 42, Healing Rain 36 | Spirit Link Totem; Chain Heal>Brewmaster@81% | 96 | 3 | 9 | 0 | Feral 81% | 10 | 
++12 | 1296 | 1296 | 289 (53) | spell 462384 163, Stormstream 52, Healing Stream Totem 27, Healing Rain 16 | Chain Lightning | 94 | 3 | 4 | 1 | Feral 94% | 10 | Brewmaster
++13 | 1258 | 1048 | 165 (46) | Healing Rain 70, Stormstream 45, Healing Stream Totem 34, Riptide 16 |  |  | 3 | 10 | 0 | Brewmaster 88% | 10 | 
++14 | 877 | 456 | 140 (34) | Stormstream 65, Healing Rain 35, Healing Stream Totem 26, Earthliving 14 | Chain Lightning | 95 | 3 | 6 | 0 | Restoration 95% | 10 | Brewmaster
++15 | 1585 | 954 | 364 (12) | Riptide 109, Healing Rain 109, Ancestral Awakening 55, Stormstream 39 |  |  | 3 | 11 | 1 | Arms 82% | 10 | 
++16 | 1353 | 747 | 73 (30) | Healing Stream Totem 29, Healing Rain 25, Earthliving 10, Riptide 7 | Chain Lightning | 95 | 3 | 3 | 0 | Arms 66% | 9 | Brewmaster
++17 | 1462 | 517 | 222 (15) | Healing Rain 129, Stormstream 68, Earthliving 18, Riptide 7 | Healing Wave; Riptide>Arms@73% | 97 | 4 | 9 | 0 | Arms 18% | 10 | 
++18 | 2828 | 1050 | 206 (5) | Riptide 78, Stormstream 72, Healing Stream Totem 38, Earthliving 17 | Riptide>Restoration@69% | 97 | 4 | 0 | 0 | Restoration 45% | 10 | Brewmaster
++19 | 2082 | 575 | 129 (17) | Stormstream 70, Healing Stream Totem 25, Earth Shield 15, Riptide 10 |  |  | 2 | 2 | 1 | Outlaw 25% | 10 | Feral
++20 | 1183 | 1183 | 815 (11) | Chain Heal 459, Stormstream 78, Healing Rain 74, spell 462425 68 |  |  | 2 | 5 | 0 | Outlaw 46% | 9 | Brewmaster,Outlaw
++21 | 1366 | 495 | 146 (5) | Stormstream 71, Healing Stream Totem 26, Earthliving 26, Healing Rain 21 | Chain Heal>Outlaw@28% | 97 | 2 | 2 | 0 | Brewmaster 66% | 9 | Outlaw
++22 | 1287 | 761 | 147 (5) | Stormstream 52, Healing Rain 28, Earth Shield 25, Healing Stream Totem 19 |  |  | 1 | 2 | 1 | Feral 72% | 10 | Brewmaster
++23 | 645 | 441 | 500 (17) | Chain Heal 211, Riptide 117, Ancestral Awakening 59, Totemic Rebound 44 | Chain Heal |  | 1 | 4 | 0 | Restoration 83% | 10 | 
++24 | 1320 | 1116 | 206 (57) | Unleash Life 191, Healing Rain 9, Earthliving 5, spell 143924 1 | Chain Heal>Restoration@70%; Riptide>Feral@81%; Unleash Life>Restoration@83% | 93 | 1 | 5 | 0 | Restoration 88% | 10 | Brewmaster
++25 | 1356 | 189 | 532 (3) | Nature's Guardian 458, Healing Rain 36, Earth Shield 28, Earthliving 5 |  |  | 2 | 2 | 1 | Restoration 72% | 10 | 
++26 | 372 | 0 | 846 (56) | Ancestral Awakening 379, Healing Wave 322, Chain Heal 137, Healing Rain 8 | Surging Totem; Healing Stream Totem | 87 | 2 | 5 | 0 | Brewmaster 100% | 10 | 
++27 | 1678 | 1481 | 31 (61) | Healing Rain 17, Earth Shield 13 | Healing Wave>Restoration@88% | 93 | 2 | 3 | 1 | Restoration 89% | 10 | Brewmaster
++28 | 196 | 0 | 38 (48) | Healing Stream Totem 23, Riptide 8, Earthliving 5, spell 143924 2 | Flame Shock | 87 | 2 | 2 | 0 | Restoration 80% | 9 | Brewmaster
++29 | 1501 | 1307 | 92 (24) | spell 1263002 56, Healing Stream Totem 24, Earthliving 11, spell 143924 0 |  |  | 2 | 0 | 0 | Restoration 76% | 9 | 
++30 | 195 | 0 | 53 (9) | Healing Stream Totem 31, Earthliving 12, Riptide 8, spell 1287665 2 |  |  | 2 | 0 | 0 | Restoration 68% | 9 | Brewmaster
+casts: rel | spell | target | hp at cast | target damage next 3 s % | overheal % | s to next spike
+  -18.4 | Riptide | Brewmaster | 91 | 0.0 |  | 10.4
+  -13.5 | Healing Stream Totem | - |  |  |  | 5.5
+  -12.5 | Healing Stream Totem | - |  |  |  | 4.5
+  -5.1 | Nature's Swiftness | Restoration | 100 | 0.0 |  | 2.1
+  -0.8 | Riptide | Feral | 87 | 0.0 |  | -0.2
+  +0.4 | Astral Shift | Restoration | 88 | 0.0 |  | 5.6
+  +0.4 | Healing Tide Totem | Restoration | 88 | 0.0 |  | 5.6
+  +1.1 | Surging Totem | - |  |  |  | 4.8
+  +2.3 | Riptide | Outlaw | 40 | 0.0 |  | 3.7
+  +2.4 | Totemic Projection | - |  |  |  | 3.6
+  +3.5 | Unleash Life | Outlaw | 60 | 0.0 |  | 2.5
+  +5.1 | Wind Shear | - |  |  |  | 0.9
+  +5.8 | Stormstream Totem | - |  |  |  | 0.2
+  +6.8 | Healing Stream Totem | - |  |  |  | -0.8
+  +6.8 | Healing Wave | Outlaw | 75 | 0.0 |  | -0.8
+  +10.1 | Chain Lightning | - |  |  |  | -0.1
+  +10.1 | Flame Shock | Thornclaw Gatherer |  |  |  | -0.1
+  +11.7 | Spirit Link Totem | - |  |  |  | -0.7
+  +11.7 | Chain Heal | Brewmaster | 81 | 190.9 |  | -0.7
+  +12.7 | Chain Lightning | Thornclaw Gatherer |  |  |  | -0.7
+  +15.0 | Chain Lightning | Thornclaw Gatherer |  |  |  | -1.0
+  +16.3 | Chain Lightning | Thornclaw Gatherer |  |  |  | -0.3
+  +17.6 | Healing Wave | - |  |  |  | -0.6
+  +17.6 | Riptide | Arms | 73 | 123.7 | 0 | -0.6
+  +18.8 | Riptide | Restoration | 69 | 0.0 |  | -0.8
+  +21.8 | Chain Heal | Outlaw | 28 | 0.0 | 26 | -0.8
+  +23.1 | Chain Heal | - |  |  |  | 0.9
+  +24.1 | Chain Heal | Restoration | 70 | 106.2 |  | -0.1
+  +24.1 | Riptide | Feral | 81 | 43.9 |  | -0.1
+  +24.4 | Unleash Life | Restoration | 83 | 106.2 |  | -0.4
+  +26.2 | Surging Totem | - |  |  |  | 0.8
+  +26.9 | Healing Stream Totem | - |  |  |  | 0.1
+  +27.5 | Healing Wave | Restoration | 88 | 51.3 |  | -0.5
+  +28.4 | Flame Shock | Thornclaw Gatherer |  |  |  | 0.6
+projection at heal pick: rel | heal | target | now % | projected % | loss % (rate loss) | incoming | actual next 2.5 s: original % / health removed % | hp 2.5 s later
+  +15.3 | Healing Wave | Arms | 97 | 55 | 55 (24) |  | 83.3 / 72.4 | 74
+  +25.1 | Healing Wave | Restoration | 88 | 46 | 75 (14) | 51% spell 1241214 from 'Earthwhisper Tender' in 0.5 s, hit in 0.7 s learned | 88.3 / 76.8 | 100
+
+## party ph run 7: chain begin -20.6 s, deaths at -0.0, +20.5, +20.8, +21.4, +22.3
+rel | party taken k | tank taken k | heal k (overheal %) | top spells k | casts (target@hp) | mana % | Riptides | HR pulses | ES heals | lowest | enemies (3 s) | deadly
+-21 | 0 | 0 | 2 (97) | Riptide 2, Ancestral Awakening 0 | Riptide>Brewmaster@130% | 100 | 0 | 0 | 0 | Arms 100% | 0 | 
+-20 | 0 | 0 | 0 (-) |  |  |  | 0 | 0 | 0 | Arms 100% | 0 | 
+-19 | 0 | 0 | 0 (-) |  |  |  | 0 | 0 | 0 | Arms 100% | 0 | 
+-18 | 0 | 0 | 0 (100) | Chain Heal 0 | Healing Stream Totem | 100 | 1 | 1 | 0 | Arms 100% | 0 | 
+-17 | 0 | 0 | 0 (100) |  | Healing Stream Totem | 99 | 1 | 1 | 0 | Arms 100% | 0 | 
+-16 | 0 | 0 | 0 (100) |  |  |  | 1 | 0 | 0 | Arms 100% | 0 | 
+-15 | 0 | 0 | 0 (100) |  |  |  | 1 | 0 | 0 | Arms 100% | 0 | 
+-14 | 1266 | 1266 | 11 (70) | Earth Shield 11 |  |  | 1 | 0 | 1 | Brewmaster 91% | 2 | Brewmaster
+-13 | 0 | 0 | 6 (92) | Riptide 6 |  |  | 1 | 0 | 0 | Brewmaster 91% | 3 | Brewmaster
+-12 | 0 | 0 | 0 (100) |  |  |  | 1 | 0 | 0 | Brewmaster 87% | 3 | 
+-11 | 0 | 0 | 6 (87) | Riptide 6 |  |  | 1 | 0 | 0 | Brewmaster 82% | 1 | 
+-10 | 0 | 0 | 0 (100) |  |  |  | 1 | 0 | 0 | Brewmaster 79% | 0 | 
+-9 | 0 | 0 | 0 (100) |  |  |  | 1 | 0 | 0 | Brewmaster 76% | 0 | 
+-8 | 0 | 0 | 6 (79) | Riptide 6 |  |  | 1 | 0 | 0 | Brewmaster 72% | 0 | 
+-7 | 253 | 253 | 22 (47) | Earth Shield 22 |  |  | 1 | 0 | 1 | Brewmaster 65% | 1 | 
+-6 | 1016 | 1016 | 7 (87) | Riptide 7 |  |  | 1 | 0 | 0 | Brewmaster 30% | 3 | Brewmaster
+-5 | 1694 | 1694 | 2 (94) | Healing Stream Totem 2 | Nature's Swiftness>Restoration@130% | 100 | 1 | 0 | 0 | Brewmaster 72% | 7 | 
+-4 | 783 | 0 | 0 (100) |  |  |  | 1 | 0 | 0 | Outlaw 43% | 8 | Brewmaster,Outlaw
+-3 | 0 | 0 | 16 (81) | Riptide 14, Healing Stream Totem 2 |  |  | 1 | 0 | 0 | Outlaw 43% | 6 | 
+-2 | 245 | 245 | 30 (32) | Earth Shield 17, Healing Stream Totem 13 |  |  | 1 | 0 | 1 | Outlaw 43% | 5 | Brewmaster
+-1 | 1708 | 718 | 10 (92) | Healing Stream Totem 10 | Healing Stream Totem | 100 | 1 | 1 | 0 | Brewmaster 55% | 7 | Brewmaster,Outlaw
++0 | 504 | 236 | 240 (3) | Riptide 220, Healing Stream Totem 19 | Astral Shift>Restoration@130%; Riptide>Brewmaster@90% | 99 | 0 | 0 | 0 | Feral 80% | 8 | Arms,Brewmaster
++1 | 1284 | 248 | 327 (15) | Chain Heal 282, Healing Stream Totem 28, Earth Shield 13, Earthliving 4 | Spirit Link Totem | 99 | 0 | 0 | 1 | Arms 51% | 6 | Arms
++2 | 1771 | 1589 | 158 (6) | spell 462384 74, spell 462425 37, Healing Rain 30, Riptide 14 | Surging Totem | 99 | 1 | 4 | 0 | Arms 47% | 7 | Brewmaster
++3 | 430 | 248 | 191 (5) | Riptide 176, Healing Stream Totem 15 | Riptide>Arms@41% | 94 | 1 | 0 | 0 | Arms 55% | 9 | Arms
++4 | 1692 | 1511 | 22 (65) | Healing Rain 22 | Purify Spirit | 94 | 1 | 4 | 0 | Arms 48% | 9 | Brewmaster
++5 | 842 | 660 | 356 (14) | Unleash Life 287, Healing Rain 30, Riptide 25, Earth Shield 14 | Unleash Life>Arms@39% | 93 | 2 | 4 | 1 | Arms 76% | 11 | 
++6 | 1542 | 1365 | 373 (34) | Chain Heal 216, spell 462425 82, Healing Rain 62, Totemic Rebound 13 | Wind Shear | 93 | 2 | 10 | 0 | Brewmaster 86% | 11 | Brewmaster
++7 | 1028 | 858 | 326 (72) | Chain Heal 229, spell 462425 47, Riptide 16, Totemic Rebound 13 | Stormstream Totem | 94 | 2 | 6 | 0 | Feral 78% | 10 | 
++8 | 1568 | 1197 | 186 (27) | Riptide 94, Stormstream 67, Earth Shield 16, Earthliving 9 | Chain Heal>Arms@67%; Riptide>Feral@80% | 94 | 2 | 4 | 1 | Arms 79% | 11 | Brewmaster
++9 | 2601 | 2352 | 715 (30) | Chain Heal 449, spell 462425 124, Healing Rain 79, Stormstream 23 | Healing Tide Totem>Restoration@143% | 93 | 2 | 11 | 0 | Brewmaster 83% | 13 | 
++10 | 1461 | 920 | 70 (66) | Healing Rain 41, Stormstream 24, Earthliving 5 |  |  | 3 | 9 | 0 | Brewmaster 63% | 13 | Brewmaster
++11 | 1846 | 1577 | 121 (36) | Stormstream 45, Earth Shield 39, Healing Rain 26, Earthliving 12 |  |  | 3 | 8 | 1 | Arms 77% | 13 | 
++12 | 2954 | 2688 | 335 (38) | Chain Heal 211, Stormstream 42, Totemic Rebound 37, Healing Rain 22 | Purify Spirit; Chain Lightning | 94 | 3 | 3 | 0 | Brewmaster 76% | 13 | Brewmaster
++13 | 554 | 554 | 23 (71) | Healing Rain 16, Earthliving 6 |  |  | 3 | 5 | 0 | Brewmaster 82% | 12 | 
++14 | 2666 | 2666 | 420 (37) | Chain Heal 280, Stormstream 43, Earth Shield 30, Healing Rain 25 | Chain Heal>Arms@59% | 95 | 3 | 5 | 1 | Brewmaster 65% | 13 | Brewmaster
++15 | 1804 | 1587 | 950 (23) | Healing Wave 630, Ancestral Awakening 177, spell 1263002 54, Stormstream 45 | Chain Heal>Brewmaster@80% | 92 | 3 | 7 | 1 | Brewmaster 96% | 13 | 
++16 | 2311 | 1306 | 332 (20) | Riptide 302, Stormstream 19, Earthliving 5, spell 143924 4 | Healing Wave>Brewmaster@84%; Flame Shock; Riptide>Restoration@71% | 89 | 3 | 1 | 0 | Feral 78% | 13 | Brewmaster
++17 | 1435 | 1435 | 139 (21) | Stormstream 61, Healing Rain 42, Riptide 18, Earthliving 15 |  |  | 3 | 5 | 0 | Brewmaster 75% | 11 | 
++18 | 3718 | 3718 | 700 (22) | Riptide 309, Chain Heal 228, Healing Rain 54, Stormstream 39 |  |  | 4 | 5 | 1 | Brewmaster 83% | 11 | Brewmaster
++19 | 1194 | 939 | 147 (22) | Stormstream 65, Healing Rain 59, Riptide 16, Earthliving 5 | Chain Heal>Feral@67%; Riptide>Brewmaster@26% | 87 | 4 | 5 | 0 | Brewmaster 51% | 11 | 
++20 | 4616 | 3128 | 59 (45) | Stormstream 24, Healing Rain 19, Earthliving 14, spell 1287665 2 | Purify Spirit | 88 | 3 | 2 | 0 | Feral 78% | 12 | Arms
++21 | 2143 | 0 | 140 (16) | Chain Heal 98, Healing Stream Totem 36, Earthliving 5, spell 143924 1 | Healing Stream Totem | 87 | 3 | 0 | 0 | Restoration 100% | 12 | Feral,Restoration
++22 | 1015 | 0 | 40 (18) | Earth Shield 40, spell 143924 0 | Chain Heal |  | 1 | 1 | 1 | - | 12 | 
++23 | 0 | 0 | 0 (-) |  |  |  | 0 | 0 | 0 | - | 6 | 
++24 | 0 | 0 | 0 (-) |  |  |  | 0 | 0 | 0 | - | 2 | 
++25 | 0 | 0 | 0 (-) |  |  |  | 0 | 0 | 0 | - | 0 | 
++26 | 0 | 0 | 0 (-) |  | Healing Wave; Water Shield>Restoration@130% | 96 | 0 | 0 | 0 | - | 0 | 
++27 | 0 | 0 | 0 (-) |  | Skyfury>Restoration@130% | 96 | 0 | 0 | 0 | - | 0 | 
++28 | 0 | 0 | 0 (-) |  |  |  | 0 | 0 | 0 | - | 0 | 
++29 | 0 | 0 | 0 (-) |  |  |  | 0 | 0 | 0 | - | 0 | 
++30 | 0 | 0 | 0 (-) |  |  |  | 0 | 0 | 0 | - | 0 | 
+casts: rel | spell | target | hp at cast | target damage next 3 s % | overheal % | s to next spike
+  -20.2 | Riptide | Brewmaster | 130 | 0.0 |  | 6.2
+  -17.8 | Healing Stream Totem | - |  |  |  | 3.8
+  -16.8 | Healing Stream Totem | - |  |  |  | 2.8
+  -4.6 | Nature's Swiftness | Restoration | 130 | 0.0 |  | -0.4
+  -0.8 | Healing Stream Totem | - |  |  |  | -0.2
+  +0.5 | Astral Shift | Restoration | 130 | 0.0 |  | 0.5
+  +0.7 | Riptide | Brewmaster | 90 | 202.2 |  | 0.3
+  +1.6 | Spirit Link Totem | - |  |  |  | -0.6
+  +2.6 | Surging Totem | - |  |  |  | -0.6
+  +3.7 | Riptide | Arms | 41 | 57.7 |  | 0.3
+  +4.6 | Purify Spirit | - |  |  |  | -0.6
+  +5.8 | Unleash Life | Arms | 39 | 55.2 |  | 0.2
+  +6.3 | Wind Shear | - |  |  |  | -0.3
+  +7.5 | Stormstream Totem | - |  |  |  | 0.5
+  +8.8 | Chain Heal | Arms | 67 | 55.4 | 31 | -0.8
+  +8.8 | Riptide | Feral | 80 | 41.0 |  | -0.8
+  +9.7 | Healing Tide Totem | Restoration | 143 | 0.0 |  | -0.7
+  +12.7 | Purify Spirit | - |  |  |  | -0.7
+  +12.7 | Chain Lightning | Thornclaw Gatherer |  |  |  | -0.7
+  +14.0 | Chain Heal | Arms | 59 | 0.0 | 40 | -0.0
+  +16.0 | Chain Heal | Brewmaster | 80 | 630.0 |  | -1.0
+  +16.9 | Healing Wave | Brewmaster | 84 | 594.1 |  | -0.9
+  +16.9 | Flame Shock | Thornclaw Gatherer |  |  |  | -0.9
+  +16.9 | Riptide | Restoration | 71 | 0.0 |  | -0.9
+  +19.9 | Chain Heal | Feral | 67 | 166.4 |  | -0.9
+  +19.9 | Riptide | Brewmaster | 26 | 305.1 |  | -0.9
+  +20.8 | Purify Spirit | - |  |  |  | -0.8
+  +21.7 | Healing Stream Totem | - |  |  |  | -0.7
+  +22.1 | Chain Heal | - |  |  |  | 
+  +26.2 | Healing Wave | - |  |  |  | 
+  +26.5 | Water Shield | Restoration | 130 | 0.0 |  | 
+  +27.8 | Skyfury | Restoration | 130 | 0.0 |  | 
+projection at heal pick: rel | heal | target | now % | projected % | loss % (rate loss) | incoming | actual next 2.5 s: original % / health removed % | hp 2.5 s later
+  +20.5 | Healing Wave | Arms | 100 | 40 | 60 (0) |  | 131.7 / 103.0 | 0

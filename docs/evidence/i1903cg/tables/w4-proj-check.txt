@@ -1,0 +1,20 @@
+parties 7
+target | phase | picks | median now % | median projected % | median predicted loss % | median rate loss % | median actual original % | median actual health removed % | picks with projected 0 | swing term present
+Arms | gather | 1 | 100 | 90 | 10 | 0 | 0 | 0 | 0 | 0
+Arms | stand | 4 | 98 | 52 | 57 | 18 | 58 | 50 | 0 | 0
+Feral | gather | 1 | 100 | 91 | 9 | 0 | 0 | 0 | 0 | 0
+Feral | stand | 2 | 100 | 27 | 149 | 4 | 143 | 92 | 1 | 0
+Restoration | stand | 2 | 94 | 68 | 42 | 7 | 74 | 38 | 0 | 0
+
+heals on the tank 0-30 s: 15, at 90% health or more 0
+
+cooldown | casts per party (-25..+30 s) | median s from the stand | times
+Astral Shift | 1.00 | +0.5 | +0.3, +0.4, +0.4, +0.5, +0.5, +0.5, +0.9
+Healing Stream Totem | 3.71 | -13.0 | -19.2, -19.0, -18.2, -18.0, -17.8, -17.2, -16.8, -16.5, -16.5, -16.2, -15.5, -15.5, -13.5, -12.5, -2.1, -0.8, -0.2, +5.0, +5.9, +6.8
+Healing Tide Totem | 1.00 | +1.9 | +0.4, +0.7, +1.5, +1.9, +6.8, +7.5, +9.7
+Nature's Swiftness | 1.00 | -5.1 | -6.4, -6.4, -5.8, -5.1, -5.0, -4.6, -2.3
+Spirit Link Totem | 1.00 | +11.4 | +0.5, +0.8, +1.6, +11.4, +11.7, +12.5, +13.1
+Stormstream Totem | 1.43 | +6.6 | -0.6, +1.5, +3.8, +5.3, +5.8, +7.5, +8.6, +10.1, +21.0, +29.5
+Surging Totem | 1.29 | +2.6 | +0.8, +1.1, +1.5, +2.2, +2.6, +3.8, +5.1, +26.2, +28.4
+Totemic Projection | 1.14 | +11.5 | +2.4, +2.8, +4.8, +11.2, +11.9, +12.8, +15.7, +22.1
+Unleash Life | 1.57 | +8.3 | -1.3, +3.4, +3.5, +5.8, +5.8, +8.3, +8.5, +24.4, +24.4, +27.5, +27.7

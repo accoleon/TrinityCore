@@ -1,0 +1,8 @@
+# run 3
+direct heal casts by target {'tank': 35, 'self': 13, 'dps': 50} | heal picks on tank 34 at >=90% 13 | healer self-heal k/s while alive 61
+# run 5
+direct heal casts by target {'tank': 8, 'dps': 26, 'self': 11} | heal picks on tank 8 at >=90% 3 | healer self-heal k/s while alive 86
+# run 6
+direct heal casts by target {'dps': 27, 'tank': 31, 'self': 22} | heal picks on tank 31 at >=90% 10 | healer self-heal k/s while alive 89
+# run 7
+direct heal casts by target {'tank': 15, 'dps': 53, 'self': 7} | heal picks on tank 0 at >=90% 0 | healer self-heal k/s while alive 34

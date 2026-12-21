@@ -44,6 +44,16 @@ Druid-Feral            144.98M      96     1.51M    1.16M |         42.70M      
 party (sum of /cs)                         4.08M    3.37M |                                     2.54M               0.62
   ours: 8 parties, mean window 83 s, mean route pulls engaged 1.0 (pull_n); reference 125 s, 10 route pulls
 
+== w4 all +24 parties (8) vs reference
+spec                   ref dmg  ref cs   ref /cs   ref /s | ours dmg/party  ours cs  seg cs  ours /cs  ours /s ratio /cs ratio /pull tgt/s ref tgt/s ours
+Monk-Brewmaster         51.31M     108    474.1k   410.5k |         20.95M       56      51    374.3k   278.7k      0.79        4.08     10.74       9.28
+Shaman-Restoration       9.23M     106     87.3k    73.8k |          4.62M       50      54     92.8k    61.5k      1.06        5.01      6.41       5.88
+Warrior-Arms           113.97M     102     1.12M   911.7k |         14.89M       30      22    501.6k   198.0k      0.45        1.31     10.51       6.54
+Rogue-Outlaw           101.96M     114    894.4k   815.7k |          9.75M       26      23    371.5k   129.7k      0.42        0.96      9.39       6.16
+Druid-Feral            144.98M      96     1.51M    1.16M |         21.92M       42      43    517.1k   291.6k      0.34        1.51     10.97       7.36
+party (sum of /cs)                         4.08M    3.37M |                                     1.86M               0.46
+  ours: 8 parties, mean window 75 s, mean route pulls engaged 1.0 (pull_n); reference 125 s, 10 route pulls
+
 Per party (w1), damage per in-combat second, sum of the five:
   run 3 b: 3.46M (0.85 of ref) window 86 s, first wipe, pulls 1; Brew 443.3k, Rest 46.7k, Arms 1.19M, Outl 620.2k, Fera 1.16M
   run 3 h: 3.34M (0.82 of ref) window 75 s, first wipe, pulls 1; Brew 461.6k, Rest 99.8k, Arms 1.31M, Outl 889.1k, Fera 577.1k
