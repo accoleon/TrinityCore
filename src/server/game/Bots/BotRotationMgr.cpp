@@ -5673,9 +5673,9 @@ bool BotRotationMgr::IsPartyHealer(Player const* bot) const
 namespace
 {
 
-    // A real hostile search at the rule's own radius, the first
-    // attackable unit (grid order, as the old fixed-radius set walk) that is not already carrying
-    // \a aura. The id filter is the family's `enemy_without_my_aura(id, range)`.
+    // A real hostile search at the rule's own radius: the nearest attackable unit that is not already carrying
+    // \a aura, so a melee spell's pick is the one in reach (a unit at the radius' edge fails the cast's own range
+    // and the rule falls through). The id filter is the family's `enemy_without_my_aura(id, range)`.
     Unit* FindEnemyWithoutAura(Player* bot, uint32 aura, float range)
     {
         std::vector<Unit*> units;
@@ -5683,10 +5683,16 @@ namespace
         Trinity::UnitListSearcher searcher(bot, units, check);
         Cell::VisitGridObjects(bot, searcher, range);
 
+        Unit* nearest = nullptr;
+        float nearestDistance = 0.0f;
         for (Unit* unit : units)
             if (bot->IsValidAttackTarget(unit) && !unit->HasAura(aura))
-                return unit;
-        return nullptr;
+                if (float const distance = bot->GetDistance(unit); !nearest || distance < nearestDistance)
+                {
+                    nearest = unit;
+                    nearestDistance = distance;
+                }
+        return nearest;
     }
 
     Unit* FindBossMissingMyAura(Player* bot, uint32 aura, int32 refreshMs)
