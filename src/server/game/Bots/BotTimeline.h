@@ -89,6 +89,7 @@ public:
         bool LearnedCast = false;       // Total is the learned per-cast average
         bool Deadly = false;            // this entry's damage takes the member's projection below the floor
         bool DeadlyIfUnkicked = false;  // the same walked with the entry's full, unhalved damage
+        bool OnAura = false;            // a channel in progress whose ticks are already the member's aura (counted from the aura)
     };
 
     struct Entry

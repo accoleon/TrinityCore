@@ -97,11 +97,12 @@ std::string BotTimeline::EntryText(Entry const& entry)
 {
     std::string targets;
     for (Target const& target : entry.Targets)
-        targets += Trinity::StringFormat("{}{} share {:.2f}{} impact {} ms hit {:.0f} total {:.0f} hits {:.1f} over {} ms{}{}{}{}",
+        targets += Trinity::StringFormat("{}{} share {:.2f}{} impact {} ms hit {:.0f} total {:.0f} hits {:.1f} over {} ms{}{}{}{}{}",
             targets.empty() ? "" : "; ", target.Name, target.Share,
             target.SplitOver > 1 ? Trinity::StringFormat(" split {}", target.SplitOver) : std::string(), target.ImpactMs,
             target.HitDamage, target.Total, target.Hits, target.DurationMs, target.Halved ? " halved" : "",
-            target.Learned ? " learned_hit" : "", target.LearnedCast ? " learned_cast" : "", target.Deadly ? " DEADLY" : "");
+            target.Learned ? " learned_hit" : "", target.LearnedCast ? " learned_cast" : "", target.Deadly ? " DEADLY" : "",
+            target.OnAura ? " on_aura" : "");
     return Trinity::StringFormat("{} '{}'({}) spell {} '{}' source {} event {} due {} ms land {} ms shape {} interruptible {} channeled {} "
         "period {} ms interval {} ms in_range {} chance {} deadly {} deadly_if_unkicked {} kick_rank {} ({}) boss {} targets [{}]",
         entry.SpellId ? "cast" : "melee", entry.CasterName, entry.CasterEntry, entry.SpellId, entry.SpellName, entry.Source, entry.EventId,
@@ -116,10 +117,10 @@ namespace
     {
         std::string targets;
         for (BotTimeline::Target const& target : entry.Targets)
-            targets += Trinity::StringFormat("{}{} share {:.2f} impact_ms {} hit {:.0f} total {:.0f} hits {:.1f} duration_ms {}{}{}{}{}",
+            targets += Trinity::StringFormat("{}{} share {:.2f} impact_ms {} hit {:.0f} total {:.0f} hits {:.1f} duration_ms {}{}{}{}{}{}",
                 targets.empty() ? "" : "; ", target.Name, target.Share, target.ImpactMs, target.HitDamage, target.Total, target.Hits,
                 target.DurationMs, target.Halved ? " halved" : "", target.Learned ? " learned_hit" : "",
-                target.LearnedCast ? " learned_cast" : "", target.Deadly ? " deadly" : "");
+                target.LearnedCast ? " learned_cast" : "", target.Deadly ? " deadly" : "", target.OnAura ? " on_aura" : "");
         BotEvent("Combat", "timeline", "entry").By("framework").Str("state", state).UInt("party", list.Key.GetCounter()).UInt("map", list.MapId)
             .Str("caster", entry.CasterName).UInt("caster_entry", entry.CasterEntry).UInt("caster_guid", entry.Caster.GetCounter())
             .UInt("spell", entry.SpellId).Str("spell_name", entry.SpellName).Str("source", entry.Source).UInt("event", entry.EventId)

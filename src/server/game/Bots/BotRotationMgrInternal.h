@@ -31,6 +31,8 @@
 #include <unordered_map>
 #include <vector>
 
+class AuraEffect;
+
 namespace BotRotationDetail
 {
 
@@ -312,6 +314,27 @@ namespace BotRotationDetail
     /// hurts the party, 4 damage, 5 the rest.
     int OpenCastKickDanger(SpellInfo const* info, bool channel, std::string& reason);
     bool IsCastBarSource(BotTimeline::Entry const& entry);
+
+    /// One enemy periodic damage aura effect on a member: a damage, percent damage or leech aura, or a periodic trigger whose
+    /// triggered spell deals a hit (its tick is that spell's hit by the aura's caster). \a Amount is one tick on the member,
+    /// \a FirstMs the next tick, \a Ticks the ticks within the look-ahead, \a TickSpell the spell whose hit lands.
+    struct HostilePeriodicTick
+    {
+        AuraEffect const* Effect = nullptr;
+        Unit* Caster = nullptr;
+        uint32 TickSpell = 0;
+        float Amount = 0.0f;
+        uint32 FirstMs = 0;
+        int32 PeriodMs = 0;
+        uint32 Ticks = 0;
+        bool Physical = false;
+        bool Learned = false;
+    };
+    /// The enemy periodic damage auras on \a member with a tick within \a lookAheadMs.
+    void CollectHostilePeriodicTicks(Unit* member, uint32 lookAheadMs, std::vector<HostilePeriodicTick>& out);
+    /// Whether \a member carries \a caster's aura of \a spellId with an effect CollectHostilePeriodicTicks counts: the ticks
+    /// of a channel in progress that are already on the member as its aura.
+    bool CarriesHostilePeriodicAura(Unit const* member, Unit const* caster, uint32 spellId);
 
     /// One heal a party healer's cast in progress (or a hot/shield already on a member) lands on one member.
     struct HealHit

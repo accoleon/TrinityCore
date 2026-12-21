@@ -398,6 +398,81 @@ namespace BotRotationDetail
             return 0.0f;
         return std::max(0.0f, total);
     }
+
+    void CollectHostilePeriodicTicks(Unit* member, uint32 lookAheadMs, std::vector<HostilePeriodicTick>& out)
+    {
+        for (AuraType type : { SPELL_AURA_PERIODIC_DAMAGE, SPELL_AURA_PERIODIC_DAMAGE_PERCENT, SPELL_AURA_PERIODIC_LEECH,
+            SPELL_AURA_PERIODIC_TRIGGER_SPELL })
+            for (AuraEffect const* const auraEffect : member->GetAuraEffectsByType(type))
+            {
+                if (auraEffect->GetCasterGUID() == member->GetGUID())
+                    continue;
+                Unit* const caster = auraEffect->GetCaster();
+                if (!caster || !caster->IsHostileTo(member))
+                    continue;
+                SpellInfo const* const tickHit = type == SPELL_AURA_PERIODIC_TRIGGER_SPELL ? PeriodicTriggerHit(auraEffect->GetSpellEffectInfo()) : nullptr;
+                if (type == SPELL_AURA_PERIODIC_TRIGGER_SPELL && !tickHit)
+                    continue;
+                // The aura's periodic timer counts the time since its last tick: the next one is due a period after it.
+                int32 const period = auraEffect->GetPeriod();
+                int32 const duration = auraEffect->GetBase()->GetDuration();
+                int32 const next = period - auraEffect->GetPeriodicTimer();
+                uint32 const ticks = BotHealProjectMath::PeriodicTicksWithin(next, period, duration, lookAheadMs, duration < 0);
+                if (!ticks)
+                    continue;
+                HostilePeriodicTick tick;
+                tick.Effect = auraEffect;
+                tick.Caster = caster;
+                tick.TickSpell = tickHit ? tickHit->Id : auraEffect->GetId();
+                tick.FirstMs = uint32(std::max(1, next));
+                tick.PeriodMs = period;
+                tick.Ticks = ticks;
+                float amount = float(std::max(0, auraEffect->GetAmountAsInt()));
+                if (tickHit)
+                    amount = EstimateHitDamage(caster, tickHit, member, nullptr, tick.Learned);
+                else if (type == SPELL_AURA_PERIODIC_DAMAGE_PERCENT)
+                    amount = float(member->GetMaxHealth()) * amount / 100.0f;
+                else if (type == SPELL_AURA_PERIODIC_DAMAGE)
+                {
+                    uint32 const stacks = !auraEffect->GetSpellEffectInfo().EffectAttributes.HasFlag(SpellEffectAttributes::SuppressPointsStacking)
+                        ? auraEffect->GetBase()->GetStackAmount() : 1;
+                    uint32 const done = caster->SpellDamageBonusDone(member, auraEffect->GetSpellInfo(), uint32(amount), DOT,
+                        auraEffect->GetSpellEffectInfo(), stacks, nullptr, auraEffect);
+                    amount = float(member->SpellDamageBonusTaken(caster, auraEffect->GetSpellInfo(), done, DOT));
+                }
+                if (amount <= 0.0f)
+                    continue;
+                tick.Amount = amount;
+                tick.Physical = (tickHit ? tickHit : auraEffect->GetSpellInfo())->GetSchoolMask() == SPELL_SCHOOL_MASK_NORMAL;
+                out.push_back(tick);
+            }
+    }
+
+    bool CarriesHostilePeriodicAura(Unit const* member, Unit const* caster, uint32 spellId)
+    {
+        Aura const* const aura = member->GetAura(spellId, caster->GetGUID());
+        if (!aura)
+            return false;
+        for (AuraEffect const* const auraEffect : aura->GetAuraEffects())
+        {
+            if (!auraEffect)
+                continue;
+            switch (auraEffect->GetAuraType())
+            {
+                case SPELL_AURA_PERIODIC_DAMAGE:
+                case SPELL_AURA_PERIODIC_DAMAGE_PERCENT:
+                case SPELL_AURA_PERIODIC_LEECH:
+                    return true;
+                case SPELL_AURA_PERIODIC_TRIGGER_SPELL:
+                    if (PeriodicTriggerHit(auraEffect->GetSpellEffectInfo()))
+                        return true;
+                    break;
+                default:
+                    break;
+            }
+        }
+        return false;
+    }
 } // namespace BotRotationDetail
 
 namespace
@@ -795,7 +870,8 @@ float BotRotationMgr::IncomingCastPct(Player const* bot, Unit* member, uint32 ho
         for (BotTimeline::Target const& candidate : entry.Targets)
             if (candidate.Member == member->GetGUID())
                 target = &candidate;
-        if (!target)
+        // A channel's ticks already on the member as its aura are the periodic term's.
+        if (!target || target->OnAura)
             continue;
         uint32 const hitMs = target->ImpactMs > age ? target->ImpactMs - age : 0;
         uint32 const sumMs = std::min(sumWithinMs, horizonMs);
@@ -899,25 +975,51 @@ float BotRotationMgr::IncomingCastPctLegacy(Player const* bot, Unit* member, uin
             int32 const remainingMs = std::max<int32>(0, spell->GetTimer());
             SpellInfo const* const info = spell->GetSpellInfo();
             WorldLocation const* const dest = spell->m_targets.HasDst() ? spell->m_targets.GetDstPos() : nullptr;
+            // A channel's timer is the channel's time left once it channels, else the cast time left (the channel follows).
+            bool const channeling = type == CURRENT_CHANNELED_SPELL && state == SPELL_STATE_CHANNELING;
             // The hit on the member is the cast's end plus the missile's flight to it.
             uint32 const hitMs = uint32(remainingMs) + SpellHitDelayMs(enemy, info, member, dest);
-            if (hitMs > horizonMs)
-                continue;
             uint32 splitOver = 1, damageSplit = 1;
             float const share = IncomingShare(enemy, info, member, group, spell->m_targets.GetUnitTargetGUID(), dest, -1, 0.0f, splitOver, damageSplit);
             if (share <= 0.0f)
                 continue;
             bool learned = false;
-            float damage = EstimateHitDamage(enemy, info, member, spell, learned, false, damageSplit) * share;
+            float hit = hitMs <= horizonMs ? EstimateHitDamage(enemy, info, member, spell, learned, false, damageSplit) * share : 0.0f;
+            // The periodic ticks of the spell (a damage aura, a periodic trigger of a hit) from the cast's end, or from now on a
+            // channel in progress whose ticks are not the member's aura yet (an aura on it is the periodic term's).
+            float ticksWithin = 0.0f, ticksSummed = 0.0f;
+            if (!channeling || !CarriesHostilePeriodicAura(member, enemy, info->Id))
+            {
+                int32 const durationMs = channeling ? remainingMs : info->GetDuration();
+                uint32 const startMs = channeling ? 0u : uint32(remainingMs);
+                for (SpellEffectInfo const& effect : info->GetEffects())
+                {
+                    SpellInfo const* const tickHit = PeriodicTriggerHit(effect);
+                    bool const periodicDamage = effect.IsAura() && (effect.ApplyAuraName == SPELL_AURA_PERIODIC_DAMAGE
+                        || effect.ApplyAuraName == SPELL_AURA_PERIODIC_LEECH);
+                    if ((!tickHit && !periodicDamage) || durationMs <= 0)
+                        continue;
+                    uint32 const period = effect.ApplyAuraPeriod ? effect.ApplyAuraPeriod : 1000;
+                    bool tickLearned = false;
+                    float const tick = tickHit ? EstimateHitDamage(enemy, tickHit, member, nullptr, tickLearned)
+                        : float(enemy->SpellDamageBonusDone(member, info, int32(spell->CalculateDamage(effect, member)), DOT, effect, 1, spell))
+                            * enemy->GetDamageMultiplierForTarget(member);
+                    for (uint32 at = startMs + period; at <= startMs + uint32(durationMs) && at <= horizonMs; at += period)
+                    {
+                        ticksWithin += tick * share;
+                        if (at <= sumWithinMs)
+                            ticksSummed += tick * share;
+                    }
+                }
+            }
             bool const halved = halve(enemy, info);
-            if (halved)
-                damage *= 0.5f;
+            float const halfFactor = halved ? 0.5f : 1.0f;
+            float const damage = (hit + ticksWithin) * halfFactor;
             if (damage <= 0.0f)
                 continue;
 
             float const pct = damage * 100.0f / maxHealth;
-            if (hitMs <= sumWithinMs)
-                total += pct;
+            total += ((hitMs <= sumWithinMs ? hit : 0.0f) + ticksSummed) * halfFactor * 100.0f / maxHealth;
             if (out)
             {
                 HealProjection::Cast cast;
@@ -1082,7 +1184,7 @@ namespace
     }
 
     /// The periodic damage ticks landing on \a member within \a lookAheadMs from the auras already on it: an enemy's
-    /// (bleeds, poisons, damage over time) into \a hostile (its physical part also into \a hostilePhysical), the member's
+    /// (bleeds, poisons, damage over time, a periodic trigger's hit) into \a hostile (its physical part also into \a hostilePhysical), the member's
     /// own (a Brewmaster's Stagger pool) into \a own, the Stagger ticks after the Purifying Brew it has ready weighted by
     /// the pool it leaves (\a staggerLeft). Each tick is its amount as `AuraEffect::HandlePeriodicDamageAurasTick` computes it
     /// (the caster's bonus done, the member's bonus taken; a percent aura of the member's maximum health), before absorbs.
@@ -1094,12 +1196,29 @@ namespace
         staggerLeft = 1.0f;
         uint32 purifyAtMs = 0;
         bool purifyRead = false;
+        std::vector<HostilePeriodicTick> enemyTicks;
+        CollectHostilePeriodicTicks(member, lookAheadMs, enemyTicks);
+        for (HostilePeriodicTick const& tick : enemyTicks)
+        {
+            hostile += tick.Amount * float(tick.Ticks);
+            if (tick.Physical)
+                hostilePhysical += tick.Amount * float(tick.Ticks);
+            if (detail)
+            {
+                *detail += Trinity::StringFormat("{}{}", detail->empty() ? "" : "; ", tick.Effect->GetId());
+                if (tick.TickSpell != tick.Effect->GetId())
+                    *detail += Trinity::StringFormat(">{}", tick.TickSpell);
+                *detail += Trinity::StringFormat(" from {} {:.0f}x{} next {} ms{}", tick.Caster->GetEntry(), tick.Amount, tick.Ticks,
+                    tick.FirstMs, tick.Learned ? " learned" : "");
+            }
+        }
+        // The member's own periodic damage (a Brewmaster's Stagger pool).
         for (AuraType type : { SPELL_AURA_PERIODIC_DAMAGE, SPELL_AURA_PERIODIC_DAMAGE_PERCENT, SPELL_AURA_PERIODIC_LEECH })
             for (AuraEffect const* const auraEffect : member->GetAuraEffectsByType(type))
             {
                 Unit* const caster = auraEffect->GetCaster();
                 bool const self = auraEffect->GetCasterGUID() == member->GetGUID();
-                if (!self && (!caster || !caster->IsHostileTo(member)))
+                if (!self)
                     continue;
                 // The aura's periodic timer counts the time since its last tick: the next one is due a period after it.
                 int32 const period = auraEffect->GetPeriod();

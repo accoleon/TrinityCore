@@ -693,6 +693,8 @@ namespace
                     target.DurationMs = ticks * periodMs;
                     target.TickStartMs = channelRemainingMs ? periodMs : target.ImpactMs + (hasHit ? 0 : periodMs);
                 }
+                // A channel's ticks on a member that carries its aura are counted from that aura (its own tick timer).
+                target.OnAura = channelRemainingMs && CarriesHostilePeriodicAura(member, enemy, info->Id);
                 entry.Targets.push_back(std::move(target));
                 entry.Interruptible = entry.Interruptible || entry.Targets.back().Halved || info->CanBeInterrupted(member, enemy);
             }
@@ -726,7 +728,10 @@ namespace
                 entry.DueMs = 0;
                 entry.LandMs = remaining;
                 entry.Channeled = type == CURRENT_CHANNELED_SPELL;
-                fillTargets(entry, enemy, info, spell, remaining, PT_CAST_BAR, 0.0f, 100, entry.Channeled ? remaining : 0);
+                // A channel's remaining time is its timer once it channels; while its cast time runs (`PREPARING`) the
+                // timer is the cast time left, and the whole channel follows the cast.
+                uint32 const channelMs = entry.Channeled && state == SPELL_STATE_CHANNELING ? remaining : 0;
+                fillTargets(entry, enemy, info, spell, remaining, PT_CAST_BAR, 0.0f, 100, channelMs);
                 bool damaging = false;
                 for (TL::Target const& target : entry.Targets)
                     damaging = damaging || target.HitDamage > 0.0f || target.Total > 0.0f;
@@ -745,7 +750,7 @@ namespace
                                 if (target != -2)
                                 {
                                     entry.Targets.clear();
-                                    fillTargets(entry, enemy, info, spell, remaining, target, 0.0f, 100, entry.Channeled ? remaining : 0);
+                                    fillTargets(entry, enemy, info, spell, remaining, target, 0.0f, 100, channelMs);
                                     for (TL::Target const& member : entry.Targets)
                                         damaging = damaging || member.HitDamage > 0.0f || member.Total > 0.0f;
                                 }
@@ -926,7 +931,7 @@ namespace
                 for (uint32 t = 0; t < entry.Targets.size(); ++t)
                 {
                     TL::Target const& target = entry.Targets[t];
-                    if (target.Member != member->GetGUID())
+                    if (target.Member != member->GetGUID() || target.OnAura)
                         continue;
                     if (!entry.SpellId)
                     {
@@ -956,6 +961,34 @@ namespace
                                 events.push_back({ at, 0, target.Total / float(hits), int32(i), t });
                         }
                     }
+                }
+            }
+
+            // The enemy periodic damage already on the member (bleeds, damage over time, a channel's aura), tick by tick; a
+            // channel in progress names its cast-bar entry as the driver.
+            if (periodicCounting)
+            {
+                std::vector<HostilePeriodicTick> ticks;
+                CollectHostilePeriodicTicks(member, survivalMs, ticks);
+                for (HostilePeriodicTick const& tick : ticks)
+                {
+                    int32 entryIndex = -1;
+                    uint32 targetIndex = 0;
+                    for (uint32 i = 0; i < list->Entries.size() && entryIndex < 0; ++i)
+                    {
+                        TL::Entry const& entry = list->Entries[i];
+                        if (entry.SpellId != tick.Effect->GetId() || entry.Caster != tick.Caster->GetGUID() || !IsCastBarSource(entry))
+                            continue;
+                        for (uint32 t = 0; t < entry.Targets.size(); ++t)
+                            if (entry.Targets[t].Member == member->GetGUID() && !entry.Targets[t].Halved)
+                            {
+                                entryIndex = int32(i);
+                                targetIndex = t;
+                                break;
+                            }
+                    }
+                    for (uint32 k = 0; k < tick.Ticks; ++k)
+                        events.push_back({ tick.FirstMs + k * uint32(std::max(1, tick.PeriodMs)), 0, tick.Amount, entryIndex, targetIndex });
                 }
             }
 
