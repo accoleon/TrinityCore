@@ -1,0 +1,10 @@
+ua: dives +0.5>healer(0040) +3.5>healer(0040) +5.5>healer(0040) +12.5>healer(0040) +21.2>Feral(0040) +23.1>Feral(003C) +27.1>Outlaw(0045); peak stacks {'tank': 0, 'healer': 5, 'Arms': 0, 'Outlaw': 1, 'Feral': 0}
+ub: dives -11.5>healer(003C) -10.5>healer(003C) +10.1>healer(0045) +11.1>healer(0045); peak stacks {'tank': 0, 'healer': 5, 'Arms': 0, 'Outlaw': 0, 'Feral': 0}
+uc: dives +0.5>Arms(003C) +20.8>Arms(003C); peak stacks {'tank': 0, 'healer': 0, 'Arms': 1, 'Outlaw': 0, 'Feral': 0}
+ud: dives -14.8>healer(003C) -0.4>healer(0040) +3.5>healer(0045) +7.5>healer(0045) +21.3>Feral(0040); peak stacks {'tank': 0, 'healer': 4, 'Arms': 0, 'Outlaw': 0, 'Feral': 1}
+ue: dives -5.8>healer(0045) +5.6>healer(003C) +6.5>Outlaw(0040) +16.6>healer(0045); peak stacks {'tank': 0, 'healer': 2, 'Arms': 0, 'Outlaw': 0, 'Feral': 0}
+uf: dives -5.1>Feral(003C) -1.5>healer(0045) +1.7>Arms(0040) +15.7>Feral(003C) +20.2>healer(0045) +24.6>Arms(0040); peak stacks {'tank': 0, 'healer': 2, 'Arms': 0, 'Outlaw': 0, 'Feral': 3}
+ug: dives -5.3>Feral(0045) -3.3>Feral(0045) -0.1>healer(0040) +3.7>Feral(0045) +7.9>healer(0040) +15.7>Feral(0045) +16.8>Feral(003C) +20.4>healer(0040); peak stacks {'tank': 0, 'healer': 2, 'Arms': 0, 'Outlaw': 0, 'Feral': 0}
+uh: dives -8.1>healer(003C) +4.9>healer(0045) +7.0>healer(0040) +15.0>healer(0040) +27.8>healer(0045) +29.8>healer(0045); peak stacks {'tank': 0, 'healer': 0, 'Arms': 0, 'Outlaw': 0, 'Feral': 0}
+uj: dives +3.2>Outlaw(0040) +4.2>Outlaw(0040) +23.7>Arms(0040) +24.7>Arms(0045) +24.7>Arms(0040) +25.9>healer(003C); peak stacks {'tank': 0, 'healer': 1, 'Arms': 0, 'Outlaw': 3, 'Feral': 0}
+pooled: dives by victim {'healer': 27, 'Feral': 10, 'Outlaw': 4, 'Arms': 7}; gap between dives median 3.9 s, under 2 s 8 of 39
