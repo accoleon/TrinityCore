@@ -1,0 +1,133 @@
+== Druid-Feral: reference (left) vs ch-w1 all +24 parties (7) (right)
+reference: 144.98M over 96 in-combat s = 1.51M/cs;  ours: 146.67M over 220 in-combat s = 666.7k/cs (ratio 0.44)
+cpm = casts per in-combat minute; hit/c = damage events per cast of the spell or of the cast spell of the same name; % = share of the player's damage; /cs = damage per in-combat second;
+crit% ours is known for melee swings only (the telemetry's damage rows carry no crit); lost/cs = ref /cs - ours /cs.
+   spell ability                                  |   cpm  hit/c     %  dmg/hit crit%     /cs |   cpm  hit/c     %  dmg/hit crit%     /cs | ratio  lost/cs flag
+    1079 Rip                                      |   0.0      -  24.9    37.1k    39  376.3k |   0.0      -  22.6    40.2k     -  150.6k |  0.40   225.8k low
+  391710 Rampant Ferocity                         |   0.0      -  14.7    58.6k    43  221.9k |   0.0      -  14.3    59.9k     -   95.1k |  0.43   126.8k low
+  441812 Dreadful Wound                           |   0.0      -   9.4    31.4k    44  142.3k |   0.0      -   8.1    30.8k     -   54.3k |  0.38    88.0k low
+ 1244079 Frantic Frenzy                           |   0.0 174.50  10.6    44.1k    38  160.1k |   0.0  11.25   2.2    36.2k     -   14.8k |  0.09   145.3k low
+ 1263908 Unseen Swipe                             |   0.0      -   5.9    21.9k    40   88.5k |   0.0      -  10.1    37.5k     -   67.2k |  0.76    21.3k 
+  441591 Ravage                                   |   6.9  11.45   5.7    66.0k    41   86.5k |   4.4  10.44   8.2    71.8k     -   54.5k |  0.63    32.0k 
+  106785 Swipe                                    |  16.2  10.27   5.9    31.9k    84   88.6k |   8.7   6.75   7.5    50.8k     -   49.9k |  0.56    38.7k low
+  391356 Tear                                     |   0.0      -   6.0    20.3k    38   90.5k |   0.0      -   6.1    36.2k     -   40.6k |  0.45    49.9k low
+  285381 Primal Wrath                             |   6.9  11.09   4.1    48.3k    41   61.3k |   6.8   8.68   8.3    56.3k     -   55.6k |  0.91     5750 
+  155722 Rake                                     |   0.0  13.65   5.6    34.9k    45   84.2k |   0.0  11.08   3.7    37.2k     -   24.3k |  0.29    59.8k low
+   22568 Ferocious Bite                           |  11.9   1.00   3.2   246.7k    37   48.8k |   4.6   1.00   2.6   227.1k     -   17.5k |  0.36    31.2k low
+       0 Melee                                    |   0.0      -   1.2    12.8k    47   18.2k |   0.0      -   2.1    22.4k    39   14.3k |  0.79     3846 
+ 1310088 Acidbrood Scourge                        |   0.0      -   0.9     8959    42   13.0k |   0.0      -   1.0    11.9k     -    6713 |  0.52     6245 low
+ 1310209 Void Eruption                            |   0.0      -   0.5     6792    41    8199 |   0.0      -   1.5     9083     -   10.0k |  1.22    -1833 
+    1822 Rake                                     |  10.6   2.00   0.8    35.7k    44   12.6k |   3.5   1.08   0.4    40.2k     -    2558 |  0.20    10.1k low
+ 1305374 Devour Morsel                            |   0.0      -   0.1    21.2k    60    2207 |   0.0      -   0.4    20.5k     -    2696 |  1.22     -488 
+ 1271863 Unseen Slash                             |   0.0      -   0.1    27.1k    29    1971 |   0.0      -   0.3    39.4k     -    2329 |  1.18     -358 
+ 1271636 Twin Claw                                |   0.0      -   0.1    34.7k    20    1805 |   0.0      -   0.3    66.9k     -    1826 |  1.01      -21 
+ 1286970 Rune of Unleashed Fire                   |   0.0      -   0.1     6084     0     886 |   0.0      -   0.2     7083     -    1095 |  1.24     -208 
+ 1263890 Unseen Slash                             |   0.0      -   0.0    13.9k    67     435 |   0.0      -   0.1    15.4k     -     351 |  0.81       84 
+ 1287663 Rune of Lingering                        |   0.0      -   0.0      380     0     332 |   0.0      -   0.1      399     -     379 |  1.14      -46 
+     768 Cat Form                                 |     -      -     -        -     -       - |   5.5   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+ 1271538 Burn Incense                             |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+   58984 Shadowmeld                               |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+  102547 Prowl                                    |   0.6   0.00   0.0        -     -       0 |   1.9   0.00   0.0        -     -       0 |     -        0 
+  252216 Tiger Dash                               |   1.2   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+   61336 Survival Instincts                       |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+      99 Incapacitating Roar                      |     -      -     -        -     -       - |   0.5   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+    5215 Prowl                                    |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+  106839 Skull Bash                               |   3.1   0.00   0.0        -     -       0 |   3.3   0.00   0.0        -     -       0 |     -        0 
+   22812 Barkskin                                 |   0.6   0.00   0.0        -     -       0 |   1.6   0.00   0.0        -     -       0 |     -        0 
+   77764 Stampeding Roar                          |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+  102543 Incarnation: Avatar of Ashamane          |   0.6   0.00   0.0        -     -       0 |   1.9   0.00   0.0        -     -       0 |     -        0 
+   93985 Skull Bash                               |   3.1   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+    1126 Mark of the Wild                         |     -      -     -        -     -       - |   0.5   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+ 1243807 Frantic Frenzy                           |   1.2   0.00   0.0        -     -       0 |   2.2   0.00   0.0        -     -       0 |     -        0 
+    5217 Tiger's Fury                             |   1.9   0.00   0.0        -     -       0 |   2.5   0.00   0.0        -     -       0 |     -        0 
+ 1297761 Voracious Heart of Ula'tek               |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+ 1236994 Potion of Recklessness                   |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+    2782 Remove Corruption                        |     -      -     -        -     -       - |   3.0   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+
+== Druid-Feral: reference (left) vs ch-w1 best party (ch run 5 f) (right)
+reference: 144.98M over 96 in-combat s = 1.51M/cs;  ours: 27.55M over 34 in-combat s = 803.4k/cs (ratio 0.53)
+cpm = casts per in-combat minute; hit/c = damage events per cast of the spell or of the cast spell of the same name; % = share of the player's damage; /cs = damage per in-combat second;
+crit% ours is known for melee swings only (the telemetry's damage rows carry no crit); lost/cs = ref /cs - ours /cs.
+   spell ability                                  |   cpm  hit/c     %  dmg/hit crit%     /cs |   cpm  hit/c     %  dmg/hit crit%     /cs | ratio  lost/cs flag
+    1079 Rip                                      |   0.0      -  24.9    37.1k    39  376.3k |   0.0      -  23.5    40.3k     -  189.2k |  0.50   187.2k low
+  391710 Rampant Ferocity                         |   0.0      -  14.7    58.6k    43  221.9k |   0.0      -  13.5    47.0k     -  108.3k |  0.49   113.6k low
+  441812 Dreadful Wound                           |   0.0      -   9.4    31.4k    44  142.3k |   0.0      -   7.9    28.6k     -   63.4k |  0.45    78.9k low
+  106785 Swipe                                    |  16.2  10.27   5.9    31.9k    84   88.6k |   7.0  10.25  11.7    78.8k     -   94.2k |  1.06    -5615 
+ 1263908 Unseen Swipe                             |   0.0      -   5.9    21.9k    40   88.5k |   0.0      -   9.6    34.3k     -   77.0k |  0.87    11.4k 
+ 1244079 Frantic Frenzy                           |   0.0 174.50  10.6    44.1k    38  160.1k |     -      -     -        -     -       - |  0.00   160.1k MISSING
+  391356 Tear                                     |   0.0      -   6.0    20.3k    38   90.5k |   0.0      -   5.7    42.1k     -   45.5k |  0.50    45.0k low
+  441591 Ravage                                   |   6.9  11.45   5.7    66.0k    41   86.5k |   3.5  13.00   5.6    59.4k     -   45.1k |  0.52    41.5k low
+  285381 Primal Wrath                             |   6.9  11.09   4.1    48.3k    41   61.3k |   7.0   9.25   8.0    59.6k     -   64.3k |  1.05    -3010 
+  155722 Rake                                     |   0.0  13.65   5.6    34.9k    45   84.2k |   0.0  14.00   3.8    37.8k     -   30.9k |  0.37    53.3k low
+   22568 Ferocious Bite                           |  11.9   1.00   3.2   246.7k    37   48.8k |   7.0   1.00   4.2   287.7k     -   33.6k |  0.69    15.2k 
+       0 Melee                                    |   0.0      -   1.2    12.8k    47   18.2k |   0.0      -   2.4    20.0k    27   19.2k |  1.06    -1060 
+ 1310209 Void Eruption                            |   0.0      -   0.5     6792    41    8199 |   0.0      -   1.6     9139     -   12.5k |  1.53    -4328 
+ 1310088 Acidbrood Scourge                        |   0.0      -   0.9     8959    42   13.0k |   0.0      -   0.9    12.0k     -    7336 |  0.57     5622 low
+    1822 Rake                                     |  10.6   2.00   0.8    35.7k    44   12.6k |   3.5   1.00   0.3    38.7k     -    2255 |  0.18    10.4k low
+ 1305374 Devour Morsel                            |   0.0      -   0.1    21.2k    60    2207 |   0.0      -   0.4    18.7k     -    3272 |  1.48    -1064 
+ 1271863 Unseen Slash                             |   0.0      -   0.1    27.1k    29    1971 |   0.0      -   0.4    34.5k     -    3021 |  1.53    -1050 
+ 1271636 Twin Claw                                |   0.0      -   0.1    34.7k    20    1805 |   0.0      -   0.3    84.0k     -    2449 |  1.36     -644 
+ 1286970 Rune of Unleashed Fire                   |   0.0      -   0.1     6084     0     886 |   0.0      -   0.2     7046     -    1233 |  1.39     -347 
+ 1263890 Unseen Slash                             |   0.0      -   0.0    13.9k    67     435 |   0.0      -   0.0     9064     -     264 |  0.61      170 
+ 1287663 Rune of Lingering                        |   0.0      -   0.0      380     0     332 |   0.0      -   0.0      400     -     338 |  1.02       -6 
+     768 Cat Form                                 |     -      -     -        -     -       - |   7.0   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+ 1271538 Burn Incense                             |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+   58984 Shadowmeld                               |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+  102547 Prowl                                    |   0.6   0.00   0.0        -     -       0 |   1.7   0.00   0.0        -     -       0 |     -        0 
+  252216 Tiger Dash                               |   1.2   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+   61336 Survival Instincts                       |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+      99 Incapacitating Roar                      |     -      -     -        -     -       - |   1.7   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+    5215 Prowl                                    |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+  106839 Skull Bash                               |   3.1   0.00   0.0        -     -       0 |   3.5   0.00   0.0        -     -       0 |     -        0 
+   22812 Barkskin                                 |   0.6   0.00   0.0        -     -       0 |   1.7   0.00   0.0        -     -       0 |     -        0 
+   77764 Stampeding Roar                          |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+  102543 Incarnation: Avatar of Ashamane          |   0.6   0.00   0.0        -     -       0 |   1.7   0.00   0.0        -     -       0 |     -        0 
+   93985 Skull Bash                               |   3.1   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+    1126 Mark of the Wild                         |     -      -     -        -     -       - |   1.7   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+ 1243807 Frantic Frenzy                           |   1.2   0.00   0.0        -     -       0 |   1.7   0.00   0.0        -     -       0 |     -        0 
+    5217 Tiger's Fury                             |   1.9   0.00   0.0        -     -       0 |   1.7   0.00   0.0        -     -       0 |     -        0 
+ 1297761 Voracious Heart of Ula'tek               |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+ 1236994 Potion of Recklessness                   |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+    2782 Remove Corruption                        |     -      -     -        -     -       - |   3.5   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+
+== Druid-Feral: reference (left) vs ch-w1 all +24 parties (7), only the 1-s bins with >= 7 distinct targets damaged (both sides) (right)
+reference: 139.99M over 72 in-combat s = 1.94M/cs;  ours: 140.08M over 118 in-combat s = 1.19M/cs (ratio 0.61)
+cpm = casts per in-combat minute; hit/c = damage events per cast of the spell or of the cast spell of the same name; % = share of the player's damage; /cs = damage per in-combat second;
+crit% ours is known for melee swings only (the telemetry's damage rows carry no crit); lost/cs = ref /cs - ours /cs.
+   spell ability                                  |   cpm  hit/c     %  dmg/hit crit%     /cs |   cpm  hit/c     %  dmg/hit crit%     /cs | ratio  lost/cs flag
+    1079 Rip                                      |   0.0      -  24.6    37.9k    40  479.1k |   0.0      -  22.5    40.1k     -  267.5k |  0.56   211.7k low
+  391710 Rampant Ferocity                         |   0.0      -  15.2    58.7k    44  294.6k |   0.0      -  14.9    59.9k     -  177.3k |  0.60   117.3k 
+  441812 Dreadful Wound                           |   0.0      -   9.4    31.7k    45  183.2k |   0.0      -   8.5    30.8k     -  101.3k |  0.55    81.9k low
+ 1263908 Unseen Swipe                             |   0.0      -   6.0    21.8k    40  116.4k |   0.0      -  10.6    37.5k     -  125.3k |  1.08    -8839 
+ 1244079 Frantic Frenzy                           |   0.0 174.50  11.0    44.1k    38  213.7k |   0.0  36.00   1.9    36.4k     -   22.2k |  0.10   191.5k low
+  441591 Ravage                                   |   8.3  12.30   5.8    65.7k    42  112.2k |   7.6  11.13   8.6    71.8k     -  101.6k |  0.91    10.6k 
+  106785 Swipe                                    |  15.8  12.63   5.6    32.6k    88  108.7k |  12.7   8.48   7.8    51.4k     -   92.3k |  0.85    16.4k 
+  391356 Tear                                     |   0.0      -   5.9    21.1k    38  115.3k |   0.0      -   5.6    34.1k     -   65.9k |  0.57    49.4k low
+  285381 Primal Wrath                             |   7.5  12.56   4.0    49.4k    42   77.6k |   8.1  12.31   8.0    56.5k     -   94.4k |  1.22   -16.8k 
+  155722 Rake                                     |   0.0  15.69   5.3    36.5k    45  103.4k |   0.0  11.82   3.5    38.1k     -   41.9k |  0.41    61.5k low
+   22568 Ferocious Bite                           |  15.8   1.00   3.3   246.7k    37   65.1k |   8.6   1.00   2.8   227.1k     -   32.7k |  0.50    32.4k low
+       0 Melee                                    |   0.0      -   1.1    12.9k    47   21.9k |   0.0      -   2.1    22.3k     -   24.6k |  1.12    -2683 
+ 1310088 Acidbrood Scourge                        |   0.0      -   0.9     8959    42   17.3k |   0.0      -   0.9    12.2k     -   10.8k |  0.63     6454 
+ 1310209 Void Eruption                            |   0.0      -   0.5     6651    39   10.4k |   0.0      -   1.4     9084     -   17.2k |  1.64    -6729 
+    1822 Rake                                     |  10.8   2.00   0.8    42.5k    50   15.4k |   5.6   1.00   0.3    41.1k     -    3830 |  0.25    11.5k low
+ 1305374 Devour Morsel                            |   0.0      -   0.2    21.2k    60    2946 |   0.0      -   0.3    24.0k     -    3249 |  1.10     -303 
+ 1271636 Twin Claw                                |   0.0      -   0.1    34.7k    20    2409 |   0.0      -   0.2    59.4k     -    2015 |  0.84      395 
+ 1271863 Unseen Slash                             |   0.0      -   0.1    27.1k    29    2631 |   0.0      -   0.1    31.4k     -    1595 |  0.61     1036 
+ 1286970 Rune of Unleashed Fire                   |   0.0      -   0.1     6085     0    1014 |   0.0      -   0.1     7184     -     913 |  0.90      101 
+ 1287663 Rune of Lingering                        |   0.0      -   0.0      380     0     370 |   0.0      -   0.0      398     -     425 |  1.15      -55 
+ 1263890 Unseen Slash                             |   0.0      -   0.0    13.9k    67     580 |   0.0      -   0.0    17.9k     -     152 |  0.26      429 low
+     768 Cat Form                                 |     -      -     -        -     -       - |   2.0   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+   58984 Shadowmeld                               |   0.8   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+  102547 Prowl                                    |   0.8   0.00   0.0        -     -       0 |   1.0   0.00   0.0        -     -       0 |     -        0 
+   61336 Survival Instincts                       |   0.8   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+      99 Incapacitating Roar                      |     -      -     -        -     -       - |   0.5   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+  106839 Skull Bash                               |   3.3   0.00   0.0        -     -       0 |   5.1   0.00   0.0        -     -       0 |     -        0 
+   22812 Barkskin                                 |   0.8   0.00   0.0        -     -       0 |   1.5   0.00   0.0        -     -       0 |     -        0 
+  102543 Incarnation: Avatar of Ashamane          |   0.8   0.00   0.0        -     -       0 |   1.0   0.00   0.0        -     -       0 |     -        0 
+   93985 Skull Bash                               |   3.3   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+    1126 Mark of the Wild                         |     -      -     -        -     -       - |   0.5   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+ 1243807 Frantic Frenzy                           |   1.7   0.00   0.0        -     -       0 |   1.0   0.00   0.0        -     -       0 |     -        0 
+    5217 Tiger's Fury                             |   2.5   0.00   0.0        -     -       0 |   1.5   0.00   0.0        -     -       0 |     -        0 
+ 1297761 Voracious Heart of Ula'tek               |   0.8   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+ 1236994 Potion of Recklessness                   |   0.8   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+    2782 Remove Corruption                        |     -      -     -        -     -       - |   3.6   0.00   0.0        -     -       0 |     -        0 ours-only (cast)

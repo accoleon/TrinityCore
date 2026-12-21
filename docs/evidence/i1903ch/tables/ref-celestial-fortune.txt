@@ -1,0 +1,21 @@
+CF events by matched source heal (source actor, spell, tick): n, of heals of that kind, ratio
+  (1, 1263408, False) Vital Flame 526 / 1025 ratio med 0.70
+  (1, 124507, False) Gift of the Ox 22 / 39 ratio med 0.70
+  (3, 61295, True) Riptide 9 / 15 ratio med 0.70
+  (3, 73921, False) Healing Rain 8 / 24 ratio med 0.70
+  (1, 1265145, True) Refreshing Drink 8 / 20 ratio med 0.70
+  (3, 382024, True) Earthliving Weapon 5 / 13 ratio med 0.70
+  (17, 1267745, True) Stormstream Totem 5 / 15 ratio med 0.70
+  (23, 52042, True) Healing Stream Totem 5 / 14 ratio med 0.70
+  (3, 1064, False) Chain Heal 3 / 6 ratio med 0.70
+  (1, 1287908, False) Rune of Self-Mending 2 / 2 ratio med 0.70
+  (1, 383701, False) Gai Plin's Imperial Brew 2 / 9 ratio med 0.70
+  (1, 1271045, False) Harmonic Surge 2 / 6 ratio med 0.70
+  (3, 382311, False) Ancestral Awakening 1 / 1 ratio med 0.70
+  (3, 462425, False) Tidewaters 1 / 4 ratio med 0.70
+  (17, 458357, False) Chain Heal 1 / 3 ratio med 0.70
+  (20, 458357, False) Chain Heal 1 / 2 ratio med 0.70
+  (1, 1295247, False) Concentrated Silvermoon Health Potion 1 / 1 ratio med 0.70
+  (3, 61295, False) Riptide 1 / 3 ratio med 0.70
+  (3, 1287665, True) Rune of Lingering 1 / 1 ratio med 0.70
+all non-CF heal kinds on tank: [('Vital Flame', 1, False, 1025), ('Gift of the Ox', 1, False, 39), ('Healing Rain', 3, False, 24), ('Leech', 1, False, 20), ('Refreshing Drink', 1, True, 20), ('Riptide', 3, True, 15), ('Stormstream Totem', 17, True, 15), ('Healing Stream Totem', 23, True, 14), ('Earthliving Weapon', 3, True, 13), ('Earth Shield', 3, False, 10), ("Gai Plin's Imperial Brew", 1, False, 9), ('Chain Heal', 3, False, 6), ('Harmonic Surge', 1, False, 6), ('Tidewaters', 3, False, 4), ('Riptide', 3, False, 3), ('Chain Heal', 17, False, 3), ('Rune of Self-Mending', 1, False, 2), ('Chain Heal', 20, False, 2), ('Ancestral Awakening', 3, False, 1), ('Stormswell', 17, True, 1), ('Chi Burst', 1, False, 1), ('Healing Wave', 3, False, 1), ('Rune of Unleashed Fire', 3, False, 1), ('Concentrated Silvermoon Health Potion', 1, False, 1), ('Rune of Lingering', 3, True, 1)]
