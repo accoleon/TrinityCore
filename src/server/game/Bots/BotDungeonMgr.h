@@ -360,6 +360,10 @@ public:
     /// true with the spot in \a x / \a y / \a z when the member stands there (every ranged member and healer; a melee
     /// member whose target stands outside the shelter). False leaves the member's posture in charge.
     bool ShelterSpot(Player* member, Unit* target, float& x, float& y, float& z);
+    /// The spot of \a member, a fighting non-tank member of a run, while it stands where an un-engaged waypoint patrol's
+    /// path comes within the patrol's aggro reach in the next `BOT_DUNGEON_PATROL_STAND_HORIZON_MS`: a point beside the
+    /// tank that the patrol's walk does not reach (`Group.pull.patrol_stand`). False leaves the member's posture in charge.
+    bool PatrolStandSpot(Player* member, float& x, float& y, float& z);
 
     /// One entry per live run, for `.bots dungeon status`.
     struct RunStatus
@@ -1032,6 +1036,17 @@ private:
             float SightSpreadYd = 0.0f;   // the spread the pull's start, stop and end test the target's point with
             std::set<ObjectGuid> SightDone;   // bot-state: owner Run
             std::map<ObjectGuid, std::array<float, 3>> SightMemberSpot;   // bot-state: owner Run
+            /// `PatrolStandSpot`: per member its spot off a patrol's path and until when it holds (getMSTime), and when the
+            /// member's own point was last tested.
+            struct PatrolStand
+            {
+                float X = 0.0f;
+                float Y = 0.0f;
+                float Z = 0.0f;
+                uint32 UntilMs = 0;
+                uint32 TestedMs = 0;
+            };
+            std::map<ObjectGuid, PatrolStand> PatrolStands;   // bot-state: owner Run
         };
         SpotState Spot;
 

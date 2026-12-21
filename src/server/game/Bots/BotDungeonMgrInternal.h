@@ -119,6 +119,13 @@ namespace BotDungeonDetail
     /// this much more than their aggro reach of it), and the step along the head-to-spot line.
     constexpr float BOT_DUNGEON_HOLD_DRAW_PATROL_SEARCH_YD = 40.0f;
     constexpr float BOT_DUNGEON_HOLD_DRAW_STEP_YD = 3.0f;
+    /// `PatrolStandSpot`: a member moves beside the tank when a patrol's walk reaches its point within the horizon (with
+    /// the extra reach), at the offset from the tank; the spot holds that long, and a member's point is tested that often.
+    constexpr uint32 BOT_DUNGEON_PATROL_STAND_HORIZON_MS = 15000;
+    constexpr float BOT_DUNGEON_PATROL_STAND_EXTRA_YD = 3.0f;
+    constexpr float BOT_DUNGEON_PATROL_STAND_OFFSET_YD = 3.0f;
+    constexpr uint32 BOT_DUNGEON_PATROL_STAND_HOLD_MS = 6000;
+    constexpr uint32 BOT_DUNGEON_PATROL_STAND_TEST_MS = 1000;
     /// The party's melee spread round a target the tank fights: the yards the chase test adds to every
     /// un-engaged hostile's aggro radius around the target's point.
     constexpr float BOT_DUNGEON_PARTY_SPREAD_YD = 8.0f;

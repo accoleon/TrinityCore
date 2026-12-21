@@ -905,8 +905,10 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
     if (!isTank)
     {
         float sx = 0.0f, sy = 0.0f, sz = 0.0f;
-        // The sight pull's point, or the member's shelter spot while the party shelters from an instance hazard.
-        if (sBotDungeonMgr->SightPullSpot(me, sx, sy, sz) || sBotDungeonMgr->ShelterSpot(me, target, sx, sy, sz))
+        // The sight pull's point, the member's shelter spot while the party shelters from an instance hazard, or a spot
+        // beside the tank while the member stands where an un-engaged patrol walks in soon.
+        if (sBotDungeonMgr->SightPullSpot(me, sx, sy, sz) || sBotDungeonMgr->ShelterSpot(me, target, sx, sy, sz)
+            || sBotDungeonMgr->PatrolStandSpot(me, sx, sy, sz))
         {
             _meleeChaseGenerator = nullptr;
             MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
