@@ -2625,13 +2625,21 @@ namespace BotRotationDsl
                     return Value::Num(AnyAuraWith(holder, uint32(EvalNumber(*node.Args[0], ctx, element))) ? 1 : 0);
                 }
                 // `has_my_aura(id)`: the element's (or the bot's) copy of the aura that the bot itself cast - a member
-                // carrying only another healer's Rejuvenation does not count.
+                // carrying only another healer's Rejuvenation does not count. `has_my_aura(id, ms)`: that copy has more
+                // than ms milliseconds left (a permanent aura always has), so `not has_my_aura(id, ms)` is "missing or
+                // inside its refresh window".
                 case G_HasMyAura:
                 {
                     if (node.Args.empty())
                         return Value::Num(0);
                     Unit* const holder = (element && element->Unit) ? element->Unit : bot;
-                    return Value::Num(holder->GetAura(uint32(EvalNumber(*node.Args[0], ctx, element)), bot->GetGUID()) ? 1 : 0);
+                    Aura const* const aura = holder->GetAura(uint32(EvalNumber(*node.Args[0], ctx, element)), bot->GetGUID());
+                    if (!aura)
+                        return Value::Num(0);
+                    if (node.Args.size() >= 2 && aura->GetDuration() >= 0
+                        && int64(aura->GetDuration()) <= EvalNumber(*node.Args[1], ctx, element))
+                        return Value::Num(0);
+                    return Value::Num(1);
                 }
                 case G_FindAura:            return Value::Num(node.Args.empty() ? 0 : (AnyAuraWith(bot, uint32(EvalNumber(*node.Args[0], ctx, element))) ? 1 : 0));
                 case G_AuraStacks:
