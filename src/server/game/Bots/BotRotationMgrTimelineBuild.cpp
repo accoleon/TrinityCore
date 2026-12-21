@@ -23,6 +23,7 @@
 #include "BotCombatMetrics.h"
 #include "BotDungeonMgr.h"
 #include "BotEncounter.h"
+#include "BotPullApproachOrders.h"
 #include "BotPullPlanOrders.h"
 #include "BotInstanceController.h"
 #include "BotOrderEmit.h"
@@ -813,7 +814,7 @@ namespace
                 // Out of reach (walking in, or chasing a tank that brings a chained gather to its stand): when it arrives.
                 if (!entry.InRange)
                 {
-                    uint32 const walkMs = sBotLfgMgr->IsPartyTank(victimMember) ? sBotDungeonMgr->PullStandWalkMs(victimMember) : 0;
+                    uint32 const walkMs = sBotLfgMgr->IsPartyTank(victimMember) ? BotPullApproachOrders::StandWalkMs(victimMember) : 0;
                     entry.ArriveMs = BotHealProjectMath::ArrivalMs(enemy->GetExactDist(victimMember), enemy->GetMeleeRange(victimMember),
                         enemy->GetSpeed(MOVE_RUN), walkMs);
                 }

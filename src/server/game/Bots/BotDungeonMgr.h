@@ -90,6 +90,9 @@ struct BotInstanceRoutePoint;
 /// boss handling, no loot rules, no completion handshake, and no instance route
 /// or waypoint data - "deeper into the instance" is exactly "the nearest pack
 /// that is still alive", so a run stops where its search radius stops.
+class BotInstanceController;
+namespace BotTankOrders { struct GroundStepper; }
+
 class TC_GAME_API BotDungeonMgr
 {
 public:
@@ -315,15 +318,6 @@ public:
     /// began (the puller reached it; at least 1), while that chain still gathers or fights; 0 otherwise. Every member reads
     /// it: the rotations hold their major cooldowns while the gather is drawn and spend them from the stand's start.
     uint32 PullStandMs(Player* bot) const;
-    /// The rotation gate `pack_stacked(yd, pct)`: the pack of `bot`'s run's chained gather stands stacked on its puller. False
-    /// while the puller draws the gather or brings it back (`PullGatherPhase` 1); at the stand (phase 2) true once at least
-    /// \a pct percent of the creatures fighting the party stand within \a yd yards of the puller; true otherwise (no chained
-    /// gather, or the stand ended: the pack collapsed or the stand's bound passed). The rotations hold their burst cooldowns
-    /// on it, as the reference players hold them until the gathered pack is compacted on the tank.
-    bool PullPackStacked(Player* bot, float yd, float pct) const;
-    /// While \a bot draws a chained gather toward a `Party` stand (`PullGatherPhase` 1): the milliseconds its walk to the
-    /// stand spot still takes at its run speed (the creatures chasing it reach it only after it stops); 0 otherwise.
-    uint32 PullStandWalkMs(Player* bot) const;
 
     /// The run's first gather owns `bot`'s movement - it is
     /// walking to a placed party object to take from it, or it is a placer
@@ -934,11 +928,6 @@ private:
             /// lane's keystone lust qualifies there when the chain holds a `lust` route pull, and the rotation gate `stand_ms`
             /// counts from it.
             uint32 StandAtMs = 0;
-            /// The tank's step out of a pile of ground areas while it holds a gathered pack (`TankHoldsSpotLocked`): the
-            /// spot, while the step runs, and the last step's start.
-            Position GroundStep;
-            bool GroundStepping = false;
-            uint32 GroundStepMs = 0;
             /// The gather ring's last refused cast (`GatherRing`): the next try waits `GATHER_RING_RETRY_MS`.
             uint32 RingFailedMs = 0;
         };
@@ -2201,13 +2190,6 @@ private:
     /// A `Party` stand's members' wait point, from the puller's walk back to it: their stop point until the stand is clear of every creature not fighting the
     /// party, the stand from then on.
     void ChainPartyWait(Player* bot, Run& run);
-    /// A `Party` stand's members while the tank draws: the wait point walks up the tank's trail to its point nearest the
-    /// stand that is clear, far enough behind the tank and out of reach of the drawn creatures and the stand's own pack,
-    /// and moves to the stand once the tank turns back to draw that pack.
-    void ChainPartyApproach(Player* bot, Run& run, uint32 now);
-    /// The tank holding a gathered pack (`Chain.ChainFighting`) on a pile of ground areas steps out of it with the pack:
-    /// true while the step runs.
-    bool TankGroundStep(Player* tank, Run& run);
     /// The tagger's step: walks to the next tag creature not fighting the party yet; false when none is left (it walks to
     /// the stand like the other members).
     bool ChainTagStep(Player* bot, Run& run);
@@ -2219,7 +2201,7 @@ private:
     /// Whether a member standing at \a x, \a y, \a z is outside every creature's aggro radius that does not fight the
     /// party (the chain's un-engaged creatures included).
     bool ChainPointClear(Player* bot, Run const& run, float x, float y, float z) const;
-    bool TankHoldsSpotLocked(Player* tank, Run& run, Unit* target, bool* gateChase);
+    bool TankHoldsSpotLocked(BotInstanceController& controller, Player* tank, Run& run, Unit* target, bool* gateChase);
     /// Whether at least one melee point round \a target was tested and every one is inside an un-engaged creature's
     /// aggro radius or patrol course; \a outBoss is an encounter boss among the blockers (or null), \a outBlocker the
     /// blocker with the least margin. The points are tested the way the melee gate tests them (ground at melee reach on
@@ -2454,6 +2436,7 @@ private:
     friend class BotBoonOrders;
     friend class BotCarryOrders;
     friend class BotPullApproachOrders;
+    friend struct BotTankOrders::GroundStepper;
     friend class BotRecoveryOrders;
     /// The event-summoned bosses of every map that has rows in
     /// `world.instance_event_summoned` (map id -> the rows). Loaded once, read by

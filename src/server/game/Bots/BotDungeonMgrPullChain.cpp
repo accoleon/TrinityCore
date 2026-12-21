@@ -23,11 +23,7 @@ namespace
 {
     /// The members' wait radius round a chained pull's wait point.
     constexpr float BOT_DUNGEON_CHAIN_MEMBER_YD = 6.0f;
-    // The gather's trail: a point every 3 yd of the tank's walk; the members wait at the newest point at least 12 yd
-    // behind the tank, re-chosen every 500 ms, and walk up the trail in steps of 8 yd.
-    constexpr float BOT_DUNGEON_CHAIN_TRAIL_STEP_YD = 3.0f;
-    constexpr float BOT_DUNGEON_CHAIN_TRAIL_BACK_YD = 12.0f;
-    constexpr uint32 BOT_DUNGEON_CHAIN_WAIT_PICK_MS = 500;
+    // The members walk up the gather's trail in steps of 8 yd.
     constexpr float BOT_DUNGEON_CHAIN_WALK_STEP_YD = 8.0f;
     // The members keep their wait point while the tank stands within this of it and the point stays clear: they stand
     // (a healer casts) while the tank draws nearby, and walk up the trail only when it leaves their reach.
@@ -38,11 +34,6 @@ namespace
     // The gather's stand at the puller: the members stand at a trail point this far behind it (a healer in reach, the melee
     // members a step from the pack the puller holds).
     constexpr float BOT_DUNGEON_CHAIN_STAND_BACK_YD = 8.0f;
-    // A `Party` stand's members walking up the tank's trail keep this far from the stand's own pack not yet drawn and
-    // from the creatures the tank draws: the healer's heals reach the tank at the stand from there (a healer that heals
-    // on its way stands to cast and reaches the stand seconds after the tank).
-    constexpr float BOT_DUNGEON_CHAIN_OWN_KEEP_YD = 28.0f;
-    constexpr float BOT_DUNGEON_CHAIN_DRAWN_KEEP_YD = 25.0f;
 
     // A tagger gives a tag creature up when it has walked to it this long without drawing it.
     constexpr uint32 BOT_DUNGEON_CHAIN_TAG_MS = 15000;
@@ -162,91 +153,6 @@ void BotDungeonMgr::ChainPartyWait(Player* bot, Run& run)
         .Real("x", run.Chain.StandPos.GetPositionX()).Real("y", run.Chain.StandPos.GetPositionY())
         .Real("tank_yd", bot->GetExactDist2d(run.Chain.StandPos)).Real("tank_hp_pct", bot->GetHealthPct())
         .Real("seconds", run.Chain.ChainStartMs ? getMSTimeDiff(run.Chain.ChainStartMs, getMSTime()) / 1000.0 : 0.0).Emit();
-}
-
-void BotDungeonMgr::ChainPartyApproach(Player* bot, Run& run, uint32 now)
-{
-    if (run.Chain.ChainTrail.empty())
-    {
-        run.Chain.ChainTrail.emplace_back(run.Chain.ChainStopX, run.Chain.ChainStopY, run.Chain.ChainStopZ);
-        run.Chain.ChainWaitIdx = 0;
-        run.Chain.ChainWaitMs = 0;
-    }
-    if (bot->GetExactDist2d(run.Chain.ChainTrail.back()) >= BOT_DUNGEON_CHAIN_TRAIL_STEP_YD)
-        run.Chain.ChainTrail.emplace_back(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
-    if (run.Chain.ChainWaitMs && getMSTimeDiff(run.Chain.ChainWaitMs, now) < BOT_DUNGEON_CHAIN_WAIT_PICK_MS)
-        return;
-    run.Chain.ChainWaitMs = now ? now : 1;
-    if (run.Chain.ChainWait.GetExactDist2d(run.Chain.StandPos) < 0.5f)
-        return;
-
-    Group* const group = bot->GetGroup();
-    // The stand's own pack (the puller's last legs, `StandOwn`): the members take the stand once the puller turns back to
-    // draw it; until then they keep out of its reach.
-    std::vector<Creature const*> ownLeft;
-    bool turning = false;
-    for (std::size_t i = 0; i < run.Pull.WalkLegs.size(); ++i)
-    {
-        auto const& leg = run.Pull.WalkLegs[i];
-        if (!leg.StandOwn)
-            continue;
-        turning = turning || i == run.Pull.WalkLegIdx;
-        auto const note = [&](ObjectGuid const& guid)
-        {
-            if (Creature const* const creature = ObjectAccessor::GetCreature(*bot, guid); creature && creature->IsAlive()
-                && !FightsParty(creature, group))
-                ownLeft.push_back(creature);
-        };
-        note(leg.Target);
-        for (ObjectGuid const& guid : leg.Members)
-            note(guid);
-    }
-    if (turning)
-    {
-        run.Chain.ChainWait = run.Chain.StandPos;
-        RunRow("pull", "chain", bot, run.Group, run.InstanceId).Str("result", "stand_turn").UInt("chain", run.Chain.ChainId)
-            .Real("tank_yd", bot->GetExactDist2d(run.Chain.StandPos)).UInt("own_left", uint32(ownLeft.size()))
-            .Real("tank_hp_pct", bot->GetHealthPct())
-            .Real("seconds", run.Chain.ChainStartMs ? getMSTimeDiff(run.Chain.ChainStartMs, now) / 1000.0 : 0.0).Emit();
-        return;
-    }
-
-    // The creatures the puller draws chase it along its trail: the members' point keeps out of their reach.
-    std::vector<Creature const*> drawn;
-    for (ObjectGuid const& guid : run.Pack)
-        if (Creature const* const creature = ObjectAccessor::GetCreature(*bot, guid); creature && creature->IsAlive()
-            && FightsParty(creature, group))
-            drawn.push_back(creature);
-    auto const keeps = [&](Position const& point)
-    {
-        for (Creature const* const creature : ownLeft)
-            if (creature->GetExactDist2d(point) < BOT_DUNGEON_CHAIN_OWN_KEEP_YD)
-                return false;
-        for (Creature const* const creature : drawn)
-            if (creature->GetExactDist2d(point) < BOT_DUNGEON_CHAIN_DRAWN_KEEP_YD)
-                return false;
-        return ChainPointClear(bot, run, point.GetPositionX(), point.GetPositionY(), point.GetPositionZ());
-    };
-    float best = run.Chain.ChainWait.GetExactDist2d(run.Chain.StandPos) - BOT_DUNGEON_CHAIN_TRAIL_STEP_YD;
-    int32 chosen = -1;
-    for (size_t i = run.Chain.ChainWaitIdx + 1; i < run.Chain.ChainTrail.size(); ++i)
-    {
-        Position const& point = run.Chain.ChainTrail[i];
-        float const standYd = point.GetExactDist2d(run.Chain.StandPos);
-        if (standYd >= best || bot->GetExactDist2d(point) < BOT_DUNGEON_CHAIN_TRAIL_BACK_YD || !keeps(point))
-            continue;
-        best = standYd;
-        chosen = int32(i);
-    }
-    if (chosen < 0)
-        return;
-    run.Chain.ChainWait = run.Chain.ChainTrail[chosen];
-    run.Chain.ChainWaitIdx = uint32(chosen);
-    RunRow("pull", "chain", bot, run.Group, run.InstanceId).Str("result", "party_approach").UInt("chain", run.Chain.ChainId)
-        .Real("x", run.Chain.ChainWait.GetPositionX()).Real("y", run.Chain.ChainWait.GetPositionY()).Real("stand_yd", best)
-        .Real("tank_yd", bot->GetExactDist2d(run.Chain.ChainWait)).UInt("trail_idx", uint32(chosen))
-        .UInt("own_left", uint32(ownLeft.size())).UInt("drawn", uint32(drawn.size()))
-        .Real("seconds", run.Chain.ChainStartMs ? getMSTimeDiff(run.Chain.ChainStartMs, now) / 1000.0 : 0.0).Emit();
 }
 
 namespace

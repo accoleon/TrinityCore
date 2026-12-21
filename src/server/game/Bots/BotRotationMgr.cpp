@@ -29,6 +29,7 @@
 #include "BotHealPredict.h"
 #include "BotConsumables.h"
 #include "BotDungeonMgr.h"
+#include "BotPullApproachOrders.h"
 #include "BotInstanceController.h"
 #include "BotPrePull.h"
 #include "BotLfgMgr.h"
@@ -895,7 +896,7 @@ namespace BotRotationDsl
         { "stand_ms",                G_StandMs,              false },
         // The pack of the run's chained gather stands stacked on its puller: at least the second argument's percent of the
         // creatures fighting the party within the first argument's yards of it at the stand, false while the gather is drawn,
-        // true outside a chained gather and once the stand ended (`BotDungeonMgr::PullPackStacked`).
+        // true outside a chained gather and once the stand ended (`BotPullApproachOrders::PackStacked`).
         { "pack_stacked",            G_PackStacked,          false, 2 },
         { "carries",                 G_Carries,              false, 1 },
         { "movement_is_flying",      G_MovementIsFlying,     false },
@@ -3298,7 +3299,7 @@ namespace BotRotationDsl
                 case G_PackStacked:
                     if (node.Args.size() < 2)
                         return Value::Num(1);
-                    return Value::Num(sBotDungeonMgr->PullPackStacked(bot, float(EvalNumber(*node.Args[0], ctx, element)),
+                    return Value::Num(BotPullApproachOrders::PackStacked(bot, float(EvalNumber(*node.Args[0], ctx, element)),
                         float(EvalNumber(*node.Args[1], ctx, element))) ? 1 : 0);
                 case G_Carries:
                 {

@@ -54,7 +54,18 @@ public:
     /// clear's range), by the point (\a x, \a y, \a z) or on the straight walk of \a puller to it; null when none.
     static Creature* RouteGuard(Player* puller, BotDungeonMgr::Run& run, float x, float y, float z);
 
+    /// The rotation gate `pack_stacked(yd, pct)`: the pack of \a bot's run's chained gather stands stacked on its puller. False
+    /// while the puller draws the gather or brings it back (`PullGatherPhase` 1); at the stand (phase 2) true once at least
+    /// \a pct percent of the creatures fighting the party stand within \a yd yards of the puller; true otherwise (no chained
+    /// gather, or the stand ended: the pack collapsed or the stand's bound passed). The rotations hold their burst cooldowns
+    /// on it, as the reference players hold them until the gathered pack is compacted on the tank.
+    static bool PackStacked(Player* bot, float yd, float pct);
+    /// While \a bot draws a chained gather toward a `Party` stand (`PullGatherPhase` 1): the milliseconds its walk to the
+    /// stand spot still takes at its run speed (the creatures chasing it reach it only after it stops); 0 otherwise.
+    static uint32 StandWalkMs(Player* bot);
+
 private:
+    static void PartyApproach(Player* bot, BotDungeonMgr::Run& run, uint32 now);
     static uint32 FindChain(Player* tank, BotDungeonMgr::Run const& run, std::vector<uint64>& spawns);
     static void MakePlan(Player* tank, BotDungeonMgr::Run& run, uint32 now);
     static void Advance(BotOrder::Board& board, Player* tank, BotDungeonMgr::Run& run, uint32 now);

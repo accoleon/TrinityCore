@@ -117,6 +117,11 @@ namespace BotDungeonDetail
     /// The party's melee spread round a target the tank fights: the yards the chase test adds to every
     /// un-engaged hostile's aggro radius around the target's point.
     constexpr float BOT_DUNGEON_PARTY_SPREAD_YD = 8.0f;
+    /// The gather's trail: a point every 3 yd of the tank's walk; the members wait at the newest point at least 12 yd
+    /// behind the tank, re-chosen every 500 ms.
+    constexpr float BOT_DUNGEON_CHAIN_TRAIL_STEP_YD = 3.0f;
+    constexpr float BOT_DUNGEON_CHAIN_TRAIL_BACK_YD = 12.0f;
+    constexpr uint32 BOT_DUNGEON_CHAIN_WAIT_PICK_MS = 500;
     constexpr float BOT_DUNGEON_SIGHT_RING_STEP_YD = 3.0f;
     constexpr uint32 BOT_DUNGEON_SIGHT_BEARINGS = 16;
     constexpr uint32 BOT_DUNGEON_SIGHT_MAX_PATHS = 12;

@@ -18,9 +18,11 @@
 #ifndef TRINITYCORE_BOT_TANK_ORDERS_H
 #define TRINITYCORE_BOT_TANK_ORDERS_H
 
+#include "BotDungeonMgr.h"
 #include "BotOrderBoard.h"
 #include "Define.h"
 #include "ObjectGuid.h"
+#include "Position.h"
 #include <map>
 #include <optional>
 #include <set>
@@ -47,6 +49,16 @@ class Map;
 /// `BotAI::ResolveTankThreatPick`).
 namespace BotTankOrders
 {
+    /// The tank's step out of a pile of ground areas while it holds a gathered pack (`GroundStepper`): the chain it belongs
+    /// to, the spot while the step runs, and the last step's start.
+    struct GroundStepState
+    {
+        uint32 ChainId = 0;
+        Position Spot;
+        bool Stepping = false;
+        uint32 StartMs = 0;
+    };
+
     /// The lane's state: the tank each boss is held on, per party, and each tank's tank soak set end.
     struct State
     {
@@ -55,7 +67,15 @@ namespace BotTankOrders
         std::map<ObjectGuid, uint32> LastTauntMs;                       // bot-state: owner State - boss -> getMSTime()
         std::map<ObjectGuid, std::map<ObjectGuid, uint32>> PullMs;      // bot-state: owner State - party -> boss -> getMSTime() first planned
         std::map<ObjectGuid, std::set<ObjectGuid>> Opened;              // bot-state: owner State - party -> bosses given their opening taunt
+        std::map<ObjectGuid, GroundStepState> GroundStep;               // bot-state: owner State - tank -> its ground step
         uint32 LastPlanMs = 0;
+    };
+
+    /// The tank holding a gathered pack (`Run::Chain.ChainFighting`) on a pile of ground areas steps out of it with the
+    /// pack: `Step` is true while the step runs. Called by `BotDungeonMgr::TankHoldsSpotLocked`.
+    struct TC_GAME_API GroundStepper
+    {
+        static bool Step(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run);
     };
 
     /// The controller's tick.

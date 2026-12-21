@@ -17,6 +17,7 @@
 
 #include "BotTankOrders.h"
 #include "BotAI.h"
+#include "BotDungeonMgrInternal.h"
 #include "BotEncounter.h"
 #include "BotHazardMgr.h"
 #include "BotInstanceController.h"
@@ -93,6 +94,21 @@ namespace
         }
         return false;
     }
+}
+
+namespace
+{
+    /// A ground area this close to the tank counts toward the pile.
+    constexpr float GROUND_PILE_YD = 8.0f;
+    /// The pile: this many ground areas within `GROUND_PILE_YD`, one of them over the tank.
+    constexpr uint32 GROUND_PILE_COUNT = 3;
+    /// The step's rings round the tank and its bearings.
+    constexpr float GROUND_STEP_RINGS_YD[] = { 9.0f, 12.0f, 15.0f };
+    constexpr uint32 GROUND_STEP_BEARINGS = 16;
+    /// A step ends on arrival (within this) or after `GROUND_STEP_MAX_MS`; the next waits `GROUND_STEP_GAP_MS` from its start.
+    constexpr float GROUND_STEP_ARRIVE_YD = 1.5f;
+    constexpr uint32 GROUND_STEP_MAX_MS = 4000;
+    constexpr uint32 GROUND_STEP_GAP_MS = 6000;
 }
 
 namespace BotTankOrders
@@ -538,3 +554,109 @@ namespace BotTankOrders
         BotOrder::EmitChanges(board, map);
     }
 }
+
+bool BotTankOrders::GroundStepper::Step(BotInstanceController& controller, Player* tank, BotInstanceController::Run& run)
+{
+    uint32 const now = getMSTime();
+    GroundStepState& step = controller.TankState().GroundStep[tank->GetGUID()];
+    if (step.ChainId != run.Chain.ChainId)
+        step = GroundStepState{ run.Chain.ChainId, {}, false, 0 };
+    MotionMaster* const motion = tank->GetMotionMaster();
+    if (step.Stepping)
+    {
+        Position const& spot = step.Spot;
+        if (tank->GetExactDist2d(spot) > GROUND_STEP_ARRIVE_YD && getMSTimeDiff(step.StartMs, now) < GROUND_STEP_MAX_MS)
+        {
+            if ((motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != POINT_MOTION_TYPE || !tank->isMoving())
+                && BotAI::MayMoveBot(tank, MoveOwner::Run, "tank_ground_step"))
+                motion->MovePoint(0, spot.GetPositionX(), spot.GetPositionY(), spot.GetPositionZ(), true);
+            return true;
+        }
+        step.Stepping = false;
+        RunRow("pull", "stand", tank, run.Group, run.InstanceId).Str("result", "ground_step_done").UInt("chain", run.Chain.ChainId)
+            .Real("spot_yd", tank->GetExactDist2d(spot)).UInt("step_ms", getMSTimeDiff(step.StartMs, now))
+            .Real("tank_hp_pct", tank->GetHealthPct()).Emit();
+        return false;
+    }
+    if (step.StartMs && getMSTimeDiff(step.StartMs, now) < GROUND_STEP_GAP_MS)
+        return false;
+    if (tank->IsNonMeleeSpellCast(false))
+        return false;
+
+    std::vector<std::pair<float, float>> centres;
+    std::vector<float> radii;
+    for (BotHazard::Hazard const& hazard : BotHazard::CollectShared(tank, BotHazard::SEARCH_RANGE))
+    {
+        if (!hazard.Source || hazard.Frontal || (!hazard.HasPoint && hazard.Source->ToUnit()))
+            continue;
+        float cx = 0.0f;
+        float cy = 0.0f;
+        BotHazard::GetCentre(hazard, cx, cy);
+        centres.push_back({ cx, cy });
+        radii.push_back(hazard.Radius + tank->GetCombatReach() + 0.5f);
+    }
+    uint32 near = 0;
+    bool under = false;
+    for (std::size_t i = 0; i < centres.size(); ++i)
+    {
+        float const yd = tank->GetExactDist2d(centres[i].first, centres[i].second);
+        near += yd <= GROUND_PILE_YD + radii[i] ? 1 : 0;
+        under = under || yd <= radii[i];
+    }
+    if (!under || near < GROUND_PILE_COUNT)
+        return false;
+
+    // The spot: out of every ground area, the fewest of them near it, the shortest step; clear of creatures not fighting the
+    // party, in sight and on the ground the tank walks.
+    float bestScore = std::numeric_limits<float>::max();
+    float bx = 0.0f, by = 0.0f, bz = 0.0f, bestYd = 0.0f;
+    uint32 bestNear = 0;
+    for (float const ringYd : GROUND_STEP_RINGS_YD)
+        for (uint32 k = 0; k < GROUND_STEP_BEARINGS; ++k)
+        {
+            float const angle = float(k) * 2.0f * float(M_PI) / float(GROUND_STEP_BEARINGS);
+            float x = tank->GetPositionX() + ringYd * std::cos(angle);
+            float y = tank->GetPositionY() + ringYd * std::sin(angle);
+            float z = tank->GetPositionZ();
+            tank->UpdateAllowedPositionZ(x, y, z);
+            if (std::fabs(z - tank->GetPositionZ()) > 3.0f)
+                continue;
+            bool inside = false;
+            uint32 around = 0;
+            for (std::size_t i = 0; i < centres.size(); ++i)
+            {
+                float const yd = std::hypot(x - centres[i].first, y - centres[i].second);
+                inside = inside || yd <= radii[i] + 1.0f;
+                around += yd <= GROUND_PILE_YD + radii[i] ? 1 : 0;
+            }
+            if (inside)
+                continue;
+            float const score = float(around) * 10.0f + ringYd;
+            if (score >= bestScore)
+                continue;
+            if (!tank->IsWithinLOS(x, y, z + 1.0f))
+                continue;
+            Creature* nearest = nullptr;
+            float margin = 0.0f;
+            if (!sBotDungeonMgr->ClearOfUnengaged(tank, run, x, y, z, nearest, margin, BOT_DUNGEON_PARTY_SPREAD_YD))
+                continue;
+            bestScore = score;
+            bx = x, by = y, bz = z;
+            bestYd = ringYd;
+            bestNear = around;
+        }
+    if (bestScore == std::numeric_limits<float>::max())
+        return false;
+    if (!BotAI::MayMoveBot(tank, MoveOwner::Run, "tank_ground_step"))
+        return false;
+    step.Spot.Relocate(bx, by, bz);
+    step.Stepping = true;
+    step.StartMs = now ? now : 1;
+    motion->MovePoint(0, bx, by, bz, true);
+    RunRow("pull", "stand", tank, run.Group, run.InstanceId).Str("result", "ground_step").UInt("chain", run.Chain.ChainId)
+        .UInt("grounds", uint32(centres.size())).UInt("near", near).UInt("spot_near", bestNear).Real("step_yd", bestYd)
+        .Real("x", bx).Real("y", by).Real("tank_hp_pct", tank->GetHealthPct())
+        .Real("seconds", run.Chain.StandAtMs ? getMSTimeDiff(run.Chain.StandAtMs, now) / 1000.0 : 0.0).Emit();
+    return true;
+}
+
