@@ -16,6 +16,7 @@
  */
 
 #include "BotAIInternal.h"
+#include "BotBoonOrders.h"
 
 namespace
 {
@@ -1318,6 +1319,10 @@ bool BotAI::UpdateCombatHazardAvoidance()
             float targetHp = -1.0f;
             if (left <= HAZARD_CAST_GRACE_MS)
                 why = "grace";
+            // A party boon's use (Den of Nalorakk's Burn Incense, 4 s) is finished in the ground and left after: a use
+            // broken at a gather's stand is not ordered again there.
+            else if (BotBoonOrders::HoldsBot(me))
+                why = "boon_use";
 
             if (Unit* const sourceUnit = threat->Source->ToUnit())
             {
