@@ -1090,11 +1090,12 @@ enum
     SPELL_RAZOR_DIVE_BLEED = 1238439,
     NPC_KEEN_EYED_STRIKER   = 241816,
     NPC_KEEN_EYED_STRIKER_2 = 245752,
-    STORED_VICTIM_ID       = 1238440     // the Striker's SmartScript stored-target list holding its previous dive victim
+    STORED_VICTIM_ID       = 1238440     // the Striker's SmartScript stored-target list (its previous dive victim) and counter (that dive's game time, ms)
 };
 
 constexpr float DiveRange = 50.0f;
 constexpr int32 KeepVictimPct = 27;
+constexpr uint32 InFlightMs = 2000;
 }
 
 // 1238440 - Razor Dive (Keen-Eyed Striker 241816/245752)
@@ -1124,7 +1125,9 @@ class spell_den_of_nalorakk_razor_dive : public SpellScript
         // Every player of the instance in reach, not only the Striker's threat list: while the tank gathers, the
         // Strikers' threat lists hold the tank and one or two taggers, and the retail first dives reach the healer 40 yd off.
         Unit* const top = striker->GetVictim();
-        // A player another Striker is diving at (its jump still in the air, the bleed not landed) counts as bleeding.
+        // A player another Striker dove at within InFlightMs counts as bleeding: its bleed has not landed yet (or the dive
+        // was dodged), and retail Strikers of one pack land on one player twice within 5 s 2% of the time.
+        uint32 const now = GameTime::GetGameTimeMS();
         GuidUnorderedSet inFlight;
         for (uint32 entry : { DenOfNalorakkRazorDive::NPC_KEEN_EYED_STRIKER, DenOfNalorakkRazorDive::NPC_KEEN_EYED_STRIKER_2 })
         {
@@ -1132,12 +1135,13 @@ class spell_den_of_nalorakk_razor_dive : public SpellScript
             striker->GetCreatureListWithEntryInGrid(others, entry, 100.0f);
             for (Creature* other : others)
             {
-                if (other == striker || other->GetMotionMaster()->GetCurrentMovementGeneratorType() != EFFECT_MOTION_TYPE)
+                if (other == striker)
                     continue;
                 if (SmartAI* const otherSmart = dynamic_cast<SmartAI*>(other->AI()))
-                    if (ObjectVector const* stored = otherSmart->GetScript()->GetStoredTargetVector(DenOfNalorakkRazorDive::STORED_VICTIM_ID, *other))
-                        for (WorldObject* victim : *stored)
-                            inFlight.insert(victim->GetGUID());
+                    if (now - otherSmart->GetScript()->GetCounterValue(DenOfNalorakkRazorDive::STORED_VICTIM_ID) < DenOfNalorakkRazorDive::InFlightMs)
+                        if (ObjectVector const* stored = otherSmart->GetScript()->GetStoredTargetVector(DenOfNalorakkRazorDive::STORED_VICTIM_ID, *other))
+                            for (WorldObject* victim : *stored)
+                                inFlight.insert(victim->GetGUID());
             }
         }
         std::vector<Player*> clean, bleeding;
@@ -1171,7 +1175,10 @@ class spell_den_of_nalorakk_razor_dive : public SpellScript
         if (!picked)
             return;
         if (smart)
+        {
             smart->GetScript()->StoreTargetList({ picked }, DenOfNalorakkRazorDive::STORED_VICTIM_ID);
+            smart->GetScript()->StoreCounter(DenOfNalorakkRazorDive::STORED_VICTIM_ID, GameTime::GetGameTimeMS(), 1);
+        }
         TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Keen-Eyed Striker {}: Razor Dive at {} ({}, {} clean, {} bleeding)", GameTime::GetGameTimeMS(),
             striker->GetInstanceId(), striker->GetGUID().ToString(), picked->GetName(), how, clean.size(), bleeding.size());
     }
