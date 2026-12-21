@@ -1088,7 +1088,8 @@ private:
             uint32 BoonActMs = 0;       // the last tick the puller walked to the boon: its stall clock runs only then
             ObjectGuid BoonGuard;       // the route creature the boon last waited for (`BotPullApproachOrders::RouteGuard`)
             /// A chained gather's party stand beside a boon spawn (`BotBoonOrders`): the chain whose stand formed there and
-            /// its spot, latched at the collapse; while that chain's gather or fight lasts the boon is used in the fight.
+            /// its spot, latched once the members wait by it or at the collapse; while that chain's gather or fight lasts
+            /// the boon is used there.
             uint32 BoonStandChain = 0;
             Position BoonStandPos;
             bool BoonAtStand = false;

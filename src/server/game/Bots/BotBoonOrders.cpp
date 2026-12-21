@@ -68,9 +68,13 @@ namespace
     constexpr uint32 BOON_TRY_MS = 250;
     // The use spell's reach (Burn Incense: Three Yards): the user stands this close to the creature before it clicks.
     constexpr float BOON_USE_YARDS = 2.0f;
-    // A chained gather's party stand this close to a boon spawn has the boon used in its fight (Den of Nalorakk's first
-    // stand is 28 yards from Warding Incense; the reference Feral burns it 27-31 s into the key, at the stand).
+    // A chained gather's party stand this close to a boon spawn has the boon used during its gather (Den of Nalorakk's first
+    // stand is 28 yards from Warding Incense; the reference Feral burns it 27-31 s into the key while the tank draws the
+    // pack, the gather running 16-31 s, and is back in Cat Form for the stand).
     constexpr float BOON_STAND_YARDS = 40.0f;
+    // The members' wait point of a chained gather this close to its party stand latches the stand's boon: the members
+    // are by the stand and the pack is still on the tank's walk, so the user's form and cast end before the pack arrives.
+    constexpr float BOON_STAND_WAIT_YARDS = 35.0f;
     // An issued order not acknowledged within this is refused{unknown}; a closed record stays this long.
     constexpr uint32 ORDER_ACK_MS = 2000;
     constexpr uint32 KEEP_MS = 60000;
@@ -104,8 +108,9 @@ namespace
         return controller.HasMember(member->GetGUID()) && member->GetGUID() != run.Tank && !sBotRotationMgr->IsPartyHealer(member);
     }
 
-    /// Whether the run fights at a chained gather's party stand the boon may be used from: the stand is latched once its
-    /// collapse began, and holds while that chain's gather or fight lasts.
+    /// Whether the run is at a chained gather's party stand the boon may be used from: the stand is latched once the
+    /// members' wait point comes within BOON_STAND_WAIT_YARDS of it (or its collapse began), and holds while that chain's
+    /// gather or fight lasts.
     bool AtStand(Run& run)
     {
         if (run.Wipe || run.Ending || (!run.Chain.ChainGathering && !run.Chain.ChainFighting))
@@ -113,7 +118,8 @@ namespace
             run.Gates.BoonStandChain = 0;
             return false;
         }
-        if (run.Chain.ChainGathering && run.Chain.StandKind == BotDungeonMgr::ChainStandKind::Party && run.Chain.StandAtMs
+        if (run.Chain.ChainGathering && run.Chain.StandKind == BotDungeonMgr::ChainStandKind::Party
+            && (run.Chain.StandAtMs || run.Chain.ChainWait.GetExactDist2d(run.Chain.StandPos) <= BOON_STAND_WAIT_YARDS)
             && run.Gates.BoonStandChain != run.Chain.ChainId)
         {
             run.Gates.BoonStandChain = run.Chain.ChainId;
@@ -512,7 +518,7 @@ void BotBoonOrders::Plan(BotInstanceController& controller, InstanceMap* map)
 
 bool BotBoonOrders::HoldsBot(Player const* bot)
 {
-    if (!bot || !bot->IsAlive() || !bot->IsInCombat() || !bot->GetMap() || !bot->GetMap()->IsDungeon())
+    if (!bot || !bot->IsAlive() || !bot->GetMap() || !bot->GetMap()->IsDungeon())
         return false;
     BotControllerRef const controller = BotControllerRef::OfObject(bot);
     if (!controller)

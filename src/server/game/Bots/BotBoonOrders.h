@@ -41,8 +41,8 @@ public:
     static void Plan(BotInstanceController& controller, InstanceMap* map);
     /// \a bot's tick (`BotDungeonMgr::UpdateBot`, the controller held): carries out its open boon order. Returns true
     /// while the order owns the bot's movement.
-    /// Whether \a bot carries out a boon order at a gather's stand in the fight: its walk to the spawn, the form and the
-    /// use's cast. The party layer gives it the bot's movement (`MoveOwner::Boon`) and the rotation holds meanwhile.
+    /// Whether \a bot carries out a boon order at a gather's stand, in or out of the fight: its walk to the spawn, the form
+    /// and the use's cast. The party layer gives it the bot's movement (`MoveOwner::Boon`) and the rotation holds meanwhile.
     static bool HoldsBot(Player const* bot);
     static bool Execute(BotInstanceController& controller, Player* bot, BotDungeonMgr::Run& run, uint32 now, bool movementOverridden);
 };
