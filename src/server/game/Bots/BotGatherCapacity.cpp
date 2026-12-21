@@ -28,6 +28,7 @@
 #include "Player.h"
 #include "SpellHistory.h"
 #include "Timer.h"
+#include "World.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -80,6 +81,8 @@ namespace
     constexpr double PRESSURE_TANK_PCT = 90.0;
     constexpr float PRESSURE_TANK_MIN_PCT = 50.0f;
     constexpr uint32 END_EMPTY_SAMPLES = 2;
+    // The least distance two route pulls' creatures count as drawn together at (the creature assistance radius when larger).
+    constexpr float LINK_MIN_YD = 10.0f;
 
     double AoeFactor(double n) { return n <= 1.0 ? std::max(n, 0.0) : std::pow(n, AOE_EXP); }
 
@@ -288,20 +291,55 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
     double const pool = double(tank->GetMaxHealth());
     bool const lust = LustReady(tank, members);
 
+    // A candidate is a prefix of the route pulls closed over the creature assistance radius: a later route pull with a
+    // creature that close to one of the candidate's is drawn with it (it assists, or stands where the fight is), so it
+    // counts in the candidate's projection and is taken with it.
+    float const linkYd = std::max(LINK_MIN_YD, sWorld->getFloatConfig(CONFIG_CREATURE_FAMILY_ASSISTANCE_RADIUS));
+    auto const linked = [&](uint32 a, uint32 b)
+    {
+        for (Creature const* const x : byPull[a])
+            for (Creature const* const y : byPull[b])
+                if (x->GetExactDist2d(y) <= linkYd)
+                    return true;
+        return false;
+    };
+    auto const closure = [&](std::size_t p)
+    {
+        std::set<uint32> taken(order.begin(), order.begin() + p);
+        for (bool grew = true; grew;)
+        {
+            grew = false;
+            for (uint32 const number : order)
+                if (!taken.count(number) && std::any_of(taken.begin(), taken.end(), [&](uint32 in) { return linked(in, number); }))
+                {
+                    taken.insert(number);
+                    grew = true;
+                }
+        }
+        return taken;
+    };
+
+    uint32 ceiling = 0;
+    for (auto const& [number, creatures] : byPull)
+        ceiling += uint32(creatures.size());
     std::ostringstream candidates;
-    std::vector<Target> targets;
-    std::size_t chosen = minPulls;
+    std::set<uint32> chosenSet;
+    std::set<uint32> lastSet;
     SimResult chosenSim;
     SimResult chosenKill;
     double chosenSurv = -1.0;
     char const* reason = "minimum";
     uint32 creaturesAt = 0;
-    for (std::size_t p = 1; p <= order.size(); ++p)
+    for (std::size_t p = minPulls; p <= order.size(); ++p)
     {
-        for (Creature* const creature : byPull[order[p - 1]])
-            targets.push_back({ double(creature->GetHealth()), double(creature->GetMaxHealth()) });
-        if (p < minPulls)
+        std::set<uint32> const taken = closure(p);
+        if (taken == lastSet)
             continue;
+        lastSet = taken;
+        std::vector<Target> targets;
+        for (uint32 const number : taken)
+            for (Creature* const creature : byPull[number])
+                targets.push_back({ double(creature->GetHealth()), double(creature->GetMaxHealth()) });
         SimResult const kill = Simulate(targets, d1, fit.InflowPerHealth, sustain, pool, lust);
         SimResult const margined = Simulate(targets, d1 / KILL_MARGIN, fit.InflowPerHealth, sustain, pool, lust);
         // The survival time: the tank's pool over its net loss with every creature of the candidate alive (inf: the
@@ -312,25 +350,22 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
         char a[16], b[16];
         candidates << targets.size() << ':' << Fmt(kill.Killed ? kill.KillSec : -1.0, a, sizeof(a)) << '/'
             << Fmt(survival, b, sizeof(b)) << (pass ? "+" : "-") << ' ';
-        if (p == minPulls || pass)
+        bool const first = chosenSet.empty();
+        if (first || pass)
         {
-            chosen = p;
+            chosenSet = taken;
             chosenSim = margined;
             chosenKill = kill;
             chosenSurv = survival;
             creaturesAt = uint32(targets.size());
-            reason = p == minPulls && !pass ? "minimum" : p == order.size() ? "full" : "capacity";
+            reason = first && !pass ? "minimum" : taken.size() == order.size() ? "full" : "capacity";
         }
-        if (!pass && p > minPulls)
+        if (!pass && !first)
             break;
     }
-    uint32 const ceiling = uint32(targets.size());
-    bool const trimmed = chosen < order.size();
+    bool const trimmed = chosenSet.size() < order.size();
     if (trimmed)
-    {
-        std::set<uint32> keep(order.begin(), order.begin() + chosen);
-        spawns.erase(std::remove_if(spawns.begin(), spawns.end(), [&](uint64 spawn) { return !keep.count(pullOfSpawn[spawn]); }), spawns.end());
-    }
+        spawns.erase(std::remove_if(spawns.begin(), spawns.end(), [&](uint64 spawn) { return !chosenSet.count(pullOfSpawn[spawn]); }), spawns.end());
 
     Decision& d = party.Open;
     d = Decision();
@@ -344,12 +379,13 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
     d.ProjSurvSec = chosenSurv;
     d.ProjInflow = chosenKill.InflowStart / BURST;
     d.ProjDamage = chosenKill.DamageStart;
-    for (std::size_t i = 0; i < chosen; ++i)
-        for (Creature* const creature : byPull[order[i]])
+    for (uint32 const number : chosenSet)
+        for (Creature* const creature : byPull[number])
             d.Creatures.insert(creature->GetGUID());
     std::ostringstream pulls;
-    for (std::size_t i = 0; i < chosen; ++i)
-        pulls << (i ? "," : "") << order[i];
+    for (uint32 const number : chosenSet)
+        pulls << (pulls.tellp() > 0 ? "," : "") << number;
+    std::size_t const chosen = chosenSet.size();
 
     RunRow("pull", "capacity", tank, run.Group, run.InstanceId).Str("result", "decide").UInt("chain", chain).UInt("seq", d.Seq)
         .UInt("key_level", run.PullRoute.KeyLevel).Str("candidates", candidates.str()).UInt("chosen", creaturesAt).UInt("ceiling", ceiling)
