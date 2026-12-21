@@ -26,6 +26,11 @@ include _kits/defend_hp.dsl 5277 21 35
 # Feint 1966 while the tank draws a chained gather and creatures attack the rogue (the tagger brings its tags to the stand:
 # the +24 reference Outlaw, Rq8vjW6TXLaMwYPA#1, Feints 3.4 s before its first stand), or on a hurt rogue.
 when in_combat and knows(1966) and ready(1966) and not has_aura(1966) and affordable(1966) and ((pull_gather == 1 and attackers >= 2) or self_hp_pct <= 50) -> cast 1966
+# Feint on a party-wide hit on its way that lands on the rogue (it is projected to lose 20 percent of its health within 3 s
+# while three or more members other than the tank are projected to lose 20 percent within 4 s: an area cast with its ticks,
+# a channel's or an aura's ticks, Feast of Misery), in a party (under 10 members): the reference Outlaw (Rq8vjW6TXLaMwYPA#1,
+# +24) Feints 57 times in the run, at a Feast of Misery's first tick.
+when in_combat and knows(1966) and ready(1966) and not has_aura(1966) and affordable(1966) and group_members < 10 and projected_loss_pct(3000) >= 20 and count(party_members, alive and role != tank and projected_loss_pct(4000) >= 20) >= 3 -> cast 1966
 # Lethal poison: Instant Poison 315584 (the reference Outlaw's: 315585 strikes 103/min on The Hoardmonger, Rq8vjW6TXLaMwYPA#1);
 # Wound Poison only when Instant Poison is not known. One lethal poison is up at a time (poison_class_up).
 # The poisons are applied out of combat only (they last an hour): the reference Outlaw casts none in a pull.

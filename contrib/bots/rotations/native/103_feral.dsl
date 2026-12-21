@@ -28,6 +28,12 @@ include _kits/defend_hp.dsl 22812 10 35
 include _kits/defend_deadly.dsl 61336 10
 # Survival Instincts 61336 on a hurt druid (the +24 reference Feral, Rq8vjW6TXLaMwYPA#1: 25 s into its first stand).
 when in_combat and knows(61336) and ready(61336) and self_hp_pct <= 50 and not has_aura(61336) -> cast 61336
+# On a party-wide hit on its way that lands on the druid (projected to lose 20 percent within 3 s while three or more members
+# other than the tank are projected to lose 20 percent within 4 s: Feast of Misery's ticks), in a party: Barkskin; Survival
+# Instincts when the druid is projected to lose half its health within 4 s or stands at 60 percent or less. The reference
+# Feral (Rq8vjW6TXLaMwYPA#1, +24) casts Barkskin at two of the four Feast of Misery casts (37.6 s, 134.4 s).
+when in_combat and knows(22812) and ready(22812) and group_members < 10 and not has_aura(22812) and not has_aura(61336) and projected_loss_pct(3000) >= 20 and count(party_members, alive and role != tank and projected_loss_pct(4000) >= 20) >= 3 -> cast 22812 self
+when in_combat and knows(61336) and ready(61336) and group_members < 10 and not has_aura(61336) and not has_aura(22812) and (projected_loss_pct(4000) >= 50 or self_hp_pct <= 60) and count(party_members, alive and role != tank and projected_loss_pct(4000) >= 20) >= 3 -> cast 61336
 # step 2: 1126 Mark of the Wild
 when knows(1126) and self_level >= 9 and ready(1126) and any(party_members, hp_pct > 0 and distance <= 40 and not has_aura(1126)) and not weapon_imbued(1126) and not poison_class_up(1126) and not heal_not_needed(1126) and not dot_still_running(1126) -> cast 1126
 # step 3: 768 Cat Form

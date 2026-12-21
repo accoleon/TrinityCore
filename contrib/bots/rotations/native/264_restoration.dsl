@@ -120,6 +120,17 @@ when knows(61295) and ready(61295) and group_members < 10 and pull_gather == 1 a
 # and magic health shares and its own heals hold its projection near its health 2.5 s later, so a Staggering tank at 90
 # percent or more stays out of the 85/90 bands (the reference casts 7 heals on its tank in those 30 s).
 when knows(444995) and ready(444995) and in_combat and group_members < 10 and stand_ms > 0 and self_mana_pct >= 15 and group_tank -> cast_at 444995 at group_tank
+# A party-wide hit on its way (three or more members other than the tank projected to lose 20 percent of their health
+# within 4 s: an area cast in progress with its ticks, a channel's or an aura's ticks already on them, such as Spirit of
+# Hunger's Feast of Misery, 5 ticks on every player within 60 yd), in a party (under 10 members): Healing Stream Totem at
+# once, then Chain Heal on the member projected lowest, ahead of the self heals and the single-target bands; Spirit Link
+# Totem once two members are at 60 percent or less while the hit still lands. The reference Restoration (Rq8vjW6TXLaMwYPA#1,
+# +24) drops Healing Stream Totem at the Feast of Misery cast or its first tick in all four, casts Chain Heal 1-4 times and
+# Healing Wave 0-2 times in each Feast's 5 s (61 percent of its first stand's healing on itself), and Spirit Link Totem at
+# the third tick of one Feast.
+when knows(5394) and ready(5394) and in_combat and group_members < 10 and self_mana_pct >= 10 and count(party_members, alive and role != tank and projected_loss_pct(4000) >= 20) >= 3 -> cast 5394 self
+when knows(98008) and ready(98008) and in_combat and group_members < 10 and not group_cooldown_claimed and count(party_members, alive and hp_pct <= 60 and distance <= 40) >= 2 and count(party_members, alive and role != tank and projected_loss_pct(3000) >= 20) >= 3 -> cast 98008
+when knows(1064) and self_level >= 10 and ready(1064) and in_combat and group_members < 10 and count(party_members, alive and role != tank and projected_loss_pct(4000) >= 20) >= 3 and target_projected_hp_pct <= 95 -> cast 1064 party_member
 # In a party (under 10 members) the healer heals itself first at 70 percent or less, or while its own projection falls under
 # 70 percent (the bleeds ticking on it count: Razor Dive 1238439 from the Keen-Eyed Strikers) and it is at 90 percent or
 # less, unless another member is at 35 percent or less while the healer stands above 50 percent: the reference Restoration
@@ -180,12 +191,13 @@ when knows(1064) and self_level >= 10 and ready(1064) and count(party_members, h
 # 2-piece's Healing Rain). Two members at 95 percent take Chain Heal.
 when knows(1064) and self_level >= 10 and ready(1064) and in_combat and group_members < 10 and count(party_members, hp_pct <= 95) >= 2 and target_hp_pct <= 90 -> cast 1064 party_member
 # Chain Lightning 188443 into a big pack (5 or more enemies within 10 yd of the victim) in a party while no member is under
-# 80 percent and none is projected under 70 percent (the heal projection: the bleeds ticking on a member count, so the
+# 80 percent, none is projected under 70 percent and no member other than the tank is projected to lose 15 percent within 4 s
+# (the damage rows below hold the same) (the heal projection: the bleeds ticking on a member count, so the
 # reference's stands under Razor Dive spend no global cooldown on damage): the reference spends a spare global cooldown there on it
 # (Rq8vjW6TXLaMwYPA#1, 9 casts in the run), not on Flame Shock or Lava Burst.
 # It comes after the Chain Heal rows: two members at 95 percent take Chain Heal first (the reference's 14.5 Chain Heals a minute
 # at its first stand, where ours spent those global cooldowns on Chain Lightning).
-when knows(188443) and ready(188443) and in_combat and victim and group_members < 10 and self_mana_pct >= 20 and target_enemies_within(10) >= 5 and count(party_members, hp_pct <= 80) == 0 and count(party_members, alive and projected_hp_pct < 70) == 0 -> cast 188443 victim
+when knows(188443) and ready(188443) and in_combat and victim and group_members < 10 and self_mana_pct >= 20 and target_enemies_within(10) >= 5 and count(party_members, hp_pct <= 80) == 0 and count(party_members, alive and projected_hp_pct < 70) == 0 and (group_members >= 10 or count(party_members, alive and role != tank and projected_loss_pct(4000) >= 15) == 0) -> cast 188443 victim
 # In a party (under 10 members) Healing Wave goes to a hurt member other than the tank, the most hurt band first: the
 # reference Restoration (Rq8vjW6TXLaMwYPA#1, +24) casts 20 of its 23 Healing Waves of route pulls 1-10 on itself and the
 # damage dealers (the Razor Dive bleeds) and 3 on the Brewmaster, whose own heals (Celestial Fortune, Gift of the Ox)
@@ -201,11 +213,11 @@ when knows(8004) and self_level >= 4 and ready(8004) and target_hp_pct <= 80 and
 # is at 90 percent or less (the Mythic+ reference spends one global cooldown of 62 s on damage in a pull). In a raid (10+ members) Flame Shock and
 # Lava Burst stay off: the raid finder reference player spends its spare global cooldowns on Lightning Bolt only.
 # step 8: 188443 Chain Lightning on two or more enemies (target_enemies_within counts the target), Lightning Bolt on one
-when knows(188443) and self_level >= 24 and ready(188443) and in_combat and not own_aura_up(188443) and not weapon_imbued(188443) and not poison_class_up(188443) and not heal_not_needed(188443) and not dot_still_running(188443) and count(party_members, hp_pct < 70) == 0 and (group_members >= 10 or count(party_members, hp_pct <= 90) == 0) and target_enemies_within(10) >= 2 -> cast 188443
+when knows(188443) and self_level >= 24 and ready(188443) and in_combat and not own_aura_up(188443) and not weapon_imbued(188443) and not poison_class_up(188443) and not heal_not_needed(188443) and not dot_still_running(188443) and count(party_members, hp_pct < 70) == 0 and (group_members >= 10 or count(party_members, hp_pct <= 90) == 0) and target_enemies_within(10) >= 2 and (group_members >= 10 or count(party_members, alive and role != tank and projected_loss_pct(4000) >= 15) == 0) -> cast 188443
 # step 9: 470411 Flame Shock. The cast only triggers 188389, whose aura holds the periodic damage, so the refresh gate reads
 # 188389 (on 470411 it never holds and Flame Shock was recast on every free global cooldown).
-when knows(470411) and self_level >= 10 and ready(470411) and in_combat and not own_aura_up(470411) and not weapon_imbued(470411) and not poison_class_up(470411) and not heal_not_needed(470411) and not dot_still_running(188389) and count(party_members, hp_pct < 70) == 0 and (group_members >= 10 or count(party_members, hp_pct <= 90) == 0) and group_members < 10 -> cast 470411
+when knows(470411) and self_level >= 10 and ready(470411) and in_combat and not own_aura_up(470411) and not weapon_imbued(470411) and not poison_class_up(470411) and not heal_not_needed(470411) and not dot_still_running(188389) and count(party_members, hp_pct < 70) == 0 and (group_members >= 10 or count(party_members, hp_pct <= 90) == 0) and group_members < 10 and (group_members >= 10 or count(party_members, alive and role != tank and projected_loss_pct(4000) >= 15) == 0) -> cast 470411
 # step 10: 51505 Lava Burst
-when knows(51505) and self_level >= 11 and ready(51505) and in_combat and not own_aura_up(51505) and not weapon_imbued(51505) and not poison_class_up(51505) and not heal_not_needed(51505) and not dot_still_running(51505) and count(party_members, hp_pct < 70) == 0 and (group_members >= 10 or count(party_members, hp_pct <= 90) == 0) and group_members < 10 -> cast 51505
+when knows(51505) and self_level >= 11 and ready(51505) and in_combat and not own_aura_up(51505) and not weapon_imbued(51505) and not poison_class_up(51505) and not heal_not_needed(51505) and not dot_still_running(51505) and count(party_members, hp_pct < 70) == 0 and (group_members >= 10 or count(party_members, hp_pct <= 90) == 0) and group_members < 10 and (group_members >= 10 or count(party_members, alive and role != tank and projected_loss_pct(4000) >= 15) == 0) -> cast 51505
 # step 11: 188196 Lightning Bolt
-when knows(188196) and self_level >= 1 and ready(188196) and in_combat and not own_aura_up(188196) and not weapon_imbued(188196) and not poison_class_up(188196) and not heal_not_needed(188196) and not dot_still_running(188196) and count(party_members, hp_pct < 70) == 0 and (group_members >= 10 or count(party_members, hp_pct <= 90) == 0) -> cast 188196
+when knows(188196) and self_level >= 1 and ready(188196) and in_combat and not own_aura_up(188196) and not weapon_imbued(188196) and not poison_class_up(188196) and not heal_not_needed(188196) and not dot_still_running(188196) and count(party_members, hp_pct < 70) == 0 and (group_members >= 10 or count(party_members, hp_pct <= 90) == 0) and (group_members >= 10 or count(party_members, alive and role != tank and projected_loss_pct(4000) >= 15) == 0) -> cast 188196
