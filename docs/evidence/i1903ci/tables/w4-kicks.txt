@@ -1,0 +1,18 @@
+7:xa Tenders 1, begun 8, interrupted 4, completed 3, kicks on no cast 0; kicks ['Feral +11.0', 'Brewmaster +16.2', 'Restoration +21.4', 'Feral +26.1']; stops ordered {'2094': 1}, cast 1; victim_yd at begin [3, 4, 4, 5, 14, 15, 16, 16]
+7:xb Tenders 1, begun 7, interrupted 5, completed 1, kicks on no cast 0; kicks ['Brewmaster +1.0', 'Arms +6.2', 'Outlaw +11.2', 'Brewmaster +17.4', 'Arms +22.4']; stops ordered {}, cast 0; victim_yd at begin [3, 3, 3, 3, 3, 7, 7]
+7:xc Tenders 1, begun 6, interrupted 5, completed 1, kicks on no cast 0; kicks ['Arms +2.1', 'Brewmaster +7.3', 'Feral +12.3', 'Restoration +22.9', 'Outlaw +27.0']; stops ordered {}, cast 0; victim_yd at begin [2, 3, 10, 10, 18, 18]
+7:xd Tenders 1, begun 7, interrupted 5, completed 2, kicks on no cast 0; kicks ['Brewmaster -0.7', 'Outlaw +4.6', 'Brewmaster +14.3', 'Arms +24.9', 'Outlaw +30.0']; stops ordered {}, cast 0; victim_yd at begin [3, 3, 3, 3, 4, 5, 7]
+7:xe Tenders 1, begun 8, interrupted 4, completed 1, kicks on no cast 0; kicks ['Arms -3.8', 'Brewmaster +1.4', 'Outlaw +6.5', 'Arms +12.6']; stops ordered {'107570': 1, '2094': 1, '46968': 1, '115078': 1}, cast 4; victim_yd at begin [3, 3, 3, 3, 8, 10, 15, 15]
+7:xf Tenders 1, begun 5, interrupted 5, completed 0, kicks on no cast 0; kicks ['Brewmaster -1.6', 'Arms +3.5', 'Outlaw +8.6', 'Brewmaster +14.8', 'Arms +19.9']; stops ordered {}, cast 0; victim_yd at begin [3, 3, 3, 4, 4]
+7:xg no stand
+7:xh Tenders 1, begun 4, interrupted 2, completed 1, kicks on no cast 0; kicks ['Arms +5.2', 'Outlaw +10.2']; stops ordered {'115078': 1}, cast 1; victim_yd at begin [3, 6, 17, 17]
+7:xi Tenders 1, begun 6, interrupted 6, completed 0, kicks on no cast 0; kicks ['Brewmaster +1.7', 'Arms +6.7', 'Restoration +11.9', 'Outlaw +15.9', 'Brewmaster +22.0', 'Feral +27.3']; stops ordered {}, cast 0; victim_yd at begin [3, 3, 4, 4, 15, 30]
+7:xk Tenders 1, begun 7, interrupted 7, completed 0, kicks on no cast 0; kicks ['Brewmaster -2.8', 'Arms +2.2', 'Outlaw +7.4', 'Brewmaster +13.5', 'Restoration +18.5', 'Arms +22.6', 'Feral +27.7']; stops ordered {}, cast 0; victim_yd at begin [3, 3, 4, 4, 4, 5, 8]
+7:xl Tenders 1, begun 3, interrupted 2, completed 0, kicks on no cast 0; kicks ['Brewmaster -3.2', 'Arms +1.8']; stops ordered {}, cast 0; victim_yd at begin [2, 2, 3]
+7:xm Tenders 1, begun 7, interrupted 6, completed 0, kicks on no cast 0; kicks ['Feral -2.7', 'Brewmaster +2.3', 'Outlaw +9.4', 'Arms +15.5', 'Brewmaster +20.5', 'Restoration +28.2']; stops ordered {'2094': 1}, cast 1; victim_yd at begin [3, 3, 3, 5, 6, 8, 8]
+7:xj Tenders 1, begun 3, interrupted 3, completed 0, kicks on no cast 0; kicks ['Brewmaster -3.0', 'Arms +2.3', 'Feral +7.4']; stops ordered {}, cast 0; victim_yd at begin [2, 3, 5]
+
+12 parties: per party begun 5.9, interrupted 4.5 (76%), completed 0.8, kicks on no cast 0.0, Tenders 1.0
+interrupts by member: {'Brewmaster': 17, 'Arms': 15, 'Outlaw': 10, 'Feral': 7, 'Restoration': 5}
+stops on Tender casts ordered 7 (by spell {'2094': 3, '115078': 2, '107570': 1, '46968': 1}), stop casts by the party in the window 7
+kick_unassigned reasons (per member listed): {'out_of_reach': 19, 'dead': 9, 'tried': 6, 'cooldown': 5, 'conflict': 1}

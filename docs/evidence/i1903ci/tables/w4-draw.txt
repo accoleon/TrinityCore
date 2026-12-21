@@ -1,0 +1,41 @@
+xa: stand_own 1 order 11000473+1,11000520+1,11000504,12197020+4,11000522+2,11000513+1,11000528+1; stand 22.9 s
+   rows 1.5 approach(82), 2.0 approach(73), 2.5 approach(67), 3.0 approach(62), 5.5 approach(57), 6.6 approach(52), 7.1 approach(49), 9.2 approach(40), 9.7 approach(35), 10.7 approach(30), 12.2 approach(26), 14.3 approach(22), 19.8 stop(tank_health,38%), 19.8 regroup, 22.9 stand(49%), 30.9 collapse_bound, 43.9 ground_step(n4->0,9)
+   Tender casts in the draw [(20.0, 3)], interrupted 0; Earth Bolt on the tank 0 hits 0k; healer on the tank 0-20 s 102k; healer-tank median 72 yd, at stand -1 s 23
+xb: stand_own 1 order 11000473+1,11000520+1,11000504,12197020+4,11000522+2,11000513+1,11000528+1; stand 20.2 s
+   rows 1.5 approach(82), 2.0 approach(75), 2.5 approach(66), 3.0 approach(59), 6.0 approach(54), 7.0 approach(48), 8.1 approach(42), 9.1 approach(37), 10.1 approach(32), 11.1 approach(27), 12.1 approach(23), 18.0 regroup, 20.2 stand(76%), 26.0 collapsed, 28.4 ground_step(n3->0,9), 45.7 ground_step(n5->0,15)
+   Tender casts in the draw [], interrupted 1; Earth Bolt on the tank 0 hits 0k; healer on the tank 0-20 s 80k; healer-tank median 58 yd, at stand -1 s 47
+xc: stand_own 1 order 11000473+1,11000520+1,11000504,12197020+4,11000522+2,11000513+1,11000528+1; stand 18.8 s
+   rows 1.5 approach(82), 2.0 approach(76), 2.5 approach(66), 3.0 approach(59), 6.2 approach(52), 7.7 approach(46), 8.7 approach(37), 12.7 stop(tank_health,31%), 12.7 regroup, 18.8 stand(72%), 26.9 collapse_bound, 30.3 ground_step(n3->0,9), 47.4 ground_step(n4->0,9)
+   Tender casts in the draw [], interrupted 1; Earth Bolt on the tank 0 hits 0k; healer on the tank 0-20 s 891k; healer-tank median 68 yd, at stand -1 s 23
+xd: stand_own 1 order 11000473+1,11000520+1,11000504,12197020+4,11000522+2,11000513+1,11000528+1; stand 22.5 s
+   rows 1.5 approach(82), 2.0 approach(72), 2.5 approach(67), 3.0 approach(59), 5.5 approach(54), 6.5 approach(48), 7.5 approach(43), 8.6 approach(37), 9.6 approach(32), 10.6 approach(27), 14.6 approach(23), 16.5 stop(tank_health,43%), 16.5 regroup, 22.5 stand(82%), 30.5 collapse_bound, 45.7 ground_step(n5->0,12)
+   Tender casts in the draw [(21.8, 5)], interrupted 1; Earth Bolt on the tank 0 hits 0k; healer on the tank 0-20 s 370k; healer-tank median 71 yd, at stand -1 s 10
+xe: stand_own 1 order 11000473+1,11000520+1,12197020+4,11000504,11000522+2,11000513+1,11000528+1; stand 28.5 s
+   rows 1.6 approach(82), 2.1 approach(75), 2.6 approach(66), 3.1 approach(61), 7.1 approach(57), 8.1 approach(52), 9.1 approach(46), 11.6 approach(40), 12.6 approach(35), 13.6 approach(30), 14.6 approach(26), 15.6 approach(22), 19.3 stop(tank_health,44%), 19.3 regroup, 28.5 stand(100%), 34.4 collapsed, 48.1 ground_step(n3->0,12)
+   Tender casts in the draw [(24.3, 10)], interrupted 2; Earth Bolt on the tank 0 hits 0k; healer on the tank 0-20 s 201k; healer-tank median 52 yd, at stand -1 s 10
+xf: stand_own 1 order 11000473+1,11000520+1,12197020+4,11000504,11000522+2,11000513+1,11000528+1; stand 22.3 s
+   rows 1.5 approach(82), 2.0 approach(75), 2.5 approach(66), 3.0 approach(61), 5.5 approach(57), 6.5 approach(52), 7.6 approach(46), 8.6 approach(40), 9.6 approach(35), 10.6 approach(30), 11.6 approach(25), 14.8 approach(22), 15.7 stop(tank_health,36%), 15.7 regroup, 22.3 stand(87%), 29.0 collapsed
+   Tender casts in the draw [(20.7, 3)], interrupted 1; Earth Bolt on the tank 0 hits 0k; healer on the tank 0-20 s 116k; healer-tank median 77 yd, at stand -1 s 46
+xg: stand_own 1 order 11000473+1,11000520+1,12197020+4,11000504,11000522+2,11000513+1,11000528+1; stand none
+   rows 1.5 approach(82), 2.0 approach(72), 2.5 approach(66), 3.0 approach(61), 5.6 approach(56), 6.6 approach(51), 7.6 approach(46), 8.6 approach(40), 9.6 approach(35), 10.6 approach(30), 12.1 approach(25), 14.1 approach(22), 20.3 regroup, 36.1 wipe
+   Tender casts in the draw [(18.6, 23), (22.7, 13)], interrupted 1; Earth Bolt on the tank 0 hits 0k; healer on the tank 0-20 s 77k; healer-tank median 48 yd, at stand -1 s None
+xh: stand_own 1 order 11000473+1,11000520+1,11000504,12197020+4,11000522+2,11000513+1,11000528+1; stand 24.3 s
+   rows 1.5 approach(82), 2.0 approach(75), 2.5 approach(66), 3.0 approach(59), 6.1 approach(55), 7.1 approach(49), 8.1 approach(43), 9.1 approach(37), 10.1 approach(32), 11.6 approach(27), 14.7 approach(23), 19.8 regroup, 24.3 stand(79%), 30.6 collapsed
+   Tender casts in the draw [(19.0, 21), (23.2, 6)], interrupted 1; Earth Bolt on the tank 0 hits 0k; healer on the tank 0-20 s 76k; healer-tank median 55 yd, at stand -1 s 12
+xi: stand_own 1 order 11000473+1,11000520+1,11000504,12197020+4,11000522+2,11000513+1,11000528+1; stand 18.5 s
+   rows 1.5 approach(82), 2.0 approach(72), 2.5 approach(67), 3.0 approach(59), 6.6 approach(54), 7.6 approach(48), 12.0 stop(tank_health,35%), 12.0 regroup, 18.5 stand(93%), 26.6 collapse_bound
+   Tender casts in the draw [], interrupted 1; Earth Bolt on the tank 0 hits 0k; healer on the tank 0-20 s 670k; healer-tank median 61 yd, at stand -1 s 9
+xj: stand_own 1 order 11000473+1,11000520+1,11000504,12197020+4,11000522+2,11000513+1,11000528+1; stand 22.4 s
+   rows 1.5 approach(82), 2.0 approach(76), 2.5 approach(66), 3.0 approach(59), 6.1 approach(55), 7.1 approach(49), 8.1 approach(43), 9.1 approach(38), 10.1 approach(32), 11.1 approach(28), 12.1 approach(24), 19.0 regroup, 22.4 stand(97%), 28.1 collapsed, 29.6 ground_step(n3->0,9), 35.6 ground_step(n4->0,9), 43.2 ground_step(n3->0,9)
+   Tender casts in the draw [(19.3, 2)], interrupted 2; Earth Bolt on the tank 0 hits 0k; healer on the tank 0-20 s 63k; healer-tank median 60 yd, at stand -1 s 50
+xk: stand_own 1 order 11000473+1,11000520+1,12197020+4,11000504,11000522+2,11000513+1,11000528+1; stand 23.3 s
+   rows 1.5 approach(82), 2.0 approach(76), 2.5 approach(66), 3.0 approach(59), 5.6 approach(55), 6.6 approach(49), 7.6 approach(43), 8.6 approach(35), 9.6 approach(30), 10.6 approach(26), 14.7 approach(22), 20.3 regroup, 23.3 stand(78%), 27.6 collapsed, 44.6 ground_step(n3->0,9), 52.6 ground_step(n5->0,9)
+   Tender casts in the draw [(20.3, 4)], interrupted 2; Earth Bolt on the tank 0 hits 0k; healer on the tank 0-20 s 195k; healer-tank median 65 yd, at stand -1 s 36
+xl: stand_own 1 order 11000473+1,11000520+1,11000504,12197020+4,11000522+2,11000513+1,11000528+1; stand 25.2 s
+   rows 1.5 approach(82), 2.0 approach(76), 2.5 approach(66), 3.0 approach(61), 6.1 approach(57), 7.1 approach(52), 8.1 approach(46), 9.1 approach(41), 9.6 approach(35), 10.6 approach(30), 11.6 approach(26), 15.2 approach(22), 21.5 regroup, 25.2 stand(62%), 38.1 wipe
+   Tender casts in the draw [(22.0, 2)], interrupted 2; Earth Bolt on the tank 0 hits 0k; healer on the tank 0-20 s 56k; healer-tank median 68 yd, at stand -1 s 36
+xm: stand_own 1 order 11000473+1,11000520+1,12197020+4,11000504,11000522+2,11000513+1,11000528+1; stand 22.8 s
+   rows 1.5 approach(82), 2.0 approach(72), 2.5 approach(66), 3.0 approach(62), 6.1 approach(57), 7.1 approach(52), 8.1 approach(46), 9.1 approach(41), 9.6 approach(35), 10.6 approach(30), 12.1 approach(26), 13.6 approach(22), 19.8 regroup, 22.8 stand(70%), 28.1 collapsed, 31.7 ground_step(n3->0,12), 47.0 ground_step(n4->0,12)
+   Tender casts in the draw [(18.9, 5)], interrupted 2; Earth Bolt on the tank 0 hits 0k; healer on the tank 0-20 s 117k; healer-tank median 69 yd, at stand -1 s 45
+
+13 parties: tank_health/timeout stops 6; Tender casts in the draw median 1 (sum 12, interrupted 17); Earth Bolt hits on the tank median 0 (mean 0.0); healer-tank median 65 yd, at stand -1 s 29 yd; healer on the tank 0-20 s median 116k

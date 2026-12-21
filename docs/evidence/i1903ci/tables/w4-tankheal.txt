@@ -1,0 +1,26 @@
+run 7: first gather, 20 s from its begin
+  xa: taken 1.73M, healed 1.01M (Brewmaster 0.91M, Restoration 0.10M); healer-tank median 74 yd, >40 yd 91%; top Brewmaster:383701 406k, Brewmaster:124507 159k, Brewmaster:216521 141k, Brewmaster:143924 112k
+  xb: taken 0.94M, healed 0.60M (Brewmaster 0.52M, Restoration 0.08M); healer-tank median 58 yd, >40 yd 89%; top Brewmaster:383701 138k, Brewmaster:216521 122k, Brewmaster:1263408 114k, Brewmaster:143924 92k
+  xc: taken 2.43M, healed 2.36M (Brewmaster 1.46M, Restoration 0.89M); healer-tank median 66 yd, >40 yd 66%; top Brewmaster:216521 612k, Restoration:73685 403k, Brewmaster:383701 400k, Brewmaster:1265145 225k
+  xd: taken 1.35M, healed 1.11M (Brewmaster 0.74M, Restoration 0.37M); healer-tank median 74 yd, >40 yd 85%; top Brewmaster:216521 235k, Brewmaster:383701 141k, Restoration:1268684 123k, Brewmaster:143924 110k
+  xe: taken 1.71M, healed 1.35M (Brewmaster 1.15M, Restoration 0.20M); healer-tank median 57 yd, >40 yd 82%; top Brewmaster:216521 312k, Brewmaster:383701 285k, Brewmaster:143924 194k, Brewmaster:1263408 145k
+  xf: taken 2.51M, healed 2.18M (Brewmaster 2.06M, Restoration 0.12M); healer-tank median 77 yd, >40 yd 97%; top Brewmaster:383701 699k, Brewmaster:216521 566k, Brewmaster:124507 282k, Brewmaster:1265145 181k
+  xg: taken 1.12M, healed 0.91M (Brewmaster 0.83M, Restoration 0.08M); healer-tank median 56 yd, >40 yd 91%; top Brewmaster:383701 331k, Brewmaster:216521 207k, Brewmaster:124507 121k, Brewmaster:143924 92k
+  xh: taken 1.25M, healed 0.70M (Brewmaster 0.63M, Restoration 0.08M); healer-tank median 59 yd, >40 yd 97%; top Brewmaster:383701 254k, Brewmaster:143924 115k, Brewmaster:1263408 112k, Brewmaster:216521 84k
+  xi: taken 1.94M, healed 1.93M (Brewmaster 1.26M, Restoration 0.67M); healer-tank median 54 yd, >40 yd 60%; top Brewmaster:383701 529k, Restoration:1064 344k, Brewmaster:216521 286k, Brewmaster:1265145 163k
+  xj: taken 0.18M, healed 0.17M (Brewmaster 0.11M, Restoration 0.06M); healer-tank median 64 yd, >40 yd 99%; top Brewmaster:216521 37k, Brewmaster:143924 32k, Restoration:61295 30k, Brewmaster:1263408 28k
+  xk: taken 1.68M, healed 1.36M (Brewmaster 1.17M, Restoration 0.20M); healer-tank median 67 yd, >40 yd 98%; top Brewmaster:383701 231k, Brewmaster:216521 201k, Brewmaster:1263408 181k, Brewmaster:1265145 173k
+  xl: taken 0.36M, healed 0.36M (Brewmaster 0.30M, Restoration 0.06M); healer-tank median 68 yd, >40 yd 97%; top Brewmaster:383701 93k, Brewmaster:143924 72k, Brewmaster:1263408 63k, Brewmaster:216521 51k
+  xm: taken 1.24M, healed 1.18M (Brewmaster 1.06M, Restoration 0.12M); healer-tank median 70 yd, >40 yd 93%; top Brewmaster:216521 295k, Brewmaster:383701 285k, Brewmaster:1263408 148k, Brewmaster:143924 146k
+  median: taken 1.35M, healed 1.11M, healer 0.12M, self 0.91M, healer-tank distance median 66 yd
+  creature damage on the tank per party (mean over 13):
+    Thornclaw Gatherer melee: 340k, 2.4 hits
+    Keen-Eyed Striker melee: 155k, 1.1 hits
+    Thornclaw Gatherer 1297699: 110k, 1.2 hits
+    Curious Yearling melee: 104k, 1.2 hits
+    Spirit of Hunger 1238725: 72k, 0.5 hits
+    Territorial Matriarch melee: 61k, 0.2 hits
+    Thornclaw Gatherer 1297701: 47k, 0.3 hits
+    Earthwhisper Tender melee: 35k, 0.2 hits
+    Keen-Eyed Striker 1238439: 24k, 0.9 hits
+    Spirit of Hunger melee: 0k, 0.0 hits
