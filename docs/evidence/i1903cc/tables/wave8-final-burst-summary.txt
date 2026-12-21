@@ -1,0 +1,24 @@
+=== chain 12: spell | reference t/n | ours first cast per party: median t, median n, earliest t, before the stand, parties
+  Avatar           ref +5/17   | median +8.3 s / 15, earliest +5.0 s, before the stand 0/7
+  Colossus Smash   ref +5/17   | median +8.3 s / 14, earliest +5.1 s, before the stand 0/8
+  Bladestorm       ref +5/17   | median +9.8 s / 15, earliest +6.6 s, before the stand 0/7
+  Bladestorm       ref +5/17   | median +9.8 s / 15, earliest +6.6 s, before the stand 0/7
+  Incarnation      ref +5/17   | median +9.0 s / 12, earliest +7.6 s, before the stand 0/7
+  Tiger's Fury     ref +5/17   | median +9.1 s / 11, earliest +7.7 s, before the stand 0/7
+  Primal Wrath     ref +5/17   | median +13.0 s / 16, earliest +11.6 s, before the stand 0/5
+  Frantic Frenzy   ref +6/18   | median +14.1 s / 14, earliest +10.7 s, before the stand 0/4
+  Adrenaline Rush  ref +2/12   | median +0.2 s / 7, earliest +0.1 s, before the stand 0/9
+  Killing Spree    ref +2/12   | median +7.4 s / 12, earliest +2.7 s, before the stand 0/8
+  Invoke Niuzao    ref -1/8    | median +0.4 s / 9, earliest +0.1 s, before the stand 0/10
+=== chain 21: spell | reference t/n | ours first cast per party: median t, median n, earliest t, before the stand, parties
+  Avatar           ref -       | median +7.9 s / 9, earliest +3.5 s, before the stand 0/7
+  Colossus Smash   ref +7/16   | median +8.6 s / 10, earliest +4.7 s, before the stand 0/11
+  Bladestorm       ref +9/16   | median +16.3 s / 9, earliest -14.5 s, before the stand 1/6
+  Bladestorm       ref +9/16   | median +16.3 s / 9, earliest -14.5 s, before the stand 1/6
+  Incarnation      ref +7/15   | median +8.4 s / 6, earliest +0.6 s, before the stand 0/6
+  Tiger's Fury     ref +8/15   | median +7.3 s / 5, earliest +0.5 s, before the stand 0/11
+  Primal Wrath     ref +7/15   | median +10.9 s / 8, earliest +3.8 s, before the stand 0/8
+  Frantic Frenzy   ref +8/15   | median +10.4 s / 8, earliest +4.2 s, before the stand 0/8
+  Adrenaline Rush  ref +4/13   | median +18.4 s / 10, earliest +2.7 s, before the stand 0/8
+  Killing Spree    ref +9/15   | median +12.1 s / 8, earliest -7.0 s, before the stand 1/9
+  Invoke Niuzao    ref -       | median +1.6 s / 8, earliest +0.0 s, before the stand 0/10

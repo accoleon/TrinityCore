@@ -1,0 +1,45 @@
+=== chain 12: 10 stands
+  sa: tank death +32.1 s after the stand, next wipe +28.7 s
+  se: tank death +427.3 s after the stand, next wipe +427.4 s
+  sf: tank death +46.9 s after the stand, next wipe +33.5 s
+  sg: tank death +27.6 s after the stand, next wipe +24.8 s
+  si: tank death +7.2 s after the stand, next wipe +7.6 s
+  ta: tank death +51.5 s after the stand, next wipe +52.8 s
+  tc: tank death +13.9 s after the stand, next wipe +15.7 s
+  td: tank death +25.3 s after the stand, next wipe +1.0 s
+  tg: tank death +52.4 s after the stand, next wipe +62.8 s
+  ti: tank death +10.4 s after the stand, next wipe +11.5 s
+  tank alive at +15 s 7/10, at +30 s 5/10; no stand: ['sb tank died +21 s after begin', 'sc tank died +20 s after begin', 'sd tank died +18 s after begin', 'sh tank died +18 s after begin', 'tb tank died +16 s after begin', 'te tank died +20 s after begin', 'tf tank died +20 s after begin', 'th tank died +19 s after begin']
+=== chain 21: 12 stands
+  sb: tank death +61.7 s after the stand, next wipe +64.1 s
+  sc: tank death +37.4 s after the stand, next wipe +38.7 s
+  se: tank death +24.1 s after the stand, next wipe +24.2 s
+  sh: tank death +22.4 s after the stand, next wipe +22.6 s
+  si: tank death +5.0 s after the stand, next wipe +9.2 s
+  ta: tank death +12.6 s after the stand, next wipe +13.5 s
+  tc: tank death +4.3 s after the stand, next wipe +12.4 s
+  tb: tank death +10.8 s after the stand, next wipe +15.1 s
+  td: tank death +64.3 s after the stand, next wipe +64.9 s
+  tf: tank death +6.8 s after the stand, next wipe +6.8 s
+  tg: tank death +13.1 s after the stand, next wipe +13.7 s
+  th: tank death none after the stand, next wipe none
+  tank alive at +15 s 6/12, at +30 s 4/12; no stand: []
+=== first gather: 18 parties, tank dies in the gather 8/18; tank health at the stand median 49% (n 10, 20, 42, 45, 47, 49, 50, 73, 73, 76, 81); tagger {'Outlaw': 18}
+  sb: tagger Outlaw, stand none (tank died)
+  sa: tagger Outlaw, stand 45%
+  sc: tagger Outlaw, stand none (tank died)
+  sd: tagger Outlaw, stand none (tank died)
+  se: tagger Outlaw, stand 47%
+  sf: tagger Outlaw, stand 81%
+  sg: tagger Outlaw, stand 73%
+  sh: tagger Outlaw, stand none (tank died)
+  si: tagger Outlaw, stand 20%
+  ta: tagger Outlaw, stand 42%
+  tc: tagger Outlaw, stand 73%
+  tb: tagger Outlaw, stand none (tank died)
+  te: tagger Outlaw, stand none (tank died)
+  td: tagger Outlaw, stand 49%
+  tf: tagger Outlaw, stand none (tank died)
+  tg: tagger Outlaw, stand 76%
+  th: tagger Outlaw, stand none (tank died)
+  ti: tagger Outlaw, stand 50%

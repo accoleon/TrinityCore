@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The first gather (chain 12) of each +24 party, from its `begin` row for WINDOW seconds: the Brewmaster's damage taken, the
-healing it receives by caster spec and the top healing spells, the healer's median distance to it (the healer's own event
+healing it receives by caster spec and the top healing spells, the creature damage on it by source and spell, the healer's median distance to it (the healer's own event
 rows with a position) and the share of that time the healer stands over 40 yd from it.
 
 Usage: tankheal.py DB RUN [WINDOW]   (WINDOW default 20 s)"""
@@ -12,6 +12,7 @@ con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
 q = con.execute
 SPEC = {10: "Brewmaster", 7: "Restoration", 1: "Arms", 11: "Feral", 4: "Outlaw"}
 rows = []
+src, hits = defaultdict(int), defaultdict(int)
 for tank, name, t0 in q("""select e.guid, b.name, min(e.t) from event e join bot b on b.guid=e.guid where e.run_id=? and e.feature='chain'
         and e.type='chain' or (e.run_id=? and e.feature='pull' and e.type='chain' and json_extract(e.payload,'$.chain')=12
         and json_extract(e.payload,'$.result')='begin' and b.class=10) group by e.guid""", (run, run)):
@@ -21,8 +22,14 @@ for tank, name, t0 in q("""select e.guid, b.name, min(e.t) from event e join bot
     members = {g: (n, SPEC.get(c, "?")) for g, n, c in q("select guid,name,class from bot where name in (?,?,?,?,?)",
         tuple(b + sfx for b in ("Viadok", "Kukokarn", "Tuflashor", "Tretrarrei", "Saedraglia")))}
     t1 = t0 + win * 1000
-    taken = sum(json.loads(p).get("damage", 0) for (p,) in q("""select payload from event where run_id=? and guid=? and
-        feature='damage' and type='taken' and t between ? and ?""", (run, tank, t0, t1)))
+    taken = 0
+    for (p,) in q("""select payload from event where run_id=? and guid=? and feature='damage' and type='taken' and t between ? and ?""",
+            (run, tank, t0, t1)):
+        d = json.loads(p)
+        taken += d.get("damage", 0)
+        if d.get("source_entry"):
+            src[(d.get("source"), d.get("spell") or "melee")] += d.get("damage", 0)
+            hits[(d.get("source"), d.get("spell") or "melee")] += 1 if d.get("damage", 0) > 0 else 0
     by_spec, by_spell = defaultdict(int), defaultdict(int)
     for g, (n, spec) in members.items():
         for (p,) in q("""select payload from event where run_id=? and guid=? and feature='heal' and type='done' and t between ? and ?
@@ -53,3 +60,7 @@ if rows:
           f"healer {statistics.median(sum(r[2].get('Restoration', 0) for _ in [0]) for r in rows)/1e6:.2f}M, "
           f"self {statistics.median(r[2].get('Brewmaster', 0) for r in rows)/1e6:.2f}M, "
           f"healer-tank distance median {statistics.median(statistics.median(r[4]) for r in rows if r[4]):.0f} yd")
+if rows:
+    print(f"  creature damage on the tank per party (mean over {len(rows)}):")
+    for k, v in sorted(src.items(), key=lambda kv: -kv[1])[:10]:
+        print(f"    {k[0]} {k[1]}: {v/len(rows)/1e3:.0f}k, {hits[k]/len(rows):.1f} hits")
