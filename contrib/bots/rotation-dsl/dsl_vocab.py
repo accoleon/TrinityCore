@@ -262,8 +262,8 @@ GATES.update({
     # enemies (a targeted area spell's aim at a drawn pack: Keg Smash), and that count, the centre included.
     "enemy_cluster":               ("ptr",  2),
     "enemy_cluster_count":         ("int",  2),
-    # The fighting enemies within Args[0] yd (plus their reach) inside the bot's front cone as it faces now, of Args[1]
-    # degrees (90 when absent): a front cone or a frontal spell's count while the bot walks away from them.
+    # The most fighting enemies one of the bot's shapes strikes at its facing now (BotPackFacing::Struck): a cone of
+    # Args[0] yd and Args[1] degrees (90 when absent), and its recent cone and line abilities (BotAI::PackShapes).
     "enemies_in_front":            ("int",  1),
     "hammer_of_justice_target":    ("ptr",  0),
     "hamstring_target":            ("ptr",  0),

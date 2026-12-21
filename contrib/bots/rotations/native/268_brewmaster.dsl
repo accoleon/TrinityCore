@@ -87,11 +87,17 @@ when in_combat and pull_gather == 1 and knows(322729) and power(3) >= 65 and ene
 #    empowers the next Tiger Palm or Keg Smash), and the reference Brewmaster casts 46 of its 47 Tiger Palms right after a
 #    Blackout Kick. Then Keg Smash 121253 on cooldown (40 Energy, 15 yd): the pack threat, Shuffle and the Brew cooldowns;
 #    every Energy spender below keeps 40 Energy for it.
+# Harmonic Surge 1271011 spends the Potential Energy 1270990 charges at the Tiger Palm's target and the enemies within 8 yd
+# of it: the combo Tiger Palm goes to the creature in melee reach with the most others round it.
+when victim and knows(100780) and has_aura(228563) and has_aura(1270990) and power(3) >= 25 and (pull_gather != 1 or enemies_in_front(8) >= 3) and enemy_cluster_count(8, 5) >= 3 and ready(100780) -> cast 100780 enemy_cluster(8, 5)
 when victim and knows(100780) and has_aura(228563) and power(3) >= 25 and (pull_gather != 1 or enemies_in_front(8) >= 3) and ready(100780) -> cast 100780 victim
 # Blackout Kick 205523 when no Blackout Combo is up, ahead of Keg Smash (SimulationCraft:
 # `blackout_kick,if=talent.blackout_combo.enabled&!buff.blackout_combo.up`): the reference Brewmaster's stand cycle is Keg
 # Smash, Blackout Kick, Breath of Fire, Tiger Palm - one Blackout Kick and one combo Tiger Palm every 4.5 s.
 when victim and knows(205523) and not has_aura(228563) and ready(205523) -> cast 205523 victim
+# Keg Smash strikes its target and the enemies within 8 yd of it: the creature within its 15 yd with the most others round
+# it, else the victim.
+when victim and knows(121253) and power(3) >= 40 and enemy_cluster_count(8, 15) >= 2 and ready(121253) -> cast 121253 enemy_cluster(8, 15)
 when victim and knows(121253) and power(3) >= 40 and ready(121253) -> cast 121253 victim
 
 # 8. Breath of Fire 115181 (Sal'salabim's Strength 383697 resets it on every Keg Smash), then Blackout Kick 205523 (no

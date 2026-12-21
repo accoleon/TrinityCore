@@ -969,8 +969,9 @@ namespace BotRotationDsl
         // (the centre included).
         { "enemy_cluster",           G_EnemyCluster,         false, 2 },
         { "enemy_cluster_count",     G_EnemyClusterCount,    false, 2 },
-        // The fighting enemies within the first argument's yards (plus their reach) inside the bot's front cone as it faces
-        // now, of the second argument's degrees (90 when absent): a front cone's count (`BotConeFacing::Count`).
+        // The most fighting enemies one of the bot's shapes strikes at its facing now (`BotPackFacing::Struck`): a cone of the
+        // first argument's yards and the second argument's degrees (90 when absent), and its recent cone and line abilities
+        // (`BotAI::PackShapes`).
         { "enemies_in_front",        G_EnemiesInFront,       false, 1 },
         // element fields ---------------------------------------------------------
         { "mana",                    G_ElemMana,             true  },
@@ -2201,18 +2202,26 @@ namespace BotRotationDsl
             return candidates[best];
         }
 
-        /// `enemies_in_front(range, cone)`: the fighting enemies within \a range yd (plus their reach) inside the bot's front
-        /// cone of \a coneDeg degrees as it faces now.
+        /// `enemies_in_front(range, cone)`: the most fighting enemies one of the bot's shapes strikes at its facing now
+        /// (`BotPackFacing::Struck`): a cone of \a coneDeg degrees and \a range yd, and the cone and line abilities it cast
+        /// lately (`BotAI::PackShapes`, the shapes `FaceConePack` and the held pack facing score).
         int64 EnemiesInFront(Player* bot, float range, float coneDeg)
         {
-            std::vector<BotConeFacing::Enemy> enemies;
-            for (Unit* unit : FightingEnemiesWithin(bot, range + 5.0f))
-            {
-                float const dist = bot->GetExactDist2d(unit);
-                if (dist <= range + unit->GetCombatReach())
-                    enemies.push_back({ bot->GetAbsoluteAngle(unit), dist, unit->GetCombatReach() });
-            }
-            return int64(BotConeFacing::Count(bot->GetOrientation(), enemies, float(M_PI) / 180.0f * coneDeg * 0.5f, 0.0f));
+            std::vector<BotPackFacing::Shape> shapes;
+            if (BotAI const* const ai = dynamic_cast<BotAI const*>(bot->GetAI()))
+                shapes = ai->PackShapes();
+            shapes.push_back({ float(M_PI) / 180.0f * coneDeg * 0.5f, 0.0f, range, 1.0f });
+            float reachYd = 0.0f;
+            for (BotPackFacing::Shape const& shape : shapes)
+                reachYd = std::max(reachYd, shape.Radius);
+            std::vector<BotPackFacing::Enemy> enemies;
+            for (Unit* unit : FightingEnemiesWithin(bot, reachYd + 5.0f))
+                enemies.push_back({ bot->GetAbsoluteAngle(unit), bot->GetExactDist2d(unit), unit->GetCombatReach(),
+                    unit->GetVictim() == bot && unit->IsWithinMeleeRange(bot) });
+            unsigned best = 0;
+            for (BotPackFacing::Shape const& shape : shapes)
+                best = std::max(best, BotPackFacing::Struck(bot->GetOrientation(), enemies, shape));
+            return int64(best);
         }
 
         /// `PickOffTargetCC`: a genuine multi-attacker pull on the bot, preferring a casting

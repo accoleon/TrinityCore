@@ -79,11 +79,13 @@ TEST_CASE("Gather kit: a speed spell waits for the drawn pack or the walk back",
 
 TEST_CASE("Gather kit: the front count of enemies_in_front leaves the pack behind a walking tank out", "[botgatherkit]")
 {
-    // A tank facing 0 with three creatures 4-6 yd behind it and one ahead: one in its 90 degree front cone.
-    std::vector<BotConeFacing::Enemy> const behind = { { 180.0f * Deg, 4.0f, 1.0f }, { 170.0f * Deg, 5.0f, 1.0f },
-        { -165.0f * Deg, 6.0f, 1.0f }, { 10.0f * Deg, 5.0f, 1.0f } };
-    REQUIRE(BotConeFacing::Count(0.0f, behind, 45.0f * Deg, 0.0f) == 1);
-    // The pack converged in front.
-    std::vector<BotConeFacing::Enemy> const front = { { 0.0f, 4.0f, 1.0f }, { 20.0f * Deg, 5.0f, 1.0f }, { -30.0f * Deg, 6.0f, 1.0f } };
-    REQUIRE(BotConeFacing::Count(0.0f, front, 45.0f * Deg, 0.0f) == 3);
+    // A tank facing 0 with three creatures 4-6 yd behind it and one ahead: one struck by an 8 yd, 90 degree cone.
+    BotPackFacing::Shape const cone{ 45.0f * Deg, 0.0f, 8.0f, 1.0f };
+    std::vector<BotPackFacing::Enemy> const behind = { { 180.0f * Deg, 4.0f, 1.0f, true }, { 170.0f * Deg, 5.0f, 1.0f, true },
+        { -165.0f * Deg, 6.0f, 1.0f, false }, { 10.0f * Deg, 5.0f, 1.0f, false } };
+    REQUIRE(BotPackFacing::Struck(0.0f, behind, cone) == 1);
+    // The pack converged in front; one past the cone's radius is left out.
+    std::vector<BotPackFacing::Enemy> const front = { { 0.0f, 4.0f, 1.0f, true }, { 20.0f * Deg, 5.0f, 1.0f, true },
+        { -30.0f * Deg, 6.0f, 1.0f, false }, { 5.0f * Deg, 12.0f, 1.0f, false } };
+    REQUIRE(BotPackFacing::Struck(0.0f, front, cone) == 3);
 }
