@@ -26,6 +26,7 @@
 #include "BotKickPlanner.h"
 #include "BotOrderChat.h"
 #include "BotOrderBoard.h"
+#include "BotPatrolOrders.h"
 #include "BotPositionPlanner.h"
 #include "BotPullPlan.h"
 #include "BotResourcePlanner.h"
@@ -493,6 +494,8 @@ public:
     BotTargetPlan::Lane TargetLane() { return BotTargetPlan::Lane(_orderBoard, _targetBoard.Plan); }
     /// The tank lane's state (`BotTankOrders`); its orders are on the order board.
     BotTankOrders::State& TankState() { return _tankState; }
+    /// The patrol lane's state (`BotPatrolOrders`): each member's stand off a patrol's path, per run.
+    BotPatrolOrders::State& PatrolState() { return _patrolState; }
     BotResourceBoard& ResourceBoard() { return _resourceBoard; }
     BotBattleResPlan::Lane BattleResLane() { return BotBattleResPlan::Lane(_orderBoard, _resourceBoard.BattleRes); }
     BotDefensivePlan::Lane DefensiveLane() { return BotDefensivePlan::Lane(_orderBoard, _resourceBoard.Defensive); }
@@ -560,6 +563,7 @@ private:
     BotTargetBoard _targetBoard;
     BotPullPlanBoard _pullPlanBoard;
     BotTankOrders::State _tankState;
+    BotPatrolOrders::State _patrolState;
     BotResourceBoard _resourceBoard;
     BotGatherCapacity::Board _gatherCapacity;
     BotOrder::Board _orderBoard;

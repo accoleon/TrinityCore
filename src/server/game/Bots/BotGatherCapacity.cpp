@@ -16,6 +16,7 @@
  */
 
 #include "BotGatherCapacity.h"
+#include "BotPatrolOrders.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotHealPredict.h"
 #include "BotInstanceController.h"
@@ -478,38 +479,11 @@ namespace
         return out;
     }
 
-    // The waypoint patrols that join a fight at the pack's centre before its projected end (\a fightSec; < 0: not killed, every
-    // one joins): their path reaches the centre with the party's spread, and their walk until it is in reach is shorter.
-    std::vector<BotDungeonDetail::PatrolJoin> PatrolJoiners(Player* tank, std::vector<ObjectGuid> const& committed,
-        std::vector<Creature*> const& pack, double fightSec)
-    {
-        std::vector<BotDungeonDetail::PatrolJoin> out;
-        if (pack.empty())
-            return out;
-        float x = 0.0f, y = 0.0f, z = 0.0f;
-        for (Creature const* const creature : pack)
-        {
-            x += creature->GetPositionX() / float(pack.size());
-            y += creature->GetPositionY() / float(pack.size());
-            z += creature->GetPositionZ() / float(pack.size());
-        }
-        std::vector<BotDungeonDetail::PatrolJoin> const reaching = BotDungeonDetail::PatrolsReaching(tank, x, y, z,
-            BotDungeonDetail::BOT_DUNGEON_PARTY_SPREAD_YD, [&](Creature const* creature)
-            {
-                return std::find(pack.begin(), pack.end(), creature) != pack.end()
-                    || std::find(committed.begin(), committed.end(), creature->GetGUID()) != committed.end();
-            });
-        for (BotDungeonDetail::PatrolJoin const& join : reaching)
-            if (fightSec < 0.0 || double(join.ReturnMs) < fightSec * 1000.0)
-                out.push_back(join);
-        return out;
-    }
-
     // `spawn:entry:seconds until in reach` per joining patrol, comma separated.
-    std::string JoinersText(std::vector<BotDungeonDetail::PatrolJoin> const& joined)
+    std::string JoinersText(std::vector<PatrolJoin> const& joined)
     {
         std::ostringstream text;
-        for (BotDungeonDetail::PatrolJoin const& join : joined)
+        for (PatrolJoin const& join : joined)
             text << (text.tellp() > 0 ? "," : "") << join.Patrol->GetSpawnId() << ':' << join.Patrol->GetEntry() << ':'
                  << join.ReturnMs / 1000;
         return text.str();
@@ -776,10 +750,10 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
         double killSec = kill.Killed ? fit.DrawSec + kill.KillSec : -1.0;
         // A waypoint patrol whose path reaches the fight before the projected kill joins it: it counts in the candidate.
         std::string joinedText;
-        std::vector<BotDungeonDetail::PatrolJoin> const joined = PatrolJoiners(tank, run.Pack, takenCreatures, killSec);
+        std::vector<PatrolJoin> const joined = BotPatrolOrders::Joiners(tank, run, takenCreatures, killSec);
         if (!joined.empty())
         {
-            for (BotDungeonDetail::PatrolJoin const& join : joined)
+            for (PatrolJoin const& join : joined)
             {
                 Creature* const patrol = join.Patrol;
                 targets.push_back({ double(patrol->GetHealth()), double(patrol->GetMaxHealth()) });
@@ -1410,8 +1384,8 @@ void BotGatherCapacity::Forecast(Party& party, Player* tank, BotDungeonMgr::Run&
             }
             SimResult kill = Simulate(targets, d1, fit.AoeExp, false);
             double killSec = kill.Killed ? fit.DrawSec + kill.KillSec : -1.0;
-            std::vector<BotDungeonDetail::PatrolJoin> const joined = PatrolJoiners(tank, run.Pack, pack, killSec);
-            for (BotDungeonDetail::PatrolJoin const& join : joined)
+            std::vector<PatrolJoin> const joined = BotPatrolOrders::Joiners(tank, run, pack, killSec);
+            for (PatrolJoin const& join : joined)
             {
                 Creature* const patrol = join.Patrol;
                 targets.push_back({ double(patrol->GetHealth()), double(patrol->GetMaxHealth()) });

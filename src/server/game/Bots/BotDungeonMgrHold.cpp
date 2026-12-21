@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotPatrolOrders.h"
 #include "BotDungeonMgrInternal.h"
 
 namespace
@@ -478,38 +479,7 @@ void BotDungeonMgr::PickHoldSpot(Player* bot, Run& run, Creature* head)
 
     // The pack is drawn from the head to the spot: a spot whose line from the head crosses a waypoint patrol's path
     // (within its aggro reach) opens the fight on the patrol's walk, or the patrol walks into the drawn pack there.
-    std::vector<PatrolJoin> patrols;
-    if (head)
-    {
-        float const midX = (head->GetPositionX() + bot->GetPositionX()) * 0.5f;
-        float const midY = (head->GetPositionY() + bot->GetPositionY()) * 0.5f;
-        patrols = PatrolsReaching(bot, midX, midY, head->GetPositionZ(), BOT_DUNGEON_HOLD_DRAW_PATROL_SEARCH_YD,
-            [&run](Creature const* creature)
-            {
-                return std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) != run.Pack.end();
-            });
-    }
-    auto const drawCrosses = [&](std::array<float, 3> const& spot) -> Creature*
-    {
-        if (!head || patrols.empty())
-            return nullptr;
-        float const len = head->GetExactDist2d(spot[0], spot[1]);
-        uint32 const steps = std::max<uint32>(1, uint32(len / BOT_DUNGEON_HOLD_DRAW_STEP_YD));
-        for (uint32 k = 0; k <= steps; ++k)
-        {
-            float const t = float(k) / float(steps);
-            float const x = head->GetPositionX() + t * (spot[0] - head->GetPositionX());
-            float const y = head->GetPositionY() + t * (spot[1] - head->GetPositionY());
-            float const z = head->GetPositionZ() + t * (spot[2] - head->GetPositionZ());
-            for (PatrolJoin const& join : patrols)
-            {
-                RoamThreat threat;
-                if (RoamThreatOf(bot, join.Patrol, x, y, z, 0.0f, threat) && threat.Reaches)
-                    return join.Patrol;
-            }
-        }
-        return nullptr;
-    };
+    std::vector<PatrolJoin> const patrols = BotPatrolOrders::DrawPatrols(bot, run, head);
 
     uint32 tried = 0;
     uint32 crossed = 0;
@@ -528,7 +498,7 @@ void BotDungeonMgr::PickHoldSpot(Player* bot, Run& run, Creature* head)
         bool clear = ClearOfUnengaged(bot, run, candidates[i][0], candidates[i][1], candidates[i][2], nearest, margin,
             0.0f, /*roamFar=*/true, BOT_DUNGEON_PARTY_SPREAD_YD);
         if (clear)
-            if (Creature* const patrol = drawCrosses(candidates[i]))
+            if (Creature* const patrol = BotPatrolOrders::DrawCrossedBy(bot, head, patrols, candidates[i]))
             {
                 clear = false;
                 ++crossed;
@@ -1461,91 +1431,4 @@ void BotDungeonMgr::LogPartyCohesion(Player* bot, Run& run, uint32 now)
             .UInt("members", members).UInt("crossing", crossing).Real("radius", radius).Str("straggler", worstName)
             .Real("straggler_yd", worstDistance).Bool("recovering", recovering).Bool("in_combat", inCombat)
             .Str("blind", blind).Emit();
-}
-
-bool BotDungeonMgr::PatrolStandSpot(Player* member, float& x, float& y, float& z)
-{
-    if (!member || !member->IsAlive() || !member->IsInCombat() || !member->GetMap() || !member->GetMap()->IsDungeon())
-        return false;
-    BotRunRef const entry = BotRunRef::OfBot(member->GetGUID());
-    if (!entry.Member() || !entry)
-        return false;
-    Run& run = *entry;
-    if (run.Wipe || run.Ending || run.MapId != member->GetMapId() || run.Tank == member->GetGUID())
-        return false;
-    Player* const tank = ObjectAccessor::GetPlayer(*member, run.Tank);
-    if (!tank || !tank->IsAlive() || tank->GetMap() != member->GetMap())
-        return false;
-
-    uint32 const now = getMSTime();
-    Run::SpotState::PatrolStand& stand = run.Spot.PatrolStands[member->GetGUID()];
-    if (stand.UntilMs && int32(stand.UntilMs - now) > 0 && member->GetExactDist2d(stand.X, stand.Y) > 1.0f)
-    {
-        x = stand.X;
-        y = stand.Y;
-        z = stand.Z;
-        return true;
-    }
-    if (stand.TestedMs && getMSTimeDiff(stand.TestedMs, now) < BOT_DUNGEON_PATROL_STAND_TEST_MS)
-        return false;
-    stand.TestedMs = now ? now : 1;
-    stand.UntilMs = 0;
-
-    // A patrol walks in soon when its path reaches the point (with the member's own spread) and its walk until it is in
-    // reach is inside the horizon.
-    auto const threat = [&](float px, float py, float pz) -> PatrolJoin const*
-    {
-        static thread_local std::vector<PatrolJoin> joins;
-        joins = PatrolsReaching(member, px, py, pz, BOT_DUNGEON_PATROL_STAND_EXTRA_YD, nullptr);
-        for (PatrolJoin const& join : joins)
-            if (join.ReturnMs <= BOT_DUNGEON_PATROL_STAND_HORIZON_MS)
-                return &join;
-        return nullptr;
-    };
-    PatrolJoin const* const here = threat(member->GetPositionX(), member->GetPositionY(), member->GetPositionZ());
-    if (!here)
-        return false;
-    Creature* const patrol = here->Patrol;
-    uint32 const returnMs = here->ReturnMs;
-
-    // The member's slot round the tank (its bearing in the party), else the tank's own point.
-    uint32 slot = 0;
-    if (Group* const group = member->GetGroup())
-        for (GroupReference const& reference : group->GetMembers())
-        {
-            if (reference.GetSource() == member)
-                break;
-            ++slot;
-        }
-    Map* const map = member->GetMap();
-    float const a = float(slot) * 2.0f * float(M_PI) / 5.0f;
-    std::array<std::array<float, 3>, 2> candidates{};
-    candidates[0] = { tank->GetPositionX() + std::cos(a) * BOT_DUNGEON_PATROL_STAND_OFFSET_YD,
-        tank->GetPositionY() + std::sin(a) * BOT_DUNGEON_PATROL_STAND_OFFSET_YD, tank->GetPositionZ() };
-    candidates[0][2] = map->GetHeight(member->GetPhaseShift(), candidates[0][0], candidates[0][1], tank->GetPositionZ() + 4.0f, true, 10.0f);
-    candidates[1] = { tank->GetPositionX(), tank->GetPositionY(), tank->GetPositionZ() };
-    bool found = false;
-    for (std::array<float, 3> const& c : candidates)
-    {
-        if (!std::isfinite(c[2]) || c[2] <= INVALID_HEIGHT || std::fabs(c[2] - tank->GetPositionZ()) > 3.0f)
-            continue;
-        if (threat(c[0], c[1], c[2]))
-            continue;
-        stand.X = c[0];
-        stand.Y = c[1];
-        stand.Z = c[2];
-        found = true;
-        break;
-    }
-    RunRow("pull", "patrol_stand", member, run.Group, run.InstanceId).Str("result", found ? "moved" : "no_spot")
-        .UInt("entry", patrol->GetEntry()).UInt("spawn_id", uint32(patrol->GetSpawnId())).UInt("return_ms", returnMs)
-        .Real("patrol_yd", member->GetExactDist2d(patrol)).Real("tank_yd", member->GetExactDist2d(tank))
-        .Real("x", found ? stand.X : 0.0f).Real("y", found ? stand.Y : 0.0f).Emit();
-    if (!found)
-        return false;
-    stand.UntilMs = now + BOT_DUNGEON_PATROL_STAND_HOLD_MS;
-    x = stand.X;
-    y = stand.Y;
-    z = stand.Z;
-    return true;
 }
