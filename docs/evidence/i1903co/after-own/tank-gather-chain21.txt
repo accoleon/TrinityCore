@@ -1,0 +1,53 @@
+== The tank's gather: casts per category, walk speed, first damage to the stand
+source: reference Rq8vjW6TXLaMwYPA#1 Monk-Brewmaster: Casts/Friendlies 110.3-122 s; positions from every cached page with resources; gather 2: begin 110.3 s, stand 122 s (detected); window 119-151 s
+source: ours after1 runs 6: the tank's rotation, cooldown, walk (move_ability ok), kick, item and chain (draw, tag_cast, ring) casts, the same spell within 0.35 s once; event x/y; chain begin to stand (no stand: to the wipe, the tank's death or begin + 60 s); 18 parties
+source: categories: the tool's spec table (present), DB2 spell effects for the rest; speed = distance per second between position samples, seconds under 40 yd/s
+headline: walk speed ref yd/s 11.4; walk speed ours yd/s 7.33; mitigation/control ref /s 0.17; mitigation/control ours /s 0.06
+
+-- Casts per second of the gather by category (reference 11.7 s; ours 515 party-s over 18 parties)
+category            reference /s  ours /s  ratio
+tag/damage                  0.26     0.21   0.83
+mobility                    0.34     0.17   0.50
+mitigation/control          0.17     0.06   0.37
+other                       0.00     0.01      -
+
+-- Walk
+term                              reference  ours (median)  ratio
+tank speed median yd/s                 11.4           7.33   0.64
+gather length s (begin to stand)       11.7           26.2   2.24
+first damage to stand s                   -           12.3      -
+tank health % at the stand                -           59.1      -
+
+-- Casts per second by spell
+spell                       category            reference /s  ours /s  ours per party
+Roll                        mobility                    0.26     0.14            4.06
+Keg Smash                   tag/damage                  0.17     0.09            2.61
+Provoke                     tag/damage                  0.09     0.06            1.83
+Ring of Peace               mitigation/control          0.09     0.03            0.94
+Tiger's Lust                mobility                    0.09     0.03            0.83
+Expel Harm                  mitigation/control          0.09     0.00            0.00
+Purifying Brew              mitigation/control          0.00     0.02            0.67
+Blackout Kick               tag/damage                  0.00     0.02            0.56
+Breath of Fire              tag/damage                  0.00     0.02            0.44
+Spinning Crane Kick         tag/damage                  0.00     0.01            0.39
+Voracious Heart of Ula'tek  other                       0.00     0.01            0.28
+Chi Burst                   tag/damage                  0.00     0.01            0.22
+Spear Hand Strike           mitigation/control          0.00     0.01            0.22
+
+-- Reference cast timeline (fight s)
+t      spell              category
+108.5  Purifying Brew     mitigation/control
+109.3  Breath of Fire     tag/damage
+110.7  Roll               mobility
+111.8  Expel Harm         mitigation/control
+112.6  Tiger's Lust       mobility
+114.0  Keg Smash          tag/damage
+116.5  Ring of Peace      mitigation/control
+117.6  Provoke            tag/damage
+118.1  Roll               mobility
+119.8  Keg Smash          tag/damage
+120.8  Roll               mobility
+122.2  Blackout Kick      tag/damage
+122.8  Spear Hand Strike  mitigation/control
+123.6  Breath of Fire     tag/damage
+
