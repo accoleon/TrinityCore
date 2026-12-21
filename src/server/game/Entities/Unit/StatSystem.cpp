@@ -479,8 +479,15 @@ void Player::CalculateMinMaxDamage(WeaponAttackType attType, bool normalized, bo
     SpellShapeshiftFormEntry const* shapeshift = sSpellShapeshiftFormStore.LookupEntry(GetShapeshiftForm());
     if (shapeshift && shapeshift->CombatRoundTime)
     {
-        weaponMinDamage = weaponMinDamage * shapeshift->CombatRoundTime / 1000.0f / attackPowerMod;
-        weaponMaxDamage = weaponMaxDamage * shapeshift->CombatRoundTime / 1000.0f / attackPowerMod;
+        // A form swings at its own round time with the weapon's damage per second: the weapon's damage range is per its
+        // own delay. GetAPMultiplier returns the form's round time for a non-normalized attack, so it cannot stand for
+        // the weapon's delay here.
+        float weaponSpeed = attackPowerMod;
+        if (Item const* weapon = GetWeaponForAttack(attType, false))
+            if (uint32 const delay = weapon->GetTemplate()->GetDelay())
+                weaponSpeed = delay / 1000.0f;
+        weaponMinDamage = weaponMinDamage * shapeshift->CombatRoundTime / 1000.0f / weaponSpeed;
+        weaponMaxDamage = weaponMaxDamage * shapeshift->CombatRoundTime / 1000.0f / weaponSpeed;
     }
     else if (!CanUseAttackType(attType)) // check if player not in form but still can't use (disarm case)
     {

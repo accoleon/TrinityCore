@@ -1,0 +1,56 @@
+== reference shaman casts, stand 31.0 s + 32 s
+  +0.1 Nature's Swiftness>NPC
+  +0.7 Astral Shift>NPC
+  +1.2 Stormstream Totem>NPC
+  +1.2 Chain Heal>self
+  +2.4 Chain Heal>self
+  +3.3 Bloodlust>NPC
+  +4.8 Chain Heal>self (1.08s)
+  +5.2 Soulcoiler Ritual Vessel>NPC
+  +7.5 Surging Totem>NPC
+  +8.4 Unleash Life>self
+  +9.5 Riptide>self
+  +11.0 Spiritwalker's Grace>NPC
+  +11.3 Healing Wave>self (0.63s)
+  +12.8 Healing Wave>self (1.05s)
+  +12.8 Purify Spirit>self
+  +14.0 Healing Stream Totem>NPC
+  +14.0 Chain Heal>Warrior
+  +16.3 Healing Wave>self (1.31s)
+  +16.3 Riptide>self
+  +18.5 Chain Heal>Warrior (1.09s)
+  +20.2 Chain Heal>self (1.36s)
+  +20.2 Riptide>Monk
+  +22.5 Healing Wave>Monk (1.06s)
+  +24.0 Healing Wave>self (1.33s)
+  +24.1 Liquid Luster>NPC
+  +24.4 Healing Stream Totem>NPC
+  +24.4 Chain Heal>Monk
+  +25.0 Totemic Projection>NPC
+  +27.1 Healing Wave>self (1.33s)
+  +27.6 Riptide>Monk
+  +28.8 Blood Fury>NPC
+  +28.8 Healing Tide Totem>NPC
+  +28.8 Chain Heal>self
+  +31.0 Chain Heal>Rogue (1.06s)
+  +31.0 Riptide>Rogue
+  Healing Wave cast times: 0.63, 1.05, 1.31, 1.06, 1.33, 1.33
+  heals by spell: effective k/s, hits, crits, median raw (amount+overheal) per hit
+    Chain Heal 1064: self 34k/s n=9 crit=4 med=87k; other 41k/s n=36 crit=14 med=33k
+    Healing Wave 77472: self 59k/s n=5 crit=3 med=459k; other 4k/s n=2 crit=2 med=207k
+    Healing Rain 73921: self 15k/s n=34 crit=8 med=12k; other 28k/s n=147 crit=57 med=10k
+    Stormstream Totem 1267745: self 16k/s n=16 crit=8 med=26k; other 22k/s n=41 crit=21 med=17k
+    Healing Stream Totem 52042: self 14k/s n=18 crit=9 med=23k; other 16k/s n=28 crit=9 med=15k
+    Riptide 61295: self 18k/s n=13 crit=5 med=12k; other 10k/s n=32 crit=12 med=7k
+    Ancestral Awakening 382311: self 23k/s n=4 crit=0 med=183k; other -
+    Healing Tide 114942: self 7k/s n=3 crit=1 med=64k; other 10k/s n=12 crit=8 med=97k
+    Earth Shield 379: self 6k/s n=4 crit=2 med=44k; other 8k/s n=9 crit=5 med=30k
+    Nature's Guardian 31616: self 13k/s n=1 crit=0 med=417k; other -
+    Stormswell 1268684: self -; other 9k/s n=3 crit=1 med=103k
+    Earthliving Weapon 382024: self 4k/s n=11 crit=3 med=9k; other 5k/s n=59 crit=20 med=6k
+    Chain Heal 458357: self 2k/s n=5 crit=1 med=13k; other 5k/s n=22 crit=9 med=12k
+    Tidewaters 462425: self 3k/s n=2 crit=0 med=54k; other 3k/s n=7 crit=3 med=44k
+    Unleash Life 73685: self 5k/s n=1 crit=0 med=172k; other -
+    Leech 143924: self 4k/s n=27 crit=0 med=4k; other -
+  Ancestral Awakening 382311: 4 heals, on self 4; targets +10.3>self 86k, +12.1>self 273k, +13.6>self 230k, +23.3>self 136k
+  Healing Wave + Riptide heals 52 (crit 22); AA per source heal 0.08

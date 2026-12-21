@@ -1996,10 +1996,13 @@ class spell_sha_healing_rain : public AuraScript
 // "When you heal with your Healing Wave or Riptide you have a $s2% chance to summon an Ancestral spirit to aid you, instantly
 // healing an injured friendly party or raid target within 40 yards for $s1% of the amount healed. Critical strikes increase
 // this chance to $s3%." EFFECT_0 (a proc trigger aura with no trigger spell) holds the percent per rank; the spell_proc row
-// limits the proc to Healing Wave 77472 and Riptide 61295's heal. 382311 heals the most injured ally (spell_sha_ancestral_awakening_heal).
+// limits the proc to Healing Wave 77472 and Riptide 61295's heal. The summoned spirit heals SpiritDelay after the proc (the
+// retail heal lands 0.81 s after its Healing Wave or Riptide, Warcraft Logs Rq8vjW6TXLaMwYPA#1), so 382311 picks the most
+// injured ally (spell_sha_ancestral_awakening_heal) as it lands, not in the same instant the proccing heal topped its target.
 class spell_sha_ancestral_awakening : public AuraScript
 {
     static constexpr uint32 AncestralAwakeningHeal = 382311;
+    static constexpr Milliseconds SpiritDelay = 800ms;
 
     bool Validate(SpellInfo const* spellInfo) override
     {
@@ -2026,7 +2029,11 @@ class spell_sha_ancestral_awakening : public AuraScript
         TC_LOG_DEBUG("spells.shaman", "Ancestral Awakening 382309: {} {} heal {}{} -> {}% = {}", shaman->GetName(),
             eventInfo.GetSpellInfo() ? eventInfo.GetSpellInfo()->Id : 0, eventInfo.GetHealInfo()->GetHeal(), crit ? " (crit)" : "",
             aurEff->GetAmount(), amount);
-        shaman->CastSpell(shaman, AncestralAwakeningHeal, CastSpellExtraArgs(aurEff).AddSpellMod(SPELLVALUE_BASE_POINT0, amount));
+        shaman->m_Events.AddEventAtOffset([shaman, amount]()
+        {
+            if (shaman->IsAlive())
+                shaman->CastSpell(shaman, AncestralAwakeningHeal, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_BASE_POINT0, amount));
+        }, SpiritDelay);
     }
 
     void Register() override

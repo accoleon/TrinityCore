@@ -10,10 +10,12 @@ when in_combat and carries(damage_potion) > 0 and (boss_fight or (keystone_runni
 # fight (`boss_fight`: the instance's encounter in progress, a boss victim, or outside a raid a victim with ten times the
 # bot's health), and in a party of five or fewer inside an instance also against a pack: four or more enemies within
 # 10 yards of the bot's victim (a ranged bot stands away from the pack, so the count is the victim's, not the bot's); a
-# healer instead once the party's damage lands: no chained gather drawing or closing on the tank (`pull_gather` 0), two
-# members at 80 percent or less and one projected under 70 percent (the heal projection, bleeds included) - the Soulcoiler
-# Ritual Vessel's party barriers, which the +24 reference Restoration (Rq8vjW6TXLaMwYPA#1) uses 5.2 s into its first stand,
+# healer instead once the party's damage lands: at a guide stand once the pack stands stacked on the tank
+# (`pack_stacked(8, 70)`: 70 percent of the creatures fighting the party within 8 yd of it; `pull_gather` is already 0 at
+# the tank's stop), elsewhere with no chained gather drawing or closing on the tank (`pull_gather` 0), two members at 80
+# percent or less and one projected under 70 percent (the heal projection, bleeds included) - the Soulcoiler Ritual
+# Vessel's party barriers, which the +24 reference Restoration (Rq8vjW6TXLaMwYPA#1) uses 5.2 s into its first stand,
 # not while its tank gathers, and 0.45 times a minute. A raid keeps its
 # trinkets for the boss. `use_trinket` falls through when nothing is ready or an enemy-targeted effect's victim is out of
 # its range or sight.
-when in_combat and (boss_fight or (is_in_instance and group_members <= 5 and ((role != healer and (enemies_within(10) >= 4 or (victim and target_enemies_within(10) >= 4))) or (role == healer and pull_gather == 0 and count(party_members, alive and hp_pct <= 80) >= 2 and count(party_members, alive and projected_hp_pct < 70) >= 1)))) -> use_trinket
+when in_combat and (boss_fight or (is_in_instance and group_members <= 5 and ((role != healer and (enemies_within(10) >= 4 or (victim and target_enemies_within(10) >= 4))) or (role == healer and pull_gather == 0 and ((stand_ms > 0 and pack_stacked(8, 70)) or (stand_ms == 0 and count(party_members, alive and hp_pct <= 80) >= 2 and count(party_members, alive and projected_hp_pct < 70) >= 1)))))) -> use_trinket

@@ -29,6 +29,12 @@ include _kits/defend_hp.dsl 108271 42 35
 # its health or more, or its projected health at 35 percent or less (the projection counts the bleeds ticking on it, the
 # casts and swings on it), so a stand's Razor Dive ticks and Feast of Misery are met before its health drops.
 when knows(108271) and ready(108271) and in_combat and group_members < 10 and not has_aura(108271) and (projected_loss_pct(2500) >= 50 or projected_hp_pct <= 35) -> cast 108271 self
+# Spiritwalker's Grace 79206 (off the global cooldown, castable while casting; Shaman spells cast while moving for its
+# duration) in a party (under 10 members) at the guide stand when the bot walks (a hazard step out of Rotten Ground, a
+# stand spot) while a member is at 80 percent or less or projected under 70 percent: the walk then keeps its heal casts
+# instead of cancelling and holding them. The reference Restoration (Rq8vjW6TXLaMwYPA#1, +24) casts it 11.0 s into its
+# first stand and twice in route pulls 1-10.
+when knows(79206) and ready(79206) and in_combat and group_members < 10 and stand_ms > 0 and is_moving and not has_aura(79206) and (count(party_members, alive and hp_pct <= 80) >= 1 or count(party_members, alive and projected_hp_pct < 70) >= 1) -> cast 79206 self
 # Item 1033: Spirit Link Totem when Bot.Timeline.GroupCooldownMembers members are projected deadly, one per window (party claim); healers have the first call.
 include _kits/group_cd.dsl 98008
 # Healing Tide Totem 108280 the same way, the next window's group cooldown (Rq8vjW6TXLaMwYPA#1 Restoration casts Spirit Link
