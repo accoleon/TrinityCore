@@ -159,14 +159,27 @@ void BotDungeonMgr::ChainPartyWait(Player* bot, Run& run)
         .Real("seconds", run.Chain.ChainStartMs ? getMSTimeDiff(run.Chain.ChainStartMs, getMSTime()) / 1000.0 : 0.0).Emit();
 }
 
+namespace
+{
+    /// A tagger's ranged pulls, the preferred first: Pistol Shot (the rogue draws packs alone and brings them back under
+    /// Sprint, Feint and Evasion; the +24 reference party's tagger is its Outlaw), Heroic Throw, Moonfire (Lunar
+    /// Inspiration, castable in Cat Form).
+    constexpr uint32 CHAIN_RANGED_TAGS[] = { 185763u, 57755u, 155625u };
+}
+
 SpellInfo const* BotDungeonMgr::ChainRangedTag(Player* bot)
 {
-    // Pistol Shot, Heroic Throw, Moonfire (Lunar Inspiration, castable in Cat Form): a tagger's ranged pull.
-    for (uint32 const spell : { 185763u, 57755u, 155625u })
-        if (bot->HasSpell(spell))
-            if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE); info && info->GetMaxRange(false, bot) > 10.0f)
-                return info;
-    return nullptr;
+    uint32 const rank = ChainRangedTagRank(bot);
+    return rank < std::size(CHAIN_RANGED_TAGS) ? sSpellMgr->GetSpellInfo(CHAIN_RANGED_TAGS[rank], DIFFICULTY_NONE) : nullptr;
+}
+
+uint32 BotDungeonMgr::ChainRangedTagRank(Player* bot)
+{
+    for (uint32 i = 0; i < std::size(CHAIN_RANGED_TAGS); ++i)
+        if (bot->HasSpell(CHAIN_RANGED_TAGS[i]))
+            if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(CHAIN_RANGED_TAGS[i], DIFFICULTY_NONE); info && info->GetMaxRange(false, bot) > 10.0f)
+                return i;
+    return std::size(CHAIN_RANGED_TAGS);
 }
 
 bool BotDungeonMgr::ChainTagStep(Player* bot, Run& run)
@@ -297,6 +310,16 @@ bool BotDungeonMgr::ChainTagging(Player* bot)
     Run const& run = *entry;
     return run.Chain.ChainGathering && run.Chain.Tagger == bot->GetGUID() && !run.Wipe && !run.Ending
         && bot->GetExactDist2d(ChainWaitOf(run)) > BOT_DUNGEON_CHAIN_MEMBER_YD;
+}
+
+bool BotDungeonMgr::IsChainTagger(Player* bot) const
+{
+    if (!bot || !bot->GetMap() || !bot->GetMap()->IsDungeon())
+        return false;
+    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+    if (!entry || !entry.Member() || entry->MapId != bot->GetMapId())
+        return false;
+    return entry->Chain.ChainGathering && entry->Chain.Tagger == bot->GetGUID();
 }
 
 void BotDungeonMgr::ChainEnd(Player* bot, Run& run, uint32 now, char const* reason)

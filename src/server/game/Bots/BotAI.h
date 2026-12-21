@@ -1398,8 +1398,6 @@ private:
     /// The bot holds a spot off its slot that a move outside the stand carried it to (a hazard escape, a soak).
     bool _roleStandLoose = false;
     uint32 _walkAbilityMs = 0;
-    /// The last movement ability a tank's gather walk spent in combat (`UseWalkAbility`): the next waits `GATHER_ABILITY_GAP_MS`.
-    uint32 _gatherWalkAbilityMs = 0;
     uint32 _encounterSampleMs = 0;
     /// What the last threat check decided: true while the bot holds its swing on
     /// `_assistTarget` because of the ceiling. Only the *transition* is logged,

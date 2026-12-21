@@ -1368,9 +1368,12 @@ void BotAI::UpdateChainGatherAssist()
 
     CombatPosture const posture = ResolveCombatPosture(me);
     float const reach = PostureReach(me, posture);
-    // While the puller draws the gather and brings it back (`PullGatherPhase` 1) the member holds its damage on what the
-    // puller drew until the pack reaches the stand: it fights only a creature that attacks a member other than the puller.
-    bool const drawing = sBotDungeonMgr->PullGatherPhase(me) == 1;
+    // While the puller draws the gather and brings it back (`PullGatherPhase` 1) a damage dealer other than the stand's
+    // tagger holds its damage on what the puller drew until the pack reaches the stand: it fights only a creature that
+    // attacks a member other than the puller. The tagger fights what it tagged and the healer is left alone, as the
+    // reference party's Outlaw hits the gather from its tags on.
+    bool const drawing = sBotDungeonMgr->PullGatherPhase(me) == 1 && !sBotDungeonMgr->IsChainTagger(me)
+        && !sBotRotationMgr->IsPartyHealer(me);
     auto const usable = [&](Unit* unit) -> bool
     {
         Creature* const creature = unit ? unit->ToCreature() : nullptr;

@@ -351,6 +351,8 @@ public:
     /// Whether \a bot is the tagger of its run's chained gather (the guide's `stand chain N party ... tag` spawns) and
     /// is away from the stand: it tags its packs and brings them to the stand, and the party assist leaves it alone.
     bool ChainTagging(Player* bot);
+    /// Whether \a bot is the tagger of its run's chained gather while that gather is drawn or fought, near the stand or not.
+    bool IsChainTagger(Player* bot) const;
 
     /// The shelter phase of an instance hazard the instance script reports (`InstanceScript::GetBotShelterState`):
     /// whether the run of \a bot is moving its members into shelter or holding them there, and \a bot stands in the
@@ -2193,6 +2195,9 @@ private:
     bool ChainTagStep(Player* bot, Run& run);
     /// The ranged spell \a bot tags a chain's tag creature with (null: none; the tag is a body pull).
     static SpellInfo const* ChainRangedTag(Player* bot);
+    /// The preference of \a bot's ranged tag (0 first; the list's size: none), the stand tagger's choice
+    /// (`BotPullApproachOrders`).
+    static uint32 ChainRangedTagRank(Player* bot);
     /// Whether a member standing at \a x, \a y, \a z is outside every creature's aggro radius that does not fight the
     /// party (the chain's un-engaged creatures included).
     bool ChainPointClear(Player* bot, Run const& run, float x, float y, float z) const;

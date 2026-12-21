@@ -1,0 +1,33 @@
+=== chain 12: 10 stands
+  qb: tank death none after the stand, next wipe none
+  qf: tank death +7.0 s after the stand, next wipe +8.5 s
+  qh: tank death +42.8 s after the stand, next wipe +32.2 s
+  qi: tank death +36.7 s after the stand, next wipe +34.7 s
+  ra: tank death +40.7 s after the stand, next wipe +21.8 s
+  rd: tank death +53.5 s after the stand, next wipe +52.5 s
+  rc: tank death +41.9 s after the stand, next wipe +42.3 s
+  re: tank death +56.3 s after the stand, next wipe +35.8 s
+  rg: tank death +0.2 s after the stand, next wipe +14.3 s
+  ri: tank death +29.5 s after the stand, next wipe +29.9 s
+  tank alive at +15 s 8/10, at +30 s 7/10; no stand: ['qa tank died +24 s after begin', 'qc tank died +20 s after begin', 'qe tank died +18 s after begin', 'qd tank died +21 s after begin', 'qg tank died +23 s after begin', 'rb tank died +18 s after begin', 'rf tank died +22 s after begin', 'rh tank died +22 s after begin']
+=== chain 21: 0 stands
+  tank alive at +15 s 0/0, at +30 s 0/0; no stand: []
+=== first gather: 18 parties, tank dies in the gather 8/18; tank health at the stand median 58% (n 10, 0, 37, 49, 55, 57, 60, 70, 78, 80, 89); tagger {'Outlaw': 16, 'Arms': 2}
+  qa: tagger Outlaw, stand none (tank died)
+  qc: tagger Outlaw, stand none (tank died)
+  qb: tagger Outlaw, stand 37%
+  qe: tagger Outlaw, stand none (tank died)
+  qd: tagger Arms, stand none (tank died)
+  qf: tagger Outlaw, stand 60%
+  qg: tagger Outlaw, stand none (tank died)
+  qh: tagger Outlaw, stand 78%
+  qi: tagger Outlaw, stand 49%
+  rb: tagger Outlaw, stand none (tank died)
+  ra: tagger Outlaw, stand 57%
+  rd: tagger Arms, stand 55%
+  rc: tagger Outlaw, stand 70%
+  re: tagger Outlaw, stand 89%
+  rf: tagger Outlaw, stand none (tank died)
+  rg: tagger Outlaw, stand 0%
+  rh: tagger Outlaw, stand none (tank died)
+  ri: tagger Outlaw, stand 80%
