@@ -1,0 +1,108 @@
+run 19: parties with a first gather 20, reaching the stand 17 (gb,gc,gd,ge,gf,gg,gh,gi,gj,ha,hc,he,hf,hg,hh,hi,hj)
+
+== Alive at stand +15/+30/+60 s (tank; members of 5)
+party  tank15 tank30 tank60  mem15 mem30 mem60
+gb         1      1      0      4      3      0
+gc         1      1      0      4      1      0
+gd         1      1      0      5      5      0
+ge         1      1      0      5      1      0
+gf         1      1      0      4      3      0
+gg         1      1      0      4      1      0
+gh         1      1      0      4      3      0
+gi         1      1      0      4      2      0
+gj         1      1      1      5      5      5
+ha         1      1      0      4      3      0
+hc         1      1      0      3      1      0
+he         1      1      0      5      4      0
+hf         1      1      0      5      3      0
+hg         1      1      0      5      3      0
+hh         1      1      0      4      1      0
+hi         1      1      0      5      5      0
+hj         1      1      1      5      5      5
+tank alive +15/+30/+60: 17/17, 17/17, 2/17; members alive mean: 4.41 / 2.88 / 0.59
+
+== The tank in a lasting ground area (stand_pack in_ground, +0..+30 s) and who stepped it out
+party  rows  in_ground  share  lane_ground_steps  ground_none  escape_claims  pile_steps
+gb       58          6   0.10                  5            0              0           0
+gc       43          6   0.14                  6            0              4           0
+gd       54          3   0.06                  2            0              0           0
+ge       49          3   0.06                  3            0              0           0
+gf       56          5   0.09                  5            0              0           0
+gg       54          6   0.11                  7            0              2           0
+gh       58          2   0.03                  2            0              0           0
+gi       55          4   0.07                  2            1              1           0
+gj       57          0   0.00                  2            0              0           0
+ha       58          5   0.09                  5            0              0           0
+hc       44          2   0.05                  2            0              0           0
+he       57          4   0.07                  3            0              0           0
+hf       56          4   0.07                 49            1              0           0
+hg       57          2   0.04                  3            0              0           0
+hh       52          8   0.15                  6            0              1           0
+hi       57          0   0.00                  1            0              0           0
+hj       53          2   0.04                  2            0              0           0
+pooled: in ground 62/918 rows (0.07, 31.0 s), lane ground steps 105, none/refused 2, hazard escape claims 8, pile steps 0
+
+== The tagger's arrival (the bot of the chain-12 'tag' rows)
+party  tagger  yd_at_stand  first_within_10yd_s  tag_late_s(stand)
+gb    Saedraglia       26.4            9.1              -
+gc    Saedraglia       32.7            0.1              -
+gd    Saedraglia       49.8            9.1              -
+ge    Saedraglia       21.8           -0.0              -
+gf    Saedraglia       28.1            2.3              -
+gg    Saedraglia       35.5            5.7              -
+gh    Saedraglia       18.9            2.1              -
+gi    Saedraglia       32.5            0.2           -1.6
+gj    Saedraglia       14.7            1.5              -
+ha    Saedraglia       26.1           -0.5           -6.3
+hc    Saedraglia       17.1            3.3              -
+he    Saedraglia       23.5            1.9           -3.1
+hf    Saedraglia       18.4           -0.5              -
+hg    Saedraglia       17.4           -0.2           -5.5
+hh    Saedraglia       37.5            7.8              -
+hi    Saedraglia       44.2            7.2              -
+hj    Saedraglia        9.8           -1.5              -
+median first within 10 yd of the tank: 1.9 s from the stand (17 of 17)
+
+== Spirit of Hunger deaths and Starvation Effigies (s from the stand)
+party  spirit_dead_s  effigy_summons_s(-20..+60)  effigy_dead_s
+gb               -  -2.1,23.6,49.0               -
+gc               -  -9.0,15.8,40.7               19.1
+gd               -  -2.4,24.2                    -
+ge               -  -6.6,19.3,45.2               -
+gf               -  -5.2,19.5                    -
+gg               -  -5.1,21.0,46.7               -
+gh               -  -5.6,20.8                    33.3
+gi               -  -1.3,24.7,49.0               -
+gj            19.7  -4.4                         26.0,79.5
+ha               -  -4.3,21.1,45.9               -
+hc               -  -6.2,20.0,44.7               -
+he               -  -2.8,22.9                    -
+hf               -  -1.0,23.5,48.4               -
+hg               -  -5.5,20.9                    -
+hh               -  -8.2,17.3,43.7               -
+hi               -  -1.6,24.8                    -
+hj            16.0  -5.6                         29.9,75.9,81.3
+Spirit dead by (median of the parties that killed it): 17.8 s, 2 of 17 parties; Effigy summon to the next Effigy kill median 29.3 s (n 6)
+
+== Focus orders issued at the stand (+0..+30 s) by target entry
+245855: 88, 245567: 34
+
+== Starvation Effigy begincast after the Spirit's aggro, and one Spirit's repeat interval (s)
+gb    61:2.9/25.6,25.4,292.6,26.2,24.4  230:-0.6/26.5,24.5,24.6  162:4.1/24.4
+gc    61:-6.8/24.8,24.9,187.9,26.3,24.6  230:-1.3/  188:10.5/
+gd    61:-5.4/26.6,77.7,24.4,45.4,25.7,215.8,26.0,24.3  230:-1.6/  188:4.1/  162:3.4/25.9,25.5
+ge    61:3.5/25.9,25.9,274.4,26.2,25.4  162:3.6/  188:4.2/  230:-0.3/
+gf    61:4.1/24.7,157.2,26.6,24.6  188:4.5/25.1,362.5  162:15.4/25.2,24.1
+gg    61:3.9/26.1,25.7,24.3,25.5,25.5,25.2,26.5,25.8,26.6,26.2,27.0,24.3,185.6,24.5,26.8,24.5,25.6,70.3,25.6,105.4,25.6,24.5
+gh    61:4.3/26.4,94.6,24.2,26.7,26.9,26.8  230:1.9/24.6  188:3.7/24.6  201:4.0/26.5,26.4
+gi    61:3.7/26.1,24.2,94.0,25.3,24.9,26.7,24.9,26.8,26.1,26.6  162:3.9/25.0,82.8,25.4,25.5  188:5.9/25.6
+gj    61:-6.4/  162:3.8/24.7  230:3.7/26.0  188:3.4/24.5  201:4.5/
+ha    61:3.1/25.4,24.8,24.3,90.1,25.2,25.0,59.6,102.9,26.8,32.1,25.9,26.9
+hc    61:3.7/26.2,24.6,283.4,25.1,24.6,25.5
+he    61:4.2/25.7,361.5,25.4,25.8
+hf    61:-5.9/24.5,24.9,97.6,26.1,24.4,31.1,24.8,24.2,25.2,25.0
+hg    61:3.8/26.4,174.9,26.3,25.5
+hh    61:3.2/25.6,26.4,26.8,178.0,25.7,25.3
+hi    61:-5.8/26.4,163.6,25.5,24.0
+hj    61:3.1/  188:4.0/25.9  230:3.1/26.0  201:4.5/
+first begincast after aggro median 3.9 (n 32, 1.9-15.4); repeat median 25.7 (n 135)

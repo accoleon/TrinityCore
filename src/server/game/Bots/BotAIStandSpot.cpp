@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotPullApproachOrders.h"
 #include "BotAIInternal.h"
 
 namespace
@@ -770,8 +771,11 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     if (healerPosture)
     {
         anchor = ResolveHealerSpotAnchor(target, anchorRole);
+        // At a chained gather's stand the healer stands by the stack (`BotPullApproachOrders::StandHealerReach`): its
+        // ground heals cover the pack and the members round it.
         if (anchor)
-            needs.push_back({ anchor, healRange, anchorRole });
+            needs.push_back({ anchor, anchor == tank && BotPullApproachOrders::AtGatherStand(me)
+                ? std::min(healRange, BotPullApproachOrders::StandHealerReach()) : healRange, anchorRole });
         if (Group* const group = me->GetGroup())
             for (GroupReference const& reference : group->GetMembers())
                 if (Player* member = reference.GetSource())

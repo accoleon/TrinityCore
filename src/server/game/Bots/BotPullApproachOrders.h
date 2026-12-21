@@ -77,6 +77,9 @@ public:
     /// The tank's melee posture asks the stand lane first (`Stand` on the run \a tank pulls for): true while it owns the
     /// tank's movement.
     static bool StandOwns(Player* tank);
+    /// How far the healer stands from the tank at a chained gather's stand (the +24 reference Restoration Shaman stands
+    /// 9.6 yd from its tank, inside its own Healing Rain over the stack).
+    static float StandHealerReach() { return 12.0f; }
     /// Whether \a bot's run is in a chained gather's stand's first `STAND_LANE_MS` (the stand lane's window).
     static bool AtGatherStand(Player* bot);
     /// The gather tagger's stop: once the puller walks its pack back (\a next is not the tag in progress) or the stand began,
