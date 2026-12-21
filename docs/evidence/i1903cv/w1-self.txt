@@ -1,0 +1,17 @@
+  qa: alive 9 s (died); health min 0 median 64
+  qb: alive 20 s (died); health min 0 median 100
+  qc: alive 32 s; health min 38 median 97
+  qd: alive 11 s (died); health min 0 median 73
+  qe: alive 27 s (died); health min 0 median 95
+  qf: alive 32 s; health min 13 median 80
+  qg: alive 3 s (died); health min 0 median 59
+  qh: alive 23 s (died); health min 0 median 90
+  qi: alive 32 s; health min 39 median 86
+  qj: alive 32 s; health min 46 median 100
+pooled 221 healer-alive s
+  health %: median 92; under 70 0.20, under 50 0.07 (reference median 68, 0.57, 0.19)
+  damage taken k/s alive: 1238725 39, Razor Dive 35, 1241214 23, 0 15, 1297699 15, 1297701 10; total 137
+  heal picks on other: 54; median now 90% projected 56%
+  heal picks on self: 10; median now 92% projected 33%
+  Healing Wave casts: self 3, other 17 (reference 5 / 2 in 32 s)
+  Healing Wave on itself: 6 hits, raw median 491k, crits 3 (reference 5 hits, raw 459k median, 3 crits, non-crit 266-270k)

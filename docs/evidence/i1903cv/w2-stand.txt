@@ -1,0 +1,11 @@
+  ra: healer alive +32 True +60 False; members alive +15/+30/+60 5/5/0; Spiritwalker's Grace -3.5
+  rb: healer alive +32 False +60 False; members alive +15/+30/+60 5/1/0; Spiritwalker's Grace +26.7
+  rc: healer alive +32 True +60 False; members alive +15/+30/+60 5/5/0; Spiritwalker's Grace -1.0
+  rd: healer alive +32 True +60 False; members alive +15/+30/+60 5/5/0; Spiritwalker's Grace -
+  re: healer alive +32 False +60 False; members alive +15/+30/+60 2/0/0; Spiritwalker's Grace +9.5
+  rf: healer alive +32 True +60 False; members alive +15/+30/+60 5/5/0; Spiritwalker's Grace -
+  rg: healer alive +32 False +60 False; members alive +15/+30/+60 5/2/0; Spiritwalker's Grace -2.5
+  rh: healer alive +32 True +60 False; members alive +15/+30/+60 5/5/4; Spiritwalker's Grace -4.7
+  ri: healer alive +32 True +60 False; members alive +15/+30/+60 5/5/0; Spiritwalker's Grace -3.0
+  rj: healer alive +32 True +60 False; members alive +15/+30/+60 5/3/0; Spiritwalker's Grace +5.0
+pooled 10 parties: healer alive +32 7/10, +60 0/10; members alive mean +15 4.7, +30 3.6, +60 0.4 of 5

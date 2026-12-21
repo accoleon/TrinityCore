@@ -1,0 +1,50 @@
+== Healer: per-second timeline, heal targets, proactive casts, the projection against actual damage
+source: reference Rq8vjW6TXLaMwYPA#1 healer Shaman-Restoration: DamageTaken/Friendlies, Healing/Friendlies, Casts/Friendlies 14.3-62 s (gather 1: begin 16.3 s, stand 31 s (detected); window 28-60 s)
+source: ours w2 runs 6: the healer's Combat.heal.cast (the projection the heal pick read), Combat.heal.done, Combat.rotation.cast_verified, the members' Combat.damage.taken; 9 parties, chain begin - 2 s to stand + 31 s
+source: projection check: the pick's numbers against the target's damage in the next 2.5 s (`original`, pool ticks out) and the health removed (pool ticks in), % of max health; taken = amount + absorbed, pool ticks out
+headline: tank picks at the stand 33; predicted loss % 74.9; actual original % 252.6; actual removed % 59.7; projected 0 0; proactive share ref 0.20; proactive share ours 0.47
+
+-- Per-second timeline from the stand (2-s means; ours median over the parties)
+s from stand  ref party taken /s  ref healer effective /s  ours party taken /s  ours healer effective /s
+-6..-4                      0.00                     0.00               857.6k                    112.7k
+-4..-2                    248.3k                   6307.0               529.4k                    253.2k
+-2..+0                     1.02M                   155.9k                1.01M                    226.9k
++0..+2                     1.57M                   432.9k               622.1k                    372.5k
++2..+4                     1.27M                   151.2k                1.08M                    187.2k
++4..+6                     1.41M                   246.7k                1.46M                    192.8k
++6..+8                     1.03M                    80.7k                1.20M                    157.1k
++8..+10                    3.06M                    1.08M                1.37M                    169.7k
++10..+12                   1.82M                   801.2k                2.31M                    196.7k
++12..+14                   2.39M                   691.3k                1.77M                    176.0k
++14..+16                   2.70M                   159.1k                1.97M                    165.5k
++16..+18                   2.39M                   451.7k                1.79M                     54.9k
++18..+20                   2.48M                   224.9k                2.69M                     88.3k
++20..+22                   3.26M                   386.7k                2.65M                    128.7k
++22..+24                   1.66M                   131.0k                2.44M                    174.0k
++24..+26                   2.02M                   396.0k                3.93M                    308.0k
++26..+28                   3.79M                   386.8k                2.65M                    286.8k
++28..+30                   1.39M                   133.1k                2.64M                    382.8k
+
+-- Heal targets, stand 0-30 s: share of the healer's effective healing by target role
+role    reference  ours
+tank         0.16  0.25
+healer       0.61  0.29
+dps          0.23  0.46
+
+-- Casts on a target at 90% health or more (proactive), stand 0-30 s
+side       proactive  casts with a known target health  share
+reference          4                                20   0.20
+ours              56                               118   0.47
+
+-- Ours: projection at the heal pick against the damage that arrived (medians, % of max health)  [Combat.heal.cast against Combat.damage.taken in the next 2.5 s]
+target                     phase   picks  now %  projected %  predicted loss %  rate loss %  actual original %  actual removed %  projected 0  swing term
+dps Druid-Feral            gather      9   77.5         77.4                 0            0               0.00              0.00            0           0
+dps Druid-Feral            stand       6   73.5         63.3              44.9         44.9               22.6              13.1            0           0
+dps Rogue-Outlaw           stand      24   76.4         44.4              47.3         33.2               28.2              24.2            2           0
+dps Warrior-Arms           gather      6  100.0         45.3              51.0         0.00               39.6              29.2            0           0
+dps Warrior-Arms           stand      15   78.4         51.5              48.5         37.4               33.2              25.3            2           0
+healer Shaman-Restoration  gather      6   77.0         65.9              29.3         21.4               25.1              21.3            0           0
+healer Shaman-Restoration  stand       8   98.5         85.5              22.3         12.9               24.5              21.8            0           0
+tank Monk-Brewmaster       gather      5   89.5         75.8              24.2            0               0.00              9.65            0           1
+tank Monk-Brewmaster       stand      33   95.7         67.4              74.9         46.9              252.6              59.7            0          32
+

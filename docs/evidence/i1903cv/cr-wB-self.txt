@@ -1,0 +1,25 @@
+  ka: alive 32 s; health min 37 median 82
+  kb: alive 28 s (died); health min 0 median 100
+  kc: alive 32 s; health min 100 median 100
+  kd: alive 26 s (died); health min 0 median 82
+  ke: alive 27 s (died); health min 0 median 96
+  kf: alive 30 s (died); health min 0 median 100
+  kg: alive 26 s (died); health min 0 median 93
+  kh: alive 20 s (died); health min 0 median 87
+  ki: alive 29 s (died); health min 0 median 90
+  la: alive 26 s (died); health min 0 median 84
+  lb: alive 25 s (died); health min 0 median 100
+  lc: alive 16 s (died); health min 0 median 59
+  ld: alive 1 s (died); health min 0 median 17
+  le: alive 32 s; health min 11 median 100
+  lf: alive 29 s (died); health min 0 median 100
+  lg: alive 27 s (died); health min 0 median 76
+  lh: alive 24 s (died); health min 0 median 100
+  li: alive 26 s (died); health min 0 median 91
+pooled 454 healer-alive s
+  health %: median 93; under 70 0.23, under 50 0.09 (reference median 68, 0.57, 0.19)
+  damage taken k/s alive: Razor Dive 57, 1238725 29, 1297699 18, 1297701 13, 0 10; total 127
+  heal picks on other: 142; median now 84% projected 53%
+  heal picks on self: 13; median now 92% projected 69%
+  Healing Wave casts: self 4, other 52 (reference 5 / 2 in 32 s)
+  Healing Wave on itself: 11 hits, raw median 345k, crits 4 (reference 5 hits, raw 459k median, 3 crits, non-crit 266-270k)

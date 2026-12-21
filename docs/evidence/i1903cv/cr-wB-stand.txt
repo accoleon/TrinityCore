@@ -1,0 +1,19 @@
+  ka: healer alive +32 True +60 False; members alive +15/+30/+60 5/2/0; Spiritwalker's Grace +1.9
+  kb: healer alive +32 False +60 False; members alive +15/+30/+60 5/3/1; Spiritwalker's Grace +0.5
+  kc: healer alive +32 True +60 True; members alive +15/+30/+60 5/5/5; Spiritwalker's Grace -
+  kd: healer alive +32 False +60 False; members alive +15/+30/+60 4/0/0; Spiritwalker's Grace +3.9
+  ke: healer alive +32 False +60 False; members alive +15/+30/+60 4/2/1; Spiritwalker's Grace +0.4
+  kf: healer alive +32 False +60 False; members alive +15/+30/+60 5/3/0; Spiritwalker's Grace +0.4
+  kg: healer alive +32 False +60 False; members alive +15/+30/+60 5/0/0; Spiritwalker's Grace +0.5
+  kh: healer alive +32 False +60 False; members alive +15/+30/+60 5/3/1; Spiritwalker's Grace +0.5
+  ki: healer alive +32 False +60 False; members alive +15/+30/+60 5/2/0; Spiritwalker's Grace +0.3
+  la: healer alive +32 False +60 False; members alive +15/+30/+60 4/2/0; Spiritwalker's Grace -
+  lb: healer alive +32 False +60 False; members alive +15/+30/+60 5/3/0; Spiritwalker's Grace +2.6
+  lc: healer alive +32 False +60 False; members alive +15/+30/+60 5/0/0; Spiritwalker's Grace +0.4
+  ld: healer alive +32 False +60 False; members alive +15/+30/+60 1/0/0; Spiritwalker's Grace +0.4
+  le: healer alive +32 True +60 False; members alive +15/+30/+60 5/4/1; Spiritwalker's Grace +3.5
+  lf: healer alive +32 False +60 False; members alive +15/+30/+60 5/1/0; Spiritwalker's Grace +0.4
+  lg: healer alive +32 False +60 False; members alive +15/+30/+60 5/3/0; Spiritwalker's Grace -
+  lh: healer alive +32 False +60 False; members alive +15/+30/+60 5/0/0; Spiritwalker's Grace +0.4
+  li: healer alive +32 False +60 False; members alive +15/+30/+60 5/0/0; Spiritwalker's Grace +0.5
+pooled 18 parties: healer alive +32 3/18, +60 1/18; members alive mean +15 4.6, +30 1.8, +60 0.5 of 5
