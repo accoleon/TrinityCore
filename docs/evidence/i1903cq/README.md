@@ -83,3 +83,75 @@ Ours within 8 yd: 2/17 at +0, 12/17 at +4, 15-16/17 from +12 s; spread 9-12 yd (
 from +6 s: Starvation Effigy 245567 (stationary, casting 1238801, 40-55 yd, counted in the pack), Spirit of Hunger 245855
 (39-55 yd, victim the tank, standing still for 10+ s, casting 1238760 at times), a Thornclaw Gatherer and casting Earthwhisper
 Tenders. The tank moves in 1-3 of 9 parties per second. Not changed: the strafe-step compaction is open (Next).
+
+# Round 2: the stand lane in the controller (stack point and compaction)
+
+Base: rebased onto bots a8f2c7d4346 (i1903co landed; its eight duplicate commits dropped). Same staging, fresh suffixes,
+nine +24 parties and one +2 copy per wave, staged one after another. Builds: run 10 = 5318dfd2be8 (lane written but reached
+from `TankHoldsSpotLocked` only, which the stand calls in few ticks: effectively before, with the Fortifying Brew gate);
+run 11 (dropped: the first lane build took rooted creatures for immobile ones); run 12 = 621fd63ed89 (lane from the
+controller tick and the tank's melee posture; no step in the collapse's first 8 s); run 13 = eecc4d988ac, two waves in one
+boot: wave 4 `aw-iw` + `jw` (+2), wave 5 `ax-ix` + `jx` (+2), staged 6 min apart, both on the final build. The stand_pack
+fields are in `stand-pack-row.md`; readers `stand.py` (mplus-compare tank-position definitions), `kills.py`, `legsweep.py`,
+i1903co's `route.py`. Outputs: `run10/`, `run12/`, `run13/` (`stand-wave4.txt`, `stand-wave5.txt`, `route-wave4.txt`,
+`route-wave5.txt`, `legsweep.txt`, `kicks-gather1.txt`).
+
+## First stand, +24 parties (before = run 10; after = run 13 waves 4 and 5)
+
+| | reference | before | wave 4 | wave 5 |
+|---|---|---|---|---|
+| tank yd/s at the stand (median over parties of the per-sample median, +0..+30 s) | 2.14 | 0.00 | 0.35 | 0.56 |
+| moving samples forward / strafe / back % | - / 51 / 44 | 17 / 37 / 41 | 29 / 46 / 28 | 22 / 40 / 30 |
+| mean creatures behind (within 8 yd, over 90 deg off facing) | 2.6 | 0.3 | 1.0 | 1.2 |
+| s to 90% of the pack within 8 yd | 8.8 | 12.9 (7/8) | 13.4 (7/8) | 10.2 (8/9) |
+| share within 8 yd at +4 / +8 / +12 s | 0.73 / 0.83 / 1.0 | 0.59 / 0.71 / 0.89 | 0.61 / 0.88 / 0.94 | 0.50 / 0.76 / 0.94 |
+| spread yd +0 / +4 / +8 / +12 s | - / 5.45 / 4.51 / ~2 | 9.2 / 6.2 / 4.1 / 2.8 | 7.3 / 7.6 / 3.4 / 1.5 | 8.5 / 6.9 / 3.3 / 1.9 |
+| tank alive at stand +15 / +30 / +60 s | alive | 7/8, 6/8, 0/8 | 8/8, 8/8, 0/8 | 9/9, 8/9, 1/9 |
+| members alive +15 / +30 / +60 s (mean) | 5 | 3.62 / 2.12 / 0.25 | 4.25 / 2.88 / 0.00 | 4.67 / 3.33 / 0.56 |
+| tank health at the stand (median) | 68% | 86% | 71% | 89% |
+| creatures killed by +15 / +30 s (median, `Group.pull.kill`) | pack dying +30..+40 | 0 / 1 | 0 / 1 | 0 / 2 |
+| route pull 10 reached | - | 0/9 (run cut at ~12 min) | 7/9 | 4/9 (run cut at ~19 min) |
+
+Round 1's wave 2 (run 5, `run5/route.txt`) for the route: route pull 10 5/10 at ~24 min, tank alive 9/10, 8/10, 1/10.
+
+## Starvation Effigy, Spirit of Hunger, Earthwhisper Tender
+
+- **Effigy** (`stand.py` Effigy table): two Effigies per party. The first is summoned at -15..-1 s, during the gather's walk,
+  where the Spirit of Hunger is drawn (its spawn 11000504 at (4297, -5108), 55-75 yd from the stand): 3-57 yd from the tank at
+  its summon and left at 40-60 yd as the tank walks back; it lives until it leaves the 60 yd scan, casting Insatiable Hunger
+  on every player in 60 yd. The second is summoned at stand +10..+25 s 0.5-4.6 yd from the tank (the Spirit is on the tank
+  by then) and dies 4-26 s later (median about 9 s; reference about 12 s from its appearance). The lane's stack point did not
+  need to move for the second one (already on the tank); the first one is never in reach of the stand.
+- **Insatiable Hunger 1238801** per party in `gather:1` (`run13/kicks-gather1.txt`): begun 7.18, completed 5.88, not
+  completed 1.29 (reference 2 / 1 / 1); before 6.50 / 5.62 / 0.88. Not interruptible (SpellCategories 173275: DispelType 2, no
+  PreventionType silence); the party's Purify Spirit dispels it. The excess is the first, far Effigy.
+- **Spirit of Hunger 245855**: distance to the tank, median (max) at +2/+6/+10/+14 s: before 45.8 (57) / 18.1 (48) / 4.2 (31) /
+  3.8 (5); wave 5 37.3 (60) / 16.9 (56) / 4.4 (32) / 4.3 (11). Reference 2-6 yd throughout. Its summon cast 1238760 is NOT
+  interruptible in the client data (SpellInterrupts InterruptFlags 41, but SpellCategories 173264 has no PreventionType
+  silence, so `SpellInfo::CanBeInterrupted` is false), and the reference interrupts none of the Spirit's casts (3 begun, 3
+  completed, `mplus-compare kicks`). Its CreatureImmunities -172 (MechanicsMask 0x49967ef6) holds stun, fear, root,
+  incapacitate etc. but not interrupt; the kick planner's hold (stun) orders already skip immune casters
+  (`BotRotationMgrKick.cpp` `IsImmunedToSpell`), so no planner change. Its move speed when moving is 7.8 yd/s (run speed);
+  it stands still under a chase generator (motion type 5), with the tank as victim and no generic cast, for seconds at a time
+  during the gather's walk (`far` entries `0:tank:still:5`). Not found: the channel slot and `CanNotReachTarget` are not in
+  the row yet (Next).
+- **Earthwhisper Tender 241814**: interrupted share in the window 0.69 (before 0.62; reference 1.00 of 5 begun). Distance
+  median 3.4-7.9 yd from +2 to +14 s, max 10-20 yd (reference 2.8-3.3 yd from +3 s). The lane walked toward a caster
+  standing off 16 times in run 13 (`stack_caster`).
+
+## Leg Sweep at the stand (`enemies_within(6) >= 10`)
+
+`run13/legsweep.txt`: first Leg Sweep at stand +2.2..+8.9 s; incoming in the 3 s stun window against the 3 s before 0.63,
+against the 3 s after 0.50 (n 19). Before (run 10): 0.41 / 0.23 (n 8). With the pack compacted earlier the cast lands later in
+the stand's rise, so its window ratio to the seconds before is higher; it still halves the incoming against the seconds after.
+
+## Still open
+
+- The compaction steps are rare: of the run 13 stand rows in +0..+25 s, 29 `compact`, 118 `stack`, 1455 `loose`, 30
+  `compact_none`. `loose` means the pack was loose and no step was taken in that tick; the likely blocker is
+  `IsMovementPreventedByCasting` during the Brewmaster's Spinning Crane Kick channel (not confirmed: the row does not say which
+  gate held). The tank's stand speed is 0.35-0.56 yd/s against 2.14.
+- The first Starvation Effigy is summoned far from the stand during the gather's walk; the reference's Spirit of Hunger is hit
+  3 s before the stand and summons 6.7 yd from the tank. The Spirit's gather leg order is the lever (the guide's gather), not
+  the stand lane.
+- The Spirit of Hunger's still periods under a chase.
