@@ -1,0 +1,9 @@
+cast rows unique per t: {True: 336}
+spirits (source_guid) with hits 6
+channels 191 spirits 6
+hits/channel median 25 targets/channel 5 ticks 5 span s 4.012 hit 239986
+channels per spirit [1, 23, 27, 34, 52, 54]
+hits per spirit [25, 478, 854, 1617, 1823, 2053]
+feast casts per (instance,caster_guid) [1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 7, 7, 7, 8, 8, 8, 8, 8, 8, 8, 8, 9, 9, 9, 10, 11, 12, 13, 14, 15]
+summon casts per [1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 7, 7, 7, 7, 8, 8, 8, 8, 8, 8, 8, 8, 9, 9, 9, 10, 10, 11, 12, 14, 14, 15]
+feast intervals s (n=311) median 25.6 p10 24.4 p90 26.9
