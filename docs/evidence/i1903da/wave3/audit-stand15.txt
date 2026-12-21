@@ -1,0 +1,219 @@
+== Damage per in-combat second per spec and ability
+source: reference Rq8vjW6TXLaMwYPA#1 DamageDone/Friendlies and Casts/Friendlies events, gather 1: begin 16.3 s, stand 31 s (detected); window 28-46 s
+source: ours i1903da runs 4: Combat.damage.done (target_entry > 0), Combat.rotation.cast_verified / cast_unverified (not-cast reasons out), Combat.heal.cast of unverified spells; 9 parties, window gather:1: stand -3 s to +15 s
+source: in-combat seconds: a player's damage and cast times merged where <= 5 s apart, +1 s per interval (both sides)
+headline: party ratio 0.50; Monk-Brewmaster ratio 0.54; Shaman-Restoration ratio 1.00; Druid-Feral ratio 0.41; Rogue-Outlaw ratio 0.69; Warrior-Arms ratio 0.41
+
+-- Per spec, reference against ours pooled over the parties  [tgt/s = distinct hostile targets damaged per 1-s bin with damage; 7+ tgt = only the 1-s bins with 7 or more targets]
+spec                ref dmg   ref cs  ref /cs  ours dmg/party  ours cs/party  ours /cs  ratio /cs  tgt/s ref  tgt/s ours  ref /s 7+ tgt  ours /s 7+ tgt  ratio 7+ tgt
+Monk-Brewmaster     13907308    18.8   738.1k           7.38M           18.7    395.5k       0.54       13.3        8.26         918.8k          537.5k          0.59
+Shaman-Restoration   1407410    17.6    80.0k           1.47M           18.4     80.0k       1.00       7.55        4.08         215.0k          234.7k          1.09
+Druid-Feral         39657095    15.9    2.49M          18.42M           17.9     1.03M       0.41       13.6        7.28          3.30M           1.70M          0.51
+Rogue-Outlaw        28526778    18.9    1.51M          18.86M           18.2     1.03M       0.69       11.1        7.35          1.67M           1.62M          0.97
+Warrior-Arms        25060481    16.9    1.48M          10.49M           17.5    600.7k       0.41       13.1        6.26          2.03M           1.10M          0.54
+party (sum of /cs)         -       -    6.30M               -              -     3.14M       0.50          -           -              -               -             -
+
+-- Per party: damage per in-combat second, sum of the matched specs
+party             window s  ends      sum /cs  of ref  Brewma  Restor  Feral   Outlaw  Arms
+i1903da run 4 xa      18.0  chain 12    4.60M    0.73  468.2k   45.8k   1.59M   1.53M  959.7k
+i1903da run 4 xi      18.0  chain 12    4.54M    0.72  358.1k   62.5k   1.67M   1.23M   1.22M
+i1903da run 4 xe      18.0  chain 12    3.72M    0.59  425.9k  109.9k   1.32M  973.6k  891.7k
+i1903da run 4 xc      18.0  chain 12    3.35M    0.53  455.5k  151.9k  582.9k   1.51M  649.3k
+i1903da run 4 xf      18.0  chain 12    2.84M    0.45  393.7k   72.9k   1.44M  644.1k  290.9k
+i1903da run 4 xg      18.0  chain 12    2.65M    0.42  417.0k   67.3k   1.23M  931.3k  3609.4
+i1903da run 4 xh      18.0  chain 12    2.46M    0.39  260.1k   58.8k  236.3k   1.18M  718.1k
+i1903da run 4 xb      18.0  chain 12    1.86M    0.29  505.7k   85.0k  499.5k  720.2k   45.1k
+i1903da run 4 xd      18.0  chain 12    1.85M    0.29  277.9k   62.7k  710.3k  475.8k  328.2k
+
+-- Monk-Brewmaster: abilities, reference against ours (pooled)  [cpm = casts per in-combat minute; hit/c = damage events per cast; ours carries no crit flag on spell damage]
+spell    ability                      ref cpm  ref hit/c  ref %  ref dmg/hit  ref crit%  ref /cs  ours cpm  ours hit/c  ours %  ours dmg/hit  ours /cs  ratio  lost /cs  flag
+1271011  Harmonic Surge                  0.00          -   21.7        61.5k       46.9   159.9k      0.00           -    15.8         83.0k     62.3k   0.39     97.6k  low
+452333   Overwhelming Force              0.00          -   14.4        28.7k       0.00   106.6k      0.00           -    11.1         22.2k     44.0k   0.41     62.6k  low
+196733   Special Delivery                0.00          -   6.98        15.4k       36.5    51.5k      0.00           -    14.0         15.7k     55.2k   1.07   -3638.6
+148135   Chi Burst                       0.00       17.0   10.1        82.9k       41.2    74.8k      0.00        6.67    2.81         93.2k     11.1k   0.15     63.7k  low
+100780   Tiger Palm                      9.55       1.00   6.84       316.9k       66.7    50.5k      7.15        1.00    5.56        184.6k     22.0k   0.44     28.5k  low
+121253   Keg Smash                       9.55       11.0   5.01        21.1k       48.5    37.0k      8.58        8.54    7.77         25.2k     30.7k   0.83    6217.4
+227291   [pet] Stomp                     0.00          -   6.77        20.5k       56.5    50.0k      0.00           -    3.08         16.7k     12.2k   0.24     37.8k  low
+1301418  Aflame                          0.00          -   6.15       4406.1       49.5    45.4k      0.00           -    2.60        3876.6     10.3k   0.23     35.1k  low
+205523   Blackout Kick                   9.55       3.00   3.93        60.7k       44.4    29.0k      10.0        2.68    6.29         55.7k     24.9k   0.86    4144.4
+115181   Breath of Fire                  12.7       11.0   4.39        13.9k       50.0    32.4k      7.51        8.57    3.77         13.9k     14.9k   0.46     17.5k  low
+1265133  Empty Barrel                    0.00          -   1.38        48.0k       0.00    10.2k      0.00           -    6.68         68.2k     26.4k   2.59    -16.2k
+387621   Dragonfire Brew                 0.00          -   3.75       6687.0       44.9    27.7k      0.00           -    2.26        6371.1    8918.0   0.32     18.8k  low
+1292919  Coalescence                     0.00          -   2.96       2918.8       0.00    21.8k      0.00           -    3.64        3357.0     14.4k   0.66    7446.9
+1301619  Fiery Shrapnel                  0.00          -   0.97       3856.5       62.9   7164.1      0.00           -    2.23        9254.3    8819.6   1.23   -1655.5
+0        Melee                           0.00          -   1.12        19.4k       50.0   8242.9      0.00           -    1.69         18.1k    6665.9   0.81    1577.0
+107270   Spinning Crane Kick             0.00       19.0   0.32       2312.0       63.2   2331.5      0.00        34.6    2.97        6343.7     11.8k   5.04   -9419.9
+450763   Aspect of Harmony               0.00          -   0.36       1199.3       0.00   2673.5      0.00           -    2.62        3401.0     10.4k   3.88   -7698.3
+1310088  Acidbrood Scourge               0.00          -   0.83       6818.3       47.1   6152.1      0.00           -    1.45        9693.1    5715.8   0.93     436.2
+1305374  Devour Morsel                   0.00          -   0.70        16.3k       50.0   5188.4      0.00           -    1.30         17.3k    5150.4   0.99      38.0
+123725   Breath of Fire                  0.00       14.5   0.87       2084.2       41.4   6416.1      0.00        16.5    0.90        1721.8    3548.6   0.55    2867.5  low
+0        [pet] Melee                     0.00          -   0.26       3554.8       40.0   1886.7      0.00           -    1.11         14.0k    4405.2   2.33   -2518.5
+1286970  Rune of Unleashed Fire          0.00          -   0.13       6165.0       0.00    981.6      0.00           -    0.34        8249.7    1326.7   1.35    -345.1
+1287663  Rune of Lingering               0.00          -   0.05        379.8       0.00    362.8      0.00           -    0.11         401.0     420.4   1.16     -57.6
+123986   Chi Burst                       3.18       0.00   0.00            -          -     0.00      1.07        0.00    0.00             -      0.00      -      0.00
+377081   Harpoon                         3.18       0.00   0.00            -          -     0.00         -           -       -             -         -      -      0.00  MISSING (cast)
+119381   Leg Sweep                          -          -      -            -          -        -      3.22        0.00    0.00             -      0.00      -      0.00  ours-only (cast)
+115546   Provoke                         3.18       0.00   0.00            -          -     0.00      2.14        0.00    0.00             -      0.00      -      0.00
+1241059  Celestial Infusion              6.37       0.00   0.00            -          -     0.00      3.57        0.00    0.00             -      0.00      -      0.00
+119582   Purifying Brew                  12.7       0.00   0.00            -          -     0.00      20.0        0.00    0.00             -      0.00      -      0.00
+116705   Spear Hand Strike               3.18       0.00   0.00            -          -     0.00      2.14        0.00    0.00             -      0.00      -      0.00
+115399   Black Ox Brew                      -          -      -            -          -        -      3.22        0.00    0.00             -      0.00      -      0.00  ours-only (cast)
+322729   Spinning Crane Kick             3.18       0.00   0.00            -          -     0.00      3.22        0.00    0.00             -      0.00      -      0.00
+132578   Invoke Niuzao, the Black Ox     3.18       0.00   0.00            -          -     0.00      3.22        0.00    0.00             -      0.00      -      0.00
+1236616  Light's Potential               3.18       0.00   0.00            -          -     0.00         -           -       -             -         -      -      0.00  MISSING (cast)
+1297761  Voracious Heart of Ula'tek      3.18       0.00   0.00            -          -     0.00         -           -       -             -         -      -      0.00  MISSING (cast)
+115203   Fortifying Brew                    -          -      -            -          -        -      2.50        0.00    0.00             -      0.00      -      0.00  ours-only (cast)
+
+-- Shaman-Restoration: abilities, reference against ours (pooled)  [cpm = casts per in-combat minute; hit/c = damage events per cast; ours carries no crit flag on spell damage]
+spell    ability                   ref cpm  ref hit/c  ref %  ref dmg/hit  ref crit%  ref /cs  ours cpm  ours hit/c  ours %  ours dmg/hit  ours /cs  ratio  lost /cs  flag
+378597   Acid Rain                    0.00          -   89.3        19.3k       27.7    71.5k      0.00           -    63.5         22.5k     50.8k   0.71     20.7k
+188443   Chain Lightning                 -          -      -            -          -        -      5.06        3.43    25.9         71.5k     20.7k      -    -20.7k  ours-only
+1310209  Void Eruption                0.00          -   10.7       4704.1       50.0   8557.8      0.00           -    5.41        5735.7    4322.1   0.51    4235.8  low
+188389   Flame Shock                     -          -      -            -          -        -      0.00        20.5    3.66        5913.2    2923.0      -   -2923.0  ours-only
+285452   Lava Burst                      -          -      -            -          -        -      0.00        0.50    0.94        125.1k     754.1      -    -754.1  ours-only
+1286970  Rune of Unleashed Fire          -          -      -            -          -        -      0.00           -    0.41        7704.9     325.1      -    -325.1  ours-only
+1287663  Rune of Lingering               -          -      -            -          -        -      0.00           -    0.18         401.0     142.6      -    -142.6  ours-only
+0        Melee                           -          -      -            -          -        -      0.00           -    0.02         363.7      15.3      -     -15.3  ours-only
+470411   Flame Shock                     -          -      -            -          -        -      1.45        0.00    0.00             -      0.00      -      0.00  ours-only (cast)
+1064     Chain Heal                   13.6       0.00   0.00            -          -     0.00      4.70        0.00    0.00             -      0.00      -      0.00
+98008    Spirit Link Totem               -          -      -            -          -        -      3.26        0.00    0.00             -      0.00      -      0.00  ours-only (cast)
+108271   Astral Shift                 3.41       0.00   0.00            -          -     0.00      1.45        0.00    0.00             -      0.00      -      0.00
+108280   Healing Tide Totem              -          -      -            -          -        -      2.53        0.00    0.00             -      0.00      -      0.00  ours-only (cast)
+77472    Healing Wave                 6.82       0.00   0.00            -          -     0.00      8.68        0.00    0.00             -      0.00      -      0.00
+8004     Healing Surge                   -          -      -            -          -        -      6.87        0.00    0.00             -      0.00      -      0.00  ours-only (cast)
+1267068  Stormstream Totem            3.41       0.00   0.00            -          -     0.00      3.26        0.00    0.00             -      0.00      -      0.00
+77130    Purify Spirit                3.41       0.00   0.00            -          -     0.00         -           -       -             -         -      -      0.00  MISSING (cast)
+192077   Wind Rush Totem              3.41       0.00   0.00            -          -     0.00         -           -       -             -         -      -      0.00  MISSING (cast)
+73685    Unleash Life                 3.41       0.00   0.00            -          -     0.00      2.17        0.00    0.00             -      0.00      -      0.00
+378081   Nature's Swiftness           3.41       0.00   0.00            -          -     0.00      2.53        0.00    0.00             -      0.00      -      0.00
+51505    Lava Burst                      -          -      -            -          -        -      0.72        0.00    0.00             -      0.00      -      0.00  ours-only (cast)
+61295    Riptide                      6.82       0.00   0.00            -          -     0.00      7.96        0.00    0.00             -      0.00      -      0.00
+57994    Wind Shear                      -          -      -            -          -        -      1.09        0.00    0.00             -      0.00      -      0.00  ours-only (cast)
+5394     Healing Stream Totem         3.41       0.00   0.00            -          -     0.00      3.26        0.00    0.00             -      0.00      -      0.00
+444995   Surging Totem                3.41       0.00   0.00            -          -     0.00      3.26        0.00    0.00             -      0.00      -      0.00
+2825     Bloodlust                    3.41       0.00   0.00            -          -     0.00         -           -       -             -         -      -      0.00  MISSING (cast)
+108287   Totemic Projection              -          -      -            -          -        -      1.45        0.00    0.00             -      0.00      -      0.00  ours-only (cast)
+79206    Spiritwalker's Grace         3.41       0.00   0.00            -          -     0.00      2.17        0.00    0.00             -      0.00      -      0.00
+1291894  Soulcoiler Ritual Vessel     3.41       0.00   0.00            -          -     0.00         -           -       -             -         -      -      0.00  MISSING (cast)
+
+-- Druid-Feral: abilities, reference against ours (pooled)  [cpm = casts per in-combat minute; hit/c = damage events per cast; ours carries no crit flag on spell damage]
+spell    ability                          ref cpm  ref hit/c  ref %  ref dmg/hit  ref crit%  ref /cs  ours cpm  ours hit/c  ours %  ours dmg/hit  ours /cs  ratio  lost /cs  flag
+1244079  Frantic Frenzy                      0.00      219.0   27.1        49.1k       37.0   674.3k      0.00        79.0    17.5         45.8k    179.8k   0.27    494.5k  low
+1079     Rip                                 0.00          -   20.4        49.7k       43.6   508.0k      0.74       211.0    12.7         50.0k    131.0k   0.26    377.0k  low
+391710   Rampant Ferocity                    0.00          -   11.7        57.9k       46.2   290.6k      0.00           -    16.5        107.7k    169.8k   0.58    120.8k  low
+441591   Ravage                              7.52       15.0   5.90        78.0k       46.7   146.7k      6.33        10.0    10.6        103.7k    109.4k   0.75     37.3k
+1263908  Unseen Swipe                        0.00          -   6.80        22.7k       37.0   169.2k      0.00           -    8.22         38.1k     84.6k   0.50     84.6k  low
+285381   Primal Wrath                        7.52       15.5   4.32        55.3k       32.3   107.5k      7.07        9.63    7.98         72.2k     82.0k   0.76     25.5k
+441812   Dreadful Wound                      0.00          -   5.08        42.9k       51.1   126.4k      0.00           -    4.79         45.1k     49.3k   0.39     77.0k  low
+155722   Rake                                0.00       11.4   5.43        37.8k       50.9   135.0k      0.00        15.4    3.88         29.8k     39.9k   0.30     95.1k  low
+391356   Tear                                0.00          -   4.98        26.3k       42.7   123.7k      0.00           -    3.26         23.3k     33.5k   0.27     90.2k  low
+106785   Swipe                               3.76       18.0   2.03        44.6k      100.0    50.4k      13.0        8.34    6.76         38.4k     69.5k   1.38    -19.1k
+22568    Ferocious Bite                      11.3       1.00   1.74       229.8k       0.00    43.2k      5.59        1.07    2.16        224.3k     22.3k   0.52     21.0k  low
+0        Melee                               0.00          -   0.91        14.5k       52.0    22.7k      0.00           -    2.12         17.6k     21.8k   0.96     902.7
+1310088  Acidbrood Scourge                   0.00          -   1.28       8085.5       36.5    31.9k      0.00           -    0.81         12.5k    8374.6   0.26     23.6k  low
+1822     Rake                                18.8       2.00   1.20        47.7k       50.0    29.9k      5.21        1.00    0.17         19.7k    1708.9   0.06     28.2k  low
+1310209  Void Eruption                       0.00          -   0.64       5904.4       32.6    15.9k      0.00           -    0.89        9946.0    9135.2   0.57    6785.6  low
+1305374  Devour Morsel                       0.00          -   0.27        21.4k       60.0   6711.5      0.00           -    0.72         23.8k    7393.1   1.10    -681.5
+1271636  Twin Claw                           0.00          -   0.14        28.3k       0.00   3544.7      0.00           -    0.37         56.4k    3850.2   1.09    -305.5
+5221     Shred                                  -          -      -            -          -        -      2.98        1.00    0.24         49.6k    2464.5      -   -2464.5  ours-only
+1286970  Rune of Unleashed Fire              0.00          -   0.03       6073.0       0.00    761.6      0.00           -    0.10        7064.7    1008.4   1.32    -246.7
+1271863  Unseen Slash                           -          -      -            -          -        -      0.00           -    0.13         70.4k    1309.9      -   -1309.9  ours-only
+1287663  Rune of Lingering                   0.00          -   0.02        379.5       0.00    380.8      0.00           -    0.04         401.0     452.9   1.19     -72.2
+1263890  Unseen Slash                           -          -      -            -          -        -      0.00           -    0.02        9417.7     175.3      -    -175.3  ours-only
+768      Cat Form                               -          -      -            -          -        -      0.37        0.00    0.00             -      0.00      -      0.00  ours-only (cast)
+1271538  Burn Incense                        3.76       0.00   0.00            -          -     0.00         -           -       -             -         -      -      0.00  MISSING (cast)
+102547   Prowl                               3.76       0.00   0.00            -          -     0.00      3.35        0.00    0.00             -      0.00      -      0.00
+252216   Tiger Dash                          3.76       0.00   0.00            -          -     0.00         -           -       -             -         -      -      0.00  MISSING (cast)
+61336    Survival Instincts                     -          -      -            -          -        -      0.37        0.00    0.00             -      0.00      -      0.00  ours-only (cast)
+106839   Skull Bash                          3.76       0.00   0.00            -          -     0.00      2.23        0.00    0.00             -      0.00      -      0.00
+22812    Barkskin                            3.76       0.00   0.00            -          -     0.00      1.12        0.00    0.00             -      0.00      -      0.00
+102543   Incarnation: Avatar of Ashamane     3.76       0.00   0.00            -          -     0.00      3.35        0.00    0.00             -      0.00      -      0.00
+93985    Skull Bash                          3.76       0.00   0.00            -          -     0.00         -           -       -             -         -      -      0.00  MISSING (cast)
+1243807  Frantic Frenzy                      3.76       0.00   0.00            -          -     0.00      2.98        0.00    0.00             -      0.00      -      0.00
+5217     Tiger's Fury                        3.76       0.00   0.00            -          -     0.00      3.35        0.00    0.00             -      0.00      -      0.00
+1297761  Voracious Heart of Ula'tek          3.76       0.00   0.00            -          -     0.00         -           -       -             -         -      -      0.00  MISSING (cast)
+1236994  Potion of Recklessness              3.76       0.00   0.00            -          -     0.00         -           -       -             -         -      -      0.00  MISSING (cast)
+
+-- Rogue-Outlaw: abilities, reference against ours (pooled)  [cpm = casts per in-combat minute; hit/c = damage events per cast; ours carries no crit flag on spell damage]
+spell    ability                   ref cpm  ref hit/c  ref %  ref dmg/hit  ref crit%  ref /cs  ours cpm  ours hit/c  ours %  ours dmg/hit  ours /cs  ratio  lost /cs  flag
+22482    Blade Flurry                 0.00       90.8   57.8        22.7k       0.00   871.4k      0.00       308.6    62.4         20.2k    645.1k   0.74    226.3k
+271881   Blade Rush                   0.00       11.7   11.5        93.8k       60.0   173.6k      0.00        7.50    5.09         72.1k     52.7k   0.30    121.0k  low
+429951   Blade Flurry                 0.00       3.25   7.22        79.3k       69.2   109.0k      0.00        5.29    2.97         56.0k     30.7k   0.28     78.2k  low
+315341   Between the Eyes             25.4       1.00   5.84       208.3k       87.5    88.1k      14.3        1.00    2.82        122.5k     29.1k   0.33     59.0k  low
+86392    Main Gauche                  0.00          -   3.95        45.1k       64.0    59.6k      0.00           -    3.56         35.6k     36.9k   0.62     22.8k
+57842    Killing Spree                0.00       8.00   2.80        99.7k       87.5    42.2k      0.00        8.47    4.16         49.1k     43.0k   1.02    -879.8
+0        Melee                        0.00          -   3.03        12.3k       57.1    45.7k      0.00           -    3.52         14.6k     36.4k   0.80    9310.9
+57841    Killing Spree                0.00       8.00   2.16        77.0k       50.0    32.6k      0.00        8.47    4.22         49.8k     43.7k   1.34    -11.1k
+315585   Instant Poison               0.00          -   2.88       2941.8       55.2    43.4k      0.00           -    2.32        2025.3     24.0k   0.55     19.4k  low
+1310209  Void Eruption                0.00          -   0.83       8738.8       48.1    12.5k      0.00           -    1.25         11.9k     13.0k   1.04    -485.0
+1306624  Perfected Guillotine            -          -      -            -          -        -      0.00           -    1.54        118.5k     15.9k      -    -15.9k  ours-only
+1306639  Venomfang Burst              0.00          -   0.30       5689.9       53.3   4512.5      0.00           -    1.06        5840.6     11.0k   2.44   -6485.3
+441144   Unseen Blade                    -          -      -            -          -        -      0.00           -    1.03         54.5k     10.6k      -    -10.6k  ours-only
+185763   Pistol Shot                     -          -      -            -          -        -      5.12        3.43    0.96         33.9k    9919.6      -   -9919.6  ours-only
+1305395  Breath of Corruption         0.00          -   0.39        37.4k       66.7   5937.1      0.00           -    0.26         31.2k    2658.3   0.45    3278.8  low
+2098     Dispatch                        -          -      -            -          -        -      4.75        1.00    0.80        104.0k    8240.7      -   -8240.7  ours-only
+1265918  Scoundrel Strike             0.00          -   0.20        56.0k      100.0   2959.4      0.00           -    0.46         41.0k    4745.6   1.60   -1786.2
+462240   Dispatch (Coup de Grace)     0.00          -   0.28        81.3k       0.00   4296.1      0.00           -    0.32         89.1k    3258.9   0.76    1037.1
+462239   Dispatch (Coup de Grace)     0.00          -   0.30        85.4k      100.0   4516.8      0.00           -    0.21         58.2k    2128.8   0.47    2388.0  low
+462140   Dispatch (Coup de Grace)     0.00          -   0.31        88.0k      100.0   4651.9      0.00           -    0.16         46.2k    1691.0   0.36    2960.9  low
+1306635  Venomfang                    0.00          -   0.09       1910.9       35.7   1414.5      0.00           -    0.32        3078.2    3320.1   2.35   -1905.7
+193315   Sinister Strike                 -          -      -            -          -        -      6.95        1.00    0.25         22.3k    2577.6      -   -2577.6  ours-only
+1286970  Rune of Unleashed Fire       0.00          -   0.08       5907.2       0.00   1249.3      0.00           -    0.11        7937.4    1160.9   0.93      88.4
+197834   Sinister Strike                 -          -      -            -          -        -      0.00        0.95    0.23         21.4k    2347.9      -   -2347.9  ours-only
+1287663  Rune of Lingering            0.00          -   0.04        367.6       0.00    641.3      0.00           -    0.04         401.0     381.2   0.59     260.1  low
+51690    Killing Spree                3.17       0.00   0.00            -          -     0.00      6.22        0.00    0.00             -      0.00      -      0.00
+5277     Evasion                         -          -      -            -          -        -      1.10        0.00    0.00             -      0.00      -      0.00  ours-only (cast)
+13877    Blade Flurry                 12.7       0.00   0.00            -          -     0.00      6.22        0.00    0.00             -      0.00      -      0.00
+1966     Feint                           -          -      -            -          -        -      1.83        0.00    0.00             -      0.00      -      0.00  ours-only (cast)
+2094     Blind                           -          -      -            -          -        -      0.37        0.00    0.00             -      0.00      -      0.00  ours-only (cast)
+13750    Adrenaline Rush              3.17       0.00   0.00            -          -     0.00      3.29        0.00    0.00             -      0.00      -      0.00
+1766     Kick                         3.17       0.00   0.00            -          -     0.00      1.46        0.00    0.00             -      0.00      -      0.00
+2983     Sprint                       3.17       0.00   0.00            -          -     0.00         -           -       -             -         -      -      0.00  MISSING (cast)
+1277933  Preparation                  3.17       0.00   0.00            -          -     0.00      3.29        0.00    0.00             -      0.00      -      0.00
+1295132  Liquid Luster                3.17       0.00   0.00            -          -     0.00         -           -       -             -         -      -      0.00  MISSING (cast)
+381989   Keep It Rolling              3.17       0.00   0.00            -          -     0.00      0.73        0.00    0.00             -      0.00      -      0.00
+426586   Blade Flurry                 12.7       0.00   0.00            -          -     0.00         -           -       -             -         -      -      0.00  MISSING (cast)
+1214909  Roll the Bones               3.17       0.00   0.00            -          -     0.00      1.83        0.00    0.00             -      0.00      -      0.00
+271877   Blade Rush                   9.52       0.00   0.00            -          -     0.00      5.85        0.00    0.00             -      0.00      -      0.00
+441776   Coup de Grace                3.17       0.00   0.00            -          -     0.00      2.19        0.00    0.00             -      0.00      -      0.00
+1224098  Tricks of the Trade             -          -      -            -          -        -      0.37        0.00    0.00             -      0.00      -      0.00  ours-only (cast)
+
+-- Warrior-Arms: abilities, reference against ours (pooled)  [cpm = casts per in-combat minute; hit/c = damage events per cast; ours carries no crit flag on spell damage]
+spell    ability                 ref cpm  ref hit/c  ref %  ref dmg/hit  ref crit%  ref /cs  ours cpm  ours hit/c  ours %  ours dmg/hit  ours /cs  ratio  lost /cs  flag
+50622    Bladestorm                 0.00      118.0   16.8        35.7k       34.7   249.5k      0.00        92.3    34.9         51.0k    209.4k   0.84     40.0k
+446005   Reap the Storm             0.00          -   26.7        81.5k       40.2   395.2k      0.00           -    9.43        111.3k     56.7k   0.14    338.6k  low
+845      Cleave                     17.7       12.8   9.63        37.7k       32.8   142.7k      13.4        6.43    13.1         55.1k     78.9k   0.55     63.9k  low
+315961   Dreadnaught                0.00          -   9.48        36.0k       57.6   140.5k      0.00           -    1.64         36.1k    9870.7   0.07    130.7k  low
+260798   Execute                    0.00       2.00   7.09       222.2k       75.0   105.2k      0.00        1.00    3.05        143.9k     18.3k   0.17     86.9k  low
+7384     Overpower                  10.6       2.00   5.02       209.7k       83.3    74.4k      4.96        2.00    4.28        155.4k     25.7k   0.35     48.7k  low
+1464     Slam                       0.00          -   4.08       127.7k       75.0    60.4k      0.76        16.5    4.12        118.0k     24.8k   0.41     35.7k  low
+12294    Mortal Strike              14.2       1.00   1.66       103.8k       25.0    24.6k      3.05        9.50    9.74        121.0k     58.5k   2.38    -33.9k
+445579   Slayer's Strike            0.00          -   3.37       120.7k       42.9    50.0k      0.00           -    4.43        149.4k     26.6k   0.53     23.4k  low
+1300660  Concussive Slam            0.00          -   3.63        14.2k       46.9    53.8k      0.00           -    3.11         28.3k     18.7k   0.35     35.1k  low
+388539   Rend                       0.00          -   3.57       9220.0       44.3    52.9k      0.00           -    2.15        7537.0     12.9k   0.24     40.0k  low
+0        Melee                      0.00          -   1.50        34.1k       18.2    22.2k      0.00           -    2.27         39.7k     13.7k   0.62    8539.2
+167105   Colossus Smash             3.55       12.0   1.23        25.7k       50.0    18.3k      3.05        8.62    2.69         36.9k     16.2k   0.89    2082.4
+1269383  Heroic Strike              0.00          -   1.70       213.0k       50.0    25.2k      0.76        2.00    0.62        145.6k    3704.1   0.15     21.5k  low
+262115   Deep Wounds                0.00          -   1.58       8786.8       33.3    23.4k      0.00           -    0.73        5111.6    4389.5   0.19     19.0k  low
+1310209  Void Eruption              0.00          -   0.86       6123.8       37.1    12.7k      0.00           -    0.94        8371.6    5644.7   0.45    7033.9  low
+1306624  Perfected Guillotine       0.00          -   0.79        98.9k      100.0    11.7k      0.00           -    1.06         71.5k    6368.7   0.54    5328.6  low
+1306639  Venomfang Burst            0.00          -   0.66       4591.1       36.1   9776.9      0.00           -    0.42        3988.5    2537.1   0.26    7239.8  low
+1310088  Acidbrood Scourge          0.00          -   0.48       7498.1       18.8   7096.7      0.00           -    0.85         11.0k    5127.6   0.72    1969.2
+1306635  Venomfang                  0.00          -   0.10       1632.6       31.2   1545.2      0.00           -    0.23        1868.0    1402.1   0.91     143.0
+1286970  Rune of Unleashed Fire     0.00          -   0.07       5877.0       0.00   1042.9      0.00           -    0.13        6810.2     779.8   0.75     263.2
+1287663  Rune of Lingering          0.00          -   0.02        368.2       0.00    261.3      0.00           -    0.05         419.7     323.0   1.24     -61.7
+126664   Charge                     3.55       1.00   0.00       1045.0       0.00     61.8      0.00        5.00    0.01        1534.6      48.8   0.79      13.0
+202168   Impending Victory             -          -      -            -          -        -      0.76        1.50    0.02        5260.7     100.4      -    -100.4  ours-only
+52174    Heroic Leap                   -          -      -            -          -        -      0.00           -    0.02        2233.0      99.4      -     -99.4  ours-only
+107570   Storm Bolt                    -          -      -            -          -        -      0.38        1.00    0.01        5044.0      32.1      -     -32.1  ours-only
+100      Charge                     3.55       0.00   0.00            -          -     0.00      0.38        0.00    0.00             -      0.00      -      0.00
+386164   Battle Stance              3.55       0.00   0.00            -          -     0.00      3.43        0.00    0.00             -      0.00      -      0.00
+6552     Pummel                     3.55       0.00   0.00            -          -     0.00      0.38        0.00    0.00             -      0.00      -      0.00
+23920    Spell Reflection           3.55       0.00   0.00            -          -     0.00      0.76        0.00    0.00             -      0.00      -      0.00
+281000   Execute                    14.2       0.00   0.00            -          -     0.00      7.63        0.00    0.00             -      0.00      -      0.00
+107574   Avatar                     3.55       0.00   0.00            -          -     0.00      3.05        0.00    0.00             -      0.00      -      0.00
+1295132  Liquid Luster              3.55       0.00   0.00            -          -     0.00         -           -       -             -         -      -      0.00  MISSING (cast)
+118038   Die by the Sword           3.55       0.00   0.00            -          -     0.00      1.14        0.00    0.00             -      0.00      -      0.00
+260708   Sweeping Strikes              -          -      -            -          -        -      0.38        0.00    0.00             -      0.00      -      0.00  ours-only (cast)
+446035   Bladestorm                 3.55       0.00   0.00            -          -     0.00      2.67        0.00    0.00             -      0.00      -      0.00
+

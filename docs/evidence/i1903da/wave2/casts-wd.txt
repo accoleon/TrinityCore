@@ -1,0 +1,198 @@
+== Kukokarnwd Restoration (stand 1797853483973)
+   +0.29 ChainHeal   pw=276854 d=  6.0 Saedragliawd
+   +0.60 Riptide     pw=280151 d= 19.2 Viadokwd
+   +1.90 HTTotem     pw=280835 d=  0.0 Kukokarnwd
+   +2.90 108271      pw=280898 d=  0.0 Kukokarnwd
+         gap 2.2s: heal.cast x1
+   +5.10 ChainHeal   pw=281327 d=  0.0 Kukokarnwd
+   +6.41 HWave       pw=-     d= -1.0  [the core applied nothing measurable (no ]
+   +7.42 ChainLight  pw=271456 d=  3.1 Keen-Eyed Striker
+   +7.42 Riptide     pw=273813 d=  0.0 Viadokwd
+   +7.46 1267068     pw=272177 d= -1.0  [no observable effect (no aura, damage or]
+         gap 3.3s: moving_cast x2, heal.cast x2
+  +10.77 HWave       pw=271955 d=  1.0 Saedragliawd
+  +11.06 444995      pw=265616 d= -1.0  [no observable effect (no aura, damage or]
+  +11.81 HSTotem     pw=250979 d= -1.0  [no observable effect (no aura, damage or]
+  +12.07 HWave       pw=-     d= -1.0  [the core applied nothing measurable (no ]
+  +13.12 Riptide     pw=249348 d= 25.2 Viadokwd
+  +14.43 SLTotem     pw=248992 d= -1.0  [no observable effect (no aura, damage or]
+         gap 1.7s: moving_cast x1
+  +16.10 ChainLight  pw=-     d= -1.0  [cancelled_by_core]
+  +16.10 FlameShock  pw=245652 d= 25.8 Keen-Eyed Striker
+  +16.71 UnlLife     pw=247006 d= 29.7 Saedragliawd
+         gap 3.0s: heal.cast x3
+  +19.70 HWave       pw=-     d= -1.0  [the core applied nothing measurable (no ]
+  +19.70 Riptide     pw=246087 d= 31.8 Saedragliawd
+         gap 2.0s: heal.cast x1
+  +21.65 HWave       pw=246079 d= 24.2 Tretrarreiwd
+  +22.64 HWave       pw=245089 d= 24.0 Tretrarreiwd
+  +23.62 HWave       pw=244065 d= 29.2 Saedragliawd
+  +24.56 HSTotem     pw=244192 d= -1.0  [no observable effect (no aura, damage or]
+  +24.59 ChainLight  pw=240209 d= 22.9 Keen-Eyed Striker
+  +24.59 Riptide     pw=242499 d= 24.0 Saedragliawd
+         gap 4.3s: not_cast hazard_escape LavaBurst x1, heal.cast x1, moving_cast x1
+  +28.88 108287      pw=246545 d= -1.0  [no observable effect (no aura, damage or]
+  +29.89 HWave       pw=246879 d= 12.2 Tretrarreiwd
+  +30.00 Riptide     pw=248287 d= 18.0 Viadokwd
+  casts 29 in 30 s
+== Saedragliawd Outlaw (stand 1797853483973)
+   +0.37 ARush       pw=200   d=  0.0 Saedragliawd
+   +0.56 BFlurry     pw=207   d=  0.0 Saedragliawd
+   +1.26 KIR         pw=211   d= -1.0  [no observable effect (no aura, damage or]
+   +1.36 RtB         pw=228   d=  0.0 Saedragliawd
+   +2.18 BRush       pw=234   d=  2.4 Curious Yearling
+   +3.03 BtE         pw=250   d=  0.0 Curious Yearling
+   +3.79 SinStrike   pw=250   d=  0.0 Curious Yearling
+   +4.74 KSpree      pw=250   d=  0.0 Curious Yearling
+   +5.29 Prep        pw=250   d= -1.0  [no observable effect (no aura, damage or]
+   +6.60 BRush       pw=250   d=  0.0 Curious Yearling
+   +7.45 BtE         pw=250   d=  0.0 Curious Yearling
+   +8.20 BFlurry     pw=250   d=  0.0 Saedragliawd
+   +9.00 KSpree      pw=250   d=  0.2 Earthwhisper Tender
+   +9.31 Kick        pw=250   d= -1.0  [no observable effect (no aura, damage or]
+  +10.02 PistolShot  pw=250   d=  0.0 Earthwhisper Tender
+  +10.82 Dispatch    pw=250   d=  0.1 Earthwhisper Tender
+  +11.62 SinStrike   pw=250   d=  0.0 Earthwhisper Tender
+  +12.43 Dispatch    pw=250   d=  0.0 Earthwhisper Tender
+  +13.24 BFlurry     pw=250   d=  0.0 Saedragliawd
+  +14.09 BtE         pw=250   d=  0.0 Earthwhisper Tender
+  +14.90 BtE         pw=250   d=  0.0 Earthwhisper Tender
+  +15.44 ARush       pw=200   d=  0.0 Saedragliawd
+  +15.65 BRush       pw=250   d=  0.7 Earthwhisper Tender
+  +16.45 Dispatch    pw=250   d=  0.1 Earthwhisper Tender
+  +17.25 BFlurry     pw=250   d=  0.0 Saedragliawd
+  +18.05 Dispatch    pw=250   d=  0.3 Earthwhisper Tender
+  +18.87 SinStrike   pw=250   d=  1.2 Earthwhisper Tender
+  +19.68 PistolShot  pw=250   d=  0.2 Earthwhisper Tender
+  +20.60 CoupDeGr    pw=250   d=  0.2 Earthwhisper Tender
+  +21.60 SinStrike   pw=250   d=  0.0 Earthwhisper Tender
+  +22.40 PistolShot  pw=250   d=  0.0 Earthwhisper Tender
+  +23.21 Dispatch    pw=250   d=  0.0 Earthwhisper Tender
+  +24.01 SinStrike   pw=250   d=  1.6 Earthwhisper Tender
+  +24.81 PistolShot  pw=250   d=  0.2 Earthwhisper Tender
+  +25.62 Dispatch    pw=250   d=  0.5 Earthwhisper Tender
+  +25.70 Kick        pw=250   d= -1.0  [no observable effect (no aura, damage or]
+  +26.42 SinStrike   pw=250   d=  1.8 Earthwhisper Tender
+  +27.21 Dispatch    pw=250   d=  0.0 Earthwhisper Tender
+  +28.02 PistolShot  pw=250   d=  0.0 Earthwhisper Tender
+  +28.83 Dispatch    pw=250   d=  0.0 Earthwhisper Tender
+  +29.62 SinStrike   pw=250   d=  0.0 Earthwhisper Tender
+  casts 41 in 30 s
+== Tretrarreiwd Arms (stand 1797853483973)
+   +0.95 SwStrikes   pw=0     d=  0.0 Tretrarreiwd
+   +1.12 Cleave      pw=249   d=  0.5 Curious Yearling
+   +2.31 Execute     pw=69    d=  0.7 Curious Yearling
+   +3.71 386164      pw=69    d=  0.0 Tretrarreiwd
+   +3.91 CSmash      pw=69    d=  1.1 Curious Yearling
+   +4.11 Avatar      pw=318   d=  0.0 Tretrarreiwd
+   +5.12 Bladestorm  pw=318   d=  0.0 Curious Yearling
+   +5.96 Execute     pw=667   d=  0.0 Curious Yearling
+   +6.80 Cleave      pw=767   d=  0.0 Curious Yearling
+   +7.67 Overpower   pw=844   d=  0.0 Curious Yearling
+   +8.51 Execute     pw=994   d=  0.0 Curious Yearling
+   +9.35 Cleave      pw=893   d=  0.0 Curious Yearling
+  +10.59 Execute     pw=793   d=  2.4 Curious Yearling
+  +11.44 Execute     pw=692   d=  0.0 Curious Yearling
+  +12.19 Cleave      pw=452   d=  0.7 Curious Yearling
+  +12.95 Overpower   pw=756   d=  0.8 Keen-Eyed Striker
+  +13.71 MStrike     pw=756   d=  0.8 Keen-Eyed Striker
+  +14.46 Cleave      pw=683   d=  0.8 Keen-Eyed Striker
+  +15.26 CSmash      pw=483   d=  0.8 Keen-Eyed Striker
+  +15.36 Pummel      pw=483   d= -1.0  [no observable effect (no aura, damage or]
+  +16.06 Execute     pw=483   d=  0.9 Keen-Eyed Striker
+  +16.82 Execute     pw=710   d=  0.0 Keen-Eyed Striker
+  +17.58 Cleave      pw=710   d=  0.0 Keen-Eyed Striker
+  +18.33 Execute     pw=759   d=  0.0 Keen-Eyed Striker
+  +19.09 Overpower   pw=759   d=  0.0 Keen-Eyed Striker
+  +19.91 Cleave      pw=986   d=  0.0 Keen-Eyed Striker
+  +20.74 Execute     pw=786   d=  0.0 Keen-Eyed Striker
+  +21.56 Execute     pw=1000  d=  0.0 Keen-Eyed Striker
+  +22.40 Cleave      pw=760   d=  0.0 Keen-Eyed Striker
+  +23.25 Overpower   pw=1058  d=  0.0 Keen-Eyed Striker
+  +24.69 Execute     pw=1058  d=  2.0 Keen-Eyed Striker
+  +25.54 Cleave      pw=1254  d=  0.0 Keen-Eyed Striker
+  +26.46 Overpower   pw=1054  d=  0.0 Keen-Eyed Striker
+  +27.27 Avatar      pw=1300  d=  0.0 Tretrarreiwd
+  +27.39 Execute     pw=1300  d=  0.0 Keen-Eyed Striker
+  +28.30 Cleave      pw=1020  d=  0.0 Keen-Eyed Striker
+  +29.25 CSmash      pw=1097  d=  0.1 Earthwhisper Tender
+  casts 37 in 30 s
+== Tuflashorwd Feral (stand 1797853483973)
+   +0.37 768         pw=0     d=  0.0 Tuflashorwd
+   +1.63 Swipe       pw=120   d=  7.1 Curious Yearling
+   +2.63 Rake        pw=99    d=  0.7 Curious Yearling
+   +3.64 TFury       pw=78    d=  0.0 Tuflashorwd
+   +3.84 Incarn      pw=120   d=  0.0 Tuflashorwd
+   +4.04 Prowl       pw=120   d=  0.0 Tuflashorwd
+   +4.24 Rake        pw=120   d=  0.0 Curious Yearling
+   +5.25 PWrath      pw=120   d=  0.0 Curious Yearling
+   +6.27 Swipe       pw=120   d=  0.0 Curious Yearling
+   +7.36 PWrath      pw=120   d=  0.0 Curious Yearling
+   +8.27 Swipe       pw=120   d=  0.0 Curious Yearling
+   +9.28 Ravage      pw=120   d=  0.0 Curious Yearling
+  +10.29 FBite       pw=114   d=  1.4 Curious Yearling
+  +11.30 Swipe       pw=116   d=  0.0 Curious Yearling
+  +12.29 PWrath      pw=120   d=  0.1 Keen-Eyed Striker
+  +13.31 Swipe       pw=120   d=  0.1 Keen-Eyed Striker
+  +14.30 Ravage      pw=120   d=  0.1 Keen-Eyed Striker
+  +15.31 FFrenzy     pw=105   d=  0.0 Keen-Eyed Striker
+  +16.32 Ravage      pw=106   d=  0.0 Keen-Eyed Striker
+  +17.37 PWrath      pw=98    d=  0.0 Keen-Eyed Striker
+  +18.38 Swipe       pw=120   d=  0.0 Keen-Eyed Striker
+  +19.39 Ravage      pw=112   d=  0.0 Keen-Eyed Striker
+  +20.39 Swipe       pw=99    d=  0.0 Keen-Eyed Striker
+  +21.40 Ravage      pw=93    d=  0.0 Keen-Eyed Striker
+  +22.41 PWrath      pw=88    d=  0.0 Keen-Eyed Striker
+  +23.42 Swipe       pw=110   d=  0.1 Keen-Eyed Striker
+  +24.62 Ravage      pw=120   d=  1.8 Keen-Eyed Striker
+  +25.62 FBite       pw=114   d=  0.0 Keen-Eyed Striker
+  +26.62 Ravage      pw=101   d=  0.0 Keen-Eyed Striker
+  +27.63 Swipe       pw=96    d=  4.4 Keen-Eyed Striker
+  +28.64 PWrath      pw=115   d=  0.4 Keen-Eyed Striker
+  +29.64 Swipe       pw=120   d=  0.2 Earthwhisper Tender
+  casts 32 in 30 s
+== Viadokwd Brewmaster (stand 1797853483973)
+   +0.70 LegSweep    pw=100   d=  1.0 Keen-Eyed Striker
+   +1.71 132578      pw=100   d=  1.0 Keen-Eyed Striker
+   +2.61 BoK         pw=100   d=  2.1 Thornclaw Gatherer
+   +3.62 TigerPalm   pw=100   d=  0.2 Thornclaw Gatherer
+   +4.12 SpearHand   pw=84    d= -1.0  [no observable effect (no aura, damage or]
+   +4.22 PurBrew     pw=81    d= -1.0 Viadokwd
+   +4.74 BOB         pw=90    d= -1.0  [no observable effect (no aura, damage or]
+   +4.79 KegSmash    pw=87    d=  0.4 Thornclaw Gatherer
+   +4.83 PurBrew     pw=90    d= -1.0 Viadokwd
+   +5.25 PurBrew     pw=100   d= -1.0 Viadokwd
+   +5.63 BoF         pw=100   d=  0.4 Keen-Eyed Striker
+   +6.25 PurBrew     pw=100   d= -1.0 Viadokwd [the Stagger pool did not drop by a quart]
+   +6.65 BoK         pw=100   d=  0.4 Keen-Eyed Striker
+   +7.67 TigerPalm   pw=100   d=  0.0 Thornclaw Gatherer
+   +8.58 115203      pw=96    d= -1.0  [no observable effect (no aura, damage or]
+   +9.08 PurBrew     pw=99    d= -1.0 Viadokwd
+   +9.30 CelInf      pw=100   d=  0.0 Viadokwd
+  +10.22 KegSmash    pw=100   d=  2.2 Keen-Eyed Striker
+  +11.06 BoK         pw=100   d=  0.3 Keen-Eyed Striker
+  +12.06 PurBrew     pw=100   d= -1.0 Viadokwd
+  +12.26 BoF         pw=100   d=  0.3 Keen-Eyed Striker
+  +12.97 ChiBurst    pw=100   d= -1.0  [no observable effect (no aura, damage or]
+  +14.03 TigerPalm   pw=100   d=  0.3 Keen-Eyed Striker
+  +15.21 KegSmash    pw=89    d=  1.2 Thornclaw Gatherer
+  +15.24 PurBrew     pw=92    d= -1.0 Viadokwd
+  +16.04 BoK         pw=100   d=  1.9 Keen-Eyed Striker
+  +17.07 TigerPalm   pw=100   d=  0.0 Thornclaw Gatherer
+  +18.07 BoF         pw=89    d=  0.4 Keen-Eyed Striker
+  +19.06 SCK         pw=100   d=  0.0 Viadokwd
+  +20.50 SpearHand   pw=100   d= -1.0  [no observable effect (no aura, damage or]
+  +20.60 PurBrew     pw=95    d= -1.0 Viadokwd
+  +21.00 BoK         pw=100   d=  0.4 Keen-Eyed Striker
+  +22.00 TigerPalm   pw=100   d=  2.3 Keen-Eyed Striker
+  +23.32 KegSmash    pw=89    d=  6.8 Keen-Eyed Striker
+  +23.32 PurBrew     pw=92    d= -1.0 Viadokwd
+  +24.02 BoF         pw=100   d=  0.0 Keen-Eyed Striker
+  +25.03 BoK         pw=100   d=  1.1 Keen-Eyed Striker
+  +26.04 TigerPalm   pw=100   d=  0.0 Thornclaw Gatherer
+  +26.24 PurBrew     pw=78    d= -1.0 Viadokwd
+  +27.22 KegSmash    pw=89    d=  0.0 Thornclaw Gatherer
+  +28.05 CelInf      pw=100   d=  0.0 Viadokwd
+  +28.82 BoF         pw=100   d=  4.0 Thornclaw Gatherer
+  +29.82 BoK         pw=100   d=  0.0 Thornclaw Gatherer
+  casts 43 in 30 s
