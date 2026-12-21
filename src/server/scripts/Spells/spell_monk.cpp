@@ -2450,13 +2450,6 @@ class spell_monk_bring_me_another_drink : public SpellScript
         monk->CastSpell(monk, SPELL_MONK_REFRESHING_DRINK, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
         monk->CastSpell(monk, SPELL_MONK_EMPTY_BARREL_BUFF, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
         TC_LOG_DEBUG("spells.monk", "Bring Me Another 1265141: {} {} taps a Refreshing Drink and an Empty Barrel", monk->GetName(), GetSpellInfo()->Id);
-        if (AuraEffect const* shield = monk->GetAuraEffect(GetSpellInfo()->Id, EFFECT_0, monk->GetGUID()); shield && shield->GetAuraType() == SPELL_AURA_SCHOOL_ABSORB)
-        {
-            AuraEffect const* fortune = monk->GetAuraEffect(SPELL_MONK_CELESTIAL_FORTUNE, EFFECT_1);
-            TC_LOG_DEBUG("spells.monk", "Brew shield {}: {} absorbs {:.0f} (attack power {:.0f}, critical strike {:.1f}%, absorbs taken +{:.1f}%)",
-                GetSpellInfo()->Id, monk->GetName(), shield->GetAmount(), monk->GetTotalAttackPowerValue(BASE_ATTACK),
-                monk->GetUnitCriticalChanceDone(BASE_ATTACK), fortune ? fortune->GetAmount() : 0.0);
-        }
     }
 
     void Register() override
