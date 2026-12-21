@@ -1681,11 +1681,12 @@ public:
             bot->GetName(), bot->GetLevel(), uint32(bot->GetPrimarySpecialization()), bot->GetAverageItemLevel(),
             bot->GetStat(STAT_STRENGTH), bot->GetStat(STAT_AGILITY), bot->GetStat(STAT_STAMINA), bot->GetStat(STAT_INTELLECT),
             bot->GetTotalAttackPowerValue(BASE_ATTACK), bot->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_ALL), bot->GetMaxHealth()));
-        handler->SendSysMessage(Trinity::StringFormat("  rating crit {} ({:.2f}% spell, {:.2f}% melee) haste {} ({:.2f}%, spell haste mult {:.4f}) mastery {} ({:.2f} points) vers {} ({:.2f}%)",
+        handler->SendSysMessage(Trinity::StringFormat("  rating crit {} ({:.2f}% spell, {:.2f}% melee) haste {} ({:.2f}%, spell haste mult {:.4f}) mastery {} ({:.2f} points) vers {} ({:.2f}%) leech {} ({:.2f}%) avoidance {}",
             int32(apd->CombatRatings[CR_CRIT_SPELL]), *apd->SpellCritPercentage, *apd->CritPercentage,
             int32(apd->CombatRatings[CR_HASTE_SPELL]), bot->GetRatingBonusValue(CR_HASTE_SPELL), float(bot->m_unitData->ModSpellHaste),
             int32(apd->CombatRatings[CR_MASTERY]), *apd->Mastery,
-            int32(apd->CombatRatings[CR_VERSATILITY_DAMAGE_DONE]), bot->GetRatingBonusValue(CR_VERSATILITY_DAMAGE_DONE)));
+            int32(apd->CombatRatings[CR_VERSATILITY_DAMAGE_DONE]), bot->GetRatingBonusValue(CR_VERSATILITY_DAMAGE_DONE),
+            int32(apd->CombatRatings[CR_LIFESTEAL]), bot->GetRatingBonusValue(CR_LIFESTEAL), int32(apd->CombatRatings[CR_AVOIDANCE])));
         handler->SendSysMessage(Trinity::StringFormat("  rating per percent at level {}: crit {:.2f} haste {:.2f} mastery {:.2f} vers {:.2f} | school pct done phys {:.3f} holy {:.3f} fire {:.3f} nature {:.3f} frost {:.3f} shadow {:.3f} arcane {:.3f} | aura vers {}",
             bot->GetLevel(), 1.0f / bot->GetRatingMultiplier(CR_CRIT_SPELL), 1.0f / bot->GetRatingMultiplier(CR_HASTE_SPELL),
             1.0f / bot->GetRatingMultiplier(CR_MASTERY), 1.0f / bot->GetRatingMultiplier(CR_VERSATILITY_DAMAGE_DONE),
