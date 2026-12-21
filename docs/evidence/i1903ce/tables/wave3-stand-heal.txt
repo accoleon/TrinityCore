@@ -1,0 +1,26 @@
+ma | tank dies 32.9 healer dies 37.7 | HST@-21.5 HST@-20.5 SST@-6.2 Surg@0.5 TP@0.7 HST@3.9 TP@10.9 HST@12.5 Surg@27.3 TP@27.5 HST@30.5
+     rain pulses 35 heals 119 targets/pulse {1: 2, 2: 7, 3: 3, 4: 21, 5: 2} by member {'Viad': 33, 'Kuko': 12, 'Tufl': 24, 'Tret': 24, 'Niuz': 26} first 0.533
+     Stormstream interval median 1.1150000000000002 Healing Stream 0.86 | Tidewaters heals 12
+mb | tank dies 28.9 healer dies 29.8 | HST@-19.8 HST@-18.8 HST@-2.6 SST@1.4 Surg@3.6 TP@3.8 HST@14.5
+     rain pulses 21 heals 62 targets/pulse {1: 4, 2: 3, 3: 4, 4: 10} by member {'Saed': 17, 'Kuko': 1, 'Tret': 4, 'Viad': 16, 'Niuz': 14, 'Tufl': 10} first 0.696
+     Stormstream interval median 1.06 Healing Stream 1.12 | Tidewaters heals 4
+mc | tank dies 26.0 healer dies 29.6 | HST@-18.1 HST@-17.1 SST@-2.0 Surg@0.2 HST@3.5 TP@10.8 HST@16.0 Surg@25.4
+     rain pulses 34 heals 137 targets/pulse {1: 3, 3: 7, 4: 12, 5: 7, 6: 5} by member {'Viad': 31, 'Tufl': 10, 'Kuko': 31, 'Saed': 31, 'Niuz': 19, 'Tret': 15} first 0.221
+     Stormstream interval median 1.14 Healing Stream 1.085 | Tidewaters heals 11
+md | tank dies 31.4 healer dies 24.8 | HST@-19.2 HST@-18.2 SST@-5.5 Surg@0.7 HST@5.2 TP@10.6 HST@15.4
+     rain pulses 30 heals 94 targets/pulse {1: 6, 2: 7, 3: 4, 4: 3, 5: 10} by member {'Viad': 16, 'Tufl': 3, 'Kuko': 15, 'Tret': 27, 'Niuz': 24, 'Saed': 9} first 0.656
+     Stormstream interval median 1.13 Healing Stream 1.13 | Tidewaters heals 9
+me | tank dies 61.6 healer dies 66.8 | HST@-13.5 HST@-12.5 SST@-2.1 Surg@4.2 TP@4.4 HST@7.4 TP@14.7 HST@24.4 Surg@29.4
+     rain pulses 42 heals 154 targets/pulse {1: 2, 2: 6, 3: 8, 4: 14, 5: 12} by member {'Viad': 36, 'Niuz': 29, 'Saed': 35, 'Tret': 23, 'Kuko': 6, 'Tufl': 25} first 4.237
+     Stormstream interval median 1.16 Healing Stream 1.15 | Tidewaters heals 22
+mf | no stand
+mg | tank dies 49.3 healer dies 48.4 | HST@-15.9 HST@-14.8 SST@-0.6 Surg@1.7 TP@1.9 HST@7.2 TP@12.2 Surg@31.8
+     rain pulses 35 heals 97 targets/pulse {1: 8, 2: 6, 3: 7, 4: 14} by member {'Viad': 22, 'Tret': 2, 'Saed': 25, 'Kuko': 3, 'Tufl': 26, 'Niuz': 19} first 1.751
+     Stormstream interval median 1.15 Healing Stream 1.15 | Tidewaters heals 10
+mh | tank dies 40.7 healer dies 44.5 | HST@-18.7 HST@-17.7 SST@-0.5 Surg@0.5 HST@6.1 SST@14.5 HST@21.6 Surg@27.9
+     rain pulses 24 heals 72 targets/pulse {2: 9, 3: 7, 4: 7, 5: 1} by member {'Kuko': 17, 'Viad': 24, 'Tret': 3, 'Niuz': 15, 'Saed': 13} first 0.502
+     Stormstream interval median 1.1150000000000002 Healing Stream 1.12 | Tidewaters heals 3
+pooled rain targets/pulse {1: 25, 2: 38, 3: 40, 4: 81, 5: 32, 6: 5}; mean 3.33
+1267745 volley interval median 1.13 s (n 99)
+52042 volley interval median 1.12 s (n 161)
+casts per minute while tank and healer live (208 s): RT 11.0, CH 9.8, HW 9.2, HST 3.8, Surg 3.5, Purify 3.2, TP 2.9, UL 2.9, AS 2.0, Kick 1.7, FS 1.4, SLT 1.4, CL 0.9, SST 0.6, HTT 0.6, LvB 0.3
