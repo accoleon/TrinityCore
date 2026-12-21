@@ -1,0 +1,96 @@
+== wa: healer alive 32 s; tank died +43.2
+  taken (before absorbs) 4.99M = 156k/s; max hp 1.30M
+    Keen-Eyed Striker 1238439: 2.08M (65k/s) absorbed 0.03M removed 1.78M n=11
+    Thornclaw Gatherer 1297701: 1.51M (47k/s) absorbed 0.07M removed 1.25M n=5
+    Spirit of Hunger 1238725: 1.07M (34k/s) absorbed 0.00M removed 1.07M n=5
+    Thornclaw Gatherer 1297699: 0.33M (10k/s) absorbed 0.01M removed 0.27M n=2
+  Razor Dive: 11 ticks, per tick median 204k, most ticks in one second 1, seconds with a tick 11
+  self heal 133k/s (1064 28, 77472 19, 31616 14, 52042 14, 61295 14); from others 21k/s
+  absorbs on healer 0.13M (Wind Barrier 0.07M, Condensation 0.06M)
+  Astral Shift up 23% (12 s from each cast); Earth Shield heals on itself 379: 3; cooldowns/trinket: 378081@-10.4, 108271@-4.7, 79206@+0.1, 108280@+3.8
+  distance to the tank at hits: median 25.5 yd
+  Razor Dive per member (whole window): tank 0t 0.00M, healer 11t 2.08M, Arms 8t 2.86M, Outlaw 1t 0.00M, Feral 7t 3.42M
+== wb: healer alive 32 s; tank died +27.9
+  taken (before absorbs) 5.71M = 178k/s; max hp 1.15M
+    Keen-Eyed Striker 1238439: 4.65M (145k/s) absorbed 0.10M removed 3.96M n=21
+    Spirit of Hunger 1238725: 0.79M (25k/s) absorbed 0.00M removed 0.79M n=5
+    Earthwhisper Tender 0: 0.27M (8k/s) absorbed 0.00M removed 0.24M n=1
+  Razor Dive: 21 ticks, per tick median 189k, most ticks in one second 2, seconds with a tick 20
+  self heal 134k/s (1064 28, 77472 17, 1267745 15, 73685 12, 31616 11); from others 13k/s
+  absorbs on healer 0.10M (Wind Barrier 0.07M, Condensation 0.03M)
+  Astral Shift up 37% (12 s from each cast); Earth Shield heals on itself 379: 3; cooldowns/trinket: 1291894@-17.5, 108271@-0.3, 378081@+0.1, 108280@+0.8, 79206@+3.1
+  distance to the tank at hits: median 29.3 yd
+  Razor Dive per member (whole window): tank 0t 0.00M, healer 21t 4.65M, Arms 4t 0.46M, Outlaw 10t 1.72M, Feral 0t 0.00M
+== wc: healer died +25.8 s (Spirit of Hunger); tank died +6.0
+  taken (before absorbs) 5.49M = 213k/s; max hp 1.15M
+    Keen-Eyed Striker 1238439: 4.50M (175k/s) absorbed 0.15M removed 3.79M n=20
+    Spirit of Hunger 1238725: 0.71M (28k/s) absorbed 0.00M removed 0.69M n=4
+    Thornclaw Gatherer 1297699: 0.28M (11k/s) absorbed 0.02M removed 0.23M n=2
+    Thornclaw Gatherer 1297701: 0.00M (0k/s) absorbed 0.00M removed 0.00M n=2
+  last 6 s: Spirit of Hunger 1238725 0.71M (removed 0.69M), Keen-Eyed Striker 1238439 0.53M (removed 0.46M), Thornclaw Gatherer 1297699 0.18M (removed 0.14M), Thornclaw Gatherer 1297701 0.00M (removed 0.00M)
+  Razor Dive: 20 ticks, per tick median 207k, most ticks in one second 2, seconds with a tick 19
+  self heal 138k/s (77472 34, 31616 18, 1267745 17, 1064 14, 382311 11); from others 11k/s
+  absorbs on healer 0.16M (Condensation 0.09M, Wind Barrier 0.07M)
+  Astral Shift up 47% (12 s from each cast); Earth Shield heals on itself 379: 3; cooldowns/trinket: 1291894@-12.9, 79206@+0.0, 378081@+0.4, 108271@+0.6, 108280@+6.3
+  distance to the tank at hits: median 22.4 yd
+  Razor Dive per member (whole window): tank 0t 0.00M, healer 20t 4.50M, Arms 0t 0.00M, Outlaw 0t 0.00M, Feral 11t 2.39M
+== wd: healer alive 32 s; tank died +59.2
+  taken (before absorbs) 4.53M = 141k/s; max hp 1.15M
+    Keen-Eyed Striker 1238439: 2.72M (85k/s) absorbed 0.07M removed 2.31M n=18
+    Spirit of Hunger 1238725: 0.96M (30k/s) absorbed 0.00M removed 0.96M n=5
+    Thornclaw Gatherer 1297699: 0.49M (15k/s) absorbed 0.02M removed 0.41M n=4
+    Thornclaw Gatherer 1297701: 0.35M (11k/s) absorbed 0.00M removed 0.30M n=3
+  Razor Dive: 18 ticks, per tick median 164k, most ticks in one second 1, seconds with a tick 18
+  self heal 93k/s (1064 34, 31616 14, 61295 12, 52042 8, 1267745 6); from others 16k/s
+  absorbs on healer 0.09M (Wind Barrier 0.07M, Condensation 0.01M)
+  Astral Shift up 38% (12 s from each cast); Earth Shield heals on itself 379: 4; cooldowns/trinket: 1291894@-19.9, 378081@-6.1, 79206@+0.1, 108280@+0.3, 108271@+0.5
+  distance to the tank at hits: median 15.6 yd
+  Razor Dive per member (whole window): tank 0t 0.00M, healer 18t 2.72M, Arms 0t 0.00M, Outlaw 11t 1.80M, Feral 19t 4.53M
+== we: healer died +7.3 s (Keen-Eyed Striker); tank died +44.4
+  taken (before absorbs) 3.42M = 465k/s; max hp 1.15M
+    Keen-Eyed Striker 1238439: 2.63M (359k/s) absorbed 0.01M removed 2.05M n=8
+    Spirit of Hunger 1238725: 0.78M (106k/s) absorbed 0.00M removed 0.78M n=5
+  last 6 s: Keen-Eyed Striker 1238439 2.35M (removed 1.80M), Spirit of Hunger 1238725 0.63M (removed 0.63M)
+  Razor Dive: 8 ticks, per tick median 302k, most ticks in one second 1, seconds with a tick 8
+  self heal 200k/s (1064 69, 31616 62, 73921 25, 458357 8, 1267745 8); from others 29k/s
+  absorbs on healer 0.01M (Condensation 0.01M)
+  Astral Shift up 100% (12 s from each cast); Earth Shield heals on itself 379: 2; cooldowns/trinket: 378081@-7.6, 108271@-4.0, 1291894@-1.6, 108280@+0.4, 79206@+6.0
+  distance to the tank at hits: median 2.8 yd
+  Razor Dive per member (whole window): tank 0t 0.00M, healer 8t 2.63M, Arms 6t 1.37M, Outlaw 0t 0.00M, Feral 9t 1.55M
+== wf: no stand
+== wg: healer died +6.0 s (Keen-Eyed Striker); tank died +38.7
+  taken (before absorbs) 3.52M = 583k/s; max hp 1.15M
+    Keen-Eyed Striker 1238439: 3.28M (543k/s) absorbed 0.39M removed 2.37M n=6
+    Thornclaw Gatherer 1297699: 0.24M (40k/s) absorbed 0.00M removed 0.21M n=1
+  last 6 s: Keen-Eyed Striker 1238439 3.28M (removed 2.37M), Thornclaw Gatherer 1297699 0.24M (removed 0.21M)
+  Razor Dive: 6 ticks, per tick median 706k, most ticks in one second 1, seconds with a tick 6
+  self heal 213k/s (31616 76, 77472 56, 1064 22, 462425 17, 73921 11); from others 26k/s
+  absorbs on healer 0.39M (Soulcoil Barrier 0.39M)
+  Astral Shift up 25% (12 s from each cast); Earth Shield heals on itself 379: 1; cooldowns/trinket: 108271@-10.5, 1291894@-4.0, 378081@+0.1, 108280@+0.6, 79206@+3.0
+  distance to the tank at hits: median 8.0 yd
+  Razor Dive per member (whole window): tank 0t 0.00M, healer 6t 3.28M, Arms 9t 1.81M, Outlaw 0t 0.00M, Feral 11t 0.94M
+== wh: healer alive 32 s; tank alive
+  taken (before absorbs) 1.63M = 51k/s; max hp 1.15M
+    Spirit of Hunger 1238725: 0.77M (24k/s) absorbed 0.00M removed 0.77M n=5
+    Thornclaw Gatherer 1297699: 0.36M (11k/s) absorbed 0.00M removed 0.31M n=2
+    Thornclaw Gatherer 0: 0.28M (9k/s) absorbed 0.08M removed 0.17M n=1
+    Thornclaw Gatherer 1297701: 0.22M (7k/s) absorbed 0.00M removed 0.19M n=1
+  Razor Dive: 0 ticks, per tick median 0k, most ticks in one second 0, seconds with a tick 0
+  self heal 36k/s (1064 9, 294020 5, 61295 4, 1267745 3, 382311 3); from others 1k/s
+  absorbs on healer 0.14M (Wind Barrier 0.13M, Condensation 0.01M)
+  Astral Shift up 38% (12 s from each cast); Earth Shield heals on itself 379: 3; cooldowns/trinket: 1291894@-14.9, 378081@-7.6, 108280@+0.2, 108271@+0.4
+  distance to the tank at hits: median 25.4 yd
+  Razor Dive per member (whole window): tank 0t 0.00M, healer 0t 0.00M, Arms 0t 0.00M, Outlaw 0t 0.00M, Feral 11t 2.46M
+== wj: healer alive 32 s; tank died +35.8
+  taken (before absorbs) 1.74M = 54k/s; max hp 1.30M
+    Spirit of Hunger 1238725: 0.98M (30k/s) absorbed 0.00M removed 0.98M n=5
+    Thornclaw Gatherer 1297699: 0.39M (12k/s) absorbed 0.02M removed 0.32M n=2
+    Keen-Eyed Striker 1238439: 0.38M (12k/s) absorbed 0.00M removed 0.33M n=2
+    Thornclaw Gatherer 1297701: 0.00M (0k/s) absorbed 0.00M removed 0.00M n=2
+  Razor Dive: 2 ticks, per tick median 188k, most ticks in one second 1, seconds with a tick 2
+  self heal 48k/s (1064 18, 77472 6, 382311 4, 61295 4, 52042 4); from others 9k/s
+  absorbs on healer 0.08M (Wind Barrier 0.07M, Condensation 0.02M)
+  Astral Shift up 6% (12 s from each cast); Earth Shield heals on itself 379: 3; cooldowns/trinket: 1291894@-19.3, 108271@-10.2, 378081@-8.2, 79206@+0.1, 108280@+0.8
+  distance to the tank at hits: median 34.6 yd
+  Razor Dive per member (whole window): tank 0t 0.00M, healer 2t 0.38M, Arms 0t 0.00M, Outlaw 0t 0.00M, Feral 11t 2.55M
+== pooled 8 parties: healer died in window 3 (6.0, 7.3, 25.8); medians: taken 178k/s, Razor Dive 145k/s (tick 204k, stacks 1), Feast 30k/s, self heal 134k/s, others 16k/s, absorbs 0.13M (Soulcoil 0.00M), Astral Shift 38%, Earth Shield heals on itself 3

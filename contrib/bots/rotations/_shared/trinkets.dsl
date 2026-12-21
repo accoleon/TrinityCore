@@ -16,7 +16,8 @@ when in_combat and carries(damage_potion) > 0 and (boss_fight or (keystone_runni
 # the trinket for the stands there), elsewhere with no chained gather drawing or closing on the tank (`pull_gather` 0), two members at 80
 # percent or less and one projected under 70 percent (the heal projection, bleeds included) - the Soulcoiler Ritual
 # Vessel's party barriers, which the +24 reference Restoration (Rq8vjW6TXLaMwYPA#1) uses 5.2 s into its first stand,
-# not while its tank gathers, and 0.45 times a minute. A raid keeps its
+# not while its tank gathers, and 0.45 times a minute. In a running keystone the healer's trinket waits for the stand even
+# against a creature with ten times its health (`boss_fight` counts such trash outside a raid). A raid keeps its
 # trinkets for the boss. `use_trinket` falls through when nothing is ready or an enemy-targeted effect's victim is out of
 # its range or sight.
-when in_combat and (boss_fight or (is_in_instance and group_members <= 5 and ((role != healer and (enemies_within(10) >= 4 or (victim and target_enemies_within(10) >= 4))) or (role == healer and pull_gather == 0 and ((stand_ms > 0 and pack_stacked(8, 70)) or (stand_ms == 0 and not keystone_running and count(party_members, alive and hp_pct <= 80) >= 2 and count(party_members, alive and projected_hp_pct < 70) >= 1)))))) -> use_trinket
+when in_combat and ((role != healer and (boss_fight or (is_in_instance and group_members <= 5 and (enemies_within(10) >= 4 or (victim and target_enemies_within(10) >= 4))))) or (role == healer and ((boss_fight and not keystone_running) or (is_in_instance and group_members <= 5 and ((stand_ms > 0 and pack_stacked(8, 70)) or (stand_ms == 0 and not keystone_running and pull_gather == 0 and count(party_members, alive and hp_pct <= 80) >= 2 and count(party_members, alive and projected_hp_pct < 70) >= 1)))))) -> use_trinket
