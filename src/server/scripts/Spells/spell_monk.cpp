@@ -1873,10 +1873,34 @@ class spell_monk_celestial_fortune : public AuraScript
             GetTarget()->CastSpell(GetTarget(), SPELL_MONK_CELESTIAL_FORTUNE_HEAL, CastSpellExtraArgs(aurEff).AddSpellMod(SPELLVALUE_BASE_POINT0, heal));
     }
 
+    // EFFECT_1 (SPELL_AURA_MOD_ABSORB_TAKEN_PCT) has no points in the client data: absorbs on the monk grow by its critical
+    // strike chance. Fitted to the Warcraft Logs reference, whose Celestial Infusion shields are 117-124 x attack power and
+    // Yu'lon's Grace shields 1.7-1.8% of maximum health, (1 + versatility) x (1 + critical strike chance) times their
+    // spell values. The effect ticks once a second to follow the chance.
+    void CalcAbsorbTaken(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& canBeRecalculated) const
+    {
+        amount = GetUnitOwner()->GetUnitCriticalChanceDone(BASE_ATTACK);
+        canBeRecalculated = true;
+    }
+
+    static void CalcAbsorbTakenPeriodic(AuraScript const&, AuraEffect const* /*aurEff*/, bool& isPeriodic, int32& amplitude)
+    {
+        isPeriodic = true;
+        amplitude = 1000;
+    }
+
+    static void UpdateAbsorbTaken(AuraScript const&, AuraEffect* aurEff)
+    {
+        aurEff->RecalculateAmount();
+    }
+
     void Register() override
     {
         DoCheckProc += AuraCheckProcFn(spell_monk_celestial_fortune::CheckProc);
         OnEffectProc += AuraEffectProcFn(spell_monk_celestial_fortune::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_monk_celestial_fortune::CalcAbsorbTaken, EFFECT_1, SPELL_AURA_MOD_ABSORB_TAKEN_PCT);
+        DoEffectCalcPeriodic += AuraEffectCalcPeriodicFn(spell_monk_celestial_fortune::CalcAbsorbTakenPeriodic, EFFECT_1, SPELL_AURA_MOD_ABSORB_TAKEN_PCT);
+        OnEffectUpdatePeriodic += AuraEffectUpdatePeriodicFn(spell_monk_celestial_fortune::UpdateAbsorbTaken, EFFECT_1, SPELL_AURA_MOD_ABSORB_TAKEN_PCT);
     }
 };
 
