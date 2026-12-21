@@ -1915,6 +1915,10 @@ private:
         bool Arrived = false;
     };
     bool GateEval(Player* bot, Run& run, BotGuideStep const& step, uint32 now, GateTarget& out);
+    /// Whether \a step kills a gate's boss whose world state is not reached yet and whose gate is not given up. The
+    /// puller asks it on a tick the run's pull route comes first: the gate's clocks and its spawn choice wait for the
+    /// route, and the route's pulls keep the step's give-up clocks.
+    bool GatePending(Player* bot, Run const& run, BotGuideStep const& step) const;
     /// One tick of the gate: the puller marches to the chosen spawn (nav links, near-mouth approach), then the member
     /// nearest it uses it through `BotTravelMgr::ExecutePlanHop`. Always true while the gate is open.
     bool GateAct(Player* bot, Run& run, GateTarget const& gate, uint32 now, bool movementOverridden);

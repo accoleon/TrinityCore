@@ -263,6 +263,17 @@ bool BotDungeonMgr::GateEval(Player* bot, Run& run, BotGuideStep const& step, ui
     return true;
 }
 
+bool BotDungeonMgr::GatePending(Player* bot, Run const& run, BotGuideStep const& step) const
+{
+    if (step.Action != BotGuideAction::Kill || !run.Guided || !bot->GetMap())
+        return false;
+    std::vector<uint32> const entries = step.NpcEntries();
+    for (DungeonGate const& g : CopyDungeonGates(run.MapId))
+        if (g.BossEntry == step.NpcId || std::find(entries.begin(), entries.end(), g.BossEntry) != entries.end())
+            return !run.Gates.GateGaveUp.count(g.BossEntry) && WorldStateMgr::GetValue(int32(g.WsId), bot->GetMap()) < g.WsValue;
+    return false;
+}
+
 bool BotDungeonMgr::GateAct(Player* bot, Run& run, GateTarget const& gate, uint32 now, bool movementOverridden)
 {
     if (IsCrossing(bot))

@@ -883,21 +883,24 @@ std::optional<bool> BotDungeonMgr::PullerGuideWalk(Player* bot, Run& run, uint32
         GateTarget gate;
         BoonTarget boon;
         bool const boonActive = BoonOf(bot, run, *step, now, boon);
-        bool const gateActive = !boonActive && GateEval(bot, run, *step, now, gate);
-        bool const useActive = boonActive || gateActive;
-        bool const useArrived = boonActive ? boon.Arrived : gate.Arrived;
-        BotGuideStep const& walkStep = SpawnAnchoredStep(bot, run, *step);
 
         // A run with a pull route pulls the route's next pack, in route order, before the walk goes on: the walk
         // reaches the route's packs, and the walk clear below takes only route creatures. A density refusal holds the
         // walk as the walk clear's does. A boon the party needs is used first (the walk clear still takes what stands
-        // on its way).
+        // on its way). The route's packs before a gate's boss come before the gate: the gate chooses its first spawn
+        // and starts its clocks from where the route's last pack left the party, and a route pull is the step's
+        // progress while the gate waits.
         if (!boonActive && !IsCrossing(bot))
         {
             uint32 refusedRoute = 0;
             target = PickRoutePull(bot, run, density, pack, refusedRoute);
             if (target)
             {
+                if (GatePending(bot, run, *step))
+                {
+                    run.Walk.GuideProgressMs = now;
+                    run.Walk.GuideStepMs = now;
+                }
                 HoldAnchor(bot, movementOverridden);
                 picker = "route";
                 break;
@@ -912,6 +915,10 @@ std::optional<bool> BotDungeonMgr::PullerGuideWalk(Player* bot, Run& run, uint32
                 return false;
             }
         }
+        bool const gateActive = !boonActive && GateEval(bot, run, *step, now, gate);
+        bool const useActive = boonActive || gateActive;
+        bool const useArrived = boonActive ? boon.Arrived : gate.Arrived;
+        BotGuideStep const& walkStep = SpawnAnchoredStep(bot, run, *step);
         if (walkClearRange > 0.0f && !IsCrossing(bot) && (useActive ? !useArrived : GuideStepAhead(bot, run, walkStep)))
         {
             uint32 refusedOnTheWay = 0;
