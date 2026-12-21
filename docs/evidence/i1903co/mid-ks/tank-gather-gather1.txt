@@ -1,0 +1,62 @@
+== The tank's gather: casts per category, walk speed, first damage to the stand
+source: reference Rq8vjW6TXLaMwYPA#1 Monk-Brewmaster: Casts/Friendlies 16.3-31 s; positions from every cached page with resources; gather 1: begin 16.3 s, stand 31 s (detected); window 28-60 s
+source: ours mid runs 5: the tank's rotation, cooldown, walk (move_ability ok), kick, item and chain (draw, tag_cast, ring) casts, the same spell within 0.35 s once; event x/y; chain begin to stand (no stand: to the wipe, the tank's death or begin + 60 s); 18 parties
+source: categories: the tool's spec table (present), DB2 spell effects for the rest; speed = distance per second between position samples, seconds under 40 yd/s
+headline: walk speed ref yd/s 11.8; walk speed ours yd/s 10.8; mitigation/control ref /s 0.14; mitigation/control ours /s 0.25
+
+-- Casts per second of the gather by category (reference 14.7 s; ours 398 party-s over 18 parties)
+category            reference /s  ours /s  ratio
+tag/damage                  0.48     0.27   0.57
+mobility                    0.27     0.24   0.87
+mitigation/control          0.14     0.25   1.85
+other                       0.07     0.16   2.29
+
+-- Walk
+term                              reference  ours (median)  ratio
+tank speed median yd/s                 11.8           10.8   0.91
+gather length s (begin to stand)       14.7           21.8   1.49
+first damage to stand s                   -           15.2      -
+tank health % at the stand                -           55.9      -
+
+-- Casts per second by spell
+spell                                  category            reference /s  ours /s  ours per party
+Roll                                   mobility                    0.20     0.19            4.22
+Provoke                                tag/damage                  0.14     0.12            2.61
+Keg Smash                              tag/damage                  0.14     0.03            0.56
+Purifying Brew                         mitigation/control          0.07     0.09            2.06
+Voracious Heart of Ula'tek             other                       0.07     0.05            1.00
+Tiger's Lust                           mobility                    0.07     0.05            1.00
+Spinning Crane Kick                    tag/damage                  0.07     0.05            1.00
+Liquid Luster                          other                       0.00     0.11            2.44
+Blackout Kick                          tag/damage                  0.07     0.04            0.89
+Breath of Fire                         tag/damage                  0.07     0.03            0.56
+Invoke Niuzao, the Black Ox            mitigation/control          0.07     0.00            0.00
+Ring of Peace                          mitigation/control          0.00     0.05            1.00
+Fortifying Brew                        mitigation/control          0.00     0.03            0.67
+Celestial Infusion                     mitigation/control          0.00     0.03            0.61
+Concentrated Silvermoon Health Potion  mitigation/control          0.00     0.02            0.50
+Black Ox Brew                          mitigation/control          0.00     0.02            0.33
+Chi Burst                              tag/damage                  0.00     0.02            0.33
+Spear Hand Strike                      mitigation/control          0.00     0.01            0.22
+Expel Harm                             mitigation/control          0.00     0.01            0.17
+Tiger Palm                             tag/damage                  0.00     0.00            0.06
+
+-- Reference cast timeline (fight s)
+t     spell                        category
+18.7  Roll                         mobility
+20.6  Provoke                      tag/damage
+20.9  Keg Smash                    tag/damage
+21.6  Roll                         mobility
+23.8  Blackout Kick                tag/damage
+25.0  Roll                         mobility
+26.1  Keg Smash                    tag/damage
+27.1  Tiger's Lust                 mobility
+28.1  Breath of Fire               tag/damage
+28.8  Provoke                      tag/damage
+29.1  Spinning Crane Kick          tag/damage
+29.9  Voracious Heart of Ula'tek   other
+30.1  Invoke Niuzao, the Black Ox  mitigation/control
+30.2  Purifying Brew               mitigation/control
+31.1  Keg Smash                    tag/damage
+32.1  Celestial Infusion           mitigation/control
+

@@ -53,3 +53,37 @@ for g, s in sorted(per.items(), key=lambda kv: names.get(kv[0], "")):
     hp = s.get("hp")
     print(sfx, f"{walk:.1f}" if walk is not None else "-", f"{hp:.0f}" if hp is not None else "-",
           alive(15), alive(30), alive(60), "/".join(tank(o) for o in (15, 30, 60)))
+
+# Pooled over the +24 parties (the +2 copies are the parties whose keystone level row says 2; here: no wipe and a top
+# route pull past 12 are not used to tell them apart - pass --skip SFX,... for the +2 copies).
+skip = set()
+if "--skip" in sys.argv:
+    skip = set(sys.argv[sys.argv.index("--skip") + 1].split(","))
+import statistics
+rows24 = [(g, s) for g, s in groups.items() if names.get(g) and names[g] not in skip]
+tops = [s["top"] for g, s in rows24]
+walks, hps, a15, a30, a60, t15, t30, t60, nostand = [], [], [], [], [], [], [], [], 0
+for g, s in per.items():
+    sfx = names.get(g)
+    if not sfx or sfx in skip:
+        continue
+    if "stand" not in s:
+        nostand += 1
+        continue
+    dts = [(t, n) for t, n, _ in deaths if n.endswith(sfx)]
+    alive = lambda off: 5 - len({n for t, n in dts if s["stand"] - 30000 <= t <= s["stand"] + off * 1000})
+    tank = lambda off: not any(n.startswith("Viadok") and s["stand"] - 30000 <= t <= s["stand"] + off * 1000 for t, n in dts)
+    if "tag" in s:
+        walks.append((s["stand"] - s["tag"]) / 1000)
+    if s.get("hp") is not None:
+        hps.append(s["hp"])
+    a15.append(alive(15)); a30.append(alive(30)); a60.append(alive(60))
+    t15.append(tank(15)); t30.append(tank(30)); t60.append(tank(60))
+n = len(rows24)
+print(f"\npooled over {n} +24 parties")
+print(f"first gather without a stand (party lost before it): {nostand}/{n}")
+print(f"first tag -> stand s median {statistics.median(walks):.1f}; tank health at the stand median {statistics.median(hps):.0f}%")
+print(f"members alive at stand +15/+30/+60 s, mean: {statistics.mean(a15):.2f} / {statistics.mean(a30):.2f} / {statistics.mean(a60):.2f}")
+print(f"tank alive at stand +15/+30/+60 s: {sum(t15)}/{len(t15)} / {sum(t30)}/{len(t30)} / {sum(t60)}/{len(t60)}")
+print(f"route pull 10 reached (any time): {sum(1 for x in tops if x >= 10)}/{n}; top route pull median {statistics.median(tops)}, max {max(tops)}")
+print(f"first wipe at route pull 1: {sum(1 for g, s in rows24 if s['wipes'] and s['wipes'][0][1] == 1)}/{n}; parties with no wipe: {sum(1 for g, s in rows24 if not s['wipes'])}")
