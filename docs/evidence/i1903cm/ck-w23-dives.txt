@@ -1,0 +1,12 @@
+ta: dives -0.6>healer(003C) +21.0>Outlaw(003C); peak stacks {'tank': 0, 'healer': 2, 'Arms': 0, 'Outlaw': 2, 'Feral': 0}
+tb: dives +0.6>healer(003C) +22.5>healer(003C); peak stacks {'tank': 0, 'healer': 2, 'Arms': 0, 'Outlaw': 0, 'Feral': 0}
+tc: dives +0.5>Outlaw(003C) +4.1>healer(0040) +5.1>healer(0040) +13.1>healer(0040) +21.8>Feral(003C) +24.5>healer(0045) +25.5>healer(0045); peak stacks {'tank': 0, 'healer': 3, 'Arms': 0, 'Outlaw': 1, 'Feral': 5}
+td: dives -0.9>healer(003C) +1.1>Arms(0045) +1.2>Arms(0040) +2.1>Arms(0045) +11.1>Arms(0045) +19.5>Arms(003C) +22.3>healer(0040) +24.0>Outlaw(0045); peak stacks {'tank': 0, 'healer': 2, 'Arms': 0, 'Outlaw': 1, 'Feral': 0}
+te: dives +1.0>Arms(003C) +3.1>healer(0040) +4.1>healer(0040) +13.1>healer(0040) +22.5>Feral(003C) +23.8>healer(0040) +24.5>Feral(003C); peak stacks {'tank': 0, 'healer': 2, 'Arms': 2, 'Outlaw': 0, 'Feral': 6}
+th: dives -2.1>healer(0040) -2.1>healer(0045) -0.1>healer(0045) +18.5>Arms(0045) +19.1>Feral(003C) +21.1>Feral(003C) +39.1>Outlaw(0045); peak stacks {'tank': 0, 'healer': 0, 'Arms': 0, 'Outlaw': 1, 'Feral': 2}
+ua: dives +0.9>Arms(003C) +2.1>healer(0040) +2.1>healer(0045) +3.0>healer(0040) +21.6>Arms(003C) +22.4>healer(0045) +23.9>Arms(0040); peak stacks {'tank': 0, 'healer': 0, 'Arms': 0, 'Outlaw': 0, 'Feral': 0}
+ub: dives +1.0>healer(003C) +1.2>healer(0040) +2.2>healer(0040) +21.4>healer(0045) +22.8>Arms(003C) +24.2>Feral(0040); peak stacks {'tank': 0, 'healer': 0, 'Arms': 1, 'Outlaw': 0, 'Feral': 5}
+ud: dives +1.0>Arms(003C) +3.4>Outlaw(0040) +3.4>Outlaw(0045) +21.1>Arms(003C) +26.1>Feral(0040) +26.3>Outlaw(0045); peak stacks {'tank': 0, 'healer': 0, 'Arms': 0, 'Outlaw': 0, 'Feral': 5}
+ue: dives +0.8>healer(0045) +0.9>healer(003C) +1.0>Arms(0040) +21.9>healer(0045) +22.1>Feral(003C) +23.9>healer(0045); peak stacks {'tank': 0, 'healer': 0, 'Arms': 1, 'Outlaw': 0, 'Feral': 0}
+uf: dives +0.4>healer(003C) +1.5>Arms(0040) +2.5>Arms(0040) +20.6>healer(003C) +23.1>Outlaw(0040) +24.1>Outlaw(0040); peak stacks {'tank': 0, 'healer': 1, 'Arms': 2, 'Outlaw': 2, 'Feral': 0}
+pooled: dives by victim {'healer': 31, 'Outlaw': 9, 'Feral': 8, 'Arms': 16}; gap between dives median 1.7 s, under 2 s 28 of 53

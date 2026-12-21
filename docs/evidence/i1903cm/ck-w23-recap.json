@@ -6,8 +6,10 @@
   "self_ks": 3.2758125,
   "others_ks": 0.0,
   "absorbs_m": 1.10112,
-  "astral": 0.0,
-  "es": 0.0,
+  "astral": 0.375,
+  "es_heals": 0,
+  "alive30": true,
+  "tank_died": 604.232,
   "rd_ticks": 10,
   "rd_tick_med": 136234,
   "rd_stacks": 1,
@@ -23,6 +25,10 @@
    "Feral": 0
   },
   "casts": [
+   [
+    1291894,
+    -8.895
+   ],
    [
     378081,
     -5.392
@@ -44,8 +50,10 @@
   "self_ks": 97.49171875,
   "others_ks": 7.297625,
   "absorbs_m": 0.967716,
-  "astral": 0.0,
-  "es": 0.0,
+  "astral": 0.375,
+  "es_heals": 4,
+  "alive30": true,
+  "tank_died": 254.241,
   "rd_ticks": 21,
   "rd_tick_med": 152030,
   "rd_stacks": 1,
@@ -61,6 +69,10 @@
    "Feral": 0
   },
   "casts": [
+   [
+    1291894,
+    -5.813
+   ],
    [
     108280,
     0.209
@@ -82,8 +94,10 @@
   "self_ks": 169.34752998239262,
   "others_ks": 8.477691771037508,
   "absorbs_m": 0.201916,
-  "astral": 0.0,
-  "es": 0.0,
+  "astral": 0.39865785189860803,
+  "es_heals": 5,
+  "alive30": true,
+  "tank_died": 35.244,
   "rd_ticks": 17,
   "rd_tick_med": 301822,
   "rd_stacks": 1,
@@ -99,6 +113,10 @@
    "Feral": 11
   },
   "casts": [
+   [
+    1291894,
+    -5.523
+   ],
    [
     378081,
     0.042
@@ -120,8 +138,10 @@
   "self_ks": 71.27420628110521,
   "others_ks": 17.772713231508494,
   "absorbs_m": 0.673257,
-  "astral": 0.0,
-  "es": 0.0,
+  "astral": 0.41187575081517075,
+  "es_heals": 4,
+  "alive30": false,
+  "tank_died": 33.756,
   "rd_ticks": 17,
   "rd_tick_med": 143813,
   "rd_stacks": 1,
@@ -137,6 +157,10 @@
    "Feral": 0
   },
   "casts": [
+   [
+    1291894,
+    -10.832
+   ],
    [
     378081,
     -7.19
@@ -158,8 +182,10 @@
   "self_ks": 90.67813879393316,
   "others_ks": 10.034681889084332,
   "absorbs_m": 0.131376,
-  "astral": 0.0,
-  "es": 0.0,
+  "astral": 0.3982609272841924,
+  "es_heals": 2,
+  "alive30": true,
+  "tank_died": 45.869,
   "rd_ticks": 18,
   "rd_tick_med": 229627,
   "rd_stacks": 1,
@@ -175,6 +201,10 @@
    "Feral": 10
   },
   "casts": [
+   [
+    1291894,
+    -4.459
+   ],
    [
     378081,
     -1.333
@@ -196,8 +226,10 @@
   "self_ks": 102.39121875,
   "others_ks": 9.41378125,
   "absorbs_m": 0.068739,
-  "astral": 0.0,
-  "es": 0.0,
+  "astral": 0.375,
+  "es_heals": 2,
+  "alive30": true,
+  "tank_died": 37.664,
   "rd_ticks": 9,
   "rd_tick_med": 275047,
   "rd_stacks": 1,
@@ -213,6 +245,10 @@
    "Feral": 4
   },
   "casts": [
+   [
+    1291894,
+    -11.71
+   ],
    [
     378081,
     -9.079
@@ -234,8 +270,10 @@
   "self_ks": 33.00234964343131,
   "others_ks": 1.3163774269343338,
   "absorbs_m": 0.56021,
-  "astral": 0.0,
-  "es": 0.0,
+  "astral": 0.494661775011336,
+  "es_heals": 0,
+  "alive30": false,
+  "tank_died": 45.55,
   "rd_ticks": 14,
   "rd_tick_med": 139508,
   "rd_stacks": 2,
@@ -251,6 +289,10 @@
    "Feral": 0
   },
   "casts": [
+   [
+    1291894,
+    -7.37
+   ],
    [
     378081,
     -5.358
@@ -272,8 +314,10 @@
   "self_ks": 120.6710625,
   "others_ks": 14.126,
   "absorbs_m": 0.202611,
-  "astral": 0.0,
-  "es": 0.0,
+  "astral": 0.375,
+  "es_heals": 3,
+  "alive30": true,
+  "tank_died": 48.577,
   "rd_ticks": 23,
   "rd_tick_med": 200016,
   "rd_stacks": 2,
@@ -289,6 +333,10 @@
    "Feral": 8
   },
   "casts": [
+   [
+    1291894,
+    -7.636
+   ],
    [
     378081,
     -5.621
@@ -310,8 +358,10 @@
   "self_ks": 155.51660815554956,
   "others_ks": 23.94963543073184,
   "absorbs_m": 0.037849,
-  "astral": 0.0,
-  "es": 0.0,
+  "astral": 0.7716041047799082,
+  "es_heals": 3,
+  "alive30": false,
+  "tank_died": 10.038,
   "rd_ticks": 9,
   "rd_tick_med": 346704,
   "rd_stacks": 1,
@@ -327,6 +377,10 @@
    "Feral": 0
   },
   "casts": [
+   [
+    1291894,
+    -10.445
+   ],
    [
     378081,
     -6.147
@@ -348,8 +402,10 @@
   "self_ks": 17.397,
   "others_ks": 4.66034375,
   "absorbs_m": 0.291268,
-  "astral": 0.0,
-  "es": 0.0,
+  "astral": 0.375,
+  "es_heals": 3,
+  "alive30": true,
+  "tank_died": 34.914,
   "rd_ticks": 0,
   "rd_tick_med": 0,
   "rd_stacks": 0,
@@ -365,6 +421,10 @@
    "Feral": 6
   },
   "casts": [
+   [
+    1291894,
+    -6.882
+   ],
    [
     378081,
     -2.987
@@ -386,8 +446,10 @@
   "self_ks": 125.15528125,
   "others_ks": 15.3706875,
   "absorbs_m": 1.050147,
-  "astral": 0.0,
-  "es": 0.0,
+  "astral": 0.375,
+  "es_heals": 3,
+  "alive30": true,
+  "tank_died": 49.944,
   "rd_ticks": 23,
   "rd_tick_med": 145409,
   "rd_stacks": 2,
@@ -403,6 +465,10 @@
    "Feral": 1
   },
   "casts": [
+   [
+    1291894,
+    -7.843
+   ],
    [
     378081,
     -5.826
@@ -424,8 +490,10 @@
   "self_ks": 94.16006200296536,
   "others_ks": 6.250438064429169,
   "absorbs_m": 0.575133,
-  "astral": 0.0,
-  "es": 0.0,
+  "astral": 0.4043671653861706,
+  "es_heals": 3,
+  "alive30": false,
+  "tank_died": 50.758,
   "rd_ticks": 21,
   "rd_tick_med": 150911,
   "rd_stacks": 1,
@@ -441,6 +509,10 @@
    "Feral": 0
   },
   "casts": [
+   [
+    1291894,
+    -8.25
+   ],
    [
     378081,
     -6.236
@@ -462,8 +534,10 @@
   "self_ks": 134.50224719101124,
   "others_ks": 0.0,
   "absorbs_m": 0.451642,
-  "astral": 0.0,
-  "es": 0.0,
+  "astral": 0.9438202247191011,
+  "es_heals": 1,
+  "alive30": false,
+  "tank_died": 0.736,
   "rd_ticks": 0,
   "rd_tick_med": 0,
   "rd_stacks": 0,
@@ -479,6 +553,10 @@
    "Feral": 0
   },
   "casts": [
+   [
+    1291894,
+    -6.15
+   ],
    [
     378081,
     -4.134
@@ -500,8 +578,10 @@
   "self_ks": 20.21962594808499,
   "others_ks": 6.461346398454798,
   "absorbs_m": 0.083151,
-  "astral": 0.0,
-  "es": 0.0,
+  "astral": 0.56531775568851,
+  "es_heals": 1,
+  "alive30": false,
+  "tank_died": 19.19,
   "rd_ticks": 0,
   "rd_tick_med": 0,
   "rd_stacks": 0,
@@ -517,6 +597,10 @@
    "Feral": 11
   },
   "casts": [
+   [
+    1291894,
+    -7.742
+   ],
    [
     378081,
     -5.727

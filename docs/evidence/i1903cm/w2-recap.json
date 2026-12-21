@@ -1,0 +1,354 @@
+{
+ "xa": {
+  "died": 3.121,
+  "span": 3.121,
+  "taken_ks": 616.1938481256008,
+  "self_ks": 247.0736943287408,
+  "others_ks": 15.776033322652996,
+  "absorbs_m": 0.0,
+  "astral": 1.0,
+  "es_heals": 1,
+  "alive30": false,
+  "tank_died": 26.854,
+  "rd_ticks": 4,
+  "rd_tick_med": 453193,
+  "rd_stacks": 1,
+  "rd_ks": 570.2806792694649,
+  "feast_ks": 0.0,
+  "soulcoil_m": 0.0,
+  "dist_tank": 2.1211209514974265,
+  "rd_members": {
+   "tank": 0,
+   "healer": 4,
+   "Arms": 0,
+   "Outlaw": 7,
+   "Feral": 9
+  },
+  "casts": [
+   [
+    378081,
+    -10.811
+   ],
+   [
+    1291894,
+    -4.591
+   ],
+   [
+    108271,
+    -0.866
+   ],
+   [
+    108280,
+    0.029
+   ]
+  ]
+ },
+ "xb": {
+  "died": null,
+  "span": 32.0,
+  "taken_ks": 247.78996875,
+  "self_ks": 200.16203125,
+  "others_ks": 6.67296875,
+  "absorbs_m": 0.171809,
+  "astral": 0.375,
+  "es_heals": 3,
+  "alive30": true,
+  "tank_died": 35.657,
+  "rd_ticks": 22,
+  "rd_tick_med": 203223,
+  "rd_stacks": 1,
+  "rd_ks": 176.68803125,
+  "feast_ks": 34.256125,
+  "soulcoil_m": 0.0,
+  "dist_tank": 8.16468785277371,
+  "rd_members": {
+   "tank": 0,
+   "healer": 22,
+   "Arms": 0,
+   "Outlaw": 4,
+   "Feral": 12
+  },
+  "casts": [
+   [
+    378081,
+    -4.667
+   ],
+   [
+    108271,
+    0.068
+   ],
+   [
+    1291894,
+    0.873
+   ],
+   [
+    108280,
+    9.602
+   ]
+  ]
+ },
+ "xc": {
+  "died": null,
+  "span": 32.0,
+  "taken_ks": 110.8908125,
+  "self_ks": 62.825875,
+  "others_ks": 10.34859375,
+  "absorbs_m": 1.529284,
+  "astral": 0.375,
+  "es_heals": 1,
+  "alive30": true,
+  "tank_died": 42.386,
+  "rd_ticks": 11,
+  "rd_tick_med": 142748,
+  "rd_stacks": 1,
+  "rd_ks": 58.8988125,
+  "feast_ks": 33.467375,
+  "soulcoil_m": 1.37255,
+  "dist_tank": 6.517739243383539,
+  "rd_members": {
+   "tank": 0,
+   "healer": 11,
+   "Arms": 0,
+   "Outlaw": 3,
+   "Feral": 5
+  },
+  "casts": [
+   [
+    378081,
+    -4.345
+   ],
+   [
+    108271,
+    0.14
+   ],
+   [
+    108280,
+    6.77
+   ],
+   [
+    1291894,
+    21.894
+   ]
+  ]
+ },
+ "xe": {
+  "died": 14.541,
+  "span": 14.541,
+  "taken_ks": 250.19585998211952,
+  "self_ks": 34.345780895399216,
+  "others_ks": 0.0,
+  "absorbs_m": 1.249392,
+  "astral": 0.8252527336496802,
+  "es_heals": 1,
+  "alive30": false,
+  "tank_died": 10.361,
+  "rd_ticks": 1,
+  "rd_tick_med": 0,
+  "rd_stacks": 1,
+  "rd_ks": 0,
+  "feast_ks": 0.0,
+  "soulcoil_m": 1.180677,
+  "dist_tank": 19.826236818320158,
+  "rd_members": {
+   "tank": 0,
+   "healer": 1,
+   "Arms": 0,
+   "Outlaw": 2,
+   "Feral": 0
+  },
+  "casts": [
+   [
+    378081,
+    -5.274
+   ],
+   [
+    108271,
+    0.042
+   ],
+   [
+    1291894,
+    0.645
+   ],
+   [
+    108280,
+    2.656
+   ]
+  ]
+ },
+ "xf": {
+  "died": null,
+  "span": 32.0,
+  "taken_ks": 155.93821875,
+  "self_ks": 103.25928125,
+  "others_ks": 6.9106875,
+  "absorbs_m": 0.147634,
+  "astral": 0.375,
+  "es_heals": 1,
+  "alive30": true,
+  "tank_died": 54.711,
+  "rd_ticks": 20,
+  "rd_tick_med": 211367,
+  "rd_stacks": 1,
+  "rd_ks": 135.97615625,
+  "feast_ks": 0.0,
+  "soulcoil_m": 0.0,
+  "dist_tank": 11.825797735166075,
+  "rd_members": {
+   "tank": 0,
+   "healer": 20,
+   "Arms": 11,
+   "Outlaw": 1,
+   "Feral": 1
+  },
+  "casts": [
+   [
+    378081,
+    -8.544
+   ],
+   [
+    1291894,
+    -2.454
+   ],
+   [
+    108271,
+    0.163
+   ],
+   [
+    108280,
+    15.051
+   ]
+  ]
+ },
+ "xg": {
+  "died": null,
+  "span": 32.0,
+  "taken_ks": 160.456,
+  "self_ks": 105.64709375,
+  "others_ks": 6.935375,
+  "absorbs_m": 1.171147,
+  "astral": 0.375,
+  "es_heals": 3,
+  "alive30": true,
+  "tank_died": 38.73,
+  "rd_ticks": 13,
+  "rd_tick_med": 269298,
+  "rd_stacks": 2,
+  "rd_ks": 95.948,
+  "feast_ks": 48.90971875,
+  "soulcoil_m": 1.029938,
+  "dist_tank": 8.889979039007649,
+  "rd_members": {
+   "tank": 0,
+   "healer": 13,
+   "Arms": 0,
+   "Outlaw": 9,
+   "Feral": 8
+  },
+  "casts": [
+   [
+    378081,
+    -8.549
+   ],
+   [
+    1291894,
+    -1.167
+   ],
+   [
+    108280,
+    0.844
+   ],
+   [
+    108271,
+    1.044
+   ]
+  ]
+ },
+ "xh": {
+  "died": 15.25,
+  "span": 15.25,
+  "taken_ks": 444.91934426229506,
+  "self_ks": 174.78668852459018,
+  "others_ks": 0.9041311475409837,
+  "absorbs_m": 2.177946,
+  "astral": 0.7868852459016393,
+  "es_heals": 2,
+  "alive30": false,
+  "tank_died": 30.572,
+  "rd_ticks": 12,
+  "rd_tick_med": 395668,
+  "rd_stacks": 1,
+  "rd_ks": 328.3299016393443,
+  "feast_ks": 0.0,
+  "soulcoil_m": 2.08766,
+  "dist_tank": 6.77480254008695,
+  "rd_members": {
+   "tank": 0,
+   "healer": 15,
+   "Arms": 1,
+   "Outlaw": 2,
+   "Feral": 0
+  },
+  "casts": [
+   [
+    378081,
+    -6.668
+   ],
+   [
+    108271,
+    0.29
+   ],
+   [
+    108280,
+    6.295
+   ],
+   [
+    1291894,
+    10.528
+   ]
+  ]
+ },
+ "xj": {
+  "died": 25.578,
+  "span": 25.578,
+  "taken_ks": 145.69239189928845,
+  "self_ks": 69.99483931503636,
+  "others_ks": 0.47787160841348036,
+  "absorbs_m": 0.557844,
+  "astral": 0.46915317851278443,
+  "es_heals": 3,
+  "alive30": false,
+  "tank_died": 35.27,
+  "rd_ticks": 12,
+  "rd_tick_med": 127841,
+  "rd_stacks": 2,
+  "rd_ks": 56.9172335600907,
+  "feast_ks": 0.0,
+  "soulcoil_m": 0.385219,
+  "dist_tank": 10.323507653239512,
+  "rd_members": {
+   "tank": 0,
+   "healer": 12,
+   "Arms": 11,
+   "Outlaw": 0,
+   "Feral": 8
+  },
+  "casts": [
+   [
+    378081,
+    -6.773
+   ],
+   [
+    1291894,
+    -0.691
+   ],
+   [
+    108271,
+    1.323
+   ],
+   [
+    108280,
+    8.437
+   ]
+  ]
+ }
+}

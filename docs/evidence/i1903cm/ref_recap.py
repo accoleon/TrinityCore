@@ -57,7 +57,7 @@ for x in heal:
     src = x.get("sourceID")
     own = src == sham or act.get(src, {}).get("petOwner") == sham
     (selfh if own else other)[(x.get("abilityGameID"), names.get(src))] += x.get("amount", 0)
-print(f"  self heal {sum(selfh.values()) / SPAN / 1000:.0f}k/s: " + ", ".join(f"{abil.get(s, s)} {v / SPAN / 1000:.0f}" for (s, _), v in selfh.most_common(8)))
+print(f"  self heal {sum(selfh.values()) / SPAN / 1000:.0f}k/s: " + ", ".join(f"{abil.get(s, s)} {v / SPAN / 1000:.0f}" for (s, _), v in selfh.most_common(14)))
 print(f"  from others {sum(other.values()) / SPAN / 1000:.0f}k/s: " + ", ".join(f"{abil.get(s, s)}({n}) {v / SPAN / 1000:.0f}" for (s, n), v in other.most_common(5)))
 absorbed = [x for x in fetch("Healing", ", targetID: %d" % sham) if x.get("type") == "absorbed" and inw(x)]
 ab = collections.Counter()
