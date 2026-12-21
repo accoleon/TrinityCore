@@ -2375,7 +2375,9 @@ class spell_dru_tigers_tenacity_finisher : public AuraScript
 
 // 1079 - Rip
 // Rip and Tear 391347: applying Rip also applies Tear 391356, dealing effect 0 percent of the new Rip's damage over Tear's duration;
-// a Tear still running adds what it had left
+// a Tear still running adds what it had left. Rip's estimated tick already holds the caster's damage done bonuses, which Tear's
+// own ticks apply again, so the base points are that total over the bonus Tear gets; the total is spread over the ticks the
+// applied Tear has (its period is hasted like Rip's: the reference ticks both every 1.6 s, Tear 0.43 of a Rip tick).
 class spell_dru_rip_and_tear : public SpellScript
 {
     void HandleAfterHit() const
@@ -2392,21 +2394,31 @@ class spell_dru_rip_and_tear : public SpellScript
 
         SpellInfo const* tear = sSpellMgr->AssertSpellInfo(FeralTalents::Tear, GetCastDifficulty());
         int32 const period = tear->GetEffect(EFFECT_0).ApplyAuraPeriod;
-        int32 const tearTicks = period > 0 ? std::max(tear->GetMaxDuration() / period, 1) : 1;
+        int32 tearTicks = period > 0 ? std::max(tear->GetMaxDuration() / period, 1) : 1;
 
         // Rip's tick with the caster's damage done bonuses (the aura amount holds no attack power share); Tear deals it as is
         SpellEffectValue const ripTick = rip->GetEstimatedAmount().value_or(rip->GetAmount());
         SpellEffectValue total = CalculatePct(ripTick * rip->GetTotalTicks(), talent->GetAmount());
+        constexpr int32 PROBE = 1000000;
+        int32 const bonused = caster->SpellDamageBonusDone(target, tear, PROBE, DOT, tear->GetEffect(EFFECT_0));
+        if (bonused > 0)
+            total = total * PROBE / bonused;
         if (AuraEffect const* old = target->GetAuraEffect(FeralTalents::Tear, EFFECT_0, caster->GetGUID()))
             total += old->GetAmount() * old->GetRemainingTicks();
 
-        TC_LOG_DEBUG("spells.druid", "Rip and Tear: {} Rip on {} ({:.0f} per tick x {} ticks): Tear {:.0f} per tick over {} ticks",
-            caster->GetName(), target->GetName(), ripTick, rip->GetTotalTicks(), total / tearTicks, tearTicks);
         caster->CastSpell(target, FeralTalents::Tear, CastSpellExtraArgsInit{
             .TriggerFlags = TRIGGERED_FULL_MASK,
             .TriggeringSpell = GetSpell(),
             .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, total / tearTicks } }
         });
+        if (AuraEffect* applied = target->GetAuraEffect(FeralTalents::Tear, EFFECT_0, caster->GetGUID()); applied && applied->GetTotalTicks() > 0)
+        {
+            tearTicks = int32(applied->GetTotalTicks());
+            applied->ChangeAmount(total / tearTicks);
+        }
+        TC_LOG_DEBUG("spells.druid", "Rip and Tear: {} Rip on {} ({:.0f} per tick x {} ticks, bonus {:.2f}): Tear {:.0f} per tick over {} ticks",
+            caster->GetName(), target->GetName(), ripTick, rip->GetTotalTicks(), bonused > 0 ? double(bonused) / PROBE : 0.0,
+            total / tearTicks, tearTicks);
     }
 
     void Register() override
