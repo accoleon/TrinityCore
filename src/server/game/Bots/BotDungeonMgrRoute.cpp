@@ -126,6 +126,19 @@ bool BotDungeonMgr::RouteWalksPast(Player* bot, Run& run, Creature* creature)
     return true;
 }
 
+std::vector<uint64> BotDungeonMgr::RoutePullSpawnsOfBoss(uint32 mapId, uint32 difficulty, uint32 bossEntry)
+{
+    std::vector<uint64> spawns;
+    std::lock_guard<std::recursive_mutex> navLock(_navMutex);
+    auto const it = _routes.find({ mapId, difficulty });
+    if (it == _routes.end() || !it->second)
+        return spawns;
+    for (BotDungeonRoute::Pull const& pull : it->second->Pulls)
+        if (pull.BossEntry == bossEntry)
+            spawns.insert(spawns.end(), pull.Spawns.begin(), pull.Spawns.end());
+    return spawns;
+}
+
 Creature* BotDungeonMgr::PickRoutePull(Player* bot, Run& run, PullDensity const& density, std::vector<ObjectGuid>& outPack,
     uint32& densityRefused)
 {

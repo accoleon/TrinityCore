@@ -2090,6 +2090,22 @@ void BotStageMgr::ClearPathTrash(Lane& lane, Player* leader, std::vector<Positio
         }
     }
 
+    // The route's pulls that precede the next boss: the guide cursor moves to the boss, so none is left to gather.
+    if (nextBoss)
+    {
+        InstanceMap const* const instance = map->ToInstanceMap();
+        ChallengeModeRun const* const challenge = instance ? instance->GetChallengeModeRun() : nullptr;
+        uint32 const difficulty = BotDungeonRoute::RunDifficulty(challenge != nullptr, uint32(map->GetDifficultyID()));
+        for (uint64 const spawnId : sBotDungeonMgr->RoutePullSpawnsOfBoss(map->GetId(), difficulty, nextBoss->GetEntry()))
+        {
+            Creature* creature = map->GetCreatureBySpawnId(spawnId);
+            if (!isTrash(creature) || selected.count(spawnId))
+                continue;
+            selected.emplace(spawnId, creature);
+            ++byReason["route"];
+        }
+    }
+
     std::map<uint32, std::pair<std::string, uint32>> byEntry;
     for (auto const& [spawnId, creature] : selected)
     {

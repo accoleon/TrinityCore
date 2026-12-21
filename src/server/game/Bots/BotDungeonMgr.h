@@ -538,6 +538,8 @@ public:
     /// group's run in \a instanceId starts its guide at \a order with the order's `path` walked up to waypoint
     /// \a pathIdx, applied once on the run's next tick (`ApplyStagedGuideStart`).
     void SetStagedGuideStart(ObjectGuid group, uint32 instanceId, uint32 order, uint32 pathIdx);
+    /// The spawn ids of every route pull of \a mapId and \a difficulty that precedes the guide kill \a bossEntry.
+    std::vector<uint64> RoutePullSpawnsOfBoss(uint32 mapId, uint32 difficulty, uint32 bossEntry);
 
     /// Every map id that carries at least one verified link, in ascending order,
     /// for `.bots navlinks list`.

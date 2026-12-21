@@ -6717,7 +6717,10 @@ class spell_sha_restoration_totem_summon : public SpellScript
     void LivelyTotems(Unit* shaman) const
     {
         if (!shaman->HasAura(SPELL_SHAMAN_LIVELY_TOTEMS))
+        {
+            TC_LOG_INFO("bots", "Shaman.lively '{}' totem {}: no Lively Totems aura", shaman->GetName(), GetSpellInfo()->Id);
             return;
+        }
 
         Unit* target = nullptr;
         for (Unit* ally : GroupedAllies(shaman, 40.0f))
@@ -6728,7 +6731,9 @@ class spell_sha_restoration_totem_summon : public SpellScript
 
         CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
         args.SetTriggeringSpell(GetSpell());
-        shaman->CastSpell(target, SPELL_SHAMAN_CHAIN_HEAL_HEAL, args);
+        SpellCastResult const result = shaman->CastSpell(target, SPELL_SHAMAN_CHAIN_HEAL_HEAL, args);
+        TC_LOG_INFO("bots", "Shaman.lively '{}' totem {}: Chain Heal on '{}' result {}", shaman->GetName(), GetSpellInfo()->Id,
+            target->GetName(), uint32(result));
     }
 
     // Spouting Spirits 462383: "Spirit Link Totem ... restores $462384s1 health to all nearby allies $m2 $Lsecond:seconds; after it is
@@ -6948,6 +6953,39 @@ class spell_sha_coalescing_water : public SpellScript
     {
         AfterCast += SpellCastFn(spell_sha_coalescing_water::HandleCast);
     }
+};
+
+// 77472 - Healing Wave, 1064 - Chain Heal
+// Logs the cast's real time (prepare to cast) beside the spell's computed cast time and Tidal Waves 53390 (a Bots.log line).
+class spell_sha_resto_cast_time_log : public SpellScript
+{
+    bool Load() override
+    {
+        return GetCaster()->IsPlayer();
+    }
+
+    void OnPrecast() override
+    {
+        _startMs = getMSTime();
+        _tidal = GetCaster()->GetAura(SPELL_SHAMAN_TIDAL_WAVES) != nullptr;
+    }
+
+    void HandleBeforeCast() const
+    {
+        Unit* caster = GetCaster();
+        Aura const* tidal = caster->GetAura(SPELL_SHAMAN_TIDAL_WAVES);
+        TC_LOG_INFO("bots", "Shaman.cast_time '{}' spell {} real_ms {} computed_ms {} tidal_waves_at_start {} tidal_waves_at_cast {} stacks {}",
+            caster->GetName(), GetSpellInfo()->Id, getMSTimeDiff(_startMs, getMSTime()), GetSpell()->GetCastTime(), _tidal ? 1 : 0,
+            tidal ? 1 : 0, tidal ? uint32(tidal->GetStackAmount()) : 0u);
+    }
+
+    void Register() override
+    {
+        BeforeCast += SpellCastFn(spell_sha_resto_cast_time_log::HandleBeforeCast);
+    }
+
+    uint32 _startMs = 0;
+    bool _tidal = false;
 };
 
 // 61295 - Riptide
@@ -7244,6 +7282,7 @@ void AddSC_shaman_spell_scripts()
     RegisterSpellScript(spell_sha_primal_tide_core);
     RegisterSpellScript(spell_sha_mana_spring);
     RegisterSpellScript(spell_sha_coalescing_water);
+    RegisterSpellScript(spell_sha_resto_cast_time_log);
     RegisterSpellScript(spell_sha_riptide_torrent);
     RegisterSpellScript(spell_sha_chain_heal_totemic_rebound);
     RegisterSpellScript(spell_sha_wind_barrier);
