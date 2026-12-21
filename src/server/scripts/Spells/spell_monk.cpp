@@ -6814,7 +6814,7 @@ class spell_monk_brewmaster_12_1_2pc_keg_smash : public SpellScript
 // 1301619 - Fiery Shrapnel: the 4pc applies Scorched to each enemy struck and leaves In Flames (effect 1); without the
 // 4pc effect 1 does nothing. "Reduced damage to additional targets": DB2 carries no value for it; each other enemy takes
 // 42 percent of the primary target's hit, times sqrt(5/N) above 5 others - fitted to the reference Brewmaster's
-// non-critical hits (Rq8vjW6TXLaMwYPA#1: 0.40-0.46 of the primary times sqrt(N/5) over 7-16 others).
+// non-critical hits in the reference Mythic+ fight.
 class spell_monk_fiery_shrapnel : public SpellScript
 {
     static constexpr float SecondaryShare = 0.42f;
