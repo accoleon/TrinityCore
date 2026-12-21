@@ -57,15 +57,17 @@ namespace BotHealProjectMath
     }
 
     /// The ticks of a periodic aura effect inside \a lookAheadMs: the next one at \a timerMs (at least 1 ms), then one per
-    /// \a periodMs, none past the aura's remaining \a durationMs (negative: permanent).
-    inline uint32 PeriodicTicksWithin(int32 timerMs, int32 periodMs, int32 durationMs, uint32 lookAheadMs)
+    /// \a periodMs, none past the aura's remaining \a durationMs (negative: permanent). \a groundHeld: an enemy's aura with no
+    /// duration of its own (a ground effect such as Rotten Ground holds it while the member stands inside, and the member
+    /// walks out of it) counts its next tick only.
+    inline uint32 PeriodicTicksWithin(int32 timerMs, int32 periodMs, int32 durationMs, uint32 lookAheadMs, bool groundHeld = false)
     {
         if (periodMs <= 0)
             return 0;
         uint32 ticks = 0;
         for (int64 at = std::max<int32>(1, timerMs); at <= int64(lookAheadMs) && (durationMs < 0 || at <= durationMs); at += periodMs)
             ++ticks;
-        return ticks;
+        return groundHeld ? std::min<uint32>(ticks, 1) : ticks;
     }
 
     /// The share of a member's incoming damage that reaches its health: the damage applied over (applied + absorbed) in its

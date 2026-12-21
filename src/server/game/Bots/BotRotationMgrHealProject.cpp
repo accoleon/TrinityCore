@@ -1057,7 +1057,8 @@ namespace
     /// The periodic damage ticks landing on \a member within \a lookAheadMs from the auras already on it: an enemy's
     /// (bleeds, poisons, damage over time) into \a hostile, the member's own (a Brewmaster's Stagger pool) into \a own.
     /// Each tick is its amount as `AuraEffect::HandlePeriodicDamageAurasTick` computes it (the caster's bonus done, the
-    /// member's bonus taken; a percent aura of the member's maximum health), before absorbs.
+    /// member's bonus taken; a percent aura of the member's maximum health), before absorbs. An enemy aura with no duration
+    /// (a ground effect's) counts its next tick only.
     void PeriodicDamageWithin(Unit* member, uint32 lookAheadMs, float& hostile, float& own, std::string* detail)
     {
         hostile = own = 0.0f;
@@ -1070,8 +1071,9 @@ namespace
                     continue;
                 // The aura's periodic timer counts the time since its last tick: the next one is due a period after it.
                 int32 const period = auraEffect->GetPeriod();
-                uint32 const ticks = BotHealProjectMath::PeriodicTicksWithin(period - auraEffect->GetPeriodicTimer(), period,
-                    auraEffect->GetBase()->GetDuration(), lookAheadMs);
+                int32 const duration = auraEffect->GetBase()->GetDuration();
+                uint32 const ticks = BotHealProjectMath::PeriodicTicksWithin(period - auraEffect->GetPeriodicTimer(), period, duration,
+                    lookAheadMs, !self && duration < 0);
                 if (!ticks)
                     continue;
                 float amount = float(std::max(0, auraEffect->GetAmountAsInt()));

@@ -54,6 +54,9 @@ TEST_CASE("Periodic ticks left inside the look-ahead stop at the aura's end", "[
     // a permanent aura (Stagger's pool ticks every 500 ms)
     CHECK(PeriodicTicksWithin(0, 500, -1, 2500) == 5);
     CHECK(PeriodicTicksWithin(100, 0, 5000, 2500) == 0);
+    // a ground effect's aura (no duration of its own) counts its next tick only
+    CHECK(PeriodicTicksWithin(500, 1000, -1, 2500, true) == 1);
+    CHECK(PeriodicTicksWithin(3000, 1000, -1, 2500, true) == 0);
 }
 
 TEST_CASE("The health share is applied over applied plus absorbed, 1 until the window holds enough", "[BotHealProjectMath]")
