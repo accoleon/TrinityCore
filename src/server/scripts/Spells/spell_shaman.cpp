@@ -4122,6 +4122,10 @@ class spell_sha_tidal_waves : public AuraScript
                 .TriggerFlags = TRIGGERED_FULL_MASK,
                 .TriggeringAura = aurEff
             });
+
+        Aura const* tidal = GetTarget()->GetAura(SPELL_SHAMAN_TIDAL_WAVES);
+        TC_LOG_DEBUG("spells.shaman", "Shaman.tidal_waves '{}' granted {} stacks {} charges {}", GetTarget()->GetName(),
+            std::max(1, aurEff->GetAmountAsInt()), tidal ? uint32(tidal->GetStackAmount()) : 0u, tidal ? uint32(tidal->GetCharges()) : 0u);
     }
 
     // The client data procs on every helpful spell; only a Riptide cast grants the stacks.
@@ -4134,6 +4138,24 @@ class spell_sha_tidal_waves : public AuraScript
     {
         DoCheckEffectProc += AuraCheckEffectProcFn(spell_sha_tidal_waves::CheckProc, EFFECT_0, SPELL_AURA_DUMMY);
         OnEffectProc += AuraEffectProcFn(spell_sha_tidal_waves::HandleEffectProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 53390 - Tidal Waves
+// Logs the spell that consumes a stack (a Bots.log line).
+class spell_sha_tidal_waves_buff_log : public AuraScript
+{
+    void HandleProc(ProcEventInfo& eventInfo) const
+    {
+        Spell const* spell = eventInfo.GetProcSpell();
+        TC_LOG_DEBUG("spells.shaman", "Shaman.tidal_waves_consumed '{}' spell {} triggered {} stacks_before {} charges {}",
+            GetTarget()->GetName(), eventInfo.GetSpellInfo() ? eventInfo.GetSpellInfo()->Id : 0u, spell && spell->IsTriggered() ? 1 : 0,
+            uint32(GetStackAmount()), uint32(GetCharges()));
+    }
+
+    void Register() override
+    {
+        OnProc += AuraProcFn(spell_sha_tidal_waves_buff_log::HandleProc);
     }
 };
 
@@ -6967,16 +6989,21 @@ class spell_sha_resto_cast_time_log : public SpellScript
     void OnPrecast() override
     {
         _startMs = getMSTime();
-        _tidal = GetCaster()->GetAura(SPELL_SHAMAN_TIDAL_WAVES) != nullptr;
+        Aura const* tidal = GetCaster()->GetAura(SPELL_SHAMAN_TIDAL_WAVES);
+        _tidal = tidal != nullptr;
+        _stacksAtStart = tidal ? uint32(tidal->GetStackAmount()) : 0u;
     }
 
     void HandleBeforeCast() const
     {
         Unit* caster = GetCaster();
         Aura const* tidal = caster->GetAura(SPELL_SHAMAN_TIDAL_WAVES);
-        TC_LOG_DEBUG("spells.shaman", "Shaman.cast_time '{}' spell {} real_ms {} computed_ms {} tidal_waves_at_start {} tidal_waves_at_cast {} stacks {}",
-            caster->GetName(), GetSpellInfo()->Id, getMSTimeDiff(_startMs, getMSTime()), GetSpell()->GetCastTime(), _tidal ? 1 : 0,
-            tidal ? 1 : 0, tidal ? uint32(tidal->GetStackAmount()) : 0u);
+        float const haste = caster->m_unitData->ModCastingSpeed;
+        TC_LOG_DEBUG("spells.shaman", "Shaman.cast_time '{}' spell {} triggered {} real_ms {} computed_ms {} hasted_base_ms {} tidal_waves_at_start {} stacks_at_start {} tidal_waves_at_cast {} stacks {} charges {} mod_applied {}",
+            caster->GetName(), GetSpellInfo()->Id, GetSpell()->IsTriggered() ? 1 : 0, getMSTimeDiff(_startMs, getMSTime()), GetSpell()->GetCastTime(),
+            int32(float(GetSpellInfo()->CalcCastTime()) * haste), _tidal ? 1 : 0, _stacksAtStart, tidal ? 1 : 0,
+            tidal ? uint32(tidal->GetStackAmount()) : 0u, tidal ? uint32(tidal->GetCharges()) : 0u,
+            tidal && GetSpell()->m_appliedMods.contains(const_cast<Aura*>(tidal)) ? 1 : 0);
     }
 
     void Register() override
@@ -6986,6 +7013,7 @@ class spell_sha_resto_cast_time_log : public SpellScript
 
     uint32 _startMs = 0;
     bool _tidal = false;
+    uint32 _stacksAtStart = 0;
 };
 
 // 61295 - Riptide
@@ -7336,6 +7364,7 @@ void AddSC_shaman_spell_scripts()
     RegisterSpellScript(spell_sha_stormweaver);
     RegisterSpellScript(spell_sha_swirling_maelstrom);
     RegisterSpellScript(spell_sha_tidal_waves);
+    RegisterSpellScript(spell_sha_tidal_waves_buff_log);
     RegisterSpellScript(spell_sha_t3_6p_bonus);
     RegisterSpellScript(spell_sha_t3_8p_bonus);
     RegisterSpellScript(spell_sha_t8_elemental_4p_bonus);
