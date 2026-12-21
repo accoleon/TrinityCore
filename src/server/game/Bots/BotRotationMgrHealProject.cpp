@@ -1114,7 +1114,7 @@ namespace
                     float scale = 1.0f;
                     if (flatStagger)
                         *flatStagger += float(std::max(0, auraEffect->GetAmountAsInt())) * ticks;
-                    if (sBotHealPredict->OwnForecastScale(member->GetGUID(), scale))
+                    if (sBotHealPredict->ForecastScale(member->GetGUID(), BotHealPredict::Scored::Own, scale))
                     {
                         staggerLeft = std::clamp(scale, 0.1f, 1.5f);
                         ticks *= staggerLeft;
@@ -1257,7 +1257,7 @@ float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealPr
 
     float projected;
     float damageRate = 0.0f, healRate = 0.0f, rateLoss = 0.0f, eventsLoss = 0.0f, loss = 0.0f;
-    float periodicPct = 0.0f, periodicPhysicalPct = 0.0f, staggerPct = 0.0f, share = 1.0f, shareOther = 1.0f, staggerLeft = 1.0f;
+    float periodicPct = 0.0f, periodicPhysicalPct = 0.0f, staggerPct = 0.0f, share = 1.0f, shareOther = 1.0f, staggerLeft = 1.0f, hitsScale = 1.0f;
     if (!predict)
     {
         // The projection (`Bot.Heal.IncomingPredict` on): the window's net rate plus every
@@ -1281,9 +1281,10 @@ float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealPr
         float periodic = 0.0f, periodicPhysical = 0.0f, own = 0.0f;
         float flatStagger = 0.0f;
         PeriodicDamageWithin(member, lookAheadMs, periodic, periodicPhysical, own, staggerLeft, out ? &out->PeriodicText : nullptr, &flatStagger);
-        // The flat Stagger forecast of the healers' look-ahead is scored against the ticks that land (`OwnForecastScale`).
-        if (flatStagger > 0.0f && lookAheadMs == sBotHealPredict->GetPredictMs())
-            sBotHealPredict->NoteOwnForecast(member->GetGUID(), lookAheadMs, flatStagger);
+        // The flat Stagger forecast of the healers' look-ahead is scored against the ticks that land (`ForecastScale`).
+        bool const scoredLookAhead = lookAheadMs == sBotHealPredict->GetPredictMs();
+        if (flatStagger > 0.0f && scoredLookAhead)
+            sBotHealPredict->NoteForecast(member->GetGUID(), BotHealPredict::Scored::Own, lookAheadMs, flatStagger);
         periodicPct = periodic * 100.0f / maxHealth;
         periodicPhysicalPct = periodicPhysical * 100.0f / maxHealth;
         staggerPct = own * 100.0f / maxHealth;
@@ -1302,8 +1303,17 @@ float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealPr
         shareOther = BotHealProjectMath::FirstShare(other, minTotal);
         float const physicalRaw = swingPct + arrivingPct + periodicPhysicalPct;
         float const otherRaw = incomingPct + (periodicPct - periodicPhysicalPct);
-        eventsLoss = BotHealProjectMath::ProjectedLossPct(0.0f, physicalRaw, share, otherRaw, shareOther, staggerPct);
-        loss = BotHealProjectMath::ProjectedLossPct(rateLoss, physicalRaw, share, otherRaw, shareOther, staggerPct);
+        // The hits on the health scale are scored the same way against the health they removed (the creatures that turn
+        // away, die, are stopped or never arrive), and scaled by that score.
+        float const hitsPct = BotHealProjectMath::ProjectedLossPct(0.0f, physicalRaw, share, otherRaw, shareOther, 0.0f);
+        if (hitsPct > 0.0f && scoredLookAhead)
+            sBotHealPredict->NoteForecast(member->GetGUID(), BotHealPredict::Scored::Hits, lookAheadMs, hitsPct * maxHealth / 100.0f);
+        if (sBotHealPredict->ForecastScale(member->GetGUID(), BotHealPredict::Scored::Hits, hitsScale))
+            hitsScale = std::clamp(hitsScale, 0.2f, 1.5f);
+        else
+            hitsScale = 1.0f;
+        eventsLoss = hitsPct * hitsScale + staggerPct;
+        loss = std::max(rateLoss, eventsLoss);
         projected = std::clamp(nowPct - loss + healRate * lookAheadS, 0.0f, 100.0f);
     }
 
@@ -1332,6 +1342,7 @@ float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealPr
         out->HealthShare = share;
         out->HealthShareOther = shareOther;
         out->StaggerLeft = staggerLeft;
+        out->HitsScale = hitsScale;
         out->PeriodicPhysicalPct = periodicPhysicalPct;
         out->LookAheadMs = lookAheadMs;
     }
@@ -1400,7 +1411,7 @@ void BotRotationMgr::LogPartyProjection(Player* bot) const
             .Real("loss_pct", p.LossPct).Real("rate_loss_pct", p.RateLossPct).Real("due_pct", p.EventsLossPct)
             .Real("melee_pct", p.SwingPct).Real("swings", p.Swings).Real("arriving_pct", p.ArrivingPct).UInt("arriving", p.Arriving)
             .Real("periodic_pct", p.PeriodicPct).Real("stagger_pct", p.StaggerPct).Real("cast_pct", p.CastPct)
-            .Real("health_share", p.HealthShare).Real("health_share_other", p.HealthShareOther).Real("stagger_left", p.StaggerLeft)
+            .Real("health_share", p.HealthShare).Real("health_share_other", p.HealthShareOther).Real("stagger_left", p.StaggerLeft).Real("hits_scale", p.HitsScale)
             .Real("heal_rate_pct_per_sec", p.HealRatePctPerSec).UInt("look_ahead_ms", p.LookAheadMs)
             .Real("party_incoming_6s_pct", party6s).UInt("pack_arrivals_3s", arrivals3s).Str("periodic", p.PeriodicText).Emit();
     };

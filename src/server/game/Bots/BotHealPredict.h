@@ -106,8 +106,8 @@ public:
     static constexpr uint8 SHARE_PHYSICAL = 0;
     static constexpr uint8 SHARE_OTHER = 1;
     static constexpr uint32 SHARE_LONG_MS = 20000;
-    static constexpr uint32 OWN_TICK_KEEP_MS = 25000;
-    static constexpr uint32 OWN_FORECAST_SCORE_MS = 20000;
+    static constexpr uint32 FORECAST_SCORE_MS = 20000;
+    static constexpr uint32 SCORED_KEEP_MS = 25000;
     Window Read(ObjectGuid guid) const;
 
     // --- predicted enemy casts -------------------------------------------------------
@@ -141,13 +141,17 @@ public:
     /// The average landed swing for the key as the victim took it (`OnEnemyDamage`'s melee hits: after armor, block, crit and
     /// the victim's damage taken modifiers, before absorbs); false until 10 such hits.
     bool LandedSwingDamage(uint32 entry, uint8 difficulty, bool victimTank, float& average) const;
-    /// A projection of \a guid's own periodic damage (a Brewmaster's Stagger ticks) over \a lookAheadMs from now at the ticks'
-    /// current amount (\a flatAmount), kept to be scored against the ticks that land (one per 250 ms at most).
-    void NoteOwnForecast(ObjectGuid guid, uint32 lookAheadMs, float flatAmount);
-    /// The member's own ticks that landed over the forecasts' look-aheads, over the forecasts' amounts, for the forecasts
-    /// that ended in the last `OWN_FORECAST_SCORE_MS` (Purifying Brew, Quick Sip and brew cooldown reduction shrink the pool,
-    /// new hits grow it); false with fewer than 4 scored forecasts.
-    bool OwnForecastScale(ObjectGuid guid, float& scale) const;
+    /// What a forecast scores: the member's own periodic damage (a Brewmaster's Stagger ticks), or the hits it takes
+    /// (the health applied by every other damage).
+    enum class Scored : uint8 { Own = 0, Hits = 1 };
+    /// A projection of \a guid's \a kind of damage over \a lookAheadMs from now (\a amount, health points), kept to be scored
+    /// against the damage that lands (one per 250 ms at most).
+    void NoteForecast(ObjectGuid guid, Scored kind, uint32 lookAheadMs, float amount);
+    /// The damage of \a kind that landed over the forecasts' look-aheads, over the forecasts' amounts, for the forecasts that
+    /// ended in the last `FORECAST_SCORE_MS`; false with fewer than 4 scored forecasts. For the Stagger ticks: Purifying Brew
+    /// whenever a charge is back, brew cooldown reduction and Quick Sip shrink the pool, new hits grow it; for the hits: the
+    /// creatures that turn away, die, are stopped or do not arrive.
+    bool ForecastScale(ObjectGuid guid, Scored kind, float& scale) const;
     /// The learned share of swings that land for the key; 1.0 until >= 10 swings were seen.
     float LandedShare(uint32 entry, uint8 difficulty, bool victimTank) const;
     bool LearnedCast(uint32 entry, uint32 spellId, uint8 difficulty, float& total, float& hits, float& durationMs, uint32& casts) const;
@@ -205,14 +209,15 @@ private:
         std::array<double, 2> ShareLongApplied = { };
         std::array<double, 2> ShareLongAbsorbed = { };
         uint32 ShareLongMs = 0;
-        std::vector<std::pair<uint32, uint64>> OwnTicks;   // the member's own periodic ticks (ms, amount), OWN_TICK_KEEP_MS
-        struct OwnForecast
+        struct Forecast
         {
             uint32 AtMs;
             uint32 LookAheadMs;
             float Amount;
         };
-        std::vector<OwnForecast> OwnForecasts;
+        // per `Scored` kind: the damage that landed (ms, amount) and the forecasts, `SCORED_KEEP_MS`
+        std::array<std::vector<std::pair<uint32, uint64>>, 2> Landed;
+        std::array<std::vector<Forecast>, 2> Forecasts;
         uint32 FirstMs = 0;
         uint32 LastMs = 0;
         uint64 FirstDamage = 0;

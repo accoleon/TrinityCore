@@ -76,19 +76,18 @@ void BotHealPredict::OnDamage(Unit const* victim, uint64 damage, uint64 absorbed
     if (!victim->IsPlayer() && !IsIncomingEnabled())
         return;
     if (selfTick)
-    {
         Add(victim, damage, 0);
-        if (victim->IsPlayer() && damage)
-        {
-            uint32 const now = GameTime::GetGameTimeMS();
-            std::lock_guard<std::mutex> lock(_lock);
-            std::vector<std::pair<uint32, uint64>>& ticks = _entries[victim->GetGUID()].OwnTicks;
-            std::erase_if(ticks, [now](auto const& tick) { return now - tick.first > OWN_TICK_KEEP_MS; });
-            ticks.emplace_back(now, damage);
-        }
-    }
     else
         Add(victim, damage, 0, damage, victim->IsPlayer() ? absorbed : 0, physical ? SHARE_PHYSICAL : SHARE_OTHER);
+    // The damage a forecast of the player is scored against.
+    if (victim->IsPlayer() && damage)
+    {
+        uint32 const now = GameTime::GetGameTimeMS();
+        std::lock_guard<std::mutex> lock(_lock);
+        std::vector<std::pair<uint32, uint64>>& landed = _entries[victim->GetGUID()].Landed[uint8(selfTick ? Scored::Own : Scored::Hits)];
+        std::erase_if(landed, [now](auto const& hit) { return now - hit.first > SCORED_KEEP_MS; });
+        landed.emplace_back(now, damage);
+    }
 }
 
 void BotHealPredict::OnEnemySpellHit(Unit const* attacker, Unit const* victim, SpellInfo const* spell, uint64 amount)
@@ -382,35 +381,36 @@ bool BotHealPredict::LandedSwingDamage(uint32 entry, uint8 difficulty, bool vict
     return true;
 }
 
-void BotHealPredict::NoteOwnForecast(ObjectGuid guid, uint32 lookAheadMs, float flatAmount)
+void BotHealPredict::NoteForecast(ObjectGuid guid, Scored kind, uint32 lookAheadMs, float amount)
 {
     uint32 const now = GameTime::GetGameTimeMS();
     std::lock_guard<std::mutex> lock(_lock);
     auto const itr = _entries.find(guid);
     if (itr == _entries.end())
         return;
-    std::vector<Entry::OwnForecast>& forecasts = itr->second.OwnForecasts;
+    std::vector<Entry::Forecast>& forecasts = itr->second.Forecasts[uint8(kind)];
     if (!forecasts.empty() && now - forecasts.back().AtMs < 250)
         return;
-    std::erase_if(forecasts, [now](Entry::OwnForecast const& f) { return now - f.AtMs > OWN_FORECAST_SCORE_MS + f.LookAheadMs; });
-    forecasts.push_back({ now, lookAheadMs, flatAmount });
+    std::erase_if(forecasts, [now](Entry::Forecast const& f) { return now - f.AtMs > SCORED_KEEP_MS; });
+    forecasts.push_back({ now, lookAheadMs, amount });
 }
 
-bool BotHealPredict::OwnForecastScale(ObjectGuid guid, float& scale) const
+bool BotHealPredict::ForecastScale(ObjectGuid guid, Scored kind, float& scale) const
 {
     uint32 const now = GameTime::GetGameTimeMS();
     std::lock_guard<std::mutex> lock(_lock);
     auto const itr = _entries.find(guid);
     if (itr == _entries.end())
         return false;
+    std::vector<std::pair<uint32, uint64>> const& landedEvents = itr->second.Landed[uint8(kind)];
     double landed = 0.0, forecast = 0.0;
     uint32 scored = 0;
-    for (Entry::OwnForecast const& f : itr->second.OwnForecasts)
+    for (Entry::Forecast const& f : itr->second.Forecasts[uint8(kind)])
     {
         uint32 const endMs = f.AtMs + f.LookAheadMs;
-        if (endMs > now || now - endMs > OWN_FORECAST_SCORE_MS)
+        if (endMs > now || now - endMs > FORECAST_SCORE_MS)
             continue;
-        for (auto const& [atMs, amount] : itr->second.OwnTicks)
+        for (auto const& [atMs, amount] : landedEvents)
             if (atMs > f.AtMs && atMs <= endMs)
                 landed += double(amount);
         forecast += double(f.Amount);
@@ -640,7 +640,8 @@ void BotHealPredict::Add(Unit const* unit, uint64 damage, uint64 heal, uint64 sh
         fresh.ShareLongApplied = entry.ShareLongApplied;
         fresh.ShareLongAbsorbed = entry.ShareLongAbsorbed;
         fresh.ShareLongMs = entry.ShareLongMs;
-        fresh.OwnTicks = std::move(entry.OwnTicks);
+        fresh.Landed = std::move(entry.Landed);
+        fresh.Forecasts = std::move(entry.Forecasts);
         entry = fresh;
         entry.FirstMs = now;
     }

@@ -1199,7 +1199,8 @@ public:
         float StaggerPct = 0.0f;            // the member's own periodic damage ticks (a Brewmaster's Stagger pool)
         float HealthShare = 1.0f;           // applied / (applied + absorbed) of the member's physical hits (`BotHealProjectMath::FirstShare`)
         float HealthShareOther = 1.0f;      // the same of its other hits (magic): the casts and the non-physical periodic damage
-        float StaggerLeft = 1.0f;           // the share of the Stagger ticks left after the Purifying Brew the member has ready
+        float StaggerLeft = 1.0f;           // the Stagger ticks' scale: the member's scored forecasts, else the Purifying Brew it has coming
+        float HitsScale = 1.0f;             // the hits' scale: how the member's forecasts of them scored (`BotHealPredict::ForecastScale`)
         uint32 LookAheadMs = 0;
         std::string PeriodicText;           // each periodic aura counted: spell, caster entry, amount x ticks, next tick
     };
