@@ -1,0 +1,158 @@
+== Rogue-Outlaw: reference (left) vs ce wave 1 all +24 parties (8) (right)
+reference: 101.96M over 114 in-combat s = 894.4k/cs;  ours: 206.19M over 465 in-combat s = 443.0k/cs (ratio 0.50)
+cpm = casts per in-combat minute; hit/c = damage events per cast of the spell or of the cast spell of the same name; % = share of the player's damage; /cs = damage per in-combat second;
+crit% ours is known for melee swings only (the telemetry's damage rows carry no crit); lost/cs = ref /cs - ours /cs.
+   spell ability                                  |   cpm  hit/c     %  dmg/hit crit%     /cs |   cpm  hit/c     %  dmg/hit crit%     /cs | ratio  lost/cs flag
+   22482 Blade Flurry                             |   0.0 109.50  56.0    17.4k     0  501.0k |   0.0 114.77  43.9    20.2k     -  194.7k |  0.39   306.3k low
+  271881 Blade Rush                               |   0.0  11.11   8.7    89.2k    55   78.3k |   0.0   5.43   6.1    76.5k     -   26.8k |  0.34    51.4k low
+  429951 Blade Flurry                             |   0.0   3.57   6.6    63.2k    57   59.3k |   0.0   3.46   3.5    53.6k     -   15.5k |  0.26    43.8k low
+       0 Melee                                    |   0.0      -   3.2    11.7k    54   28.7k |   0.0      -   6.7    14.6k    52   29.6k |  1.03     -871 
+   86392 Main Gauche                              |   0.0      -   3.1    38.7k    52   27.9k |   0.0      -   5.8    36.9k     -   25.8k |  0.92     2097 
+ 1306624 Perfected Guillotine                     |   0.0      -   2.4   162.1k    67   21.3k |   0.0      -   5.2   156.8k     -   22.9k |  1.07    -1578 
+  315341 Between the Eyes                         |  10.5   1.00   3.1   158.4k    60   27.8k |   7.2   1.00   3.5   129.2k     -   15.6k |  0.56    12.2k low
+  315585 Instant Poison                           |   0.0      -   3.2     2738    54   29.0k |   0.0 282.57   1.9     1996     -    8484 |  0.29    20.5k low
+    2098 Dispatch                                 |   8.9   1.00   2.0   121.3k    59   18.1k |  10.4   1.00   3.8    97.7k     -   17.0k |  0.94     1081 
+   57842 Killing Spree                            |   0.0   8.00   2.0    83.4k    50   17.6k |   0.0   7.18   3.2    53.3k     -   14.0k |  0.80     3579 
+   57841 Killing Spree                            |   0.0   8.00   1.8    78.1k    38   16.4k |   0.0   7.18   3.2    53.9k     -   14.1k |  0.86     2312 
+ 1306639 Venomfang Burst                          |   0.0      -   1.6     6017    60   13.9k |   0.0      -   2.1     6004     -    9366 |  0.67     4569 
+  185763 Pistol Shot                              |  15.3   1.00   1.0    33.7k    86    8567 |   6.8   3.26   2.3    27.7k     -   10.3k |  1.20    -1736 
+ 1310209 Void Eruption                            |   0.0      -   1.3     9614    53   11.2k |   0.0      -   1.5    11.8k     -    6573 |  0.59     4643 low
+  441144 Unseen Blade                             |   0.0      -   0.9    46.0k    30    8077 |   0.0      -   1.5    49.6k     -    6609 |  0.82     1468 
+ 1265918 Scoundrel Strike                         |   0.0      -   0.8    38.0k    43    6998 |   0.0      -   1.7    39.0k     -    7540 |  1.08     -542 
+  193315 Sinister Strike                          |   8.9   1.00   0.4    26.5k    53    3951 |   9.0   1.00   0.7    20.0k     -    3004 |  0.76      947 
+ 1306635 Venomfang                                |   0.0      -   0.3     2489    50    2511 |   0.0      -   0.9     3782     -    4136 |  1.65    -1626 
+ 1305395 Breath of Corruption                     |   0.0      -   0.4    33.3k    45    3215 |   0.0      -   0.7    35.3k     -    3109 |  0.97      105 
+  462240 Dispatch (Coup de Grace)                 |   0.0      -   0.3    82.9k    25    2910 |   0.0      -   0.4    85.3k     -    1649 |  0.57     1261 low
+  197834 Sinister Strike                          |   0.0   0.59   0.2    18.9k    30    1654 |   0.0   0.79   0.5    18.4k     -    2169 |  1.31     -515 
+  462239 Dispatch (Coup de Grace)                 |   0.0      -   0.3    55.5k    60    2436 |   0.0      -   0.2    51.0k     -    1095 |  0.45     1341 low
+  462140 Dispatch (Coup de Grace)                 |   0.0      -   0.3    54.3k    60    2380 |   0.0      -   0.3    52.6k     -    1129 |  0.47     1251 low
+ 1286970 Rune of Unleashed Fire                   |   0.0      -   0.1     5927     0     780 |   0.0      -   0.3     8213     -    1518 |  1.95     -738 
+ 1287663 Rune of Lingering                        |   0.0      -   0.0      371     0     358 |   0.0      -   0.1      398     -     390 |  1.09      -32 
+    5938 Shiv                                     |   0.5   1.00   0.0     7027     0      62 |     -      -     -        -     -       - |  0.00       62 MISSING
+   51690 Killing Spree                            |   1.6   0.00   0.0        -     -       0 |   2.2   0.00   0.0        -     -       0 |     -        0 
+  381637 Atrophic Poison                          |     -      -     -        -     -       - |   0.9   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+    5277 Evasion                                  |     -      -     -        -     -       - |   0.9   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+   13877 Blade Flurry                             |   7.9   0.00   0.0        -     -       0 |   5.0   0.00   0.0        -     -       0 |     -        0 
+    1966 Feint                                    |   1.1   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+    2094 Blind                                    |     -      -     -        -     -       - |   0.8   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+  315584 Instant Poison                           |     -      -     -        -     -       - |   0.9   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+   13750 Adrenaline Rush                          |   1.6   0.00   0.0        -     -       0 |   2.1   0.00   0.0        -     -       0 |     -        0 
+    1766 Kick                                     |   2.1   0.00   0.0        -     -       0 |   1.7   0.00   0.0        -     -       0 |     -        0 
+    1784 Stealth                                  |   1.1   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+    2983 Sprint                                   |   3.7   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+ 1277933 Preparation                              |   0.5   0.00   0.0        -     -       0 |   1.0   0.00   0.0        -     -       0 |     -        0 
+   31224 Cloak of Shadows                         |     -      -     -        -     -       - |   0.9   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+  315496 Slice and Dice                           |   0.5   0.00   0.0        -     -       0 |   0.1   0.00   0.0        -     -       0 |     -        0 
+  195457 Grappling Hook                           |   1.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+ 1295132 Liquid Luster                            |   0.5   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+  381989 Keep It Rolling                          |   1.1   0.00   0.0        -     -       0 |   0.9   0.00   0.0        -     -       0 |     -        0 
+    6770 Sap                                      |   0.5   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+  426586 Blade Flurry                             |   7.9   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+ 1214909 Roll the Bones                           |   1.1   0.00   0.0        -     -       0 |   2.3   0.00   0.0        -     -       0 |     -        0 
+  271877 Blade Rush                               |   4.7   0.00   0.0        -     -       0 |   3.9   0.00   0.0        -     -       0 |     -        0 
+  441776 Coup de Grace                            |   2.6   0.00   0.0        -     -       0 |   1.3   0.00   0.0        -     -       0 |     -        0 
+ 1224098 Tricks of the Trade                      |   1.1   0.00   0.0        -     -       0 |   1.5   0.00   0.0        -     -       0 |     -        0 
+
+== Rogue-Outlaw: reference (left) vs ce wave 1 best party (ce run 4 b) (right)
+reference: 101.96M over 114 in-combat s = 894.4k/cs;  ours: 45.63M over 58 in-combat s = 788.4k/cs (ratio 0.88)
+cpm = casts per in-combat minute; hit/c = damage events per cast of the spell or of the cast spell of the same name; % = share of the player's damage; /cs = damage per in-combat second;
+crit% ours is known for melee swings only (the telemetry's damage rows carry no crit); lost/cs = ref /cs - ours /cs.
+   spell ability                                  |   cpm  hit/c     %  dmg/hit crit%     /cs |   cpm  hit/c     %  dmg/hit crit%     /cs | ratio  lost/cs flag
+   22482 Blade Flurry                             |   0.0 109.50  56.0    17.4k     0  501.0k |   0.0 285.25  54.3    21.7k     -  428.3k |  0.85    72.7k 
+  271881 Blade Rush                               |   0.0  11.11   8.7    89.2k    55   78.3k |   0.0  11.67   6.0    78.8k     -   47.6k |  0.61    30.6k 
+  429951 Blade Flurry                             |   0.0   3.57   6.6    63.2k    57   59.3k |   0.0   7.25   3.1    49.3k     -   24.7k |  0.42    34.6k low
+   86392 Main Gauche                              |   0.0      -   3.1    38.7k    52   27.9k |   0.0      -   5.3    44.5k     -   41.5k |  1.49   -13.7k 
+ 1306624 Perfected Guillotine                     |   0.0      -   2.4   162.1k    67   21.3k |   0.0      -   5.8   164.7k     -   45.5k |  2.13   -24.2k 
+       0 Melee                                    |   0.0      -   3.2    11.7k    54   28.7k |   0.0      -   3.2    16.5k    46   25.4k |  0.89     3282 
+  315341 Between the Eyes                         |  10.5   1.00   3.1   158.4k    60   27.8k |   7.3   1.00   2.8   179.4k     -   21.7k |  0.78     6086 
+  315585 Instant Poison                           |   0.0      -   3.2     2738    54   29.0k |   0.0 461.00   2.1     2065     -   16.5k |  0.57    12.5k low
+ 1306639 Venomfang Burst                          |   0.0      -   1.6     6017    60   13.9k |   0.0      -   3.4     6305     -   27.1k |  1.95   -13.2k 
+    2098 Dispatch                                 |   8.9   1.00   2.0   121.3k    59   18.1k |  10.4   1.00   2.3   105.8k     -   18.3k |  1.01     -202 
+   57841 Killing Spree                            |   0.0   8.00   1.8    78.1k    38   16.4k |   0.0   8.50   2.3    62.3k     -   18.3k |  1.11    -1872 
+   57842 Killing Spree                            |   0.0   8.00   2.0    83.4k    50   17.6k |   0.0   8.50   2.0    54.0k     -   15.9k |  0.90     1694 
+ 1310209 Void Eruption                            |   0.0      -   1.3     9614    53   11.2k |   0.0      -   1.5    13.7k     -   11.9k |  1.06     -650 
+  185763 Pistol Shot                              |  15.3   1.00   1.0    33.7k    86    8567 |   5.2   3.40   1.1    28.7k     -    8443 |  0.99      124 
+ 1265918 Scoundrel Strike                         |   0.0      -   0.8    38.0k    43    6998 |   0.0      -   1.1    46.7k     -    8871 |  1.27    -1873 
+  441144 Unseen Blade                             |   0.0      -   0.9    46.0k    30    8077 |   0.0      -   0.7    55.6k     -    5760 |  0.71     2317 
+ 1306635 Venomfang                                |   0.0      -   0.3     2489    50    2511 |   0.0      -   0.9     4253     -    7128 |  2.84    -4618 
+ 1305395 Breath of Corruption                     |   0.0      -   0.4    33.3k    45    3215 |   0.0      -   0.7    37.4k     -    5167 |  1.61    -1952 
+  193315 Sinister Strike                          |   8.9   1.00   0.4    26.5k    53    3951 |   7.3   1.00   0.4    24.0k     -    2898 |  0.73     1054 
+  462240 Dispatch (Coup de Grace)                 |   0.0      -   0.3    82.9k    25    2910 |   0.0      -   0.2    72.5k     -    1253 |  0.43     1657 low
+  462239 Dispatch (Coup de Grace)                 |   0.0      -   0.3    55.5k    60    2436 |   0.0      -   0.2    75.6k     -    1306 |  0.54     1130 low
+  462140 Dispatch (Coup de Grace)                 |   0.0      -   0.3    54.3k    60    2380 |   0.0      -   0.2    75.3k     -    1301 |  0.55     1079 low
+  197834 Sinister Strike                          |   0.0   0.59   0.2    18.9k    30    1654 |   0.0   0.71   0.2    17.4k     -    1508 |  0.91      146 
+ 1286970 Rune of Unleashed Fire                   |   0.0      -   0.1     5927     0     780 |   0.0      -   0.2     8976     -    1551 |  1.99     -771 
+ 1287663 Rune of Lingering                        |   0.0      -   0.0      371     0     358 |   0.0      -   0.1      401     -     520 |  1.45     -161 
+    5938 Shiv                                     |   0.5   1.00   0.0     7027     0      62 |     -      -     -        -     -       - |  0.00       62 MISSING
+   51690 Killing Spree                            |   1.6   0.00   0.0        -     -       0 |   2.1   0.00   0.0        -     -       0 |     -        0 
+  381637 Atrophic Poison                          |     -      -     -        -     -       - |   1.0   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+    5277 Evasion                                  |     -      -     -        -     -       - |   1.0   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+   13877 Blade Flurry                             |   7.9   0.00   0.0        -     -       0 |   4.1   0.00   0.0        -     -       0 |     -        0 
+    1966 Feint                                    |   1.1   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+    2094 Blind                                    |     -      -     -        -     -       - |   1.0   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+  315584 Instant Poison                           |     -      -     -        -     -       - |   1.0   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+   13750 Adrenaline Rush                          |   1.6   0.00   0.0        -     -       0 |   2.1   0.00   0.0        -     -       0 |     -        0 
+    1766 Kick                                     |   2.1   0.00   0.0        -     -       0 |   3.1   0.00   0.0        -     -       0 |     -        0 
+    1784 Stealth                                  |   1.1   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+    2983 Sprint                                   |   3.7   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+ 1277933 Preparation                              |   0.5   0.00   0.0        -     -       0 |   1.0   0.00   0.0        -     -       0 |     -        0 
+   31224 Cloak of Shadows                         |     -      -     -        -     -       - |   1.0   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+  315496 Slice and Dice                           |   0.5   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+  195457 Grappling Hook                           |   1.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+ 1295132 Liquid Luster                            |   0.5   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+  381989 Keep It Rolling                          |   1.1   0.00   0.0        -     -       0 |   1.0   0.00   0.0        -     -       0 |     -        0 
+    6770 Sap                                      |   0.5   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+  426586 Blade Flurry                             |   7.9   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+ 1214909 Roll the Bones                           |   1.1   0.00   0.0        -     -       0 |   2.1   0.00   0.0        -     -       0 |     -        0 
+  271877 Blade Rush                               |   4.7   0.00   0.0        -     -       0 |   3.1   0.00   0.0        -     -       0 |     -        0 
+  441776 Coup de Grace                            |   2.6   0.00   0.0        -     -       0 |   1.0   0.00   0.0        -     -       0 |     -        0 
+ 1224098 Tricks of the Trade                      |   1.1   0.00   0.0        -     -       0 |   1.0   0.00   0.0        -     -       0 |     -        0 
+
+== Rogue-Outlaw: reference (left) vs ce wave 1 all +24 parties (8), only the 1-s bins with >= 7 distinct targets damaged (both sides) (right)
+reference: 96.65M over 76 in-combat s = 1.27M/cs;  ours: 101.40M over 94 in-combat s = 1.08M/cs (ratio 0.85)
+cpm = casts per in-combat minute; hit/c = damage events per cast of the spell or of the cast spell of the same name; % = share of the player's damage; /cs = damage per in-combat second;
+crit% ours is known for melee swings only (the telemetry's damage rows carry no crit); lost/cs = ref /cs - ours /cs.
+   spell ability                                  |   cpm  hit/c     %  dmg/hit crit%     /cs |   cpm  hit/c     %  dmg/hit crit%     /cs | ratio  lost/cs flag
+   22482 Blade Flurry                             |   0.0 128.58  57.0    17.8k     0  724.3k |   0.0 295.44  57.0    21.7k     -  614.8k |  0.85   109.5k 
+  271881 Blade Rush                               |   0.0  12.12   8.9    89.0k    55  113.6k |   0.0  13.22   8.6    73.7k     -   93.3k |  0.82    20.4k 
+  429951 Blade Flurry                             |   0.0   4.00   6.6    66.6k    60   84.1k |   0.0   8.56   4.2    54.9k     -   44.9k |  0.53    39.2k low
+   86392 Main Gauche                              |   0.0      -   2.9    39.0k    53   36.9k |   0.0      -   4.3    41.0k     -   46.7k |  1.26    -9736 
+       0 Melee                                    |   0.0      -   3.1    12.3k    56   39.5k |   0.0      -   3.3    16.4k     -   35.9k |  0.91     3621 
+  315585 Instant Poison                           |   0.0      -   3.3     2781    54   41.4k |   0.0 491.00   2.0     2053     -   21.4k |  0.52    19.9k low
+  315341 Between the Eyes                         |  13.4   1.00   3.0   172.3k    65   38.5k |   9.6   0.87   1.9   150.0k     -   20.8k |  0.54    17.8k low
+ 1306639 Venomfang Burst                          |   0.0      -   1.6     6059    61   20.7k |   0.0      -   3.4     6070     -   36.5k |  1.76   -15.8k 
+   57842 Killing Spree                            |   0.0   8.00   2.1    83.4k    50   26.3k |   0.0   6.67   2.7    67.3k     -   28.6k |  1.09    -2298 
+ 1306624 Perfected Guillotine                     |   0.0      -   2.2   190.4k    64   27.6k |   0.0      -   2.4   162.0k     -   25.9k |  0.94     1700 
+   57841 Killing Spree                            |   0.0   8.00   1.9    78.1k    38   24.7k |   0.0   6.67   2.5    63.3k     -   26.9k |  1.09    -2280 
+    2098 Dispatch                                 |  11.8   1.00   2.0   131.2k    67   25.9k |   8.9   0.93   1.3    97.8k     -   13.5k |  0.52    12.4k low
+ 1310209 Void Eruption                            |   0.0      -   1.2     9561    54   14.7k |   0.0      -   2.0    11.8k     -   21.1k |  1.43    -6377 
+  185763 Pistol Shot                              |  16.6   1.00   0.9    40.2k    90   11.1k |   5.7   3.00   1.0    36.9k     -   10.6k |  0.95      517 
+ 1265918 Scoundrel Strike                         |   0.0      -   0.7    38.8k    41    8670 |   0.0      -   0.7    47.9k     -    7131 |  0.82     1539 
+  441144 Unseen Blade                             |   0.0      -   0.6    53.5k    27    7749 |   0.0      -   0.7    56.6k     -    7228 |  0.93      521 
+ 1306635 Venomfang                                |   0.0      -   0.3     2534    49    3268 |   0.0      -   0.6     3947     -    6508 |  1.99    -3241 
+ 1305395 Breath of Corruption                     |   0.0      -   0.3    36.2k    56    4283 |   0.0      -   0.4    34.2k     -    4736 |  1.11     -453 
+  193315 Sinister Strike                          |   9.5   1.00   0.4    31.6k    58    4982 |   8.3   1.08   0.3    24.8k     -    3699 |  0.74     1282 
+  462240 Dispatch (Coup de Grace)                 |   0.0      -   0.3    98.5k    33    3886 |   0.0      -   0.1    71.6k     -    1524 |  0.39     2362 low
+  462239 Dispatch (Coup de Grace)                 |   0.0      -   0.2    79.8k   100    3152 |   0.0      -   0.1    75.4k     -    1604 |  0.51     1548 low
+  462140 Dispatch (Coup de Grace)                 |   0.0      -   0.2    70.7k    67    2790 |   0.0      -   0.1    75.3k     -    1602 |  0.57     1188 low
+  197834 Sinister Strike                          |   0.0   0.67   0.2    20.9k    38    2202 |   0.0   0.69   0.1    16.6k     -    1591 |  0.72      611 
+ 1286970 Rune of Unleashed Fire                   |   0.0      -   0.1     5960     0     863 |   0.0      -   0.2     8933     -    1711 |  1.98     -848 
+ 1287663 Rune of Lingering                        |   0.0      -   0.0      372     0     406 |   0.0      -   0.0      399     -     480 |  1.18      -74 
+    5938 Shiv                                     |   0.8   1.00   0.0     7027     0      92 |     -      -     -        -     -       - |  0.00       92 MISSING
+   51690 Killing Spree                            |   2.4   0.00   0.0        -     -       0 |   3.8   0.00   0.0        -     -       0 |     -        0 
+  381637 Atrophic Poison                          |     -      -     -        -     -       - |   1.3   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+   13877 Blade Flurry                             |   9.5   0.00   0.0        -     -       0 |   5.7   0.00   0.0        -     -       0 |     -        0 
+    1966 Feint                                    |   0.8   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+    2094 Blind                                    |     -      -     -        -     -       - |   2.6   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+  315584 Instant Poison                           |     -      -     -        -     -       - |   1.3   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+   13750 Adrenaline Rush                          |   2.4   0.00   0.0        -     -       0 |   1.9   0.00   0.0        -     -       0 |     -        0 
+    1766 Kick                                     |   2.4   0.00   0.0        -     -       0 |   3.2   0.00   0.0        -     -       0 |     -        0 
+    2983 Sprint                                   |   3.9   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+ 1277933 Preparation                              |   0.8   0.00   0.0        -     -       0 |   1.3   0.00   0.0        -     -       0 |     -        0 
+ 1295132 Liquid Luster                            |   0.8   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+  381989 Keep It Rolling                          |   1.6   0.00   0.0        -     -       0 |   1.3   0.00   0.0        -     -       0 |     -        0 
+  426586 Blade Flurry                             |   9.5   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+ 1214909 Roll the Bones                           |   0.8   0.00   0.0        -     -       0 |   2.6   0.00   0.0        -     -       0 |     -        0 
+  271877 Blade Rush                               |   6.3   0.00   0.0        -     -       0 |   5.7   0.00   0.0        -     -       0 |     -        0 
+  441776 Coup de Grace                            |   2.4   0.00   0.0        -     -       0 |   1.3   0.00   0.0        -     -       0 |     -        0 
+ 1224098 Tricks of the Trade                      |     -      -     -        -     -       - |   0.6   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
