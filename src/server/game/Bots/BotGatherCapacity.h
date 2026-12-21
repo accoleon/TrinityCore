@@ -32,7 +32,9 @@ class Player;
 
 /// The gather capacity lane of the instance controller: how many of a chained gather's route pulls (`bot_dungeon_pull_chain`,
 /// the guide's route) the party takes in one pull. The route's gather is the ceiling; the lane takes the largest prefix of its
-/// route pulls, in route order, whose projected fight the party survives with the kill time stretched by `KILL_MARGIN`,
+/// route pulls, in route order, whose projected kill time times `KILL_MARGIN` is inside its projected survival time (the
+/// tank's maximum health over its net loss with every creature alive; none when the sustain covers it) and whose stepped
+/// fight at the margined damage never empties the tank's pool,
 /// and leaves the rest to the next pull(s): the chain stays open, so the next commit on a pack left over gathers what is
 /// left of it through the same test.
 ///

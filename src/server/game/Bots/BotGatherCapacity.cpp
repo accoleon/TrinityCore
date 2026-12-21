@@ -50,12 +50,11 @@ namespace
     // damage of the +24 first stand, 5.9M a second on 16 creatures, is ~3.5x the party's summed model rate; the seed takes
     // less); the tank's damage taken that reaches its health a second per creature fighting at +24 (the +24 first stand:
     // ~286k a second from 17 creatures) scaled by the key's level multiplier; the sustain a share of the tank's maximum
-    // health a second (the same stand: ~256k of healing a second held on a 1.33M tank, the rate at which the tank died
-    // at +30..+60 s).
+    // health a second (the same stand: the tank received 150-230k of healing a second on 1.33M and died at +30..+60 s).
     constexpr double SEED_DAMAGE_FACTOR = 2.5;
     constexpr double SEED_INFLOW_PER_CREATURE = 16800.0;
     constexpr uint32 SEED_INFLOW_KEY = 24;
-    constexpr double SEED_SUSTAIN_PCT = 0.19;
+    constexpr double SEED_SUSTAIN_PCT = 0.15;
     constexpr double SEED_WEIGHT_SEC = 20.0;
     constexpr double MAX_WEIGHT_SEC = 120.0;
     // The tank's incoming damage counts BURST times its mean (hits come in spikes the mean hides); the kill time counts
@@ -75,9 +74,11 @@ namespace
     constexpr double CLEAN_GROW = 1.15;
     constexpr float CLEAN_TANK_PCT = 35.0f;
     // A segment shorter than this teaches nothing; one under PRESSURE_TANK_PCT mean tank health measures the sustain the
-    // party holds (above it the healing only shows what was needed, so it only raises the sustain).
+    // party holds, as does one where the tank fell under PRESSURE_TANK_MIN_PCT (otherwise the healing only shows what was
+    // needed, so it only raises the sustain).
     constexpr uint32 MIN_SEGMENT_SAMPLES = 4;
-    constexpr double PRESSURE_TANK_PCT = 85.0;
+    constexpr double PRESSURE_TANK_PCT = 90.0;
+    constexpr float PRESSURE_TANK_MIN_PCT = 50.0f;
     constexpr uint32 END_EMPTY_SAMPLES = 2;
 
     double AoeFactor(double n) { return n <= 1.0 ? std::max(n, 0.0) : std::pow(n, AOE_EXP); }
@@ -303,10 +304,11 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
             continue;
         SimResult const kill = Simulate(targets, d1, fit.InflowPerHealth, sustain, pool, lust);
         SimResult const margined = Simulate(targets, d1 / KILL_MARGIN, fit.InflowPerHealth, sustain, pool, lust);
-        double survival = margined.DeathSec;
-        if (survival < 0.0 && margined.InflowStart > sustain)
-            survival = pool / (margined.InflowStart - sustain);
-        bool const pass = margined.Killed && margined.DeathSec < 0.0;
+        // The survival time: the tank's pool over its net loss with every creature of the candidate alive (inf: the
+        // sustain covers it); the candidate passes when its kill time times KILL_MARGIN is inside it.
+        double const survival = margined.InflowStart > sustain ? pool / (margined.InflowStart - sustain) : -1.0;
+        bool const pass = kill.Killed && margined.Killed && margined.DeathSec < 0.0
+            && (survival < 0.0 || kill.KillSec * KILL_MARGIN <= survival);
         char a[16], b[16];
         candidates << targets.size() << ':' << Fmt(kill.Killed ? kill.KillSec : -1.0, a, sizeof(a)) << '/'
             << Fmt(survival, b, sizeof(b)) << (pass ? "+" : "-") << ' ';
@@ -379,7 +381,7 @@ void BotGatherCapacity::Learn(Party& party, Player* tank, BotDungeonMgr::Run& ru
             fit.DamageMult = Blend(fit.DamageMult, fit.DamageWeight, damage / (seed * AoeFactor(n)), seconds);
         if (health > 0.0)
             fit.InflowPerHealth = Blend(fit.InflowPerHealth, fit.InflowWeight, inflow / health, seconds);
-        if (tankPct < PRESSURE_TANK_PCT || s.TankDied)
+        if (tankPct < PRESSURE_TANK_PCT || s.TankMinPct < PRESSURE_TANK_MIN_PCT || s.TankDied)
             fit.Sustain = Blend(fit.Sustain, fit.SustainWeight, heal, seconds);
         else if (heal > fit.Sustain)
             fit.Sustain = Blend(fit.Sustain, fit.SustainWeight, heal, seconds);
