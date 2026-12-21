@@ -1,0 +1,43 @@
+party top_route_pull wipes first_wipe_route_pull first_deaths(before first wipe)
+ka 1 2 1 Viadok<Spirit of Hunger:> Tretrarrei<Territorial Matriarch:> Kukokarn<Territorial Matriarch:>
+kb 10 2 1 Tretrarrei<Territorial Matriarch:> Viadok<Territorial Matriarch:> Tuflashor<Keen-Eyed Striker:>
+kc 10 2 1 Saedraglia<Thornclaw Gatherer:> Tretrarrei<Thornclaw Gatherer:> Tuflashor<Thornclaw Gatherer:>
+kd 12 2 1 Kukokarn<Spirit of Hunger:> Tretrarrei<Thornclaw Gatherer:> Viadok<Territorial Matriarch:>
+ke 12 2 1 Kukokarn<Keen-Eyed Striker:> Viadok<Thornclaw Gatherer:> Tretrarrei<Territorial Matriarch:>
+kf 11 2 1 Viadok<Earthwhisper Tender:> Tretrarrei<Thornclaw Gatherer:> Viadok<Territorial Matriarch:>
+kg 11 2 1 Viadok<Spirit of Hunger:> Tretrarrei<Territorial Matriarch:> Tuflashor<Keen-Eyed Striker:> Saedraglia<Thornclaw Gatherer:>
+kh 1 2 1 Kukokarn<Keen-Eyed Striker:> Tretrarrei<Keen-Eyed Striker:> Viadok<Keen-Eyed Striker:> Tuflashor<Keen-Eyed Striker:>
+ki 10 2 1 Tuflashor<Spirit of Hunger:> Viadok<Territorial Matriarch:> Tretrarrei<Territorial Matriarch:>
+kj 21 0 - 
+la 5 1 1 Kukokarn<Spirit of Hunger:> Viadok<Territorial Matriarch:> Tretrarrei<Keen-Eyed Striker:>
+lb 9 1 1 Viadok<Territorial Matriarch:> Tuflashor<Territorial Matriarch:> Tretrarrei<Territorial Matriarch:>
+lc 9 1 1 Kukokarn<Keen-Eyed Striker:> Tretrarrei<Spirit of Hunger:> Viadok<Spirit of Hunger:>
+ld 1 1 1 Saedraglia<Keen-Eyed Striker:> Tretrarrei<Spirit of Hunger:> Kukokarn<Thornclaw Gatherer:>
+le 1 1 1 Tretrarrei<Thornclaw Gatherer:> Saedraglia<Thornclaw Gatherer:> Viadok<Territorial Matriarch:> Tuflashor<Territorial Matriarch:>
+lf 1 1 1 Tretrarrei<Keen-Eyed Striker:> Viadok<Thornclaw Gatherer:> Tuflashor<Keen-Eyed Striker:>
+lg 9 1 1 Kukokarn<Keen-Eyed Striker:> Viadok<Territorial Matriarch:> Tretrarrei<Keen-Eyed Striker:>
+lh 5 1 1 Kukokarn<Keen-Eyed Striker:> Viadok<Spirit of Hunger:> Tretrarrei<Keen-Eyed Striker:>
+li 1 1 1 Tretrarrei<Thornclaw Gatherer:> Saedraglia<Thornclaw Gatherer:> Tuflashor<Keen-Eyed Striker:>
+lj 13 0 - 
+
+party chain12_first_tag_to_stand_s tank_hp_at_stand alive@+15 alive@+30 alive@+60 tank_alive@+15/+30/+60
+ka 14.5 63 5 1 0 y/n/n
+kb 16.6 80 4 4 0 y/y/n
+kc 14.0 100 5 5 0 y/y/n
+kd 9.7 56 5 4 0 y/y/n
+ke 23.8 38 4 0 0 y/n/n
+kf no stand
+kg no stand
+kh 15.3 14 4 3 0 y/y/n
+ki 18.2 69 4 4 0 y/y/n
+kj 14.6 97 5 5 5 y/y/y
+la 21.9 100 5 5 0 y/y/n
+lb 16.8 71 5 1 0 y/n/n
+lc 14.3 100 4 2 0 y/n/n
+ld 20.7 71 4 0 0 y/n/n
+le 15.2 44 4 4 0 y/y/n
+lf 14.9 72 5 4 0 y/y/n
+lg 17.5 74 5 4 0 y/y/n
+lh 14.1 49 5 5 0 y/y/n
+li 15.1 100 5 5 0 y/y/n
+lj 20.7 98 5 5 5 y/y/y
