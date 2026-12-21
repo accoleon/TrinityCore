@@ -966,7 +966,7 @@ namespace BotRotationDsl
         { "ally_cluster_count",      G_AllyClusterCount,     false, 2 },
         // The fighting enemy within the second argument's yards and line of sight of the bot whose first-argument-yard circle
         // holds the most fighting enemies (`FindEnemyCluster`: a targeted area spell's aim at a drawn pack), and that count
-        // (the centre included); a third argument of 1 counts only the enemies the bot has not hit yet (a tag's aim).
+        // (the centre included); a third argument of 1 counts only the enemies the bot has no threat on yet (a tag's aim).
         { "enemy_cluster",           G_EnemyCluster,         false, 2 },
         { "enemy_cluster_count",     G_EnemyClusterCount,    false, 2 },
         // The most fighting enemies one of the bot's shapes strikes at its facing now (`BotPackFacing::Struck`): a cone of the
@@ -2178,8 +2178,8 @@ namespace BotRotationDsl
 
         /// `enemy_cluster(radius, range[, untagged])`: the fighting enemy within \a range yd and line of sight of the bot whose
         /// \a radius circle holds the most fighting enemies (ties: the nearer), the aim of a targeted area spell at a drawn
-        /// pack; with \a untagged only the enemies the bot has not hit yet (not on their threat list) are counted, the aim of
-        /// a tag. \a count is that circle's count, the centre included when it counts (0 with none).
+        /// pack; with \a untagged only the enemies the bot has not hit yet (no threat from it: a creature that engages it by
+        /// proximity lists it at 0) are counted, the aim of a tag. \a count is that circle's count, the centre included when it counts (0 with none).
         Unit* FindEnemyCluster(Player* bot, float radius, float range, bool untagged, int64& count)
         {
             count = 0;
@@ -2193,7 +2193,7 @@ namespace BotRotationDsl
                 // A centre out of range or sight is no candidate: it is put past the range so it only counts round others.
                 bool const aimable = dist <= range && bot->IsWithinLOSInMap(unit);
                 points.push_back({ unit->GetPositionX(), unit->GetPositionY(), aimable ? dist : range + radius + 1.0f,
-                    !untagged || !unit->GetThreatManager().IsThreatenedBy(bot, true) });
+                    !untagged || unit->GetThreatManager().GetThreat(bot, true) <= 0.0f });
                 candidates.push_back(unit);
             }
             std::size_t n = 0;

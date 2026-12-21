@@ -260,7 +260,7 @@ GATES.update({
     "ally_cluster_count":          ("int",  2),
     # The fighting enemy within Args[1] yd and line of sight of the bot whose Args[0]-yard circle holds the most fighting
     # enemies (a targeted area spell's aim at a drawn pack: Keg Smash), and that count, the centre included; Args[2] = 1
-    # counts only the enemies the bot has not hit yet (not on their threat list: a tag's aim).
+    # counts only the enemies the bot has no threat on yet (a tag's aim).
     "enemy_cluster":               ("ptr",  2),
     "enemy_cluster_count":         ("int",  2),
     # The most fighting enemies one of the bot's shapes strikes at its facing now (BotPackFacing::Struck): a cone of
