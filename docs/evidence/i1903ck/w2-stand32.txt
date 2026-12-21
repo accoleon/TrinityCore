@@ -1,0 +1,32 @@
+tf: first stand after a wipe, skipped
+parties 6, tank-alive seconds 192
+hits per cast (distinct targets within 250 ms):
+  Arms             845 Cleave               casts   62 hits/cast  10.8 median  11 max 18
+  Arms           50622 Bladestorm           casts  101 hits/cast  11.4 median  11 max 17
+  Arms          167105 Colossus Smash       casts   17 hits/cast  13.6 median  14 max 18
+  Arms          446005 Reap the Storm       casts   35 hits/cast  11.6 median  11 max 18
+  Arms         1300660 Concussive Slam      casts   18 hits/cast  12.3 median  14 max 17
+  Brewmaster    100780 Tiger Palm           casts   27 hits/cast   1.0 median   1 max 1
+  Brewmaster    115181 Breath of Fire       casts   28 hits/cast  12.8 median  14 max 18
+  Brewmaster    121253 Keg Smash            casts   37 hits/cast  11.1 median  11 max 18
+  Brewmaster    148135 Chi Burst            casts    4 hits/cast  14.2 median  15 max 16
+  Brewmaster    205523 Blackout Kick        casts   42 hits/cast   2.8 median   3 max 3
+  Brewmaster    387621 Dragonfire Brew      casts   46 hits/cast  11.9 median  14 max 17
+  Brewmaster    452333 Overwhelming Force   casts   69 hits/cast  11.3 median  12 max 17
+  Brewmaster   1271011 Harmonic Surge       casts   25 hits/cast  12.3 median  13 max 17
+  Brewmaster   1301418 Aflame               casts  123 hits/cast  12.1 median  14 max 18
+  Feral         106785 Swipe                casts   25 hits/cast  10.7 median   9 max 18
+  Feral         285381 Primal Wrath         casts   24 hits/cast  11.0 median  11 max 17
+  Feral         441591 Ravage               casts   17 hits/cast  12.9 median  13 max 17
+  Feral        1244079 Frantic Frenzy       casts   43 hits/cast  13.0 median  12 max 17
+  Feral        1263908 Unseen Swipe         casts   30 hits/cast  13.8 median  15 max 18
+  Outlaw         22482 Blade Flurry         casts  292 hits/cast   9.8 median  10 max 16
+  Outlaw        271881 Blade Rush           casts   17 hits/cast   9.9 median  10 max 16
+  Harmonic Surge targets per Tiger Palm: 308/27 = 11.4
+facing.cone rows (enemies in the shape's radius, in the shape at the facing before, after the turn):
+  Arms             845 cone  rows   56 enemies  11.9 before  11.2 after  11.8 turned 9 best_any_facing  11.8
+  Brewmaster    100780 line  rows   27 enemies  12.3 before  11.4 after  11.6 turned 4 best_any_facing  12.0
+  Brewmaster    115181 cone  rows   28 enemies  13.0 before  12.5 after  12.8 turned 1 best_any_facing  12.8
+  Brewmaster    205523 line  rows   40 enemies  12.2 before  11.2 after  11.6 turned 7 best_any_facing  11.9
+  Feral         441591 cone  rows   16 enemies  13.2 before  13.2 after  13.2 turned 0 best_any_facing  13.2
+tank swings taken 928, from behind 60 (6%)

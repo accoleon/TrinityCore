@@ -1,6 +1,6 @@
 """Ours: hits per cast at the first stand, cone/line facing rows and swings from behind.
 Usage: ours_hits.py DB RUN WINDOW_S SUFFIX...  (the tank Viadok+SUFFIX's first chain 'stand' row starts the window;
-it ends WINDOW_S later or at the tank's death). Each bot's damage events of one spell within 250 ms of the first form one cast."""
+it ends WINDOW_S later or at the tank's death; a party whose first stand follows a wipe is skipped). Each bot's damage events of one spell within 250 ms of the first form one cast."""
 import json, sqlite3, sys
 from collections import defaultdict
 db = sqlite3.connect(f"file:{sys.argv[1]}?mode=ro", uri=True); run = int(sys.argv[2]); win = float(sys.argv[3]) * 1000
@@ -18,6 +18,10 @@ for suf in sys.argv[4:]:
     if not st:
         continue
     t0 = st[0]
+    grp = db.execute("SELECT json_extract(payload,'$.group') FROM event WHERE run_id=? AND guid=? AND feature='pull' AND json_extract(payload,'$.group') IS NOT NULL LIMIT 1", (run, tank)).fetchone()
+    if grp and db.execute("SELECT 1 FROM event WHERE run_id=? AND feature='wipe' AND type='wipe' AND json_extract(payload,'$.group')=? AND t<?", (run, grp[0], t0)).fetchone():
+        print(f"{suf}: first stand after a wipe, skipped")
+        continue
     td = db.execute("SELECT min(t) FROM event WHERE run_id=? AND guid=? AND feature='death' AND type='died' AND t>=?", (run, tank, t0)).fetchone()[0]
     t1 = min(t0 + win, td) if td else t0 + win
     parties += 1; seconds += (t1 - t0) / 1000
@@ -34,7 +38,7 @@ for suf in sys.argv[4:]:
             else:
                 open_[s] = [t, {d.get("target_guid")}]; c.append(open_[s])
         for p, in db.execute("SELECT payload FROM event WHERE run_id=? AND guid=? AND feature='facing' AND type='cone' AND t BETWEEN ? AND ?", (run, g, t0, t1)):
-            d = json.loads(p); cone[(role, d["spell"], d["shape"])].append((d["enemies"], d["before"], d["after"], d["turned"]))
+            d = json.loads(p); cone[(role, d["spell"], d["shape"])].append((d["enemies"], d["before"], d["after"], d["turned"], d.get("free_best", -1)))
     for p, in db.execute("SELECT payload FROM event WHERE run_id=? AND guid=? AND feature='damage' AND type='taken' AND t BETWEEN ? AND ?", (run, tank, t0, t1)):
         d = json.loads(p)
         if d.get("kind") == "melee":
@@ -49,5 +53,5 @@ print(f"  Harmonic Surge targets per Tiger Palm: {hs}/{tp} = {hs/max(tp,1):.1f}"
 print("facing.cone rows (enemies in the shape's radius, in the shape at the facing before, after the turn):")
 for (role, s, shape), r in sorted(cone.items()):
     n = len(r)
-    print(f"  {role:11} {s:8} {shape:5} rows {n:4} enemies {sum(x[0] for x in r)/n:5.1f} before {sum(x[1] for x in r)/n:5.1f} after {sum(x[2] for x in r)/n:5.1f} turned {sum(1 for x in r if x[3])}")
+    print(f"  {role:11} {s:8} {shape:5} rows {n:4} enemies {sum(x[0] for x in r)/n:5.1f} before {sum(x[1] for x in r)/n:5.1f} after {sum(x[2] for x in r)/n:5.1f} turned {sum(1 for x in r if x[3])}" + (f" best_any_facing {sum(x[4] for x in r)/n:5.1f}" if all(x[4] >= 0 for x in r) else ""))
 print(f"tank swings taken {swings[0]}, from behind {swings[1]} ({100*swings[1]/max(swings[0],1):.0f}%)")

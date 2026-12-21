@@ -23,9 +23,9 @@ hits per cast (distinct targets within 250 ms):
   Outlaw        271881 Blade Rush           casts   18 hits/cast   9.8 median  10 max 17
   Harmonic Surge targets per Tiger Palm: 154/17 = 9.1
 facing.cone rows (enemies in the shape's radius, in the shape at the facing before, after the turn):
-  Arms             845 cone  rows   44 enemies  10.4 before   8.2 after   9.9 turned 13
-  Brewmaster    100780 line  rows   16 enemies   9.9 before   9.0 after   9.3 turned 5
-  Brewmaster    115181 cone  rows   30 enemies  12.4 before  11.0 after  11.4 turned 3
-  Brewmaster    205523 line  rows   40 enemies  11.4 before   9.9 after  10.6 turned 13
-  Feral         441591 cone  rows    9 enemies  12.2 before  11.7 after  12.0 turned 3
+  Arms             845 cone  rows   44 enemies  10.4 before   8.2 after   9.9 turned 13 best_any_facing   9.9
+  Brewmaster    100780 line  rows   16 enemies   9.9 before   9.0 after   9.3 turned 5 best_any_facing   9.6
+  Brewmaster    115181 cone  rows   30 enemies  12.4 before  11.0 after  11.4 turned 3 best_any_facing  11.4
+  Brewmaster    205523 line  rows   40 enemies  11.4 before   9.9 after  10.6 turned 13 best_any_facing  10.6
+  Feral         441591 cone  rows    9 enemies  12.2 before  11.7 after  12.0 turned 3 best_any_facing  12.0
 tank swings taken 910, from behind 125 (14%)

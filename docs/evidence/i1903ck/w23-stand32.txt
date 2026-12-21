@@ -1,0 +1,33 @@
+tf: first stand after a wipe, skipped
+tg: first stand after a wipe, skipped
+parties 14, tank-alive seconds 382
+hits per cast (distinct targets within 250 ms):
+  Arms             845 Cleave               casts  109 hits/cast  11.2 median  13 max 18
+  Arms           50622 Bladestorm           casts  180 hits/cast  12.8 median  14 max 17
+  Arms          167105 Colossus Smash       casts   32 hits/cast  14.0 median  14 max 18
+  Arms          446005 Reap the Storm       casts   57 hits/cast  11.5 median  13 max 18
+  Arms         1300660 Concussive Slam      casts   38 hits/cast  12.3 median  14 max 17
+  Brewmaster    100780 Tiger Palm           casts   53 hits/cast   1.0 median   1 max 1
+  Brewmaster    115181 Breath of Fire       casts   57 hits/cast  12.6 median  14 max 18
+  Brewmaster    121253 Keg Smash            casts   71 hits/cast  10.9 median  12 max 18
+  Brewmaster    148135 Chi Burst            casts   10 hits/cast  14.7 median  16 max 17
+  Brewmaster    205523 Blackout Kick        casts   80 hits/cast   2.8 median   3 max 3
+  Brewmaster    387621 Dragonfire Brew      casts   92 hits/cast  10.8 median  13 max 18
+  Brewmaster    452333 Overwhelming Force   casts  133 hits/cast  11.4 median  13 max 18
+  Brewmaster   1271011 Harmonic Surge       casts   47 hits/cast  12.6 median  14 max 18
+  Brewmaster   1301418 Aflame               casts  242 hits/cast  12.5 median  14 max 18
+  Feral         106785 Swipe                casts   41 hits/cast  10.8 median  11 max 18
+  Feral         285381 Primal Wrath         casts   35 hits/cast  12.4 median  13 max 17
+  Feral         441591 Ravage               casts   32 hits/cast  14.1 median  15 max 18
+  Feral        1244079 Frantic Frenzy       casts   85 hits/cast  13.5 median  14 max 17
+  Feral        1263908 Unseen Swipe         casts   63 hits/cast  14.5 median  15 max 18
+  Outlaw         22482 Blade Flurry         casts  535 hits/cast  10.3 median  11 max 17
+  Outlaw        271881 Blade Rush           casts   31 hits/cast  10.1 median  11 max 16
+  Harmonic Surge targets per Tiger Palm: 591/53 = 11.2
+facing.cone rows (enemies in the shape's radius, in the shape at the facing before, after the turn):
+  Arms             845 cone  rows  100 enemies  12.3 before  10.8 after  12.1 turned 28 best_any_facing  12.1
+  Brewmaster    100780 line  rows   51 enemies  13.0 before  11.6 after  12.2 turned 13 best_any_facing  12.5
+  Brewmaster    115181 cone  rows   55 enemies  13.4 before  12.1 after  12.9 turned 9 best_any_facing  12.9
+  Brewmaster    205523 line  rows   74 enemies  12.8 before  11.5 after  12.1 turned 18 best_any_facing  12.3
+  Feral         441591 cone  rows   31 enemies  14.4 before  13.1 after  14.1 turned 7 best_any_facing  14.3
+tank swings taken 1928, from behind 136 (7%)
