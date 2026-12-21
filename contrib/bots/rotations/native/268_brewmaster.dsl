@@ -134,19 +134,24 @@ when in_combat and knows(322101) and self_hp_pct <= 50 and (pull_gather != 1 or 
 # percent of its maximum health; a 30 percent floor left a 32 s boss pull with one cast at 28 s.
 when in_combat and victim and target_distance <= 8 and knows(1241059) and has_aura(450508) and not has_aura(450711) and self_aura_amount_hp_pct(450508, 4) >= 10 and attackers >= 1 and pull_gather != 1 and not has_aura(1241059) and ready(1241059) -> cast 1241059
 
-# 10. Chi Burst 123986; Touch of Death 322109 on a target the core marks with Touch of Death Notification 1221044 (its
-#     health under the monk's maximum health: Improved Touch of Death kills it outright, the reference's 1.05M per hit),
-#     else at 15 percent.
-when victim and knows(123986) and ready(123986) -> cast 123986 victim
+# 10. Chi Burst 123986 on a pack (3 or more enemies within 8 yd) or on a lone target: the reference Brewmaster
+#     (Rq8vjW6TXLaMwYPA#1) casts it on its cooldown inside its stands, 10.5 hits per cast; ours cast it on 2.2 enemies, the
+#     cooldown spent before the pack stacked. Touch of Death 322109 on a target the core marks with Touch of Death
+#     Notification 1221044 (its health under the monk's maximum health: Improved Touch of Death kills it outright, the
+#     reference's 1.05M per hit), else at 15 percent.
+when victim and knows(123986) and (enemies_within(8) >= 3 or attackers <= 1) and ready(123986) -> cast 123986 victim
 when victim and knows(322109) and target_aura(1221044) and ready(322109) -> cast 322109 victim
 when victim and knows(322109) and target_hp_pct <= 15 and ready(322109) -> cast 322109 victim
 
-# 11. Filler with spare Energy (25 above the Keg Smash reserve): Spinning Crane Kick 322729 replaces
-#     Tiger Palm 100780 at 8+ enemies; before Keg Smash is bought it is the pack filler at 3+. With Keg Smash the filler
-#     Tiger Palm spends the Energy above the Keg Smash reserve (SimulationCraft: `tiger_palm,if=energy>50-energy.regen*2`;
-#     each Tiger Palm takes 1 s off the brews): the reference Brewmaster casts 46 of its 47 Tiger Palms on a Blackout Combo
-#     (section 8) and lands 91 percent of them with the Counterstrike charge 383800.
-when in_combat and knows(322729) and ((knows(121253) and power(3) >= 65 and enemies_within(8) >= 8) or (not knows(121253) and power(3) >= 25 and enemies_within(8) >= 3)) and (pull_gather != 1 or enemies_in_front(8) >= 3) and ready(322729) -> cast 322729
+# 11. Filler with spare Energy (25 above the Keg Smash reserve). Before Keg Smash is bought Spinning Crane Kick 322729 is
+#     the pack filler at 3+. With Keg Smash the filler is Tiger Palm 100780 at any pack size: it spends the Potential Energy
+#     charges on Harmonic Surge 1271011 at its target and the enemies round it, the Master of Harmony's largest damage
+#     source; the reference Brewmaster casts no Spinning Crane Kick at 7 or more targets (0.24 per minute over its run)
+#     where ours cast 6.7 per minute in place of Tiger Palm. The filler Tiger Palm spends the Energy above the Keg Smash
+#     reserve (SimulationCraft: `tiger_palm,if=energy>50-energy.regen*2`; each Tiger Palm takes 1 s off the brews): the
+#     reference casts 46 of its 47 Tiger Palms on a Blackout Combo (section 8) and lands 91 percent of them with the
+#     Counterstrike charge 383800.
+when in_combat and knows(322729) and not knows(121253) and power(3) >= 25 and enemies_within(8) >= 3 and (pull_gather != 1 or enemies_in_front(8) >= 3) and ready(322729) -> cast 322729
 when victim and knows(100780) and ((knows(121253) and power(3) >= 65) or (not knows(121253) and power(3) >= 25)) and (pull_gather != 1 or enemies_in_front(8) >= 3) and ready(100780) -> cast 100780 victim
 
 # 15. Swing.

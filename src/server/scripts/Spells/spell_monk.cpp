@@ -59,6 +59,7 @@ enum MonkSpells
     SPELL_MONK_FACE_PALM                                = 389942,
     SPELL_MONK_EMPTY_BARREL_BUFF                        = 1265307,
     SPELL_MONK_EMPTY_BARREL_DAMAGE                      = 1265133,
+    SPELL_MONK_BRING_ME_ANOTHER_KEG                     = 1265138,
     SPELL_MONK_BRING_ME_ANOTHER_DRINK                   = 1265141,
     SPELL_MONK_REFRESHING_DRINK                         = 1265140,
     SPELL_MONK_REFRESHING_DRINK_HEAL                    = 1265145,
@@ -2493,6 +2494,38 @@ class spell_monk_bring_me_another_drink : public SpellScript
     void Register() override
     {
         AfterCast += SpellCastFn(spell_monk_bring_me_another_drink::HandleAfterCast);
+    }
+};
+
+// 1265307 - Empty Barrel: with Bring Me Another 1265138 ("Gaining an Empty Barrel resets the cooldown of Keg Smash", a talent
+// with no proc or trigger effect) every gain of the barrel, a refresh included, gives Keg Smash a charge back, as
+// SimulationCraft's empty_barrel_buff_t::trigger.
+class spell_monk_empty_barrel_keg_reset : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_BRING_ME_ANOTHER_KEG, SPELL_MONK_KEG_SMASH });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_MONK_BRING_ME_ANOTHER_KEG);
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* monk = GetCaster();
+        SpellInfo const* kegSmash = sSpellMgr->AssertSpellInfo(SPELL_MONK_KEG_SMASH, DIFFICULTY_NONE);
+        SpellHistory* history = monk->GetSpellHistory();
+        int32 const before = history->GetCharges(kegSmash->ChargeCategoryId);
+        history->RestoreCharge(kegSmash->ChargeCategoryId);
+        TC_LOG_DEBUG("spells.monk", "Bring Me Another 1265138: {} gains an Empty Barrel, Keg Smash 121253 charges {} -> {} of {}",
+            monk->GetName(), before, history->GetCharges(kegSmash->ChargeCategoryId), history->GetMaxCharges(kegSmash->ChargeCategoryId));
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_monk_empty_barrel_keg_reset::HandleAfterCast);
     }
 };
 
@@ -6779,9 +6812,29 @@ class spell_monk_brewmaster_12_1_2pc_keg_smash : public SpellScript
 };
 
 // 1301619 - Fiery Shrapnel: the 4pc applies Scorched to each enemy struck and leaves In Flames (effect 1); without the
-// 4pc effect 1 does nothing
+// 4pc effect 1 does nothing. "Reduced damage to additional targets": DB2 carries no value for it; each other enemy takes
+// 42 percent of the primary target's hit, times sqrt(5/N) above 5 others - fitted to the reference Brewmaster's
+// non-critical hits (Rq8vjW6TXLaMwYPA#1: 0.40-0.46 of the primary times sqrt(N/5) over 7-16 others).
 class spell_monk_fiery_shrapnel : public SpellScript
 {
+    static constexpr float SecondaryShare = 0.42f;
+    static constexpr size_t FullSecondaryTargets = 5;
+
+    void CountOthers(std::list<WorldObject*>& targets)
+    {
+        Unit* primary = GetExplTargetUnit();
+        _others = std::ranges::count_if(targets, [primary](WorldObject const* target) { return target != primary; });
+    }
+
+    void CalcSecondary(SpellEffectInfo const& /*effInfo*/, Unit const* victim, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (victim == GetExplTargetUnit())
+            return;
+        pctMod *= SecondaryShare;
+        if (_others > FullSecondaryTargets)
+            pctMod *= std::sqrt(float(FullSecondaryTargets) / float(_others));
+    }
+
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
         return ValidateSpellInfo({ SPELL_MONK_SCORCHED });
@@ -6803,7 +6856,11 @@ class spell_monk_fiery_shrapnel : public SpellScript
     {
         OnEffectLaunch += SpellEffectFn(spell_monk_fiery_shrapnel::PreventInFlames, EFFECT_1, SPELL_EFFECT_TRIGGER_MISSILE);
         OnEffectHitTarget += SpellEffectFn(spell_monk_fiery_shrapnel::HandleScorched, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_monk_fiery_shrapnel::CountOthers, EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
+        CalcDamage += SpellCalcDamageFn(spell_monk_fiery_shrapnel::CalcSecondary);
     }
+
+    size_t _others = 0;
 };
 
 // 43497 - In Flames (1301417): Aflame 1301418 strikes each enemy inside every second, and once more as it expires
@@ -7074,6 +7131,7 @@ void AddSC_monk_spell_scripts()
     RegisterSpellAndAuraScriptPair(spell_monk_elixir_of_determination, spell_monk_elixir_of_determination_aura);
     RegisterSpellScript(spell_monk_gift_of_the_ox);
     RegisterSpellScript(spell_monk_bring_me_another_drink);
+    RegisterSpellScript(spell_monk_empty_barrel_keg_reset);
     RegisterSpellScript(spell_monk_refreshing_drink);
     RegisterSpellScript(spell_monk_expel_harm_brewmaster);
     RegisterSpellScript(spell_monk_chi_burst);
