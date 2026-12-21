@@ -1,6 +1,6 @@
 # i1903db: why Feast of Misery lands 8x the reference; the controller's plan for a forced gather pull (item 1903)
 
-Base: slice/i1903cz d01b6e17040 (not yet on bots), linear. Staging: `../i1903cx/den-key24.stage` / `den-key2.stage` as is,
+Base: run on slice/i1903cz d01b6e17040; rebased onto bots f431b5aa6ac (i1903cz and i1903da landed) after the runs, linear. Staging: `../i1903cx/den-key24.stage` / `den-key2.stage` as is,
 fresh suffixes (waves P: pa-pi +24, pj +2; Q: qa-qi +24, qj +2), concurrent, one build, no GM command.
 
 Readers: `feast.py DB RUN` (Feast of Misery channels: hits, targets, ticks, cast interval), `spirit.py DB RUN` (per party and
@@ -65,8 +65,8 @@ Built (all generic, in the controller; the guide supplies no new fact):
   hits the controlled creature at once. It needs the stand to keep the controlled creature out of the cleave (a stand-spot
   rule) before a control order can hold.
 
-Round 1 (403fc5d98cc + forecast fix 321350419cb: the above plus a hold of the guide's first-stand lust while a forced pull lay
-before the guide's next lust pull) and round 2 (2b8e36cd46f: no guide-lust hold - the reference lusts at the first stand;
+Round 1 (5496671c2b2 + forecast fix b87355b4736: the above plus a hold of the guide's first-stand lust while a forced pull lay
+before the guide's next lust pull) and round 2 (596afee7236: no guide-lust hold - the reference lusts at the first stand;
 a held group cooldown goes once a member is under 50% health; a Spirit of Hunger fighting the party is the dealers' priority
 at a stand or not) - tables below.
 
