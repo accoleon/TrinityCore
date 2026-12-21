@@ -1,0 +1,14 @@
+4:la Tenders 2, begun 11, interrupted 6, completed 4, kicks on no cast 0; kicks ['Feral -0.7', 'Arms +0.9', 'Restoration +5.9', 'Outlaw +6.9', 'Feral +14.4', 'Arms +14.9']; stops ordered {'107570': 1, '2094': 1}, cast 2; victim_yd at begin [4, 5, 10, 11, 12, 15, 15, 18, 18, 22, 37]
+4:lb no stand
+4:lc Tenders 2, begun 14, interrupted 4, completed 11, kicks on no cast 0; kicks ['Brewmaster -3.5', 'Restoration +1.7', 'Feral +7.8', 'Outlaw +8.4']; stops ordered {'2094': 1, '99': 1}, cast 1; victim_yd at begin [3, 3, 3, 5, 6, 8, 10, 14, 15, 19, 19, 184, 185, 186]
+4:ld Tenders 2, begun 15, interrupted 9, completed 5, kicks on no cast 0; kicks ['Restoration +0.4', 'Arms +0.6', 'Outlaw +5.2', 'Feral +7.5', 'Brewmaster +11.2', 'Arms +16.8', 'Outlaw +20.2', 'Feral +22.7', 'Brewmaster +27.8']; stops ordered {'107570': 2, '2094': 1, '115078': 1}, cast 3; victim_yd at begin [3, 4, 4, 4, 4, 5, 6, 6, 8, 8, 9, 12, 15, 19, 19]
+4:le no stand
+4:lf Tenders 2, begun 17, interrupted 7, completed 9, kicks on no cast 0; kicks ['Brewmaster -1.8', 'Restoration +3.4', 'Outlaw +8.1', 'Feral +9.7', 'Brewmaster +14.3', 'Feral +24.8', 'Brewmaster +30.0']; stops ordered {'2094': 1, '115078': 1}, cast 2; victim_yd at begin [3, 3, 4, 4, 4, 4, 4, 4, 4, 6, 7, 9, 17, 18, 18, 25, 33]
+4:lg no stand
+4:lh no stand
+4:li Tenders 2, begun 14, interrupted 8, completed 4, kicks on no cast 0; kicks ['Arms -0.7', 'Restoration -0.5', 'Outlaw +5.9', 'Brewmaster +6.5', 'Feral +12.0', 'Arms +15.9', 'Brewmaster +21.6', 'Feral +27.1']; stops ordered {'107570': 2, '2094': 1, '115078': 1}, cast 4; victim_yd at begin [3, 3, 4, 4, 4, 4, 4, 4, 5, 6, 8, 8, 12, 21]
+
+5 parties: per party begun 14.2, interrupted 6.8 (48%), completed 6.6, kicks on no cast 0.0, Tenders 2.0
+interrupts by member: {'Feral': 9, 'Brewmaster': 8, 'Arms': 6, 'Outlaw': 6, 'Restoration': 5}
+stops on Tender casts ordered 14 (by spell {'107570': 5, '2094': 5, '115078': 3, '99': 1}), stop casts by the party in the window 12
+kick_unassigned reasons (per member listed): {'cooldown': 76, 'out_of_reach': 72, 'dead': 27, 'conflict': 8, 'tried': 7}

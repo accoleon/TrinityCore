@@ -1,0 +1,16 @@
+5:ma Tenders 1, begun 9, interrupted 3, completed 3, kicks on no cast 0; kicks ['Restoration +0.5', 'Feral +10.0', 'Brewmaster +15.1']; stops ordered {'115078': 2}, cast 2; victim_yd at begin [4, 4, 4, 6, 6, 7, 10, 12, 32]
+5:mb Tenders 1, begun 6, interrupted 5, completed 1, kicks on no cast 0; kicks ['Outlaw -3.9', 'Brewmaster +2.5', 'Restoration +7.5', 'Outlaw +11.7', 'Feral +17.8']; stops ordered {}, cast 0; victim_yd at begin [2, 3, 5, 11, 12, 171]
+5:mc no stand
+5:md Tenders 1, begun 8, interrupted 4, completed 4, kicks on no cast 0; kicks ['Feral +9.5', 'Arms +18.7', 'Brewmaster +23.8', 'Outlaw +29.0']; stops ordered {'115078': 1}, cast 1; victim_yd at begin [3, 4, 14, 14, 20, 20, 24, 25]
+5:me no stand
+5:mf Tenders 1, begun 7, interrupted 7, completed 1, kicks on no cast 0; kicks ['Feral -3.1', 'Brewmaster +2.0', 'Outlaw +7.1', 'Feral +13.2', 'Arms +18.3', 'Brewmaster +23.3', 'Feral +28.5']; stops ordered {}, cast 0; victim_yd at begin [3, 4, 4, 4, 4, 4, 24]
+5:mg Tenders 1, begun 6, interrupted 5, completed 1, kicks on no cast 0; kicks ['Restoration +3.5', 'Outlaw +8.6', 'Feral +14.8', 'Brewmaster +19.9', 'Outlaw +24.9']; stops ordered {'115078': 1}, cast 1; victim_yd at begin [3, 3, 9, 28, 32, 39]
+5:mh no stand
+5:mi Tenders 1, begun 7, interrupted 6, completed 2, kicks on no cast 0; kicks ['Arms -1.6', 'Restoration +3.4', 'Brewmaster +7.4', 'Feral +16.2', 'Arms +21.2', 'Outlaw +26.3']; stops ordered {}, cast 0; victim_yd at begin [3, 4, 4, 4, 4, 10, 12]
+
+6 parties: per party begun 7.2, interrupted 5.0 (70%), completed 2.0, kicks on no cast 0.0, Tenders 1.0
+interrupts by member: {'Feral': 8, 'Brewmaster': 7, 'Outlaw': 7, 'Restoration': 4, 'Arms': 4}
+stops on Tender casts ordered 4 (by spell {'115078': 4}), stop casts by the party in the window 4
+kick_unassigned reasons (per member listed): {'out_of_reach': 40, 'dead': 16, 'cooldown': 11, 'tried': 3}
+
+whole run windows (9 parties): Tender casts begun 114, interrupted 70 (61%), completed 31; Earth Bolt hits on the party 21 for 14.9M; interrupts by member {'Brewmaster': 21, 'Feral': 19, 'Arms': 13, 'Restoration': 9, 'Outlaw': 8}
