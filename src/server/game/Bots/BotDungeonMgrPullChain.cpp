@@ -159,6 +159,49 @@ void BotDungeonMgr::ChainPartyWait(Player* bot, Run& run)
         .Real("seconds", run.Chain.ChainStartMs ? getMSTimeDiff(run.Chain.ChainStartMs, getMSTime()) / 1000.0 : 0.0).Emit();
 }
 
+void BotDungeonMgr::ChainPartyApproach(Player* bot, Run& run, uint32 now)
+{
+    if (run.Chain.ChainTrail.empty())
+    {
+        run.Chain.ChainTrail.emplace_back(run.Chain.ChainStopX, run.Chain.ChainStopY, run.Chain.ChainStopZ);
+        run.Chain.ChainWaitIdx = 0;
+        run.Chain.ChainWaitMs = 0;
+    }
+    if (bot->GetExactDist2d(run.Chain.ChainTrail.back()) >= BOT_DUNGEON_CHAIN_TRAIL_STEP_YD)
+        run.Chain.ChainTrail.emplace_back(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+    if (run.Chain.ChainWaitMs && getMSTimeDiff(run.Chain.ChainWaitMs, now) < BOT_DUNGEON_CHAIN_WAIT_PICK_MS)
+        return;
+    run.Chain.ChainWaitMs = now ? now : 1;
+    if (run.Chain.ChainWait.GetExactDist2d(run.Chain.StandPos) < 0.5f)
+        return;
+    if (ChainPointClear(bot, run, run.Chain.StandPos.GetPositionX(), run.Chain.StandPos.GetPositionY(), run.Chain.StandPos.GetPositionZ()))
+    {
+        ChainPartyWait(bot, run);
+        return;
+    }
+    float best = run.Chain.ChainWait.GetExactDist2d(run.Chain.StandPos) - BOT_DUNGEON_CHAIN_TRAIL_STEP_YD;
+    int32 chosen = -1;
+    for (size_t i = run.Chain.ChainWaitIdx + 1; i < run.Chain.ChainTrail.size(); ++i)
+    {
+        Position const& point = run.Chain.ChainTrail[i];
+        float const standYd = point.GetExactDist2d(run.Chain.StandPos);
+        if (standYd >= best || bot->GetExactDist2d(point) < BOT_DUNGEON_CHAIN_TRAIL_BACK_YD)
+            continue;
+        if (!ChainPointClear(bot, run, point.GetPositionX(), point.GetPositionY(), point.GetPositionZ()))
+            continue;
+        best = standYd;
+        chosen = int32(i);
+    }
+    if (chosen < 0)
+        return;
+    run.Chain.ChainWait = run.Chain.ChainTrail[chosen];
+    run.Chain.ChainWaitIdx = uint32(chosen);
+    RunRow("pull", "chain", bot, run.Group, run.InstanceId).Str("result", "party_approach").UInt("chain", run.Chain.ChainId)
+        .Real("x", run.Chain.ChainWait.GetPositionX()).Real("y", run.Chain.ChainWait.GetPositionY()).Real("stand_yd", best)
+        .Real("tank_yd", bot->GetExactDist2d(run.Chain.ChainWait)).UInt("trail_idx", uint32(chosen))
+        .Real("seconds", run.Chain.ChainStartMs ? getMSTimeDiff(run.Chain.ChainStartMs, now) / 1000.0 : 0.0).Emit();
+}
+
 namespace
 {
     /// A tagger's ranged pulls, the preferred first: Pistol Shot (the rogue draws packs alone and brings them back under
@@ -464,6 +507,9 @@ bool BotDungeonMgr::ChainGatherOwnsMovement(Player* bot)
             while (k < last && bot->GetExactDist2d(run.Chain.ChainTrail[k]) < BOT_DUNGEON_CHAIN_WALK_STEP_YD)
                 ++k;
             step = run.Chain.ChainTrail[k];
+            // A wait point off the trail (a `Party` stand's spot): from the trail's last point the member walks to it.
+            if (k == last && bot->GetExactDist2d(step) < BOT_DUNGEON_CHAIN_WALK_STEP_YD)
+                step = wait;
         }
         if ((active != POINT_MOTION_TYPE || !bot->isMoving()) && BotAI::MayMoveBot(bot, MoveOwner::Run, "chain_wait"))
             motion->MovePoint(0, step.GetPositionX(), step.GetPositionY(), step.GetPositionZ(), true);

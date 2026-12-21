@@ -776,6 +776,7 @@ private:
                 std::vector<ObjectGuid> Members;    // the rest of the leg's pack: drawn with it (assistance, a formation)
                 bool Deferred = false;      // the leg had no way round while the drawn creatures fought: moved to the end once
                 uint32 DrawFailedMs = 0;    // the puller's last refused draw of the leg's creature (the next try waits a second)
+                bool StandOwn = false;      // a `Party` stand's own pack: the gather's last legs, never drawn early from range
             };
             WalkPlanState Walk = WalkPlanState::None;
             uint32 WalkAskedMs = 0;
@@ -933,6 +934,11 @@ private:
             /// lane's keystone lust qualifies there when the chain holds a `lust` route pull, and the rotation gate `stand_ms`
             /// counts from it.
             uint32 StandAtMs = 0;
+            /// The tank's step out of a pile of ground areas while it holds a gathered pack (`TankHoldsSpotLocked`): the
+            /// spot, while the step runs, and the last step's start.
+            Position GroundStep;
+            bool GroundStepping = false;
+            uint32 GroundStepMs = 0;
         };
         ChainState Chain;
 
@@ -2193,6 +2199,12 @@ private:
     /// A `Party` stand's members' wait point, from the puller's walk back to it: their stop point until the stand is clear of every creature not fighting the
     /// party, the stand from then on.
     void ChainPartyWait(Player* bot, Run& run);
+    /// A `Party` stand's members while the tank draws: the wait point walks up the tank's trail to its point nearest the
+    /// stand that is clear and far enough behind the tank, and to the stand itself once that is clear.
+    void ChainPartyApproach(Player* bot, Run& run, uint32 now);
+    /// The tank holding a gathered pack (`Chain.ChainFighting`) on a pile of ground areas steps out of it with the pack:
+    /// true while the step runs.
+    bool TankGroundStep(Player* tank, Run& run);
     /// The tagger's step: walks to the next tag creature not fighting the party yet; false when none is left (it walks to
     /// the stand like the other members).
     bool ChainTagStep(Player* bot, Run& run);
