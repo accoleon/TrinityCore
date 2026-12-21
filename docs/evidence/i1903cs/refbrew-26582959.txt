@@ -1,0 +1,133 @@
+tank 1 {'name': 'Monksea', 'cls': 'Monk', 'spec': 'Monk-Brewmaster', 'role': 'tank'}
+
+== Celestial Infusion 1241059 (shield at apply, AP at the nearest cast)
+     32.1s applybuff absorb=770034 AP=6271 x122.8
+     42.6s applybuff absorb=990726 AP=8335 x118.9
+     55.4s applybuff absorb=801621 AP=6829 x117.4
+    127.6s applybuff absorb=677517 AP=5550 x122.1
+    142.6s applybuff absorb=794226 AP=6388 x124.3
+  absorbed total 27264151
+   buffs: Riptide 61295, Tiger's Lust 116841, Invoke Niuzao, the Black Ox 132578, Wind Rush 192082, Ancestral Vigor 207400, Shuffle 215479, Prismatic Bauble 223143, Training of Niuzao 383733, Counterstrike 383800, Vivacious Vivification 392883, Pretense of Instability 393515, Yu'lon's Grace 414143, Aspect of Harmony 450711, Balanced Stratagem 451508, Elevated Stagger 1260619, Empty Barrel 1265307, Potential Energy 1270990, Warding Incense 1271545, Rune of the Versatile Warrior 1287770, Voracious Heart of Ula'tek 1297761, Devastating Power 1310414
+   buffs: Bloodlust 2825, Riptide 61295, Invoke Niuzao, the Black Ox 132578, Ancestral Vigor 207400, Shuffle 215479, Prismatic Bauble 223143, Earthliving Weapon 382024, Training of Niuzao 383733, Counterstrike 383800, Vivacious Vivification 392883, Pretense of Instability 393515, Yu'lon's Grace 414143, Aspect of Harmony 450711, Balanced Stratagem 451508, Elemental Resistance 462568, Arcanoweave Insight 1229746, Light's Potential 1236616, Empty Barrel 1265307, Potential Energy 1270990, Warding Incense 1271545, Voracious Heart of Ula'tek 1297761, Devoured Strength 1305376, Devastating Power 1310414, Venomcursed Ascendance 1317581
+   buffs: Bloodlust 2825, Riptide 61295, Elusive Brawler 195630, Ancestral Vigor 207400, Shuffle 215479, Training of Niuzao 383733, Counterstrike 383800, Vivacious Vivification 392883, Pretense of Instability 393515, Yu'lon's Grace 414143, Aspect of Harmony 450711, Balanced Stratagem 451508, Elemental Resistance 462568, Arcanoweave Insight 1229746, Light's Potential 1236616, Empty Barrel 1265307, Potential Energy 1270990, Warding Incense 1271545, Rune of the Versatile Warrior 1287770, Venomcursed Mastery 1307922, Devastating Power 1310414
+   buffs: Bloodlust 2825, Riptide 61295, Stoneform 65116, Fortifying Brew 120954, Ancestral Vigor 207400, Shuffle 215479, Earthliving Weapon 382024, Training of Niuzao 383733, Counterstrike 383800, Vivacious Vivification 392883, Pretense of Instability 393515, Yu'lon's Grace 414143, Aspect of Harmony 450711, Balanced Stratagem 451514, Arcanoweave Insight 1229746, Light's Potential 1236616, Elevated Stagger 1260619, Refreshing Drink 1265145, Empty Barrel 1265307, Potential Energy 1270990, Warding Incense 1271545, Rune of Lingering 1287665, Akil'zon's Rite 1297664, Nalorakk's Rite 1297665, Hot Potato 1301477, Devastating Power 1310414, Venomcursed Ascendance 1317581
+   buffs: Bloodlust 2825, Stoneform 65116, Fortifying Brew 120954, Ancestral Vigor 207400, Shuffle 215479, Blackout Combo 228563, Earthliving Weapon 382024, Training of Niuzao 383733, Counterstrike 383800, Vivacious Vivification 392883, Pretense of Instability 393515, Yu'lon's Grace 414143, Aspect of Harmony 450711, Balanced Stratagem 451508, Elemental Resistance 462568, Light's Potential 1236616, Empty Barrel 1265307, Potential Energy 1270990, Warding Incense 1271545, Rune of the Versatile Warrior 1287770, Halazzi's Rite 1297663, Akil'zon's Rite 1297664, Nalorakk's Rite 1297665, Voracious Heart of Ula'tek 1297761, Hot Potato 1301477, Devoured Strength 1305376, Devastating Power 1310414, Venomcursed Ascendance 1317581
+
+== Refreshing Drink 1265145 ticks on the tank (raw = amount+overheal+absorbed)
+     33.5s raw=40490 crit=False AP=7386 x5.48
+     34.5s raw=40945 crit=False AP=7469 x5.48
+     35.5s raw=40944 crit=False AP=7469 x5.48
+     36.5s raw=43228 crit=False AP=7448 x5.80
+     37.5s raw=43792 crit=False AP=8069 x5.43
+     38.5s raw=43786 crit=False AP=8158 x5.37
+     39.5s raw=43785 crit=False AP=8158 x5.37
+     40.5s raw=44258 crit=False AP=8246 x5.37
+     44.0s raw=44712 crit=False AP=8425 x5.31
+     45.0s raw=44712 crit=False AP=8425 x5.31
+     46.0s raw=45219 crit=False AP=8425 x5.37
+     47.0s raw=46917 crit=False AP=8820 x5.32
+     48.0s raw=47406 crit=False AP=8912 x5.32
+     49.0s raw=47406 crit=False AP=8912 x5.32
+     50.0s raw=39534 crit=False AP=7432 x5.32
+     51.0s raw=39534 crit=False AP=7432 x5.32
+     57.0s raw=35991 crit=False AP=6773 x5.31
+     58.0s raw=35992 crit=False AP=6773 x5.31
+     59.0s raw=35992 crit=False AP=6773 x5.31
+     60.0s raw=38055 crit=False AP=7154 x5.32
+     61.0s raw=38055 crit=False AP=7154 x5.32
+     62.0s raw=38693 crit=False AP=7274 x5.32
+     63.0s raw=33840 crit=False AP=6522 x5.19
+     64.0s raw=30099 crit=False AP=5788 x5.20
+     65.0s raw=31065 crit=False AP=5788 x5.37
+     66.0s raw=31065 crit=False AP=5788 x5.37
+     67.0s raw=31065 crit=False AP=5788 x5.37
+     68.0s raw=31065 crit=False AP=5788 x5.37
+     69.0s raw=31065 crit=False AP=5608 x5.54
+     78.8s raw=32724 crit=False AP=5899 x5.55
+     79.8s raw=32724 crit=False AP=5899 x5.55
+     80.8s raw=32724 crit=False AP=5899 x5.55
+     81.8s raw=32725 crit=False AP=5899 x5.55
+     82.8s raw=32370 crit=False AP=5899 x5.49
+     83.8s raw=32015 crit=False AP=5899 x5.43
+     84.8s raw=32015 crit=False AP=5899 x5.43
+     85.8s raw=31661 crit=False AP=5899 x5.37
+     88.5s raw=31465 crit=False AP=5855 x5.37
+     89.5s raw=31466 crit=False AP=5855 x5.37
+     90.5s raw=31466 crit=False AP=5855 x5.37
+  ticks 327 crit share 0.0
+
+== Celestial Fortune 216521
+  heals on the tank (not CF) 19688 CF procs 9445 ratio 0.480
+    1263408 Vital Flame 15354
+    143924 Leech 606
+    124507 Gift of the Ox 564
+    73921 Healing Rain 432
+    382024 Earthliving Weapon 399
+    52042 Healing Stream Totem 363
+    1265145 Refreshing Drink 327
+    61295 Riptide 261
+    1287665 Rune of Lingering 205
+    1267745 Stormstream Totem 182
+    379 Earth Shield 166
+    1271045 Harmonic Surge 140
+    383701 Gai Plin's Imperial Brew 134
+    1064 Chain Heal 102
+    77472 Healing Wave 75
+  CF paired per source / heals of source:
+    Vital Flame 1263408: 12840/15354 = 0.84
+    Leech 143924: 109/606 = 0.18
+    Gift of the Ox 124507: 341/564 = 0.60
+    Healing Rain 73921: 254/432 = 0.59
+    Earthliving Weapon 382024: 225/399 = 0.56
+    Healing Stream Totem 52042: 204/363 = 0.56
+    Refreshing Drink 1265145: 187/327 = 0.57
+    Riptide 61295: 160/261 = 0.61
+    Rune of Lingering 1287665: 97/205 = 0.47
+    Stormstream Totem 1267745: 100/182 = 0.55
+    Earth Shield 379: 94/166 = 0.57
+    Harmonic Surge 1271045: 84/140 = 0.60
+    Gai Plin's Imperial Brew 383701: 73/134 = 0.54
+    Chain Heal 1064: 61/102 = 0.60
+    Healing Wave 77472: 48/75 = 0.64
+  CF / its heal median 0.7
+
+== reference attack power per 10 s (casts)
+  0:4800 10:4800 20:4981 30:7469 40:8425 50:7048 60:5788 70:5497 80:5899 90:5855 100:5580 110:5274 120:5550 130:6435 140:6388 150:5343 160:5636 170:5523 180:5468 190:5550 200:5550 210:5550 220:5185 230:5772 240:5613 250:5580 260:5321 270:6407 280:6568 290:5523 300:5523 310:5343 320:5688 330:5447 340:5733 350:5967 360:7056 370:7354 380:6923 390:6052
+  all median 5704.0 min 4744 max 8912
+
+== absorbs applied on the tank against max health (resource rows nearest in time)
+  455179 Elixir of Determination: n=3 absorb/maxhp min 0.2194 median 0.8940 max 1.0339; first rows [(1287584, 1245364), (321439, 1465134), (1571849, 1758172)]
+  414143 Yu'lon's Grace: n=6 absorb/maxhp min 0.0167 median 0.0171 max 0.0184; first rows [(26998, 1465134), (24889, 1465134), (24610, 1465134), (18879, 1132149), (25366, 1465134), (25270, 1465134)]
+  1241059 Celestial Infusion: n=5 absorb/maxhp min 0.4624 median 0.5421 max 0.6762; first rows [(770034, 1465134), (990726, 1465134), (801621, 1245364), (677517, 1465134), (794226, 1465134)]
+
+== reference tank critical strike share per ability (hitType 2)
+  Aflame 1301418: 3615/8283 = 0.436
+  Coalescence 1292919: 0/6571 = 0.000
+  Breath of Fire 123725: 1540/3637 = 0.423
+  Aspect of Harmony 450763: 0/3585 = 0.000
+  Dragonfire Brew 387621: 1242/2867 = 0.433
+  Overwhelming Force 452333: 0/2391 = 0.000
+  Special Delivery 196733: 826/1941 = 0.426
+  Keg Smash 121253: 665/1561 = 0.426
+  Fiery Shrapnel 1301619: 669/1531 = 0.437
+  Harmonic Surge 1271011: 677/1522 = 0.445
+  all 10989/39651 = 0.277
+
+== Celestial Fortune paired by amount (0.7x raw within 2%, 50 ms)
+  non-Leech heals 19082, paired 9259 = 0.485; CF rows unpaired 186
+    Vital Flame 1263408: 7696/15354 = 0.50
+    Leech 143924: 0/606 = 0.00
+    Gift of the Ox 124507: 251/564 = 0.45
+    Healing Rain 73921: 176/432 = 0.41
+    Earthliving Weapon 382024: 172/399 = 0.43
+    Healing Stream Totem 52042: 151/363 = 0.42
+    Refreshing Drink 1265145: 147/327 = 0.45
+    Riptide 61295: 122/261 = 0.47
+    Rune of Lingering 1287665: 78/205 = 0.38
+    Stormstream Totem 1267745: 75/182 = 0.41
+    Earth Shield 379: 57/166 = 0.34
+    Harmonic Surge 1271045: 52/140 = 0.37
+    Gai Plin's Imperial Brew 383701: 45/134 = 0.34
+    Chain Heal 1064: 41/102 = 0.40
+    Healing Wave 77472: 36/75 = 0.48
+    Chain Heal 458357: 29/67 = 0.43
