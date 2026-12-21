@@ -568,11 +568,14 @@ namespace
     /// `GATHER_RING_WALK_YD` long.
     constexpr float GATHER_RING_NEAR_YD = 6.0f;
     constexpr float GATHER_RING_WALK_YD = 15.0f;
+    /// A refused ring cast is tried again only after this (a cast refused for its target spot repeats every tick).
+    constexpr uint32 GATHER_RING_RETRY_MS = 1000;
 
     bool GatherRing(Player* tank, Run& run, float toX, float toY)
     {
         if (!tank->IsInCombat() || !tank->HasSpell(GATHER_RING_SPELL) || tank->GetExactDist2d(toX, toY) < GATHER_RING_WALK_YD
-            || tank->IsNonMeleeSpellCast(false))
+            || tank->IsNonMeleeSpellCast(false)
+            || (run.Chain.RingFailedMs && getMSTimeDiff(run.Chain.RingFailedMs, getMSTime()) < GATHER_RING_RETRY_MS))
             return false;
         SpellInfo const* const info = sSpellMgr->GetSpellInfo(GATHER_RING_SPELL, tank->GetMap()->GetDifficultyID());
         if (!info || !tank->GetSpellHistory()->IsReady(info) || tank->GetSpellHistory()->HasGlobalCooldown(info))
@@ -585,6 +588,7 @@ namespace
         if (!near)
             return false;
         SpellCastResult const result = tank->CastSpell(tank->GetPosition(), GATHER_RING_SPELL, CastSpellExtraArgs());
+        run.Chain.RingFailedMs = result == SPELL_CAST_OK ? 0 : std::max<uint32>(getMSTime(), 1);
         RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", result == SPELL_CAST_OK ? "ring" : "ring_failed")
             .UInt("chain", run.Chain.ChainId).UInt("leg", run.Pull.WalkLegIdx).UInt("near", near).UInt("cast_result", uint32(result))
             .Real("walk_yd", tank->GetExactDist2d(toX, toY)).Real("tank_hp_pct", tank->GetHealthPct())

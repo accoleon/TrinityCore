@@ -939,6 +939,8 @@ private:
             Position GroundStep;
             bool GroundStepping = false;
             uint32 GroundStepMs = 0;
+            /// The gather ring's last refused cast (`GatherRing`): the next try waits `GATHER_RING_RETRY_MS`.
+            uint32 RingFailedMs = 0;
         };
         ChainState Chain;
 
