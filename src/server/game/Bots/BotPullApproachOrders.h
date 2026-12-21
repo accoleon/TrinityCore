@@ -22,6 +22,8 @@
 #include "BotOrderBoard.h"
 #include "Define.h"
 #include "ObjectGuid.h"
+#include "Position.h"
+#include <initializer_list>
 
 class BotInstanceController;
 namespace BotHazard { struct Hazard; }
@@ -98,6 +100,11 @@ public:
     /// Whether \a creature summons a kill-first creature of the guide (a SmartAI cast or a creature spell with a summon
     /// effect of such an entry, such as Spirit of Hunger's Starvation Effigy). Read once per entry.
     static bool SummonsKillFirst(Creature const* creature);
+    /// The point nearest the \a centres, in order, on rings round each (from \a minYd), on ground and in the centre's sight,
+    /// that no creature outside the run's pack reaches with its aggro radius plus the party's spread; \a blocker: the
+    /// refused points' nearest creature with the largest margin. False when none.
+    static bool ClearStandSpot(Player* tank, BotDungeonMgr::Run const& run, std::initializer_list<Position> centres, Position& spot,
+        uint32& tested, Creature*& blocker, float& blockerMargin, float minYd = 0.0f);
     /// The controller's `Group.pull.stand_pack` row every 0.5 s of a chained gather's walk and the stand's first 60 s: the creatures fighting
     /// the party round the tank (the pack and the creatures holding it on their threat list), their kind (coming, standing
     /// off, immobile, held), spread, the tank's position and facing and the stand lane's step.

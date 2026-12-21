@@ -539,6 +539,8 @@ namespace
     constexpr float STAND_MOVE_MAX_YD = 40.0f;
     constexpr uint32 STAND_MOVE_BEARINGS = 12;
     constexpr float STAND_MOVE_MAX_DZ = 4.0f;
+    // A stand moved to a summoner keeps this far from it (the puller draws it last on the way back to the stand).
+    constexpr float STAND_SUMMONER_MIN_YD = 8.0f;
 
     constexpr float COLLAPSE_SHARE = 0.8f;
     constexpr uint32 COLLAPSE_MS = 8000;
@@ -785,6 +787,43 @@ void BotPullApproachOrders::Collapse(BotOrder::Board& board, Player* tank, Run& 
     EndPlan(board, tank, run, now, why.c_str(), OrderState::Landed, Reason::None, why.c_str());
 }
 
+bool BotPullApproachOrders::ClearStandSpot(Player* tank, BotDungeonMgr::Run const& run, std::initializer_list<Position> centres, Position& spot,
+    uint32& tested, Creature*& blocker, float& blockerMargin, float minYd)
+{
+    Map* const map = tank->GetMap();
+    for (Position const& centre : centres)
+        for (float ring = minYd; ring <= STAND_MOVE_MAX_YD; ring += STAND_MOVE_STEP_YD)
+        {
+            uint32 const bearings = ring > 0.0f ? STAND_MOVE_BEARINGS : 1;
+            for (uint32 b = 0; b < bearings; ++b)
+            {
+                float const angle = float(2.0 * M_PI) * float(b) / float(bearings);
+                float const x = centre.GetPositionX() + ring * std::cos(angle);
+                float const y = centre.GetPositionY() + ring * std::sin(angle);
+                float const z = map->GetHeight(tank->GetPhaseShift(), x, y, centre.GetPositionZ() + 3.0f, true, 10.0f);
+                if (z <= INVALID_HEIGHT || std::fabs(z - centre.GetPositionZ()) > STAND_MOVE_MAX_DZ)
+                    continue;
+                if (ring > 0.0f && !map->isInLineOfSight(tank->GetPhaseShift(), centre.GetPositionX(), centre.GetPositionY(), centre.GetPositionZ() + 2.0f,
+                    x, y, z + 2.0f, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing))
+                    continue;
+                ++tested;
+                Creature* nearest = nullptr;
+                float margin = 0.0f;
+                if (sBotDungeonMgr->ClearOfUnengaged(tank, run, x, y, z, nearest, margin, BOT_DUNGEON_PARTY_SPREAD_YD))
+                {
+                    spot.Relocate(x, y, z);
+                    return true;
+                }
+                if (!blocker || margin > blockerMargin)
+                {
+                    blocker = nearest;
+                    blockerMargin = margin;
+                }
+            }
+        }
+    return false;
+}
+
 /// Makes the plan of an asked pull: the gather's legs (a chained pull) or the one leg to the head, each leg's way.
 void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* tank, Run& run, uint32 now)
 {
@@ -863,49 +902,14 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
     if (trimmed && stand.Kind == BotDungeonMgr::ChainStandKind::Party
         && std::none_of(stops.begin(), stops.end(), [&](Creature const* creature) { return creature->GetExactDist2d(stand.Pos) <= STAND_OWN_YD; }))
     {
-        Map* const map = tank->GetMap();
         Position const from = stand.Pos;
         Position const start(run.Spot.HoldSpotSet ? run.Spot.HoldX : tank->GetPositionX(), run.Spot.HoldSpotSet ? run.Spot.HoldY : tank->GetPositionY(),
             run.Spot.HoldSpotSet ? run.Spot.HoldZ : tank->GetPositionZ());
         Creature* blocker = nullptr;
         float blockerMargin = 0.0f;
         uint32 tested = 0;
-        bool found = false;
         Position spot;
-        for (Position const& centre : { from, start })
-        {
-            for (float ring = 0.0f; ring <= STAND_MOVE_MAX_YD && !found; ring += STAND_MOVE_STEP_YD)
-            {
-                uint32 const bearings = ring > 0.0f ? STAND_MOVE_BEARINGS : 1;
-                for (uint32 b = 0; b < bearings && !found; ++b)
-                {
-                    float const angle = float(2.0 * M_PI) * float(b) / float(bearings);
-                    float const x = centre.GetPositionX() + ring * std::cos(angle);
-                    float const y = centre.GetPositionY() + ring * std::sin(angle);
-                    float const z = map->GetHeight(tank->GetPhaseShift(), x, y, centre.GetPositionZ() + 3.0f, true, 10.0f);
-                    if (z <= INVALID_HEIGHT || std::fabs(z - centre.GetPositionZ()) > STAND_MOVE_MAX_DZ)
-                        continue;
-                    if (ring > 0.0f && !map->isInLineOfSight(tank->GetPhaseShift(), centre.GetPositionX(), centre.GetPositionY(), centre.GetPositionZ() + 2.0f,
-                        x, y, z + 2.0f, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing))
-                        continue;
-                    ++tested;
-                    Creature* nearest = nullptr;
-                    float margin = 0.0f;
-                    if (sBotDungeonMgr->ClearOfUnengaged(tank, run, x, y, z, nearest, margin, BOT_DUNGEON_PARTY_SPREAD_YD))
-                    {
-                        spot.Relocate(x, y, z);
-                        found = true;
-                    }
-                    else if (!blocker || margin > blockerMargin)
-                    {
-                        blocker = nearest;
-                        blockerMargin = margin;
-                    }
-                }
-            }
-            if (found)
-                break;
-        }
+        bool const found = ClearStandSpot(tank, run, { from, start }, spot, tested, blocker, blockerMargin);
         RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", found ? "stand_moved" : "stand_dropped").UInt("chain", chain)
             .Real("from_x", from.GetPositionX()).Real("from_y", from.GetPositionY()).Real("x", found ? spot.GetPositionX() : start.GetPositionX())
             .Real("y", found ? spot.GetPositionY() : start.GetPositionY()).Real("moved_yd", found ? from.GetExactDist2d(spot) : from.GetExactDist2d(start))
@@ -917,6 +921,34 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
         }
         else
             stand = BotDungeonMgr::ChainStand();
+    }
+    // A creature of the gather that summons a kill-first immobile creature (a Spirit of Hunger's Starvation Effigy, cast a
+    // few seconds after its aggro where it stands): it is drawn last, at the stand, so what it summons appears in the stack.
+    // A stand farther from it than its own pack's reach (or none) moves to the clear spot nearest it.
+    Creature* summoner = nullptr;
+    if (gather && !carryBoss)
+        for (Creature* const creature : stops)
+            if (SummonsKillFirst(creature) && (!summoner || tank->GetExactDist2d(creature) > tank->GetExactDist2d(summoner)))
+                summoner = creature;
+    if (summoner && stand.Kind != BotDungeonMgr::ChainStandKind::Tank && (stand.Kind == BotDungeonMgr::ChainStandKind::None
+        || summoner->GetExactDist2d(stand.Pos) > STAND_OWN_YD))
+    {
+        Creature* blocker = nullptr;
+        float blockerMargin = 0.0f;
+        uint32 tested = 0;
+        Position spot;
+        bool const found = ClearStandSpot(tank, run, { summoner->GetPosition() }, spot, tested, blocker, blockerMargin, STAND_SUMMONER_MIN_YD);
+        RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", found ? "stand_summoner" : "stand_summoner_none").UInt("chain", chain)
+            .UInt("summoner_entry", summoner->GetEntry()).Real("from_x", stand.Pos.GetPositionX()).Real("from_y", stand.Pos.GetPositionY())
+            .Bool("had_stand", stand.Kind != BotDungeonMgr::ChainStandKind::None).Real("x", spot.GetPositionX()).Real("y", spot.GetPositionY())
+            .Real("summoner_yd", found ? summoner->GetExactDist2d(spot) : -1.0f).UInt("tested", tested)
+            .UInt("blocker_entry", blocker ? blocker->GetEntry() : 0).Real("blocker_margin_yd", blockerMargin).Emit();
+        if (found)
+        {
+            stand.Kind = BotDungeonMgr::ChainStandKind::Party;
+            stand.Pos = spot;
+            stand.Tags.clear();
+        }
     }
     std::vector<ObjectGuid> tags;
     Player* tagger = nullptr;
@@ -1013,6 +1045,11 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
             }
             std::stable_partition(legs.begin(), legs.end(), [](WalkLeg const& leg) { return !leg.StandOwn; });
         }
+        if (summoner)
+            std::stable_partition(legs.begin(), legs.end(), [&](WalkLeg const& leg)
+            {
+                return leg.Target != summoner->GetGUID() && std::find(leg.Members.begin(), leg.Members.end(), summoner->GetGUID()) == leg.Members.end();
+            });
 
         run.Chain.ChainId = chain;
         run.Chain.ChainGathering = true;
