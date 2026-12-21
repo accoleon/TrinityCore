@@ -1058,7 +1058,7 @@ namespace
     /// (bleeds, poisons, damage over time) into \a hostile, the member's own (a Brewmaster's Stagger pool) into \a own.
     /// Each tick is its amount as `AuraEffect::HandlePeriodicDamageAurasTick` computes it (the caster's bonus done, the
     /// member's bonus taken; a percent aura of the member's maximum health), before absorbs.
-    void PeriodicDamageWithin(Unit* member, uint32 lookAheadMs, float& hostile, float& own)
+    void PeriodicDamageWithin(Unit* member, uint32 lookAheadMs, float& hostile, float& own, std::string* detail)
     {
         hostile = own = 0.0f;
         for (AuraType type : { SPELL_AURA_PERIODIC_DAMAGE, SPELL_AURA_PERIODIC_DAMAGE_PERCENT, SPELL_AURA_PERIODIC_LEECH })
@@ -1068,7 +1068,9 @@ namespace
                 bool const self = auraEffect->GetCasterGUID() == member->GetGUID();
                 if (!self && (!caster || !caster->IsHostileTo(member)))
                     continue;
-                uint32 const ticks = BotHealProjectMath::PeriodicTicksWithin(auraEffect->GetPeriodicTimer(), auraEffect->GetPeriod(),
+                // The aura's periodic timer counts the time since its last tick: the next one is due a period after it.
+                int32 const period = auraEffect->GetPeriod();
+                uint32 const ticks = BotHealProjectMath::PeriodicTicksWithin(period - auraEffect->GetPeriodicTimer(), period,
                     auraEffect->GetBase()->GetDuration(), lookAheadMs);
                 if (!ticks)
                     continue;
@@ -1084,6 +1086,9 @@ namespace
                     amount = float(member->SpellDamageBonusTaken(caster, auraEffect->GetSpellInfo(), done, DOT));
                 }
                 (self ? own : hostile) += amount * float(ticks);
+                if (detail)
+                    *detail += Trinity::StringFormat("{}{} from {} {:.0f}x{} next {} ms", detail->empty() ? "" : "; ", auraEffect->GetId(),
+                        caster ? caster->GetEntry() : 0, amount, ticks, period - auraEffect->GetPeriodicTimer());
             }
     }
 }
@@ -1218,7 +1223,7 @@ float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealPr
         healRate = rateHealPct / windowS;
         rateLoss = damageRate * lookAheadS;
         float periodic = 0.0f, own = 0.0f;
-        PeriodicDamageWithin(member, lookAheadMs, periodic, own);
+        PeriodicDamageWithin(member, lookAheadMs, periodic, own, out ? &out->PeriodicText : nullptr);
         periodicPct = periodic * 100.0f / maxHealth;
         staggerPct = own * 100.0f / maxHealth;
         share = BotHealProjectMath::HealthShare(window.ShareApplied, window.Absorbed, uint64(maxHealth / 100.0f));
@@ -1319,7 +1324,7 @@ void BotRotationMgr::LogPartyProjection(Player* bot) const
             .Real("melee_pct", p.SwingPct).Real("swings", p.Swings).Real("arriving_pct", p.ArrivingPct).UInt("arriving", p.Arriving)
             .Real("periodic_pct", p.PeriodicPct).Real("stagger_pct", p.StaggerPct).Real("cast_pct", p.CastPct)
             .Real("health_share", p.HealthShare).Real("heal_rate_pct_per_sec", p.HealRatePctPerSec).UInt("look_ahead_ms", p.LookAheadMs)
-            .Real("party_incoming_6s_pct", party6s).UInt("pack_arrivals_3s", arrivals3s).Emit();
+            .Real("party_incoming_6s_pct", party6s).UInt("pack_arrivals_3s", arrivals3s).Str("periodic", p.PeriodicText).Emit();
     };
     if (Group const* const group = bot->GetGroup())
     {

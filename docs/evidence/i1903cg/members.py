@@ -4,7 +4,7 @@ per party member, stand 0-30 s (cut at the member's death for ours), per second:
 31 s) and ours (median over the parties of RUN).  Usage: members.py DB RUN SUFFIX..."""
 import json, os, sqlite3, statistics, sys
 from collections import Counter, defaultdict
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "i1903-survival24"))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import wcl
 P = {1: "Brewmaster", 2: "Feral", 3: "Restoration", 4: "Arms", 5: "Outlaw"}
 W = (int(wcl.FIGHT_START + 31000), int(wcl.FIGHT_START + 61000))

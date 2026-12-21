@@ -1198,6 +1198,7 @@ public:
         float StaggerPct = 0.0f;            // the member's own periodic damage ticks (a Brewmaster's Stagger pool)
         float HealthShare = 1.0f;           // applied / (applied + absorbed) of the member's window (`BotHealProjectMath::HealthShare`)
         uint32 LookAheadMs = 0;
+        std::string PeriodicText;           // each periodic aura counted: spell, caster entry, amount x ticks, next tick
     };
 
     /// \a member's health percent `Bot.Heal.PredictMs` ahead, as \a bot's party-heal
