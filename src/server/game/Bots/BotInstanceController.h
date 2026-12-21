@@ -404,8 +404,6 @@ public:
     static void LoadKeystoneLust(bool reload = false);
     /// The Mythic Keystone route pull the guide lusts on that holds the creature spawn \a spawnId of map \a mapId, 0 for none.
     static uint32 KeystoneLustPull(uint32 mapId, uint64 spawnId);
-    /// The first Mythic Keystone route pull after \a afterPull the guide lusts on, 0 for none.
-    static uint32 NextKeystoneLustPull(uint32 mapId, uint32 afterPull);
 
     /// The controller's mutex, held by `Lock`. While one thread holds another controller, a further controller is
     /// only try-locked: a lookup that cannot take it answers "no run".

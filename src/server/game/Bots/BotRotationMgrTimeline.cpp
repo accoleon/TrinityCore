@@ -264,6 +264,7 @@ namespace
 {
     // The pace a party covers the route at, for the forced pull's arrival (the cooldown reserve's pace).
     constexpr float FORCED_HOLD_YD_PER_S = 6.0f;
+    constexpr float FORCED_HOLD_RELEASE_PCT = 50.0f;
 }
 
 bool BotRotationMgr::GroupCooldownBlocked(Player* bot, uint32 spell) const
@@ -284,7 +285,13 @@ bool BotRotationMgr::GroupCooldownBlocked(Player* bot, uint32 spell) const
                             uint32 const recoveryMs = std::max(info->RecoveryTime, info->CategoryRecoveryTime);
                             float const aheadYd = bot->GetExactDist2d(ahead->X, ahead->Y);
                             uint32 const etaMs = uint32(aheadYd / FORCED_HOLD_YD_PER_S * 1000.0f);
-                            if (etaMs < recoveryMs)
+                            // A member under FORCED_HOLD_RELEASE_PCT health now lets it go: the pull being fought needs it.
+                            bool hurt = false;
+                            for (GroupReference const& reference : group->GetMembers())
+                                if (Player const* const member = reference.GetSource(); member && member->IsAlive()
+                                    && member->GetMap() == bot->GetMap() && member->GetHealthPct() < FORCED_HOLD_RELEASE_PCT)
+                                    hurt = true;
+                            if (etaMs < recoveryMs && !hurt)
                             {
                                 if (sBotTimeline->Throttle(Trinity::StringFormat("fgc:{}:{}", bot->GetGUID().GetCounter(), spell), GameTime::GetGameTimeMS(), 30000))
                                     BotEvent("Combat", "cooldown", "reserve").Bot(bot).UInt("spell", spell).Str("why", "forced_group_cd")

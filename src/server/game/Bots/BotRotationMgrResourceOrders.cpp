@@ -745,30 +745,7 @@ void BotRotationMgr::PlanLustOrders(BotInstanceController& controller, Map* map)
                         }
                     }
                 bool const sated = std::any_of(members.begin(), members.end(), [](Player const* member) { return member->IsAlive() && IsSated(member); });
-                // A guide lust pull is passed by while the gate's forecast names a forced route pull before the guide's next
-                // lust pull: the lust is held for it.
-                uint32 heldFor = 0;
-                if (victim && !forced && victimPull)
-                    if (BotGatherCapacity::Ahead const* const ahead = BotGatherCapacity::ForcedAhead(controller, groupGuid))
-                    {
-                        uint32 const nextLust = BotInstanceController::NextKeystoneLustPull(map->GetId(), victimPull);
-                        for (uint32 const number : ahead->Pulls)
-                            if (number > victimPull && (!nextLust || number < nextLust) && !heldFor)
-                                heldFor = number;
-                    }
-                if (heldFor)
-                {
-                    static std::mutex heldLock;
-                    static std::set<std::pair<uint64, uint32>> heldLogged;
-                    std::lock_guard<std::mutex> hold(heldLock);
-                    if (heldLogged.size() > 4096)
-                        heldLogged.clear();
-                    if (heldLogged.emplace(groupGuid.GetRawValue(0) ^ (uint64(map->GetInstanceId()) << 40), victimPull).second)
-                        BotEvent("Combat", "controller", "keystone_lust").By("framework").UInt("party", groupGuid.GetCounter()).Str("at", "held")
-                            .UInt("route_pull", victimPull).UInt("forced_pull", heldFor).UInt("victim_entry", victim->GetEntry())
-                            .Bool("sated", sated).UInt("instance_id", map->GetInstanceId()).Emit();
-                }
-                if (victim && !sated && !heldFor)
+                if (victim && !sated)
                 {
                     Player const* caster = nullptr;
                     uint32 casterSpell = 0;
