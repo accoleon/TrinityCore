@@ -5895,6 +5895,24 @@ void SpellMgr::LoadSpellInfoTargetCaps()
         spellInfo->_LoadSqrtTargetLimit(8, 0, 1239123, EFFECT_1, {}, {});
     });
 
+    // Swipe (Feral): "Deals reduced damage beyond $s4 targets"
+    ApplySpellFix({ 106785 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(5, 0, 106785, EFFECT_3, {}, {});
+    });
+
+    // Brutal Slash: "Deals reduced damage beyond $s3 targets"
+    ApplySpellFix({ 202028 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(5, 0, 202028, EFFECT_2, {}, {});
+    });
+
+    // Unseen Swipe: "Damage reduced beyond 5 targets" (Unseen Predator 1263902's text)
+    ApplySpellFix({ 1263908 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(5, 0, {}, {}, {}, {});
+    });
+
     TC_LOG_INFO("server.loading", ">> Loaded SpellInfo target caps in {} ms", GetMSTimeDiffToNow(oldMSTime));
 }
 
