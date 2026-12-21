@@ -700,12 +700,18 @@ void BotRotationMgr::PlanLustOrders(BotInstanceController& controller, Map* map)
                         if (Creature const* const creature = ObjectAccessor::GetCreature(*members.front(), guid); creature && !standPull)
                             standPull = BotInstanceController::KeystoneLustPull(map->GetId(), creature->GetSpawnId());
             // The guide's chain holds the `lust` route pull even when the gather took only part of it (the capacity lane
-            // trims a chain to the packs the party can kill): the stand of that chain is still the reference's lust moment.
-            if (standGather && !standPull && run->Chain.ChainId)
+            // trims a chain to the packs the party can kill, and a trimmed gather that leaves the stand's own pack out is
+            // fought where the puller stops, a stand of no kind): that chain's first stand is still the reference's lust
+            // moment. A stand of no kind sets no `StandAtMs`: it starts when the puller stops for the pack to close on it,
+            // and holds while the party fights the gathered pack.
+            bool const chainGather = run && run->MapId == map->GetId() && run->Chain.ChainId
+                && (run->Chain.ChainGathering || run->Chain.ChainFighting);
+            if (chainGather && !standPull)
                 for (uint64 const spawn : sBotDungeonMgr->PullChainSpawns(run->MapId, run->Chain.ChainId))
                     if ((standPull = BotInstanceController::KeystoneLustPull(map->GetId(), spawn)))
                         break;
-            bool const atStand = standPull && run->Chain.StandAtMs;
+            bool const atStand = standPull && (run->Chain.StandAtMs || run->Pull.WalkCollapseMs
+                || (run->Chain.StandKind == BotDungeonMgr::ChainStandKind::None && run->Chain.ChainFighting));
             if (pull.Victim.IsEmpty() && (!standPull || atStand))
             {
                 Creature const* victim = nullptr;
@@ -758,7 +764,7 @@ void BotRotationMgr::PlanLustOrders(BotInstanceController& controller, Map* map)
                         pull.Spell = casterSpell;
                         BotEvent("Combat", "controller", "keystone_lust").Bot(caster).By("framework").UInt("party", groupGuid.GetCounter()).UInt("spell", casterSpell).UInt("victim_entry", pull.VictimEntry)
                             .UInt("victim_spawn", victim->GetSpawnId()).UInt("route_pull", victimPull).UInt("victim_max_hp", victim->GetMaxHealth()).UInt("from_pull_ms", pull.QualifiedMs)
-                            .Str("at", atStand ? "stand" : "route_pull").Int("from_stand_ms", atStand ? BotOrder::Diff(snapshot.NowMs, run->Chain.StandAtMs) : 0).Emit();
+                            .Str("at", atStand ? "stand" : "route_pull").Int("from_stand_ms", atStand && run->Chain.StandAtMs ? BotOrder::Diff(snapshot.NowMs, run->Chain.StandAtMs) : 0).Emit();
                     }
                 }
             }
