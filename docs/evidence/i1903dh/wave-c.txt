@@ -1,0 +1,73 @@
+## Pulls of The Hoardmonger (encounter, party, result, duration s, deaths, boss health at the end %)
+  25 nj  inst   11 kill     34.1 deaths   0 boss   0.0%
+  26 nb  inst    3 wipe     79.8 deaths   6 boss  85.3%
+  27 nh  inst    9 wipe    133.0 deaths   6 boss  71.5%
+  28 ng  inst    8 wipe     84.1 deaths   5 boss  79.1%
+  29 ne  inst    6 wipe    122.1 deaths   6 boss  71.5%
+  30 na  inst    2 wipe     82.0 deaths   5 boss  73.1%
+  31 nd  inst    5 wipe     85.2 deaths   5 boss  82.0%
+  32 nb  inst    3 wipe    134.2 deaths   5 boss  64.7%
+  33 nh  inst    9 wipe    156.7 deaths   5 boss  64.4%
+  34 ni  inst   10 wipe     83.0 deaths   6 boss  78.0%
+  35 nf  inst    7 wipe    120.9 deaths   6 boss  65.3%
+  36 na  inst    2 wipe     76.8 deaths   5 boss  77.2%
+  37 ne  inst    6 wipe     83.0 deaths   6 boss  78.3%
+  38 ng  inst    8 wipe    116.9 deaths   6 boss  73.3%
+  39 nd  inst    5 wipe    114.3 deaths   6 boss  75.2%
+  40 nc  inst    4 wipe    151.0 deaths   6 boss  71.2%
+  41 na  inst    2 wipe     51.4 deaths   3 boss  83.1%
+  42 nf  inst    7 wipe    123.3 deaths   5 boss  70.8%
+  43 ne  inst    6 wipe    111.6 deaths   2 boss  67.8%
+  44 ni  inst   10 wipe     35.6 deaths   3 boss  86.0%
+  45 nb  inst    3 wipe     52.3 deaths   3 boss  80.9%
+  46 nh  inst    9 wipe     51.6 deaths   4 boss  80.5%
+  48 nd  inst    5 wipe     55.6 deaths   2 boss  81.7%
+  49 ng  inst    8 wipe     51.2 deaths   3 boss  80.1%
+
+pulls 24, kills 1 [(25, 34.137)], wipes 23
+duration median 84.1 s, max 156.7 s; open > 300 s: 0
+
+## Deaths by spell (all pulls)
+   1234681 Ravenous Bellow      47
+   1234734 Spoiled Supplies     39
+         0 melee                7
+   1234846 Toxic Spores         7
+   1245593 Putrid Burst         6
+   1235125 Hearty Bellow        3
+
+## Deaths per party (all pulls)
+  na 13
+  nb 14
+  nc 6
+  nd 13
+  ne 14
+  nf 11
+  ng 14
+  nh 15
+  ni 9
+  nj 0
+
+## Damage taken from The Hoardmonger per hit (amount + absorbed), all pulls
+   1234681 Ravenous Bellow      hits  1943 per hit     218602 max 1192896
+         0 melee                hits   225 per hit    1370153 max 806312
+   1234734 Spoiled Supplies     hits   424 per hit     532472 max 723399
+   1234846 Toxic Spores         hits   637 per hit     131351 max 485538
+   1245593 Putrid Burst         hits    30 per hit     774898 max 900319
+   1235125 Hearty Bellow        hits    74 per hit     253583 max 1116634
+   1235405 Bonespiked           hits   142 per hit      79988 max 101693
+
+## Boss casts that started (Server.log, result 0)
+   1234681 55
+   1234233 53
+   1235129 32
+   1234021 21
+   1235125 5
+
+## Wipe recovery: death calls (Group.recovery call) in the window
+  release              wipe 1 encounter 0: 85
+  wait_encounter_end   wipe 1 encounter 1: 40
+  wait_encounter_end   wipe 0 encounter 1: 34
+  wait_battle_res      wipe 0 encounter 1: 18
+  wait_res             wipe 0 encounter 0: 6
+  release              wipe 0 encounter 0: 1
+  wait_battle_res      wipe 0 encounter 0: 1
