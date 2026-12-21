@@ -1,0 +1,51 @@
+party top_route_pull wipes first_wipe_route_pull first_deaths(before first wipe)
+ka 10 2 1 Viadok<Territorial Matriarch:> Tretrarrei<Thornclaw Gatherer:> Tuflashor<Thornclaw Gatherer:>
+kb 4 1 1 Saedraglia<Thornclaw Gatherer:> Tuflashor<Spirit of Hunger:> Kukokarn<Spirit of Hunger:>
+kc 11 1 10 Viadok<Curious Yearling:> Tretrarrei<Thornclaw Gatherer:> Tuflashor<Thornclaw Gatherer:>
+kd 10 2 1 Tretrarrei<Keen-Eyed Striker:> Viadok<Thornclaw Gatherer:> Tuflashor<Keen-Eyed Striker:>
+ke 11 2 1 Saedraglia<Thornclaw Gatherer:> Tretrarrei<Thornclaw Gatherer:> Kukokarn<Keen-Eyed Striker:>
+kf 10 2 1 Tretrarrei<Keen-Eyed Striker:> Kukokarn<Thornclaw Gatherer:> Viadok<Thornclaw Gatherer:>
+kg 10 2 1 Tuflashor<Spirit of Hunger:> Viadok<Keen-Eyed Striker:> Tretrarrei<Thornclaw Gatherer:>
+kh 10 2 1 Tretrarrei<Thornclaw Gatherer:> Kukokarn<Keen-Eyed Striker:> Kukokarn<Spirit of Hunger:>
+ki 10 2 1 Saedraglia<Spirit of Hunger:> Kukokarn<Keen-Eyed Striker:> Tuflashor<Spirit of Hunger:>
+kj 21 0 - 
+la 10 2 1 Saedraglia<Thornclaw Gatherer:> Tretrarrei<Keen-Eyed Striker:> Kukokarn<Thornclaw Gatherer:>
+lb 10 3 1 Kukokarn<Spirit of Hunger:> Tretrarrei<Keen-Eyed Striker:> Viadok<Territorial Matriarch:>
+lc 10 2 1 Kukokarn<Keen-Eyed Striker:> Viadok<Territorial Matriarch:> Tretrarrei<Keen-Eyed Striker:>
+ld 10 2 1 Viadok<Earthwhisper Tender:> Tuflashor<Thornclaw Gatherer:> Tretrarrei<Keen-Eyed Striker:>
+le 10 3 1 Tretrarrei<Thornclaw Gatherer:> Saedraglia<Spirit of Hunger:> Kukokarn<Keen-Eyed Striker:>
+lf 11 2 1 Tuflashor<Spirit of Hunger:> Tretrarrei<Spirit of Hunger:> Viadok<Territorial Matriarch:> Kukokarn<Thornclaw Gatherer:>
+lg 11 2 1 Kukokarn<Keen-Eyed Striker:> Tretrarrei<Spirit of Hunger:> Viadok<Thornclaw Gatherer:>
+lh 10 2 1 Viadok<Curious Yearling:> Tretrarrei<Territorial Matriarch:> Tuflashor<Territorial Matriarch:>
+li 10 2 1 Viadok<Territorial Matriarch:> Tretrarrei<Territorial Matriarch:> Tuflashor<Thornclaw Gatherer:>
+lj 21 0 - 
+
+party chain12_first_tag_to_stand_s tank_hp_at_stand alive@+15 alive@+30 alive@+60 tank_alive@+15/+30/+60
+ka 23.2 68 5 2 0 y/n/n
+kb 12.0 100 4 2 0 y/y/n
+kc 6.3 100 5 5 5 y/y/y
+kd 17.1 67 4 0 0 y/n/n
+ke 23.7 60 3 1 0 y/y/n
+kf 6.4 78 5 3 0 y/y/n
+kg 21.9 34 5 0 0 y/n/n
+kh 26.5 35 3 2 0 y/y/n
+ki 11.2 73 5 2 0 y/y/n
+kj 18.5 97 5 5 5 y/y/y
+la 14.6 74 4 2 0 y/y/n
+lb 20.2 49 5 3 0 y/y/n
+lc 14.7 76 5 0 0 y/n/n
+ld no stand
+le 17.4 33 4 3 0 y/y/n
+lf 19.6 58 5 1 0 y/n/n
+lg 8.0 97 5 3 0 y/y/n
+lh no stand
+li 17.1 34 5 0 0 y/n/n
+lj 11.6 100 5 5 5 y/y/y
+
+pooled over 18 +24 parties
+first gather without a stand (party lost before it): 2/18
+first tag -> stand s median 17.1; tank health at the stand median 67%
+members alive at stand +15/+30/+60 s, mean: 4.50 / 1.81 / 0.31
+tank alive at stand +15/+30/+60 s: 16/16 / 10/16 / 1/16
+route pull 10 reached (any time): 17/18; top route pull median 10.0, max 11
+first wipe at route pull 1: 17/18; parties with no wipe: 0
