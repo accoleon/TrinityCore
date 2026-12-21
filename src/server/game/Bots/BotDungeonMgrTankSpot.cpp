@@ -121,22 +121,24 @@ namespace
 
 namespace
 {
-    constexpr uint32 STAND_PACK_ROW_MS = 1000;
+    constexpr uint32 STAND_PACK_ROW_MS = 500;
     constexpr uint32 STAND_PACK_ROW_SPAN_MS = 60000;
     constexpr float STAND_PACK_NEAR_YD = 8.0f;
     constexpr std::size_t STAND_PACK_FAR_LISTED = 5;
 }
 
-/// Once a second for the first 60 s of a chained gather's stand, the tank writes the pack's compaction round it: the
+/// Every 0.5 s of a chained gather's walk and the first 60 s of its stand, the tank writes the pack's compaction round it: the
 /// creatures of the pack fighting the party, how many stand within 8 yd of the tank, their mean distance to their centroid,
-/// and the farthest ones with what holds them (a cast, a victim other than the tank, rooted or stunned).
+/// the farthest ones with what holds them (a cast, a victim other than the tank, rooted or stunned), the tank's position and
+/// facing and each creature's entry, position and health.
 void BotDungeonMgr::StandPackRow(Player* tank, Run& run)
 {
-    if (!run.Chain.StandAtMs || run.Pack.empty())
+    if ((!run.Chain.StandAtMs && !run.Chain.ChainGathering) || run.Pack.empty())
         return;
     uint32 const now = getMSTime();
-    uint32 const since = getMSTimeDiff(run.Chain.StandAtMs, now);
-    if (since > STAND_PACK_ROW_SPAN_MS || (run.Chain.StandPackRowMs && getMSTimeDiff(run.Chain.StandPackRowMs, now) < STAND_PACK_ROW_MS))
+    // the gather's walk (negative seconds, from the chain's start) and the stand's first 60 s
+    int32 const since = run.Chain.StandAtMs ? int32(getMSTimeDiff(run.Chain.StandAtMs, now)) : -int32(getMSTimeDiff(run.Chain.ChainStartMs, now));
+    if (since > int32(STAND_PACK_ROW_SPAN_MS) || (run.Chain.StandPackRowMs && getMSTimeDiff(run.Chain.StandPackRowMs, now) < STAND_PACK_ROW_MS))
         return;
     run.Chain.StandPackRowMs = now ? now : 1;
     Group const* const group = tank->GetGroup();
@@ -164,6 +166,10 @@ void BotDungeonMgr::StandPackRow(Player* tank, Run& run)
     }
     spread /= float(fighting.size());
     std::sort(fighting.begin(), fighting.end(), [](auto const& a, auto const& b) { return a.first > b.first; });
+    std::ostringstream units;
+    for (auto const& [yd, creature] : fighting)
+        units << (units.tellp() > 0 ? ";" : "") << creature->GetEntry() << ":" << int32(creature->GetPositionX() * 10.0f) / 10.0f << ":"
+              << int32(creature->GetPositionY() * 10.0f) / 10.0f << ":" << int32(creature->GetHealthPct());
     std::ostringstream far;
     std::size_t listed = 0;
     for (auto const& [yd, creature] : fighting)
@@ -180,7 +186,8 @@ void BotDungeonMgr::StandPackRow(Player* tank, Run& run)
     RunRow("pull", "stand_pack", tank, run.Group, run.InstanceId).UInt("chain", run.Chain.ChainId).Real("s", since / 1000.0)
         .UInt("fighting", uint32(fighting.size())).UInt("near", near).UInt("on_tank", onTank).Real("spread_yd", spread)
         .Real("far_yd", fighting.front().first).Bool("tank_moving", tank->isMoving()).Real("tank_hp_pct", tank->GetHealthPct())
-        .Str("far", far.str()).Emit();
+        .Str("far", far.str()).Real("tank_x", tank->GetPositionX()).Real("tank_y", tank->GetPositionY())
+        .Real("tank_o", tank->GetOrientation()).Bool("stand", run.Chain.StandAtMs != 0).Str("units", units.str()).Emit();
 }
 
 bool BotDungeonMgr::TankHoldsSpot(Player* tank, Unit* target, bool* gateChase)
