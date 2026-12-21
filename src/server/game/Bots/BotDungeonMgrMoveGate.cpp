@@ -47,6 +47,11 @@ namespace
     // or the walk cannot reach it) is given up, so the march never walks at an unreachable target for ever.
     constexpr uint32 BOT_DUNGEON_GATE_STALL_MS = 120000;
     constexpr uint32 BOT_DUNGEON_GATE_MAX_FAILS = 5;
+    // The gate's clocks run while the gate leads the walk. A gap this long between two evaluations (the party fought, or
+    // the route's pull came first) moves the clocks on by the gap; a gap of the second length also drops the chosen
+    // spawn, so the next is chosen from where the party stands now.
+    constexpr uint32 BOT_DUNGEON_GATE_GAP_MS = 2000;
+    constexpr uint32 BOT_DUNGEON_GATE_REPICK_GAP_MS = 15000;
     // A held use: a member sent walking to the spawn holds its feet for the walk and is not asked again for this long, so
     // the members already in reach start their channels meanwhile.
     constexpr uint32 BOT_DUNGEON_GATE_HELD_WALK_MS = 3000;
@@ -129,6 +134,22 @@ bool BotDungeonMgr::GateEval(Player* bot, Run& run, BotGuideStep const& step, ui
 
     if (!run.Gates.GateStartMs)
         run.Gates.GateStartMs = now ? now : 1;
+    else if (run.Gates.GateEvalMs)
+    {
+        uint32 const gap = getMSTimeDiff(run.Gates.GateEvalMs, now);
+        if (gap >= BOT_DUNGEON_GATE_GAP_MS)
+        {
+            run.Gates.GateStartMs += gap;
+            if (run.Gates.GateBestMs)
+                run.Gates.GateBestMs += gap;
+            if (gap >= BOT_DUNGEON_GATE_REPICK_GAP_MS && run.Gates.GateCur && now >= run.Gates.GateSettleMs)
+            {
+                run.Gates.GateCur = 0;
+                run.Gates.GateBestMs = 0;
+            }
+        }
+    }
+    run.Gates.GateEvalMs = now ? now : 1;
     if (getMSTimeDiff(run.Gates.GateStartMs, now) > BOT_DUNGEON_GATE_MAX_MS)
         return giveUp("timeout");
 

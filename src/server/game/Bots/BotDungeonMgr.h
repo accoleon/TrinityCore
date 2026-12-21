@@ -1061,6 +1061,7 @@ private:
             float GateBest = 0.0f;      // the puller's best 2D distance to the chosen spawn
             uint32 GateBestMs = 0;      // when it last improved by a yard or more
             uint32 GateStartMs = 0;
+            uint32 GateEvalMs = 0;      // the gate's last evaluation: a gap since it moves the gate's clocks on
             uint32 GateSettleMs = 0;
             uint32 GateTryMs = 0;
             uint32 GateMoveMs = 0;
