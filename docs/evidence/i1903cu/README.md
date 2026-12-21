@@ -28,8 +28,8 @@ Not Spinning Crane Kick: `cast_holds` (IsMovementPreventedByCasting) was 0 on 32
 | s to 90% within 8 yd | 8.8 | 10.2 | 10.9 (4/5) | 7.7 (5/7) |
 | spread +4 / +8 s | 5.45 / 4.51 | 6.9 / 3.3 | 7.0 / 2.5 | 5.9 / 3.1 |
 | parties reaching the stand | - | 9/9 | 5/9 | 7/9 |
-| tank alive +15 / +30 / +60 | alive | 9/9, 8/9, 1/9 | 5/5, 4/5, 0/5 | 6/7, 5/7, 0/7 |
-| members alive +15/+30/+60 (mean) | 5 | 4.67 / 3.33 / 0.56 | 5 / 3 / 0 | 4.1 / 3.0 / 0 |
+| tank alive +15 / +30 / +60 | alive | 9/9, 8/9, 1/9 | 5/5, 4/5, 0/5 | 6/7, 4/7, 0/7 |
+| members alive +15/+30/+60 (mean) | 5 | 4.67 / 3.33 / 0.56 | 5 / 3 / 0 | 3.71 / 2.57 / 0 |
 | kills by +15 / +30 s (median) | pack dying +30..+40 | 0 / 2 | 0 / 4 | 0 / 4 |
 | route pull 10 reached | - | 4/9 | 9/9 (top 10-11) | 9/9 (top 10-11) |
 
