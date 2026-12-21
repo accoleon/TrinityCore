@@ -1,0 +1,68 @@
+## Pulls of The Hoardmonger (encounter, party, result, duration s, deaths, boss health at the end %)
+   1 hj  inst   10 kill     29.8 deaths   0 boss   0.0%
+   2 hg  inst    2 wipe    114.3 deaths   6 boss  65.3%
+   4 hf  inst    7 wipe     50.2 deaths   6 boss  83.8%
+   5 hg  inst    2 wipe    125.1 deaths   5 boss  72.5%
+   6 hd  inst    1 wipe    128.1 deaths   6 boss  83.0%
+   7 hc  inst    5 wipe     51.9 deaths   6 boss  83.8%
+   8 he  inst    6 wipe     94.7 deaths   6 boss  86.3%
+   9 hh  inst    8 wipe     82.5 deaths   5 boss  90.6%
+  10 hg  inst    2 wipe     95.2 deaths   4 boss  66.4%
+  11 hf  inst    7 wipe    123.9 deaths   6 boss  75.0%
+  12 hh  inst    8 wipe    127.4 deaths   6 boss  76.7%
+  13 hd  inst    1 wipe     51.5 deaths   3 boss  82.0%
+  14 he  inst    6 wipe     55.3 deaths   4 boss  82.1%
+  15 hc  inst    5 wipe    112.1 deaths   6 boss  66.4%
+  16 ha  inst    3 wipe     92.3 deaths   6 boss  75.4%
+  18 hf  inst    7 wipe     94.1 deaths   4 boss  72.3%
+  19 hh  inst    8 wipe     52.7 deaths   3 boss  82.2%
+  20 hi  inst    9 wipe     92.3 deaths   4 boss  72.2%
+  21 hc  inst    5 wipe     52.4 deaths   4 boss  79.5%
+  22 ha  inst    3 wipe     52.6 deaths   3 boss  77.7%
+
+pulls 20, kills 1 [(1, 29.752)], wipes 19
+duration median 92.3 s, max 128.1 s; open > 300 s: 0
+
+## Deaths by spell (all pulls)
+   1234681 Ravenous Bellow      39
+   1234734 Spoiled Supplies     22
+         0 melee                14
+   1235125 Hearty Bellow        8
+   1234846 Toxic Spores         7
+   1245593 Putrid Burst         3
+
+## Deaths per party (all pulls)
+  ha 9
+  hc 16
+  hd 9
+  he 10
+  hf 16
+  hg 15
+  hh 14
+  hi 4
+  hj 0
+
+## Damage taken from The Hoardmonger per hit (amount + absorbed), all pulls
+   1234681 Ravenous Bellow      hits  1590 per hit     230527 max 1196816
+         0 melee                hits   214 per hit    1373442 max 1099934
+   1234734 Spoiled Supplies     hits   294 per hit     539284 max 700383
+   1234846 Toxic Spores         hits   460 per hit     128312 max 415008
+   1235125 Hearty Bellow        hits    57 per hit     351140 max 1170598
+   1245593 Putrid Burst         hits    12 per hit     803881 max 896581
+   1235405 Bonespiked           hits    34 per hit      81162 max 99111
+
+## Boss casts that started (Server.log, result 0)
+   1234681 47
+   1234233 38
+   1234021 20
+   1235129 17
+   1235125 3
+
+## Wipe recovery: death calls (Group.recovery call) in the window
+  release              wipe 1 encounter 0: 87
+  wait_encounter_end   wipe 1 encounter 1: 29
+  wait_battle_res      wipe 0 encounter 1: 24
+  wait_encounter_end   wipe 0 encounter 1: 22
+  wait_res             wipe 0 encounter 0: 22
+  release              wipe 0 encounter 0: 9
+  wait_battle_res      wipe 0 encounter 0: 4
