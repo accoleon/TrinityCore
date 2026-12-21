@@ -1668,7 +1668,7 @@ struct SmartScriptHolder
 {
     SmartScriptHolder() : entryOrGuid(0), source_type(SMART_SCRIPT_TYPE_CREATURE)
         , event_id(0), link(0), event(), action(), target(), timer(0), priority(DEFAULT_PRIORITY), active(false), runOnce(false)
-        , enableTimed(false) { }
+        , enableTimed(false), noTargetSinceMs(0) { }
 
     int64 entryOrGuid;
     SmartScriptType source_type;
@@ -1690,6 +1690,8 @@ struct SmartScriptHolder
     bool active;
     bool runOnce;
     bool enableTimed;
+    // Game time (ms, never 0) at which an in-combat timed cast first found no target, 0 while it is not waiting.
+    uint32 noTargetSinceMs;
 
     operator bool() const { return entryOrGuid != 0; }
     // Default comparision operator using priority field as first ordering field

@@ -277,6 +277,9 @@ void SmartScript::ProcessEventsFor(SMART_EVENT e, Unit* unit, uint32 var0, uint3
 
 namespace
 {
+// A no-target wait shorter than this (a target briefly out of range) keeps the cast due at once.
+constexpr uint32 NO_TARGET_REDRAW_MS = 2000;
+
 template <typename Result, typename ConcreteActionImpl = Scripting::v2::ActionResult<Result>, typename... Args>
 static std::shared_ptr<ConcreteActionImpl> CreateTimedActionListWaitEventFor(SmartScriptHolder const& e, Args&&... args)
 {
@@ -572,10 +575,27 @@ void SmartScript::ProcessAction(SmartScriptHolder& e, Unit* unit, uint32 var0, u
                 // Its linked events run with the cast, not with each retry.
                 if (me && e.GetEventType() == SMART_EVENT_UPDATE_IC)
                 {
+                    if (!e.noTargetSinceMs)
+                        e.noTargetSinceMs = std::max<uint32>(1, GameTime::GetGameTimeMS());
                     RetryLater(e, true);
                     return;
                 }
                 break;
+            }
+
+            // A timed cast that waited for a target longer than a moment draws its initial timer again from the moment
+            // a target is there, so creatures held together (a pack dragged out of reach of every player but its top
+            // threat) do not all cast in the same second once the players come in range.
+            if (me && e.GetEventType() == SMART_EVENT_UPDATE_IC && e.noTargetSinceMs)
+            {
+                uint32 const now = GameTime::GetGameTimeMS();
+                uint32 const waited = now >= e.noTargetSinceMs ? now - e.noTargetSinceMs : 0;
+                e.noTargetSinceMs = 0;
+                if (waited >= NO_TARGET_REDRAW_MS && e.event.minMaxRepeat.max > 0)
+                {
+                    RecalcTimer(e, e.event.minMaxRepeat.min, e.event.minMaxRepeat.max);
+                    return;
+                }
             }
 
             if (e.action.cast.targetsLimit > 0 && targets.size() > e.action.cast.targetsLimit)
@@ -3776,6 +3796,7 @@ void SmartScript::ProcessEvent(SmartScriptHolder& e, Unit* unit, uint32 var0, ui
 
 void SmartScript::InitTimer(SmartScriptHolder& e)
 {
+    e.noTargetSinceMs = 0;
     switch (e.GetEventType())
     {
         //set only events which have initial timers
