@@ -1,0 +1,51 @@
+party top_route_pull wipes first_wipe_route_pull first_deaths(before first wipe)
+wa 11 2 1 Kukokarn<Spirit of Hunger:> Saedraglia<Spirit of Hunger:> Viadok<Keen-Eyed Striker:> Tuflashor<Territorial Matriarch:>
+wb 11 2 1 Tuflashor<Keen-Eyed Striker:> Kukokarn<Spirit of Hunger:> Tretrarrei<Spirit of Hunger:> Saedraglia<Spirit of Hunger:>
+wc 11 2 1 Tuflashor<Keen-Eyed Striker:> Tretrarrei<Thornclaw Gatherer:> Viadok<Territorial Matriarch:>
+wd 10 3 1 Kukokarn<Keen-Eyed Striker:> Tretrarrei<Thornclaw Gatherer:> Saedraglia<Earthwhisper Tender:>
+we 10 2 1 Tuflashor<Keen-Eyed Striker:> Tretrarrei<Thornclaw Gatherer:> Kukokarn<Keen-Eyed Striker:>
+wf 10 2 1 Viadok<Territorial Matriarch:> Tretrarrei<Keen-Eyed Striker:> Tuflashor<Thornclaw Gatherer:>
+wg 11 3 1 Viadok<Territorial Matriarch:> Tretrarrei<Territorial Matriarch:> Kukokarn<Thornclaw Gatherer:>
+wh 11 3 1 Kukokarn<Keen-Eyed Striker:> Tretrarrei<Keen-Eyed Striker:> Kukokarn<Spirit of Hunger:>
+wi 12 2 1 Tretrarrei<Thornclaw Gatherer:> Saedraglia<Thornclaw Gatherer:> Viadok<Thornclaw Gatherer:> Tuflashor<Spirit of Hunger:>
+wj 26 0 - 
+xa 10 3 1 Tretrarrei<Thornclaw Gatherer:> Viadok<Spirit of Hunger:> Tuflashor<Earthwhisper Tender:>
+xb 11 3 1 Tretrarrei<Keen-Eyed Striker:> Tuflashor<Keen-Eyed Striker:> Viadok<Territorial Matriarch:>
+xc 11 3 1 Saedraglia<Keen-Eyed Striker:> Kukokarn<Keen-Eyed Striker:> Tretrarrei<Thornclaw Gatherer:>
+xd 12 2 1 Viadok<Spirit of Hunger:> Saedraglia<Spirit of Hunger:> Tretrarrei<Territorial Matriarch:> Kukokarn<Thornclaw Gatherer:>
+xe 11 2 1 Viadok<Spirit of Hunger:> Tretrarrei<Spirit of Hunger:> Viadok<Thornclaw Gatherer:>
+xf 10 2 1 Kukokarn<Thornclaw Gatherer:> Viadok<Territorial Matriarch:> Tuflashor<Territorial Matriarch:>
+xg 10 2 1 Tuflashor<Thornclaw Gatherer:> Viadok<Territorial Matriarch:> Tretrarrei<Earthwhisper Tender:>
+xh 11 2 1 Tuflashor<Keen-Eyed Striker:> Kukokarn<Spirit of Hunger:> Viadok<Territorial Matriarch:> Tretrarrei<Territorial Matriarch:>
+xi 10 2 1 Viadok<Spirit of Hunger:> Kukokarn<Thornclaw Gatherer:> Saedraglia<Territorial Matriarch:>
+xj 26 0 - 
+
+party chain12_first_tag_to_stand_s tank_hp_at_stand alive@+15 alive@+30 alive@+60 tank_alive@+15/+30/+60
+wa 16.0 95 5 4 0 y/y/n
+wb 15.6 85 5 5 3 y/y/y
+wc 18.8 97 4 3 0 y/y/n
+wd 16.2 75 2 1 0 y/y/n
+we 15.6 38 3 3 0 y/y/n
+wf 19.0 8 5 5 0 y/y/n
+wg 17.9 80 5 5 0 y/y/n
+wh 14.3 89 4 2 0 y/n/n
+wi 14.7 68 5 3 0 y/y/n
+wj 9.4 89 5 5 5 y/y/y
+xa 18.8 48 5 4 0 y/y/n
+xb 17.4 100 5 4 0 y/y/n
+xc 23.9 48 3 2 0 y/y/n
+xd no stand
+xe no stand
+xf 8.6 80 5 5 0 y/y/n
+xg 16.5 81 4 4 0 y/y/n
+xh 22.2 17 4 3 0 y/y/n
+xi no stand
+xj 14.5 98 5 5 5 y/y/y
+
+pooled over 9 +24 parties
+first gather without a stand (party lost before it): 3/9
+first tag -> stand s median 18.1; tank health at the stand median 64%
+members alive at stand +15/+30/+60 s, mean: 4.33 / 3.67 / 0.00
+tank alive at stand +15/+30/+60 s: 6/6 / 6/6 / 0/6
+route pull 10 reached (any time): 9/9; top route pull median 11, max 12
+first wipe at route pull 1: 9/9; parties with no wipe: 0
