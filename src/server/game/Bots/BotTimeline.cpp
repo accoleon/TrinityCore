@@ -322,11 +322,15 @@ BotTimeline::View BotTimeline::Evaluate(List const& list, uint32 memberIndex, ui
             else
             {
                 float amount = ev.Amount;
-                Entry const& entry = list.Entries[uint32(ev.Entry)];
-                if (entry.Targets[ev.TargetIndex].Halved)
-                    amount *= 2.0f;
-                if (honourKicks && isKicked(ev.Entry))
-                    amount = 0.0f;
+                // A damage event with no entry (an enemy aura's tick already on the member) is never halved or kicked.
+                if (ev.Entry >= 0)
+                {
+                    Entry const& entry = list.Entries[uint32(ev.Entry)];
+                    if (entry.Targets[ev.TargetIndex].Halved)
+                        amount *= 2.0f;
+                    if (honourKicks && isKicked(ev.Entry))
+                        amount = 0.0f;
+                }
                 if (useClaims)
                     for (ExternalClaim const& claim : claims)
                         if (claim.EffectEndMs + 0u >= list.BuiltMs + ev.Ms)

@@ -1121,7 +1121,7 @@ namespace
                     else
                     {
                         float amount = ev.Amount;
-                        if (ev.Entry == unhalve && list->Entries[uint32(ev.Entry)].Targets[ev.TargetIndex].Halved)
+                        if (unhalve >= 0 && ev.Entry == unhalve && list->Entries[uint32(ev.Entry)].Targets[ev.TargetIndex].Halved)
                             amount *= 2.0f;
                         w.Damage += amount;
                         float const absorbed = std::min(shield, amount);
