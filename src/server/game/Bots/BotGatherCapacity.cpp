@@ -57,8 +57,8 @@ namespace
 
     constexpr uint32 TRACK_MS = 1000;
     // The party's damage on n creatures stacked: seed × M × n^a (area spells full up to a few targets, capped past them,
-    // single-target spells on one), FOCUS_SHARE of it on the lowest creature. The seed curve (M = 1, a = SEED_AOE_EXP) is the
-    // prior of the fit; a and M stay inside their bounds.
+    // single-target spells on one), FOCUS_SHARE of it on the lowest creature. The seed curve (M = SEED_DAMAGE_MULT, a =
+    // SEED_AOE_EXP) is the prior of the fit; a and M stay inside their bounds.
     constexpr double SEED_AOE_EXP = 0.6;
     constexpr double MIN_AOE_EXP = 0.2;
     constexpr double MAX_AOE_EXP = 1.0;
@@ -69,15 +69,16 @@ namespace
     // the tank; the draw ends at the first such sample with STACK_SHARE of the decision's living creatures fighting.
     constexpr float STACK_YD = 8.0f;
     constexpr double STACK_SHARE = 0.8;
-    constexpr double SEED_DRAW_SEC = 12.0;
-    // Seeds: each member's `BotOutputModel` single-target rate (boss pulls) times SEED_DAMAGE_FACTOR; the share of the rows'
-    // raw incoming that reaches a member's health (the tank's Stagger, absorbs, and our creatures' hits against the reference
-    // rows a seed row carries); the party's healing received a second, the healer's model rate plus SEED_SELF_HEAL_PCT of the
-    // tank's maximum health a second.
+    constexpr double SEED_DRAW_SEC = 13.0;
+    // Seeds: each member's `BotOutputModel` single-target rate (boss pulls) times SEED_DAMAGE_FACTOR, and M (the stacked damage
+    // over that rate) as the curve's prior; the share of the rows' raw incoming that reaches a member's health (the tank's
+    // Stagger and absorbs; the other members take more than the reference rows a seed row carries); the party's healing
+    // received a second, the healer's model rate plus SEED_SELF_HEAL_PCT of the tank's maximum health a second.
     constexpr double SEED_DAMAGE_FACTOR = 2.5;
-    constexpr double SEED_TANK_REACH = 0.15;
-    constexpr double SEED_OTHER_REACH = 0.6;
-    constexpr double SEED_SELF_HEAL_PCT = 0.08;
+    constexpr double SEED_DAMAGE_MULT = 1.4;
+    constexpr double SEED_TANK_REACH = 0.28;
+    constexpr double SEED_OTHER_REACH = 1.0;
+    constexpr double SEED_SELF_HEAL_PCT = 0.12;
     // The raw incoming on the tank a creature-second at +24 when no creature of the chain has a row (scaled by the level).
     constexpr double SEED_INFLOW_PER_CREATURE = 110000.0;
     constexpr double SEED_OTHER_PER_TANK = 0.5;
@@ -307,7 +308,7 @@ namespace
         if (fit.Seeded)
             return;
         fit.Seeded = true;
-        fit.DamageMult = 1.0;
+        fit.DamageMult = SEED_DAMAGE_MULT;
         fit.AoeExp = SEED_AOE_EXP;
         fit.DrawSec = SEED_DRAW_SEC;
         fit.DrawWeight = SEED_WEIGHT_SEC;
@@ -338,8 +339,8 @@ namespace
             double const x = std::log(n), z = std::log(y);
             sw += w; sx += w * x; sy += w * z; sxx += w * x * x; sxy += w * x * z;
         };
-        add(1.0, 1.0, SEED_WEIGHT_SEC);
-        add(8.0, std::pow(8.0, SEED_AOE_EXP), SEED_WEIGHT_SEC);
+        add(1.0, SEED_DAMAGE_MULT, SEED_WEIGHT_SEC);
+        add(8.0, SEED_DAMAGE_MULT * std::pow(8.0, SEED_AOE_EXP), SEED_WEIGHT_SEC);
         for (uint32 n = 1; n <= CURVE_MAX; ++n)
             if (fit.CurveSec[n] > 0.0)
                 add(double(n), fit.CurveDamage[n] / fit.CurveSec[n], fit.CurveSec[n]);
