@@ -1052,7 +1052,16 @@ class spell_rog_restless_blades : public AuraScript
     {
         if (Optional<int32> spentCP = GetFinishingMoveCPCost(procInfo.GetProcSpell()))
         {
-            Milliseconds cdExtra = -duration_cast<Milliseconds>(FloatSeconds(aurEff->GetAmount() * *spentCP * 0.1));
+            // EFFECT_0 is tenths of a second per combo point. Triple Threat 1214935 and Jackpot 1214937 (three or more Roll the
+            // Bones sets) raise it by their EFFECT_3 percent, read here because the passive's amount is fixed when it is learned.
+            float perComboPoint = float(aurEff->GetSpellEffectInfo().CalcBaseValue(GetTarget(), nullptr, 0, -1)) * 0.1f;
+            for (uint32 set : { 1214935u, 1214937u })
+                if (AuraEffect const* bonus = GetTarget()->GetAuraEffect(set, EFFECT_3))
+                {
+                    AddPct(perComboPoint, bonus->GetAmount());
+                    break;
+                }
+            Milliseconds cdExtra = -duration_cast<Milliseconds>(FloatSeconds(perComboPoint * *spentCP));
 
             SpellHistory* history = GetTarget()->GetSpellHistory();
             for (uint32 spellId : Spells)
@@ -1728,7 +1737,8 @@ class spell_rog_finisher_combo_point_damage : public SpellScript
         {
             if (AuraEffect const* ace = caster->GetAuraEffect(AceUpYourSleeve, EFFECT_0))
             {
-                if (roll_chance(ace->GetAmount() * spent))
+                // The chance counts a supercharged combo point's bonus, as the finisher's damage does.
+                if (roll_chance(ace->GetAmount() * (spent + _superchargeBonus)))
                 {
                     caster->CastSpell(caster, AceUpYourSleeveEnergize, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
                     caster->GetSpellHistory()->ResetCooldown(BetweenTheEyes, true);

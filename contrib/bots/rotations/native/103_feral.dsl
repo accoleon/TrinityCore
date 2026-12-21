@@ -85,8 +85,9 @@ when knows(1822) and self_level >= 10 and ready(1822) and in_combat and victim a
 when knows(1822) and self_level >= 10 and ready(1822) and in_combat and power(4) <= 4 and target_enemies_within(8) < 3 and boss_missing_my_aura(155722, 4500) -> cast 1822 boss_missing_my_aura(155722, 4500)
 # Double-Clawed Rake 391700 in a pack (SimulationCraft aoe_builder `rake,target_if=refreshable` before Swipe, the +24
 # reference Feral's Rake bleed on 20 enemies in 125 s): Rake an enemy within 8 yd without the druid's Rake before Swipe,
-# except inside Incarnation/Berserk or on Clearcasting 135700, where Swipe goes first.
-when knows(1822) and knows(391700) and self_level >= 10 and ready(1822) and in_combat and victim and power(4) <= 4 and target_enemies_within(8) >= 2 and not has_aura(102543) and not has_aura(106951) and not has_aura(135700) and enemy_without_my_aura(155722, 8) -> cast 1822 enemy_without_my_aura(155722, 8)
+# inside Incarnation/Berserk and on Clearcasting 135700 too (the aoe_builder's Rake line precedes both Swipe lines, and the
+# reference opens its first stand with four Double-Clawed Rakes, 32.4-35.4 s, before its Swipes).
+when knows(1822) and knows(391700) and self_level >= 10 and ready(1822) and in_combat and victim and power(4) <= 4 and target_enemies_within(8) >= 2 and enemy_without_my_aura(155722, 8) -> cast 1822 enemy_without_my_aura(155722, 8)
 # step 16: 1249752 Waiting for Energy
 include _kits/buff.dsl 1249752 10
 # step 17: 213764 Swipe (every enemy within 8 yd of the druid)

@@ -66,6 +66,9 @@ when knows(845) and ready(845) and in_combat and victim and affordable(845) and 
 when knows(7384) and ready(7384) and in_combat and victim and target_enemies_within(8) >= 3 and knows(262150) and charges(7384) >= 2 -> cast 7384 victim
 when knows(7384) and ready(7384) and in_combat and victim and target_enemies_within(8) >= 3 and knows(262150) -> cast 7384 victim
 when knows(163201) and ready(163201) and in_combat and victim and target_enemies_within(8) >= 3 and (target_hp_pct < 20 or (knows(281001) and target_hp_pct < 35)) and affordable(163201) -> cast 163201 victim
+# A pack enemy in melee reach inside Execute's phase when the target is not: the stand's creatures fall below 35% at
+# different times, and the reference Arms Executes 14.2 a minute in its first stand's 15 s against ours 9.5 on the target alone.
+when knows(163201) and ready(163201) and in_combat and victim and target_enemies_within(8) >= 3 and affordable(163201) and first(nearby_enemies, distance <= 3 and (hp_pct < 20 or (knows(281001) and hp_pct < 35))) -> cast 163201 first(nearby_enemies, distance <= 3 and (hp_pct < 20 or (knows(281001) and hp_pct < 35)))
 when knows(12294) and ready(12294) and in_combat and victim and target_enemies_within(8) >= 3 and affordable(12294) -> cast 12294 victim
 when knows(7384) and ready(7384) and in_combat and victim and target_enemies_within(8) >= 3 -> cast 7384 victim
 # Single target after SimulationCraft's midnight slayer_st / slayer_execute lists: Sweeping Strikes on two or more targets,

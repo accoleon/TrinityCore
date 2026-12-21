@@ -5145,7 +5145,7 @@ class spell_dru_rip : public AuraScript
 
         if (Unit* caster = GetCaster())
         {
-            // 0.01 * $AP * cp
+            // The tick is effect 0's attack power share alone: combo points lengthen Rip, they do not raise its tick.
             int32 cp = caster->GetPower(POWER_COMBO_POINTS);
 
             // Idol of Feral Shadows. Can't be handled as SpellMod due its dependency from CPs
@@ -5154,8 +5154,6 @@ class spell_dru_rip : public AuraScript
             // Idol of Worship. Can't be handled as SpellMod due its dependency from CPs
             else if (AuraEffect const* auraEffIdolOfWorship = caster->GetAuraEffect(SPELL_DRUID_IDOL_OF_WORSHIP, EFFECT_0))
                 amount += cp * auraEffIdolOfWorship->GetAmount();
-
-            amount += CalculatePct(caster->GetTotalAttackPowerValue(BASE_ATTACK), cp);
         }
     }
 
