@@ -37,6 +37,7 @@ def members(sfx):
     return [(g, n) for g, n in c.execute("select guid, name from bot where name like ?", ('%' + sfx,))]
 
 out = []
+gates = {}
 for sfx in sorted(parties):
     P = parties[sfx]; t0 = P['t0']
     mem = members(sfx)
@@ -122,19 +123,38 @@ for sfx in sorted(parties):
         else: k = 'wait:other'
         cls.append(k)
     rp12 = rp.get(to_route)
+    # the gate and The Hoardmonger
+    g = {'picks': 0, 'uses': 0, 'stalled': 0, 'first_use': None, 'done': None, 'failed': None, 'boss': None}
+    for t, ty, payload in c.execute(f"select t, type, payload from event where run_id=? and guid in ({q}) and feature='gate' and t>=? order by t", (run, t0)):
+        p = json.loads(payload); s_ = round((t - t0) / 1000)
+        if ty == 'pick': g['picks'] += 1
+        elif ty == 'use' and p.get('result') == 'used':
+            g['uses'] += 1; g['first_use'] = g['first_use'] if g['first_use'] is not None else s_
+        elif ty == 'use': g['stalled'] += 1
+        elif ty == 'done' and g['done'] is None: g['done'] = s_
+        elif ty == 'failed' and g['failed'] is None: g['failed'] = s_ if p.get('reason') != 'timeout' else f"{s_} timeout"
+    for (t,) in c.execute(f"select min(t) from event where run_id=? and guid in ({q}) and feature='pull' and type='engaged' and json_extract(payload,'$.entry')=241812 and t>=?", (run, t0)):
+        g['boss'] = round((t - t0) / 1000) if t else None
+    gates[sfx] = g
     out.append((sfx, P['key'], rp, rp12, cls, gate_failed))
 
 kinds = ['fight', 'draw', 'walk', 'wait:healer_hold', 'wait:regroup', 'wait:gate_use', 'wait:patrol', 'wait:pull_held', 'wait:after_gate_failed', 'wait:other']
-for label, cut in (('key start to route pull %d' % to_route, 'rp'), ('key start to %d s' % end_s, 'end')):
+for label, cut in (('key start to route pull %d' % to_route, 'rp'), ('route pull %d to The Hoardmonger engaged' % to_route, 'gate'), ('key start to %d s' % end_s, 'end')):
     print(f'\n## {label} (seconds per party)\n')
     print('| party | key | span s | ' + ' | '.join(kinds) + ' |')
     print('|---|---|---|' + '---|' * len(kinds))
     tot = collections.defaultdict(list)
     for sfx, key, rp, rp12, cls, gf in out:
+        lo = 0
         span = int(rp12) if cut == 'rp' and rp12 is not None else (len(cls) if cut == 'end' else None)
+        if cut == 'gate':
+            boss = gates[sfx]['boss']
+            span = None
+            if rp12 is not None and boss is not None:
+                lo, span = int(rp12), int(boss) - int(rp12)
         if span is None:
             print(f'| {sfx} | {key} | - |' + ' - |' * len(kinds)); continue
-        cnt = collections.Counter(cls[:span])
+        cnt = collections.Counter(cls[lo:lo + span])
         if key == 24:
             for k in kinds: tot[k].append(cnt.get(k, 0))
             tot['span'].append(span)
@@ -152,3 +172,12 @@ for sfx, key, rp, _, _, gf in out:
     if key == 24:
         for n in rp: med[n].append(rp[n])
 print('| +24 median (parties reaching) | 24 | ' + ' | '.join(f'{statistics.median(med[n]):.0f} ({len(med[n])})' if med[n] else '-' for n in allrp) + ' | |')
+
+print('\n## The offering gate and The Hoardmonger (s from key start)\n')
+print('| party | key | route pull %d | gate first use | uses | spawns given up (stalled) | gate done | gate failed | Hoardmonger engaged | route pull %d -> engaged s |' % (to_route, to_route))
+print('|---|---|---|---|---|---|---|---|---|---|')
+for sfx, key, rp, rp12, cls, gf in out:
+    g = gates[sfx]
+    d = (g['boss'] - rp12) if (g['boss'] is not None and rp12 is not None) else '-'
+    f = lambda v: '-' if v is None else (f'{v:.0f}' if isinstance(v, float) else str(v))
+    print(f"| {sfx} | {key} | {f(rp12)} | {f(g['first_use'])} | {g['uses']} | {g['stalled']} | {f(g['done'])} | {f(g['failed'])} | {f(g['boss'])} | {d if d == '-' else round(d)} |")
