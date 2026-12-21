@@ -1103,7 +1103,7 @@ constexpr uint32 InFlightMs = 2000;
 // any Striker's Razor Dive 1238439 (10 s): the Strikers of one pack spread over the party. When every such player bleeds,
 // one of the bleeding players. When its previous victim is among the candidates the Striker dives it again at
 // KeepVictimPct, else the pick is uniform. The previous victim is kept in the Striker's own SmartScript stored-target
-// list, so it dies with the creature. With no player in reach the SmartAI pick stands. The pick is logged at INFO on
+// list, so it dies with the creature. With no player in reach the SmartAI pick stands. The pick is logged at DEBUG on
 // scripts.nalorakk.
 class spell_den_of_nalorakk_razor_dive : public SpellScript
 {
@@ -1179,7 +1179,7 @@ class spell_den_of_nalorakk_razor_dive : public SpellScript
             smart->GetScript()->StoreTargetList({ picked }, DenOfNalorakkRazorDive::STORED_VICTIM_ID);
             smart->GetScript()->StoreCounter(DenOfNalorakkRazorDive::STORED_VICTIM_ID, GameTime::GetGameTimeMS(), 1);
         }
-        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Keen-Eyed Striker {}: Razor Dive at {} ({}, {} clean, {} bleeding)", GameTime::GetGameTimeMS(),
+        TC_LOG_DEBUG("scripts.nalorakk", "[{}] i{} Keen-Eyed Striker {}: Razor Dive at {} ({}, {} clean, {} bleeding)", GameTime::GetGameTimeMS(),
             striker->GetInstanceId(), striker->GetGUID().ToString(), picked->GetName(), how, clean.size(), bleeding.size());
     }
 
