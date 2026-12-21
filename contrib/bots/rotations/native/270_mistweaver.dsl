@@ -57,12 +57,20 @@ when knows(116849) and self_level >= 10 and ready(116849) and group_tank and tar
 when knows(116849) and self_level >= 10 and ready(116849) and target_projected_hp_pct <= 20 and not target_external_claimed -> cast 116849 party_member
 # Item 1033: Revival when Bot.Timeline.GroupCooldownMembers members are projected deadly, one per window (party claim).
 include _kits/group_cd.dsl 115310
+# In a party (under 10 members) no stand puts three members under the deadly floor: Revival when the party's projected
+# health loss within 6 s sums to 260 percent of a member's health (`party_incoming_pct`, the health-scale projection), one per
+# window: a healing cooldown, at Restoration Shaman's Healing Tide Totem threshold.
+include _kits/group_cd_party.dsl 115310 260
 # Item 1188: Restoral 388615 (the Revival choice node: "Heals all party and raid members within 40 yds" and clears Poison and Disease)
 # is the group cooldown when the build takes it: on the same deadly projection as Revival, else with 3 members at or below 60 percent.
 # In a raid (more than five members) retail Mistweavers do not cast it on a raid finder boss: only when half the raid is at or below
 # 40 percent, a raid-wide emergency the encounters do not produce.
 when knows(388615) and ready(388615) and deadly_count >= group_cooldown_members and not group_cooldown_claimed and group_members <= 5 -> cast 388615
 when knows(388615) and ready(388615) and in_combat and group_members > 5 and count(party_members, hp_pct <= 40) * 2 >= group_members and not group_cooldown_claimed -> cast 388615
+# In a party (under 10 members) no stand puts three members under the deadly floor: Restoral when the party's projected
+# health loss within 6 s sums to 260 percent of a member's health (`party_incoming_pct`, the health-scale projection), one per
+# window: a healing cooldown, at Restoration Shaman's Healing Tide Totem threshold.
+include _kits/group_cd_party.dsl 388615 260
 # The instance controller's sequence plan: the raid cooldown its order names, issued shortly before the planned
 # raid damage window (assigned_group_cooldown_spell); group_cooldown_claimed lets the order's holder through.
 include _kits/group_cd_assigned.dsl 115310
@@ -120,7 +128,9 @@ when knows(124682) and ready(124682) and (has_aura(443112) or (has_aura(1260565)
 # Thunder Focus Tea up and nobody hurt: spend it on Renewing Mist (duration +10 s) on the tank.
 when knows(115151) and ready(115151) and has_aura(116680) and group_tank -> cast 115151 group_tank
 # Item 1033: pre-Renewing Mist on the first member with enemy damage worth 15 percent of its health landing within Bot.Heal.LeadMs.
-when knows(115151) and ready(115151) -> cast 115151 first(party_members, incoming_pct(lead_absorb) >= 15 and not has_aura(119611))
+# In a party (under 10 members) the member's projected loss on the health scale (`projected_loss_pct`: casts, the melee on it and of the pack walking in, bleeds, its Stagger and absorbs), the cast-only `incoming_pct` in a raid.
+when knows(115151) and ready(115151) and group_members < 10 -> cast 115151 first(party_members, projected_loss_pct(lead_absorb) >= 15 and not has_aura(119611))
+when knows(115151) and ready(115151) and group_members >= 10 -> cast 115151 first(party_members, incoming_pct(lead_absorb) >= 15 and not has_aura(119611))
 # Renewing Mist on the tank in combat, refreshed in its last 2 s.
 when knows(115151) and ready(115151) and in_combat and group_tank and target_aura_remaining(119611) <= 2000 -> cast 115151 group_tank
 # Enveloping Mist: the tank below 70 percent, anyone below 60 percent, without it, while mana is at 30 percent or more.

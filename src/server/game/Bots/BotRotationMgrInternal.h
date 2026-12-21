@@ -243,7 +243,13 @@ namespace BotRotationDetail
 
 namespace BotRotationDetail
 {
+    /// How long \a enemy cannot swing: a cast bar or a stopping channel, a stun, incapacitate or fear (its aura's time
+    /// left); with \a rootToo a root as well (it cannot walk in). 0 when free.
+    uint32 MeleeHoldMs(Unit* enemy, bool rootToo);
     bool MeleeSwingDelayMs(Unit* enemy, uint32& delayMs);
+    /// \a enemy chases \a victim into its melee reach (its chase movement on \a victim, with no range or a range inside
+    /// reach): a creature walking in. A caster holding its range, or one standing still, never arrives.
+    bool ChasesIntoMelee(Unit* enemy, Unit* victim);
     BotEvent& FightSpan(BotEvent& ev, Player const* bot);
     void ClosePoolWait(Player* bot, BotRotationState& state, char const* outcome);
     char const* SpellCastResultName(SpellCastResult result);

@@ -25,6 +25,7 @@
 #include "Log.h"
 #include "Map.h"
 #include "MotionMaster.h"
+#include <cmath>
 #include "Creature.h"
 #include "Player.h"
 #include "ObjectAccessor.h"
@@ -67,7 +68,7 @@ void BotHealPredict::Load()
         .UInt("lead_external_ms", _leadMs[1]).UInt("lead_heal_ms", _leadMs[2]).Emit();
 }
 
-void BotHealPredict::OnDamage(Unit const* victim, uint64 damage, uint64 absorbed, bool selfTick)
+void BotHealPredict::OnDamage(Unit const* victim, uint64 damage, uint64 absorbed, bool selfTick, bool physical)
 {
     if (!IsEnabled() || !victim || (!damage && !absorbed))
         return;
@@ -77,7 +78,7 @@ void BotHealPredict::OnDamage(Unit const* victim, uint64 damage, uint64 absorbed
     if (selfTick)
         Add(victim, damage, 0);
     else
-        Add(victim, damage, 0, damage, victim->IsPlayer() ? absorbed : 0);
+        Add(victim, damage, 0, damage, victim->IsPlayer() ? absorbed : 0, physical ? SHARE_PHYSICAL : SHARE_OTHER);
 }
 
 void BotHealPredict::OnEnemySpellHit(Unit const* attacker, Unit const* victim, SpellInfo const* spell, uint64 amount)
@@ -554,7 +555,7 @@ void BotHealPredict::OnHeal(Unit const* target, uint64 heal)
     Add(target, 0, heal);
 }
 
-void BotHealPredict::Add(Unit const* unit, uint64 damage, uint64 heal, uint64 shareApplied, uint64 absorbed)
+void BotHealPredict::Add(Unit const* unit, uint64 damage, uint64 heal, uint64 shareApplied, uint64 absorbed, uint8 shareKind)
 {
     uint32 const now = GameTime::GetGameTimeMS();
     uint32 const slot = now / BUCKET_MS;
@@ -566,8 +567,25 @@ void BotHealPredict::Add(Unit const* unit, uint64 damage, uint64 heal, uint64 sh
     // 5 s without an event: the window starts over, so its covered time is counted from this event.
     if (!entry.LastMs || now - entry.LastMs > WINDOW_MS)
     {
-        entry = Entry();
+        // The longer share history outlives the window.
+        Entry fresh;
+        fresh.ShareLongApplied = entry.ShareLongApplied;
+        fresh.ShareLongAbsorbed = entry.ShareLongAbsorbed;
+        fresh.ShareLongMs = entry.ShareLongMs;
+        entry = fresh;
         entry.FirstMs = now;
+    }
+    if (shareApplied || absorbed)
+    {
+        double const decay = entry.ShareLongMs ? std::exp(-double(now - entry.ShareLongMs) / double(SHARE_LONG_MS)) : 0.0;
+        for (uint8 kind : { SHARE_PHYSICAL, SHARE_OTHER })
+        {
+            entry.ShareLongApplied[kind] *= decay;
+            entry.ShareLongAbsorbed[kind] *= decay;
+        }
+        entry.ShareLongApplied[shareKind] += double(shareApplied);
+        entry.ShareLongAbsorbed[shareKind] += double(absorbed);
+        entry.ShareLongMs = now;
     }
     // The events of the window's first moment: every amount added in the first event's
     // millisecond is the opening hit.
@@ -583,12 +601,12 @@ void BotHealPredict::Add(Unit const* unit, uint64 damage, uint64 heal, uint64 sh
         entry.Damage[index] = 0;
         entry.Heal[index] = 0;
         entry.Hits[index] = 0;
-        entry.ShareApplied[index] = 0;
-        entry.Absorbed[index] = 0;
+        entry.ShareApplied[index] = { };
+        entry.Absorbed[index] = { };
     }
 
-    entry.ShareApplied[index] += shareApplied;
-    entry.Absorbed[index] += absorbed;
+    entry.ShareApplied[index][shareKind] += shareApplied;
+    entry.Absorbed[index][shareKind] += absorbed;
     entry.Damage[index] += damage;
     entry.Heal[index] += heal;
     if (damage)
@@ -621,6 +639,16 @@ BotHealPredict::Window BotHealPredict::Read(ObjectGuid guid) const
         return window;
 
     Entry const& entry = itr->second;
+    // The longer share history, decayed to now (it is read even when the window is empty).
+    if (entry.ShareLongMs)
+    {
+        double const decay = std::exp(-double(now - entry.ShareLongMs) / double(SHARE_LONG_MS));
+        for (uint8 kind : { SHARE_PHYSICAL, SHARE_OTHER })
+        {
+            window.ShareLongApplied[kind] = entry.ShareLongApplied[kind] * decay;
+            window.ShareLongAbsorbed[kind] = entry.ShareLongAbsorbed[kind] * decay;
+        }
+    }
     if (!entry.LastMs || now - entry.LastMs > WINDOW_MS)
         return window;
 
@@ -632,8 +660,11 @@ BotHealPredict::Window BotHealPredict::Read(ObjectGuid guid) const
         window.Damage += entry.Damage[i];
         window.Heal += entry.Heal[i];
         window.Hits += entry.Hits[i];
-        window.ShareApplied += entry.ShareApplied[i];
-        window.Absorbed += entry.Absorbed[i];
+        for (uint8 kind : { SHARE_PHYSICAL, SHARE_OTHER })
+        {
+            window.ShareApplied[kind] += entry.ShareApplied[i][kind];
+            window.Absorbed[kind] += entry.Absorbed[i][kind];
+        }
     }
 
     // The window covers from its first event, or from the oldest bucket still counted.

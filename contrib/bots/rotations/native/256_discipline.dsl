@@ -40,6 +40,10 @@ include _kits/external_assigned.dsl 33206
 include _kits/external_deadly.dsl 33206
 # Item 1033: Power Word: Barrier when Bot.Timeline.GroupCooldownMembers members are projected deadly, one per window (party claim); healers have the first call.
 include _kits/group_cd.dsl 62618
+# In a party (under 10 members) no stand puts three members under the deadly floor: Power Word: Barrier when the party's projected
+# health loss within 6 s sums to 220 percent of a member's health (`party_incoming_pct`, the health-scale projection), one per
+# window: a damage reduction cooldown, at Restoration Shaman's Spirit Link Totem threshold.
+include _kits/group_cd_party.dsl 62618 220
 # The instance controller's sequence plan: the raid cooldown its order names, issued shortly before the planned
 # raid damage window (assigned_group_cooldown_spell); group_cooldown_claimed lets the order's holder through.
 include _kits/group_cd_assigned.dsl 62618
@@ -66,10 +70,13 @@ when knows(17) and ready(17) and in_combat and group_members >= 6 and has_aura(1
 # Item 1033: no `in_combat` guard - a healer whose tank alone is engaged is not itself in combat. Item 995: the first party member, shield not up, with enemy casts landing within Bot.Heal.LeadMs.Absorb worth 15 percent of its health - the tank about to take a Shadow Bolt, not only the lowest member.
 # In a raid (more than five members) only as Void Shield (Master the Darkness 1253591 up): a raid member always has a
 # hit landing, and retail raid Discipline casts the plain Power Word: Shield 0.4-2.4 times a minute.
-when knows(17) and self_level >= 10 and ready(17) and (group_members <= 5 or has_aura(1253591)) -> cast 17 first(party_members, incoming_pct(lead_absorb) >= 15 and not has_aura(17))
+# In a party (under 10 members) the member's projected loss on the health scale (`projected_loss_pct`: casts, the melee on it and of the pack walking in, bleeds, its Stagger and absorbs), the cast-only `incoming_pct` in a raid.
+when knows(17) and self_level >= 10 and ready(17) and group_members <= 5 -> cast 17 first(party_members, projected_loss_pct(lead_absorb) >= 15 and not has_aura(17))
+when knows(17) and self_level >= 10 and ready(17) and group_members > 5 and has_aura(1253591) -> cast 17 first(party_members, incoming_pct(lead_absorb) >= 15 and not has_aura(17))
 # step 1d: 194509 Power Word: Radiance before a predicted AoE
 # Item 995: 3+ party members each with 10 percent of their health landing within Bot.Heal.LeadMs.Heal.
-when knows(194509) and self_level >= 10 and ready(194509) and in_combat and group_members <= 5 and count(party_members, incoming_pct(lead_heal) >= 10) >= 3 -> cast 194509 first(party_members, incoming_pct(lead_heal) >= 10)
+# In a party (under 10 members) the member's projected loss on the health scale (`projected_loss_pct`: casts, the melee on it and of the pack walking in, bleeds, its Stagger and absorbs), the cast-only `incoming_pct` in a raid.
+when knows(194509) and self_level >= 10 and ready(194509) and in_combat and group_members <= 5 and count(party_members, projected_loss_pct(lead_heal) >= 10) >= 3 -> cast 194509 first(party_members, projected_loss_pct(lead_heal) >= 10)
 # Item 1128: Penance on the member projected below 60 percent - the ally Penance (47750) is the strongest and cheapest direct heal Discipline has while leveling, and applies Atonement.
 # In a raid (more than five members) the ally Penance is the emergency heal only, at projected 35 percent: retail Discipline
 # spends Penance on the enemy (Atonement heals through it) and heals with it a few times a fight.

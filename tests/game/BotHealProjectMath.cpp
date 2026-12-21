@@ -32,11 +32,13 @@ TEST_CASE("A creature inside its reach arrives at once; one walking in after its
     CHECK(ArrivalMs(19.0f, 5.0f, 0.0f, 0) == NEVER_MS);
 }
 
-TEST_CASE("Swings inside the look-ahead: the swing rate in reach, the time left after the arrival walking in", "[BotHealProjectMath]")
+TEST_CASE("Swings inside the look-ahead: the swings due from the attack timer in reach, the time left after the arrival walking in", "[BotHealProjectMath]")
 {
-    // in reach: at least one swing, then look-ahead / attack time
-    CHECK(SwingsWithin(2500, 0, 2000, false) == Approx(1.25f));
+    // in reach: the swing at the timer, then one per attack time
+    CHECK(SwingsWithin(2500, 0, 2000, false) == Approx(2.0f));
+    CHECK(SwingsWithin(2500, 600, 2000, false) == Approx(1.0f));
     CHECK(SwingsWithin(2500, 2400, 4000, false) == Approx(1.0f));
+    CHECK(SwingsWithin(2500, 0, 1000, false) == Approx(3.0f));
     CHECK(SwingsWithin(2500, 2600, 2000, false) == Approx(0.0f));
     // walking in: (look-ahead - arrival) / attack time
     CHECK(SwingsWithin(6000, 2000, 2000, true) == Approx(2.0f));
@@ -59,20 +61,42 @@ TEST_CASE("Periodic ticks left inside the look-ahead stop at the aura's end", "[
     CHECK(PeriodicTicksWithin(3000, 1000, -1, 2500, true) == 0);
 }
 
-TEST_CASE("The health share is applied over applied plus absorbed, 1 until the window holds enough", "[BotHealProjectMath]")
+TEST_CASE("Stagger ticks after a Purifying Brew count the pool it leaves", "[BotHealProjectMath]")
 {
-    CHECK(HealthShare(0, 0, 100) == Approx(1.0f));
-    CHECK(HealthShare(30, 20, 100) == Approx(1.0f));
-    CHECK(HealthShare(300, 700, 100) == Approx(0.3f));
-    CHECK(HealthShare(0, 1000, 100) == Approx(0.0f));
+    // half of a pool of 10000 (above the 8% of 10000 maximum health): half left
+    CHECK(PurifyLeft(10000.0, 50.0, 8.0, 10000.0) == Approx(0.5f));
+    // a small pool: the 8% minimum (800) clears 800 of 1000
+    CHECK(PurifyLeft(1000.0, 50.0, 8.0, 10000.0) == Approx(0.2f));
+    // the minimum past the pool clears it all
+    CHECK(PurifyLeft(500.0, 50.0, 8.0, 10000.0) == Approx(0.0f));
+    CHECK(PurifyLeft(0.0, 50.0, 8.0, 10000.0) == Approx(1.0f));
+    // Stagger ticks every 500 ms, next in 200 ms: 200, 700, 1200, 1700, 2200; purified at 600 ms leaves half of the last four
+    CHECK(PeriodicTicksScaled(200, 500, -1, 2500, 600, 0.5f) == Approx(3.0f));
+    // purified at once: every tick at the share left
+    CHECK(PeriodicTicksScaled(200, 500, -1, 2500, 0, 0.5f) == Approx(2.5f));
+    // no brew ready: the plain count
+    CHECK(PeriodicTicksScaled(200, 500, -1, 2500, 0, 1.0f) == Approx(float(PeriodicTicksWithin(200, 500, -1, 2500))));
+}
+
+TEST_CASE("The health share is the first of the school kind's window, its history, then both kinds, that holds enough", "[BotHealProjectMath]")
+{
+    std::pair<double, double> const thin[] = { { 30.0, 20.0 }, { 0.0, 0.0 } };
+    CHECK(FirstShare(thin, 100.0) == Approx(1.0f));
+    std::pair<double, double> const window[] = { { 200.0, 800.0 }, { 500.0, 500.0 } };
+    CHECK(FirstShare(window, 100.0) == Approx(0.2f));
+    // a thin window falls to the history
+    std::pair<double, double> const history[] = { { 10.0, 40.0 }, { 300.0, 700.0 }, { 900.0, 100.0 } };
+    CHECK(FirstShare(history, 100.0) == Approx(0.3f));
+    std::pair<double, double> const absorbedAll[] = { { 0.0, 1000.0 } };
+    CHECK(FirstShare(absorbedAll, 100.0) == Approx(0.0f));
 }
 
 TEST_CASE("The projected loss is the larger of the rate and the events on the health scale", "[BotHealProjectMath]")
 {
-    // the tank of a stacked pack: 246% before absorbs, a 25% share, 8% of Stagger ticks due -> 69.5%, above the 56% rate
-    CHECK(ProjectedLossPct(56.0f, 246.0f, 0.25f, 8.0f) == Approx(69.5f));
+    // the tank of a stacked pack: 200% physical at a 20% share, 40% magic at 35%, 8% of Stagger ticks due -> 62%, above the 56% rate
+    CHECK(ProjectedLossPct(56.0f, 200.0f, 0.2f, 40.0f, 0.35f, 8.0f) == Approx(62.0f));
     // a member with nothing due keeps its rate
-    CHECK(ProjectedLossPct(20.0f, 0.0f, 1.0f, 0.0f) == Approx(20.0f));
+    CHECK(ProjectedLossPct(20.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f) == Approx(20.0f));
     // a share out of range is clamped
-    CHECK(ProjectedLossPct(0.0f, 50.0f, 1.5f, 0.0f) == Approx(50.0f));
+    CHECK(ProjectedLossPct(0.0f, 50.0f, 1.5f, 0.0f, 1.0f, 0.0f) == Approx(50.0f));
 }

@@ -35,6 +35,10 @@ include _kits/external_deadly.dsl 102342
 when knows(102342) and ready(102342) and in_combat and target_projected_hp_pct <= 50 and not target_external_claimed -> cast 102342 party_member
 # Item 1033: Tranquility when Bot.Timeline.GroupCooldownMembers members are projected deadly, one per window (party claim); healers have the first call.
 include _kits/group_cd.dsl 740
+# In a party (under 10 members) no stand puts three members under the deadly floor: Tranquility when the party's projected
+# health loss within 6 s sums to 260 percent of a member's health (`party_incoming_pct`, the health-scale projection), one per
+# window: a healing cooldown, at Restoration Shaman's Healing Tide Totem threshold.
+include _kits/group_cd_party.dsl 740 260
 # The instance controller's sequence plan: the raid cooldown its order names, issued shortly before the planned
 # raid damage window (assigned_group_cooldown_spell); group_cooldown_claimed lets the order's holder through.
 include _kits/group_cd_assigned.dsl 740
@@ -88,7 +92,9 @@ when knows(145205) and ready(145205) and in_combat and group_tank and not areatr
 # Tranquility when 8+ members are at 60 percent or less.
 when knows(740) and ready(740) and in_combat and count(party_members, hp_pct <= 60) >= 8 -> cast 740
 # Item 1033: pre-Rejuvenation: the first member with enemy damage worth 15 percent of its health landing within Bot.Heal.LeadMs (item 995, from Discipline's Power Word: Shield row).
-when knows(774) and ready(774) and self_mana_pct >= 40 -> cast 774 first(party_members, incoming_pct(lead_absorb) >= 15 and not has_aura(774))
+# In a party (under 10 members) the member's projected loss on the health scale (`projected_loss_pct`: casts, the melee on it and of the pack walking in, bleeds, its Stagger and absorbs), the cast-only `incoming_pct` in a raid.
+when knows(774) and ready(774) and self_mana_pct >= 40 and group_members < 10 -> cast 774 first(party_members, projected_loss_pct(lead_absorb) >= 15 and not has_aura(774))
+when knows(774) and ready(774) and self_mana_pct >= 40 and group_members >= 10 -> cast 774 first(party_members, incoming_pct(lead_absorb) >= 15 and not has_aura(774))
 # Item 1130: Regrowth on a member projected at or below 49 percent, below the HoT upkeep rows.
 when knows(8936) and ready(8936) and target_projected_hp_pct <= 49 -> cast 8936 party_member
 # Item 1130: Swiftmend on cooldown on a member at or below 75 percent.

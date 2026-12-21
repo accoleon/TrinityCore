@@ -21,6 +21,7 @@
 #include "Define.h"
 #include <algorithm>
 #include <limits>
+#include <utility>
 
 /// The arithmetic of a healer's projection of one member's health (`BotRotationMgr::ProjectedHealthPct`), kept free of
 /// units so the offline tests read it: when a creature walking in reaches its victim, how many swings and periodic ticks
@@ -43,17 +44,18 @@ namespace BotHealProjectMath
         return ms >= float(NEVER_MS) ? NEVER_MS : uint32(ms);
     }
 
-    /// The swings one melee stream lands inside \a lookAheadMs. A creature inside reach whose next swing is due within the
-    /// look-ahead counts its swing rate, at least one swing (`max(1, look-ahead / attack time)`); a creature still walking
-    /// in counts the part of the look-ahead left after it arrives, `(look-ahead - arrival) / attack time`.
+    /// The swings one melee stream lands inside \a lookAheadMs. A creature inside reach swings at its attack timer \a firstMs,
+    /// then once per attack time: `1 + (look-ahead - timer) / attack time` whole swings (the timer is read, so the count is
+    /// the swings due, not the stream's rate). A creature still walking in counts the part of the look-ahead left after it
+    /// arrives, `(look-ahead - arrival) / attack time`.
     inline float SwingsWithin(uint32 lookAheadMs, uint32 firstMs, uint32 intervalMs, bool arriving)
     {
-        float const interval = float(std::max<uint32>(1, intervalMs));
+        uint32 const interval = std::max<uint32>(1, intervalMs);
         if (firstMs > lookAheadMs)
             return 0.0f;
         if (arriving)
-            return float(lookAheadMs - firstMs) / interval;
-        return std::max(1.0f, float(lookAheadMs) / interval);
+            return float(lookAheadMs - firstMs) / float(interval);
+        return float(1 + (lookAheadMs - firstMs) / interval);
     }
 
     /// The ticks of a periodic aura effect inside \a lookAheadMs: the next one at \a timerMs (at least 1 ms), then one per
@@ -70,24 +72,49 @@ namespace BotHealProjectMath
         return groundHeld ? std::min<uint32>(ticks, 1) : ticks;
     }
 
-    /// The share of a member's incoming damage that reaches its health: the damage applied over (applied + absorbed) in its
-    /// window, 1 while the window holds less than \a minTotal (too little to learn from). Absorbs here are every shield and
-    /// a Brewmaster's Stagger, which moves its part of each hit into the pool that ticks later.
-    inline float HealthShare(uint64 applied, uint64 absorbed, uint64 minTotal)
+    /// The ticks of a periodic aura effect inside \a lookAheadMs as `PeriodicTicksWithin`, each tick from \a changeAtMs on
+    /// weighted \a scaleAfter: a Brewmaster's Stagger ticks after the Purifying Brew it has ready shrink with the pool it clears.
+    inline float PeriodicTicksScaled(int32 timerMs, int32 periodMs, int32 durationMs, uint32 lookAheadMs, uint32 changeAtMs, float scaleAfter)
     {
-        uint64 const total = applied + absorbed;
-        if (!total || total < minTotal)
+        if (periodMs <= 0)
+            return 0.0f;
+        float ticks = 0.0f;
+        for (int64 at = std::max<int32>(1, timerMs); at <= int64(lookAheadMs) && (durationMs < 0 || at <= durationMs); at += periodMs)
+            ticks += at >= int64(changeAtMs) ? scaleAfter : 1.0f;
+        return ticks;
+    }
+
+    /// The share of the Stagger pool \a pool that Purifying Brew leaves: it clears \a clearPct percent of the pool, at least
+    /// \a minPctOfMax percent of the maximum health \a maxHealth, never more than the pool (`spell_monk_purifying_brew`).
+    inline float PurifyLeft(double pool, double clearPct, double minPctOfMax, double maxHealth)
+    {
+        if (pool <= 0.0)
             return 1.0f;
-        return float(applied) / float(total);
+        double const cleared = std::min(pool, std::max(pool * clearPct / 100.0, maxHealth * minPctOfMax / 100.0));
+        return float((pool - cleared) / pool);
+    }
+
+    /// The first health share of \a sums (applied, absorbed pairs, most specific first) whose total holds \a minTotal; 1 when
+    /// none does. The projection reads the hit's school kind over the window, then over the member's longer history, then
+    /// both kinds together.
+    template <std::size_t N>
+    inline float FirstShare(std::pair<double, double> const (&sums)[N], double minTotal)
+    {
+        for (auto const& [applied, absorbed] : sums)
+            if (applied + absorbed > 0.0 && applied + absorbed >= minTotal)
+                return float(applied / (applied + absorbed));
+        return 1.0f;
     }
 
     /// The projected loss over the look-ahead, % of the member's maximum health: the larger of the window's damage rate
-    /// (already health applied) and the events due (\a eventsRawPct before absorbs, times \a share, plus the Stagger ticks
-    /// \a deferredPct the member will take from its own pool). The two are never added: the rate holds the past hits of
-    /// the same sources.
-    inline float ProjectedLossPct(float rateLossPct, float eventsRawPct, float share, float deferredPct)
+    /// (already health applied) and the events due on the health scale - the physical events (\a physicalRawPct before
+    /// absorbs: swings, bleeds) times their share, the others (casts, magic ticks) times theirs, plus the Stagger ticks
+    /// \a deferredPct the member will take from its own pool. The two are never added: the rate holds the past hits of the
+    /// same sources.
+    inline float ProjectedLossPct(float rateLossPct, float physicalRawPct, float physicalShare, float otherRawPct, float otherShare, float deferredPct)
     {
-        return std::max(rateLossPct, eventsRawPct * std::clamp(share, 0.0f, 1.0f) + deferredPct);
+        return std::max(rateLossPct, physicalRawPct * std::clamp(physicalShare, 0.0f, 1.0f) + otherRawPct * std::clamp(otherShare, 0.0f, 1.0f)
+            + deferredPct);
     }
 }
 

@@ -812,11 +812,21 @@ namespace
                 entry.IntervalMs = std::max<uint32>(1, enemy->GetBaseAttackTime(BASE_ATTACK));
                 entry.InRange = enemy->HasUnitState(UNIT_STATE_MELEE_ATTACKING) && enemy->IsWithinMeleeRange(victimMember);
                 // Out of reach (walking in, or chasing a tank that brings a chained gather to its stand): when it arrives.
+                // A creature chasing out of reach arrives after its walk and anything holding it (a cast, a stun, a root);
+                // one that does not chase into melee reach (a caster at range, a creature standing still) never arrives.
                 if (!entry.InRange)
                 {
-                    uint32 const walkMs = sBotLfgMgr->IsPartyTank(victimMember) ? BotPullApproachOrders::StandWalkMs(victimMember) : 0;
-                    entry.ArriveMs = BotHealProjectMath::ArrivalMs(enemy->GetExactDist(victimMember), enemy->GetMeleeRange(victimMember),
-                        enemy->GetSpeed(MOVE_RUN), walkMs);
+                    if (!ChasesIntoMelee(enemy, victimMember))
+                        entry.ArriveMs = BotHealProjectMath::NEVER_MS;
+                    else
+                    {
+                        uint32 const walkMs = sBotLfgMgr->IsPartyTank(victimMember) ? BotPullApproachOrders::StandWalkMs(victimMember) : 0;
+                        uint32 const holdMs = MeleeHoldMs(enemy, true);
+                        uint32 const arrive = BotHealProjectMath::ArrivalMs(enemy->GetExactDist(victimMember), enemy->GetMeleeRange(victimMember),
+                            enemy->GetSpeed(MOVE_RUN), walkMs);
+                        entry.ArriveMs = arrive == BotHealProjectMath::NEVER_MS || holdMs == BotHealProjectMath::NEVER_MS
+                            ? BotHealProjectMath::NEVER_MS : uint32(std::min<uint64>(uint64(arrive) + holdMs, BotHealProjectMath::NEVER_MS - 1));
+                    }
                 }
                 float const levelScale = enemy->GetDamageMultiplierForTarget(victimMember);
                 float const average = (float(*enemy->m_unitData->MinDamage) + float(*enemy->m_unitData->MaxDamage)) / 2.0f * levelScale;
@@ -995,8 +1005,9 @@ namespace
                 value = member->SpellHealingBonusTaken(caster, auraEffect->GetSpellInfo(), value, DOT);
                 if (value <= 0)
                     continue;
+                // The aura's periodic timer counts the time since its last tick: the next one is due a period after it.
                 uint32 ticks = 0, first = 0;
-                for (int32 at = std::max(1, auraEffect->GetPeriodicTimer()); at <= int32(survivalMs) && (duration < 0 || at <= duration); at += period)
+                for (int32 at = std::max(1, period - auraEffect->GetPeriodicTimer()); at <= int32(survivalMs) && (duration < 0 || at <= duration); at += period)
                 {
                     if (!ticks)
                         first = uint32(at);

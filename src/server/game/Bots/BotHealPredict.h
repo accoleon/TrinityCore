@@ -68,7 +68,9 @@ public:
     /// a Brewmaster's Stagger). A player's window feeds the projection; a creature's (hit by a player or a player's pet) is
     /// the drain rate a SMART_EVENT_HEALTH_PCT prediction reads. \a selfTick: the victim's own periodic damage (Stagger's
     /// ticks), counted in the damage rate and left out of the health share (it is the deferred part of earlier hits).
-    void OnDamage(Unit const* victim, uint64 damage, uint64 absorbed = 0, bool selfTick = false);
+    /// \a physical: a physical hit (melee, a physical spell); the share is kept per school kind (physical, other), since a
+    /// Brewmaster's Stagger takes more of a physical hit than of a magic one.
+    void OnDamage(Unit const* victim, uint64 damage, uint64 absorbed = 0, bool selfTick = false, bool physical = true);
     /// Healing \a target really received (the effective gain, overheal excluded).
     void OnHeal(Unit const* target, uint64 heal);
     /// Drop \a guid's window (logout: the HealPredict entry of BotMgr::LogoutBot's teardown list).
@@ -93,10 +95,17 @@ public:
         uint64 FirstDamage = 0;
         uint64 FirstHeal = 0;
         /// The health share's two sums (`BotHealProjectMath::HealthShare`): the damage applied from hits other than the
-        /// member's own periodic damage, and the absorbed part of those hits.
-        uint64 ShareApplied = 0;
-        uint64 Absorbed = 0;
+        /// member's own periodic damage, and the absorbed part of those hits; per school kind (`SHARE_PHYSICAL`,
+        /// `SHARE_OTHER`) over the window, and over the member's longer history (`ShareLong*`: sums decayed with a
+        /// `SHARE_LONG_MS` time constant, kept when the window starts over), read when the window holds too little.
+        std::array<uint64, 2> ShareApplied = { };
+        std::array<uint64, 2> Absorbed = { };
+        std::array<double, 2> ShareLongApplied = { };
+        std::array<double, 2> ShareLongAbsorbed = { };
     };
+    static constexpr uint8 SHARE_PHYSICAL = 0;
+    static constexpr uint8 SHARE_OTHER = 1;
+    static constexpr uint32 SHARE_LONG_MS = 20000;
     Window Read(ObjectGuid guid) const;
 
     // --- predicted enemy casts -------------------------------------------------------
@@ -179,15 +188,18 @@ private:
         std::array<uint64, BUCKETS> Damage = { };
         std::array<uint64, BUCKETS> Heal = { };
         std::array<uint32, BUCKETS> Hits = { };
-        std::array<uint64, BUCKETS> ShareApplied = { };
-        std::array<uint64, BUCKETS> Absorbed = { };
+        std::array<std::array<uint64, 2>, BUCKETS> ShareApplied = { };
+        std::array<std::array<uint64, 2>, BUCKETS> Absorbed = { };
+        std::array<double, 2> ShareLongApplied = { };
+        std::array<double, 2> ShareLongAbsorbed = { };
+        uint32 ShareLongMs = 0;
         uint32 FirstMs = 0;
         uint32 LastMs = 0;
         uint64 FirstDamage = 0;
         uint64 FirstHeal = 0;
     };
 
-    void Add(Unit const* unit, uint64 damage, uint64 heal, uint64 shareApplied = 0, uint64 absorbed = 0);
+    void Add(Unit const* unit, uint64 damage, uint64 heal, uint64 shareApplied = 0, uint64 absorbed = 0, uint8 shareKind = SHARE_PHYSICAL);
 
     uint32 _predictMs = 0;
     mutable std::mutex _lock;

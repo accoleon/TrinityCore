@@ -49,6 +49,8 @@
 #include "SpellAuraEffects.h"
 #include "Log.h"
 #include "MotionMaster.h"
+#include "ChaseMovementGenerator.h"
+#include "BotHealProjectMath.h"
 #include "MoveSpline.h"
 #include "ObjectAccessor.h"
 #include "ObjectGuid.h"
@@ -98,6 +100,39 @@ namespace BotRotationDetail
 // not casting, not charging and, for a creature, can melee: the first swing waits for the attack timer and for the
 // bar that holds `UNIT_STATE_CASTING` (a generic spell preparing, a channel that does not allow actions).
 // Returns false when the unit cannot swing at all.
+uint32 MeleeHoldMs(Unit* enemy, bool rootToo)
+{
+    uint32 holdMs = 0;
+    // A cast bar or a channel that stops its actions: no swing (and no step) until it ends.
+    if (enemy->HasUnitState(UNIT_STATE_CASTING))
+    {
+        if (Spell const* spell = enemy->GetCurrentSpell(CURRENT_GENERIC_SPELL))
+            if (spell->getState() == SPELL_STATE_PREPARING)
+                holdMs = std::max<uint32>(holdMs, spell->GetTimer() > 0 ? uint32(spell->GetTimer()) : 0);
+        if (Spell const* spell = enemy->GetCurrentSpell(CURRENT_CHANNELED_SPELL))
+            if (spell->getState() == SPELL_STATE_CHANNELING && !spell->GetSpellInfo()->HasAttribute(SPELL_ATTR5_ALLOW_ACTIONS_DURING_CHANNEL))
+                holdMs = std::max<uint32>(holdMs, spell->GetTimer() > 0 ? uint32(spell->GetTimer()) : 0);
+    }
+    // A stun, an incapacitate, a fear: no swing until its aura ends (`UNIT_STATE_CANNOT_AUTOATTACK`); a root holds the walk in.
+    if (enemy->HasUnitState(UNIT_STATE_CONTROLLED) || (rootToo && enemy->HasUnitState(UNIT_STATE_ROOT)))
+    {
+        auto const longest = [&](AuraType type)
+        {
+            for (AuraEffect const* const auraEffect : enemy->GetAuraEffectsByType(type))
+            {
+                int32 const left = auraEffect->GetBase()->GetDuration();
+                holdMs = std::max<uint32>(holdMs, left < 0 ? BotHealProjectMath::NEVER_MS : uint32(left));
+            }
+        };
+        for (AuraType type : { SPELL_AURA_MOD_STUN, SPELL_AURA_MOD_STUN_DISABLE_GRAVITY, SPELL_AURA_MOD_CONFUSE, SPELL_AURA_MOD_FEAR })
+            longest(type);
+        if (rootToo)
+            for (AuraType type : { SPELL_AURA_MOD_ROOT, SPELL_AURA_MOD_ROOT_2 })
+                longest(type);
+    }
+    return holdMs;
+}
+
 bool MeleeSwingDelayMs(Unit* enemy, uint32& delayMs)
 {
     if (enemy->HasUnitState(UNIT_STATE_CHARGING))
@@ -105,17 +140,21 @@ bool MeleeSwingDelayMs(Unit* enemy, uint32& delayMs)
     if (Creature* creature = enemy->ToCreature())
         if (!creature->CanMelee())
             return false;
-    delayMs = enemy->getAttackTimer(BASE_ATTACK);
-    if (enemy->HasUnitState(UNIT_STATE_CASTING))
-    {
-        if (Spell const* spell = enemy->GetCurrentSpell(CURRENT_GENERIC_SPELL))
-            if (spell->getState() == SPELL_STATE_PREPARING)
-                delayMs = std::max<uint32>(delayMs, spell->GetTimer() > 0 ? uint32(spell->GetTimer()) : 0);
-        if (Spell const* spell = enemy->GetCurrentSpell(CURRENT_CHANNELED_SPELL))
-            if (spell->getState() == SPELL_STATE_CHANNELING && !spell->GetSpellInfo()->HasAttribute(SPELL_ATTR5_ALLOW_ACTIONS_DURING_CHANNEL))
-                delayMs = std::max<uint32>(delayMs, spell->GetTimer() > 0 ? uint32(spell->GetTimer()) : 0);
-    }
+    delayMs = std::max<uint32>(enemy->getAttackTimer(BASE_ATTACK), MeleeHoldMs(enemy, false));
     return true;
+}
+
+bool ChasesIntoMelee(Unit* enemy, Unit* victim)
+{
+    MovementGenerator const* const generator = enemy->GetMotionMaster()->GetCurrentMovementGenerator(MOTION_SLOT_DEFAULT);
+    if (!generator || generator->GetMovementGeneratorType() != CHASE_MOTION_TYPE)
+        return false;
+    ChaseMovementGenerator const* const chase = static_cast<ChaseMovementGenerator const*>(generator);
+    if (chase->GetTarget() != victim)
+        return false;
+    // A chase held at a range past melee reach (a caster's) stops short of its victim.
+    Optional<ChaseRange> const& range = chase->GetRange();
+    return !range || range->MaxRange <= enemy->GetMeleeRange(victim);
 }
 } // namespace BotRotationDetail
 

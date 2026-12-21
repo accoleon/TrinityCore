@@ -35,6 +35,10 @@ include _kits/external_assigned.dsl 6940
 when knows(6940) and ready(6940) -> cast 6940 first(party_members, deadly and deadly_by_ability and not external_claimed and not is_self)
 # Item 1033: Aura Mastery when Bot.Timeline.GroupCooldownMembers members are projected deadly, one per window (party claim); healers have the first call.
 include _kits/group_cd.dsl 31821
+# In a party (under 10 members) no stand puts three members under the deadly floor: Aura Mastery when the party's projected
+# health loss within 6 s sums to 220 percent of a member's health (`party_incoming_pct`, the health-scale projection), one per
+# window: a damage reduction cooldown, at Restoration Shaman's Spirit Link Totem threshold.
+include _kits/group_cd_party.dsl 31821 220
 # The instance controller's sequence plan: the raid cooldown its order names, issued shortly before the planned
 # raid damage window (assigned_group_cooldown_spell); group_cooldown_claimed lets the order's holder through.
 include _kits/group_cd_assigned.dsl 31821
@@ -65,7 +69,9 @@ when knows(216331) and self_level >= 10 and ready(216331) and in_combat and not 
 # Zygor build of either hero tree (Herald of the Sun: Eternal Flame; Lightsmith: Word of Glory) and a
 # leveling paladin play the rows they have.
 # Item 1033: pre-Holy Shock: the first member with enemy damage worth 15 percent of its health landing within Bot.Heal.LeadMs (item 995, from Discipline's Power Word: Shield row).
-when knows(20473) and ready(20473) -> cast 20473 first(party_members, incoming_pct(lead_heal) >= 15)
+# In a party (under 10 members) the member's projected loss on the health scale (`projected_loss_pct`: casts, the melee on it and of the pack walking in, bleeds, its Stagger and absorbs), the cast-only `incoming_pct` in a raid.
+when knows(20473) and ready(20473) and group_members < 10 -> cast 20473 first(party_members, projected_loss_pct(lead_heal) >= 15)
+when knows(20473) and ready(20473) and group_members >= 10 -> cast 20473 first(party_members, incoming_pct(lead_heal) >= 15)
 # Raid (10+ members) Holy Power spending, from the Method and Icy Veins Holy Paladin guides: the single-target spender
 # (Eternal Flame under Herald of the Sun) is the default, Light of Dawn only when many allies are hurt (Lightsmith: 4+ below
 # 80 percent inside its 40 yd radius), Shield of the Righteous when nobody needs healing. Lightsmith "trades some healing for more

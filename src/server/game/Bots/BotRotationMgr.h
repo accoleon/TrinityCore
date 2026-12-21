@@ -1195,8 +1195,11 @@ public:
         float ArrivingSwings = 0.0f;
         uint32 Arriving = 0;                // attackers on the member out of reach that arrive within the look-ahead
         float PeriodicPct = 0.0f;           // the ticks of the enemy periodic damage auras already on the member (before absorbs)
+        float PeriodicPhysicalPct = 0.0f;   // the physical part of PeriodicPct (bleeds)
         float StaggerPct = 0.0f;            // the member's own periodic damage ticks (a Brewmaster's Stagger pool)
-        float HealthShare = 1.0f;           // applied / (applied + absorbed) of the member's window (`BotHealProjectMath::HealthShare`)
+        float HealthShare = 1.0f;           // applied / (applied + absorbed) of the member's physical hits (`BotHealProjectMath::FirstShare`)
+        float HealthShareOther = 1.0f;      // the same of its other hits (magic): the casts and the non-physical periodic damage
+        float StaggerLeft = 1.0f;           // the share of the Stagger ticks left after the Purifying Brew the member has ready
         uint32 LookAheadMs = 0;
         std::string PeriodicText;           // each periodic aura counted: spell, caster entry, amount x ticks, next tick
     };

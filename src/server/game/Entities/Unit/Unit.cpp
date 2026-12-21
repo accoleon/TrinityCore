@@ -955,7 +955,8 @@ bool Unit::HasBreakableByDamageCrowdControlAura(Unit const* excludeCasterChannel
     {
         // a hit the victim's shields ate whole: the healer's health share counts its absorbed part
         if (cleanDamage && cleanDamage->absorbed_damage && damagetype != NODAMAGE && victim->IsPlayer() && sBotHealPredict->IsEnabled())
-            sBotHealPredict->OnDamage(victim, 0, cleanDamage->absorbed_damage, attacker == victim && damagetype == DOT);
+            sBotHealPredict->OnDamage(victim, 0, cleanDamage->absorbed_damage, attacker == victim && damagetype == DOT,
+                damageSchoolMask == SPELL_SCHOOL_MASK_NORMAL);
         // a hit the victim's shields ate whole: the encounter report counts the hit and its absorbed part
         if (cleanDamage && cleanDamage->absorbed_damage && damagetype != NODAMAGE)
             if (Map* map = victim->FindMap(); map && map->GetEncounterBook())
@@ -1147,7 +1148,7 @@ bool Unit::HasBreakableByDamageCrowdControlAura(Unit const* excludeCasterChannel
     // The hit's absorbed part (shields, Stagger) feeds the player's health share; the victim's own ticks (Stagger) are not a hit.
     if (sBotHealPredict->IsEnabled() && (victim->IsPlayer() || (attacker && attacker->IsControlledByPlayer())))
         sBotHealPredict->OnDamage(victim, killed ? health : damageTaken, cleanDamage ? cleanDamage->absorbed_damage : 0,
-            attacker == victim && damagetype == DOT);
+            attacker == victim && damagetype == DOT, damageSchoolMask == SPELL_SCHOOL_MASK_NORMAL);
     if (damagetype == SPELL_DIRECT_DAMAGE && spellProto && sBotHealPredict->IsIncomingEnabled())
         sBotHealPredict->OnEnemySpellHit(attacker, victim, spellProto,
             uint64(damage) + (cleanDamage ? cleanDamage->absorbed_damage : 0));

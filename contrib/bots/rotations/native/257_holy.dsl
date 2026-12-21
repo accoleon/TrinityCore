@@ -33,6 +33,10 @@ include _kits/external_deadly.dsl 47788
 when knows(47788) and ready(47788) and in_combat and target_projected_hp_pct <= 25 and not target_external_claimed -> cast 47788 party_member
 # step 3: 64843 Divine Hymn when Bot.Timeline.GroupCooldownMembers members are projected deadly, one per window (party claim).
 include _kits/group_cd.dsl 64843
+# In a party (under 10 members) no stand puts three members under the deadly floor: Divine Hymn when the party's projected
+# health loss within 6 s sums to 260 percent of a member's health (`party_incoming_pct`, the health-scale projection), one per
+# window: a healing cooldown, at Restoration Shaman's Healing Tide Totem threshold.
+include _kits/group_cd_party.dsl 64843 260
 # The instance controller's sequence plan: the raid cooldown its order names, issued shortly before the planned
 # raid damage window (assigned_group_cooldown_spell); group_cooldown_claimed lets the order's holder through.
 include _kits/group_cd_assigned.dsl 64843

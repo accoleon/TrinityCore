@@ -40,6 +40,12 @@ when knows(357170) and ready(357170) and group_tank and group_tank_hp > 0 and ta
 # Item 1033: Rewind / Zephyr when Bot.Timeline.GroupCooldownMembers members are projected deadly, one per window (party claim).
 include _kits/group_cd.dsl 363534
 include _kits/group_cd.dsl 374227
+# In a party (under 10 members) no stand puts three members under the deadly floor: Rewind when the party's projected
+# health loss within 6 s sums to 260 percent of a member's health (`party_incoming_pct`, the health-scale projection), one per
+# window: a healing cooldown, at Restoration Shaman's Healing Tide Totem threshold.
+include _kits/group_cd_party.dsl 363534 260
+# Zephyr 374227 the same way at 220 percent: a damage reduction cooldown, at Spirit Link Totem's threshold.
+include _kits/group_cd_party.dsl 374227 220
 # The instance controller's sequence plan: the raid cooldown its order names, issued shortly before the planned
 # raid damage window (assigned_group_cooldown_spell); group_cooldown_claimed lets the order's holder through.
 when assigned_group_cooldown_spell == 359816 and ready(359816) and not group_cooldown_claimed -> cast_at 359816 at lowest_friend
@@ -75,7 +81,9 @@ when knows(360995) and ready(360995) and target_projected_hp_pct <= 60 -> cast 3
 # Reversion spread to hurt members without it.
 when knows(366155) and ready(366155) and in_combat and self_mana_pct >= 25 -> cast 366155 first(party_members, hp_pct <= 90 and not has_aura(366155))
 # Item 1033: pre-Reversion on the first member with enemy damage worth 15 percent of its health landing within Bot.Heal.LeadMs.
-when knows(366155) and ready(366155) and self_mana_pct >= 25 -> cast 366155 first(party_members, incoming_pct(lead_absorb) >= 15 and not has_aura(366155))
+# In a party (under 10 members) the member's projected loss on the health scale (`projected_loss_pct`: casts, the melee on it and of the pack walking in, bleeds, its Stagger and absorbs), the cast-only `incoming_pct` in a raid.
+when knows(366155) and ready(366155) and self_mana_pct >= 25 and group_members < 10 -> cast 366155 first(party_members, projected_loss_pct(lead_absorb) >= 15 and not has_aura(366155))
+when knows(366155) and ready(366155) and self_mana_pct >= 25 and group_members >= 10 -> cast 366155 first(party_members, incoming_pct(lead_absorb) >= 15 and not has_aura(366155))
 # Spiritbloom / Temporal Anomaly (not known at level 22).
 when knows(367226) and ready(367226) and count(party_members, hp_pct <= 65) >= 2 -> cast 367226 lowest_friend
 when knows(373861) and ready(373861) and self_mana_pct >= 25 and count(party_members, hp_pct <= 80) >= 2 -> cast 373861
