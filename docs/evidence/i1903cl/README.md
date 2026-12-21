@@ -71,7 +71,7 @@ kept charge until +9 to +21 s; Tiger's Lust +9.4 (reference +6.6); Stampeding Ro
 | | w1 | w2 | w3 |
 |---|---|---|---|
 | route pull 10 reached (chain 21 begin, after the first wipe's recovery) | 5/9 | 9/9 | 8/9 |
-| audit24 party ratio (/cs) | 0.83 | 0.90 | 0.94 (all 0.85) |
+| audit24 party ratio (/cs) | 0.83 | 0.90 | 0.94 (`audit-all`: runs 3 and 5 pooled, 0.85) |
 | +2 copy | uj alive, route pull 10 | vj alive, route pull 16 | wj alive, route pull 12 |
 
 Every +24 party's first wipe is still route pull 1 (the first gather's stand): the tank dies 25-80 s after the stand
