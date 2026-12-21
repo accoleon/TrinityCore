@@ -471,7 +471,49 @@ void BotDungeonMgr::PickHoldSpot(Player* bot, Run& run, Creature* head)
         candidates.push_back(*it);
     }
 
+    // The head's own point is the last candidate: when every point the tank walked lies across a patrol's path from the
+    // pack, the fight is held where the pack stands.
+    if (head)
+        candidates.push_back({ head->GetPositionX(), head->GetPositionY(), head->GetPositionZ() });
+
+    // The pack is drawn from the head to the spot: a spot whose line from the head crosses a waypoint patrol's path
+    // (within its aggro reach) opens the fight on the patrol's walk, or the patrol walks into the drawn pack there.
+    std::vector<PatrolJoin> patrols;
+    if (head)
+    {
+        float const midX = (head->GetPositionX() + bot->GetPositionX()) * 0.5f;
+        float const midY = (head->GetPositionY() + bot->GetPositionY()) * 0.5f;
+        patrols = PatrolsReaching(bot, midX, midY, head->GetPositionZ(), BOT_DUNGEON_HOLD_DRAW_PATROL_SEARCH_YD,
+            [&run](Creature const* creature)
+            {
+                return std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) != run.Pack.end();
+            });
+    }
+    auto const drawCrosses = [&](std::array<float, 3> const& spot) -> Creature*
+    {
+        if (!head || patrols.empty())
+            return nullptr;
+        float const len = head->GetExactDist2d(spot[0], spot[1]);
+        uint32 const steps = std::max<uint32>(1, uint32(len / BOT_DUNGEON_HOLD_DRAW_STEP_YD));
+        for (uint32 k = 0; k <= steps; ++k)
+        {
+            float const t = float(k) / float(steps);
+            float const x = head->GetPositionX() + t * (spot[0] - head->GetPositionX());
+            float const y = head->GetPositionY() + t * (spot[1] - head->GetPositionY());
+            float const z = head->GetPositionZ() + t * (spot[2] - head->GetPositionZ());
+            for (PatrolJoin const& join : patrols)
+            {
+                RoamThreat threat;
+                if (RoamThreatOf(bot, join.Patrol, x, y, z, 0.0f, threat) && threat.Reaches)
+                    return join.Patrol;
+            }
+        }
+        return nullptr;
+    };
+
     uint32 tried = 0;
+    uint32 crossed = 0;
+    Creature* crossedBy = nullptr;
     Creature* bestNearest = nullptr;
     float bestMargin = -std::numeric_limits<float>::max();
     size_t bestIndex = 0;
@@ -483,8 +525,15 @@ void BotDungeonMgr::PickHoldSpot(Player* bot, Run& run, Creature* head)
         float margin = 0.0f;
         // A patrol's path or a wanderer's area counts with the party's spread round the spot - the members
         // stand off the tank's point, and a patrol walking past aggroes on them.
-        bool const clear = ClearOfUnengaged(bot, run, candidates[i][0], candidates[i][1], candidates[i][2], nearest, margin,
+        bool clear = ClearOfUnengaged(bot, run, candidates[i][0], candidates[i][1], candidates[i][2], nearest, margin,
             0.0f, /*roamFar=*/true, BOT_DUNGEON_PARTY_SPREAD_YD);
+        if (clear)
+            if (Creature* const patrol = drawCrosses(candidates[i]))
+            {
+                clear = false;
+                ++crossed;
+                crossedBy = patrol;
+            }
         if (clear)
         {
             bestIndex = i;
@@ -511,7 +560,10 @@ void BotDungeonMgr::PickHoldSpot(Player* bot, Run& run, Creature* head)
     row.Str("result", found ? "clear" : "none_clear").UInt("pull_n", run.Pulls).Real("spot_x", run.Spot.HoldX)
         .Real("spot_y", run.Spot.HoldY).Real("spot_z", run.Spot.HoldZ).Real("back_yd", bot->GetExactDist(run.Spot.HoldX, run.Spot.HoldY, run.Spot.HoldZ))
         .UInt("candidates", uint32(candidates.size())).UInt("tried", tried)
-        .Real("head_yd", head ? head->GetExactDist(run.Spot.HoldX, run.Spot.HoldY, run.Spot.HoldZ) : 0.0f);
+        .Real("head_yd", head ? head->GetExactDist(run.Spot.HoldX, run.Spot.HoldY, run.Spot.HoldZ) : 0.0f)
+        .UInt("patrols", uint32(patrols.size())).UInt("draw_crossed", crossed).Bool("at_head", head && bestIndex + 1 == candidates.size());
+    if (crossedBy)
+        row.UInt("crossed_spawn", uint32(crossedBy->GetSpawnId())).UInt("crossed_entry", crossedBy->GetEntry());
     if (bestNearest)
         row.UInt("nearest_entry", bestNearest->GetEntry()).Str("nearest_name", bestNearest->GetName())
             .UInt("nearest_spawn", uint32(bestNearest->GetSpawnId()))

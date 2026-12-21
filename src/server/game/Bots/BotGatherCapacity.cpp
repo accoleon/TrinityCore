@@ -477,6 +477,43 @@ namespace
         }
         return out;
     }
+
+    // The waypoint patrols that join a fight at the pack's centre before its projected end (\a fightSec; < 0: not killed, every
+    // one joins): their path reaches the centre with the party's spread, and their walk until it is in reach is shorter.
+    std::vector<BotDungeonDetail::PatrolJoin> PatrolJoiners(Player* tank, std::vector<ObjectGuid> const& committed,
+        std::vector<Creature*> const& pack, double fightSec)
+    {
+        std::vector<BotDungeonDetail::PatrolJoin> out;
+        if (pack.empty())
+            return out;
+        float x = 0.0f, y = 0.0f, z = 0.0f;
+        for (Creature const* const creature : pack)
+        {
+            x += creature->GetPositionX() / float(pack.size());
+            y += creature->GetPositionY() / float(pack.size());
+            z += creature->GetPositionZ() / float(pack.size());
+        }
+        std::vector<BotDungeonDetail::PatrolJoin> const reaching = BotDungeonDetail::PatrolsReaching(tank, x, y, z,
+            BotDungeonDetail::BOT_DUNGEON_PARTY_SPREAD_YD, [&](Creature const* creature)
+            {
+                return std::find(pack.begin(), pack.end(), creature) != pack.end()
+                    || std::find(committed.begin(), committed.end(), creature->GetGUID()) != committed.end();
+            });
+        for (BotDungeonDetail::PatrolJoin const& join : reaching)
+            if (fightSec < 0.0 || double(join.ReturnMs) < fightSec * 1000.0)
+                out.push_back(join);
+        return out;
+    }
+
+    // `spawn:entry:seconds until in reach` per joining patrol, comma separated.
+    std::string JoinersText(std::vector<BotDungeonDetail::PatrolJoin> const& joined)
+    {
+        std::ostringstream text;
+        for (BotDungeonDetail::PatrolJoin const& join : joined)
+            text << (text.tellp() > 0 ? "," : "") << join.Patrol->GetSpawnId() << ':' << join.Patrol->GetEntry() << ':'
+                 << join.ReturnMs / 1000;
+        return text.str();
+    }
 }
 
 void BotGatherCapacity::NoteIncoming(Unit const* attacker, Unit const* victim, uint64 amount)
@@ -716,6 +753,7 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
     char const* reason = "forced";
     bool chosenPass = false;
     uint32 creaturesAt = 0;
+    std::string chosenJoined;
     for (std::size_t p = minPulls; p <= order.size(); ++p)
     {
         std::set<uint32> const taken = closure(p);
@@ -723,22 +761,46 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
             continue;
         lastSet = taken;
         std::vector<Target> targets;
+        std::vector<Creature*> takenCreatures;
         double rawTank = 0.0, rawOther = 0.0;
         for (uint32 const number : taken)
             for (Creature* const creature : byPull[number])
             {
                 targets.push_back({ double(creature->GetHealth()), double(creature->GetMaxHealth()) });
+                takenCreatures.push_back(creature);
                 Raw const& r = raw[creature->GetGUID()];
                 rawTank += r.Tank;
                 rawOther += r.Other;
             }
-        SimResult const kill = Simulate(targets, d1, fit.AoeExp, lust);
-        double const killSec = kill.Killed ? fit.DrawSec + kill.KillSec : -1.0;
+        SimResult kill = Simulate(targets, d1, fit.AoeExp, lust);
+        double killSec = kill.Killed ? fit.DrawSec + kill.KillSec : -1.0;
+        // A waypoint patrol whose path reaches the fight before the projected kill joins it: it counts in the candidate.
+        std::string joinedText;
+        std::vector<BotDungeonDetail::PatrolJoin> const joined = PatrolJoiners(tank, run.Pack, takenCreatures, killSec);
+        if (!joined.empty())
+        {
+            for (BotDungeonDetail::PatrolJoin const& join : joined)
+            {
+                Creature* const patrol = join.Patrol;
+                targets.push_back({ double(patrol->GetHealth()), double(patrol->GetMaxHealth()) });
+                double t = 0.0, o = 0.0;
+                if (!LookupIncoming(patrol->GetEntry(), keyLevel, t, o))
+                {
+                    t = fit.InflowPerHealth * double(patrol->GetMaxHealth());
+                    o = t * otherPerTank;
+                }
+                rawTank += t;
+                rawOther += o;
+            }
+            kill = Simulate(targets, d1, fit.AoeExp, lust);
+            killSec = kill.Killed ? fit.DrawSec + kill.KillSec : -1.0;
+            joinedText = JoinersText(joined);
+        }
         SurvivalProj const surv = ProjectSurvival(fit, tank, members, rawTank, rawOther, defensiveSec);
         // A candidate passes when its kill time times KILL_MARGIN is inside every member's survival time.
         bool const pass = kill.Killed && (surv.Min < 0.0 || killSec * KILL_MARGIN <= surv.Min);
         char a[16], b[16];
-        candidates << targets.size() << ':' << Fmt(killSec, a, sizeof(a)) << '/' << Fmt(surv.Min, b, sizeof(b))
+        candidates << targets.size() << (joined.empty() ? "" : "p") << ':' << Fmt(killSec, a, sizeof(a)) << '/' << Fmt(surv.Min, b, sizeof(b))
             << (surv.Min >= 0.0 && !surv.Members.empty() ? std::string(1, surv.Members[surv.Weakest].Role) : std::string()) << (pass ? "+" : "-") << ' ';
         bool const first = chosenSet.empty();
         if (first || pass)
@@ -748,6 +810,7 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
             chosenKillSec = killSec;
             chosenSurv = surv;
             chosenPass = pass;
+            chosenJoined = joinedText;
             creaturesAt = uint32(targets.size());
             reason = first && !pass ? "forced" : taken.size() == order.size() ? "full" : "capacity";
         }
@@ -826,7 +889,7 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
         .Real("damage_mult", fit.DamageMult).Real("aoe_exp", fit.AoeExp).Real("tank_reach", fit.TankReach).Real("other_reach", fit.OtherReach)
         .Real("party_heal", chosenSurv.Heal).Real("oom_s", chosenSurv.OomSec).Real("scale", fit.Scale).UInt("rows_known", known)
         .UInt("rows_unknown", unknown).Str("defensives", defensives.str()).Bool("lust", lust).Str("seed_damage", perMember)
-        .Str("plan", plan.str()).Emit();
+        .Str("plan", plan.str()).Str("patrols", chosenJoined).Emit();
     return trimmed;
 }
 
@@ -1257,6 +1320,13 @@ void BotGatherCapacity::Forecast(Party& party, Player* tank, BotDungeonMgr::Run&
 {
     Ahead& ahead = party.Forecast;
     ahead.ComputedMs = now ? now : 1;
+    // A chained gather takes several route pulls in one pack without the route pick (which sets the last route pull): the
+    // last route pull reached is the highest one of the committed pack's creatures.
+    if (BotDungeonRoute::Route const* const reached = run.PullRoute.Route.get())
+        for (ObjectGuid const& guid : run.Pack)
+            if (Creature const* const creature = tank->GetMap()->GetCreature(guid))
+                if (BotDungeonRoute::Pull const* const pull = reached->PullOfSpawn(creature->GetSpawnId()))
+                    run.PullRoute.LastPull = std::max(run.PullRoute.LastPull, pull->Number);
     ahead.FromPull = run.PullRoute.LastPull;
     ahead.Pulls.clear();
     ahead.KillSec = ahead.SurvSec = -1.0;
@@ -1338,8 +1408,27 @@ void BotGatherCapacity::Forecast(Party& party, Player* tank, BotDungeonMgr::Run&
                 x += creature->GetPositionX() / float(pack.size());
                 y += creature->GetPositionY() / float(pack.size());
             }
-            SimResult const kill = Simulate(targets, d1, fit.AoeExp, false);
-            double const killSec = kill.Killed ? fit.DrawSec + kill.KillSec : -1.0;
+            SimResult kill = Simulate(targets, d1, fit.AoeExp, false);
+            double killSec = kill.Killed ? fit.DrawSec + kill.KillSec : -1.0;
+            std::vector<BotDungeonDetail::PatrolJoin> const joined = PatrolJoiners(tank, run.Pack, pack, killSec);
+            for (BotDungeonDetail::PatrolJoin const& join : joined)
+            {
+                Creature* const patrol = join.Patrol;
+                targets.push_back({ double(patrol->GetHealth()), double(patrol->GetMaxHealth()) });
+                double t = 0.0, o = 0.0;
+                if (!LookupIncoming(patrol->GetEntry(), keyLevel, t, o))
+                {
+                    t = fit.InflowPerHealth * double(patrol->GetMaxHealth());
+                    o = t * SEED_OTHER_PER_TANK;
+                }
+                rawTank += t;
+                rawOther += o;
+            }
+            if (!joined.empty())
+            {
+                kill = Simulate(targets, d1, fit.AoeExp, false);
+                killSec = kill.Killed ? fit.DrawSec + kill.KillSec : -1.0;
+            }
             SurvivalProj const surv = ProjectSurvival(fit, tank, members, rawTank, rawOther, defensiveSec);
             bool const pass = kill.Killed && (surv.Min < 0.0 || killSec * KILL_MARGIN <= surv.Min);
             if (pass)
@@ -1355,7 +1444,10 @@ void BotGatherCapacity::Forecast(Party& party, Player* tank, BotDungeonMgr::Run&
             {
                 ahead.Pulls.push_back(pull.Number);
                 char a[16], b[16];
-                detail << pull.Number << ':' << pack.size() << ':' << Fmt(killSec, a, sizeof(a)) << '/' << Fmt(surv.Min, b, sizeof(b)) << ' ';
+                detail << pull.Number << ':' << pack.size() << ':' << Fmt(killSec, a, sizeof(a)) << '/' << Fmt(surv.Min, b, sizeof(b));
+                if (!joined.empty())
+                    detail << ":p" << JoinersText(joined);
+                detail << ' ';
             }
         }
     }

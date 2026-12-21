@@ -23,6 +23,7 @@
 #define TRINITYCORE_BOT_DUNGEON_MGR_INTERNAL_H
 
 #include "BotDungeonMgr.h"
+#include <functional>
 #include "BotConfig.h"
 #include "BotIds.h"
 #include "BotPerf.h"
@@ -114,6 +115,10 @@ namespace BotDungeonDetail
     constexpr float BOT_DUNGEON_CLEAR_SPOT_MARGIN = 5.0f;
     constexpr float BOT_DUNGEON_CLEAR_SPOT_HEIGHT = 6.0f;
     constexpr float BOT_DUNGEON_HOLD_SPOT_BACK_YD = 25.0f;
+    /// The hold spot's draw test: the patrols looked for round the midpoint of the tank and the head (their path within
+    /// this much more than their aggro reach of it), and the step along the head-to-spot line.
+    constexpr float BOT_DUNGEON_HOLD_DRAW_PATROL_SEARCH_YD = 40.0f;
+    constexpr float BOT_DUNGEON_HOLD_DRAW_STEP_YD = 3.0f;
     /// The party's melee spread round a target the tank fights: the yards the chase test adds to every
     /// un-engaged hostile's aggro radius around the target's point.
     constexpr float BOT_DUNGEON_PARTY_SPREAD_YD = 8.0f;
@@ -220,6 +225,19 @@ namespace BotDungeonDetail
         uint32 Node = 0;
     };
     bool PatrolCourseOf(Creature* creature, uint32 pathId, float aggro, std::vector<RoamSpot> const& spots, PatrolCourse& out);
+
+    /// A waypoint patrol whose path comes within its aggro reach of a fight's point (`RoamThreatOf` with the party's
+    /// spread): `ReturnMs` the estimated walk until it is in reach (`PatrolCourseOf`; 0 when in reach now).
+    struct PatrolJoin
+    {
+        Creature* Patrol = nullptr;
+        uint32 ReturnMs = 0;
+        float PathYd = 0.0f;
+    };
+    /// The waypoint patrols (alive, hostile to \a bot, not fighting, aggressive, \a skip false) within
+    /// `BOT_DUNGEON_ROAM_SEARCH_YARDS` of the point whose path reaches it with \a extraYd more reach.
+    std::vector<PatrolJoin> PatrolsReaching(Player* bot, float x, float y, float z, float extraYd,
+        std::function<bool(Creature const*)> const& skip);
 
     bool DungeonMoveNeedsIssue(Player* bot);
 

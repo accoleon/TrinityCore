@@ -315,6 +315,43 @@ namespace BotDungeonDetail
             [](WaypointNode const& node) -> uint32 { return node.Delay ? uint32(node.Delay->count()) : 0; });
         return true;
     }
+
+    std::vector<PatrolJoin> PatrolsReaching(Player* bot, float x, float y, float z, float extraYd,
+        std::function<bool(Creature const*)> const& skip)
+    {
+        std::vector<PatrolJoin> out;
+        if (!bot || !bot->GetMap())
+            return out;
+        struct Check
+        {
+            Player* Bot;
+            bool operator()(Unit* unit) const
+            {
+                Creature* const creature = unit ? unit->ToCreature() : nullptr;
+                return creature && creature->IsAlive() && IsFightableHostile(Bot, creature) && !creature->IsInCombat()
+                    && creature->HasReactState(REACT_AGGRESSIVE) && PatrolPathOf(creature);
+            }
+        } check{ bot };
+        std::vector<Unit*> found;
+        Trinity::UnitListSearcher searcher(bot->GetPhaseShift(), found, check);
+        Cell::VisitAllObjects(x, y, bot->GetMap(), searcher, BOT_DUNGEON_ROAM_SEARCH_YARDS);
+        for (Unit* const unit : found)
+        {
+            Creature* const creature = unit->ToCreature();
+            if (skip && skip(creature))
+                continue;
+            RoamThreat threat;
+            if (!RoamThreatOf(bot, creature, x, y, z, extraYd, threat) || !threat.Reaches || !threat.PathId)
+                continue;
+            PatrolCourse course;
+            std::vector<RoamSpot> const spots{ RoamSpot{ x, y, z, extraYd } };
+            if (!PatrolCourseOf(creature, threat.PathId, creature->GetAttackDistance(bot), spots, course))
+                continue;
+            out.push_back({ creature, course.NowMargin <= 0.0f ? 0u : course.ReturnMs, threat.Distance });
+        }
+        return out;
+    }
+
 // A walk's re-issue test: true when no point walk runs (another generator, or its spline ended). A cast or a NOT_MOVE
 // state holds the point walk's own generator (PointMovementGenerator waits, INTERRUPTED, and resumes the walk on the
 // first update after the hold), so a held walk is not issued again: each new MovePoint replaced it with the same leg.
