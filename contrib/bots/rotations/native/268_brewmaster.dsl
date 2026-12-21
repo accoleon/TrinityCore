@@ -21,7 +21,12 @@ include _kits/taunt_peel.dsl
 include _kits/kick_pvp.dsl 116705 5
 # The controller's dispel order (BotDispelPlan) names Detox 218164 when the party's healer cannot take the application.
 include _kits/dispel_assigned.dsl 218164
-when in_combat and pull_gather != 1 and knows(119381) and attackers >= 3 and ready(119381) -> cast 119381
+# In a chained gather's stand (`stand_ms` > 0) Leg Sweep waits for the pack to stack on the tank: 10 or more enemies inside its
+# 6 yd, a 3 s stun of most of the stand's attackers (ours fired it at the stand's first second, with half the pack still
+# walking in). This is a deviation from the reference, which casts no Leg Sweep at its first stand (3 in 1646 s), kept only
+# while it measurably lowers the damage the tank takes.
+when in_combat and stand_ms > 0 and knows(119381) and enemies_within(6) >= 10 and ready(119381) -> cast 119381
+when in_combat and pull_gather != 1 and stand_ms <= 0 and knows(119381) and attackers >= 3 and ready(119381) -> cast 119381
 
 # Item 1033: the wall on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold wall below.
 # While the tank draws a chained gather (`pull_gather` 1) the wall waits for the stand unless the tank is at 35% health:

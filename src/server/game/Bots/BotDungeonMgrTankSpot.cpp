@@ -17,6 +17,8 @@
 
 #include "BotDungeonMgrInternal.h"
 #include "BotTankOrders.h"
+#include "Spell.h"
+#include <sstream>
 
 namespace
 {
@@ -117,6 +119,70 @@ namespace
 }
 
 
+namespace
+{
+    constexpr uint32 STAND_PACK_ROW_MS = 1000;
+    constexpr uint32 STAND_PACK_ROW_SPAN_MS = 60000;
+    constexpr float STAND_PACK_NEAR_YD = 8.0f;
+    constexpr std::size_t STAND_PACK_FAR_LISTED = 5;
+}
+
+/// Once a second for the first 60 s of a chained gather's stand, the tank writes the pack's compaction round it: the
+/// creatures of the pack fighting the party, how many stand within 8 yd of the tank, their mean distance to their centroid,
+/// and the farthest ones with what holds them (a cast, a victim other than the tank, rooted or stunned).
+void BotDungeonMgr::StandPackRow(Player* tank, Run& run)
+{
+    if (!run.Chain.StandAtMs || run.Pack.empty())
+        return;
+    uint32 const now = getMSTime();
+    uint32 const since = getMSTimeDiff(run.Chain.StandAtMs, now);
+    if (since > STAND_PACK_ROW_SPAN_MS || (run.Chain.StandPackRowMs && getMSTimeDiff(run.Chain.StandPackRowMs, now) < STAND_PACK_ROW_MS))
+        return;
+    run.Chain.StandPackRowMs = now ? now : 1;
+    Group const* const group = tank->GetGroup();
+    std::vector<std::pair<float, Creature const*>> fighting;
+    float cx = 0.0f, cy = 0.0f;
+    for (ObjectGuid const& guid : run.Pack)
+        if (Creature const* const creature = ObjectAccessor::GetCreature(*tank, guid))
+            if (creature->IsAlive() && FightsParty(creature, group))
+            {
+                fighting.emplace_back(tank->GetExactDist2d(creature), creature);
+                cx += creature->GetPositionX();
+                cy += creature->GetPositionY();
+            }
+    if (fighting.empty())
+        return;
+    cx /= float(fighting.size());
+    cy /= float(fighting.size());
+    uint32 near = 0, onTank = 0;
+    float spread = 0.0f;
+    for (auto const& [yd, creature] : fighting)
+    {
+        near += yd <= STAND_PACK_NEAR_YD ? 1 : 0;
+        onTank += creature->GetVictim() == tank ? 1 : 0;
+        spread += std::hypot(creature->GetPositionX() - cx, creature->GetPositionY() - cy);
+    }
+    spread /= float(fighting.size());
+    std::sort(fighting.begin(), fighting.end(), [](auto const& a, auto const& b) { return a.first > b.first; });
+    std::ostringstream far;
+    std::size_t listed = 0;
+    for (auto const& [yd, creature] : fighting)
+    {
+        if (yd <= STAND_PACK_NEAR_YD || listed >= STAND_PACK_FAR_LISTED)
+            break;
+        Unit const* const victim = creature->GetVictim();
+        Spell const* const casting = creature->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+        far << (listed ? ";" : "") << creature->GetEntry() << ":" << int32(yd) << ":"
+            << (casting ? casting->GetSpellInfo()->Id : 0) << ":" << (!victim ? "none" : victim == tank ? "tank" : victim->GetName())
+            << ":" << (creature->HasUnitState(UNIT_STATE_ROOT | UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING) ? "held" : creature->isMoving() ? "moving" : "still");
+        ++listed;
+    }
+    RunRow("pull", "stand_pack", tank, run.Group, run.InstanceId).UInt("chain", run.Chain.ChainId).Real("s", since / 1000.0)
+        .UInt("fighting", uint32(fighting.size())).UInt("near", near).UInt("on_tank", onTank).Real("spread_yd", spread)
+        .Real("far_yd", fighting.front().first).Bool("tank_moving", tank->isMoving()).Real("tank_hp_pct", tank->GetHealthPct())
+        .Str("far", far.str()).Emit();
+}
+
 bool BotDungeonMgr::TankHoldsSpot(Player* tank, Unit* target, bool* gateChase)
 {
     if (gateChase)
@@ -137,6 +203,7 @@ bool BotDungeonMgr::TankHoldsSpotLocked(BotInstanceController& controller, Playe
 {
     if (!tank->IsAlive() || run.Wipe || run.Ending || IsCrossing(tank))
         return false;
+    StandPackRow(tank, run);
     // The chained pull's gather moves the tank (the pull-walk orders, `BotPullApproachOrders`).
     if (run.Chain.ChainGathering)
         return true;
