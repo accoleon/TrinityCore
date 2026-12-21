@@ -293,6 +293,8 @@ public:
     /// A bearer of an encounter's carried aura (a `dispel_min` rule) that waits at its drop until the dispel lands or the aura ends.
     bool CarriedKeepsFeet() const;
     MoveOwner MoveOwnerHeld() const { return _moveOwner; }
+    /// The owner whose claim is live now (None once it expired).
+    MoveOwner MoveOwnerLive() const;
     /// `MayMove` for any player: true for a player that is not a bot.
     static bool MayMoveBot(Player* bot, MoveOwner asker, char const* caller);
 

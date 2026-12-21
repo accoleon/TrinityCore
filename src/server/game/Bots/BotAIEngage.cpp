@@ -558,6 +558,11 @@ void BotAI::ReleaseMove(MoveOwner owner, char const* why)
     _moveOwnerRefusals = 0;
 }
 
+MoveOwner BotAI::MoveOwnerLive() const
+{
+    return _moveOwner != MoveOwner::None && int32(_moveOwnerUntilMs - getMSTime()) > 0 ? _moveOwner : MoveOwner::None;
+}
+
 bool BotAI::MayMove(MoveOwner asker, char const* caller)
 {
     if (_moveOwner == MoveOwner::None)

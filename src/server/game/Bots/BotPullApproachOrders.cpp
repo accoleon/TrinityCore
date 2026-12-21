@@ -1451,11 +1451,15 @@ void BotPullApproachOrders::Plan(BotInstanceController& controller, InstanceMap*
             // The stand lane every controller tick of the stand, unless a mechanic's move holds the tank's feet (the
             // walk's Execute and the melee posture reach it only in part of the stand).
             BotAI* const ai = dynamic_cast<BotAI*>(tank->GetAI());
-            MoveOwner const held = ai ? ai->MoveOwnerHeld() : MoveOwner::None;
+            MoveOwner const held = ai ? ai->MoveOwnerLive() : MoveOwner::None;
             bool const mechanic = held != MoveOwner::None && held != MoveOwner::Run && held != MoveOwner::Assist && held != MoveOwner::FaceHold
                 && held != MoveOwner::Stand && held != MoveOwner::Follow && held != MoveOwner::Kick;
             if (run.Chain.StandAtMs && !mechanic && tank->GetMap() == map)
                 Stand(controller, tank, run, "controller");
+            else if (run.Chain.StandAtMs && mechanic)
+                if (auto it = controller.TankState().StandStep.find(tank->GetGUID()); it != controller.TankState().StandStep.end()
+                    && it->second.ChainId == run.Chain.ChainId)
+                    it->second.Gate = MoveOwnerName(held);
         }
         // An order of an earlier plan (a new pull asked over it) closes.
         for (Order const& view : std::as_const(board).Of(OrderKind::PullWalk))
@@ -1831,10 +1835,10 @@ namespace
     {
         if (!BotAI::MayMoveBot(tank, MoveOwner::Run, "stand_step"))
             return false;
-        // The step holds the tank's feet for its length: the engage chase, the facing hold's restored chase and the
-        // posture's stands would replace the point move on the next tick and the tank would not step at all.
+        // The step holds the tank's feet for its length as the posture's stand: the engage chase and the facing hold's
+        // restored chase (which outrank the run's moves) would replace the point move on the next tick.
         if (BotAI* const ai = dynamic_cast<BotAI*>(tank->GetAI()))
-            ai->ClaimMove(MoveOwner::Run, "stand_step", getMSTime() + uint32(tank->GetExactDist2d(x, y) / speed * 1000.0f) + 200);
+            ai->ClaimMove(MoveOwner::Stand, "stand_step", getMSTime() + uint32(tank->GetExactDist2d(x, y) / speed * 1000.0f) + 200);
         float const angle = Position::NormalizeOrientation(facing);
         tank->SetOrientation(angle);
         tank->GetMotionMaster()->LaunchMoveSpline([x, y, z, angle, speed](Movement::MoveSplineInit& init)
@@ -1911,18 +1915,25 @@ void BotPullApproachOrders::StandPackRow(BotInstanceController& controller, Play
 
 bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tank, Run& run, char const* source)
 {
-    if (!run.Chain.StandAtMs || run.Chain.StandKind == BotDungeonMgr::ChainStandKind::None
-        || (!run.Chain.ChainGathering && !run.Chain.ChainFighting) || !tank->IsAlive())
+    if (!run.Chain.StandAtMs || run.Chain.StandKind == BotDungeonMgr::ChainStandKind::None || !tank->IsAlive())
         return false;
     uint32 const now = getMSTime();
     uint32 const standMs = getMSTimeDiff(run.Chain.StandAtMs, now);
     if (standMs > STAND_LANE_MS)
         return false;
-    if (tank->HasUnitState(UNIT_STATE_ROOT | UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING) || tank->GetVehicle())
-        return false;
     BotTankOrders::StandStepState& state = controller.TankState().StandStep[tank->GetGUID()];
     if (state.ChainId != run.Chain.ChainId)
         state = BotTankOrders::StandStepState{ run.Chain.ChainId };
+    if (!run.Chain.ChainGathering && !run.Chain.ChainFighting)
+    {
+        state.Gate = "chain_over";
+        return false;
+    }
+    if (tank->HasUnitState(UNIT_STATE_ROOT | UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING) || tank->GetVehicle())
+    {
+        state.Gate = "tank_held";
+        return false;
+    }
     if (!state.OriginSet)
     {
         state.Origin = tank->GetPosition();
