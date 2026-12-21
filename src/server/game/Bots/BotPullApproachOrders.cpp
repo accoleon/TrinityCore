@@ -1584,6 +1584,8 @@ namespace
     /// strafing and 44% backing, about 7 yd net in 7 s), within `STAND_DRIFT_YD` of where the stand began, over the stand's first
     /// `STAND_COMPACT_MS`.
     constexpr float STAND_COMPACT_NEAR_YD = 5.0f;
+    /// A coming creature farther than this is still walking in: the steps do not wait for it.
+    constexpr float STAND_STRAGGLER_YD = 15.0f;
     constexpr float STAND_COMPACT_SPREAD_YD = 3.0f;
     constexpr float STAND_STEP_YD = 2.0f;
     constexpr float STAND_STEP_SPEED = 3.0f;
@@ -1984,7 +1986,7 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
     float comingX = 0.0f, comingY = 0.0f, comingSpread = 0.0f;
     bool const coming = StandCentroid(units, [](StandUnit const& u) { return u.Kind == StandUnitKind::Coming; }, comingX, comingY, comingSpread);
     for (StandUnit const& u : units)
-        if (u.Kind == StandUnitKind::Coming && u.Yd > STAND_COMPACT_NEAR_YD)
+        if (u.Kind == StandUnitKind::Coming && u.Yd > STAND_COMPACT_NEAR_YD && u.Yd <= STAND_STRAGGLER_YD)
         {
             sx += u.C->GetPositionX();
             sy += u.C->GetPositionY();
@@ -2026,7 +2028,7 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
             float const x = tank->GetPositionX() + dx * STAND_STEP_YD;
             float const y = tank->GetPositionY() + dy * STAND_STEP_YD;
             float const drift = centre.GetExactDist2d(x, y);
-            if (drift > driftYd)
+            if (drift > driftYd && drift >= centre.GetExactDist2d(tank) - 0.5f)
             {
                 ++refused.Drift;
                 continue;
@@ -2122,13 +2124,15 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
     else if (run.Pull.WalkGather && (!run.Pull.WalkRegroup || !run.Pull.WalkCarryBoss.IsEmpty()))
         sBotDungeonMgr->ChainTrailStep(tank, run, now);
 
+    // The stand: the stand lane moves the puller while the pack closes on it (the walk back's order is still open).
+    if (run.Pull.WalkGather && run.Pull.WalkRegroup && run.Pull.WalkCollapseMs && !movementOverridden && Stand(controller, tank, run))
+        return true;
+
     BotOrder::Board& board = controller.OrderBoard();
     Order* const order = OpenOrder(board, run.Pull.WalkOrder);
     if (!order || order->Bot != tank->GetGUID())
     {
-        // The stand: the stand lane moves the puller (`Stand`), else it stays where the pack closes on it.
-        if (run.Pull.WalkGather && run.Pull.WalkRegroup && run.Pull.WalkCollapseMs && !movementOverridden && Stand(controller, tank, run))
-            return true;
+        // The stand: the puller stays where the pack closes on it.
         if (run.Pull.WalkGather && run.Pull.WalkRegroup && !movementOverridden && tank->isMoving()
             && BotAI::MayMoveBot(tank, MoveOwner::Run, "chain_collapse"))
         {
