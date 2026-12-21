@@ -1,0 +1,98 @@
+run 17: parties with a first gather 20, reaching the stand 15 (eb,ed,ee,ef,eg,ej,fa,fb,fc,fd,fe,ff,fh,fi,fj)
+
+== Alive at stand +15/+30/+60 s (tank; members of 5)
+party  tank15 tank30 tank60  mem15 mem30 mem60
+eb         1      1      0      5      4      0
+ed         1      1      0      4      2      0
+ee         1      0      0      5      1      0
+ef         1      1      0      5      3      0
+eg         1      1      0      4      3      0
+ej         1      1      1      5      5      5
+fa         1      1      0      5      3      0
+fb         1      1      0      4      2      0
+fc         1      1      0      4      3      0
+fd         1      1      0      5      3      0
+fe         1      1      0      4      3      0
+ff         1      1      0      5      3      0
+fh         0      0      0      2      1      0
+fi         1      0      0      2      0      0
+fj         1      1      1      5      5      5
+tank alive +15/+30/+60: 14/15, 12/15, 2/15; members alive mean: 4.27 / 2.73 / 0.67
+
+== The tank in a lasting ground area (stand_pack in_ground, +0..+30 s) and who stepped it out
+party  rows  in_ground  share  lane_ground_steps  ground_none  escape_claims  pile_steps
+eb       58          6   0.10                  5            0              0           0
+ed       53          4   0.08                  3            0              1           0
+ee       56          6   0.11                  3            0              0           0
+ef       58          3   0.05                  3            0              0           0
+eg       58          5   0.09                  3            0              0           0
+ej       57          2   0.04                  9            0              0           0
+fa       58          6   0.10                  5            0              0           0
+fb       37          3   0.08                  3            0              3           0
+fc       56         12   0.21                  5            0              0           0
+fd       56          7   0.12                  6            0              0           0
+fe       55         14   0.25                  7            2              0           0
+ff       56          7   0.12                  8            0              0           0
+fh        2          0   0.00                  0            0             13           0
+fi       22          8   0.36                  5            0              3           0
+fj       31          1   0.03                  1            0              0           0
+pooled: in ground 84/713 rows (0.12, 42.0 s), lane ground steps 66, none/refused 2, hazard escape claims 20, pile steps 0
+
+== The tagger's arrival (the bot of the chain-12 'tag' rows)
+party  tagger  yd_at_stand  first_within_10yd_s  tag_late_s(stand)
+eb    Saedraglia       17.1           -0.3              -
+ed    Saedraglia       11.1           -0.2              -
+ee    Saedraglia       40.1            9.6              -
+ef    Saedraglia       27.5            0.1              -
+eg    Saedraglia       27.3            0.0           -2.2
+ej    Saedraglia       15.0            1.0              -
+fa    Saedraglia       20.6            0.0           -5.5
+fb    Saedraglia        8.8           -3.7              -
+fc    Saedraglia       28.7              -              -
+fd    Saedraglia       25.0            5.4           -5.8
+fe    Saedraglia       17.2           -4.6              -
+ff    Saedraglia       27.9            2.3           -3.3
+fh    Saedraglia       20.6            0.2           -7.8
+fi    Saedraglia       31.1           -0.2           -5.3
+fj    Saedraglia       24.9            0.4              -
+median first within 10 yd of the tank: 0.1 s from the stand (14 of 15)
+
+== Spirit of Hunger deaths and Starvation Effigies (s from the stand)
+party  spirit_dead_s  effigy_summons_s(-20..+60)  effigy_dead_s
+eb               -  -5.2,19.6                    27.8
+ed               -  -4.8,20.9,47.3               -
+ee               -  -5.0,21.5,47.3               -
+ef               -  -11.4,13.8,39.1              18.7
+eg               -  -2.2,22.6,47.9               34.2
+ej            16.6  -7.0,59.1                    29.2,74.0,86.9,87.9
+fa               -  -5.4,20.1,44.6               28.8
+fb               -  -14.2,12.3,39.1              -
+fc               -  -4.0,20.5                    32.4
+fd               -  -2.0,23.5,50.4               -
+fe               -  -7.2,18.7,44.7               -
+ff               -  -7.7,17.6,41.9               23.6
+fh               -  -8.4,16.7,42.9               -
+fi               -  -6.5,19.7,45.3               -
+fj            13.4  -9.2                         18.0
+Spirit dead by (median of the parties that killed it): 15.0 s, 2 of 15 parties; Effigy summon to the next Effigy kill median 27.2 s (n 15)
+
+== Focus orders issued at the stand (+0..+30 s) by target entry
+245855: 86, 245567: 62
+
+== Starvation Effigy begincast after the Spirit's aggro, and one Spirit's repeat interval (s)
+eb    61:4.2/24.8,190.9,26.1,25.4  230:4.0/
+ed    61:4.4/25.7,26.3,25.3,188.4,24.5,26.5  230:4.1/  188:4.2/
+ee    61:4.5/26.6,25.8,117.1,195.8,26.6,25.4  230:2.1/
+ef    61:4.2/25.2,25.3,25.4,110.0,25.0,24.1,26.1
+eg    61:3.5/24.7,25.3,24.8,271.7,26.1,24.1,26.5
+ej    61:2.5/24.9  230:4.0/26.5  188:0.1/26.1  201:3.8/
+fa    61:4.0/25.5,24.4,25.1,167.7,25.9,24.7,26.6
+fb    61:3.7/26.5,26.8,174.6,25.8,24.0,24.6
+fc    61:4.1/24.4,154.9,24.3,25.0,25.0,25.5
+fd    61:3.4/25.5,26.9
+fe    61:3.5/25.9,25.8,24.6,94.0,26.2,25.8
+ff    61:2.1/25.3,24.3,26.2,26.9,199.2
+fh    61:2.2/25.0,26.2
+fi    61:4.3/26.3,25.6,169.7,25.2
+fj    61:2.4/  230:-4.6/26.0  188:4.0/27.0
+first begincast after aggro median 4.0 (n 23, 0.1-4.5); repeat median 25.8 (n 73)

@@ -9,6 +9,7 @@ SKIP = set(sys.argv[sys.argv.index("--skip") + 1].split(",")) if "--skip" in sys
 c = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
 names = {g: n for g, n in c.execute("select guid,name from bot")}
 EFFIGY, SPIRIT = 245567, 245855
+ROSTER = {"Viadok", "Kukokarn", "Tuflashor", "Tretrarrei", "Saedraglia"}
 
 
 def med(v):
@@ -30,7 +31,7 @@ for g, t, p in c.execute("select guid,t,payload from event where run_id=? and ty
     stand[sfx] = {"t": t, "tank": g, "group": d["group"], "party": int(d["group"].split("-")[-1], 16)}
 members = collections.defaultdict(list)
 for g, n in names.items():
-    if n[-2:] in stand:
+    if n[-2:] in stand and n[:-2] in ROSTER:
         members[n[-2:]].append(g)
 
 # Parties staged (a chain-12 'begin') against parties reaching the stand.
@@ -158,3 +159,29 @@ for sfx in sorted(stand):
                           "and json_extract(payload,'$.party')=? and t between ? and ?", (run, party, st, st + 30000)):
         fo[e] += 1
 print(", ".join(f"{e}: {n}" for e, n in fo.most_common()))
+
+# The Spirit of Hunger's first Starvation Effigy after its aggro (the first party damage done to that Spirit, or the first damage it
+# deals a member, whichever is first) and the repeat interval (reference: begincast 3.4-4.3 s after a taunt, repeat 24.3-26.6 s).
+print("\n== Starvation Effigy begincast after the Spirit's aggro, and one Spirit's repeat interval (s)")
+first, rep = [], []
+for sfx in sorted(stand):
+    gs = members[sfx]
+    inst = c.execute("select json_extract(payload,'$.instance_id') from event where run_id=? and type='chain' and json_extract(payload,'$.group')=? limit 1",
+                     (run, stand[sfx]["group"])).fetchone()[0]
+    casts = collections.defaultdict(list)
+    for t, cg in c.execute("select t,json_extract(payload,'$.caster_guid') from event where run_id=? and type='enemy_cast_begin' and "
+                           "json_extract(payload,'$.spell')=1238760 and json_extract(payload,'$.instance_id')=? order by t", (run, inst)):
+        casts[cg].append(t)
+    out = []
+    for cg, ts in casts.items():
+        tail = f"-{cg:010X}"
+        q = ",".join("?" * len(gs))
+        a = c.execute(f"select min(t) from event where run_id=? and guid in ({q}) and ((type='done' and json_extract(payload,'$.target_guid') like ?) or "
+                      f"(type='taken' and json_extract(payload,'$.source_guid') like ?)) and t>=?", (run, *gs, "%" + tail, "%" + tail, ts[0] - 30000)).fetchone()[0]
+        if a is not None and a <= ts[0]:
+            first.append((ts[0] - a) / 1000)
+        rep += [(y - x) / 1000 for x, y in zip(ts, ts[1:])]
+        out.append(f"{cg}:{fmt((ts[0] - a) / 1000) if a is not None else '-'}/{','.join(fmt((y - x) / 1000) for x, y in zip(ts, ts[1:]))}")
+    print(f"{sfx:5s} " + "  ".join(out))
+print(f"first begincast after aggro median {fmt(med(first))} (n {len(first)}, {fmt(min(first)) if first else '-'}-{fmt(max(first)) if first else '-'}); "
+      f"repeat median {fmt(med(rep))} (n {len(rep)})")
