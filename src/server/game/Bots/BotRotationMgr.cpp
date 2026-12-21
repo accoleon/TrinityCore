@@ -34,6 +34,8 @@
 #include "BotPrePull.h"
 #include "BotLfgMgr.h"
 #include "BotQuestMgr.h"
+#include "BotGatherKit.h"
+#include "BotTankFacing.h"
 #include "CellImpl.h"
 #include "CharacterCache.h"
 #include "CharacterDatabase.h"
@@ -962,6 +964,14 @@ namespace BotRotationDsl
         // group members (`FindAllyCluster`), and that member count.
         { "ally_cluster",            G_AllyCluster,          false, 2 },
         { "ally_cluster_count",      G_AllyClusterCount,     false, 2 },
+        // The fighting enemy within the second argument's yards and line of sight of the bot whose first-argument-yard circle
+        // holds the most fighting enemies (`FindEnemyCluster`: a targeted area spell's aim at a drawn pack), and that count
+        // (the centre included).
+        { "enemy_cluster",           G_EnemyCluster,         false, 2 },
+        { "enemy_cluster_count",     G_EnemyClusterCount,    false, 2 },
+        // The fighting enemies within the first argument's yards (plus their reach) inside the bot's front cone as it faces
+        // now, of the second argument's degrees (90 when absent): a front cone's count (`BotConeFacing::Count`).
+        { "enemies_in_front",        G_EnemiesInFront,       false, 1 },
         // element fields ---------------------------------------------------------
         { "mana",                    G_ElemMana,             true  },
         { "is_self",                 G_ElemIsSelf,           true  },
@@ -1109,7 +1119,8 @@ namespace BotRotationDsl
         { "lowest_friend",           TargetKind::PointerGate },
         { "prescience_target",       TargetKind::PointerGate },
         { "top_damage_ally",         TargetKind::PointerGate },
-        { "ally_cluster",            TargetKind::PointerGate }
+        { "ally_cluster",            TargetKind::PointerGate },
+        { "enemy_cluster",           TargetKind::PointerGate }
     };
 
     Unit* Context::UnitFor(TargetKind kind) const
@@ -2151,6 +2162,57 @@ namespace BotRotationDsl
                 }
             }
             return best;
+        }
+
+        /// The enemies within \a range of \a bot that fight (alive, in combat, attackable by the bot; no idle critter).
+        std::vector<Unit*> FightingEnemiesWithin(Player* bot, float range)
+        {
+            std::vector<Unit*> units;
+            EnemyCountCheck check{ bot, bot, range };
+            Trinity::UnitListSearcher searcher(bot, units, check);
+            Cell::VisitAllObjects(bot, searcher, range);
+            std::erase_if(units, [bot](Unit* unit) { return !unit->IsInCombat() || !bot->IsValidAttackTarget(unit); });
+            return units;
+        }
+
+        /// `enemy_cluster(radius, range)`: the fighting enemy within \a range yd and line of sight of the bot whose \a radius
+        /// circle holds the most fighting enemies (ties: the nearer), the aim of a targeted area spell at a drawn pack;
+        /// \a count is that circle's count, the centre included (0 with none).
+        Unit* FindEnemyCluster(Player* bot, float radius, float range, int64& count)
+        {
+            count = 0;
+            std::vector<Unit*> const units = FightingEnemiesWithin(bot, range + radius);
+            std::vector<BotGatherKit::Point> points;
+            std::vector<Unit*> candidates;
+            points.reserve(units.size());
+            for (Unit* unit : units)
+            {
+                float const dist = bot->GetExactDist2d(unit);
+                // A centre out of range or sight is no candidate: it is put past the range so it only counts round others.
+                bool const aimable = dist <= range && bot->IsWithinLOSInMap(unit);
+                points.push_back({ unit->GetPositionX(), unit->GetPositionY(), aimable ? dist : range + radius + 1.0f });
+                candidates.push_back(unit);
+            }
+            std::size_t n = 0;
+            std::size_t const best = BotGatherKit::BestCluster(points, radius, range, n);
+            if (best >= candidates.size())
+                return nullptr;
+            count = int64(n);
+            return candidates[best];
+        }
+
+        /// `enemies_in_front(range, cone)`: the fighting enemies within \a range yd (plus their reach) inside the bot's front
+        /// cone of \a coneDeg degrees as it faces now.
+        int64 EnemiesInFront(Player* bot, float range, float coneDeg)
+        {
+            std::vector<BotConeFacing::Enemy> enemies;
+            for (Unit* unit : FightingEnemiesWithin(bot, range + 5.0f))
+            {
+                float const dist = bot->GetExactDist2d(unit);
+                if (dist <= range + unit->GetCombatReach())
+                    enemies.push_back({ bot->GetAbsoluteAngle(unit), dist, unit->GetCombatReach() });
+            }
+            return int64(BotConeFacing::Count(bot->GetOrientation(), enemies, float(M_PI) / 180.0f * coneDeg * 0.5f, 0.0f));
         }
 
         /// `PickOffTargetCC`: a genuine multi-attacker pull on the bot, preferring a casting
@@ -3354,6 +3416,22 @@ namespace BotRotationDsl
                     Unit* const centre = FindAllyCluster(bot, float(EvalNumber(*node.Args[0], ctx, element)),
                         float(EvalNumber(*node.Args[1], ctx, element)), count);
                     return gate == G_AllyCluster ? Value::Unit_(centre) : Value::Num(count);
+                }
+                case G_EnemyCluster:
+                case G_EnemyClusterCount:
+                {
+                    if (node.Args.size() < 2)
+                        return gate == G_EnemyCluster ? Value::Unit_(nullptr) : Value::Num(0);
+                    int64 count = 0;
+                    Unit* const centre = FindEnemyCluster(bot, float(EvalNumber(*node.Args[0], ctx, element)),
+                        float(EvalNumber(*node.Args[1], ctx, element)), count);
+                    return gate == G_EnemyCluster ? Value::Unit_(centre) : Value::Num(count);
+                }
+                case G_EnemiesInFront:
+                {
+                    float const range = node.Args.empty() ? 8.0f : float(EvalNumber(*node.Args[0], ctx, element));
+                    float const cone = node.Args.size() > 1 ? float(EvalNumber(*node.Args[1], ctx, element)) : 90.0f;
+                    return Value::Num(EnemiesInFront(bot, range, cone));
                 }
                 case G_HammerOfJusticeTarget:
                 {

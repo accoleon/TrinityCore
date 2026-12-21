@@ -1,0 +1,88 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "tc_catch2.h"
+#include "BotGatherKit.h"
+#include "BotTankFacing.h"
+#include <cmath>
+
+using BotGatherKit::Pace;
+
+namespace
+{
+    constexpr float Deg = 3.14159265358979323846f / 180.0f;
+
+    BotGatherKit::Point At(float x, float y)
+    {
+        return { x, y, std::hypot(x, y) };
+    }
+}
+
+TEST_CASE("Gather kit: the cluster pick takes the creature with the most others round it", "[botgatherkit]")
+{
+    // One creature alone at 5 yd, a pack of three round (12, 0), one far pack member at 20 yd.
+    std::vector<BotGatherKit::Point> const points = { At(5.0f, 0.0f), At(-1.0f, 12.0f), At(12.0f, 0.0f), At(14.0f, 3.0f),
+        At(11.0f, -4.0f), At(20.0f, 1.0f) };
+    std::size_t count = 0;
+    std::size_t const best = BotGatherKit::BestCluster(points, 8.0f, 15.0f, count);
+    REQUIRE(best == 2);
+    REQUIRE(count == 5);
+}
+
+TEST_CASE("Gather kit: the cluster pick skips creatures out of range and breaks ties by distance", "[botgatherkit]")
+{
+    std::vector<BotGatherKit::Point> const points = { At(30.0f, 0.0f), At(10.0f, 0.0f), At(6.0f, 0.0f) };
+    std::size_t count = 0;
+    REQUIRE(BotGatherKit::BestCluster(points, 8.0f, 15.0f, count) == 2);
+    REQUIRE(count == 2);
+    std::vector<BotGatherKit::Point> const far = { At(30.0f, 0.0f) };
+    REQUIRE(BotGatherKit::BestCluster(far, 8.0f, 15.0f, count) == far.size());
+    REQUIRE(count == 0);
+}
+
+TEST_CASE("Gather kit: a dash waits for the heels or a long leg and keeps one charge for the walk back", "[botgatherkit]")
+{
+    REQUIRE(BotGatherKit::DashPace(1, 5.0f, 500, 2, false) == Pace::Heels);
+    REQUIRE(BotGatherKit::DashPace(0, 25.0f, 0, 2, false) == Pace::LongLeg);
+    REQUIRE(BotGatherKit::DashPace(0, 25.0f, 1500, 2, false) == Pace::Hold);
+    REQUIRE(BotGatherKit::DashPace(0, 25.0f, 3500, 2, false) == Pace::LongLeg);
+    REQUIRE(BotGatherKit::DashPace(0, 12.0f, 9000, 3, false) == Pace::Hold);
+    REQUIRE(BotGatherKit::DashPace(2, 25.0f, 0, 1, false) == Pace::KeepCharge);
+    REQUIRE(BotGatherKit::DashPace(2, 25.0f, 0, 1, true) == Pace::Heels);
+    // A spell with no charges (-1) is never kept.
+    REQUIRE(BotGatherKit::DashPace(1, 5.0f, 0, -1, false) == Pace::Heels);
+}
+
+TEST_CASE("Gather kit: a speed spell waits for the drawn pack or the walk back", "[botgatherkit]")
+{
+    REQUIRE(BotGatherKit::SpeedPace(false, 0, false) == Pace::Hold);
+    REQUIRE(BotGatherKit::SpeedPace(false, 3, true) == Pace::Hold);
+    REQUIRE(BotGatherKit::SpeedPace(true, 1, false) == Pace::Hold);
+    REQUIRE(BotGatherKit::SpeedPace(true, 2, false) == Pace::Pack);
+    REQUIRE(BotGatherKit::SpeedPace(true, 0, true) == Pace::Regroup);
+}
+
+TEST_CASE("Gather kit: the front count of enemies_in_front leaves the pack behind a walking tank out", "[botgatherkit]")
+{
+    // A tank facing 0 with three creatures 4-6 yd behind it and one ahead: one in its 90 degree front cone.
+    std::vector<BotConeFacing::Enemy> const behind = { { 180.0f * Deg, 4.0f, 1.0f }, { 170.0f * Deg, 5.0f, 1.0f },
+        { -165.0f * Deg, 6.0f, 1.0f }, { 10.0f * Deg, 5.0f, 1.0f } };
+    REQUIRE(BotConeFacing::Count(0.0f, behind, 45.0f * Deg, 0.0f) == 1);
+    // The pack converged in front.
+    std::vector<BotConeFacing::Enemy> const front = { { 0.0f, 4.0f, 1.0f }, { 20.0f * Deg, 5.0f, 1.0f }, { -30.0f * Deg, 6.0f, 1.0f } };
+    REQUIRE(BotConeFacing::Count(0.0f, front, 45.0f * Deg, 0.0f) == 3);
+}

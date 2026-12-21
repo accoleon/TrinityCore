@@ -16,16 +16,17 @@ include _kits/taunt_loose.dsl
 include _kits/taunt_peel.dsl
 
 # 3. Interrupt: Spear Hand Strike 116705; Leg Sweep 119381 on a pack. The +24 reference Brewmaster (Rq8vjW6TXLaMwYPA#1) casts
-#    no Leg Sweep in its pulls (its kickers stop the Earthwhisper Tenders' Earth Bolts); without the stun on the gather's
-#    walk the tank dies in the first gather in 10 of 18 parties against 5 of 24 with it.
+#    no Leg Sweep in its pulls (its kickers stop the Earthwhisper Tenders' Earth Bolts). While the tank draws a chained
+#    gather (`pull_gather` 1) it keeps ahead of the pack with its paced Roll and Tiger's Lust instead of stunning it.
 include _kits/kick_pvp.dsl 116705 5
 # The controller's dispel order (BotDispelPlan) names Detox 218164 when the party's healer cannot take the application.
 include _kits/dispel_assigned.dsl 218164
-when in_combat and knows(119381) and attackers >= 3 and ready(119381) -> cast 119381
+when in_combat and pull_gather != 1 and knows(119381) and attackers >= 3 and ready(119381) -> cast 119381
 
 # Item 1033: the wall on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold wall below.
-# While the tank draws a chained gather (`pull_gather` 1) the wall waits for the stand unless the tank is at half health.
-when in_combat and knows(115203) and self_deadly and (pull_gather != 1 or self_hp_pct <= 50) and not has_aura(115203) and ready(115203) -> cast 115203
+# While the tank draws a chained gather (`pull_gather` 1) the wall waits for the stand unless the tank is at 35% health:
+# the reference Brewmaster (Rq8vjW6TXLaMwYPA#1) spends no mitigation cooldown before its first stand.
+when in_combat and knows(115203) and self_deadly and (pull_gather != 1 or self_hp_pct <= 35) and not has_aura(115203) and ready(115203) -> cast 115203
 when in_combat and knows(322507) and self_deadly and not has_aura(322507) and ready(322507) -> cast 322507
 # 4. Defensives: Fortifying Brew 115203; Celestial Infusion 1241059 / Celestial Brew 322507. Expel Harm
 #    322101 sits below Keg Smash (section 9).
@@ -56,30 +57,37 @@ when in_combat and knows(115399) and stand_ms > 0 and charges(119582) == 0 and n
 # and Breath of Fire a pool of 10 percent or more, so a pull does not open on an empty pool the last draw expelled. Both
 # draw rows wait for the victim in melee reach: the draw spends 40 percent of the damage the monk deals in its 10 seconds,
 # and a draw started while the tank chases its target expires with the pool almost whole.
-# While the tank draws a chained gather (`pull_gather` 1) Celestial Infusion waits for the stand unless the tank is at half
+# While the tank draws a chained gather (`pull_gather` 1) Celestial Infusion waits for the stand unless the tank is at 35%
 # health.
 when in_combat and victim and target_distance <= 8 and knows(1241059) and has_aura(450508) and not has_aura(450711) and self_aura_amount_hp_pct(450508, 4) >= 95 and attackers >= 1 and pull_gather != 1 and ready(1241059) -> cast 1241059
-when in_combat and knows(1241059) and not has_aura(450711) and attackers >= 1 and self_hp_pct <= 70 and (pull_gather != 1 or self_hp_pct <= 50) and ready(1241059) -> cast 1241059
-when in_combat and knows(322507) and attackers >= 1 and self_hp_pct <= 70 and ready(322507) -> cast 322507
+when in_combat and knows(1241059) and not has_aura(450711) and attackers >= 1 and self_hp_pct <= 70 and (pull_gather != 1 or self_hp_pct <= 35) and ready(1241059) -> cast 1241059
+when in_combat and knows(322507) and attackers >= 1 and self_hp_pct <= 70 and (pull_gather != 1 or self_hp_pct <= 35) and ready(322507) -> cast 322507
 
 # 5. Active mitigation: Purifying Brew 119582 on Heavy Stagger 124273 or Moderate Stagger 124274, and on
 #    any Stagger once both charges are banked (a full bank wastes its recharge); Black Ox Brew 115399
-#    refills it. While the tank draws a chained gather (`pull_gather` 1) a Moderate pool waits for the second charge:
-#    the charges are banked for the stand, where the pack closes on the tank and the reference Brewmaster purifies
-#    every 3-4 seconds.
-when in_combat and knows(119582) and (has_aura(124273) or (has_aura(124274) and (pull_gather != 1 or charges(119582) >= 2)) or (has_aura(124275) and charges(119582) >= 2)) and ready(119582) -> cast 119582
-# Black Ox Brew waits out the gather's walk unless the tank is at half health (its 2 min cooldown belongs to the stand).
-when in_combat and knows(115399) and attackers >= 1 and charges(119582) == 0 and (pull_gather != 1 or self_hp_pct <= 50) and ready(115399) -> cast 115399
+#    refills it. While the tank draws a chained gather (`pull_gather` 1) only a Heavy pool is purified: the charges are
+#    banked for the stand, where the pack closes on the tank and the reference Brewmaster purifies every 3-4 seconds (it
+#    purifies nothing in its first gather's walk).
+when in_combat and knows(119582) and (has_aura(124273) or (pull_gather != 1 and (has_aura(124274) or (has_aura(124275) and charges(119582) >= 2)))) and ready(119582) -> cast 119582
+# Black Ox Brew waits out the gather's walk unless the tank is at 35% health (its 2 min cooldown belongs to the stand).
+when in_combat and knows(115399) and attackers >= 1 and charges(119582) == 0 and (pull_gather != 1 or self_hp_pct <= 35) and ready(115399) -> cast 115399
 
 # 6. Short cooldowns: Invoke Niuzao 132578 on a big pack, not while the tank still draws a chained gather (the pack
 #    stands on the tank only once it is brought back).
 when in_combat and knows(132578) and attackers >= 4 and pull_gather != 1 and ready(132578) -> cast 132578
 
+# 6b. The gather kit (`pull_gather` 1): Keg Smash on cooldown at the drawn cluster, the creature within its 15 yd with the
+#     most fighting creatures in its 8 yd splash (the reference Brewmaster's walk Keg Smashes tag 3-5 creatures each).
+#     Breath of Fire, Spinning Crane Kick and Tiger Palm wait for 3 creatures in front within 8 yd (the pack converging on
+#     the walk back): the tank walks ahead of the pack, and a cone aimed ahead tags under one new creature per two casts.
+when in_combat and pull_gather == 1 and knows(121253) and power(3) >= 40 and enemy_cluster_count(8, 15) >= 2 and ready(121253) -> cast 121253 enemy_cluster(8, 15)
+when in_combat and pull_gather == 1 and knows(322729) and power(3) >= 65 and enemies_in_front(8) >= 3 and ready(322729) -> cast 322729
+
 # 7. Tiger Palm 100780 spends Blackout Combo 228563 first: Keg Smash would otherwise take the empowerment (Blackout Combo
 #    empowers the next Tiger Palm or Keg Smash), and the reference Brewmaster casts 46 of its 47 Tiger Palms right after a
 #    Blackout Kick. Then Keg Smash 121253 on cooldown (40 Energy, 15 yd): the pack threat, Shuffle and the Brew cooldowns;
 #    every Energy spender below keeps 40 Energy for it.
-when victim and knows(100780) and has_aura(228563) and power(3) >= 25 and ready(100780) -> cast 100780 victim
+when victim and knows(100780) and has_aura(228563) and power(3) >= 25 and (pull_gather != 1 or enemies_in_front(8) >= 3) and ready(100780) -> cast 100780 victim
 # Blackout Kick 205523 when no Blackout Combo is up, ahead of Keg Smash (SimulationCraft:
 # `blackout_kick,if=talent.blackout_combo.enabled&!buff.blackout_combo.up`): the reference Brewmaster's stand cycle is Keg
 # Smash, Blackout Kick, Breath of Fire, Tiger Palm - one Blackout Kick and one combo Tiger Palm every 4.5 s.
@@ -87,15 +95,17 @@ when victim and knows(205523) and not has_aura(228563) and ready(205523) -> cast
 when victim and knows(121253) and power(3) >= 40 and ready(121253) -> cast 121253 victim
 
 # 8. Breath of Fire 115181 (Sal'salabim's Strength 383697 resets it on every Keg Smash), then Blackout Kick 205523 (no
-#    Energy); the Tiger Palm that spends its Blackout Combo is in section 7.
-include _kits/aoe_combat.dsl 115181 8 1
+#    Energy); the Tiger Palm that spends its Blackout Combo is in section 7. In the gather's walk Breath of Fire waits for
+#    3 creatures in its front cone (section 6b).
+when in_combat and knows(115181) and enemies_within(8) >= 1 and (pull_gather != 1 or enemies_in_front(8) >= 3) and ready(115181) -> cast 115181
 when victim and knows(205523) and ready(205523) -> cast 205523 victim
 
 # 9. Exploding Keg 325153 on a pack; Expel Harm 322101 (15 Energy) above the Keg Smash reserve on a hurt monk only: the +24
 #    reference Brewmaster casts it twice in 250 s (none in its first gather and stand), its global cooldowns go to the brews,
-#    Keg Smash, Blackout Kick and Tiger Palm.
+#    Keg Smash, Blackout Kick and Tiger Palm. In the gather's walk it waits for 35% health (the Gift of the Ox spheres heal
+#    as they spawn, so there are none to collect).
 when in_combat and knows(325153) and enemies_within(8) >= 3 and ready(325153) -> cast_at 325153 at victim
-when in_combat and knows(322101) and self_hp_pct <= 50 and (power(3) >= 55 or not knows(121253)) and ready(322101) -> cast 322101
+when in_combat and knows(322101) and self_hp_pct <= 50 and (pull_gather != 1 or self_hp_pct <= 35) and (power(3) >= 55 or not knows(121253)) and ready(322101) -> cast 322101
 # Celestial Infusion as the Master of Harmony filler (see section 4): a pool of 10 percent of maximum health or more. The
 # reference Brewmaster casts it every 10-40 s (nine casts in 236 s) and each draw spends 100-560 thousand vitality, 7-38
 # percent of its maximum health; a 30 percent floor left a 32 s boss pull with one cast at 28 s.
@@ -113,8 +123,8 @@ when victim and knows(322109) and target_hp_pct <= 15 and ready(322109) -> cast 
 #     Tiger Palm spends the Energy above the Keg Smash reserve (SimulationCraft: `tiger_palm,if=energy>50-energy.regen*2`;
 #     each Tiger Palm takes 1 s off the brews): the reference Brewmaster casts 46 of its 47 Tiger Palms on a Blackout Combo
 #     (section 8) and lands 91 percent of them with the Counterstrike charge 383800.
-when in_combat and knows(322729) and ((knows(121253) and power(3) >= 65 and enemies_within(8) >= 8) or (not knows(121253) and power(3) >= 25 and enemies_within(8) >= 3)) and ready(322729) -> cast 322729
-when victim and knows(100780) and ((knows(121253) and power(3) >= 65) or (not knows(121253) and power(3) >= 25)) and ready(100780) -> cast 100780 victim
+when in_combat and knows(322729) and ((knows(121253) and power(3) >= 65 and enemies_within(8) >= 8) or (not knows(121253) and power(3) >= 25 and enemies_within(8) >= 3)) and (pull_gather != 1 or enemies_in_front(8) >= 3) and ready(322729) -> cast 322729
+when victim and knows(100780) and ((knows(121253) and power(3) >= 65) or (not knows(121253) and power(3) >= 25)) and (pull_gather != 1 or enemies_in_front(8) >= 3) and ready(100780) -> cast 100780 victim
 
 # 15. Swing.
 when in_combat -> start_attack victim else current_target

@@ -937,8 +937,10 @@ public:
     /// (`UseWalkAbility`, why `pull`); true when one carried the tank.
     static bool UsePullWalkAbility(Player* bot, Unit* target);
     /// The party tank's walk of a chained gather to \a x, \a y, \a z ahead of the creatures it drew: its speed and dash
-    /// movement abilities (`UseWalkAbility` "gather"). True when one moved it (the walk is issued again from where it lands).
-    static bool UseGatherWalkAbility(Player* bot, float x, float y, float z);
+    /// movement abilities (`UseWalkAbility` "gather"), paced to the drawn creatures, and the party's speed spells at the
+    /// gather's start and on the walk back (\a regroup: the walk back to the stand). True when one moved it (the walk is
+    /// issued again from where it lands).
+    static bool UseGatherWalkAbility(Player* bot, float x, float y, float z, bool regroup);
 private:
 public:
     /// True while the bot walks out of an encounter cast aimed at it (`UpdateEncounterWalkOut`).
@@ -1404,6 +1406,12 @@ private:
     /// The bot holds a spot off its slot that a move outside the stand carried it to (a hazard escape, a soak).
     bool _roleStandLoose = false;
     uint32 _walkAbilityMs = 0;
+    /// The gather walk of the current `UseWalkAbility` call is the walk back to the stand (`UseGatherWalkAbility`).
+    bool _gatherRegroup = false;
+    /// When the gather walk last dashed for its leg's length (the dash spacing; a creature at the tank's heels does not wait).
+    uint32 _gatherDashMs = 0;
+    /// When the tank last asked the party's speed spell for its gather walk (one ask a second).
+    uint32 _gatherPartySpeedMs = 0;
     uint32 _encounterSampleMs = 0;
     /// What the last threat check decided: true while the bot holds its swing on
     /// `_assistTarget` because of the ceiling. Only the *transition* is logged,

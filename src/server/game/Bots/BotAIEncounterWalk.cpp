@@ -16,6 +16,7 @@
  */
 
 #include "BotAIInternal.h"
+#include "BotGatherKit.h"
 
 namespace
 {
@@ -65,6 +66,17 @@ namespace
     /// many charges: the rest are for the walk with the drawn creatures at its heels. The reference Brewmaster rolls once
     /// on its walk to route pull 10 and twice in the gather.
     constexpr int32 GATHER_KEEP_CHARGES = 2;
+    /// The tank's gather walk with creatures drawn (in combat) is paced as the reference Brewmaster's (Roll at -1.9, +1.0 and
+    /// +4.5 s from its first tag, Tiger's Lust at +6.6 s; the pack 10-40 yd behind it): a dash when a creature attacking it is
+    /// within GATHER_HEELS_YD (about to swing), or for a leg of GATHER_LONG_LEG_YD or more at most once per
+    /// GATHER_DASH_SPACING_MS; one charge is kept for the walk back to the stand. A speed spell waits for the pack: two or
+    /// more creatures attacking it within GATHER_PACK_YD, or the walk back.
+    constexpr float GATHER_HEELS_YD = 8.0f;
+    constexpr float GATHER_LONG_LEG_YD = 20.0f;
+    constexpr uint32 GATHER_DASH_SPACING_MS = 3000;
+    constexpr float GATHER_PACK_YD = 12.0f;
+    constexpr uint32 GATHER_PACK_MIN = 2;
+    constexpr int32 GATHER_KEEP_FOR_REGROUP = 1;
     constexpr uint64 FORMS_CAT = uint64(1) << FORM_CAT_FORM;
     constexpr uint64 FORMS_CAT_BEAR = FORMS_CAT | (uint64(1) << FORM_BEAR_FORM);
 
@@ -535,9 +547,27 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
         ax = pathPoints.back().x;
         ay = pathPoints.back().y;
     };
+    // The drawn creatures at the gathering tank's heels and round it (`GATHER_*`).
+    bool const gatherDrawn = gather && me->IsInCombat();
+    bool const regroup = gather && _gatherRegroup;
+    uint32 heels = 0;
+    uint32 pack = 0;
+    if (gatherDrawn)
+        for (Unit* const attacker : me->getAttackers())
+        {
+            if (!attacker || !attacker->IsAlive())
+                continue;
+            float const d = me->GetExactDist2d(attacker);
+            if (d <= GATHER_HEELS_YD)
+                ++heels;
+            if (d <= GATHER_PACK_YD)
+                ++pack;
+        }
+    char const* pace = "";
     for (uint8 i = 0; i < WALK_ABILITY_COUNT; ++i)
     {
         WalkAbility const& row = WalkAbilities[i];
+        pace = "";
         if (!WalkAbilityApplies(me, row, tank, chase, urgent, outOfReach, gather))
         {
             NoteWalkSkip(i, "not_applicable", yd);
@@ -563,6 +593,28 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
                 NoteWalkSkip(i, "kept_for_gather", yd);
                 continue;
             }
+        if (gather && (row.Kind == WalkAbilityKind::ForwardTeleport || row.Kind == WalkAbilityKind::SelfSpeed))
+        {
+            BotGatherKit::Pace decided = BotGatherKit::Pace::Hold;
+            if (row.Kind == WalkAbilityKind::SelfSpeed)
+                decided = BotGatherKit::SpeedPace(gatherDrawn, pack, regroup, GATHER_PACK_MIN);
+            else if (gatherDrawn)
+            {
+                SpellInfo const* const charged = sSpellMgr->GetSpellInfo(WalkAbilityCastSpell(me, row), me->GetMap()->GetDifficultyID());
+                int32 const charges = charged && charged->ChargeCategoryId && me->GetSpellHistory()->GetMaxCharges(charged->ChargeCategoryId) > 0
+                    ? me->GetSpellHistory()->GetCharges(charged->ChargeCategoryId) : -1;
+                decided = BotGatherKit::DashPace(heels, yd, _gatherDashMs ? getMSTimeDiff(_gatherDashMs, now) : 0, charges, regroup,
+                    GATHER_LONG_LEG_YD, GATHER_DASH_SPACING_MS, GATHER_KEEP_FOR_REGROUP);
+            }
+            else
+                decided = BotGatherKit::Pace::Regroup;   // out of combat: the charge keep above paces it
+            if (decided == BotGatherKit::Pace::Hold || decided == BotGatherKit::Pace::KeepCharge)
+            {
+                NoteWalkSkip(i, BotGatherKit::PaceName(decided), yd);
+                continue;
+            }
+            pace = gatherDrawn ? BotGatherKit::PaceName(decided) : "walk_out";
+        }
         // A speed spell on a bot already well sped up (another speed spell; not a form's own speed, Cat Form's 30%) is spent
         // for nothing.
         if ((row.Kind == WalkAbilityKind::SelfSpeed || row.Kind == WalkAbilityKind::GroupSpeed) && me->GetSpeedRate(MOVE_RUN) >= 1.5f)
@@ -711,14 +763,16 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
         BotEvent("Combat", "encounter", "move_ability").Bot(me).UInt("spell", castId).Str("name", row.Name)
             .Str("kind", WalkAbilityKindName(row.Kind)).Str("why", why).Real("walk_yd", yd).Bool("urgent", urgent)
             .Bool("victim_out_of_reach", outOfReach).Bool("tank", tank).Str("result", result == SPELL_CAST_OK ? "ok" : "refused")
-            .UInt("cast_result", uint32(result)).Emit();
+            .UInt("cast_result", uint32(result)).Str("pace", pace).UInt("heels", heels).UInt("pack", pack).Bool("regroup", regroup).Emit();
         if (result != SPELL_CAST_OK)
         {
             NoteWalkSkip(i, "cast_refused", yd);
             continue;
         }
-        TC_LOG_INFO("bots", "Bot '{}' walk_ability {} ({}) kind {} why {} walk_yd {:.1f} tank {}", me->GetName(), row.Name, castId,
-            WalkAbilityKindName(row.Kind), why, yd, tank ? 1 : 0);
+        if (gatherDrawn && row.Kind == WalkAbilityKind::ForwardTeleport)
+            _gatherDashMs = now ? now : 1;
+        TC_LOG_INFO("bots", "Bot '{}' walk_ability {} ({}) kind {} why {} walk_yd {:.1f} tank {} pace {} heels {} pack {} regroup {}", me->GetName(),
+            row.Name, castId, WalkAbilityKindName(row.Kind), why, yd, tank ? 1 : 0, *pace ? pace : "-", heels, pack, regroup ? 1 : 0);
         bool const moved = row.Kind == WalkAbilityKind::ForwardTeleport || row.Kind == WalkAbilityKind::PointLeap
             || row.Kind == WalkAbilityKind::TargetCharge;
         return moved ? 2 : 1;
@@ -726,12 +780,96 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
     return 0;
 }
 
-bool BotAI::UseGatherWalkAbility(Player* bot, float x, float y, float z)
+namespace
+{
+    constexpr uint32 STAMPEDING_ROAR = 106898;
+    constexpr uint32 WIND_RUSH_TOTEM = 192077;
+    constexpr float STAMPEDING_ROAR_YD = 15.0f;   // 106898's radius (EffectRadiusIndex 18)
+    constexpr float WIND_RUSH_TOTEM_RANGE_YD = 40.0f;
+    constexpr float WIND_RUSH_TOTEM_AHEAD_YD = 6.0f;
+    constexpr float GATHER_SPEED_MIN_WALK_YD = 15.0f;
+    constexpr uint32 GATHER_PARTY_SPEED_RETRY_MS = 1000;
+
+    /// Whether \a member may cast \a spell now for the tank's gather: a bot of the party, alive, in the world beside the
+    /// tank, not casting or under control, knowing the spell and with it and the global cooldown ready.
+    bool PartySpeedCaster(Player* tank, Player* member, uint32 spell)
+    {
+        if (!member || member == tank || !member->IsInWorld() || member->GetMap() != tank->GetMap() || !member->IsAlive()
+            || !sBotMgr->IsBotLoggedIn(member->GetGUID()) || member->IsMounted()
+            || member->HasUnitState(UNIT_STATE_CASTING | UNIT_STATE_CONTROLLED) || !member->HasSpell(spell))
+            return false;
+        SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, member->GetMap()->GetDifficultyID());
+        return info && member->GetSpellHistory()->IsReady(info) && !member->GetSpellHistory()->HasGlobalCooldown(info);
+    }
+
+    /// The party's speed spells on the tank's gather walk, as the reference party's (Rq8vjW6TXLaMwYPA#1): the Feral's
+    /// Stampeding Roar as the tank sets out to the first pack within its radius, the Shaman's Wind Rush Totem ahead of the
+    /// tank on its walk back to the stand. \a regroup: the walk back.
+    void GatherPartySpeed(Player* tank, float x, float y, bool regroup)
+    {
+        Group* const group = tank->GetGroup();
+        if (!group || tank->GetExactDist2d(x, y) < GATHER_SPEED_MIN_WALK_YD || tank->GetSpeedRate(MOVE_RUN) >= 1.5f)
+            return;
+        if (!regroup && tank->IsInCombat())
+            return;
+        for (GroupReference const& reference : group->GetMembers())
+        {
+            Player* const member = reference.GetSource();
+            if (!regroup)
+            {
+                if (member && member->GetClass() == CLASS_DRUID && tank->IsWithinDistInMap(member, STAMPEDING_ROAR_YD)
+                    && PartySpeedCaster(tank, member, STAMPEDING_ROAR))
+                {
+                    SpellCastResult const result = member->CastSpell(member, STAMPEDING_ROAR, CastSpellExtraArgs());
+                    BotEvent("Combat", "encounter", "gather_speed").Bot(member).UInt("spell", STAMPEDING_ROAR).Str("tank", tank->GetName())
+                        .Str("phase", "begin").Real("tank_yd", member->GetExactDist2d(tank)).Str("result", result == SPELL_CAST_OK ? "ok" : "refused")
+                        .UInt("cast_result", uint32(result)).Emit();
+                    TC_LOG_INFO("bots", "Bot '{}' gather_speed Stampeding Roar for {} phase begin result {}", member->GetName(), tank->GetName(),
+                        uint32(result));
+                    if (result == SPELL_CAST_OK)
+                        return;
+                }
+                continue;
+            }
+            if (!member || member->GetClass() != CLASS_SHAMAN || !tank->IsWithinDistInMap(member, WIND_RUSH_TOTEM_RANGE_YD)
+                || !PartySpeedCaster(tank, member, WIND_RUSH_TOTEM))
+                continue;
+            float const angle = tank->GetAbsoluteAngle(x, y);
+            float const ahead = std::min(WIND_RUSH_TOTEM_AHEAD_YD, tank->GetExactDist2d(x, y));
+            float const tx = tank->GetPositionX() + std::cos(angle) * ahead;
+            float const ty = tank->GetPositionY() + std::sin(angle) * ahead;
+            float const tz = EncounterSpotFloor(tank, tx, ty);
+            if (!member->IsWithinLOS(tx, ty, tz + 2.0f) || member->GetExactDist2d(tx, ty) > WIND_RUSH_TOTEM_RANGE_YD)
+                continue;
+            SpellCastResult const result = member->CastSpell(Position(tx, ty, tz), WIND_RUSH_TOTEM, CastSpellExtraArgs());
+            BotEvent("Combat", "encounter", "gather_speed").Bot(member).UInt("spell", WIND_RUSH_TOTEM).Str("tank", tank->GetName())
+                .Str("phase", "regroup").Real("tank_yd", member->GetExactDist2d(tank)).Str("result", result == SPELL_CAST_OK ? "ok" : "refused")
+                .UInt("cast_result", uint32(result)).Emit();
+            TC_LOG_INFO("bots", "Bot '{}' gather_speed Wind Rush Totem for {} phase regroup result {}", member->GetName(), tank->GetName(),
+                uint32(result));
+            if (result == SPELL_CAST_OK)
+                return;
+        }
+    }
+}
+
+bool BotAI::UseGatherWalkAbility(Player* bot, float x, float y, float z, bool regroup)
 {
     BotAI* const ai = bot ? dynamic_cast<BotAI*>(bot->GetAI()) : nullptr;
-    if (!ai || !sBotLfgMgr->IsPartyTank(bot) || bot->GetExactDist2d(x, y) < FIGHT_WALK_MIN_YD)
+    if (!ai || !sBotLfgMgr->IsPartyTank(bot))
         return false;
-    return ai->UseWalkAbility(x, y, z, "gather", false, nullptr) == 2;
+    uint32 const now = getMSTime();
+    if (!ai->_gatherPartySpeedMs || getMSTimeDiff(ai->_gatherPartySpeedMs, now) >= GATHER_PARTY_SPEED_RETRY_MS)
+    {
+        ai->_gatherPartySpeedMs = now ? now : 1;
+        GatherPartySpeed(bot, x, y, regroup);
+    }
+    if (bot->GetExactDist2d(x, y) < FIGHT_WALK_MIN_YD)
+        return false;
+    ai->_gatherRegroup = regroup;
+    uint8 const used = ai->UseWalkAbility(x, y, z, "gather", false, nullptr);
+    ai->_gatherRegroup = false;
+    return used == 2;
 }
 
 bool BotAI::UsePullWalkAbility(Player* bot, Unit* target)

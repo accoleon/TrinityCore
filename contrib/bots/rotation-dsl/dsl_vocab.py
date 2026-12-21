@@ -258,6 +258,13 @@ GATES.update({
     # area heal's centre), and that member count.
     "ally_cluster":                ("ptr",  2),
     "ally_cluster_count":          ("int",  2),
+    # The fighting enemy within Args[1] yd and line of sight of the bot whose Args[0]-yard circle holds the most fighting
+    # enemies (a targeted area spell's aim at a drawn pack: Keg Smash), and that count, the centre included.
+    "enemy_cluster":               ("ptr",  2),
+    "enemy_cluster_count":         ("int",  2),
+    # The fighting enemies within Args[0] yd (plus their reach) inside the bot's front cone as it faces now, of Args[1]
+    # degrees (90 when absent): a front cone or a frontal spell's count while the bot walks away from them.
+    "enemies_in_front":            ("int",  1),
     "hammer_of_justice_target":    ("ptr",  0),
     "hamstring_target":            ("ptr",  0),
     # The unit the encounter tactic step casts at (BotRotationMgr::RunEncounterTactics); none outside that step.

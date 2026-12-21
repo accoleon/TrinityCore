@@ -1574,7 +1574,10 @@ void BotRotationMgr::PlanStopOrders(BotInstanceController& controller, Map* map,
         for (GroupReference const& reference : group->GetMembers())
             if (Player* const member = reference.GetSource())
                 if (member->IsInWorld() && member->GetMap() == map && sBotMgr->IsBotLoggedIn(member->GetGUID()) && member->IsAlive()
-                    && member->IsInCombat() && !member->HasUnitState(UNIT_STATE_CONTROLLED) && !kickBoard.Stops.count(member->GetGUID()))
+                    && member->IsInCombat() && !member->HasUnitState(UNIT_STATE_CONTROLLED) && !kickBoard.Stops.count(member->GetGUID())
+                    // The tank drawing a chained gather keeps ahead of its creatures: the reference Brewmaster stuns or
+                    // incapacitates none of them on the walk (`PullGatherPhase` 1).
+                    && !(sBotLfgMgr->IsPartyTank(member) && sBotDungeonMgr->PullGatherPhase(member) == 1))
                     members.push_back(member);
 
         for (uint32 pass = 0; pass < STOP_ORDERS_PER_PASS && !open.empty(); ++pass)

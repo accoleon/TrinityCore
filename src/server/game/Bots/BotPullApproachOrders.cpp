@@ -1688,7 +1688,7 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
         // it keeps ahead of the creatures it drew. The walk back to the stand does not: the pack closes there.
         if (run.Pull.WalkGather && !run.Pull.WalkRegroup && GatherRing(tank, run, p.X, p.Y))
             return finish(true);
-        if (run.Pull.WalkGather && BotAI::MayMoveBot(tank, MoveOwner::Run, "pull_walk") && BotAI::UseGatherWalkAbility(tank, p.X, p.Y, p.Z))
+        if (run.Pull.WalkGather && BotAI::MayMoveBot(tank, MoveOwner::Run, "pull_walk") && BotAI::UseGatherWalkAbility(tank, p.X, p.Y, p.Z, run.Pull.WalkRegroup))
             return finish(true);
         bool const pointing = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE && tank->isMoving();
         if ((!pointing || order->Walk.MovedIdx != order->Walk.Next) && BotAI::MayMoveBot(tank, MoveOwner::Run, "pull_walk"))
@@ -1746,7 +1746,7 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
     if (GatherRing(tank, run, target->GetPositionX(), target->GetPositionY()))
         return finish(true);
     if (BotAI::MayMoveBot(tank, MoveOwner::Run, "chain_gather") && (BotAI::UseGatherWalkAbility(tank, target->GetPositionX(),
-        target->GetPositionY(), target->GetPositionZ()) || BotAI::UsePullWalkAbility(tank, target)))
+        target->GetPositionY(), target->GetPositionZ(), run.Pull.WalkRegroup) || BotAI::UsePullWalkAbility(tank, target)))
         return finish(true);
     bool const chasing = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE;
     AbstractFollower* const chase = chasing ? dynamic_cast<AbstractFollower*>(motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE)) : nullptr;
