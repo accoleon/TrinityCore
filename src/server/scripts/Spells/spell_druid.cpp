@@ -1362,7 +1362,8 @@ class spell_dru_ravage_consume : public SpellScript
 
 // 285381 - Primal Wrath
 // a finisher: each enemy hit takes the direct damage times (1 + combo points spent) and gets Rip 1079 for
-// effect 1 seconds times (1 + combo points spent); Rip's own 4 s base duration is scaled to that
+// effect 1 seconds times (1 + combo points spent); the duration the triggered Rip computes for itself (its 4 s base plus
+// 4 s per combo point its own cost reads from the druid) is scaled to that, and its duration modifiers apply after
 class spell_dru_primal_wrath : public SpellScript
 {
     bool Validate(SpellInfo const* spellInfo) override
@@ -1385,7 +1386,8 @@ class spell_dru_primal_wrath : public SpellScript
     {
         Unit* caster = GetCaster();
         SpellInfo const* rip = sSpellMgr->AssertSpellInfo(SPELL_DRUID_RIP, GetCastDifficulty());
-        int32 ripBaseMs = rip->GetDuration();
+        std::vector<SpellPowerCost> const ripCost = rip->CalcPowerCost(caster, rip->GetSchoolMask());
+        int32 const ripBaseMs = caster->CalcSpellDuration(rip, &ripCost);
         if (ripBaseMs <= 0)
             return;
 
