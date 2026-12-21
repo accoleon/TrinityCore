@@ -27,6 +27,8 @@
 #include "MotionMaster.h"
 #include "ObjectAccessor.h"
 #include "Log.h"
+#include "Map.h"
+#include "MapReference.h"
 #include "Player.h"
 #include "ScriptMgr.h"
 #include "ScriptedCreature.h"
@@ -1094,11 +1096,12 @@ constexpr int32 KeepVictimPct = 27;
 }
 
 // 1238440 - Razor Dive (Keen-Eyed Striker 241816/245752)
-// The dive goes to a random player on the Striker's threat list other than its top threat, alive, within 50 yd and sight,
-// and not bleeding from any Striker's Razor Dive 1238439 (10 s): the Strikers of one pack spread over the party. When its
-// previous victim is among those players the Striker dives it again at KeepVictimPct, else the pick is uniform. The
-// previous victim is kept in the Striker's own SmartScript stored-target list, so it dies with the creature. With no
-// player outside the bleed the SmartAI pick stands. The pick is logged at INFO on scripts.nalorakk.
+// The dive goes to a random player other than the Striker's victim, alive, within 50 yd and sight, and not bleeding from
+// any Striker's Razor Dive 1238439 (10 s): the Strikers of one pack spread over the party. When every such player bleeds,
+// one of the bleeding players. When its previous victim is among the candidates the Striker dives it again at
+// KeepVictimPct, else the pick is uniform. The previous victim is kept in the Striker's own SmartScript stored-target
+// list, so it dies with the creature. With no player in reach the SmartAI pick stands. The pick is logged at INFO on
+// scripts.nalorakk.
 class spell_den_of_nalorakk_razor_dive : public SpellScript
 {
     void OnPrecast() override
@@ -1116,24 +1119,21 @@ class spell_den_of_nalorakk_razor_dive : public SpellScript
                 if (!stored->empty())
                     previous = Object::ToPlayer(stored->front());
 
-        std::vector<Player*> candidates;
-        bool top = true;
-        for (ThreatReference const* ref : striker->GetThreatManager().GetSortedThreatList())
+        // Every player of the instance in reach, not only the Striker's threat list: while the tank gathers, the
+        // Strikers' threat lists hold the tank and one or two taggers, and the retail first dives reach the healer 40 yd off.
+        Unit* const top = striker->GetVictim();
+        std::vector<Player*> clean, bleeding;
+        for (MapReference const& ref : striker->GetMap()->GetPlayers())
         {
-            if (top)
-            {
-                top = false;
+            Player* const player = ref.GetSource();
+            if (!player || player == top || !player->IsAlive() || !striker->IsValidAttackTarget(player)
+                || !striker->IsWithinDistInMap(player, DenOfNalorakkRazorDive::DiveRange) || !striker->IsWithinLOSInMap(player))
                 continue;
-            }
-            Player* const player = ref->GetVictim()->ToPlayer();
-            if (!player || !player->IsAlive() || player->HasAura(DenOfNalorakkRazorDive::SPELL_RAZOR_DIVE_BLEED)
-                || !striker->IsValidAttackTarget(player) || !striker->IsWithinDistInMap(player, DenOfNalorakkRazorDive::DiveRange)
-                || !striker->IsWithinLOSInMap(player))
-                continue;
-            candidates.push_back(player);
+            (player->HasAura(DenOfNalorakkRazorDive::SPELL_RAZOR_DIVE_BLEED) ? bleeding : clean).push_back(player);
         }
+        std::vector<Player*> const& candidates = clean.empty() ? bleeding : clean;
 
-        char const* how = "smart pick (every player bleeding)";
+        char const* how = "smart pick (no player in reach)";
         if (!candidates.empty())
         {
             bool const previousValid = previous && std::find(candidates.begin(), candidates.end(), previous) != candidates.end();
@@ -1154,8 +1154,8 @@ class spell_den_of_nalorakk_razor_dive : public SpellScript
             return;
         if (smart)
             smart->GetScript()->StoreTargetList({ picked }, DenOfNalorakkRazorDive::STORED_VICTIM_ID);
-        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Keen-Eyed Striker {}: Razor Dive at {} ({}, {} candidates)", GameTime::GetGameTimeMS(),
-            striker->GetInstanceId(), striker->GetGUID().ToString(), picked->GetName(), how, candidates.size());
+        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Keen-Eyed Striker {}: Razor Dive at {} ({}, {} clean, {} bleeding)", GameTime::GetGameTimeMS(),
+            striker->GetInstanceId(), striker->GetGUID().ToString(), picked->GetName(), how, clean.size(), bleeding.size());
     }
 
     void Register() override { }
