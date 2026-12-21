@@ -1491,15 +1491,20 @@ void BotAI::UpdateCombatFacing()
         ++_combatFacing.StationaryTicks;
         if (me->HasUnitState(UNIT_STATE_ROTATING | UNIT_STATE_FOCUSING))
             return;
-        me->SetOrientation(bearing);
-        if (_combatFacing.SentAngle < -10.0f || AngleOffDeg(bearing, _combatFacing.SentAngle) > BOT_COMBAT_FACING_PACKET_DEG)
+        // A standing tank holds its pack facing (`TankPackFacing`), and a bot on its cleave spot the bearing between its
+        // two bosses (`CleaveFacing`), as `FaceForAction` turns them; anyone else faces the target.
+        float facing = bearing;
+        if (!CleaveFacing(target, facing) && !TankPackFacing(target, facing))
+            facing = bearing;
+        me->SetOrientation(facing);
+        if (_combatFacing.SentAngle < -10.0f || AngleOffDeg(facing, _combatFacing.SentAngle) > BOT_COMBAT_FACING_PACKET_DEG)
         {
             if (me->HasUnitState(UNIT_STATE_CASTING) || me->GetCurrentSpell(CURRENT_GENERIC_SPELL) || me->GetCurrentSpell(CURRENT_CHANNELED_SPELL))
                 ++_combatFacing.SkippedCasting;
             else
             {
-                SendFacingToObservers(bearing);
-                _combatFacing.SentAngle = bearing;
+                SendFacingToObservers(facing);
+                _combatFacing.SentAngle = facing;
                 ++_combatFacing.Packets;
             }
         }
