@@ -1,4 +1,4 @@
-# item 1903 i1903dg wave 1: i1903cx's den-key24.stage as is, nine copies (suffixes wa-wi), on the Bring Me Another Keg Smash reset build
+# item 1903 i1903dg wave 1: i1903cx's den-key24.stage as is, nine copies (suffixes ka-ki), on the Bring Me Another Keg Smash reset + Breath of Fire above Keg Smash build (56d5cef59e1)
 # item 1903 i1903cx: i1903ct's den-key24.stage as is (fresh suffixes), on the gather capacity lane build.
 # item 1903 i1903ct: i1903co's den-key24.stage with the Brewmaster's combat potion Light's Potential 241309 (item level 278: +590 Agility, the reference tank's 6271 -> 7386 attack power at 33.3 s) for Liquid Luster 271886; the reference tank (Rq8vjW6TXLaMwYPA#1) drinks Light's Potential six times, at its first stand 2.3 s in.
 # item 1903 i1903co: i1903cl's den-key24.stage as is (fresh suffixes), on the combined build (draw order, heal forecast, facing, gather kit, healer survival).
@@ -25,7 +25,7 @@
 #   Saedragliax  Rogue        Outlaw         338
 # bot names are generated; no player name is in this file
 
-bot Viadokwa BloodElf Female Monk Brewmaster 90
+bot Viadokka BloodElf Female Monk Brewmaster 90
   runes 1279599 1279603 1287555 1279613 1279614
   talents CwQAAAAAAAAAAAAAAAAAAAAAAAAAAgZbzYGGzyMzGzMjBAAAAAAYZBzEzMwMM2gxMzMDzmtZGjlhltHYbb2wsAAALzy0ysNzyAAAAYYDMzAmGDAAYA
   gear
@@ -44,13 +44,13 @@ bot Viadokwa BloodElf Female Monk Brewmaster 90
     trinket1=,id=270175,bonus_id=6652/13334/13696/12856
     trinket2=,id=281215,bonus_id=6652/13334/12856
     main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
-  .bots give Viadokwa 241320 1
-  .bots give Viadokwa 259085 1
-  .bots give Viadokwa 242747 1
-  .bots give Viadokwa 241309 3
-  .bots give Viadokwa 271884 3
+  .bots give Viadokka 241320 1
+  .bots give Viadokka 259085 1
+  .bots give Viadokka 242747 1
+  .bots give Viadokka 241309 3
+  .bots give Viadokka 271884 3
 
-bot Kukokarnwa Orc Female Shaman Restoration 90
+bot Kukokarnka Orc Female Shaman Restoration 90
   runes 1279599 1279603 1287555 1279609 1279614
   talents CgQAAAAAAAAAAAAAAAAAAAAAAAAAAgBAAAAzMzsstMmZmZMzYMjhFYDmxiGbDgZgNMzMMLzMGNLLzMbmxsxixMjhlZZAAwAYmBzMAMGMA
   gear
@@ -71,13 +71,13 @@ bot Kukokarnwa Orc Female Shaman Restoration 90
     trinket2=,id=281215,bonus_id=40/13334/12856
     main_hand=,id=271092,bonus_id=43/13335/13848,enchant_id=8689
     off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8795/13836
-  .bots give Kukokarnwa 241320 1
-  .bots give Kukokarnwa 259085 1
-  .bots give Kukokarnwa 242747 1
-  .bots give Kukokarnwa 271886 3
+  .bots give Kukokarnka 241320 1
+  .bots give Kukokarnka 259085 1
+  .bots give Kukokarnka 242747 1
+  .bots give Kukokarnka 271886 3
   keystone 586 24                # Den of Nalorakk +24, the reference Rq8vjW6TXLaMwYPA#1 level
 
-bot Tuflashorwa Tauren Female Druid Feral 90
+bot Tuflashorka Tauren Female Druid Feral 90
   runes 1279599 1279603 1287555 1279609 1279614
   talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmZ2YmZmxY2M2mZZGzMmZAAAAYLY2M8AmZUzYWMzMzsMmhBAAAAAwADAAAgmZZWmZmBAsAzMDwCDGAAAzshB
   gear
@@ -96,12 +96,12 @@ bot Tuflashorwa Tauren Female Druid Feral 90
     trinket1=,id=270175,bonus_id=40/13334/13696/12856
     trinket2=,id=281215,bonus_id=42/13334/12856
     main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
-  .bots give Tuflashorwa 241322 1
-  .bots give Tuflashorwa 259085 1
-  .bots give Tuflashorwa 242747 1
-  .bots give Tuflashorwa 241289 3
+  .bots give Tuflashorka 241322 1
+  .bots give Tuflashorka 259085 1
+  .bots give Tuflashorka 242747 1
+  .bots give Tuflashorka 241289 3
 
-bot Tretrarreiwa Troll Female Warrior Arms 90
+bot Tretrarreika Troll Female Warrior Arms 90
   runes 1279599 1279603 1287555 1279610 1279614
   talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
   gear
@@ -120,12 +120,12 @@ bot Tretrarreiwa Troll Female Warrior Arms 90
     trinket1=,id=270173,bonus_id=6652/13335/13848
     trinket2=,id=281215,bonus_id=6652/13334/12856
     main_hand=,id=268213,bonus_id=41/13335/13848,enchant_id=8689
-  .bots give Tretrarreiwa 241324 1
-  .bots give Tretrarreiwa 259085 1
-  .bots give Tretrarreiwa 242747 1
-  .bots give Tretrarreiwa 271886 3
+  .bots give Tretrarreika 241324 1
+  .bots give Tretrarreika 259085 1
+  .bots give Tretrarreika 242747 1
+  .bots give Tretrarreika 271886 3
 
-bot Saedragliawa Undead Female Rogue Outlaw 90
+bot Saedragliaka Undead Female Rogue Outlaw 90
   runes 1279599 1279603 1287555 1279613 1279614
   talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMLLzMzwMjZWMzMbDAAAAjBAjZxwADMLsQLsxAMzgBG
   gear
@@ -146,12 +146,12 @@ bot Saedragliawa Undead Female Rogue Outlaw 90
     trinket2=,id=270173,bonus_id=42/13335/13848
     main_hand=,id=268209,bonus_id=6652/13335/13848,enchant_id=8689
     off_hand=,id=271093,bonus_id=42/13335/13848,enchant_id=8689
-  .bots give Saedragliawa 241320 1
-  .bots give Saedragliawa 259085 1
-  .bots give Saedragliawa 242747 1
-  .bots give Saedragliawa 271886 3
+  .bots give Saedragliaka 241320 1
+  .bots give Saedragliaka 259085 1
+  .bots give Saedragliaka 242747 1
+  .bots give Saedragliaka 271886 3
 
-party Viadokwa,Kukokarnwa,Tuflashorwa,Tretrarreiwa,Saedragliawa
+party Viadokka,Kukokarnka,Tuflashorka,Tretrarreika,Saedragliaka
   instance 2825 mythic
 
 # item 1903 i1903cx: i1903ct's den-key24.stage as is (fresh suffixes), on the gather capacity lane build.
@@ -180,7 +180,7 @@ party Viadokwa,Kukokarnwa,Tuflashorwa,Tretrarreiwa,Saedragliawa
 #   Saedragliax  Rogue        Outlaw         338
 # bot names are generated; no player name is in this file
 
-bot Viadokwb BloodElf Female Monk Brewmaster 90
+bot Viadokkb BloodElf Female Monk Brewmaster 90
   runes 1279599 1279603 1287555 1279613 1279614
   talents CwQAAAAAAAAAAAAAAAAAAAAAAAAAAgZbzYGGzyMzGzMjBAAAAAAYZBzEzMwMM2gxMzMDzmtZGjlhltHYbb2wsAAALzy0ysNzyAAAAYYDMzAmGDAAYA
   gear
@@ -199,13 +199,13 @@ bot Viadokwb BloodElf Female Monk Brewmaster 90
     trinket1=,id=270175,bonus_id=6652/13334/13696/12856
     trinket2=,id=281215,bonus_id=6652/13334/12856
     main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
-  .bots give Viadokwb 241320 1
-  .bots give Viadokwb 259085 1
-  .bots give Viadokwb 242747 1
-  .bots give Viadokwb 241309 3
-  .bots give Viadokwb 271884 3
+  .bots give Viadokkb 241320 1
+  .bots give Viadokkb 259085 1
+  .bots give Viadokkb 242747 1
+  .bots give Viadokkb 241309 3
+  .bots give Viadokkb 271884 3
 
-bot Kukokarnwb Orc Female Shaman Restoration 90
+bot Kukokarnkb Orc Female Shaman Restoration 90
   runes 1279599 1279603 1287555 1279609 1279614
   talents CgQAAAAAAAAAAAAAAAAAAAAAAAAAAgBAAAAzMzsstMmZmZMzYMjhFYDmxiGbDgZgNMzMMLzMGNLLzMbmxsxixMjhlZZAAwAYmBzMAMGMA
   gear
@@ -226,13 +226,13 @@ bot Kukokarnwb Orc Female Shaman Restoration 90
     trinket2=,id=281215,bonus_id=40/13334/12856
     main_hand=,id=271092,bonus_id=43/13335/13848,enchant_id=8689
     off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8795/13836
-  .bots give Kukokarnwb 241320 1
-  .bots give Kukokarnwb 259085 1
-  .bots give Kukokarnwb 242747 1
-  .bots give Kukokarnwb 271886 3
+  .bots give Kukokarnkb 241320 1
+  .bots give Kukokarnkb 259085 1
+  .bots give Kukokarnkb 242747 1
+  .bots give Kukokarnkb 271886 3
   keystone 586 24                # Den of Nalorakk +24, the reference Rq8vjW6TXLaMwYPA#1 level
 
-bot Tuflashorwb Tauren Female Druid Feral 90
+bot Tuflashorkb Tauren Female Druid Feral 90
   runes 1279599 1279603 1287555 1279609 1279614
   talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmZ2YmZmxY2M2mZZGzMmZAAAAYLY2M8AmZUzYWMzMzsMmhBAAAAAwADAAAgmZZWmZmBAsAzMDwCDGAAAzshB
   gear
@@ -251,12 +251,12 @@ bot Tuflashorwb Tauren Female Druid Feral 90
     trinket1=,id=270175,bonus_id=40/13334/13696/12856
     trinket2=,id=281215,bonus_id=42/13334/12856
     main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
-  .bots give Tuflashorwb 241322 1
-  .bots give Tuflashorwb 259085 1
-  .bots give Tuflashorwb 242747 1
-  .bots give Tuflashorwb 241289 3
+  .bots give Tuflashorkb 241322 1
+  .bots give Tuflashorkb 259085 1
+  .bots give Tuflashorkb 242747 1
+  .bots give Tuflashorkb 241289 3
 
-bot Tretrarreiwb Troll Female Warrior Arms 90
+bot Tretrarreikb Troll Female Warrior Arms 90
   runes 1279599 1279603 1287555 1279610 1279614
   talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
   gear
@@ -275,12 +275,12 @@ bot Tretrarreiwb Troll Female Warrior Arms 90
     trinket1=,id=270173,bonus_id=6652/13335/13848
     trinket2=,id=281215,bonus_id=6652/13334/12856
     main_hand=,id=268213,bonus_id=41/13335/13848,enchant_id=8689
-  .bots give Tretrarreiwb 241324 1
-  .bots give Tretrarreiwb 259085 1
-  .bots give Tretrarreiwb 242747 1
-  .bots give Tretrarreiwb 271886 3
+  .bots give Tretrarreikb 241324 1
+  .bots give Tretrarreikb 259085 1
+  .bots give Tretrarreikb 242747 1
+  .bots give Tretrarreikb 271886 3
 
-bot Saedragliawb Undead Female Rogue Outlaw 90
+bot Saedragliakb Undead Female Rogue Outlaw 90
   runes 1279599 1279603 1287555 1279613 1279614
   talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMLLzMzwMjZWMzMbDAAAAjBAjZxwADMLsQLsxAMzgBG
   gear
@@ -301,12 +301,12 @@ bot Saedragliawb Undead Female Rogue Outlaw 90
     trinket2=,id=270173,bonus_id=42/13335/13848
     main_hand=,id=268209,bonus_id=6652/13335/13848,enchant_id=8689
     off_hand=,id=271093,bonus_id=42/13335/13848,enchant_id=8689
-  .bots give Saedragliawb 241320 1
-  .bots give Saedragliawb 259085 1
-  .bots give Saedragliawb 242747 1
-  .bots give Saedragliawb 271886 3
+  .bots give Saedragliakb 241320 1
+  .bots give Saedragliakb 259085 1
+  .bots give Saedragliakb 242747 1
+  .bots give Saedragliakb 271886 3
 
-party Viadokwb,Kukokarnwb,Tuflashorwb,Tretrarreiwb,Saedragliawb
+party Viadokkb,Kukokarnkb,Tuflashorkb,Tretrarreikb,Saedragliakb
   instance 2825 mythic
 
 # item 1903 i1903cx: i1903ct's den-key24.stage as is (fresh suffixes), on the gather capacity lane build.
@@ -335,7 +335,7 @@ party Viadokwb,Kukokarnwb,Tuflashorwb,Tretrarreiwb,Saedragliawb
 #   Saedragliax  Rogue        Outlaw         338
 # bot names are generated; no player name is in this file
 
-bot Viadokwc BloodElf Female Monk Brewmaster 90
+bot Viadokkc BloodElf Female Monk Brewmaster 90
   runes 1279599 1279603 1287555 1279613 1279614
   talents CwQAAAAAAAAAAAAAAAAAAAAAAAAAAgZbzYGGzyMzGzMjBAAAAAAYZBzEzMwMM2gxMzMDzmtZGjlhltHYbb2wsAAALzy0ysNzyAAAAYYDMzAmGDAAYA
   gear
@@ -354,13 +354,13 @@ bot Viadokwc BloodElf Female Monk Brewmaster 90
     trinket1=,id=270175,bonus_id=6652/13334/13696/12856
     trinket2=,id=281215,bonus_id=6652/13334/12856
     main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
-  .bots give Viadokwc 241320 1
-  .bots give Viadokwc 259085 1
-  .bots give Viadokwc 242747 1
-  .bots give Viadokwc 241309 3
-  .bots give Viadokwc 271884 3
+  .bots give Viadokkc 241320 1
+  .bots give Viadokkc 259085 1
+  .bots give Viadokkc 242747 1
+  .bots give Viadokkc 241309 3
+  .bots give Viadokkc 271884 3
 
-bot Kukokarnwc Orc Female Shaman Restoration 90
+bot Kukokarnkc Orc Female Shaman Restoration 90
   runes 1279599 1279603 1287555 1279609 1279614
   talents CgQAAAAAAAAAAAAAAAAAAAAAAAAAAgBAAAAzMzsstMmZmZMzYMjhFYDmxiGbDgZgNMzMMLzMGNLLzMbmxsxixMjhlZZAAwAYmBzMAMGMA
   gear
@@ -381,13 +381,13 @@ bot Kukokarnwc Orc Female Shaman Restoration 90
     trinket2=,id=281215,bonus_id=40/13334/12856
     main_hand=,id=271092,bonus_id=43/13335/13848,enchant_id=8689
     off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8795/13836
-  .bots give Kukokarnwc 241320 1
-  .bots give Kukokarnwc 259085 1
-  .bots give Kukokarnwc 242747 1
-  .bots give Kukokarnwc 271886 3
+  .bots give Kukokarnkc 241320 1
+  .bots give Kukokarnkc 259085 1
+  .bots give Kukokarnkc 242747 1
+  .bots give Kukokarnkc 271886 3
   keystone 586 24                # Den of Nalorakk +24, the reference Rq8vjW6TXLaMwYPA#1 level
 
-bot Tuflashorwc Tauren Female Druid Feral 90
+bot Tuflashorkc Tauren Female Druid Feral 90
   runes 1279599 1279603 1287555 1279609 1279614
   talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmZ2YmZmxY2M2mZZGzMmZAAAAYLY2M8AmZUzYWMzMzsMmhBAAAAAwADAAAgmZZWmZmBAsAzMDwCDGAAAzshB
   gear
@@ -406,12 +406,12 @@ bot Tuflashorwc Tauren Female Druid Feral 90
     trinket1=,id=270175,bonus_id=40/13334/13696/12856
     trinket2=,id=281215,bonus_id=42/13334/12856
     main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
-  .bots give Tuflashorwc 241322 1
-  .bots give Tuflashorwc 259085 1
-  .bots give Tuflashorwc 242747 1
-  .bots give Tuflashorwc 241289 3
+  .bots give Tuflashorkc 241322 1
+  .bots give Tuflashorkc 259085 1
+  .bots give Tuflashorkc 242747 1
+  .bots give Tuflashorkc 241289 3
 
-bot Tretrarreiwc Troll Female Warrior Arms 90
+bot Tretrarreikc Troll Female Warrior Arms 90
   runes 1279599 1279603 1287555 1279610 1279614
   talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
   gear
@@ -430,12 +430,12 @@ bot Tretrarreiwc Troll Female Warrior Arms 90
     trinket1=,id=270173,bonus_id=6652/13335/13848
     trinket2=,id=281215,bonus_id=6652/13334/12856
     main_hand=,id=268213,bonus_id=41/13335/13848,enchant_id=8689
-  .bots give Tretrarreiwc 241324 1
-  .bots give Tretrarreiwc 259085 1
-  .bots give Tretrarreiwc 242747 1
-  .bots give Tretrarreiwc 271886 3
+  .bots give Tretrarreikc 241324 1
+  .bots give Tretrarreikc 259085 1
+  .bots give Tretrarreikc 242747 1
+  .bots give Tretrarreikc 271886 3
 
-bot Saedragliawc Undead Female Rogue Outlaw 90
+bot Saedragliakc Undead Female Rogue Outlaw 90
   runes 1279599 1279603 1287555 1279613 1279614
   talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMLLzMzwMjZWMzMbDAAAAjBAjZxwADMLsQLsxAMzgBG
   gear
@@ -456,12 +456,12 @@ bot Saedragliawc Undead Female Rogue Outlaw 90
     trinket2=,id=270173,bonus_id=42/13335/13848
     main_hand=,id=268209,bonus_id=6652/13335/13848,enchant_id=8689
     off_hand=,id=271093,bonus_id=42/13335/13848,enchant_id=8689
-  .bots give Saedragliawc 241320 1
-  .bots give Saedragliawc 259085 1
-  .bots give Saedragliawc 242747 1
-  .bots give Saedragliawc 271886 3
+  .bots give Saedragliakc 241320 1
+  .bots give Saedragliakc 259085 1
+  .bots give Saedragliakc 242747 1
+  .bots give Saedragliakc 271886 3
 
-party Viadokwc,Kukokarnwc,Tuflashorwc,Tretrarreiwc,Saedragliawc
+party Viadokkc,Kukokarnkc,Tuflashorkc,Tretrarreikc,Saedragliakc
   instance 2825 mythic
 
 # item 1903 i1903cx: i1903ct's den-key24.stage as is (fresh suffixes), on the gather capacity lane build.
@@ -490,7 +490,7 @@ party Viadokwc,Kukokarnwc,Tuflashorwc,Tretrarreiwc,Saedragliawc
 #   Saedragliax  Rogue        Outlaw         338
 # bot names are generated; no player name is in this file
 
-bot Viadokwd BloodElf Female Monk Brewmaster 90
+bot Viadokkd BloodElf Female Monk Brewmaster 90
   runes 1279599 1279603 1287555 1279613 1279614
   talents CwQAAAAAAAAAAAAAAAAAAAAAAAAAAgZbzYGGzyMzGzMjBAAAAAAYZBzEzMwMM2gxMzMDzmtZGjlhltHYbb2wsAAALzy0ysNzyAAAAYYDMzAmGDAAYA
   gear
@@ -509,13 +509,13 @@ bot Viadokwd BloodElf Female Monk Brewmaster 90
     trinket1=,id=270175,bonus_id=6652/13334/13696/12856
     trinket2=,id=281215,bonus_id=6652/13334/12856
     main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
-  .bots give Viadokwd 241320 1
-  .bots give Viadokwd 259085 1
-  .bots give Viadokwd 242747 1
-  .bots give Viadokwd 241309 3
-  .bots give Viadokwd 271884 3
+  .bots give Viadokkd 241320 1
+  .bots give Viadokkd 259085 1
+  .bots give Viadokkd 242747 1
+  .bots give Viadokkd 241309 3
+  .bots give Viadokkd 271884 3
 
-bot Kukokarnwd Orc Female Shaman Restoration 90
+bot Kukokarnkd Orc Female Shaman Restoration 90
   runes 1279599 1279603 1287555 1279609 1279614
   talents CgQAAAAAAAAAAAAAAAAAAAAAAAAAAgBAAAAzMzsstMmZmZMzYMjhFYDmxiGbDgZgNMzMMLzMGNLLzMbmxsxixMjhlZZAAwAYmBzMAMGMA
   gear
@@ -536,13 +536,13 @@ bot Kukokarnwd Orc Female Shaman Restoration 90
     trinket2=,id=281215,bonus_id=40/13334/12856
     main_hand=,id=271092,bonus_id=43/13335/13848,enchant_id=8689
     off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8795/13836
-  .bots give Kukokarnwd 241320 1
-  .bots give Kukokarnwd 259085 1
-  .bots give Kukokarnwd 242747 1
-  .bots give Kukokarnwd 271886 3
+  .bots give Kukokarnkd 241320 1
+  .bots give Kukokarnkd 259085 1
+  .bots give Kukokarnkd 242747 1
+  .bots give Kukokarnkd 271886 3
   keystone 586 24                # Den of Nalorakk +24, the reference Rq8vjW6TXLaMwYPA#1 level
 
-bot Tuflashorwd Tauren Female Druid Feral 90
+bot Tuflashorkd Tauren Female Druid Feral 90
   runes 1279599 1279603 1287555 1279609 1279614
   talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmZ2YmZmxY2M2mZZGzMmZAAAAYLY2M8AmZUzYWMzMzsMmhBAAAAAwADAAAgmZZWmZmBAsAzMDwCDGAAAzshB
   gear
@@ -561,12 +561,12 @@ bot Tuflashorwd Tauren Female Druid Feral 90
     trinket1=,id=270175,bonus_id=40/13334/13696/12856
     trinket2=,id=281215,bonus_id=42/13334/12856
     main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
-  .bots give Tuflashorwd 241322 1
-  .bots give Tuflashorwd 259085 1
-  .bots give Tuflashorwd 242747 1
-  .bots give Tuflashorwd 241289 3
+  .bots give Tuflashorkd 241322 1
+  .bots give Tuflashorkd 259085 1
+  .bots give Tuflashorkd 242747 1
+  .bots give Tuflashorkd 241289 3
 
-bot Tretrarreiwd Troll Female Warrior Arms 90
+bot Tretrarreikd Troll Female Warrior Arms 90
   runes 1279599 1279603 1287555 1279610 1279614
   talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
   gear
@@ -585,12 +585,12 @@ bot Tretrarreiwd Troll Female Warrior Arms 90
     trinket1=,id=270173,bonus_id=6652/13335/13848
     trinket2=,id=281215,bonus_id=6652/13334/12856
     main_hand=,id=268213,bonus_id=41/13335/13848,enchant_id=8689
-  .bots give Tretrarreiwd 241324 1
-  .bots give Tretrarreiwd 259085 1
-  .bots give Tretrarreiwd 242747 1
-  .bots give Tretrarreiwd 271886 3
+  .bots give Tretrarreikd 241324 1
+  .bots give Tretrarreikd 259085 1
+  .bots give Tretrarreikd 242747 1
+  .bots give Tretrarreikd 271886 3
 
-bot Saedragliawd Undead Female Rogue Outlaw 90
+bot Saedragliakd Undead Female Rogue Outlaw 90
   runes 1279599 1279603 1287555 1279613 1279614
   talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMLLzMzwMjZWMzMbDAAAAjBAjZxwADMLsQLsxAMzgBG
   gear
@@ -611,12 +611,12 @@ bot Saedragliawd Undead Female Rogue Outlaw 90
     trinket2=,id=270173,bonus_id=42/13335/13848
     main_hand=,id=268209,bonus_id=6652/13335/13848,enchant_id=8689
     off_hand=,id=271093,bonus_id=42/13335/13848,enchant_id=8689
-  .bots give Saedragliawd 241320 1
-  .bots give Saedragliawd 259085 1
-  .bots give Saedragliawd 242747 1
-  .bots give Saedragliawd 271886 3
+  .bots give Saedragliakd 241320 1
+  .bots give Saedragliakd 259085 1
+  .bots give Saedragliakd 242747 1
+  .bots give Saedragliakd 271886 3
 
-party Viadokwd,Kukokarnwd,Tuflashorwd,Tretrarreiwd,Saedragliawd
+party Viadokkd,Kukokarnkd,Tuflashorkd,Tretrarreikd,Saedragliakd
   instance 2825 mythic
 
 # item 1903 i1903cx: i1903ct's den-key24.stage as is (fresh suffixes), on the gather capacity lane build.
@@ -645,7 +645,7 @@ party Viadokwd,Kukokarnwd,Tuflashorwd,Tretrarreiwd,Saedragliawd
 #   Saedragliax  Rogue        Outlaw         338
 # bot names are generated; no player name is in this file
 
-bot Viadokwe BloodElf Female Monk Brewmaster 90
+bot Viadokke BloodElf Female Monk Brewmaster 90
   runes 1279599 1279603 1287555 1279613 1279614
   talents CwQAAAAAAAAAAAAAAAAAAAAAAAAAAgZbzYGGzyMzGzMjBAAAAAAYZBzEzMwMM2gxMzMDzmtZGjlhltHYbb2wsAAALzy0ysNzyAAAAYYDMzAmGDAAYA
   gear
@@ -664,13 +664,13 @@ bot Viadokwe BloodElf Female Monk Brewmaster 90
     trinket1=,id=270175,bonus_id=6652/13334/13696/12856
     trinket2=,id=281215,bonus_id=6652/13334/12856
     main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
-  .bots give Viadokwe 241320 1
-  .bots give Viadokwe 259085 1
-  .bots give Viadokwe 242747 1
-  .bots give Viadokwe 241309 3
-  .bots give Viadokwe 271884 3
+  .bots give Viadokke 241320 1
+  .bots give Viadokke 259085 1
+  .bots give Viadokke 242747 1
+  .bots give Viadokke 241309 3
+  .bots give Viadokke 271884 3
 
-bot Kukokarnwe Orc Female Shaman Restoration 90
+bot Kukokarnke Orc Female Shaman Restoration 90
   runes 1279599 1279603 1287555 1279609 1279614
   talents CgQAAAAAAAAAAAAAAAAAAAAAAAAAAgBAAAAzMzsstMmZmZMzYMjhFYDmxiGbDgZgNMzMMLzMGNLLzMbmxsxixMjhlZZAAwAYmBzMAMGMA
   gear
@@ -691,13 +691,13 @@ bot Kukokarnwe Orc Female Shaman Restoration 90
     trinket2=,id=281215,bonus_id=40/13334/12856
     main_hand=,id=271092,bonus_id=43/13335/13848,enchant_id=8689
     off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8795/13836
-  .bots give Kukokarnwe 241320 1
-  .bots give Kukokarnwe 259085 1
-  .bots give Kukokarnwe 242747 1
-  .bots give Kukokarnwe 271886 3
+  .bots give Kukokarnke 241320 1
+  .bots give Kukokarnke 259085 1
+  .bots give Kukokarnke 242747 1
+  .bots give Kukokarnke 271886 3
   keystone 586 24                # Den of Nalorakk +24, the reference Rq8vjW6TXLaMwYPA#1 level
 
-bot Tuflashorwe Tauren Female Druid Feral 90
+bot Tuflashorke Tauren Female Druid Feral 90
   runes 1279599 1279603 1287555 1279609 1279614
   talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmZ2YmZmxY2M2mZZGzMmZAAAAYLY2M8AmZUzYWMzMzsMmhBAAAAAwADAAAgmZZWmZmBAsAzMDwCDGAAAzshB
   gear
@@ -716,12 +716,12 @@ bot Tuflashorwe Tauren Female Druid Feral 90
     trinket1=,id=270175,bonus_id=40/13334/13696/12856
     trinket2=,id=281215,bonus_id=42/13334/12856
     main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
-  .bots give Tuflashorwe 241322 1
-  .bots give Tuflashorwe 259085 1
-  .bots give Tuflashorwe 242747 1
-  .bots give Tuflashorwe 241289 3
+  .bots give Tuflashorke 241322 1
+  .bots give Tuflashorke 259085 1
+  .bots give Tuflashorke 242747 1
+  .bots give Tuflashorke 241289 3
 
-bot Tretrarreiwe Troll Female Warrior Arms 90
+bot Tretrarreike Troll Female Warrior Arms 90
   runes 1279599 1279603 1287555 1279610 1279614
   talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
   gear
@@ -740,12 +740,12 @@ bot Tretrarreiwe Troll Female Warrior Arms 90
     trinket1=,id=270173,bonus_id=6652/13335/13848
     trinket2=,id=281215,bonus_id=6652/13334/12856
     main_hand=,id=268213,bonus_id=41/13335/13848,enchant_id=8689
-  .bots give Tretrarreiwe 241324 1
-  .bots give Tretrarreiwe 259085 1
-  .bots give Tretrarreiwe 242747 1
-  .bots give Tretrarreiwe 271886 3
+  .bots give Tretrarreike 241324 1
+  .bots give Tretrarreike 259085 1
+  .bots give Tretrarreike 242747 1
+  .bots give Tretrarreike 271886 3
 
-bot Saedragliawe Undead Female Rogue Outlaw 90
+bot Saedragliake Undead Female Rogue Outlaw 90
   runes 1279599 1279603 1287555 1279613 1279614
   talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMLLzMzwMjZWMzMbDAAAAjBAjZxwADMLsQLsxAMzgBG
   gear
@@ -766,12 +766,12 @@ bot Saedragliawe Undead Female Rogue Outlaw 90
     trinket2=,id=270173,bonus_id=42/13335/13848
     main_hand=,id=268209,bonus_id=6652/13335/13848,enchant_id=8689
     off_hand=,id=271093,bonus_id=42/13335/13848,enchant_id=8689
-  .bots give Saedragliawe 241320 1
-  .bots give Saedragliawe 259085 1
-  .bots give Saedragliawe 242747 1
-  .bots give Saedragliawe 271886 3
+  .bots give Saedragliake 241320 1
+  .bots give Saedragliake 259085 1
+  .bots give Saedragliake 242747 1
+  .bots give Saedragliake 271886 3
 
-party Viadokwe,Kukokarnwe,Tuflashorwe,Tretrarreiwe,Saedragliawe
+party Viadokke,Kukokarnke,Tuflashorke,Tretrarreike,Saedragliake
   instance 2825 mythic
 
 # item 1903 i1903cx: i1903ct's den-key24.stage as is (fresh suffixes), on the gather capacity lane build.
@@ -800,7 +800,7 @@ party Viadokwe,Kukokarnwe,Tuflashorwe,Tretrarreiwe,Saedragliawe
 #   Saedragliax  Rogue        Outlaw         338
 # bot names are generated; no player name is in this file
 
-bot Viadokwf BloodElf Female Monk Brewmaster 90
+bot Viadokkf BloodElf Female Monk Brewmaster 90
   runes 1279599 1279603 1287555 1279613 1279614
   talents CwQAAAAAAAAAAAAAAAAAAAAAAAAAAgZbzYGGzyMzGzMjBAAAAAAYZBzEzMwMM2gxMzMDzmtZGjlhltHYbb2wsAAALzy0ysNzyAAAAYYDMzAmGDAAYA
   gear
@@ -819,13 +819,13 @@ bot Viadokwf BloodElf Female Monk Brewmaster 90
     trinket1=,id=270175,bonus_id=6652/13334/13696/12856
     trinket2=,id=281215,bonus_id=6652/13334/12856
     main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
-  .bots give Viadokwf 241320 1
-  .bots give Viadokwf 259085 1
-  .bots give Viadokwf 242747 1
-  .bots give Viadokwf 241309 3
-  .bots give Viadokwf 271884 3
+  .bots give Viadokkf 241320 1
+  .bots give Viadokkf 259085 1
+  .bots give Viadokkf 242747 1
+  .bots give Viadokkf 241309 3
+  .bots give Viadokkf 271884 3
 
-bot Kukokarnwf Orc Female Shaman Restoration 90
+bot Kukokarnkf Orc Female Shaman Restoration 90
   runes 1279599 1279603 1287555 1279609 1279614
   talents CgQAAAAAAAAAAAAAAAAAAAAAAAAAAgBAAAAzMzsstMmZmZMzYMjhFYDmxiGbDgZgNMzMMLzMGNLLzMbmxsxixMjhlZZAAwAYmBzMAMGMA
   gear
@@ -846,13 +846,13 @@ bot Kukokarnwf Orc Female Shaman Restoration 90
     trinket2=,id=281215,bonus_id=40/13334/12856
     main_hand=,id=271092,bonus_id=43/13335/13848,enchant_id=8689
     off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8795/13836
-  .bots give Kukokarnwf 241320 1
-  .bots give Kukokarnwf 259085 1
-  .bots give Kukokarnwf 242747 1
-  .bots give Kukokarnwf 271886 3
+  .bots give Kukokarnkf 241320 1
+  .bots give Kukokarnkf 259085 1
+  .bots give Kukokarnkf 242747 1
+  .bots give Kukokarnkf 271886 3
   keystone 586 24                # Den of Nalorakk +24, the reference Rq8vjW6TXLaMwYPA#1 level
 
-bot Tuflashorwf Tauren Female Druid Feral 90
+bot Tuflashorkf Tauren Female Druid Feral 90
   runes 1279599 1279603 1287555 1279609 1279614
   talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmZ2YmZmxY2M2mZZGzMmZAAAAYLY2M8AmZUzYWMzMzsMmhBAAAAAwADAAAgmZZWmZmBAsAzMDwCDGAAAzshB
   gear
@@ -871,12 +871,12 @@ bot Tuflashorwf Tauren Female Druid Feral 90
     trinket1=,id=270175,bonus_id=40/13334/13696/12856
     trinket2=,id=281215,bonus_id=42/13334/12856
     main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
-  .bots give Tuflashorwf 241322 1
-  .bots give Tuflashorwf 259085 1
-  .bots give Tuflashorwf 242747 1
-  .bots give Tuflashorwf 241289 3
+  .bots give Tuflashorkf 241322 1
+  .bots give Tuflashorkf 259085 1
+  .bots give Tuflashorkf 242747 1
+  .bots give Tuflashorkf 241289 3
 
-bot Tretrarreiwf Troll Female Warrior Arms 90
+bot Tretrarreikf Troll Female Warrior Arms 90
   runes 1279599 1279603 1287555 1279610 1279614
   talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
   gear
@@ -895,12 +895,12 @@ bot Tretrarreiwf Troll Female Warrior Arms 90
     trinket1=,id=270173,bonus_id=6652/13335/13848
     trinket2=,id=281215,bonus_id=6652/13334/12856
     main_hand=,id=268213,bonus_id=41/13335/13848,enchant_id=8689
-  .bots give Tretrarreiwf 241324 1
-  .bots give Tretrarreiwf 259085 1
-  .bots give Tretrarreiwf 242747 1
-  .bots give Tretrarreiwf 271886 3
+  .bots give Tretrarreikf 241324 1
+  .bots give Tretrarreikf 259085 1
+  .bots give Tretrarreikf 242747 1
+  .bots give Tretrarreikf 271886 3
 
-bot Saedragliawf Undead Female Rogue Outlaw 90
+bot Saedragliakf Undead Female Rogue Outlaw 90
   runes 1279599 1279603 1287555 1279613 1279614
   talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMLLzMzwMjZWMzMbDAAAAjBAjZxwADMLsQLsxAMzgBG
   gear
@@ -921,12 +921,12 @@ bot Saedragliawf Undead Female Rogue Outlaw 90
     trinket2=,id=270173,bonus_id=42/13335/13848
     main_hand=,id=268209,bonus_id=6652/13335/13848,enchant_id=8689
     off_hand=,id=271093,bonus_id=42/13335/13848,enchant_id=8689
-  .bots give Saedragliawf 241320 1
-  .bots give Saedragliawf 259085 1
-  .bots give Saedragliawf 242747 1
-  .bots give Saedragliawf 271886 3
+  .bots give Saedragliakf 241320 1
+  .bots give Saedragliakf 259085 1
+  .bots give Saedragliakf 242747 1
+  .bots give Saedragliakf 271886 3
 
-party Viadokwf,Kukokarnwf,Tuflashorwf,Tretrarreiwf,Saedragliawf
+party Viadokkf,Kukokarnkf,Tuflashorkf,Tretrarreikf,Saedragliakf
   instance 2825 mythic
 
 # item 1903 i1903cx: i1903ct's den-key24.stage as is (fresh suffixes), on the gather capacity lane build.
@@ -955,7 +955,7 @@ party Viadokwf,Kukokarnwf,Tuflashorwf,Tretrarreiwf,Saedragliawf
 #   Saedragliax  Rogue        Outlaw         338
 # bot names are generated; no player name is in this file
 
-bot Viadokwg BloodElf Female Monk Brewmaster 90
+bot Viadokkg BloodElf Female Monk Brewmaster 90
   runes 1279599 1279603 1287555 1279613 1279614
   talents CwQAAAAAAAAAAAAAAAAAAAAAAAAAAgZbzYGGzyMzGzMjBAAAAAAYZBzEzMwMM2gxMzMDzmtZGjlhltHYbb2wsAAALzy0ysNzyAAAAYYDMzAmGDAAYA
   gear
@@ -974,13 +974,13 @@ bot Viadokwg BloodElf Female Monk Brewmaster 90
     trinket1=,id=270175,bonus_id=6652/13334/13696/12856
     trinket2=,id=281215,bonus_id=6652/13334/12856
     main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
-  .bots give Viadokwg 241320 1
-  .bots give Viadokwg 259085 1
-  .bots give Viadokwg 242747 1
-  .bots give Viadokwg 241309 3
-  .bots give Viadokwg 271884 3
+  .bots give Viadokkg 241320 1
+  .bots give Viadokkg 259085 1
+  .bots give Viadokkg 242747 1
+  .bots give Viadokkg 241309 3
+  .bots give Viadokkg 271884 3
 
-bot Kukokarnwg Orc Female Shaman Restoration 90
+bot Kukokarnkg Orc Female Shaman Restoration 90
   runes 1279599 1279603 1287555 1279609 1279614
   talents CgQAAAAAAAAAAAAAAAAAAAAAAAAAAgBAAAAzMzsstMmZmZMzYMjhFYDmxiGbDgZgNMzMMLzMGNLLzMbmxsxixMjhlZZAAwAYmBzMAMGMA
   gear
@@ -1001,13 +1001,13 @@ bot Kukokarnwg Orc Female Shaman Restoration 90
     trinket2=,id=281215,bonus_id=40/13334/12856
     main_hand=,id=271092,bonus_id=43/13335/13848,enchant_id=8689
     off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8795/13836
-  .bots give Kukokarnwg 241320 1
-  .bots give Kukokarnwg 259085 1
-  .bots give Kukokarnwg 242747 1
-  .bots give Kukokarnwg 271886 3
+  .bots give Kukokarnkg 241320 1
+  .bots give Kukokarnkg 259085 1
+  .bots give Kukokarnkg 242747 1
+  .bots give Kukokarnkg 271886 3
   keystone 586 24                # Den of Nalorakk +24, the reference Rq8vjW6TXLaMwYPA#1 level
 
-bot Tuflashorwg Tauren Female Druid Feral 90
+bot Tuflashorkg Tauren Female Druid Feral 90
   runes 1279599 1279603 1287555 1279609 1279614
   talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmZ2YmZmxY2M2mZZGzMmZAAAAYLY2M8AmZUzYWMzMzsMmhBAAAAAwADAAAgmZZWmZmBAsAzMDwCDGAAAzshB
   gear
@@ -1026,12 +1026,12 @@ bot Tuflashorwg Tauren Female Druid Feral 90
     trinket1=,id=270175,bonus_id=40/13334/13696/12856
     trinket2=,id=281215,bonus_id=42/13334/12856
     main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
-  .bots give Tuflashorwg 241322 1
-  .bots give Tuflashorwg 259085 1
-  .bots give Tuflashorwg 242747 1
-  .bots give Tuflashorwg 241289 3
+  .bots give Tuflashorkg 241322 1
+  .bots give Tuflashorkg 259085 1
+  .bots give Tuflashorkg 242747 1
+  .bots give Tuflashorkg 241289 3
 
-bot Tretrarreiwg Troll Female Warrior Arms 90
+bot Tretrarreikg Troll Female Warrior Arms 90
   runes 1279599 1279603 1287555 1279610 1279614
   talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
   gear
@@ -1050,12 +1050,12 @@ bot Tretrarreiwg Troll Female Warrior Arms 90
     trinket1=,id=270173,bonus_id=6652/13335/13848
     trinket2=,id=281215,bonus_id=6652/13334/12856
     main_hand=,id=268213,bonus_id=41/13335/13848,enchant_id=8689
-  .bots give Tretrarreiwg 241324 1
-  .bots give Tretrarreiwg 259085 1
-  .bots give Tretrarreiwg 242747 1
-  .bots give Tretrarreiwg 271886 3
+  .bots give Tretrarreikg 241324 1
+  .bots give Tretrarreikg 259085 1
+  .bots give Tretrarreikg 242747 1
+  .bots give Tretrarreikg 271886 3
 
-bot Saedragliawg Undead Female Rogue Outlaw 90
+bot Saedragliakg Undead Female Rogue Outlaw 90
   runes 1279599 1279603 1287555 1279613 1279614
   talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMLLzMzwMjZWMzMbDAAAAjBAjZxwADMLsQLsxAMzgBG
   gear
@@ -1076,12 +1076,12 @@ bot Saedragliawg Undead Female Rogue Outlaw 90
     trinket2=,id=270173,bonus_id=42/13335/13848
     main_hand=,id=268209,bonus_id=6652/13335/13848,enchant_id=8689
     off_hand=,id=271093,bonus_id=42/13335/13848,enchant_id=8689
-  .bots give Saedragliawg 241320 1
-  .bots give Saedragliawg 259085 1
-  .bots give Saedragliawg 242747 1
-  .bots give Saedragliawg 271886 3
+  .bots give Saedragliakg 241320 1
+  .bots give Saedragliakg 259085 1
+  .bots give Saedragliakg 242747 1
+  .bots give Saedragliakg 271886 3
 
-party Viadokwg,Kukokarnwg,Tuflashorwg,Tretrarreiwg,Saedragliawg
+party Viadokkg,Kukokarnkg,Tuflashorkg,Tretrarreikg,Saedragliakg
   instance 2825 mythic
 
 # item 1903 i1903cx: i1903ct's den-key24.stage as is (fresh suffixes), on the gather capacity lane build.
@@ -1110,7 +1110,7 @@ party Viadokwg,Kukokarnwg,Tuflashorwg,Tretrarreiwg,Saedragliawg
 #   Saedragliax  Rogue        Outlaw         338
 # bot names are generated; no player name is in this file
 
-bot Viadokwh BloodElf Female Monk Brewmaster 90
+bot Viadokkh BloodElf Female Monk Brewmaster 90
   runes 1279599 1279603 1287555 1279613 1279614
   talents CwQAAAAAAAAAAAAAAAAAAAAAAAAAAgZbzYGGzyMzGzMjBAAAAAAYZBzEzMwMM2gxMzMDzmtZGjlhltHYbb2wsAAALzy0ysNzyAAAAYYDMzAmGDAAYA
   gear
@@ -1129,13 +1129,13 @@ bot Viadokwh BloodElf Female Monk Brewmaster 90
     trinket1=,id=270175,bonus_id=6652/13334/13696/12856
     trinket2=,id=281215,bonus_id=6652/13334/12856
     main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
-  .bots give Viadokwh 241320 1
-  .bots give Viadokwh 259085 1
-  .bots give Viadokwh 242747 1
-  .bots give Viadokwh 241309 3
-  .bots give Viadokwh 271884 3
+  .bots give Viadokkh 241320 1
+  .bots give Viadokkh 259085 1
+  .bots give Viadokkh 242747 1
+  .bots give Viadokkh 241309 3
+  .bots give Viadokkh 271884 3
 
-bot Kukokarnwh Orc Female Shaman Restoration 90
+bot Kukokarnkh Orc Female Shaman Restoration 90
   runes 1279599 1279603 1287555 1279609 1279614
   talents CgQAAAAAAAAAAAAAAAAAAAAAAAAAAgBAAAAzMzsstMmZmZMzYMjhFYDmxiGbDgZgNMzMMLzMGNLLzMbmxsxixMjhlZZAAwAYmBzMAMGMA
   gear
@@ -1156,13 +1156,13 @@ bot Kukokarnwh Orc Female Shaman Restoration 90
     trinket2=,id=281215,bonus_id=40/13334/12856
     main_hand=,id=271092,bonus_id=43/13335/13848,enchant_id=8689
     off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8795/13836
-  .bots give Kukokarnwh 241320 1
-  .bots give Kukokarnwh 259085 1
-  .bots give Kukokarnwh 242747 1
-  .bots give Kukokarnwh 271886 3
+  .bots give Kukokarnkh 241320 1
+  .bots give Kukokarnkh 259085 1
+  .bots give Kukokarnkh 242747 1
+  .bots give Kukokarnkh 271886 3
   keystone 586 24                # Den of Nalorakk +24, the reference Rq8vjW6TXLaMwYPA#1 level
 
-bot Tuflashorwh Tauren Female Druid Feral 90
+bot Tuflashorkh Tauren Female Druid Feral 90
   runes 1279599 1279603 1287555 1279609 1279614
   talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmZ2YmZmxY2M2mZZGzMmZAAAAYLY2M8AmZUzYWMzMzsMmhBAAAAAwADAAAgmZZWmZmBAsAzMDwCDGAAAzshB
   gear
@@ -1181,12 +1181,12 @@ bot Tuflashorwh Tauren Female Druid Feral 90
     trinket1=,id=270175,bonus_id=40/13334/13696/12856
     trinket2=,id=281215,bonus_id=42/13334/12856
     main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
-  .bots give Tuflashorwh 241322 1
-  .bots give Tuflashorwh 259085 1
-  .bots give Tuflashorwh 242747 1
-  .bots give Tuflashorwh 241289 3
+  .bots give Tuflashorkh 241322 1
+  .bots give Tuflashorkh 259085 1
+  .bots give Tuflashorkh 242747 1
+  .bots give Tuflashorkh 241289 3
 
-bot Tretrarreiwh Troll Female Warrior Arms 90
+bot Tretrarreikh Troll Female Warrior Arms 90
   runes 1279599 1279603 1287555 1279610 1279614
   talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
   gear
@@ -1205,12 +1205,12 @@ bot Tretrarreiwh Troll Female Warrior Arms 90
     trinket1=,id=270173,bonus_id=6652/13335/13848
     trinket2=,id=281215,bonus_id=6652/13334/12856
     main_hand=,id=268213,bonus_id=41/13335/13848,enchant_id=8689
-  .bots give Tretrarreiwh 241324 1
-  .bots give Tretrarreiwh 259085 1
-  .bots give Tretrarreiwh 242747 1
-  .bots give Tretrarreiwh 271886 3
+  .bots give Tretrarreikh 241324 1
+  .bots give Tretrarreikh 259085 1
+  .bots give Tretrarreikh 242747 1
+  .bots give Tretrarreikh 271886 3
 
-bot Saedragliawh Undead Female Rogue Outlaw 90
+bot Saedragliakh Undead Female Rogue Outlaw 90
   runes 1279599 1279603 1287555 1279613 1279614
   talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMLLzMzwMjZWMzMbDAAAAjBAjZxwADMLsQLsxAMzgBG
   gear
@@ -1231,12 +1231,12 @@ bot Saedragliawh Undead Female Rogue Outlaw 90
     trinket2=,id=270173,bonus_id=42/13335/13848
     main_hand=,id=268209,bonus_id=6652/13335/13848,enchant_id=8689
     off_hand=,id=271093,bonus_id=42/13335/13848,enchant_id=8689
-  .bots give Saedragliawh 241320 1
-  .bots give Saedragliawh 259085 1
-  .bots give Saedragliawh 242747 1
-  .bots give Saedragliawh 271886 3
+  .bots give Saedragliakh 241320 1
+  .bots give Saedragliakh 259085 1
+  .bots give Saedragliakh 242747 1
+  .bots give Saedragliakh 271886 3
 
-party Viadokwh,Kukokarnwh,Tuflashorwh,Tretrarreiwh,Saedragliawh
+party Viadokkh,Kukokarnkh,Tuflashorkh,Tretrarreikh,Saedragliakh
   instance 2825 mythic
 
 # item 1903 i1903cx: i1903ct's den-key24.stage as is (fresh suffixes), on the gather capacity lane build.
@@ -1265,7 +1265,7 @@ party Viadokwh,Kukokarnwh,Tuflashorwh,Tretrarreiwh,Saedragliawh
 #   Saedragliax  Rogue        Outlaw         338
 # bot names are generated; no player name is in this file
 
-bot Viadokwi BloodElf Female Monk Brewmaster 90
+bot Viadokki BloodElf Female Monk Brewmaster 90
   runes 1279599 1279603 1287555 1279613 1279614
   talents CwQAAAAAAAAAAAAAAAAAAAAAAAAAAgZbzYGGzyMzGzMjBAAAAAAYZBzEzMwMM2gxMzMDzmtZGjlhltHYbb2wsAAALzy0ysNzyAAAAYYDMzAmGDAAYA
   gear
@@ -1284,13 +1284,13 @@ bot Viadokwi BloodElf Female Monk Brewmaster 90
     trinket1=,id=270175,bonus_id=6652/13334/13696/12856
     trinket2=,id=281215,bonus_id=6652/13334/12856
     main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
-  .bots give Viadokwi 241320 1
-  .bots give Viadokwi 259085 1
-  .bots give Viadokwi 242747 1
-  .bots give Viadokwi 241309 3
-  .bots give Viadokwi 271884 3
+  .bots give Viadokki 241320 1
+  .bots give Viadokki 259085 1
+  .bots give Viadokki 242747 1
+  .bots give Viadokki 241309 3
+  .bots give Viadokki 271884 3
 
-bot Kukokarnwi Orc Female Shaman Restoration 90
+bot Kukokarnki Orc Female Shaman Restoration 90
   runes 1279599 1279603 1287555 1279609 1279614
   talents CgQAAAAAAAAAAAAAAAAAAAAAAAAAAgBAAAAzMzsstMmZmZMzYMjhFYDmxiGbDgZgNMzMMLzMGNLLzMbmxsxixMjhlZZAAwAYmBzMAMGMA
   gear
@@ -1311,13 +1311,13 @@ bot Kukokarnwi Orc Female Shaman Restoration 90
     trinket2=,id=281215,bonus_id=40/13334/12856
     main_hand=,id=271092,bonus_id=43/13335/13848,enchant_id=8689
     off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8795/13836
-  .bots give Kukokarnwi 241320 1
-  .bots give Kukokarnwi 259085 1
-  .bots give Kukokarnwi 242747 1
-  .bots give Kukokarnwi 271886 3
+  .bots give Kukokarnki 241320 1
+  .bots give Kukokarnki 259085 1
+  .bots give Kukokarnki 242747 1
+  .bots give Kukokarnki 271886 3
   keystone 586 24                # Den of Nalorakk +24, the reference Rq8vjW6TXLaMwYPA#1 level
 
-bot Tuflashorwi Tauren Female Druid Feral 90
+bot Tuflashorki Tauren Female Druid Feral 90
   runes 1279599 1279603 1287555 1279609 1279614
   talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmZ2YmZmxY2M2mZZGzMmZAAAAYLY2M8AmZUzYWMzMzsMmhBAAAAAwADAAAgmZZWmZmBAsAzMDwCDGAAAzshB
   gear
@@ -1336,12 +1336,12 @@ bot Tuflashorwi Tauren Female Druid Feral 90
     trinket1=,id=270175,bonus_id=40/13334/13696/12856
     trinket2=,id=281215,bonus_id=42/13334/12856
     main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
-  .bots give Tuflashorwi 241322 1
-  .bots give Tuflashorwi 259085 1
-  .bots give Tuflashorwi 242747 1
-  .bots give Tuflashorwi 241289 3
+  .bots give Tuflashorki 241322 1
+  .bots give Tuflashorki 259085 1
+  .bots give Tuflashorki 242747 1
+  .bots give Tuflashorki 241289 3
 
-bot Tretrarreiwi Troll Female Warrior Arms 90
+bot Tretrarreiki Troll Female Warrior Arms 90
   runes 1279599 1279603 1287555 1279610 1279614
   talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
   gear
@@ -1360,12 +1360,12 @@ bot Tretrarreiwi Troll Female Warrior Arms 90
     trinket1=,id=270173,bonus_id=6652/13335/13848
     trinket2=,id=281215,bonus_id=6652/13334/12856
     main_hand=,id=268213,bonus_id=41/13335/13848,enchant_id=8689
-  .bots give Tretrarreiwi 241324 1
-  .bots give Tretrarreiwi 259085 1
-  .bots give Tretrarreiwi 242747 1
-  .bots give Tretrarreiwi 271886 3
+  .bots give Tretrarreiki 241324 1
+  .bots give Tretrarreiki 259085 1
+  .bots give Tretrarreiki 242747 1
+  .bots give Tretrarreiki 271886 3
 
-bot Saedragliawi Undead Female Rogue Outlaw 90
+bot Saedragliaki Undead Female Rogue Outlaw 90
   runes 1279599 1279603 1287555 1279613 1279614
   talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMLLzMzwMjZWMzMbDAAAAjBAjZxwADMLsQLsxAMzgBG
   gear
@@ -1386,11 +1386,11 @@ bot Saedragliawi Undead Female Rogue Outlaw 90
     trinket2=,id=270173,bonus_id=42/13335/13848
     main_hand=,id=268209,bonus_id=6652/13335/13848,enchant_id=8689
     off_hand=,id=271093,bonus_id=42/13335/13848,enchant_id=8689
-  .bots give Saedragliawi 241320 1
-  .bots give Saedragliawi 259085 1
-  .bots give Saedragliawi 242747 1
-  .bots give Saedragliawi 271886 3
+  .bots give Saedragliaki 241320 1
+  .bots give Saedragliaki 259085 1
+  .bots give Saedragliaki 242747 1
+  .bots give Saedragliaki 271886 3
 
-party Viadokwi,Kukokarnwi,Tuflashorwi,Tretrarreiwi,Saedragliawi
+party Viadokki,Kukokarnki,Tuflashorki,Tretrarreiki,Saedragliaki
   instance 2825 mythic
 

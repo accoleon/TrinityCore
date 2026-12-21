@@ -1,0 +1,34 @@
+window: fight 0-270.003 s; ours 9 monks; only bins with >= 7 targets
+spell	name	side	secs	hits/min	bursts/min	hits/burst	tgt/burst	dmg/hit	dmg/s	trig/min	bursts/trig
+1271011	Harmonic Surge	ref	184.0	126.5	10.8	11.8	11.8	38.0k	80.2k	11.1	0.97
+1271011	Harmonic Surge	ours	188.0	53.9	7.34	7.35	7.35	55.7k	50.1k	8.94	0.82
+452333	Overwhelming Force	ref	184.0	216.2	22.5	9.61	9.61	18.7k	67.3k	34.9	0.64
+452333	Overwhelming Force	ours	188.0	151.9	21.4	7.10	7.10	17.7k	44.9k	30.3	0.71
+196733	Special Delivery	ref	184.0	178.0	15.7	11.4	11.1	13.1k	38.9k	15.7	1.00
+196733	Special Delivery	ours	188.0	169.5	17.6	9.65	7.80	13.6k	38.3k	22.3	0.79
+1301619	Fiery Shrapnel	ref	184.0	123.3	11.1	11.1	11.1	3085.7	6339.1	12.1	0.92
+1301619	Fiery Shrapnel	ours	188.0	65.4	8.30	7.88	7.88	7674.3	8368.2	9.26	0.90
+1301418	Aflame	ref	184.0	690.0	60.0	11.5	10.1	3298.8	37.9k	0.00	-
+1301418	Aflame	ours	188.0	316.9	40.2	7.88	7.77	2988.8	15.8k	0.00	-
+1292919	Coalescence	ref	184.0	554.3	54.8	10.1	9.76	2966.6	27.4k	0.00	-
+1292919	Coalescence	ours	188.0	332.9	57.1	5.83	5.83	3408.6	18.9k	0.00	-
+450763	Aspect of Harmony	ref	184.0	326.4	36.2	9.02	9.02	3110.2	16.9k	0.00	-
+450763	Aspect of Harmony	ours	188.0	256.6	52.7	4.87	4.87	5938.1	25.4k	0.00	-
+148135	Chi Burst	ref	184.0	18.6	1.96	9.50	9.50	80.3k	24.9k	1.63	1.20
+148135	Chi Burst	ours	188.0	15.6	2.23	7.00	7.00	69.9k	18.2k	1.28	1.75
+121253	Keg Smash	ref	184.0	126.2	11.7	10.8	10.8	18.8k	39.5k	12.1	0.97
+121253	Keg Smash	ours	188.0	70.2	9.26	7.59	7.59	22.9k	26.8k	9.26	1.00
+115181	Breath of Fire	ref	184.0	121.6	11.1	11.0	11.0	11.3k	22.8k	11.4	0.97
+115181	Breath of Fire	ours	188.0	68.9	9.26	7.45	7.45	13.2k	15.2k	9.57	0.97
+123725	Breath of Fire (dot)	ref	184.0	287.0	65.9	4.36	4.36	1667.0	7972.7	0.00	-
+123725	Breath of Fire (dot)	ours	188.0	186.1	41.5	4.48	4.48	1391.5	4315.1	0.00	-
+387621	Dragonfire Brew	ref	184.0	231.5	21.5	10.8	10.8	5361.2	20.7k	11.4	1.89
+387621	Dragonfire Brew	ours	188.0	129.3	17.9	7.23	7.23	4867.5	10.5k	9.57	1.87
+1265133	Empty Barrel	ref	184.0	24.8	7.50	3.30	3.30	58.3k	24.1k	12.1	0.62
+1265133	Empty Barrel	ours	188.0	34.8	34.8	1.00	1.00	55.8k	32.4k	9.26	3.76
+205523	Blackout Kick	ref	184.0	35.2	11.7	3.00	3.00	46.5k	27.3k	11.7	1.00
+205523	Blackout Kick	ours	188.0	34.5	11.8	2.92	2.92	51.9k	29.8k	12.1	0.97
+100780	Tiger Palm	ref	184.0	11.1	11.1	1.00	1.00	187.6k	34.7k	11.1	1.00
+100780	Tiger Palm	ours	188.0	9.57	9.57	1.00	1.00	136.2k	21.7k	8.94	1.07
+107270	Spinning Crane Kick	ref	184.0	3.91	0.65	6.00	6.00	2289.7	149.3	0.00	-
+107270	Spinning Crane Kick	ours	188.0	218.6	24.6	8.90	8.26	5130.2	18.7k	6.70	3.67
