@@ -1,0 +1,15 @@
+term                                    Brewmaster     Restoration           Feral            Arms          Outlaw
+parties                                          1               1               1               1               1
+procs/min                                    12.64            8.52            8.43            8.65            9.38
+first strikes/min                             5.32            4.57            4.57            4.70            4.67
+new-target share                              0.56            0.43            0.60            0.55            0.58
+stacks gained/min                            21.50           14.38           16.71           16.35           17.52
+stacks @+0                                   15.00            5.00            4.00            9.00            6.00
+stacks @+15                                  10.00            9.00           14.00           10.00            5.00
+stacks @+30                                   7.00            0.00            0.00            4.00            5.00
+stand procs in 30 s                          11.00            3.00            8.00            5.00            7.00
+stand new first strikes in 30 s               2.00            2.00            2.00            3.00            1.00
+stand rolls/proc                  7.00 (1.0-144.0)  2.00 (1.0-9.0)10.50 (2.0-76.0)40.00 (1.0-107.0)35.00 (2.0-299.0)
+stand expected/proc                 0.66 (0.0-3.6)  1.00 (0.9-2.8)  0.42 (0.2-0.8)  1.00 (0.2-2.2)  0.94 (0.3-2.2)
+stand gap between procs s           2.50 (0.0-7.0)  6.50 (6.0-7.0)  1.00 (0.0-2.0) 3.50 (1.0-11.0) 2.50 (1.0-13.0)
+cells: median (min-max) over the parties; per-proc rows over every proc in the stand windows
