@@ -9,10 +9,13 @@ skip = set(args[args.index('--skip') + 1].split(',')) if '--skip' in args else s
 per = float(args[args.index('--stack') + 1]) if '--stack' in args else 70.0
 c = sqlite3.connect(db)
 out = collections.defaultdict(lambda: [0.0, 0.0, 0.0, 0.0, []])
-for g, name, cls in c.execute("select guid,name,class from bot"):
-    if name[-2:] in skip:
+stand = {}
+for g, name in c.execute("select guid,name from bot where class=10").fetchall():
+    stand[name[-2:]] = c.execute("select min(t) from event where guid=? and run_id=? and feature='pull' and type='chain' and json_extract(payload,'$.result')='stand'", (g, run)).fetchone()[0]
+for g, name, cls in c.execute("select guid,name,class from bot").fetchall():
+    if name[-2:] in skip or name[-2:] not in stand:
         continue
-    st = c.execute("select min(t) from event where run_id=? and feature='pull' and type='chain' and json_extract(payload,'$.result')='stand' and guid in (select guid from bot where class=10 and substr(name,-2)=?)", (run, name[-2:])).fetchone()[0]
+    st = stand[name[-2:]]
     prev = None
     for t, p in c.execute("select t,payload from event where run_id=? and guid=? and feature='damage' and type='white' order by t", (run, g)):
         d = json.loads(p)
