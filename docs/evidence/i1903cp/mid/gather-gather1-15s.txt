@@ -1,0 +1,61 @@
+== Gather to stack: first damage from the stand, burst casts and their targets, compaction
+source: reference Rq8vjW6TXLaMwYPA#1: DamageDone/Friendlies and Casts/Friendlies events 10.3-61 s; gather 1: begin 16.3 s, stand 31 s (detected); window 28-46 s
+source: ours m runs 4: Combat.damage.done and every cast row (rotation, heal, cooldown, kick, item, lust, the chain's draw / tag_cast / ring), each party's chain begin and stand rows (gather:1); 17 parties, each from the chain begin - 6 s to the party's next wipe or stand + 30 s
+source: creatures = distinct creatures the player damages in the 3 s after the cast; the new pack = creatures first hit from begin - 1 s that took no damage before the window
+headline: Brewmaster Keg Smash first after the stand / creatures ref +0.1 s/13, ours +6.2 s/17; Brewmaster Breath of Fire first after the stand / creatures ref +3.8 s/16, ours +6.1 s/17.0; Restoration Chain Heal first after the stand / creatures ref +1.2 s/5, ours +6.3 s/9; Feral Primal Wrath first after the stand / creatures ref +5.4 s/17, ours +8.5 s/17.0; Feral Frantic Frenzy first after the stand / creatures ref +6.4 s/18, ours +6.9 s/17; Feral Swipe first after the stand / creatures ref +9.4 s/18, ours +2.8 s/16.0; Feral Incarnation: Avatar of Ashamane first after the stand / creatures ref +5.0 s/17, ours +5.9 s/17.0; Feral Tiger's Fury first after the stand / creatures ref +5.0 s/17, ours +6.0 s/17; Outlaw Blade Flurry first after the stand / creatures ref +5.9 s/17, ours +6.7 s/16.0; Outlaw Killing Spree first after the stand / creatures ref +2.3 s/12, ours +5.9 s/17.0; Outlaw Blade Rush first after the stand / creatures ref +6.7 s/17, ours +7.6 s/16; Outlaw Adrenaline Rush first after the stand / creatures ref +1.9 s/12, ours +0.2 s/15.0; Arms Bladestorm first after the stand / creatures ref +5.5 s/17, ours +6.8 s/16.0; Arms Cleave first after the stand / creatures ref +0.1 s/6, ours +1.3 s/16; Arms Avatar first after the stand / creatures ref +4.7 s/17, ours +4.9 s/16.0; Arms Colossus Smash first after the stand / creatures ref +4.7 s/17, ours +6.0 s/16; Arms Sweeping Strikes first after the stand / creatures ref +21.1 s/14, ours +3.9 s/14
+
+-- First damage on the new pack (s from the stand) and damage per second in the gather and the stack
+spec                ref first  ref gather /s  ref stack /s  ours first (median)  ours earliest  ours gather /s (median)  ours stack /s (median)
+Monk-Brewmaster         -9.60          26.5k        852.2k                -20.1          -33.4                    54.7k                  611.4k
+Shaman-Restoration       3.00           0.00        117.4k                -18.5          -26.7                   9998.5                  111.2k
+Druid-Feral              1.40           0.00         2.55M                -1.56          -13.9                   1651.4                   1.05M
+Rogue-Outlaw            -10.2          77.4k         1.85M                -7.96          -20.0                    16.7k                   1.09M
+Warrior-Arms            -4.00         4343.7         1.79M                -5.15          -19.3                    24.3k                   1.38M
+
+-- Burst and area casts around the stand: reference time/creatures, ours pooled
+spec                cast                             ref (s from stand / creatures)                                                         ref first after  ref creatures  ours before n  ours before creatures  ours after n  ours after creatures  ours first after (median per party)
+Monk-Brewmaster     Keg Smash                        -10.1/3 -4.9/7 +0.1/13 +5.8/18 +10.6/18 +15.3/16 +19.3/15 +23.3/13 +28.1/14                       0.10             13             76                   4.00            71                    17                                 6.23
+Monk-Brewmaster     Breath of Fire                   -2.9/8 +3.8/16 +8.6/18 +13.3/18 +18.4/15 +21.4/14 +27.1/14 +29.1/14                               3.80             16              3                     11            74                  17.0                                 6.10
+Monk-Brewmaster     Invoke Niuzao, the Black Ox      -0.9/8                                                                                               -              -              0                      -            32                  15.0                                 1.25
+Shaman-Restoration  Chain Heal                       +1.2/5 +2.4/7 +4.8/16 +14/17 +18.5/14 +20.2/14 +24.4/8 +28.8/0                                    1.20              5             10                   1.50            53                     9                                 6.25
+Druid-Feral         Primal Wrath                     +5.4/17 +11.4/18 +21.4/14                                                                         5.40             17              0                      -            74                  17.0                                 8.52
+Druid-Feral         Frantic Frenzy                   +6.4/18                                                                                           6.40             18              0                      -            11                    17                                 6.91
+Druid-Feral         Swipe                            +9.4/18 +16.4/16 +19.4/15 +22.4/14 +24.4/13 +27.4/14 +29.4/13                                     9.40             18              8                   2.00            70                  16.0                                 2.81
+Druid-Feral         Incarnation: Avatar of Ashamane  +5/17                                                                                             5.00             17              0                      -            30                  17.0                                 5.93
+Druid-Feral         Tiger's Fury                     +5/17                                                                                             5.00             17              0                      -            15                    17                                 6.04
+Rogue-Outlaw        Blade Flurry                     -2.7/10 +5.9/17 +9.9/14 +13.3/18 +19.3/14 +26/13                                                  5.90             17             12                   2.00            40                  16.0                                 6.68
+Rogue-Outlaw        Killing Spree                    +2.3/12 +16.5/15                                                                                  2.30             12              0                      -            58                  17.0                                 5.92
+Rogue-Outlaw        Blade Rush                       -0.7/11 +6.7/17 +14.1/18 +21.8/14                                                                 6.70             17             23                      2            55                    16                                 7.65
+Rogue-Outlaw        Adrenaline Rush                  +1.9/12 +16.2/13                                                                                  1.90             12              0                      -            58                  15.0                                 0.16
+Warrior-Arms        Bladestorm                       +5.5/17 +15.8/16                                                                                  5.50             17              0                      -            38                  16.0                                 6.79
+Warrior-Arms        Cleave                           +0.1/6 +3.5/14 +8.9/18 +11.2/18 +13.5/18 +18.9/15 +21.8/14 +24.1/13 +26.4/13 +28.8/14             0.10              6             13                      1           111                    16                                 1.34
+Warrior-Arms        Avatar                           +4.7/17                                                                                           4.70             17              0                      -            50                  16.0                                 4.95
+Warrior-Arms        Colossus Smash                   +4.7/17                                                                                           4.70             17              0                      -            37                    16                                 5.95
+Warrior-Arms        Sweeping Strikes                 -10.6/0 +21.1/14                                                                                  21.1             14             10                   2.00             9                    14                                 3.86
+
+-- Reference pack compaction around the tank (new-pack creatures with a position)  [positions: every cached page of the report with resources]
+s from stand  creatures  spread yd (mean to centroid)  within 8 yd of the tank
++0                   13                          14.1                        7
++2                   14                          9.41                       11
++4                   16                          9.42                       12
++6                   17                          4.15                       14
++8                   18                          2.46                       17
++10                  18                          2.18                       18
++12                  18                          2.13                       18
++14                  17                          1.39                       17
++16                  16                          1.15                       16
++18                  15                          1.73                       14
++20                  14                          3.40                       12
++22                  14                          2.44                       13
++24                  13                          1.76                       12
++26                  13                          1.03                       13
++28                  14                          2.38                       13
+
+-- Ours: the chain's collapse_bound row  [Group.pull.chain result=collapse_bound]
+party       fighting  near  farthest yd
+m run 4 ta        17     6         42.0
+m run 4 ui        17     8         46.5
+m run 4 uh        17     6         54.5
+m run 4 tg        17     9         45.3
+m run 4 ug        17    10         36.0
+
