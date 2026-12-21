@@ -137,10 +137,9 @@ public:
     /// One creature melee swing's outcome on a player (`Unit::AttackerStateUpdate`): landed = hit,
     /// crit, glancing, crushing, block; not landed = miss, dodge, parry, evade, immune. Counted per (creature
     /// entry, difficulty, victim role tank | other), in memory.
-    /// \a damage: the swing's damage after armor, block and crit, before absorbs (`CalcDamageInfo::Damage`), summed over the
-    /// landed swings per key.
-    void OnEnemySwing(Unit const* attacker, Unit const* victim, int32 hitOutcome, uint32 damage = 0);
-    /// The average landed swing for the key (after the victim role's armor, before absorbs); false until 10 swings landed.
+    void OnEnemySwing(Unit const* attacker, Unit const* victim, int32 hitOutcome);
+    /// The average landed swing for the key as the victim took it (`OnEnemyDamage`'s melee hits: after armor, block, crit and
+    /// the victim's damage taken modifiers, before absorbs); false until 10 such hits.
     bool LandedSwingDamage(uint32 entry, uint8 difficulty, bool victimTank, float& average) const;
     /// A projection of \a guid's own periodic damage (a Brewmaster's Stagger ticks) over \a lookAheadMs from now at the ticks'
     /// current amount (\a flatAmount), kept to be scored against the ticks that land (one per 250 ms at most).
@@ -276,7 +275,8 @@ private:
     {
         uint32 Landed = 0;
         uint32 Total = 0;
-        uint64 LandedDamage = 0;
+        uint32 DamageHits = 0;
+        uint64 Damage = 0;
     };
     std::map<std::tuple<uint32, uint8, bool>, SwingRow> _swings;   // under _swingLock
     std::map<LearnedKey, LearnedRow> _learned;

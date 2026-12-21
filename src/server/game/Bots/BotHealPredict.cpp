@@ -264,6 +264,14 @@ void BotHealPredict::OnEnemyDamage(Unit const* attacker, Unit const* victim, Spe
 
     uint32 const now = GameTime::GetGameTimeMS();
     uint8 const difficulty = uint8(attacker->GetMap()->GetDifficultyID());
+    // A melee swing as the victim took it, per victim role (`LandedSwingDamage`).
+    if (!credit && damageType == DIRECT_DAMAGE)
+    {
+        std::lock_guard<std::mutex> lock(_swingLock);
+        SwingRow& row = _swings[{ attacker->GetEntry(), difficulty, sBotLfgMgr->IsPartyTank(victim->ToPlayer()) }];
+        ++row.DamageHits;
+        row.Damage += amount;
+    }
     if (!buildsUp)
     {
         // One swing or one direct hit is a whole cast.
@@ -341,7 +349,7 @@ void BotHealPredict::SweepCasts()
     }
 }
 
-void BotHealPredict::OnEnemySwing(Unit const* attacker, Unit const* victim, int32 hitOutcome, uint32 damage)
+void BotHealPredict::OnEnemySwing(Unit const* attacker, Unit const* victim, int32 hitOutcome)
 {
     if (!IsIncomingEnabled() || !attacker || !victim || !attacker->IsCreature() || attacker->IsControlledByPlayer()
         || !victim->IsPlayer() || !attacker->GetMap())
@@ -360,10 +368,7 @@ void BotHealPredict::OnEnemySwing(Unit const* attacker, Unit const* victim, int3
     std::lock_guard<std::mutex> lock(_swingLock);
     auto& row = _swings[{ attacker->GetEntry(), uint8(attacker->GetMap()->GetDifficultyID()), tank }];
     if (landed)
-    {
         ++row.Landed;
-        row.LandedDamage += damage;
-    }
     ++row.Total;
 }
 
@@ -371,9 +376,9 @@ bool BotHealPredict::LandedSwingDamage(uint32 entry, uint8 difficulty, bool vict
 {
     std::lock_guard<std::mutex> lock(_swingLock);
     auto const itr = _swings.find({ entry, difficulty, victimTank });
-    if (itr == _swings.end() || itr->second.Landed < 10)
+    if (itr == _swings.end() || itr->second.DamageHits < 10)
         return false;
-    average = float(double(itr->second.LandedDamage) / double(itr->second.Landed));
+    average = float(double(itr->second.Damage) / double(itr->second.DamageHits));
     return true;
 }
 

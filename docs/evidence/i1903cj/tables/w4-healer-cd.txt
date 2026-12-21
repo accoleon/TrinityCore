@@ -1,0 +1,18 @@
+run 7: suffix | healer | stand | group cooldowns (s after the stand, party_incoming_6s_pct at the cast) | pre-heals gather/stand | direct heals tank/dps/self at the stand | tank, healer alive at +30 s
+wa | Kukokarnwa | 1797816928480 | Spirit Link Totem +0.0 (263); Healing Tide Totem +6.5 (383) | Riptide gather 1, Riptide stand 5 | 1/6/3 | dead +17, dead +26
+wb | Kukokarnwb | 1797816939517 | Healing Tide Totem +10.1 (385); Spirit Link Totem +18.8 (311) | Riptide gather 1, Riptide stand 5 | 10/3/2 | alive, dead +29
+wc | Kukokarnwc | 1797816945556 | Healing Tide Totem +1.9 (374); Spirit Link Totem +11.1 (438) | Riptide gather 1, Riptide stand 5 | 2/6/6 | dead +13, dead +7
+wd | Kukokarnwd | 1797816981025 | Healing Tide Totem +0.4 (250); Spirit Link Totem +10.9 (315) | Riptide gather 1, Riptide stand 5 | 7/3/3 | alive, alive
+we | Kukokarnwe | 1797816986450 | Healing Tide Totem +1.2 (363); Spirit Link Totem +11.0 (0) | Riptide gather 3, Riptide stand 1 | 1/0/4 | dead +9, dead +5
+wf | Kukokarnwf | 1797817003633 | Spirit Link Totem +0.2 (224); Healing Tide Totem +8.5 (257) | Riptide gather 2, Riptide stand 6 | 4/9/3 | alive, alive
+wg | Kukokarnwg | 1797817031053 | Healing Tide Totem +4.3 (377) | Riptide gather 1, Riptide stand 2 | 0/0/4 | alive, dead +9
+wh | Kukokarnwh | 1797817050617 | Spirit Link Totem +3.8 (164); Healing Tide Totem +12.1 (438) | Riptide gather 1, Riptide stand 6 | 1/11/5 | dead +15, alive
+wj | Kukokarnwj | 1797817056779 | Healing Tide Totem +2.3 (694) | Riptide gather 2, Riptide stand 2 | 1/1/7 | dead +2, dead +0
+wk | Kukokarnwk | 1797817087787 | Spirit Link Totem +1.1 (254); Healing Tide Totem +7.8 (473) | Riptide gather 2, Riptide stand 5 | 2/5/9 | alive, alive
+wi | Kukokarnwi | 1797817116373 | Healing Tide Totem +0.4 (445) | Riptide gather 6, Riptide stand 1 | 1/1/0 | alive, alive
+xa | Healpalxa | 1797817089219 | Aura Mastery +19.2 (233) | Holy Shock stand 8 | 11/2/8 | alive, alive
+xb | Healdiscxb | 1797817118745 | none | Power Word: Radiance stand 2, Power Word: Shield stand 5 | 5/8/2 | dead +28, dead +26
+xc | Healholyxc | 1797817137574 | Divine Hymn +10.9 (712) | none | 4/5/5 | dead +19, alive
+xd | Healdruxd | no stand
+xe | Healmwxe | no stand
+xf | Healevoxf | 1797817180306 | Rewind +13.5 (93) | Reversion stand 2 | 0/2/7 | dead +9, dead +7
