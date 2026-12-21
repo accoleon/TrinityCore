@@ -4958,6 +4958,17 @@ class spell_item_venomcursed_ascendance : public AuraScript
     }
 };
 
+namespace TwistedHorrorsTendril
+{
+    // The Tendril's procs (client proc flags: auto attacks, periodic damage and spells) count an auto attack or a periodic
+    // tick, which carry no proc spell, and a cast as the Venomcursed items do. The +24 reference party (Rq8vjW6TXLaMwYPA#1)
+    // gains 30-34 Devastating Power stacks a minute on every spec, its tank about 15 stacks into its first stand.
+    static bool CheckProc(ProcEventInfo const& eventInfo)
+    {
+        return !eventInfo.GetProcSpell() || VenomcursedItems::CheckProc(eventInfo);
+    }
+}
+
 // 1310404 - Twisted Horror's Tendril: the equip aura holds the item-level scaled Critical Strike of one
 // Devastating Power application on effect 0; the buff has 0 base points and keeps a separate duration per stack.
 class spell_item_twisted_horrors_tendril : public AuraScript
@@ -5018,7 +5029,7 @@ private:
         if (!target || target == GetTarget())
             return false;
         bool const isNew = Remember(target->GetGUID());
-        return isNew && VenomcursedItems::CheckProc(eventInfo);
+        return isNew && TwistedHorrorsTendril::CheckProc(eventInfo);
     }
 
     void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
@@ -5051,7 +5062,7 @@ bool spell_item_twisted_horrors_tendril::CheckProc(ProcEventInfo& eventInfo)
         if (Aura* firstStrike = GetTarget()->GetAura(1310446); firstStrike && firstStrike->IsProcOnCooldown(GameTime::Now()))
             if (spell_item_twisted_horrors_tendril_first_strike* script = firstStrike->GetScript<spell_item_twisted_horrors_tendril_first_strike>())
                 script->Remember(target->GetGUID());
-    return VenomcursedItems::CheckProc(eventInfo);
+    return TwistedHorrorsTendril::CheckProc(eventInfo);
 }
 
 // 1298085 - Jan'thrazet, the Soul Fang: effect 1 holds the item-level scaled Haste of Soul Fang Alacrity,
