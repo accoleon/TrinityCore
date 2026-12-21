@@ -1,0 +1,229 @@
+# reference window [10.0, 35.0, 16.0, 31.0] (fight s); gather = begin 16.0 .. stand 31.0; first tag 20.56
+
+## 1. Cast timeline, reference (fight s; Gift of the Ox pickups omitted)
+    18.69 gather mobility           Roll                         -
+    20.56 gather tag/damage         Provoke                      Thornclaw Gatherer#3
+    20.87 gather tag/damage         Keg Smash                    Thornclaw Gatherer#3
+    21.57 gather mobility           Roll                         -
+    23.77 gather tag/damage         Blackout Kick                Thornclaw Gatherer#5
+    25.01 gather mobility           Roll                         -
+    26.14 gather tag/damage         Keg Smash                    Territorial Matriarch#3
+    27.15 gather mobility           Tiger's Lust                 Brewmaster
+    28.15 gather tag/damage         Breath of Fire               -
+    28.78 gather tag/damage         Provoke                      Spirit of Hunger#2
+    29.15 gather tag/damage         Spinning Crane Kick          -
+    29.85 gather other              Voracious Heart (trinket)    -
+    30.14 gather mitigation/control Invoke Niuzao                -
+    30.21 gather mitigation/control Purifying Brew               -
+    31.10 stand  tag/damage         Keg Smash                    Spirit of Hunger#2
+    32.09 stand  mitigation/control Celestial Infusion           -
+
+reference casts from 4 s before the first tag to the stand (14.4 s): Roll 3, Provoke 2, Keg Smash 2, Blackout Kick 1, Tiger's Lust 1, Breath of Fire 1, Spinning Crane Kick 1, Voracious Heart (trinket) 1, Invoke Niuzao 1, Purifying Brew 1
+
+## 1b. Ours: casts per party in the gather (begin .. stand / end), by spell and source; parties: 9
+gather length ours median 23.5 s (range 14.5-29.2); reference begin->stand 15.0 s, first tag->stand 10.4 s
+  spell                        category            /party     /s  moving  sources
+  Keg Smash                    tag/damage            4.33  0.196     95%  rotation 39
+  Roll                         mobility              3.89  0.175      0%  walk_gather 35
+  Provoke                      tag/damage            1.89  0.085     18%  chain_draw 14, rotation 3
+  Purifying Brew               mitigation/control    1.89  0.085    100%  rotation 17
+  Liquid Luster                other                 1.56  0.070      0%  consumable 14
+  Voracious Heart (trinket)    other                 1.00  0.045      0%  trinket 9
+  Ring of Peace                mitigation/control    1.00  0.045      0%  chain_ring 9
+  Health Potion                mitigation/control    0.89  0.040      0%  consumable 8
+  Tiger's Lust                 mobility              0.89  0.040      0%  walk_gather 8
+  Spinning Crane Kick          tag/damage            0.67  0.030    100%  rotation 6
+  Fortifying Brew              mitigation/control    0.67  0.030    100%  cooldown 6
+  Blackout Kick                tag/damage            0.56  0.025    100%  rotation 5
+  Celestial Infusion           mitigation/control    0.56  0.025    100%  rotation 5
+  Spear Hand Strike            mitigation/control    0.33  0.015    100%  kick 3
+  Black Ox Brew                mitigation/control    0.33  0.015    100%  cooldown 3
+  Chi Burst                    tag/damage            0.33  0.015      0%  rotation 3
+  Breath of Fire               tag/damage            0.22  0.010    100%  rotation 2
+  Tiger Palm                   tag/damage            0.11  0.005    100%  rotation 1
+  Expel Harm                   mitigation/control    0.11  0.005    100%  rotation 1
+  reference (begin..stand, per s): Roll 0.200, Provoke 0.133, Keg Smash 0.133, Blackout Kick 0.067, Tiger's Lust 0.067, Breath of Fire 0.067, Spinning Crane Kick 0.067, Voracious Heart (trinket) 0.067, Invoke Niuzao 0.067, Purifying Brew 0.067
+  by category, casts per s: ours tag/damage 0.37, mitigation/control 0.26, mobility 0.22, other 0.12 | reference tag/damage 0.47, mobility 0.27, mitigation/control 0.13, other 0.07
+
+### ours timeline cl-w2 run 5 va: stand None end 14.472 tank death 14.472 (s from begin)
+     0.01 gather mobility           Roll                         walk_gather           61.5
+     2.55 gather tag/damage         Keg Smash                    rotation       moving Thornclaw Gatherer
+     2.75 gather other              Liquid Luster                consumable            
+     2.95 gather other              Voracious Heart (trinket)    trinket               
+     3.57 gather mobility           Roll                         walk_gather           57.0
+     4.87 gather tag/damage         Provoke                      chain_draw            Earthwhisper Tender
+     6.39 gather tag/damage         Keg Smash                    rotation       moving Thornclaw Gatherer
+     8.89 gather mitigation/control Ring of Peace                chain_ring            
+     9.79 gather tag/damage         Keg Smash                    rotation       moving Keen-Eyed Striker
+    13.64 gather tag/damage         Blackout Kick                rotation       moving Keen-Eyed Striker
+    14.28 gather mobility           Roll                         walk_gather           50.9
+    14.46 gather mitigation/control Health Potion                consumable            
+     0.00 chain begin {'tank_hp_pct': 100}
+     0.00 chain stand_plan {'tags': 5, 'tagger': 'Saedragliava'}
+     4.87 chain draw {'spell': 115546, 'entry': 241814, 'name': 'Earthwhisper Tender', 'distance': 30.590517044067383, 'cast_result': 0, 'leg': 1, 'tank_hp_pct': 100}
+     4.87 chain pack_drawn {'leg': 1}
+     8.89 chain ring {'near': 2, 'cast_result': 0, 'leg': 3, 'tank_hp_pct': 91.2624282836914}
+    13.50 chain stop {'leg': 4, 'tank_hp_pct': 39.500675201416016}
+    13.50 chain regroup {}
+
+## 2. Tagging: first contact (first damage between the creature and any member, or a Provoke on it) -> the tank's first damage/Provoke on it
+reference: 17 creatures; delay median 0.0 s, tagged at contact (<0.2 s) 9, tagged before the stand 12; never tagged by the tank 0
+  reference new creatures per tag cast (before the stand), cast time: Provoke@20.6:1, Keg Smash@20.9:1, Blackout Kick@23.8:1, Keg Smash@26.1:5, Breath of Fire@28.1:1, Spinning Crane Kick@29.1:3
+  reference creatures and their contact / tag times (fight s): Thornclaw Gatherer 20.6/20.6; Thornclaw Gatherer 20.8/33.8; Thornclaw Gatherer 20.9/34.8; Thornclaw Gatherer 21.4/21.4; Thornclaw Gatherer 23.8/23.8; Keen-Eyed Striker 25.0/29.1; Territorial Matriarch 25.8/34.8; Curious Yearling 25.8/34.8; Curious Yearling 25.8/34.8; Territorial Matriarch 27.0/27.0; Keen-Eyed Striker 27.0/27.0; Curious Yearling 27.0/27.0; Keen-Eyed Striker 27.0/27.0; Curious Yearling 27.0/27.0; Thornclaw Gatherer 27.0/30.1; Spirit of Hunger 28.1/28.1; Earthwhisper Tender 28.3/29.6
+ours: 9 parties; creatures in contact before the stand per party median 14, tagged by the tank before the stand median 10, never tagged median 1; delay median 0.0 s, p75 0.0 s, tagged within 0.2 s 75%
+  ours new creatures per tag cast (casts that tagged at least one; and every tag cast's mean):
+    Keg Smash                creatures tagged  56 (6.2/party), by 30 casts (1.9 per tagging cast); casts of it in the gather 39 -> new per cast 1.44
+    Provoke                  creatures tagged  14 (1.6/party), by 12 casts (1.2 per tagging cast); casts of it in the gather 17 -> new per cast 0.82
+    melee/proc               creatures tagged  13 (1.4/party), by 9 casts (1.4 per tagging cast); casts of it in the gather 0 -> new per cast 13.00
+    Spinning Crane Kick      creatures tagged   7 (0.8/party), by 4 casts (1.8 per tagging cast); casts of it in the gather 6 -> new per cast 1.17
+    Blackout Kick            creatures tagged   7 (0.8/party), by 4 casts (1.8 per tagging cast); casts of it in the gather 5 -> new per cast 1.40
+    Chi Burst                creatures tagged   5 (0.6/party), by 3 casts (1.7 per tagging cast); casts of it in the gather 3 -> new per cast 1.67
+    reference Keg Smash                creatures tagged 6, by 2 casts; casts in the gather 2 -> new per cast 3.00
+    reference Provoke                  creatures tagged 1, by 1 casts; casts in the gather 2 -> new per cast 0.50
+    reference Blackout Kick            creatures tagged 1, by 1 casts; casts in the gather 1 -> new per cast 1.00
+    reference Spinning Crane Kick      creatures tagged 3, by 1 casts; casts in the gather 1 -> new per cast 3.00
+    reference Breath of Fire           creatures tagged 1, by 1 casts; casts in the gather 1 -> new per cast 1.00
+
+## 3. Swings on the tank, moving (> 3 yd/s over the second) against standing, begin .. stand
+reference: moving 13 s, 5 landed (0.38/s); standing 0 s, 0 landed (0.00/s); swings (any outcome) 7
+reference tank speed median 11.8 yd/s (moving seconds 11.8); pack (creatures in the fight) median speed 5.4 yd/s
+reference per second: t, tank yd/s, pack yd/s, nearest creature yd, median creature yd, creatures with a position / in the fight
+    15   80.7      -      -      -  0/0
+    16      -      -      -      -  0/0
+    17   11.3      -      -      -  0/0
+    18   11.5      -      -      -  0/0
+    19   24.1      -      -      -  0/0
+    20   11.3      -      -      -  0/0
+    21   17.9    4.8   10.2   49.4  4/4
+    22   16.1    5.6    9.9   48.4  4/4
+    23      -    5.3   26.2   61.8  3/4
+    24   11.0    2.7    5.4   66.8  4/5
+    25   22.7    4.2   34.7   78.5  3/6
+    26    5.2    4.2   37.5   76.3  6/9
+    27   10.3    6.2   24.2   35.4  11/15
+    28   11.9    6.2   11.5   30.8  11/17
+    29   11.9    6.2    1.3   25.2  12/17
+    30   11.8    6.3    2.9   13.3  12/17
+    31    6.8    5.8    3.6   10.6  13/17
+    32    2.9    5.9    2.1    7.4  13/17
+    33    0.9    2.3    1.9    4.7  14/17
+ours (9 parties pooled): moving 140 s, 40 landed (0.29/s); standing 6 s, 4 landed (0.67/s); swings per party median 9; landed from behind 27
+ours tank speed median 8.2 yd/s, moving seconds 9.2; share of gather seconds standing 4% (reference 0%)
+
+## 4. Sustain in the gather (begin .. stand), k per s
+reference (15 s): taken 74 (incl. Stagger ticks), self heal 24 [Gai Plin's Imperial Brew 10, Celestial Fortune 6, Gift of the Ox 4, Vital Flame 2, Rune of Self-Mending 1, Leech 1], absorbs 143 [Stagger 143], healer on tank 19 [Riptide 11, Ancestral Awakening 5, Earth Shield 3, Earthliving Weapon 0]
+reference per second (taken / self heal / healer heal / Stagger absorbed / other absorbs, k):
+    16       0       0       0       0       0
+    17       0       0       0       0       0
+    18       0       0       0       0       0
+    19       0       0       0       0       0
+    20       0       0       0       0       0
+    21       0       0       0       0       0
+    22       0       0       0       0       0
+    23       0       0       0       0       0
+    24     345       0      24     755       0
+    25      75       0       0       0       0
+    26      75       0       0       0       0
+    27      45      14       9       0       0
+    28      45      60       0       0       0
+    29     222       9     174     454       0
+    30     298     274      71     936       0
+    31     300      84       0     751       0
+    32     252      84     371     850     108
+ours (9 parties, 199 party-s): taken 131 (incl. Stagger ticks), staggered 195, self heal 86 [216521 22, 1295247 18, 383701 17, 143924 10, 124507 7, 1263408 6, 1265145 4, 1287908 2], absorbs (not Stagger) 22 [1241059 13, 455179 5, 414143 4, 1300642 0], healers on tank 16 [Restoration:61295 4, Restoration:379 3, Restoration:73685 2, Restoration:1064 2, Restoration:1268684 1, Restoration:382311 1]
+ours tank health at the gather's end median 61%; gather damage on the tank by source (k/s, Stagger share included): Earthwhisper Tender 1241214 67, Thornclaw Gatherer melee 59, Keen-Eyed Striker melee 42, Spirit of Hunger 1238725 34, Thornclaw Gatherer 1297699 30, Curious Yearling melee 15, Spirit of Hunger melee 13, Territorial Matriarch melee 12
+reference gather intake by source (k/s; a hit's amount + its absorbed part, which is mostly Stagger; Stagger = the ticks paid): Thornclaw Gatherer Melee 115, Keen-Eyed Striker Melee 76, Stagger Stagger 26, Spirit of Hunger Melee 0
+reference tank health at the stand 68%, lowest in the gather 55%
+ours per second from begin, pooled mean per party (taken / self heal / healer heal / staggered / other absorbs, k):
+     0 n= 9       0       0       0       0       0
+     1 n= 9       0       0       0       0       0
+     2 n= 9       0       0       0       0       0
+     3 n= 9       0       0       0       0       0
+     4 n= 9       0       0       0       0       0
+     5 n= 9       0       0       0       0       0
+     6 n= 9       0       0       0       0       0
+     7 n= 9       0       0       0       0       0
+     8 n= 9     151      42       7     379       7
+     9 n= 9      92       4       1     105       2
+    10 n= 9     121      32       5      95      11
+    11 n= 9     174      77       8     209      21
+    12 n= 9     238      86      20     547       3
+    13 n= 9      97       7       0     222      22
+    14 n= 9     267      80       5     594      22
+    15 n= 7     173     151      20     138      37
+    16 n= 7     263     335       4     272      85
+    17 n= 7     237      68       2     342      49
+    18 n= 7     121     219      13      87      15
+    19 n= 7     257      87      10     286      37
+    20 n= 6     229     414      29     291      33
+    21 n= 6     356     343      51     710     106
+    22 n= 5     354     279     102     348      95
+    23 n= 5     324     311      35     340     134
+    24 n= 4     204     283     160     364      68
+    25 n= 2     534     316     323    1099      66
+    26 n= 2     506     220     374     927      21
+    27 n= 2     312     205      79     476       7
+    28 n= 1     729     327     289     788      28
+    29 n= 1    1364     354     513     953      17
+
+## 5. Creatures hitting a member other than the tank during the gather (begin-1 .. stand+2)
+reference (t, member, creature, ability, amount, outcome, healer heal on the tank in the 3 s before):
+  [28.68, 'Outlaw', 'Thornclaw Gatherer#1', 'Rotten Supplies', 230291, 'hit', 8594]
+  [28.68, 'Arms', 'Thornclaw Gatherer#3', 'Rotten Supplies', 226282, 'hit', 8594]
+  [30.87, 'Restoration', 'Keen-Eyed Striker#1', 'Razor Dive', 176929, 'hit', 245276]
+  [31.11, 'Restoration', 'Thornclaw Gatherer#6', 'Rotten Supplies', 264434, 'hit', 245276]
+  [31.11, 'Restoration', 'Thornclaw Gatherer#2', 'Rotten Supplies', 251741, 'hit', 245276]
+  [31.52, 'Arms', 'Thornclaw Gatherer#5', 'Rotten Supplies', 226282, 'hit', 245276]
+  [31.87, 'Restoration', 'Keen-Eyed Striker#1', 'Razor Dive', 139719, 'hit', 245276]
+  [32.88, 'Restoration', 'Keen-Eyed Striker#1', 'Razor Dive', 139719, 'hit', 439900]
+  reference melee swings on a non-tank member in the window: 0
+ours melee swings on non-tank members in the gather, pooled over 9 parties (member, creature: swings):
+  Outlaw       Thornclaw Gatherer       9 (1.0/party)
+ours creature spells landing on non-tank members in the gather (member, creature, spell: hits per party): Restoration Keen-Eyed Striker 1238439 0.7; Outlaw Thornclaw Gatherer 1297699 0.2; Restoration Thornclaw Gatherer 1297699 0.1; Restoration Thornclaw Gatherer 1297701 0.1; Arms Thornclaw Gatherer 1297701 0.1; Outlaw Thornclaw Gatherer 1297701 0.1; Arms Keen-Eyed Striker 1238439 0.1
+ours (member, creature) pairs with a melee swing: 8 (0.9/party); by member {'Outlaw': 8}
+  healer: first swing of each creature on it - healer's heals on the tank in the 3 s before: median nank, with any heal 0/0
+  ('vb', 16.8, 'Outlaw', 'Thornclaw Gatherer', 38910)
+  ('vc', 16.8, 'Outlaw', 'Thornclaw Gatherer', 0)
+  ('vd', 16.8, 'Outlaw', 'Thornclaw Gatherer', 34537)
+  ('ve', 16.8, 'Outlaw', 'Thornclaw Gatherer', 37471)
+  ('vf', 16.8, 'Outlaw', 'Thornclaw Gatherer', 19576)
+  ('vg', 16.8, 'Outlaw', 'Thornclaw Gatherer', 37486)
+  ('vh', 16.8, 'Outlaw', 'Thornclaw Gatherer', 38764)
+  ('vi', 16.8, 'Outlaw', 'Thornclaw Gatherer', 6673)
+
+## 6. When each creature kind joins (first contact, s before the stand): reference against ours (median over parties)
+  Thornclaw Gatherer       reference [-10.2, -10.1, -9.6, -10.4, -7.2, -4.0]  ours median -13.1 (n=45/9 parties, earliest -26.4)
+  Territorial Matriarch    reference [-5.2, -4.0]  ours median -4.9 (n=10/9 parties, earliest -11.0)
+  Curious Yearling         reference [-5.2, -5.2, -4.0, -4.0]  ours median -4.5 (n=20/9 parties, earliest -13.7)
+  Keen-Eyed Striker        reference [-4.0, -4.0, -6.0]  ours median -8.9 (n=21/9 parties, earliest -20.6)
+  Spirit of Hunger         reference [-2.9]  ours median -10.1 (n=6/9 parties, earliest -12.9)
+  Earthwhisper Tender      reference [-2.7]  ours median -14.4 (n=9/9 parties, earliest -18.1)
+  Starvation Effigy        reference []  ours median -7.2 (n=3/9 parties, earliest -7.9)
+
+## 7. Movement abilities: time from the first tag (reference first tag 20.6, stand 31.0)
+  reference: Roll -1.9, Roll +1.0, Roll +4.5, Tiger's Lust +6.6; Ring of Peace 
+  ours Roll                       n= 35 median +1.0; before the first tag 9; values [-2.8, -2.8, -2.7, -2.7, -2.7, -2.7, -2.6, -2.6, -2.5, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 9.2, 9.3, 9.6, 9.9, 10.3, 11.1, 11.7, 11.9, 12.8, 12.8, 12.9, 14.0, 14.3, 14.4, 17.4, 20.1, 21.3]
+  ours Ring of Peace              n=  9 median +6.0; before the first tag 0; values [3.6, 3.6, 3.6, 3.7, 6.0, 6.2, 6.3, 6.4, 6.9]
+  ours (first tag from begin)     n=  9 median +2.7; before the first tag 0; values [2.6, 2.6, 2.6, 2.7, 2.7, 2.7, 2.8, 2.8, 2.8]
+  ours (stand from first tag)     n=  9 median +20.7; before the first tag 0; values [11.9, 12.1, 16.9, 18.7, 20.7, 21.7, 22.3, 24.6, 26.4]
+  ours Tiger's Lust               n=  8 median +9.4; before the first tag 0; values [8.1, 8.2, 8.2, 8.9, 9.8, 10.9, 11.8, 16.4]
+
+## 8. Tank speed by second before the stand (yd/s; ours median over parties, reference)
+  -16 ours  11.0 (n=5)  reference  80.7 nearest creature    - yd
+  -15 ours  10.3 (n=6)  reference     - nearest creature    - yd
+  -14 ours  11.5 (n=6)  reference  11.3 nearest creature    - yd
+  -13 ours  11.3 (n=7)  reference  11.5 nearest creature    - yd
+  -12 ours  22.0 (n=9)  reference  24.1 nearest creature    - yd
+  -11 ours   9.8 (n=6)  reference  11.3 nearest creature    - yd
+  -10 ours   8.0 (n=8)  reference  17.9 nearest creature   10 yd
+   -9 ours   8.1 (n=8)  reference  16.1 nearest creature   10 yd
+   -8 ours   8.2 (n=8)  reference     - nearest creature   26 yd
+   -7 ours   6.9 (n=9)  reference  11.0 nearest creature    5 yd
+   -6 ours   7.0 (n=9)  reference  22.7 nearest creature   35 yd
+   -5 ours   7.3 (n=9)  reference   5.2 nearest creature   38 yd
+   -4 ours   6.9 (n=8)  reference  10.3 nearest creature   24 yd
+   -3 ours   7.0 (n=9)  reference  11.9 nearest creature   11 yd
+   -2 ours   6.2 (n=6)  reference  11.9 nearest creature    1 yd
+   -1 ours   6.9 (n=9)  reference  11.8 nearest creature    3 yd
+   +0 ours   2.6 (n=8)  reference   6.8 nearest creature    4 yd
+   +1 ours   4.9 (n=8)  reference   2.9 nearest creature    2 yd
