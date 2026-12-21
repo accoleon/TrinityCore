@@ -16,7 +16,6 @@
  */
 
 #include "BotDungeonMgrInternal.h"
-#include "BotPullApproachOrders.h"
 #include "BotTankOrders.h"
 
 namespace
@@ -138,7 +137,6 @@ bool BotDungeonMgr::TankHoldsSpotLocked(BotInstanceController& controller, Playe
 {
     if (!tank->IsAlive() || run.Wipe || run.Ending || IsCrossing(tank))
         return false;
-    BotPullApproachOrders::StandPackRow(controller, tank, run);
     // The chained pull's gather moves the tank (the pull-walk orders, `BotPullApproachOrders`).
     if (run.Chain.ChainGathering)
         return true;
@@ -178,10 +176,6 @@ bool BotDungeonMgr::TankHoldsSpotLocked(BotInstanceController& controller, Playe
             return true;
         }
     }
-
-    // The gathered pack's stand: the stand lane picks where the pack stacks and compacts it (`BotPullApproachOrders::Stand`).
-    if (run.Chain.ChainFighting && BotPullApproachOrders::Stand(controller, tank, run))
-        return true;
 
     uint32 const now = getMSTime();
     Group* const group = tank->GetGroup();

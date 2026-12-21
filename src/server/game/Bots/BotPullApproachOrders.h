@@ -71,9 +71,12 @@ public:
     /// more than 5 yd from it or the coming creatures spread more than 3 yd round their centroid, the tank takes short side or
     /// back steps (2 yd, 3 yd/s, a second apart) away from the pack and from the stragglers' side, never out of the healer's
     /// reach, into a ground area or into a creature not fighting; it holds still facing the pack once compacted. True while
-    /// the lane owns the tank's movement. Called by `BotDungeonMgr::TankHoldsSpotLocked` and the stand of `Execute`.
+    /// the lane owns the tank's movement. Called by the tank's melee posture (`StandOwns`) and the stand of `Execute`.
     static bool Stand(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run);
-    /// The `Group.pull.stand_pack` row every 0.5 s of a chained gather's walk and the stand's first 60 s: the creatures fighting
+    /// The tank's melee posture asks the stand lane first (`Stand` on the run \a tank pulls for): true while it owns the
+    /// tank's movement.
+    static bool StandOwns(Player* tank);
+    /// The controller's `Group.pull.stand_pack` row every 0.5 s of a chained gather's walk and the stand's first 60 s: the creatures fighting
     /// the party round the tank (the pack and the creatures holding it on their threat list), their kind (coming, standing
     /// off, immobile, held), spread, the tank's position and facing and the stand lane's step.
     static void StandPackRow(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run);

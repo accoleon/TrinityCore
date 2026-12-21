@@ -1398,6 +1398,8 @@ void BotPullApproachOrders::Plan(BotInstanceController& controller, InstanceMap*
         if (map->GetId() != run.MapId)
             continue;
         Player* const tank = ObjectAccessor::GetPlayer(map, run.Tank);
+        if (tank && tank->IsAlive() && !run.Wipe && !run.Ending)
+            StandPackRow(controller, tank, run);
         // An order of an earlier plan (a new pull asked over it) closes.
         for (Order const& view : std::as_const(board).Of(OrderKind::PullWalk))
             if (view.Party == run.Group && view.Id != run.Pull.WalkOrder && BotOrder::IsOpen(view.State))
@@ -1716,14 +1718,25 @@ namespace
     /// Whether the tank may step to (\a x, \a y, \a z): the ground there is the tank's floor and in its sight, outside every
     /// ground area round it, within `STAND_HEALER_YD` of the healer and in its sight, and clear of every creature not
     /// fighting the party.
+    /// Why a step spot was refused (`StandSpotSafe`), counted for the lane's `compact_none` row.
+    struct StandRefusals
+    {
+        uint32 Ground = 0, Hazard = 0, Healer = 0, Unengaged = 0, Drift = 0;
+    };
+
     template <typename Clear>
     bool StandSpotSafe(Player* tank, Clear const& clear, Player const* healer, std::vector<BotHazard::Hazard> const& hazards,
-        float x, float y, float& z)
+        float x, float y, float& z, StandRefusals* why = nullptr)
     {
+        StandRefusals none;
+        StandRefusals& out = why ? *why : none;
         z = tank->GetPositionZ();
         tank->UpdateAllowedPositionZ(x, y, z);
         if (std::fabs(z - tank->GetPositionZ()) > 2.5f || !tank->IsWithinLOS(x, y, z + 1.0f))
+        {
+            ++out.Ground;
             return false;
+        }
         for (BotHazard::Hazard const& hazard : hazards)
         {
             if (!hazard.Source || hazard.Frontal || (!hazard.HasPoint && hazard.Source->ToUnit()))
@@ -1731,13 +1744,25 @@ namespace
             float hx = 0.0f, hy = 0.0f;
             BotHazard::GetCentre(hazard, hx, hy);
             if (std::hypot(x - hx, y - hy) <= hazard.Radius + tank->GetCombatReach() + 0.5f)
+            {
+                ++out.Hazard;
                 return false;
+            }
         }
-        if (healer && (healer->GetExactDist2d(x, y) > STAND_HEALER_YD
+        // The healer's reach: within `STAND_HEALER_YD`, or no farther than the tank stands now; in its sight.
+        if (healer && ((healer->GetExactDist2d(x, y) > STAND_HEALER_YD && healer->GetExactDist2d(x, y) > healer->GetExactDist2d(tank) + 0.5f)
             || !healer->GetMap()->isInLineOfSight(healer->GetPhaseShift(), healer->GetPositionX(), healer->GetPositionY(),
                 healer->GetPositionZ() + 1.5f, x, y, z + 1.5f, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing)))
+        {
+            ++out.Healer;
             return false;
-        return clear(x, y, z);
+        }
+        if (!clear(x, y, z))
+        {
+            ++out.Unengaged;
+            return false;
+        }
+        return true;
     }
 
     /// The tank's step to (\a x, \a y, \a z) at \a speed, facing \a facing throughout: a side step or a backpedal when the
@@ -1910,11 +1935,16 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
         ? tank->GetAbsoluteAngle(cx, cy) : anchor ? tank->GetAbsoluteAngle(anchor) : tank->GetOrientation();
     bool const busy = tank->IsNonMeleeSpellCast(false);
     Player* const healer = StandHealer(tank);
+    // Clear of every creature not fighting the party; where the tank already stands inside one's margin, a spot no nearer it.
+    Creature* hereNearest = nullptr;
+    float hereMargin = 0.0f;
+    bool const hereClear = sBotDungeonMgr->ClearOfUnengaged(tank, run, tank->GetPositionX(), tank->GetPositionY(), tank->GetPositionZ(),
+        hereNearest, hereMargin);
     auto const clear = [&](float x, float y, float z)
     {
         Creature* nearest = nullptr;
         float margin = 0.0f;
-        return sBotDungeonMgr->ClearOfUnengaged(tank, run, x, y, z, nearest, margin);
+        return sBotDungeonMgr->ClearOfUnengaged(tank, run, x, y, z, nearest, margin) || (!hereClear && margin >= hereMargin);
     };
 
     // The walk to the stack point.
@@ -1978,6 +2008,7 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
                 ax = ay = 0.0f;
         }
         std::vector<BotHazard::Hazard> const hazards = BotHazard::CollectShared(tank, BotHazard::SEARCH_RANGE);
+        StandRefusals refused;
         float best = -std::numeric_limits<float>::max();
         float tx = 0.0f, ty = 0.0f, tz = 0.0f;
         for (uint32 k = 0; k < 16; ++k)
@@ -1988,12 +2019,15 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
             float const y = tank->GetPositionY() + dy * STAND_STEP_YD;
             float const drift = state.Origin.GetExactDist2d(x, y);
             if (drift > STAND_DRIFT_YD)
+            {
+                ++refused.Drift;
                 continue;
+            }
             float const score = (dx * bx + dy * by) + (dx * ax + dy * ay) - 0.05f * drift;
             if (score <= best)
                 continue;
             float z = 0.0f;
-            if (!StandSpotSafe(tank, clear, healer, hazards, x, y, z))
+            if (!StandSpotSafe(tank, clear, healer, hazards, x, y, z, &refused))
                 continue;
             best = score;
             tx = x, ty = y, tz = z;
@@ -2007,6 +2041,11 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
             ++state.Steps;
             return true;
         }
+        state.StepMs = now ? now : 1;
+        RunRow("pull", "stand", tank, run.Group, run.InstanceId).Str("result", "compact_none").UInt("chain", run.Chain.ChainId)
+            .UInt("ground", refused.Ground).UInt("hazard", refused.Hazard).UInt("healer", refused.Healer).UInt("unengaged", refused.Unengaged)
+            .UInt("drift", refused.Drift).Real("healer_yd", healer ? healer->GetExactDist2d(tank) : -1.0f).Bool("here_clear", hereClear)
+            .Real("origin_yd", tank->GetExactDist2d(state.Origin)).Real("seconds", standMs / 1000.0).Emit();
     }
 
     // Hold: stand facing the pack, the victim inside the swing arc.
@@ -2024,6 +2063,16 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
         if (Unit* const victim = tank->GetVictim(); victim && !tank->HasInArc(float(M_PI) / 2.0f, victim))
             BotAI::FaceForAction(tank, victim);
     return true;
+}
+
+bool BotPullApproachOrders::StandOwns(Player* tank)
+{
+    if (!tank)
+        return false;
+    BotRunRef const entry = BotRunRef::OfBot(tank->GetGUID());
+    if (!entry.Member() || !entry || entry->Tank != tank->GetGUID() || entry->MapId != tank->GetMapId() || entry->Wipe || entry->Ending)
+        return false;
+    return Stand(*entry.Controller(), tank, *entry);
 }
 
 bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* tank, Run& run, uint32 now, bool movementOverridden)

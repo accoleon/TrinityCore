@@ -16,6 +16,7 @@
  */
 
 #include "BotAIInternal.h"
+#include "BotPullApproachOrders.h"
 #include "BotTankFacing.h"
 
 namespace
@@ -965,6 +966,10 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
             return;
         // A pair stand order: the spot whose melee reaches both bosses.
         if (!stepping && UpdateEncounterPairStand(target))
+            return;
+
+        // A gathered pack's stand: the controller's stand lane chooses where the pack stacks and compacts it there.
+        if (!stepping && isTank && BotPullApproachOrders::StandOwns(me))
             return;
 
         // A tank with two or more of its attackers behind it in melee reach steps off them before any held spot keeps it
