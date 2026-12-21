@@ -2514,7 +2514,7 @@ void Unit::AttackerStateUpdate(Unit* victim, WeaponAttackType attType, bool extr
         {
             CalcDamageInfo damageInfo;
             CalculateMeleeDamage(victim, &damageInfo, attType);
-            sBotHealPredict->OnEnemySwing(this, victim, int32(damageInfo.HitOutCome));
+            sBotHealPredict->OnEnemySwing(this, victim, int32(damageInfo.HitOutCome), damageInfo.Damage);
             // Send log damage message to client
             Unit::DealDamageMods(damageInfo.Attacker, victim, damageInfo.Damage, &damageInfo.Absorb);
 

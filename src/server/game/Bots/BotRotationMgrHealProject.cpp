@@ -1106,15 +1106,26 @@ namespace
                 int32 const duration = auraEffect->GetBase()->GetDuration();
                 float ticks = float(BotHealProjectMath::PeriodicTicksWithin(period - auraEffect->GetPeriodicTimer(), period, duration,
                     lookAheadMs, !self && duration < 0));
+                // The Stagger ticks follow the pool: its recent trend over half the look-ahead (the purifications, Quick Sip and the
+                // new hits it took), else the Purifying Brew the member has coming.
                 if (self && auraEffect->GetId() == SPELL_STAGGER_DAMAGE)
                 {
-                    if (!purifyRead)
+                    float trend = 1.0f;
+                    if (sBotHealPredict->OwnTickTrend(member->GetGUID(), lookAheadMs / 2, trend))
                     {
-                        staggerLeft = StaggerLeftAfterPurify(member, purifyAtMs);
-                        purifyRead = true;
+                        staggerLeft = std::clamp(trend, 0.1f, 2.0f);
+                        ticks *= staggerLeft;
                     }
-                    ticks = BotHealProjectMath::PeriodicTicksScaled(period - auraEffect->GetPeriodicTimer(), period, duration, lookAheadMs,
-                        purifyAtMs, staggerLeft);
+                    else
+                    {
+                        if (!purifyRead)
+                        {
+                            staggerLeft = StaggerLeftAfterPurify(member, purifyAtMs);
+                            purifyRead = true;
+                        }
+                        ticks = BotHealProjectMath::PeriodicTicksScaled(period - auraEffect->GetPeriodicTimer(), period, duration, lookAheadMs,
+                            purifyAtMs, staggerLeft);
+                    }
                 }
                 if (ticks <= 0.0f)
                     continue;

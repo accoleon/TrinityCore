@@ -847,9 +847,16 @@ namespace
                     target.HitDamage = total;
                     target.LearnedCast = true;
                 }
-                // Every swing is not a landed hit: the learned share of landed swings for this creature and victim role.
+                // A landed swing on this victim role (a tank's armor, block and avoidance taken from it, before absorbs) once ten
+                // landed, and every swing is not a landed hit: the learned share of landed swings for this creature and victim role.
                 if (enemy->IsCreature())
-                    target.HitDamage *= sBotHealPredict->LandedShare(enemy->GetEntry(), difficulty, sBotLfgMgr->IsPartyTank(victimMember));
+                {
+                    bool const tank = sBotLfgMgr->IsPartyTank(victimMember);
+                    float landed = 0.0f;
+                    if (sBotHealPredict->LandedSwingDamage(enemy->GetEntry(), difficulty, tank, landed))
+                        target.HitDamage = landed;
+                    target.HitDamage *= sBotHealPredict->LandedShare(enemy->GetEntry(), difficulty, tank);
+                }
                 target.Total = target.HitDamage;
                 entry.Targets.push_back(std::move(target));
                 list->Entries.push_back(std::move(entry));

@@ -76,7 +76,17 @@ void BotHealPredict::OnDamage(Unit const* victim, uint64 damage, uint64 absorbed
     if (!victim->IsPlayer() && !IsIncomingEnabled())
         return;
     if (selfTick)
+    {
         Add(victim, damage, 0);
+        if (victim->IsPlayer() && damage)
+        {
+            uint32 const now = GameTime::GetGameTimeMS();
+            std::lock_guard<std::mutex> lock(_lock);
+            std::vector<std::pair<uint32, uint64>>& ticks = _entries[victim->GetGUID()].OwnTicks;
+            std::erase_if(ticks, [now](auto const& tick) { return now - tick.first > OWN_TICK_KEEP_MS; });
+            ticks.emplace_back(now, damage);
+        }
+    }
     else
         Add(victim, damage, 0, damage, victim->IsPlayer() ? absorbed : 0, physical ? SHARE_PHYSICAL : SHARE_OTHER);
 }
@@ -331,7 +341,7 @@ void BotHealPredict::SweepCasts()
     }
 }
 
-void BotHealPredict::OnEnemySwing(Unit const* attacker, Unit const* victim, int32 hitOutcome)
+void BotHealPredict::OnEnemySwing(Unit const* attacker, Unit const* victim, int32 hitOutcome, uint32 damage)
 {
     if (!IsIncomingEnabled() || !attacker || !victim || !attacker->IsCreature() || attacker->IsControlledByPlayer()
         || !victim->IsPlayer() || !attacker->GetMap())
@@ -350,17 +360,60 @@ void BotHealPredict::OnEnemySwing(Unit const* attacker, Unit const* victim, int3
     std::lock_guard<std::mutex> lock(_swingLock);
     auto& row = _swings[{ attacker->GetEntry(), uint8(attacker->GetMap()->GetDifficultyID()), tank }];
     if (landed)
-        ++row.first;
-    ++row.second;
+    {
+        ++row.Landed;
+        row.LandedDamage += damage;
+    }
+    ++row.Total;
+}
+
+bool BotHealPredict::LandedSwingDamage(uint32 entry, uint8 difficulty, bool victimTank, float& average) const
+{
+    std::lock_guard<std::mutex> lock(_swingLock);
+    auto const itr = _swings.find({ entry, difficulty, victimTank });
+    if (itr == _swings.end() || itr->second.Landed < 10)
+        return false;
+    average = float(double(itr->second.LandedDamage) / double(itr->second.Landed));
+    return true;
+}
+
+bool BotHealPredict::OwnTickTrend(ObjectGuid guid, uint32 offsetMs, float& trend) const
+{
+    uint32 const now = GameTime::GetGameTimeMS();
+    std::lock_guard<std::mutex> lock(_lock);
+    auto const itr = _entries.find(guid);
+    if (itr == _entries.end())
+        return false;
+    std::vector<std::pair<uint32, uint64>> const& ticks = itr->second.OwnTicks;
+    double later = 0.0, earlier = 0.0;
+    uint32 pairs = 0;
+    for (std::size_t i = 0; i < ticks.size(); ++i)
+    {
+        if (now - ticks[i].first > OWN_TICK_KEEP_MS)
+            continue;
+        // the tick this one followed by about offsetMs: the last one at or before (its time - offsetMs), within a period
+        std::size_t j = i;
+        while (j > 0 && ticks[i].first - ticks[j].first < offsetMs)
+            --j;
+        if (j == i || ticks[i].first - ticks[j].first < offsetMs || ticks[i].first - ticks[j].first > offsetMs + 1000)
+            continue;
+        later += double(ticks[i].second);
+        earlier += double(ticks[j].second);
+        ++pairs;
+    }
+    if (pairs < 4 || earlier <= 0.0)
+        return false;
+    trend = float(later / earlier);
+    return true;
 }
 
 float BotHealPredict::LandedShare(uint32 entry, uint8 difficulty, bool victimTank) const
 {
     std::lock_guard<std::mutex> lock(_swingLock);
     auto const itr = _swings.find({ entry, difficulty, victimTank });
-    if (itr == _swings.end() || itr->second.second < 10)
+    if (itr == _swings.end() || itr->second.Total < 10)
         return 1.0f;
-    return float(itr->second.first) / float(itr->second.second);
+    return float(itr->second.Landed) / float(itr->second.Total);
 }
 
 bool BotHealPredict::LearnedCast(uint32 entry, uint32 spellId, uint8 difficulty, float& total, float& hits, float& durationMs, uint32& casts) const
@@ -572,6 +625,7 @@ void BotHealPredict::Add(Unit const* unit, uint64 damage, uint64 heal, uint64 sh
         fresh.ShareLongApplied = entry.ShareLongApplied;
         fresh.ShareLongAbsorbed = entry.ShareLongAbsorbed;
         fresh.ShareLongMs = entry.ShareLongMs;
+        fresh.OwnTicks = std::move(entry.OwnTicks);
         entry = fresh;
         entry.FirstMs = now;
     }
