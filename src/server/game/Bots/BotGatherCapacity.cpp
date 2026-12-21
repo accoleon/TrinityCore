@@ -1282,13 +1282,21 @@ void BotGatherCapacity::Forecast(Party& party, Player* tank, BotDungeonMgr::Run&
         return formation ? formation->LeaderSpawnId : 0;
     };
     std::ostringstream detail;
-    // Each route pull after the last one picked, up to the next boss pull: its living creatures (not fighting) split into packs
-    // as the gate splits them; a pack whose kill time times KILL_MARGIN is past a member's survival fails alone.
+    // Each route pull after the last one picked, up to the next boss (the pulls of the first one's boss section): its living
+    // creatures (not fighting) split into packs as the gate splits them; a pack whose kill time times KILL_MARGIN is past a
+    // member's survival fails alone.
+    bool sectionSet = false;
+    uint32 section = 0;
     for (BotDungeonRoute::Pull const& pull : route->Pulls)
     {
         if (pull.Number <= run.PullRoute.LastPull)
             continue;
-        if (pull.BossEntry)
+        if (!sectionSet)
+        {
+            sectionSet = true;
+            section = pull.BossEntry;
+        }
+        else if (pull.BossEntry != section)
             break;
         std::vector<Creature*> creatures;
         for (uint64 const spawn : pull.Spawns)
