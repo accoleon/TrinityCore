@@ -826,9 +826,8 @@ void BotPullApproachOrders::MakePlan(Player* tank, Run& run, uint32 now)
     Player* tagger = nullptr;
     if (stand.Kind == BotDungeonMgr::ChainStandKind::Party && !stand.Tags.empty())
     {
-        // A `Party` stand's tag creatures are a member's to draw: a rogue with a ranged tag (Pistol Shot: the reference
-        // Outlaw, who outruns the packs it draws), else the damage dealer with a ranged tag nearest the first of them, else
-        // the damage dealer nearest it; the puller's legs leave them out.
+        // A `Party` stand's tag creatures are a member's to draw: the damage dealer with a ranged tag nearest the first of
+        // them, else the damage dealer nearest it; the puller's legs leave them out.
         for (uint64 const spawn : stand.Tags)
             for (std::size_t i = 0; i < stops.size(); ++i)
                 if (stops[i]->GetSpawnId() == spawn && !BotDungeonMgr::FightsParty(stops[i], group))
@@ -839,8 +838,7 @@ void BotPullApproachOrders::MakePlan(Player* tank, Run& run, uint32 now)
             for (GroupReference const& reference : group->GetMembers())
                 if (Player* const member = reference.GetSource(); member && member != tank && member->IsAlive() && member->GetMap() == tank->GetMap()
                     && !sBotLfgMgr->IsPartyTank(member) && !sBotRotationMgr->IsPartyHealer(member) && sBotMgr->IsDrivenBot(member->GetGUID()))
-                    if (float const yd = member->GetExactDist2d(first) + (BotDungeonMgr::ChainRangedTag(member) ? 0.0f : 1000.0f)
-                        - (BotDungeonMgr::ChainRangedTag(member) && member->GetClass() == CLASS_ROGUE ? 500.0f : 0.0f); yd < best)
+                    if (float const yd = member->GetExactDist2d(first) + (BotDungeonMgr::ChainRangedTag(member) ? 0.0f : 1000.0f); yd < best)
                     {
                         best = yd;
                         tagger = member;
