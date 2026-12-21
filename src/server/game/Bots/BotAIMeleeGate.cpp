@@ -1037,6 +1037,7 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
             // fights this bot. The combat hazard escape walks the bot out of an area it stands in; this keeps the chase
             // from walking it back in.
             bool groundTurn = false;
+            bool groundFar = false;
             if (!isTank && me->GetMap()->IsDungeon())
             {
                 std::vector<BotHazard::Hazard> const hazards = BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE);
@@ -1052,7 +1053,11 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
                 }
                 if (!grounds.empty())
                 {
-                    float const reachYd = target->GetCombatReach() + 1.0f;
+                    // The chase's own stand (contact) first, then the edge of melee reach (a stacked pack's grounds cover
+                    // the ring next to it).
+                    float const contactYd = target->GetCombatReach() + me->GetCombatReach() + CONTACT_DISTANCE;
+                    float const farYd = std::max(contactYd, me->GetMeleeRange(target) - 0.75f);
+                    float reachYd = _meleeChaseFar ? farYd : contactYd;
                     auto const inGround = [&](float x, float y)
                     {
                         for (auto const& [centre, radius] : grounds)
@@ -1072,13 +1077,19 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
                         bool const frontOkay = targetVictim == me;
                         float found = 0.0f;
                         bool any = false;
+                        bool far = false;
+                        for (float const ringYd : { contactYd, farYd })
                         for (bool const front : { false, true })
                         {
                             if (any)
                                 break;
-                            for (uint32 step = 1; step <= 9 && !any; ++step)
+                            reachYd = ringYd;
+                            far = ringYd > contactYd;
+                            for (uint32 step = 0; step <= 9 && !any; ++step)
                                 for (float const sign : { 1.0f, -1.0f })
                                 {
+                                    if (step == 0 && sign < 0.0f)
+                                        continue;
                                     float const rel = Position::NormalizeOrientation(from + sign * float(step) * float(M_PI) / 9.0f);
                                     float const offFront = std::min(rel, 2.0f * float(M_PI) - rel);
                                     if (!front && !frontOkay && offFront < float(M_PI) / 3.0f)
@@ -1092,7 +1103,8 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
                         }
                         if (any)
                         {
-                            groundTurn = !(installedBehind && std::fabs(_meleeChaseAngle - found) < 0.01f);
+                            groundTurn = !(installedBehind && std::fabs(_meleeChaseAngle - found) < 0.01f && _meleeChaseFar == far);
+                            groundFar = far;
                             wantBehind = true;
                             wantAngle = found;
                             wantTolerance = float(M_PI) / 18.0f;
@@ -1102,7 +1114,7 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
                                 BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "ground_turn").Str("target", target->GetName())
                                     .UInt("entry", target->GetEntry()).UInt("grounds", uint32(grounds.size()))
                                     .Real("from_deg", from * 180.0f / float(M_PI)).Real("to_deg", found * 180.0f / float(M_PI))
-                                    .Bool("in_reach", inReach).Emit();
+                                    .Real("ring_yd", reachYd).Bool("in_reach", inReach).Emit();
                             }
                         }
                     }
@@ -1228,10 +1240,17 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
                         if (!installedBehind)
                             BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "take_spot_behind").Str("target", target->GetName())
                                 .UInt("entry", target->GetEntry()).Str("victim", targetVictim ? targetVictim->GetName() : std::string("none")).Emit();
-                        motion->MoveChase(target, {}, ChaseAngle(wantAngle, wantTolerance));
+                        if (groundFar)
+                        {
+                            float const far = std::max(0.0f, me->GetMeleeRange(target) - 0.75f - me->GetCombatReach() - target->GetCombatReach());
+                            motion->MoveChase(target, ChaseRange(std::max(0.0f, far - 1.0f), far), ChaseAngle(wantAngle, wantTolerance));
+                        }
+                        else
+                            motion->MoveChase(target, {}, ChaseAngle(wantAngle, wantTolerance));
                     }
                     else
                         motion->MoveChase(target);
+                    _meleeChaseFar = wantBehind && groundFar;
                     _meleeChaseGenerator = motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE);
                     _meleeChaseBehind = wantBehind;
                     _meleeChaseAngle = wantAngle;

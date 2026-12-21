@@ -1586,6 +1586,8 @@ private:
     float _meleeChaseAngle = float(M_PI);
     /// The last `ground_turn` posture line (one a second).
     uint32 _meleeGroundTurnLogMs = 0;
+    /// The installed angled chase stands at the edge of melee reach (a ground turn found no spot next to the target).
+    bool _meleeChaseFar = false;
     /// The melee spot that replaces an unreached one (`MeleeReachFallback`): its target and where it stood, the angle or
     /// the plain chase, and the next reachability test.
     struct MeleeFallback
