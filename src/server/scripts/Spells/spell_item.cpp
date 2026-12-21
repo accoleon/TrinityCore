@@ -5712,9 +5712,17 @@ class spell_item_liquid_luster : public AuraScript
         GetTarget()->CastSpell(GetTarget(), SPELL_LUSTROUS_GLEAM, args);
     }
 
+    // The Versatility lasts "while this potion is active": the Warcraft Logs reference drops Lustrous Gleam in the same
+    // millisecond as the potion, not 30 s after its last stack.
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        GetTarget()->RemoveAurasDueToSpell(SPELL_LUSTROUS_GLEAM, GetTarget()->GetGUID());
+    }
+
     void Register() override
     {
         OnEffectPeriodic += AuraEffectPeriodicFn(spell_item_liquid_luster::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_item_liquid_luster::HandleRemove, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL);
     }
 };
 
