@@ -45,11 +45,13 @@ namespace BotConsumables
     /// Rank key: higher level first, then item level, then entry.
     uint64 Strength(ItemTemplate const* proto);
 
-    enum class UseResult : uint8 { Used, Empty, Cooldown, AuraUp };
+    enum class UseResult : uint8 { Used, Empty, Cooldown, AuraUp, Failed };
 
     /// Use the strongest usable item of \a category on \a bot (dismounts first). On Used, \a itemEntry and
-    /// \a spellId name what was cast. Logs `consumable used` / a rate-limited `consumable none`. A damage potion
-    /// waits while the bot casts or channels (Cooldown): its use would cancel the cast in flight.
+    /// \a spellId name what was cast. Logs `consumable used` when the cast started, a rate-limited `consumable failed`
+    /// with the cast result when it did not (Failed), and a rate-limited `consumable none`. A damage potion waits while
+    /// the bot casts or channels (Cooldown): its use would cancel the cast in flight; any use waits while an aura
+    /// disables casting except class abilities (Bladestorm).
     UseResult Use(Player* bot, Category category, bool inCombat, uint32& itemEntry, uint32& spellId);
 
     /// Use the first ready on-use effect of the bot's equipped trinkets (the rotation DSL's `use_trinket`): an

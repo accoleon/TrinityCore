@@ -62,6 +62,21 @@ namespace
         last = now;
         return true;
     }
+
+    std::mutex _failedMutex;
+    std::map<std::pair<uint64, uint8>, uint32> _failedLogged;
+
+    // One `consumable failed` row per bot and category a NONE_LOG_INTERVAL_MS: a refused use is retried every tick.
+    bool FailedDue(Player const* bot, Category category)
+    {
+        uint32 const now = getMSTime();
+        std::lock_guard<std::mutex> lock(_failedMutex);
+        uint32& last = _failedLogged[{ bot->GetGUID().GetCounter(), uint8(category) }];
+        if (last && now - last < NONE_LOG_INTERVAL_MS)
+            return false;
+        last = now;
+        return true;
+    }
 }
 
 char const* Name(Category category)
@@ -276,12 +291,40 @@ UseResult Use(Player* bot, Category category, bool inCombat, uint32& itemEntry, 
 
     itemEntry = best->GetEntry();
     spellId = UseSpell(best->GetTemplate());
-    // Read before the cast: an instant heal/energize lands inside CastItemUseSpell.
+    SpellInfo const* const useInfo = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
+    // An aura that disables casting except the class's own abilities (Bladestorm) refuses the item's spell
+    // (Spell::CheckCast, SPELL_FAILED_CANT_DO_THAT_RIGHT_NOW): the use waits for it to end like a cast in flight.
+    Unit::AuraEffectList const& disables = bot->GetAuraEffectsByType(SPELL_AURA_DISABLE_CASTING_EXCEPT_ABILITIES);
+    if (!disables.empty() && !useInfo->HasAttribute(SPELL_ATTR12_IGNORE_CASTING_DISABLED))
+    {
+        if (NoneDue(bot, category))
+            BotEvent("Items", "consumable", "none").Bot(bot).Str("category", Name(category)).Str("why", "casting_disabled")
+                .UInt("item", itemEntry).UInt("aura", disables.front()->GetId()).Emit();
+        return UseResult::Cooldown;
+    }
+    // Read before the cast: an instant heal/energize lands inside the cast.
     float const hpBefore = bot->GetHealthPct();
     float const manaBefore = bot->GetMaxPower(POWER_MANA) ? bot->GetPowerPct(POWER_MANA) : 100.0f;
     if (bot->IsMounted())
         bot->Dismount();
-    bot->CastItemUseSpell(best, spellId, SpellCastTargets(), ObjectGuid::Empty, {});
+    // Player::CastItemUseSpell's cast, keeping the result it drops: only a cast that started is a use.
+    Spell* const cast = new Spell(bot, useInfo, TRIGGERED_NONE);
+    cast->m_fromClient = true;
+    cast->m_CastItem = best;
+    SpellCastResult const result = cast->prepare(SpellCastTargets());
+    if (result != SPELL_CAST_OK)
+    {
+        if (FailedDue(bot, category))
+        {
+            std::string casting;
+            for (CurrentSpellTypes type : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
+                if (Spell const* current = bot->GetCurrentSpell(type))
+                    casting += Trinity::StringFormat("{}{}", casting.empty() ? "" : ",", current->GetSpellInfo()->Id);
+            BotEvent("Items", "consumable", "failed").Bot(bot).Str("category", Name(category)).UInt("item", itemEntry).UInt("spell", spellId)
+                .UInt("result", uint32(result)).Str("casting", casting).Bool("in_combat", inCombat).Emit();
+        }
+        return UseResult::Failed;
+    }
     BotEvent("Items", "consumable", "used").Bot(bot).Str("category", Name(category)).UInt("item", itemEntry).UInt("spell", spellId)
         .Str("name", best->GetTemplate()->GetName(DEFAULT_LOCALE)).Real("hp", hpBefore).Real("mana", manaBefore)
         .Bool("in_combat", inCombat).Bool("recuperate", HasRecuperateHeal(bot)).Emit();

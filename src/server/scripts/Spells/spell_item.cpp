@@ -4971,6 +4971,9 @@ namespace TwistedHorrorsTendril
 
 // 1310404 - Twisted Horror's Tendril: the equip aura holds the item-level scaled Critical Strike of one
 // Devastating Power application on effect 0; the buff has 0 base points and keeps a separate duration per stack.
+// The proc rate is SpellProcsPerMinute 137 (20 a minute, no haste term). The `spells.ppm` debug line of each proc
+// carries the rolls since the one before: how many, the sum of their chances (the expected procs) and the longest
+// gap between two of them.
 class spell_item_twisted_horrors_tendril : public AuraScript
 {
     static constexpr uint32 SPELL_DEVASTATING_POWER = 1310414;
@@ -4980,11 +4983,29 @@ class spell_item_twisted_horrors_tendril : public AuraScript
         return ValidateSpellInfo({ SPELL_DEVASTATING_POWER });
     }
 
-    bool CheckProc(ProcEventInfo& eventInfo);
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        if (!TwistedHorrorsTendril::CheckProc(eventInfo))
+            return false;
+        TimePoint const now = GameTime::Now();
+        if (Milliseconds const gap = std::chrono::duration_cast<Milliseconds>(now - _lastAttempt); _attempts && gap > _longestGap)
+            _longestGap = gap;
+        _lastAttempt = now;
+        ++_attempts;
+        _chanceSum += GetAura()->CalcPPMProcChance(GetTarget()) / 100.0f;
+        return true;
+    }
 
     void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
     {
         PreventDefaultAction();
+        TC_LOG_DEBUG("spells.ppm", "Twisted Horror's Tendril: {} proc after {} rolls, expected {:.2f}, longest gap {:.2f} s, on {} by {}",
+            GetTarget()->GetName(), _attempts, _chanceSum, std::chrono::duration_cast<FloatSeconds>(_longestGap).count(),
+            eventInfo.GetActionTarget() ? eventInfo.GetActionTarget()->GetName() : "-",
+            eventInfo.GetSpellInfo() ? eventInfo.GetSpellInfo()->Id : 0);
+        _attempts = 0;
+        _chanceSum = 0.0f;
+        _longestGap = Milliseconds::zero();
         GetTarget()->CastSpell(GetTarget(), SPELL_DEVASTATING_POWER, CastSpellExtraArgs(aurEff)
             .SetTriggeringSpell(eventInfo.GetProcSpell())
             .AddSpellMod(SPELLVALUE_BASE_POINT0, aurEff->GetAmount()));
@@ -4995,12 +5016,17 @@ class spell_item_twisted_horrors_tendril : public AuraScript
         DoCheckProc += AuraCheckProcFn(spell_item_twisted_horrors_tendril::CheckProc);
         OnEffectProc += AuraEffectProcFn(spell_item_twisted_horrors_tendril::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
     }
+
+    uint32 _attempts = 0;
+    float _chanceSum = 0.0f;
+    TimePoint _lastAttempt;
+    Milliseconds _longestGap = Milliseconds::zero();
 };
 
-// 1310446 - Twisted Horror's Tendril: once per proc cooldown, the wearer's first strike against a target it has not struck
-// before grants three Devastating Power applications of 1310404's effect 0 amount. While this proc is on cooldown its
-// check does not run; the 1310404 aura (checked on every damage event) reports those strikes, so their targets are not new
-// afterwards.
+// 1310446 - Twisted Horror's Tendril: the first strike after the proc cooldown (5 s) always procs and starts the
+// cooldown; it grants three Devastating Power applications of 1310404's effect 0 amount only when its target was not the
+// target of an earlier first strike. The +24 reference party's three-stack gains (Rq8vjW6TXLaMwYPA#1) come at whole
+// multiples of 5 s after the one before while fighting, so a strike on an old target spends the cooldown too.
 class spell_item_twisted_horrors_tendril_first_strike : public AuraScript
 {
     static constexpr uint32 SPELL_TENDRIL = 1310404;
@@ -5008,16 +5034,6 @@ class spell_item_twisted_horrors_tendril_first_strike : public AuraScript
     static constexpr uint32 FIRST_STRIKE_APPLICATIONS = 3;
     static constexpr size_t STRUCK_LIMIT = 256;
 
-public:
-    // Returns true when `target` was not struck before.
-    bool Remember(ObjectGuid const& target)
-    {
-        if (_struck.size() >= STRUCK_LIMIT)
-            _struck.clear();
-        return _struck.insert(target).second;
-    }
-
-private:
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
         return ValidateSpellInfo({ SPELL_TENDRIL, SPELL_DEVASTATING_POWER });
@@ -5026,16 +5042,21 @@ private:
     bool CheckProc(ProcEventInfo& eventInfo)
     {
         Unit* target = eventInfo.GetActionTarget();
-        if (!target || target == GetTarget())
-            return false;
-        bool const isNew = Remember(target->GetGUID());
-        return isNew && TwistedHorrorsTendril::CheckProc(eventInfo);
+        return target && target != GetTarget() && TwistedHorrorsTendril::CheckProc(eventInfo);
     }
 
     void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
     {
         PreventDefaultAction();
         Unit* owner = GetTarget();
+        Unit* target = eventInfo.GetActionTarget();
+        if (_struck.size() >= STRUCK_LIMIT)
+            _struck.clear();
+        bool const isNew = _struck.insert(target->GetGUID()).second;
+        TC_LOG_DEBUG("spells.ppm", "Twisted Horror's Tendril: {} first strike on {} ({}) by {}: {}", owner->GetName(), target->GetName(),
+            target->GetGUID().GetCounter(), eventInfo.GetSpellInfo() ? eventInfo.GetSpellInfo()->Id : 0, isNew ? "new target" : "struck before");
+        if (!isNew)
+            return;
         AuraEffect const* tendril = owner->GetAuraEffect(SPELL_TENDRIL, EFFECT_0);
         if (!tendril)
             return;
@@ -5043,8 +5064,6 @@ private:
             owner->CastSpell(owner, SPELL_DEVASTATING_POWER, CastSpellExtraArgs(aurEff)
                 .SetTriggeringSpell(eventInfo.GetProcSpell())
                 .AddSpellMod(SPELLVALUE_BASE_POINT0, tendril->GetAmount()));
-        TC_LOG_DEBUG("spells", "Twisted Horror's Tendril: {} first strike on {} grants {} Devastating Power", owner->GetName(),
-            eventInfo.GetActionTarget()->GetName(), FIRST_STRIKE_APPLICATIONS);
     }
 
     void Register() override
@@ -5055,15 +5074,6 @@ private:
 
     GuidUnorderedSet _struck;
 };
-
-bool spell_item_twisted_horrors_tendril::CheckProc(ProcEventInfo& eventInfo)
-{
-    if (Unit* target = eventInfo.GetActionTarget(); target && target != GetTarget())
-        if (Aura* firstStrike = GetTarget()->GetAura(1310446); firstStrike && firstStrike->IsProcOnCooldown(GameTime::Now()))
-            if (spell_item_twisted_horrors_tendril_first_strike* script = firstStrike->GetScript<spell_item_twisted_horrors_tendril_first_strike>())
-                script->Remember(target->GetGUID());
-    return TwistedHorrorsTendril::CheckProc(eventInfo);
-}
 
 // 1298085 - Jan'thrazet, the Soul Fang: effect 1 holds the item-level scaled Haste of Soul Fang Alacrity,
 // whose buff has 0 base points.
