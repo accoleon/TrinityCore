@@ -38,9 +38,10 @@ namespace
     // The gather's stand at the puller: the members stand at a trail point this far behind it (a healer in reach, the melee
     // members a step from the pack the puller holds).
     constexpr float BOT_DUNGEON_CHAIN_STAND_BACK_YD = 8.0f;
-    // A `Party` stand's members walking up the tank's trail keep this far from the stand's own pack not yet drawn (the
-    // reference healer waits 55-65 yd short of its stand mid-gather) and from the creatures the tank draws.
-    constexpr float BOT_DUNGEON_CHAIN_OWN_KEEP_YD = 40.0f;
+    // A `Party` stand's members walking up the tank's trail keep this far from the stand's own pack not yet drawn and
+    // from the creatures the tank draws: the healer's heals reach the tank at the stand from there (a healer that heals
+    // on its way stands to cast and reaches the stand seconds after the tank).
+    constexpr float BOT_DUNGEON_CHAIN_OWN_KEEP_YD = 28.0f;
     constexpr float BOT_DUNGEON_CHAIN_DRAWN_KEEP_YD = 25.0f;
 
     // A tagger gives a tag creature up when it has walked to it this long without drawing it.
