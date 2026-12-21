@@ -55,6 +55,19 @@ TEST_CASE("Gather kit: the cluster pick skips creatures out of range and breaks 
     REQUIRE(count == 0);
 }
 
+TEST_CASE("Gather kit: the untagged cluster counts only the creatures not yet hit", "[botgatherkit]")
+{
+    // Three tagged creatures round (5, 0), two untagged round (12, 6) with one tagged beside them.
+    std::vector<BotGatherKit::Point> points = { At(5.0f, 0.0f), At(6.0f, 1.0f), At(4.0f, -1.0f), At(12.0f, 6.0f),
+        At(13.0f, 7.0f), At(11.0f, 5.0f) };
+    points[0].Counts = points[1].Counts = points[2].Counts = points[5].Counts = false;
+    std::size_t count = 0;
+    std::size_t const best = BotGatherKit::BestCluster(points, 3.0f, 15.0f, count);
+    REQUIRE(count == 2);
+    REQUIRE((best == 3 || best == 4 || best == 5));
+    REQUIRE(best == 5);   // the nearest centre whose circle holds both
+}
+
 TEST_CASE("Gather kit: a dash waits for the heels or a long leg and keeps one charge for the walk back", "[botgatherkit]")
 {
     REQUIRE(BotGatherKit::DashPace(1, 5.0f, 500, 2, false) == Pace::Heels);

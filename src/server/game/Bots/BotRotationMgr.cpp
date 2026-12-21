@@ -966,7 +966,7 @@ namespace BotRotationDsl
         { "ally_cluster_count",      G_AllyClusterCount,     false, 2 },
         // The fighting enemy within the second argument's yards and line of sight of the bot whose first-argument-yard circle
         // holds the most fighting enemies (`FindEnemyCluster`: a targeted area spell's aim at a drawn pack), and that count
-        // (the centre included).
+        // (the centre included); a third argument of 1 counts only the enemies the bot has not hit yet (a tag's aim).
         { "enemy_cluster",           G_EnemyCluster,         false, 2 },
         { "enemy_cluster_count",     G_EnemyClusterCount,    false, 2 },
         // The most fighting enemies one of the bot's shapes strikes at its facing now (`BotPackFacing::Struck`): a cone of the
@@ -2176,10 +2176,11 @@ namespace BotRotationDsl
             return units;
         }
 
-        /// `enemy_cluster(radius, range)`: the fighting enemy within \a range yd and line of sight of the bot whose \a radius
-        /// circle holds the most fighting enemies (ties: the nearer), the aim of a targeted area spell at a drawn pack;
-        /// \a count is that circle's count, the centre included (0 with none).
-        Unit* FindEnemyCluster(Player* bot, float radius, float range, int64& count)
+        /// `enemy_cluster(radius, range[, untagged])`: the fighting enemy within \a range yd and line of sight of the bot whose
+        /// \a radius circle holds the most fighting enemies (ties: the nearer), the aim of a targeted area spell at a drawn
+        /// pack; with \a untagged only the enemies the bot has not hit yet (not on their threat list) are counted, the aim of
+        /// a tag. \a count is that circle's count, the centre included when it counts (0 with none).
+        Unit* FindEnemyCluster(Player* bot, float radius, float range, bool untagged, int64& count)
         {
             count = 0;
             std::vector<Unit*> const units = FightingEnemiesWithin(bot, range + radius);
@@ -2191,7 +2192,8 @@ namespace BotRotationDsl
                 float const dist = bot->GetExactDist2d(unit);
                 // A centre out of range or sight is no candidate: it is put past the range so it only counts round others.
                 bool const aimable = dist <= range && bot->IsWithinLOSInMap(unit);
-                points.push_back({ unit->GetPositionX(), unit->GetPositionY(), aimable ? dist : range + radius + 1.0f });
+                points.push_back({ unit->GetPositionX(), unit->GetPositionY(), aimable ? dist : range + radius + 1.0f,
+                    !untagged || !unit->GetThreatManager().IsThreatenedBy(bot, true) });
                 candidates.push_back(unit);
             }
             std::size_t n = 0;
@@ -3432,8 +3434,9 @@ namespace BotRotationDsl
                     if (node.Args.size() < 2)
                         return gate == G_EnemyCluster ? Value::Unit_(nullptr) : Value::Num(0);
                     int64 count = 0;
+                    bool const untagged = node.Args.size() > 2 && EvalNumber(*node.Args[2], ctx, element) != 0;
                     Unit* const centre = FindEnemyCluster(bot, float(EvalNumber(*node.Args[0], ctx, element)),
-                        float(EvalNumber(*node.Args[1], ctx, element)), count);
+                        float(EvalNumber(*node.Args[1], ctx, element)), untagged, count);
                     return gate == G_EnemyCluster ? Value::Unit_(centre) : Value::Num(count);
                 }
                 case G_EnemiesInFront:

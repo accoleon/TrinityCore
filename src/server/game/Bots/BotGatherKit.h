@@ -32,10 +32,11 @@ namespace BotGatherKit
         float X = 0.0f;
         float Y = 0.0f;
         float Dist = 0.0f;   // from the caster
+        bool Counts = true;  // counted in a circle (a centre candidate either way)
     };
 
-    /// Among \a points within \a range of the caster, the one whose \a radius circle holds the most of \a points (itself
-    /// included; ties: the nearer to the caster). \a count receives that circle's count (0 with none in range). Returns
+    /// Among \a points within \a range of the caster, the one whose \a radius circle holds the most of \a points that count
+    /// (itself included when it counts; ties: the nearer to the caster). \a count receives that circle's count (0 with none in range). Returns
     /// the index, or points.size() with none in range.
     inline std::size_t BestCluster(std::vector<Point> const& points, float radius, float range, std::size_t& count)
     {
@@ -47,7 +48,7 @@ namespace BotGatherKit
                 continue;
             std::size_t n = 0;
             for (Point const& other : points)
-                if (std::hypot(other.X - points[i].X, other.Y - points[i].Y) <= radius)
+                if (other.Counts && std::hypot(other.X - points[i].X, other.Y - points[i].Y) <= radius)
                     ++n;
             if (n > count || (n == count && best < points.size() && points[i].Dist < points[best].Dist))
             {

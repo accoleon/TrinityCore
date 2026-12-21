@@ -77,9 +77,11 @@ when in_combat and knows(115399) and attackers >= 1 and charges(119582) == 0 and
 when in_combat and knows(132578) and attackers >= 4 and pull_gather != 1 and ready(132578) -> cast 132578
 
 # 6b. The gather kit (`pull_gather` 1): Keg Smash on cooldown at the drawn cluster, the creature within its 15 yd with the
-#     most fighting creatures in its 8 yd splash (the reference Brewmaster's walk Keg Smashes tag 3-5 creatures each).
+#     most fighting creatures the tank has not hit yet in its 8 yd splash (the reference Brewmaster's walk Keg Smashes tag
+#     3-5 creatures each), else the most fighting creatures.
 #     Breath of Fire, Spinning Crane Kick and Tiger Palm wait for 3 creatures in front within 8 yd (the pack converging on
 #     the walk back): the tank walks ahead of the pack, and a cone aimed ahead tags under one new creature per two casts.
+when in_combat and pull_gather == 1 and knows(121253) and power(3) >= 40 and enemy_cluster_count(8, 15, 1) >= 2 and ready(121253) -> cast 121253 enemy_cluster(8, 15, 1)
 when in_combat and pull_gather == 1 and knows(121253) and power(3) >= 40 and enemy_cluster_count(8, 15) >= 2 and ready(121253) -> cast 121253 enemy_cluster(8, 15)
 when in_combat and pull_gather == 1 and knows(322729) and power(3) >= 65 and enemies_in_front(8) >= 3 and ready(322729) -> cast 322729
 
