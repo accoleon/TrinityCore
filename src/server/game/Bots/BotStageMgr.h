@@ -193,6 +193,11 @@ public:
     static BotStagePlan ParseStructured(std::string const& file, std::vector<std::pair<uint32, std::string>> const& lines,
         std::vector<std::string>& errors, std::vector<std::string>& warnings, IncludeReader const& readInclude);
 
+    /// `.bots atboss <member>`: the member's party, in its instance, is put at the next boss's pull point with the trash
+    /// on the way there killed (`ClearPathTrash` with no cleared boss: the path from the entrance to the next boss) and
+    /// the guided run started at that boss's order. World thread. False with `reply` naming why.
+    bool StageAtNextBoss(class Player* leader, std::string& reply) const;
+
     /// The bot-state audit's count: nothing is torn down here; `kept` is the camera entry held on purpose.
     std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;
 

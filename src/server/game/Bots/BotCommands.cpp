@@ -42,6 +42,7 @@ EndScriptData */
 #include "GameTime.h"
 #include "Group.h"
 #include "InstanceLockMgr.h"
+#include "InstanceScript.h"
 #include "InstancePackets.h"
 #include "BotLfgMgr.h"
 #include "BotLootMgr.h"
@@ -738,6 +739,7 @@ public:
             { "scaling", HandleBotsScalingCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "lootscale", HandleBotsLootScaleCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "dungeon", HandleBotsDungeonCommand, rbac::RBAC_PERM_COMMAND_BOTS_DUNGEON, Console::Yes },
+            { "atboss", HandleBotsAtBossCommand, rbac::RBAC_PERM_COMMAND_BOTS_DUNGEON, Console::Yes },
             { "navlinks", HandleBotsNavLinksCommand, rbac::RBAC_PERM_COMMAND_BOTS_NAVLINKS, Console::Yes },
             { "encounter", HandleBotsEncounterCommand, rbac::RBAC_PERM_COMMAND_BOTS_NAVLINKS, Console::Yes },
             { "give", HandleBotsGiveCommand, rbac::RBAC_PERM_COMMAND_BOTS_GIVE, Console::Yes },
@@ -5194,6 +5196,36 @@ public:
     /// the name on purpose: with no client session in the stack, a bot queued
     /// through the self-queue half is the only way to exercise the composition
     /// math and the candidate selection against a real queue entry.
+    /// `.bots atboss <member> [<data id> <count>]`: a boss test's staging. The member's party is put at its instance's next
+    /// boss with the trash on the way killed (`BotStageMgr::StageAtNextBoss`); with a data id the instance script's
+    /// `SetData(id, n)` runs for n = 1..count first (an instance's own progress before that boss, such as Den of Nalorakk's
+    /// offerings: `SetData(10, spawn)` per offering gathered).
+    static bool HandleBotsAtBossCommand(ChatHandler* handler, std::string_view name, Optional<uint32> dataId, Optional<uint32> dataCount)
+    {
+        Player* leader = ObjectAccessor::FindConnectedPlayerByName(std::string(name));
+        if (!leader || !leader->IsInWorld())
+        {
+            handler->PSendSysMessage("atboss: no player named '%s' is in the world.", std::string(name).c_str());
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        std::string dataText;
+        if (dataId && dataCount)
+            if (InstanceScript* script = leader->GetInstanceScript())
+            {
+                for (uint32 n = 1; n <= *dataCount; ++n)
+                    script->SetData(*dataId, n);
+                dataText = Trinity::StringFormat("SetData({}, 1..{}); ", *dataId, *dataCount);
+            }
+        std::string reply;
+        bool const ok = sBotStageMgr->StageAtNextBoss(leader, reply);
+        BotEvent("Debug", "stage", "atboss").Bot(leader).By("gm").Bool("ok", ok).Str("reply", dataText + reply).Emit();
+        handler->PSendSysMessage("atboss %s: %s%s%s", leader->GetName().c_str(), ok ? "" : "FAILED: ", dataText.c_str(), reply.c_str());
+        if (!ok)
+            handler->SetSentErrorMessage(true);
+        return ok;
+    }
+
     static bool HandleBotsDungeonCommand(ChatHandler* handler, Optional<std::string_view> what, Optional<std::string_view> name)
     {
         std::string_view subcommand = what ? *what : "status";

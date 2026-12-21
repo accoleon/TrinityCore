@@ -1759,8 +1759,8 @@ void BotStageMgr::ClearPathTrash(Lane& lane, Player* leader, std::vector<Positio
     Difficulty const difficulty = map->GetDifficultyID();
 
     // The point a released member revives at.
-    Position respawn = clearedPlaces.front();
-    std::string respawnFrom = "the first cleared boss (no entrance)";
+    Position respawn = clearedPlaces.empty() ? leader->GetPosition() : clearedPlaces.front();
+    std::string respawnFrom = clearedPlaces.empty() ? "the leader (no entrance)" : "the first cleared boss (no entrance)";
     if (Optional<TeleportLocation> entrance = leader->GetDungeonEntrance(); entrance && entrance->Location.GetMapId() == map->GetId())
     {
         respawn.Relocate(entrance->Location);
@@ -1796,7 +1796,7 @@ void BotStageMgr::ClearPathTrash(Lane& lane, Player* leader, std::vector<Positio
             if (script->GetEncounterBossIdOfCreatureEntry(data->id) == next.BossId || script->GetBossIdOfCreatureEntry(data->id) == next.BossId)
                 if (Creature* creature = map->GetCreatureBySpawnId(data->spawnId); creature && creature->IsAlive())
                     nextCreatures.push_back(creature);
-    Position const& lastCleared = clearedPlaces.back();
+    Position const lastCleared = clearedPlaces.empty() ? respawn : clearedPlaces.back();
     Creature* nextBoss = nullptr;
     for (Creature* creature : nextCreatures)
         if (!nextBoss || (creature->IsDungeonBoss() && !nextBoss->IsDungeonBoss())
@@ -2141,6 +2141,32 @@ void BotStageMgr::ClearPathTrash(Lane& lane, Player* leader, std::vector<Positio
     }
     else
         reply += "; placed at the last cleared boss";
+}
+
+bool BotStageMgr::StageAtNextBoss(Player* leader, std::string& reply) const
+{
+    InstanceMap* const instanceMap = leader && leader->IsInWorld() ? leader->GetMap()->ToInstanceMap() : nullptr;
+    if (!instanceMap || !instanceMap->GetInstanceScript())
+    {
+        reply = "not in an instance with a script";
+        return false;
+    }
+    Lane lane;
+    ClearPathTrash(lane, leader, {}, reply);
+    if (!lane.ClearPlaced)
+        return false;
+    std::vector<Player*> members{ leader };
+    if (Group* group = leader->GetGroup())
+    {
+        members.clear();
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player* member = reference.GetSource(); member && member->GetMap() == leader->GetMap())
+                members.push_back(member);
+    }
+    for (Player* member : members)
+        member->TeleportTo(leader->GetMapId(), lane.ClearX, lane.ClearY, lane.ClearZ, lane.ClearO);
+    reply += Trinity::StringFormat("; {} member(s) placed at {:.1f} {:.1f} {:.1f}", members.size(), lane.ClearX, lane.ClearY, lane.ClearZ);
+    return true;
 }
 
 void BotStageMgr::Execute(BotStageAction const& action, Lane& lane)
