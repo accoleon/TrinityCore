@@ -1838,17 +1838,9 @@ class spell_monk_celestial_infusion : public AuraScript
         absorbAmount = std::min<uint32>(absorbAmount, CalculatePct(dmgInfo.GetDamage(), share->GetAmount()));
     }
 
-    void LogAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/) const
-    {
-        if (Unit const* monk = GetCaster())
-            TC_LOG_DEBUG("spells.monk", "Celestial Infusion 1241059: {} absorbs {:.0f} (attack power {:.0f}, max health {})",
-                monk->GetName(), amount, monk->GetTotalAttackPowerValue(BASE_ATTACK), monk->GetMaxHealth());
-    }
-
     void Register() override
     {
         OnEffectAbsorb += AuraEffectAbsorbFn(spell_monk_celestial_infusion::HandleAbsorb, EFFECT_0);
-        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_monk_celestial_infusion::LogAmount, EFFECT_0, SPELL_AURA_SCHOOL_ABSORB);
     }
 };
 

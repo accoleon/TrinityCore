@@ -31,18 +31,19 @@ when in_combat and pull_gather != 1 and stand_ms <= 0 and knows(119381) and atta
 # Item 1033: the wall on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold wall below.
 # While the tank draws a chained gather (`pull_gather` 1) the wall waits for the stand unless the tank is at 35% health:
 # the reference Brewmaster (Rq8vjW6TXLaMwYPA#1) spends no mitigation cooldown before its first stand.
-# In a chained gather's stand (`stand_ms` > 0) the wall also waits out the stand's first 20 s unless the tank is at half health:
+# A gather's walk and its walk back (`pull_gather` 1 and 2 before `stand_ms`) spend no wall above 35% health; in the stand the wall
+# waits out its first 20 s, or 6 s at half health with no Celestial Infusion shield up (the opening shield comes first):
 # the reference Brewmaster opens its first stand on Invoke Niuzao, Purifying Brew and Celestial Infusion and casts Fortifying
 # Brew 29 s in (a potion 2 s before it), when the pack's damage peaks; ours spent it at the stand's first second and the tank
 # died 30-50 s in with it on cooldown.
-when in_combat and knows(115203) and self_deadly and (pull_gather != 1 or self_hp_pct <= 35) and (stand_ms <= 0 or stand_ms >= 20000 or self_hp_pct <= 50) and not has_aura(115203) and ready(115203) -> cast 115203
+when in_combat and knows(115203) and self_deadly and (self_hp_pct <= 35 or (pull_gather == 0 and stand_ms <= 0) or stand_ms >= 20000 or (stand_ms >= 6000 and self_hp_pct <= 50 and not has_aura(1241059))) and not has_aura(115203) and ready(115203) -> cast 115203
 when in_combat and knows(322507) and self_deadly and not has_aura(322507) and ready(322507) -> cast 322507
 # 4. Defensives: Fortifying Brew 115203; Celestial Infusion 1241059 / Celestial Brew 322507. Expel Harm
 #    322101 sits below Keg Smash (section 9).
 when in_combat and knows(115203) and self_hp_pct <= 35 and ready(115203) -> cast 115203
-# The gather's stand (`pull_gather` 2): the pack closes on the tank, Fortifying Brew is planned for it once the stand has run
-# 20 s (above), or earlier at half health.
-when in_combat and knows(115203) and pull_gather == 2 and melee_attackers_within(8) >= 5 and (stand_ms <= 0 or stand_ms >= 20000 or self_hp_pct <= 50) and not has_aura(115203) and ready(115203) -> cast 115203
+# The gather's stand (`pull_gather` 2 once `stand_ms` runs): the pack closes on the tank, Fortifying Brew is planned for it once
+# the stand has run 20 s, or from 6 s at half health with no Celestial Infusion shield up; never on the walk back.
+when in_combat and knows(115203) and pull_gather == 2 and stand_ms > 0 and melee_attackers_within(8) >= 5 and (stand_ms >= 20000 or (stand_ms >= 6000 and self_hp_pct <= 50 and not has_aura(1241059))) and not has_aura(115203) and ready(115203) -> cast 115203
 # The stand of a chained gather with a guide stand (`stand_ms` from the stand's start): the cooldowns the gather held, in the
 # reference Brewmaster's order at its first stand (Rq8vjW6TXLaMwYPA#1, +24): Invoke Niuzao, the Black Ox 132578 as the
 # pack reaches the stand, Purifying Brew 119582 on the Stagger the walk built, Celestial Infusion 1241059 a second later.

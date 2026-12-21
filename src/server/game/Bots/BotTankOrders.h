@@ -59,6 +59,27 @@ namespace BotTankOrders
         uint32 StartMs = 0;
     };
 
+    /// The stand lane's state of one tank at a chained gather's stand (`BotPullApproachOrders::Stand`): the chain it belongs to,
+    /// the stack point it walks the pack to (an immobile creature, a caster standing off) and the steps that compact the pack.
+    struct StandStepState
+    {
+        uint32 ChainId = 0;
+        uint32 RowMs = 0;               // the last `Group.pull.stand_pack` row
+        Position Origin;                // the tank's position at the stand's first tick
+        bool OriginSet = false;
+        ObjectGuid Anchor;              // the creature the stack point is picked on (empty: none)
+        char const* AnchorWhy = "";     // "immobile" or "caster"
+        uint32 AnchorMs = 0;
+        Position StackPoint;
+        bool Stepping = false;
+        Position StepSpot;
+        uint32 StepMs = 0;              // the last step's start
+        char const* StepWhy = "";       // the last step's kind ("compact", "stack"), or "hold"
+        uint32 Steps = 0;
+        std::map<ObjectGuid, uint32> StillSince;   // bot-state: owner StandStepState - a creature standing still since
+        std::set<ObjectGuid> AnchorsDone;          // bot-state: owner StandStepState - creatures a stack point was picked on
+    };
+
     /// The lane's state: the tank each boss is held on, per party, and each tank's tank soak set end.
     struct State
     {
@@ -68,6 +89,7 @@ namespace BotTankOrders
         std::map<ObjectGuid, std::map<ObjectGuid, uint32>> PullMs;      // bot-state: owner State - party -> boss -> getMSTime() first planned
         std::map<ObjectGuid, std::set<ObjectGuid>> Opened;              // bot-state: owner State - party -> bosses given their opening taunt
         std::map<ObjectGuid, GroundStepState> GroundStep;               // bot-state: owner State - tank -> its ground step
+        std::map<ObjectGuid, StandStepState> StandStep;                 // bot-state: owner State - tank -> its stand lane
         uint32 LastPlanMs = 0;
     };
 

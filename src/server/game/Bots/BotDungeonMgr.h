@@ -928,8 +928,6 @@ private:
             /// lane's keystone lust qualifies there when the chain holds a `lust` route pull, and the rotation gate `stand_ms`
             /// counts from it.
             uint32 StandAtMs = 0;
-            /// The last `Group.pull.stand_pack` row (`getMSTime`): every 0.5 s of the gather's walk and the stand's first 60 s.
-            uint32 StandPackRowMs = 0;
             /// The gather ring's last refused cast (`GatherRing`): the next try waits `GATHER_RING_RETRY_MS`.
             uint32 RingFailedMs = 0;
         };
@@ -2205,8 +2203,6 @@ private:
     /// party (the chain's un-engaged creatures included).
     bool ChainPointClear(Player* bot, Run const& run, float x, float y, float z) const;
     bool TankHoldsSpotLocked(BotInstanceController& controller, Player* tank, Run& run, Unit* target, bool* gateChase);
-    /// The gather's `Group.pull.stand_pack` row every 0.5 s (the pack's compaction round \a tank).
-    void StandPackRow(Player* tank, Run& run);
     /// Whether at least one melee point round \a target was tested and every one is inside an un-engaged creature's
     /// aggro radius or patrol course; \a outBoss is an encounter boss among the blockers (or null), \a outBlocker the
     /// blocker with the least margin. The points are tested the way the melee gate tests them (ground at melee reach on

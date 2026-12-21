@@ -64,6 +64,20 @@ public:
     /// stand spot still takes at its run speed (the creatures chasing it reach it only after it stops); 0 otherwise.
     static uint32 StandWalkMs(Player* bot);
 
+    /// The stand lane: over a chained gather's stand's first 60 s the tank chooses where the pack stacks and compacts it there.
+    /// An immobile creature fighting the party (a kill-first summon such as Starvation Effigy, a rooted creature) is the stack
+    /// point once it appears: the tank walks the pack onto it in short steps, facing the pack. A caster standing off out of
+    /// cleave reach on the tank is the stack point otherwise. With no stack point, while a creature coming to the tank stands
+    /// more than 5 yd from it or the coming creatures spread more than 3 yd round their centroid, the tank takes short side or
+    /// back steps (2 yd, 3 yd/s, a second apart) away from the pack and from the stragglers' side, never out of the healer's
+    /// reach, into a ground area or into a creature not fighting; it holds still facing the pack once compacted. True while
+    /// the lane owns the tank's movement. Called by `BotDungeonMgr::TankHoldsSpotLocked` and the stand of `Execute`.
+    static bool Stand(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run);
+    /// The `Group.pull.stand_pack` row every 0.5 s of a chained gather's walk and the stand's first 60 s: the creatures fighting
+    /// the party round the tank (the pack and the creatures holding it on their threat list), their kind (coming, standing
+    /// off, immobile, held), spread, the tank's position and facing and the stand lane's step.
+    static void StandPackRow(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run);
+
 private:
     static void PartyApproach(Player* bot, BotDungeonMgr::Run& run, uint32 now);
     static uint32 FindChain(Player* tank, BotDungeonMgr::Run const& run, std::vector<uint64>& spawns);
