@@ -19,6 +19,7 @@
 #include "BotConfig.h"
 #include "BotEventLog.h"
 #include "BotHealPredict.h"
+#include "BotGatherCapacity.h"
 #include "BotLfgMgr.h"
 #include "DatabaseEnv.h"
 #include "GameTime.h"
@@ -238,6 +239,7 @@ void BotHealPredict::OnEnemyDamage(Unit const* attacker, Unit const* victim, Spe
     if (!IsIncomingEnabled() || !attacker || !victim || !amount || !attacker->IsCreature() || attacker->IsControlledByPlayer()
         || !victim->IsPlayer() || !attacker->GetMap())
         return;
+    BotGatherCapacity::NoteIncoming(attacker, victim, amount);
 
     // The spell this damage is credited to: 0 = a melee swing.
     uint32 credit = 0;

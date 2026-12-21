@@ -371,6 +371,8 @@ void BotMgr::Initialize()
     sBotHealPredict->Load();
     // The learned enemy spell damage the predicted-cast term reads.
     sBotHealPredict->LoadLearned();
+    // The gather capacity lane's incoming damage per creature entry and key level.
+    BotGatherCapacity::LoadIncoming();
     // The (ScriptName, EventMap event id) -> spell table of the boss-script prediction.
     sBotHealPredict->LoadBossEvents();
     // The learned damage, healing and rite tables of the instance controller's projection (bot_dps_model and its kin).

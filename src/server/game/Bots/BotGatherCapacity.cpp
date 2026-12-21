@@ -19,15 +19,23 @@
 #include "BotDungeonMgrInternal.h"
 #include "BotHealPredict.h"
 #include "BotInstanceController.h"
+#include "BotLfgMgr.h"
 #include "BotOutputModel.h"
+#include "BotRotationMgr.h"
 #include "ChallengeModeRun.h"
+#include "CharacterDatabase.h"
 #include "Creature.h"
 #include "CreatureGroups.h"
+#include "DatabaseEnv.h"
 #include "Group.h"
 #include "Map.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "SpellHistory.h"
+#include "SpellInfo.h"
+#include "SpellMgr.h"
+#include "StringFormat.h"
+#include "TemporarySummon.h"
 #include "Timer.h"
 #include "World.h"
 #include <algorithm>
@@ -37,51 +45,76 @@
 #include <functional>
 #include <iterator>
 #include <limits>
+#include <mutex>
 #include <sstream>
 
 namespace
 {
     using Model = BotGatherCapacity::Model;
     using Party = BotGatherCapacity::Party;
+    using MemberProj = BotGatherCapacity::MemberProj;
+    constexpr uint32 CURVE_MAX = BotGatherCapacity::CURVE_MAX;
 
     constexpr uint32 TRACK_MS = 1000;
-    // The party's damage on n creatures stacked: n^AOE_EXP times its single-target damage (area spells full up to a few
-    // targets, square-root capped past them, single-target spells on one), FOCUS_SHARE of it on the lowest creature.
-    constexpr double AOE_EXP = 0.6;
+    // The party's damage on n creatures stacked: seed × M × n^a (area spells full up to a few targets, capped past them,
+    // single-target spells on one), FOCUS_SHARE of it on the lowest creature. The seed curve (M = 1, a = SEED_AOE_EXP) is the
+    // prior of the fit; a and M stay inside their bounds.
+    constexpr double SEED_AOE_EXP = 0.6;
+    constexpr double MIN_AOE_EXP = 0.2;
+    constexpr double MAX_AOE_EXP = 1.0;
+    constexpr double MIN_DAMAGE_MULT = 0.2;
+    constexpr double MAX_DAMAGE_MULT = 3.0;
     constexpr double FOCUS_SHARE = 0.3;
-    // Seeds: each member's `BotOutputModel` single-target rate (boss pulls) times SEED_DAMAGE_FACTOR (the measured stack
-    // damage of the +24 first stand, 5.9M a second on 16 creatures, is ~3.5x the party's summed model rate; the seed takes
-    // less); the tank's damage taken that reaches its health a second per creature fighting at +24 (the +24 first stand:
-    // ~286k a second from 17 creatures) scaled by the key's level multiplier; the sustain a share of the tank's maximum
-    // health a second (the same stand: the tank received 150-230k of healing a second on 1.33M and died at +30..+60 s).
+    // A sample counts toward the curve when STACK_SHARE of the creatures fighting stand within STACK_YD (plus their reach) of
+    // the tank; the draw ends at the first such sample with STACK_SHARE of the decision's living creatures fighting.
+    constexpr float STACK_YD = 8.0f;
+    constexpr double STACK_SHARE = 0.8;
+    constexpr double SEED_DRAW_SEC = 12.0;
+    // Seeds: each member's `BotOutputModel` single-target rate (boss pulls) times SEED_DAMAGE_FACTOR; the share of the rows'
+    // raw incoming that reaches a member's health (the tank's Stagger, absorbs, and our creatures' hits against the reference
+    // rows a seed row carries); the party's healing received a second, the healer's model rate plus SEED_SELF_HEAL_PCT of the
+    // tank's maximum health a second.
     constexpr double SEED_DAMAGE_FACTOR = 2.5;
-    constexpr double SEED_INFLOW_PER_CREATURE = 16800.0;
+    constexpr double SEED_TANK_REACH = 0.15;
+    constexpr double SEED_OTHER_REACH = 0.6;
+    constexpr double SEED_SELF_HEAL_PCT = 0.08;
+    // The raw incoming on the tank a creature-second at +24 when no creature of the chain has a row (scaled by the level).
+    constexpr double SEED_INFLOW_PER_CREATURE = 110000.0;
+    constexpr double SEED_OTHER_PER_TANK = 0.5;
     constexpr uint32 SEED_INFLOW_KEY = 24;
-    constexpr double SEED_SUSTAIN_PCT = 0.15;
     constexpr double SEED_WEIGHT_SEC = 20.0;
     constexpr double MAX_WEIGHT_SEC = 120.0;
-    // The tank's incoming damage counts BURST times its mean (hits come in spikes the mean hides); the kill time counts
-    // KILL_MARGIN times the projection; past SIM_HORIZON_SEC a fight counts as not killed.
+    constexpr double MAX_ENTRY_WEIGHT_SEC = 600.0;
+    constexpr double MIN_ENTRY_CREATURE_SEC = 3.0;
+    // A member's incoming counts BURST times its mean (hits come in spikes the mean hides); the kill time counts KILL_MARGIN
+    // times the projection; past SIM_HORIZON_SEC a fight counts as not killed.
     constexpr double BURST = 1.3;
     constexpr double KILL_MARGIN = 1.5;
     constexpr double SIM_STEP_SEC = 0.5;
     constexpr double SIM_HORIZON_SEC = 300.0;
+    // A ready defensive cooldown (a self aura reducing damage taken, a cooldown of at least DEFENSIVE_MIN_CD_MS) prevents its
+    // reduction of the member's incoming over its duration, at most DEFENSIVE_MAX_SEC of it.
+    constexpr uint32 DEFENSIVE_MIN_CD_MS = 30000;
+    constexpr double DEFENSIVE_MAX_SEC = 15.0;
+    constexpr double DEFENSIVE_MAX_REDUCE = 0.8;
+    // Without a learned mana spend the healer spends its maximum mana over this many seconds of healing.
+    constexpr double SEED_MANA_SEC = 90.0;
     // Bloodlust and its kind: 30% more damage over 40 s, while a member can cast one and the tank is not sated.
     constexpr double LUST_BONUS = 0.3;
     constexpr double LUST_SEC = 40.0;
     constexpr uint32 LUST_SPELLS[] = { 2825, 32182, 80353, 390386, 264667 };
     constexpr uint32 SATED_AURAS[] = { 57724, 57723, 80354, 264689, 390435 };
-    // The sustain scale after a wipe on a chosen gather, and after a kill with the tank never below CLEAN_TANK_PCT.
+    // The healing scale after a wipe on a chosen gather, and after a kill with every member above CLEAN_MEMBER_PCT.
     constexpr double WIPE_SCALE = 0.7;
     constexpr double MIN_SCALE = 0.2;
     constexpr double CLEAN_GROW = 1.15;
-    constexpr float CLEAN_TANK_PCT = 35.0f;
-    // A segment shorter than this teaches nothing; one under PRESSURE_TANK_PCT mean tank health measures the sustain the
-    // party holds, as does one where the tank fell under PRESSURE_TANK_MIN_PCT (otherwise the healing only shows what was
-    // needed, so it only raises the sustain).
+    constexpr float CLEAN_MEMBER_PCT = 35.0f;
+    // A segment shorter than this teaches nothing; one where the members' mean health fell under PRESSURE_PARTY_PCT or a
+    // member fell under PRESSURE_MEMBER_MIN_PCT measures the healing the party holds (otherwise the healing only shows what
+    // was needed, so it only raises it).
     constexpr uint32 MIN_SEGMENT_SAMPLES = 4;
-    constexpr double PRESSURE_TANK_PCT = 90.0;
-    constexpr float PRESSURE_TANK_MIN_PCT = 50.0f;
+    constexpr double PRESSURE_PARTY_PCT = 90.0;
+    constexpr float PRESSURE_MEMBER_MIN_PCT = 50.0f;
     constexpr uint32 END_EMPTY_SAMPLES = 2;
     // The least distance two route pulls' creatures count as drawn together at (the creature assistance radius when larger).
     constexpr float LINK_MIN_YD = 10.0f;
@@ -89,7 +122,45 @@ namespace
     constexpr uint32 UNIT_SLOTS = 16;
     constexpr uint32 MAX_ROUTE_PULL = 0xFFFFFFFFu / UNIT_SLOTS - 1;
 
-    double AoeFactor(double n) { return n <= 1.0 ? std::max(n, 0.0) : std::pow(n, AOE_EXP); }
+    // ---- the entry rows (every party's) and the per-victim tally of the damage taken by source entry ----
+
+    struct IncomingRow { double Tank = 0.0; double Other = 0.0; double Weight = 0.0; bool Learned = false; };
+    std::mutex incomingLock;
+    std::map<std::pair<uint32, uint32>, IncomingRow> incomingRows;   // (entry, key level)
+
+    struct Tally { double Damage = 0.0; std::set<ObjectGuid> Sources; };
+    std::mutex tallyLock;
+    std::map<ObjectGuid, std::pair<uint32, std::map<uint32, Tally>>> tallies;   // victim -> (last note ms, entry -> tally)
+
+    /// The entry's row at \a key: its own, else the nearest key's scaled by the level multipliers. False when none.
+    bool LookupIncoming(uint32 entry, uint32 key, double& tank, double& other)
+    {
+        std::lock_guard<std::mutex> lock(incomingLock);
+        auto const exact = incomingRows.find({ entry, key });
+        if (exact != incomingRows.end())
+        {
+            tank = exact->second.Tank;
+            other = exact->second.Other;
+            return true;
+        }
+        auto const lo = incomingRows.lower_bound({ entry, 0 });
+        auto best = incomingRows.end();
+        uint32 bestGap = std::numeric_limits<uint32>::max();
+        for (auto it = lo; it != incomingRows.end() && it->first.first == entry; ++it)
+            if (uint32 const gap = it->first.second > key ? it->first.second - key : key - it->first.second; gap < bestGap)
+            {
+                bestGap = gap;
+                best = it;
+            }
+        if (best == incomingRows.end())
+            return false;
+        double const scale = ChallengeModeRun::GetLevelMultiplier(std::max<uint32>(key, 2)) / ChallengeModeRun::GetLevelMultiplier(std::max<uint32>(best->first.second, 2));
+        tank = best->second.Tank * scale;
+        other = best->second.Other * scale;
+        return true;
+    }
+
+    double AoeFactor(double n, double exp) { return n <= 1.0 ? std::max(n, 0.0) : std::pow(n, exp); }
 
     struct Target { double Health; double MaxHealth; };
 
@@ -97,32 +168,24 @@ namespace
     {
         double KillSec = SIM_HORIZON_SEC;
         bool Killed = false;
-        double DeathSec = -1.0;         // the tank's pool empties; -1: never inside the fight
-        double MinPoolPct = 100.0;
-        double InflowStart = 0.0;
-        double InflowMean = 0.0;
         double DamageStart = 0.0;
     };
 
-    /// One projected fight: \a targets stacked from t = 0, the party's single-target damage \a d1 (lust while \a lust), the
-    /// tank's incoming `BURST * k * Σ living maximum health` against its sustain \a sustain and pool \a pool.
-    SimResult Simulate(std::vector<Target> targets, double d1, double k, double sustain, double pool, bool lust)
+    /// One projected fight from the stand: \a targets stacked from t = 0, the party's damage \a d1 on one creature times
+    /// n^\a exp on n (lust while \a lust).
+    SimResult Simulate(std::vector<Target> targets, double d1, double exp, bool lust)
     {
         SimResult r;
-        double left = pool;
-        double inflowSum = 0.0;
-        uint32 steps = 0;
         double t = 0.0;
+        bool first = true;
         while (t < SIM_HORIZON_SEC)
         {
             std::size_t alive = 0;
-            double maxSum = 0.0;
             std::size_t low = targets.size();
             for (std::size_t i = 0; i < targets.size(); ++i)
                 if (targets[i].Health > 0.0)
                 {
                     ++alive;
-                    maxSum += targets[i].MaxHealth;
                     if (low == targets.size() || targets[i].Health < targets[low].Health)
                         low = i;
                 }
@@ -132,29 +195,20 @@ namespace
                 r.KillSec = t;
                 break;
             }
-            double const damage = d1 * AoeFactor(double(alive)) * (lust && t < LUST_SEC ? 1.0 + LUST_BONUS : 1.0);
-            double const inflow = BURST * k * maxSum;
-            if (steps == 0)
+            double const damage = d1 * AoeFactor(double(alive), exp) * (lust && t < LUST_SEC ? 1.0 + LUST_BONUS : 1.0);
+            if (first)
             {
-                r.InflowStart = inflow;
                 r.DamageStart = damage;
+                first = false;
             }
-            inflowSum += inflow;
-            ++steps;
             double const spread = damage * (1.0 - FOCUS_SHARE) / double(alive) * SIM_STEP_SEC;
             for (Target& target : targets)
                 if (target.Health > 0.0)
                     target.Health -= spread;
             if (targets[low].Health > 0.0)
                 targets[low].Health -= damage * FOCUS_SHARE * SIM_STEP_SEC;
-            left = std::min(pool, left - (inflow - sustain) * SIM_STEP_SEC);
-            if (pool > 0.0)
-                r.MinPoolPct = std::min(r.MinPoolPct, 100.0 * std::max(left, 0.0) / pool);
-            if (left <= 0.0 && r.DeathSec < 0.0)
-                r.DeathSec = t + SIM_STEP_SEC;
             t += SIM_STEP_SEC;
         }
-        r.InflowMean = steps ? inflowSum / steps : 0.0;
         return r;
     }
 
@@ -185,42 +239,117 @@ namespace
         return false;
     }
 
-    /// The party's seeded single-target damage a second: Σ members' model rate times SEED_DAMAGE_FACTOR.
-    double SeedDamage(std::vector<Player*> const& members, std::string& per)
+    /// The party's seeded single-target damage a second: Σ living members' model rate times SEED_DAMAGE_FACTOR.
+    double SeedDamage(std::vector<Player*> const& members, std::string* per)
     {
         std::ostringstream out;
         double sum = 0.0;
         for (Player* const member : members)
         {
+            if (!member->IsAlive())
+                continue;
             BotOutputModel::Projection const projection = sBotOutputModel->Damage(member);
             double const rate = std::max(0.0, projection.Rate) * SEED_DAMAGE_FACTOR;
             sum += rate;
-            out << member->GetName() << ':' << uint32(rate / 1000.0) << "k/" << projection.Source << ' ';
+            if (per)
+                out << member->GetName() << ':' << uint32(rate / 1000.0) << "k/" << projection.Source << ' ';
         }
-        per = out.str();
+        if (per)
+            *per = out.str();
         return sum;
     }
 
-    void SeedModel(Model& fit, Player* tank, uint32 keyLevel)
+    Player* HealerOf(std::vector<Player*> const& members, Player* tank)
+    {
+        for (Player* const member : members)
+            if (member != tank && member->IsAlive() && sBotRotationMgr->IsPartyHealer(member))
+                return member;
+        return nullptr;
+    }
+
+    /// Σ over \a member's ready defensive cooldowns of reduction × seconds (the share of a second's incoming they prevent).
+    double ReadyDefensiveSec(Player* member, std::string* names)
+    {
+        double sum = 0.0;
+        for (auto const& [id, spell] : member->GetSpellMap())
+        {
+            if (spell.state == PLAYERSPELL_REMOVED || spell.disabled || !spell.active)
+                continue;
+            SpellInfo const* const info = sSpellMgr->GetSpellInfo(id, DIFFICULTY_NONE);
+            if (!info || info->IsPassive() || std::max(info->RecoveryTime, info->CategoryRecoveryTime) < DEFENSIVE_MIN_CD_MS)
+                continue;
+            int32 const durationMs = info->GetMaxDuration();
+            if (durationMs <= 0)
+                continue;
+            double reduce = 0.0;
+            for (SpellEffectInfo const& effect : info->GetEffects())
+                if (effect.IsAura(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN) && effect.TargetA.GetTarget() == TARGET_UNIT_CASTER)
+                    if (float const value = float(effect.CalcValue(member)); value < 0.0f)
+                        reduce += -double(value) / 100.0;
+            if (reduce <= 0.0 || member->GetSpellHistory()->HasCooldown(info))
+                continue;
+            sum += std::min(reduce, DEFENSIVE_MAX_REDUCE) * std::min(DEFENSIVE_MAX_SEC, durationMs / 1000.0);
+            if (names)
+                *names += std::to_string(id) + ' ';
+        }
+        return sum;
+    }
+
+    double HealerSeed(std::vector<Player*> const& members, Player* tank)
+    {
+        Player* const healer = HealerOf(members, tank);
+        double const rate = healer ? std::max(0.0, sBotOutputModel->Healing(healer).Rate) : 0.0;
+        return rate + SEED_SELF_HEAL_PCT * double(tank->GetMaxHealth());
+    }
+
+    void SeedModel(Model& fit, Player* tank)
     {
         if (fit.Seeded)
             return;
         fit.Seeded = true;
         fit.DamageMult = 1.0;
-        fit.DamageWeight = SEED_WEIGHT_SEC;
-        // InflowPerHealth is seeded at the first decision, from its candidates' health (Choose).
-        fit.InflowPerHealth = 0.0;
-        fit.InflowWeight = 0.0;
-        fit.Sustain = SEED_SUSTAIN_PCT * double(tank->GetMaxHealth());
-        fit.SustainWeight = SEED_WEIGHT_SEC;
-        (void)keyLevel;
+        fit.AoeExp = SEED_AOE_EXP;
+        fit.DrawSec = SEED_DRAW_SEC;
+        fit.DrawWeight = SEED_WEIGHT_SEC;
+        fit.TankReach = SEED_TANK_REACH;
+        fit.TankReachWeight = SEED_WEIGHT_SEC;
+        fit.OtherReach = SEED_OTHER_REACH;
+        fit.OtherReachWeight = SEED_WEIGHT_SEC;
+        fit.PartyHeal = HealerSeed(Members(tank), tank);
+        fit.PartyHealWeight = SEED_WEIGHT_SEC;
     }
 
-    double Blend(double value, double& weight, double observed, double seconds)
+    double Blend(double value, double& weight, double observed, double seconds, double cap = MAX_WEIGHT_SEC)
     {
         double const blended = (value * weight + observed * seconds) / (weight + seconds);
-        weight = std::min(MAX_WEIGHT_SEC, weight + seconds);
+        weight = std::min(cap, weight + seconds);
         return blended;
+    }
+
+    /// Fits M and a of `y = M × n^a` to the curve's buckets (weighted least squares on the logs), the seed curve at n = 1
+    /// and n = 8 as the prior.
+    void FitCurve(Model& fit)
+    {
+        double sw = 0.0, sx = 0.0, sy = 0.0, sxx = 0.0, sxy = 0.0;
+        auto const add = [&](double n, double y, double w)
+        {
+            if (y <= 0.0 || w <= 0.0)
+                return;
+            double const x = std::log(n), z = std::log(y);
+            sw += w; sx += w * x; sy += w * z; sxx += w * x * x; sxy += w * x * z;
+        };
+        add(1.0, 1.0, SEED_WEIGHT_SEC);
+        add(8.0, std::pow(8.0, SEED_AOE_EXP), SEED_WEIGHT_SEC);
+        for (uint32 n = 1; n <= CURVE_MAX; ++n)
+            if (fit.CurveSec[n] > 0.0)
+                add(double(n), fit.CurveDamage[n] / fit.CurveSec[n], fit.CurveSec[n]);
+        double const det = sw * sxx - sx * sx;
+        if (det <= 1e-9)
+            return;
+        double const a = (sw * sxy - sx * sy) / det;
+        double const b = (sy - a * sx) / sw;
+        fit.AoeExp = std::clamp(a, MIN_AOE_EXP, MAX_AOE_EXP);
+        fit.DamageMult = std::clamp(std::exp(b), MIN_DAMAGE_MULT, MAX_DAMAGE_MULT);
     }
 
     char const* Fmt(double sec, char* buf, std::size_t size)
@@ -231,6 +360,143 @@ namespace
             std::snprintf(buf, size, "%.1f", sec);
         return buf;
     }
+
+    bool IsTank(Player const* member, Player const* tank) { return member == tank; }
+
+    /// The projected survival of every member against \a rawTank / \a rawOther (Σ the creatures' row rates).
+    struct SurvivalProj
+    {
+        std::vector<MemberProj> Members;
+        double Min = -1.0;              // -1: no member's pool empties
+        std::size_t Weakest = 0;
+        double Inflow = 0.0;            // Σ members' health loss a second (after the reach shares and the burst)
+        double Heal = 0.0;
+        double OomSec = -1.0;
+    };
+
+    SurvivalProj ProjectSurvival(Model const& fit, Player* tank, std::vector<Player*> const& members, double rawTank, double rawOther,
+        std::map<ObjectGuid, double> const& defensiveSec)
+    {
+        SurvivalProj out;
+        std::vector<Player*> others;
+        for (Player* const member : members)
+            if (member != tank && member->IsAlive())
+                others.push_back(member);
+        double shareSum = 0.0;
+        for (Player* const member : others)
+        {
+            auto const it = fit.Share.find(member->GetGUID());
+            shareSum += it != fit.Share.end() ? it->second : 1.0 / double(others.size());
+        }
+        for (Player* const member : members)
+        {
+            if (!member->IsAlive())
+                continue;
+            MemberProj p;
+            p.Guid = member->GetGUID();
+            p.Name = member->GetName();
+            p.Role = IsTank(member, tank) ? 't' : sBotRotationMgr->IsPartyHealer(member) ? 'h' : 'd';
+            if (p.Role == 't')
+                p.Incoming = BURST * fit.TankReach * rawTank;
+            else
+            {
+                auto const it = fit.Share.find(member->GetGUID());
+                double const share = (it != fit.Share.end() ? it->second : 1.0 / double(others.size())) / std::max(shareSum, 1e-9);
+                p.Incoming = BURST * fit.OtherReach * rawOther * share;
+            }
+            auto const d = defensiveSec.find(member->GetGUID());
+            p.Pool = double(member->GetMaxHealth()) + (d != defensiveSec.end() ? d->second * p.Incoming : 0.0);
+            out.Inflow += p.Incoming;
+            out.Members.push_back(p);
+        }
+        // The healer's throughput holds while its mana lasts; then its part falls to its regeneration's share.
+        double const heal = fit.PartyHeal * fit.Scale;
+        Player* const healer = HealerOf(members, tank);
+        double healerPart = 0.0, afterOom = heal, oom = -1.0;
+        if (healer)
+        {
+            BotOutputModel::Projection const projection = sBotOutputModel->Healing(healer);
+            healerPart = std::min(heal, std::max(0.0, projection.Rate));
+            double const maxMana = double(healer->GetMaxPower(POWER_MANA));
+            double const spend = projection.HasRow && projection.Fit.ManaSpentPerSec > 0.0 ? projection.Fit.ManaSpentPerSec : maxMana / SEED_MANA_SEC;
+            double const regen = projection.HasRow && projection.Fit.ManaRegenPerSec > 0.0 ? projection.Fit.ManaRegenPerSec : 0.0;
+            if (spend > regen && maxMana > 0.0)
+            {
+                oom = double(healer->GetPower(POWER_MANA)) / (spend - regen);
+                afterOom = heal - healerPart * (1.0 - regen / spend);
+            }
+        }
+        out.Heal = heal;
+        out.OomSec = oom;
+        for (std::size_t i = 0; i < out.Members.size(); ++i)
+        {
+            MemberProj& p = out.Members[i];
+            double const share = out.Inflow > 0.0 ? p.Incoming / out.Inflow : 0.0;
+            double const net1 = p.Incoming - heal * share;
+            double const net2 = p.Incoming - afterOom * share;
+            double survival = -1.0;
+            if (net1 > 0.0)
+            {
+                survival = p.Pool / net1;
+                if (oom >= 0.0 && survival > oom)
+                    survival = net2 > 0.0 ? oom + (p.Pool - net1 * oom) / net2 : -1.0;
+            }
+            else if (oom >= 0.0 && net2 > 0.0)
+                survival = oom + p.Pool / net2;
+            p.Survival = survival;
+            if (survival >= 0.0 && (out.Min < 0.0 || survival < out.Min))
+            {
+                out.Min = survival;
+                out.Weakest = i;
+            }
+        }
+        return out;
+    }
+}
+
+void BotGatherCapacity::NoteIncoming(Unit const* attacker, Unit const* victim, uint64 amount)
+{
+    if (!attacker || !victim || !amount || !victim->IsPlayer() || !victim->GetMap() || !victim->GetMap()->IsDungeon())
+        return;
+    Creature const* source = attacker->ToCreature();
+    if (!source || source->IsControlledByPlayer())
+        return;
+    if (TempSummon const* const summon = source->ToTempSummon())
+        if (Unit const* const summoner = summon->GetSummonerUnit())
+            if (Creature const* const owner = summoner->ToCreature(); owner && !owner->IsControlledByPlayer())
+                source = owner;
+    std::lock_guard<std::mutex> lock(tallyLock);
+    auto& [lastMs, entries] = tallies[victim->GetGUID()];
+    lastMs = getMSTime();
+    Tally& tally = entries[source->GetEntry()];
+    tally.Damage += double(amount);
+    tally.Sources.insert(source->GetGUID());
+}
+
+void BotGatherCapacity::LoadIncoming()
+{
+    uint32 seeds = 0, learned = 0;
+    {
+        std::lock_guard<std::mutex> lock(incomingLock);
+        incomingRows.clear();
+        if (QueryResult result = CharacterDatabase.Query("SELECT entry, key_level, source, tank_dps, other_dps, weight_s FROM bot_gather_incoming"))
+        {
+            do
+            {
+                Field* const fields = result->Fetch();
+                bool const isLearned = fields[2].GetString() == "learned";
+                IncomingRow& row = incomingRows[{ fields[0].GetUInt32(), fields[1].GetUInt32() }];
+                if (row.Learned && !isLearned)
+                    continue;
+                row.Tank = fields[3].GetDouble();
+                row.Other = fields[4].GetDouble();
+                row.Weight = fields[5].GetDouble();
+                row.Learned = isLearned;
+                ++(isLearned ? learned : seeds);
+            } while (result->NextRow());
+        }
+    }
+    BotEvent("Debug", "startup", "gather_incoming_load").By("framework").UInt("seed_rows", seeds).UInt("learned_rows", learned).Emit();
 }
 
 bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, uint32 chain, std::vector<uint64>& spawns,
@@ -318,31 +584,73 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
     BotGatherCapacity::Board& board = controller.GatherCapacity();
     Party& party = board.Parties[run.Group];
     Model& fit = party.Fit;
-    SeedModel(fit, tank, run.PullRoute.KeyLevel);
+    SeedModel(fit, tank);
     std::vector<Player*> const members = Members(tank);
     std::string perMember;
-    double const seedDamage = SeedDamage(members, perMember);
+    double const seedDamage = SeedDamage(members, &perMember);
     double const d1 = seedDamage * fit.DamageMult;
-    if (fit.InflowPerHealth <= 0.0)
-    {
-        // The seed's per-creature rate over the mean maximum health of the gather's creatures.
-        double maxSum = 0.0;
-        uint32 count = 0;
-        for (auto const& [number, creatures] : byPull)
-            for (Creature* const creature : creatures)
-            {
-                maxSum += double(creature->GetMaxHealth());
-                ++count;
-            }
-        uint32 const key = run.PullRoute.KeyLevel ? run.PullRoute.KeyLevel : 2;
-        double const perCreature = SEED_INFLOW_PER_CREATURE * ChallengeModeRun::GetLevelMultiplier(key)
-            / ChallengeModeRun::GetLevelMultiplier(SEED_INFLOW_KEY);
-        fit.InflowPerHealth = count && maxSum > 0.0 ? perCreature * count / maxSum : 0.0;
-        fit.InflowWeight = SEED_WEIGHT_SEC;
-    }
-    double const sustain = fit.Sustain * fit.Scale;
-    double const pool = double(tank->GetMaxHealth());
     bool const lust = LustReady(tank, members);
+    uint32 const keyLevel = run.PullRoute.KeyLevel ? run.PullRoute.KeyLevel : 2;
+
+    // Each creature's raw incoming from its entry's row; a creature without one takes the chain's rows' rate per maximum
+    // health (else the seed's per-creature rate).
+    struct Raw { double Tank = 0.0; double Other = 0.0; bool Row = false; };
+    std::map<ObjectGuid, Raw> raw;
+    double knownTank = 0.0, knownOther = 0.0, knownMax = 0.0;
+    uint32 known = 0, unknown = 0;
+    for (auto const& [key, creatures] : byPull)
+        for (Creature* const creature : creatures)
+        {
+            Raw r;
+            r.Row = LookupIncoming(creature->GetEntry(), keyLevel, r.Tank, r.Other);
+            if (r.Row)
+            {
+                knownTank += r.Tank;
+                knownOther += r.Other;
+                knownMax += double(creature->GetMaxHealth());
+                ++known;
+            }
+            else
+                ++unknown;
+            raw[creature->GetGUID()] = r;
+        }
+    if (fit.InflowPerHealth <= 0.0 && knownMax > 0.0)
+        fit.InflowPerHealth = knownTank / knownMax;
+    double const otherPerTank = knownTank > 0.0 ? knownOther / knownTank : SEED_OTHER_PER_TANK;
+    for (auto& [guid, r] : raw)
+        if (!r.Row)
+            if (Creature const* const creature = map->GetCreature(guid))
+            {
+                double const maxHealth = double(creature->GetMaxHealth());
+                double perHealth = fit.InflowPerHealth;
+                if (perHealth <= 0.0)
+                {
+                    uint32 count = 0;
+                    double maxSum = 0.0;
+                    for (auto const& [k, cs] : byPull)
+                        for (Creature* const c : cs)
+                        {
+                            maxSum += double(c->GetMaxHealth());
+                            ++count;
+                        }
+                    perHealth = maxSum > 0.0 ? SEED_INFLOW_PER_CREATURE * ChallengeModeRun::GetLevelMultiplier(keyLevel)
+                        / ChallengeModeRun::GetLevelMultiplier(SEED_INFLOW_KEY) * count / maxSum : 0.0;
+                }
+                r.Tank = perHealth * maxHealth;
+                r.Other = r.Tank * otherPerTank;
+            }
+
+    std::map<ObjectGuid, double> defensiveSec;
+    std::ostringstream defensives;
+    for (Player* const member : members)
+        if (member->IsAlive())
+        {
+            std::string names;
+            double const sec = ReadyDefensiveSec(member, &names);
+            defensiveSec[member->GetGUID()] = sec;
+            if (sec > 0.0)
+                defensives << member->GetName() << ':' << names;
+        }
 
     // A candidate is a prefix of the route pulls closed over the creature assistance radius: a later route pull with a
     // creature that close to one of the candidate's is drawn with it (it assists, or stands where the fight is), so it
@@ -377,10 +685,11 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
     std::ostringstream candidates;
     std::set<uint32> chosenSet;
     std::set<uint32> lastSet;
-    SimResult chosenSim;
     SimResult chosenKill;
-    double chosenSurv = -1.0;
-    char const* reason = "minimum";
+    SurvivalProj chosenSurv;
+    double chosenKillSec = -1.0;
+    char const* reason = "forced";
+    bool chosenPass = false;
     uint32 creaturesAt = 0;
     for (std::size_t p = minPulls; p <= order.size(); ++p)
     {
@@ -389,28 +698,33 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
             continue;
         lastSet = taken;
         std::vector<Target> targets;
+        double rawTank = 0.0, rawOther = 0.0;
         for (uint32 const number : taken)
             for (Creature* const creature : byPull[number])
+            {
                 targets.push_back({ double(creature->GetHealth()), double(creature->GetMaxHealth()) });
-        SimResult const kill = Simulate(targets, d1, fit.InflowPerHealth, sustain, pool, lust);
-        SimResult const margined = Simulate(targets, d1 / KILL_MARGIN, fit.InflowPerHealth, sustain, pool, lust);
-        // The survival time: the tank's pool over its net loss with every creature of the candidate alive (inf: the
-        // sustain covers it); the candidate passes when its kill time times KILL_MARGIN is inside it.
-        double const survival = margined.InflowStart > sustain ? pool / (margined.InflowStart - sustain) : -1.0;
-        bool const pass = kill.Killed && margined.Killed && margined.DeathSec < 0.0
-            && (survival < 0.0 || kill.KillSec * KILL_MARGIN <= survival);
+                Raw const& r = raw[creature->GetGUID()];
+                rawTank += r.Tank;
+                rawOther += r.Other;
+            }
+        SimResult const kill = Simulate(targets, d1, fit.AoeExp, lust);
+        double const killSec = kill.Killed ? fit.DrawSec + kill.KillSec : -1.0;
+        SurvivalProj const surv = ProjectSurvival(fit, tank, members, rawTank, rawOther, defensiveSec);
+        // A candidate passes when its kill time times KILL_MARGIN is inside every member's survival time.
+        bool const pass = kill.Killed && (surv.Min < 0.0 || killSec * KILL_MARGIN <= surv.Min);
         char a[16], b[16];
-        candidates << targets.size() << ':' << Fmt(kill.Killed ? kill.KillSec : -1.0, a, sizeof(a)) << '/'
-            << Fmt(survival, b, sizeof(b)) << (pass ? "+" : "-") << ' ';
+        candidates << targets.size() << ':' << Fmt(killSec, a, sizeof(a)) << '/' << Fmt(surv.Min, b, sizeof(b))
+            << (surv.Min >= 0.0 && !surv.Members.empty() ? std::string(1, surv.Members[surv.Weakest].Role) : std::string()) << (pass ? "+" : "-") << ' ';
         bool const first = chosenSet.empty();
         if (first || pass)
         {
             chosenSet = taken;
-            chosenSim = margined;
             chosenKill = kill;
-            chosenSurv = survival;
+            chosenKillSec = killSec;
+            chosenSurv = surv;
+            chosenPass = pass;
             creaturesAt = uint32(targets.size());
-            reason = first && !pass ? "minimum" : taken.size() == order.size() ? "full" : "capacity";
+            reason = first && !pass ? "forced" : taken.size() == order.size() ? "full" : "capacity";
         }
         if (!pass && !first)
             break;
@@ -443,25 +757,35 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
     d.MadeMs = now ? now : 1;
     d.Chosen = creaturesAt;
     d.Ceiling = ceiling;
-    d.ProjKillSec = chosenKill.Killed ? chosenKill.KillSec : -1.0;
-    d.ProjSurvSec = chosenSurv;
-    d.ProjInflow = chosenKill.InflowStart / BURST;
+    d.ProjKillSec = chosenKillSec;
+    d.ProjDrawSec = fit.DrawSec;
+    d.ProjSurvSec = chosenSurv.Min;
+    d.ProjInflow = chosenSurv.Inflow / BURST;
     d.ProjDamage = chosenKill.DamageStart;
+    d.Proj = chosenSurv.Members;
     for (uint32 const number : chosenSet)
         for (Creature* const creature : byPull[number])
             d.Creatures.insert(creature->GetGUID());
     std::ostringstream pulls;
     for (uint32 const key : chosenSet)
         pulls << (pulls.tellp() > 0 ? "," : "") << key / UNIT_SLOTS << '.' << key % UNIT_SLOTS;
+    std::ostringstream projected;
+    for (MemberProj const& p : chosenSurv.Members)
+    {
+        char a[16];
+        projected << p.Name << ':' << p.Role << ':' << uint32(p.Incoming / 1000.0) << "k:" << Fmt(p.Survival, a, sizeof(a)) << ' ';
+    }
     std::size_t const chosen = chosenSet.size();
 
     RunRow("pull", "capacity", tank, run.Group, run.InstanceId).Str("result", "decide").UInt("chain", chain).UInt("seq", d.Seq)
         .UInt("key_level", run.PullRoute.KeyLevel).Str("candidates", candidates.str()).UInt("chosen", creaturesAt).UInt("ceiling", ceiling)
         .UInt("pulls_taken", uint32(chosen)).UInt("pulls_total", uint32(order.size())).Str("route_pulls", pulls.str()).Str("reason", reason)
-        .Real("proj_kill_s", d.ProjKillSec).Real("proj_survival_s", chosenSurv).Real("proj_min_pool_pct", chosenSim.MinPoolPct)
-        .Real("proj_inflow", d.ProjInflow).Real("proj_damage", d.ProjDamage).Real("d1", d1).Real("damage_mult", fit.DamageMult)
-        .Real("inflow_per_mhp", fit.InflowPerHealth * 1e6).Real("sustain", sustain).Real("scale", fit.Scale).Real("pool", pool)
-        .Bool("lust", lust).Str("seed_damage", perMember).Emit();
+        .Bool("forced", !chosenPass).Real("proj_kill_s", d.ProjKillSec).Real("proj_draw_s", fit.DrawSec).Real("proj_survival_s", chosenSurv.Min)
+        .Str("weakest", chosenSurv.Min >= 0.0 && !chosenSurv.Members.empty() ? chosenSurv.Members[chosenSurv.Weakest].Name : std::string())
+        .Str("members", projected.str()).Real("proj_inflow", d.ProjInflow).Real("proj_damage", d.ProjDamage).Real("d1", d1)
+        .Real("damage_mult", fit.DamageMult).Real("aoe_exp", fit.AoeExp).Real("tank_reach", fit.TankReach).Real("other_reach", fit.OtherReach)
+        .Real("party_heal", chosenSurv.Heal).Real("oom_s", chosenSurv.OomSec).Real("scale", fit.Scale).UInt("rows_known", known)
+        .UInt("rows_unknown", unknown).Str("defensives", defensives.str()).Bool("lust", lust).Str("seed_damage", perMember).Emit();
     return trimmed;
 }
 
@@ -470,31 +794,119 @@ void BotGatherCapacity::Learn(Party& party, Player* tank, BotDungeonMgr::Run& ru
     Segment& s = party.Fight;
     Model& fit = party.Fit;
     Decision& d = party.Open;
+    uint32 const keyLevel = run.PullRoute.KeyLevel ? run.PullRoute.KeyLevel : 2;
     if (s.Samples >= MIN_SEGMENT_SAMPLES && fit.Seeded)
     {
         double const seconds = double(s.Samples) * TRACK_MS / 1000.0;
         double const n = s.CountSum / s.Samples;
         double const damage = s.Removed / seconds;
-        std::string per;
-        double const seed = SeedDamage(Members(tank), per);
-        double const health = s.HealthSum / s.Samples;
-        double const inflow = s.InflowSum / s.Samples;
-        double const heal = s.HealSum / s.Samples;
-        double const tankPct = s.TankPctSum / s.Samples;
-        if (seed > 0.0 && n >= 1.0)
-            fit.DamageMult = Blend(fit.DamageMult, fit.DamageWeight, damage / (seed * AoeFactor(n)), seconds);
-        if (health > 0.0)
-            fit.InflowPerHealth = Blend(fit.InflowPerHealth, fit.InflowWeight, inflow / health, seconds);
-        if (tankPct < PRESSURE_TANK_PCT || s.TankMinPct < PRESSURE_TANK_MIN_PCT || s.TankDied)
-            fit.Sustain = Blend(fit.Sustain, fit.SustainWeight, heal, seconds);
-        else if (heal > fit.Sustain)
-            fit.Sustain = Blend(fit.Sustain, fit.SustainWeight, heal, seconds);
+        double const partyPct = s.PartyPctSum / s.Samples;
+
+        // The curve: each stacked count's measured damage over the seed.
+        for (uint32 k = 1; k <= CURVE_MAX; ++k)
+            if (s.StackSec[k] > 0.0 && s.StackSeed[k] > 0.0)
+            {
+                fit.CurveDamage[k] += s.StackRemoved[k] / s.StackSeed[k] * s.StackSec[k];
+                fit.CurveSec[k] += s.StackSec[k];
+                if (fit.CurveSec[k] > MAX_WEIGHT_SEC)
+                {
+                    fit.CurveDamage[k] *= MAX_WEIGHT_SEC / fit.CurveSec[k];
+                    fit.CurveSec[k] = MAX_WEIGHT_SEC;
+                }
+            }
+        FitCurve(fit);
+
+        // The reach shares: the members' health lost over the raw incoming the rows projected for the creatures fighting.
+        double tankLost = 0.0, tankProj = 0.0, otherLost = 0.0, otherProj = 0.0, healSum = 0.0, otherRaw = 0.0;
+        for (auto const& [guid, m] : s.Members)
+        {
+            healSum += m.Heal;
+            if (guid == tank->GetGUID())
+                tankLost += m.Lost;
+            else
+            {
+                otherLost += m.Lost;
+                otherRaw += m.Raw;
+            }
+        }
+        for (auto const& [entry, e] : s.Entries)
+        {
+            double t = 0.0, o = 0.0;
+            if (LookupIncoming(entry, keyLevel, t, o))
+            {
+                tankProj += t * e.CreatureSec;
+                otherProj += o * e.CreatureSec;
+            }
+        }
+        if (tankProj > 0.0 && tankLost > 0.0)
+            fit.TankReach = Blend(fit.TankReach, fit.TankReachWeight, std::clamp(tankLost / tankProj, 0.02, 3.0), seconds);
+        if (otherProj > 0.0 && otherLost > 0.0)
+            fit.OtherReach = Blend(fit.OtherReach, fit.OtherReachWeight, std::clamp(otherLost / otherProj, 0.02, 3.0), seconds);
+        // Each non-tank member's share of the non-tank incoming.
+        if (otherRaw > 0.0)
+        {
+            double const w = fit.ShareWeight;
+            for (auto const& [guid, m] : s.Members)
+                if (guid != tank->GetGUID())
+                {
+                    double const prior = fit.Share.count(guid) ? fit.Share[guid] : m.Raw / otherRaw;
+                    fit.Share[guid] = (prior * w + m.Raw / otherRaw * seconds) / (w + seconds);
+                }
+            fit.ShareWeight = std::min(MAX_WEIGHT_SEC, w + seconds);
+        }
+        // The healing the members received a second.
+        double const heal = healSum / seconds;
+        if (partyPct < PRESSURE_PARTY_PCT || s.MemberMinPct < PRESSURE_MEMBER_MIN_PCT || s.TankDied)
+            fit.PartyHeal = Blend(fit.PartyHeal, fit.PartyHealWeight, heal, seconds);
+        else if (heal > fit.PartyHeal)
+            fit.PartyHeal = Blend(fit.PartyHeal, fit.PartyHealWeight, heal, seconds);
+
+        // The entry rows every party reads, written back as learned.
+        for (auto const& [entry, e] : s.Entries)
+        {
+            if (e.CreatureSec < MIN_ENTRY_CREATURE_SEC)
+                continue;
+            double const tankRate = e.Tank / e.CreatureSec, otherRate = e.Other / e.CreatureSec;
+            // A key's first learned row starts from its seed row, else from the nearest key's (scaled) as its prior.
+            double priorTank = 0.0, priorOther = 0.0;
+            bool const hasPrior = LookupIncoming(entry, keyLevel, priorTank, priorOther);
+            IncomingRow row;
+            {
+                std::lock_guard<std::mutex> lock(incomingLock);
+                IncomingRow& stored = incomingRows[{ entry, keyLevel }];
+                if (stored.Weight <= 0.0 && hasPrior)
+                {
+                    stored.Tank = priorTank;
+                    stored.Other = priorOther;
+                    stored.Weight = SEED_WEIGHT_SEC;
+                }
+                double const w = stored.Weight;
+                stored.Tank = (stored.Tank * w + tankRate * e.CreatureSec) / (w + e.CreatureSec);
+                stored.Other = (stored.Other * w + otherRate * e.CreatureSec) / (w + e.CreatureSec);
+                stored.Weight = std::min(MAX_ENTRY_WEIGHT_SEC, w + e.CreatureSec);
+                stored.Learned = true;
+                row = stored;
+            }
+            CharacterDatabase.Execute(Trinity::StringFormat(
+                "REPLACE INTO bot_gather_incoming (entry, key_level, source, tank_dps, other_dps, weight_s) VALUES ({}, {}, 'learned', {:.0f}, {:.0f}, {:.1f})",
+                entry, keyLevel, row.Tank, row.Other, row.Weight).c_str());
+            RunRow("pull", "capacity", tank, run.Group, run.InstanceId).Str("result", "incoming").UInt("entry", entry).UInt("key_level", keyLevel)
+                .Real("creature_s", e.CreatureSec).Real("tank_dps", tankRate).Real("other_dps", otherRate)
+                .Real("row_tank_dps", row.Tank).Real("row_other_dps", row.Other).Real("row_weight_s", row.Weight).Emit();
+        }
+
         ++fit.Segments;
+        std::ostringstream curve;
+        for (uint32 k = 1; k <= CURVE_MAX; ++k)
+            if (fit.CurveSec[k] > 0.0)
+                curve << k << ':' << Trinity::StringFormat("{:.2f}", fit.CurveDamage[k] / fit.CurveSec[k]) << '/' << uint32(fit.CurveSec[k]) << ' ';
         RunRow("pull", "capacity", tank, run.Group, run.InstanceId).Str("result", "learn").UInt("segment", fit.Segments)
-            .Real("seconds", seconds).Real("creatures_mean", n).Real("damage", damage).Real("inflow", inflow).Real("heal", heal)
-            .Real("tank_mean_pct", tankPct).Real("tank_min_pct", s.TankMinPct).Bool("tank_died", s.TankDied)
-            .Real("damage_mult", fit.DamageMult).Real("inflow_per_mhp", fit.InflowPerHealth * 1e6).Real("sustain", fit.Sustain)
-            .Real("scale", fit.Scale).Emit();
+            .Real("seconds", seconds).Real("creatures_mean", n).Real("damage", damage).Real("party_heal_seen", heal)
+            .Real("tank_lost", tankLost / seconds).Real("tank_proj_raw", tankProj / seconds).Real("other_lost", otherLost / seconds)
+            .Real("other_proj_raw", otherProj / seconds).Real("party_mean_pct", partyPct).Real("member_min_pct", s.MemberMinPct)
+            .Real("tank_min_pct", s.TankMinPct).Bool("tank_died", s.TankDied).Str("curve", curve.str())
+            .Real("damage_mult", fit.DamageMult).Real("aoe_exp", fit.AoeExp).Real("draw_s", fit.DrawSec).Real("tank_reach", fit.TankReach)
+            .Real("other_reach", fit.OtherReach).Real("party_heal", fit.PartyHeal).Real("scale", fit.Scale).Emit();
     }
     if (d.Open && d.FirstFightMs)
     {
@@ -507,9 +919,19 @@ void BotGatherCapacity::Learn(Party& party, Player* tank, BotDungeonMgr::Run& ru
             if (Creature const* const creature = tank->GetMap()->GetCreature(guid); creature && creature->IsAlive())
                 ++alive;
         double const seconds = getMSTimeDiff(d.FirstFightMs, now) / 1000.0;
+        std::ostringstream seen;
+        for (MemberProj const& p : d.Proj)
+        {
+            auto const it = d.Seen.find(p.Guid);
+            char a[16], b[16];
+            seen << p.Name << ':' << p.Role << ':' << Fmt(p.Survival, a, sizeof(a)) << ':'
+                << (it != d.Seen.end() ? uint32(it->second.MinPct) : 100u) << ':' << Fmt(it != d.Seen.end() ? it->second.DeathSec : -1.0, b, sizeof(b)) << ' ';
+        }
         RunRow("pull", "capacity", tank, run.Group, run.InstanceId).Str("result", "outcome").UInt("chain", d.Chain).UInt("seq", d.Seq)
             .Str("outcome", result).UInt("chosen", d.Chosen).UInt("ceiling", d.Ceiling).UInt("alive", alive)
-            .Real("fight_s", seconds).Real("proj_kill_s", d.ProjKillSec).Real("proj_survival_s", d.ProjSurvSec)
+            .Real("fight_s", seconds).Real("draw_s", d.StackedMs ? getMSTimeDiff(d.FirstFightMs, d.StackedMs) / 1000.0 : -1.0)
+            .Real("proj_kill_s", d.ProjKillSec).Real("proj_draw_s", d.ProjDrawSec).Real("proj_survival_s", d.ProjSurvSec)
+            .Str("members", seen.str())
             .Real("inflow", d.Samples ? d.InflowSum / d.Samples : 0.0).Real("proj_inflow", d.ProjInflow)
             .Real("damage", seconds > 0.0 ? d.Removed / seconds : 0.0).Real("proj_damage", d.ProjDamage)
             .Real("creatures_mean", d.Samples ? d.CountSum / d.Samples : 0.0).Real("tank_min_pct", d.TankMinPct)
@@ -525,12 +947,28 @@ void BotGatherCapacity::Sample(Party& party, Player* tank, BotDungeonMgr::Run& r
     Group* const group = tank->GetGroup();
     Segment& s = party.Fight;
     Decision& d = party.Open;
+    std::vector<Player*> const members = Members(tank);
+
+    // The damage each member took since the last sample, per source entry (drained even outside a fight).
+    std::map<ObjectGuid, std::map<uint32, Tally>> drained;
+    {
+        std::lock_guard<std::mutex> lock(tallyLock);
+        for (Player* const member : members)
+            if (auto const it = tallies.find(member->GetGUID()); it != tallies.end())
+            {
+                drained[member->GetGUID()] = std::move(it->second.second);
+                tallies.erase(it);
+            }
+        // A victim no party sampled for a while (it left its run).
+        for (auto it = tallies.begin(); it != tallies.end();)
+            it = getMSTimeDiff(it->second.first, now) > 10 * TRACK_MS ? tallies.erase(it) : std::next(it);
+    }
 
     std::set<Creature*> fighting;
     for (ObjectGuid const& guid : run.Pack)
         if (Creature* const creature = map->GetCreature(guid); creature && creature->IsAlive() && BotDungeonMgr::FightsParty(creature, group))
             fighting.insert(creature);
-    for (Player* const member : Members(tank))
+    for (Player* const member : members)
         for (Unit* const attacker : member->getAttackers())
             if (Creature* const creature = attacker->ToCreature(); creature && creature->IsAlive() && !creature->IsControlledByPlayer())
                 fighting.insert(creature);
@@ -574,26 +1012,75 @@ void BotGatherCapacity::Sample(Party& party, Player* tank, BotDungeonMgr::Run& r
         ++it;
     }
     double maxSum = 0.0;
-    uint32 decisionFighting = 0;
+    uint32 decisionFighting = 0, near = 0;
+    std::map<uint32, std::set<ObjectGuid>> entryCreatures;
     for (Creature* const creature : fighting)
     {
         s.LastHealth.emplace(creature->GetGUID(), creature->GetHealth());
         maxSum += double(creature->GetMaxHealth());
         if (d.Creatures.count(creature->GetGUID()))
             ++decisionFighting;
+        if (!tankDead && creature->GetExactDist2d(tank) <= STACK_YD + creature->GetCombatReach())
+            ++near;
+        entryCreatures[creature->GetEntry()].insert(creature->GetGUID());
     }
     s.Removed += removed;
 
-    double inflow = 0.0, heal = 0.0;
-    if (sBotHealPredict->IsEnabled())
-    {
-        BotHealPredict::Window const window = sBotHealPredict->Read(tank->GetGUID());
-        if (window.CoveredMs >= 1000)
+    // Per entry: the damage on the tank and the others, and its creatures fighting (with the sources that hit a member).
+    double inflowTank = 0.0;
+    for (auto const& [victim, entries] : drained)
+        for (auto const& [entry, tally] : entries)
         {
-            inflow = double(window.Damage) * 1000.0 / window.CoveredMs;
-            heal = double(window.Heal) * 1000.0 / window.CoveredMs;
+            EntryAcc& e = s.Entries[entry];
+            (victim == tank->GetGUID() ? e.Tank : e.Other) += tally.Damage;
+            s.Members[victim].Raw += victim == tank->GetGUID() ? 0.0 : tally.Damage;
+            for (ObjectGuid const& source : tally.Sources)
+                if (Creature const* const creature = map->GetCreature(source); creature && creature->IsAlive())
+                    entryCreatures[entry].insert(source);
+        }
+    if (!fighting.empty())
+        for (auto const& [entry, guids] : entryCreatures)
+            s.Entries[entry].CreatureSec += double(guids.size()) * TRACK_MS / 1000.0;
+
+    // Each member's health lost and healing received (`BotHealPredict` windows), its lowest health and its death.
+    double partyPct = 0.0;
+    uint32 counted = 0;
+    for (Player* const member : members)
+    {
+        MemberAcc& m = s.Members[member->GetGUID()];
+        double lost = 0.0, heal = 0.0;
+        if (sBotHealPredict->IsEnabled())
+        {
+            BotHealPredict::Window const window = sBotHealPredict->Read(member->GetGUID());
+            if (window.CoveredMs >= 1000)
+            {
+                lost = double(window.Damage) * 1000.0 / window.CoveredMs;
+                heal = double(window.Heal) * 1000.0 / window.CoveredMs;
+            }
+        }
+        float const pct = member->IsAlive() ? member->GetHealthPct() : 0.0f;
+        if (!fighting.empty())
+        {
+            m.Lost += lost;
+            m.Heal += heal;
+            m.MinPct = std::min(m.MinPct, pct);
+            partyPct += pct;
+            ++counted;
+            s.MemberMinPct = std::min(s.MemberMinPct, pct);
+        }
+        if (member == tank)
+            inflowTank = lost;
+        if (!member->IsAlive())
+            m.Died = true;
+        if (d.Open && d.FirstFightMs)
+        {
+            BotGatherCapacity::MemberSeen& seen = d.Seen[member->GetGUID()];
+            seen.MinPct = std::min(seen.MinPct, pct);
+            if (!member->IsAlive() && seen.DeathSec < 0.0)
+                seen.DeathSec = getMSTimeDiff(d.FirstFightMs, now) / 1000.0;
         }
     }
+
     float const tankPct = tankDead ? 0.0f : tank->GetHealthPct();
     if (!fighting.empty())
     {
@@ -601,10 +1088,21 @@ void BotGatherCapacity::Sample(Party& party, Player* tank, BotDungeonMgr::Run& r
         s.Empty = 0;
         s.CountSum += double(fighting.size());
         s.HealthSum += maxSum;
-        s.InflowSum += inflow;
-        s.HealSum += heal;
+        s.PartyPctSum += counted ? partyPct / counted : 0.0;
         s.TankPctSum += tankPct;
         s.TankMinPct = std::min(s.TankMinPct, tankPct);
+        // A stacked second counts toward the curve at its creature count.
+        if (!tankDead && double(near) >= STACK_SHARE * double(fighting.size()))
+        {
+            uint32 const k = std::min<uint32>(uint32(fighting.size()), CURVE_MAX);
+            double const seed = SeedDamage(members, nullptr);
+            if (seed > 0.0)
+            {
+                s.StackRemoved[k] += removed;
+                s.StackSeed[k] += seed;
+                s.StackSec[k] += TRACK_MS / 1000.0;
+            }
+        }
     }
     else
         ++s.Empty;
@@ -617,24 +1115,43 @@ void BotGatherCapacity::Sample(Party& party, Player* tank, BotDungeonMgr::Run& r
         {
             ++d.Samples;
             d.Removed += removedDecision;
-            d.InflowSum += inflow;
+            d.InflowSum += inflowTank;
             d.CountSum += double(fighting.size());
             d.TankMinPct = std::min(d.TankMinPct, tankPct);
             uint32 alive = 0;
             for (ObjectGuid const& guid : d.Creatures)
                 if (Creature const* const creature = map->GetCreature(guid); creature && creature->IsAlive())
                     ++alive;
+            // The draw ends when most of the decision's living creatures fight and most of the fight stands on the tank.
+            if (!d.StackedMs && alive && double(decisionFighting) >= STACK_SHARE * double(alive) && !fighting.empty()
+                && double(near) >= STACK_SHARE * double(fighting.size()))
+            {
+                d.StackedMs = now ? now : 1;
+                party.Fit.DrawSec = Blend(party.Fit.DrawSec, party.Fit.DrawWeight, getMSTimeDiff(d.FirstFightMs, now) / 1000.0, 1.0 * SEED_WEIGHT_SEC / 2.0);
+            }
             if (!alive)
             {
                 double const seconds = getMSTimeDiff(d.FirstFightMs, now) / 1000.0;
                 double const standSec = run.Chain.StandAtMs && run.Chain.ChainId == d.Chain ? getMSTimeDiff(run.Chain.StandAtMs, now) / 1000.0 : -1.0;
-                bool const clean = d.TankMinPct >= CLEAN_TANK_PCT;
+                bool clean = true;
+                std::ostringstream seen;
+                for (MemberProj const& p : d.Proj)
+                {
+                    auto const it = d.Seen.find(p.Guid);
+                    float const minPct = it != d.Seen.end() ? it->second.MinPct : 100.0f;
+                    double const death = it != d.Seen.end() ? it->second.DeathSec : -1.0;
+                    if (minPct < CLEAN_MEMBER_PCT)
+                        clean = false;
+                    char a[16], b[16];
+                    seen << p.Name << ':' << p.Role << ':' << Fmt(p.Survival, a, sizeof(a)) << ':' << uint32(minPct) << ':' << Fmt(death, b, sizeof(b)) << ' ';
+                }
                 if (clean)
                     party.Fit.Scale = std::min(1.0, party.Fit.Scale * CLEAN_GROW);
                 RunRow("pull", "capacity", tank, run.Group, run.InstanceId).Str("result", "outcome").UInt("chain", d.Chain).UInt("seq", d.Seq)
                     .Str("outcome", "kill").UInt("chosen", d.Chosen).UInt("ceiling", d.Ceiling).UInt("alive", 0)
-                    .Real("fight_s", seconds).Real("kill_from_stand_s", standSec).Real("proj_kill_s", d.ProjKillSec)
-                    .Real("proj_survival_s", d.ProjSurvSec).Real("inflow", d.InflowSum / d.Samples).Real("proj_inflow", d.ProjInflow)
+                    .Real("fight_s", seconds).Real("draw_s", d.StackedMs ? getMSTimeDiff(d.FirstFightMs, d.StackedMs) / 1000.0 : -1.0)
+                    .Real("kill_from_stand_s", standSec).Real("proj_kill_s", d.ProjKillSec).Real("proj_draw_s", d.ProjDrawSec)
+                    .Real("proj_survival_s", d.ProjSurvSec).Str("members", seen.str()).Real("inflow", d.InflowSum / d.Samples).Real("proj_inflow", d.ProjInflow)
                     .Real("damage", seconds > 0.0 ? d.Removed / seconds : 0.0).Real("proj_damage", d.ProjDamage)
                     .Real("creatures_mean", d.CountSum / d.Samples).Real("tank_min_pct", d.TankMinPct).Bool("clean", clean)
                     .Real("scale", party.Fit.Scale).Emit();
@@ -667,7 +1184,7 @@ void BotGatherCapacity::Track(BotInstanceController& controller, InstanceMap* ma
         if (!tank || tank->GetMap() != map)
             continue;
         Party& party = board.Parties[group];
-        SeedModel(party.Fit, tank, run->PullRoute.KeyLevel);
+        SeedModel(party.Fit, tank);
         Sample(party, tank, *run, now);
     }
 }

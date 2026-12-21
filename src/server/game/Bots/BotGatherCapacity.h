@@ -21,6 +21,7 @@
 #include "BotDungeonMgr.h"
 #include "Define.h"
 #include "ObjectGuid.h"
+#include <array>
 #include <map>
 #include <set>
 #include <string>
@@ -29,45 +30,66 @@
 class BotInstanceController;
 class InstanceMap;
 class Player;
+class Unit;
 
 /// The gather capacity lane of the instance controller: how many of a chained gather's route pulls (`bot_dungeon_pull_chain`,
 /// the guide's route) the party takes in one pull. The route's gather is the ceiling; the lane takes the largest prefix of its
-/// route pulls, in route order (closed over the creature assistance radius: a later route pull standing that close to a
-/// taken creature is taken with it), whose projected kill time times `KILL_MARGIN` is inside its projected survival time (the
-/// tank's maximum health over its net loss with every creature alive; none when the sustain covers it) and whose stepped
-/// fight at the margined damage never empties the tank's pool,
-/// and leaves the rest to the next pull(s): the chain stays open, so the next commit on a pack left over gathers what is
-/// left of it through the same test.
+/// packs, in route order (closed over the creature assistance radius: a later pack standing that close to a taken creature is
+/// taken with it), whose projected kill time times `KILL_MARGIN` is inside every member's projected survival time, and leaves
+/// the rest to the next pull(s): the chain stays open, so the next commit on a pack left over gathers what is left of it
+/// through the same test. When even the head's pack fails, it is taken as a `forced` choice.
 ///
-/// The projection steps the fight in 0.5 s: the party's damage `D(n) = Σ member damage × n^AOE_EXP` (lust while ready) is
-/// spread over the living creatures (a `FOCUS_SHARE` on the lowest), the tank's incoming damage is `BURST × k × Σ living
-/// creatures' maximum health` (a creature's hit scales with its health: key level and Fortified scale both alike), its
-/// sustain `S` (healing and self-healing received a second) offsets it, and its maximum health is the pool. The member damage
-/// is seeded from `BotOutputModel` (each member's single-target rate times `SEED_DAMAGE_FACTOR`), k from the +24 first stand
-/// of the reference route (`SEED_INFLOW_PER_CREATURE` at +24, scaled by the key's level multiplier), S as `SEED_SUSTAIN_PCT`
-/// of the tank's maximum health. Every fight of the run (a segment: from the first creature fighting the party to the last,
-/// or the tank's death) is measured once a second - health the creatures lose, the tank's damage taken and healing received
-/// (`BotHealPredict`) - and moves the three toward what was seen. A wipe on a gather the lane chose shrinks the party's
-/// sustain scale; a clean kill grows it back toward 1.
+/// Kill time: the party's draw time (the first creature fighting to the pack stacked on the tank) plus a fight stepped in
+/// 0.5 s with the party's damage `D(n) = seed × M × n^a` on n stacked creatures (lust while ready; a `FOCUS_SHARE` on the
+/// lowest), where seed is the members' `BotOutputModel` single-target rate and M, a are fitted to the party's own damage at N
+/// stacked creatures (the seed curve as the prior).
 ///
-/// Rows: `Group.pull.capacity` result `decide` (every candidate's size, projected kill and survival, the chosen size and the
-/// reason), `outcome` (the decision's projected against measured kill time, incoming damage and party damage) and `learn`
-/// (a segment's measurement and the model after it).
+/// Survival: every member's incoming damage with every candidate creature alive, from the creature entries' rates in
+/// `bot_gather_incoming` (per entry and key level: damage a creature-second on the tank, and on the other members, the
+/// non-tanks' shares learned per member), times the party's learned share of it that reaches health (the tank's Stagger and
+/// absorbs) and `BURST`; against the party's healing received a second (the healer's throughput, cut to its regeneration
+/// share once its mana runs out), spread over the members by their incoming, and each member's maximum health plus what its
+/// ready defensive cooldowns prevent. A member's survival is its pool over its net loss.
+///
+/// Learning: every fight (a segment: the first creature fighting the party to the last, or the tank's death) is sampled once a
+/// second: the damage every member takes per source creature entry (`NoteIncoming`, a summon credited to its summoner), the
+/// creatures of each entry fighting, the members' health lost and healing received (`BotHealPredict`), the creatures' health
+/// lost by stacked count. At its end the entry rows (shared by every party, written back as `source` = 'learned'), the
+/// party's reach shares, healing, shares and curve move toward what was seen.
+///
+/// Rows: `Group.pull.capacity` result `decide` (every candidate's size, projected kill and survival, the weakest member, the
+/// chosen size and the reason; `members` the chosen candidate's projection per member), `outcome` (the decision's projected
+/// against measured kill time, incoming and damage; `members` each member's lowest health and death time), `learn` (a
+/// segment's measurement and the model after it) and `incoming` (one entry row's update).
 class TC_GAME_API BotGatherCapacity
 {
 public:
+    static constexpr uint32 CURVE_MAX = 24;
+
     struct Model
     {
         bool Seeded = false;
-        double DamageMult = 1.0;        // the party's measured damage over its seeded projection
-        double DamageWeight = 0.0;      // seconds of measurement behind DamageMult (the seed counts SEED_WEIGHT_SEC)
-        double InflowPerHealth = 0.0;   // the tank's damage taken a second per unit of fighting creatures' maximum health
-        double InflowWeight = 0.0;
-        double Sustain = 0.0;           // the tank's healing received a second the party holds under pressure
-        double SustainWeight = 0.0;
-        double Scale = 1.0;             // the sustain scale: a wipe on a chosen gather shrinks it, a clean kill grows it
+        double DamageMult = 1.0;        // M: the party's stacked damage on one creature over its seeded projection
+        double AoeExp = 0.6;            // a: the exponent of its damage over the stacked creature count
+        std::array<double, CURVE_MAX + 1> CurveDamage = { };   // per stacked count: the measured damage over the seed
+        std::array<double, CURVE_MAX + 1> CurveSec = { };
+        double DrawSec = 0.0;           // from the first creature fighting to the gather stacked on the tank
+        double DrawWeight = 0.0;
+        double TankReach = 0.0;         // the tank's health lost over the raw incoming its rows project
+        double TankReachWeight = 0.0;
+        double OtherReach = 0.0;        // the same for the other members
+        double OtherReachWeight = 0.0;
+        double InflowPerHealth = 0.0;   // raw tank incoming a second per unit of maximum health: the fallback for an entry without a row
+        double PartyHeal = 0.0;         // healing the members receive a second under pressure
+        double PartyHealWeight = 0.0;
+        double Scale = 1.0;             // the healing scale: a wipe on a chosen gather shrinks it, a clean kill grows it
+        std::map<ObjectGuid, double> Share;   // a non-tank member's share of the non-tank incoming
+        double ShareWeight = 0.0;
         uint32 Segments = 0;
     };
+
+    struct EntryAcc { double Tank = 0.0; double Other = 0.0; double CreatureSec = 0.0; };
+    struct MemberAcc { double Raw = 0.0; double Lost = 0.0; double Heal = 0.0; float MinPct = 100.0f; bool Died = false; };
 
     struct Segment
     {
@@ -78,13 +100,21 @@ public:
         double Removed = 0.0;           // health the fighting creatures lost
         double CountSum = 0.0;
         double HealthSum = 0.0;         // Σ fighting creatures' maximum health, summed per sample
-        double InflowSum = 0.0;
-        double HealSum = 0.0;
+        double PartyPctSum = 0.0;       // the members' mean health per sample, summed
+        float MemberMinPct = 100.0f;
         double TankPctSum = 0.0;
         float TankMinPct = 100.0f;
         bool TankDied = false;
         std::map<ObjectGuid, uint64> LastHealth;
+        std::map<uint32, EntryAcc> Entries;
+        std::map<ObjectGuid, MemberAcc> Members;
+        std::array<double, CURVE_MAX + 1> StackRemoved = { };
+        std::array<double, CURVE_MAX + 1> StackSec = { };
+        std::array<double, CURVE_MAX + 1> StackSeed = { };
     };
+
+    struct MemberProj { ObjectGuid Guid; std::string Name; char Role = 'd'; double Incoming = 0.0; double Pool = 0.0; double Survival = -1.0; };
+    struct MemberSeen { float MinPct = 100.0f; double DeathSec = -1.0; };
 
     struct Decision
     {
@@ -93,13 +123,17 @@ public:
         uint32 Seq = 0;
         uint32 MadeMs = 0;
         uint32 FirstFightMs = 0;
+        uint32 StackedMs = 0;
         uint32 Chosen = 0;
         uint32 Ceiling = 0;
         double ProjKillSec = 0.0;
+        double ProjDrawSec = 0.0;
         double ProjSurvSec = 0.0;
-        double ProjInflow = 0.0;        // the tank's projected incoming damage a second with every chosen creature alive
-        double ProjDamage = 0.0;        // the party's projected damage a second at the chosen size
+        double ProjInflow = 0.0;        // the members' projected health loss a second with every chosen creature alive
+        double ProjDamage = 0.0;        // the party's projected damage a second at the chosen size, stacked
+        std::vector<MemberProj> Proj;
         std::set<ObjectGuid> Creatures;
+        std::map<ObjectGuid, MemberSeen> Seen;
         uint32 Samples = 0;
         double Removed = 0.0;
         double InflowSum = 0.0;
@@ -127,6 +161,11 @@ public:
         BotDungeonRoute::Route const* route, uint32 now);
     /// The controller's tick: once a second, every run's fight sample, the open decision's outcome and the model's update.
     static void Track(BotInstanceController& controller, InstanceMap* map);
+    /// One creature's damage on a player in a dungeon (`BotHealPredict::OnEnemyDamage`: after armor, before absorbs), tallied per
+    /// victim and source entry until the victim's party's next sample (any map thread).
+    static void NoteIncoming(Unit const* attacker, Unit const* victim, uint64 amount);
+    /// Read `characters.bot_gather_incoming` (boot).
+    static void LoadIncoming();
 
 private:
     static void Sample(Party& party, Player* tank, BotDungeonMgr::Run& run, uint32 now);
