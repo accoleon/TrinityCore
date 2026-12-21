@@ -941,19 +941,6 @@ void BotPullApproachOrders::MakePlan(Player* tank, Run& run, uint32 now)
                 leg.StandOwn = own(leg.Target) || std::any_of(leg.Members.begin(), leg.Members.end(), own);
             }
             std::stable_partition(legs.begin(), legs.end(), [](WalkLeg const& leg) { return !leg.StandOwn; });
-            // A creature that summons an immobile kill-first creature is drawn last of the puller's legs, just before the
-            // stand's own pack: it summons where it first fights, and the summon must stand at the stand, not on the way.
-            auto const summoner = [&](WalkLeg const& leg)
-            {
-                auto const of = [&](ObjectGuid const& guid)
-                {
-                    Creature const* const creature = ObjectAccessor::GetCreature(*tank, guid);
-                    return creature && BotPullApproachOrders::SummonsKillFirst(creature);
-                };
-                return of(leg.Target) || std::any_of(leg.Members.begin(), leg.Members.end(), of);
-            };
-            auto const ownBegin = std::find_if(legs.begin(), legs.end(), [](WalkLeg const& leg) { return leg.StandOwn; });
-            std::stable_partition(legs.begin(), ownBegin, [&](WalkLeg const& leg) { return !summoner(leg); });
         }
 
         run.Chain.ChainId = chain;
