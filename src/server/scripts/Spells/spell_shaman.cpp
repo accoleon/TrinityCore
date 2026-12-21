@@ -6718,7 +6718,7 @@ class spell_sha_restoration_totem_summon : public SpellScript
     {
         if (!shaman->HasAura(SPELL_SHAMAN_LIVELY_TOTEMS))
         {
-            TC_LOG_INFO("bots", "Shaman.lively '{}' totem {}: no Lively Totems aura", shaman->GetName(), GetSpellInfo()->Id);
+            TC_LOG_DEBUG("spells.shaman", "Shaman.lively '{}' totem {}: no Lively Totems aura", shaman->GetName(), GetSpellInfo()->Id);
             return;
         }
 
@@ -6732,7 +6732,7 @@ class spell_sha_restoration_totem_summon : public SpellScript
         CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
         args.SetTriggeringSpell(GetSpell());
         SpellCastResult const result = shaman->CastSpell(target, SPELL_SHAMAN_CHAIN_HEAL_HEAL, args);
-        TC_LOG_INFO("bots", "Shaman.lively '{}' totem {}: Chain Heal on '{}' result {}", shaman->GetName(), GetSpellInfo()->Id,
+        TC_LOG_DEBUG("spells.shaman", "Shaman.lively '{}' totem {}: Chain Heal on '{}' result {}", shaman->GetName(), GetSpellInfo()->Id,
             target->GetName(), uint32(result));
     }
 
@@ -6974,7 +6974,7 @@ class spell_sha_resto_cast_time_log : public SpellScript
     {
         Unit* caster = GetCaster();
         Aura const* tidal = caster->GetAura(SPELL_SHAMAN_TIDAL_WAVES);
-        TC_LOG_INFO("bots", "Shaman.cast_time '{}' spell {} real_ms {} computed_ms {} tidal_waves_at_start {} tidal_waves_at_cast {} stacks {}",
+        TC_LOG_DEBUG("spells.shaman", "Shaman.cast_time '{}' spell {} real_ms {} computed_ms {} tidal_waves_at_start {} tidal_waves_at_cast {} stacks {}",
             caster->GetName(), GetSpellInfo()->Id, getMSTimeDiff(_startMs, getMSTime()), GetSpell()->GetCastTime(), _tidal ? 1 : 0,
             tidal ? 1 : 0, tidal ? uint32(tidal->GetStackAmount()) : 0u);
     }
