@@ -1,0 +1,16 @@
+run 3: suffix | healer | stand | group cooldowns (s after the stand, party_incoming_6s_pct at the cast) | pre-heals gather/stand | direct heals tank/dps/self at the stand | tank, healer alive at +30 s
+qa | Kukokarnqa | 1797815269013 | none | Riptide gather 1, Riptide stand 6 | 5/7/1 | dead +28, alive
+qb | Kukokarnqb | 1797814755094 | Healing Tide Totem +4.3 (282); Spirit Link Totem +13.7 (720) | Riptide gather 2, Riptide stand 5 | 7/2/4 | alive, dead +30
+qc | Kukokarnqc | 1797814792602 | Spirit Link Totem +1.9 (233); Healing Tide Totem +8.2 (458) | Riptide gather 1, Riptide stand 5 | 4/5/4 | dead +29, dead +28
+qd | Kukokarnqd | 1797814800471 | Spirit Link Totem +8.2 (207); Healing Tide Totem +21.7 (292) | Riptide gather 1, Riptide stand 6 | 5/4/3 | alive, alive
+qe | Kukokarnqe | 1797814794066 | Spirit Link Totem +1.3 (188); Healing Tide Totem +14.9 (332) | Riptide gather 2, Riptide stand 5 | 3/4/2 | alive, alive
+qf | Kukokarnqf | 1797814837325 | Spirit Link Totem +6.7 (250); Healing Tide Totem +13.3 (416) | Riptide gather 2, Riptide stand 5 | 9/5/2 | dead +29, alive
+qg | Kukokarnqg | 1797814892233 | Spirit Link Totem +0.0 (229); Healing Tide Totem +9.5 (210) | Riptide gather 1, Riptide stand 6 | 5/6/1 | alive, alive
+qh | Kukokarnqh | 1797814891178 | Healing Tide Totem +10.7 (344); Spirit Link Totem +19.7 (373) | Riptide gather 2, Riptide stand 5 | 5/3/3 | alive, alive
+qi | Kukokarnqi | 1797814919506 | Spirit Link Totem +5.5 (226); Healing Tide Totem +14.7 (32) | Riptide gather 2, Riptide stand 2 | 2/0/2 | alive, alive
+ra | Healpalra | 1797814926761 | Aura Mastery +1.8 (304) | Holy Shock gather 2 | 2/0/1 | dead +23, dead +2
+rb | Healdiscrb | no stand
+rc | Healholyrc | 1797814979354 | Divine Hymn +4.6 (436) | none | 3/3/9 | alive, alive
+rd | Healdrurd | 1797814996786 | Tranquility +10.5 (295) | Rejuvenation stand 5 | 4/4/8 | dead +26, dead +7
+re | Healmwre | 1797815010096 | none | Renewing Mist stand 2 | 1/3/1 | dead +2, dead +5
+rf | Healevorf | no stand

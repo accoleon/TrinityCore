@@ -1,0 +1,22 @@
+run 4, parties sa, sb, sc, sd, se, sf, sg, sh: the healer's per-second projection of each member vs the next look-ahead
+role | phase | rows | median projected loss % | rate % | due % | health share | arriving % | periodic % | Stagger ticks % | actual original % | actual health removed % | median |loss - removed| | loss/removed (pooled sums)
+Arms | gather | 111 | 0 | 0 | 0 | 1.00 | 0 | 0 | 0 | 0 | 0 | 0 | 2.98
+Arms | stand | 108 | 4 | 0 | 3 | 1.00 | 0 | 0 | 0 | 10 | 0 | 9 | 0.97
+Brewmaster | gather | 116 | 17 | 6 | 10 | 0.33 | 0 | 0 | 1 | 45 | 22 | 11 | 0.67
+Brewmaster | stand | 166 | 78 | 53 | 72 | 0.22 | 21 | 0 | 24 | 238 | 68 | 28 | 0.88
+Feral | gather | 116 | 0 | 0 | 0 | 1.00 | 0 | 0 | 0 | 0 | 0 | 0 | 1.68
+Feral | stand | 164 | 0 | 0 | 0 | 1.00 | 0 | 0 | 0 | 0 | 0 | 0 | 1.01
+Outlaw | gather | 116 | 0 | 0 | 0 | 1.00 | 0 | 0 | 0 | 0 | 0 | 0 | 2.85
+Outlaw | stand | 173 | 8 | 0 | 4 | 1.00 | 0 | 0 | 0 | 0 | 0 | 10 | 1.49
+Restoration | gather | 116 | 0 | 0 | 0 | 1.00 | 0 | 0 | 0 | 0 | 0 | 0 | nan
+Restoration | stand | 173 | 7 | 0 | 3 | 0.88 | 0 | 0 | 0 | 23 | 0 | 13 | 1.14
+
+per party, stand 0-30 s: suffix | role: median loss % / removed % ...
+sa | Arms: 3/0; Brewmaster: 120/100; Feral: 3/0; Outlaw: 4/0; Restoration: 32/46
+sb | Arms: 0/0; Brewmaster: 0/0; Feral: 0/0; Outlaw: 21/0; Restoration: 17/0
+sc | Arms: 23/41; Brewmaster: 85/64; Feral: 0/0; Outlaw: 9/0; Restoration: 33/43
+sd | Arms: 4/49; Brewmaster: 92/77; Feral: 0/0; Outlaw: 20/0; Restoration: 3/0
+se | Arms: 0/0; Brewmaster: 95/261; Feral: 1/0; Outlaw: 12/0; Restoration: 41/37
+sf | Arms: 7/0; Brewmaster: 60/57; Feral: 1/0; Outlaw: 8/0; Restoration: 2/0
+sg | Brewmaster: 59/48; Feral: 0/0; Outlaw: 0/0; Restoration: 0/0
+sh | Arms: 96/71; Brewmaster: 71/75; Feral: 1/0; Outlaw: 12/0; Restoration: 15/0

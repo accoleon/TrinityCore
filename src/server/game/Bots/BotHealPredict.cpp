@@ -377,33 +377,43 @@ bool BotHealPredict::LandedSwingDamage(uint32 entry, uint8 difficulty, bool vict
     return true;
 }
 
-bool BotHealPredict::OwnTickTrend(ObjectGuid guid, uint32 offsetMs, float& trend) const
+void BotHealPredict::NoteOwnForecast(ObjectGuid guid, uint32 lookAheadMs, float flatAmount)
+{
+    uint32 const now = GameTime::GetGameTimeMS();
+    std::lock_guard<std::mutex> lock(_lock);
+    auto const itr = _entries.find(guid);
+    if (itr == _entries.end())
+        return;
+    std::vector<Entry::OwnForecast>& forecasts = itr->second.OwnForecasts;
+    if (!forecasts.empty() && now - forecasts.back().AtMs < 250)
+        return;
+    std::erase_if(forecasts, [now](Entry::OwnForecast const& f) { return now - f.AtMs > OWN_FORECAST_SCORE_MS + f.LookAheadMs; });
+    forecasts.push_back({ now, lookAheadMs, flatAmount });
+}
+
+bool BotHealPredict::OwnForecastScale(ObjectGuid guid, float& scale) const
 {
     uint32 const now = GameTime::GetGameTimeMS();
     std::lock_guard<std::mutex> lock(_lock);
     auto const itr = _entries.find(guid);
     if (itr == _entries.end())
         return false;
-    std::vector<std::pair<uint32, uint64>> const& ticks = itr->second.OwnTicks;
-    double later = 0.0, earlier = 0.0;
-    uint32 pairs = 0;
-    for (std::size_t i = 0; i < ticks.size(); ++i)
+    double landed = 0.0, forecast = 0.0;
+    uint32 scored = 0;
+    for (Entry::OwnForecast const& f : itr->second.OwnForecasts)
     {
-        if (now - ticks[i].first > OWN_TICK_KEEP_MS)
+        uint32 const endMs = f.AtMs + f.LookAheadMs;
+        if (endMs > now || now - endMs > OWN_FORECAST_SCORE_MS)
             continue;
-        // the tick this one followed by about offsetMs: the last one at or before (its time - offsetMs), within a period
-        std::size_t j = i;
-        while (j > 0 && ticks[i].first - ticks[j].first < offsetMs)
-            --j;
-        if (j == i || ticks[i].first - ticks[j].first < offsetMs || ticks[i].first - ticks[j].first > offsetMs + 1000)
-            continue;
-        later += double(ticks[i].second);
-        earlier += double(ticks[j].second);
-        ++pairs;
+        for (auto const& [atMs, amount] : itr->second.OwnTicks)
+            if (atMs > f.AtMs && atMs <= endMs)
+                landed += double(amount);
+        forecast += double(f.Amount);
+        ++scored;
     }
-    if (pairs < 4 || earlier <= 0.0)
+    if (scored < 4 || forecast <= 0.0)
         return false;
-    trend = float(later / earlier);
+    scale = float(landed / forecast);
     return true;
 }
 

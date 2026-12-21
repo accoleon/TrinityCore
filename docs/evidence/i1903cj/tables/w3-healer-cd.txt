@@ -1,0 +1,16 @@
+run 5: suffix | healer | stand | group cooldowns (s after the stand, party_incoming_6s_pct at the cast) | pre-heals gather/stand | direct heals tank/dps/self at the stand | tank, healer alive at +30 s
+ua | Kukokarnua | no stand
+ub | Kukokarnub | 1797816437893 | Healing Tide Totem +4.0 (978); Spirit Link Totem +12.7 (279) | Riptide gather 1, Riptide stand 5 | 8/3/5 | dead +0, dead +25
+uc | Kukokarnuc | 1797816455553 | Spirit Link Totem +0.1 (229); Healing Tide Totem +6.5 (348) | Riptide gather 1, Riptide stand 5 | 4/3/3 | dead +30, dead +26
+ud | Kukokarnud | 1797816472703 | Healing Tide Totem +1.3 (354); Spirit Link Totem +11.0 (502) | Riptide gather 2, Riptide stand 5 | 4/3/4 | alive, alive
+ue | Kukokarnue | 1797816501238 | Healing Tide Totem +0.9 (344) | Riptide gather 2, Riptide stand 2 | 0/0/7 | dead +11, dead +6
+uf | Kukokarnuf | no stand
+ug | Kukokarnug | 1797816536479 | Healing Tide Totem +0.5 (285); Spirit Link Totem +11.5 (159) | Riptide gather 3, Riptide stand 5 | 2/5/5 | alive, alive
+uh | Kukokarnuh | 1797816535733 | Spirit Link Totem +8.9 (170); Healing Tide Totem +21.6 (350) | Riptide gather 2, Riptide stand 6 | 4/3/5 | alive, alive
+ui | Kukokarnui | 1797816574411 | none | Riptide gather 1, Riptide stand 2 | 4/1/2 | alive, alive
+va | Healpalva | 1797816571027 | Aura Mastery +5.9 (261) | Holy Shock gather 1, Holy Shock stand 6 | 3/7/10 | dead +28, dead +3
+vb | Healdiscvb | 1797816591542 | none | Power Word: Radiance stand 2, Power Word: Shield stand 2 | 1/5/5 | dead +10, dead +11
+vc | Healholyvc | 1797816610054 | Divine Hymn +9.8 (496) | none | 7/3/6 | alive, alive
+vd | Healdruvd | no stand
+ve | Healmwve | 1797816623948 | none | none | 0/0/0 | dead +17, dead +8
+vf | Healevovf | 1797816640384 | Rewind +5.5 (323) | Reversion stand 3 | 1/3/4 | dead +9, dead +10

@@ -1088,7 +1088,7 @@ namespace
     /// (the caster's bonus done, the member's bonus taken; a percent aura of the member's maximum health), before absorbs.
     /// An enemy aura with no duration (a ground effect's) counts its next tick only.
     void PeriodicDamageWithin(Unit* member, uint32 lookAheadMs, float& hostile, float& hostilePhysical, float& own, float& staggerLeft,
-        std::string* detail)
+        std::string* detail, float* flatStagger = nullptr)
     {
         hostile = hostilePhysical = own = 0.0f;
         staggerLeft = 1.0f;
@@ -1106,14 +1106,17 @@ namespace
                 int32 const duration = auraEffect->GetBase()->GetDuration();
                 float ticks = float(BotHealProjectMath::PeriodicTicksWithin(period - auraEffect->GetPeriodicTimer(), period, duration,
                     lookAheadMs, !self && duration < 0));
-                // The Stagger ticks follow the pool: its recent trend over half the look-ahead (the purifications, Quick Sip and the
-                // new hits it took), else the Purifying Brew the member has coming.
+                // The Stagger ticks at their amount now, scaled by how such forecasts of the member scored against the ticks
+                // that landed (Purifying Brew whenever a charge is back, brew cooldown reduction, Quick Sip, the new hits);
+                // until enough are scored, the Purifying Brew it has coming.
                 if (self && auraEffect->GetId() == SPELL_STAGGER_DAMAGE)
                 {
-                    float trend = 1.0f;
-                    if (sBotHealPredict->OwnTickTrend(member->GetGUID(), lookAheadMs / 2, trend))
+                    float scale = 1.0f;
+                    if (flatStagger)
+                        *flatStagger += float(std::max(0, auraEffect->GetAmountAsInt())) * ticks;
+                    if (sBotHealPredict->OwnForecastScale(member->GetGUID(), scale))
                     {
-                        staggerLeft = std::clamp(trend, 0.1f, 2.0f);
+                        staggerLeft = std::clamp(scale, 0.1f, 1.5f);
                         ticks *= staggerLeft;
                     }
                     else
@@ -1276,7 +1279,11 @@ float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealPr
         healRate = rateHealPct / windowS;
         rateLoss = damageRate * lookAheadS;
         float periodic = 0.0f, periodicPhysical = 0.0f, own = 0.0f;
-        PeriodicDamageWithin(member, lookAheadMs, periodic, periodicPhysical, own, staggerLeft, out ? &out->PeriodicText : nullptr);
+        float flatStagger = 0.0f;
+        PeriodicDamageWithin(member, lookAheadMs, periodic, periodicPhysical, own, staggerLeft, out ? &out->PeriodicText : nullptr, &flatStagger);
+        // The flat Stagger forecast of the healers' look-ahead is scored against the ticks that land (`OwnForecastScale`).
+        if (flatStagger > 0.0f && lookAheadMs == sBotHealPredict->GetPredictMs())
+            sBotHealPredict->NoteOwnForecast(member->GetGUID(), lookAheadMs, flatStagger);
         periodicPct = periodic * 100.0f / maxHealth;
         periodicPhysicalPct = periodicPhysical * 100.0f / maxHealth;
         staggerPct = own * 100.0f / maxHealth;

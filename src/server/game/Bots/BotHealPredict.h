@@ -106,7 +106,8 @@ public:
     static constexpr uint8 SHARE_PHYSICAL = 0;
     static constexpr uint8 SHARE_OTHER = 1;
     static constexpr uint32 SHARE_LONG_MS = 20000;
-    static constexpr uint32 OWN_TICK_KEEP_MS = 10000;
+    static constexpr uint32 OWN_TICK_KEEP_MS = 25000;
+    static constexpr uint32 OWN_FORECAST_SCORE_MS = 20000;
     Window Read(ObjectGuid guid) const;
 
     // --- predicted enemy casts -------------------------------------------------------
@@ -141,10 +142,13 @@ public:
     void OnEnemySwing(Unit const* attacker, Unit const* victim, int32 hitOutcome, uint32 damage = 0);
     /// The average landed swing for the key (after the victim role's armor, before absorbs); false until 10 swings landed.
     bool LandedSwingDamage(uint32 entry, uint8 difficulty, bool victimTank, float& average) const;
-    /// How \a guid's own periodic damage (a Brewmaster's Stagger ticks) moves over \a offsetMs: the sum of its recent ticks
-    /// over the sum of the tick each one followed by \a offsetMs (purifications shrink the pool, new hits grow it); false
-    /// with fewer than 4 such pairs in the last 10 s.
-    bool OwnTickTrend(ObjectGuid guid, uint32 offsetMs, float& trend) const;
+    /// A projection of \a guid's own periodic damage (a Brewmaster's Stagger ticks) over \a lookAheadMs from now at the ticks'
+    /// current amount (\a flatAmount), kept to be scored against the ticks that land (one per 250 ms at most).
+    void NoteOwnForecast(ObjectGuid guid, uint32 lookAheadMs, float flatAmount);
+    /// The member's own ticks that landed over the forecasts' look-aheads, over the forecasts' amounts, for the forecasts
+    /// that ended in the last `OWN_FORECAST_SCORE_MS` (Purifying Brew, Quick Sip and brew cooldown reduction shrink the pool,
+    /// new hits grow it); false with fewer than 4 scored forecasts.
+    bool OwnForecastScale(ObjectGuid guid, float& scale) const;
     /// The learned share of swings that land for the key; 1.0 until >= 10 swings were seen.
     float LandedShare(uint32 entry, uint8 difficulty, bool victimTank) const;
     bool LearnedCast(uint32 entry, uint32 spellId, uint8 difficulty, float& total, float& hits, float& durationMs, uint32& casts) const;
@@ -202,7 +206,14 @@ private:
         std::array<double, 2> ShareLongApplied = { };
         std::array<double, 2> ShareLongAbsorbed = { };
         uint32 ShareLongMs = 0;
-        std::vector<std::pair<uint32, uint64>> OwnTicks;   // the member's own periodic ticks of the last 10 s: (ms, amount)
+        std::vector<std::pair<uint32, uint64>> OwnTicks;   // the member's own periodic ticks (ms, amount), OWN_TICK_KEEP_MS
+        struct OwnForecast
+        {
+            uint32 AtMs;
+            uint32 LookAheadMs;
+            float Amount;
+        };
+        std::vector<OwnForecast> OwnForecasts;
         uint32 FirstMs = 0;
         uint32 LastMs = 0;
         uint64 FirstDamage = 0;

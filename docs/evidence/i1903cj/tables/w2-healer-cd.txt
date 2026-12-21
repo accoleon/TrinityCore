@@ -1,0 +1,16 @@
+run 4: suffix | healer | stand | group cooldowns (s after the stand, party_incoming_6s_pct at the cast) | pre-heals gather/stand | direct heals tank/dps/self at the stand | tank, healer alive at +30 s
+sa | Kukokarnsa | 1797815626033 | Healing Tide Totem +1.5 (265); Spirit Link Totem +11.6 (715) | Riptide gather 1, Riptide stand 6 | 9/3/6 | alive, dead +28
+sb | Kukokarnsb | 1797816134464 | Healing Tide Totem +0.5 (516); Spirit Link Totem +10.7 (261) | Riptide gather 3, Riptide stand 3 | 0/1/6 | dead +7, dead +25
+sc | Kukokarnsc | 1797815660240 | Healing Tide Totem +0.5 (315); Spirit Link Totem +10.9 (611) | Riptide gather 1, Riptide stand 4 | 3/2/4 | dead +25, dead +25
+sd | Kukokarnsd | 1797815681689 | Healing Tide Totem +0.3 (298); Spirit Link Totem +10.5 (193) | Riptide gather 1, Riptide stand 5 | 10/5/1 | alive, dead +28
+se | Kukokarnse | 1797815692740 | Healing Tide Totem +0.4 (391); Spirit Link Totem +10.5 (607) | Riptide gather 1, Riptide stand 5 | 7/4/4 | alive, dead +27
+sf | Kukokarnsf | 1797815727487 | Healing Tide Totem +5.6 (220); Spirit Link Totem +16.3 (289) | Riptide gather 1, Riptide stand 6 | 6/5/2 | alive, alive
+sg | Kukokarnsg | 1797816253947 | none | Riptide gather 1, Riptide stand 4 | 4/0/2 | alive, alive
+sh | Kukokarnsh | 1797815755406 | Spirit Link Totem +2.5 (132); Healing Tide Totem +9.0 (602) | Riptide gather 1, Riptide stand 4 | 1/4/5 | dead +15, dead +22
+si | Kukokarnsi | 1797815764315 | none | Riptide gather 2, Riptide stand 4 | 5/3/2 | alive, alive
+ta | Healpalta | 1797815789916 | Aura Mastery +6.0 (230) | Holy Shock gather 2, Holy Shock stand 7 | 6/4/8 | alive, dead +29
+tb | Healdisctb | 1797815785868 | none | Power Word: Radiance stand 3, Power Word: Shield stand 3 | 7/5/2 | dead +28, dead +29
+tc | Healholytc | 1797815811421 | Divine Hymn +10.9 (557) | none | 6/5/2 | alive, alive
+td | Healdrutd | 1797815804967 | Tranquility +8.3 (464) | none | 3/0/2 | dead +8, dead +9
+te | Healmwte | 1797815831837 | none | none | 1/0/0 | dead +28, dead +5
+tf | Healevotf | no stand

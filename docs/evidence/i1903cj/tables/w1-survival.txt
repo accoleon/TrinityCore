@@ -1,0 +1,11 @@
+run 3: suffix | stand reached | tank death after stand s | healer death after stand s | wipes | max route pull | healer effective k/s on: tank / self / damage dealers (stand 0-30 s)
+qa | yes | +27.8 | +41.7 | 1 | 10 | 59 / 0 / 37
+qb | yes | +33.7 | +29.8 | 0 | 11 | 117 / 146 / 80
+qc | yes | +29.0 | +28.0 | 0 | 10 | 97 / 127 / 70
+qd | yes | +412.3 | +416.0 | 0 | 11 | 60 / 64 / 61
+qe | yes | +63.3 | +58.5 | 0 | 10 | 71 / 26 / 71
+qf | yes | +28.7 | +31.5 | 0 | 11 | 137 / 93 / 106
+qg | yes | +287.2 | +293.5 | 1 | 10 | 64 / 1 / 95
+qh | yes | +369.1 | +375.9 | 0 | 10 | 106 / 64 / 67
+qi | yes | none | none | 0 | 16 | 22 / 0 / 5
+stands 9/9; tank alive at +30 s 6/9, healer alive at +30 s 7/9; median tank death +48.5 s, healer +50.1 s; route pull 10 reached 9/9; median healer k/s tank/self/dps 71 / 64 / 70
