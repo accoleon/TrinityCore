@@ -32,13 +32,11 @@ TEST_CASE("A creature inside its reach arrives at once; one walking in after its
     CHECK(ArrivalMs(19.0f, 5.0f, 0.0f, 0) == NEVER_MS);
 }
 
-TEST_CASE("Swings inside the look-ahead: the swings due from the attack timer in reach, the time left after the arrival walking in", "[BotHealProjectMath]")
+TEST_CASE("Swings inside the look-ahead: the swing rate in reach, the time left after the arrival walking in", "[BotHealProjectMath]")
 {
-    // in reach: the swing at the timer, then one per attack time
-    CHECK(SwingsWithin(2500, 0, 2000, false) == Approx(2.0f));
-    CHECK(SwingsWithin(2500, 600, 2000, false) == Approx(1.0f));
+    // in reach: at least one swing, then look-ahead / attack time
+    CHECK(SwingsWithin(2500, 0, 2000, false) == Approx(1.25f));
     CHECK(SwingsWithin(2500, 2400, 4000, false) == Approx(1.0f));
-    CHECK(SwingsWithin(2500, 0, 1000, false) == Approx(3.0f));
     CHECK(SwingsWithin(2500, 2600, 2000, false) == Approx(0.0f));
     // walking in: (look-ahead - arrival) / attack time
     CHECK(SwingsWithin(6000, 2000, 2000, true) == Approx(2.0f));

@@ -988,6 +988,18 @@ bool SpellHistory::HasCharge(uint32 chargeCategoryId) const
     return itr == _categoryCharges.end() || int32(itr->second.size()) < maxCharges;
 }
 
+SpellHistory::Duration SpellHistory::GetNextChargeRemaining(uint32 chargeCategoryId) const
+{
+    if (HasCharge(chargeCategoryId))
+        return Duration::zero();
+    auto itr = _categoryCharges.find(chargeCategoryId);
+    if (itr == _categoryCharges.end() || itr->second.empty())
+        return Duration::zero();
+    TimePoint const now = time_point_cast<Duration>(GameTime::GetTime<Clock>());
+    TimePoint const end = itr->second.front().RechargeEnd;
+    return end > now ? std::chrono::duration_cast<Duration>(end - now) : Duration::zero();
+}
+
 int32 SpellHistory::GetMaxCharges(uint32 chargeCategoryId) const
 {
     SpellCategoryEntry const* chargeCategoryEntry = sSpellCategoryStore.LookupEntry(chargeCategoryId);

@@ -146,7 +146,7 @@ bool MeleeSwingDelayMs(Unit* enemy, uint32& delayMs)
 
 bool ChasesIntoMelee(Unit* enemy, Unit* victim)
 {
-    MovementGenerator const* const generator = enemy->GetMotionMaster()->GetCurrentMovementGenerator(MOTION_SLOT_DEFAULT);
+    MovementGenerator const* const generator = enemy->GetMotionMaster()->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE);
     if (!generator || generator->GetMovementGeneratorType() != CHASE_MOTION_TYPE)
         return false;
     ChaseMovementGenerator const* const chase = static_cast<ChaseMovementGenerator const*>(generator);

@@ -217,6 +217,8 @@ public:
 
     void ResetAllCharges();
     bool HasCharge(uint32 chargeCategoryId) const;
+    /// Time until the category's next charge is back (zero while one is ready).
+    Duration GetNextChargeRemaining(uint32 chargeCategoryId) const;
     int32 GetMaxCharges(uint32 chargeCategoryId) const;
     /// The banked charges of \a chargeCategoryId available right now (`HasCharge` read as
     /// a count); 0 when the category is not charge-limited.

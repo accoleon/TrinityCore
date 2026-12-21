@@ -1057,10 +1057,11 @@ namespace
     constexpr uint32 SPELL_STAGGER_DAMAGE = 124255;
     constexpr uint32 SPELL_PURIFYING_BREW_PROJECTION = 119582;
 
-    /// The share of \a member's Stagger ticks left after the Purifying Brew it has ready, and when it purifies (its global
-    /// cooldown's end): a Brewmaster with a charge spends it on its pool (`268_brewmaster.dsl`), and the brew clears
-    /// EFFECT_0 percent of the pool, at least EFFECT_1 percent of its maximum health, shrinking the drain by the same share
-    /// (`spell_monk_purifying_brew`). 1 without a charge or a pool.
+    /// The share of \a member's Stagger ticks left after its next Purifying Brew, and when it purifies: a Brewmaster spends a
+    /// charge on its pool as soon as one is back (`268_brewmaster.dsl`), so the brew lands at its global cooldown's end or
+    /// when its next charge recovers, whichever is later. The brew clears EFFECT_0 percent of the pool, at least EFFECT_1
+    /// percent of its maximum health, shrinking the drain by the same share (`spell_monk_purifying_brew`). 1 without the
+    /// spell or a pool; \a purifyAtMs past any look-ahead when the brew is on a cooldown of its own.
     float StaggerLeftAfterPurify(Unit* member, uint32& purifyAtMs)
     {
         purifyAtMs = 0;
@@ -1068,12 +1069,14 @@ namespace
         if (!player || !player->HasSpell(SPELL_PURIFYING_BREW_PROJECTION))
             return 1.0f;
         SpellInfo const* const brew = sSpellMgr->GetSpellInfo(SPELL_PURIFYING_BREW_PROJECTION, DIFFICULTY_NONE);
-        if (!brew || brew->GetEffects().size() < 2 || !player->GetSpellHistory()->IsReady(brew))
+        if (!brew || brew->GetEffects().size() < 2 || player->GetSpellHistory()->HasCooldown(brew))
             return 1.0f;
         int64 const pool = StaggerPool(member);
         if (pool <= 0)
             return 1.0f;
-        purifyAtMs = uint32(std::max<int64>(0, player->GetSpellHistory()->GetRemainingGlobalCooldown(brew).count()));
+        SpellHistory const* const history = player->GetSpellHistory();
+        purifyAtMs = uint32(std::max<int64>({ 0, history->GetRemainingGlobalCooldown(brew).count(),
+            history->GetNextChargeRemaining(brew->ChargeCategoryId).count() }));
         return BotHealProjectMath::PurifyLeft(double(pool), brew->GetEffect(EFFECT_0).CalcValue(player),
             brew->GetEffect(EFFECT_1).CalcValue(player), double(member->GetMaxHealth()));
     }

@@ -44,18 +44,19 @@ namespace BotHealProjectMath
         return ms >= float(NEVER_MS) ? NEVER_MS : uint32(ms);
     }
 
-    /// The swings one melee stream lands inside \a lookAheadMs. A creature inside reach swings at its attack timer \a firstMs,
-    /// then once per attack time: `1 + (look-ahead - timer) / attack time` whole swings (the timer is read, so the count is
-    /// the swings due, not the stream's rate). A creature still walking in counts the part of the look-ahead left after it
-    /// arrives, `(look-ahead - arrival) / attack time`.
+    /// The swings one melee stream lands inside \a lookAheadMs. A creature inside reach whose next swing is due within the
+    /// look-ahead counts its swing rate, at least one swing (`max(1, look-ahead / attack time)`): the attack timer of a
+    /// creature in reach is not a reliable swing time (it reads 0 while the creature turns or steps), and the rate holds a
+    /// look-ahead that straddles two swings to the stream's rate. A creature still walking in counts the part of the
+    /// look-ahead left after it arrives, `(look-ahead - arrival) / attack time`.
     inline float SwingsWithin(uint32 lookAheadMs, uint32 firstMs, uint32 intervalMs, bool arriving)
     {
-        uint32 const interval = std::max<uint32>(1, intervalMs);
+        float const interval = float(std::max<uint32>(1, intervalMs));
         if (firstMs > lookAheadMs)
             return 0.0f;
         if (arriving)
-            return float(lookAheadMs - firstMs) / float(interval);
-        return float(1 + (lookAheadMs - firstMs) / interval);
+            return float(lookAheadMs - firstMs) / interval;
+        return std::max(1.0f, float(lookAheadMs) / interval);
     }
 
     /// The ticks of a periodic aura effect inside \a lookAheadMs: the next one at \a timerMs (at least 1 ms), then one per
