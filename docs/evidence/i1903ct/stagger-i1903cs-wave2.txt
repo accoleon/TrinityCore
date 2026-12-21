@@ -1,0 +1,10 @@
+Viadokwa       alive  30.4s pool_in  38.25M ticks  3.61M pool change +0.38M cleared(ref method) 0.90 cleared(rows) 0.67
+Viadokwb       alive  22.1s pool_in  27.75M ticks  4.11M pool change +1.19M cleared(ref method) 0.81 cleared(rows) 0.50
+Viadokwc       alive  32.0s pool_in  36.07M ticks  3.79M pool change +1.52M cleared(ref method) 0.85 cleared(rows) 0.66
+Viadokwd       alive  32.0s pool_in  35.14M ticks  4.29M pool change +4.01M cleared(ref method) 0.76 cleared(rows) 0.63
+Viadokwf       alive  32.0s pool_in  30.31M ticks  4.57M pool change +3.95M cleared(ref method) 0.72 cleared(rows) 0.49
+Viadokwg       alive  19.3s pool_in  24.34M ticks  3.04M pool change -1.64M cleared(ref method) 0.94 cleared(rows) 0.60
+Viadokwh       alive  15.2s pool_in  17.32M ticks  1.85M pool change +2.02M cleared(ref method) 0.78 cleared(rows) 0.40
+Viadokwi       alive  23.3s pool_in  12.49M ticks  2.08M pool change +1.10M cleared(ref method) 0.75 cleared(rows) 0.55
+Viadokwj       alive  32.0s pool_in   3.26M ticks  0.62M pool change +0.05M cleared(ref method) 0.79 cleared(rows) 0.61
+pooled: cleared share by the reference method 0.82, by our rows 0.58

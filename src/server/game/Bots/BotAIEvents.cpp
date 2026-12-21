@@ -359,6 +359,7 @@ void BotAI::NoteWhiteHitDone(Unit* attacker, Unit* victim, WeaponAttackType attT
         .Real("phys_pct", bot->m_activePlayerData->ModDamageDonePercent[SPELL_SCHOOL_NORMAL])
         .Real("auto_pct", autoPct).Real("total_pct", bot->GetPctModifierValue(unitMod, TOTAL_PCT))
         .Real("vers_pct", bot->GetRatingBonusValue(CR_VERSATILITY_DAMAGE_DONE) + bot->GetTotalAuraModifier(SPELL_AURA_MOD_VERSATILITY))
+        .Real("crit_pct", bot->m_activePlayerData->CritPercentage).Real("primary", bot->GetStat(bot->GetPrimaryStat()))
         .Str("auras", auras).Emit();
 }
 
