@@ -17,6 +17,7 @@
 
 #include "AreaTrigger.h"
 #include "AreaTriggerAI.h"
+#include "Containers.h"
 #include "Creature.h"
 #include "GameObject.h"
 #include "GameTime.h"
@@ -30,6 +31,7 @@
 #include "ScriptMgr.h"
 #include "ScriptedCreature.h"
 #include "ScriptedGossip.h"
+#include "SmartAI.h"
 #include "SpellAuraEffects.h"
 #include "SpellInfo.h"
 #include "SpellScript.h"
@@ -38,6 +40,7 @@
 #include "ThreatManager.h"
 #include "Vehicle.h"
 #include "den_of_nalorakk.h"
+#include <algorithm>
 
 namespace DenOfNalorakkTraversalScripts
 {
@@ -1078,6 +1081,86 @@ class spell_den_of_nalorakk_burn_incense : public SpellScript
     }
 };
 
+namespace DenOfNalorakkRazorDive
+{
+enum
+{
+    SPELL_RAZOR_DIVE_BLEED = 1238439,
+    STORED_VICTIM_ID       = 1238440     // the Striker's SmartScript stored-target list holding its previous dive victim
+};
+
+constexpr float DiveRange = 50.0f;
+constexpr int32 KeepVictimPct = 27;
+}
+
+// 1238440 - Razor Dive (Keen-Eyed Striker 241816/245752)
+// The dive goes to a random player on the Striker's threat list other than its top threat, alive, within 50 yd and sight,
+// and not bleeding from any Striker's Razor Dive 1238439 (10 s): the Strikers of one pack spread over the party. When its
+// previous victim is among those players the Striker dives it again at KeepVictimPct, else the pick is uniform. The
+// previous victim is kept in the Striker's own SmartScript stored-target list, so it dies with the creature. With no
+// player outside the bleed the SmartAI pick stands. The pick is logged at INFO on scripts.nalorakk.
+class spell_den_of_nalorakk_razor_dive : public SpellScript
+{
+    void OnPrecast() override
+    {
+        Creature* const striker = GetCaster()->ToCreature();
+        if (!striker)
+            return;
+        Spell* const spell = GetSpell();
+        Unit* picked = spell->m_targets.GetUnitTarget();
+        SmartAI* const smart = dynamic_cast<SmartAI*>(striker->AI());
+
+        Player* previous = nullptr;
+        if (smart)
+            if (ObjectVector const* stored = smart->GetScript()->GetStoredTargetVector(DenOfNalorakkRazorDive::STORED_VICTIM_ID, *striker))
+                if (!stored->empty())
+                    previous = Object::ToPlayer(stored->front());
+
+        std::vector<Player*> candidates;
+        bool top = true;
+        for (ThreatReference const* ref : striker->GetThreatManager().GetSortedThreatList())
+        {
+            if (top)
+            {
+                top = false;
+                continue;
+            }
+            Player* const player = ref->GetVictim()->ToPlayer();
+            if (!player || !player->IsAlive() || player->HasAura(DenOfNalorakkRazorDive::SPELL_RAZOR_DIVE_BLEED)
+                || !striker->IsValidAttackTarget(player) || !striker->IsWithinDistInMap(player, DenOfNalorakkRazorDive::DiveRange)
+                || !striker->IsWithinLOSInMap(player))
+                continue;
+            candidates.push_back(player);
+        }
+
+        char const* how = "smart pick (every player bleeding)";
+        if (!candidates.empty())
+        {
+            bool const previousValid = previous && std::find(candidates.begin(), candidates.end(), previous) != candidates.end();
+            if (previousValid && roll_chance(DenOfNalorakkRazorDive::KeepVictimPct))
+            {
+                picked = previous;
+                how = "kept";
+            }
+            else
+            {
+                picked = Trinity::Containers::SelectRandomContainerElement(candidates);
+                how = !previous ? "first" : !previousValid ? "random (previous not a candidate)" : picked == previous ? "random (same)" : "random (changed)";
+            }
+            spell->m_targets.SetUnitTarget(picked);
+        }
+
+        if (!picked)
+            return;
+        if (smart)
+            smart->GetScript()->StoreTargetList({ picked }, DenOfNalorakkRazorDive::STORED_VICTIM_ID);
+        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Keen-Eyed Striker {}: Razor Dive at {} ({}, {} candidates)", GameTime::GetGameTimeMS(),
+            striker->GetInstanceId(), striker->GetGUID().ToString(), picked->GetName(), how, candidates.size());
+    }
+
+    void Register() override { }
+};
+
 void AddSC_den_of_nalorakk()
 {
     RegisterSpellScript(spell_den_of_nalorakk_burn_incense);
@@ -1104,4 +1187,5 @@ void AddSC_den_of_nalorakk()
     RegisterDenOfNalorakkCreatureAI(npc_den_of_nalorakk_volatile_totem);
     RegisterSpellScript(spell_den_of_nalorakk_rumbling_ward);
     RegisterSpellAndAuraScriptPair(spell_den_of_nalorakk_feast_of_misery, spell_den_of_nalorakk_feast_of_misery_aura);
+    RegisterSpellScript(spell_den_of_nalorakk_razor_dive);
 }

@@ -1,0 +1,454 @@
+== reference shaman health from the stand 31.0 s (max health ?)
+  +0:37-71 +2:59-72 +4:60-81 +6:41-63 +8:34-57 +10:20-80 +12:47-100 +14:27-70 +16:34-91 +18:47-74 +20:70-98 +22:54-73 +24:66-84 +26:39-90 +28:82-100 +30:69-95
+  health % over the window: min 20 median 68; share of readings under 70: 0.57, under 50: 0.19
+  damage taken (amount+absorbed) k/s by ability: ; total 0
+  heal casts: time spell>target own health %
+    +0.1 Nature's Swiftness>NPC own 37%
+    +0.7 Astral Shift>NPC own 37%
+    +1.2 Stormstream Totem>NPC own 63%
+    +1.2 Chain Heal>self own 70%
+    +2.4 Chain Heal>self own 68%
+    +3.3 Bloodlust>NPC own 65%
+    +4.8 Chain Heal>self own 80%
+    +5.2 Soulcoiler Ritual Vessel>NPC own 74%
+    +7.5 Surging Totem>NPC own 50%
+    +8.4 Unleash Life>self own 52%
+    +9.5 Riptide>self own 56%
+    +11.0 Spiritwalker's Grace>NPC own 33%
+    +11.3 Healing Wave>self own 68%
+    +12.8 Healing Wave>self own 100%
+    +12.8 Purify Spirit>self own 118%
+    +14.0 Healing Stream Totem>NPC own 47%
+    +14.0 Chain Heal>Warrior own 65%
+    +16.3 Healing Wave>self own 59%
+    +16.3 Riptide>self own 83%
+    +18.5 Chain Heal>Warrior own 58%
+    +20.2 Chain Heal>self own 94%
+    +20.2 Riptide>Monk own 94%
+    +22.5 Healing Wave>Monk own 71%
+    +24.0 Healing Wave>self own 72%
+    +24.1 Liquid Luster>NPC own 72%
+    +24.4 Healing Stream Totem>NPC own 73%
+    +24.4 Chain Heal>Monk own 83%
+    +25.0 Totemic Projection>NPC own 65%
+    +27.1 Healing Wave>self own 87%
+    +27.6 Riptide>Monk own 89%
+    +28.8 Blood Fury>NPC own 83%
+    +28.8 Healing Tide Totem>NPC own 83%
+    +28.8 Chain Heal>self own 90%
+    +31.0 Chain Heal>Rogue own 69%
+    +31.0 Riptide>Rogue own 69%
+  Healing Wave on itself: time raw (effective, overheal) crit, health after
+    +11.26 546k (546k, 0k) crit -> 68%
+    +12.80 459k (247k, 213k) crit -> 100%
+    +16.34 266k (266k, 0k) -> 59%
+    +24.01 270k (270k, 0k) -> 72%
+    +27.09 556k (556k, 0k) crit -> 87%
+  buffs on it (Unleash Life, Nature's Swiftness, Tidal Waves, Spiritwalker's Grace, Earth Shield, Water Shield, Astral Shift, ...)
+    -3.00 refreshbuff Lustrous Gleam 1295147
+    -3.00 removebuff Liquid Luster 1295132
+    -3.00 removebuff Lustrous Gleam 1295147
+    -2.91 removebuff Ancestral Vigor 207400
+    -2.46 removebuff Ghost Wolf 2645
+    -2.46 removebuff Spirit Wolf 260881
+    -2.46 applybuff Wind Barrier 457387
+    -2.41 applybuff Rune of Critical Power 1287772
+    -2.40 applybuff Rune of Lingering 1287665
+    -1.19 refreshbuff Tidal Waves 53390
+    -1.19 refreshbuff Riptide 61295
+    -1.17 applybuff Ancestral Vigor 207400
+    -0.13 removebuff Wind Barrier 457387
+    +0.12 applybuff Nature's Swiftness 378081
+    +0.12 applybuff Stormstream Totem 1267089
+    +0.66 applybuff Astral Shift 108271
+    +1.22 removebuff Stormstream Totem 1267089
+    +1.22 applybuff Elemental Resistance 462568
+    +1.22 applybuff Elemental Resistance 462568
+    +1.22 applybuff Elemental Resistance 462568
+    +1.22 applybuff Coalescing Water 470077
+    +1.24 applybuff Ancestral Vigor 207400
+    +1.26 applybuff Ancestral Vigor 207400
+    +1.26 applybuff Ancestral Vigor 207400
+    +1.26 applybuff Ancestral Vigor 207400
+    +1.26 refreshbuff Ancestral Vigor 207400
+    +1.35 refreshbuff Earthliving Weapon 382024
+    +2.38 applybuffstack Coalescing Water 470077
+    +2.38 removebuff Nature's Swiftness 378081
+    +2.38 refreshbuff Ancestral Vigor 207400
+    +2.41 refreshbuff Ancestral Vigor 207400
+    +2.41 refreshbuff Ancestral Vigor 207400
+    +2.41 refreshbuff Ancestral Vigor 207400
+    +2.41 refreshbuff Ancestral Vigor 207400
+    +2.49 applybuff Earthliving Weapon 382024
+    +2.75 applybuff Elemental Resistance 462568
+    +2.76 refreshbuff Elemental Resistance 462568
+    +2.76 refreshbuff Elemental Resistance 462568
+    +2.86 applybuffstack Rune of Critical Power 1287772
+    +2.86 applybuff Rune of Lingering 1287665
+    +2.99 applybuff Condensation 1300642
+    +3.04 applybuff Devastating Power 1310414
+    +3.04 applybuffstack Devastating Power 1310414
+    +3.26 applybuff Bloodlust 2825
+    +3.26 applybuff Bloodlust 2825
+    +3.26 applybuff Bloodlust 2825
+    +3.26 applybuff Bloodlust 2825
+    +3.26 applybuff Bloodlust 2825
+    +3.88 removebuff Condensation 1300642
+    +4.23 removebuff Elemental Resistance 462568
+    +4.28 refreshbuff Elemental Resistance 462568
+    +4.28 applybuff Elemental Resistance 462568
+    +4.28 refreshbuff Elemental Resistance 462568
+    +4.76 applybuff Condensation 1300642
+    +4.77 applybuff Arcanoweave Insight 1229746
+    +4.79 applybuff Arcanoweave Insight 1229746
+    +4.80 applybuffstack Devastating Power 1310414
+    +4.83 applybuff Soul Fang Alacrity 1305360
+    +4.84 refreshbuff Coalescing Water 470077
+    +4.84 removebuffstack Tidal Waves 53390
+    +4.84 refreshbuff Tidal Waves 53390
+    +4.84 refreshbuff Ancestral Vigor 207400
+    +4.88 refreshbuff Ancestral Vigor 207400
+    +4.88 refreshbuff Ancestral Vigor 207400
+    +4.88 refreshbuff Ancestral Vigor 207400
+    +4.88 applybuff Ancestral Vigor 207400
+    +4.90 removebuff Condensation 1300642
+    +4.90 removebuff Devastating Power 1310414
+    +4.90 applybuff Devastating Power 1310414
+    +5.07 removebuff Riptide 61295
+    +5.16 applybuff Soulcoiler Ritual Vessel 1291894
+    +5.60 removebuff Rune of Lingering 1287665
+    +5.81 refreshbuff Elemental Resistance 462568
+    +5.81 refreshbuff Elemental Resistance 462568
+    +5.81 refreshbuff Elemental Resistance 462568
+    +6.09 applybuff Condensation 1300642
+    +6.28 refreshbuff Earthliving Weapon 382024
+    +6.76 applybuff Soulcoil Barrier 1307578
+    +6.88 removebuff Condensation 1300642
+    +6.94 refreshbuff Elemental Resistance 462568
+    +6.96 refreshbuff Elemental Resistance 462568
+    +6.96 applybuff Elemental Resistance 462568
+    +7.16 removebuff Soulcoiler Ritual Vessel 1291894
+    +7.25 applybuff Soulcoil Barrier 1307578
+    +7.42 applybuff Condensation 1300642
+    +7.54 applybuff Whirling Earth 453406
+    +7.54 applybuff Whirling Air 453409
+    +7.54 applybuff Whirling Water 453407
+    +7.54 applybuff Amplification Core 456369
+    +7.54 applybuff Healing Rain 1307888
+    +7.59 removebuffstack Rune of Critical Power 1287772
+    +7.59 refreshbuff Rune of Critical Power 1287772
+    +7.81 applybuff Soulcoil Barrier 1307578
+    +7.88 removebuff Condensation 1300642
+    +8.09 refreshbuff Elemental Resistance 462568
+    +8.09 refreshbuff Elemental Resistance 462568
+    +8.09 refreshbuff Elemental Resistance 462568
+    +8.25 refreshbuff Earthliving Weapon 382024
+    +8.36 applybuff Soulcoil Barrier 1307578
+    +8.42 applybuff Unleash Life 73685
+    +8.72 applybuff Condensation 1300642
+    +8.74 applybuff Soulcoil Barrier 1307578
+    +8.77 applybuffstack Devastating Power 1310414
+    +8.77 applybuffstack Devastating Power 1310414
+    +8.77 refreshbuff Devastating Power 1310414
+    +8.87 applybuff Condensation 1300642
+    +8.89 removebuff Condensation 1300642
+    +9.09 removebuff Condensation 1300642
+    +9.24 refreshbuff Elemental Resistance 462568
+    +9.24 refreshbuff Elemental Resistance 462568
+    +9.24 refreshbuff Elemental Resistance 462568
+    +9.49 applybuff Riptide 61295
+    +9.50 applybuffstack Tidal Waves 53390
+    +9.50 removebuff Unleash Life 73685
+    +9.50 removebuff Coalescing Water 470077
+    +9.50 refreshbuff Ancestral Vigor 207400
+    +9.51 applybuff Riptide 61295
+    +9.52 refreshbuff Ancestral Vigor 207400
+    +9.76 removebuff Soulcoil Barrier 1307578
+    +10.09 removebuff Soulcoil Barrier 1307578
+    +10.09 removebuff Soulcoil Barrier 1307578
+    +10.17 applybuff Condensation 1300642
+    +10.21 applybuffstack Devastating Power 1310414
+    +10.26 removebuff Devastating Power 1310414
+    +10.26 applybuff Devastating Power 1310414
+    +10.37 refreshbuff Elemental Resistance 462568
+    +10.37 refreshbuff Elemental Resistance 462568
+    +10.37 refreshbuff Elemental Resistance 462568
+    +10.44 removebuff Earthliving Weapon 382024
+    +10.85 removebuff Rune of Lingering 1287665
+    +10.88 removebuff Condensation 1300642
+    +10.96 applybuff Spiritwalker's Grace 79206
+    +11.09 removebuff Soulcoil Barrier 1307578
+    +11.19 removebuff Elemental Resistance 462568
+    +11.26 applybuff Coalescing Water 470077
+    +11.26 removebuff Whirling Air 453409
+    +11.26 removebuffstack Tidal Waves 53390
+    +11.26 refreshbuff Tidal Waves 53390
+    +11.26 applybuffstack Coalescing Water 470077
+    +11.26 removebuff Whirling Water 453407
+    +11.26 refreshbuff Coalescing Water 470077
+    +11.26 refreshbuff Ancestral Vigor 207400
+    +11.30 refreshbuff Ancestral Vigor 207400
+    +11.30 refreshbuff Ancestral Vigor 207400
+    +11.49 applybuff Condensation 1300642
+    +11.52 refreshbuff Elemental Resistance 462568
+    +11.52 applybuff Elemental Resistance 462568
+    +11.52 refreshbuff Elemental Resistance 462568
+    +11.57 applybuff Earthliving Weapon 382024
+    +11.89 removebuff Condensation 1300642
+    +12.41 removebuff Ancestral Vigor 207400
+    +12.57 applybuff Condensation 1300642
+    +12.66 refreshbuff Elemental Resistance 462568
+    +12.66 refreshbuff Elemental Resistance 462568
+    +12.66 refreshbuff Elemental Resistance 462568
+    +12.67 removebuff Astral Shift 108271
+    +12.80 refreshbuff Coalescing Water 470077
+    +12.80 removebuff Tidal Waves 53390
+    +12.81 applybuff Condensation 1300642
+    +12.81 refreshbuff Ancestral Vigor 207400
+    +12.85 removebuff Rune of Critical Power 1287772
+    +12.88 removebuff Condensation 1300642
+    +13.79 refreshbuff Elemental Resistance 462568
+    +13.79 refreshbuff Elemental Resistance 462568
+    +13.79 refreshbuff Elemental Resistance 462568
+    +13.89 applybuff Condensation 1300642
+    +13.91 refreshbuff Earthliving Weapon 382024
+    +13.91 applybuff Earthliving Weapon 382024
+    +13.93 applybuffstack Devastating Power 1310414
+    +13.98 refreshbuff Elemental Resistance 462568
+    +13.98 refreshbuff Elemental Resistance 462568
+    +13.98 refreshbuff Coalescing Water 470077
+    +14.00 refreshbuff Earthliving Weapon 382024
+    +14.00 refreshbuff Ancestral Vigor 207400
+    +14.01 applybuff Earthliving Weapon 382024
+    +14.01 refreshbuff Ancestral Vigor 207400
+    +14.01 applybuff Earthliving Weapon 382024
+    +14.01 refreshbuff Ancestral Vigor 207400
+    +14.01 applybuff Earthliving Weapon 382024
+    +14.01 refreshbuff Ancestral Vigor 207400
+    +14.01 refreshbuff Earthliving Weapon 382024
+    +14.01 refreshbuff Ancestral Vigor 207400
+    +14.06 removebuff Whirling Earth 453406
+    +14.12 applybuff Condensation 1300642
+    +14.28 removebuff Elemental Resistance 462568
+    +14.75 removebuff Condensation 1300642
+    +14.90 removebuff Condensation 1300642
+    +14.93 refreshbuff Elemental Resistance 462568
+    +14.93 refreshbuff Elemental Resistance 462568
+    +14.93 refreshbuff Elemental Resistance 462568
+    +15.05 removebuff Condensation 1300642
+    +15.13 refreshbuff Elemental Resistance 462568
+    +15.13 refreshbuff Elemental Resistance 462568
+    +15.21 applybuff Condensation 1300642
+    +15.25 applybuffstack Devastating Power 1310414
+    +15.25 refreshbuff Devastating Power 1310414
+    +15.43 applybuff Condensation 1300642
+    +16.08 refreshbuff Elemental Resistance 462568
+    +16.08 refreshbuff Elemental Resistance 462568
+    +16.08 applybuff Elemental Resistance 462568
+    +16.28 refreshbuff Elemental Resistance 462568
+    +16.28 refreshbuff Elemental Resistance 462568
+    +16.34 refreshbuff Coalescing Water 470077
+    +16.34 refreshbuff Riptide 61295
+    +16.34 applybuff Tidal Waves 53390
+    +16.34 refreshbuff Ancestral Vigor 207400
+    +16.34 removebuff Coalescing Water 470077
+    +16.34 refreshbuff Ancestral Vigor 207400
+    +16.52 applybuff Condensation 1300642
+    +16.73 applybuff Condensation 1300642
+    +16.76 removebuff Condensation 1300642
+    +16.83 removebuff Soul Fang Alacrity 1305360
+    +17.23 refreshbuff Elemental Resistance 462568
+    +17.23 refreshbuff Elemental Resistance 462568
+    +17.23 refreshbuff Elemental Resistance 462568
+    +17.42 refreshbuff Elemental Resistance 462568
+    +17.42 refreshbuff Elemental Resistance 462568
+    +17.49 removebuff Condensation 1300642
+    +17.72 removebuff Elemental Resistance 462568
+    +17.84 applybuff Condensation 1300642
+    +17.86 applybuff Venomcursed Mastery 1307922
+    +17.90 removebuff Condensation 1300642
+    +18.03 applybuff Condensation 1300642
+    +18.03 removebuffstack Devastating Power 1310414
+    +18.03 refreshbuff Devastating Power 1310414
+    +18.03 removebuffstack Devastating Power 1310414
+    +18.36 refreshbuff Elemental Resistance 462568
+    +18.37 refreshbuff Elemental Resistance 462568
+    +18.37 refreshbuff Elemental Resistance 462568
+    +18.51 applybuff Coalescing Water 470077
+    +18.51 removebuff Tidal Waves 53390
+    +18.52 refreshbuff Ancestral Vigor 207400
+    +18.55 refreshbuff Ancestral Vigor 207400
+    +18.55 refreshbuff Ancestral Vigor 207400
+    +18.55 applybuff Ancestral Vigor 207400
+    +18.55 refreshbuff Ancestral Vigor 207400
+    +18.55 refreshbuff Elemental Resistance 462568
+    +18.55 refreshbuff Elemental Resistance 462568
+    +19.22 applybuffstack Devastating Power 1310414
+    +19.22 applybuffstack Devastating Power 1310414
+    +19.22 refreshbuff Devastating Power 1310414
+    +19.41 applybuff Condensation 1300642
+    +19.51 refreshbuff Elemental Resistance 462568
+    +19.51 refreshbuff Elemental Resistance 462568
+    +19.51 refreshbuff Elemental Resistance 462568
+    +19.70 refreshbuff Elemental Resistance 462568
+    +19.70 refreshbuff Elemental Resistance 462568
+    +19.81 removebuffstack Devastating Power 1310414
+    +19.95 removebuff Earthliving Weapon 382024
+    +20.23 applybuffstack Coalescing Water 470077
+    +20.23 applybuff Tidal Waves 53390
+    +20.24 refreshbuff Ancestral Vigor 207400
+    +20.24 refreshbuff Riptide 61295
+    +20.25 removebuff Coalescing Water 470077
+    +20.26 refreshbuff Ancestral Vigor 207400
+    +20.26 refreshbuff Ancestral Vigor 207400
+    +20.26 refreshbuff Ancestral Vigor 207400
+    +20.26 refreshbuff Ancestral Vigor 207400
+    +20.26 refreshbuff Ancestral Vigor 207400
+    +20.62 applybuff Soul Fang Alacrity 1305360
+    +20.65 refreshbuff Elemental Resistance 462568
+    +20.65 refreshbuff Elemental Resistance 462568
+    +20.65 refreshbuff Elemental Resistance 462568
+    +20.72 removebuff Condensation 1300642
+    +20.78 applybuff Condensation 1300642
+    +20.84 refreshbuff Elemental Resistance 462568
+    +20.84 refreshbuff Elemental Resistance 462568
+    +20.87 applybuff Rune of Critical Power 1287772
+    +20.87 applybuff Rune of Lingering 1287665
+    +20.87 removebuff Condensation 1300642
+    +20.90 removebuff Condensation 1300642
+    +21.79 refreshbuff Elemental Resistance 462568
+    +21.80 applybuff Elemental Resistance 462568
+    +21.80 refreshbuff Elemental Resistance 462568
+    +21.98 refreshbuff Elemental Resistance 462568
+    +21.98 refreshbuff Elemental Resistance 462568
+    +22.12 applybuff Condensation 1300642
+    +22.16 removebuff Condensation 1300642
+    +22.50 applybuff Coalescing Water 470077
+    +22.50 removebuff Tidal Waves 53390
+    +22.52 refreshbuff Ancestral Vigor 207400
+    +22.82 refreshbuff Elemental Resistance 462568
+    +22.82 refreshbuff Elemental Resistance 462568
+    +22.82 refreshbuff Elemental Resistance 462568
+    +23.03 removebuff Earthliving Weapon 382024
+    +23.03 removebuff Earthliving Weapon 382024
+    +23.03 removebuff Earthliving Weapon 382024
+    +23.14 refreshbuff Elemental Resistance 462568
+    +23.14 refreshbuff Elemental Resistance 462568
+    +23.42 removebuff Elemental Resistance 462568
+    +23.44 applybuff Condensation 1300642
+    +23.76 removebuffstack Devastating Power 1310414
+    +23.76 removebuff Devastating Power 1310414
+    +23.76 applybuff Devastating Power 1310414
+    +23.96 applybuffstack Devastating Power 1310414
+    +24.01 applybuffstack Coalescing Water 470077
+    +24.01 refreshbuff Ancestral Vigor 207400
+    +24.04 removebuff Devastating Power 1310414
+    +24.04 applybuff Devastating Power 1310414
+    +24.10 applybuff Liquid Luster 1295132
+    +24.10 applybuff Lustrous Gleam 1295147
+    +24.22 removebuff Soulcoil Barrier 1307578
+    +24.22 removebuff Condensation 1300642
+    +24.30 refreshbuff Elemental Resistance 462568
+    +24.30 refreshbuff Elemental Resistance 462568
+    +24.43 refreshbuff Elemental Resistance 462568
+    +24.43 refreshbuff Elemental Resistance 462568
+    +24.43 refreshbuff Coalescing Water 470077
+    +24.44 refreshbuff Ancestral Vigor 207400
+    +24.45 refreshbuff Ancestral Vigor 207400
+    +24.45 refreshbuff Ancestral Vigor 207400
+    +24.45 refreshbuff Ancestral Vigor 207400
+    +24.45 refreshbuff Ancestral Vigor 207400
+    +24.54 applybuff Earthliving Weapon 382024
+    +24.59 removebuff Ancestral Vigor 207400
+    +24.76 applybuff Condensation 1300642
+    +24.78 removebuff Arcanoweave Insight 1229746
+    +24.79 applybuffstack Devastating Power 1310414
+    +24.80 removebuff Arcanoweave Insight 1229746
+    +24.80 removebuff Elemental Resistance 462568
+    +25.22 removebuffstack Devastating Power 1310414
+    +25.22 refreshbuff Devastating Power 1310414
+    +25.43 removebuff Condensation 1300642
+    +25.45 refreshbuff Elemental Resistance 462568
+    +25.45 refreshbuff Elemental Resistance 462568
+    +25.57 refreshbuff Elemental Resistance 462568
+    +25.58 refreshbuff Elemental Resistance 462568
+    +25.70 removebuff Earthliving Weapon 382024
+    +25.72 removebuff Earthliving Weapon 382024
+    +25.98 removebuff Spiritwalker's Grace 79206
+    +26.08 applybuff Condensation 1300642
+    +26.11 applybuff Halazzi's Rite 1297663
+    +26.59 refreshbuff Elemental Resistance 462568
+    +26.59 refreshbuff Elemental Resistance 462568
+    +26.73 refreshbuff Elemental Resistance 462568
+    +26.73 refreshbuff Elemental Resistance 462568
+    +26.90 removebuff Condensation 1300642
+    +27.09 refreshbuff Coalescing Water 470077
+    +27.09 applybuffstack Rune of Critical Power 1287772
+    +27.09 refreshbuff Ancestral Vigor 207400
+    +27.11 applybuff Rune of Lingering 1287665
+    +27.42 applybuff Condensation 1300642
+    +27.51 removebuff Riptide 61295
+    +27.56 applybuff Wind Barrier 457387
+    +27.64 applybuff Tidal Waves 53390
+    +27.64 refreshbuff Riptide 61295
+    +27.65 removebuff Coalescing Water 470077
+    +27.67 refreshbuff Ancestral Vigor 207400
+    +27.76 refreshbuff Elemental Resistance 462568
+    +27.76 applybuff Elemental Resistance 462568
+    +27.89 refreshbuff Elemental Resistance 462568
+    +27.90 removebuff Condensation 1300642
+    +27.90 removebuff Wind Barrier 457387
+    +27.90 refreshbuff Elemental Resistance 462568
+    +28.73 applybuff Condensation 1300642
+    +28.80 applybuff Blood Fury 33697
+    +28.80 applybuff Healing Tide Totem 108280
+    +28.80 applybuff Coalescing Water 470077
+    +28.81 refreshbuff Ancestral Vigor 207400
+    +28.83 refreshbuff Ancestral Vigor 207400
+    +28.83 refreshbuff Ancestral Vigor 207400
+    +28.83 refreshbuff Ancestral Vigor 207400
+    +28.83 refreshbuff Ancestral Vigor 207400
+    +28.88 removebuff Rune of Lingering 1287665
+    +28.90 removebuff Condensation 1300642
+    +28.91 refreshbuff Elemental Resistance 462568
+    +28.91 refreshbuff Elemental Resistance 462568
+    +28.93 applybuff Earthliving Weapon 382024
+    +28.94 removebuff Devastating Power 1310414
+    +28.94 applybuff Devastating Power 1310414
+    +29.05 refreshbuff Elemental Resistance 462568
+    +29.05 refreshbuff Elemental Resistance 462568
+    +29.35 removebuff Elemental Resistance 462568
+    +29.42 removebuff Condensation 1300642
+    +29.85 removebuff Venomcursed Mastery 1307922
+    +30.07 applybuff Condensation 1300642
+    +30.07 refreshbuff Elemental Resistance 462568
+    +30.07 refreshbuff Elemental Resistance 462568
+    +30.11 applybuffstack Lustrous Gleam 1295147
+    +30.11 applybuffstack Devastating Power 1310414
+    +30.11 applybuffstack Devastating Power 1310414
+    +30.11 refreshbuff Devastating Power 1310414
+    +30.17 removebuff Devastating Power 1310414
+    +30.17 applybuff Devastating Power 1310414
+    +30.20 refreshbuff Elemental Resistance 462568
+    +30.20 refreshbuff Elemental Resistance 462568
+    +30.26 removebuffstack Devastating Power 1310414
+    +30.33 applybuff Earthliving Weapon 382024
+    +30.87 removebuffstack Rune of Critical Power 1287772
+    +30.87 refreshbuff Rune of Critical Power 1287772
+    +30.90 removebuff Condensation 1300642
+    +30.96 applybuffstack Coalescing Water 470077
+    +30.96 removebuff Tidal Waves 53390
+    +30.98 refreshbuff Ancestral Vigor 207400
+    +30.98 applybuff Tidal Waves 53390
+    +30.98 applybuff Riptide 61295
+    +30.99 refreshbuff Ancestral Vigor 207400
+    +30.99 refreshbuff Ancestral Vigor 207400
+    +30.99 refreshbuff Ancestral Vigor 207400
+    +30.99 refreshbuff Ancestral Vigor 207400
+    +30.99 removebuff Coalescing Water 470077
+    +31.00 refreshbuff Ancestral Vigor 207400
+    +31.23 refreshbuff Elemental Resistance 462568
+    +31.23 applybuff Elemental Resistance 462568
+    +31.35 refreshbuff Elemental Resistance 462568
+    +31.35 refreshbuff Elemental Resistance 462568
+    +31.38 applybuff Condensation 1300642
