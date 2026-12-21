@@ -1,7 +1,7 @@
 -- The gather capacity lane's incoming damage per creature entry and key level (BotGatherCapacity): the damage one living
 -- creature of the entry deals the party's tank and the other members a second while it fights the party (after armor,
 -- before absorbs). Seed rows carry the reference Warcraft Logs fight they were read from (`source` = 'wcl:CODE#FIGHT',
--- docs/evidence/i1903cz/seed_incoming.py); the server writes the rows it learns as `source` = 'learned' (the seed is the
+-- read by the seed reader in the run's evidence); the server writes the rows it learns as `source` = 'learned' (the seed is the
 -- prior of their blend). `weight_s` is the creature-seconds behind the row (the blend's weight).
 CREATE TABLE IF NOT EXISTS `bot_gather_incoming` (
   `entry` int unsigned NOT NULL,
