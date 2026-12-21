@@ -116,13 +116,16 @@ when victim and knows(205523) and not has_aura(228563) and ready(205523) -> cast
 # Sal'salabim's Strength 383697 resets it on every Keg Smash, and it ignites the next Keg Smash (the 12.1 class set 2pc,
 # Fiery Shrapnel 1301619 and the 4pc's Aflame 1301418). The reference Brewmaster's stand cycle is Keg Smash, Blackout
 # Kick or Breath of Fire, the other, Tiger Palm: 11.4 Keg Smashes and 10.2 Breaths of Fire per minute. With Keg Smash's
-# charges given back by every Empty Barrel (Bring Me Another 1265138), a Keg Smash row above it spent the Energy on Keg
-# Smash after Keg Smash (21 per minute) and Breath of Fire fell to 6.5 per minute.
+# charges given back by every Empty Barrel (Bring Me Another 1265138), a Keg Smash row above it cast Keg Smash after Keg
+# Smash and left Breath of Fire behind.
 when in_combat and knows(115181) and enemies_within(8) >= 1 and (pull_gather != 1 or enemies_in_front(8) >= 3) and ready(115181) -> cast 115181
 # Keg Smash strikes its target and the enemies within 8 yd of it: the creature within its 15 yd with the most others round
 # it, else the victim.
-when victim and knows(121253) and power(3) >= 40 and enemy_cluster_count(8, 15) >= 2 and ready(121253) -> cast 121253 enemy_cluster(8, 15)
-when victim and knows(121253) and power(3) >= 40 and ready(121253) -> cast 121253 victim
+# Keg Smash yields its global cooldown to the Celestial Infusion filler (section 9) whenever that row would cast: with
+# Keg Smash's charges given back by every Empty Barrel the Keg Smash rows always had a cast ready, the filler row below
+# them was never reached: fewer absorb shields and fewer Potential Energy charges.
+when victim and knows(121253) and power(3) >= 40 and enemy_cluster_count(8, 15) >= 2 and (not knows(1241059) or not has_aura(450508) or not ready(1241059) or has_aura(1241059) or has_aura(450711) or self_aura_amount_hp_pct(450508, 4) < 10 or pull_gather == 1) and ready(121253) -> cast 121253 enemy_cluster(8, 15)
+when victim and knows(121253) and power(3) >= 40 and (not knows(1241059) or not has_aura(450508) or not ready(1241059) or has_aura(1241059) or has_aura(450711) or self_aura_amount_hp_pct(450508, 4) < 10 or pull_gather == 1) and ready(121253) -> cast 121253 victim
 
 # 8. Blackout Kick 205523 (no Energy); Breath of Fire is in section 7 above Keg Smash, and the Tiger Palm that spends its
 #    Blackout Combo is in section 7. In the gather's walk Breath of Fire waits for 3 creatures in its front cone (section 6b).
