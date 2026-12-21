@@ -76,13 +76,13 @@ when in_combat and knows(115399) and attackers >= 1 and charges(119582) == 0 and
 #    stands on the tank only once it is brought back).
 when in_combat and knows(132578) and attackers >= 4 and pull_gather != 1 and ready(132578) -> cast 132578
 
-# 6b. The gather kit (`pull_gather` 1): Keg Smash at the drawn cluster, the creature within its 15 yd with the most
-#     fighting creatures the tank has not hit yet in its 8 yd splash (the reference Brewmaster's walk Keg Smashes tag 3-7
-#     creatures each, two in its first gather, and its first stand Keg Smash lands 0.1 s after the stand). A cluster of
-#     creatures it already hit waits for the stand: a walk Keg Smash on them tags none and leaves the stand without one.
+# 6b. The gather kit (`pull_gather` 1): Keg Smash on cooldown at the drawn cluster, the creature within its 15 yd with the
+#     most fighting creatures the tank has not hit yet in its 8 yd splash (the reference Brewmaster's walk Keg Smashes tag
+#     3-5 creatures each), else the most fighting creatures.
 #     Breath of Fire, Spinning Crane Kick and Tiger Palm wait for 3 creatures in front within 8 yd (the pack converging on
 #     the walk back): the tank walks ahead of the pack, and a cone aimed ahead tags under one new creature per two casts.
 when in_combat and pull_gather == 1 and knows(121253) and power(3) >= 40 and enemy_cluster_count(8, 15, 1) >= 2 and ready(121253) -> cast 121253 enemy_cluster(8, 15, 1)
+when in_combat and pull_gather == 1 and knows(121253) and power(3) >= 40 and enemy_cluster_count(8, 15) >= 2 and ready(121253) -> cast 121253 enemy_cluster(8, 15)
 when in_combat and pull_gather == 1 and knows(322729) and power(3) >= 65 and enemies_in_front(8) >= 3 and ready(322729) -> cast 322729
 
 # 7. Tiger Palm 100780 spends Blackout Combo 228563 first: Keg Smash would otherwise take the empowerment (Blackout Combo
@@ -98,9 +98,9 @@ when victim and knows(100780) and has_aura(228563) and power(3) >= 25 and (pull_
 # Smash, Blackout Kick, Breath of Fire, Tiger Palm - one Blackout Kick and one combo Tiger Palm every 4.5 s.
 when victim and knows(205523) and not has_aura(228563) and ready(205523) -> cast 205523 victim
 # Keg Smash strikes its target and the enemies within 8 yd of it: the creature within its 15 yd with the most others round
-# it, else the victim. In the gather's walk only the untagged cluster of section 6b.
-when victim and knows(121253) and power(3) >= 40 and pull_gather != 1 and enemy_cluster_count(8, 15) >= 2 and ready(121253) -> cast 121253 enemy_cluster(8, 15)
-when victim and knows(121253) and power(3) >= 40 and pull_gather != 1 and ready(121253) -> cast 121253 victim
+# it, else the victim.
+when victim and knows(121253) and power(3) >= 40 and enemy_cluster_count(8, 15) >= 2 and ready(121253) -> cast 121253 enemy_cluster(8, 15)
+when victim and knows(121253) and power(3) >= 40 and ready(121253) -> cast 121253 victim
 
 # 8. Breath of Fire 115181 (Sal'salabim's Strength 383697 resets it on every Keg Smash), then Blackout Kick 205523 (no
 #    Energy); the Tiger Palm that spends its Blackout Combo is in section 7. In the gather's walk Breath of Fire waits for
