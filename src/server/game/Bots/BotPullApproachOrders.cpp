@@ -1629,8 +1629,9 @@ namespace
     constexpr float STAND_STACK_SPEED = 4.0f;
     constexpr uint32 STAND_ANCHOR_MAX_MS = 12000;
     /// A lasting ground area under the tank (Rotten Ground) is stepped out of to the spot out of every ground area, at
-    /// `STAND_GROUND_RINGS_YD` from the tank, nearest the stack point (the stand's origin when none), facing the pack, at
-    /// `STAND_GROUND_SPEED` (a backpedal's pace).
+    /// `STAND_GROUND_RINGS_YD` from the tank, nearest the stack point (the stand's origin when none), facing the pack: a
+    /// backpedal at `STAND_GROUND_SPEED`, a side or forward step at the run speed; with no spot out of every area, to the spot
+    /// in the fewest of them.
     constexpr float STAND_GROUND_RINGS_YD[] = { 2.5f, 4.0f, 5.5f, 7.0f, 9.0f };
     constexpr float STAND_GROUND_SPEED = 4.5f;
     /// A step's end stays within this of the party's healer, in its sight.
@@ -2056,8 +2057,46 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
                 best = score;
                 tx = x, ty = y, tz = z;
             }
+        // No spot out of every area: the spot in the fewest of them, fewer than here.
+        if (best == -std::numeric_limits<float>::max())
+        {
+            auto const groundCount = [&](float x, float y)
+            {
+                uint32 n = 0;
+                for (BotHazard::Hazard const& hazard : hazards)
+                {
+                    if (!StandGround(hazard))
+                        continue;
+                    float hx = 0.0f, hy = 0.0f;
+                    BotHazard::GetCentre(hazard, hx, hy);
+                    n += std::hypot(x - hx, y - hy) <= hazard.Radius + tank->GetCombatReach() ? 1 : 0;
+                }
+                return n;
+            };
+            uint32 const here = groundCount(tank->GetPositionX(), tank->GetPositionY());
+            std::vector<BotHazard::Hazard> const none;
+            for (float const ring : STAND_GROUND_RINGS_YD)
+                for (uint32 k = 0; k < 16; ++k)
+                {
+                    float const angle = float(k) * float(M_PI) / 8.0f;
+                    float const x = tank->GetPositionX() + std::cos(angle) * ring;
+                    float const y = tank->GetPositionY() + std::sin(angle) * ring;
+                    uint32 const there = groundCount(x, y);
+                    float const score = -10.0f * float(there) - ring - 0.5f * goal.GetExactDist2d(x, y);
+                    if (there >= here || score <= best)
+                        continue;
+                    float z = 0.0f;
+                    if (!StandSpotSafe(tank, clear, healer, none, x, y, z))
+                        continue;
+                    best = score;
+                    tx = x, ty = y, tz = z;
+                }
+        }
         bool const found = best > -std::numeric_limits<float>::max();
-        if (found && StandLaunchStep(tank, tx, ty, tz, facing, STAND_GROUND_SPEED))
+        // A backpedal at its pace; a side or forward step at the run's.
+        float const along = std::cos(tank->GetAbsoluteAngle(tx, ty) - facing);
+        float const speed = along < -0.7f ? STAND_GROUND_SPEED : std::max(STAND_GROUND_SPEED, tank->GetSpeed(MOVE_RUN));
+        if (found && StandLaunchStep(tank, tx, ty, tz, facing, speed))
         {
             state.Stepping = true;
             state.StepSpot.Relocate(tx, ty, tz);

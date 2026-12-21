@@ -1,0 +1,48 @@
+run 15: parties with a first gather 10, reaching the stand 7 (ua,ud,uf,ug,uh,ui,uj)
+
+== Alive at stand +15/+30/+60 s (tank; members of 5)
+party  tank15 tank30 tank60  mem15 mem30 mem60
+ua         1      1      0      4      4      0
+ud         1      1      0      4      3      0
+uf         1      1      0      5      2      0
+ug         1      1      0      4      3      0
+uh         1      1      1      5      5      4
+ui         1      1      0      5      4      0
+uj         1      1      1      5      5      5
+tank alive +15/+30/+60: 7/7, 7/7, 2/7; members alive mean: 4.57 / 3.71 / 1.29
+
+== The tank in a lasting ground area (stand_pack in_ground, +0..+30 s) and who stepped it out
+party  rows  in_ground  share  lane_ground_steps  ground_none  escape_claims  pile_steps
+ua       57          5   0.09                  5            0              0           0
+ud       58          9   0.16                  6            0              0           0
+uf       54         16   0.30                  8            0              0           0
+ug       58         10   0.17                  6            0              0           0
+uh       58          8   0.14                  6            0              0           0
+ui       58         29   0.50                  4           13              0           0
+uj       31          2   0.06                  2            0              0           0
+pooled: in ground 79/374 rows (0.21, 39.5 s), lane ground steps 37, none/refused 13, hazard escape claims 0, pile steps 0
+
+== The tagger's arrival (the bot of the chain-12 'tag' rows)
+party  tagger  yd_at_stand  first_within_10yd_s  tag_late_s(stand)
+ua    Saedraglia       40.4            3.0              -
+ud    Saedraglia       33.9           -0.2              -
+uf    Saedraglia       26.0            1.4           -4.2
+ug    Saedraglia       41.7              -              -
+uh    Saedraglia       38.8            6.2           -9.0
+ui    Saedraglia       33.9            0.5              -
+uj    Saedraglia        5.4           -2.0              -
+median first within 10 yd of the tank: 0.9 s from the stand (6 of 7)
+
+== Spirit of Hunger deaths and Starvation Effigies (s from the stand)
+party  spirit_dead_s  effigy_summons_s(-20..+60)  effigy_dead_s
+ua               -  0.9,25.1,52.6                14.1
+ud               -  -4.4,21.5,47.8               -
+uf               -  -6.6,19.6                    32.0
+ug               -  -4.0,20.8                    -
+uh               -  24.1,50.8                    37.9,56.8
+ui               -  -2.0,23.1,47.9               -
+uj            16.1  -5.5                         37.7,67.4,87.9
+Spirit dead by (median of the parties that killed it): 16.1 s, 1 of 7 parties; Effigy summon to the next Effigy kill median 13.5 s (n 6)
+
+== Focus orders issued at the stand (+0..+30 s) by target entry
+245855: 44, 245567: 24
