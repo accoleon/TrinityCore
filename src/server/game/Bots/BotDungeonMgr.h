@@ -513,6 +513,8 @@ public:
     void LoadChainStands(bool reload = false);
     /// The stand line of \a chain on \a mapId; a `None` kind when the guide gives none.
     ChainStand ChainStandOf(uint32 mapId, uint32 chain) const;
+    /// The spawns of \a chain on \a mapId in the guide's order (`bot_dungeon_pull_chain`); empty when none.
+    std::vector<uint64> PullChainSpawns(uint32 mapId, uint32 chain) const;
     /// The gates of \a mapId (for `.bots navlinks list`).
     std::vector<DungeonGate> CopyDungeonGates(uint32 mapId) const;
     std::vector<uint32> GetGateMaps() const;

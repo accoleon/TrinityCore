@@ -205,7 +205,8 @@ TEST_CASE("Dispel planner: a skipped application (bot_dispel_skip) and a dead be
 
 TEST_CASE("Dispel planner: no healer able, the nearest other dispeller, then the bearer itself", "[botdispel]")
 {
-    // The party's healer is on cooldown, the other healer out of reach: the nearest other dispeller (a Dps) takes it.
+    // The party's healer is on cooldown, the other healer out of reach: the need waits for the party's healer for
+    // HealerFirstMs, then the nearest other dispeller (a Dps) takes it.
     {
         Fixture fixture;
         BotDispelPlan::Snapshot snapshot = Raid25();
@@ -215,10 +216,30 @@ TEST_CASE("Dispel planner: no healer able, the nearest other dispeller, then the
         dps.Healer = false;
         snapshot.Agents.push_back(dps);
         snapshot.Members.push_back(MemberOf(Dps, "dps", 3));
+        REQUIRE(Plan(fixture, snapshot).empty());
+        snapshot.NowMs = Now + BotDispelPlan::Config().HealerFirstMs - 1;
+        REQUIRE(Plan(fixture, snapshot).empty());
+        snapshot.NowMs = Now + BotDispelPlan::Config().HealerFirstMs;
         std::vector<BotOrder::Order> const orders = Plan(fixture, snapshot);
         REQUIRE(orders.size() == 1);
         REQUIRE(orders[0].Bot == Dps);
         REQUIRE(orders[0].Dispel.Tier == 1);
+    }
+    // The bearer is a damage dealer with its own cure and the party's healer is on cooldown: the bearer waits for the healer.
+    {
+        Fixture fixture;
+        BotDispelPlan::Snapshot snapshot = Raid25();
+        snapshot.Agents[0].Spells[0].ReadyInMs = 4000;
+        snapshot.Agents[1].InReach.clear();
+        BotDispelPlan::Agent self = Healer(Bearer, "bearer", 1, 2782, MagicCurse, {});
+        self.Healer = false;
+        snapshot.Agents.push_back(self);
+        REQUIRE(Plan(fixture, snapshot).empty());
+        snapshot.Agents[0].Spells[0].ReadyInMs = 0;
+        snapshot.NowMs = Now + 500;
+        std::vector<BotOrder::Order> const orders = Plan(fixture, snapshot);
+        REQUIRE(orders.size() == 1);
+        REQUIRE(orders[0].Bot == HealerA);
     }
     // The nearest of two other dispellers.
     {

@@ -386,11 +386,20 @@ namespace BotDispelPlan
                     ++attempt;
                 }
 
+            // The party's healer owns the need while it can dispel the type, whether its spell is ready and the bearer in
+            // reach or not; a non-healer takes it once it has waited `HealerFirstMs`.
+            bool healerOwns = false;
+            if (Diff(now, need->SinceMs) < int64(config.HealerFirstMs))
+                for (Agent const& agent : snapshot.Agents)
+                    if (agent.Healer && agent.Party == need->Party && agent.Subgroup == bearer->Subgroup && agent.Alive && agent.CanAct
+                        && std::any_of(agent.Spells.begin(), agent.Spells.end(), [&](Dispeller const& spell) { return (spell.TypeMask & (1u << need->Type)) != 0; }))
+                        healerOwns = true;
+
             struct Pick { Agent const* Agent; Dispeller const* Spell; float Distance; uint32 LastOrderedMs; };
             std::vector<Pick> tiers[3];
             for (Agent const& agent : snapshot.Agents)
             {
-                if (agent.Party != need->Party || !agent.Alive || !agent.CanAct)
+                if (agent.Party != need->Party || !agent.Alive || !agent.CanAct || (healerOwns && !agent.Healer))
                     continue;
                 if (std::find(busy.begin(), busy.end(), agent.Bot) != busy.end()
                     || std::find(failed.begin(), failed.end(), agent.Bot) != failed.end()

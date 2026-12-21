@@ -172,11 +172,6 @@ when knows(73920) and ready(73920) and in_combat and self_mana_pct >= 20 and not
 # Momentum, Primal Catalyst, Splitstream, Quickstream and Lively Totems ride on it); in a raid once two members are hurt.
 when knows(5394) and ready(5394) and in_combat and self_mana_pct >= 15 and (group_members < 10 or count(party_members, hp_pct <= 95) >= 2) -> cast 5394 self
 when knows(444995) and ready(444995) and in_combat and self_mana_pct >= 15 and pull_gather == 0 and count(party_members, hp_pct <= 95) >= 2 -> cast 444995 self
-# Chain Lightning 188443 into a big pack (5 or more enemies within 10 yd of the victim) in a party while no member is under
-# 80 percent and none is projected under 70 percent (the heal projection: the bleeds ticking on a member count, so the
-# reference's stands under Razor Dive spend no global cooldown on damage): the reference spends a spare global cooldown there on it
-# (Rq8vjW6TXLaMwYPA#1, 9 casts in the run), not on Flame Shock or Lava Burst.
-when knows(188443) and ready(188443) and in_combat and victim and group_members < 10 and self_mana_pct >= 20 and target_enemies_within(10) >= 5 and count(party_members, hp_pct <= 80) == 0 and count(party_members, alive and projected_hp_pct < 70) == 0 -> cast 188443 victim
 when knows(1064) and self_level >= 10 and ready(1064) and count(party_members, hp_pct <= 90) >= 3 and target_hp_pct <= 90 -> cast 1064 party_member
 # In a party (under 10 members) Chain Heal from two members at 95 percent and Healing Wave from 90 percent: the Mythic+ reference
 # Restoration (Rq8vjW6TXLaMwYPA#1, +24) casts Chain Heal 12, Healing Wave 11, Riptide 9 and one damage spell in the 62 s of its
@@ -184,6 +179,13 @@ when knows(1064) and self_level >= 10 and ready(1064) and count(party_members, h
 # 1-10 Chain Heal 9.1 and Healing Wave 10.2 a minute (Chain Heal carries Deluge, Ancestral Reach, Totemic Rebound and the
 # 2-piece's Healing Rain). Two members at 95 percent take Chain Heal.
 when knows(1064) and self_level >= 10 and ready(1064) and in_combat and group_members < 10 and count(party_members, hp_pct <= 95) >= 2 and target_hp_pct <= 90 -> cast 1064 party_member
+# Chain Lightning 188443 into a big pack (5 or more enemies within 10 yd of the victim) in a party while no member is under
+# 80 percent and none is projected under 70 percent (the heal projection: the bleeds ticking on a member count, so the
+# reference's stands under Razor Dive spend no global cooldown on damage): the reference spends a spare global cooldown there on it
+# (Rq8vjW6TXLaMwYPA#1, 9 casts in the run), not on Flame Shock or Lava Burst.
+# It comes after the Chain Heal rows: two members at 95 percent take Chain Heal first (the reference's 14.5 Chain Heals a minute
+# at its first stand, where ours spent those global cooldowns on Chain Lightning).
+when knows(188443) and ready(188443) and in_combat and victim and group_members < 10 and self_mana_pct >= 20 and target_enemies_within(10) >= 5 and count(party_members, hp_pct <= 80) == 0 and count(party_members, alive and projected_hp_pct < 70) == 0 -> cast 188443 victim
 # In a party (under 10 members) Healing Wave goes to a hurt member other than the tank, the most hurt band first: the
 # reference Restoration (Rq8vjW6TXLaMwYPA#1, +24) casts 20 of its 23 Healing Waves of route pulls 1-10 on itself and the
 # damage dealers (the Razor Dive bleeds) and 3 on the Brewmaster, whose own heals (Celestial Fortune, Gift of the Ox)

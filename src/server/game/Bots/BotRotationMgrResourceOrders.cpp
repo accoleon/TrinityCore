@@ -17,6 +17,7 @@
 
 #include "BotRotationMgr.h"
 #include "BotConfig.h"
+#include "BotDungeonMgr.h"
 #include "BotAI.h"
 #include "BotEventLog.h"
 #include "BotExternalPlanner.h"
@@ -698,6 +699,12 @@ void BotRotationMgr::PlanLustOrders(BotInstanceController& controller, Map* map)
                     for (ObjectGuid const& guid : *guids)
                         if (Creature const* const creature = ObjectAccessor::GetCreature(*members.front(), guid); creature && !standPull)
                             standPull = BotInstanceController::KeystoneLustPull(map->GetId(), creature->GetSpawnId());
+            // The guide's chain holds the `lust` route pull even when the gather took only part of it (the capacity lane
+            // trims a chain to the packs the party can kill): the stand of that chain is still the reference's lust moment.
+            if (standGather && !standPull && run->Chain.ChainId)
+                for (uint64 const spawn : sBotDungeonMgr->PullChainSpawns(run->MapId, run->Chain.ChainId))
+                    if ((standPull = BotInstanceController::KeystoneLustPull(map->GetId(), spawn)))
+                        break;
             bool const atStand = standPull && run->Chain.StandAtMs;
             if (pull.Victim.IsEmpty() && (!standPull || atStand))
             {

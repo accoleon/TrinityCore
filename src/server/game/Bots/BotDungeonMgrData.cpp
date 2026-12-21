@@ -354,6 +354,15 @@ BotDungeonMgr::ChainStand BotDungeonMgr::ChainStandOf(uint32 mapId, uint32 chain
     return ChainStand();
 }
 
+std::vector<uint64> BotDungeonMgr::PullChainSpawns(uint32 mapId, uint32 chain) const
+{
+    std::lock_guard<std::recursive_mutex> navLock(_navMutex);
+    if (auto const of = _pullChains.find(mapId); of != _pullChains.end())
+        if (auto const it = of->second.find(chain); it != of->second.end())
+            return it->second;
+    return {};
+}
+
 std::vector<BotDungeonMgr::DungeonGate> BotDungeonMgr::CopyDungeonGates(uint32 mapId) const
 {
     std::lock_guard<std::recursive_mutex> navLock(_navMutex);

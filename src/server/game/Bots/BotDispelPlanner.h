@@ -34,7 +34,9 @@
 /// a held application has no need until its hold releases. A member has at most one open dispel order at a time.
 /// The order goes to a healer of the bearer's party whose dispel spell covers the type, is ready and reaches the bearer
 /// (range and line of sight); with none, to the nearest other dispeller of the raid; with none, to the bearer itself
-/// when it has a dispel spell for the type. A healer assigned to a tank (`Agent::TankAssigned`) is chosen last of the
+/// when it has a dispel spell for the type. While a living healer of the bearer's party that can act has a dispel spell for the type
+/// (ready or not, in reach or not), the need is the healers' alone for `HealerFirstMs` from when it was first seen: no
+/// other member dispels it before then. A healer assigned to a tank (`Agent::TankAssigned`) is chosen last of the
 /// healers. An order a bot refuses, does not acknowledge or does not fire is given to the next candidate while the
 /// need holds; a bot that failed the need is not asked again for `RetryHoldMs`.
 ///
@@ -133,6 +135,7 @@ namespace BotDispelPlan
         uint32 OutcomeMs = 1500;        // a fired order with no outcome this long: missed{no_outcome}
         uint32 RetryHoldMs = 2000;      // a bot whose order for a need was refused or expired is not asked for it again this long
         uint32 GraceMs = 600;           // the rows' own walk leaves a need this long for the planner to order
+        uint32 HealerFirstMs = 15000;   // a need a healer of the bearer's party can dispel waits this long for it before a non-healer takes it
         uint32 KeepMs = 60000;          // a closed record stays this long
     };
 
