@@ -74,6 +74,7 @@ TEST_CASE("BotRecoveryRules: a wiped boss fight keeps its corpses until the enco
     REQUIRE(DecideDeath(view) == DeathCall::Release);
     // Past the bound without a wipe a carrier is still waited for.
     view.Wipe = false;
+    view.BattleResReady = false;
     view.Carrier = true;
     REQUIRE(DecideDeath(view) == DeathCall::WaitRes);
 }

@@ -17,6 +17,9 @@ include _kits/kick.dsl 1766 6
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
 # Cloak of Shadows 31224 on the bot's own deadly projection ahead of Evasion (a magic leech such as Feast of Misery is not
 # dodged); Rq8vjW6TXLaMwYPA#1 Outlaw casts Cloak 6, Evasion 6, Feint 57 and Crimson Vial 9 times.
+# Feint 1966 on the bot's own deadly projection first (it comes back in 15 s, so the defensive lane spends it before Cloak and
+# Evasion): The Hoardmonger's Ravenous Bellow is an area hit, and the +24 reference Outlaw Feints at each of its six bellows.
+include _kits/defend_deadly.dsl 1966 10
 include _kits/defend_deadly.dsl 31224 58
 include _kits/defend_deadly.dsl 5277 21
 include _kits/defend_hp.dsl 5277 21 35

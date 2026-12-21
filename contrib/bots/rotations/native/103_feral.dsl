@@ -23,6 +23,9 @@ include _kits/dispel_assigned.dsl 2782
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
 include _kits/defend_deadly.dsl 22812 10
 include _kits/defend_hp.dsl 22812 10 35
+# Survival Instincts 61336 on the bot's own deadly projection too (the +24 reference Feral, Rq8vjW6TXLaMwYPA#1, casts it at
+# The Hoardmonger's second bellow, 49.9 s, when its Barkskin is still recovering from the first).
+include _kits/defend_deadly.dsl 61336 10
 # Survival Instincts 61336 on a hurt druid (the +24 reference Feral, Rq8vjW6TXLaMwYPA#1: 25 s into its first stand).
 when in_combat and knows(61336) and ready(61336) and self_hp_pct <= 50 and not has_aura(61336) -> cast 61336
 # step 2: 1126 Mark of the Wild
