@@ -1,0 +1,182 @@
+== Kukokarnvb Restoration (stand 1797851683785)
+   +0.27 Riptide     pw=283920 d=  0.0 Tuflashorvb
+   +0.47 378081      pw=280550 d=  0.0 Kukokarnvb
+   +1.58 HTTotem     pw=282922 d=  0.0 Kukokarnvb
+         gap 2.2s: moving_cast x2, not_cast hazard_escape HSurge x1, not_cast hazard_escape ChainHeal x1, heal.cast x1, not_cast gcd HSTotem x1
+   +3.79 1267068     pw=283920 d= -1.0  [no observable effect (no aura, damage or]
+   +4.79 HWave       pw=283920 d=  6.3 Saedragliavb
+   +5.10 Riptide     pw=282982 d= 22.7 Saedragliavb
+   +6.10 HSTotem     pw=283688 d= -1.0  [no observable effect (no aura, damage or]
+         gap 3.7s: refused 444995 LINE_OF_SIGHT x1, not_cast out_of_sight FlameShock x1, not_cast out_of_sight LavaBurst x1, heal.cast x1, face_hold x1
+   +9.81 HWave       pw=-     d= 22.0  [failed_cast_end]
+         gap 1.7s: face_hold_end x1, face_hold x1
+  +11.55 ChainLight  pw=283920 d= 23.9 Keen-Eyed Striker
+         gap 1.7s: face_hold_end x1, refused 444995 LINE_OF_SIGHT x1, face_hold x1
+  +13.29 ChainLight  pw=283420 d= 23.9 Keen-Eyed Striker
+  +14.84 ChainLight  pw=283420 d= 23.9 Keen-Eyed Striker
+  +16.38 ChainLight  pw=283420 d= 29.3 Curious Yearling
+  +16.38 FlameShock  pw=283420 d= 29.3 Curious Yearling
+  +16.78 SLTotem     pw=283920 d= -1.0  [no observable effect (no aura, damage or]
+  +17.78 444995      pw=281291 d= -1.0  [no observable effect (no aura, damage or]
+  +19.16 LavaBurst   pw=267993 d= -1.0  [no observable effect (no aura, damage or]
+         gap 2.9s: refused Riptide LINE_OF_SIGHT x1, moving_cast x1, heal.cast x1
+  +22.04 Riptide     pw=272263 d= 17.8 Tretrarreivb
+  +23.19 Riptide     pw=272637 d= 21.4 Viadokvb
+  +24.16 HSTotem     pw=273257 d= -1.0  [no observable effect (no aura, damage or]
+         gap 3.3s: face_hold x1, face_hold_end x1, heal.cast x1
+  +27.47 ChainLight  pw=273042 d= 17.7 Thornclaw Gatherer
+  +27.47 UnlLife     pw=276155 d= 21.6 Tuflashorvb
+  +28.43 Riptide     pw=276870 d= 25.4 Saedragliavb
+  casts 22 in 30 s
+== Saedragliavb Outlaw (stand 1797851683785)
+   +0.48 ARush       pw=200   d=  0.0 Saedragliavb
+   +0.69 RtB         pw=207   d=  0.0 Saedragliavb
+   +1.49 BRush       pw=244   d=  8.5 Thornclaw Gatherer
+   +2.40 BtE         pw=250   d=  8.1 Thornclaw Gatherer
+   +3.17 BtE         pw=250   d=  2.5 Thornclaw Gatherer
+   +3.90 BFlurry     pw=250   d=  0.0 Saedragliavb
+   +4.76 BtE         pw=250   d=  2.2 Thornclaw Gatherer
+   +5.77 BtE         pw=250   d=  2.1 Thornclaw Gatherer
+   +6.52 SinStrike   pw=250   d=  2.4 Thornclaw Gatherer
+   +7.32 KSpree      pw=250   d=  2.4 Thornclaw Gatherer
+   +8.23 KIR         pw=233   d= -1.0  [no observable effect (no aura, damage or]
+   +8.33 RtB         pw=250   d=  0.0 Saedragliavb
+   +8.82 Prep        pw=250   d= -1.0  [no observable effect (no aura, damage or]
+  +10.14 BRush       pw=250   d=  0.1 Thornclaw Gatherer
+  +10.99 BtE         pw=250   d=  0.1 Thornclaw Gatherer
+  +11.79 BtE         pw=250   d=  0.1 Thornclaw Gatherer
+  +12.60 BtE         pw=250   d=  0.1 Thornclaw Gatherer
+  +13.40 BtE         pw=250   d=  0.1 Thornclaw Gatherer
+  +14.21 BtE         pw=250   d=  0.1 Thornclaw Gatherer
+  +14.96 BFlurry     pw=250   d=  0.0 Saedragliavb
+  +15.55 ARush       pw=200   d=  0.0 Saedragliavb
+  +15.76 KSpree      pw=250   d=  0.1 Thornclaw Gatherer
+  +16.76 PistolShot  pw=250   d=  0.1 Thornclaw Gatherer
+  +17.57 Dispatch    pw=250   d=  3.9 Thornclaw Gatherer
+  +18.39 BRush       pw=250   d=  2.5 Thornclaw Gatherer
+  +19.19 SinStrike   pw=250   d=  1.1 Thornclaw Gatherer
+  +19.99 CoupDeGr    pw=250   d=  0.0 Thornclaw Gatherer
+  +21.00 PistolShot  pw=250   d=  0.0 Thornclaw Gatherer
+  +21.80 Dispatch    pw=250   d=  0.0 Thornclaw Gatherer
+  +22.61 SinStrike   pw=250   d=  0.0 Thornclaw Gatherer
+  +23.41 PistolShot  pw=250   d=  1.9 Thornclaw Gatherer
+  +24.22 Dispatch    pw=250   d=  1.1 Thornclaw Gatherer
+  +25.07 BFlurry     pw=250   d=  0.0 Saedragliavb
+  +25.88 BtE         pw=250   d=  3.3 Thornclaw Gatherer
+  +26.62 SinStrike   pw=250   d=  3.6 Thornclaw Gatherer
+  +26.82 1966        pw=250   d=  0.0 Saedragliavb
+  +27.43 SinStrike   pw=250   d=  0.0 Thornclaw Gatherer
+  +28.24 Dispatch    pw=250   d=  1.1 Thornclaw Gatherer
+  +29.04 PistolShot  pw=250   d=  0.2 Thornclaw Gatherer
+  +29.84 Dispatch    pw=250   d=  0.2 Thornclaw Gatherer
+  casts 40 in 30 s
+== Tretrarreivb Arms (stand 1797851683785)
+   +1.15 Cleave      pw=200   d= 13.9 Thornclaw Gatherer
+   +2.46 Overpower   pw=449   d=  0.0 Thornclaw Gatherer
+   +4.08 Cleave      pw=449   d=  6.0 Thornclaw Gatherer
+   +5.29 386164      pw=476   d=  0.0 Tretrarreivb
+   +5.70 CSmash      pw=476   d=  0.0 Thornclaw Gatherer
+   +5.90 Avatar      pw=476   d=  0.0 Tretrarreivb
+   +6.93 Bladestorm  pw=476   d=  0.0 Thornclaw Gatherer
+   +8.03 Execute     pw=803   d=  0.0 Thornclaw Gatherer
+   +9.12 Cleave      pw=903   d=  0.0 Thornclaw Gatherer
+  +10.23 Overpower   pw=1251  d=  0.1 Thornclaw Gatherer
+  +11.32 Overpower   pw=1300  d=  0.1 Thornclaw Gatherer
+  +12.43 Cleave      pw=1300  d=  0.1 Thornclaw Gatherer
+  +13.54 MStrike     pw=1150  d=  0.1 Thornclaw Gatherer
+  +14.49 Slam        pw=1077  d=  0.1 Thornclaw Gatherer
+  +15.46 Slam        pw=877   d=  0.1 Thornclaw Gatherer
+  +16.38 Cleave      pw=677   d=  0.1 Thornclaw Gatherer
+  +17.40 CSmash      pw=726   d=  2.3 Thornclaw Gatherer
+         gap 2.2s: not_cast out_of_range Execute x1, not_cast out_of_range MStrike x1, not_cast out_of_range Slam x1, moving_cast x1
+  +19.62 Cleave      pw=826   d=  5.7 Thornclaw Gatherer
+  +20.53 Execute     pw=1124  d=  0.4 Thornclaw Gatherer
+  +21.45 Execute     pw=1124  d=  0.3 Thornclaw Gatherer
+  +22.51 Cleave      pw=1124  d=  0.0 Thornclaw Gatherer
+  +23.55 Overpower   pw=1151  d=  0.8 Thornclaw Gatherer
+  +24.61 Execute     pw=1151  d=  0.8 Thornclaw Gatherer
+  +25.68 Cleave      pw=1300  d=  2.3 Thornclaw Gatherer
+  +26.79 SwStrikes   pw=1100  d=  0.0 Tretrarreivb
+  +27.55 Execute     pw=1300  d=  0.1 Thornclaw Gatherer
+  +28.74 Bladestorm  pw=1300  d=  0.2 Thornclaw Gatherer
+  +29.94 Cleave      pw=1300  d=  0.2 Thornclaw Gatherer
+  casts 28 in 30 s
+== Tuflashorvb Feral (stand 1797851683785)
+   +0.67 Swipe       pw=120   d= 14.4 Thornclaw Gatherer
+   +1.69 Rake        pw=99    d=  0.0 Keen-Eyed Striker
+   +2.69 FBite       pw=81    d=  3.1 Thornclaw Gatherer
+   +3.69 Rake        pw=59    d=  1.0 Thornclaw Gatherer
+   +3.89 61336       pw=30    d=  0.0 Tuflashorvb
+   +4.69 Rake        pw=43    d=  1.0 Thornclaw Gatherer
+   +5.29 TFury       pw=17    d=  0.0 Tuflashorvb
+   +5.90 Incarn      pw=80    d=  0.0 Tuflashorvb
+   +6.10 Prowl       pw=84    d=  0.0 Tuflashorvb
+   +6.30 Rake        pw=88    d=  0.1 Thornclaw Gatherer
+   +7.31 PWrath      pw=84    d=  0.1 Thornclaw Gatherer
+   +8.32 Swipe       pw=105   d=  1.2 Thornclaw Gatherer
+   +9.31 PWrath      pw=120   d=  0.0 Thornclaw Gatherer
+  +10.32 Swipe       pw=120   d=  0.0 Thornclaw Gatherer
+  +11.33 Ravage      pw=120   d=  0.0 Thornclaw Gatherer
+  +12.33 FBite       pw=106   d=  0.0 Thornclaw Gatherer
+  +13.33 Swipe       pw=101   d=  0.0 Thornclaw Gatherer
+  +14.34 Ravage      pw=89    d=  0.0 Thornclaw Gatherer
+  +15.36 PWrath      pw=79    d=  0.0 Thornclaw Gatherer
+  +16.35 FBite       pw=118   d=  0.0 Thornclaw Gatherer
+  +17.36 Swipe       pw=108   d=  2.8 Thornclaw Gatherer
+  +18.36 Ravage      pw=120   d=  4.5 Thornclaw Gatherer
+  +19.37 Swipe       pw=102   d=  0.0 Thornclaw Gatherer
+  +20.38 Ravage      pw=117   d=  0.0 Thornclaw Gatherer
+  +21.39 PWrath      pw=108   d=  0.0 Thornclaw Gatherer
+  +22.40 Swipe       pw=120   d=  0.0 Thornclaw Gatherer
+  +23.40 Ravage      pw=120   d=  1.4 Thornclaw Gatherer
+  +24.40 Swipe       pw=102   d=  1.1 Thornclaw Gatherer
+  +25.41 Ravage      pw=91    d=  1.1 Thornclaw Gatherer
+  +26.41 FFrenzy     pw=74    d=  3.8 Thornclaw Gatherer
+  +27.43 PWrath      pw=74    d=  1.1 Thornclaw Gatherer
+  +28.43 Swipe       pw=94    d=  0.7 Thornclaw Gatherer
+  +29.42 Ravage      pw=82    d=  0.1 Thornclaw Gatherer
+  casts 33 in 30 s
+== Viadokvb Brewmaster (stand 1797851683785)
+   +0.31 LegSweep    pw=100   d= 17.7 Thornclaw Gatherer
+   +0.52 PurBrew     pw=100   d= -1.0 Viadokvb
+   +1.32 132578      pw=100   d=  0.9 Thornclaw Gatherer
+   +1.43 BOB         pw=100   d= -1.0  [no observable effect (no aura, damage or]
+   +1.53 PurBrew     pw=100   d= -1.0 Viadokvb
+   +2.54 KegSmash    pw=100   d=  7.5 Curious Yearling
+   +2.54 PurBrew     pw=62    d= -1.0 Viadokvb
+   +3.23 BoK         pw=71    d=  0.3 Thornclaw Gatherer
+   +4.08 PurBrew     pw=80    d= -1.0 Viadokvb
+   +4.23 BoF         pw=82    d=  0.0 Thornclaw Gatherer
+   +5.24 CelInf      pw=93    d=  0.0 Viadokvb
+   +5.54 115203      pw=100   d= -1.0  [no observable effect (no aura, damage or]
+   +5.84 ChiBurst    pw=100   d= -1.0  [no observable effect (no aura, damage or]
+   +7.04 TigerPalm   pw=100   d=  0.0 Thornclaw Gatherer
+   +8.05 PurBrew     pw=86    d= -1.0 Viadokvb
+   +8.30 BoK         pw=88    d=  0.0 Thornclaw Gatherer
+   +9.29 TigerPalm   pw=100   d=  0.9 Thornclaw Gatherer
+  +10.47 KegSmash    pw=86    d=  0.0 Thornclaw Gatherer
+  +11.31 PurBrew     pw=97    d= -1.0 Viadokvb [the Stagger pool did not drop by a quart]
+  +11.51 BoF         pw=99    d=  0.0 Thornclaw Gatherer
+  +12.51 BoK         pw=100   d=  0.0 Thornclaw Gatherer
+  +13.51 TigerPalm   pw=100   d=  0.0 Thornclaw Gatherer
+  +14.52 TigerPalm   pw=86    d=  0.0 Thornclaw Gatherer
+  +15.33 PurBrew     pw=70    d= -1.0 Viadokvb
+  +15.52 TigerPalm   pw=72    d=  0.0 Thornclaw Gatherer
+  +16.52 BoK         pw=59    d=  0.0 Thornclaw Gatherer
+  +17.53 TigerPalm   pw=70    d=  1.5 Thornclaw Gatherer
+  +18.71 KegSmash    pw=56    d=  1.5 Territorial Matriarch
+  +18.74 PurBrew     pw=59    d= -1.0 Viadokvb
+  +19.55 BoF         pw=68    d=  0.1 Thornclaw Gatherer
+  +20.55 BoK         pw=79    d=  0.1 Thornclaw Gatherer
+  +21.56 TigerPalm   pw=91    d=  0.0 Territorial Matriarch
+  +22.57 CelInf      pw=77    d=  0.0 Viadokvb
+  +23.16 PurBrew     pw=84    d= -1.0 Viadokvb
+  +23.47 TigerPalm   pw=87    d=  1.9 Thornclaw Gatherer
+  +24.64 KegSmash    pw=73    d=  0.0 Territorial Matriarch
+  +25.50 BoK         pw=84    d=  1.9 Thornclaw Gatherer
+  +26.31 PurBrew     pw=94    d= -1.0 Viadokvb
+  +26.51 BoF         pw=96    d=  4.9 Thornclaw Gatherer
+         gap 1.6s: not_cast out_of_range TigerPalm x1, moving_cast x1
+  +28.12 TigerPalm   pw=100   d=  4.5 Thornclaw Gatherer
+  +29.12 TigerPalm   pw=86    d=  0.0 Thornclaw Gatherer
+  casts 41 in 30 s

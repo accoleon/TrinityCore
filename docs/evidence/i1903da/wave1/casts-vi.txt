@@ -1,0 +1,186 @@
+== Kukokarnvi Restoration (stand 1797851816836)
+   +0.19 WindShear   pw=279690 d= -1.0  [no observable effect (no aura, damage or]
+   +0.80 HTTotem     pw=280354 d=  0.0 Kukokarnvi
+         gap 3.0s: moving_cast x1, heal.cast x1
+   +3.81 ChainHeal   pw=281130 d=  0.0 Kukokarnvi
+   +5.13 HWave       pw=275377 d=  4.9 Tuflashorvi
+   +6.55 HWave       pw=275321 d=  0.0 Kukokarnvi
+   +6.55 Riptide     pw=272206 d=  1.6 Viadokvi
+   +6.89 444995      pw=271233 d= -1.0  [no observable effect (no aura, damage or]
+   +7.77 HSTotem     pw=256875 d= -1.0  [no observable effect (no aura, damage or]
+         gap 3.3s: face_hold x1, face_hold_end x1, heal.cast x1
+  +11.07 ChainLight  pw=255231 d=  1.2 Keen-Eyed Striker
+  +11.07 Riptide     pw=258391 d=  3.8 Tretrarreivi
+  +11.75 SLTotem     pw=257300 d= -1.0  [no observable effect (no aura, damage or]
+  +13.06 FlameShock  pw=256802 d=  0.0 Keen-Eyed Striker
+         gap 3.3s: heal.cast x2
+  +16.31 HWave       pw=-     d= -1.0  [the core applied nothing measurable (no ]
+  +16.31 UnlLife     pw=258101 d=  0.8 Tretrarreivi
+  +16.82 Riptide     pw=259007 d=  0.0 Saedragliavi
+  +17.68 LavaBurst   pw=259389 d= -1.0  [no observable effect (no aura, damage or]
+         gap 2.2s: heal.cast x1
+  +19.93 108287      pw=252249 d= -1.0  [no observable effect (no aura, damage or]
+  +21.14 ChainHeal   pw=260620 d=  0.0 Kukokarnvi
+  +21.56 HSTotem     pw=255257 d= -1.0  [no observable effect (no aura, damage or]
+  +22.31 ChainLight  pw=252423 d= 20.7 Keen-Eyed Striker
+         gap 2.6s: face_hold x2, face_hold_end x1
+  +24.88 ChainLight  pw=253624 d= 20.7 Keen-Eyed Striker
+  +26.43 ChainLight  pw=256460 d= 22.7 Earthwhisper Tender
+  +28.00 ChainLight  pw=259310 d= 22.7 Earthwhisper Tender
+         gap 1.7s: face_hold_end x1, moving_cast x1, heal.cast x1
+  +29.68 ChainLight  pw=262427 d= 22.7 Thornclaw Gatherer
+  +29.68 Riptide     pw=265649 d= 25.3 Viadokvi
+  casts 25 in 30 s
+== Saedragliavi Outlaw (stand 1797851816836)
+   +2.61 ARush       pw=200   d=  0.0 Saedragliavi
+   +2.81 BFlurry     pw=207   d=  0.0 Saedragliavi
+   +3.51 KIR         pw=227   d= -1.0  [no observable effect (no aura, damage or]
+   +3.61 RtB         pw=228   d=  0.0 Saedragliavi
+   +4.42 BRush       pw=250   d=  0.0 Earthwhisper Tender
+   +5.28 BtE         pw=250   d=  0.0 Earthwhisper Tender
+   +6.08 BtE         pw=250   d=  0.0 Earthwhisper Tender
+   +6.89 BtE         pw=250   d=  0.0 Earthwhisper Tender
+   +7.64 BFlurry     pw=250   d=  0.0 Saedragliavi
+   +8.44 KSpree      pw=250   d=  0.0 Earthwhisper Tender
+   +9.15 Prep        pw=250   d= -1.0  [no observable effect (no aura, damage or]
+  +10.46 BRush       pw=250   d=  0.0 Earthwhisper Tender
+  +11.31 BtE         pw=250   d=  0.0 Earthwhisper Tender
+  +12.07 BFlurry     pw=250   d=  0.0 Saedragliavi
+  +12.88 KSpree      pw=250   d= 10.0 Earthwhisper Tender
+         gap 1.8s: not_cast out_of_range SinStrike x1, moving_cast x1
+  +14.68 Dispatch    pw=250   d=  4.8 Earthwhisper Tender
+  +15.69 SinStrike   pw=250   d=  1.5 Earthwhisper Tender
+  +16.49 Dispatch    pw=250   d=  1.2 Earthwhisper Tender
+  +17.29 BFlurry     pw=250   d=  0.0 Saedragliavi
+  +17.70 ARush       pw=200   d=  0.0 Saedragliavi
+  +18.15 BtE         pw=216   d=  4.0 Earthwhisper Tender
+  +18.90 PistolShot  pw=250   d=  0.2 Earthwhisper Tender
+  +19.71 Dispatch    pw=250   d=  0.4 Earthwhisper Tender
+  +20.52 BRush       pw=250   d=  0.5 Earthwhisper Tender
+  +21.32 SinStrike   pw=250   d=  0.5 Earthwhisper Tender
+  +22.11 PistolShot  pw=250   d=  0.5 Earthwhisper Tender
+  +22.92 CoupDeGr    pw=250   d=  0.5 Earthwhisper Tender
+  +23.92 SinStrike   pw=250   d=  0.5 Earthwhisper Tender
+  +24.73 SinStrike   pw=250   d=  0.5 Earthwhisper Tender
+  +25.54 Dispatch    pw=250   d=  0.5 Earthwhisper Tender
+  +26.34 PistolShot  pw=250   d=  0.5 Earthwhisper Tender
+  +27.14 Dispatch    pw=250   d=  0.5 Earthwhisper Tender
+  +27.95 BFlurry     pw=250   d=  0.0 Saedragliavi
+  +28.74 Dispatch    pw=250   d=  0.5 Earthwhisper Tender
+  +29.55 SinStrike   pw=250   d=  0.0 Keen-Eyed Striker
+  casts 35 in 30 s
+== Tretrarreivi Arms (stand 1797851816836)
+   +1.01 386164      pw=0     d=  0.0 Tretrarreivi
+         gap 1.6s: moving_cast x2, cooldown.cast x1
+   +2.62 ImpVict     pw=227   d=  1.9 Earthwhisper Tender
+   +2.82 Avatar      pw=127   d=  0.0 Tretrarreivi
+   +3.85 SwStrikes   pw=127   d=  0.0 Tretrarreivi
+   +4.61 CSmash      pw=127   d=  0.0 Earthwhisper Tender
+   +5.72 Cleave      pw=354   d=  0.0 Earthwhisper Tender
+   +6.75 Bladestorm  pw=174   d=  0.0 Earthwhisper Tender
+   +7.75 Execute     pw=501   d=  0.0 Earthwhisper Tender
+   +8.75 Execute     pw=601   d=  0.0 Earthwhisper Tender
+   +9.76 Cleave      pw=1105  d=  0.0 Earthwhisper Tender
+  +10.76 Overpower   pw=1005  d=  0.0 Earthwhisper Tender
+  +11.77 Overpower   pw=1300  d=  0.7 Earthwhisper Tender
+  +12.79 Cleave      pw=1300  d=  4.7 Earthwhisper Tender
+         gap 2.1s: not_cast out_of_range Execute x1, not_cast out_of_range MStrike x1, not_cast out_of_range Slam x1, moving_cast x1
+  +14.88 Execute     pw=1120  d=  1.3 Curious Yearling
+  +15.91 Cleave      pw=1300  d=  1.3 Earthwhisper Tender
+  +16.94 CSmash      pw=1100  d=  1.5 Earthwhisper Tender
+  +17.98 Execute     pw=1300  d=  0.8 Earthwhisper Tender
+  +18.28 Pummel      pw=1300  d= -1.0  [no observable effect (no aura, damage or]
+  +18.93 Execute     pw=1300  d=  0.0 Curious Yearling
+  +19.86 Cleave      pw=1060  d=  0.0 Earthwhisper Tender
+  +20.80 Execute     pw=1300  d=  0.0 Earthwhisper Tender
+  +21.86 Overpower   pw=1300  d=  0.0 Earthwhisper Tender
+  +22.92 Cleave      pw=1300  d=  0.2 Earthwhisper Tender
+  +23.97 Execute     pw=1100  d=  0.2 Earthwhisper Tender
+  +25.03 Overpower   pw=1300  d=  0.2 Earthwhisper Tender
+  +26.10 Cleave      pw=1300  d=  0.2 Earthwhisper Tender
+  +26.30 Avatar      pw=1100  d=  0.0 Tretrarreivi
+  +27.18 Execute     pw=1300  d=  0.0 Earthwhisper Tender
+  +28.36 Execute     pw=1300  d=  0.0 Earthwhisper Tender
+  +29.54 Overpower   pw=1300  d=  0.0 Thornclaw Gatherer
+  casts 30 in 30 s
+== Tuflashorvi Feral (stand 1797851816836)
+   +2.82 768         pw=0     d=  0.0 Tuflashorvi
+   +3.01 TFury       pw=120   d=  0.0 Tuflashorvi
+   +3.21 Incarn      pw=120   d=  0.0 Tuflashorvi
+   +3.41 22812       pw=120   d=  0.0 Tuflashorvi
+   +3.61 Prowl       pw=120   d=  0.0 Tuflashorvi
+   +4.10 FFrenzy     pw=120   d=  0.0 Earthwhisper Tender
+   +5.11 PWrath      pw=120   d=  0.0 Earthwhisper Tender
+   +6.11 Swipe       pw=120   d=  0.0 Earthwhisper Tender
+   +7.12 Ravage      pw=120   d=  0.0 Earthwhisper Tender
+   +8.32 PWrath      pw=118   d=  2.2 Earthwhisper Tender
+   +9.32 Swipe       pw=120   d=  0.6 Earthwhisper Tender
+  +10.33 Ravage      pw=114   d=  0.0 Earthwhisper Tender
+  +11.34 FBite       pw=99    d=  0.0 Earthwhisper Tender
+  +12.34 Swipe       pw=88    d=  2.8 Earthwhisper Tender
+  +13.35 PWrath      pw=103   d=  8.8 Earthwhisper Tender
+  +13.55 SkullBash   pw=97    d=  8.7 Earthwhisper Tender
+  +14.35 Swipe       pw=109   d=  6.8 Earthwhisper Tender
+  +15.37 PWrath      pw=97    d=  4.1 Earthwhisper Tender
+  +16.36 Ravage      pw=110   d=  1.2 Earthwhisper Tender
+  +17.37 Swipe       pw=99    d=  7.0 Earthwhisper Tender
+  +18.38 PWrath      pw=114   d=  0.0 Earthwhisper Tender
+  +19.38 Swipe       pw=120   d=  0.0 Earthwhisper Tender
+  +20.39 PWrath      pw=120   d=  0.3 Earthwhisper Tender
+  +21.40 Swipe       pw=120   d=  0.3 Earthwhisper Tender
+  +22.41 Ravage      pw=120   d=  0.3 Earthwhisper Tender
+  +23.42 FBite       pw=101   d=  0.3 Earthwhisper Tender
+  +24.43 Swipe       pw=90    d=  0.3 Earthwhisper Tender
+  +25.43 Ravage      pw=79    d=  0.3 Earthwhisper Tender
+  +26.42 FBite       pw=68    d=  0.3 Earthwhisper Tender
+  +27.44 FBite       pw=57    d=  0.3 Earthwhisper Tender
+  +28.44 Shred       pw=39    d=  0.3 Earthwhisper Tender
+  +28.84 SkullBash   pw=47    d=  0.3 Earthwhisper Tender
+  +29.45 FBite       pw=55    d=  0.0 Earthwhisper Tender
+  casts 33 in 30 s
+== Viadokvi Brewmaster (stand 1797851816836)
+   +0.50 PurBrew     pw=100   d= -1.0 Viadokvi [the Stagger pool did not drop by a quart]
+   +0.69 LegSweep    pw=100   d=  0.2 Thornclaw Gatherer
+   +1.50 PurBrew     pw=100   d= -1.0 Viadokvi
+   +1.60 BOB         pw=100   d= -1.0  [no observable effect (no aura, damage or]
+   +1.70 132578      pw=100   d=  0.2 Thornclaw Gatherer
+   +2.79 PurBrew     pw=100   d= -1.0 Viadokvi
+   +3.22 KegSmash    pw=100   d=  5.8 Thornclaw Gatherer
+   +4.00 BoK         pw=71    d=  0.0 Thornclaw Gatherer
+   +4.30 SpearHand   pw=78    d= -1.0  [no observable effect (no aura, damage or]
+   +4.90 115203      pw=85    d= -1.0  [no observable effect (no aura, damage or]
+   +5.01 BoF         pw=82    d=  0.0 Thornclaw Gatherer
+   +6.01 CelInf      pw=94    d=  0.0 Viadokvi
+   +6.59 ChiBurst    pw=100   d= -1.0  [no observable effect (no aura, damage or]
+   +6.62 PurBrew     pw=100   d= -1.0 Viadokvi
+   +8.22 BoK         pw=100   d=  0.3 Thornclaw Gatherer
+   +8.62 PurBrew     pw=100   d= -1.0 Viadokvi
+   +9.40 KegSmash    pw=100   d=  0.0 Curious Yearling
+  +10.24 BoF         pw=100   d=  0.0 Curious Yearling
+  +11.24 SCK         pw=100   d=  0.0 Viadokvi
+  +12.75 PurBrew     pw=91    d= -1.0 Viadokvi
+  +12.96 BoK         pw=94    d=  1.1 Thornclaw Gatherer
+  +13.95 TigerPalm   pw=100   d=  0.2 Thornclaw Gatherer
+  +14.96 SCK         pw=86    d=  0.0 Viadokvi
+  +16.47 PurBrew     pw=78    d= -1.0 Viadokvi
+  +16.84 KegSmash    pw=80    d=  0.0 Thornclaw Gatherer
+  +17.68 BoK         pw=91    d=  3.1 Thornclaw Gatherer
+  +18.68 BoF         pw=100   d=  5.6 Thornclaw Gatherer
+  +19.29 PurBrew     pw=100   d= -1.0 Viadokvi
+  +19.69 CelInf      pw=100   d=  0.0 Viadokvi
+  +20.61 TigerPalm   pw=100   d=  0.3 Thornclaw Gatherer
+  +21.60 TigerPalm   pw=86    d=  0.3 Thornclaw Gatherer
+  +22.61 BoK         pw=72    d=  0.3 Thornclaw Gatherer
+  +23.31 SpearHand   pw=83    d= -1.0  [no observable effect (no aura, damage or]
+  +23.42 PurBrew     pw=81    d= -1.0 Viadokvi
+  +24.00 KegSmash    pw=86    d=  0.1 Thornclaw Gatherer
+  +24.82 TigerPalm   pw=97    d=  0.3 Thornclaw Gatherer
+  +25.83 TigerPalm   pw=83    d=  0.3 Thornclaw Gatherer
+  +26.03 PurBrew     pw=60    d= -1.0 Viadokvi
+  +26.84 BoK         pw=70    d=  0.3 Thornclaw Gatherer
+  +27.85 TigerPalm   pw=81    d=  0.3 Thornclaw Gatherer
+  +28.84 TigerPalm   pw=67    d=  0.3 Thornclaw Gatherer
+  +29.35 BOB         pw=51    d= -1.0  [no observable effect (no aura, damage or]
+  +29.45 PurBrew     pw=49    d= -1.0 Viadokvi
+  +29.84 Provoke     pw=100   d= -1.0 Spirit of Hunger [no aura from the cast's triggered spell ]
+  casts 44 in 30 s

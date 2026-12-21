@@ -1,0 +1,18 @@
+
+==== key +24: 9 parties at the first stand (ua,ub,uc,ud,ue,uf,ug,uh,ui); no stand: -
+party  kills15 kills30 kills45  alive15 alive30 alive60  effigy1: summon_s first_hit_s dead_s ttd_s IH_casts IH_on_members(-10..+30)  deaths (s spec killer maxhp)
+ua          0       2       3        5       5       5                -       -      -     -        0      0  
+ub          0       2       3        5       5       5             38.1    38.2   44.0   5.9        0      0  
+uc          0       2       4        5       5       4             52.6    52.7   86.2  33.6        6      0  +60 Brewmaster Spirit of Hunger 1.41M
+ud          2       2       3        5       5       5                -       -      -     -        0      0  
+ue          1       2       3        5       5       5             49.2    49.4   61.3  12.1        1      0  
+uf          2       2       3        5       5       3             47.8    47.9   75.4  27.6        4      0  +49 Restoration Thornclaw Gather 1.15M; +54 Arms Spirit of Hunger 1.06M
+ug          1       2       2        5       4       0             32.3    32.6   44.6  12.3        1      0  +20 Arms Keen-Eyed Strike 1.10M; +46 Brewmaster Territorial Matr 1.25M; +47 Feral Thornclaw Gather 1.27M; +47 Restoration Thornclaw Gather 1.15M; +49 Outlaw Thornclaw Gather 1.05M
+uh          1       2       3        5       5       4             46.2    46.4   55.9   9.8        1      0  +45 Arms Thornclaw Gather 1.10M
+ui          2       2       3        5       5       5             34.9    35.0   40.8   5.9        0      0  
+median kills +15/+30/+45: 1 / 2 / 3; members alive mean +15/+30/+60: 5.00 / 4.89 / 4.00; first Effigy time to die median 12.1 s (7 of 9 died by +60 s... and within +120 s); Insatiable Hunger casts before it died, median 1; Insatiable Hunger applications on members -10..+30 s, median 0
+
+==== key +2: 1 parties at the first stand (uj); no stand: -
+party  kills15 kills30 kills45  alive15 alive30 alive60  effigy1: summon_s first_hit_s dead_s ttd_s IH_casts IH_on_members(-10..+30)  deaths (s spec killer maxhp)
+uj         14      17      18        5       5       5             -3.7    34.2   37.2  40.9        6     11  
+median kills +15/+30/+45: 14 / 17 / 18; members alive mean +15/+30/+60: 5.00 / 5.00 / 5.00; first Effigy time to die median 40.9 s (1 of 1 died by +60 s... and within +120 s); Insatiable Hunger casts before it died, median 6; Insatiable Hunger applications on members -10..+30 s, median 11

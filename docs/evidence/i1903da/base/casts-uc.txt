@@ -1,0 +1,188 @@
+== Kukokarnuc Restoration (stand 1797846975740)
+   +0.32 378081      pw=276299 d=  0.0 Kukokarnuc
+   +0.52 HTTotem     pw=276727 d=  0.0 Kukokarnuc
+         gap 2.0s: not_cast gcd ChainHeal x1, moving_cast x1, heal.cast x1, not_cast gcd HSTotem x1
+   +2.50 1267068     pw=280927 d= -1.0  [no observable effect (no aura, damage or]
+   +3.53 ChainHeal   pw=278204 d= 16.0 Saedragliauc
+   +3.80 Riptide     pw=279290 d= 17.2 Tretrarreiuc
+   +5.08 Riptide     pw=279905 d= 14.5 Tretrarreiuc
+   +6.04 HSTotem     pw=280538 d= -1.0  [no observable effect (no aura, damage or]
+         gap 2.7s: moving_cast x1, heal.cast x1
+   +8.71 444995      pw=273896 d= -1.0  [no observable effect (no aura, damage or]
+   +9.34 ChainHeal   pw=278895 d=  7.8 Viadokuc
+         gap 1.9s: moving_cast x2, face_hold x1, face_hold_backward_move x1, face_hold_end x1
+  +11.21 SLTotem     pw=262514 d= -1.0  [no observable effect (no aura, damage or]
+  +11.85 ChainLight  pw=259439 d=  3.6 Keen-Eyed Striker
+         gap 2.7s: face_hold x1, face_hold_end x1, heal.cast x1
+  +14.53 ChainLight  pw=261298 d=  6.7 Keen-Eyed Striker
+  +14.53 Riptide     pw=264368 d=  6.1 Viadokuc
+         gap 2.9s: face_hold x2, face_hold_end x1
+  +17.45 ChainLight  pw=263255 d=  4.9 Keen-Eyed Striker
+         gap 1.7s: face_hold_end x1, heal.cast x1
+  +19.12 ChainLight  pw=266336 d=  4.9 Keen-Eyed Striker
+  +19.12 UnlLife     pw=269513 d=  6.1 Viadokuc
+         gap 2.3s: face_hold x1, face_hold_end x1, moving_cast x1
+  +21.40 108287      pw=273157 d= -1.0  [no observable effect (no aura, damage or]
+  +22.12 ChainLight  pw=270262 d=  4.9 Keen-Eyed Striker
+  +22.12 Riptide     pw=273585 d=  0.0 Kukokarnuc
+  +23.97 HSTotem     pw=274600 d= -1.0  [no observable effect (no aura, damage or]
+  +25.08 HWave       pw=272318 d=  0.0 Kukokarnuc
+         gap 2.2s: face_hold_end x1, heal.cast x1
+  +27.28 ChainLight  pw=272969 d=  1.7 Keen-Eyed Striker
+  +27.28 Riptide     pw=275849 d=  3.6 Tretrarreiuc
+         gap 1.8s: moving_cast x1, heal.cast x1
+  +29.05 Riptide     pw=278438 d= 14.6 Tuflashoruc
+  casts 24 in 30 s
+== Saedragliauc Outlaw (stand 1797846975740)
+   +0.13 Kick        pw=200   d= -1.0  [no observable effect (no aura, damage or]
+   +0.63 ARush       pw=200   d=  0.0 Saedragliauc
+   +0.84 BFlurry     pw=208   d=  0.0 Saedragliauc
+   +1.69 BtE         pw=250   d=  0.0 Keen-Eyed Striker
+   +2.49 BtE         pw=250   d=  0.3 Keen-Eyed Striker
+   +3.25 SinStrike   pw=250   d=  0.3 Keen-Eyed Striker
+   +4.05 KSpree      pw=250   d=  0.3 Keen-Eyed Striker
+   +4.76 Prep        pw=250   d= -1.0  [no observable effect (no aura, damage or]
+   +6.06 BRush       pw=250   d=  0.0 Keen-Eyed Striker
+   +6.92 BtE         pw=250   d=  0.0 Keen-Eyed Striker
+   +7.67 BFlurry     pw=250   d=  0.0 Saedragliauc
+   +8.48 PistolShot  pw=250   d=  0.0 Keen-Eyed Striker
+   +9.27 KSpree      pw=250   d=  0.0 Keen-Eyed Striker
+  +10.28 SinStrike   pw=250   d=  0.0 Keen-Eyed Striker
+  +10.98 KIR         pw=232   d= -1.0  [no observable effect (no aura, damage or]
+  +11.09 RtB         pw=250   d=  0.0 Saedragliauc
+  +11.90 Dispatch    pw=250   d=  0.4 Keen-Eyed Striker
+  +12.70 PistolShot  pw=250   d=  0.0 Keen-Eyed Striker
+  +13.50 CoupDeGr    pw=250   d=  0.0 Keen-Eyed Striker
+  +14.51 SinStrike   pw=250   d=  0.0 Keen-Eyed Striker
+  +15.31 PistolShot  pw=250   d=  0.0 Keen-Eyed Striker
+  +15.72 ARush       pw=200   d=  0.0 Saedragliauc
+  +16.12 Dispatch    pw=214   d=  0.0 Keen-Eyed Striker
+  +16.92 BFlurry     pw=250   d=  0.0 Saedragliauc
+  +17.79 BtE         pw=250   d=  0.0 Keen-Eyed Striker
+  +18.59 BtE         pw=250   d=  0.0 Keen-Eyed Striker
+  +19.34 BRush       pw=250   d=  0.0 Keen-Eyed Striker
+  +20.14 SinStrike   pw=250   d=  0.4 Keen-Eyed Striker
+  +20.94 Dispatch    pw=250   d=  0.0 Keen-Eyed Striker
+  +21.75 Dispatch    pw=250   d=  0.0 Keen-Eyed Striker
+  +22.55 BFlurry     pw=250   d=  0.0 Saedragliauc
+  +23.36 Dispatch    pw=250   d=  0.0 Keen-Eyed Striker
+  +24.17 PistolShot  pw=250   d=  0.0 Keen-Eyed Striker
+  +24.98 Dispatch    pw=250   d=  0.0 Keen-Eyed Striker
+  +25.77 SinStrike   pw=250   d=  0.0 Keen-Eyed Striker
+  +25.87 Kick        pw=250   d= -1.0  [no observable effect (no aura, damage or]
+  +26.57 SinStrike   pw=250   d=  0.0 Keen-Eyed Striker
+  +27.38 Dispatch    pw=250   d=  1.6 Keen-Eyed Striker
+  +28.18 PistolShot  pw=250   d=  2.9 Keen-Eyed Striker
+  +29.04 BtE         pw=250   d=  3.0 Keen-Eyed Striker
+  +29.86 BtE         pw=250   d=  3.4 Keen-Eyed Striker
+  casts 41 in 30 s
+== Tretrarreiuc Arms (stand 1797846975740)
+   +0.33 Cleave      pw=227   d=  0.0 Keen-Eyed Striker
+   +1.14 23920       pw=254   d=  0.0 Tretrarreiuc
+   +1.55 Execute     pw=254   d=  0.0 Keen-Eyed Striker
+   +2.35 118038      pw=254   d=  0.0 Tretrarreiuc
+   +2.74 Overpower   pw=254   d=  0.0 Keen-Eyed Striker
+   +3.93 MStrike     pw=503   d=  0.0 Keen-Eyed Striker
+   +5.12 Cleave      pw=203   d=  0.0 Keen-Eyed Striker
+   +5.94 386164      pw=252   d=  0.0 Tretrarreiuc
+   +6.14 Avatar      pw=252   d=  0.0 Tretrarreiuc
+   +6.21 Pummel      pw=252   d= -1.0  [no observable effect (no aura, damage or]
+   +6.31 CSmash      pw=252   d=  0.2 Keen-Eyed Striker
+   +7.50 Bladestorm  pw=252   d=  6.0 Earthwhisper Tender
+   +8.79 Cleave      pw=352   d=  4.9 Earthwhisper Tender
+   +9.91 Execute     pw=479   d=  0.0 Keen-Eyed Striker
+  +11.02 Execute     pw=579   d=  0.0 Keen-Eyed Striker
+  +12.14 Cleave      pw=679   d=  2.4 Keen-Eyed Striker
+  +13.26 Overpower   pw=778   d=  0.0 Keen-Eyed Striker
+  +14.39 Overpower   pw=828   d=  0.0 Keen-Eyed Striker
+  +15.36 MStrike     pw=1300  d=  0.0 Keen-Eyed Striker
+  +16.34 Cleave      pw=1000  d=  0.0 Keen-Eyed Striker
+  +17.42 CSmash      pw=800   d=  0.0 Keen-Eyed Striker
+  +18.49 Execute     pw=1049  d=  0.0 Keen-Eyed Striker
+  +19.45 Execute     pw=1049  d=  0.0 Keen-Eyed Striker
+  +20.39 Cleave      pw=1298  d=  0.0 Keen-Eyed Striker
+  +21.32 Bladestorm  pw=1148  d=  0.0 Keen-Eyed Striker
+  +22.25 Overpower   pw=1300  d=  0.0 Keen-Eyed Striker
+  +23.32 Cleave      pw=1300  d=  0.0 Keen-Eyed Striker
+  +24.39 Overpower   pw=1300  d=  0.0 Keen-Eyed Striker
+  +25.46 Execute     pw=1300  d=  0.0 Keen-Eyed Striker
+  +26.53 ImpVict     pw=1277  d=  0.0 Keen-Eyed Striker
+  +27.61 Cleave      pw=1227  d=  2.3 Keen-Eyed Striker
+  +28.62 SwStrikes   pw=1300  d=  0.0 Tretrarreiuc
+  casts 32 in 30 s
+== Tuflashoruc Feral (stand 1797846975740)
+   +0.49 Rake        pw=98    d=  0.1 Earthwhisper Tender
+   +0.90 61336       pw=69    d=  0.0 Tuflashoruc
+   +1.49 Rake        pw=77    d=  4.9 Thornclaw Gatherer
+   +2.50 Ravage      pw=56    d=  0.4 Keen-Eyed Striker
+   +3.50 Swipe       pw=31    d=  0.4 Keen-Eyed Striker
+   +4.50 Swipe       pw=46    d=  0.0 Thornclaw Gatherer
+   +5.91 TFury       pw=32    d=  0.0 Tuflashoruc
+   +6.11 Incarn      pw=86    d=  0.0 Tuflashoruc
+   +9.15 Prowl       pw=-     d= -1.0  [the core applied nothing measurable (no ]
+   +9.34 Rake        pw=120   d=  0.1 Earthwhisper Tender
+  +10.35 PWrath      pw=116   d=  0.0 Earthwhisper Tender
+  +11.36 PWrath      pw=120   d=  0.0 Earthwhisper Tender
+  +12.36 FFrenzy     pw=120   d=  3.0 Earthwhisper Tender
+  +13.37 SkullBash   pw=120   d=  5.2 Earthwhisper Tender
+  +13.57 FBite       pw=120   d=  0.0 Earthwhisper Tender
+  +14.58 Rake        pw=103   d=  0.0 Curious Yearling
+  +15.58 FBite       pw=91    d=  0.0 Earthwhisper Tender
+  +16.58 Rake        pw=73    d=  1.3 Curious Yearling
+  +17.60 Rake        pw=61    d=  0.0 Keen-Eyed Striker
+  +18.60 Ravage      pw=49    d=  0.1 Earthwhisper Tender
+  +19.59 PWrath      pw=38    d=  0.0 Earthwhisper Tender
+  +20.60 Rake        pw=107   d=  0.9 Earthwhisper Tender
+  +21.61 FBite       pw=98    d=  0.0 Earthwhisper Tender
+  +22.61 Rake        pw=79    d=  0.0 Thornclaw Gatherer
+  +23.60 FBite       pw=68    d=  0.0 Earthwhisper Tender
+  +24.61 FBite       pw=52    d=  0.0 Earthwhisper Tender
+  +25.62 Rake        pw=41    d=  0.0 Thornclaw Gatherer
+  +26.61 PWrath      pw=29    d=  0.0 Earthwhisper Tender
+  +27.62 Rake        pw=69    d=  0.0 Territorial Matriarch
+  +28.62 FBite       pw=57    d=  2.7 Earthwhisper Tender
+  +29.62 Rake        pw=39    d=  0.0 Keen-Eyed Striker
+  casts 31 in 30 s
+== Viadokuc Brewmaster (stand 1797846975740)
+   +0.48 LegSweep    pw=100   d=  9.9 Thornclaw Gatherer
+   +1.48 132578      pw=100   d=  0.9 Thornclaw Gatherer
+   +2.37 BoK         pw=100   d=  0.3 Thornclaw Gatherer
+   +2.98 PurBrew     pw=100   d= -1.0 Viadokuc
+   +3.54 KegSmash    pw=100   d=  0.3 Thornclaw Gatherer
+   +4.38 BoF         pw=100   d=  0.0 Thornclaw Gatherer
+   +5.18 PurBrew     pw=100   d= -1.0 Viadokuc [the Stagger pool did not drop by a quart]
+   +5.59 SCK         pw=100   d=  0.0 Viadokuc
+         gap 1.8s: moving_cast x2, cooldown.cast x1
+   +7.39 115203      pw=98    d= -1.0  [no observable effect (no aura, damage or]
+   +7.50 Provoke     pw=96    d= -1.0 Keen-Eyed Striker [no aura from the cast's triggered spell ]
+   +7.90 CelInf      pw=100   d=  0.0 Viadokuc
+   +8.72 PurBrew     pw=100   d= -1.0 Viadokuc
+   +8.80 BoK         pw=100   d=  0.0 Keen-Eyed Striker
+   +9.81 TigerPalm   pw=100   d=  0.0 Thornclaw Gatherer
+  +10.97 KegSmash    pw=86    d=  0.0 Keen-Eyed Striker
+  +11.81 PurBrew     pw=97    d= -1.0 Viadokuc
+  +12.02 BoF         pw=100   d=  1.5 Keen-Eyed Striker
+  +13.02 BoK         pw=100   d=  2.0 Keen-Eyed Striker
+  +14.03 TigerPalm   pw=100   d=  1.1 Thornclaw Gatherer
+  +15.04 SCK         pw=86    d=  0.0 Viadokuc
+  +16.54 PurBrew     pw=78    d= -1.0 Viadokuc
+  +16.64 BOB         pw=82    d= -1.0  [no observable effect (no aura, damage or]
+  +16.91 KegSmash    pw=80    d=  0.5 Thornclaw Gatherer
+  +17.22 PurBrew     pw=100   d= -1.0 Viadokuc
+  +17.75 PurBrew     pw=100   d= -1.0 Viadokuc [the Stagger pool did not drop by a quart]
+  +17.96 BoK         pw=100   d=  0.1 Keen-Eyed Striker
+  +18.25 SpearHand   pw=100   d= -1.0  [no observable effect (no aura, damage or]
+  +18.95 BoF         pw=100   d=  0.1 Keen-Eyed Striker
+  +19.95 CelInf      pw=100   d=  0.0 Viadokuc
+  +20.85 SCK         pw=100   d=  0.0 Viadokuc
+  +22.36 PurBrew     pw=92    d= -1.0 Viadokuc
+  +22.57 BoK         pw=94    d=  0.4 Keen-Eyed Striker
+  +23.57 TigerPalm   pw=100   d=  0.3 Thornclaw Gatherer
+  +24.73 KegSmash    pw=86    d=  0.3 Thornclaw Gatherer
+  +24.98 PurBrew     pw=90    d= -1.0 Viadokuc [the Stagger pool did not drop by a quart]
+  +25.58 BoF         pw=97    d=  0.4 Keen-Eyed Striker
+  +26.58 BoK         pw=100   d=  0.4 Keen-Eyed Striker
+  +27.58 CelInf      pw=100   d=  0.0 Viadokuc
+  +28.48 322109      pw=100   d=  2.9 Keen-Eyed Striker
+  +29.18 ChiBurst    pw=100   d= -1.0  [no observable effect (no aura, damage or]
+  casts 40 in 30 s

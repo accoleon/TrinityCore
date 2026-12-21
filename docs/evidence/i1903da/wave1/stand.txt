@@ -1,0 +1,18 @@
+
+==== key +24: 9 parties at the first stand (va,vb,vc,vd,ve,vf,vg,vh,vi); no stand: -
+party  kills15 kills30 kills45  alive15 alive30 alive60  effigy1: summon_s first_hit_s dead_s ttd_s IH_casts IH_on_members(-10..+30)  deaths (s spec killer maxhp)
+va          0       2       3        5       5       4                -       -      -     -        0      0  +45 Restoration Thornclaw Gather 1.15M
+vb          0       3       4        5       5       5                -       -      -     -        0      0  
+vc          0       0       0        2       2       2                -       -      -     -        0      0  -5 Arms Earthwhisper Ten 1.10M; -1 Restoration Earthwhisper Ten 1.04M; +2 Feral Thornclaw Gather 1.32M
+vd          2       3       3        5       5       5                -       -      -     -        0      0  
+ve          0       2       3        5       5       4                -       -      -     -        0      0  +41 Outlaw Thornclaw Gather 0.96M
+vf          0       2       3        5       5       5                -       -      -     -        0      0  
+vg          1       2       4        5       5       5                -       -      -     -        0      0  
+vh          1       2       3        5       5       0             44.1    44.2      -     -        2      0  +55 Brewmaster Thornclaw Gather 1.41M; +55 Arms Thornclaw Gather 1.06M; +55 Feral Spirit of Hunger 1.17M; +56 Restoration Territorial Matr 1.10M; +59 Outlaw Thornclaw Gather 1.01M
+vi          0       3       3        5       5       4             35.3    35.4   54.1  18.7        3      0  +49 Arms Thornclaw Gather 0.77M
+median kills +15/+30/+45: 0 / 2 / 3; members alive mean +15/+30/+60: 4.67 / 4.67 / 3.78; first Effigy time to die median 18.7 s (1 of 9 died by +60 s... and within +120 s); Insatiable Hunger casts before it died, median 0; Insatiable Hunger applications on members -10..+30 s, median 0
+
+==== key +2: 1 parties at the first stand (vj); no stand: -
+party  kills15 kills30 kills45  alive15 alive30 alive60  effigy1: summon_s first_hit_s dead_s ttd_s IH_casts IH_on_members(-10..+30)  deaths (s spec killer maxhp)
+vj         16      17      18        5       5       5             -7.7    21.6   25.0  32.8        5      5  
+median kills +15/+30/+45: 16 / 17 / 18; members alive mean +15/+30/+60: 5.00 / 5.00 / 5.00; first Effigy time to die median 32.8 s (1 of 1 died by +60 s... and within +120 s); Insatiable Hunger casts before it died, median 5; Insatiable Hunger applications on members -10..+30 s, median 5

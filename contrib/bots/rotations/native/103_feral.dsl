@@ -69,7 +69,7 @@ when knows(1822) and in_combat and victim and (has_aura(102547) or has_aura(5215
 when knows(22568) and self_level >= 7 and ready(22568) and in_combat and victim and has_aura(391882) -> cast 22568 victim
 # step 11: 285381 Primal Wrath, also held for the chained gather's pack to stack on the tank (the reference: +5 s into 17
 # creatures at its first stand, +7 s at route pull 10, none in the gather).
-when knows(285381) and self_level >= 10 and ready(285381) and victim and in_combat and pack_stacked(8, 70) and power(4) >= 5 and target_enemies_within(8) >= 2 and (((not has_aura(102543) and not has_aura(106951)) and target_aura_remaining(1079) <= 6500) or ((has_aura(102543) or has_aura(106951)) and target_aura_remaining(1079) <= 5700) or (not has_aura(102543) and not has_aura(106951) and count(nearby_enemies, distance <= 8 and not has_my_aura(1079)) >= 3 and count(nearby_enemies, distance <= 8 and not has_my_aura(1079)) > count(nearby_enemies, distance <= 8 and has_my_aura(1079)))) -> cast 285381 victim
+when knows(285381) and self_level >= 10 and ready(285381) and victim and in_combat and pack_stacked(8, 70) and power(4) >= 5 and target_enemies_within(8) >= 2 and (((not has_aura(102543) and not has_aura(106951)) and target_aura_remaining(1079) <= 6500) or ((has_aura(102543) or has_aura(106951)) and ((target_aura_remaining(1079) > 0 and target_aura_remaining(1079) <= 5700) or count(nearby_enemies, distance <= 8 and has_my_aura(1079)) == 0)) or (not has_aura(102543) and not has_aura(106951) and count(nearby_enemies, distance <= 8 and not has_my_aura(1079)) >= 3 and count(nearby_enemies, distance <= 8 and not has_my_aura(1079)) > count(nearby_enemies, distance <= 8 and has_my_aura(1079)))) -> cast 285381 victim
 # step 12: 1079 Rip (one target)
 when knows(1079) and self_level >= 21 and ready(1079) and in_combat and victim and power(4) >= 5 and target_enemies_within(8) < 2 and target_aura_remaining(1079) <= 5700 -> cast 1079 victim
 # step 13: 22568 Ferocious Bite at 50 Energy or more: its 25 Energy cost and the 25 extra Energy it consumes for up to 100%
@@ -79,7 +79,9 @@ when knows(22568) and self_level >= 7 and ready(22568) and in_combat and victim 
 # Inside Incarnation/Berserk on a pack the druid neither keeps Rake on its target nor spreads it, and Primal Wrath only
 # refreshes the target's Rip: the +24 reference Feral (Rq8vjW6TXLaMwYPA#1) Rakes four enemies before its Incarnation at the
 # first stand and inside it builds with Swipe and Ravage, bites at full Energy and casts Primal Wrath every 6-10 s
-# (`docs/evidence/i1903da/ref-casts.txt`).
+# (`docs/evidence/i1903da/ref-casts.txt`): inside Incarnation Primal Wrath refreshes a Rip the target carries in its
+# pandemic window, or puts the first Rips on a pack none of whose enemies within 8 yd has one; a target without the
+# druid's Rip in a ripped pack takes Ferocious Bite.
 # The builders run below 5 combo points: Rake kept on the target and on every boss (its bleed 155722 refreshed at
 # 4.5 s left), Swipe on two or more enemies in cleave range of the target (the retail Feral on The Twin Fangs builds
 # with Swipe, 17 casts a minute, and Shreds 1.5 a minute), else Shred.
