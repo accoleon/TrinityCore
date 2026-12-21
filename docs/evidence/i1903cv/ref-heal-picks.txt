@@ -1,0 +1,62 @@
+== reference shaman heal picks 0-600 s: 214 casts
+  Healing Wave: 64 casts; targets Monk 29, self 15, Warrior 13, Druid 7; target health before median 71%
+  Chain Heal: 74 casts; targets self 28, Monk 17, Druid 13, Warrior 9, Rogue 7; target health before median 79%
+  Riptide: 61 casts; targets Monk 21, self 18, Rogue 9, Warrior 9, Druid 4; target health before median 68%
+  Unleash Life: 15 casts; targets Warrior 5, self 4, Monk 4, Druid 1, ? 1; target health before median 62%
+  by own health at the cast: casts, on itself (Healing Wave / Chain Heal / Riptide / Unleash Life)
+    own 0-50%: 4 casts; self Healing Wave 0/2, Chain Heal 0/2, Riptide 0/0, Unleash Life 0/0
+    own 50-70%: 42 casts; self Healing Wave 5/8, Chain Heal 4/14, Riptide 3/13, Unleash Life 2/7
+    own 70-85%: 40 casts; self Healing Wave 3/9, Chain Heal 7/16, Riptide 8/13, Unleash Life 2/2
+    own 85-101%: 127 casts; self Healing Wave 7/45, Chain Heal 17/41, Riptide 7/35, Unleash Life 0/6
+  Healing Wave on another member: target, its health before, own health
+    Monk 100% own 71%
+    Warrior 67% own 91%
+    Warrior 79% own 92%
+    Druid 73% own 83%
+    Druid 53% own 75%
+    Monk 70% own 41%
+    Warrior 80% own 81%
+    Warrior 40% own 88%
+    Druid 43% own 100%
+    Druid 70% own 88%
+    Warrior 60% own 88%
+    Warrior 43% own 100%
+    Monk 15% own 100%
+    Monk 86% own 91%
+    Monk 87% own 94%
+    Monk 96% own 100%
+    Monk 74% own 100%
+    Monk 100% own 100%
+    Monk 78% own 100%
+    Monk 91% own 98%
+    Monk 93% own 100%
+    Monk 57% own 100%
+    Monk 65% own 100%
+    Monk 87% own 100%
+    Warrior 93% own 100%
+    Monk 79% own 100%
+    Monk 80% own 100%
+    Monk 100% own 91%
+    Monk 87% own 100%
+    Monk 91% own 89%
+    Monk 55% own 89%
+    Monk 92% own 100%
+    Monk 71% own 100%
+    Monk 72% own 100%
+    Monk 89% own 100%
+    Druid 47% own 52%
+    Druid 19% own 46%
+    Warrior 58% own 66%
+    Monk 75% own 100%
+    Monk 100% own 100%
+    Warrior 91% own 100%
+    Warrior 64% own 100%
+    Warrior 80% own 100%
+    Monk 43% own 92%
+    Monk 59% own 90%
+    Monk 76% own 100%
+    Warrior 29% own 56%
+    Warrior 65% own 76%
+    Druid 70% own 75%
+  Healing Wave on itself: own health
+    68%, 100%, 59%, 72%, 87%, 100%, 64%, 100%, 100%, 71%, 67%, 100%, 100%, 78%, 69%
