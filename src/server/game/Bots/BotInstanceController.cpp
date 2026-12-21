@@ -645,6 +645,9 @@ void BotInstanceController::Update(InstanceMap* map, uint32 /*diff*/)
     // The carry lane decides what waits for a carry boss before the pull walk plans round it (it throttles itself).
     if (map)
         BotCarryOrders::Plan(*this, map);
+    // The gather capacity lane measures every run's fights once a second (it throttles itself).
+    if (map)
+        BotGatherCapacity::Track(*this, map);
     if (map && getMSTimeDiff(_pullWalkLastPlanMs, now) >= BOT_INSTANCE_PULL_WALK_PLAN_INTERVAL_MS)
     {
         _pullWalkLastPlanMs = now;

@@ -106,7 +106,7 @@ public:
 private:
     static void PartyApproach(Player* bot, BotDungeonMgr::Run& run, uint32 now);
     static uint32 FindChain(Player* tank, BotDungeonMgr::Run const& run, std::vector<uint64>& spawns);
-    static void MakePlan(Player* tank, BotDungeonMgr::Run& run, uint32 now);
+    static void MakePlan(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, uint32 now);
     static void Advance(BotOrder::Board& board, Player* tank, BotDungeonMgr::Run& run, uint32 now);
     static void Collapse(BotOrder::Board& board, Player* tank, BotDungeonMgr::Run& run, uint32 now);
     static void EndPlan(BotOrder::Board& board, Player* tank, BotDungeonMgr::Run& run, uint32 now, char const* why,

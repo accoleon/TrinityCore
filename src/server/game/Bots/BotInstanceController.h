@@ -20,6 +20,7 @@
 
 #include "BotCooldownPlanner.h"
 #include "BotDungeonMgr.h"
+#include "BotGatherCapacity.h"
 #include "BotDispelPlanner.h"
 #include "BotExternalPlanner.h"
 #include "BotKickPlanner.h"
@@ -496,6 +497,8 @@ public:
     BotBattleResPlan::Lane BattleResLane() { return BotBattleResPlan::Lane(_orderBoard, _resourceBoard.BattleRes); }
     BotDefensivePlan::Lane DefensiveLane() { return BotDefensivePlan::Lane(_orderBoard, _resourceBoard.Defensive); }
     BotLustPlan::Lane LustLane() { return BotLustPlan::Lane(_orderBoard, _resourceBoard.Lust); }
+    /// The gather capacity lane's state (`BotGatherCapacity`): each party's damage and sustain model and its open decision.
+    BotGatherCapacity::Board& GatherCapacity() { return _gatherCapacity; }
 
     // ---- the leader and the chat view ---------------------------------------------------------------------------------
     /// The leader of one run's group: a bot tank, else a bot healer (lowest guid among equals), chosen at the run's start
@@ -558,6 +561,7 @@ private:
     BotPullPlanBoard _pullPlanBoard;
     BotTankOrders::State _tankState;
     BotResourceBoard _resourceBoard;
+    BotGatherCapacity::Board _gatherCapacity;
     BotOrder::Board _orderBoard;
     // When the keystone lane (`BotKeystoneOrders`) and the boon lane (`BotBoonOrders`) last planned, getMSTime().
     uint32 _keystoneLastPlanMs = 0;

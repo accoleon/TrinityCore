@@ -2437,6 +2437,7 @@ private:
     friend class BotBoonOrders;
     friend class BotCarryOrders;
     friend class BotPullApproachOrders;
+    friend class BotGatherCapacity;
     friend struct BotTankOrders::GroundStepper;
     friend class BotRecoveryOrders;
     /// The event-summoned bosses of every map that has rows in

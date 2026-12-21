@@ -18,6 +18,7 @@
 #include "BotPullApproachOrders.h"
 #include "BotCarryOrders.h"
 #include "BotDungeonMgrInternal.h"
+#include "BotGatherCapacity.h"
 #include "BotOrderEmit.h"
 #include "BotPullApproach.h"
 #include "BotTankFacing.h"
@@ -779,7 +780,7 @@ void BotPullApproachOrders::Collapse(BotOrder::Board& board, Player* tank, Run& 
 }
 
 /// Makes the plan of an asked pull: the gather's legs (a chained pull) or the one leg to the head, each leg's way.
-void BotPullApproachOrders::MakePlan(Player* tank, Run& run, uint32 now)
+void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* tank, Run& run, uint32 now)
 {
     Creature* const head = ObjectAccessor::GetCreature(*tank, run.Pull.WalkHead);
     BotDungeonRoute::Route const* const route = sBotDungeonMgr->RunRoute(tank, run);
@@ -790,6 +791,7 @@ void BotPullApproachOrders::MakePlan(Player* tank, Run& run, uint32 now)
     // and the gather ends at the boss, which the puller pulls with them alive.
     std::vector<uint64> chainSpawns;
     uint32 chain = 0;
+    bool trimmed = false;
     Creature* carryBoss = nullptr;
     if (run.Pull.WalkChainAllowed && !run.Chain.ChainGathering && !tank->IsInCombat())
     {
@@ -808,8 +810,8 @@ void BotPullApproachOrders::MakePlan(Player* tank, Run& run, uint32 now)
                     if (auto const it = of->second.find(spawn); it != of->second.end())
                         run.Chain.ChainsDone.insert(it->second);
         }
-        else
-            chain = FindChain(tank, run, chainSpawns);
+        else if ((chain = FindChain(tank, run, chainSpawns)))
+            trimmed = BotGatherCapacity::Choose(controller, tank, run, chain, chainSpawns, route, now);
     }
     std::vector<Creature*> stops;
     std::vector<uint32> ordinal;
@@ -817,7 +819,9 @@ void BotPullApproachOrders::MakePlan(Player* tank, Run& run, uint32 now)
     uint32 living = 0;
     if (chain)
     {
-        run.Chain.ChainsDone.insert(chain);
+        // A gather the capacity lane trimmed leaves its chain open: the next commit on a pack left over gathers the rest.
+        if (!trimmed)
+            run.Chain.ChainsDone.insert(chain);
         Map* const map = tank->GetMap();
         for (std::size_t k = 0; k < chainSpawns.size(); ++k)
         {
@@ -846,7 +850,11 @@ void BotPullApproachOrders::MakePlan(Player* tank, Run& run, uint32 now)
 
     bool const gather = chain && (added || (carryBoss && living));
     std::vector<WalkLeg> legs;
-    BotDungeonMgr::ChainStand const stand = gather && !carryBoss ? sBotDungeonMgr->ChainStandOf(run.MapId, chain) : BotDungeonMgr::ChainStand();
+    BotDungeonMgr::ChainStand stand = gather && !carryBoss ? sBotDungeonMgr->ChainStandOf(run.MapId, chain) : BotDungeonMgr::ChainStand();
+    // A trimmed gather that leaves a `Party` stand's own pack out is fought where the puller started, not beside that pack.
+    if (trimmed && stand.Kind == BotDungeonMgr::ChainStandKind::Party
+        && std::none_of(stops.begin(), stops.end(), [&](Creature const* creature) { return creature->GetExactDist2d(stand.Pos) <= STAND_OWN_YD; }))
+        stand = BotDungeonMgr::ChainStand();
     std::vector<ObjectGuid> tags;
     Player* tagger = nullptr;
     if (stand.Kind == BotDungeonMgr::ChainStandKind::Party && !stand.Tags.empty())
@@ -1439,7 +1447,7 @@ void BotPullApproachOrders::Plan(BotInstanceController& controller, InstanceMap*
         if (open && open->Bot != tank->GetGUID())
             CloseOrder(board, run, OrderState::Cancelled, Reason::OtherOrder, now);
         if (run.Pull.Walk == WalkPlanState::Asked)
-            MakePlan(tank, run, now);
+            MakePlan(controller, tank, run, now);
         if (run.Pull.Walk == WalkPlanState::Planned)
             Advance(board, tank, run, now);
     }
