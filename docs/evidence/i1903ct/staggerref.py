@@ -2,12 +2,15 @@
 reference side): cleared = absorbed into the pool - ticks (amount + absorbed) - the pool's change, the pool read as the
 first and last tick's amount x 20; beside it the share from our stagger_cleared rows (the subcommand's ours side), and the
 non-tick pool loss the rows do not name. Window: the stand -3 s to +29 s, cut at the tank's death.
-usage: staggerref.py DB RUN"""
+usage: staggerref.py DB RUN [--skip SFX,...]"""
 import sqlite3, json, sys
 db, run = sys.argv[1], int(sys.argv[2])
+skip = set(sys.argv[4].split(',')) if len(sys.argv) > 4 and sys.argv[3] == '--skip' else set()
 c = sqlite3.connect(db)
 tot = dict(pool_in=0, tick=0, cleared_ref=0, cleared_rows=0)
 for g, name in c.execute("select guid,name from bot where class=10"):
+    if name[-2:] in skip:
+        continue
     st = c.execute("select min(t) from event where run_id=? and guid=? and feature='pull' and type='chain' and json_extract(payload,'$.result')='stand'", (run, g)).fetchone()[0]
     if not st:
         continue

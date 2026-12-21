@@ -1,0 +1,62 @@
+== Tank survival: damage taken, avoidance, absorbs, the deferred-damage pool, healing received
+source: reference Rq8vjW6TXLaMwYPA#1 Monk-Brewmaster (actor 1): DamageTaken/Friendlies and Healing/Friendlies events, gather 1: begin 16.3 s, stand 31 s (detected); window 28-60 s
+source: ours w1 runs 4: the Monk-Brewmaster tank's Combat.damage.taken and Combat.damage.stagger_cleared, the members' Combat.heal.done on the tank; 9 parties, gather:1: stand -3 s to +29 s, cut at the tank's death; rates per alive second pooled over the parties
+source: units: after armor and damage-taken modifiers, before absorbs (Warcraft Logs amount + absorbed, ours `original`); pool = Stagger (absorb 115069, tick 124255); the reference's cleared amount = absorbed into the pool - ticks - the pool's change (pool = tick x 20), ours the stagger_cleared rows of a spell
+headline: effective loss ref /s 155.5k; effective loss ours /s 334.6k; cleared share ref 0.76; cleared share ours 0.61
+
+-- Monk-Brewmaster: per second of the window (reference 32 s; ours 286 tank-alive s over 9 parties)
+term                                                            reference  ours    ratio
+effective health loss /s (health lost + pool growth - healing)     155.5k  334.6k   2.15
+health removed /s (pool ticks included)                            420.9k  307.9k   0.73
+Stagger ticks /s                                                   161.1k   94.8k   0.59
+absorbed into Stagger /s                                            1.21M   1.11M   0.92
+Stagger cleared /s                                                 913.3k  678.4k   0.74
+Stagger cleared share                                                0.76    0.61   0.80
+incoming after mitigation /s                                        1.56M   1.47M   0.94
+healing received /s (effective)                                    397.7k  315.0k   0.79
+absorbs other than the pool /s                                     143.5k   83.0k   0.58
+melee swings per s                                                   5.78    4.86   0.84
+share of swings avoided                                              0.64    0.64   1.00
+
+-- Healing received by spell, per second
+spell                                  reference  ours
+Vital Flame                                71.2k   46.6k
+Celestial Fortune                          71.5k   44.0k
+Gai Plin's Imperial Brew                   52.2k   57.7k
+Leech                                      44.6k   41.0k
+Gift of the Ox                             37.2k   40.1k
+Refreshing Drink                           25.8k   10.6k
+Chain Heal                                 16.2k   17.7k
+Concentrated Silvermoon Health Potion      19.2k  3785.0
+Riptide                                   9478.9  7845.0
+Healing Stream Totem                       10.3k  5995.6
+Stormstream Totem                         8575.0  5289.1
+Earth Shield                              8503.5  4529.8
+Healing Rain                              4787.9  5272.7
+Ancestral Awakening                       2225.7  6166.7
+Stormswell                                3215.8  2531.6
+
+-- Absorbs other than the pool, per second
+spell                    reference  ours
+Celestial Infusion           80.1k   52.2k
+Elixir of Determination      40.2k   20.0k
+Soulcoil Barrier             16.8k  4955.6
+Yu'lon's Grace              4638.2  4601.4
+Condensation                1692.4  1164.1
+
+-- Incoming damage by source creature and ability, per second
+source | ability                      reference  ours
+Thornclaw Gatherer | Melee               587.3k  497.9k
+Territorial Matriarch | Melee            409.2k  415.8k
+Keen-Eyed Striker | Melee                245.8k  211.8k
+Spirit of Hunger | Melee                 182.9k   50.1k
+Curious Yearling | Melee                  45.7k  115.4k
+Earthwhisper Tender | Melee               54.8k   71.4k
+Spirit of Hunger | Feast of Misery        37.1k   55.0k
+Thornclaw Gatherer | Rotten Supplies       0.00   19.8k
+Keen-Eyed Striker | Razor Dive             0.00   13.6k
+Thornclaw Gatherer | Rotten Ground         0.00   11.3k
+Earthwhisper Tender | Earth Bolt           0.00  7354.2
+note: ours: 93 of 496 landed swings came from behind the tank (`front` false)
+note: ours: the tank dies in 2 of 9 windows, 27.2-28.4 s after the stand
+
