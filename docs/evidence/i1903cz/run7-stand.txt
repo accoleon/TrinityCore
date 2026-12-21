@@ -1,0 +1,28 @@
+
+==== key +24: 18 parties at the first stand (ya,yb,yc,yd,ye,yf,yg,yh,yi,za,zb,zc,zd,ze,zf,zg,zh,zi); no stand: -
+party  kills15 kills30 kills45  alive15 alive30 alive60  effigy1: summon_s first_hit_s dead_s ttd_s IH_casts IH_on_members(-10..+30)  deaths (s spec killer maxhp)
+ya          0       0       1        5       5       4             35.7    35.7   57.4  21.7        3      0  +32 Feral Spirit of Hunger 1.20M
+yb          0       0       1        5       5       5             47.3    47.4   54.2   7.0        1      0  
+yc          0       0       1        5       5       4             48.5    48.5   68.0  19.5        3      0  +46 Arms Thornclaw Gather 1.10M
+yd          0       1       1        5       5       5             56.1    56.1   68.7  12.6        2      0  
+ye          0       0       1        5       5       1             39.4    39.5      -     -        3      0  +35 Restoration Spirit of Hunger 1.15M; +52 Brewmaster Thornclaw Gather 1.03M; +53 Arms Spirit of Hunger 0.77M; +57 Feral Spirit of Hunger 1.20M
+yf          0       0       1        5       4       4             50.7    50.7   65.2  14.5        2      0  +28 Outlaw Thornclaw Gather 0.95M
+yg          0       0       1        5       5       5             46.2    46.5   50.9   4.7        0      0  
+yh          0       0       1        5       5       5             51.7    51.8   56.1   4.4        0      0  
+yi          0       0       1        5       5       5             39.8    39.9   55.4  15.7        2      0  
+za          0       0       2        5       5       5                -       -      -     -        0      0  
+zb          0       0       0        5       5       5             40.8    41.2   53.2  12.4        2      0  
+zc          0       0       1        5       5       5             49.1    49.1   54.9   5.9        0      0  
+zd          0       0       1        5       5       5             57.6    57.7   66.5   8.9        1      0  
+ze          0       0       2        5       5       5             48.3    48.3   58.4  10.1        1      0  
+zf          0       0       1        5       5       5             34.2    34.4   43.5   9.3        1      0  
+zg          0       1       2        5       5       5             56.7    56.7   66.7  10.0        1      0  
+zh          0       0       0        0       0       0            -10.1    -8.5   56.1  66.2        4      7  -0 Arms Spirit of Hunger 1.10M; +3 Restoration Thornclaw Gather 0.80M; +11 Brewmaster Spirit of Hunger 0.73M; +11 Feral Curious Yearling 0.93M; +11 Outlaw Thornclaw Gather 0.67M
+zi          0       1       2        5       2       0             -7.6    -3.8   22.2  29.8        4     11  +26 Feral Keen-Eyed Strike 1.20M; +26 Arms Keen-Eyed Strike 1.10M; +27 Restoration Spirit of Hunger 0.80M; +42 Outlaw Keen-Eyed Strike 0.81M; +57 Brewmaster Territorial Matr 0.93M
+median kills +15/+30/+45: 0.0 / 0.0 / 1.0; members alive mean +15/+30/+60: 4.72 / 4.50 / 4.06; first Effigy time to die median 11.2 s (16 of 18 died by +60 s... and within +120 s); Insatiable Hunger casts before it died, median 1.5; Insatiable Hunger applications on members -10..+30 s, median 0.0
+
+==== key +2: 2 parties at the first stand (yj,zj); no stand: -
+party  kills15 kills30 kills45  alive15 alive30 alive60  effigy1: summon_s first_hit_s dead_s ttd_s IH_casts IH_on_members(-10..+30)  deaths (s spec killer maxhp)
+yj         16      17      17        5       5       5              3.7     3.8    5.6   1.9        0      0  
+zj          4      18      18        5       5       5              3.1     3.3    9.4   6.3        1      4  
+median kills +15/+30/+45: 10.0 / 17.5 / 17.5; members alive mean +15/+30/+60: 5.00 / 5.00 / 5.00; first Effigy time to die median 4.1 s (2 of 2 died by +60 s... and within +120 s); Insatiable Hunger casts before it died, median 0.5; Insatiable Hunger applications on members -10..+30 s, median 2.0
