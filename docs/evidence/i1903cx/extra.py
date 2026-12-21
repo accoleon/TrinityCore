@@ -185,3 +185,47 @@ for sfx in sorted(stand):
     print(f"{sfx:5s} " + "  ".join(out))
 print(f"first begincast after aggro median {fmt(med(first))} (n {len(first)}, {fmt(min(first)) if first else '-'}-{fmt(max(first)) if first else '-'}); "
       f"repeat median {fmt(med(rep))} (n {len(rep)})")
+
+# The healer's distance to the tank at the stand (+0..+30 s, each healer position row against the tank's nearest within 1 s;
+# reference Restoration Shaman 9.6 yd).
+print("\n== The healer's distance to the tank, stand +0..+30 s (yd)")
+hd_all = []
+for sfx in sorted(stand):
+    st, tank = stand[sfx]["t"], stand[sfx]["tank"]
+    healer = next((g for g in members[sfx] if names[g].startswith("Kukokarn")), None)
+    if not healer:
+        continue
+    kp = [(t, x, y) for t, x, y in c.execute("select t,x,y from event where run_id=? and guid=? and x is not null and t between ? and ? order by t",
+                                             (run, tank, st - 1000, st + 31000))]
+    kt = [t for t, _, _ in kp]
+    hd = []
+    last = -10000
+    for t, x, y in c.execute("select t,x,y from event where run_id=? and guid=? and x is not null and t between ? and ? order by t", (run, healer, st, st + 30000)):
+        if t - last < 1000:
+            continue
+        i = bisect.bisect_left(kt, t)
+        k = min((kp[j] for j in (i - 1, i) if 0 <= j < len(kp)), key=lambda r: abs(r[0] - t), default=None)
+        if k and abs(k[0] - t) <= 1000:
+            hd.append(math.dist((x, y), k[1:]))
+            last = t
+    hd_all += hd
+    print(f"{sfx:5s} median {fmt(med(hd))}  p75 {fmt(sorted(hd)[3 * len(hd) // 4] if hd else None)}  n {len(hd)}")
+print(f"pooled median {fmt(med(hd_all))} yd (n {len(hd_all)})")
+
+# Feast of Misery 1238725 taken by the party (original: after mitigation, before absorbs) per Feast channel 1238687 begun in the
+# party's instance, stand -20..+60 s (reference Rq8vjW6TXLaMwYPA#1: 21.4M amount+absorbed over 4 channels, 5.4M each).
+print("\n== Feast of Misery taken by the party per channel, stand -20..+60 s")
+per = []
+for sfx in sorted(stand):
+    st = stand[sfx]["t"]
+    inst = c.execute("select json_extract(payload,'$.instance_id') from event where run_id=? and type='chain' and json_extract(payload,'$.group')=? limit 1",
+                     (run, stand[sfx]["group"])).fetchone()[0]
+    n = c.execute("select count(*) from event where run_id=? and type='enemy_cast_begin' and json_extract(payload,'$.spell')=1238687 and "
+                  "json_extract(payload,'$.instance_id')=? and t between ? and ?", (run, inst, st - 20000, st + 60000)).fetchone()[0]
+    q = ",".join("?" * len(members[sfx]))
+    tot = c.execute(f"select coalesce(sum(json_extract(payload,'$.original')),0) from event where run_id=? and guid in ({q}) and type='taken' and "
+                    f"json_extract(payload,'$.spell')=1238725 and t between ? and ?", (run, *members[sfx], st - 20000, st + 60000)).fetchone()[0]
+    if n:
+        per.append(tot / n)
+    print(f"{sfx:5s} channels {n}  taken {tot / 1e6:.2f}M  per channel {tot / n / 1e6 if n else 0:.2f}M")
+print(f"median per channel {fmt(med(per) / 1e6 if per else None, 2)}M (reference 5.4M at +24)")

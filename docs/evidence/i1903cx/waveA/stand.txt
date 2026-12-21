@@ -1,0 +1,96 @@
+run 21 chain 12: 9 parties (ia, ib, ic, id, ie, if, ig, ih, ij)
+
+== Per party, the stand's first 30 s (reference: stand yd/s 2.14, strafe 51% back 44%, behind 2.6, 90% within 8 at +8.8 s, spread +4/+8 5.45/4.51)
+party  stand_yd/s  moving  fwd%  strafe%  back%  behind  pack30  s_to_90%_w8  w8+4/+8/+12   spread+0/+4/+8/+12   spread_mob+4/+8/+12  net_yd_0-10s
+ia         1.57      24    12      42     46     2.7     18         8.8   9/11/15/17/17/17      7.6/6.0/5.8/4.0      6.0/5.8/4.0   4.8
+ib         1.84      29     0      59     41     0.0     17         7.8   2/17/16/17/17/17      5.4/2.4/1.4/0.9      2.4/1.4/0.9   9.9
+ic         0.85      27     0      63     37     0.1     17        15.3   8/15/11/15/12/16     16.1/6.7/3.6/3.9      6.7/3.6/3.9   12.3
+id         1.78      40     5      58     38     0.6     18         7.9   10/16/17/17/17/17     11.7/5.5/1.4/0.9      5.5/1.4/0.9   9.2
+ie         1.05      29     3      34     62     0.0     17         8.8   12/16/15/16/17/17     10.7/3.9/1.4/1.1      3.9/1.4/1.1   9.9
+if         1.77      41     7      29     63     0.4     17        10.6   7/14/15/17/15/17      9.6/6.5/6.1/2.1      6.5/6.1/2.1   1.9
+ig         1.75      32     9      38     53     0.0     18         9.4   10/16/16/17/16/17      7.9/5.5/2.9/1.4      5.5/2.9/1.4   5.7
+ih         1.75      36     0      50     50     0.0     18        12.0   8/16/12/17/17/17     10.3/6.0/4.2/0.9      6.0/4.2/0.9   9.3
+ij         1.26      26    54       4     42     0.1     15           -   8/14/4/13/11/11     10.4/6.2/2.4/1.1      6.2/2.4/1.1   18.6
+
+pooled medians: stand yd/s 1.75; fwd/strafe/back % 5/42/46; behind 0.1; s to 90% w8 9.1 (8 of 9 parties reach it)
+within 8 share +4/+8/+12: 0.57/0.88/1.00; spread +0/+4/+8/+12: 10.3/6.0/2.9/1.1; spread without immobile +4/+8/+12: 6.0/2.9/1.1
+
+== Per 0.5 s, medians over parties (the reference table's columns)
+t      parties  yd/s  dir_deg  within30  within8  behind  spread
+ -2.0      9   6.47      44       14        4       3    10.8
+ -1.5      9   6.43      49       15        2       2     9.5
+ -1.0      9   6.81      66       15        2       2    10.7
+ -0.5      9   6.98      83       16        2       2    10.5
+ +0.0      9   5.54     122       15        1       0    10.3
+ +0.5      9   1.87     144       14        2       0     8.8
+ +1.0      9   1.79     172       14        2       0     8.4
+ +1.5      9   1.84     175       14        4       0     8.0
+ +2.0      9   1.78     165       15        7       0     7.3
+ +2.5      9   1.86     168       15        7       0     7.2
+ +3.0      9   1.76     163       15        8       0     6.7
+ +3.5      9   1.76     149       16        8       0     6.1
+ +4.0      9   1.83     146       16        8       0     6.0
+ +4.5      9   1.82     172       16        8       0     5.1
+ +5.0      9   1.85     144       16        9       0     4.5
+ +5.5      9   1.77     116       16        9       0     4.3
+ +6.0      9   2.38     117       16       10       0     3.8
+ +6.5      9   1.75     113       16       10       0     3.4
+ +7.0      9   1.06      96       17       12       0     3.4
+ +7.5      9   1.74      87       17       13       0     3.1
+ +8.0      9   0.13     106       17       15       0     2.9
+ +8.5      9   1.74      99       17       15       0     2.7
+ +9.0      9   0.20     111       17       16       0     2.9
+ +9.5      9   1.47     116       17       16       0     2.4
++10.0      9   0.40     119       17       16       0     2.2
++10.5      9   1.74     117       17       16       0     1.9
++11.0      9   1.14     118       17       16       0     1.5
++11.5      9   1.75     121       17       17       0     1.2
++12.0      9   1.72     133       17       17       0     1.1
++12.5      9   1.08     119       17       17       0     1.1
++13.0      9   1.69     136       17       17       0     1.1
++13.5      9   1.47     140       17       17       0     1.1
++14.0      9   0.66     137       17       17       0     0.9
++14.5      9   0.65     124       17       17       0     0.9
++15.0      9   0.43      88       17       17       0     0.9
+
+== Starvation Effigy 245567 (reference: appears at stand +7 s 6.7 yd from the tank, 2.2 yd at +15 s, dead by +19 s)
+party  first_seen_s  yd_first  yd_min  yd_last  seen_s(alive)  last_hp  stack_step
+ia          -11.8      36.1    36.1     59.5          26.3      100  loose,stack
+ia          +15.0       3.6     2.9      4.6           4.6       88  compact,ground,loose
+ib           -8.2      45.6    31.6     35.7          24.9      100  compact,loose
+ic           -1.8      31.4    31.4     59.0          30.2      100  compact,ground,loose
+ic          +22.1       6.8     6.8     14.4           6.2       35  compact,ground,loose
+id           -5.6      33.1    33.1     59.2          30.2      100  compact,ground,hold,loose,stack
+id          +20.9       7.2     2.6      7.4           5.2       53  compact,ground,hold,stack
+ie           -1.5      34.8    34.8     58.3          30.9      100  compact,ground,hold,loose
+ie          +25.0       3.3     3.3     14.0           8.0       49  ground,hold,loose
+if           -2.0      29.9    29.9     41.1          30.3      100  compact,ground,hold,loose,stack
+if          +22.5       5.0     5.0      8.8           5.8        5  ground,loose
+ig           -4.6      23.7    23.7     54.5          27.0      100  compact,ground,hold,loose,stack
+ig          +21.9       5.9     5.9      7.0           0.5       94  compact
+ih           -6.1      26.7    26.7     55.1          33.7      100  compact,loose
+ih          +18.7       4.5     4.5     11.9           8.8       46  compact,ground,hold,loose
+ij           -5.9      40.5    26.8     26.8          30.1        4  compact,ground,loose,stack
+
+== Spirit of Hunger 245855 / Earthwhisper Tender 241814 distance to the tank (median over the creatures and parties)
+(reference: the Spirit 2-6 yd throughout, the Tender 2.8-3.3 yd from stand +3 s)
+s     245855_med 245855_max 245855_n  241814_med 241814_max 241814_n
++0         36.4       50.3        35         9.9       41.7        35
++2         38.2       51.7        36         6.5       45.4        36
++4         37.2       45.8        35         8.1       48.8        35
++6         22.1       45.2        35         7.4       51.1        35
++8          5.8       32.3        35         5.4       51.1        35
++10         4.5       17.0        34         5.5       51.1        34
++12         4.5        5.2        33         5.1       48.4        33
++14         4.2        5.2        35         4.6       48.4        35
++16         4.5        5.8        32         5.2       48.4        34
++18         4.6        6.1        27         4.6       33.5        31
++20         4.5        7.3        23         3.9       10.1        26
++22         4.9        6.8        20         3.8       10.2        20
++24         4.8        7.5        18         3.7       11.0        18
++26         7.0       10.7        17         5.4        9.4        17
++28        10.0       13.6         6         5.1        6.2         6
++30           -          -         0           -          -         0
+
+== Insatiable Hunger 1238801 (Starvation Effigy), whole run: begun / completed / not completed
+Effigy summons completed (1238760): 342; Insatiable Hunger begun 1695, completed 1375, not completed 320

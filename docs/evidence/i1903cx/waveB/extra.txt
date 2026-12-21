@@ -1,0 +1,99 @@
+run 21: parties with a first gather 10, reaching the stand 10 (ja,jb,jc,jd,je,jf,jg,jh,jj,jk)
+
+== Alive at stand +15/+30/+60 s (tank; members of 5)
+party  tank15 tank30 tank60  mem15 mem30 mem60
+ja         1      1      0      4      4      0
+jb         1      1      0      4      1      0
+jc         1      1      1      5      4      3
+jd         1      1      1      5      5      2
+je         1      1      0      5      4      0
+jf         1      1      0      4      2      0
+jg         1      1      0      4      4      0
+jh         1      1      1      5      5      4
+jj         1      1      1      5      5      5
+jk         1      1      0      4      3      0
+tank alive +15/+30/+60: 10/10, 10/10, 4/10; members alive mean: 4.50 / 3.70 / 1.40
+
+== The tank in a lasting ground area (stand_pack in_ground, +0..+30 s) and who stepped it out
+party  rows  in_ground  share  lane_ground_steps  ground_none  escape_claims  pile_steps
+ja       57          6   0.11                  4            0              0           0
+jb       52          8   0.15                  7            0              1           0
+jc       58          2   0.03                  2            0              0           0
+jd       58          7   0.12                  5            0              0           0
+je       57          5   0.09                  3            0              0           0
+jf       55          5   0.09                  7            0              1           0
+jg       57          3   0.05                  3            0              0           0
+jh       57          0   0.00                  0            0              0           0
+jj       57          7   0.12                 13            0              0           0
+jk       55          7   0.13                  7            0              4           0
+pooled: in ground 50/563 rows (0.09, 25.0 s), lane ground steps 51, none/refused 0, hazard escape claims 6, pile steps 0
+
+== The tagger's arrival (the bot of the chain-12 'tag' rows)
+party  tagger  yd_at_stand  first_within_10yd_s  tag_late_s(stand)
+ja    Saedraglia       10.5            0.0              -
+jb    Saedraglia       14.7           -0.1              -
+jc    Saedraglia       44.2            5.5           -4.8
+jd    Saedraglia       42.4           -0.1              -
+je    Saedraglia       37.4            3.1              -
+jf    Saedraglia       15.6            0.9           -3.9
+jg    Saedraglia       39.2            3.0              -
+jh    Saedraglia       55.8            7.2           -4.0
+jj    Saedraglia       12.1           -0.9              -
+jk    Saedraglia       31.1           -0.2              -
+median first within 10 yd of the tank: 0.5 s from the stand (10 of 10)
+
+== Spirit of Hunger deaths and Starvation Effigies (s from the stand)
+party  spirit_dead_s  effigy_summons_s(-20..+60)  effigy_dead_s
+ja               -  -5.7,18.9                    -
+jb               -  -6.4,18.9,44.7               -
+jc               -  -1.2,24.4,49.5               33.0
+jd               -  -5.4,20.4,47.3               55.1
+je               -  -6.5,19.6                    26.9
+jf               -  -2.6,21.9                    -
+jg               -  -4.1,22.4,48.9               -
+jh               -  -1.5,25.5,58.9               34.1,74.0
+jj            21.3  -4.7,19.6                    20.6,31.0
+jk               -  -3.9,22.1,47.3               -
+Spirit dead by (median of the parties that killed it): 21.3 s, 1 of 10 parties; Effigy summon to the next Effigy kill median 20.2 s (n 12)
+
+== Focus orders issued at the stand (+0..+30 s) by target entry
+245855: 68, 245567: 25
+
+== Starvation Effigy begincast after the Spirit's aggro, and one Spirit's repeat interval (s)
+ja    61:4.0/24.6,156.6,26.7,25.1,25.0  162:4.3/  230:3.3/26.2  188:4.3/24.1,24.8
+jb    61:-6.5/25.4,25.8,112.8,26.8,223.2,26.7,26.1  230:1.1/25.7,24.6  188:3.8/26.8,26.0,645.4  201:4.1/25.1,24.7,25.6,26.6,26.8,24.8,25.3,24.3,25.3,24.1,25.3,26.9
+jc    61:3.6/25.6,25.0,24.2,25.5,89.4,24.2,370.5,26.3,134.1,190.0,25.2,26.2  201:4.0/24.5,24.8,25.7,25.1  162:3.9/25.3,25.1  230:3.5/
+jd    61:2.6/25.7,27.0,25.6,25.9,101.5,25.9,26.9  162:4.5/169.6,25.2  230:0.5/423.2,24.7,25.2,25.0,24.8  188:4.0/345.1,26.1,26.7
+je    61:-5.6/26.0,161.4,25.0,26.5,25.5,25.9  162:4.1/25.9,128.5,26.7,24.5  230:0.1/404.8,26.5,24.3,25.3  188:4.4/26.3,24.2
+jf    61:4.2/24.5,148.6,26.3,24.5  230:4.3/26.2,25.9,24.2,262.8,25.0,24.9,26.1  162:4.4/25.4,127.7,24.2  188:4.1/24.2,24.3
+jg    61:3.9/26.5,26.5,24.9,89.4,24.4,24.6,24.1  230:2.8/25.0,27.0,306.6,24.0,26.7
+jh    61:4.2/27.0,33.4,24.0,71.3,24.0  230:4.5/24.4,25.3,26.2  188:3.8/25.1,25.5  162:3.7/25.5,25.8  201:3.7/24.5,26.4,24.6,25.0,25.2
+jj    61:-6.3/24.3  230:3.8/26.2  188:3.7/  201:4.2/
+jk    61:4.2/26.0,25.2,187.0,26.5,26.5  230:3.0/396.4,26.8,25.3,25.9  188:3.6/275.9,24.6,24.2
+first begincast after aggro median 3.9 (n 35, 0.1-4.5); repeat median 25.7 (n 142)
+
+== The healer's distance to the tank, stand +0..+30 s (yd)
+ja    median 14.1  p75 18.0  n 27
+jb    median 10.8  p75 22.1  n 28
+jc    median 11.6  p75 14.7  n 29
+jd    median 7.0  p75 12.3  n 29
+je    median 12.5  p75 17.4  n 29
+jf    median 13.7  p75 23.6  n 28
+jg    median 12.2  p75 17.9  n 29
+jh    median 9.5  p75 37.4  n 28
+jj    median 9.9  p75 19.3  n 29
+jk    median 8.4  p75 13.5  n 28
+pooled median 11.4 yd (n 284)
+
+== Feast of Misery taken by the party per channel, stand -20..+60 s
+ja    channels 2  taken 10.86M  per channel 5.43M
+jb    channels 3  taken 7.18M  per channel 2.39M
+jc    channels 3  taken 12.28M  per channel 4.09M
+jd    channels 3  taken 10.26M  per channel 3.42M
+je    channels 2  taken 8.41M  per channel 4.21M
+jf    channels 2  taken 6.94M  per channel 3.47M
+jg    channels 3  taken 7.27M  per channel 2.42M
+jh    channels 3  taken 13.62M  per channel 4.54M
+jj    channels 1  taken 0.61M  per channel 0.61M
+jk    channels 3  taken 8.73M  per channel 2.91M
+median per channel 3.44M (reference 5.4M at +24)
