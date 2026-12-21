@@ -1,0 +1,30 @@
+parties 5, tank-alive seconds 154
+hits per cast (distinct targets within 250 ms):
+  Arms             845 Cleave               casts   10 hits/cast   7.4 median   6 max 15
+  Arms           50622 Bladestorm           casts   14 hits/cast   6.6 median   7 max 12
+  Arms          167105 Colossus Smash       casts    2 hits/cast   7.5 median  14 max 14
+  Arms          446005 Reap the Storm       casts    4 hits/cast   7.5 median  14 max 14
+  Arms         1300660 Concussive Slam      casts    2 hits/cast  15.0 median  15 max 15
+  Brewmaster    100780 Tiger Palm           casts   25 hits/cast   1.0 median   1 max 1
+  Brewmaster    115181 Breath of Fire       casts   22 hits/cast  11.0 median  14 max 18
+  Brewmaster    121253 Keg Smash            casts   27 hits/cast   9.9 median  10 max 18
+  Brewmaster    148135 Chi Burst            casts    5 hits/cast   5.4 median   5 max 11
+  Brewmaster    205523 Blackout Kick        casts   33 hits/cast   2.8 median   3 max 3
+  Brewmaster    387621 Dragonfire Brew      casts   43 hits/cast   9.2 median  10 max 18
+  Brewmaster    452333 Overwhelming Force   casts   58 hits/cast  10.1 median  11 max 18
+  Brewmaster   1271011 Harmonic Surge       casts   20 hits/cast  11.2 median  14 max 18
+  Brewmaster   1301418 Aflame               casts  106 hits/cast  10.6 median  13 max 18
+  Feral         106785 Swipe                casts   17 hits/cast   9.7 median   9 max 15
+  Feral         285381 Primal Wrath         casts   17 hits/cast  10.6 median  12 max 15
+  Feral         441591 Ravage               casts   12 hits/cast  11.6 median  13 max 15
+  Feral        1263908 Unseen Swipe         casts   28 hits/cast  11.5 median  13 max 15
+  Outlaw         22482 Blade Flurry         casts  140 hits/cast   6.9 median   7 max 16
+  Outlaw        271881 Blade Rush           casts    7 hits/cast   6.9 median   7 max 14
+  Harmonic Surge targets per Tiger Palm: 224/25 = 9.0
+facing.cone rows (enemies in the shape's radius, in the shape at the facing before, after the turn):
+  Arms             845 cone  rows    8 enemies  10.1 before   6.9 after   9.1 turned 3
+  Brewmaster    100780 line  rows   25 enemies  10.9 before   9.8 after  10.4 turned 6
+  Brewmaster    115181 cone  rows   22 enemies  11.8 before  10.6 after  11.0 turned 7
+  Brewmaster    205523 line  rows   29 enemies  12.0 before  10.6 after  11.1 turned 10
+  Feral         441591 cone  rows   11 enemies  12.4 before  11.8 after  12.0 turned 2
+tank swings taken 619, from behind 49 (8%)

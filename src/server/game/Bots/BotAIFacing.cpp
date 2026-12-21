@@ -82,6 +82,11 @@ namespace
     // The victim off the facing a backward move in melee reach is faced at: inside the swing's 120-degree
     // arc (`Unit::getAutoAttackError`'s HasInArc(2pi/3), +/-60) and a facing cast's 180 (+/-90).
     constexpr float BOT_SIDE_FACING_DEG = 50.0f;
+    // A cone or line ability counts toward the held pack facing this long after its last cast (`BotAI::PackShapes`).
+    constexpr uint32 PACK_SHAPE_MS = 30000;
+    // The tank keeps its facing while it scores within this of the best facing's score (one struck enemy weighs at most
+    // 1 over all its shapes, an attacker in front 1): a held facing turns for a clear gain only.
+    constexpr float PACK_HOLD_SLACK = 0.5f;
 
     bool StrikesAheadOfCaster(SpellInfo const* info)
     {
@@ -956,6 +961,23 @@ void BotAI::FaceForAction(Player* bot, WorldObject const* target)
     bot->SetInFront(target);
 }
 
+std::vector<BotPackFacing::Shape> BotAI::PackShapes() const
+{
+    std::vector<BotPackFacing::Shape> shapes;
+    uint32 const now = getMSTime();
+    float total = 0.0f;
+    for (PackShape const& known : _packShapes)
+        if (getMSTimeDiff(known.SeenMs, now) <= PACK_SHAPE_MS)
+        {
+            shapes.push_back(known.Shape);
+            total += known.Shape.Weight;
+        }
+    if (total > 0.0f)
+        for (BotPackFacing::Shape& shape : shapes)
+            shape.Weight /= total;
+    return shapes;
+}
+
 bool BotAI::TankPackFacing(WorldObject const* target, float& orientation) const
 {
     // The melee swing's arc (Unit::GetAttackSwingError: 120 degrees) bounds the turn for a target in melee reach; a target
@@ -963,22 +985,64 @@ bool BotAI::TankPackFacing(WorldObject const* target, float& orientation) const
     constexpr float SwingHalfArcRad = float(M_PI) / 3.0f;
     constexpr float SpellHalfArcRad = float(M_PI) / 2.0f;
     constexpr float SwingMarginRad = 0.1f;
+    constexpr float FrontWeight = 1.0f;
+    constexpr float PackSearchYd = 5.0f;
+    constexpr uint32 PackHoldLogMs = 1000;
+    constexpr float PackHoldLogDeg = 10.0f;
 
     Unit const* const victim = target->ToUnit();
     if (!victim || !me->IsInCombat() || me->IsFriendlyTo(victim) || !sBotConfig->Combat.TankFrontArc || !sBotLfgMgr->IsPartyTank(me))
         return false;
-    std::vector<float> bearings;
-    for (Unit const* attacker : me->getAttackers())
-        if (attacker->IsAlive() && attacker->IsWithinMeleeRange(me))
-            bearings.push_back(me->GetAbsoluteAngle(attacker));
-    if (bearings.size() < 2)
+    std::vector<BotPackFacing::Shape> const shapes = PackShapes();
+    float radius = me->GetMeleeRange(victim);
+    for (BotPackFacing::Shape const& shape : shapes)
+        radius = std::max(radius, shape.Radius);
+    std::list<Unit*> units;
+    Trinity::AnyUnfriendlyUnitInObjectRangeCheck check(me, me, radius + PackSearchYd);
+    Trinity::UnitListSearcher searcher(me, units, check);
+    Cell::VisitAllObjects(me, searcher, radius + PackSearchYd);
+    std::vector<BotPackFacing::Enemy> enemies;
+    uint32 melee = 0;
+    for (Unit* unit : units)
+    {
+        if (!unit->IsAlive() || !unit->IsInCombat() || !me->IsValidAttackTarget(unit))
+            continue;
+        float const dist = me->GetExactDist2d(unit);
+        bool const attacker = unit->GetVictim() == me && unit->IsWithinMeleeRange(me);
+        if (!attacker && dist > radius + unit->GetCombatReach())
+            continue;
+        melee += attacker ? 1 : 0;
+        enemies.push_back({ me->GetAbsoluteAngle(unit), dist, unit->GetCombatReach(), attacker });
+    }
+    if (enemies.size() < 2 || (shapes.empty() && melee < 2))
         return false;
     float const targetBearing = me->GetAbsoluteAngle(target);
-    float const halfArc = me->IsWithinMeleeRange(victim) ? SwingHalfArcRad : SpellHalfArcRad;
-    float const facing = BotTankFacing::PackFacing(targetBearing, bearings, halfArc - SwingMarginRad);
-    if (facing == targetBearing)
-        return false;
+    float const window = (me->IsWithinMeleeRange(victim) ? SwingHalfArcRad : SpellHalfArcRad) - SwingMarginRad;
+    float const current = me->GetOrientation();
+    float best = 0.0f;
+    float facing = BotPackFacing::Best(targetBearing, window, current, enemies, shapes, FrontWeight, best);
+    float const currentScore = BotPackFacing::Score(current, enemies, shapes, FrontWeight);
+    bool const held = std::fabs(BotTankFacing::AngleDiff(current, targetBearing)) <= window && currentScore >= best - PACK_HOLD_SLACK;
+    if (held)
+        facing = current;
     orientation = Position::NormalizeOrientation(facing);
+    uint32 const now = getMSTime();
+    float const turn = AngleOffDeg(orientation, current);
+    if (!held && turn >= PackHoldLogDeg && getMSTimeDiff(_packHoldLogMs, now) >= PackHoldLogMs)
+    {
+        _packHoldLogMs = now;
+        BotPackFacing::Shape const* primary = nullptr;
+        for (BotPackFacing::Shape const& shape : shapes)
+            if (!primary || shape.Weight > primary->Weight)
+                primary = &shape;
+        BotEvent("Combat", "facing", "pack_turn").Bot(me).Str("target", target->GetName()).UInt("enemies", uint32(enemies.size()))
+            .UInt("melee", melee).UInt("melee_front_before", BotPackFacing::MeleeInFront(current, enemies))
+            .UInt("melee_front_after", BotPackFacing::MeleeInFront(orientation, enemies))
+            .UInt("shapes", uint32(shapes.size()))
+            .UInt("primary_before", primary ? BotPackFacing::Struck(current, enemies, *primary) : 0)
+            .UInt("primary_after", primary ? BotPackFacing::Struck(orientation, enemies, *primary) : 0)
+            .Real("score_before", currentScore).Real("score_after", best).Real("turn_deg", turn).Emit();
+    }
     return true;
 }
 
@@ -1036,6 +1100,10 @@ bool BotAI::FaceConePack(Spell const* spell)
     constexpr uint32 BlackoutKick = 205523;
     constexpr uint32 OverwhelmingForce = 451024;
     constexpr uint32 OverwhelmingForceDamage = 452333;
+    constexpr float ConeMinWeight = 0.05f;
+    constexpr size_t PackShapesMax = 6;
+    constexpr float ConeTankFrontWeight = 0.25f;
+    constexpr float ConeTurnGain = 0.75f;
 
     if (spell->IsTriggered())
         return false;
@@ -1082,48 +1150,84 @@ bool BotAI::FaceConePack(Spell const* spell)
     if (radius <= 0.0f || (halfCone <= 0.0f && lineWidth <= 0.0f))
         return false;
 
+    // The ability's damage weight for the held facing: its effects' attack and spell power coefficients (Overwhelming
+    // Force: its talent's share of the Tiger Palm or Blackout Kick that triggers it).
+    float weight = 0.0f;
+    for (SpellEffectInfo const& effect : info->GetEffects())
+        if (effect.IsEffect(SPELL_EFFECT_SCHOOL_DAMAGE) || effect.IsEffect(SPELL_EFFECT_WEAPON_PERCENT_DAMAGE)
+            || effect.IsEffect(SPELL_EFFECT_NORMALIZED_WEAPON_DMG) || effect.IsEffect(SPELL_EFFECT_WEAPON_DAMAGE))
+            weight += effect.BonusCoefficientFromAP + effect.BonusCoefficient;
+    if (lineWidth > 0.0f && (info->Id == TigerPalm || info->Id == BlackoutKick))
+        if (AuraEffect const* talent = bot->GetAuraEffect(OverwhelmingForce, EFFECT_0))
+            weight *= float(talent->GetAmount()) / 100.0f;
+    weight = std::max(weight, ConeMinWeight);
+    {
+        BotPackFacing::Shape const packShape{ lineWidth > 0.0f ? 0.0f : halfCone, lineWidth, radius, weight };
+        auto known = std::find_if(_packShapes.begin(), _packShapes.end(), [&](PackShape const& p) { return p.Spell == info->Id; });
+        if (known == _packShapes.end())
+        {
+            if (_packShapes.size() >= PackShapesMax)
+                _packShapes.erase(std::min_element(_packShapes.begin(), _packShapes.end(),
+                    [](PackShape const& l, PackShape const& r) { return l.SeenMs < r.SeenMs; }));
+            _packShapes.push_back({ info->Id, packShape, getMSTime() });
+        }
+        else
+        {
+            known->Shape = packShape;
+            known->SeenMs = getMSTime();
+        }
+    }
+
     std::list<Unit*> units;
     Trinity::AnyUnfriendlyUnitInObjectRangeCheck check(bot, bot, radius + 5.0f);
     Trinity::UnitListSearcher searcher(bot, units, check);
     Cell::VisitAllObjects(bot, searcher, radius + 5.0f);
-    std::vector<BotConeFacing::Enemy> enemies;
+    std::vector<BotPackFacing::Enemy> enemies;
+    std::vector<BotConeFacing::Enemy> inShape;
     for (Unit* unit : units)
     {
         if (!unit->IsAlive() || !unit->IsInCombat() || !bot->IsValidAttackTarget(unit))
             continue;
         float const dist = bot->GetExactDist2d(unit);
-        if (dist > radius + unit->GetCombatReach())
+        bool const attacker = unit->GetVictim() == bot && unit->IsWithinMeleeRange(bot);
+        if (dist > radius + unit->GetCombatReach() && !attacker)
             continue;
-        enemies.push_back({ bot->GetAbsoluteAngle(unit), dist, unit->GetCombatReach() });
+        enemies.push_back({ bot->GetAbsoluteAngle(unit), dist, unit->GetCombatReach(), attacker });
+        if (dist <= radius + unit->GetCombatReach())
+            inShape.push_back({ bot->GetAbsoluteAngle(unit), dist, unit->GetCombatReach() });
     }
-    if (enemies.size() < ConePackMin)
+    if (inShape.size() < ConePackMin)
         return false;
 
-    // The target stays inside the shape (and a unit-targeted spell's front arc); without one the turn is free.
-    Unit* const target = spell->m_targets.GetUnitTarget() && spell->m_targets.GetUnitTarget() != bot
-        ? spell->m_targets.GetUnitTarget() : bot->GetVictim();
-    float centre = bot->GetOrientation();
+    // A unit target stays inside the front half the cast needs (Spell::CheckCast, HasInArc(M_PI)); Overwhelming Force
+    // strikes its target whatever the line (spell_monk.cpp TriggerOverwhelmingForce). A cast with no unit target turns
+    // freely. A tank's attackers in melee reach in front weigh a quarter of a struck enemy each.
+    Unit* const target = spell->m_targets.GetUnitTarget() && spell->m_targets.GetUnitTarget() != bot ? spell->m_targets.GetUnitTarget() : nullptr;
+    float const facingBefore = bot->GetOrientation();
+    float centre = facingBefore;
     float maxOffset = float(M_PI);
-    if (target && target != bot && target->IsAlive())
+    if (target && target->IsAlive())
     {
         centre = bot->GetAbsoluteAngle(target);
-        float const dist = bot->GetExactDist2d(target);
-        if (lineWidth > 0.0f)
-            maxOffset = dist > lineWidth + target->GetCombatReach()
-                ? std::asin(std::min(1.0f, (lineWidth + target->GetCombatReach()) / dist)) - ConeMarginRad : float(M_PI_2) - ConeMarginRad;
-        else
-            maxOffset = halfCone - ConeMarginRad;
-        maxOffset = std::max(0.0f, std::min(maxOffset, float(M_PI_2) - ConeMarginRad));
+        maxOffset = float(M_PI_2) - ConeMarginRad;
     }
-    float const facingBefore = bot->GetOrientation();
-    unsigned const before = BotConeFacing::Count(facingBefore, enemies, halfCone, lineWidth);
-    unsigned after = 0;
-    float const facing = Position::NormalizeOrientation(BotConeFacing::BestFacing(centre, enemies, halfCone, lineWidth, maxOffset, after));
-    bool const turned = after > before;
+    std::vector<BotPackFacing::Shape> const shapes{ { lineWidth > 0.0f ? 0.0f : halfCone, lineWidth, radius, 1.0f } };
+    float const frontWeight = sBotLfgMgr->IsPartyTank(bot) ? ConeTankFrontWeight : 0.0f;
+    unsigned const before = BotPackFacing::Struck(facingBefore, enemies, shapes.front());
+    float const scoreBefore = BotPackFacing::Score(facingBefore, enemies, shapes, frontWeight);
+    float scoreAfter = 0.0f;
+    float const facing = Position::NormalizeOrientation(BotPackFacing::Best(centre, maxOffset, facingBefore, enemies, shapes, frontWeight, scoreAfter));
+    unsigned const after = BotPackFacing::Struck(facing, enemies, shapes.front());
+    bool const turned = after > before && scoreAfter >= scoreBefore + ConeTurnGain;
     if (turned)
         bot->SetOrientation(facing);
-    BotEvent("Combat", "facing", "cone").Bot(bot).UInt("spell", info->Id).Str("shape", shape).UInt("enemies", uint32(enemies.size()))
-        .UInt("before", before).UInt("after", turned ? after : before).Bool("turned", turned)
+    unsigned freeBest = 0;
+    BotConeFacing::BestFacing(facingBefore, inShape, lineWidth > 0.0f ? 0.0f : halfCone, lineWidth, float(M_PI), freeBest);
+    BotEvent("Combat", "facing", "cone").Bot(bot).UInt("spell", info->Id).Str("shape", shape).UInt("enemies", uint32(inShape.size()))
+        .UInt("before", before).UInt("after", turned ? after : before).Bool("turned", turned).UInt("free_best", freeBest)
+        .UInt("melee_front_before", BotPackFacing::MeleeInFront(facingBefore, enemies))
+        .UInt("melee_front_after", BotPackFacing::MeleeInFront(turned ? facing : facingBefore, enemies))
+        .Bool("targeted", target != nullptr).Real("weight", weight)
         .Real("turn_deg", turned ? AngleOffDeg(facing, facingBefore) : 0.0f).Real("radius", radius)
         .Real("cone_deg", halfCone * 360.0f / float(M_PI)).Real("line_width", lineWidth).Emit();
     return turned;

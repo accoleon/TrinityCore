@@ -128,4 +128,80 @@ namespace BotConeFacing
     }
 }
 
+/// A bot's facing toward a pack scored over every cone and line ability it casts and, for a tank, its front half: each
+/// shape adds its weight per enemy it strikes at the facing (`BotConeFacing::Hit` inside the shape's radius plus the
+/// enemy's reach), and each attacker in melee reach inside the front half adds \a frontWeight (a player dodges, parries
+/// and blocks only those: `Unit::RollMeleeOutcomeAgainst`, `HasInArc(pi)`). BotAIFacing.cpp holds the tank's facing on
+/// it between casts, turns a bot before its cone or line cast with it, and scores the tank's step spots with it.
+namespace BotPackFacing
+{
+    struct Shape
+    {
+        float HalfCone = 0.0f;    // radians; 0 for a line
+        float LineWidth = 0.0f;   // yd; 0 for a cone
+        float Radius = 0.0f;      // yd from the caster's centre
+        float Weight = 1.0f;
+    };
+
+    struct Enemy
+    {
+        float Bearing = 0.0f;   // absolute, radians
+        float Dist = 0.0f;      // 2D centre distance
+        float Reach = 0.0f;     // the enemy's combat reach
+        bool Melee = false;     // an attacker of the bot in melee reach
+    };
+
+    inline unsigned Struck(float facing, std::vector<Enemy> const& enemies, Shape const& shape)
+    {
+        unsigned count = 0;
+        for (Enemy const& enemy : enemies)
+            if (enemy.Dist <= shape.Radius + enemy.Reach
+                && BotConeFacing::Hit(facing, { enemy.Bearing, enemy.Dist, enemy.Reach }, shape.HalfCone, shape.LineWidth))
+                ++count;
+        return count;
+    }
+
+    inline unsigned MeleeInFront(float facing, std::vector<Enemy> const& enemies)
+    {
+        constexpr float HalfPi = 1.57079632679489661923f;
+        unsigned count = 0;
+        for (Enemy const& enemy : enemies)
+            if (enemy.Melee && std::fabs(BotTankFacing::AngleDiff(enemy.Bearing, facing)) < HalfPi)
+                ++count;
+        return count;
+    }
+
+    inline float Score(float facing, std::vector<Enemy> const& enemies, std::vector<Shape> const& shapes, float frontWeight)
+    {
+        float score = frontWeight * float(MeleeInFront(facing, enemies));
+        for (Shape const& shape : shapes)
+            score += shape.Weight * float(Struck(facing, enemies, shape));
+        return score;
+    }
+
+    /// The best-scoring facing within \a maxOffset of \a centre, in steps of \a step; among equal scores the one nearest
+    /// \a current, so a held facing does not wander. \a best receives its score.
+    inline float Best(float centre, float maxOffset, float current, std::vector<Enemy> const& enemies,
+        std::vector<Shape> const& shapes, float frontWeight, float& best, float step = 0.0436f)
+    {
+        float bestFacing = centre;
+        best = -1.0f;
+        float bestOff = 0.0f;
+        int const steps = step > 0.0f ? int(maxOffset / step + 1e-4f) : 0;
+        for (int i = -steps; i <= steps; ++i)
+        {
+            float const facing = centre + float(i) * step;
+            float const score = Score(facing, enemies, shapes, frontWeight);
+            float const off = std::fabs(BotTankFacing::AngleDiff(facing, current));
+            if (score > best + 1e-4f || (std::fabs(score - best) <= 1e-4f && off < bestOff))
+            {
+                best = score;
+                bestFacing = facing;
+                bestOff = off;
+            }
+        }
+        return bestFacing;
+    }
+}
+
 #endif // TRINITYCORE_BOT_TANK_FACING_H

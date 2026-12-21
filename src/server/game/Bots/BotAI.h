@@ -21,6 +21,7 @@
 #include "ObjectGuid.h"
 #include "BotFightMgr.h"
 #include "BotHazardMgr.h"
+#include "BotTankFacing.h"
 #include <memory>
 #include "PlayerAI.h"
 
@@ -361,13 +362,18 @@ public:
     bool CleaveFacing(WorldObject const* target, float& orientation) const;
     /// Before a bot's own cone ability (an enemy cone target, Cleave 102 degrees, Ravage 110, Breath of Fire) or the
     /// line Overwhelming Force strikes from Tiger Palm and Blackout Kick, with 3 or more enemies in its reach: the bot
-    /// turns to the facing that strikes the most of them, its target kept inside (`BotConeFacing::BestFacing`), and
-    /// writes `Combat.facing.cone`. True when it turned.
+    /// turns to the facing that strikes the most of them (`BotPackFacing::Best`; a tank's attackers in front count a
+    /// quarter each), a unit target kept inside the front half, and writes `Combat.facing.cone`. It also records the
+    /// ability's shape and damage weight for the bot's held facing (`PackShapes`). True when it turned.
     bool FaceConePack(Spell const* spell);
-    /// A party tank in combat facing an action at a hostile target: the bearing inside the target's swing arc that
-    /// puts the most attackers in melee reach in its front half, where it dodges, parries and blocks them
-    /// (`BotTankFacing::PackFacing`); false when facing the target itself does as well.
+    /// A party tank in combat facing an action at a hostile target: the bearing inside the target's swing arc (melee) or
+    /// front half (out of reach) that scores best over its recent cone and line abilities (each enemy struck by its
+    /// damage weight) and its attackers in melee reach in its front half (one each), where it dodges, parries and blocks
+    /// them (`BotPackFacing::Best`). The current facing is held while it scores within `PACK_HOLD_SLACK` of the best.
+    /// False with fewer than two enemies around it (the target is faced).
     bool TankPackFacing(WorldObject const* target, float& orientation) const;
+    /// The bot's cone and line abilities cast in the last `PACK_SHAPE_MS`, their weights summing to 1.
+    std::vector<BotPackFacing::Shape> PackShapes() const;
     /// The party tank's target among the attackers in its melee reach: the one whose facing (`BotTankFacing::PackFacing`)
     /// puts two or more more of them in front than \a target's does; \a target otherwise (out of a dungeon, a boss, a
     /// target not on the tank or out of its reach, fewer than three in reach).
@@ -1432,6 +1438,15 @@ private:
     /// active movement (the melee chase leaves it alone until it ends).
     uint32 _nextTankStepMs = 0;
     bool _tankStepActive = false;
+    /// The cone and line abilities `FaceConePack` saw the bot cast: their shape, damage weight and last cast.
+    struct PackShape
+    {
+        uint32 Spell = 0;
+        BotPackFacing::Shape Shape;
+        uint32 SeenMs = 0;
+    };
+    std::vector<PackShape> _packShapes;
+    mutable uint32 _packHoldLogMs = 0;
     // Diagnostic only: the last update's position, for Movement.z.jump.
     struct LiftDiag { bool Has = false; uint32 Map = 0; float X = 0.0f, Y = 0.0f, Z = 0.0f; } _liftDiag;
     void NoteSplineLift();

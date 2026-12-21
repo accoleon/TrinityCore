@@ -1,0 +1,31 @@
+parties 7, tank-alive seconds 153
+hits per cast (distinct targets within 250 ms):
+  Arms             845 Cleave               casts   22 hits/cast   9.0 median   8 max 18
+  Arms           50622 Bladestorm           casts   39 hits/cast   8.1 median   8 max 15
+  Arms          167105 Colossus Smash       casts    5 hits/cast   8.2 median   4 max 18
+  Arms          446005 Reap the Storm       casts    7 hits/cast  13.0 median  17 max 18
+  Arms         1300660 Concussive Slam      casts    5 hits/cast  13.8 median  12 max 17
+  Brewmaster    100780 Tiger Palm           casts   19 hits/cast   1.0 median   1 max 1
+  Brewmaster    115181 Breath of Fire       casts   19 hits/cast  11.4 median  12 max 18
+  Brewmaster    121253 Keg Smash            casts   26 hits/cast  10.2 median  12 max 18
+  Brewmaster    148135 Chi Burst            casts    4 hits/cast  12.5 median  14 max 17
+  Brewmaster    205523 Blackout Kick        casts   30 hits/cast   2.8 median   3 max 3
+  Brewmaster    387621 Dragonfire Brew      casts   36 hits/cast   8.5 median  11 max 18
+  Brewmaster    452333 Overwhelming Force   casts   49 hits/cast  10.0 median  12 max 17
+  Brewmaster   1271011 Harmonic Surge       casts   18 hits/cast  11.4 median  13 max 18
+  Brewmaster   1301418 Aflame               casts   77 hits/cast  12.4 median  13 max 18
+  Feral         106785 Swipe                casts   12 hits/cast  12.2 median  13 max 18
+  Feral         285381 Primal Wrath         casts   12 hits/cast  12.3 median  12 max 17
+  Feral         441591 Ravage               casts   11 hits/cast  12.8 median  13 max 18
+  Feral        1244079 Frantic Frenzy       casts    7 hits/cast  14.0 median  16 max 16
+  Feral        1263908 Unseen Swipe         casts   22 hits/cast  13.5 median  13 max 18
+  Outlaw         22482 Blade Flurry         casts  113 hits/cast   7.9 median   7 max 16
+  Outlaw        271881 Blade Rush           casts   10 hits/cast   8.9 median  12 max 17
+  Harmonic Surge targets per Tiger Palm: 205/19 = 10.8
+facing.cone rows (enemies in the shape's radius, in the shape at the facing before, after the turn):
+  Arms             845 cone  rows   18 enemies  11.9 before   8.9 after  10.8 turned 8
+  Brewmaster    100780 line  rows   17 enemies  12.8 before   9.1 after  10.9 turned 12
+  Brewmaster    115181 cone  rows   20 enemies  13.3 before   9.4 after  10.8 turned 11
+  Brewmaster    205523 line  rows   28 enemies  12.3 before   9.7 after  10.8 turned 16
+  Feral         441591 cone  rows   10 enemies  14.2 before  13.2 after  14.1 turned 6
+tank swings taken 605, from behind 72 (12%)

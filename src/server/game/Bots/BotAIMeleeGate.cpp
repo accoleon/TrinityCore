@@ -40,6 +40,7 @@ namespace
     // long, and this many bearings round the tank are tried.
     constexpr float BOT_TANK_STEP_PACK_YD = 12.0f;
     constexpr float BOT_TANK_STEP_MIN_YD = 5.0f;
+    constexpr float BOT_TANK_STEP_GAIN = 2.0f;
     constexpr uint32 BOT_TANK_STEP_DIRECTIONS = 12;
     constexpr uint32 BOT_TANK_STEP_MAX_MS = 4000;
     /// How long a melee damage dealer leaves a target with no dry spot in reach once it took another that stands dry.
@@ -1445,28 +1446,34 @@ bool BotAI::TankStepBack(Unit* target, bool inReach, uint32 behind, uint32 attac
     for (Unit const* attacker : me->getAttackers())
         if (attacker->IsAlive() && me->GetExactDist2d(attacker) <= BOT_TANK_STEP_PACK_YD)
             pack.push_back(attacker);
-    // How many of the pack lie in front of a tank standing at (px, py) and facing its target as far as the swing arc
-    // allows (`BotTankFacing::PackFacing`), and that facing.
-    auto const frontFrom = [&](float px, float py, float& facing)
+    // A tank standing at (px, py) facing its target as far as the swing arc allows, scored over its recent cone and line
+    // abilities and the pack in its front half (each of the pack counted as an attacker in reach: it closes on the
+    // spot), `BotPackFacing::Best`; that facing, and how many of the pack lie in its front half.
+    std::vector<BotPackFacing::Shape> const shapes = PackShapes();
+    auto const frontFrom = [&](float px, float py, float& facing, float& score)
     {
-        std::vector<float> bearings;
-        bearings.reserve(pack.size());
+        std::vector<BotPackFacing::Enemy> enemies;
+        enemies.reserve(pack.size());
         for (Unit const* attacker : pack)
-            bearings.push_back(std::atan2(attacker->GetPositionY() - py, attacker->GetPositionX() - px));
+            enemies.push_back({ std::atan2(attacker->GetPositionY() - py, attacker->GetPositionX() - px),
+                std::hypot(attacker->GetPositionX() - px, attacker->GetPositionY() - py), attacker->GetCombatReach(), true });
         float const targetBearing = std::atan2(target->GetPositionY() - py, target->GetPositionX() - px);
-        facing = Position::NormalizeOrientation(BotTankFacing::PackFacing(targetBearing, bearings, float(M_PI) / 3.0f - 0.1f));
-        return BotTankFacing::InFront(facing, bearings);
+        facing = Position::NormalizeOrientation(BotPackFacing::Best(targetBearing, float(M_PI) / 3.0f - 0.1f, targetBearing,
+            enemies, shapes, 1.0f, score));
+        return BotPackFacing::MeleeInFront(facing, enemies);
     };
 
     // A pack on two sides of the tank (the creatures it brought behind it, those already fighting at the stand in front)
     // keeps some behind it at any facing; the step is the point round the tank, of BOT_TANK_STEP_DIRECTIONS bearings,
-    // that puts the most of the pack in front, with the swing arc still on the target. The step waits for a point that
-    // gains at least two.
+    // that scores best, with the swing arc still on the target. The step waits for a point that gains at least
+    // BOT_TANK_STEP_GAIN (two attackers brought in front, or their worth in cone and line strikes).
     float hereFacing = 0.0f;
-    uint32 const hereFront = frontFrom(x0, y0, hereFacing);
+    float hereScore = 0.0f;
+    uint32 const hereFront = frontFrom(x0, y0, hereFacing, hereScore);
     float const stepYd = std::max(target->GetCombatReach(), BOT_TANK_STEP_MIN_YD);
     bool found = false;
-    uint32 bestFront = hereFront + 1;
+    uint32 bestFront = hereFront;
+    float bestScore = hereScore + BOT_TANK_STEP_GAIN;
     float x = x0, y = y0, z = z0, face = hereFacing;
     uint32 ledgeRefused = 0;
     uint32 aggroRefused = 0;
@@ -1478,8 +1485,9 @@ bool BotAI::TankStepBack(Unit* target, bool inReach, uint32 behind, uint32 attac
         float cy = y0 + stepYd * std::sin(bearing);
         float cz = z0;
         float candidateFacing = 0.0f;
-        uint32 const front = frontFrom(cx, cy, candidateFacing);
-        if (front <= bestFront || !me->IsWithinLOS(cx, cy, cz))
+        float candidateScore = 0.0f;
+        uint32 const front = frontFrom(cx, cy, candidateFacing, candidateScore);
+        if (candidateScore <= bestScore - 1e-4f || !me->IsWithinLOS(cx, cy, cz))
             continue;
         // The step stays on the floor the tank stands on; a bearing whose point resolves more than a step-up off it (off a
         // ledge, onto the floor below) is refused like one out of sight.
@@ -1503,6 +1511,7 @@ bool BotAI::TankStepBack(Unit* target, bool inReach, uint32 behind, uint32 attac
         }
         found = true;
         bestFront = front;
+        bestScore = candidateScore + 1e-3f;  // a later bearing replaces it only with a higher score
         x = cx;
         y = cy;
         z = cz;
@@ -1523,7 +1532,7 @@ bool BotAI::TankStepBack(Unit* target, bool inReach, uint32 behind, uint32 attac
 
     // Diagnostic only: the point's x/y/z after UpdateAllowedPositionZ and the z it started from.
     BotEvent("Combat", "spacing", "step_back").Bot(me).Str("what", "step").Str("target", target->GetName()).UInt("entry", target->GetEntry())
-        .Int("outside_arc", behind).Int("attackers", attackers).Real("step_yd", stepYd).UInt("pack", pack.size()).UInt("front_before", hereFront).UInt("front_after", bestFront)
+        .Int("outside_arc", behind).Int("attackers", attackers).Real("step_yd", stepYd).UInt("pack", pack.size()).UInt("front_before", hereFront).UInt("front_after", bestFront).Real("score_before", hereScore).Real("score_after", bestScore).UInt("shapes", uint32(shapes.size()))
         .Real("dest_x", x).Real("dest_y", y).Real("dest_z", z).Real("z0", z0).UInt("ledge_refused", ledgeRefused).UInt("aggro_refused", aggroRefused).UInt("liquid_refused", liquidRefused).Emit();
     return true;
 }
