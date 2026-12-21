@@ -40,13 +40,42 @@ TEST_CASE("BotRecoveryRules: a boss fight waits for a ready battle res with a ch
     view.Charges = 1;
     view.Carrier = true;
     REQUIRE(DecideDeath(view) == DeathCall::WaitBattleRes);
-    // No charge: the corpse waits for the resurrection after the kill (the core holds the release meanwhile).
+    // No charge: the corpse waits for the encounter's end, with or without a carrier.
     view.Charges = 0;
-    REQUIRE(DecideDeath(view) == DeathCall::WaitRes);
-    // Nobody can raise it: release.
+    REQUIRE(DecideDeath(view) == DeathCall::WaitEncounterEnd);
     view.Carrier = false;
     view.BattleResReady = false;
+    REQUIRE(DecideDeath(view) == DeathCall::WaitEncounterEnd);
+}
+
+TEST_CASE("BotRecoveryRules: a wiped boss fight keeps its corpses until the encounter ends", "[bots][recovery]")
+{
+    DeathView view;
+    view.Encounter = true;
+    view.Wipe = true;
+    view.PartyInCombat = true;
+    view.BattleResReady = true;
+    view.Charges = 1;
+    view.DeadMs = 5000;
+    // A member still fights: no battle resurrection into the wiped fight, and no release to the entrance (the boss's
+    // combat pulse would engage the member standing up there).
+    REQUIRE(DecideDeath(view) == DeathCall::WaitEncounterEnd);
+    // Everyone dead and the boss not reset yet: still a corpse.
+    view.AllDead = true;
+    view.PartyInCombat = false;
+    REQUIRE(DecideDeath(view) == DeathCall::WaitEncounterEnd);
+    // The boss reset: the encounter is over and everyone releases together.
+    view.Encounter = false;
     REQUIRE(DecideDeath(view) == DeathCall::Release);
+    // A last member that outlives the bound: the corpses release.
+    view.Encounter = true;
+    view.AllDead = false;
+    view.DeadMs = 180000;
+    REQUIRE(DecideDeath(view) == DeathCall::Release);
+    // Past the bound without a wipe a carrier is still waited for.
+    view.Wipe = false;
+    view.Carrier = true;
+    REQUIRE(DecideDeath(view) == DeathCall::WaitRes);
 }
 
 TEST_CASE("BotRecoveryRules: a keystone trash fight battle-reses its tank or healer", "[bots][recovery]")

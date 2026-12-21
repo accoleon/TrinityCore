@@ -32,15 +32,17 @@ namespace BotRecoveryRules
 {
     /// What a dead member does: wait for a battle resurrection (an encounter is in progress and a living member holds
     /// one ready with a charge left), wait for a resurrection after the fight (a living carrier of a resurrection is in
-    /// reach), or release to the instance's entrance and run back.
-    enum class DeathCall : uint8 { WaitBattleRes, WaitRes, Release };
+    /// reach), wait as a corpse for the boss encounter to end (a kill, or the boss's reset once nobody on the map is left
+    /// alive), or release to the instance's entrance and run back.
+    enum class DeathCall : uint8 { WaitBattleRes, WaitRes, Release, WaitEncounterEnd };
     inline char const* DeathCallName(DeathCall call)
     {
         switch (call)
         {
-            case DeathCall::WaitBattleRes: return "wait_battle_res";
-            case DeathCall::WaitRes:       return "wait_res";
-            case DeathCall::Release:       return "release";
+            case DeathCall::WaitBattleRes:    return "wait_battle_res";
+            case DeathCall::WaitRes:          return "wait_res";
+            case DeathCall::Release:          return "release";
+            case DeathCall::WaitEncounterEnd: return "wait_encounter_end";
         }
         return "?";
     }
@@ -64,24 +66,31 @@ namespace BotRecoveryRules
     {
         uint32 ResWaitMs = 90000;       // a carrier's wait is bounded by this from the death
         uint32 ResAfterCombatMs = 20000; // and by this from the end of the fight (the carrier raises out of combat)
+        uint32 EncounterHoldMs = 180000; // a corpse waits for a boss encounter's end at most this long from the death
     };
 
-    /// The dead member's call. A wipe (the latch, or nobody left standing) releases everyone together. In an encounter a
-    /// ready battle resurrection with a charge is waited for; otherwise a resurrection after the fight is waited for
-    /// while a carrier lives (the core holds the release while the encounter runs anyway). Out of an encounter a carrier
-    /// is waited for up to `ResWaitMs` from the death and `ResAfterCombatMs` past the fight's end. In a keystone run a
-    /// tank or healer that dies in a trash fight waits for the battle resurrection while a charge and a ready one are
-    /// there (the dungeon's shared charges are spent on the roles a pull cannot finish without).
+    /// The dead member's call. In a boss encounter the corpse stays a corpse until the encounter ends: a dungeon boss's
+    /// combat pulse engages every living player on the map, so a member released to the entrance is in the fight again
+    /// the moment it stands up there, holds the boss in combat after the rest of the party died, and runs back alone into
+    /// it. Before a wipe a ready battle resurrection with a charge is waited for instead. Once the last living member
+    /// dies (or disengages) the boss resets, the encounter ends and the corpses release together; a corpse dead longer
+    /// than `EncounterHoldMs` in an encounter releases (a carrier's resurrection after the fight is still waited for).
+    /// Out of an encounter a wipe (the latch, or nobody left standing) releases everyone together, and a carrier is waited
+    /// for up to `ResWaitMs` from the death and `ResAfterCombatMs` past the fight's end. In a keystone run a tank or healer
+    /// that dies in a trash fight waits for the battle resurrection while a charge and a ready one are there (the
+    /// dungeon's shared charges are spent on the roles a pull cannot finish without).
     inline DeathCall DecideDeath(DeathView const& view, DeathConfig const& config = {})
     {
-        if (view.Wipe || view.AllDead)
-            return DeathCall::Release;
         if (view.Encounter)
         {
-            if (view.BattleResReady && view.Charges > 0)
+            if (!view.Wipe && !view.AllDead && view.BattleResReady && view.Charges > 0)
                 return DeathCall::WaitBattleRes;
-            return view.Carrier ? DeathCall::WaitRes : DeathCall::Release;
+            if (view.DeadMs < config.EncounterHoldMs)
+                return DeathCall::WaitEncounterEnd;
+            return view.Carrier && !view.Wipe && !view.AllDead ? DeathCall::WaitRes : DeathCall::Release;
         }
+        if (view.Wipe || view.AllDead)
+            return DeathCall::Release;
         if (view.Keystone && view.TankOrHealer && view.PartyInCombat && view.BattleResReady && view.Charges > 0)
             return DeathCall::WaitBattleRes;
         if (!view.Carrier)
