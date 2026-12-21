@@ -120,7 +120,7 @@ when knows(61295) and ready(61295) and group_members < 10 and pull_gather == 1 a
 # and magic health shares and its own heals hold its projection near its health 2.5 s later, so a Staggering tank at 90
 # percent or more stays out of the 85/90 bands (the reference casts 7 heals on its tank in those 30 s).
 when knows(444995) and ready(444995) and in_combat and group_members < 10 and stand_ms > 0 and self_mana_pct >= 15 and group_tank -> cast_at 444995 at group_tank
-# A party-wide hit on its way (three or more members other than the tank projected to lose 20 percent of their health
+# A party-wide hit on its way (two or more members other than the tank projected to lose 20 percent of their health
 # within 4 s: an area cast in progress with its ticks, a channel's or an aura's ticks already on them, such as Spirit of
 # Hunger's Feast of Misery, 5 ticks on every player within 60 yd), in a party (under 10 members): Healing Stream Totem at
 # once, then Chain Heal on the member projected lowest, ahead of the self heals and the single-target bands; Spirit Link
@@ -128,9 +128,9 @@ when knows(444995) and ready(444995) and in_combat and group_members < 10 and st
 # +24) drops Healing Stream Totem at the Feast of Misery cast or its first tick in all four, casts Chain Heal 1-4 times and
 # Healing Wave 0-2 times in each Feast's 5 s (61 percent of its first stand's healing on itself), and Spirit Link Totem at
 # the third tick of one Feast.
-when knows(5394) and ready(5394) and in_combat and group_members < 10 and self_mana_pct >= 10 and count(party_members, alive and role != tank and projected_loss_pct(4000) >= 20) >= 3 -> cast 5394 self
-when knows(98008) and ready(98008) and in_combat and group_members < 10 and not group_cooldown_claimed and count(party_members, alive and hp_pct <= 60 and distance <= 40) >= 2 and count(party_members, alive and role != tank and projected_loss_pct(3000) >= 20) >= 3 -> cast 98008
-when knows(1064) and self_level >= 10 and ready(1064) and in_combat and group_members < 10 and count(party_members, alive and role != tank and projected_loss_pct(4000) >= 20) >= 3 and target_projected_hp_pct <= 95 -> cast 1064 party_member
+when knows(5394) and ready(5394) and in_combat and group_members < 10 and self_mana_pct >= 10 and count(party_members, alive and role != tank and projected_loss_pct(4000) >= 20) >= 2 -> cast 5394 self
+when knows(98008) and ready(98008) and in_combat and group_members < 10 and not group_cooldown_claimed and count(party_members, alive and hp_pct <= 60 and distance <= 40) >= 2 and count(party_members, alive and role != tank and projected_loss_pct(3000) >= 20) >= 2 -> cast 98008
+when knows(1064) and self_level >= 10 and ready(1064) and in_combat and group_members < 10 and count(party_members, alive and role != tank and projected_loss_pct(4000) >= 20) >= 2 and target_projected_hp_pct <= 95 -> cast 1064 party_member
 # In a party (under 10 members) the healer heals itself first at 70 percent or less, or while its own projection falls under
 # 70 percent (the bleeds ticking on it count: Razor Dive 1238439 from the Keen-Eyed Strikers) and it is at 90 percent or
 # less, unless another member is at 35 percent or less while the healer stands above 50 percent: the reference Restoration

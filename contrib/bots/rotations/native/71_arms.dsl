@@ -29,12 +29,12 @@ include _kits/kick.dsl 6552 7
 include _kits/defend_deadly.dsl 184364 10
 # Die by the Sword 118038 on the bot's own deadly projection (Rq8vjW6TXLaMwYPA#1 Arms casts it 7 times, beside Rallying Cry 12).
 include _kits/defend_deadly.dsl 118038 10
-# On a party-wide hit on its way (three or more members other than the tank projected to lose 20 percent within 4 s: Feast of
+# On a party-wide hit on its way (two or more members other than the tank projected to lose 20 percent within 4 s: Feast of
 # Misery's ticks), in a party: Rallying Cry once two members are at 70 percent or less, one group cooldown per window; Die by
 # the Sword when the warrior is projected to lose 25 percent within 3 s. The reference Arms (Rq8vjW6TXLaMwYPA#1, +24) casts
 # Die by the Sword at two of the four Feast of Misery casts (40.4 s, 160.3 s) and Rallying Cry 7 times.
-when in_combat and knows(97462) and ready(97462) and group_members < 10 and not group_cooldown_claimed and count(party_members, alive and hp_pct <= 70) >= 2 and count(party_members, alive and role != tank and projected_loss_pct(4000) >= 20) >= 3 -> cast 97462
-when in_combat and knows(118038) and ready(118038) and group_members < 10 and not has_aura(118038) and projected_loss_pct(3000) >= 25 and count(party_members, alive and role != tank and projected_loss_pct(4000) >= 20) >= 3 -> cast 118038 self
+when in_combat and knows(97462) and ready(97462) and group_members < 10 and not group_cooldown_claimed and count(party_members, alive and hp_pct <= 70) >= 2 and count(party_members, alive and role != tank and projected_loss_pct(4000) >= 20) >= 2 -> cast 97462
+when in_combat and knows(118038) and ready(118038) and group_members < 10 and not has_aura(118038) and projected_loss_pct(3000) >= 25 and count(party_members, alive and role != tank and projected_loss_pct(4000) >= 20) >= 2 -> cast 118038 self
 include _kits/defend_hp.dsl 184364 10 35
 # Stances and defensives as the +24 reference Arms (Rq8vjW6TXLaMwYPA#1) uses them: Defensive Stance 386208 while the tank draws
 # a chained gather (18.2 and 112.3 s, each gather's start), Battle Stance 386164 back once the pack stacks (33.9 and 128.8 s)
