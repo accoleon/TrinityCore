@@ -35,13 +35,16 @@
 #include "ObjectAccessor.h"
 #include "PathGenerator.h"
 #include "Player.h"
+#include "SmartScriptMgr.h"
 #include "Spell.h"
+#include "SpellMgr.h"
 #include "SpellInfo.h"
 #include "Timer.h"
 #include "World.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <set>
 #include <sstream>
 #include <string>
 #include <string_view>
@@ -529,6 +532,37 @@ namespace
     /// stands 13 yd from it). The reference party fights them at the stand as the Brewmaster walks the pack back; drawn
     /// first, the Tender casts Earth Bolt at the puller from its spot for the whole gather.
     constexpr float STAND_OWN_YD = 20.0f;
+
+    /// Whether \a creature summons a kill-first creature of the guide that stands where it is summoned (a SmartAI cast or a
+    /// creature spell with a summon effect of such an entry, such as Spirit of Hunger's Starvation Effigy). Read once per entry.
+    bool SummonsKillFirst(Creature const* creature)
+    {
+        static std::mutex lock;
+        static std::unordered_map<uint64, bool> byEntry;
+        uint64 const key = (uint64(creature->GetMapId()) << 32) | creature->GetEntry();
+        {
+            std::lock_guard<std::mutex> guard(lock);
+            if (auto const found = byEntry.find(key); found != byEntry.end())
+                return found->second;
+        }
+        std::set<uint32> spells;
+        for (uint32 const spell : creature->m_spells)
+            if (spell)
+                spells.insert(spell);
+        for (SmartScriptHolder const& holder : sSmartScriptMgr->GetScript(int32(creature->GetEntry()), SMART_SCRIPT_TYPE_CREATURE))
+            if (holder.action.type == SMART_ACTION_CAST && holder.action.cast.spell)
+                spells.insert(holder.action.cast.spell);
+        bool summons = false;
+        for (uint32 const spell : spells)
+            if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE))
+                for (SpellEffectInfo const& effect : info->GetEffects())
+                    if (effect.IsEffect(SPELL_EFFECT_SUMMON) && effect.MiscValue > 0
+                        && BotInstanceController::IsKillFirst(creature->GetMapId(), uint32(effect.MiscValue)))
+                        summons = true;
+        std::lock_guard<std::mutex> guard(lock);
+        byEntry[key] = summons;
+        return summons;
+    }
     constexpr float COLLAPSE_SHARE = 0.8f;
     constexpr uint32 COLLAPSE_MS = 8000;
     /// The members' wait point of the gather in progress.
@@ -937,6 +971,19 @@ void BotPullApproachOrders::MakePlan(Player* tank, Run& run, uint32 now)
                 leg.StandOwn = own(leg.Target) || std::any_of(leg.Members.begin(), leg.Members.end(), own);
             }
             std::stable_partition(legs.begin(), legs.end(), [](WalkLeg const& leg) { return !leg.StandOwn; });
+            // A creature that summons an immobile kill-first creature is drawn last of the puller's legs, just before the
+            // stand's own pack: it summons where it first fights, and the summon must stand at the stand, not on the way.
+            auto const summoner = [&](WalkLeg const& leg)
+            {
+                auto const of = [&](ObjectGuid const& guid)
+                {
+                    Creature const* const creature = ObjectAccessor::GetCreature(*tank, guid);
+                    return creature && SummonsKillFirst(creature);
+                };
+                return of(leg.Target) || std::any_of(leg.Members.begin(), leg.Members.end(), of);
+            };
+            auto const ownBegin = std::find_if(legs.begin(), legs.end(), [](WalkLeg const& leg) { return leg.StandOwn; });
+            std::stable_partition(legs.begin(), ownBegin, [&](WalkLeg const& leg) { return !summoner(leg); });
         }
 
         run.Chain.ChainId = chain;
@@ -1399,7 +1446,17 @@ void BotPullApproachOrders::Plan(BotInstanceController& controller, InstanceMap*
             continue;
         Player* const tank = ObjectAccessor::GetPlayer(map, run.Tank);
         if (tank && tank->IsAlive() && !run.Wipe && !run.Ending)
+        {
             StandPackRow(controller, tank, run);
+            // The stand lane every controller tick of the stand, unless a mechanic's move holds the tank's feet (the
+            // walk's Execute and the melee posture reach it only in part of the stand).
+            BotAI* const ai = dynamic_cast<BotAI*>(tank->GetAI());
+            MoveOwner const held = ai ? ai->MoveOwnerHeld() : MoveOwner::None;
+            bool const mechanic = held != MoveOwner::None && held != MoveOwner::Run && held != MoveOwner::Assist && held != MoveOwner::FaceHold
+                && held != MoveOwner::Stand && held != MoveOwner::Follow && held != MoveOwner::Kick;
+            if (run.Chain.StandAtMs && !mechanic && tank->GetMap() == map)
+                Stand(controller, tank, run, "controller");
+        }
         // An order of an earlier plan (a new pull asked over it) closes.
         for (Order const& view : std::as_const(board).Of(OrderKind::PullWalk))
             if (view.Party == run.Group && view.Id != run.Pull.WalkOrder && BotOrder::IsOpen(view.State))
@@ -1591,6 +1648,7 @@ namespace
     constexpr float STAND_STEP_SPEED = 3.0f;
     constexpr uint32 STAND_STEP_GAP_MS = 1000;
     constexpr uint32 STAND_STEP_MAX_MS = 2000;
+    constexpr uint32 STAND_STEP_START_MS = 300;
     constexpr float STAND_DRIFT_YD = 10.0f;
     constexpr uint32 STAND_COMPACT_MS = 25000;
     /// The stack point: an immobile creature fighting the party (a kill-first summon such as Starvation Effigy, a rooted one)
@@ -1830,7 +1888,9 @@ void BotPullApproachOrders::StandPackRow(BotInstanceController& controller, Play
         far << (listed ? ";" : "") << u.C->GetEntry() << ":" << int32(u.Yd) << ":" << (casting ? casting->GetSpellInfo()->Id : 0) << ":"
             << (!victim ? "none" : victim == tank ? "tank" : victim->GetName()) << ":"
             << (u.Kind == StandUnitKind::Held ? "held" : u.C->isMoving() ? "moving" : "still") << ":"
-            << uint32(u.C->GetMotionMaster()->GetCurrentMovementGeneratorType()) << ":" << StandKindChar(u.Kind);
+            << uint32(u.C->GetMotionMaster()->GetCurrentMovementGeneratorType()) << ":" << StandKindChar(u.Kind) << ":"
+            << (u.C->GetCurrentSpell(CURRENT_CHANNELED_SPELL) ? u.C->GetCurrentSpell(CURRENT_CHANNELED_SPELL)->GetSpellInfo()->Id : 0) << ":"
+            << (u.C->CanNotReachTarget() ? 1 : 0);
         ++listed;
     }
     RunRow("pull", "stand_pack", tank, run.Group, run.InstanceId).UInt("chain", run.Chain.ChainId).Real("s", since / 1000.0)
@@ -1877,7 +1937,9 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
     if (state.Stepping)
     {
         MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
-        if (tank->isMoving() && active == POINT_MOTION_TYPE && getMSTimeDiff(state.StepMs, now) < STAND_STEP_MAX_MS)
+        // A spline launched this tick starts moving at the motion master's next update.
+        if (active == POINT_MOTION_TYPE && (tank->isMoving() || getMSTimeDiff(state.StepMs, now) < STAND_STEP_START_MS)
+            && getMSTimeDiff(state.StepMs, now) < STAND_STEP_MAX_MS)
         {
             state.Gate = "stepping";
             return true;
@@ -2108,6 +2170,30 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
     return true;
 }
 
+bool BotPullApproachOrders::StandStepping(Player* tank)
+{
+    if (!tank)
+        return false;
+    BotRunRef const entry = BotRunRef::OfBot(tank->GetGUID());
+    if (!entry.Member() || !entry || entry->Tank != tank->GetGUID())
+        return false;
+    auto const& steps = entry.Controller()->TankState().StandStep;
+    auto const it = steps.find(tank->GetGUID());
+    return it != steps.end() && it->second.ChainId == entry->Chain.ChainId && it->second.Stepping
+        && getMSTimeDiff(it->second.StepMs, getMSTime()) < STAND_STEP_MAX_MS;
+}
+
+bool BotPullApproachOrders::AtGatherStand(Player* bot)
+{
+    if (!bot)
+        return false;
+    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+    if (!entry || entry->MapId != bot->GetMapId() || entry->Wipe || entry->Ending || !entry->Chain.StandAtMs
+        || entry->Chain.StandKind == BotDungeonMgr::ChainStandKind::None || (!entry->Chain.ChainGathering && !entry->Chain.ChainFighting))
+        return false;
+    return getMSTimeDiff(entry->Chain.StandAtMs, getMSTime()) <= STAND_LANE_MS;
+}
+
 bool BotPullApproachOrders::StandOwns(Player* tank)
 {
     if (!tank)
@@ -2316,7 +2402,7 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
         return finish(true);
     bool const chasing = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE;
     AbstractFollower* const chase = chasing ? dynamic_cast<AbstractFollower*>(motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE)) : nullptr;
-    if ((!chase || chase->GetTarget() != target) && BotAI::MayMoveBot(tank, MoveOwner::Run, "chain_gather"))
+    if ((!chase || chase->GetTarget() != target) && !StandStepping(tank) && BotAI::MayMoveBot(tank, MoveOwner::Run, "chain_gather"))
         motion->MoveChase(target);
     return finish(true);
 }

@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotPullApproachOrders.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotCarryOrders.h"
 
@@ -1163,6 +1164,10 @@ void BotDungeonMgr::OpenOn(Player* bot, Unit* target, bool movementOverridden)
         return;
 
     if (chase && chase->GetTarget() == target)
+        return;
+
+    // The stand lane's step runs to its end.
+    if (BotPullApproachOrders::StandStepping(bot))
         return;
 
     if (BotAI::MayMoveBot(bot, MoveOwner::Run, "OpenOn") && !BotSteer::SteerBeyondHorizon(bot, target, "dungeon_chase"))

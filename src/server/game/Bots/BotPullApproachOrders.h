@@ -76,6 +76,10 @@ public:
     /// The tank's melee posture asks the stand lane first (`Stand` on the run \a tank pulls for): true while it owns the
     /// tank's movement.
     static bool StandOwns(Player* tank);
+    /// Whether \a bot's run is in a chained gather's stand's first `STAND_LANE_MS` (the stand lane's window).
+    static bool AtGatherStand(Player* bot);
+    /// Whether the stand lane's step of \a tank is in flight (the run's own chases leave it to its end).
+    static bool StandStepping(Player* tank);
     /// The controller's `Group.pull.stand_pack` row every 0.5 s of a chained gather's walk and the stand's first 60 s: the creatures fighting
     /// the party round the tank (the pack and the creatures holding it on their threat list), their kind (coming, standing
     /// off, immobile, held), spread, the tank's position and facing and the stand lane's step.

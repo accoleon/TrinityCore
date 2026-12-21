@@ -23,6 +23,7 @@
 #include "BotDungeonMgr.h"
 #include "BotEncounter.h"
 #include "BotPullPlanOrders.h"
+#include "BotPullApproachOrders.h"
 #include "BotInstanceController.h"
 #include "BotOrderEmit.h"
 #include "BotTacticPlanner.h"
@@ -107,18 +108,30 @@ namespace
 namespace
 {
     constexpr int64 BOT_KICK_STEP_IN_MIN_LEFT_MS = BOT_INTERRUPT_MIN_REMAINING_MS;   // arrive with this much of the cast left
-    constexpr float BOT_KICK_MELEE_KICK_RANGE = 8.0f;                                // a kick up to this far is a melee kick
     constexpr float BOT_KICK_AFFIX_STEP_IN_YD = 25.0f;                               // a melee kicker walks this far to a keystone affix caster
     // A tank steps in only this far: a step beside it moves the pack it holds by no more than its own melee reach (the
     // reference Brewmaster kicks the Earthwhisper Tender that closes on it, and drags no pack across the room for a kick).
     constexpr float BOT_KICK_TANK_STEP_IN_YD = 5.0f;
+    /// A kick that charges or reaches up to this far (Skull Bash 13 yd) also steps in, to its own range.
+    constexpr float BOT_KICK_SHORT_KICK_RANGE = 15.0f;
+    /// At a chained gather's stand a melee damage dealer walks this far to a caster standing off the stack (the reference
+    /// party interrupts every Earthwhisper Tender cast at its first stand, and the interrupted Tenders walk into the stack).
+    constexpr float BOT_KICK_STAND_STEP_IN_YD = 20.0f;
 
     /// How far \a bot's melee kick steps in to \a caster: Bot.Timeline.KickStepInYards, farther to a keystone affix caster
     /// (its cast is long; the walk's time is still checked against the cast's end).
-    float KickStepInYardsFor(Unit const* caster)
+    float KickStepInYardsFor(Unit const* caster, Player* bot)
     {
         float const yards = sBotTimeline->KickStepInYards();
-        return caster->IsCreature() && BotRotationMgr::IsAffixCaster(caster->GetEntry()) ? std::max(yards, BOT_KICK_AFFIX_STEP_IN_YD) : yards;
+        if (caster->IsCreature() && BotRotationMgr::IsAffixCaster(caster->GetEntry()))
+            return std::max(yards, BOT_KICK_AFFIX_STEP_IN_YD);
+        return BotPullApproachOrders::AtGatherStand(bot) ? std::max(yards, BOT_KICK_STAND_STEP_IN_YD) : yards;
+    }
+
+    /// How far \a bot walks before its kick reaches: a melee kick closes to 4 yd, a short ranged kick to its range.
+    float KickStepInWalkYd(float distance, float kickRange)
+    {
+        return std::max(0.0f, distance - std::max(4.0f, kickRange - 1.0f));
     }
 
     // The enemy cast instance of \a caster that is the timeline entry \a spellId, or null.
@@ -166,7 +179,7 @@ namespace BotRotationDetail
             return KICK_IN_RANGE;
         }
         float const range = kick->GetMaxRange(false, bot);
-        if (range > BOT_KICK_MELEE_KICK_RANGE)
+        if (range > BOT_KICK_SHORT_KICK_RANGE)
         {
             why = bot->GetDistance(caster) > range ? "out_of_range" : "no_los";
             return KICK_NONE;
@@ -182,13 +195,13 @@ namespace BotRotationDetail
             return KICK_NONE;
         }
         float const distance = bot->GetDistance(caster);
-        if (distance > KickStepInYardsFor(caster))
+        if (distance > KickStepInYardsFor(caster, bot))
         {
             why = Trinity::StringFormat("beyond_step_in_yards({:.1f})", distance);
             return KICK_NONE;
         }
         float const speed = std::max(1.0f, bot->GetSpeed(MOVE_RUN));
-        int64 const travelMs = int64(std::max(0.0f, distance - 4.0f) / speed * 1000.0f);
+        int64 const travelMs = int64(KickStepInWalkYd(distance, range) / speed * 1000.0f);
         if (remainingMs - travelMs < BOT_KICK_STEP_IN_MIN_LEFT_MS)
         {
             why = Trinity::StringFormat("too_late_to_arrive(travel {} ms of {})", travelMs, remainingMs);
@@ -757,15 +770,16 @@ namespace
             reach.InRange = true;
             return reach;
         }
-        if (kick->GetMaxRange(false, bot) > BOT_KICK_MELEE_KICK_RANGE || sBotRotationMgr->IsPartyHealer(bot)
+        float const range = kick->GetMaxRange(false, bot);
+        if (range > BOT_KICK_SHORT_KICK_RANGE || sBotRotationMgr->IsPartyHealer(bot)
             || (sBotLfgMgr->IsPartyTank(bot) && reach.DistanceYd > BOT_KICK_TANK_STEP_IN_YD))
             return reach;
         float const distance = bot->GetDistance(caster);
-        if (distance > KickStepInYardsFor(caster))
+        if (distance > KickStepInYardsFor(caster, bot))
             return reach;
         float const speed = std::max(1.0f, bot->GetSpeed(MOVE_RUN));
         reach.StepIn = true;
-        reach.TravelMs = uint32(std::max(0.0f, distance - 4.0f) / speed * 1000.0f);
+        reach.TravelMs = uint32(KickStepInWalkYd(distance, range) / speed * 1000.0f);
         return reach;
     }
 
@@ -820,7 +834,7 @@ namespace
             BotKickPlan::Config const config = KickPlanConfig();
             if (why == "caster_immune")
                 return Reason::Immune;
-            if (bot->GetDistance(caster) <= KickStepInYardsFor(caster)
+            if (bot->GetDistance(caster) <= KickStepInYardsFor(caster, bot)
                 && BotKickPlan::Diff(endMs - config.MinRemainingMs, nowMs) > int64(config.PlannedWaitMs))
                 return Reason::None;
             return Reason::Range;
