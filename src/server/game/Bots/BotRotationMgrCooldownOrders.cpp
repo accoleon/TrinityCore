@@ -788,6 +788,18 @@ std::optional<bool> BotRotationMgr::CooldownOrderGate(Player* bot, uint32 spell)
                 if (LiveEntry(entry) && !BotCooldownPlan::After(entry.Row.StartMs, now + BOT_COOLDOWN_PLAN_LEAD_MS)
                     && BotCooldownPlan::After(entry.Row.EndMs, now))
                     return true;
+        // A boss whose guide plans raid cooldowns (`raid_cooldown` rules) is engaged and the planner has not read it yet (its
+        // policy anchor is found on a scan every `BOT_COOLDOWN_POLICY_SCAN_MS`): no own cast until the plan stands, so a
+        // pull's own rows do not spend the cooldowns its windows are planned to.
+        if (bot->IsInCombat() && (sequence == controller->CooldownBoard().Sequence.end() || sequence->second.empty()))
+            if (BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(bot); policy && !policy->RaidCooldowns.empty())
+            {
+                auto const anchor = controller->CooldownBoard().PolicyAnchor.find(party);
+                Player const* const anchorPlayer = anchor != controller->CooldownBoard().PolicyAnchor.end()
+                    ? ObjectAccessor::FindConnectedPlayer(anchor->second) : nullptr;
+                if (!anchorPlayer || !anchorPlayer->IsInCombat() || !anchorPlayer->IsAlive())
+                    return true;
+            }
         // A group cooldown's effect still runs on the party: one raid cooldown at a time, as the reactive planner keeps.
         if (board.EffectRunning(party, now))
             return true;
