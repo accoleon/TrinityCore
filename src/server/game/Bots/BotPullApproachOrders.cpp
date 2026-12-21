@@ -1447,7 +1447,7 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
     if (run.Pull.WalkGather && run.Chain.StandKind == BotDungeonMgr::ChainStandKind::Party)
     {
         // The members walk up the puller's trail toward the stand while it draws (the reference party is 55-65 yd short of
-        // its stand mid-gather and at it as the Brewmaster walks the pack back), and take the stand once it is clear.
+        // its stand mid-gather and at it as the Brewmaster walks the pack back), and take the stand as it turns back.
         if (run.Pull.WalkRegroup)
             sBotDungeonMgr->ChainPartyWait(tank, run);
         else

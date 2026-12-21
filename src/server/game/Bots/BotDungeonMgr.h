@@ -2200,7 +2200,8 @@ private:
     /// party, the stand from then on.
     void ChainPartyWait(Player* bot, Run& run);
     /// A `Party` stand's members while the tank draws: the wait point walks up the tank's trail to its point nearest the
-    /// stand that is clear and far enough behind the tank, and to the stand itself once that is clear.
+    /// stand that is clear, far enough behind the tank and out of reach of the drawn creatures and the stand's own pack,
+    /// and moves to the stand once the tank turns back to draw that pack.
     void ChainPartyApproach(Player* bot, Run& run, uint32 now);
     /// The tank holding a gathered pack (`Chain.ChainFighting`) on a pile of ground areas steps out of it with the pack:
     /// true while the step runs.
