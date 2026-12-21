@@ -71,3 +71,21 @@ Gather ring (`tables/ring-casts.txt`): refused casts 59-83 per wave (up to 15 wi
 Readers: i1903cc `ours_extract.py`, `survival.py`, `tankheal.py`, `audit_extract_ours.py`, `audit24.py`, `gather.py`,
 `burst_*.py`; i1903cf `kicks.py`, `ground.py`, `pack.py`; new `draw.py` (the draw per party: plan, chain rows, Tender casts,
 Earth Bolt on the tank, healer distance). Tables: `tables/w{1..5}-*.txt`, `audit-w3/`, `audit-w4/`.
+
+## Wave 6: the lane move (run_id 10, za-zi +24, zj +2)
+
+`ChainPartyApproach`, `TankGroundStep`, `PullPackStacked` and `PullStandWalkMs` moved out of `BotDungeonMgr`:
+`BotPullApproachOrders::PartyApproach` / `PackStacked` / `StandWalkMs`, `BotTankOrders::GroundStepper::Step` (state in
+`BotTankOrders::State::GroundStep`, per tank, reset when the chain id changes). Thresholds, rows and telemetry names are unchanged.
+Tables: `tables/w6-{survival,draw,ground,kicks,burst}.txt`.
+
+| | w4 | w6 (9 parties) |
+|---|---|---|
+| tank dies in the gather | 1/12 | 0/9 |
+| tank health at the stand, median | 78% | 88% |
+| Earth Bolt hits on the tank in the draw, per party | 0.0 | 0.0 (zj +2: 1) |
+| healer-tank distance in the draw, median | 65 yd | 68 yd (10 parties) |
+| route pull 10 (chain 21) stand | 3/12 | 2/10 (zb, zj) |
+| `party_approach` / `stand_turn` / `ground_step` rows | present | 106 / 5 / 18 |
+| Tender casts interrupted | 76% | 46% (kicks.py) |
+The `pack_stacked` gate has no row of its own: the burst casts in `tables/w6-burst.txt` start 5-9 s after the stand, at the collapse.
