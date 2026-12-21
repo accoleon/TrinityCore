@@ -76,7 +76,7 @@ Why the reference heals itself 2.9x more: it is hurt. It stands at 68% (min 20%)
 it ~208k/s Razor Dive (Striker 10.1 on it four times); ours stands at 92-97% and takes 103-137k/s. Its own Healing Waves
 land at 59-87% of its health (`ref-self-32.txt`), non-crit 266-270k, crit 459-556k; ours on itself raw 380-491k median,
 so the per-hit amount is not short. Our healer does not die of a slow bleed it fails to heal: in its last 4 s it loses
-1.0-2.0 M (`deaths` reads in the commits), mostly Feast of Misery (Spirit of Hunger, 0.4-1.0 M) and the pack's melee after
+1.0-2.0 M (`w123-deaths.txt`, `ours_deaths.py`), mostly Feast of Misery (Spirit of Hunger, 0.4-1.0 M) and the pack's melee after
 the tank has died; Razor Dive stacks of two or three Strikers on it were the other half before (0.8-1.5 M in 4 s, before),
 which the bleed exclusion removes.
 
