@@ -71,6 +71,7 @@ namespace BotTankOrders
         char const* AnchorWhy = "";     // "immobile" or "caster"
         uint32 AnchorMs = 0;
         Position StackPoint;
+        bool AnchorArrived = false;     // the tank reached the stack point once (its steps then stay near it)
         bool Stepping = false;
         Position StepSpot;
         uint32 StepMs = 0;              // the last step's start

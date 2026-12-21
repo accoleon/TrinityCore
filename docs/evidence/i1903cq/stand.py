@@ -131,11 +131,12 @@ for sfx, P in sorted(parties.items()):
         pooled[f"spread{o}"].append(x[3] if x else None)
     for o, x in zip((4, 8, 12), spm):
         pooled[f"spreadmob{o}"].append(x[3] if x else None)
-    for s in S:
-        if -2 <= s["t"] <= 30 and abs(s["t"] * 2 - round(s["t"] * 2)) < 0.2:
+    for i in range(-4, 61):
+        s = near(S, i / 2, 0.3)
+        if s:
             n30, n8, bh, spr = around(s)
             v, d = motion(S, s["t"])
-            per_off[round(s["t"] * 2) / 2]["row"].append((v, d, n30, n8, bh, spr))
+            per_off[i / 2]["row"].append((v, d, n30, n8, bh, spr))
 print("\npooled medians: stand yd/s %s; fwd/strafe/back %% %s/%s/%s; behind %s; s to 90%% w8 %s (%d of %d parties reach it)" % (
     fmt(med(pooled["speed"]), 2), fmt(med(pooled["forward"]), 0), fmt(med(pooled["strafe"]), 0), fmt(med(pooled["back"]), 0),
     fmt(med(pooled["behind"])), fmt(med(pooled["t90"])), sum(1 for x in pooled["t90"] if x is not None), len(pooled["t90"])))

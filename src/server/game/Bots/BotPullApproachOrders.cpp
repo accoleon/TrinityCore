@@ -1599,6 +1599,7 @@ namespace
     /// caster. A walk ends after `STAND_ANCHOR_MAX_MS`.
     constexpr float STAND_ANCHOR_YD = 30.0f;
     constexpr float STAND_ANCHOR_REACH_YD = 2.5f;
+    constexpr float STAND_ANCHOR_DRIFT_YD = 4.0f;
     constexpr float STAND_CASTER_MIN_YD = 8.0f;
     constexpr float STAND_CASTER_MAX_YD = 25.0f;
     constexpr float STAND_CASTER_REACH_YD = 5.0f;
@@ -1632,12 +1633,11 @@ namespace
         return '?';
     }
 
-    /// Whether \a creature never walks to the party: rooted, a totem, or a kill-first creature (the guide's summons that cast
-    /// where they stand) that is not moving.
+    /// Whether \a creature never walks to the party: a totem, or a kill-first creature (the guide's summons that cast where
+    /// they stand) that is not moving. A creature a member's root holds is held, not immobile: it walks again when it ends.
     bool StandImmobile(Player const* tank, Creature const* creature)
     {
-        return creature->HasUnitState(UNIT_STATE_ROOT) || creature->HasUnitMovementFlag(MOVEMENTFLAG_ROOT) || creature->IsTotem()
-            || (BotInstanceController::IsKillFirst(tank->GetMapId(), creature->GetEntry()) && !creature->isMoving());
+        return creature->IsTotem() || (BotInstanceController::IsKillFirst(tank->GetMapId(), creature->GetEntry()) && !creature->isMoving());
     }
 
     /// The living creatures fighting the party round the tank at its stand: the run's pack and the creatures holding the tank
@@ -1659,7 +1659,7 @@ namespace
             StandUnit unit{ creature, yd, StandUnitKind::Coming };
             if (StandImmobile(tank, creature))
                 unit.Kind = StandUnitKind::Immobile;
-            else if (creature->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING))
+            else if (creature->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING | UNIT_STATE_ROOT))
                 unit.Kind = StandUnitKind::Held;
             else if (yd > STAND_PACK_NEAR_YD && !creature->isMoving())
             {
@@ -1912,6 +1912,7 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
             state.AnchorWhy = why;
             state.AnchorMs = now ? now : 1;
             state.AnchorsDone.insert(pick->GetGUID());
+            state.AnchorArrived = false;
             float const reach = std::string_view(why) == "immobile" ? STAND_ANCHOR_REACH_YD : STAND_CASTER_REACH_YD;
             float const toTank = pick->GetAbsoluteAngle(tank);
             state.StackPoint.Relocate(pick->GetPositionX() + std::cos(toTank) * reach, pick->GetPositionY() + std::sin(toTank) * reach,
@@ -1933,7 +1934,8 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
     }
     float const facing = pack && std::hypot(cx - tank->GetPositionX(), cy - tank->GetPositionY()) > 0.5f
         ? tank->GetAbsoluteAngle(cx, cy) : anchor ? tank->GetAbsoluteAngle(anchor) : tank->GetOrientation();
-    bool const busy = tank->IsNonMeleeSpellCast(false);
+    // A cast the step would cut (a channel such as Spinning Crane Kick walks on).
+    bool const busy = tank->IsMovementPreventedByCasting();
     Player* const healer = StandHealer(tank);
     // Clear of every creature not fighting the party; where the tank already stands inside one's margin, a spot no nearer it.
     Creature* hereNearest = nullptr;
@@ -1948,7 +1950,9 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
     };
 
     // The walk to the stack point.
-    if (anchor && tank->GetExactDist2d(state.StackPoint) > 1.0f)
+    if (anchor && tank->GetExactDist2d(state.StackPoint) <= 1.0f)
+        state.AnchorArrived = true;
+    if (anchor && tank->GetExactDist2d(state.StackPoint) > (state.AnchorArrived ? STAND_ANCHOR_DRIFT_YD + 1.0f : 1.0f))
     {
         if (busy || (state.StepMs && getMSTimeDiff(state.StepMs, now) < STAND_STEP_GAP_MS / 2))
             return true;
@@ -1987,7 +1991,11 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
             ++stragglers;
         }
     loose = coming && (stragglers || comingSpread > STAND_COMPACT_SPREAD_YD);
-    if (loose && !anchor && standMs <= STAND_COMPACT_MS && !busy
+    // At an immobile creature's stack point the steps stay within `STAND_ANCHOR_DRIFT_YD` of it, so the pack stays on it.
+    bool const atAnchor = anchor && std::string_view(state.AnchorWhy) == "immobile";
+    Position const& centre = atAnchor ? state.StackPoint : state.Origin;
+    float const driftYd = atAnchor ? STAND_ANCHOR_DRIFT_YD : STAND_DRIFT_YD;
+    if (loose && (!anchor || atAnchor) && (atAnchor || standMs <= STAND_COMPACT_MS) && !busy
         && (!state.StepMs || getMSTimeDiff(state.StepMs, now) >= STAND_STEP_GAP_MS))
     {
         // Back from the pack (the coming creatures then close from the front), and sideways away from the stragglers' side
@@ -2017,13 +2025,13 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
             float const dx = std::cos(angle), dy = std::sin(angle);
             float const x = tank->GetPositionX() + dx * STAND_STEP_YD;
             float const y = tank->GetPositionY() + dy * STAND_STEP_YD;
-            float const drift = state.Origin.GetExactDist2d(x, y);
-            if (drift > STAND_DRIFT_YD)
+            float const drift = centre.GetExactDist2d(x, y);
+            if (drift > driftYd)
             {
                 ++refused.Drift;
                 continue;
             }
-            float const score = (dx * bx + dy * by) + (dx * ax + dy * ay) - 0.05f * drift;
+            float const score = (dx * bx + dy * by) + (dx * ax + dy * ay) - (atAnchor ? 0.3f : 0.05f) * drift;
             if (score <= best)
                 continue;
             float z = 0.0f;
