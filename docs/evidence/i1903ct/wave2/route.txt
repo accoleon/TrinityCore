@@ -1,0 +1,31 @@
+party top_route_pull wipes first_wipe_route_pull first_deaths(before first wipe)
+ya 1 1 1 Tretrarrei<Keen-Eyed Striker:> Saedraglia<Thornclaw Gatherer:> Kukokarn<Keen-Eyed Striker:>
+yb 1 1 1 Tuflashor<Keen-Eyed Striker:> Viadok<Territorial Matriarch:> Tretrarrei<Thornclaw Gatherer:>
+yc 1 1 1 Tuflashor<Keen-Eyed Striker:> Viadok<Territorial Matriarch:> Saedraglia<Keen-Eyed Striker:>
+yd 1 1 1 Tuflashor<Thornclaw Gatherer:> Kukokarn<Keen-Eyed Striker:> Viadok<Thornclaw Gatherer:>
+ye 1 1 1 Tuflashor<Keen-Eyed Striker:> Tretrarrei<Spirit of Hunger:> Kukokarn<Keen-Eyed Striker:>
+yf 1 1 1 Tuflashor<Thornclaw Gatherer:> Tretrarrei<Keen-Eyed Striker:> Saedraglia<Spirit of Hunger:>
+yg 3 1 1 Viadok<Keen-Eyed Striker:> Tuflashor<Thornclaw Gatherer:> Saedraglia<Keen-Eyed Striker:>
+yh 1 1 1 Viadok<Territorial Matriarch:> Tretrarrei<Thornclaw Gatherer:> Tuflashor<Keen-Eyed Striker:>
+yi 1 1 1 Saedraglia<Thornclaw Gatherer:> Tretrarrei<Thornclaw Gatherer:> Tuflashor<Keen-Eyed Striker:>
+yj 13 0 - 
+
+party chain12_first_tag_to_stand_s tank_hp_at_stand alive@+15 alive@+30 alive@+60 tank_alive@+15/+30/+60
+ya 17.5 81 5 4 0 y/y/n
+yb 21.4 45 5 4 0 y/y/n
+yc 21.1 57 4 4 0 y/y/n
+yd 17.6 90 5 3 0 y/y/n
+ye 17.2 75 3 0 0 y/n/n
+yf 17.2 100 3 2 0 y/y/n
+yg no stand
+yh 11.5 85 5 5 0 y/y/n
+yi 15.8 75 3 2 0 y/y/n
+yj 21.9 98 5 5 5 y/y/y
+
+pooled over 9 +24 parties
+first gather without a stand (party lost before it): 1/9
+first tag -> stand s median 17.4; tank health at the stand median 78%
+members alive at stand +15/+30/+60 s, mean: 4.12 / 3.00 / 0.00
+tank alive at stand +15/+30/+60 s: 8/8 / 7/8 / 0/8
+route pull 10 reached (any time): 0/9; top route pull median 1, max 3
+first wipe at route pull 1: 9/9; parties with no wipe: 0

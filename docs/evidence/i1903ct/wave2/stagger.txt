@@ -1,0 +1,9 @@
+Viadokya       alive  32.0s pool_in  24.37M ticks  3.10M pool change +0.01M cleared(ref method) 0.87 cleared(rows) 0.66
+Viadokyb       alive  32.0s pool_in  44.03M ticks  6.14M pool change +0.49M cleared(ref method) 0.85 cleared(rows) 0.65
+Viadokyc       alive  32.0s pool_in  41.89M ticks  5.59M pool change -0.69M cleared(ref method) 0.88 cleared(rows) 0.65
+Viadokyd       alive  32.0s pool_in  29.32M ticks  3.59M pool change +3.05M cleared(ref method) 0.77 cleared(rows) 0.52
+Viadokye       alive  32.0s pool_in  28.37M ticks  3.66M pool change +4.30M cleared(ref method) 0.72 cleared(rows) 0.54
+Viadokyf       alive  32.0s pool_in  29.77M ticks  2.58M pool change +0.79M cleared(ref method) 0.89 cleared(rows) 0.64
+Viadokyh       alive  32.0s pool_in  33.98M ticks  4.23M pool change -0.20M cleared(ref method) 0.88 cleared(rows) 0.69
+Viadokyi       alive  32.0s pool_in  26.91M ticks  2.56M pool change +2.05M cleared(ref method) 0.83 cleared(rows) 0.63
+pooled: cleared share by the reference method 0.84, by our rows 0.63
