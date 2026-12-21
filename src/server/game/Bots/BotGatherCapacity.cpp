@@ -1279,6 +1279,17 @@ bool BotGatherCapacity::ForcedFight(BotInstanceController& controller, ObjectGui
     return true;
 }
 
+double BotGatherCapacity::KillLeftSec(BotInstanceController& controller, ObjectGuid group, uint32 now)
+{
+    auto const it = controller.GatherCapacity().Parties.find(group);
+    if (it == controller.GatherCapacity().Parties.end() || !it->second.Open.Open || it->second.Open.ProjKillSec <= 0.0)
+        return -1.0;
+    Decision const& d = it->second.Open;
+    uint32 const from = d.FirstFightMs ? d.FirstFightMs : d.MadeMs;
+    double const elapsed = from ? getMSTimeDiff(from, now) / 1000.0 : 0.0;
+    return std::max(1.0, d.ProjKillSec - elapsed);
+}
+
 BotGatherCapacity::Ahead const* BotGatherCapacity::ForcedAhead(BotInstanceController& controller, ObjectGuid group)
 {
     auto const it = controller.GatherCapacity().Parties.find(group);

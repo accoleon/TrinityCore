@@ -126,7 +126,7 @@ namespace BotRotationDsl
         G_EnemyCluster, G_EnemyClusterCount, G_EnemiesInFront,
         G_Caught, G_Reach, G_Leaving, G_Retreating, G_ApproachHold,
         // The consumables gates
-        G_SelfManaPct, G_Eating, G_Drinking,
+        G_SelfManaPct, G_ManaBudgetPct, G_Eating, G_Drinking,
         // Carried count of a use_item category (the conjure rules' stock gate)
         G_Carries,
         // element fields: only meaningful inside `any(<set>, ...)` / `count(<set>, ...)`

@@ -532,6 +532,131 @@ namespace
         return victim->GetMaxHealth() >= uint64(bot->GetMaxHealth()) * 10;
     }
 
+    /// The mana budget of a bot with a mana pool in combat: its mana now plus what it gains over the fight's projected time
+    /// left (its measured gain a second this fight: regeneration, Water Shield, Mana Spring and every other return; Mana
+    /// Tide Totem when known and ready within that time) as a percent of what it spends over that time at its measured spend
+    /// a second this fight. The time left is the encounter's projected kill in a boss fight (the boss's health over the rate
+    /// it lost health at since the bot first saw it), else the gather capacity lane's projected kill of the party's open
+    /// pull. 999 without a mana pool, out of combat or before MANA_BUDGET_SETTLE_MS of the fight are measured.
+    struct ManaTrack
+    {
+        uint32 StartMs = 0;
+        uint32 LastMs = 0;
+        uint32 LogMs = 0;
+        int64 LastMana = 0;
+        double Spent = 0.0;
+        double Gained = 0.0;
+        ObjectGuid Boss;
+        uint64 BossHp0 = 0;
+        uint32 BossMs0 = 0;
+    };
+    std::mutex ManaTrackMutex;
+    std::unordered_map<ObjectGuid, ManaTrack> ManaTracks;
+    constexpr uint32 MANA_BUDGET_SAMPLE_MS = 250;
+    constexpr uint32 MANA_BUDGET_SETTLE_MS = 6000;
+    constexpr uint32 MANA_BUDGET_LOG_MS = 5000;
+    constexpr double MANA_BUDGET_BOSS_PRIOR_SEC = 180.0;     // a boss kill's length before its rate is measured, at full health
+    constexpr double MANA_BUDGET_TRASH_PRIOR_SEC = 30.0;     // a fight's time left with no open pull decision
+    constexpr uint32 SPELL_MANA_TIDE_TOTEM = 16191;
+    constexpr double MANA_TIDE_GAIN_SEC = 8.0 * 0.4;         // Mana Tide Totem: 8 s of 40 percent more of the measured gain
+
+    Creature* FightBoss(Player* bot)
+    {
+        Creature* best = nullptr;
+        for (auto const& [guid, ref] : bot->GetCombatManager().GetPvECombatRefs())
+            if (Creature* const c = ref->GetOther(bot)->ToCreature())
+                if (c->IsAlive() && (c->IsDungeonBoss() || c->isWorldBoss()) && (!best || c->GetMaxHealth() > best->GetMaxHealth()))
+                    best = c;
+        return best;
+    }
+
+    int64 ManaBudgetPct(Player* bot, Unit* victim)
+    {
+        int64 const maxMana = bot->GetMaxPower(POWER_MANA);
+        if (maxMana <= 0)
+            return 999;
+        uint32 const now = getMSTime();
+        int64 const mana = bot->GetPower(POWER_MANA);
+        std::lock_guard<std::mutex> lock(ManaTrackMutex);
+        if (!bot->IsInCombat())
+        {
+            ManaTracks.erase(bot->GetGUID());
+            return 999;
+        }
+        auto [it, fresh] = ManaTracks.try_emplace(bot->GetGUID());
+        ManaTrack& t = it->second;
+        if (fresh)
+        {
+            t.StartMs = t.LastMs = t.LogMs = now;
+            t.LastMana = mana;
+        }
+        else if (getMSTimeDiff(t.LastMs, now) >= MANA_BUDGET_SAMPLE_MS)
+        {
+            int64 const delta = mana - t.LastMana;
+            (delta < 0 ? t.Spent : t.Gained) += double(delta < 0 ? -delta : delta);
+            t.LastMana = mana;
+            t.LastMs = now;
+        }
+        uint32 const elapsedMs = getMSTimeDiff(t.StartMs, now);
+
+        double leftSec = -1.0;
+        char const* source = "prior";
+        if (InBossFight(bot, victim))
+        {
+            if (Creature* const boss = FightBoss(bot))
+            {
+                if (t.Boss != boss->GetGUID())
+                {
+                    t.Boss = boss->GetGUID();
+                    t.BossHp0 = boss->GetHealth();
+                    t.BossMs0 = now;
+                }
+                uint32 const bossMs = getMSTimeDiff(t.BossMs0, now);
+                double const lost = t.BossHp0 > boss->GetHealth() ? double(t.BossHp0 - boss->GetHealth()) : 0.0;
+                if (bossMs >= MANA_BUDGET_SETTLE_MS && lost > 0.0)
+                {
+                    leftSec = double(boss->GetHealth()) / (lost * 1000.0 / bossMs);
+                    source = "boss";
+                }
+                else
+                {
+                    leftSec = MANA_BUDGET_BOSS_PRIOR_SEC * boss->GetHealthPct() / 100.0;
+                    source = "boss_prior";
+                }
+            }
+        }
+        if (leftSec < 0.0)
+            if (Group const* const group = bot->GetGroup())
+                if (BotControllerRef const controller = BotControllerRef::OfObject(bot))
+                {
+                    leftSec = BotGatherCapacity::KillLeftSec(*controller, group->GetGUID(), now);
+                    if (leftSec >= 0.0)
+                        source = "gather";
+                }
+        if (leftSec < 0.0)
+            leftSec = MANA_BUDGET_TRASH_PRIOR_SEC;
+        leftSec = std::clamp(leftSec, 1.0, 600.0);
+
+        if (elapsedMs < MANA_BUDGET_SETTLE_MS)
+            return 999;
+        double const sec = elapsedMs / 1000.0;
+        double const spendRate = t.Spent / sec;
+        double const gainRate = t.Gained / sec;
+        double gain = gainRate * leftSec;
+        if (bot->HasSpell(SPELL_MANA_TIDE_TOTEM)
+            && bot->GetSpellHistory()->GetRemainingCooldown(sSpellMgr->AssertSpellInfo(SPELL_MANA_TIDE_TOTEM, DIFFICULTY_NONE)) < Milliseconds(int64(leftSec * 1000.0)))
+            gain += gainRate * MANA_TIDE_GAIN_SEC;
+        double const need = spendRate * leftSec;
+        int64 const pct = need <= 1.0 ? 999 : std::min<int64>(999, int64(100.0 * (double(mana) + gain) / need));
+        if (getMSTimeDiff(t.LogMs, now) >= MANA_BUDGET_LOG_MS)
+        {
+            t.LogMs = now;
+            TC_LOG_INFO("bots.rotation", "Bot '{}' Combat.mana.budget mana_pct {} left_sec {:.1f} source {} spend_ps {:.0f} gain_ps {:.0f} budget_pct {}",
+                bot->GetName(), int64(bot->GetPowerPct(POWER_MANA)), leftSec, source, spendRate, gainRate, pct);
+        }
+        return pct;
+    }
+
     /// The pace the cooldown reserve reads the walk to the next boss at: a straight line is shorter than the route and
     /// the trash on it, so the estimate errs towards holding.
     constexpr float BOT_RESERVE_YD_PER_S = 6.0f;
@@ -778,6 +903,7 @@ namespace BotRotationDsl
         { "is_alive",                G_IsAlive,              false },
         { "self_hp_pct",             G_SelfHpPct,            false },
         { "self_mana_pct",           G_SelfManaPct,          false },
+        { "mana_budget_pct",         G_ManaBudgetPct,        false },
         { "eating",                  G_Eating,               false },
         { "drinking",                G_Drinking,             false },
         { "is_moving",               G_IsMoving,             false },
@@ -2451,6 +2577,7 @@ namespace BotRotationDsl
                 case G_SelfHpPct:           return Value::Num(int64(bot->GetHealthPct()));
                 // 100 for a bot without a mana pool, so a `self_mana_pct < N` rule never fires for it.
                 case G_SelfManaPct:         return Value::Num(bot->GetMaxPower(POWER_MANA) > 0 ? int64(bot->GetPowerPct(POWER_MANA)) : 100);
+                case G_ManaBudgetPct:       return Value::Num(ManaBudgetPct(bot, victim));
                 // The aura of the bot's last `use_item food` / `use_item drink` is on it.
                 case G_Eating:              return Value::Num(sBotQuestMgr->IsEating(bot) ? 1 : 0);
                 case G_Retreating:          return Value::Num(sBotQuestMgr->IsRetreating(bot) ? 1 : 0);

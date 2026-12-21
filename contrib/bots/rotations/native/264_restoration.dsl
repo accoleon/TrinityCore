@@ -132,7 +132,7 @@ when knows(444995) and ready(444995) and in_combat and group_members < 10 and st
 when knows(5394) and ready(5394) and in_combat and group_members < 10 and self_mana_pct >= 10 and count(party_members, alive and role != tank and projected_loss_pct(4000) >= 20) >= 2 -> cast 5394 self
 when knows(98008) and ready(98008) and in_combat and group_members < 10 and not group_cooldown_claimed and count(party_members, alive and hp_pct <= 60 and distance <= 40) >= 2 and count(party_members, alive and role != tank and projected_loss_pct(3000) >= 20) >= 2 -> cast 98008
 when knows(8004) and ready(8004) and in_combat and group_members < 10 and (self_hp_pct <= 70 or (self_hp_pct <= 90 and projected_hp_pct <= 70)) and (self_hp_pct <= 50 or count(party_members, alive and not is_self and hp_pct <= 35 and distance <= 40) == 0) -> cast 8004 self
-when knows(1064) and self_level >= 10 and ready(1064) and in_combat and group_members < 10 and count(party_members, alive and role != tank and projected_loss_pct(4000) >= 20) >= 2 and target_projected_hp_pct <= 95 -> cast 1064 party_member
+when knows(1064) and self_level >= 10 and ready(1064) and in_combat and group_members < 10 and mana_budget_pct >= 100 and count(party_members, alive and role != tank and projected_loss_pct(4000) >= 20) >= 2 and target_projected_hp_pct <= 95 -> cast 1064 party_member
 # In a party (under 10 members) the healer heals itself first at 70 percent or less, or while its own projection falls under
 # 70 percent (the bleeds ticking on it count: Razor Dive 1238439 from the Keen-Eyed Strikers) and it is at 90 percent or
 # less, unless another member is at 35 percent or less while the healer stands above 50 percent: the reference Restoration
@@ -142,7 +142,7 @@ when knows(1064) and self_level >= 10 and ready(1064) and in_combat and group_me
 # lower than it (`ref-heal-picks.txt`).
 when knows(61295) and ready(61295) and in_combat and group_members < 10 and (self_hp_pct <= 70 or (self_hp_pct <= 90 and projected_hp_pct <= 70)) and not has_aura(61295) and (self_hp_pct <= 50 or count(party_members, alive and not is_self and hp_pct <= 35 and distance <= 40) == 0) -> cast 61295 self
 when knows(73685) and ready(73685) and in_combat and group_members < 10 and (self_hp_pct <= 70 or (self_hp_pct <= 85 and projected_hp_pct <= 70)) and (self_hp_pct <= 50 or count(party_members, alive and not is_self and hp_pct <= 35 and distance <= 40) == 0) -> cast 73685 self
-when knows(1064) and ready(1064) and in_combat and group_members < 10 and (self_hp_pct <= 70 or (self_hp_pct <= 90 and projected_hp_pct <= 70)) and count(party_members, alive and not is_self and hp_pct <= 90 and distance <= 40) >= 1 and (self_hp_pct <= 50 or count(party_members, alive and not is_self and hp_pct <= 35 and distance <= 40) == 0) -> cast 1064 self
+when knows(1064) and ready(1064) and in_combat and group_members < 10 and mana_budget_pct >= 100 and (self_hp_pct <= 70 or (self_hp_pct <= 90 and projected_hp_pct <= 70)) and count(party_members, alive and not is_self and hp_pct <= 90 and distance <= 40) >= 1 and (self_hp_pct <= 50 or count(party_members, alive and not is_self and hp_pct <= 35 and distance <= 40) == 0) -> cast 1064 self
 # Item 1033: pre-Riptide: the first member projected to lose 15 percent of its health within Bot.Heal.LeadMs (item 995, from
 # Discipline's Power Word: Shield row): casts, the melee on it and of the pack still walking in, and the bleeds on it.
 when knows(61295) and ready(61295) -> cast 61295 first(party_members, projected_loss_pct(lead_absorb) >= 15 and not has_aura(61295))
@@ -159,8 +159,17 @@ when knows(73685) and ready(73685) and in_combat and group_members < 10 and targ
 # In a party Healing Wave first goes to a member other than the tank projected under 60 percent (the health-scale
 # projection: a Razor Dive bleed's ticks count, the tank's Stagger and absorbs hold its projection up), ahead of the
 # party_member rows below, which rank the tank first.
+# The party filler (Wowhead Restoration guide: Chain Heal as much as mana allows when more than one target needs healing,
+# Healing Wave for a single target or to conserve mana; the same during Ascendance, when Healing Wave costs no mana). A
+# member needs healing when it is at 85 percent or less, or projected to lose 15 percent of its health within Chain Heal's
+# 2.5 s cast (the projection counts the casts, swings, channels and periodic ticks on it); the healer counts as a member.
+# Chain Heal on the member projected lowest while two or more need healing and the mana budget (`mana_budget_pct`: mana
+# now plus the projected gain over the fight's projected time left, against the projected spend) holds; else the Healing
+# Wave rows below.
+when knows(114052) and ready(114052) and in_combat and group_members < 10 and not has_aura(114052) and count(party_members, alive and distance <= 40 and (hp_pct <= 85 or projected_loss_pct(2500) >= 15)) >= 3 -> cast 114052 self
+when knows(1064) and self_level >= 10 and ready(1064) and in_combat and group_members < 10 and not has_aura(114052) and mana_budget_pct >= 100 and count(party_members, alive and distance <= 40 and (hp_pct <= 85 or projected_loss_pct(2500) >= 15)) >= 2 and target_projected_hp_pct <= 90 -> cast 1064 party_member
+when knows(1064) and self_level >= 10 and ready(1064) and in_combat and group_members < 10 and has_aura(114052) and mana_budget_pct >= 100 and count(party_members, alive and distance <= 40 and (hp_pct <= 85 or projected_loss_pct(2500) >= 15)) >= 3 and target_projected_hp_pct <= 90 -> cast 1064 party_member
 when knows(8004) and self_level >= 4 and ready(8004) and in_combat and group_members < 10 and any(party_members, role != tank and projected_hp_pct <= 60 and distance <= 40) -> cast 8004 first(party_members, role != tank and projected_hp_pct <= 60 and distance <= 40)
-when knows(1064) and self_level >= 10 and ready(1064) and in_combat and group_members < 10 and count(party_members, hp_pct <= 95) >= 2 and target_projected_hp_pct <= 59 -> cast 1064 party_member
 # Item 1033: top off with Healing Surge the member projected below 60 percent (item 1125: was 50).
 when knows(8004) and ready(8004) and target_projected_hp_pct <= 59 -> cast 8004 party_member
 # Surging Totem 444995 (replaces Healing Rain) in a raid: on cooldown at the densest ally cluster within its 40 yd range
@@ -184,13 +193,12 @@ when knows(73920) and ready(73920) and in_combat and self_mana_pct >= 20 and not
 # Momentum, Primal Catalyst, Splitstream, Quickstream and Lively Totems ride on it); in a raid once two members are hurt.
 when knows(5394) and ready(5394) and in_combat and self_mana_pct >= 15 and (group_members < 10 or count(party_members, hp_pct <= 95) >= 2) -> cast 5394 self
 when knows(444995) and ready(444995) and in_combat and self_mana_pct >= 15 and pull_gather == 0 and count(party_members, hp_pct <= 95) >= 2 -> cast 444995 self
-when knows(1064) and self_level >= 10 and ready(1064) and count(party_members, hp_pct <= 90) >= 3 and target_hp_pct <= 90 -> cast 1064 party_member
+when knows(1064) and self_level >= 10 and ready(1064) and (group_members >= 10 or mana_budget_pct >= 100) and count(party_members, hp_pct <= 90) >= 3 and target_hp_pct <= 90 -> cast 1064 party_member
 # In a party (under 10 members) Chain Heal from two members at 95 percent and Healing Wave from 90 percent: the Mythic+ reference
 # Restoration (Rq8vjW6TXLaMwYPA#1, +24) casts Chain Heal 12, Healing Wave 11, Riptide 9 and one damage spell in the 62 s of its
 # first pull, where bleeds (Razor Dive) and the tank's melee keep two or more members under 90 percent; over route pulls
 # 1-10 Chain Heal 9.1 and Healing Wave 10.2 a minute (Chain Heal carries Deluge, Ancestral Reach, Totemic Rebound and the
 # 2-piece's Healing Rain). Two members at 95 percent take Chain Heal.
-when knows(1064) and self_level >= 10 and ready(1064) and in_combat and group_members < 10 and count(party_members, hp_pct <= 95) >= 2 and target_hp_pct <= 90 -> cast 1064 party_member
 # Chain Lightning 188443 into a big pack (5 or more enemies within 10 yd of the victim) in a party while no member is under
 # 80 percent, none is projected under 70 percent and no member other than the tank is projected to lose 15 percent within 4 s
 # (the damage rows below hold the same) (the heal projection: the bleeds ticking on a member count, so the
@@ -207,6 +215,7 @@ when knows(188443) and ready(188443) and in_combat and victim and group_members 
 # the member to be at 85 percent or less (the reference's Healing Waves on its damage dealers land at 19-93 percent, median 64).
 when knows(8004) and self_level >= 4 and ready(8004) and in_combat and group_members < 10 and any(party_members, role != tank and projected_hp_pct <= 75 and distance <= 40) -> cast 8004 first(party_members, role != tank and projected_hp_pct <= 75 and distance <= 40)
 when knows(8004) and self_level >= 4 and ready(8004) and in_combat and group_members < 10 and any(party_members, role != tank and hp_pct <= 85 and projected_hp_pct <= 90 and distance <= 40) -> cast 8004 first(party_members, role != tank and hp_pct <= 85 and projected_hp_pct <= 90 and distance <= 40)
+when knows(8004) and self_level >= 4 and ready(8004) and in_combat and group_members < 10 and count(party_members, alive and distance <= 40 and (hp_pct <= 85 or projected_loss_pct(2500) >= 15)) >= 1 and target_projected_hp_pct <= 90 -> cast 8004 party_member
 # step 3: 8004 Healing Surge (Healing Wave 77472 for Restoration) - item 1125: the tank under a pack is healed from 80
 # percent, not 60; in a party from 70 percent (the rows above take the other members).
 when knows(8004) and self_level >= 4 and ready(8004) and target_hp_pct <= 80 and (group_members < 2 or group_members >= 10 or target_hp_pct <= 70) -> cast 8004 party_member

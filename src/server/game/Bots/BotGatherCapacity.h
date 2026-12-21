@@ -183,6 +183,9 @@ public:
     static void LoadIncoming();
     /// True while \a group's open decision is `forced` (its creatures in \a creatures when given).
     static bool ForcedFight(BotInstanceController& controller, ObjectGuid group, std::set<ObjectGuid> const** creatures = nullptr);
+    /// The projected time left to the kill of \a group's open decision (its projected kill less the time since its first
+    /// creature fought), at least 1 s; negative when no decision is open.
+    static double KillLeftSec(BotInstanceController& controller, ObjectGuid group, uint32 now);
     /// \a group's last forecast of the forced route pulls ahead (null when none was made in the last FORECAST_STALE_MS).
     static Ahead const* ForcedAhead(BotInstanceController& controller, ObjectGuid group);
 
