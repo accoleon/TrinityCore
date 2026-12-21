@@ -1,0 +1,32 @@
+ua: stand_own 1 order 11000473+1,11000520+1,12197020+4,11000504,11000522+2,11000513+1,11000528+1; stand none
+   rows 0.0 stand_clear, 19.5 stop(tank_health,41%), 19.5 regroup, 41.9 wipe
+   Tender casts in the draw [(23.5, 2)], interrupted 1; Earth Bolt on the tank 0 hits 0k; healer on the tank 0-20 s 121k; healer-tank median 81 yd, at stand -1 s None
+ub: stand_own 1 order 11000473+1,11000520+1,11000504,12197020+4,11000522+2,11000513+1,11000528+1; stand none
+   rows 0.0 stand_clear, 20.1 regroup, 44.6 wipe
+   Tender casts in the draw [(21.1, 19)], interrupted 1; Earth Bolt on the tank 0 hits 0k; healer on the tank 0-20 s 35k; healer-tank median 51 yd, at stand -1 s None
+uc: stand_own 1 order 11000473+1,11000520+1,12197020+4,11000504,11000522+2,11000513+1,11000528+1; stand 24.1 s
+   rows 0.0 stand_clear, 19.2 regroup, 24.1 stand(95%), 30.6 collapsed, 49.4 ground_step(n3->0,12)
+   Tender casts in the draw [(14.4, 37), (18.7, 17), (23.3, 16)], interrupted 1; Earth Bolt on the tank 0 hits 0k; healer on the tank 0-20 s 385k; healer-tank median 41 yd, at stand -1 s 9
+ud: stand_own 1 order 11000473+1,11000520+1,11000504,12197020+4,11000522+2,11000513+1,11000528+1; stand 25.0 s
+   rows 1.5 approach(82), 2.0 stand_clear, 18.2 regroup, 25.0 stand(83%), 29.8 collapsed, 32.6 ground_step(n3->0,9)
+   Tender casts in the draw [(19.1, 2), (24.2, 1)], interrupted 2; Earth Bolt on the tank 0 hits 0k; healer on the tank 0-20 s 602k; healer-tank median 32 yd, at stand -1 s 6
+ue: stand_own 1 order 11000473+1,11000520+1,12197020+4,11000504,11000522+2,11000513+1,11000528+1; stand 26.1 s
+   rows 0.0 stand_clear, 17.2 stop(tank_health,45%), 17.2 regroup, 26.1 stand(34%), 33.3 wipe
+   Tender casts in the draw [(20.2, 3), (25.3, 3)], interrupted 1; Earth Bolt on the tank 0 hits 0k; healer on the tank 0-20 s 216k; healer-tank median 61 yd, at stand -1 s 68
+uf: stand_own 1 order 11000473+1,11000520+1,11000504,12197020+4,11000522+2,11000513+1,11000528+1; stand none
+   rows 1.5 stand_clear, 19.0 regroup, 30.8 wipe
+   Tender casts in the draw [(17.1, 3), (22.9, 5)], interrupted 2; Earth Bolt on the tank 0 hits 0k; healer on the tank 0-20 s 327k; healer-tank median 48 yd, at stand -1 s None
+ug: stand_own 1 order 11000473+1,11000520+1,12197020+4,11000504,11000522+2,11000513+1,11000528+1; stand none
+   rows 0.0 stand_clear, 19.9 regroup
+   Tender casts in the draw [(17.2, 3), (21.3, 6), (24.1, 37)], interrupted 1; Earth Bolt on the tank 0 hits 0k; healer on the tank 0-20 s 100k; healer-tank median 51 yd, at stand -1 s None
+uh: stand_own 1 order 11000473+1,11000520+1,12197020+4,11000504,11000522+2,11000513+1,11000528+1; stand none
+   rows 1.5 approach(82), 2.0 approach(73), 2.5 approach(67), 3.0 approach(57), 3.5 approach(48), 4.0 stand_clear, 17.6 stop(tank_health,43%), 17.6 regroup, 35.4 wipe
+   Tender casts in the draw [(14.9, 3), (20.1, 3)], interrupted 2; Earth Bolt on the tank 0 hits 0k; healer on the tank 0-20 s 120k; healer-tank median 49 yd, at stand -1 s None
+ui: stand_own 1 order 11000473+1,11000520+1,12197020+4,11000504,11000522+2,11000513+1,11000528+1; stand 25.8 s
+   rows 0.0 stand_clear, 15.2 stop(tank_health,36%), 15.2 regroup, 25.8 stand(46%), 28.0 collapsed, 50.1 ground_step(n3->0,12)
+   Tender casts in the draw [(15.4, 22), (19.6, 29), (22.4, 12)], interrupted 3; Earth Bolt on the tank 0 hits 0k; healer on the tank 0-20 s 276k; healer-tank median 58 yd, at stand -1 s 89
+uj: stand_own 1 order 11000473+1,11000520+1,12197020+4,11000504,11000522+2,11000513+1,11000528+1; stand 20.0 s
+   rows 0.0 stand_clear, 17.4 regroup, 20.0 stand(100%), 28.1 collapse_bound, 31.0 ground_step(n3->0,9), 44.1 ground_step(n3->0,9)
+   Tender casts in the draw [(19.8, 6)], interrupted 1; Earth Bolt on the tank 0 hits 0k; healer on the tank 0-20 s 22k; healer-tank median 40 yd, at stand -1 s 12
+
+10 parties: tank_health/timeout stops 4; Tender casts in the draw median 2.0 (sum 20, interrupted 15); Earth Bolt hits on the tank median 0.0 (mean 0.0); healer-tank median 50 yd, at stand -1 s 12 yd; healer on the tank 0-20 s median 169k

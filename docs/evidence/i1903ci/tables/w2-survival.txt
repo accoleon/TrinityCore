@@ -1,0 +1,22 @@
+=== chain 12: 8 stands
+  va: tank death +34.4 s after the stand, next wipe +35.0 s
+  vb: tank death +28.3 s after the stand, next wipe +28.7 s
+  vc: tank death +10.4 s after the stand, next wipe +10.5 s
+  vd: tank death +39.9 s after the stand, next wipe +40.9 s
+  ve: tank death +104.4 s after the stand, next wipe +98.6 s
+  vg: tank death +8.1 s after the stand, next wipe +9.5 s
+  vf: tank death +26.5 s after the stand, next wipe +28.0 s
+  vi: tank death +52.0 s after the stand, next wipe +52.2 s
+  tank alive at +15 s 6/8, at +30 s 4/8; no stand: ['vh tank died +20 s after begin']
+=== chain 21: 0 stands
+  tank alive at +15 s 0/0, at +30 s 0/0; no stand: []
+=== first gather: 9 parties, tank dies in the gather 1/9; tank health at the stand median 80% (n 8, 39, 50, 52, 78, 81, 92, 98, 99); tagger {'Outlaw': 9}
+  va: tagger Outlaw, stand 81%
+  vb: tagger Outlaw, stand 50%
+  vc: tagger Outlaw, stand 52%
+  vd: tagger Outlaw, stand 92%
+  ve: tagger Outlaw, stand 39%
+  vg: tagger Outlaw, stand 99%
+  vf: tagger Outlaw, stand 98%
+  vh: tagger Outlaw, stand none (tank died)
+  vi: tagger Outlaw, stand 78%
