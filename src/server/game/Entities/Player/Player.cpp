@@ -14353,6 +14353,16 @@ void Player::ApplyEnchantment(Item* item, EnchantmentSlot slot, bool apply, bool
                             ApplyRatingMod(CR_VERSATILITY_DAMAGE_TAKEN, enchant_amount, apply);
                             TC_LOG_DEBUG("entities.player.items", "+ {} VERSATILITY", enchant_amount);
                             break;
+                        case ITEM_MOD_CR_SPEED:
+                            ApplyRatingMod(CR_SPEED, enchant_amount, apply);
+                            break;
+                        case ITEM_MOD_CR_LIFESTEAL:
+                            ApplyRatingMod(CR_LIFESTEAL, enchant_amount, apply);
+                            TC_LOG_DEBUG("entities.player.items", "+ {} LEECH", enchant_amount);
+                            break;
+                        case ITEM_MOD_CR_AVOIDANCE:
+                            ApplyRatingMod(CR_AVOIDANCE, enchant_amount, apply);
+                            break;
                         default:
                             break;
                     }

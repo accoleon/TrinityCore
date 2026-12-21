@@ -92,9 +92,7 @@ enum MonkSpells
     SPELL_MONK_QUICK_SIP                                = 388505,
     SPELL_MONK_ELIXIR_OF_DETERMINATION                  = 455139,
     SPELL_MONK_ELIXIR_OF_DETERMINATION_COOLDOWN         = 455180,
-    SPELL_MONK_GIFT_OF_THE_OX_SPHERE                    = 124506,
     SPELL_MONK_GIFT_OF_THE_OX_HEAL                      = 124507,
-    SPELL_MONK_GIFT_OF_THE_OX_EXPIRE_HEAL               = 178173,
     SPELL_MONK_STRENGTH_OF_SPIRIT                       = 387276,
     SPELL_MONK_EXPEL_HARM                               = 322101,
     SPELL_MONK_CHI_BURST                                = 123986,
@@ -1156,13 +1154,12 @@ private:
 };
 
 // Master of Harmony and Brewmaster talent state that lives between casts, per monk: Quick Sip's Shuffle seconds, the
-// damage the last Purifying Brew cleared (Elixir of Determination) and the open Healing Spheres (Gift of the Ox).
+// damage the last Purifying Brew cleared (Elixir of Determination) and the damage toward the next Healing Sphere (Gift
+// of the Ox).
 struct BrewmasterTalentState
 {
     SpellEffectValue QuickSipShuffleMs = 0.0;
     SpellEffectValue LastPurified = 0.0;
-    std::deque<uint32> HealingSpheres;
-    uint32 SphereSerial = 0;
     SpellEffectValue GiftOfTheOxDamage = 0.0;
 };
 
@@ -1320,33 +1317,14 @@ void TriggerQuickSip(Unit* monk, int32 grantedMs)
 }
 
 // Gift of the Ox 124502: a Healing Sphere for every maximum health of damage taken (SimulationCraft's
-// gift_of_the_ox_t::trigger_from_damage), at most five; a sphere left for 124506's duration heals 178173 as it expires,
-// Expel Harm draws every open sphere in as 124507.
+// gift_of_the_ox_t::trigger_from_damage). The sphere (124506's area trigger, radius 1.5) lands at the monk's feet and a
+// tank moving in melee walks through it at once, so each sphere heals as 124507 when it spawns: retail's Brewmaster logs
+// the 124507 heal in the same moment as the sphere's summon, nearly one heal per sphere.
 void SpawnHealingSpheres(Unit* monk, uint32 count)
 {
-    BrewmasterTalentState& state = GetBrewmasterTalentState(monk);
-    Milliseconds const lifetime(sSpellMgr->AssertSpellInfo(SPELL_MONK_GIFT_OF_THE_OX_SPHERE, DIFFICULTY_NONE)->GetDuration());
     for (uint32 i = 0; i < count; ++i)
-    {
-        if (state.HealingSpheres.size() >= 5)
-        {
-            monk->CastSpell(monk, SPELL_MONK_GIFT_OF_THE_OX_HEAL, TRIGGERED_FULL_MASK);
-            continue;
-        }
-        uint32 const serial = ++state.SphereSerial;
-        state.HealingSpheres.push_back(serial);
-        monk->m_Events.AddEventAtOffset([monk, serial]
-        {
-            std::deque<uint32>& open = GetBrewmasterTalentState(monk).HealingSpheres;
-            auto itr = std::find(open.begin(), open.end(), serial);
-            if (itr == open.end())
-                return;
-            open.erase(itr);
-            if (monk->IsAlive())
-                monk->CastSpell(monk, SPELL_MONK_GIFT_OF_THE_OX_EXPIRE_HEAL, TRIGGERED_FULL_MASK);
-        }, lifetime);
-    }
-    TC_LOG_DEBUG("spells.monk", "Gift of the Ox 124502: {} spawns {} Healing Sphere(s), {} open", monk->GetName(), count, state.HealingSpheres.size());
+        monk->CastSpell(monk, SPELL_MONK_GIFT_OF_THE_OX_HEAL, TRIGGERED_FULL_MASK);
+    TC_LOG_DEBUG("spells.monk", "Gift of the Ox 124502: {} picks up {} Healing Sphere(s)", monk->GetName(), count);
 }
 
 // 119582 - Purifying Brew
@@ -1816,11 +1794,25 @@ class spell_monk_vital_flame : public AuraScript
         return damage && damage->GetDamage() > 0 && (damage->GetSchoolMask() & (SPELL_SCHOOL_MASK_FIRE | SPELL_SCHOOL_MASK_NATURE));
     }
 
+    // A damage spell cast with TRIGGERED_DISALLOW_PROC_EVENTS (Aflame, Dragonfire Brew, Harmonic Surge) marks the monk
+    // unable to proc while its own procs run, and a heal landing then cannot proc Celestial Fortune; such a heal waits for
+    // the monk's next update, as retail's Vital Flame procs Celestial Fortune from every source.
     void HandleProc(AuraEffect* aurEff, ProcEventInfo& eventInfo) const
     {
         int32 const heal = CalculatePct(int32(eventInfo.GetDamageInfo()->GetDamage()), aurEff->GetAmount());
-        if (heal > 0)
-            GetTarget()->CastSpell(GetTarget(), SPELL_MONK_VITAL_FLAME_HEAL, CastSpellExtraArgs(aurEff).AddSpellMod(SPELLVALUE_BASE_POINT0, heal));
+        if (heal <= 0)
+            return;
+        Unit* monk = GetTarget();
+        if (monk->CanProc())
+        {
+            monk->CastSpell(monk, SPELL_MONK_VITAL_FLAME_HEAL, CastSpellExtraArgs(aurEff).AddSpellMod(SPELLVALUE_BASE_POINT0, heal));
+            return;
+        }
+        monk->m_Events.AddEventAtOffset([monk, heal]
+        {
+            if (monk->IsAlive())
+                monk->CastSpell(monk, SPELL_MONK_VITAL_FLAME_HEAL, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_BASE_POINT0, heal));
+        }, 1ms);
     }
 
     void Register() override
@@ -2197,6 +2189,34 @@ class spell_monk_balanced_stratagem : public AuraScript
     }
 };
 
+// 115399 - Black Ox Brew: the client spell only refills Energy; the cast also refills every Purifying Brew charge and grants
+// one charge of Celestial Brew or Celestial Infusion (their shared charge category), as its tooltip and SimulationCraft's
+// black_ox_brew_t::execute.
+class spell_monk_black_ox_brew : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_PURIFYING_BREW, SPELL_MONK_CELESTIAL_BREW });
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* monk = GetCaster();
+        SpellHistory* history = monk->GetSpellHistory();
+        uint32 const purifyingBrew = sSpellMgr->AssertSpellInfo(SPELL_MONK_PURIFYING_BREW, DIFFICULTY_NONE)->ChargeCategoryId;
+        uint32 const celestialBrew = sSpellMgr->AssertSpellInfo(SPELL_MONK_CELESTIAL_BREW, DIFFICULTY_NONE)->ChargeCategoryId;
+        history->ResetCharges(purifyingBrew);
+        history->RestoreCharge(celestialBrew);
+        TC_LOG_DEBUG("spells.monk", "Black Ox Brew 115399: {} refills Purifying Brew ({} charges) and Celestial Brew ({} charges)",
+            monk->GetName(), history->GetCharges(purifyingBrew), history->GetCharges(celestialBrew));
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_monk_black_ox_brew::HandleAfterCast);
+    }
+};
+
 // 196730 - Special Delivery: only drinking a Brew tosses the keg (the client proc data fires on any helpful spell)
 class spell_monk_special_delivery : public AuraScript
 {
@@ -2333,7 +2353,7 @@ class spell_monk_gift_of_the_ox : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_MONK_GIFT_OF_THE_OX_SPHERE, SPELL_MONK_GIFT_OF_THE_OX_HEAL, SPELL_MONK_GIFT_OF_THE_OX_EXPIRE_HEAL });
+        return ValidateSpellInfo({ SPELL_MONK_GIFT_OF_THE_OX_HEAL });
     }
 
     void HandleProc(ProcEventInfo& eventInfo)
@@ -2412,15 +2432,9 @@ class spell_monk_refreshing_drink : public AuraScript
     }
 };
 
-// 322101 - Expel Harm: Strength of Spirit 387276 heals up to EFFECT_0 percent more by missing health; Gift of the Ox draws
-// every open Healing Sphere in (124507 each).
+// 322101 - Expel Harm: Strength of Spirit 387276 heals up to EFFECT_0 percent more by missing health.
 class spell_monk_expel_harm_brewmaster : public SpellScript
 {
-    bool Validate(SpellInfo const* /*spellInfo*/) override
-    {
-        return ValidateSpellInfo({ SPELL_MONK_GIFT_OF_THE_OX_HEAL });
-    }
-
     void CalcStrengthOfSpirit(SpellEffectInfo const& /*effInfo*/, Unit const* /*victim*/, int32& /*healing*/, int32& /*flatMod*/, float& pctMod) const
     {
         Unit* monk = GetCaster();
@@ -2428,28 +2442,16 @@ class spell_monk_expel_harm_brewmaster : public SpellScript
             pctMod *= 1.0f + float(strength->GetAmount()) / 100.0f * (100.0f - monk->GetHealthPct()) / 100.0f;
     }
 
-    void HandleSpheres() const
-    {
-        Unit* monk = GetCaster();
-        std::deque<uint32>& open = GetBrewmasterTalentState(monk).HealingSpheres;
-        size_t const count = open.size();
-        open.clear();
-        for (size_t i = 0; i < count; ++i)
-            monk->CastSpell(monk, SPELL_MONK_GIFT_OF_THE_OX_HEAL, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
-        if (count)
-            TC_LOG_DEBUG("spells.monk", "Expel Harm 322101: {} draws in {} Healing Sphere(s)", monk->GetName(), count);
-    }
-
     void Register() override
     {
         CalcHealing += SpellCalcHealingFn(spell_monk_expel_harm_brewmaster::CalcStrengthOfSpirit);
-        AfterCast += SpellCastFn(spell_monk_expel_harm_brewmaster::HandleSpheres);
     }
 };
 
 // 123986 - Chi Burst: the torrent travels Chi Burst 460485 EFFECT_0 yards ahead; every enemy in that line takes 148135 and
 // the monk and every ally in it are healed by 130654, both reduced above EFFECT_0 targets by sqrt(N0/N). The area triggers
-// 1315/1316 have no server behaviour, so the line is resolved at cast.
+// 1315/1316 have no server behaviour, so the line is resolved at cast. Both are spheres of radius 5 that start on the monk,
+// so every unit within that radius of the monk is in the path too, whichever side of the monk it stands on.
 class spell_monk_chi_burst : public SpellScript
 {
     bool Validate(SpellInfo const* spellInfo) override
@@ -2462,6 +2464,8 @@ class spell_monk_chi_burst : public SpellScript
     {
         PreventHitDefaultEffect(effIndex);
     }
+
+    static constexpr float ChiBurstRadius = 5.0f;
 
     void HandleAfterCast() const
     {
@@ -2476,7 +2480,9 @@ class spell_monk_chi_burst : public SpellScript
         std::vector<Unit*> allies{ monk };
         for (Unit* unit : units)
         {
-            if (unit == monk || !monk->HasInLine(unit, unit->GetCombatReach() + 2.5f, monk->GetCombatReach()))
+            if (unit == monk)
+                continue;
+            if (monk->GetExactDist2d(unit) > ChiBurstRadius + unit->GetCombatReach() && !monk->HasInLine(unit, unit->GetCombatReach() + 2.5f, monk->GetCombatReach()))
                 continue;
             if (unit->IsInCombat() && monk->IsValidAttackTarget(unit))
                 enemies.push_back(unit);
@@ -6970,6 +6976,7 @@ void AddSC_monk_spell_scripts()
     RegisterSpellScript(spell_monk_harmonic_surge_damage);
     RegisterSpellScript(spell_monk_harmonic_surge_heal);
     RegisterSpellScript(spell_monk_balanced_stratagem);
+    RegisterSpellScript(spell_monk_black_ox_brew);
     RegisterSpellScript(spell_monk_special_delivery);
     RegisterSpellScript(spell_monk_special_delivery_toss);
     RegisterSpellScript(spell_monk_anvil_and_stave);
