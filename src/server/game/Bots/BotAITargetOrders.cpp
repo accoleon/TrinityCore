@@ -16,6 +16,7 @@
  */
 
 #include "BotAI.h"
+#include "BotPullApproachOrders.h"
 #include "SpellMgr.h"
 #include "SpellInfo.h"
 #include "Config.h"
@@ -732,7 +733,23 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
         }
         // With no encounter engaged the party's fight is trash: the lane plans only the guide's kill-first creatures and the
         // guard casters.
-        if (!policy && killFirst.empty() && !carryBoss && guards.empty())
+        // At a chained gather's stand the creature that summons a kill-first creature (Spirit of Hunger) is the damage
+        // dealers' priority after the kill-first creatures, the rest cleaved (the reference Arms Warrior single-targets it).
+        std::vector<Creature*> summoners;
+        if (!policy && !carryBoss)
+            for (Player* const member : members)
+            {
+                if (!member->IsAlive() || !BotPullApproachOrders::AtGatherStand(member))
+                    continue;
+                for (auto const& [guid, reference] : member->GetCombatManager().GetPvECombatRefs())
+                    if (Creature* const creature = reference->GetOther(member)->ToCreature(); creature && creature->IsAlive()
+                        && creature->GetMap() == map && !creature->IsControlledByPlayer() && reader->IsValidAttackTarget(creature)
+                        && reader->GetExactDist(creature) <= TargetPlanSearchYards
+                        && std::find(summoners.begin(), summoners.end(), creature) == summoners.end()
+                        && BotPullApproachOrders::SummonsKillFirst(creature))
+                        summoners.push_back(creature);
+            }
+        if (!policy && killFirst.empty() && !carryBoss && guards.empty() && summoners.empty())
             continue;
 
         BotTargetPlan::Party party;
@@ -791,6 +808,8 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                     if (creature->IsAlive() && reader->IsValidAttackTarget(creature) && fightsParty(creature))
                         addEnemy(creature, BotTargetPlan::UnitKind::Priority, int32(rank));
             }
+            for (Creature* const summoner : summoners)
+                addEnemy(summoner, BotTargetPlan::UnitKind::Priority, int32(killFirst.size()));
             for (Creature* const caster : guards)
             {
                 addEnemy(caster, BotTargetPlan::UnitKind::Guard, 0);

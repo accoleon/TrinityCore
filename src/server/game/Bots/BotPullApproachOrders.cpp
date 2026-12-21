@@ -533,36 +533,6 @@ namespace
     /// first, the Tender casts Earth Bolt at the puller from its spot for the whole gather.
     constexpr float STAND_OWN_YD = 20.0f;
 
-    /// Whether \a creature summons a kill-first creature of the guide that stands where it is summoned (a SmartAI cast or a
-    /// creature spell with a summon effect of such an entry, such as Spirit of Hunger's Starvation Effigy). Read once per entry.
-    bool SummonsKillFirst(Creature const* creature)
-    {
-        static std::mutex lock;
-        static std::unordered_map<uint64, bool> byEntry;
-        uint64 const key = (uint64(creature->GetMapId()) << 32) | creature->GetEntry();
-        {
-            std::lock_guard<std::mutex> guard(lock);
-            if (auto const found = byEntry.find(key); found != byEntry.end())
-                return found->second;
-        }
-        std::set<uint32> spells;
-        for (uint32 const spell : creature->m_spells)
-            if (spell)
-                spells.insert(spell);
-        for (SmartScriptHolder const& holder : sSmartScriptMgr->GetScript(int32(creature->GetEntry()), SMART_SCRIPT_TYPE_CREATURE))
-            if (holder.action.type == SMART_ACTION_CAST && holder.action.cast.spell)
-                spells.insert(holder.action.cast.spell);
-        bool summons = false;
-        for (uint32 const spell : spells)
-            if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE))
-                for (SpellEffectInfo const& effect : info->GetEffects())
-                    if (effect.IsEffect(SPELL_EFFECT_SUMMON) && effect.MiscValue > 0
-                        && BotInstanceController::IsKillFirst(creature->GetMapId(), uint32(effect.MiscValue)))
-                        summons = true;
-        std::lock_guard<std::mutex> guard(lock);
-        byEntry[key] = summons;
-        return summons;
-    }
     constexpr float COLLAPSE_SHARE = 0.8f;
     constexpr uint32 COLLAPSE_MS = 8000;
     /// The members' wait point of the gather in progress.
@@ -978,7 +948,7 @@ void BotPullApproachOrders::MakePlan(Player* tank, Run& run, uint32 now)
                 auto const of = [&](ObjectGuid const& guid)
                 {
                     Creature const* const creature = ObjectAccessor::GetCreature(*tank, guid);
-                    return creature && SummonsKillFirst(creature);
+                    return creature && BotPullApproachOrders::SummonsKillFirst(creature);
                 };
                 return of(leg.Target) || std::any_of(leg.Members.begin(), leg.Members.end(), of);
             };
@@ -2179,6 +2149,37 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
         if (Unit* const victim = tank->GetVictim(); victim && !tank->HasInArc(float(M_PI) / 2.0f, victim))
             BotAI::FaceForAction(tank, victim);
     return true;
+}
+
+/// Whether \a creature summons a kill-first creature of the guide that stands where it is summoned (a SmartAI cast or a
+/// creature spell with a summon effect of such an entry, such as Spirit of Hunger's Starvation Effigy). Read once per entry.
+bool BotPullApproachOrders::SummonsKillFirst(Creature const* creature)
+{
+    static std::mutex lock;
+    static std::unordered_map<uint64, bool> byEntry;
+    uint64 const key = (uint64(creature->GetMapId()) << 32) | creature->GetEntry();
+    {
+        std::lock_guard<std::mutex> guard(lock);
+        if (auto const found = byEntry.find(key); found != byEntry.end())
+            return found->second;
+    }
+    std::set<uint32> spells;
+    for (uint32 const spell : creature->m_spells)
+        if (spell)
+            spells.insert(spell);
+    for (SmartScriptHolder const& holder : sSmartScriptMgr->GetScript(int32(creature->GetEntry()), SMART_SCRIPT_TYPE_CREATURE))
+        if (holder.action.type == SMART_ACTION_CAST && holder.action.cast.spell)
+            spells.insert(holder.action.cast.spell);
+    bool summons = false;
+    for (uint32 const spell : spells)
+        if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE))
+            for (SpellEffectInfo const& effect : info->GetEffects())
+                if (effect.IsEffect(SPELL_EFFECT_SUMMON) && effect.MiscValue > 0
+                    && BotInstanceController::IsKillFirst(creature->GetMapId(), uint32(effect.MiscValue)))
+                    summons = true;
+    std::lock_guard<std::mutex> guard(lock);
+    byEntry[key] = summons;
+    return summons;
 }
 
 bool BotPullApproachOrders::StandStepping(Player* tank)

@@ -80,6 +80,9 @@ public:
     static bool AtGatherStand(Player* bot);
     /// Whether the stand lane's step of \a tank is in flight (the run's own chases leave it to its end).
     static bool StandStepping(Player* tank);
+    /// Whether \a creature summons a kill-first creature of the guide (a SmartAI cast or a creature spell with a summon
+    /// effect of such an entry, such as Spirit of Hunger's Starvation Effigy). Read once per entry.
+    static bool SummonsKillFirst(Creature const* creature);
     /// The controller's `Group.pull.stand_pack` row every 0.5 s of a chained gather's walk and the stand's first 60 s: the creatures fighting
     /// the party round the tank (the pack and the creatures holding it on their threat list), their kind (coming, standing
     /// off, immobile, held), spread, the tank's position and facing and the stand lane's step.
