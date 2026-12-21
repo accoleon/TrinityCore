@@ -58,6 +58,9 @@ for run_id, grp, t, el, lvl in q("""select run_id, json_extract(payload,'$.group
     party = {"db": label, "run": run_id, "group": grp, "suffix": suffix, "start": start, "end": end, "end_why": why,
              "pulls": sorted(p for p in pulls if p is not None), "chain21_s": (chain21 - start) / 1000 if chain21 else None,
              "players": {}}
+    # the reference roster only: a party whose healer slot holds another healer spec (Heal*) is left out
+    if any(names[g].startswith("Heal") for g in guids):
+        continue
     for g in guids:
         dmg = []
         for t, p in q("""select t, payload from event where guid=? and run_id=? and subsystem='Combat' and feature='damage'

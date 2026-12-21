@@ -1,0 +1,152 @@
+== Monk-Brewmaster: reference (left) vs w6 all +24 parties (10) (right)
+reference: 51.31M over 108 in-combat s = 474.1k/cs;  ours: 173.64M over 482 in-combat s = 360.3k/cs (ratio 0.76)
+cpm = casts per in-combat minute; hit/c = damage events per cast of the spell or of the cast spell of the same name; % = share of the player's damage; /cs = damage per in-combat second;
+crit% ours is known for melee swings only (the telemetry's damage rows carry no crit); lost/cs = ref /cs - ours /cs.
+   spell ability                                  |   cpm  hit/c     %  dmg/hit crit%     /cs |   cpm  hit/c     %  dmg/hit crit%     /cs | ratio  lost/cs flag
+ 1271011 Harmonic Surge                           |   0.0      -  15.9    41.5k    49   75.2k |   0.0      -  12.5    50.2k     -   45.2k |  0.60    30.0k 
+  452333 Overwhelming Force                       |   0.0      -  11.9    17.6k     0   56.4k |   0.0      -  12.1    20.2k     -   43.7k |  0.78    12.6k 
+  196733 Special Delivery                         |   0.0      -   8.0    13.3k    38   38.1k |   0.0      -  12.7    14.9k     -   45.9k |  1.20    -7730 
+  121253 Keg Smash                                |  11.6  10.19   8.2    19.7k    39   39.0k |  10.2   7.37   7.7    22.1k     -   27.8k |  0.71    11.3k 
+ 1301418 Aflame                                   |   0.0      -   7.1     3470    43   33.9k |   0.0      -   4.8     3351     -   17.4k |  0.51    16.5k low
+ 1265133 Empty Barrel                             |   0.0      -   4.9    62.5k    50   23.1k |   0.0      -   6.5    60.6k     -   23.3k |  1.01     -150 
+  100780 Tiger Palm                               |   8.3   1.00   5.6   192.2k    27   26.6k |   5.0   1.00   4.9   213.0k     -   17.7k |  0.66     8956 
+  205523 Blackout Kick                            |  10.0   2.89   4.8    47.0k    38   22.6k |   7.7   2.77   5.8    59.0k     -   21.1k |  0.93     1529 
+ 1292919 Coalescence                              |   0.0      -   5.8     3059     0   27.3k |   0.0      -   4.0     3227     -   14.4k |  0.53    12.9k low
+  148135 Chi Burst                                |   0.0  12.00   5.6    80.1k    42   26.7k |   0.0   6.92   3.3    69.7k     -   12.0k |  0.45    14.7k low
+  450763 Aspect of Harmony                        |   0.0      -   3.2     2946     0   15.1k |   0.0      -   5.2     4475     -   18.7k |  1.24    -3638 
+  115181 Breath of Fire                           |  10.5  10.63   4.5    11.5k    44   21.4k |   8.0   7.94   3.4    11.6k     -   12.2k |  0.57     9205 low
+  387621 Dragonfire Brew                          |   0.0      -   4.2     5650    44   19.7k |   0.0      -   2.3     5386     -    8415 |  0.43    11.3k low
+  227291 [pet Niuzao] Stomp                       |   0.0      -   3.2    21.3k    52   15.2k |   0.0      -   2.2    17.9k     -    7915 |  0.52     7273 low
+ 1301619 Fiery Shrapnel                           |   0.0      -   1.3     3217    47    6093 |   0.0      -   2.7     8547     -    9629 |  1.58    -3536 
+  107270 Spinning Crane Kick                      |   0.0  19.00   0.1     2312    63     406 |   0.0  52.35   3.6     6021     -   13.1k | 32.22   -12.7k 
+  322109 Touch of Death                           |   0.6   1.00   2.1    1.05M     0    9723 |   0.2   1.00   0.4   321.0k     -    1332 |  0.14     8391 low
+  123725 Breath of Fire                           |   0.0  23.58   1.5     1729    43    7157 |   0.0  19.19   1.1     1514     -    3858 |  0.54     3299 low
+       0 Melee                                    |   0.0      -   1.0    15.3k    37    4955 |   0.0      -   1.3    16.6k    42    4578 |  0.92      376 
+ 1310088 Acidbrood Scourge                        |   0.0      -   0.6     7575    41    2870 |   0.0      -   1.5    10.6k     -    5381 |  1.87    -2511 
+       0 [pet Niuzao] Melee                       |   0.0      -   0.1     3626    35     570 |   0.0      -   0.8    14.6k     -    2725 |  4.78    -2156 
+ 1305374 Devour Morsel                            |   0.0      -   0.2    17.1k    57    1105 |   0.0      -   0.6    18.0k     -    2060 |  1.86     -955 
+ 1286970 Rune of Unleashed Fire                   |   0.0      -   0.1     6256     0     636 |   0.0      -   0.4     9514     -    1559 |  2.45     -924 
+ 1287663 Rune of Lingering                        |   0.0      -   0.1      390     0     274 |   0.0      -   0.1      399     -     426 |  1.55     -152 
+  450820 Purified Spirit                          |     -      -     -        -     -       - |   0.0      -   0.0      514     -      42 |     -      -42 ours-only
+  116844 Ring of Peace                            |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+  123986 Chi Burst                                |   1.7   0.00   0.0        -     -       0 |   1.5   0.00   0.0        -     -       0 |     -        0 
+  377081 Harpoon                                  |   1.7   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+  119381 Leg Sweep                                |     -      -     -        -     -       - |   1.6   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+ 1241059 Celestial Infusion                       |   3.3   0.00   0.0        -     -       0 |   3.2   0.00   0.0        -     -       0 |     -        0 
+  119582 Purifying Brew                           |  10.5   0.00   0.0        -     -       0 |  13.4   0.00   0.0        -     -       0 |     -        0 
+  322101 Expel Harm                               |   0.6   0.00   0.0        -     -       0 |   1.1   0.00   0.0        -     -       0 |     -        0 
+  115399 Black Ox Brew                            |   1.1   0.00   0.0        -     -       0 |   2.0   0.00   0.0        -     -       0 |     -        0 
+ 1236616 Light's Potential                        |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+  115078 Paralysis                                |   0.6   0.00   0.0        -     -       0 |   1.0   0.00   0.0        -     -       0 |     -        0 
+ 1297761 Voracious Heart of Ula'tek               |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+  116841 Tiger's Lust                             |   1.1   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+  115546 Provoke                                  |   2.8   0.00   0.0        -     -       0 |   1.4   0.00   0.0        -     -       0 |     -        0 
+  124506 Gift of the Ox                           |  26.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+  116705 Spear Hand Strike                        |   2.2   0.00   0.0        -     -       0 |   1.9   0.00   0.0        -     -       0 |     -        0 
+  124503 Gift of the Ox                           |  26.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+  322729 Spinning Crane Kick                      |   0.6   0.00   0.0        -     -       0 |   2.5   0.00   0.0        -     -       0 |     -        0 
+  132578 Invoke Niuzao, the Black Ox              |   0.6   0.00   0.0        -     -       0 |   1.1   0.00   0.0        -     -       0 |     -        0 
+  109132 Roll                                     |   4.4   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+ 1295247 Concentrated Silvermoon Health Potion    |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+  115203 Fortifying Brew                          |   0.6   0.00   0.0        -     -       0 |   1.2   0.00   0.0        -     -       0 |     -        0 
+
+== Monk-Brewmaster: reference (left) vs w6 best party (w6 run 11 k) (right)
+reference: 51.31M over 108 in-combat s = 474.1k/cs;  ours: 27.46M over 65 in-combat s = 420.2k/cs (ratio 0.89)
+cpm = casts per in-combat minute; hit/c = damage events per cast of the spell or of the cast spell of the same name; % = share of the player's damage; /cs = damage per in-combat second;
+crit% ours is known for melee swings only (the telemetry's damage rows carry no crit); lost/cs = ref /cs - ours /cs.
+   spell ability                                  |   cpm  hit/c     %  dmg/hit crit%     /cs |   cpm  hit/c     %  dmg/hit crit%     /cs | ratio  lost/cs flag
+ 1271011 Harmonic Surge                           |   0.0      -  15.9    41.5k    49   75.2k |   0.0      -  13.8    48.4k     -   57.8k |  0.77    17.4k 
+  452333 Overwhelming Force                       |   0.0      -  11.9    17.6k     0   56.4k |   0.0      -  15.9    24.0k     -   66.8k |  1.18   -10.4k 
+  196733 Special Delivery                         |   0.0      -   8.0    13.3k    38   38.1k |   0.0      -  10.7    15.2k     -   45.0k |  1.18    -6881 
+  121253 Keg Smash                                |  11.6  10.19   8.2    19.7k    39   39.0k |  10.1   7.91   7.3    23.1k     -   30.8k |  0.79     8188 
+  100780 Tiger Palm                               |   8.3   1.00   5.6   192.2k    27   26.6k |   8.3   1.00   7.3   223.8k     -   30.8k |  1.16    -4182 
+ 1301418 Aflame                                   |   0.0      -   7.1     3470    43   33.9k |   0.0      -   4.9     3425     -   20.4k |  0.60    13.4k 
+  205523 Blackout Kick                            |  10.0   2.89   4.8    47.0k    38   22.6k |  10.1   2.82   6.6    58.0k     -   27.5k |  1.22    -4954 
+ 1265133 Empty Barrel                             |   0.0      -   4.9    62.5k    50   23.1k |   0.0      -   5.9    57.6k     -   24.7k |  1.07    -1560 
+  148135 Chi Burst                                |   0.0  12.00   5.6    80.1k    42   26.7k |   0.0  16.00   3.7    64.0k     -   15.7k |  0.59    11.0k low
+  450763 Aspect of Harmony                        |   0.0      -   3.2     2946     0   15.1k |   0.0      -   6.4     6370     -   26.7k |  1.77   -11.7k 
+ 1292919 Coalescence                              |   0.0      -   5.8     3059     0   27.3k |   0.0      -   3.2     3296     -   13.6k |  0.50    13.7k low
+  115181 Breath of Fire                           |  10.5  10.63   4.5    11.5k    44   21.4k |   9.2   5.60   2.8    13.6k     -   11.6k |  0.54     9808 low
+  387621 Dragonfire Brew                          |   0.0      -   4.2     5650    44   19.7k |   0.0      -   2.4     5430     -   10.1k |  0.51     9681 low
+  227291 [pet Niuzao] Stomp                       |   0.0      -   3.2    21.3k    52   15.2k |   0.0      -   1.3    17.0k     -    5450 |  0.36     9739 low
+ 1301619 Fiery Shrapnel                           |   0.0      -   1.3     3217    47    6093 |   0.0      -   2.6     8439     -   10.7k |  1.76    -4626 
+  123725 Breath of Fire                           |   0.0  23.58   1.5     1729    43    7157 |   0.0  17.40   0.9     1441     -    3836 |  0.54     3321 low
+       0 Melee                                    |   0.0      -   1.0    15.3k    37    4955 |   0.0      -   1.2    14.7k    26    5182 |  1.05     -228 
+  322109 Touch of Death                           |   0.6   1.00   2.1    1.05M     0    9723 |     -      -     -        -     -       - |  0.00     9723 MISSING
+ 1310088 Acidbrood Scourge                        |   0.0      -   0.6     7575    41    2870 |   0.0      -   0.6    10.7k     -    2613 |  0.91      257 
+  107270 Spinning Crane Kick                      |   0.0  19.00   0.1     2312    63     406 |   0.0  52.00   1.0     5513     -    4387 | 10.81    -3981 
+ 1305374 Devour Morsel                            |   0.0      -   0.2    17.1k    57    1105 |   0.0      -   0.5    22.7k     -    2082 |  1.88     -977 
+       0 [pet Niuzao] Melee                       |   0.0      -   0.1     3626    35     570 |   0.0      -   0.6    14.0k     -    2350 |  4.13    -1781 
+ 1286970 Rune of Unleashed Fire                   |   0.0      -   0.1     6256     0     636 |   0.0      -   0.4     9716     -    1636 |  2.57    -1000 
+ 1287663 Rune of Lingering                        |   0.0      -   0.1      390     0     274 |   0.0      -   0.1      401     -     442 |  1.61     -168 
+  116844 Ring of Peace                            |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+  123986 Chi Burst                                |   1.7   0.00   0.0        -     -       0 |   0.9   0.00   0.0        -     -       0 |     -        0 
+  377081 Harpoon                                  |   1.7   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+  119381 Leg Sweep                                |     -      -     -        -     -       - |   1.8   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+ 1241059 Celestial Infusion                       |   3.3   0.00   0.0        -     -       0 |   2.8   0.00   0.0        -     -       0 |     -        0 
+  119582 Purifying Brew                           |  10.5   0.00   0.0        -     -       0 |  13.8   0.00   0.0        -     -       0 |     -        0 
+  322101 Expel Harm                               |   0.6   0.00   0.0        -     -       0 |   0.9   0.00   0.0        -     -       0 |     -        0 
+  115399 Black Ox Brew                            |   1.1   0.00   0.0        -     -       0 |   1.8   0.00   0.0        -     -       0 |     -        0 
+ 1236616 Light's Potential                        |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+  115078 Paralysis                                |   0.6   0.00   0.0        -     -       0 |   0.9   0.00   0.0        -     -       0 |     -        0 
+ 1297761 Voracious Heart of Ula'tek               |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+  116841 Tiger's Lust                             |   1.1   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+  115546 Provoke                                  |   2.8   0.00   0.0        -     -       0 |   1.8   0.00   0.0        -     -       0 |     -        0 
+  124506 Gift of the Ox                           |  26.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+  116705 Spear Hand Strike                        |   2.2   0.00   0.0        -     -       0 |   0.9   0.00   0.0        -     -       0 |     -        0 
+  124503 Gift of the Ox                           |  26.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+  322729 Spinning Crane Kick                      |   0.6   0.00   0.0        -     -       0 |   0.9   0.00   0.0        -     -       0 |     -        0 
+  132578 Invoke Niuzao, the Black Ox              |   0.6   0.00   0.0        -     -       0 |   0.9   0.00   0.0        -     -       0 |     -        0 
+  109132 Roll                                     |   4.4   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+ 1295247 Concentrated Silvermoon Health Potion    |   0.6   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+  115203 Fortifying Brew                          |   0.6   0.00   0.0        -     -       0 |   0.9   0.00   0.0        -     -       0 |     -        0 
+
+== Monk-Brewmaster: reference (left) vs w6 all +24 parties (10), only the 1-s bins with >= 7 distinct targets damaged (both sides) (right)
+reference: 49.27M over 82 in-combat s = 600.9k/cs;  ours: 163.01M over 301 in-combat s = 541.6k/cs (ratio 0.90)
+cpm = casts per in-combat minute; hit/c = damage events per cast of the spell or of the cast spell of the same name; % = share of the player's damage; /cs = damage per in-combat second;
+crit% ours is known for melee swings only (the telemetry's damage rows carry no crit); lost/cs = ref /cs - ours /cs.
+   spell ability                                  |   cpm  hit/c     %  dmg/hit crit%     /cs |   cpm  hit/c     %  dmg/hit crit%     /cs | ratio  lost/cs flag
+ 1271011 Harmonic Surge                           |   0.0      -  16.2    41.9k    49   97.6k |   0.0      -  13.0    49.4k     -   70.2k |  0.72    27.3k 
+  452333 Overwhelming Force                       |   0.0      -  12.0    17.6k     0   72.2k |   0.0      -  12.6    20.1k     -   68.2k |  0.94     3970 
+  196733 Special Delivery                         |   0.0      -   8.2    13.4k    38   49.5k |   0.0      -  13.1    14.9k     -   70.8k |  1.43   -21.2k 
+  121253 Keg Smash                                |  13.2  11.28   7.9    19.2k    39   47.4k |  10.2  10.73   7.0    20.8k     -   37.7k |  0.80     9699 
+ 1301418 Aflame                                   |   0.0      -   7.3     3480    43   43.7k |   0.0      -   5.0     3348     -   27.2k |  0.62    16.5k 
+ 1265133 Empty Barrel                             |   0.0      -   5.1    62.5k    50   30.5k |   0.0      -   5.8    61.1k     -   31.5k |  1.03     -981 
+  100780 Tiger Palm                               |  10.2   1.00   5.6   197.2k    29   33.7k |   7.2   1.06   4.9   210.5k     -   26.6k |  0.79     7084 
+  205523 Blackout Kick                            |  11.7   3.00   4.6    47.2k    38   27.6k |  10.8   2.78   5.5    59.8k     -   29.8k |  1.08    -2196 
+ 1292919 Coalescence                              |   0.0      -   5.7     3058     0   34.2k |   0.0      -   4.0     3379     -   21.9k |  0.64    12.4k 
+  450763 Aspect of Harmony                        |   0.0      -   3.2     2971     0   19.3k |   0.0      -   5.4     4606     -   29.1k |  1.51    -9782 
+  148135 Chi Burst                                |   0.0  15.00   4.9    79.8k    43   29.2k |   0.0   9.11   3.5    68.9k     -   18.8k |  0.64    10.4k 
+  115181 Breath of Fire                           |  11.7  12.31   4.5    11.4k    45   27.3k |   9.4  10.53   3.4    11.3k     -   18.6k |  0.68     8697 
+  387621 Dragonfire Brew                          |   0.0      -   4.3     5649    44   26.0k |   0.0      -   2.4     5393     -   13.2k |  0.51    12.8k low
+  227291 [pet Niuzao] Stomp                       |   0.0      -   3.3    21.3k    52   20.0k |   0.0      -   2.3    17.9k     -   12.3k |  0.61     7749 
+ 1301619 Fiery Shrapnel                           |   0.0      -   1.3     3170    47    7771 |   0.0      -   2.8     8556     -   14.9k |  1.92    -7124 
+  107270 Spinning Crane Kick                      |   0.0      -   0.1     2290    58     335 |   0.0  52.35   3.9     6021     -   20.9k | 62.50   -20.6k 
+  123725 Breath of Fire                           |   0.0  26.81   1.5     1741    43    9110 |   0.0  25.23   1.1     1516     -    5973 |  0.66     3137 
+  322109 Touch of Death                           |   0.7   1.00   2.1    1.05M     0   12.8k |   0.4   1.00   0.4   321.0k     -    2133 |  0.17    10.7k low
+       0 Melee                                    |   0.0      -   1.0    15.6k    38    6074 |   0.0      -   1.2    16.7k     -    6645 |  1.09     -571 
+ 1310088 Acidbrood Scourge                        |   0.0      -   0.6     7484    42    3468 |   0.0      -   1.5    11.1k     -    7973 |  2.30    -4505 
+       0 [pet Niuzao] Melee                       |   0.0      -   0.1     3726    38     727 |   0.0      -   0.7    14.6k     -    4037 |  5.55    -3310 
+ 1305374 Devour Morsel                            |   0.0      -   0.2    17.1k    57    1459 |   0.0      -   0.2    15.8k     -    1100 |  0.75      359 
+ 1286970 Rune of Unleashed Fire                   |   0.0      -   0.1     6294     0     614 |   0.0      -   0.3    10.2k     -    1586 |  2.58     -972 
+ 1287663 Rune of Lingering                        |   0.0      -   0.0      392     0     292 |   0.0      -   0.1      399     -     413 |  1.42     -122 
+  450820 Purified Spirit                          |     -      -     -        -     -       - |   0.0      -   0.0      514     -      67 |     -      -67 ours-only
+  116844 Ring of Peace                            |   0.7   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+  123986 Chi Burst                                |   1.5   0.00   0.0        -     -       0 |   1.8   0.00   0.0        -     -       0 |     -        0 
+  377081 Harpoon                                  |   2.2   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+  119381 Leg Sweep                                |     -      -     -        -     -       - |   0.6   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+ 1241059 Celestial Infusion                       |   3.7   0.00   0.0        -     -       0 |   3.0   0.00   0.0        -     -       0 |     -        0 
+  119582 Purifying Brew                           |  13.2   0.00   0.0        -     -       0 |  16.9   0.00   0.0        -     -       0 |     -        0 
+  322101 Expel Harm                               |     -      -     -        -     -       - |   1.0   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+  115399 Black Ox Brew                            |   1.5   0.00   0.0        -     -       0 |   1.4   0.00   0.0        -     -       0 |     -        0 
+ 1236616 Light's Potential                        |   0.7   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+  115078 Paralysis                                |   0.7   0.00   0.0        -     -       0 |   0.6   0.00   0.0        -     -       0 |     -        0 
+  115546 Provoke                                  |   2.2   0.00   0.0        -     -       0 |   1.8   0.00   0.0        -     -       0 |     -        0 
+  124506 Gift of the Ox                           |  32.2   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+  116705 Spear Hand Strike                        |   2.9   0.00   0.0        -     -       0 |   2.4   0.00   0.0        -     -       0 |     -        0 
+  124503 Gift of the Ox                           |  32.9   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+  322729 Spinning Crane Kick                      |     -      -     -        -     -       - |   4.0   0.00   0.0        -     -       0 |     -        0 ours-only (cast)
+  132578 Invoke Niuzao, the Black Ox              |   0.7   0.00   0.0        -     -       0 |   1.2   0.00   0.0        -     -       0 |     -        0 
+  109132 Roll                                     |   1.5   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+ 1295247 Concentrated Silvermoon Health Potion    |   0.7   0.00   0.0        -     -       0 |     -      -     -        -     -       - |     -        0 MISSING (cast)
+  115203 Fortifying Brew                          |   0.7   0.00   0.0        -     -       0 |   0.2   0.00   0.0        -     -       0 |     -        0 
