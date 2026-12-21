@@ -933,6 +933,14 @@ class spell_monk_stagger : public AuraScript
             {
                 float const prevented = std::min<float>(absorbAmount, float(mantra->GetAmount()));
                 absorbAmount -= prevented;
+                // the prevented share is staggered (NoteAbsorbPart above) but never enters the pool
+                if (prevented > 0.0f)
+                {
+                    Aura const* pool = FindExistingStaggerEffect(target);
+                    AuraEffect const* poolTotal = pool ? pool->GetEffect(AuraStaggerEffectTotal) : nullptr;
+                    SpellEffectValue const poolNow = poolTotal ? poolTotal->GetAmount() : 0.0;
+                    BotAI::NoteStaggerCleared(target, SPELL_MONK_MANTRA_OF_PURITY_ABSORB, prevented, poolNow, poolNow);
+                }
                 if (mantra->GetAmount() - prevented <= 0.0)
                     mantra->GetBase()->Remove();
                 else
@@ -1002,6 +1010,11 @@ class spell_monk_stagger_damage_aura : public AuraScript
                 // HandlePeriodicDamageAurasTick deals GetAmountAsInt (truncated), so the pool drops by that
                 SpellEffectValue tickDamage = SpellEffectValue(aurEff->GetAmountAsInt());
                 SpellEffectValue newTotal = total - tickDamage;
+
+                // Invoke Niuzao's share of the tick (CalculateDamage below) leaves the pool without damaging the monk
+                if (AuraEffect const* niuzao = target->GetAuraEffect(SPELL_MONK_INVOKE_NIUZAO, EFFECT_1, target->GetGUID()))
+                    if (SpellEffectValue const share = CalculatePct(std::min(tickDamage, std::max<SpellEffectValue>(total, 0.0)), std::min<SpellEffectValue>(100.0, niuzao->GetAmount())); share > 0.0)
+                        BotAI::NoteStaggerCleared(target, SPELL_MONK_INVOKE_NIUZAO, share, total, std::max<SpellEffectValue>(newTotal, 0.0));
 
                 // the last tick empties the pool, the stagger aura expires with it
                 if (newTotal <= 0.0)
@@ -1339,6 +1352,7 @@ void TriggerQuickSip(Unit* monk, int32 grantedMs)
     if (AuraEffect const* damageEffect = monk->GetAuraEffect(SPELL_MONK_STAGGER_DAMAGE_AURA, AuraStaggerEffectTick))
         tick = damageEffect->GetAmount();
     SetStaggerPool(monk, stagger, newTotal, tick * newTotal / total);
+    BotAI::NoteStaggerCleared(monk, SPELL_MONK_QUICK_SIP, total - newTotal, total, newTotal);
     TC_LOG_DEBUG("spells.monk", "Quick Sip 388505: {} purifies {:.0f}% of the Stagger pool {:.0f} -> {:.0f}", monk->GetName(), pct, total, newTotal);
 }
 
@@ -1346,10 +1360,34 @@ void TriggerQuickSip(Unit* monk, int32 grantedMs)
 // gift_of_the_ox_t::trigger_from_damage). The sphere (124506's area trigger, radius 1.5) lands at the monk's feet and a
 // tank moving in melee walks through it at once, so each sphere heals as 124507 when it spawns: retail's Brewmaster logs
 // the 124507 heal in the same moment as the sphere's summon, nearly one heal per sphere.
+// A heal the monk's own talents cast on it (Gift of the Ox, Gai Plin's Imperial Brew) procs Celestial Fortune 216519 as
+// retail's does (the reference Brewmaster's 216521 lands in the same moment as half its Gift of the Ox heals): the cast keeps
+// proc events, and one asked for while the monk's procs run (Gift of the Ox is a damage-taken proc) waits for its next update.
+void CastSelfHealWithProcs(Unit* monk, uint32 spellId, int32 basePoints = 0)
+{
+    auto cast = [monk, spellId, basePoints]
+    {
+        CastSpellExtraArgs args(TriggerCastFlags(TRIGGERED_FULL_MASK & ~TRIGGERED_DISALLOW_PROC_EVENTS));
+        if (basePoints > 0)
+            args.AddSpellMod(SPELLVALUE_BASE_POINT0, basePoints);
+        monk->CastSpell(monk, spellId, args);
+    };
+    if (monk->CanProc())
+    {
+        cast();
+        return;
+    }
+    monk->m_Events.AddEventAtOffset([monk, cast]
+    {
+        if (monk->IsAlive())
+            cast();
+    }, 1ms);
+}
+
 void SpawnHealingSpheres(Unit* monk, uint32 count)
 {
     for (uint32 i = 0; i < count; ++i)
-        monk->CastSpell(monk, SPELL_MONK_GIFT_OF_THE_OX_HEAL, TRIGGERED_FULL_MASK);
+        CastSelfHealWithProcs(monk, SPELL_MONK_GIFT_OF_THE_OX_HEAL);
     TC_LOG_DEBUG("spells.monk", "Gift of the Ox 124502: {} picks up {} Healing Sphere(s)", monk->GetName(), count);
 }
 
@@ -1398,7 +1436,7 @@ class spell_monk_purifying_brew : public SpellScript
         // Gai Plin's Imperial Brew 383700 (a dummy aura talent): Purifying Brew heals EFFECT_0 percent of the damage it clears
         if (AuraEffect const* gaiPlin = caster->GetAuraEffect(SPELL_MONK_GAI_PLINS_IMPERIAL_BREW, EFFECT_0))
             if (int32 heal = int32(CalculatePct(cleared, gaiPlin->GetAmount())); heal > 0)
-                caster->CastSpell(caster, SPELL_MONK_GAI_PLINS_IMPERIAL_BREW_HEAL, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_BASE_POINT0, heal));
+                CastSelfHealWithProcs(caster, SPELL_MONK_GAI_PLINS_IMPERIAL_BREW_HEAL, heal);
 
         Aura const* after = FindExistingStaggerEffect(caster);
         TC_LOG_DEBUG("spells.monk", "Purifying Brew 119582: {} cleared {:.0f} ({}% of the pool, minimum {}% of max health {}): pool {:.0f} -> {:.0f}, tick {:.0f} -> {:.0f}, stagger {} -> {}",
@@ -1800,9 +1838,17 @@ class spell_monk_celestial_infusion : public AuraScript
         absorbAmount = std::min<uint32>(absorbAmount, CalculatePct(dmgInfo.GetDamage(), share->GetAmount()));
     }
 
+    void LogAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/) const
+    {
+        if (Unit const* monk = GetCaster())
+            TC_LOG_DEBUG("spells.monk", "Celestial Infusion 1241059: {} absorbs {:.0f} (attack power {:.0f}, max health {})",
+                monk->GetName(), amount, monk->GetTotalAttackPowerValue(BASE_ATTACK), monk->GetMaxHealth());
+    }
+
     void Register() override
     {
         OnEffectAbsorb += AuraEffectAbsorbFn(spell_monk_celestial_infusion::HandleAbsorb, EFFECT_0);
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_monk_celestial_infusion::LogAmount, EFFECT_0, SPELL_AURA_SCHOOL_ABSORB);
     }
 };
 

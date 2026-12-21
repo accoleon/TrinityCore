@@ -26,28 +26,36 @@ when in_combat and pull_gather != 1 and knows(119381) and attackers >= 3 and rea
 # Item 1033: the wall on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold wall below.
 # While the tank draws a chained gather (`pull_gather` 1) the wall waits for the stand unless the tank is at 35% health:
 # the reference Brewmaster (Rq8vjW6TXLaMwYPA#1) spends no mitigation cooldown before its first stand.
-when in_combat and knows(115203) and self_deadly and (pull_gather != 1 or self_hp_pct <= 35) and not has_aura(115203) and ready(115203) -> cast 115203
+# In a chained gather's stand (`stand_ms` > 0) the wall also waits out the stand's first 20 s unless the tank is at half health:
+# the reference Brewmaster opens its first stand on Invoke Niuzao, Purifying Brew and Celestial Infusion and casts Fortifying
+# Brew 29 s in (a potion 2 s before it), when the pack's damage peaks; ours spent it at the stand's first second and the tank
+# died 30-50 s in with it on cooldown.
+when in_combat and knows(115203) and self_deadly and (pull_gather != 1 or self_hp_pct <= 35) and (stand_ms <= 0 or stand_ms >= 20000 or self_hp_pct <= 50) and not has_aura(115203) and ready(115203) -> cast 115203
 when in_combat and knows(322507) and self_deadly and not has_aura(322507) and ready(322507) -> cast 322507
 # 4. Defensives: Fortifying Brew 115203; Celestial Infusion 1241059 / Celestial Brew 322507. Expel Harm
 #    322101 sits below Keg Smash (section 9).
 when in_combat and knows(115203) and self_hp_pct <= 35 and ready(115203) -> cast 115203
-# The gather's stand (`pull_gather` 2): the pack closes on the tank, Fortifying Brew is planned for it.
-when in_combat and knows(115203) and pull_gather == 2 and melee_attackers_within(8) >= 5 and not has_aura(115203) and ready(115203) -> cast 115203
+# The gather's stand (`pull_gather` 2): the pack closes on the tank, Fortifying Brew is planned for it once the stand has run
+# 20 s (above), or earlier at half health.
+when in_combat and knows(115203) and pull_gather == 2 and melee_attackers_within(8) >= 5 and (stand_ms <= 0 or stand_ms >= 20000 or self_hp_pct <= 50) and not has_aura(115203) and ready(115203) -> cast 115203
 # The stand of a chained gather with a guide stand (`stand_ms` from the stand's start): the cooldowns the gather held, in the
 # reference Brewmaster's order at its first stand (Rq8vjW6TXLaMwYPA#1, +24): Invoke Niuzao, the Black Ox 132578 as the
 # pack reaches the stand, Purifying Brew 119582 on the Stagger the walk built, Celestial Infusion 1241059 a second later.
 when in_combat and knows(132578) and stand_ms > 0 and victim and attackers >= 3 and ready(132578) -> cast 132578
 when in_combat and knows(119582) and stand_ms > 0 and stand_ms <= 3000 and (has_aura(124273) or has_aura(124274) or has_aura(124275)) and ready(119582) -> cast 119582
-when in_combat and knows(1241059) and stand_ms > 0 and stand_ms <= 6000 and not has_aura(450711) and attackers >= 1 and ready(1241059) -> cast 1241059
+when in_combat and knows(1241059) and stand_ms > 0 and stand_ms <= 6000 and not has_aura(1241059) and not has_aura(450711) and attackers >= 1 and ready(1241059) -> cast 1241059
 # Through the rest of the stand Purifying Brew spends every charge (SimulationCraft's `purifying_brew` row has no condition; the
 # reference Brewmaster purifies nine times in the first 28 s, one every 3.2 s, each a Keg Smash or Tiger Palm after the charge
 # came back), Celestial Infusion is cast on its cooldown (the reference: 1, 11 and 24 s into the stand) and Black Ox Brew
 # refills the brews once both Purifying Brew charges and Celestial Infusion are spent (the reference: 15 s into the stand,
 # right after a purify; SimulationCraft's `black_ox_brew,if=cooldown.celestial_brew.charges_fractional<1`), so its reset
 # gives the stand another Celestial Infusion.
+# No Celestial Infusion is cast while its absorb 1241059 is up: a second cast replaces the shield and drops what the first
+# had left (the reference's shield is used up, 650-700 thousand, before each next cast; ours cast twice within 3 s of
+# the stand). Black Ox Brew waits for that shield to be spent too, so the charge it grants is cast at once.
 when in_combat and knows(119582) and stand_ms > 0 and (has_aura(124273) or has_aura(124274) or has_aura(124275)) and ready(119582) -> cast 119582
-when in_combat and knows(1241059) and stand_ms > 0 and victim and target_distance <= 8 and not has_aura(450711) and attackers >= 1 and ready(1241059) -> cast 1241059
-when in_combat and knows(115399) and stand_ms > 0 and charges(119582) == 0 and not ready(1241059) and ready(115399) -> cast 115399
+when in_combat and knows(1241059) and stand_ms > 0 and victim and target_distance <= 8 and not has_aura(1241059) and not has_aura(450711) and attackers >= 1 and ready(1241059) -> cast 1241059
+when in_combat and knows(115399) and stand_ms > 0 and charges(119582) == 0 and not ready(1241059) and not has_aura(1241059) and ready(115399) -> cast 115399
 # Master of Harmony (Aspect of Harmony 450508): Celestial Infusion starts the vitality draw 450711 and grants the Potential
 # Energy charges Harmonic Surge spends. A cast while a draw runs ends that draw and expels its whole remaining pool at once
 # as Purified Spirit 450820 (spell_monk.cpp StartAspectOfHarmonySpender, SimulationCraft's spender_t::trigger), so no
@@ -59,8 +67,8 @@ when in_combat and knows(115399) and stand_ms > 0 and charges(119582) == 0 and n
 # and a draw started while the tank chases its target expires with the pool almost whole.
 # While the tank draws a chained gather (`pull_gather` 1) Celestial Infusion waits for the stand unless the tank is at 35%
 # health.
-when in_combat and victim and target_distance <= 8 and knows(1241059) and has_aura(450508) and not has_aura(450711) and self_aura_amount_hp_pct(450508, 4) >= 95 and attackers >= 1 and pull_gather != 1 and ready(1241059) -> cast 1241059
-when in_combat and knows(1241059) and not has_aura(450711) and attackers >= 1 and self_hp_pct <= 70 and (pull_gather != 1 or self_hp_pct <= 35) and ready(1241059) -> cast 1241059
+when in_combat and victim and target_distance <= 8 and knows(1241059) and has_aura(450508) and not has_aura(450711) and self_aura_amount_hp_pct(450508, 4) >= 95 and attackers >= 1 and pull_gather != 1 and not has_aura(1241059) and ready(1241059) -> cast 1241059
+when in_combat and knows(1241059) and not has_aura(1241059) and not has_aura(450711) and attackers >= 1 and self_hp_pct <= 70 and (pull_gather != 1 or self_hp_pct <= 35) and ready(1241059) -> cast 1241059
 when in_combat and knows(322507) and attackers >= 1 and self_hp_pct <= 70 and (pull_gather != 1 or self_hp_pct <= 35) and ready(322507) -> cast 322507
 
 # 5. Active mitigation: Purifying Brew 119582 on Heavy Stagger 124273 or Moderate Stagger 124274, and on
@@ -70,7 +78,8 @@ when in_combat and knows(322507) and attackers >= 1 and self_hp_pct <= 70 and (p
 #    purifies nothing in its first gather's walk).
 when in_combat and knows(119582) and (has_aura(124273) or (pull_gather != 1 and (has_aura(124274) or (has_aura(124275) and charges(119582) >= 2)))) and ready(119582) -> cast 119582
 # Black Ox Brew waits out the gather's walk unless the tank is at 35% health (its 2 min cooldown belongs to the stand).
-when in_combat and knows(115399) and attackers >= 1 and charges(119582) == 0 and (pull_gather != 1 or self_hp_pct <= 35) and ready(115399) -> cast 115399
+# With Celestial Infusion known it also waits for that brew's charge and shield to be spent (as the stand row above).
+when in_combat and knows(115399) and attackers >= 1 and charges(119582) == 0 and (not knows(1241059) or (not ready(1241059) and not has_aura(1241059))) and (pull_gather != 1 or self_hp_pct <= 35) and ready(115399) -> cast 115399
 
 # 6. Short cooldowns: Invoke Niuzao 132578 on a big pack, not while the tank still draws a chained gather (the pack
 #    stands on the tank only once it is brought back).
@@ -117,7 +126,7 @@ when in_combat and knows(322101) and self_hp_pct <= 50 and (pull_gather != 1 or 
 # Celestial Infusion as the Master of Harmony filler (see section 4): a pool of 10 percent of maximum health or more. The
 # reference Brewmaster casts it every 10-40 s (nine casts in 236 s) and each draw spends 100-560 thousand vitality, 7-38
 # percent of its maximum health; a 30 percent floor left a 32 s boss pull with one cast at 28 s.
-when in_combat and victim and target_distance <= 8 and knows(1241059) and has_aura(450508) and not has_aura(450711) and self_aura_amount_hp_pct(450508, 4) >= 10 and attackers >= 1 and pull_gather != 1 and ready(1241059) -> cast 1241059
+when in_combat and victim and target_distance <= 8 and knows(1241059) and has_aura(450508) and not has_aura(450711) and self_aura_amount_hp_pct(450508, 4) >= 10 and attackers >= 1 and pull_gather != 1 and not has_aura(1241059) and ready(1241059) -> cast 1241059
 
 # 10. Chi Burst 123986; Touch of Death 322109 on a target the core marks with Touch of Death Notification 1221044 (its
 #     health under the monk's maximum health: Improved Touch of Death kills it outright, the reference's 1.05M per hit),
