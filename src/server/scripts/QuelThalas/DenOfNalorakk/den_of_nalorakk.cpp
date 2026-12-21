@@ -38,8 +38,6 @@
 #include "ThreatManager.h"
 #include "Vehicle.h"
 #include "den_of_nalorakk.h"
-#include <mutex>
-#include <unordered_map>
 
 namespace DenOfNalorakkTraversalScripts
 {
@@ -1080,88 +1078,6 @@ class spell_den_of_nalorakk_burn_incense : public SpellScript
     }
 };
 
-// 1238440 - Razor Dive (Keen-Eyed Striker 241816/245752)
-// A Striker dives its previous victim again while that player stands in the dive's range and sight and is not the Striker's
-// own victim; SmartAI's random pick (a player other than the top threat) stands for the first dive, a victim out of reach and
-// the dives that change victim. The reference Rq8vjW6TXLaMwYPA#1 logs 21 dives from 6 Strikers: 11 of 15 consecutive dives
-// of one Striker go to the same player (a random pick among four players repeats one in four), so a valid previous victim
-// is kept at that rate. A creature's guid repeats in every copy of the instance, so the record is keyed by the instance too.
-// The pick is logged at INFO on scripts.nalorakk.
-class spell_den_of_nalorakk_razor_dive : public SpellScript
-{
-    static constexpr int32 KeepVictimPct = 73;
-
-    using StrikerKey = std::pair<uint32, ObjectGuid>;
-
-    struct StrikerKeyHash
-    {
-        std::size_t operator()(StrikerKey const& key) const
-        {
-            return std::hash<ObjectGuid>()(key.second) ^ (std::size_t(key.first) * 0x9E3779B97F4A7C15ull);
-        }
-    };
-
-    static std::mutex& VictimsLock()
-    {
-        static std::mutex lock;
-        return lock;
-    }
-
-    static std::unordered_map<StrikerKey, ObjectGuid, StrikerKeyHash>& Victims()
-    {
-        static std::unordered_map<StrikerKey, ObjectGuid, StrikerKeyHash> victims;
-        return victims;
-    }
-
-    void OnPrecast() override
-    {
-        Unit* caster = GetCaster();
-        Spell* spell = GetSpell();
-        Unit* picked = spell->m_targets.GetUnitTarget();
-        StrikerKey const key{ caster->GetInstanceId(), caster->GetGUID() };
-        ObjectGuid previous;
-        {
-            std::scoped_lock lock(VictimsLock());
-            auto itr = Victims().find(key);
-            if (itr != Victims().end())
-                previous = itr->second;
-        }
-
-        char const* how = "pick";
-        if (!previous.IsEmpty() && (!picked || picked->GetGUID() != previous))
-        {
-            Player* prior = ObjectAccessor::GetPlayer(*caster, previous);
-            if (!prior || !prior->IsAlive() || !caster->IsValidAttackTarget(prior))
-                how = "pick (previous gone)";
-            else if (prior == caster->GetVictim())
-                how = "pick (previous is its victim)";
-            else if (!caster->IsWithinDistInMap(prior, GetSpellInfo()->GetMaxRange(false, caster, spell)) || !caster->IsWithinLOSInMap(prior))
-                how = "pick (previous out of reach)";
-            else if (roll_chance(KeepVictimPct))
-            {
-                spell->m_targets.SetUnitTarget(prior);
-                picked = prior;
-                how = "kept";
-            }
-            else
-                how = "pick (changed)";
-        }
-        else if (!previous.IsEmpty())
-            how = "pick (same)";
-
-        if (!picked)
-            return;
-        {
-            std::scoped_lock lock(VictimsLock());
-            Victims()[key] = picked->GetGUID();
-        }
-        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Keen-Eyed Striker {}: Razor Dive at {} ({})", GameTime::GetGameTimeMS(),
-            caster->GetInstanceId(), caster->GetGUID().ToString(), picked->GetName(), how);
-    }
-
-    void Register() override { }
-};
-
 void AddSC_den_of_nalorakk()
 {
     RegisterSpellScript(spell_den_of_nalorakk_burn_incense);
@@ -1188,5 +1104,4 @@ void AddSC_den_of_nalorakk()
     RegisterDenOfNalorakkCreatureAI(npc_den_of_nalorakk_volatile_totem);
     RegisterSpellScript(spell_den_of_nalorakk_rumbling_ward);
     RegisterSpellAndAuraScriptPair(spell_den_of_nalorakk_feast_of_misery, spell_den_of_nalorakk_feast_of_misery_aura);
-    RegisterSpellScript(spell_den_of_nalorakk_razor_dive);
 }
