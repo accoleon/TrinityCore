@@ -5907,6 +5907,24 @@ void SpellMgr::LoadSpellInfoTargetCaps()
         spellInfo->_LoadSqrtTargetLimit(5, 0, 202028, EFFECT_2, {}, {});
     });
 
+    // Bladestorm (Arms): "Deals reduced damage beyond $s1 targets" (227847's text, its damage is 50622)
+    ApplySpellFix({ 50622 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(8, 0, 227847, EFFECT_0, {}, {});
+    });
+
+    // Cleave: "Deals reduced damage beyond $s2 targets"
+    ApplySpellFix({ 845 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(5, 0, 845, EFFECT_1, {}, {});
+    });
+
+    // Colossus Smash: "Deals reduced damage beyond $s3 targets"
+    ApplySpellFix({ 167105 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(8, 0, 167105, EFFECT_2, {}, {});
+    });
+
     // Unseen Swipe: "Damage reduced beyond 5 targets" (Unseen Predator 1263902's text)
     ApplySpellFix({ 1263908 }, [](SpellInfo* spellInfo)
     {

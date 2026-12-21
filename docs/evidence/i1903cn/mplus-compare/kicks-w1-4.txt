@@ -1,0 +1,13 @@
+== Enemy casts begun, interrupted, stopped and completed per caster
+source: reference Rq8vjW6TXLaMwYPA#1: Casts/Enemies (begincast, cast) and Interrupts/Friendlies, fight 0-270.003 s
+source: ours final runs 4,5,6,7: Combat.timeline.enemy_cast_begin / enemy_cast of the party's instance, the members' Combat.rotation.interrupt_outcome; 36 parties, run
+source: completed = a cast with a begincast of the same unit within 15 s before; stopped = begun - interrupted - completed
+headline: interrupted share ref 0.58; interrupted share ours 0.26
+
+-- Per caster: reference counts, ours per party
+caster (entry)                ref begun  ref interrupted  ref completed  ref stopped  ref int share  ours begun  ours interrupted  ours completed  ours stopped  ours int share  ours kicks on no cast
+Earthwhisper Tender (241814)         41               34              1            6           0.83        7.72              5.94            0.89          0.89            0.77                   0.00
+Starvation Effigy (245567)            8                0              3            5           0.00        10.5              0.00            8.31          2.19            0.00                   0.00
+Spirit of Hunger (245855)             9                0              9            0           0.00        4.33              0.00            4.22          0.11            0.00                   0.00
+Keen-Eyed Striker (245752)            1                0              1            0           0.00        0.00              0.00            0.00          0.00               -                   0.00
+
