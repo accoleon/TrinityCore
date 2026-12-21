@@ -6831,7 +6831,9 @@ struct at_monk_in_flames : AreaTriggerAI
         Unit* caster = at->GetCaster();
         if (!caster)
             return;
-        for (ObjectGuid const& guid : at->GetInsideUnits())
+        // A copy: an Aflame that kills a unit removes it from the area trigger's set while the loop runs.
+        GuidUnorderedSet const inside = at->GetInsideUnits();
+        for (ObjectGuid const& guid : inside)
             if (Unit* unit = ObjectAccessor::GetUnit(*caster, guid); unit && caster->IsValidAttackTarget(unit))
                 caster->CastSpell(unit, SPELL_MONK_AFLAME, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
     }
