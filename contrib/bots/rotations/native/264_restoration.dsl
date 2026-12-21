@@ -86,8 +86,8 @@ when knows(378081) and ready(378081) and in_combat and stand_ms > 0 and not has_
 when knows(108271) and ready(108271) and in_combat and stand_ms > 0 and stand_ms <= 4000 and not has_aura(108271) -> cast 108271 self
 when knows(378081) and ready(378081) and in_combat and not has_aura(378081) and (pull_gather != 1 or count(party_members, hp_pct <= 50) >= 1) and (count(party_members, hp_pct <= 90) >= 3 or count(party_members, hp_pct <= 80) >= 1) -> cast 378081 self
 when knows(378081) and ready_ms(378081) >= 30000 and not has_aura(378081) and victim and pull_gather != 1 and count(party_members, hp_pct <= 90) < 3 and count(party_members, hp_pct <= 80) == 0 -> cast 378081 self
-when has_aura(378081) and knows(1064) and count(party_members, hp_pct <= 90) >= 3 and target_hp_pct <= 90 and (stand_ms == 0 or group_members >= 10) -> cast 1064 party_member
-when has_aura(378081) and knows(8004) and target_hp_pct <= 80 and (stand_ms == 0 or group_members >= 10) -> cast 8004 party_member
+when has_aura(378081) and knows(1064) and count(party_members, hp_pct <= 90) >= 3 and target_hp_pct <= 90 and not keystone_running -> cast 1064 party_member
+when has_aura(378081) and knows(8004) and target_hp_pct <= 80 and not keystone_running -> cast 8004 party_member
 when has_aura(378081) and knows(188443) and victim and target_enemies_within(10) >= 2 and count(party_members, hp_pct <= 90) < 3 and count(party_members, hp_pct <= 80) == 0 -> cast 188443 victim
 when has_aura(378081) and knows(188196) and victim and count(party_members, hp_pct <= 90) < 3 and count(party_members, hp_pct <= 80) == 0 -> cast 188196 victim
 # The heal priority (Wowhead / Icy Veins / Method raid healing): every Stormstream Totem grant, Riptide on cooldown,
@@ -99,35 +99,37 @@ when knows(5394) and has_aura(1267089) and in_combat -> cast 5394 self
 # none: the reference Restoration (Rq8vjW6TXLaMwYPA#1, +24) puts Riptide on its tank at full health 14 s before the stand and
 # again 1.2 s before it, so the heal over time is running when the pack lands.
 when knows(61295) and ready(61295) and group_members < 10 and pull_gather == 1 and group_tank and not target_aura(61295) -> cast 61295 group_tank
-# At a guide stand in a party (`stand_ms`), the reference Restoration's order and targets (Rq8vjW6TXLaMwYPA#1, +24, the 30 s
-# from its first stand): Surging Totem at the tank as it stops, then its heals on whoever's health is lowest now, itself
+# In a running keystone, the reference Restoration's order and targets (Rq8vjW6TXLaMwYPA#1, +24, the 30 s from its first
+# stand, and route pull 10): Surging Totem at the tank as it stops at a guide stand (`stand_ms`), then its heals on whoever's
+# health is lowest now, itself
 # under the Razor Dive bleeds first (Healing Wave 5 of 6 on itself), the Brewmaster only at 70 percent or less, since
 # Stagger holds the tank's health up while its projected loss reads far past its maximum (the reference casts 7 heals on its
 # tank in those 30 s, ours 206, 122 of them with the tank at 90 percent or more). Riptide spread, Unleash Life, Chain Heal
 # from two members at 90 percent, Healing Wave on one at 85 percent, then Chain Heal onto the tank at 85 percent. The
 # rows below that pick a party member by its projected health (Nature's Swiftness' consumers, pre-Riptide, Riptide, Unleash
-# Life, Chain Heal, the tank's Healing Wave) are held at a party's stand, where that projection puts the Staggering tank first.
+# Life, Chain Heal, the tank's Healing Wave) are held in a running keystone, where that projection puts the Staggering tank
+# first (`stand_ms` reads 0 once the chain no longer gathers or fights, part way into the stand, so a stand gate let them back).
 when knows(444995) and ready(444995) and in_combat and group_members < 10 and stand_ms > 0 and self_mana_pct >= 15 and group_tank -> cast_at 444995 at group_tank
-when knows(61295) and ready(61295) and in_combat and group_members < 10 and stand_ms > 0 and any(party_members, alive and hp_pct <= 90 and distance <= 40 and (role != tank or hp_pct <= 70) and not has_my_aura(61295)) -> cast 61295 lowest_hp(party_members, alive and hp_pct <= 90 and distance <= 40 and (role != tank or hp_pct <= 70) and not has_my_aura(61295))
-when knows(73685) and ready(73685) and in_combat and group_members < 10 and stand_ms > 0 and any(party_members, alive and hp_pct <= 85 and distance <= 40 and (role != tank or hp_pct <= 70)) -> cast 73685 lowest_hp(party_members, alive and hp_pct <= 85 and distance <= 40 and (role != tank or hp_pct <= 70))
-when knows(1064) and ready(1064) and in_combat and group_members < 10 and stand_ms > 0 and count(party_members, alive and hp_pct <= 90 and distance <= 40) >= 2 and any(party_members, alive and hp_pct <= 90 and distance <= 40 and (role != tank or hp_pct <= 70)) -> cast 1064 lowest_hp(party_members, alive and hp_pct <= 90 and distance <= 40 and (role != tank or hp_pct <= 70))
-when knows(8004) and ready(8004) and in_combat and group_members < 10 and stand_ms > 0 and any(party_members, alive and hp_pct <= 85 and distance <= 40 and (role != tank or hp_pct <= 70)) -> cast 8004 lowest_hp(party_members, alive and hp_pct <= 85 and distance <= 40 and (role != tank or hp_pct <= 70))
-when knows(1064) and ready(1064) and in_combat and group_members < 10 and stand_ms > 0 and group_tank and group_tank_hp * 100 <= group_tank_max_hp * 85 -> cast 1064 group_tank
+when knows(61295) and ready(61295) and in_combat and group_members < 10 and keystone_running and any(party_members, alive and hp_pct <= 90 and distance <= 40 and (role != tank or hp_pct <= 70) and not has_my_aura(61295)) -> cast 61295 lowest_hp(party_members, alive and hp_pct <= 90 and distance <= 40 and (role != tank or hp_pct <= 70) and not has_my_aura(61295))
+when knows(73685) and ready(73685) and in_combat and group_members < 10 and keystone_running and any(party_members, alive and hp_pct <= 85 and distance <= 40 and (role != tank or hp_pct <= 70)) -> cast 73685 lowest_hp(party_members, alive and hp_pct <= 85 and distance <= 40 and (role != tank or hp_pct <= 70))
+when knows(1064) and ready(1064) and in_combat and group_members < 10 and keystone_running and count(party_members, alive and hp_pct <= 90 and distance <= 40) >= 2 and any(party_members, alive and hp_pct <= 90 and distance <= 40 and (role != tank or hp_pct <= 70)) -> cast 1064 lowest_hp(party_members, alive and hp_pct <= 90 and distance <= 40 and (role != tank or hp_pct <= 70))
+when knows(8004) and ready(8004) and in_combat and group_members < 10 and keystone_running and any(party_members, alive and hp_pct <= 85 and distance <= 40 and (role != tank or hp_pct <= 70)) -> cast 8004 lowest_hp(party_members, alive and hp_pct <= 85 and distance <= 40 and (role != tank or hp_pct <= 70))
+when knows(1064) and ready(1064) and in_combat and group_members < 10 and keystone_running and group_tank and group_tank_hp * 100 <= group_tank_max_hp * 85 -> cast 1064 group_tank
 # Item 1033: pre-Riptide: the first member with enemy damage worth 15 percent of its health landing within Bot.Heal.LeadMs (item 995, from Discipline's Power Word: Shield row).
-when knows(61295) and ready(61295) and (stand_ms == 0 or group_members >= 10) -> cast 61295 first(party_members, incoming_pct(lead_absorb) >= 15 and not has_aura(61295))
+when knows(61295) and ready(61295) and not keystone_running -> cast 61295 first(party_members, incoming_pct(lead_absorb) >= 15 and not has_aura(61295))
 # Riptide on cooldown, spread first: a member at 85 percent or less without the bot's Riptide, else one with it.
-when knows(61295) and self_level >= 10 and ready(61295) and not target_aura(61295) and target_hp_pct <= 85 and (stand_ms == 0 or group_members >= 10) -> cast 61295 party_member
-when knows(61295) and self_level >= 10 and ready(61295) and in_combat and target_hp_pct <= 85 and (stand_ms == 0 or group_members >= 10) -> cast 61295 party_member
+when knows(61295) and self_level >= 10 and ready(61295) and not target_aura(61295) and target_hp_pct <= 85 and not keystone_running -> cast 61295 party_member
+when knows(61295) and self_level >= 10 and ready(61295) and in_combat and target_hp_pct <= 85 and not keystone_running -> cast 61295 party_member
 # Unleash Life 73685 (heals, and the next Riptide/Chain Heal/Healing Wave heals 25% more, +20% with Earthen Accord
 # 1271104, and casts 30% faster) right before a Chain Heal or Healing Wave in a party: the +24 reference Restoration
 # (Rq8vjW6TXLaMwYPA#1) casts it on the hurt tank or melee before each, 2.3 a minute in route pulls 1-10.
-when knows(73685) and ready(73685) and in_combat and group_members < 10 and target_hp_pct <= 90 and (stand_ms == 0 or group_members >= 10) -> cast 73685 party_member
+when knows(73685) and ready(73685) and in_combat and group_members < 10 and target_hp_pct <= 90 and not keystone_running -> cast 73685 party_member
 # In a party (under 10 members) with two or more members at 90 percent or less, Chain Heal takes the member projected below
 # 60 percent ahead of the single-target Healing Wave: the reference Restoration (Rq8vjW6TXLaMwYPA#1, +24) casts Chain Heal 37,
 # Healing Wave 17 and Riptide 27 in the Hoardmonger fight, where the tank's melee and the party-wide damage overlap.
-when knows(1064) and self_level >= 10 and ready(1064) and in_combat and group_members < 10 and count(party_members, hp_pct <= 95) >= 2 and target_projected_hp_pct <= 59 and (stand_ms == 0 or group_members >= 10) -> cast 1064 party_member
+when knows(1064) and self_level >= 10 and ready(1064) and in_combat and group_members < 10 and count(party_members, hp_pct <= 95) >= 2 and target_projected_hp_pct <= 59 and not keystone_running -> cast 1064 party_member
 # Item 1033: top off with Healing Surge the member projected below 60 percent (item 1125: was 50).
-when knows(8004) and ready(8004) and target_projected_hp_pct <= 59 and (stand_ms == 0 or group_members >= 10) -> cast 8004 party_member
+when knows(8004) and ready(8004) and target_projected_hp_pct <= 59 and not keystone_running -> cast 8004 party_member
 # Surging Totem 444995 (replaces Healing Rain) in a raid: on cooldown at the densest ally cluster within its 40 yd range
 # (the member whose 11 yd Healing Rain circle holds the most raid members, 5 or more), else at the tank, so its Healing
 # Rain heals six allies a pulse as the retail raid shaman's does (Wowhead / Icy Veins / Method: keep Surging Totem down at
@@ -153,13 +155,13 @@ when knows(444995) and ready(444995) and in_combat and self_mana_pct >= 15 and p
 # 80 percent and none is projected under 70 percent within 2 s: the reference spends a spare global cooldown there on it
 # (Rq8vjW6TXLaMwYPA#1, 9 casts in the run), not on Flame Shock or Lava Burst.
 when knows(188443) and ready(188443) and in_combat and victim and group_members < 10 and self_mana_pct >= 20 and target_enemies_within(10) >= 5 and count(party_members, hp_pct <= 80) == 0 and count(party_members, hp_pct - incoming_pct(2000) < 70) == 0 -> cast 188443 victim
-when knows(1064) and self_level >= 10 and ready(1064) and count(party_members, hp_pct <= 90) >= 3 and target_hp_pct <= 90 and (stand_ms == 0 or group_members >= 10) -> cast 1064 party_member
+when knows(1064) and self_level >= 10 and ready(1064) and count(party_members, hp_pct <= 90) >= 3 and target_hp_pct <= 90 and not keystone_running -> cast 1064 party_member
 # In a party (under 10 members) Chain Heal from two members at 95 percent and Healing Wave from 90 percent: the Mythic+ reference
 # Restoration (Rq8vjW6TXLaMwYPA#1, +24) casts Chain Heal 12, Healing Wave 11, Riptide 9 and one damage spell in the 62 s of its
 # first pull, where bleeds (Razor Dive) and the tank's melee keep two or more members under 90 percent; over route pulls
 # 1-10 Chain Heal 9.1 and Healing Wave 10.2 a minute (Chain Heal carries Deluge, Ancestral Reach, Totemic Rebound and the
 # 2-piece's Healing Rain). Two members at 95 percent take Chain Heal.
-when knows(1064) and self_level >= 10 and ready(1064) and in_combat and group_members < 10 and count(party_members, hp_pct <= 95) >= 2 and target_hp_pct <= 90 and (stand_ms == 0 or group_members >= 10) -> cast 1064 party_member
+when knows(1064) and self_level >= 10 and ready(1064) and in_combat and group_members < 10 and count(party_members, hp_pct <= 95) >= 2 and target_hp_pct <= 90 and not keystone_running -> cast 1064 party_member
 # In a party (under 10 members) Healing Wave goes to a hurt member other than the tank, the most hurt band first: the
 # reference Restoration (Rq8vjW6TXLaMwYPA#1, +24) casts 20 of its 23 Healing Waves of route pulls 1-10 on itself and the
 # damage dealers (the Razor Dive bleeds) and 3 on the Brewmaster, whose own heals (Celestial Fortune, Gift of the Ox)
@@ -169,7 +171,7 @@ when knows(8004) and self_level >= 4 and ready(8004) and in_combat and group_mem
 when knows(8004) and self_level >= 4 and ready(8004) and in_combat and group_members < 10 and any(party_members, role != tank and hp_pct <= 90 and distance <= 40) -> cast 8004 first(party_members, role != tank and hp_pct <= 90 and distance <= 40)
 # step 3: 8004 Healing Surge (Healing Wave 77472 for Restoration) - item 1125: the tank under a pack is healed from 80
 # percent, not 60; in a party from 70 percent (the rows above take the other members).
-when knows(8004) and self_level >= 4 and ready(8004) and target_hp_pct <= 80 and (group_members < 2 or group_members >= 10 or target_hp_pct <= 70) and (stand_ms == 0 or group_members >= 10) -> cast 8004 party_member
+when knows(8004) and self_level >= 4 and ready(8004) and target_hp_pct <= 80 and (group_members < 2 or group_members >= 10 or target_hp_pct <= 70) and not keystone_running -> cast 8004 party_member
 # Item 1125: no damage spell (steps 8-11) while a party member is below 70 percent; in a party (under 10 members) while one
 # is at 90 percent or less (the Mythic+ reference spends one global cooldown of 62 s on damage in a pull). In a raid (10+ members) Flame Shock and
 # Lava Burst stay off: the raid finder reference player spends its spare global cooldowns on Lightning Bolt only.
