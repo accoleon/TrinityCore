@@ -286,6 +286,15 @@ bool BotDungeonMgr::PullerFightPack(Player* bot, Run& run, uint32 now, bool move
             run.Pull.PackLastTickMs = now;
             return false;
         }
+    // A chained gather's stand after the walk's order closed: the stand lane keeps the puller while the pack compacts.
+    if (run.Chain.StandAtMs && !movementOverridden)
+        if (std::shared_ptr<BotInstanceController> const controller = sBotMgr->GetInstanceRegistry().FindForBot(bot->GetGUID());
+            controller && BotPullApproachOrders::Stand(*controller, bot, run, "fight"))
+        {
+            run.Pull.PackIdleMs = 0;
+            run.Pull.PackLastTickMs = now;
+            return false;
+        }
 
     // The close-in watchdog: the puller has to be *in* the fight by now. A
     // pack it never reaches (a mob behind a wall, a navmesh that changed

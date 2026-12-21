@@ -72,7 +72,7 @@ public:
     /// back steps (2 yd, 3 yd/s, a second apart) away from the pack and from the stragglers' side, never out of the healer's
     /// reach, into a ground area or into a creature not fighting; it holds still facing the pack once compacted. True while
     /// the lane owns the tank's movement. Called by the tank's melee posture (`StandOwns`) and the stand of `Execute`.
-    static bool Stand(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run);
+    static bool Stand(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, char const* source);
     /// The tank's melee posture asks the stand lane first (`Stand` on the run \a tank pulls for): true while it owns the
     /// tank's movement.
     static bool StandOwns(Player* tank);

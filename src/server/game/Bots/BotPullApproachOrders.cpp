@@ -1773,6 +1773,10 @@ namespace
     {
         if (!BotAI::MayMoveBot(tank, MoveOwner::Run, "stand_step"))
             return false;
+        // The step holds the tank's feet for its length: the engage chase, the facing hold's restored chase and the
+        // posture's stands would replace the point move on the next tick and the tank would not step at all.
+        if (BotAI* const ai = dynamic_cast<BotAI*>(tank->GetAI()))
+            ai->ClaimMove(MoveOwner::Run, "stand_step", getMSTime() + uint32(tank->GetExactDist2d(x, y) / speed * 1000.0f) + 200);
         float const angle = Position::NormalizeOrientation(facing);
         tank->SetOrientation(angle);
         tank->GetMotionMaster()->LaunchMoveSpline([x, y, z, angle, speed](Movement::MoveSplineInit& init)
@@ -1836,10 +1840,16 @@ void BotPullApproachOrders::StandPackRow(BotInstanceController& controller, Play
         .Real("tank_o", tank->GetOrientation()).Bool("stand", run.Chain.StandAtMs != 0).Str("units", list.str())
         .Str("step", state.StepWhy).Str("anchor", state.Anchor.IsEmpty() ? "" : state.AnchorWhy)
         .Real("stack_x", state.Anchor.IsEmpty() ? 0.0f : state.StackPoint.GetPositionX())
-        .Real("stack_y", state.Anchor.IsEmpty() ? 0.0f : state.StackPoint.GetPositionY()).Emit();
+        .Real("stack_y", state.Anchor.IsEmpty() ? 0.0f : state.StackPoint.GetPositionY())
+        .Str("gate", state.Gate).Str("lane_src", state.LaneSrc).UInt("steps", state.Steps).UInt("cuts", state.Cuts)
+        .Int("posture_age_ms", state.PostureMs ? int32(getMSTimeDiff(state.PostureMs, now)) : -1).Int("lane_age_ms", state.LaneMs ? int32(getMSTimeDiff(state.LaneMs, now)) : -1)
+        .UInt("tank_cast", tank->GetCurrentSpell(CURRENT_GENERIC_SPELL) ? tank->GetCurrentSpell(CURRENT_GENERIC_SPELL)->GetSpellInfo()->Id : 0)
+        .UInt("tank_channel", tank->GetCurrentSpell(CURRENT_CHANNELED_SPELL) ? tank->GetCurrentSpell(CURRENT_CHANNELED_SPELL)->GetSpellInfo()->Id : 0)
+        .Bool("cast_holds", tank->IsMovementPreventedByCasting())
+        .UInt("tank_motion", uint32(tank->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE))).Emit();
 }
 
-bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tank, Run& run)
+bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tank, Run& run, char const* source)
 {
     if (!run.Chain.StandAtMs || run.Chain.StandKind == BotDungeonMgr::ChainStandKind::None
         || (!run.Chain.ChainGathering && !run.Chain.ChainFighting) || !tank->IsAlive())
@@ -1858,16 +1868,29 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
         state.Origin = tank->GetPosition();
         state.OriginSet = true;
     }
+    state.LaneMs = now ? now : 1;
+    state.LaneSrc = source;
     MotionMaster* const motion = tank->GetMotionMaster();
     std::vector<StandUnit> const units = StandUnits(tank, run, state, now);
 
     // A step in flight runs to its end.
     if (state.Stepping)
     {
-        if (tank->isMoving() && motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE
-            && getMSTimeDiff(state.StepMs, now) < STAND_STEP_MAX_MS)
+        MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+        if (tank->isMoving() && active == POINT_MOTION_TYPE && getMSTimeDiff(state.StepMs, now) < STAND_STEP_MAX_MS)
+        {
+            state.Gate = "stepping";
             return true;
+        }
         state.Stepping = false;
+        // A step another mover replaced before it reached its spot.
+        if (float const left = tank->GetExactDist2d(state.StepSpot); left > 0.75f)
+        {
+            ++state.Cuts;
+            RunRow("pull", "stand", tank, run.Group, run.InstanceId).Str("result", "step_cut").UInt("chain", run.Chain.ChainId)
+                .UInt("motion", uint32(active)).Bool("moving", tank->isMoving()).Real("left_yd", left)
+                .UInt("ms", getMSTimeDiff(state.StepMs, now)).Str("kind", state.StepWhy).Real("seconds", standMs / 1000.0).Emit();
+        }
     }
 
     auto const row = [&](char const* result, Creature const* creature, float x, float y)
@@ -1932,6 +1955,7 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
     if (!owns)
     {
         state.StepWhy = "";
+        state.Gate = "no_pack";
         return false;
     }
     float const facing = pack && std::hypot(cx - tank->GetPositionX(), cy - tank->GetPositionY()) > 0.5f
@@ -1957,7 +1981,10 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
     if (anchor && tank->GetExactDist2d(state.StackPoint) > (state.AnchorArrived ? STAND_ANCHOR_DRIFT_YD + 1.0f : 1.0f))
     {
         if (busy || (state.StepMs && getMSTimeDiff(state.StepMs, now) < STAND_STEP_GAP_MS / 2))
+        {
+            state.Gate = busy ? "stack_busy" : "stack_gap";
             return true;
+        }
         float const yd = tank->GetExactDist2d(state.StackPoint);
         float const step = std::min(yd, STAND_STACK_STEP_YD);
         float const bearing = tank->GetAbsoluteAngle(state.StackPoint);
@@ -1971,6 +1998,7 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
             state.StepSpot.Relocate(x, y, z);
             state.StepMs = now ? now : 1;
             state.StepWhy = "stack";
+            state.Gate = "stack";
             ++state.Steps;
             return true;
         }
@@ -1997,6 +2025,9 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
     bool const atAnchor = anchor && std::string_view(state.AnchorWhy) == "immobile";
     Position const& centre = atAnchor ? state.StackPoint : state.Origin;
     float const driftYd = atAnchor ? STAND_ANCHOR_DRIFT_YD : STAND_DRIFT_YD;
+    state.Gate = !loose ? (coming ? "tight" : "no_coming") : anchor && !atAnchor ? "caster_anchor"
+        : !atAnchor && standMs > STAND_COMPACT_MS ? "late" : busy ? "busy"
+        : state.StepMs && getMSTimeDiff(state.StepMs, now) < STAND_STEP_GAP_MS ? "gap" : "";
     if (loose && (!anchor || atAnchor) && (atAnchor || standMs <= STAND_COMPACT_MS) && !busy
         && (!state.StepMs || getMSTimeDiff(state.StepMs, now) >= STAND_STEP_GAP_MS))
     {
@@ -2048,10 +2079,12 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
             state.StepSpot.Relocate(tx, ty, tz);
             state.StepMs = now ? now : 1;
             state.StepWhy = "compact";
+            state.Gate = "compact";
             ++state.Steps;
             return true;
         }
         state.StepMs = now ? now : 1;
+        state.Gate = best > -std::numeric_limits<float>::max() ? "launch_refused" : "compact_none";
         RunRow("pull", "stand", tank, run.Group, run.InstanceId).Str("result", "compact_none").UInt("chain", run.Chain.ChainId)
             .UInt("ground", refused.Ground).UInt("hazard", refused.Hazard).UInt("healer", refused.Healer).UInt("unengaged", refused.Unengaged)
             .UInt("drift", refused.Drift).Real("healer_yd", healer ? healer->GetExactDist2d(tank) : -1.0f).Bool("here_clear", hereClear)
@@ -2082,7 +2115,10 @@ bool BotPullApproachOrders::StandOwns(Player* tank)
     BotRunRef const entry = BotRunRef::OfBot(tank->GetGUID());
     if (!entry.Member() || !entry || entry->Tank != tank->GetGUID() || entry->MapId != tank->GetMapId() || entry->Wipe || entry->Ending)
         return false;
-    return Stand(*entry.Controller(), tank, *entry);
+    BotTankOrders::StandStepState& state = entry.Controller()->TankState().StandStep[tank->GetGUID()];
+    if (state.ChainId == entry->Chain.ChainId)
+        state.PostureMs = getMSTime();
+    return Stand(*entry.Controller(), tank, *entry, "posture");
 }
 
 bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* tank, Run& run, uint32 now, bool movementOverridden)
@@ -2125,7 +2161,7 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
         sBotDungeonMgr->ChainTrailStep(tank, run, now);
 
     // The stand: the stand lane moves the puller while the pack closes on it (the walk back's order is still open).
-    if (run.Pull.WalkGather && run.Pull.WalkRegroup && run.Pull.WalkCollapseMs && !movementOverridden && Stand(controller, tank, run))
+    if (run.Pull.WalkGather && run.Pull.WalkRegroup && run.Pull.WalkCollapseMs && !movementOverridden && Stand(controller, tank, run, "walk"))
         return true;
 
     BotOrder::Board& board = controller.OrderBoard();

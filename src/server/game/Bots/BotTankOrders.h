@@ -77,6 +77,11 @@ namespace BotTankOrders
         uint32 StepMs = 0;              // the last step's start
         char const* StepWhy = "";       // the last step's kind ("compact", "stack"), or "hold"
         uint32 Steps = 0;
+        char const* Gate = "";          // the gate that decided the lane's last tick (`Group.pull.stand_pack` field `gate`)
+        uint32 LaneMs = 0;              // the lane's last tick
+        char const* LaneSrc = "";       // who ran the last tick: "walk" (the pull walk's Execute), "posture", "fight" (the puller's pack fight)
+        uint32 PostureMs = 0;           // the tank's melee posture last asked the lane
+        uint32 Cuts = 0;                // steps another mover replaced before their spot
         std::map<ObjectGuid, uint32> StillSince;   // bot-state: owner StandStepState - a creature standing still since
         std::set<ObjectGuid> AnchorsDone;          // bot-state: owner StandStepState - creatures a stack point was picked on
     };
