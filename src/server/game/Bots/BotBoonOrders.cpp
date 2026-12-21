@@ -454,12 +454,13 @@ void BotBoonOrders::Plan(BotInstanceController& controller, InstanceMap* map)
             board.SetState(*open, OrderState::Cancelled, Reason::OtherOrder, now);
             open = nullptr;
         }
-        // At a gather's stand the puller holds the pack where it is: the user walks to the spawn from the stand. Once the
-        // pack collapses on the stand no new use is ordered there (the pack's ground effects break the walk and the cast,
+        // At a gather's stand the puller holds the pack where it is: the user walks to the spawn from the stand. A stand
+        // gets one use, ordered before the pack collapses on it (the pack's ground effects break the walk and the cast,
         // and the form costs the user its burst): a use that missed is ordered again between pulls.
         bool const arrived = atStand
             || (puller && std::hypot(spawn.X - puller->GetPositionX(), spawn.Y - puller->GetPositionY()) <= BOON_ARRIVE_YARDS);
-        if (!open && arrived && !(atStand && run.Chain.StandAtMs) && int32(now - run.Gates.BoonRetryMs) >= 0)
+        bool const standSpent = atStand && (run.Chain.StandAtMs || run.Gates.BoonTries.count(spawn.Key));
+        if (!open && arrived && !standSpent && int32(now - run.Gates.BoonRetryMs) >= 0)
         {
             // The user: the member nearest the spawn that meets the use now, else the nearest that knows the form spell.
             DungeonBoon const& boon = run.Gates.BoonPick;
