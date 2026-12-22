@@ -31590,7 +31590,11 @@ void Player::UpdateTraitConfig(WorldPackets::Traits::TraitConfig&& newConfig, in
             .ModifyValue(&UF::ActivePlayerData::TraitConfigs, newConfig.ID)
             .ModifyValue(&UF::TraitConfig::LocalIdentifier), newConfig.LocalIdentifier);
 
-        ApplyTraitEntryChanges(newConfig.ID, newConfig, isActiveConfig, true);
+        // the action buttons load asynchronously: a specialization change in between makes another config the active one
+        bool const isStillActive = isActiveConfig && (TraitConfigType(newConfig.Type) != TraitConfigType::Combat
+            || newConfig.ID == int32(*m_activePlayerData->ActiveCombatTraitConfigID));
+
+        ApplyTraitEntryChanges(newConfig.ID, newConfig, isStillActive, true);
 
         if (savedConfigId)
             ApplyTraitEntryChanges(savedConfigId, newConfig, false, false);

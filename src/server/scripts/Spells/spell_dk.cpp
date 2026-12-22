@@ -2291,9 +2291,11 @@ class spell_dk_infliction_of_sorrow : public SpellScript
 // enemies near it) every other spec's, Blood's included; a rune weapon (no spec aura) strikes with EFFECT_4 like its Blood owner.
 class spell_dk_vampiric_strike_spec_damage : public SpellScript
 {
+    static constexpr uint32 SPELL_HEART_STRIKE = 206930;
+
     bool Validate(SpellInfo const* spellInfo) override
     {
-        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_4 } }) && ValidateSpellInfo({ SPELL_DK_UNHOLY });
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_4 }, { SPELL_HEART_STRIKE, EFFECT_1 } }) && ValidateSpellInfo({ SPELL_DK_UNHOLY });
     }
 
     void PreventUnholyEffect(SpellEffIndex effIndex)
@@ -2308,15 +2310,49 @@ class spell_dk_vampiric_strike_spec_damage : public SpellScript
             PreventHitDefaultEffect(effIndex);
     }
 
+    // Blood strikes as many enemies as its Heart Strike, one more than its target and Cleaving Strikes' in Death and Decay.
+    void LimitTargets(std::list<WorldObject*>& targets)
+    {
+        Unit* caster = GetCaster();
+        if (caster->HasAura(SPELL_DK_UNHOLY))
+            return;
+
+        int32 count = sSpellMgr->AssertSpellInfo(SPELL_HEART_STRIKE, DIFFICULTY_NONE)->GetEffect(EFFECT_1).ChainTargets;
+        if (Player* modOwner = caster->GetSpellModOwner())
+            modOwner->ApplySpellMod(GetSpellInfo(), SpellModOp::ChainTargets, count);
+
+        Unit* struck = GetExplTargetUnit();
+        size_t const listed = targets.size();
+        std::erase(targets, struck);
+        bool const hasStruck = targets.size() != listed;
+        targets.sort(Trinity::ObjectDistanceOrderPred(struck ? static_cast<WorldObject const*>(struck) : caster));
+        size_t const others = size_t(std::max(count - int32(hasStruck), 0));
+        if (targets.size() > others)
+            targets.resize(others);
+        if (hasStruck)
+            targets.push_front(struck);
+    }
+
+    // Cleaving Strikes raises Unholy's strikes only; its modifier matches this spell for every specialization.
+    void RemoveUnholyBonus(SpellEffectInfo const& effectInfo, Unit const* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (effectInfo.EffectIndex != EFFECT_4)
+            return;
+        if (AuraEffect const* cleavingStrikes = GetCaster()->GetAuraEffect(SPELL_DK_CLEAVING_STRIKES, EFFECT_3))
+            pctMod /= 1.0f + float(cleavingStrikes->GetAmount()) / 100.0f;
+    }
+
     void Register() override
     {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_dk_vampiric_strike_spec_damage::LimitTargets, EFFECT_4, TARGET_UNIT_DEST_AREA_ENEMY);
+        CalcDamage += SpellCalcDamageFn(spell_dk_vampiric_strike_spec_damage::RemoveUnholyBonus);
         OnEffectLaunchTarget += SpellEffectFn(spell_dk_vampiric_strike_spec_damage::PreventUnholyEffect, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
         OnEffectLaunchTarget += SpellEffectFn(spell_dk_vampiric_strike_spec_damage::PreventOtherSpecEffect, EFFECT_4, SPELL_EFFECT_SCHOOL_DAMAGE);
     }
 };
 
-// 434422 - Vampiric Strike (heal): heals $?a137007[$434422s2][$434422s3]% of maximum health; EFFECT_0 (heal pct) has no base points, the
-// percent is EFFECT_1 for Unholy and EFFECT_2 for the other specs.
+// 434422 - Vampiric Strike (heal): EFFECT_0 (heal pct) has no base points, the percent of maximum health is EFFECT_1 for Blood and EFFECT_2
+// for Unholy (SimulationCraft; Blood's logged heals are 1 percent).
 class spell_dk_vampiric_strike_heal : public SpellScript
 {
     bool Validate(SpellInfo const* spellInfo) override
@@ -2326,7 +2362,7 @@ class spell_dk_vampiric_strike_heal : public SpellScript
 
     void HandleHeal(SpellEffIndex /*effIndex*/)
     {
-        SpellEffIndex const pctIndex = GetCaster()->HasAura(SPELL_DK_UNHOLY) ? EFFECT_1 : EFFECT_2;
+        SpellEffIndex const pctIndex = GetCaster()->HasAura(SPELL_DK_UNHOLY) ? EFFECT_2 : EFFECT_1;
         SetEffectValue(GetEffectInfo(pctIndex).CalcValue(GetCaster()));
     }
 
@@ -5542,6 +5578,11 @@ class spell_dk_summon_owner_attack_power : public SpellScript
         if (!owner)
             return;
         damage = int32(owner->GetTotalAttackPowerValue(BASE_ATTACK) * OwnerAttackPowerShare(summon) * spellEffectInfo.BonusCoefficientFromAP);
+        // the logged Corrupted Blood falls off past the talent's number of targets, like the explosion the talent's text gives it for
+        if (summon->GetEntry() == NPC_BLOOD_BEAST)
+            if (AuraEffect const* limit = owner->GetAuraEffect(SPELL_THE_BLOOD_IS_LIFE, EFFECT_2))
+                if (int64 const targets = GetUnitTargetCountForEffect(spellEffectInfo.EffectIndex); targets > limit->GetAmount())
+                    pctMod *= std::sqrt(float(limit->GetAmount()) / float(targets));
         LogSummonDamageFactors(summon, owner, GetSpellInfo(), victim, damage, pctMod);
     }
 

@@ -245,6 +245,8 @@ namespace Paladin1169
     constexpr uint32 SPELL_GREATER_JUDGMENT              = 231644;
     constexpr uint32 SPELL_GREATER_JUDGMENT_SHIELD       = 414019;
     constexpr uint32 SPELL_TOWER_OF_RADIANCE_ENERGIZE    = 88852;
+    constexpr uint32 SPELL_FORGE_SACRED_WORD             = 447246;
+    constexpr uint32 SPELL_FORGE_RADIANT_AURA            = 447250;
 
     // The amount of a talent effect: from the live aura, else from the spell data when the paladin knows the talent.
     Optional<int32> TalentAmount(Unit const* unit, uint32 spellId, SpellEffIndex effIndex)
@@ -257,6 +259,19 @@ namespace Paladin1169
                     if (spellInfo->GetEffects().size() > uint32(effIndex))
                         return int32(spellInfo->GetEffect(effIndex).CalcValue(unit));
         return {};
+    }
+
+    // The beacons copy what the paladin casts: a triggered heal only when its data makes it no proc (Holy Shock), or when a summoned Sacred
+    // Weapon casts it (Sacred Word, Radiant Aura). The logged beacons copy no other triggered heal and no periodic one.
+    bool IsCopiedByBeacons(ProcEventInfo const& eventInfo)
+    {
+        HealInfo const* healInfo = eventInfo.GetHealInfo();
+        Spell const* spell = eventInfo.GetProcSpell();
+        if (!healInfo || !healInfo->GetHeal() || !spell || (eventInfo.GetTypeMask() & PROC_FLAG_DEAL_HELPFUL_PERIODIC))
+            return false;
+        SpellInfo const* spellInfo = spell->GetSpellInfo();
+        return !spell->IsTriggered() || spellInfo->HasAttribute(SPELL_ATTR3_NOT_A_PROC)
+            || spellInfo->Id == SPELL_FORGE_SACRED_WORD || spellInfo->Id == SPELL_FORGE_RADIANT_AURA;
     }
 
     // Alive members of the paladin's group on its map within \a range yards.
@@ -2475,7 +2490,7 @@ class spell_pal_infusion_of_light : public AuraScript
 // Effect 0 is a SPELL_AURA_DUMMY carrying TriggerSpell 387812, which the core's dummy-proc path would cast on every
 // spell and melee ability the aura's ProcTypeMask covers. The refund belongs to Infusion of Light's Judgment / Hammer
 // of Wrath consumption only (spell_pal_infusion_of_light casts 387812 there), so this aura never procs on its own.
-// Effect 1 (Flash of Light's additional healing while empowered) has no handler.
+// Effect 1 (Flash of Light's additional healing while empowered) belongs to spell_pal_holy_light_heals.
 class spell_pal_divine_revelations : public AuraScript
 {
     bool CheckProc(ProcEventInfo& /*eventInfo*/)
@@ -3080,10 +3095,7 @@ class spell_pal_light_s_beacon : public AuraScript
 
     bool CheckProc(ProcEventInfo& eventInfo)
     {
-        if (!eventInfo.GetActionTarget())
-            return false;
-        HealInfo* healInfo = eventInfo.GetHealInfo();
-        return healInfo && healInfo->GetHeal();
+        return eventInfo.GetActionTarget() && Paladin1169::IsCopiedByBeacons(eventInfo);
     }
 
     void HandleProc(AuraEffect* aurEff, ProcEventInfo& eventInfo)
@@ -5430,21 +5442,10 @@ class spell_pal_beacon_of_the_savior : public AuraScript
 
     bool CheckProc(ProcEventInfo& eventInfo)
     {
-        HealInfo* healInfo = eventInfo.GetHealInfo();
-        if (!healInfo || !healInfo->GetHeal())
-            return false;
-        if (eventInfo.GetTypeMask() & PROC_FLAG_DEAL_HELPFUL_PERIODIC)
-            return false;
-        if (SpellInfo const* spellInfo = eventInfo.GetSpellInfo())
-            if (spellInfo->Id == SPELL_PALADIN_BEACON_OF_LIGHT_HEAL || spellInfo->Id == SPELL_SELFLESS_HEALER_HEAL
-                || spellInfo->Id == SPELL_DIVINE_GUIDANCE_HEAL)
-                return false;
-
         Unit* target = eventInfo.GetActionTarget();
-        Unit* paladin = GetTarget();
-        if (!target || target == paladin)
+        if (!target || !IsCopiedByBeacons(eventInfo))
             return false;
-        Unit* holder = FindSaviorHolder(paladin);
+        Unit* holder = FindSaviorHolder(GetTarget());
         return holder && holder != target;
     }
 
@@ -5465,7 +5466,7 @@ class spell_pal_beacon_of_the_savior : public AuraScript
 
         // "transfers ... if it heals a target past maximum health"
         if (uint32(amount) > missing)
-            if (Unit* lowest = LowestHealth(PartyAllies(paladin, Range, false)); lowest && lowest != holder && lowest->GetHealthPct() < holder->GetHealthPct())
+            if (Unit* lowest = LowestHealth(PartyAllies(paladin, Range, true)); lowest && lowest != holder && lowest->GetHealthPct() < holder->GetHealthPct())
                 MoveSavior(paladin, holder, lowest);
     }
 
@@ -5480,7 +5481,7 @@ class spell_pal_beacon_of_the_savior : public AuraScript
             return;
         }
 
-        std::vector<Unit*> const allies = PartyAllies(paladin, Range, false);
+        std::vector<Unit*> const allies = PartyAllies(paladin, Range, true);
         Unit* lowest = LowestHealth(allies);
         if (!lowest)
             return;
@@ -5531,7 +5532,8 @@ class spell_pal_beacon_of_the_savior_absorb : public AuraScript
 // 19750 - Flash of Light / 82326 - Holy Light
 // Selfless Healer (469434): e0 percent more effective on allies (not on self-casts). The live aura amounts are what a Holy
 // paladin gets (spec modifiers bring 30/40 down to 10/10), so they are read from the aura. Moment of Compassion (387786): Flash
-// of Light heals for e0 percent more on a target carrying the paladin's Beacon of Light.
+// of Light heals for e0 percent more on a target carrying the paladin's Beacon of Light. Divine Revelations (387808): Flash of
+// Light empowered by Infusion of Light heals for e1 percent more.
 class spell_pal_holy_light_heals : public SpellScript
 {
     void CalcBonus(SpellEffectInfo const& /*spellEffectInfo*/, Unit* victim, int32& /*heal*/, int32& /*flatMod*/, float& pctMod)
@@ -5543,9 +5545,15 @@ class spell_pal_holy_light_heals : public SpellScript
                 pctMod *= 1.0f + float(*selfless) / 100.0f;
 
         if (GetSpellInfo()->Id == SPELL_FLASH_OF_LIGHT)
+        {
             if (Optional<int32> const compassion = TalentAmount(caster, SPELL_MOMENT_OF_COMPASSION, EFFECT_0))
                 if (HasBeaconOf(victim, caster))
                     pctMod *= 1.0f + float(*compassion) / 100.0f;
+
+            if (Optional<int32> const revelations = TalentAmount(caster, SPELL_PALADIN_DIVINE_REVELATIONS, EFFECT_1))
+                if (caster->HasAura(SPELL_PALADIN_INFUSION_OF_LIGHT))
+                    pctMod *= 1.0f + float(*revelations) / 100.0f;
+        }
     }
 
     void Register() override
@@ -6482,22 +6490,28 @@ class spell_pal_forges_reckoning : public SpellScript
 };
 
 // 447258 - Forge's Reckoning, 447246 - Sacred Word, 447250 - Radiant Aura: the summoned Sacred Weapon strikes and heals harder than the paladin's own
-// power gives; the logged hits and heals of the three have one factor, which is not in the client data.
+// power gives. The factors are not in the client data: the strike's is from logged hits on up to five targets, the heals' from logged heals.
 class spell_pal_forge_echo : public SpellScript
 {
-    static constexpr float WEAPON_FACTOR = 2.45f;
+    static constexpr float STRIKE_FACTOR = 2.2f;
+    static constexpr float HEAL_FACTOR = 2.45f;
 
-    void CalcAmount(SpellEffectInfo const& /*effectInfo*/, Unit const* /*victim*/, int32& /*amount*/, int32& /*flatMod*/, float& pctMod) const
+    void CalcStrike(SpellEffectInfo const& /*effectInfo*/, Unit const* /*victim*/, int32& /*amount*/, int32& /*flatMod*/, float& pctMod) const
     {
-        pctMod *= WEAPON_FACTOR;
+        pctMod *= STRIKE_FACTOR;
+    }
+
+    void CalcHeal(SpellEffectInfo const& /*effectInfo*/, Unit const* /*victim*/, int32& /*amount*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        pctMod *= HEAL_FACTOR;
     }
 
     void Register() override
     {
         if (m_scriptSpellId == HolyLightsmith::SPELL_FORGES_RECKONING)
-            CalcDamage += SpellCalcDamageFn(spell_pal_forge_echo::CalcAmount);
+            CalcDamage += SpellCalcDamageFn(spell_pal_forge_echo::CalcStrike);
         else
-            CalcHealing += SpellCalcHealingFn(spell_pal_forge_echo::CalcAmount);
+            CalcHealing += SpellCalcHealingFn(spell_pal_forge_echo::CalcHeal);
     }
 };
 
@@ -6870,7 +6884,7 @@ class spell_pal_lesser_weapon : public AuraScript
     }
 };
 
-// 432616, 441590 - Sacred Weapon (damage, heal): half as much again on a single target (SimulationCraft); Reflection of Radiance 1271466 has effect 0 percent to ready Awakening 414193.
+// 432616, 441590 - Sacred Weapon (damage, heal): the damage half as much again and the heal twice as much on a single target (SimulationCraft); Reflection of Radiance 1271466 has effect 0 percent to ready Awakening 414193.
 class spell_pal_sacred_weapon_strike : public SpellScript
 {
     static constexpr uint32 SPELL_DAMAGE = 432616;
@@ -6883,7 +6897,7 @@ class spell_pal_sacred_weapon_strike : public SpellScript
     void CalcSingleTarget(SpellEffectInfo const& effectInfo, Unit const* /*victim*/, int32& /*amount*/, int32& /*flatMod*/, float& pctMod) const
     {
         if (GetUnitTargetCountForEffect(effectInfo.EffectIndex) == 1)
-            AddPct(pctMod, 50);
+            AddPct(pctMod, effectInfo.IsEffect(SPELL_EFFECT_HEAL) ? 100 : 50);
     }
 
     void HandleAfterCast()

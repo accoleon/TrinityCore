@@ -6258,8 +6258,8 @@ void AuraEffect::HandlePeriodicHealthLeechAuraTick(Unit* target, Unit* caster) c
 
     float gainMultiplier = GetSpellEffectInfo().CalcValueMultiplier(caster);
 
-    uint32 heal = caster->SpellHealingBonusDone(caster, GetSpellInfo(), uint32(new_damage * gainMultiplier), DOT, GetSpellEffectInfo(), stackAmountForBonuses, nullptr, this);
-    heal = caster->SpellHealingBonusTaken(caster, GetSpellInfo(), heal, DOT);
+    // the damage already holds the caster's power and bonuses: the heal is its share and takes only what raises healing received
+    uint32 heal = caster->SpellHealingBonusTaken(caster, GetSpellInfo(), uint32(new_damage * gainMultiplier), DOT);
 
     HealInfo healInfo(caster, caster, heal, GetSpellInfo(), GetSpellInfo()->GetSchoolMask());
     caster->HealBySpell(healInfo, false, true);

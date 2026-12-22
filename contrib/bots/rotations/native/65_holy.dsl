@@ -92,11 +92,9 @@ when knows(216331) and self_level >= 10 and ready(216331) and in_combat and not 
 # leveling paladin play the rows they have.
 # Item 1033: pre-Holy Shock: the first member with enemy damage worth 15 percent of its health landing within Bot.Heal.LeadMs (item 995, from Discipline's Power Word: Shield row).
 # In a party (under 10 members) the member's projected loss on the health scale (`projected_loss_pct`: casts, the melee on it and of the pack walking in, bleeds, its Stagger and absorbs), the cast-only `incoming_pct` in a raid.
-# A Lightsmith in a dungeon party keeps it for a member the hit would leave below 60 percent, and only without the Holy Power for a Word of Glory: a tank
-# in a gathered pack always has such a loss coming, and Holy Shock on it at every charge held back Judgment, Shield of the Righteous and the
-# Infusion of Light heals the logged player casts first.
+# A Lightsmith in a dungeon party has no such row: a tank in a gathered pack always has a loss coming, and the logged player answers it with Flash of Light
+# and Word of Glory (18.6 and 18.0 casts a minute with the lowest member below 50 percent, Holy Shock 2.1).
 when knows(20473) and ready(20473) and group_members < 10 and not knows(432459) -> cast 20473 first(party_members, projected_loss_pct(lead_heal) >= 15)
-when knows(20473) and ready(20473) and group_members < 10 and knows(432459) and power(9) < 3 -> cast 20473 first(party_members, projected_loss_pct(lead_heal) >= 15 and projected_hp_pct < 60)
 when knows(20473) and ready(20473) and group_members >= 10 -> cast 20473 first(party_members, incoming_pct(lead_heal) >= 15)
 # Raid (10+ members) Holy Power spending, from the Method and Icy Veins Holy Paladin guides: the single-target spender
 # (Eternal Flame under Herald of the Sun) is the default, Light of Dawn only when many allies are hurt (Lightsmith: 4+ below
@@ -131,15 +129,19 @@ when group_members >= 10 and knows(432459) and knows(415091) and ready(415091) a
 # Lightsmith in a dungeon party: Judgment on cooldown, Word of Glory for a member below 60 percent, and with nobody that low Shield of the
 # Righteous (Forge's Reckoning, and Blessed Assurance and mana back) and Holy Shock on the enemy. The logged +24 player casts Shield of the
 # Righteous with the lowest member at 72-98 percent (quartiles), Word of Glory at 42-71, three of four Holy Shocks at an enemy and Judgment at any health.
-when group_members >= 3 and group_members < 10 and knows(432459) and knows(85673) and ready(85673) and power(9) >= 3 and target_projected_hp_pct < 60 -> cast 85673 party_member
+when group_members >= 3 and group_members < 10 and knows(432459) and knows(85673) and ready(85673) and (power(9) >= 3 or has_aura(223819)) and target_projected_hp_pct < 60 -> cast 85673 party_member
 # Hand of Divinity 414273 (two casts with each Avenging Wrath) makes Holy Light instant and cheaper: spent on a hurt member before it runs out.
 when group_members < 10 and knows(82326) and ready(82326) and in_combat and has_aura(414273) and target_projected_hp_pct < 90 -> cast 82326 party_member
-when group_members >= 3 and group_members < 10 and knows(432459) and knows(275773) and ready(275773) and victim and in_combat and group_lowest_hp_pct >= 35 -> cast 275773 victim
-when group_members >= 3 and group_members < 10 and knows(432459) and knows(415091) and ready(415091) and victim and in_combat and victim_distance <= 5 and power(9) >= 3 and group_lowest_hp_pct >= 60 -> cast 415091 victim
-# Flash of Light with Infusion of Light, then Holy Light, come before that Holy Shock while a member is hurt (each grants Holy Power through Tower of
-# Radiance as Holy Shock does): the logged player casts 197 Flash of Light, 97 Holy Light and 173 Holy Shock, the lowest member at 73, 81 and 91 percent.
-when group_members >= 3 and group_members < 10 and knows(432459) and knows(19750) and ready(19750) and has_aura(54149) and in_combat and target_projected_hp_pct < 90 -> cast 19750 party_member
-when group_members >= 3 and group_members < 10 and knows(432459) and knows(82326) and ready(82326) and in_combat and self_mana_pct >= 30 and group_lowest_hp_pct >= 60 and target_projected_hp_pct < 80 -> cast 82326 party_member
+# Infusion of Light 54149 empowers the next Flash of Light or Judgment, whichever comes first. The logged player spends it on Flash of Light (lowest member
+# at 61, 75 and 88 percent, quartiles; 197 casts beside 179 Judgments), so Judgment waits while a member is hurt. At 5 Holy Power the spender comes first.
+when group_members >= 3 and group_members < 10 and knows(432459) and knows(19750) and ready(19750) and has_aura(54149) and in_combat and power(9) < 5 and target_projected_hp_pct < 90 -> cast 19750 party_member
+when group_members >= 3 and group_members < 10 and knows(432459) and knows(275773) and ready(275773) and victim and in_combat and group_lowest_hp_pct >= 35 and (not has_aura(54149) or target_projected_hp_pct >= 90) -> cast 275773 victim
+# Divine Purpose 223819 makes the next spender free, whatever the Holy Power (163 of the 502 logged spenders cost nothing).
+when group_members >= 3 and group_members < 10 and knows(432459) and knows(415091) and ready(415091) and victim and in_combat and victim_distance <= 5 and (power(9) >= 3 or has_aura(223819)) and group_lowest_hp_pct >= 60 -> cast 415091 victim
+# A hurt member gets Holy Light before any Holy Shock while Infusion of Light is away: with the set's four pieces it grants Infusion, whose two charges
+# (Inflorescence of the Sunwell 392907) are the next two Flash of Light, and the three together give the Holy Power for a Word of Glory. The logged player's
+# 97 Holy Light and 197 Flash of Light run in that order and none of its Flash of Light is a plain one. Holy Shock is the global cooldown nothing else wants.
+when group_members >= 3 and group_members < 10 and knows(432459) and knows(82326) and ready(82326) and in_combat and self_mana_pct >= 30 and power(9) < 3 and not has_aura(54149) and target_projected_hp_pct < 90 -> cast 82326 party_member
 when group_members >= 3 and group_members < 10 and knows(432459) and knows(20473) and ready(20473) and victim and in_combat and group_lowest_hp_pct >= 60 and power(9) < 5 -> cast 20473 victim
 # Light of Dawn: 5 Holy Power, 3+ hurt members inside its 15 yd radius around the paladin (a party; the raid row is above).
 when group_members < 10 and knows(85222) and not has_aura(387178) and ready(85222) and power(9) >= 5 and count(party_members, hp_pct < 95 and distance <= 15) >= 3 -> cast 85222

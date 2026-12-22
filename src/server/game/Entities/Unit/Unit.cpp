@@ -8007,8 +8007,13 @@ int32 Unit::SpellHealingBonusTaken(Unit* caster, SpellInfo const* spellProto, in
             return true;
         });
 
-        TakenTotalMod *= GetTotalAuraMultiplier(SPELL_AURA_MOD_HEALING_TAKEN_FROM_CASTER, [caster, allowPositive, allowNegative](AuraEffect const* aurEff) -> bool
+        // more healing from the caster is a modifier of the caster's: a copy of a finished heal (a beacon's transfer) takes none
+        bool const allowFromCaster = !spellProto->HasAttribute(SPELL_ATTR3_IGNORE_CASTER_MODIFIERS);
+        TakenTotalMod *= GetTotalAuraMultiplier(SPELL_AURA_MOD_HEALING_TAKEN_FROM_CASTER, [caster, allowPositive, allowNegative, allowFromCaster](AuraEffect const* aurEff) -> bool
         {
+            if (!allowFromCaster)
+                return false;
+
             if (aurEff->GetCasterGUID() != caster->GetGUID())
                 return false;
 
@@ -10577,6 +10582,12 @@ void Unit::UpdateResistances(uint32 school)
 
 float Unit::GetTotalAttackPowerValue(WeaponAttackType attType, bool includeWeapon /*= true*/) const
 {
+    // attack power taken from spell power: neither the weapon nor the attack power percentages add to it (SimulationCraft, logged hits)
+    if (HasAuraType(SPELL_AURA_OVERRIDE_ATTACK_POWER_BY_SP_PCT))
+        return std::max(attType == RANGED_ATTACK
+            ? float(m_unitData->RangedAttackPower + m_unitData->RangedAttackPowerModPos + m_unitData->RangedAttackPowerModNeg)
+            : float(m_unitData->AttackPower + m_unitData->AttackPowerModPos + m_unitData->AttackPowerModNeg), 0.0f);
+
     if (attType == RANGED_ATTACK)
     {
         float ap = m_unitData->RangedAttackPower + m_unitData->RangedAttackPowerModPos + m_unitData->RangedAttackPowerModNeg;

@@ -6027,6 +6027,28 @@ void SpellMgr::LoadSpellInfoTargetCaps()
         spellInfo->AttributesEx |= SPELL_ATTR1_IMMUNITY_PURGES_EFFECT;
     });
 
+    // Sacred Weapon: "reduced above $432616s2" targets; 441590 is its heal
+    ApplySpellFix({ 432616 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(5, 0, {}, EFFECT_1, {}, {});
+    });
+    ApplySpellFix({ 441590 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(5, 0, 432616, EFFECT_1, {}, {});
+    });
+
+    // Forge's Reckoning: "Reduced above $s2 targets"
+    ApplySpellFix({ 447258 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(5, 0, {}, EFFECT_1, {}, {});
+    });
+
+    // The Blood is Life, the explosion of the Blood Beast: "Deals reduced damage beyond $434260s3 targets"
+    ApplySpellFix({ 434246 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(8, 0, 434260, EFFECT_2, {}, {});
+    });
+
     // Unseen Swipe: "Damage reduced beyond 5 targets" (Unseen Predator 1263902's text)
     ApplySpellFix({ 1263908 }, [](SpellInfo* spellInfo)
     {
