@@ -277,6 +277,7 @@ namespace BotOrder
         std::string TargetName;
         uint64 Damage = 0;              // what the bot dealt to the target while it held the order (its executor's count)
         uint32 FirstDamageMs = 0;       // when that damage began (0: none yet)
+        Reason ClosedBy = Reason::None; // what ended the order, also where its reason says that no damage came of it
         uint32 NeedRate = 0;            // Add: the damage a second the add's share must deal
         uint32 EtaMs = 0;               // Add: the add's time left before it reaches the boss's home when the order was issued
         uint8 Share = 0;                // the order's place among the dealers given the same target (1st, 2nd, ...)

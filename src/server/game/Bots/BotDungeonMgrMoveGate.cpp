@@ -152,6 +152,22 @@ bool BotDungeonMgr::MemberSpotClear(Player* bot, float x, float y, float z, Crea
     return ClearOfUnengaged(bot, *entry, x, y, z, outNearest, outMargin);
 }
 
+bool BotDungeonMgr::MeleeSpotOpen(Player* bot, Unit const* target)
+{
+    constexpr uint32 Places = 12;
+    float const reach = std::max(0.5f, target->GetCombatReach() + bot->GetCombatReach() * 0.5f);
+    for (uint32 i = 0; i < Places; ++i)
+    {
+        float const angle = target->GetOrientation() + 2.0f * float(M_PI) * float(i) / float(Places);
+        Creature* nearest = nullptr;
+        float margin = 0.0f;
+        if (MemberSpotClear(bot, target->GetPositionX() + std::cos(angle) * reach, target->GetPositionY() + std::sin(angle) * reach,
+            target->GetPositionZ(), nearest, margin))
+            return true;
+    }
+    return false;
+}
+
 Creature* BotDungeonMgr::PathEntersUnengagedBoss(Player* bot, std::vector<G3D::Vector3> const& points, float& outX, float& outY,
     float& outZ, float& outMargin, Unit const* target)
 {

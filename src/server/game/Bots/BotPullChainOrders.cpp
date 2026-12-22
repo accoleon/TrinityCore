@@ -801,6 +801,16 @@ void BotPullChainOrders::End(Player* bot, Run& run, uint32 now, char const* reas
     run.Chain.TagsHandback.clear();
 }
 
+bool BotPullChainOrders::WaitsForDraw(Player const* bot)
+{
+    if (!OnDungeonMap(bot) || !bot->IsInWorld() || !bot->IsAlive())
+        return false;
+    BotRunRef const entry = RunHere(bot);
+    return entry && !entry->Pull.WalkCollapseMs && entry->Pull.Jail.Wait == BotPullJail::Wait::None
+        && Rules::OwnsMember(PhaseOf(*entry), entry->Tank == bot->GetGUID(), entry->Pack.empty(),
+            getMSTimeDiff(entry->Chain.ChainStartMs, getMSTime()) - entry->Pull.Jail.HeldMs, !entry->Pull.WalkCarryBoss.IsEmpty());
+}
+
 bool BotPullChainOrders::OwnsMovement(Player* bot)
 {
     if (!OnDungeonMap(bot) || !bot->IsInWorld() || !bot->IsAlive())

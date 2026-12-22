@@ -56,6 +56,8 @@ public:
     /// While the tank gathers a chained pull, a member (not the tank) walks up the tank's trail to the wait point
     /// (`TrailStep`) and fights only what already fights the party: true while the gather owns its movement (it moves it).
     static bool OwnsMovement(Player* bot);
+    /// Whether the gather holds \a bot at its wait point while the puller still draws (`OwnsMovement` before the stand), read without moving it.
+    static bool WaitsForDraw(Player const* bot);
     /// Whether \a creature, fighting \a bot's party during its chained gather, stands within the members' fight reach of
     /// \a bot's wait point (`BotPullChainRules::FIGHT_YD`) and \a bot is there as well: a melee member fights it there, and one still
     /// on its way walks on.

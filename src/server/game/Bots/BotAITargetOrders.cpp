@@ -17,8 +17,13 @@
 
 #include "BotAI.h"
 #include "BotFloor.h"
+#include "BotGateOrders.h"
 #include "BotHazardMgr.h"
+#include "BotHoldOrders.h"
+#include "BotPassageOrders.h"
 #include "BotPullApproachOrders.h"
+#include "BotPullChainOrders.h"
+#include "BotRecoveryOrders.h"
 #include "SpellMgr.h"
 #include "SpellInfo.h"
 #include "Config.h"
@@ -30,6 +35,7 @@
 #include "BotOrderEmit.h"
 #include "BotGatherCapacity.h"
 #include "BotCasterEscort.h"
+#include "BotBoonOrders.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotOutputModel.h"
 #include "BotPriorityEnemy.h"
@@ -1216,6 +1222,20 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
             for (BotTargetPlan::Enemy const& enemy : party.Enemies)
                 if (enemy.Kind == BotTargetPlan::UnitKind::Guard || (enemy.Kind == BotTargetPlan::UnitKind::Priority && enemy.Away))
                     walkedTo.insert(enemy.Guid);
+        // The targets a melee dealer walks to, and whether a place beside each is clear of the creatures nobody has pulled. The members of a
+        // party share a level, so one answer serves them all.
+        std::map<Unit const*, bool> meleeOpen;
+        auto const standsBeside = [&](Player* member, Unit const* unit)
+        {
+            BotTargetPlan::Enemy const* const enemy = party.FindEnemy(unit->GetGUID());
+            if (!party.Trash || !enemy || enemy->Prison || member->IsWithinMeleeRange(unit)
+                || (enemy->Kind != BotTargetPlan::UnitKind::Priority && enemy->Kind != BotTargetPlan::UnitKind::Guard))
+                return true;
+            auto const [itr, fresh] = meleeOpen.try_emplace(unit, true);
+            if (fresh)
+                itr->second = sBotDungeonMgr->MeleeSpotOpen(member, unit);
+            return itr->second;
+        };
         for (Player* const member : members)
         {
             if (!sBotMgr->IsBotLoggedIn(member->GetGUID()))
@@ -1251,6 +1271,17 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
             float kickYd = 0.0f;            // the range it interrupts from as an escort (`UpdateCasterEscort`), 0 in melee
             dealer.TurnsLast = BotPriorityEnemy::TurnsLast(uint32(member->GetPrimarySpecialization()));
             dealer.Rooted = member->HasUnitState(UNIT_STATE_ROOT);
+            // A member whose tick another order takes before the assist strikes no ordered target, and one whose feet are taken only what it
+            // reaches from its place. A caster to bring in is walked to from the wait point all the same.
+            bool waits = false;
+            if (party.Trash)
+            {
+                if (BotRecoveryOrders::Owns(member) || BotBoonOrders::HoldsBot(member) || BotGateOrders::HoldsBot(member)
+                    || BotHoldOrders::HoldsBot(member) || BotPassageOrders::HoldsBot(member))
+                    dealer.CanAct = false;
+                dealer.Held = dealer.Rooted || BotShelterOrders::OwnsMovement(member);
+                waits = dealer.Role == BotTargetPlan::MemberRole::Dealer && BotPullChainOrders::WaitsForDraw(member);
+            }
             {
                 uint32 cooldownLeftMs = 0;
                 uint32 cooldownMs = 0;
@@ -1261,13 +1292,15 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                 dealer.KickLeftMs = cooldownLeftMs;
             }
             dealer.RatePerSec = ai->FightDamageRate();
+            dealer.FightDamage = ai->FightDamage();
             dealer.FocusEnemies = BotPriorityEnemy::FocusEnemies(uint32(member->GetPrimarySpecialization()));
             float const reachYd = dealer.Ranged ? PostureReach(member, CombatPosture::Ranged) - 1.0f : 5.0f;
             if (dealer.Alive)
                 for (Unit* const unit : units)
                 {
                     float const yd = member->GetExactDist(unit);
-                    float const kickWalkYd = member->IsWithinLOSInMap(unit)
+                    bool const seen = member->IsWithinLOSInMap(unit);
+                    float const kickWalkYd = seen
                         ? BotCasterEscort::KickWalkYd(yd - member->GetCombatReach() - unit->GetCombatReach(), kickYd) : yd;
                     if (Creature* const creature = unit->ToCreature(); creature && stragglers.count(creature))
                     {
@@ -1278,11 +1311,13 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                             || (!held && kickWalkYd > 0.0f && (yd > BotCasterEscort::MaxWalkYd(sBotDungeonMgr->PullGatherPhase(member) == 1) || !wayClear(member, unit))))
                             continue;
                     }
-                    else if (!ai->IsAssistTargetInReach(unit))
+                    else if (waits || !ai->IsAssistTargetInReach(unit))
+                        continue;
+                    else if (dealer.Role == BotTargetPlan::MemberRole::Dealer && !dealer.Ranged && !standsBeside(member, unit))
                         continue;
                     else if (walkedTo.count(unit->GetGUID()) && yd - unit->GetCombatReach() > reachYd && !wayClear(member, unit))
                         continue;
-                    dealer.Reaches.push_back({ unit->GetGUID(), yd, yd - unit->GetCombatReach() <= reachYd, kickWalkYd });
+                    dealer.Reaches.push_back({ unit->GetGUID(), yd, seen && yd - unit->GetCombatReach() <= reachYd, kickWalkYd });
                 }
             party.Dealers.push_back(std::move(dealer));
         }

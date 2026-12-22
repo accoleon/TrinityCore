@@ -81,6 +81,12 @@ namespace BotTargetPlan
         Order* const order = _board.Find(id);
         if (!order || order->Kind != OrderKind::Target)
             return;
+        // It died to this order's damage before the lane saw the first hit: the order is carried out.
+        if (refusal == Reason::TargetDead && order->Pick.Damage)
+        {
+            Close(*order, Reason::TargetGone, nowMs);
+            return;
+        }
         _board.Ack(id, refusal, nowMs);
     }
 
@@ -88,6 +94,7 @@ namespace BotTargetPlan
     {
         if (!IsOpen(order.State))
             return;
+        order.Pick.ClosedBy = why;
         if (order.Pick.Role == TargetRole::Hold)
         {
             // A hold is kept when its bot dealt no damage to the unit.
@@ -96,6 +103,22 @@ namespace BotTargetPlan
         }
         _board.SetState(order, order.Pick.Damage ? OrderState::Landed : OrderState::Missed, order.Pick.Damage ? why : Reason::NoOutcome,
             nowMs);
+    }
+
+    bool Lane::NothingComes(Order const& order, Dealer const& dealer, Config const& config, uint32 nowMs)
+    {
+        auto const [itr, fresh] = _state.UnhitOrders.try_emplace(order.Id);
+        Unhit& unhit = itr->second;
+        if (fresh || dealer.FightDamage < unhit.FightDamage)
+        {
+            float yd = 0.0f;
+            for (Reach const& reach : dealer.Reaches)
+                if (reach.Enemy == order.Target && !reach.FromSpot)
+                    yd = reach.DistanceYd;
+            unhit = { nowMs, uint32(yd / config.RunYdPerSec * 1000.0f), dealer.FightDamage };
+            return false;
+        }
+        return dealer.FightDamage > unhit.FightDamage && Diff(nowMs, unhit.SinceMs) > int64(config.NoHitMs + unhit.WalkMs);
     }
 
     void Lane::Sweep(Snapshot const& snapshot, Config const& config)
@@ -133,7 +156,15 @@ namespace BotTargetPlan
             }
             if (order.State == OrderState::Accepted && order.Pick.Damage && order.Pick.Role != TargetRole::Hold)
                 _board.SetState(order, OrderState::Fired, Reason::None, now);
+            else if (order.State == OrderState::Accepted && party->Trash && dealer->Role == MemberRole::Dealer
+                && (order.Pick.Role == TargetRole::Focus || order.Pick.Role == TargetRole::Guard) && NothingComes(order, *dealer, config, now))
+                _board.SetState(order, OrderState::Refused, Reason::NoOutcome, now);
         }
+        std::erase_if(_state.UnhitOrders, [&](auto const& entry)
+        {
+            Order const* const order = _board.Find(entry.first);
+            return !order || order->State != OrderState::Accepted;
+        });
 
         // Refusals: every refused order not yet noted.
         for (Order const& order : Orders())
@@ -145,7 +176,7 @@ namespace BotTargetPlan
                 if (refusal.OrderId == order.Id)
                     known = true;
             if (!known)
-                _state.Refusals.push_back({ order.Bot, order.Target, now + config.RetryHoldMs, order.Id, order.Attempt, false });
+                _state.Refusals.push_back({ order.Bot, order.Target, now + (order.Why == Reason::NoOutcome ? config.NoHitHoldMs : config.RetryHoldMs), order.Id, order.Attempt, false });
         }
         std::erase_if(_state.Refusals, [&](Refusal const& refusal)
         {
@@ -273,7 +304,7 @@ namespace BotTargetPlan
         {
             for (Reach const& reach : dealer.Reaches)
                 if (reach.Enemy == enemy)
-                    return &reach;
+                    return dealer.Held && !reach.FromSpot ? nullptr : &reach;
             return nullptr;
         }
     }
@@ -473,6 +504,11 @@ namespace BotTargetPlan
                         seen += rate * BotPriorityEnemy::Seen(double(After(now, open->IssuedMs) ? now - open->IssuedMs : 0u) / 1000.0 - double(config.ShareReactSec));
                         continue;
                     }
+                    // A dealer on its way to another of them, without a hit on it yet, is not turned round: its walk so far would be lost.
+                    if (Order const* const open = lane.OpenOrderOf(dealer->Bot); open && open->Party == party.Guid && !open->Pick.Damage)
+                        if (Enemy const* const other = party.FindEnemy(open->Target); other && other->Kind == UnitKind::Priority && other->SecondCastSec > 0.0f
+                            && !other->NoDamage && other->Health && ReachOf(*dealer, other->Guid))
+                            continue;
                     // Away from the stack a dealer walks when it is there before the stack and the casts take more health than its walk.
                     bool const walks = enemy.Away && !reach->FromSpot;
                     float const walkSec = walks ? reach->DistanceYd / config.RunYdPerSec : 0.0f;
@@ -555,7 +591,7 @@ namespace BotTargetPlan
                     for (Dealer const* dealer : free)
                     {
                         Reach const* const reach = ReachOf(*dealer, caster->Guid);
-                        if (!reach || !dealer->Kicks || taken.count(dealer->Bot) || Refused(lane, dealer->Bot, caster->Guid, now))
+                        if (!reach || dealer->Held || !dealer->Kicks || taken.count(dealer->Bot) || Refused(lane, dealer->Bot, caster->Guid, now))
                             continue;
                         Order const* const open = lane.OpenOrderOf(dealer->Bot);
                         int const tier = open && open->Target == caster->Guid && open->Pick.Role == TargetRole::Escort ? 0 : 1;

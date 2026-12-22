@@ -202,6 +202,9 @@ public:
     /// margin (\a outNearest, nullptr when none is near; \a outMargin its 2D distance minus its aggro radius plus
     /// `BOT_DUNGEON_CLEAR_SPOT_MARGIN`, negative = it reaches the point). True for a bot outside a run.
     bool MemberSpotClear(Player* bot, float x, float y, float z, Creature*& outNearest, float& outMargin);
+    /// Whether one of the places at melee reach round \a target that a melee \a bot takes (`BotAI::MeleeGatePick`) is clear by
+    /// `MemberSpotClear`: with none it stands out, and an order to strike \a target cannot be carried out.
+    bool MeleeSpotOpen(Player* bot, Unit const* target);
     /// The un-engaged encounter boss whose aggro radius (`Creature::GetAttackDistance` + `BOT_DUNGEON_CLEAR_SPOT_MARGIN`)
     /// the walk along \a points (a member's chase spline) enters, with the first point inside it, or null. Only for a member
     /// of a dungeon run on the run's map; a boss pulls the whole encounter, so its radius is kept whatever the sight. The

@@ -175,6 +175,8 @@ public:
     static void NoteTrackedAura(Player* player, Aura const* aura, bool applied, uint8 removeMode);
     /// This bot's damage a second in its current fight (0: no damage yet); the target planner sizes add shares by it.
     float FightDamageRate() const;
+    /// This bot's damage in its current fight, on every enemy.
+    uint64 FightDamage() const { return _fightDamage; }
     /// This bot's effective healing in its current fight, and since when it measures the fight (0: out of combat).
     uint64 FightHealing() const { return _fightHealing; }
     uint32 FightSinceMs() const { return _fightDamageSinceMs ? _fightDamageSinceMs : _fightHealingSinceMs; }

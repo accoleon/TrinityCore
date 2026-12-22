@@ -359,6 +359,7 @@ TEST_CASE("Target lane: acknowledgement, the first damage fires, the close takes
     REQUIRE(f.Orders.Find(a)->State == OrderState::Landed);
     REQUIRE(f.Orders.Find(b)->State == OrderState::Missed);
     REQUIRE(f.Orders.Find(b)->Why == Reason::NoOutcome);
+    REQUIRE(f.Orders.Find(b)->Pick.ClosedBy == Reason::OtherOrder);
     REQUIRE(f.OpenOf(Guid(1))->Target == Echo1);
     REQUIRE(f.OpenOf(Guid(2))->Target == Echo1);
 }
@@ -1344,6 +1345,150 @@ TEST_CASE("Target planner: no order on an enemy the member does not reach", "[bo
     Fixture g;
     std::vector<Dealer> dealers = { MakeDealer(1, true, 100.0f, { Nekzali }), MakeDealer(2, true, 100.0f, {}) };
     REQUIRE(g.PlanAndCommit(Fight({ MakeEnemy(Nekzali, 259927, UnitKind::Boss, 0, 1000000) }, dealers)).size() == 1);
+}
+
+TEST_CASE("Target planner: a dealer on its way to one kill-first creature is not turned round to another", "[bottarget]")
+{
+    // The creature summoned later is listed first. One dealer goes to the only creature there; the next one is another dealer's.
+    ObjectGuid const next = Guid(906);
+    Snapshot stand = Stand(5000000, 400000.0f, 14.0f);
+    Fixture f;
+    f.PlanAndCommit(stand);
+    REQUIRE(CountOn(f.PlanAndCommit(stand), StackEffigy, BotOrder::TargetRole::Focus) == 1);
+    ObjectGuid sent;
+    for (Dealer const& dealer : stand.Parties[0].Dealers)
+        if (f.OpenOf(dealer.Bot)->Target == StackEffigy)
+            sent = dealer.Bot;
+    Enemy second = *stand.Parties[0].FindEnemy(StackEffigy);
+    second.Guid = next;
+    stand.Parties[0].Enemies.insert(stand.Parties[0].Enemies.begin(), second);
+    for (Dealer& dealer : stand.Parties[0].Dealers)
+        dealer.Reaches.push_back({ next, 3.0f, true });
+    stand.NowMs += 500;
+    std::vector<Order> const both = f.PlanAndCommit(stand);
+    REQUIRE(f.OpenOf(sent)->Target == StackEffigy);
+    REQUIRE(CountOn(both, StackEffigy, BotOrder::TargetRole::Focus) == 1);
+    REQUIRE(CountOn(both, next, BotOrder::TargetRole::Focus) == 1);
+}
+
+TEST_CASE("Target planner: a dealer whose place is taken strikes only what it reaches from there", "[bottarget]")
+{
+    // The kill-first creature stands 4 yd of walk away, the creature of the pack beside the dealers. The second dealer holds its shelter.
+    Fixture f;
+    Snapshot trash = AwayFight(4.0f, 40000000, -1.0f);
+    std::vector<Dealer>& dealers = trash.Parties[0].Dealers;
+    for (Dealer& dealer : dealers)
+        dealer.Reaches = { { AwayEffigy, 4.0f, false }, { PackSpirit, 3.0f, true } };
+    dealers[1].Held = true;
+    f.PlanAndCommit(trash);
+    REQUIRE(f.OpenOf(Guid(1))->Target == AwayEffigy);
+    REQUIRE(f.OpenOf(Guid(2))->Target == PackSpirit);
+    REQUIRE(f.OpenOf(Guid(3))->Target == AwayEffigy);
+    // It gets no order when nothing stands in its reach, and one again once its feet are its own.
+    dealers[1].Reaches = { { AwayEffigy, 4.0f, false } };
+    trash.NowMs += 500;
+    f.PlanAndCommit(trash);
+    REQUIRE(f.OpenOf(Guid(2)) == nullptr);
+    dealers[1].Held = false;
+    trash.NowMs += 500;
+    f.PlanAndCommit(trash);
+    REQUIRE(f.OpenOf(Guid(2))->Target == AwayEffigy);
+}
+
+TEST_CASE("Target planner: a member whose place is taken brings in no caster", "[bottarget]")
+{
+    ObjectGuid const caster = Guid(903);
+    Enemy guard = MakeEnemy(caster, 241814, UnitKind::Guard, 0, 900000);
+    guard.Escorts = 1;
+    std::vector<Dealer> dealers = { MakeDealer(1, true, 1000.0f, { caster }, 10.0f), MakeDealer(2, true, 1000.0f, { caster }, 30.0f) };
+    for (Dealer& dealer : dealers)
+        dealer.Kicks = true;
+    dealers[0].Held = true;
+    Snapshot fight = Fight({ guard }, dealers);
+    fight.Parties[0].Encounter = 0;
+    fight.Parties[0].Trash = true;
+    Fixture f;
+    f.PlanAndCommit(fight);
+    REQUIRE(f.OpenOf(Guid(1)) == nullptr);
+    REQUIRE(f.OpenOf(Guid(2))->Target == caster);
+}
+
+TEST_CASE("Target lane: an order on trash nothing comes of ends while the dealer's damage goes elsewhere", "[bottarget]")
+{
+    ObjectGuid const first = Guid(904);
+    ObjectGuid const second = Guid(905);
+    std::vector<Enemy> const enemies = { MakeEnemy(first, 245567, UnitKind::Priority, 0, 900000), MakeEnemy(second, 245855, UnitKind::Priority, 1, 900000) };
+    auto const at = [&](uint32 ms, uint64 damage, bool trash = true)
+    {
+        Dealer dealer = MakeDealer(1, false, 1000.0f, {});
+        dealer.Reaches = { { first, 14.0f, false }, { second, 2.0f, true } };
+        dealer.FightDamage = damage;
+        Snapshot fight = Fight(enemies, { dealer }, Now + ms);
+        fight.Parties[0].Trash = trash;
+        return fight;
+    };
+    Config const config;
+    // 14 yd are a walk of 2 s.
+    uint32 const endsMs = config.NoHitMs + uint32(14.0f / config.RunYdPerSec * 1000.0f);
+
+    Fixture f;
+    f.PlanAndCommit(at(0, 100));
+    uint64 const id = f.OpenOf(Guid(1))->Id;
+    REQUIRE(f.OpenOf(Guid(1))->Target == first);
+    f.TheLane.Ack(id, Reason::None, Now);
+    f.PlanAndCommit(at(0, 100));
+    f.PlanAndCommit(at(endsMs, 90000));
+    REQUIRE(f.OpenOf(Guid(1))->Id == id);
+    f.PlanAndCommit(at(endsMs + 1, 90000));
+    REQUIRE(f.Orders.Find(id)->State == OrderState::Refused);
+    REQUIRE(f.Orders.Find(id)->Why == Reason::NoOutcome);
+    REQUIRE(f.OpenOf(Guid(1))->Target == second);
+    // Not that creature again before the hold is over.
+    f.TheLane.Ack(f.OpenOf(Guid(1))->Id, Reason::None, Now + endsMs + 1);
+    f.PlanAndCommit(at(endsMs + config.NoHitHoldMs, 90000));
+    REQUIRE(f.OpenOf(Guid(1))->Target == second);
+    f.PlanAndCommit(at(endsMs + config.NoHitHoldMs + 2, 90000));
+    REQUIRE(f.OpenOf(Guid(1))->Target == first);
+
+    // A dealer that deals no damage at all waits with its order: for the tank's first strike, or on its way.
+    Fixture g;
+    g.PlanAndCommit(at(0, 100));
+    uint64 const waiting = g.OpenOf(Guid(1))->Id;
+    g.TheLane.Ack(waiting, Reason::None, Now);
+    g.PlanAndCommit(at(0, 100));
+    g.PlanAndCommit(at(3 * endsMs, 100));
+    REQUIRE(g.OpenOf(Guid(1))->Id == waiting);
+    // So does one with a hit on it.
+    g.TheLane.ReportDamage(waiting, 50, Now + 3 * endsMs);
+    g.PlanAndCommit(at(4 * endsMs, 90000));
+    REQUIRE(g.OpenOf(Guid(1))->Id == waiting);
+
+    // In an encounter the order stays.
+    Fixture h;
+    h.PlanAndCommit(at(0, 100, false));
+    uint64 const boss = h.OpenOf(Guid(1))->Id;
+    h.TheLane.Ack(boss, Reason::None, Now);
+    h.PlanAndCommit(at(0, 100, false));
+    h.PlanAndCommit(at(3 * endsMs, 90000, false));
+    REQUIRE(h.OpenOf(Guid(1))->Id == boss);
+}
+
+TEST_CASE("Target lane: an order whose target died to it is landed, one without damage refused{target_dead}", "[bottarget]")
+{
+    Fixture f;
+    std::vector<Dealer> dealers = { MakeDealer(1, true, 100.0f, { Echo1 }), MakeDealer(2, true, 100.0f, { Echo1 }) };
+    f.PlanAndCommit(Fight({ MakeEnemy(Echo1, 263050, UnitKind::Priority, 0, 400000) }, dealers));
+    uint64 const a = f.OpenOf(Guid(1))->Id;
+    uint64 const b = f.OpenOf(Guid(2))->Id;
+    f.TheLane.Ack(a, Reason::None, Now + 100);
+    f.TheLane.Ack(b, Reason::None, Now + 100);
+    f.TheLane.ReportDamage(a, 1000, Now + 200);
+    f.TheLane.Ack(a, Reason::TargetDead, Now + 200);
+    f.TheLane.Ack(b, Reason::TargetDead, Now + 200);
+    REQUIRE(f.Orders.Find(a)->State == OrderState::Landed);
+    REQUIRE(f.Orders.Find(a)->Why == Reason::TargetGone);
+    REQUIRE(f.Orders.Find(b)->State == OrderState::Refused);
+    REQUIRE(f.Orders.Find(b)->Why == Reason::TargetDead);
 }
 
 TEST_CASE("BotTargetPlan: a rooted dealer breaks the prison it reaches first", "[BotTargetOrders]")

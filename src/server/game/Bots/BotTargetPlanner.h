@@ -66,7 +66,9 @@
 /// from the tank (`Enemy::Escorts`) is given that many kickers, melee or ranged, before the other guards and out of their count.
 /// A dealer holds at most one open order. It acknowledges on its next tick (`Accepted`, or `Refused` with the reason the
 /// executor found: dead, stunned, out of range, the target dead); a dealer that refused a target is not ordered to it again
-/// for `RetryHoldMs`, and its slot on an add goes to the next candidate as a reassignment. The order's outcome is the
+/// for `RetryHoldMs`, and its slot on an add goes to the next candidate as a reassignment. On trash a dealer whose place is taken
+/// (`Dealer::Held`) is ordered only to what it strikes from there, and an order that brought no damage in the time its walk and
+/// `NoHitMs` take, while the dealer's damage went elsewhere, ends as refused{no_outcome} for `NoHitHoldMs`. The order's outcome is the
 /// damage its bot dealt to the target while it held it: `Fired` at the first damage, `Landed` when it closes with damage,
 /// `Missed` when it closes with none.
 ///
@@ -137,7 +139,7 @@ namespace BotTargetPlan
     {
         ObjectGuid Enemy;
         float DistanceYd = 0.0f;
-        bool FromSpot = false;          // within its attack reach from where it stands (a caster's cast range, a melee's swing)
+        bool FromSpot = false;          // within its attack reach and sight from where it stands (a caster's cast range, a melee's swing)
         float KickWalkYd = -1.0f;       // the walk until its interrupt reaches it (negative: the whole distance)
 
         float WalkToKickYd() const { return KickWalkYd < 0.0f ? DistanceYd : KickWalkYd; }
@@ -159,6 +161,8 @@ namespace BotTargetPlan
         bool Ranged = false;
         bool TurnsLast = false;         // it leaves the priority enemy after the others (`BotPriorityEnemy::TurnsLast`)
         bool Rooted = false;            // it cannot walk: it strikes what it reaches from where it stands
+        bool Held = false;              // Trash: its feet belong to a root or a mechanic: only an enemy with `Reach::FromSpot` is one for it
+        uint64 FightDamage = 0;         // its damage in this fight, on every enemy
         bool Kicks = false;             // it has an interrupt
         uint32 KickLeftMs = 0;          // its cooldown left
         float RatePerSec = 0.0f;        // its measured damage a second in this fight (0: not measured yet)
@@ -196,6 +200,8 @@ namespace BotTargetPlan
     {
         uint32 AckTimeoutMs = 1500;     // an order not acknowledged within this: refused{unknown}
         uint32 RetryHoldMs = 4000;      // a dealer that refused a target is not ordered to it again this long
+        uint32 NoHitMs = 6000;          // Trash: an accepted order without a hit ends after this and its walk, while the dealer deals damage
+        uint32 NoHitHoldMs = 12000;     // and the dealer is not ordered to that enemy again this long
         float ReactionSec = 2.0f;       // the time a dealer needs to turn, walk and cast at a new add
         float MinSec = 4.0f;            // the least time an add is sized for
         float Margin = 1.0f;            // the add's need counts this much over its health a second
@@ -375,11 +381,20 @@ namespace BotTargetPlan
         float LossPerSec = 0.0f;        // over the last seconds
     };
 
+    /// An accepted order without a hit.
+    struct Unhit
+    {
+        uint32 SinceMs = 0;             // its acceptance, or its dealer's new fight
+        uint32 WalkMs = 0;              // the dealer's walk to the enemy then
+        uint64 FightDamage = 0;         // the dealer's damage then
+    };
+
     struct State
     {
         std::vector<Refusal> Refusals;                  // bot-state: owner State
         std::vector<ObjectGuid> Parties;                // bot-state: owner State
         std::map<ObjectGuid, Watched> Enemies;          // bot-state: owner State
+        std::map<uint64, Unhit> UnhitOrders;            // the accepted orders without a hit, by order id
         std::map<ObjectGuid, ObjectGuid> Priority;      // bot-state: owner State - party -> its stand's priority enemy
     };
 
@@ -403,7 +418,7 @@ namespace BotTargetPlan
         void Ack(uint64 id, Reason refusal, uint32 nowMs);
 
         /// The controller's sweep before a plan: ack timeouts, fired at the first damage, orders whose bot or target is
-        /// gone close with their outcome, refusals noted for the planner.
+        /// gone close with their outcome, orders nothing comes of end, refusals noted for the planner.
         void Sweep(Snapshot const& snapshot, Config const& config);
         /// Applies a plan: orders kept as they are, closes the ones the plan no longer has (their outcome from the
         /// damage), issues the new ones. A party not in \a snapshot has its orders closed.
@@ -420,6 +435,9 @@ namespace BotTargetPlan
         void Close(Order& order, Reason why, uint32 nowMs);
 
     private:
+        /// Whether \a dealer's accepted \a order on trash has gone without a hit for longer than its walk and `NoHitMs`.
+        bool NothingComes(Order const& order, Dealer const& dealer, Config const& config, uint32 nowMs);
+
         BotOrder::Board& _board;
         State& _state;
     };

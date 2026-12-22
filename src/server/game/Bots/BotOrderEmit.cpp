@@ -118,6 +118,8 @@ namespace BotOrder
                         .UInt("damage", order.Pick.Damage).UInt("share", order.Pick.Share).UInt("need_rate", order.Pick.NeedRate)
                         .UInt("eta_ms", order.Pick.EtaMs)
                         .Int("first_damage_in_ms", order.Pick.FirstDamageMs ? Diff(order.Pick.FirstDamageMs, order.IssuedMs) : -1);
+                    if (order.Pick.ClosedBy != Reason::None)
+                        event.Str("closed_by", ReasonName(order.Pick.ClosedBy));
                     break;
                 case OrderKind::Tank:
                     event.Str("role", TankRoleName(order.Tank.Role)).Str("boss", order.Tank.BossName).Str("from", order.Tank.FromName)
