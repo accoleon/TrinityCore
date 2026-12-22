@@ -3906,7 +3906,7 @@ public:
                     auraCaster = bot->FindNearestCreature(*casterEntry, 60.0f, true);
                 if (!auraCaster)
                 {
-                    handler->PSendSysMessage("No creature %u near '%s'.", *casterEntry, normalized.c_str());
+                    handler->PSendSysMessage("No creature %u near '%s'.", casterEntry.value_or(0), normalized.c_str());
                     handler->SetSentErrorMessage(true);
                     return false;
                 }
