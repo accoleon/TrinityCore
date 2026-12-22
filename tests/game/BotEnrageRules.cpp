@@ -86,10 +86,11 @@ TEST_CASE("BotEnrageRules: a projected fight counts what a death gives until it 
     fight.DrawSec = 2.0;
     fight.D1 = 1e6;
     fight.AoeExp = 0.45;
+    fight.Heal = 300e3;
     auto const deaths = [&](std::vector<Remover> removers, SimResult* result)
     {
         fight.Removers = std::move(removers);
-        std::vector<Body> bodies = { { true, 1.5e6, 1.5e6, 1.0 }, { false, 1e6, 1e6, 0.25 } };
+        std::vector<Body> bodies = { { true, 1.5e6, 1.5e6, 1.0, 1.0, { 1.0, 1.0, 0.0, 0.0, 0.0, 0.9 } }, { false, 1e6, 1e6, 0.25 } };
         Step(fight, { strong, young, young, young }, bodies, result);
         return bodies[0].Deaths;
     };
