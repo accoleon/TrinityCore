@@ -71,8 +71,9 @@ when knows(3408) and self_level >= 10 and ready(3408) and not in_combat and not 
 # Brewmaster nine times a run, before the pull and whenever it fell off) and Slice and Dice 315496 is cast before the pull
 # (the reference: 99% uptime from three casts). A rogue whose spellbook holds only the older Tricks of the Trade 57934
 # (a 30 s redirect) casts it on the tank on cooldown in combat.
-when knows(1224098) and ready(1224098) and group_tank and not target_aura(1224098) -> cast 1224098 group_tank
-when knows(57934) and not knows(1224098) and ready(57934) and group_tank and in_combat and not target_aura(57934) -> cast 57934 group_tank
+# Both wait for the tank within 30 yd: a cast the core refuses for sight or range ends the walk before every row below.
+when knows(1224098) and ready(1224098) and group_tank and count(party_members, role == tank and distance <= 30) >= 1 and not target_aura(1224098) -> cast 1224098 group_tank
+when knows(57934) and not knows(1224098) and ready(57934) and group_tank and count(party_members, role == tank and distance <= 30) >= 1 and in_combat and not target_aura(57934) -> cast 57934 group_tank
 when knows(315496) and ready(315496) and not in_combat and not movement_is_mounted and is_in_instance and not has_aura(315496) and affordable(315496) -> cast 315496
 # At a chained gather's stand (`pull_gather` 2) Blade Flurry and Roll the Bones are up before the pack reaches the Rogue: the
 # reference Outlaw casts them 2.7 and 1.7 s before its stands.
