@@ -52,6 +52,7 @@
 #include "CreatureGroups.h"
 #include "CreatureMissChance.h"
 #include "DB2Stores.h"
+#include "ExtraAttackRules.h"
 #include "Formulas.h"
 #include "GameObjectAI.h"
 #include "GameTime.h"
@@ -466,7 +467,8 @@ void Unit::Update(uint32 p_time)
             ObjectGuid targetGuid = itr->first;
             uint32 count = itr->second;
             extraAttacksTargets.erase(itr);
-            if (Unit* victim = ObjectAccessor::GetUnit(*this, targetGuid))
+            if (Unit* victim = ObjectAccessor::GetUnit(*this, targetGuid);
+                victim && ExtraAttackRules::Lands(victim->IsAlive(), IsValidAttackTarget(victim), IsWithinMeleeRange(victim)))
                 HandleProcExtraAttackFor(victim, count);
         }
         _lastExtraAttackSpell = 0;

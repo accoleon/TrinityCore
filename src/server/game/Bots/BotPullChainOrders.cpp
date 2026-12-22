@@ -28,6 +28,7 @@
 #include "BotWayRules.h"
 #include "Creature.h"
 #include "Group.h"
+#include "InstanceScript.h"
 #include "Map.h"
 #include "MotionMaster.h"
 #include "ObjectAccessor.h"
@@ -164,7 +165,7 @@ bool BotPullChainOrders::ToPuller(Player* bot, Run& run)
     Creature const* attacker = nullptr;
     for (Unit const* unit : bot->getAttackers())
         if (Creature const* const creature = unit ? unit->ToCreature() : nullptr; creature && creature->IsAlive() && !creature->IsControlledByPlayer()
-            && creature->GetVictim() == bot && (!attacker || bot->GetExactDist2d(creature) < bot->GetExactDist2d(attacker)))
+            && !creature->IsSessile() && creature->GetVictim() == bot && (!attacker || bot->GetExactDist2d(creature) < bot->GetExactDist2d(attacker)))
             attacker = creature;
     float const pullerYd = bot->GetExactDist2d(tank);
     // A puller on its walk back brings the whole pack to the stand, where this member is or goes.
@@ -190,9 +191,31 @@ bool BotPullChainOrders::ToPuller(Player* bot, Run& run)
     if (!was)
         RunRow("pull", "chain", bot, run.Group, run.InstanceId).Str("result", "member_to_puller").UInt("chain", run.Chain.ChainId)
             .UInt("entry", attacker->GetEntry()).UInt("spawn_id", uint32(attacker->GetSpawnId())).Real("creature_yd", bot->GetExactDist2d(attacker))
-            .UInt("attackers", uint32(bot->getAttackers().size())).Real("puller_yd", pullerYd).Real("leg_yd", legYd)
+            .UInt("attackers", uint32(bot->getAttackers().size())).Bool("held", run.Chain.StandAtMs != 0).Real("puller_yd", pullerYd).Real("leg_yd", legYd)
             .Real("hp_pct", bot->GetHealthPct()).Emit();
     return true;
+}
+
+bool BotPullChainOrders::HeldToPuller(Player* bot, Run& run)
+{
+    if (run.Wipe || run.Ending || !run.Chain.StandAtMs || run.Tank == bot->GetGUID())
+        return false;
+    Player const* const tank = ObjectAccessor::GetPlayer(*bot, run.Tank);
+    if (!tank || !tank->IsAlive() || !tank->IsInCombat() || tank->GetMap() != bot->GetMap())
+        return false;
+    // A boss encounter's own orders place its members.
+    if (InstanceScript const* const script = bot->GetInstanceScript(); script && script->IsEncounterInProgress())
+        return false;
+    uint32 attackers = 0;
+    float farYd = 0.0f;
+    for (Unit const* unit : bot->getAttackers())
+        if (Creature const* const creature = unit ? unit->ToCreature() : nullptr; creature && creature->IsAlive() && !creature->IsControlledByPlayer()
+            && !creature->IsSessile() && creature->GetVictim() == bot)
+        {
+            ++attackers;
+            farYd = std::max(farYd, creature->GetExactDist2d(tank));
+        }
+    return Rules::GoesToHeldPuller(attackers, farYd, bot->GetExactDist2d(tank)) && ToPuller(bot, run);
 }
 
 Position BotPullChainOrders::MemberWaitOf(Player* bot, Run& run)
@@ -784,7 +807,12 @@ bool BotPullChainOrders::OwnsMovement(Player* bot)
     uint32 const now = getMSTime();
     if (!Rules::OwnsMember(PhaseOf(run), run.Tank == bot->GetGUID(), run.Pack.empty(), getMSTimeDiff(run.Chain.ChainStartMs, now) - run.Pull.Jail.HeldMs,
         !run.Pull.WalkCarryBoss.IsEmpty()))
-        return false;
+    {
+        if (!HeldToPuller(bot, run))
+            return false;
+        WalkToWait(bot, run, run.Chain.MemberWait[bot->GetGUID()].PullerStep);
+        return true;
+    }
 
     BotInstanceController& controller = *entry.Controller();
     // The tagger of a `Party` stand tags its packs first, then walks to the stand with them at its heels.

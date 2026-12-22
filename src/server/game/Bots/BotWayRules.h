@@ -48,6 +48,14 @@ namespace BotWayRules
     /// A member with no way round stands at most this long, then the creature is let go for the next time span: the party needs it
     /// at the fight.
     constexpr uint32 HOLD_MAX_MS = 6000;
+    /// Before a patrol, and in a pocket the search over the floor found no way out of, it stands longer: a patrol walks on, and a member that
+    /// walks out of the pocket brings the creature to a fight far off, or to nobody.
+    constexpr uint32 HOLD_PATROL_MS = 20000;
+    constexpr uint32 HOLD_POCKET_MS = 30000;
+    constexpr uint32 HoldMaxMs(bool patrol, bool pocket)
+    {
+        return patrol ? HOLD_PATROL_MS : pocket ? HOLD_POCKET_MS : HOLD_MAX_MS;
+    }
     /// A place to stand is free of every patrol for this long.
     constexpr float STAND_FREE_SEC = 8.0f;
     /// A member that stepped back before a patrol goes on to a waypoint for this long only where no patrol comes in `STAND_FREE_SEC`: past it the
@@ -70,6 +78,8 @@ namespace BotWayRules
     /// The search over the floor of a member that stands before a standing creature with no way round of one point, again after `FLOOR_FIND_MS`:
     /// it leads out of a pocket between packs, away from the goal first, so it may be longer and lead farther aside than a puller's.
     constexpr uint32 FLOOR_FIND_MS = 2000;
+    /// In a pocket it is made again after this long: the packs round it stand.
+    constexpr uint32 FLOOR_POCKET_MS = 10000;
     inline BotPullApproach::RoundConfig FloorSearch()
     {
         BotPullApproach::RoundConfig config;

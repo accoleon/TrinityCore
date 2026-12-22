@@ -338,7 +338,7 @@ bool BotWayOrders::Owns(Player* bot)
             return true;
         }
         member.Floor.clear();
-        if (getMSTimeDiff(member.SinceMs, now) >= (member.FloorMs || member.WalkedAt ? BotWayRules::WALKED_MAX_MS : OWN_MAX_MS))
+        if (getMSTimeDiff(member.SinceMs, now) >= (member.FloorMs || member.WalkedAt || member.HoldMs ? BotWayRules::WALKED_MAX_MS : OWN_MAX_MS))
             return Release(bot, run, member, "too_long");
     }
     // The whole walk from here: what it meets, each where it is met.
@@ -409,7 +409,7 @@ bool BotWayOrders::Owns(Player* bot)
     }
     // The way over the floor round every creature that stands: it leads out of a pocket no single point leads out of.
     if (!into && !member.WalkedAt && !blocker.Walks() && first.AtYd <= BotWayRules::HOLD_YD
-        && (!member.FloorMs || getMSTimeDiff(member.FloorMs, now) >= BotWayRules::FLOOR_FIND_MS))
+        && (!member.FloorMs || getMSTimeDiff(member.FloorMs, now) >= (member.Pocket ? BotWayRules::FLOOR_POCKET_MS : BotWayRules::FLOOR_FIND_MS)))
     {
         member.FloorMs = now ? now : 1;
         BotPullApproach::Point const from{ bot->GetPositionX(), bot->GetPositionY() };
@@ -421,6 +421,7 @@ bool BotWayOrders::Owns(Player* bot)
                 stand.push_back({ body.Places[0].X, body.Places[0].Y, std::min(body.Radius, std::max(0.0f, yd - 0.1f)), body.Id });
         BotPullApproach::RoundWay round = BotPullApproach::Round(from, bot->GetPositionZ(), { member.GoalX, member.GoalY }, stand,
             BotPullApproachOrders::FloorSteps(bot), BotWayRules::FloorSearch());
+        member.Pocket = !round.Found;
         while (!round.Waypoints.empty() && bot->GetExactDist2d(round.Waypoints.front().X, round.Waypoints.front().Y) <= REACHED_YD)
             round.Waypoints.erase(round.Waypoints.begin());
         if (round.Found && !round.Waypoints.empty())
@@ -473,7 +474,7 @@ bool BotWayOrders::Owns(Player* bot)
     }
     if (!member.HoldMs)
         member.HoldMs = now ? now : 1;
-    if (getMSTimeDiff(member.HoldMs, now) >= BotWayRules::HOLD_MAX_MS)
+    if (getMSTimeDiff(member.HoldMs, now) >= BotWayRules::HoldMaxMs(blocker.Walks(), member.Pocket))
     {
         // Every creature on the way: one of a pair let go alone, the other holds it again.
         member.LetGo.clear();
@@ -508,7 +509,7 @@ bool BotWayOrders::Owns(Player* bot)
     member.WayX = bot->GetPositionX();
     member.WayY = bot->GetPositionY();
     Stand(bot);
-    Row(bot, run, member, "hold", &blocker, &first);
+    Row(bot, run, member, !blocker.Walks() && member.Pocket ? "hold_pocket" : "hold", &blocker, &first);
     return true;
 }
 

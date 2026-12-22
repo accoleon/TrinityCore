@@ -213,6 +213,13 @@ namespace BotPullChainRules
     constexpr float PULLER_WAY_STEP_YD = 4.0f;
     constexpr float PULLER_WAY_LEG_YD = 20.0f;
     constexpr bool GoesToPuller(bool tagger, bool attacked, float pullerYd) { return !tagger && attacked && pullerYd > PULLER_BESIDE_YD; }
+    /// The same at the stand, where members fight from their own places: only where the puller's taunt does not answer it, a creature out of
+    /// the taunt's reach (\a creatureYd: to the puller, the farthest of them) or a second one on the member (\a attackers).
+    constexpr float PULLER_TAUNT_YD = 28.0f;
+    constexpr bool GoesToHeldPuller(uint32 attackers, float creatureYd, float pullerYd)
+    {
+        return attackers && pullerYd > PULLER_BESIDE_YD && (attackers > 1 || creatureYd > PULLER_TAUNT_YD);
+    }
     /// How far the member walks on such a way \a wayYd long, sampled every `PULLER_WAY_STEP_YD`: up to the last point before one within an
     /// undrawn creature's reach, a leg of `PULLER_WAY_LEG_YD` at most, and to `PULLER_BESIDE_YD` of the puller. 0: it stays.
     template<typename ClearAt>

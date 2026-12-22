@@ -187,3 +187,27 @@ TEST_CASE("Way: the search over the floor leads out of a pocket the puller's sea
     walk.push_back(to);
     REQUIRE(FirstOnWalk(from, walk, threats) == -1);
 }
+
+TEST_CASE("Way: a member stands longer before a patrol and in a closed pocket than before a creature it can only pass", "[botway]")
+{
+    using namespace BotWayRules;
+    // A patrol 10 yd on whose radius the member's way enters, walking off at 2.5 yd/s, is past before the member gives up.
+    CHECK(HoldMaxMs(true, false) == HOLD_PATROL_MS);
+    CHECK(HoldMaxMs(true, true) == HOLD_PATROL_MS);
+    CHECK(HoldMaxMs(false, true) == HOLD_POCKET_MS);
+    CHECK(HoldMaxMs(false, false) == HOLD_MAX_MS);
+    Body patrol;
+    patrol.Radius = 19.5f;
+    for (float sec = 0.0f; sec <= 30.0f; sec += 1.0f)
+        patrol.Places.push_back({ 0.0f, 21.0f + 2.5f * sec, sec, 0.0f });
+    std::vector<Step> const way{ { 0.0f, 0.0f, 0.0f }, { 0.0f, 45.0f, 0.0f } };
+    auto const all = [](Body const&, BotPatrolRules::TrackPoint const&, Step const&) { return true; };
+    CHECK(FirstMeeting(way, 7.0f, { patrol }, all).Body == 0);
+    Body later = patrol;
+    for (BotPatrolRules::TrackPoint& at : later.Places)
+        at.Y += 2.5f * float(HOLD_PATROL_MS) / 1000.0f;
+    CHECK(FirstMeeting(way, 7.0f, { later }, all).Body == -1);
+    // The stay fits in the time the lane may lead a member.
+    CHECK(HOLD_POCKET_MS < WALKED_MAX_MS);
+    CHECK(HOLD_PATROL_MS < WALKED_MAX_MS);
+}

@@ -388,6 +388,7 @@ void BotMgr::Initialize()
     sBotOutputModel->Load();
     // The auras and casts that end in an area spell at a known centre (bot_hazard_spell_area).
     BotHazard::LoadSpellAreas();
+    BotDungeonMgr::LoadStrikeAreas();
     // The creatures kept away from and stood in the way of (bot_hazard_creature_reach / _charge).
     BotHazard::LoadCreatureRows();
     // The party enemy ability timeline keys.

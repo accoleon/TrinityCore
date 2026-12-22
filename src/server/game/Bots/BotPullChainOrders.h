@@ -120,6 +120,8 @@ private:
     /// Whether \a bot, a creature on it, goes to the puller (`BotPullChainRules::GoesToPuller`); the point it walks to first is kept
     /// in the run (`State::MemberWay::PullerStep`).
     static bool ToPuller(Player* bot, Run& run);
+    /// The same while the puller holds its stand (`BotPullChainRules::GoesToHeldPuller`).
+    static bool HeldToPuller(Player* bot, Run& run);
     /// How \a bot gets to a `Party` stand: the yards up the tank's trail and whether that leads nearer (`BotPullChainRules::TrailLeads`);
     /// its own way is looked at again when due (`State::MemberWay`).
     static void WayToStand(Player* bot, Run& run, float& trailYd, bool& trailLeads);

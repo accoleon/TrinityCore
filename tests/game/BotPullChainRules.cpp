@@ -297,6 +297,12 @@ TEST_CASE("BotPullChainRules: a member a drawn creature goes for goes to the pul
     REQUIRE(GoesToPuller(false, true, 30.0f));
     REQUIRE_FALSE(GoesToPuller(false, true, PULLER_BESIDE_YD));
     REQUIRE_FALSE(GoesToPuller(false, false, 30.0f));
+    // At the stand one creature within the taunt's reach is the puller's; one beyond it, or a second one, sends the member there.
+    REQUIRE_FALSE(GoesToHeldPuller(1, 20.0f, 18.0f));
+    REQUIRE(GoesToHeldPuller(1, 40.0f, 18.0f));
+    REQUIRE(GoesToHeldPuller(2, 20.0f, 18.0f));
+    REQUIRE_FALSE(GoesToHeldPuller(3, 40.0f, PULLER_BESIDE_YD));
+    REQUIRE_FALSE(GoesToHeldPuller(0, 0.0f, 30.0f));
     REQUIRE_FALSE(GoesToPuller(true, true, 30.0f));
     // A leg at a time, to beside the puller, and never into an undrawn creature's reach.
     REQUIRE(PullerLegYd(45.0f, [](float) { return true; }) == PULLER_WAY_LEG_YD);

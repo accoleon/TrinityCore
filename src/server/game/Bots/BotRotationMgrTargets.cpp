@@ -23,6 +23,7 @@
 #include "BotCombatMetrics.h"
 #include "BotDungeonMgr.h"
 #include "BotEncounter.h"
+#include "BotPickUpRules.h"
 #include "BotPullPlanOrders.h"
 #include "BotInstanceController.h"
 #include "BotOrderEmit.h"
@@ -123,13 +124,12 @@ Unit* BotRotationMgr::ResolvePeelTarget(Player* bot, float range) const
     // victim is a party member other than this bot (and not another party tank) - whatever this
     // bot's threat on it, because a mob the tank touched once and then lost is exactly the one to
     // taunt back. Excluded: the bot's own victim (the own-target rule, `target_loose`, covers it)
-    // and a mob already under a taunt aura of the bot's. The order: on the healer first, then the
-    // nearest, inside the rule's radius.
+    // and a mob already under a taunt aura of the bot's. The order, inside the rule's radius, is
+    // `BotPickUpRules::Before`.
     struct Candidate
     {
         Unit* Target = nullptr;
-        bool OnHealer = false;
-        float Distance = 0.0f;
+        BotPickUpRules::Loose Facts;
     };
     Candidate best;
     // The controller's tank lane gives each boss of its encounter its tank and taunts it: no peel taunt on those.
@@ -160,11 +160,15 @@ Unit* BotRotationMgr::ResolvePeelTarget(Player* bot, float range) const
         if (!on)
             continue;
 
-        bool const onHealer = IsPartyHealer(on);
-        float const distance = bot->GetDistance(mob);
-        if (!best.Target || (onHealer && !best.OnHealer)
-            || (onHealer == best.OnHealer && distance < best.Distance))
-            best = Candidate{ mob, onHealer, distance };
+        BotPickUpRules::Loose facts;
+        facts.OnHealer = IsPartyHealer(on);
+        facts.VictimGapYd = mob->GetExactDist2d(on) - mob->GetMeleeRange(on);
+        facts.SpeedYdSec = mob->GetSpeed(MOVE_RUN);
+        facts.SwingShare = (mob->GetWeaponDamageRange(BASE_ATTACK, MINDAMAGE) + mob->GetWeaponDamageRange(BASE_ATTACK, MAXDAMAGE)) * 0.5f
+            / float(std::max<uint64>(1, on->GetHealth()));
+        facts.TankYd = bot->GetDistance(mob);
+        if (!best.Target || BotPickUpRules::Before(facts, best.Facts))
+            best = Candidate{ mob, facts };
     }
 
     return best.Target;

@@ -21,6 +21,7 @@
 #include "BotDungeonMgrInternal.h"
 #include "BotAreaReach.h"
 #include "BotStandOpener.h"
+#include "DatabaseEnv.h"
 #include "InstanceScript.h"
 #include "ThreatManager.h"
 
@@ -355,6 +356,50 @@ bool BotDungeonMgr::FightsParty(Unit const* target, Group const* group)
     return false;
 }
 
+namespace
+{
+    struct StrikeArea
+    {
+        uint32 Strike = 0;
+        uint32 NeedsAura = 0;       // the strike is another one, or none, without it
+    };
+    /// By the spell that is cast: written once at boot, read by every map thread.
+    std::unordered_multimap<uint32, StrikeArea> g_strikeAreas;
+
+    /// The strike \a spell's script casts round \a caster, null when it has none.
+    SpellInfo const* ScriptStrikeOf(SpellInfo const* spell, WorldObject const* caster)
+    {
+        Unit const* const unit = caster ? caster->ToUnit() : nullptr;
+        SpellInfo const* strike = nullptr;
+        for (auto [it, end] = g_strikeAreas.equal_range(spell->Id); it != end; ++it)
+        {
+            bool const named = it->second.NeedsAura != 0;
+            if (named ? unit && unit->HasAura(it->second.NeedsAura) : !strike)
+                strike = sSpellMgr->GetSpellInfo(it->second.Strike, spell->Difficulty);
+        }
+        return strike;
+    }
+}
+
+void BotDungeonMgr::LoadStrikeAreas()
+{
+    g_strikeAreas.clear();
+    if (QueryResult result = CharacterDatabase.Query("SELECT spell_id, strike_spell_id, needs_aura FROM bot_spell_strike_area"))
+        do
+        {
+            Field* const fields = result->Fetch();
+            uint32 const spell = fields[0].GetUInt32();
+            StrikeArea const area{ fields[1].GetUInt32(), fields[2].GetUInt32() };
+            if (!sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE) || !sSpellMgr->GetSpellInfo(area.Strike, DIFFICULTY_NONE))
+            {
+                TC_LOG_ERROR("bots", "bot_spell_strike_area: spell {} or strike {} does not exist, row skipped", spell, area.Strike);
+                continue;
+            }
+            g_strikeAreas.emplace(spell, area);
+        } while (result->NextRow());
+    TC_LOG_INFO("server.loading", ">> Loaded {} bot spell strike areas", g_strikeAreas.size());
+}
+
 float BotDungeonMgr::EnemyAreaRadius(SpellInfo const* spell, WorldObject* caster, bool& casterCentered)
 {
     casterCentered = false;
@@ -405,6 +450,8 @@ float BotDungeonMgr::EnemyAreaRadius(SpellInfo const* spell, WorldObject* caster
         }
     };
     scan(spell, scan, true);
+    if (SpellInfo const* const strike = ScriptStrikeOf(spell, caster))
+        scan(strike, scan, false);
     return radius;
 }
 
@@ -440,6 +487,9 @@ bool BotDungeonMgr::AreaStrikesAtOnce(SpellInfo const* spell)
         }
     };
     scan(spell, scan, true);
+    for (auto [it, end] = g_strikeAreas.equal_range(spell->Id); it != end; ++it)
+        if (SpellInfo const* const strike = sSpellMgr->GetSpellInfo(it->second.Strike, spell->Difficulty))
+            scan(strike, scan, false);
     return area && atOnce;
 }
 

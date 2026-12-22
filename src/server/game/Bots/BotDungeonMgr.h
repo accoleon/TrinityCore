@@ -242,6 +242,8 @@ public:
     /// The largest radius of \a spell's area effects that select enemies (0 when it has none) for
     /// \a caster; \a casterCentered: that area is centred on the caster rather than on its target.
     static float EnemyAreaRadius(SpellInfo const* spell, WorldObject* caster, bool& casterCentered);
+    /// `bot_spell_strike_area`: the area strike a spell's script casts round the caster, which no effect of the spell names. Read once at boot.
+    static void LoadStrikeAreas();
     /// Whether one of \a spell's enemy area effects (its own or one level of trigger, as `EnemyAreaRadius`) selects
     /// \a candidate once the spell's scripts have filtered the area's targets: Dark Harvest keeps only the enemies afflicted
     /// by the caster's damaging periodic effects, so an undotted creature in its radius is never hit. True when no
@@ -930,6 +932,7 @@ private:
             uint32 WalkedMs = 0;            // it looked for one last
             std::vector<BotPullApproach::WalkPoint> Floor;  // the points still ahead of the way over the floor it follows
             uint32 FloorMs = 0;             // it searched one last
+            bool Pocket = false;            // that search found none
             char const* LogResult = "";
             uint64 LogBody = 0;
         };
