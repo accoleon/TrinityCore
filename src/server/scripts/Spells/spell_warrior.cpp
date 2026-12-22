@@ -788,6 +788,53 @@ class spell_warr_defensive_stance : public AuraScript
     }
 };
 
+// 386164 - Battle Stance (critical strike damage of abilities), 386196 - Berserker Stance (auto attack speed): the stance's last
+// effect is Stance Mastery 1280961's and has no amount without it.
+template <SpellEffIndex Effect, AuraType Type>
+class spell_warr_stance_mastery_effect : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ SPELL_WARRIOR_STANCE_MASTERY }) && ValidateSpellEffect({ { spellInfo->Id, Effect } });
+    }
+
+    static void CalculateAmount(AuraScript const& script, AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/)
+    {
+        if (!script.GetUnitOwner()->HasAura(SPELL_WARRIOR_STANCE_MASTERY))
+            amount = 0;
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_warr_stance_mastery_effect::CalculateAmount, Effect, Type);
+    }
+};
+
+// 1280961 - Stance Mastery: learned or unlearned, the stance that is up takes its new amounts.
+class spell_warr_stance_mastery : public AuraScript
+{
+    static constexpr uint32 BATTLE_STANCE = 386164;
+    static constexpr uint32 BERSERKER_STANCE = 386196;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { BATTLE_STANCE, EFFECT_3 }, { BERSERKER_STANCE, EFFECT_5 } });
+    }
+
+    void Recalculate(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        for (auto const& [stance, index] : { std::pair{ BATTLE_STANCE, EFFECT_3 }, std::pair{ BERSERKER_STANCE, EFFECT_5 } })
+            if (AuraEffect* effect = GetTarget()->GetAuraEffect(stance, index))
+                effect->RecalculateAmount();
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_warr_stance_mastery::Recalculate, EFFECT_0, SPELL_AURA_ANY, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_warr_stance_mastery::Recalculate, EFFECT_0, SPELL_AURA_ANY, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
 // 236279 - Devastator
 class spell_warr_devastator : public AuraScript
 {
@@ -966,6 +1013,10 @@ class spell_warr_execute_refund_rage : public SpellScript
 
     void DetermineKillStatus(DamageInfo const& damageInfo, uint32& /*resistAmount*/, int32& /*absorbAmount*/) const
     {
+        // one refund a use: a second enemy struck through Sweeping Strikes gives none
+        if (damageInfo.GetVictim() != GetExplTargetUnit())
+            return;
+
         bool killed = damageInfo.GetDamage() >= damageInfo.GetVictim()->GetHealth();
         if (killed)
             return;
@@ -1163,6 +1214,30 @@ class spell_warr_slayers_malice : public AuraScript
     {
         DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_warr_slayers_malice::CalcAmount<true>, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER);
         DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_warr_slayers_malice::CalcAmount<false>, EFFECT_1, SPELL_AURA_ADD_PCT_MODIFIER);
+    }
+};
+
+// 383082 - Barbaric Training: "$?c1[... $s1% ... $s2%]?c2[... $s5% ... $s6%][... $s7% ... $s8%]": all name Whirlwind, so each
+// specialization keeps only its own effects.
+class spell_warr_barbaric_training : public AuraScript
+{
+    bool Load() override
+    {
+        return GetUnitOwner()->IsPlayer();
+    }
+
+    void CalcAmount(AuraEffect const* aurEff, SpellEffectValue& amount, bool& /*canBeRecalculated*/) const
+    {
+        ChrSpecialization const spec = GetUnitOwner()->ToPlayer()->GetPrimarySpecialization();
+        ChrSpecialization const effectSpec = aurEff->GetEffIndex() <= EFFECT_1 ? ChrSpecialization::WarriorArms
+            : aurEff->GetEffIndex() <= EFFECT_5 ? ChrSpecialization::WarriorFury : ChrSpecialization::WarriorProtection;
+        if (spec != effectSpec)
+            amount = 0;
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_warr_barbaric_training::CalcAmount, EFFECT_ALL, SPELL_AURA_ANY);
     }
 };
 
@@ -3026,9 +3101,10 @@ class spell_warr_protection_12_1_class_set_ravager : public SpellScript
     }
 };
 
-// 1269314 - Master of Warfare: a single-target melee ability the warrior uses (of the triggered strikes only the Execute damage
-// 260798 and Unhinged's Mortal Strikes 12294 count) upgrades Slam to Heroic Strike (1269391) by chance, never while the upgrade
-// is up. One use rolls once, on its own target: a second enemy it strikes (Sweeping Strikes) does not roll. The chance is not in
+// 1269314 - Master of Warfare: a Mortal Strike 12294 (Unhinged's too), Overpower 7384, Execute (once, with its damage 260798) or
+// pressed Slam 1464 upgrades Slam to Heroic Strike (1269391) by chance, never while the upgrade is up. Heroic Strike itself, which
+// has already spent the upgrade when it hits, Bladestorm and Fervor of Battle's Slam do not roll.
+// One use rolls once, on its own target: a second enemy it strikes (Sweeping Strikes) does not roll. The chance is not in
 // the spell data (ProcChance 101): Warcraft Logs shows a pseudo-random distribution averaging 20% a use (5.57% times the uses
 // since the last upgrade).
 class spell_warr_master_of_warfare : public AuraScript
@@ -3036,6 +3112,8 @@ class spell_warr_master_of_warfare : public AuraScript
     static constexpr uint32 UPGRADE = 1269391;
     static constexpr uint32 EXECUTE_DAMAGE = 260798;
     static constexpr uint32 MORTAL_STRIKE = 12294;
+    static constexpr uint32 OVERPOWER = 7384;
+    static constexpr uint32 SLAM = 1464;
     static constexpr float CHANCE_STEP = 5.57f;
 
     bool CheckProc(ProcEventInfo& eventInfo)
@@ -3044,10 +3122,7 @@ class spell_warr_master_of_warfare : public AuraScript
         if (!procSpell || GetTarget()->HasAura(UPGRADE))
             return false;
         uint32 const procId = procSpell->GetSpellInfo()->Id;
-        if (procSpell->IsTriggered() && procId != EXECUTE_DAMAGE && procId != MORTAL_STRIKE)
-            return false;
-        // Cleave and Colossus Smash strike an area.
-        if (procSpell->GetSpellInfo()->IsAffectingArea())
+        if (procId != EXECUTE_DAMAGE && procId != MORTAL_STRIKE && (procSpell->IsTriggered() || (procId != OVERPOWER && procId != SLAM)))
             return false;
         if (Unit const* const aimed = procSpell->m_targets.GetUnitTarget(); aimed && aimed != eventInfo.GetActionTarget())
             return false;
@@ -4298,6 +4373,9 @@ void AddSC_warrior_spell_scripts()
     RegisterSpellScript(spell_warr_colossus_smash);
     RegisterSpellScript(spell_warr_critical_thinking);
     RegisterSpellScript(spell_warr_defensive_stance);
+    RegisterSpellScript(spell_warr_stance_mastery);
+    RegisterSpellScriptWithArgs((spell_warr_stance_mastery_effect<EFFECT_3, SPELL_AURA_ADD_PCT_MODIFIER>), "spell_warr_battle_stance");
+    RegisterSpellScriptWithArgs((spell_warr_stance_mastery_effect<EFFECT_5, SPELL_AURA_MOD_MELEE_HASTE_NO_REGEN>), "spell_warr_berserker_stance");
     RegisterSpellScript(spell_warr_deft_experience);
     RegisterSpellScript(spell_warr_devastator);
     RegisterSpellScript(spell_warr_enrage_proc);
@@ -4339,6 +4417,7 @@ void AddSC_warrior_spell_scripts()
     RegisterSpellScript(spell_warr_powerful_enrage);
     RegisterSpellScript(spell_warr_spite);
     RegisterSpellScript(spell_warr_slayers_malice);
+    RegisterSpellScript(spell_warr_barbaric_training);
     RegisterSpellScript(spell_warr_raging_blow_cooldown_reset);
     RegisterSpellScript(spell_warr_rallying_cry);
     RegisterSpellScript(spell_warr_rampaging_ruin);

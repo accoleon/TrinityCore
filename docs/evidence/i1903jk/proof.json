@@ -1,0 +1,202 @@
+{
+"462069": [
+"cannot act",
+"modifies label 3959, equipment spells the player does not have; the amount is on a dummy effect of amount 0"
+],
+"462070": [
+"cannot act",
+"every effect has amount 0"
+],
+"1256992": [
+"cannot act",
+"aura types 647 and 648: player against player only"
+],
+"1256978": [
+"cannot act",
+"aura type 647: player against player only"
+],
+"16949": [
+"cannot act",
+"stealth detection: nothing in the dungeon fight detects; the probe moves aura type 154 by 15001"
+],
+"377842": [
+"proven",
+"Bear Form, w5: maximum health 1430209 with the buff 393903, 1243660 after it = 1.150 (expected 1.15); 1.265 while Frenzied Regeneration's 10% is up too"
+],
+"449193": [
+"proven",
+"party run 10: after 233 Bear Form casts the next cat cast was Rake 96 times and Shred 20 times, against Cat Form 77 times; without the talent neither can be cast in Bear Form"
+],
+"441829": [
+"proven",
+"Dreadful Wound's full duration, sampled: with 6600 to 14000 ms in steps of 600 (expected +600 a cast, at most +8000), without 6000 ms and up to 7800 by a Ravage that refreshes"
+],
+"441835": [
+"proven",
+"w5b: 0.52 Ravage a minute from Shred and Swipe in Berserk / 0"
+],
+"1271540": [
+"proven",
+"party run 10 and w5: 'auto attack -> Ravage' 2.5 to 3.9 a minute; 5% raised to 6.5%, the +24 log fits 6.7% (i1903eb)"
+],
+"377847": [
+"proven",
+"w5: 34 Frenzied Regenerations without a button, each as health fell under 40% (40.4 to 49.5% after the first tick), never two within 120 s on one bot (closest 121.3 s)"
+],
+"1232897": [
+"proven",
+"`bots stats`: Lycara's Teachings 378990 effect 1 gives 4% Stamina in Cat Form (expected 4); the bear and moonkin parts use the same handler"
+],
+"1262034": [
+"proven",
+"`bots stats`: Mark of the Wild gives the druid 6 Versatility and others 3 (expected twice)"
+],
+"474678": [
+"proven",
+"a hit of 139547 (15.3% of maximum health, above 12%) healed 91038 = 10.0% of 910380; hits of 11007 healed nothing"
+],
+"1271839": [
+"corrected here",
+"probe: Dreadful Wound with/without 1.242 before, 1.080 after (expected 1.08; the 15% is Balance's)"
+],
+"441845": [
+"corrected here",
+"probe: Swipe and Rake critical strike chance +5, damage 1.10 before and after; the bear's Thrash and Mangle also took +10 critical strike chance and 1.10 in Feral's hands before, not after"
+],
+"325095": [
+"proven",
+"party run 10: of 195 casts with a filled pool 185 left max(0, pool - 2 x damage), e.g. 1549904 -> 0 for a 943533 hit"
+],
+"462088": [
+"cannot act",
+"two dummies; the haste on charge recovery is applied by the core for every monk"
+],
+"124146": [
+"cannot act",
+"allows an off-hand weapon; the two-handed reference build has none"
+],
+"387276": [
+"proven",
+"Expel Harm by missing health, with/without: 40-60% health 12726/7919, 20-40% 14969/8467, 0-20% 19522/9628; ratio 1.61, 1.77, 2.03 (expected 1.5, 1.7, 1.9)"
+],
+"1241136": [
+"proven",
+"party run 10, share of physical hits staggered by health: 80-100% 0.700, 60-80% 0.724, 40-60% 0.745; ratios 1.034 and 1.064 (expected 1.030 and 1.059); offline test"
+],
+"196737": [
+"corrected here",
+"nothing refunded before; w5: 7.3 Purifying Brews a minute at Elevated Stagger, next charge 13495 -> 11495 ms (expected 2 s) / none without. The start of Elevated Stagger is a fit: 73% of the log's brews agree, and 94% of brews on dummies have it against 71% logged"
+],
+"455139": [
+"proven",
+"w5: absorbs 106314 to 142892 (8% of maximum health 1328920 to 1464012 or the purified share) / none without"
+],
+"414131": [
+"proven",
+"w5: 414143 grows by 13309 = 1.0% of 1330960 a step, at most 133096 = 10% / none without"
+],
+"462106": [
+"unproven",
+"aura type 320, amount 100, misc 640: no name, no tooltip, no SimulationCraft use; the same row stands on 11 class passives; nothing shows what it does"
+],
+"462116": [
+"unproven",
+"aura type 320, amount 100, misc 640, as 462106"
+],
+"462110": [
+"cannot act",
+"every effect has amount 0"
+],
+"462115": [
+"cannot act",
+"every effect has amount 0"
+],
+"462104": [
+"cannot act",
+"every effect has amount 0"
+],
+"378211": [
+"proven",
+"Healing Wave, w4: 146.4k on self, 105.2k on others with it; w5 140.1k against 93.5k at 80-100% health"
+],
+"1260874": [
+"proven",
+"Earthliving ticks, w5: 62.9 a minute with, 33.7 without"
+],
+"16196": [
+"proven",
+"w5b: 5.7 returns a minute of 851 mana / none without"
+],
+"101033": [
+"proven",
+"w5b: 5.7 returns a minute of 851 mana / none without"
+],
+"382021": [
+"proven",
+"Earthliving 382024 heals 62.9 a minute, criticals 32.7 a minute at 2.2 times the size; fight table: gone without"
+],
+"383010": [
+"proven",
+"Earth Shield heals on the shaman and on an ally in the same window (1.8 a minute on allies); the shaman holds 383648 beside Water Shield"
+],
+"383016": [
+"cannot act",
+"no creature of the dungeon casts a Curse"
+],
+"281001": [
+"proven",
+"w5b: Execute 281000 pressed 11.2 a minute on an enemy at 30% health, above the 20% of the base spell; the probe moves aura type 332"
+],
+"444772": [
+"proven",
+"Overwhelmed 445836 on the bot's enemies, sampled: 5 stacks of 20 s in 168 of 168 samples; without the talent 28 of 168, the leftovers of the time before"
+],
+"279423": [
+"proven",
+"Rage a swing: normal 24.3, critical 26.5 (reward 6.3, bonus 10 added to the other bonuses = 1.09); area damage -5 in the probe"
+],
+"392792": [
+"proven",
+"w5b: 4.1 refunds a minute of 2.4 to 2.5 Rage / none without"
+],
+"316405": [
+"corrected here",
+"w5b: one use refunded 4.0 Rage for every enemy struck, twice through Sweeping Strikes; now once a use (10% of 40 = 4.0; Critical Thinking's 20% = 8.0 beside it). refund per use on one struck set: 8.0 Rage in 25 uses and 4.0 in 10 before, 4.0 of 40 in all 33 after"
+],
+"389306": [
+"proven",
+"w5b: Execute gives back 8.0 of 40 Rage (20%) 0.99 times a minute / none without"
+],
+"1280961": [
+"corrected here",
+"`bots dmgmods`: Battle Stance's critical strike damage 3 with, 0 without (3 without before); Defensive Stance's 5% off large hits by code"
+],
+"383082": [
+"corrected here",
+"probe: Whirlwind with/without 1.21 before, 1.10 after; Slam and Heroic Strike 1.10 both times"
+],
+"1269314": [
+"corrected here",
+"w5: 321 upgrades from Mortal Strike 41, Slam 2, Execute 162, Overpower 116 and nothing else, 4.7 uses an upgrade; run 9 rolled also on Heroic Strike and Bladestorm"
+],
+"462103": [
+"cannot act",
+"modifies the label of equipment spells"
+],
+"441146": [
+"proven",
+"three Outlaws with it struck 78 Unseen Blades in 100 s, three without none; the victims are Fazed 10 s (6 s from Smokescreen)"
+],
+"441263": [
+"proven",
+"Fazed on the enemies near the Outlaw, sampled: with in 54 of 168, without in 21 of 168"
+],
+"395422": [
+"proven",
+"w5: combo points at the first change after Adrenaline Rush: 7 of 7 in 140 of 148 with; without 7 in 9 of 49 (already full)"
+],
+"1267220": [
+"proven",
+"w4, Magic hits of 1296519: 0.8 of the hit in 1119 of 5646 = 19.8% with (expected 20%, reduced by 20%); none of 2873 without"
+]
+}

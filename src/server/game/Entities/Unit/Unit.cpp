@@ -1858,7 +1858,9 @@ void Unit::HandleEmoteCommand(Emote emoteId, Player* target /*=nullptr*/, Trinit
     if (attacker)
     {
         attackerLevel = attacker->GetLevelForTarget(victim);
-        if (Player const* ownerPlayer = attacker->GetCharmerOrOwnerPlayerOrPlayerItself())
+        // the diminishing of armor by the attacker's item level is for a player's (or a player's unit's) armor only; a creature's
+        // armor takes the same share off every attacker
+        if (Player const* ownerPlayer = victim->GetCharmerOrOwnerPlayerOrPlayerItself() ? attacker->GetCharmerOrOwnerPlayerOrPlayerItself() : nullptr)
             attackerItemLevel = ownerPlayer->m_playerData->AvgItemLevel[AsUnderlyingType(AvgItemLevelCategory::EquippedBase)];
     }
 

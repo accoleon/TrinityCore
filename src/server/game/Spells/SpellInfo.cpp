@@ -477,6 +477,11 @@ bool SpellEffectInfo::IsTargetingArea() const
     return TargetA.IsArea() || TargetB.IsArea();
 }
 
+bool SpellEffectInfo::IsTargetingLine() const
+{
+    return TargetA.GetSelectionCategory() == TARGET_SELECT_CATEGORY_RECT || TargetB.GetSelectionCategory() == TARGET_SELECT_CATEGORY_RECT;
+}
+
 bool SpellEffectInfo::IsAreaAuraEffect() const
 {
     if (Effect == SPELL_EFFECT_APPLY_AREA_AURA_PARTY    ||

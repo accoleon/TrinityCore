@@ -85,6 +85,8 @@ enum MonkSpells
     SPELL_MONK_PURIFIED_SPIRIT_DAMAGE                   = 450820,
     SPELL_MONK_WAY_OF_A_THOUSAND_STRIKES                = 450965,
     SPELL_MONK_CLARITY_OF_PURPOSE                       = 451017,
+    SPELL_MONK_ELEVATED_STAGGER                         = 1260619,
+    SPELL_MONK_HIGH_TOLERANCE                           = 196737,
     SPELL_MONK_HARMONIC_SURGE                           = 1270958,
     SPELL_MONK_POTENTIAL_ENERGY                         = 1271048,
     SPELL_MONK_POTENTIAL_ENERGY_BUFF                    = 1270990,
@@ -985,7 +987,12 @@ class spell_monk_stagger : public AuraScript
 
             // Cast stagger and make it tick on each tick
             if (absorbAmount > 0)
+            {
                 AddAndRefreshStagger(target, absorbAmount);
+                if (Aura const* stagger = FindExistingStaggerEffect(target))
+                    if (AuraEffect const* pool = stagger->GetEffect(AuraStaggerEffectTotal); pool && _pool.IsElevated(getMSTime(), pool->GetAmount()))
+                        target->CastSpell(target, SPELL_MONK_ELEVATED_STAGGER, TRIGGERED_FULL_MASK);
+            }
         }
     }
 
@@ -994,6 +1001,9 @@ class spell_monk_stagger : public AuraScript
         OnEffectAbsorb += AuraEffectAbsorbFn(spell_monk_stagger::AbsorbPhysical, EFFECT_1);
         OnEffectAbsorb += AuraEffectAbsorbFn(spell_monk_stagger::AbsorbMagic, EFFECT_2);
     }
+
+public:
+    StaggerRules::PoolHistory _pool;   // spell_monk_stagger_damage_aura writes its ticks
 };
 
 // 124255 - Stagger - SPELL_MONK_STAGGER_DAMAGE_AURA
@@ -1014,6 +1024,9 @@ class spell_monk_stagger_damage_aura : public AuraScript
             if (AuraEffect* totalEffect = auraStagger->GetEffect(AuraStaggerEffectTotal))
             {
                 SpellEffectValue total = totalEffect->GetAmount();
+                if (Aura const* passive = target->GetAura(SPELL_MONK_STAGGER))
+                    if (spell_monk_stagger* script = passive->GetScript<spell_monk_stagger>())
+                        script->_pool.NoteTick(getMSTime(), total);
                 // HandlePeriodicDamageAurasTick deals GetAmountAsInt (truncated), so the pool drops by that
                 SpellEffectValue tickDamage = SpellEffectValue(aurEff->GetAmountAsInt());
                 SpellEffectValue newTotal = total - tickDamage;
@@ -1496,9 +1509,24 @@ class spell_monk_purifying_brew : public SpellScript
             GetCaster()->CastSpell(GetCaster(), SPELL_MONK_MANTRA_OF_PURITY_ABSORB, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
     }
 
+    // High Tolerance 196737: "Purifying Brew refunds $s3 ms of its cooldown if cast at Elevated Stagger."
+    void HandleHighTolerance() const
+    {
+        Unit* caster = GetCaster();
+        AuraEffect const* highTolerance = caster->GetAuraEffect(SPELL_MONK_HIGH_TOLERANCE, EFFECT_2);
+        if (!highTolerance || !caster->HasAura(SPELL_MONK_ELEVATED_STAGGER))
+            return;
+        SpellHistory* history = caster->GetSpellHistory();
+        int32 const before = history->GetChargeRecoveryRemaining(GetSpellInfo()->ChargeCategoryId);
+        history->ModifyCooldown(GetSpellInfo()->Id, -Milliseconds(highTolerance->GetAmountAsInt()));
+        TC_LOG_DEBUG("spells.monk", "High Tolerance 196737: {} casts Purifying Brew at Elevated Stagger, next charge in {} -> {} ms",
+            caster->GetName(), before, history->GetChargeRecoveryRemaining(GetSpellInfo()->ChargeCategoryId));
+    }
+
     void Register() override
     {
         OnEffectHitTarget += SpellEffectFn(spell_monk_purifying_brew::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+        AfterCast += SpellCastFn(spell_monk_purifying_brew::HandleHighTolerance);
         AfterCast += SpellCastFn(spell_monk_purifying_brew::HandleClarityOfPurpose);
         AfterCast += SpellCastFn(spell_monk_purifying_brew::HandleMantraOfPurity);
     }

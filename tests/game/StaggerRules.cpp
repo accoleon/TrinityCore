@@ -74,3 +74,25 @@ TEST_CASE("Stagger share limits", "[Stagger]")
     hit.Agility = 0.0;
     CHECK(StaggerRules::Share(hit) == 0.0);
 }
+
+TEST_CASE("Elevated Stagger: the pool against its average of the last five seconds", "[StaggerRules]")
+{
+    StaggerRules::PoolHistory pool;
+    REQUIRE_FALSE(pool.IsElevated(1000, 500.0));      // no tick yet
+
+    for (std::uint32_t t = 0; t <= 5000; t += 500)
+        pool.NoteTick(1000 + t, 100.0);
+    REQUIRE_FALSE(pool.IsElevated(6000, 129.0));
+    REQUIRE(pool.IsElevated(6000, 130.0));
+
+    // ticks older than the window do not count
+    REQUIRE_FALSE(pool.IsElevated(20000, 1000.0));
+    pool.NoteTick(20000, 1000.0);
+    REQUIRE(pool.Ticks.size() == 1);
+    REQUIRE_FALSE(pool.IsElevated(20100, 1200.0));
+
+    // the clock wraps
+    StaggerRules::PoolHistory wrap;
+    wrap.NoteTick(0xFFFFFF00u, 100.0);
+    REQUIRE(wrap.IsElevated(0x00000100u, 130.0));
+}

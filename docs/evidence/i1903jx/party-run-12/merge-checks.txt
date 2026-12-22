@@ -1,0 +1,51 @@
+checks of slice/i1903jx at c4502c9a05e before party run 12
+== ./dev-loop.sh --stack i1903jx: built (556 s) and booted; running revision c4502c9a05e9; Missing name 0, FATAL 0, ASSERT 0
+== offline tests (tests/run-offline-tests.sh, new work directory /tmp/jx-tests in the builder, uid 1000, 6 cpus)
+rotation files parsed: strategy rows 54, shared 17, targeting 6; empower rules needing spell data (not checked offline): 2; rows with an interrupt rule 34
+===============================================================================
+All tests passed (750157 assertions in 820 test cases)
+
+exit 0
+== rotation-dsl-tree (exit 0, SRC=slice tree)
+check-engine: arity declared on 66 of 226 gate(s)
+check-engine: /home/accoleon/wowmidnight-runtime/stacks/active/i1903jx/tree/src/server/game/Bots/BotRotationMgr.cpp - the declared vocabulary agrees
+check-spells: 4403 literal spell id(s), 3374 class-checked; findings: no-owner 13
+ok    dslcheck.py --check-engine
+rotation migrations: 2026_12_18_01_characters_bot_rotation_generated.sql carries all 54 row(s) of the source (sql/updates/characters/master)
+ok    compile_dsl.py --verify-migrations
+== dslcheck-pool (exit 0, SRC=slice tree)
+ok    dslcheck/dslview carry the cast `pool` tail
+ok    compile_dsl round-trips the `pool` tail
+== dslcheck-siblings (exit 0, SRC=slice tree)
+ok    dslcheck reads BotRotationMgr*.{h,cpp} siblings
+== dslview-kits (exit 0, SRC=slice tree)
+ok    dslview expands _kits includes
+== bot-state-teardown.py --ref slice/i1903jx (exit 0)
+PASS  trinitycore slice/i1903jx: 0 finding(s)
+bot-state-teardown: ok (0 failing)
+== bot-event-log-schema.py --ref slice/i1903jx (exit 0)
+NOTE  bots vs bundle: bundle absent - pair skipped
+PASS  fixture repo: pairs() verdicts {'working tree vs HEAD': False, 'slice/bumped vs merge-base with bots': True, 'slice/unbumped vs merge-base with bots': False}
+PASS  trinitycore working tree vs HEAD: schema unchanged (v8)
+PASS  trinitycore bots vs bundle 0d79248c8d: schema unchanged (v8)
+PASS  trinitycore slice/i1903jx vs merge-base with bots: schema unchanged (v8)
+bot-event-log-schema: ok (0 failing)
+== wow-sql-migration check --tree <slice> --stack i1903jx
+world files=924 applied=924 pending=0 newest=2026_12_22_16_world_spec_split_passives.sql
+characters files=371 applied=371 pending=0 newest=2026_12_22_05_characters_bot_hazard_spell_area_by_centre.sql
+auth files=53 applied=53 pending=0 newest=2026_12_19_00_auth.sql
+hotfixes files=30 applied=30 pending=0 newest=2026_12_13_00_hotfixes.sql
+verdict: ok
+slice exit 0
+== wow-sql-migration check --stack live
+world files=922 applied=922 pending=0 newest=2026_12_22_11_world_den_of_nalorakk_onslaught_ignores_armor.sql
+characters files=371 applied=371 pending=0 newest=2026_12_22_05_characters_bot_hazard_spell_area_by_centre.sql
+auth files=53 applied=53 pending=0 newest=2026_12_19_00_auth.sql
+hotfixes files=30 applied=30 pending=0 newest=2026_12_13_00_hotfixes.sql
+verdict: ok
+live exit 0
+== tidy gate --base slice/i1903jt (8d2654a5d57) --tip c4502c9a05e --repo trinitycore --jobs 6
+tidy: 2 changed header(s) are included by 571 other .cpp file(s)
+tidy: capped: 24 of 571 including .cpp file(s) analyzed (--max-tus 30)
+tidy: 30 of 30 TU(s) compared in 281 s: 0 new, 26 existing, 0 suppressed
+exit 0

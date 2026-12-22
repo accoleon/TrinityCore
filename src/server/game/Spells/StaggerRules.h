@@ -19,6 +19,9 @@
 #define TRINITYCORE_STAGGER_RULES_H
 
 #include <algorithm>
+#include <cstdint>
+#include <deque>
+#include <utility>
 
 /// The share of a hit the Brewmaster's Stagger 115069 delays.
 namespace StaggerRules
@@ -52,6 +55,39 @@ namespace StaggerRules
             share *= hit.UnarmoredPct / 100.0;
         return std::min(share, 0.99);
     }
+
+    /// Elevated Stagger 1260619 ("A significant amount of damage is being Staggered", 5 s). The client data names no amount. A
+    /// staggered hit applies it when it leaves the pool at ElevatedRatio or more of the pool's average over the last
+    /// ElevatedWindowMs: the rule closest to a logged Brewmaster, whose pool at the applications is no fixed share of maximum
+    /// health; the share of Purifying Brews cast with it up is the logged one.
+    struct PoolHistory
+    {
+        static constexpr std::uint32_t ElevatedWindowMs = 5000;
+        static constexpr double ElevatedRatio = 1.3;
+
+        /// The pool at each tick of the drain; times are a millisecond clock that may wrap.
+        std::deque<std::pair<std::uint32_t, double>> Ticks;
+
+        void NoteTick(std::uint32_t now, double pool)
+        {
+            Ticks.emplace_back(now, pool);
+            while (now - Ticks.front().first > ElevatedWindowMs)
+                Ticks.pop_front();
+        }
+
+        bool IsElevated(std::uint32_t now, double pool) const
+        {
+            double sum = 0.0;
+            std::uint32_t count = 0;
+            for (auto const& [ms, amount] : Ticks)
+                if (now - ms <= ElevatedWindowMs)
+                {
+                    sum += amount;
+                    ++count;
+                }
+            return count && pool * count >= sum * ElevatedRatio;
+        }
+    };
 }
 
 #endif

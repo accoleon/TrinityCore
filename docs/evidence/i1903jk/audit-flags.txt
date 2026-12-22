@@ -1,0 +1,130 @@
+## druid-feral
+- Feline Grace 125972: NOT IN TABLE; e0 SPELL_AURA_DUMMY has no core behavior; needs a script or a code check
+- Druid 137009: NOT IN TABLE; e5 SPELL_AURA_320 has handler HandleNULL and no game code reads it; id used at zone_boralus.cpp:81 (KILLCREDIT_SPEAK_WITH_CYRUS_OLD_KNIGHT)
+- Travel Form 159456: NOT IN TABLE; e0 SPELL_AURA_DUMMY has no core behavior; needs a script or a code check
+- Flight Form 276029: NOT IN TABLE; e0 SPELL_AURA_DUMMY has no core behavior; needs a script or a code check
+- Kyrian 321076: NOT IN TABLE; e0 SPELL_AURA_DUMMY has no core behavior; needs a script or a code check
+- Night Fae 321077: NOT IN TABLE; e0,e1 SPELL_AURA_DUMMY has no core behavior; needs a script or a code check
+- Necrolord 321078: NOT IN TABLE; e0 SPELL_AURA_DUMMY has no core behavior; needs a script or a code check
+- Venthyr 321079: NOT IN TABLE; e0 SPELL_AURA_DUMMY has no core behavior; needs a script or a code check
+- Entangling Roots 343238: NOT IN TABLE; e0 SPELL_AURA_DUMMY has no core behavior; needs a script or a code check
+- Swipe 213764: NOT IN TABLE; e0,e1 SPELL_EFFECT_DUMMY only runs script hooks; no script row
+- Empowered Shapeshifting 441689: proven (changed by i1903ds)/ core effect handlers/ probe, amount -100, -6, 10, 25, 40: 22842.cost.3 40/0; 48629.e4.value -100/0 and 8 more
+- Bestial Strength 441841: proven (changed by i1903ds)/ core effect handlers/ probe, amount 10, 60: 213826.e0.damage 3.34909e+06/3.04463e+06; 22568.e0.damage 6.65575e+06/6.05068e+06 and 17
+- Exacerbating Wounds 1271839: corrected here (changed by i1903ds)/ spell_druid.cpp:2024/ probe: Dreadful Wound with/without 1.242 before, 1.080 after (expected 1.08; the 15% is Balance's)
+- Mastery: Razor Claws 77493: proven (changed by i1903ds)/ core effect handlers/ probe, amount 74.9565: 106830.e0.damage 5.28729e+06/3.02206e+06; 1079.e0.damage 9.07593e+06/5.18754e+06 and 40
+- Feral Druid 137011: proven (changed by i1903ds)/ core effect handlers/ probe, amount -10, -40, 119, 78: 106785.e2.damage 3.4859e+06/1.95837e+06; 106830.e0.damage 5.28729e+06/2.97039
+- Feral Overrides Passive 197692: proven/ core effect handlers/ probe, amount -73: 1252871.e0.damage 310735/1.15087e+06; 1253609.e0.damage 310969/1.15174e+06 and 8 more
+- Feline Adept 300349: cannot act (changed by i1903ds)/ core effect handlers/ Remove Corruption in Cat Form
+- Druid 462069: cannot act/ core effect handlers/ modifies label 3959, equipment spells the player does not have; the amount is on a dummy effect of amount 0
+- Feral Druid 462070: cannot act (changed by i1903ds)/ core effect handlers/ every effect has amount 0
+- Waiting for Energy 1249752: cannot act (changed by i1903ds)/ core effect handlers/ Single Button Assistant marker
+- Feral Druid 1256992: cannot act (changed by i1903ds)/ core effect handlers/ aura types 647 and 648: player against player only
+- Ursol's Vortex 102793: proven (changed by i1903ds)/ spell_druid.cpp:4291/ probe: 102793.cooldown_ms 60000/0
+- Typhoon 132469: proven (changed by i1903ds)/ core effect handlers/ probe: 132469.cooldown_ms 30000/0
+- Circle of Life and Death 400320: proven (changed by i1903ds)/ spell_druid.cpp:1410/ probe, amount -15, -20, 25: 1079.e0.period_ms 1600/2000; 1244079.e1.period_ms 1600/2000 and 25 more
+- Ursoc's Spirit 449182: proven (changed by i1903ds)/ core effect handlers/ probe, amount 5: 1178.e1.value 30/25
+- Lacerating Claws 1244632: proven (changed by i1903ds)/ core effect handlers/ probe, amount 10: 106830.e0.damage 6.99244e+06/6.35677e+06; 1079.e0.damage 1.30467e+07/1.18606e+07 and 34 more
+## monk-brewmaster
+- <DND> Monk Energy Driver 107500: NOT IN TABLE; e1 SPELL_AURA_DUMMY has no core behavior; needs a script or a code check
+- Touch of Death Notification Driver class-passive 121128: NOT IN TABLE; e0 SPELL_AURA_PERIODIC_DUMMY has no core behavior; needs a script or a code check
+- Monk 130610: NOT IN TABLE; e0 SPELL_AURA_DUMMY has no core behavior; needs a script or a code check
+- Roll Speed Controls 157361: NOT IN TABLE; e0,e1,e2 SPELL_AURA_DUMMY has no core behavior; needs a script or a code check
+- Kyrian 321076: NOT IN TABLE; e0 SPELL_AURA_DUMMY has no core behavior; needs a script or a code check
+- Night Fae 321077: NOT IN TABLE; e0,e1 SPELL_AURA_DUMMY has no core behavior; needs a script or a code check
+- Necrolord 321078: NOT IN TABLE; e0 SPELL_AURA_DUMMY has no core behavior; needs a script or a code check
+- Venthyr 321079: NOT IN TABLE; e0 SPELL_AURA_DUMMY has no core behavior; needs a script or a code check
+- Flurry Strikes 450615: cannot act (changed by i1903ds)/ core effect handlers/ Shado-Pan's; the build is Master of Harmony
+- Meditative Focus 1271105: proven (changed by i1903ds)/ spell_monk.cpp:1597/ probe, amount 100, 250, 50: 228563.e0.value 150/100; 388023.e0.value 75/25 and 4 more
+- Brewmaster Monk 137023: proven (changed by i1903ds)/ spell_monk.cpp:121/ probe, amount -100, -20, -50, 2, 25, 3, 70, 92: 113656.e4.damage 1.21233e+06/1.17702e+06; 115181.e0.damage 2.4
+- Improved Vivify 231602: proven (changed by i1903ds)/ core effect handlers/ probe, amount 40: 116670.e0.heal 3.0625e+06/2.1875e+06; 425804.e0.heal 1.60416e+06/1.14583e+06 and 2 more
+- Brewmaster's Balance 245013: proven (changed by i1903ds)/ core effect handlers/ probe: armor 1802/1163; hit_after_armor 328113/430739
+- Brewmaster Monk 462087: proven (changed by i1903ds)/ core effect handlers/ probe: 225281.op.threat 1500/0; 452066.op.threat 1500/0
+- Monk 462088: cannot act/ core effect handlers/ two dummies; the haste on charge recovery is applied by the core for every monk
+- Brewmaster Monk 1256978: cannot act (changed by i1903ds)/ core effect handlers/ aura type 647: player against player only
+- Brewmaster Monk 1258153: proven (changed by i1903ds)/ core effect handlers/ probe, amount -10, -20, -500, -90000, 10, 2, 25, 30, 50, 6: 100780.gcd_ms 1000/1500; 100784.gcd_ms 1000/1500 a
+- Transcendence 101643: proven/ core effect handlers/ probe: 101643.cooldown_ms 10000/0; 119996.cooldown_ms 45000/0; 119996.known 1/0
+- Ring of Peace 116844: proven (changed by i1903ds)/ spell_monk.cpp:2920/ probe: 116844.cooldown_ms 40000/0
+- Blackout Combo 196736: proven (changed by i1903ds)/ spell_proc row, 2026_12_20_08_world_monk_blackout_combo_proc.sql/ fight, aura 228563 gone : with/without w1: rate 13.03/0.00; up 22%/0%
+- Expeditious Fortification 388813: proven (changed by i1903ds)/ core effect handlers/ probe, amount -120000: 115203.cooldown_ms 240000/360000
+- Fortifying Brew 388917: proven (changed by i1903ds)/ spell_monk.cpp:2603/ probe, amount -20, 10: 120954.e0.value 10/0; 120954.e1.value -20/0
+- Transcendence: Linked Spirits 434774: proven/ core effect handlers/ probe: 434763.cooldown_ms 10000/0; 434763.known 1/0; 434766.cooldown_ms 45000/0
+- Peace and Prosperity 450448: proven (changed by i1903ds)/ core effect handlers/ probe, amount -500, -5000: 116844.cooldown_ms 40000/45000; 198898.cast_ms 1300/1800
+- Bring Me Another 1265141: proven (changed by i1903ds)/ spell_monk.cpp:2698/ probe, amount 100: 1265133.e0.damage 2.85153e+06/1.42577e+06
+## rogue-outlaw
+- Rogue 137034: NOT IN TABLE; e0 SPELL_AURA_DUMMY has no core behavior; needs a script or a code check
+- Kyrian 321076: NOT IN TABLE; e0 SPELL_AURA_DUMMY has no core behavior; needs a script or a code check
+- Night Fae 321077: NOT IN TABLE; e0,e1 SPELL_AURA_DUMMY has no core behavior; needs a script or a code check
+- Necrolord 321078: NOT IN TABLE; e0 SPELL_AURA_DUMMY has no core behavior; needs a script or a code check
+- Venthyr 321079: NOT IN TABLE; e0 SPELL_AURA_DUMMY has no core behavior; needs a script or a code check
+- Hand of Fate 452536: cannot act/ core effect handlers/ Fatebound; the build is Trickster
+- Deathstalker's Mark 457052: cannot act/ core effect handlers/ Deathstalker's
+- Smoke 441247: proven (changed by i1903dr)/ core effect handlers/ probe, amount -5: 441224.e2.value -5/0
+- Surprising Strikes 441273: proven (changed by i1903dr)/ core effect handlers/ probe, amount 50: 441224.e3.value 50/0
+- Nimble Flurry 441367: proven (changed by i1903dr)/ core effect handlers/ probe, amount 25: 441326.e2.value 25/0
+- So Tricky 441403: proven (changed by i1903dr)/ core effect handlers/ probe, amount 3.594e+06: 59628.duration_ms 3.6e+06/6000
+- Hoodwink 1276626: proven (changed by i1903dr)/ core effect handlers/ probe, amount 3: 441224.e0.value 8/5; 453494.e0.value 8/5 and 1 more
+- Flashing Steel 1276630: proven (changed by i1903dr)/ spell_rogue.cpp:2141/ fight, dmg 441144 rate 1.25 or more: with/without w1: hit 38.3k/37.1k x1.030+-0.018; crit 81.1k/79.5k x1.020+-
+- Clever Combatant 1276679: proven (changed by i1903dr)/ spell_rogue.cpp:2205/ probe, amount 10, 20: 185763.crit_add 25/5; 1269340.crit_add 15/5 and 1 more
+- Outlaw Rogue 137036: proven (changed by i1903dr)/ core effect handlers/ probe, amount -1, -100, 51: 111240.e1.damage 1.72372e+06/1.14153e+06; 114014.e0.damage 1.72147e+06/1.14005e+06
+- Rogue 462103: cannot act/ core effect handlers/ modifies the label of equipment spells
+- Outlaw Rogue 462104: cannot act/ core effect handlers/ every effect has amount 0
+- Outlaw Rogue 1256947: proven/ core effect handlers/ probe, amount 10, 20: 1219122.e0.value -15/-25; 1219122.e1.value -10/-30
+- Deeper Stratagem 193531: proven/ spell_rogue.cpp:2338/ probe, amount 2, 5: 1247227.e0.damage 1.90381e+06/1.81315e+06; 1269205.e0.damage 2.21406e+06/2.10863e+06 and 1
+- Quick Draw 196938: proven (changed by i1903dr)/ spell_rogue.cpp:1942/ probe, amount 20: 195627.e1.value 120/100
+- Deadly Precision 381542: proven (changed by i1903dr)/ core effect handlers/ probe, amount 5: 114014.crit_add 5/0; 1247227.crit_add 5/0 and 10 more
+- Fan the Hammer 381846: proven (changed by i1903dr)/ spell_rogue.cpp:1941/ fight, dmg 185763 rate about 2 to 3: with/without w1: hit 18.6k/20.3k x0.917+-0.020; crit 39.7k/43.6k x0.910+-
+- Combat Stamina 381877: proven/ core effect handlers/ probe: max_health 954280/908840; stat.2 47714/45442
+- Deft Maneuvers 381878: proven (changed by i1903dr)/ spell_rogue.cpp:292/ fight, dmg 429951 gone : with/without w1: rate 46.33/0.00
+- Devious Stratagem 394321: proven (changed by i1903dr)/ spell_rogue.cpp:2339/ probe, amount 5: 1247227.e0.damage 1.90381e+06/1.81315e+06; 1269205.e0.damage 2.21406e+06/2.10863e+06 and 10 m
+- Thistle Tea 469779: proven (changed by i1903dr)/ spell_rogue.cpp:2818/ probe: 381623.cooldown_ms 1000/0; 381623.known 1/0
+- Dragon-Bone Dice 1259481: proven (changed by i1903dr)/ core effect handlers/ probe, amount 10, 5: 1214933.e0.value 25/20; 1214934.e0.value 25/20 and 8 more
+## shaman-restoration
+- Kyrian 321076: NOT IN TABLE; e0 SPELL_AURA_DUMMY has no core behavior; needs a script or a code check
+- Night Fae 321077: NOT IN TABLE; e0,e1 SPELL_AURA_DUMMY has no core behavior; needs a script or a code check
+- Necrolord 321078: NOT IN TABLE; e0 SPELL_AURA_DUMMY has no core behavior; needs a script or a code check
+- Venthyr 321079: NOT IN TABLE; e0 SPELL_AURA_DUMMY has no core behavior; needs a script or a code check
+- Surging Totem 455630: proven (changed by i1903dp)/ core effect handlers/ probe, amount 10, 100, 30, 8000: 73921.e0.heal 1.40855e+06/1.2805e+06; 207778.e0.heal 2.5809e+06/1.29045e+06 a
+- Oversized Totems 445026: proven (changed by i1903dp)/ core effect handlers/ probe, amount 15, 30: 114942.e0.radius 52.9/46; 116943.e0.radius 10.58/9.2 and 10 more
+- Imbuement Mastery 445028: proven (changed by i1903dp)/ core effect handlers/ probe, amount 3000, 8: 25504.e0.damage 3.32371e+06/3.07751e+06; 33750.e0.damage 3.32294e+06/3.0768e+06 and 1 m
+- Supportive Imbuements 445033: proven (changed by i1903dp)/ core effect handlers/ probe, amount 25: 10444.crit_add 25/0; 467386.crit_add 25/0
+- Splitstream 445035: proven (changed by i1903dp)/ spell_shaman.cpp:467/ fight, heal 52042 rate about 2, one more ally: with/without w1: hit 9.3k/14.1k x0.664+-0.010; crit 20.3k/31.0k
+- Earthsurge 455590: proven (changed by i1903dp)/ spell_shaman.cpp:232/ fight, heal 73921 hit 1.03 to 1.15 with Amplification Core: with/without w1: hit 7.2k/6.6k x1.090+-0.003; crit
+- Totemic Momentum 1260644: proven (changed by i1903dp)/ spell_shaman.cpp:241/ probe, amount 10: 1249149.e0.damage 2.9451e+06/2.67736e+06; 60103.e0.damage 2.94584e+06/2.67804e+06
+- Restoration Shaman 137039: proven (changed by i1903dp)/ core effect handlers/ probe, amount -62, 147, 15, 165, 18000, 240, 248: 114942.e0.heal 1.81873e+06/1.5815e+06; 1215539.e0.heal 1.441
+- Shaman 462106: unproven/ core effect handlers/ aura type 320, amount 100, misc 640: no name, no tooltip, no SimulationCraft use; the same row stands on 11 cl
+- Restoration Shaman 462110: cannot act (changed by i1903dp)/ core effect handlers/ every effect has amount 0
+- Restoration Shaman 1256945: proven (changed by i1903dp)/ core effect handlers/ probe, amount 1000: 1217092.e0.value 2000/1000
+- Spiritwalker's Grace 79206: proven (changed by i1903dp)/ core effect handlers/ probe: 79206.cooldown_ms 90000/0
+- Capacitor Totem 192058: proven/ core effect handlers/ probe: 192058.cooldown_ms 55000/0
+- Deluge 200076: proven (changed by i1903dp)/ spell_shaman.cpp:1053/ fight, heal 77472 hit up to 1.15: with/without w1: rate 0.21/0.60
+- Planes Traveler 381647: proven/ core effect handlers/ probe, amount -30000: 108271.cooldown_ms 90000/120000
+- Brimming with Life 381689: proven/ core effect handlers/ probe, amount 100: 381684.e0.value 100/0
+- Totemic Focus 382201: proven (changed by i1903dp)/ core effect handlers/ probe, amount 10000, 15, 3000: 116946.duration_ms 30000/20000; 2484.duration_ms 30000/20000 and 13 more
+- Poison Cleansing Totem 383013: proven (changed by i1903dp)/ core effect handlers/ probe: 383013.cooldown_ms 115000/0
+- Spouting Spirits 462383: proven (changed by i1903dp)/ spell_shaman.cpp:6995/ fight, heal 462384 gone : with/without w2: rate 0.45/0.00
+- White Water 462587: proven (changed by i1903dp)/ Unit.cpp:7745/ probe: 10444.crit_heal 3.39292e+06/3.0808e+06; 1064.crit_heal 2.19646e+06/2.0404e+06; 108270.crit_heal 2.19646
+- Enhanced Imbues 462796: proven (changed by i1903dp)/ core effect handlers/ probe, amount 15, 20, 30: 382028.e0.value 6.5/5; 25504.e0.damage 3.32371e+06/2.89019e+06 and 18 more
+- Jet Stream 462817: proven (changed by i1903dp)/ spell_shaman.cpp:5065/ probe, amount 10: 192082.e0.value 50/40
+- Therazane's Resilience 1217622: proven (changed by i1903dp)/ core effect handlers/ probe, amount -99, 15: 204290.e0.heal 2.42451e+06/2.10827e+06; 379.e0.heal 2.42106e+06/2.10526e+06 and 8 more
+- Quickstream 1253099: proven (changed by i1903dp)/ core effect handlers/ probe, amount -13: 1267765.e0.period_ms 1740/2000; 273847.e0.period_ms 1740/2000 and 2 more
+## warrior-arms
+- Warrior 137047: NOT IN TABLE; e2,e4,e7,e8,e9,e10,e11,e12,e13,e14,e15,e16 SPELL_AURA_DUMMY has no core behavior; needs a script or a code check; e5 modifier (family 4 mask 0,20000,0
+- Victory Rush 319158: NOT IN TABLE; e0 modifier (family 4 mask 0,0,20000,0) matches no spell the player has
+- Kyrian 321076: NOT IN TABLE; e0 SPELL_AURA_DUMMY has no core behavior; needs a script or a code check
+- Night Fae 321077: NOT IN TABLE; e0,e1 SPELL_AURA_DUMMY has no core behavior; needs a script or a code check
+- Necrolord 321078: NOT IN TABLE; e0 SPELL_AURA_DUMMY has no core behavior; needs a script or a code check
+- Venthyr 321079: NOT IN TABLE; e0 SPELL_AURA_DUMMY has no core behavior; needs a script or a code check
+- Demolish 436358: cannot act (changed by i1903dr)/ core effect handlers/ Colossus tree
+- Deadly Focus 1270718: proven (changed by i1903dr)/ core effect handlers/ probe, amount 6000: 445584.duration_ms 18000/12000
+- Arms Warrior 137049: proven (changed by i1903dr)/ Unit.cpp:13894/ probe, amount 15: 100130.e0.damage 1.64557e+06/1.43093e+06; 107570.e0.damage 1.64581e+06/1.43114e+06 and 10 mo
+- Arms Warrior 462115: cannot act (changed by i1903dr)/ core effect handlers/ every effect has amount 0
+- Warrior 462116: unproven (changed by i1903dr)/ core effect handlers/ aura type 320, amount 100, misc 640, as 462106
+- Arms Warrior 1256919: proven (changed by i1903dr)/ core effect handlers/ probe, amount 10000: 424654.e1.value 20000/10000
+- Avatar 107574: proven (changed by i1903dr)/ spell_warrior.cpp:43/ probe, amount 20: 100130.e0.damage 1.97468e+06/1.64557e+06; 107570.e0.damage 1.97498e+06/1.64581e+06 and 10 mo
+- Massacre 281001: proven (changed by i1903dr)/ core effect handlers/ w5b: Execute 281000 pressed 11.2 a minute on an enemy at 30% health, above the 20% of the base spell; the prob
+- Barbaric Training 383082: corrected here (changed by i1903dr)/ spell_warrior.cpp:1220/ probe: Whirlwind with/without 1.21 before, 1.10 after; Slam and Heroic Strike 1.10 both times
+- Bloodletting 383154: proven (changed by i1903dr)/ spell_warrior.cpp:3174/ probe, amount 33, 5: 262115.duration_ms 7980/6000; 388539.e1.value 5/0
+- Impale 383430: proven (changed by i1903dr)/ core effect handlers/ probe: 100130.crit_damage 2.20261e+06/2.09328e+06; 100130.crit_heal 2.15131e+06/2.04664e+06; 107570.crit_damag
+- Battlefield Commander 424742: proven (changed by i1903dr)/ spell_warrior.cpp:4295/ probe, amount 100, 2: 1219209.e0.radius 24/12; 1219209.e1.radius 24/12 and 11 more
+- Fearless 1271925: proven (changed by i1903dr)/ core effect handlers/ probe, amount -50: 18499.cooldown_ms 30000/60000

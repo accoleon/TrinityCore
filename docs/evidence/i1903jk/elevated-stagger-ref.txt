@@ -1,0 +1,45 @@
+Counter({'refreshbuff': 431, 'applybuff': 177, 'removebuff': 177})
+ticks 2816
+maxhp 1465134
+band length s [0.6, 1.2, 1.8, 2.7, 3.4, 4.0, 4.9, 5.2, 6.4]
+pool % of max health, deciles while up [45.8, 63.5, 79.2, 96.6, 113.2, 141.3, 167.4, 206.2, 273.4]
+while down [16.3, 25.4, 35.5, 51.2, 77.2, 115.3, 146.1, 178.6, 217.9]
+last tick before it goes up [24.2, 30.8, 40.3, 49.3, 63.4, 83.6, 129.8, 173.4, 237.8]
+first tick after [33.0, 55.1, 68.4, 79.6, 95.7, 115.8, 150.4, 200.4, 269.3]
+first tick after it falls [24.5, 30.7, 43.5, 55.7, 69.2, 85.2, 99.9, 128.0, 157.3]
+hits 1680 events with a hit within 15 ms 559 of 608
+ms between applications/refreshes [0.0, 54.0, 271.6, 502.0, 901.0, 1490.2, 2225.0, 4015.8, 7368.2]
+staggered last 0 ms: with [11.1, 18.4, 26.5, 28.9, 31.3, 36.9, 45.6, 59.0, 66.9] without [4.3, 6.7, 14.0, 18.4, 23.8, 27.7, 29.3, 33.3, 44.4] best cut 30.5 balanced accuracy 0.65
+staggered last 1000 ms: with [24.2, 34.7, 44.8, 58.2, 65.4, 75.5, 90.9, 111.7, 139.7] without [10.8, 25.6, 36.5, 47.5, 58.1, 69.7, 80.6, 94.9, 121.1] best cut 59.5 balanced accuracy 0.55
+staggered last 3000 ms: with [46.9, 71.0, 96.8, 120.9, 144.9, 169.2, 199.5, 233.3, 282.7] without [44.1, 80.9, 110.3, 138.4, 162.6, 186.4, 211.1, 239.6, 279.9] best cut 22.0 balanced accuracy 0.51
+staggered last 5000 ms: with [63.1, 99.6, 137.3, 170.5, 203.5, 246.5, 291.7, 349.4, 422.0] without [71.8, 146.2, 192.5, 229.5, 259.8, 297.9, 335.0, 381.1, 429.0] best cut 28.0 balanced accuracy 0.51
+staggered last 10000 ms: with [116.1, 158.1, 219.2, 281.3, 336.0, 413.9, 502.5, 586.5, 730.1] without [150.2, 317.2, 399.0, 452.5, 510.0, 590.1, 649.6, 715.0, 797.4] best cut 50.5 balanced accuracy 0.50
+pool: with [55.5, 77.4, 97.9, 125.9, 155.6, 180.2, 215.3, 257.4, 311.5] without [51.2, 90.8, 123.4, 145.2, 164.9, 185.1, 210.6, 240.0, 282.7] best cut 199.5 balanced accuracy 0.51
+keys ['code', 'fight', 'meta', 'ab', 'ac', 'info', 'tank', 'dt', 'hl', 'bf', 'cs']
+pool over its 3000 ms average: with [0.7, 1.0, 1.2, 1.3, 1.4, 1.5, 1.7, 1.9, 2.5] without [0.6, 0.7, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4, 1.6] best cut 1.32 balanced accuracy 0.68
+pool over its 5000 ms average: with [0.7, 1.0, 1.1, 1.3, 1.5, 1.6, 1.8, 2.1, 2.6] without [0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.4, 1.7] best cut 1.34 balanced accuracy 0.70
+pool over its 10000 ms average: with [0.7, 0.9, 1.1, 1.3, 1.5, 1.6, 1.9, 2.3, 2.8] without [0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.4, 1.6] best cut 1.30 balanced accuracy 0.67
+pool over its 20000 ms average: with [0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.9, 2.3, 2.9] without [0.6, 0.7, 0.8, 0.9, 1.0, 1.2, 1.3, 1.5, 1.8] best cut 1.47 balanced accuracy 0.63
+pool over its 60000 ms average: with [0.5, 0.7, 0.9, 1.1, 1.3, 1.5, 1.7, 2.2, 2.8] without [0.5, 0.7, 0.8, 0.9, 1.1, 1.2, 1.4, 1.7, 2.2] best cut 1.24 balanced accuracy 0.58
+hit over the mean hit of 30 s: with [0.4, 0.7, 0.9, 0.9, 1.1, 1.3, 1.5, 1.8, 2.6] without [0.2, 0.3, 0.5, 0.7, 0.9, 0.9, 1.1, 1.2, 1.6] best cut 1.16 balanced accuracy 0.62
+hit over the pool before it: with [0.1, 0.1, 0.1, 0.2, 0.2, 0.4, 0.5, 0.7, 1.1] without [0.0, 0.1, 0.1, 0.1, 0.1, 0.2, 0.2, 0.3, 0.4] best cut 0.44 balanced accuracy 0.65
+whole hit: with [19.3, 25.1, 31.2, 37.3, 39.7, 45.0, 57.0, 65.1, 84.4] without [9.9, 15.2, 20.3, 25.2, 30.9, 36.8, 38.7, 41.1, 51.6] best cut 40.55 balanced accuracy 0.64
+health: with [-90.9, -86.1, -82.0, -77.1, -72.6, -66.6, -59.4, -52.2, -41.1] without [-94.8, -92.0, -88.8, -85.5, -81.3, -75.9, -70.5, -62.5, -51.7] best cut -84.14 balanced accuracy 0.60
+since the last event: with [0.2, 0.4, 0.5, 0.9, 1.3, 2.0, 3.2, 5.0, 8.3] without [0.6, 1.1, 1.6, 2.0, 2.8, 3.6, 4.5, 5.8, 7.3] best cut 10.01 balanced accuracy 0.53
+{'info': ('list', 5), 'cs': ('list', 2621)}
+log: uptime while damage is staggered 0.44 brews 219 with the marker up 0.71
+rule 3000 ms x1.1: uptime 0.77, brews with it 0.87, ticks that agree 0.54, brews that agree 0.70
+rule 3000 ms x1.2: uptime 0.73, brews with it 0.83, ticks that agree 0.55, brews that agree 0.71
+rule 3000 ms x1.3: uptime 0.66, brews with it 0.74, ticks that agree 0.58, brews that agree 0.72
+rule 3000 ms x1.4: uptime 0.57, brews with it 0.64, ticks that agree 0.60, brews that agree 0.67
+rule 3000 ms x1.5: uptime 0.48, brews with it 0.53, ticks that agree 0.61, brews that agree 0.63
+rule 5000 ms x1.1: uptime 0.76, brews with it 0.85, ticks that agree 0.54, brews that agree 0.74
+rule 5000 ms x1.2: uptime 0.69, brews with it 0.79, ticks that agree 0.55, brews that agree 0.74
+rule 5000 ms x1.3: uptime 0.60, brews with it 0.70, ticks that agree 0.57, brews that agree 0.73
+rule 5000 ms x1.4: uptime 0.54, brews with it 0.61, ticks that agree 0.59, brews that agree 0.68
+rule 5000 ms x1.5: uptime 0.44, brews with it 0.47, ticks that agree 0.59, brews that agree 0.61
+rule 10000 ms x1.1: uptime 0.70, brews with it 0.79, ticks that agree 0.52, brews that agree 0.70
+rule 10000 ms x1.2: uptime 0.63, brews with it 0.72, ticks that agree 0.54, brews that agree 0.68
+rule 10000 ms x1.3: uptime 0.57, brews with it 0.65, ticks that agree 0.55, brews that agree 0.64
+rule 10000 ms x1.4: uptime 0.48, brews with it 0.53, ticks that agree 0.56, brews that agree 0.61
+rule 10000 ms x1.5: uptime 0.43, brews with it 0.47, ticks that agree 0.56, brews that agree 0.59

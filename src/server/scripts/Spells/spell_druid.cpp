@@ -2676,14 +2676,18 @@ class spell_dru_tooltip_bleed_copy : public AuraScript
 
 // 474530 - Circle of the Wild, 474541 - Circle of the Heavens: "$?a137012[$s3][$s1]%" - Restoration takes EFFECT_2/EFFECT_3,
 // every other spec EFFECT_0/EFFECT_1. 1270592 - Patient Custodian: Feral takes EFFECT_0/EFFECT_1, every other spec
-// EFFECT_2/EFFECT_3. The effects of the other spec carry no amount (SimulationCraft's register_passive_effect_mask).
+// EFFECT_2/EFFECT_3. 1271839 - Exacerbating Wounds: "$?c2[$s2][$s3]%" - Feral EFFECT_1, Guardian EFFECT_2. 441845 - Strike for the
+// Heart: Feral EFFECT_0 to EFFECT_2, Guardian EFFECT_3 and EFFECT_4.
+// The effects of the other spec carry no amount (SimulationCraft's register_passive_effect_mask).
 class spell_dru_spec_split_passive : public AuraScript
 {
-    static constexpr uint32 PatientCustodian = 1270592;
+    static constexpr uint32 CircleOfTheWild = 474530;
+    static constexpr uint32 CircleOfTheHeavens = 474541;
+    static constexpr uint32 StrikeForTheHeart = 441845;
 
     bool Validate(SpellInfo const* spellInfo) override
     {
-        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_3 } });
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 } });
     }
 
     bool Load() override
@@ -2694,11 +2698,11 @@ class spell_dru_spec_split_passive : public AuraScript
     void CalculateAmount(AuraEffect const* aurEff, SpellEffectValue& amount, bool& /*canBeRecalculated*/) const
     {
         ChrSpecialization const spec = GetUnitOwner()->ToPlayer()->GetPrimarySpecialization();
-        bool const firstPair = GetId() == PatientCustodian
-            ? spec == ChrSpecialization::DruidFeral
-            : spec != ChrSpecialization::DruidRestoration;
-        bool const effectInFirstPair = aurEff->GetEffIndex() <= EFFECT_1;
-        if (firstPair != effectInFirstPair)
+        bool const firstPart = GetId() == CircleOfTheWild || GetId() == CircleOfTheHeavens
+            ? spec != ChrSpecialization::DruidRestoration
+            : spec == ChrSpecialization::DruidFeral;
+        bool const effectInFirstPart = aurEff->GetEffIndex() <= (GetId() == StrikeForTheHeart ? EFFECT_2 : EFFECT_1);
+        if (firstPart != effectInFirstPart)
             amount = 0;
     }
 

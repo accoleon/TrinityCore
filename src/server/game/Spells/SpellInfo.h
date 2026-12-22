@@ -258,6 +258,8 @@ public:
     bool IsAura() const;
     bool IsAura(AuraType aura) const;
     bool IsTargetingArea() const;
+    // strikes every unit in a line (TARGET_SELECT_CATEGORY_RECT), which IsTargetingArea does not count
+    bool IsTargetingLine() const;
     bool IsAreaAuraEffect() const;
     bool IsUnitOwnedAuraEffect() const;
 

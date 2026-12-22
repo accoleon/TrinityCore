@@ -1,0 +1,518 @@
+diff --git a/src/server/game/Bots/BotCommands.cpp b/src/server/game/Bots/BotCommands.cpp
+index 04dc19ff83a..ac3576c03e9 100644
+--- a/src/server/game/Bots/BotCommands.cpp
++++ b/src/server/game/Bots/BotCommands.cpp
+@@ -58,6 +58,7 @@ EndScriptData */
+ #include "BotSteer.h"
+ #include "BotRotationMgr.h"
+ #include "BotSpecMgr.h"
++#include "BotTalentProbe.h"
+ #include "BotTalentMgr.h"
+ #include "BotOutputModel.h"
+ #include "BotTravelMgr.h"
+@@ -683,6 +684,9 @@ public:
+             { "cast", HandleBotsCastCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
+             { "knows", HandleBotsKnowsCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
+             { "traitcheck", HandleBotsTraitCheckCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
++            { "talentprobe", HandleBotsTalentProbeCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
++            { "talentauras", HandleBotsTalentAurasCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
++            { "talentswitch", HandleBotsTalentSwitchCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
+             { "dmgmods", HandleBotsDmgModsCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
+             { "stats", HandleBotsStatsCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
+             { "set", HandleBotsSetCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
+@@ -1761,6 +1765,39 @@ public:
+     // nearest Raider's Training Dummy, else the bot): attack and spell power, each damage effect's coefficients and SpellDamageBonusDone result,
+     // SpellDamagePctDone, the spell modifier totals and crit chance, then every aura effect whose spell modifier
+     // (class mask or label) reaches the spell.
++    static bool HandleBotsTalentProbeCommand(ChatHandler* handler, std::string_view botName)
++    {
++        Player* bot = FindOnlineBotForDebug(handler, botName);
++        if (!bot)
++            return false;
++        handler->SendSysMessage(BotTalentProbe::Run(bot));
++        return true;
++    }
++
++    static bool HandleBotsTalentAurasCommand(ChatHandler* handler, std::string_view botName)
++    {
++        Player* bot = FindOnlineBotForDebug(handler, botName);
++        if (!bot)
++            return false;
++        handler->SendSysMessage(BotTalentProbe::EnemyAuras(bot));
++        return true;
++    }
++
++    // `.bots talentswitch <bot> off <id,id,...>` / `.bots talentswitch <bot> on`
++    static bool HandleBotsTalentSwitchCommand(ChatHandler* handler, std::string_view botName, std::string_view state, Optional<std::string_view> list)
++    {
++        Player* bot = FindOnlineBotForDebug(handler, botName);
++        if (!bot)
++            return false;
++        std::vector<uint32> ids;
++        if (list)
++            for (std::string_view token : Trinity::Tokenize(*list, ',', false))
++                if (Optional<uint32> id = Trinity::StringTo<uint32>(token))
++                    ids.push_back(*id);
++        handler->SendSysMessage(BotTalentProbe::Switch(bot, ids, state == "on"));
++        return true;
++    }
++
+     static bool HandleBotsDmgModsCommand(ChatHandler* handler, std::string_view botName, uint32 spellId)
+     {
+         Player* bot = FindOnlineBotForDebug(handler, botName);
+diff --git a/src/server/game/Bots/BotTalentProbe.cpp b/src/server/game/Bots/BotTalentProbe.cpp
+new file mode 100644
+index 00000000000..484a65e8366
+--- /dev/null
++++ b/src/server/game/Bots/BotTalentProbe.cpp
+@@ -0,0 +1,413 @@
++/*
++ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
++ *
++ * This program is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License as published by the
++ * Free Software Foundation; either version 2 of the License, or (at your
++ * option) any later version.
++ */
++
++#include "BotTalentProbe.h"
++#include "Creature.h"
++#include "DB2Stores.h"
++#include "Item.h"
++#include "Player.h"
++#include "SpellAuraEffects.h"
++#include "SpellAuras.h"
++#include "SpellHistory.h"
++#include "SpellInfo.h"
++#include "SpellMgr.h"
++#include "StringFormat.h"
++#include "TraitMgr.h"
++#include <cmath>
++#include <fstream>
++#include <map>
++#include <set>
++
++namespace
++{
++using Snapshot = std::map<std::string, double>;
++
++struct Entry
++{
++    uint32 SpellId = 0;
++    int32 NodeEntryId = 0;
++    int32 Rank = 0;
++    int32 GrantedRanks = 0;
++    char const* Kind = "talent";
++};
++
++std::vector<Entry> CollectEntries(Player* bot)
++{
++    std::vector<Entry> entries;
++    std::set<uint32> seen;
++    if (UF::TraitConfig const* config = bot->GetTraitConfig(bot->m_activePlayerData->ActiveCombatTraitConfigID))
++        for (UF::TraitEntry const& entry : config->Entries)
++        {
++            TraitNodeEntryEntry const* nodeEntry = sTraitNodeEntryStore.LookupEntry(entry.TraitNodeEntryID);
++            TraitDefinitionEntry const* definition = nodeEntry ? sTraitDefinitionStore.LookupEntry(nodeEntry->TraitDefinitionID) : nullptr;
++            if (!definition || !definition->SpellID || !bot->HasSpell(definition->SpellID) || !seen.insert(definition->SpellID).second)
++                continue;
++            entries.push_back({ uint32(definition->SpellID), entry.TraitNodeEntryID, entry.Rank, entry.GrantedRanks, "talent" });
++        }
++    // The passive auras without a trait: the spec's, the class's and the mastery.
++    std::vector<uint32> passives;
++    for (auto const& [auraId, aura] : bot->GetOwnedAuras())
++        if (aura->GetSpellInfo()->IsPassive() && bot->HasSpell(auraId) && !seen.count(auraId) && aura->GetCastItemGUID().IsEmpty())
++            passives.push_back(auraId);
++    for (uint32 id : passives)
++        if (seen.insert(id).second)
++            entries.push_back({ id, 0, 0, 0, "passive" });
++    return entries;
++}
++
++void Apply(Player* bot, Entry const& entry, bool on)
++{
++    if (entry.NodeEntryId)
++        bot->ApplyTraitEntry(entry.NodeEntryId, entry.Rank, entry.GrantedRanks, on);
++    else if (on)
++        bot->CastSpell(bot, entry.SpellId, true);
++    else
++        bot->RemoveAurasDueToSpell(entry.SpellId);
++}
++
++void AddTriggered(SpellInfo const* info, std::set<uint32>& ids, int depth)
++{
++    if (!info || !ids.insert(info->Id).second || depth <= 0)
++        return;
++    for (SpellEffectInfo const& effect : info->GetEffects())
++        if (effect.TriggerSpell)
++            AddTriggered(sSpellMgr->GetSpellInfo(effect.TriggerSpell, DIFFICULTY_NONE), ids, depth - 1);
++}
++
++/// The spells the bot knows with what they trigger, and every spell one of its modifiers reaches.
++std::vector<SpellInfo const*> CollectSpells(Player* bot)
++{
++    std::set<uint32> ids;
++    for (auto const& [id, spell] : bot->GetSpellMap())
++        if (spell.state != PLAYERSPELL_REMOVED && !spell.disabled)
++            if (SpellInfo const* info = sSpellMgr->GetSpellInfo(id, DIFFICULTY_NONE); info && info->SpellFamilyName)
++                AddTriggered(info, ids, 3);
++    std::vector<AuraEffect const*> modifiers;
++    for (AuraType type : { SPELL_AURA_ADD_FLAT_MODIFIER, SPELL_AURA_ADD_PCT_MODIFIER, SPELL_AURA_ADD_FLAT_MODIFIER_BY_SPELL_LABEL, SPELL_AURA_ADD_PCT_MODIFIER_BY_SPELL_LABEL,
++             SPELL_AURA_MOD_RECOVERY_RATE, SPELL_AURA_MOD_RECOVERY_RATE_BY_SPELL_LABEL })
++        for (AuraEffect const* effect : bot->GetAuraEffectsByType(type))
++            modifiers.push_back(effect);
++    uint32 const family = [&]
++    {
++        switch (bot->GetClass())
++        {
++            case CLASS_WARRIOR: return SPELLFAMILY_WARRIOR;
++            case CLASS_ROGUE: return SPELLFAMILY_ROGUE;
++            case CLASS_SHAMAN: return SPELLFAMILY_SHAMAN;
++            case CLASS_MONK: return SPELLFAMILY_MONK;
++            case CLASS_DRUID: return SPELLFAMILY_DRUID;
++            default: return SPELLFAMILY_GENERIC;
++        }
++    }();
++    sSpellMgr->ForEachSpellInfo([&](SpellInfo const* info)
++    {
++        if (info->SpellFamilyName != family || info->Difficulty != DIFFICULTY_NONE)
++            return;
++        for (AuraEffect const* effect : modifiers)
++        {
++            bool reaches = false;
++            switch (effect->GetAuraType())
++            {
++                case SPELL_AURA_ADD_FLAT_MODIFIER_BY_SPELL_LABEL:
++                case SPELL_AURA_ADD_PCT_MODIFIER_BY_SPELL_LABEL:
++                    reaches = info->HasLabel(effect->GetMiscValueB());
++                    break;
++                case SPELL_AURA_MOD_RECOVERY_RATE_BY_SPELL_LABEL:
++                    reaches = info->HasLabel(effect->GetMiscValue());
++                    break;
++                default:
++                    reaches = bool(effect->GetSpellEffectInfo().SpellClassMask) && effect->IsAffectingSpell(info);
++                    break;
++            }
++            if (reaches)
++            {
++                ids.insert(info->Id);
++                break;
++            }
++        }
++    });
++    std::vector<SpellInfo const*> spells;
++    for (uint32 id : ids)
++        if (SpellInfo const* info = sSpellMgr->GetSpellInfo(id, DIFFICULTY_NONE))
++            spells.push_back(info);
++    return spells;
++}
++
++void PlayerFacts(Player* bot, Unit* enemy, Snapshot& out)
++{
++    for (uint8 stat = 0; stat < MAX_STATS; ++stat)
++        out[Trinity::StringFormat("stat.{}", stat)] = bot->GetStat(Stats(stat));
++    out["max_health"] = double(bot->GetMaxHealth());
++    out["armor"] = bot->GetArmor();
++    out["attack_power"] = bot->GetTotalAttackPowerValue(BASE_ATTACK);
++    out["spell_power"] = bot->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_ALL);
++    out["healing_power"] = bot->SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_ALL);
++    out["swing_ms"] = bot->GetBaseAttackTime(BASE_ATTACK);
++    out["swing_mult"] = *bot->m_unitData->ModHaste;
++    out["spell_haste_mult"] = *bot->m_unitData->ModSpellHaste;
++    out["haste_regen_mult"] = *bot->m_unitData->ModHasteRegen;
++    out["crit_melee"] = *bot->m_activePlayerData->CritPercentage;
++    out["crit_spell"] = *bot->m_activePlayerData->SpellCritPercentage;
++    out["dodge"] = *bot->m_activePlayerData->DodgePercentage;
++    out["parry"] = *bot->m_activePlayerData->ParryPercentage;
++    out["block"] = *bot->m_activePlayerData->BlockPercentage;
++    out["mastery"] = *bot->m_activePlayerData->Mastery;
++    out["versatility"] = bot->GetRatingBonusValue(CR_VERSATILITY_DAMAGE_DONE) + bot->GetTotalAuraModifier(SPELL_AURA_MOD_VERSATILITY);
++    out["leech"] = *bot->m_unitData->Lifesteal;
++    out["avoidance"] = *bot->m_activePlayerData->Avoidance;
++    out["speed_stat"] = *bot->m_activePlayerData->Speed;
++    out["melee_reach"] = bot->GetMeleeRange(enemy);
++    out["run_speed"] = bot->GetSpeedRate(MOVE_RUN);
++    out["swim_speed"] = bot->GetSpeedRate(MOVE_SWIM);
++    for (int8 power = POWER_MANA; power < MAX_POWERS; ++power)
++        if (int32 const max = bot->GetMaxPower(Powers(power)))
++        {
++            out[Trinity::StringFormat("max_power.{}", power)] = max;
++            out[Trinity::StringFormat("power_regen.{}", power)] = bot->GetPowerRegen(Powers(power));
++        }
++    static SpellInfo const* const probeDirect = sSpellMgr->GetSpellInfo(133, DIFFICULTY_NONE);
++    for (uint8 school = SPELL_SCHOOL_NORMAL; school < MAX_SPELL_SCHOOL; ++school)
++    {
++        SpellSchoolMask const mask = SpellSchoolMask(1 << school);
++        out[Trinity::StringFormat("taken_mult.{}", school)] = bot->GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN, mask);
++        out[Trinity::StringFormat("done_mult.{}", school)] = bot->GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, mask);
++    }
++    if (enemy != bot)
++    {
++        out["hit_taken.melee"] = bot->MeleeDamageBonusTaken(enemy, 1000000, BASE_ATTACK, DIRECT_DAMAGE);
++        out["hit_taken.spell"] = bot->SpellDamageBonusTaken(enemy, probeDirect, 1000000, SPELL_DIRECT_DAMAGE);
++        out["hit_after_armor"] = Unit::CalcArmorReducedDamage(enemy, bot, 1000000, nullptr, BASE_ATTACK);
++        out["melee_done"] = bot->MeleeDamageBonusDone(enemy, 1000000, BASE_ATTACK, DIRECT_DAMAGE);
++        out["miss_on_me"] = bot->GetUnitMissChance();
++        out["crit_on_me"] = bot->GetUnitCriticalChanceTaken(enemy, BASE_ATTACK, 5.0f);
++    }
++    out["heal_taken"] = bot->SpellHealingBonusTaken(bot, sSpellMgr->GetSpellInfo(8936, DIFFICULTY_NONE), 1000000, HEAL);
++    // Totals of every aura type the player carries that a number above does not show.
++    for (uint32 type = 1; type < TOTAL_AURAS; ++type)
++    {
++        double sum = 0.0;
++        uint32 count = 0;
++        for (AuraEffect const* effect : bot->GetAuraEffectsByType(AuraType(type)))
++        {
++            sum += effect->GetAmount();
++            ++count;
++        }
++        if (count)
++            out[Trinity::StringFormat("aura_type.{}", type)] = sum * 1000.0 + count;
++    }
++    for (uint8 mechanic = 1; mechanic < MAX_MECHANIC; ++mechanic)
++        if (int32 const pct = bot->GetTotalAuraModifierByMiscValue(SPELL_AURA_MECHANIC_DURATION_MOD, mechanic) + bot->GetTotalAuraModifierByMiscValue(SPELL_AURA_MECHANIC_DURATION_MOD_NOT_STACK, mechanic))
++            out[Trinity::StringFormat("mechanic_duration.{}", mechanic)] = pct;
++}
++
++void SpellFacts(Player* bot, Unit* enemy, SpellInfo const* info, Snapshot& out)
++{
++    std::string const key = Trinity::StringFormat("spell.{}.", info->Id);
++    auto modified = [&](SpellModOp op, double base)
++    {
++        double value = base;
++        bot->ApplySpellMod(info, op, value);
++        return value;
++    };
++    out[key + "known"] = bot->HasSpell(info->Id) ? 1 : 0;
++    for (SpellPowerCost const& cost : info->CalcPowerCost(bot, info->GetSchoolMask()))
++        out[key + Trinity::StringFormat("cost.{}", uint32(cost.Power))] += cost.Amount;
++    if (uint32 const castTime = info->CalcCastTime())
++        out[key + "cast_ms"] = modified(SpellModOp::ChangeCastTime, castTime);
++    if (info->StartRecoveryTime)
++        out[key + "gcd_ms"] = modified(SpellModOp::StartCooldown, info->StartRecoveryTime);
++    if (info->GetDuration() > 0)
++        out[key + "duration_ms"] = modified(SpellModOp::Duration, info->CalcDuration(bot) > 0 ? info->GetDuration() : 0);
++    if (info->GetMaxRange(false) > 0)
++        out[key + "range"] = info->GetMaxRange(info->IsPositive(), bot);
++    if (info->RecoveryTime || info->CategoryRecoveryTime)
++        if (bot->HasSpell(info->Id) && !bot->GetSpellHistory()->HasCooldown(info))
++        {
++            bot->GetSpellHistory()->StartCooldown(info, 0);
++            out[key + "cooldown_ms"] = double(std::chrono::duration_cast<Milliseconds>(bot->GetSpellHistory()->GetRemainingCooldown(info)).count());
++            bot->GetSpellHistory()->ResetCooldown(info->Id, false);
++        }
++    if (info->ChargeCategoryId)
++    {
++        out[key + "charges"] = bot->GetSpellHistory()->GetMaxCharges(info->ChargeCategoryId);
++        out[key + "charge_ms"] = bot->GetSpellHistory()->GetChargeRecoveryTime(info->ChargeCategoryId);
++    }
++    if (info->StackAmount)
++        out[key + "max_stacks"] = info->StackAmount + modified(SpellModOp::MaxAuraStacks, 1000) - 1000;
++    if (info->ProcBasePPM > 0.0f)
++        out[key + "ppm"] = info->CalcProcPPM(bot, bot->GetAverageItemLevel());
++    for (SpellEffectInfo const& effect : info->GetEffects())
++    {
++        if (!effect.IsEffect())
++            continue;
++        std::string const effKey = key + Trinity::StringFormat("e{}.", uint32(effect.EffectIndex));
++        out[effKey + "value"] = effect.CalcValue(bot, nullptr, enemy);
++        if (effect.HasRadius(SpellTargetIndex::TargetA))
++            out[effKey + "radius"] = effect.CalcRadius(bot, SpellTargetIndex::TargetA).Max;
++        else if (effect.HasRadius(SpellTargetIndex::TargetB))
++            out[effKey + "radius"] = effect.CalcRadius(bot, SpellTargetIndex::TargetB).Max;
++        if (effect.ChainTargets)
++            out[effKey + "chain"] = modified(SpellModOp::ChainTargets, effect.ChainTargets);
++        if (effect.ApplyAuraPeriod)
++            out[effKey + "period_ms"] = modified(SpellModOp::Period, effect.ApplyAuraPeriod);
++        bool const dot = effect.IsAura(SPELL_AURA_PERIODIC_DAMAGE) || effect.IsAura(SPELL_AURA_PERIODIC_LEECH);
++        bool const hit = effect.IsEffect(SPELL_EFFECT_SCHOOL_DAMAGE) || effect.IsEffect(SPELL_EFFECT_WEAPON_PERCENT_DAMAGE)
++            || effect.IsEffect(SPELL_EFFECT_NORMALIZED_WEAPON_DMG) || effect.IsEffect(SPELL_EFFECT_WEAPON_DAMAGE) || effect.IsEffect(SPELL_EFFECT_HEALTH_LEECH);
++        bool const hot = effect.IsAura(SPELL_AURA_PERIODIC_HEAL);
++        bool const heal = effect.IsEffect(SPELL_EFFECT_HEAL);
++        if (dot || hit)
++        {
++            int32 done = bot->SpellDamageBonusDone(enemy, info, 1000000, dot ? DOT : SPELL_DIRECT_DAMAGE, effect);
++            out[effKey + "damage"] = done;
++            out[effKey + "damage_taken"] = enemy->SpellDamageBonusTaken(bot, info, 1000000, dot ? DOT : SPELL_DIRECT_DAMAGE);
++        }
++        if (hot || heal)
++            out[effKey + "heal"] = bot->SpellHealingBonusDone(bot, info, 1000000, hot ? DOT : HEAL, effect);
++    }
++    out[key + "crit_add"] = modified(SpellModOp::CritChance, 0.0);
++    out[key + "crit_damage"] = Unit::SpellCriticalDamageBonus(bot, info, 1000000, enemy);
++    out[key + "crit_heal"] = Unit::SpellCriticalHealingBonus(bot, info, 1000000, bot);
++    static std::initializer_list<std::pair<SpellModOp, char const*>> const others = {
++        { SpellModOp::Hate, "threat" }, { SpellModOp::ProcCharges, "proc_charges" }, { SpellModOp::ResistPushback, "pushback" },
++        { SpellModOp::TargetResistance, "target_resistance" }, { SpellModOp::HitChance, "hit" }, { SpellModOp::ProcChance, "proc_chance" },
++        { SpellModOp::ChainAmplitude, "chain_amplitude" }, { SpellModOp::ProcFrequency, "proc_frequency" }, { SpellModOp::Amplitude, "amplitude" },
++        { SpellModOp::DispelResistance, "dispel_resistance" }, { SpellModOp::PowerCostOnMiss, "cost_on_miss" }, { SpellModOp::Doses, "doses" },
++        { SpellModOp::ChainJumpDistance, "jump" }, { SpellModOp::AreaTriggerMaxSummons, "area_triggers" }, { SpellModOp::ProcCooldown, "proc_cooldown" },
++        { SpellModOp::MaxTargets, "max_targets" }, { SpellModOp::TriggerDamage, "trigger_damage" }, { SpellModOp::CrowdDamage, "crowd_damage" } };
++    for (auto const& [op, name] : others)
++        if (double const value = modified(op, 1000.0); value != 1000.0)
++            out[key + "op." + name] = value;
++}
++
++Snapshot Take(Player* bot, Unit* enemy, std::vector<SpellInfo const*> const& spells)
++{
++    Snapshot out;
++    bot->UpdateSpeed(MOVE_RUN);
++    PlayerFacts(bot, enemy, out);
++    for (SpellInfo const* info : spells)
++        SpellFacts(bot, enemy, info, out);
++    return out;
++}
++
++void WriteDiff(std::ofstream& file, Snapshot const& with, Snapshot const& without)
++{
++    bool first = true;
++    auto write = [&](std::string const& key, double a, double b)
++    {
++        if (std::abs(a - b) <= 1e-6 * std::max({ 1.0, std::abs(a), std::abs(b) }))
++            return;
++        file << (first ? "" : ",") << Trinity::StringFormat("\"{}\":[{},{}]", key, a, b);
++        first = false;
++    };
++    for (auto const& [key, value] : with)
++    {
++        auto itr = without.find(key);
++        write(key, value, itr != without.end() ? itr->second : 0.0);
++    }
++    for (auto const& [key, value] : without)
++        if (!with.count(key))
++            write(key, 0.0, value);
++}
++}
++
++std::string BotTalentProbe::Run(Player* bot)
++{
++    Unit* enemy = bot->GetVictim();
++    if (!enemy)
++        enemy = bot->FindNearestCreature(225982, 60.0f, true);
++    if (!enemy)
++        return "no enemy: spawn dummies first";
++    std::string const path = Trinity::StringFormat("/logs/talentprobe-{}.jsonl", bot->GetName());
++    std::ofstream file(path, std::ios::trunc);
++    std::vector<Entry> const entries = CollectEntries(bot);
++    std::vector<SpellInfo const*> const spells = CollectSpells(bot);
++    uint32 changed = 0;
++    for (Entry const& entry : entries)
++    {
++        Snapshot const with = Take(bot, enemy, spells);
++        std::set<uint32> aurasBefore, aurasAfter;
++        for (auto const& [id, aura] : bot->GetOwnedAuras())
++            aurasBefore.insert(id);
++        Apply(bot, entry, false);
++        for (auto const& [id, aura] : bot->GetOwnedAuras())
++            aurasBefore.erase(id);
++        Snapshot const without = Take(bot, enemy, spells);
++        Apply(bot, entry, true);
++        Snapshot const again = Take(bot, enemy, spells);
++        SpellInfo const* info = sSpellMgr->GetSpellInfo(entry.SpellId, DIFFICULTY_NONE);
++        std::string amounts;
++        if (Aura const* aura = bot->GetOwnedAura(entry.SpellId))
++            for (AuraEffect const* effect : aura->GetAuraEffects())
++                if (effect)
++                    amounts += Trinity::StringFormat("{}\"{}\":{}", amounts.empty() ? "" : ",", uint32(effect->GetEffIndex()), effect->GetAmount());
++        file << Trinity::StringFormat("{{\"spell\":{},\"name\":\"{}\",\"kind\":\"{}\",\"rank\":{},\"auras_gone\":[", entry.SpellId,
++            info ? info->SpellName->Str[LOCALE_enUS] : "?", entry.Kind, entry.Rank + entry.GrantedRanks);
++        bool first = true;
++        for (uint32 id : aurasBefore)
++        {
++            file << (first ? "" : ",") << id;
++            first = false;
++        }
++        file << "],\"amounts\":{" << amounts << "},\"diff\":{";
++        WriteDiff(file, with, without);
++        file << "},\"not_restored\":{";
++        WriteDiff(file, with, again);
++        file << "}}\n";
++        ++changed;
++    }
++    return Trinity::StringFormat("{} entries, {} spells -> {} | enemy {} level {} armor {} constant {} left after armor {} of 1000000", changed, spells.size(), path,
++        enemy->GetName(), enemy->GetLevel(), enemy->GetArmor(), Unit::GetArmorConstantOf(bot, bot->GetLevel()), Unit::CalcArmorReducedDamage(bot, enemy, 1000000, nullptr, BASE_ATTACK));
++}
++
++std::string BotTalentProbe::Switch(Player* bot, std::vector<uint32> const& ids, bool on)
++{
++    static std::map<ObjectGuid, std::map<uint32, Entry>> removed;
++    std::string done;
++    if (on)
++    {
++        for (auto const& [id, entry] : removed[bot->GetGUID()])
++        {
++            Apply(bot, entry, true);
++            done += Trinity::StringFormat("{} ", id);
++        }
++        removed.erase(bot->GetGUID());
++        return "on: " + done;
++    }
++    std::vector<Entry> const entries = CollectEntries(bot);
++    std::string missing;
++    for (uint32 id : ids)
++    {
++        auto itr = std::ranges::find(entries, id, &Entry::SpellId);
++        if (itr == entries.end())
++        {
++            missing += Trinity::StringFormat("{} ", id);
++            continue;
++        }
++        Apply(bot, *itr, false);
++        removed[bot->GetGUID()][id] = *itr;
++        done += Trinity::StringFormat("{}{} ", id, bot->HasSpell(id) || bot->HasAura(id) ? "(still there)" : "");
++    }
++    return Trinity::StringFormat("off: {}| not found: {}", done, missing);
++}
++
++std::string BotTalentProbe::EnemyAuras(Player* bot)
++{
++    std::string out;
++    for (auto const& [guid, ref] : bot->GetCombatManager().GetPvECombatRefs())
++    {
++        Unit* enemy = ref->GetOther(bot);
++        if (!enemy || !bot->IsWithinDist(enemy, 10.0f))
++            continue;
++        out += Trinity::StringFormat("| {} {}:", enemy == bot->GetVictim() ? "victim" : "enemy", guid.GetCounter());
++        for (auto const& [id, app] : enemy->GetAppliedAuras())
++            if (app->GetBase()->GetCasterGUID() == bot->GetGUID())
++                out += Trinity::StringFormat(" {}x{}:{}/{}", id, app->GetBase()->GetStackAmount(), app->GetBase()->GetDuration(), app->GetBase()->GetMaxDuration());
++    }
++    return out;
++}
+diff --git a/src/server/game/Bots/BotTalentProbe.h b/src/server/game/Bots/BotTalentProbe.h
+new file mode 100644
+index 00000000000..8ec3b7a8d32
+--- /dev/null
++++ b/src/server/game/Bots/BotTalentProbe.h
+@@ -0,0 +1,19 @@
++#ifndef TRINITY_BOT_TALENT_PROBE_H
++#define TRINITY_BOT_TALENT_PROBE_H
++
++#include "Define.h"
++#include <string>
++#include <vector>
++
++class Player;
++
++/// Test only: what a player's numbers are with and without each of its talents and passives.
++namespace BotTalentProbe
++{
++TC_GAME_API std::string Run(Player* bot);
++TC_GAME_API std::string Switch(Player* bot, std::vector<uint32> const& ids, bool on);
++/// The bot's own auras on the enemies in combat with it: spell, stacks, remaining and full duration.
++TC_GAME_API std::string EnemyAuras(Player* bot);
++}
++
++#endif
+diff --git a/src/server/game/Entities/Unit/Unit.cpp b/src/server/game/Entities/Unit/Unit.cpp
+index 7f3240b5697..66592f7db9e 100644
+--- a/src/server/game/Entities/Unit/Unit.cpp
++++ b/src/server/game/Entities/Unit/Unit.cpp
+@@ -2549,6 +2549,7 @@ void Unit::AttackerStateUpdate(Unit* victim, WeaponAttackType attType, bool extr
+                 {
+                     damageInfo.HitInfo |= HITINFO_RAGE_GAIN;
+                     damageInfo.RageGained = RewardRage(rageReward, rageBonusPct);
++                    TC_LOG_DEBUG("spells.warrior", "Swing rage: {} {} reward {:.2f} bonus {} gained {}", GetName(), damageInfo.HitOutCome == MELEE_HIT_CRIT ? "crit" : "normal", rageReward, rageBonusPct, damageInfo.RageGained);
+                 }
+             }
+ 
