@@ -72,6 +72,9 @@ namespace BotPullChain
             float OwnYd = -1.0f;
             uint32 WayMs = 0;
             Position Step;              // the point of its own way it walks to next
+            uint32 PullerMs = 0;        // its way to the puller was looked at then; it walks to PullerStep while ToPuller
+            bool ToPuller = false;
+            Position PullerStep;
         };
         std::map<ObjectGuid, MemberWay> MemberWait;   // bot-state: owner State
         std::set<uint32> ChainsDone;   // bot-state: owner State

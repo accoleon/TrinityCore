@@ -1145,10 +1145,101 @@ TEST_CASE("Soak planner: nobody soaks a circle outside the one the whole party s
         single.X = 7.0f;
         snapshot.Casts = { eye, single };
         Plan(f, snapshot);
-        std::size_t const n = onSingle(f);
-        // The tank stands in the circle already, or a soaker is ordered.
-        REQUIRE(n <= 1);
+        REQUIRE(onSingle(f) == 1);
         REQUIRE_FALSE(BotSoakPlan::KeptOut(snapshot.Casts[1], snapshot, f.Config));
+    }
+    SECTION("one member leaves the standing circle as late as its walk allows and comes back to it")
+    {
+        Fixture f;
+        eye.Standing = true;
+        eye.RemainingMs = 8000;
+        snapshot.Casts = { eye, single };
+        for (BotSoakPlan::Member& member : snapshot.Members)
+            member.X = 2.0f;
+        Plan(f, snapshot);
+        REQUIRE(onSingle(f) == 0);
+        REQUIRE(OpenOrders(f.Lane).size() == 5);
+        for (BotSoakPlan::Order const* order : OpenOrders(f.Lane))
+            f.Orders.Ack(order->Id, BotOrder::Reason::None, snapshot.NowMs);
+
+        std::optional<BotSoakPlan::SideStand> const stand = BotSoakPlan::SideStandOf(snapshot.Casts[1], snapshot, f.Config);
+        REQUIRE(stand.has_value());
+        REQUIRE(std::abs(stand->X - 11.0f) < 0.01f);
+        REQUIRE(std::abs(stand->OutsideYd - 1.0f) < 0.01f);
+        uint32 const walk = BotSoakPlan::SideWalkMs(snapshot.Members[0], *stand, f.Config);
+        snapshot.NowMs = Now + 4000;
+        snapshot.Casts[0].RemainingMs = 4000;
+        snapshot.Casts[1].RemainingMs = int32(walk) - 50;
+        Plan(f, snapshot);
+        REQUIRE(onSingle(f) == 1);
+        std::vector<BotSoakPlan::Order const*> open = OpenOrders(f.Lane);
+        REQUIRE(open.size() == 5);
+        auto const side = std::find_if(open.begin(), open.end(), [](BotSoakPlan::Order const* order) { return order->Soak.Side; });
+        REQUIRE(side != open.end());
+        REQUIRE((*side)->Bot == Guid(1));               // the tank, before a damage dealer
+        REQUIRE(std::abs((*side)->Soak.X - stand->X) < 0.01f);
+
+        // The next plans change nothing; when the circle has ended the member is ordered back.
+        snapshot.NowMs += 100;
+        Plan(f, snapshot);
+        REQUIRE(onSingle(f) == 1);
+        snapshot.Members[0].X = stand->X;
+        snapshot.Casts = { snapshot.Casts[0] };
+        snapshot.NowMs += 3000;
+        snapshot.Casts[0].RemainingMs = 900;
+        Plan(f, snapshot);
+        snapshot.NowMs += 100;
+        Plan(f, snapshot);
+        REQUIRE(onSingle(f) == 0);
+        open = OpenOrders(f.Lane);
+        REQUIRE(std::any_of(open.begin(), open.end(), [](BotSoakPlan::Order const* order) { return order->Bot == Guid(1) && order->Spell == 1; }));
+    }
+    SECTION("where both circles overlap the soaker stands in both at once")
+    {
+        Fixture f;
+        eye.Standing = true;
+        eye.RemainingMs = 8000;
+        single.X = 12.5f;
+        snapshot.Casts = { eye, single };
+        std::optional<BotSoakPlan::SideStand> const stand = BotSoakPlan::SideStandOf(snapshot.Casts[1], snapshot, f.Config);
+        REQUIRE(stand.has_value());
+        REQUIRE(stand->OutsideYd == 0.0f);
+        Plan(f, snapshot);
+        REQUIRE(onSingle(f) == 1);
+    }
+    SECTION("a circle that ends inside the standing one takes a member off it, whoever holds an order")
+    {
+        Fixture f;
+        eye.Standing = true;
+        eye.RemainingMs = 8000;
+        snapshot.Casts = { eye };
+        Plan(f, snapshot);
+        REQUIRE(OpenOrders(f.Lane).size() == 5);
+        single.X = 6.0f;
+        snapshot.Casts = { eye, single };
+        snapshot.NowMs = Now + 100;
+        Plan(f, snapshot);
+        REQUIRE(onSingle(f) == 1);
+        REQUIRE(OpenOrders(f.Lane).size() == 5);
+    }
+    SECTION("a stand further outside than any member goes, or members too weak for it, leave the circle")
+    {
+        Fixture f;
+        eye.Standing = true;
+        eye.RemainingMs = 8000;
+        single.X = 26.0f;
+        single.RemainingMs = 2500;
+        snapshot.Casts = { eye, single };
+        REQUIRE(BotSoakPlan::KeptOut(snapshot.Casts[1], snapshot, f.Config));
+        Plan(f, snapshot);
+        REQUIRE(onSingle(f) == 0);
+        Fixture g;
+        snapshot.Casts[1].X = 15.0f;
+        snapshot.Casts[1].RemainingMs = 1200;
+        for (BotSoakPlan::Member& member : snapshot.Members)
+            member.HealthPct = 30.0f;
+        Plan(g, snapshot);
+        REQUIRE(onSingle(g) == 0);
     }
 }
 
@@ -1206,4 +1297,12 @@ TEST_CASE("Soak planner: a coming cast keeps its key while its time moves little
     REQUIRE(f.Lane.ProjectionKey(Echo, HungeringPyre, Now + 40000, CastB) == CastB);
     f.Lane.EndProjection(Echo, HungeringPyre);
     REQUIRE(f.Lane.ProjectionKey(Echo, HungeringPyre, Now + 40000, CastA) == CastA);
+}
+
+TEST_CASE("Soak planner: a soaker waits for the circle's end with an area that strikes later", "[botsoak]")
+{
+    REQUIRE(BotSoakPlan::StrikesPast(1000, 1800, 4.0f, 7.0f));
+    REQUIRE_FALSE(BotSoakPlan::StrikesPast(1000, 1500, 4.0f, 7.0f));
+    REQUIRE(BotSoakPlan::StrikesPast(1000, 1500, 1.0f, 7.0f));
+    REQUIRE_FALSE(BotSoakPlan::StrikesPast(1000, 900, 0.0f, 7.0f));
 }

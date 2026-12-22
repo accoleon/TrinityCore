@@ -374,7 +374,7 @@ TEST_CASE("Pull approach: a member leaves for the stand while the puller still d
     CHECK(std::fabs(BotPullApproach::StandSec(3.0f, 2.0f) - 3.0f) < 0.01f);
 }
 
-TEST_CASE("BotPullApproach: a walk goes on through a small ground area", "[bots][pullapproach]")
+TEST_CASE("BotPullApproach: a walk goes on through a small ground area", "[bots][BotPullApproach]")
 {
     CHECK(BotPullApproach::WalksThrough(4.0f, 7.0f));      // Rotten Ground as it lands
     CHECK(BotPullApproach::WalksThrough(2.5f, 7.0f));      // the area it leaves
@@ -593,7 +593,7 @@ TEST_CASE("BotPullApproach::Round takes a nearer waypoint where the pathfinder's
     REQUIRE(Round(from, 0.0f, to, threats, Flat, config).Found);
 }
 
-TEST_CASE("BotPullApproach: a gather's draw stops on the puller's health, later with only the summoner left", "[bots][pullapproach]")
+TEST_CASE("BotPullApproach: a gather's draw stops on the puller's health, later with only the summoner left", "[bots][BotPullApproach]")
 {
     REQUIRE(StopsDraw(44.0f, -1.0f));
     REQUIRE_FALSE(StopsDraw(46.0f, -1.0f));
@@ -604,10 +604,22 @@ TEST_CASE("BotPullApproach: a gather's draw stops on the puller's health, later 
     REQUIRE(StopsDraw(40.0f, 90.0f));
 }
 
-TEST_CASE("BotPullApproach: a wait point inside a lasting ground area", "[bots][pullapproach]")
+TEST_CASE("BotPullApproach: a wait point inside a lasting ground area", "[bots][BotPullApproach]")
 {
     std::vector<Threat> const grounds = { { 10.0f, 0.0f, 4.0f }, { 30.0f, 0.0f, 4.0f } };
     REQUIRE(InGround({ 12.0f, 1.0f }, grounds));
     REQUIRE_FALSE(InGround({ 20.0f, 0.0f }, grounds));
     REQUIRE_FALSE(InGround({ 12.0f, 1.0f }, {}));
+}
+
+TEST_CASE("Pull approach: the members' wait point follows a walk that leads round to a far stand", "[BotPullApproach]")
+{
+    using BotPullApproach::WaitFollows;
+    // The puller 149 yd from the stand, its walk comes no nearer: the point behind it counts.
+    CHECK(WaitFollows(152.0f, 147.0f, 149.0f));
+    // Away from the stand to a pack and back: the members do not follow.
+    CHECK_FALSE(WaitFollows(170.0f, 147.0f, 180.0f));
+    // Beside the stand only a nearer point counts, whichever of the two is near.
+    CHECK_FALSE(WaitFollows(58.0f, 55.0f, 90.0f));
+    CHECK_FALSE(WaitFollows(70.0f, 65.0f, 40.0f));
 }

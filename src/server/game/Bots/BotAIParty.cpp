@@ -468,7 +468,11 @@ void BotAI::UpdateInstanceParty()
     bool const soaking = UpdateEncounterSoak();
     bool const stacking = !soaking && UpdateEncounterStack();
     if (mechanic(MoveOwner::Soak, stacking ? "UpdateEncounterStack" : "UpdateEncounterSoak", soaking || stacking))
+    {
+        // Its place is taken, its attack is not: it strikes what it reaches from there.
+        StrikeFromHeldSpot(anchor);
         return;
+    }
 
     if (mechanic(MoveOwner::Intercept, "UpdateEncounterIntercept", UpdateEncounterIntercept()))
         return;

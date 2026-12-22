@@ -1117,7 +1117,7 @@ bool BotAI::UpdateMeleeGroundWalk(Unit* target, float bearing)
     return true;
 }
 
-void BotAI::MoveIntoSoak(WorldObject const* centre, float offsetYd, float keepYd, float startYd)
+void BotAI::MoveIntoSoak(WorldObject const* centre, float offsetYd, float keepYd, float startYd, bool straight)
 {
     float const centreYd = me->GetExactDist2d(centre);
     if (centreYd <= keepYd || (!_encounterSoakWalking && centreYd <= startYd))
@@ -1155,7 +1155,14 @@ void BotAI::MoveIntoSoak(WorldObject const* centre, float offsetYd, float keepYd
         BotEvent("Combat", "encounter", "soak").Bot(me).Str("role", "walk").Real("distance", me->GetExactDist2d(centre)).Bool("around", leg.Around)
             .Real("way_yd", leg.WayYd).Real("inside_yd", leg.InsideYd).Real("straight_inside_yd", leg.StraightInsideYd).Emit();
     }
-    BotEncounter::DetourFor(me, dx, dy, dz);
+    if (straight)
+    {
+        dx = x;
+        dy = y;
+        dz = z;
+    }
+    else
+        BotEncounter::DetourFor(me, dx, dy, dz);
     if (UseWalkAbility(dx, dy, dz, "soak") != 2)
         me->GetMotionMaster()->MovePoint(0, dx, dy, dz);
 }
@@ -1177,6 +1184,9 @@ Optional<bool> BotAI::ExecuteSoakOrder()
         uint8 Rank = 0;
         uint8 Planned = 0;
         bool Marked = false;
+        bool Side = false;
+        float SideX = 0.0f;
+        float SideY = 0.0f;
     };
     Optional<Mine> mine;
     {
@@ -1188,7 +1198,7 @@ Optional<bool> BotAI::ExecuteSoakOrder()
             return {};
         if (BotOrder::Order const* const order = lane.OpenOrderOf(me->GetGUID()))
             mine = Mine{ order->Id, order->State, order->Soak.Caster, order->Target, order->Spell, order->Soak.LandMs,
-                order->Soak.Radius, order->Soak.Rank, order->Soak.Planned, order->Soak.Marked };
+                order->Soak.Radius, order->Soak.Rank, order->Soak.Planned, order->Soak.Marked, order->Soak.Side, order->Soak.X, order->Soak.Y };
     }
     if (!mine)
         return false;
@@ -1259,13 +1269,45 @@ Optional<bool> BotAI::ExecuteSoakOrder()
             me->StopMoving();
         return true;
     }
+    // Beside the whole party's circle the soaker stands on the point the order names: what waits outside that one hits at once,
+    // so it goes straight there and stays until the circle ends.
+    if (mine->Side)
+    {
+        if (me->GetExactDist2d(mine->SideX, mine->SideY) <= 0.5f)
+        {
+            if (me->isMoving())
+                me->StopMoving();
+            return true;
+        }
+        if (_encounterSoakMoveMs && getMSTimeDiff(_encounterSoakMoveMs, now) < (me->isMoving() ? 500u : 100u))
+            return true;
+        _encounterSoakMoveMs = now ? now : 1;
+        float z = me->GetPositionZ();
+        me->UpdateAllowedPositionZ(mine->SideX, mine->SideY, z);
+        float x = mine->SideX, y = mine->SideY;
+        // Round what lies on the way, but a detour that ends where the bot stands is no way: the circle ends without its soaker.
+        if (BotEncounter::DetourFor(me, x, y, z) && me->GetExactDist2d(x, y) < 1.5f)
+        {
+            x = mine->SideX;
+            y = mine->SideY;
+        }
+        me->GetMotionMaster()->MovePoint(0, x, y, z);
+        return true;
+    }
     // In a circle for the whole party each member steps off what else comes at it, as far as the circle goes. In any other
     // circle, and on the way to one, a soaker steps off an area that is about to strike where it stands: within the circle, and
     // out of it when the circle has no room beside the area, to walk in again once it has struck.
     bool const wholeParty = inside && mine->Rank && mine->Planned > 1 && BotSoakOrders::IsWholePartyCircle(me, mine->Spell);
     std::vector<BotHazard::Hazard> const hazards = BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE);
-    bool const underStrike = std::any_of(hazards.begin(), hazards.end(),
-        [](BotHazard::Hazard const& hazard) { return hazard.Inside && hazard.StrikesAtMs && hazard.HasPoint; });
+    // An area that strikes after the circle's end, with the time to walk out of it between, is left then.
+    int64 const circleEndMs = int64(GameTime::GetGameTimeMS()) + BotOrder::Diff(mine->LandMs, now);
+    bool const holdsPastStrike = inside && mine->Planned <= 1;
+    bool const underStrike = std::any_of(hazards.begin(), hazards.end(), [&](BotHazard::Hazard const& hazard)
+    {
+        return hazard.Inside && hazard.StrikesAtMs && hazard.HasPoint
+            && !(holdsPastStrike && BotSoakPlan::StrikesPast(circleEndMs, hazard.StrikesAtMs,
+                hazard.Radius + me->GetCombatReach() - me->GetExactDist2d(hazard.PointX, hazard.PointY), me->GetSpeed(MOVE_RUN)));
+    });
     if (wholeParty || underStrike)
     {
         bool stepping = false;
@@ -1289,8 +1331,11 @@ Optional<bool> BotAI::ExecuteSoakOrder()
     // still covers the walk. The area of a circle for the whole party is there while what it keeps off already hits everyone
     // outside, and its time left is its end: no wait there.
     float const walkMs = std::max(distance - mine->Radius, 0.0f) / std::max(me->GetSpeed(MOVE_RUN), 1.0f) * 1000.0f;
+    int64 const spareMs = BotOrder::Diff(mine->LandMs, now) - BOT_SOAK_ORDER_REACTION_MS;
+    // With hardly more time than the walk takes, it goes straight in.
+    bool const late = !inside && float(spareMs) <= walkMs + 1000.0f;
     bool const hitOutside = !inside && centre->IsAreaTrigger() && BotSoakOrders::IsWholePartyCircle(me, mine->Spell);
-    if (!hazards.empty() && !hitOutside && (inside || float(BotOrder::Diff(mine->LandMs, now) - BOT_SOAK_ORDER_REACTION_MS) > walkMs + 250.0f))
+    if (!hazards.empty() && !hitOutside && !late)
     {
         float const angle = centre->GetAbsoluteAngle(me);
         // The walk itself goes round a creature that stays about where it is (`MoveIntoSoak`).
@@ -1306,7 +1351,7 @@ Optional<bool> BotAI::ExecuteSoakOrder()
     if (wholeParty)
         MoveIntoSoak(centre, OffsetYd, mine->Radius * 0.3f, mine->Radius * 0.65f);
     else
-        MoveIntoSoak(centre, OffsetYd, mine->Radius * 0.4f);
+        MoveIntoSoak(centre, OffsetYd, mine->Radius * 0.4f, 0.0f, late);
     return true;
 }
 

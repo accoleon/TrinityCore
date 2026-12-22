@@ -1,0 +1,80 @@
+RUN 8
+   ('gather', 'walking') 576 member-s in 34 gathers
+   ('gather', 'stands, wait order open') 269 member-s in 29 gathers
+   ('stand+30', 'walking') 222 member-s in 30 gathers
+   ('gather', 'led round') 145 member-s in 7 gathers
+   ('stand+30', 'led round') 139 member-s in 6 gathers
+   ('stand+30', 'held by a creature, standing') 125 member-s in 4 gathers
+   ('stand+30', 'stands') 123 member-s in 20 gathers
+   ('gather', 'held by a creature, standing') 94 member-s in 4 gathers
+   ('gather', 'errand') 83 member-s in 21 gathers
+   ('gather', 'held by a creature, patrol') 40 member-s in 3 gathers
+   ('gather', 'stands') 33 member-s in 4 gathers
+   ('stand+30', 'held by a creature, patrol') 32 member-s in 5 gathers
+   ('stand+30', 'stands, wait order open') 8 member-s in 5 gathers
+   ('stand+30', 'errand') 5 member-s in 3 gathers
+  by creature [('gather', 11000579, 89), ('stand+30', 11000579, 83), ('stand+30', 11000579, 67), ('gather', 11000579, 54), ('stand+30', 11000585, 53), ('stand+30', 11000585, 35), ('gather', 11000504, 34), ('stand+30', 11000565, 32), ('gather', 11000585, 27), ('gather', 11000585, 26), ('stand+30', 11000565, 19), ('gather', 11000518, 18), ('gather', 11000518, 12), ('gather', 11000504, 8)]
+  most of one member [(('vb', 2, 'feral', ('led round', 11000579)), 48), (('wb', 2, 'heal', ('walking', 0)), 32), (('vb', 2, 'arms', ('led round', 11000579)), 27), (('wf', 2, 'heal', ('held by a creature, standing', 11000579)), 25), (('wf', 2, 'arms', ('held by a creature, standing', 11000579)), 25), (('wb', 2, 'arms', ('walking', 0)), 24), (('wb', 2, 'rogue', ('walking', 0)), 23), (('vb', 2, 'heal', ('led round', 11000579)), 22), (('vb', 2, 'heal', ('held by a creature, standing', 11000579)), 22), (('wb', 2, 'feral', ('walking', 0)), 22), (('wd', 1, 'heal', ('stands', 0)), 22), (('we', 2, 'heal', ('led round', 11000585)), 20), (('we', 2, 'rogue', ('held by a creature, standing', 11000579)), 20), (('wb', 0, 'heal', ('stands, wait order open', 0)), 19), (('wf', 2, 'heal', ('held by a creature, standing', 11000585)), 19), (('wf', 2, 'feral', ('walking', 0)), 18)]
+RUN 9
+   ('gather', 'walking') 529 member-s in 36 gathers
+   ('stand+30', 'walking') 220 member-s in 31 gathers
+   ('gather', 'stands, wait order open') 184 member-s in 29 gathers
+   ('gather', 'held by a creature, standing') 132 member-s in 3 gathers
+   ('stand+30', 'held by a creature, standing') 120 member-s in 3 gathers
+   ('gather', 'led round') 111 member-s in 6 gathers
+   ('stand+30', 'stands') 106 member-s in 20 gathers
+   ('stand+30', 'led round') 97 member-s in 7 gathers
+   ('gather', 'errand') 80 member-s in 20 gathers
+   ('gather', 'stands') 64 member-s in 4 gathers
+   ('gather', 'held by a creature, patrol') 30 member-s in 3 gathers
+   ('stand+30', 'held by a creature, patrol') 27 member-s in 4 gathers
+   ('stand+30', 'errand') 14 member-s in 5 gathers
+  by creature [('gather', 11000579, 70), ('gather', 11000579, 70), ('stand+30', 11000579, 69), ('stand+30', 11000579, 55), ('gather', 11000585, 48), ('stand+30', 11000585, 38), ('gather', 11000518, 28), ('stand+30', 11000565, 26), ('stand+30', 11000585, 21), ('stand+30', 11000565, 20), ('gather', 11000504, 19), ('gather', 11000518, 13), ('gather', 11000565, 11), ('gather', 11000565, 11)]
+  most of one member [(('wc', 4, 'heal', ('led round', 11000579)), 42), (('wd', 2, 'feral', ('held by a creature, standing', 11000579)), 29), (('wd', 2, 'arms', ('held by a creature, standing', 11000579)), 27), (('we', 3, 'arms', ('walking', 0)), 26), (('we', 3, 'heal', ('walking', 0)), 23), (('wf', 2, 'heal', ('led round', 11000579)), 23), (('wc', 4, 'rogue', ('stands', 0)), 22), (('wd', 2, 'heal', ('held by a creature, standing', 11000579)), 22), (('wd', 2, 'heal', ('held by a creature, standing', 11000585)), 22), (('wf', 2, 'heal', ('held by a creature, standing', 11000579)), 21), (('wc', 4, 'arms', ('led round', 11000579)), 20), (('wa', 1, 'heal', ('walking', 0)), 19), (('wd', 2, 'heal', ('led round', 11000579)), 19), (('wd', 2, 'arms', ('held by a creature, standing', 11000585)), 19), (('wf', 2, 'rogue', ('walking', 0)), 19), (('wd', 2, 'feral', ('held by a creature, standing', 11000585)), 18)]
+RUN w1
+   ('gather', 'walking') 685 member-s in 36 gathers
+   ('gather', 'stands, wait order open') 404 member-s in 35 gathers
+   ('stand+30', 'walking') 322 member-s in 31 gathers
+   ('stand+30', 'stands') 114 member-s in 19 gathers
+   ('gather', 'errand') 77 member-s in 20 gathers
+   ('gather', 'led round') 62 member-s in 10 gathers
+   ('stand+30', 'held by a creature, patrol') 47 member-s in 6 gathers
+   ('gather', 'held by a creature, patrol') 40 member-s in 7 gathers
+   ('stand+30', 'led round') 23 member-s in 7 gathers
+   ('stand+30', 'errand') 15 member-s in 6 gathers
+   ('stand+30', 'stands, wait order open') 7 member-s in 3 gathers
+   ('stand+30', 'held by a creature, standing') 6 member-s in 1 gathers
+   ('gather', 'held by a creature, standing') 2 member-s in 1 gathers
+  by creature [('stand+30', 11000565, 47), ('gather', 11000518, 39), ('gather', 11000565, 33), ('stand+30', 11000565, 15), ('gather', 11000504, 7), ('stand+30', 11000518, 7), ('gather', 11000473, 6), ('stand+30', 11000579, 6), ('gather', 11000485, 5), ('gather', 11000485, 4), ('gather', 11000504, 3), ('gather', 11000540, 3), ('gather', 11000565, 2), ('gather', 11000518, 2)]
+  most of one member [(('zd', 2, 'rogue', ('walking', 0)), 31), (('ze', 2, 'rogue', ('walking', 0)), 29), (('zd', 2, 'heal', ('walking', 0)), 27), (('ze', 2, 'heal', ('walking', 0)), 27), (('zc', 2, 'heal', ('walking', 0)), 26), (('gf', 1, 'arms', ('held by a creature, patrol', 11000565)), 23), (('gb', 1, 'heal', ('stands', 0)), 22), (('gd', 3, 'heal', ('walking', 0)), 22), (('za', 2, 'heal', ('walking', 0)), 21), (('gd', 1, 'heal', ('stands', 0)), 19), (('zc', 2, 'arms', ('walking', 0)), 19), (('zc', 2, 'rogue', ('walking', 0)), 19), (('zd', 2, 'arms', ('walking', 0)), 19), (('ze', 2, 'feral', ('walking', 0)), 19), (('gd', 3, 'feral', ('walking', 0)), 17), (('za', 2, 'feral', ('walking', 0)), 17)]
+RUN w2
+   ('gather', 'walking') 612 member-s in 36 gathers
+   ('gather', 'stands, wait order open') 281 member-s in 33 gathers
+   ('stand+30', 'walking') 257 member-s in 30 gathers
+   ('stand+30', 'stands') 143 member-s in 16 gathers
+   ('gather', 'errand') 55 member-s in 18 gathers
+   ('stand+30', 'held by a creature, patrol') 34 member-s in 2 gathers
+   ('stand+30', 'led round') 30 member-s in 3 gathers
+   ('stand+30', 'errand') 20 member-s in 8 gathers
+   ('gather', 'stands') 17 member-s in 1 gathers
+   ('gather', 'led round') 14 member-s in 7 gathers
+   ('gather', 'held by a creature, patrol') 13 member-s in 4 gathers
+   ('stand+30', 'stands, wait order open') 6 member-s in 4 gathers
+  by creature [('stand+30', 11000565, 34), ('stand+30', 11000565, 29), ('gather', 11000565, 10), ('gather', 11000473, 4), ('gather', 11000485, 4), ('gather', 11000565, 4), ('gather', 11000504, 2), ('gather', 11000508, 2), ('stand+30', 11000485, 1), ('gather', 11000504, 1)]
+  most of one member [(('he', 2, 'heal', ('walking', 0)), 29), (('he', 2, 'rogue', ('walking', 0)), 23), (('he', 2, 'arms', ('walking', 0)), 22), (('hf', 1, 'heal', ('stands', 0)), 21), (('he', 2, 'feral', ('walking', 0)), 20), (('ha', 1, 'heal', ('stands', 0)), 18), (('hf', 1, 'rogue', ('walking', 0)), 18), (('ha', 1, 'feral', ('stands, wait order open', 0)), 15), (('ha', 1, 'rogue', ('stands, wait order open', 0)), 15), (('hf', 1, 'feral', ('walking', 0)), 15), (('hf', 2, 'arms', ('walking', 0)), 15), (('xa', 1, 'heal', ('walking', 0)), 15), (('xc', 2, 'rogue', ('walking', 0)), 15), (('hb', 2, 'heal', ('walking', 0)), 14), (('xa', 1, 'arms', ('walking', 0)), 14), (('xb', 2, 'feral', ('held by a creature, patrol', 11000565)), 14)]
+RUN w3
+   ('gather', 'walking') 663 member-s in 38 gathers
+   ('gather', 'stands, wait order open') 269 member-s in 30 gathers
+   ('stand+30', 'walking') 198 member-s in 29 gathers
+   ('gather', 'stands') 108 member-s in 4 gathers
+   ('stand+30', 'stands') 60 member-s in 17 gathers
+   ('gather', 'errand') 48 member-s in 15 gathers
+   ('gather', 'led round') 25 member-s in 6 gathers
+   ('stand+30', 'held by a creature, patrol') 18 member-s in 1 gathers
+   ('stand+30', 'stands, wait order open') 11 member-s in 5 gathers
+   ('gather', 'held by a creature, patrol') 11 member-s in 3 gathers
+   ('stand+30', 'errand') 10 member-s in 5 gathers
+   ('stand+30', 'led round') 6 member-s in 4 gathers
+   ('gather', 'held by a creature, standing') 2 member-s in 1 gathers
+  by creature [('stand+30', 11000565, 18), ('gather', 11000518, 14), ('gather', 11000565, 8), ('stand+30', 11000565, 5), ('gather', 11000485, 5), ('gather', 11000485, 3), ('gather', 11000540, 3), ('gather', 11000473, 2), ('gather', 11000518, 2), ('stand+30', 11000485, 1), ('gather', 11000528, 1)]
+  most of one member [(('ka', 2, 'heal', ('walking', 0)), 26), (('kd', 2, 'rogue', ('walking', 0)), 24), (('ye', 2, 'rogue', ('walking', 0)), 21), (('kb', 2, 'arms', ('walking', 0)), 20), (('kb', 2, 'rogue', ('walking', 0)), 20), (('ye', 1, 'feral', ('stands', 0)), 20), (('kb', 2, 'heal', ('walking', 0)), 19), (('kb', 2, 'feral', ('walking', 0)), 18), (('yd', 1, 'arms', ('walking', 0)), 18), (('kd', 2, 'arms', ('walking', 0)), 17), (('yd', 1, 'rogue', ('stands, wait order open', 0)), 17), (('yf', 1, 'rogue', ('stands', 0)), 15), (('ka', 2, 'feral', ('walking', 0)), 14), (('kd', 2, 'feral', ('walking', 0)), 14), (('kd', 3, 'heal', ('walking', 0)), 14), (('yd', 1, 'heal', ('stands, wait order open', 0)), 14)]

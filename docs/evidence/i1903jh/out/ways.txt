@@ -1,0 +1,178 @@
+RUN 8 ends {'clear': 64, 'too_long': 27, 'gave_up': 49, 'walks_on': 14, 'moved': 8, 'errand': 4}
+   ('between', 'back') 10 7 s
+   ('between', 'hold') 53 209 s
+   ('between', 'round') 37 202 s
+   ('between', 'trail') 15 18 s
+   ('gather', 'back') 13 9 s
+   ('gather', 'hold') 28 140 s
+   ('gather', 'round') 21 153 s
+   ('gather', 'trail') 25 22 s
+   ('stand+15', 'back') 9 11 s
+   ('stand+15', 'hold') 21 77 s
+   ('stand+15', 'round') 23 79 s
+   ('stand+15', 'trail') 3 1 s
+      ('between', 'hold', 'stands', 'drawn in later') 34 187 s
+      ('between', 'round', 'stands', 'drawn in later') 24 166 s
+      ('gather', 'round', 'stands', 'drawn in later') 20 153 s
+      ('gather', 'hold', 'stands', 'drawn in later') 17 88 s
+      ('stand+15', 'round', 'stands', 'drawn in later') 10 46 s
+      ('stand+15', 'hold', 'stands', 'drawn in later') 8 42 s
+      ('stand+15', 'hold', 'stands', 'drawn in 30 s') 6 28 s
+      ('gather', 'hold', 'patrol', 'gather own') 5 25 s
+      ('gather', 'trail', 'patrol', 'gather own') 23 20 s
+      ('stand+15', 'round', 'patrol', 'gather own') 10 18 s
+      ('gather', 'hold', 'patrol', 'drawn in later') 4 18 s
+      ('between', 'round', 'patrol', 'drawn in later') 5 17 s
+      ('between', 'trail', 'stands', 'drawn in later') 9 12 s
+      ('stand+15', 'round', 'stands', 'drawn in 30 s') 2 12 s
+      ('between', 'round', 'patrol', 'drawn in 30 s') 6 12 s
+      ('stand+15', 'back', 'patrol', 'gather own') 9 11 s
+      ('between', 'hold', 'patrol', 'drawn in later') 8 10 s
+      ('gather', 'hold', 'stands', 'drawn in 30 s') 2 9 s
+      ('gather', 'back', 'patrol', 'gather own') 13 9 s
+      ('between', 'hold', 'stands', 'drawn in 30 s') 3 9 s
+      ('between', 'round', 'stands', 'drawn in 30 s') 2 8 s
+      ('between', 'trail', 'patrol', 'drawn in 30 s') 5 5 s
+   hold+back seconds by creature [((11000579, 241816, False, 'between'), 139), ((11000585, 241816, False, 'between'), 55), ((11000579, 241816, False, 'stand+15'), 51), ((11000579, 241816, False, 'gather'), 47), ((11000585, 241816, False, 'gather'), 36), ((11000504, 245855, True, 'gather'), 33), ((11000585, 241816, False, 'stand+15'), 18), ((11000565, 245855, True, 'gather'), 18), ((11000565, 245855, True, 'stand+15'), 17), ((11000518, 245855, False, 'gather'), 14), ((11000565, 245855, True, 'between'), 10), ((11000508, 241813, True, 'between'), 9), ((11000528, 241814, False, 'between'), 2), ((11000485, 241813, True, 'gather'), 2)]
+RUN 9 ends {'clear': 58, 'walks_on': 5, 'errand': 11, 'too_long': 26, 'gave_up': 73, 'moved': 5}
+   ('between', 'back') 5 7 s
+   ('between', 'hold') 60 295 s
+   ('between', 'round') 39 272 s
+   ('between', 'trail') 21 23 s
+   ('gather', 'back') 19 14 s
+   ('gather', 'hold') 39 215 s
+   ('gather', 'round') 18 110 s
+   ('gather', 'trail') 26 21 s
+   ('stand+15', 'back') 10 8 s
+   ('stand+15', 'hold') 19 71 s
+   ('stand+15', 'round') 7 30 s
+   ('stand+15', 'trail') 8 9 s
+      ('between', 'hold', 'stands', 'drawn in later') 52 268 s
+      ('between', 'round', 'stands', 'drawn in later') 33 249 s
+      ('gather', 'hold', 'stands', 'drawn in later') 24 133 s
+      ('gather', 'round', 'stands', 'drawn in later') 16 93 s
+      ('stand+15', 'hold', 'stands', 'drawn in later') 12 58 s
+      ('gather', 'hold', 'patrol', 'drawn in later') 7 52 s
+      ('stand+15', 'round', 'stands', 'drawn in later') 5 28 s
+      ('between', 'hold', 'stands', 'drawn in 30 s') 5 25 s
+      ('between', 'trail', 'stands', 'drawn in later') 18 19 s
+      ('gather', 'round', 'stands', 'gather own') 2 17 s
+      ('gather', 'hold', 'patrol', 'gather own') 4 17 s
+      ('gather', 'hold', 'stands', 'gather own') 4 14 s
+      ('stand+15', 'hold', 'patrol', 'drawn in later') 7 13 s
+      ('between', 'round', 'patrol', 'drawn in 30 s') 3 12 s
+      ('between', 'round', 'patrol', 'drawn in later') 3 11 s
+      ('gather', 'back', 'patrol', 'drawn in later') 14 11 s
+      ('stand+15', 'trail', 'patrol', 'drawn in later') 8 9 s
+      ('gather', 'trail', 'stands', 'gather own') 3 9 s
+      ('gather', 'trail', 'patrol', 'drawn in later') 18 9 s
+      ('stand+15', 'back', 'patrol', 'drawn in later') 10 8 s
+      ('between', 'back', 'patrol', 'drawn in 30 s') 2 5 s
+      ('between', 'trail', 'patrol', 'drawn in 30 s') 2 4 s
+   hold+back seconds by creature [((11000579, 241816, False, 'between'), 151), ((11000585, 241816, False, 'between'), 114), ((11000579, 241816, False, 'gather'), 78), ((11000565, 245855, True, 'gather'), 58), ((11000585, 241816, False, 'gather'), 55), ((11000579, 241816, False, 'stand+15'), 34), ((11000504, 245855, True, 'gather'), 24), ((11000513, 241813, False, 'between'), 19), ((11000585, 241816, False, 'stand+15'), 18), ((11000565, 245855, True, 'stand+15'), 14), ((11000518, 245855, False, 'gather'), 14), ((11000518, 245855, False, 'between'), 8), ((11000504, 245855, True, 'stand+15'), 7), ((11000504, 245855, True, 'between'), 7)]
+RUN w1 ends {'clear': 73, 'moved': 4, 'walks_on': 13, 'gave_up': 4, 'walked': 4, 'too_long': 5, 'target_gone': 2, 'attacked': 2, 'walked_end': 1, 'errand': 1}
+   ('between', 'back') 9 15 s
+   ('between', 'hold') 18 36 s
+   ('between', 'round') 5 49 s
+   ('between', 'trail') 7 9 s
+   ('gather', 'back') 19 13 s
+   ('gather', 'hold') 18 50 s
+   ('gather', 'round') 8 42 s
+   ('gather', 'trail') 41 49 s
+   ('stand+15', 'back') 21 16 s
+   ('stand+15', 'hold') 14 19 s
+   ('stand+15', 'round') 3 4 s
+   ('stand+15', 'trail') 21 12 s
+      ('between', 'round', 'stands', 'drawn in later') 4 48 s
+      ('gather', 'round', 'stands', 'drawn in later') 7 41 s
+      ('gather', 'hold', 'patrol', 'drawn in later') 8 33 s
+      ('between', 'hold', 'patrol', 'drawn in 30 s') 15 31 s
+      ('gather', 'trail', 'patrol', 'gather own') 16 25 s
+      ('gather', 'trail', 'stands', 'drawn in later') 13 19 s
+      ('between', 'back', 'patrol', 'drawn in 30 s') 9 15 s
+      ('gather', 'hold', 'patrol', 'gather own') 8 13 s
+      ('gather', 'back', 'patrol', 'drawn in later') 16 11 s
+      ('stand+15', 'trail', 'patrol', 'drawn in 30 s') 15 9 s
+      ('between', 'trail', 'stands', 'drawn in later') 6 9 s
+      ('stand+15', 'back', 'patrol', 'drawn in 30 s') 10 6 s
+      ('stand+15', 'hold', 'stands', 'drawn in 30 s') 1 6 s
+      ('stand+15', 'hold', 'patrol', 'drawn in 30 s') 8 6 s
+      ('gather', 'trail', 'patrol', 'drawn in later') 12 5 s
+      ('stand+15', 'back', 'patrol', 'drawn in later') 6 5 s
+      ('stand+15', 'back', 'patrol', 'gather own') 5 5 s
+      ('stand+15', 'hold', 'patrol', 'gather own') 2 4 s
+      ('between', 'hold', 'stands', 'drawn in later') 2 4 s
+      ('gather', 'hold', 'stands', 'drawn in later') 2 4 s
+      ('stand+15', 'trail', 'patrol', 'drawn in later') 5 3 s
+      ('gather', 'back', 'patrol', 'gather own') 3 2 s
+   hold+back seconds by creature [((11000565, 245855, True, 'gather'), 44), ((11000565, 245855, True, 'stand+15'), 28), ((11000565, 245855, True, 'between'), 18), ((11000504, 245855, True, 'between'), 17), ((11000508, 241813, True, 'between'), 12), ((11000485, 241813, True, 'gather'), 10), ((11000579, 241816, False, 'stand+15'), 6), ((11000518, 245855, False, 'gather'), 4), ((11000504, 245855, True, 'gather'), 2), ((11000528, 241814, False, 'between'), 2), ((11000518, 245855, False, 'between'), 2), ((11000508, 241813, True, 'gather'), 2), ((11000473, 241813, True, 'gather'), 1)]
+RUN w2 ends {'clear': 65, 'walked': 4, 'walked_end': 2, 'moved': 2, 'errand': 2, 'walks_on': 5, 'attacked': 1, 'too_long': 1}
+   ('between', 'back') 12 16 s
+   ('between', 'hold') 10 21 s
+   ('between', 'round') 6 6 s
+   ('between', 'trail') 25 24 s
+   ('gather', 'back') 8 5 s
+   ('gather', 'hold') 19 24 s
+   ('gather', 'round') 1 0 s
+   ('gather', 'trail') 21 25 s
+   ('stand+15', 'back') 32 20 s
+   ('stand+15', 'hold') 10 11 s
+   ('stand+15', 'trail') 38 22 s
+      ('gather', 'trail', 'patrol', 'gather own') 16 23 s
+      ('between', 'trail', 'stands', 'drawn in later') 18 20 s
+      ('between', 'back', 'patrol', 'drawn in 30 s') 10 14 s
+      ('gather', 'hold', 'patrol', 'drawn in later') 10 13 s
+      ('stand+15', 'trail', 'patrol', 'gather own') 18 13 s
+      ('stand+15', 'back', 'patrol', 'gather own') 15 12 s
+      ('gather', 'hold', 'patrol', 'gather own') 9 11 s
+      ('between', 'hold', 'patrol', 'drawn in later') 4 10 s
+      ('stand+15', 'trail', 'patrol', 'drawn in later') 20 9 s
+      ('stand+15', 'back', 'patrol', 'drawn in later') 17 8 s
+      ('stand+15', 'hold', 'patrol', 'drawn in later') 4 6 s
+      ('between', 'hold', 'stands', 'drawn in later') 3 6 s
+      ('between', 'hold', 'patrol', 'drawn in 30 s') 3 5 s
+      ('between', 'trail', 'patrol', 'drawn in 30 s') 7 5 s
+      ('stand+15', 'hold', 'patrol', 'gather own') 6 4 s
+      ('gather', 'back', 'patrol', 'gather own') 4 3 s
+      ('between', 'round', 'patrol', 'drawn in later') 2 3 s
+      ('between', 'round', 'stands', 'drawn in later') 4 3 s
+      ('gather', 'trail', 'patrol', 'drawn in later') 5 2 s
+      ('between', 'back', 'patrol', 'drawn in later') 2 2 s
+      ('gather', 'back', 'patrol', 'drawn in later') 4 2 s
+      ('gather', 'round', 'patrol', 'gather own') 1 0 s
+   hold+back seconds by creature [((11000565, 245855, True, 'stand+15'), 31), ((11000565, 245855, True, 'gather'), 21), ((11000504, 245855, True, 'between'), 16), ((11000565, 245855, True, 'between'), 12), ((11000518, 245855, False, 'between'), 4), ((11000508, 241813, True, 'between'), 3), ((11000508, 241813, True, 'gather'), 3), ((11000473, 241813, True, 'gather'), 2), ((11000485, 241813, True, 'gather'), 2), ((11000528, 241814, False, 'between'), 2), ((11000504, 245855, True, 'gather'), 1)]
+RUN w3 ends {'clear': 70, 'attacked': 3, 'errand': 3, 'walked': 3, 'walks_on': 2, 'gave_up': 2, 'moved': 1, 'walked_end': 1}
+   ('between', 'back') 12 22 s
+   ('between', 'hold') 19 26 s
+   ('between', 'round') 6 10 s
+   ('between', 'trail') 15 24 s
+   ('gather', 'hold') 11 22 s
+   ('gather', 'round') 3 5 s
+   ('gather', 'trail') 27 35 s
+   ('stand+15', 'back') 4 2 s
+   ('stand+15', 'hold') 5 10 s
+   ('stand+15', 'round') 1 2 s
+   ('stand+15', 'trail') 10 5 s
+      ('between', 'back', 'patrol', 'drawn in 30 s') 9 20 s
+      ('gather', 'trail', 'stands', 'drawn in later') 11 17 s
+      ('gather', 'hold', 'patrol', 'drawn in later') 4 15 s
+      ('between', 'trail', 'stands', 'drawn in later') 10 14 s
+      ('gather', 'trail', 'patrol', 'gather own') 10 13 s
+      ('between', 'hold', 'patrol', 'drawn in 30 s') 6 11 s
+      ('stand+15', 'hold', 'patrol', 'drawn in later') 5 10 s
+      ('between', 'trail', 'patrol', 'drawn in 30 s') 4 10 s
+      ('between', 'hold', 'patrol', 'drawn in later') 8 8 s
+      ('between', 'round', 'stands', 'drawn in later') 5 8 s
+      ('between', 'hold', 'stands', 'drawn in later') 3 6 s
+      ('stand+15', 'trail', 'patrol', 'drawn in later') 10 5 s
+      ('gather', 'trail', 'stands', 'gather own') 5 5 s
+      ('gather', 'hold', 'patrol', 'gather own') 3 5 s
+      ('gather', 'round', 'stands', 'drawn in later') 1 3 s
+      ('between', 'back', 'patrol', 'drawn in later') 3 3 s
+      ('gather', 'hold', 'stands', 'gather own') 4 2 s
+      ('stand+15', 'round', 'patrol', 'drawn in later') 1 2 s
+      ('between', 'round', 'patrol', 'drawn in 30 s') 1 2 s
+      ('gather', 'round', 'stands', 'gather own') 2 2 s
+      ('stand+15', 'back', 'patrol', 'drawn in later') 4 2 s
+      ('between', 'hold', 'stands', 'drawn in 30 s') 2 1 s
+   hold+back seconds by creature [((11000504, 245855, True, 'between'), 30), ((11000565, 245855, True, 'gather'), 15), ((11000565, 245855, True, 'stand+15'), 12), ((11000565, 245855, True, 'between'), 11), ((11000485, 241813, True, 'gather'), 5), ((11000518, 245855, False, 'gather'), 2), ((11000528, 241814, False, 'between'), 2), ((11000518, 245855, False, 'between'), 2), ((11000580, 241816, False, 'between'), 2), ((11000508, 241813, True, 'between'), 1), ((11000505, 241808, False, 'between'), 0), ((11000520, 241813, False, 'between'), 0)]

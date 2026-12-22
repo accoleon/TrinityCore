@@ -1,0 +1,300 @@
+== ti kill 310 s
+  detonations [] | circle hits [(45.4, 'Arms'), (59.8, 'Resto'), (59.8, 'Outlaw'), (59.8, 'Brew'), (106.0, 'Outlaw'), (115.8, 'Outlaw'), (115.8, 'Arms'), (179.4, 'Brew'), (242.1, 'Brew')] | outside [(312.6, 'Outlaw'), (313.6, 'Outlaw'), (313.6, 'Brew')]
+    39.4 Arms   order issued  dist 6.143131732940674 land 5960 side False
+    39.6 Arms   order fired  dist 6.143131732940674 land 5820 side False
+    45.4 Arms   order landed  dist 6.143131732940674 land -6 side False
+    53.9 Brew   order issued  dist 2.443622589111328 land 5960 side True
+    53.9 Brew   order fired  dist 2.443622589111328 land 5950 side True
+    59.8 Brew   order landed  dist 2.443622589111328 land -3 side True
+   100.3 Outlaw order issued  dist 8.392049789428711 land 5756 side False
+   100.7 Outlaw order fired  dist 8.392049789428711 land 5350 side False
+   106.0 Outlaw order landed  dist 8.392049789428711 land 2 side False
+   110.1 Outlaw order issued  dist 2.1633758544921875 land 5679 side False
+   110.1 Outlaw order fired  dist 2.1633758544921875 land 5670 side False
+   115.8 Outlaw order landed  dist 2.1633758544921875 land -9 side False
+   173.5 Brew   order issued  dist 8.11855697631836 land 5940 side True
+   173.9 Brew   order fired  dist 8.11855697631836 land 5485 side True
+   179.4 Brew   order landed  dist 8.11855697631836 land -8 side True
+   185.5 Arms   order issued  dist 13.445525169372559 land 6000 side True
+   186.4 Arms   order fired  dist 13.445525169372559 land 5080 side True
+   188.9 Arms   order cancelled cast_ended dist 13.445525169372559 land 2644 side True
+   239.7 Brew   order issued  dist 12.616863250732422 land 2395 side True
+   240.8 Brew   order fired  dist 12.616863250732422 land 1314 side True
+   242.1 Brew   order landed  dist 12.616863250732422 land -6 side True
+   248.2 Outlaw order issued  dist 7.227632522583008 land 5908 side True
+   248.5 Outlaw order fired  dist 7.227632522583008 land 5627 side True
+   252.0 Outlaw order cancelled cast_ended dist 7.227632522583008 land 2136 side True
+== tj wipe 204 s
+  detonations [173.9] | circle hits [(44.7, 'Outlaw'), (57.2, 'Feral'), (108.3, 'Outlaw')] | outside []
+    38.7 Outlaw order issued  dist 5.685831069946289 land 6000 side False
+    38.8 Outlaw order fired  dist 5.685831069946289 land 5924 side False
+    44.7 Outlaw order landed  dist 5.685831069946289 land 23 side False
+    51.3 Feral  order issued  dist 2.632068634033203 land 5940 side True
+    51.3 Feral  order fired  dist 2.632068634033203 land 5930 side True
+    57.2 Feral  order landed  dist 2.632068634033203 land -9 side True
+   102.3 Outlaw order issued  dist 8.041199684143066 land 5959 side False
+   102.5 Outlaw order fired  dist 8.041199684143066 land 5721 side False
+   108.3 Outlaw order landed  dist 8.041199684143066 land 2 side False
+   120.9 Feral  order issued  dist 8.600677490234375 land 5939 side True
+   121.3 Feral  order fired  dist 8.600677490234375 land 5489 side True
+   125.7 Feral  order cancelled cast_ended dist 8.600677490234375 land 1077 side True
+   167.9 Arms   order issued  dist 7.390646457672119 land 6000 side False
+   168.2 Arms   order fired  dist 7.390646457672119 land 5722 side False
+   170.7 Arms   order missed dead dist 7.390646457672119 land 3150 side False
+   170.7 Resto  order issued  dist 11.001510620117188 land 3147 side False
+   171.6 Resto  order fired  dist 11.001510620117188 land 2258 side False
+   173.9 Resto  order missed range dist 11.001510620117188 land 1 side False
+== tk wipe 288 s
+  detonations [] | circle hits [(44.2, 'Arms'), (57.6, 'Feral'), (57.6, 'Brew'), (108.1, 'Arms'), (174.1, 'Arms'), (236.9, 'Resto')] | outside [(245.1, 'Arms')]
+    38.2 Arms   order issued  dist 6.71204137802124 land 6000 side False
+    38.4 Arms   order fired  dist 6.71204137802124 land 5832 side False
+    44.2 Arms   order landed  dist 6.71204137802124 land -4 side False
+    51.6 Feral  order issued  dist 11.41402530670166 land 5930 side True
+    52.3 Feral  order fired  dist 11.41402530670166 land 5279 side True
+    57.6 Feral  order landed  dist 11.41402530670166 land -7 side True
+   102.2 Arms   order issued  dist 11.704936981201172 land 5910 side False
+   102.9 Arms   order fired  dist 11.704936981201172 land 5167 side False
+   108.1 Arms   order landed  dist 11.704936981201172 land -5 side False
+   168.7 Arms   order issued  dist 1.1039308309555054 land 5448 side False
+   168.7 Arms   order fired  dist 1.1039308309555054 land 5439 side False
+   174.1 Arms   order landed  dist 1.1039308309555054 land 0 side False
+   183.3 Feral  order issued  dist 0.9472097754478455 land 5980 side True
+   183.4 Feral  order fired  dist 0.9472097754478455 land 5971 side True
+   188.9 Feral  order cancelled cast_ended dist 0.9472097754478455 land 444 side True
+   231.0 Resto  order issued  dist 3.2466464042663574 land 5940 side False
+   231.0 Resto  order fired  dist 3.2466464042663574 land 5932 side False
+   236.9 Resto  order landed  dist 3.2466464042663574 land 2 side False
+== tl kill 264 s
+  detonations [] | circle hits [(43.5, 'Arms'), (55.0, 'Arms'), (108.3, 'Feral'), (125.5, 'Arms'), (171.8, 'Brew'), (171.8, 'Arms'), (187.1, 'Brew'), (234.9, 'Outlaw'), (250.4, 'Feral')] | outside []
+    37.5 Arms   order issued  dist 5.630009651184082 land 6000 side False
+    37.6 Arms   order fired  dist 5.630009651184082 land 5913 side False
+    43.5 Arms   order landed  dist 5.630009651184082 land -7 side False
+    49.0 Arms   order issued  dist 5.225762844085693 land 5950 side True
+    49.0 Arms   order fired  dist 5.225762844085693 land 5930 side True
+    55.0 Arms   order landed  dist 5.225762844085693 land -9 side True
+   102.2 Feral  order issued  dist 5.9397292137146 land 5970 side False
+   102.3 Feral  order fired  dist 5.9397292137146 land 5830 side False
+   108.3 Feral  order landed  dist 5.9397292137146 land -215 side False
+   119.6 Arms   order issued  dist 9.108101844787598 land 5939 side True
+   120.0 Arms   order fired  dist 9.108101844787598 land 5470 side True
+   125.5 Arms   order landed  dist 9.108101844787598 land -8 side True
+   165.9 Arms   order issued  dist 10.040250778198242 land 5909 side False
+   166.4 Arms   order fired  dist 10.040250778198242 land 5346 side False
+   171.8 Arms   order landed  dist 10.040250778198242 land -5 side False
+   181.2 Brew   order issued  dist 4.41262674331665 land 5950 side True
+   181.2 Brew   order fired  dist 4.41262674331665 land 5940 side True
+   187.1 Brew   order landed  dist 4.41262674331665 land -7 side True
+   229.2 Outlaw order issued  dist 6.587696552276611 land 5686 side False
+   229.3 Outlaw order fired  dist 6.587696552276611 land 5568 side False
+   234.9 Outlaw order landed  dist 6.587696552276611 land 3 side False
+   244.5 Feral  order issued  dist 4.179535388946533 land 5930 side True
+   244.5 Feral  order fired  dist 4.179535388946533 land 5920 side True
+   250.4 Feral  order landed  dist 4.179535388946533 land -8 side True
+== ki kill 265 s
+  detonations [] | circle hits [(43.7, 'Feral'), (53.6, 'Resto'), (53.6, 'Feral'), (53.6, 'Brew'), (112.9, 'Feral'), (122.8, 'Feral'), (174.0, 'Outlaw'), (185.3, 'Feral'), (185.3, 'Resto'), (185.3, 'Arms'), (236.5, 'Feral'), (247.2, 'Feral')] | outside []
+    37.8 Feral  order issued  dist 4.816600322723389 land 5900 side False
+    37.8 Feral  order fired  dist 4.816600322723389 land 5891 side False
+    43.7 Feral  order landed  dist 4.816600322723389 land -7 side False
+    47.6 Feral  order issued  dist 8.530319213867188 land 5920 side True
+    48.0 Feral  order fired  dist 8.530319213867188 land 5561 side True
+    53.6 Feral  order landed  dist 8.530319213867188 land -7 side True
+   107.0 Feral  order issued  dist 4.375668525695801 land 5930 side False
+   107.0 Feral  order fired  dist 4.375668525695801 land 5921 side False
+   112.9 Feral  order landed  dist 4.375668525695801 land -5 side False
+   116.8 Feral  order issued  dist 9.309771537780762 land 5970 side True
+   117.2 Feral  order fired  dist 9.309771537780762 land 5520 side True
+   122.8 Feral  order landed  dist 9.309771537780762 land -1 side True
+   168.1 Outlaw order issued  dist 6.929970741271973 land 5910 side False
+   168.4 Outlaw order fired  dist 6.929970741271973 land 5651 side False
+   174.0 Outlaw order landed  dist 6.929970741271973 land 1 side False
+   179.3 Arms   order issued  dist 3.1440322399139404 land 5946 side True
+   179.3 Arms   order fired  dist 3.1440322399139404 land 5934 side True
+   185.3 Arms   order landed  dist 3.1440322399139404 land -8 side True
+   230.5 Feral  order issued  dist 6.477423667907715 land 5980 side False
+   231.5 Feral  order fired  dist 6.477423667907715 land 4927 side False
+   236.5 Feral  order landed  dist 6.477423667907715 land -5 side False
+   241.3 Feral  order issued  dist 3.223534345626831 land 5920 side True
+   241.3 Feral  order fired  dist 3.223534345626831 land 5912 side True
+   247.2 Feral  order landed  dist 3.223534345626831 land -2 side True
+== kj wipe 202 s
+  detonations [] | circle hits [(42.4, 'Arms'), (53.8, 'Arms'), (109.9, 'Outlaw'), (139.1, 'Feral')] | outside []
+    36.4 Arms   order issued  dist 4.484119892120361 land 5950 side False
+    36.5 Arms   order fired  dist 4.484119892120361 land 5942 side False
+    42.4 Arms   order landed  dist 4.484119892120361 land -4 side False
+    47.6 Arms   order issued  dist 2.1908819675445557 land 5929 side True
+    47.6 Arms   order fired  dist 2.1908819675445557 land 5920 side True
+    53.8 Arms   order landed  dist 2.1908819675445557 land -220 side True
+   104.0 Outlaw order issued  dist 0.9710224866867065 land 5930 side False
+   104.0 Outlaw order fired  dist 0.9710224866867065 land 5922 side False
+   109.9 Outlaw order landed  dist 0.9710224866867065 land -3 side False
+   133.1 Feral  order issued  dist 6.211914539337158 land 5970 side False
+   133.2 Feral  order fired  dist 6.211914539337158 land 5901 side False
+   139.1 Feral  order landed  dist 6.211914539337158 land -5 side False
+== kl kill 314 s
+  detonations [269.7, 309.9] | circle hits [(42.9, 'Arms'), (57.2, 'Feral'), (112.3, 'Arms'), (138.1, 'Arms'), (173.9, 'Feral'), (234.7, 'Arms')] | outside [(314.8, 'Brew')]
+    36.9 Arms   order issued  dist 6.719430446624756 land 5980 side False
+    37.1 Arms   order fired  dist 6.719430446624756 land 5789 side False
+    42.9 Arms   order landed  dist 6.719430446624756 land -1 side False
+    51.2 Feral  order issued  dist 5.321217060089111 land 5980 side True
+    51.2 Feral  order fired  dist 5.321217060089111 land 5940 side True
+    57.2 Feral  order landed  dist 5.321217060089111 land -6 side True
+   106.4 Arms   order issued  dist 7.598211288452148 land 5890 side False
+   106.8 Arms   order fired  dist 7.598211288452148 land 5569 side False
+   112.3 Arms   order landed  dist 7.598211288452148 land -6 side False
+   132.1 Arms   order issued  dist 6.7730793952941895 land 6000 side False
+   132.4 Arms   order fired  dist 6.7730793952941895 land 5791 side False
+   138.1 Arms   order landed  dist 6.7730793952941895 land 0 side False
+   168.0 Feral  order issued  dist 7.1494855880737305 land 5930 side False
+   168.2 Feral  order fired  dist 7.1494855880737305 land 5669 side False
+   173.9 Feral  order landed  dist 7.1494855880737305 land -4 side False
+   186.1 Brew   order issued  dist 7.569709777832031 land 5990 side True
+   186.4 Brew   order fired  dist 7.569709777832031 land 5612 side True
+   188.9 Brew   order cancelled cast_ended dist 7.569709777832031 land 3193 side True
+   228.7 Arms   order issued  dist 4.656246662139893 land 5960 side False
+   228.7 Arms   order fired  dist 4.656246662139893 land 5952 side False
+   234.7 Arms   order landed  dist 4.656246662139893 land -5 side False
+   263.8 Feral  order issued  dist 5.661032199859619 land 5939 side False
+   263.9 Feral  order fired  dist 5.661032199859619 land 5839 side False
+   268.4 Feral  order missed dead dist 5.661032199859619 land 1278 side False
+   306.7 Brew   order issued  dist 16.95697021484375 land 3138 side True
+   308.9 Brew   order refused range dist 16.95697021484375 land 954 side True
+== ui kill 173 s
+  detonations [119.0] | circle hits [(41.9, 'Arms'), (52.2, 'Outlaw'), (106.2, 'Feral'), (170.9, 'Arms')] | outside []
+    36.6 Arms   order issued  dist 4.757890701293945 land 5262 side False
+    36.6 Arms   order fired  dist 4.757890701293945 land 5253 side False
+    41.9 Arms   order landed  dist 4.757890701293945 land -6 side False
+    46.8 Outlaw order issued  dist 2.67881178855896 land 5416 side False
+    46.8 Outlaw order fired  dist 2.67881178855896 land 5405 side False
+    52.2 Outlaw order landed  dist 2.67881178855896 land -3 side False
+   100.2 Feral  order issued  dist 7.889994144439697 land 5960 side False
+   100.5 Feral  order fired  dist 7.889994144439697 land 5626 side False
+   106.1 Feral  order landed  dist 7.889994144439697 land 0 side False
+   115.4 Brew   order issued  dist 21.171995162963867 land 3647 side True
+   117.5 Brew   order refused range dist 21.171995162963867 land 1579 side True
+   117.5 Feral  order issued  dist 15.820834159851074 land 1506 side True
+   117.5 Feral  order refused range dist 15.820834159851074 land 1498 side True
+   117.6 Resto  order issued  dist 16.505298614501953 land 1405 side True
+   117.6 Resto  order refused range dist 16.505298614501953 land 1395 side True
+   165.0 Arms   order issued  dist 4.271248817443848 land 5890 side False
+   165.0 Arms   order fired  dist 4.271248817443848 land 5881 side False
+   170.9 Arms   order landed  dist 4.271248817443848 land -4 side False
+   172.3 Feral  order issued  dist 4.281744003295898 land 5960 side False
+   172.4 Feral  order fired  dist 4.281744003295898 land 5950 side False
+   172.9 Feral  order missed dead dist 4.281744003295898 land 5438 side False
+== uj kill 146 s
+  detonations [] | circle hits [(41.6, 'Resto'), (47.4, 'Arms'), (107.1, 'Feral'), (114.0, 'Arms')] | outside []
+    35.7 Resto  order issued  dist 2.831763505935669 land 5980 side False
+    35.7 Resto  order fired  dist 2.831763505935669 land 5971 side False
+    41.5 Arms   order issued  dist 7.52332067489624 land 5930 side False
+    41.6 Resto  order landed  dist 2.831763505935669 land -2 side False
+    41.8 Arms   order fired  dist 7.52332067489624 land 5620 side False
+    47.4 Arms   order landed  dist 7.52332067489624 land -4 side False
+   101.1 Feral  order issued  dist 7.423727512359619 land 6000 side False
+   101.4 Feral  order fired  dist 7.423727512359619 land 5730 side False
+   107.1 Feral  order landed  dist 7.423727512359619 land -2 side False
+   108.0 Arms   order issued  dist 11.96843433380127 land 5978 side False
+   112.5 Arms   order fired  dist 11.96843433380127 land 1428 side False
+   114.0 Arms   order landed  dist 11.96843433380127 land 1 side False
+== ul kill 176 s
+  detonations [] | circle hits [(41.8, 'Outlaw'), (49.6, 'Outlaw'), (104.5, 'Feral'), (115.8, 'Feral'), (170.9, 'Outlaw')] | outside []
+    35.8 Outlaw order issued  dist 7.134099006652832 land 5930 side False
+    36.0 Outlaw order fired  dist 7.134099006652832 land 5739 side False
+    41.8 Outlaw order landed  dist 7.134099006652832 land 0 side False
+    43.7 Outlaw order issued  dist 7.388501167297363 land 5990 side False
+    44.0 Outlaw order fired  dist 7.388501167297363 land 5670 side False
+    49.6 Outlaw order landed  dist 7.388501167297363 land 1 side False
+    98.5 Feral  order issued  dist 5.571348667144775 land 6000 side False
+    98.6 Feral  order fired  dist 5.571348667144775 land 5902 side False
+   104.5 Feral  order landed  dist 5.571348667144775 land 25 side False
+   109.8 Feral  order issued  dist 5.204156398773193 land 5990 side False
+   109.8 Feral  order fired  dist 5.204156398773193 land 5950 side False
+   115.8 Feral  order landed  dist 5.204156398773193 land -7 side False
+   165.8 Outlaw order issued  dist 7.255995750427246 land 5049 side False
+   166.1 Outlaw order fired  dist 7.255995750427246 land 4755 side False
+   170.9 Outlaw order landed  dist 7.255995750427246 land -2 side False
+   173.6 Outlaw order issued  dist 4.570911884307861 land 5405 side False
+   173.6 Outlaw order fired  dist 4.570911884307861 land 5398 side False
+   176.2 Outlaw order missed dead dist 4.570911884307861 land 2797 side False
+== uk kill 179 s
+  detonations [] | circle hits [(44.1, 'Arms'), (57.9, 'Arms'), (105.8, 'Arms'), (117.8, 'Brew'), (169.6, 'Outlaw'), (176.9, 'Outlaw')] | outside [(56.6, 'Feral'), (57.6, 'Feral'), (58.6, 'Feral')]
+    38.2 Arms   order issued  dist 9.018627166748047 land 5940 side False
+    38.7 Arms   order fired  dist 9.018627166748047 land 5469 side False
+    44.1 Arms   order landed  dist 9.018627166748047 land 4 side False
+    51.9 Arms   order issued  dist 6.4861159324646 land 5980 side True
+    52.1 Arms   order fired  dist 6.4861159324646 land 5770 side True
+    57.9 Arms   order landed  dist 6.4861159324646 land -3 side True
+    99.9 Arms   order issued  dist 6.480465412139893 land 5898 side False
+   100.1 Arms   order fired  dist 6.480465412139893 land 5718 side False
+   105.8 Arms   order landed  dist 6.480465412139893 land -5 side False
+   114.6 Brew   order issued  dist 17.79287338256836 land 3206 side True
+   116.4 Brew   order fired  dist 17.79287338256836 land 1392 side True
+   117.8 Brew   order landed  dist 17.79287338256836 land -2 side True
+   164.0 Outlaw order issued  dist 4.615034103393555 land 5606 side False
+   164.0 Outlaw order fired  dist 4.615034103393555 land 5597 side False
+   169.6 Outlaw order landed  dist 4.615034103393555 land -9 side False
+   171.5 Outlaw order issued  dist 4.199992656707764 land 5394 side False
+   171.5 Outlaw order fired  dist 4.199992656707764 land 5386 side False
+   176.9 Outlaw order landed  dist 4.199992656707764 land -2 side False
+== tj wipe 179 s
+  detonations [113.5] | circle hits [(46.8, 'Feral'), (61.2, 'Feral'), (61.2, 'Arms'), (61.2, 'Outlaw')] | outside []
+    40.8 Feral  order issued  dist 1.5731533765792847 land 5980 side False
+    40.8 Feral  order fired  dist 1.5731533765792847 land 5972 side False
+    46.8 Feral  order landed  dist 1.5731533765792847 land -6 side False
+    55.3 Feral  order issued  dist 4.4114603996276855 land 5900 side True
+    55.3 Feral  order fired  dist 4.4114603996276855 land 5891 side True
+    61.2 Feral  order landed  dist 4.4114603996276855 land -2 side True
+   107.5 Feral  order issued  dist 6.672241687774658 land 5920 side False
+   112.2 Feral  order fired  dist 6.672241687774658 land 1216 side False
+   112.7 Feral  order missed dead dist 6.672241687774658 land 803 side False
+== kj kill 274 s
+  detonations [] | circle hits [(45.0, 'Outlaw'), (57.5, 'Feral'), (108.9, 'Outlaw'), (121.8, 'Feral'), (175.7, 'Resto'), (195.2, 'Feral'), (234.7, 'Arms')] | outside []
+    39.0 Outlaw order issued  dist 9.016833305358887 land 6000 side False
+    39.5 Outlaw order fired  dist 9.016833305358887 land 5522 side False
+    45.0 Outlaw order landed  dist 9.016833305358887 land 2 side False
+    51.6 Feral  order issued  dist 2.9025723934173584 land 5960 side True
+    51.6 Feral  order fired  dist 2.9025723934173584 land 5951 side True
+    57.5 Feral  order landed  dist 2.9025723934173584 land -4 side True
+   102.9 Outlaw order issued  dist 5.661048889160156 land 5970 side False
+   103.0 Outlaw order fired  dist 5.661048889160156 land 5851 side False
+   108.9 Outlaw order landed  dist 5.661048889160156 land -7 side False
+   115.9 Feral  order issued  dist 6.0343217849731445 land 5928 side True
+   116.1 Feral  order fired  dist 6.0343217849731445 land 5760 side True
+   121.8 Feral  order landed  dist 6.0343217849731445 land -7 side True
+   169.8 Resto  order issued  dist 7.263672828674316 land 5910 side False
+   171.4 Resto  order fired  dist 7.263672828674316 land 4281 side False
+   175.7 Resto  order landed  dist 7.263672828674316 land -4 side False
+   189.3 Feral  order issued  dist 2.466303825378418 land 5949 side False
+   189.3 Feral  order fired  dist 2.466303825378418 land 5941 side False
+   195.2 Feral  order landed  dist 2.466303825378418 land -6 side False
+   228.7 Arms   order issued  dist 6.129640102386475 land 6000 side False
+   228.8 Arms   order fired  dist 6.129640102386475 land 5862 side False
+   234.7 Arms   order landed  dist 6.129640102386475 land -7 side False
+   247.5 Arms   order issued  dist 1.7895774841308594 land 5990 side True
+   247.5 Arms   order fired  dist 1.7895774841308594 land 5985 side True
+   252.0 Arms   order cancelled cast_ended dist 1.7895774841308594 land 1475 side True
+== tk kill 282 s
+  detonations [] | circle hits [(45.8, 'Arms'), (45.8, 'Brew'), (59.4, 'Brew'), (111.3, 'Arms'), (122.9, 'Brew'), (173.2, 'Arms'), (186.2, 'Feral'), (236.9, 'Feral'), (265.9, 'Feral')] | outside []
+    39.8 Arms   order issued  dist 0.9781998991966248 land 5970 side False
+    39.8 Arms   order fired  dist 0.9781998991966248 land 5960 side False
+    45.8 Arms   order landed  dist 0.9781998991966248 land -7 side False
+    53.4 Brew   order issued  dist 4.486372470855713 land 5973 side True
+    53.4 Brew   order fired  dist 4.486372470855713 land 5964 side True
+    59.4 Brew   order landed  dist 4.486372470855713 land 1 side True
+   105.3 Arms   order issued  dist 5.52052116394043 land 5978 side False
+   105.4 Arms   order fired  dist 5.52052116394043 land 5879 side False
+   111.3 Arms   order landed  dist 5.52052116394043 land -6 side False
+   120.4 Brew   order issued  dist 13.209639549255371 land 2587 side True
+   121.5 Brew   order fired  dist 13.209639549255371 land 1415 side True
+   122.9 Brew   order landed  dist 13.209639549255371 land -4 side True
+   167.7 Arms   order issued  dist 3.6481070518493652 land 5487 side False
+   167.7 Arms   order fired  dist 3.6481070518493652 land 5478 side False
+   173.2 Arms   order landed  dist 3.6481070518493652 land -5 side False
+   180.3 Feral  order issued  dist 10.304034233093262 land 5909 side True
+   180.9 Feral  order fired  dist 10.304034233093262 land 5308 side True
+   186.2 Feral  order landed  dist 10.304034233093262 land -4 side True
+   230.9 Feral  order issued  dist 7.7197065353393555 land 5949 side False
+   231.2 Feral  order fired  dist 7.7197065353393555 land 5640 side False
+   236.9 Feral  order landed  dist 7.7197065353393555 land 0 side False
+   259.9 Feral  order issued  dist 2.761327028274536 land 5930 side False
+   259.9 Feral  order fired  dist 2.761327028274536 land 5922 side False
+   265.9 Feral  order landed  dist 2.761327028274536 land -1 side False

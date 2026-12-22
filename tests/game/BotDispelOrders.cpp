@@ -791,3 +791,12 @@ TEST_CASE("Dispel planner: a bearer whose own cure is ready is left to it for a 
     REQUIRE(orders.size() == 1);
     CHECK(orders[0].Target == Bearer);
 }
+
+TEST_CASE("Dispel planner: a bearer's own cure goes first when the healers' come late", "[botdispel]")
+{
+    CHECK_FALSE(BotDispelPlan::SelfCureFirst(1, 1));
+    CHECK_FALSE(BotDispelPlan::SelfCureFirst(2, 1));    // the healer's next cure
+    CHECK(BotDispelPlan::SelfCureFirst(3, 1));
+    CHECK_FALSE(BotDispelPlan::SelfCureFirst(3, 2));
+    CHECK(BotDispelPlan::SelfCureFirst(2, 0));
+}

@@ -1680,6 +1680,67 @@ void BotAI::RefreshCarriedTarget(Player* anchor)
     FaceForAction(me, pick.Target);
 }
 
+void BotAI::StrikeFromHeldSpot(Player* anchor)
+{
+    Group* const group = me->GetGroup();
+    if (!me->IsAlive() || !me->IsInCombat() || !sBotConfig->Assist.Enabled || !group || !HasPartyMate())
+        return;
+    // The tank keeps the enemy it holds; with none left it picks as on a carried spot.
+    if (sBotLfgMgr->IsPartyTank(me))
+    {
+        if (!me->GetVictim() || !me->GetVictim()->IsAlive())
+            RefreshCarriedTarget(anchor);
+        return;
+    }
+
+    CombatPosture const posture = ResolveCombatPosture(me);
+    float const reach = PostureReach(me, posture);
+    std::vector<Unit*> enemies;
+    std::vector<BotAssistRules::HeldSpotView> views;
+    auto const consider = [&](Unit* unit)
+    {
+        if (!unit || std::find(enemies.begin(), enemies.end(), unit) != enemies.end() || !IsAssistTargetInReach(unit) || !IsPartyFighting(unit)
+            || CarriesNoDamageMark(unit) || (_targetOrder.Accepted && BotOrder::TargetRole(_targetOrder.Role) == BotOrder::TargetRole::Hold
+                && _targetOrder.Target == unit->GetGUID()))
+            return;
+        enemies.push_back(unit);
+        views.push_back({ (posture == CombatPosture::Melee ? me->IsWithinMeleeRange(unit) : me->GetDistance(unit) <= reach) && me->IsWithinLOSInMap(unit),
+            _targetOrder.Accepted && _targetOrder.Target == unit->GetGUID(), _assistTarget == unit->GetGUID(), unit->GetHealth() });
+    };
+    if (_targetOrder.Accepted)
+        consider(ObjectAccessor::GetUnit(*me, _targetOrder.Target));
+    if (!_assistTarget.IsEmpty())
+        consider(ObjectAccessor::GetUnit(*me, _assistTarget));
+    for (GroupReference const& reference : group->GetMembers())
+        if (Player* const member = reference.GetSource(); member && member->GetMap() == me->GetMap())
+            for (Unit* const attacker : member->getAttackers())
+                consider(attacker);
+
+    int32 const index = BotAssistRules::HeldSpotPick(views);
+    if (index < 0)
+        return;
+    Unit* const target = enemies[index];
+    if (!sBotDungeonMgr->OpenAllowed(me, target, "assist") || AssistHoldsForThreat(target, anchor))
+        return;
+    if (_assistTarget != target->GetGUID())
+    {
+        StopPartyAssist(Trinity::StringFormat("'{}' (entry {}) is in reach of the held spot", target->GetName(), target->GetEntry()).c_str());
+        _assistTarget = target->GetGUID();
+        _assistTargetSinceMs = getMSTime();
+        BotEvent("Combat", "target", "assist").Bot(me).Str("what", "attack").Str("aided", "held_spot")
+            .Str("target", target->GetName()).UInt("entry", target->GetEntry()).Str("reason", "held_spot")
+            .Bool("in_reach", views[index].InReach).Bool("ordered", views[index].Ordered).Emit();
+    }
+    if (me->GetVictim() != target)
+    {
+        me->Attack(target, posture == CombatPosture::Melee && !StealthHoldsMelee(me, target));
+        if (!me->IsInCombatWith(target))
+            me->SetInCombatWith(target);
+    }
+    if (!me->isMoving())
+        FaceForAction(me, target);
+}
+
 bool BotAI::AssistEngageTarget(Unit* target, Player* anchor)
 {
     // The party tank holding a pack takes the attacker that lets it face the most of the pack (a player dodges, parries

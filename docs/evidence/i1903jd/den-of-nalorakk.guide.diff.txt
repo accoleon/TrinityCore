@@ -1,0 +1,6 @@
+# dungeon_guides/den-of-nalorakk.guide, the encounter block of Sentinel of Winter (3208): the tank's way to the north wall before
+# Shattering Frostspike has two legs, so the Sentinel faces along the wall whichever floor it came from. The compiled rows are in
+# 2026_12_18_02_characters_bot_encounter_guides_generated.sql (idx 2 and 3; the row without a cast moved to 4).
+- boss 244100, spot 4566 -5182.5, health 100 to 0, cast 1235783, lead 10000 ms
++ boss 244100, spot 4566 -5182.5, health 100 to 0, cast 1235783, lead 13000 ms
++ boss 244100, spot 4580 -5182.3, health 100 to 0, cast 1235783, lead 3500 ms

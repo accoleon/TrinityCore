@@ -104,7 +104,7 @@ std::vector<BotTankAt::CastDue> BotTankOrders::CastsDue(Creature* boss)
     std::vector<BotTankAt::CastDue> due;
     for (CurrentSpellTypes const slot : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
         if (Spell const* const spell = boss->GetCurrentSpell(slot))
-            due.push_back({ spell->GetSpellInfo()->Id, 0 });
+            due.push_back({ spell->GetSpellInfo()->Id, 0, BotHazard::LandsAtPlayerSpots(spell->GetSpellInfo()->Id) });
     if (BossAI const* const ai = dynamic_cast<BossAI const*>(boss->AI()))
     {
         EventMap const& events = ai->GetBossEvents();

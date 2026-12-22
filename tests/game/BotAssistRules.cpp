@@ -60,3 +60,26 @@ TEST_CASE("BotAssistRules: a priority add and an accepted order's target are kep
     CHECK_FALSE(LeavesIdle(view, true));
     CHECK_FALSE(KilledWhileIdle(view));
 }
+
+TEST_CASE("BotAssistRules: a member whose place is held strikes what it reaches from there", "[bots][assist]")
+{
+    HeldSpotView boss;
+    boss.InReach = true;
+    boss.Health = 1000;
+    HeldSpotView core;
+    core.Ordered = true;
+    core.Held = true;
+    core.Health = 100;
+    CHECK(HeldSpotPick({}) == -1);
+    CHECK(HeldSpotPick({ core, boss }) == 1);           // the ordered one is out of reach
+    core.InReach = true;
+    CHECK(HeldSpotPick({ core, boss }) == 0);
+    core.Ordered = false;
+    CHECK(HeldSpotPick({ boss, core }) == 1);           // no order: the one it strikes
+    core.Held = false;
+    CHECK(HeldSpotPick({ core, boss }) == 1);           // neither: the most health
+    boss.InReach = core.InReach = false;
+    CHECK(HeldSpotPick({ core, boss }) == -1);
+    core.Held = true;
+    CHECK(HeldSpotPick({ core, boss }) == 0);
+}

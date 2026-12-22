@@ -150,6 +150,21 @@ namespace BotPullChainRules
         return k == last && yardsOf(k) < WALK_STEP_YD ? count : k;
     }
 
+    /// Whether the tank's trail leads the member nearer the stand than it is: a point ahead of the one nearest it lies nearer the stand.
+    template<typename YardsOf, typename StandYdOf>
+    constexpr bool TrailLeads(uint32 count, float standYd, YardsOf&& yardsOf, StandYdOf&& standYdOf)
+    {
+        uint32 from = 0, to = 0;
+        for (uint32 i = 1; i < count; ++i)
+        {
+            if (yardsOf(i) < yardsOf(from))
+                from = i;
+            if (standYdOf(i) < standYdOf(to))
+                to = i;
+        }
+        return to > from && standYdOf(to) < standYd;
+    }
+
     /// The member's walk to the stand up the tank's trail, in yards: from the trail point nearest it over the points between to the one
     /// nearest the stand, and from there to it. A member nearer the stand than that point walks straight (\a standYd).
     template<typename YardsOf, typename StandYdOf, typename StepYdOf>
@@ -181,6 +196,36 @@ namespace BotPullChainRules
     constexpr float OWN_WAY_LEG_STEPS = 3.0f;      // it walks three samples at a time
     constexpr float OWN_WAY_STAND_YD = 25.0f;
     constexpr bool TakesOwnWay(bool clear, float ownYd, float trailYd) { return clear && ownYd >= 0.0f && ownYd < trailYd; }
+    /// Where the trail does not lead nearer the stand yet, the own way may be this many times the straight line.
+    constexpr float OWN_WAY_STRETCH = 1.6f;
+    constexpr float OwnWayMaxYd(bool trailLeads, float trailYd, float standYd) { return trailLeads ? trailYd : standYd * OWN_WAY_STRETCH; }
+    /// Whether the member has a way to the stand: its own, the trail's, or the stand is beside it. Without one it stays on the trail:
+    /// the straight way may end before creatures nobody draws.
+    constexpr bool HasWay(float ownYd, bool trailLeads, float standYd) { return ownYd >= 0.0f || trailLeads || standYd <= OWN_WAY_STAND_YD; }
+
+    /// A member a drawn creature goes for while the puller draws goes to the puller, whose strikes and taunt take it over: nobody
+    /// answers it at the wait point. The tagger brings its own packs to the stand.
+    constexpr float PULLER_BESIDE_YD = 8.0f;
+    constexpr uint32 PULLER_WAY_MS = 400;
+    constexpr float PULLER_WAY_STEP_YD = 4.0f;
+    constexpr float PULLER_WAY_LEG_YD = 20.0f;
+    constexpr bool GoesToPuller(bool tagger, bool attacked, float pullerYd) { return !tagger && attacked && pullerYd > PULLER_BESIDE_YD; }
+    /// How far the member walks on such a way \a wayYd long, sampled every `PULLER_WAY_STEP_YD`: up to the last point before one within an
+    /// undrawn creature's reach, a leg of `PULLER_WAY_LEG_YD` at most, and to `PULLER_BESIDE_YD` of the puller. 0: it stays.
+    template<typename ClearAt>
+    constexpr float PullerLegYd(float wayYd, ClearAt&& clearAt)
+    {
+        float const goalYd = std::min(wayYd - PULLER_BESIDE_YD * 0.5f, PULLER_WAY_LEG_YD);
+        float yd = 0.0f;
+        while (yd < goalYd)
+        {
+            float const next = std::min(yd + PULLER_WAY_STEP_YD, goalYd);
+            if (!clearAt(next))
+                break;
+            yd = next;
+        }
+        return yd;
+    }
 
     constexpr bool AtWait(float waitYd) { return waitYd <= MEMBER_YD; }
     constexpr bool InMembersFight(float creatureToWaitYd) { return creatureToWaitYd <= FIGHT_YD; }

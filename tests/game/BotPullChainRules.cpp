@@ -256,3 +256,40 @@ TEST_CASE("BotPullChainRules: a member leaves the trail for its own way to the s
     REQUIRE_FALSE(TakesOwnWay(true, 140.0f, 136.0f));
     REQUIRE_FALSE(TakesOwnWay(true, -1.0f, 136.0f));
 }
+
+TEST_CASE("BotPullChainRules: without a clear way or a trail that leads nearer the member does not leave for the stand", "[bots][pullchain]")
+{
+    // The puller walks off to one side before it turns to the stand: no point of its trail is nearer the stand than the member yet.
+    std::vector<std::pair<float, float>> trail{ { 121.0f, 79.0f }, { 119.0f, 89.0f }, { 111.0f, 104.0f }, { 83.0f, 119.0f } };
+    std::pair<float, float> const member{ 116.0f, 76.0f };
+    auto const leads = [&]
+    {
+        return TrailLeads(uint32(trail.size()), std::hypot(member.first, member.second),
+            [&](uint32 i) { return std::hypot(trail[i].first - member.first, trail[i].second - member.second); },
+            [&](uint32 i) { return std::hypot(trail[i].first, trail[i].second); });
+    };
+    REQUIRE_FALSE(leads());
+    REQUIRE_FALSE(HasWay(-1.0f, false, 138.0f));
+    trail.push_back({ 55.0f, 77.0f });
+    REQUIRE(leads());
+    REQUIRE(HasWay(-1.0f, true, 138.0f));
+    REQUIRE(HasWay(150.0f, false, 138.0f));
+    REQUIRE(HasWay(-1.0f, false, OWN_WAY_STAND_YD));
+    REQUIRE_FALSE(TrailLeads(0, 25.0f, [](uint32) { return 0.0f; }, [](uint32) { return 0.0f; }));
+    // Its own way may then be longer than the straight line, within a bound; beside a trail that leads it must be the shorter one.
+    REQUIRE(OwnWayMaxYd(false, 138.0f, 138.0f) > 200.0f);
+    REQUIRE(OwnWayMaxYd(true, 160.0f, 138.0f) == 160.0f);
+}
+
+TEST_CASE("BotPullChainRules: a member a drawn creature goes for goes to the puller", "[bots][pullchain]")
+{
+    REQUIRE(GoesToPuller(false, true, 30.0f));
+    REQUIRE_FALSE(GoesToPuller(false, true, PULLER_BESIDE_YD));
+    REQUIRE_FALSE(GoesToPuller(false, false, 30.0f));
+    REQUIRE_FALSE(GoesToPuller(true, true, 30.0f));
+    // A leg at a time, to beside the puller, and never into an undrawn creature's reach.
+    REQUIRE(PullerLegYd(45.0f, [](float) { return true; }) == PULLER_WAY_LEG_YD);
+    REQUIRE(PullerLegYd(16.0f, [](float) { return true; }) == 12.0f);
+    REQUIRE(PullerLegYd(45.0f, [](float yd) { return yd < 10.0f; }) == 8.0f);
+    REQUIRE(PullerLegYd(45.0f, [](float) { return false; }) == 0.0f);
+}

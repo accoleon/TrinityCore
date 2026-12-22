@@ -997,6 +997,9 @@ public:
     /// the window starts more than the plan's lead from now and before the defensive's cooldown would end if cast now, the
     /// bot is no tank, and it is above 35 percent health, its projected health too, and not projected deadly.
     bool DefensiveHeldForWindow(Player* bot, uint32 spell) const;
+    /// Whether \a spell is \a bot's own cure (`BotDispelPlan::SelfCures`) of a heavy aura more members carry than the healers cure at
+    /// once (`BotDispelPlan::SelfCureFirst`): no damage window keeps it.
+    bool SelfCureDue(Player* bot, Group const* group, uint32 spell) const;
     /// What the enemy periodic damage on \a bot of \a dispelType (0: any) takes until each aura ends or the dispel plan expects it
     /// gone, % of its maximum health, and the lowest health % it is left with, the party's healing counted.
     struct AuraLoss { float LossPct = 0.0f; float LowestPct = 100.0f; };

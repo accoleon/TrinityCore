@@ -1,0 +1,101 @@
++19 171 s
+    9 Paladin 1.2s 1 ticks own [53385] | Shaman 2.3s 2 ticks dispel Shaman 77130
+    71 DemonHu 2.0s 1 ticks dispel Shaman 77130 | Rogue 4.0s 2 ticks own [31224] | Shaman 10.8s 6 ticks dispel Shaman 77130
+    134 Paladin 0.7s 1 ticks own [] | Rogue 1.8s 1 ticks dispel Shaman 77130 | DemonHu 12.3s 7 ticks dispel Shaman 77130
++20 241 s
+    8 Rogue 0.7s 1 ticks own [185438] | Shaman 0.8s 1 ticks dispel Paladin 4987 | DemonHu 9.3s 5 ticks dispel Paladin 4987
+    71 Rogue 1.3s 1 ticks own [31224, 212743, 197835] | Paladin 1.5s 1 ticks dispel Paladin 4987 | Shaman 8.8s 5 ticks dispel Paladin 4987
+    134 Shaman 1.7s 1 ticks dispel Paladin 4987 | DemonHu 14.3s 8 ticks dispel Paladin 4987 | Rogue 16.0s 9 ticks ran out
+    197 Paladin 2.2s 2 ticks own [] | Shaman 3.2s 2 ticks dispel Paladin 4987 | Rogue 3.6s 2 ticks own []
++21 186 s
+    10 Rogue 1.4s 1 ticks own [1856] | Paladin 1.9s 1 ticks own [] | Shaman 2.4s 2 ticks dispel Paladin 4987
+    73 Rogue 1.0s 1 ticks own [] | Warrior 1.7s 1 ticks own [] | Shaman 2.0s 2 ticks dispel Paladin 4987
+    137 Paladin 0.8s 1 ticks own [] | Shaman 2.2s 2 ticks dispel Paladin 4987 | Warrior 8.5s 5 ticks dispel Paladin 4987
++22 179 s
+    7 DemonHu 2.4s 2 ticks dispel Shaman 77130 | Rogue 10.4s 6 ticks dispel Shaman 77130 | Warrior 16.0s 9 ticks ran out
+    69 Shaman 0.6s 1 ticks dispel Shaman 77130 | Warrior 9.0s 5 ticks dispel Shaman 77130 | DemonHu 16.0s 9 ticks ran out
+    132 Rogue 0.7s 1 ticks own [53] | Shaman 0.7s 1 ticks dispel Shaman 77130 | Warrior 8.9s 5 ticks dispel Shaman 77130
++23 201 s
+    8 Warrior 0.9s 1 ticks own [58984] | Rogue 1.2s 1 ticks own [31224] | Paladin 2.4s 2 ticks dispel Paladin 4987
+    71 Paladin 0.4s 1 ticks dispel Paladin 4987 | Shaman 2.0s 1 ticks own [117014] | Warrior 8.0s 4 ticks dispel Paladin 4987
+    135 Paladin 0.9s 1 ticks dispel Paladin 4987 | Warrior 0.9s 1 ticks own [58984] | Rogue 1.9s 1 ticks own [185438, 31224]
+    198 Paladin 1.1s 1 ticks own [] | Warrior 1.5s 1 ticks dispel Paladin 4987 | Rogue 3.8s 2 ticks own []
++24 224 s
+    9 Rogue 1.0s 1 ticks dispel Shaman 77130 | Druid 9.4s 5 ticks dispel Shaman 77130 | Warrior 16.0s 9 ticks ran out
+    72 Rogue 0.5s 1 ticks own [] | Warrior 0.8s 1 ticks own [58984] | Druid 1.7s 1 ticks own [58984, 1822]
+    135 Rogue 0.6s 1 ticks own [31224] | Druid 1.3s 1 ticks dispel Shaman 77130 | Warrior 9.5s 5 ticks dispel Shaman 77130
+    198 Druid 0.5s 1 ticks own [102547] | Rogue 0.6s 1 ticks own [] | Shaman 1.2s 1 ticks dispel Shaman 77130
++25 241 s
+    8 Shaman 0.6s 1 ticks dispel Shaman 77130 | Warrior 3.2s 2 ticks own [] | DeathKn 8.7s 5 ticks dispel Shaman 77130
+    71 Rogue 0.9s 1 ticks own [31224, 185438] | Warrior 1.2s 1 ticks dispel Shaman 77130 | DeathKn 1.4s 1 ticks own []
+    134 Warrior 0.6s 1 ticks own [] | Shaman 1.0s 1 ticks own [] | DeathKn 1.3s 1 ticks dispel Shaman 77130
+    197 Shaman 1.6s 1 ticks dispel Shaman 77130 | DeathKn 3.1s 2 ticks own [49020] | Warrior 10.0s 5 ticks dispel Shaman 77130
+tm wipe 195 s
+    8 Saed 0.2s other | Tufl 0.9s dispel | Kuko 14.8s dispel
+    71 Tret 0.1s dispel | Tufl 9.5s dispel | Kuko 16.0s expire
+    134 Saed 0.4s other | Kuko 0.8s dispel
+tn wipe 196 s
+    8 Saed 0.0s other | Tufl 0.3s dispel | Kuko 8.6s dispel
+    71 Tufl 0.4s dispel | Saed 10.1s dispel | Tret 16.0s expire
+    134 Saed 0.4s other | Tufl 1.5s dispel | Kuko 10.2s dispel
+to kill 253 s
+    8 Saed 0.1s other | Kuko 0.2s dispel | Tufl 8.5s dispel
+    71 Tufl 0.2s dispel | Tret 9.6s dispel | Kuko 16.0s expire
+    134 Saed 0.4s other | Tret 1.0s dispel | Tufl 9.5s dispel
+    197 Saed 0.7s dispel | Tufl 9.1s dispel | Tret 16.0s expire
+tp wipe 316 s
+    8 Saed 0.3s other | Tret 1.1s dispel | Kuko 9.3s dispel
+    71 Tret 1.1s dispel | Kuko 10.1s dispel | Saed 16.0s expire
+    134 Tufl 0.1s dispel | Saed 6.2s other | Kuko 8.7s dispel
+    197 Tufl 0.4s dispel | Tret 8.0s other | Kuko 9.4s dispel
+    260 Saed 0.1s dispel | Kuko 9.3s dispel
+km wipe 251 s
+    8 Saed 0.2s other | Tufl 0.3s dispel | Kuko 8.9s dispel
+    71 Saed 0.3s dispel | Kuko 9.9s dispel | Tret 16.0s expire
+    134 Tret 0.6s dispel | Tufl 9.7s dispel | Kuko 16.0s expire
+    197 Tret 1.3s dispel | Tufl 9.5s dispel | Kuko 16.0s expire
+kn wipe 225 s
+    8 Tufl 0.4s dispel | Tret 9.0s dispel | Kuko 16.0s expire
+    71 Tufl 0.9s dispel | Tret 9.9s dispel | Kuko 16.0s expire
+    135 Tret 0.3s dispel | Saed 9.9s dispel | Tufl 14.6s expire
+    197 Viad 16.0s expire
+un kill 159 s
+    8 Saed 0.0s dispel | Tufl 8.7s dispel | Kuko 16.0s expire
+    71 Saed 0.3s other | Tret 1.0s dispel | Kuko 9.2s dispel
+    134 Saed 1.0s dispel | Tret 9.1s dispel | Kuko 16.0s expire
+um kill 149 s
+    8 Saed 0.1s other | Tret 1.4s dispel | Kuko 9.5s dispel
+    71 Saed 0.0s dispel | Tufl 8.9s dispel | Tret 16.0s expire
+    134 Tufl 1.2s dispel | Tret 9.7s dispel | Kuko 15.0s other
+ko kill 344 s
+    8 Saed 0.2s other | Tret 0.5s dispel | Kuko 8.8s dispel
+    71 Tret 0.8s dispel | Tufl 9.7s dispel | Saed 16.0s expire
+    134 Tufl 0.0s dispel | Saed 6.2s other | Kuko 8.0s dispel
+    197 Tret 0.1s dispel | Tufl 8.6s dispel | Kuko 16.0s expire
+    260 Tufl 0.1s dispel | Tret 9.5s dispel | Kuko 16.0s expire
+    324 Tufl 0.1s dispel | Kuko 8.7s dispel | Tret 16.0s expire
+kp wipe 144 s
+    8 Saed 0.1s other | Tufl 0.7s dispel | Tret 8.8s dispel
+    71 Tufl 0.5s dispel | Kuko 8.9s dispel | Saed 16.0s expire
+    134 Kuko 0.6s dispel
+up kill 205 s
+    8 Saed 0.0s other | Tufl 1.5s dispel | Kuko 10.8s dispel
+    71 Tufl 2.3s dispel | Tret 10.8s dispel | Kuko 16.0s expire
+    134 Saed 0.1s other | Tret 0.3s dispel | Kuko 8.7s dispel
+    197 Tret 0.4s dispel | Saed 1.4s other | Kuko 7.2s other
+uo kill 154 s
+    8 Saed 0.1s other | Tufl 0.8s dispel | Tret 9.0s dispel
+    71 Saed 0.2s dispel | Tufl 8.7s dispel | Kuko 16.0s expire
+    134 Saed 0.1s other | Tufl 0.1s dispel | Kuko 8.3s dispel
+tn wipe 150 s
+    8 Tufl 0.3s dispel | Saed 4.6s other | Kuko 9.1s dispel
+    71 Saed 1.7s dispel | Tufl 10.8s dispel | Kuko 16.0s expire
+    134 Saed 0.6s other | Tret 1.2s dispel | Kuko 9.4s dispel
+tm wipe 126 s
+    8 Tufl 0.3s dispel | Saed 4.2s other | Kuko 9.1s dispel
+    71 Tufl 0.1s dispel | Tret 9.0s dispel | Kuko 16.0s expire
+km wipe 87 s
+    8 Saed 0.4s other | Tret 0.4s dispel | Kuko 9.5s dispel
+    71 Tufl 0.2s dispel | Tret 8.3s dispel | Kuko 16.0s expire
+kp wipe 38 s
+    8 Tret 1.3s dispel | Kuko 11.0s dispel | Tufl 16.0s expire

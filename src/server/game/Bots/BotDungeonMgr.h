@@ -908,11 +908,15 @@ private:
             char const* Walk = "";
             uint64 Errand = 0;              // the gate spawn it was sent to when the lane took the walk, 0 for none
             float WayX = 0.0f, WayY = 0.0f;
+            uint32 BackMs = 0;              // when it last stepped back before a patrol
+            std::vector<BotPullApproach::Point> Left;   // where it set out round something from, in this stay
             float LessYd = 0.0f;            // the walk to the waypoint keeps this much less than the margin
             bool Holds = false;
             uint32 HoldMs = 0;              // it stands with no way round since then
-            uint64 LetGo = 0;               // the creature it waited for in vain, and since when it may walk past it
+            std::vector<uint64> LetGo;      // the creatures it waited for in vain, and since when it may walk past them
             uint32 LetGoMs = 0;
+            uint64 WalkedAt = 0;            // the number of the tank's walked point it goes to, up from there; 0: it does not follow that walk
+            uint32 WalkedMs = 0;            // it looked for one last
             char const* LogResult = "";
             uint64 LogBody = 0;
         };
@@ -921,6 +925,8 @@ private:
             std::vector<BotWayRules::Body> Bodies;
             uint32 ReadMs = 0;
             float ReadX = 0.0f, ReadY = 0.0f;
+            std::deque<std::array<float, 3>> Walked;    // bot-state: owner Run - the tank's walk (`BotWayRules::WALKED_STEP_YD`), newest last
+            uint64 WalkedFirst = 1;                     // the number of its first point: points are numbered through the run
             std::map<ObjectGuid, WayMember> Members;    // bot-state: owner Run
         };
         WayState Way;

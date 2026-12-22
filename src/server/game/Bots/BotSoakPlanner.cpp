@@ -18,6 +18,7 @@
 #include "BotSoakPlanner.h"
 #include <algorithm>
 #include <cmath>
+#include <tuple>
 
 namespace BotSoakPlan
 {
@@ -182,25 +183,54 @@ namespace BotSoakPlan
         return result;
     }
 
-    bool KeptOut(Cast const& cast, Cast const& whole, uint32 alive, Config const& config)
+    std::optional<SideStand> SideStandOf(Cast const& cast, Cast const& whole, uint32 alive, Config const& config)
     {
         if (&cast == &whole || !WholeParty(whole, alive) || whole.Party != cast.Party || cast.RuleSoakers >= alive)
-            return false;
-        // A soaker's stand is within this share of its circle's radius of the centre.
-        constexpr float StandShare = 0.4f;
-        if (std::hypot(cast.X - whole.X, cast.Y - whole.Y) + StandShare * cast.Radius <= whole.Radius)
-            return false;
+            return std::nullopt;
+        float const apart = std::hypot(cast.X - whole.X, cast.Y - whole.Y);
         // A circle that lands early enough to walk back into the whole party's before that one begins is soaked first.
-        float const backYd = std::max(0.0f, std::hypot(cast.X - whole.X, cast.Y - whole.Y) - whole.Radius);
+        float const backYd = std::max(0.0f, apart - whole.Radius);
         int32 const backMs = int32(config.ReactionMs) + int32(backYd / 7.0f * 1000.0f);
-        return whole.Standing || cast.RemainingMs + backMs > whole.RemainingMs;
+        if (!whole.Standing && cast.RemainingMs + backMs <= whole.RemainingMs)
+            return std::nullopt;
+        // From the circle's centre toward the whole party's, as far as it takes to stand inside both, or to this one's edge.
+        float const reachYd = std::max(cast.Radius - config.SideInsetYd, 0.0f);
+        float const towardYd = std::clamp(apart - (whole.Radius - config.SideInsetYd), 0.0f, reachYd);
+        SideStand stand;
+        float const share = apart > 0.0f ? towardYd / apart : 0.0f;
+        stand.X = cast.X + (whole.X - cast.X) * share;
+        stand.Y = cast.Y + (whole.Y - cast.Y) * share;
+        stand.OutsideYd = std::max(apart - towardYd - whole.Radius, 0.0f);
+        return stand;
+    }
+
+    std::optional<SideStand> SideStandOf(Cast const& cast, Snapshot const& snapshot, Config const& config)
+    {
+        uint32 const alive = uint32(std::count_if(snapshot.Members.begin(), snapshot.Members.end(),
+            [&cast](Member const& member) { return member.Party == cast.Party && member.Alive; }));
+        std::optional<SideStand> out;
+        for (Cast const& whole : snapshot.Casts)
+            if (std::optional<SideStand> const stand = SideStandOf(cast, whole, alive, config); stand && (!out || stand->OutsideYd > out->OutsideYd))
+                out = stand;
+        return out;
+    }
+
+    bool StrikesPast(int64 circleEndMs, int64 strikeMs, float insideYd, float runSpeed)
+    {
+        constexpr int64 StepOffReactMs = 150;
+        return strikeMs - circleEndMs >= StepOffReactMs + int64(std::max(insideYd, 0.0f) / std::max(runSpeed, 1.0f) * 1000.0f);
+    }
+
+    uint32 SideWalkMs(Member const& member, SideStand const& stand, Config const& config)
+    {
+        float const yards = std::hypot(member.X - stand.X, member.Y - stand.Y);
+        return config.SideSpareMs + uint32(yards / (std::max(member.RunSpeed, 1.0f) * config.SidePace) * 1000.0f);
     }
 
     bool KeptOut(Cast const& cast, Snapshot const& snapshot, Config const& config)
     {
-        uint32 const alive = uint32(std::count_if(snapshot.Members.begin(), snapshot.Members.end(),
-            [&cast](Member const& member) { return member.Party == cast.Party && member.Alive; }));
-        return std::any_of(snapshot.Casts.begin(), snapshot.Casts.end(), [&](Cast const& whole) { return KeptOut(cast, whole, alive, config); });
+        std::optional<SideStand> const stand = SideStandOf(cast, snapshot, config);
+        return stand && (stand->OutsideYd > std::max(config.SideOutsideYd, config.SideOutsideTankYd) || cast.RuleSoakers > 1);
     }
 
     void Lane::Sweep(Snapshot const& snapshot, Config const& config)
@@ -224,7 +254,10 @@ namespace BotSoakPlan
                 continue;
             }
             Cast const* const current = snapshot.FindCast(order->Soak.Caster, order->Soak.CastId);
-            if (current && KeptOut(*current, snapshot, config))
+            // Kept out of it, or told to go there before the whole party's circle counted: the way there waits in that one.
+            if (std::optional<SideStand> const stand = current ? SideStandOf(*current, snapshot, config) : std::nullopt;
+                stand && (KeptOut(*current, snapshot, config)
+                    || (stand->OutsideYd > 0.0f && !order->Soak.Side && current->RemainingMs > int32(SideWalkMs(*member, *stand, config)))))
             {
                 _board.SetState(*order, OrderState::Cancelled, Reason::NeedGone, now);
                 continue;
@@ -236,7 +269,8 @@ namespace BotSoakPlan
                 uint32 const landMs = cast ? cast->LandMs : order->Soak.LandMs;
                 if (Diff(landMs, now) > 300)
                     _board.SetState(*order, OrderState::Cancelled, Reason::CastEnded, now);
-                else if (Diff(now, landMs) > int64(config.OutcomeMs))
+                // A soaker beside the whole party's circle goes back at once.
+                else if (Diff(now, landMs) > int64(order->Soak.Side ? config.SideOutcomeMs : config.OutcomeMs))
                     _board.SetState(*order, OrderState::Expired, Reason::NoOutcome, now);
                 continue;
             }
@@ -330,6 +364,9 @@ namespace BotSoakPlan
         {
             if (Tracked* const tracked = FindTracked(order.Soak.Caster, order.Soak.CastId))
                 tracked->Planned = order.Soak.Planned;
+            for (Order& other : _board.Of(OrderKind::Soak))
+                if (other.Bot == order.Bot && IsOpen(other.State) && other.Soak.CastId != order.Soak.CastId)
+                    _board.SetState(other, OrderState::Cancelled, Reason::OtherOrder, snapshot.NowMs);
             _board.Issue(std::move(order), snapshot.NowMs);
         }
     }
@@ -352,6 +389,9 @@ namespace BotSoakPlan
                 return 2;
             if (!member.CanMove)
                 return 0;
+            // What waits outside the whole party's circle hits as long as the member is out of it.
+            if (whole && cast.Standing)
+                return 1;
             float const runSeconds = float(std::max<int32>(cast.RemainingMs - int32(config.ReactionMs), 0)) / 1000.0f;
             float const reach = member.RunSpeed * runSeconds;
             bool const runReaches = distance <= cast.Radius + reach;
@@ -644,7 +684,8 @@ namespace BotSoakPlan
                     if (!order.Soak.Marked)
                         ++openSoakers;
                 }
-                else
+                // A member taken off the circle for another one, or while its way there waits, comes back to it.
+                else if (order.State != OrderState::Cancelled || (order.Why != Reason::OtherOrder && order.Why != Reason::NeedGone))
                 {
                     failedBots.push_back(order.Bot);
                     if (IsFailed(order.State) && !order.Soak.Marked)
@@ -657,6 +698,50 @@ namespace BotSoakPlan
                             toReplace.push_back(&order);
                     }
                 }
+            }
+
+            // A one-soaker circle beside the whole party's: one member leaves that one for it as late as its walk allows.
+            if (std::optional<SideStand> const stand = SideStandOf(cast, snapshot, config))
+            {
+                if (open || std::any_of(snapshot.Members.begin(), snapshot.Members.end(), [&cast](Member const& member)
+                    { return member.Party == cast.Party && member.Alive && !member.Bot && DistanceTo(member, cast) <= cast.Radius; }))
+                    continue;
+                Member const* best = nullptr;
+                auto const rank = [&](Member const& member)
+                {
+                    return std::make_tuple(member.Healer, stand->OutsideYd > 0.0f && !member.Tank, SideWalkMs(member, *stand, config), member.Guid);
+                };
+                for (Member const& member : snapshot.Members)
+                {
+                    if (member.Party != cast.Party || !member.Bot || !member.Alive || !member.CanMove
+                        || (stand->OutsideYd > 0.0f && member.HealthPct < (member.Tank ? config.TankSoakHealthPct : config.SideHealthPct))
+                        || stand->OutsideYd > (member.Tank ? config.SideOutsideTankYd : config.SideOutsideYd)
+                        || int64(SideWalkMs(member, *stand, config)) > int64(cast.RemainingMs) + config.SideSpareMs
+                        || std::find(failedBots.begin(), failedBots.end(), member.Guid) != failedBots.end()
+                        || std::any_of(out.begin(), out.end(), [&](Order const& order) { return order.Bot == member.Guid && order.Soak.Side; }))
+                        continue;
+                    // A member on its way to another one-soaker circle keeps it.
+                    Order const* const held = lane.OpenOrderOf(member.Guid);
+                    if (held && held->Soak.Planned <= 1)
+                        continue;
+                    if (!best || rank(member) < rank(*best))
+                        best = &member;
+                }
+                if (!best || (stand->OutsideYd > 0.0f && cast.RemainingMs > int32(SideWalkMs(*best, *stand, config))))
+                    continue;
+                Order order = MakeOrder(*best, cast, planned, 1, false, DistanceTo(*best, cast), now);
+                order.Soak.Side = true;
+                order.Soak.X = stand->X;
+                order.Soak.Y = stand->Y;
+                if (!toReplace.empty())
+                {
+                    order.Replaces = toReplace.front()->Id;
+                    order.Attempt = uint8(std::min<uint32>(toReplace.front()->Attempt + 1u, 255));
+                }
+                std::erase_if(out, [best](Order const& other) { return other.Bot == best->Guid; });
+                out.push_back(std::move(order));
+                busy.push_back(best->Guid);
+                continue;
             }
 
             // The marked member is hit wherever it stands: it is ordered to hold still (a human is counted, not ordered).
@@ -759,8 +844,9 @@ namespace BotSoakPlan
             uint32 const have = open + present;
             if (have >= planned)
                 continue;
-            // Late in the cast no new soaker is walked in; the first plan of a cast always orders.
-            if (known && cast.RemainingMs < int32(config.LateMs))
+            // Late in the cast no new soaker is walked in, but back into a circle the whole party stands in; the first plan of a cast
+            // always orders.
+            if (known && !(whole && cast.Standing) && cast.RemainingMs < int32(config.LateMs))
                 continue;
             // An areatrigger circle under impacts still landing waits for them while it has time.
             if (open == 0 && failedBots.empty() && underImpact(cast))

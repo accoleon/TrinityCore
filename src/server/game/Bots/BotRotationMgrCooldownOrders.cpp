@@ -48,6 +48,7 @@
 #include "BotHealPredict.h"
 #include "ScriptedCreature.h"
 #include <algorithm>
+#include <ranges>
 
 using namespace BotRotationDetail;
 
@@ -1576,12 +1577,41 @@ bool BotRotationMgr::LossAhead(Player* member) const
     return view.Present && view.LowestPct + 1.0f < nowPct;
 }
 
+bool BotRotationMgr::SelfCureDue(Player* bot, Group const* group, uint32 spell) const
+{
+    for (BotDispelPlan::SelfCure const& cure : BotDispelPlan::SelfCures)
+    {
+        if (cure.Spell != spell || AuraLossOf(bot, cure.Type).LossPct < BotDispelPlan::Config().SelfCureLossPct)
+            continue;
+        for (AuraApplication const* const application : bot->GetAppliedAuras() | std::views::values)
+        {
+            SpellInfo const* const info = application->GetBase()->GetSpellInfo();
+            if (application->IsPositive() || info->Dispel != cure.Type || !info->HasAura(SPELL_AURA_PERIODIC_DAMAGE))
+                continue;
+            uint32 bearers = 0;
+            uint32 healers = 0;
+            for (GroupReference const& reference : group->GetMembers())
+                if (Player const* const member = reference.GetSource(); member && member->IsAlive() && member->GetMap() == bot->GetMap())
+                {
+                    bearers += member->HasAura(info->Id) ? 1 : 0;
+                    healers += IsPartyHealer(member) ? 1 : 0;
+                }
+            if (BotDispelPlan::SelfCureFirst(bearers, healers))
+                return true;
+        }
+    }
+    return false;
+}
+
 bool BotRotationMgr::DefensiveHeldForWindow(Player* bot, uint32 spell) const
 {
     if (!spell || !bot->IsInCombat())
         return false;
     Group const* const group = bot->GetGroup();
     if (!group || sBotLfgMgr->IsPartyTank(bot))
+        return false;
+    // The bot's own cure of an aura the healers' cures come late for: that loss is certain, the window's is shared.
+    if (SelfCureDue(bot, group, spell))
         return false;
     uint32 const now = GameTime::GetGameTimeMS();
     std::vector<BotDefensivePlan::DamageWindow> windows;

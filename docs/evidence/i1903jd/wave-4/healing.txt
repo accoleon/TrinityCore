@@ -1,0 +1,119 @@
+== reference 224 s; healer mana {0: 71, 30: 79, 60: 82, 90: 76, 120: 71, 150: 83, 180: 85, 210: 94}
+   healer casts a minute: Chain Heal 8.3, Riptide 5.9, Lava Burst 4.6, 377081 3.5, Flame Shock 3.5, 470411 3.5, Lightning Bolt 3.5, Healing Stream Totem 2.7, Surging Totem 1.9, Healing Wave 1.6, Purify Spirit 1.6, 1235841 1.3, 108287 1.1, 1267068 1.1, 378081 0.8, Unleash Life 0.5, 1291894 0.5, 33697 0.3
+   Brew: Fortifying Brew [61]; Celestial Infusion 9 casts
+   Resto: Astral Shift [56]; Healing Tide Totem [13]
+   Feral: Barkskin [8, 121, 181]; Frenzied Regeneration [60]
+   Arms: Spell Reflection [9, 55, 119, 183]; Rallying Cry [141]; Die by the Sword [13, 136]; Defensive Stance [59]
+   Outlaw: Feint [54, 63, 118, 182]; Evasion [55]; Cloak of Shadows [10, 135]; Crimson Vial [-1, 63]
+== tm wipe 195 s; healer mana {195: "{'encounter': 48, 'at': 'end', 'mana': 0, 'mana_max': 273000, 'power_type': '0',"}
+   healer casts a minute: Riptide 8.6, Healing Wave 6.8, Chain Heal 6.8, Unleash Life 1.8, 470411 1.5, 378081 0.9, 33697 0.6, Astral Shift 0.6, 79206 0.6, Bloodlust 0.3, 188443 0.3, Healing Tide Totem 0.3, 462854 0.3, Lightning Bolt 0.3
+   Brew: Celestial Infusion 9 casts
+   Resto: Bloodlust [0]; Astral Shift [8, 117]; Healing Tide Totem [117]
+   Feral: Bear Form [110]; Barkskin [113]; Frenzied Regeneration [73]; Survival Instincts [71]
+   Arms: Spell Reflection [61, 110]; Impending Victory [122]; Defensive Stance [62, 118]
+   Outlaw: Feint [8, 59, 93, 110, 120, 126, 146, 155]; Cloak of Shadows [8, 135]; Crimson Vial [111, 156]
+== tn wipe 196 s; healer mana {196: "{'encounter': 49, 'at': 'end', 'mana': 0, 'mana_max': 273000, 'power_type': '0',"}
+   healer casts a minute: Riptide 9.2, Chain Heal 6.4, Healing Wave 3.1, Unleash Life 2.5, 470411 1.8, 188443 0.9, 33697 0.6, 378081 0.6, Lightning Bolt 0.6, 79206 0.6, Bloodlust 0.3, Astral Shift 0.3, Healing Tide Totem 0.3, 462854 0.3
+   Brew: Celestial Infusion 9 casts
+   Resto: Bloodlust [0]; Astral Shift [8]; Healing Tide Totem [117]
+   Feral: Bear Form [111, 125, 177]; Barkskin [53, 113, 177]; Survival Instincts [8]
+   Arms: Spell Reflection [61, 83, 110]; Impending Victory [85]; Defensive Stance [61, 71, 83]
+   Outlaw: Feint [34, 60, 72, 83, 111, 120, 135]; Evasion [78]; Cloak of Shadows [8, 135]; Crimson Vial [74, 111]
+== to kill 253 s; healer mana {253: "{'encounter': 50, 'at': 'end', 'mana': 86253, 'mana_max': 283920, 'power_type': "}
+   healer casts a minute: Riptide 9.2, Chain Heal 7.1, Healing Wave 2.8, 470411 2.1, Unleash Life 1.9, Lightning Bolt 1.2, 378081 0.9, 33697 0.7, 188443 0.7, 79206 0.5, Bloodlust 0.2, Astral Shift 0.2, Healing Tide Totem 0.2
+   Brew: Celestial Infusion 9 casts
+   Resto: Bloodlust [0]; Astral Shift [8]; Healing Tide Totem [179]
+   Feral: Bear Form [60, 118, 181, 249]; Barkskin [9, 71, 135, 198]; Frenzied Regeneration [8, 122, 198, 252]
+   Arms: Spell Reflection [46, 73, 104, 126, 167, 190, 212, 247]; Impending Victory [214, 250]; Defensive Stance [61, 72, 118, 188, 198, 244]
+   Outlaw: Feint [37, 60, 93, 135, 162, 186, 198]; Cloak of Shadows [8, 135]; Crimson Vial [126]
+== tp wipe 316 s; healer mana {316: "{'encounter': 51, 'at': 'end', 'mana': 0, 'mana_max': 273000, 'power_type': '0',"}
+   healer casts a minute: Riptide 8.5, Chain Heal 6.1, Healing Wave 4.0, 470411 2.5, Unleash Life 1.9, Lightning Bolt 1.1, 378081 0.8, 33697 0.6, 79206 0.4, Bloodlust 0.2, Astral Shift 0.2, 188443 0.2, Healing Tide Totem 0.2, 462854 0.2
+   Brew: Celestial Infusion 13 casts
+   Resto: Bloodlust [0]; Astral Shift [9]; Healing Tide Totem [180]
+   Feral: Bear Form [168]; Barkskin [53, 116, 179]
+   Arms: Spell Reflection [61, 119, 167, 190, 224, 247]; Die by the Sword [179]; Impending Victory [200]; Defensive Stance [62, 118, 187, 198, 244]
+   Outlaw: Feint 11 casts; Evasion [78, 237]; Cloak of Shadows [9, 141, 267]; Crimson Vial [74, 173, 239, 275]
+== km wipe 251 s; healer mana {251: "{'encounter': 52, 'at': 'end', 'mana': 0, 'mana_max': 273000, 'power_type': '0',"}
+   healer casts a minute: Riptide 8.8, Chain Heal 6.9, Healing Wave 4.5, 470411 2.2, Unleash Life 1.9, 378081 1.2, 33697 0.7, Astral Shift 0.5, Lightning Bolt 0.5, Healing Tide Totem 0.5, 79206 0.5, Bloodlust 0.2, 462854 0.2
+   Brew: Celestial Infusion 10 casts
+   Resto: Bloodlust [0]; Astral Shift [8, 208]; Healing Tide Totem [116, 243]
+   Feral: Bear Form [103, 107, 234, 239]; Barkskin [53, 116, 179, 240]; Frenzied Regeneration [110, 139, 168, 199]; Survival Instincts [9, 198]
+   Arms: Spell Reflection [60, 83, 106, 135, 167, 190]; Die by the Sword [175]; Impending Victory [103]; Defensive Stance [61, 72, 83, 118, 183]
+   Outlaw: Feint [30, 59, 72, 96, 102, 129, 157, 166]; Evasion [109]; Cloak of Shadows [8]; Crimson Vial [172]
+== kn wipe 225 s; healer mana {225: "{'encounter': 53, 'at': 'end', 'mana': 0, 'mana_max': 273000, 'power_type': '0',"}
+   healer casts a minute: Riptide 5.3, Chain Heal 4.5, Healing Wave 3.2, 470411 2.1, Unleash Life 1.6, 378081 0.8, 33697 0.5, 188443 0.5, Bloodlust 0.3, Astral Shift 0.3, 79206 0.3, Lightning Bolt 0.3, Healing Tide Totem 0.3
+   Brew: Celestial Infusion 10 casts
+   Resto: Bloodlust [0]; Astral Shift [9]; Healing Tide Totem [137]
+   Feral: Bear Form [136]; Barkskin [53, 116, 179]; Frenzied Regeneration [140, 172]; Survival Instincts [9]
+   Arms: Spell Reflection [10, 35, 59, 82, 120, 161, 184]; Die by the Sword [9]; Impending Victory [181]; Defensive Stance [9, 55, 72, 125, 136, 181]
+   Outlaw: Feint [30, 59, 93, 123, 136, 147]; Evasion [142]; Cloak of Shadows [158]; Crimson Vial [186]
+== un kill 159 s; healer mana {159: "{'encounter': 54, 'at': 'end', 'mana': 232885, 'mana_max': 283920, 'power_type':"}
+   healer casts a minute: Riptide 8.3, 470411 3.8, Chain Heal 3.8, Healing Wave 2.6, Unleash Life 2.3, Lightning Bolt 1.5, 378081 1.1, 33697 0.8, Bloodlust 0.4, Astral Shift 0.4
+   Brew: Celestial Infusion [8, 25, 51, 73, 95, 132]
+   Resto: Bloodlust [0]; Astral Shift [8]
+   Feral: Bear Form [60]; Barkskin [8]
+   Arms: Spell Reflection [44, 119, 142]; Defensive Stance [61, 118, 135]
+   Outlaw: Feint [62, 72, 123, 135]; Cloak of Shadows [72]
+== um kill 149 s; healer mana {149: "{'encounter': 55, 'at': 'end', 'mana': 261348, 'mana_max': 283920, 'power_type':"}
+   healer casts a minute: Riptide 5.6, Chain Heal 4.0, 470411 3.6, Healing Wave 2.0, Lightning Bolt 2.0, Unleash Life 1.6, 188443 1.2, 33697 0.8, 378081 0.8, Astral Shift 0.4
+   Brew: Celestial Infusion [5, 26, 46, 68, 108]
+   Resto: Astral Shift [10]
+   Feral: Frenzied Regeneration [73]; Survival Instincts [72]
+   Arms: Spell Reflection [10, 63, 85, 120, 142]; Die by the Sword [8]; Defensive Stance [55, 71, 125, 135]
+   Outlaw: Feint [61, 123]; Cloak of Shadows [8]
+== ko kill 344 s; healer mana {344: "{'encounter': 56, 'at': 'end', 'mana': 24218, 'mana_max': 283920, 'power_type': "}
+   healer casts a minute: Riptide 8.9, Chain Heal 7.1, Healing Wave 5.1, Unleash Life 1.9, 470411 1.9, 378081 1.0, 188443 0.9, Lightning Bolt 0.7, 33697 0.5, 79206 0.5, Astral Shift 0.3, Healing Tide Totem 0.3, Bloodlust 0.2
+   Brew: Celestial Infusion 15 casts
+   Resto: Bloodlust [0]; Astral Shift [9, 207]; Healing Tide Totem [116, 242]
+   Feral: Bear Form [311]; Barkskin [116, 177, 238, 298]; Frenzied Regeneration [61, 176, 202, 251, 313, 339]; Survival Instincts [63, 247]
+   Arms: Spell Reflection 10 casts; Die by the Sword [175, 305]; Impending Victory [251, 336]; Defensive Stance [62, 118, 183, 244, 261, 313, 324]
+   Outlaw: Feint [36, 60, 72, 103, 135, 156, 175]; Evasion [78]; Cloak of Shadows [8, 141]; Crimson Vial [83, 175]
+== kp wipe 144 s; healer mana {144: "{'encounter': 57, 'at': 'end', 'mana': 0, 'mana_max': 273000, 'power_type': '0',"}
+   healer casts a minute: Riptide 8.8, Chain Heal 6.3, Healing Wave 4.6, 470411 2.1, Unleash Life 2.1, 378081 1.3, Lightning Bolt 1.3, 33697 0.8, Bloodlust 0.4, Astral Shift 0.4, 79206 0.4
+   Brew: Celestial Infusion [1, 20, 45, 82, 105, 125]
+   Resto: Bloodlust [0]; Astral Shift [1]
+   Feral: Bear Form [104, 126]; Barkskin [53, 113]; Frenzied Regeneration [112]; Survival Instincts [9]
+   Arms: Spell Reflection [10, 34, 59, 98, 121]; Die by the Sword [2, 116]; Impending Victory [63, 125]; Defensive Stance [2, 8, 55, 125]
+   Outlaw: Feint [30, 60, 72, 87]; Evasion [78]; Cloak of Shadows [8]; Crimson Vial [74]
+== up kill 205 s; healer mana {205: "{'encounter': 58, 'at': 'end', 'mana': 178081, 'mana_max': 283920, 'power_type':"}
+   healer casts a minute: Riptide 7.9, Chain Heal 4.7, Healing Wave 4.1, 470411 2.9, Lightning Bolt 2.1, Unleash Life 1.8, 378081 1.2, 188443 1.2, 33697 0.6, Bloodlust 0.3, Astral Shift 0.3, Healing Tide Totem 0.3, 79206 0.3
+   Brew: Celestial Infusion [10, 30, 48, 69, 109, 131, 150, 189]
+   Resto: Bloodlust [0]; Astral Shift [10]; Healing Tide Totem [74]
+   Feral: 
+   Arms: Spell Reflection [73, 98, 121, 161, 186]; Die by the Sword [170]; Defensive Stance [62, 72, 118, 181]
+   Outlaw: Feint [9, 62, 123, 198]; Cloak of Shadows [8, 135]; Crimson Vial [189]
+== uo kill 154 s; healer mana {154: "{'encounter': 59, 'at': 'end', 'mana': 253277, 'mana_max': 283920, 'power_type':"}
+   healer casts a minute: Riptide 6.6, 470411 3.5, Chain Heal 3.1, Healing Wave 2.7, Unleash Life 2.0, Lightning Bolt 2.0, 33697 0.8, 188443 0.8, 378081 0.8, Healing Tide Totem 0.4
+   Brew: Celestial Infusion [5, 22, 47, 93, 129, 148]
+   Resto: Healing Tide Totem [73]
+   Feral: Frenzied Regeneration [71]; Survival Instincts [8]
+   Arms: Spell Reflection [10, 118]; Die by the Sword [8]; Defensive Stance [9, 55, 125]
+   Outlaw: Feint [60, 72, 123]; Cloak of Shadows [8, 135]
+== tn wipe 150 s; healer mana {}
+   healer casts a minute: Riptide 9.6, Chain Heal 5.6, Healing Wave 3.2, 470411 2.8, Unleash Life 1.6, Lightning Bolt 1.2, 33697 0.8, 188443 0.8, 378081 0.4, Astral Shift 0.4, 79206 0.4, Healing Tide Totem 0.4
+   Brew: Celestial Infusion [5, 25, 42, 86, 103, 125]
+   Resto: Astral Shift [8]; Healing Tide Totem [117]
+   Feral: Bear Form [72]; Barkskin [53]; Frenzied Regeneration [73]; Survival Instincts [32]
+   Arms: Spell Reflection [47, 108, 136]; Impending Victory [121]; Defensive Stance [62, 118, 135]
+   Outlaw: Feint [8, 15, 33, 59, 72, 98, 123, 135]; Cloak of Shadows [13, 135]; Crimson Vial [124]
+== tm wipe 126 s; healer mana {}
+   healer casts a minute: Riptide 9.0, Chain Heal 6.2, Healing Wave 3.8, 470411 2.9, Unleash Life 2.4, 378081 1.4, 33697 1.0, Lightning Bolt 1.0, Astral Shift 0.5, 79206 0.5, Healing Tide Totem 0.5
+   Brew: Celestial Infusion [5, 21, 43, 77, 95]
+   Resto: Astral Shift [8]; Healing Tide Totem [117]
+   Feral: Barkskin [53]; Survival Instincts [32]
+   Arms: Spell Reflection [35, 61, 98, 120]; Impending Victory [77]; Defensive Stance [62, 72, 118]
+   Outlaw: Feint [8, 14, 34, 61, 96, 102, 126]; Cloak of Shadows [12]; Crimson Vial [61, 125]
+== km wipe 87 s; healer mana {}
+   healer casts a minute: Riptide 9.6, Chain Heal 4.8, Healing Wave 2.8, Unleash Life 2.1, 378081 1.4, 470411 1.4, Lightning Bolt 1.4, 33697 0.7, Astral Shift 0.7, 188443 0.7, 79206 0.7
+   Brew: Celestial Infusion [5, 21, 46, 84]
+   Resto: Astral Shift [8]
+   Feral: Barkskin [53]; Survival Instincts [32]
+   Arms: Spell Reflection [61]; Die by the Sword [8]; Defensive Stance [55, 71]
+   Outlaw: Feint [8, 30, 60]; Cloak of Shadows [9]
+== kp wipe 38 s; healer mana {}
+   healer casts a minute: Chain Heal 7.9, Riptide 6.3, Unleash Life 3.2, 470411 3.2, 33697 1.6, Astral Shift 1.6, 378081 1.6, Lightning Bolt 1.6
+   Brew: Celestial Infusion [5, 21]
+   Resto: Astral Shift [9]
+   Feral: Barkskin [8]; Frenzied Regeneration [10]; Survival Instincts [21]
+   Arms: Spell Reflection [10]; Die by the Sword [36]
+   Outlaw: Feint [34]

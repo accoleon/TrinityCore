@@ -18,6 +18,10 @@
 #ifndef TRINITYCORE_BOT_ASSIST_RULES_H
 #define TRINITYCORE_BOT_ASSIST_RULES_H
 
+#include "Define.h"
+#include <tuple>
+#include <vector>
+
 /// The party assist's rules for a creature that attacks nobody, on plain values so they are tested offline.
 namespace BotAssistRules
 {
@@ -43,6 +47,32 @@ namespace BotAssistRules
     constexpr bool LeavesIdle(IdleView const& view, bool memberHit)
     {
         return memberHit && !view.HasVictim && !view.Ordered && !KilledWhileIdle(view);
+    }
+
+    /// An enemy the party fights, as a member reads it whose place a mechanic holds.
+    struct HeldSpotView
+    {
+        bool InReach = false;           // its strikes reach it from where it stands
+        bool Ordered = false;           // its accepted target order names it
+        bool Held = false;              // it strikes it now
+        uint64 Health = 0;
+    };
+
+    /// The enemy a member strikes that may not walk: of those in its reach the ordered one, the one it strikes, the one with the
+    /// most health; with none in reach the ordered one, then the one it strikes. The index in \a enemies, -1 for none.
+    inline int32 HeldSpotPick(std::vector<HeldSpotView> const& enemies)
+    {
+        int32 best = -1;
+        auto const rank = [](HeldSpotView const& view) { return std::make_tuple(view.InReach, view.Ordered, view.Held, view.Health); };
+        for (std::size_t i = 0; i < enemies.size(); ++i)
+        {
+            HeldSpotView const& view = enemies[i];
+            if (!view.InReach && !view.Ordered && !view.Held)
+                continue;
+            if (best < 0 || rank(view) > rank(enemies[best]))
+                best = int32(i);
+        }
+        return best;
     }
 }
 

@@ -1,0 +1,385 @@
+run 8 va gather 0 rp 1.0,2.0,3.0,4.0,8.1 begin 0 stand 7
+   heal  from   83 yd, walked  108, stood 10.5 s, tank yd 28/13/15 
+   feral from   84 yd, walked  145, stood 11.0 s, tank yd 15/13/14 
+   arms  from   82 yd, walked  147, stood  7.5 s, tank yd 47/22/28 
+   rogue from   84 yd, walked  224, stood  5.5 s, tank yd 42/33/21 
+run 8 va gather 1 rp 11.0,11.1 begin 235 stand 246
+   heal  from   94 yd, walked  110, stood  9.0 s, tank yd 51/31/6 
+   feral from   87 yd, walked  151, stood  6.5 s, tank yd 29/7/4 
+   arms  from   86 yd, walked  159, stood  7.0 s, tank yd 49/7/11 
+   rogue from   87 yd, walked  184, stood  6.0 s, tank yd 32/8/2 
+run 8 vb gather 0 rp 1.0,2.0,3.0,4.0,8.1 begin 0 stand 8
+   heal  from   76 yd, walked   95, stood 10.0 s, tank yd 21/3/12 
+   feral from   75 yd, walked  136, stood  7.0 s, tank yd 48/8/5 
+   arms  from   76 yd, walked  167, stood  9.5 s, tank yd 21/6/20 
+   rogue from   76 yd, walked  220, stood  6.5 s, tank yd 58/17/12 
+run 8 vb gather 1 rp 5.0,7.0 begin 50 stand 69
+   heal  from   33 yd, walked  162, stood 10.0 s, tank yd 22/21/38 trail:11000504(p 19.5 +57) 2.3s back:11000504(p 19.5 +55) 1.4s hold:11000504(p 19.5 +53) 4.0s
+   feral from   32 yd, walked  108, stood 17.0 s, tank yd 20/5/4 back:11000504(p 19.5 +56) 0.4s hold:11000504(p 19.5 +56) 5.6s
+   arms  from   19 yd, walked  113, stood 19.0 s, tank yd 36/4/2 back:11000504(p 20.0 +62) 4.9s trail:11000504(p 20.0 +59) 3.4s hold:11000504(p 19.5 +54) 4.8s
+   rogue from   28 yd, walked  104, stood 19.0 s, tank yd 18/2/2 trail:11000504(p 19.5 +56) 0.8s hold:11000504(p 19.5 +55) 6.1s
+run 8 vb gather 2 rp 10.0,11.0 begin 153 stand 191
+   heal  from  148 yd, walked  221, stood 24.0 s, tank yd 76/74/74 round:11000579(s 18.5 +144) 22.6s hold:11000579(s 18.5 +141) 13.3s hold:11000585(s 18.5 +62) 6.0s
+   feral from  132 yd, walked  358, stood 12.0 s, tank yd 78/76/74 round:11000579(s 18.5 +139) 35.3s hold:11000579(s 18.5 +103) 2.8s
+   arms  from  133 yd, walked  192, stood 22.5 s, tank yd 76/74/74 round:11000579(s 19.0 +140) 27.0s hold:11000579(s 18.5 +112) 9.2s hold:11000585(s 18.5 +51) 6.1s
+   rogue from  134 yd, walked  266, stood 22.0 s, tank yd 103/72/43 round:11000579(s 18.5 +145) 1.1s round:11000518(s 18.5 -) 15.8s hold:11000518(s 18.5 -) 7.9s hold:11000565(p 19.5 +144) 1.6s round:11000565(p 19.5 +139) 2.2s
+run 8 vb gather 3 rp 11.0,12.0 begin 258 stand 266
+   heal  from   81 yd, walked  114, stood  6.5 s, tank yd 50/29/10 back:11000565(p 19.5 +75) 1.0s hold:11000565(p 19.5 +71) 0.8s
+   feral from   77 yd, walked  128, stood  6.0 s, tank yd 42/5/4 round:11000565(p 19.5 +76) 0.7s
+   arms  from   77 yd, walked  131, stood  9.5 s, tank yd 45/4/18 round:11000565(p 19.5 +76) 0.8s back:11000565(p 19.5 +75) 0.4s
+   rogue from   77 yd, walked  115, stood  6.5 s, tank yd 37/5/11 
+run 8 vc gather 0 rp 1.0,2.0,3.0,4.0,8.1 begin 0 stand 8
+   heal  from   85 yd, walked   88, stood 13.5 s, tank yd 13/8/14 
+   feral from   84 yd, walked  124, stood  6.0 s, tank yd 44/11/7 
+   arms  from   85 yd, walked  122, stood 13.5 s, tank yd 26/1/7 
+   rogue from   85 yd, walked  230, stood  4.5 s, tank yd 45/7/14 
+run 8 vc gather 1 rp 5.0,6.0,7.0,8.0 begin 53 stand 61
+   heal  from   23 yd, walked   32, stood 17.5 s, tank yd 17/3/12 
+   feral from   21 yd, walked   57, stood 15.0 s, tank yd 6/5/10 
+   arms  from   21 yd, walked   61, stood 13.5 s, tank yd 3/7/10 
+   rogue from   21 yd, walked   49, stood 15.5 s, tank yd 3/5/10 
+run 8 vc gather 2 rp 11.0,11.1 begin 216 stand 226
+   heal  from  108 yd, walked  131, stood  7.5 s, tank yd 63/36/24 trail:11000565(p 19.5 +52) 0.2s hold:11000565(p 19.5 +52) 2.8s
+   feral from   91 yd, walked  138, stood 14.5 s, tank yd 36/9/3 
+   arms  from   91 yd, walked  140, stood  5.0 s, tank yd 35/9/3 
+   rogue from   91 yd, walked  128, stood 13.5 s, tank yd 34/10/3 
+run 8 vd gather 0 rp 1.0,2.0,3.0,4.0,8.1 begin 0 stand 8
+   heal  from   82 yd, walked  100, stood 11.0 s, tank yd 26/5/11 
+   feral from   83 yd, walked  151, stood  8.5 s, tank yd 54/6/11 
+   arms  from   83 yd, walked  160, stood  7.5 s, tank yd 29/0/23 
+   rogue from   81 yd, walked  225, stood  5.5 s, tank yd 53/8/19 
+run 8 vd gather 1 rp 5.0,7.0 begin 56 stand 79
+   heal  from   47 yd, walked   89, stood 25.5 s, tank yd 13/6/9 trail:11000504(p 19.5 +50) 1.0s
+   feral from   34 yd, walked  111, stood 21.0 s, tank yd 13/10/11 trail:11000504(p 19.5 +60) 1.6s
+   arms  from   47 yd, walked  117, stood 18.5 s, tank yd 21/10/12 back:11000504(p 19.5 +49) 0.8s hold:11000504(p 19.5 +48) 4.4s
+   rogue from   47 yd, walked  114, stood 22.0 s, tank yd 15/10/12 trail:11000504(p 19.5 +50) 0.6s
+run 8 vd gather 2 rp 11.0,11.1 begin 222 stand 234
+   heal  from   97 yd, walked  139, stood  4.5 s, tank yd 53/60/58 trail:11000565(p 19.5 +88) 0.6s back:11000565(p 19.5 +88) 5.3s round:11000565(p 19.5 +85) 2.6s
+   feral from   98 yd, walked  169, stood  3.0 s, tank yd 49/54/42 trail:11000565(p 19.5 +89) 0.8s back:11000565(p 19.5 +89) 2.2s round:11000565(p 19.5 +85) 5.7s hold:11000565(p 19.5 +82) 0.4s
+   arms  from   98 yd, walked  187, stood  3.0 s, tank yd 50/53/30 trail:11000565(p 19.5 +89) 0.6s back:11000565(p 19.5 +89) 2.2s round:11000565(p 20.0 +86) 4.6s
+   rogue from   98 yd, walked  127, stood 13.0 s, tank yd 45/23/6 
+run 8 ve gather 0 rp 1.0,2.0,3.0,4.0,8.1 begin 0 stand 8
+   heal  from   85 yd, walked  135, stood  5.5 s, tank yd 15/9/13 
+   feral from   88 yd, walked  169, stood  7.5 s, tank yd 18/2/18 
+   arms  from   85 yd, walked  129, stood  7.5 s, tank yd 48/35/5 hold:11000596(s 18.5 +34) 0.4s
+   rogue from   84 yd, walked  230, stood  5.0 s, tank yd 43/24/11 
+run 8 ve gather 1 rp 11.0,11.1 begin 225 stand 241
+   heal  from  103 yd, walked  185, stood  3.5 s, tank yd 60/45/24 
+   feral from   84 yd, walked  215, stood  5.5 s, tank yd 24/10/8 
+   arms  from   84 yd, walked  204, stood  3.5 s, tank yd 28/8/4 
+   rogue from   84 yd, walked  160, stood  9.0 s, tank yd 31/9/6 
+run 8 vf gather 0 rp 1.0,2.0,3.0,4.0,8.1 begin 0 stand 9
+   heal  from   85 yd, walked  115, stood  8.5 s, tank yd 14/1/2 
+   feral from   86 yd, walked  157, stood  7.0 s, tank yd 18/2/19 
+   arms  from   85 yd, walked  165, stood  5.0 s, tank yd 47/8/8 
+   rogue from   88 yd, walked  237, stood  7.0 s, tank yd 43/5/5 
+run 8 vf gather 1 rp 5.0,7.0 begin 49 stand 56
+   heal  from   19 yd, walked   54, stood 12.0 s, tank yd 9/20/23 
+   feral from   13 yd, walked  119, stood  7.5 s, tank yd 8/5/12 
+   arms  from   13 yd, walked  112, stood  9.5 s, tank yd 8/18/7 
+   rogue from   13 yd, walked  104, stood  8.0 s, tank yd 11/9/9 
+run 8 vf gather 2 rp 11.0,11.1 begin 185 stand 202
+   heal  from   87 yd, walked  122, stood 15.5 s, tank yd 40/41/25 hold:11000565(p 19.5 +104) 6.0s
+   feral from   67 yd, walked  126, stood 18.5 s, tank yd 40/25/11 hold:11000565(p 19.5 +104) 6.0s
+   arms  from   69 yd, walked  229, stood  2.0 s, tank yd 39/9/7 hold:11000565(p 19.5 +102) 0.4s
+   rogue from   69 yd, walked  129, stood 13.5 s, tank yd 40/34/13 hold:11000565(p 19.5 +105) 6.0s
+run 8 wa gather 0 rp 1.0,2.0,3.0,4.0,8.1 begin 0 stand 7
+   heal  from   84 yd, walked   86, stood 12.0 s, tank yd 27/10/9 
+   feral from   83 yd, walked  122, stood  7.0 s, tank yd 53/23/3 
+   arms  from   84 yd, walked  160, stood  7.0 s, tank yd 34/4/9 
+   rogue from   85 yd, walked  188, stood  8.5 s, tank yd 49/29/10 
+run 8 wa gather 1 rp 11.0,11.1 begin 286 stand 295
+   heal  from  106 yd, walked  118, stood 11.5 s, tank yd 35/19/9 
+   feral from   93 yd, walked  141, stood  7.0 s, tank yd 34/9/2 
+   arms  from   94 yd, walked  200, stood  1.5 s, tank yd 88/78/47 
+   rogue from   93 yd, walked  157, stood  5.5 s, tank yd 28/8/3 
+run 8 wb gather 0 rp 1.0,2.0,3.0,4.0,8.1 begin 0 stand 28
+   heal  from   82 yd, walked  141, stood 22.0 s, tank yd 24/1/14 
+   feral from   85 yd, walked  192, stood 23.5 s, tank yd 23/3/3 trail:11000473(p 19.5 +92) 1.2s
+   arms  from   81 yd, walked  225, stood 17.0 s, tank yd 18/2/3 
+   rogue from   86 yd, walked  263, stood 23.0 s, tank yd 9/1/14 hold:11000528(s 19.0 +74) 1.3s
+run 8 wb gather 1 rp 11.0,11.1 begin 291 stand 298
+   heal  from   89 yd, walked  146, stood  4.5 s, tank yd 36/14/6 
+   feral from   85 yd, walked  130, stood 11.0 s, tank yd 32/3/5 
+   arms  from   84 yd, walked  166, stood  5.0 s, tank yd 33/22/4 
+   rogue from   85 yd, walked  136, stood  8.5 s, tank yd 60/5/5 
+run 8 wb gather 2 rp 13.0,14.0,15.0 begin 859 stand 890
+   heal  from  164 yd, walked  230, stood  8.0 s, tank yd 91/48/42 
+   feral from  166 yd, walked  249, stood 16.5 s, tank yd 8/9/9 
+   arms  from  167 yd, walked  247, stood 10.5 s, tank yd 35/24/7 trail:11000565(p 19.5 -) 1.2s
+   rogue from  166 yd, walked  288, stood 10.0 s, tank yd 20/27/14 trail:11000565(p 19.5 -) 0.8s
+run 8 wc gather 0 rp 1.0,2.0,3.0,4.0,8.1 begin 0 stand 9
+   heal  from   77 yd, walked  116, stood  6.0 s, tank yd 19/10/23 
+   feral from   79 yd, walked  162, stood 13.0 s, tank yd 16/6/25 trail:11000473(p 19.5 +56) 1.4s
+   arms  from   76 yd, walked  157, stood  7.0 s, tank yd 17/2/6 round:11000485(p 19.5 +90) 0.2s trail:11000473(p 19.5 +61) 2.2s trail:11000485(p 19.5 +87) 1.8s back:11000485(p 19.5 +87) 1.6s
+   rogue from   77 yd, walked  240, stood  4.5 s, tank yd 63/41/22 
+run 8 wc gather 1 rp 11.0,11.1 begin 321 stand 332
+   heal  from   91 yd, walked  125, stood  9.5 s, tank yd 36/14/12 
+   feral from   82 yd, walked  130, stood  5.0 s, tank yd 35/9/8 
+   arms  from   85 yd, walked  179, stood  6.0 s, tank yd 37/6/9 
+   rogue from   85 yd, walked  140, stood 10.0 s, tank yd 31/15/5 
+run 8 wd gather 0 rp 1.0,2.0,3.0,4.0,8.1 begin 0 stand 7
+   heal  from   78 yd, walked   86, stood 10.0 s, tank yd 30/17/4 
+   feral from   79 yd, walked  114, stood 13.5 s, tank yd 26/20/3 
+   arms  from   78 yd, walked  128, stood 13.5 s, tank yd 30/6/3 
+   rogue from   79 yd, walked  189, stood  9.5 s, tank yd 50/25/5 
+run 8 wd gather 1 rp 5.0,6.0,8.0 begin 80 stand 90
+   heal  from   35 yd, walked   40, stood 19.0 s, tank yd 14/23/28 
+   feral from   26 yd, walked  108, stood 11.5 s, tank yd 7/9/7 
+   arms  from   26 yd, walked   91, stood 16.0 s, tank yd 15/9/9 
+   rogue from   26 yd, walked   85, stood 13.0 s, tank yd 15/9/9 
+run 8 wd gather 2 rp 11.0,11.1 begin 341 stand 348
+   heal  from   91 yd, walked  116, stood  8.0 s, tank yd 48/21/19 
+   feral from   79 yd, walked  117, stood  8.5 s, tank yd 33/9/5 
+   arms  from   78 yd, walked  139, stood  7.5 s, tank yd 30/6/12 
+   rogue from   79 yd, walked  144, stood  7.0 s, tank yd 30/18/9 
+run 8 we gather 0 rp 1.0,2.0,3.0,4.0,8.1 begin 0 stand 9
+   heal  from   84 yd, walked   98, stood 13.0 s, tank yd 9/9/14 
+   feral from   87 yd, walked  130, stood  9.0 s, tank yd 18/7/1 
+   arms  from   84 yd, walked  140, stood  6.0 s, tank yd 47/5/6 
+   rogue from   89 yd, walked  217, stood  6.5 s, tank yd 47/10/5 
+run 8 we gather 1 rp 5.0,6.0,8.0 begin 88 stand 97
+   heal  from   19 yd, walked   59, stood 15.5 s, tank yd 9/12/27 
+   feral from   32 yd, walked   57, stood 13.0 s, tank yd 13/9/8 
+   arms  from   32 yd, walked   79, stood 13.0 s, tank yd 18/9/9 
+   rogue from   32 yd, walked   56, stood 12.5 s, tank yd 18/8/9 
+run 8 we gather 2 rp 10.0,11.0 begin 217 stand 241
+   heal  from  160 yd, walked  151, stood 16.0 s, tank yd 85/88/88 round:11000579(s 18.5 -) 4.0s hold:11000579(s 18.5 -) 15.7s round:11000585(s 18.5 -) 10.5s
+   feral from  146 yd, walked  272, stood 17.0 s, tank yd 68/13/3 trail:11000518(s 18.5 -) 2.0s
+   arms  from  146 yd, walked  255, stood 16.0 s, tank yd 64/30/9 round:11000579(s 19.0 -) 0.6s round:11000518(s 18.5 -) 3.7s hold:11000518(s 18.5 -) 6.0s
+   rogue from  146 yd, walked  148, stood 18.5 s, tank yd 89/88/88 round:11000579(s 19.0 -) 4.9s hold:11000579(s 18.5 -) 14.5s round:11000585(s 18.5 -) 9.9s
+run 8 we gather 3 rp 11.0,12.0,12.1 begin 428 stand 433
+   heal  from   92 yd, walked   87, stood  2.5 s, tank yd 96/95/96 round:11000585(s 18.5 -) 10.5s round:11000579(s 18.5 -) 5.3s
+   feral from   59 yd, walked   98, stood  8.5 s, tank yd 48/13/14 
+   arms  from   60 yd, walked  158, stood  4.0 s, tank yd 44/8/8 
+   rogue from   92 yd, walked  137, stood  2.0 s, tank yd 95/94/95 round:11000585(s 18.5 -) 10.8s round:11000579(s 18.5 -) 7.0s
+run 8 wf gather 0 rp 1.0,2.0,3.0,4.0,8.1 begin 0 stand 7
+   heal  from   76 yd, walked   87, stood 10.0 s, tank yd 24/11/16 
+   feral from   78 yd, walked  108, stood 14.5 s, tank yd 19/2/6 trail:11000473(p 19.5 +74) 0.8s
+   arms  from   76 yd, walked  104, stood 13.0 s, tank yd 26/3/6 
+   rogue from   77 yd, walked  200, stood  5.5 s, tank yd 54/43/16 
+run 8 wf gather 1 rp 5.0,6.0,8.0 begin 100 stand 107
+   heal  from   37 yd, walked   46, stood 16.0 s, tank yd 20/3/12 
+   feral from   26 yd, walked   59, stood 12.5 s, tank yd 19/7/11 
+   arms  from   27 yd, walked   75, stood 10.5 s, tank yd 2/7/10 
+   rogue from   26 yd, walked   53, stood 12.0 s, tank yd 19/8/9 
+run 8 wf gather 2 rp 10.0,11.0 begin 221 stand 258
+   heal  from  152 yd, walked   79, stood 41.5 s, tank yd 88/87/87 round:11000579(s 18.5 -) 2.2s hold:11000579(s 18.5 -) 18.1s hold:11000585(s 18.5 -) 18.1s
+   feral from  140 yd, walked  295, stood 19.5 s, tank yd 3/6/7 
+   arms  from  139 yd, walked   80, stood 40.0 s, tank yd 88/87/87 round:11000579(s 18.5 -) 3.0s hold:11000579(s 18.5 -) 18.1s hold:11000585(s 18.5 -) 18.1s
+   rogue from  147 yd, walked  263, stood 15.5 s, tank yd 2/6/6 
+run 8 wf gather 3 rp 11.0 begin 480 stand 482
+   heal  from   24 yd, walked   51, stood  8.5 s, tank yd 26/16/12 
+   feral from   32 yd, walked   91, stood  6.0 s, tank yd 25/26/23 
+   arms  from   34 yd, walked   56, stood  9.0 s, tank yd 29/3/5 
+   rogue from   31 yd, walked   51, stood  8.5 s, tank yd 25/22/16 
+run 9 va gather 0 rp 1.0,2.0,3.0,4.0,8.1 begin 0 stand 7
+   heal  from   78 yd, walked  117, stood  5.0 s, tank yd 31/22/16 
+   feral from   78 yd, walked  148, stood  8.5 s, tank yd 51/42/30 
+   arms  from   78 yd, walked  158, stood  9.0 s, tank yd 30/34/8 
+   rogue from   79 yd, walked  205, stood  7.0 s, tank yd 50/20/9 
+run 9 va gather 1 rp 11.0,11.1 begin 224 stand 239
+   heal  from  108 yd, walked  156, stood  7.5 s, tank yd 49/52/22 trail:11000565(p 19.5 -) 2.0s back:11000565(p 19.5 -) 0.6s hold:11000565(p 19.5 -) 4.5s
+   feral from   93 yd, walked  198, stood  8.0 s, tank yd 36/12/11 
+   arms  from   93 yd, walked  192, stood  4.5 s, tank yd 43/8/11 
+   rogue from   93 yd, walked  157, stood 11.5 s, tank yd 26/24/15 
+run 9 vb gather 0 rp 1.0,2.0,3.0,4.0,8.1 begin 0 stand 7
+   heal  from   82 yd, walked  128, stood  4.5 s, tank yd 33/10/13 trail:11000473(p 19.5 +55) 0.9s
+   feral from   84 yd, walked  134, stood  7.0 s, tank yd 53/5/11 
+   arms  from   83 yd, walked  167, stood  7.5 s, tank yd 38/9/19 
+   rogue from   79 yd, walked  196, stood  7.5 s, tank yd 48/39/12 
+run 9 vb gather 1 rp 1.0,2.0,3.0,4.0,8.1 begin 71 stand 78
+   heal  from   13 yd, walked   13, stood 20.0 s, tank yd 13/3/10 
+   feral from   11 yd, walked   76, stood 11.0 s, tank yd 15/9/5 
+   arms  from   11 yd, walked   60, stood 13.0 s, tank yd 7/9/6 
+   rogue from   11 yd, walked   50, stood 14.5 s, tank yd 7/9/5 
+run 9 vb gather 2 rp 11.0,11.1 begin 230 stand 242
+   heal  from   91 yd, walked  109, stood 10.5 s, tank yd 44/18/18 
+   feral from   92 yd, walked  122, stood 18.5 s, tank yd 38/11/15 
+   arms  from   90 yd, walked  145, stood  9.5 s, tank yd 40/18/4 
+   rogue from   91 yd, walked  135, stood 14.5 s, tank yd 37/8/7 
+run 9 vc gather 0 rp 1.0,2.0,3.0,4.0,8.1 begin 0 stand 8
+   heal  from   84 yd, walked  154, stood  3.5 s, tank yd 19/11/8 
+   feral from   85 yd, walked  106, stood 13.0 s, tank yd 16/6/8 
+   arms  from   85 yd, walked  127, stood 11.5 s, tank yd 46/20/6 
+   rogue from   84 yd, walked  205, stood  7.5 s, tank yd 42/21/10 
+run 9 vc gather 1 rp 5.0,6.0,7.0,8.0 begin 50 stand 59
+   heal  from   35 yd, walked   43, stood 17.5 s, tank yd 17/2/10 
+   feral from   30 yd, walked   74, stood 14.0 s, tank yd 14/7/8 
+   arms  from   30 yd, walked   96, stood 11.5 s, tank yd 19/8/6 
+   rogue from   31 yd, walked   80, stood 10.0 s, tank yd 19/7/15 
+run 9 vc gather 2 rp 11.0,11.1 begin 215 stand 225
+   heal  from  110 yd, walked   32, stood 21.5 s, tank yd 95/97/97 
+   feral from   89 yd, walked  140, stood  9.5 s, tank yd 30/9/6 
+   arms  from   90 yd, walked  167, stood  5.0 s, tank yd 30/10/6 
+   rogue from   90 yd, walked  126, stood  8.0 s, tank yd 30/8/6 
+run 9 vd gather 0 rp 1.0,2.0,3.0,4.0,8.1 begin 0 stand 5
+   heal  from   76 yd, walked   97, stood  9.5 s, tank yd 39/14/17 
+   feral from   79 yd, walked  127, stood  7.0 s, tank yd 41/3/6 
+   arms  from   77 yd, walked   96, stood 11.5 s, tank yd 40/6/6 
+   rogue from   78 yd, walked  198, stood  5.5 s, tank yd 38/14/9 
+run 9 vd gather 1 rp 4.0,6.0,8.0 begin 52 stand 55
+   heal  from   32 yd, walked   73, stood  6.0 s, tank yd 16/17/5 
+   feral from   31 yd, walked   76, stood  7.5 s, tank yd 9/20/3 
+   arms  from   41 yd, walked   99, stood  5.0 s, tank yd 18/17/20 
+   rogue from   40 yd, walked   73, stood  6.5 s, tank yd 24/16/22 trail:11000508(p 20.0 +59) 0.4s trail:11000528(s 19.0 +54) 7.2s
+run 9 vd gather 2 rp 4.0 begin 58 stand 61
+   heal  from   23 yd, walked   36, stood 13.0 s, tank yd 10/8/7 
+   feral from   14 yd, walked   38, stood 13.0 s, tank yd 6/2/3 
+   arms  from   14 yd, walked   46, stood 10.0 s, tank yd 13/2/1 
+   rogue from   20 yd, walked   36, stood 12.5 s, tank yd 23/23/10 
+run 9 vd gather 3 rp 4.0 begin 116 stand 123
+   heal  from    8 yd, walked   15, stood 19.5 s, tank yd 8/1/9 
+   feral from    6 yd, walked   50, stood 13.5 s, tank yd 5/9/9 
+   arms  from    6 yd, walked   53, stood 15.0 s, tank yd 5/8/9 
+   rogue from    6 yd, walked   49, stood 12.5 s, tank yd 4/8/9 
+run 9 vd gather 4 rp 11.0,11.1 begin 252 stand 258
+   heal  from   86 yd, walked  111, stood  8.5 s, tank yd 39/16/3 
+   feral from   79 yd, walked  159, stood  5.0 s, tank yd 32/8/3 
+   arms  from   79 yd, walked  149, stood  6.0 s, tank yd 33/17/6 
+   rogue from   85 yd, walked  136, stood  7.0 s, tank yd 62/3/5 
+run 9 ve gather 0 rp 1.0,2.0,3.0,4.0,8.1 begin 0 stand 9
+   heal  from   85 yd, walked  110, stood  9.5 s, tank yd 14/6/8 
+   feral from   89 yd, walked  126, stood  9.0 s, tank yd 18/2/7 
+   arms  from   85 yd, walked  112, stood 10.5 s, tank yd 48/3/9 
+   rogue from   86 yd, walked  208, stood  9.5 s, tank yd 45/15/8 
+run 9 ve gather 1 rp 1.0,2.0,3.0,4.0,8.1 begin 103 stand 111
+   heal  from   25 yd, walked   29, stood 17.0 s, tank yd 11/6/12 
+   feral from    9 yd, walked   67, stood 14.5 s, tank yd 10/8/10 
+   arms  from   15 yd, walked   63, stood 10.5 s, tank yd 6/7/10 
+   rogue from   11 yd, walked   69, stood 10.0 s, tank yd 9/8/10 
+run 9 ve gather 2 rp 11.0,11.1 begin 273 stand 289
+   heal  from   77 yd, walked   70, stood 19.0 s, tank yd 52/55/63 trail:11000565(p 19.5 -) 0.6s back:11000565(p 19.5 -) 0.8s
+   feral from   81 yd, walked  159, stood 13.0 s, tank yd 51/53/4 trail:11000565(p 19.5 -) 5.7s back:11000565(p 19.5 -) 1.2s
+   arms  from   82 yd, walked  178, stood  8.5 s, tank yd 51/26/12 trail:11000565(p 19.5 -) 0.6s back:11000565(p 19.5 -) 0.6s hold:11000565(p 19.5 -) 2.1s
+   rogue from   83 yd, walked  159, stood 17.0 s, tank yd 51/52/33 trail:11000565(p 19.5 -) 2.4s back:11000565(p 19.5 -) 1.8s hold:11000565(p 19.5 -) 5.6s
+run 9 vf gather 0 rp 1.0,2.0,3.0,4.0,8.1 begin 0 stand 7
+   heal  from   83 yd, walked  108, stood 10.5 s, tank yd 25/10/20 
+   feral from   84 yd, walked  113, stood  9.0 s, tank yd 17/7/6 
+   arms  from   82 yd, walked  136, stood  7.0 s, tank yd 45/30/7 
+   rogue from   85 yd, walked  218, stood  6.0 s, tank yd 39/34/13 
+run 9 vf gather 1 rp 5.0,7.0 begin 54 stand 73
+   heal  from   30 yd, walked   94, stood 19.5 s, tank yd 43/16/6 back:11000504(p 19.5 +54) 0.8s hold:11000504(p 19.5 +52) 4.4s
+   feral from   28 yd, walked  103, stood 18.5 s, tank yd 42/5/9 back:11000504(p 19.5 +55) 0.4s hold:11000504(p 19.5 +54) 5.6s
+   arms  from   27 yd, walked   95, stood 22.5 s, tank yd 41/3/10 back:11000504(p 19.5 +55) 0.4s hold:11000504(p 19.5 +54) 5.6s
+   rogue from   28 yd, walked  149, stood 13.5 s, tank yd 26/3/2 back:11000504(p 19.5 +55) 1.2s hold:11000504(p 19.5 +54) 0.8s
+run 9 vf gather 2 rp 10.0 begin 170 stand 174
+   heal  from   62 yd, walked   48, stood 11.0 s, tank yd 43/13/12 
+   feral from   55 yd, walked   92, stood  8.5 s, tank yd 34/41/11 
+   arms  from   53 yd, walked  186, stood  1.0 s, tank yd 43/7/37 
+   rogue from   54 yd, walked   77, stood  9.0 s, tank yd 28/15/5 
+run 9 vf gather 3 rp 11.0,11.1 begin 243 stand 256
+   heal  from  107 yd, walked  139, stood  9.0 s, tank yd 42/13/6 
+   feral from  101 yd, walked  161, stood 11.0 s, tank yd 32/15/1 
+   arms  from  104 yd, walked  194, stood  7.0 s, tank yd 38/5/3 
+   rogue from  108 yd, walked  162, stood  6.0 s, tank yd 59/28/6 
+run 9 wa gather 0 rp 1.0,2.0,3.0,4.0,8.1 begin 0 stand 9
+   heal  from   85 yd, walked  123, stood  7.5 s, tank yd 16/5/14 
+   feral from   86 yd, walked  146, stood 13.0 s, tank yd 18/5/2 
+   arms  from   87 yd, walked  166, stood  7.5 s, tank yd 48/17/4 
+   rogue from   87 yd, walked  245, stood  5.5 s, tank yd 45/20/13 
+run 9 wa gather 1 rp 11.0,11.1 begin 284 stand 293
+   heal  from  110 yd, walked  165, stood  0.0 s, tank yd 80/53/46 
+   feral from   89 yd, walked  119, stood 10.5 s, tank yd 35/8/4 
+   arms  from   97 yd, walked  149, stood  5.0 s, tank yd 38/9/4 
+   rogue from   89 yd, walked  122, stood 10.5 s, tank yd 34/10/4 
+run 9 wb gather 0 rp 1.0,2.0,3.0,4.0,8.1 begin 0 stand 8
+   heal  from   85 yd, walked   93, stood 11.5 s, tank yd 15/6/10 
+   feral from   85 yd, walked  100, stood 13.0 s, tank yd 18/8/9 
+   arms  from   85 yd, walked  148, stood  6.5 s, tank yd 49/4/11 
+   rogue from   85 yd, walked  223, stood  5.0 s, tank yd 46/33/13 
+run 9 wb gather 1 rp 11.0,11.1 begin 271 stand 283
+   heal  from   86 yd, walked   62, stood 20.5 s, tank yd 47/52/41 trail:11000565(p 19.5 +145) 0.6s
+   feral from   79 yd, walked  159, stood 14.0 s, tank yd 48/53/10 trail:11000565(p 19.5 +145) 3.2s back:11000565(p 19.5 +145) 1.6s hold:11000565(p 19.5 +143) 5.6s
+   arms  from   86 yd, walked  149, stood 11.0 s, tank yd 47/41/11 trail:11000565(p 19.5 +145) 0.6s hold:11000565(p 19.5 +145) 5.8s
+   rogue from   86 yd, walked  119, stood 11.5 s, tank yd 48/52/5 trail:11000565(p 19.5 +145) 2.2s back:11000565(p 19.5 +145) 1.6s hold:11000565(p 19.5 +143) 7.6s
+run 9 wc gather 0 rp 1.0,2.0,3.0,4.0,8.1 begin 0 stand 8
+   heal  from   76 yd, walked  104, stood  7.5 s, tank yd 22/12/14 
+   feral from   77 yd, walked  102, stood 14.5 s, tank yd 16/7/3 trail:11000473(p 19.5 +51) 0.4s
+   arms  from   76 yd, walked  125, stood 10.0 s, tank yd 22/8/3 
+   rogue from   74 yd, walked   88, stood 14.0 s, tank yd 51/53/nan 
+run 9 wc gather 1 rp 1.0,4.0 begin 105 stand 115
+   heal  from   37 yd, walked   51, stood 18.5 s, tank yd 7/15/8 
+   feral from   34 yd, walked   83, stood 11.5 s, tank yd 8/4/5 
+   arms  from   37 yd, walked  130, stood  5.0 s, tank yd 12/4/4 
+   rogue from   37 yd, walked  150, stood 10.0 s, tank yd 33/1/4 
+run 9 wc gather 2 rp 6.0,8.0 begin 154 stand 156
+   heal  from   25 yd, walked   77, stood  3.0 s, tank yd 18/18/7 back:11000504(p 19.5 +170) 5.3s hold:11000504(p 19.5 +162) 0.4s
+   feral from   24 yd, walked   82, stood  6.5 s, tank yd 41/6/2 round:11000504(p 19.5 +168) 0.8s back:11000504(p 19.5 +167) 1.2s hold:11000504(p 19.5 +164) 2.6s
+   arms  from   22 yd, walked   33, stood 10.0 s, tank yd 16/4/3 back:11000504(p 19.5 +169) 2.4s
+   rogue from   22 yd, walked   47, stood  9.0 s, tank yd 13/5/3 
+run 9 wc gather 3 rp 5.0,7.0 begin 194 stand 203
+   heal  from   29 yd, walked   34, stood 18.5 s, tank yd 20/8/3 
+   feral from   20 yd, walked  150, stood  7.0 s, tank yd 22/3/2 
+   arms  from   20 yd, walked   81, stood 12.5 s, tank yd 20/3/9 
+   rogue from   21 yd, walked   68, stood 12.0 s, tank yd 5/3/1 
+run 9 wc gather 4 rp 10.0,11.0 begin 397 stand 425
+   heal  from  156 yd, walked  308, stood  0.5 s, tank yd 91/89/92 round:11000579(s 18.5 -) 36.1s
+   feral from  155 yd, walked  222, stood 20.0 s, tank yd 29/5/9 trail:11000518(s 18.5 +230) 1.6s
+   arms  from  148 yd, walked  129, stood 21.0 s, tank yd 88/86/89 round:11000579(s 18.5 -) 4.4s hold:11000579(s 18.5 -) 12.1s hold:11000585(s 18.5 -) 6.1s round:11000585(s 18.5 -) 10.5s
+   rogue from  148 yd, walked  194, stood 14.0 s, tank yd 113/112/112 round:11000579(s 18.5 -) 2.1s round:11000518(s 18.5 +228) 15.8s hold:11000518(s 18.5 +210) 6.1s
+run 9 wc gather 5 rp 11.0 begin 710 stand 713
+   heal  from   10 yd, walked   32, stood 12.0 s, tank yd 3/6/7 
+   feral from    9 yd, walked   17, stood 13.0 s, tank yd 2/12/7 
+   arms  from    3 yd, walked   27, stood 11.5 s, tank yd 5/10/8 
+   rogue from    4 yd, walked   29, stood 13.0 s, tank yd 3/12/7 
+run 9 wd gather 0 rp 1.0,2.0,3.0,4.0,8.1 begin 0 stand 8
+   heal  from   83 yd, walked  106, stood  9.5 s, tank yd 10/7/8 
+   feral from   85 yd, walked  156, stood  5.0 s, tank yd 16/8/17 
+   arms  from   84 yd, walked  132, stood 15.5 s, tank yd 20/7/4 
+   rogue from   87 yd, walked  216, stood  8.0 s, tank yd 46/32/4 
+run 9 wd gather 1 rp 1.0,2.0,3.0,4.0,8.1 begin 101 stand 107
+   heal  from   17 yd, walked   31, stood 16.0 s, tank yd 8/6/7 
+   feral from    6 yd, walked   74, stood 10.5 s, tank yd 8/11/7 
+   arms  from    6 yd, walked   63, stood 10.5 s, tank yd 3/12/5 
+   rogue from    6 yd, walked   37, stood 14.0 s, tank yd 4/14/5 
+run 9 wd gather 2 rp 10.0,11.0 begin 225 stand 265
+   heal  from  145 yd, walked  215, stood 28.5 s, tank yd 76/78/78 round:11000579(s 18.5 -) 21.2s hold:11000579(s 18.5 -) 12.1s hold:11000585(s 18.5 -) 12.1s
+   feral from  134 yd, walked   55, stood 50.5 s, tank yd 79/81/81 round:11000579(s 18.5 -) 1.4s hold:11000579(s 18.5 -) 24.1s hold:11000585(s 18.5 -) 18.1s
+   arms  from  132 yd, walked   54, stood 46.0 s, tank yd 79/80/80 round:11000579(s 18.5 -) 3.8s hold:11000579(s 18.5 -) 18.1s hold:11000585(s 18.5 -) 18.1s
+   rogue from  134 yd, walked  230, stood 21.5 s, tank yd 108/114/121 round:11000579(s 18.5 -) 0.5s round:11000518(s 18.5 +158) 15.3s hold:11000518(s 18.5 +140) 7.6s
+run 9 wd gather 3 rp 11.0,12.0 begin 698 stand 703
+   heal  from   38 yd, walked   71, stood 10.0 s, tank yd 2/13/8 hold:11000565(p 19.5 -) 0.8s
+   feral from   36 yd, walked  173, stood  4.5 s, tank yd 5/11/6 back:11000565(p 20.4 -) 0.5s
+   arms  from   38 yd, walked  179, stood  4.5 s, tank yd 22/28/4 round:11000565(p 19.5 -) 1.1s back:11000565(p 20.4 -) 0.6s
+   rogue from   41 yd, walked  141, stood  5.0 s, tank yd 13/35/19 
+run 9 we gather 0 rp 1.0,2.0,3.0,4.0,8.1 begin 0 stand 8
+   heal  from   83 yd, walked   98, stood 11.5 s, tank yd 10/7/11 
+   feral from   85 yd, walked  131, stood  8.0 s, tank yd 16/8/3 
+   arms  from   83 yd, walked  174, stood  9.0 s, tank yd 21/13/10 
+   rogue from   86 yd, walked  240, stood  6.5 s, tank yd 48/15/14 
+run 9 we gather 1 rp 1.0,2.0,3.0,4.0,8.1 begin 99 stand 105
+   heal  from   14 yd, walked   40, stood 15.0 s, tank yd 5/7/9 
+   feral from    5 yd, walked   59, stood 13.5 s, tank yd 6/12/22 
+   arms  from    8 yd, walked   94, stood  9.5 s, tank yd 7/13/26 
+   rogue from    5 yd, walked   69, stood 13.0 s, tank yd 2/11/35 
+run 9 we gather 2 rp 11.0,11.1 begin 372 stand 379
+   heal  from   86 yd, walked   84, stood 13.0 s, tank yd 35/15/14 
+   feral from   90 yd, walked  128, stood 13.0 s, tank yd 33/7/7 
+   arms  from   89 yd, walked  147, stood  8.0 s, tank yd 37/4/11 
+   rogue from   89 yd, walked  132, stood  6.0 s, tank yd 34/5/11 
+run 9 we gather 3 rp 13.0,14.0,15.0 begin 555 stand 582
+   heal  from  172 yd, walked  191, stood 16.0 s, tank yd 48/16/14 
+   feral from  176 yd, walked  244, stood 18.5 s, tank yd 7/7/7 
+   arms  from  182 yd, walked  241, stood  8.5 s, tank yd 51/9/4 
+   rogue from  175 yd, walked  241, stood 18.0 s, tank yd 10/10/9 
+run 9 wf gather 0 rp 1.0,2.0,3.0,4.0,8.1 begin 0 stand 8
+   heal  from   84 yd, walked   86, stood 11.0 s, tank yd 30/6/8 
+   feral from   85 yd, walked  129, stood  7.5 s, tank yd 54/35/2 
+   arms  from   84 yd, walked  117, stood 13.5 s, tank yd 27/6/8 
+   rogue from   83 yd, walked  212, stood  8.0 s, tank yd 52/23/8 
+run 9 wf gather 1 rp 5.0,6.0,8.0 begin 85 stand 97
+   heal  from   41 yd, walked   66, stood 17.0 s, tank yd 24/12/28 
+   feral from   36 yd, walked   87, stood 14.0 s, tank yd 21/5/17 
+   arms  from   35 yd, walked  121, stood 12.0 s, tank yd 20/14/10 
+   rogue from   35 yd, walked  118, stood 10.0 s, tank yd 26/5/10 
+run 9 wf gather 2 rp 10.0,11.0 begin 238 stand 268
+   heal  from  155 yd, walked  177, stood 20.5 s, tank yd 91/84/79 round:11000579(s 18.5 -) 16.6s hold:11000579(s 18.5 -) 12.1s hold:11000585(s 18.5 -) 6.2s round:11000585(s 18.5 -) 1.4s
+   feral from  146 yd, walked  229, stood 20.5 s, tank yd 5/14/9 trail:11000518(s 18.5 +175) 1.8s
+   arms  from  149 yd, walked   91, stood 33.0 s, tank yd 88/83/82 round:11000579(s 18.5 -) 3.2s hold:11000579(s 18.5 -) 18.1s hold:11000585(s 18.5 -) 12.1s
+   rogue from  146 yd, walked  231, stood 19.5 s, tank yd 55/6/8 round:11000579(s 18.5 -) 1.0s round:11000518(s 18.5 +175) 1.8s hold:11000518(s 18.5 +173) 6.0s
+run 9 wf gather 3 rp 11.0 begin 522 stand 523
+   heal  from   34 yd, walked   25, stood 12.5 s, tank yd 26/7/1 
+   feral from   14 yd, walked   78, stood  5.0 s, tank yd 14/14/12 
+   arms  from   14 yd, walked   23, stood 10.5 s, tank yd 14/7/3 
+   rogue from   14 yd, walked   79, stood  6.0 s, tank yd 14/22/29 

@@ -23,6 +23,7 @@
 #include "BotInstanceController.h"
 #include "BotPerf.h"
 #include "BotPullChainOrders.h"
+#include "BotPullChainRules.h"
 #include "BotShelterOrders.h"
 #include "BotSteer.h"
 #include "BotWayRules.h"
@@ -128,7 +129,7 @@ namespace
     {
         return [bot, &member, now](Body const& body, BotPatrolRules::TrackPoint const& at, BotWayRules::Step const& step)
         {
-            if (member.LetGo == body.Id && getMSTimeDiff(member.LetGoMs, now) < BotWayRules::LET_GO_MS)
+            if (std::find(member.LetGo.begin(), member.LetGo.end(), body.Id) != member.LetGo.end() && getMSTimeDiff(member.LetGoMs, now) < BotWayRules::LET_GO_MS)
                 return false;
             Creature const* const creature = CreatureOf(bot, body.Id);
             return creature && !creature->IsInCombat() && bot->GetMap()->isInLineOfSight(bot->GetPhaseShift(), at.X, at.Y, at.Z + 2.0f,
@@ -196,10 +197,11 @@ namespace
     bool Release(Player* bot, Run const& run, Member& member, char const* result, Body const* body = nullptr)
     {
         Row(bot, run, member, result, body, nullptr);
-        uint64 const letGo = member.LetGo;
-        uint32 const letGoMs = member.LetGoMs;
+        std::vector<uint64> letGo = std::move(member.LetGo);
+        uint32 const letGoMs = member.LetGoMs, backMs = member.BackMs;
         member = Member();
-        member.LetGo = letGo;
+        member.BackMs = backMs;
+        member.LetGo = std::move(letGo);
         member.LetGoMs = letGoMs;
         BotSteer::Forget(bot->GetGUID());
         return false;
@@ -213,8 +215,22 @@ namespace
             bot->StopMoving();
     }
 
+    /// The tank's walk, a point every few yards.
+    void NoteWalked(Run::WayState& way, Player const* tank)
+    {
+        if (!way.Walked.empty() && tank->GetExactDist2d(way.Walked.back()[0], way.Walked.back()[1]) < BotWayRules::WALKED_STEP_YD)
+            return;
+        way.Walked.push_back({ tank->GetPositionX(), tank->GetPositionY(), tank->GetPositionZ() });
+        if (way.Walked.size() > BotWayRules::WALKED_POINTS)
+        {
+            way.Walked.pop_front();
+            ++way.WalkedFirst;
+        }
+    }
+
     /// Whether \a bot can walk to (\a x, \a y) now without meeting anything, \a lessYd off each radius; its height in \a z.
-    bool WalksClear(Player* bot, std::vector<Body> const& bodies, Member const& member, uint32 now, float x, float y, float& z, float lessYd)
+    bool WalksClear(Player* bot, std::vector<Body> const& bodies, Member const& member, uint32 now, float x, float y, float& z, float lessYd,
+        float lookYd = BotWayRules::LOOK_YD)
     {
         z = bot->GetMap()->GetHeight(bot->GetPhaseShift(), x, y, z + 5.0f, true, 20.0f);
         if (!std::isfinite(z) || z <= INVALID_HEIGHT)
@@ -227,7 +243,7 @@ namespace
         for (G3D::Vector3 const& p : path.GetPath())
             way.push_back({ p.x, p.y, p.z });
         return BotWayRules::LengthOf(way) <= bot->GetExactDist2d(x, y) * DETOUR_STRETCH + DETOUR_SLACK_YD
-            && BotWayRules::FirstMeeting(way, SpeedOf(bot), bodies, CountsFor(bot, member, now), lessYd).Body < 0;
+            && BotWayRules::FirstMeeting(way, SpeedOf(bot), bodies, CountsFor(bot, member, now), lessYd, lookYd).Body < 0;
     }
 }
 
@@ -244,6 +260,8 @@ bool BotWayOrders::Owns(Player* bot)
         return false;
     Run& run = *entry;
     uint32 const now = getMSTime();
+    if (Player const* const tank = ObjectAccessor::GetPlayer(*bot, run.Tank))
+        NoteWalked(run.Way, tank);
     Member& member = run.Way.Members[bot->GetGUID()];
     bool const own = member.SinceMs != 0;
     if (bot->HasUnitState(UNIT_STATE_ROOT | UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING | UNIT_STATE_JUMPING | UNIT_STATE_CHARGING)
@@ -301,18 +319,20 @@ bool BotWayOrders::Owns(Player* bot)
         if (!member.Holds && walking && bot->GetExactDist2d(member.WayX, member.WayY) > REACHED_YD
             && BotWayRules::FirstMeeting(SplineLeft(bot), speed, bodies, counts, member.LessYd).Body < 0)
             return true;
-        if (getMSTimeDiff(member.SinceMs, now) >= OWN_MAX_MS)
+        if (getMSTimeDiff(member.SinceMs, now) >= (member.WalkedAt ? BotWayRules::WALKED_MAX_MS : OWN_MAX_MS))
             return Release(bot, run, member, "too_long");
     }
     // The whole walk from here: what it meets, each where it is met.
     if (own)
         way = WalkTo(bot, member.GoalX, member.GoalY, member.GoalZ);
-    Meeting const first = BotWayRules::FirstMeeting(way, speed, bodies, counts);
+    // Up the tank's walk the whole way must be clear: a way that ends before the same creatures leads it there again.
+    float const lookYd = member.WalkedAt ? BotWayRules::WALKED_LOOK_YD : BotWayRules::LOOK_YD;
+    Meeting const first = BotWayRules::FirstMeeting(way, speed, bodies, counts, 0.0f, lookYd);
     if (first.Body < 0)
         return Release(bot, run, member, "clear");
     std::vector<Body> rest = bodies;
     std::vector<BotPullApproach::Threat> met, beside;
-    for (Meeting next = first; next.Body >= 0; next = BotWayRules::FirstMeeting(way, speed, rest, counts))
+    for (Meeting next = first; next.Body >= 0; next = BotWayRules::FirstMeeting(way, speed, rest, counts, 0.0f, lookYd))
     {
         met.push_back({ next.Place.X, next.Place.Y, rest[next.Body].Radius, rest[next.Body].Id });
         rest.erase(rest.begin() + next.Body);
@@ -343,9 +363,19 @@ bool BotWayOrders::Owns(Player* bot)
         Row(bot, run, member, result, &blocker, &first);
         return true;
     };
-    for (BotPullApproach::Point const& p : BotWayRules::RoundPoints(way, met, beside, REACHED_YD))
-        if (float z = bot->GetPositionZ(); WalksClear(bot, bodies, member, now, p.first, p.second, z, 0.5f))
+    auto const goesOn = [&](float x, float y, float z)
+    {
+        return BotWayRules::GoesOn(member.BackMs != 0, getMSTimeDiff(member.BackMs, now), bodies, { x, y, z });
+    };
+    std::vector<BotPullApproach::Point> const rounds = member.WalkedAt ? std::vector<BotPullApproach::Point>()
+        : BotWayRules::RoundPoints(way, met, beside, REACHED_YD);
+    for (BotPullApproach::Point const& p : rounds)
+        if (float z = bot->GetPositionZ(); !BotWayRules::LeadsBack(member.Left, p) && WalksClear(bot, bodies, member, now, p.first, p.second, z, 0.5f)
+            && goesOn(p.first, p.second, z))
+        {
+            member.Left.emplace_back(bot->GetPositionX(), bot->GetPositionY());
             return walk("round", p.first, p.second, z, 0.5f);
+        }
     // The tank walked its trail and woke nothing: the newest point of it the member reaches, nearer the walk's end than here.
     uint32 tried = 0;
     float const hereYd = bot->GetExactDist2d(member.GoalX, member.GoalY);
@@ -355,8 +385,41 @@ bool BotWayOrders::Owns(Player* bot)
         if (yd <= REACHED_YD || yd > 40.0f || std::hypot((*it)[0] - member.GoalX, (*it)[1] - member.GoalY) > hereYd - REACHED_YD)
             continue;
         ++tried;
-        if (float z = (*it)[2]; WalksClear(bot, bodies, member, now, (*it)[0], (*it)[1], z, BotWayRules::MARGIN_YD))
+        if (float z = (*it)[2]; WalksClear(bot, bodies, member, now, (*it)[0], (*it)[1], z, BotWayRules::MARGIN_YD) && goesOn((*it)[0], (*it)[1], z))
             return walk("trail", (*it)[0], (*it)[1], z, BotWayRules::MARGIN_YD);
+    }
+    // Back to the tank's walk and up it, the newest point reached first: off it the member may stand where every way on is closed.
+    // A patrol walks by; a creature that stands does not, whatever the member waits.
+    if (member.WalkedAt || (!blocker.Walks() && member.HoldMs && getMSTimeDiff(member.HoldMs, now) >= BotWayRules::WALKED_AFTER_MS
+        && getMSTimeDiff(member.WalkedMs, now) >= BotWayRules::WALKED_FIND_MS))
+    {
+        member.WalkedMs = now;
+        Player const* const tank = ObjectAccessor::GetPlayer(*bot, run.Tank);
+        std::size_t const from = member.WalkedAt >= run.Way.WalkedFirst ? std::size_t(member.WalkedAt + 1 - run.Way.WalkedFirst) : 0;
+        for (std::size_t const i : BotWayRules::WalkedPicks(run.Way.Walked, { bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ() }, from))
+        {
+            std::array<float, 3> const at = run.Way.Walked[i];
+            if (bot->GetExactDist2d(at[0], at[1]) <= REACHED_YD
+                || (tank && tank->IsInCombat() && tank->GetExactDist2d(at[0], at[1]) < BotPullChainRules::TRAIL_BACK_YD))
+                continue;
+            if (float z = at[2]; WalksClear(bot, bodies, member, now, at[0], at[1], z, BotWayRules::MARGIN_YD, BotWayRules::WALKED_LOOK_YD))
+            {
+                member.WalkedAt = run.Way.WalkedFirst + i;
+                return walk("walked", at[0], at[1], z, BotWayRules::MARGIN_YD);
+            }
+        }
+        // Beside the tank's newest point, or cut off from every one: the walk it was led round is issued again.
+        if (member.WalkedAt)
+            return Release(bot, run, member, "walked_end", &blocker);
+    }
+    // A drawn creature is on it: standing here it has no answer, the walk goes on (`BotPullChainOrders::ToPuller`).
+    if (std::any_of(bot->getAttackers().begin(), bot->getAttackers().end(), [&](Unit const* unit)
+        { return unit && unit->ToCreature() && unit->IsAlive() && unit->GetVictim() == bot; }))
+    {
+        if (own)
+            return Release(bot, run, member, "attacked", &blocker);
+        member.SinceMs = 0;
+        return false;
     }
     // No way round: it walks on while the creature is far, and stands before it.
     if (first.AtYd > BotWayRules::HOLD_YD)
@@ -370,7 +433,10 @@ bool BotWayOrders::Owns(Player* bot)
         member.HoldMs = now ? now : 1;
     if (getMSTimeDiff(member.HoldMs, now) >= BotWayRules::HOLD_MAX_MS)
     {
-        member.LetGo = blocker.Id;
+        // Every creature on the way: one of a pair let go alone, the other holds it again.
+        member.LetGo.clear();
+        for (BotPullApproach::Threat const& t : met)
+            member.LetGo.push_back(t.Id);
         member.LetGoMs = now ? now : 1;
         return Release(bot, run, member, "gave_up", &blocker);
     }
@@ -392,6 +458,7 @@ bool BotWayOrders::Owns(Player* bot)
                 uint32 const holdMs = member.HoldMs;
                 walk("back", x, y, z, 0.5f);
                 member.HoldMs = holdMs;
+                member.BackMs = now ? now : 1;
                 return true;
             }
     }

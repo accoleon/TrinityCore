@@ -1,0 +1,24 @@
+PASS  trinitycore slice/i1903jh: 0 finding(s)
+bot-state-teardown: ok (0 failing)
+PASS  trinitycore slice/i1918g vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1918h vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+bot-event-log-schema: ok (0 failing)
+hotfixes files=30 applied=30 pending=0 newest=2026_12_13_00_hotfixes.sql
+verdict: ok
+== rotation-dsl-tree (SRC=slice tree)
+check-spells: 4370 literal spell id(s), 3352 class-checked; findings: no-owner 13
+ok    dslcheck.py --check-engine
+rotation migrations: 2026_12_18_01_characters_bot_rotation_generated.sql carries all 54 row(s) of the source (sql/updates/characters/master)
+ok    compile_dsl.py --verify-migrations
+exit 0
+== dslcheck-pool (SRC=slice tree)
+ok    dslcheck/dslview carry the cast `pool` tail
+ok    compile_dsl round-trips the `pool` tail
+exit 0
+== dslcheck-siblings (SRC=slice tree)
+ok    dslcheck reads BotRotationMgr*.{h,cpp} siblings
+exit 0
+== dslview-kits (SRC=slice tree)
+ok    dslview expands _kits includes
+exit 0
+PASS  trinitycore slice/i1903jh vs merge-base with bots: BotEventLog absent on one side - nothing to compare

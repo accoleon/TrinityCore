@@ -700,12 +700,23 @@ namespace
     /// creature within its taunt's reach: its members stand at the boss's gate, not at the walk's end.
     constexpr float SECURE_YD = 10.0f;
     constexpr float CARRY_SECURE_YD = 30.0f;
+    /// One that attacks a member behind the puller counts within the taunt's reach: the puller turns back to it, the member comes to
+    /// the puller (`BotPullChainOrders::MemberWaitOf`).
+    constexpr float MEMBER_SECURE_YD = 30.0f;
     /// The puller holds a drawn creature when the creature attacks it and the puller's threat on it is this many times any
     /// other member's (a damage dealer's threat ceiling over several enemies is half the tank's, `Bot.Assist.ThreatCeilingAoe`).
     constexpr float SECURE_LEAD = 2.0f;
     /// The longest the puller works the drawn creatures before one leg, and over the whole gather.
     constexpr uint32 SECURE_LEG_MS = 4000;
     constexpr uint32 SECURE_TOTAL_MS = 12000;
+
+    /// Whether \a creature fights a member of the puller's party that is neither the puller nor the tagger, who brings its packs itself.
+    bool OnMember(Player const* tank, Run const& run, Creature const* creature)
+    {
+        Unit const* const victim = creature->GetVictim();
+        Player const* const member = victim ? victim->ToPlayer() : nullptr;
+        return member && member != tank && member->GetGUID() != run.Chain.Tagger && member->GetGroup() && member->GetGroup() == tank->GetGroup();
+    }
 
     /// The drawn creature beside the puller that attacks another member and that it holds least (the smallest lead of the
     /// puller's threat over any other member's); nullptr when every one attacks the puller. \a unheld counts the others.
@@ -722,7 +733,7 @@ namespace
                 continue;
             Creature* const creature = ObjectAccessor::GetCreature(*tank, guid);
             if (!creature || !creature->IsAlive() || !creature->IsInCombat() || !ThreatManager::CanHaveThreatList(creature)
-                || tank->GetExactDist2d(creature) > secureYd || !tank->IsValidAttackTarget(creature))
+                || tank->GetExactDist2d(creature) > (OnMember(tank, run, creature) ? MEMBER_SECURE_YD : secureYd) || !tank->IsValidAttackTarget(creature))
                 continue;
             // A creature that attacks the puller follows it to the next pack: the puller does not stop for it.
             if (creature->GetVictim() == tank)
@@ -792,7 +803,15 @@ namespace
         }
         if (movementOverridden)
             return true;
-        if (tank->isMoving() && BotAI::MayMoveBot(tank, MoveOwner::Run, "pull_secure"))
+        bool const goes = tank->GetExactDist2d(worst) > SECURE_YD && OnMember(tank, run, worst)
+            && BotPullChainOrders::PointClear(tank, run, worst->GetPositionX(), worst->GetPositionY(), worst->GetPositionZ());
+        if (goes)
+        {
+            AbstractFollower* const chase = dynamic_cast<AbstractFollower*>(tank->GetMotionMaster()->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE));
+            if ((!chase || chase->GetTarget() != worst) && BotAI::MayMoveBot(tank, MoveOwner::Run, "pull_secure"))
+                tank->GetMotionMaster()->MoveChase(worst);
+        }
+        else if (tank->isMoving() && BotAI::MayMoveBot(tank, MoveOwner::Run, "pull_secure"))
         {
             tank->GetMotionMaster()->MoveIdle();
             tank->StopMoving();
@@ -943,6 +962,17 @@ namespace
         for (ObjectGuid const& guid : leg.Members)
             count(guid);
         return unstruck;
+    }
+
+    /// The creatures of \a leg that fight a member behind the puller (`OnMember`).
+    uint32 OnMembers(Player* tank, Run const& run, WalkLeg const& leg)
+    {
+        auto const on = [&](ObjectGuid const& guid)
+        {
+            Creature const* const creature = ObjectAccessor::GetCreature(*tank, guid);
+            return creature && creature->IsAlive() && OnMember(tank, run, creature);
+        };
+        return uint32(on(leg.Target)) + uint32(std::count_if(leg.Members.begin(), leg.Members.end(), on));
     }
 
     /// Where the pack of \a creatures carried into \a boss is fought until the boss can be pulled: `BotCarryRules::STAND_YD` of walk
@@ -1969,7 +1999,7 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
         {
             if (!leg.JoinedMs)
                 run.Pull.WalkLegs[run.Pull.WalkLegIdx].JoinedMs = now ? now : 1;
-            if (BotCarryRules::GatherStrikesOn(Unstruck(tank, leg, true), leg.JoinedMs ? getMSTimeDiff(leg.JoinedMs, now) : 0,
+            if (BotCarryRules::GatherStrikesOn(Unstruck(tank, leg, true), OnMembers(tank, run, leg), leg.JoinedMs ? getMSTimeDiff(leg.JoinedMs, now) : 0,
                 !BotPullApproach::StopsDraw(tank->GetHealthPct(), -1.0f)))
                 break;
         }
@@ -2579,6 +2609,24 @@ void BotPullApproachOrders::PartyApproach(Player* bot, Run& run, uint32 now)
             continue;
         best = standYd;
         chosen = int32(i);
+    }
+    // Round to the stand: the newest point behind the puller.
+    if (chosen < 0)
+    {
+        float const pullerStandYd = bot->GetExactDist2d(run.Chain.StandPos);
+        float nearest = run.Chain.ChainWait.GetExactDist2d(run.Chain.StandPos);
+        for (size_t i = 0; i <= run.Chain.ChainWaitIdx && i < run.Chain.ChainTrail.size(); ++i)
+            nearest = std::min(nearest, run.Chain.ChainTrail[i].GetExactDist2d(run.Chain.StandPos));
+        for (size_t i = run.Chain.ChainTrail.size(); chosen < 0 && i-- > run.Chain.ChainWaitIdx + 1;)
+        {
+            Position const& point = run.Chain.ChainTrail[i];
+            float const standYd = point.GetExactDist2d(run.Chain.StandPos);
+            if (!BotPullApproach::WaitFollows(standYd, nearest, pullerStandYd) || bot->GetExactDist2d(point) < BOT_DUNGEON_CHAIN_TRAIL_BACK_YD
+                || !keeps(point))
+                continue;
+            best = standYd;
+            chosen = int32(i);
+        }
     }
     if (chosen < 0)
         return;

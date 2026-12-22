@@ -641,6 +641,9 @@ private:
     /// the controller ordered another, it takes the assist's pick (`ResolvePartyAssistTarget`) and attacks it without the
     /// posture's walk, which the carried spot owns.
     void RefreshCarriedTarget(Player* anchor);
+    /// The target of a member whose place a mechanic holds (a soak circle, a stack), as `BotAssistRules::HeldSpotPick` has it: the
+    /// assist, and the walk to a target, wait.
+    void StrikeFromHeldSpot(Player* anchor);
 
     /// The open-world half of the party assist, for a bot on
     /// the `Leveling` goal grouped with a real player outdoors. Its one enemy is
@@ -847,7 +850,7 @@ private:
     /// Walks the bot to within the soak circle round \a centre (a yard and a half off it, on the bot's side), at most
     /// every half second; stops it once it stands within \a keepYd.
     /// \a startYd (0: \a keepYd): a bot not walking in already stays while it is this near.
-    void MoveIntoSoak(WorldObject const* centre, float offsetYd, float keepYd, float startYd = 0.0f);
+    void MoveIntoSoak(WorldObject const* centre, float offsetYd, float keepYd, float startYd = 0.0f, bool straight = false);
     /// The lasting ground areas in the shared hazard scan (area triggers and dynamic objects that stand still) but \a except, each as
     /// far as it reaches this bot.
     std::vector<BotGroundWalk::Disk> LastingGround(WorldObject const* except) const;

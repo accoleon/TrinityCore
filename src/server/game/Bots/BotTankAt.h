@@ -26,8 +26,9 @@
 namespace BotTankAt
 {
     /// The tank stands at (X, Y) while the boss's health is at most `FromPct` and above `ToPct` and, when `CastSpell` is
-    /// set, from `LeadMs` before the boss begins that cast until the cast ends. The boss comes to melee reach of its tank,
-    /// from the side it was held on.
+    /// set, from `LeadMs` before the boss begins that cast until the cast ends (`CastDue::SpotsTaken`: until it begins). The boss
+    /// comes to melee reach of its tank, from the side it was held on, and faces it. Rules for the same cast with the same lead are
+    /// alternatives; one with a shorter lead is the way's next leg, so the boss can be turned along a wall before the cast.
     struct Rule
     {
         uint32 BossEntry = 0;
@@ -44,6 +45,7 @@ namespace BotTankAt
     {
         uint32 Spell = 0;
         uint32 InMs = 0;
+        bool SpotsTaken = false;        // it runs and lands where each player stood as it began: the tank may leave
     };
 
     inline bool Holds(Rule const& rule, float healthPct, std::vector<CastDue> const& due)
@@ -51,7 +53,7 @@ namespace BotTankAt
         if (healthPct > rule.FromPct || healthPct <= rule.ToPct)
             return false;
         return !rule.CastSpell || std::any_of(due.begin(), due.end(),
-            [&rule](CastDue const& cast) { return cast.Spell == rule.CastSpell && cast.InMs <= rule.LeadMs; });
+            [&rule](CastDue const& cast) { return cast.Spell == rule.CastSpell && cast.InMs <= rule.LeadMs && !cast.SpotsTaken; });
     }
 
     /// The first rule of \a bossEntry, in the guide's order, that holds; null when none does.
@@ -63,8 +65,8 @@ namespace BotTankAt
         return nullptr;
     }
 
-    /// Of the rules for the same cast as the one `Pick` finds, the first whose spot is clear: \a clearYd(x, y), the yards from
-    /// there to the nearest creature nobody can stand by, is at least \a needYd. The rule at (\a heldX, \a heldY) keeps its
+    /// Of the rules for the same cast as the one `Pick` finds, those with the shortest lead that holds, the first whose spot is
+    /// clear: \a clearYd(x, y), the yards from there to the nearest creature nobody can stand by, is at least \a needYd. The rule at (\a heldX, \a heldY) keeps its
     /// place while its spot is clear; when no spot is, the clearest is taken. With one rule \a clearYd is not asked.
     template <typename ClearYd>
     Rule const* PickClear(std::vector<Rule> const& rules, uint32 bossEntry, float healthPct, std::vector<CastDue> const& due,
@@ -74,11 +76,16 @@ namespace BotTankAt
         if (!first)
             return nullptr;
         std::vector<Rule const*> same;
+        uint32 leadMs = first->LeadMs;
         for (Rule const& rule : rules)
             if (rule.BossEntry == bossEntry && rule.CastSpell == first->CastSpell && Holds(rule, healthPct, due))
+            {
                 same.push_back(&rule);
+                leadMs = std::min(leadMs, rule.LeadMs);
+            }
+        std::erase_if(same, [leadMs](Rule const* rule) { return rule->LeadMs != leadMs; });
         if (same.size() < 2)
-            return first;
+            return same.front();
         std::stable_partition(same.begin(), same.end(), [heldX, heldY](Rule const* rule) { return rule->X == heldX && rule->Y == heldY; });
         Rule const* best = nullptr;
         float bestYd = 0.0f;

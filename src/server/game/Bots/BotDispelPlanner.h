@@ -274,6 +274,13 @@ namespace BotDispelPlan
         { 31224, TYPE_MAGIC },          // Cloak of Shadows (35729: immune to every magic school)
     };
 
+    /// Whether a bearer's own cure is spent at once with \a bearers members carrying the aura and \a healers healers alive: each healer
+    /// cures one and its next cure is a cooldown away, so from the second one waiting on, the aura runs most of its time.
+    constexpr bool SelfCureFirst(uint32 bearers, uint32 healers)
+    {
+        return bearers >= healers + 2;
+    }
+
     /// A group cure: a spell whose own data has no dispel effect, because the totem it summons casts the cure on one member
     /// after another. \a Cure is the dispel each pulse casts: it gives the types and what the dispel reads ask.
     struct GroupCure

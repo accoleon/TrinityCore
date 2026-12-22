@@ -130,6 +130,16 @@ namespace BotPullApproach
     constexpr bool MemberCloses(float pullerSec, float memberSec) { return pullerSec <= 0.0f || pullerSec <= memberSec; }
     TC_GAME_API bool MembersClose(float pullerSec, std::vector<float> const& memberSec);
 
+    /// The members' wait point follows the puller's walk by its points nearer the stand. A walk that leads round to a stand still
+    /// `WAIT_ROUND_YD` from the puller comes no nearer to it for a long while: there every later point counts that lies no more than `WAIT_ASIDE_YD`
+    /// farther from the stand (\a pointStandYd) than the nearest the wait point was (\a nearestStandYd), or the members set out when the puller is almost there.
+    constexpr float WAIT_ROUND_YD = 60.0f;
+    constexpr float WAIT_ASIDE_YD = 12.0f;
+    constexpr bool WaitFollows(float pointStandYd, float nearestStandYd, float pullerStandYd)
+    {
+        return pullerStandYd > WAIT_ROUND_YD && pointStandYd > WAIT_ROUND_YD && pointStandYd <= nearestStandYd + WAIT_ASIDE_YD;
+    }
+
     /// How far the members keep from the creatures the puller draws. A pack the puller brings back comes at the members: they stay out
     /// of its way (`DRAWN_BACK_YD`). One it does not bring back past them (\a walkBackYd, from the last draw to the stand, is no
     /// longer than that) runs ahead of them after the puller: they follow it out of its melee reach, as the references' members

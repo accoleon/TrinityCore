@@ -93,3 +93,21 @@ TEST_CASE("BotTankAt::PickClear takes the other spot for the same cast while the
     CHECK(at(0.0f, 0.0f, 0.0f, {}) == 3.0f);        // no cast is due, and a lone rule is not asked for its spot
     CHECK(PickClear({}, BOSS, 50.0f, due, [](float, float) { return 0.0f; }, 15.0f, 0.0f, 0.0f) == nullptr);
 }
+
+TEST_CASE("BotTankAt: a shorter lead is the way's next leg, and a cast whose spots are taken lets the tank go", "[BotTankAt]")
+{
+    std::vector<Rule> const rules =
+    {
+        { BOSS, 1.0f, 0.0f, 100.0f, 0.0f, SQUALL, 13000 },
+        { BOSS, 2.0f, 0.0f, 100.0f, 0.0f, SQUALL, 3500 },
+        { BOSS, 3.0f, 0.0f, 100.0f, 0.0f, 0, 0 }
+    };
+    auto const at = [&](std::vector<CastDue> const& casts)
+    {
+        return PickClear(rules, BOSS, 50.0f, casts, [](float, float) { return 15.0f; }, 15.0f, 1.0f, 0.0f)->X;
+    };
+    CHECK(at({ { SQUALL, 9000 } }) == 1.0f);
+    CHECK(at({ { SQUALL, 3500 } }) == 2.0f);
+    CHECK(at({ { SQUALL, 0 } }) == 2.0f);
+    CHECK(at({ { SQUALL, 0, true } }) == 3.0f);
+}

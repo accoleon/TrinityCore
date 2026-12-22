@@ -17,6 +17,7 @@
 
 #include "tc_catch2.h"
 #include "BotWayRules.h"
+#include <array>
 
 namespace
 {
@@ -118,4 +119,48 @@ TEST_CASE("Way: a place to stand is free of a patrol that walks on into it", "[b
     CHECK_FALSE(PatrolReaches({ patrol }, { 0.0f, 0.0f, 20.0f }, 8.0f));
     // A creature that stands is the walk's matter.
     CHECK_FALSE(PatrolReaches({ Standing(1, 4.0f, 0.0f, 10.0f) }, { 0.0f, 0.0f, 0.0f }, 8.0f));
+}
+
+TEST_CASE("Way: a member with every way on closed goes back to the tank's walk, the newest point first", "[botway]")
+{
+    std::vector<std::array<float, 3>> walked;
+    for (float x = 0.0f; x <= 300.0f; x += 3.0f)
+        walked.push_back({ x, 0.0f, 0.0f });
+    std::vector<std::size_t> const picks = WalkedPicks(walked, { 60.0f, 50.0f, 0.0f }, 0);
+    REQUIRE(picks.size() == WALKED_TRIES);
+    // Within 80 yd: no farther than x = 122, and apart from one another.
+    CHECK(walked[picks.front()][0] == 120.0f);
+    for (std::size_t i = 1; i < picks.size(); ++i)
+        CHECK(walked[picks[i - 1]][0] - walked[picks[i]][0] >= WALKED_APART_YD);
+    // Once on it the member only goes up it.
+    CHECK(WalkedPicks(walked, { 60.0f, 50.0f, 0.0f }, 39).size() == 1);
+    CHECK(WalkedPicks(walked, { 60.0f, 50.0f, 0.0f }, 41).empty());
+    // The whole way is looked at then, not its first 40 yd.
+    std::vector<Body> const bodies{ Standing(1, 95.0f, 0.0f, 11.7f) };
+    std::vector<Step> const way{ { 0.0f, 0.0f, 0.0f }, { 100.0f, 0.0f, 0.0f } };
+    CHECK(FirstMeeting(way, 7.0f, bodies, Always).Body < 0);
+    CHECK(FirstMeeting(way, 7.0f, bodies, Always, 0.0f, WALKED_LOOK_YD).Body == 0);
+}
+
+TEST_CASE("Way: a way round never leads back to where the member set out from", "[botway]")
+{
+    // Between two creatures the better side changes with a few yards: the second point is the first start.
+    std::vector<BotPullApproach::Point> left;
+    CHECK_FALSE(LeadsBack(left, { 4243.8f, -5090.0f }));
+    left.emplace_back(4238.0f, -5084.0f);
+    CHECK_FALSE(LeadsBack(left, { 4243.8f, -5090.0f }));
+    left.emplace_back(4243.0f, -5090.0f);
+    CHECK(LeadsBack(left, { 4236.4f, -5082.7f }));
+    CHECK_FALSE(LeadsBack(left, { 4253.0f, -5096.0f }));
+}
+
+TEST_CASE("Way: a member that stepped back before a patrol waits until it has passed", "[botway]")
+{
+    // The patrol walks up to the point in front of the member and past it.
+    Body const patrol{ 11000565, 11.5f, { { 24.0f, 0.0f, 0.0f, 0.0f }, { -16.0f, 0.0f, 16.0f, 0.0f } } };
+    Step const point{ 0.0f, 8.0f, 0.0f };
+    CHECK(GoesOn(false, 0, { patrol }, point));
+    CHECK_FALSE(GoesOn(true, 200, { patrol }, point));
+    CHECK(GoesOn(true, BACK_MS, { patrol }, point));
+    CHECK(GoesOn(true, 200, { patrol }, { 0.0f, 20.0f, 0.0f }));
 }

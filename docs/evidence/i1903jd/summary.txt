@@ -1,0 +1,16 @@
+wave-1 +20: 4 kills of 4 first pulls, kill times [154, 164, 168, 177] median 166.0; 663 s: touches 3, Shroud hits 5, detonations 1 (1 in a storm), outside hits 1
+wave-1 +24: 5 kills of 8 first pulls, kill times [254, 265, 268, 268, 273] median 268; 2183 s: touches 8, Shroud hits 99, detonations 4 (2 in a storm), outside hits 0
+   first death of the +24 first pulls, largest source in its last 8 s: Sentinel of Winter 1263597 (wipe) 3, Raging Squall 1235641 (kill) 1
+wave-2 +20: 4 kills of 4 first pulls, kill times [149, 155, 156, 178] median 155.5; 638 s: touches 2, Shroud hits 10, detonations 1 (0 in a storm), outside hits 2
+wave-2 +24: 4 kills of 8 first pulls, kill times [264, 277, 277, 282] median 277.0; 2113 s: touches 9, Shroud hits 153, detonations 4 (3 in a storm), outside hits 4
+   first death of the +24 first pulls, largest source in its last 8 s: Sentinel of Winter 1235658 (wipe) 2, Raging Squall 1235641 (wipe) 2, Sentinel of Winter 1235658 (kill) 1
+wave-3 +20: 4 kills of 4 first pulls, kill times [146, 173, 176, 179] median 174.5; 674 s: touches 2, Shroud hits 5, detonations 1 (1 in a storm), outside hits 3
+wave-3 +24: 4 kills of 7 first pulls, kill times [264, 265, 310, 314] median 287.5; 1847 s: touches 15, Shroud hits 146, detonations 3 (1 in a storm), outside hits 5
+   first death of the +24 first pulls, largest source in its last 8 s: Raging Squall 1235641 (kill) 2, Raging Squall 1235641 (wipe) 1, Sentinel of Winter 1235549 (wipe) 1, Sentinel of Winter 1235795 (kill) 1, Sentinel of Winter 1235635 (wipe) 1
+wave-4 +20: 4 kills of 4 first pulls, kill times [149, 154, 159, 205] median 156.5; 667 s: touches 5, Shroud hits 12, detonations 1 (0 in a storm), outside hits 0
+wave-4 +24: 2 kills of 8 first pulls, kill times [253, 344] median 298.5; 1924 s: touches 41, Shroud hits 225, detonations 3 (2 in a storm), outside hits 2
+   first death of the +24 first pulls, largest source in its last 8 s: Raging Squall 1235641 (wipe) 3, Sentinel of Winter 1235549 (wipe) 1, Sentinel of Winter 1235635 (wipe) 1, Sentinel of Winter 1235795 (wipe) 1, Sentinel of Winter 1236289 (kill) 1
+wave-5 +20: 4 kills of 4 first pulls, kill times [162, 163, 178, 178] median 170.5; 681 s: touches 0, Shroud hits 0, detonations 0 (0 in a storm), outside hits 0
+wave-5 +24: 3 kills of 8 first pulls, kill times [260, 272, 314] median 272; 1841 s: touches 16, Shroud hits 179, detonations 1 (0 in a storm), outside hits 5
+   first death of the +24 first pulls, largest source in its last 8 s: Sentinel of Winter 1235795 (wipe) 1, Sentinel of Winter 1236289 (wipe) 1, Sentinel of Winter 1297749 (wipe) 1, Raging Squall 1235641 (wipe) 1, Sentinel of Winter 1235635 (wipe) 1, Raging Squall 1235641 (kill) 1
+all: [('Raging Squall 1235641', 11), ('Sentinel of Winter 1263597', 3), ('Sentinel of Winter 1235658', 3), ('Sentinel of Winter 1235795', 3), ('Sentinel of Winter 1235635', 3), ('Sentinel of Winter 1235549', 2), ('Sentinel of Winter 1236289', 2), ('Sentinel of Winter 1297749', 1)]

@@ -105,14 +105,20 @@ public:
     /// The members' wait point.
     static Position WaitOf(Run const& run);
     /// Where \a bot, a member, waits: the stand once its walk there takes no less than what the puller still has to walk, draws
-    /// included, so that it arrives with it; else the shared wait point. No creature the gather leaves out may reach the stand,
-    /// and it stops short of one the puller has still to draw.
+    /// included, so that it arrives with it, and it has a way there (`BotPullChainRules::HasWay`); else the shared wait point. No creature the gather leaves out may reach the stand,
+    /// and it stops short of one the puller has still to draw. One a drawn creature goes for goes to the puller (`ToPuller`).
     static Position MemberWaitOf(Player* bot, Run& run);
     /// The yards of \a bot's own walked way to \a stand when it takes it (`BotPullChainRules::TakesOwnWay`), else -1; \a step: the point
     /// of it the member walks to next.
     static float OwnWayYd(Player* bot, Run const& run, Position const& stand, float trailYd, Position& step);
 
 private:
+    /// Whether \a bot, a creature on it, goes to the puller (`BotPullChainRules::GoesToPuller`); the point it walks to first is kept
+    /// in the run (`State::MemberWay::PullerStep`).
+    static bool ToPuller(Player* bot, Run& run);
+    /// How \a bot gets to a `Party` stand: the yards up the tank's trail and whether that leads nearer (`BotPullChainRules::TrailLeads`);
+    /// its own way is looked at again when due (`State::MemberWay`).
+    static void WayToStand(Player* bot, Run& run, float& trailYd, bool& trailLeads);
     using ChainStep = BotOrder::ChainStep;
 
     static BotPullChainRules::Phase PhaseOf(Run const& run);

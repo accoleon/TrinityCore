@@ -175,6 +175,17 @@ namespace BotSoakPlan
         /// given once the cast's end is no further away than that walk (`WalkInMs`) and this.
         uint32 WholeSlackMs = 1000;
         float WholeStandShare = 0.6f;   // ... counted to this share of the radius, not to the edge
+        /// A circle beside the whole party's (`SideStand`) is soaked from the point of it nearest the whole party's circle, this far
+        /// inside its edge, and as far inside the whole party's as this where the two overlap.
+        float SideInsetYd = 1.0f;
+        /// ... by a member that leaves the whole party's circle as late as its walk allows, and only when the point is no further
+        /// outside than this (what waits outside hits once a second), further for a tank.
+        float SideOutsideYd = 6.0f;
+        float SideOutsideTankYd = 10.0f;
+        float SideHealthPct = 70.0f;    // ... with this much health, a tank `TankSoakHealthPct`
+        float SidePace = 0.85f;         // the share of its run speed that walk is counted at
+        uint32 SideOutcomeMs = 200;     // ... that waits this long for the circle's hit to be reported
+        uint32 SideSpareMs = 1000;      // ... and the time it is there ahead of the circle's end
         /// An areatrigger circle under a pending impact gets its first soaker once the impacts are over, or once this
         /// little of it is left: a soaker does not walk through the impacts still landing round it while it has time.
         uint32 ImpactHoldMs = 6000;
@@ -192,9 +203,28 @@ namespace BotSoakPlan
     /// The time \a member needs from its order until it stands well inside the circle of \a cast.
     uint32 WalkInMs(Member const& member, Cast const& cast, Config const& config);
 
-    /// Whether a circle the whole party stands in (\a whole: round its caster, with a soaker for each of the \a alive members)
-    /// keeps the party out of \a cast's circle: a soaker of that one would stand outside the whole party's while it counts.
-    bool KeptOut(Cast const& cast, Cast const& whole, uint32 alive, Config const& config);
+    /// Where the soaker of a circle stands that lands while the whole party stands in a circle of its own.
+    struct SideStand
+    {
+        float X = 0.0f;
+        float Y = 0.0f;
+        float OutsideYd = 0.0f;         // how far outside the whole party's circle that is (0: inside both)
+    };
+
+    /// The stand of \a cast's soaker beside \a whole, a circle the whole party stands in (round its caster, with a soaker for each of
+    /// the \a alive members); none when \a whole asks nothing of it: another party's, or \a cast's circle lands early enough
+    /// for the walk back. A circle that lies inside the other is stood in at its centre.
+    std::optional<SideStand> SideStandOf(Cast const& cast, Cast const& whole, uint32 alive, Config const& config);
+    std::optional<SideStand> SideStandOf(Cast const& cast, Snapshot const& snapshot, Config const& config);
+
+    /// The time \a member needs from its order until it stands at \a stand, `SideSpareMs` counted.
+    uint32 SideWalkMs(Member const& member, SideStand const& stand, Config const& config);
+
+    /// Whether an area that strikes at \a strikeMs leaves a soaker, \a insideYd inside its edge, the time to walk out of it once its
+    /// circle has ended at \a circleEndMs.
+    bool StrikesPast(int64 circleEndMs, int64 strikeMs, float insideYd, float runSpeed);
+
+    /// Whether the whole party's circle keeps everyone out of \a cast's: its stand is further outside than any member goes.
     bool KeptOut(Cast const& cast, Snapshot const& snapshot, Config const& config);
 
     /// One cast the lane tracks: its key, when it lands and whether its hit was reported.
@@ -291,7 +321,8 @@ namespace BotSoakPlan
 
         /// The controller's sweep: ack timeouts, bots gone or dead, casts that stopped or ended with no report.
         void Sweep(Snapshot const& snapshot, Config const& config);
-        /// Adds the planner's new orders (ids and the issue time are given here) and tracks the snapshot's casts.
+        /// Adds the planner's new orders (ids and the issue time are given here) and tracks the snapshot's casts. A bot's open order on
+        /// another cast ends for the new one.
         void Commit(Snapshot const& snapshot, std::vector<Order> orders);
 
     private:
@@ -349,7 +380,8 @@ namespace BotSoakPlan
     /// party the tank's own circles go to it, each kept for it as long as another member could still reach it (`TankKeeps`; with no hit
     /// known `TankSoakHoldMs`), the others to the lowest `TouchCost` and `TouchRisk` together, at the time that costs that member least
     /// (`BestTouchMs`). Another member is chosen only for a planned one dead, refused or out of reach. A replacement of a failed order
-    /// carries its id in `Replaces` and its attempt + 1.
+    /// carries its id in `Replaces` and its attempt + 1. A one-soaker circle beside the whole party's (`SideStandOf`) takes a member off
+    /// that one: a tank before a damage dealer when the stand is outside, the healer last, then the shortest walk.
     /// \a gathering (when given) receives the members still collecting circles.
     std::vector<Order> PlanSoaks(Snapshot const& snapshot, Lane const& lane, Config const& config, std::vector<Gathering>* gathering = nullptr);
 }

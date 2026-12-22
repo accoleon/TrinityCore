@@ -1045,6 +1045,11 @@ bool BotHazard::IsAuraAreaSpell(uint32 areaSpellId)
     return false;
 }
 
+bool BotHazard::LandsAtPlayerSpots(uint32 castSpellId)
+{
+    return g_spotAreas.contains(castSpellId);
+}
+
 BotHazard::SpellAreaRow const* BotHazard::CarriedAreaRowOf(uint32 auraSpellId)
 {
     auto const found = g_auraAreas.find(auraSpellId);

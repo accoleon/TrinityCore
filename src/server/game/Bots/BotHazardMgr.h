@@ -640,6 +640,8 @@ namespace BotHazard
 
     /// Read `characters.bot_hazard_spell_area` (boot); logs the row count.
     void LoadSpellAreas();
+    /// Whether \a castSpellId is a `cast_spots` row's cast: it lands where each player stood when it began.
+    bool LandsAtPlayerSpots(uint32 castSpellId);
     /// Whether \a areaSpellId is the area an aura row lands round its bearer.
     bool IsAuraAreaSpell(uint32 areaSpellId);
 

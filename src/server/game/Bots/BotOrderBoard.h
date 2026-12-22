@@ -176,6 +176,7 @@ namespace BotOrder
         uint8 Rank = 0;                 // the soaker's place by distance (1st nearest ...); 0 for the marked member
         uint8 Planned = 0;              // the hits the planner chose for the cast (the marked member included)
         bool Marked = false;            // the order's bot is the member the circle forms on: it holds still
+        bool Side = false;              // the bot leaves the whole party's circle for this one and stands at (X, Y)
         float DistanceYd = 0.0f;        // the bot's distance from the centre when the order was issued
         // A touch circle's choice, with a hit on the whole party known: when it lands and what it takes from the bot, and the lowest
         // health the touch is expected to leave it there (% of its maximum).

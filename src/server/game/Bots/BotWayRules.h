@@ -50,7 +50,22 @@ namespace BotWayRules
     constexpr uint32 HOLD_MAX_MS = 6000;
     /// A place to stand is free of every patrol for this long.
     constexpr float STAND_FREE_SEC = 8.0f;
+    /// A member that stepped back before a patrol goes on to a waypoint for this long only where no patrol comes in `STAND_FREE_SEC`: past it the
+    /// member would step back from the same patrol again.
+    constexpr uint32 BACK_MS = 6000;
     constexpr uint32 LET_GO_MS = 10000;
+    /// The tank's walk of the run, in combat and out of it: a point every `WALKED_STEP_YD`, the last `WALKED_POINTS`. A member with no way
+    /// round goes back to it and up it until the way to its goal is clear over its whole length (`WALKED_LOOK_YD`), `WALKED_MAX_MS` at most.
+    constexpr float WALKED_STEP_YD = 3.0f;
+    constexpr std::size_t WALKED_POINTS = 150;
+    constexpr float WALKED_LOOK_YD = 200.0f;
+    constexpr uint32 WALKED_MAX_MS = 45000;
+    constexpr uint32 WALKED_AFTER_MS = 2000;       // it stood before a standing creature that long
+    constexpr uint32 WALKED_FIND_MS = 1500;
+    /// The points of it a member tries, the newest first: within `WALKED_NEAR_YD`, `WALKED_APART_YD` apart, `WALKED_TRIES` of them.
+    constexpr float WALKED_NEAR_YD = 80.0f;
+    constexpr float WALKED_APART_YD = 7.0f;
+    constexpr uint32 WALKED_TRIES = 12;
 
     /// A creature nobody has pulled: its aggro radius with the margin and its walk from now on (one point when it stands).
     struct Body
@@ -105,9 +120,10 @@ namespace BotWayRules
     }
 
     /// The first meeting within `LOOK_YD` of the walk \a way at \a speed with one of \a bodies, each radius less \a lessYd. \a counts is asked of
-    /// each place found (the creature sees the member there, it is still out of combat).
+    /// each place found (the creature sees the member there, it is still out of combat). \a lookYd: how far along the walk is tested.
     template <typename Counts>
-    Meeting FirstMeeting(std::vector<Step> const& way, float speed, std::vector<Body> const& bodies, Counts&& counts, float lessYd = 0.0f)
+    Meeting FirstMeeting(std::vector<Step> const& way, float speed, std::vector<Body> const& bodies, Counts&& counts, float lessYd = 0.0f,
+        float lookYd = LOOK_YD)
     {
         Meeting none;
         if (way.size() < 2 || speed <= 0.0f)
@@ -145,7 +161,7 @@ namespace BotWayRules
         }
         if (near.empty())
             return none;
-        float const length = std::min(LengthOf(way), LOOK_YD);
+        float const length = std::min(LengthOf(way), lookYd);
         uint32 const steps = uint32(std::ceil(length / STEP_YD));
         for (uint32 k = 1; k <= steps; ++k)
         {
@@ -165,6 +181,31 @@ namespace BotWayRules
         return none;
     }
 
+    /// The points of the tank's walk \a walked (oldest first) that a member at \a from tries, the newest first; only those from \a first on.
+    template <typename Points>
+    std::vector<std::size_t> WalkedPicks(Points const& walked, Step const& from, std::size_t first)
+    {
+        std::vector<std::size_t> picks;
+        for (std::size_t i = walked.size(); i-- > first && picks.size() < WALKED_TRIES;)
+        {
+            if (std::hypot(walked[i][0] - from.X, walked[i][1] - from.Y) > WALKED_NEAR_YD)
+                continue;
+            if (!picks.empty() && std::hypot(walked[i][0] - walked[picks.back()][0], walked[i][1] - walked[picks.back()][1]) < WALKED_APART_YD)
+                continue;
+            picks.push_back(i);
+        }
+        return picks;
+    }
+
+    /// Whether a way round to \a point leads back to one of \a left, the places the member set out from in this stay: past two creatures the
+    /// better side changes with every few yards, and the member walks between the same two points.
+    constexpr float LEADS_BACK_YD = 4.0f;
+    inline bool LeadsBack(std::vector<BotPullApproach::Point> const& left, BotPullApproach::Point point)
+    {
+        return std::any_of(left.begin(), left.end(), [&](BotPullApproach::Point const& at)
+            { return std::hypot(at.first - point.first, at.second - point.second) < LEADS_BACK_YD; });
+    }
+
     /// Whether a patrol among \a bodies comes within its radius of a member that stands at \a at in the next \a sec seconds.
     inline bool PatrolReaches(std::vector<Body> const& bodies, Step const& at, float sec)
     {
@@ -175,6 +216,12 @@ namespace BotWayRules
                         std::fabs(at.Z - place.Z) <= FLOOR_YD && std::hypot(at.X - place.X, at.Y - place.Y) < body.Radius)
                         return true;
         return false;
+    }
+
+    /// Whether a member that stepped back \a sinceBackMs ago (\a stepped: it did) may go on to the waypoint \a at.
+    inline bool GoesOn(bool stepped, uint32 sinceBackMs, std::vector<Body> const& bodies, Step const& at)
+    {
+        return !stepped || sinceBackMs >= BACK_MS || !PatrolReaches(bodies, at, STAND_FREE_SEC);
     }
 
     /// The points the member may walk to first, the better side's first: round the creatures the walk meets (\a met: the first
