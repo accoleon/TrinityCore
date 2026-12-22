@@ -1,0 +1,153 @@
+== wa: begin 8.3, turn back 15.3, stands [15.5, 304.2, 1814.1], read to 334; begin again within 1 s: 0
+      0.2 called fits  entry 244941 arrive_s 30.4 proj_kill_s 54.5 proj_survival_s -1.0 drawing False
+      8.5 called waits entry 244941 arrive_s 7.1 proj_kill_s 131.5 proj_survival_s 124.5 drawing True
+     11.5 called fits  entry 244941 arrive_s 10.9 proj_kill_s 128.5 proj_survival_s -1.0 drawing True
+     11.5 errand Tufl 244941 after begin 3.2 yd 45 detour_yd 34
+     14.5 use Tufl 244941 used errand True
+    296.2 errand Tret 245638 after begin 287.8 yd 27 detour_yd 39
+    300.2 errand Tret 245638 after begin 291.9 yd 4 detour_yd 6
+   way rows with result errand: [] ; way rows {}
+   tagger ['Saed'] tag rows [(8.3, 'tag', 'Saed'), (13.4, 'tag_cast', 'Saed'), (13.4, 'tagged', 'Saed'), (13.4, 'tag', 'Saed'), (17.8, 'tag_cast', 'Saed'), (17.8, 'tagged', 'Saed'), (17.8, 'tag', 'Saed'), (18.8, 'tag_cast', 'Saed'), (18.8, 'tag_done', 'Saed')]
+   tank health lost in the 5 s after the turn back: 5 percent
+   deaths []
+   first damage {'Saed': 13.4, 'Viad': 16.2, 'Tret': 16.2, 'Kuko': 17.2, 'Tufl': 26.4}
+   user Tufl used at 14.5, within 8 yd of the tank at 22.8, of the planned stand at 22.7; lowest health until then 90 percent at 22.1
+   Striker melee victim (time, who, yd from the planned stand): []
+   Striker struck by the party from None, killed []
+== va: begin 8.2, turn back 15.2, stands [16.2, 254.3, 355.0], read to 284; begin again within 1 s: 0
+      0.2 called fits  entry 244941 arrive_s 30.4 proj_kill_s 47.0 proj_survival_s -1.0 drawing False
+      8.4 errand Tret 244941 after begin 0.1 yd 62 detour_yd 22
+      9.4 errand Tufl 244941 after begin 1.1 yd 65 detour_yd 23
+     11.9 errand Tret 244941 after begin 3.6 yd 50 detour_yd 24
+     15.7 use Tret 244941 used errand True
+    244.4 errand Saed 245638 after begin 236.2 yd 30 detour_yd 33
+    248.3 use Saed 245638 used errand True
+   way rows with result errand: [] ; way rows {}
+   tagger ['Saed'] tag rows [(8.3, 'tag', 'Saed'), (13.0, 'tag_cast', 'Saed'), (13.1, 'tagged', 'Saed'), (13.1, 'tag', 'Saed'), (17.3, 'tag_cast', 'Saed'), (17.3, 'tagged', 'Saed'), (17.3, 'tag', 'Saed'), (18.3, 'tag_cast', 'Saed'), (18.3, 'tagged', 'Saed'), (18.3, 'tag', 'Saed'), (19.3, 'tag_cast', 'Saed'), (19.3, 'tag_done', 'Saed')]
+   tank health lost in the 5 s after the turn back: 11 percent
+   deaths []
+   first damage {'Viad': 12.0, 'Kuko': 12.1, 'Saed': 13.0, 'Tufl': 19.5, 'Tret': 20.9}
+   user Tret used at 15.7, within 8 yd of the tank at 21.8, of the planned stand at 21.6; lowest health until then 83 percent at 18.2
+   Striker melee victim (time, who, yd from the planned stand): []
+   Striker struck by the party from None, killed []
+== wd: begin 8.0, turn back 15.1, stands [15.3, 98.1, 356.9], read to 128; begin again within 1 s: 0
+      0.2 called fits  entry 244941 arrive_s 30.4 proj_kill_s 54.5 proj_survival_s -1.0 drawing False
+      8.4 called waits entry 244941 arrive_s 7.2 proj_kill_s 132.0 proj_survival_s 129.5 drawing True
+   way rows with result errand: [] ; way rows {}
+   tagger ['Saed'] tag rows [(8.0, 'tag', 'Saed'), (12.8, 'tag_cast', 'Saed'), (12.8, 'tagged', 'Saed'), (12.8, 'tag', 'Saed'), (16.5, 'tag_cast', 'Saed'), (16.5, 'tagged', 'Saed'), (16.5, 'tag', 'Saed'), (17.5, 'tag_cast', 'Saed'), (17.5, 'tagged', 'Saed'), (17.5, 'tag', 'Saed'), (18.5, 'tag_cast', 'Saed'), (18.5, 'tag_done', 'Saed')]
+   tank health lost in the 5 s after the turn back: 7 percent
+   deaths []
+   first damage {'Saed': 12.8, 'Viad': 15.8, 'Tret': 15.8, 'Kuko': 19.9, 'Tufl': 20.6}
+== vd: begin 8.7, turn back 16.8, stands [17.0, 87.8, 242.8], read to 118; begin again within 1 s: 0
+      0.2 called fits  entry 244941 arrive_s 30.5 proj_kill_s 47.0 proj_survival_s -1.0 drawing False
+      8.8 errand Tret 244941 after begin 0.2 yd 63 detour_yd 31
+     10.8 errand Tufl 244941 after begin 2.2 yd 54 detour_yd 31
+     14.6 use Tufl 244941 used errand True
+   way rows with result errand: [] ; way rows {'trail': 4, 'clear': 5, 'back': 1, 'hold': 1}
+   tagger ['Saed'] tag rows [(8.7, 'tag', 'Saed'), (13.3, 'tag_cast', 'Saed'), (13.3, 'tagged', 'Saed'), (13.3, 'tag', 'Saed'), (16.8, 'tag_cast', 'Saed'), (16.8, 'tagged', 'Saed'), (16.8, 'tag', 'Saed'), (17.8, 'tag_done', 'Saed')]
+   tank health lost in the 5 s after the turn back: 5 percent
+   deaths []
+   first damage {'Saed': 13.3, 'Viad': 17.6, 'Tret': 17.7, 'Kuko': 19.2, 'Tufl': 20.0}
+   user Tufl used at 14.6, within 8 yd of the tank at 20.0, of the planned stand at 20.0; lowest health until then no damage taken
+   Striker melee victim (time, who, yd from the planned stand): []
+   Striker struck by the party from None, killed []
+== wb: begin 8.6, turn back 32.5, stands [37.1, 307.1, 899.0], read to 337; begin again within 1 s: 0
+      0.2 called fits  entry 244941 arrive_s 30.4 proj_kill_s 54.5 proj_survival_s -1.0 drawing False
+      8.9 called waits entry 244941 arrive_s 7.1 proj_kill_s 132.0 proj_survival_s 129.5 drawing True
+    301.7 errand Saed 245638 after begin 293.1 yd 34 detour_yd 39
+    304.0 use Saed 245638 used errand True
+   way rows with result errand: [] ; way rows {'trail': 1, 'clear': 5, 'hold': 4, 'moved': 1, 'round': 1, 'back': 3, 'walks_on': 2}
+   tagger ['Saed'] tag rows [(8.6, 'tag', 'Saed'), (13.8, 'tag_cast', 'Saed'), (13.8, 'tagged', 'Saed'), (13.8, 'tag', 'Saed'), (17.3, 'tag_cast', 'Saed'), (17.3, 'tag_handback', 'Saed')]
+   tank health lost in the 5 s after the turn back: 1 percent
+   deaths []
+   first damage {'Saed': 13.8, 'Viad': 17.6, 'Tret': 18.4, 'Tufl': 32.5, 'Kuko': 39.1}
+== vb: begin 8.2, turn back 16.4, stands [16.8, 77.7, 200.1], read to 108; begin again within 1 s: 0
+      0.2 called fits  entry 244941 arrive_s 30.4 proj_kill_s 47.0 proj_survival_s -1.0 drawing False
+      8.5 errand Tret 244941 after begin 0.2 yd 62 detour_yd 32
+      9.5 errand Tufl 244941 after begin 1.2 yd 61 detour_yd 34
+     14.0 use Tufl 244941 used errand True
+   way rows with result errand: [] ; way rows {'back': 8, 'trail': 7, 'hold': 4, 'gave_up': 1, 'clear': 3}
+   tagger ['Saed'] tag rows [(8.3, 'tag', 'Saed'), (12.9, 'tag_cast', 'Saed'), (12.9, 'tagged', 'Saed'), (12.9, 'tag', 'Saed'), (16.4, 'tag_cast', 'Saed'), (16.4, 'tagged', 'Saed'), (16.4, 'tag', 'Saed'), (17.4, 'tag_cast', 'Saed'), (17.4, 'tagged', 'Saed'), (17.4, 'tag', 'Saed'), (18.4, 'tag_cast', 'Saed'), (18.4, 'tag_done', 'Saed')]
+   tank health lost in the 5 s after the turn back: 8 percent
+   deaths []
+   first damage {'Saed': 12.9, 'Viad': 16.3, 'Tret': 16.8, 'Kuko': 19.2, 'Tufl': 26.8}
+   user Tufl used at 14.0, within 8 yd of the tank at 21.0, of the planned stand at 26.9; lowest health until then 86 percent at 21.0
+   Striker melee victim (time, who, yd from the planned stand): []
+   Striker struck by the party from None, killed []
+== we: begin 8.3, turn back 16.4, stands [18.3, 105.6, 250.2], read to 136; begin again within 1 s: 0
+      8.5 called waits entry 244941 arrive_s 6.9 proj_kill_s 131.5 proj_survival_s 130.5 drawing True
+     11.1 called fits  entry 244941 arrive_s 10.5 proj_kill_s 129.0 proj_survival_s -1.0 drawing True
+     11.1 errand Tret 244941 after begin 2.8 yd 46 detour_yd 26
+     14.4 use Tret 244941 used errand True
+   way rows with result errand: [] ; way rows {'hold': 6, 'gave_up': 1, 'clear': 3}
+   tagger ['Saed'] tag rows [(8.4, 'tag', 'Saed'), (13.3, 'tag_cast', 'Saed'), (13.3, 'tagged', 'Saed'), (13.3, 'tag', 'Saed'), (16.8, 'tag_cast', 'Saed'), (16.8, 'tagged', 'Saed'), (16.8, 'tag', 'Saed'), (17.8, 'tag_cast', 'Saed'), (17.8, 'tagged', 'Saed'), (17.8, 'tag', 'Saed'), (18.8, 'tag_cast', 'Saed'), (18.8, 'tag_done', 'Saed')]
+   tank health lost in the 5 s after the turn back: 4 percent
+   deaths []
+   first damage {'Viad': 11.8, 'Kuko': 12.3, 'Saed': 13.3, 'Tret': 21.1, 'Tufl': 21.6}
+   user Tret used at 14.4, within 8 yd of the tank at 21.7, of the planned stand at 21.7; lowest health until then 80 percent at 18.7
+   Striker melee victim (time, who, yd from the planned stand): []
+   Striker struck by the party from None, killed []
+== ve: begin 8.2, turn back 15.6, stands [16.8, 249.4, 368.8], read to 279; begin again within 1 s: 0
+      0.2 called fits  entry 244941 arrive_s 30.4 proj_kill_s 47.0 proj_survival_s -1.0 drawing False
+      8.5 errand Tret 244941 after begin 0.2 yd 64 detour_yd 23
+      9.5 errand Tufl 244941 after begin 1.2 yd 64 detour_yd 22
+     12.0 errand Tret 244941 after begin 3.7 yd 53 detour_yd 24
+     16.1 use Tret 244941 used errand True
+    234.8 errand Kuko 245638 after begin 226.6 yd 31 detour_yd 37
+    239.6 use Kuko 245638 used errand True
+   way rows with result errand: [] ; way rows {'hold': 1, 'clear': 4, 'round': 2, 'trail': 3}
+   tagger ['Saed'] tag rows [(8.2, 'tag', 'Saed'), (13.0, 'tag_cast', 'Saed'), (13.1, 'tagged', 'Saed'), (13.1, 'tag', 'Saed'), (16.5, 'tag_cast', 'Saed'), (16.5, 'tagged', 'Saed'), (16.5, 'tag', 'Saed'), (17.5, 'tag_cast', 'Saed'), (17.5, 'tagged', 'Saed'), (17.5, 'tag', 'Saed'), (18.5, 'tag_cast', 'Saed'), (18.5, 'tag_done', 'Saed')]
+   tank health lost in the 5 s after the turn back: 15 percent
+   deaths []
+   first damage {'Viad': 11.8, 'Kuko': 12.3, 'Saed': 13.0, 'Tret': 23.1, 'Tufl': 23.4}
+   user Tret used at 16.1, within 8 yd of the tank at 24.1, of the planned stand at 24.1; lowest health until then 84 percent at 19.2
+   Striker hits Viad: 12 from 31.4 to 53.5, 12 percent of health
+   Striker hits Tret: 11 from 44.7 to 54.7, 127 percent of health
+   Striker hits Saed: 11 from 23.2 to 33.2, 85 percent of health
+   Striker melee victim (time, who, yd from the planned stand): [(31.4, 'Viad', 10), (33.4, 'Viad', 7), (35.4, 'Viad', 7), (37.4, 'Viad', 7), (39.4, 'Viad', 7), (41.5, 'Viad', 11), (45.5, 'Viad', 13), (49.5, 'Viad', 14)]
+   Striker struck by the party from 26.2, killed [55.1]
+== wc: begin 8.1, turn back 17.3, stands [17.7, 340.6, 1469.3], read to 371; begin again within 1 s: 0
+      0.2 called fits  entry 244941 arrive_s 30.4 proj_kill_s 54.5 proj_survival_s -1.0 drawing False
+      8.4 called waits entry 244941 arrive_s 7.0 proj_kill_s 132.0 proj_survival_s 129.5 drawing True
+    330.3 errand Tret 245638 after begin 322.2 yd 29 detour_yd 31
+    332.6 use Tret 245638 used errand True
+   way rows with result errand: [] ; way rows {'round': 3, 'trail': 6, 'back': 7, 'clear': 4, 'hold': 1}
+   tagger ['Saed'] tag rows [(8.1, 'tag', 'Saed'), (13.1, 'tag_cast', 'Saed'), (13.1, 'tagged', 'Saed'), (13.1, 'tag', 'Saed'), (16.5, 'tag_cast', 'Saed'), (16.6, 'tagged', 'Saed'), (16.6, 'tag', 'Saed'), (17.5, 'tag_cast', 'Saed'), (17.6, 'tagged', 'Saed'), (17.6, 'tag', 'Saed'), (18.5, 'tag_cast', 'Saed'), (18.6, 'tag_done', 'Saed')]
+   tank health lost in the 5 s after the turn back: 18 percent
+   deaths []
+   first damage {'Saed': 13.1, 'Viad': 17.2, 'Tret': 17.7, 'Kuko': 22.3, 'Tufl': 23.3}
+== vc: begin 8.3, turn back 14.9, stands [17.0, 69.8, 234.8], read to 100; begin again within 1 s: 0
+      0.2 called fits  entry 244941 arrive_s 30.3 proj_kill_s 47.0 proj_survival_s -1.0 drawing False
+      8.6 errand Tret 244941 after begin 0.3 yd 61 detour_yd 22
+      9.6 errand Tufl 244941 after begin 1.3 yd 59 detour_yd 24
+     13.9 use Tufl 244941 used errand True
+   way rows with result errand: [] ; way rows {}
+   tagger ['Saed'] tag rows [(8.3, 'tag', 'Saed'), (13.0, 'tag_cast', 'Saed'), (13.0, 'tagged', 'Saed'), (13.0, 'tag', 'Saed'), (16.5, 'tag_cast', 'Saed'), (16.5, 'tagged', 'Saed'), (16.5, 'tag', 'Saed'), (17.5, 'tag_cast', 'Saed'), (17.5, 'tag_done', 'Saed')]
+   tank health lost in the 5 s after the turn back: 11 percent
+   deaths []
+   first damage {'Viad': 11.7, 'Kuko': 12.3, 'Saed': 13.0, 'Tret': 17.1, 'Tufl': 24.0}
+   user Tufl used at 13.9, within 8 yd of the tank at 21.6, of the planned stand at 33.2; lowest health until then 72 percent at 25.1
+   Striker melee victim (time, who, yd from the planned stand): []
+   Striker struck by the party from None, killed []
+== wf: begin 8.2, turn back 15.6, stands [16.0, 115.9, 266.4], read to 146; begin again within 1 s: 0
+      0.2 called fits  entry 244941 arrive_s 30.4 proj_kill_s 54.5 proj_survival_s -1.0 drawing False
+      8.5 called waits entry 244941 arrive_s 7.1 proj_kill_s 131.5 proj_survival_s 130.0 drawing True
+   way rows with result errand: [] ; way rows {'trail': 1, 'clear': 1}
+   tagger ['Saed'] tag rows [(8.2, 'tag', 'Saed'), (12.9, 'tag_cast', 'Saed'), (12.9, 'tagged', 'Saed'), (12.9, 'tag', 'Saed'), (17.1, 'tag_cast', 'Saed'), (17.1, 'tagged', 'Saed'), (17.1, 'tag', 'Saed'), (18.1, 'tag_cast', 'Saed'), (18.1, 'tagged', 'Saed'), (18.1, 'tag', 'Saed'), (19.1, 'tag_cast', 'Saed'), (19.1, 'tag_done', 'Saed')]
+   tank health lost in the 5 s after the turn back: 17 percent
+   deaths []
+   first damage {'Saed': 12.9, 'Viad': 15.8, 'Tret': 16.5, 'Kuko': 20.4, 'Tufl': 22.2}
+== vf: begin 8.3, turn back 16.5, stands [17.9, 65.1, 210.3], read to 95; begin again within 1 s: 0
+      0.3 called fits  entry 244941 arrive_s 30.2 proj_kill_s 47.0 proj_survival_s -1.0 drawing False
+      8.3 errand Tret 244941 after begin 0.1 yd 62 detour_yd 22
+      9.8 errand Tufl 244941 after begin 1.6 yd 60 detour_yd 22
+     12.4 errand Tret 244941 after begin 4.1 yd 41 detour_yd 26
+     15.7 use Tret 244941 used errand True
+   way rows with result errand: [] ; way rows {}
+   tagger ['Saed'] tag rows [(8.3, 'tag', 'Saed'), (13.1, 'tag_cast', 'Saed'), (13.1, 'tagged', 'Saed'), (13.1, 'tag', 'Saed'), (16.7, 'tag_cast', 'Saed'), (16.7, 'tagged', 'Saed'), (16.7, 'tag', 'Saed'), (17.7, 'tag_cast', 'Saed'), (17.7, 'tag_done', 'Saed')]
+   tank health lost in the 5 s after the turn back: 0 percent
+   deaths []
+   first damage {'Viad': 11.9, 'Kuko': 12.3, 'Saed': 13.1, 'Tufl': 20.7, 'Tret': 21.2}
+   user Tret used at 15.7, within 8 yd of the tank at 21.7, of the planned stand at 21.7; lowest health until then no damage taken
+   Striker melee victim (time, who, yd from the planned stand): []
+   Striker struck by the party from None, killed []

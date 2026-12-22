@@ -563,7 +563,7 @@ private:
                 bool StandOwn = false;      // a `Party` stand's own pack: the gather's last legs, never drawn early from range
                 bool Promoted = false;      // it stood on the way to another leg's creature and is drawn before it
                 bool TakenAlong = false;    // it stood on the way and joined the gather: no pull of the chain's own
-                uint32 JoinedMs = 0;        // a carry gather: when the leg's pack joined the fight (0: not yet)
+                uint32 JoinedMs = 0;        // a gather: when the leg's pack joined the fight (0: not yet)
                 bool Closed = false;        // creatures that stand close every way to it and the party does not live through them now
                 float MarginYd = -1.0f;     // the margin past the aggro radius its way round keeps (negative: the walk's own)
                 float ReachYd = 0.0f;       // its way round ends this near the creature, which notices the puller or is taunted from there (0: at it)

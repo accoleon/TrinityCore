@@ -71,6 +71,8 @@ namespace
     /// A guard caster this close to the stand's priority enemy (beyond its body) is in interrupt reach of the dealers striking that one:
     /// it needs no dealer of its own.
     constexpr float GuardBesidePriorityYards = 5.0f;
+    // A summoner that runs to the tank, or casts a few steps off it, is struck before it stands in the stack.
+    constexpr float StandSummonerYards = 14.0f;
     /// A stand's guard caster outside its pack gets the tagger's guard only within this of the pack.
     constexpr float StandFarGuardYards = 20.0f;
     /// A dealer's rate counts only after this much of its fight (its first casts are no rate yet).
@@ -203,7 +205,8 @@ namespace
                     continue;
                 if (BotDungeonDetail::IsEncounterBoss(creature))
                     return nullptr;
-                if (tank->GetExactDist2d(creature) - creature->GetCombatReach() <= StandCleaveYards && !Contains(killFirst, creature->GetEntry())
+                float const stackYd = BotPullApproachOrders::SummonsKillFirst(creature) ? StandSummonerYards : StandCleaveYards;
+                if (tank->GetExactDist2d(creature) - creature->GetCombatReach() <= stackYd && !Contains(killFirst, creature->GetEntry())
                     && tank->IsValidAttackTarget(creature) && !creature->HasBreakableByDamageCrowdControlAura()
                     && !creature->IsImmunedToDamage(SPELL_SCHOOL_MASK_ALL) && std::find(stack.begin(), stack.end(), creature) == stack.end())
                     stack.push_back(creature);
@@ -1003,6 +1006,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
         party.AddShield = policy && policy->BossShieldAura != 0;
         party.Trash = !policy && !carryBoss;
         party.HasPriority = priorityEnemy != nullptr;
+        party.Summoner = priorityEnemy && BotPullApproachOrders::SummonsKillFirst(priorityEnemy);
         if (party.Trash)
         {
             std::set<ObjectGuid> fighting;
@@ -1357,6 +1361,11 @@ Unit* BotAI::RunTargetOrder()
             refusal = Reason::TargetDead;
         else if (escort && me->GetHealthPct() < BotCasterEscort::STAY_HEALTH_PCT)
             refusal = Reason::Busy;
+        else if (escort && _escortNoWay == target->GetGUID())
+        {
+            _escortNoWay.Clear();
+            refusal = Reason::Range;
+        }
         else if (!hold && !IsAssistTargetInReach(target, !escort))
         {
             auto const blocked = _sightBlocked.find(target->GetGUID());
@@ -1449,11 +1458,18 @@ bool BotAI::UpdateCasterEscort()
         {
             float const angle = goal.GetAbsoluteAngle(me);
             float const yd = std::max(0.5f, stopYd - 0.5f);
-            float const x = goal.GetPositionX() + yd * std::cos(angle), y = goal.GetPositionY() + yd * std::sin(angle);
+            float x = goal.GetPositionX() + yd * std::cos(angle), y = goal.GetPositionY() + yd * std::sin(angle);
             float z = goal.GetPositionZ();
             me->UpdateAllowedPositionZ(x, y, z);
-            if (!BotFloor::StepRefused(me, x, y, z))
-                motion->MovePoint(0, x, y, z);
+            if (BotFloor::StepRefused(me, x, y, z))
+            {
+                // No way to it over this floor: the order is refused at its next read, and the member's own movement goes on.
+                _escortNoWay = _targetOrder.Target;
+                return false;
+            }
+            // Straight through a lasting ground area the avoidance would halt it at the rim, tick after tick.
+            LegRoundGround(x, y, z);
+            motion->MovePoint(0, x, y, z);
             _escortGoal = goal;
         }
         return true;

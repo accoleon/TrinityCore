@@ -1,0 +1,26 @@
+pe no stand
+pa stand 1797941058921 deaths [] wipe None done20 123 done60 321
+pb stand 1797941063351 deaths [(53.4, 'Feral'), (77.1, 'Feral'), (103.3, 'Arms')] wipe None done20 116 done60 285
+pc stand 1797941087558 deaths [] wipe None done20 81 done60 271
+pd stand 1797941109782 deaths [(40.3, 'healer'), (41.9, 'Arms'), (55.2, 'Feral'), (57.7, 'Outlaw'), (62.1, 'tank')] wipe [55.24] done20 120 done60 272
+pf stand 1797941141892 deaths [(37.2, 'Arms'), (37.5, 'healer'), (38.1, 'Outlaw'), (50.2, 'Feral'), (62.0, 'tank'), (175.3, 'healer')] wipe [38.246] done20 102 done60 223
+pa healer:14/26 Feral:21/9 Arms:26/2 Outlaw:16/1 per5 [1, 11, 29, 46, 37, 27, 30, 25, 30, 32, 19, 13, 20] wipe None
+pb healer:45/None Feral:29/8 Arms:22/1 Outlaw:11/0 per5 [1, 9, 34, 45, 29, 27, 27, 22, 26, 27, 18, 10, 11] wipe None
+pc healer:19/13 Feral:22/13 Arms:41/7 Outlaw:28/7 per5 [1, 4, 14, 27, 37, 31, 22, 23, 19, 31, 21, 29, 14] wipe None
+pd healer:15/1 Feral:14/3 Arms:24/2 Outlaw:26/4 per5 [2, 16, 39, 27, 38, 24, 27, 21, 19, 14, 14, 23, 10] wipe [55.24]
+pf healer:86/25 Feral:39/4 Arms:65/7 Outlaw:22/1 per5 [1, 9, 29, 35, 29, 30, 26, 18, 17, 11, 9, 7, 4] wipe [38.246]
+p.pkl median yd 23 median arrival 5.5
+engaged to struck, median 0.5015000000000003 over 2 s 17 of 78
+pa Spirit last hit 200 Feast ticks s 20 Effigies ['4-16', '27-41'] Matriarch>1.5M 2
+pb Spirit last hit 110 Feast ticks s 20 Effigies ['20-39', '46-69', '70-90'] Matriarch>1.5M 1
+    Feral 53.4 maxhp 909 heal6 826 [('Hunger', 1238725, 1347), ('Striker', 1238439, 389)]
+    Feral 77.1 maxhp 909 heal6 391 [('Hunger', 1238725, 801), ('Striker', 1238439, 648), ('Gatherer', 1297699, 187)]
+pc Spirit last hit 200 Feast ticks s 10 Effigies ['17-24', '41-53'] Matriarch>1.5M 1
+pd Spirit last hit 62 Feast ticks s 11 Effigies ['5-16', '29-45', '55-70'] Matriarch>1.5M 1
+    healer 40.3 maxhp 1041 heal6 1741 [('Striker', 1238439, 1304), ('Hunger', 1238725, 996), ('Gatherer', 1297699, 237)]
+    Arms 41.9 maxhp 998 heal6 1017 [('Hunger', 1238725, 1172), ('Gatherer', 1297701, 330), ('Gatherer', 1297699, 283)]
+    Feral 55.2 maxhp 909 heal6 821 [('Striker', 1238439, 1522), ('Gatherer', 1297699, 271)]
+pf Spirit last hit 192 Feast ticks s 24 Effigies ['4-14', '29-63', '59-66'] Matriarch>1.5M 1
+    Arms 37.2 maxhp 998 heal6 1251 [('Striker', 1238439, 1569), ('Hunger', 1238725, 829)]
+    healer 37.5 maxhp 1041 heal6 1806 [('Striker', 1238439, 1347), ('Hunger', 1238725, 1008), ('Gatherer', 1297699, 237)]
+    Outlaw 38.1 maxhp 954 heal6 1127 [('Hunger', 1238725, 1072), ('Striker', 1238439, 1031)]

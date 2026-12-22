@@ -25,6 +25,7 @@
 #include <limits>
 #include <map>
 #include <queue>
+#include <set>
 #include <utility>
 #include <vector>
 
@@ -241,6 +242,28 @@ namespace BotForcesRules
                 if (out[to] < 0.0)
                     open.emplace(yd + more, to);
         }
+        return out;
+    }
+
+    /// A creature of a pull taken because it closed a way: the pack it stands in, and whether that pack's fight has begun (it
+    /// fights or is dead).
+    struct WayCreature
+    {
+        uint32 Pack = 0;
+        bool Begun = false;
+    };
+    /// The creatures of such a pull that leave it: once one pack's fight has begun, the packs that stand untouched. The way is
+    /// judged again without the first pack, and what still closes it is taken again.
+    inline std::vector<std::size_t> WayRest(std::vector<WayCreature> const& creatures)
+    {
+        std::set<uint32> begun;
+        for (WayCreature const& creature : creatures)
+            if (creature.Begun)
+                begun.insert(creature.Pack);
+        std::vector<std::size_t> out;
+        for (std::size_t i = 0; i < creatures.size() && !begun.empty(); ++i)
+            if (!begun.count(creatures[i].Pack))
+                out.push_back(i);
         return out;
     }
 }

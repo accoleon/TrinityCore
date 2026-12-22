@@ -70,10 +70,11 @@ namespace BotCasterEscort
         return leftMs <= walkMs + (held ? SPENT_MS : ARRIVE_READY_MS);
     }
 
-    /// How many of \a dealers living damage dealers may be away as escorts at once: one always stays.
-    inline std::size_t MaxAway(std::size_t dealers)
+    /// How many of \a dealers living damage dealers may be away as escorts at once: one always stays, and all but one while the party
+    /// strikes a creature that summons kill-first creatures (\a summoner).
+    inline std::size_t MaxAway(std::size_t dealers, bool summoner = false)
     {
-        return std::min<std::size_t>(MAX_ESCORTS, dealers > 1 ? dealers - 1 : dealers);
+        return std::min<std::size_t>(summoner ? 1 : MAX_ESCORTS, dealers > 1 ? dealers - 1 : dealers);
     }
 
     struct Disk

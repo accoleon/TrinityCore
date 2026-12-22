@@ -1,0 +1,63 @@
+| creature | value | retail | ours | ours/retail |
+|---|---|---|---|---|
+| Territorial Matriarch | swing interval, s | 2.01 (2.00-2.52) n11066 | 2.01 (2.00-2.01) n3321 | 1.00 |
+| Territorial Matriarch | intervals over 2.3 s / under 1.7 s | 0.21 / 0.00 | 0.06 / 0.00 | |
+| Territorial Matriarch | swings a second in its fight (over 6 s) | 0.414 in 27820 s | 0.424 in 8175 s | 1.02 |
+| Territorial Matriarch | landed share; share at another than the tank | 0.56; 0.00 | 0.31; 0.01 | |
+| Territorial Matriarch | size over the base swing | 0.7:38% 0.8:9% 0.9:14% 1.0:18% 1.9:4% n6494 | 0.9:79% 1.0:9% n1057 | |
+| Curious Yearling | swing interval, s | 2.01 (1.99-3.49) n4799 | 2.01 (2.00-2.05) n2229 | 1.00 |
+| Curious Yearling | intervals over 2.3 s / under 1.7 s | 0.18 / 0.00 | 0.08 / 0.00 | |
+| Curious Yearling | swings a second in its fight (over 6 s) | 0.361 in 15623 s | 0.365 in 6882 s | 1.01 |
+| Curious Yearling | landed share; share at another than the tank | 0.57; 0.01 | 0.36; 0.01 | |
+| Curious Yearling | size over the base swing | 0.7:18% 0.8:21% 0.9:23% 1.0:38% n3209 | 0.9:80% 1.0:20% n911 | |
+| Thornclaw Gatherer | swing interval, s | 2.01 (2.00-3.39) n19909 | 2.01 (2.00-2.41) n7002 | 1.00 |
+| Thornclaw Gatherer | intervals over 2.3 s / under 1.7 s | 0.26 / 0.00 | 0.11 / 0.00 | |
+| Thornclaw Gatherer | swings a second in its fight (over 6 s) | 0.391 in 53176 s | 0.416 in 17447 s | 1.06 |
+| Thornclaw Gatherer | landed share; share at another than the tank | 0.54; 0.00 | 0.37; 0.01 | |
+| Thornclaw Gatherer | size over the base swing | 0.7:42% 0.8:13% 0.9:20% 1.0:25% n11296 | 0.9:90% 1.0:10% n2673 | |
+| Earthwhisper Tender | swing interval, s | 3.01 (2.00-6.42) n3487 | 2.01 (2.00-4.11) n2030 | 0.67 |
+| Earthwhisper Tender | intervals over 2.3 s / under 1.7 s | 0.60 / 0.00 | 0.25 / 0.00 | |
+| Earthwhisper Tender | swings a second in its fight (over 6 s) | 0.225 in 17342 s | 0.283 in 7841 s | 1.26 |
+| Earthwhisper Tender | landed share; share at another than the tank | 0.55; 0.00 | 0.34; 0.01 | |
+| Earthwhisper Tender | size over the base swing | 0.7:40% 0.8:15% 0.9:20% 1.0:25% n2139 | 0.9:86% 1.0:14% n762 | |
+| Keen-Eyed Striker | swing interval, s | 2.01 (2.00-3.02) n7363 | 2.01 (2.00-2.02) n2615 | 1.00 |
+| Keen-Eyed Striker | intervals over 2.3 s / under 1.7 s | 0.19 / 0.00 | 0.07 / 0.00 | |
+| Keen-Eyed Striker | swings a second in its fight (over 6 s) | 0.391 in 19720 s | 0.408 in 6751 s | 1.04 |
+| Keen-Eyed Striker | landed share; share at another than the tank | 0.56; 0.00 | 0.34; 0.03 | |
+| Keen-Eyed Striker | size over the base swing | 0.7:42% 0.8:16% 0.9:20% 1.0:22% n4297 | 0.9:87% 1.0:12% n941 | |
+| Keen-Eyed Striker (perch) | swings | 117 | 0 | |
+| Avatar of Determination | swing interval, s | 2.40 (2.00-6.54) n1880 | 2.01 (2.00-6.14) n549 | 0.84 |
+| Avatar of Determination | intervals over 2.3 s / under 1.7 s | 0.57 / 0.00 | 0.25 / 0.00 | |
+| Avatar of Determination | swings a second in its fight (over 6 s) | 0.298 in 6606 s | 0.315 in 1812 s | 1.06 |
+| Avatar of Determination | landed share; share at another than the tank | 0.59; 0.00 | 0.28; 0.02 | |
+| Avatar of Determination | size over the base swing | 0.7:43% 0.8:12% 0.9:20% 1.0:24% n1167 | 0.9:85% 1.0:14% n160 | |
+| Frigid Mauler | swing interval, s | 2.01 (2.00-3.87) n10160 | 2.01 (2.00-3.32) n1528 | 1.00 |
+| Frigid Mauler | intervals over 2.3 s / under 1.7 s | 0.25 / 0.00 | 0.16 / 0.00 | |
+| Frigid Mauler | swings a second in its fight (over 6 s) | 0.359 in 29683 s | 0.391 in 4053 s | 1.09 |
+| Frigid Mauler | landed share; share at another than the tank | 0.55; 0.00 | 0.34; 0.01 | |
+| Frigid Mauler | size over the base swing | 0.7:39% 0.8:14% 0.9:21% 1.0:26% n5909 | 0.9:92% 1.0:8% n547 | |
+| Frostfang | swing interval, s | 2.00 (1.91-2.51) n21044 | 2.00 (1.26-2.01) n3110 | 1.00 |
+| Frostfang | intervals over 2.3 s / under 1.7 s | 0.13 / 0.10 | 0.07 / 0.20 | |
+| Frostfang | swings a second in its fight (over 6 s) | 0.404 in 54616 s | 0.461 in 7043 s | 1.14 |
+| Frostfang | landed share; share at another than the tank | 0.56; 0.00 | 0.37; 0.01 | |
+| Frostfang | size over the base swing | 0.7:31% 0.8:19% 0.9:22% 1.0:27% n12426 | 0.9:87% 1.0:13% n1194 | |
+| Glacial Revenant | swing interval, s | 2.01 (2.00-2.85) n3629 | 2.01 (2.00-2.61) n1213 | 1.00 |
+| Glacial Revenant | intervals over 2.3 s / under 1.7 s | 0.18 / 0.00 | 0.12 / 0.00 | |
+| Glacial Revenant | swings a second in its fight (over 6 s) | 0.399 in 9562 s | 0.409 in 3070 s | 1.03 |
+| Glacial Revenant | landed share; share at another than the tank | 0.53; 0.00 | 0.38; 0.04 | |
+| Glacial Revenant | size over the base swing | 0.7:31% 0.8:17% 0.9:22% 1.0:30% n2038 | 0.9:89% 1.0:11% n473 | |
+| Terra Rumbler | swing interval, s | 2.01 (2.00-2.81) n4983 | 2.01 (2.00-2.29) n1109 | 1.00 |
+| Terra Rumbler | intervals over 2.3 s / under 1.7 s | 0.25 / 0.00 | 0.10 / 0.00 | |
+| Terra Rumbler | swings a second in its fight (over 6 s) | 0.394 in 13061 s | 0.417 in 2729 s | 1.06 |
+| Terra Rumbler | landed share; share at another than the tank | 0.57; 0.00 | 0.33; 0.01 | |
+| Terra Rumbler | size over the base swing | 0.7:45% 0.8:14% 0.9:19% 1.0:22% n2933 | 0.9:89% 1.0:11% n374 | |
+| Stormbound Mystic | swings | 1845 | 0 | |
+| Ruthless Totemcaller | swings | 6199 | 0 | |
+| Grizzled Warbringer | swings | 2936 | 0 | |
+| Loyal Saberfang | swings | 3651 | 0 | |
+| Spirit of Hunger | swing interval, s | 2.36 (2.00-6.23) n948 | 2.01 (2.00-6.98) n1571 | 0.85 |
+| Spirit of Hunger | intervals over 2.3 s / under 1.7 s | 0.51 / 0.00 | 0.21 / 0.00 | |
+| Spirit of Hunger | swings a second in its fight (over 6 s) | 0.283 in 3755 s | 0.320 in 5141 s | 1.13 |
+| Spirit of Hunger | landed share; share at another than the tank | 0.59; 0.01 | 0.24; 0.01 | |
+| Spirit of Hunger | size over the base swing | 0.7:49% 0.8:12% 0.9:17% 1.0:22% n630 | 0.9:84% 1.0:15% n397 | |
+| Grizzled Warbringer (rider) | swings | 3320 | 0 | |

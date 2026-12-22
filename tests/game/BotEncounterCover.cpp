@@ -16,6 +16,7 @@
  */
 
 #include "tc_catch2.h"
+#include "BotEncounter.h"
 #include "BotEncounterCover.h"
 #include <cmath>
 
@@ -114,4 +115,15 @@ TEST_CASE("BotEncounter cover: an announced cast opens the window within the lea
     REQUIRE(BotEncounter::CoverWindowHolds(0xFFFFF000u, wrapEnd));
     REQUIRE(BotEncounter::CoverWindowHolds(2000, wrapEnd));
     REQUIRE_FALSE(BotEncounter::CoverWindowHolds(9000, wrapEnd));
+}
+
+TEST_CASE("BotEncounter::AddArenaLimit lets a member reach an add at the arena's rim", "[BotEncounterCover]")
+{
+    using BotEncounter::AddArenaLimit;
+    CHECK(AddArenaLimit(29.0f, 10.0f, 1.5f, 1.5f) == 29.0f);                    // well inside
+    CHECK(AddArenaLimit(29.0f, 28.0f, 1.5f, 1.5f) == Catch::Approx(33.0f));     // round an add inside the rim
+    CHECK(AddArenaLimit(29.0f, 28.0f, 6.0f, 1.5f) == Catch::Approx(35.0f));     // ... at most 6 yd past the rim
+    CHECK(AddArenaLimit(29.0f, 36.0f, 1.5f, 1.5f) == Catch::Approx(34.5f));     // the near side of one past the rim
+    CHECK(AddArenaLimit(29.0f, 29.5f, 1.5f, 1.5f) == 29.0f);
+    CHECK(AddArenaLimit(29.0f, 40.0f, 1.5f, 1.5f) == 29.0f);                    // too far out to follow
 }

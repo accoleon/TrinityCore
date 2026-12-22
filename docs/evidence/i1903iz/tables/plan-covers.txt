@@ -1,0 +1,52 @@
+run7 kwa 2:HTT(0.1) 3:Rally(0.1) 4:SLT(0.28) 5:HTT(0.1) | 3:SLT(0.1) 5:HTT(0.1) 6:Rally(0.1) | 5:HTT(0.1) 6:Rally(0.2) || 2:Feint 3:Barkskin+,Feint 4:DbtS,Feint 5:Feint 6:Astral,Feint,SurvInst+
+run7 kwb 2:Rally(0.18) 3:HTT(0.1) 5:SLT(0.18) 6:HTT(0.1) | 3:HTT(0.1) 4:SLT(0.2) 5:SLT(0.18) 6:HTT(0.1) | 5:SLT(0.18) 6:HTT(0.1) 7:Rally(0.32) || 2:DbtS,Feint 3:Feint 4:Astral,Barkskin+,Feint 5:DbtS,Feint 6:Feint,SurvInst+
+run7 kwc 2:SLT(0.22) 3:HTT(0.1) 5:Rally(0.1) 6:HTT(0.1) | 3:HTT(0.1) 5:Rally(0.1) 6:HTT(0.1) 7:SLT(0.4) | 5:Rally(0.1) 6:HTT(0.1) || 2:Feint,SurvInst 3:Feint 4:Astral,Barkskin+,DbtS,Feint 5:Feint 6:Feint
+run7 kwf 2:HTT(0.1) 3:Rally(0.1) 5:HTT(0.1) 6:SLT(0.1) | 3:SLT(0.1) 5:HTT(0.1) 6:Rally(0.1) | 5:HTT(0.1) 6:Rally(0.1) || 2:Feint 3:Feint 4:Astral,Barkskin+,DbtS,Feint 5:Feint 6:Feint,SurvInst+
+run7 kwd 3:HTT(0.1) 4:SLT(0.3) 5:Rally(0.2) 6:HTT(0.1) | 3:HTT(0.1) 4:SLT(0.3) 5:Rally(0.2) 6:HTT(0.1) | 4:SLT(0) 5:Rally(0.2) 6:HTT(0.1) || 2:Astral,Feint 3:Feint 4:DbtS,Feint,SurvInst 5:Astral,Feint 6:Barkskin+,Feint
+run7 kwe 2:Rally(0.18) 3:HTT(0.1) 5:SLT(0.18) 6:HTT(0.1) | 3:HTT(0.1) 5:SLT(0.18) 6:HTT(0.1) | 5:SLT(0.18) 6:HTT(0.1) || 2:DbtS,Feint 3:Feint 4:Astral,Barkskin+,Feint 5:Feint 6:Feint
+run8 kwa 2:SLT(0.22) 3:HTT(0.1) 5:Rally(0.1) 6:HTT(0.1) | 3:HTT(0.1) 5:Rally(0.1) 6:HTT(0.1) | 5:Rally(0.1) 6:HTT(0.1) || 2:Feint,SurvInst 3:Feint 4:Astral,Barkskin+,DbtS,Feint 5:Feint 6:Feint
+run8 kwd 2:Rally(0.1) 3:HTT(0.1) 5:SLT(0.1) 6:HTT(0.1) 7:Rally(0.4) | 3:HTT(0.1) 5:SLT(0.1) 6:HTT(0.1) 7:Rally(0.4) | 5:SLT(0.1) 6:HTT(0.1) 7:Rally(0.4) || 2:Feint 3:Feint 4:Astral,Barkskin+,Feint 5:Feint 6:Feint
+run8 kwc 2:HTT(0.1) 3:SLT(0.1) 5:HTT(0.1) 6:Rally(0.22) | 3:SLT(0.1) 5:HTT(0.1) 6:Rally(0.22) |  || 2:Feint 3:Barkskin,Feint 4:DbtS,Feint 5:Feint 6:Astral,Feint
+run8 kwf 2:HTT(0.1) 3:Rally(0.1) 5:HTT(0.1) 6:SLT(0.1) | 3:SLT(0.1) 5:HTT(0.1) 6:Rally(0.1) |  || 2:Feint 3:Barkskin,Feint 4:DbtS,Feint 5:Feint 6:Barkskin+,Feint
+run8 kwb 2:Rally(0.18) 3:HTT(0.1) 5:SLT(0.18) 6:HTT(0.1) | 3:HTT(0.1) 5:SLT(0.18) 6:HTT(0.1) | 5:SLT(0.18) 6:HTT(0.1) || 2:DbtS,Feint 3:Barkskin,Feint 4:Astral,Feint 5:Feint 6:Barkskin+,Feint
+run8 kwe 2:SLT(0.1) 3:HTT(0.1) 5:Rally(0.1) | 3:HTT(0.1) 5:Rally(0.1) 6:HTT(0.1) | 5:Rally(0.1) 6:HTT(0.1) || 2:Feint 3:Feint 4:Astral,Barkskin+,Feint 5:Feint
+base kqa 2:HTT(0.1) 3:Rally(0.1) 4:SLT(0.4) 5:HTT(0.1) | 3:SLT(0.1) 5:HTT(0.1) 6:Rally(0.1) | 5:HTT(0.1) 6:Rally(0.2) || 2:Feint 3:Feint 4:Barkskin+,DbtS,Feint 5:Feint 6:Astral,Barkskin+,Feint
+base kqb 2:HTT(0.1) 3:Rally(0.1) 4:SLT(0.4) 5:HTT(0.1) | 3:Rally(0.1) 5:HTT(0.1) 6:SLT(0.1) | 5:HTT(0.13) 6:SLT(0.13) || 2:Feint 3:Feint 4:Astral,DbtS,Feint 5:Feint 6:Feint
+base kqd 2:Rally(0.18) 3:HTT(0.1) 5:SLT(0.18) 6:HTT(0.1) 7:Rally(0.32) | 3:HTT(0.1) 5:SLT(0.18) 6:HTT(0.1) 7:Rally(0.32) | 5:SLT(0.18) 6:HTT(0.1) 7:Rally(0.32) || 2:DbtS,Feint 3:Feint 4:Astral,Barkskin+,Feint 5:Feint 6:Feint
+base kqe 2:SLT(0.1) 3:HTT(0.1) 5:Rally(0.18) 6:HTT(0.1) | 3:HTT(0.1) 5:Rally(0.18) 6:HTT(0.1) | 5:Rally(0.23) 6:HTT(0.13) || 2:Feint 3:Feint 4:Astral,Feint 5:DbtS,Feint 6:Feint
+base kqc 3:HTT(0.1) 4:SLT(0.2) 5:Rally(0.18) 6:HTT(0.1) | 3:HTT(0.1) 4:Rally(0.2) 5:SLT(0.18) 6:HTT(0.1) | 4:SLT(0.1) 5:Rally(0.18) 6:HTT(0.2) || 2:DbtS,Feint 3:Feint 4:Barkskin+,Feint 5:DbtS,Feint 6:Astral,Feint,SurvInst+
+base kqg 2:Rally(0.18) 3:HTT(0.1) 5:SLT(0.18) 6:HTT(0.1) | 3:HTT(0.22) 5:SLT(0.18) 6:HTT(0.1) | 5:SLT(0.18) 6:HTT(0.1) || 2:DbtS,Feint 3:Feint 4:Astral,Feint 5:Feint 6:Barkskin+,Feint+
+base kqf 2:HTT(0.1) 3:SLT(0.1) 4:Rally(0.4) 5:HTT(0.1) | 3:SLT(0.1) 5:HTT(0.1) 6:Rally(0.1) | 5:HTT(0.1) 6:Rally(0.1) || 2:Feint 3:Feint 4:Astral,DbtS,Feint 5:Feint 6:Barkskin+,Feint
+base kqi 2:HTT(0.1) 3:Rally(0.1) 4:SLT(0.4) 5:HTT(0.1) | 3:SLT(0.1) 5:HTT(0.1) 6:Rally(0.1) | 5:HTT(0.1) 6:Rally(0.1) || 2:Feint 3:Feint 4:Astral,DbtS,Feint 5:Feint+ 6:Barkskin+,Feint
+change kra 2:HTT(0.1) 3:Rally(0.1) 4:SLT(0.4) 5:HTT(0.1) | 3:SLT(0.1) 5:HTT(0.1) 6:Rally(0.1) | 5:HTT(0.1) 6:Rally(0.1) || 2:Feint 3:Feint 4:Astral,DbtS,Feint 5:Feint+ 6:Barkskin+,Feint
+change krd 2:HTT(0.1) 3:Rally(0.1) 4:SLT(0.4) 5:HTT(0.1) | 3:Rally(0.1) 5:HTT(0.1) 6:SLT(0.1) | 5:HTT(0.1) 6:SLT(0.2) || 2:Feint 3:Feint 4:DbtS,Feint,SurvInst 5:Feint 6:Astral,Barkskin+,Feint
+change krg 2:SLT(0.2) 3:HTT(0.1) 4:Rally(0.1) 6:HTT(0.1) | 3:HTT(0.1) 4:Rally(0.1) 6:HTT(0.1) | 4:Rally(0.1) 6:HTT(0.1) || 2:Astral,Feint 3:Feint 4:Feint,SurvInst+ 5:DbtS,Feint 6:Barkskin+,Feint
+change krc 3:HTT(0.1) 4:SLT(0.2) 5:Rally(0.18) 6:HTT(0.1) | 3:HTT(0.1) 4:SLT(0.2) 5:Rally(0.18) 6:HTT(0.1) | 4:SLT(0.2) 5:Rally(0.18) 6:HTT(0.1) || 2:DbtS,Feint,SurvInst 3:Feint 4:Astral,Barkskin+,Feint 5:DbtS,Feint 6:Feint
+change krb 3:HTT(0.1) 4:SLT(0.2) 5:Rally(0.18) 6:HTT(0.1) | 3:HTT(0.1) 4:SLT(0.2) 5:Rally(0.18) 6:HTT(0.1) | 4:SLT(0.2) 5:Rally(0.18) 6:HTT(0.1) || 2:DbtS,Feint 3:Feint 4:Astral,Barkskin+,Feint 5:DbtS,Feint 6:Feint
+change kre 3:HTT(0.1) 4:SLT(0.2) 5:Rally(0.18) 6:HTT(0.1) | 3:HTT(0.1) 4:SLT(0.2) 5:Rally(0.18) 6:HTT(0.1) | 4:SLT(0.2) 5:Rally(0.18) 6:HTT(0.1) || 2:DbtS,Feint 3:Feint 4:Astral,Barkskin+,Feint 5:DbtS,Feint 6:Feint,SurvInst+
+change krf 2:SLT(0.18) 3:HTT(0.1) 5:Rally(0.18) 6:HTT(0.1) 7:SLT(0.2) | 3:HTT(0.1) 5:Rally(0.18) 6:HTT(0.1) 7:SLT(0.2) | 5:Rally(0.18) 6:HTT(0.2) 7:SLT(0.1) || 2:DbtS,Feint 3:Feint 4:Feint,SurvInst 5:DbtS,Feint 6:Astral,Feint
+change krh 2:HTT(0.1) 3:SLT(0.1) 5:HTT(0.1) 6:Rally(0.1) | 3:SLT(0.1) 5:HTT(0.1) 6:Rally(0.1) | 5:HTT(0.1) 6:Rally(0.2) || 2:Feint 3:Feint 4:Barkskin+,DbtS,Feint 5:Feint 6:Barkskin,Feint
+z kzb 2:Rally(0.4) 3:HTT(0.1) 4:SLT(0.1) 6:HTT(0.1) 7:Rally(0) | 3:HTT(0.1) 4:SLT(0.1) 6:HTT(0.1) 7:Rally(0) | 4:SLT(0.1) 6:HTT(0.1) 7:Rally(0) || 2:Astral,DbtS,Feint,SurvInst 3:Feint 4:Feint 5:Astral,Barkskin+,DbtS,Feint 6:Feint
+z kza 2:Rally(0.4) 3:HTT(0.1) 4:SLT(0.1) 6:HTT(0.1) 7:Rally(0) | 3:HTT(0.1) 4:SLT(0.1) 6:HTT(0.1) 7:Rally(0) |  || 2:Astral,DbtS,Feint,SurvInst 3:Feint 4:Feint 5:Astral,Barkskin+,Feint 6:Feint
+z kzd 2:Rally(0.4) 3:HTT(0.1) 4:SLT(0.1) 6:HTT(0.1) 7:Rally(0) | 3:HTT(0.1) 4:SLT(0.1) 6:HTT(0.1) 7:Rally(0) | 4:SLT(0.1) 6:HTT(0.1) 7:Rally(0) || 2:Astral,DbtS,Feint,SurvInst 3:Feint 4:Feint 5:Astral,DbtS,Feint 6:Feint
+z kzc 2:Rally(0.4) 3:HTT(0.1) 4:SLT(0.1) 6:HTT(0.1) 7:Rally(0) | 3:HTT(0.1) 4:SLT(0.1) 6:HTT(0.1) 7:Rally(0) |  || 2:Astral,DbtS,Feint 3:Feint 4:Feint 5:Astral,Barkskin+,DbtS,Feint 6:Feint
+z kze 2:Rally(0.28) 3:HTT(0.22) 4:SLT(0.1) 6:HTT(0.1) 7:Rally(0) | 3:HTT(0.22) 4:SLT(0.1) 6:HTT(0.1) 7:Rally(0.1) | 4:SLT(0.1) 6:HTT(0.1) 7:Rally(0) || 2:Astral,DbtS,Feint 3:Feint 4:Feint 5:Astral,DbtS,Feint 6:Feint
+z kzf 2:Rally(0.28) 3:HTT(0.1) 4:SLT(0.22) 6:HTT(0.1) 7:Rally(0) | 3:HTT(0.13) 4:SLT(0.13) 6:HTT(0.13) 7:Rally(0) | 4:SLT(0.13) 6:HTT(0.13) 7:Rally(0.13) 9:HTT(0) || 2:Astral,DbtS,Feint 3:Feint 4:Feint 5:Astral,DbtS,Feint 6:Feint
+z kzh 2:Rally(0.28) 3:HTT(0.1) 4:SLT(0.22) 6:HTT(0) 7:Rally(0) | 3:HTT(0.1) 4:SLT(0.22) 6:HTT(0.1) 7:Rally(0) | 4:SLT(0.22) 6:HTT(0.1) 7:Rally(0) || 2:Astral,DbtS,Feint 3:Barkskin+,Feint 4:Feint,SurvInst 5:Astral,DbtS,Feint 6:Barkskin+,Feint
+z kzj 2:SLT(0.28) 3:HTT(0.1) 4:Rally(0.22) 6:HTT(0.1) 7:SLT(0) | 3:HTT(0.1) 4:Rally(0.22) 6:HTT(0.1) 7:SLT(0) | 4:Rally(0) 6:HTT(0.1) 7:SLT(0) || 2:Astral,DbtS,Feint 3:Feint 4:Feint 5:Astral,DbtS,Feint 6:Feint
+z kzk 2:SLT(0.28) 3:HTT(0.1) 4:Rally(0.22) 6:HTT(0.1) 7:SLT(0) | 3:HTT(0.1) 4:Rally(0.22) 6:HTT(0.1) 7:SLT(0) | 4:Rally(0.1) 6:HTT(0.1) 7:SLT(0) || 2:Astral,DbtS,Feint 3:Feint 4:Barkskin+,Feint 5:Astral,DbtS,Feint 6:Feint
+z kzi 3:Rally(0.1) 4:HTT(0.2) 6:SLT(0.1) 7:HTT(0) 8:Rally(0) | 3:Rally(0.1) 4:HTT(0.2) 6:SLT(0.1) 7:HTT(0) 8:Rally(0) | 4:HTT(0.2) 6:SLT(0.1) 7:HTT(0) || 2:DbtS,Feint 3:Feint 4:Astral,Feint 5:DbtS,Feint 6:Feint
+z kzg 3:Rally(0.1) 4:HTT(0.2) 6:SLT(0.1) 7:HTT(0) 8:Rally(0) | 3:Rally(0.1) 4:HTT(0.2) 6:SLT(0.1) 7:HTT(0) 8:Rally(0) | 4:HTT(0.2) 6:SLT(0.1) 7:HTT(0) 8:Rally(0) || 2:DbtS,Feint,SurvInst 3:Feint 4:Astral,Feint 5:DbtS,Feint 6:Feint
+z kzl 2:Rally(0.1) 3:HTT(0.1) 5:SLT(0.1) 6:HTT(0.1) 7:Rally(0) | 3:HTT(0.1) 5:SLT(0.1) 6:HTT(0.1) 7:Rally(0) | 5:SLT(0.13) 6:HTT(0.27) 7:Rally(0) || 2:Feint 3:Feint 4:DbtS,Feint 5:Feint 6:Astral,Feint
+y kyi 2:Rally(0.1) 3:HTT(0.1) 5:SLT(0.1) 6:HTT(0.1) 7:Rally(0) | 3:HTT(0.1) 5:SLT(0.1) 6:HTT(0.1) 7:Rally(0) | 5:SLT(0.1) 6:HTT(0.1) 7:Rally(0) || 2:Feint 3:Feint 4:Astral,DbtS,Feint 5:Feint 6:Barkskin+,Feint
+y kyc 2:Rally(0.1) 3:HTT(0.1) 5:SLT(0.1) 6:HTT(0.1) 7:Rally(0) | 3:HTT(0.1) 5:SLT(0.1) 6:HTT(0.1) 7:Rally(0) | 5:SLT(0.1) 6:HTT(0.1) 7:Rally(0) || 2:Feint 3:Feint 4:Astral,DbtS,Feint 5:Feint 6:Feint
+y kyg 2:Rally(0.22) 3:HTT(0.1) 5:SLT(0.1) 6:HTT(0) 7:Rally(0) | 3:HTT(0.1) 5:SLT(0.1) 6:HTT(0.1) 7:Rally(0) | 5:SLT(0.1) 6:HTT(0.1) 7:Rally(0) || 2:Feint 3:Feint 4:Astral,DbtS,Feint 5:Feint 6:Feint
+y kyl 2:Rally(0.1) 3:HTT(0.1) 5:SLT(0.1) 6:HTT(0) 7:Rally(0) | 3:HTT(0.1) 5:SLT(0.1) 6:HTT(0.1) 7:Rally(0) | 5:SLT(0.1) 6:HTT(0.1) 7:Rally(0) || 2:Feint 3:Feint 4:Astral,DbtS,Feint 5:Feint 6:Feint
+y kyd 2:Rally(0.1) 3:HTT(0.1) 5:SLT(0.1) 6:HTT(0.1) 7:Rally(0) | 3:HTT(0.1) 5:SLT(0.1) 6:HTT(0.1) 7:Rally(0) | 5:SLT(0.1) 6:HTT(0.1) 7:Rally(0) || 2:Feint 3:Feint 4:Astral,DbtS,Feint 5:Feint 6:Feint
+y kyb 2:SLT(0.22) 3:HTT(0.1) 5:Rally(0.1) 6:HTT(0.1) 7:SLT(0) | 3:HTT(0.1) 5:Rally(0.1) 6:HTT(0.1) 7:SLT(0) | 5:Rally(0.1) 6:HTT(0.1) 7:SLT(0) || 2:Feint 3:Feint 4:Astral,DbtS,Feint 5:Feint 6:Feint
+y kya 2:Rally(0.1) 3:HTT(0.1) 5:SLT(0.1) 6:HTT(0.1) 7:Rally(0) | 3:HTT(0.1) 5:SLT(0.1) 6:HTT(0.1) 7:Rally(0) | 5:SLT(0.1) 6:HTT(0.1) 7:Rally(0) || 2:Feint 3:Feint 4:Astral,DbtS,Feint 5:Feint 6:Feint
+y kyh 2:Rally(0.22) 3:HTT(0.1) 5:SLT(0.1) 6:HTT(0.1) 7:Rally(0) | 3:HTT(0.22) 5:SLT(0.1) 6:HTT(0.1) 7:Rally(0) | 5:SLT(0.1) 6:HTT(0.1) 7:Rally(0) || 2:Feint 3:Feint,SurvInst+ 4:Astral,DbtS,Feint 5:Feint,Feint+ 6:Barkskin+,Feint
+y kyj 2:Rally(0.1) 3:HTT(0.1) 5:SLT(0.1) 6:HTT(0) 7:Rally(0) | 3:HTT(0.1) 5:SLT(0.1) 6:HTT(0.1) 7:Rally(0) | 5:SLT(0.1) 6:HTT(0.1) 7:Rally(0) || 2:Feint 3:Feint 4:Astral,DbtS,Feint,SurvInst 5:Feint 6:Barkskin+,Feint
+y kyk 2:Rally(0.1) 3:HTT(0.1) 5:SLT(0.1) 6:HTT(0) 7:Rally(0) | 3:HTT(0.1) 5:SLT(0.1) 6:HTT(0.1) 7:Rally(0) | 5:SLT(0.1) 6:HTT(0.1) 7:Rally(0) || 2:Feint 3:Feint 4:Astral,DbtS,Feint 5:Feint 6:Feint
+y kye 2:Rally(0.22) 3:HTT(0.1) 5:SLT(0.1) 6:HTT(0) 7:Rally(0) | 3:HTT(0.1) 5:SLT(0.1) 6:HTT(0.1) 7:Rally(0) | 5:SLT(0.1) 6:HTT(0.1) 7:Rally(0) || 2:Feint 3:Feint 4:Astral,DbtS,Feint 5:Feint 6:Barkskin+,Feint
+y kyf 2:Rally(0.1) 3:HTT(0.1) 5:SLT(0.1) 6:HTT(0.1) 7:Rally(0) | 3:HTT(0.1) 5:SLT(0.1) 6:HTT(0.1) 7:Rally(0) | 5:SLT(0.1) 6:HTT(0.1) 7:Rally(0) || 2:Feint 3:Feint 4:Astral,DbtS,Feint 5:Feint 6:Feint

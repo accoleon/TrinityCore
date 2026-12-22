@@ -3755,6 +3755,9 @@ void Spell::cancel(SpellCastResult result /*= SPELL_FAILED_INTERRUPTED*/, Option
             CancelGlobalCooldown();
             SendCastResult(result, nullptr, nullptr, failedBy);
             SendInterrupted(result, resultOther, failedBy);
+            // The swing timers of an enemy start anew when its cast ends, a stopped cast as well as a finished one (Spell::_cast).
+            if (m_caster->IsCreature() && !m_caster->ToCreature()->IsControlledByPlayer() && IsAutoActionResetSpell())
+                ResetCombatTimers();
             break;
         case SPELL_STATE_LAUNCHED:
             SendInterrupted(result, resultOther, failedBy);

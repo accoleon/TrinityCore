@@ -147,3 +147,13 @@ TEST_CASE("BotForcesRules::Ways chains short walks", "[BotForcesRules]")
     CHECK(ways[3] == NO_WAY);
     CHECK(Ways(4, edges, 0, [](std::size_t a, std::size_t b) { return a == 1 && b == 2; })[2] == Catch::Approx(50.0));
 }
+
+TEST_CASE("BotForcesRules::WayRest: the first pack fought may open the way, the others leave the pull", "[BotForcesRules]")
+{
+    // Nobody fights yet: all stay.
+    CHECK(WayRest({ { 0, false }, { 0, false }, { 1, false } }).empty());
+    CHECK(WayRest({ { 0, false }, { 1, true }, { 1, false }, { 0, false } }) == std::vector<std::size_t>{ 0, 3 });
+    CHECK(WayRest({ { 0, true }, { 1, true } }).empty());
+    CHECK(WayRest({ { 0, true }, { 0, false } }).empty());
+    CHECK(WayRest({}).empty());
+}

@@ -995,18 +995,13 @@ bool BotAI::UpdateEncounterArena()
     BotPerf::Scope const perfScope(BotPerf::Id::EncounterArena);
     BotEncounter::Policy const* const policy = me->IsAlive() && me->IsInCombat() && me->GetGroup() ? BotEncounter::ActiveArena(me) : nullptr;
     float const yd = policy ? std::hypot(me->GetPositionX() - policy->Arena.X, me->GetPositionY() - policy->Arena.Y) : 0.0f;
-    // A bot fighting an add that stands inside the rim (an Echo of Jawae, 49 yd out on the 50 yd floor) stands where it
-    // reaches it: its spot round the add lies up to the add's reach and its own past the add, a few yards past the rim.
-    constexpr float ArenaAddReachSlackYd = 2.0f;
-    constexpr float ArenaAddReachMaxYd = 6.0f;
+    // A bot fighting an add stands where it reaches it, a few yards past the rim too (`AddArenaLimit`).
     float limit = policy ? policy->Arena.Radius : 0.0f;
     if (Unit* const victim = policy ? me->GetVictim() : nullptr; victim && BotEncounter::IsPriorityAddInCombat(victim)
         && !BotEncounter::IsWalkingSpreadAdd(victim))
     {
         float const victimYd = std::hypot(victim->GetPositionX() - policy->Arena.X, victim->GetPositionY() - policy->Arena.Y);
-        if (victimYd <= policy->Arena.Radius)
-            limit = std::min(std::max(limit, victimYd + victim->GetCombatReach() + me->GetCombatReach() + ArenaAddReachSlackYd),
-                policy->Arena.Radius + ArenaAddReachMaxYd);
+        limit = BotEncounter::AddArenaLimit(limit, victimYd, victim->GetCombatReach(), me->GetCombatReach());
     }
     // A tank at the spot the guide places it at (`tank_at`), past the rim too, or on its last yards to it.
     if (policy && yd > limit && sBotLfgMgr->IsPartyTank(me))
@@ -1043,6 +1038,16 @@ std::vector<BotGroundWalk::Disk> BotAI::LastingGround(WorldObject const* except)
     std::vector<BotGroundWalk::Disk> ground;
     for (BotHazard::Hazard const& hazard : BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE))
     {
+        // A creature that wanders within a few yards covers them as an area does, out to where an escape from it starts.
+        if (BotHazard::StaysAbout(hazard) && hazard.Source && hazard.Source != except)
+        {
+            float x = 0.0f;
+            float y = 0.0f;
+            BotHazard::GetCentre(hazard, x, y);
+            ground.push_back({ x + hazard.MoveDirX * hazard.MoveLeftYd * 0.5f, y + hazard.MoveDirY * hazard.MoveLeftYd * 0.5f,
+                hazard.Radius + hazard.SourceReach() + me->GetCombatReach() + BotHazard::COMBAT_TRIGGER_MARGIN + hazard.MoveLeftYd * 0.5f });
+            continue;
+        }
         if (!hazard.Source || hazard.Source == except || hazard.Frontal || hazard.Moving || hazard.HalfWidth > 0.0f || hazard.HasPoint
             || hazard.LandsAtMs || (!hazard.Source->IsAreaTrigger() && !hazard.Source->IsDynObject()))
             continue;
@@ -1288,7 +1293,8 @@ Optional<bool> BotAI::ExecuteSoakOrder()
     if (!hazards.empty() && !hitOutside && (inside || float(BotOrder::Diff(mine->LandMs, now) - BOT_SOAK_ORDER_REACTION_MS) > walkMs + 250.0f))
     {
         float const angle = centre->GetAbsoluteAngle(me);
-        if (BotHazard::WalkMeetsWanderer(me, hazards, centre->GetPositionX() + OffsetYd * std::cos(angle),
+        // The walk itself goes round a creature that stays about where it is (`MoveIntoSoak`).
+        if (BotHazard::WalkMeetsWanderer(me, BotHazard::WithoutStayers(hazards), centre->GetPositionX() + OffsetYd * std::cos(angle),
             centre->GetPositionY() + OffsetYd * std::sin(angle)))
         {
             _encounterSoakWalking = false;

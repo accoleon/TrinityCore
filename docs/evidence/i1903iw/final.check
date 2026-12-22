@@ -1,0 +1,8 @@
+db world "SELECT StaticFlags1 & 256 FROM creature_template_difficulty WHERE Entry = 245567" == 256
+db world "SELECT COUNT(*) FROM updates WHERE name = '2026_12_22_01_world_den_starvation_effigy_sessile.sql'" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name LIKE '%i1903ip_wave_a%'" == 0
+db world "SELECT COUNT(*) FROM updates WHERE name LIKE '%i1903iw_wave_a%'" == 0
+db world "SELECT COUNT(*) FROM creature WHERE map = 2825" == 330
+db world "SELECT COUNT(*) FROM information_schema.tables WHERE table_name LIKE 'gz_removed%'" == 0
+db "SELECT COUNT(*) FROM characters WHERE name LIKE 'Viadok%' OR name LIKE 'Kukokarn%' OR name LIKE 'Tuflashor%' OR name LIKE 'Tretrarrei%' OR name LIKE 'Saedragli%'" == 0
+log Server.log "FATAL|Missing name" == 0

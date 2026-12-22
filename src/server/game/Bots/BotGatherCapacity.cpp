@@ -1070,6 +1070,15 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
     std::vector<uint32> order;
     for (auto const& [key, creatures] : byPull)
         order.push_back(key);
+    // An added pull stands among the route's where it is fought, not where its number puts it.
+    auto const place = [&](uint32 key)
+    {
+        for (std::size_t i = 0; i < route->Pulls.size(); ++i)
+            if (route->Pulls[i].Number == key / UNIT_SLOTS)
+                return i;
+        return route->Pulls.size();
+    };
+    std::stable_sort(order.begin(), order.end(), [&](uint32 a, uint32 b) { return place(a) < place(b); });
 
     // The pack of the pull's head is always taken (else the committed pack's units).
     std::set<uint32> base;

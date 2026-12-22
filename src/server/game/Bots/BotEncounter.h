@@ -20,6 +20,8 @@
 
 #include "BotTankAt.h"
 #include "Define.h"
+#include "ObjectGuid.h"
+#include <algorithm>
 #include <string>
 #include <vector>
 
@@ -345,6 +347,21 @@ namespace BotEncounter
     /// every other unit. A walking add outside the disc (a Restless Amani on a ledge round the Soulcoil Well) is not
     /// the party's fight yet: nobody leaves the boss or the floor for it.
     bool OnArenaFloor(Unit const* unit);
+    /// How far from an arena's centre a member fighting a priority add may stand, all in yards. An add inside the rim: as far as
+    /// its spot round the add lies, a few yards past the rim. An add up to AddPastRimMaxYd past the rim (a floor wider than its
+    /// circle on one side): the add's near side, since the floor holds the way from the centre to the add. Else the rim.
+    inline constexpr float AddPastRimMaxYd = 10.0f;
+    inline float AddArenaLimit(float radius, float addYd, float addReach, float ownReach)
+    {
+        constexpr float SlackYd = 2.0f;
+        constexpr float PastRimYd = 6.0f;
+        if (addYd <= radius)
+            return std::min(std::max(radius, addYd + addReach + ownReach + SlackYd), radius + PastRimYd);
+        return addYd <= radius + AddPastRimMaxYd ? std::max(radius, addYd - addReach) : radius;
+    }
+    /// Whether `unit` is a priority add standing past the rim of `bot`'s arena, by at most AddPastRimMaxYd; `inward` is the
+    /// bearing from it to the arena's centre.
+    bool PriorityAddPastRim(Player const* bot, Unit const* unit, float& inward);
 
     /// The walking add of the encounter engaged near `bot` (its barrier up, still walking) that a grip (30 yd) pulls at
     /// least 5 yd further from the boss's home: the one nearest the home among those arriving within 8 s. None while a

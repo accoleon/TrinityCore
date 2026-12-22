@@ -458,6 +458,13 @@ namespace BotDungeonPrepRules
         return yd <= legYd && pathYd <= legYd * 1.25f;
     }
 
+    /// Whether a walk tick asks which waypoints lie behind the puller: the path's first tick (\a opened: the pulls before it
+    /// took the puller along the path without walking it) and the first one after a fight or a hold (\a gap).
+    constexpr bool AsksWaypointBehind(bool opened, bool gap)
+    {
+        return opened || gap;
+    }
+
     /// The drinks a member that drinks is stocked with at a run's start: none while it carries \a low or more,
     /// else up to \a stack.
     constexpr uint32 DrinksToSupply(uint32 carried, uint32 low, uint32 stack)

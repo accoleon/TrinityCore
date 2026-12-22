@@ -149,6 +149,9 @@ Unit* BotRotationMgr::ResolvePeelTarget(Player* bot, float range) const
             continue;
         if (mob->HasAuraTypeWithCaster(SPELL_AURA_MOD_TAUNT, bot->GetGUID()))
             continue;
+        // A taunt brings nothing that never walks (Starvation Effigy).
+        if (Creature const* const creature = mob->ToCreature(); creature && creature->IsSessile())
+            continue;
         // An encounter's walking add goes to its goal whatever its threat: a taunt on it is spent for nothing.
         if (BotEncounter::IsWalkingSpreadAdd(mob))
             continue;

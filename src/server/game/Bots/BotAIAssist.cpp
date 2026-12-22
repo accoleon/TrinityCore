@@ -1120,12 +1120,14 @@ bool BotAI::AssistHoldsForThreat(Unit* target, Player* anchor)
             };
 
             // An enemy the bot cannot attack (an encounter add that chases the player it fixates, with no threat
-            // to win) is not a fight the bot's damage can take from the tank: its threat share holds nothing.
+            // to win) is not a fight the bot's damage can take from the tank: its threat share holds nothing. Nor does a
+            // kill-first creature beside the target: the party kills it whoever it turns to.
             auto consider = [&](Unit* enemy)
             {
                 if (!enemy || !enemy->IsAlive() || !ThreatManager::CanHaveThreatList(enemy))
                     return;
-                if (enemy != target && !me->IsValidAttackTarget(enemy))
+                if (enemy != target && (!me->IsValidAttackTarget(enemy)
+                        || BotInstanceController::IsKillFirst(enemy->GetMapId(), enemy->GetEntry())))
                     return;
                 if (!heldByReference(enemy))
                     return;
@@ -1157,10 +1159,9 @@ bool BotAI::AssistHoldsForThreat(Unit* target, Player* anchor)
             float const targetShare = mine / hers;
             bool const overSingle = single > 0.0f && targetShare >= single && heldByReference(target);
 
-            // The AoE case is several enemies of the party's fight at once:
-            // the reference holds a dps to 50% there whatever its share of the
-            // single target is, because a mob peeled off the pull with AoE is
-            // the same rip.
+            // Several enemies of the party's fight at once: an enemy peeled off the pull with area damage is the same rip, so the
+            // worst share holds the bot. An enemy turns on a melee member at 110% of its victim's threat; a line far below that
+            // leaves the member idle for the length of a stand while its area damage runs ahead on one creature of the pack.
             bool const overAoe = !encounterKill && aoe > 0.0f && shared > 1 && worst >= aoe;
 
             hold = overSingle || overAoe;
@@ -1428,10 +1429,10 @@ void BotAI::UpdateChainGatherAssist()
     float const reach = PostureReach(me, posture);
     // While the puller draws the gather and brings it back (`PullGatherPhase` 1) a damage dealer other than the stand's
     // tagger holds its damage on what the puller drew until the pack reaches the stand: it fights only a creature that
-    // attacks a member other than the puller. The tagger fights what it tagged and the healer is left alone, as the
-    // reference party's Outlaw hits the gather from its tags on.
-    bool const drawing = sBotDungeonMgr->PullGatherPhase(me) == 1 && !BotPullChainOrders::IsTagger(me)
-        && !sBotRotationMgr->IsPartyHealer(me);
+    // attacks a member other than the puller. The tagger fights what it tagged, as the reference party's Outlaw hits the gather
+    // from its tags on. The healer holds its damage too: a creature the puller drew by walking near it has no threat on the
+    // puller yet, and the healer's first damage turns it on the healer (the reference healer casts none before the stand).
+    bool const drawing = sBotDungeonMgr->PullGatherPhase(me) == 1 && !BotPullChainOrders::IsTagger(me);
     // At the stand (`PullGatherPhase` 2) a melee member waits on the stack for the creatures still running to the puller: a
     // chase out to one spends its gap closers and area strikes away from the pack.
     bool const closing = posture == CombatPosture::Melee && sBotDungeonMgr->PullGatherPhase(me) == 2;

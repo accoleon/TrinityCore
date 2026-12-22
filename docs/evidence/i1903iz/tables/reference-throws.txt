@@ -1,0 +1,16 @@
+Rq8vjW6TXLaMwYPA#1 ['Brewma', 'Feral', 'Restor', 'Arms', 'Outlaw'] 
+  waves (index,hits):n {(1, 2): 3, (1, 3): 2, (2, 2): 2, (2, 3): 3, (3, 3): 5} two of one wave on one member 0 
+  hits a member a Supplies {0: 3, 1: 8, 2: 10, 3: 4} overlap of full neighbouring waves Counter({2: 2, 3: 1}) by member Counter({'Restor': 12, 'Brewma': 10, 'Feral': 8, 'Outlaw': 5, 'Arms': 5})
+7gZwzt2h9YMVcFTQ#4 ['Arms', 'Retrib', 'Subtle', 'Restor', 'Blood'] 
+  waves (index,hits):n {(1, 2): 4, (1, 3): 2, (2, 2): 1, (2, 3): 5, (3, 2): 1, (3, 3): 5} two of one wave on one member 0 
+  hits a member a Supplies {0: 5, 1: 7, 2: 13, 3: 5} overlap of full neighbouring waves Counter({2: 5}) by member Counter({'Blood': 13, 'Restor': 12, 'Subtle': 10, 'Retrib': 7, 'Arms': 6})
+2hWPTdbq1fjvVR6H#24 ['Arms', 'Subtle', 'Restor', 'Blood', 'Retrib'] 
+  waves (index,hits):n {(1, 2): 3, (1, 3): 4, (2, 0): 1, (2, 3): 6, (3, 0): 1, (3, 3): 6} two of one wave on one member 0 
+  hits a member a Supplies {0: 2, 1: 13, 2: 7, 3: 8} overlap of full neighbouring waves Counter({2: 8, 1: 1}) by member Counter({'Subtle': 16, 'Retrib': 14, 'Restor': 10, 'Blood': 8, 'Arms': 6})
+KdxzMVGT7PgJZ4LW#4 ['Restor', 'Arms', 'Guardi', 'Subtle', 'Havoc'] 
+  waves (index,hits):n {(1, 3): 4, (2, 2): 3, (2, 3): 1, (3, 3): 4} two of one wave on one member 0 
+  hits a member a Supplies {0: 5, 1: 3, 2: 6, 3: 6} overlap of full neighbouring waves Counter({2: 1, 3: 1}) by member Counter({'Subtle': 9, 'Havoc': 8, 'Guardi': 8, 'Arms': 5, 'Restor': 3})
+g1yVTahJpmx7ndZk#33 ['Restor', 'Arms', 'Guardi', 'Frost', 'Subtle'] 
+  waves (index,hits):n {(1, 2): 6, (2, 3): 6, (3, 3): 6} two of one wave on one member 0 
+  hits a member a Supplies {0: 4, 1: 8, 2: 14, 3: 4} overlap of full neighbouring waves Counter({2: 5, 1: 1}) by member Counter({'Subtle': 13, 'Restor': 11, 'Frost': 9, 'Guardi': 8, 'Arms': 7})
+binomial expectation of 0..3 with p .6: [0.064, 0.288, 0.432, 0.216] overlap 1,2,3 at random: [0.3, 0.6, 0.1]

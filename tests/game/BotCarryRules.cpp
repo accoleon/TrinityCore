@@ -58,6 +58,11 @@ TEST_CASE("Carry rules: the puller strikes the pack it drew before it leaves it"
     CHECK_FALSE(StrikesOn(0, 0));
     // A creature that cannot be struck does not hold the walk.
     CHECK_FALSE(StrikesOn(1, 4000));
+    // A gather drawn to its stand waits less, and not at a health that stops the drawing.
+    CHECK(GatherStrikesOn(1, 2499, true));
+    CHECK_FALSE(GatherStrikesOn(1, 2500, true));
+    CHECK_FALSE(GatherStrikesOn(0, 0, true));
+    CHECK_FALSE(GatherStrikesOn(1, 0, false));
 }
 
 TEST_CASE("Carry rules: the stand lies on the way, short of the boss", "[botcarry]")

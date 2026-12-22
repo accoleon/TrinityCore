@@ -18,6 +18,8 @@
 #include "tc_catch2.h"
 
 #include "BotPullChainRules.h"
+#include <cmath>
+#include <utility>
 #include <vector>
 
 using namespace BotPullChainRules;
@@ -135,7 +137,8 @@ TEST_CASE("BotPullChainRules: at the wait point a member stands, and only a chas
     REQUIRE(WaitMoveOf(6.1f, true) == WaitMove::Walk);
     REQUIRE(WaitMoveOf(6.0f, true) == WaitMove::Settle);
     REQUIRE(WaitMoveOf(6.0f, false) == WaitMove::Stand);
-    REQUIRE(FightPlaces(false, 40.0f));
+    REQUIRE(FightPlaces(false, 25.0f));
+    REQUIRE_FALSE(FightPlaces(false, 40.0f));
     REQUIRE(FightPlaces(true, 6.0f));
     REQUIRE_FALSE(FightPlaces(true, 6.1f));
     REQUIRE(InMembersFight(26.0f));
@@ -227,4 +230,29 @@ TEST_CASE("BotPullChainRules: a member on its way to the stand does not go back 
     // It stops outside the reach of a creature the puller has still to draw, and walks on past one farther off.
     REQUIRE(StopsShort(27.0f, 20.0f));
     REQUIRE_FALSE(StopsShort(40.0f, 20.0f));
+}
+
+TEST_CASE("BotPullChainRules: a member's walk to the stand counts the trail's way round", "[bots][pullchain]")
+{
+    // The tank's trail along three sides of a 40 yd square; the stand at its end.
+    std::vector<std::pair<float, float>> const trail = { { 0.0f, 0.0f }, { 0.0f, 40.0f }, { 40.0f, 40.0f }, { 40.0f, 0.0f } };
+    auto const walk = [&](float x, float y)
+    {
+        auto const yd = [&](uint32 i, float ax, float ay) { return std::hypot(trail[i].first - ax, trail[i].second - ay); };
+        return TrailWalkYd(uint32(trail.size()), std::hypot(40.0f - x, 0.0f - y), [&](uint32 i) { return yd(i, x, y); },
+            [&](uint32 i) { return yd(i, 40.0f, 0.0f); }, [&](uint32 i) { return yd(i, trail[i + 1].first, trail[i + 1].second); });
+    };
+    REQUIRE(walk(0.0f, 0.0f) == 120.0f);
+    REQUIRE(walk(0.0f, 40.0f) == 80.0f);
+    // At the trail's end, or with no trail: straight.
+    REQUIRE(walk(40.0f, 10.0f) == 10.0f);
+    REQUIRE(TrailWalkYd(0, 25.0f, [](uint32) { return 0.0f; }, [](uint32) { return 0.0f; }, [](uint32) { return 0.0f; }) == 25.0f);
+}
+
+TEST_CASE("BotPullChainRules: a member leaves the trail for its own way to the stand when that is clear and shorter", "[bots][pullchain]")
+{
+    REQUIRE(TakesOwnWay(true, 60.0f, 136.0f));
+    REQUIRE_FALSE(TakesOwnWay(false, 60.0f, 136.0f));
+    REQUIRE_FALSE(TakesOwnWay(true, 140.0f, 136.0f));
+    REQUIRE_FALSE(TakesOwnWay(true, -1.0f, 136.0f));
 }

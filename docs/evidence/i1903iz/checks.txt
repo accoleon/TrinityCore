@@ -1,0 +1,19 @@
+$ tests/run-offline-tests.sh /tmp/iz-tests2 (in the builder, new work directory)
+All tests passed (749786 assertions in 769 test cases)
+
+$ bot-state-teardown.py --ref slice/i1903iz
+PASS  trinitycore slice/i1903iz: 0 finding(s)
+bot-state-teardown: ok (0 failing)
+$ bot-event-log-schema.py
+PASS  trinitycore slice/i1903iz vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+bot-event-log-schema: ok (0 failing)
+$ wow-sql-migration check
+characters files=368 applied=368 pending=0 newest=2026_12_22_01_characters_bot_gather_incoming_enrage.sql
+auth files=53 applied=53 pending=0 newest=2026_12_19_00_auth.sql
+hotfixes files=30 applied=30 pending=0 newest=2026_12_13_00_hotfixes.sql
+verdict: ok
+$ boot: Missing name / FATAL / ASSERT
+0	Missing name
+0	FATAL
+0	ASSERT
+rev ok: i1903iz runs fcaab39ce9fd (its tree HEAD)

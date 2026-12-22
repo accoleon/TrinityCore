@@ -63,6 +63,14 @@ namespace BotCarryRules
     {
         return unstruck && sinceJoinedMs < STRIKE_MS;
     }
+    /// The same for a gather that is fought where it is drawn to: until the tank has threat on each of the \a untouched creatures of
+    /// the pack it walked to, at most the seconds a pack taunted from 30 yd takes into Keg Smash's 15 yd, and only while the tank's
+    /// health lets it draw (\a drawsOn).
+    constexpr unsigned GATHER_STRIKE_MS = 2500;
+    constexpr bool GatherStrikesOn(unsigned untouched, unsigned sinceJoinedMs, bool drawsOn)
+    {
+        return untouched && drawsOn && sinceJoinedMs < GATHER_STRIKE_MS;
+    }
 
     /// The walk left to the boss from where its pack is fought until the boss can be pulled (the Mythic+ logs: 40 to 52 yd, the
     /// damage dealers strike the pack there while a member spends the gate's last uses).

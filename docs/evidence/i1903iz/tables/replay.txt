@@ -1,0 +1,96 @@
+== old
+run7 1 kwa kill | 2:HTT 3:SLT 4:- 5:HTT 6:Rally 7:- |
+run7 2 kwb kill | 2:Rally 3:HTT 4:- 5:SLT 6:HTT |
+run7 3 kwc kill | 2:SLT 3:HTT 4:- 5:Rally 6:HTT |
+run7 4 kwf kill | 2:HTT 3:SLT 4:- 5:HTT 6:Rally |
+run7 5 kwd kill | 2:- 3:HTT 4:SLT 5:Rally 6:HTT |
+run7 6 kwe wipe | 2:Rally 3:HTT 4:- 5:SLT 6:HTT 7:Rally 8:- |
+run7 7 kwe wipe | 2:HTT 3:- 4:SLT 5:HTT 6:Rally 7:- |
+run8 8 kwa wipe | 2:SLT 3:HTT 4:- 5:Rally 6:HTT 7:SLT 8:- |
+run8 9 kwd kill | 2:SLT 3:HTT 4:- 5:Rally 6:HTT 7:SLT |
+run8 10 kwc kill | 2:HTT 3:SLT 4:- 5:HTT 6:Rally 7:- |
+run8 11 kwf kill | 2:SLT 3:HTT 4:- 5:Rally 6:HTT 7:SLT |
+run8 12 kwb kill | 2:- 3:HTT 4:SLT 5:Rally 6:HTT 7:- |
+run8 13 kwa kill | 2:HTT 3:Rally 4:SLT 5:- 6:HTT 7:- |
+run8 14 kwe wipe | 2:SLT 3:HTT 4:- 5:Rally |
+base 15 kqa kill | 2:HTT 3:SLT 4:- 5:HTT 6:Rally 7:- |
+base 16 kqb kill | 2:HTT 3:SLT 4:- 5:HTT 6:Rally 7:- 8:SLT |
+base 17 kqd kill | 2:Rally 3:HTT 4:- 5:SLT 6:HTT 7:Rally |
+base 18 kqe wipe | 2:SLT 3:HTT 4:- 5:Rally 6:HTT 7:SLT 8:- |
+base 19 kqc kill | 2:Rally 3:HTT 4:- 5:SLT 6:HTT |
+base 20 kqg kill | 2:- 3:HTT 4:SLT 5:Rally 6:HTT 7:- |
+base 21 kqf wipe | 2:SLT 3:HTT 4:- 5:Rally 6:HTT 7:SLT |
+base 22 kqe kill | 2:SLT 3:HTT 4:- 5:Rally 6:HTT 7:SLT |
+base 23 kqi kill | 2:HTT 3:SLT 4:- 5:HTT 6:Rally 7:- |
+base 24 kqf kill | 2:HTT 3:SLT 4:- 5:HTT 6:Rally |
+change 25 kra kill | 2:HTT 3:SLT 4:- 5:HTT 6:Rally |
+change 26 krd kill | 2:HTT 3:SLT 4:- 5:HTT 6:Rally 7:- |
+change 27 krg kill | 2:- 3:HTT 4:Rally 5:SLT 6:HTT 7:- |
+change 28 krc kill | 2:- 3:HTT 4:SLT 5:Rally 6:HTT 7:- |
+change 29 krb kill | 2:- 3:HTT 4:SLT 5:Rally 6:HTT 7:- |
+change 30 kre kill | 2:Rally 3:HTT 4:- 5:SLT 6:HTT |
+change 31 krf kill | 2:- 3:HTT 4:- 5:Rally 6:SLT 7:HTT |
+change 32 krh kill | 2:SLT 3:HTT 4:- 5:Rally 6:HTT 7:SLT |
+z 33 kzb kill | 2:- 3:HTT 4:SLT 5:Rally 6:HTT 7:- |
+z 34 kza kill | 2:- 3:HTT 4:SLT 5:Rally 6:HTT 7:- |
+z 35 kzd wipe | 2:- 3:HTT 4:SLT 5:Rally 6:HTT |
+z 36 kzc kill | 2:HTT 3:Rally 4:SLT 5:- 6:HTT |
+z 37 kze kill | 2:- 3:SLT 4:HTT 5:- 6:Rally 7:HTT |
+z 38 kzf wipe | 2:- 3:HTT 4:SLT 5:- 6:Rally 7:HTT 8:- |
+z 39 kzh kill | 2:HTT 3:Rally 4:SLT 5:- 6:HTT 7:- |
+z 40 kzj kill | 2:- 3:HTT 4:SLT 5:- 6:HTT 7:Rally 8:- |
+z 41 kzk kill | 2:- 3:HTT 4:SLT 5:Rally 6:HTT 7:- |
+z 42 kzi kill | 2:- 3:HTT 4:SLT 5:Rally 6:HTT |
+z 43 kzg kill | 2:- 3:HTT 4:SLT 5:Rally 6:HTT 7:- |
+z 44 kzl kill | 2:HTT 3:SLT 4:- 5:HTT 6:Rally 7:- |
+z 45 kzd kill | 2:HTT 3:SLT 4:- 5:HTT 6:Rally |
+z 46 kzf wipe | 2:HTT 3:SLT 4:- 5:HTT |
+bellows with a raid cooldown, of the bellows the pulls reached: 2: 30/46; 3: 45/46; 4: 19/46; 5: 40/46; 6: 44/44; 7: 13/32; 8: 1/6; | held cooldowns spent outside the plan 0 | bellow covered or not as recorded 224 of 266
+== new
+run7 1 kwa kill | 2:SLT 3:HTT 4:- 5:Rally 6:HTT 7:SLT |
+run7 2 kwb kill | 2:Rally 3:HTT 4:- 5:SLT 6:HTT |
+run7 3 kwc kill | 2:SLT 3:HTT 4:- 5:Rally 6:HTT |
+run7 4 kwf kill | 2:SLT 3:HTT 4:- 5:Rally 6:HTT |
+run7 5 kwd kill | 2:SLT 3:HTT 4:- 5:Rally 6:HTT |
+run7 6 kwe wipe | 2:Rally 3:HTT 4:- 5:SLT 6:HTT 7:Rally 8:- |
+run7 7 kwe wipe | 2:SLT 3:HTT 4:- 5:Rally 6:HTT 7:SLT |
+run8 8 kwa wipe | 2:SLT 3:HTT 4:- 5:Rally 6:HTT 7:SLT 8:- |
+run8 9 kwd kill | 2:SLT 3:HTT 4:- 5:Rally 6:HTT 7:SLT |
+run8 10 kwc kill | 2:SLT 3:HTT 4:- 5:Rally 6:HTT 7:SLT |
+run8 11 kwf kill | 2:SLT 3:HTT 4:- 5:Rally 6:HTT 7:SLT |
+run8 12 kwb kill | 2:SLT 3:HTT 4:- 5:Rally 6:HTT 7:SLT |
+run8 13 kwa kill | 2:SLT 3:HTT 4:Rally 5:- 6:HTT 7:SLT |
+run8 14 kwe wipe | 2:SLT 3:HTT 4:- 5:Rally |
+base 15 kqa kill | 2:SLT 3:HTT 4:- 5:Rally 6:HTT 7:SLT |
+base 16 kqb kill | 2:SLT 3:HTT 4:- 5:Rally 6:HTT 7:SLT 8:- |
+base 17 kqd kill | 2:Rally 3:HTT 4:- 5:SLT 6:HTT 7:Rally |
+base 18 kqe wipe | 2:SLT 3:HTT 4:- 5:Rally 6:HTT 7:SLT 8:- |
+base 19 kqc kill | 2:Rally 3:HTT 4:- 5:SLT 6:HTT |
+base 20 kqg kill | 2:SLT 3:HTT 4:- 5:Rally 6:HTT 7:SLT |
+base 21 kqf wipe | 2:SLT 3:HTT 4:- 5:Rally 6:HTT 7:SLT |
+base 22 kqe kill | 2:SLT 3:HTT 4:- 5:Rally 6:HTT 7:SLT |
+base 23 kqi kill | 2:SLT 3:HTT 4:- 5:Rally 6:HTT 7:SLT |
+base 24 kqf kill | 2:SLT 3:HTT 4:- 5:Rally 6:HTT |
+change 25 kra kill | 2:HTT 3:SLT 4:- 5:HTT 6:Rally |
+change 26 krd kill | 2:SLT 3:HTT 4:- 5:Rally 6:HTT 7:SLT |
+change 27 krg kill | 2:SLT 3:HTT 4:Rally 5:- 6:HTT 7:SLT |
+change 28 krc kill | 2:SLT 3:HTT 4:- 5:Rally 6:HTT 7:SLT |
+change 29 krb kill | 2:SLT 3:HTT 4:- 5:Rally 6:HTT 7:SLT |
+change 30 kre kill | 2:Rally 3:HTT 4:- 5:SLT 6:HTT |
+change 31 krf kill | 2:SLT 3:HTT 4:- 5:Rally 6:HTT 7:SLT |
+change 32 krh kill | 2:SLT 3:HTT 4:- 5:Rally 6:HTT 7:SLT |
+z 33 kzb kill | 2:SLT 3:HTT 4:Rally 5:- 6:HTT 7:SLT |
+z 34 kza kill | 2:SLT 3:HTT 4:Rally 5:- 6:HTT 7:SLT |
+z 35 kzd wipe | 2:SLT 3:HTT 4:Rally 5:- 6:HTT |
+z 36 kzc kill | 2:SLT 3:HTT 4:Rally 5:- 6:HTT |
+z 37 kze kill | 2:SLT 3:HTT 4:Rally 5:- 6:HTT 7:SLT |
+z 38 kzf wipe | 2:SLT 3:HTT 4:Rally 5:- 6:HTT 7:SLT 8:- |
+z 39 kzh kill | 2:SLT 3:HTT 4:Rally 5:- 6:HTT 7:SLT |
+z 40 kzj kill | 2:SLT 3:HTT 4:Rally 5:- 6:HTT 7:SLT 8:- |
+z 41 kzk kill | 2:SLT 3:HTT 4:Rally 5:- 6:HTT 7:SLT |
+z 42 kzi kill | 2:SLT 3:HTT 4:- 5:Rally 6:HTT |
+z 43 kzg kill | 2:SLT 3:HTT 4:- 5:Rally 6:HTT 7:SLT |
+z 44 kzl kill | 2:SLT 3:HTT 4:- 5:Rally 6:HTT 7:SLT |
+z 45 kzd kill | 2:SLT 3:HTT 4:- 5:Rally 6:HTT |
+z 46 kzf wipe | 2:SLT 3:HTT 4:- 5:Rally |
+bellows with a raid cooldown, of the bellows the pulls reached: 2: 46/46; 3: 46/46; 4: 11/46; 5: 35/46; 6: 44/44; 7: 32/32; 8: 0/6; | held cooldowns spent outside the plan 0 | bellow covered or not as recorded 226 of 266

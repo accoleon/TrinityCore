@@ -609,6 +609,7 @@ void SmartAI::OnSpellCast(SpellInfo const* spellInfo)
 
 void SmartAI::OnSpellFailed(SpellInfo const* spellInfo)
 {
+    GetScript()->OnCastStopped(spellInfo);
     GetScript()->ProcessEventsFor(SMART_EVENT_ON_SPELL_FAILED, nullptr, 0, 0, false, spellInfo);
 }
 

@@ -569,8 +569,19 @@ namespace BotTankOrders
                 for (Creature* boss : engaged)
                 {
                     bool const casts = BotTankAt::ReadsCasts(policy->TankAts, boss->GetEntry());
-                    BotTankAt::Rule const* const rule = BotTankAt::Pick(policy->TankAts, boss->GetEntry(), boss->GetHealthPct(),
-                        casts ? BotTankOrders::CastsDue(boss) : std::vector<BotTankAt::CastDue>());
+                    float heldX = 0.0f;
+                    float heldY = 0.0f;
+                    for (Order const& order : board.Of(OrderKind::Tank))
+                        if (BotOrder::IsOpen(order.State) && IsTank(order, TankRole::At) && order.Target == boss->GetGUID())
+                        {
+                            heldX = order.Tank.X;
+                            heldY = order.Tank.Y;
+                        }
+                    // The boss and the melee round it stand up to this far from its tank.
+                    constexpr float SpotClearYd = 15.0f;
+                    BotTankAt::Rule const* const rule = BotTankAt::PickClear(policy->TankAts, boss->GetEntry(), boss->GetHealthPct(),
+                        casts ? BotTankOrders::CastsDue(boss) : std::vector<BotTankAt::CastDue>(),
+                        [boss](float x, float y) { return BotHazard::WandererYards(boss, x, y, SpotClearYd); }, SpotClearYd, heldX, heldY);
                     Player* const tank = rule ? findTank(next[boss->GetGUID()]) : nullptr;
                     cancelIf([&](Order const& order)
                     {

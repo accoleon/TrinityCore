@@ -450,7 +450,14 @@ namespace BotCooldownPlan
         return uint32(std::min(double(health) * double(elapsedMs) / double(lost), 3600000.0));
     }
 
-    std::vector<UpcomingWindow> ExpectedRepeats(UpcomingWindow const& window, uint32 everyMs, uint32 leftMs, uint32 nowMs)
+    float TurnChance(int64 inMs, uint32 leftMs)
+    {
+        if (inMs <= int64(leftMs))
+            return 1.0f;
+        return leftMs ? std::max(0.0f, 1.0f - float(inMs - int64(leftMs)) / (FightLeftSlack * float(leftMs))) : 0.0f;
+    }
+
+    std::vector<UpcomingWindow> ExpectedRepeats(UpcomingWindow const& window, uint32 everyMs, uint32 leftMs, uint32 nowMs, bool slack)
     {
         std::vector<UpcomingWindow> out;
         if (!everyMs || int64(everyMs) <= Diff(window.EndMs, window.StartMs))
@@ -460,7 +467,8 @@ namespace BotCooldownPlan
             UpcomingWindow later = window;
             later.StartMs += turn * everyMs;
             later.EndMs += turn * everyMs;
-            if (Diff(later.EndMs, nowMs) > int64(leftMs))
+            later.PastEnd = Diff(later.EndMs, nowMs) > int64(leftMs);
+            if (later.PastEnd && (!slack || TurnChance(Diff(later.EndMs, nowMs), leftMs) <= 0.0f))
                 break;
             later.Fresh = false;
             later.Expected = true;
@@ -564,6 +572,8 @@ namespace BotCooldownPlan
             worst = std::min(worst, leaves(*window));
         std::stable_sort(order.begin(), order.end(), [&](UpcomingWindow const* a, UpcomingWindow const* b)
         {
+            if (a->PastEnd != b->PastEnd)
+                return b->PastEnd;
             float left = a->Projected - a->Weight, right = b->Projected - b->Weight;
             if (wholeFight)
             {
@@ -629,12 +639,15 @@ namespace BotCooldownPlan
         std::vector<std::pair<ObjectGuid, uint32>> const fixedRows = rowsOf;
         // No cooldown is left for a window: the ones given to the windows before it are dealt again, so that each of them keeps
         // one and this window gets one too. Without such a deal the rows stand.
-        auto const reassign = [&](UpcomingWindow const& added)
+        auto const hasRow = [&](UpcomingWindow const& window)
+        {
+            return std::any_of(out.begin(), out.end(), [&](PlanRow const& row) { return row.WindowKey == window.Key; });
+        };
+        auto const reassign = [&](std::vector<UpcomingWindow const*> covered, UpcomingWindow const* without = nullptr) -> bool
         {
             struct Choice { UpcomingWindow const* For; Agent const* Holder; Cooldown const* Spell; uint32 FireMs; };
-            std::vector<UpcomingWindow const*> covered = { &added };
             for (UpcomingWindow const* const window : order)
-                if (std::any_of(out.begin(), out.end(), [&](PlanRow const& row) { return row.WindowKey == window->Key; }))
+                if (window != without && hasRow(*window))
                     covered.push_back(window);
             std::stable_sort(covered.begin(), covered.end(), [](UpcomingWindow const* a, UpcomingWindow const* b) { return After(b->StartMs, a->StartMs); });
             std::vector<Choice> deal;
@@ -680,7 +693,7 @@ namespace BotCooldownPlan
                 return false;
             };
             if (!next(next, 0))
-                return;
+                return false;
             uses = fixedUses;
             held = fixedHeld;
             taken = fixedTaken;
@@ -688,12 +701,30 @@ namespace BotCooldownPlan
             out.clear();
             for (Choice const& choice : deal)
                 give(*choice.For, *choice.Holder, *choice.Spell, choice.FireMs);
+            return true;
+        };
+        // One window without a raid cooldown rather than two.
+        auto const trade = [&]
+        {
+            for (std::size_t first = 0; first < order.size(); ++first)
+                for (std::size_t second = first + 1; second < order.size(); ++second)
+                {
+                    UpcomingWindow const& a = *order[first];
+                    UpcomingWindow const& b = *order[second];
+                    if (a.Party != b.Party || hasRow(a) || hasRow(b) || overlapsHeld(a) || overlapsHeld(b))
+                        continue;
+                    for (std::size_t least = order.size(); least-- > 0;)
+                        if (order[least]->Party == a.Party && hasRow(*order[least]) && reassign({ &a, &b }, order[least]))
+                            return true;
+                }
+            return false;
         };
         uint8 mostNeed = 1;
         for (UpcomingWindow const* const window : order)
             mostNeed = std::max(mostNeed, window->Need);
         // Every window's first cooldown, then the further ones of the heavy windows (`Need`).
         for (uint8 take = 0; take < mostNeed; ++take)
+        {
             for (UpcomingWindow const* const window : order)
             {
                 std::vector<ObjectGuid> chosen;     // the members already planned into this window
@@ -765,8 +796,11 @@ namespace BotCooldownPlan
                 if (bestAgent)
                     give(*window, *bestAgent, *bestCooldown, fireMs);
                 else if (!take && wholeFight)
-                    reassign(*window);
+                    reassign({ window });
             }
+            while (!take && wholeFight && trade())
+                ;
+        }
         std::stable_sort(out.begin(), out.end(), [](PlanRow const& a, PlanRow const& b) { return After(b.StartMs, a.StartMs); });
         return out;
     }

@@ -276,6 +276,16 @@ namespace BotHazard
     constexpr uint32 MOVING_CREATURE_AHEAD_MS = 1500;
     constexpr uint32 MOVING_CREATURE_KEEP_MS = 500;
 
+    /// A wandering creature with at most this far left to go stays about where it is: a walk goes round it instead of
+    /// waiting for it to pass.
+    constexpr float WANDER_STAY_YD = 6.0f;
+
+    /// Whether \a hazard is a wandering creature that stays about where it is.
+    inline bool StaysAbout(Hazard const& hazard) { return hazard.Wanders && (!hazard.Moving || hazard.MoveLeftYd <= WANDER_STAY_YD); }
+
+    /// \a hazards without the wandering creatures that stay about where they are.
+    std::vector<Hazard> WithoutStayers(std::vector<Hazard> hazards);
+
     /// The straight line of travel from a point to (\a toX, \a toY).
     struct TravelLine
     {
@@ -334,6 +344,10 @@ namespace BotHazard
         }
         return false;
     }
+
+    /// The yards from (\a x, \a y) to the nearest creature on \a near's map that wanders about hurting whoever it touches (a
+    /// reach row that counts while it moves); \a rangeYd when none is nearer.
+    float WandererYards(WorldObject const* near, float x, float y, float rangeYd);
 
     /// `WalkMeets` for \a bot's walk to (x, y) and the wandering creatures among \a hazards (their reach rows), but \a except.
     /// So does a way that has the bot in the circle of a area still to strike a point (`StrikesAtMs`) when it does (`WalkMeetsImpact`).
@@ -532,6 +546,17 @@ namespace BotHazard
     /// which that escape ends: past the edge an escape starts at (COMBAT_TRIGGER_MARGIN).
     constexpr float CLOSE_SPOT_CLEARANCE = 1.6f;
     constexpr float CLOSE_RELEASE_MARGIN = 1.25f;
+
+    /// How far from its target an escape may take a member: the melee band in melee, else as far as it stands. One that \a fightsInMelee
+    /// not at all may go `HOLD_RANGED_YD` from it: every heal and spell reaches that far.
+    constexpr float HOLD_RANGED_YD = 20.0f;
+    constexpr float HoldYd(bool fightsInMelee, bool inMelee, float targetYd, float meleeBandYd)
+    {
+        if (inMelee)
+            return meleeBandYd;
+        float const yd = targetYd > meleeBandYd ? targetYd : meleeBandYd;
+        return !fightsInMelee && yd < HOLD_RANGED_YD ? HOLD_RANGED_YD : yd;
+    }
 
     struct ReachDisk;
 

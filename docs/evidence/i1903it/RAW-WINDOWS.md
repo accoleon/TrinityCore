@@ -10,3 +10,12 @@ Under `/home/accoleon/wowmidnight-runtime/evidence/i1903it/`. Logs and events of
 | Bots.log.zst | 1992ba8c8e3560d332aa99be8aa25c1d |
 | offline-tests.txt | edb05a9a1cb74b95a9b6e39e2b5e016a |
 | Server.log.zst | 76425e374e0daf5abae8fc9b7ae592ff |
+
+Party run 8 (`party-run-8/`), same directory; the events database holds the slice's earlier boots too, party run 8 is run_id 6. `Server` and `Bots` logs are the boot it ran in.
+
+| file | md5 |
+|---|---|
+| bots-events-party-run-8.sqlite.zst | 7bcf53f92127b472ad94cfda1a67166b |
+| Bots-party-run-8.log.zst | 3d362d18488d770648ac42dbc0b91ef8 |
+| Server-party-run-8.log.zst | 2f1d14b34573275623cf2b855ad8aed3 |
+| perf-party-run-8.txt | 8c1966b02954446127014e66f21a3e07 |

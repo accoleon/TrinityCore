@@ -106,16 +106,17 @@ when in_combat and knows(132578) and attackers >= 4 and pull_gather != 1 and rea
 when in_combat and knows(132578) and boss_fight and victim and target_distance <= 8 and attackers >= 1 and pull_gather != 1 and ready(132578) -> cast 132578
 
 # 6b. The gather kit (`pull_gather` 1): Keg Smash on cooldown at the drawn cluster, the creature within its 15 yd with the
-#     most fighting creatures the tank has not hit yet in its 8 yd splash (the reference Brewmaster's walk Keg Smashes tag
-#     3-5 creatures each), else the most fighting creatures.
+#     most fighting creatures the tank has not hit yet in its 8 yd splash, one alone too (it goes to the first member that
+#     heals; the reference Brewmaster's walk Keg Smashes tag 3-5 creatures each), else, with both
+#     charges, the most fighting creatures: the last charge is kept for the next pack drawn.
 #     Breath of Fire, Spinning Crane Kick and Tiger Palm wait for 3 creatures in front within 8 yd (the pack converging on
 #     the walk back): the tank walks ahead of the pack, and a cone aimed ahead tags under one new creature per two casts.
 #     Spinning Crane Kick is a 1.5 s channel, and every other row waits for it: it is not begun at 70% health or less.
 # Paralysis 115078 with Pressure Points 450432 on an enraged enemy: it removes the enrage (the incapacitate ends at the next
 # damage).
 include _kits/soothe_enrage_talent.dsl 115078 450432
-when in_combat and pull_gather == 1 and knows(121253) and power(3) >= 40 and enemy_cluster_count(8, 15, 1) >= 2 and ready(121253) -> cast 121253 enemy_cluster(8, 15, 1)
-when in_combat and pull_gather == 1 and knows(121253) and power(3) >= 40 and enemy_cluster_count(8, 15) >= 2 and ready(121253) -> cast 121253 enemy_cluster(8, 15)
+when in_combat and pull_gather == 1 and knows(121253) and power(3) >= 40 and enemy_cluster_count(8, 15, 1) >= 1 and ready(121253) -> cast 121253 enemy_cluster(8, 15, 1)
+when in_combat and pull_gather == 1 and knows(121253) and power(3) >= 40 and charges(121253) >= 2 and enemy_cluster_count(8, 15) >= 2 and ready(121253) -> cast 121253 enemy_cluster(8, 15)
 when in_combat and pull_gather == 1 and knows(322729) and power(3) >= 65 and self_hp_pct > 70 and enemies_in_front(8) >= 3 and ready(322729) -> cast 322729
 
 # 6c. Touch of Death 322109 ahead of the fillers: an enemy with less health than the monk's maximum is in reach for a second or
@@ -134,7 +135,7 @@ when victim and knows(322109) and target_aura(1221044) and target_hp_pct <= 15 a
 #    every Energy spender below keeps 40 Energy for it.
 # Harmonic Surge 1271011 spends the Potential Energy 1270990 charges at the Tiger Palm's target and the enemies within 8 yd
 # of it: the combo Tiger Palm goes to the creature in melee reach with the most others round it.
-when victim and knows(100780) and has_aura(228563) and has_aura(1270990) and power(3) >= 25 and (pull_gather != 1 or enemies_in_front(8) >= 3) and enemy_cluster_count(8, 5) >= 3 and ready(100780) -> cast 100780 enemy_cluster(8, 5)
+when victim and knows(100780) and has_aura(228563) and has_aura(1270990) and power(3) >= 25 and (pull_gather != 1 or enemies_in_front(8) >= 3) and enemy_cluster_count(8, 5) >= 3 and target_enemies_within(8) < 3 and ready(100780) -> cast 100780 enemy_cluster(8, 5)
 when victim and knows(100780) and has_aura(228563) and power(3) >= 25 and (pull_gather != 1 or enemies_in_front(8) >= 3) and ready(100780) -> cast 100780 victim
 # Blackout Kick 205523 when no Blackout Combo is up, ahead of Keg Smash (SimulationCraft:
 # `blackout_kick,if=talent.blackout_combo.enabled&!buff.blackout_combo.up`): the reference Brewmaster's stand cycle is Keg
@@ -152,8 +153,8 @@ when in_combat and knows(115181) and enemies_within(8) >= 1 and (pull_gather != 
 # Keg Smash yields its global cooldown to the Celestial Infusion filler (section 9) whenever that row would cast: with
 # Keg Smash's charges given back by every Empty Barrel the Keg Smash rows always had a cast ready, the filler row below
 # them was never reached: fewer absorb shields and fewer Potential Energy charges.
-when victim and knows(121253) and power(3) >= 40 and enemy_cluster_count(8, 15) >= 2 and (not knows(1241059) or not has_aura(450508) or not ready(1241059) or has_aura(1241059) or has_aura(450711) or self_aura_amount_hp_pct(450508, 4) < 10 or pull_gather == 1) and ready(121253) -> cast 121253 enemy_cluster(8, 15)
-when victim and knows(121253) and power(3) >= 40 and (not knows(1241059) or not has_aura(450508) or not ready(1241059) or has_aura(1241059) or has_aura(450711) or self_aura_amount_hp_pct(450508, 4) < 10 or pull_gather == 1) and ready(121253) -> cast 121253 victim
+when victim and knows(121253) and power(3) >= 40 and enemy_cluster_count(8, 15) >= 2 and (not knows(1241059) or not has_aura(450508) or not ready(1241059) or has_aura(1241059) or has_aura(450711) or self_aura_amount_hp_pct(450508, 4) < 10 or pull_gather == 1) and (pull_gather != 1 or charges(121253) >= 2) and ready(121253) -> cast 121253 enemy_cluster(8, 15)
+when victim and knows(121253) and power(3) >= 40 and (not knows(1241059) or not has_aura(450508) or not ready(1241059) or has_aura(1241059) or has_aura(450711) or self_aura_amount_hp_pct(450508, 4) < 10 or pull_gather == 1) and (pull_gather != 1 or charges(121253) >= 2) and ready(121253) -> cast 121253 victim
 
 # 8. Blackout Kick 205523 (no Energy); Breath of Fire is in section 7 above Keg Smash, and the Tiger Palm that spends its
 #    Blackout Combo is in section 7. In the gather's walk Breath of Fire waits for 3 creatures in its front cone (section 6b).

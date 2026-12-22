@@ -810,7 +810,8 @@ void BotDungeonMgr::AdvanceGuidePath(Player* bot, Run& run, BotGuideStep const& 
         run.Walk.GuideBestDistance = 0.0f;
         run.Walk.GuideProgressMs = now;
     };
-    if (run.Walk.GuidePathOrder != step.Order)
+    bool const opened = run.Walk.GuidePathOrder != step.Order;
+    if (opened)
     {
         run.Walk.GuidePathOrder = step.Order;
         run.Walk.GuidePathIdx = 0;
@@ -851,8 +852,9 @@ void BotDungeonMgr::AdvanceGuidePath(Player* bot, Run& run, BotGuideStep const& 
                 passedTo = j;
         }
         // On a route run a fight that ended past the waypoint leaves it behind although the puller stands on none: the walk
-        // goes on to the next one. Asked once, on the first walk tick after the fight.
-        if (gap && passedTo == UINT32_MAX && BotPullerOrders::RunRoute(bot, run))
+        // goes on to the next one. Asked once, on the first walk tick after the fight; a step that opens after its route
+        // pulls has walked none of its path yet, so its first tick asks too.
+        if (BotDungeonPrepRules::AsksWaypointBehind(opened, gap) && passedTo == UINT32_MAX && BotPullerOrders::RunRoute(bot, run))
             for (uint32 j = count - 1; j > run.Walk.GuidePathIdx; --j)
             {
                 BotGuideStep const& before = (*path)[j - 1];

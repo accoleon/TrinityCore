@@ -150,10 +150,42 @@ namespace BotPullChainRules
         return k == last && yardsOf(k) < WALK_STEP_YD ? count : k;
     }
 
+    /// The member's walk to the stand up the tank's trail, in yards: from the trail point nearest it over the points between to the one
+    /// nearest the stand, and from there to it. A member nearer the stand than that point walks straight (\a standYd).
+    template<typename YardsOf, typename StandYdOf, typename StepYdOf>
+    constexpr float TrailWalkYd(uint32 count, float standYd, YardsOf&& yardsOf, StandYdOf&& standYdOf, StepYdOf&& stepYdOf)
+    {
+        if (!count)
+            return standYd;
+        uint32 from = 0, to = 0;
+        for (uint32 i = 1; i < count; ++i)
+        {
+            if (yardsOf(i) < yardsOf(from))
+                from = i;
+            if (standYdOf(i) < standYdOf(to))
+                to = i;
+        }
+        if (standYd <= standYdOf(to) || to <= from)
+            return standYd;
+        float yd = yardsOf(from) + standYdOf(to);
+        for (uint32 i = from; i < to; ++i)
+            yd += stepYdOf(i);
+        return yd > standYd ? yd : standYd;
+    }
+
+    /// Whether a member leaves the trail for the stand: its own walked way there (\a ownYd, negative: none) passes no creature that is not
+    /// drawn (\a clear) and is shorter than the trail's (\a trailYd). It is looked at again every `OWN_WAY_MS`, sampled every
+    /// `OWN_WAY_STEP_YD` up to `OWN_WAY_STAND_YD` from the stand, where the member stops short of the stand's own pack.
+    constexpr uint32 OWN_WAY_MS = 1000;
+    constexpr float OWN_WAY_STEP_YD = 8.0f;
+    constexpr float OWN_WAY_LEG_STEPS = 3.0f;      // it walks three samples at a time
+    constexpr float OWN_WAY_STAND_YD = 25.0f;
+    constexpr bool TakesOwnWay(bool clear, float ownYd, float trailYd) { return clear && ownYd >= 0.0f && ownYd < trailYd; }
+
     constexpr bool AtWait(float waitYd) { return waitYd <= MEMBER_YD; }
     constexpr bool InMembersFight(float creatureToWaitYd) { return creatureToWaitYd <= FIGHT_YD; }
     /// A melee member's fight inside the members' reach places it; the tagger walks to the stand first.
-    constexpr bool FightPlaces(bool tagger, float waitYd) { return !tagger || AtWait(waitYd); }
+    constexpr bool FightPlaces(bool tagger, float waitYd) { return tagger ? AtWait(waitYd) : InMembersFight(waitYd); }
 
     /// What the wait asks of the member's feet: walk to the point, stop following or chasing, or nothing.
     enum class WaitMove : uint8 { Walk, Settle, Stand };

@@ -327,17 +327,26 @@ TEST_CASE("Pull approach: the members keep out of the way of a pack that comes b
 TEST_CASE("Pull approach: a stand stays while the summoner is run to it before it summons", "[botpullapproach]")
 {
     using BotPullApproach::Point;
-    // 3.5 s at 8 yd/s and 12 yd of the party's reach.
+    // 3.5 s at 8 yd/s and 5 yd of a melee strike's reach.
     float const reach = BotPullApproach::BroughtYd(3.5f, 8.0f);
-    CHECK(reach == 40.0f);
+    CHECK(reach == 33.0f);
     CHECK(BotPullApproach::BroughtYd(0.0f, 8.0f) == 0.0f);
     Point const stand{ 0.0f, 0.0f };
-    CHECK(BotPullApproach::SummonerStand(stand, { 0.0f, -38.0f }, reach) == stand);
+    CHECK(BotPullApproach::SummonerStand(stand, { 0.0f, -31.0f }, reach) == stand);
     // Too far: the point of its run nearest the stand, no farther.
     Point const moved = BotPullApproach::SummonerStand(stand, { 0.0f, -90.0f }, reach);
     CHECK(moved.first == 0.0f);
-    CHECK(std::fabs(moved.second + 50.0f) < 0.01f);
+    CHECK(std::fabs(moved.second + 57.0f) < 0.01f);
     CHECK(BotPullApproach::SummonerStand(stand, stand, 0.0f) == stand);
+}
+
+TEST_CASE("Pull approach: a pack before the stand is no pack of the stand", "[botpullapproach]")
+{
+    // Beside the stand and behind it: drawn last. 15 yd before it on the puller's way: drawn in passing. Far from it: any pack.
+    CHECK(BotPullApproach::StandOwn(12.0f, 20.0f, 98.0f, 100.0f));
+    CHECK(BotPullApproach::StandOwn(12.0f, 20.0f, 112.0f, 100.0f));
+    CHECK_FALSE(BotPullApproach::StandOwn(15.0f, 20.0f, 85.0f, 100.0f));
+    CHECK_FALSE(BotPullApproach::StandOwn(21.0f, 20.0f, 100.0f, 100.0f));
 }
 
 TEST_CASE("Pull approach: the walk over the packs ends at the last of them", "[botpullapproach]")
@@ -360,6 +369,9 @@ TEST_CASE("Pull approach: a member leaves for the stand while the puller still d
     // 75 yd from the stand a member's 9 s are fewer than the puller's 12.2; once it has 9 left, the member goes.
     CHECK_FALSE(BotPullApproach::MemberCloses(sec, BotPullApproach::SecToStand(75.0f, 7.0f)));
     CHECK(BotPullApproach::MemberCloses(8.9f, BotPullApproach::SecToStand(75.0f, 7.0f)));
+    // Creatures left 100 yd out, the puller 2 s from the stand: it may stop for its health at any of them.
+    CHECK(std::fabs(BotPullApproach::StandSec(12.0f, 2.0f) - 4.0f) < 0.01f);
+    CHECK(std::fabs(BotPullApproach::StandSec(3.0f, 2.0f) - 3.0f) < 0.01f);
 }
 
 TEST_CASE("BotPullApproach: a walk goes on through a small ground area", "[bots][pullapproach]")

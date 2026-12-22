@@ -1,0 +1,9 @@
+PASS  1  db  256 == 256  SELECT StaticFlags1 & 256 FROM creature_template_difficulty 
+PASS  2  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name = '2026_12_22_01_wor
+PASS  3  db  0 == 0  SELECT COUNT(*) FROM updates WHERE name LIKE '%i1903ip_wave_
+PASS  4  db  0 == 0  SELECT COUNT(*) FROM updates WHERE name LIKE '%i1903iw_wave_
+PASS  5  db  330 == 330  SELECT COUNT(*) FROM creature WHERE map = 2825
+PASS  6  db  0 == 0  SELECT COUNT(*) FROM information_schema.tables WHERE table_n
+PASS  7  db  0 == 0  SELECT COUNT(*) FROM characters WHERE name LIKE 'Viadok%' OR
+PASS  8  log  0 == 0  FATAL|Missing name
+check: 8 passed, 0 failed

@@ -63,6 +63,39 @@ namespace BotTankAt
         return nullptr;
     }
 
+    /// Of the rules for the same cast as the one `Pick` finds, the first whose spot is clear: \a clearYd(x, y), the yards from
+    /// there to the nearest creature nobody can stand by, is at least \a needYd. The rule at (\a heldX, \a heldY) keeps its
+    /// place while its spot is clear; when no spot is, the clearest is taken. With one rule \a clearYd is not asked.
+    template <typename ClearYd>
+    Rule const* PickClear(std::vector<Rule> const& rules, uint32 bossEntry, float healthPct, std::vector<CastDue> const& due,
+        ClearYd const& clearYd, float needYd, float heldX, float heldY)
+    {
+        Rule const* const first = Pick(rules, bossEntry, healthPct, due);
+        if (!first)
+            return nullptr;
+        std::vector<Rule const*> same;
+        for (Rule const& rule : rules)
+            if (rule.BossEntry == bossEntry && rule.CastSpell == first->CastSpell && Holds(rule, healthPct, due))
+                same.push_back(&rule);
+        if (same.size() < 2)
+            return first;
+        std::stable_partition(same.begin(), same.end(), [heldX, heldY](Rule const* rule) { return rule->X == heldX && rule->Y == heldY; });
+        Rule const* best = nullptr;
+        float bestYd = 0.0f;
+        for (Rule const* const rule : same)
+        {
+            float const yards = clearYd(rule->X, rule->Y);
+            if (yards >= needYd)
+                return rule;
+            if (!best || yards > bestYd)
+            {
+                best = rule;
+                bestYd = yards;
+            }
+        }
+        return best;
+    }
+
     /// Whether the rules of \a bossEntry read the boss's casts.
     inline bool ReadsCasts(std::vector<Rule> const& rules, uint32 bossEntry)
     {

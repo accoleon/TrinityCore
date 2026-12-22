@@ -98,6 +98,31 @@ namespace BotDungeonRoute
         return spawns;
     }
 
+    std::vector<uint64> GoesOnTo(Route const& route, uint32 keyLevel, std::vector<uint64> const& spawns, uint32 maxCreatures,
+        std::function<bool(uint64)> const& alive, std::function<bool(Pull const&, std::vector<uint64> const&)> const& joins)
+    {
+        std::vector<uint64> out;
+        std::size_t last = route.Pulls.size();
+        for (uint64 const spawn : spawns)
+            if (auto const it = route.PullOf.find(spawn); it != route.PullOf.end() && (last == route.Pulls.size() || it->second > last))
+                last = it->second;
+        std::vector<uint64> gather = spawns;
+        std::size_t living = std::size_t(std::count_if(spawns.begin(), spawns.end(), alive));
+        for (std::size_t i = last + 1; i < route.Pulls.size(); ++i)
+        {
+            Pull const& pull = route.Pulls[i];
+            std::size_t const more = std::size_t(std::count_if(pull.Spawns.begin(), pull.Spawns.end(), alive));
+            if (!more)
+                continue;
+            if (living + more > maxCreatures || CarriedInto(pull, keyLevel) || pull.BossEntry != route.Pulls[last].BossEntry || !joins(pull, gather))
+                break;
+            living += more;
+            out.insert(out.end(), pull.Spawns.begin(), pull.Spawns.end());
+            gather.insert(gather.end(), pull.Spawns.begin(), pull.Spawns.end());
+        }
+        return out;
+    }
+
     std::vector<uint64> WithoutCarried(Route const* route, std::vector<uint64> spawns, uint32 keyLevel,
         std::function<bool(uint32)> const& done)
     {

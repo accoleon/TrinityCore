@@ -762,3 +762,32 @@ TEST_CASE("Bot hazard escape: the spots asked first lie on every side", "[BotHaz
     BotHazard::SpreadSpots(none, 6.0f);
     REQUIRE(none.empty());
 }
+
+TEST_CASE("Moving hazard: a wandering creature with a few yards to go stays about where it is", "[bothazard]")
+{
+    Hazard still;
+    still.Wanders = true;
+    Hazard drifting = still;
+    drifting.Moving = true;
+    drifting.MoveLeftYd = WANDER_STAY_YD - 1.0f;
+    Hazard crossing = drifting;
+    crossing.MoveLeftYd = WANDER_STAY_YD + 1.0f;
+    Hazard area;
+    CHECK(StaysAbout(still));
+    CHECK(StaysAbout(drifting));
+    CHECK_FALSE(StaysAbout(crossing));
+    CHECK_FALSE(StaysAbout(area));
+    std::vector<Hazard> const left = WithoutStayers({ still, crossing, drifting, area });
+    REQUIRE(left.size() == 2);
+    CHECK(left[0].Moving);
+    CHECK_FALSE(left[1].Wanders);
+}
+
+TEST_CASE("Hazard escape: a member that fights at range is not held to a target beside it", "[bothazard]")
+{
+    using BotHazard::HoldYd;
+    CHECK(HoldYd(true, true, 3.0f, 6.0f) == 6.0f);
+    CHECK(HoldYd(true, false, 9.0f, 6.0f) == 9.0f);
+    CHECK(HoldYd(false, false, 2.3f, 6.0f) == BotHazard::HOLD_RANGED_YD);
+    CHECK(HoldYd(false, false, 28.0f, 6.0f) == 28.0f);
+}

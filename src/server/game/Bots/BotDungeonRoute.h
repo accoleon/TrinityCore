@@ -99,6 +99,13 @@ namespace BotDungeonRoute
     /// into a boss at \a keyLevel adds none, a spawn off the route stays, the added ones follow in route order.
     TC_GAME_API std::vector<uint64> WholePulls(Route const& route, uint32 keyLevel, std::vector<uint64> spawns);
 
+    /// The spawns a gather of \a spawns goes on to: the route pulls after its last one, in route order, each with at least one
+    /// living spawn (\a alive), whole, while the gather's living creatures stay within \a maxCreatures (0: it takes none) and
+    /// \a joins(pull, the gather's spawns so far) holds. It stops at the first pull that does not fit, one carried into a boss
+    /// at \a keyLevel and one another boss comes before.
+    TC_GAME_API std::vector<uint64> GoesOnTo(Route const& route, uint32 keyLevel, std::vector<uint64> const& spawns, uint32 maxCreatures,
+        std::function<bool(uint64)> const& alive, std::function<bool(Pull const&, std::vector<uint64> const&)> const& joins);
+
     /// \a spawns without those of a route pull carried into its boss at \a keyLevel, unless \a done(boss entry) says that carry
     /// is over: a pull chain that holds them is gathered without them. No route keeps every spawn.
     TC_GAME_API std::vector<uint64> WithoutCarried(Route const* route, std::vector<uint64> spawns, uint32 keyLevel,

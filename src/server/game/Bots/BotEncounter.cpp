@@ -610,6 +610,22 @@ bool OnArenaFloor(Unit const* unit)
     return true;
 }
 
+bool PriorityAddPastRim(Player const* bot, Unit const* unit, float& inward)
+{
+    if (!unit || !IsPriorityAddInCombat(unit) || IsWalkingSpreadAdd(unit))
+        return false;
+    Policy const* const policy = ActiveArena(bot);
+    if (!policy)
+        return false;
+    float const dx = policy->Arena.X - unit->GetPositionX();
+    float const dy = policy->Arena.Y - unit->GetPositionY();
+    float const yd = std::hypot(dx, dy);
+    if (yd <= policy->Arena.Radius || yd > policy->Arena.Radius + AddPastRimMaxYd)
+        return false;
+    inward = std::atan2(dy, dx);
+    return true;
+}
+
 bool IsWalkingSpreadAdd(Unit const* unit)
 {
     Creature const* const creature = unit ? unit->ToCreature() : nullptr;

@@ -71,3 +71,25 @@ TEST_CASE("BotTankAt::ReadsCasts and SpotNear", "[BotTankAt]")
     CHECK(SpotNear(Cycle, 2.4f, 3.0f, 2.0f) == nullptr);
     CHECK(SpotNear({}, 0.0f, 0.0f, 100.0f) == nullptr);
 }
+
+TEST_CASE("BotTankAt::PickClear takes the other spot for the same cast while the first is occupied", "[BotTankAt]")
+{
+    std::vector<Rule> const rules =
+    {
+        { BOSS, 1.0f, 0.0f, 100.0f, 0.0f, SQUALL, 13000 },
+        { BOSS, 2.0f, 0.0f, 100.0f, 0.0f, SQUALL, 13000 },
+        { BOSS, 3.0f, 0.0f, 100.0f, 0.0f, 0, 0 }
+    };
+    std::vector<CastDue> const due = { { SQUALL, 5000 } };
+    auto const at = [&](float first, float second, float held, std::vector<CastDue> const& casts)
+    {
+        return PickClear(rules, BOSS, 50.0f, casts, [&](float x, float) { return x == 1.0f ? first : second; }, 15.0f, held, 0.0f)->X;
+    };
+    CHECK(at(15.0f, 15.0f, 0.0f, due) == 1.0f);
+    CHECK(at(4.0f, 15.0f, 0.0f, due) == 2.0f);
+    CHECK(at(15.0f, 15.0f, 2.0f, due) == 2.0f);     // the tank is on its way there
+    CHECK(at(15.0f, 4.0f, 2.0f, due) == 1.0f);
+    CHECK(at(4.0f, 9.0f, 0.0f, due) == 2.0f);       // neither is clear: the clearer one
+    CHECK(at(0.0f, 0.0f, 0.0f, {}) == 3.0f);        // no cast is due, and a lone rule is not asked for its spot
+    CHECK(PickClear({}, BOSS, 50.0f, due, [](float, float) { return 0.0f; }, 15.0f, 0.0f, 0.0f) == nullptr);
+}

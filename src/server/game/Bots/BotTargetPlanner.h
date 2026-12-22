@@ -58,6 +58,8 @@
 /// is worth the dealer's walk (`WorthWalk`). Beside a stand's priority enemy (`BotPriorityEnemy`) a kill-first creature
 /// whose repeated cast takes health is left to the area damage for one finished cast: it gets only as many dealers as that damage is
 /// short of having it dead before the second one (`Enemy::SecondCastSec`), before any guard is given, and they stay until it is dead.
+/// While the priority enemy is what summons those creatures no dealer leaves it for one the area damage reaches: at +19 to +25 the
+/// dealers strike the summoner from its arrival to its death and their cleave kills what it summoned.
 /// Beside a priority enemy at most `MaxGuardShare` of the dealers are guards. And
 /// the casters whose casts heal or crowd-control (`Guard`): each is given the nearest melee dealer with an interrupt (the one
 /// on it keeps it; a guard with a `Handler` goes only to that member), before the walking adds and the focus. One that stands off
@@ -162,6 +164,7 @@ namespace BotTargetPlan
         bool Trash = false;             // no encounter: the enemies are the guide's kill-first creatures fighting the party
                                         // (priority adds by their place in the guide); the healers are not ordered
         bool HasPriority = false;       // Trash: the stand's priority enemy is among Enemies
+        bool Summoner = false;          // Trash: that enemy summons kill-first creatures
         uint32 Fighting = 0;            // Trash: every enemy fighting the party, the ones not in Enemies too
         std::vector<Enemy> Enemies;
         std::vector<Dealer> Dealers;
@@ -211,8 +214,9 @@ namespace BotTargetPlan
     /// Whether a dealer walks \a walkSec to \a enemy, away from the stack, now, to have it dead \a killSec later: the health its casts
     /// take until then, and what the damage missing from the stack costs by lengthening the fight with \a fighting enemies, against
     /// its casts when it is killed after \a waitSec. \a arrivalSec: until the tank brings the stack to it (negative: never), the
-    /// walk back is saved then.
-    bool WorthWalk(Enemy const& enemy, float walkSec, float killSec, float waitSec, float arrivalSec, uint32 fighting, Config const& config);
+    /// walk back is saved then. \a partyShare: the share of the party's damage that walks, 1 when every dealer goes.
+    bool WorthWalk(Enemy const& enemy, float walkSec, float killSec, float waitSec, float arrivalSec, uint32 fighting, float partyShare,
+        Config const& config);
 
     /// What the strategy choice reads (see `ChooseStrategy`). Percentages are of a member's maximum health.
     /// The raid's health over a projected fight, every quantity a share of a member's maximum health (the raid's mean

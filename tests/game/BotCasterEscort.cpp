@@ -48,6 +48,9 @@ TEST_CASE("Caster escort: a member goes with its interrupt ready and leaves with
     CHECK(MaxAway(3) == 2);
     CHECK(MaxAway(2) == 1);
     CHECK(MaxAway(1) == 1);
+    // While the party strikes a summoner one dealer is away at most.
+    CHECK(MaxAway(3, true) == 1);
+    CHECK(MaxAway(1, true) == 1);
     // While the tank draws a gather nobody walks out among the creatures it runs from.
     CHECK(MaxWalkYd(false) == MAX_WALK_YD);
     CHECK(MaxWalkYd(true) < 25.0f);

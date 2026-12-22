@@ -275,18 +275,94 @@ BotForcesOrders::Party& BotForcesOrders::PartyFor(BotInstanceController& control
     return at->second;
 }
 
+namespace
+{
+    float LinkYards() { return std::max(10.0f, sWorld->getFloatConfig(CONFIG_CREATURE_FAMILY_ASSISTANCE_RADIUS)); }
+
+    /// The formation of \a creature whose members assist each other (its leader's spawn id), 0 when none.
+    uint64 AssistLeaderOf(Creature const* creature)
+    {
+        FormationInfo const* const formation = sFormationMgr->GetFormationInfo(creature->GetSpawnId());
+        return formation && (formation->GroupAI & FLAG_MEMBERS_ASSIST_MEMBER) == FLAG_MEMBERS_ASSIST_MEMBER ? formation->LeaderSpawnId : 0;
+    }
+
+    /// Per creature the pack it stands in: those within the assistance radius of each other or of one assisting formation share it.
+    std::vector<uint32> PacksOf(std::vector<Creature*> const& creatures)
+    {
+        std::vector<uint32> packs(creatures.size());
+        for (uint32 i = 0; i < packs.size(); ++i)
+            packs[i] = i;
+        for (std::size_t i = 0; i < creatures.size(); ++i)
+            for (std::size_t k = i + 1; k < creatures.size(); ++k)
+                if (packs[i] != packs[k] && (creatures[i]->GetExactDist(creatures[k]) <= LinkYards()
+                    || (AssistLeaderOf(creatures[i]) && AssistLeaderOf(creatures[i]) == AssistLeaderOf(creatures[k]))))
+                    std::replace(packs.begin(), packs.end(), uint32(packs[k]), uint32(packs[i]));
+        return packs;
+    }
+}
+
+void BotForcesOrders::DropWayRest(BotInstanceController& controller, Run& run, Player* tank)
+{
+    auto const itr = controller.ForcesState().Parties.find(run.Group);
+    if (itr == controller.ForcesState().Parties.end())
+        return;
+    Party& party = itr->second;
+    Group* const group = tank->GetGroup();
+    std::vector<uint64> dropped;
+    for (Fetch& fetch : party.Fetches)
+    {
+        if (!fetch.OfWay || fetch.Packs.size() != fetch.Spawns.size())
+            continue;
+        std::vector<BotForcesRules::WayCreature> creatures;
+        for (std::size_t i = 0; i < fetch.Spawns.size(); ++i)
+        {
+            Creature const* const creature = LivingOf(tank->GetMap(), fetch.Spawns[i]);
+            creatures.push_back({ fetch.Packs[i], !creature || creature->IsInCombat() || BotDungeonMgr::FightsParty(creature, group) });
+        }
+        std::vector<std::size_t> const rest = BotForcesRules::WayRest(creatures);
+        // The one the puller walks to now is drawn.
+        if (run.Pull.WalkLegIdx < run.Pull.WalkLegs.size() && std::any_of(rest.begin(), rest.end(), [&](std::size_t i)
+            { return run.Pull.WalkLegs[run.Pull.WalkLegIdx].Spawn == fetch.Spawns[i]; }))
+            continue;
+        for (auto i = rest.rbegin(); i != rest.rend(); ++i)
+        {
+            dropped.push_back(fetch.Spawns[*i]);
+            fetch.Spawns.erase(fetch.Spawns.begin() + *i);
+            fetch.Packs.erase(fetch.Packs.begin() + *i);
+        }
+    }
+    if (dropped.empty())
+        return;
+    Apply(party, run);
+    auto const isDropped = [&](ObjectGuid const& guid)
+    {
+        Creature const* const creature = ObjectAccessor::GetCreature(*tank, guid);
+        return creature && std::find(dropped.begin(), dropped.end(), creature->GetSpawnId()) != dropped.end();
+    };
+    for (ObjectGuid const& guid : std::vector<ObjectGuid>(run.Pack))
+        if (isDropped(guid))
+        {
+            run.PackAlive.erase(guid);
+            run.Pull.PackHealth.erase(guid);
+        }
+    std::erase_if(run.Pack, isDropped);
+    std::erase_if(run.Chain.ChainOrder, isDropped);
+    for (std::size_t i = run.Pull.WalkLegs.size(); i-- > run.Pull.WalkLegIdx + 1;)
+        if (isDropped(run.Pull.WalkLegs[i].Target))
+            run.Pull.WalkLegs.erase(run.Pull.WalkLegs.begin() + i);
+    std::string spawns;
+    for (uint64 const spawn : dropped)
+        spawns += Trinity::StringFormat("{}{}", spawns.empty() ? "" : ",", spawn);
+    RunRow("forces", "plan", tank, run.Group, run.InstanceId).Str("result", "way_rest_left").Str("chosen", spawns).Emit();
+}
+
 bool BotForcesOrders::PackOfWay(BotInstanceController& controller, Run& run, Player* tank, std::vector<Creature*> const& blockers,
     Creature const* target, std::vector<Creature*>& pack, char const*& why)
 {
     why = "";
     auto const& skip = controller.PullerState().Parties[run.Group].PullSkip;
-    float const linkYd = std::max(10.0f, sWorld->getFloatConfig(CONFIG_CREATURE_FAMILY_ASSISTANCE_RADIUS));
+    float const linkYd = LinkYards();
     pack = blockers;
-    auto const leaderOf = [](Creature const* creature) -> uint64
-    {
-        FormationInfo const* const formation = sFormationMgr->GetFormationInfo(creature->GetSpawnId());
-        return formation && (formation->GroupAI & FLAG_MEMBERS_ASSIST_MEMBER) == FLAG_MEMBERS_ASSIST_MEMBER ? formation->LeaderSpawnId : 0;
-    };
     for (std::size_t i = 0; i < pack.size(); ++i)
     {
         Creature* const from = pack[i];
@@ -296,11 +372,11 @@ bool BotForcesOrders::PackOfWay(BotInstanceController& controller, Run& run, Pla
             why = "given_up";
         if (*why)
             return false;
-        uint64 const leader = leaderOf(from);
+        uint64 const leader = AssistLeaderOf(from);
         for (auto const& [spawn, creature] : tank->GetMap()->GetCreatureBySpawnIdStore())
             if (creature && creature != target && creature->IsInWorld() && creature->IsAlive() && !creature->IsInCombat()
                 && creature->HasReactState(REACT_AGGRESSIVE) && std::find(pack.begin(), pack.end(), creature) == pack.end()
-                && (creature->GetExactDist(from) <= linkYd || (leader && leaderOf(creature) == leader)) && IsFightableHostile(tank, creature))
+                && (creature->GetExactDist(from) <= linkYd || (leader && AssistLeaderOf(creature) == leader)) && IsFightableHostile(tank, creature))
                 pack.push_back(creature);
     }
     return true;
@@ -335,6 +411,7 @@ BotForcesOrders::WayTake BotForcesOrders::TakeWay(BotInstanceController& control
     Fetch fetch;
     fetch.Number = ++party.NextNumber;
     fetch.OfWay = true;
+    fetch.Packs = PacksOf(pack);
     for (Creature const* const creature : pack)
     {
         fetch.Spawns.push_back(creature->GetSpawnId());
@@ -364,6 +441,7 @@ BotForcesOrders::WayTake BotForcesOrders::TakeWay(BotInstanceController& control
 void BotForcesOrders::PlanRun(BotInstanceController& controller, InstanceMap* map, Run& run, Player* tank, uint32 now)
 {
     BotPullerOrders::RunRoute(tank, run);
+    DropWayRest(controller, run, tank);
     InstanceScenario* const scenario = map->GetInstanceScenario();
     uint64 have = 0, need = 0;
     if (!sBotConfig->Dungeon.KeystoneForces || !run.PullRoute.KeyLevel || !run.PullRoute.Guide || !scenario)

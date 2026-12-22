@@ -17,6 +17,7 @@
 
 #include "BotConsumables.h"
 #include "BotEncounterBoss.h"
+#include "BotPullApproachOrders.h"
 #include "BotAIInternal.h"
 #include "BotTankFacing.h"
 #include "BotReachTarget.h"
@@ -1057,7 +1058,9 @@ Unit* BotAI::TankPackTarget(Unit* target)
         return target;
     Creature const* const creature = target->ToCreature();
     if (!creature || target->GetVictim() != me || !target->IsWithinMeleeRange(me) || creature->isWorldBoss()
-        || BotDungeonDetail::IsEncounterBoss(creature))
+        || BotDungeonDetail::IsEncounterBoss(creature)
+        // The party's damage goes into the creature that summons kill-first creatures: the tank's strikes stay on it too.
+        || BotPullApproachOrders::SummonsKillFirst(creature))
         return target;
     std::vector<Unit*> inReach;
     std::vector<float> bearings;

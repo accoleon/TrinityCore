@@ -21,6 +21,7 @@
 #include "Define.h"
 #include "ObjectGuid.h"
 #include "Position.h"
+#include <map>
 #include <set>
 #include <vector>
 
@@ -63,6 +64,16 @@ namespace BotPullChain
         bool ChainFighting = false;
         uint32 ChainWaitIdx = 0;
         uint32 ChainWaitMs = 0;
+        /// Each member's wait (`BotPullChainOrders::MemberWaitOf`): which point it was last (a row is written when it changes), and its
+        /// own way to the stand off the tank's trail, in yards (negative: it takes the trail), looked at \a WayMs.
+        struct MemberWay
+        {
+            uint8 At = 0;
+            float OwnYd = -1.0f;
+            uint32 WayMs = 0;
+            Position Step;              // the point of its own way it walks to next
+        };
+        std::map<ObjectGuid, MemberWay> MemberWait;   // bot-state: owner State
         std::set<uint32> ChainsDone;   // bot-state: owner State
         std::set<ObjectGuid> ChainSkipped;   // bot-state: owner State
         /// The chain's creatures in the gather's order (`bot_dungeon_pull_chain.ordinal`): the tank walks to the first of

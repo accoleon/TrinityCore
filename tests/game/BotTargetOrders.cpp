@@ -1072,6 +1072,23 @@ TEST_CASE("Target planner: a kill-first creature away from the stack is worth a 
     // The tank brings a stack of 20 to it in 1.5 s: nobody leaves the stack.
     Fixture brought;
     REQUIRE(CountOn(brought.PlanAndCommit(AwayFight(12.0f, 40000000, 1.5f, Now, 20)), PackSpirit, BotOrder::TargetRole::Focus) == 3);
+    // The stack's creature is what summoned it: one dealer goes, the same one on the next plan.
+    Fixture summoner;
+    Snapshot stand = AwayFight(12.0f, 40000000, -1.0f);
+    stand.Parties[0].Summoner = true;
+    REQUIRE(CountOn(summoner.PlanAndCommit(stand), AwayEffigy, BotOrder::TargetRole::Focus) == 1);
+    stand = AwayFight(4.0f, 40000000, -1.0f, Now + 500);
+    stand.Parties[0].Summoner = true;
+    std::vector<Order> const kept = summoner.PlanAndCommit(stand);
+    REQUIRE(CountOn(kept, AwayEffigy, BotOrder::TargetRole::Focus) == 1);
+    REQUIRE(CountOn(kept, PackSpirit, BotOrder::TargetRole::Focus) == 2);
+    // 20 yd off in a pack of 18 the walk of the whole party costs more than the casts, the walk of one dealer does not.
+    Fixture whole;
+    REQUIRE(CountOn(whole.PlanAndCommit(AwayFight(20.0f, 40000000, -1.0f, Now, 18)), AwayEffigy, BotOrder::TargetRole::Focus) == 0);
+    Fixture one;
+    stand = AwayFight(20.0f, 40000000, -1.0f, Now, 18);
+    stand.Parties[0].Summoner = true;
+    REQUIRE(CountOn(one.PlanAndCommit(stand), AwayEffigy, BotOrder::TargetRole::Focus) == 1);
 }
 
 namespace
@@ -1127,6 +1144,11 @@ TEST_CASE("Target planner: a kill-first creature beside the priority enemy gets 
     // The cast ends in 3 s: all of them.
     Fixture late;
     REQUIRE(CountOn(late.PlanAndCommit(Stand(4000000, 250000.0f, 3.0f)), StackEffigy, BotOrder::TargetRole::Focus) == 3);
+    // The priority enemy is what summons it: nobody leaves that one.
+    Fixture summoner;
+    Snapshot stand = Stand(4000000, 250000.0f, 3.0f);
+    stand.Parties[0].Summoner = true;
+    REQUIRE(CountOn(summoner.PlanAndCommit(stand), PackSpirit, BotOrder::TargetRole::Focus) == 3);
 }
 
 TEST_CASE("Target planner: a kill-first creature outside the area damage gets dealers by what it loses itself", "[bottarget]")

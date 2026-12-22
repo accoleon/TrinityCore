@@ -1,0 +1,167 @@
+boss entries [241812, 244100]
+== va +20 end 2500
+  jail chain 72 from 1177 s: held 3.9 s, why ['none', 'party'], legs left []
+  jail chain 81 from 1575 s: held 1.5 s, why ['none', 'party'], legs left []
+  Pulverize 4 hits, on the tank 1, tank dead within 8 s 1
+  second group cooldown HT at 360, 6 s after RC: party lost 277 % of a member in 5 s, lowest 42 %
+  second group cooldown HT at 1201, 10 s after RC: party lost 287 % of a member in 5 s, lowest 0 %
+  second group cooldown RC at 1613, 22 s after HT: party lost 329 % of a member in 5 s, lowest 57 %
+  second group cooldown SL at 1648, 35 s after RC: party lost 228 % of a member in 5 s, lowest 68 %
+  second group cooldown RC at 2290, 11 s after HT: party lost 471 % of a member in 5 s, lowest 41 %
+  second group cooldown RC at 2483, 23 s after HT: party lost 183 % of a member in 5 s, lowest 61 %
+== vb +20 end 2469
+  jail chain 81 from 1212 s: held 3.4 s, why ['none', 'party'], legs left []
+  Pulverize 2 hits, on the tank 1, tank dead within 8 s 0
+  second group cooldown RC at 279, 43 s after HT: party lost 169 % of a member in 5 s, lowest 50 %
+  second group cooldown SL at 288, 9 s after RC: party lost 139 % of a member in 5 s, lowest 57 %
+  second group cooldown RC at 1237, 8 s after SL: party lost 228 % of a member in 5 s, lowest 59 %
+  second group cooldown HT at 1244, 6 s after RC: party lost 366 % of a member in 5 s, lowest 16 %
+== vc +20 end 2358
+  jail chain 81 from 1204 s: held 30.4 s, why ['hazard', 'none', 'party'], legs left []
+  Pulverize 6 hits, on the tank 2, tank dead within 8 s 1
+  second group cooldown RC at 301, 26 s after HT: party lost 218 % of a member in 5 s, lowest 59 %
+  second group cooldown RC at 1250, 24 s after HT: party lost 350 % of a member in 5 s, lowest 54 %
+  second group cooldown SL at 1272, 22 s after RC: party lost 366 % of a member in 5 s, lowest 14 %
+  second group cooldown RC at 1439, 21 s after HT: party lost 183 % of a member in 5 s, lowest 65 %
+== vd +20 end 2500
+  jail chain 72 from 1075 s: held 21.0 s, why ['hazard', 'none', 'party'], legs left []
+  jail chain 81 from 1259 s: held 5.0 s, why ['none', 'party'], legs left []
+  1303 pull.leftover refused jailer {'group': 'Party-0-000000000004', 'instance_id': 4, 'result': 'refused', 'why': 'jailer', 'pull_n': 20, 'creatures': 7, 'beside': 1, 'beside_yd': 74.6355209350586, 'proj_kill_s': 74.5, 'proj_survival_s': -1, 'healer_mana_pct': 73.38581085205078, 'tank_hp_pct': 71.6585464477539, 'lowest_hp_pct': 100, 'off_tank': 0, 'not_fighting': 0}
+  Pulverize 3 hits, on the tank 1, tank dead within 8 s 1
+  second group cooldown HT at 307, 7 s after RC: party lost 371 % of a member in 5 s, lowest 58 %
+  second group cooldown RC at 1136, 24 s after HT: party lost 255 % of a member in 5 s, lowest 33 %
+  second group cooldown SL at 1161, 25 s after RC: party lost 208 % of a member in 5 s, lowest 69 %
+  second group cooldown RC at 1492, 41 s after SL: party lost 157 % of a member in 5 s, lowest 53 %
+  second group cooldown RC at 1678, 19 s after SL: party lost 151 % of a member in 5 s, lowest 55 %
+  second group cooldown HT at 1715, 38 s after RC: party lost 201 % of a member in 5 s, lowest 41 %
+  ground_wait 63: then ['ground_clear']
+== ve +20 end 2376
+  jail chain 72 from 1131 s: held 24.1 s, why ['hazard', 'none', 'party'], legs left []
+  jail chain 81 from 1477 s: held 15.2 s, why ['hazard', 'none', 'party'], legs left []
+  Pulverize 6 hits, on the tank 0, tank dead within 8 s 0
+  second group cooldown RC at 1165, 22 s after SL: party lost 235 % of a member in 5 s, lowest 45 %
+  second group cooldown HT at 1186, 21 s after RC: party lost 509 % of a member in 5 s, lowest 20 %
+  second group cooldown HT at 1545, 22 s after SL: party lost 252 % of a member in 5 s, lowest 17 %
+  second group cooldown RC at 1561, 17 s after HT: party lost 169 % of a member in 5 s, lowest 42 %
+  second group cooldown RC at 2203, 21 s after HT: party lost 164 % of a member in 5 s, lowest 63 %
+  second group cooldown SL at 2228, 25 s after RC: party lost 207 % of a member in 5 s, lowest 55 %
+== vf +20 end 2369
+  jail chain 72 from 1043 s: held 27.0 s, why ['hazard', 'none', 'party'], legs left []
+  jail chain 81 from 1243 s: held 23.3 s, why ['hazard', 'none', 'party'], legs left []
+  Pulverize 4 hits, on the tank 1, tank dead within 8 s 1
+  second group cooldown RC at 482, 27 s after SL: party lost 214 % of a member in 5 s, lowest 64 %
+  second group cooldown RC at 1096, 32 s after SL: party lost 258 % of a member in 5 s, lowest 66 %
+  second group cooldown RC at 1279, 20 s after HT: party lost 189 % of a member in 5 s, lowest 75 %
+  second group cooldown SL at 1291, 12 s after RC: party lost 518 % of a member in 5 s, lowest 0 %
+== wa +24 end 2500
+  Pulverize 3 hits, on the tank 1, tank dead within 8 s 1
+  second group cooldown RC at 66, 21 s after HT: party lost 458 % of a member in 5 s, lowest 50 %
+  second group cooldown SL at 90, 25 s after RC: party lost 329 % of a member in 5 s, lowest 41 %
+  second group cooldown RC at 1864, 30 s after SL: party lost 202 % of a member in 5 s, lowest 43 %
+  second group cooldown HT at 1881, 17 s after RC: party lost 303 % of a member in 5 s, lowest 50 %
+  second group cooldown RC at 2269, 21 s after SL: party lost 316 % of a member in 5 s, lowest 59 %
+  second group cooldown SL at 2480, 6 s after RC: party lost 192 % of a member in 5 s, lowest 41 %
+== wb +24 end 2236
+  jail chain 72 from 2111 s: held 17.9 s, why ['hazard', 'none'], legs left []
+  Pulverize 5 hits, on the tank 1, tank dead within 8 s 0
+  second group cooldown RC at 94, 29 s after HT: party lost 159 % of a member in 5 s, lowest 63 %
+  second group cooldown RC at 340, 19 s after HT: party lost 149 % of a member in 5 s, lowest 56 %
+  second group cooldown SL at 346, 6 s after RC: party lost 545 % of a member in 5 s, lowest 27 %
+  second group cooldown RC at 536, 26 s after HT: party lost 324 % of a member in 5 s, lowest 58 %
+  second group cooldown SL at 559, 23 s after RC: party lost 159 % of a member in 5 s, lowest 61 %
+  second group cooldown HT at 900, 7 s after RC: party lost 202 % of a member in 5 s, lowest 44 %
+  second group cooldown RC at 2150, 10 s after SL: party lost 169 % of a member in 5 s, lowest 76 %
+  second group cooldown HT at 2184, 35 s after RC: party lost 223 % of a member in 5 s, lowest 67 %
+== wc +24 end 2415
+  jail chain 72 from 1925 s: held 0.9 s, why ['none', 'party'], legs left []
+  jail chain 81 from 2150 s: held 23.7 s, why ['hazard', 'none'], legs left []
+  Pulverize 4 hits, on the tank 1, tank dead within 8 s 1
+  second group cooldown RC at 62, 17 s after SL: party lost 311 % of a member in 5 s, lowest 62 %
+  second group cooldown HT at 81, 19 s after RC: party lost 485 % of a member in 5 s, lowest 21 %
+  second group cooldown RC at 381, 18 s after SL: party lost 310 % of a member in 5 s, lowest 60 %
+  second group cooldown HT at 409, 28 s after RC: party lost 389 % of a member in 5 s, lowest 49 %
+  second group cooldown RC at 1068, 27 s after HT: party lost 323 % of a member in 5 s, lowest 36 %
+  second group cooldown HT at 1490, 18 s after RC: party lost 136 % of a member in 5 s, lowest 58 %
+  second group cooldown SL at 1529, 40 s after HT: party lost 396 % of a member in 5 s, lowest 35 %
+  second group cooldown RC at 1914, 20 s after SL: party lost 177 % of a member in 5 s, lowest 63 %
+  second group cooldown RC at 2215, 24 s after HT: party lost 506 % of a member in 5 s, lowest 32 %
+  second group cooldown SL at 2236, 21 s after RC: party lost 317 % of a member in 5 s, lowest 42 %
+== wd +24 end 2500
+  Pulverize 6 hits, on the tank 2, tank dead within 8 s 1
+  second group cooldown HT at 105, 27 s after RC: party lost 255 % of a member in 5 s, lowest 52 %
+  second group cooldown SL at 133, 28 s after HT: party lost 802 % of a member in 5 s, lowest 12 %
+  second group cooldown RC at 378, 20 s after SL: party lost 155 % of a member in 5 s, lowest 65 %
+  second group cooldown HT at 408, 30 s after RC: party lost 186 % of a member in 5 s, lowest 62 %
+  second group cooldown RC at 732, 23 s after HT: party lost 382 % of a member in 5 s, lowest 63 %
+  second group cooldown RC at 925, 24 s after HT: party lost 229 % of a member in 5 s, lowest 52 %
+  second group cooldown HT at 1411, 24 s after RC: party lost 194 % of a member in 5 s, lowest 66 %
+  second group cooldown SL at 1835, 11 s after HT: party lost 333 % of a member in 5 s, lowest 1 %
+  second group cooldown SL at 2133, 22 s after HT: party lost 363 % of a member in 5 s, lowest 38 %
+  second group cooldown RC at 2347, 30 s after HT: party lost 425 % of a member in 5 s, lowest 30 %
+  second group cooldown SL at 2362, 15 s after RC: party lost 375 % of a member in 5 s, lowest 0 %
+== we +24 end 1660
+  second group cooldown RC at 102, 30 s after HT: party lost 327 % of a member in 5 s, lowest 49 %
+  second group cooldown SL at 118, 16 s after RC: party lost 206 % of a member in 5 s, lowest 36 %
+  second group cooldown RC at 468, 14 s after SL: party lost 268 % of a member in 5 s, lowest 9 %
+  second group cooldown RC at 822, 24 s after HT: party lost 184 % of a member in 5 s, lowest 57 %
+  second group cooldown SL at 851, 29 s after RC: party lost 356 % of a member in 5 s, lowest 37 %
+  second group cooldown HT at 1386, 26 s after RC: party lost 173 % of a member in 5 s, lowest 56 %
+== wf +24 end 2371
+  jail chain 72 from 2017 s: held 4.3 s, why ['none', 'party'], legs left []
+  second group cooldown RC at 77, 35 s after SL: party lost 202 % of a member in 5 s, lowest 73 %
+  second group cooldown HT at 105, 28 s after RC: party lost 164 % of a member in 5 s, lowest 56 %
+  second group cooldown HT at 516, 13 s after RC: party lost 153 % of a member in 5 s, lowest 61 %
+  second group cooldown HT at 1111, 28 s after RC: party lost 263 % of a member in 5 s, lowest 52 %
+  second group cooldown HT at 2097, 42 s after RC: party lost 176 % of a member in 5 s, lowest 43 %
+
+## totals
+deaths: 149
+gathers read: 126
+ground_wait: 1
+ground_wait then ground_clear: 1
+ground_wait then used: 0
+group cooldowns outside encounters: 207
+jail chains: 14
+jail chains with a hazard wait: 8
+jail held s: 202
+jail legs left: 0
+leftover refused jailer: 1
+pulverize hits: 43
+pulverize on tank: 11
+stands: 112
+stands, wait point over 12 yd from the tank: 1
+tank dead within 8 s of pulverize: 7
+tank_pack rows: 296
+unplanned creatures: 228
+unplanned entry 241808: 25
+unplanned entry 241809: 47
+unplanned entry 241812: 11
+unplanned entry 241813: 12
+unplanned entry 241814: 10
+unplanned entry 241816: 19
+unplanned entry 241869: 1
+unplanned entry 241872: 8
+unplanned entry 241874: 32
+unplanned entry 241876: 9
+unplanned entry 241911: 2
+unplanned entry 244100: 6
+unplanned entry 244759: 6
+unplanned entry 244889: 2
+unplanned entry 245148: 6
+unplanned entry 245752: 1
+unplanned entry 245855: 25
+unplanned entry 248666: 6
+second group cooldowns under 45 s: 76, of them with 300 % lost and a member at 40 % or less: 15
+
+## joiners: chance counted against came (creature entry, first/later gather: n, sum of chances, came before the outcome, came before the next choice)
+241808 later: 42, 7.7, 20, 22
+241809 later: 84, 15.4, 40, 44
+241816 later: 11, 0.4, 1, 1
+241869 later: 2, 1.6, 2, 2
+241872 later: 2, 0.4, 0, 0
+241874 later: 6, 4.9, 0, 0
+241876 later: 10, 8.0, 3, 4
+241911 later: 11, 0.4, 1, 1
+245855 later: 10, 7.0, 4, 5
+245855 first: 12, 12.0, 7, 8
+all: 190, 57.8, 78, 87

@@ -179,6 +179,7 @@ namespace BotCooldownPlan
         int32 DamageMs = -1;            // from its first hit to its last, when its hits are declared; -1: the damage spans the window
         float Cover = 0.0f;             // the mean share of its damage the own defensives planned for it take from the members but the tank
         bool Expected = false;          // a repeat of a pending event the boss has not scheduled yet (`ExpectedRepeats`)
+        bool PastEnd = false;           // over only after the fight's projected end, within `FightLeftSlack` of it
     };
 
     /// How often a boss event that leads to a raid damage window comes back, read from the times it was due.
@@ -196,10 +197,18 @@ namespace BotCooldownPlan
     /// \a elapsedMs is under \a settleMs or it lost nothing.
     uint32 FightLeftMs(uint64 health, uint64 lost, uint32 elapsedMs, uint32 settleMs);
 
+    /// The chance that a fight with \a leftMs left at the rate the boss loses health still lasts in \a inMs: 1 up to then, falling
+    /// evenly to 0 over another `FightLeftSlack` of it.
+    float TurnChance(int64 inMs, uint32 leftMs);
+
+    /// How much longer than its projection a fight may last, as a share of the time projected.
+    constexpr float FightLeftSlack = 0.4f;
+
     /// The later turns of \a window's event, one each \a everyMs, that are over \a leftMs from \a nowMs at the latest: a
     /// cooldown kept for one the boss does not live to is lost. They carry the window's damage and are `Expected`; at most
-    /// `MaxExpectedRepeats`. None with a repeat no longer than the window.
-    std::vector<UpcomingWindow> ExpectedRepeats(UpcomingWindow const& window, uint32 everyMs, uint32 leftMs, uint32 nowMs);
+    /// `MaxExpectedRepeats`. None with a repeat no longer than the window. With \a slack also the turns that may still come when the
+    /// fight lasts longer than \a leftMs (`TurnChance`), as `PastEnd`.
+    std::vector<UpcomingWindow> ExpectedRepeats(UpcomingWindow const& window, uint32 everyMs, uint32 leftMs, uint32 nowMs, bool slack = false);
 
     constexpr uint32 MaxExpectedRepeats = 12;
 
@@ -372,7 +381,9 @@ namespace BotCooldownPlan
     /// tenth of the fullest projected health of each other, counted from the worst, are equal: of these the earliest goes first,
     /// since the party meets a later one only if it lives through the earlier. Each takes the cooldown that is back soonest, which
     /// can serve a later window too; a window left with none has the cooldowns of the ones before it dealt again, so that all of them
-    /// and this one get one, where such a deal exists (searched for `MaxDealSteps` choices).
+    /// and this one get one, where such a deal exists (searched for `MaxDealSteps` choices). A `PastEnd` window comes after all the
+    /// others. Where two windows of a party are left with none and a deal gives both one by leaving a single other window out, that one
+    /// is left out: of those the least dangerous.
     /// The windows are taken
     /// nearest lethal first (the lowest projected health less the expected damage, then the earliest); each takes, among the living members of its party with a raid cooldown
     /// (`Cooldown::Raid`) that is ready when its order is issued (`StartMs - leadMs`, not before \a nowMs) or `ServeLateMs` after

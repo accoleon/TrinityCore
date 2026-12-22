@@ -851,6 +851,63 @@ TEST_CASE("A cooldown given back to the plan is ordered again when the member di
     CHECK_FALSE(orderedAgain(BotCooldownPlan::Reason::Busy));
 }
 
+TEST_CASE("A turn past the projected end of the fight counts by its chance", "[botcooldownplan]")
+{
+    CHECK(BotCooldownPlan::TurnChance(90000, 100000) == 1.0f);
+    CHECK(BotCooldownPlan::TurnChance(100000, 100000) == 1.0f);
+    CHECK(std::abs(BotCooldownPlan::TurnChance(120000, 100000) - 0.5f) < 0.01f);
+    CHECK(BotCooldownPlan::TurnChance(140000, 100000) == 0.0f);
+    CHECK(BotCooldownPlan::TurnChance(1000, 0) == 0.0f);
+}
+
+TEST_CASE("The turns past the projected end are planned with slack only", "[botcooldownplan]")
+{
+    BotCooldownPlan::UpcomingWindow const window = Window(1, 10000, 700.0f);
+    auto const turns = BotCooldownPlan::ExpectedRepeats(window, 40000, 100000, Now, true);
+    REQUIRE(turns.size() == 3);
+    CHECK_FALSE(turns[1].PastEnd);
+    CHECK(turns[2].PastEnd);
+    CHECK(BotCooldownPlan::ExpectedRepeats(window, 40000, 100000, Now).size() == 2);
+}
+
+TEST_CASE("Sequence plan: a turn past the projected end is served by which cooldown goes first", "[botcooldownplan]")
+{
+    // The turns after the first one, 40.1 s apart; two minutes, three minutes and three minutes of cooldown, all ready.
+    auto const planned = [](uint32 turns, bool past, float firstCover)
+    {
+        std::vector<BotCooldownPlan::UpcomingWindow> windows;
+        for (uint32 at = 0; at < turns; ++at)
+        {
+            BotCooldownPlan::UpcomingWindow window = Window(2 + at, 3000 + at * 40100, 2500.0f);
+            window.Projected = 1100.0f;
+            window.Cover = at == 0 ? firstCover : at == 2 ? 0.2f : 0.1f;
+            window.Expected = at > 0;
+            window.PastEnd = past && at + 1 == turns;
+            windows.push_back(window);
+        }
+        BotCooldownPlan::Agent shaman = Healer(1, "Shaman", 108280, 120000);
+        shaman.Cooldowns.push_back(shaman.Cooldowns.front());
+        shaman.Cooldowns.back().Spell = 98008;
+        shaman.Cooldowns.back().RecoveryMs = 180000;
+        BotCooldownPlan::Agent warrior = Healer(2, "Warrior", 97462, 180000);
+        warrior.Healer = false;
+        return ByWindow(BotCooldownPlan::PlanSequence(windows, { shaman, warrior }, Now, Lead));
+    };
+    // Up to the projected end the short one goes first; with one more turn possible a long one does, and the last turn has one too.
+    auto const known = planned(5, false, 0.1f);
+    CHECK(known.at(2).Spell == 108280);
+    auto const slack = planned(6, true, 0.1f);
+    CHECK(slack.size() == 5);
+    CHECK(slack.at(2).Spell != 108280);
+    CHECK(slack.count(4) == 0);
+    CHECK(slack.count(7) == 1);
+    // The first and the last left with none: the least dangerous one of the others is left out for both.
+    auto const traded = planned(6, true, 0.4f);
+    CHECK(traded.size() == 5);
+    CHECK(traded.count(2) == 1);
+    CHECK(traded.count(7) == 1);
+}
+
 TEST_CASE("Only the pull's first window is met at full health", "[botcooldownplan]")
 {
     std::vector<BotCooldownPlan::UpcomingWindow> windows = { Window(2, 49000, 700.0f), Window(1, 9000, 700.0f) };

@@ -1054,6 +1054,7 @@ private:
     /// until the caster is in the stack, and strikes it once the tank has. It owns the movement; false: no such order.
     bool UpdateCasterEscort();
     Position _escortGoal;           // where the escort's last walk was sent
+    ObjectGuid _escortNoWay;        // the escort's caster no walk over the floor leads to
     bool _escorting = false;        // the last tick's answer of `UpdateCasterEscort`
     /// The damage this bot and its pets dealt in the current fight, since `_fightDamageSinceMs`, and per unit since the
     /// unit's first hit (the target order's outcome).

@@ -1,0 +1,119 @@
+
+== ref  tank dies []  deaths []
+  sec  hpmin swing avoid  raw  stIn tick purge other | heal self | casts
+  -10     73     2     0   1.1   0.8   0.1   0.0   0.3 |  0.0  0.0 | Roll2 BoK
+   -5     55     5     2   1.8   1.4   0.3   0.0   0.4 |  0.3  0.4 | KS Lust BoF Provoke SCK Niu PB
+    0     53    22    13   4.9   3.9   0.7   0.0   0.8 |  0.5  1.1 | KS CI Pot BoK BoF TP
+    5     85    31    21   6.6   5.0   0.8   0.0   0.9 |  0.2  1.2 | KS PB2 Chi BoK BoF TP
+   10     75    40    31   6.9   5.2   0.7   0.0   1.2 |  0.2  1.2 | KS PB CI BoK BoF TP
+   15     46    33    21  10.0   7.8   1.1   0.0   1.8 |  0.4  2.2 | KS2 PB2 BoB BoK TP BoF
+   20     39    31    17  11.1   8.5   1.3   0.0   1.6 |  0.4  1.8 | BoK BoF PB2 TP KS CI
+   25      0    27    16   9.6   7.4   2.2   0.0   1.8 |  0.5  2.9 | BoK TP BoF2 PB KS FB
+   30     49    20    11   6.1   4.6   1.0   0.0   1.5 |  0.8  1.8 | BoK ToD Para Roll Provoke KS
+   35     79    23    15   4.1   2.9   0.8   0.0   1.1 |  0.7  1.1 | BoF BoK TP PB KS
+   40     78    29    22   3.4   2.5   0.9   0.0   0.9 |  0.3  1.7 | Chi BoK BoF PB2 TP KS
+   45     46    27    16   7.1   5.3   1.2   0.0   1.4 |  0.3  1.5 | BoK CI BoF TP KS PB
+   50     50    30    17   7.7   5.7   1.5   0.0   2.0 |  0.7  2.0 | Provoke BoK TP BoF PB KS BoB
+   55     38    30    20   6.5   4.8   1.4   0.0   0.5 |  0.1  1.3 | BoK CI BoF PB TP KS
+
+== fa  tank dies [38.9]  deaths [(6.1, 'healer'), (24.6, 'Feral'), (29.0, 'Outlaw'), (34.5, 'Arms'), (38.9, 'tank')]
+  sec  hpmin swing avoid  raw  stIn tick purge other | heal self | casts
+  -10     92     3     2   0.3   0.2   0.3   0.0   0.1 |  0.1  0.1 | KS
+   -5     42    11     6   2.9   1.4   0.3   0.0   1.1 |  0.3  0.2 | SCK3
+    0     38     5     4   0.6   0.3   0.2   1.6   0.2 |  0.4  0.8 | Niu PB4 Sweep CI BoK TP
+    5     86    42    27   8.8   6.7   0.5   4.4   1.4 |  0.1  1.6 | BoF KS PB BoK TP
+   10     60    38    29   6.4   4.2   0.5   4.1   1.6 |  0.0  1.9 | PB3 BoF2 CI KS BoK
+   15     86    44    30   7.1   5.6   0.5   5.6   1.1 |  0.0  1.4 | KS2 PB2 BoF CI BoK
+   20     75    38    23   7.1   5.4   0.7   5.1   1.2 |  0.0  1.6 | PB3 BoF Para BoK KS
+   25     40    27    15  10.2   7.8   1.0   3.2   1.4 |  0.0  1.9 | CI PB2 BoF2 BoK KS2
+   30     45    33    21   9.0   6.5   1.4   6.8   1.3 |  0.0  2.0 | PB2 BoF BoK TP CI KS
+   35      0    22    12   8.8   6.3   1.0   7.7   2.1 |  0.0  2.3 | BoF PB BoK TP
+   40     -1     0     0   0.0   0.0   0.0   0.0   0.0 |  0.0  0.0 | 
+   45     -1     0     0   0.0   0.0   0.0   0.0   0.0 |  0.0  0.0 | KS
+   50     -1     0     0   0.0   0.0   0.0   0.0   0.0 |  0.0  0.0 | 
+   55    100     1     0   0.0   0.0   0.0   0.0   0.0 |  0.0  0.0 | PB
+
+== fb  tank dies [50.5]  deaths [(50.5, 'tank'), (51.2, 'Feral'), (51.4, 'Arms'), (52.5, 'healer'), (53.7, 'Outlaw')]
+  sec  hpmin swing avoid  raw  stIn tick purge other | heal self | casts
+  -10     67     4     2   1.4   0.7   0.1   0.0   0.6 |  0.1  0.6 | KS SCK
+   -5     35    13     6   3.8   2.8   0.4   2.2   1.0 |  0.1  1.1 | PB2 SCK KS
+    0     85    10     4   2.1   1.6   0.1   0.8   0.5 |  0.2  0.5 | Niu PB2 Sweep BoK TP BoF
+    5     77    42    23   9.9   7.4   0.8   6.2   1.7 |  0.5  2.0 | CI KS PB BoK TP BoF
+   10     84    33    21   7.5   5.8   0.7   5.8   1.3 |  0.1  1.3 | PB3 CI KS2 BoK BoF
+   15     74    45    25  12.4   9.8   0.8   6.9   2.4 |  0.3  2.7 | BoF2 BoK PB2 KS TP
+   20     67    33    21   7.4   5.6   0.8   6.0   1.5 |  0.3  1.8 | Para BoK PB2 CI KS BoF
+   25     48    30    20   7.8   5.8   0.7   5.3   1.6 |  0.6  1.7 | KS BoK PB3 BoF TP CI
+   30     77    27    21   4.5   2.9   0.6   2.4   1.0 |  0.2  1.0 | KS2 PB BoK TP BoF
+   35     40    34    21  10.6   7.5   1.2   4.2   1.5 |  0.4  1.7 | BoK PB2 BoF2 CI KS
+   40     10    31    18  12.0   8.7   1.8   7.2   3.1 |  0.8  3.4 | BoK2 KS2 BoF PB
+   45     10    33    19  11.4   8.3   1.4   7.2   3.1 |  1.0  3.3 | TP PB3 BoF2 KS BoK
+   50      0     4     2   2.5   2.0   0.2   5.0   0.3 |  0.0  0.1 | 
+   55     -1     0     0   0.0   0.0   0.0   0.0   0.0 |  0.0  0.0 | CI
+
+== fc  tank dies [37.1]  deaths [(37.1, 'tank'), (37.4, 'Feral'), (37.7, 'Arms'), (38.4, 'healer'), (41.1, 'Outlaw')]
+  sec  hpmin swing avoid  raw  stIn tick purge other | heal self | casts
+  -10     45     9     4   2.7   2.0   0.2   1.2   0.7 |  0.5  0.8 | KS PB BoK
+   -5     34    17     6   4.4   3.3   1.0   2.0   0.7 |  0.4  1.1 | SCK KS
+    0     82    16    10   3.0   2.3   0.2   0.9   0.5 |  0.2  0.5 | PB3 Sweep Niu CI BoK TP
+    5     81    36    23   6.7   5.1   0.6   4.4   1.0 |  0.2  1.3 | KS2 PB BoF BoK TP
+   10     70    45    31   6.6   5.2   0.5   6.3   1.3 |  0.2  1.6 | BoF PB2 BoK TP CI KS
+   15     87    33    23   6.0   4.8   0.4   4.2   0.8 |  0.2  0.9 | PB3 BoF2 BoK KS Para
+   20     78    34    22   7.3   5.4   0.3   4.6   1.4 |  0.3  1.2 | BoK PB3 KS2 BoF CI
+   25     51    28    18   5.7   4.4   0.8   4.2   0.9 |  0.3  1.6 | BoK2 PB2 BoF2 KS
+   30     30    32    17  11.3   8.0   1.2   4.8   1.8 |  0.5  1.9 | TP PB2 CI KS BoF BoK
+   35      0     7     3   6.6   4.7   1.0   6.8   1.3 |  0.3  0.6 | TP KS
+   40     -1     0     0   0.0   0.0   0.0   0.0   0.0 |  0.0  0.0 | 
+   45     -1     0     0   0.0   0.0   0.0   0.0   0.0 |  0.0  0.0 | 
+   50     88     0     0   0.3   0.1   0.0   0.1   0.2 |  0.1  0.0 | PB
+   55     -1     0     0   0.0   0.0   0.0   0.0   0.0 |  0.1  0.0 | 
+
+== fd  tank dies []  deaths []
+  sec  hpmin swing avoid  raw  stIn tick purge other | heal self | casts
+  -10     94     1     0   0.3   0.1   0.1   0.0   0.1 |  0.1  0.1 | SCK
+   -5     58    11     6   3.0   1.7   0.3   1.2   0.8 |  0.4  0.7 | KS SCK PB
+    0     76    11     6   2.8   2.1   0.1   1.3   0.6 |  0.6  0.2 | Niu PB2 Sweep CI BoK TP
+    5     78    39    25   8.7   6.5   0.6   5.1   1.4 |  0.4  1.4 | BoF2 KS2 PB2 BoK
+   10     60    41    26  10.9   8.4   0.8   5.6   2.1 |  0.6  2.1 | BoK PB2 CI KS Para
+   15     49    31    18   9.9   7.9   0.9   8.7   1.6 |  0.4  2.0 | BoF2 BoK PB2 KS CI
+   20     67    35    25   9.8   7.4   0.6   6.3   1.7 |  0.2  1.7 | KS2 BoK PB2 BoF2
+   25     65    29    18   8.3   6.3   1.1   5.3   1.5 |  0.2  2.2 | BoK PB2 CI KS2 BoF
+   30     12    34    17  12.3   8.8   1.5   7.2   1.7 |  0.5  1.5 | BoK2 PB2 BoF2 KS
+   35     73    27    19   4.9   3.2   0.9   4.8   1.2 |  0.2  2.1 | TP CI PB2 KS BoF BoK
+   40     14    29    18   7.3   5.3   0.7   3.3   2.0 |  0.3  2.3 | ToD KS PB BoF BoK Para
+   45     50    36    23   8.7   6.2   0.7   4.5   2.1 |  0.3  2.1 | PB4 KS2 BoF BoK CI
+   50     59    12     9   2.2   1.6   0.9   2.1   0.5 |  0.2  1.3 | BoF KS PB Sweep BoK TP
+   55     59    31    18   7.9   5.7   0.9   1.9   1.8 |  0.6  1.4 | BoF CI KS BoK TP
+
+== fe  tank dies [64.2]  deaths [(34.3, 'healer'), (63.2, 'healer'), (64.2, 'tank'), (64.4, 'Arms'), (64.8, 'Feral')]
+  sec  hpmin swing avoid  raw  stIn tick purge other | heal self | casts
+  -10     64     1     0   0.9   0.4   0.1   0.1   0.5 |  0.1  0.0 | KS
+   -5     38    12     6   3.8   2.7   0.2   1.4   0.9 |  0.1  0.7 | KS2 PB BoF
+    0     44    22    13   4.5   3.4   0.4   1.4   0.8 |  0.5  0.8 | Niu PB2 CI BoK Para
+    5     85    14     9   3.3   2.2   0.6   2.4   0.7 |  0.4  0.8 | Sweep KS PB BoK TP BoF
+   10     79    35    22   7.1   5.4   0.6   4.7   1.2 |  0.6  1.0 | KS CI PB2 BoK TP BoF
+   15     86    44    28   7.6   6.0   0.5   5.8   1.2 |  0.3  1.3 | KS2 PB2 BoK TP BoF CI
+   20     68    38    22   9.8   7.4   0.7   7.7   1.7 |  0.4  2.0 | BoK BoF2 PB2 KS
+   25     72    46    33   7.4   5.5   0.7   4.0   1.3 |  0.4  1.3 | PB3 CI BoK TP KS BoF
+   30     52    35    21   8.0   5.6   0.9   5.4   1.8 |  0.7  1.8 | BoK KS2 CI PB2 BoF
+   35     39    31    17  10.2   7.1   0.7   5.9   1.3 |  0.2  1.8 | Para BoK ToD BoF KS
+   40     21    35    21  13.0   9.2   1.1   6.4   3.8 |  0.6  3.6 | BoK2 BoF2 KS PB3
+   45      0    28    17  10.5   7.8   1.7   7.5   2.2 |  0.7  3.3 | CI2 KS2 BoF PB
+   50     57    35    23   7.3   5.2   1.3   3.2   1.8 |  0.3  2.0 | BoK2 TP BoF PB KS
+   55     53     4     3   1.9   1.3   0.8   1.4   0.6 |  0.3  1.6 | Sweep BoF PB KS BoK TP
+
+== ff  tank dies [48.3]  deaths [(0.8, 'Arms'), (48.3, 'tank'), (49.4, 'Feral'), (49.8, 'Arms'), (49.8, 'healer')]
+  sec  hpmin swing avoid  raw  stIn tick purge other | heal self | casts
+  -10     87     0     0   0.7   0.3   0.2   0.0   0.1 |  0.2  0.1 | KS
+   -5     67    12     6   3.3   2.0   0.2   1.2   1.0 |  0.2  0.7 | SCK PB KS2
+    0     52    20    11   3.9   2.9   0.3   2.1   0.7 |  0.5  0.6 | Niu PB CI BoK TP Sweep
+    5     65    30    16   9.9   6.3   0.8   5.6   2.1 |  1.0  1.6 | BoF2 CI BoK PB KS
+   10     45    39    21   9.9   7.7   0.9   6.9   2.0 |  0.4  2.8 | PB2 KS2 BoK TP BoF
+   15     54    45    27   9.4   7.4   0.7   4.9   1.8 |  0.3  2.1 | PB3 BoK TP BoF CI KS
+   20     84    27    17   5.4   4.0   0.6   5.6   1.0 |  0.2  1.2 | BoK2 PB2 Para BoF KS
+   25     50    34    20   8.0   6.0   0.6   4.6   1.6 |  0.3  1.8 | CI PB2 BoF KS BoK
+   30     49    25    16   6.9   4.9   1.1   3.1   1.8 |  0.6  1.9 | BoF2 KS PB BoK
+   35      0    34    19  14.8  10.4   1.9   6.4   2.4 |  0.5  2.1 | TP CI KS PB BoF BoK
+   40     33    27    19   4.5   3.2   1.4   5.1   1.2 |  0.6  2.6 | TP PB KS2 BoF BoK
+   45      0    26    15   8.7   6.5   0.5   7.5   2.2 |  0.2  2.0 | BoF ToD BoK
+   50     -1     0     0   0.0   0.0   0.0   0.0   0.0 |  0.0  0.0 | 
+   55     -1     0     0   0.0   0.0   0.0   0.0   0.0 |  0.0  0.0 | PB

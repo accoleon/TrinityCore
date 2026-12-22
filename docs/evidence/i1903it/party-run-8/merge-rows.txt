@@ -1,0 +1,262 @@
+== va +20 end 2500
+  gather 8: 10+0 of 17 chance 0.04 gather_max -> kill deaths 0 dmg/proj_mean 1.30
+  gather 194: 5+1 of 17 chance 0.01 gather_max -> overlapped deaths 0 dmg/proj_mean -
+  gather 243: 8+1 of 12 chance 0.04 capacity -> kill deaths 0 dmg/proj_mean 1.30
+  gather 338: 7+1 of 7 chance 0.03 full -> kill deaths 0 dmg/proj_mean 0.85
+  gather 838: 9+0 of 17 chance 0.06 gather_max -> overlapped deaths 0 dmg/proj_mean -
+  gather 873: 2+9 of 8 chance 0.15 capacity -> kill deaths 0 dmg/proj_mean 1.42
+  gather 949: 6+0 of 6 chance 0.02 full -> kill deaths 1 dmg/proj_mean 0.68
+  gather 1173: 9+2 of 9 chance 0.12 full -> wipe deaths 5 WIPE dmg/proj_mean 0.05
+  gather 1555: 7+0 of 8 chance 0.08 capacity -> kill deaths 0 dmg/proj_mean 0.56
+  gather 2268: 8+0 of 8 chance 0.16 full -> wipe deaths 5 WIPE dmg/proj_mean 0.36
+  approach rows (route pull of head, result): 14:taken_along 1 18:blocked 1 18:detour 2 18:way_pull 1 27:blocked_straight 1 27:drawn_first 1
+    338 taken_along head pull 14 Curious Yearling on_way Keen-Eyed Striker 11000579 (route pull None)
+    965 way_pull head pull 18 Curious Yearling on_way Frostfang 12195032 (route pull None)
+  first stand 16.2 first-gather skip/tag_late [] chain skip/defer rows all {}
+  prepull waits_for_member 0 []
+  Hoardmonger 666-825 kill bellows(raid cds, alive, dead 9s): 1:- a5 d0 | 2:SL a5 d0 | 3:HT a5 d0 | 4:RC a5 d0
+    Rallying Cry order 127 s into the pull, driver raid_cooldown spell 1234681
+    lust 0 s: cast boss 1 next_pull 16
+    Skull Bash 0 (0 within 2 s of a bellow), Cat Form after 120 s 1; first death None at None s
+  Pulverize on tank 1195 entombed True nearest member 17 yd, tank died within 6 s True
+== vb +20 end 2471
+  gather 8: 10+0 of 17 chance 0.04 gather_max -> overlapped deaths 0 dmg/proj_mean -
+  gather 59: 6+3 of 6 chance 0.05 full -> kill deaths 0 dmg/proj_mean 1.05
+  gather 162: 10+0 of 17 chance 0.07 gather_max -> overlapped deaths 0 dmg/proj_mean -
+  gather 267: 7+3 of 7 chance 0.08 full -> kill deaths 1 dmg/proj_mean 0.87
+  gather 370: 7+0 of 7 chance 0.03 full -> kill deaths 0 dmg/proj_mean 1.11
+  gather 758: 9+0 of 17 chance 0.11 gather_max -> overlapped deaths 0 dmg/proj_mean -
+  gather 786: 2+9 of 8 chance 0.21 capacity -> kill deaths 0 dmg/proj_mean 1.24
+  gather 890: 6+0 of 6 chance 0.02 full -> kill deaths 0 dmg/proj_mean 1.32
+  gather 1064: 10+0 of 10 chance 0.18 gather_max -> kill deaths 0 dmg/proj_mean 0.90
+  gather 1196: 7+0 of 8 chance 0.17 capacity -> kill deaths 2 dmg/proj_mean 0.41
+  approach rows (route pull of head, result): 18:blocked 1 18:detour 2 18:way_pull 1 21:taken_along 1 5:blocked 1 5:detour 3
+    906 way_pull head pull 18 Curious Yearling on_way Frostfang 12195032 (route pull None)
+    1205 taken_along head pull 21 Frostfang on_way Frigid Mauler 12195072 (route pull 21)
+  first stand 16.8 first-gather skip/tag_late [] chain skip/defer rows all {}
+  prepull waits_for_member 1 [(2205, 'pull.prepull', 'waits_for_member')]
+  Hoardmonger 568-738 kill bellows(raid cds, alive, dead 9s): 1:- a5 d0 | 2:HT a5 d0 | 3:SL a5 d0 | 4:RC a5 d0 | 5:HT a5 d0
+    Rallying Cry order 127 s into the pull, driver raid_cooldown spell 1234681
+    Skull Bash 1 (1 within 2 s of a bellow), Cat Form after 120 s 1; first death None at None s
+  Pulverize on tank 1297 entombed True nearest member 20 yd, tank died within 6 s False
+== vc +20 end 2358
+  gather 8: 10+0 of 17 chance 0.03 gather_max -> overlapped deaths 0 dmg/proj_mean -
+  gather 62: 8+3 of 8 chance 0.09 full -> kill deaths 0 dmg/proj_mean 1.16
+  gather 170: 5+0 of 17 chance 0.02 gather_max -> None deaths 0 dmg/proj_mean -
+  gather 225: 8+0 of 12 chance 0.06 gather_max -> kill deaths 0 dmg/proj_mean 1.04
+  gather 310: 4+0 of 4 chance 0.01 full -> kill deaths 0 dmg/proj_mean 0.98
+  gather 363: 7+0 of 7 chance 0.07 full -> kill deaths 0 dmg/proj_mean 0.94
+  gather 774: 9+0 of 17 chance 0.09 gather_max -> overlapped deaths 0 dmg/proj_mean -
+  gather 801: 2+9 of 8 chance 0.11 capacity -> kill deaths 0 dmg/proj_mean 1.19
+  gather 866: 6+2 of 6 chance 0.02 full -> None deaths 0 dmg/proj_mean -
+  gather 884: 6+0 of 6 chance 0.01 full -> kill deaths 0 dmg/proj_mean 0.76
+  gather 1051: 10+0 of 10 chance 0.13 gather_max -> kill deaths 0 dmg/proj_mean 0.91
+  gather 1160: 6+0 of 8 chance 0.07 capacity -> overlapped deaths 0 dmg/proj_mean -
+  gather 1200: 3+6 of 4 chance 0.24 capacity -> wipe deaths 6 WIPE dmg/proj_mean 0.33
+  approach rows (route pull of head, result): 14:taken_along 1 18:blocked 5 18:detour 2 18:way_pull 1 21:taken_along 1 5:blocked 1 5:detour 1 5:drawn_first 1
+    364 taken_along head pull 14 Curious Yearling on_way Keen-Eyed Striker 11000579 (route pull None)
+    887 way_pull head pull 18 Curious Yearling on_way Frostfang 12195032 (route pull None)
+    1192 taken_along head pull 21 Frigid Mauler on_way Glacial Revenant 12195070 (route pull None)
+  first stand 17.0 first-gather skip/tag_late [] chain skip/defer rows all {'defer': 1, 'skip': 2}
+  prepull waits_for_member 0 []
+  Hoardmonger 579-761 kill bellows(raid cds, alive, dead 9s): 1:- a5 d0 | 2:RC a5 d0 | 3:SL a5 d0 | 4:HT a5 d0 | 5:- a5 d0
+    Rallying Cry order 47 s into the pull, driver raid_cooldown spell 1234681
+    lust 51 s: hold boss 1 next_pull 16
+    Skull Bash 1 (1 within 2 s of a bellow), Cat Form after 120 s 2; first death None at None s
+  wind death 1476 Feral run-back True entry enter in_time
+  Pulverize on tank 1085 entombed True nearest member 8 yd, tank died within 6 s False
+  Pulverize on tank 1284 entombed True nearest member 13 yd, tank died within 6 s True
+== vd +20 end 2500
+  gather 9: 10+0 of 17 chance 0.04 gather_max -> kill deaths 0 dmg/proj_mean 1.53
+  gather 65: 6+0 of 6 chance 0.05 full -> kill deaths 0 dmg/proj_mean 1.16
+  gather 177: 5+0 of 17 chance 0.02 gather_max -> kill deaths 0 dmg/proj_mean 1.29
+  gather 231: 9+0 of 12 chance 0.05 gather_max -> kill deaths 0 dmg/proj_mean 0.67
+  gather 343: 4+0 of 4 chance 0.02 full -> kill deaths 0 dmg/proj_mean 1.17
+  gather 388: 7+0 of 7 chance 0.04 full -> kill deaths 0 dmg/proj_mean 0.95
+  gather 774: 9+0 of 17 chance 0.07 gather_max -> overlapped deaths 0 dmg/proj_mean -
+  gather 807: 2+9 of 8 chance 0.18 capacity -> kill deaths 0 dmg/proj_mean 1.41
+  gather 881: 6+0 of 6 chance 0.02 full -> kill deaths 0 dmg/proj_mean 0.88
+  gather 1068: 10+0 of 10 chance 0.14 full -> kill deaths 0 dmg/proj_mean 0.66
+  gather 1244: 10+0 of 8 chance 0.16 full -> wipe deaths 5 WIPE dmg/proj_mean 0.15
+  gather 2344: 5+1 of 8 chance 0.09 capacity -> kill deaths 1 dmg/proj_mean 0.67
+  approach rows (route pull of head, result): 14:taken_along 1 18:blocked 1 18:detour 1 18:way_pull 1 21:blocked_straight 1 5:blocked 1 5:detour 2
+    388 taken_along head pull 14 Curious Yearling on_way Keen-Eyed Striker 11000579 (route pull None)
+    896 way_pull head pull 18 Territorial Matriarch on_way Frostfang 12195032 (route pull None)
+  first stand 17.0 first-gather skip/tag_late [] chain skip/defer rows all {}
+  prepull waits_for_member 0 []
+  Hoardmonger 598-760 kill bellows(raid cds, alive, dead 9s): 1:- a5 d0 | 2:HT a5 d0 | 3:SL a5 d0 | 4:RC a5 d0
+    Rallying Cry order 127 s into the pull, driver raid_cooldown spell 1234681
+    Skull Bash 1 (1 within 2 s of a bellow), Cat Form after 120 s 0; first death None at None s
+  Pulverize on tank 1316 entombed True nearest member 12 yd, tank died within 6 s True
+== ve +20 end 2431
+  gather 8: 10+0 of 17 chance 0.04 gather_max -> kill deaths 0 dmg/proj_mean 1.51
+  gather 186: 5+0 of 17 chance 0.01 gather_max -> overlapped deaths 0 dmg/proj_mean -
+  gather 234: 9+2 of 12 chance 0.11 capacity -> kill deaths 0 dmg/proj_mean 1.15
+  gather 343: 8+0 of 7 chance 0.07 full -> kill deaths 0 dmg/proj_mean 1.14
+  gather 863: 9+0 of 17 chance 0.07 gather_max -> overlapped deaths 0 dmg/proj_mean -
+  gather 884: 2+9 of 8 chance 0.16 capacity -> kill deaths 0 dmg/proj_mean 1.16
+  gather 969: 6+0 of 6 chance 0.02 full -> kill deaths 0 dmg/proj_mean 0.71
+  gather 1124: 10+0 of 10 chance 0.12 full -> kill deaths 2 dmg/proj_mean 0.34
+  gather 1460: 8+0 of 8 chance 0.12 full -> kill deaths 1 dmg/proj_mean 0.38
+  gather 2155: 8+1 of 8 chance 0.12 full -> kill deaths 1 dmg/proj_mean 0.89
+  approach rows (route pull of head, result): 14:blocked_straight 1 14:taken_along 1 18:blocked 2 18:detour 2 18:way_pull 1 21:blocked_straight 2 27:blocked_straight 1 27:drawn_first 1
+    348 taken_along head pull 14 Curious Yearling on_way Keen-Eyed Striker 11000579 (route pull None)
+    982 way_pull head pull 18 Curious Yearling on_way Frostfang 12195032 (route pull None)
+  first stand 16.8 first-gather skip/tag_late [] chain skip/defer rows all {}
+  prepull waits_for_member 0 []
+  Hoardmonger 683-849 kill bellows(raid cds, alive, dead 9s): 1:- a5 d0 | 2:SL a5 d0 | 3:HT a5 d0 | 4:RC a5 d0
+    Rallying Cry order 127 s into the pull, driver raid_cooldown spell 1234681
+    Skull Bash 1 (1 within 2 s of a bellow), Cat Form after 120 s 1; first death None at None s
+== vf +20 end 2372
+  gather 8: 10+0 of 17 chance 0.03 gather_max -> overlapped deaths 0 dmg/proj_mean -
+  gather 58: 6+4 of 6 chance 0.05 full -> kill deaths 0 dmg/proj_mean 1.07
+  gather 141: 5+1 of 17 chance 0.01 gather_max -> overlapped deaths 0 dmg/proj_mean -
+  gather 194: 8+1 of 12 chance 0.05 capacity -> kill deaths 0 dmg/proj_mean 0.81
+  gather 359: 7+0 of 7 chance 0.03 full -> kill deaths 0 dmg/proj_mean 1.06
+  gather 738: 9+0 of 17 chance 0.04 gather_max -> overlapped deaths 0 dmg/proj_mean -
+  gather 766: 2+9 of 8 chance 0.14 capacity -> kill deaths 0 dmg/proj_mean 1.40
+  gather 846: 6+0 of 6 chance 0.02 full -> kill deaths 0 dmg/proj_mean 0.75
+  gather 1035: 10+0 of 10 chance 0.21 full -> kill deaths 0 dmg/proj_mean 0.59
+  gather 1224: 10+0 of 8 chance 0.22 full -> wipe deaths 6 WIPE dmg/proj_mean 0.17
+  approach rows (route pull of head, result): 14:taken_along 1 18:blocked 1 18:detour 2 18:way_pull 1 21:taken_along 1 5:blocked 1 5:detour 2 5:drawn_first 1 6:blocked 1
+    359 taken_along head pull 14 Curious Yearling on_way Keen-Eyed Striker 11000580 (route pull None)
+    856 way_pull head pull 18 Curious Yearling on_way Frostfang 12195032 (route pull None)
+    1237 taken_along head pull 21 Frostfang on_way Glacial Revenant 12195069 (route pull None)
+  first stand 17.9 first-gather skip/tag_late [] chain skip/defer rows all {}
+  prepull waits_for_member 0 []
+  Hoardmonger 568-727 kill bellows(raid cds, alive, dead 9s): 1:- a5 d0 | 2:HT a5 d0 | 3:SL a5 d0 | 4:RC a5 d0
+    Rallying Cry order 127 s into the pull, driver raid_cooldown spell 1234681
+    Skull Bash 2 (2 within 2 s of a bellow), Cat Form after 120 s 0; first death None at None s
+  Pulverize on tank 1287 entombed True nearest member 9 yd, tank died within 6 s True
+== wa +24 end 2500
+  gather 8: 10+0 of 17 chance 0.11 gather_max -> kill deaths 0 dmg/proj_mean 1.36
+  gather 223: 5+1 of 17 chance 0.06 gather_max -> overlapped deaths 0 dmg/proj_mean -
+  gather 295: 8+2 of 12 chance 0.12 capacity -> kill deaths 0 dmg/proj_mean 1.12
+  gather 388: 4+0 of 4 chance 0.07 full -> None deaths 1 dmg/proj_mean -
+  gather 459: 8+0 of 7 chance 0.16 full -> kill deaths 0 dmg/proj_mean 0.89
+  gather 1794: 9+0 of 17 chance 0.20 gather_max -> overlapped deaths 0 dmg/proj_mean -
+  gather 1819: 2+9 of 8 chance 0.25 capacity -> kill deaths 1 dmg/proj_mean 1.38
+  gather 1959: 6+0 of 6 chance 0.10 full -> reset deaths 1 dmg/proj_mean 0.70
+  gather 2215: 6+1 of 9 chance 0.19 capacity -> overlapped deaths 0 dmg/proj_mean -
+  gather 2255: 1+7 of 3 chance 0.25 forced -> wipe deaths 5 WIPE dmg/proj_mean 0.40
+  gather 2490: 3+3 of 5 chance 0.16 capacity -> None deaths 0 dmg/proj_mean -
+  approach rows (route pull of head, result): 14:way_pull 1 18:blocked 1 18:detour 2 18:way_pull 1
+    459 way_pull head pull 14 Curious Yearling on_way Spirit of Hunger 11000565 (route pull None)
+    1967 way_pull head pull 18 Curious Yearling on_way Frostfang 12195032 (route pull None)
+  first stand 15.5 first-gather skip/tag_late [] chain skip/defer rows all {}
+  prepull waits_for_member 0 []
+  Hoardmonger 1023-1340 wipe bellows(raid cds, alive, dead 9s): 1:- a5 d0 | 2:SL a5 d0 | 3:HT a5 d0 | 4:- a5 d0 | 5:RC a4 d0 | 6:HT a4 d0 | 7:SL a4 d0 | 8:- a4 d3
+    Rallying Cry order 167 s into the pull, driver raid_cooldown spell 1234681
+    Skull Bash 2 (2 within 2 s of a bellow), Cat Form after 120 s 0; first death Feral at 154 s
+  Hoardmonger 1492-1761 kill bellows(raid cds, alive, dead 9s): 1:- a5 d0 | 2:SL a5 d0 | 3:HT a5 d0 | 4:RC a5 d0 | 5:- a5 d0 | 6:HT a5 d0 | 7:- a4 d0
+    Rallying Cry order 130 s into the pull, driver raid_cooldown spell 1234681
+    Skull Bash 2 (2 within 2 s of a bellow), Cat Form after 120 s 3; first death Resto at 244 s
+  Pulverize on tank 2276 entombed True nearest member 3 yd, tank died within 6 s True
+== wb +24 end 2236
+  gather 9: 10+0 of 17 chance 0.12 gather_max -> kill deaths 0 dmg/proj_mean 1.14
+  gather 228: 5+1 of 17 chance 0.03 gather_max -> kill deaths 0 dmg/proj_mean 1.36
+  gather 301: 8+0 of 12 chance 0.07 gather_max -> wipe deaths 5 WIPE dmg/proj_mean 0.56
+  gather 868: 8+2 of 7 chance 0.12 full -> kill deaths 0 dmg/proj_mean 1.00
+  gather 1668: 9+0 of 17 chance 0.15 gather_max -> overlapped deaths 0 dmg/proj_mean -
+  gather 1741: 2+9 of 8 chance 0.21 forced -> kill deaths 0 dmg/proj_mean 1.34
+  gather 1835: 6+0 of 6 chance 0.08 full -> kill deaths 0 dmg/proj_mean 0.86
+  gather 2108: 7+2 of 9 chance 0.25 capacity -> None deaths 3 WIPE dmg/proj_mean -
+  approach rows (route pull of head, result): 18:blocked 1 18:detour 2 18:way_pull 1
+    1845 way_pull head pull 18 Curious Yearling on_way Frostfang 12195032 (route pull None)
+  first stand 37.1 first-gather skip/tag_late [] chain skip/defer rows all {}
+  prepull waits_for_member 0 []
+  Hoardmonger 1351-1638 kill bellows(raid cds, alive, dead 9s): 1:- a5 d0 | 2:RC a5 d0 | 3:HT a5 d0 | 4:- a5 d0 | 5:SL a5 d0 | 6:HT a5 d0 | 7:RC a4 d1
+    Rallying Cry order 47 s into the pull, driver raid_cooldown spell 1234681
+    Rallying Cry order 248 s into the pull, driver raid_cooldown spell 1234681
+    Skull Bash 3 (2 within 2 s of a bellow), Cat Form after 120 s 2; first death Feral at 237 s
+  wind death 2221 Feral run-back False entry None None
+  Pulverize on tank 2153 entombed True nearest member 7 yd, tank died within 6 s False
+== wc +24 end 2417
+  gather 8: 10+0 of 17 chance 0.12 gather_max -> kill deaths 0 dmg/proj_mean 1.02
+  gather 260: 5+1 of 17 chance 0.03 gather_max -> kill deaths 0 dmg/proj_mean 1.39
+  gather 330: 9+0 of 12 chance 0.23 gather_max -> kill deaths 0 dmg/proj_mean 1.47
+  gather 419: 4+0 of 4 chance 0.06 full -> kill deaths 0 dmg/proj_mean 1.08
+  gather 512: 7+0 of 7 chance 0.14 full -> kill deaths 1 dmg/proj_mean 0.88
+  gather 1447: 9+0 of 17 chance 0.20 gather_max -> overlapped deaths 0 dmg/proj_mean -
+  gather 1475: 2+9 of 8 chance 0.24 capacity -> kill deaths 0 dmg/proj_mean 1.41
+  gather 1651: 6+0 of 6 chance 0.06 full -> kill deaths 0 dmg/proj_mean 0.89
+  gather 1880: 4+4 of 6 chance 0.30 forced -> overlapped deaths 0 dmg/proj_mean -
+  gather 1924: 5+3 of 5 chance 0.15 full -> kill deaths 0 dmg/proj_mean 0.53
+  gather 2135: 4+0 of 8 chance 0.07 capacity -> overlapped deaths 0 dmg/proj_mean -
+  gather 2150: 3+4 of 4 chance 0.26 forced -> wipe deaths 5 WIPE dmg/proj_mean 0.42
+  approach rows (route pull of head, result): 14:blocked_straight 1 14:way_pull 1 18:blocked 1 18:detour 2 18:way_pull 1 21:blocked_straight 1 21:taken_along 1
+    516 way_pull head pull 14 Curious Yearling on_way Keen-Eyed Striker 11000580 (route pull None)
+    1659 way_pull head pull 18 Curious Yearling on_way Frostfang 12195032 (route pull None)
+    2099 taken_along head pull 21 Frigid Mauler on_way Glacial Revenant 12195070 (route pull None)
+  first stand 17.7 first-gather skip/tag_late [] chain skip/defer rows all {}
+  prepull waits_for_member 0 []
+  Hoardmonger 1116-1404 kill bellows(raid cds, alive, dead 9s): 1:- a5 d0 | 2:HT a5 d0 | 3:SL a5 d0 | 4:RC a5 d0 | 5:HT a5 d0 | 6:- a5 d0 | 7:- a4 d2
+    Rallying Cry order 132 s into the pull, driver raid_cooldown spell 1234681
+    Skull Bash 1 (0 within 2 s of a bellow), Cat Form after 120 s 1; first death Feral at 241 s
+  Pulverize on tank 2257 entombed True nearest member 13 yd, tank died within 6 s True
+== wd +24 end 2500
+  gather 8: 10+0 of 17 chance 0.11 gather_max -> kill deaths 0 dmg/proj_mean 1.68
+  gather 89: 7+1 of 7 chance 0.19 full -> kill deaths 1 dmg/proj_mean 0.90
+  gather 283: 5+0 of 17 chance 0.04 gather_max -> kill deaths 0 dmg/proj_mean 1.34
+  gather 349: 9+0 of 12 chance 0.21 gather_max -> kill deaths 0 dmg/proj_mean 0.96
+  gather 539: 7+2 of 7 chance 0.17 full -> kill deaths 0 dmg/proj_mean 1.02
+  gather 1363: 9+0 of 17 chance 0.16 gather_max -> overlapped deaths 0 dmg/proj_mean -
+  gather 1397: 2+9 of 8 chance 0.28 forced -> kill deaths 0 dmg/proj_mean 1.09
+  gather 1526: 6+0 of 6 chance 0.06 full -> kill deaths 0 dmg/proj_mean 0.81
+  gather 1801: 3+1 of 9 chance 0.07 capacity -> overlapped deaths 0 dmg/proj_mean -
+  gather 1809: 4+4 of 6 chance 0.37 forced -> kill deaths 1 dmg/proj_mean 0.73
+  gather 1948: 5+0 of 5 chance 0.09 full -> kill deaths 0 dmg/proj_mean 1.03
+  gather 2053: 6+0 of 8 chance 0.09 capacity -> overlapped deaths 0 dmg/proj_mean -
+  gather 2098: 3+4 of 4 chance 0.27 forced -> wipe deaths 5 WIPE dmg/proj_mean 0.31
+  approach rows (route pull of head, result): 14:blocked_straight 1 14:way_pull 1 18:blocked 1 18:detour 2 18:way_pull 1 21:blocked_straight 1
+    539 way_pull head pull 14 Curious Yearling on_way Keen-Eyed Striker 11000580 (route pull None)
+    1536 way_pull head pull 18 Curious Yearling on_way Frostfang 12195032 (route pull None)
+  first stand 15.3 first-gather skip/tag_late [] chain skip/defer rows all {}
+  prepull waits_for_member 0 []
+  Hoardmonger 1085-1346 kill bellows(raid cds, alive, dead 9s): 1:- a5 d0 | 2:RC a5 d0 | 3:HT a5 d0 | 4:- a5 d0 | 5:SL a5 d0 | 6:HT a5 d0 | 7:RC a5 d0
+    Rallying Cry order 47 s into the pull, driver raid_cooldown spell 1234681
+    Rallying Cry order 248 s into the pull, driver raid_cooldown spell 1234681
+    Skull Bash 1 (1 within 2 s of a bellow), Cat Form after 120 s 3; first death None at None s
+  Pulverize on tank 2116 entombed True nearest member 7 yd, tank died within 6 s False
+  Pulverize on tank 2178 entombed True nearest member 6 yd, tank died within 6 s True
+== we +24 end 1660
+  gather 8: 10+0 of 17 chance 0.11 gather_max -> kill deaths 0 dmg/proj_mean 1.38
+  gather 96: 7+2 of 7 chance 0.16 full -> kill deaths 0 dmg/proj_mean 1.27
+  gather 226: 10+0 of 17 chance 0.16 gather_max -> kill deaths 0 dmg/proj_mean 0.87
+  gather 437: 7+0 of 7 chance 0.10 full -> wipe deaths 5 WIPE dmg/proj_mean 0.22
+  gather 939: 7+0 of 7 chance 0.13 full -> reset deaths 0 dmg/proj_mean 0.52
+  approach rows (route pull of head, result): 14:way_pull 1
+    939 way_pull head pull 14 Curious Yearling on_way Keen-Eyed Striker 11000579 (route pull None)
+  first stand 18.3 first-gather skip/tag_late [] chain skip/defer rows all {}
+  prepull waits_for_member 0 []
+  Hoardmonger 1447-1645 wipe bellows(raid cds, alive, dead 9s): 1:- a5 d0 | 2:SL a5 d0 | 3:HT a5 d0 | 4:- a5 d0 | 5:RC a5 d1
+    Rallying Cry order 168 s into the pull, driver raid_cooldown spell 1234681
+    lust 0 s: cast boss 1 next_pull 16
+    Skull Bash 3 (3 within 2 s of a bellow), Cat Form after 120 s 2; first death Resto at 179 s
+== wf +24 end 2384
+  gather 8: 10+0 of 17 chance 0.11 gather_max -> kill deaths 0 dmg/proj_mean 1.36
+  gather 109: 7+1 of 7 chance 0.21 full -> kill deaths 0 dmg/proj_mean 1.26
+  gather 230: 10+0 of 17 chance 0.14 gather_max -> wipe deaths 5 WIPE dmg/proj_mean 0.15
+  gather 489: 3+7 of 7 chance 0.15 gather_max -> kill deaths 0 dmg/proj_mean 0.84
+  gather 616: 4+0 of 4 chance 0.03 full -> kill deaths 0 dmg/proj_mean 1.43
+  gather 673: 7+0 of 7 chance 0.12 full -> kill deaths 0 dmg/proj_mean 1.29
+  gather 1503: 9+0 of 17 chance 0.19 gather_max -> overlapped deaths 0 dmg/proj_mean -
+  gather 1570: 2+8 of 8 chance 0.26 forced -> kill deaths 0 dmg/proj_mean 1.40
+  gather 1660: 6+0 of 6 chance 0.05 full -> kill deaths 0 dmg/proj_mean 1.04
+  gather 1890: 4+0 of 10 chance 0.11 capacity -> overlapped deaths 0 dmg/proj_mean -
+  gather 1918: 3+4 of 6 chance 0.21 capacity -> kill deaths 0 dmg/proj_mean 0.85
+  gather 2013: 3+0 of 3 chance 0.13 full -> kill deaths 0 dmg/proj_mean 0.69
+  gather 2167: 4+0 of 8 chance 0.07 capacity -> wipe deaths 5 WIPE dmg/proj_mean 0.41
+  approach rows (route pull of head, result): 18:blocked 1 18:detour 2 18:way_pull 1 21:blocked_straight 3 5:detour 1 6:detour 3
+    1669 way_pull head pull 18 Curious Yearling on_way Frostfang 12195032 (route pull None)
+  first stand 16.0 first-gather skip/tag_late [] chain skip/defer rows all {}
+  prepull waits_for_member 0 []
+  Hoardmonger 1192-1452 kill bellows(raid cds, alive, dead 9s): 1:- a5 d0 | 2:HT a5 d0 | 3:SL a5 d0 | 4:- a5 d0 | 5:HT a5 d0 | 6:RC a5 d0 | 7:- a5 d2
+    Rallying Cry order 211 s into the pull, driver raid_cooldown spell 1234681
+    Skull Bash 3 (3 within 2 s of a bellow), Cat Form after 120 s 1; first death Feral at 254 s
+
+## totals {'approach detour': 304, 'approach blocked': 86, 'approach taken_along': 9, 'approach way_pull': 15, 'approach drawn_first': 4, 'approach blocked_straight': 13, 'RC order driver raid_cooldown': 15, 'lust rows boss': 3, 'lust rows': 3, 'lust next_pull is him': 0, 'pulls': 13, 'kills': 11, 'skull bash': 21, 'skull bash within 2 s of bellow': 19, 'bellows': 74, 'cat form after 120': 17, 'min after 120': 21.918100000000006, 'spell reflection casts': 474, 'shelter hold': 570, 'shelter hold spot_yd<1 not sheltered': 61, 'pulverize hits': 43, 'pulverize on tank': 11, 'pulverize on tank, entombed': 11, 'blocked_straight': 13, 'wind deaths': 2, 'wind deaths in run-back': 1, 'b6 n': 6, 'b6 covered': 5, 'b6 covered RC/SL': 1, 'b6 <=1 dead': 6, 'b6 covered, <=1 dead': 5}
++20 first gathers: 6, sizes [10, 10, 10, 10, 10, 10], with a death 0, wipes 0, sum of chances 0.2, dmg/proj_mean median 1.51
++20 later gathers: 59, sizes [4, 4, 5, 5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7, 8, 8, 8, 8, 8, 8, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11], with a death 12, wipes 5, sum of chances 4.9, dmg/proj_mean median 0.90
++24 first gathers: 6, sizes [10, 10, 10, 10, 10, 10], with a death 0, wipes 0, sum of chances 0.7, dmg/proj_mean median 1.36
++24 later gathers: 56, sizes [3, 4, 4, 4, 4, 4, 4, 4, 5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7, 7, 7, 8, 8, 8, 8, 8, 8, 8, 8, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 10, 10, 10, 10, 10, 10, 11, 11, 11, 11], with a death 14, wipes 8, sum of chances 8.5, dmg/proj_mean median 0.90

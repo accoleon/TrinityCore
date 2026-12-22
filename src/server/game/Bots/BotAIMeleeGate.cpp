@@ -1027,6 +1027,13 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
                 PickMeleeDpsAngle(target, wantAngle, wantTolerance);
             else
                 _dpsSpot = DpsSpot();
+            // An add past the arena's rim is fought from the centre's side: the floor may end behind it.
+            if (float inward = 0.0f; !isTank && BotEncounter::PriorityAddPastRim(me, target, inward))
+            {
+                wantBehind = true;
+                wantAngle = Position::NormalizeOrientation(inward - target->GetOrientation());
+                wantTolerance = float(M_PI) / 3.0f;
+            }
             // A melee damage dealer in reach whose spot behind the target lies in the ground hazard it just stepped out of
             // keeps its spot: the walk back behind went into the hazard again and the escape out of it, a cycle of moves
             // the casts waited on.
@@ -1074,7 +1081,9 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
                         + (rowCreature ? hazard.SourceReach() + BotHazard::COMBAT_TRIGGER_MARGIN + 0.5f : 0.5f) });
                 }
                 // The walk to a spot that a wandering creature or a pending impact would meet is as good as a spot in its reach.
-                bool const wanderers = !inReach && std::any_of(hazards.begin(), hazards.end(),
+                // One that stays about where it is the walk goes round (`UpdateMeleeGroundWalk`).
+                std::vector<BotHazard::Hazard> const passing = inReach ? std::vector<BotHazard::Hazard>() : BotHazard::WithoutStayers(hazards);
+                bool const wanderers = std::any_of(passing.begin(), passing.end(),
                     [](BotHazard::Hazard const& hazard) { return hazard.Wanders || hazard.StrikesAtMs; });
                 if (!grounds.empty())
                 {
@@ -1095,7 +1104,7 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
                         float const abs = target->GetOrientation() + rel;
                         float const spotX = target->GetPositionX() + std::cos(abs) * reachYd;
                         float const spotY = target->GetPositionY() + std::sin(abs) * reachYd;
-                        return inGround(spotX, spotY) || (wanderers && BotHazard::WalkMeetsWanderer(me, hazards, spotX, spotY, target));
+                        return inGround(spotX, spotY) || (wanderers && BotHazard::WalkMeetsWanderer(me, passing, spotX, spotY, target));
                     };
                     float const from = wantBehind ? wantAngle : target->GetRelativeAngle(me);
                     bool const stuckIn = wantBehind || wanderers ? spotInGround(from) : inGround(me->GetPositionX(), me->GetPositionY());

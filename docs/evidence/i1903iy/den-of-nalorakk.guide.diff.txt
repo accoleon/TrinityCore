@@ -1,0 +1,6 @@
+# dungeon_guides/den-of-nalorakk.guide, the encounter block of Sentinel of Winter (3208): one more tank_at rule for the same cast, after
+# the first. The compiled row is in 2026_12_18_02_characters_bot_encounter_guides_generated.sql (idx 1; the next two rows moved to 2 and 3).
+# The live guide file has no tank_at line (its sha256 is not the one the SQL was compiled from): the rule belongs with the other
+# tank_at lines of the guide diffs this branch's SQL holds.
++ boss 244100, spot 4576 -5234, health 100 to 0, cast 1235623, lead 13000 ms
++ comment: Raging Squall on the south floor while the last cast's tornadoes stand on the east floor

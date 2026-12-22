@@ -139,13 +139,21 @@ namespace BotPullApproach
     constexpr float DrawnKeepYd(float walkBackYd) { return walkBackYd > DRAWN_BACK_YD ? DRAWN_BACK_YD : DRAWN_FOLLOW_YD; }
 
     /// A creature that summons an immobile creature \a firstSec seconds into its fight, drawn last, is brought this far toward the
-    /// stand before it does: its run at \a speed until then, and what the party reaches from the stand (the references' first
-    /// summons stand 2 to 12 yd from it; one tank brings the creature 42 yd).
-    constexpr float SUMMON_STAND_YD = 12.0f;
+    /// stand before it does: its run at \a speed until then, and a melee strike's reach from the stand (the references' first
+    /// summons stand 2 to 12 yd from it).
+    constexpr float SUMMON_STAND_YD = 5.0f;
     constexpr float BroughtYd(float firstSec, float speed) { return firstSec > 0.0f ? firstSec * speed + SUMMON_STAND_YD : 0.0f; }
     /// The stand of a gather whose summoner is drawn at \a summoner: \a stand while it lies within \a reachYd of there, else the
     /// point that far from the summoner on the way to it.
     TC_GAME_API Point SummonerStand(Point stand, Point summoner, float reachYd);
+    /// Whether a creature \a standYd from the stand is of the stand's own pack, which the puller draws last, on its way back: within
+    /// \a ownYd, and not nearer than the stand to where the puller comes from by more than `OWN_BEFORE_YD` (\a pullerYd the puller's way
+    /// to the creature, \a pullerStandYd to the stand). That one stands on the members' way: it is drawn as the puller passes.
+    constexpr float OWN_BEFORE_YD = 10.0f;
+    constexpr bool StandOwn(float standYd, float ownYd, float pullerYd, float pullerStandYd)
+    {
+        return standYd <= ownYd && pullerYd + OWN_BEFORE_YD >= pullerStandYd;
+    }
     /// The puller's walk from \a from over the packs of \a stops (`GatherPacks`) to the last of them before \a stand, in yards: it draws
     /// each from \a drawYd off, and walks on to the next from there.
     constexpr float DRAW_FROM_YD = 16.0f;
@@ -156,10 +164,18 @@ namespace BotPullApproach
     /// each drawn from \a drawYd off, \a speed its run speed. The last creatures of a gather are drawn from range.
     constexpr float DRAW_LAST_YD = 30.0f;
     TC_GAME_API float DrawSec(Point from, std::vector<Point> const& left, Point stand, float speed, float drawYd = DRAW_LAST_YD);
+    /// The seconds the members count on until the puller is at the stand: \a drawSec over the creatures left, or fewer. It draws what it
+    /// passes within reach, and ends the gather at any creature when its health falls (`StopsDraw`): with some left it may be on its way
+    /// straight to the stand (\a directSec) `DRAW_NEAR_SEC` from now.
+    constexpr float DRAW_NEAR_SEC = 2.0f;
+    constexpr float StandSec(float drawSec, float directSec)
+    {
+        return directSec + DRAW_NEAR_SEC < drawSec ? directSec + DRAW_NEAR_SEC : drawSec;
+    }
 
-    /// Whether the puller at \a healthPct stops drawing a gather. With nothing left to draw but the creature that summons, \a summonerYd
-    /// away (negative: other creatures are left too), it draws that one down to `STOP_LAST_PCT`: left out, the creature walks into the
-    /// stand on its patrol all the same, after the party spent its cooldowns on the rest.
+    /// Whether the puller at \a healthPct stops drawing a gather. With the creature that summons left to draw, \a summonerYd away (negative:
+    /// there is none), it draws that one next, down to `STOP_LAST_PCT`: left out, the creature walks into the stand on its patrol all the
+    /// same, after the party spent its cooldowns on the rest.
     constexpr float STOP_PCT = 45.0f;
     constexpr float STOP_LAST_PCT = 25.0f;
     constexpr float STOP_LAST_YD = 60.0f;

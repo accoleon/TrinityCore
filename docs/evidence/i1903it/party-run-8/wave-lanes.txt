@@ -1,0 +1,216 @@
+== wa: log ends 2559 s after the key
+   begins 10 [8.3, 294.7, 459.2, 1794.0, 1819.4, 1878.7, 1959.5, 2215.4] repeated within 1 s 0
+   regroup [15.3, 2219.9, 2255.9, 2490.6] stand [15.5, 304.2, 1814.1, 1823.5]
+   plans [(8.3, 5, 'iawa'), (294.7, 0, ''), (1794.0, 0, ''), (1819.4, 0, '')]
+   tags Counter({'tag': 3, 'tag_cast': 3, 'tagged': 2, 'tag_done': 1}) casts at [13.4, 17.8, 18.8]
+   pulls or damage in the countdown: 0
+   tank walks 25 yd in the 5.0 s after the turn back
+   tank health lost in the 5 s after the turn back: 5 percent
+   speed casts: [(8.4, 106898, 'begin'), (8.4, 109132, 'walk_out'), (14.0, 109132, 'long_leg')]
+   tank Roll rows begin..stand: [(8.4, 109132, 15, 'ok'), (14.0, 109132, 33, 'ok')]
+   tank hazard claims begin..stand: 0
+   to 334 s (30 s after the second stand):
+   way rows Counter()
+   floor rows Counter()
+   open_refused []
+   gate rows [(0.2, 'open', None, None), (0.2, 'called', 'fits', 244941), (0.2, 'pick', None, 244941), (8.5, 'called', 'waits', 244941), (11.5, 'called', 'fits', 244941), (11.5, 'errand', None, 244941), (14.5, 'use', 'used', 244941), (296.2, 'errand', None, 245638), (300.2, 'errand', None, 245638)]
+   deaths []
+   lanes held over 15 s: [] still held at the end over 15 s: []
+== va: log ends 2549 s after the key
+   begins 11 [8.2, 243.5, 338.3, 838.1, 872.9, 898.2, 949.4, 1173.3] repeated within 1 s 0
+   regroup [15.2, 354.1, 1189.4, 2274.5] stand [16.2, 254.3, 355.0, 864.5]
+   plans [(8.2, 5, 'iava'), (243.5, 0, ''), (838.1, 0, ''), (872.9, 0, '')]
+   tags Counter({'tag': 4, 'tag_cast': 4, 'tagged': 3, 'tag_done': 1}) casts at [13.0, 17.3, 18.3, 19.3]
+   pulls or damage in the countdown: 0
+   tank walks 20 yd in the 5.0 s after the turn back
+   tank health lost in the 5 s after the turn back: 11 percent
+   speed casts: [(8.3, 106898, 'begin'), (8.3, 109132, 'walk_out'), (12.9, 109132, 'heels'), (15.3, 192077, 'regroup')]
+   tank Roll rows begin..stand: [(8.3, 109132, 62, 'ok'), (12.9, 109132, 68, 'ok')]
+   tank hazard claims begin..stand: 0
+   to 284 s (30 s after the second stand):
+   way rows Counter()
+   floor rows Counter()
+   open_refused []
+   gate rows [(0.2, 'open', None, None), (0.2, 'called', 'fits', 244941), (0.3, 'pick', None, 244941), (8.4, 'errand', None, 244941), (9.4, 'errand', None, 244941), (11.9, 'errand', None, 244941), (15.7, 'use', 'used', 244941), (244.4, 'errand', None, 245638), (248.3, 'use', 'used', 245638)]
+   deaths []
+   lanes held over 15 s: [] still held at the end over 15 s: []
+== wd: log ends 2529 s after the key
+   begins 13 [8.0, 88.5, 349.1, 539.2, 1362.6, 1396.9, 1460.4, 1525.5] repeated within 1 s 0
+   regroup [15.1, 96.1, 1810.9, 1954.1] stand [15.3, 98.1, 356.9, 1386.1]
+   plans [(8.0, 5, 'iawd'), (88.5, 0, ''), (349.1, 0, ''), (1362.6, 0, '')]
+   tags Counter({'tag': 4, 'tag_cast': 4, 'tagged': 3, 'tag_done': 1}) casts at [12.8, 16.5, 17.5, 18.5]
+   pulls or damage in the countdown: 0
+   tank walks 34 yd in the 5.0 s after the turn back
+   tank health lost in the 5 s after the turn back: 7 percent
+   speed casts: [(8.0, 106898, 'begin'), (8.0, 109132, 'walk_out'), (13.1, 109132, 'long_leg'), (15.1, 192077, 'regroup')]
+   tank Roll rows begin..stand: [(8.0, 109132, 49, 'ok'), (13.1, 109132, 52, 'ok')]
+   tank hazard claims begin..stand: 0
+   to 128 s (30 s after the second stand):
+   way rows Counter()
+   floor rows Counter()
+   open_refused []
+   gate rows [(0.2, 'open', None, None), (0.2, 'called', 'fits', 244941), (0.2, 'pick', None, 244941), (8.4, 'called', 'waits', 244941)]
+   deaths []
+   lanes held over 15 s: [] still held at the end over 15 s: []
+== vd: log ends 2518 s after the key
+   begins 11 [8.7, 65.1, 231.3, 387.8, 773.8, 807.2, 830.9, 880.8] repeated within 1 s 0
+   regroup [16.8, 86.4, 407.4, 1107.3] stand [17.0, 87.8, 242.8, 408.7]
+   plans [(8.7, 5, 'iavd'), (65.1, 0, ''), (231.3, 0, ''), (773.8, 0, '')]
+   tags Counter({'tag': 3, 'tag_cast': 2, 'tagged': 2, 'tag_done': 1}) casts at [13.3, 16.8]
+   pulls or damage in the countdown: 0
+   tank walks 20 yd in the 4.9 s after the turn back
+   tank health lost in the 5 s after the turn back: 5 percent
+   speed casts: [(8.7, 106898, 'begin'), (8.7, 109132, 'walk_out'), (14.3, 109132, 'long_leg')]
+   tank Roll rows begin..stand: [(8.7, 109132, 15, 'ok'), (14.3, 109132, 33, 'ok')]
+   tank hazard claims begin..stand: 0
+   to 118 s (30 s after the second stand):
+   way rows Counter({'clear': 5, 'trail': 4, 'back': 1, 'hold': 1})
+   floor rows Counter({('back', None): 1})
+   open_refused [(('rotation_area', 'healer', 108287), 1)]
+   gate rows [(0.2, 'open', None, None), (0.2, 'called', 'fits', 244941), (0.2, 'pick', None, 244941), (8.8, 'errand', None, 244941), (10.8, 'errand', None, 244941), (14.6, 'use', 'used', 244941)]
+   deaths []
+   lanes held over 15 s: [] still held at the end over 15 s: []
+== wb: log ends 2487 s after the key
+   begins 8 [8.6, 300.6, 868.2, 1667.7, 1741.2, 1770.3, 1834.8, 2107.7] repeated within 1 s 0
+   regroup [32.5, 894.8, 2133.0] stand [37.1, 307.1, 899.0, 1692.3]
+   plans [(8.6, 5, 'iawb'), (300.6, 0, ''), (1667.7, 0, ''), (1741.2, 0, '')]
+   tags Counter({'tag': 2, 'tag_cast': 2, 'tagged': 1, 'tag_handback': 1}) casts at [13.8, 17.3]
+   pulls or damage in the countdown: 0
+   tank walks 58 yd in the 5.0 s after the turn back
+   tank health lost in the 5 s after the turn back: 1 percent
+   speed casts: [(8.7, 106898, 'begin'), (8.7, 109132, 'walk_out'), (13.8, 109132, 'long_leg'), (17.4, 109132, 'heels'), (25.7, 109132, 'heels'), (33.5, 116841, 'regroup'), (35.5, 109132, 'long_leg')]
+   tank Roll rows begin..stand: [(8.7, 109132, 50, 'ok'), (13.8, 109132, 54, 'ok'), (17.4, 109132, 42, 'ok'), (25.7, 109132, 27, 'ok'), (34.5, 109132, 32, 'landing_floor'), (35.5, 109132, 21, 'ok')]
+   tank hazard claims begin..stand: 0
+   to 337 s (30 s after the second stand):
+   way rows Counter({'clear': 5, 'hold': 4, 'back': 3, 'walks_on': 2, 'trail': 1, 'moved': 1, 'round': 1})
+   floor rows Counter()
+   open_refused []
+   gate rows [(0.2, 'open', None, None), (0.2, 'called', 'fits', 244941), (0.2, 'pick', None, 244941), (8.9, 'called', 'waits', 244941), (301.7, 'errand', None, 245638), (304.0, 'use', 'used', 245638)]
+   deaths []
+   lanes held over 15 s: [] still held at the end over 15 s: []
+== vb: log ends 2471 s after the key
+   begins 12 [8.2, 59.1, 162.1, 266.8, 369.8, 757.7, 786.2, 841.7] repeated within 1 s 0
+   regroup [16.4, 76.9, 191.5, 388.5] stand [16.8, 77.7, 200.1, 274.5]
+   plans [(8.2, 5, 'iavb'), (59.1, 0, ''), (162.1, 0, ''), (266.8, 0, '')]
+   tags Counter({'tag': 4, 'tag_cast': 4, 'tagged': 3, 'tag_done': 1}) casts at [12.9, 16.4, 17.4, 18.4]
+   pulls or damage in the countdown: 0
+   tank walks 30 yd in the 5.0 s after the turn back
+   tank health lost in the 5 s after the turn back: 8 percent
+   speed casts: [(8.3, 106898, 'begin'), (8.3, 109132, 'walk_out'), (13.4, 109132, 'long_leg'), (16.4, 109132, 'heels'), (16.4, 192077, 'regroup')]
+   tank Roll rows begin..stand: [(8.3, 109132, 46, 'ok'), (13.4, 109132, 54, 'ok'), (16.4, 109132, 15, 'ok')]
+   tank hazard claims begin..stand: 0
+   to 108 s (30 s after the second stand):
+   way rows Counter({'back': 8, 'trail': 7, 'hold': 4, 'clear': 3, 'gave_up': 1})
+   floor rows Counter()
+   open_refused []
+   gate rows [(0.2, 'open', None, None), (0.2, 'called', 'fits', 244941), (0.2, 'pick', None, 244941), (8.5, 'errand', None, 244941), (9.5, 'errand', None, 244941), (14.0, 'use', 'used', 244941)]
+   deaths []
+   lanes held over 15 s: [] still held at the end over 15 s: []
+== we: log ends 2458 s after the key
+   begins 5 [8.3, 96.4, 226.0, 437.0, 938.9] repeated within 1 s 0
+   regroup [16.4, 103.4, 246.9] stand [18.3, 105.6, 250.2, 441.4]
+   plans [(8.3, 5, 'iawe'), (96.4, 0, ''), (226.0, 0, ''), (437.0, 0, '')]
+   tags Counter({'tag': 4, 'tag_cast': 4, 'tagged': 3, 'tag_done': 1}) casts at [13.3, 16.8, 17.8, 18.8]
+   pulls or damage in the countdown: 0
+   tank walks 37 yd in the 5.0 s after the turn back
+   tank health lost in the 5 s after the turn back: 4 percent
+   speed casts: [(8.4, 106898, 'begin'), (8.4, 109132, 'walk_out'), (12.6, 109132, 'heels'), (16.5, 109132, 'heels')]
+   tank Roll rows begin..stand: [(8.4, 109132, 61, 'ok'), (10.9, 109132, 26, 'landing_los'), (12.6, 109132, 12, 'ok'), (16.5, 109132, 12, 'ok')]
+   tank hazard claims begin..stand: 0
+   to 136 s (30 s after the second stand):
+   way rows Counter({'hold': 6, 'clear': 3, 'gave_up': 1})
+   floor rows Counter()
+   open_refused []
+   gate rows [(0.2, 'open', None, None), (0.2, 'pick', None, 244941), (8.5, 'called', 'waits', 244941), (11.1, 'called', 'fits', 244941), (11.1, 'errand', None, 244941), (14.4, 'use', 'used', 244941)]
+   deaths []
+   lanes held over 15 s: [] still held at the end over 15 s: []
+== ve: log ends 2431 s after the key
+   begins 11 [8.2, 233.8, 343.0, 863.1, 884.3, 917.0, 969.0, 1124.2] repeated within 1 s 0
+   regroup [15.6, 367.5, 1165.7, 2162.1] stand [16.8, 249.4, 368.8, 881.9]
+   plans [(8.2, 5, 'iave'), (233.8, 0, ''), (863.1, 0, ''), (884.3, 0, '')]
+   tags Counter({'tag': 4, 'tag_cast': 4, 'tagged': 3, 'tag_done': 1}) casts at [13.0, 16.5, 17.5, 18.5]
+   pulls or damage in the countdown: 0
+   tank walks 30 yd in the 4.9 s after the turn back
+   tank health lost in the 5 s after the turn back: 15 percent
+   speed casts: [(8.2, 106898, 'begin'), (8.2, 109132, 'walk_out'), (12.4, 109132, 'heels'), (15.7, 109132, 'long_leg'), (16.3, 192077, 'regroup')]
+   tank Roll rows begin..stand: [(8.2, 109132, 61, 'ok'), (10.9, 109132, 25, 'landing_los'), (12.4, 109132, 13, 'ok'), (15.7, 109132, 30, 'ok')]
+   tank hazard claims begin..stand: 0
+   to 279 s (30 s after the second stand):
+   way rows Counter({'clear': 4, 'trail': 3, 'round': 2, 'hold': 1})
+   floor rows Counter()
+   open_refused []
+   gate rows [(0.2, 'open', None, None), (0.2, 'called', 'fits', 244941), (0.2, 'pick', None, 244941), (8.5, 'errand', None, 244941), (9.5, 'errand', None, 244941), (12.0, 'errand', None, 244941), (16.1, 'use', 'used', 244941), (234.8, 'errand', None, 245638), (239.6, 'use', 'used', 245638)]
+   deaths []
+   lanes held over 15 s: [] still held at the end over 15 s: []
+== wc: log ends 2417 s after the key
+   begins 11 [8.1, 329.5, 511.8, 1446.6, 1475.0, 1650.8, 1880.1, 1923.8] repeated within 1 s 0
+   regroup [17.3, 1881.9, 1930.9] stand [17.7, 340.6, 1469.3, 1477.7]
+   plans [(8.1, 5, 'iawc'), (329.5, 0, ''), (1446.6, 0, ''), (1475.0, 0, '')]
+   tags Counter({'tag': 4, 'tag_cast': 4, 'tagged': 3, 'tag_done': 1}) casts at [13.1, 16.5, 17.5, 18.5]
+   pulls or damage in the countdown: 0
+   tank walks 17 yd in the 5.0 s after the turn back
+   tank health lost in the 5 s after the turn back: 18 percent
+   speed casts: [(8.1, 106898, 'begin'), (8.1, 109132, 'walk_out'), (14.4, 109132, 'long_leg'), (17.4, 109132, 'heels')]
+   tank Roll rows begin..stand: [(8.1, 109132, 50, 'ok'), (14.4, 109132, 45, 'ok'), (17.4, 109132, 13, 'ok')]
+   tank hazard claims begin..stand: 0
+   to 371 s (30 s after the second stand):
+   way rows Counter({'back': 7, 'trail': 6, 'clear': 4, 'round': 3, 'hold': 1})
+   floor rows Counter({('leave', None): 1, ('back', None): 1})
+   open_refused []
+   gate rows [(0.2, 'open', None, None), (0.2, 'called', 'fits', 244941), (0.2, 'pick', None, 244941), (8.4, 'called', 'waits', 244941), (330.3, 'errand', None, 245638), (332.6, 'use', 'used', 245638)]
+   deaths []
+   lanes held over 15 s: [] still held at the end over 15 s: []
+== vc: log ends 2406 s after the key
+   begins 13 [8.3, 61.7, 225.2, 363.3, 774.4, 800.7, 828.4, 865.6] repeated within 1 s 0
+   regroup [14.9, 66.4, 388.0, 1064.4] stand [17.0, 69.8, 234.8, 389.6]
+   plans [(8.3, 5, 'iavc'), (61.7, 0, ''), (225.2, 0, ''), (774.4, 0, '')]
+   tags Counter({'tag': 3, 'tag_cast': 3, 'tagged': 2, 'tag_done': 1}) casts at [13.0, 16.5, 17.5]
+   pulls or damage in the countdown: 0
+   tank walks 29 yd in the 5.0 s after the turn back
+   tank health lost in the 5 s after the turn back: 11 percent
+   speed casts: [(8.3, 106898, 'begin'), (8.3, 109132, 'walk_out'), (10.8, 109132, 'long_leg'), (13.8, 109132, 'long_leg'), (15.3, 192077, 'regroup')]
+   tank Roll rows begin..stand: [(8.3, 109132, 61, 'ok'), (10.8, 109132, 27, 'ok'), (13.8, 109132, 40, 'ok')]
+   tank hazard claims begin..stand: 0
+   to 100 s (30 s after the second stand):
+   way rows Counter()
+   floor rows Counter()
+   open_refused []
+   gate rows [(0.2, 'open', None, None), (0.2, 'called', 'fits', 244941), (0.2, 'pick', None, 244941), (8.6, 'errand', None, 244941), (9.6, 'errand', None, 244941), (13.9, 'use', 'used', 244941)]
+   deaths []
+   lanes held over 15 s: [] still held at the end over 15 s: []
+== wf: log ends 2384 s after the key
+   begins 13 [8.2, 109.0, 229.7, 488.8, 672.8, 1503.2, 1570.1, 1593.8] repeated within 1 s 0
+   regroup [15.6, 114.4, 257.6, 697.1] stand [16.0, 115.9, 266.4, 491.0]
+   plans [(8.2, 5, 'iawf'), (109.0, 0, ''), (229.7, 0, ''), (488.8, 0, '')]
+   tags Counter({'tag': 4, 'tag_cast': 4, 'tagged': 3, 'tag_done': 1}) casts at [12.9, 17.1, 18.1, 19.1]
+   pulls or damage in the countdown: 0
+   tank walks 13 yd in the 4.9 s after the turn back
+   tank health lost in the 5 s after the turn back: 17 percent
+   speed casts: [(8.2, 106898, 'begin'), (8.2, 109132, 'walk_out'), (13.2, 109132, 'long_leg')]
+   tank Roll rows begin..stand: [(8.2, 109132, 47, 'ok'), (13.2, 109132, 52, 'ok')]
+   tank hazard claims begin..stand: 0
+   to 146 s (30 s after the second stand):
+   way rows Counter({'trail': 1, 'clear': 1})
+   floor rows Counter()
+   open_refused []
+   gate rows [(0.2, 'open', None, None), (0.2, 'called', 'fits', 244941), (0.2, 'pick', None, 244941), (8.5, 'called', 'waits', 244941)]
+   deaths []
+   lanes held over 15 s: [] still held at the end over 15 s: []
+== vf: log ends 2372 s after the key
+   begins 10 [8.3, 58.0, 193.9, 358.5, 738.0, 765.6, 796.9, 846.0] repeated within 1 s 0
+   regroup [16.5, 62.0, 377.6, 1087.9] stand [17.9, 65.1, 210.3, 379.0]
+   plans [(8.3, 5, 'iavf'), (58.0, 0, ''), (193.9, 0, ''), (738.0, 0, '')]
+   tags Counter({'tag': 3, 'tag_cast': 3, 'tagged': 2, 'tag_done': 1}) casts at [13.1, 16.7, 17.7]
+   pulls or damage in the countdown: 0
+   tank walks 35 yd in the 5.0 s after the turn back
+   tank health lost in the 5 s after the turn back: 0 percent
+   speed casts: [(8.3, 106898, 'begin'), (8.3, 109132, 'walk_out'), (12.5, 109132, 'heels'), (17.0, 109132, 'heels'), (17.4, 192077, 'regroup')]
+   tank Roll rows begin..stand: [(8.3, 109132, 61, 'ok'), (11.0, 109132, 25, 'landing_los'), (12.5, 109132, 13, 'ok'), (17.0, 109132, 30, 'ok')]
+   tank hazard claims begin..stand: 0
+   to 95 s (30 s after the second stand):
+   way rows Counter()
+   floor rows Counter()
+   open_refused []
+   gate rows [(0.3, 'open', None, None), (0.3, 'called', 'fits', 244941), (0.3, 'pick', None, 244941), (8.3, 'errand', None, 244941), (9.8, 'errand', None, 244941), (12.4, 'errand', None, 244941), (15.7, 'use', 'used', 244941)]
+   deaths []
+   lanes held over 15 s: [] still held at the end over 15 s: []

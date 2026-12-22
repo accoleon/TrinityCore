@@ -19,6 +19,7 @@
 #define TRINITY_SMARTSCRIPT_H
 
 #include "Define.h"
+#include "SmartCastChecks.h"
 #include "SmartScriptMgr.h"
 #include <memory>
 
@@ -57,6 +58,8 @@ class TC_GAME_API SmartScript
         static void RecalcTimer(SmartScriptHolder& e, uint32 min, uint32 max);
         void UpdateTimer(SmartScriptHolder& e, uint32 const diff);
         static void InitTimer(SmartScriptHolder& e);
+        // A cast of this creature was stopped before it finished.
+        void OnCastStopped(SpellInfo const* spellInfo);
         void ProcessAction(SmartScriptHolder& e, Unit* unit = nullptr, uint32 var0 = 0, uint32 var1 = 0, bool bvar = false, SpellInfo const* spell = nullptr, GameObject* gob = nullptr, std::string_view varString = { });
         void ProcessTimedAction(SmartScriptHolder& e, uint32 const& min, uint32 const& max, Unit* unit = nullptr, uint32 var0 = 0, uint32 var1 = 0, bool bvar = false, SpellInfo const* spell = nullptr, GameObject* gob = nullptr, std::string_view varString = { });
         void GetTargets(ObjectVector& targets, SmartScriptHolder const& e, WorldObject* invoker = nullptr) const;
@@ -146,6 +149,7 @@ class TC_GAME_API SmartScript
         bool mUseTextTimer;
         uint32 mCurrentPriority;
         bool mEventSortingRequired;
+        SmartCastChecks mCastChecks;
         uint32 mNestedEventsCounter;
         uint32 mAllEventFlags;
 

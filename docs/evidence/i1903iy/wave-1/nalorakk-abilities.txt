@@ -1,0 +1,35 @@
+== nb wipe 378 s; deaths [(21, 'Feral', 1297793, 'Nalorakk'), (113, 'Resto', 1297793, 'Nalorakk'), (128, 'Outlaw', 1243408, 'Echo of Nalorakk'), (129, 'Arms', 1243408, 'Echo of Nalorakk'), (378, 'Brew', 1297797, 'Nalorakk')]
+  1242887 others hits/member   3.0  original median    627k  reduced    0% absorbed   8% landed  92%  biggest landed 845k  first hits at [9, 34, 74, 99]
+  1242887 tank   hits/member  11.0  original median    738k  reduced    0% absorbed  59% landed  41%  biggest landed 497k
+  1243408 others hits/member   3.0  original median    339k  reduced    0% absorbed   2% landed  98%  biggest landed 365k  first hits at [61, 62, 63, 126, 128, 129]
+  1243408 tank   hits/member  22.0  original median    295k  reduced    0% absorbed  65% landed  35%  biggest landed 171k
+  1297793 others hits/member   9.2  original median    140k  reduced    0% absorbed  13% landed  87%  biggest landed 1164k  first hits at [21, 22, 23, 46, 47, 48, 86, 87, 88, 111, 112, 113]
+  1297793 tank   hits/member  36.0  original median    181k  reduced    0% absorbed  64% landed  36%  biggest landed 501k
+  1297797 tank   hits/member  12.0  original median   2157k  reduced    0% absorbed  82% landed  18%  biggest landed 653k
+== nc wipe 238 s; deaths [(113, 'Resto', 1297793, 'Nalorakk'), (140, 'Feral', 1242887, 'Echo of Nalorakk'), (152, 'Outlaw', 1297793, 'Nalorakk'), (153, 'Arms', 1297793, 'Nalorakk'), (238, 'Brew', 1255577, 'Echo of Nalorakk')]
+  1242887 others hits/member   4.2  original median    598k  reduced    0% absorbed  12% landed  88%  biggest landed 858k  first hits at [9, 34, 74, 99, 140]
+  1242887 tank   hits/member   5.0  original median    744k  reduced    0% absorbed  50% landed  50%  biggest landed 540k
+  1243408 others hits/member   4.0  original median    319k  reduced    0% absorbed   6% landed  94%  biggest landed 361k  first hits at [61, 62, 63, 64, 127, 128, 129, 130, 131, 133, 134]
+  1243408 tank   hits/member  12.0  original median    295k  reduced    0% absorbed  64% landed  36%  biggest landed 162k
+  1255577 tank   hits/member   3.0  original median    664k  reduced    0% absorbed  48% landed  52%  biggest landed 464k
+  1297793 others hits/member  13.2  original median    152k  reduced    0% absorbed  15% landed  85%  biggest landed 831k  first hits at [21, 22, 23, 46, 47, 48, 86, 87, 88, 111, 112, 113, 151, 152]
+  1297793 tank   hits/member  21.0  original median    178k  reduced    0% absorbed  69% landed  31%  biggest landed 465k
+  1297797 tank   hits/member   7.0  original median   2152k  reduced    0% absorbed  79% landed  21%  biggest landed 668k
+== na wipe 288 s; deaths [(93, 'Feral', 1297797, 'Nalorakk'), (99, 'Arms', 1242887, 'Echo of Nalorakk'), (164, 'Outlaw', 1242887, 'Echo of Nalorakk'), (164, 'Resto', 1242887, 'Echo of Nalorakk'), (288, 'Brew', 1297797, 'Nalorakk')]
+  1242887 others hits/member   4.8  original median    622k  reduced    0% absorbed  13% landed  87%  biggest landed 918k  first hits at [9, 34, 74, 99, 139, 164]
+  1242887 tank   hits/member   7.0  original median    681k  reduced    0% absorbed  52% landed  48%  biggest landed 441k
+  1243408 others hits/member   3.5  original median    291k  reduced    0% absorbed  12% landed  88%  biggest landed 320k  first hits at [60, 61, 62, 63, 125, 126, 127, 129, 131, 132, 133, 134]
+  1243408 tank   hits/member  24.0  original median    294k  reduced    0% absorbed  63% landed  37%  biggest landed 198k
+  1297793 others hits/member  12.0  original median    151k  reduced    0% absorbed  29% landed  71%  biggest landed 209k  first hits at [21, 22, 23, 46, 47, 48, 86, 87, 88, 111, 112, 113, 151, 152]
+  1297793 tank   hits/member  27.0  original median    176k  reduced    0% absorbed  69% landed  31%  biggest landed 237k
+  1297797 others hits/member   0.5  original median   1585k  reduced    0% absorbed  24% landed  76%  biggest landed 1922k  first hits at [93, 118]
+  1297797 tank   hits/member   9.0  original median   2180k  reduced    0% absorbed  79% landed  21%  biggest landed 1010k
+== nd wipe 229 s; deaths [(99, 'Feral', 1242887, 'Echo of Nalorakk'), (139, 'Resto', 1242887, 'Echo of Nalorakk'), (139, 'Outlaw', 1242887, 'Echo of Nalorakk'), (153, 'Arms', 1297793, 'Nalorakk'), (229, 'Brew', 1242887, 'Echo of Nalorakk')]
+  1242887 others hits/member   4.5  original median    712k  reduced    0% absorbed   9% landed  91%  biggest landed 903k  first hits at [9, 34, 74, 99, 139]
+  1242887 tank   hits/member   4.0  original median    760k  reduced    0% absorbed  47% landed  53%  biggest landed 577k
+  1243408 others hits/member   3.8  original median    317k  reduced    0% absorbed   4% landed  96%  biggest landed 358k  first hits at [61, 62, 63, 64, 126, 127, 129, 130, 132, 133, 134]
+  1243408 tank   hits/member  13.0  original median    292k  reduced    0% absorbed  68% landed  32%  biggest landed 122k
+  1255577 others hits/member   1.8  original median    331k  reduced    0% absorbed  15% landed  85%  biggest landed 392k  first hits at [100, 102, 104, 106, 108, 110, 112]
+  1297793 others hits/member  12.0  original median    151k  reduced    0% absorbed  20% landed  80%  biggest landed 747k  first hits at [21, 22, 23, 46, 47, 48, 86, 87, 88, 111, 112, 113, 151, 152]
+  1297793 tank   hits/member  21.0  original median    178k  reduced    0% absorbed  67% landed  33%  biggest landed 533k
+  1297797 tank   hits/member   7.0  original median   2152k  reduced    0% absorbed  77% landed  23%  biggest landed 1188k

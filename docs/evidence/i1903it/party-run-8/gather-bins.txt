@@ -1,0 +1,9 @@
+level | gathers | size | n | with a death | wipes | sum of chances
++20 | first | 9-12 | 6 | 0 | 0 | 0.2
++20 | later | 1-8 | 28 | 5 | 1 | 1.3
++20 | later | 9-12 | 31 | 7 | 4 | 3.6
++24 | first | 9-12 | 6 | 0 | 0 | 0.7
++24 | later | 1-8 | 36 | 11 | 6 | 4.6
++24 | later | 9-12 | 20 | 3 | 2 | 3.9
+all | | | 127 | 26 | 13 | 14.2
+approach rows by route pull of the head: 5:blocked=4 5:detour=9 5:drawn_first=2 6:blocked=1 6:detour=3 14:blocked_straight=3 14:taken_along=5 14:way_pull=4 18:blocked=16 18:detour=21 18:way_pull=11 21:blocked_straight=8 21:taken_along=4 27:blocked_straight=2 27:drawn_first=2

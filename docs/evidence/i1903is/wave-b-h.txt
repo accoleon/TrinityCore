@@ -1,0 +1,51 @@
+| | ha | hb | hc | hd | median |
+|---|---|---|---|---|---|
+| window s | 208.2 | 177.0 | 164.9 | 185.9 | 181.45 |
+| pull 5 dead | yes | yes | yes | yes |  |
+| creatures engaged | 20 | 21 | 20 | 20 | 20 |
+| woken outside the plan | 3 | 1 | 1 | 3 | 2 |
+| gathers: creatures at begin | 9 | 9 8 | 9 3 8 | 9 |  |
+| gathers: fighting at stand | 6 | 6 8 | 6 3 8 | 8 |  |
+| stands at key s | 16 | 15 87 | 15 85 108 | 19 |  |
+| gather seconds to stand | 8 | 7 9 | 7 3 10 | 10 |  |
+| pull.chain skip | 0 | 0 | 0 | 0 | 0 |
+| pull.chain defer | 0 | 0 | 0 | 0 | 0 |
+| pull.chain stop | 0 | 0 | 0 | 0 | 0 |
+| pull.chain draw_failed | 1 | 0 | 6 | 0 | 0.5 |
+| pull.chain stand_moved | 1 | 1 | 1 | 1 | 1 |
+| pull.chain stand_patrol_none | 1 | 1 | 1 | 1 | 1 |
+| pull.chain nothing_to_gather | 1 | 0 | 0 | 1 | 0.5 |
+| way.round round | 0 | 0 | 0 | 0 | 0 |
+| way.round trail | 0 | 0 | 0 | 0 | 0 |
+| way.round hold | 0 | 1 | 0 | 0 | 0 |
+| way.round gave_up | 0 | 0 | 0 | 0 | 0 |
+| move_refused rows | 12 | 17 | 14 | 8 | 13 |
+| patrol_stand no_spot | 8 | 20 | 63 | 46 | 33 |
+| deaths | 0 | 1 | 0 | 0 | 0 |
+
+woken outside the plan: by whom and how
+  member spell: 4
+  member came near: 3
+  tank came near: 1
+  spells: {'spell 271881': 1, 'spell 1244079': 1, 'spell 1310209': 1, 'spell 429951': 1}
+  creatures: 4 Spirit of Hunger 11000504, 2 Thornclaw Gatherer 11000508, 2 Earthwhisper Tender 11000528
+    ha 21s Thornclaw Gatherer 11000508 member came near
+    ha 22s Earthwhisper Tender 11000528 member spell 271881
+    ha 70s Spirit of Hunger 11000504 tank came near
+    hb 70s Spirit of Hunger 11000504 member spell 1244079
+    hc 67s Spirit of Hunger 11000504 member spell 1310209
+    hd 20s Thornclaw Gatherer 11000508 member spell 429951
+    hd 21s Earthwhisper Tender 11000528 member came near
+    hd 51s Spirit of Hunger 11000504 member came near
+
+noticing distance, yd (first creature of a formation, nobody damaged it first)
+  standing: n=1 median 11.1 quartiles 11.1-11.1 max 11.1
+  standing, outside the plan: n=0
+  walking: n=5 median 16.8 quartiles 15.5-21.8 max 22.7
+  by 4 yd band: {8: 1}
+    ha 14.5 Thornclaw Gatherer 11000508 member outside walks
+    ha 15.5 Spirit of Hunger 11000504 tank outside walks
+    hb 11.1 Earthwhisper Tender 11000528 tank in pack 
+    hc 21.8 Thornclaw Gatherer 11000473 member in pack walks
+    hd 22.7 Thornclaw Gatherer 11000473 tank in pack walks
+    hd 16.8 Spirit of Hunger 11000504 member outside walks

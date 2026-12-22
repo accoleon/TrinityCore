@@ -107,7 +107,7 @@ namespace
         c.Assist.OpenWorld.Enabled = sConfigMgr->GetBoolDefault("Bot.Assist.OpenWorld", false, true);
         c.Assist.OpenWorld.Questing = sConfigMgr->GetBoolDefault("Bot.Assist.OpenWorld.Questing", false, true);
         c.Assist.ThreatCeiling = sConfigMgr->GetFloatDefault("Bot.Assist.ThreatCeiling", 0.8f);
-        c.Assist.ThreatCeilingAoe = sConfigMgr->GetFloatDefault("Bot.Assist.ThreatCeilingAoe", 0.5f);
+        c.Assist.ThreatCeilingAoe = sConfigMgr->GetFloatDefault("Bot.Assist.ThreatCeilingAoe", 0.9f);
         c.Assist.WaitForAttack = sConfigMgr->GetIntDefault("Bot.Assist.WaitForAttack", 3000);
         c.AutoGear.Enabled = sConfigMgr->GetBoolDefault("Bot.AutoGear.Enabled", true);
         c.AutoGear.MinQuality = sConfigMgr->GetIntDefault("Bot.AutoGear.MinQuality", 1);

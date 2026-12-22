@@ -211,6 +211,8 @@ namespace BotDefensivePlan
     {
         uint32 StartMs = 0;             // its first hit
         uint32 EndMs = 0;               // its last hit
+        float Chance = 1.0f;            // that the fight still lasts then (`BotCooldownPlan::TurnChance`)
+        bool Served = false;            // a raid window that a raid cooldown answers, or the pull's first, met at full health
     };
 
     /// One use of the member's own defensives in its whole-fight plan.
@@ -224,9 +226,9 @@ namespace BotDefensivePlan
     /// The member's defensives over every window it is expected to live through, one defensive a window; a window a standing
     /// defensive reaches has its own. The party's \a raid damage windows come before the bursts: they hit every member, a burst
     /// only the members the script draws. A defensive that lowers a party-wide hit (`Defensive::Share`) is placed on them from the
-    /// first one on, the longest cooldown first, each time it is back. What is left is placed on the bursts, the one that comes back
-    /// soonest first, from the last burst back, every use at least its cooldown from its others and none before it is ready: as many
-    /// uses as the fight holds, and of the ways to place them the latest, when the healer has the fewest cooldowns left.
+    /// first one on, the longest cooldown first, each time it is back; those no raid cooldown answers (`BurstWindow::Served`) come before the others. What is left is placed on the bursts, the one that comes back
+    /// soonest first, every use at least its cooldown from its others and none before it is ready: the bursts whose chances
+    /// (`BurstWindow::Chance`) add up to the most, and of the ways to reach that the latest, when the healer has the fewest cooldowns left.
     /// \a form: the member takes a form for a hit on the whole party that no defensive answers (a Feral's Bear Form). Its shortest cooldown
     /// then answers the pull's first raid window (\a firstMs; 0: it has landed), its longest the ones after it each time it is back, and
     /// the others are free for the bursts.
@@ -375,7 +377,15 @@ namespace BotDefensivePlan
         uint32 LeadMs = 2000;           // a window starting within this is answered now
         float FloorPct = 35.0f;         // a window it ends under this without a defensive needs one
         float DieNowPct = 25.0f;        // at or under this health every ready defensive may be spent
+        bool LossAhead = false;         // a hit or periodic damage on its way takes health from the member
+        bool HitAhead = false;          // a hit still to land, not periodic damage alone, takes it to `PresentLowest`
     };
+
+    /// Whether the member keeps a defensive its whole-fight plan holds for a later window (`KeptForFight`) through what is on its way
+    /// now. It goes to a member at or under `DieNowPct` that still loses health, and to one at half its health or less that a hit to
+    /// come leaves at or under it. Periodic damage alone, however much is still to tick, does not take it above that: the member
+    /// is healed while it ticks, and the burst the defensive is held for comes with the member's health low from it.
+    bool KeepsPlanned(HoldInput const& in);
 
     /// Whether the member keeps its defensive \a spell for a raid damage window of its party rather than cast it now. One
     /// defensive answers one moment: another of its own that stands, or one that is ready and comes back sooner, goes first.

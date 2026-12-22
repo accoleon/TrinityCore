@@ -533,15 +533,19 @@ namespace BotDefensivePlan
         std::erase_if(windows, past);
         std::erase_if(raid, past);
         std::vector<FightUse> uses;
-        auto const place = [&](Defensive const& defensive, BurstWindow const& window)
+        auto const fits = [&](Defensive const& defensive, BurstWindow const& window)
         {
             if (std::any_of(uses.begin(), uses.end(), [&](FightUse const& use)
                 {
                     return use.StartMs == window.StartMs
                         || (use.Spell == defensive.Spell && std::abs(Diff(use.StartMs, window.StartMs)) < int64(defensive.RecoveryMs));
                 }))
-                return;
-            if (!After(nowMs + defensive.ReadyInMs, After(window.StartMs, nowMs + leadMs) ? window.StartMs - leadMs : nowMs))
+                return false;
+            return !After(nowMs + defensive.ReadyInMs, After(window.StartMs, nowMs + leadMs) ? window.StartMs - leadMs : nowMs);
+        };
+        auto const place = [&](Defensive const& defensive, BurstWindow const& window)
+        {
+            if (fits(defensive, window))
                 uses.push_back({ defensive.Spell, window.StartMs, defensive.RecoveryMs });
         };
         std::vector<Defensive> order = defensives;
@@ -564,15 +568,41 @@ namespace BotDefensivePlan
             if (defensive.Share > 0.0f && !(form && placed))
             {
                 placed = true;
-                for (BurstWindow const& window : raid)
-                    place(defensive, window);
+                for (bool const served : { false, true })
+                    for (BurstWindow const& window : raid)
+                        if (window.Served == served)
+                            place(defensive, window);
             }
 
-        std::stable_sort(windows.begin(), windows.end(), [](BurstWindow const& a, BurstWindow const& b) { return After(a.StartMs, b.StartMs); });
+        std::stable_sort(windows.begin(), windows.end(), [](BurstWindow const& a, BurstWindow const& b) { return After(b.StartMs, a.StartMs); });
         std::stable_sort(order.begin(), order.end(), [](Defensive const& a, Defensive const& b) { return a.RecoveryMs < b.RecoveryMs; });
         for (Defensive const& defensive : order)
+        {
+            std::vector<BurstWindow> open;
             for (BurstWindow const& window : windows)
-                place(defensive, window);
+                if (fits(defensive, window))
+                    open.push_back(window);
+            // The most the first n bursts can give, and how many of them are over in time for a use at the n-th.
+            std::vector<float> most(open.size() + 1, 0.0f);
+            std::vector<std::size_t> before(open.size() + 1, 0);
+            for (std::size_t n = 1; n <= open.size(); ++n)
+            {
+                before[n] = n - 1;
+                while (before[n] && Diff(open[n - 1].StartMs, open[before[n] - 1].StartMs) < int64(defensive.RecoveryMs))
+                    --before[n];
+                most[n] = std::max(most[n - 1], open[n - 1].Chance + most[before[n]]);
+            }
+            for (std::size_t n = open.size(); n;)
+            {
+                if (open[n - 1].Chance + most[before[n]] + 0.001f < most[n])
+                {
+                    --n;
+                    continue;
+                }
+                uses.push_back({ defensive.Spell, open[n - 1].StartMs, defensive.RecoveryMs });
+                n = before[n];
+            }
+        }
         std::stable_sort(uses.begin(), uses.end(), [](FightUse const& a, FightUse const& b) { return After(b.StartMs, a.StartMs); });
         return uses;
     }
@@ -615,6 +645,16 @@ namespace BotDefensivePlan
             if (use.Spell == spell && After(use.StartMs, nowMs))
                 return After(use.StartMs, nowMs + leadMs) && After(nowMs + use.RecoveryMs, use.StartMs);
         return false;
+    }
+
+    bool KeepsPlanned(HoldInput const& in)
+    {
+        float const dieNow = in.DieNowPct / 100.0f * in.MaxHealth;
+        if (!in.LossAhead)
+            return true;
+        if (in.Health <= dieNow)
+            return false;
+        return !in.HitAhead || in.PresentLowest > dieNow || in.Health > 0.5f * in.MaxHealth;
     }
 
     bool HeldForWindow(uint32 spell, std::vector<Defensive> const& defensives, std::vector<DamageWindow> windows, HoldInput const& in)

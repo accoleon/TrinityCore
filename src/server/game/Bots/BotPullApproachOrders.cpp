@@ -926,15 +926,17 @@ namespace
         return result == SPELL_CAST_OK;
     }
 
-    /// The creatures of \a leg that fight the party and that the puller has not struck.
-    uint32 Unstruck(Player* tank, WalkLeg const& leg)
+    /// The creatures of \a leg that fight the party and that the puller has not struck; with \a untouched those it has no threat on.
+    uint32 Unstruck(Player* tank, WalkLeg const& leg, bool untouched = false)
     {
         uint32 unstruck = 0;
         auto const count = [&](ObjectGuid const& guid)
         {
             Creature* const creature = ObjectAccessor::GetCreature(*tank, guid);
-            if (creature && creature->IsAlive() && ThreatManager::CanHaveThreatList(creature) && BotDungeonMgr::FightsParty(creature, tank->GetGroup())
-                && !BotStandOpener::Struck(100.0f * creature->GetThreatManager().GetThreat(tank) / float(std::max<uint64>(creature->GetMaxHealth(), 1))))
+            if (!creature || !creature->IsAlive() || !ThreatManager::CanHaveThreatList(creature) || !BotDungeonMgr::FightsParty(creature, tank->GetGroup()))
+                return;
+            float const threat = creature->GetThreatManager().GetThreat(tank);
+            if (untouched ? threat <= 0.0f : !BotStandOpener::Struck(100.0f * threat / float(std::max<uint64>(creature->GetMaxHealth(), 1))))
                 ++unstruck;
         };
         count(leg.Target);
@@ -1440,6 +1442,59 @@ void BotPullApproachOrders::StandForSummoner(Player* tank, Run const& run, uint3
         .Real("blocker_margin_yd", blockerMargin).Emit();
 }
 
+/// A keystone's gather that the bound leaves room in goes on to the next route pulls whose nearest creature stands within
+/// `Bot.Dungeon.OverlapPullYards` of it (`BotDungeonRoute::GoesOnTo`); a gather or a pull with a `Party` stand of its own is fought there alone.
+void BotPullApproachOrders::GoOn(Player* tank, Run const& run, BotDungeonRoute::Route const& route, uint32 chain, std::vector<uint64>& spawns)
+{
+    uint32 const gatherMax = run.GatherMax ? *run.GatherMax : sBotConfig->Dungeon.GatherMaxCreatures;
+    auto const partyStand = [&](uint32 of) { return sBotDungeonMgr->ChainStandOf(run.MapId, of).Kind == BotDungeonMgr::ChainStandKind::Party; };
+    if (!run.PullRoute.KeyLevel || !gatherMax || partyStand(chain))
+        return;
+    Map* const map = tank->GetMap();
+    auto const livingOf = [&](uint64 spawn) -> Creature*
+    {
+        auto const range = map->GetCreatureBySpawnIdStore().equal_range(spawn);
+        for (auto it = range.first; it != range.second; ++it)
+            if (Creature* const creature = it->second; creature && creature->IsAlive() && IsFightableHostile(tank, creature)
+                && !BotAI::HoldsUnreachable(tank, creature->GetGUID()))
+                return creature;
+        return nullptr;
+    };
+    auto const chainOf = [&](uint64 spawn) -> uint32
+    {
+        std::lock_guard<std::recursive_mutex> tablesLock(sBotDungeonMgr->_guideTablesMutex);
+        auto const of = sBotDungeonMgr->_pullChainOf.find(run.MapId);
+        if (of == sBotDungeonMgr->_pullChainOf.end())
+            return 0;
+        auto const it = of->second.find(spawn);
+        return it == of->second.end() ? 0 : it->second;
+    };
+    std::vector<uint64> const more = BotDungeonRoute::GoesOnTo(route, run.PullRoute.KeyLevel, spawns, gatherMax,
+        [&](uint64 spawn) { return livingOf(spawn) != nullptr; }, [&](BotDungeonRoute::Pull const& pull, std::vector<uint64> const& gather)
+    {
+        float nearest = std::numeric_limits<float>::max();
+        for (uint64 const spawn : pull.Spawns)
+        {
+            if (uint32 const own = chainOf(spawn); own && partyStand(own))
+                return false;
+            Creature const* const creature = livingOf(spawn);
+            if (!creature)
+                continue;
+            if (BotCarryOrders::Waits(run, creature))
+                return false;
+            for (uint64 const in : gather)
+                if (Creature const* const member = livingOf(in))
+                    nearest = std::min(nearest, member->GetExactDist(creature));
+        }
+        return nearest <= sBotConfig->Dungeon.OverlapPullYards;
+    });
+    if (more.empty())
+        return;
+    RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "goes_on").UInt("chain", chain).UInt("spawns", spawns.size())
+        .UInt("added", more.size()).UInt("next_pull", route.PullOfSpawn(more.front())->Number).UInt("last_pull", route.PullOfSpawn(more.back())->Number).Emit();
+    spawns.insert(spawns.end(), more.begin(), more.end());
+}
+
 /// Makes the plan of an asked pull: the gather's legs (a chained pull) or the one leg to the head, each leg's way.
 void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* tank, Run& run, uint32 now)
 {
@@ -1488,6 +1543,7 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
             else
             {
                 chainSpawns = std::move(own);
+                GoOn(tank, run, *route, chain, chainSpawns);
                 trimmed = BotGatherCapacity::Choose(controller, tank, run, chain, chainSpawns, route, now);
             }
         }
@@ -1692,7 +1748,8 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
                 auto const own = [&](ObjectGuid const& guid)
                 {
                     Creature const* const creature = ObjectAccessor::GetCreature(*tank, guid);
-                    return creature && creature->GetExactDist2d(stand.Pos) <= STAND_OWN_YD;
+                    return creature && BotPullApproach::StandOwn(creature->GetExactDist2d(stand.Pos), STAND_OWN_YD,
+                        tank->GetExactDist2d(creature), tank->GetExactDist2d(stand.Pos));
                 };
                 leg.StandOwn = own(leg.Target) || std::any_of(leg.Members.begin(), leg.Members.end(), own);
             }
@@ -1719,6 +1776,7 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
         run.Chain.ChainWait.Relocate(run.Chain.ChainStopX, run.Chain.ChainStopY, run.Chain.ChainStopZ);
         run.Chain.ChainWaitIdx = 0;
         run.Chain.ChainWaitMs = 0;
+        run.Chain.MemberWait.clear();
         run.Chain.StandKind = stand.Kind;
         run.Chain.StandPos = stand.Pos;
         run.Chain.Tags = tags;
@@ -1793,22 +1851,27 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
 
 namespace
 {
-    /// The yards to the summoner (`SummonsKillFirst`) when it is all the puller has left to draw; -1 when it is not.
-    float OnlySummonerLeftYd(Player* tank, Run const& run)
+    /// The leg of a gather's walk whose creature or one of its pack is a summoner (`SummonsKillFirst`) still to be drawn, and the yards
+    /// to it; the walk's end and -1 when there is none.
+    std::pair<std::size_t, float> SummonerLeft(Player* tank, Run const& run)
     {
-        float yd = -1.0f;
-        auto const only = [&](ObjectGuid const& guid)
-        {
-            Creature const* const creature = ObjectAccessor::GetCreature(*tank, guid);
-            if (!creature || !creature->IsAlive() || run.Chain.ChainSkipped.count(guid) || BotDungeonMgr::FightsParty(creature, tank->GetGroup()))
-                return true;
-            yd = tank->GetExactDist2d(creature);
-            return BotPullApproachOrders::SummonsKillFirst(creature);
-        };
         for (std::size_t i = run.Pull.WalkLegIdx; i < run.Pull.WalkLegs.size(); ++i)
-            if (!only(run.Pull.WalkLegs[i].Target) || !std::all_of(run.Pull.WalkLegs[i].Members.begin(), run.Pull.WalkLegs[i].Members.end(), only))
-                return -1.0f;
-        return yd;
+        {
+            float yd = -1.0f;
+            auto const note = [&](ObjectGuid const& guid)
+            {
+                Creature const* const creature = ObjectAccessor::GetCreature(*tank, guid);
+                if (creature && creature->IsAlive() && !run.Chain.ChainSkipped.count(guid) && !BotDungeonMgr::FightsParty(creature, tank->GetGroup())
+                    && BotPullApproachOrders::SummonsKillFirst(creature))
+                    yd = tank->GetExactDist2d(creature);
+            };
+            note(run.Pull.WalkLegs[i].Target);
+            for (ObjectGuid const& guid : run.Pull.WalkLegs[i].Members)
+                note(guid);
+            if (yd >= 0.0f)
+                return { i, yd };
+        }
+        return { run.Pull.WalkLegs.size(), -1.0f };
     }
 }
 
@@ -1823,8 +1886,9 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
     {
         // The gather's bound or the puller's health stops the drawing: the creatures not drawn yet are left, and the
         // puller goes to its stand as after the last creature.
+        auto const [summonerLeg, summonerYd] = SummonerLeft(tank, run);
         char const* const stop = getMSTimeDiff(run.Chain.ChainStartMs, now) - run.Pull.Jail.HeldMs >= (run.Pull.WalkCarryBoss.IsEmpty() ? BOT_DUNGEON_CHAIN_GATHER_MS : BOT_DUNGEON_CARRY_GATHER_MS) ? "timeout"
-            : BotPullApproach::StopsDraw(tank->GetHealthPct(), OnlySummonerLeftYd(tank, run)) ? "tank_health" : nullptr;
+            : BotPullApproach::StopsDraw(tank->GetHealthPct(), summonerYd) ? "tank_health" : nullptr;
         if (stop && !run.Pull.WalkRegroup && run.Pull.WalkLegIdx < run.Pull.WalkLegs.size())
         {
             RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "stop").Str("why", stop).UInt("chain", run.Chain.ChainId)
@@ -1834,6 +1898,17 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
                 std::string_view(stop) == "timeout" ? Reason::Deadline : Reason::OtherOrder, now);
             run.Pull.WalkStopWhy = stop;
             run.Pull.WalkLegIdx = uint32(run.Pull.WalkLegs.size());
+        }
+        // Its health would stop the drawing but for the summoner: that one is next, and the rest is left once it is drawn.
+        else if (!run.Pull.WalkRegroup && summonerLeg != run.Pull.WalkLegIdx && summonerLeg < run.Pull.WalkLegs.size()
+            && BotPullApproach::StopsDraw(tank->GetHealthPct(), -1.0f))
+        {
+            RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "summoner_next").UInt("chain", run.Chain.ChainId)
+                .UInt("leg", run.Pull.WalkLegIdx).UInt("summoner_leg", uint32(summonerLeg)).UInt("legs", run.Pull.WalkLegs.size())
+                .Real("tank_hp_pct", tank->GetHealthPct()).Real("summoner_yd", summonerYd).Emit();
+            CloseOrder(board, run, OrderState::Cancelled, Reason::OtherOrder, now);
+            auto const first = run.Pull.WalkLegs.begin() + run.Pull.WalkLegIdx, leg = run.Pull.WalkLegs.begin() + summonerLeg;
+            std::rotate(first, leg, leg + 1);
         }
     }
     else if (BotPrepOrders::FightsBesidesLeftover(run, tank))
@@ -1889,6 +1964,15 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
             if (BotCarryRules::StrikesOn(Unstruck(tank, leg), leg.JoinedMs ? getMSTimeDiff(leg.JoinedMs, now) : 0))
                 break;
         }
+        // Any other gather: the pack the puller walked to. One that joined on the way to another is left to its area strikes.
+        else if (std::string_view(done) == "joined" && order && target && target->IsAlive())
+        {
+            if (!leg.JoinedMs)
+                run.Pull.WalkLegs[run.Pull.WalkLegIdx].JoinedMs = now ? now : 1;
+            if (BotCarryRules::GatherStrikesOn(Unstruck(tank, leg, true), leg.JoinedMs ? getMSTimeDiff(leg.JoinedMs, now) : 0,
+                !BotPullApproach::StopsDraw(tank->GetHealthPct(), -1.0f)))
+                break;
+        }
 
         if (gather && state != OrderState::Landed && state != OrderState::Cancelled && target)
         {
@@ -1901,8 +1985,8 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
                 .UInt("entry", target->GetEntry()).Str("name", target->GetName()).UInt("spawn_id", uint32(target->GetSpawnId()))
                 .UInt("members", leg.Members.size()).Real("distance", tank->GetExactDist(target)).Emit();
         }
-        // A pack drawn (or whose drawn creature died) with creatures not fighting yet: each gets a leg of its own at the
-        // gather's end, which ends at once when it joined on the way.
+        // A pack drawn (or whose drawn creature died) with creatures not fighting yet: each gets a leg of its own
+        // before the next pack, which ends at once when it joins. Left for the gather's end it is a walk back of the whole route.
         if (gather && (state == OrderState::Landed || state == OrderState::Cancelled))
         {
             std::vector<WalkLeg> stragglers;
@@ -1916,8 +2000,8 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
                     .UInt("leg", run.Pull.WalkLegIdx).UInt("members", leg.Members.size()).UInt("not_joined", stragglers.size())
                     .Real("seconds", getMSTimeDiff(run.Chain.ChainStartMs, now) / 1000.0).Emit();
                 run.Pull.WalkLegs[run.Pull.WalkLegIdx].Members.clear();
-                for (WalkLeg& straggler : stragglers)
-                    run.Pull.WalkLegs.push_back(std::move(straggler));
+                run.Pull.WalkLegs.insert(run.Pull.WalkLegs.begin() + run.Pull.WalkLegIdx + 1, std::make_move_iterator(stragglers.begin()),
+                    std::make_move_iterator(stragglers.end()));
             }
         }
         CloseOrder(board, run, state, reason, now);
@@ -2191,6 +2275,9 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
             {
                 LegRow(tank, run, run.Pull.WalkLegIdx, target, from, world, way, fits ? "way_pull" : "way_pull_unfit", order ? "walking" : "leg_start");
                 BotForcesOrders::TakeWay(controller, run, tank, others, target, false, taken, fits, why);
+                // Nothing of the gather is drawn: its chain stays open, and the way's pack is gathered with what fits beside it.
+                if (gather)
+                    run.Chain.ChainsDone.erase(run.Chain.ChainId);
                 EndPlan(board, tank, run, now, "way_pull", OrderState::Cancelled, Reason::OtherOrder, "way_pull");
                 BotPullerOrders::LetGo(controller, run, OrderState::Cancelled, Reason::OtherOrder, now);
                 return;
@@ -2401,8 +2488,10 @@ float BotPullApproachOrders::PullerStandSec(Player* tank, Run const& run)
         if (Creature const* const creature = ObjectAccessor::GetCreature(*tank, run.Pull.WalkLegs[i].Target);
             creature && creature->IsAlive() && !BotDungeonMgr::FightsParty(creature, tank->GetGroup()))
             left.emplace_back(creature->GetPositionX(), creature->GetPositionY());
-    return BotPullApproach::DrawSec({ tank->GetPositionX(), tank->GetPositionY() }, left,
-        { run.Chain.StandPos.GetPositionX(), run.Chain.StandPos.GetPositionY() }, playerBaseMoveSpeed[MOVE_RUN]);
+    BotPullApproach::Point const from = { tank->GetPositionX(), tank->GetPositionY() };
+    BotPullApproach::Point const stand = { run.Chain.StandPos.GetPositionX(), run.Chain.StandPos.GetPositionY() };
+    return BotPullApproach::StandSec(BotPullApproach::DrawSec(from, left, stand, playerBaseMoveSpeed[MOVE_RUN]),
+        BotPullApproach::DrawSec(from, {}, stand, playerBaseMoveSpeed[MOVE_RUN]));
 }
 
 /// A `Party` stand's members while the tank draws: the wait point walks up the tank's trail to its point nearest the stand

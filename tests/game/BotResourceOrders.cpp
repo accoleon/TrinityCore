@@ -506,6 +506,27 @@ namespace
     }
 }
 
+TEST_CASE("Fight plan: periodic damage alone does not spend a planned defensive, a hit to come or a member about to die does", "[botdefensive]")
+{
+    auto const keeps = [](float health, float lowest, bool loss, bool hit)
+    {
+        BotDefensivePlan::HoldInput in;
+        in.NowMs = Now;
+        in.Health = health;
+        in.MaxHealth = 100.0f;
+        in.PresentLowest = lowest;
+        in.LossAhead = loss;
+        in.HitAhead = hit;
+        return BotDefensivePlan::KeepsPlanned(in);
+    };
+    CHECK(keeps(41.0f, 0.0f, true, false));         // a bleed that would take all of it, healed while it ticks
+    CHECK_FALSE(keeps(25.0f, 0.0f, true, false));   // about to die of it
+    CHECK(keeps(20.0f, 20.0f, false, false));       // low, with nothing on its way
+    CHECK_FALSE(keeps(41.0f, 0.0f, true, true));    // a hit to come kills it
+    CHECK(keeps(60.0f, 0.0f, true, true));          // above half its health a projected hit alone does not
+    CHECK(keeps(41.0f, 30.0f, true, true));         // outlived
+}
+
 TEST_CASE("Fight plan: each defensive as often as the fight holds, the latest way to place it, one defensive a burst", "[botdefensive]")
 {
     // Six bursts 40.1 s apart, 1 minute and 3 minutes of cooldown.
@@ -525,6 +546,14 @@ TEST_CASE("Fight plan: each defensive as often as the fight holds, the latest wa
     CHECK(turnsOf(uses, Middle) == std::vector<uint32>{ 2, 4, 6 });
     CHECK(turnsOf(uses, Long) == std::vector<uint32>{ 5 });
     CHECK(turnsOf(BotDefensivePlan::PlanFight(bursts, { { 9, 0, 12000, 120000, 0 } }, Now, 2000), 9) == std::vector<uint32>{ 3, 6 });
+
+    // A burst the fight may not reach counts by its chance: it does not take a use from the ones before it, and gets one that is spare.
+    std::vector<BotDefensivePlan::BurstWindow> unsure(bursts.begin(), bursts.begin() + 5);
+    unsure.back().Chance = 0.4f;
+    CHECK(turnsOf(BotDefensivePlan::PlanFight(unsure, { { Middle, 40000, 8000, 60000, 0 } }, Now, 2000), Middle) == std::vector<uint32>{ 2, 4 });
+    unsure[2].Chance = 0.4f;
+    unsure[3].Chance = 0.0f;
+    CHECK(turnsOf(BotDefensivePlan::PlanFight(unsure, { { Middle, 0, 8000, 60000, 0 } }, Now, 2000), Middle) == std::vector<uint32>{ 1, 3, 5 });
 
     // One that is not back for a burst is not placed there.
     CHECK(turnsOf(BotDefensivePlan::PlanFight(bursts, { { Middle, 100000, 8000, 60000, 0 } }, Now, 2000), Middle) == std::vector<uint32>{ 4, 6 });
@@ -739,6 +768,15 @@ TEST_CASE("Fight plan: the party's raid damage windows come before the bursts", 
     for (BotDefensivePlan::FightUse const& use : BotDefensivePlan::PlanFight(bursts, later, Now + 10000, 2000, raid, true, 0))
         if (use.Spell == Middle)
             CHECK((use.StartMs - Now - 31700) % 40100 == 0);
+
+    // The fifth window has no raid cooldown: each long one goes there first, then to the others it is back for.
+    std::vector<BotDefensivePlan::BurstWindow> open = raid;
+    for (uint32 turn = 0; turn < 7; ++turn)
+        open[turn].Served = turn != 4;
+    CHECK(startsOf(BotDefensivePlan::PlanFight(bursts, own, Now, 2000, open), Long) == std::vector<uint32>{ 9000, 169400 });
+    std::vector<BotDefensivePlan::Defensive> three = own;
+    three[0].RecoveryMs = 180000;
+    CHECK(startsOf(BotDefensivePlan::PlanFight(bursts, three, Now, 2000, open, true, Now + 9000), Long) == std::vector<uint32>{ 169400 });
 
     // One stands over the next window: no other is spent on it.
     std::vector<BotDefensivePlan::Defensive> standing = own;

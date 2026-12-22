@@ -1,9 +1,0 @@
-rev ok: i1903jb runs 130434f8b260 (its tree HEAD)
-BOTPERF world_tick bots=3 window_s=60 calls=56698 acted=0 total_us=2663986 mean_us=46.986 p50_us=8 p95_us=256 p99_us=1024 max_us=74990 core_pct=4.4400
-TrinityCore rev. 130434f8b260 2026-12-22 03:53:16 -0800 (slice/i1903jb branch) (Linux, x86_64, Release, Static)
-Online players: 3 (max: 4)
-Active connections: 3 (max: 4) Queued connections: 0 (max: 0)
-Server uptime: 3 Minutes 30 Seconds.
-Update time diff: 2.
-Tue Dec 22 03:58:04 AM PST 2026
- 03:58:04 up 9 days, 13:14,  2 users,  load average: 17.28, 14.00, 15.11

@@ -1,0 +1,52 @@
+| creature | spell | hit or tick | hits retail / ours | share at the tank | players hit together, mean | time between hits on one player | span of a run of hits on one player, median (p90) |
+|---|---|---|---|---|---|---|---|
+| Thornclaw Gatherer | 1297699 | hit | 3379 / 1748 | 0.01 / 0.01 | 1.00 / 1.00 | - / - | 0.0 (0.0) / 0.0 (0.0) |
+| Thornclaw Gatherer | 1297701 | hit | 359 / 30 | 0.12 / 0.00 | 1.02 / 1.00 | 0.61 / 0.95 | 0.6 (3.2) / 0.0 (2.6) |
+| Thornclaw Gatherer | 1297701 | tick | 1117 / 261 | 0.24 / 0.38 | 1.17 / 1.03 | 1.00 / 1.00 | 0.0 (1.0) / 0.0 (2.0) |
+| Earthwhisper Tender | 1241214 | hit | 348 / 242 | 0.24 / 0.54 | 1.00 / 1.00 | 2.63 / 2.89 | 0.0 (0.0) / 0.0 (0.0) |
+| Keen-Eyed Striker | 1238439 | hit | 168 / 102 | 0.01 / 0.02 | 1.00 / 1.00 | - / - | 0.0 (0.0) / 0.0 (0.0) |
+| Keen-Eyed Striker | 1238439 | tick | 8093 / 4382 | 0.01 / 0.00 | 1.00 / 1.00 | 1.00 / 1.00 | 10.0 (10.0) / 10.0 (10.0) |
+| Avatar of Determination | 1240280 | hit | 46 / 73 | 0.33 / 0.33 | 1.35 / 1.38 | - / - | 0.0 (0.0) / 0.0 (0.0) |
+| Avatar of Determination | 1241464 | hit | 197 / 42 | 0.23 / 0.05 | 1.45 / 1.00 | - / - | 0.0 (0.0) / 0.0 (0.0) |
+| Avatar of Determination | 1241464 | tick | 2923 / 1923 | 0.20 / 0.23 | 2.45 / 2.57 | 2.00 / 2.00 | 2.0 (4.0) / 2.0 (6.0) |
+| Frigid Mauler | 1309919 | hit | 11 / 0 | 0.82 / - | 1.00 / - | - / - | 0.0 (0.0) / - |
+| Frostfang | 1265400 | hit | 2673 / 522 | 1.00 / 0.98 | 1.00 / 1.00 | 2.00 / 2.00 | 0.0 (2.0) / 0.0 (0.0) |
+| Glacial Revenant | 1239871 | hit | 2971 / 2533 | 0.13 / 0.18 | 1.75 / 2.20 | 1.00 / 1.00 | 1.0 (3.0) / 1.0 (7.0) |
+| Terra Rumbler | 1296519 | hit | 18699 / 8162 | 0.21 / 0.23 | 4.71 / 4.23 | 2.00 / 2.00 | 8.0 (16.0) / 8.0 (20.4) |
+| Stormbound Mystic | 1246687 | hit | 135 / 15 | 0.25 / 0.47 | 1.00 / 1.00 | 3.06 / 2.91 | 0.0 (0.0) / 0.0 (2.9) |
+| Stormbound Mystic | 1297778 | hit | 48 / 3 | 0.21 / 0.33 | 3.00 / 3.00 | - / - | 0.0 (0.0) / 0.0 (0.0) |
+| Bonded Beasttamer | 1246847 | hit | 4772 / 411 | 0.99 / 0.94 | 1.00 / 1.01 | 2.43 / 2.62 | 5.0 (21.9) / 2.7 (37.3) |
+| Grizzled Warbringer | 1246957 | hit | 2055 / 213 | 0.20 / 0.21 | 4.86 / 4.63 | - / - | 0.0 (0.0) / 0.0 (0.0) |
+| Grizzled Warbringer | 1246957 | tick | 6007 / 592 | 0.21 / 0.22 | 4.76 / 4.38 | 1.00 / 1.00 | 2.0 (2.0) / 2.0 (4.4) |
+| Grizzled Warbringer (rider) | 1247030 | hit | 42 / 13 | 0.43 / 0.08 | 1.19 / 1.00 | 0.00 / 0.00 | 0.0 (0.0) / 0.0 (0.0) |
+| Grizzled Warbringer (rider) | 1311572 | hit | 3759 / 464 | 1.00 / 0.98 | 1.00 / 1.00 | 2.00 / 2.01 | 12.0 (18.0) / 12.3 (36.6) |
+| Starvation Effigy | 1238801 | hit | 25 / 0 | 0.40 / - | 1.04 / - | - / - | 0.0 (0.0) / - |
+| Keen-Eyed Striker (perch) | 1238439 | tick | 344 / 22 | 0.03 / 0.00 | 1.00 / 1.00 | 1.00 / 1.00 | 10.0 (10.0) / 10.0 (10.0) |
+| Spirit of Hunger | 1238687 | hit | 24 / 5 | 0.33 / 0.00 | 1.04 / 1.00 | - / - | 0.0 (0.0) / 0.0 (0.0) |
+| Spirit of Hunger | 1238725 | hit | 3917 / 7441 | 0.21 / 0.21 | 4.56 / 4.67 | 1.00 / 1.00 | 4.0 (4.0) / 4.0 (4.0) |
+| Magma Totem | 1246825 | hit | 4988 / 87 | 0.21 / 0.18 | 1.84 / 1.42 | 0.91 / 0.41 | 0.5 (2.7) / 0.0 (0.9) |
+| Volatile Totem | 1309931 | hit | 3315 / 49 | 0.20 / 0.57 | 4.89 / 1.75 | 2.50 / 2.50 | 2.5 (5.0) / 0.0 (10.0) |
+
+| creature | retail health at +1 before Fortified (p10-p90) n |
+|---|---|
+| Territorial Matriarch 241808 |   3.73 (3.7-3.7) n119 M | speed p90 7.7 p95 7.9 p97 8.1 p99 11.8 n1533; of moves over 5:   6.46 (5.6-7.9) n770 | {'Earthquake': 97, 'Capacitor Totem': 38, 'Typhoon': 20, 'Incapacitating Roar': 17, 'Shockwave': 14, 'Metamorphosis stun': 14, 'Chaos Nova': 7, 'Rake stun': 6, '?': 5}
+| Curious Yearling 241809 |   0.78 (0.8-0.8) n745 M | speed p90 7.8 p95 7.9 p97 8.0 p99 8.1 n2182; of moves over 5:   6.71 (5.7-7.9) n1287 | {'Capacitor Totem': 32, 'Earthquake': 27, 'Typhoon': 11, '?': 10, 'Metamorphosis stun': 10, 'Incapacitating Roar': 9, 'Shockwave': 8, 'Chaos Nova': 8, 'Rake stun': 5}
+| Thornclaw Gatherer 241813 |   3.24 (3.2-3.2) n724 M | speed p90 7.7 p95 7.9 p97 8.0 p99 8.2 n2692; of moves over 5:   6.43 (5.7-7.9) n1181 | {'Earthquake': 165, 'Capacitor Totem': 96, 'Incapacitating Roar': 45, 'Shockwave': 40, 'Typhoon': 34, 'Chaos Nova': 33, 'Metamorphosis stun': 30, 'Sigil of Misery': 19, '?': 17}
+| Earthwhisper Tender 241814 |   2.92 (2.9-2.9) n154 M | speed p90 6.3 p95 7.4 p97 7.8 p99 17.0 n851; of moves over 5:   6.24 (5.7-7.8) n162 | {'Earthquake': 47, 'Capacitor Totem': 38, 'Incapacitating Roar': 16, 'Shockwave': 15, 'Typhoon': 13, 'Chaos Nova': 10, 'Sap': 10, 'Storm Bolt': 9, 'Metamorphosis stun': 9}
+| Keen-Eyed Striker 241816 |   2.92 (2.9-2.9) n296 M | speed p90 7.9 p95 8.2 p97 12.2 p99 23.5 n1475; of moves over 5:   6.52 (5.6-8.0) n663 | {'Earthquake': 75, 'Capacitor Totem': 50, 'Typhoon': 19, 'Shockwave': 17, 'Incapacitating Roar': 16, 'Chaos Nova': 14, 'Metamorphosis stun': 13, '?': 6, 'Sigil of Misery': 6}
+| Keen-Eyed Striker (perch) 245752 |   2.92 (2.9-2.9) n40 M | speed p90 8.0 p95 8.3 p97 15.8 p99 23.6 n138; of moves over 5:   7.55 (6.1-8.0) n69 | {'Sap': 13, 'Capacitor Totem': 3, 'Shockwave': 2, 'Typhoon': 1, 'Sigil of Misery': 1, 'Paralysis': 1, 'Storm Bolt': 1, 'Imprison': 1}
+| Avatar of Determination 241869 |   6.49 (6.5-6.5) n84 M | speed p90 7.8 p95 8.0 p97 8.0 p99 8.1 n180; of moves over 5:   7.57 (6.6-8.0) n72 | {'Typhoon': 1}
+| Frigid Mauler 241872 |   3.57 (3.6-3.6) n167 M | speed p90 7.6 p95 7.9 p97 8.0 p99 8.6 n1340; of moves over 5:   6.39 (5.7-7.9) n586 | {'Earthquake': 89, 'Capacitor Totem': 37, 'Shockwave': 16, 'Typhoon': 16, 'Metamorphosis stun': 13, 'Incapacitating Roar': 9, '?': 8, 'Sigil of Misery': 7, 'Gnaw': 3}
+| Frostfang 241874 |   2.79 (2.8-2.8) n762 M | speed p90 8.9 p95 10.2 p97 10.7 p99 11.2 n3482; of moves over 5:   6.60 (5.2-10.1) n1890 | {'Earthquake': 186, 'Capacitor Totem': 94, 'Typhoon': 38, 'Shockwave': 37, 'Metamorphosis stun': 30, 'Incapacitating Roar': 19, '?': 18, 'Sigil of Misery': 17, 'Rake stun': 3}
+| Glacial Revenant 241876 |   3.08 (3.1-3.1) n145 M | speed p90 6.7 p95 6.9 p97 7.0 p99 7.0 n669; of moves over 5:   6.03 (5.1-6.9) n254 | {'Earthquake': 41, 'Capacitor Totem': 18, 'Shockwave': 11, 'Typhoon': 7, 'Metamorphosis stun': 6, 'Incapacitating Roar': 4, 'Sigil of Misery': 4, 'Leg Sweep': 2, 'Entangling Roots': 2}
+| Terra Rumbler 241911 |   2.92 (2.9-2.9) n109 M | speed p90 7.3 p95 7.7 p97 7.8 p99 8.0 n609; of moves over 5:   6.62 (5.5-7.8) n195 | {'Earthquake': 35, 'Capacitor Totem': 15, 'Typhoon': 8, 'Incapacitating Roar': 6, 'Shockwave': 5, 'Kidney Shot': 5, 'Metamorphosis stun': 4, 'Sigil of Misery': 2, 'Leg Sweep': 2}
+| Stormbound Mystic 245139 |   2.92 (2.9-2.9) n64 M | speed p90 6.4 p95 7.6 p97 7.8 p99 8.1 n300; of moves over 5:   6.36 (6.0-7.8) n69 | {'Earthquake': 24, 'Capacitor Totem': 15, 'Shockwave': 12, 'Incapacitating Roar': 9, 'Typhoon': 8, 'Storm Bolt': 7, 'Chaos Nova': 5, 'Blind': 4, 'Sap': 4}
+| Ruthless Totemcaller 245143 |   3.24 (3.2-3.2) n148 M | speed p90 7.0 p95 7.5 p97 7.9 p99 8.3 n450; of moves over 5:   6.46 (5.5-7.9) n122 | {'Earthquake': 29, 'Capacitor Totem': 22, 'Shockwave': 12, 'Typhoon': 10, 'Incapacitating Roar': 8, 'Chaos Nova': 6, 'Sap': 5, '?': 4, 'Metamorphosis stun': 4}
+| Bonded Beasttamer 245145 |   3.08 (3.1-3.1) n159 M | speed p90 6.4 p95 8.0 p97 13.7 p99 22.0 n1097; of moves over 5:   6.48 (5.7-8.4) n140 | {'Earthquake': 24, 'Capacitor Totem': 18, 'Shockwave': 10, 'Typhoon': 9, 'Incapacitating Roar': 7, 'Chaos Nova': 6, 'Blinding Light': 3, 'Rake stun': 3, 'Metamorphosis stun': 2}
+| Grizzled Warbringer 245146 |   5.51 (5.5-5.5) n138 M | speed p90 7.8 p95 7.9 p97 8.0 p99 8.1 n284; of moves over 5:   7.47 (5.7-8.0) n114 | {'Typhoon': 5}
+| Grizzled Warbringer (rider) 245148 | - M | speed p90 0.0 p95 0.0 p97 0.0 p99 0.0 n0; of moves over 5: - | {}
+| Loyal Saberfang 245190 |   2.59 (2.6-2.6) n59 M | speed p90 7.4 p95 7.8 p97 7.9 p99 8.2 n465; of moves over 5:   6.39 (5.5-7.9) n184 | {'Capacitor Totem': 23, 'Earthquake': 22, 'Shockwave': 12, 'Typhoon': 9, 'Incapacitating Roar': 8, 'Chaos Nova': 6, 'Sigil of Misery': 5, 'Metamorphosis stun': 4, 'Sap': 4}
+| Starvation Effigy 245567 |   0.42 (0.4-0.4) n128 M | speed p90 0.0 p95 0.0 p97 0.0 p99 0.0 n117; of moves over 5: - | {'Typhoon': 1}
+| Spirit of Hunger 245855 |   4.86 (4.9-4.9) n73 M | speed p90 7.6 p95 8.0 p97 8.1 p99 11.6 n103; of moves over 5:   7.55 (5.9-8.6) n22 | {'Typhoon': 1}
+| Magma Totem 248666 |   0.01 (0.0-0.0) n498 M | speed p90 0.0 p95 0.0 p97 0.0 p99 0.0 n59; of moves over 5: - | {}
+| Volatile Totem 272074 |   0.06 (0.1-0.1) n96 M | speed p90 0.0 p95 0.0 p97 0.0 p99 0.0 n194; of moves over 5: - | {}

@@ -237,6 +237,7 @@ struct BotCooldownBoard
         uint32 HitSpell = 0;
         uint32 HitsMs = 0;
         bool First = false;             // `RaidTurns`: the pull's first raid damage window, still to land
+        bool Served = false;            // `RaidTurns`: the sequence plan gives it a raid cooldown
     };
     /// Keyed by party: the upcoming raid damage windows of the last plan, for the personal defensives held for them
     /// (`defensive_held`), the defensive orders for their hits and the raid cooldowns held through a fresh window.

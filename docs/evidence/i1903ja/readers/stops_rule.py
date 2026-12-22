@@ -1,0 +1,2 @@
+"""Interrupts that lock the school (or silence); any other interrupting spell is a control."""
+KICK = {1766: 'Kick', 6552: 'Pummel', 47528: 'Mind Freeze', 57994: 'Wind Shear', 93985: 'Skull Bash', 96231: 'Rebuke', 116705: 'Spear Hand Strike', 147362: 'Counter Shot', 183752: 'Disrupt', 187707: 'Muzzle', 2139: 'Counterspell', 351338: 'Quell', 15487: 'Silence', 19647: 'Spell Lock', 119910: 'Spell Lock', 132409: 'Spell Lock', 97547: 'Solar Beam', 31935: "Avenger's Shield", 78675: 'Solar Beam', 220543: 'Silence', 89766: 'Axe Toss', 119914: 'Axe Toss', 1276467: '?'}

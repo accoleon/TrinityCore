@@ -1,0 +1,124 @@
+== ta wipe 252 s; deaths [(113, 'Outlaw', 1263597), (134, 'Outlaw', 1235549), (197, 'Feral', 1235549), (220, 'Arms', 1263597), (247, 'Resto', 1297749), (252, 'Brew', 1235658)]
+   core 0000000150: first 30 dead 39, shrouds through [], damage 5.7M {'Arms': 43, 'Feral': 26, 'Outlaw': 22, 'Resto': 7, 'Brew': 3}
+   core 0000000151: first 30 dead 55, shrouds through [], damage 5.7M {'Arms': 40, 'Outlaw': 25, 'Feral': 19, 'Brew': 10, 'Resto': 7}
+   core 0000000163: first 93 dead 132, shrouds through [], damage 5.7M {'Outlaw': 39, 'Arms': 35, 'Feral': 16, 'Brew': 6, 'Resto': 5}
+   core 0000000162: first 93 dead 107, shrouds through [], damage 5.7M {'Arms': 35, 'Feral': 32, 'Outlaw': 24, 'Resto': 6, 'Brew': 2}
+   core 0000000175: first 156 dead 191, shrouds through [188], damage 5.7M {'Arms': 45, 'Feral': 44, 'Resto': 11}
+   core 0000000176: first 163 dead 214, shrouds through [185, 189], damage 5.7M {'Arms': 83, 'Brew': 9, 'Resto': 6, 'Feral': 2}
+   core 0000000188: first 219 dead None, shrouds through [231, 235, 239, 243, 247, 251], damage 0.4M {'Resto': 73, 'Arms': 27}
+   core 0000000187: first 219 dead None, shrouds through [237, 248, 252], damage 0.7M {'Brew': 67, 'Resto': 33}
+   stops at [31, 33, 45, 52, 95, 96, 102, 117, 126, 132, 158, 159, 164, 166, 173, 189, 190, 196, 210, 222, 226]
+== sb kill 199 s; deaths []
+   core 0000000154: first 29 dead 49, shrouds through [], damage 3.9M {'Outlaw': 34, 'Feral': 20, 'Resto': 16, 'Arms': 15, 'Brew': 15}
+   core 0000000153: first 30 dead 37, shrouds through [], damage 3.9M {'Arms': 42, 'Outlaw': 27, 'Feral': 26, 'Resto': 3, 'Brew': 1}
+   core 0000000166: first 93 dead 101, shrouds through [], damage 3.9M {'Feral': 38, 'Arms': 28, 'Outlaw': 21, 'Resto': 11, 'Brew': 2}
+   core 0000000167: first 93 dead 109, shrouds through [], damage 3.9M {'Feral': 35, 'Arms': 33, 'Outlaw': 29, 'Brew': 3, 'Resto': 0}
+   core 0000000178: first 156 dead 164, shrouds through [], damage 3.9M {'Arms': 33, 'Outlaw': 27, 'Feral': 26, 'Brew': 7, 'Resto': 7}
+   core 0000000179: first 156 dead 175, shrouds through [], damage 3.9M {'Outlaw': 65, 'Arms': 18, 'Feral': 15, 'Resto': 1, 'Brew': 1}
+   stops at [33, 40, 47, 95, 105, 158, 161, 166, 172]
+== sc kill 242 s; deaths [(104, 'Feral', 1235641)]
+   core 0000000154: first 29 dead 52, shrouds through [], damage 3.9M {'Outlaw': 28, 'Arms': 27, 'Feral': 21, 'Resto': 17, 'Brew': 8}
+   core 0000000153: first 30 dead 36, shrouds through [], damage 3.9M {'Arms': 43, 'Feral': 24, 'Outlaw': 23, 'Resto': 7, 'Brew': 3}
+   core 0000000165: first 93 dead 98, shrouds through [], damage 3.9M {'Outlaw': 64, 'Feral': 24, 'Arms': 10, 'Resto': 2}
+   core 0000000166: first 98 dead 128, shrouds through [], damage 3.9M {'Arms': 59, 'Resto': 18, 'Outlaw': 15, 'Feral': 8}
+   core 0000000178: first 155 dead 178, shrouds through [], damage 3.9M {'Arms': 48, 'Outlaw': 27, 'Brew': 16, 'Resto': 9}
+   core 0000000177: first 156 dead 164, shrouds through [], damage 3.9M {'Outlaw': 66, 'Arms': 24, 'Resto': 10}
+   core 000000018A: first 219 dead 226, shrouds through [], damage 3.9M {'Outlaw': 75, 'Arms': 20, 'Resto': 5}
+   core 000000018B: first 221 dead 239, shrouds through [], damage 3.9M {'Arms': 61, 'Outlaw': 20, 'Brew': 12, 'Resto': 7}
+   stops at [31, 33, 43, 49, 96, 103, 111, 126, 158, 159, 171, 222, 232]
+== tb wipe 167 s; deaths [(144, 'Feral', 1235549), (159, 'Resto', 1235829), (163, 'Outlaw', 1235829), (163, 'Arms', 1235829), (167, 'Brew', 1235829)]
+   core 0000000155: first 29 dead 51, shrouds through [], damage 5.7M {'Arms': 45, 'Outlaw': 25, 'Brew': 11, 'Resto': 10, 'Feral': 9}
+   core 0000000154: first 29 dead 38, shrouds through [], damage 5.7M {'Arms': 38, 'Outlaw': 30, 'Feral': 26, 'Brew': 3, 'Resto': 3}
+   core 0000000165: first 93 dead None, shrouds through [114, 144, 148, 152, 163, 167], damage 5.2M {'Feral': 41, 'Arms': 30, 'Resto': 14, 'Outlaw': 14, 'Brew': 1}
+   core 0000000166: first 96 dead None, shrouds through [98, 122, 155, 159], damage 1.5M {'Brew': 75, 'Feral': 11, 'Arms': 9, 'Resto': 5, 'Outlaw': 0}
+   core 0000000178: first 156 dead None, shrouds through [], damage 0.0M {'Brew': 100}
+   core 0000000177: first 157 dead None, shrouds through [], damage 0.2M {'Brew': 90, 'Arms': 10}
+   stops at [34, 35, 39, 45, 51, 94, 99, 115, 124, 128, 134, 144, 155, 159, 161]
+== sd kill 206 s; deaths []
+   core 0000000155: first 30 dead 48, shrouds through [], damage 3.9M {'Outlaw': 24, 'Arms': 24, 'Feral': 22, 'Resto': 16, 'Brew': 14}
+   core 0000000154: first 30 dead 36, shrouds through [], damage 3.9M {'Arms': 41, 'Feral': 32, 'Outlaw': 20, 'Resto': 4, 'Brew': 3}
+   core 0000000166: first 93 dead 113, shrouds through [], damage 3.9M {'Outlaw': 46, 'Feral': 22, 'Arms': 18, 'Resto': 8, 'Brew': 6}
+   core 0000000167: first 93 dead 131, shrouds through [108], damage 3.9M {'Arms': 47, 'Feral': 25, 'Outlaw': 18, 'Resto': 5, 'Brew': 5}
+   core 0000000178: first 156 dead 162, shrouds through [], damage 3.9M {'Outlaw': 50, 'Arms': 30, 'Feral': 13, 'Resto': 8}
+   core 0000000179: first 163 dead 174, shrouds through [], damage 3.9M {'Outlaw': 42, 'Arms': 29, 'Feral': 27, 'Resto': 2}
+   stops at [34, 36, 40, 47, 94, 96, 113, 117, 126, 159, 159, 165, 172]
+== se kill 206 s; deaths []
+   core 0000000154: first 29 dead 50, shrouds through [], damage 3.9M {'Arms': 31, 'Feral': 22, 'Outlaw': 17, 'Brew': 16, 'Resto': 13}
+   core 0000000153: first 29 dead 37, shrouds through [], damage 3.9M {'Arms': 38, 'Outlaw': 26, 'Feral': 24, 'Resto': 11, 'Brew': 2}
+   core 0000000167: first 92 dead 131, shrouds through [], damage 3.9M {'Arms': 39, 'Feral': 35, 'Outlaw': 22, 'Brew': 4, 'Resto': 0}
+   core 0000000166: first 92 dead 114, shrouds through [], damage 3.9M {'Feral': 45, 'Outlaw': 20, 'Resto': 19, 'Arms': 16}
+   core 0000000178: first 156 dead 165, shrouds through [], damage 3.9M {'Arms': 35, 'Feral': 34, 'Outlaw': 30, 'Resto': 2}
+   core 0000000179: first 167 dead 183, shrouds through [], damage 3.9M {'Outlaw': 39, 'Arms': 33, 'Feral': 22, 'Resto': 7}
+   stops at [32, 38, 45, 94, 96, 114, 127, 158, 159, 169, 176]
+== tc kill 218 s; deaths []
+   core 0000000152: first 30 dead 56, shrouds through [], damage 5.7M {'Arms': 37, 'Feral': 26, 'Outlaw': 18, 'Resto': 10, 'Brew': 9}
+   core 0000000151: first 30 dead 38, shrouds through [], damage 5.7M {'Arms': 36, 'Feral': 29, 'Outlaw': 28, 'Resto': 5, 'Brew': 2}
+   core 0000000162: first 94 dead 103, shrouds through [], damage 5.7M {'Outlaw': 42, 'Feral': 33, 'Arms': 24, 'Resto': 1}
+   core 0000000163: first 97 dead 113, shrouds through [], damage 5.7M {'Feral': 45, 'Outlaw': 42, 'Arms': 7, 'Resto': 5, 'Brew': 2}
+   core 0000000174: first 156 dead 168, shrouds through [], damage 5.7M {'Feral': 35, 'Outlaw': 31, 'Arms': 30, 'Resto': 2, 'Brew': 2}
+   core 0000000175: first 156 dead 192, shrouds through [166, 170], damage 5.7M {'Outlaw': 40, 'Arms': 37, 'Feral': 14, 'Brew': 4, 'Resto': 4}
+   stops at [31, 33, 40, 47, 54, 96, 102, 104, 112, 159, 164, 172, 178, 189]
+== sf kill 155 s; deaths []
+   core 0000000154: first 29 dead 46, shrouds through [], damage 3.9M {'Arms': 59, 'Resto': 19, 'Feral': 9, 'Brew': 7, 'Outlaw': 6}
+   core 0000000153: first 30 dead 37, shrouds through [], damage 3.9M {'Arms': 44, 'Outlaw': 27, 'Feral': 22, 'Resto': 5, 'Brew': 2}
+   core 0000000166: first 92 dead 99, shrouds through [], damage 3.9M {'Outlaw': 48, 'Feral': 23, 'Arms': 22, 'Resto': 6}
+   core 0000000167: first 92 dead 108, shrouds through [], damage 3.9M {'Outlaw': 39, 'Arms': 28, 'Feral': 28, 'Resto': 5}
+   stops at [34, 36, 39, 94, 96, 102]
+== sg wipe 185 s; deaths [(125, 'Arms', 1235829), (140, 'Resto', 1235549), (142, 'Outlaw', 1235635), (142, 'Arms', 1235635), (142, 'Feral', 1235635), (185, 'Brew', 1235658)]
+   core 0000000152: first 29 dead 47, shrouds through [], damage 3.9M {'Arms': 38, 'Outlaw': 22, 'Feral': 19, 'Resto': 15, 'Brew': 5}
+   core 0000000151: first 30 dead 35, shrouds through [], damage 3.9M {'Arms': 43, 'Outlaw': 25, 'Feral': 25, 'Resto': 5, 'Brew': 2}
+   core 0000000166: first 92 dead None, shrouds through [109, 121, 125, 172, 180, 184], damage 3.0M {'Brew': 30, 'Arms': 28, 'Outlaw': 25, 'Feral': 11, 'Resto': 6}
+   core 0000000165: first 92 dead 133, shrouds through [121, 125], damage 3.9M {'Feral': 37, 'Arms': 28, 'Resto': 20, 'Outlaw': 15, 'Brew': 1}
+   core 0000000176: first 161 dead None, shrouds through [161, 165, 169, 173], damage 1.0M {'Brew': 100}
+   core 0000000177: first 161 dead None, shrouds through [161, 165, 169, 173, 177, 181], damage 0.0M {'Brew': 100}
+   stops at [34, 40, 46, 96, 96, 111, 127, 127, 135, 147, 162, 177]
+== td wipe 130 s; deaths [(122, 'Resto', 1235658), (122, 'Arms', 1235658), (122, 'Feral', 1235829), (123, 'Outlaw', 1235658), (130, 'Brew', 1235829)]
+   core 0000000153: first 29 dead 55, shrouds through [], damage 5.7M {'Feral': 33, 'Outlaw': 31, 'Arms': 15, 'Resto': 13, 'Brew': 8}
+   core 0000000152: first 30 dead 38, shrouds through [], damage 5.7M {'Arms': 33, 'Feral': 31, 'Outlaw': 30, 'Resto': 4, 'Brew': 1}
+   core 0000000165: first 93 dead None, shrouds through [122, 126, 130], damage 3.9M {'Feral': 39, 'Outlaw': 27, 'Arms': 21, 'Resto': 11, 'Brew': 3}
+   core 0000000166: first 104 dead None, shrouds through [113, 117, 121, 125, 129], damage 0.2M {'Feral': 98, 'Arms': 2}
+   stops at [33, 40, 47, 54, 95, 96, 112]
+== sh kill 134 s; deaths []
+   core 0000000155: first 29 dead 49, shrouds through [], damage 3.9M {'Feral': 24, 'Resto': 23, 'Outlaw': 23, 'Arms': 18, 'Brew': 11}
+   core 0000000154: first 30 dead 36, shrouds through [], damage 3.9M {'Arms': 33, 'Outlaw': 31, 'Feral': 30, 'Resto': 4, 'Brew': 2}
+   core 000000016A: first 93 dead 111, shrouds through [], damage 3.9M {'Outlaw': 30, 'Brew': 23, 'Arms': 22, 'Feral': 22, 'Resto': 4}
+   core 0000000169: first 93 dead 100, shrouds through [], damage 3.9M {'Feral': 40, 'Arms': 31, 'Outlaw': 23, 'Resto': 6, 'Brew': 0}
+   stops at [32, 36, 37, 44, 94, 98, 106]
+== tb wipe 152 s; deaths [(61, 'Arms', 1263597), (119, 'Outlaw', 1235829), (119, 'Arms', 1235829), (123, 'Feral', 1235829), (135, 'Resto', 1235829), (152, 'Brew', 1235829)]
+   core 0000000199: first 29 dead 55, shrouds through [], damage 5.7M {'Arms': 40, 'Outlaw': 23, 'Feral': 22, 'Brew': 9, 'Resto': 7}
+   core 0000000198: first 30 dead 42, shrouds through [], damage 5.7M {'Arms': 41, 'Feral': 32, 'Outlaw': 23, 'Brew': 3, 'Resto': 2}
+   core 00000001AB: first 93 dead None, shrouds through [111, 115, 119, 123, 135, 139, 150], damage 0.5M {'Brew': 45, 'Feral': 27, 'Resto': 23, 'Arms': 5}
+   core 00000001AA: first 93 dead None, shrouds through [118, 122, 133, 148, 152], damage 3.3M {'Feral': 37, 'Outlaw': 32, 'Arms': 18, 'Resto': 7, 'Brew': 5}
+   stops at [34, 36, 44, 51, 96, 108, 123, 126, 140]
+== ta wipe 147 s; deaths [(123, 'Arms', 1235829), (135, 'Resto', 1235829), (136, 'Outlaw', 1235549), (147, 'Brew', 1235829)]
+   core 000000019E: first 29 dead 65, shrouds through [], damage 5.7M {'Outlaw': 47, 'Arms': 35, 'Brew': 10, 'Resto': 8}
+   core 000000019D: first 30 dead 40, shrouds through [], damage 5.7M {'Arms': 62, 'Outlaw': 33, 'Brew': 3, 'Resto': 1}
+   core 00000001AF: first 93 dead None, shrouds through [123, 135, 139, 143, 147], damage 3.5M {'Outlaw': 41, 'Arms': 41, 'Resto': 19}
+   core 00000001B0: first 94 dead None, shrouds through [105, 113, 117, 121, 125, 137, 145], damage 2.0M {'Brew': 92, 'Resto': 6, 'Arms': 2, 'Outlaw': 1}
+   stops at [33, 35, 43, 50, 57, 65, 94, 96, 126, 127]
+== td wipe 162 s; deaths [(141, 'Outlaw', 1263597), (141, 'Feral', 1263597), (141, 'Resto', 1263597), (142, 'Arms', 1235549)]
+   core 000000018E: first 30 dead 56, shrouds through [], damage 5.7M {'Arms': 33, 'Outlaw': 29, 'Feral': 22, 'Resto': 8, 'Brew': 8}
+   core 000000018D: first 30 dead 39, shrouds through [], damage 5.7M {'Arms': 45, 'Outlaw': 28, 'Feral': 22, 'Brew': 3, 'Resto': 2}
+   core 00000001A0: first 92 dead 135, shrouds through [124], damage 5.7M {'Arms': 38, 'Feral': 29, 'Outlaw': 25, 'Resto': 6, 'Brew': 2}
+   core 000000019F: first 92 dead 108, shrouds through [], damage 5.7M {'Feral': 36, 'Arms': 35, 'Outlaw': 26, 'Resto': 3}
+   core 00000001B1: first 158 dead None, shrouds through [], damage 0.0M {'Brew': 100}
+   core 00000001B2: first 161 dead None, shrouds through [161], damage 0.0M {}
+   stops at [34, 35, 40, 48, 55, 96, 101, 110, 126, 132]
+== sg wipe 88 s; deaths []
+   core 000000019A: first 29 dead 51, shrouds through [], damage 3.9M {'Arms': 45, 'Feral': 24, 'Brew': 13, 'Outlaw': 12, 'Resto': 5}
+   core 0000000199: first 30 dead 38, shrouds through [], damage 3.9M {'Arms': 47, 'Outlaw': 27, 'Feral': 17, 'Resto': 6, 'Brew': 3}
+   stops at [32, 35, 40, 47]
+
+references: core life from its first Shroud's begin (2.0 s after it appears) to its death; casts through; stops
++14 30: lived 8, 0 of 1 through, 1 stops, maxhp 2.2M; 30: lived 21, 0 of 3 through, 2 stops, maxhp 2.2M; 93: lived 9, 0 of 2 through, 1 stops, maxhp 2.2M; 93: lived 22, 0 of 3 through, 2 stops, maxhp 2.2M
++15 30: lived 14, 1 of 3 through, 0 stops, maxhp 2.4M; 30: lived 16, 0 of 3 through, 1 stops, maxhp 2.4M; 93: lived 10, 0 of 2 through, 2 stops, maxhp 2.4M; 120: alive at the end, 0 of 2 through, 2 stops, maxhp 2.4M
++16 29: lived 10, 0 of 1 through, 1 stops, maxhp 2.6M; 29: lived 42, 0 of 3 through, 1 stops, maxhp 2.6M; 93: lived 10, 0 of 2 through, 2 stops, maxhp 2.6M; 93: alive at the end, 0 of 3 through, 2 stops, maxhp 2.6M
++17 29: lived 7, 0 of 1 through, 1 stops, maxhp 2.9M; 29: lived 43, 2 of 7 through, 4 stops, maxhp 2.9M; 92: lived 9, 0 of 2 through, 1 stops, maxhp 2.9M
++18 33: lived 7, 0 of 1 through, 1 stops, maxhp 3.2M; 30: lived 21, 0 of 3 through, 2 stops, maxhp 3.2M; 93: lived 18, 0 of 3 through, 2 stops, maxhp 3.2M; 93: lived 8, 0 of 2 through, 2 stops, maxhp 3.2M; 156: lived 14, 0 of 3 through, 2 stops, maxhp 3.2M
++19 30: lived 12, 0 of 2 through, 2 stops, maxhp 3.5M; 30: lived 24, 0 of 4 through, 1 stops, maxhp 3.5M; 92: lived 7, 0 of 1 through, 1 stops, maxhp 3.5M; 92: lived 14, 0 of 3 through, 2 stops, maxhp 3.5M; 155: lived 15, 0 of 2 through, 2 stops, maxhp 3.5M; 155: alive at the end, 1 of 3 through, 1 stops, maxhp 3.5M
++20 29: lived 7, 0 of 1 through, 1 stops, maxhp 3.9M; 29: lived 51, 1 of 6 through, 3 stops, maxhp 3.9M; 92: lived 14, 1 of 3 through, 1 stops, maxhp 3.9M; 92: lived 47, 2 of 8 through, 6 stops, maxhp 3.9M; 156: lived 51, 1 of 5 through, 3 stops, maxhp 3.9M; 156: lived 14, 0 of 2 through, 1 stops, maxhp 3.9M; 219: alive at the end, 0 of 1 through, 0 stops, maxhp 3.9M
++21 32: lived 27, 0 of 4 through, 2 stops, maxhp 4.3M; 32: lived 13, 0 of 2 through, 1 stops, maxhp 4.3M; 95: lived 14, 0 of 2 through, 1 stops, maxhp 4.3M; 95: lived 20, 0 of 3 through, 2 stops, maxhp 4.3M; 158: lived 15, 0 of 3 through, 1 stops, maxhp 4.3M; 158: lived 22, 0 of 3 through, 2 stops, maxhp 4.3M
++22 28: lived 11, 0 of 2 through, 1 stops, maxhp 4.7M; 28: lived 24, 0 of 3 through, 2 stops, maxhp 4.7M; 90: lived 9, 0 of 1 through, 1 stops, maxhp 4.7M; 90: lived 16, 0 of 2 through, 2 stops, maxhp 4.7M; 153: lived 16, 0 of 2 through, 1 stops, maxhp 4.7M; 153: alive at the end, 0 of 3 through, 3 stops, maxhp 4.7M
++23 30: lived 11, 0 of 2 through, 1 stops, maxhp 5.1M; 30: lived 17, 0 of 2 through, 1 stops, maxhp 5.1M; 93: lived 8, 0 of 2 through, 1 stops, maxhp 5.1M; 93: lived 10, 0 of 1 through, 1 stops, maxhp 5.1M; 156: lived 11, 0 of 2 through, 1 stops, maxhp 5.1M; 156: lived 21, 0 of 3 through, 3 stops, maxhp 5.1M
++24 29: lived 14, 0 of 2 through, 1 stops, maxhp 5.7M; 29: lived 31, 0 of 4 through, 2 stops, maxhp 5.7M; 93: lived 12, 0 of 2 through, 1 stops, maxhp 5.7M; 93: lived 17, 0 of 3 through, 1 stops, maxhp 5.7M; 156: lived 20, 0 of 3 through, 3 stops, maxhp 5.7M; 156: lived 14, 0 of 2 through, 2 stops, maxhp 5.7M; 219: alive at the end, 0 of 1 through, 1 stops, maxhp 5.7M; 219: alive at the end, 0 of 1 through, 1 stops, maxhp 5.7M
++25 29: lived 11, 0 of 2 through, 1 stops, maxhp 6.2M; 29: lived 26, 0 of 4 through, 3 stops, maxhp 6.2M; 92: lived 7, 0 of 1 through, 1 stops, maxhp 6.2M; 92: lived 21, 0 of 3 through, 3 stops, maxhp 6.2M; 155: lived 11, 0 of 2 through, 1 stops, maxhp 6.2M; 155: lived 29, 0 of 5 through, 3 stops, maxhp 6.2M; 218: lived 15, 0 of 2 through, 2 stops, maxhp 6.2M; 218: alive at the end, 1 of 3 through, 1 stops, maxhp 6.2M

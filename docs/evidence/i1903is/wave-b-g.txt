@@ -1,0 +1,50 @@
+| | ga | gb | gc | gd | median |
+|---|---|---|---|---|---|
+| window s | 121.6 | 78.8 | 73.5 | 68.5 | 76.15 |
+| pull 5 dead | yes | yes | yes | yes |  |
+| creatures engaged | 19 | 16 | 18 | 16 | 17 |
+| woken outside the plan | 0 | 1 | 3 | 2 | 1.5 |
+| gathers: creatures at begin | 14 8 | 14 | 14 | 14 |  |
+| gathers: fighting at stand | 7 8 | 14 | 14 | 14 |  |
+| stands at key s | 18 76 | 36 | 24 | 23 |  |
+| gather seconds to stand | 9 9 | 28 | 15 | 15 |  |
+| pull.chain skip | 1 | 0 | 0 | 0 | 0 |
+| pull.chain defer | 1 | 0 | 0 | 0 | 0 |
+| pull.chain stop | 0 | 0 | 0 | 0 | 0 |
+| pull.chain draw_failed | 1 | 6 | 0 | 0 | 0.5 |
+| pull.chain stand_moved | 1 | 1 | 1 | 1 | 1 |
+| pull.chain stand_patrol_none | 1 | 1 | 1 | 1 | 1 |
+| pull.chain nothing_to_gather | 0 | 0 | 0 | 0 | 0 |
+| way.round round | 0 | 2 | 0 | 0 | 0 |
+| way.round trail | 4 | 0 | 0 | 0 | 0 |
+| way.round hold | 1 | 2 | 0 | 0 | 0.5 |
+| way.round gave_up | 0 | 0 | 0 | 0 | 0 |
+| move_refused rows | 11 | 10 | 9 | 15 | 10.5 |
+| patrol_stand no_spot | 45 | 2 | 52 | 38 | 41.5 |
+| deaths | 0 | 0 | 0 | 1 | 0 |
+
+woken outside the plan: by whom and how
+  member spell: 3
+  member came near: 2
+  tank came near: 1
+  spells: {'spell 1310209': 1, 'spell 1306639': 2}
+  creatures: 2 Spirit of Hunger 11000504, 2 Thornclaw Gatherer 11000508, 2 Earthwhisper Tender 11000528
+    gb 73s Spirit of Hunger 11000504 member came near
+    gc 22s Thornclaw Gatherer 11000508 member spell 1310209
+    gc 23s Earthwhisper Tender 11000528 tank came near
+    gc 63s Spirit of Hunger 11000504 member came near
+    gd 24s Thornclaw Gatherer 11000508 member spell 1306639
+    gd 24s Earthwhisper Tender 11000528 member spell 1306639
+
+noticing distance, yd (first creature of a formation, nobody damaged it first)
+  standing: n=1 median 12.5 quartiles 12.5-12.5 max 12.5
+  standing, outside the plan: n=0
+  walking: n=6 median 19.6 quartiles 15.3-21.8 max 21.9
+  by 4 yd band: {12: 1}
+    ga 8.2 Thornclaw Gatherer 11000485 tank in pack walks
+    ga 15.3 Spirit of Hunger 11000504 member in pack walks
+    ga 12.5 Earthwhisper Tender 11000528 tank in pack 
+    gb 21.6 Thornclaw Gatherer 11000473 member in pack walks
+    gb 17.6 Spirit of Hunger 11000504 member outside walks
+    gc 21.9 Thornclaw Gatherer 11000473 tank in pack walks
+    gd 21.8 Thornclaw Gatherer 11000473 tank in pack walks

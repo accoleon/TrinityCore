@@ -194,12 +194,13 @@ namespace BotAIDetail
         float const meleeBand = bot->GetMeleeRange(victim) + BOT_HAZARD_KEEP_VICTIM_TOLERANCE;
         hold.Has = true;
         hold.Victim = victim;
-        hold.InMelee = bot->IsWithinMeleeRange(victim);
+        bool const fightsInMelee = BotAI::ResolveCombatPosture(bot) == BotAI::CombatPosture::Melee;
+        hold.InMelee = fightsInMelee && bot->IsWithinMeleeRange(victim);
         // Inside melee: the hold is the melee band and nothing wider. At range: the hold is the distance the
-        // bot is already fighting at. Both are centre distances - what a spot is measured with (the melee band
+        // bot is already fighting at; a healer or caster beside its target keeps its casts farther out (`BotHazard::HoldYd`). Both are centre distances - what a spot is measured with (the melee band
         // is one already: `IsWithinMeleeRange` measures centres) - never `GetDistance`, which takes both combat
         // reaches off and so would hold a ranged bot ~3 yd closer than it stands.
-        hold.Limit = hold.InMelee ? meleeBand : std::max(bot->GetExactDist2d(victim), meleeBand);
+        hold.Limit = BotHazard::HoldYd(fightsInMelee, hold.InMelee, bot->GetExactDist2d(victim), meleeBand);
         // The tank of a boss that holds its ground and swings at it: every spot stays in the boss's own reach, wherever
         // the tank stands now, since the boss swings its ranged attack at a tank out of it.
         if (Creature* const victimCreature = victim->ToCreature(); victimCreature && sBotLfgMgr->IsPartyTank(bot)

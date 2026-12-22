@@ -1661,6 +1661,7 @@ enum SmartCastFlags
     SMARTCAST_AURA_NOT_PRESENT       = 0x20,                     // Only casts the spell if the target does not have an aura from the spell
     SMARTCAST_COMBAT_MOVE            = 0x40,                     // Prevents combat movement if cast successful. Allows movement on range, OOM, LOS
     SMARTCAST_WAIT_FOR_HIT           = 0x80,                     // When used in combination with SMART_EVENT_FLAG_ACTIONLIST_WAITS, AI will wait for the spell to hit its target instead of just cast bar to finish
+    SMARTCAST_CAST_CHECKS            = 0x1000,                   // SMART_EVENT_UPDATE_IC only: tried at the creature's cast checks (SmartCastChecks); a cast stopped by anything but a school lockout is tried again as soon as the creature can cast, not after the repeat
 };
 
 // one line in DB is one event
@@ -1668,7 +1669,7 @@ struct SmartScriptHolder
 {
     SmartScriptHolder() : entryOrGuid(0), source_type(SMART_SCRIPT_TYPE_CREATURE)
         , event_id(0), link(0), event(), action(), target(), timer(0), priority(DEFAULT_PRIORITY), active(false), runOnce(false)
-        , enableTimed(false), noTargetSinceMs(0) { }
+        , enableTimed(false), noTargetSinceMs(0), castStopped(false) { }
 
     int64 entryOrGuid;
     SmartScriptType source_type;
@@ -1692,6 +1693,13 @@ struct SmartScriptHolder
     bool enableTimed;
     // Game time (ms, never 0) at which an in-combat timed cast first found no target, 0 while it is not waiting.
     uint32 noTargetSinceMs;
+    // SMARTCAST_CAST_CHECKS: the last cast was stopped without a school lockout; the next try does not wait for a check.
+    bool castStopped;
+
+    bool UsesCastChecks() const
+    {
+        return GetEventType() == SMART_EVENT_UPDATE_IC && GetActionType() == SMART_ACTION_CAST && action.cast.castFlags & SMARTCAST_CAST_CHECKS;
+    }
 
     operator bool() const { return entryOrGuid != 0; }
     // Default comparision operator using priority field as first ordering field

@@ -332,6 +332,11 @@ TEST_CASE("BotDungeonPrepRules: a waypoint is behind a puller nearer the next on
     REQUIRE_FALSE(WaypointBehind(130.0f, 130.0f, 100.0f));
     // Near as the crow flies, but the walk leads round a wall.
     REQUIRE_FALSE(WaypointBehind(60.0f, 180.0f, 100.0f));
+
+    // Asked on the first tick of a path and after a pause of the walk, not on every tick of it.
+    REQUIRE(AsksWaypointBehind(true, false));
+    REQUIRE(AsksWaypointBehind(false, true));
+    REQUIRE_FALSE(AsksWaypointBehind(false, false));
 }
 
 TEST_CASE("BotDungeonPrepRules: which of the next route pulls may come to a fight", "[bots][dungeonprep]")

@@ -57,7 +57,8 @@ public:
     /// (`TrailStep`) and fights only what already fights the party: true while the gather owns its movement (it moves it).
     static bool OwnsMovement(Player* bot);
     /// Whether \a creature, fighting \a bot's party during its chained gather, stands within the members' fight reach of
-    /// the wait point (`BotPullChainRules::FIGHT_YD`): a melee member walks to it and fights it there.
+    /// \a bot's wait point (`BotPullChainRules::FIGHT_YD`) and \a bot is there as well: a melee member fights it there, and one still
+    /// on its way walks on.
     static bool FightReach(Player* bot, Unit* creature);
     /// Whether \a bot, a member other than the tank, is in a chained pull (gathering or fighting it): its damage goes to
     /// the creature with the most health fighting the party first (`BotAI::ChainFocusPick`).
@@ -106,7 +107,10 @@ public:
     /// Where \a bot, a member, waits: the stand once its walk there takes no less than what the puller still has to walk, draws
     /// included, so that it arrives with it; else the shared wait point. No creature the gather leaves out may reach the stand,
     /// and it stops short of one the puller has still to draw.
-    static Position MemberWaitOf(Player* bot, Run const& run);
+    static Position MemberWaitOf(Player* bot, Run& run);
+    /// The yards of \a bot's own walked way to \a stand when it takes it (`BotPullChainRules::TakesOwnWay`), else -1; \a step: the point
+    /// of it the member walks to next.
+    static float OwnWayYd(Player* bot, Run const& run, Position const& stand, float trailYd, Position& step);
 
 private:
     using ChainStep = BotOrder::ChainStep;

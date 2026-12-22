@@ -680,6 +680,7 @@ void SmartScript::ProcessAction(SmartScriptHolder& e, Unit* unit, uint32 var0, u
                 // Don't execute linked events
                 return;
             }
+            e.castStopped = false;
             break;
         }
         case SMART_ACTION_SELF_CAST:
@@ -3794,9 +3795,29 @@ void SmartScript::ProcessEvent(SmartScriptHolder& e, Unit* unit, uint32 var0, ui
     }
 }
 
+void SmartScript::OnCastStopped(SpellInfo const* spellInfo)
+{
+    if (!me)
+        return;
+
+    // An interrupt locks the school before it stops the cast: that cast stays on its repeat
+    if (me->GetSpellHistory()->IsSchoolLocked(spellInfo->GetSchoolMask()))
+        return;
+
+    for (SmartScriptHolder& e : mEvents)
+    {
+        if (e.UsesCastChecks() && e.action.cast.spell == spellInfo->Id)
+        {
+            e.timer = 0;
+            e.castStopped = true;
+        }
+    }
+}
+
 void SmartScript::InitTimer(SmartScriptHolder& e)
 {
     e.noTargetSinceMs = 0;
+    e.castStopped = false;
     switch (e.GetEventType())
     {
         //set only events which have initial timers
@@ -3840,6 +3861,13 @@ void SmartScript::UpdateTimer(SmartScriptHolder& e, uint32 const diff)
 
     if (e.timer < diff)
     {
+        // A due cast that uses the cast checks keeps its place among the events and waits for the next check
+        if (e.UsesCastChecks() && me && (me->HasUnitState(UNIT_STATE_CASTING) || (!mCastChecks.IsDue() && !e.castStopped)))
+        {
+            e.timer = 0;
+            return;
+        }
+
         // delay spell cast event if another spell is being cast
         if (e.GetActionType() == SMART_ACTION_CAST)
         {
@@ -3991,6 +4019,8 @@ void SmartScript::OnUpdate(uint32 const diff)
         mEventSortingRequired = false;
     }
 
+    mCastChecks.Update(diff, me && me->IsEngaged());
+
     for (SmartScriptHolder& mEvent : mEvents)
         UpdateTimer(mEvent, diff);
 
@@ -4056,6 +4086,10 @@ void SmartScript::SortEvents(SmartAIEventList& events)
 void SmartScript::RaisePriority(SmartScriptHolder& e)
 {
     e.timer = 1;
+    // The cast checks try their events in event order
+    if (e.UsesCastChecks())
+        return;
+
     // Change priority only if it's set to default, otherwise keep the current order of events
     if (e.priority == SmartScriptHolder::DEFAULT_PRIORITY)
     {

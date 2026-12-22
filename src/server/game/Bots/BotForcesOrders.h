@@ -73,6 +73,7 @@ public:
         uint64 OrderId = 0;
         bool OfWay = false;             // it stands on the only way to a pull (`TakeWay`): fought whatever its forces, without an order
         std::vector<uint64> Spawns;
+        std::vector<uint32> Packs;      // of the way: per spawn the pack it stands in
     };
 
     enum class WayTake : uint8 { Taken, Planned, Refused };
@@ -118,6 +119,9 @@ public:
 
     /// The run's enemy forces as last read, null when it has none.
     static BotForcesRules::Reading const* ReadingOf(BotInstanceController& controller, ObjectGuid group);
+    /// The packs of a way pull nobody has touched leave it once another of its packs fights or is dead (`BotForcesRules::WayRest`):
+    /// the run's route, its pack and the gather's legs not walked yet lose them.
+    static void DropWayRest(BotInstanceController& controller, BotDungeonMgr::Run& run, Player* tank);
     /// \a blockers and the creatures each calls when it is pulled (those within the assistance radius, its formation) in \a pack, without
     /// \a target. False when one of them cannot be pulled (\a why).
     static bool PackOfWay(BotInstanceController& controller, Run& run, Player* tank, std::vector<Creature*> const& blockers, Creature const* target,

@@ -184,6 +184,32 @@ TEST_CASE("BotDungeonRoute::WholePulls adds the rest of the route pulls a chain 
     CHECK(WholePulls(route, 24, {}).empty());
 }
 
+TEST_CASE("BotDungeonRoute::GoesOnTo takes the next route pulls the gather's bound holds", "[BotDungeonRoute]")
+{
+    Row carried = R(2825, 8, 5, 0, 50, 7);
+    carried.IntoBoss = 7;
+    Routes const routes = Build({ R(2825, 8, 1, 0, 10, 7), R(2825, 8, 1, 1, 11, 7), R(2825, 8, 2, 0, 20, 7), R(2825, 8, 2, 1, 21, 7), R(2825, 8, 3, 0, 30, 7),
+        carried, R(2825, 8, 6, 0, 60, 9) });
+    Route const& route = *routes.at({ 2825, 8 });
+    auto const all = [](uint64) { return true; };
+    auto const near = [](Pull const&, std::vector<uint64> const&) { return true; };
+
+    // In route order after the gather's last pull, whole, up to the bound; the first that does not fit ends it.
+    CHECK(GoesOnTo(route, 24, { 11, 10 }, 10, all, near) == std::vector<uint64>{ 20, 21, 30 });
+    CHECK(GoesOnTo(route, 24, { 10, 11 }, 4, all, near) == std::vector<uint64>{ 20, 21 });
+    CHECK(GoesOnTo(route, 24, { 10, 11 }, 3, all, near).empty());
+    CHECK(GoesOnTo(route, 24, { 10, 11 }, 0, all, near).empty());
+    // Only living creatures count, a dead pull is passed over.
+    CHECK(GoesOnTo(route, 24, { 10, 11 }, 3, [](uint64 spawn) { return spawn != 20 && spawn != 21; }, near) == std::vector<uint64>{ 30 });
+    // One that does not join ends it, asked with what the gather holds by then.
+    CHECK(GoesOnTo(route, 24, { 10, 11 }, 10, all, [](Pull const& pull, std::vector<uint64> const& gather)
+        { return pull.Number != 3 || gather.size() != 4; }) == std::vector<uint64>{ 20, 21 });
+    // A pull carried into a boss and one behind another boss are never taken; no spawn on the route, nothing to go on from.
+    CHECK(GoesOnTo(route, 24, { 30 }, 10, all, near).empty());
+    CHECK(GoesOnTo(route, 24, { 50 }, 10, all, near).empty());
+    CHECK(GoesOnTo(route, 24, { 99 }, 10, all, near).empty());
+}
+
 TEST_CASE("BotDungeonRoute::WithoutWalkedPast leaves the creatures off the route out of a gather", "[BotDungeonRoute]")
 {
     Routes const routes = Build({ R(2825, 8, 21, 0, 71, 244100), R(2825, 8, 21, 1, 72, 244100) });

@@ -1951,6 +1951,26 @@ bool BotHazard::InMovingPath(Hazard const& hazard, float x, float y, float reach
     return OnTravelLine({ true, hazard.MoveDirX, hazard.MoveDirY, hazard.MoveLeftYd }, hazard.MoveSpeed, dx, dy, hazard.Radius + reach, horizonMs);
 }
 
+std::vector<BotHazard::Hazard> BotHazard::WithoutStayers(std::vector<Hazard> hazards)
+{
+    std::erase_if(hazards, [](Hazard const& hazard) { return StaysAbout(hazard); });
+    return hazards;
+}
+
+float BotHazard::WandererYards(WorldObject const* near, float x, float y, float rangeYd)
+{
+    float nearest = rangeYd;
+    if (g_creatureReach.empty())
+        return nearest;
+    std::vector<Creature*> creatures;
+    near->GetCreatureListWithOptionsInGrid(creatures, near->GetExactDist2d(x, y) + rangeYd, FindCreatureOptions());
+    for (Creature const* const creature : creatures)
+        if (auto const row = g_creatureReach.find(creature->GetEntry()); row != g_creatureReach.end() && !row->second.StillOnly
+            && creature->IsAlive() && !creature->GetVictim())
+            nearest = std::min(nearest, creature->GetExactDist2d(x, y));
+    return nearest;
+}
+
 bool BotHazard::WalkMeetsWanderer(Player const* bot, std::vector<Hazard> const& hazards, float x, float y, WorldObject const* except, float speed)
 {
     for (Hazard const& hazard : hazards)

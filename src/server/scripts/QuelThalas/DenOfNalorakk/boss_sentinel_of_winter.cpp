@@ -97,6 +97,7 @@ constexpr Milliseconds FROSTSPIKE_DELAY = 1s;
 constexpr float FROSTSPIKE_EDGE_SLACK = 1.5f;   // how far past the blizzard's edge an icicle still lands
 
 constexpr float RAGING_SQUALL_TOUCH = 4.0f;     // centre to centre
+constexpr float RAGING_SQUALL_DRIFT = 3.0f;     // a Raging Squall mills about its landing spot, at most this far from it
 
 constexpr float RIMESHATTER_RADIUS = 5.0f;      // areatrigger 40313
 constexpr float RIMESHATTER_SPREAD = 10.0f;     // from the dead core
@@ -374,7 +375,7 @@ private:
     uint32 _blizzardTimer = 0;
 };
 
-// 244696 - Raging Squall: wanders the arena and hits players it touches
+// 244696 - Raging Squall: drifts about the spot it landed on for the 90 s of its summon and hits players it touches
 struct npc_sentinel_raging_squall : public ScriptedAI
 {
     npc_sentinel_raging_squall(Creature* creature) : ScriptedAI(creature) { }
@@ -385,7 +386,7 @@ struct npc_sentinel_raging_squall : public ScriptedAI
         me->SetFaction(16);
         me->SetImmuneToAll(true);
         me->SetUnitFlag(UNIT_FLAG_UNINTERACTIBLE);
-        me->GetMotionMaster()->MoveRandom(25.0f);
+        me->GetMotionMaster()->MoveRandom(RAGING_SQUALL_DRIFT);
 
         _scheduler.Schedule(500ms, [this](TaskContext task)
         {
