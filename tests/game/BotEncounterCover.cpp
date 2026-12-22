@@ -298,3 +298,24 @@ TEST_CASE("BotEncounter cover: the tank walks past the boss's new place, then ro
     REQUIRE(x == Catch::Approx(7.0f).margin(0.01f));
     REQUIRE(y == Catch::Approx(9.0f));
 }
+
+TEST_CASE("BotEncounter cover: the throw's flight keeps off a still creature's reach", "[BotEncounter]")
+{
+    // The caster at the origin, the cover 13 yd along x, the protection from 2.5 yd before it.
+    std::vector<BotEncounter::CoverReach> const reaches = { { 20.0f, 0.5f, 3.0f } };
+    REQUIRE(BotEncounter::ThrowClearYd(0.0f, 0.0f, 11.5f, 0.0f, 11.0f, reaches) < 0.0f);
+    float x = 0.0f;
+    float y = 0.0f;
+    REQUIRE(BotEncounter::CoverThrowSpot(13.0f, 0.0f, 0.0f, 0.0f, 2.5f, 8.0f, 0.61f, 100.0f, 11.0f, 0.5f, 11.5f, 0.0f, reaches, x, y));
+    REQUIRE(BotEncounter::ThrowClearYd(0.0f, 0.0f, x, y, 11.0f, reaches) >= 0.5f);
+    REQUIRE(BotEncounter::InCover(13.0f, 0.0f, 0.0f, 0.0f, x, y, 1.0f, 8.0f, 0.61f, 2.5f));
+    REQUIRE(y < 0.0f);
+    // The member there is sent nowhere else.
+    float againX = 0.0f;
+    float againY = 0.0f;
+    REQUIRE(BotEncounter::CoverThrowSpot(13.0f, 0.0f, 0.0f, 0.0f, 2.5f, 8.0f, 0.61f, 100.0f, 11.0f, 0.5f, x, y, reaches, againX, againY));
+    REQUIRE(std::hypot(againX - x, againY - y) < 0.3f);
+    // A row of reaches across the way leaves none.
+    std::vector<BotEncounter::CoverReach> const row = { { 20.0f, -12.0f, 5.0f }, { 20.0f, -4.0f, 5.0f }, { 20.0f, 4.0f, 5.0f }, { 20.0f, 12.0f, 5.0f } };
+    REQUIRE_FALSE(BotEncounter::CoverThrowSpot(13.0f, 0.0f, 0.0f, 0.0f, 2.5f, 4.0f, 0.61f, 100.0f, 11.0f, 0.5f, 11.5f, 0.0f, row, x, y));
+}

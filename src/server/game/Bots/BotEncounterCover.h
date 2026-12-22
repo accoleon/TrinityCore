@@ -89,16 +89,6 @@ namespace BotEncounter
         return true;
     }
 
-    /// Where a tank holds a boss whose cover lands past it: the boss's place, the bearing from it to the tank, and how far the lane there
-    /// keeps from the nearest reach.
-    struct CoverStand
-    {
-        float BossX = 0.0f;
-        float BossY = 0.0f;
-        float Bearing = 0.0f;
-        float ClearYd = 0.0f;
-    };
-
     /// The yards between the lane from (x, y) along `bearing`, `laneYd` long, and the nearest reach's edge; negative inside one.
     inline float LaneClearYd(float x, float y, float bearing, float laneYd, std::vector<CoverReach> const& reaches)
     {
@@ -110,6 +100,22 @@ namespace BotEncounter
         }
         return clear;
     }
+
+    /// The yards between the flight of `throwYd` straight away from the caster, begun at (x, y), and the nearest reach's edge.
+    inline float ThrowClearYd(float casterX, float casterY, float x, float y, float throwYd, std::vector<CoverReach> const& reaches)
+    {
+        return LaneClearYd(x, y, std::atan2(y - casterY, x - casterX), throwYd, reaches);
+    }
+
+    /// Where a tank holds a boss whose cover lands past it: the boss's place, the bearing from it to the tank, and how far the lane there
+    /// keeps from the nearest reach.
+    struct CoverStand
+    {
+        float BossX = 0.0f;
+        float BossY = 0.0f;
+        float Bearing = 0.0f;
+        float ClearYd = 0.0f;
+    };
 
     /// The stand with the widest lane among the boss's own place and those the tank can lead it to within `leadYd` by standing `pullYd` past
     /// them, every bearing, whose lane ends on the floor. Room past `enoughYd` counts for nothing; the tank's way there counts against a
@@ -240,6 +246,33 @@ namespace BotEncounter
         float const away = std::atan2(coverY - casterY, coverX - casterX);
         float const off = std::remainder(std::atan2(y - coverY, x - coverX) - away, 2.0f * float(M_PI));
         return std::fabs(off) <= halfArc;
+    }
+
+    /// The covered spot nearest the member at (fromX, fromY) from which the throw of `throwYd` straight away from the caster keeps `marginYd`
+    /// off every reach: up to `deepYd` from where the protection opens (`frontYd` before the cover) and `casterYd` from the caster. False
+    /// when there is none.
+    inline bool CoverThrowSpot(float coverX, float coverY, float casterX, float casterY, float frontYd, float deepYd, float halfArc, float casterYd,
+        float throwYd, float marginYd, float fromX, float fromY, std::vector<CoverReach> const& reaches, float& x, float& y)
+    {
+        constexpr float StepYd = 0.5f;
+        constexpr float FrontMinYd = 1.0f;
+        float const line = std::atan2(coverY - casterY, coverX - casterX);
+        float best = -1.0f;
+        for (float along = -frontYd; along <= deepYd - frontYd; along += StepYd)
+            for (float aside = -deepYd; aside <= deepYd; aside += StepYd)
+            {
+                float const px = coverX + std::cos(line) * along - std::sin(line) * aside;
+                float const py = coverY + std::sin(line) * along + std::cos(line) * aside;
+                float const walk = std::hypot(px - fromX, py - fromY);
+                if ((best >= 0.0f && walk >= best) || std::hypot(px - casterX, py - casterY) > casterYd
+                    || !InCover(coverX, coverY, casterX, casterY, px, py, FrontMinYd, deepYd, halfArc, frontYd)
+                    || ThrowClearYd(casterX, casterY, px, py, throwYd, reaches) < marginYd)
+                    continue;
+                best = walk;
+                x = px;
+                y = py;
+            }
+        return best >= 0.0f;
     }
 
     /// Whether an announced timeline (`ScriptedCastTimeline::UpcomingCast` rows) lists `spellId` with a cover that already stands
