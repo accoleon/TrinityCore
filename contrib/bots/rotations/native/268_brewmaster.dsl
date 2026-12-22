@@ -127,6 +127,9 @@ when in_combat and pull_gather == 1 and knows(121253) and power(3) >= 40 and ene
 when in_combat and pull_gather == 1 and knows(121253) and power(3) >= 40 and charges(121253) >= 2 and enemy_cluster_count(8, 15) >= 2 and ready(121253) -> cast 121253 enemy_cluster(8, 15)
 when in_combat and pull_gather == 1 and knows(322729) and power(3) >= 65 and self_hp_pct > 70 and enemies_in_front(8) >= 3 and ready(322729) -> cast 322729
 
+# 6b2. Outside the gather too, Keg Smash first at the creatures the tank has not hit yet: a pack that ran at the tank turns on the
+#     first member that damages it, and the rows below hold Keg Smash back for the Celestial Infusion filler.
+when in_combat and pull_gather != 1 and knows(121253) and power(3) >= 40 and enemy_cluster_count(8, 15, 1) >= 1 and ready(121253) -> cast 121253 enemy_cluster(8, 15, 1)
 # 6c. Touch of Death 322109 ahead of the fillers: an enemy with less health than the monk's maximum is in reach for a second or
 #     two, and the kill deals up to that maximum (the reference's 1.05M per hit, 0.41 a minute) against a Keg Smash's share of it.
 #     The core marks a killable enemy with Touch of Death Notification 1221044: the victim, else one in melee reach. On an enemy

@@ -90,6 +90,8 @@ namespace BotPullChain
         ObjectGuid Tagger;
         ObjectGuid TagTarget;
         uint32 TagSinceMs = 0;
+        /// The tagger cast its threat redirect on the tank for this chain (`BotPullChainOrders::RedirectToTank`).
+        bool TagRedirected = false;
         /// Tag creatures the tagger hands back to the puller (it is attacked before it reached them): the puller's legs.
         std::vector<ObjectGuid> TagsHandback;   // bot-state: owner State
         /// The stand's start (`BotPullApproachOrders::Collapse`, `getMSTime`; 0: not reached since the chain began): the lust

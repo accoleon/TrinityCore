@@ -1,0 +1,38 @@
+kp5 51 swings, 0.43 a minute
+  no tank hit                             34   17.3M before a first death 11 | [(241813, 11), (245855, 7), (241814, 6), (241816, 6), (241809, 3)] | [('Arms', 14), ('Shaman', 9), ('Rogue', 8), ('Feral', 3)]
+  under 4 s after the tank's first hit    11    4.6M before a first death  0 | [(241809, 4), (241816, 3), (241808, 2), (241813, 2)] | [('Arms', 6), ('Shaman', 3), ('Rogue', 1), ('Feral', 1)]
+  threat passed                            4    1.6M before a first death  0 | [(241813, 2), (241814, 1), (241809, 1)] | [('Arms', 3), ('Feral', 1)]
+  tank dead                                2    1.1M before a first death  0 | [(241813, 1), (245855, 1)] | [('Rogue', 1), ('Arms', 1)]
+kp6 52 swings, 0.44 a minute
+  no tank hit                             30   19.1M before a first death  7 | [(241813, 13), (245855, 7), (241816, 5), (241808, 4), (241809, 1)] | [('Rogue', 14), ('Arms', 8), ('Feral', 4), ('Shaman', 4)]
+  under 4 s after the tank's first hit     8    2.6M before a first death  1 | [(241814, 3), (241816, 2), (241813, 1), (241808, 1), (241809, 1)] | [('Arms', 4), ('Feral', 3), ('Rogue', 1)]
+  tank away                                5    3.4M before a first death  0 | [(241814, 2), (241808, 2), (245855, 1)] | [('Arms', 3), ('Feral', 1), ('Rogue', 1)]
+  tank dead                                5    0.9M before a first death  0 | [(241813, 4), (241814, 1)] | [('Rogue', 5)]
+  other                                    3    1.9M before a first death  0 | [(241813, 1), (245855, 1), (241816, 1)] | [('Arms', 2), ('Feral', 1)]
+  threat passed                            1    0.7M before a first death  0 | [(241814, 1)] | [('Feral', 1)]
+kp7 76 swings, 0.55 a minute
+  no tank hit                             28   16.2M before a first death 11 | [(241813, 15), (241814, 5), (241816, 4), (245855, 3), (241808, 1)] | [('Arms', 13), ('Rogue', 9), ('Feral', 5), ('Shaman', 1)]
+  tank dead                               28   13.1M before a first death  0 | [(241808, 11), (241809, 8), (245855, 7), (241813, 2)] | [('Feral', 13), ('Shaman', 9), ('Arms', 5), ('Rogue', 1)]
+  under 4 s after the tank's first hit    10    4.0M before a first death  1 | [(241813, 7), (241816, 2), (241808, 1)] | [('Shaman', 3), ('Feral', 3), ('Arms', 3), ('Rogue', 1)]
+  tank away                                5    2.8M before a first death  1 | [(245855, 2), (241808, 1), (241813, 1), (241814, 1)] | [('Arms', 3), ('Rogue', 1), ('Feral', 1)]
+  threat passed                            3    1.9M before a first death  0 | [(241814, 1), (241809, 1), (241808, 1)] | [('Arms', 2), ('Feral', 1)]
+  other                                    2    1.2M before a first death  1 | [(245855, 2)] | [('Arms', 1), ('Feral', 1)]
+kpbase 48 swings, 0.40 a minute
+  no tank hit                             33   16.3M before a first death 11 | [(241813, 18), (241814, 5), (241816, 5), (245855, 2), (241809, 2)] | [('Arms', 18), ('Rogue', 11), ('Feral', 2), ('Shaman', 2)]
+  under 4 s after the tank's first hit    10    5.3M before a first death  0 | [(245855, 3), (241808, 2), (241813, 2), (241809, 2), (241814, 1)] | [('Arms', 4), ('Shaman', 3), ('Feral', 3)]
+  tank dead                                3    0.8M before a first death  0 | [(241816, 2), (245855, 1)] | [('Rogue', 3)]
+  other                                    1    0.3M before a first death  0 | [(241813, 1)] | [('Rogue', 1)]
+  threat passed                            1    0.4M before a first death  0 | [(241813, 1)] | [('Rogue', 1)]
+jx12 36 swings, 0.35 a minute
+  no tank hit                             25   11.0M before a first death  8 | [(241813, 11), (241809, 8), (241814, 3), (241816, 2), (241808, 1)] | [('Arms', 11), ('Shaman', 7), ('Rogue', 5), ('Feral', 2)]
+  threat passed                            5    2.2M before a first death  0 | [(241814, 4), (241816, 1)] | [('Arms', 4), ('Feral', 1)]
+  under 4 s after the tank's first hit     3    1.3M before a first death  0 | [(241814, 2), (241813, 1)] | [('Arms', 2), ('Shaman', 1)]
+  tank dead                                2    0.7M before a first death  0 | [(241813, 1), (241808, 1)] | [('Arms', 1), ('Rogue', 1)]
+  tank away                                1    0.6M before a first death  0 | [(241816, 1)] | [('Arms', 1)]
+the earlier group together 263 [('no tank hit', 150, '57%'), ("under 4 s after the tank's first hit", 42, '16%'), ('tank dead', 40, '15%'), ('threat passed', 14, '5%'), ('tank away', 11, '4%'), ('other', 6, '2%')] before a first death [('no tank hit', 48), ("under 4 s after the tank's first hit", 2), ('tank away', 1), ('other', 1)]
+ks 89 swings, 1.22 a minute
+  no tank hit                             41   11.5M before a first death 18 | [(241813, 35), (241809, 6)] | [('Arms', 30), ('Shaman', 6), ('Holy', 5)]
+  tank dead                               37   11.6M before a first death  0 | [(241813, 23), (245855, 5), (241808, 3), (241816, 3), (241809, 2)] | [('Arms', 13), ('Shaman', 12), ('Holy', 7), ('Rogue', 5)]
+  tank away                                7    3.1M before a first death  0 | [(245855, 7)] | [('Shaman', 4), ('Holy', 2), ('Rogue', 1)]
+  other                                    2    0.6M before a first death  0 | [(241816, 1), (245855, 1)] | [('Rogue', 2)]
+  under 4 s after the tank's first hit     2    0.6M before a first death  0 | [(241816, 1), (241813, 1)] | [('Holy', 2)]

@@ -1731,9 +1731,10 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
     Player* tagger = nullptr;
     if (stand.Kind == BotDungeonMgr::ChainStandKind::Party && !stand.Tags.empty())
     {
-        // A `Party` stand's tag creatures are a member's to draw: the damage dealer with the preferred ranged tag
-        // (`BotPullChainOrders::RangedTagRank`), the nearest the first of them among equals, else the damage dealer nearest it; the
-        // puller's legs leave them out.
+        // A `Party` stand's tag creatures are a member's to draw that can send them to the tank: the damage dealer with a threat
+        // redirect and the preferred ranged tag (`BotPullChainOrders::RangedTagRank`), the nearest the first of them among equals;
+        // the puller's legs leave them out. Without such a member the puller draws them: creatures drawn by anyone else strike it
+        // all the way to the stand.
         for (uint64 const spawn : stand.Tags)
             for (std::size_t i = 0; i < stops.size(); ++i)
                 if (stops[i]->GetSpawnId() == spawn && !BotDungeonMgr::FightsParty(stops[i], group))
@@ -1743,7 +1744,8 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
         if (first && group)
             for (GroupReference const& reference : group->GetMembers())
                 if (Player* const member = reference.GetSource(); member && member != tank && member->IsAlive() && member->GetMap() == tank->GetMap()
-                    && !sBotLfgMgr->IsPartyTank(member) && !sBotRotationMgr->IsPartyHealer(member) && sBotMgr->IsDrivenBot(member->GetGUID()))
+                    && !sBotLfgMgr->IsPartyTank(member) && !sBotRotationMgr->IsPartyHealer(member) && sBotMgr->IsDrivenBot(member->GetGUID())
+                    && BotPullChainOrders::RangedTag(member) && BotPullChainOrders::ThreatRedirect(member))
                     if (float const yd = member->GetExactDist2d(first) + 1000.0f * float(BotPullChainOrders::RangedTagRank(member)); yd < best)
                     {
                         best = yd;
@@ -1886,6 +1888,7 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
         run.Chain.Tagger = tagger ? tagger->GetGUID() : ObjectGuid::Empty;
         run.Chain.TagTarget = ObjectGuid::Empty;
         run.Chain.TagSinceMs = 0;
+        run.Chain.TagRedirected = false;
         run.Chain.StandAtMs = 0;
         if (stand.Kind != BotDungeonMgr::ChainStandKind::None)
             RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "stand_plan").UInt("chain", chain)

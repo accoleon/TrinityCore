@@ -523,6 +523,37 @@ SpellInfo const* BotPullChainOrders::RangedTag(Player* bot)
     return rank < std::size(CHAIN_RANGED_TAGS) ? sSpellMgr->GetSpellInfo(CHAIN_RANGED_TAGS[rank], DIFFICULTY_NONE) : nullptr;
 }
 
+SpellInfo const* BotPullChainOrders::ThreatRedirect(Player* bot)
+{
+    for (auto const& [spellId, spell] : bot->GetSpellMap())
+        if (spell.state != PLAYERSPELL_REMOVED && spell.active && !spell.disabled)
+            if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE); info && !info->IsPassive()
+                && info->HasEffect(SPELL_EFFECT_REDIRECT_THREAT))
+                return info;
+    return nullptr;
+}
+
+void BotPullChainOrders::RedirectToTank(Player* bot, Run& run)
+{
+    if (run.Chain.TagRedirected)
+        return;
+    SpellInfo const* const known = ThreatRedirect(bot);
+    if (!known)
+        return;
+    // A talent may replace the known spell by its own version: that one is cast.
+    SpellInfo const* const redirect = static_cast<Unit const*>(bot)->GetCastSpellInfo(known).SpellInfo;
+    Player* const tank = ObjectAccessor::GetPlayer(*bot, run.Tank);
+    if (!redirect || !tank || !tank->IsAlive() || bot->IsNonMeleeSpellCast(false) || !bot->GetSpellHistory()->IsReady(redirect)
+        || bot->GetSpellHistory()->HasGlobalCooldown(redirect))
+        return;
+    SpellCastResult const result = bot->CastSpell(tank, redirect->Id);
+    run.Chain.TagRedirected = result == SPELL_CAST_OK;
+    // Tried on every tick of the walk to the tag: a refusal is reported once, by the tag that goes out without it.
+    if (run.Chain.TagRedirected)
+        RunRow("pull", "chain", bot, run.Group, run.InstanceId).Str("result", "tag_redirect").UInt("chain", run.Chain.ChainId)
+            .UInt("spell", redirect->Id).Str("target", tank->GetName()).Real("distance", bot->GetExactDist(tank)).Emit();
+}
+
 bool BotPullChainOrders::TagStep(BotInstanceController& controller, Player* bot, Run& run)
 {
     Group* const group = bot->GetGroup();
@@ -628,6 +659,8 @@ void BotPullChainOrders::GoTag(BotInstanceController& controller, Player* bot, R
     // there and the pack follows it to the stand.
     if (rangedTag)
     {
+        // The reference tagger's threat redirect stands before its first tag: what it draws runs to the tank, not to it.
+        RedirectToTank(bot, run);
         float const range = Rules::TagRange(rangedTag->GetMaxRange(false, bot));
         float const yd = bot->GetExactDist(target);
         if (yd <= range && bot->IsWithinLOSInMap(target))
@@ -641,7 +674,7 @@ void BotPullChainOrders::GoTag(BotInstanceController& controller, Player* bot, R
                 SpellCastResult const result = bot->CastSpell(target, rangedTag->Id);
                 RunRow("pull", "chain", bot, run.Group, run.InstanceId).Str("result", result == SPELL_CAST_OK ? "tag_cast" : "tag_cast_failed")
                     .UInt("chain", run.Chain.ChainId).UInt("spell", rangedTag->Id).UInt("cast_result", uint32(result))
-                    .UInt("entry", target->GetEntry()).UInt("spawn_id", uint32(target->GetSpawnId())).Real("distance", yd)
+                    .UInt("entry", target->GetEntry()).UInt("spawn_id", uint32(target->GetSpawnId())).Real("distance", yd).Bool("redirected", run.Chain.TagRedirected)
                     .Real("hp_pct", bot->GetHealthPct()).Real("seconds", getMSTimeDiff(run.Chain.ChainStartMs, now) / 1000.0).Emit();
                 // The cast's scripts may add orders: the record is looked up after it.
                 if (result == SPELL_CAST_OK)
@@ -736,6 +769,7 @@ void BotPullChainOrders::End(Player* bot, Run& run, uint32 now, char const* reas
     run.Chain.Tagger = ObjectGuid::Empty;
     run.Chain.TagTarget = ObjectGuid::Empty;
     run.Chain.TagSinceMs = 0;
+    run.Chain.TagRedirected = false;
     run.Chain.TagsHandback.clear();
 }
 

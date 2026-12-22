@@ -97,6 +97,10 @@ public:
     static uint32 RangedTagRank(Player* bot);
     /// The ranged spell \a bot tags a chain's tag creature with (null: none; the tag is a body pull).
     static SpellInfo const* RangedTag(Player* bot);
+    /// The spell of \a bot that redirects its threat to another member (null: none).
+    static SpellInfo const* ThreatRedirect(Player* bot);
+    /// Casts \a bot's threat redirect at \a run's tank, once a chain.
+    static void RedirectToTank(Player* bot, Run& run);
     /// Whether the gather moves \a run's tank (the pull-walk orders): it holds no spot meanwhile.
     static bool MovesTank(Run const& run) { return run.Chain.ChainGathering; }
     /// The tank of a gathered pack steps it out of a pile of ground areas, unless the stand lane does; true while it steps.

@@ -35,6 +35,10 @@ namespace
     // alone leaves a pause of minutes unexplained, so a hold re-states itself
     // (with the fresh numbers) once per this interval.
     constexpr uint32 BOT_ASSIST_HOLD_RELOG_MS = 10000;
+
+    /// The creatures that attack the tank this near a damage dealer's target are the target's pack: area damage of an opener
+    /// strikes them with it.
+    constexpr float BOT_TANK_STRIKE_PACK_YD = 10.0f;
     char const* const AssistIconNames[TARGET_ICONS_COUNT] = { "Star", "Circle", "Diamond", "Triangle", "Moon", "Square", "Cross", "Skull" };
     char const* const AssistIconReasons[TARGET_ICONS_COUNT] =
     {
@@ -1062,6 +1066,29 @@ bool BotAI::AssistHoldsForThreat(Unit* target, Player* anchor)
                 encounterKill = std::find(encounter->BossEntries.begin(), encounter->BossEntries.end(), creature->GetEntry())
                     != encounter->BossEntries.end();
 
+    // A pack that ran at the tank and that it has not struck yet turns on the first member that damages it, area damage of an
+    // opener included: the damage dealers let the tank strike first.
+    uint32 unstruck = 0, pack = 0;
+    bool tankStrikeWait = false;
+    if (instanceTank && !encounterKill)
+    {
+        for (Unit* const attacker : instanceTank->getAttackers())
+            if (attacker->IsAlive() && ThreatManager::CanHaveThreatList(attacker)
+                && (attacker == target || attacker->GetExactDist2d(target) <= BOT_TANK_STRIKE_PACK_YD))
+            {
+                ++pack;
+                if (attacker->GetThreatManager().GetThreat(instanceTank) <= 0.0f)
+                    ++unstruck;
+            }
+        uint32 const limitMs = policy && policy->WaitForAttackMs ? uint32(std::max(0, *policy->WaitForAttackMs)) : uint32(sBotConfig->Assist.WaitForAttack);
+        if (unstruck * 2 <= pack)
+            _tankStrikeWaitSinceMs = 0;
+        else if (!_tankStrikeWaitSinceMs)
+            _tankStrikeWaitSinceMs = getMSTime() ? getMSTime() : 1;
+        tankStrikeWait = BotAssistRules::WaitsForTankStrike(target->GetVictim() == instanceTank, unstruck, pack,
+            _tankStrikeWaitSinceMs ? getMSTimeDiff(_tankStrikeWaitSinceMs, getMSTime()) : 0, limitMs);
+    }
+
     if (readAgainst)
     {
         mine = target->GetThreatManager().GetThreat(me);
@@ -1193,6 +1220,9 @@ bool BotAI::AssistHoldsForThreat(Unit* target, Player* anchor)
         }
     }
 
+    // The verdict on a share stands where there is one; the wait holds what it leaves free.
+    tankStrikeWait = tankStrikeWait && !hold;
+    hold = hold || tankStrikeWait;
     _assistThreatHold = hold;
 
     // The transition is the evidence: the read, the ceiling, and who the enemy
@@ -1216,6 +1246,10 @@ bool BotAI::AssistHoldsForThreat(Unit* target, Player* anchor)
         if (mineIsTheFight)
             BotEvent("Combat", "target", "threat_hold").Bot(me).Str("what", "resume_holding_enemy").Str("target", target->GetName())
                 .UInt("entry", target->GetEntry()).Str("holder", who).Emit();
+        else if (tankStrikeWait)
+            BotEvent("Combat", "target", "threat_hold").Bot(me).Str("what", "hold_tank_strike").Str("target", target->GetName())
+                .UInt("entry", target->GetEntry()).Str("against", against).Real("mine", mine).Real("hers", hers)
+                .UInt("unstruck", unstruck).UInt("pack", pack).Str("holder", who).Emit();
         else if (waiting)
             BotEvent("Combat", "target", "threat_hold").Bot(me).Str("what", "hold_no_threat").Str("target", target->GetName())
                 .UInt("entry", target->GetEntry()).Str("against", against).Real("mine", mine)

@@ -1555,6 +1555,8 @@ private:
     bool _assistThreatHold = false;
     /// When the hold was last logged (`BOT_ASSIST_HOLD_RELOG_MS`).
     uint32 _assistHoldLogMs = 0;
+    /// Since when the target's pack has been waiting for the tank's first strike (`BotAssistRules::WaitsForTankStrike`; 0: not).
+    uint32 _tankStrikeWaitSinceMs = 0;
     /// The posture the last fight-posture line named (0xFF =
     /// nothing logged yet) and when - so a change logs at once and a lasting
     /// posture re-states itself on the `BOT_COMBAT_POSTURE_RELOG_MS` interval.
