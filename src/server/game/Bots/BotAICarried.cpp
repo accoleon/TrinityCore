@@ -639,14 +639,17 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
         if (BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(me, &covered); policy && covered && !policy->Covers.empty()
             && policy->Arena.Radius > 0.0f)
         {
-            float const side = BotEncounter::CoverSide(covered->GetPositionX(), covered->GetPositionY(), policy->Arena.X, policy->Arena.Y,
+            // The side its tank has chosen is the one kept free; before the first choice, the guide's way over the floor.
+            BotAI const* const tankAI = dynamic_cast<BotAI const*>(tank->GetAI());
+            BotEncounter::CoverStand const* const stand = tankAI ? tankAI->CoverStandOf(covered->GetGUID()) : nullptr;
+            float const side = stand ? stand->Bearing : BotEncounter::CoverSide(covered->GetPositionX(), covered->GetPositionY(), policy->Arena.X, policy->Arena.Y,
                 tank->GetPositionX(), tank->GetPositionY(), BotEncounter::CoverWalk(policy->TankAts, covered->GetEntry()));
             query.HasBeyond = true;
             query.BeyondX = covered->GetPositionX();
             query.BeyondY = covered->GetPositionY();
             query.BeyondDirX = -std::cos(side);
             query.BeyondDirY = -std::sin(side);
-            query.BeyondYd = BotEncounter::DropBeyondYd(query.BeyondX, query.BeyondY, side,
+            query.BeyondYd = stand ? 0.0f : BotEncounter::DropBeyondYd(query.BeyondX, query.BeyondY, side,
                 BotTankAt::Pick(policy->TankAts, covered->GetEntry(), covered->GetHealthPct(), {}), CARRIED_BOSS_STAND_YD);
             lane.X = query.BeyondX;
             lane.Y = query.BeyondY;

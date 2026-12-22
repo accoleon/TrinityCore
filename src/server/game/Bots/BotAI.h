@@ -18,6 +18,7 @@
 #ifndef TRINITYCORE_BOT_AI_H
 #define TRINITYCORE_BOT_AI_H
 
+#include "BotEncounterCover.h"
 #include "ObjectGuid.h"
 #include "BotAssistRules.h"
 #include "BotFightMgr.h"
@@ -795,6 +796,12 @@ public:
         y = _hazardMoveY;
         return true;
     }
+    /// The stand this tank holds \a boss at under an encounter's cover rule; null when it chose none.
+    BotEncounter::CoverStand const* CoverStandOf(ObjectGuid const& boss) const
+    {
+        return _hasCoverStand && _coverStandBoss == boss ? &_coverStand : nullptr;
+    }
+
     /// The spot this bot is taking a carried area (a `bot_hazard_spell_area` aura row) to; false when it
     /// carries none - another bearer keeps its own drop clear of it.
     bool GetCarriedSpot(float& x, float& y) const
@@ -923,6 +930,8 @@ private:
     /// The tank given a spot for its boss (`tank_at`) stands there; false when it has none, or something outranks the spot.
     bool UpdateTankAtOrder();
     bool UpdateTankCoverHold(Unit* target);
+    /// ... with drops on the floor: the boss held where the lane behind its tank is widest. False when none stands or no lane fits the floor.
+    bool UpdateTankCoverStand(Creature* boss, BotEncounter::Policy const& policy);
     /// Whether the tank stands in a tank soak set (`BotTankOrders::InSoakSet`): no other effect walks it off.
     bool TankSoakHeld() const;
     /// A hunter's pet whose victim is a boss of the engaged encounter, with another of its bosses standing still within
@@ -1463,6 +1472,10 @@ private:
     ObjectGuid _coverLoggedCover;
     uint32 _coverLoggedMs = 0;
     bool _coverArrivedLogged = false;
+    bool _hasCoverStand = false;               // the tank's stand for the cover (`UpdateTankCoverHold`)
+    BotEncounter::CoverStand _coverStand;
+    ObjectGuid _coverStandBoss;
+    std::vector<std::pair<float, float>> _coverStandReaches;    // ... the reaches it was chosen for
     uint32 _coverReachLogMs = 0;            // when the last "left an Echo first" line was written
     uint32 _coverWindowEndMs = 0;       // the end of the cover window opened by the caster's announced cast (getMSTime)
     uint32 _cleaveHoldLogMs = 0;

@@ -256,3 +256,45 @@ TEST_CASE("BotEncounter cover: the cover's place is read once its leap has begun
     REQUIRE(BotEncounter::CoverSettled(false, 2000, 7000));
     REQUIRE(BotEncounter::CoverSettled(true, 200, 200));
 }
+
+TEST_CASE("BotEncounter cover: the tank holds the boss where the lane is widest", "[BotEncounter]")
+{
+    BotEncounter::CoverStand stand;
+    // Nothing near the lane the tank holds: it stays.
+    std::vector<BotEncounter::CoverReach> const behind = { { -10.0f, 0.0f, 4.5f }, { -8.0f, 9.0f, 4.5f } };
+    REQUIRE(BotEncounter::ChooseCoverStand(0.0f, 0.0f, 0.0f, 9.0f, 20.0f, 8.0f, 13.0f, 0.0f, 0.0f, 40.0f, 5.0f, behind, stand));
+    REQUIRE(stand.BossX == Catch::Approx(0.0f));
+    REQUIRE(stand.Bearing == Catch::Approx(0.0f));
+    // A drop on the lane: another bearing with room.
+    std::vector<BotEncounter::CoverReach> const ahead = { { 14.0f, 0.0f, 4.5f } };
+    REQUIRE(BotEncounter::ChooseCoverStand(0.0f, 0.0f, 0.0f, 9.0f, 20.0f, 8.0f, 13.0f, 0.0f, 0.0f, 40.0f, 5.0f, ahead, stand));
+    REQUIRE(stand.ClearYd >= 4.0f);
+    // Drops at both sides of the boss: every lane from its place begins between them, a few yards on the lane is past them.
+    std::vector<BotEncounter::CoverReach> const beside = { { 0.0f, 6.0f, 4.5f }, { 0.0f, -6.0f, 4.5f } };
+    for (uint32 i = 0; i < 36; ++i)
+        REQUIRE(BotEncounter::LaneClearYd(0.0f, 0.0f, float(i) * 0.17453f, 20.0f, beside) <= 1.51f);
+    REQUIRE(BotEncounter::ChooseCoverStand(0.0f, 0.0f, 0.0f, 9.0f, 20.0f, 8.0f, 13.0f, 0.0f, 0.0f, 40.0f, 9.0f, beside, stand));
+    REQUIRE(std::hypot(stand.BossX, stand.BossY) == Catch::Approx(8.0f));
+    REQUIRE(stand.ClearYd > 4.0f);
+    // A stand the tank has to walk through a reach for is left for one it does not.
+    std::vector<BotEncounter::CoverReach> const way = { { 14.0f, 0.0f, 4.5f }, { 7.0f, 9.0f, 4.0f } };
+    REQUIRE(BotEncounter::ChooseCoverStand(0.0f, 0.0f, 0.0f, 9.0f, 20.0f, 0.0f, 13.0f, 0.0f, 0.0f, 40.0f, 5.0f, way, stand));
+    REQUIRE(std::remainder(stand.Bearing, 2.0f * float(M_PI)) < 0.0f);
+    // The lane ends on the floor, or there is none.
+    REQUIRE(BotEncounter::ChooseCoverStand(30.0f, 0.0f, 0.0f, 9.0f, 20.0f, 8.0f, 13.0f, 0.0f, 0.0f, 40.0f, 5.0f, behind, stand));
+    REQUIRE(std::hypot(stand.BossX + std::cos(stand.Bearing) * 20.0f, stand.BossY + std::sin(stand.Bearing) * 20.0f) <= 40.01f);
+    REQUIRE_FALSE(BotEncounter::ChooseCoverStand(90.0f, 0.0f, 0.0f, 9.0f, 20.0f, 8.0f, 13.0f, 0.0f, 0.0f, 40.0f, 5.0f, behind, stand));
+}
+
+TEST_CASE("BotEncounter cover: the tank walks past the boss's new place, then round the boss", "[BotEncounter]")
+{
+    BotEncounter::CoverStand const stand{ 8.0f, 0.0f, float(M_PI) / 2.0f, 5.0f };
+    float x = 0.0f;
+    float y = 0.0f;
+    BotEncounter::CoverStandSpot(stand, 0.0f, 0.0f, 9.0f, 13.0f, 2.0f, x, y);
+    REQUIRE(x == Catch::Approx(21.0f));
+    REQUIRE(y == Catch::Approx(0.0f).margin(0.01f));
+    BotEncounter::CoverStandSpot(stand, 7.0f, 0.0f, 9.0f, 13.0f, 2.0f, x, y);
+    REQUIRE(x == Catch::Approx(7.0f).margin(0.01f));
+    REQUIRE(y == Catch::Approx(9.0f));
+}

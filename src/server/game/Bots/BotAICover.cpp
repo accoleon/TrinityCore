@@ -18,6 +18,7 @@
 #include "BotAIInternal.h"
 #include "BotEncounterCover.h"
 #include "BotHazardMgr.h"
+#include "Group.h"
 #include "ScriptedCreature.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
@@ -313,6 +314,105 @@ bool BotAI::UpdateEncounterCover()
     return true;
 }
 
+bool BotAI::UpdateTankCoverStand(Creature* boss, BotEncounter::Policy const& policy)
+{
+    // What the fight leaves on the floor decides where the boss is held: the widest lane for the cover's leap and the throw, round
+    // the boss or a few yards on. A drop still carried counts where its bearer takes it, so the way begins before it lands.
+    constexpr float LEAP_ROOM_YD = 5.0f;     // from the tank to the far edge of melee reach
+    constexpr float LANE_YD = 20.0f;         // from the boss to where the throw ends
+    constexpr float LEAD_YD = 8.0f;          // the tank leads the boss this far at most for one stand
+    constexpr float ENOUGH_YD = 9.0f;        // room beside the lane past which more is worth nothing
+    constexpr float BETTER_YD = 2.0f;        // the stand held is left for one with this much more room
+    constexpr float FLOOR_MARGIN_YD = 5.0f;
+    constexpr float LED_YD = 2.0f;           // the boss this near its place is there
+    constexpr float ARRIVED_YD = 1.0f;
+    std::vector<BotEncounter::CoverReach> reaches;
+    std::vector<std::pair<float, float>> places;
+    for (BotHazard::Hazard const& hazard : BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE))
+        if (hazard.ReachEntry && hazard.Source && !hazard.Frontal && !hazard.Moving)
+        {
+            BotEncounter::CoverReach reach;
+            BotHazard::GetCentre(hazard, reach.X, reach.Y);
+            reach.Radius = hazard.Radius + me->GetCombatReach() + hazard.SourceReach();
+            reaches.push_back(reach);
+        }
+    if (Group const* const group = me->GetGroup())
+        for (GroupReference const& reference : group->GetMembers())
+        {
+            Player* const member = reference.GetSource();
+            BotAI const* const ai = member && member != me && member->IsAlive() && member->IsInMap(me) ? dynamic_cast<BotAI const*>(member->GetAI()) : nullptr;
+            BotEncounter::CoverReach reach;
+            BotHazard::CarriedArea area;
+            if (!ai || !ai->GetCarriedSpot(reach.X, reach.Y) || !BotHazard::GetCarriedArea(member, area) || !area.Row->GatherEntry)
+                continue;
+            if (BotHazard::CreatureReachRow const* const row = BotHazard::GetCreatureReach(area.Row->GatherEntry))
+            {
+                reach.Radius = row->Reach + me->GetCombatReach();
+                reaches.push_back(reach);
+            }
+        }
+    if (reaches.empty())
+    {
+        _hasCoverStand = false;
+        return false;
+    }
+    for (BotEncounter::CoverReach const& reach : reaches)
+        places.emplace_back(std::round(reach.X), std::round(reach.Y));
+    std::sort(places.begin(), places.end());
+
+    float const bossX = boss->GetPositionX();
+    float const bossY = boss->GetPositionY();
+    float const standYd = BotEncounter::CoverTankYd(me->GetMeleeRange(boss), LEAP_ROOM_YD);
+    float const tankBearing = std::atan2(me->GetPositionY() - bossY, me->GetPositionX() - bossX);
+    bool const held = _hasCoverStand && _coverStandBoss == boss->GetGUID();
+    if (!held || places != _coverStandReaches)
+    {
+        BotEncounter::CoverStand stand;
+        if (!BotEncounter::ChooseCoverStand(bossX, bossY, tankBearing, standYd, LANE_YD, LEAD_YD, me->GetMeleeRange(boss), policy.Arena.X, policy.Arena.Y,
+            policy.Arena.Radius - FLOOR_MARGIN_YD, ENOUGH_YD, reaches, stand))
+        {
+            _hasCoverStand = false;
+            return false;
+        }
+        _coverStandReaches = std::move(places);
+        float const heldClear = held ? BotEncounter::LaneClearYd(_coverStand.BossX, _coverStand.BossY, _coverStand.Bearing, LANE_YD, reaches) : -1000.0f;
+        if (std::min(stand.ClearYd, ENOUGH_YD) > std::min(heldClear, ENOUGH_YD) + BETTER_YD)
+        {
+            _hasCoverStand = true;
+            _coverStandBoss = boss->GetGUID();
+            _coverStand = stand;
+            BotEvent("Combat", "encounter", "stand").Bot(me).Str("kind", "tank_cover_stand").UInt("encounter", policy.DungeonEncounterId)
+                .Real("boss_x", bossX).Real("boss_y", bossY).Real("to_x", stand.BossX).Real("to_y", stand.BossY).Real("bearing", stand.Bearing)
+                .Real("clear_yd", stand.ClearYd).Real("held_clear_yd", heldClear).UInt("reaches", uint32(reaches.size())).Emit();
+        }
+        else
+            _coverStand.ClearYd = heldClear;
+    }
+
+    float x = 0.0f;
+    float y = 0.0f;
+    // A boss that casts stays where it is: the tank takes its place round it, and leads it on once the cast is over.
+    BotEncounter::CoverStand stand = _coverStand;
+    if (boss->HasUnitState(UNIT_STATE_CASTING))
+    {
+        stand.BossX = bossX;
+        stand.BossY = bossY;
+    }
+    BotEncounter::CoverStandSpot(stand, bossX, bossY, standYd, me->GetMeleeRange(boss), LED_YD, x, y);
+    if (me->GetExactDist2d(x, y) > ARRIVED_YD)
+    {
+        MotionMaster* const motion = me->GetMotionMaster();
+        if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE)
+            motion->Remove(CHASE_MOTION_TYPE);
+        EncounterMoveTo(x, y, EncounterSpotFloor(me, x, y), "tank_cover_stand");
+        return true;
+    }
+    if (me->isMoving())
+        me->StopMoving();
+    FaceForAction(me, boss);
+    return true;
+}
+
 bool BotAI::UpdateTankCoverHold(Unit* target)
 {
     // An encounter with a cover rule and an arena: Zul'jarra-style cover creatures land behind the tank, so the fight walks the
@@ -333,8 +433,12 @@ bool BotAI::UpdateTankCoverHold(Unit* target)
     Creature* boss = nullptr;
     BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(me, &boss);
     if (!policy || policy->Covers.empty() || policy->Arena.Radius <= 0.0f || !boss || boss != target || !boss->IsAlive()
-        || boss->GetVictim() != me || boss->isMoving()
+        || boss->GetVictim() != me
         || me->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_ROOT | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING | UNIT_STATE_CASTING))
+        return false;
+    if (UpdateTankCoverStand(boss, *policy))
+        return true;
+    if (boss->isMoving())
         return false;
     // The guide's spot for the boss comes first while it is far: the boss follows its tank there, and the side is chosen round it.
     if (BotControllerRef const controller = BotControllerRef::OfObject(me))

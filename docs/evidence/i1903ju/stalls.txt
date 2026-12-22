@@ -1,0 +1,20 @@
+run 7 gaps of 1000 ms or more during a pull: 5 longest [1477, 1234, 1135, 1098, 1038]
+deaths 32 within 1 s after such a gap 0
+run 8 gaps of 1000 ms or more during a pull: 4 longest [1925, 1691, 1244, 1009]
+deaths 33 within 1 s after such a gap 1
+run 9 gaps of 1000 ms or more during a pull: 9 longest [2824, 2687, 1894, 1659, 1557, 1488, 1441, 1397]
+deaths 44 within 1 s after such a gap 4
+run 10 gaps of 1000 ms or more during a pull: 6 longest [3326, 1952, 1771, 1670, 1647, 1158]
+deaths 38 within 1 s after such a gap 2
+run 11 gaps of 1000 ms or more during a pull: 9 longest [4010, 2579, 2397, 2106, 1532, 1310, 1080, 1021]
+deaths 38 within 1 s after such a gap 1
+run 13 gaps of 1000 ms or more during a pull: 2 longest [1920, 1216]
+deaths 27 within 1 s after such a gap 0
+run 14 gaps of 1000 ms or more during a pull: 6 longest [3361, 3172, 1408, 1119, 1037, 1016]
+deaths 31 within 1 s after such a gap 3
+run 15 gaps of 1000 ms or more during a pull: 10 longest [3575, 2744, 2016, 2012, 1581, 1465, 1242, 1184]
+deaths 35 within 1 s after such a gap 6
+run 16 gaps of 1000 ms or more during a pull: 16 longest [3700, 3136, 3103, 2344, 1750, 1619, 1488, 1482]
+deaths 36 within 1 s after such a gap 7
+run 18 gaps of 1000 ms or more during a pull: 12 longest [3919, 3212, 2766, 2620, 2277, 2039, 2004, 1836]
+deaths 37 within 1 s after such a gap 13
