@@ -1190,7 +1190,11 @@ class spell_evo_fire_breath_damage : public SpellScript
 
         // damage is done after aura is applied, grab periodic amount
         AuraEffect const* fireBreath = victim->GetAuraEffect(GetSpellInfo()->Id, EFFECT_1, GetCaster()->GetGUID());
-        if (!fireBreath || !fireBreath->GetEstimatedAmount())
+        if (!fireBreath)
+            return;
+
+        Optional<SpellEffectValue> const estimated = fireBreath->GetEstimatedAmount();
+        if (!estimated)
             return;
 
         // The estimated tick holds the caster's modifiers already; the flat part is multiplied by them after this hook.
@@ -1199,7 +1203,7 @@ class spell_evo_fire_breath_damage : public SpellScript
             modOwner->ApplySpellMod(GetSpellInfo(), SpellModOp::HealingAndDamage, modifiers);
         modifiers *= pctMod;
         if (modifiers > 0.0f)
-            flatMod += int32(*fireBreath->GetEstimatedAmount() * (params->EmpowerLevel - 1) * 3 / modifiers);
+            flatMod += int32(*estimated * (params->EmpowerLevel - 1) * 3 / modifiers);
     }
 
     void Register() override

@@ -626,12 +626,9 @@ namespace BotSoakPlan
                     free.push_back(cast);
             }
             std::vector<TankStep> const way = TankCircles(tank, walkingTo, std::move(free), config);
-            if (gathering && (walkingTo || !way.empty()))
-            {
-                Cast const& last = way.empty() ? *walkingTo : *way.back().Circle;
-                if (smallTouch(last))
-                    gathering->push_back({ tank.Guid, last.PreferLowAura, now + (way.empty() ? WalkMs(tank, last) : way.back().ArriveMs) });
-            }
+            Cast const* const last = way.empty() ? walkingTo : way.back().Circle;
+            if (gathering && last && smallTouch(*last))
+                gathering->push_back({ tank.Guid, last->PreferLowAura, now + (way.empty() ? WalkMs(tank, *last) : way.back().ArriveMs) });
             for (TankStep const& step : way)
             {
                 if (!held && std::none_of(tankNext.begin(), tankNext.end(), [&](auto const& next) { return next.second == &tank; }))

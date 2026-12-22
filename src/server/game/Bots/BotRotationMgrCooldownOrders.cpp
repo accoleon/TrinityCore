@@ -1467,7 +1467,9 @@ std::vector<BotSoakPlan::PartyHit> BotRotationMgr::ComingHits(BotInstanceControl
         defensives = OwnDefensivesOf(member, SelfDeadlySpellsOf(*program), now);
         uses = FightPlanOf(member, throws, turns->second, defensives, now);
     }
-    auto const [physical, other] = HealthSharesOf(sBotHealPredict->Read(member->GetGUID()), maxHealth);
+    auto const healthShares = HealthSharesOf(sBotHealPredict->Read(member->GetGUID()), maxHealth);
+    float const physical = healthShares.first;
+    float const other = healthShares.second;
     // The share of a hit landing \a landMs that takes the member's health.
     auto const lossShare = [&](uint32 landMs, uint32 hitSpell)
     {

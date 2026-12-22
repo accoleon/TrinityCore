@@ -1014,7 +1014,7 @@ namespace
             for (Player* const member : fight.Members)
             {
                 bool learned = false;
-                float const damage = area || member == target ? EstimateHitDamage(caster, info, member, nullptr, learned, inMs) : 0.0f;
+                float const damage = area || (target && member == target) ? EstimateHitDamage(caster, info, member, nullptr, learned, inMs) : 0.0f;
                 if (learned)
                     terms.DamageHealths += damage / double(std::max<uint64>(1, member->GetMaxHealth()));
             }

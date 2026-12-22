@@ -848,6 +848,9 @@ bool BotPullerOrders::PullerCommit(BotInstanceController& controller, Player* bo
             return true;
     }
 
+    if (!target)
+        return false;
+
     BotPrepOrders::EndWaitRow(controller, run);
     party.NoPackLogMs = 0;
     party.BossRoomHold = {};
@@ -863,7 +866,7 @@ bool BotPullerOrders::PullerCommit(BotInstanceController& controller, Player* bo
     }
 
     // The way to the pull crosses a patrol's walk: it passes first.
-    if (BotPullerRules::OpensFight(picker) && !run.Pull.OverlapPull && target
+    if (BotPullerRules::OpensFight(picker) && !run.Pull.OverlapPull
         && BotPatrolOrders::WalkHolds(controller, bot, run, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), "pull"))
     {
         run.Walk.GuideProgressMs = now;
