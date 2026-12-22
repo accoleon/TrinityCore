@@ -128,7 +128,6 @@ enum SpellSpecificType
     SPELL_SPECIFIC_FOOD                          = 19,
     SPELL_SPECIFIC_DRINK                         = 20,
     SPELL_SPECIFIC_FOOD_AND_DRINK                = 21,
-    SPELL_SPECIFIC_PRESENCE                      = 22,
     SPELL_SPECIFIC_CHARM                         = 23,
     SPELL_SPECIFIC_SCROLL                        = 24,
     SPELL_SPECIFIC_MAGE_ARCANE_BRILLANCE         = 25,

@@ -6124,6 +6124,70 @@ class spell_item_venomfang_burst : public SpellScript
     }
 };
 
+// 1295775 - Preternatural Antivenom (equip): the wearer's heals put 1305846 on the target, which holds the pool (the item's value) and the share.
+class spell_item_preternatural_antivenom : public AuraScript
+{
+    static constexpr uint32 SPELL_ANTIVENOM = 1305846;
+
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ SPELL_ANTIVENOM }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        return eventInfo.GetHealInfo() && eventInfo.GetHealInfo()->GetHeal() && eventInfo.GetActionTarget();
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        double const pool = GetEffect(EFFECT_0)->GetAmount();
+        GetTarget()->CastSpell(eventInfo.GetActionTarget(), SPELL_ANTIVENOM, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_BASE_POINT0, pool)
+            .AddSpellMod(SPELLVALUE_BASE_POINT1, GetSpellInfo()->GetEffect(EFFECT_1).CalcValue(GetTarget())));
+        TC_LOG_DEBUG("spells.item", "Preternatural Antivenom: {} on {} pool {:.0f}", GetTarget()->GetName(), eventInfo.GetActionTarget()->GetName(), pool);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_item_preternatural_antivenom::CheckProc);
+        OnProc += AuraProcFn(spell_item_preternatural_antivenom::HandleProc);
+    }
+};
+
+// 1305846 - Preternatural Antivenom: heals effect 1 percent of each hit taken with 1305921 until effect 0 is spent.
+class spell_item_preternatural_antivenom_buff : public AuraScript
+{
+    static constexpr uint32 SPELL_ANTIVENOM_HEAL = 1305921;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_ANTIVENOM_HEAL });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        return eventInfo.GetDamageInfo() && eventInfo.GetDamageInfo()->GetDamage() && GetTarget()->IsAlive();
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        AuraEffect* pool = GetEffect(EFFECT_0);
+        double const heal = std::min<double>(pool->GetAmount(), CalculatePct(double(eventInfo.GetDamageInfo()->GetDamage()), GetEffect(EFFECT_1)->GetAmount()));
+        if (Unit* healer = GetCaster())
+            healer->CastSpell(GetTarget(), SPELL_ANTIVENOM_HEAL, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_BASE_POINT0, heal));
+        if (pool->GetAmount() - heal < 1.0)
+            Remove();
+        else
+            pool->ChangeAmount(pool->GetAmount() - heal);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_item_preternatural_antivenom_buff::CheckProc);
+        OnProc += AuraProcFn(spell_item_preternatural_antivenom_buff::HandleProc);
+    }
+};
+
 void AddSC_item_spell_scripts()
 {
     // 23074 Arcanite Dragonling
@@ -6318,4 +6382,6 @@ void AddSC_item_spell_scripts()
     RegisterSpellScript(spell_item_venomfang_burst);
     RegisterSpellScript(spell_item_potion_of_recklessness);
     RegisterSpellScript(spell_item_liquid_luster);
+    RegisterSpellScript(spell_item_preternatural_antivenom);
+    RegisterSpellScript(spell_item_preternatural_antivenom_buff);
 }

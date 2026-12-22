@@ -22,6 +22,7 @@
  */
 
 #include "BotEventLog.h"
+#include "HolyPaladinRules.h"
 #include "ScriptMgr.h"
 #include "AreaTrigger.h"
 #include "AreaTriggerAI.h"
@@ -6364,6 +6365,672 @@ class spell_pal_cleanse : public SpellScript
     }
 };
 
+// Holy (Lightsmith) effects whose client data holds only values: the text of each talent names the trigger.
+namespace HolyLightsmith
+{
+    constexpr uint32 SPELL_BLESSING_OF_THE_FORGE         = 433011;
+    constexpr uint32 SPELL_BLESSING_OF_THE_FORGE_SUMMON  = 434132;
+    constexpr uint32 SPELL_BLESSING_OF_THE_FORGE_ACTIVE  = 434255;
+    constexpr uint32 SPELL_FORGES_RECKONING              = 447258;
+    constexpr uint32 SPELL_SACRED_WORD                   = 447246;
+    constexpr uint32 SPELL_RADIANT_AURA                  = 447250;
+    constexpr uint32 SPELL_HAMMER_AND_ANVIL              = 433718;
+    constexpr uint32 SPELL_HAMMER_AND_ANVIL_DAMAGE       = 433717;
+    constexpr uint32 SPELL_HAMMER_AND_ANVIL_HEAL         = 433722;
+    constexpr uint32 SPELL_RESOUNDING_STRIKE             = 1271553;
+    constexpr uint32 SPELL_MASTERWORK                    = 1271387;
+    constexpr uint32 SPELL_MASTERWORK_BULWARK            = 1271383;
+    constexpr uint32 SPELL_MASTERWORK_WEAPON             = 1271436;
+    constexpr uint32 SPELL_LESSER_WEAPON_DAMAGE          = 1239282;
+    constexpr uint32 SPELL_LESSER_WEAPON_HEAL            = 1239276;
+    constexpr uint32 SPELL_REFLECTION_OF_RADIANCE        = 1271466;
+    constexpr uint32 SPELL_AWAKENING_READY               = 414193;
+    constexpr uint32 SPELL_LAYING_DOWN_ARMS              = 432866;
+    constexpr uint32 SPELL_LAY_ON_HANDS                  = 633;
+    constexpr uint32 SPELL_INFUSION_OF_LIGHT             = 54149;
+    constexpr uint32 SPELL_HAND_OF_DIVINITY              = 1242008;
+    constexpr uint32 SPELL_HAND_OF_DIVINITY_BUFF         = 414273;
+    constexpr uint32 SPELL_EMPYREAN_LEGACY_HOLY          = 1241358;
+    constexpr uint32 SPELL_EMPYREAN_LEGACY_READY         = 387178;
+    constexpr uint32 SPELL_LIGHT_OF_DAWN                 = 85222;
+    constexpr uint32 SPELL_WORD_OF_GLORY                 = 85673;
+    constexpr uint32 SPELL_AFTERIMAGE                    = 385414;
+    constexpr uint32 SPELL_AFTERIMAGE_COUNT              = 400745;
+    constexpr uint32 SPELL_EXTRICATION                   = 461278;
+    constexpr uint32 SPELL_VENGEFUL_WRATH                = 1241958;
+    constexpr uint32 SPELL_GLISTENING_RADIANCE           = 1241805;
+    constexpr uint32 SPELL_GLISTENING_RADIANCE_ABSORB    = 1241866;
+    constexpr uint32 SPELL_LIGHTS_PROTECTION             = 461243;
+    constexpr uint32 SPELL_BEACON_OF_LIGHT_AURA          = 53563;
+    constexpr uint32 SPELL_UNBOUND_FREEDOM               = 305394;
+    constexpr uint32 SPELL_BLESSING_OF_FREEDOM           = 1044;
+    /// The charges of a Lesser Weapon; not in the client data, from the logged stack changes.
+    constexpr int32 LESSER_WEAPON_CHARGES                = 5;
+
+    CastSpellExtraArgs Triggered() { return CastSpellExtraArgs(TRIGGERED_FULL_MASK); }
+
+    double MissingHealth(Unit const* unit) { return HolyPaladinRules::MissingHealth(unit->GetHealthPct()); }
+
+    /// The shockwave around \a center: Holy heals injured allies, the other specializations strike the enemies there.
+    void HammerAndAnvil(Unit* paladin, Unit* center)
+    {
+        if (!paladin->HasAura(SPELL_HAMMER_AND_ANVIL))
+            return;
+        paladin->CastSpell(center, paladin->HasAura(Paladin1169::SPELL_HOLY_PALADIN_PASSIVE) ? SPELL_HAMMER_AND_ANVIL_HEAL : SPELL_HAMMER_AND_ANVIL_DAMAGE, Triggered());
+    }
+}
+
+// 31884 - Avenging Wrath: Blessing of the Forge 433011 summons a Sacred Weapon, Hand of Divinity 1242008 readies effect 0 instant Holy Lights.
+class spell_pal_holy_avenging_wrath : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        using namespace HolyLightsmith;
+        return ValidateSpellInfo({ SPELL_BLESSING_OF_THE_FORGE_SUMMON, SPELL_HAND_OF_DIVINITY_BUFF });
+    }
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        using namespace HolyLightsmith;
+        Unit* paladin = GetTarget();
+        if (paladin->HasAura(SPELL_BLESSING_OF_THE_FORGE))
+            paladin->CastSpell(paladin, SPELL_BLESSING_OF_THE_FORGE_SUMMON, Triggered());
+        if (AuraEffect const* hand = paladin->GetAuraEffect(SPELL_HAND_OF_DIVINITY, EFFECT_0))
+            paladin->CastSpell(paladin, SPELL_HAND_OF_DIVINITY_BUFF, Triggered().AddSpellMod(SPELLVALUE_AURA_STACK, hand->GetAmountAsInt()));
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_pal_holy_avenging_wrath::HandleApply, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 415091 - Shield of the Righteous: the Sacred Weapon of Blessing of the Forge echoes it as Forge's Reckoning.
+class spell_pal_forges_reckoning : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ HolyLightsmith::SPELL_FORGES_RECKONING });
+    }
+
+    void HandleAfterCast()
+    {
+        Unit* paladin = GetCaster();
+        if (!paladin->HasAura(HolyLightsmith::SPELL_BLESSING_OF_THE_FORGE_ACTIVE))
+            return;
+        Unit* target = GetExplTargetUnit() ? GetExplTargetUnit() : paladin->GetVictim();
+        if (target && target->IsAlive())
+            paladin->CastSpell(target, HolyLightsmith::SPELL_FORGES_RECKONING, HolyLightsmith::Triggered());
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_pal_forges_reckoning::HandleAfterCast);
+    }
+};
+
+// 447258 - Forge's Reckoning, 447246 - Sacred Word, 447250 - Radiant Aura: the summoned Sacred Weapon strikes and heals harder than the paladin's own
+// power gives; the logged hits and heals of the three have one factor, which is not in the client data.
+class spell_pal_forge_echo : public SpellScript
+{
+    static constexpr float WEAPON_FACTOR = 2.45f;
+
+    void CalcAmount(SpellEffectInfo const& /*effectInfo*/, Unit const* /*victim*/, int32& /*amount*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        pctMod *= WEAPON_FACTOR;
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_pal_forge_echo::CalcAmount);
+        CalcHealing += SpellCalcHealingFn(spell_pal_forge_echo::CalcAmount);
+    }
+};
+
+// 85673 - Word of Glory, 85222 - Light of Dawn: Extrication's critical chance, the echoes of Blessing of the Forge, Empyrean Legacy and Afterimage.
+// A triggered echo carries its percent in the custom argument.
+class spell_pal_holy_power_heals : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        using namespace HolyLightsmith;
+        return ValidateSpellInfo({ SPELL_SACRED_WORD, SPELL_RADIANT_AURA, SPELL_LIGHT_OF_DAWN, SPELL_WORD_OF_GLORY, SPELL_AFTERIMAGE_COUNT })
+            && ValidateSpellEffect({ { SPELL_EMPYREAN_LEGACY_HOLY, EFFECT_1 }, { SPELL_AFTERIMAGE, EFFECT_2 } });
+    }
+
+    bool IsWordOfGlory() const { return GetSpellInfo()->Id == HolyLightsmith::SPELL_WORD_OF_GLORY; }
+    int32 const* EchoPct() const { return std::any_cast<int32>(&GetSpell()->m_customArg); }
+
+    void CalcCrit(Unit const* victim, float& chance)
+    {
+        if (AuraEffect const* extrication = GetCaster()->GetAuraEffect(HolyLightsmith::SPELL_EXTRICATION, EFFECT_0))
+            chance += float(extrication->GetAmount() * HolyLightsmith::MissingHealth(victim));
+    }
+
+    void CalcEcho(SpellEffectInfo const& /*effectInfo*/, Unit const* /*victim*/, int32& /*healing*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (int32 const* pct = EchoPct())
+            ApplyPct(pctMod, *pct);
+    }
+
+    void HandleHit()
+    {
+        using namespace HolyLightsmith;
+        Unit* paladin = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!target || _echoed || !paladin->HasAura(SPELL_BLESSING_OF_THE_FORGE_ACTIVE))
+            return;
+        _echoed = true;
+        paladin->CastSpell(target, IsWordOfGlory() ? SPELL_SACRED_WORD : SPELL_RADIANT_AURA, Triggered());
+    }
+
+    void HandleAfterCast()
+    {
+        using namespace HolyLightsmith;
+        if (!IsWordOfGlory() || EchoPct())
+            return;
+        Unit* paladin = GetCaster();
+        Unit* target = GetExplTargetUnit() ? GetExplTargetUnit() : paladin;
+
+        if (paladin->HasAura(SPELL_EMPYREAN_LEGACY_HOLY))
+            if (Aura* ready = paladin->GetAura(SPELL_EMPYREAN_LEGACY_READY))
+            {
+                ready->ModStackAmount(-1);
+                int32 const pct = sSpellMgr->AssertSpellInfo(SPELL_EMPYREAN_LEGACY_HOLY, DIFFICULTY_NONE)->GetEffect(EFFECT_1).CalcValueAsInt(paladin);
+                paladin->CastSpell(paladin, SPELL_LIGHT_OF_DAWN, Triggered().SetCustomArg(pct));
+            }
+
+        AuraEffect const* afterimage = paladin->GetAuraEffect(SPELL_AFTERIMAGE, EFFECT_0);
+        AuraEffect const* spent = paladin->GetAuraEffect(SPELL_AFTERIMAGE, EFFECT_2);
+        Aura* count = paladin->GetAura(SPELL_AFTERIMAGE_COUNT);
+        if (!afterimage || !spent || !count || count->GetStackAmount() < spent->GetAmountAsInt())
+            return;
+        std::vector<Unit*> allies = Paladin1169::PartyAllies(paladin, 40.0f, true);
+        std::erase(allies, target);
+        if (Unit* ally = Paladin1169::LowestHealth(allies))
+        {
+            count->ModStackAmount(-spent->GetAmountAsInt());
+            paladin->CastSpell(ally, SPELL_WORD_OF_GLORY, Triggered().SetCustomArg(afterimage->GetAmountAsInt()));
+        }
+    }
+
+    void Register() override
+    {
+        OnCalcCritChance += SpellOnCalcCritChanceFn(spell_pal_holy_power_heals::CalcCrit);
+        CalcHealing += SpellCalcHealingFn(spell_pal_holy_power_heals::CalcEcho);
+        AfterHit += SpellHitFn(spell_pal_holy_power_heals::HandleHit);
+        AfterCast += SpellCastFn(spell_pal_holy_power_heals::HandleAfterCast);
+    }
+
+    bool _echoed = false;
+};
+
+// 385414 - Afterimage: counts the Holy Power each cast spends in the stacks of 400745.
+class spell_pal_afterimage : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ HolyLightsmith::SPELL_AFTERIMAGE_COUNT });
+    }
+
+    static int32 Spent(ProcEventInfo const& eventInfo)
+    {
+        Spell const* spell = eventInfo.GetProcSpell();
+        return spell ? spell->GetPowerTypeCostAmount(POWER_HOLY_POWER).value_or(0) : 0;
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo) { return Spent(eventInfo) > 0; }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        GetTarget()->CastSpell(GetTarget(), HolyLightsmith::SPELL_AFTERIMAGE_COUNT, HolyLightsmith::Triggered().AddSpellMod(SPELLVALUE_AURA_STACK, Spent(eventInfo)));
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_pal_afterimage::CheckProc);
+        OnProc += AuraProcFn(spell_pal_afterimage::HandleProc);
+    }
+};
+
+// 433718 - Hammer and Anvil, 1241358 - Empyrean Legacy: a critical strike of Judgment, or of the Hammer of Wrath that replaces it, triggers them.
+class spell_pal_judgment_crit_talents : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        using namespace HolyLightsmith;
+        return ValidateSpellInfo({ SPELL_HAMMER_AND_ANVIL_HEAL, SPELL_HAMMER_AND_ANVIL_DAMAGE, SPELL_EMPYREAN_LEGACY_READY });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        static constexpr std::array<uint32, 7> Judgments = { 20271, 275773, 275779, 24275, 1241413, 1279408, 406957 };
+        return eventInfo.GetSpellInfo() && eventInfo.GetActionTarget() && std::ranges::find(Judgments, eventInfo.GetSpellInfo()->Id) != Judgments.end();
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        if (GetId() == HolyLightsmith::SPELL_HAMMER_AND_ANVIL)
+            HolyLightsmith::HammerAndAnvil(GetTarget(), eventInfo.GetActionTarget());
+        else
+            GetTarget()->CastSpell(GetTarget(), HolyLightsmith::SPELL_EMPYREAN_LEGACY_READY, HolyLightsmith::Triggered());
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_pal_judgment_crit_talents::CheckProc);
+        OnProc += AuraProcFn(spell_pal_judgment_crit_talents::HandleProc);
+    }
+};
+
+// 433722 - Hammer and Anvil (heal): up to effect 2 of the talent injured allies.
+class spell_pal_hammer_and_anvil_heal : public SpellScript
+{
+    void FilterTargets(std::list<WorldObject*>& targets)
+    {
+        AuraEffect const* count = GetCaster()->GetAuraEffect(HolyLightsmith::SPELL_HAMMER_AND_ANVIL, EFFECT_2);
+        Trinity::SelectRandomInjuredTargets(targets, count ? count->GetAmountAsInt() : 5, true, GetCaster());
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_pal_hammer_and_anvil_heal::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ALLY);
+    }
+};
+
+// 432496 - Holy Bulwark, 432502 - Sacred Weapon: each that lands sounds Hammer and Anvil (Resounding Strike 1271553); one that fades from the paladin
+// takes effect 0 of Laying Down Arms 432866 off Lay on Hands and grants Infusion of Light.
+class spell_pal_armament_buff : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ HolyLightsmith::SPELL_INFUSION_OF_LIGHT, HolyLightsmith::SPELL_LAY_ON_HANDS });
+    }
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* paladin = GetCaster();
+        if (paladin && paladin->HasAura(HolyLightsmith::SPELL_RESOUNDING_STRIKE) && paladin->HasAura(Paladin1169::SPELL_HOLY_PALADIN_PASSIVE))
+            HolyLightsmith::HammerAndAnvil(paladin, GetTarget());
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* paladin = GetTarget();
+        AuraEffect const* layingDown = GetCasterGUID() == paladin->GetGUID() ? paladin->GetAuraEffect(HolyLightsmith::SPELL_LAYING_DOWN_ARMS, EFFECT_0) : nullptr;
+        if (!layingDown || GetTargetApplication()->GetRemoveMode() == AURA_REMOVE_BY_DEATH)
+            return;
+        paladin->GetSpellHistory()->ModifyCooldown(HolyLightsmith::SPELL_LAY_ON_HANDS, -Milliseconds(layingDown->GetAmountAsInt()));
+        if (paladin->HasAura(Paladin1169::SPELL_HOLY_PALADIN_PASSIVE))
+            paladin->CastSpell(paladin, HolyLightsmith::SPELL_INFUSION_OF_LIGHT, HolyLightsmith::Triggered());
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_pal_armament_buff::HandleApply, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER, AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_pal_armament_buff::HandleRemove, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 432496 - Holy Bulwark: an absorb of effect 1, in tenths of a percent of maximum health, and effect 3 more with each of its ticks.
+class spell_pal_holy_bulwark_absorb : public AuraScript
+{
+    static constexpr uint32 SPELL_ABSORB = 432607;
+
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ SPELL_ABSORB }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_3 } });
+    }
+
+    void Shield(SpellEffIndex effect)
+    {
+        Unit* target = GetTarget();
+        if (Unit* paladin = GetCaster())
+            paladin->CastSpell(target, SPELL_ABSORB, HolyLightsmith::Triggered().AddSpellMod(SPELLVALUE_BASE_POINT0,
+                HolyPaladinRules::BulwarkShield(double(target->GetMaxHealth()), GetSpellInfo()->GetEffect(effect).CalcValue(paladin))));
+    }
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) { Shield(EFFECT_1); }
+
+    void HandlePeriodic(AuraEffect const* /*aurEff*/)
+    {
+        PreventDefaultAction();
+        Shield(EFFECT_3);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_pal_holy_bulwark_absorb::HandleApply, EFFECT_1, SPELL_AURA_PERIODIC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_pal_holy_bulwark_absorb::HandlePeriodic, EFFECT_1, SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+    }
+};
+
+// 432502 - Sacred Weapon: the wielder's spells and abilities have a chance (the client data's procs per minute) to deal 432616 around an enemy or
+// 441590 around an ally, from the paladin.
+class spell_pal_sacred_weapon : public AuraScript
+{
+    static constexpr uint32 SPELL_DAMAGE = 432616;
+    static constexpr uint32 SPELL_HEAL = 441590;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_DAMAGE, SPELL_HEAL });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        return spellInfo && spellInfo->Id != SPELL_DAMAGE && spellInfo->Id != SPELL_HEAL && eventInfo.GetActionTarget() && eventInfo.GetActionTarget()->IsAlive();
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        Unit* target = eventInfo.GetActionTarget();
+        if (Unit* paladin = GetCaster())
+            paladin->CastSpell(target, paladin->IsValidAttackTarget(target) ? SPELL_DAMAGE : SPELL_HEAL, HolyLightsmith::Triggered());
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_pal_sacred_weapon::CheckProc);
+        OnProc += AuraProcFn(spell_pal_sacred_weapon::HandleProc);
+    }
+};
+
+// 432459 - Holy Bulwark, 432472 - Sacred Weapon: Masterwork 1271387 readies effect 0 Lesser Armaments of the same kind.
+class spell_pal_masterwork : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ HolyLightsmith::SPELL_MASTERWORK_BULWARK, HolyLightsmith::SPELL_MASTERWORK_WEAPON });
+    }
+
+    void HandleAfterCast()
+    {
+        using namespace HolyLightsmith;
+        Unit* paladin = GetCaster();
+        if (AuraEffect const* masterwork = paladin->GetAuraEffect(SPELL_MASTERWORK, EFFECT_0))
+            paladin->CastSpell(paladin, GetSpellInfo()->Id == Paladin1169::SPELL_HOLY_BULWARK ? SPELL_MASTERWORK_BULWARK : SPELL_MASTERWORK_WEAPON,
+                Triggered().AddSpellMod(SPELLVALUE_AURA_STACK, masterwork->GetAmountAsInt()));
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_pal_masterwork::HandleAfterCast);
+    }
+};
+
+// 1271383, 1271436 - Masterwork: Holy Shock or Crusader Strike (Blessed Hammer, Hammer of the Righteous) spends a stack on a Lesser Armament.
+class spell_pal_masterwork_ready : public AuraScript
+{
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        // Holy Shock 20473 raises no proc of its own; its hit 25912 and heal 25914 do
+        static constexpr std::array<uint32, 5> Strikes = { 25912, 25914, 35395, 204019, 53595 };
+        return eventInfo.GetSpellInfo() && std::ranges::find(Strikes, eventInfo.GetSpellInfo()->Id) != Strikes.end();
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        Unit* paladin = GetTarget();
+        paladin->CastSpell(paladin, aurEff->GetSpellEffectInfo().TriggerSpell, HolyLightsmith::Triggered());
+        ModStackAmount(-1);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_pal_masterwork_ready::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_pal_masterwork_ready::HandleProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+// 1239002 - Lesser Bulwark, 1239091 - Lesser Weapon: one nearby ally.
+class spell_pal_lesser_armament : public SpellScript
+{
+    void FilterTargets(std::list<WorldObject*>& targets)
+    {
+        Unit* paladin = GetCaster();
+        targets.remove_if([&](WorldObject const* object)
+        {
+            Unit const* unit = object->ToUnit();
+            return !unit || !unit->IsPlayer() || unit == paladin || !unit->IsInRaidWith(paladin) || unit->HasAura(GetSpellInfo()->Id, paladin->GetGUID());
+        });
+        Trinity::Containers::RandomResize(targets, 1);
+        if (targets.empty())
+            targets.push_back(paladin);
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_pal_lesser_armament::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ALLY);
+    }
+};
+
+// 1239091 - Lesser Weapon: the wielder's spells and abilities spend a charge each on damage or healing dealt by the paladin.
+class spell_pal_lesser_weapon : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ HolyLightsmith::SPELL_LESSER_WEAPON_DAMAGE, HolyLightsmith::SPELL_LESSER_WEAPON_HEAL });
+    }
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        SetStackAmount(HolyLightsmith::LESSER_WEAPON_CHARGES);
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo) { return eventInfo.GetActionTarget() && eventInfo.GetActionTarget()->IsAlive(); }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        Unit* target = eventInfo.GetActionTarget();
+        if (Unit* paladin = GetCaster())
+            paladin->CastSpell(target, paladin->IsValidAttackTarget(target) ? HolyLightsmith::SPELL_LESSER_WEAPON_DAMAGE : HolyLightsmith::SPELL_LESSER_WEAPON_HEAL,
+                HolyLightsmith::Triggered());
+        ModStackAmount(-1);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_pal_lesser_weapon::HandleApply, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+        DoCheckProc += AuraCheckProcFn(spell_pal_lesser_weapon::CheckProc);
+        OnProc += AuraProcFn(spell_pal_lesser_weapon::HandleProc);
+    }
+};
+
+// 432616, 441590 - Sacred Weapon (damage, heal): half as much again on a single target (SimulationCraft); Reflection of Radiance 1271466 has effect 0 percent to ready Awakening 414193.
+class spell_pal_sacred_weapon_strike : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ HolyLightsmith::SPELL_AWAKENING_READY });
+    }
+
+    void CalcSingleTarget(SpellEffectInfo const& effectInfo, Unit const* /*victim*/, int32& /*amount*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (GetUnitTargetCountForEffect(effectInfo.EffectIndex) == 1)
+            AddPct(pctMod, 50);
+    }
+
+    void HandleAfterCast()
+    {
+        Unit* paladin = GetCaster();
+        AuraEffect const* reflection = paladin->GetAuraEffect(HolyLightsmith::SPELL_REFLECTION_OF_RADIANCE, EFFECT_0);
+        if (reflection && paladin->HasAura(Paladin1169::SPELL_HOLY_PALADIN_PASSIVE) && roll_chance(float(reflection->GetAmount())))
+            paladin->CastSpell(paladin, HolyLightsmith::SPELL_AWAKENING_READY, HolyLightsmith::Triggered());
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_pal_sacred_weapon_strike::CalcSingleTarget);
+        CalcHealing += SpellCalcHealingFn(spell_pal_sacred_weapon_strike::CalcSingleTarget);
+        AfterCast += SpellCastFn(spell_pal_sacred_weapon_strike::HandleAfterCast);
+    }
+};
+
+// 414193 - Awakening: spent by the Judgment it empowers.
+class spell_pal_awakening_ready : public AuraScript
+{
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        return eventInfo.GetProcSpell() && eventInfo.GetProcSpell()->m_appliedMods.contains(GetAura());
+    }
+
+    void HandleProc(ProcEventInfo& /*eventInfo*/) { ModStackAmount(-1); }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_pal_awakening_ready::CheckProc);
+        OnProc += AuraProcFn(spell_pal_awakening_ready::HandleProc);
+    }
+};
+
+// 432964 - Divine Inspiration: an armament for a nearby ally, the two kinds in turn.
+class spell_pal_divine_inspiration : public AuraScript
+{
+    void HandleProc(ProcEventInfo& /*eventInfo*/)
+    {
+        Unit* paladin = GetTarget();
+        std::vector<Unit*> allies = Paladin1169::PartyAllies(paladin, 40.0f, false);
+        Unit* ally = allies.empty() ? paladin : Trinity::Containers::SelectRandomContainerElement(allies);
+        uint32 const buff = _bulwarkNext ? Paladin1169::SPELL_HOLY_BULWARK_BUFF : Paladin1169::SPELL_SACRED_WEAPON_BUFF;
+        _bulwarkNext = !_bulwarkNext;
+        paladin->CastSpell(ally, buff, HolyLightsmith::Triggered());
+        Paladin1169::ShareArmament(paladin, ally, buff);
+    }
+
+    void Register() override
+    {
+        OnProc += AuraProcFn(spell_pal_divine_inspiration::HandleProc);
+    }
+
+    bool _bulwarkNext = roll_chance(50.0f);
+};
+
+// 53563 - Beacon of Light: effect 3's damage reduction belongs to Light's Protection 461243; effect 5's period feeds Glistening Radiance 1241805, an
+// absorb of its effect 0 percent of maximum health while the ally is at full health, up to its effect 1 percent.
+class spell_pal_holy_beacon_talents : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ HolyLightsmith::SPELL_GLISTENING_RADIANCE_ABSORB });
+    }
+
+    void CalcReduction(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/)
+    {
+        Unit* paladin = GetCaster();
+        AuraEffect const* protection = paladin ? paladin->GetAuraEffect(HolyLightsmith::SPELL_LIGHTS_PROTECTION, EFFECT_0) : nullptr;
+        amount = protection ? -protection->GetAmount() : 0.0;
+    }
+
+    void HandlePeriodic(AuraEffect const* /*aurEff*/)
+    {
+        Unit* ally = GetTarget();
+        Unit* paladin = GetCaster();
+        AuraEffect const* glistening = paladin && ally->IsFullHealth() ? paladin->GetAuraEffect(HolyLightsmith::SPELL_GLISTENING_RADIANCE, EFFECT_0) : nullptr;
+        if (glistening)
+            paladin->CastSpell(ally, HolyLightsmith::SPELL_GLISTENING_RADIANCE_ABSORB,
+                HolyLightsmith::Triggered().AddSpellMod(SPELLVALUE_BASE_POINT0, CalculatePct(double(ally->GetMaxHealth()), glistening->GetAmount())));
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_pal_holy_beacon_talents::CalcReduction, EFFECT_3, SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_pal_holy_beacon_talents::HandlePeriodic, EFFECT_5, SPELL_AURA_PERIODIC_DUMMY);
+    }
+};
+
+// 1241866 - Glistening Radiance: what is left of the last one adds up to effect 1 of the talent, in percent of maximum health.
+class spell_pal_glistening_radiance_absorb : public AuraScript
+{
+    void CapAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/)
+    {
+        Unit* paladin = GetCaster();
+        if (AuraEffect const* cap = paladin ? paladin->GetAuraEffect(HolyLightsmith::SPELL_GLISTENING_RADIANCE, EFFECT_1) : nullptr)
+            amount = HolyPaladinRules::GlisteningAbsorb(amount, double(GetUnitOwner()->GetMaxHealth()), cap->GetAmount());
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_pal_glistening_radiance_absorb::CapAmount, EFFECT_0, SPELL_AURA_SCHOOL_ABSORB);
+    }
+};
+
+// 1277651 - Rising Sunlight: up to effect 1 percent more healing by the average health of the allies with Beacon of Light.
+class spell_pal_rising_sunlight : public AuraScript
+{
+    void HandlePeriodic(AuraEffect const* aurEff)
+    {
+        Unit* paladin = GetTarget();
+        double sum = 0.0;
+        uint32 count = 0;
+        for (Unit* ally : Paladin1169::PartyAllies(paladin, 100.0f, true))
+            if (ally->HasAura(HolyLightsmith::SPELL_BEACON_OF_LIGHT_AURA, paladin->GetGUID()))
+            {
+                sum += ally->GetHealthPct();
+                ++count;
+            }
+        int32 const bonus = int32(std::lround(HolyPaladinRules::RisingSunlightPct(aurEff->GetAmount(), sum, count)));
+        for (SpellEffIndex index : { EFFECT_0, EFFECT_2 })
+            if (AuraEffect* healing = GetEffect(index); healing && healing->GetAmountAsInt() != bonus)
+                healing->ChangeAmount(bonus);
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_pal_rising_sunlight::HandlePeriodic, EFFECT_1, SPELL_AURA_PERIODIC_DUMMY);
+    }
+};
+
+// 1241945 - Blessing of Dusk: up to effect 0 percent less damage taken by missing health.
+class spell_pal_blessing_of_dusk : public AuraScript
+{
+    void HandlePeriodic(AuraEffect const* aurEff)
+    {
+        int32 const reduction = -int32(std::lround(aurEff->GetAmount() * HolyLightsmith::MissingHealth(GetTarget())));
+        if (AuraEffect* taken = GetEffect(EFFECT_1); taken && taken->GetAmountAsInt() != reduction)
+            taken->ChangeAmount(reduction);
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_pal_blessing_of_dusk::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
+    }
+};
+
+// 1241413 - Hammer of Wrath: Vengeful Wrath 1241958 adds up to its effect 0 percent damage by the target's missing health.
+class spell_pal_vengeful_wrath : public SpellScript
+{
+    void CalcMissingHealth(SpellEffectInfo const& /*effectInfo*/, Unit const* victim, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (AuraEffect const* vengeful = GetCaster()->GetAuraEffect(HolyLightsmith::SPELL_VENGEFUL_WRATH, EFFECT_0))
+            AddPct(pctMod, vengeful->GetAmount() * HolyLightsmith::MissingHealth(victim));
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_pal_vengeful_wrath::CalcMissingHealth);
+    }
+};
+
+// 1044 - Blessing of Freedom: with Unbound Freedom 305394 the paladin receives it as well when it goes to another.
+class spell_pal_unbound_freedom : public SpellScript
+{
+    void HandleAfterCast()
+    {
+        Unit* paladin = GetCaster();
+        if (GetExplTargetUnit() && GetExplTargetUnit() != paladin && paladin->HasAura(HolyLightsmith::SPELL_UNBOUND_FREEDOM))
+            paladin->CastSpell(paladin, HolyLightsmith::SPELL_BLESSING_OF_FREEDOM, HolyLightsmith::Triggered());
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_pal_unbound_freedom::HandleAfterCast);
+    }
+};
+
 void AddSC_paladin_spell_scripts()
 {
     RegisterSpellScript(spell_pal_cleanse);
@@ -6508,4 +7175,27 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_rush_of_light);
     RegisterSpellScript(spell_pal_will_of_the_dawn);
     RegisterSpellScript(spell_pal_templar_slash);
+    RegisterSpellScript(spell_pal_holy_avenging_wrath);
+    RegisterSpellScript(spell_pal_forges_reckoning);
+    RegisterSpellScript(spell_pal_forge_echo);
+    RegisterSpellScript(spell_pal_holy_power_heals);
+    RegisterSpellScript(spell_pal_afterimage);
+    RegisterSpellScript(spell_pal_judgment_crit_talents);
+    RegisterSpellScript(spell_pal_hammer_and_anvil_heal);
+    RegisterSpellScript(spell_pal_armament_buff);
+    RegisterSpellScript(spell_pal_holy_bulwark_absorb);
+    RegisterSpellScript(spell_pal_sacred_weapon);
+    RegisterSpellScript(spell_pal_masterwork);
+    RegisterSpellScript(spell_pal_masterwork_ready);
+    RegisterSpellScript(spell_pal_lesser_armament);
+    RegisterSpellScript(spell_pal_lesser_weapon);
+    RegisterSpellScript(spell_pal_sacred_weapon_strike);
+    RegisterSpellScript(spell_pal_awakening_ready);
+    RegisterSpellScript(spell_pal_divine_inspiration);
+    RegisterSpellScript(spell_pal_holy_beacon_talents);
+    RegisterSpellScript(spell_pal_glistening_radiance_absorb);
+    RegisterSpellScript(spell_pal_rising_sunlight);
+    RegisterSpellScript(spell_pal_blessing_of_dusk);
+    RegisterSpellScript(spell_pal_vengeful_wrath);
+    RegisterSpellScript(spell_pal_unbound_freedom);
 }

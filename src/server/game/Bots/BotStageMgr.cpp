@@ -1016,6 +1016,8 @@ std::string BotStageMgr::RunCommand(std::string const& command, bool& ok) const
     return OneLine(reply);
 }
 
+constexpr uint32 SPELL_RUNEFORGING = 53428;
+
 bool BotStageMgr::IsGearPinned(ObjectGuid guid) const
 {
     std::lock_guard<std::mutex> guard(_pinnedLock);
@@ -1034,6 +1036,11 @@ void BotStageMgr::SetGearPinned(ObjectGuid guid, bool pinned)
 
 bool BotStageMgr::ApplyGear(Player* bot, BotStageAction const& action, std::string& reply)
 {
+    // Runeforging comes from a quest of the death knights' starting zone, which a bot made at a higher level never plays; the core applies no
+    // weapon rune to a wearer without the skill.
+    if (bot->GetClass() == CLASS_DEATH_KNIGHT && !bot->HasSpell(SPELL_RUNEFORGING))
+        bot->LearnSpell(SPELL_RUNEFORGING, false);
+
     SetGearPinned(bot->GetGUID(), true);
 
     auto matches = [&](Item const* item, BotStageGearSlot const& want)

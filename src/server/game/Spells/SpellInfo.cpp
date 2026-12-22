@@ -2098,7 +2098,6 @@ bool SpellInfo::IsAuraExclusiveBySpecificWith(SpellInfo const* spellInfo) const
         case SPELL_SPECIFIC_MAGE_ARMOR:
         case SPELL_SPECIFIC_ELEMENTAL_SHIELD:
         case SPELL_SPECIFIC_MAGE_POLYMORPH:
-        case SPELL_SPECIFIC_PRESENCE:
         case SPELL_SPECIFIC_CHARM:
         case SPELL_SPECIFIC_SCROLL:
         case SPELL_SPECIFIC_WARRIOR_ENRAGE:
@@ -3006,10 +3005,6 @@ void SpellInfo::_LoadSpellSpecific()
 
                 break;
             }
-            case SPELLFAMILY_DEATHKNIGHT:
-                if (Id == 48266 || Id == 48263 || Id == 48265)
-                    return SPELL_SPECIFIC_PRESENCE;
-                break;
         }
 
         for (SpellEffectInfo const& effect : GetEffects())

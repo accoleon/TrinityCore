@@ -1,0 +1,107 @@
+paladin-holy
+spell    name                               kind           verdict             source; proof
+321076   Kyrian                             class-passive  no effect here      no reader needed; covenant, player-versus-player, other specialization or mount marker
+321077   Night Fae                          class-passive  no effect here      no reader needed; covenant, player-versus-player, other specialization or mount marker
+321078   Necrolord                          class-passive  no effect here      no reader needed; covenant, player-versus-player, other specialization or mount marker
+321079   Venthyr                            class-passive  no effect here      no reader needed; covenant, player-versus-player, other specialization or mount marker
+385633   Auras of the Resolute              granted        works from data     client data; applied by the core; measured: hit_taken.melee 884154 from 933703, hit_taken.spell 884154 from 933703
+432821   Shared Resolve                     hero           OPEN                client data; Shared Resolve has no reader
+432866   Laying Down Arms                   hero           missing, corrected  client data, log; script read
+432964   Divine Inspiration                 hero           missing, corrected  SimulationCraft (0.55 a minute); no rate in the client data
+433011   Blessing of the Forge              hero           missing, corrected  client data, log; with 114 of 114 logged Shields of the Righteous; its three echoes carry one factor of 2.45 fitted to the log (no source in the client data): 40.4k staged, log 43.1k
+433718   Hammer and Anvil                   hero           missing, corrected  client data, log; heal median 10.3k staged, log 11.8k
+469886   Authoritative Rebuke               hero           OPEN                client data; Authoritative Rebuke has no reader
+1271387  Masterwork                         hero           missing, corrected  client data, log; script read; the armaments' use is counted below
+1271466  Reflection of Radiance             hero           missing, corrected  client data; script read
+1271553  Resounding Strike                  hero           missing, corrected  client data; script read
+137029   Holy Paladin                       spec-passive   works from data     client data; applied by the core; measured: spell.114165.cost.0 6500 from 0, spell.114852.e0.damage 2893952 from 1158044
+289941   Holy Shock                         spec-passive   works from data     client data; the modifiers apply; the flagged effect names no spell of this loadout or is text only
+428076   Holy Paladin                       spec-passive   no effect here      no reader needed; covenant, player-versus-player, other specialization or mount marker
+462092   Paladin                            spec-passive   no effect here      no reader needed; covenant, player-versus-player, other specialization or mount marker
+462093   Holy Paladin                       spec-passive   no effect here      no reader needed; covenant, player-versus-player, other specialization or mount marker
+1258016  Holy Paladin                       spec-passive   works from data     client data; applied by the core; measured: armor 4549 from 4874, attack_power 4155.9 from 1045.8
+31821    Aura Mastery                       talent         works from data     client data; applied by the core; measured: spell.31821.cooldown_ms 150000 from 0
+53376    Sanctified Wrath                   talent         works from data     client data; applied by the core; measured: spell.1316624.duration_ms 18000 from 12000, spell.216331.duration_ms 15000 from 10000
+53576    Infusion of Light                  talent         works from data     client data; the modifiers apply; the flagged effect names no spell of this loadout or is text only
+156910   Beacon of Faith                    talent         OPEN                log; the player never cast a second beacon; Beacon of Faith's own beacon is not checked
+157047   Saved by the Light                 talent         OPEN                client data; Saved by the Light has no reader; 1.2M in the log
+204054   Consecrated Ground                 talent         works from data     client data; radius 8 to 9.2 yd; measured: spell.1228455.e0.radius 9.2 from 8, spell.1310389.e0.radius 23 from 20
+385414   Afterimage                         talent         missing, corrected  client data; count aura 400745 seen staged
+385427   Obduracy                           talent         works from data     client data; applied by the core; measured: run_speed 1.2 from 1.2
+385515   Holy Aegis                         talent         works from data     client data; applied by the core; measured: armor 4549 from 4374, crit_melee 26.2 from 22.2
+387781   Commanding Light                   talent         works from data     client data; applied by the core; measured: spell.1244878.e1.value 25 from 20, spell.465402.e0.value 15 from 10
+461243   Light's Protection                 talent         wrong, corrected    client data; every beacon reduced damage without the talent
+461278   Extrication                        talent         missing, corrected  client data; script read
+469439   Inspired Guard                     talent         works from data     client data; applied by the core; measured: spell.1261559.e1.value 15 from 0, spell.31850.e3.value 15 from 0
+1241358  Empyrean Legacy                    talent         missing, corrected  client data, log; Light of Dawn at 30 % after Word of Glory
+1241511  Call of the Righteous              talent         works from data     client data; applied by the core; measured: spell.1316624.duration_ms 18000 from 30000, spell.216331.duration_ms 15000 from 22500
+1241805  Glistening Radiance                talent         missing, corrected  client data, log; absorb staged
+1241945  Blessing of Dusk                   talent         missing, corrected  client data; script read
+1241958  Vengeful Wrath                     talent         missing, corrected  client data; script read
+1242008  Hand of Divinity                   talent         missing, corrected  client data, log; two instant Holy Lights a wings
+1277443  Armory of Light                    talent         OPEN                client data; Armory of Light: the block chance has no reader; 1.7M in the log
+1277651  Rising Sunlight                    talent         missing, corrected  client data; script read; measured: spell.119952.e0.heal 2213825 from 2012568, spell.1215534.e0.heal 2219921 from 2018110
+82242    Parry                              class-passive  works from data     client data; applied by the core
+115675   Boundless Conviction               class-passive  works from data     client data; applied by the core; measured: max_power.9 5 from 3
+123830   Block                              class-passive  works from data     client data; applied by the core
+137026   Paladin                            class-passive  works from data     client data; applied by the core; measured: block 10 from 3, power_regen.0 2000 from 3125
+327977   Judgment                           class-passive  works from data     client data; applied by the core; measured: spell.1241413.e0.damage 8498847 from 5665898, spell.20271.e0.damage 5656602 from 3771068
+433568   Rite of Sanctification             hero           works from data     client data; applied by the core
+86103    Plate Specialization               spec-passive   works from data     client data; applied by the core; measured: attack_power 4155.9 from 3976.3, healing_power 3468 from 3303
+162701   Stat Negation Aura - Intellect Hea spec-passive   works from data     client data; applied by the core; measured: parry 6.4 from 13.5, stat.0 644 from 2219
+376996   Seasoned Warhorse                  spec-passive   works from data     client data; applied by the core; measured: spell.1249130.duration_ms 8000 from 6000, spell.1289616.duration_ms 5000 from 3000
+1044     Blessing of Freedom                talent         works from data     client data; applied by the core; measured: spell.1044.cooldown_ms 1500 from 0
+114154   Unbreakable Spirit                 talent         works from data     client data; applied by the core; measured: spell.498.cooldown_ms 41999 from 60000, spell.633.cooldown_ms 252000 from 360000
+230332   Cavalier                           talent         works from data     client data; applied by the core; measured: spell.190784.charges 2 from 1, spell.433693.charges 2 from 1
+234299   Fist of Justice                    talent         works from data     client data; applied by the core; measured: spell.853.cooldown_ms 30000 from 45000
+305394   Unbound Freedom                    talent         missing, corrected  client data, log; log: both freed by one Blessing of Freedom; measured: spell.1044.e2.value 30 from 0, spell.305395.e2.value 30 from 0
+379391   Quickened Invocation               talent         works from data     client data; applied by the core; measured: spell.375576.cooldown_ms 30000 from 45000, spell.432459.charge_ms 45000 from 60000
+384909   Improved Blessing of Protection    talent         works from data     client data; applied by the core; measured: spell.1022.charge_ms 240000 from 300000
+385450   Seal of Might                      talent         works from data     client data; applied by the core; measured: attack_power 4155.9 from 4009.9, healing_power 3468 from 3334
+392907   Inflorescence of the Sunwell       talent         works from data     client data; applied by the core; measured: spell.458213.op.proc_charges 1001 from 0, spell.54149.op.proc_charges 1001 from 0
+392911   Unwavering Spirit                  talent         works from data     client data; applied by the core; measured: spell.31821.cooldown_ms 150000 from 180000
+402964   Sanctified Plates                  talent         works from data     client data; applied by the core; measured: armor 4549 from 4062, max_health 962280 from 907820
+414720   Tirion's Devotion                  talent         works from data     client data; applied by the core; measured: spell.633.cooldown_ms 252000 from 419999
+417855   Awestruck                          talent         works from data     client data; applied by the core; measured: spell.19750.crit_damage 2200000 from 2000000, spell.19750.crit_heal 2200000 from 2000000
+1270916  Divine Favor                       talent         works from data     client data; applied by the core; measured: spell.82326.cast_ms 1700.0 from 2000, spell.82326.cost.0 23624 from 26250
+633      Lay on Hands                       granted        has a script        the core's script; there before this run, not measured again; measured: spell.633.cooldown_ms 252000 from 0
+190784   Divine Steed                       granted        has a script        the core's script; there before this run, not measured again; measured: spell.190784.cooldown_ms 750 from 0
+427445   Light's Guidance                   granted        has a script        the core's script; there before this run, not measured again
+431377   Dawnlight                          granted        works from data     client data; applied by the core
+1289728  Holy Armaments                     granted        has a script        the core's script; there before this run, not measured again
+432802   Solidarity                         hero           wrong, corrected    client data, log; works; Holy Bulwark's and Sacred Weapon's own effects were missing
+432919   Valiance                           hero           works from data     client data; applied by the core
+433106   Divine Guidance                    hero           has a script        the core's script; there before this run, not measured again
+53651    Light's Beacon                     spec-passive   has a script        the core's script; there before this run, not measured again
+183997   Mastery: Lightbringer              spec-passive   has a script        the core's script; there before this run, not measured again; measured: spell.114852.e1.heal 4320043 from 2897878, spell.114871.e0.heal 4451679 from 2986179
+231642   Tower of Radiance                  spec-passive   has a script        the core's script; there before this run, not measured again
+315867   Judgment                           spec-passive   works from data     client data; applied by the core
+1022     Blessing of Protection             talent         has a script        the core's script; there before this run, not measured again; measured: spell.1022.cooldown_ms 1500 from 0
+6940     Blessing of Sacrifice              talent         has a script        the core's script; there before this run, not measured again; measured: spell.6940.cooldown_ms 120000 from 0
+20473    Holy Shock                         talent         has a script        the core's script; there before this run, not measured again
+31884    Avenging Wrath                     talent         has a script        the core's script; there before this run, not measured again
+85222    Light of Dawn                      talent         has a script        the core's script; there before this run, not measured again
+115750   Blinding Light                     talent         has a script        the core's script; there before this run, not measured again; measured: spell.115750.cooldown_ms 90000 from 0
+196926   Crusader's Might                   talent         has a script        the core's script; there before this run, not measured again
+197446   Beacon of the Lightbringer         talent         works from data     client data; applied by the core
+199422   Holy Ritual                        talent         works from data     client data; applied by the core
+223817   Divine Purpose                     talent         has a script        the core's script; there before this run, not measured again
+231644   Greater Judgment                   talent         works from data     client data; applied by the core
+375576   Divine Toll                        talent         has a script        the core's script; there before this run, not measured again; measured: spell.375576.cooldown_ms 30000 from 0
+387786   Moment of Compassion               talent         works from data     client data; applied by the core
+387808   Divine Revelations                 talent         has a script        the core's script; there before this run, not measured again
+393024   Improved Cleanse                   talent         works from data     client data; applied by the core
+404357   Guided Prayer                      talent         has a script        the core's script; there before this run, not measured again
+406101   Faith's Armor                      talent         has a script        the core's script; there before this run, not measured again
+406468   Lightforged Blessing               talent         works from data     client data; applied by the core
+414073   Light's Conviction                 talent         works from data     client data; applied by the core; measured: spell.20473.charges 2 from 1
+414113   Righteous Judgment                 talent         works from data     client data; applied by the core
+414443   Shining Righteousness              talent         works from data     client data; applied by the core
+469434   Selfless Healer                    talent         has a script        the core's script; there before this run, not measured again
+1241288  Hammer of Wrath                    talent         works from data     client data; applied by the core
+1245368  Beacon of the Savior               talent         has a script        the core's script; there before this run, not measured again
+1271016  Seek Deliverance                   talent         works from data     client data; applied by the core; measured: mastery 32.7 from 27.7, spell.114852.e1.heal 4320043 from 4102702
+54149    12.1 set: Infusion of Light                       OPEN                log; 155 of 222 logged Infusions have no source found; the set is the likely one
+1291894  trinket Soulcoiler Ritual Vessel                  has a script        the core's script; barrier absorbs staged
+1295775  trinket Preternatural Antivenom                   missing, corrected  client data, log; 28.3M of logged healing; pool 346k times the healer's bonuses, log 392k-419k
+counts: OPEN 6, has a script 23, missing, corrected 17, no effect here 7, works from data 49, wrong, corrected 2

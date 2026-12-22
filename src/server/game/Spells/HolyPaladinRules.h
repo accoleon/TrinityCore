@@ -1,0 +1,39 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef TRINITY_HOLY_PALADIN_RULES_H
+#define TRINITY_HOLY_PALADIN_RULES_H
+
+#include <algorithm>
+
+/// The arithmetic of the Holy Paladin effects in spell_paladin.cpp. tests/game/HolyPaladinRules.cpp checks it offline.
+namespace HolyPaladinRules
+{
+    /// Holy Bulwark 432496 states its absorbs in tenths of a percent of the wielder's maximum health.
+    constexpr double BulwarkShield(double maxHealth, double tenths) { return maxHealth * tenths / 1000.0; }
+
+    /// The part of its health a unit misses, 0 to 1.
+    constexpr double MissingHealth(double healthPct) { return std::clamp((100.0 - healthPct) / 100.0, 0.0, 1.0); }
+
+    /// Rising Sunlight 1277651: \a maxPct by the average health of the \a count allies with a beacon; none without one.
+    constexpr double RisingSunlightPct(double maxPct, double healthPctSum, unsigned count) { return count ? maxPct * healthPctSum / count / 100.0 : 0.0; }
+
+    /// Glistening Radiance 1241866: what is left of the last absorb adds up to \a capPct of maximum health.
+    constexpr double GlisteningAbsorb(double absorb, double maxHealth, double capPct) { return std::min(absorb, maxHealth * capPct / 100.0); }
+}
+
+#endif

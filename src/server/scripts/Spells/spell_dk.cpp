@@ -27,6 +27,7 @@
 #include "CellImpl.h"
 #include "Containers.h"
 #include "GridNotifiersImpl.h"
+#include "BloodDeathKnightRules.h"
 #include "GameTime.h"
 #include "Item.h"
 #include "Log.h"
@@ -40,6 +41,7 @@
 #include "SpellMgr.h"
 #include "SpellScript.h"
 #include "TemporarySummon.h"
+#include <algorithm>
 #include <array>
 #include <numeric>
 
@@ -62,7 +64,11 @@ enum DeathKnightSpells
     SPELL_DK_BLOOD_DRAW_DEBUFF                  = 374609,
     SPELL_DK_BLOOD_PLAGUE                       = 55078,
     SPELL_DK_BLOOD_SHIELD_ABSORB                = 77535,
+    SPELL_DK_BLOOD_SOAKED_GROUND                = 434033,
+    SPELL_DK_BLOOD_SOAKED_GROUND_BUFF           = 434034,
     SPELL_DK_BLOOD_SHIELD_MASTERY               = 77513,
+    SPELL_DK_BLOODY_FORTITUDE                   = 434136,
+    SPELL_DK_BONE_COLLECTOR                     = 458572,
     SPELL_DK_BONE_SHIELD                        = 195181,
     SPELL_DK_BREATH_OF_SINDRAGOSA               = 152279,
     SPELL_DK_BRITTLE_DEBUFF                     = 374557,
@@ -96,8 +102,10 @@ enum DeathKnightSpells
     SPELL_DK_GRIP_OF_THE_DEAD_SNARE             = 273977,
     SPELL_DK_HEARTBREAKER_ENERGIZE              = 210738,
     SPELL_DK_HEARTBREAKER_TALENT                = 221536,
+    SPELL_DK_HEMOSTASIS                         = 273947,
     SPELL_DK_ICE_PRISON_ROOT                    = 454787,
     SPELL_DK_ICE_PRISON_TALENT                  = 454786,
+    SPELL_DK_ICEBOUND_FORTITUDE                 = 48792,
     SPELL_DK_KILLING_MACHINE_PROC               = 51124,
     SPELL_DK_LESSER_GHOUL_BUFF                  = 1254252,
     SPELL_DK_LESSER_GHOUL_SUMMON                = 275430,
@@ -110,6 +118,7 @@ enum DeathKnightSpells
     SPELL_DK_RAISE_DEAD_MARKER                  = 1242866,
     SPELL_DK_REAPER_OF_SOULS_PROC               = 469172,
     SPELL_DK_RECENTLY_USED_DEATH_STRIKE         = 180612,
+    SPELL_DK_RUNE_OF_SANGUINATION               = 326801,
     SPELL_DK_RUNE_OF_SANGUINATION_SATIATED      = 326809,
     SPELL_DK_RUNIC_CORRUPTION                   = 51460,
     SPELL_DK_RUNIC_POWER_ENERGIZE               = 49088,
@@ -125,6 +134,8 @@ enum DeathKnightSpells
     SPELL_DK_SUBDUING_GRASP_TALENT              = 454822,
     SPELL_DK_UNHOLY                             = 137007,
     SPELL_DK_UNHOLY_VIGOR                       = 196263,
+    SPELL_DK_UNHOLY_BOND                        = 374261,
+    SPELL_DK_VAMPIRIC_BLOOD                     = 55233,
     SPELL_DK_VESTIGIAL_SHELL_TALENT             = 454851,
     SPELL_DK_VESTIGIAL_SHELL                    = 454863,
     SPELL_DH_VORACIOUS_LEECH                    = 274009,
@@ -491,9 +502,41 @@ class spell_dk_blood_boil : public SpellScript
         GetCaster()->CastSpell(GetHitUnit(), SPELL_DK_BLOOD_PLAGUE, true);
     }
 
+    bool IsEcho() const { return GetSpell()->m_customArg.has_value(); }
+
+    void RememberBoilingPoint()
+    {
+        _empowered = !IsEcho() && GetCaster()->HasAura(SPELL_BOILING_POINT);
+    }
+
+    // An empowered Blood Boil spends the buff and leaves the echo behind; an echo still waiting strikes now.
+    void HandleBoilingPoint()
+    {
+        if (!_empowered)
+            return;
+        Unit* caster = GetCaster();
+        caster->RemoveAurasDueToSpell(SPELL_BOILING_POINT);
+        caster->RemoveAurasDueToSpell(SPELL_BOILING_POINT_ECHO);
+        caster->CastSpell(caster, SPELL_BOILING_POINT_ECHO, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+    }
+
+    // The buff is gone when the echo strikes.
+    void CalcEchoDamage(SpellEffectInfo const& /*effectInfo*/, Unit const* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (IsEcho() && !GetCaster()->HasAura(SPELL_BOILING_POINT))
+            AddPct(pctMod, sSpellMgr->AssertSpellInfo(SPELL_BOILING_POINT, DIFFICULTY_NONE)->GetEffect(EFFECT_0).CalcValue(GetCaster()));
+    }
+
+    static constexpr uint32 SPELL_BOILING_POINT = 1265968;
+    static constexpr uint32 SPELL_BOILING_POINT_ECHO = 1265982;
+    bool _empowered = false;
+
     void Register() override
     {
         OnHit += SpellHitFn(spell_dk_blood_boil::HandleEffect);
+        BeforeCast += SpellCastFn(spell_dk_blood_boil::RememberBoilingPoint);
+        AfterCast += SpellCastFn(spell_dk_blood_boil::HandleBoilingPoint);
+        CalcDamage += SpellCalcDamageFn(spell_dk_blood_boil::CalcEchoDamage);
     }
 };
 
@@ -659,7 +702,9 @@ class spell_dk_crimson_scourge : public AuraScript
 
     static bool CheckProc(AuraScript const&, AuraEffect const* /*aurEff*/, ProcEventInfo const& procInfo)
     {
-        return procInfo.GetActionTarget()->HasAura(SPELL_DK_BLOOD_PLAGUE, procInfo.GetActor()->GetGUID());
+        // no proc while a Death and Decay of the death knight's own is out: the logged swings of its 10 sec have none, those after it one in four
+        return procInfo.GetActionTarget()->HasAura(SPELL_DK_BLOOD_PLAGUE, procInfo.GetActor()->GetGUID())
+            && procInfo.GetActor()->GetAreaTriggers(SPELL_DK_DEATH_AND_DECAY).empty();
     }
 
     static void HandleProc(AuraScript const&, AuraEffect const* /*aurEff*/, ProcEventInfo const& eventInfo)
@@ -706,6 +751,15 @@ static void DancingRuneWeaponBuffs(Unit* target, int32 duration)
     }
 }
 
+// What Rune of Sanguination 326801 makes of the main hand's Death Strike on \a victim.
+double DeathStrikeRuneforgeFactor(Unit const* caster, Unit const* victim)
+{
+    if (!caster->HasAura(SPELL_DK_RUNE_OF_SANGUINATION))
+        return 1.0;
+    AuraEffect const* unholyBond = caster->GetAuraEffect(SPELL_DK_UNHOLY_BOND, EFFECT_0);
+    return BloodDeathKnightRules::SanguinationFactor(victim->GetHealthPct(), unholyBond ? unholyBond->GetAmount() : 0.0);
+}
+
 // 49028 - Dancing Rune Weapon
 // 1264353 - Dancing Rune Weapon (summoned by Dance of Midnight 1264351)
 // Both put the same proc aura on the death knight. Each one mirrors the damage of the death knight's abilities through the rune
@@ -716,12 +770,34 @@ class spell_dk_dancing_rune_weapon : public AuraScript
     static constexpr uint32 SPELL_DANCING_RUNE_WEAPON = 49028;
     static constexpr uint32 SPELL_GIFT_OF_THE_SANLAYN_TALENT = 434152;
     static constexpr uint32 SPELL_GIFT_OF_THE_SANLAYN = 434153;
+    static constexpr uint32 SPELL_INSATIABLE_BLADE = 377637;
+    static constexpr uint32 SPELL_TRANSFUSION_BUFF = 1265577;
+    static constexpr uint32 SPELL_DEATH_STRIKE = 49998;
+
+    /// The abilities a rune weapon repeats: not the damage over time, the area on the ground or what a talent adds to a strike.
+    static bool IsMirrored(uint32 spellId)
+    {
+        switch (spellId)
+        {
+            case SPELL_DEATH_STRIKE:
+            case 50842:  // Blood Boil
+            case 195182: // Marrowrend
+            case 195292: // Death's Caress
+            case 206930: // Heart Strike
+            case 433895: // Vampiric Strike
+            case 460501: // Heart Strike (Bloodied Blade)
+                return true;
+            default:
+                return false;
+        }
+    }
 
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
         if (!sObjectMgr->GetCreatureTemplate(NPC_DK_DANCING_RUNE_WEAPON))
             return false;
-        return ValidateSpellInfo({ 81256, 1264407, SPELL_GIFT_OF_THE_SANLAYN });
+        return ValidateSpellInfo({ 81256, 1264407, SPELL_GIFT_OF_THE_SANLAYN, SPELL_DK_BONE_SHIELD })
+            && ValidateSpellEffect({ { SPELL_INSATIABLE_BLADE, EFFECT_1 }, { SPELL_TRANSFUSION_BUFF, EFFECT_2 } });
     }
 
     void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
@@ -733,6 +809,11 @@ class spell_dk_dancing_rune_weapon : public AuraScript
         Unit* target = GetTarget();
         int32 const duration = GetDuration();
         DancingRuneWeaponBuffs(target, duration);
+
+        // Insatiable Blade 377637: the cast generates effect 1 charges of Bone Shield
+        if (SpellInfo const* insatiable = target->HasAura(SPELL_INSATIABLE_BLADE) ? sSpellMgr->GetSpellInfo(SPELL_INSATIABLE_BLADE, DIFFICULTY_NONE) : nullptr)
+            for (int32 i = 0; i < insatiable->GetEffect(EFFECT_1).CalcValueAsInt(target); ++i)
+                target->CastSpell(target, SPELL_DK_BONE_SHIELD, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
 
         if (target->HasAura(SPELL_GIFT_OF_THE_SANLAYN_TALENT))
         {
@@ -753,7 +834,7 @@ class spell_dk_dancing_rune_weapon : public AuraScript
             GetTarget()->RemoveAurasDueToSpell(SPELL_GIFT_OF_THE_SANLAYN);
     }
 
-    // The mirrored hit is a port of the old switch hack in Unit.cpp: half the death knight's damage, dealt by each rune weapon.
+    // Each rune weapon repeats the hit on the enemy it struck (BloodDeathKnightRules::RuneWeaponShare).
     void HandleProc(AuraEffect* /*aurEff*/, ProcEventInfo& eventInfo)
     {
         PreventDefaultAction();
@@ -762,14 +843,13 @@ class spell_dk_dancing_rune_weapon : public AuraScript
             return;
 
         SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
-        if (!spellInfo)
+        if (!spellInfo || !IsMirrored(spellInfo->Id))
             return;
 
         DamageInfo* damageInfo = eventInfo.GetDamageInfo();
         if (!damageInfo || !damageInfo->GetDamage())
             return;
 
-        int32 amount = static_cast<int32>(damageInfo->GetDamage()) / 2;
         std::vector<Unit*> weapons;
         for (Unit* controlled : caster->m_Controlled)
             if (controlled->GetEntry() == NPC_DK_DANCING_RUNE_WEAPON && controlled->IsAlive() && uint32(*controlled->m_unitData->CreatedBySpell) == GetId())
@@ -777,16 +857,23 @@ class spell_dk_dancing_rune_weapon : public AuraScript
 
         for (Unit* drw : weapons)
         {
-            Unit* victim = drw->GetVictim();
-            if (!victim)
-                victim = damageInfo->GetVictim();
+            Unit* victim = damageInfo->GetVictim();
             if (!victim || !victim->IsAlive())
                 continue;
+
+            Aura const* transfusion = drw->GetAura(SPELL_TRANSFUSION_BUFF);
+            double const transfusionPct = transfusion && transfusion->GetEffect(EFFECT_2) ? transfusion->GetSpellInfo()->GetEffect(EFFECT_2).CalcValue(drw) : 0.0;
+            int32 const amount = int32((damageInfo->GetDamage() + damageInfo->GetAbsorb())
+                * BloodDeathKnightRules::RuneWeaponShare(spellInfo->Id == SPELL_DEATH_STRIKE ? DeathStrikeRuneforgeFactor(caster, victim) : 1.0, transfusion ? transfusion->GetStackAmount() : 0, transfusionPct));
 
             SpellNonMeleeDamage log(drw, victim, spellInfo, { spellInfo->GetSpellXSpellVisualId(drw), 0 }, spellInfo->GetSchoolMask());
             log.damage = amount;
             Unit::DealDamage(drw, victim, amount, nullptr, SPELL_DIRECT_DAMAGE, spellInfo->GetSchoolMask(), spellInfo, true);
             drw->SendSpellNonMeleeDamageLog(&log);
+
+            // the weapon's Blood Boil and Death's Caress leave a Blood Plague of its own
+            if ((spellInfo->Id == 50842 || spellInfo->Id == 195292) && victim->IsAlive())
+                drw->CastSpell(victim, SPELL_DK_BLOOD_PLAGUE, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
         }
     }
 
@@ -1072,8 +1159,6 @@ class spell_dk_death_strike : public SpellScript
         {
             SPELL_DK_DEATH_STRIKE_ENABLER,
             SPELL_DK_DEATH_STRIKE_HEAL,
-            SPELL_DK_BLOOD_SHIELD_MASTERY,
-            SPELL_DK_BLOOD_SHIELD_ABSORB,
             SPELL_DK_FROST,
             SPELL_DK_DEATH_STRIKE_OFFHAND
         })
@@ -1094,12 +1179,14 @@ class spell_dk_death_strike : public SpellScript
 
             caster->CastSpell(caster, SPELL_DK_DEATH_STRIKE_HEAL, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_BASE_POINT0, heal));
 
-            if (AuraEffect const* aurEff = caster->GetAuraEffect(SPELL_DK_BLOOD_SHIELD_MASTERY, EFFECT_0))
-                caster->CastSpell(caster, SPELL_DK_BLOOD_SHIELD_ABSORB, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_BASE_POINT0, CalculatePct(heal, aurEff->GetAmount())));
-
             if (caster->HasAura(SPELL_DK_FROST))
                 caster->CastSpell(GetHitUnit(), SPELL_DK_DEATH_STRIKE_OFFHAND, true);
         }
+    }
+
+    void CalcRuneforge(SpellEffectInfo const& /*effectInfo*/, Unit const* victim, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        pctMod *= DeathStrikeRuneforgeFactor(GetCaster(), victim);
     }
 
     void TriggerRecentlyUsedDeathStrike()
@@ -1110,6 +1197,7 @@ class spell_dk_death_strike : public SpellScript
     void Register() override
     {
         OnEffectLaunch += SpellEffectFn(spell_dk_death_strike::HandleDummy, EFFECT_1, SPELL_EFFECT_DUMMY);
+        CalcDamage += SpellCalcDamageFn(spell_dk_death_strike::CalcRuneforge);
         AfterCast += SpellCastFn(spell_dk_death_strike::TriggerRecentlyUsedDeathStrike);
     }
 };
@@ -2076,7 +2164,11 @@ class spell_dk_vampiric_strike_passive : public AuraScript
     {
         PreventDefaultAction();
         Unit* target = GetTarget();
-        bool const rolled = roll_chance(float(aurEff->GetAmount()));
+        double chance = aurEff->GetAmount();
+        // Blood-Soaked Ground 434033: effect 1 more percent inside Death and Decay
+        if (AuraEffect const* soaked = target->HasAura(SPELL_DK_BLOOD_SOAKED_GROUND_BUFF) ? target->GetAuraEffect(SPELL_DK_BLOOD_SOAKED_GROUND, EFFECT_1) : nullptr)
+            chance += soaked->GetAmount();
+        bool const rolled = roll_chance(float(chance));
         TC_LOG_DEBUG("spells.dk", "Vampiric Strike: {} {} proc roll {}", target->GetName(), eventInfo.GetSpellInfo()->Id, rolled ? "hit" : "miss");
         if (rolled)
             target->CastSpell(target, SPELL_PROC_BUFF, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
@@ -2121,6 +2213,11 @@ class spell_dk_vampiric_strike : public SpellScript
         Unit* caster = GetCaster();
         TC_LOG_DEBUG("spells.dk", "Vampiric Strike: {} cast 433895, 433899 {}, 434153 {}", caster->GetName(),
             caster->HasAura(433899) ? "present" : "absent", caster->HasAura(434153) ? "present" : "absent");
+        // Transfusion 1265574: every rune weapon out gets a stack of 1265577
+        if (caster->HasAura(1265574))
+            for (Unit* controlled : std::vector<Unit*>(caster->m_Controlled.begin(), caster->m_Controlled.end()))
+                if (controlled->GetEntry() == NPC_DK_DANCING_RUNE_WEAPON && controlled->IsAlive())
+                    controlled->CastSpell(controlled, 1265577, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
         if (caster->HasAura(433899) && !caster->HasAura(434153))
         {
             caster->RemoveAurasDueToSpell(433899);
@@ -2240,17 +2337,20 @@ class spell_dk_vampiric_strike_heal : public SpellScript
 };
 
 // 49998 - Death Strike, 195182 - Marrowrend: Death Knight Blood 12.1 Class Set 2pc 1296650 - each Death Strike adds a stack of Blood Debt
-// 1310372 (up to 10); a Marrowrend at full stacks consumes it for Relentless Rider's Strength 1300369.
+// 1310372 (up to 10); a Marrowrend at full stacks consumes it for Relentless Rider's Strength 1300369. With the 4pc 1296651 that Marrowrend
+// also generates effect 0 charges of Bone Shield and strikes with Bloody Demise 1310571.
 class spell_dk_blood_12_1_class_set_2pc : public SpellScript
 {
     static constexpr uint32 SPELL_SET_2PC = 1296650;
+    static constexpr uint32 SPELL_SET_4PC = 1296651;
+    static constexpr uint32 SPELL_BLOODY_DEMISE = 1310571;
     static constexpr uint32 SPELL_BLOOD_DEBT = 1310372;
     static constexpr uint32 SPELL_RELENTLESS_RIDERS_STRENGTH = 1300369;
     static constexpr uint32 SPELL_DEATH_STRIKE = 49998;
 
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_SET_2PC, SPELL_BLOOD_DEBT, SPELL_RELENTLESS_RIDERS_STRENGTH });
+        return ValidateSpellInfo({ SPELL_SET_2PC, SPELL_SET_4PC, SPELL_BLOODY_DEMISE, SPELL_BLOOD_DEBT, SPELL_RELENTLESS_RIDERS_STRENGTH });
     }
 
     bool Load() override
@@ -2273,6 +2373,14 @@ class spell_dk_blood_12_1_class_set_2pc : public SpellScript
         caster->RemoveAura(debt);
         caster->CastSpell(caster, SPELL_RELENTLESS_RIDERS_STRENGTH, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
         TC_LOG_DEBUG("spells.dk", "Blood Debt: {} Marrowrend consumed 10 stacks for 1300369", caster->GetName());
+
+        AuraEffect const* fourPieces = caster->GetAuraEffect(SPELL_SET_4PC, EFFECT_0);
+        if (!fourPieces)
+            return;
+        for (int32 i = 0; i < fourPieces->GetAmountAsInt(); ++i)
+            caster->CastSpell(caster, SPELL_DK_BONE_SHIELD, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
+        if (Unit* target = GetExplTargetUnit(); target && target->IsAlive())
+            caster->CastSpell(target, SPELL_BLOODY_DEMISE, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
     }
 
     void Register() override
@@ -2762,6 +2870,556 @@ class spell_dk_will_of_the_necropolis : public AuraScript
     }
 };
 
+// 45470 - Death Strike (heal): Mastery: Blood Shield 77513 turns a percent of the whole heal, overhealing included, into Blood Shield 77535.
+class spell_dk_death_strike_heal : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_DK_BLOOD_SHIELD_MASTERY, SPELL_DK_BLOOD_SHIELD_ABSORB, SPELL_DK_HEMOSTASIS });
+    }
+
+    void HandleHit()
+    {
+        Unit* caster = GetCaster();
+        AuraEffect const* mastery = caster->GetAuraEffect(SPELL_DK_BLOOD_SHIELD_MASTERY, EFFECT_0);
+        if (!mastery)
+            return;
+        double notCounted = 1.0;
+        if (AuraEffect const* hemostasis = caster->GetAuraEffect(SPELL_DK_HEMOSTASIS, EFFECT_0))
+            AddPct(notCounted, hemostasis->GetAmount());
+        for (AuraEffect const* received : caster->GetAuraEffectsByType(SPELL_AURA_MOD_HEALING_PCT))
+            if (received->GetAmount() > 0)
+                AddPct(notCounted, received->GetAmount());
+        double const shield = BloodDeathKnightRules::BloodShield(GetHitHeal(), mastery->GetAmount(), notCounted);
+        auto held = [caster] { AuraEffect const* absorb = caster->GetAuraEffect(SPELL_DK_BLOOD_SHIELD_ABSORB, EFFECT_0); return absorb ? absorb->GetAmount() : 0.0; };
+        double const before = held();
+        caster->CastSpell(caster, SPELL_DK_BLOOD_SHIELD_ABSORB, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_BASE_POINT0, shield));
+        TC_LOG_DEBUG("spells.dk", "Death Strike: {} heal {} mastery {:.1f} not counted {:.2f} shield {:.0f}, held {:.0f} -> {:.0f}, max health {}", caster->GetName(),
+            GetHitHeal(), mastery->GetAmount(), notCounted, shield, before, held(), caster->GetMaxHealth());
+    }
+
+    void Register() override
+    {
+        OnHit += SpellHitFn(spell_dk_death_strike_heal::HandleHit);
+    }
+};
+
+// 77535 - Blood Shield: with what is left of the last one it holds up to effect 2 of the mastery, in percent of maximum health.
+class spell_dk_blood_shield : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_DK_BLOOD_SHIELD_MASTERY, EFFECT_2 } });
+    }
+
+    void CapAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/) const
+    {
+        if (AuraEffect const* cap = GetUnitOwner()->GetAuraEffect(SPELL_DK_BLOOD_SHIELD_MASTERY, EFFECT_2))
+            amount = BloodDeathKnightRules::CapShield(amount, GetUnitOwner()->GetMaxHealth(), cap->GetSpellEffectInfo().CalcValue(GetCaster()));
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_dk_blood_shield::CapAmount, EFFECT_0, SPELL_AURA_SCHOOL_ABSORB);
+    }
+};
+
+// 195181 - Bone Shield: Ossuary 219788 while it has at least effect 0 of the talent 219786 charges.
+class spell_dk_bone_shield : public AuraScript
+{
+    static constexpr uint32 SPELL_OSSUARY_TALENT = 219786;
+    static constexpr uint32 SPELL_OSSUARY = 219788;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_OSSUARY }) && ValidateSpellEffect({ { SPELL_OSSUARY_TALENT, EFFECT_0 } });
+    }
+
+    void HandleStacks(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* target = GetTarget();
+        AuraEffect const* talent = target->GetAuraEffect(SPELL_OSSUARY_TALENT, EFFECT_0);
+        if (!talent || GetStackAmount() < talent->GetAmount())
+            target->RemoveAurasDueToSpell(SPELL_OSSUARY);
+        else if (!target->HasAura(SPELL_OSSUARY))
+            target->CastSpell(target, SPELL_OSSUARY, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        GetTarget()->RemoveAurasDueToSpell(SPELL_OSSUARY);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_dk_bone_shield::HandleStacks, EFFECT_0, SPELL_AURA_ANY, AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_dk_bone_shield::HandleRemove, EFFECT_0, SPELL_AURA_ANY, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 205723 - Red Thirst: each 10 Runic Power a cast spends takes 2 sec off Vampiric Blood's cooldown.
+class spell_dk_red_thirst : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ SPELL_DK_VAMPIRIC_BLOOD }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Spell const* spell = eventInfo.GetProcSpell();
+        return spell && spell->GetPowerTypeCostAmount(POWER_RUNIC_POWER).value_or(0) > 0;
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        int32 const spent = eventInfo.GetProcSpell()->GetPowerTypeCostAmount(POWER_RUNIC_POWER).value_or(0);
+        int32 const reduction = BloodDeathKnightRules::RedThirstMs(spent, aurEff->GetAmountAsInt(), GetEffect(EFFECT_1)->GetAmountAsInt());
+        GetTarget()->GetSpellHistory()->ModifyCooldown(SPELL_DK_VAMPIRIC_BLOOD, -Milliseconds(reduction));
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_dk_red_thirst::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_dk_red_thirst::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 391517 - Umbilicus Eternus (talent): the client data's proc flags cover every helpful cast and periodic hit; only Vampiric Blood starts it.
+class spell_dk_umbilicus_eternus_talent : public AuraScript
+{
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        return eventInfo.GetSpellInfo() && eventInfo.GetSpellInfo()->Id == SPELL_DK_VAMPIRIC_BLOOD;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_dk_umbilicus_eternus_talent::CheckProc);
+    }
+};
+
+// 391519 - Umbilicus Eternus (beside Vampiric Blood): counts the death knight's own Blood Plague damage and turns it into the absorb 391527 as it ends.
+class spell_dk_umbilicus_eternus : public AuraScript
+{
+    static constexpr uint32 SPELL_UMBILICUS_TALENT = 391517;
+    static constexpr uint32 SPELL_UMBILICUS_ABSORB = 391527;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_UMBILICUS_ABSORB, SPELL_DK_BLOOD_PLAGUE }) && ValidateSpellEffect({ { SPELL_UMBILICUS_TALENT, EFFECT_0 } });
+    }
+
+    // Vampiric Blood's duration has talents of its own
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (Aura const* vampiricBlood = GetTarget()->GetAura(SPELL_DK_VAMPIRIC_BLOOD))
+        {
+            SetMaxDuration(vampiricBlood->GetMaxDuration());
+            SetDuration(vampiricBlood->GetDuration());
+        }
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        return eventInfo.GetSpellInfo() && eventInfo.GetSpellInfo()->Id == SPELL_DK_BLOOD_PLAGUE && eventInfo.GetDamageInfo();
+    }
+
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        _damage += double(eventInfo.GetDamageInfo()->GetDamage()) + eventInfo.GetDamageInfo()->GetAbsorb();
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* target = GetTarget();
+        if (GetTargetApplication()->GetRemoveMode() == AURA_REMOVE_BY_DEATH || _damage <= 0.0)
+            return;
+        double const factor = sSpellMgr->AssertSpellInfo(SPELL_UMBILICUS_TALENT, DIFFICULTY_NONE)->GetEffect(EFFECT_0).CalcValue(target);
+        // Vampiric Blood ends with this aura: its share of maximum health does not raise the limit
+        AuraEffect const* vampiricHealth = target->GetAuraEffect(SPELL_DK_VAMPIRIC_BLOOD, EFFECT_1);
+        double const maxHealth = double(target->GetMaxHealth()) - (vampiricHealth ? vampiricHealth->GetAmount() : 0.0);
+        double const shield = BloodDeathKnightRules::UmbilicusShield(_damage, factor, maxHealth);
+        TC_LOG_DEBUG("spells.dk", "Umbilicus Eternus: {} plague damage {:.0f} shield {:.0f} max health {:.0f}", target->GetName(), _damage, shield, maxHealth);
+        target->CastSpell(target, SPELL_UMBILICUS_ABSORB, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_BASE_POINT0, shield));
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_dk_umbilicus_eternus::HandleApply, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
+        DoCheckProc += AuraCheckProcFn(spell_dk_umbilicus_eternus::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_dk_umbilicus_eternus::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_dk_umbilicus_eternus::HandleRemove, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+    }
+
+    double _damage = 0.0;
+};
+
+// 114556 - Purgatory: a fatal hit is absorbed and Shroud of Purgatory 116888 takes that much healing. Not while Perdition 123981 runs, except
+// that further fatal hits during the Shroud add to it.
+class spell_dk_purgatory : public AuraScript
+{
+    static constexpr uint32 SPELL_SHROUD_OF_PURGATORY = 116888;
+    static constexpr uint32 SPELL_PERDITION = 123981;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHROUD_OF_PURGATORY, SPELL_PERDITION });
+    }
+
+    void HandleAbsorb(AuraEffect const* /*aurEff*/, DamageInfo const& dmgInfo, uint32& absorbAmount)
+    {
+        Unit* target = GetTarget();
+        if (AuraEffect* shroud = target->GetAuraEffect(SPELL_SHROUD_OF_PURGATORY, EFFECT_0))
+        {
+            PreventDefaultAction();
+            absorbAmount = dmgInfo.GetDamage();
+            shroud->ChangeAmount(shroud->GetAmount() + absorbAmount);
+            return;
+        }
+        if (target->HasAura(SPELL_PERDITION))
+        {
+            absorbAmount = 0;
+            return;
+        }
+
+        PreventDefaultAction();
+        absorbAmount = dmgInfo.GetDamage();
+        target->CastSpell(target, SPELL_PERDITION, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+        target->CastSpell(target, SPELL_SHROUD_OF_PURGATORY, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_BASE_POINT0, absorbAmount));
+        TC_LOG_DEBUG("spells.dk", "Purgatory: {} fatal hit {} absorbed", target->GetName(), absorbAmount);
+    }
+
+    void Register() override
+    {
+        OnEffectAbsorb += AuraEffectAbsorbOverkillFn(spell_dk_purgatory::HandleAbsorb, EFFECT_0);
+    }
+};
+
+// 116888 - Shroud of Purgatory: the death knight dies when it ends with healing still to absorb.
+class spell_dk_shroud_of_purgatory : public AuraScript
+{
+    void HandleRemove(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* target = GetTarget();
+        if (GetTargetApplication()->GetRemoveMode() != AURA_REMOVE_BY_EXPIRE || aurEff->GetAmount() <= 0 || !target->IsAlive())
+            return;
+        TC_LOG_DEBUG("spells.dk", "Shroud of Purgatory: {} dies with {:.0f} healing unabsorbed", target->GetName(), aurEff->GetAmount());
+        target->KillSelf();
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_dk_shroud_of_purgatory::HandleRemove, EFFECT_0, SPELL_AURA_SCHOOL_HEAL_ABSORB, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 458753 - Bloodied Blade: a parry grants a stack of 460499; a parry at full stacks spends them on the Heart Strike 460501 and the Strength
+// buff 460500, during which no stack is granted.
+class spell_dk_bloodied_blade : public AuraScript
+{
+    static constexpr uint32 SPELL_STACKS = 460499;
+    static constexpr uint32 SPELL_FINAL = 460500;
+    static constexpr uint32 SPELL_HEART_STRIKE = 460501;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_STACKS, SPELL_FINAL, SPELL_HEART_STRIKE });
+    }
+
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        Unit* target = GetTarget();
+        if (target->HasAura(SPELL_FINAL))
+            return;
+        CastSpellExtraArgs const args(TRIGGERED_FULL_MASK);
+        Aura const* stacks = target->GetAura(SPELL_STACKS);
+        if (!stacks || stacks->GetStackAmount() < stacks->GetSpellInfo()->StackAmount)
+        {
+            target->CastSpell(target, SPELL_STACKS, args);
+            return;
+        }
+        target->RemoveAurasDueToSpell(SPELL_STACKS);
+        target->CastSpell(target, SPELL_FINAL, args);
+        if (Unit* attacker = eventInfo.GetActor(); attacker && attacker != target)
+            target->CastSpell(attacker, SPELL_HEART_STRIKE, args);
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_dk_bloodied_blade::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 1265790 - Boiling Point: each enemy a Heart Strike or Vampiric Strike hits has a chance (15 percent in SimulationCraft, not in the client data)
+// to empower the next Blood Boil 1265968.
+class spell_dk_boiling_point : public AuraScript
+{
+    static constexpr uint32 SPELL_EMPOWERED = 1265968;
+    static constexpr float CHANCE_PER_ENEMY = 15.0f;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_EMPOWERED });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        return spellInfo && (spellInfo->Id == 206930 || spellInfo->Id == 433895 || spellInfo->Id == 460501) && roll_chance(CHANCE_PER_ENEMY);
+    }
+
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
+    {
+        GetTarget()->CastSpell(GetTarget(), SPELL_EMPOWERED, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_dk_boiling_point::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_dk_boiling_point::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 1265982 - Boiling Point (echo): the Blood Boil it was left by strikes again as it ends, with the same bonus.
+class spell_dk_boiling_point_echo : public AuraScript
+{
+    static constexpr uint32 SPELL_EMPOWERED = 1265968;
+    static constexpr uint32 SPELL_BLOOD_BOIL = 50842;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_EMPOWERED, SPELL_BLOOD_BOIL });
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* target = GetTarget();
+        if (GetTargetApplication()->GetRemoveMode() != AURA_REMOVE_BY_DEATH)
+            target->CastSpell(target, SPELL_BLOOD_BOIL, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetCustomArg(true));
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_dk_boiling_point_echo::HandleRemove, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 81141 - Crimson Scourge: Visceral Strength 434157 grants 461130 when it is spent.
+class spell_dk_crimson_scourge_buff : public AuraScript
+{
+    static constexpr uint32 SPELL_VISCERAL_STRENGTH_TALENT = 434157;
+    static constexpr uint32 SPELL_VISCERAL_STRENGTH = 461130;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_VISCERAL_STRENGTH });
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        AuraRemoveMode const mode = GetTargetApplication()->GetRemoveMode();
+        if (mode != AURA_REMOVE_BY_EXPIRE && mode != AURA_REMOVE_BY_DEATH && GetDuration() > 0 && GetTarget()->HasAura(SPELL_VISCERAL_STRENGTH_TALENT))
+            GetTarget()->CastSpell(GetTarget(), SPELL_VISCERAL_STRENGTH, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_dk_crimson_scourge_buff::HandleRemove, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 48792 - Icebound Fortitude: Bloody Fortitude 434136 adds up to its effect 0 percent less damage taken, by missing health.
+class spell_dk_icebound_fortitude : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 }, { SPELL_DK_BLOODY_FORTITUDE, EFFECT_1 } });
+    }
+
+    bool Load() override
+    {
+        return GetCaster() && GetCaster()->HasAura(SPELL_DK_BLOODY_FORTITUDE);
+    }
+
+    void CalcPeriodic(AuraEffect const* /*aurEff*/, bool& isPeriodic, int32& amplitude)
+    {
+        isPeriodic = true;
+        amplitude = 250;
+    }
+
+    void CalcAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/)
+    {
+        Unit* owner = GetUnitOwner();
+        if (AuraEffect const* talent = owner->GetAuraEffect(SPELL_DK_BLOODY_FORTITUDE, EFFECT_0))
+            amount -= CalculatePct(talent->GetAmount(), 100.0 - owner->GetHealthPct());
+    }
+
+    void HandleTick(AuraEffect const* /*aurEff*/)
+    {
+        if (AuraEffect* reduction = GetEffect(EFFECT_2))
+            reduction->RecalculateAmount();
+    }
+
+    void Register() override
+    {
+        DoEffectCalcPeriodic += AuraEffectCalcPeriodicFn(spell_dk_icebound_fortitude::CalcPeriodic, EFFECT_1, SPELL_AURA_DUMMY);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_dk_icebound_fortitude::HandleTick, EFFECT_1, SPELL_AURA_DUMMY);
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_dk_icebound_fortitude::CalcAmount, EFFECT_2, SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN);
+    }
+};
+
+// 434136 - Bloody Fortitude: a kill takes effect 1 sec off Icebound Fortitude's cooldown.
+class spell_dk_bloody_fortitude : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ SPELL_DK_ICEBOUND_FORTITUDE }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& /*eventInfo*/)
+    {
+        GetTarget()->GetSpellHistory()->ModifyCooldown(SPELL_DK_ICEBOUND_FORTITUDE, -Seconds(aurEff->GetAmountAsInt()));
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_dk_bloody_fortitude::HandleProc, EFFECT_1, SPELL_AURA_DUMMY);
+    }
+};
+
+// 374574 - Rune Mastery: a cast that spends a Rune has a chance (15 percent in SimulationCraft, not in the client data) to grant 374585.
+class spell_dk_rune_mastery : public AuraScript
+{
+    static constexpr uint32 SPELL_RUNE_MASTERY_BUFF = 374585;
+    static constexpr float CHANCE = 15.0f;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_RUNE_MASTERY_BUFF });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Spell const* spell = eventInfo.GetProcSpell();
+        return spell && spell->GetPowerTypeCostAmount(POWER_RUNES).value_or(0) > 0 && roll_chance(CHANCE);
+    }
+
+    void HandleProc(ProcEventInfo& /*eventInfo*/)
+    {
+        GetTarget()->CastSpell(GetTarget(), SPELL_RUNE_MASTERY_BUFF, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_dk_rune_mastery::CheckProc);
+        OnProc += AuraProcFn(spell_dk_rune_mastery::HandleProc);
+    }
+};
+
+// 55078 - Blood Plague: Inevitable 1280658 raises its damage by the target's missing health; a rune weapon's plague takes its owner's stats.
+class spell_dk_blood_plague : public AuraScript
+{
+    static constexpr uint32 SPELL_INEVITABLE = 1280658;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_INEVITABLE, EFFECT_1 } });
+    }
+
+    void CalcTick(AuraEffect const* aurEff, Unit* victim, int32& damage, int32& flatMod, float& pctMod) const
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        // A Dancing Rune Weapon's plague: its owner's attack power and versatility, none of the owner's talents
+        if (caster->GetEntry() == NPC_DK_DANCING_RUNE_WEAPON)
+        {
+            if (Player* owner = caster->GetOwner() ? caster->GetOwner()->ToPlayer() : nullptr)
+            {
+                damage = int32(owner->GetTotalAttackPowerValue(BASE_ATTACK) * aurEff->GetSpellEffectInfo().BonusCoefficientFromAP
+                    * (1.0 + (owner->GetRatingBonusValue(CR_VERSATILITY_DAMAGE_DONE) + owner->GetTotalAuraModifier(SPELL_AURA_MOD_VERSATILITY)) / 100.0));
+                flatMod = 0;
+                // the bonus code applies the owner's spell modifiers to a summon's spell after this
+                float ownerMods = 1.0f;
+                owner->ApplySpellMod(GetSpellInfo(), SpellModOp::PeriodicHealingAndDamage, ownerMods);
+                pctMod = ownerMods > 0.0f ? 1.0f / ownerMods : 1.0f;
+            }
+            return;
+        }
+        if (AuraEffect const* inevitable = caster->GetAuraEffect(SPELL_INEVITABLE, EFFECT_1))
+            AddPct(pctMod, BloodDeathKnightRules::InevitablePct(victim->GetHealthPct(), inevitable->GetAmount()));
+    }
+
+    void Register() override
+    {
+        DoEffectCalcDamageAndHealing += AuraEffectCalcDamageFn(spell_dk_blood_plague::CalcTick, EFFECT_0, SPELL_AURA_PERIODIC_LEECH);
+    }
+};
+
+// 49576 - Death Grip, 108199 - Gorefiend's Grasp: Bone Collector 458572 grants a charge of Bone Shield for each enemy it would pull.
+class spell_dk_bone_collector : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_DK_BONE_COLLECTOR, SPELL_DK_BONE_SHIELD });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_DK_BONE_COLLECTOR);
+    }
+
+    void HandleAfterHit()
+    {
+        Unit* caster = GetCaster();
+        if (Unit* target = GetHitUnit(); target && caster->IsHostileTo(target))
+            caster->CastSpell(caster, SPELL_DK_BONE_SHIELD, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_dk_bone_collector::HandleAfterHit);
+    }
+};
+
+// 1310571 - Bloody Demise: effect 1 strikes the enemies near the target of effect 0, not that target.
+class spell_dk_bloody_demise : public SpellScript
+{
+    void FilterTargets(std::list<WorldObject*>& targets)
+    {
+        targets.remove(GetExplTargetUnit());
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_dk_bloody_demise::FilterTargets, EFFECT_1, TARGET_UNIT_DEST_AREA_ENEMY);
+    }
+};
+
+// 433925 - Essence of the Blood Queen: Thrill of Blood 1265547 adds mastery, in tenths, by specialization.
+class spell_dk_thrill_of_blood : public AuraScript
+{
+    static constexpr uint32 SPELL_THRILL_OF_BLOOD = 1265547;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_THRILL_OF_BLOOD, EFFECT_1 } });
+    }
+
+    void CalcMastery(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/)
+    {
+        Unit* owner = GetUnitOwner();
+        if (AuraEffect const* talent = owner->GetAuraEffect(SPELL_THRILL_OF_BLOOD, owner->HasAura(SPELL_DK_UNHOLY) ? EFFECT_0 : EFFECT_1))
+            amount = talent->GetAmount() / 10.0; // Gift of the San'layn multiplies it
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_dk_thrill_of_blood::CalcMastery, EFFECT_2, SPELL_AURA_MASTERY);
+    }
+};
+
 // 43265 - Death and Decay
 struct at_dk_death_and_decay : AreaTriggerAI
 {
@@ -2777,17 +3435,30 @@ struct at_dk_death_and_decay : AreaTriggerAI
 
         if (unit->HasAura(SPELL_DK_SANGUINE_GROUND_TALENT))
             unit->CastSpell(unit, SPELL_DK_SANGUINE_GROUND);
+
+        if (unit->HasAura(SPELL_DK_BLOOD_SOAKED_GROUND))
+            unit->CastSpell(unit, SPELL_DK_BLOOD_SOAKED_GROUND_BUFF, TRIGGERED_DONT_REPORT_CAST_ERROR);
     }
 
+    // The death knight keeps its bonuses while it stands in another Death and Decay of its own, and for Cleaving Strikes' effect 1 after the last.
     void OnUnitExit(Unit* unit, AreaTriggerExitReason /*reason*/) override
     {
-        if (unit->GetGUID() != at->GetCasterGuid())
+        if (unit->GetGUID() == at->GetCasterGuid())
         {
-            if (Aura* deathAndDecay = unit->GetAura(SPELL_DK_DEATH_AND_DECAY_INCREASE_TARGETS))
-                if (AuraEffect* const cleavingStrikes = unit->GetAuraEffect(SPELL_DK_CLEAVING_STRIKES, EFFECT_3))
-                    deathAndDecay->SetDuration(cleavingStrikes->GetAmountAsInt());
-
-            unit->RemoveAurasDueToSpell(SPELL_DK_SANGUINE_GROUND);
+            bool const inAnother = std::ranges::any_of(unit->GetAreaTriggers(SPELL_DK_DEATH_AND_DECAY),
+                [&](AreaTrigger const* other) { return other != at && other->GetInsideUnits().contains(unit->GetGUID()); });
+            if (!inAnother)
+            {
+                AuraEffect const* cleavingStrikes = unit->GetAuraEffect(SPELL_DK_CLEAVING_STRIKES, EFFECT_1);
+                for (uint32 spellId : { SPELL_DK_DEATH_AND_DECAY_INCREASE_TARGETS, SPELL_DK_SANGUINE_GROUND, SPELL_DK_BLOOD_SOAKED_GROUND_BUFF })
+                    if (Aura* bonus = unit->GetAura(spellId))
+                    {
+                        if (cleavingStrikes)
+                            bonus->SetDuration(cleavingStrikes->GetAmountAsInt());
+                        else
+                            bonus->Remove();
+                    }
+            }
         }
 
         unit->RemoveAurasDueToSpell(SPELL_DK_GRIP_OF_THE_DEAD_SNARE, at->GetCasterGuid());
@@ -4370,6 +5041,35 @@ class spell_dk_scourge_strike_plagues : public SpellScript
     }
 };
 
+// The Blood is Life 434260: Dark Transformation, or a Blood death knight's Dancing Rune Weapon, summons a Blood Beast 434237; one at a time (the
+// spell's description).
+static void SummonBloodBeast(Unit* owner)
+{
+    using namespace spell_dk_lord_of_the_dead_impl;
+    if (!owner->HasAura(SPELL_THE_BLOOD_IS_LIFE))
+        return;
+    for (TempSummon* beast : OwnedSummons(owner, NPC_BLOOD_BEAST))
+        beast->UnSummon();
+    SpellCastResult const result = owner->CastSpell(owner->GetPosition(), SPELL_SUMMON_BLOOD_BEAST, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+    for (TempSummon* beast : OwnedSummons(owner, NPC_BLOOD_BEAST))
+        ApplyPetCritMastery(owner, beast);
+    TC_LOG_DEBUG("spells.dk", "The Blood is Life: {} summoned a Blood Beast, result {}", owner->GetName(), uint32(result));
+}
+
+// 81256 - Dancing Rune Weapon (buff of the cast weapon)
+class spell_dk_dancing_rune_weapon_blood_beast : public AuraScript
+{
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        SummonBloodBeast(GetTarget());
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_dk_dancing_rune_weapon_blood_beast::HandleApply, EFFECT_0, SPELL_AURA_MOD_PARRY_PERCENT, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
 // 1233448 - Dark Transformation (aura on the pet): Magus of the Dead 390196 raises a Magus of the Dead for its effect 0
 // milliseconds; Commander of the Dead 390259 applies its buff 390260 and empowers the summons up; The Blood is Life 434260
 // summons a Blood Beast 434237; Reaping 377514 grants Reaping 1242654 (Soul Reaper on any
@@ -4405,16 +5105,7 @@ class spell_dk_dark_transformation_magus : public AuraScript
         }
         if (AuraEffect const* magus = owner->GetAuraEffect(SPELL_MAGUS_OF_THE_DEAD_TALENT, EFFECT_0))
             SummonMagus(owner, Milliseconds(magus->GetAmountAsInt()), "Dark Transformation");
-        // The Blood is Life 434260: Dark Transformation summons a Blood Beast 434237; one at a time (the spell's description).
-        if (owner->HasAura(SPELL_THE_BLOOD_IS_LIFE))
-        {
-            for (TempSummon* beast : OwnedSummons(owner, NPC_BLOOD_BEAST))
-                beast->UnSummon();
-            SpellCastResult const result = owner->CastSpell(owner->GetPosition(), SPELL_SUMMON_BLOOD_BEAST, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
-            for (TempSummon* beast : OwnedSummons(owner, NPC_BLOOD_BEAST))
-                ApplyPetCritMastery(owner, beast);
-            TC_LOG_DEBUG("spells.dk", "The Blood is Life: {} summoned a Blood Beast, result {}", owner->GetName(), uint32(result));
-        }
+        SummonBloodBeast(owner);
         if (owner->HasAura(SPELL_REAPING_TALENT))
             owner->CastSpell(owner, SPELL_REAPING_BUFF, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
     }
@@ -5119,6 +5810,26 @@ void AddSC_deathknight_spell_scripts()
     RegisterSpellScript(spell_dk_vestigial_shell);
     RegisterSpellScript(spell_dk_voracious);
     RegisterSpellScript(spell_dk_will_of_the_necropolis);
+    RegisterSpellScript(spell_dk_death_strike_heal);
+    RegisterSpellScript(spell_dk_blood_shield);
+    RegisterSpellScript(spell_dk_bone_shield);
+    RegisterSpellScript(spell_dk_red_thirst);
+    RegisterSpellScript(spell_dk_umbilicus_eternus);
+    RegisterSpellScript(spell_dk_umbilicus_eternus_talent);
+    RegisterSpellScript(spell_dk_purgatory);
+    RegisterSpellScript(spell_dk_dancing_rune_weapon_blood_beast);
+    RegisterSpellScript(spell_dk_shroud_of_purgatory);
+    RegisterSpellScript(spell_dk_bloodied_blade);
+    RegisterSpellScript(spell_dk_boiling_point);
+    RegisterSpellScript(spell_dk_boiling_point_echo);
+    RegisterSpellScript(spell_dk_crimson_scourge_buff);
+    RegisterSpellScript(spell_dk_icebound_fortitude);
+    RegisterSpellScript(spell_dk_bloody_fortitude);
+    RegisterSpellScript(spell_dk_rune_mastery);
+    RegisterSpellScript(spell_dk_blood_plague);
+    RegisterSpellScript(spell_dk_bone_collector);
+    RegisterSpellScript(spell_dk_bloody_demise);
+    RegisterSpellScript(spell_dk_thrill_of_blood);
 
     RegisterAreaTriggerAI(at_dk_death_and_decay);
 }

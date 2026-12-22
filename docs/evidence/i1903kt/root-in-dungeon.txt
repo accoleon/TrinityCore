@@ -1,0 +1,35 @@
+enemycast Kedrelka entry 241869 spell 1241464 at 25.0 yd: result 0 | Kedrelka hp 2204774/2204774 mana 0/0 holypower 0
+enemycast Kedrelka entry 241869 spell 1240280 at 4.0 yd: result 0 | Kedrelka hp 2204774/2204774 mana 0/0 holypower 0
+enemycast Braevkb entry 241869 spell 1241464 at 25.0 yd: result 130 | Braevkb hp 0/963000 mana 0/250000 holypower 0
+enemycast Braevkb entry 241869 spell 1240280 at 4.0 yd: result 0 | Braevkb hp 0/963000 mana 0/250000 holypower 0
+enemycast Gelveinkc entry 241869 spell 1241464 at 25.0 yd: result 0 | Gelveinkc hp 997380/997380 mana 0/0 holypower 0
+enemycast Gelveinkc entry 241869 spell 1240280 at 4.0 yd: result 0 | Gelveinkc hp 997380/997380 mana 0/0 holypower 0
+soaked 12s; worldserver up throughout
+1.21 Kedrelka test enemycast {'entry': 241869, 'spell': 1241464, 'result': 0}
+2.56 Kedrelka test enemycast {'entry': 241869, 'spell': 1240280, 'result': 0}
+3.21 Kedrelka damage taken {'spell': 1241464, 'damage': 57865}
+3.87 Braevkb test enemycast {'entry': 241869, 'spell': 1241464, 'result': 130}
+4.42 Braevka rotation cast_verified {'spell': 1044, 'target': 'Kedrelka', 'aura': True}
+5.16 Braevkb test enemycast {'entry': 241869, 'spell': 1240280, 'result': 0}
+6.44 Gelveinkc test enemycast {'entry': 241869, 'spell': 1241464, 'result': 0}
+7.82 Gelveinkc test enemycast {'entry': 241869, 'spell': 1240280, 'result': 0}
+8.44 Gelveinkc damage taken {'spell': 1241464, 'damage': 73521}
+10.16 Braevkc rotation cast_verified {'spell': 1044, 'target': 'Gelveinkc', 'aura': True}
+14.39 Gelveinka damage taken {'spell': 1241464, 'damage': 122689}
+14.39 Braevka damage taken {'spell': 1241464, 'damage': 147692}
+14.39 Kedrelka damage taken {'spell': 1241464, 'damage': 0}
+15.16 Gelveinka damage taken {'spell': 1241464, 'damage': 119646}
+15.16 Kedrelka damage taken {'spell': 1241464, 'damage': 0}
+16.19 Gelveinkc damage taken {'spell': 1241464, 'damage': 0}
+16.19 Kedrelkc damage taken {'spell': 1241464, 'damage': 0}
+16.39 Gelveinka damage taken {'spell': 1241464, 'damage': 147856}
+16.39 Kedrelka damage taken {'spell': 1241464, 'damage': 0}
+17.17 Gelveinka damage taken {'spell': 1241464, 'damage': 108449}
+17.17 Kedrelka damage taken {'spell': 1241464, 'damage': 0}
+17.84 Kedrelkc damage taken {'spell': 1241464, 'damage': 0}
+18.2 Braevkc damage taken {'spell': 1241464, 'damage': 126050}
+18.38 Gelveinka damage taken {'spell': 1241464, 'damage': 165251}
+19.16 Gelveinka damage taken {'spell': 1241464, 'damage': 78660}
+19.83 Gelveinkc damage taken {'spell': 1241464, 'damage': 131033}
+
+[exited with code 0]

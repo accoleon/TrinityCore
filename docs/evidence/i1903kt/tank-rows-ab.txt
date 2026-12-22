@@ -1,0 +1,11 @@
+tank rows on one build, 118 s after staging, five dummies, 100 s, three parties
+old rows
+Kedrelsora {'done': 301303, 'heal': 916, 'taken': 0}
+Kedrelsorb {'done': 334092, 'heal': 775, 'taken': 0}
+Kedrelsorc {'done': 263510, 'heal': 382, 'taken': 0}
+mean dps 299635 casts/min {49998: 15.2, 50842: 11.8, 206930: 11.2, 433895: 10.4, 195292: 4.4, 43265: 4.4, 55233: 1.6, 195182: 1.2, 49028: 0.6}
+new rows
+Kedrelsora {'done': 350152, 'heal': 974, 'taken': 0}
+Kedrelsorb {'done': 338595, 'heal': 583, 'taken': 0}
+Kedrelsorc {'done': 367399, 'heal': 1220, 'taken': 0}
+mean dps 352049 casts/min {49998: 18.4, 206930: 13.0, 50842: 12.8, 433895: 12.0, 43265: 4.6, 195182: 2.6, 195292: 2.4, 55233: 2.0, 49028: 0.6, 56222: 0.2}

@@ -1,0 +1,47 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "tc_catch2.h"
+#include "HolyPaladinRules.h"
+
+using namespace HolyPaladinRules;
+
+TEST_CASE("Holy Bulwark's absorb is in tenths of a percent of maximum health", "[HolyPaladin]")
+{
+    REQUIRE(BulwarkShield(1000000, 150) == Catch::Approx(150000));
+    REQUIRE(BulwarkShield(1000000, 0) == Catch::Approx(0));
+}
+
+TEST_CASE("Missing health runs from none to all", "[HolyPaladin]")
+{
+    REQUIRE(MissingHealth(100) == Catch::Approx(0));
+    REQUIRE(MissingHealth(25) == Catch::Approx(0.75));
+    REQUIRE(MissingHealth(120) == Catch::Approx(0));
+}
+
+TEST_CASE("Rising Sunlight follows the average health of the beacons' bearers", "[HolyPaladin]")
+{
+    REQUIRE(RisingSunlightPct(10, 100, 1) == Catch::Approx(10));
+    REQUIRE(RisingSunlightPct(10, 150, 2) == Catch::Approx(7.5));
+    REQUIRE(RisingSunlightPct(10, 0, 0) == Catch::Approx(0));
+}
+
+TEST_CASE("Glistening Radiance stops at its cap", "[HolyPaladin]")
+{
+    REQUIRE(GlisteningAbsorb(20000, 1000000, 6) == Catch::Approx(20000));
+    REQUIRE(GlisteningAbsorb(80000, 1000000, 6) == Catch::Approx(60000));
+}

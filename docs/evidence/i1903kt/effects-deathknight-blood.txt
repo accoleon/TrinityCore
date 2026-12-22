@@ -1,0 +1,104 @@
+deathknight-blood
+spell    name                               kind           verdict             source; proof
+51986    On a Pale Horse                    class-passive  no effect here      no reader needed; covenant, player-versus-player, other specialization or mount marker
+137005   Death Knight                       class-passive  works from data     client data; applied by the core; measured: spell.1237388.crit_damage 2037567 from 2080800, spell.1237388.crit_heal 1998784 from 2040400
+197147   Festering Wound                    class-passive  no effect here      no reader needed; covenant, player-versus-player, other specialization or mount marker
+321076   Kyrian                             class-passive  no effect here      no reader needed; covenant, player-versus-player, other specialization or mount marker
+321077   Night Fae                          class-passive  no effect here      no reader needed; covenant, player-versus-player, other specialization or mount marker
+321078   Necrolord                          class-passive  no effect here      no reader needed; covenant, player-versus-player, other specialization or mount marker
+321079   Venthyr                            class-passive  no effect here      no reader needed; covenant, player-versus-player, other specialization or mount marker
+444005   Rider's Champion                   granted        no effect here      no reader needed; covenant, player-versus-player, other specialization or mount marker
+434028   Vampiric Speed                     hero           works from data     client data; Death's Advance speed up 10; the trigger 434029's dummy is not read; measured: spell.1233429.e0.value 45 from 35, spell.212552.e0.value 80 from 70
+434033   Blood-Soaked Ground                hero           wrong, corrected    client data; ended with the area; now lasts as its text
+434075   Frenzied Bloodthirst               hero           works from data     client data; applied by the core; measured: spell.433925.e1.value 5 from 0, spell.433925.e3.value 5 from 0
+434136   Bloody Fortitude                   hero           missing, corrected  client data; script read
+434151   Incite Terror                      hero           works from data     client data; the modifiers apply; the flagged effect names no spell of this loadout or is text only
+434157   Visceral Strength                  hero           missing, corrected  client data; script read: Visceral Strength 461130 on the end of Crimson Scourge
+1265547  Thrill of Blood                    hero           missing, corrected  client data; in effect staged; measured: spell.1235372.e0.damage 1238526 from 1179548, spell.1240996.e0.damage 1418904 from 1182420
+1265574  Transfusion                        hero           missing, corrected  client data, SimulationCraft; rune weapon share 0.32 to 0.40 by stacks; unit test
+1280658  Inevitable                         hero           missing, corrected  client data, log; Blood Plague up to 30 % more by missing health; unit test
+137008   Blood Death Knight                 spec-passive   works from data     client data; applied by the core; measured: max_power.6 1250 from 1100, melee_done 4769999 from 1060000
+462061   Blood Death Knight                 spec-passive   no effect here      no reader needed; covenant, player-versus-player, other specialization or mount marker
+462062   Death Knight                       spec-passive   no effect here      no reader needed; covenant, player-versus-player, other specialization or mount marker
+1256916  Blood Death Knight                 spec-passive   no effect here      no reader needed; covenant, player-versus-player, other specialization or mount marker
+48263    Veteran of the Third War           talent         wrong, corrected    client data, party run i1903ks; Death's Advance removed it (presence rule in SpellInfo.cpp)
+48792    Icebound Fortitude                 talent         works from data     client data; applied by the core; measured: spell.48792.cooldown_ms 120000 from 0
+194662   Rapid Decomposition                talent         works from data     client data; applied by the core; measured: spell.1235372.e0.period_ms 2550.0 from 3000, spell.1235372.op.amplitude 1850.0 from 0
+205723   Red Thirst                         talent         missing, corrected  client data; Vampiric Blood 1.5 to 2.6 a minute staged (log 1.7)
+205727   Anti-Magic Barrier                 talent         works from data     client data; applied by the core; measured: spell.311975.duration_ms 7000.0 from 5000, spell.410358.duration_ms 7000.0 from 5000
+219786   Ossuary                            talent         missing, corrected  client data; Death Strike 40 to 35 Runic Power at 5 Bone Shield charges; measured: max_power.6 1250 from 1150
+316916   Cleaving Strikes                   talent         works from data     client data; applied by the core; measured: spell.1233152.e3.value 20 from 0, spell.1240994.e0.damage 1306556 from 1187778
+356367   Death's Echo                       talent         works from data     client data; applied by the core; measured: spell.1282564.charges 2 from 1, spell.1282565.duration_ms 15000 from 30000
+374261   Unholy Bond                        talent         works from data     client data; applied by the core; measured: spell.326808.e0.value 8 from 6, spell.326867.e1.value 12.0 from 10
+374574   Rune Mastery                       talent         missing, corrected  client data; script read; measured: spell.374574.e0.value 6 from 3, spell.374585.e0.value 6 from 0
+374598   Blood Draw                         talent         works from data     client data; the modifiers apply; the flagged effect names no spell of this loadout or is text only
+377637   Insatiable Blade                   talent         missing, corrected  client data; in effect staged
+391517   Umbilicus Eternus                  talent         missing, corrected  client data, log; paid nothing before; 150k plague damage gives a 901k shield
+458572   Bone Collector                     talent         missing, corrected  client data; script read
+458753   Bloodied Blade                     talent         missing, corrected  client data; unit and script read; a proc on each parry
+1265790  Boiling Point                      talent         missing, corrected  client data, SimulationCraft; echo seen staged
+82246    Parry                              class-passive  works from data     client data; applied by the core
+86537    Plate Specialization               spec-passive   works from data     client data; applied by the core; measured: max_health 1670094 from 1590576, stat.2 80293 from 76470
+161797   Riposte                            spec-passive   works from data     client data; applied by the core; measured: parry 63.0 from 46.6
+162702   Stat Negation Aura - Strength Tank spec-passive   works from data     client data; applied by the core; measured: stat.1 513 from 1094, stat.3 334 from 1989
+374721   Blood Fortification                spec-passive   works from data     client data; applied by the core; measured: armor 9603 from 8378, max_health 1670094 from 1192921
+46585    Raise Dead                         talent         works from data     client data; applied by the core
+47528    Mind Freeze                        talent         works from data     client data; applied by the core; measured: spell.47528.cooldown_ms 15000 from 0
+51052    Anti-Magic Zone                    talent         works from data     client data; applied by the core; measured: spell.51052.cooldown_ms 240000 from 0
+114556   Purgatory                          talent         missing, corrected  client data; staged fatal hit of 1,068,783: the Shroud held and was healed off
+206974   Foul Bulwark                       talent         works from data     client data; applied by the core; measured: spell.195181.e2.value 1 from 0
+207104   Runic Attenuation                  talent         works from data     client data; applied by the core
+212552   Wraith Walk                        talent         works from data     client data; applied by the core; measured: spell.212552.cooldown_ms 60000 from 0
+273946   Hemostasis                         talent         works from data     client data; applied by the core
+276079   Death's Reach                      talent         works from data     client data; applied by the core; measured: spell.1221105.range 50010 from 50000, spell.146599.range 50010 from 50000
+317133   Improved Vampiric Blood            talent         works from data     client data; applied by the core; measured: spell.317133.e0.value 10 from 5, spell.317133.e1.value 10 from 5
+374030   Blood Scent                        talent         works from data     client data; applied by the core; measured: leech 3 from 0
+374265   Unholy Momentum                    talent         works from data     client data; applied by the core; measured: haste_regen_mult 0.5 from 0.5, power_regen.5 0.2 from 0.2
+374715   Improved Bone Shield               talent         works from data     client data; applied by the core; measured: spell.195181.e3.value 10 from 0, spell.195181.max_stacks 12 from 10
+374717   Improved Heart Strike              talent         works from data     client data; applied by the core; measured: spell.206930.e1.damage 1548863 from 1191433, spell.228645.e1.damage 1548863 from 1191433
+377668   Everlasting Bond                   talent         works from data     client data; applied by the core; measured: spell.1237128.duration_ms 12000 from 8000, spell.1237128.e0.value 2 from 1
+378848   Coldthirst                         talent         works from data     client data; applied by the core
+389682   Unholy Endurance                   talent         works from data     client data; applied by the core; measured: spell.287081.duration_ms 12000 from 10000, spell.49039.cooldown_ms 90000 from 120000
+391395   Iron Heart                         talent         works from data     client data; applied by the core; measured: spell.77535.duration_ms 12000 from 10000
+391398   Bloodshot                          talent         works from data     client data; applied by the core; measured: spell.1237388.crit_damage 2077519 from 2122416, spell.1237388.crit_heal 2038735 from 2082016
+391477   Coagulopathy                       talent         works from data     client data; applied by the core; measured: spell.1235372.e3.value 5 from 0, spell.55078.e3.value 5 from 0
+391566   Insidious Chill                    talent         works from data     client data; applied by the core
+391571   Gloom Ward                         talent         works from data     client data; applied by the core; measured: spell.391571.e0.value 30 from 15
+454788   Runic Protection                   talent         works from data     client data; applied by the core; measured: armor 9603 from 9060
+454842   Null Magic                         talent         works from data     client data; applied by the core; measured: hit_taken.spell 785033 from 853297, taken_mult.1 0.8 from 0.9
+1264235  Deadly Reach                       talent         works from data     client data; applied by the core; measured: spell.49998.e0.chain 3 from 1
+1266818  Death Defiance                     talent         works from data     client data; applied by the core; measured: spell.48743.cooldown_ms 90000 from 120000, spell.48743.e3.value 50 from 0
+49998    Death Strike                       granted        wrong, corrected    client data, log; at the 7 % minimum 187-190k, log 187k; Rune of Sanguination added
+433901   Vampiric Strike                    granted        has a script        the core's script; there before this run, not measured again
+439843   Reaper's Mark                      granted        has a script        the core's script; there before this run, not measured again
+434143   Infliction of Sorrow               hero           works from data     client data; applied by the core
+434152   Gift of the San'layn               hero           works from data     client data; applied by the core
+434260   The Blood is Life                  hero           missing, corrected  client data, log; no Blood Beast came for Blood; now with each Dancing Rune Weapon
+434261   Pact of the San'layn               hero           has a script        the core's script; there before this run, not measured again
+77513    Mastery: Blood Shield              spec-passive   wrong, corrected    client data, log; Blood Shield left out what raises only the heal and got its cap: 50 % of maximum health (log ratio 0.90); measured: attack_power 5391.1 from 4092.9, spell.115994.e0.damage 1179184 from 1179123
+81136    Crimson Scourge                    spec-passive   wrong, corrected    log; procced at every chance; 0 procs in the log's 961 swings inside a Death and Decay; now needs none on the ground
+195621   Frost Fever                        spec-passive   has a script        the core's script; there before this run, not measured again
+48743    Death Pact                         talent         has a script        the core's script; there before this run, not measured again; measured: spell.48743.cooldown_ms 90000 from 0
+49028    Dancing Rune Weapon                talent         wrong, corrected    client data, log; share per hit and the weapon's own Blood Plague (median 2,189, log 2,183); measured: spell.433925.e0.value 30 from 10, spell.433925.e1.value 15 from 5
+50842    Blood Boil                         talent         has a script        the core's script; there before this run, not measured again
+55233    Vampiric Blood                     talent         has a script        the core's script; there before this run, not measured again; measured: heal_taken 1400000 from 1000000, max_health 2087619 from 1670094
+108199   Gorefiend's Grasp                  talent         has a script        the core's script; there before this run, not measured again; measured: spell.108199.cooldown_ms 90000 from 0
+194878   Icy Talons                         talent         has a script        the core's script; there before this run, not measured again
+195182   Marrowrend                         talent         has a script        the core's script; there before this run, not measured again
+206930   Heart Strike                       talent         has a script        the core's script; there before this run, not measured again
+206967   Will of the Necropolis             talent         has a script        the core's script; there before this run, not measured again; measured: spell.206967.e1.value 35 from 20
+207200   Permafrost                         talent         has a script        the core's script; there before this run, not measured again
+221536   Heartbreaker                       talent         works from data     client data; applied by the core
+273952   Grip of the Dead                   talent         works from data     client data; applied by the core
+273953   Voracious                          talent         works from data     client data; applied by the core; measured: spell.49998.e1.value 24.1 from 23.0, spell.49998.e2.value 8.5 from 8.0
+374277   Improved Death Strike              talent         has a script        the core's script; there before this run, not measured again; measured: spell.49998.cost.6 350 from 400, spell.49998.e1.value 24.1 from 21.0
+374504   Brittle                            talent         has a script        the core's script; there before this run, not measured again
+391458   Sanguine Ground                    talent         wrong, corrected    client data; ended with the area; now lasts as its text
+1264351  Dance of Midnight                  talent         has a script        the core's script; there before this run, not measured again
+1310372  12.1 set 2 pieces: Blood Debt                     works from data     log; Marrowrend at 10 stacks grants Relentless Rider's Strength 1300369
+1310571  12.1 set 4 pieces: Bloody Demise                  missing, corrected  client data, log; 46.0k staged, log 45.6k
+326801   Rune of Sanguination (enchant 6241)               missing, corrected  log; no bot had Runeforging and its damage was missing; 1.2 at full health to 2.22
+1297760  trinket Voracious Heart of Ula'tek                has a script        the core's script; used and its aura read; not compared in size
+1310404  trinket 281215                                    OPEN                ; not checked; the log's 1310414 has no measured partner here
+1306624  weapon Perfected Guillotine                       has a script        the core's script; procs staged; not compared in size
+counts: OPEN 1, has a script 18, missing, corrected 17, no effect here 10, works from data 48, wrong, corrected 7

@@ -19,6 +19,13 @@ include _shared/leaving_paladin.dsl
 #    death or a cancelled aura removes, and nothing else in this rotation recasts it.
 when knows(465) and ready(465) and not has_aura(465) -> cast 465 self
 
+# Blessing of Freedom ends a root: the tank's first, then the paladin's own, then another member's. With Unbound Freedom
+# 305394 the paladin is freed by the blessing it casts on another member, so a second held member comes before the paladin alone.
+when knows(1044) and ready(1044) and in_combat -> cast 1044 first(party_members, role == tank and distance <= 40 and held_in_strike)
+when knows(1044) and ready(1044) and in_combat and held_in_strike and knows(305394) -> cast 1044 first(party_members, distance <= 40 and held_in_strike and not is_self)
+when held_in_strike and knows(1044) and ready(1044) -> cast 1044 self
+when knows(1044) and ready(1044) and in_combat -> cast 1044 first(party_members, distance <= 40 and held_in_strike)
+
 # step 0: 96231 Rebuke
 # Roadmap item 269: the peel. The engine's class-taunt switch is gone - this is the tank's own
 # taunt spell, *discovered* from the class's ability data (the DSL token `taunt`) rather
@@ -30,6 +37,8 @@ include _kits/defend_periodic.dsl 498
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
 include _kits/defend_deadly.dsl 498 26
 include _kits/defend_hp.dsl 498 26 35
+# Divine Shield on the paladin's own deadly projection once Divine Protection is spent, unless Forbearance 25771 forbids it.
+when knows(642) and ready(642) and in_combat and group_members >= 3 and (self_deadly or self_hp_pct <= 20) and not ready(498) and not has_aura(498) and not has_aura(25771) and not defensive_held -> cast 642 self
 # Item 1033: Blessing of Sacrifice on the first member a specific timeline ability (a boss ability, or a hit that alone crosses the floor) makes deadly and no claim covers; melee attrition never earns one. The low-HP row below stays as the emergency.
 # the instance controller's external order: the member it names, with the spell it names
 include _kits/external_assigned.dsl 6940
@@ -103,8 +112,17 @@ when group_members >= 10 and knows(432459) and knows(85222) and ready(85222) and
 # Lightsmith reference casts Judgment 7.7 times per minute; its Greater Judgment shield is a fifth of its healing).
 when group_members >= 10 and knows(432459) and knows(275773) and ready(275773) and victim and in_combat -> cast 275773 victim
 when group_members >= 10 and knows(432459) and knows(415091) and ready(415091) and victim and in_combat and victim_distance <= 5 and power(9) >= 5 and group_lowest_hp_pct >= 60 -> cast 415091 victim
+# Lightsmith in a dungeon party: Judgment on cooldown, Word of Glory for a member below 60 percent, and with nobody that low Shield of the
+# Righteous (Forge's Reckoning, and Blessed Assurance and mana back) and Holy Shock on the enemy. The logged +24 player casts Shield of the
+# Righteous with the lowest member at 72-98 percent (quartiles), Word of Glory at 42-71, three of four Holy Shocks at an enemy and Judgment at any health.
+when group_members >= 3 and group_members < 10 and knows(432459) and knows(85673) and ready(85673) and power(9) >= 3 and target_projected_hp_pct < 60 -> cast 85673 party_member
+# Hand of Divinity 414273 (two casts with each Avenging Wrath) makes Holy Light instant and cheaper: spent on a hurt member before it runs out.
+when group_members < 10 and knows(82326) and ready(82326) and in_combat and has_aura(414273) and target_projected_hp_pct < 90 -> cast 82326 party_member
+when group_members >= 3 and group_members < 10 and knows(432459) and knows(275773) and ready(275773) and victim and in_combat and group_lowest_hp_pct >= 35 -> cast 275773 victim
+when group_members >= 3 and group_members < 10 and knows(432459) and knows(415091) and ready(415091) and victim and in_combat and victim_distance <= 5 and power(9) >= 3 and group_lowest_hp_pct >= 60 -> cast 415091 victim
+when group_members >= 3 and group_members < 10 and knows(432459) and knows(20473) and ready(20473) and victim and in_combat and group_lowest_hp_pct >= 60 and power(9) < 5 -> cast 20473 victim
 # Light of Dawn: 5 Holy Power, 3+ hurt members inside its 15 yd radius around the paladin (a party; the raid row is above).
-when group_members < 10 and knows(85222) and ready(85222) and power(9) >= 5 and count(party_members, hp_pct < 95 and distance <= 15) >= 3 -> cast 85222
+when group_members < 10 and knows(85222) and not has_aura(387178) and ready(85222) and power(9) >= 5 and count(party_members, hp_pct < 95 and distance <= 15) >= 3 -> cast 85222
 # Eternal Flame (Herald of the Sun) / Word of Glory at 5 Holy Power on the hurt member.
 when group_members < 10 and knows(156322) and ready(156322) and power(9) >= 5 and target_projected_hp_pct < 95 -> cast 156322 party_member
 when knows(85673) and ready(85673) and power(9) >= 5 and target_projected_hp_pct < 95 -> cast 85673 party_member
@@ -121,7 +139,7 @@ when knows(20473) and ready(20473) and target_projected_hp_pct < 90 -> cast 2047
 when knows(19750) and ready(19750) and target_projected_hp_pct < 50 -> cast 19750 party_member
 # The Holy Power spenders at 3+ (raid: the band above; Lightsmith's Word of Glory only below 60 percent, else Shield of the Righteous).
 when group_members >= 10 and knows(85222) and ready(85222) and power(9) >= 3 and count(party_members, hp_pct < 80 and distance <= 40) >= 4 -> cast 85222
-when group_members < 10 and knows(85222) and ready(85222) and power(9) >= 3 and count(party_members, hp_pct < 90 and distance <= 15) >= 3 -> cast 85222
+when group_members < 10 and knows(85222) and not has_aura(387178) and ready(85222) and power(9) >= 3 and count(party_members, hp_pct < 90 and distance <= 15) >= 3 -> cast 85222
 when group_members < 10 and knows(156322) and ready(156322) and power(9) >= 3 and target_projected_hp_pct < 85 -> cast 156322 party_member
 when group_members >= 10 and knows(432459) and knows(85673) and ready(85673) and power(9) >= 3 and target_projected_hp_pct < 60 -> cast 85673 party_member
 when group_members >= 10 and knows(432459) and knows(415091) and ready(415091) and victim and in_combat and victim_distance <= 5 and power(9) >= 3 -> cast 415091 victim
