@@ -293,7 +293,6 @@ namespace BotRotationDetail
     BotEvent& FightSpan(BotEvent& ev, Player const* bot);
     void ClosePoolWait(Player* bot, BotRotationState& state, char const* outcome);
     char const* SpellCastResultName(SpellCastResult result);
-    int64 StaggerPool(Unit const* unit);
     bool KickInRange(Unit* bot, SpellInfo const* kick, Unit* caster);
 } // namespace BotRotationDetail
 

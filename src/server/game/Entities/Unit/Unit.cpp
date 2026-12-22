@@ -6915,7 +6915,10 @@ void Unit::SetCharm(Unit* charm, bool apply)
 
     // The healer's projected-health window: the effective gain, overheal excluded.
     if (gain > 0 && sBotHealPredict->IsEnabled() && victim->IsPlayer())
-        sBotHealPredict->OnHeal(victim, uint64(gain));
+        sBotHealPredict->OnHeal(victim, uint64(gain), healer == victim);
+    if (addhealth && healer == victim && sBotHealPredict->IsEnabled())
+        if (Player const* const player = victim->ToPlayer())
+            sBotHealPredict->OnOwnHeal(player, addhealth);
     if (gain > 0 && healer == victim && victim->IsPlayer())
         BotGatherCapacity::NoteSelfHeal(healer, victim, uint64(gain));
     if (addhealth && healer == victim && victim->IsPlayer())

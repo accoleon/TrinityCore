@@ -20,6 +20,7 @@
 #include "BotPullApproachOrders.h"
 #include "BotAIInternal.h"
 #include "BotTankFacing.h"
+#include "BotTankTools.h"
 #include "BotReachTarget.h"
 
 namespace
@@ -1102,10 +1103,6 @@ bool BotAI::FaceConePack(Spell const* spell)
 {
     constexpr uint32 ConePackMin = 3;
     constexpr float ConeMarginRad = 0.05f;
-    constexpr uint32 TigerPalm = 100780;
-    constexpr uint32 BlackoutKick = 205523;
-    constexpr uint32 OverwhelmingForce = 451024;
-    constexpr uint32 OverwhelmingForceDamage = 452333;
     constexpr float ConeMinWeight = 0.05f;
     constexpr size_t PackShapesMax = 6;
     constexpr float ConeTankFrontWeight = 0.25f;
@@ -1125,30 +1122,49 @@ bool BotAI::FaceConePack(Spell const* spell)
     float halfCone = 0.0f;
     float lineWidth = 0.0f;
     char const* shape = "cone";
-    for (SpellEffectInfo const& effect : info->GetEffects())
+    auto const readCone = [&](SpellInfo const* striking)
     {
-        for (SpellTargetIndex index : { SpellTargetIndex::TargetA, SpellTargetIndex::TargetB })
+        bool found = false;
+        for (SpellEffectInfo const& effect : striking->GetEffects())
         {
-            SpellImplicitTargetInfo const& implicit = index == SpellTargetIndex::TargetA ? effect.TargetA : effect.TargetB;
-            if (implicit.GetSelectionCategory() != TARGET_SELECT_CATEGORY_CONE || implicit.GetCheckType() != TARGET_CHECK_ENEMY
-                || implicit.GetReferenceType() != TARGET_REFERENCE_TYPE_CASTER)
-                continue;
-            radius = std::max(radius, effect.CalcRadius(bot, index).Max);
-            float const cone = info->ConeAngle != 0.0f ? std::fabs(info->ConeAngle) : 180.0f;
-            halfCone = std::max(halfCone, float(M_PI) / 180.0f * cone * 0.5f);
+            for (SpellTargetIndex index : { SpellTargetIndex::TargetA, SpellTargetIndex::TargetB })
+            {
+                SpellImplicitTargetInfo const& implicit = index == SpellTargetIndex::TargetA ? effect.TargetA : effect.TargetB;
+                if (implicit.GetSelectionCategory() != TARGET_SELECT_CATEGORY_CONE || implicit.GetCheckType() != TARGET_CHECK_ENEMY
+                    || implicit.GetReferenceType() != TARGET_REFERENCE_TYPE_CASTER)
+                    continue;
+                radius = std::max(radius, effect.CalcRadius(bot, index).Max);
+                float const cone = striking->ConeAngle != 0.0f ? std::fabs(striking->ConeAngle) : 180.0f;
+                halfCone = std::max(halfCone, float(M_PI) / 180.0f * cone * 0.5f);
+                found = true;
+            }
         }
-    }
-    if (info->HasAttribute(SPELL_ATTR0_CU_CONE_BACK))
+        return found;
+    };
+    // An ability with no cone of its own strikes with the spell it triggers from its caster, at once or in the ticks of its channel
+    // (Soul Cleave, Fel Devastation).
+    SpellInfo const* striking = info;
+    if (!readCone(info))
+        for (SpellEffectInfo const& effect : info->GetEffects())
+            if (effect.TriggerSpell && (effect.IsEffect(SPELL_EFFECT_TRIGGER_SPELL) || effect.IsAura(SPELL_AURA_PERIODIC_TRIGGER_SPELL)))
+                if (SpellInfo const* const triggered = sSpellMgr->GetSpellInfo(effect.TriggerSpell, bot->GetMap()->GetDifficultyID());
+                    triggered && readCone(triggered))
+                {
+                    striking = triggered;
+                    break;
+                }
+    if (striking->HasAttribute(SPELL_ATTR0_CU_CONE_BACK))
         return false;
-    if (info->HasAttribute(SPELL_ATTR0_CU_CONE_LINE) && radius > 0.0f)
+    if (striking->HasAttribute(SPELL_ATTR0_CU_CONE_LINE) && radius > 0.0f)
     {
-        lineWidth = info->Width ? info->Width : bot->GetCombatReach();
+        lineWidth = striking->Width ? striking->Width : bot->GetCombatReach();
         shape = "line";
     }
-    if (radius <= 0.0f && (info->Id == TigerPalm || info->Id == BlackoutKick) && bot->HasAura(OverwhelmingForce))
+    // A line that a script strikes for a talent of the bot, in front of it.
+    BotTankTools::ScriptedLine const scripted = BotTankTools::LineOf(bot, info->Id);
+    if (radius <= 0.0f && scripted.Talent)
     {
-        // Overwhelming Force (spell_monk.cpp TriggerOverwhelmingForce): a line of the monk's reach in front of it.
-        if (SpellInfo const* const line = sSpellMgr->GetSpellInfo(OverwhelmingForceDamage, DIFFICULTY_NONE))
+        if (SpellInfo const* const line = sSpellMgr->GetSpellInfo(scripted.DamageSpell, DIFFICULTY_NONE))
             radius = line->GetMaxRange(false) + bot->GetCombatReach();
         lineWidth = bot->GetCombatReach();
         shape = "line";
@@ -1156,15 +1172,15 @@ bool BotAI::FaceConePack(Spell const* spell)
     if (radius <= 0.0f || (halfCone <= 0.0f && lineWidth <= 0.0f))
         return false;
 
-    // The ability's damage weight for the held facing: its effects' attack and spell power coefficients (Overwhelming
-    // Force: its talent's share of the Tiger Palm or Blackout Kick that triggers it).
+    // The ability's damage weight for the held facing: its effects' attack and spell power coefficients (a
+    // scripted line: its talent's share of the ability that strikes it).
     float weight = 0.0f;
-    for (SpellEffectInfo const& effect : info->GetEffects())
+    for (SpellEffectInfo const& effect : striking->GetEffects())
         if (effect.IsEffect(SPELL_EFFECT_SCHOOL_DAMAGE) || effect.IsEffect(SPELL_EFFECT_WEAPON_PERCENT_DAMAGE)
             || effect.IsEffect(SPELL_EFFECT_NORMALIZED_WEAPON_DMG) || effect.IsEffect(SPELL_EFFECT_WEAPON_DAMAGE))
             weight += effect.BonusCoefficientFromAP + effect.BonusCoefficient;
-    if (lineWidth > 0.0f && (info->Id == TigerPalm || info->Id == BlackoutKick))
-        if (AuraEffect const* talent = bot->GetAuraEffect(OverwhelmingForce, EFFECT_0))
+    if (lineWidth > 0.0f && scripted.Talent)
+        if (AuraEffect const* talent = bot->GetAuraEffect(scripted.Talent, EFFECT_0))
             weight *= float(talent->GetAmount()) / 100.0f;
     weight = std::max(weight, ConeMinWeight);
     {
@@ -1205,8 +1221,8 @@ bool BotAI::FaceConePack(Spell const* spell)
     if (inShape.size() < ConePackMin)
         return false;
 
-    // A unit target stays inside the front half the cast needs (Spell::CheckCast, HasInArc(M_PI)); Overwhelming Force
-    // strikes its target whatever the line (spell_monk.cpp TriggerOverwhelmingForce). A cast with no unit target turns
+    // A unit target stays inside the front half the cast needs (Spell::CheckCast, HasInArc(M_PI)); a scripted
+    // line strikes its target wherever it points. A cast with no unit target turns
     // freely. A tank's attackers in melee reach in front weigh a quarter of a struck enemy each.
     Unit* const target = spell->m_targets.GetUnitTarget() && spell->m_targets.GetUnitTarget() != bot ? spell->m_targets.GetUnitTarget() : nullptr;
     float const facingBefore = bot->GetOrientation();

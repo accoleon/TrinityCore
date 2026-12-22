@@ -32,6 +32,15 @@ namespace HolyPaladinRules
     /// Rising Sunlight 1277651: \a maxPct by the average health of the \a count allies with a beacon; none without one.
     constexpr double RisingSunlightPct(double maxPct, double healthPctSum, unsigned count) { return count ? maxPct * healthPctSum / count / 100.0 : 0.0; }
 
+    /// Saved by the Light 157047: \a absorb and up to \a maxPct percent more by the part of its health the ally misses.
+    constexpr double SavedByTheLight(double absorb, double healthPct, double maxPct) { return absorb * (1.0 + MissingHealth(healthPct) * maxPct / 100.0); }
+
+    /// Beacon of Faith 156910: the percent of a heal each beacon receives while the paladin keeps two.
+    constexpr double TwoBeaconsPct(double pct, double reducedPct) { return pct * (100.0 - reducedPct) / 100.0; }
+
+    /// Shared Resolve 432821: what Devotion Aura's \a auraPct gains by \a increasePct on a wielder of an armament.
+    constexpr double SharedResolvePct(double auraPct, double increasePct) { return auraPct * increasePct / 100.0; }
+
     /// Glistening Radiance 1241866: what is left of the last absorb adds up to \a capPct of maximum health.
     constexpr double GlisteningAbsorb(double absorb, double maxHealth, double capPct) { return std::min(absorb, maxHealth * capPct / 100.0); }
 }

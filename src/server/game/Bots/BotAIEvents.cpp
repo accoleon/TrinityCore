@@ -16,6 +16,7 @@
  */
 
 #include "BotAIInternal.h"
+#include "BotTankTools.h"
 
 namespace
 {
@@ -34,9 +35,8 @@ float HealthPct(Unit const* unit)
             return nullptr;
         return player;
     }
-    constexpr uint32 SPELL_MONK_STAGGER_PERCENT = 115069;
 
-    struct AbsorbPart { ObjectGuid victim; uint32 spell; uint32 amount; uint32 ms; };
+    struct AbsorbPart { ObjectGuid victim; uint32 spell; uint32 amount; uint32 ms; bool own; };
     /// The absorbing auras' parts of the hit being resolved on this thread; taken by the damage log that follows in the same call.
     thread_local std::vector<AbsorbPart> t_absorbParts;
 
@@ -72,15 +72,17 @@ float HealthPct(Unit const* unit)
     {
         Unit* const victim = r.victim;
         std::vector<std::pair<uint32, uint32>> merged;
-        uint32 staggered = 0, partsSum = 0;
+        uint32 staggered = 0, ownAbsorbed = 0, partsSum = 0;
         uint32 const now = getMSTime();
         t_absorbParts.erase(std::remove_if(t_absorbParts.begin(), t_absorbParts.end(), [&](AbsorbPart const& a)
         {
             bool const mine = a.victim == victim->GetGUID();
             if (mine && now - a.ms <= 1000)
             {
-                if (a.spell == SPELL_MONK_STAGGER_PERCENT)
+                if (a.spell == BotTankTools::DEFER_AURA)
                     staggered += a.amount;
+                else if (a.own)
+                    ownAbsorbed += a.amount;
                 partsSum += a.amount;
                 auto it = std::find_if(merged.begin(), merged.end(), [&](auto const& m) { return m.first == a.spell; });
                 if (it != merged.end())
@@ -124,7 +126,7 @@ float HealthPct(Unit const* unit)
         ev.UInt("spell", r.spell).UInt("school", r.school).Str("kind", r.kind).Str("outcome", r.outcome)
             .UInt("original", r.original).UInt("damage", r.damage).Real("damage_mult", damageMult).Real("health_mult", healthMult)
             .UInt("health_removed", r.avoided ? 0 : removed).UInt("overkill", overkill).UInt("absorbed", r.absorbed).Str("absorbs", text)
-            .UInt("blocked", r.blocked).UInt("resisted", r.resisted).UInt("staggered", staggered)
+            .UInt("blocked", r.blocked).UInt("resisted", r.resisted).UInt("staggered", staggered).UInt("own_absorbed", ownAbsorbed)
             .UInt("hp", r.beforeHit ? (killed ? 0 : victim->GetHealth() - removed) : victim->GetHealth()).UInt("max_hp", victim->GetMaxHealth()).Bool("killed", killed);
         if (r.melee)
             ev.UInt("clean", r.clean).UInt("armor", r.armor).Real("vers_dr", r.versDr).Str("taken_auras", r.takenAuras)
@@ -316,7 +318,8 @@ void BotAI::NoteAbsorbPart(Unit const* victim, uint32 spellId, uint32 amount)
 {
     if (!amount || !IsBotVictim(victim))
         return;
-    t_absorbParts.push_back({ victim->GetGUID(), spellId, amount, getMSTime() });
+    // The victim's own absorb: an aura it cast on itself (a tank's mitigation), not one another member gave it.
+    t_absorbParts.push_back({ victim->GetGUID(), spellId, amount, getMSTime(), victim->HasAura(spellId, victim->GetGUID()) });
 }
 
 void BotAI::NoteWhiteHitDone(Unit* attacker, Unit* victim, WeaponAttackType attType, uint32 spell, char const* outcome, uint32 original, uint32 absorbed)

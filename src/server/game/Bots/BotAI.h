@@ -380,7 +380,7 @@ public:
     /// inside the frontal cone a cleave and a melee swing need from it; false otherwise.
     bool CleaveFacing(WorldObject const* target, float& orientation) const;
     /// Before a bot's own cone ability (an enemy cone target, Cleave 102 degrees, Ravage 110, Breath of Fire) or the
-    /// line Overwhelming Force strikes from Tiger Palm and Blackout Kick, with 3 or more enemies in its reach: the bot
+    /// line a script strikes with an ability (`BotTankTools::LineOf`), with 3 or more enemies in its reach: the bot
     /// turns to the facing that strikes the most of them (`BotPackFacing::Best`; a tank's attackers in front count a
     /// quarter each), a unit target kept inside the front half, and writes `Combat.facing.cone`. It also records the
     /// ability's shape and damage weight for the bot's held facing (`PackShapes`). True when it turned.

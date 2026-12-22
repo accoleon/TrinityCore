@@ -45,3 +45,21 @@ TEST_CASE("Glistening Radiance stops at its cap", "[HolyPaladin]")
     REQUIRE(GlisteningAbsorb(20000, 1000000, 6) == Catch::Approx(20000));
     REQUIRE(GlisteningAbsorb(80000, 1000000, 6) == Catch::Approx(60000));
 }
+
+TEST_CASE("Saved by the Light grows with the missing health", "[HolyPaladin]")
+{
+    REQUIRE(SavedByTheLight(1000, 100, 300) == Catch::Approx(1000));
+    REQUIRE(SavedByTheLight(1000, 50, 300) == Catch::Approx(2500));
+    REQUIRE(SavedByTheLight(1000, 0, 300) == Catch::Approx(4000));
+}
+
+TEST_CASE("Two beacons each receive less", "[HolyPaladin]")
+{
+    REQUIRE(TwoBeaconsPct(10, 30) == Catch::Approx(7));
+    REQUIRE(TwoBeaconsPct(10, 0) == Catch::Approx(10));
+}
+
+TEST_CASE("Shared Resolve adds its part of the aura", "[HolyPaladin]")
+{
+    REQUIRE(SharedResolvePct(-3, 33) == Catch::Approx(-0.99));
+}

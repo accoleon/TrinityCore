@@ -81,7 +81,11 @@ when knows(216331) and self_level >= 10 and ready(216331) and in_combat and not 
 # leveling paladin play the rows they have.
 # Item 1033: pre-Holy Shock: the first member with enemy damage worth 15 percent of its health landing within Bot.Heal.LeadMs (item 995, from Discipline's Power Word: Shield row).
 # In a party (under 10 members) the member's projected loss on the health scale (`projected_loss_pct`: casts, the melee on it and of the pack walking in, bleeds, its Stagger and absorbs), the cast-only `incoming_pct` in a raid.
-when knows(20473) and ready(20473) and group_members < 10 -> cast 20473 first(party_members, projected_loss_pct(lead_heal) >= 15)
+# A Lightsmith in a dungeon party keeps it for a member the hit would leave below 60 percent, and only without the Holy Power for a Word of Glory: a tank
+# in a gathered pack always has such a loss coming, and Holy Shock on it at every charge held back Judgment, Shield of the Righteous and the
+# Infusion of Light heals the logged player casts first.
+when knows(20473) and ready(20473) and group_members < 10 and not knows(432459) -> cast 20473 first(party_members, projected_loss_pct(lead_heal) >= 15)
+when knows(20473) and ready(20473) and group_members < 10 and knows(432459) and power(9) < 3 -> cast 20473 first(party_members, projected_loss_pct(lead_heal) >= 15 and projected_hp_pct < 60)
 when knows(20473) and ready(20473) and group_members >= 10 -> cast 20473 first(party_members, incoming_pct(lead_heal) >= 15)
 # Raid (10+ members) Holy Power spending, from the Method and Icy Veins Holy Paladin guides: the single-target spender
 # (Eternal Flame under Herald of the Sun) is the default, Light of Dawn only when many allies are hurt (Lightsmith: 4+ below
@@ -121,6 +125,10 @@ when group_members >= 3 and group_members < 10 and knows(432459) and knows(85673
 when group_members < 10 and knows(82326) and ready(82326) and in_combat and has_aura(414273) and target_projected_hp_pct < 90 -> cast 82326 party_member
 when group_members >= 3 and group_members < 10 and knows(432459) and knows(275773) and ready(275773) and victim and in_combat and group_lowest_hp_pct >= 35 -> cast 275773 victim
 when group_members >= 3 and group_members < 10 and knows(432459) and knows(415091) and ready(415091) and victim and in_combat and victim_distance <= 5 and power(9) >= 3 and group_lowest_hp_pct >= 60 -> cast 415091 victim
+# Flash of Light with Infusion of Light, then Holy Light, come before that Holy Shock while a member is hurt (each grants Holy Power through Tower of
+# Radiance as Holy Shock does): the logged player casts 197 Flash of Light, 97 Holy Light and 173 Holy Shock, the lowest member at 73, 81 and 91 percent.
+when group_members >= 3 and group_members < 10 and knows(432459) and knows(19750) and ready(19750) and has_aura(54149) and in_combat and target_projected_hp_pct < 90 -> cast 19750 party_member
+when group_members >= 3 and group_members < 10 and knows(432459) and knows(82326) and ready(82326) and in_combat and self_mana_pct >= 30 and group_lowest_hp_pct >= 60 and target_projected_hp_pct < 80 -> cast 82326 party_member
 when group_members >= 3 and group_members < 10 and knows(432459) and knows(20473) and ready(20473) and victim and in_combat and group_lowest_hp_pct >= 60 and power(9) < 5 -> cast 20473 victim
 # Light of Dawn: 5 Holy Power, 3+ hurt members inside its 15 yd radius around the paladin (a party; the raid row is above).
 when group_members < 10 and knows(85222) and not has_aura(387178) and ready(85222) and power(9) >= 5 and count(party_members, hp_pct < 95 and distance <= 15) >= 3 -> cast 85222
@@ -156,6 +164,8 @@ when group_members < 10 and knows(19750) and ready(19750) and in_combat and targ
 # step 10: 53563 Beacon of Light, on a tank, recast only while no tank carries it: one beacon moves between two tanks,
 # so "a tank lacks it" recast it every global cooldown in a two-tank raid.
 when knows(53563) and not knows(200025) and self_level >= 16 and ready(53563) and any(party_members, role == tank) and not any(party_members, role == tank and has_aura(53563)) -> cast 53563 first(party_members, role == tank)
+# Beacon of Faith 156910: the second beacon, on a member that carries neither.
+when knows(156910) and ready(156910) and group_members >= 3 and any(party_members, has_aura(53563)) and not any(party_members, has_aura(156910)) -> cast 156910 first(party_members, not has_aura(53563) and distance <= 40)
 # Beacon of Virtue 200025 (the talent replaces Beacon of Light): a short beacon on an injured ally and the injured allies
 # around it, cast when 3 members inside 40 yd are below 80 percent (the raid finder references cast it 0.8 times per minute,
 # a Light of Dawn after it).

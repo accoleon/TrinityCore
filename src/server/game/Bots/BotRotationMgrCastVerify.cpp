@@ -37,6 +37,7 @@
 #include "BotQuestMgr.h"
 #include "BotVendorMgr.h"
 #include "BotAggroMap.h"
+#include "BotTankTools.h"
 #include "CellImpl.h"
 #include "DB2Stores.h"
 #include "DisableMgr.h"
@@ -701,18 +702,18 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
             continue;
         }
 
-        // A cast whose outcome is the bot's own Stagger pool (Purifying Brew) is read from
+        // A cast whose outcome is the bot's own pool of deferred damage is read from
         // that pool. A purify clears at least half of it; one drain tick in the read window takes a
         // twentieth, so a drop of a quarter or more is the cast's own.
         if (pending.PoolBefore >= 0)
         {
-            int64 const poolAfter = StaggerPool(bot);
+            int64 const poolAfter = BotTankTools::DeferredPool(bot);
             bool const cleared = pending.PoolBefore > 0 && poolAfter * 4 <= pending.PoolBefore * 3;
             BotEvent("Combat", "rotation", cleared ? "cast_verified" : "cast_unverified")
                 .Bot(bot).Span(sBotQuestMgr->GetCombatContext(bot).Attempt, sBotQuestMgr->GetCombatContext(bot).Trip)
                 .UInt("spell", pending.SpellId).UInt("target_entry", target->GetEntry()).Str("target", target->GetName())
                 .Int("pool_from", pending.PoolBefore).Int("pool_to", poolAfter).Str("site", pending.Site)
-                .Str("why", cleared ? "" : (pending.PoolBefore > 0 ? "the Stagger pool did not drop by a quarter" : "no Stagger pool at the cast"))
+                .Str("why", cleared ? "" : (pending.PoolBefore > 0 ? "the deferred damage did not drop by a quarter" : "no deferred damage at the cast"))
                 .UInt("read_ms", getMSTimeDiff(pending.EnqueueMs, now))
                 .Int("power_before", pending.PowerBefore).Int("runes_before", pending.RunesBefore).Emit();
             continue;

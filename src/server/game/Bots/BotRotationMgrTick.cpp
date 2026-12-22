@@ -239,14 +239,6 @@ namespace BotRotationDetail
         }
     }
 
-    int64 StaggerPool(Unit const* unit)
-    {
-        for (uint32 tier : { 124275u, 124274u, 124273u })
-            if (AuraEffect const* total = unit->GetAuraEffect(tier, EFFECT_1))
-                return int64(total->GetAmount());
-        return 0;
-    }
-
     bool KickInRange(Unit* bot, SpellInfo const* kick, Unit* caster)
     {
         float const range = kick ? kick->GetMaxRange(false, bot) : 0.0f;

@@ -19,6 +19,8 @@
 #include "BotFloor.h"
 #include "BotGatherKit.h"
 #include "BotPullApproachOrders.h"
+#include "BotTankRules.h"
+#include "BotTankTools.h"
 #include "BotWayOrders.h"
 
 namespace
@@ -67,19 +69,18 @@ namespace
     };
     constexpr float URGENT_WALK_MIN_YD = 4.0f;
     /// A tank's gather walk before it draws anything (out of combat) spends a charged row only while it banks more than this
-    /// many charges: the rest are for the walk with the drawn creatures at its heels. The reference Brewmaster rolls once
-    /// on its walk to route pull 10 and twice in the gather.
+    /// many charges: the rest are for the walk with the drawn creatures at its heels, as logged tanks spend theirs.
     constexpr int32 GATHER_KEEP_CHARGES = 2;
-    /// The tank's gather walk with creatures drawn (in combat) is paced as the reference Brewmaster's (Roll at -1.9, +1.0 and
-    /// +4.5 s from its first tag, Tiger's Lust at +6.6 s; the pack 10-40 yd behind it): a dash when a creature attacking it is
+    /// The tank's gather walk with creatures drawn (in combat) is paced as logged tanks pace theirs, the pack 10-40 yd
+    /// behind them: a dash or leap when a creature attacking it is
     /// within GATHER_HEELS_YD (about to swing), or for a leg of GATHER_LONG_LEG_YD or more, at most once per
-    /// GATHER_DASH_SPACING_MS either way; no charge is kept for the walk back (the reference rolls none there: Tiger's Lust
-    /// and the Shaman's Wind Rush Totem carry it). A speed spell waits for the pack: two or more creatures attacking it
+    /// GATHER_DASH_SPACING_MS either way; no charge is kept for the walk back (speed spells, the
+    /// tank's and the party's, carry it). A speed spell waits for the pack: two or more creatures attacking it
     /// within GATHER_PACK_YD, or the walk back; a draw with less than GATHER_SPEED_KEEP_SEC left keeps it for the walk back,
-    /// where the whole pack is behind the tank.
+    /// where the whole pack is behind the tank, unless a second charge is banked. The reach the tank still draws from is its
+    /// rotation's own (`BotTankTools::GatherTag`).
     constexpr float GATHER_HEELS_YD = 8.0f;
     constexpr float GATHER_LONG_LEG_YD = 20.0f;
-    constexpr float GATHER_DRAW_YD = 17.0f;   // a tank's ranged ability (Keg Smash 15 yd) and the creature's reach
     constexpr uint32 GATHER_DASH_SPACING_MS = 3000;
     constexpr float GATHER_PACK_YD = 12.0f;
     constexpr uint32 GATHER_PACK_MIN = 2;
@@ -149,15 +150,17 @@ namespace
 
     /// Whether the bot may spend \a row on this walk, whatever its length and landing: the row's use, the bot's role and
     /// form, a walk to the victim (\a chase) or to a point, an urgent walk, and for a global cooldown row the victim's reach.
-    /// A tank's gather walk (\a gather: it walks ahead of the creatures it drew to the next pack) spends its speed and dash
-    /// rows as any melee bot does, and so does its escape from a cast area it cannot leave in time at a run (\a escape).
+    /// A tank's gather walk (\a gather: it walks ahead of the creatures it drew to the next pack) spends its speed, dash and leap
+    /// rows, those its form allows: a speed spell of another form would take it out of its own. So does its escape from a cast
+    /// area it cannot leave in time at a run (\a escape).
     bool WalkAbilityApplies(Player* bot, WalkAbility const& row, bool tank, bool chase, bool urgent, bool outOfReach, bool gather, bool escape)
     {
         if (row.Use == WalkUse::Urgent && !urgent)
             return false;
         if (tank && (gather || escape))
-            return row.Kind == WalkAbilityKind::SelfSpeed || row.Kind == WalkAbilityKind::GroupSpeed
-                || row.Kind == WalkAbilityKind::ForwardTeleport || row.Kind == WalkAbilityKind::GroundSpeed;
+            return (row.Kind == WalkAbilityKind::SelfSpeed || row.Kind == WalkAbilityKind::GroupSpeed || row.Kind == WalkAbilityKind::PointLeap
+                    || row.Kind == WalkAbilityKind::ForwardTeleport || row.Kind == WalkAbilityKind::GroundSpeed)
+                && (!row.Forms || (row.Forms & (uint64(1) << bot->GetShapeshiftForm())));
         if (tank && (!row.Tank || !chase || urgent))
             return false;
         if (row.Kind == WalkAbilityKind::TargetCharge && !chase)
@@ -629,19 +632,21 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
                 NoteWalkSkip(i, "kept_for_gather", yd);
                 continue;
             }
-        if (gather && (row.Kind == WalkAbilityKind::ForwardTeleport || row.Kind == WalkAbilityKind::SelfSpeed))
+        bool const dash = row.Kind == WalkAbilityKind::ForwardTeleport || row.Kind == WalkAbilityKind::PointLeap;
+        bool const speedCast = row.Kind == WalkAbilityKind::SelfSpeed || row.Kind == WalkAbilityKind::GroupSpeed;
+        if (gather && (dash || speedCast))
         {
+            SpellInfo const* const charged = sSpellMgr->GetSpellInfo(WalkAbilityCastSpell(me, row), me->GetMap()->GetDifficultyID());
+            int32 const charges = charged && charged->ChargeCategoryId && me->GetSpellHistory()->GetMaxCharges(charged->ChargeCategoryId) > 0
+                ? me->GetSpellHistory()->GetCharges(charged->ChargeCategoryId) : -1;
             BotGatherKit::Pace decided = BotGatherKit::Pace::Hold;
-            if (row.Kind == WalkAbilityKind::SelfSpeed)
-                decided = BotGatherKit::SpeedPace(gatherDrawn, pack, regroup, GATHER_PACK_MIN, _gatherDrawLeftSec, GATHER_SPEED_KEEP_SEC);
+            if (speedCast)
+                decided = BotGatherKit::SpeedPace(gatherDrawn, pack, regroup, GATHER_PACK_MIN, _gatherDrawLeftSec,
+                    BotTankRules::SpeedKeepSec(charges, GATHER_SPEED_KEEP_SEC));
             else if (gatherDrawn)
-            {
-                SpellInfo const* const charged = sSpellMgr->GetSpellInfo(WalkAbilityCastSpell(me, row), me->GetMap()->GetDifficultyID());
-                int32 const charges = charged && charged->ChargeCategoryId && me->GetSpellHistory()->GetMaxCharges(charged->ChargeCategoryId) > 0
-                    ? me->GetSpellHistory()->GetCharges(charged->ChargeCategoryId) : -1;
                 decided = BotGatherKit::DashPace(heels, yd, _gatherDashMs ? getMSTimeDiff(_gatherDashMs, now) : 0, charges, regroup,
-                    BotGatherKit::LongLegYd(_gatherLastLeg, GATHER_LONG_LEG_YD, row.RangeYd, GATHER_DRAW_YD), GATHER_DASH_SPACING_MS, GATHER_KEEP_FOR_REGROUP);
-            }
+                    BotGatherKit::LongLegYd(_gatherLastLeg, GATHER_LONG_LEG_YD, row.RangeYd,
+                        _gatherLastLeg ? BotTankRules::DrawYd(BotTankTools::GatherTag(me).RangeYd) : 0.0f), GATHER_DASH_SPACING_MS, GATHER_KEEP_FOR_REGROUP);
             else
                 decided = BotGatherKit::Pace::Regroup;   // out of combat: the charge keep above paces it
             if (decided == BotGatherKit::Pace::Hold || decided == BotGatherKit::Pace::KeepCharge)
@@ -814,7 +819,7 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
             NoteWalkSkip(i, "cast_refused", yd);
             continue;
         }
-        if (gatherDrawn && row.Kind == WalkAbilityKind::ForwardTeleport)
+        if (gatherDrawn && dash)
             _gatherDashMs = now ? now : 1;
         TC_LOG_INFO("bots", "Bot '{}' walk_ability {} ({}) kind {} why {} walk_yd {:.1f} tank {} pace {} heels {} pack {} regroup {}", me->GetName(),
             row.Name, castId, WalkAbilityKindName(row.Kind), why, yd, tank ? 1 : 0, *pace ? pace : "-", heels, pack, regroup ? 1 : 0);

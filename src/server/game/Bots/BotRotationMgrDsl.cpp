@@ -36,6 +36,7 @@
 #include "BotQuestMgr.h"
 #include "BotVendorMgr.h"
 #include "BotAggroMap.h"
+#include "BotTankTools.h"
 #include "CellImpl.h"
 #include "DB2Stores.h"
 #include "DisableMgr.h"
@@ -207,10 +208,6 @@ namespace
         return distSq > range.Max * range.Max || (range.Min > 0.0f && distSq < range.Min * range.Min);
     }
 
-    // Purifying Brew 119582 is two DUMMY effects (`spell_monk_purifying_brew`): it moves no
-    // health and applies no aura, its outcome is the Stagger it clears - the remaining-damage total
-    // (EFFECT_1) of Light/Moderate/Heavy Stagger 124275/124274/124273. The check reads that pool.
-    constexpr uint32 SPELL_PURIFYING_BREW = 119582;
     constexpr uint32 SPELL_HEART_OF_THE_WILD = 1261867;
     constexpr uint32 SPELL_FEROCIOUS_BITE = 22568;
     constexpr uint32 SPELL_RAVAGE = 441591;
@@ -241,60 +238,6 @@ namespace
             if (info.Id == spell)
                 return info.Name;
         return "?";
-    }
-
-    /// The class taunt of \a bot, discovered from the class-ability data.
-    ///
-    /// The measurement that decides its shape (client DB2 build 69933, `dev-tools/wowdb2`): five of
-    /// the six class taunts are class abilities that carry `SPELL_EFFECT_ATTACK_ME` themselves - 355
-    /// warrior, 62124 paladin, 56222 death knight, 6795 druid, 185245 demon hunter - so the walk
-    /// below finds them with no id written down anywhere.
-    ///
-    /// **Monk Provoke (115546) is the one exception**, and it is a verified exception: 115546 IS the
-    /// class ability (its `SkillLineAbility` row carries class mask 0x200) but its *only* effect is
-    /// `SPELL_EFFECT_DUMMY` with no `EffectTriggerSpell`, while the taunt effect
-    /// (`SPELL_EFFECT_ATTACK_ME`) lives on **116189**, which the core's monk script casts and which
-    /// has **no `SkillLineAbility` row at all**. There is no data relation from the monk's ability to
-    /// its taunt, so the walk finds nothing for a monk: the constant below is that gap, said once,
-    /// instead of 115546 pasted into the monk's rotations where it would read as a fact about the
-    /// rotation rather than about the client data.
-    constexpr uint32 MONK_PROVOKE = 115546;
-
-    uint32 DiscoverClassTaunt(Player* bot)
-    {
-        if (bot->GetClass() == CLASS_MONK)
-            return MONK_PROVOKE;
-
-        int32 const classBit = int32(1) << (bot->GetClass() - 1);
-
-        // A row without a class mask takes its class from its skill line, so the class's skill
-        // lines come from the rows that do carry the mask - the same derivation
-        // `GetResurrectSpells` makes from `SkillLineAbility`.
-        std::set<uint16> classSkillLines;
-        for (SkillLineAbilityEntry const* ability : sSkillLineAbilityStore)
-            if (ability->ClassMask & classBit)
-                classSkillLines.insert(ability->SkillLine);
-
-        uint32 found = 0;
-        for (SkillLineAbilityEntry const* ability : sSkillLineAbilityStore)
-        {
-            if (!ability->Spell)
-                continue;
-            if (!(ability->ClassMask & classBit)
-                && !(!ability->ClassMask && classSkillLines.count(ability->SkillLine)))
-                continue;
-
-            SpellInfo const* const info = sSpellMgr->GetSpellInfo(uint32(ability->Spell), DIFFICULTY_NONE);
-            if (!info || info->IsPassive() || info->BaseLevel > bot->GetLevel()
-                || !info->HasEffect(SPELL_EFFECT_ATTACK_ME) || !bot->HasSpell(info->Id))
-                continue;
-
-            // The lowest id wins, so the pick is stable across builds and rows.
-            if (!found || uint32(ability->Spell) < found)
-                found = uint32(ability->Spell);
-        }
-
-        return found;
     }
 
     /// The ordered variant pair a derived value-helper pick resolves through (mapper spec
@@ -373,7 +316,7 @@ uint32 BotRotationMgr::ResolveDerivedSpellId(Player* bot, BotRotationDsl::Derive
         // The variant walk starts after the Taunt slot. Its `DERIVED_SPECS` row is the
         // empty `{0, 0, 0}` placeholder, so walking it overwrote the discovered class taunt with 0
         // and `ready(taunt)` / `cast taunt` never fired for any tank.
-        known.Id[uint8(BotRotationDsl::DerivedSpell::Taunt)] = DiscoverClassTaunt(bot);
+        known.Id[uint8(BotRotationDsl::DerivedSpell::Taunt)] = BotTankTools::ClassTaunt(bot);
         for (uint8 slot = uint8(BotRotationDsl::DerivedSpell::Taunt) + 1; slot < uint8(BotRotationDsl::DerivedSpell::Count); ++slot)
             if (DERIVED_SPECS[slot].Mode == 0)
                 known.Id[slot] = ResolveDerivedVariant(bot, DERIVED_SPECS[slot]);
@@ -667,7 +610,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         }
 
         // The action's spell: a literal id, or the derived one resolved for *this* bot (a rotation's
-        // `cast taunt` is the warrior's 355, the monk's 115546, ... - one rule, every class). A
+        // `cast taunt` is the class taunt, `BotTankTools::ClassTaunt` - one rule, every class). A
         // derived spell the bot does not resolve (below the ability's level, a class with no taunt)
         // is not a match, exactly like an unknown literal id.
         BotPerf::Scope lookupScope(BotPerf::Id::RotationSpellLookup);
@@ -1375,8 +1318,8 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // The resource the cast spends, read before it (the cast's verification line carries it).
         int32 const powerBeforeCast = int32(bot->GetPower(bot->GetPowerType()));
         int32 const runesBeforeCast = bot->GetClass() == CLASS_DEATH_KNIGHT ? int32(std::popcount(bot->GetRunesState())) : -1;
-        // Purifying Brew's outcome is the Stagger pool it clears, read before the cast.
-        int64 const poolBeforeCast = castId == SPELL_PURIFYING_BREW ? StaggerPool(bot) : -1;
+        // A cast that clears a pool of deferred damage moves no health and applies no aura: its outcome is the pool, read before it.
+        int64 const poolBeforeCast = castId == BotTankTools::DEFER_CLEAR_SPELL ? BotTankTools::DeferredPool(bot) : -1;
 
         // The party heal line's projection, read before the cast (an instant heal lands
         // inside `CastSpell` and would already be in the member's window), and only when the line
@@ -1574,7 +1517,8 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                             .Real("look_ahead_s", float(sBotHealPredict->GetPredictMs()) / 1000.0f).Real("due_pct", p.EventsLossPct)
                             .Real("heal_rate_pct_per_sec", p.HealRatePctPerSec).Str("predicted", predicted)
                             .Real("arriving_pct", p.ArrivingPct).UInt("arriving", p.Arriving).Real("periodic_pct", p.PeriodicPct)
-                            .Real("stagger_pct", p.StaggerPct).Real("health_share", p.HealthShare);
+                            .Real("stagger_pct", p.StaggerPct).Real("own_shield_pct", p.OwnShieldPct).UInt("own_heal_spell", p.OwnHealSpell)
+                            .Real("own_heal_pct", p.OwnHealPct).Real("health_share", p.HealthShare);
                     ev.Emit();
                 }
 

@@ -4817,6 +4817,16 @@ void SpellMgr::LoadSpellInfoCorrections()
     });
     // ENDOF ISLE OF CONQUEST SPELLS
 
+    // Holy Bulwark, Sacred Weapon: effect 2 carries what Shared Resolve adds to Devotion Aura on the wielder (spell_pal_armament_buff sets its amount)
+    ApplySpellFix({ 432496, 432502 }, [](SpellInfo* spellInfo)
+    {
+        ApplySpellEffectFix(spellInfo, EFFECT_2, [](SpellEffectInfo* spellEffectInfo)
+        {
+            spellEffectInfo->ApplyAuraName = SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN;
+            spellEffectInfo->MiscValue = SPELL_SCHOOL_MASK_ALL;
+        });
+    });
+
     // Aura of Fear
     ApplySpellFix({ 40453 }, [](SpellInfo* spellInfo)
     {

@@ -28,11 +28,12 @@ include _kits/dispel_assigned.dsl 2782
 # Item 1033: the wall on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold wall below.
 when in_combat and knows(61336) and self_deadly and not has_aura(22812) and not has_aura(61336) and ready(61336) -> cast 61336
 when in_combat and knows(22812) and self_deadly and not has_aura(61336) and not has_aura(22812) and ready(22812) -> cast 22812 self
-# 4. Defensives: Survival Instincts 61336 never on top of Barkskin 22812; Barkskin on a pack or when hurt;
+# 4. Defensives: Survival Instincts 61336 never on top of Barkskin 22812; Barkskin on a pack or when hurt, on the gather walk
+#    once five enemies follow (the logged Guardians of this season's keys press it 6 to 15 sec after the first Moonfire);
 #    Frenzied Regeneration 22842 (10 Rage) once the bear has lost a quarter of its health: a healed raid tank seldom
 #    falls to 60 percent, and retail Guardians cast it 1-14 times a Twin Fangs kill.
 when in_combat and knows(61336) and self_hp_pct <= 35 and not has_aura(22812) and not has_aura(61336) and ready(61336) -> cast 61336
-when in_combat and knows(22812) and (attackers >= 2 or self_hp_pct <= 70) and ready(22812) -> cast 22812 self
+when in_combat and knows(22812) and ((attackers >= 2 and pull_gather != 1) or attackers >= 5 or self_hp_pct <= 70) and ready(22812) -> cast 22812 self
 when in_combat and knows(22842) and self_hp_pct <= 75 and power(1) >= 100 and not has_aura(22842) and ready(22842) -> cast 22842
 
 # 5. Active mitigation: Ironfur 192081 (40 Rage) is the Rage spender while hit: its applications stack, so every
@@ -44,9 +45,16 @@ include _kits/soothe_enrage.dsl 2908
 
 # 6. Short cooldowns: Berserk 50334 / Incarnation 102558, Lunar Beam 204066.
 # Inside an instance Berserk and Incarnation are held for the next boss while its pull comes within their cooldown (`boss_reserve`) unless the bear is in danger; outside an instance they are used as before.
-when in_combat and knows(50334) and enemies_within(8) >= 1 and ready(50334) and (not boss_reserve(50334) or self_deadly or self_hp_pct <= 40) -> cast 50334
-when in_combat and knows(102558) and enemies_within(8) >= 1 and ready(102558) and (not boss_reserve(102558) or self_deadly or self_hp_pct <= 40) -> cast 102558
-include _kits/aoe_combat.dsl 204066 8 1
+# None of them is spent on the gather walk (`pull_gather` 1). At the stand of a gather (`stand_ms`) with five enemies or more Incarnation or Berserk is cast
+# whatever comes next, as the logged Guardians cast it within a second of theirs, then Lunar Beam.
+when in_combat and knows(50334) and enemies_within(8) >= 1 and ready(50334) and (self_deadly or self_hp_pct <= 40 or (stand_ms > 0 and pull_gather != 1 and attackers >= 5) or (pull_gather != 1 and not boss_reserve(50334))) -> cast 50334
+when in_combat and knows(102558) and enemies_within(8) >= 1 and ready(102558) and (self_deadly or self_hp_pct <= 40 or (stand_ms > 0 and pull_gather != 1 and attackers >= 5) or (pull_gather != 1 and not boss_reserve(102558))) -> cast 102558
+when in_combat and pull_gather != 1 and knows(204066) and enemies_within(8) >= 1 and ready(204066) -> cast 204066
+
+# 6b. The gather walk (`pull_gather` 1): Moonfire on every creature of the pack without the bear's threat, one a global cooldown at up to 40 yd, Thrash
+#     as soon as some follow within 8 yd (logged Guardians on their first gather: 4 to 11 Moonfires, 1 to 5 Thrashes, Ironfur with every 40 Rage).
+when in_combat and pull_gather == 1 and knows(8921) and enemy_cluster_count(8, 40, 1) >= 1 and ready(8921) -> cast 8921 enemy_cluster(8, 40, 1)
+when in_combat and pull_gather == 1 and knows(77758) and enemies_within(8) >= 1 and ready(77758) -> cast 77758
 
 # 7. Ranged opener: Moonfire 8921 (debuff 164812) on a mob out of melee.
 when victim and knows(8921) and target_distance > 8 and not target_aura(164812) and ready(8921) -> cast 8921 victim

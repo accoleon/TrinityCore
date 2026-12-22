@@ -1,0 +1,81 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef TRINITYCORE_BOT_TANK_TOOLS_H
+#define TRINITYCORE_BOT_TANK_TOOLS_H
+
+#include "Define.h"
+
+class Player;
+class SpellInfo;
+class Unit;
+
+/// What a tank brings of its own, read from its rotation, its spells' data and what its casts did: the ranged ability it draws a
+/// pack with, its taunt, its heals and shields, and the damage it defers.
+namespace BotTankTools
+{
+    /// The ability the tank's rotation casts at an enemy on a gather walk (`pull_gather == 1`), the first one it knows, and its range.
+    struct Tag
+    {
+        uint32 Spell = 0;
+        float RangeYd = 0.0f;
+    };
+    Tag GatherTag(Player* tank);
+
+    /// The class ability of \a bot that taunts: the one that carries `SPELL_EFFECT_ATTACK_ME` itself, else the one whose only effect is
+    /// a script's dummy on a target and whose name a taunting spell shares (the script casts that spell). 0 when it knows none.
+    uint32 ClassTaunt(Player* bot);
+
+    /// Damage deferred into a pool that ticks on its bearer (Stagger): the aura that defers it, the spell of its ticks, the spell that
+    /// clears a part of the pool.
+    constexpr uint32 DEFER_AURA = 115069;
+    constexpr uint32 DEFER_TICK_SPELL = 124255;
+    constexpr uint32 DEFER_CLEAR_SPELL = 119582;
+    /// Whether \a unit defers a part of its hits.
+    bool DefersDamage(Unit const* unit);
+    /// The damage left in \a unit's pool; 0 with none.
+    int64 DeferredPool(Unit const* unit);
+
+    /// The heal the tank can give itself now: of its casts that healed it, the largest whose spell is ready and paid for. \a Pct is of
+    /// its maximum health; 0 with none, and for a tank that defers its damage (its answer is the pool it clears).
+    struct OwnHeal
+    {
+        uint32 Spell = 0;
+        float Pct = 0.0f;
+    };
+    OwnHeal ReadyHeal(Player* tank);
+
+    /// What is left of the absorbs \a tank put on itself, percent of its maximum health: those for physical hits only and those for
+    /// every hit. None for a tank that defers its damage.
+    struct OwnShield
+    {
+        float PhysicalPct = 0.0f;
+        float AnyPct = 0.0f;
+    };
+    OwnShield LiveShield(Unit const* tank);
+
+    /// A line in front of its caster that a script strikes with \a ability because of a talent, not in the ability's own data.
+    struct ScriptedLine
+    {
+        uint32 Talent = 0;
+        uint32 DamageSpell = 0;     // its range is the line's length beyond the caster's reach
+    };
+    /// The line \a ability strikes for \a caster; Talent 0 with none.
+    ScriptedLine LineOf(Unit const* caster, uint32 ability);
+}
+
+#endif // TRINITYCORE_BOT_TANK_TOOLS_H

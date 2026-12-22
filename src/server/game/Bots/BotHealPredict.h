@@ -19,6 +19,7 @@
 #define TRINITYCORE_BOT_HEAL_PREDICT_H
 
 #include "BotLearnedDamage.h"
+#include "BotTankRules.h"
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <array>
@@ -30,6 +31,7 @@
 #include <unordered_map>
 #include <vector>
 
+class Player;
 class Spell;
 class SpellInfo;
 class Unit;
@@ -73,7 +75,11 @@ public:
     /// Brewmaster's Stagger takes more of a physical hit than of a magic one.
     void OnDamage(Unit const* victim, uint64 damage, uint64 absorbed = 0, bool selfTick = false, bool physical = true);
     /// Healing \a target really received (the effective gain, overheal excluded).
-    void OnHeal(Unit const* target, uint64 heal);
+    void OnHeal(Unit const* target, uint64 heal, bool own = false);
+    /// A heal of \a player on itself, overheal included: it belongs to the cast it began within (`BotTankRules::OwnHeals`).
+    void OnOwnHeal(Player const* player, uint64 amount);
+    /// The heals \a guid's casts gave it.
+    std::vector<BotTankRules::OwnHeals::Row> OwnHealsOf(ObjectGuid guid);
     /// Drop \a guid's window (logout: the HealPredict entry of BotMgr::LogoutBot's teardown list).
     void Forget(ObjectGuid guid);
     /// How many teardown-tagged members still hold \a guid (`_entries`); \a kept receives the
@@ -87,6 +93,7 @@ public:
     {
         uint64 Damage = 0;
         uint64 Heal = 0;
+        uint64 OwnHeal = 0;         // the part of Heal the player gave itself
         uint32 Hits = 0;
         uint32 CoveredMs = 0;
         /// The window starts at its first event (it is younger than 5 s), and that
@@ -95,6 +102,7 @@ public:
         bool FromFirstEvent = false;
         uint64 FirstDamage = 0;
         uint64 FirstHeal = 0;
+        uint64 FirstOwnHeal = 0;
         /// The health share's two sums (`BotHealProjectMath::HealthShare`): the damage applied from hits other than the
         /// member's own periodic damage, and the absorbed part of those hits; per school kind (`SHARE_PHYSICAL`,
         /// `SHARE_OTHER`) over the window, and over the member's longer history (`ShareLong*`: sums decayed with a
@@ -217,6 +225,7 @@ private:
         std::array<uint32, BUCKETS> Slot = { };
         std::array<uint64, BUCKETS> Damage = { };
         std::array<uint64, BUCKETS> Heal = { };
+        std::array<uint64, BUCKETS> OwnHeal = { };
         std::array<uint32, BUCKETS> Hits = { };
         std::array<std::array<uint64, 2>, BUCKETS> ShareApplied = { };
         std::array<std::array<uint64, 2>, BUCKETS> Absorbed = { };
@@ -236,9 +245,12 @@ private:
         uint32 LastMs = 0;
         uint64 FirstDamage = 0;
         uint64 FirstHeal = 0;
+        uint64 FirstOwnHeal = 0;
+        BotTankRules::OwnHeals OwnCasts;
     };
 
-    void Add(Unit const* unit, uint64 damage, uint64 heal, uint64 shareApplied = 0, uint64 absorbed = 0, uint8 shareKind = SHARE_PHYSICAL);
+    void Add(Unit const* unit, uint64 damage, uint64 heal, uint64 shareApplied = 0, uint64 absorbed = 0, uint8 shareKind = SHARE_PHYSICAL,
+        bool ownHeal = false);
 
     uint32 _predictMs = 0;
     mutable std::mutex _lock;

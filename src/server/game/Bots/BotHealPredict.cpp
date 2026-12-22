@@ -188,6 +188,13 @@ void BotHealPredict::NoteCast(Spell const* spell)
     if (!spell)
         return;
     Unit const* const caster = spell->GetCaster() ? spell->GetCaster()->ToUnit() : nullptr;
+    // The player's own casts are the ones its own heals are credited to.
+    if (caster && caster->IsPlayer() && !spell->IsTriggered() && IsEnabled() && caster->IsInCombat())
+    {
+        std::lock_guard<std::mutex> lock(_lock);
+        _entries[caster->GetGUID()].OwnCasts.Cast(spell->GetSpellInfo()->Id, GameTime::GetGameTimeMS());
+        return;
+    }
     if (!caster || !caster->IsCreature() || caster->IsControlledByPlayer())
         return;
     // A dungeon creature's cast with a cast bar that went off (it was not interrupted): the casts the kick orders let through.
@@ -691,14 +698,31 @@ void BotHealPredict::Update(uint32 diff)
     FlushLearned(false);
 }
 
-void BotHealPredict::OnHeal(Unit const* target, uint64 heal)
+void BotHealPredict::OnHeal(Unit const* target, uint64 heal, bool own)
 {
     if (!IsEnabled() || !target || !target->IsPlayer() || !heal)
         return;
-    Add(target, 0, heal);
+    Add(target, 0, heal, 0, 0, SHARE_PHYSICAL, own);
 }
 
-void BotHealPredict::Add(Unit const* unit, uint64 damage, uint64 heal, uint64 shareApplied, uint64 absorbed, uint8 shareKind)
+void BotHealPredict::OnOwnHeal(Player const* player, uint64 amount)
+{
+    if (!IsEnabled() || !player || !amount)
+        return;
+    std::lock_guard<std::mutex> lock(_lock);
+    if (auto const entry = _entries.find(player->GetGUID()); entry != _entries.end())
+        entry->second.OwnCasts.Heal(double(amount), GameTime::GetGameTimeMS());
+}
+
+std::vector<BotTankRules::OwnHeals::Row> BotHealPredict::OwnHealsOf(ObjectGuid guid)
+{
+    std::lock_guard<std::mutex> lock(_lock);
+    auto const entry = _entries.find(guid);
+    return entry != _entries.end() ? entry->second.OwnCasts.Read(GameTime::GetGameTimeMS()) : std::vector<BotTankRules::OwnHeals::Row>();
+}
+
+void BotHealPredict::Add(Unit const* unit, uint64 damage, uint64 heal, uint64 shareApplied, uint64 absorbed, uint8 shareKind,
+    bool ownHeal)
 {
     uint32 const now = GameTime::GetGameTimeMS();
     uint32 const slot = now / BUCKET_MS;
@@ -717,6 +741,7 @@ void BotHealPredict::Add(Unit const* unit, uint64 damage, uint64 heal, uint64 sh
         fresh.ShareLongMs = entry.ShareLongMs;
         fresh.Landed = std::move(entry.Landed);
         fresh.Forecasts = std::move(entry.Forecasts);
+        fresh.OwnCasts = std::move(entry.OwnCasts);
         entry = fresh;
         entry.FirstMs = now;
     }
@@ -738,6 +763,7 @@ void BotHealPredict::Add(Unit const* unit, uint64 damage, uint64 heal, uint64 sh
     {
         entry.FirstDamage += damage;
         entry.FirstHeal += heal;
+        entry.FirstOwnHeal += ownHeal ? heal : 0;
     }
 
     if (entry.Slot[index] != slot)
@@ -745,6 +771,7 @@ void BotHealPredict::Add(Unit const* unit, uint64 damage, uint64 heal, uint64 sh
         entry.Slot[index] = slot;
         entry.Damage[index] = 0;
         entry.Heal[index] = 0;
+        entry.OwnHeal[index] = 0;
         entry.Hits[index] = 0;
         entry.ShareApplied[index] = { };
         entry.Absorbed[index] = { };
@@ -754,6 +781,7 @@ void BotHealPredict::Add(Unit const* unit, uint64 damage, uint64 heal, uint64 sh
     entry.Absorbed[index][shareKind] += absorbed;
     entry.Damage[index] += damage;
     entry.Heal[index] += heal;
+    entry.OwnHeal[index] += ownHeal ? heal : 0;
     if (damage)
         ++entry.Hits[index];
     entry.LastMs = now;
@@ -804,6 +832,7 @@ BotHealPredict::Window BotHealPredict::Read(ObjectGuid guid) const
             continue;
         window.Damage += entry.Damage[i];
         window.Heal += entry.Heal[i];
+        window.OwnHeal += entry.OwnHeal[i];
         window.Hits += entry.Hits[i];
         for (uint8 kind : { SHARE_PHYSICAL, SHARE_OTHER })
         {
@@ -821,6 +850,7 @@ BotHealPredict::Window BotHealPredict::Read(ObjectGuid guid) const
     {
         window.FirstDamage = std::min(entry.FirstDamage, window.Damage);
         window.FirstHeal = std::min(entry.FirstHeal, window.Heal);
+        window.FirstOwnHeal = std::min(entry.FirstOwnHeal, window.OwnHeal);
     }
     return window;
 }

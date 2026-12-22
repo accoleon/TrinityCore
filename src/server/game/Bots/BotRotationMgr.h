@@ -1300,6 +1300,9 @@ public:
         float PeriodicPct = 0.0f;           // the ticks of the enemy periodic damage auras already on the member (before absorbs)
         float PeriodicPhysicalPct = 0.0f;   // the physical part of PeriodicPct (bleeds)
         float StaggerPct = 0.0f;            // the member's own periodic damage ticks (a Brewmaster's Stagger pool)
+        float OwnShieldPct = 0.0f;          // a tank's live absorbs on itself (`BotTankTools::LiveShield`)
+        float OwnHealPct = 0.0f;            // the heal a tank can give itself now (`BotTankTools::ReadyHeal`), its spell below
+        uint32 OwnHealSpell = 0;
         float HealthShare = 1.0f;           // applied / (applied + absorbed) of the member's physical hits (`BotHealProjectMath::FirstShare`)
         float HealthShareOther = 1.0f;      // the same of its other hits (magic): the casts and the non-physical periodic damage
         float StaggerLeft = 1.0f;           // the Stagger ticks' scale: the member's scored forecasts, else the Purifying Brew it has coming

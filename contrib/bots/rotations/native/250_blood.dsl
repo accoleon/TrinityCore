@@ -71,7 +71,9 @@ when victim and has_aura(434153) and knows(206930) and ready(206930) and afforda
 
 # 6. Active mitigation: Bone Shield 195181 at 6+ charges (Ossuary needs 5) through Death's Caress 195292 (1 Rune, 2 charges, in melee as well),
 #    Marrowrend 195182 (2 Runes, 3 charges) while Death's Caress is cooling down (SimulationCraft midnight San'layn list). Death Strike before
-#    Runic Power caps.
+#    Runic Power caps. In melee Marrowrend comes first below 7 charges: the logged +24 player is
+#    below 7 at 3 of its 106 casts of the two, and Death's Caress is left for creatures out of reach.
+when victim and target_distance <= 5 and knows(195182) and aura_stacks(195181) < 7 and not has_aura(434153) and ready(195182) and affordable(195182) -> cast 195182 victim
 when victim and knows(195292) and (aura_stacks(195181) < 6 or self_aura_remaining(195181) <= 1500) and ready(195292) and affordable(195292) -> cast 195292 victim
 when victim and knows(195182) and aura_stacks(195181) < 6 and not ready(195292) and ready(195182) and affordable(195182) -> cast 195182 victim
 when victim and knows(49998) and max_power(6) - power(6) <= 200 and ready(49998) and affordable(49998) -> cast 49998 victim

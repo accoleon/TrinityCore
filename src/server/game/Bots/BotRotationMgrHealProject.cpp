@@ -39,6 +39,8 @@
 #include "BotQuestMgr.h"
 #include "BotVendorMgr.h"
 #include "BotAggroMap.h"
+#include "BotTankRules.h"
+#include "BotTankTools.h"
 #include "CellImpl.h"
 #include "DB2Stores.h"
 #include "DisableMgr.h"
@@ -1367,9 +1369,6 @@ void BotRotationMgr::LogPredictedCast(Player const* bot, Unit* caster, uint32 sp
 
 namespace
 {
-    constexpr uint32 SPELL_STAGGER_DAMAGE = 124255;
-    constexpr uint32 SPELL_PURIFYING_BREW_PROJECTION = 119582;
-
     /// The share of \a member's Stagger ticks left after its next Purifying Brew, and when it purifies: a Brewmaster spends a
     /// charge on its pool as soon as one is back (`268_brewmaster.dsl`), so the brew lands at its global cooldown's end or
     /// when its next charge recovers, whichever is later. The brew clears EFFECT_0 percent of the pool, at least EFFECT_1
@@ -1379,12 +1378,12 @@ namespace
     {
         purifyAtMs = 0;
         Player* const player = member->ToPlayer();
-        if (!player || !player->HasSpell(SPELL_PURIFYING_BREW_PROJECTION))
+        if (!player || !player->HasSpell(BotTankTools::DEFER_CLEAR_SPELL))
             return 1.0f;
-        SpellInfo const* const brew = sSpellMgr->GetSpellInfo(SPELL_PURIFYING_BREW_PROJECTION, DIFFICULTY_NONE);
+        SpellInfo const* const brew = sSpellMgr->GetSpellInfo(BotTankTools::DEFER_CLEAR_SPELL, DIFFICULTY_NONE);
         if (!brew || brew->GetEffects().size() < 2 || player->GetSpellHistory()->HasCooldown(brew))
             return 1.0f;
-        int64 const pool = StaggerPool(member);
+        int64 const pool = BotTankTools::DeferredPool(member);
         if (pool <= 0)
             return 1.0f;
         SpellHistory const* const history = player->GetSpellHistory();
@@ -1442,7 +1441,7 @@ namespace
                 // The Stagger ticks at their amount now, scaled by how such forecasts of the member scored against the ticks
                 // that landed (Purifying Brew whenever a charge is back, brew cooldown reduction, Quick Sip, the new hits);
                 // until enough are scored, the Purifying Brew it has coming.
-                if (auraEffect->GetId() == SPELL_STAGGER_DAMAGE)
+                if (auraEffect->GetId() == BotTankTools::DEFER_TICK_SPELL)
                 {
                     float scale = 1.0f;
                     if (flatStagger)
@@ -1610,6 +1609,8 @@ float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealPr
     float projected;
     float damageRate = 0.0f, healRate = 0.0f, rateLoss = 0.0f, eventsLoss = 0.0f, loss = 0.0f;
     float periodicPct = 0.0f, periodicPhysicalPct = 0.0f, staggerPct = 0.0f, share = 1.0f, shareOther = 1.0f, staggerLeft = 1.0f, hitsScale = 1.0f, randomHitPct = 0.0f;
+    float ownShieldPct = 0.0f, ownHealPct = 0.0f;
+    uint32 ownHealSpell = 0;
     if (!predict)
     {
         // The projection (`Bot.Heal.IncomingPredict` on): the window's net rate plus every
@@ -1645,7 +1646,17 @@ float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealPr
         float const otherRaw = incomingPct + (periodicPct - periodicPhysicalPct);
         // The hits on the health scale are scored the same way against the health they removed (the creatures that turn
         // away, die, are stopped or never arrive), and scaled by that score.
-        float const hitsPct = BotHealProjectMath::ProjectedLossPct(0.0f, physicalRaw, share, otherRaw, shareOther, 0.0f);
+        float hitsPct = BotHealProjectMath::ProjectedLossPct(0.0f, physicalRaw, share, otherRaw, shareOther, 0.0f);
+        // A tank's own answer: the shields it holds now take the hits before its health, whatever the share says of the past, and
+        // the heal it has ready lands within the look-ahead. A tank that defers its damage answers with its pool above.
+        Player* const tank = member->ToPlayer() && sBotLfgMgr->IsPartyTank(member->ToPlayer()) ? member->ToPlayer() : nullptr;
+        if (tank)
+        {
+            BotTankTools::OwnShield const shield = BotTankTools::LiveShield(tank);
+            ownShieldPct = shield.PhysicalPct + shield.AnyPct;
+            if (ownShieldPct > 0.0f)
+                hitsPct = std::min(hitsPct, BotTankRules::LossThroughShieldsPct(physicalRaw, share, otherRaw, shareOther, shield.PhysicalPct, shield.AnyPct));
+        }
         if (hitsPct > 0.0f && scoredLookAhead)
             sBotHealPredict->NoteForecast(member->GetGUID(), BotHealPredict::Scored::Hits, lookAheadMs, hitsPct * maxHealth / 100.0f);
         if (sBotHealPredict->ForecastScale(member->GetGUID(), BotHealPredict::Scored::Hits, hitsScale))
@@ -1654,7 +1665,17 @@ float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealPr
             hitsScale = 1.0f;
         eventsLoss = hitsPct * hitsScale + staggerPct;
         loss = std::max(rateLoss, eventsLoss);
-        projected = std::clamp(nowPct - loss + healRate * lookAheadS, 0.0f, 100.0f);
+        float healGain = healRate * lookAheadS;
+        if (tank)
+        {
+            BotTankTools::OwnHeal const ready = BotTankTools::ReadyHeal(tank);
+            ownHealSpell = ready.Spell;
+            ownHealPct = ready.Pct;
+            if (ready.Spell)
+                healGain = BotTankRules::HealGainPct(healGain, float(window.OwnHeal - window.FirstOwnHeal) * 100.0f / maxHealth / windowS * lookAheadS,
+                    ready.Pct, loss);
+        }
+        projected = std::clamp(nowPct - loss + healGain, 0.0f, 100.0f);
         // The expected share of a hit at random members says nothing of a member that hit kills: it is healed first.
         randomHitPct = RandomHitPct(member, lookAheadMs) * std::clamp(shareOther, 0.0f, 1.0f);
         if (BotHealProjectMath::NextHitKills(nowPct, randomHitPct))
@@ -1684,6 +1705,9 @@ float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealPr
         out->Arriving = arriving;
         out->PeriodicPct = periodicPct;
         out->StaggerPct = staggerPct;
+        out->OwnShieldPct = ownShieldPct;
+        out->OwnHealPct = ownHealPct;
+        out->OwnHealSpell = ownHealSpell;
         out->HealthShare = share;
         out->HealthShareOther = shareOther;
         out->StaggerLeft = staggerLeft;
@@ -1794,7 +1818,8 @@ void BotRotationMgr::LogPartyProjection(Player* bot) const
             .UInt("member_guid", member->GetGUID().GetCounter()).Real("now_pct", p.NowPct).Real("projected_pct", p.ProjectedPct)
             .Real("loss_pct", p.LossPct).Real("random_hit_pct", p.RandomHitPct).Real("rate_loss_pct", p.RateLossPct).Real("due_pct", p.EventsLossPct)
             .Real("melee_pct", p.SwingPct).Real("swings", p.Swings).Real("arriving_pct", p.ArrivingPct).UInt("arriving", p.Arriving)
-            .Real("periodic_pct", p.PeriodicPct).Real("stagger_pct", p.StaggerPct).Real("cast_pct", p.CastPct)
+            .Real("periodic_pct", p.PeriodicPct).Real("stagger_pct", p.StaggerPct)
+            .Real("own_shield_pct", p.OwnShieldPct).UInt("own_heal_spell", p.OwnHealSpell).Real("own_heal_pct", p.OwnHealPct).Real("cast_pct", p.CastPct)
             .Real("health_share", p.HealthShare).Real("health_share_other", p.HealthShareOther).Real("stagger_left", p.StaggerLeft).Real("hits_scale", p.HitsScale)
             .Real("heal_rate_pct_per_sec", p.HealRatePctPerSec).UInt("look_ahead_ms", p.LookAheadMs)
             .Real("party_incoming_6s_pct", party6s).UInt("pack_arrivals_3s", arrivals3s).Str("periodic", p.PeriodicText).Emit();

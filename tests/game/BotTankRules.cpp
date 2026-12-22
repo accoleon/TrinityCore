@@ -1,0 +1,93 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "tc_catch2.h"
+#include "BotGatherKit.h"
+#include "BotHealProjectMath.h"
+#include "BotTankRules.h"
+
+using namespace BotTankRules;
+using Catch::Approx;
+
+TEST_CASE("Tank tools: the reach of a draw is the tagging ability's range and the creature's reach", "[bottankrules]")
+{
+    REQUIRE(DrawYd(15.0f) == Approx(17.0f));    // Keg Smash
+    REQUIRE(DrawYd(30.0f) == Approx(32.0f));    // Death's Caress
+    REQUIRE(DrawYd(0.0f) == Approx(17.0f));     // no gather row
+}
+
+TEST_CASE("Tank tools: the Brewmaster's dash and speed pacing is the same as with fixed constants", "[bottankrules]")
+{
+    // The last leg's length for a Roll of 15 yd with a draw from Keg Smash.
+    REQUIRE(BotGatherKit::LongLegYd(true, 20.0f, 15.0f, DrawYd(15.0f)) == Approx(32.0f));
+    REQUIRE(BotGatherKit::LongLegYd(false, 20.0f, 15.0f, 0.0f) == Approx(20.0f));
+    // Tiger's Lust has no charges: it is kept for the walk back in the draw's last ten seconds.
+    REQUIRE(SpeedKeepSec(-1, 10.0f) == Approx(10.0f));
+    REQUIRE(BotGatherKit::SpeedPace(true, 3, false, 2, 6.0f, SpeedKeepSec(-1, 10.0f)) == BotGatherKit::Pace::KeepCharge);
+    // With two charges banked one is spent on the way.
+    REQUIRE(BotGatherKit::SpeedPace(true, 3, false, 2, 6.0f, SpeedKeepSec(2, 10.0f)) == BotGatherKit::Pace::Pack);
+    REQUIRE(BotGatherKit::SpeedPace(true, 3, false, 2, 6.0f, SpeedKeepSec(1, 10.0f)) == BotGatherKit::Pace::KeepCharge);
+}
+
+TEST_CASE("Tank tools: an own heal belongs to the cast it began within", "[bottankrules]")
+{
+    OwnHeals heals;
+    heals.Heal(500.0, 900);                     // before any cast
+    heals.Cast(49998, 1000);
+    heals.Heal(180000.0, 1000);
+    heals.Heal(2000.0, 1000);                   // the leech of the same strike
+    REQUIRE(heals.Read(1050).empty());          // its heals may still come
+    REQUIRE(heals.Read(1200).size() == 1);
+    REQUIRE(heals.Read(1200)[0].Spell == 49998);
+    REQUIRE(heals.Read(1200)[0].Heal == Approx(182000.0));
+    heals.Heal(90000.0, 1500);                  // a periodic heal later
+    heals.Cast(206930, 2000);                   // no heal: no row
+    heals.Cast(49998, 3500);
+    heals.Heal(382000.0, 3500);
+    std::vector<OwnHeals::Row> const& rows = heals.Read(4000);
+    REQUIRE(rows.size() == 1);
+    REQUIRE(rows[0].Heal == Approx(282000.0));
+    REQUIRE(rows[0].Casts == 2);
+}
+
+TEST_CASE("Tank tools: small heals and emergency heals are not the tank's answer", "[bottankrules]")
+{
+    REQUIRE(CountsAsOwnHeal(11.0f, 0));
+    REQUIRE_FALSE(CountsAsOwnHeal(3.0f, 0));
+    REQUIRE_FALSE(CountsAsOwnHeal(100.0f, 252000));
+}
+
+TEST_CASE("Tank tools: the ready heal raises only the tank's own part and never above the loss", "[bottankrules]")
+{
+    REQUIRE(HealGainPct(20.0f, 5.0f, 11.0f, 40.0f) == Approx(26.0f));
+    REQUIRE(HealGainPct(20.0f, 15.0f, 11.0f, 40.0f) == Approx(20.0f));  // the window holds more
+    REQUIRE(HealGainPct(0.0f, 0.0f, 25.0f, 4.0f) == Approx(4.0f));
+    REQUIRE(HealGainPct(12.0f, 0.0f, 0.0f, 40.0f) == Approx(12.0f));    // no heal ready
+}
+
+TEST_CASE("Tank tools: live shields take the hits before health", "[bottankrules]")
+{
+    // No shield: the shares alone, as the projection's own sum.
+    REQUIRE(LossThroughShieldsPct(30.0f, 0.5f, 10.0f, 0.8f, 0.0f, 0.0f)
+        == Approx(BotHealProjectMath::ProjectedLossPct(0.0f, 30.0f, 0.5f, 10.0f, 0.8f, 0.0f)));
+    // A Blood Shield takes physical hits only.
+    REQUIRE(LossThroughShieldsPct(30.0f, 1.0f, 10.0f, 1.0f, 25.0f, 0.0f) == Approx(15.0f));
+    // The share already holds past shields: the larger absorb counts, never both.
+    REQUIRE(LossThroughShieldsPct(30.0f, 0.5f, 0.0f, 1.0f, 10.0f, 0.0f) == Approx(15.0f));
+    // A shield for every hit goes to the physical ones first.
+    REQUIRE(LossThroughShieldsPct(10.0f, 1.0f, 20.0f, 1.0f, 0.0f, 15.0f) == Approx(15.0f));
+}

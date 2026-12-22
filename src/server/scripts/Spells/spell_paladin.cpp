@@ -23,6 +23,7 @@
 
 #include "BotEventLog.h"
 #include "HolyPaladinRules.h"
+#include "Item.h"
 #include "ScriptMgr.h"
 #include "AreaTrigger.h"
 #include "AreaTriggerAI.h"
@@ -77,6 +78,7 @@ enum PaladinSpells
     SPELL_PALADIN_GLORY_OF_THE_VANGUARD_ENERGIZE = 1307639,
     SPELL_PALADIN_GRAND_CRUSADER                 = 85043,
     SPELL_PALADIN_GRAND_CRUSADER_BUFF            = 85416,
+    SPELL_PALADIN_BEACON_OF_FAITH                = 156910,
     SPELL_PALADIN_BEACON_OF_LIGHT                = 53563,
     SPELL_PALADIN_BEACON_OF_LIGHT_HEAL           = 53652,
     SPELL_PALADIN_BEACON_OF_THE_LIGHTBRINGER     = 197446,
@@ -3063,19 +3065,24 @@ class spell_pal_lay_on_hands : public SpellScript
     }
 };
 
-// 53651 - Light's Beacon - Beacon of Light
+/// \a unit carries \a paladin's Beacon of Light or Beacon of Faith.
+static bool HasBeaconOf(Unit const* unit, Unit const* paladin)
+{
+    return unit->HasAura(SPELL_PALADIN_BEACON_OF_LIGHT, paladin->GetGUID()) || unit->HasAura(SPELL_PALADIN_BEACON_OF_FAITH, paladin->GetGUID());
+}
+
+// 53651 - Light's Beacon: a heal reaches the paladin's Beacon of Light, and its Beacon of Faith 156910, both effect 3 percent weaker while that one is out.
 class spell_pal_light_s_beacon : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_PALADIN_BEACON_OF_LIGHT, SPELL_PALADIN_BEACON_OF_LIGHT_HEAL });
+        return ValidateSpellInfo({ SPELL_PALADIN_BEACON_OF_LIGHT, SPELL_PALADIN_BEACON_OF_LIGHT_HEAL })
+            && ValidateSpellEffect({ { SPELL_PALADIN_BEACON_OF_FAITH, EFFECT_3 } });
     }
 
     bool CheckProc(ProcEventInfo& eventInfo)
     {
         if (!eventInfo.GetActionTarget())
-            return false;
-        if (eventInfo.GetActionTarget()->HasAura(SPELL_PALADIN_BEACON_OF_LIGHT, eventInfo.GetActor()->GetGUID()))
             return false;
         HealInfo* healInfo = eventInfo.GetHealInfo();
         return healInfo && healInfo->GetHeal();
@@ -3085,24 +3092,26 @@ class spell_pal_light_s_beacon : public AuraScript
     {
         PreventDefaultAction();
 
-        SpellEffectValue heal = CalculatePct(eventInfo.GetHealInfo()->GetHeal(), aurEff->GetAmount());
-
-        Unit::AuraList const& auras = GetCaster()->GetSingleCastAuras();
-        for (Unit::AuraList::const_iterator itr = auras.begin(); itr != auras.end(); ++itr)
+        std::vector<Unit*> bearers;
+        double pct = aurEff->GetAmount();
+        for (Aura const* aura : GetCaster()->GetSingleCastAuras())
         {
-            if ((*itr)->GetId() == SPELL_PALADIN_BEACON_OF_LIGHT)
-            {
-                std::vector<AuraApplication*> applications;
-                (*itr)->GetApplicationVector(applications);
-                if (!applications.empty())
-                {
-                    CastSpellExtraArgs args(aurEff);
-                    args.AddSpellMod(SPELLVALUE_BASE_POINT0, heal);
-                    eventInfo.GetActor()->CastSpell(applications.front()->GetTarget(), SPELL_PALADIN_BEACON_OF_LIGHT_HEAL, args);
-                }
-                return;
-            }
+            if (aura->GetId() != SPELL_PALADIN_BEACON_OF_LIGHT && aura->GetId() != SPELL_PALADIN_BEACON_OF_FAITH)
+                continue;
+            std::vector<AuraApplication*> applications;
+            aura->GetApplicationVector(applications);
+            if (applications.empty())
+                continue;
+            if (aura->GetId() == SPELL_PALADIN_BEACON_OF_FAITH)
+                pct = HolyPaladinRules::TwoBeaconsPct(pct, aura->GetSpellInfo()->GetEffect(EFFECT_3).CalcValue(GetCaster()));
+            bearers.push_back(applications.front()->GetTarget());
         }
+
+        // the heal reaches the other beacon, never the one it already landed on
+        SpellEffectValue const heal = CalculatePct(double(eventInfo.GetHealInfo()->GetHeal()), pct);
+        for (Unit* bearer : bearers)
+            if (bearer != eventInfo.GetActionTarget())
+                eventInfo.GetActor()->CastSpell(bearer, SPELL_PALADIN_BEACON_OF_LIGHT_HEAL, CastSpellExtraArgs(aurEff).AddSpellMod(SPELLVALUE_BASE_POINT0, heal));
     }
 
     void Register() override
@@ -5537,7 +5546,7 @@ class spell_pal_holy_light_heals : public SpellScript
 
         if (GetSpellInfo()->Id == SPELL_FLASH_OF_LIGHT)
             if (Optional<int32> const compassion = TalentAmount(caster, SPELL_MOMENT_OF_COMPASSION, EFFECT_0))
-                if (victim->HasAura(SPELL_PALADIN_BEACON_OF_LIGHT, caster->GetGUID()))
+                if (HasBeaconOf(victim, caster))
                     pctMod *= 1.0f + float(*compassion) / 100.0f;
     }
 
@@ -6401,7 +6410,12 @@ namespace HolyLightsmith
     constexpr uint32 SPELL_GLISTENING_RADIANCE           = 1241805;
     constexpr uint32 SPELL_GLISTENING_RADIANCE_ABSORB    = 1241866;
     constexpr uint32 SPELL_LIGHTS_PROTECTION             = 461243;
-    constexpr uint32 SPELL_BEACON_OF_LIGHT_AURA          = 53563;
+    constexpr uint32 SPELL_SAVED_BY_THE_LIGHT            = 157047;
+    constexpr uint32 SPELL_SAVED_BY_THE_LIGHT_ABSORB     = 157128;
+    constexpr uint32 SPELL_SHARED_RESOLVE                = 432821;
+    constexpr uint32 SPELL_DEVOTION_AURA                 = 465;
+    constexpr uint32 SPELL_CLEANSE                       = 4987;
+    constexpr uint32 SPELL_REBUKE                        = 96231;
     constexpr uint32 SPELL_UNBOUND_FREEDOM               = 305394;
     constexpr uint32 SPELL_BLESSING_OF_FREEDOM           = 1044;
     /// The charges of a Lesser Weapon; not in the client data, from the logged stack changes.
@@ -6640,12 +6654,26 @@ class spell_pal_hammer_and_anvil_heal : public SpellScript
 };
 
 // 432496 - Holy Bulwark, 432502 - Sacred Weapon: each that lands sounds Hammer and Anvil (Resounding Strike 1271553); one that fades from the paladin
-// takes effect 0 of Laying Down Arms 432866 off Lay on Hands and grants Infusion of Light.
+// takes effect 0 of Laying Down Arms 432866 off Lay on Hands and grants Infusion of Light. Effect 0 raises the wielder's own Devotion Aura, which would
+// reach its whole party; Shared Resolve 432821 raises it on the wielder only, through effect 2 (a damage taken modifier, SpellMgr::LoadSpellInfoCorrections).
 class spell_pal_armament_buff : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ HolyLightsmith::SPELL_INFUSION_OF_LIGHT, HolyLightsmith::SPELL_LAY_ON_HANDS });
+        return ValidateSpellInfo({ HolyLightsmith::SPELL_INFUSION_OF_LIGHT, HolyLightsmith::SPELL_LAY_ON_HANDS })
+            && ValidateSpellEffect({ { HolyLightsmith::SPELL_DEVOTION_AURA, EFFECT_0 } });
+    }
+
+    void CalcAuraModifier(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/) { amount = 0.0; }
+
+    void CalcSharedResolve(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/)
+    {
+        Unit* paladin = GetCaster();
+        AuraEffect const* devotion = paladin && paladin->HasAura(HolyLightsmith::SPELL_SHARED_RESOLVE)
+            ? GetUnitOwner()->GetAuraEffect(HolyLightsmith::SPELL_DEVOTION_AURA, EFFECT_0, paladin->GetGUID()) : nullptr;
+        amount = devotion ? HolyPaladinRules::SharedResolvePct(devotion->GetAmount(), GetSpellInfo()->GetEffect(EFFECT_0).CalcValue(paladin)) : 0.0;
+        if (devotion)
+            TC_LOG_DEBUG("spells.paladin", "Shared Resolve 432821: {} takes {:.2f} percent damage more under {}", GetUnitOwner()->GetName(), amount, GetId());
     }
 
     void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
@@ -6668,6 +6696,8 @@ class spell_pal_armament_buff : public AuraScript
 
     void Register() override
     {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_pal_armament_buff::CalcAuraModifier, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER);
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_pal_armament_buff::CalcSharedResolve, EFFECT_2, SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN);
         AfterEffectApply += AuraEffectApplyFn(spell_pal_armament_buff::HandleApply, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER, AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
         AfterEffectRemove += AuraEffectRemoveFn(spell_pal_armament_buff::HandleRemove, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
     }
@@ -6909,8 +6939,9 @@ class spell_pal_divine_inspiration : public AuraScript
     bool _bulwarkNext = roll_chance(50.0f);
 };
 
-// 53563 - Beacon of Light: effect 3's damage reduction belongs to Light's Protection 461243; effect 5's period feeds Glistening Radiance 1241805, an
-// absorb of its effect 0 percent of maximum health while the ally is at full health, up to its effect 1 percent.
+// 53563 - Beacon of Light, 156910 - Beacon of Faith, 1244893 - Beacon of the Savior: the damage reduction belongs to Light's Protection 461243; the last
+// effect's period feeds Glistening Radiance 1241805, an absorb of its effect 0 percent of maximum health while the ally is at full health, up to its
+// effect 1 percent. No talent in the client data names the periodic heal, and a logged paladin's beacons never tick it.
 class spell_pal_holy_beacon_talents : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -6935,10 +6966,131 @@ class spell_pal_holy_beacon_talents : public AuraScript
                 HolyLightsmith::Triggered().AddSpellMod(SPELLVALUE_BASE_POINT0, CalculatePct(double(ally->GetMaxHealth()), glistening->GetAmount())));
     }
 
+    void PreventHeal(AuraEffect const* /*aurEff*/) { PreventDefaultAction(); }
+
     void Register() override
     {
-        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_pal_holy_beacon_talents::CalcReduction, EFFECT_3, SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN);
-        OnEffectPeriodic += AuraEffectPeriodicFn(spell_pal_holy_beacon_talents::HandlePeriodic, EFFECT_5, SPELL_AURA_PERIODIC_DUMMY);
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_pal_holy_beacon_talents::CalcReduction, EFFECT_ALL, SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_pal_holy_beacon_talents::HandlePeriodic, EFFECT_ALL, SPELL_AURA_PERIODIC_DUMMY);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_pal_holy_beacon_talents::PreventHeal, EFFECT_ALL, SPELL_AURA_PERIODIC_HEAL);
+    }
+};
+
+// 53563 - Beacon of Light, 156910 - Beacon of Faith, 1244893 - Beacon of the Savior: their client data procs on damage taken, once a second; with Saved by
+// the Light 157047 the paladin shields the bearer with 157128.
+class spell_pal_saved_by_the_light : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ HolyLightsmith::SPELL_SAVED_BY_THE_LIGHT_ABSORB });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Unit const* paladin = GetCaster();
+        return paladin && paladin->HasAura(HolyLightsmith::SPELL_SAVED_BY_THE_LIGHT) && GetTarget()->IsAlive()
+            && eventInfo.GetDamageInfo() && eventInfo.GetDamageInfo()->GetDamage();
+    }
+
+    void HandleProc(AuraEffect* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        GetCaster()->CastSpell(GetTarget(), HolyLightsmith::SPELL_SAVED_BY_THE_LIGHT_ABSORB, HolyLightsmith::Triggered());
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_pal_saved_by_the_light::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_pal_saved_by_the_light::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 157128 - Saved by the Light: up to effect 0 of the talent, in percent, more absorb by the ally's missing health.
+class spell_pal_saved_by_the_light_absorb : public AuraScript
+{
+    void CalcAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/)
+    {
+        Unit* paladin = GetCaster();
+        if (AuraEffect const* talent = paladin ? paladin->GetAuraEffect(HolyLightsmith::SPELL_SAVED_BY_THE_LIGHT, EFFECT_0) : nullptr)
+            amount = HolyPaladinRules::SavedByTheLight(amount, GetUnitOwner()->GetHealthPct(), talent->GetAmount());
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_pal_saved_by_the_light_absorb::CalcAmount, EFFECT_0, SPELL_AURA_SCHOOL_ABSORB);
+    }
+};
+
+// 1277443 - Armory of Light: with a shield an effect 1 percent chance to block a spell for effect 2 percent of its damage, without one an effect 3
+// percent chance to parry a melee attack for effect 4 percent, both of the hit before other absorbs. Periodic damage is never blocked.
+class spell_pal_armory_of_light : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_4 } });
+    }
+
+    void CalcAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& canBeRecalculated)
+    {
+        // no budget of its own: the handler names each hit's part
+        amount = -1.0;
+        canBeRecalculated = false;
+    }
+
+    void HandleAbsorb(AuraEffect* /*aurEff*/, DamageInfo& dmgInfo, uint32& absorbAmount)
+    {
+        absorbAmount = 0;
+        Player const* paladin = GetTarget()->ToPlayer();
+        if (!paladin)
+            return;
+        Item const* offHand = paladin->GetUseableItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND);
+        bool const shield = offHand && offHand->GetTemplate()->GetInventoryType() == INVTYPE_SHIELD;
+        if (dmgInfo.GetDamageType() != (shield ? SPELL_DIRECT_DAMAGE : DIRECT_DAMAGE))
+            return;
+        AuraEffect const* chance = GetEffect(shield ? EFFECT_1 : EFFECT_3);
+        AuraEffect const* part = GetEffect(shield ? EFFECT_2 : EFFECT_4);
+        if (chance && part && roll_chance(float(chance->GetAmount())))
+            absorbAmount = uint32(CalculatePct(double(dmgInfo.GetDamage() + dmgInfo.GetAbsorb()), part->GetAmount()));
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_pal_armory_of_light::CalcAmount, EFFECT_0, SPELL_AURA_SCHOOL_ABSORB);
+        OnEffectAbsorb += AuraEffectAbsorbFn(spell_pal_armory_of_light::HandleAbsorb, EFFECT_0);
+    }
+};
+
+// 469886 - Authoritative Rebuke: a dispel with Cleanse takes effect 2, an interrupt with Rebuke effect 0 milliseconds off that spell's cooldown,
+// effect 1 percent more while the paladin wields an armament.
+class spell_pal_authoritative_rebuke : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ HolyLightsmith::SPELL_CLEANSE, HolyLightsmith::SPELL_REBUKE }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 } });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        return spellInfo && (spellInfo->Id == HolyLightsmith::SPELL_CLEANSE || spellInfo->Id == HolyLightsmith::SPELL_REBUKE);
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        Unit* paladin = GetTarget();
+        uint32 const spellId = eventInfo.GetSpellInfo()->Id;
+        double reduction = GetEffect(spellId == HolyLightsmith::SPELL_CLEANSE ? EFFECT_2 : EFFECT_0)->GetAmount();
+        bool const wields = paladin->HasAura(Paladin1169::SPELL_HOLY_BULWARK_BUFF) || paladin->HasAura(Paladin1169::SPELL_SACRED_WEAPON_BUFF);
+        if (wields)
+            AddPct(reduction, GetEffect(EFFECT_1)->GetAmount());
+        paladin->GetSpellHistory()->ModifyCooldown(spellId, -Milliseconds(int64(reduction)));
+        TC_LOG_DEBUG("spells.paladin", "Authoritative Rebuke 469886: {} takes {:.0f} ms off {}{}", paladin->GetName(), reduction, spellId, wields ? ", wielding" : "");
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_pal_authoritative_rebuke::CheckProc);
+        OnProc += AuraProcFn(spell_pal_authoritative_rebuke::HandleProc);
     }
 };
 
@@ -6967,7 +7119,7 @@ class spell_pal_rising_sunlight : public AuraScript
         double sum = 0.0;
         uint32 count = 0;
         for (Unit* ally : Paladin1169::PartyAllies(paladin, 100.0f, true))
-            if (ally->HasAura(HolyLightsmith::SPELL_BEACON_OF_LIGHT_AURA, paladin->GetGUID()))
+            if (HasBeaconOf(ally, paladin))
             {
                 sum += ally->GetHealthPct();
                 ++count;
@@ -7193,6 +7345,10 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_awakening_ready);
     RegisterSpellScript(spell_pal_divine_inspiration);
     RegisterSpellScript(spell_pal_holy_beacon_talents);
+    RegisterSpellScript(spell_pal_saved_by_the_light);
+    RegisterSpellScript(spell_pal_saved_by_the_light_absorb);
+    RegisterSpellScript(spell_pal_armory_of_light);
+    RegisterSpellScript(spell_pal_authoritative_rebuke);
     RegisterSpellScript(spell_pal_glistening_radiance_absorb);
     RegisterSpellScript(spell_pal_rising_sunlight);
     RegisterSpellScript(spell_pal_blessing_of_dusk);

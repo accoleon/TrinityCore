@@ -49,14 +49,20 @@ when in_combat and knows(2565) and (melee_attackers_within(8) >= 1 or (victim an
 when in_combat and knows(190456) and attackers >= 1 and (power_pct(1) >= 80 or (power(1) >= 350 and self_hp_pct <= 70 and self_aura_remaining(190456) <= 1500)) and ready(190456) -> cast 190456
 
 # 6. Short cooldowns: Demoralizing Shout 1160, Avatar 107574.
-include _kits/aoe_combat.dsl 1160 10 1
+# Both wait for the stand of a gather (`pull_gather` 1 is its walk).
+when in_combat and pull_gather != 1 and knows(1160) and enemies_within(10) >= 1 and ready(1160) -> cast 1160
 # Inside an instance a major cooldown (a cooldown over 60 s) is held for the next boss while its pull comes within the cooldown (`boss_reserve`); outside an instance it is used as before.
-when in_combat and knows(107574) and enemies_within(8) >= 1 and ready(107574) and (not boss_reserve(107574)) -> cast 107574
+when in_combat and pull_gather != 1 and knows(107574) and enemies_within(8) >= 1 and ready(107574) and (not boss_reserve(107574)) -> cast 107574
+
+# 6b. The gather walk (`pull_gather` 1): Heroic Throw 57755 on the creatures without the warrior's threat, Thunder Clap 6343 on those that follow within
+#     8 yd (the logged Protection Warrior opens a gather with two Heroic Throws, then Charge and Thunder Clap). No Charge goes back to the pack behind it.
+when in_combat and pull_gather == 1 and knows(57755) and enemy_cluster_count(8, 30, 1) >= 1 and ready(57755) -> cast 57755 enemy_cluster(8, 30, 1)
+when in_combat and pull_gather == 1 and knows(6343) and enemies_within(8) >= 1 and ready(6343) -> cast 6343
 
 # 7. Ranged opener and gap closer: Charge 100 (8-25 yd), Heroic Throw 57755.
 # In combat a Double Time 103827 build (2 charges) spends Charge only with both charges banked: one gap closer per
 # recharge, the per-player spacing retail warriors keep on Nek'zali (a charge per target swap, 30-60 s apart).
-when victim and knows(100) and target_distance > 8 and target_distance <= 25 and ready(100) and (not in_combat or not knows(103827) or charges(100) >= 2) -> cast 100 victim
+when victim and pull_gather != 1 and knows(100) and target_distance > 8 and target_distance <= 25 and ready(100) and (not in_combat or not knows(103827) or charges(100) >= 2) -> cast 100 victim
 when victim and knows(57755) and target_distance > 8 and ready(57755) -> cast 57755 victim
 
 # 8. AoE threat: Thunder Clap 6343 on cooldown above Shield Slam from 2 enemies (SimulationCraft keeps it on cooldown at 2+
