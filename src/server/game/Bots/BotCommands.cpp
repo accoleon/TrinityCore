@@ -3869,9 +3869,11 @@ public:
         return true;
     }
 
-    /// `.bots aura <botname> <spellId> [add|remove]` - read one aura on an online bot; `add`
-    /// applies it with the bot as caster and `remove` strips it, for staging.
-    static bool HandleBotsAuraCommand(ChatHandler* handler, std::string_view botName, uint32 spellId, Optional<std::string_view> action)
+    /// `.bots aura <botname> <spellId> [add|remove] [<creatureEntry>]` - read one aura on an online bot; `add`
+    /// applies it with the bot, or the nearest living creature of that entry within 60 yd, as caster and `remove`
+    /// strips it, for staging.
+    static bool HandleBotsAuraCommand(ChatHandler* handler, std::string_view botName, uint32 spellId, Optional<std::string_view> action,
+        Optional<uint32> casterEntry)
     {
         std::string normalized(botName);
         if (!normalizePlayerName(normalized))
@@ -3899,13 +3901,22 @@ public:
                     handler->SetSentErrorMessage(true);
                     return false;
                 }
-                bot->AddAura(spellId, bot);
+                Unit* auraCaster = bot;
+                if (casterEntry)
+                    auraCaster = bot->FindNearestCreature(*casterEntry, 60.0f, true);
+                if (!auraCaster)
+                {
+                    handler->PSendSysMessage("No creature %u near '%s'.", *casterEntry, normalized.c_str());
+                    handler->SetSentErrorMessage(true);
+                    return false;
+                }
+                auraCaster->AddAura(spellId, bot);
             }
             else if (*action == "remove")
                 bot->RemoveAurasDueToSpell(spellId);
             else
             {
-                handler->SendSysMessage("Usage: .bots aura <botname> <spellId> [add|remove]");
+                handler->SendSysMessage("Usage: .bots aura <botname> <spellId> [add|remove] [<creatureEntry>]");
                 handler->SetSentErrorMessage(true);
                 return false;
             }

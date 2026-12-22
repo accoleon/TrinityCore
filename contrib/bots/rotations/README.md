@@ -17,6 +17,7 @@ contrib/bots/rotations/
     <spec_id>_<slug>.dsl       # one row; `spec_id` 0 is that strategy's "any" row
   _shared/                     # shared blocks (rules only), never a strategy
     recovery.dsl               # out-of-combat recovery: Recuperate below 80 %
+    racials.dsl                # the racial abilities: Stoneform, Shadowmeld, Blood Fury, Berserking, Gift of the Naaru
     ready.dsl                  # the default `ready` condition (one `ready` line); not an include
   _targeting/                  # target blocks: what the target layer engages (engage/rest/noop)
   _templates/                  # reference shapes a spec file is written from, never compiled

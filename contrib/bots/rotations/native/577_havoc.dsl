@@ -17,6 +17,7 @@ out_of_melee_rotation 0
 # spell the bot knows and the engine casts the override while the form lasts.
 
 include _shared/recovery.dsl
+include _shared/racials.dsl
 include _shared/trinkets.dsl
 include _shared/leaving_demon_hunter.dsl
 

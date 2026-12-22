@@ -8,6 +8,7 @@ out_of_melee_rotation 0
 # `contrib/bots/rotation-dsl/compile_dsl.py --migration <file>` to regenerate the SQL rows.
 
 include _shared/recovery.dsl
+include _shared/racials.dsl
 include _shared/prekey_potion.dsl
 include _shared/trinkets.dsl
 include _shared/leaving_warrior.dsl

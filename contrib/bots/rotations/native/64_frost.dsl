@@ -20,6 +20,7 @@ when knows(116) and ready(116) and not is_moving and prepull_opener(116) -> cast
 include _kits/lust.dsl 80353 80000000
 
 include _shared/recovery.dsl
+include _shared/racials.dsl
 include _shared/trinkets.dsl
 include _shared/leaving_mage.dsl
 #

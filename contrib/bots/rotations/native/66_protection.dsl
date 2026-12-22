@@ -8,6 +8,7 @@ out_of_melee_rotation 1
 # section order. Holy Power (power 9) is not scaled: Shield of the Righteous and Word of Glory cost 3.
 
 include _shared/recovery.dsl
+include _shared/racials.dsl
 include _shared/trinkets.dsl
 include _shared/leaving_paladin.dsl
 

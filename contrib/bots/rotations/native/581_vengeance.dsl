@@ -8,6 +8,7 @@ out_of_melee_rotation 1
 # section order. Fury (power 17) is not scaled; the Soul Fragment count is the stacks of aura 203981.
 
 include _shared/recovery.dsl
+include _shared/racials.dsl
 include _shared/trinkets.dsl
 include _shared/leaving_demon_hunter.dsl
 

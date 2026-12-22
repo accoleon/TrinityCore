@@ -12,6 +12,7 @@ posture ranged
 # Cat Form abilities (Shred, Ferocious Bite, Mangle) are left to the feral spec's rotation.
 
 include _shared/recovery.dsl
+include _shared/racials.dsl
 include _shared/trinkets.dsl
 include _shared/leaving_druid.dsl
 

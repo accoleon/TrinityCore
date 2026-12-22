@@ -35,14 +35,29 @@ namespace BotDispelPlan
             return order.Target == bearer && order.Dispel.Aura == aura && order.Dispel.AuraCaster == caster;
         }
 
-        /// The first dispel spell of \a agent that covers \a type and is ready (the one covering the fewest types first),
+        /// The cure of itself \a agent can cast now against \a type, null when none.
+        Dispeller const* OwnCureFor(Agent const& agent, uint8 type)
+        {
+            for (Dispeller const& spell : agent.Spells)
+                if (spell.OwnOnly && spell.Usable && !spell.ReadyInMs && (spell.TypeMask & (1u << type)))
+                    return &spell;
+            return nullptr;
+        }
+
+        /// Whether \a spell cures another member's aura of \a type, ready or not.
+        bool CuresOthers(Dispeller const& spell, uint8 type)
+        {
+            return !spell.OwnOnly && spell.GroupRadiusYd <= 0.0f && (spell.TypeMask & (1u << type)) != 0;
+        }
+
+        /// The first dispel spell of \a agent for any member that covers \a type and is ready (the one covering the fewest types first),
         /// null when none.
         Dispeller const* SpellFor(Agent const& agent, uint8 type)
         {
             Dispeller const* best = nullptr;
             for (Dispeller const& spell : agent.Spells)
             {
-                if (spell.GroupRadiusYd > 0.0f || spell.ReadyInMs || !(spell.TypeMask & (1u << type)))
+                if (spell.ReadyInMs || !CuresOthers(spell, type))
                     continue;
                 if (!best || std::popcount(spell.TypeMask) < std::popcount(best->TypeMask)
                     || (std::popcount(spell.TypeMask) == std::popcount(best->TypeMask) && spell.Spell < best->Spell))
@@ -89,6 +104,20 @@ namespace BotDispelPlan
     bool Light(Need const& need, Config const& config)
     {
         return need.HealthStacks && need.LoweredPct < config.DealerLoweredPct && need.LossPct < config.HeavyLossPct && need.HitRisk < 1.0f;
+    }
+
+    namespace
+    {
+        /// Whether \a need's ticks kill its bearer unless it is healed: alone before the aura ends, or at the hits to come.
+        bool Deadly(Need const& need, Config const& config)
+        {
+            return need.HitRisk >= 1.0f || (need.LossPct >= config.HeavyLossPct && need.LeftPct <= 0.0f);
+        }
+    }
+
+    bool WorthOwnCure(Need const& need, Config const& config)
+    {
+        return Deadly(need, config) || need.LossPct >= config.HeavyLossPct || need.LoweredPct >= config.DealerLoweredPct;
     }
 
     // ---- Lane -------------------------------------------------------------------------------------------------------
@@ -310,7 +339,7 @@ namespace BotDispelPlan
     {
         bool any = false;
         for (Need const& need : _state.Needs)
-            if (need.Bearer == bearer)
+            if (need.Bearer == bearer && need.Type != TYPE_BLEED)
             {
                 if (!Light(need, config))
                     return false;
@@ -390,12 +419,6 @@ namespace BotDispelPlan
 
     namespace
     {
-        /// Whether \a need's ticks kill its bearer unless it is healed: alone before the aura ends, or at the hits to come.
-        bool Deadly(Need const& need, Config const& config)
-        {
-            return need.HitRisk >= 1.0f || (need.LossPct >= config.HeavyLossPct && need.LeftPct <= 0.0f);
-        }
-
         /// The needs in the order they are served: the deadly ones; the bearers whose maximum health two or more stacks lower, the most stacks first;
         /// the auras that take `HeavyLossPct` or more, the bearer left with the least first; the need open longest.
         std::vector<Need*> InOrder(std::vector<Need>& needs, Config const& config)
@@ -424,6 +447,45 @@ namespace BotDispelPlan
             return ordered;
         }
 
+        /// Whether \a need's bearer is to spend its own cure on it, with \a spent the bots and \a served the bearers this plan has ordered: the
+        /// healers' cures that could answer it are no more than the other bearers with a need as grave and no cure of their own.
+        bool OwnCureNow(Need const& need, std::vector<Need*> const& needs, Snapshot const& snapshot, Lane const& lane, Config const& config,
+            std::vector<ObjectGuid> const& spent, std::vector<ObjectGuid> const& served, std::vector<ObjectGuid> const& failed)
+        {
+            auto const has = [](std::vector<ObjectGuid> const& list, ObjectGuid guid) { return std::find(list.begin(), list.end(), guid) != list.end(); };
+            auto const healerCovers = [&](uint8 type, ObjectGuid bearer, bool ready)
+            {
+                uint32 count = 0;
+                for (Agent const& agent : snapshot.Agents)
+                {
+                    if (!agent.Healer || agent.Party != need.Party || !agent.Alive)
+                        continue;
+                    if (ready && (!agent.CanAct || has(spent, agent.Bot) || has(failed, agent.Bot)
+                        || (agent.Bot != bearer && DistanceTo(agent, bearer) < 0.0f)))
+                        continue;
+                    if (std::any_of(agent.Spells.begin(), agent.Spells.end(), [&](Dispeller const& spell)
+                        { return CuresOthers(spell, type) && (!ready || spell.ReadyInMs <= config.OwnCureWaitMs); }))
+                        ++count;
+                }
+                return count;
+            };
+            uint32 const cures = healerCovers(need.Type, need.Bearer, true);
+            if (!cures)
+                return true;
+            std::vector<ObjectGuid> others;
+            for (Need const* const other : needs)
+            {
+                if (other->Bearer == need.Bearer || other->Party != need.Party || other->Gathers || has(others, other->Bearer) || has(served, other->Bearer)
+                    || !WorthOwnCure(*other, config) || lane.OpenOrderOn(other->Bearer, snapshot.NowMs, config.OutcomeMs)
+                    || !healerCovers(other->Type, other->Bearer, false))
+                    continue;
+                Agent const* const agent = snapshot.FindAgent(other->Bearer);
+                if (!agent || !OwnCureFor(*agent, other->Type))
+                    others.push_back(other->Bearer);
+            }
+            return cures <= others.size();
+        }
+
         bool LeftToSelf(Need const& need, uint32 now, Config const& config)
         {
             return need.SelfCure && Diff(now, need.SinceMs) < int64(config.SelfCureMs);
@@ -439,7 +501,7 @@ namespace BotDispelPlan
             for (std::size_t i = 0; i < snapshot.Agents.size(); ++i)
                 if (snapshot.Agents[i].Bot == bot)
                     for (Dispeller const& dispeller : snapshot.Agents[i].Spells)
-                        if (dispeller.Spell == spell)
+                        if (dispeller.Spell == spell && !dispeller.OwnOnly)
                             freeInMs[i] = std::max(freeInMs[i], landInMs + dispeller.RecoveryMs);
         };
         std::vector<Need*> waiting;
@@ -463,8 +525,24 @@ namespace BotDispelPlan
             need->RemovedMs = now + config.LandMs;
             spend(open->Bot, open->Spell, config.LandMs);
         }
+        // An own cure takes every aura of its types off its caster at once.
+        auto const ownCureOn = [&](Need const& need, Order const& order)
+        {
+            if (order.Bot != need.Bearer || order.Target != need.Bearer)
+                return false;
+            Agent const* const agent = snapshot.FindAgent(order.Bot);
+            return agent && std::any_of(agent->Spells.begin(), agent->Spells.end(), [&](Dispeller const& spell)
+                { return spell.OwnOnly && spell.Spell == order.Spell && (spell.TypeMask & (1u << need.Type)) != 0; });
+        };
         for (Need* const need : waiting)
         {
+            auto open = lane.Orders();
+            if (std::any_of(orders.begin(), orders.end(), [&](Order const& order) { return ownCureOn(*need, order); })
+                || std::any_of(open.begin(), open.end(), [&](Order const& order) { return OpenOrder(order) && ownCureOn(*need, order); }))
+            {
+                need->RemovedMs = now + config.LandMs;
+                continue;
+            }
             auto const readyIn = [&](std::size_t index, Dispeller const*& spell)
             {
                 Agent const& agent = snapshot.Agents[index];
@@ -472,7 +550,7 @@ namespace BotDispelPlan
                 if (agent.Party != need->Party || !agent.Alive || (agent.Bot != need->Bearer && DistanceTo(agent, need->Bearer) < 0.0f))
                     return uint32(0);
                 for (Dispeller const& dispeller : agent.Spells)
-                    if (dispeller.GroupRadiusYd <= 0.0f && (dispeller.TypeMask & (1u << need->Type)) && (!spell || dispeller.ReadyInMs < spell->ReadyInMs))
+                    if (CuresOthers(dispeller, need->Type) && (!spell || dispeller.ReadyInMs < spell->ReadyInMs))
                         spell = &dispeller;
                 return spell ? std::max(spell->ReadyInMs, freeInMs[index]) : 0;
             };
@@ -605,13 +683,41 @@ namespace BotDispelPlan
                     ++attempt;
                 }
 
+            // The bearer's own long cooldown, when no healer's cure is left for this need.
+            if (Agent const* const self = snapshot.FindAgent(need->Bearer); self && self->Alive && WorthOwnCure(*need, config)
+                && std::find(failed.begin(), failed.end(), self->Bot) == failed.end() && std::find(busy.begin(), busy.end(), self->Bot) == busy.end())
+                if (Dispeller const* const own = OwnCureFor(*self, need->Type); own && OwnCureNow(*need, ordered, snapshot, lane, config, busy, planned, failed))
+                {
+                    Order order;
+                    order.Kind = OrderKind::Dispel;
+                    order.Party = need->Party;
+                    order.Bot = self->Bot;
+                    order.BotName = self->Name;
+                    order.Target = bearer->Guid;
+                    order.Spell = own->Spell;
+                    order.Dispel.TargetName = bearer->Name;
+                    order.Dispel.Aura = need->Aura;
+                    order.Dispel.AuraCaster = need->Caster;
+                    order.Dispel.Type = need->Type;
+                    order.Dispel.Tier = 2;
+                    order.Dispel.NeedSinceMs = need->SinceMs;
+                    order.Dispel.LossPct = need->LossPct;
+                    order.Dispel.LoweredPct = need->LoweredPct;
+                    order.Dispel.Candidates = 1;
+                    order.Attempt = attempt;
+                    order.Replaces = replaces;
+                    planned.push_back(need->Bearer);
+                    out.push_back(std::move(order));
+                    continue;
+                }
+
             // The party's healer owns the need while it can dispel the type, whether its spell is ready and the bearer in
             // reach or not; a non-healer takes it once it has waited `HealerFirstMs`.
             bool healerOwns = false;
             if (Diff(now, need->SinceMs) < int64(config.HealerFirstMs))
                 for (Agent const& agent : snapshot.Agents)
                     if (agent.Healer && agent.Party == need->Party && agent.Subgroup == bearer->Subgroup && agent.Alive && agent.CanAct
-                        && std::any_of(agent.Spells.begin(), agent.Spells.end(), [&](Dispeller const& spell) { return spell.GroupRadiusYd <= 0.0f && (spell.TypeMask & (1u << need->Type)) != 0; }))
+                        && std::any_of(agent.Spells.begin(), agent.Spells.end(), [&](Dispeller const& spell) { return CuresOthers(spell, need->Type); }))
                         healerOwns = true;
 
             // Lowered maximum health makes the party's next hit deadly: such a need the healer cannot answer now (its spell on

@@ -25,6 +25,7 @@ boss_melee_from 388779
 # Life Cocoon is kept for the tank (projected at or below 35%); anyone else gets it only at or below 20%.
 
 include _shared/recovery.dsl
+include _shared/racials.dsl
 include _shared/trinkets.dsl
 include _shared/leaving_monk.dsl
 

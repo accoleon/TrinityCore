@@ -29,7 +29,7 @@
 /// The dispel lane of the instance's order board (`BotOrder::Board`): which bot dispels which debuff application on
 /// which raid member.
 ///
-/// A need is one dispellable debuff application (an aura of dispel type Magic, Curse, Poison or Disease on a member of a
+/// A need is one dispellable debuff application (an aura of dispel type Magic, Curse, Poison, Disease or Bleed on a member of a
 /// run party) that no listed rule keeps (`bot_dispel_skip`) and that no walk-out hold keeps (`BotEncounter::DispelHeld`);
 /// a held application has no need until its hold releases. A member has at most one open dispel order at a time.
 /// The order goes to a healer of the bearer's party whose dispel spell covers the type, is ready and reaches the bearer
@@ -43,6 +43,11 @@
 /// A need that costs its bearer less than a damage dealer's global cooldown is worth (`Light`) is a healer's alone.
 /// A bot that ran out of time on its order (its rows cast something else) or was stunned or silenced meanwhile is asked again at
 /// once when no other bot can take the need.
+///
+/// A cure that reaches nobody but its caster (`Dispeller::OwnOnly`: Stoneform) has a cooldown of minutes: its bearer is ordered to it for a need
+/// that is worth it (`WorthOwnCure`) when no healer's cure is left for that need: none covers the type (a bleed), none is ready within
+/// `OwnCureWaitMs`, or as many other bearers with such a need and no own cure wait for the ones that are. So the healers' cures go to the
+/// bearers that cannot help themselves, and a light aura never takes the own cure.
 ///
 /// The needs are served by the auras whose own ticks kill the bearer unless it is healed, then by stacks that lower maximum health, then the bearers whose auras' own damage takes `HeavyLossPct` or more
 /// until they end, the one it leaves the least health first, then by age. A bearer whose own cure is ready (`Application::SelfCure`)
@@ -72,6 +77,13 @@ namespace BotDispelPlan
     constexpr uint8 TYPE_CURSE = 2;
     constexpr uint8 TYPE_DISEASE = 3;
     constexpr uint8 TYPE_POISON = 4;
+    constexpr uint8 TYPE_BLEED = 11;        // the client's value; the core's enum ends before it
+
+    /// Whether the lane plans auras of dispel type \a type.
+    constexpr bool PlannedType(uint32 type)
+    {
+        return (type >= TYPE_MAGIC && type <= TYPE_POISON) || type == TYPE_BLEED;
+    }
 
     /// Whether a dispel takes off an aura of its type, as `Unit::GetDispellableAuraList` offers them: the harmful ones of a
     /// friend, the beneficial ones (an enrage among them) of an enemy, never a passive one.
@@ -88,6 +100,8 @@ namespace BotDispelPlan
         uint32 ReadyInMs = 0;           // 0: ready now
         float GroupRadiusYd = 0.0f;     // above 0: a group cure (`GroupCures`), and how far its pulses reach
         uint32 RecoveryMs = 0;          // its cooldown once cast
+        bool OwnOnly = false;           // every dispel effect of it targets the caster: the bot's cure of itself, off the global cooldown
+        bool Usable = true;             // `OwnOnly`: the bot's state lets it cast this one now (a silence does not stop a physical one)
     };
 
     /// One member a bot's dispel reaches now (range and line of sight), and how far it is.
@@ -169,6 +183,7 @@ namespace BotDispelPlan
         float SelfCureLossPct = 60.0f;  // the loss the bearer's own cure is spent on (the `aura_loss_pct` of its row)
         uint32 SelfCureMs = 600;        // ... and how long it has for it; within `GraceMs`, so the rows' own walk waits too
         uint32 LandMs = 700;            // an order's expected time from the plan to the aura's end
+        uint32 OwnCureWaitMs = 1000;    // a healer's cure back within this is waited for before the bearer spends its own
         uint32 GroupBearers = 2;        // a group cure is ordered with this many bearers of its type in reach
     };
 
@@ -194,6 +209,10 @@ namespace BotDispelPlan
 
     /// Whether \a need only lowers its bearer's maximum health, by too little for anyone but a healer to spend a global cooldown on.
     bool Light(Need const& need, Config const& config);
+
+    /// Whether \a need is worth its bearer's own long cooldown: it kills the bearer, takes `HeavyLossPct` or more until it ends, or
+    /// lowers its maximum health by `DealerLoweredPct` or more.
+    bool WorthOwnCure(Need const& need, Config const& config);
 
     /// The dispel lane's own state: the needs the last plan kept and the parties it covered.
     struct State
@@ -246,7 +265,7 @@ namespace BotDispelPlan
         Order const* AcceptedOrderOf(ObjectGuid bot) const;
         /// What \a order's aura still takes from its bearer as of the last plan (`Need::LossPct`), 0 when no need of it is open.
         float LossOf(Order const& order) const;
-        /// Whether \a bearer has needs and all of them are `Light`: no work for a bot that is not a healer.
+        /// Whether \a bearer has needs and all of them are `Light`, a bleed left out (nobody else's cure takes it): no work for a bot that is not a healer.
         bool OnlyLight(ObjectGuid bearer, Config const& config) const;
         /// Whether the last plan covered \a party.
         bool Planned(ObjectGuid party) const;

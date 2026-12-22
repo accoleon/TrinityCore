@@ -20,6 +20,7 @@ when knows(11366) and ready(11366) and not is_moving and prepull_opener(11366) -
 include _kits/lust.dsl 80353 80000000
 
 include _shared/recovery.dsl
+include _shared/racials.dsl
 include _shared/trinkets.dsl
 include _shared/leaving_mage.dsl
 #

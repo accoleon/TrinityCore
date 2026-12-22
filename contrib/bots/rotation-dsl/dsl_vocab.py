@@ -353,6 +353,12 @@ GATES.update({
     # maximum health), and the lowest health % all of it leaves the bot
     "aura_loss_pct":               ("int",  1),
     "aura_lowest_pct":             ("int",  0),
+    # the physical damage due on the bot within N ms (swings, attackers walking in, bleeds; % of its maximum health before absorbs), and
+    # `marked_hit_pct` over the physical hits only
+    "physical_loss_pct":           ("int",  1),
+    "marked_physical_pct":         ("int",  1),
+    # how long the longest harmful aura an enemy channels on the bot still runs (0: none)
+    "hostile_channel_ms":          ("int",  0),
     "deadly_count":                ("int",  0),   # party members projected deadly within the horizon
     # the sum over the party's members of each one's projected health loss within N ms (% of that member's maximum health:
     # casts, swings in reach and of the attackers walking in, periodic damage on the member, on the health scale)

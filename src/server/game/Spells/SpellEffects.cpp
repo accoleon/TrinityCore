@@ -3381,9 +3381,11 @@ void Spell::EffectSanctuary()
     }
     else
     {
-        // in dungeons (or for nonplayers), reset this unit on all enemies' threat lists
+        // in dungeons (or for nonplayers), reset this unit on all enemies' threat lists; an aura that takes its threat away for a time
+        // (Shadowmeld) gives it back when it ends
+        bool const threatReturns = unitTarget->HasAuraType(SPELL_AURA_MOD_TOTAL_THREAT);
         for (auto const& [guid, ref] : unitTarget->GetThreatManager().GetThreatenedByMeList())
-            if (isAffectedBySanctuary(ref->GetOwner()))
+            if (!threatReturns && isAffectedBySanctuary(ref->GetOwner()))
                 ref->ScaleThreat(0.0f);
     }
 

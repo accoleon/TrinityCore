@@ -16,6 +16,7 @@ include _kits/lust.dsl 2825 80000000
 include _kits/lust.dsl 32182 80000000
 
 include _shared/recovery.dsl
+include _shared/racials.dsl
 include _shared/prekey_potion.dsl
 include _shared/trinkets.dsl
 include _shared/leaving_shaman.dsl
@@ -77,9 +78,6 @@ when knows(98008) and ready(98008) and in_combat and group_members >= 10 and (ra
 # or less in a raid of ten or more (Nature's Swiftness 378081 is in the heal priority below).
 when knows(108280) and ready(108280) and in_combat and group_members >= 10 and count(party_members, hp_pct <= 85) >= 4 -> cast 108280
 when knows(114052) and ready(114052) and in_combat and group_members >= 10 and not has_aura(114052) and count(party_members, hp_pct <= 85) >= 4 -> cast 114052 self
-# Blood Fury 33697 (an orc's racial, off the global cooldown: Intellect for 15 s, 120 s cooldown) in a party, for its healing and
-# its damage: at a guide stand, in an encounter boss's fight, and against a pack of five or more; not while the tank draws.
-when knows(33697) and ready(33697) and in_combat and group_members < 10 and pull_gather != 1 and (stand_ms > 0 or encounter_in_progress or (victim and target_enemies_within(10) >= 5)) -> cast 33697 self
 # An aura that still takes 40 percent of a member's health or more (Cryo Surge 1239860, Glacial Torment 1235549) goes first: one
 # global cooldown ends a loss no single heal answers.
 include _kits/dispel_heavy.dsl 77130 40

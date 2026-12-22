@@ -1237,6 +1237,12 @@ namespace BotRotationDsl
         // bot, the healing it receives counted (`AuraLossOf`).
         { "aura_loss_pct",           G_AuraLossPct,          false, 1 },
         { "aura_lowest_pct",         G_AuraLowestPct,        false },
+        // `physical_loss_pct(ms)`: the physical damage due on the bot within N ms (swings, attackers walking in, bleeds), % of its maximum
+        // health before absorbs; `marked_physical_pct(ms)`: `marked_hit_pct` over the physical hits only.
+        { "physical_loss_pct",       G_PhysicalLossPct,      false, 1 },
+        { "marked_physical_pct",     G_MarkedPhysicalPct,    false, 1 },
+        // `hostile_channel_ms`: how long the longest harmful aura an enemy channels on the bot still runs, 0 with none.
+        { "hostile_channel_ms",      G_HostileChannelMs,     false },
         { "deadly_count",            G_DeadlyCount,          false },
         // The sum over the party's members of each one's projected health loss within N ms (% of that member's maximum
         // health; `ProjectedHealthPct`'s loss: casts, swings in reach and of the attackers walking in, the periodic damage
@@ -3491,6 +3497,31 @@ namespace BotRotationDsl
                 case G_MarkedHitPct:
                     return Value::Num(node.Args.empty() ? 0 : int64(BotDefensivePlan::MarkedHitPct(sBotRotationMgr->DeclaredRandomHits(bot),
                         uint32(std::max<int64>(EvalNumber(*node.Args[0], ctx, element), 0)))));
+                case G_MarkedPhysicalPct:
+                    return Value::Num(node.Args.empty() ? 0 : int64(BotDefensivePlan::MarkedHitPct(sBotRotationMgr->DeclaredRandomHits(bot),
+                        uint32(std::max<int64>(EvalNumber(*node.Args[0], ctx, element), 0)), true)));
+                case G_PhysicalLossPct:
+                {
+                    uint32 const ms = LookAheadArg(node, ctx, element);
+                    if (!ms || !sBotHealPredict->IsIncomingEnabled())
+                        return Value::Num(0);
+                    BotRotationMgr::HealProjection p;
+                    sBotRotationMgr->ProjectedHealthPct(bot, bot, &p, ms, false);
+                    return Value::Num(int64(p.SwingPct + p.ArrivingPct + p.PeriodicPhysicalPct));
+                }
+                case G_HostileChannelMs:
+                {
+                    int32 longest = 0;
+                    for (auto const& [auraId, application] : bot->GetAppliedAuras())
+                    {
+                        Aura const* const aura = application->GetBase();
+                        if (application->IsPositive() || !aura->GetSpellInfo()->IsChanneled() || aura->GetCasterGUID() == bot->GetGUID())
+                            continue;
+                        if (Unit const* const caster = aura->GetCaster(); caster && caster->IsHostileTo(bot))
+                            longest = std::max(longest, aura->GetDuration());
+                    }
+                    return Value::Num(longest);
+                }
                 case G_RandomHitMs:
                     return Value::Num(int64(BotDefensivePlan::NextRandomHitMs(sBotRotationMgr->DeclaredRandomHits(bot))));
                 case G_ReflectableThrowMs:

@@ -1,0 +1,27 @@
+1797976194881 Rcnelf cooldown.cast {"spell":58984,"line":76,"haste":false,"opener":false,"cooldown_ms":120000,"encounter":false,"in_combat":true,"target_entry":0,"victim_entry":0}
+1797976195185 Rcnelf rotation.cast_verified {"spell":58984,"target_entry":0,"target":"Rcnelf","hp_from":578713,"hp_to":578713,"aura":true,"heal_landed":false,"site":"BotRotationMgrDsl.cpp:1626",
+1797976315710 Rcnelf cooldown.cast {"spell":58984,"line":232,"haste":false,"opener":false,"cooldown_ms":120000,"encounter":false,"in_combat":true,"target_entry":0,"victim_entry":0}
+1797976316019 Rcnelf rotation.cast_verified {"spell":58984,"target_entry":0,"target":"Rcnelf","hp_from":611863,"hp_to":616080,"aura":false,"heal_landed":false,"site":"BotRotationMgrDsl.cpp:1626"
+1797976461642 Rcnelf cooldown.cast {"spell":58984,"line":73,"haste":false,"opener":false,"cooldown_ms":120000,"encounter":false,"in_combat":true,"target_entry":0,"victim_entry":0}
+1797976461642 Rcnelf rotation.cast {"what":"moving_cast","spell":58984,"line":73}
+1797976461950 Rcnelf rotation.cast_unverified {"spell":58984,"target_entry":0,"site":"BotRotationMgrDsl.cpp:1626","why":"the core applied nothing measurable (no health change and no aura): the tar
+1797976628960 Rcpnelf cooldown.cast {"spell":58984,"line":73,"haste":false,"opener":false,"cooldown_ms":120000,"encounter":false,"in_combat":true,"target_entry":0,"victim_entry":0}
+1797976628960 Rcpnelf rotation.cast {"what":"moving_cast","spell":58984,"line":73}
+1797976629825 Rcpnelf rotation.cast_unverified {"spell":58984,"target_entry":0,"site":"BotRotationMgrDsl.cpp:1626","why":"the core applied nothing measurable (no health change and no aura): the tar
+1797976629845 Rcpmagb damage.taken {"source":"Spirit of Hunger","source_guid":"Creature-0-1-2825-0-245855-000000003D","source_entry":245855,"spell":1238725,"school":32,"kind":"spell","o
+1797976629846 Rcpwara damage.taken {"source":"Spirit of Hunger","source_guid":"Creature-0-1-2825-0-245855-000000003D","source_entry":245855,"spell":1238725,"school":32,"kind":"spell","o
+1797976629855 Rcppria damage.taken {"source":"Spirit of Hunger","source_guid":"Creature-0-1-2825-0-245855-000000003D","source_entry":245855,"spell":1238725,"school":32,"kind":"spell","o
+1797976630842 Rcpmagb damage.taken {"source":"Spirit of Hunger","source_guid":"Creature-0-1-2825-0-245855-000000003D","source_entry":245855,"spell":1238725,"school":32,"kind":"spell","o
+1797976630843 Rcpwara damage.taken {"source":"Spirit of Hunger","source_guid":"Creature-0-1-2825-0-245855-000000003D","source_entry":245855,"spell":1238725,"school":32,"kind":"spell","o
+1797976630851 Rcppria damage.taken {"source":"Spirit of Hunger","source_guid":"Creature-0-1-2825-0-245855-000000003D","source_entry":245855,"spell":1238725,"school":32,"kind":"spell","o
+1797976631842 Rcpmagb damage.taken {"source":"Spirit of Hunger","source_guid":"Creature-0-1-2825-0-245855-000000003D","source_entry":245855,"spell":1238725,"school":32,"kind":"spell","o
+1797976631843 Rcpwara damage.taken {"source":"Spirit of Hunger","source_guid":"Creature-0-1-2825-0-245855-000000003D","source_entry":245855,"spell":1238725,"school":32,"kind":"spell","o
+1797976631851 Rcppria damage.taken {"source":"Spirit of Hunger","source_guid":"Creature-0-1-2825-0-245855-000000003D","source_entry":245855,"spell":1238725,"school":32,"kind":"spell","o
+1797976632838 Rcpmagb damage.taken {"source":"Spirit of Hunger","source_guid":"Creature-0-1-2825-0-245855-000000003D","source_entry":245855,"spell":1238725,"school":32,"kind":"spell","o
+1797976632839 Rcpwara damage.taken {"source":"Spirit of Hunger","source_guid":"Creature-0-1-2825-0-245855-000000003D","source_entry":245855,"spell":1238725,"school":32,"kind":"spell","o
+1797976632847 Rcppria damage.taken {"source":"Spirit of Hunger","source_guid":"Creature-0-1-2825-0-245855-000000003D","source_entry":245855,"spell":1238725,"school":32,"kind":"spell","o
+1797976633840 Rcpmagb damage.taken {"source":"Spirit of Hunger","source_guid":"Creature-0-1-2825-0-245855-000000003D","source_entry":245855,"spell":1238725,"school":32,"kind":"spell","o
+1797976633841 Rcpwara damage.taken {"source":"Spirit of Hunger","source_guid":"Creature-0-1-2825-0-245855-000000003D","source_entry":245855,"spell":1238725,"school":32,"kind":"spell","o
+1797976633848 Rcppria damage.taken {"source":"Spirit of Hunger","source_guid":"Creature-0-1-2825-0-245855-000000003D","source_entry":245855,"spell":1238725,"school":32,"kind":"spell","o
+1797976654644 Rcnelf cooldown.cast {"spell":58984,"line":232,"haste":false,"opener":false,"cooldown_ms":120000,"encounter":true,"in_combat":true,"target_entry":0,"victim_entry":0}
+1797976654948 Rcnelf rotation.cast_unverified {"spell":58984,"target_entry":0,"site":"BotRotationMgrDsl.cpp:1626","why":"the core applied nothing measurable (no health change and no aura)","hp_fro

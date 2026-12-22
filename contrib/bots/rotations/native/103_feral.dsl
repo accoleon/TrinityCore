@@ -8,6 +8,7 @@ out_of_melee_rotation 0
 # `contrib/bots/rotation-dsl/compile_dsl.py --migration <file>` to regenerate the SQL rows.
 
 include _shared/recovery.dsl
+include _shared/racials.dsl
 include _shared/leaving_druid.dsl
 # Entering the form again ends a root: at once, the form costs a global cooldown only.
 when in_combat and self_rooted and knows(768) and own_aura_up(768) and ready(768) -> cast 768
@@ -118,7 +119,12 @@ include _kits/buff.dsl 1244258 10
 # Both rows stand ahead of Frantic Frenzy, and the Prowl waits until Rake can follow at once: any other ability or a melee swing
 # ends the stealth, and the Rake then lands without its bonus.
 when knows(5215) and in_combat and victim and has_aura(252071) and not has_aura(102547) and not has_aura(5215) and target_distance <= 5 and knows(1822) and ready(1822) and affordable(1822) -> cast 5215
-when knows(1822) and in_combat and victim and (has_aura(102547) or has_aura(5215)) and ready(1822) -> cast 1822 victim
+# A night elf's Shadowmeld 58984 gives the same Rake every 2 minutes: 60 percent more damage on the strike and on the whole bleed, on two enemies
+# with Double-Clawed Rake. The logged +24 night elf Feral uses it eleven times in 29 minutes, Rake 0.25 to 0.7 s after each, most onto a Rake with
+# about a third of its time left, on bosses and in packs of up to 20. It waits, as Prowl does, until Rake can follow at once on a
+# target that lives to take it, and gives way to Incarnation's Prowl.
+when knows(58984) and in_combat and victim and ready(58984) and not has_aura(252071) and not has_aura(102547) and not has_aura(5215) and not is_moving and pull_gather != 1 and target_distance <= 5 and knows(1822) and ready(1822) and affordable(1822) and power(4) <= 4 and target_aura_remaining(155722) <= 7000 and target_hp_pct >= 50 -> cast 58984 self
+when knows(1822) and in_combat and victim and (has_aura(102547) or has_aura(5215) or has_aura(58984)) and ready(1822) -> cast 1822 victim
 # step 7: 274837 Feral Frenzy (5 combo points over its channel: cast at 2 or fewer, as SimulationCraft's Feral list does).
 # With the Frantic Frenzy talent the core casts this row as Frantic Frenzy 1243807 (a spell override), so it is held as the
 # Frantic Frenzy row below is: for the stacked pack and a target in melee reach.

@@ -13,6 +13,7 @@ out_of_melee_rotation 0
 when knows(1227280) and ready(1227280) and prepull_opener(1227280) -> cast 1227280 prepull_target
 
 include _shared/recovery.dsl
+include _shared/racials.dsl
 include _shared/trinkets.dsl
 include _shared/leaving_priest.dsl
 

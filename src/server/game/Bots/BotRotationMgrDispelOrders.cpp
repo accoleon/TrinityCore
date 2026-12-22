@@ -113,6 +113,40 @@ namespace
         return mask;
     }
 
+    /// Whether \a info cures nobody but its caster, on a cooldown of its own beside the global one: every dispel effect of it targets the caster.
+    bool OwnOnly(SpellInfo const* info)
+    {
+        bool any = false;
+        for (SpellEffectInfo const& effect : info->GetEffects())
+            if (effect.IsEffect(SPELL_EFFECT_DISPEL))
+            {
+                if (effect.TargetA.GetTarget() != TARGET_UNIT_CASTER)
+                    return false;
+                any = true;
+            }
+        return any && !info->StartRecoveryTime;
+    }
+
+    /// Whether a silence or a pacify on \a bot stops \a info.
+    bool Silenced(Player const* bot, SpellInfo const* info)
+    {
+        bool const both = bot->HasAuraType(SPELL_AURA_MOD_PACIFY_SILENCE);
+        return ((both || bot->HasAuraType(SPELL_AURA_MOD_SILENCE)) && (info->PreventionType & SPELL_PREVENTION_TYPE_SILENCE) != 0)
+            || ((both || bot->HasAuraType(SPELL_AURA_MOD_PACIFY)) && (info->PreventionType & SPELL_PREVENTION_TYPE_PACIFY) != 0);
+    }
+
+    /// Whether \a bearer or, with a cure for any member, another of \a members has a dispel row that takes an aura of \a type off \a bearer.
+    bool AnyoneCures(std::vector<Player*> const& members, Player const* bearer, uint8 type)
+    {
+        for (Player* const member : members)
+            if (BotRotationDsl::Program const* const program = ProgramOf(member))
+                for (uint32 const spell : DispelRowsOf(*program))
+                    if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE); info && member->HasSpell(spell)
+                        && (member == bearer || !OwnOnly(info)) && (TypeMaskOf(info, member) & (1u << type)))
+                        return true;
+        return false;
+    }
+
     /// Whether \a target bears an aura of a type in \a mask whose walk-out hold has not released (`BotEncounter::DispelHeld`).
     bool DispelHeldOn(Unit* target, uint32 mask)
     {
@@ -135,11 +169,11 @@ namespace
             return Reason::Dead;
         if (bot->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING))
             return Reason::Stunned;
-        if (bot->HasAuraType(SPELL_AURA_MOD_SILENCE))
-            return Reason::Silenced;
         SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
         if (!info || !bot->HasSpell(spell))
             return Reason::NotKnown;
+        if (Silenced(bot, info))
+            return Reason::Silenced;
         if (!bot->GetSpellHistory()->IsReady(info))
             return Reason::Cooldown;
         if (!target || !target->IsAlive() || !target->IsInWorld() || target->GetMap() != bot->GetMap())
@@ -206,7 +240,10 @@ void BotRotationMgr::PlanDispelOrders(BotInstanceController& controller, Map* ma
                 // The application's own flag decides what a friendly dispel is offered (`Unit::GetDispellableAuraList`), not
                 // its spell's: a harmful-flagged aura the caster applied to itself as a buff is not dispellable.
                 SpellInfo const* const info = sSpellMgr->GetSpellInfo(entry.first, DIFFICULTY_NONE);
-                if (!info || entry.second->IsPositive() || info->Dispel < DISPEL_MAGIC || info->Dispel > DISPEL_POISON)
+                if (!info || entry.second->IsPositive() || !BotDispelPlan::PlannedType(info->Dispel))
+                    continue;
+                // A bleed is a need only where a cure for it stands: few spells take one off.
+                if (info->Dispel == BotDispelPlan::TYPE_BLEED && !AnyoneCures(members, player, BotDispelPlan::TYPE_BLEED))
                     continue;
                 Aura const* const aura = entry.second->GetBase();
                 BotDispelPlan::Application application;
@@ -304,7 +341,10 @@ void BotRotationMgr::PlanDispelOrders(BotInstanceController& controller, Map* ma
                 if (!dispeller.TypeMask)
                     continue;
                 dispeller.ReadyInMs = BotRotationDetail::ReadyInMs(member, info);
-                reach = std::max(reach, ReachOf(info, member));
+                dispeller.OwnOnly = OwnOnly(info);
+                dispeller.Usable = !member->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING) && !Silenced(member, info);
+                if (!dispeller.OwnOnly)
+                    reach = std::max(reach, ReachOf(info, member));
                 agent.Spells.push_back(dispeller);
             }
             if (agent.Spells.empty())

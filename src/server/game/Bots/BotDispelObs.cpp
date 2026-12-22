@@ -76,6 +76,7 @@ namespace BotDispelObs
                 case DISPEL_CURSE:   return "curse";
                 case DISPEL_DISEASE: return "disease";
                 case DISPEL_POISON:  return "poison";
+                case DispelType(BotDispelPlan::TYPE_BLEED): return "bleed";
                 default:             return "other";
             }
         }
@@ -85,7 +86,7 @@ namespace BotDispelObs
         bool Dispellable(Player const* target, Aura const* aura)
         {
             SpellInfo const* const info = aura->GetSpellInfo();
-            if (!info || !(info->Dispel == DISPEL_MAGIC || info->Dispel == DISPEL_CURSE || info->Dispel == DISPEL_DISEASE || info->Dispel == DISPEL_POISON))
+            if (!info || !BotDispelPlan::PlannedType(info->Dispel))
                 return false;
             AuraApplication const* const application = aura->GetApplicationOfTarget(target->GetGUID());
             return application && !application->IsPositive();

@@ -14,6 +14,7 @@ out_of_melee_rotation 0
 # Every rule is gated on `knows(id)`: the core grants the spells by level, the rotation never does.
 
 include _shared/recovery.dsl
+include _shared/racials.dsl
 include _shared/trinkets.dsl
 include _shared/leaving_demon_hunter.dsl
 

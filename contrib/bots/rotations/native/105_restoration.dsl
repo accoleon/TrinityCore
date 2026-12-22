@@ -12,6 +12,7 @@ out_of_melee_rotation 0
 when own_aura_up(740) -> noop
 
 include _shared/recovery.dsl
+include _shared/racials.dsl
 include _shared/trinkets.dsl
 include _shared/leaving_druid.dsl
 

@@ -15,6 +15,7 @@ out_of_melee_rotation 0
 include _kits/lust.dsl 390386 80000000
 
 include _shared/recovery.dsl
+include _shared/racials.dsl
 include _shared/trinkets.dsl
 include _shared/leaving_evoker.dsl
 

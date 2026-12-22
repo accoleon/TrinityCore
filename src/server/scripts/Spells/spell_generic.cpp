@@ -53,6 +53,7 @@
 #include "SpellScript.h"
 #include "Vehicle.h"
 #include "WorldStateMgr.h"
+#include "WowTime.h"
 
 class spell_gen_absorb0_hitlimit1 : public AuraScript
 {
@@ -1959,6 +1960,88 @@ class spell_gen_gift_of_naaru : public AuraScript
     void Register() override
     {
         DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_gen_gift_of_naaru::CalculateAmount, EFFECT_0, SPELL_AURA_PERIODIC_HEAL);
+    }
+};
+
+// 58984 - Shadowmeld
+// An enemy's cast at the user and an enemy's channel on it end; a channel on several players goes on for the others. The aura breaks by
+// the client data's interrupt flags and gives the threat back (`Spell::EffectSanctuary`).
+class spell_gen_shadowmeld : public AuraScript
+{
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* target = GetTarget();
+        std::vector<std::pair<uint32, ObjectGuid>> channels;
+        for (auto const& [auraId, application] : target->GetAppliedAuras())
+        {
+            Aura const* aura = application->GetBase();
+            if (application->IsPositive() || !aura->GetSpellInfo()->IsChanneled())
+                continue;
+            if (Unit const* caster = aura->GetCaster(); caster && caster->IsHostileTo(target))
+                channels.emplace_back(auraId, aura->GetCasterGUID());
+        }
+        for (auto const& [auraId, caster] : channels)
+            target->RemoveAurasDueToSpell(auraId, caster);
+
+        std::vector<Unit*> enemies;
+        float const range = target->GetMap()->GetVisibilityRange();
+        Trinity::AnyUnfriendlyUnitInObjectRangeCheck check(target, target, range);
+        Trinity::UnitListSearcher searcher(target, enemies, check);
+        Cell::VisitAllObjects(target, searcher, range);
+        for (Unit* enemy : enemies)
+        {
+            Creature const* creature = enemy->ToCreature();
+            if (!enemy->HasUnitState(UNIT_STATE_CASTING) || (creature && creature->IsIgnoringSanctuarySpellEffect()))
+                continue;
+            for (CurrentSpellTypes type : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
+                if (Spell const* cast = enemy->GetCurrentSpell(type))
+                    if (cast->GetSpellInfo()->NeedsExplicitUnitTarget() && cast->m_targets.GetUnitTargetGUID() == target->GetGUID())
+                        enemy->InterruptSpell(type, false);
+        }
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_gen_shadowmeld::HandleApply, EFFECT_0, SPELL_AURA_MOD_TOTAL_THREAT, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 154748 - Touch of Elune
+// 1% Haste (154797) from 18:00 to 06:00 of the realm's time, 1% critical strike (154796) from 06:00 to 18:00; each takes the other off
+class spell_gen_touch_of_elune : public AuraScript
+{
+    static constexpr uint32 Day = 154796;
+    static constexpr uint32 Night = 154797;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ Day, Night });
+    }
+
+    void Update() const
+    {
+        int8 const hour = GameTime::GetWowTime()->GetHour();
+        uint32 const bonus = hour >= 6 && hour < 18 ? Day : Night;
+        if (!GetUnitOwner()->HasAura(bonus))
+            GetUnitOwner()->CastSpell(GetUnitOwner(), bonus, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+    }
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Update();
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        GetTarget()->RemoveAurasDueToSpell(Day);
+        GetTarget()->RemoveAurasDueToSpell(Night);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_gen_touch_of_elune::HandleApply, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_gen_touch_of_elune::HandleRemove, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+        OnHeartbeat += AuraHeartbeatFn(spell_gen_touch_of_elune::Update);
     }
 };
 
@@ -6156,4 +6239,6 @@ void AddSC_generic_spell_scripts()
     // 456270 Snap Induction: Demoralizing Shout
     RegisterSpellScriptWithArgs(spell_gen_proc_from_spells, "spell_warr_snap_induction_proc", std::vector<uint32>{ 1160 });
     RegisterSpellScript(spell_gen_become_well_fed);
+    RegisterSpellScript(spell_gen_shadowmeld);
+    RegisterSpellScript(spell_gen_touch_of_elune);
 }

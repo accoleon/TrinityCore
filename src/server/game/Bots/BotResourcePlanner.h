@@ -263,10 +263,12 @@ namespace BotDefensivePlan
         uint32 InMs = 0;                // until it lands
         bool Own = false;               // the member is one of those picked (it carries the mark)
         float Pct = 0.0f;               // `Own`: its damage in percent of the member's maximum health, before absorbs
+        bool Physical = false;          // `Own`: only of the physical school
     };
 
-    /// The hardest of \a hits on the member itself that lands within \a withinMs, in percent of its maximum health; 0 with none.
-    float MarkedHitPct(std::vector<DeclaredHit> const& hits, uint32 withinMs);
+    /// The hardest of \a hits (with \a physical: of the physical ones) on the member itself that lands within \a withinMs, in percent of its
+    /// maximum health; 0 with none.
+    float MarkedHitPct(std::vector<DeclaredHit> const& hits, uint32 withinMs, bool physical = false);
 
     /// Milliseconds until the first of \a hits that is or can be aimed at the member; -1 with none.
     int32 NextRandomHitMs(std::vector<DeclaredHit> const& hits);

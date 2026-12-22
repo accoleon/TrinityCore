@@ -1,0 +1,14 @@
+# Three Dwarf bearers, a Dwarf healer whose Purify takes one magic aura, and a Night Elf Feral whose Remove
+# Corruption takes one poison: a second bearer of either type is left to its own Stoneform.
+bot Rcdwfa Dwarf Male Warrior Protection 90
+  gear provision tank mythic
+bot Rcdwfb Dwarf Male Warrior Arms 90
+  gear provision dps mythic
+bot Rcdwfc Dwarf Male Warrior Fury 90
+  gear provision dps mythic
+bot Rcnelf NightElf Female Druid Feral 90
+  gear provision dps mythic
+bot Rcdwfh Dwarf Female Priest Holy 90
+  gear provision healer mythic
+party Rcdwfa,Rcdwfb,Rcdwfc,Rcnelf,Rcdwfh
+  instance 2825 mythic

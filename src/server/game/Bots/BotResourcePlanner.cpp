@@ -630,11 +630,11 @@ namespace BotDefensivePlan
         return int32(next);
     }
 
-    float MarkedHitPct(std::vector<DeclaredHit> const& hits, uint32 withinMs)
+    float MarkedHitPct(std::vector<DeclaredHit> const& hits, uint32 withinMs, bool physical)
     {
         float pct = 0.0f;
         for (DeclaredHit const& hit : hits)
-            if (hit.Own && hit.InMs <= withinMs)
+            if (hit.Own && hit.InMs <= withinMs && (!physical || hit.Physical))
                 pct = std::max(pct, hit.Pct);
         return pct;
     }

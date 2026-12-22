@@ -181,7 +181,11 @@ namespace BotRotationDsl
         // The rule's own defensive is held for the party's next raid damage window (BotRotationMgr::DefensiveHeldForWindow)
         G_DefensiveHeld,
         // The periodic damage already on the bot, counted to its end or its expected dispel (BotRotationMgr::AuraLossOf)
-        G_AuraLossPct, G_AuraLowestPct
+        G_AuraLossPct, G_AuraLowestPct,
+        // The physical part of the projected loss, and of a declared hit on the bot
+        G_PhysicalLossPct, G_MarkedPhysicalPct,
+        // An enemy's channel on the bot
+        G_HostileChannelMs
     };
 
     // The **derived-spell** vocabulary: a name in spell-id / expression position whose value is not

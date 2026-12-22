@@ -8,6 +8,7 @@ out_of_melee_rotation 1
 # section order. Energy (power 3) is not scaled.
 
 include _shared/recovery.dsl
+include _shared/racials.dsl
 include _shared/prekey_potion.dsl
 include _shared/trinkets.dsl
 include _shared/leaving_monk.dsl

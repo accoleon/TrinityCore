@@ -1,0 +1,14 @@
+# Two Dwarf bearers whose health the poison takes a fifth of, a healer whose Purify takes no poison, and a Night Elf
+# Arms warrior.
+bot Rcpwara Dwarf Male Warrior Protection 90
+  gear provision tank mythic
+bot Rcpmaga Dwarf Male Mage Frost 90
+  gear provision dps normal
+bot Rcpmagb Dwarf Female Mage Fire 90
+  gear provision dps normal
+bot Rcpnelf NightElf Male Warrior Arms 90
+  gear provision dps mythic
+bot Rcppria Dwarf Female Priest Holy 90
+  gear provision healer mythic
+party Rcpwara,Rcpmaga,Rcpmagb,Rcpnelf,Rcppria
+  instance 2825 mythic

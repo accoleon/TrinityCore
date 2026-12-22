@@ -833,6 +833,10 @@ TEST_CASE("BotDefensivePlan: a mark on the member and the next hit at members pi
     CHECK(BotDefensivePlan::MarkedHitPct(hits, 1500) == 0.0f);
     // The next cast picks its targets later: no hit on the member yet, but the hit it keeps a short defensive for.
     std::vector<DeclaredHit> const later = { { 29000, false, 0.0f } };
+    std::vector<DeclaredHit> const schools = { { 900, true, 70.0f }, { 1200, true, 45.0f, true } };
+    CHECK(BotDefensivePlan::MarkedHitPct(schools, 1500) == 70.0f);
+    CHECK(BotDefensivePlan::MarkedHitPct(schools, 1500, true) == 45.0f);
+    CHECK(BotDefensivePlan::MarkedHitPct(schools, 1000, true) == 0.0f);
     CHECK(BotDefensivePlan::MarkedHitPct(later, 60000) == 0.0f);
     CHECK(BotDefensivePlan::NextRandomHitMs(hits) == 1800);
     CHECK(BotDefensivePlan::NextRandomHitMs(later) == 29000);

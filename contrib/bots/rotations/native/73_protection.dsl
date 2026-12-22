@@ -8,6 +8,7 @@ out_of_melee_rotation 1
 # section order. Rage is stored x10: `power(1) >= 300` is 30 Rage.
 
 include _shared/recovery.dsl
+include _shared/racials.dsl
 include _shared/trinkets.dsl
 include _shared/leaving_warrior.dsl
 

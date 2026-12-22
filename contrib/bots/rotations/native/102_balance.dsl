@@ -13,6 +13,7 @@ out_of_melee_rotation 0
 when knows(190984) and ready(190984) and not is_moving and prepull_opener(190984) -> cast 190984 prepull_target
 
 include _shared/recovery.dsl
+include _shared/racials.dsl
 include _shared/trinkets.dsl
 include _shared/leaving_druid.dsl
 

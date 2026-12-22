@@ -13,6 +13,7 @@ out_of_melee_rotation 1
 # Death Coil 47541 30 Runic Power; Blood Boil 50842 and Consumption 1263824 free.
 
 include _shared/recovery.dsl
+include _shared/racials.dsl
 include _shared/trinkets.dsl
 include _shared/leaving_death_knight.dsl
 

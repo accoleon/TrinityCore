@@ -21,6 +21,7 @@ include _kits/lust.dsl 2825 80000000
 include _kits/lust.dsl 32182 80000000
 
 include _shared/recovery.dsl
+include _shared/racials.dsl
 include _shared/trinkets.dsl
 include _shared/leaving_shaman.dsl
 # Spirit Walk ends a root.

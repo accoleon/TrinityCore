@@ -1953,6 +1953,7 @@ std::vector<BotDefensivePlan::DeclaredHit> BotRotationMgr::DeclaredRandomHits(Pl
                 declared.InMs = uint32(std::max<int64>(charge.LandsAtMs - GameTime::GetGameTimeMS(), 0));
                 declared.Own = true;
                 declared.Pct = EstimateHitDamage(summoner, hit, bot, nullptr, learned, declared.InMs) * 100.0f / maxHealth;
+                declared.Physical = hit->GetSchoolMask() == SPELL_SCHOOL_MASK_NORMAL;
                 out.push_back(declared);
             }
     for (Unit* const enemy : enemies)
@@ -1976,6 +1977,7 @@ std::vector<BotDefensivePlan::DeclaredHit> BotRotationMgr::DeclaredRandomHits(Pl
             {
                 bool learned = false;
                 declared.Pct = EstimateHitDamage(enemy, hit, bot, nullptr, learned, declared.InMs) * 100.0f / maxHealth;
+                declared.Physical = hit->GetSchoolMask() == SPELL_SCHOOL_MASK_NORMAL;
             }
             out.push_back(declared);
         }

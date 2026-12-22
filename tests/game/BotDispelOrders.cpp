@@ -795,6 +795,167 @@ TEST_CASE("Dispel planner: a bearer whose own cure is ready is left to it for a 
     CHECK(orders[0].Target == Bearer);
 }
 
+namespace
+{
+    constexpr uint32 Stoneform = 20594;
+    constexpr uint32 AllFive = (1u << BotDispelPlan::TYPE_MAGIC) | (1u << BotDispelPlan::TYPE_CURSE) | (1u << BotDispelPlan::TYPE_DISEASE)
+        | (1u << BotDispelPlan::TYPE_POISON) | (1u << BotDispelPlan::TYPE_BLEED);
+
+    /// \a guid can cure itself of every type (Stoneform).
+    BotDispelPlan::Agent Dwarf(ObjectGuid guid, char const* name)
+    {
+        BotDispelPlan::Agent agent;
+        agent.Bot = guid;
+        agent.Name = name;
+        agent.Party = Raid;
+        agent.Subgroup = 1;
+        BotDispelPlan::Dispeller stoneform{ Stoneform, AllFive, 0 };
+        stoneform.RecoveryMs = 120000;
+        stoneform.OwnOnly = true;
+        agent.Spells = { stoneform };
+        return agent;
+    }
+
+    BotDispelPlan::Application Grave(ObjectGuid bearer, float loss, float left, uint8 type = BotDispelPlan::TYPE_MAGIC)
+    {
+        BotDispelPlan::Application application = Rend(bearer, type);
+        application.LossPct = loss;
+        application.LeftPct = left;
+        return application;
+    }
+
+    /// One healer whose cure is ready in \a readyInMs, three members beside it.
+    BotDispelPlan::Snapshot OneHealer(uint32 readyInMs)
+    {
+        BotDispelPlan::Snapshot snapshot;
+        snapshot.NowMs = Now;
+        snapshot.Parties = { Raid };
+        snapshot.Members = { MemberOf(HealerA, "healera", 1), MemberOf(Bearer, "bearer", 1), MemberOf(Bearer2, "bearer2", 1), MemberOf(Dps, "dps", 1) };
+        snapshot.Agents = { Healer(HealerA, "healera", 1, NaturesCure, MagicCurse, { Bearer, Bearer2, Dps }) };
+        snapshot.Agents[0].Spells[0].ReadyInMs = readyInMs;
+        snapshot.Agents[0].Spells[0].RecoveryMs = 8000;
+        return snapshot;
+    }
+
+    BotOrder::Order const* OrderOn(std::vector<BotOrder::Order> const& orders, ObjectGuid bearer)
+    {
+        auto const found = std::find_if(orders.begin(), orders.end(), [&](BotOrder::Order const& order) { return order.Target == bearer; });
+        return found == orders.end() ? nullptr : &*found;
+    }
+}
+
+TEST_CASE("Dispel planner: a bearer spends its own long cooldown when the healer's cure is recovering", "[botdispel]")
+{
+    BotDispelPlan::Snapshot snapshot = OneHealer(6000);
+    snapshot.Agents.push_back(Dwarf(Bearer, "bearer"));
+    snapshot.Applications = { Grave(Bearer, 60.0f, 20.0f) };
+    {
+        Fixture fixture;
+        std::vector<BotOrder::Order> const orders = Plan(fixture, snapshot);
+        REQUIRE(orders.size() == 1);
+        CHECK(orders[0].Bot == Bearer);
+        CHECK(orders[0].Spell == Stoneform);
+        CHECK(orders[0].Dispel.Tier == 2);
+    }
+    // The healer's cure is back in a moment, or ready: it saves the cooldown.
+    snapshot.Agents[0].Spells[0].ReadyInMs = 800;
+    {
+        Fixture fixture;
+        CHECK(Plan(fixture, snapshot).empty());
+    }
+    snapshot.Agents[0].Spells[0].ReadyInMs = 0;
+    {
+        Fixture fixture;
+        std::vector<BotOrder::Order> const orders = Plan(fixture, snapshot);
+        REQUIRE(orders.size() == 1);
+        CHECK(orders[0].Bot == HealerA);
+    }
+    // A light aura waits for the healer, and so does a grave one while the bearer cannot act or its own cure is recovering.
+    snapshot.Agents[0].Spells[0].ReadyInMs = 6000;
+    snapshot.Applications[0].LossPct = 10.0f;
+    {
+        Fixture fixture;
+        CHECK(Plan(fixture, snapshot).empty());
+    }
+    snapshot.Applications[0].LossPct = 60.0f;
+    snapshot.Agents[1].Spells[0].Usable = false;
+    {
+        Fixture fixture;
+        CHECK(Plan(fixture, snapshot).empty());
+    }
+    snapshot.Agents[1].Spells[0].Usable = true;
+    snapshot.Agents[1].Spells[0].ReadyInMs = 50000;
+    Fixture fixture;
+    CHECK(Plan(fixture, snapshot).empty());
+}
+
+TEST_CASE("Dispel planner: the healer's cure goes to the bearer with none of its own", "[botdispel]")
+{
+    // The dwarf's aura is the graver one, yet it helps itself and the healer the other.
+    BotDispelPlan::Snapshot snapshot = OneHealer(0);
+    snapshot.Agents.push_back(Dwarf(Bearer, "bearer"));
+    snapshot.Applications = { Grave(Bearer, 70.0f, 5.0f), Grave(Bearer2, 50.0f, 30.0f) };
+    {
+        Fixture fixture;
+        std::vector<BotOrder::Order> const orders = Plan(fixture, snapshot);
+        REQUIRE(orders.size() == 2);
+        CHECK(OrderOn(orders, Bearer)->Spell == Stoneform);
+        CHECK(OrderOn(orders, Bearer2)->Bot == HealerA);
+    }
+    // A light aura on the other member leaves the healer to the dwarf.
+    snapshot.Applications[1].LossPct = 5.0f;
+    {
+        Fixture fixture;
+        std::vector<BotOrder::Order> const orders = Plan(fixture, snapshot);
+        REQUIRE(orders.size() == 1);
+        CHECK(orders[0].Bot == HealerA);
+        CHECK(orders[0].Target == Bearer);
+    }
+    // Two dwarfs, one healer: one Stoneform. A third with a light aura keeps its own.
+    snapshot.Applications = { Grave(Bearer, 70.0f, 5.0f), Grave(Bearer2, 50.0f, 30.0f), Grave(Dps, 5.0f, 80.0f) };
+    snapshot.Agents.push_back(Dwarf(Bearer2, "bearer2"));
+    snapshot.Agents.push_back(Dwarf(Dps, "dps"));
+    Fixture fixture;
+    std::vector<BotOrder::Order> const orders = Plan(fixture, snapshot);
+    REQUIRE(orders.size() == 2);
+    CHECK(OrderOn(orders, Bearer)->Bot == HealerA);
+    CHECK(OrderOn(orders, Bearer2)->Spell == Stoneform);
+    CHECK(OrderOn(orders, Dps) == nullptr);
+}
+
+TEST_CASE("Dispel planner: a bleed is cured by its bearer, and an own cure is nobody else's", "[botdispel]")
+{
+    BotDispelPlan::Config const config;
+    BotDispelPlan::Snapshot snapshot = OneHealer(0);
+    snapshot.Agents.push_back(Dwarf(Bearer, "bearer"));
+    snapshot.Agents.back().InReach = { { Bearer2, 5.0f } };
+    snapshot.Applications = { Grave(Bearer, 60.0f, 20.0f, BotDispelPlan::TYPE_BLEED), Grave(Bearer2, 60.0f, 20.0f, BotDispelPlan::TYPE_BLEED) };
+    Fixture fixture;
+    std::vector<BotDispelPlan::Need> needs = BotDispelPlan::FindNeeds(snapshot, fixture.Lane, config);
+    std::vector<BotOrder::Order> const orders = BotDispelPlan::PlanDispels(snapshot, fixture.Lane, config, needs);
+    REQUIRE(orders.size() == 1);
+    CHECK(orders[0].Bot == Bearer);
+    CHECK(orders[0].Target == Bearer);
+    CHECK(orders[0].Dispel.Type == BotDispelPlan::TYPE_BLEED);
+    BotDispelPlan::ProjectRemovals(snapshot, fixture.Lane, config, orders, needs);
+    CHECK(NeedOf(needs, Bearer).RemovedMs == Now + config.LandMs);
+    CHECK(NeedOf(needs, Bearer2).RemovedMs == 0);
+}
+
+TEST_CASE("Dispel planner: a dwarf healer's own cure does not make it the need's healer", "[botdispel]")
+{
+    // The healer cures magic and curse; its Stoneform covers poison, but only on itself: the poison is the other dispeller's at once.
+    BotDispelPlan::Snapshot snapshot = OneHealer(0);
+    snapshot.Agents[0].Spells.push_back(Dwarf(HealerA, "healera").Spells[0]);
+    snapshot.Agents.push_back(Healer(Dps, "dps", 1, 213644, 1u << BotDispelPlan::TYPE_POISON, { Bearer }));
+    snapshot.Agents.back().Healer = false;
+    snapshot.Applications = { Grave(Bearer, 60.0f, 20.0f, BotDispelPlan::TYPE_POISON) };
+    Fixture fixture;
+    std::vector<BotOrder::Order> const orders = Plan(fixture, snapshot);
+    REQUIRE(orders.size() == 1);
+    CHECK(orders[0].Bot == Dps);
+}
+
 TEST_CASE("Dispel planner: a bearer's own cure goes first when the healers' come late", "[botdispel]")
 {
     CHECK_FALSE(BotDispelPlan::SelfCureFirst(1, 1));

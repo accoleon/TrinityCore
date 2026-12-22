@@ -2498,6 +2498,52 @@ class spell_dru_tear : public AuraScript
     }
 };
 
+/// What a Rake cast from stealth hands its bleed.
+struct RakeStealthBonus
+{
+    float Pct = 0.0f;
+};
+
+// 155722 - Rake (bleed)
+// Pouncing Strikes 390772: a Rake from stealth deals 1822's effect 3 percent more damage for the bleed's full duration; the next Rake sets it anew
+class spell_dru_rake_bleed_aura : public AuraScript
+{
+public:
+    void SetStealthPct(float pct) { _stealthPct = pct; }
+
+private:
+    void CalcTick(AuraEffect const* /*aurEff*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        AddPct(pctMod, _stealthPct);
+    }
+
+    void Register() override
+    {
+        DoEffectCalcDamageAndHealing += AuraEffectCalcDamageFn(spell_dru_rake_bleed_aura::CalcTick, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE);
+    }
+
+    float _stealthPct = 0.0f;
+};
+
+class spell_dru_rake_bleed : public SpellScript
+{
+    void HandleAfterHit() const
+    {
+        Aura* bleed = GetHitAura();
+        spell_dru_rake_bleed_aura* script = bleed ? bleed->GetScript<spell_dru_rake_bleed_aura>() : nullptr;
+        if (!script)
+            return;
+
+        RakeStealthBonus const* bonus = std::any_cast<RakeStealthBonus>(&GetSpell()->m_customArg);
+        script->SetStealthPct(bonus ? bonus->Pct : 0.0f);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_dru_rake_bleed::HandleAfterHit);
+    }
+};
+
 // 1822 - Rake
 // Double-Clawed Rake 391700: Rake strikes effect 0 more enemies within 8 yd of the target, those without its bleed 155722 first, and the
 // bleed goes on them too (SimulationCraft rake_t: aoe = 1 + effect 0; the logs hold two Rake hits a cast)
@@ -2529,10 +2575,10 @@ class spell_dru_double_clawed_rake : public SpellScript
         if (!target || !_others.contains(target->GetGUID()))
             return;
 
-        GetCaster()->CastSpell(target, RakeBleed, CastSpellExtraArgsInit{
-            .TriggerFlags = TRIGGERED_FULL_MASK,
-            .TriggeringSpell = GetSpell()
-        });
+        CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
+        args.SetTriggeringSpell(GetSpell());
+        args.SetCustomArg(GetSpell()->m_customArg);
+        GetCaster()->CastSpell(target, RakeBleed, args);
     }
 
     void Register() override
@@ -5219,6 +5265,9 @@ class spell_dru_rake : public SpellScript
     bool Load() override
     {
         _wasStealth = GetCaster()->HasStealthAura();
+        // the bleed the cast triggers takes the bonus too (spell_dru_rake_bleed)
+        if (_wasStealth)
+            GetSpell()->m_customArg = RakeStealthBonus{ float(GetEffectInfo(EFFECT_3).CalcValue(GetCaster())) };
         return true;
     }
 
@@ -7834,6 +7883,7 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_pulverize_thrash);
     RegisterSpellScript(spell_dru_pulverize_trigger_periodic);
     RegisterSpellScript(spell_dru_rake);
+    RegisterSpellAndAuraScriptPair(spell_dru_rake_bleed, spell_dru_rake_bleed_aura);
     RegisterSpellScript(spell_dru_rip);
     RegisterSpellAndAuraScriptPair(spell_dru_savage_roar, spell_dru_savage_roar_aura);
     RegisterSpellScript(spell_dru_shooting_stars);
