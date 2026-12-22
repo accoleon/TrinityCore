@@ -166,15 +166,19 @@ when knows(5221) and self_level >= 7 and ready(5221) and in_combat and victim an
 # The builders run below 5 combo points: Rake kept on the target and on every boss (its bleed 155722 refreshed at
 # 4.5 s left), Swipe on two or more enemies in cleave range of the target (the retail Feral on The Twin Fangs builds
 # with Swipe, 17 casts a minute, and Shreds 1.5 a minute), else Shred.
+# In a pack a Rake counts for its bleed: on enemies with less than about a third of their health left (they die in some 12 s) one
+# press deals less than a Swipe into seven or more, and with less than a fifth less than a Swipe into three to six. Inside
+# Incarnation/Berserk every Swipe can turn the next Ferocious Bite into Ravage (Claw Rampage 441835), so it goes before Rake there
+# (SimulationCraft's aoe_builder: `swipe_cat,if=hero_tree.druid_of_the_claw&buff.bs_inc.up` ahead of its Rake lines).
 # step 14: 1822 Rake (target)
-when knows(1822) and self_level >= 10 and ready(1822) and in_combat and victim and power(4) <= 4 and target_aura_remaining(155722) <= 4500 -> cast 1822 victim
+when knows(1822) and self_level >= 10 and ready(1822) and in_combat and victim and power(4) <= 4 and target_aura_remaining(155722) <= 4500 and (target_enemies_within(8) < 3 or (target_hp_pct >= 20 and (target_enemies_within(8) < 7 or target_hp_pct >= 35) and not (knows(441835) and (has_aura(102543) or has_aura(106951))))) -> cast 1822 victim
 # step 15: 1822 Rake (another boss), not in a pack: at +24 `boss_missing_my_aura` takes any trash creature within 40 yd
 when knows(1822) and self_level >= 10 and ready(1822) and in_combat and power(4) <= 4 and target_enemies_within(8) < 3 and boss_missing_my_aura(155722, 4500) -> cast 1822 boss_missing_my_aura(155722, 4500)
 # Double-Clawed Rake 391700 in a pack (SimulationCraft aoe_builder `rake,target_if=refreshable` before Swipe, the +24
 # reference Feral's Rake bleed on 20 enemies in 125 s): Rake the nearest enemy within 5 yd without the druid's Rake before Swipe,
-# inside Incarnation/Berserk and on Clearcasting 135700 too (the aoe_builder's Rake line precedes both Swipe lines, and the
-# reference opens its first stand with four Double-Clawed Rakes, 32.4-35.4 s, before its Swipes).
-when knows(1822) and knows(391700) and self_level >= 10 and ready(1822) and in_combat and victim and power(4) <= 4 and target_enemies_within(8) >= 2 and enemy_without_my_aura(155722, 5) -> cast 1822 enemy_without_my_aura(155722, 5)
+# on Clearcasting 135700 too, under the two conditions above.
+when knows(1822) and knows(391700) and self_level >= 10 and ready(1822) and in_combat and victim and power(4) <= 4 and target_enemies_within(8) >= 7 and not (knows(441835) and (has_aura(102543) or has_aura(106951))) and enemy_without_my_aura(155722, 5, 35) -> cast 1822 enemy_without_my_aura(155722, 5, 35)
+when knows(1822) and knows(391700) and self_level >= 10 and ready(1822) and in_combat and victim and power(4) <= 4 and target_enemies_within(8) >= 2 and target_enemies_within(8) < 7 and (target_enemies_within(8) < 3 or not (knows(441835) and (has_aura(102543) or has_aura(106951)))) and enemy_without_my_aura(155722, 5, 20) -> cast 1822 enemy_without_my_aura(155722, 5, 20)
 # step 16: 1249752 Waiting for Energy
 include _kits/buff.dsl 1249752 10
 # step 17: 213764 Swipe (every enemy within 8 yd of the druid, so two of them there and not only round the target)

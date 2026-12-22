@@ -898,7 +898,7 @@ namespace
     // The pointer-selection scans whose bodies live further down (they need the
     // grid searcher's `EnemyCountCheck`), reached from the DSL evaluator's gate bodies above them.
     Unit* FindCastingEnemyHealer(Player* bot, float range);
-    Unit* FindEnemyWithoutAura(Player* bot, uint32 aura, float range);
+    Unit* FindEnemyWithoutAura(Player* bot, uint32 aura, float range, float minHealthPct);
     Unit* FindBossMissingMyAura(Player* bot, uint32 aura, int32 refreshMs);
     Player* FindDeadMember(Player* bot, uint32 mapId, bool priority);
 
@@ -2976,10 +2976,12 @@ namespace BotRotationDsl
                     // Read the search radius the rule carries. A fixed
                     // `AOE_COUNT_RANGE` set through `Set::AliveNearbyEnemies` would keep an
                     // off-target DoT rule from picking a hostile past 10 yards; the family's own
-                    // `enemy_without_my_aura(id, range)` searches at its radius.
+                    // `enemy_without_my_aura(id, range)` searches at its radius; `(id, range, pct)` leaves out the enemies below
+                    // `pct` percent of their health.
                     float const range = node.Args.size() > 1
                         ? float(EvalNumber(*node.Args[1], ctx, element)) : AOE_COUNT_RANGE;
-                    return Value::Unit_(FindEnemyWithoutAura(bot, aura, range));
+                    float const minHealthPct = node.Args.size() > 2 ? float(EvalNumber(*node.Args[2], ctx, element)) : 0.0f;
+                    return Value::Unit_(FindEnemyWithoutAura(bot, aura, range, minHealthPct));
                 }
                 // `boss_missing_my_aura(id, ms)`: the boss-sized enemy the bot fights (40 yd, at least 20 times the bot's
                 // maximum health, below full health) whose copy of the bot's aura `id` is missing or has at most `ms` left;
@@ -6035,8 +6037,9 @@ namespace
 
     // A real hostile search at the rule's own radius: the nearest attackable unit that is not already carrying
     // \a aura, so a melee spell's pick is the one in reach (a unit at the radius' edge fails the cast's own range
-    // and the rule falls through). The id filter is the family's `enemy_without_my_aura(id, range)`.
-    Unit* FindEnemyWithoutAura(Player* bot, uint32 aura, float range)
+    // and the rule falls through). The id filter is the family's `enemy_without_my_aura(id, range)`; a unit below
+    // \a minHealthPct is passed over: a damage over time on it would not run its time.
+    Unit* FindEnemyWithoutAura(Player* bot, uint32 aura, float range, float minHealthPct)
     {
         std::vector<Unit*> units;
         EnemyCountCheck check{ bot, bot, range };
@@ -6046,7 +6049,7 @@ namespace
         Unit* nearest = nullptr;
         float nearestDistance = 0.0f;
         for (Unit* unit : units)
-            if (bot->IsValidAttackTarget(unit) && !unit->HasAura(aura))
+            if (bot->IsValidAttackTarget(unit) && !unit->HasAura(aura) && unit->GetHealthPct() >= minHealthPct)
                 if (float const distance = bot->GetDistance(unit); !nearest || distance < nearestDistance)
                 {
                     nearest = unit;
