@@ -3084,6 +3084,7 @@ public:
             BotInstanceController::LoadKillFirst(true);
             BotInstanceController::LoadCarryKill(true);
             BotInstanceController::LoadKeystoneLust(true);
+            BotInstanceController::LoadNamedRoutes(true);
         }
 
         std::vector<uint32> const maps = BotNavLinks::Maps();
@@ -5279,6 +5280,19 @@ public:
             handler->PSendSysMessage("Carry of %s's run: %s.", member->GetName().c_str(), on ? "on" : "off");
             return true;
         }
+        if (StringEqualI(subcommand, "route"))
+        {
+            Player* const member = name ? ObjectAccessor::FindConnectedPlayerByName(std::string(*name)) : nullptr;
+            Group const* const group = member ? member->GetGroup() : nullptr;
+            if (!group || !value || !BotInstanceController::GiveRoute(group->GetGUID(), *value))
+            {
+                handler->SendSysMessage("Usage: .bots dungeon route <character> <route name | default | auto>, for a member of a party; the name is one of a dungeon guide's named_route lines.");
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+            handler->PSendSysMessage("Keystone route of %s's party: %s.", member->GetName().c_str(), std::string(*value).c_str());
+            return true;
+        }
         if (StringEqualI(subcommand, "count"))
         {
             // Cheap per-map instance counter (world thread, no bot state touched).
@@ -5301,14 +5315,14 @@ public:
         }
         if (!StringEqualI(subcommand, "status") && !StringEqualI(subcommand, "plan") && !StringEqualI(subcommand, "fill"))
         {
-            handler->SendSysMessage("Usage: .bots dungeon [status | plan <name> | fill <name> | gathermax <character> <creatures> | carry <character> <on|off>]");
+            handler->SendSysMessage("Usage: .bots dungeon [status | plan <name> | fill <name> | gathermax <character> <creatures> | carry <character> <on|off> | route <character> <name|default|auto>]");
             handler->SetSentErrorMessage(true);
             return false;
         }
 
         if (!StringEqualI(subcommand, "status") && !name)
         {
-            handler->SendSysMessage("Usage: .bots dungeon [status | plan <name> | fill <name> | gathermax <character> <creatures> | carry <character> <on|off>]");
+            handler->SendSysMessage("Usage: .bots dungeon [status | plan <name> | fill <name> | gathermax <character> <creatures> | carry <character> <on|off> | route <character> <name|default|auto>]");
             handler->SetSentErrorMessage(true);
             return false;
         }

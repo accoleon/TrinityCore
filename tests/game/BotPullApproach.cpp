@@ -509,7 +509,7 @@ TEST_CASE("BotPullApproach::Round asks the floor about once a cell, also when no
     };
     RoundWay const way = Round({ 0.0f, 0.0f }, 0.0f, { 120.0f, 0.0f }, {}, walled);
     REQUIRE_FALSE(way.Found);
-    uint32 const cells = (190 / 3 + 1) * (70 / 3 + 1);
+    uint32 const cells = (210 / 3 + 1) * (90 / 3 + 1);
     REQUIRE(way.Steps > 0);
     REQUIRE(way.Steps < cells);
     RoundConfig bound;

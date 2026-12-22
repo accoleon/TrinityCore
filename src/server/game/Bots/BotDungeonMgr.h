@@ -380,17 +380,17 @@ public:
     ChainStand ChainStandOf(uint32 mapId, uint32 chain) const;
     /// The spawns of \a chain on \a mapId in the guide's order (`bot_dungeon_pull_chain`); empty when none.
     std::vector<uint64> PullChainSpawns(uint32 mapId, uint32 chain) const;
-    /// The pull chain \a spawnId is on in \a mapId (0: none).
-    uint32 PullChainOf(uint32 mapId, uint64 spawnId) const;
+    /// The pull chain \a spawnId is on in \a mapId for a run on the route of id \a route (0: none).
+    uint32 PullChainOf(uint32 mapId, uint32 route, uint64 spawnId) const;
 
     /// A staged group placed at a boss's pull point (a stage group's `cleared`, `BotStageMgr::ClearPathTrash`): the
     /// group's run in \a instanceId starts its guide at \a order with the order's `path` walked up to waypoint
     /// \a pathIdx, applied once on the run's next tick (`ApplyStagedGuideStart`).
     void SetStagedGuideStart(ObjectGuid group, uint32 instanceId, uint32 order, uint32 pathIdx);
-    /// The pull route of \a mapId at \a difficulty (null: none).
-    std::shared_ptr<BotDungeonRoute::Route const> RouteOf(uint32 mapId, uint32 difficulty) const;
-    /// The spawn ids of every route pull of \a mapId and \a difficulty that precedes the guide kill \a bossEntry.
-    std::vector<uint64> RoutePullSpawnsOfBoss(uint32 mapId, uint32 difficulty, uint32 bossEntry);
+    /// The pull route of id \a route of \a mapId at \a difficulty (null: none).
+    std::shared_ptr<BotDungeonRoute::Route const> RouteOf(uint32 mapId, uint32 difficulty, uint32 route) const;
+    /// The spawn ids of every pull of that route that precedes the guide kill \a bossEntry.
+    std::vector<uint64> RoutePullSpawnsOfBoss(uint32 mapId, uint32 difficulty, uint32 route, uint32 bossEntry);
 
     /// The next boss of \a bot's guided run (the cooldown reserve, `boss_reserve`): true when a later or current kill
     /// step names an encounter boss that is not defeated, with its distance from \a bot (2D, yards; a step on another
@@ -638,6 +638,8 @@ private:
             /// The run difficulty the route was last resolved for (`BotDungeonRoute::RunDifficulty`; 0 = never) and its
             /// route (null = the map has none for it: every pack is pulled as before).
             uint32 Difficulty = 0;
+            /// The id of that route among the difficulty's (`bot_dungeon_route`; 0 = the guide's own).
+            uint32 RouteId = 0;
             std::shared_ptr<BotDungeonRoute::Route const> Route;
             /// The guide's own route; `Route` is it with the enemy forces lane's changes (`BotForcesOrders`).
             std::shared_ptr<BotDungeonRoute::Route const> Guide;
@@ -646,6 +648,11 @@ private:
             ObjectGuid LastHead;
             /// The creatures a pick walked past because they are off the route, each named once.
             std::set<ObjectGuid> WalkedPast;   // bot-state: owner Run
+            /// Whether the puller has a way round a later route pull to the head `WayHead` (`BotPullApproachOrders::WayRound`),
+            /// asked again once this old.
+            ObjectGuid WayHead;
+            uint32 WayMs = 0;
+            bool WayFound = false;
             /// The keystone level of the run (0: no challenge mode), read with the route.
             uint32 KeyLevel = 0;
         };
@@ -1499,13 +1506,13 @@ private:
     std::map<uint32, std::vector<EntryQuest>> _entryQuests;
     /// The guide boons by map; swapped whole on reload, under `_guideTablesMutex`.
     std::map<uint32, std::vector<DungeonBoon>> _boons;
-    /// The chained pulls by map: spawn id -> chain, and chain -> its spawns in file order; swapped whole on reload,
-    /// under `_guideTablesMutex`.
-    std::map<uint32, std::map<uint64, uint32>> _pullChainOf;
+    /// The chained pulls: spawn id -> chain by (map, route id), and chain -> its spawns in file order by map (a chain id is
+    /// one route's); swapped whole on reload, under `_guideTablesMutex`.
+    std::map<std::pair<uint32, uint32>, std::map<uint64, uint32>> _pullChainOf;
     std::map<uint32, std::map<uint32, std::vector<uint64>>> _pullChains;
     /// The chained gathers' stands by map and chain; swapped whole on reload, under `_guideTablesMutex`.
     std::map<uint32, std::map<uint32, ChainStand>> _chainStands;
-    /// The pull routes by (map, difficulty); swapped whole on reload, under `_guideTablesMutex`.
+    /// The pull routes by (map, difficulty, route id); swapped whole on reload, under `_guideTablesMutex`.
     BotDungeonRoute::Routes _routes;
     /// Guards the guide tables above (swapped on reload, read from map update threads).
     mutable std::recursive_mutex _guideTablesMutex;

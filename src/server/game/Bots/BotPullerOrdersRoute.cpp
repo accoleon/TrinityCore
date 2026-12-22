@@ -50,16 +50,19 @@ BotDungeonRoute::Route const* BotPullerOrders::RunRoute(Player* bot, Run& run)
     if (difficulty == run.PullRoute.Difficulty)
         return run.PullRoute.Route.get();
 
-    std::shared_ptr<BotDungeonRoute::Route const> route = sBotDungeonMgr->RouteOf(run.MapId, difficulty);
+    uint32 const routeId = BotInstanceController::RouteOfGroup(bot->GetGroup(), run.MapId, difficulty);
+    std::shared_ptr<BotDungeonRoute::Route const> route = sBotDungeonMgr->RouteOf(run.MapId, difficulty, routeId);
     if (route && !run.CarryAllowed)
         route = std::make_shared<BotDungeonRoute::Route const>(BotDungeonRoute::WithoutCarry(*route));
     run.PullRoute.Difficulty = difficulty;
+    run.PullRoute.RouteId = routeId;
     run.PullRoute.Route = route;
     run.PullRoute.Guide = route;
     run.PullRoute.LastPull = 0;
     run.PullRoute.LastHead = ObjectGuid::Empty;
     run.PullRoute.WalkedPast.clear();
-    RunRow("pull", "route", bot, run.Group, run.InstanceId).Str("result", route ? "active" : "none").UInt("difficulty", difficulty)
+    RunRow("pull", "route", bot, run.Group, run.InstanceId).Str("result", route ? "active" : "none").UInt("difficulty", difficulty).UInt("route", routeId)
+        .Str("route_name", BotInstanceController::RouteName(run.MapId, difficulty, routeId)).Bool("given", !BotInstanceController::RouteGivenTo(run.Group).empty())
         .UInt("pulls", route ? route->Pulls.size() : 0).UInt("spawns", route ? route->Spawns.size() : 0)
         .Bool("carry", run.CarryAllowed).Emit();
     return run.PullRoute.Route.get();

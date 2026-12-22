@@ -906,7 +906,7 @@ void BotForcesOrders::Leave(BotInstanceController& controller, Party& party, Sur
             clear.emplace_back(object->GetPositionX(), object->GetPositionY());
     std::set<uint32> chains;
     for (uint64 const spawn : survey.Planned)
-        if (uint32 const chain = sBotDungeonMgr->PullChainOf(run.MapId, spawn); chain && chains.insert(chain).second)
+        if (uint32 const chain = sBotDungeonMgr->PullChainOf(run.MapId, run.PullRoute.RouteId, spawn); chain && chains.insert(chain).second)
             if (BotDungeonMgr::ChainStand const stand = sBotDungeonMgr->ChainStandOf(run.MapId, chain); stand.Kind == BotDungeonMgr::ChainStandKind::Party)
                 clear.emplace_back(stand.Pos.GetPositionX(), stand.Pos.GetPositionY());
 
@@ -934,7 +934,7 @@ void BotForcesOrders::Leave(BotInstanceController& controller, Party& party, Sur
                     return "boss";
                 if (PatrolPathOf(creature))
                     return "patrol";
-                if (BotInstanceController::KeystoneLustPull(run.MapId, creature->GetSpawnId()))
+                if (BotInstanceController::KeystoneLustPull(run.MapId, run.PullRoute.RouteId, creature->GetSpawnId()))
                     return "lust";
                 for (auto const& [x, y] : clear)
                     if (creature->GetExactDist2d(x, y) < STAND_YD)

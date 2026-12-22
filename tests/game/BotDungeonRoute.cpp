@@ -45,7 +45,7 @@ TEST_CASE("BotDungeonRoute::Build groups rows into ordered pulls per map and dif
         R(2825, 8, 4, 0, 0, 0) }, &dropped);
 
     REQUIRE(routes.size() == 2);
-    Route const& key = *routes.at({ 2825, 8 });
+    Route const& key = *routes.at({ 2825, 8, 0 });
     REQUIRE(key.Pulls.size() == 3);
     CHECK(key.Pulls[0].Number == 1);
     CHECK(key.Pulls[0].Spawns == std::vector<uint64>{ 11, 12 });
@@ -57,7 +57,7 @@ TEST_CASE("BotDungeonRoute::Build groups rows into ordered pulls per map and dif
     CHECK(dropped == 3);
     CHECK(key.Holds(21));
     CHECK_FALSE(key.Holds(40));
-    CHECK(routes.at({ 2825, 23 })->Pulls.size() == 1);
+    CHECK(routes.at({ 2825, 23, 0 })->Pulls.size() == 1);
 }
 
 TEST_CASE("BotDungeonRoute::RunDifficulty is Mythic Keystone while a challenge mode exists", "[BotDungeonRoute]")
@@ -70,7 +70,7 @@ TEST_CASE("BotDungeonRoute::RunDifficulty is Mythic Keystone while a challenge m
 TEST_CASE("BotDungeonRoute::WalksPast skips only spawned off-route creatures", "[BotDungeonRoute]")
 {
     Routes const routes = Build({ R(1, 8, 1, 0, 100, 0) });
-    Route const* route = routes.at({ 1, 8 }).get();
+    Route const* route = routes.at({ 1, 8, 0 }).get();
 
     CHECK_FALSE(WalksPast(nullptr, 200, false, false));   // no route: every pack as before
     CHECK_FALSE(WalksPast(route, 100, false, false));     // on the route
@@ -84,7 +84,7 @@ TEST_CASE("BotDungeonRoute::Pending gives the reached pulls with a living spawn,
 {
     Routes const routes = Build({
         R(1, 8, 1, 0, 10, 500), R(1, 8, 2, 0, 20, 500), R(1, 8, 2, 1, 21, 500), R(1, 8, 3, 0, 30, 600), R(1, 8, 4, 0, 40, 0) });
-    Route const& route = *routes.at({ 1, 8 });
+    Route const& route = *routes.at({ 1, 8, 0 });
 
     std::set<uint64> dead;
     std::set<uint32> reached{ 500 };
@@ -144,7 +144,7 @@ TEST_CASE("BotDungeonRoute::Build keeps a pull's carry and the pull of each spaw
     b.KeyMin = 15;
     Row c = R(2825, 8, 12, 0, 594, 241812);
     Routes const routes = Build({ a, b, c });
-    Route const& route = *routes.at({ 2825, 8 });
+    Route const& route = *routes.at({ 2825, 8, 0 });
     REQUIRE(route.Pulls.size() == 2);
     CHECK(route.Pulls[0].IntoBoss == 0);
     CHECK(route.Pulls[1].IntoBoss == 241812);
@@ -180,7 +180,7 @@ TEST_CASE("BotDungeonRoute::WholePulls adds the rest of the route pulls a chain 
     carriedMate.IntoBoss = 241812;
     Routes const routes = Build({ R(2825, 8, 1, 0, 10, 0), R(2825, 8, 1, 1, 11, 0), R(2825, 8, 2, 0, 20, 0), R(2825, 8, 2, 1, 21, 0), R(2825, 8, 3, 0, 30, 0),
         carried, carriedMate });
-    Route const& route = *routes.at({ 2825, 8 });
+    Route const& route = *routes.at({ 2825, 8, 0 });
 
     // The chain's own order first, the added spawns in route order; a pull it holds no spawn of adds none.
     CHECK(WholePulls(route, 24, { 21, 10 }) == std::vector<uint64>{ 21, 10, 11, 20 });
@@ -196,7 +196,7 @@ TEST_CASE("BotDungeonRoute::GoesOnTo takes the next route pulls the gather's bou
     carried.IntoBoss = 7;
     Routes const routes = Build({ R(2825, 8, 1, 0, 10, 7), R(2825, 8, 1, 1, 11, 7), R(2825, 8, 2, 0, 20, 7), R(2825, 8, 2, 1, 21, 7), R(2825, 8, 3, 0, 30, 7),
         carried, R(2825, 8, 6, 0, 60, 9) });
-    Route const& route = *routes.at({ 2825, 8 });
+    Route const& route = *routes.at({ 2825, 8, 0 });
     auto const all = [](uint64) { return true; };
     auto const near = [](Pull const&, std::vector<uint64> const&) { return true; };
 
@@ -219,7 +219,7 @@ TEST_CASE("BotDungeonRoute::GoesOnTo takes the next route pulls the gather's bou
 TEST_CASE("BotDungeonRoute::WithoutWalkedPast leaves the creatures off the route out of a gather", "[BotDungeonRoute]")
 {
     Routes const routes = Build({ R(2825, 8, 21, 0, 71, 244100), R(2825, 8, 21, 1, 72, 244100) });
-    Route const& route = *routes.at({ 2825, 8 });
+    Route const& route = *routes.at({ 2825, 8, 0 });
     auto const none = [](uint64) { return false; };
 
     CHECK(WithoutWalkedPast(&route, { 79, 72, 80, 71 }, none) == std::vector<uint64>{ 72, 71 });
@@ -235,7 +235,7 @@ TEST_CASE("BotDungeonRoute::Compose adds and leaves out packs of a run's route",
     carried.IntoBoss = 241812;
     Routes const routes = Build({ R(2825, 8, 1, 0, 10, 241812), R(2825, 8, 1, 1, 11, 241812), R(2825, 8, 2, 0, 20, 241812), carried,
         R(2825, 8, 16, 0, 60, 244100), R(2825, 8, 17, 0, 70, 244100) });
-    Route const& base = *routes.at({ 2825, 8 });
+    Route const& base = *routes.at({ 2825, 8, 0 });
     auto const numbers = [](Route const& route)
     {
         std::vector<uint32> out;
@@ -273,13 +273,13 @@ TEST_CASE("BotDungeonRoute::WithoutCarry fights a carried pull where it stands",
     Row carried = R(2825, 8, 22, 0, 79, 244100);
     carried.IntoBoss = 244100;
     Routes const routes = Build({ R(2825, 8, 21, 0, 71, 244100), carried });
-    Route const route = WithoutCarry(*routes.at({ 2825, 8 }));
+    Route const route = WithoutCarry(*routes.at({ 2825, 8, 0 }));
     auto const open = [](uint32) { return false; };
 
     CHECK(CarriedInto(route.Pulls.back(), 24) == 0);
     CHECK(route.Holds(79));
     CHECK(WithoutCarried(&route, { 71, 79 }, 24, open) == std::vector<uint64>{ 71, 79 });
-    CHECK(WithoutCarried(routes.at({ 2825, 8 }).get(), { 71, 79 }, 24, open) == std::vector<uint64>{ 71 });
+    CHECK(WithoutCarried(routes.at({ 2825, 8, 0 }).get(), { 71, 79 }, 24, open) == std::vector<uint64>{ 71 });
 }
 
 TEST_CASE("BotDungeonRoute::PullsToFight ends the carry a walk has no way round", "[BotDungeonRoute]")
@@ -292,7 +292,7 @@ TEST_CASE("BotDungeonRoute::PullsToFight ends the carry a walk has no way round"
     second.IntoBoss = 241812;
     second.KeyMin = 4;
     Routes const routes = Build({ R(2825, 8, 12, 0, 11000603, 241812), first, second });
-    Route const& route = *routes.at({ 2825, 8 });
+    Route const& route = *routes.at({ 2825, 8, 0 });
 
     CHECK(PullsToFight(route, 24, {}).empty());
     CHECK(PullsToFight(route, 24, { { 11000564, 241812 } }) == std::set<uint32>{ 13 });
@@ -316,7 +316,7 @@ TEST_CASE("BotDungeonRoute::WithoutCarried and CarryIsNext leave a carried pull 
     beside.Ordinal = 1;
     beside.SpawnId = 80;
     Routes const routes = Build({ R(2825, 8, 21, 0, 71, 244100), carried, beside, R(2825, 8, 23, 0, 90, 246404) });
-    Route const& route = *routes.at({ 2825, 8 });
+    Route const& route = *routes.at({ 2825, 8, 0 });
     auto const no = [](uint32) { return false; };
     auto const yes = [](uint32) { return true; };
 
@@ -328,4 +328,32 @@ TEST_CASE("BotDungeonRoute::WithoutCarried and CarryIsNext leave a carried pull 
     CHECK_FALSE(CarryIsNext(route, 244100, 24, [](uint64 spawn) { return spawn == 71 || spawn == 79; }));
     CHECK(CarryIsNext(route, 244100, 24, [](uint64 spawn) { return spawn != 71; }));
     CHECK(CarryIsNext(route, 244100, 24, [](uint64 spawn) { return spawn == 90; }));
+}
+
+TEST_CASE("BotDungeonRoute::Build keeps the named routes of a difficulty apart", "[BotDungeonRoute]")
+{
+    Row named = R(2825, 8, 1, 0, 20, 241812);
+    named.Route = 1;
+    Row second = R(2825, 8, 2, 0, 11, 241812);
+    second.Route = 1;
+    uint32 dropped = 99;
+    Routes const routes = Build({ named, R(2825, 8, 1, 0, 11, 241812), second, R(2825, 8, 1, 1, 12, 241812) }, &dropped);
+
+    CHECK(dropped == 0);
+    REQUIRE(routes.size() == 2);
+    CHECK(routes.at({ 2825, 8, 0 })->Pulls.size() == 1);
+    Route const& other = *routes.at({ 2825, 8, 1 });
+    REQUIRE(other.Pulls.size() == 2);
+    CHECK(other.PullOfSpawn(11)->Number == 2);
+    CHECK_FALSE(other.Holds(12));
+}
+
+TEST_CASE("BotDungeonRoute::RouteFor gives the tank specialization's route, else the guide's own", "[BotDungeonRoute]")
+{
+    std::vector<Named> const routes{ { 1, "first", 250 }, { 2, "second", 104 }, { 3, "third", 0 } };
+    CHECK(RouteFor(routes, 250) == 1);
+    CHECK(RouteFor(routes, 104) == 2);
+    CHECK(RouteFor(routes, 268) == 0);
+    CHECK(RouteFor(routes, 0) == 0);
+    CHECK(RouteFor({}, 250) == 0);
 }

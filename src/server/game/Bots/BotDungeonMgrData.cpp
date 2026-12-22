@@ -186,7 +186,7 @@ void BotDungeonMgr::LoadDungeonBoons(bool reload)
 
 void BotDungeonMgr::LoadPullChains(bool reload)
 {
-    std::map<uint32, std::map<uint64, uint32>> freshOf;
+    std::map<std::pair<uint32, uint32>, std::map<uint64, uint32>> freshOf;
     std::map<uint32, std::map<uint32, std::vector<uint64>>> fresh;
     uint32 rows = 0;
     if (PreparedQueryResult result = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_DUNGEON_PULL_CHAINS)))
@@ -197,7 +197,8 @@ void BotDungeonMgr::LoadPullChains(bool reload)
             uint32 const mapId = fields[0].GetUInt32();
             uint32 const chain = fields[1].GetUInt32();
             uint64 const spawn = fields[2].GetUInt64();
-            if (!chain || !spawn || !freshOf[mapId].emplace(spawn, chain).second)
+            uint32 const route = fields[3].GetUInt32();
+            if (!chain || !spawn || !freshOf[{ mapId, route }].emplace(spawn, chain).second)
                 continue;
             fresh[mapId][chain].push_back(spawn);
             ++rows;
@@ -265,10 +266,10 @@ std::vector<uint64> BotDungeonMgr::PullChainSpawns(uint32 mapId, uint32 chain) c
     return {};
 }
 
-uint32 BotDungeonMgr::PullChainOf(uint32 mapId, uint64 spawnId) const
+uint32 BotDungeonMgr::PullChainOf(uint32 mapId, uint32 route, uint64 spawnId) const
 {
     std::lock_guard<std::recursive_mutex> tablesLock(_guideTablesMutex);
-    if (auto const of = _pullChainOf.find(mapId); of != _pullChainOf.end())
+    if (auto const of = _pullChainOf.find({ mapId, route }); of != _pullChainOf.end())
         if (auto const it = of->second.find(spawnId); it != of->second.end())
             return it->second;
     return 0;
@@ -299,6 +300,7 @@ void BotDungeonMgr::LoadRoutes(bool reload)
             row.IntoBoss = fields[6].GetUInt32();
             row.KeyMin = fields[7].GetUInt32();
             row.KeyMax = fields[8].GetUInt32();
+            row.Route = fields[9].GetUInt32();
             rows.push_back(row);
         } while (result->NextRow());
     }
@@ -315,11 +317,11 @@ void BotDungeonMgr::LoadRoutes(bool reload)
         .UInt("rows", read).UInt("dropped", dropped).UInt("routes", routes).Emit();
 }
 
-std::vector<uint64> BotDungeonMgr::RoutePullSpawnsOfBoss(uint32 mapId, uint32 difficulty, uint32 bossEntry)
+std::vector<uint64> BotDungeonMgr::RoutePullSpawnsOfBoss(uint32 mapId, uint32 difficulty, uint32 route, uint32 bossEntry)
 {
     std::vector<uint64> spawns;
     std::lock_guard<std::recursive_mutex> tablesLock(_guideTablesMutex);
-    auto const it = _routes.find({ mapId, difficulty });
+    auto const it = _routes.find({ mapId, difficulty, route });
     if (it == _routes.end() || !it->second)
         return spawns;
     for (BotDungeonRoute::Pull const& pull : it->second->Pulls)
@@ -328,9 +330,9 @@ std::vector<uint64> BotDungeonMgr::RoutePullSpawnsOfBoss(uint32 mapId, uint32 di
     return spawns;
 }
 
-std::shared_ptr<BotDungeonRoute::Route const> BotDungeonMgr::RouteOf(uint32 mapId, uint32 difficulty) const
+std::shared_ptr<BotDungeonRoute::Route const> BotDungeonMgr::RouteOf(uint32 mapId, uint32 difficulty, uint32 route) const
 {
     std::lock_guard<std::recursive_mutex> tablesLock(_guideTablesMutex);
-    auto const it = _routes.find({ mapId, difficulty });
+    auto const it = _routes.find({ mapId, difficulty, route });
     return it != _routes.end() ? it->second : nullptr;
 }

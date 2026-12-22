@@ -494,8 +494,23 @@ public:
     /// (Re)load `characters.bot_dungeon_lust` (the guides' `lust` lines) with the spawns of each named Mythic Keystone
     /// route pull; at world init and by `.bots navlinks reload`. Swapped whole.
     static void LoadKeystoneLust(bool reload = false);
-    /// The Mythic Keystone route pull the guide lusts on that holds the creature spawn \a spawnId of map \a mapId, 0 for none.
-    static uint32 KeystoneLustPull(uint32 mapId, uint64 spawnId);
+    /// The pull of the Mythic Keystone route of id \a route the guide lusts on that holds the creature spawn \a spawnId of map
+    /// \a mapId, 0 for none.
+    static uint32 KeystoneLustPull(uint32 mapId, uint32 route, uint64 spawnId);
+    /// (Re)load `characters.bot_dungeon_route` (the guides' `named_route` lines): the named routes of a map's difficulty; at
+    /// world init and by `.bots navlinks reload`. Swapped whole.
+    static void LoadNamedRoutes(bool reload = false);
+    /// The id of the route \a group follows on \a mapId at \a difficulty: the one it was given (`GiveRoute`) where the map has it,
+    /// else the named one of its tank's specialization, else 0.
+    static uint32 RouteOfGroup(Group const* group, uint32 mapId, uint32 difficulty);
+    /// The name of the route of id \a route ("default" for 0), and the id of the one named \a name (none: no such route).
+    static std::string RouteName(uint32 mapId, uint32 difficulty, uint32 route);
+    static Optional<uint32> RouteNamed(uint32 mapId, uint32 difficulty, std::string_view name);
+    /// The name of the route \a group was given, empty for none.
+    static std::string RouteGivenTo(ObjectGuid group);
+    /// Gives \a group the Mythic Keystone route named \a name for its runs ("default": the guide's own, "auto": the one of its tank's
+    /// specialization); a run it has reads its route again (world thread; before the run's first pull). False when no map has it.
+    static bool GiveRoute(ObjectGuid group, std::string_view name);
 
     /// The controller's mutex, held by `Lock`. While one thread holds another controller, a further controller is
     /// only try-locked: a lookup that cannot take it answers "no run".

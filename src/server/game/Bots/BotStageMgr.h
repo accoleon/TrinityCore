@@ -110,6 +110,7 @@ struct BotStageAction
     bool HasWorldState = false;
     int32 WorldStateId = 0;
     int32 WorldStateValue = 0;
+    std::string KeystoneRoute;                      // Group: the keystone route its runs follow (`BotInstanceController::GiveRoute`); empty: its tank's
     /// Create: the bot is the recording camera (`camera <Name>` in its group block): its character is created on, or
     /// moved to, the client's game account (`Bot.Stage.CameraAccount`) before its first login.
     /// Group: the camera member's name (empty = none); its deserter and dungeon cooldown auras are cleared before the

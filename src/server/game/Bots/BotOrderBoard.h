@@ -448,6 +448,7 @@ namespace BotOrder
         bool Open = false;
         bool Hold = false;
         uint32 ArrivedMs = 0;           // the waypoints were walked (getMSTime())
+        uint32 BoundMs = 0;             // a walk not ended this long after its issue is given up
     };
 
     /// What a recovery order asks of its member (`BotRecoveryOrders`): a dead member waits for a battle resurrection or a

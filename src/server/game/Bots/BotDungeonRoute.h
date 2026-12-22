@@ -28,6 +28,8 @@
 #include <map>
 #include <memory>
 #include <set>
+#include <string>
+#include <tuple>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
@@ -43,6 +45,7 @@ namespace BotDungeonRoute
     {
         uint32 MapId = 0;
         uint32 Difficulty = 0;
+        uint32 Route = 0;
         uint32 Pull = 0;
         uint32 Ordinal = 0;
         uint64 SpawnId = 0;
@@ -152,8 +155,20 @@ namespace BotDungeonRoute
     /// fought where it stands has a spawn \a alive answers for.
     TC_GAME_API bool CarryIsNext(Route const& route, uint32 boss, uint32 keyLevel, std::function<bool(uint64)> const& alive);
 
-    /// (map, difficulty) -> route.
-    using Routes = std::map<std::pair<uint32, uint32>, std::shared_ptr<Route const>>;
+    /// (map, difficulty, route id) -> route. Id 0 is the guide's own route of the difficulty, the others are its named ones
+    /// (`bot_dungeon_route`).
+    using Routes = std::map<std::tuple<uint32, uint32, uint32>, std::shared_ptr<Route const>>;
+
+    /// One row of `bot_dungeon_route`: a named route of a map's difficulty and the tank specialization whose parties follow it.
+    struct Named
+    {
+        uint32 Id = 0;
+        std::string Name;
+        uint32 TankSpec = 0;
+    };
+
+    /// The id of the route a party with a tank of \a tankSpec follows: the first of \a routes for that specialization, else 0.
+    TC_GAME_API uint32 RouteFor(std::vector<Named> const& routes, uint32 tankSpec);
 
     /// The routes of \a rows: pulls by number, spawns by ordinal; a spawn listed twice in one route keeps its first pull,
     /// a row with no pull number or no spawn is dropped. \a dropped counts the dropped rows.

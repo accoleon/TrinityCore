@@ -270,11 +270,11 @@ namespace BotPullApproach
     struct RoundConfig
     {
         float CellYd = 3.0f;            // the grid the way is searched on
-        float MarginYd = 35.0f;         // how far past the box round both ends it may lead
+        float MarginYd = 45.0f;         // how far past the box round both ends it may lead
         float MaxStretch = 2.0f;        // a way longer than this many times the straight line and SlackYd is none
         float SlackYd = 40.0f;
         float InsideCost = 0.0f;        // 0: no disk is entered; else what a yard inside one costs beside a yard outside
-        uint32 MaxSteps = 2600;         // floor steps of one search: the longest ways between two pulls take fewer, a search that asks more finds none
+        uint32 MaxSteps = 3400;         // floor steps of one search: the longest ways between two pulls take fewer, a search that asks more finds none
         float ReachYd = 0.0f;           // the way ends this near the destination, where \a sees holds; 0: at it
         std::function<bool(Point at, Floor const& floor)> Sees = {};   // whether the destination is seen from there (unset: it is)
         /// Whether the pathfinder's own walk between two waypoints keeps clear (unset: it does). Where it does not, a nearer waypoint is

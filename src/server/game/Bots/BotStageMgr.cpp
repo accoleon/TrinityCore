@@ -1432,6 +1432,12 @@ void BotStageMgr::ApplyGroup(BotStageAction const& action, bool& ok, std::string
     ok = failures.empty() && size == action.Members.size() && (!action.Raid || (group && group->isRaidGroup()));
     reply = Trinity::StringFormat("{} led by '{}': {} members ({} invited, {} already in it){}", group && group->isRaidGroup() ? "raid" : "party",
         leader->GetName(), size, invited, already, failures.empty() ? "" : " - failed:" + failures);
+    if (!action.KeystoneRoute.empty() && group)
+    {
+        bool const given = BotInstanceController::GiveRoute(group->GetGUID(), action.KeystoneRoute);
+        ok = ok && given;
+        reply += Trinity::StringFormat("; keystone route {}{}", action.KeystoneRoute, given ? "" : " - failed: no dungeon guide has it");
+    }
 }
 
 namespace
@@ -2162,13 +2168,14 @@ void BotStageMgr::ClearPathTrash(Lane& lane, Player* leader, std::vector<Positio
         InstanceMap const* const instance = map->ToInstanceMap();
         ChallengeModeRun const* const challenge = instance ? instance->GetChallengeModeRun() : nullptr;
         uint32 const difficulty = BotDungeonRoute::RunDifficulty(challenge != nullptr, uint32(map->GetDifficultyID()));
+        uint32 const route = BotInstanceController::RouteOfGroup(leader->GetGroup(), map->GetId(), difficulty);
         std::set<uint32> bosses{ nextBoss->GetEntry() };
         if (next.Guide)
             for (GuideKill const& kill : GuideKills(*next.Guide, script))
                 if (kill.Order <= next.Order)
                     bosses.insert(kill.Entry);
         for (uint32 const boss : bosses)
-            for (uint64 const spawnId : sBotDungeonMgr->RoutePullSpawnsOfBoss(map->GetId(), difficulty, boss))
+            for (uint64 const spawnId : sBotDungeonMgr->RoutePullSpawnsOfBoss(map->GetId(), difficulty, route, boss))
             {
                 Creature* creature = map->GetCreatureBySpawnId(spawnId);
                 if (!isTrash(creature) || selected.count(spawnId))
@@ -2401,13 +2408,14 @@ bool BotStageMgr::StageAfterBoss(Player* leader, uint32 encounter, std::string& 
     if (BotGuideRoute const* const guide = GuideOf(map, leader))
     {
         uint32 const difficulty = BotDungeonRoute::RunDifficulty(map->GetChallengeModeRun() != nullptr, uint32(map->GetDifficultyID()));
+        uint32 const route = BotInstanceController::RouteOfGroup(leader->GetGroup(), map->GetId(), difficulty);
         uint32 lastOrder = 0;
         for (GuideKill const& kill : GuideKills(*guide, script))
         {
             if (script->GetBossState(kill.BossId) != DONE)
                 continue;
             lastOrder = std::max(lastOrder, kill.Order);
-            for (uint64 const spawnId : sBotDungeonMgr->RoutePullSpawnsOfBoss(map->GetId(), difficulty, kill.Entry))
+            for (uint64 const spawnId : sBotDungeonMgr->RoutePullSpawnsOfBoss(map->GetId(), difficulty, route, kill.Entry))
                 if (CreatureData const* const data = sObjectMgr->GetCreatureData(spawnId))
                 {
                     map->LoadGrid(data->spawnPoint.GetPositionX(), data->spawnPoint.GetPositionY());

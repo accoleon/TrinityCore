@@ -1,0 +1,131 @@
+== per party
+party | level | end s | completed (elapsed s) / in time | Hoardmonger pulled s / kill time s / pulls | Sentinel pulled / kill time / pulls | Nalorakk pulled / kill time / pulls / least health % | forces | deaths | wipes | wipes at
+na | +20 | 1623 | no | 1531 / - / 1 | - | - | 265 | 28 | 3 | 497 start to Hoardmonger pull; 902 start to Hoardmonger pull; 1608 The Hoardmonger
+nb | +20 | 1131 | no | - | - | - | 147 | 27 | 3 | 105 start to Hoardmonger pull; 494 start to Hoardmonger pull; 1116 start to Hoardmonger pull
+oa | +24 | 1283 | no | 1040 / - / 1 | - | - | 291 | 15 | 3 | 103 start to Hoardmonger pull; 505 start to Hoardmonger pull; 1268 The Hoardmonger
+ob | +24 | 2500 | no | 858 / 306 / 1 | - | - | 589 | 13 | 2 | 337 start to Hoardmonger pull; 2103 to Sentinel pull
+oc | +24 | 2412 | no | 1414 / 303 / 1 | - | - | 519 | 18 | 3 | 552 start to Hoardmonger pull; 1068 start to Hoardmonger pull; 2397 to Sentinel pull
+od | +24 | 999 | no | - | - | - | 179 | 17 | 3 | 452 start to Hoardmonger pull; 805 start to Hoardmonger pull; 984 start to Hoardmonger pull
+pa | +20 | 2142 | 2157 over | 441 / 185 / 1 | 1338 / 197 / 1 | 1947 / 195 / 1 | 812 | 2 | 0 | 
+pb | +20 | 2500 | 2756 over | 457 / 187 / 1 | 1772 / 207 / 1 | 2441 / 194 / 1 | 846 | 9 | 1 | 1144 to Sentinel pull
+pc | +20 | 2500 | 2616 over | 753 / 226 / 1 | 1727 / 195 / 1 | 2312 / 200 / 1 | 867 | 8 | 1 | 257 start to Hoardmonger pull
+pd | +20 | 2383 | 2413 over | 491 / 172 / 1 | 1599 / 214 / 1 | 2188 / 195 / 1 | 823 | 2 | 0 | 
+qa | +24 | 1838 | no | 1080 / 290 / 1 | - | - | 378 | 18 | 3 | 290 start to Hoardmonger pull; 778 start to Hoardmonger pull; 1823 to Sentinel pull
+qb | +24 | 730 | no | - | - | - | 148 | 15 | 3 | 261 start to Hoardmonger pull; 588 start to Hoardmonger pull; 715 start to Hoardmonger pull
+qc | +24 | 2039 | no | 746 / 293 / 1 | - | - | 359 | 25 | 3 | 302 start to Hoardmonger pull; 1473 to Sentinel pull; 2024 to Sentinel pull
+qd | +24 | 2111 | no | 533 / 283 / 1 | - | - | 379 | 17 | 3 | 1282 to Sentinel pull; 1831 to Sentinel pull; 2096 to Sentinel pull
+
+== +20, Blood group, new route, 2 parties: completed 0, in time 0
+The Hoardmonger: pulled 1, killed 0, pulls 1, pulled s 1531 (1531-1531) n=1, kill time s -
+Sentinel of Winter: pulled 0, killed 0, pulls 0, pulled s -, kill time s -
+Nalorakk: pulled 0, killed 0, pulls 0, pulled s -, kill time s -
+forces 206 (147-265) n=2 total 412
+deaths 28 (27-28) n=2 total 55
+wipes 3 (3-3) n=2 total 6
+
+stretch | n finished it | reference s | seconds | in-combat s | out of combat s | party damage per in-combat s M | wipes | deaths
+start to Hoardmonger pull | 0 | 237 | - | - | - | - | 5 | 52
+The Hoardmonger | 0 | 254 | - | - | - | - | 1 | 3
+to Sentinel pull | 0 | 485 | - | - | - | - | 0 | 0
+Sentinel of Winter | 0 | 256 | - | - | - | - | 0 | 0
+to Nalorakk pull | 0 | 346 | - | - | - | - | 0 | 0
+Nalorakk | 0 | 243 | - | - | - | - | 0 | 0
+
+deaths by stretch and killing blow
+start to Hoardmonger pull 52 | Spirit of Hunger 1238725 14, Keen-Eyed Striker 1238439 11, Spirit of Hunger 0 6, Territorial Matriarch 0 6, Thornclaw Gatherer 1297699 5, Earthwhisper Tender 1241214 5, Keen-Eyed Striker 0 2, Spirit of Hunger 6940 1, Thornclaw Gatherer 0 1, Territorial Matriarch 6940 1
+The Hoardmonger 3 | The Hoardmonger 1234681 2, The Hoardmonger 1234734 1
+
+deaths by role: [('Subtlety', 15), ('Holy', 15), ('Elemental', 11), ('Arms', 8), ('Blood', 6)]
+damage per in-combat second k (window), median: Brewmaster 0; Restoration 0; Feral 0; ArmsW 0; Outlaw 0; Blood 114; Holy 12; Arms 310; Elemental 250; Subtlety 22 ; party 708
+effective healing per in-combat second k, median: Brewmaster 0.0; Restoration 0.0; Feral 0.0; ArmsW 0.0; Outlaw 0.0; Blood 67.8; Holy 70.2; Arms 14.9; Elemental 8.8; Subtlety 3.1
+
+== +20, Brewmaster group, new route, 4 parties: completed 4, in time 0
+The Hoardmonger: pulled 4, killed 4, pulls 4, pulled s 474 (441-753) n=4, kill time s 186 (172-226) n=4
+Sentinel of Winter: pulled 4, killed 4, pulls 4, pulled s 1663 (1338-1772) n=4, kill time s 202 (195-214) n=4
+Nalorakk: pulled 4, killed 4, pulls 4, pulled s 2250 (1947-2441) n=4, kill time s 195 (194-200) n=4
+forces 834 (812-867) n=4 total 3348
+deaths 5 (2-9) n=4 total 21
+wipes 0 (0-1) n=4 total 2
+
+stretch | n finished it | reference s | seconds | in-combat s | out of combat s | party damage per in-combat s M | wipes | deaths
+start to Hoardmonger pull | 4 | 237 | 474 | 299 | 181 | 1.92 | 1 | 8
+The Hoardmonger | 4 | 254 | 186 | 186 | 0 | 0.72 | 0 | 0
+to Sentinel pull | 4 | 485 | 842 | 693 | 150 | 1.50 | 1 | 9
+Sentinel of Winter | 4 | 256 | 202 | 202 | 0 | 0.72 | 0 | 0
+to Nalorakk pull | 4 | 346 | 401 | 331 | 74 | 1.36 | 0 | 3
+Nalorakk | 4 | 243 | 195 | 192 | 5 | 0.64 | 0 | 1
+
+deaths by stretch and killing blow
+start to Hoardmonger pull 8 | Spirit of Hunger 1238725 5, Keen-Eyed Striker 1238439 2, Spirit of Hunger 0 1
+to Sentinel pull 9 | Frigid Mauler 0 2, Glacial Revenant 1239871 2, Avatar of Determination 1240280 1, Terra Rumbler 0 1, Frostfang 0 1, Terra Rumbler 1296519 1, Avatar of Determination 0 1
+to Nalorakk pull 3 | Grizzled Warbringer 1247030 2, Stormbound Mystic 1297778 1
+Nalorakk 1 | Echo of Nalorakk 1255577 1
+
+deaths by role: [('Feral', 7), ('ArmsW', 6), ('Restoration', 3), ('Outlaw', 3), ('Brewmaster', 2)]
+damage per in-combat second k (window), median: Brewmaster 211; Restoration 58; Feral 338; ArmsW 331; Outlaw 310; Blood 0; Holy 0; Arms 0; Elemental 0; Subtlety 0 ; party 1242
+effective healing per in-combat second k, median: Brewmaster 73.4; Restoration 107.7; Feral 13.8; ArmsW 8.2; Outlaw 6.2; Blood 0.0; Holy 0.0; Arms 0.0; Elemental 0.0; Subtlety 0.0
+
+== +24, old route, 4 parties: completed 0, in time 0
+The Hoardmonger: pulled 3, killed 2, pulls 3, pulled s 1040 (858-1414) n=3, kill time s 305 (303-306) n=2
+Sentinel of Winter: pulled 0, killed 0, pulls 0, pulled s -, kill time s -
+Nalorakk: pulled 0, killed 0, pulls 0, pulled s -, kill time s -
+forces 405 (179-589) n=4 total 1578
+deaths 16 (13-18) n=4 total 63
+wipes 3 (2-3) n=4 total 11
+
+stretch | n finished it | reference s | seconds | in-combat s | out of combat s | party damage per in-combat s M | wipes | deaths
+start to Hoardmonger pull | 2 | 237 | 1136 | 882 | 254 | 1.54 | 8 | 48
+The Hoardmonger | 2 | 254 | 305 | 305 | 0 | 0.64 | 1 | 3
+to Sentinel pull | 0 | 485 | - | - | - | - | 2 | 12
+Sentinel of Winter | 0 | 256 | - | - | - | - | 0 | 0
+to Nalorakk pull | 0 | 346 | - | - | - | - | 0 | 0
+Nalorakk | 0 | 243 | - | - | - | - | 0 | 0
+
+deaths by stretch and killing blow
+start to Hoardmonger pull 48 | Spirit of Hunger 1238725 13, Spirit of Hunger 0 8, Territorial Matriarch 0 6, Keen-Eyed Striker 1238439 6, Curious Yearling 0 4, Thornclaw Gatherer 1297701 3, Thornclaw Gatherer 1297699 3, Keen-Eyed Striker 0 2, Earthwhisper Tender 0 2, Earthwhisper Tender 1241214 1
+The Hoardmonger 3 | The Hoardmonger 0 2, The Hoardmonger 1235129 1
+to Sentinel pull 12 | Glacial Revenant 1239871 3, The Winter Squall 1252825 2, Avatar of Determination 1241464 2, Glacial Revenant 0 1, Avatar of Determination 0 1, Frigid Mauler 0 1, Avatar of Determination 1240280 1, Terra Rumbler 1296519 1
+
+deaths by role: [('Restoration', 15), ('ArmsW', 14), ('Outlaw', 13), ('Feral', 12), ('Brewmaster', 9)]
+damage per in-combat second k (window), median: Brewmaster 216; Restoration 61; Feral 378; ArmsW 377; Outlaw 317; Blood 0; Holy 0; Arms 0; Elemental 0; Subtlety 0 ; party 1347
+effective healing per in-combat second k, median: Brewmaster 97.3; Restoration 144.6; Feral 23.6; ArmsW 11.9; Outlaw 8.7; Blood 0.0; Holy 0.0; Arms 0.0; Elemental 0.0; Subtlety 0.0
+
+== +24, Brewmaster group, new route, 4 parties: completed 0, in time 0
+The Hoardmonger: pulled 3, killed 3, pulls 3, pulled s 746 (533-1080) n=3, kill time s 290 (283-293) n=3
+Sentinel of Winter: pulled 0, killed 0, pulls 0, pulled s -, kill time s -
+Nalorakk: pulled 0, killed 0, pulls 0, pulled s -, kill time s -
+forces 368 (148-379) n=4 total 1264
+deaths 18 (15-25) n=4 total 75
+wipes 3 (3-3) n=4 total 12
+
+stretch | n finished it | reference s | seconds | in-combat s | out of combat s | party damage per in-combat s M | wipes | deaths
+start to Hoardmonger pull | 3 | 237 | 746 | 559 | 188 | 1.64 | 6 | 37
+The Hoardmonger | 3 | 254 | 290 | 290 | 0 | 0.67 | 0 | 0
+to Sentinel pull | 0 | 485 | - | - | - | - | 6 | 38
+Sentinel of Winter | 0 | 256 | - | - | - | - | 0 | 0
+to Nalorakk pull | 0 | 346 | - | - | - | - | 0 | 0
+Nalorakk | 0 | 243 | - | - | - | - | 0 | 0
+
+deaths by stretch and killing blow
+start to Hoardmonger pull 37 | Spirit of Hunger 1238725 11, Keen-Eyed Striker 1238439 8, Spirit of Hunger 0 7, Thornclaw Gatherer 0 4, Territorial Matriarch 0 3, Keen-Eyed Striker 0 3, Earthwhisper Tender 0 1
+to Sentinel pull 38 | Glacial Revenant 1239871 17, Territorial Matriarch 0 7, The Winter Squall 1252825 5, Frigid Mauler 0 4, Avatar of Determination 1241464 3, Terra Rumbler 1296519 1, Avatar of Determination 0 1
+
+deaths by role: [('Feral', 18), ('ArmsW', 17), ('Outlaw', 16), ('Restoration', 15), ('Brewmaster', 9)]
+damage per in-combat second k (window), median: Brewmaster 244; Restoration 56; Feral 336; ArmsW 371; Outlaw 341; Blood 0; Holy 0; Arms 0; Elemental 0; Subtlety 0 ; party 1352
+effective healing per in-combat second k, median: Brewmaster 110.1; Restoration 132.3; Feral 19.9; ArmsW 11.4; Outlaw 8.8; Blood 0.0; Holy 0.0; Arms 0.0; Elemental 0.0; Subtlety 0.0
+
+== Holy Paladin mana (k) before a cast, highest per 120 s of the key
+na [250, 250, 250, 250, 250, 250, 250, 248, 250, 250, 250, 248, 250, 231]
+nb [250, 250, 250, 250, 249, 250, 250, 250, 250, 246]
+oa ['-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-']
+ob ['-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-']
+oc ['-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-']
+od ['-', '-', '-', '-', '-', '-', '-', '-', '-']
+pa ['-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-']
+pb ['-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-']
+pc ['-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-']
+pd ['-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-']
+qa ['-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-']
+qb ['-', '-', '-', '-', '-', '-', '-']
+qc ['-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-']
+qd ['-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-']

@@ -378,8 +378,9 @@ TEST_CASE("BotDungeonPrepRules: which of the next route pulls may come to a figh
     REQUIRE(BesideOf(next, 0, 80.0f) == Beside::Asks);
     REQUIRE(BesideOf(next, 1, 80.0f) == Beside::Skips);
     next.WayClear = true;
+    // A patrol on the way walks on: the pull is asked again, no later one comes before it.
     next.PatrolMeets = true;
-    REQUIRE(BesideOf(next, 0, 80.0f) == Beside::Skips);
+    REQUIRE(BesideOf(next, 0, 80.0f) == Beside::Ends);
     next.PatrolMeets = false;
     next.Yd = 81.0f;
     REQUIRE(BesideOf(next, 0, 80.0f) == Beside::Skips);
@@ -392,7 +393,7 @@ TEST_CASE("BotDungeonPrepRules: which of the next route pulls may come to a figh
     next.Yd = 60.0f;
     REQUIRE(BesideOf(next, 0, 80.0f) == Beside::Asks);
     next.PatrolMeets = true;
-    REQUIRE(BesideOf(next, 0, 80.0f) == Beside::Skips);
+    REQUIRE(BesideOf(next, 0, 80.0f) == Beside::Ends);
     next.PatrolMeets = false;
     next.Yd = 81.0f;
     next.BossHolds = false;

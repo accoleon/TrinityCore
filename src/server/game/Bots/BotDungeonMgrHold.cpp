@@ -225,8 +225,20 @@ void BotDungeonMgr::PickHoldSpot(Player* bot, Run& run, Creature* head)
 
     // The head's own point is the last candidate: when every point the tank walked lies across a patrol's path from the
     // pack, the fight is held where the pack stands.
+    size_t headIndex = candidates.size();
+    bool atPack = false;
     if (head)
-        candidates.push_back({ head->GetPositionX(), head->GetPositionY(), head->GetPositionZ() });
+    {
+        std::array<float, 3> const at{ head->GetPositionX(), head->GetPositionY(), head->GetPositionZ() };
+        // The guide's tank stand: the pack's own point, else a free one beside it; no place the pack would be walked back to.
+        atPack = BotPullApproachOrders::StandsAtPack(bot, run, head);
+        if (atPack)
+        {
+            candidates.clear();
+            headIndex = 0;
+        }
+        candidates.push_back(at);
+    }
 
     // The pack is drawn from the head to the spot: a spot whose line from the head crosses a waypoint patrol's path
     // (within its aggro reach) opens the fight on the patrol's walk, or the patrol walks into the drawn pack there.
@@ -304,7 +316,7 @@ void BotDungeonMgr::PickHoldSpot(Player* bot, Run& run, Creature* head)
     // Every point walked and the head's own lie near a patrol's walk: the nearest free point round the head. None: the
     // candidate the patrol comes near last.
     bool besideHead = false;
-    if (!found && head && !watch.Walkers.empty() && !reachedIndex.empty())
+    if (!found && head && (atPack || (!watch.Walkers.empty() && !reachedIndex.empty())))
     {
         Creature* blocker = nullptr;
         float blockerMargin = 0.0f;
@@ -319,7 +331,7 @@ void BotDungeonMgr::PickHoldSpot(Player* bot, Run& run, Creature* head)
             besideHead = true;
             found = true;
         }
-        else
+        else if (!reachedIndex.empty())
             bestIndex = reachedIndex[BotPatrolRules::PickStand(reachedSec)];
         tried += tested;
     }
@@ -334,7 +346,7 @@ void BotDungeonMgr::PickHoldSpot(Player* bot, Run& run, Creature* head)
         .Real("spot_y", run.Spot.HoldY).Real("spot_z", run.Spot.HoldZ).Real("back_yd", bot->GetExactDist(run.Spot.HoldX, run.Spot.HoldY, run.Spot.HoldZ))
         .UInt("candidates", uint32(candidates.size())).UInt("tried", tried)
         .Real("head_yd", head ? head->GetExactDist(run.Spot.HoldX, run.Spot.HoldY, run.Spot.HoldZ) : 0.0f)
-        .UInt("patrols", uint32(patrols.size())).UInt("draw_crossed", crossed).Bool("at_head", head && !besideHead && bestIndex + 1 == candidates.size())
+        .UInt("patrols", uint32(patrols.size())).UInt("draw_crossed", crossed).Bool("at_head", head && !besideHead && bestIndex == headIndex)
         .Bool("beside_head", besideHead).UInt("watched", uint32(watch.Walkers.size())).UInt("patrol_reached", uint32(reachedIndex.size()))
         .Real("until_sec", watch.ToSec);
     if (watchedBy)

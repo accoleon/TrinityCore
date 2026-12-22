@@ -27,10 +27,10 @@ namespace BotDungeonRoute
     {
         std::sort(rows.begin(), rows.end(), [](Row const& a, Row const& b)
         {
-            return std::tie(a.MapId, a.Difficulty, a.Pull, a.Ordinal) < std::tie(b.MapId, b.Difficulty, b.Pull, b.Ordinal);
+            return std::tie(a.MapId, a.Difficulty, a.Route, a.Pull, a.Ordinal) < std::tie(b.MapId, b.Difficulty, b.Route, b.Pull, b.Ordinal);
         });
 
-        std::map<std::pair<uint32, uint32>, Route> building;
+        std::map<std::tuple<uint32, uint32, uint32>, Route> building;
         uint32 bad = 0;
         for (Row const& row : rows)
         {
@@ -39,7 +39,7 @@ namespace BotDungeonRoute
                 ++bad;
                 continue;
             }
-            Route& route = building[{ row.MapId, row.Difficulty }];
+            Route& route = building[{ row.MapId, row.Difficulty, row.Route }];
             if (!route.Spawns.insert(row.SpawnId).second)
             {
                 ++bad;
@@ -64,6 +64,12 @@ namespace BotDungeonRoute
         for (auto& [key, route] : building)
             out.emplace(key, std::make_shared<Route const>(std::move(route)));
         return out;
+    }
+
+    uint32 RouteFor(std::vector<Named> const& routes, uint32 tankSpec)
+    {
+        auto const it = std::find_if(routes.begin(), routes.end(), [&](Named const& route) { return tankSpec && route.TankSpec == tankSpec; });
+        return it == routes.end() ? 0 : it->Id;
     }
 
     uint32 CarriedInto(Pull const& pull, uint32 keyLevel)

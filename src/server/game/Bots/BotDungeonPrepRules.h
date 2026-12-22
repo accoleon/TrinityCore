@@ -200,14 +200,14 @@ namespace BotDungeonPrepRules
         bool PatrolMeets = false;       // a patrol the route leaves out meets the party on the way
     };
     /// Whether the \a ahead-th next route pull (0: the next one) may be brought to a fight: the search ends at a pull with a boss
-    /// the tank does not hold beside the fight, a carried one or one with nothing left; a pull out of \a maxYd, one a patrol meets on the way, and a later one whose way
-    /// wakes a pack are passed over.
+    /// the tank does not hold beside the fight, a carried one or one with nothing left, and at one a patrol meets on the way (the patrol
+    /// walks on, and the pull is asked again); a pull out of \a maxYd and a later one whose way wakes a pack are passed over.
     enum class Beside : uint8 { Ends, Skips, Asks };
     constexpr Beside BesideOf(NextPull const& next, std::size_t ahead, float maxYd)
     {
-        if (!next.Living || next.Carried || (next.Boss && !next.BossHolds))
+        if (!next.Living || next.Carried || (next.Boss && !next.BossHolds) || (next.PatrolMeets && next.Yd <= maxYd))
             return Beside::Ends;
-        return next.Yd > maxYd || next.PatrolMeets || (ahead && !next.WayClear) ? Beside::Skips : Beside::Asks;
+        return next.Yd > maxYd || (ahead && !next.WayClear) ? Beside::Skips : Beside::Asks;
     }
     /// The first of the \a count next route pulls that may come and \a fits beside the fight, \a count for none. \a next(k) and
     /// \a fits(k) are asked in order, no further than needed.

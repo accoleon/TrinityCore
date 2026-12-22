@@ -1859,6 +1859,7 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
         std::vector<uint32> cleared;
         uint32 clearedLine = 0;
         bool worldStateGiven = false;
+        std::string keystoneRoute;
         int32 worldStateId = 0;
         int32 worldStateValue = 0;
         uint32 worldStateLine = 0;
@@ -1887,6 +1888,16 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
                     fileCamera = name;
                     fileCameraLine = prop.No;
                 }
+                continue;
+            }
+            if (prop.Key == "keystone_route" && prop.Nested.empty())
+            {
+                // keystone_route <a guide's named_route | default>
+                std::vector<std::string> const parts = Words(prop.Rest);
+                if (parts.size() != 1 || !keystoneRoute.empty())
+                    c.Error(prop.No, keystoneRoute.empty() ? "usage: keystone_route <route name | default>" : "`keystone_route` is given twice");
+                else
+                    keystoneRoute = parts[0];
                 continue;
             }
             if (prop.Key == "worldstate" && prop.Nested.empty())
@@ -1988,7 +1999,7 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
             }
             if (prop.Key != "finder" || !prop.Nested.empty())
             {
-                c.Error(prop.No, Trinity::StringFormat("a {} block takes only `finder [<dungeonId>]`, `instance <mapId> <difficulty>`, `travel <mapId> <difficulty>`, `cleared <ids>`, `worldstate <id> <value>` and `camera <Name> [self|manual]`", block->Kind));
+                c.Error(prop.No, Trinity::StringFormat("a {} block takes only `finder [<dungeonId>]`, `instance <mapId> <difficulty>`, `travel <mapId> <difficulty>`, `cleared <ids>`, `worldstate <id> <value>`, `keystone_route <name>` and `camera <Name> [self|manual]`", block->Kind));
                 continue;
             }
             if (finder)
@@ -2068,6 +2079,7 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
         a.HasWorldState = worldStateGiven;
         a.WorldStateId = worldStateId;
         a.WorldStateValue = worldStateValue;
+        a.KeystoneRoute = keystoneRoute;
         a.CameraName = camera;
         a.CameraSelf = cameraSelf;
         std::string list;
@@ -2080,6 +2092,8 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
             a.Text += Trinity::StringFormat(" {} {} {}", travel ? "travel" : "instance", instanceMap, uint32(instanceDifficulty));
         if (worldStateGiven)
             a.Text += Trinity::StringFormat(" worldstate {} {}", worldStateId, worldStateValue);
+        if (!keystoneRoute.empty())
+            a.Text += " keystone_route " + keystoneRoute;
         if (!cleared.empty())
         {
             a.Text += " cleared ";

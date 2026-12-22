@@ -156,9 +156,9 @@ namespace
                         for (auto it = range.first; it != range.second; ++it)
                             if (it->second->IsAlive() && !BotDungeonMgr::FightsParty(it->second, group))
                                 pull.Health.push_back(double(it->second->GetHealth()));
-                    pull.Named = pull.Named || BotInstanceController::KeystoneLustPull(run.MapId, spawn) != 0;
+                    pull.Named = pull.Named || BotInstanceController::KeystoneLustPull(run.MapId, run.PullRoute.RouteId, spawn) != 0;
                     if (!pull.Gather)
-                        pull.Gather = sBotDungeonMgr->PullChainOf(run.MapId, spawn);
+                        pull.Gather = sBotDungeonMgr->PullChainOf(run.MapId, run.PullRoute.RouteId, spawn);
                 }
                 if (pull.Health.empty())
                     continue;
@@ -221,7 +221,7 @@ Creature const* BotLustOrders::Update(BotInstanceController& controller, Map* ma
                 boss = true;
                 bossesNow.insert(creature->GetEntry());
             }
-            named = named || BotInstanceController::KeystoneLustPull(run->MapId, creature->GetSpawnId()) != 0;
+            named = named || BotInstanceController::KeystoneLustPull(run->MapId, run->PullRoute.RouteId, creature->GetSpawnId()) != 0;
             if (tank && tank->IsWithinDistInMap(creature, STAND_YD))
             {
                 ++near;

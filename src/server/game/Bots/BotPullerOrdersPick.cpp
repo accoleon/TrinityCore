@@ -17,6 +17,7 @@
 
 #include "BotCrossOrders.h"
 #include "BotDungeonMgrInternal.h"
+#include "BotPullApproachOrders.h"
 #include "BotPullerOrders.h"
 
 namespace
@@ -899,6 +900,15 @@ Creature* BotPullerOrders::PickNextPack(BotInstanceController& controller, Playe
             Creature* const first = firstOnPath(creature, pack, points, visited);
             if (!first)
                 break;
+
+            // The route keeps its order: a pack of a later route pull is walked round where a way leads round it.
+            if (onlySpawns && !hop && run.PullRoute.Route)
+            {
+                BotDungeonRoute::Pull const* const own = run.PullRoute.Route->PullOfSpawn(creature->GetSpawnId());
+                BotDungeonRoute::Pull const* const other = run.PullRoute.Route->PullOfSpawn(first->GetSpawnId());
+                if (own && other && other->Place() > own->Place() && BotPullApproachOrders::WayRound(bot, run, creature, pack))
+                    break;
+            }
 
             if (hop + 1 == BOT_DUNGEON_PATH_HOPS)
             {

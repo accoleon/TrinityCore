@@ -61,6 +61,13 @@ public:
     /// The living hostile creature, of the route or not, whose aggro radius plus margin holds the point (\a x, \a y, \a z) or
     /// the walked path of \a walker to it; \a walker itself when no path leads there, null when none.
     static Unit* WalkGuard(Player* walker, float x, float y, float z);
+    /// Whether the pull opening on \a head is fought where its pack stands: the guide's stand of its gather is the tank's
+    /// (`stand chain N tank`: the party walks on with the tank) and the pack is far from \a tank. A pull of such a gather that
+    /// is taken alone has no gather stand, and its pack is not brought back to where the party came from.
+    static bool StandsAtPack(Player* tank, BotDungeonMgr::Run& run, Creature const* head);
+    /// Whether \a tank has a walk to \a target that keeps out of the aggro radius of every creature not in \a pack (the planner's
+    /// ways: straight, round a side, over the floor). The answer is kept a second per target.
+    static bool WayRound(Player* tank, BotDungeonMgr::Run& run, Creature* target, std::vector<ObjectGuid> const& pack);
 
     /// The rotation gate `pack_stacked(yd, pct)`: the pack of \a bot's run's chained gather stands stacked. False while the
     /// puller draws the gather or brings it back (`PullGatherPhase` 1); at the stand (phase 2), and for `CARRY_CLOSE_MS` after a

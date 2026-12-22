@@ -829,13 +829,13 @@ std::vector<uint32> BotInstanceController::KillFirstEntries() const
 namespace
 {
     std::shared_mutex KeystoneLustLock;
-    std::map<uint32, std::map<uint64, uint32>> KeystoneLustByMap;   // map -> spawn -> route pull; guarded by KeystoneLustLock
+    std::map<std::pair<uint32, uint32>, std::map<uint64, uint32>> KeystoneLustByMap;   // (map, route id) -> spawn -> route pull; guarded by KeystoneLustLock
 }
 
 void BotInstanceController::LoadKeystoneLust(bool reload)
 {
-    std::map<uint32, std::map<uint64, uint32>> fresh;
-    std::set<std::pair<uint32, uint32>> pulls;
+    std::map<std::pair<uint32, uint32>, std::map<uint64, uint32>> fresh;
+    std::set<std::tuple<uint32, uint32, uint32>> pulls;
     uint32 rows = 0;
     if (PreparedQueryResult result = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_DUNGEON_LUST)))
     {
@@ -844,30 +844,140 @@ void BotInstanceController::LoadKeystoneLust(bool reload)
             Field* const fields = result->Fetch();
             uint32 const mapId = fields[0].GetUInt32();
             uint32 const pull = fields[1].GetUInt32();
-            fresh[mapId].emplace(fields[2].GetUInt64(), pull);
-            pulls.emplace(mapId, pull);
+            uint32 const route = fields[3].GetUInt32();
+            fresh[{ mapId, route }].emplace(fields[2].GetUInt64(), pull);
+            pulls.emplace(mapId, route, pull);
             ++rows;
         } while (result->NextRow());
     }
-    std::size_t const maps = fresh.size();
+    std::size_t const routes = fresh.size();
     {
         std::unique_lock<std::shared_mutex> guard(KeystoneLustLock);
         KeystoneLustByMap.swap(fresh);
     }
     BotEvent ev("Debug", "startup", "keystone_lust");
-    ev.Str("phase", reload ? "reload" : "startup").UInt("spawns", rows).UInt("pulls", pulls.size()).UInt("maps", maps);
+    ev.Str("phase", reload ? "reload" : "startup").UInt("spawns", rows).UInt("pulls", pulls.size()).UInt("routes", routes);
     ev.By(reload ? "gm" : "framework");
     ev.Emit();
 }
 
-uint32 BotInstanceController::KeystoneLustPull(uint32 mapId, uint64 spawnId)
+uint32 BotInstanceController::KeystoneLustPull(uint32 mapId, uint32 route, uint64 spawnId)
 {
     std::shared_lock<std::shared_mutex> guard(KeystoneLustLock);
-    auto const map = KeystoneLustByMap.find(mapId);
+    auto const map = KeystoneLustByMap.find({ mapId, route });
     if (map == KeystoneLustByMap.end())
         return 0;
     auto const spawn = map->second.find(spawnId);
     return spawn == map->second.end() ? 0 : spawn->second;
+}
+
+namespace
+{
+    std::shared_mutex NamedRoutesLock;
+    std::map<std::pair<uint32, uint32>, std::vector<BotDungeonRoute::Named>> NamedRoutes;   // (map, difficulty); guarded by NamedRoutesLock
+    std::map<ObjectGuid, std::string> RoutesGiven;   // group -> the route name it was given (`GiveRoute`); guarded by NamedRoutesLock
+}
+
+void BotInstanceController::LoadNamedRoutes(bool reload)
+{
+    std::map<std::pair<uint32, uint32>, std::vector<BotDungeonRoute::Named>> fresh;
+    uint32 rows = 0;
+    if (PreparedQueryResult result = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_DUNGEON_ROUTES)))
+    {
+        do
+        {
+            Field* const fields = result->Fetch();
+            BotDungeonRoute::Named route;
+            route.Id = fields[2].GetUInt32();
+            route.Name = fields[3].GetString();
+            route.TankSpec = fields[4].GetUInt32();
+            if (!route.Id)
+                continue;
+            fresh[{ fields[0].GetUInt32(), fields[1].GetUInt32() }].push_back(std::move(route));
+            ++rows;
+        } while (result->NextRow());
+    }
+    {
+        std::unique_lock<std::shared_mutex> guard(NamedRoutesLock);
+        NamedRoutes.swap(fresh);
+    }
+    BotEvent("Debug", "startup", "named_routes").By(reload ? "gm" : "framework").Str("phase", reload ? "reload" : "startup")
+        .UInt("rows", rows).Emit();
+}
+
+std::string BotInstanceController::RouteGivenTo(ObjectGuid group)
+{
+    std::shared_lock<std::shared_mutex> guard(NamedRoutesLock);
+    auto const given = RoutesGiven.find(group);
+    return given == RoutesGiven.end() ? std::string() : given->second;
+}
+
+uint32 BotInstanceController::RouteOfGroup(Group const* group, uint32 mapId, uint32 difficulty)
+{
+    if (!group)
+        return 0;
+    if (std::string const given = RouteGivenTo(group->GetGUID()); !given.empty())
+        if (Optional<uint32> const route = RouteNamed(mapId, difficulty, given))
+            return *route;
+    uint32 tankSpec = 0;
+    for (GroupReference const& reference : group->GetMembers())
+        if (Player* const member = reference.GetSource(); member && sBotLfgMgr->IsPartyTank(member))
+        {
+            tankSpec = uint32(member->GetPrimarySpecialization());
+            break;
+        }
+    std::shared_lock<std::shared_mutex> guard(NamedRoutesLock);
+    auto const routes = NamedRoutes.find({ mapId, difficulty });
+    return routes == NamedRoutes.end() ? 0 : BotDungeonRoute::RouteFor(routes->second, tankSpec);
+}
+
+std::string BotInstanceController::RouteName(uint32 mapId, uint32 difficulty, uint32 route)
+{
+    std::shared_lock<std::shared_mutex> guard(NamedRoutesLock);
+    if (auto const routes = NamedRoutes.find({ mapId, difficulty }); routes != NamedRoutes.end())
+        for (BotDungeonRoute::Named const& named : routes->second)
+            if (named.Id == route)
+                return named.Name;
+    return "default";
+}
+
+Optional<uint32> BotInstanceController::RouteNamed(uint32 mapId, uint32 difficulty, std::string_view name)
+{
+    if (StringEqualI(name, "default"))
+        return 0;
+    std::shared_lock<std::shared_mutex> guard(NamedRoutesLock);
+    if (auto const routes = NamedRoutes.find({ mapId, difficulty }); routes != NamedRoutes.end())
+        for (BotDungeonRoute::Named const& named : routes->second)
+            if (StringEqualI(named.Name, name))
+                return named.Id;
+    return std::nullopt;
+}
+
+bool BotInstanceController::GiveRoute(ObjectGuid group, std::string_view name)
+{
+    bool const byTank = StringEqualI(name, "auto");
+    {
+        std::unique_lock<std::shared_mutex> guard(NamedRoutesLock);
+        std::erase_if(RoutesGiven, [](auto const& given) { return !sGroupMgr->GetGroupByGUID(given.first); });
+        bool known = byTank || StringEqualI(name, "default");
+        for (auto const& [of, routes] : NamedRoutes)
+            known = known || std::any_of(routes.begin(), routes.end(), [&](BotDungeonRoute::Named const& route) { return StringEqualI(route.Name, name); });
+        if (!known)
+            return false;
+        if (byTank)
+            RoutesGiven.erase(group);
+        else
+            RoutesGiven[group] = std::string(name);
+    }
+    for (std::shared_ptr<BotInstanceController> const& controller : sBotMgr->GetInstanceRegistry().All())
+    {
+        Lock const lock(*controller);
+        // No difficulty read yet: the next `BotPullerOrders::RunRoute` loads the route again.
+        if (lock.Owns())
+            if (auto const it = controller->Runs.find(group); it != controller->Runs.end())
+                it->second.PullRoute.Difficulty = 0;
+    }
+    return true;
 }
 
 bool BotInstanceController::IsKillFirst(uint32 mapId, uint32 entry)
