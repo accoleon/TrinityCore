@@ -18,6 +18,7 @@
 #define TRINITYCORE_BOT_PICK_UP_RULES_H
 
 #include <algorithm>
+#include <cstdint>
 
 /// Which of the creatures on other members the tank takes first (`BotRotationMgr::ResolvePeelTarget`), on plain values.
 namespace BotPickUpRules
@@ -53,6 +54,54 @@ namespace BotPickUpRules
         if (a.OnHealer != b.OnHealer)
             return a.OnHealer;
         return a.TankYd < b.TankYd;
+    }
+
+    /// A loose creature the tank does not answer in time is stopped by another member: it swings within this.
+    constexpr float STOP_AHEAD_SEC = 2.5f;
+    /// A creature this near the tank is struck by it.
+    constexpr float TANK_STRIKES_YD = 8.0f;
+
+    struct Answer
+    {
+        bool TankLives = false;
+        bool Taunted = false;           // the tank's taunt is on it, or it is the tank's next pick with the taunt ready in its reach
+        bool Moves = true;              // it walks (a stationary summon has nothing to stop)
+        bool Held = false;              // it stands under a stun, root or other control
+        bool Ordered = false;           // a stop is under way for it, or was cast at it in the last seconds
+    };
+
+    /// Whether \a loose needs a stop of a member. Never a second one for a creature that has one.
+    inline bool NeedsStop(Loose const& loose, Answer const& answer)
+    {
+        if (!answer.Moves || answer.Held || answer.Ordered || SwingSec(loose) > STOP_AHEAD_SEC)
+            return false;
+        if (!answer.TankLives)
+            return true;
+        return !answer.Taunted && loose.TankYd > TANK_STRIKES_YD;
+    }
+
+    /// One ability of one member against the creatures that need a stop.
+    struct Stop
+    {
+        uint32_t Covers = 0;            // the creatures it takes that need one and are not immune to it
+        bool Area = false;
+        bool Healer = false;
+        uint32_t RecoveryMs = 0;
+        uint32_t DelayMs = 0;           // until it holds
+    };
+
+    /// An area stop is spent on one creature only when nothing else is there.
+    inline bool StopBefore(Stop const& a, Stop const& b)
+    {
+        if (a.Covers != b.Covers)
+            return a.Covers > b.Covers;
+        if (a.Area != b.Area)
+            return a.Covers > 1 ? a.Area : !a.Area;
+        if (a.Healer != b.Healer)
+            return !a.Healer;
+        if (a.RecoveryMs != b.RecoveryMs)
+            return a.RecoveryMs < b.RecoveryMs;
+        return a.DelayMs < b.DelayMs;
     }
 }
 

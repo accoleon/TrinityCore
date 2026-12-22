@@ -16,6 +16,7 @@
  */
 
 #include "BotMgrInternal.h"
+#include "BotAfterTankOrders.h"
 #include "BotPaceOrders.h"
 #include "BotQuestMgrInternal.h"
 #include "BotSpawnIndex.h"
@@ -389,6 +390,8 @@ void BotMgr::Initialize()
     // The auras and casts that end in an area spell at a known centre (bot_hazard_spell_area).
     BotHazard::LoadSpellAreas();
     BotDungeonMgr::LoadStrikeAreas();
+    // The members' threat drops and push backs (bot_peel_spell).
+    BotAfterTankOrders::LoadSpells();
     // The creatures kept away from and stood in the way of (bot_hazard_creature_reach / _charge).
     BotHazard::LoadCreatureRows();
     // The party enemy ability timeline keys.

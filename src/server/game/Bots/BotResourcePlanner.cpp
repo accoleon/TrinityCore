@@ -34,18 +34,23 @@ namespace BotBattleResPlan
             }
         }
 
-        /// A damage dealer raises first: the healing rotation and the boss stay with the healers and the tanks.
-        uint8 RaiserRank(MemberRole role)
+        uint32 RaiserRank(Agent const& agent)
         {
-            switch (role)
-            {
-                case MemberRole::Damage: return 0;
-                case MemberRole::Healer: return 1;
-                default:                 return 2;
-            }
+            using BotBattleResRules::Role;
+            return BotBattleResRules::RaiserRank(agent.Role == MemberRole::Tank ? Role::Tank : agent.Role == MemberRole::Healer ? Role::Healer
+                : Role::Damage, agent.CastMs);
         }
 
         bool IsBattleRes(Order const& order) { return order.Kind == OrderKind::BattleRes; }
+
+        /// The raiser's cast ended before it was done: no request came of it.
+        bool CutShort(Snapshot const& snapshot, Order const& order)
+        {
+            Agent const* const raiser = snapshot.FindAgent(order.Bot);
+            BotBattleResPlan::Dead const* const dead = snapshot.FindDead(order.Target);
+            return raiser && raiser->CastMs && dead
+                && BotBattleResRules::Interrupted(raiser->Casting, dead->Requested, false, uint32(std::max<int64>(0, Diff(snapshot.NowMs, order.Res.FiredMs))));
+        }
     }
 
     Agent const* Snapshot::FindAgent(ObjectGuid bot) const
@@ -122,6 +127,9 @@ namespace BotBattleResPlan
         for (ObjectGuid const& living : snapshot.Living)
         {
             _state.DeadSince.erase(living);
+            _state.RequestedMs.erase(living);
+            _state.RunBackSec.erase(living);
+            _state.Calls.erase(living);
             std::erase_if(_state.HeldLogged, [&](std::pair<ObjectGuid, uint32> const& held) { return held.first == living; });
         }
         for (BotBattleResPlan::Dead const& dead : snapshot.Dead)
@@ -135,7 +143,7 @@ namespace BotBattleResPlan
             {
                 if (snapshot.IsLiving(order.Target))
                     _board.SetState(order, OrderState::Landed, own ? Reason::Own : Reason::None, now);
-                else if (Diff(now, order.Res.FiredMs) > int64(config.OutcomeMs))
+                else if (Diff(now, order.Res.FiredMs) > int64(config.OutcomeMs) || CutShort(snapshot, order))
                     _board.SetState(order, OrderState::Missed, Reason::NoOutcome, now);
                 continue;
             }
@@ -153,6 +161,8 @@ namespace BotBattleResPlan
                 _board.SetState(order, OrderState::Cancelled, Reason::NeedGone, now);
             else if (!dead)
                 _board.SetState(order, OrderState::Cancelled, Reason::TargetGone, now);
+            else if (dead->Call == BotBattleResRules::Call::Lost)
+                _board.SetState(order, OrderState::Cancelled, Reason::NeedGone, now);
             else if (dead->InHazard)
                 _board.SetState(order, OrderState::Cancelled, Reason::Hazard, now);
         }
@@ -234,8 +244,13 @@ namespace BotBattleResPlan
         {
             auto const hold = [&](Reason why)
             {
-                held.push_back({ need->Guid, need->Name, need->Party, need->Role, need->DiedMs, why });
+                held.push_back({ need->Guid, need->Name, need->Party, need->Role, need->DiedMs, why, need->Call });
             };
+            if (available && need->Call != BotBattleResRules::Call::Raise)
+            {
+                hold(Reason::None);
+                continue;
+            }
             if (need->InHazard)
             {
                 hold(Reason::Hazard);
@@ -255,7 +270,9 @@ namespace BotBattleResPlan
                 if (order.Target == need->Guid && order.Why != Reason::Own && order.Res.DiedMs == need->DiedMs
                     && (IsFailed(order.State) || order.State == OrderState::Cancelled))
                 {
-                    failed.insert(order.Bot);
+                    // A cast cut short leaves its raiser free to cast again; the third time another one is asked.
+                    if (order.State != OrderState::Missed || order.Why != Reason::NoOutcome || attempt >= 2)
+                        failed.insert(order.Bot);
                     ++attempt;
                     replaces = order.Id;
                 }
@@ -278,8 +295,8 @@ namespace BotBattleResPlan
             }
             std::sort(candidates.begin(), candidates.end(), [&](Agent const* a, Agent const* b)
             {
-                if (RaiserRank(a->Role) != RaiserRank(b->Role))
-                    return RaiserRank(a->Role) < RaiserRank(b->Role);
+                if (RaiserRank(*a) != RaiserRank(*b))
+                    return RaiserRank(*a) < RaiserRank(*b);
                 bool const sameA = a->Party == need->Party, sameB = b->Party == need->Party;
                 if (sameA != sameB)
                     return sameA;

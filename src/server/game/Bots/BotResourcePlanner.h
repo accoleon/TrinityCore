@@ -19,6 +19,7 @@
 #define TRINITYCORE_BOT_RESOURCE_PLANNER_H
 
 #include "BotOrderBoard.h"
+#include "BotBattleResRules.h"
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <map>
@@ -65,6 +66,8 @@ namespace BotBattleResPlan
         bool CanAct = true;             // not stunned, feared, confused or silenced
         uint32 Spell = 0;               // its battle res (0: none)
         uint32 ReadyInMs = 0;           // 0: ready now
+        uint32 CastMs = 0;              // the spell's cast time (0: cast at once)
+        bool Casting = false;           // it casts a resurrection now
         std::vector<ObjectGuid> InReach;    // the dead members its battle res reaches now (range and line of sight)
     };
 
@@ -79,6 +82,7 @@ namespace BotBattleResPlan
         bool InHazard = false;          // the corpse lies in a lasting hazard (a harmful liquid, a ground effect)
         bool Requested = false;         // a resurrect request is pending on it
         bool Needed = true;             // a battle res is planned for it (the party has a battle res window open)
+        BotBattleResRules::Call Call = BotBattleResRules::Call::Raise;  // whether this death gets a charge
     };
 
     struct Snapshot
@@ -114,12 +118,16 @@ namespace BotBattleResPlan
         MemberRole Role = MemberRole::Damage;
         uint32 DiedMs = 0;
         Reason Why = Reason::None;
+        BotBattleResRules::Call Call = BotBattleResRules::Call::Raise;  // not `Raise`: the charge itself is held back
     };
 
     struct State
     {
         std::vector<ObjectGuid> Parties;            // bot-state: owner State
         std::map<ObjectGuid, uint32> DeadSince;     // bot-state: owner State - when each dead member was first seen dead
+        std::map<ObjectGuid, uint32> RequestedMs;   // bot-state: owner State - since when each dead member holds its request open
+        std::map<ObjectGuid, float> RunBackSec;     // bot-state: owner State - each dead member's way back (`BotRecoveryOrders`)
+        std::map<ObjectGuid, BotBattleResRules::Call> Calls;    // bot-state: owner State - the last answer for each dead member
         std::vector<std::pair<ObjectGuid, uint32>> HeldLogged;  // bot-state: owner State - (member, reason) held rows written
     };
 

@@ -16,6 +16,7 @@
  */
 
 #include "BotPullChainOrders.h"
+#include "BotAfterTankOrders.h"
 #include "BotAI.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotInstanceController.h"
@@ -804,6 +805,8 @@ bool BotPullChainOrders::OwnsMovement(Player* bot)
     if (!entry)
         return false;
     Run& run = *entry;
+    if (BotAfterTankOrders::Step(*entry.Controller(), bot, run))
+        return true;
     uint32 const now = getMSTime();
     if (!Rules::OwnsMember(PhaseOf(run), run.Tank == bot->GetGUID(), run.Pack.empty(), getMSTimeDiff(run.Chain.ChainStartMs, now) - run.Pull.Jail.HeldMs,
         !run.Pull.WalkCarryBoss.IsEmpty()))

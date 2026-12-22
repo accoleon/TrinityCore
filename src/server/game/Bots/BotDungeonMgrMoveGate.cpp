@@ -20,6 +20,7 @@
 #include "BotPullChainOrders.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotAreaReach.h"
+#include "BotStrikeAreas.h"
 #include "BotStandOpener.h"
 #include "DatabaseEnv.h"
 #include "InstanceScript.h"
@@ -358,26 +359,15 @@ bool BotDungeonMgr::FightsParty(Unit const* target, Group const* group)
 
 namespace
 {
-    struct StrikeArea
-    {
-        uint32 Strike = 0;
-        uint32 NeedsAura = 0;       // the strike is another one, or none, without it
-    };
     /// By the spell that is cast: written once at boot, read by every map thread.
-    std::unordered_multimap<uint32, StrikeArea> g_strikeAreas;
+    BotStrikeAreas::Rows g_strikeAreas;
 
     /// The strike \a spell's script casts round \a caster, null when it has none.
     SpellInfo const* ScriptStrikeOf(SpellInfo const* spell, WorldObject const* caster)
     {
         Unit const* const unit = caster ? caster->ToUnit() : nullptr;
-        SpellInfo const* strike = nullptr;
-        for (auto [it, end] = g_strikeAreas.equal_range(spell->Id); it != end; ++it)
-        {
-            bool const named = it->second.NeedsAura != 0;
-            if (named ? unit && unit->HasAura(it->second.NeedsAura) : !strike)
-                strike = sSpellMgr->GetSpellInfo(it->second.Strike, spell->Difficulty);
-        }
-        return strike;
+        uint32 const strike = BotStrikeAreas::StrikeOf(g_strikeAreas, spell->Id, [unit](uint32 aura) { return unit && unit->HasAura(aura); });
+        return strike ? sSpellMgr->GetSpellInfo(strike, spell->Difficulty) : nullptr;
     }
 }
 
@@ -389,7 +379,7 @@ void BotDungeonMgr::LoadStrikeAreas()
         {
             Field* const fields = result->Fetch();
             uint32 const spell = fields[0].GetUInt32();
-            StrikeArea const area{ fields[1].GetUInt32(), fields[2].GetUInt32() };
+            BotStrikeAreas::StrikeArea const area{ fields[1].GetUInt32(), fields[2].GetUInt32() };
             if (!sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE) || !sSpellMgr->GetSpellInfo(area.Strike, DIFFICULTY_NONE))
             {
                 TC_LOG_ERROR("bots", "bot_spell_strike_area: spell {} or strike {} does not exist, row skipped", spell, area.Strike);

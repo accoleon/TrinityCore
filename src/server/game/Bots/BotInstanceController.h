@@ -19,6 +19,7 @@
 #define TRINITYCORE_BOT_INSTANCE_CONTROLLER_H
 
 #include "BotCooldownPlanner.h"
+#include "BotAfterTankOrders.h"
 #include "BotDungeonMgr.h"
 #include "BotGatherCapacity.h"
 #include "BotDispelPlanner.h"
@@ -167,11 +168,17 @@ struct BotKickBoard
         uint32 LastMoveMs = 0;
         std::vector<ObjectGuid> Casts;
         std::vector<ObjectGuid> Casters;   // the caster of each of Casts
+        /// It stops creatures that come at a member (`BotRotationMgr::PlanLooseStops`): Casters are those, Casts is empty.
+        bool Loose = false;
     };
     /// Keyed by bot guid.
     std::map<ObjectGuid, StopOrder> Stops;                           // bot-state: owner BotKickBoard
     /// The enemy cast instances a bot's stop was refused on, with the bot: another member's stop is asked for them.
     std::set<std::pair<ObjectGuid, ObjectGuid>> StopsRefused;        // bot-state: owner BotKickBoard
+
+    /// Keyed by creature: until when no other stop is ordered for one that comes at a member; and the bot whose stop of it failed.
+    std::map<ObjectGuid, uint32> LooseUntil;                         // bot-state: owner BotKickBoard
+    std::map<std::pair<ObjectGuid, ObjectGuid>, uint32> LooseRefused; // bot-state: owner BotKickBoard
 
     /// Keyed by party: the creatures whose interruptible cast the kick plan has seen open, each with when it last did
     /// (getMSTime()); a dead one or one that has not cast for `BOT_KICK_CASTER_FORGET_MS` is dropped, all with the fight's end.
@@ -189,6 +196,7 @@ struct BotKickBoard
         KickEngageMs.erase(guid);
         Stops.erase(guid);
         std::erase_if(StopsRefused, [guid](auto const& refused) { return refused.second == guid; });
+        std::erase_if(LooseRefused, [guid](auto const& refused) { return refused.first.second == guid; });
     }
     std::size_t CountBot(ObjectGuid guid) const
     {
@@ -613,6 +621,8 @@ public:
     BotForcesOrders::State& ForcesState() { return _forcesState; }
     /// The tank lane's state (`BotTankOrders`); its orders are on the order board.
     BotTankOrders::State& TankState() { return _tankState; }
+    /// The state of the time after a tank's death (`BotAfterTankOrders`), per run.
+    BotAfterTankOrders::State& AfterTankState() { return _afterTankState; }
     /// The patrol lane's state (`BotPatrolOrders`): each member's stand off a patrol's path, per run.
     BotPatrolOrders::State& PatrolState() { return _patrolState; }
     /// The preparation lane's state (`BotPrepOrders`): each run's first gather; its orders are on the order board.
@@ -696,6 +706,7 @@ private:
     BotForcesOrders::State _forcesState;
     BotTankOrders::State _tankState;
     BotPatrolOrders::State _patrolState;
+    BotAfterTankOrders::State _afterTankState;
     BotPrepOrders::State _prepState;
     BotShelterOrders::State _shelterState;
     BotResourceBoard _resourceBoard;

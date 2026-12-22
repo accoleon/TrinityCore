@@ -1,0 +1,115 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef TRINITYCORE_BOT_BATTLE_RES_RULES_H
+#define TRINITYCORE_BOT_BATTLE_RES_RULES_H
+
+#include "Define.h"
+
+/// Which death gets a battle resurrection charge, and when a raised member stands up (`BotRotationMgr::PlanBattleResOrders`), on plain values.
+namespace BotBattleResRules
+{
+    enum class Role : uint8 { Tank, Healer, Damage };
+
+    /// `Raise`: a charge now. `Wait`: the charge is looked at again. `Keep`: the charge stays for a tank or healer. `Lost`: the fight is
+    /// lost, a member raised in it dies again.
+    enum class Call : uint8 { Raise, Wait, Keep, Lost };
+    constexpr char const* CallName(Call call)
+    {
+        switch (call)
+        {
+            case Call::Raise: return "raise";
+            case Call::Wait:  return "wait";
+            case Call::Keep:  return "keep";
+            case Call::Lost:  return "lost";
+        }
+        return "?";
+    }
+
+    struct Death
+    {
+        Role Who = Role::Damage;
+        bool Encounter = false;         // a boss encounter: nobody runs back into it
+        uint32 Charges = 0;
+        uint32 NextChargeMs = 0;        // until the next one (0: none comes)
+        uint32 DeadMs = 0;
+        uint32 Members = 0;             // the party's members on the map, and those alive
+        uint32 Living = 0;
+        bool TankLives = false;
+        bool KeyMemberLow = false;      // a living tank or healer is below `KEY_LOW_PCT`
+        float RunBackSec = -1.0f;       // the dead member's way back from the entrance (< 0: not known)
+        float FightLeftSec = -1.0f;     // until the creatures of the fight are dead at the party's damage now (< 0: not known)
+    };
+
+    constexpr float KEY_LOW_PCT = 35.0f;
+    /// A damage dealer waits this long: a hit that kills one often kills the tank or the healer in the next second.
+    constexpr uint32 DAMAGE_WAIT_MS = 1500;
+    /// The last charge goes to a damage dealer when the next one comes within this.
+    constexpr uint32 NEXT_CHARGE_NEAR_MS = 120000;
+    /// A damage dealer back at the fight within this costs no last charge.
+    constexpr float RUN_BACK_SEC = 30.0f;
+    /// A fight over within this ends before a raised damage dealer adds to it; the resurrection after the fight costs nothing.
+    constexpr float FIGHT_ENDS_SEC = 12.0f;
+
+    /// Fewer than half the party stands and none of them is a tank: what is raised there dies before the creatures do.
+    constexpr bool FightLost(uint32 members, uint32 living, bool tankLives) { return !tankLives && living * 2 < members; }
+
+    constexpr Call CallOf(Death const& d)
+    {
+        if (FightLost(d.Members, d.Living, d.TankLives))
+            return Call::Lost;
+        if (d.Who != Role::Damage)
+            return Call::Raise;
+        if (d.DeadMs < DAMAGE_WAIT_MS)
+            return Call::Wait;
+        if (d.FightLeftSec >= 0.0f && d.FightLeftSec < FIGHT_ENDS_SEC)
+            return Call::Keep;
+        if (d.Charges > 1)
+            return Call::Raise;
+        if (d.KeyMemberLow)
+            return Call::Wait;
+        if (d.Encounter || (d.NextChargeMs && d.NextChargeMs <= NEXT_CHARGE_NEAR_MS))
+            return Call::Raise;
+        return d.RunBackSec >= 0.0f && d.RunBackSec <= RUN_BACK_SEC ? Call::Keep : Call::Raise;
+    }
+
+    /// The order the raisers are asked in: a spell cast at once first (the raiser loses one global cooldown), then a damage dealer, the healer
+    /// and the tank, whose cast time costs heals or the creatures' hold.
+    constexpr uint32 RaiserRank(Role role, uint32 castMs)
+    {
+        uint32 const byRole = role == Role::Damage ? 0 : role == Role::Healer ? 1 : 2;
+        return (castMs ? 3 : 0) + byRole;
+    }
+
+    /// A cast order whose raiser casts no more and whose target has no request this long after it began was interrupted.
+    constexpr uint32 INTERRUPTED_MS = 700;
+    constexpr bool Interrupted(bool raiserCasts, bool requested, bool alive, uint32 sinceFiredMs)
+    {
+        return !raiserCasts && !requested && !alive && sinceFiredMs >= INTERRUPTED_MS;
+    }
+
+    /// Whether the raised member accepts now. A tank stands up at once. Another waits, up to `ACCEPT_WAIT_MS`, while creatures nobody
+    /// tanks fight within `CORPSE_CLEAR_YD` of its corpse.
+    constexpr float CORPSE_CLEAR_YD = 10.0f;
+    constexpr uint32 ACCEPT_WAIT_MS = 5000;
+    constexpr bool Accepts(Role role, uint32 looseNear, bool tankLives, uint32 requestedMs)
+    {
+        return role == Role::Tank || tankLives || !looseNear || requestedMs >= ACCEPT_WAIT_MS;
+    }
+}
+
+#endif // TRINITYCORE_BOT_BATTLE_RES_RULES_H

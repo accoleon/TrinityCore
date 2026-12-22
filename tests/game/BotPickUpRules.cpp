@@ -53,3 +53,31 @@ TEST_CASE("Extra attacks: a kept swing falls away once its target is out of reac
     CHECK_FALSE(Lands(false, true, true));
     CHECK_FALSE(Lands(true, false, true));
 }
+
+TEST_CASE("Loose creatures: a stop for the one the tank does not answer, once, never a held one", "[botpickup]")
+{
+    using BotPickUpRules::Answer;
+    using BotPickUpRules::NeedsStop;
+    Loose const comes{ .VictimGapYd = 10.0f, .TankYd = 25.0f };
+    CHECK(NeedsStop(comes, { .TankLives = true }));
+    CHECK_FALSE(NeedsStop(comes, { .TankLives = true, .Taunted = true }));
+    CHECK_FALSE(NeedsStop(comes, { .TankLives = true, .Held = true }));
+    CHECK_FALSE(NeedsStop(comes, { .TankLives = true, .Ordered = true }));
+    CHECK_FALSE(NeedsStop(comes, { .TankLives = true, .Moves = false }));
+    // Beside the tank its strikes answer; with no tank nothing does.
+    Loose const beside{ .VictimGapYd = 2.0f, .TankYd = 5.0f };
+    CHECK_FALSE(NeedsStop(beside, { .TankLives = true }));
+    CHECK(NeedsStop(beside, {}));
+    CHECK_FALSE(NeedsStop({ .VictimGapYd = 40.0f, .TankYd = 25.0f }, { .TankLives = true }));
+}
+
+TEST_CASE("Loose creatures: which ability of whom", "[botpickup]")
+{
+    using BotPickUpRules::Stop;
+    using BotPickUpRules::StopBefore;
+    CHECK(StopBefore({ .Covers = 3, .Area = true }, { .Covers = 1 }));
+    CHECK(StopBefore({ .Covers = 1, .RecoveryMs = 60000 }, { .Covers = 1, .Area = true, .RecoveryMs = 30000 }));
+    CHECK(StopBefore({ .Covers = 1, .RecoveryMs = 60000 }, { .Covers = 1, .Healer = true, .RecoveryMs = 30000 }));
+    CHECK(StopBefore({ .Covers = 1, .RecoveryMs = 20000 }, { .Covers = 1, .RecoveryMs = 60000 }));
+    CHECK(StopBefore({ .Covers = 1, .DelayMs = 0 }, { .Covers = 1, .DelayMs = 2100 }));
+}

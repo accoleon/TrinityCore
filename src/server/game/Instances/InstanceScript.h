@@ -388,6 +388,8 @@ class TC_GAME_API InstanceScript : public ZoneScript
         void ResetCombatResurrections();
         uint8 GetCombatResurrectionCharges() const { return _combatResurrectionCharges; }
         uint32 GetCombatResurrectionChargeInterval() const;
+        // Milliseconds until the next charge, 0 when none comes
+        uint32 GetCombatResurrectionNextCharge() const { return _combatResurrectionTimerStarted ? _combatResurrectionTimer : 0; }
         // A Mythic Keystone run shares its combat resurrection charges across the whole dungeon: one when its timer
         // starts and one more every KEYSTONE_COMBAT_RESURRECTION_INTERVAL, spent by a combat resurrection in or out of
         // a boss encounter; an encounter's start and end leave them alone.

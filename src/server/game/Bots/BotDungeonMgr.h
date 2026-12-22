@@ -848,6 +848,8 @@ private:
             /// pruned to the window, so its size is the deaths inside it.
             std::deque<uint32> DeathTimes;
             uint32 WipeSinceMs = 0;
+            /// The fight is lost before the deaths close the latch (`BotAfterTankOrders`): the latch closes at the next look.
+            bool Called = false;
             /// How many wipes this run has taken (latch closures), for
             /// `Bot.Dungeon.WipeMaxRecoveries`.
             uint32 WipeRecoveries = 0;
@@ -1494,6 +1496,7 @@ private:
     friend class BotForcesOrders;
     friend struct BotTankOrders::GroundStepper;
     friend class BotRecoveryOrders;
+    friend class BotAfterTankOrders;
     friend class BotOfferingOrders;
     friend class BotPrepOrders;
     friend class BotPaceOrders;

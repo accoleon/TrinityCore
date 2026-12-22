@@ -842,3 +842,46 @@ TEST_CASE("BotDefensivePlan: a mark on the member and the next hit at members pi
     CHECK(BotDefensivePlan::NextRandomHitMs(later) == 29000);
     CHECK(BotDefensivePlan::NextRandomHitMs({}) == -1);
 }
+
+TEST_CASE("Battle res orders: a death the charge is kept from gets no order, and is held with the answer", "[botbattleres]")
+{
+    ResFixture f;
+    BotBattleResPlan::Snapshot snapshot = ResSnapshot(Now, 1);
+    snapshot.Dead = { MakeDead(DpsA, "DpsA", MemberRole::Damage, Now - 3000) };
+    snapshot.Dead[0].Call = BotBattleResRules::Call::Keep;
+    std::vector<BotBattleResPlan::Held> held;
+    CHECK(BotBattleResPlan::PlanBattleRes(snapshot, f.Lane, f.Config, held).empty());
+    REQUIRE(held.size() == 1);
+    CHECK(held[0].Call == BotBattleResRules::Call::Keep);
+
+    // The tank dies next: the charge is its own.
+    snapshot.Dead.push_back(MakeDead(Tank, "Tank", MemberRole::Tank, Now));
+    std::vector<BotBattleResPlan::Order> const orders = Plan(f, snapshot);
+    REQUIRE(orders.size() == 1);
+    CHECK(orders[0].Target == Tank);
+    // The fight is lost before the raiser casts: the charge is not spent.
+    snapshot.Dead[1].Call = BotBattleResRules::Call::Lost;
+    f.Lane.Sweep(snapshot, f.Config);
+    CHECK(f.Orders.All().back().State == OrderState::Cancelled);
+}
+
+TEST_CASE("Battle res orders: a cast cut short is ordered again from the same raiser", "[botbattleres]")
+{
+    ResFixture f;
+    BotBattleResPlan::Snapshot snapshot = ResSnapshot(Now, 1);
+    snapshot.Agents.resize(1);
+    snapshot.Agents[0].CastMs = 2000;
+    snapshot.Agents[0].Casting = true;
+    snapshot.Dead = { MakeDead(Tank, "Tank", MemberRole::Tank, Now) };
+    REQUIRE(Plan(f, snapshot).size() == 1);
+    uint64 const first = f.Orders.All().back().Id;
+    CHECK(f.Orders.Ack(first, Reason::None, Now + 100));
+    f.Lane.Fire(DruidDps, "Balance", Raid, Tank, "Tank", Rebirth, Now + 200);
+    snapshot.NowMs = Now + 1200;
+    CHECK(Plan(f, snapshot).empty());
+    snapshot.Agents[0].Casting = false;
+    std::vector<BotBattleResPlan::Order> const orders = Plan(f, snapshot);
+    CHECK(f.Lane.Find(first)->State == OrderState::Missed);
+    REQUIRE(orders.size() == 1);
+    CHECK(orders[0].Bot == DruidDps);
+}

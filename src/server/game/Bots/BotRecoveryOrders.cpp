@@ -16,6 +16,7 @@
  */
 
 #include "BotRecoveryOrders.h"
+#include "BotAfterTankOrders.h"
 #include "BotCarryOrders.h"
 #include "BotCrossOrders.h"
 #include "BotDungeonMgrInternal.h"
@@ -322,14 +323,16 @@ bool BotRecoveryOrders::UpdateWipeLatch(Run& run, Player* voice, uint32 now)
     uint32 const members = run.WipeWatch.MembersOnMap;
     if (!run.Wipe)
     {
-        if (!BotRecoveryRules::Wiped(members, run.WipeWatch.DeadOnMap, windowDeaths, wipeDeaths))
+        bool const called = run.WipeWatch.Called && run.WipeWatch.DeadOnMap;
+        run.WipeWatch.Called = false;
+        if (!called && !BotRecoveryRules::Wiped(members, run.WipeWatch.DeadOnMap, windowDeaths, wipeDeaths))
             return false;
         bool const encounter = EncounterInProgress(voice);
         run.Wipe = true;
         run.WipeWatch.WipeSinceMs = now ? now : 1;
         ++run.WipeWatch.WipeRecoveries;
         RunRow("wipe", "wipe", voice, run.Group, run.InstanceId).Str("result", "detected").UInt("dead", run.WipeWatch.DeadOnMap)
-            .UInt("members", members).UInt("window_deaths", windowDeaths).Int("window_s", wipeWindowSeconds)
+            .Bool("called", called).UInt("members", members).UInt("window_deaths", windowDeaths).Int("window_s", wipeWindowSeconds)
             .Bool("encounter", encounter).UInt("wipe_n", run.WipeWatch.WipeRecoveries).Emit();
         sBotDungeonMgr->Announce(run, "Wipe", "release, run back and rebuff", 1, true);
     }
@@ -598,6 +601,15 @@ bool BotRecoveryOrders::PlanRun(BotInstanceController& controller, InstanceMap* 
             if (float const yards = BotRecoveryRules::RouteYards(rec.Route, ReleaseIndex(run, corpse),
                 BotRecoveryRules::NearestIndex(rec.Route, corpse->GetPositionX(), corpse->GetPositionY(), corpse->GetPositionZ()), RUN_BACK_HOP_YD); yards >= 0.0f)
                 view.RunBackSec = yards / corpse->GetSpeed(MOVE_RUN);
+        // The battle resurrection plan's answer for this corpse (`BotBattleResRules::CallOf`), which needs its way back.
+        BotBattleResPlan::State& raise = controller.BattleResLane().Own();
+        raise.RunBackSec[corpse->GetGUID()] = view.RunBackSec;
+        if (auto const answer = raise.Calls.find(corpse->GetGUID()); answer != raise.Calls.end())
+        {
+            view.ChargeKept = answer->second == BotBattleResRules::Call::Keep || answer->second == BotBattleResRules::Call::Lost;
+            float const left = BotAfterTankOrders::FightLeftSec(controller, run.Group);
+            view.FightEnds = answer->second == BotBattleResRules::Call::Keep && left >= 0.0f && left < BotBattleResRules::FIGHT_ENDS_SEC;
+        }
         DeathCall const call = BotRecoveryRules::DecideDeath(view);
 
         Order& order = Give(board, corpse, run, RecoveryStep::Dead, now);
@@ -610,7 +622,7 @@ bool BotRecoveryOrders::PlanRun(BotInstanceController& controller, InstanceMap* 
             RecoveryRow("call", corpse, run).Str("call", BotRecoveryRules::DeathCallName(call)).Bool("wipe", view.Wipe)
                 .Bool("all_dead", view.AllDead).Bool("encounter", encounter).Bool("keystone", keystone).UInt("charges", charges)
                 .Bool("battle_res_ready", battleResReady).Str("carrier", carrier ? carrier->GetName() : std::string())
-                .Bool("party_in_combat", partyInCombat).UInt("dead_ms", view.DeadMs).UInt("out_of_combat_ms", view.OutOfCombatMs)
+                .Bool("charge_kept", view.ChargeKept).Bool("party_in_combat", partyInCombat).UInt("dead_ms", view.DeadMs).UInt("out_of_combat_ms", view.OutOfCombatMs)
                 .Real("run_back_s", view.RunBackSec).UInt("revival_threat", threat ? threat->GetEntry() : 0).Real("revival_threat_yd", threat ? threatYd : -1.0f)
                 .UInt("last_death_ms", view.LastDeathMs)
                 .UInt("order_id", order.Id).Emit();

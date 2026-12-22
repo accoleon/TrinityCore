@@ -189,6 +189,8 @@ namespace BotRecoveryRules
         bool BattleResReady = false;    // a living member carries a battle resurrection off cooldown
         bool Carrier = false;           // a living member in reach carries a resurrection
         bool PartyInCombat = false;     // a living member is in combat
+        bool ChargeKept = false;        // the plan keeps the charge from this death (`BotBattleResRules::CallOf`)
+        bool FightEnds = false;         // the fight is about to end: the carrier raises the member after it
         uint32 DeadMs = 0;              // how long the member has been dead
         bool RevivalThreatened = false; // a creature `ThreatensRevival`
         uint32 LastDeathMs = 0;         // how long ago the last of the party's dead died: the same for each of them
@@ -221,7 +223,7 @@ namespace BotRecoveryRules
     {
         if (view.Encounter)
         {
-            if (!view.Wipe && !view.AllDead && view.BattleResReady && view.Charges > 0)
+            if (!view.Wipe && !view.AllDead && view.BattleResReady && view.Charges > 0 && !view.ChargeKept)
                 return DeathCall::WaitBattleRes;
             // A wiped party's corpses are held together, from its last death: one released before the others stands at the
             // entrance in the fight, and the boss turns to it.
@@ -233,8 +235,10 @@ namespace BotRecoveryRules
             return view.RevivalThreatened && view.LastDeathMs < config.RevivalHoldMs ? DeathCall::WaitRevivalClear : DeathCall::Release;
         if (view.Keystone && view.PartyInCombat)
         {
-            if (view.BattleResReady && view.Charges > 0 && view.DeadMs < config.ResWaitMs)
+            if (view.BattleResReady && view.Charges > 0 && !view.ChargeKept && view.DeadMs < config.ResWaitMs)
                 return DeathCall::WaitBattleRes;
+            if (view.FightEnds && view.Carrier)
+                return DeathCall::WaitRes;
             if (view.RunBackSec >= 0.0f && view.RunBackSec <= config.FightRunBackSec)
                 return DeathCall::Release;
         }

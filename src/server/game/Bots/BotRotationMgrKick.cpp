@@ -17,6 +17,9 @@
 // BotRotationMgr: the party kick pass, kick assignments, kick orders and their outcomes.
 
 #include "BotRotationMgr.h"
+#include "BotAfterTankOrders.h"
+#include "BotPickUpRules.h"
+#include "BotTankTools.h"
 #include "BotFloor.h"
 #include "BotPerf.h"
 #include "BotAI.h"
@@ -1634,6 +1637,9 @@ namespace
     constexpr uint32 STOP_AFFIX_WINDOW_MS = 2000;
     /// At most this many stops are ordered per party per pass.
     constexpr uint32 STOP_ORDERS_PER_PASS = 3;
+    /// A stop of a creature that comes at a member is cast within this, and a member whose stop of it failed is not asked again for this long.
+    constexpr uint32 LOOSE_STOP_MS = 1500;
+    constexpr uint32 LOOSE_REFUSED_MS = 4000;
 
     /// One crowd-control ability that stops a cast. \a Area: its effect is round the bot (\a Radius from the spell data
     /// when 0); \a NeedsTarget: it is cast at a unit (its area, if any, is still round the bot). A single-target stop whose
@@ -2316,6 +2322,176 @@ void BotRotationMgr::PlanStopOrders(BotInstanceController& controller, Map* map,
     }
 }
 
+void BotRotationMgr::PlanLooseStops(BotInstanceController& controller, Map* map)
+{
+    BotKickBoard& kickBoard = controller.KickBoard();
+    uint32 const now = getMSTime();
+    std::erase_if(kickBoard.LooseUntil, [now](auto const& entry) { return BotKickPlan::After(now, entry.second); });
+    std::erase_if(kickBoard.LooseRefused, [now](auto const& entry) { return BotKickPlan::After(now, entry.second); });
+    std::erase_if(kickBoard.Stops, [now](auto const& entry) { return entry.second.Loose && BotKickPlan::After(now, entry.second.ExpireMs); });
+
+    for (ObjectGuid const& groupGuid : controller.RunGroups())
+    {
+        Group* const group = sGroupMgr->GetGroupByGUID(groupGuid);
+        if (!group || std::any_of(kickBoard.Stops.begin(), kickBoard.Stops.end(), [&](auto const& entry) { return entry.second.Loose && entry.second.Party == groupGuid; }))
+            continue;
+        Player* tank = nullptr;
+        Player* any = nullptr;
+        bool tankOnMap = false;
+        std::vector<Player*> members;
+        for (GroupReference const& reference : group->GetMembers())
+        {
+            Player* const member = reference.GetSource();
+            if (!member || !member->IsInWorld() || member->GetMap() != map)
+                continue;
+            any = member;
+            bool const isTank = sBotLfgMgr->IsPartyTank(member);
+            tankOnMap = tankOnMap || isTank;
+            if (!member->IsAlive())
+                continue;
+            if (isTank)
+                tank = member;
+            if (sBotMgr->IsBotLoggedIn(member->GetGUID()) && member->IsInCombat() && !member->HasUnitState(UNIT_STATE_CONTROLLED)
+                && !member->IsNonMeleeSpellCast(false) && !kickBoard.Stops.count(member->GetGUID()))
+                members.push_back(member);
+        }
+        // On a gather's walk a member a creature goes for walks to the puller (`BotPullChainOrders::ToPuller`).
+        if (!any || !tankOnMap || (tank && sBotDungeonMgr->PullGatherPhase(tank) == 1))
+            continue;
+
+        struct Coming { Creature* Who; BotPickUpRules::Loose Facts; Player* Victim; };
+        std::vector<Coming> coming;
+        for (Unit* const unit : BotAI::PartyFightEnemies(any))
+        {
+            Creature* const creature = unit->ToCreature();
+            Unit* const victim = creature && !creature->IsControlledByPlayer() ? creature->GetVictim() : nullptr;
+            Player* const member = victim ? victim->ToPlayer() : nullptr;
+            if (!member || member == tank || member->GetGroup() != group)
+                continue;
+            BotPickUpRules::Loose facts;
+            facts.OnHealer = IsPartyHealer(member);
+            facts.VictimGapYd = creature->GetExactDist2d(member) - creature->GetMeleeRange(member);
+            facts.SpeedYdSec = creature->GetSpeed(MOVE_RUN);
+            facts.SwingShare = (creature->GetWeaponDamageRange(BASE_ATTACK, MINDAMAGE) + creature->GetWeaponDamageRange(BASE_ATTACK, MAXDAMAGE)) * 0.5f
+                / float(std::max<uint64>(1, member->GetHealth()));
+            facts.TankYd = tank ? tank->GetDistance(creature) : 100.0f;
+            coming.push_back({ creature, facts, member });
+        }
+        if (coming.empty())
+            continue;
+        std::sort(coming.begin(), coming.end(), [](Coming const& a, Coming const& b) { return BotPickUpRules::Before(a.Facts, b.Facts); });
+
+        // The tank's taunt takes the first of them in its reach.
+        Creature const* taunted = nullptr;
+        if (uint32 const taunt = tank ? BotTankTools::ClassTaunt(tank) : 0)
+            if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(taunt, DIFFICULTY_NONE); info && tank->GetSpellHistory()->IsReady(info)
+                && !tank->HasUnitState(UNIT_STATE_CONTROLLED))
+                for (Coming const& c : coming)
+                    if (!c.Who->IsSessile() && c.Facts.TankYd <= info->GetMaxRange(false, tank))
+                    {
+                        taunted = c.Who;
+                        break;
+                    }
+        std::vector<Coming const*> needs;
+        for (Coming const& c : coming)
+        {
+            BotPickUpRules::Answer answer;
+            answer.TankLives = tank != nullptr;
+            answer.Taunted = c.Who == taunted || c.Who->HasAuraType(SPELL_AURA_MOD_TAUNT);
+            answer.Moves = !c.Who->IsSessile();
+            answer.Held = c.Who->HasUnitState(UNIT_STATE_CONTROLLED | UNIT_STATE_ROOT);
+            answer.Ordered = kickBoard.LooseUntil.count(c.Who->GetGUID()) != 0;
+            if (BotPickUpRules::NeedsStop(c.Facts, answer))
+                needs.push_back(&c);
+        }
+        if (needs.empty())
+            continue;
+
+        struct Pick
+        {
+            Player* Bot = nullptr;
+            uint32 Spell = 0;
+            BotPickUpRules::Stop Facts;
+            uint32 HoldMs = 0;
+            std::vector<Creature*> Takes;
+        };
+        Pick best;
+        auto const consider = [&](Player* member, StopAbility const& ability)
+        {
+            SpellInfo const* const info = sSpellMgr->GetSpellInfo(ability.Spell, DIFFICULTY_NONE);
+            SpellInfo const* const hold = sSpellMgr->GetSpellInfo(ability.HoldSpell ? ability.HoldSpell : ability.Spell, DIFFICULTY_NONE);
+            if (!info || !hold || !member->HasSpell(ability.Spell) || !member->GetSpellHistory()->IsReady(info)
+                || member->GetSpellHistory()->HasGlobalCooldown(info) || member->IsCastingDisabledFor(info) || KeptForEnrage(member, ability.Spell))
+                return;
+            for (SpellPowerCost const& price : info->CalcPowerCost(member, info->GetSchoolMask()))
+                if (price.Amount > 0 && member->GetPower(price.Power) < price.Amount)
+                    return;
+            Pick pick;
+            pick.Bot = member;
+            pick.Spell = ability.Spell;
+            float const range = std::max({ info->GetMaxRange(false, member), ability.Radius, 0.0f });
+            for (Coming const* const c : needs)
+            {
+                if (kickBoard.LooseRefused.count({ c->Who->GetGUID(), member->GetGUID() }) || c->Who->IsImmunedToSpell(hold, MAX_EFFECT_MASK, member)
+                    || !member->IsValidAttackTarget(c->Who) || !member->IsWithinLOSInMap(c->Who))
+                    continue;
+                float const yd = member->GetDistance(c->Who);
+                if (ability.Area ? yd > ability.Radius - STOP_RADIUS_MARGIN_YD : yd > std::max(range, ability.Radius > 0.0f ? 0.0f : 3.0f))
+                    continue;
+                pick.Takes.push_back(c->Who);
+                if (!ability.Area)
+                    break;
+            }
+            if (pick.Takes.empty())
+                return;
+            pick.Facts.Covers = uint32(pick.Takes.size());
+            pick.Facts.Area = ability.Area;
+            pick.Facts.Healer = IsPartyHealer(member);
+            pick.Facts.RecoveryMs = std::max(info->RecoveryTime, info->CategoryRecoveryTime);
+            pick.Facts.DelayMs = ability.DelayMs + uint32(std::max<int32>(0, info->CalcCastTime()));
+            pick.HoldMs = uint32(std::max<int32>(0, hold->GetDuration()));
+            if (!best.Bot || BotPickUpRules::StopBefore(pick.Facts, best.Facts))
+                best = pick;
+        };
+        for (Player* const member : members)
+        {
+            // The tank answers with its taunt and strikes; a member with a battle resurrection order casts that first.
+            if (member == tank || controller.BattleResLane().AcceptedOrderOf(member->GetGUID()))
+                continue;
+            for (StopAbility const& ability : StopTable())
+                if (ability.Class == member->GetClass())
+                    consider(member, ability);
+            for (uint32 const spell : BotAfterTankOrders::PushSpells())
+                if (SpellInfo const* const info = member->HasSpell(spell) ? sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE) : nullptr)
+                    if (float const radius = SpellAreaRadius(info); radius > 0.0f)
+                        consider(member, { member->GetClass(), spell, true, false, 0, radius });
+        }
+        if (!best.Bot)
+            continue;
+
+        BotKickBoard::StopOrder stop;
+        stop.Spell = best.Spell;
+        stop.Party = groupGuid;
+        stop.Target = best.Takes.front()->GetGUID();
+        stop.Area = best.Facts.Area;
+        stop.Loose = true;
+        stop.IssuedMs = now;
+        stop.ExpireMs = now + LOOSE_STOP_MS;
+        std::string entries;
+        for (Creature const* const creature : best.Takes)
+        {
+            stop.Casters.push_back(creature->GetGUID());
+            kickBoard.LooseUntil[creature->GetGUID()] = now + LOOSE_STOP_MS + best.Facts.DelayMs + best.HoldMs;
+            entries += (entries.empty() ? "" : ",") + std::to_string(creature->GetEntry());
+        }
+        kickBoard.Stops[best.Bot->GetGUID()] = stop;
+        BotEvent("Group", "controller", "loose_stop").Bot(best.Bot).By("framework").UInt("spell", stop.Spell).Bool("area", stop.Area)
+            .UInt("covers", best.Facts.Covers).UInt("coming", uint32(coming.size())).UInt("needs", uint32(needs.size())).Bool("tank_lives", tank != nullptr)
+            .Str("entries", entries).Str("victim", needs.front()->Victim->GetName()).Real("gap_yd", needs.front()->Facts.VictimGapYd)
+            .Real("tank_yd", needs.front()->Facts.TankYd).Real("swing_share", needs.front()->Facts.SwingShare).UInt("instance_id", map->GetInstanceId()).Emit();
+    }
+}
+
 bool BotRotationMgr::ExecuteStopOrder(Player* bot, uint32 nowMs)
 {
     BotKickBoard::StopOrder stop;
@@ -2338,12 +2514,35 @@ bool BotRotationMgr::ExecuteStopOrder(Player* bot, uint32 nowMs)
         if (ai && stop.Walk)
             ai->ReleaseMove(MoveOwner::Kick, why);
         BotEvent("Combat", "rotation", cast ? "stop_cast" : "stop_dropped").Bot(bot).UInt("spell", stop.Spell).Str("why", why)
-            .UInt("casts", uint32(stop.Casts.size())).Bool("area", stop.Area).UInt("after_ms", nowMs - stop.IssuedMs).Emit();
+            .UInt("casts", uint32(stop.Casts.size())).Bool("area", stop.Area).Bool("loose", stop.Loose).UInt("after_ms", nowMs - stop.IssuedMs).Emit();
+        // Not cast: the creatures are free for another member's stop, not for this one's.
+        if (stop.Loose && !cast)
+        {
+            BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(bot);
+            for (ObjectGuid const& guid : stop.Casters)
+            {
+                kickBoard->LooseUntil.erase(guid);
+                kickBoard->LooseRefused[{ guid, bot->GetGUID() }] = nowMs + LOOSE_REFUSED_MS;
+            }
+        }
     };
+    if (stop.Loose && BotKickPlan::After(nowMs, stop.ExpireMs))
+    {
+        drop("expired", false);
+        return false;
+    }
 
     // The casts it was ordered for: every one still open on its caster, else nothing is left to stop.
     uint32 openCasts = 0;
     Unit* target = stop.Target.IsEmpty() ? nullptr : ObjectAccessor::GetUnit(*bot, stop.Target);
+    // A creature that came at a member: until it dies, a tank has it or something holds it.
+    if (stop.Loose)
+        for (ObjectGuid const& guid : stop.Casters)
+        {
+            Unit* const unit = ObjectAccessor::GetUnit(*bot, guid);
+            Player* const victim = unit && unit->IsAlive() && !unit->HasUnitState(UNIT_STATE_CONTROLLED) && unit->GetVictim() ? unit->GetVictim()->ToPlayer() : nullptr;
+            openCasts += victim && !sBotLfgMgr->IsPartyTank(victim) ? 1 : 0;
+        }
     for (std::size_t i = 0; i < stop.Casts.size() && i < stop.Casters.size(); ++i)
     {
         Unit* const unit = ObjectAccessor::GetUnit(*bot, stop.Casters[i]);
@@ -2357,7 +2556,7 @@ bool BotRotationMgr::ExecuteStopOrder(Player* bot, uint32 nowMs)
     }
     if (!openCasts)
     {
-        drop("casts_ended", false);
+        drop(stop.Loose ? "answered" : "casts_ended", false);
         return false;
     }
     if (!bot->IsAlive() || bot->HasUnitState(UNIT_STATE_CONTROLLED))

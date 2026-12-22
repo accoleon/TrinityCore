@@ -758,6 +758,9 @@ void BotMgr::AcceptResurrectRequest(Player* bot, WorldSession* session)
                 return;
             }
 
+    if (sBotRotationMgr->HoldsResurrection(bot))
+        return;
+
     // Whether this was a battle res is the *resurrecter's* state: a dead player
     // leaves combat on death, so the bot's own flag cannot tell the two apart.
     bool const battleRes = caster && caster->IsInCombat();

@@ -17,6 +17,7 @@
 // BotRotationMgr: UpdateBot (the per-tick rotation entry) and the encounter tactic orders it runs.
 
 #include "BotRotationMgr.h"
+#include "BotAfterTankOrders.h"
 #include "BotBoonOrders.h"
 #include "BotGateOrders.h"
 #include "BotConfig.h"
@@ -438,6 +439,8 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             // and a defensive order whose hit is due is cast.
             RunBattleResOrders(bot);
             RunDefensiveOrders(bot);
+            // While no tank stands, and in a raised member's first seconds: its own defensive or its threat drop.
+            BotAfterTankOrders::Act(bot);
             // Every tick, casting or not: the lust order is acknowledged, and cast once the pull plan's moment has come.
             RunLustOrders(bot);
             // Every tick, casting or not: the tactic orders are acknowledged and a due link stops the bot's cast.

@@ -472,3 +472,18 @@ TEST_CASE("BotRecoveryRules: a fought pull that went home is let go at the resum
     REQUIRE_FALSE(LetsPullGo(true, 0, 0));
     REQUIRE_FALSE(LetsPullGo(false, 3, 0));
 }
+
+TEST_CASE("BotRecoveryRules: a death the plan keeps its charge from runs back, or waits for the fight's near end", "[bots][recovery]")
+{
+    DeathView view;
+    view.Keystone = view.PartyInCombat = view.BattleResReady = view.Carrier = true;
+    view.Charges = 1;
+    view.RunBackSec = 20.0f;
+    CHECK(DecideDeath(view) == DeathCall::WaitBattleRes);
+    view.ChargeKept = true;
+    CHECK(DecideDeath(view) == DeathCall::Release);
+    view.FightEnds = true;
+    CHECK(DecideDeath(view) == DeathCall::WaitRes);
+    view.Encounter = true;
+    CHECK(DecideDeath(view) == DeathCall::WaitEncounterEnd);
+}

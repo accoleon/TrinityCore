@@ -15,7 +15,7 @@ Read from the archives of i1903ks (run 4), i1903kt (runs 4-19) and i1903ky (runs
 11 of the 17 `gave_up` rows of i1903ky are before a patrol. A 20 s hold can keep a member from the fight: read `way round` `hold` times.
 The unit test of 11000596 covers the circle test only; the table's lookup is checked by the boot line `Loaded 2 bot spell strike areas`.
 
-17 of the 29 `area_hit` rows are Venomfang Burst 1306639, an item's debuff that bursts 6 s later at its target: no cast to withhold, open.
+21 of the 31 `area_hit` rows of the three archives are Venomfang Burst 1306639, an item's debuff that bursts 6 s later at its target: no cast to withhold, open.
 
 ## Creatures that joined a pack held 2 s or more
 

@@ -971,6 +971,9 @@ public:
     void PlanStopOrders(BotInstanceController& controller, Map* map, BotKickPlan::Snapshot const& snapshot);
     /// The executor of \a bot's stop order: walks to its spot, casts it, or drops it. True while it holds the bot.
     bool ExecuteStopOrder(Player* bot, uint32 nowMs);
+    /// Orders a stop for the creatures that come at a member and that the tank does not answer (`BotPickUpRules::NeedsStop`), and, while
+    /// no tank stands, the area stops one after the other: one new stop a party and look, never two for a creature, never one it is immune to.
+    void PlanLooseStops(BotInstanceController& controller, Map* map);
     /// Whether \a bot holds a stop order it casts from where it stands: its rotation starts nothing until then, whose global
     /// cooldown would outlast the enemy cast.
     bool StopHoldsRotation(Player* bot) const;
@@ -1144,6 +1147,8 @@ public:
     uint64 FireBattleResOrder(Player* bot, Unit* target, uint32 spell);
     /// The resurrect answer: \a target accepted (or declined) \a raiser's battle res request.
     void NoteBattleResOutcome(ObjectGuid raiser, Player* target, bool accepted);
+    /// Whether \a dead leaves its resurrection request open for now (`BotBattleResRules::Accepts`). Called with no controller held.
+    bool HoldsResurrection(Player* dead) const;
     /// The executor, every engaged tick: \a bot acknowledges its defensive orders and casts the accepted one whose fire
     /// time has come.
     void RunDefensiveOrders(Player* bot);

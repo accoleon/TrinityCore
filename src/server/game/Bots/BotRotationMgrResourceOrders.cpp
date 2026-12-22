@@ -16,6 +16,7 @@
  */
 
 #include "BotRotationMgr.h"
+#include "BotAfterTankOrders.h"
 #include "BotConfig.h"
 #include "BotDungeonMgr.h"
 #include "BotAI.h"
@@ -40,6 +41,7 @@
 #include "Map.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
+#include "Spell.h"
 #include "SpellAuras.h"
 #include "SpellHistory.h"
 #include "SpellInfo.h"
@@ -191,6 +193,8 @@ namespace
 
 void BotRotationMgr::PlanResourceOrders(BotInstanceController& controller, Map* map)
 {
+    BotAfterTankOrders::Plan(controller, map);
+    PlanLooseStops(controller, map);
     PlanBattleResOrders(controller, map);
     PlanDefensiveOrders(controller, map);
     PlanLustOrders(controller, map);
@@ -217,6 +221,7 @@ void BotRotationMgr::PlanBattleResOrders(BotInstanceController& controller, Map*
     snapshot.Charges = script ? script->GetCombatResurrectionCharges() : 0;
 
     std::map<ObjectGuid, uint32> hazardSpells;
+    std::map<ObjectGuid, BotBattleResRules::Death> deaths;
     if (enabled)
     {
         for (ObjectGuid const& groupGuid : controller.RunGroups())
@@ -258,6 +263,26 @@ void BotRotationMgr::PlanBattleResOrders(BotInstanceController& controller, Map*
                 entry.InHazard = window && CorpseInHazard(member, hazardSpell);
                 if (entry.InHazard)
                     hazardSpells[entry.Guid] = hazardSpell;
+                BotBattleResRules::Death death;
+                death.Who = entry.Role == BotOrder::MemberRole::Tank ? BotBattleResRules::Role::Tank
+                    : entry.Role == BotOrder::MemberRole::Healer ? BotBattleResRules::Role::Healer : BotBattleResRules::Role::Damage;
+                death.Encounter = encounter;
+                death.NextChargeMs = script ? script->GetCombatResurrectionNextCharge() : 0;
+                death.DeadMs = uint32(std::max<int64>(0, BotOrder::Diff(now, entry.DiedMs)));
+                death.Members = uint32(members.size());
+                for (Player const* const other : members)
+                {
+                    if (!other->IsAlive())
+                        continue;
+                    ++death.Living;
+                    BotOrder::MemberRole const role = RoleOf(other);
+                    death.TankLives = death.TankLives || role == BotOrder::MemberRole::Tank;
+                    death.KeyMemberLow = death.KeyMemberLow || (role != BotOrder::MemberRole::Damage && other->GetHealthPct() < BotBattleResRules::KEY_LOW_PCT);
+                }
+                if (auto const back = lane.Own().RunBackSec.find(entry.Guid); back != lane.Own().RunBackSec.end())
+                    death.RunBackSec = back->second;
+                death.FightLeftSec = BotAfterTankOrders::FightLeftSec(controller, groupGuid);
+                deaths[entry.Guid] = death;
                 snapshot.Dead.push_back(std::move(entry));
             }
             if (dead.empty())
@@ -281,6 +306,9 @@ void BotRotationMgr::PlanBattleResOrders(BotInstanceController& controller, Map*
                 agent.CanAct = CanAct(member);
                 agent.Spell = spells.BattleRes;
                 agent.ReadyInMs = RemainingMs(member, info);
+                agent.CastMs = uint32(std::max<int32>(0, info->CalcCastTime()));
+                Spell const* const casting = member->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+                agent.Casting = casting && casting->m_spellInfo && casting->m_spellInfo->Id == spells.BattleRes;
                 float const range = ResurrectRange(member, true);
                 for (Player* const corpse : dead)
                     if (member->IsWithinDistInMap(corpse, range) && member->IsWithinLOSInMap(corpse))
@@ -290,6 +318,14 @@ void BotRotationMgr::PlanBattleResOrders(BotInstanceController& controller, Map*
         }
     }
 
+    uint32 const inFlight = lane.InFlight(snapshot);
+    for (BotBattleResPlan::Dead& dead : snapshot.Dead)
+    {
+        BotBattleResRules::Death& death = deaths[dead.Guid];
+        death.Charges = snapshot.Charges > inFlight ? snapshot.Charges - inFlight : 0;
+        dead.Call = BotBattleResRules::CallOf(death);
+        lane.Own().Calls[dead.Guid] = dead.Call;
+    }
     lane.Sweep(snapshot, config);
     std::vector<BotBattleResPlan::Held> held;
     std::vector<BotBattleResPlan::Order> orders = BotBattleResPlan::PlanBattleRes(snapshot, lane, config, held);
@@ -298,7 +334,7 @@ void BotRotationMgr::PlanBattleResOrders(BotInstanceController& controller, Map*
     // One row per member and reason a need was held for, while the member stays dead.
     for (BotBattleResPlan::Held const& hold : held)
     {
-        std::pair<ObjectGuid, uint32> const key{ hold.Target, uint32(hold.Why) };
+        std::pair<ObjectGuid, uint32> const key{ hold.Target, uint32(hold.Why) | uint32(hold.Call) << 8 };
         std::vector<std::pair<ObjectGuid, uint32>>& logged = lane.Own().HeldLogged;
         if (std::find(logged.begin(), logged.end(), key) != logged.end())
             continue;
@@ -307,7 +343,9 @@ void BotRotationMgr::PlanBattleResOrders(BotInstanceController& controller, Map*
         if (Player const* const player = ObjectAccessor::GetPlayer(map, hold.Target))
             event.Bot(player);
         event.By("framework").Str("target", hold.Name).UInt("party", hold.Party.GetCounter())
-            .Str("target_role", BotOrder::MemberRoleName(hold.Role)).Str("reason", BotOrder::ReasonName(hold.Why))
+            .Str("target_role", BotOrder::MemberRoleName(hold.Role)).Str("reason", hold.Why == BotOrder::Reason::None ? BotBattleResRules::CallName(hold.Call) : BotOrder::ReasonName(hold.Why))
+            .UInt("next_charge_ms", deaths[hold.Target].NextChargeMs).Real("run_back_s", deaths[hold.Target].RunBackSec)
+            .Real("fight_left_s", deaths[hold.Target].FightLeftSec).UInt("living", deaths[hold.Target].Living).Bool("tank_lives", deaths[hold.Target].TankLives)
             .UInt("charges", snapshot.Charges).UInt("in_flight", lane.InFlight(snapshot))
             .Int("dead_for_ms", BotOrder::Diff(now, hold.DiedMs)).UInt("dead", uint32(snapshot.Dead.size()))
             .UInt("hazard_spell", hazardSpells.count(hold.Target) ? hazardSpells[hold.Target] : 0).Emit();
@@ -589,6 +627,36 @@ void BotRotationMgr::NoteBattleResOutcome(ObjectGuid raiser, Player* target, boo
         return;
     controller->BattleResLane().Outcome(raiser, target->GetGUID(), accepted, GameTime::GetGameTimeMS());
     BotOrder::EmitChanges(controller->OrderBoard(), target->GetMap());
+}
+
+bool BotRotationMgr::HoldsResurrection(Player* dead) const
+{
+    Group* const group = dead->GetGroup();
+    if (!group || !dead->GetMap() || !dead->GetMap()->IsDungeon())
+        return false;
+    bool tankLives = false;
+    for (Player const* const member : MembersOn(group, dead->GetMap()))
+        tankLives = tankLives || (member->IsAlive() && RoleOf(member) == BotOrder::MemberRole::Tank);
+    uint32 loose = 0;
+    if (!tankLives)
+        for (Unit const* const unit : BotAI::PartyFightEnemies(dead))
+            if (Creature const* const creature = unit->ToCreature(); creature && !creature->IsSessile()
+                && creature->GetExactDist2d(dead) <= BotBattleResRules::CORPSE_CLEAR_YD)
+                ++loose;
+    BotBattleResRules::Role const role = RoleOf(dead) == BotOrder::MemberRole::Tank ? BotBattleResRules::Role::Tank : BotBattleResRules::Role::Damage;
+    uint32 const now = GameTime::GetGameTimeMS();
+    BotControllerRef const controller = BotControllerRef::OfObject(dead);
+    if (!controller)
+        return false;
+    std::map<ObjectGuid, uint32>& since = controller->BattleResLane().Own().RequestedMs;
+    uint32 const first = since.try_emplace(dead->GetGUID(), now).first->second;
+    if (!BotBattleResRules::Accepts(role, loose, tankLives, uint32(std::max<int64>(0, BotOrder::Diff(now, first)))))
+        return true;
+    since.erase(dead->GetGUID());
+    if (first != now)
+        BotEvent("Combat", "death", "resurrection_waited").Bot(dead).Int("ms", BotOrder::Diff(now, first)).UInt("loose", loose)
+            .Bool("tank_lives", tankLives).Emit();
+    return false;
 }
 
 void BotRotationMgr::RunDefensiveOrders(Player* bot)
