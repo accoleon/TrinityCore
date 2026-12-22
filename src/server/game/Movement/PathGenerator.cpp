@@ -80,7 +80,7 @@ namespace
     template <typename Found>
     void EachUnloadedEdge(dtNavMesh const* navMesh, dtMeshTile const* tile, dtPoly const* poly, Found&& found)
     {
-        if (poly->getType() == DT_POLYTYPE_OFFMESH_CONNECTION)
+        if (!tile || !poly || poly->getType() == DT_POLYTYPE_OFFMESH_CONNECTION)
             return;
         for (int j = 0; j < int(poly->vertCount); ++j)
         {

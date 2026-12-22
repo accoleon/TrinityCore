@@ -51,18 +51,18 @@ public:
     struct Party
     {
         BotAfterTankRules::Pace Pace;
-        std::map<ObjectGuid, uint64> Health;        // bot-state: owner BotAfterTankOrders::Party - the fight's creatures
+        std::map<ObjectGuid, uint64> Health;        // bot-state: owner Party - the fight's creatures
         uint32 HealthMs = 0;
         float LeftSec = -1.0f;
-        std::set<ObjectGuid> Dead;                  // bot-state: owner BotAfterTankOrders::Party
-        std::map<ObjectGuid, uint32> RaisedMs;      // bot-state: owner BotAfterTankOrders::Party
+        std::set<ObjectGuid> Dead;                  // bot-state: owner Party
+        std::map<ObjectGuid, uint32> RaisedMs;      // bot-state: owner Party
         uint32 SinceMs = 0;                         // no tank stands since then (0: one does)
         ObjectGuid Holder;
-        std::map<ObjectGuid, Order> Orders;         // bot-state: owner BotAfterTankOrders::Party
+        std::map<ObjectGuid, Order> Orders;         // bot-state: owner Party
     };
     struct State
     {
-        std::map<ObjectGuid, Party> Parties;        // bot-state: owner BotAfterTankOrders::State
+        std::map<ObjectGuid, Party> Parties;        // bot-state: owner State
     };
 
     /// The abilities of `bot_peel_spell`, read once at boot: those that give the caster's threat away, and the area strikes that push

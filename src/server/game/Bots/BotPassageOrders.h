@@ -104,7 +104,7 @@ public:
         bool Cast = false;
         bool Turned = false;            // the creatures were turned away from the way
         std::set<std::size_t> Tried;
-        std::map<ObjectGuid, MemberWalk> Members;
+        std::map<ObjectGuid, MemberWalk> Members;   // bot-state: owner Active
     };
     struct Party
     {
