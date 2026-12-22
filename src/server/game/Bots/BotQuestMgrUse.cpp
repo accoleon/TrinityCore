@@ -2411,7 +2411,7 @@ bool BotQuestMgr::DoSelfBuffUse(Player* bot, State& state, BotGuideStep const& s
     // Where the spell may be cast is the core's own rule (SpellInfo::CheckLocation: RequiredAreasID, flying-only,
     // instance kind). Off it, the bot walks to the first point of the row's step group - its own, then each later
     // located row of the same step_order - that lies inside; with none inside, to each of them in turn.
-    SpellCastResult const where = spellInfo->CheckLocation(bot->GetMapId(), bot->GetZoneId(), bot->GetAreaId(), bot);
+    SpellCastResult const where = spellInfo->CheckLocation(bot->GetMapId(), bot->GetMap()->GetDifficultyID(), bot->GetZoneId(), bot->GetAreaId(), bot);
     if (where != SPELL_CAST_OK)
     {
         struct Candidate { uint32 Index; float X, Y, Z; uint32 Area; bool Inside; };
@@ -2426,7 +2426,7 @@ bool BotQuestMgr::DoSelfBuffUse(Player* bot, State& state, BotGuideStep const& s
                 continue;
             uint32 const area = bot->GetMap()->GetAreaId(bot->GetPhaseShift(), x, y, z);
             uint32 const zone = bot->GetMap()->GetZoneId(bot->GetPhaseShift(), x, y, z);
-            points.push_back({ i, x, y, z, area, spellInfo->CheckLocation(bot->GetMapId(), zone, area, bot) == SPELL_CAST_OK });
+            points.push_back({ i, x, y, z, area, spellInfo->CheckLocation(bot->GetMapId(), bot->GetMap()->GetDifficultyID(), zone, area, bot) == SPELL_CAST_OK });
         }
         Candidate const* target = nullptr;
         // A point already reached that still fails the check (its probed height read another floor's area) is passed.
@@ -2555,7 +2555,7 @@ bool BotQuestMgr::KeepSelfBuffUp(Player* bot, State& state, BotGuideStep const& 
     if (!spellInfo || !item)
         return false;
     // Outside the spell's area (the walk back from the graveyard) the bot carries on; it is checked again each tick.
-    if (spellInfo->CheckLocation(bot->GetMapId(), bot->GetZoneId(), bot->GetAreaId(), bot) != SPELL_CAST_OK)
+    if (spellInfo->CheckLocation(bot->GetMapId(), bot->GetMap()->GetDifficultyID(), bot->GetZoneId(), bot->GetAreaId(), bot) != SPELL_CAST_OK)
         return false;
     if (!bot->GetSpellHistory()->IsReady(spellInfo, item->GetEntry()) || bot->GetSpellHistory()->HasGlobalCooldown(spellInfo))
         return false;
