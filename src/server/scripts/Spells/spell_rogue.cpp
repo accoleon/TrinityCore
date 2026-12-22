@@ -2493,10 +2493,12 @@ public:
         rogue->CastSpell(pick(), KillingSpreeOffHandStrike, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetCustomArg(_damageMultiplier));
     }
 
-    void HandlePeriodic(AuraEffect const* /*aurEff*/)
+    // The aura ticks as it is applied (SPELL_ATTR5_EXTRA_INITIAL_PERIOD): that strike gives no combo point back.
+    void HandlePeriodic(AuraEffect const* aurEff)
     {
         Strike();
-        GetTarget()->CastSpell(GetTarget(), OutlawSpells::KillingSpreeComboPoint, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+        if (aurEff->GetTickNumber() > 1)
+            GetTarget()->CastSpell(GetTarget(), OutlawSpells::KillingSpreeComboPoint, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
     }
 
     void Register() override
@@ -2528,25 +2530,24 @@ class spell_rog_killing_spree : public SpellScript
             return;
 
         int32 const effective = std::max(1, _comboPoints + _bonus);
-        // A supercharged combo point's bonus raises the damage, not the number of strikes.
-        AuraEffect const* strikes = aura->GetEffect(EFFECT_0);
-        int32 const durationMs = strikes ? strikes->GetPeriod() * std::max(1, _comboPoints) : aura->GetMaxDuration();
-        aura->SetMaxDuration(durationMs);
-        aura->SetDuration(durationMs);
-
         int32 threshold = 5;
         if (caster->HasAura(DeeperStratagem))
             ++threshold;
         if (caster->HasAura(DeviousStratagem))
             ++threshold;
+
+        // A supercharged combo point's bonus counts for the number of strikes up to the most a finisher spends, and past it
+        // raises the damage: Warcraft Logs shows the same eight strikes for six supercharged points as for seven.
+        AuraEffect const* strikes = aura->GetEffect(EFFECT_0);
+        int32 const durationMs = strikes ? strikes->GetPeriod() * std::min(effective, threshold) : aura->GetMaxDuration();
+        aura->SetMaxDuration(durationMs);
+        aura->SetDuration(durationMs);
+
         float multiplier = 1.0f;
         if (effective > threshold)
             multiplier += (effective - threshold) * GetEffectInfo(EFFECT_3).CalcValue(caster) / 100.0f;
         if (spell_rog_killing_spree_aura* script = aura->GetScript<spell_rog_killing_spree_aura>())
-        {
             script->SetDamageMultiplier(multiplier);
-            script->Strike();
-        }
 
         if (caster->HasAura(RogueTrickster::FlawlessFormTalent))
             caster->CastSpell(caster, RogueTrickster::FlawlessForm, CastSpellExtraArgs(TRIGGERED_FULL_MASK));

@@ -430,6 +430,39 @@ namespace BotDungeonPrepRules
         return standFormed || waitYd <= waitBoundYd || walkClear;
     }
 
+    /// The place a boon is used from during a chained gather.
+    enum class BoonAnchor
+    {
+        None,
+        Stand,      // the party stand
+        Wait,       // the members' wait point on the way there
+    };
+
+    /// The gather's place the boon's spawn stands beside: the stand (\a standYd) before the members' wait point (\a waitYd), within
+    /// \a boundYd.
+    constexpr BoonAnchor BoonAnchorOf(float standYd, float waitYd, float boundYd)
+    {
+        return standYd <= boundYd ? BoonAnchor::Stand : waitYd <= boundYd ? BoonAnchor::Wait : BoonAnchor::None;
+    }
+
+    /// The uses of one boon spawn a chained gather's stand orders before the pack is there.
+    inline constexpr uint32 STAND_BOON_TRIES = 2;
+
+    /// Whether the open use of a gather's stand ends without its cast: the party's fight at the stand has begun (\a standFormed)
+    /// and the use has not (\a fired). Its user belongs in that fight.
+    constexpr bool StandBoonEnds(bool atStand, bool standFormed, bool fired)
+    {
+        return atStand && standFormed && !fired;
+    }
+
+    /// Whether a boon's use of \a castMs, begun \a sinceMs ago, was broken: its user no longer casts (\a casting) well before the
+    /// cast's end.
+    constexpr bool BoonUseBroken(uint32 sinceMs, uint32 castMs, bool casting)
+    {
+        constexpr uint32 SlackMs = 500;
+        return !casting && sinceMs + SlackMs < castMs;
+    }
+
     /// Whether one member fetches a guide boon alone while the puller goes on with the run's route: the run follows a route,
     /// a member other than the puller and the healer can use the boon (\a haveFetcher), and the spawn is more than \a nearYd
     /// from the puller (\a yd). Nearer, the party walks by it.

@@ -310,6 +310,34 @@ TEST_CASE("BotDungeonPrepRules: a gather's stand boon is used as soon as the use
     REQUIRE(BotDungeonPrepRules::BoonStandLatches(true, 80.0f, 35.0f, false));
 }
 
+TEST_CASE("BotDungeonPrepRules: a gather's boon is used from the stand or from the wait point beside it", "[bots][dungeonprep]")
+{
+    using BotDungeonPrepRules::BoonAnchor;
+    REQUIRE(BotDungeonPrepRules::BoonAnchorOf(28.0f, 90.0f, 40.0f) == BoonAnchor::Stand);
+    REQUIRE(BotDungeonPrepRules::BoonAnchorOf(28.0f, 10.0f, 40.0f) == BoonAnchor::Stand);
+    // The stand lies 59 yards on, the members wait 27 yards from the spawn.
+    REQUIRE(BotDungeonPrepRules::BoonAnchorOf(59.0f, 27.0f, 40.0f) == BoonAnchor::Wait);
+    REQUIRE(BotDungeonPrepRules::BoonAnchorOf(59.0f, 41.0f, 40.0f) == BoonAnchor::None);
+}
+
+TEST_CASE("BotDungeonPrepRules: a boon's use broken by a hit ends at once", "[bots][dungeonprep]")
+{
+    REQUIRE_FALSE(BotDungeonPrepRules::BoonUseBroken(2600, 4000, true));
+    REQUIRE(BotDungeonPrepRules::BoonUseBroken(2600, 4000, false));
+    // The cast's end, and a use without a cast.
+    REQUIRE_FALSE(BotDungeonPrepRules::BoonUseBroken(3600, 4000, false));
+    REQUIRE_FALSE(BotDungeonPrepRules::BoonUseBroken(0, 0, false));
+}
+
+TEST_CASE("BotDungeonPrepRules: a stand's boon not begun when the fight there begins ends", "[bots][dungeonprep]")
+{
+    REQUIRE(BotDungeonPrepRules::StandBoonEnds(true, true, false));
+    // The gather still runs, the cast has begun, and a use between pulls.
+    REQUIRE_FALSE(BotDungeonPrepRules::StandBoonEnds(true, false, false));
+    REQUIRE_FALSE(BotDungeonPrepRules::StandBoonEnds(true, true, true));
+    REQUIRE_FALSE(BotDungeonPrepRules::StandBoonEnds(false, true, false));
+}
+
 TEST_CASE("BotDungeonPrepRules: a boon away from the puller is fetched by one member", "[bots][dungeonprep]")
 {
     REQUIRE(BoonFetchedAlone(true, true, 215.0f, 40.0f));

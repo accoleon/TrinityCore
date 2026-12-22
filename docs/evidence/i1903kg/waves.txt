@@ -1,0 +1,115 @@
+uv: control, base 695efd33500 (run 6). kl: commits 1-6 (run 5). mn: + second boon use (run 7). op: + Killing Spree's first strike, an unbegun boon use ends at the stand (run 11). qr: + Unhinged (run 12, parties ma-nf again).
+ref Spirit dead 31.116999999999997 on it to +31 40.3 {'tank': 5.2, 'healer': 0.2, 'Feral': 10.8, 'Arms': 12.7, 'Outlaw': 11.4} Feasts [8] to 20/60 [154, 349]
+== uv
+ua Spirit dead    73 on it 21.0M Feasts 8(1,0) 33(1,0) 58(0,0) | tank max hp 1.26M | 111/283M | wipe None dead [(87, 'Fera'), (89, 'heal')]
+ub Spirit dead   183 on it 18.3M Feasts 9(1,0) 33(1,0) 58(2,1) | tank max hp 1.04M | 117/276M | wipe 59 dead [(56, 'tank'), (58, 'heal'), (58, 'Fera'), (59, 'Arms'), (59, 'Outl')]
+uc Spirit dead    84 on it 22.8M Feasts 10(1,0) 34(1,0) 59(1,0) | tank max hp 1.25M | 121/292M | wipe 92 dead [(38, 'heal'), (81, 'heal'), (82, 'Fera')]
+ud Spirit dead    85 on it 12.8M Feasts 23(1,0) 49(1,0) 75(1,0) | tank max hp 1.33M | 61/225M | wipe None dead []
+ue Spirit dead  None on it 22.8M Feasts 9(1,0) 34(2,1) 60(2,1) | tank max hp 0.81M | 114/224M | wipe 62 dead [(37, 'Fera'), (44, 'Arms'), (62, 'Outl'), (66, 'heal'), (67, 'tank')]
+uf Spirit dead  None on it 22.6M Feasts 8(1,0) 33(1,0) 60(1,0) | tank max hp 1.46M | 113/261M | wipe 61 dead [(54, 'Outl'), (57, 'heal'), (61, 'Outl'), (62, 'Arms'), (65, 'tank')]
+va Spirit dead  None on it 16.0M Feasts 8(1,0) 34(1,0) | tank max hp 1.04M | 82/202M | wipe 49 dead [(48, 'Fera'), (48, 'tank'), (49, 'Arms'), (51, 'heal'), (52, 'Outl')]
+vb Spirit dead  None on it 24.0M Feasts 8(1,0) 32(1,0) 56(1,0) | tank max hp 1.24M | 117/280M | wipe 61 dead [(58, 'Outl'), (58, 'heal'), (61, 'tank'), (61, 'Fera'), (61, 'Arms')]
+vc Spirit dead  None on it 21.6M Feasts 8(0,0) 34(1,0) 58(1,0) | tank max hp 1.24M | 103/277M | wipe 64 dead [(61, 'Arms'), (63, 'tank'), (63, 'Fera'), (67, 'heal'), (69, 'Arms')]
+vd Spirit dead  None on it 16.9M Feasts 5(1,0) 31(1,0) 56(1,0) | tank max hp 1.26M | 99/238M | wipe 75 dead [(74, 'tank'), (75, 'Fera'), (75, 'Arms'), (76, 'heal'), (76, 'Outl')]
+ve Spirit dead  None on it 21.6M Feasts 9(1,0) 33(1,0) 60(1,0) | tank max hp 1.26M | 113/278M | wipe 71 dead [(69, 'tank'), (71, 'Fera'), (71, 'Arms'), (73, 'heal'), (73, 'Outl')]
+vf Spirit dead  None on it 21.0M Feasts 8(1,0) 35(1,0) 62(1,1) | tank max hp 1.24M | 131/289M | wipe 65 dead [(57, 'Fera'), (61, 'tank'), (65, 'Arms'), (66, 'heal'), (66, 'Outl')]
+  uv: parties 12, wiped 10, Spirit dead by +31 0, by +60 0, by +90 3, median of the dead 84; on it to +31 21.3M; damage 113/277M; tank max hp 1.25M, below 1.2M in 3; parties with a second Feast by +60 12, Feasts to +60 32, with an Effigy that has finished a cast 3
+   on the Spirit to +31, median: tank 2.7 healer 0.2 Feral 6.8 Arms 5.6 Outlaw 5.2
+== kl
+ka Spirit dead   110 on it 14.5M Feasts 22(1,0) 46(1,0) 72(1,0) | tank max hp 1.02M | 88/216M | wipe None dead [(60, 'Fera')]
+kb Spirit dead   100 on it  7.0M Feasts 26(1,0) 50(1,0) 75(1,0) | tank max hp 1.24M | 82/207M | wipe None dead [(61, 'heal'), (83, 'heal')]
+kc Spirit dead  None on it 20.9M Feasts 9(1,0) 34(1,0) 58(1,0) | tank max hp 1.04M | 113/265M | wipe 66 dead [(65, 'tank'), (66, 'Fera'), (66, 'Arms'), (66, 'heal'), (67, 'Outl')]
+kd Spirit dead    71 on it 25.7M Feasts 9(1,0) 35(1,0) 59(1,0) | tank max hp 1.24M | 126/295M | wipe None dead []
+ke Spirit dead    57 on it 26.7M Feasts 8(1,0) 34(1,0) | tank max hp 1.26M | 128/294M | wipe None dead [(76, 'heal')]
+kf Spirit dead    69 on it 18.9M Feasts 6(1,0) 32(1,0) 58(1,0) | tank max hp 1.04M | 133/308M | wipe None dead []
+la Spirit dead  None on it 23.9M Feasts 8(1,0) 34(1,0) 60(1,0) | tank max hp 1.26M | 127/290M | wipe 70 dead [(61, 'heal'), (63, 'Fera'), (70, 'tank'), (72, 'Outl'), (73, 'Arms')]
+lb Spirit dead  None on it 11.9M Feasts 5(1,0) 30(1,0) 56(1,0) | tank max hp 1.25M | 63/261M | wipe 62 dead [(56, 'heal'), (62, 'tank'), (62, 'Fera'), (62, 'Arms'), (62, 'Outl')]
+lc Spirit dead    70 on it 24.4M Feasts 9(1,0) 35(1,0) 62(0,0) | tank max hp 1.26M | 126/286M | wipe 79 dead [(56, 'heal'), (79, 'Outl'), (79, 'heal'), (88, 'Fera')]
+ld Spirit dead    69 on it 24.2M Feasts 10(1,0) 35(1,0) 62(1,0) | tank max hp 1.25M | 126/289M | wipe None dead [(68, 'heal'), (70, 'Outl')]
+le Spirit dead    57 on it 28.0M Feasts 8(1,0) 33(1,0) | tank max hp 1.25M | 127/293M | wipe None dead []
+lf Spirit dead  None on it 20.7M Feasts 7(1,0) 33(1,0) 59(1,0) | tank max hp 1.26M | 123/247M | wipe 62 dead [(57, 'Fera'), (62, 'Arms'), (62, 'heal'), (65, 'tank'), (66, 'Outl')]
+  kl: parties 12, wiped 5, Spirit dead by +31 0, by +60 2, by +90 6, median of the dead 69; on it to +31 22.4M; damage 126/288M; tank max hp 1.25M, below 1.2M in 3; parties with a second Feast by +60 12, Feasts to +60 29, with an Effigy that has finished a cast 0
+   on the Spirit to +31, median: tank 3.2 healer 0.2 Feral 7.0 Arms 5.5 Outlaw 5.2
+== mn
+ma Spirit dead  None on it 23.9M Feasts 8(1,0) 32(1,0) 59(1,0) | tank max hp 1.24M | 128/279M | wipe 69 dead [(62, 'Outl'), (63, 'heal'), (69, 'Outl'), (73, 'Fera'), (73, 'tank')]
+mb Spirit dead    75 on it 27.2M Feasts 8(1,0) 33(2,1) 58(1,0) | tank max hp 0.90M | 127/281M | wipe None dead [(36, 'Arms'), (60, 'Arms')]
+mc Spirit dead    81 on it 17.6M Feasts 8(1,0) 35(1,0) 61(1,1) | tank max hp 1.25M | 84/254M | wipe None dead [(79, 'heal')]
+md Spirit dead    78 on it 22.5M Feasts 8(1,0) 32(1,0) 58(1,0) | tank max hp 1.24M | 84/290M | wipe None dead [(74, 'Fera')]
+me Spirit dead    58 on it 25.6M Feasts 8(1,0) 34(1,0) | tank max hp 1.04M | 127/305M | wipe None dead []
+mf Spirit dead  None on it 17.8M Feasts 9(1,0) 33(1,0) 58(1,0) | tank max hp 1.04M | 75/234M | wipe 60 dead [(38, 'heal'), (47, 'Fera'), (60, 'Arms'), (60, 'Outl'), (76, 'heal')]
+na Spirit dead    56 on it 29.1M Feasts 10(1,0) 35(1,0) | tank max hp 1.33M | 138/320M | wipe None dead []
+nb Spirit dead  None on it 11.6M Feasts 20(1,0) 46(1,0) 72(2,1) | tank max hp 0.81M | 54/204M | wipe 85 dead [(84, 'Arms'), (85, 'tank'), (85, 'Fera'), (87, 'heal'), (89, 'Outl')]
+nc Spirit dead  None on it 13.7M Feasts 7(1,0) 31(1,0) 58(1,0) 83(1,0) | tank max hp 1.24M | 77/229M | wipe 74 dead [(59, 'Arms'), (60, 'heal'), (73, 'Fera'), (77, 'Outl'), (83, 'tank')]
+nd Spirit dead  None on it 20.6M Feasts 15(1,0) 40(1,0) | tank max hp 1.24M | 121/249M | wipe 49 dead [(49, 'Fera'), (49, 'tank'), (49, 'Arms'), (51, 'heal'), (51, 'Outl')]
+ne Spirit dead    69 on it 23.4M Feasts 8(1,0) 34(1,0) 60(1,0) | tank max hp 1.26M | 133/301M | wipe None dead [(62, 'heal')]
+nf Spirit dead    83 on it 13.2M Feasts 18(1,0) 43(1,0) 67(1,0) | tank max hp 1.02M | 48/224M | wipe None dead [(72, 'Arms')]
+  mn: parties 12, wiped 5, Spirit dead by +31 0, by +60 2, by +90 7, median of the dead 75; on it to +31 21.5M; damage 103/266M; tank max hp 1.24M, below 1.2M in 5; parties with a second Feast by +60 12, Feasts to +60 30, with an Effigy that has finished a cast 1
+   on the Spirit to +31, median: tank 3.1 healer 0.2 Feral 6.3 Arms 6.9 Outlaw 5.1
+== op
+oa Spirit dead  None on it 20.6M Feasts 10(1,0) 36(1,0) 60(1,0) 86(1,0) | tank max hp 1.47M | 91/266M | wipe 73 dead [(73, 'Outl'), (73, 'Arms'), (73, 'Fera'), (90, 'heal')]
+ob Spirit dead  None on it 23.1M Feasts 10(1,0) 34(1,0) 60(1,0) | tank max hp 1.24M | 81/272M | wipe 65 dead [(61, 'heal'), (62, 'Arms'), (64, 'Fera'), (77, 'heal'), (79, 'tank')]
+oc Spirit dead  None on it 18.1M Feasts 9(1,0) 35(1,0) 61(1,0) 86(1,0) | tank max hp 1.04M | 76/239M | wipe 75 dead [(62, 'Fera'), (66, 'heal'), (75, 'Outl'), (76, 'Arms'), (89, 'tank')]
+od Spirit dead    77 on it 21.6M Feasts 8(1,0) 32(1,0) 58(1,0) | tank max hp 1.25M | 112/276M | wipe None dead []
+oe Spirit dead   117 on it 17.8M Feasts -0(1,0) 26(1,0) 51(1,0) | tank max hp 1.04M | 121/295M | wipe 69 dead [(57, 'heal'), (69, 'Fera'), (69, 'tank'), (70, 'Arms'), (70, 'Outl')]
+of Spirit dead    79 on it 20.8M Feasts 10(1,0) 36(1,0) 62(1,0) | tank max hp 1.25M | 75/226M | wipe None dead [(77, 'Fera')]
+pa Spirit dead  None on it 19.4M Feasts 5(0,0) 31(1,0) 55(1,0) | tank max hp 0.94M | 122/289M | wipe 65 dead [(58, 'heal'), (58, 'Outl'), (65, 'Fera'), (65, 'tank'), (65, 'Arms')]
+pb Spirit dead    75 on it 23.2M Feasts 7(1,0) 32(1,0) 56(1,0) | tank max hp 1.25M | 109/282M | wipe 76 dead [(71, 'heal'), (71, 'Fera'), (76, 'Arms'), (82, 'tank'), (82, 'Outl')]
+pc Spirit dead    66 on it 24.8M Feasts 7(1,0) 34(1,0) 60(1,1) | tank max hp 1.46M | 120/298M | wipe 68 dead [(65, 'Fera'), (66, 'heal'), (68, 'Arms'), (68, 'tank'), (68, 'Outl')]
+pd Spirit dead  None on it 22.2M Feasts 10(1,0) 34(1,0) 60(1,0) 85(0,0) | tank max hp 1.25M | 107/260M | wipe 62 dead [(57, 'heal'), (61, 'Arms'), (62, 'Fera'), (73, 'Outl'), (86, 'tank')]
+pe Spirit dead  None on it  7.5M Feasts 30(1,0) 56(2,1) | tank max hp 1.24M | 91/231M | wipe 76 dead [(60, 'heal'), (73, 'tank'), (75, 'Arms'), (75, 'Fera'), (75, 'Outl')]
+pf Spirit dead    72 on it 24.9M Feasts 8(1,0) 33(1,0) 58(1,0) | tank max hp 1.24M | 121/277M | wipe None dead []
+  op: parties 12, wiped 9, Spirit dead by +31 0, by +60 0, by +90 5, median of the dead 75; on it to +31 21.2M; damage 108/274M; tank max hp 1.25M, below 1.2M in 3; parties with a second Feast by +60 12, Feasts to +60 30, with an Effigy that has finished a cast 1
+   on the Spirit to +31, median: tank 2.9 healer 0.2 Feral 6.2 Arms 6.6 Outlaw 4.9
+== qr
+ma Spirit dead  None on it 20.2M Feasts 10(1,0) 35(1,0) 62(1,0) | tank max hp 1.04M | 50/258M | wipe 68 dead [(39, 'Fera'), (68, 'tank'), (68, 'Arms'), (71, 'heal'), (72, 'Outl')]
+mb Spirit dead    65 on it 25.6M Feasts 8(1,0) 32(1,0) 57(1,0) | tank max hp 1.26M | 126/300M | wipe None dead []
+mc Spirit dead    44 on it 31.0M Feasts 8(1,0) 32(2,1) | tank max hp 0.80M | 144/311M | wipe 54 dead [(35, 'heal'), (54, 'Fera'), (54, 'Outl'), (59, 'tank'), (59, 'Arms')]
+md Spirit dead    78 on it 21.5M Feasts 7(1,0) 34(1,0) 58(1,0) | tank max hp 1.26M | 94/253M | wipe None dead []
+me Spirit dead    78 on it 21.1M Feasts 17(1,0) 44(1,0) 69(1,0) | tank max hp 1.25M | 90/228M | wipe None dead []
+mf Spirit dead    74 on it 18.4M Feasts 8(1,0) 33(1,0) 58(1,0) | tank max hp 1.26M | 94/279M | wipe None dead []
+na Spirit dead    99 on it 10.0M Feasts 25(1,0) 50(1,0) 76(1,0) | tank max hp 1.24M | 95/250M | wipe None dead []
+nb Spirit dead  None on it 21.0M Feasts 8(1,0) 32(1,0) 58(1,0) | tank max hp 1.26M | 129/294M | wipe 64 dead [(61, 'Fera'), (63, 'tank'), (64, 'Arms'), (65, 'heal'), (66, 'Outl')]
+nc Spirit dead    70 on it 25.8M Feasts 10(1,0) 34(1,0) 60(1,0) | tank max hp 1.24M | 132/318M | wipe None dead []
+nd Spirit dead    73 on it 25.4M Feasts 8(1,0) 33(1,0) 57(1,0) | tank max hp 1.46M | 118/272M | wipe None dead []
+ne Spirit dead    60 on it 26.8M Feasts 9(1,0) 34(1,0) | tank max hp 1.20M | 133/298M | wipe None dead []
+nf Spirit dead  None on it 22.2M Feasts 9(1,0) 34(1,0) 58(1,0) | tank max hp 1.24M | 112/281M | wipe 64 dead [(60, 'heal'), (62, 'Fera'), (63, 'Outl'), (66, 'tank'), (66, 'Arms')]
+  qr: parties 12, wiped 4, Spirit dead by +31 0, by +60 2, by +90 8, median of the dead 71; on it to +31 21.9M; damage 115/280M; tank max hp 1.25M, below 1.2M in 3; parties with a second Feast by +60 12, Feasts to +60 30, with an Effigy that has finished a cast 1
+   on the Spirit to +31, median: tank 3.1 healer 0.2 Feral 7.4 Arms 6.7 Outlaw 5.5
+
+uv_h.pkl Feral at the stand 11 parties, to +20/+60 113/277 M, on the Spirit 21.6 M dead at [73, 84, 183] four deaths by +90 in 9
+uv_h.pkl Feral late         1 parties, to +20/+60 61/225 M, on the Spirit 12.8 M dead at [85] four deaths by +90 in 0
+kl_h.pkl Feral at the stand 11 parties, to +20/+60 126/289 M, on the Spirit 23.9 M dead at [57, 57, 69, 69, 70, 71, 100, 110] four deaths by +90 in 4
+kl_h.pkl Feral late         1 parties, to +20/+60 63/261 M, on the Spirit 11.9 M dead at [] four deaths by +90 in 1
+mn_h.pkl Feral at the stand 7 parties, to +20/+60 127/281 M, on the Spirit 23.9 M dead at [56, 58, 69, 75, 81] four deaths by +90 in 2
+mn_h.pkl Feral late         5 parties, to +20/+60 75/229 M, on the Spirit 13.7 M dead at [78, 83] four deaths by +90 in 3
+op_h.pkl Feral at the stand 9 parties, to +20/+60 112/277 M, on the Spirit 21.6 M dead at [66, 72, 75, 77, 117] four deaths by +90 in 7
+op_h.pkl Feral late         3 parties, to +20/+60 76/239 M, on the Spirit 20.8 M dead at [79] four deaths by +90 in 2
+q_h.pkl Feral at the stand 9 parties, to +20/+60 126/294 M, on the Spirit 25.4 M dead at [44, 60, 65, 70, 73, 78, 99] four deaths by +90 in 3
+q_h.pkl Feral late         3 parties, to +20/+60 90/258 M, on the Spirit 20.2 M dead at [74, 78] four deaths by +90 in 1
+
+ref  Avatar 4.7 Colossus Smash 4.7 Bladestorm 5.5, between -0.0, at the Spirit False, share of his single hits in the debuff on it 0.82, damage 12.7 M
+uv   Avatar 4.3 Colossus Smash 4.7 Bladestorm 6.4, between 0.9 at the Spirit 9 of 12 share in the debuff 0.50 damage 5.6 M | parties whose Colossus Smash was at the Spirit: 6.0 M, others 3.6 M
+kl   Avatar 1.2 Colossus Smash 2.5 Bladestorm 5.0, between 1.4 at the Spirit 4 of 12 share in the debuff 0.46 damage 5.5 M | parties whose Colossus Smash was at the Spirit: 8.0 M, others 5.4 M
+mn   Avatar 4.4 Colossus Smash 5.0 Bladestorm 6.2, between 0.7 at the Spirit 5 of 12 share in the debuff 0.38 damage 6.9 M | parties whose Colossus Smash was at the Spirit: 7.2 M, others 5.7 M
+op   Avatar 3.0 Colossus Smash 4.3 Bladestorm 5.6, between 1.2 at the Spirit 6 of 12 share in the debuff 0.51 damage 6.6 M | parties whose Colossus Smash was at the Spirit: 6.6 M, others 6.4 M
+q_   Avatar 1.8 Colossus Smash 3.1 Bladestorm 5.5, between 0.6 at the Spirit 5 of 12 share in the debuff 0.47 damage 6.7 M | parties whose Colossus Smash was at the Spirit: 8.1 M, others 5.5 M
+
+ref [5.5, 15.8, 30.4] [(0.5, True), (1.4, True), (2.4, True), (3.3, True), (0.3, True), (1.0, True), (1.7, True), (2.3, True), (3.0, True), (0.4, True), (1.1, False), (1.8, False), (2.5, False), (3.3, False)] executes 8
+uv_h.pkl gap to the second Bladestorm [12.9, 15.1, 15.8, 16.3, 18.2, 20.1, 20.2, 20.4, 21.4, 21.8, 22.7, 29.3] Mortal Strikes a Bladestorm 6.3 on the Spirit 81 of 207 executes between [5, 7, 9, 9, 9, 9, 10, 10, 10, 11, 11, 12]
+op_h.pkl gap to the second Bladestorm [14.6, 15.4, 15.8, 16.2, 20.3, 20.7, 20.9, 21.3, 23.9, 24.5, 25.2] Mortal Strikes a Bladestorm 5.9 on the Spirit 71 of 167 executes between [0, 3, 6, 7, 7, 7, 8, 8, 8, 11, 11, 14]
+q_h.pkl gap to the second Bladestorm [12.5, 12.5, 14.4, 14.6, 16.1, 16.2, 17.6, 21.2, 21.5, 23.9, 25.4, 30.7] Mortal Strikes a Bladestorm 3.9 on the Spirit 91 of 122 executes between [7, 7, 8, 8, 9, 10, 10, 10, 10, 12, 12, 13]
+
+('Arms', 'Avatar') ref [4.7] | uv_h.pkl: 12 of 12, first 4.300000000000001 | q_h.pkl: 12 of 12, first 1.8
+('Arms', 'Bladestorm') ref [5.5, 15.8, 30.4] | uv_h.pkl: 12 of 12, first 6.35 | q_h.pkl: 12 of 12, first 5.5
+('Arms', 'Colossus Smash') ref [4.7] | uv_h.pkl: 12 of 12, first 4.7 | q_h.pkl: 12 of 12, first 3.05
+('Arms', 'Potion') ref [3.3] | uv_h.pkl: 0 of 12, first None | q_h.pkl: 0 of 12, first None
+('Feral', 'Frantic Frenzy') ref [6.4] | uv_h.pkl: 12 of 12, first 4.35 | q_h.pkl: 11 of 12, first 5.1
+('Feral', 'Incarnation') ref [5.0] | uv_h.pkl: 12 of 12, first 2.75 | q_h.pkl: 12 of 12, first 3.0
+('Feral', "Tiger's Fury") ref [5.0] | uv_h.pkl: 12 of 12, first 1.7000000000000002 | q_h.pkl: 12 of 12, first 2.8
+('Outlaw', 'Adrenaline Rush') ref [1.9, 16.2] | uv_h.pkl: 12 of 12, first 2.6 | q_h.pkl: 12 of 12, first 1.7
+('Outlaw', 'Keep It Rolling') ref [-0.4] | uv_h.pkl: 0 of 12, first None | q_h.pkl: 0 of 12, first None
+('Outlaw', 'Killing Spree') ref [2.3, 16.5] | uv_h.pkl: 12 of 12, first 3.35 | q_h.pkl: 12 of 12, first 3.1500000000000004
+('Outlaw', 'Potion') ref [1.7] | uv_h.pkl: 0 of 12, first None | q_h.pkl: 0 of 12, first None
+('healer', 'Bloodlust') ref [3.3] | uv_h.pkl: 0 of 12, first None | q_h.pkl: 0 of 12, first None
+('healer', 'Potion') ref [24.1] | uv_h.pkl: 0 of 12, first None | q_h.pkl: 0 of 12, first None
+('tank', 'Niuzao') ref [-0.9] | uv_h.pkl: 12 of 12, first 0.95 | q_h.pkl: 12 of 12, first 1.7000000000000002

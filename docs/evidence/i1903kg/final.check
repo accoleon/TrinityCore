@@ -1,0 +1,8 @@
+db world "SELECT COUNT(*) FROM updates WHERE name LIKE '2026_12_22_9%'" == 0
+db world "SELECT COUNT(*) FROM updates WHERE name = '2026_12_22_25_world_warrior_spent_buff_procs.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId IN (334783,456120)" == 2
+db world "SELECT COUNT(*) FROM creature WHERE map = 2825" == 330
+db world "SELECT COUNT(*) FROM information_schema.tables WHERE table_name LIKE 'gz_removed%'" == 0
+db "SELECT COUNT(*) FROM characters WHERE name LIKE 'Viadok%' OR name LIKE 'Kukokarn%' OR name LIKE 'Tuflashor%' OR name LIKE 'Tretrarrei%' OR name LIKE 'Saedragli%'" == 0
+log Server.log "FATAL|Missing name|ASSERT" == 0
+log DBErrors.log "334783|456120" == 0

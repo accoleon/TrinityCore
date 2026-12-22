@@ -5820,12 +5820,23 @@ class spell_item_liquid_luster : public AuraScript
         return ValidateSpellInfo({ SPELL_LUSTROUS_GLEAM });
     }
 
-    void HandlePeriodic(AuraEffect const* aurEff)
+    void AddGleam(AuraEffect const* aurEff) const
     {
-        PreventDefaultAction();
         CastSpellExtraArgs args(aurEff);
         args.AddSpellMod(SPELLVALUE_BASE_POINT0, aurEff->GetAmount());
         GetTarget()->CastSpell(GetTarget(), SPELL_LUSTROUS_GLEAM, args);
+    }
+
+    // The drink itself applies the first stack: Warcraft Logs shows stacks at 0, 6, 12, 18 and 24 s.
+    void HandleApply(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/) const
+    {
+        AddGleam(aurEff);
+    }
+
+    void HandlePeriodic(AuraEffect const* aurEff)
+    {
+        PreventDefaultAction();
+        AddGleam(aurEff);
     }
 
     // The Versatility lasts "while this potion is active": the Warcraft Logs reference drops Lustrous Gleam in the same
@@ -5837,6 +5848,7 @@ class spell_item_liquid_luster : public AuraScript
 
     void Register() override
     {
+        AfterEffectApply += AuraEffectApplyFn(spell_item_liquid_luster::HandleApply, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL);
         OnEffectPeriodic += AuraEffectPeriodicFn(spell_item_liquid_luster::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL);
         AfterEffectRemove += AuraEffectRemoveFn(spell_item_liquid_luster::HandleRemove, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL);
     }

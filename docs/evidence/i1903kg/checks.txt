@@ -1,0 +1,65 @@
+== offline tests, new work directory, on e678786cf76a63f43661709b89784f09b9923766
+===============================================================================
+All tests passed (750309 assertions in 845 test cases)
+
+== rotation-dsl-tree
+check-engine: arity declared on 68 of 228 gate(s)
+check-engine: /home/accoleon/wowmidnight-runtime/stacks/active/i1903kg/tree/src/server/game/Bots/BotRotationMgr.cpp - the declared vocabulary agrees
+check-spells: 4443 literal spell id(s), 3401 class-checked; findings: no-owner 13
+ok    dslcheck.py --check-engine
+rotation migrations: 2026_12_18_01_characters_bot_rotation_generated.sql carries all 54 row(s) of the source (sql/updates/characters/master)
+ok    compile_dsl.py --verify-migrations
+exit 0
+== dslcheck-pool
+ok    dslcheck/dslview carry the cast `pool` tail
+ok    compile_dsl round-trips the `pool` tail
+exit 0
+== dslcheck-siblings
+ok    dslcheck reads BotRotationMgr*.{h,cpp} siblings
+exit 0
+== dslview-kits
+ok    dslview expands _kits includes
+exit 0
+== bot-state-teardown
+PASS  trinitycore slice/i1903kg: 0 finding(s)
+bot-state-teardown: ok (0 failing)
+exit 0
+== bot-event-log-schema
+PASS  trinitycore slice/i1903kg vs merge-base with bots: schema unchanged (v8)
+PASS  trinitycore slice/i1903kg-restore vs merge-base with bots: schema unchanged (v8)
+PASS  trinitycore slice/i1903kg-restore2 vs merge-base with bots: schema unchanged (v8)
+PASS  trinitycore slice/i1903kg-wave-a vs merge-base with bots: schema unchanged (v8)
+PASS  trinitycore slice/i1903kg-wave-b vs merge-base with bots: schema unchanged (v8)
+PASS  trinitycore slice/i1903kg-wave-base vs merge-base with bots: schema unchanged (v8)
+PASS  trinitycore slice/i1903kg-wave-c vs merge-base with bots: schema unchanged (v8)
+PASS  trinitycore slice/i1903kg-wave-d vs merge-base with bots: schema unchanged (v8)
+bot-event-log-schema: ok (0 failing)
+exit 0
+== wow-sql-migration check --stack i1903kg
+world files=925 applied=925 pending=0 newest=2026_12_22_25_world_warrior_spent_buff_procs.sql
+characters files=371 applied=371 pending=0 newest=2026_12_22_05_characters_bot_hazard_spell_area_by_centre.sql
+auth files=53 applied=53 pending=0 newest=2026_12_19_00_auth.sql
+hotfixes files=30 applied=30 pending=0 newest=2026_12_13_00_hotfixes.sql
+verdict: ok
+== wow-sql-migration check --stack live
+world files=925 applied=924 pending=1 newest=2026_12_22_16_world_spec_split_passives.sql
+characters files=371 applied=371 pending=0 newest=2026_12_22_05_characters_bot_hazard_spell_area_by_centre.sql
+auth files=53 applied=53 pending=0 newest=2026_12_19_00_auth.sql
+hotfixes files=30 applied=30 pending=0 newest=2026_12_13_00_hotfixes.sql
+WARNING drift 2026_12_18_01_characters_bot_rotation_generated.sql (recorded 9D70679EE1739029885235069AF082D87C2C7E2A, actual b53f822bb5b5d578b6f96d37c7fd219a7f4932a0)
+verdict: ok
+== tidy gate --base 695efd33500 --tip slice/i1903kg (the commit slice/i1903kf pointed at; that branch name is gone)
+tidy: 15 of 15 TU(s) compared in 139 s: 0 new, 36 existing, 0 suppressed
+rc=0
+== final.check
+PASS  1  db  0 == 0  SELECT COUNT(*) FROM updates WHERE name LIKE '2026_12_22_9%'
+PASS  2  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name = '2026_12_22_25_wor
+PASS  3  db  2 == 2  SELECT COUNT(*) FROM spell_proc WHERE SpellId IN (334783,456
+PASS  4  db  330 == 330  SELECT COUNT(*) FROM creature WHERE map = 2825
+PASS  5  db  0 == 0  SELECT COUNT(*) FROM information_schema.tables WHERE table_n
+PASS  6  db  0 == 0  SELECT COUNT(*) FROM characters WHERE name LIKE 'Viadok%' OR
+PASS  7  log  0 == 0  FATAL|Missing name|ASSERT
+PASS  8  log  0 == 0  334783|456120
+check: 8 passed, 0 failed
+== running rev
+rev ok: i1903kg runs e678786cf76a (its tree HEAD)

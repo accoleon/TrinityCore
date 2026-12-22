@@ -2491,8 +2491,8 @@ namespace BotRotationDsl
         }
 
         /// `enemy_cluster(radius, range[, untagged])`: the fighting enemy within \a range yd and line of sight of the bot whose
-        /// \a radius circle holds the most fighting enemies (ties: the nearer), the aim of a targeted area spell at a drawn
-        /// pack; with \a untagged only the enemies the bot has not hit yet (no threat from it: a creature that engages it by
+        /// \a radius circle holds the most fighting enemies (ties: the nearer), the bot's victim before one whose circle holds
+        /// little more (`BotGatherKit::AimCluster`): the aim of a targeted area spell at a drawn pack; with \a untagged only the enemies the bot has not hit yet (no threat from it: a creature that engages it by
         /// proximity lists it at 0) are counted, the aim of a tag. \a count is that circle's count, the centre included when it counts (0 with none).
         Unit* FindEnemyCluster(Player* bot, float radius, float range, bool untagged, int64& count)
         {
@@ -2511,7 +2511,9 @@ namespace BotRotationDsl
                 candidates.push_back(unit);
             }
             std::size_t n = 0;
-            std::size_t const best = BotGatherKit::BestCluster(points, radius, range, n);
+            std::size_t const aim = untagged ? candidates.size()
+                : std::size_t(std::find(candidates.begin(), candidates.end(), bot->GetVictim()) - candidates.begin());
+            std::size_t const best = BotGatherKit::AimCluster(points, radius, range, aim, n);
             if (best >= candidates.size())
                 return nullptr;
             count = int64(n);

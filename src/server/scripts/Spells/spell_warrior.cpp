@@ -1831,8 +1831,17 @@ class spell_warr_mortal_strike : public SpellScript
         });
     }
 
+    // Sweeping Strikes adds no target to the Mortal Strikes Bladestorm triggers (Unhinged 386628), and they spend none of its
+    // stacks.
+    void ClearChain(std::list<WorldObject*>& targets) const
+    {
+        if (GetSpell()->IsTriggered())
+            targets.clear();
+    }
+
     void Register() override
     {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_warr_mortal_strike::ClearChain, EFFECT_0, TARGET_UNIT_TARGET_ENEMY);
         OnEffectHitTarget += SpellEffectFn(spell_warr_mortal_strike::HandleMortalWounds, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
     }
 };
@@ -3301,13 +3310,20 @@ class spell_warr_slayers_dominance : public AuraScript
         return procSpell && procSpell->GetSpellInfo()->Id == SPELL_WARRIOR_CLEAVE;
     }
 
-    // The target of a Slayer's Strike rolled on \a target: a Cleave target wherever the Cleave reached it, any other when it
-    // stands in melee reach, else the warrior's victim in melee reach, else the nearest enemy attacking the warrior in melee
-    // reach, else none.
+    // The target of a Slayer's Strike rolled on \a target. After a Cleave: the warrior's victim within the Cleave's reach
+    // ("your primary target"), whichever enemy the roll was on, as in Warcraft Logs, else the enemy rolled on. After any other
+    // ability: its target in melee reach, else the warrior's victim in melee reach, else the nearest enemy attacking the
+    // warrior in melee reach, else none.
     static Unit* StrikeTarget(Unit* actor, Unit* target, bool cleave)
     {
         if (cleave)
+        {
+            constexpr float CLEAVE_YARDS = 8.0f;
+            Unit* const primary = actor->GetVictim();
+            if (primary && primary->IsAlive() && actor->IsValidAttackTarget(primary) && actor->IsWithinCombatRange(primary, CLEAVE_YARDS))
+                return primary;
             return target && target->IsAlive() ? target : nullptr;
+        }
         if (target && target->IsAlive() && actor->IsWithinMeleeRange(target))
             return target;
         Unit* const victim = actor->GetVictim();
@@ -3333,7 +3349,7 @@ class spell_warr_slayers_dominance : public AuraScript
         if (!actor || !target || target == actor || (!cleave && target != actor->GetVictim()))
             return false;
         // A victim another ability reached from range does not roll: Slayer's Strike is a melee-range strike (RangeIndex 2).
-        // Every Cleave target rolls and is struck where the Cleave reached it (its cone reaches 8 yd), as in Warcraft Logs.
+        // Every Cleave target rolls, wherever the Cleave reached it (its cone reaches 8 yd), as in Warcraft Logs.
         if (!StrikeTarget(actor, target, cleave))
             return false;
 
@@ -3353,7 +3369,8 @@ class spell_warr_slayers_dominance : public AuraScript
         Player const* player = actor->ToPlayer();
         bool const arms = player && player->GetPrimarySpecialization() == ChrSpecialization::WarriorArms;
         AuraEffect const* chance = GetEffect(arms ? EFFECT_1 : EFFECT_0);
-        bool const procs = chance && roll_chance(chance->GetAmountAsInt());
+        // Pseudo-random: the chance grows with the rolls since the last strike and averages the talent's percent.
+        bool const procs = chance && roll_chance(float(chance->GetAmount()), _rng);
         if (cleave)
             TC_LOG_DEBUG("spells.warrior", "Slayer's Dominance 444767: {} Cleave roll on {}{} -> {}", actor->GetName(), target->GetName(),
                 target == actor->GetVictim() ? " (victim)" : "", procs ? "Slayer's Strike" : "no");
@@ -3399,6 +3416,7 @@ class spell_warr_slayers_dominance : public AuraScript
     }
 
     int32 _slayersStrikes = 0;
+    PseudoRandomDistributionState _rng;
 };
 
 // Overwhelmed 445836: "Taking $w1% more damage from $@auracaster", one percent per stack (CumulativeAura 5). Each new

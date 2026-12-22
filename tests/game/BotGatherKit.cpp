@@ -68,6 +68,23 @@ TEST_CASE("Gather kit: the untagged cluster counts only the creatures not yet hi
     REQUIRE(best == 5);   // the nearest centre whose circle holds both
 }
 
+TEST_CASE("Gather kit: a targeted area ability stays on the enemy the caster fights", "[botgatherkit]")
+{
+    std::vector<BotGatherKit::Point> points = { At(12.0f, 0.0f), At(0.0f, 0.0f), At(13.0f, 0.0f), At(5.0f, 0.0f), At(14.0f, 0.0f), At(15.0f, 0.0f) };
+    std::size_t count = 0;
+    // The circle round (12, 0) holds five, the one round the victim (0, 0) two: three more is worth leaving it.
+    REQUIRE(BotGatherKit::AimCluster(points, 8.0f, 15.0f, 1, count) == 0);
+    REQUIRE(count == 5);
+    points.pop_back();
+    // Two more is not.
+    REQUIRE(BotGatherKit::AimCluster(points, 8.0f, 15.0f, 1, count) == 1);
+    REQUIRE(count == 2);
+    // No victim, or one out of range: the cluster.
+    REQUIRE(BotGatherKit::AimCluster(points, 8.0f, 15.0f, points.size(), count) == 3);
+    points[1] = At(-16.0f, 0.0f);
+    REQUIRE(BotGatherKit::AimCluster(points, 8.0f, 15.0f, 1, count) == 0);
+}
+
 TEST_CASE("Gather kit: a dash waits for the heels or a long leg, spaced, and keeps a charge only when asked", "[botgatherkit]")
 {
     REQUIRE(BotGatherKit::DashPace(1, 5.0f, 0, 2, false) == Pace::Heels);

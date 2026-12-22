@@ -1,0 +1,2 @@
+#!/bin/bash
+PYTHONPATH=/home/accoleon/wowmidnight-runtime/evidence/i1903kg/work/rd exec nice -n 19 /home/accoleon/wowmidnight-runtime/evidence/i1903jo/work/venv/bin/python -B "$@"

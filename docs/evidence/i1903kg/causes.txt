@@ -1,0 +1,107 @@
+
+tank: ref 5.2M ours 2.7M
+  Tiger Palm                   6.0 hits    239k crit  33% base    179k =  1.43M |   2.8 hits    224k crit  56% base    143k =  0.63M | gap  0.80  base ratio 0.80
+  Empty Barrel                 5.0 hits     89k crit  40% base     64k =  0.45M |   0.7 hits     46k crit  25% base     37k =  0.03M | gap  0.41  base ratio 0.58
+  Keg Smash                    7.0 hits     65k crit  43% base     46k =  0.46M |   6.7 hits     17k crit  41% base     12k =  0.11M | gap  0.34  base ratio 0.26
+  Breath of Fire               8.0 hits     44k crit  75% base     25k =  0.35M |   6.0 hits      9k crit  47% base      6k =  0.06M | gap  0.30  base ratio 0.25
+  Coalescence*                30.0 hits      8k crit   0% base      8k =  0.24M |  17.2 hits      3k crit   0% base      3k =  0.04M | gap  0.19  base ratio 0.32
+  Blackout Kick                7.0 hits     58k crit  43% base     41k =  0.41M |   5.3 hits     54k crit  48% base     36k =  0.29M | gap  0.12  base ratio 0.89
+  melee                       14.0 hits     19k crit  43% base     13k =  0.26M |  11.5 hits     15k crit  43% base     10k =  0.17M | gap  0.09  base ratio 0.79
+  Harmonic Surge               6.0 hits     76k crit  50% base     50k =  0.45M |   3.2 hits    121k crit  55% base     78k =  0.38M | gap  0.07  base ratio 1.55
+  Special Delivery            10.0 hits     17k crit  50% base     11k =  0.17M |  19.4 hits     13k crit  39% base      9k =  0.26M | gap -0.09  base ratio 0.84
+
+Feral: ref 10.8M ours 6.8M
+  Ferocious Bite               9.0 hits    308k crit  44% base    213k =  2.77M |   3.8 hits    266k crit  42% base    187k =  1.00M | gap  1.77  base ratio 0.88
+  Rake*                       21.0 hits     69k crit  48% base     47k =  1.45M |   1.8 hits     46k crit  82% base     25k =  0.08M | gap  1.37  base ratio 0.54
+  Rip*                        30.0 hits     61k crit  50% base     40k =  1.82M |  26.5 hits     51k crit  44% base     35k =  1.36M | gap  0.46  base ratio 0.88
+  Frantic Frenzy*              9.0 hits    103k crit  33% base     78k =  0.93M |   6.1 hits     83k crit  37% base     60k =  0.50M | gap  0.43  base ratio 0.78
+  melee                       50.0 hits     15k crit  54% base     10k =  0.76M |  38.6 hits     13k crit  43% base      9k =  0.48M | gap  0.27  base ratio 0.89
+  Rake                         3.0 hits     75k crit  33% base     57k =  0.23M |   0.3 hits     42k crit  75% base     24k =  0.01M | gap  0.21  base ratio 0.42
+  Dreadful Wound*             11.0 hits     47k crit  73% base     27k =  0.52M |  10.3 hits     34k crit  41% base     24k =  0.35M | gap  0.17  base ratio 0.87
+  Tear*                       12.0 hits     26k crit  33% base     20k =  0.31M |  12.6 hits     23k crit  40% base     17k =  0.29M | gap  0.02  base ratio 0.85
+  Rampant Ferocity             0.0 hits      0k crit   0% base      0k =  0.00M |   2.1 hits     58k crit  40% base     41k =  0.12M | gap -0.12  base ratio 0.00
+  Ravage                       4.0 hits    258k crit   0% base    258k =  1.03M |   6.2 hits    290k crit  43% base    202k =  1.79M | gap -0.76  base ratio 0.78
+
+Arms: ref 12.7M ours 5.3M
+  Slayer's Strike             17.0 hits    124k crit  47% base     84k =  2.11M |   2.5 hits     98k crit  40% base     70k =  0.24M | gap  1.86  base ratio 0.83
+  Execute                     11.0 hits    216k crit  82% base    119k =  2.38M |   4.2 hits    148k crit  66% base     89k =  0.62M | gap  1.76  base ratio 0.75
+  Mortal Strike               10.0 hits    126k crit  40% base     90k =  1.26M |   5.2 hits    106k crit  49% base     71k =  0.55M | gap  0.70  base ratio 0.79
+  Heroic Strike                4.0 hits    255k crit  50% base    170k =  1.02M |   1.9 hits    209k crit  70% base    123k =  0.40M | gap  0.62  base ratio 0.72
+  Overpower                    6.0 hits    173k crit  50% base    115k =  1.04M |   3.4 hits    138k crit  49% base     92k =  0.47M | gap  0.57  base ratio 0.80
+  Perfected Guillotine         3.0 hits    195k crit  33% base    146k =  0.59M |   1.7 hits     65k crit  14% base     57k =  0.11M | gap  0.47  base ratio 0.39
+  Reap the Storm              11.0 hits     80k crit  36% base     59k =  0.88M |   6.5 hits     71k crit  46% base     49k =  0.46M | gap  0.42  base ratio 0.83
+  melee                       21.0 hits     37k crit  29% base     29k =  0.78M |  13.6 hits     34k crit  46% base     23k =  0.46M | gap  0.32  base ratio 0.80
+  Cleave                      10.0 hits     59k crit  60% base     37k =  0.59M |   7.8 hits     41k crit  48% base     28k =  0.32M | gap  0.28  base ratio 0.74
+  Deep Wounds*                30.0 hits     18k crit  40% base     13k =  0.55M |  22.3 hits     13k crit  50% base      8k =  0.28M | gap  0.27  base ratio 0.64
+  Bladestorm                  20.0 hits     33k crit  30% base     26k =  0.67M |  13.4 hits     33k crit  51% base     22k =  0.44M | gap  0.23  base ratio 0.84
+  Slam                         6.0 hits    105k crit  50% base     70k =  0.63M |   5.7 hits     82k crit  56% base     52k =  0.46M | gap  0.17  base ratio 0.75
+  Concussive Slam              0.0 hits      0k crit   0% base      0k =  0.00M |   8.7 hits     12k crit  63% base      7k =  0.11M | gap -0.11  base ratio 0.00
+  Dreadnaught                  0.0 hits      0k crit   0% base      0k =  0.00M |   3.8 hits     34k crit  58% base     21k =  0.13M | gap -0.13  base ratio 0.00
+
+Outlaw: ref 11.4M ours 5.1M
+  Between the Eyes            11.0 hits    204k crit  73% base    118k =  2.25M |   4.8 hits    138k crit  47% base     94k =  0.67M | gap  1.58  base ratio 0.80
+  Killing Spree               18.0 hits     93k crit  44% base     64k =  1.67M |   9.2 hits     46k crit  35% base     34k =  0.42M | gap  1.25  base ratio 0.53
+  melee                      111.0 hits     16k crit  65% base     10k =  1.77M |  66.5 hits     12k crit  49% base      8k =  0.79M | gap  0.97  base ratio 0.83
+  Main Gauche                 26.0 hits     45k crit  58% base     29k =  1.18M |  16.7 hits     29k crit  36% base     21k =  0.49M | gap  0.69  base ratio 0.75
+  Dispatch (Coup de Grace)     6.0 hits     88k crit  67% base     53k =  0.53M |   2.8 hits     67k crit  45% base     46k =  0.18M | gap  0.35  base ratio 0.86
+  Dispatch                     3.0 hits    250k crit 100% base    125k =  0.75M |   4.2 hits    105k crit  35% base     78k =  0.45M | gap  0.30  base ratio 0.62
+  Blade Rush                   4.0 hits    119k crit  25% base     95k =  0.48M |   2.9 hits     75k crit  57% base     48k =  0.22M | gap  0.26  base ratio 0.50
+  Perfected Guillotine         1.0 hits    341k crit 100% base    171k =  0.34M |   1.3 hits    106k crit  40% base     76k =  0.13M | gap  0.21  base ratio 0.44
+  Blade Flurry                23.0 hits     43k crit   9% base     40k =  1.00M |  43.2 hits     19k crit   3% base     18k =  0.81M | gap  0.19  base ratio 0.46
+  Unseen Blade                 5.0 hits     70k crit  40% base     50k =  0.35M |   4.0 hits     45k crit  38% base     33k =  0.18M | gap  0.17  base ratio 0.66
+  Sinister Strike              6.0 hits     38k crit  50% base     26k =  0.23M |   4.8 hits     21k crit  48% base     14k =  0.10M | gap  0.13  base ratio 0.54
+  Instant Poison              69.0 hits      3k crit  45% base      2k =  0.20M |  51.2 hits      2k crit  37% base      1k =  0.10M | gap  0.10  base ratio 0.72
+==== last wave
+
+tank: ref 5.2M ours 3.0M
+  Tiger Palm                   6.0 hits    239k crit  33% base    179k =  1.43M |   2.4 hits    192k crit  38% base    139k =  0.46M | gap  0.97  base ratio 0.78
+  Breath of Fire               8.0 hits     44k crit  75% base     25k =  0.35M |   6.2 hits      9k crit  44% base      6k =  0.06M | gap  0.29  base ratio 0.25
+  Keg Smash                    7.0 hits     65k crit  43% base     46k =  0.46M |   6.2 hits     29k crit  32% base     22k =  0.18M | gap  0.27  base ratio 0.48
+  Empty Barrel                 5.0 hits     89k crit  40% base     64k =  0.45M |   3.6 hits     83k crit  49% base     56k =  0.30M | gap  0.15  base ratio 0.87
+  Coalescence*                30.0 hits      8k crit   0% base      8k =  0.24M |  19.7 hits      5k crit   0% base      5k =  0.09M | gap  0.14  base ratio 0.59
+  Blackout Kick                7.0 hits     58k crit  43% base     41k =  0.41M |   4.7 hits     57k crit  52% base     38k =  0.27M | gap  0.14  base ratio 0.93
+  melee                       14.0 hits     19k crit  43% base     13k =  0.26M |  10.5 hits     15k crit  40% base     11k =  0.16M | gap  0.10  base ratio 0.82
+  Harmonic Surge               6.0 hits     76k crit  50% base     50k =  0.45M |   3.2 hits    120k crit  41% base     85k =  0.39M | gap  0.06  base ratio 1.69
+  Special Delivery            10.0 hits     17k crit  50% base     11k =  0.17M |  19.9 hits     13k crit  38% base     10k =  0.27M | gap -0.10  base ratio 0.86
+
+Feral: ref 10.8M ours 7.2M
+  Ferocious Bite               9.0 hits    308k crit  44% base    213k =  2.77M |   4.4 hits    261k crit  47% base    177k =  1.15M | gap  1.62  base ratio 0.83
+  Rake*                       21.0 hits     69k crit  48% base     47k =  1.45M |   4.2 hits     54k crit  84% base     29k =  0.23M | gap  1.23  base ratio 0.63
+  Rip*                        30.0 hits     61k crit  50% base     40k =  1.82M |  23.8 hits     54k crit  47% base     37k =  1.28M | gap  0.53  base ratio 0.91
+  Frantic Frenzy*              9.0 hits    103k crit  33% base     78k =  0.93M |   6.1 hits     88k crit  48% base     59k =  0.53M | gap  0.40  base ratio 0.76
+  melee                       50.0 hits     15k crit  54% base     10k =  0.76M |  40.4 hits     13k crit  44% base      9k =  0.53M | gap  0.23  base ratio 0.93
+  Rake                         3.0 hits     75k crit  33% base     57k =  0.23M |   0.7 hits     41k crit  50% base     27k =  0.03M | gap  0.20  base ratio 0.48
+  Dreadful Wound*             11.0 hits     47k crit  73% base     27k =  0.52M |  10.1 hits     37k crit  47% base     25k =  0.38M | gap  0.14  base ratio 0.93
+  Tear*                       12.0 hits     26k crit  33% base     20k =  0.31M |  10.2 hits     22k crit  41% base     16k =  0.23M | gap  0.09  base ratio 0.80
+  Rampant Ferocity             0.0 hits      0k crit   0% base      0k =  0.00M |   1.5 hits     66k crit  61% base     41k =  0.10M | gap -0.10  base ratio 0.00
+  Ravage                       4.0 hits    258k crit   0% base    258k =  1.03M |   5.7 hits    337k crit  46% base    231k =  1.91M | gap -0.88  base ratio 0.90
+
+Arms: ref 12.7M ours 6.8M
+  Execute                     11.0 hits    216k crit  82% base    119k =  2.38M |   4.3 hits    167k crit  75% base     95k =  0.72M | gap  1.66  base ratio 0.80
+  Slayer's Strike             17.0 hits    124k crit  47% base     84k =  2.11M |   9.3 hits    104k crit  39% base     75k =  0.97M | gap  1.13  base ratio 0.89
+  Heroic Strike                4.0 hits    255k crit  50% base    170k =  1.02M |   2.5 hits    199k crit  60% base    124k =  0.50M | gap  0.52  base ratio 0.73
+  Mortal Strike               10.0 hits    126k crit  40% base     90k =  1.26M |   6.8 hits    111k crit  48% base     76k =  0.76M | gap  0.49  base ratio 0.84
+  Perfected Guillotine         3.0 hits    195k crit  33% base    146k =  0.59M |   1.5 hits    117k crit  56% base     75k =  0.18M | gap  0.41  base ratio 0.51
+  Overpower                    6.0 hits    173k crit  50% base    115k =  1.04M |   4.9 hits    130k crit  63% base     80k =  0.64M | gap  0.40  base ratio 0.69
+  Reap the Storm              11.0 hits     80k crit  36% base     59k =  0.88M |   6.5 hits     77k crit  51% base     51k =  0.50M | gap  0.38  base ratio 0.86
+  melee                       21.0 hits     37k crit  29% base     29k =  0.78M |  14.3 hits     33k crit  39% base     24k =  0.47M | gap  0.31  base ratio 0.82
+  Cleave                      10.0 hits     59k crit  60% base     37k =  0.59M |   8.0 hits     38k crit  46% base     26k =  0.30M | gap  0.29  base ratio 0.70
+  Bladestorm                  20.0 hits     33k crit  30% base     26k =  0.67M |  12.2 hits     33k crit  52% base     22k =  0.41M | gap  0.26  base ratio 0.85
+  Deep Wounds*                30.0 hits     18k crit  40% base     13k =  0.55M |  22.0 hits     14k crit  49% base     10k =  0.32M | gap  0.23  base ratio 0.74
+  Slam                         6.0 hits    105k crit  50% base     70k =  0.63M |   5.8 hits     93k crit  61% base     58k =  0.54M | gap  0.09  base ratio 0.83
+  Concussive Slam              0.0 hits      0k crit   0% base      0k =  0.00M |   8.9 hits     12k crit  54% base      8k =  0.11M | gap -0.11  base ratio 0.00
+  Dreadnaught                  0.0 hits      0k crit   0% base      0k =  0.00M |   4.5 hits     27k crit  61% base     17k =  0.12M | gap -0.12  base ratio 0.00
+
+Outlaw: ref 11.4M ours 5.1M
+  Between the Eyes            11.0 hits    204k crit  73% base    118k =  2.25M |   4.5 hits    139k crit  44% base     96k =  0.62M | gap  1.63  base ratio 0.81
+  Killing Spree               18.0 hits     93k crit  44% base     64k =  1.67M |   8.2 hits     49k crit  36% base     36k =  0.41M | gap  1.26  base ratio 0.56
+  melee                      111.0 hits     16k crit  65% base     10k =  1.77M |  68.3 hits     13k crit  45% base      9k =  0.87M | gap  0.90  base ratio 0.91
+  Main Gauche                 26.0 hits     45k crit  58% base     29k =  1.18M |  16.5 hits     32k crit  45% base     22k =  0.53M | gap  0.64  base ratio 0.77
+  Dispatch (Coup de Grace)     6.0 hits     88k crit  67% base     53k =  0.53M |   3.1 hits     57k crit  35% base     42k =  0.17M | gap  0.36  base ratio 0.79
+  Dispatch                     3.0 hits    250k crit 100% base    125k =  0.75M |   4.0 hits    108k crit  31% base     82k =  0.43M | gap  0.32  base ratio 0.66
+  Blade Rush                   4.0 hits    119k crit  25% base     95k =  0.48M |   2.8 hits     61k crit  24% base     49k =  0.17M | gap  0.31  base ratio 0.51
+  Blade Flurry                23.0 hits     43k crit   9% base     40k =  1.00M |  36.0 hits     20k crit   3% base     19k =  0.72M | gap  0.28  base ratio 0.49
+  Perfected Guillotine         1.0 hits    341k crit 100% base    171k =  0.34M |   0.7 hits     95k crit  25% base     76k =  0.06M | gap  0.28  base ratio 0.44
+  Sinister Strike              6.0 hits     38k crit  50% base     26k =  0.23M |   6.2 hits     20k crit  39% base     14k =  0.12M | gap  0.11  base ratio 0.56
+  Instant Poison              69.0 hits      3k crit  45% base      2k =  0.20M |  50.8 hits      2k crit  40% base      2k =  0.11M | gap  0.09  base ratio 0.77
+  Unseen Blade                 5.0 hits     70k crit  40% base     50k =  0.35M |   5.6 hits     49k crit  42% base     35k =  0.27M | gap  0.08  base ratio 0.69
