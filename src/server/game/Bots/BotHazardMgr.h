@@ -596,8 +596,9 @@ namespace BotHazard
     bool GroundAt(Player const* bot, std::vector<Hazard> const& hazards, float x, float y);
 
     /// Where a bearer waits when no spot is better than any other: with a cast_members cast (\a atEnd) at the spot it had, else where it
-    /// stands; nothing for a carried aura, which is walked again at the next update.
-    TC_GAME_API Optional<std::pair<float, float>> HeldDrop(bool atEnd, bool hadSpot, std::pair<float, float> spot, std::pair<float, float> bot);
+    /// stands; a carried aura about to land clear of every member (\a landsClear) where it stands, any other is walked again at the next update.
+    TC_GAME_API Optional<std::pair<float, float>> HeldDrop(bool atEnd, bool hadSpot, std::pair<float, float> spot, std::pair<float, float> bot,
+        bool landsClear = false);
 
     /// Whether the straight walk from the bot to (\a x, \a y) crosses a ground shape of `grounds` the bot stands outside.
     TC_GAME_API bool WalkCrosses(EscapeQuery const& grounds, float x, float y);

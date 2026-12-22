@@ -3290,8 +3290,10 @@ bool BotHazard::WalkCrosses(EscapeQuery const& grounds, float x, float y)
     return WalkCrossesOtherShape(grounds, x, y);
 }
 
-Optional<std::pair<float, float>> BotHazard::HeldDrop(bool atEnd, bool hadSpot, std::pair<float, float> spot, std::pair<float, float> bot)
+Optional<std::pair<float, float>> BotHazard::HeldDrop(bool atEnd, bool hadSpot, std::pair<float, float> spot, std::pair<float, float> bot, bool landsClear)
 {
+    if (!atEnd && landsClear)
+        return bot;
     if (!atEnd)
         return {};
     return hadSpot ? spot : bot;

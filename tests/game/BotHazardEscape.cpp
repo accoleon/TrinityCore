@@ -846,6 +846,8 @@ TEST_CASE("A marked member without a better spot keeps the one it has until the 
     REQUIRE((BotHazard::HeldDrop(true, true, spot, bot) == spot));
     REQUIRE((BotHazard::HeldDrop(true, false, spot, bot) == bot));
     REQUIRE_FALSE(BotHazard::HeldDrop(false, true, spot, bot).has_value());
+    // An aura about to land where no member stands is not carried back among them.
+    REQUIRE((BotHazard::HeldDrop(false, true, spot, bot, true) == bot));
 }
 
 TEST_CASE("The marks of a cast are those of its caster in its own instance", "[Bots][hazard]")

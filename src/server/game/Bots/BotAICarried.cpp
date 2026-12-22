@@ -839,8 +839,13 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
                     .Bool("anchor", anchor != nullptr).UInt("gather", uint32(query.Gather.size())).Emit();
             }
             // Released, the bearer of a cast that is about to land would walk back among the others with it.
+            constexpr int32 CARRIED_LANDS_MS = 2000;
+            constexpr float CARRIED_LANDS_CLEAR_YD = 0.5f;
+            float const nearestYd = nearestMemberYd(query.Base.BotX, query.Base.BotY);
+            bool const landsClear = carried.RemainingMs <= CARRIED_LANDS_MS
+                && (nearestYd < 0.0f || nearestYd > carried.Radius + me->GetCombatReach() + CARRIED_LANDS_CLEAR_YD);
             if (Optional<std::pair<float, float>> const held = BotHazard::HeldDrop(atEnd, _carriedHasSpot, { _carriedX, _carriedY },
-                { query.Base.BotX, query.Base.BotY }))
+                { query.Base.BotX, query.Base.BotY }, landsClear))
             {
                 _carriedHasSpot = true;
                 _carriedX = held->first;
