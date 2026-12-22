@@ -164,3 +164,26 @@ TEST_CASE("Way: a member that stepped back before a patrol waits until it has pa
     CHECK(GoesOn(true, BACK_MS, { patrol }, point));
     CHECK(GoesOn(true, 200, { patrol }, { 0.0f, 20.0f, 0.0f }));
 }
+
+TEST_CASE("Way: the search over the floor leads out of a pocket the puller's search does not", "[botway]")
+{
+    using namespace BotPullApproach;
+    // Packs close three sides of the member's place; the goal lies behind them, and the way back out leads far round.
+    std::vector<Threat> threats;
+    for (float y = -36.0f; y <= 36.0f; y += 12.0f)
+        threats.push_back({ 25.0f, y, 12.0f, uint64(threats.size() + 1) });
+    for (float x = -24.0f; x <= 12.0f; x += 12.0f)
+        for (float const y : { -36.0f, 36.0f })
+            threats.push_back({ x, y, 12.0f, uint64(threats.size() + 1) });
+    FloorStep const flat = [](Point, Floor const&, Point, Floor& end) { end.Z = 0.0f; return true; };
+    Point const from{ 0.0f, 0.0f };
+    Point const to{ 55.0f, 0.0f };
+    REQUIRE_FALSE(Round(from, 0.0f, to, threats, flat).Found);
+    RoundWay const way = Round(from, 0.0f, to, threats, flat, BotWayRules::FloorSearch());
+    REQUIRE(way.Found);
+    std::vector<Point> walk;
+    for (WalkPoint const& point : way.Waypoints)
+        walk.emplace_back(point.X, point.Y);
+    walk.push_back(to);
+    REQUIRE(FirstOnWalk(from, walk, threats) == -1);
+}

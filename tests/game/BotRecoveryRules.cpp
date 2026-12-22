@@ -463,3 +463,12 @@ TEST_CASE("BotRecoveryRules: a wiped boss fight holds its corpses together from 
     view.LastDeathMs = 180000;
     REQUIRE(DecideDeath(view) == DeathCall::Release);
 }
+
+TEST_CASE("BotRecoveryRules: a fought pull that went home is let go at the resume", "[BotRecoveryRules]")
+{
+    // Three creatures of the wiped pull stand at home again: it is picked anew, not chased.
+    REQUIRE(LetsPullGo(true, 3, 0));
+    REQUIRE_FALSE(LetsPullGo(true, 3, 1));
+    REQUIRE_FALSE(LetsPullGo(true, 0, 0));
+    REQUIRE_FALSE(LetsPullGo(false, 3, 0));
+}

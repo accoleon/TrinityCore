@@ -17,6 +17,7 @@
 
 #include "tc_catch2.h"
 #include "BotCarryRules.h"
+#include "BotPullApproach.h"
 
 TEST_CASE("Carry rules: a creature that hits the whole party is not kept beside a boss", "[botcarry]")
 {
@@ -103,4 +104,19 @@ TEST_CASE("Carry rules: the puller's walk that stays shut ends the wait, one shu
     CHECK_FALSE(shut.Ends(17000));
     shut.Note(20000);
     CHECK_FALSE(shut.Ends(20100));
+}
+
+TEST_CASE("BotCarryRules: a run back goes round the packs the route left alive", "[BotCarryRules]")
+{
+    // Beside the tank a member follows it; apart from it, and after a wipe (the tank too), it looks out for itself.
+    CHECK_FALSE(BotCarryRules::GoesRoundAll(false, 12.0f, 30.0f));
+    CHECK_FALSE(BotCarryRules::GoesRoundAll(false, -1.0f, 30.0f));
+    CHECK(BotCarryRules::GoesRoundAll(false, 45.0f, 30.0f));
+    CHECK(BotCarryRules::GoesRoundAll(true, 12.0f, 30.0f));
+    CHECK(BotCarryRules::GoesRoundAll(true, -1.0f, 30.0f));
+    // The run back from Den of Nalorakk's entrance: the tank's way passes the Matriarchs' pack outside their reach, the walk to a point
+    // farther along it does not.
+    std::vector<BotPullApproach::Threat> const pack = { { 4221.7f, -5487.2f, 16.5f, 1 } };
+    CHECK(BotPullApproach::FirstOnWalk({ 4234.0f, -5461.0f }, { { 4239.0f, -5485.0f }, { 4242.0f, -5497.0f } }, pack) == -1);
+    CHECK(BotPullApproach::FirstOnWalk({ 4221.0f, -5463.0f }, { { 4242.0f, -5497.0f } }, pack) == 0);
 }

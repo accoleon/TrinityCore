@@ -61,6 +61,13 @@ namespace BotPullApproach
         uint64 Link = 0;    // creatures of one group sharing a nonzero link aggro together (a formation whose members assist each other)
     };
 
+    /// The group (`Stop::Group`) of a creature of a gather on a route: that of its route pull \a pull on a \a named route, one for all else. What the
+    /// chain does not list (\a ordinal at its maximum) stays last.
+    constexpr uint32 GatherGroup(uint32 ordinal, bool named, uint32 pull)
+    {
+        return ordinal == UINT32_MAX ? ordinal : named ? pull : 0;
+    }
+
     /// The order the puller standing at \a from draws \a stops in (indexes into \a stops): group by group in ascending
     /// group order, each group's creatures nearest first from where the walk stands (the previous creature drawn).
     TC_GAME_API std::vector<uint32> GatherOrder(Point from, std::vector<Stop> const& stops);
@@ -203,6 +210,18 @@ namespace BotPullApproach
     {
         return healthPct < (summonerYd >= 0.0f && summonerYd <= STOP_LAST_YD ? STOP_LAST_PCT : STOP_PCT);
     }
+
+    /// Whether the puller goes after a creature of a drawn pack that did not join. Not at the last pack of a gather fought where the puller
+    /// draws it (\a tankStand) when the creature walks a path of its own (\a walks) and has left the pack, \a yd from the puller: following it
+    /// moves the fight along that path. It comes back, or is the next pull.
+    constexpr float STRAGGLER_LEFT_YD = 15.0f;
+    constexpr bool FollowsStraggler(bool tankStand, bool lastPack, bool walks, float yd)
+    {
+        return !tankStand || !lastPack || !walks || yd <= STRAGGLER_LEFT_YD;
+    }
+
+    /// Whether \a stand lies inside one of the disks of \a waiting.
+    TC_GAME_API bool StandsIn(Point stand, std::vector<Threat> const& waiting);
 
     /// Whether the pull of one pack is drawn as a gather: a route pull (no \a boss) the puller brings to a fight that still lives, when no gather
     /// of more than the committed pack is made (\a gathersMore).

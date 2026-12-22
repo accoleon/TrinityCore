@@ -188,7 +188,7 @@ namespace BotDungeonPrepRules
         return sinceMs >= maxMs ? Overlap::Long : Overlap::Goes;
     }
 
-    /// One of the next route pulls, for `BesideOf`.
+    /// The next route pull, for `ComesBeside`.
     struct NextPull
     {
         bool Living = false;            // a creature of it is left to pull
@@ -196,37 +196,14 @@ namespace BotDungeonPrepRules
         bool Boss = false;              // a boss comes with it
         bool BossHolds = false;         // the boss can be pulled now and the tank holds it with the creatures it fights
         float Yd = 0.0f;                // from the puller to its nearest creature
-        bool WayClear = true;           // the way to it wakes no other pack
         bool PatrolMeets = false;       // a patrol the route leaves out meets the party on the way
     };
-    /// Whether the \a ahead-th next route pull (0: the next one) may be brought to a fight: the search ends at a pull with a boss
-    /// the tank does not hold beside the fight, a carried one or one with nothing left, and at one a patrol meets on the way (the patrol
-    /// walks on, and the pull is asked again); a pull out of \a maxYd and a later one whose way wakes a pack are passed over.
-    enum class Beside : uint8 { Ends, Skips, Asks };
-    constexpr Beside BesideOf(NextPull const& next, std::size_t ahead, float maxYd)
+    /// Whether the next route pull may be brought to a fight, within \a maxYd: not one with a boss the tank does not hold beside the
+    /// fight, a carried one, one with nothing left, or one a patrol meets on the way (the patrol walks on, and the pull is asked again).
+    /// One that may not come is waited for: no later pull is brought before it.
+    constexpr bool ComesBeside(NextPull const& next, float maxYd)
     {
-        if (!next.Living || next.Carried || (next.Boss && !next.BossHolds) || (next.PatrolMeets && next.Yd <= maxYd))
-            return Beside::Ends;
-        return next.Yd > maxYd || (ahead && !next.WayClear) ? Beside::Skips : Beside::Asks;
-    }
-    /// The first of the \a count next route pulls that may come and \a fits beside the fight, \a count for none. \a next(k) and
-    /// \a fits(k) are asked in order, no further than needed.
-    template <class Next, class Fits>
-    std::size_t PickBeside(std::size_t count, float maxYd, Next&& next, Fits&& fits)
-    {
-        for (std::size_t k = 0; k < count; ++k)
-            switch (BesideOf(next(k), k, maxYd))
-            {
-                case Beside::Ends:
-                    return count;
-                case Beside::Skips:
-                    break;
-                case Beside::Asks:
-                    if (fits(k))
-                        return k;
-                    break;
-            }
-        return count;
+        return next.Living && !next.Carried && (!next.Boss || next.BossHolds) && !next.PatrolMeets && next.Yd <= maxYd;
     }
 
     /// A waiting creature, for `ComesWith`. \a Formation: its creature group, 0 for none.

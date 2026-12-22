@@ -478,6 +478,11 @@ namespace BotPullApproach
         return threats;
     }
 
+    bool StandsIn(Point stand, std::vector<Threat> const& waiting)
+    {
+        return std::any_of(waiting.begin(), waiting.end(), [&](Threat const& threat) { return Inside(threat, stand); });
+    }
+
     RoundWay Round(Point from, float fromZ, Point to, std::vector<Threat> const& threats, FloorStep const& step, RoundConfig const& config)
     {
         RoundWay way;

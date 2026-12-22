@@ -928,6 +928,8 @@ private:
             uint32 LetGoMs = 0;
             uint64 WalkedAt = 0;            // the number of the tank's walked point it goes to, up from there; 0: it does not follow that walk
             uint32 WalkedMs = 0;            // it looked for one last
+            std::vector<BotPullApproach::WalkPoint> Floor;  // the points still ahead of the way over the floor it follows
+            uint32 FloorMs = 0;             // it searched one last
             char const* LogResult = "";
             uint64 LogBody = 0;
         };

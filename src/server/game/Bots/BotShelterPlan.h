@@ -119,6 +119,10 @@ namespace BotShelterPlan
         return gathered ? OpenWait::None : OpenWait::Party;
     }
 
+    /// How long a member waits at the edge for the others at most. A wiped party's members come back apart, the last release and the run
+    /// from the entrance included: one that enters before them starts the cycle and stands in the hazard with no shelter in reach.
+    constexpr uint32 OpenBoundMs(bool recovering) { return recovering ? 200000 : 60000; }
+
     /// How long before the hazard the seek starts for the walks (\a walksMs) of the members out of shelter: the longest one and
     /// \a slackMs, at least \a minMs and at most the calm.
     inline uint32 LeadMs(std::vector<uint32> const& walksMs, uint32 slackMs, uint32 minMs, uint32 calmMs)

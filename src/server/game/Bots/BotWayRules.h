@@ -67,6 +67,18 @@ namespace BotWayRules
     constexpr float WALKED_APART_YD = 7.0f;
     constexpr uint32 WALKED_TRIES = 12;
 
+    /// The search over the floor of a member that stands before a standing creature with no way round of one point, again after `FLOOR_FIND_MS`:
+    /// it leads out of a pocket between packs, away from the goal first, so it may be longer and lead farther aside than a puller's.
+    constexpr uint32 FLOOR_FIND_MS = 2000;
+    inline BotPullApproach::RoundConfig FloorSearch()
+    {
+        BotPullApproach::RoundConfig config;
+        config.MarginYd = 80.0f;
+        config.MaxStretch = 4.0f;
+        config.MaxSteps = 6000;
+        return config;
+    }
+
     /// A creature nobody has pulled: its aggro radius with the margin and its walk from now on (one point when it stands).
     struct Body
     {

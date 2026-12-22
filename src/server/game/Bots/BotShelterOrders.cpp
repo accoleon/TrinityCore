@@ -56,7 +56,6 @@ namespace
     constexpr float ENTRY_PROBE_YD = 15.0f; // a member whose walk enters the hazard's area within this far stands at its edge
     constexpr uint32 ENTRY_EVAL_MS = 500;   // its wait there is decided this often
     constexpr float OPEN_TOGETHER_YD = 40.0f;  // the party is together at the edge of an area nobody is in: in the healer's reach
-    constexpr uint32 OPEN_WAIT_MS = 60000;  // a member waits this long there for the others
     constexpr std::size_t LEAVE_SHELTERS = 3; // the shelters nearest a pack that are path-tested as the fight's shelter
     constexpr float INSIDE_MARGIN_YD = 1.0f; // a member this far inside the rim has arrived
     constexpr float ON_SPOT_YD = 0.75f;     // or this near its spot
@@ -730,7 +729,7 @@ namespace
             if (!entry.OpenSinceMs)
                 entry.OpenSinceMs = entry.EvalMs;
             BotShelterPlan::OpenWait const wait = BotShelterPlan::OpensArea(tank == bot, tank != nullptr, gathered,
-                getMSTimeDiff(entry.OpenSinceMs, now), OPEN_WAIT_MS);
+                getMSTimeDiff(entry.OpenSinceMs, now), BotShelterPlan::OpenBoundMs(run.Recovery.Active));
             entry.Hold = wait != BotShelterPlan::OpenWait::None;
             why = BotShelterPlan::OpenWaitName(wait);
         }

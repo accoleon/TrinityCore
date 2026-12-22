@@ -555,6 +555,10 @@ TEST_CASE("Shelter plan: a wiped party enters the empty area behind its tank", "
     REQUIRE(BotShelterPlan::OpensArea(false, false, false, 0, 60000) == Party);
     REQUIRE(BotShelterPlan::OpensArea(false, false, true, 0, 60000) == None);
     REQUIRE(BotShelterPlan::OpensArea(false, true, false, 60000, 60000) == None);
+    // After a wipe the tank is still on its run from the entrance 60 s later: the members at the edge wait on.
+    REQUIRE(BotShelterPlan::OpensArea(false, true, false, 60200, BotShelterPlan::OpenBoundMs(false)) == None);
+    REQUIRE(BotShelterPlan::OpensArea(false, true, false, 60200, BotShelterPlan::OpenBoundMs(true)) == Tank);
+    REQUIRE(BotShelterPlan::OpensArea(false, true, false, 200000, BotShelterPlan::OpenBoundMs(true)) == None);
 }
 
 TEST_CASE("Shelter plan: the party stands apart where the shelter has the room", "[botshelter]")

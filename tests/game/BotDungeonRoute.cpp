@@ -357,3 +357,17 @@ TEST_CASE("BotDungeonRoute::RouteFor gives the tank specialization's route, else
     CHECK(RouteFor(routes, 0) == 0);
     CHECK(RouteFor({}, 250) == 0);
 }
+
+TEST_CASE("BotDungeonRoute::PullsToTry walks to an earlier pull out of range before a later one is taken", "[BotDungeonRoute]")
+{
+    using Tries = std::vector<std::size_t>;
+    // After a run back the next pull waits 233 yd away and the one behind it 120 yd.
+    CHECK(PullsToTry({ { 233.0f, false }, { 120.0f, false } }, 200.0f, 60.0f, 2) == Tries{ 0, 1 });
+    CHECK(PullsToTry({ { 40.0f, false }, { 90.0f, false }, { 50.0f, false } }, 200.0f, 60.0f, 2) == Tries{ 0, 1 });
+    // None in range: the guide's walk leads on. A far pull behind the last one tried is not asked.
+    CHECK(PullsToTry({ { 233.0f, false }, { 250.0f, false } }, 200.0f, 60.0f, 2).empty());
+    CHECK(PullsToTry({ { 40.0f, false }, { 250.0f, false } }, 200.0f, 60.0f, 2) == Tries{ 0 });
+    // A pull the run added is taken where it is near, never walked back to.
+    CHECK(PullsToTry({ { 90.0f, true }, { 120.0f, false } }, 200.0f, 60.0f, 2) == Tries{ 1 });
+    CHECK(PullsToTry({ { 50.0f, true }, { 120.0f, false } }, 200.0f, 60.0f, 2) == Tries{ 0, 1 });
+}

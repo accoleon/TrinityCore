@@ -112,6 +112,14 @@ namespace BotCarryRules
         }
         return way.empty() ? Point() : way.front();
     }
+
+    /// Whether a member out of the fight goes round every creature nobody has pulled yet on its walk: one more than \a loneYd from the living
+    /// tank (\a tankYd, negative without one or for the tank itself), every member of a wiped party, whose walk along the tank's
+    /// way cuts its corners into the packs it passed, and the puller on its way to an object (\a ownWay).
+    constexpr bool GoesRoundAll(bool ownWay, float tankYd, float loneYd)
+    {
+        return ownWay || tankYd > loneYd;
+    }
 }
 
 #endif // TRINITYCORE_BOT_CARRY_RULES_H

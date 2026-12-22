@@ -526,6 +526,14 @@ namespace BotRecoveryRules
             return Resume::TopUp;
         return Resume::Go;
     }
+
+    /// Whether the pull the party was committed to is let go as it resumes: it was fought (\a fought) and what lives of it went home.
+    /// The route's next pull is picked then, and its way planned. A pull nobody fought yet stays, and so does one all dead (its
+    /// end is still to be noted) or still fighting.
+    constexpr bool LetsPullGo(bool fought, uint32 living, uint32 fighting)
+    {
+        return fought && living && !fighting;
+    }
 }
 
 #endif // TRINITYCORE_BOT_RECOVERY_RULES_H

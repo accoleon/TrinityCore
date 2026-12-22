@@ -28,7 +28,7 @@
 
 namespace
 {
-    /// A pending route pull is walked to when one of its creatures stands within this of the puller.
+    /// A pending route pull is walked to when one of its creatures, or one of a later pull, stands within this of the puller.
     constexpr float BOT_DUNGEON_ROUTE_RANGE_YD = 200.0f;
     /// The pending route pulls one pick looks at, and the ones it asks `PickNextPack` about.
     constexpr std::size_t BOT_DUNGEON_ROUTE_LOOKAHEAD = 4;
@@ -156,18 +156,18 @@ Creature* BotPullerOrders::PickRoutePull(BotInstanceController& controller, Play
     std::vector<std::size_t> const pending = PendingRoutePulls(controller, bot, run, *route, creatures,
         /*waiting=*/run.Pull.OverlapPull != 0);
 
-    uint32 tried = 0;
+    std::vector<BotDungeonRoute::Waiting> waits;
     for (std::size_t k = 0; k < pending.size(); ++k)
     {
-        BotDungeonRoute::Pull const& pull = route->Pulls[pending[k]];
         float nearest = std::numeric_limits<float>::max();
         for (Creature const* const creature : creatures[k])
             nearest = std::min(nearest, bot->GetExactDist2d(creature));
-        if (nearest > (pull.Added ? BotForcesOrders::ADDED_RANGE_YD : BOT_DUNGEON_ROUTE_RANGE_YD))
-            continue;
-        if (tried++ >= BOT_DUNGEON_ROUTE_TRIES)
-            break;
-
+        waits.push_back({ nearest, route->Pulls[pending[k]].Added });
+    }
+    for (std::size_t const k : BotDungeonRoute::PullsToTry(waits, BOT_DUNGEON_ROUTE_RANGE_YD, BotForcesOrders::ADDED_RANGE_YD, BOT_DUNGEON_ROUTE_TRIES))
+    {
+        BotDungeonRoute::Pull const& pull = route->Pulls[pending[k]];
+        float const nearest = waits[k].Yd;
         Creature* const target = PickNextPack(controller, bot, run, density, outPack, nearest + BOT_DUNGEON_ROUTE_SEARCH_MARGIN_YD,
             /*onTheWay=*/false, &densityRefused, /*engagedOnly=*/false, &pull.Spawns);
         if (target)

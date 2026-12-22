@@ -25,6 +25,7 @@
 #include "BotGatherCapacity.h"
 #include "BotInstanceController.h"
 #include "BotPullApproach.h"
+#include "BotPullApproachOrders.h"
 #include "BotPullerOrders.h"
 #include "BotSteer.h"
 #include "BotWayRules.h"
@@ -63,6 +64,8 @@ namespace
     constexpr float CARRY_ROUND_REACHED_YD = 3.0f;
     /// A member farther than this from the tank walks alone; creatures are read this far past the walk's ends.
     constexpr float LONE_WALK_YD = 25.0f;
+    // The way over the floor is searched to a point within this.
+    constexpr float LONE_WALK_FLOOR_YD = 150.0f;
     constexpr float LONE_WALK_SEARCH_YD = 40.0f;
     /// A waiting creature more than this above or below a stretch of the walk stands on another floor.
     constexpr float CARRY_ROUND_FLOOR_YD = 10.0f;
@@ -413,24 +416,25 @@ bool BotCarryOrders::Defer(Run& run, Player* tank, Creature* head, Creature* blo
 namespace
 {
     /// Whether \a bot walks without the tank: a living member out of the fight, farther than `LONE_WALK_YD` from the living tank
-    /// of a keystone run on its pull route.
-    bool WalksAlone(Player* bot, BotInstanceController::Run& run)
+    /// of a keystone run on its pull route, or any member of a wiped party, or on a walk that
+    /// goes round every creature (\a all).
+    bool WalksAlone(Player* bot, BotInstanceController::Run& run, bool all)
     {
-        if (run.Tank.IsEmpty() || run.Tank == bot->GetGUID() || !bot->IsAlive() || bot->IsInCombat() || !run.PullRoute.KeyLevel)
+        if (run.Tank.IsEmpty() || !bot->IsAlive() || bot->IsInCombat() || !run.PullRoute.KeyLevel)
             return false;
-        Player* const tank = ObjectAccessor::GetPlayer(*bot, run.Tank);
-        return tank && tank->IsAlive() && tank->GetExactDist2d(bot) > LONE_WALK_YD;
+        Player* const tank = run.Tank == bot->GetGUID() ? nullptr : ObjectAccessor::GetPlayer(*bot, run.Tank);
+        return BotCarryRules::GoesRoundAll(run.Wipe || all, tank && tank->IsAlive() ? tank->GetExactDist2d(bot) : -1.0f, LONE_WALK_YD);
     }
 }
 
-bool BotCarryOrders::WaypointRound(Player* bot, float x, float y, float z, float& wx, float& wy, float& wz, char const* caller)
+bool BotCarryOrders::WaypointRound(Player* bot, float x, float y, float z, float& wx, float& wy, float& wz, char const* caller, bool all)
 {
     if (!bot || !bot->GetMap() || !bot->GetMap()->IsDungeon())
         return false;
     BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
     if (!entry || entry->MapId != bot->GetMapId())
         return false;
-    bool const alone = WalksAlone(bot, *entry);
+    bool const alone = WalksAlone(bot, *entry, all);
     if (entry->Carry.Waiting.empty() && !alone)
         return false;
 
@@ -554,6 +558,36 @@ bool BotCarryOrders::WaypointRound(Player* bot, float x, float y, float z, float
         return keep(false);
     }
     BotPullApproach::Point const from{ bot->GetPositionX(), bot->GetPositionY() };
+    // On its own way: the shortest way over the floor from where it stands, which may lead back out of a pocket first. Asked again on the way
+    // it leads on along the same one.
+    // To a far goal it is searched to the last point of the path within its range that no creature reaches.
+    BotPullApproach::Point to{ x, y };
+    bool searches = alone;
+    if (alone && std::hypot(x - from.first, y - from.second) > LONE_WALK_FLOOR_YD)
+    {
+        std::size_t last = points.size();
+        while (--last > enter && (inside(points[last]) || std::hypot(points[last].x - from.first, points[last].y - from.second) > LONE_WALK_FLOOR_YD))
+            ;
+        to = { points[last].x, points[last].y };
+        searches = last > enter;
+    }
+    if (searches)
+    {
+        std::vector<BotPullApproach::Threat> disks = onFloor(std::min(bot->GetPositionZ(), z), std::max(bot->GetPositionZ(), z));
+        for (BotPullApproach::Threat& disk : disks)
+            disk.Radius = std::min(disk.Radius, std::max(0.0f, std::hypot(disk.X - from.first, disk.Y - from.second) - 0.1f));
+        BotPullApproach::RoundWay const way = BotPullApproach::Round(from, bot->GetPositionZ(), to, disks, BotPullApproachOrders::FloorSteps(bot),
+            BotWayRules::FloorSearch());
+        for (BotPullApproach::WalkPoint const& p : way.Waypoints)
+            if (way.Found && std::hypot(p.X - from.first, p.Y - from.second) > CARRY_ROUND_REACHED_YD)
+            {
+                wx = p.X;
+                wy = p.Y;
+                wz = p.Z;
+                row("floor", uint32(way.Waypoints.size()), enter);
+                return keep(true);
+            }
+    }
     if (std::hypot(points[enter].x - from.first, points[enter].y - from.second) > CARRY_ROUND_REACHED_YD * 2.0f)
     {
         wx = points[enter].x;
@@ -613,6 +647,20 @@ bool BotCarryOrders::WaypointRound(Player* bot, float x, float y, float z, float
         row("into", uint32(points.size()), enter);
         return keep(false);
     }
+    // The path enters the reach of a creature that waits for its carry boss: only that shuts a walk that may go straight.
+    auto const carried = [&](Waiter const& w)
+    {
+        for (std::size_t i = 0; !w.Guid.IsEmpty() && i + 1 < points.size(); ++i)
+            if (w.Z >= std::min(points[i].z, points[i + 1].z) - CARRY_ROUND_FLOOR_YD && w.Z <= std::max(points[i].z, points[i + 1].z) + CARRY_ROUND_FLOOR_YD
+                && BotPullApproach::FirstOnSegment({ points[i].x, points[i].y }, { points[i + 1].x, points[i + 1].y }, { w.Disk }) >= 0)
+                return true;
+        return false;
+    };
+    if (all && std::none_of(waiters.begin(), waiters.end(), carried))
+    {
+        row("through", uint32(points.size()), enter);
+        return keep(false);
+    }
     // No way round on this floor: the member holds where it stands rather than walk into the waiting creatures (its
     // walk's own stall and give-up rules end the walk). The puller's walk also names the creatures its path wakes: the
     // controller ends their carry once the walk stays shut.
@@ -621,13 +669,8 @@ bool BotCarryOrders::WaypointRound(Player* bot, float x, float y, float z, float
         entry->Carry.Shut.Note(now);
         entry->Carry.ShutBy.clear();
         for (Waiter const& w : waiters)
-            for (std::size_t i = 0; !w.Guid.IsEmpty() && i + 1 < points.size(); ++i)
-                if (w.Z >= std::min(points[i].z, points[i + 1].z) - CARRY_ROUND_FLOOR_YD && w.Z <= std::max(points[i].z, points[i + 1].z) + CARRY_ROUND_FLOOR_YD
-                    && BotPullApproach::FirstOnSegment({ points[i].x, points[i].y }, { points[i + 1].x, points[i + 1].y }, { w.Disk }) >= 0)
-                {
-                    entry->Carry.ShutBy.insert(w.Guid);
-                    break;
-                }
+            if (carried(w))
+                entry->Carry.ShutBy.insert(w.Guid);
     }
     wx = bot->GetPositionX();
     wy = bot->GetPositionY();

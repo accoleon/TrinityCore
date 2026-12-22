@@ -718,6 +718,20 @@ bool BotRecoveryOrders::PlanRun(BotInstanceController& controller, InstanceMap* 
             BotPrepOrders::NoteResume(controller, voice, run);
             BotCarryOrders::NoteResume(run, voice);
             BotPullerOrders::NoteResume(controller, run);
+            // A pack the party fought went home: walked to again as the committed one it would be a chase with no way planned.
+            uint32 packLiving = 0, packFights = 0;
+            for (ObjectGuid const& guid : run.Pack)
+                if (Creature const* const creature = map->GetCreature(guid); creature && creature->IsAlive())
+                {
+                    ++packLiving;
+                    packFights += creature->IsInCombat() ? 1 : 0;
+                }
+            if (BotRecoveryRules::LetsPullGo(run.Pull.PackEngaged || run.Chain.ChainGathering, packLiving, packFights))
+            {
+                RunRow("pull", "pull", voice, run.Group, run.InstanceId).Str("result", "let_go").Str("why", "went_home").UInt("pull_n", run.Pulls)
+                    .UInt("living", packLiving).Emit();
+                BotPullerOrders::LetGo(controller, run, OrderState::Cancelled, Reason::NeedGone, now);
+            }
             // A pull picked as the recovery began waited it out: its close-in clock starts again, and the walk to it is
             // planned from where the party stands now.
             run.Pull.PackLastTickMs = 0;

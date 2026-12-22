@@ -23,6 +23,7 @@
 #include "BotInstanceController.h"
 #include "BotPerf.h"
 #include "BotPullChainOrders.h"
+#include "BotPullApproachOrders.h"
 #include "BotPullChainRules.h"
 #include "BotShelterOrders.h"
 #include "BotSteer.h"
@@ -319,7 +320,25 @@ bool BotWayOrders::Owns(Player* bot)
         if (!member.Holds && walking && bot->GetExactDist2d(member.WayX, member.WayY) > REACHED_YD
             && BotWayRules::FirstMeeting(SplineLeft(bot), speed, bodies, counts, member.LessYd).Body < 0)
             return true;
-        if (getMSTimeDiff(member.SinceMs, now) >= (member.WalkedAt ? BotWayRules::WALKED_MAX_MS : OWN_MAX_MS))
+        // The next point of the way over the floor: it leads away from the goal first, so the walk there is not looked at before its end.
+        while (!member.Floor.empty() && getMSTimeDiff(member.FloorMs, now) < BotWayRules::WALKED_MAX_MS)
+        {
+            BotPullApproach::WalkPoint const next = member.Floor.front();
+            member.Floor.erase(member.Floor.begin());
+            if (bot->GetExactDist2d(next.X, next.Y) <= REACHED_YD)
+                continue;
+            float z = next.Z;
+            if (!WalksClear(bot, bodies, member, now, next.X, next.Y, z, 0.5f))
+                break;
+            member.WayX = next.X;
+            member.WayY = next.Y;
+            member.LessYd = 0.5f;
+            BotSteer::MoveTo(bot, next.X, next.Y, z, "way_floor");
+            member.SplineId = bot->movespline->GetId();
+            return true;
+        }
+        member.Floor.clear();
+        if (getMSTimeDiff(member.SinceMs, now) >= (member.FloorMs || member.WalkedAt ? BotWayRules::WALKED_MAX_MS : OWN_MAX_MS))
             return Release(bot, run, member, "too_long");
     }
     // The whole walk from here: what it meets, each where it is met.
@@ -387,6 +406,29 @@ bool BotWayOrders::Owns(Player* bot)
         ++tried;
         if (float z = (*it)[2]; WalksClear(bot, bodies, member, now, (*it)[0], (*it)[1], z, BotWayRules::MARGIN_YD) && goesOn((*it)[0], (*it)[1], z))
             return walk("trail", (*it)[0], (*it)[1], z, BotWayRules::MARGIN_YD);
+    }
+    // The way over the floor round every creature that stands: it leads out of a pocket no single point leads out of.
+    if (!into && !member.WalkedAt && !blocker.Walks() && first.AtYd <= BotWayRules::HOLD_YD
+        && (!member.FloorMs || getMSTimeDiff(member.FloorMs, now) >= BotWayRules::FLOOR_FIND_MS))
+    {
+        member.FloorMs = now ? now : 1;
+        BotPullApproach::Point const from{ bot->GetPositionX(), bot->GetPositionY() };
+        std::vector<BotPullApproach::Threat> stand;
+        for (Body const& body : bodies)
+            if (float const yd = std::hypot(body.Places[0].X - from.first, body.Places[0].Y - from.second); !body.Walks()
+                && std::fabs(body.Places[0].Z - bot->GetPositionZ()) <= BotWayRules::FLOOR_YD
+                && std::find(member.LetGo.begin(), member.LetGo.end(), body.Id) == member.LetGo.end())
+                stand.push_back({ body.Places[0].X, body.Places[0].Y, std::min(body.Radius, std::max(0.0f, yd - 0.1f)), body.Id });
+        BotPullApproach::RoundWay round = BotPullApproach::Round(from, bot->GetPositionZ(), { member.GoalX, member.GoalY }, stand,
+            BotPullApproachOrders::FloorSteps(bot), BotWayRules::FloorSearch());
+        while (!round.Waypoints.empty() && bot->GetExactDist2d(round.Waypoints.front().X, round.Waypoints.front().Y) <= REACHED_YD)
+            round.Waypoints.erase(round.Waypoints.begin());
+        if (round.Found && !round.Waypoints.empty())
+            if (float z = round.Waypoints.front().Z; WalksClear(bot, bodies, member, now, round.Waypoints.front().X, round.Waypoints.front().Y, z, 0.5f))
+            {
+                member.Floor.assign(round.Waypoints.begin() + 1, round.Waypoints.end());
+                return walk("floor", round.Waypoints.front().X, round.Waypoints.front().Y, z, 0.5f);
+            }
     }
     // Back to the tank's walk and up it, the newest point reached first: off it the member may stand where every way on is closed.
     // A patrol walks by; a creature that stands does not, whatever the member waits.

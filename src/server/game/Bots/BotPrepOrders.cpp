@@ -86,11 +86,10 @@ namespace
     constexpr uint32 LEFTOVER_SAMPLES = 4;
     constexpr uint32 LEFTOVER_SAMPLE_MS = 500;
     constexpr uint32 LEFTOVER_MAX_MS = 10000;
-    /// The next pull is asked for beside a fight every OVERLAP_ASK_MS, among OVERLAP_LOOKAHEAD route pulls. Once the puller left
+    /// The next pull is asked for beside a fight every OVERLAP_ASK_MS. Once the puller left
     /// for it the pull opens within OVERLAP_PICK_MS and fights within OVERLAP_MAX_MS (a gather's own bound is shorter), else the
     /// creatures left are the party's fight again, and nothing is asked for OVERLAP_RETRY_MS.
     constexpr uint32 OVERLAP_ASK_MS = 1000;
-    constexpr std::size_t OVERLAP_LOOKAHEAD = 2;
     constexpr uint32 OVERLAP_PICK_MS = 4000;
     /// A boss brought to a fight opens after the walk to it as well, at the yards a second of a run.
     constexpr float OVERLAP_WALK_YD_S = 7.0f;
@@ -278,9 +277,9 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
     BotDungeonRoute::Route const* const route = BotPullerOrders::RunRoute(tank, run);
     if (!route || !run.Guide)
         return answer;
-    std::vector<std::vector<Creature*>> pullCreatures;
+    std::vector<std::vector<Creature*>> creatures;
     // A pull the party already fights whole is the fight, not the next pull.
-    std::vector<std::size_t> const pending = BotPullerOrders::PendingRoutePulls(controller, tank, run, *route, pullCreatures, true);
+    std::vector<std::size_t> const pending = BotPullerOrders::PendingRoutePulls(controller, tank, run, *route, creatures, true);
     float const linkYd = std::max(10.0f, sWorld->getFloatConfig(CONFIG_CREATURE_FAMILY_ASSISTANCE_RADIUS));
     std::vector<Creature*> waiting;
     std::vector<BotDungeonPrepRules::Waiting> spots;
@@ -292,7 +291,6 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
             spots.push_back({ creature->GetPositionX(), creature->GetPositionY(), reinterpret_cast<std::uintptr_t>(creature->GetFormation()) });
         }
 
-    std::vector<Creature*> pack;
     // Whether the straight way to \a to wakes none of the waiting creatures but those that come along.
     auto const wayClear = [&](Creature const* to, std::vector<bool> const& comes)
     {
@@ -346,86 +344,61 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
         return answer;
     }
 
-    Creature* packBoss = nullptr;
-    auto const next = [&](std::size_t k)
+    BotDungeonRoute::Pull const& pull = route->Pulls[pending.front()];
+    std::vector<Creature*> const& pullCreatures = creatures.front();
+    auto const ofPull = [&](Creature const* creature) { return std::find(pullCreatures.begin(), pullCreatures.end(), creature) != pullCreatures.end(); };
+    BotDungeonPrepRules::NextPull next;
+    next.Carried = BotDungeonRoute::CarriedInto(pull, run.PullRoute.KeyLevel) != 0;
+    std::size_t seed = waiting.size();
+    for (std::size_t i = 0; i < waiting.size(); ++i)
+        if (ofPull(waiting[i]) && (seed == waiting.size() || tank->GetExactDist2d(waiting[i]) < tank->GetExactDist2d(waiting[seed])))
+            seed = i;
+    next.Living = seed < waiting.size();
+    if (!next.Living || next.Carried)
     {
-        BotDungeonRoute::Pull const& pull = route->Pulls[pending[k]];
-        BotDungeonPrepRules::NextPull out;
-        out.Carried = BotDungeonRoute::CarriedInto(pull, run.PullRoute.KeyLevel) != 0;
-        std::size_t seed = waiting.size();
-        for (std::size_t i = 0; i < waiting.size(); ++i)
-            if (std::find(pullCreatures[k].begin(), pullCreatures[k].end(), waiting[i]) != pullCreatures[k].end()
-                && (seed == waiting.size() || tank->GetExactDist2d(waiting[i]) < tank->GetExactDist2d(waiting[seed])))
-                seed = i;
-        out.Living = seed < waiting.size();
-        if (!out.Living || out.Carried)
-        {
-            refuse(pull.Number, out.Carried ? "carried" : "none_waits");
-            return out;
-        }
-        pack.clear();
-        packBoss = nullptr;
-        std::vector<bool> comes(waiting.size());
-        for (std::size_t const i : BotDungeonPrepRules::ComesWith(spots, seed, linkYd))
-        {
-            pack.push_back(waiting[i]);
-            comes[i] = true;
-            if (IsEncounterBoss(waiting[i]))
-                packBoss = waiting[i];
-        }
-        // The rest of the route pull comes too: the gather that brings it takes it whole.
-        for (std::size_t i = 0; i < waiting.size(); ++i)
-            if (!comes[i] && std::find(pullCreatures[k].begin(), pullCreatures[k].end(), waiting[i]) != pullCreatures[k].end())
-            {
-                pack.push_back(waiting[i]);
-                comes[i] = true;
-            }
-        out.Boss = packBoss != nullptr;
-        out.Yd = answer.Yd = tank->GetExactDist2d(pack.front());
-        if (out.Yd > sBotConfig->Dungeon.OverlapPullYards)
-        {
-            refuse(pull.Number, "far");
-            return out;
-        }
-        // A boss comes only as the next pull, never before a pack that waits.
-        out.BossHolds = packBoss && !k && bossFits(packBoss);
-        if (packBoss && !out.BossHolds)
-        {
-            refuse(pull.Number, *bossWhy ? bossWhy : "boss");
-            return out;
-        }
-        out.PatrolMeets = BotPatrolOrders::WalkMeets(tank, run, pack.front()->GetPositionX(), pack.front()->GetPositionY());
-        if (k)
-            out.WayClear = wayClear(pack.front(), comes);
-        if (out.PatrolMeets || !out.WayClear)
-            refuse(pull.Number, out.PatrolMeets ? "patrol" : "way");
-        return out;
-    };
-    std::size_t const count = std::min<std::size_t>(pending.size(), OVERLAP_LOOKAHEAD);
-    std::size_t const pick = BotDungeonPrepRules::PickBeside(count, sBotConfig->Dungeon.OverlapPullYards, next, [&](std::size_t k)
-    {
-        answer.Creatures = uint32(pack.size());
-        char const* why = nullptr;
-        if (BotShelterOrders::WindMeets(tank, pack.front()))
-            why = "wind";
-        else if (packBoss)
-            return true;
-        else if (!BotDungeonPrepRules::OverlapSizeHolds(fighting.size(), pack.size()))
-            why = "too_many";
-        else if (!BotGatherCapacity::FitsBeside(controller, tank, run, fighting, pack, answer.KillSec, nullptr, &answer.SurvSec))
-            why = "projection";
-        else if (!BotDungeonPrepRules::HealerLasts(left.HealerManaPct, answer.KillSec))
-            why = "healer_mana";
-        if (why)
-            refuse(route->Pulls[pending[k]].Number, why);
-        return !why;
-    });
-    if (pick < count)
-    {
-        answer.Pull = route->Pulls[pending[pick]].Number;
-        if (packBoss)
-            answer.Boss = packBoss->GetGUID();
+        refuse(pull.Number, next.Carried ? "carried" : "none_waits");
+        return answer;
     }
+    // The pack of its nearest creature, and the rest of the route pull: the gather that brings it takes it whole.
+    std::vector<Creature*> pack;
+    std::vector<bool> comes(waiting.size());
+    for (std::size_t const i : BotDungeonPrepRules::ComesWith(spots, seed, linkYd))
+    {
+        pack.push_back(waiting[i]);
+        comes[i] = true;
+    }
+    auto const bossOf = std::find_if(pack.begin(), pack.end(), [](Creature const* creature) { return IsEncounterBoss(creature); });
+    Creature* const packBoss = bossOf != pack.end() ? *bossOf : nullptr;
+    for (std::size_t i = 0; i < waiting.size(); ++i)
+        if (!comes[i] && ofPull(waiting[i]))
+            pack.push_back(waiting[i]);
+
+    float const maxYd = sBotConfig->Dungeon.OverlapPullYards;
+    next.Boss = packBoss != nullptr;
+    next.Yd = answer.Yd = tank->GetExactDist2d(pack.front());
+    next.BossHolds = packBoss && next.Yd <= maxYd && bossFits(packBoss);
+    next.PatrolMeets = next.Yd <= maxYd && BotPatrolOrders::WalkMeets(tank, run, pack.front()->GetPositionX(), pack.front()->GetPositionY());
+    if (!BotDungeonPrepRules::ComesBeside(next, maxYd))
+    {
+        refuse(pull.Number, next.Yd > maxYd ? "far" : packBoss && !next.BossHolds ? (*bossWhy ? bossWhy : "boss") : "patrol");
+        return answer;
+    }
+    answer.Creatures = uint32(pack.size());
+    char const* why = nullptr;
+    if (BotShelterOrders::WindMeets(tank, pack.front()))
+        why = "wind";
+    else if (packBoss)
+        answer.Boss = packBoss->GetGUID();
+    else if (!BotDungeonPrepRules::OverlapSizeHolds(fighting.size(), pack.size()))
+        why = "too_many";
+    else if (!BotGatherCapacity::FitsBeside(controller, tank, run, fighting, pack, answer.KillSec, nullptr, &answer.SurvSec))
+        why = "projection";
+    else if (!BotDungeonPrepRules::HealerLasts(left.HealerManaPct, answer.KillSec))
+        why = "healer_mana";
+    if (why)
+        refuse(pull.Number, why);
+    else
+        answer.Pull = pull.Number;
     return answer;
 }
 

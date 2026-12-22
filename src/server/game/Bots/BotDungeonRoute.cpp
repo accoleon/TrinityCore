@@ -263,6 +263,25 @@ namespace BotDungeonRoute
         return out;
     }
 
+    std::vector<std::size_t> PullsToTry(std::vector<Waiting> const& waits, float rangeYd, float addedYd, std::size_t tries)
+    {
+        std::vector<std::size_t> out, passed;
+        for (std::size_t k = 0; k < waits.size() && tries; ++k)
+        {
+            if (waits[k].Yd > (waits[k].Added ? addedYd : rangeYd))
+            {
+                if (!waits[k].Added)
+                    passed.push_back(k);
+                continue;
+            }
+            out.insert(out.end(), passed.begin(), passed.end());
+            passed.clear();
+            out.push_back(k);
+            --tries;
+        }
+        return out;
+    }
+
     uint32 ApproachCost(float fromX, float fromY, float toX, float toY, std::vector<Threat> const& threats)
     {
         float const dx = toX - fromX;

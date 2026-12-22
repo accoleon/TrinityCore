@@ -367,40 +367,26 @@ TEST_CASE("BotDungeonPrepRules: a waypoint is behind a puller nearer the next on
     REQUIRE_FALSE(AsksWaypointBehind(false, false));
 }
 
-TEST_CASE("BotDungeonPrepRules: which of the next route pulls may come to a fight", "[bots][dungeonprep]")
+TEST_CASE("BotDungeonPrepRules: whether the next route pull may come to a fight", "[bots][dungeonprep]")
 {
+    REQUIRE_FALSE(ComesBeside(NextPull(), 80.0f));
     NextPull next;
     next.Living = true;
     next.Yd = 40.0f;
-    REQUIRE(BesideOf(next, 0, 80.0f) == Beside::Asks);
-    // The way wakes a pack: only the next pull itself may still come (its way is the route's own).
-    next.WayClear = false;
-    REQUIRE(BesideOf(next, 0, 80.0f) == Beside::Asks);
-    REQUIRE(BesideOf(next, 1, 80.0f) == Beside::Skips);
-    next.WayClear = true;
-    // A patrol on the way walks on: the pull is asked again, no later one comes before it.
+    REQUIRE(ComesBeside(next, 80.0f));
     next.PatrolMeets = true;
-    REQUIRE(BesideOf(next, 0, 80.0f) == Beside::Ends);
+    REQUIRE_FALSE(ComesBeside(next, 80.0f));
     next.PatrolMeets = false;
     next.Yd = 81.0f;
-    REQUIRE(BesideOf(next, 0, 80.0f) == Beside::Skips);
-    // A boss, a carried pull and a pull with nothing left end the search at any distance.
-    next.Boss = true;
-    REQUIRE(BesideOf(next, 0, 80.0f) == Beside::Ends);
-    // A boss the tank holds beside the fight comes like a pack, within the distance.
-    next.BossHolds = true;
-    REQUIRE(BesideOf(next, 0, 80.0f) == Beside::Skips);
+    REQUIRE_FALSE(ComesBeside(next, 80.0f));
     next.Yd = 60.0f;
-    REQUIRE(BesideOf(next, 0, 80.0f) == Beside::Asks);
-    next.PatrolMeets = true;
-    REQUIRE(BesideOf(next, 0, 80.0f) == Beside::Ends);
-    next.PatrolMeets = false;
-    next.Yd = 81.0f;
-    next.BossHolds = false;
-    next.Boss = false;
+    // A boss the tank holds beside the fight comes like a pack.
+    next.Boss = true;
+    REQUIRE_FALSE(ComesBeside(next, 80.0f));
+    next.BossHolds = true;
+    REQUIRE(ComesBeside(next, 80.0f));
     next.Carried = true;
-    REQUIRE(BesideOf(next, 1, 80.0f) == Beside::Ends);
-    REQUIRE(BesideOf(NextPull(), 0, 80.0f) == Beside::Ends);
+    REQUIRE_FALSE(ComesBeside(next, 80.0f));
 }
 
 TEST_CASE("BotDungeonPrepRules: how long the last creatures may live on before a boss that starts by a script", "[bots][dungeonprep]")
@@ -410,38 +396,6 @@ TEST_CASE("BotDungeonPrepRules: how long the last creatures may live on before a
     REQUIRE(WalkOnSec(4.0f, 10.2f) > 8.6f);
     REQUIRE(WalkOnSec(4.0f, 10.2f) < 8.8f);
     REQUIRE(WalkOnSec(0.0f, 10.2f) == 0.0f);
-}
-
-TEST_CASE("BotDungeonPrepRules: the first next route pull that fits is brought", "[bots][dungeonprep]")
-{
-    std::vector<NextPull> pulls(3);
-    for (NextPull& pull : pulls)
-        pull.Living = true;
-    std::vector<std::size_t> asked;
-    std::size_t fitsAt = 0;
-    auto const pick = [&]
-    {
-        asked.clear();
-        return PickBeside(pulls.size(), 80.0f, [&](std::size_t k) { return pulls[k]; },
-            [&](std::size_t k) { asked.push_back(k); return k == fitsAt; });
-    };
-    REQUIRE(pick() == 0);
-    REQUIRE(asked == std::vector<std::size_t>{ 0 });
-    // The nearer one does not fit: the second is asked, and none is taken when neither does.
-    fitsAt = 1;
-    REQUIRE(pick() == 1);
-    REQUIRE(asked == std::vector<std::size_t>{ 0, 1 });
-    fitsAt = 9;
-    REQUIRE(pick() == pulls.size());
-    REQUIRE(asked.size() == 3);
-    // A pull too far is passed over without the projection; a carried one ends the search before a pull that would fit.
-    fitsAt = 2;
-    pulls[0].Yd = 100.0f;
-    REQUIRE(pick() == 2);
-    REQUIRE(asked == std::vector<std::size_t>{ 1, 2 });
-    pulls[1].Carried = true;
-    REQUIRE(pick() == pulls.size());
-    REQUIRE(asked.empty());
 }
 
 TEST_CASE("BotDungeonPrepRules: the pack that comes with a pull", "[bots][dungeonprep]")

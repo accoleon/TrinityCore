@@ -647,3 +647,53 @@ TEST_CASE("BotPullApproach: one pack brought to a fight is drawn as a gather", "
     // A boss is opened on, not drawn.
     REQUIRE_FALSE(BringsToFight(false, true, true, true));
 }
+
+TEST_CASE("BotPullApproach: a creature that walked off its pack is not followed from the last draw", "[bots][pullapproach]")
+{
+    using BotPullApproach::FollowsStraggler;
+    // The Gatherer of the Spirit of Hunger's pack in Den of Nalorakk, 25 yd along its path when the pack was drawn.
+    REQUIRE_FALSE(FollowsStraggler(true, true, true, 24.7f));
+    REQUIRE(FollowsStraggler(true, true, true, 10.0f));
+    REQUIRE(FollowsStraggler(true, true, false, 24.7f));
+    REQUIRE(FollowsStraggler(true, false, true, 24.7f));
+    // Brought to a stand of its own the fight does not move with it.
+    REQUIRE(FollowsStraggler(false, true, true, 24.7f));
+}
+
+TEST_CASE("BotPullApproach::StandsIn refuses a stand beside a waiting pack", "[bots][pullapproach]")
+{
+    // Three Keen-Eyed Strikers in Den of Nalorakk behind a corner, and the stand 8 yd from the nearest.
+    std::vector<Threat> const strikers = { { 4216.6f, -5141.2f, 16.5f, 1 }, { 4214.2f, -5145.7f, 16.5f, 2 }, { 4218.8f, -5145.4f, 16.5f, 3 } };
+    REQUIRE(StandsIn({ 4209.7f, -5152.0f }, strikers));
+    REQUIRE(StandsIn({ 4204.0f, -5152.0f }, strikers));
+    REQUIRE_FALSE(StandsIn({ 4196.0f, -5156.0f }, strikers));
+}
+
+TEST_CASE("BotPullApproach::FirstOnWalk meets the pack a walk bends into beside a clear line", "[bots][pullapproach]")
+{
+    // The walk from a stand between two packs to the next pull: the line passes the Strikers, the pathfinder's walk does not.
+    std::vector<Threat> const strikers = { { 4216.6f, -5141.2f, 18.5f, 1 } };
+    Point const from{ 4260.0f, -5127.0f };
+    Point const to{ 4195.0f, -5110.0f };
+    REQUIRE(FirstOnWalk(from, { to }, strikers) == -1);
+    REQUIRE(FirstOnWalk(from, { { 4226.0f, -5137.0f }, to }, strikers) == 0);
+}
+
+TEST_CASE("BotPullApproach::GatherGroup keeps a named route's pulls in their order", "[bots][pullapproach]")
+{
+    // The first gather after The Hoardmonger in Den of Nalorakk, from the boss's room: pull 12 stands 3 yd nearer than pull 10.
+    Point const from{ 4254.0f, -5232.0f };
+    auto const order = [&](bool named)
+    {
+        std::vector<Stop> const stops = {
+            { 4260.6f, -5431.4f, GatherGroup(1, named, 12) }, { 4230.1f, -5435.5f, GatherGroup(1, named, 10) },
+            { 4199.9f, -5462.6f, GatherGroup(1, named, 11) }, { 4240.0f, -5440.0f, GatherGroup(UINT32_MAX, named, 9) } };
+        std::vector<uint32> firsts;
+        for (std::vector<uint32> const& pack : GatherPacks(from, stops, 5.0f))
+            firsts.push_back(pack.front());
+        return firsts;
+    };
+    CHECK(order(true) == std::vector<uint32>{ 1, 2, 0, 3 });
+    CHECK(order(false).front() == 0);
+    CHECK(order(false).back() == 3);
+}

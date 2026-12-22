@@ -1231,9 +1231,9 @@ void BotGateOrders::CarryOutWalk(BotInstanceController& controller, Party& party
     party.MoveMs = now ? now : 1;
     if (!BotAI::MayMoveBot(puller, MoveOwner::Run, "dungeon_gate"))
         return;
-    // The carry lane's way round a creature that waits for its carry boss (`BotCarryOrders`).
+    // Round the creatures nobody has pulled (`BotCarryOrders`): the walk to the object is no pull.
     float wx = sp.X, wy = sp.Y, wz = sp.Z;
-    BotCarryOrders::WaypointRound(puller, sp.X, sp.Y, sp.Z, wx, wy, wz, "dungeon_gate");
+    BotCarryOrders::WaypointRound(puller, sp.X, sp.Y, sp.Z, wx, wy, wz, "dungeon_gate", true);
     BotSteer::MoveTo(puller, wx, wy, wz, "dungeon_gate");
 }
 

@@ -786,9 +786,10 @@ bool BotAI::UpdateCombatHazardAvoidance()
     }
 
     // An aura on the bot that ends in an area spell at the bot (a `bot_hazard_spell_area` aura row) is
-    // taken away from every other member before it expires; the effect shapes above are the spot's other bounds.
+    // taken away from every other member before it expires; the effect shapes above are the spot's other bounds. While the party
+    // shelters the bearer keeps its place there: the members' spots lie apart.
     BotHazard::CarriedArea carried;
-    if (BotHazard::GetCarriedArea(me, carried))
+    if (!BotShelterOrders::Seeking(me) && BotHazard::GetCarriedArea(me, carried))
     {
         if (UpdateCarriedAreaAvoidance(carried, query))
             return true;

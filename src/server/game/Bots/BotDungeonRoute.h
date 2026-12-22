@@ -187,6 +187,17 @@ namespace BotDungeonRoute
     TC_GAME_API std::vector<std::size_t> Pending(Route const& route, std::function<bool(uint32)> const& reached,
         std::function<bool(uint64)> const& alive, std::size_t max = 0);
 
+    /// A pending route pull, for `PullsToTry`: how far its nearest creature stands from the puller, and whether the run added it.
+    struct Waiting
+    {
+        float Yd = 0.0f;
+        bool Added = false;
+    };
+    /// The pending pulls the puller asks for a head, in route order (indexes into \a waits): the first \a tries within their range
+    /// (\a rangeYd, an added pull \a addedYd), and every earlier route pull out of range, which is walked to before a later one is
+    /// taken. None while no pull is in range (the guide's walk leads on).
+    TC_GAME_API std::vector<std::size_t> PullsToTry(std::vector<Waiting> const& waits, float rangeYd, float addedYd, std::size_t tries);
+
     /// A creature a walk may wake: where it stands, its aggro radius and what waking it costs.
     struct Threat
     {
