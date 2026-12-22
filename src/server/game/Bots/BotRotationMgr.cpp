@@ -3509,7 +3509,11 @@ namespace BotRotationDsl
                         return Value::Num(0);
                     SpellInfo const* const info = sSpellMgr->GetSpellInfo(uint32(EvalNumber(*node.Args[0], ctx, element)), DIFFICULTY_NONE);
                     SpellHistory* const history = bot->GetSpellHistory();
-                    return Value::Num((info && history) ? std::max<int32>(0, history->GetRemainingCooldown(info).count()) : 0);
+                    if (!info || !history)
+                        return Value::Num(0);
+                    // a spell with charges and none banked is on cooldown until the next one
+                    int64 const charge = info->ChargeCategoryId ? history->GetNextChargeRemaining(info->ChargeCategoryId).count() : 0;
+                    return Value::Num(std::max<int64>({ 0, history->GetRemainingCooldown(info).count(), charge }));
                 }
                 case G_ReadyMs:
                 {

@@ -139,6 +139,7 @@ enum ShamanSpells
     SPELL_SHAMAN_LAVA_BURST                     = 51505,
     SPELL_SHAMAN_LAVA_BURST_BONUS_DAMAGE        = 71824,
     SPELL_SHAMAN_LAVA_BURST_OVERLOAD            = 77451,
+    SPELL_SHAMAN_LAVA_BURST_OVERLOAD_DAMAGE     = 285466,
     SPELL_SHAMAN_LAVA_LASH                      = 60103,
     SPELL_SHAMAN_LAVA_SURGE                     = 77762,
     SPELL_SHAMAN_LIGHTNING_BOLT                 = 188196,
@@ -179,6 +180,15 @@ enum ShamanSpells
     SPELL_SHAMAN_FEEDBACK_LOOP                  = 1270064,
     SPELL_SHAMAN_ELEMENTAL_SET_4PC              = 1296626,
     SPELL_SHAMAN_FLOWING_ELEMENTS               = 1300219,
+    SPELL_SHAMAN_MASTER_OF_THE_ELEMENTS_BUFF    = 260734,
+    SPELL_SHAMAN_EARTH_SHOCK                    = 8042,
+    SPELL_SHAMAN_MYSTIC_KNOWLEDGE               = 1270450,
+    SPELL_SHAMAN_LIGHTNING_SHIELD               = 192106,
+    SPELL_SHAMAN_LIGHTNING_CAPACITOR            = 462862,
+    SPELL_SHAMAN_MOUNTAINS_WILL_FALL            = 381726,
+    SPELL_SHAMAN_EARTH_SHOCK_OVERLOAD           = 381725,
+    SPELL_SHAMAN_EARTHQUAKE_OVERLOAD_TICK       = 298765,
+    SPELL_SHAMAN_EARTHQUAKE_OVERLOAD            = 298762,
     SPELL_SHAMAN_RESTORATION_SET_2PC            = 1296629,
     SPELL_SHAMAN_RESTORATION_SET_4PC            = 1296630,
     SPELL_SHAMAN_RESTORATION_SET_WATERY_SHIELD  = 1300642,
@@ -1341,6 +1351,50 @@ class spell_sha_earth_shield_elemental_orbit : public SpellScript
     bool _self = false;
 };
 
+// 462862 - Lightning Capacitor: its effect 2 percent more Nature damage (effects 0 and 1) while Lightning Shield is on the shaman
+class spell_sha_lightning_capacitor : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_LIGHTNING_SHIELD }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 } });
+    }
+
+    void CalcAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& canBeRecalculated) const
+    {
+        canBeRecalculated = true;
+        amount = GetUnitOwner()->HasAura(SPELL_SHAMAN_LIGHTNING_SHIELD) ? GetEffectInfo(EFFECT_2).CalcValue(GetCaster()) : 0;
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_sha_lightning_capacitor::CalcAmount, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER);
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_sha_lightning_capacitor::CalcAmount, EFFECT_1, SPELL_AURA_ADD_PCT_MODIFIER);
+    }
+};
+
+// 192106 - Lightning Shield: Lightning Capacitor follows it
+class spell_sha_lightning_shield_capacitor : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_SHAMAN_LIGHTNING_CAPACITOR, EFFECT_2 } });
+    }
+
+    void HandleChange(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        if (Aura* capacitor = GetTarget()->GetAura(SPELL_SHAMAN_LIGHTNING_CAPACITOR))
+            for (SpellEffIndex effect : { EFFECT_0, EFFECT_1 })
+                if (AuraEffect* effectAura = capacitor->GetEffect(effect))
+                    effectAura->RecalculateAmount();
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_sha_lightning_shield_capacitor::HandleChange, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_sha_lightning_shield_capacitor::HandleChange, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
 // 52127 - Water Shield
 // 192106 - Lightning Shield
 // Instinctive Imbuements 1270350: the shield also applies the shaman's weapon imbuements it knows, and Earth Shield 383648
@@ -1470,7 +1524,62 @@ class spell_sha_earthen_rage_proc_aura : public AuraScript
     }
 };
 
-// 61882 - Earthquake
+namespace ShamanElementalOverload
+{
+// One Overload and, with Feedback Loop, its effect 0 percent chance of one more that does not roll again.
+int32 RollFeedbackLoop(Unit const* caster)
+{
+    if (AuraEffect const* feedbackLoop = caster->GetAuraEffect(SPELL_SHAMAN_FEEDBACK_LOOP, EFFECT_0))
+        if (roll_chance(feedbackLoop->GetAmount()))
+            return 2;
+    return 1;
+}
+
+// The Overloads of one cast: the mastery's roll at `chance` percent and, at the cast's primary target, Ascendance's effect 8
+// count more, whether or not the mastery rolled one.
+int32 Roll(Unit const* caster, float chance, bool primaryTarget)
+{
+    int32 overloads = roll_chance(chance) ? RollFeedbackLoop(caster) : 0;
+    if (primaryTarget)
+        if (AuraEffect const* ascendance = caster->GetAuraEffect(SPELL_SHAMAN_ASCENDANCE_ELEMENTAL_AURA, EFFECT_8))
+            for (int32 i = 0; i < ascendance->GetAmountAsInt(); ++i)
+                overloads += RollFeedbackLoop(caster);
+    return overloads;
+}
+
+// A Lava Burst that Purging Flames or Ascendance fires rolls Overloads of its own, which deal its share of the damage (`share`: the
+// custom argument of the Lava Burst).
+void LavaBurst(Unit* caster, Unit* target, std::any const& share)
+{
+    AuraEffect const* mastery = caster->GetAuraEffect(SPELL_SHAMAN_MASTERY_ELEMENTAL_OVERLOAD, EFFECT_0);
+    if (!mastery)
+        return;
+
+    int32 const overloads = Roll(caster, mastery->GetAmount(), true);
+    for (int32 i = 0; i < overloads; ++i)
+        caster->m_Events.AddEventAtOffset([caster, target = target->GetGUID(), share]
+        {
+            if (Unit* enemy = ObjectAccessor::GetUnit(*caster, target); enemy && enemy->IsAlive())
+                caster->CastSpell(enemy, SPELL_SHAMAN_LAVA_BURST_OVERLOAD_DAMAGE, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetCustomArg(share));
+        }, 400ms + Milliseconds(150 * i));
+}
+
+// The percent of an Overload's damage Earth Shock, Elemental Blast and Earthquake deal (Mountains Will Fall's effect 0).
+float MountainsWillFallPct(Unit const* caster)
+{
+    AuraEffect const* mountainsWillFall = caster->GetAuraEffect(SPELL_SHAMAN_MOUNTAINS_WILL_FALL, EFFECT_0);
+    return mountainsWillFall ? float(mountainsWillFall->GetAmount()) : 100.0f;
+}
+}
+
+// The area trigger and the damage multiplier of one Earthquake tick.
+struct ShamanEarthquakeTick
+{
+    ObjectGuid AreaTrigger;
+    float DamageMultiplier = 1.0f;
+};
+
+// 61882, 462620 - Earthquake, 298762 - Earthquake Overload
 //  8382 - AreaTriggerId
 struct areatrigger_sha_earthquake : AreaTriggerAI
 {
@@ -1479,8 +1588,9 @@ struct areatrigger_sha_earthquake : AreaTriggerAI
     void OnCreate(Spell const* creatingSpell) override
     {
         if (Unit* caster = at->GetCaster())
-            if (AuraEffect const* earthquake = caster->GetAuraEffect(SPELL_SHAMAN_EARTHQUAKE, EFFECT_1))
-                _period = Milliseconds(earthquake->GetPeriod());
+            if (AuraEffect const* earthquake = caster->GetAuraEffect(at->GetSpellId(), EFFECT_1))
+                if (earthquake->GetPeriod() > 0)
+                    _period = Milliseconds(earthquake->GetPeriod());
 
         if (creatingSpell)
             if (float const* damageMultiplier = std::any_cast<float>(&creatingSpell->m_customArg))
@@ -1492,12 +1602,13 @@ struct areatrigger_sha_earthquake : AreaTriggerAI
         _refreshTimer -= Milliseconds(diff);
         while (_refreshTimer <= 0s)
         {
+            // The shaman stays the tick's original caster: its critical strike chance and damage are the shaman's.
             if (Unit* caster = at->GetCaster())
-                caster->CastSpell(at->GetPosition(), SPELL_SHAMAN_EARTHQUAKE_TICK, CastSpellExtraArgsInit{
-                    .TriggerFlags = TRIGGERED_FULL_MASK,
-                    .OriginalCaster = at->GetGUID(),
-                    .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, caster->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_NATURE) * 0.213 * _damageMultiplier } }
-                });
+                caster->CastSpell(at->GetPosition(), at->GetSpellId() == SPELL_SHAMAN_EARTHQUAKE_OVERLOAD ? SPELL_SHAMAN_EARTHQUAKE_OVERLOAD_TICK : SPELL_SHAMAN_EARTHQUAKE_TICK,
+                    CastSpellExtraArgsInit{
+                        .TriggerFlags = TRIGGERED_FULL_MASK,
+                        .CustomArg = ShamanEarthquakeTick{ .AreaTrigger = at->GetGUID(), .DamageMultiplier = _damageMultiplier }
+                    });
 
             _refreshTimer += _period;
         }
@@ -1516,11 +1627,13 @@ private:
     float _damageMultiplier = 1.0f;
 };
 
-// 61882 - Earthquake
+// 61882, 462620 - Earthquake
+// With Mountains Will Fall each cast rolls the Mastery: Elemental Overload for an Earthquake Overload at the same place.
 class spell_sha_earthquake : public SpellScript
 {
-    static constexpr std::array<std::pair<uint32, SpellEffIndex>, 3> DamageBuffs =
+    static constexpr std::array<std::pair<uint32, SpellEffIndex>, 4> DamageBuffs =
     { {
+        { SPELL_SHAMAN_MASTER_OF_THE_ELEMENTS_BUFF, EFFECT_0 },
         { SPELL_SHAMAN_ECHOES_OF_GREAT_SUNDERING_LEGENDARY, EFFECT_1 },
         { SPELL_SHAMAN_ECHOES_OF_GREAT_SUNDERING_TALENT, EFFECT_0 },
         { SPELL_SHAMAN_T29_2P_ELEMENTAL_DAMAGE_BUFF, EFFECT_0 }
@@ -1528,7 +1641,7 @@ class spell_sha_earthquake : public SpellScript
 
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellEffect(DamageBuffs);
+        return ValidateSpellEffect(DamageBuffs) && ValidateSpellInfo({ SPELL_SHAMAN_EARTHQUAKE_OVERLOAD, SPELL_SHAMAN_MOUNTAINS_WILL_FALL });
     }
 
     void SnapshotDamageMultiplier(SpellEffIndex /*effIndex*/) const
@@ -1547,39 +1660,65 @@ class spell_sha_earthquake : public SpellScript
             GetSpell()->m_customArg = damageMultiplier;
     }
 
+    void HandleOverload() const
+    {
+        Unit* caster = GetCaster();
+        AuraEffect const* mastery = caster->GetAuraEffect(SPELL_SHAMAN_MASTERY_ELEMENTAL_OVERLOAD, EFFECT_0);
+        WorldLocation const* dest = GetExplTargetDest();
+        if (!mastery || !dest || !caster->HasAura(SPELL_SHAMAN_MOUNTAINS_WILL_FALL))
+            return;
+
+        int32 const overloads = ShamanElementalOverload::Roll(caster, mastery->GetAmount(), true);
+        for (int32 i = 0; i < overloads; ++i)
+            caster->m_Events.AddEventAtOffset([caster, dest = dest->GetPosition(), customArg = GetSpell()->m_customArg]
+            {
+                CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
+                if (customArg.has_value())
+                    args.SetCustomArg(customArg);
+                caster->CastSpell(dest, SPELL_SHAMAN_EARTHQUAKE_OVERLOAD, args);
+            }, 400ms + Milliseconds(150 * i));
+    }
+
     void Register() override
     {
         OnEffectLaunch += SpellEffectFn(spell_sha_earthquake::SnapshotDamageMultiplier, EFFECT_2, SPELL_EFFECT_CREATE_AREATRIGGER);
+        AfterCast += SpellCastFn(spell_sha_earthquake::HandleOverload);
     }
 };
 
-// 77478 - Earthquake tick
+// 77478 - Earthquake tick, 298765 - Earthquake Overload tick
 class spell_sha_earthquake_tick : public SpellScript
 {
-    bool Validate(SpellInfo const* spellInfo) override
+    bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_SHAMAN_EARTHQUAKE_KNOCKING_DOWN })
-            && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+        return ValidateSpellInfo({ SPELL_SHAMAN_EARTHQUAKE_KNOCKING_DOWN });
     }
 
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit const* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (ShamanEarthquakeTick const* tick = std::any_cast<ShamanEarthquakeTick>(&GetSpell()->m_customArg))
+            pctMod *= tick->DamageMultiplier;
+        if (GetSpellInfo()->Id == SPELL_SHAMAN_EARTHQUAKE_OVERLOAD_TICK)
+            pctMod *= ShamanElementalOverload::MountainsWillFallPct(GetCaster()) / 100.0f;
+    }
+
+    // An overloaded Earthquake knocks nobody down.
     void HandleOnHit() const
     {
-        if (Unit* target = GetHitUnit())
-        {
-            if (roll_chance(GetEffectInfo(EFFECT_1).CalcValue()))
-            {
-                std::vector<AreaTrigger*> areaTriggers = GetCaster()->GetAreaTriggers(SPELL_SHAMAN_EARTHQUAKE);
-                auto itr = std::ranges::find(areaTriggers, GetSpell()->GetOriginalCasterGUID(), [](AreaTrigger const* at) { return at->GetGUID(); });
-                if (itr != areaTriggers.end())
-                    if (areatrigger_sha_earthquake* eq = CAST_AI(areatrigger_sha_earthquake, (*itr)->AI()))
-                        if (eq->AddStunnedTarget(target->GetGUID()))
-                            GetCaster()->CastSpell(target, SPELL_SHAMAN_EARTHQUAKE_KNOCKING_DOWN, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
-            }
-        }
+        Unit* target = GetHitUnit();
+        ShamanEarthquakeTick const* tick = std::any_cast<ShamanEarthquakeTick>(&GetSpell()->m_customArg);
+        if (!target || !tick || GetSpellInfo()->Id != SPELL_SHAMAN_EARTHQUAKE_TICK || !roll_chance(GetEffectInfo(EFFECT_1).CalcValue()))
+            return;
+
+        if (AreaTrigger* areaTrigger = ObjectAccessor::GetAreaTrigger(*GetCaster(), tick->AreaTrigger))
+            if (areatrigger_sha_earthquake* eq = CAST_AI(areatrigger_sha_earthquake, areaTrigger->AI()))
+                if (eq->AddStunnedTarget(target->GetGUID()))
+                    GetCaster()->CastSpell(target, SPELL_SHAMAN_EARTHQUAKE_KNOCKING_DOWN, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
     }
 
     void Register() override
     {
+        CalcDamage += SpellCalcDamageFn(spell_sha_earthquake_tick::CalculateDamage);
         OnHit += SpellHitFn(spell_sha_earthquake_tick::HandleOnHit);
     }
 };
@@ -2816,10 +2955,13 @@ class spell_sha_lava_burst : public SpellScript
 
         float const pct = float(purgingFlames->GetAmount());
         for (WorldObject* target : targets)
+        {
             caster->CastSpell(target->ToUnit(), SPELL_SHAMAN_LAVA_BURST_DAMAGE, CastSpellExtraArgs()
                 .SetTriggerFlags(TRIGGERED_FULL_MASK)
                 .SetTriggeringSpell(GetSpell())
                 .SetCustomArg(ShamanCastEffectiveness{ .Pct = pct }));
+            ShamanElementalOverload::LavaBurst(caster, target->ToUnit(), ShamanCastEffectiveness{ .Pct = pct });
+        }
     }
 
     void Register() override
@@ -2962,6 +3104,8 @@ class spell_sha_lava_surge : public AuraScript
         SpellEffectValue procChance = aurEff->GetAmount();
         if (AuraEffect const* igneousPotential = GetTarget()->GetAuraEffect(SPELL_SHAMAN_IGNEOUS_POTENTIAL, EFFECT_0))
             procChance += igneousPotential->GetAmount();
+        if (AuraEffect const* mysticKnowledge = GetTarget()->GetAuraEffect(SPELL_SHAMAN_MYSTIC_KNOWLEDGE, EFFECT_0))
+            AddPct(procChance, mysticKnowledge->GetAmount());
 
         SpellEffectValue missChance = std::max(100 - procChance, 0.0) / 100.0;
 
@@ -3420,17 +3564,12 @@ class spell_sha_mastery_elemental_overload : public AuraScript
         if (!spellInfo || !eventInfo.GetProcSpell())
             return false;
 
-        return GetTriggeredSpellId(spellInfo->Id) != 0;
-    }
+        // Mountains Will Fall lets Earth Shock and Elemental Blast (and Earthquake, in its own script) overload.
+        if ((spellInfo->Id == SPELL_SHAMAN_EARTH_SHOCK || spellInfo->Id == SPELL_SHAMAN_ELEMENTAL_BLAST)
+            && !eventInfo.GetActor()->HasAura(SPELL_SHAMAN_MOUNTAINS_WILL_FALL))
+            return false;
 
-    // One Overload source: the Overload itself and, with Feedback Loop, its effect 0 percent chance of one more that
-    // does not roll again.
-    static int32 RollFeedbackLoop(Unit const* caster)
-    {
-        if (AuraEffect const* feedbackLoop = caster->GetAuraEffect(SPELL_SHAMAN_FEEDBACK_LOOP, EFFECT_0))
-            if (roll_chance(feedbackLoop->GetAmount()))
-                return 2;
-        return 1;
+        return GetTriggeredSpellId(spellInfo->Id) != 0;
     }
 
     void HandleProc(AuraEffect const* aurEff, ProcEventInfo const& procInfo)
@@ -3454,21 +3593,10 @@ class spell_sha_mastery_elemental_overload : public AuraScript
         if (empowered && spellInfo->Id == SPELL_SHAMAN_CHAIN_LIGHTNING)
             chance = 100.0;
 
-        int32 overloads = 0;
-        if (roll_chance(chance))
-            overloads += RollFeedbackLoop(caster);
-
-        // Ascendance (Elemental): each spell the mastery affects causes its effect 8 count of Overloads more, whether or
-        // not the mastery rolled one; a Chain Lightning only at its primary target.
-        if (AuraEffect const* ascendance = caster->GetAuraEffect(SPELL_SHAMAN_ASCENDANCE_ELEMENTAL_AURA, EFFECT_8))
-        {
-            Unit const* actionTarget = procInfo.GetActionTarget();
-            ObjectGuid primaryTarget = procSpell->m_targets.GetUnitTargetGUID();
-            if (primaryTarget.IsEmpty() || (actionTarget && actionTarget->GetGUID() == primaryTarget))
-                for (int32 i = 0; i < ascendance->GetAmountAsInt(); ++i)
-                    overloads += RollFeedbackLoop(caster);
-        }
-
+        // A Chain Lightning gets Ascendance's Overloads only at its primary target.
+        Unit const* actionTarget = procInfo.GetActionTarget();
+        ObjectGuid const primaryTarget = procSpell->m_targets.GetUnitTargetGUID();
+        int32 const overloads = ShamanElementalOverload::Roll(caster, chance, primaryTarget.IsEmpty() || (actionTarget && actionTarget->GetGUID() == primaryTarget));
         if (overloads <= 0)
             return;
 
@@ -3510,6 +3638,7 @@ class spell_sha_mastery_elemental_overload : public AuraScript
         {
             case SPELL_SHAMAN_LIGHTNING_BOLT: return SPELL_SHAMAN_LIGHTNING_BOLT_OVERLOAD;
             case SPELL_SHAMAN_ELEMENTAL_BLAST: return SPELL_SHAMAN_ELEMENTAL_BLAST_OVERLOAD;
+            case SPELL_SHAMAN_EARTH_SHOCK: return SPELL_SHAMAN_EARTH_SHOCK_OVERLOAD;
             case SPELL_SHAMAN_ICEFURY: return SPELL_SHAMAN_ICEFURY_OVERLOAD;
             case SPELL_SHAMAN_LAVA_BURST: return SPELL_SHAMAN_LAVA_BURST_OVERLOAD;
             case SPELL_SHAMAN_CHAIN_LIGHTNING: return SPELL_SHAMAN_CHAIN_LIGHTNING_OVERLOAD;
@@ -3526,6 +3655,8 @@ class spell_sha_mastery_elemental_overload : public AuraScript
 // 120588 - Elemental Blast Overload
 // 219271 - Icefury Overload
 // 285466 - Lava Burst Overload
+// 298765 - Earthquake Overload tick
+// 381725 - Earth Shock Overload
 class spell_sha_mastery_elemental_overload_proc : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -3537,6 +3668,11 @@ class spell_sha_mastery_elemental_overload_proc : public SpellScript
     {
         if (AuraEffect const* elementalOverload = GetCaster()->GetAuraEffect(SPELL_SHAMAN_MASTERY_ELEMENTAL_OVERLOAD, EFFECT_1))
             SetHitDamage(CalculatePct(GetHitDamage(), elementalOverload->GetAmount()));
+
+        // Earth Shock and Elemental Blast overload at Mountains Will Fall's percent; a Fusion of Elements blast has its own percent.
+        if ((GetSpellInfo()->Id == SPELL_SHAMAN_EARTH_SHOCK_OVERLOAD || GetSpellInfo()->Id == SPELL_SHAMAN_ELEMENTAL_BLAST_OVERLOAD)
+            && !std::any_cast<ShamanFusionOfElementsBlast>(&GetSpell()->m_customArg))
+            SetHitDamage(CalculatePct(GetHitDamage(), ShamanElementalOverload::MountainsWillFallPct(GetCaster())));
 
         if (ShamanStormkeeperOverload const* stormkeeper = std::any_cast<ShamanStormkeeperOverload>(&GetSpell()->m_customArg))
             SetHitDamage(int32(GetHitDamage() * (1.0f + stormkeeper->DamagePct / 100.0f)));
@@ -5072,7 +5208,6 @@ enum ShamanSummonSpells
     SPELL_SHAMAN_ANCESTOR_CHAIN_HEAL            = 447433,
     SPELL_SHAMAN_ANCESTOR_HYDROBUBBLE           = 444490,
     SPELL_SHAMAN_CALL_OF_THE_ANCESTORS_BUFF     = 447244,
-    SPELL_SHAMAN_MYSTIC_KNOWLEDGE               = 1270450,
     SPELL_SHAMAN_MYSTIC_KNOWLEDGE_BUFF          = 1270453,
     SPELL_SHAMAN_ELEMENTAL_FURY                 = 60188,
     SPELL_SHAMAN_ANCIENT_FELLOWSHIP             = 443423,
@@ -5566,16 +5701,16 @@ class spell_sha_tempest_consume_override : public SpellScript
     }
 };
 
-// 260734 - Master of the Elements: the next Lightning Bolt, Chain Lightning, Earth Shock, Earthquake, Elemental Blast,
+// 260734 - Master of the Elements: the next Lightning Bolt, Chain Lightning, Earth Shock, Elemental Blast,
 // Icefury or Tempest deals effect 0's percent more (the talent's label modifier sets the amount); the spell_proc row
-// spends its one charge on the cast it modified.
+// spends its one charge on the cast it modified. An Earthquake takes it for all of its ticks (spell_sha_earthquake).
 class spell_sha_master_of_the_elements_buff : public AuraScript
 {
     void CalcDamageMod(AuraEffect const* aurEff, SpellModifier*& spellMod) const
     {
         if (!spellMod)
             spellMod = new SpellPctModifierByClassMask(SpellModOp::HealingAndDamage, GetId(), GetAura(),
-                { 0x01100003, 0x00000000, 0x00080000, 0x00000800 });
+                { 0x01100003, 0x00000000, 0x00000000, 0x00000800 });
         static_cast<SpellPctModifierByClassMask*>(spellMod)->value = aurEff->GetAmount();
     }
 
@@ -5645,6 +5780,7 @@ class spell_sha_ascendance_elemental : public SpellScript
                 .SetTriggerFlags(TRIGGERED_FULL_MASK)
                 .SetTriggeringSpell(GetSpell())
                 .SetCustomArg(AscendanceLavaBurstArg{ .DamagePct = lavaBurstPct }));
+            ShamanElementalOverload::LavaBurst(caster, unit, AscendanceLavaBurstArg{ .DamagePct = lavaBurstPct });
         }
     }
 
@@ -5654,7 +5790,7 @@ class spell_sha_ascendance_elemental : public SpellScript
     }
 };
 
-// 285452 - Lava Burst damage: the one an Ascendance cast releases deals its reduced percent, the one Purging Flames fires
+// 285452 - Lava Burst damage, 285466 - Lava Burst Overload damage: the one an Ascendance cast releases deals its reduced percent, the one Purging Flames fires
 // at another Flame Shocked enemy its effectiveness.
 class spell_sha_ascendance_lava_burst_damage : public SpellScript
 {
@@ -5763,6 +5899,29 @@ class spell_sha_ancestor_lava_burst : public SpellScript
     void Register() override
     {
         CalcDamage += SpellCalcDamageFn(spell_sha_ancestor_lava_burst::CalcCritBonus);
+    }
+};
+
+// 447425 - Chain Lightning (Ancestor): Elemental Fury raises its critical strike damage too.
+class spell_sha_ancestor_chain_lightning : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_SHAMAN_ELEMENTAL_FURY, EFFECT_0 } });
+    }
+
+    void HandleHit()
+    {
+        TempSummon const* summon = GetCaster()->ToTempSummon();
+        Unit const* owner = summon ? summon->GetSummonerUnit() : nullptr;
+        AuraEffect const* elementalFury = owner ? owner->GetAuraEffect(SPELL_SHAMAN_ELEMENTAL_FURY, EFFECT_0) : nullptr;
+        if (elementalFury && IsHitCrit())
+            SetHitDamage(int32(GetHitDamage() * (2.0f + elementalFury->GetAmount() / 100.0f) / 2.0f));
+    }
+
+    void Register() override
+    {
+        OnHit += SpellHitFn(spell_sha_ancestor_chain_lightning::HandleHit);
     }
 };
 
@@ -7856,6 +8015,8 @@ void AddSC_shaman_spell_scripts()
     RegisterSpellScript(spell_sha_earth_shield_aura);
     RegisterSpellScript(spell_sha_earth_shield_elemental_orbit);
     RegisterSpellScript(spell_sha_instinctive_imbuements);
+    RegisterSpellScript(spell_sha_lightning_capacitor);
+    RegisterSpellScript(spell_sha_lightning_shield_capacitor);
     RegisterSpellScript(spell_sha_healing_stream_totem_heal);
     RegisterSpellScript(spell_sha_stormstream_totem_heal);
     RegisterSpellScript(spell_sha_healing_wave);
@@ -7973,6 +8134,7 @@ void AddSC_shaman_spell_scripts()
     RegisterSpellScript(spell_sha_chain_heal_flow_of_the_tides);
     RegisterSpellScript(spell_sha_lively_totems_restoration);
     RegisterSpellScript(spell_sha_ancestor_lava_burst);
+    RegisterSpellScript(spell_sha_ancestor_chain_lightning);
     RegisterCreatureAI(npc_sha_ancestor);
     RegisterCreatureAI(npc_sha_elemental_guardian);
     RegisterAreaTriggerAI(areatrigger_sha_arctic_snowstorm);

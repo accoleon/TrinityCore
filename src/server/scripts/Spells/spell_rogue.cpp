@@ -34,6 +34,7 @@
 #include "SpellHistory.h"
 #include "SpellMgr.h"
 #include "SpellScript.h"
+#include "SubtletyRules.h"
 
 enum RogueSpells
 {
@@ -189,6 +190,16 @@ static constexpr bool IsLethalPoison(uint32 spellId)
         default:
             return false;
     }
+}
+
+// A dealt hit before its target's armor.
+static float DamageBeforeArmor(Unit* rogue, Unit* victim, SpellInfo const* spellInfo, uint32 schoolMask, WeaponAttackType attackType, float dealt)
+{
+    if (!victim || !Unit::IsDamageReducedByArmor(SpellSchoolMask(schoolMask), spellInfo))
+        return dealt;
+    constexpr uint32 probe = 1000000;
+    uint32 const reduced = Unit::CalcArmorReducedDamage(rogue, victim, probe, spellInfo, attackType);
+    return reduced ? dealt * float(probe) / float(reduced) : dealt;
 }
 
 // Called by 2094 - Blind
@@ -355,14 +366,7 @@ class spell_rog_blade_flurry : public AuraScript
     static float PreArmorDamage(Unit* rogue, DamageInfo const* damageInfo)
     {
         float dealt = float(damageInfo->GetDamage() + damageInfo->GetAbsorb() + damageInfo->GetResist() + damageInfo->GetBlock());
-        Unit* primary = damageInfo->GetVictim();
-        if (!primary || !Unit::IsDamageReducedByArmor(damageInfo->GetSchoolMask(), damageInfo->GetSpellInfo()))
-            return dealt;
-        constexpr uint32 probe = 1000000;
-        uint32 const reduced = Unit::CalcArmorReducedDamage(rogue, primary, probe, damageInfo->GetSpellInfo(), damageInfo->GetAttackType());
-        if (!reduced)
-            return dealt;
-        return dealt * float(probe) / float(reduced);
+        return DamageBeforeArmor(rogue, damageInfo->GetVictim(), damageInfo->GetSpellInfo(), damageInfo->GetSchoolMask(), damageInfo->GetAttackType(), dealt);
     }
 
     void HandleOutlawProc(AuraEffect* aurEff, ProcEventInfo& eventInfo)
@@ -602,29 +606,6 @@ class spell_rog_envenom : public SpellScript
     {
         CalcDamage += SpellCalcDamageFn(spell_rog_envenom::CalculateDamage);
         AfterCast += SpellCastFn(spell_rog_envenom::HandleCutToTheChase);
-    }
-};
-
-// 196819 - Eviscerate
-class spell_rog_eviscerate : public SpellScript
-{
-    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& flatMod, float& pctMod) const
-    {
-        pctMod *= GetSpell()->GetPowerTypeCostAmount(POWER_COMBO_POINTS).value_or(0);
-
-        if (AuraEffect const* t5 = GetCaster()->GetAuraEffect(SPELL_ROGUE_T5_2P_SET_BONUS, EFFECT_0))
-            flatMod += t5->GetAmountAsInt();
-    }
-
-    void HandleCutToTheChase()
-    {
-        TriggerCutToTheChase(GetCaster(), GetSpell());
-    }
-
-    void Register() override
-    {
-        CalcDamage += SpellCalcDamageFn(spell_rog_eviscerate::CalculateDamage);
-        AfterCast += SpellCastFn(spell_rog_eviscerate::HandleCutToTheChase);
     }
 };
 
@@ -1497,7 +1478,8 @@ class spell_rog_stealth : public AuraScript
         Unit* target = GetTarget();
 
         target->RemoveAurasDueToSpell(SPELL_ROGUE_STEALTH_STEALTH_AURA);
-        target->RemoveAurasDueToSpell(SPELL_ROGUE_STEALTH_SHAPESHIFT_AURA);
+        if (!target->HasAura(SPELL_ROGUE_SHADOW_DANCE))
+            target->RemoveAurasDueToSpell(SPELL_ROGUE_STEALTH_SHAPESHIFT_AURA);
     }
 
     void Register() override
@@ -1552,7 +1534,7 @@ class spell_rog_symbols_of_death : public SpellScript
     }
 };
 
-// 57934 - Tricks of the Trade
+// 57934, 1224098 (So Tricky 441403) - Tricks of the Trade
 class spell_rog_tricks_of_the_trade_aura : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -1563,7 +1545,7 @@ class spell_rog_tricks_of_the_trade_aura : public AuraScript
     void OnRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
     {
         if (GetTargetApplication()->GetRemoveMode() != AURA_REMOVE_BY_DEFAULT || !GetTarget()->HasAura(SPELL_ROGUE_TRICKS_OF_THE_TRADE_PROC))
-            GetTarget()->GetThreatManager().UnregisterRedirectThreat(SPELL_ROGUE_TRICKS_OF_THE_TRADE);
+            GetTarget()->GetThreatManager().UnregisterRedirectThreat(GetId());
     }
 
     void HandleProc(AuraEffect* aurEff, ProcEventInfo& /*eventInfo*/)
@@ -1613,7 +1595,8 @@ class spell_rog_tricks_of_the_trade_proc : public AuraScript
 {
     void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
     {
-        GetTarget()->GetThreatManager().UnregisterRedirectThreat(SPELL_ROGUE_TRICKS_OF_THE_TRADE);
+        for (uint32 tricks : { uint32(SPELL_ROGUE_TRICKS_OF_THE_TRADE), 1224098u })
+            GetTarget()->GetThreatManager().UnregisterRedirectThreat(tricks);
     }
 
     void Register() override
@@ -2138,6 +2121,8 @@ namespace RogueTrickster
     static constexpr uint32 CoupDeGraceTalent = 441423;
     static constexpr uint32 EscalatingBlade = 441786;
     static constexpr uint32 CoupDeGraceReady = 462127;
+    static constexpr uint32 CoupDeGraceReadySubtlety = 462128;
+    static constexpr uint32 SubtletyRogue = 137035;
     static constexpr std::array<uint32, 3> CoupDeGraceDamage = { 462140, 462239, 462240 };
     static constexpr std::array<Milliseconds, 3> CoupDeGraceDelay = { 0ms, 300ms, 1000ms };
     static constexpr uint32 DisorientingStrikesTalent = 441274;
@@ -2146,7 +2131,8 @@ namespace RogueTrickster
     static constexpr uint32 PistolShot = 185763;
 
     // One Unseen Blade strike: its damage, Fazed on the target, a Flawless Form stack and an Escalating Blade stack; at
-    // Escalating Blade's maximum stacks the next Dispatch becomes Coup de Grace (462127 overrides 2098 with 441776).
+    // Escalating Blade's maximum stacks the next Dispatch becomes Coup de Grace (462127 overrides 2098 with 441776), for Subtlety the
+    // next Eviscerate (462128 overrides 196819).
     static void Strike(Unit* caster, Unit* target)
     {
         CastSpellExtraArgs const args(TRIGGERED_FULL_MASK);
@@ -2154,13 +2140,26 @@ namespace RogueTrickster
         caster->CastSpell(target, Fazed, args);
         if (caster->HasAura(FlawlessFormTalent))
             caster->CastSpell(caster, FlawlessForm, args);
-        if (caster->HasAura(CoupDeGraceTalent) && !caster->HasAura(CoupDeGraceReady))
+        uint32 const ready = caster->HasAura(SubtletyRogue) ? CoupDeGraceReadySubtlety : CoupDeGraceReady;
+        if (caster->HasAura(CoupDeGraceTalent) && !caster->HasAura(ready))
         {
             caster->CastSpell(caster, EscalatingBlade, args);
             Aura const* escalating = caster->GetAura(EscalatingBlade);
             if (escalating && escalating->GetStackAmount() >= escalating->GetSpellInfo()->StackAmount)
-                caster->CastSpell(caster, CoupDeGraceReady, args);
+                caster->CastSpell(caster, ready, args);
         }
+    }
+
+    // Flawless Form 441321: Killing Spree and Secret Technique grant a stack. Disorienting Strikes 441274: they let the next EFFECT_1
+    // strikes of Unseen Blade ignore its cooldown.
+    static void HandleFinisherTalents(Unit* caster)
+    {
+        if (caster->HasAura(FlawlessFormTalent))
+            caster->CastSpell(caster, FlawlessForm, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+        if (AuraEffect const* disorienting = caster->GetAuraEffect(DisorientingStrikesTalent, EFFECT_1))
+            if (Aura* unseenBlade = caster->GetAura(UnseenBladeTalent))
+                if (spell_rog_unseen_blade* script = unseenBlade->GetScript<spell_rog_unseen_blade>())
+                    script->GrantFreeStrikes(disorienting->GetAmountAsInt());
     }
 
     // Unseen Blade 441146: Sinister Strike, Ambush and (with Clever Combatant) Pistol Shot also strike with an Unseen
@@ -2199,13 +2198,359 @@ namespace RogueTrickster
         Aura const* escalating = caster->GetAura(EscalatingBlade);
         TC_LOG_DEBUG("spells.rogue", "Unseen Blade 441146: {} strikes {}{}{} escalating {} coup_ready {}", caster->GetName(),
             target->GetName(), twice ? " twice" : "", freeStrike ? " (Disorienting Strikes)" : "",
-            escalating ? escalating->GetStackAmount() : 0, caster->HasAura(CoupDeGraceReady) ? 1 : 0);
+            escalating ? escalating->GetStackAmount() : 0, caster->HasAura(CoupDeGraceReady) || caster->HasAura(CoupDeGraceReadySubtlety) ? 1 : 0);
+    }
+}
+
+// Subtlety's shared mechanics (SimulationCraft midnight sc_rogue.cpp): stored combo points, Shadow Clones and the hits that repeat a
+// part of another hit's damage.
+namespace RogueSubtlety
+{
+    static constexpr uint32 SubtletyRogue = 137035;
+    static constexpr uint32 Backstab = 53;
+    static constexpr uint32 Shadowstrike = 185438;
+    static constexpr uint32 ShurikenStorm = 197835;
+    static constexpr uint32 ShurikenToss = 114014;
+    static constexpr uint32 CheapShot = 1833;
+    static constexpr uint32 KidneyShot = 408;
+    static constexpr uint32 GoremawsBite = 426591;
+    static constexpr uint32 Eviscerate = 196819;
+    static constexpr uint32 EviscerateBonus = 328082;
+    static constexpr uint32 BlackPowder = 319175;
+    static constexpr uint32 BlackPowderBonus = 319190;
+    static constexpr uint32 CoupDeGrace = 441776;
+    static constexpr std::array<uint32, 3> CoupDeGraceStrikes = { 462241, 462242, 462243 };
+    static constexpr std::array<uint32, 3> CoupDeGraceBonus = { 462244, 462247, 462248 };
+    static constexpr uint32 SecretTechnique = 280719;
+    static constexpr uint32 SecretTechniqueStrike = 280720;
+    static constexpr uint32 SecretTechniqueClone = 282449;
+    static constexpr std::array<uint32, 2> SecretTechniqueCloneMissiles = { 282438, 282439 };
+    static constexpr uint32 CloneBackstab = 1269209;
+    static constexpr uint32 CloneShadowstrike = 1269336;
+    static constexpr uint32 CloneShurikenStorm = 1269340;
+    static constexpr uint32 CloneShurikenToss = 1269343;
+    static constexpr uint32 CloneGoremawsBite = 1269217;
+    static constexpr uint32 CloneEviscerate = 1269205;
+    static constexpr uint32 CloneBlackPowder = 1269565;
+    static constexpr uint32 CloneSecretTechnique = 1269560;
+    static constexpr uint32 AncientArtsMissile = 1269579;
+    static constexpr uint32 AncientArtsClones = 1268932;
+    static constexpr uint32 AncientArtsTechniques = 1268936;
+    static constexpr uint32 AncientArtsFinisher = 1268939;
+    static constexpr uint32 AncientArtsReady = 1269163;
+    static constexpr uint32 UmbralEdge = 1281468;
+    static constexpr uint32 ShadowTechniques = 196911;
+    static constexpr uint32 Shadowcraft = 426594;
+    static constexpr uint32 FindWeaknessTalent = 91023;
+    static constexpr uint32 FindWeakness = 1264521;
+    static constexpr uint32 ImprovedBackstab = 319949;
+    static constexpr uint32 ImprovedShurikenStorm = 319951;
+    static constexpr uint32 ShurikenStormRank2 = 1279401;
+    static constexpr uint32 ShadowedFinishers = 382511;
+    static constexpr uint32 PotentPowder = 1265952;
+    static constexpr uint32 Executioner = 76808;
+    static constexpr uint32 ShadowBlades = 121471;
+    static constexpr uint32 ShadowBladesStrike = 279043;
+    static constexpr uint32 DeeperDaggers = 382517;
+    static constexpr uint32 DarkBrew = 382504;
+    static constexpr uint32 LingeringShadow = 385960;
+    static constexpr uint32 LingeringShadowTalent = 382524;
+    static constexpr uint32 LingeringShadowStrike = 386081;
+    static constexpr uint32 LingeringFinishersSet = 1296593;
+    static constexpr uint32 GoremawsBiteBleed = 426593;
+    static constexpr uint32 GoremawsBiteBuff = 1309274;
+    static constexpr uint32 GoremawsBiteEcho = 1309309;
+    static constexpr uint32 NimbleFlurryTalent = 441367;
+    static constexpr uint32 NimbleFlurry = 459497;
+    static constexpr uint32 DeviousDistractions = 441263;
+    static constexpr uint32 DanseMacabre = 382528;
+    static constexpr uint32 LasheMacabre = 1264397;
+    static constexpr uint32 RelentlessStrikes = 58423;
+    static constexpr uint32 RelentlessStrikesEnergize = 98440;
+    static constexpr uint32 SilentStormTalent = 385722;
+    static constexpr uint32 SilentStorm = 385727;
+    static constexpr uint32 MasterOfShadowsTalent = 196976;
+    static constexpr uint32 MasterOfShadows = 196980;
+    static constexpr uint32 FadeToNothingTalent = 382514;
+    static constexpr uint32 FadeToNothing = 386237;
+    static constexpr uint32 ShadowDanceStance = 185422;
+
+    static constexpr Milliseconds CloneDelay = 200ms;
+    static constexpr Milliseconds FinisherCloneDelay = 400ms;
+    static constexpr float NimbleFlurryRange = 10.0f;
+
+    // The strikes proc like the attack they belong to; what they may proc is their attribute's say (SPELL_ATTR3_NOT_A_PROC).
+    static constexpr TriggerCastFlags StrikeFlags = TriggerCastFlags(TRIGGERED_FULL_MASK & ~TRIGGERED_DISALLOW_PROC_EVENTS);
+
+    // What a triggered strike needs of the attack it belongs to.
+    struct Strike
+    {
+        int32 ComboPoints = 0;
+        ObjectGuid Primary;
+    };
+
+    static float AuraPct(Unit const* caster, uint32 spellId, SpellEffIndex effect)
+    {
+        AuraEffect const* aurEff = caster->GetAuraEffect(spellId, effect);
+        return aurEff ? float(aurEff->GetAmount()) : 0.0f;
+    }
+
+    static bool InShadowDance(Unit const* caster)
+    {
+        return caster->HasAura(SPELL_ROGUE_SHADOW_DANCE);
+    }
+
+    static bool HasStealthStance(Unit const* caster)
+    {
+        return InShadowDance(caster) || caster->HasStealthAura();
+    }
+
+    static void CastStrike(Unit* caster, Unit* target, uint32 spellId, int32 comboPoints, Milliseconds delay = 0ms)
+    {
+        Strike const strike{ .ComboPoints = comboPoints, .Primary = target->GetGUID() };
+        if (delay == 0ms)
+        {
+            caster->CastSpell(target, spellId, CastSpellExtraArgs(StrikeFlags).SetCustomArg(strike));
+            return;
+        }
+        caster->m_Events.AddEventAtOffset([caster, spellId, strike]()
+        {
+            Unit* victim = ObjectAccessor::GetUnit(*caster, strike.Primary);
+            if (victim && victim->IsAlive() && caster->IsAlive())
+                caster->CastSpell(victim, spellId, CastSpellExtraArgs(StrikeFlags).SetCustomArg(strike));
+        }, delay);
+    }
+
+    static uint32 CloneOf(uint32 spellId)
+    {
+        switch (spellId)
+        {
+            case Backstab: return CloneBackstab;
+            case Shadowstrike: return CloneShadowstrike;
+            case ShurikenStorm: return CloneShurikenStorm;
+            case ShurikenToss: return CloneShurikenToss;
+            case GoremawsBite: return CloneGoremawsBite;
+            case Eviscerate:
+            case CoupDeGrace: return CloneEviscerate;
+            case BlackPowder: return CloneBlackPowder;
+            case SecretTechnique: return CloneSecretTechnique;
+            default: return 0;
+        }
+    }
+
+    static bool IsClone(uint32 spellId)
+    {
+        switch (spellId)
+        {
+            case CloneBackstab:
+            case CloneShadowstrike:
+            case CloneShurikenStorm:
+            case CloneShurikenToss:
+            case CloneGoremawsBite:
+            case CloneEviscerate:
+            case CloneBlackPowder:
+            case CloneSecretTechnique:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    static bool IsShadowedFinisher(uint32 spellId)
+    {
+        return spellId == EviscerateBonus || spellId == BlackPowderBonus || std::ranges::find(CoupDeGraceBonus, spellId) != CoupDeGraceBonus.end();
+    }
+
+    // The combo points' factor on a finisher's damage.
+    static float FinisherFactor(Unit const* caster, uint32 spellId, int32 comboPoints)
+    {
+        if (spellId != BlackPowder && spellId != BlackPowderBonus && spellId != CloneBlackPowder)
+            return float(std::max(1, comboPoints));
+        return SubtletyRules::BlackPowderFactor(comboPoints, AuraPct(caster, Executioner, EFFECT_0), AuraPct(caster, PotentPowder, EFFECT_0),
+            int32(AuraPct(caster, PotentPowder, EFFECT_1)));
+    }
+
+    // Shadow Techniques 196911: one stored combo point, two with Shadowcraft in Shadow Dance, and its energy.
+    static void StoreComboPoint(Unit* caster)
+    {
+        CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
+        if (InShadowDance(caster))
+            if (AuraEffect const* shadowcraft = caster->GetAuraEffect(Shadowcraft, EFFECT_1))
+                args.AddSpellMod(SPELLVALUE_AURA_STACK, 1 + shadowcraft->GetAmountAsInt());
+        caster->CastSpell(caster, ShadowTechniques, args);
+    }
+
+    // Moves stored combo points to the bar and returns how many.
+    static int32 TakeStoredComboPoints(Unit* caster)
+    {
+        Aura* stored = caster->GetAura(ShadowTechniques);
+        if (!stored)
+            return 0;
+        int32 const taken = SubtletyRules::StoredPointsTaken(stored->GetStackAmount(), caster->GetPower(POWER_COMBO_POINTS), caster->GetMaxPower(POWER_COMBO_POINTS));
+        if (taken <= 0)
+            return 0;
+        caster->EnergizeBySpell(caster, stored->GetSpellInfo(), taken, POWER_COMBO_POINTS);
+        stored->ModStackAmount(-taken);
+        return taken;
+    }
+
+    // Ancient Arts 1268932: EFFECT_0 percent per stored combo point taken for a Shadow Clone to repeat the attack.
+    static void RollShadowClone(Unit* caster, Unit* target, uint32 spellId, int32 taken, int32 comboPoints, Milliseconds delay)
+    {
+        uint32 const clone = CloneOf(spellId);
+        if (clone && taken > 0 && roll_chance(AuraPct(caster, AncientArtsClones, EFFECT_0) * taken))
+            CastStrike(caster, target, clone, comboPoints, delay);
+    }
+
+    static Milliseconds MissileDelay(uint32 spellId)
+    {
+        SpellInfo const* missile = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
+        return FinisherCloneDelay + (missile ? duration_cast<Milliseconds>(FloatSeconds(missile->Speed)) : 0ms);
+    }
+
+    // Shadow damage talents on a repeated part of a hit of another school: the repeat takes no caster modifiers of its own.
+    static float ShadowRepeatFactor(Unit const* caster, SpellInfo const* source)
+    {
+        if (source && (source->GetSchoolMask() & SPELL_SCHOOL_MASK_SHADOW))
+            return 1.0f;
+        return (1.0f + AuraPct(caster, DeeperDaggers, EFFECT_0) / 100.0f) * (1.0f + AuraPct(caster, DarkBrew, EFFECT_1) / 100.0f)
+            * (1.0f + AuraPct(caster, AncientArtsTechniques, EFFECT_1) / 100.0f);
+    }
+
+    static void CastRepeat(Unit* caster, Unit* target, uint32 spellId, float damage)
+    {
+        if (damage >= 1.0f)
+            caster->CastSpell(target, spellId, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellBP0(int32(damage)));
+    }
+
+    // Shadow Blades 121471: EFFECT_0 percent of the hit again as Shadow.
+    static void RepeatInShadowBlades(Unit* caster, Unit* victim, SpellInfo const* source, uint32 damage)
+    {
+        if (float const pct = AuraPct(caster, ShadowBlades, EFFECT_0); pct > 0.0f && victim->IsAlive())
+            CastRepeat(caster, victim, ShadowBladesStrike, damage * pct / 100.0f * ShadowRepeatFactor(caster, source));
+    }
+
+    // Lingering Shadow 385960: a percent per stack again as Shadow, for Backstab and Shuriken Storm; with the class set 1296593 at its
+    // EFFECT_0 percent for Eviscerate, Coup de Grace and Black Powder.
+    static float LingeringEffectiveness(Unit const* caster, uint32 spellId)
+    {
+        switch (spellId)
+        {
+            case Backstab:
+            case ShurikenStorm:
+            case CloneShurikenStorm:
+                return 1.0f;
+            case Eviscerate:
+            case EviscerateBonus:
+            case CloneEviscerate:
+            case BlackPowder:
+            case BlackPowderBonus:
+            case CloneBlackPowder:
+                return AuraPct(caster, LingeringFinishersSet, EFFECT_0) / 100.0f;
+            default:
+                if (std::ranges::find(CoupDeGraceStrikes, spellId) != CoupDeGraceStrikes.end() || std::ranges::find(CoupDeGraceBonus, spellId) != CoupDeGraceBonus.end())
+                    return AuraPct(caster, LingeringFinishersSet, EFFECT_0) / 100.0f;
+                return 0.0f;
+        }
+    }
+
+    // Nimble Flurry 441367: with Flawless Form up an auto attack, Unseen Blade and Coup de Grace also strike up to EFFECT_1 enemies near
+    // the target for EFFECT_2 percent, more by Shadow Blades' EFFECT_0 percent. The copy meets each enemy's own armor and Fazed.
+    static void SpreadNimbleFlurry(Unit* caster, Unit* victim, SpellInfo const* source, uint32 schoolMask, WeaponAttackType attackType, uint32 damage)
+    {
+        Aura const* talent = caster->GetAura(NimbleFlurryTalent);
+        if (!talent || !talent->GetEffect(EFFECT_1) || !caster->HasAura(RogueTrickster::FlawlessForm))
+            return;
+        auto fazedFactor = [caster](Unit const* unit)
+        {
+            AuraEffect const* fazed = unit->GetAuraEffect(RogueTrickster::Fazed, EFFECT_0, caster->GetGUID());
+            return fazed ? 1.0f + float(fazed->GetAmount()) / 100.0f : 1.0f;
+        };
+        float const base = DamageBeforeArmor(caster, victim, source, schoolMask, attackType, float(damage)) / fazedFactor(victim)
+            * AuraPct(caster, NimbleFlurryTalent, EFFECT_2) / 100.0f * (1.0f + AuraPct(caster, ShadowBlades, EFFECT_0) / 100.0f);
+
+        std::list<Unit*> targets;
+        Trinity::AnyUnfriendlyUnitInObjectRangeCheck check(victim, caster, NimbleFlurryRange);
+        Trinity::UnitListSearcher<Trinity::AnyUnfriendlyUnitInObjectRangeCheck> searcher(victim, targets, check);
+        Cell::VisitAllObjects(victim, searcher, NimbleFlurryRange);
+        targets.remove_if([caster, victim](Unit* unit)
+        {
+            return unit == victim || !unit->IsInCombat() || !caster->IsValidAttackTarget(unit) || !caster->IsWithinLOSInMap(unit) || unit->IsTotem() || unit->IsCritter();
+        });
+        if (std::size_t const limit = talent->GetEffect(EFFECT_1)->GetAmountAsInt(); targets.size() > limit)
+            Trinity::Containers::RandomResize(targets, limit);
+        for (Unit* target : targets)
+            CastRepeat(caster, target, NimbleFlurry, base * fazedFactor(target));
+    }
+
+    // Every damaging Subtlety ability hit; comboPoints is 0 for one that is no finisher's.
+    static void HandleHit(Unit* caster, Unit* victim, SpellInfo const* spellInfo, uint32 damage, int32 comboPoints)
+    {
+        if (!damage || victim == caster || !caster->HasAura(SubtletyRogue))
+            return;
+        RepeatInShadowBlades(caster, victim, spellInfo, damage);
+
+        if (Aura const* lingering = caster->GetAura(LingeringShadow))
+            if (float const effectiveness = LingeringEffectiveness(caster, spellInfo->Id); effectiveness > 0.0f && victim->IsAlive())
+                CastRepeat(caster, victim, LingeringShadowStrike, damage * lingering->GetStackAmount() / 100.0f * effectiveness * ShadowRepeatFactor(caster, spellInfo));
+
+        // Goremaw's Bite: EFFECT_0 percent of a finisher's damage again as Shadow, split over the enemies with its bleed.
+        if (comboPoints > 0)
+            if (float const pct = AuraPct(caster, GoremawsBiteBuff, EFFECT_0); pct > 0.0f)
+                CastRepeat(caster, caster, GoremawsBiteEcho, DamageBeforeArmor(caster, victim, spellInfo, spellInfo->GetSchoolMask(), BASE_ATTACK, float(damage))
+                    * pct / 100.0f * ShadowRepeatFactor(caster, spellInfo));
+    }
+
+    // Shadowed Finishers 382511: with Find Weakness up a finisher strikes again as Shadow.
+    static bool HasShadowedFinishers(Unit const* caster)
+    {
+        return caster->HasAura(ShadowedFinishers) && caster->HasAura(FindWeakness);
+    }
+
+    static void StrikeDanseMacabre(Unit* caster, Unit* target, uint32 spellId);
+
+    // What every finisher that hit does after its cast. comboPoints counts a supercharged combo point's bonus and Coup de Grace's own.
+    static void HandleFinisher(Unit* caster, Unit* target, uint32 spellId, int32 comboPoints)
+    {
+        if (comboPoints <= 0 || !caster->HasAura(SubtletyRogue))
+            return;
+        if (caster->HasAura(RelentlessStrikes))
+            if (SpellInfo const* energize = sSpellMgr->GetSpellInfo(RelentlessStrikesEnergize, DIFFICULTY_NONE))
+                caster->CastSpell(caster, RelentlessStrikesEnergize, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
+                    .AddSpellBP0(energize->GetEffect(EFFECT_0).CalcValueAsInt(caster) * comboPoints));
+
+        // Ancient Arts 1269163: a damaging finisher fills the bar again with the stored combo points.
+        if (CloneOf(spellId) && caster->HasAura(AncientArtsReady))
+            if (int32 const taken = TakeStoredComboPoints(caster))
+            {
+                RollShadowClone(caster, target, spellId, taken, comboPoints, MissileDelay(AncientArtsMissile));
+                caster->RemoveAurasDueToSpell(AncientArtsReady);
+            }
+        StrikeDanseMacabre(caster, target, spellId);
+    }
+
+    static void StrikeCoupDeGrace(Unit* caster, Unit* target, int32 comboPoints)
+    {
+        for (std::size_t i = 0; i < CoupDeGraceStrikes.size(); ++i)
+            CastStrike(caster, target, CoupDeGraceStrikes[i], comboPoints, RogueTrickster::CoupDeGraceDelay[i]);
+    }
+
+    // Shadow Dance, Stealth and Vanish.
+    static void HandleStealthStart(Unit* rogue)
+    {
+        CastSpellExtraArgs const args(TRIGGERED_FULL_MASK);
+        for (auto const& [talent, buff] : { std::pair(SilentStormTalent, SilentStorm), std::pair(MasterOfShadowsTalent, MasterOfShadows),
+            std::pair(FadeToNothingTalent, FadeToNothing) })
+            if (rogue->HasAura(talent))
+                rogue->CastSpell(rogue, buff, args);
     }
 }
 
 // 193315 - Sinister Strike
 // 8676 - Ambush
-// 185763 - Pistol Shot (with Clever Combatant 1276679)
+// 53 - Backstab
+// 185438 - Shadowstrike
+// 185763 - Pistol Shot, 197835 - Shuriken Storm (with Clever Combatant 1276679)
 class spell_rog_unseen_blade_trigger : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -2222,7 +2567,8 @@ class spell_rog_unseen_blade_trigger : public SpellScript
         if (_done || !target || target == caster)
             return;
         _done = true;
-        if (GetSpellInfo()->Id == RogueTrickster::PistolShot && !caster->HasAura(RogueTrickster::CleverCombatantTalent))
+        if ((GetSpellInfo()->Id == RogueTrickster::PistolShot || GetSpellInfo()->Id == SPELL_ROGUE_SHURIKEN_STORM_DAMAGE)
+            && !caster->HasAura(RogueTrickster::CleverCombatantTalent))
             return;
         RogueTrickster::TriggerUnseenBlade(caster, target);
     }
@@ -2283,8 +2629,12 @@ class spell_rog_coup_de_grace : public SpellScript
         for (int32 i = 0; i < flawlessStacks; ++i)
             caster->CastSpell(caster, FlawlessForm, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
 
+        _target = target;
+        bool const subtlety = caster->HasAura(SubtletyRogue);
+        if (subtlety)
+            RogueSubtlety::StrikeCoupDeGrace(caster, target, comboPoints);
         ObjectGuid const targetGuid = target->GetGUID();
-        for (std::size_t i = 0; i < CoupDeGraceDamage.size(); ++i)
+        for (std::size_t i = 0; !subtlety && i < CoupDeGraceDamage.size(); ++i)
         {
             uint32 const spellId = CoupDeGraceDamage[i];
             if (CoupDeGraceDelay[i] == 0ms)
@@ -2303,16 +2653,25 @@ class spell_rog_coup_de_grace : public SpellScript
         TriggerCutToTheChase(caster, GetSpell(), comboPoints);
         caster->RemoveAurasDueToSpell(EscalatingBlade);
         caster->RemoveAurasDueToSpell(CoupDeGraceReady);
+        caster->RemoveAurasDueToSpell(CoupDeGraceReadySubtlety);
         TC_LOG_DEBUG("spells.rogue", "Coup de Grace 441776: {} on {} at {} combo points, Flawless Form +{}", caster->GetName(),
             target->GetName(), comboPoints, flawlessStacks);
     }
 
+    void HandleAfterCast()
+    {
+        if (_target)
+            RogueSubtlety::HandleFinisher(GetCaster(), _target, GetSpellInfo()->Id, _comboPoints);
+    }
+
     void Register() override
     {
+        AfterCast += SpellCastFn(spell_rog_coup_de_grace::HandleAfterCast);
         BeforeCast += SpellCastFn(spell_rog_coup_de_grace::HandleBeforeCast);
         OnEffectHitTarget += SpellEffectFn(spell_rog_coup_de_grace::HandleHit, EFFECT_0, SPELL_EFFECT_DUMMY);
     }
 
+    Unit* _target = nullptr;
     int32 _comboPoints = 0;
     int32 _gravediggerComboPoints = 0;
 };
@@ -2552,12 +2911,7 @@ class spell_rog_killing_spree : public SpellScript
         if (spell_rog_killing_spree_aura* script = aura->GetScript<spell_rog_killing_spree_aura>())
             script->SetDamageMultiplier(multiplier);
 
-        if (caster->HasAura(RogueTrickster::FlawlessFormTalent))
-            caster->CastSpell(caster, RogueTrickster::FlawlessForm, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
-        if (AuraEffect const* disorienting = caster->GetAuraEffect(RogueTrickster::DisorientingStrikesTalent, EFFECT_1))
-            if (Aura* unseenBlade = caster->GetAura(RogueTrickster::UnseenBladeTalent))
-                if (spell_rog_unseen_blade* script = unseenBlade->GetScript<spell_rog_unseen_blade>())
-                    script->GrantFreeStrikes(disorienting->GetAmountAsInt());
+        RogueTrickster::HandleFinisherTalents(caster);
 
         TriggerCutToTheChase(caster, GetSpell(), effective);
         TC_LOG_DEBUG("spells.rogue", "Killing Spree 51690: {} at {} combo points (+{} supercharged), {} ms, damage x{:.2f}",
@@ -2946,10 +3300,11 @@ class spell_rog_cold_blooded_killer : public AuraScript
     bool CheckProc(ProcEventInfo& eventInfo)
     {
         SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
-        return spellInfo && std::ranges::any_of(spellInfo->GetEffects(), [](SpellEffectInfo const& effect)
+        // Shuriken Storm's combo points come from its own energize spell.
+        return spellInfo && (spellInfo->Id == SPELL_ROGUE_SHURIKEN_STORM_DAMAGE || std::ranges::any_of(spellInfo->GetEffects(), [](SpellEffectInfo const& effect)
         {
             return effect.IsEffect(SPELL_EFFECT_ENERGIZE) && effect.MiscValue == POWER_COMBO_POINTS && effect.BasePoints > 0.0f;
-        });
+        }));
     }
 
     void Register() override
@@ -2958,8 +3313,630 @@ class spell_rog_cold_blooded_killer : public AuraScript
     }
 };
 
+// 382528 - Danse Macabre
+// In Shadow Dance each different attack that generates or spends combo points strikes its target with Lashe Macabre, at most once per
+// the talent's proc cooldown; an attack inside the cooldown counts as not used yet.
+class spell_rog_danse_macabre : public AuraScript
+{
+public:
+    bool Take(uint32 spellId)
+    {
+        TimePoint const now = GameTime::Now();
+        if (now < _ready || std::ranges::find(_used, spellId) != _used.end())
+            return false;
+        _used.push_back(spellId);
+        _ready = now + Milliseconds(GetSpellInfo()->ProcCooldown);
+        return true;
+    }
+
+    void Clear() { _used.clear(); }
+
+    void Register() override { }
+
+private:
+    std::vector<uint32> _used;
+    TimePoint _ready;
+};
+
+void RogueSubtlety::StrikeDanseMacabre(Unit* caster, Unit* target, uint32 spellId)
+{
+    if (!InShadowDance(caster) || !target->IsAlive())
+        return;
+    if (Aura* talent = caster->GetAura(DanseMacabre))
+        if (spell_rog_danse_macabre* script = talent->GetScript<spell_rog_danse_macabre>())
+            if (script->Take(spellId))
+                CastStrike(caster, target, LasheMacabre, 0);
+}
+
+// 53 - Backstab, 185438 - Shadowstrike, 197835 - Shuriken Storm, 114014 - Shuriken Toss, 5938 - Shiv, 1833 - Cheap Shot, 426591 - Goremaw's Bite
+// Find Weakness 1264521: a Shadowstrike or Cheap Shot with the talent, a critical Backstab from behind and a critical Shuriken Storm. After
+// the cast the attack takes the combo points Shadow Techniques stored; Ancient Arts 1268939 readies the next finisher at EFFECT_0 stacks left.
+class spell_rog_subtlety_generator : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        using namespace RogueSubtlety;
+        return ValidateSpellInfo({ FindWeakness, ShadowTechniques, AncientArtsReady, CloneShadowstrike });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(RogueSubtlety::SubtletyRogue);
+    }
+
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        using namespace RogueSubtlety;
+        if (GetSpellInfo()->Id == ShurikenStorm && HasStealthStance(GetCaster()))
+            AddPct(pctMod, AuraPct(GetCaster(), ShurikenStormRank2, EFFECT_0));
+    }
+
+    void HandleAfterHit()
+    {
+        using namespace RogueSubtlety;
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!target || target == caster)
+            return;
+        if (!_target)
+            _target = target;
+        uint32 const spellId = GetSpellInfo()->Id;
+        if (((spellId == Shadowstrike || spellId == CheapShot) && caster->HasAura(FindWeaknessTalent))
+            || (IsHitCrit() && spellId == Backstab && caster->HasAura(ImprovedBackstab) && target->isInBack(caster))
+            || (IsHitCrit() && spellId == ShurikenStorm && caster->HasAura(ImprovedShurikenStorm)))
+            caster->CastSpell(caster, FindWeakness, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+        HandleHit(caster, target, GetSpellInfo(), std::max(GetHitDamage(), 0), 0);
+        if (GetSpellInfo()->Speed > 0.0f)
+            FinishAttack();
+    }
+
+    // Shurikens travel: their attack is finished at the first hit, the others' after the cast.
+    void HandleAfterCast()
+    {
+        if (GetSpellInfo()->Speed <= 0.0f)
+            FinishAttack();
+    }
+
+    void FinishAttack()
+    {
+        using namespace RogueSubtlety;
+        Unit* caster = GetCaster();
+        if (!_target || _finished)
+            return;
+        _finished = true;
+        uint32 const spellId = GetSpellInfo()->Id;
+        RollShadowClone(caster, _target, spellId, TakeStoredComboPoints(caster), 0, CloneDelay);
+        if (AuraEffect const* ancientArts = caster->GetAuraEffect(AncientArtsFinisher, EFFECT_0))
+            if (Aura const* stored = caster->GetAura(ShadowTechniques); stored && stored->GetStackAmount() >= ancientArts->GetAmount())
+                caster->CastSpell(caster, AncientArtsReady, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+        if (spellId == ShurikenStorm)
+            caster->RemoveAurasDueToSpell(SilentStorm);
+        if (spellId == CheapShot && caster->HasAura(UmbralEdge))
+            CastStrike(caster, _target, CloneShadowstrike, 0, CloneDelay);
+        if (spellId != GoremawsBite)
+            StrikeDanseMacabre(caster, _target, spellId);
+    }
+
+    void Register() override
+    {
+        // Goremaw's Bite and Cheap Shot build combo points without a damage effect of their own.
+        if (m_scriptSpellId != RogueSubtlety::GoremawsBite && m_scriptSpellId != RogueSubtlety::CheapShot)
+            CalcDamage += SpellCalcDamageFn(spell_rog_subtlety_generator::CalculateDamage);
+        AfterHit += SpellHitFn(spell_rog_subtlety_generator::HandleAfterHit);
+        AfterCast += SpellCastFn(spell_rog_subtlety_generator::HandleAfterCast);
+    }
+
+    Unit* _target = nullptr;
+    bool _finished = false;
+};
+
+// 196819 - Eviscerate, 319175 - Black Powder, 280719 - Secret Technique, 408 - Kidney Shot, 315496 - Slice and Dice
+// The damaging ones consume a supercharged combo point and deal damage per combo point. Secret Technique strikes with the rogue at once
+// (280720) and with two shadow clones (282449) 400 ms plus their missile's delay later, both at the Ancient Arts clone's time when that
+// one comes along. Umbral Edge 1281468: Kidney Shot lets a Shadow Clone Eviscerate the target.
+class spell_rog_subtlety_finisher : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        using namespace RogueSubtlety;
+        return ValidateSpellInfo({ SecretTechniqueStrike, SecretTechniqueClone, AncientArtsMissile, BlackPowderBonus, EviscerateBonus, CloneEviscerate })
+            && ValidateSpellInfo(SecretTechniqueCloneMissiles);
+    }
+
+    bool Load() override
+    {
+        // A rogue without a specialization has Eviscerate too.
+        return GetSpellInfo()->Id == RogueSubtlety::Eviscerate || GetCaster()->HasAura(RogueSubtlety::SubtletyRogue);
+    }
+
+    void HandleBeforeCast()
+    {
+        _comboPoints = GetSpell()->GetPowerTypeCostAmount(POWER_COMBO_POINTS).value_or(0);
+        if (_comboPoints > 0 && RogueSubtlety::CloneOf(GetSpellInfo()->Id))
+            _comboPoints += ConsumeSupercharge(GetCaster());
+        GetSpell()->m_customArg = FinisherComboPoints{ .Effective = _comboPoints, .WithoutFree = _comboPoints };
+    }
+
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& flatMod, float& pctMod) const
+    {
+        pctMod *= RogueSubtlety::FinisherFactor(GetCaster(), GetSpellInfo()->Id, _comboPoints);
+        if (GetSpellInfo()->Id == RogueSubtlety::Eviscerate)
+            if (AuraEffect const* t5 = GetCaster()->GetAuraEffect(SPELL_ROGUE_T5_2P_SET_BONUS, EFFECT_0))
+                flatMod += t5->GetAmountAsInt();
+    }
+
+    void HandleAfterHit()
+    {
+        using namespace RogueSubtlety;
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!target || (target == caster && GetSpellInfo()->Id != SPELL_ROGUE_SLICE_AND_DICE))
+            return;
+        if (!_target)
+            _target = target;
+        HandleHit(caster, target, GetSpellInfo(), std::max(GetHitDamage(), 0), _comboPoints);
+    }
+
+    void HandleAfterCast()
+    {
+        using namespace RogueSubtlety;
+        Unit* caster = GetCaster();
+        if (!_target)
+            return;
+        switch (GetSpellInfo()->Id)
+        {
+            case Eviscerate:
+                if (HasShadowedFinishers(caster) && _target->IsAlive())
+                    CastStrike(caster, _target, EviscerateBonus, _comboPoints);
+                TriggerCutToTheChase(caster, GetSpell(), _comboPoints);
+                break;
+            case BlackPowder:
+                if (HasShadowedFinishers(caster))
+                    CastStrike(caster, caster, BlackPowderBonus, _comboPoints);
+                break;
+            case SecretTechnique:
+            {
+                bool const ancientArts = caster->HasAura(AncientArtsReady);
+                CastStrike(caster, _target, SecretTechniqueStrike, _comboPoints);
+                for (uint32 missile : SecretTechniqueCloneMissiles)
+                    CastStrike(caster, _target, SecretTechniqueClone, _comboPoints, MissileDelay(ancientArts ? AncientArtsMissile : missile));
+                RogueTrickster::HandleFinisherTalents(caster);
+                break;
+            }
+            case KidneyShot:
+                if (caster->HasAura(UmbralEdge))
+                    CastStrike(caster, _target, CloneEviscerate, _comboPoints, CloneDelay);
+                break;
+            default:
+                break;
+        }
+        HandleFinisher(caster, _target, GetSpellInfo()->Id, _comboPoints);
+    }
+
+    void Register() override
+    {
+        BeforeCast += SpellCastFn(spell_rog_subtlety_finisher::HandleBeforeCast);
+        if (m_scriptSpellId == RogueSubtlety::Eviscerate || m_scriptSpellId == RogueSubtlety::BlackPowder)
+            CalcDamage += SpellCalcDamageFn(spell_rog_subtlety_finisher::CalculateDamage);
+        AfterHit += SpellHitFn(spell_rog_subtlety_finisher::HandleAfterHit);
+        AfterCast += SpellCastFn(spell_rog_subtlety_finisher::HandleAfterCast);
+    }
+
+    Unit* _target = nullptr;
+    int32 _comboPoints = 0;
+};
+
+// 280720, 282449 - Secret Technique, 328082 - Eviscerate, 319190 - Black Powder, 462241 to 462248 - Eviscerate (Coup de Grace), 1269205
+// to 1269565 - the Shadow Clones' attacks, 426592 - Goremaw's Bite, 441144 - Unseen Blade, 1264397 - Lashe Macabre
+// The strikes another Subtlety attack triggers: the combo points of their finisher, a Shadow Clone's share (Ancient Arts 1268932
+// EFFECT_1), Shadowed Finishers' share, Secret Technique's share on the other targets. A Shadow Clone, Secret Technique's included, has
+// Ancient Arts 1268936's EFFECT_0 percent to store a combo point.
+class spell_rog_subtlety_strike : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        using namespace RogueSubtlety;
+        return ValidateSpellInfo({ AncientArtsClones, ShadowTechniques, RogueTrickster::Fazed })
+            && ValidateSpellEffect({ { SecretTechnique, EFFECT_5 } });
+    }
+
+    bool Load() override
+    {
+        if (RogueSubtlety::Strike const* strike = std::any_cast<RogueSubtlety::Strike>(&GetSpell()->m_customArg))
+            _strike = *strike;
+        return GetCaster()->HasAura(RogueSubtlety::SubtletyRogue);
+    }
+
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* victim, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        using namespace RogueSubtlety;
+        Unit const* caster = GetCaster();
+        uint32 const spellId = GetSpellInfo()->Id;
+        if (_strike.ComboPoints > 0)
+            pctMod *= FinisherFactor(caster, spellId, _strike.ComboPoints);
+        if (IsClone(spellId))
+            pctMod *= sSpellMgr->AssertSpellInfo(AncientArtsClones, DIFFICULTY_NONE)->GetEffect(EFFECT_1).CalcValue(caster) / 100.0f;
+        else if (IsShadowedFinisher(spellId))
+            pctMod *= AuraPct(caster, ShadowedFinishers, EFFECT_0) / 100.0f;
+        if (spellId == CloneShurikenStorm && HasStealthStance(caster))
+            AddPct(pctMod, AuraPct(caster, ShurikenStormRank2, EFFECT_0));
+        if (spellId == SecretTechniqueStrike || spellId == SecretTechniqueClone || spellId == CloneSecretTechnique)
+        {
+            SpellInfo const* finisher = sSpellMgr->AssertSpellInfo(SecretTechnique, DIFFICULTY_NONE);
+            pctMod *= SubtletyRules::SecretTechniqueShare(victim->GetGUID() == _strike.Primary, uint32(GetUnitTargetCountForEffect(EFFECT_0)),
+                spellId == CloneSecretTechnique ? 100.0f : float(finisher->GetEffect(EFFECT_2).CalcValue(caster)),
+                spellId == SecretTechniqueClone ? 0 : finisher->GetEffect(EFFECT_5).CalcValueAsInt(caster));
+        }
+    }
+
+    void HandleAfterHit()
+    {
+        using namespace RogueSubtlety;
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!target || target == caster)
+            return;
+        uint32 const spellId = GetSpellInfo()->Id;
+        uint32 const damage = uint32(std::max(GetHitDamage(), 0));
+        bool const secretTechnique = spellId == SecretTechniqueStrike || spellId == SecretTechniqueClone || spellId == CloneSecretTechnique;
+        std::size_t const coupDeGrace = std::ranges::find(CoupDeGraceStrikes, spellId) - CoupDeGraceStrikes.begin();
+        HandleHit(caster, target, GetSpellInfo(), damage, _strike.ComboPoints);
+        if (damage && (spellId == RogueTrickster::UnseenBladeDamage || coupDeGrace < CoupDeGraceStrikes.size()
+            || std::ranges::find(CoupDeGraceBonus, spellId) != CoupDeGraceBonus.end()))
+            SpreadNimbleFlurry(caster, target, GetSpellInfo(), GetSpellInfo()->GetSchoolMask(), BASE_ATTACK, damage);
+        if (coupDeGrace < CoupDeGraceStrikes.size() && HasShadowedFinishers(caster) && target->IsAlive())
+            CastStrike(caster, target, CoupDeGraceBonus[coupDeGrace], _strike.ComboPoints);
+        if (secretTechnique && caster->HasAura(DeviousDistractions))
+            caster->CastSpell(target, RogueTrickster::Fazed, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+        if (_done)
+            return;
+        _done = true;
+        if (spellId == SecretTechniqueClone || spellId == CloneSecretTechnique || spellId == CloneBlackPowder)
+            StrikeDanseMacabre(caster, target, spellId);
+        if ((IsClone(spellId) || spellId == SecretTechniqueClone) && roll_chance(AuraPct(caster, AncientArtsTechniques, EFFECT_0)))
+            StoreComboPoint(caster);
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_rog_subtlety_strike::CalculateDamage);
+        AfterHit += SpellHitFn(spell_rog_subtlety_strike::HandleAfterHit);
+    }
+
+    RogueSubtlety::Strike _strike;
+    bool _done = false;
+};
+
+// 1309309 - Goremaw's Bite: split evenly over the enemies that carry the rogue's bleed.
+class spell_rog_goremaws_bite_echo : public SpellScript
+{
+    void FilterTargets(std::list<WorldObject*>& targets)
+    {
+        ObjectGuid const rogue = GetCaster()->GetGUID();
+        targets.remove_if([rogue](WorldObject* object)
+        {
+            Unit* unit = object->ToUnit();
+            return !unit || !unit->HasAura(RogueSubtlety::GoremawsBiteBleed, rogue);
+        });
+        _count = std::max<int32>(1, int32(targets.size()));
+    }
+
+    void HandleDamage(SpellEffIndex /*effIndex*/)
+    {
+        SetHitDamage(GetHitDamage() / _count);
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_rog_goremaws_bite_echo::FilterTargets, EFFECT_0, TARGET_UNIT_SRC_AREA_ENEMY);
+        OnEffectHitTarget += SpellEffectFn(spell_rog_goremaws_bite_echo::HandleDamage, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+
+    int32 _count = 1;
+};
+
+// 459497 - Nimble Flurry: the talent's script casts one copy at each target, the chain in the client data does not jump again.
+class spell_rog_nimble_flurry_copy : public SpellScript
+{
+    void ClearChain(std::list<WorldObject*>& targets)
+    {
+        targets.clear();
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_rog_nimble_flurry_copy::ClearChain, EFFECT_0, TARGET_UNIT_TARGET_ENEMY);
+    }
+};
+
+// 441367 - Nimble Flurry (the auto attacks; the abilities' hits come from their own scripts)
+class spell_rog_nimble_flurry : public AuraScript
+{
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        DamageInfo const* damageInfo = eventInfo.GetDamageInfo();
+        return damageInfo && damageInfo->GetDamage() && !damageInfo->GetSpellInfo() && GetTarget()->HasAura(RogueSubtlety::SubtletyRogue);
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        DamageInfo const* damageInfo = eventInfo.GetDamageInfo();
+        RogueSubtlety::SpreadNimbleFlurry(GetTarget(), damageInfo->GetVictim(), nullptr, damageInfo->GetSchoolMask(), damageInfo->GetAttackType(), damageInfo->GetDamage());
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_rog_nimble_flurry::CheckProc);
+        OnProc += AuraProcFn(spell_rog_nimble_flurry::HandleProc);
+    }
+};
+
+// 121471 - Shadow Blades (the auto attacks and Goremaw's Bite's bleed; the abilities' hits come from their own scripts)
+// Cloud Cover 441429: its smoke cloud lasts 441587's duration and its Smokescreen EFFECT_1 ms more.
+class spell_rog_shadow_blades : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ RogueSubtlety::ShadowBladesStrike, OutlawSpells::Smokescreen, OutlawSpells::CloudCoverCloud });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        DamageInfo const* damageInfo = eventInfo.GetDamageInfo();
+        return damageInfo && damageInfo->GetDamage() && (!damageInfo->GetSpellInfo() || damageInfo->GetSpellInfo()->Id == RogueSubtlety::GoremawsBiteBleed);
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        DamageInfo const* damageInfo = eventInfo.GetDamageInfo();
+        RogueSubtlety::RepeatInShadowBlades(GetTarget(), damageInfo->GetVictim(), damageInfo->GetSpellInfo(), damageInfo->GetDamage());
+    }
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        using namespace OutlawSpells;
+        Unit* rogue = GetTarget();
+        if (AuraEffect const* cloudCover = rogue->GetAuraEffect(CloudCoverTalent, EFFECT_1))
+            rogue->CastSpell(rogue, Smokescreen, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
+                .AddSpellMod(SPELLVALUE_DURATION, sSpellMgr->AssertSpellInfo(CloudCoverCloud, DIFFICULTY_NONE)->GetDuration() + cloudCover->GetAmountAsInt()));
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_rog_shadow_blades::CheckProc);
+        OnProc += AuraProcFn(spell_rog_shadow_blades::HandleProc);
+        AfterEffectApply += AuraEffectApplyFn(spell_rog_shadow_blades::HandleApply, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
+    }
+};
+
+// 196912 - Shadow Techniques
+// Counts the white hits that land; the stored combo points are 196911's stacks and its proc cooldown spaces two of them.
+class spell_rog_shadow_techniques : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ RogueSubtlety::ShadowTechniques });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        return eventInfo.GetDamageInfo() && !eventInfo.GetDamageInfo()->GetSpellInfo();
+    }
+
+    void HandleProc(ProcEventInfo& /*eventInfo*/)
+    {
+        Unit* rogue = GetTarget();
+        bool const shadowcraft = RogueSubtlety::InShadowDance(rogue) && rogue->HasAura(RogueSubtlety::Shadowcraft);
+        if (!SubtletyRules::StoresComboPoint(++_whiteHits, shadowcraft, roll_chance(50.0f)))
+            return;
+        TimePoint const now = GameTime::Now();
+        if (now < _ready)
+            return;
+        _whiteHits = 0;
+        _ready = now + Milliseconds(sSpellMgr->AssertSpellInfo(RogueSubtlety::ShadowTechniques, DIFFICULTY_NONE)->ProcCooldown);
+        RogueSubtlety::StoreComboPoint(rogue);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_rog_shadow_techniques::CheckProc);
+        OnProc += AuraProcFn(spell_rog_shadow_techniques::HandleProc);
+    }
+
+    uint32 _whiteHits = 0;
+    TimePoint _ready;
+};
+
+// 385960 - Lingering Shadow: the stacks fade over the duration.
+class spell_rog_lingering_shadow : public AuraScript
+{
+    void HandlePeriodic(AuraEffect const* aurEff)
+    {
+        int32 const stacks = SubtletyRules::LingeringStacks(aurEff->GetTickNumber(), int32(GetSpellInfo()->StackAmount), uint32(GetMaxDuration() / IN_MILLISECONDS));
+        if (stacks > 0)
+            SetStackAmount(uint8(stacks));
+        else
+            Remove();
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_rog_lingering_shadow::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
+    }
+};
+
+// 1271702 - Deepening Shadows: Shadow Dance lasts EFFECT_2 percent of the rogue's Haste stat longer.
+class spell_rog_deepening_shadows : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 } });
+    }
+
+    void CalculateAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& canBeRecalculated) const
+    {
+        canBeRecalculated = true;
+        if (Player const* rogue = GetUnitOwner()->ToPlayer())
+            amount = rogue->GetRatingBonusValue(CR_HASTE_MELEE) * GetEffectInfo(EFFECT_2).CalcValue(rogue) / 100.0f;
+    }
+
+    void HandlePeriodic(AuraEffect const* /*aurEff*/) const
+    {
+        if (AuraEffect* duration = GetEffect(EFFECT_0))
+            duration->RecalculateAmount();
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_rog_deepening_shadows::CalculateAmount, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_rog_deepening_shadows::HandlePeriodic, EFFECT_2, SPELL_AURA_PERIODIC_DUMMY);
+    }
+};
+
+// 1784 - Stealth, 11327 - Vanish
+// Silent Storm 385722, Master of Shadows 196976 and Fade to Nothing 382514
+class spell_rog_stealth_talents : public AuraScript
+{
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        RogueSubtlety::HandleStealthStart(GetTarget());
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_rog_stealth_talents::HandleApply, EFFECT_1, SPELL_AURA_ANY, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 428486 - Exhilarating Execution: what the rogue's finishing moves deal is gathered and each second effect 0 percent of it heals the
+// rogue; at full health it adds to a shield 428488 of up to effect 1 percent of the rogue's maximum health.
+class spell_rog_exhilarating_execution : public AuraScript
+{
+    static constexpr uint32 Shield = 428488;
+
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ Shield }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+    }
+
+    static bool CheckProc(AuraScript const&, ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        if (!spellInfo || !eventInfo.GetDamageInfo() || !eventInfo.GetDamageInfo()->GetDamage())
+            return false;
+        if (std::ranges::any_of(spellInfo->PowerCosts, [](SpellPowerEntry const* cost) { return cost && cost->PowerType == POWER_COMBO_POINTS; }))
+            return true;
+        Spell const* spell = eventInfo.GetProcSpell();
+        RogueSubtlety::Strike const* strike = spell ? std::any_cast<RogueSubtlety::Strike>(&spell->m_customArg) : nullptr;
+        return strike && strike->ComboPoints > 0;
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        _damage += eventInfo.GetDamageInfo()->GetDamage();
+    }
+
+    void HandlePeriodic(AuraEffect const* aurEff)
+    {
+        PreventDefaultAction();
+        uint64 const damage = std::exchange(_damage, 0);
+        Unit* rogue = GetTarget();
+        uint32 const amount = uint32(CalculatePct(double(damage), aurEff->GetAmount()));
+        if (!amount || !rogue->IsAlive())
+            return;
+
+        if (!rogue->IsFullHealth())
+        {
+            HealInfo heal(rogue, rogue, amount, GetSpellInfo(), GetSpellInfo()->GetSchoolMask());
+            rogue->HealBySpell(heal);
+            return;
+        }
+        AuraEffect const* shield = rogue->GetAuraEffect(Shield, EFFECT_0);
+        double const most = CalculatePct(double(rogue->GetMaxHealth()), GetEffectInfo(EFFECT_1).CalcValue(rogue));
+        rogue->CastSpell(rogue, Shield, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
+            .AddSpellBP0(int32(std::min(most, double(amount) + (shield ? shield->GetAmount() : 0)))));
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_rog_exhilarating_execution::CheckProc);
+        OnProc += AuraProcFn(spell_rog_exhilarating_execution::HandleProc);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_rog_exhilarating_execution::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
+    }
+
+    uint64 _damage = 0;
+};
+
+// 185313 - Shadow Dance
+// Grants the stealth stance (158188's shapeshift form with 185422) for its duration, the talents of entering stealth, Premeditation
+// and Supercharger 470347's combo point. Its end starts Lingering Shadow 382524.
+class spell_rog_shadow_dance : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ RogueSubtlety::ShadowDanceStance, SPELL_ROGUE_STEALTH_SHAPESHIFT_AURA, RogueSubtlety::LingeringShadow,
+            SPELL_ROGUE_PREMEDITATION_PASSIVE, SPELL_ROGUE_PREMEDITATION_AURA });
+    }
+
+    static void ClearDanseMacabre(Unit* rogue)
+    {
+        if (Aura* danseMacabre = rogue->GetAura(RogueSubtlety::DanseMacabre))
+            if (spell_rog_danse_macabre* script = danseMacabre->GetScript<spell_rog_danse_macabre>())
+                script->Clear();
+    }
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* rogue = GetTarget();
+        CastSpellExtraArgs const args(TRIGGERED_FULL_MASK);
+        rogue->CastSpell(rogue, RogueSubtlety::ShadowDanceStance, args);
+        rogue->CastSpell(rogue, SPELL_ROGUE_STEALTH_SHAPESHIFT_AURA, args);
+        if (rogue->HasAura(SPELL_ROGUE_PREMEDITATION_PASSIVE))
+            rogue->CastSpell(rogue, SPELL_ROGUE_PREMEDITATION_AURA, args);
+        if (Aura* supercharger = rogue->GetAura(OutlawSpells::Supercharger))
+            if (spell_rog_supercharger* script = supercharger->GetScript<spell_rog_supercharger>())
+                script->Charge();
+        ClearDanseMacabre(rogue);
+        RogueSubtlety::HandleStealthStart(rogue);
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* rogue = GetTarget();
+        rogue->RemoveAurasDueToSpell(RogueSubtlety::ShadowDanceStance);
+        if (!rogue->HasAura(SPELL_ROGUE_STEALTH) && !rogue->HasAura(SPELL_ROGUE_VANISH_AURA))
+            rogue->RemoveAurasDueToSpell(SPELL_ROGUE_STEALTH_SHAPESHIFT_AURA);
+        ClearDanseMacabre(rogue);
+        if (!rogue->IsAlive() || !rogue->HasAura(RogueSubtlety::LingeringShadowTalent))
+            return;
+        rogue->RemoveAurasDueToSpell(RogueSubtlety::LingeringShadow);
+        rogue->CastSpell(rogue, RogueSubtlety::LingeringShadow, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
+            .AddSpellMod(SPELLVALUE_AURA_STACK, sSpellMgr->AssertSpellInfo(RogueSubtlety::LingeringShadow, DIFFICULTY_NONE)->StackAmount));
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_rog_shadow_dance::HandleApply, EFFECT_1, SPELL_AURA_ANY, AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_rog_shadow_dance::HandleRemove, EFFECT_1, SPELL_AURA_ANY, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
 void AddSC_rogue_spell_scripts()
 {
+    RegisterSpellScript(spell_rog_danse_macabre);
+    RegisterSpellScript(spell_rog_subtlety_generator);
+    RegisterSpellScript(spell_rog_subtlety_finisher);
+    RegisterSpellScript(spell_rog_subtlety_strike);
+    RegisterSpellScript(spell_rog_goremaws_bite_echo);
+    RegisterSpellScript(spell_rog_nimble_flurry_copy);
+    RegisterSpellScript(spell_rog_nimble_flurry);
+    RegisterSpellScript(spell_rog_shadow_blades);
+    RegisterSpellScript(spell_rog_shadow_techniques);
+    RegisterSpellScript(spell_rog_lingering_shadow);
+    RegisterSpellScript(spell_rog_deepening_shadows);
+    RegisterSpellScript(spell_rog_stealth_talents);
+    RegisterSpellScript(spell_rog_shadow_dance);
+    RegisterSpellScript(spell_rog_exhilarating_execution);
     RegisterSpellScript(spell_rog_cold_blooded_killer);
     RegisterSpellScript(spell_rog_slice_and_dice_recuperator);
     RegisterSpellScript(spell_rog_thousand_cuts);
@@ -2978,7 +3955,6 @@ void AddSC_rogue_spell_scripts()
     RegisterSpellScript(spell_rog_cloaked_in_shadows);
     RegisterSpellScript(spell_rog_deadly_poison);
     RegisterSpellScript(spell_rog_envenom);
-    RegisterSpellScript(spell_rog_eviscerate);
     RegisterSpellScript(spell_rog_honor_among_thieves);
     RegisterSpellScript(spell_rog_improved_garrote);
     RegisterSpellScript(spell_rog_improved_garrote_damage);

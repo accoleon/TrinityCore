@@ -1,0 +1,238 @@
+elemental 1: ours 217k SimulationCraft 172k ratio 1.26 (2 copies)
+  spell                                              k/s  hits/m      hit  casts
+  -- ours
+  117014 Elemental Blast                            55.3     8.7    381.3    9.0
+  447419 Lava Burst <221177>                        37.8    80.4     28.2    0.0
+  188196 Lightning Bolt                             28.3    25.2     67.4   25.5
+  285452 Lava Burst                                 27.9    16.8     99.8    0.0
+  120588 Elemental Blast Overload                   11.8    12.0     59.2    0.0
+  45284 Lightning Bolt Overload                     11.5    31.2     22.0    0.0
+  285466 Lava Burst Overload                        11.3    19.5     34.8    0.0
+  1259101 Voltaic Blaze                              7.2     6.3     68.4    0.0
+  188389 Flame Shock                                 5.2    64.8      4.8    0.0
+  57984 Fire Blast <61029>                           4.3     4.2     61.5    0.0
+  269005 Stormfury <77942>                           4.2     5.1     49.0    0.0
+  465717 Elemental Blast <221177>                    4.0    11.4     20.9    0.0
+  157331 Wind Gust <77942>                           2.6     6.9     22.9    0.0
+  192109 Lightning Shield                            1.4    28.2      2.9    0.0
+  1310209 Void Eruption                              1.0     6.9      8.8    0.0
+  1310088 Acidbrood Scourge                          0.9     3.9     13.3    0.0
+  1286970 Rune of Unleashed Fire                     0.9     7.8      6.6    0.0
+  157348 Call Lightning <77942>                      0.6     1.2     31.4    0.0
+  118297 Immolate <61029>                            0.4     3.9      5.9    0.0
+  51505 Lava Burst                                   0.0     0.0      0.0   16.5
+  443454 Ancestral Swiftness                         0.0     0.0      0.0    1.8
+  470057 Voltaic Blaze                               0.0     0.0      0.0    6.0
+  191634 Stormkeeper                                 0.0     0.0      0.0    1.2
+  -- sim
+  117014 elemental_blast                            43.6     7.6    343.3    7.7
+  447419 ancestor:lava_burst                        38.2    50.3     45.6   50.4
+  51505 lava_burst                                  23.4    13.0    107.9   13.1
+  57984 primal_fire_elemental:fire_blast            22.3     3.9    340.4    3.9
+  188196 lightning_bolt                             19.2    19.6     58.8   19.7
+  157375 primal_storm_elemental:stormfury           15.4     6.0    154.0    1.5
+  285466 lava_burst_overload                        11.2    16.7     40.3   16.7
+  120588 elemental_blast_overload                   10.9    10.1     64.5   10.2
+  45284 lightning_bolt_overload                      8.4    24.0     21.1   24.1
+  157331 primal_storm_elemental:wind_gust            7.3     4.5     96.2    4.5
+  470057 voltaic_blaze                               6.9     5.8     70.9    5.8
+  465717 ancestor:elemental_blast                    5.3     7.8     40.6    7.9
+  188389 flame_shock                                 5.0    53.6      5.6    6.3
+  117588 primal_fire_elemental:meteor                4.3     0.5    514.2    0.5
+  118297 primal_fire_elemental:immolate              3.7     5.5     40.1    0.5
+  157348 primal_storm_elemental:call_lightning       3.2     1.5    127.2    1.5
+  51505 lava_burst_asc                               1.0     0.5    115.1    0.5
+  1310088 acidbrood_scourge                          0.7     4.3     10.3    4.3
+  1310209 void_eruption                              0.7     5.8      7.7    5.8
+  285466 lava_burst_overload_asc                     0.4     1.0     24.8    1.0
+  443454 ancestral_swiftness                         0.0     0.0      0.0    2.0
+  1219480 ascendance                                 0.0     0.0      0.0    0.5
+  318038 flametongue_weapon                          0.0     0.0      0.0    0.5
+  192106 lightning_shield                            0.0     0.0      0.0    0.5
+  191634 stormkeeper                                 0.0     0.0      0.0    1.5
+elemental 3: ours 373k SimulationCraft 337k ratio 1.11 (2 copies)
+  spell                                              k/s  hits/m      hit  casts
+  -- ours
+  188443 Chain Lightning                            62.8    99.9     37.7   33.0
+  447425 Chain Lightning <221177>                   57.2   134.1     25.6    0.0
+  117014 Elemental Blast                            49.7     9.9    301.1   10.2
+  45297 Chain Lightning Overload                    36.6   167.4     13.1    0.0
+  285452 Lava Burst                                 32.7    22.5     87.2    0.0
+  447419 Lava Burst <221177>                        26.8    57.3     28.1    0.0
+  1259101 Voltaic Blaze                             25.6    22.5     68.2    0.0
+  269005 Stormfury <77942>                          18.1    21.6     50.4    0.0
+  188389 Flame Shock                                16.6   207.0      4.8    0.0
+  285466 Lava Burst Overload                        14.0    28.5     29.5    0.0
+  120588 Elemental Blast Overload                   10.8    12.3     52.6    0.0
+  57984 Fire Blast <61029>                           5.4     5.1     63.4    0.0
+  1310209 Void Eruption                              4.2    31.5      8.0    0.0
+  465717 Elemental Blast <221177>                    3.7    10.8     20.7    0.0
+  157331 Wind Gust <77942>                           3.0     6.9     26.4    0.0
+  1310088 Acidbrood Scourge                          2.4    14.4     10.1    0.0
+  157348 Call Lightning <77942>                      1.4     1.8     47.4    0.0
+  1286970 Rune of Unleashed Fire                     1.1    10.2      6.4    0.0
+  1287663 Rune of Lingering                          0.4    69.6      0.4    0.0
+  118297 Immolate <61029>                            0.4     4.5      5.7    0.0
+  51505 Lava Burst                                   0.0     0.0      0.0    7.5
+  191634 Stormkeeper                                 0.0     0.0      0.0    1.8
+  443454 Ancestral Swiftness                         0.0     0.0      0.0    1.8
+  470057 Voltaic Blaze                               0.0     0.0      0.0    7.5
+  -- sim
+  447425 ancestor:chain_lightning                   76.6   127.6     36.0   42.5
+  77478 earthquake_damage                           53.2   167.0     19.1   55.7
+  157375 primal_storm_elemental:stormfury           45.7    18.1    151.8    1.5
+  188443 chain_lightning                            39.6    68.5     34.7   22.8
+  447419 ancestor:lava_burst                        28.6    42.6     40.3   42.7
+  470057 voltaic_blaze                              26.5    22.8     69.8    7.6
+  45297 chain_lightning_overload                    20.9   103.8     12.1   34.6
+  51505 lava_burst_pf                               20.3    14.0     87.1   14.0
+  57984 primal_fire_elemental:fire_blast            19.9     3.5    340.7    3.5
+  188389 flame_shock                                15.1   165.8      5.5   24.2
+  117588 primal_fire_elemental:meteor               13.1     1.5    523.4    0.5
+  51505 lava_burst                                  12.7     7.0    108.9    7.0
+  298765 earthquake_overload_damage                 12.3   219.0      3.4   73.0
+  285466 lava_burst_overload_pf                      9.6    17.7     32.5   17.7
+  117014 elemental_blast                             8.3     1.6    314.0    1.6
+  118297 primal_fire_elemental:immolate              7.5    10.7     42.2    1.0
+  157331 primal_storm_elemental:wind_gust            7.0     4.5     94.0    4.5
+  285466 lava_burst_overload                         6.0     8.8     40.6    8.8
+  465717 ancestor:elemental_blast                    5.6     9.2     36.3    9.2
+  157348 primal_storm_elemental:call_lightning       3.2     1.5    125.8    1.5
+  51505 lava_burst_asc                               2.9     1.5    116.6    0.5
+  1310209 void_eruption                              2.2    17.1      7.6    5.7
+  1310088 acidbrood_scourge                          2.1    12.7     10.1    4.2
+  120588 elemental_blast_overload                    2.0     2.0     60.4    2.0
+  285466 lava_burst_overload_asc                     0.8     1.9     25.2    1.9
+  443454 ancestral_swiftness                         0.0     0.0      0.0    2.0
+  1219480 ascendance                                 0.0     0.0      0.0    0.5
+  462620 earthquake                                  0.0     0.0      0.0    9.4
+  298762 earthquake_overload                         0.0     0.0      0.0   12.3
+  318038 flametongue_weapon                          0.0     0.0      0.0    0.5
+  192106 lightning_shield                            0.0     0.0      0.0    0.5
+  191634 stormkeeper                                 0.0     0.0      0.0    1.5
+elemental 6: ours 757k SimulationCraft 734k ratio 1.03 (2 copies)
+  spell                                              k/s  hits/m      hit  casts
+  -- ours
+  77478 Earthquake                                 213.3   669.9     19.1    0.0
+  447425 Chain Lightning <221177>                  118.8   303.0     23.5    0.0
+  188443 Chain Lightning                            69.1   120.0     34.5   24.0
+  285452 Lava Burst                                 61.3    48.6     75.7    0.0
+  45297 Chain Lightning Overload                    52.6   262.5     12.0    0.0
+  1259101 Voltaic Blaze                             50.5    45.0     67.3    0.0
+  298765 Earthquake Overload                        49.4   876.9      3.4    0.0
+  447419 Lava Burst <221177>                        31.5    71.7     26.4    0.0
+  188389 Flame Shock                                29.6   396.0      4.5    0.0
+  285466 Lava Burst Overload                        27.2    60.9     26.8    0.0
+  269005 Stormfury <77942>                          26.9    36.0     44.9    0.0
+  57984 Fire Blast <61029>                           6.3     6.0     63.3    0.0
+  1310088 Acidbrood Scourge                          4.4    27.3      9.7    0.0
+  1310209 Void Eruption                              4.0    32.4      7.3    0.0
+  465717 Elemental Blast <221177>                    3.5    11.1     19.0    0.0
+  117588 Meteor <61029>                              2.9     1.8     96.0    0.0
+  157331 Wind Gust <77942>                           2.6     6.3     24.9    0.0
+  1286970 Rune of Unleashed Fire                     1.1     9.9      6.5    0.0
+  157348 Call Lightning <77942>                      0.9     1.5     35.0    0.0
+  118297 Immolate <61029>                            0.7     6.3      6.7    0.0
+  1287663 Rune of Lingering                          0.4    69.3      0.4    0.0
+  1292299 Seriously Sharp Seashell                   0.4    10.8      2.0    0.0
+  51505 Lava Burst                                   0.0     0.0      0.0    7.8
+  443454 Ancestral Swiftness                         0.0     0.0      0.0    1.8
+  470057 Voltaic Blaze                               0.0     0.0      0.0    7.5
+  462620 Earthquake                                  0.0     0.0      0.0   18.3
+  191634 Stormkeeper                                 0.0     0.0      0.0    1.2
+  -- sim
+  77478 earthquake_damage                          188.5   586.2     19.3   97.7
+  447425 ancestor:chain_lightning                  151.9   272.0     33.5   54.4
+  157375 primal_storm_elemental:stormfury           95.1    40.8    139.8    1.8
+  447419 ancestor:lava_burst                        57.0    91.2     37.5   91.6
+  470057 voltaic_blaze                              53.0    45.5     69.9    7.6
+  188443 chain_lightning                            52.3    91.7     34.2   18.3
+  51505 lava_burst_pf                               50.2    33.7     89.3   33.8
+  45297 chain_lightning_overload                    49.0   247.8     11.9   49.6
+  298765 earthquake_overload_damage                 42.8   759.1      3.4  126.5
+  188389 flame_shock                                30.1   330.3      5.5   48.3
+  117588 primal_fire_elemental:meteor               26.2     3.0    524.8    0.5
+  285466 lava_burst_overload_pf                     23.9    42.0     34.2   42.1
+  57984 primal_fire_elemental:fire_blast            20.1     3.5    345.2    3.5
+  51505 lava_burst                                  12.5     6.7    111.6    6.8
+  118297 primal_fire_elemental:immolate              7.5    10.6     42.3    1.0
+  157331 primal_storm_elemental:wind_gust            6.7     4.6     87.4    4.7
+  465717 ancestor:elemental_blast                    6.1    11.0     33.6   11.0
+  285466 lava_burst_overload                         6.0     8.4     42.7    8.4
+  51505 lava_burst_asc                               5.8     3.0    116.8    0.5
+  1310209 void_eruption                              4.3    33.9      7.6    5.7
+  1310088 acidbrood_scourge                          4.3    25.2     10.2    4.2
+  157348 primal_storm_elemental:call_lightning       3.4     1.8    115.6    1.8
+  285466 lava_burst_overload_asc                     1.4     3.2     25.3    3.2
+  443454 ancestral_swiftness                         0.0     0.0      0.0    2.0
+  1219480 ascendance                                 0.0     0.0      0.0    0.5
+  462620 earthquake                                  0.0     0.0      0.0   16.8
+  298762 earthquake_overload                         0.0     0.0      0.0   21.6
+  318038 flametongue_weapon                          0.0     0.0      0.0    0.5
+  192106 lightning_shield                            0.0     0.0      0.0    0.5
+  191634 stormkeeper                                 0.0     0.0      0.0    1.8
+elemental 10: ours 912k SimulationCraft 1000k ratio 0.91 (2 copies)
+  spell                                              k/s  hits/m      hit  casts
+  -- ours
+  77478 Earthquake                                 305.6  1086.0     16.9    0.0
+  447425 Chain Lightning <221177>                  138.3   364.5     22.8    0.0
+  298765 Earthquake Overload                        70.6  1392.3      3.0    0.0
+  188443 Chain Lightning                            66.5   120.0     33.2   23.7
+  285452 Lava Burst                                 61.7    50.4     73.5    0.0
+  1259101 Voltaic Blaze                             48.7    45.0     64.9    0.0
+  45297 Chain Lightning Overload                    46.6   247.5     11.3    0.0
+  269005 Stormfury <77942>                          43.1    60.0     43.1    0.0
+  447419 Lava Burst <221177>                        38.7    90.3     25.7    0.0
+  285466 Lava Burst Overload                        29.3    65.7     26.7    0.0
+  188389 Flame Shock                                27.4   377.4      4.4    0.0
+  1310209 Void Eruption                              9.8    78.3      7.5    0.0
+  1310088 Acidbrood Scourge                          6.8    42.0      9.7    0.0
+  57984 Fire Blast <61029>                           5.7     6.0     57.5    0.0
+  465717 Elemental Blast <221177>                    4.3    13.5     19.0    0.0
+  117588 Meteor <61029>                              3.3     2.4     82.8    0.0
+  157331 Wind Gust <77942>                           2.5     7.2     20.5    0.0
+  157348 Call Lightning <77942>                      0.9     1.5     34.9    0.0
+  1286970 Rune of Unleashed Fire                     0.8     7.5      6.3    0.0
+  118297 Immolate <61029>                            0.7     6.6      6.1    0.0
+  192109 Lightning Shield                            0.5    15.0      2.1    0.0
+  1287663 Rune of Lingering                          0.3    54.9      0.4    0.0
+  51505 Lava Burst                                   0.0     0.0      0.0    8.1
+  443454 Ancestral Swiftness                         0.0     0.0      0.0    2.1
+  191634 Stormkeeper                                 0.0     0.0      0.0    1.5
+  462620 Earthquake                                  0.0     0.0      0.0   17.7
+  470057 Voltaic Blaze                               0.0     0.0      0.0    7.5
+  -- sim
+  77478 earthquake_damage                          325.6  1025.7     19.0  102.6
+  447425 ancestor:chain_lightning                  184.4   350.0     31.6   70.0
+  157375 primal_storm_elemental:stormfury          160.5    78.9    122.1    2.0
+  298765 earthquake_overload_damage                 73.6  1333.6      3.3  133.4
+  447419 ancestor:lava_burst                        67.9   116.7     34.9  117.0
+  470057 voltaic_blaze                              53.4    45.6     70.3    7.6
+  51505 lava_burst_pf                               52.4    34.4     91.6   34.5
+  188443 chain_lightning                            51.5    88.9     34.8   17.8
+  45297 chain_lightning_overload                    50.9   254.0     12.0   50.8
+  117588 primal_fire_elemental:meteor               43.6     5.0    523.5    0.5
+  188389 flame_shock                                31.1   333.2      5.6   48.4
+  285466 lava_burst_overload_pf                     25.4    43.4     35.1   43.7
+  57984 primal_fire_elemental:fire_blast            20.1     3.5    344.8    3.5
+  51505 lava_burst                                  13.1     6.9    114.5    6.9
+  118297 primal_fire_elemental:immolate              7.6    10.7     42.8    1.0
+  1310209 void_eruption                              7.5    58.4      7.7    5.8
+  465717 ancestor:elemental_blast                    7.4    14.1     31.4   14.2
+  1310088 acidbrood_scourge                          7.2    41.9     10.3    4.2
+  157331 primal_storm_elemental:wind_gust            7.1     5.6     75.5    5.7
+  285466 lava_burst_overload                         6.4     8.7     43.8    8.8
+  51505 lava_burst_asc                               5.9     3.0    117.3    0.5
+  157348 primal_storm_elemental:call_lightning       3.3     2.0    100.7    2.0
+  285466 lava_burst_overload_asc                     1.4     3.3     25.4    3.3
+  443454 ancestral_swiftness                         0.0     0.0      0.0    2.0
+  1219480 ascendance                                 0.0     0.0      0.0    0.5
+  462620 earthquake                                  0.0     0.0      0.0   17.7
+  298762 earthquake_overload                         0.0     0.0      0.0   22.9
+  318038 flametongue_weapon                          0.0     0.0      0.0    0.5
+  192106 lightning_shield                            0.0     0.0      0.0    0.5
+  191634 stormkeeper                                 0.0     0.0      0.0    2.0
+subtlety 1: ours 166k SimulationCraft 200k ratio 0.83 (2 copies)
+subtlety 3: ours 355k SimulationCraft 364k ratio 0.98 (2 copies)
+subtlety 6: ours 609k SimulationCraft 668k ratio 0.91 (2 copies)
+subtlety 10: ours 876k SimulationCraft 939k ratio 0.93 (2 copies)

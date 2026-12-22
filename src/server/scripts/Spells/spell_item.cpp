@@ -5398,6 +5398,107 @@ class spell_item_voracious_heart_of_ulatek : public AuraScript
     }
 };
 
+// 1292291 - Gebbo's Bottomless Bag: each proc pulls one of six artifacts out of the bag. The equip aura holds their amounts:
+// effect 0 the Critical Strike a second of Seriously Sharp Seashell and effect 4 its bleeding cut, effect 1 the Mastery Tattered Tortollan Scroll starts at,
+// effect 2 the Versatility Brittle Torga Totem starts at and effect 7 what each of the bearer's hits takes off it, effect 3 the
+// Haste of Slick and Slimy Gralstone, effects 5 and 6 every secondary stat of 50lb Midnight Salmon and off Rotting Voidfin.
+namespace BottomlessBag
+{
+    static constexpr uint32 EquipAura = 1292291;
+    static constexpr uint32 ArtifactSeashell = 1292299;
+    static constexpr uint32 ArtifactTotem = 1292300;
+    static constexpr uint32 ArtifactScroll = 1306870;
+    static constexpr uint32 ArtifactGralstone = 1308012;
+    static constexpr uint32 ArtifactSalmon = 1308013;
+    static constexpr uint32 ArtifactVoidfin = 1308014;
+}
+
+class spell_item_gebbos_bottomless_bag : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { BottomlessBag::EquipAura, EFFECT_7 }, { BottomlessBag::ArtifactSalmon, EFFECT_3 }, { BottomlessBag::ArtifactVoidfin, EFFECT_3 } })
+            && ValidateSpellInfo({ BottomlessBag::ArtifactSeashell, BottomlessBag::ArtifactTotem, BottomlessBag::ArtifactScroll, BottomlessBag::ArtifactGralstone });
+    }
+
+    void HandleProc(ProcEventInfo& /*eventInfo*/)
+    {
+        using namespace BottomlessBag;
+        Unit* bearer = GetTarget();
+        auto pull = [&](uint32 artifact, SpellEffIndex amountEffect, int32 sign, uint32 stats)
+        {
+            int32 const amount = sign * OnUseTrinkets::EquipAmount(bearer, EquipAura, amountEffect);
+            CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
+            for (uint32 i = 0; i < stats; ++i)
+                args.AddSpellMod(SpellValueModFloat(SPELLVALUE_BASE_POINT0 + i), amount);
+            if (artifact == ArtifactSeashell)
+                args.AddSpellMod(SPELLVALUE_BASE_POINT2, OnUseTrinkets::EquipAmount(bearer, EquipAura, EFFECT_4));
+            bearer->CastSpell(bearer, artifact, args);
+        };
+        switch (urand(0, 5))
+        {
+            case 0: pull(ArtifactSeashell, EFFECT_0, 1, 1); break;
+            case 1: pull(ArtifactScroll, EFFECT_1, 1, 1); break;
+            case 2: pull(ArtifactTotem, EFFECT_2, 1, 1); break;
+            case 3: pull(ArtifactGralstone, EFFECT_3, 1, 1); break;
+            case 4: pull(ArtifactSalmon, EFFECT_5, 1, 4); break;
+            default: pull(ArtifactVoidfin, EFFECT_6, -1, 4); break;
+        }
+    }
+
+    void Register() override
+    {
+        OnProc += AuraProcFn(spell_item_gebbos_bottomless_bag::HandleProc);
+    }
+};
+
+// 1292299 - Seriously Sharp Seashell: its Critical Strike grows by its first amount each second
+// 1306870 - Tattered Tortollan Scroll: its Mastery fades evenly over its duration
+class spell_item_gebbos_bottomless_bag_drift : public AuraScript
+{
+    void HandlePeriodic(AuraEffect const* aurEff)
+    {
+        PreventDefaultAction();
+        AuraEffect* stat = GetEffect(EFFECT_0);
+        if (!stat || GetMaxDuration() <= 0)
+            return;
+        if (!_step)
+            _step = m_scriptSpellId == BottomlessBag::ArtifactSeashell ? stat->GetAmount() : -stat->GetAmount() * aurEff->GetPeriod() / GetMaxDuration();
+        stat->ChangeAmount(std::max(0.0, double(stat->GetAmount()) + *_step));
+    }
+
+    void Register() override
+    {
+        if (m_scriptSpellId == BottomlessBag::ArtifactSeashell)
+            OnEffectPeriodic += AuraEffectPeriodicFn(spell_item_gebbos_bottomless_bag_drift::HandlePeriodic, EFFECT_1, SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+        else
+            OnEffectPeriodic += AuraEffectPeriodicFn(spell_item_gebbos_bottomless_bag_drift::HandlePeriodic, EFFECT_1, SPELL_AURA_PERIODIC_DUMMY);
+    }
+
+    Optional<double> _step;
+};
+
+// 1292300 - Brittle Torga Totem: each hit of the bearer breaks a piece off, until nothing is left
+class spell_item_gebbos_bottomless_bag_totem : public AuraScript
+{
+    void HandleProc(ProcEventInfo& /*eventInfo*/)
+    {
+        AuraEffect* stat = GetEffect(EFFECT_0);
+        int32 const piece = OnUseTrinkets::EquipAmount(GetTarget(), BottomlessBag::EquipAura, EFFECT_7);
+        if (!stat || piece <= 0)
+            return;
+        if (stat->GetAmount() > piece)
+            stat->ChangeAmount(stat->GetAmount() - piece);
+        else
+            Remove();
+    }
+
+    void Register() override
+    {
+        OnProc += AuraProcFn(spell_item_gebbos_bottomless_bag_totem::HandleProc);
+    }
+};
+
 // 1293326 - Tattered Amani War Banner: while the banner stands, its planter has Battle Fervor 1295735, which raises the
 // highest of its secondary stats (effects 1-4: Critical Strike, Haste, Mastery, Versatility) by the equip aura's (1295725)
 // effect 0 amount.
@@ -5426,7 +5527,7 @@ class spell_item_tattered_amani_war_banner : public AuraScript
         CastSpellExtraArgs args(aurEff);
         args.AddSpellMod(SPELLVALUE_DURATION, GetDuration());
         for (std::size_t i = 0; i < values.size(); ++i)
-            args.AddSpellMod(SpellValueMod(SPELLVALUE_BASE_POINT1 + i), i == best ? amount : 0);
+            args.AddSpellMod(SpellValueModFloat(SPELLVALUE_BASE_POINT1 + i), i == best ? amount : 0);
         player->CastSpell(player, SPELL_BATTLE_FERVOR, args);
     }
 
@@ -6201,6 +6302,9 @@ void AddSC_item_spell_scripts()
     RegisterSpellScript(spell_item_seed_of_the_devouring_wild);
     RegisterSpellScript(spell_item_font_of_venomous_rage);
     RegisterSpellScript(spell_item_voracious_heart_of_ulatek);
+    RegisterSpellScript(spell_item_gebbos_bottomless_bag);
+    RegisterSpellScript(spell_item_gebbos_bottomless_bag_drift);
+    RegisterSpellScript(spell_item_gebbos_bottomless_bag_totem);
     RegisterSpellScript(spell_item_tattered_amani_war_banner);
     RegisterSpellScript(spell_item_soulcoiler_ritual_vessel_equip);
     RegisterSpellScript(spell_item_soulcoiler_ritual_vessel);

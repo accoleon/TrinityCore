@@ -661,8 +661,8 @@ bool SpellScript::IsHitCrit() const
     if (Unit* hitUnit = GetHitUnit())
     {
         auto itr = std::ranges::find(m_spell->m_UniqueTargetInfo, hitUnit->GetGUID(), &Spell::TargetInfo::TargetGUID);
-        ASSERT(itr != m_spell->m_UniqueTargetInfo.end());
-        return itr->IsCrit;
+        // A spell that travels takes its targets out of the list when it reaches them.
+        return itr != m_spell->m_UniqueTargetInfo.end() ? itr->IsCrit : m_spell->m_hitTargetCrit;
     }
     return false;
 }

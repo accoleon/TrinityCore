@@ -5999,6 +5999,18 @@ void SpellMgr::LoadSpellInfoTargetCaps()
         spellInfo->_LoadSqrtTargetLimit(5, 0, 315961, EFFECT_1, {}, {});
     });
 
+    // Shuriken Storm: "Deals reduced damage beyond $s4 targets"; 1269340 is the Shadow Clone's
+    ApplySpellFix({ 197835, 1269340 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(8, 0, 197835, EFFECT_3, {}, {});
+    });
+
+    // Black Powder: "Deals reduced damage beyond $s4 targets"; 319190 is Shadowed Finishers', 1269565 the Shadow Clone's
+    ApplySpellFix({ 319175, 319190, 1269565 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(8, 0, 319175, EFFECT_3, {}, {});
+    });
+
     // Cloak of Shadows, its school immunity: the harmful magic already on the rogue ends with it
     ApplySpellFix({ 35729 }, [](SpellInfo* spellInfo)
     {

@@ -865,6 +865,7 @@ class TC_GAME_API Spell
 
         // Damage and healing in effects need just calculate
         int32 m_damage;           // Damage  in effects count here
+        bool m_hitTargetCrit = false;                       // the critical strike of the target in process
         int32 m_healing;          // Healing in effects count here
         float m_healthLeech = 0.0f; // the part of m_damage that heals the caster (SPELL_EFFECT_HEALTH_LEECH), times the effect's multiplier
 

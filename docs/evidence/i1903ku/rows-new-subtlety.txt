@@ -1,0 +1,297 @@
+elemental 1: ours 191k SimulationCraft 172k ratio 1.11 (2 copies)
+elemental 3: ours 362k SimulationCraft 337k ratio 1.07 (2 copies)
+elemental 6: ours 730k SimulationCraft 734k ratio 0.99 (2 copies)
+elemental 10: ours 925k SimulationCraft 1000k ratio 0.92 (2 copies)
+subtlety 1: ours 168k SimulationCraft 200k ratio 0.84 (2 copies)
+  spell                                              k/s  hits/m      hit  casts
+  -- ours
+  196819 Eviscerate                                 23.9    19.5     73.5   19.8
+  441144 Unseen Blade                               12.6    15.3     49.3    0.0
+  282449 Secret Technique                           12.1     6.6    110.3    0.0
+  0 Melee                                           11.0   148.8      4.4    0.0
+  1264397 Lashe Macabre                             10.3    12.6     49.2    0.0
+  1269205 Eviscerate                                 9.9     8.1     73.3    0.0
+  279043 Shadow Blades                               9.7    64.8      9.0    0.0
+  386081 Lingering Shadow                            9.5    70.2      8.1    0.0
+  185438 Shadowstrike                                8.9     7.5     71.6    7.8
+  328082 Eviscerate                                  7.1    17.1     24.8    0.0
+  1269560 Secret Technique                           6.7     2.7    149.6    0.0
+  1309309 Goremaw's Bite                             6.7    28.5     14.1    0.0
+  53 Backstab                                        6.2    21.9     17.0   21.9
+  462243 Eviscerate (Coup de Grace)                  4.0     3.6     67.4    0.0
+  1269336 Shadowstrike                               3.5     3.9     54.1    0.0
+  280720 Secret Technique                            3.5     3.6     57.9    0.0
+  1305395 Breath of Corruption                       2.9     4.5     39.3    0.0
+  1269209 Backstab                                   2.8    10.5     15.7    0.0
+  1305374 Devour Morsel                              2.3     6.0     22.9    0.0
+  462241 Eviscerate (Coup de Grace)                  2.2     3.6     36.8    0.0
+  462248 Eviscerate (Coup de Grace)                  2.0     3.0     39.1    0.0
+  462242 Eviscerate (Coup de Grace)                  1.8     3.6     30.1    0.0
+  1310088 Acidbrood Scourge                          1.6     6.0     16.2    0.0
+  1286970 Rune of Unleashed Fire                     1.1    10.2      6.4    0.0
+  426592 Goremaw's Bite                              1.0     1.2     50.1    0.0
+  315585 Instant Poison                              0.9    84.3      0.7    0.0
+  426593 Goremaw's Bite                              0.8    11.4      4.4    0.0
+  1310209 Void Eruption                              0.8     4.2     11.3    0.0
+  462244 Eviscerate (Coup de Grace)                  0.7     3.0     14.3    0.0
+  462247 Eviscerate (Coup de Grace)                  0.7     3.0     13.3    0.0
+  1287663 Rune of Lingering                          0.3    52.2      0.4    0.0
+  185313 Shadow Dance                                0.0     0.0      0.0    3.0
+  280719 Secret Technique                            0.0     0.0      0.0    3.3
+  441776 Coup de Grace                               0.0     0.0      0.0    3.6
+  426591 Goremaw's Bite                              0.0     0.0      0.0    1.2
+  121471 Shadow Blades                               0.0     0.0      0.0    0.6
+  -- sim
+  196819 eviscerate                                 23.3    19.9     70.5   19.9
+  282449 secret_technique_clones                    18.4     6.3    175.8    0.0
+  279043 shadow_blades_attack                       16.4   113.8      8.7  113.8
+  1264397 lashe_macabre                             15.7    18.6     50.7   18.6
+  185438 shadowstrike                               12.8    10.6     72.5   10.6
+  386081 lingering_shadow                           12.0    71.7     10.0   71.7
+  441144 unseen_blade                               11.0    15.7     42.1   15.7
+  328082 eviscerate_bonus                           10.2    19.8     30.7    0.0
+  441776 coup_de_grace                               9.5     9.9     57.6    3.3
+  1269205 eviscerate_shadow_clone                    8.9     6.2     85.8    0.0
+  1309309 goremaws_bite_finisher                     8.0    32.7     14.7    0.0
+  53 backstab                                        6.7    18.0     22.3   18.0
+  1269336 shadowstrike_shadow_clone                  6.2     5.3     69.5    0.0
+  0 auto_attack_mh                                   5.8    63.6      5.4   78.3
+  426591 goremaws_bite                               5.2    14.6     21.2    1.5
+  1269205 coup_de_grace_shadow_clone                 5.1     2.2    137.4    0.0
+  1269560 secret_technique_shadow_clone              5.0     1.3    226.6    0.0
+  462244 eviscerate_coup_de_grace_bonus              4.1     9.9     24.8    0.0
+  280720 secret_technique_player                     4.0     3.2     76.4    0.0
+  1305374 devour_morsel                              3.1     9.0     20.4    9.1
+  1 auto_attack_oh                                   2.8    63.3      2.7   78.1
+  1269209 backstab_shadow_clone                      2.0     6.6     17.9    0.0
+  1305395 breath_of_corruption                       1.7     3.5     30.0    3.5
+  315585 instant_poison                              0.8    70.7      0.7    0.0
+  1310209 void_eruption                              0.7     5.6      7.9    5.6
+  1310088 acidbrood_scourge                          0.7     4.2     10.6    4.2
+  197835 shuriken_storm                              0.3     0.5     43.8    0.5
+  0 auto_attack                                      0.0     0.0      0.0    1.0
+  426605 recuperator                                 0.0     0.0      0.0   19.5
+  280719 secret_technique                            0.0     0.0      0.0    3.2
+  121471 shadow_blades                               0.0     0.0      0.0    1.0
+  185313 shadow_dance                                0.0     0.0      0.0    3.5
+  1784 stealth                                       0.0     0.0      0.0    0.5
+  1856 vanish                                        0.0     0.0      0.0    0.5
+subtlety 3: ours 330k SimulationCraft 364k ratio 0.91 (2 copies)
+  spell                                              k/s  hits/m      hit  casts
+  -- ours
+  319175 Black Powder                               47.0    67.5     41.8   22.5
+  459497 Nimble Flurry                              42.3   368.1      6.9    0.0
+  282449 Secret Technique                           26.1    18.0     86.9    0.0
+  386081 Lingering Shadow                           20.9   222.6      5.6    0.0
+  1269560 Secret Technique                          20.4     6.3    194.0    0.0
+  197835 Shuriken Storm                             19.9    66.9     17.8   21.9
+  279043 Shadow Blades                              19.4   133.2      8.7    0.0
+  319190 Black Powder                               16.3    67.5     14.5    0.0
+  1309309 Goremaw's Bite                            12.7   240.3      3.2    0.0
+  1264397 Lashe Macabre                             12.3    16.2     45.5    0.0
+  441144 Unseen Blade                               12.0    16.2     44.5    0.0
+  1269565 Black Powder                              11.8    20.7     34.2    0.0
+  0 Melee                                           11.0   145.5      4.5    0.0
+  462243 Eviscerate (Coup de Grace)                  7.9     3.9    121.8    0.0
+  280720 Secret Technique                            7.4     9.0     49.2    0.0
+  1269340 Shuriken Storm                             7.2    31.5     13.8    0.0
+  426592 Goremaw's Bite                              5.0     3.6     83.3    0.0
+  1269205 Eviscerate                                 4.8     2.7    107.6    0.0
+  462242 Eviscerate (Coup de Grace)                  2.8     3.9     42.5    0.0
+  426593 Goremaw's Bite                              2.7    36.9      4.4    0.0
+  315585 Instant Poison                              2.7   241.2      0.7    0.0
+  462241 Eviscerate (Coup de Grace)                  2.5     3.9     38.5    0.0
+  1305374 Devour Morsel                              2.5     5.7     26.2    0.0
+  1310209 Void Eruption                              2.4    15.3      9.4    0.0
+  1305395 Breath of Corruption                       2.3     4.8     29.2    0.0
+  462248 Eviscerate (Coup de Grace)                  2.1     3.9     32.4    0.0
+  1310088 Acidbrood Scourge                          2.0     9.9     12.0    0.0
+  1286970 Rune of Unleashed Fire                     1.1    10.5      6.3    0.0
+  462244 Eviscerate (Coup de Grace)                  1.0     3.9     15.1    0.0
+  462247 Eviscerate (Coup de Grace)                  0.9     3.9     13.6    0.0
+  1287663 Rune of Lingering                          0.4    63.9      0.4    0.0
+  1269217 Goremaw's Bite                             0.3     0.6     32.4    0.0
+  441776 Coup de Grace                               0.0     0.0      0.0    3.9
+  185313 Shadow Dance                                0.0     0.0      0.0    3.0
+  280719 Secret Technique                            0.0     0.0      0.0    3.0
+  426591 Goremaw's Bite                              0.0     0.0      0.0    1.2
+  121471 Shadow Blades                               0.0     0.0      0.0    0.6
+  -- sim
+  319175 black_powder                               42.7    62.6     41.0   20.9
+  459497 nimble_flurry                              39.4   324.9      7.3  162.5
+  282449 secret_technique_clones                    37.1    18.7    119.2    0.0
+  279043 shadow_blades_attack                       27.2   195.1      8.4  195.1
+  197835 shuriken_storm                             24.5    72.6     20.2   24.2
+  386081 lingering_shadow                           23.3   207.5      6.7  207.5
+  1269560 secret_technique_shadow_clone             19.3     5.1    226.6    0.0
+  319190 black_powder_bonus                         18.5    62.5     17.7    0.0
+  1264397 lashe_macabre                             18.2    21.3     51.1   21.3
+  1269565 black_powder_shadow_clone                 17.4    20.8     50.2    0.0
+  426591 goremaws_bite                              15.3    43.7     21.0    1.5
+  1309309 goremaws_bite_finisher                    14.1   245.2      3.5    0.0
+  441144 unseen_blade                               11.0    15.4     42.8   15.4
+  1269340 shuriken_storm_shadow_clone                9.6    30.9     18.7    0.0
+  441776 coup_de_grace                               9.5     9.9     57.4    3.3
+  280720 secret_technique_player                     7.7     9.4     49.2    0.0
+  0 auto_attack_mh                                   5.7    63.2      5.4   78.2
+  1269205 coup_de_grace_shadow_clone                 5.3     2.3    137.1    0.0
+  462244 eviscerate_coup_de_grace_bonus              4.1     9.9     24.7    0.0
+  1305374 devour_morsel                              3.1     9.1     20.5    9.1
+  1 auto_attack_oh                                   2.8    63.1      2.7   77.9
+  1310209 void_eruption                              2.2    16.9      8.0    5.6
+  1310088 acidbrood_scourge                          2.2    12.6     10.6    4.2
+  1305395 breath_of_corruption                       1.7     3.5     28.5    3.5
+  315585 instant_poison                              1.0    85.4      0.7    0.0
+  196819 eviscerate                                  0.3     0.5     37.3    0.5
+  0 auto_attack                                      0.0     0.0      0.0    1.0
+  426605 recuperator                                 0.0     0.0      0.0   19.5
+  280719 secret_technique                            0.0     0.0      0.0    3.1
+  121471 shadow_blades                               0.0     0.0      0.0    1.0
+  185313 shadow_dance                                0.0     0.0      0.0    3.5
+  1784 stealth                                       0.0     0.0      0.0    0.5
+  1856 vanish                                        0.0     0.0      0.0    0.5
+subtlety 6: ours 616k SimulationCraft 668k ratio 0.92 (2 copies)
+  spell                                              k/s  hits/m      hit  casts
+  -- ours
+  319175 Black Powder                              107.7   155.1     41.7   25.8
+  459497 Nimble Flurry                              99.2   972.0      6.1    0.0
+  1269560 Secret Technique                          53.5    19.8    162.0    0.0
+  282449 Secret Technique                           44.1    39.6     66.9    0.0
+  386081 Lingering Shadow                           43.2   453.9      5.7    0.0
+  197835 Shuriken Storm                             41.8   129.6     19.4   21.6
+  1269565 Black Powder                              39.4    66.6     35.5    0.0
+  319190 Black Powder                               36.6   154.8     14.2    0.0
+  279043 Shadow Blades                              34.7   220.8      9.4    0.0
+  1309309 Goremaw's Bite                            20.2   467.1      2.6    0.0
+  1264397 Lashe Macabre                             14.1    17.4     48.5    0.0
+  441144 Unseen Blade                               12.6    17.7     42.6    0.0
+  280720 Secret Technique                           11.8    19.8     35.8    0.0
+  0 Melee                                           11.5   153.3      4.5    0.0
+  1310209 Void Eruption                              6.2    39.6      9.4    0.0
+  315585 Instant Poison                              5.6   516.9      0.7    0.0
+  462243 Eviscerate (Coup de Grace)                  4.2     3.9     64.7    0.0
+  426592 Goremaw's Bite                              4.2     3.6     69.3    0.0
+  1310088 Acidbrood Scourge                          4.1    21.6     11.5    0.0
+  462241 Eviscerate (Coup de Grace)                  2.9     3.9     45.3    0.0
+  462242 Eviscerate (Coup de Grace)                  2.8     3.9     43.1    0.0
+  426593 Goremaw's Bite                              2.4    34.2      4.2    0.0
+  1269205 Eviscerate                                 2.1     2.1     60.2    0.0
+  1305374 Devour Morsel                              2.1     5.4     23.1    0.0
+  462248 Eviscerate (Coup de Grace)                  2.1     3.9     31.6    0.0
+  1305395 Breath of Corruption                       1.7     3.0     33.8    0.0
+  1269340 Shuriken Storm                             1.5     5.4     17.1    0.0
+  1286970 Rune of Unleashed Fire                     1.3    12.0      6.4    0.0
+  462247 Eviscerate (Coup de Grace)                  1.1     3.9     16.5    0.0
+  462244 Eviscerate (Coup de Grace)                  0.9     3.9     13.9    0.0
+  1287663 Rune of Lingering                          0.5    78.0      0.4    0.0
+  185313 Shadow Dance                                0.0     0.0      0.0    3.3
+  280719 Secret Technique                            0.0     0.0      0.0    3.3
+  441776 Coup de Grace                               0.0     0.0      0.0    3.9
+  426591 Goremaw's Bite                              0.0     0.0      0.0    1.2
+  121471 Shadow Blades                               0.0     0.0      0.0    0.6
+  -- sim
+  459497 nimble_flurry                             100.5   818.2      7.4  163.6
+  319175 black_powder                               94.3   141.8     39.9   23.6
+  282449 secret_technique_clones                    65.7    38.4    102.6    0.0
+  1269560 secret_technique_shadow_clone             54.1    16.4    197.4    0.0
+  197835 shuriken_storm                             46.8   138.1     20.3   23.1
+  1269565 black_powder_shadow_clone                 45.1    59.9     45.2    0.0
+  279043 shadow_blades_attack                       44.7   289.1      9.3  289.1
+  386081 lingering_shadow                           44.6   402.3      6.7  402.3
+  319190 black_powder_bonus                         40.8   141.7     17.3    0.0
+  1309309 goremaws_bite_finisher                    26.5   503.7      3.2    0.0
+  1264397 lashe_macabre                             18.5    21.5     51.6   21.5
+  426591 goremaws_bite                              15.3    43.2     21.3    1.5
+  280720 secret_technique_player                    12.8    19.4     39.6    0.0
+  441144 unseen_blade                               10.9    15.2     43.0   15.2
+  441776 coup_de_grace                               9.5     9.9     57.2    3.3
+  1269205 coup_de_grace_shadow_clone                 6.1     2.9    129.0    0.0
+  0 auto_attack_mh                                   5.8    63.5      5.5   78.3
+  1310209 void_eruption                              4.6    34.2      8.0    5.7
+  1310088 acidbrood_scourge                          4.4    24.9     10.6    4.1
+  462244 eviscerate_coup_de_grace_bonus              4.1     9.9     24.7    0.0
+  1305374 devour_morsel                              3.1     9.1     20.6    9.2
+  1269340 shuriken_storm_shadow_clone                2.9    12.2     14.4    0.0
+  1 auto_attack_oh                                   2.9    63.2      2.7   78.1
+  1305395 breath_of_corruption                       1.7     3.5     28.6    3.5
+  315585 instant_poison                              1.5   129.0      0.7    0.0
+  196819 eviscerate                                  0.3     0.5     37.3    0.5
+  0 auto_attack                                      0.0     0.0      0.0    1.0
+  426605 recuperator                                 0.0     0.0      0.0   19.5
+  280719 secret_technique                            0.0     0.0      0.0    3.2
+  121471 shadow_blades                               0.0     0.0      0.0    1.0
+  185313 shadow_dance                                0.0     0.0      0.0    3.5
+  1784 stealth                                       0.0     0.0      0.0    0.5
+  1856 vanish                                        0.0     0.0      0.0    0.5
+subtlety 10: ours 885k SimulationCraft 939k ratio 0.94 (2 copies)
+  spell                                              k/s  hits/m      hit  casts
+  -- ours
+  319175 Black Powder                              169.3   267.6     38.0   27.0
+  459497 Nimble Flurry                             139.3  1281.0      6.5    0.0
+  282449 Secret Technique                           75.4    66.0     68.6    0.0
+  1269560 Secret Technique                          74.9    33.0    136.2    0.0
+  386081 Lingering Shadow                           65.8   764.1      5.2    0.0
+  319190 Black Powder                               60.8   270.0     13.5    0.0
+  197835 Shuriken Storm                             57.7   204.3     16.9   20.4
+  1269565 Black Powder                              53.4   102.0     31.4    0.0
+  279043 Shadow Blades                              48.3   298.2      9.7    0.0
+  1309309 Goremaw's Bite                            30.5   724.5      2.5    0.0
+  280720 Secret Technique                           16.5    33.0     30.0    0.0
+  1264397 Lashe Macabre                             12.9    15.9     48.8    0.0
+  441144 Unseen Blade                               12.7    15.9     47.9    0.0
+  0 Melee                                           10.9   144.9      4.5    0.0
+  1310088 Acidbrood Scourge                          9.9    45.0     13.1    0.0
+  1310209 Void Eruption                              9.5    57.0     10.0    0.0
+  462243 Eviscerate (Coup de Grace)                  5.5     3.9     84.3    0.0
+  426592 Goremaw's Bite                              4.2     3.6     69.7    0.0
+  315585 Instant Poison                              4.0   362.1      0.7    0.0
+  1269205 Eviscerate                                 3.6     3.0     72.3    0.0
+  1305374 Devour Morsel                              3.1     7.5     24.4    0.0
+  462241 Eviscerate (Coup de Grace)                  2.8     3.6     47.2    0.0
+  1305395 Breath of Corruption                       2.5     4.5     33.6    0.0
+  426593 Goremaw's Bite                              2.4    35.1      4.1    0.0
+  462242 Eviscerate (Coup de Grace)                  2.3     3.6     37.7    0.0
+  8680 Wound Poison                                  2.2   348.3      0.4    0.0
+  462248 Eviscerate (Coup de Grace)                  1.5     3.9     23.3    0.0
+  1286970 Rune of Unleashed Fire                     1.1    10.2      6.3    0.0
+  462247 Eviscerate (Coup de Grace)                  0.9     3.6     14.6    0.0
+  462244 Eviscerate (Coup de Grace)                  0.7     3.6     11.4    0.0
+  1287663 Rune of Lingering                          0.5    74.4      0.4    0.0
+  185313 Shadow Dance                                0.0     0.0      0.0    3.3
+  280719 Secret Technique                            0.0     0.0      0.0    3.3
+  441776 Coup de Grace                               0.0     0.0      0.0    3.6
+  426591 Goremaw's Bite                              0.0     0.0      0.0    1.2
+  121471 Shadow Blades                               0.0     0.0      0.0    0.6
+  -- sim
+  319175 black_powder                              143.1   242.0     35.5   24.2
+  459497 nimble_flurry                             142.5  1145.3      7.5  163.6
+  282449 secret_technique_clones                   102.7    63.3     97.3    0.0
+  1269565 black_powder_shadow_clone                 71.1   109.3     39.0    0.0
+  197835 shuriken_storm                             69.6   229.1     18.2   22.9
+  1269560 secret_technique_shadow_clone             69.4    26.4    157.9    0.0
+  386081 lingering_shadow                           65.4   655.5      6.0  655.5
+  319190 black_powder_bonus                         61.9   241.6     15.4    0.0
+  279043 shadow_blades_attack                       61.6   420.2      8.8  420.2
+  1309309 goremaws_bite_finisher                    39.6   832.0      2.9    0.0
+  1264397 lashe_macabre                             18.5    21.5     51.6   21.5
+  280720 secret_technique_player                    16.1    31.9     30.2    0.0
+  426591 goremaws_bite                              15.4    43.5     21.3    1.5
+  441144 unseen_blade                               11.1    15.3     43.3   15.3
+  441776 coup_de_grace                               9.6    10.0     57.3    3.4
+  1310209 void_eruption                              7.6    56.1      8.1    5.6
+  1310088 acidbrood_scourge                          7.4    41.5     10.8    4.1
+  1269205 coup_de_grace_shadow_clone                 6.4     3.1    125.7    0.0
+  0 auto_attack_mh                                   5.8    63.3      5.5   78.1
+  462244 eviscerate_coup_de_grace_bonus              4.2    10.0     24.9    0.0
+  1305374 devour_morsel                              3.2     9.2     20.6    9.3
+  1 auto_attack_oh                                   2.9    63.0      2.7   77.8
+  315585 instant_poison                              2.2   186.0      0.7    0.0
+  1305395 breath_of_corruption                       1.7     3.5     28.7    3.5
+  196819 eviscerate                                  0.3     0.5     38.0    0.5
+  0 auto_attack                                      0.0     0.0      0.0    1.0
+  426605 recuperator                                 0.0     0.0      0.0   19.5
+  280719 secret_technique                            0.0     0.0      0.0    3.2
+  121471 shadow_blades                               0.0     0.0      0.0    1.0
+  185313 shadow_dance                                0.0     0.0      0.0    3.5
+  1784 stealth                                       0.0     0.0      0.0    0.5
+  1856 vanish                                        0.0     0.0      0.0    0.5

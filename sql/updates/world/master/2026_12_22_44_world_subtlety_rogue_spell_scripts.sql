@@ -1,0 +1,63 @@
+-- Subtlety Rogue: Shadow Techniques, Ancient Arts and its Shadow Clones, Secret Technique, Black Powder, Find Weakness, Shadow Dance,
+-- Shadow Blades, Goremaw's Bite and the Trickster talents.
+DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_rog_eviscerate', 'spell_rog_danse_macabre', 'spell_rog_subtlety_generator', 'spell_rog_subtlety_finisher',
+    'spell_rog_subtlety_strike', 'spell_rog_goremaws_bite_echo', 'spell_rog_nimble_flurry_copy', 'spell_rog_nimble_flurry', 'spell_rog_shadow_blades',
+    'spell_rog_shadow_techniques', 'spell_rog_lingering_shadow', 'spell_rog_deepening_shadows', 'spell_rog_stealth_talents', 'spell_rog_shadow_dance');
+DELETE FROM `spell_script_names` WHERE (`spell_id` IN (53, 185438, 197835) AND `ScriptName` = 'spell_rog_unseen_blade_trigger')
+    OR (`spell_id` = 1224098 AND `ScriptName` = 'spell_rog_tricks_of_the_trade');
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(382528, 'spell_rog_danse_macabre'),
+(53, 'spell_rog_subtlety_generator'),
+(185438, 'spell_rog_subtlety_generator'),
+(197835, 'spell_rog_subtlety_generator'),
+(114014, 'spell_rog_subtlety_generator'),
+(5938, 'spell_rog_subtlety_generator'),
+(1833, 'spell_rog_subtlety_generator'),
+(426591, 'spell_rog_subtlety_generator'),
+(196819, 'spell_rog_subtlety_finisher'),
+(319175, 'spell_rog_subtlety_finisher'),
+(280719, 'spell_rog_subtlety_finisher'),
+(408, 'spell_rog_subtlety_finisher'),
+(315496, 'spell_rog_subtlety_finisher'),
+(280720, 'spell_rog_subtlety_strike'),
+(282449, 'spell_rog_subtlety_strike'),
+(319190, 'spell_rog_subtlety_strike'),
+(328082, 'spell_rog_subtlety_strike'),
+(426592, 'spell_rog_subtlety_strike'),
+(441144, 'spell_rog_subtlety_strike'),
+(462241, 'spell_rog_subtlety_strike'),
+(462242, 'spell_rog_subtlety_strike'),
+(462243, 'spell_rog_subtlety_strike'),
+(462244, 'spell_rog_subtlety_strike'),
+(462247, 'spell_rog_subtlety_strike'),
+(462248, 'spell_rog_subtlety_strike'),
+(1264397, 'spell_rog_subtlety_strike'),
+(1269205, 'spell_rog_subtlety_strike'),
+(1269209, 'spell_rog_subtlety_strike'),
+(1269217, 'spell_rog_subtlety_strike'),
+(1269336, 'spell_rog_subtlety_strike'),
+(1269340, 'spell_rog_subtlety_strike'),
+(1269343, 'spell_rog_subtlety_strike'),
+(1269560, 'spell_rog_subtlety_strike'),
+(1269565, 'spell_rog_subtlety_strike'),
+(1309309, 'spell_rog_goremaws_bite_echo'),
+(459497, 'spell_rog_nimble_flurry_copy'),
+(441367, 'spell_rog_nimble_flurry'),
+(121471, 'spell_rog_shadow_blades'),
+(196912, 'spell_rog_shadow_techniques'),
+(385960, 'spell_rog_lingering_shadow'),
+(1271702, 'spell_rog_deepening_shadows'),
+(1784, 'spell_rog_stealth_talents'),
+(11327, 'spell_rog_stealth_talents'),
+(185313, 'spell_rog_shadow_dance'),
+(53, 'spell_rog_unseen_blade_trigger'),
+(185438, 'spell_rog_unseen_blade_trigger'),
+(197835, 'spell_rog_unseen_blade_trigger'),
+(1224098, 'spell_rog_tricks_of_the_trade');
+
+-- The white hits (0x4) and, for Shadow Blades, the periodic damage (0x40000)
+DELETE FROM `spell_proc` WHERE `SpellId` IN (121471, 196912, 441367);
+INSERT INTO `spell_proc` (`SpellId`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `Chance`) VALUES
+(121471, 0x40004, 1, 2, 100),
+(196912, 0x4, 0, 0, 100),
+(441367, 0x4, 0, 0, 100);

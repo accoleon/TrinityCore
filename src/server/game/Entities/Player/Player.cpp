@@ -2742,7 +2742,11 @@ void Player::RemoveTalent(TalentEntry const* talent)
     // (InitTalentForLevel, ResetTalents) must not unlearn it.
     PlayerSpellMap::const_iterator spellItr = m_spells.find(talent->SpellID);
     bool const learnedByTrait = spellItr != m_spells.end() && spellItr->second.Trait && spellItr->second.state != PLAYERSPELL_REMOVED;
-    if (!learnedByTrait)
+    // It also lists spells every character of a specialization has now (Secret Technique, Fracture, Glacial Advance): those
+    // are the specialization's, learned and unlearned with it.
+    std::vector<SpecializationSpellsEntry const*> const* specSpells = sDB2Manager.GetSpecializationSpells(AsUnderlyingType(GetPrimarySpecialization()));
+    bool const learnedBySpecialization = specSpells && std::ranges::contains(*specSpells, talent->SpellID, &SpecializationSpellsEntry::SpellID);
+    if (!learnedByTrait && !learnedBySpecialization)
     {
         RemoveSpell(talent->SpellID);
 

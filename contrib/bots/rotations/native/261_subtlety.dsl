@@ -8,50 +8,94 @@ out_of_melee_rotation 0
 # `contrib/bots/rotation-dsl/compile_dsl.py --migration <file>` to regenerate the SQL rows.
 
 include _shared/recovery.dsl
-include _shared/trinkets.dsl
+# The shared trinket and potion rows, both kept for Shadow Blades 121471 unless those are more than 25 s away.
+when in_combat and (not knows(121471) or has_aura(121471) or cd_remaining(121471) > 25000) and carries(damage_potion) > 0 and not potion_waits_for_lust and (pull_gather == 0 or stand_ms > 0) and (boss_fight or stand_ms > 0 or (keystone_running and (has_aura(2825) or has_aura(32182) or has_aura(80353) or has_aura(390386) or has_aura(264667)))) and (role != healer or not keystone_running or encounter_in_progress or party_lost_pct >= 120) -> use_item damage_potion
+when in_combat and (not knows(121471) or has_aura(121471) or cd_remaining(121471) > 25000) and ((role != healer and (pull_gather == 0 or stand_ms > 0) and (boss_fight or (is_in_instance and group_members <= 5 and (enemies_within(10) >= 4 or (victim and target_enemies_within(10) >= 4))))) or (role == healer and ((boss_fight and (not keystone_running or (raid_damage_ms >= 2500 and raid_damage_ms <= 8000))) or (is_in_instance and group_members <= 5 and not (keystone_running and encounter_in_progress) and (count(party_members, alive and role != tank and projected_loss_pct(5000) >= 35) >= 2 or (stand_ms > 0 and pack_stacked(8, 70)) or (stand_ms == 0 and not keystone_running and pull_gather == 0 and count(party_members, alive and hp_pct <= 80) >= 2 and count(party_members, alive and projected_hp_pct < 70) >= 1)))))) -> use_trinket
 include _shared/leaving_rogue.dsl
+# Cloak of Shadows ends a magic root.
+include _kits/break_root.dsl 31224
 
 # step 0: 1766 Kick
 include _kits/kick.dsl 1766 6
 # step 1: 5277 Evasion
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
+# Cloak of Shadows 31224 on the bot's own deadly projection ahead of Evasion (a magic leech such as Feast of Misery is not
+# dodged); Rq8vjW6TXLaMwYPA#1 Outlaw casts Cloak 6, Evasion 6, Feint 57 and Crimson Vial 9 times.
+# Feint 1966 on the bot's own deadly projection first (it comes back in 15 s, so the defensive lane spends it before Cloak and
+# Evasion): The Hoardmonger's Ravenous Bellow is an area hit, and the +24 reference Outlaw Feints at each of its six bellows.
+# It lasts 6 s: a deadly projection 5.5 to 12 s ahead of a declared hit at random members leaves it for that hit's mark.
+when knows(1966) and self_level >= 10 and ready(1966) and in_combat and self_deadly and not has_aura(1966) and (random_hit_ms < 5500 or random_hit_ms > 12000) and not defensive_held -> cast 1966 self
+include _kits/defend_deadly.dsl 31224 58
 include _kits/defend_deadly.dsl 5277 21
 include _kits/defend_hp.dsl 5277 21 35
-# Cloak of Shadows takes a magic debuff that would cost 60 percent or more of the rogue's health off it at once: one application
-# fewer for the healer's cure, which the dispel plan spends on another bearer meanwhile
-# (`BotDispelPlan::Config::SelfCureLossPct`). Held for a raid damage window that needs it.
+# Cloak of Shadows takes a magic debuff that would cost 60 percent or more of the rogue's health off it at once (Glacial Torment
+# 1235549 of the Sentinel of Winter): one application fewer for the healer's cure, which the dispel plan spends on another bearer
+# meanwhile (`BotDispelPlan::Config::SelfCureLossPct`). Held like the rows above for a raid damage window that needs it.
 when in_combat and knows(31224) and ready(31224) and aura_loss_pct(1) >= 60 and not defensive_held -> cast 31224
+# Crimson Vial 185311 on a hurt rogue (a heal over 4 s, 30 s cooldown, off the raid damage plan): the reference Outlaw casts it
+# 0.9 to 6.5 s after The Hoardmonger's third to sixth bellow.
+when in_combat and knows(185311) and ready(185311) and not has_aura(185311) and self_hp_pct <= 60 and affordable(185311) -> cast 185311 self
+# A hit already aimed at the rogue (a mark it carries): Feint as it is about to land, Cloak of Shadows and then Evasion when Feint is
+# not back. The reference rogues have Feint up at 31 of 34 Echoing Maul marks. The two rows below leave Feint alone while it would run
+# out before the next hit at members picked at random and not be back for it.
+when in_combat and knows(1966) and ready(1966) and not has_aura(1966) and affordable(1966) and marked_hit_pct(1500) >= 40 -> cast 1966
+when in_combat and knows(31224) and ready(31224) and not has_aura(1966) and marked_hit_pct(900) >= 60 -> cast 31224
+when in_combat and knows(5277) and ready(5277) and not has_aura(1966) and not has_aura(31224) and marked_hit_pct(700) >= 60 -> cast 5277
+# Feint 1966 while the tank draws a chained gather and creatures attack the rogue (the tagger brings its tags to the stand:
+# the +24 reference Outlaw, Rq8vjW6TXLaMwYPA#1, Feints 3.4 s before its first stand), or on a hurt rogue.
+when in_combat and knows(1966) and ready(1966) and not has_aura(1966) and affordable(1966) and ((pull_gather == 1 and attackers >= 2) or self_hp_pct <= 50) and (random_hit_ms < 5500 or random_hit_ms > 12000) and not defensive_held -> cast 1966
+# Feint on a party-wide hit on its way that lands on the rogue (it is projected to lose 20 percent of its health within 3 s
+# while two or more members other than the tank are projected to lose 20 percent within 4 s: an area cast with its ticks,
+# a channel's or an aura's ticks, Feast of Misery), in a party (under 10 members): the reference Outlaw (Rq8vjW6TXLaMwYPA#1,
+# +24) Feints 57 times in the run, at a Feast of Misery's first tick. It goes out as the first hit is about to land
+# (1.2 s), so its 6 s cover the hits that follow (Spoiled Supplies' three waves land 1.1 to 5.5 s after the cast).
+when in_combat and knows(1966) and ready(1966) and not has_aura(1966) and affordable(1966) and group_members < 10 and projected_loss_pct(1200) >= 10 and projected_loss_pct(3000) >= 20 and count(party_members, alive and role != tank and projected_loss_pct(4000) >= 20) >= 2 and (random_hit_ms < 5500 or random_hit_ms > 12000) and not defensive_held -> cast 1966
 # Shiv 5938 on an enraged enemy in melee reach: it removes the enrage.
 include _kits/soothe_enrage.dsl 5938
-# step 2: 8679 Wound Poison
-include _kits/buff.dsl 8679 23
-# step 3: 315584 Instant Poison
-include _kits/buff.dsl 315584 10
+# Lethal poison: Instant Poison 315584, Wound Poison only when it is not known; one lethal poison is up at a time (poison_class_up). The
+# poisons are applied out of combat only (they last an hour).
+when knows(315584) and self_level >= 10 and ready(315584) and not in_combat and not own_aura_up(315584) and not weapon_imbued(315584) and not poison_class_up(315584) -> cast 315584
+when knows(8679) and self_level >= 23 and ready(8679) and not in_combat and not own_aura_up(8679) and not weapon_imbued(8679) and not poison_class_up(8679) -> cast 8679
 # step 4: 381637 Atrophic Poison
-include _kits/buff.dsl 381637 10
+when knows(381637) and self_level >= 10 and ready(381637) and not in_combat and not own_aura_up(381637) and not weapon_imbued(381637) and not poison_class_up(381637) -> cast 381637
 # step 5: 5761 Numbing Poison
-include _kits/buff.dsl 5761 54
+when knows(5761) and self_level >= 54 and ready(5761) and not in_combat and not own_aura_up(5761) and not weapon_imbued(5761) and not poison_class_up(5761) -> cast 5761
 # step 6: 3408 Crippling Poison
-include _kits/buff.dsl 3408 10
-# step 7: 121471 Shadow Blades - a talent a level-18 bot holds; used on engage while the target has half its health or more
-when knows(121471) and ready(121471) and victim and in_combat and (victim_hp * 100) / victim_max_hp >= 50 -> cast 121471
-# step 8: 426591 Goremaw's Bite
-include _kits/buff.dsl 426591 10
-# step 9: 185313 Shadow Dance
-include _kits/buff.dsl 185313 22
-# step 10: 315496 Slice and Dice - +50% attack speed; kept up at 2-3 combo points while it is down or about to fall off, before the finisher
-when knows(315496) and ready(315496) and victim and in_combat and power(4) >= 2 and power(4) < max_power(4) - 1 and self_aura_remaining(315496) <= 2000 and (victim_hp * 100) / victim_max_hp >= 25 -> cast 315496
-# step 10a: 319175 Black Powder - the finisher on 3 or more enemies
-when knows(319175) and ready(319175) and in_combat and power(4) >= max_power(4) - 1 and target_enemies_within(10) >= 3 -> cast 319175
-# step 14: 280719 Secret Technique
-when knows(280719) and self_level >= 25 and ready(280719) and in_combat and power(4) >= max_power(4) - 1 and not own_aura_up(280719) and not weapon_imbued(280719) and not poison_class_up(280719) and not heal_not_needed(280719) and not dot_still_running(280719) -> cast 280719
-# step 10b: 196819 Eviscerate - the finisher at 4 or more combo points (Cut to the Chase 51667 extends Slice and Dice by 3 s per combo point)
-when knows(196819) and ready(196819) and victim and in_combat and power(4) >= max_power(4) - 1 -> cast 196819 victim
-# step 11: 197835 Shuriken Storm - the builder on 2 or more enemies; waits for its energy
-when knows(197835) and ready(197835) and victim and in_combat and target_enemies_within(10) >= 2 -> cast 197835 victim pool
-# step 12: 185438 Shadowstrike
-include _kits/buff.dsl 185438 10
-# step 13: 1752 Sinister Strike (-> Backstab 53) - the single-target builder; waits for its energy so no lower rule spends it
-when knows(1752) and ready(1752) and victim and in_combat -> cast 1752 victim pool
+when knows(3408) and self_level >= 10 and ready(3408) and not in_combat and not own_aura_up(3408) and not weapon_imbued(3408) and not poison_class_up(3408) -> cast 3408
+# Tricks of the Trade 1224098 stays on the party tank (an hour-long threat redirect; the reference recasts it on the
+# Brewmaster nine times a run, before the pull and whenever it fell off) and Slice and Dice 315496 is cast before the pull
+# (the reference: 99% uptime from three casts). A rogue whose spellbook holds only the older Tricks of the Trade 57934
+# (a 30 s redirect) casts it on the tank on cooldown in combat.
+# Both wait for the tank within 30 yd: a cast the core refuses for sight or range ends the walk before every row below.
+when knows(1224098) and ready(1224098) and group_tank and count(party_members, role == tank and distance <= 30) >= 1 and not target_aura(1224098) -> cast 1224098 group_tank
+when knows(57934) and not knows(1224098) and ready(57934) and group_tank and count(party_members, role == tank and distance <= 30) >= 1 and in_combat and not target_aura(57934) -> cast 57934 group_tank
+when knows(315496) and ready(315496) and not in_combat and not movement_is_mounted and is_in_instance and not has_aura(315496) and affordable(315496) -> cast 315496
+# The priority after SimulationCraft's midnight Subtlety list. Combo points are power(4), energy is power(3); a finisher goes out at one
+# below the combo point cap. Shadow Dance is 185313, Shadow Blades 121471, Secret Technique 280719, Shadow Techniques' stored combo
+# points 196911, Ancient Arts' ready finisher 1269163, Coup de Grace ready 462128, the class set 1296592.
+# Goremaw's Bite 426591 in Shadow Dance, while Ancient Arts has no finisher ready.
+when knows(426591) and ready(426591) and victim and in_combat and affordable(426591) and (has_aura(185313) or not knows(185313)) and not has_aura(1269163) -> cast 426591 victim
+# Shadow Blades with a Shadow Dance to follow, once the pack stacks (`pack_stacked(8, 60)`), and held for a far larger stand seconds
+# away (`burst_waits_for_stand`): the reference casts 18 in 30 minutes, each with its Voracious Heart of Ula'tek and a Shadow Dance.
+when knows(121471) and ready(121471) and victim and in_combat and not burst_waits_for_stand and pack_stacked(8, 60) and not has_aura(185313) and power(4) >= max_power(4) - 1 and power(3) >= 30 and (not knows(185313) or charges(185313) >= 1) and (has_aura(1269163) or not knows(1268939)) -> cast 121471
+# Shadow Dance for a ready Secret Technique at full combo points; a second one inside Shadow Blades. It waits for Shadow Blades that
+# are about to be ready, unless those wait for a stand themselves.
+when knows(185313) and ready(185313) and victim and in_combat and not has_aura(185313) and power(4) >= max_power(4) - 1 and power(3) >= 30 and (has_aura(121471) or not knows(280719) or (cd_remaining(280719) == 0 and (cd_remaining(121471) >= 7000 or not knows(121471) or burst_waits_for_stand))) -> cast 185313
+# At full combo points with five or more stored and no finisher readied, one more builder readies it before Secret Technique.
+when knows(1268939) and knows(197835) and ready(197835) and victim and in_combat and affordable(197835) and not has_aura(1269163) and aura_stacks(196911) >= 5 and cd_remaining(280719) == 0 and power(4) >= max_power(4) - 1 and target_enemies_within(10) >= 3 -> cast 197835 victim
+when knows(1268939) and knows(185438) and ready(185438) and victim and in_combat and affordable(185438) and has_aura(185313) and not has_aura(1269163) and aura_stacks(196911) >= 5 and cd_remaining(280719) == 0 and power(4) >= max_power(4) - 1 and target_enemies_within(10) <= 2 -> cast 185438 victim
+# Finishers. Slice and Dice 315496 lapses only before the first Eviscerate or Coup de Grace, whose Cut to the Chase extends it.
+when knows(315496) and ready(315496) and victim and in_combat and affordable(315496) and not has_aura(315496) and power(4) >= 2 and target_hp_pct >= 25 -> cast 315496
+when knows(280719) and ready(280719) and victim and in_combat and affordable(280719) and power(4) >= max_power(4) - 1 and (has_aura(185313) or not knows(185313) or charges(185313) == 0) -> cast 280719 victim
+# Coup de Grace replaces Eviscerate; outside Shadow Dance the finishers leave the last 3 s before Secret Technique to it.
+when knows(196819) and ready(196819) and victim and in_combat and affordable(196819) and has_aura(462128) and power(4) >= max_power(4) - 1 and (has_aura(185313) or not knows(280719) or cd_remaining(280719) >= 3000) -> cast 196819 victim
+# Black Powder from two enemies with Potent Powder 1265952, from three without.
+when knows(319175) and ready(319175) and in_combat and affordable(319175) and power(4) >= max_power(4) - 1 and (target_enemies_within(10) >= 3 or (knows(1265952) and target_enemies_within(10) >= 2)) and (has_aura(185313) or has_aura(121471) or not knows(280719) or cd_remaining(280719) >= 3000) -> cast 319175
+when knows(196819) and ready(196819) and victim and in_combat and affordable(196819) and power(4) >= max_power(4) - 1 and (has_aura(185313) or has_aura(121471) or not knows(280719) or cd_remaining(280719) >= 3000) -> cast 196819 victim
+# Builders, outside Shadow Dance above 60 energy: Shadowstrike 185438 on one enemy (two without the class set), Shuriken Storm on more,
+# Sinister Strike 1752 (Backstab 53) on one.
+when knows(185438) and ready(185438) and victim and in_combat and affordable(185438) and (has_aura(185313) or has_aura(1784) or has_aura(11327)) and (target_enemies_within(10) <= 1 or (target_enemies_within(10) == 2 and not has_aura(1296592)) or not knows(197835)) -> cast 185438 victim
+when knows(197835) and ready(197835) and victim and in_combat and affordable(197835) and target_enemies_within(10) >= 2 and (power(3) > 60 or has_aura(185313)) -> cast 197835 victim
+when knows(1752) and ready(1752) and victim and in_combat and affordable(1752) and target_distance <= 8 and not has_aura(185313) and (power(3) > 60 or not knows(185313)) -> cast 1752 victim
 # step 16: 114014 Shuriken Toss - only out of melee
 when knows(114014) and ready(114014) and victim and in_combat and target_distance > 8 -> cast 114014 victim
