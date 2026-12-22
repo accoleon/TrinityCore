@@ -1,0 +1,53 @@
+level 24: 14 parties, 9168 combat seconds, 3.05 creatures per second, waves overlapping 135/184 = 0.73; seconds after a death 6148
+creature-seconds short of 5.0: 20582, after a member's death 13395, before 7187
+   1983 27.6%    868 s  next pull: projection
+   1818 25.3%    562 s  off_tank
+    779 10.8%    321 s  next pull: far
+    679  9.4%    298 s  gather draws
+    330  4.6%     92 s  after no_pull (10 s)
+    260  3.6%     81 s  pull opened
+    206  2.9%    173 s  member_health
+    192  2.7%    159 s  gather stands
+    187  2.6%     60 s  no pack open
+    173  2.4%     50 s  several: off_tank+fought_short
+    129  1.8%    103 s  tank_health
+    128  1.8%     36 s  walks: overlap
+     89  1.2%     46 s  next pull: patrol
+     61  0.8%     57 s  several: tank_health+member_health
+     53  0.7%     21 s  fought_short
+     47  0.7%     20 s  several: member_health+off_tank
+     28  0.4%      7 s  nobody_fights
+     18  0.3%     11 s  several: tank_health+off_tank
+     12  0.2%      3 s  several: member_health+fought_short
+      8  0.1%     12 s  joined
+      5  0.1%      5 s  several: tank_health+member_health+off_tank
+      2  0.0%      1 s  after fight_long
+      0  0.0%     34 s  next pull: too_many
+level 20: 10 parties, 8057 combat seconds, 4.21 creatures per second, waves overlapping 147/200 = 0.73; seconds after a death 3403
+creature-seconds short of 5.0: 12313, after a member's death 5308, before 7005
+   1619 23.1%    804 s  next pull: far
+   1083 15.5%    416 s  next pull: none_left
+    885 12.6%    602 s  gather draws
+    554  7.9%    503 s  next pull: projection
+    493  7.0%    483 s  member_health
+    336  4.8%    235 s  tank_health
+    293  4.2%     87 s  no pack open
+    273  3.9%     83 s  fought_short
+    254  3.6%    155 s  off_tank
+    239  3.4%    117 s  next pull: patrol
+    186  2.7%     56 s  after no_pull (10 s)
+    185  2.6%    371 s  gather stands
+    158  2.3%    296 s  several: tank_health+member_health
+    128  1.8%     62 s  pull opened
+     98  1.4%     28 s  walks: overlap
+     83  1.2%     23 s  next pull: boss_load
+     71  1.0%     18 s  next pull: boss_healer
+     17  0.2%      5 s  several: off_tank+fought_short
+     16  0.2%     23 s  several: member_health+off_tank
+     12  0.2%    232 s  next pull: too_many
+      7  0.1%     24 s  joined
+      7  0.1%      2 s  walks: walk_on
+      4  0.1%      9 s  several: tank_health+off_tank
+      4  0.1%      2 s  after dead
+      0  0.0%      2 s  several: tank_health+fought_short
+      0  0.0%     16 s  several: tank_health+member_health+off_tank

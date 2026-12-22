@@ -1,0 +1,45 @@
+departure to first hit, 69 recorded overlaps: median 4.9 s
+ks:4:ka 20 leaves 1001s for the wave of 1036s, 31 s earlier, pack kept, chance 0.17, 2 live and 1 come
+ks:4:ka 20 leaves 1051s for the wave of 1089s, 33 s earlier, projection, chance 0.03, 1 live and 3 come
+ks:4:md 24 leaves 217s for the wave of 272s, 49 s earlier, off_tank, chance 0.11, 1 live and 2 come
+ks:4:md 24 leaves 629s for the wave of 674s, 40 s earlier, pack kept, chance 0.24, 1 live and 2 come
+ks:4:md 24 leaves 702s for the wave of 761s, 54 s earlier, pack kept, chance 0.30, 2 live and 1 come
+ks:4:kd 20 leaves 29s for the wave of 70s, 36 s earlier, projection, chance 0.26, 10 live and 1 come
+ks:4:kd 20 leaves 176s for the wave of 198s, 17 s earlier, off_tank, chance 0.17, 1 live and 6 come
+ks:4:kd 20 leaves 459s for the wave of 487s, 23 s earlier, projection, chance 0.31, 5 live and 3 come
+ks:4:kb 20 leaves 382s for the wave of 392s, 6 s earlier, projection, chance 0.17, 4 live and 2 come
+ks:4:kb 20 leaves 398s for the wave of 419s, 16 s earlier, projection, chance 0.21, 6 live and 3 come
+ks:4:kb 20 leaves 437s for the wave of 457s, 15 s earlier, projection, chance 0.20, 6 live and 1 come
+ks:4:kb 20 leaves 530s for the wave of 567s, 32 s earlier, projection, chance 0.31, 3 live and 5 come
+ks:4:ke 20 leaves 734s for the wave of 754s, 14 s earlier, projection, chance 0.26, 4 live and 3 come
+ks:4:mc 24 leaves 91s for the wave of 242s, 146 s earlier, projection, chance 0.10, 2 live and 5 come
+ks:4:mc 24 leaves 370s for the wave of 452s, 78 s earlier, projection, chance 0.09, 2 live and 1 come
+ks:4:kc 20 leaves 225s for the wave of 314s, 84 s earlier, pack kept, chance 0.31, 1 live and 7 come
+ks:4:mf 24 leaves 289s for the wave of 328s, 34 s earlier, pack kept, chance 0.23, 2 live and 3 come
+ks:4:kf 20 leaves 287s for the wave of 307s, 15 s earlier, projection, chance 0.21, 3 live and 5 come
+ks:4:kf 20 leaves 574s for the wave of 592s, 14 s earlier, projection, chance 0.28, 4 live and 3 come
+ks:4:kf 20 leaves 633s for the wave of 651s, 13 s earlier, projection, chance 0.18, 4 live and 2 come
+ky:3:ra 24 leaves 128s for the wave of 217s, 85 s earlier, projection, chance 0.15, 2 live and 2 come
+ky:3:na 20 leaves 62s for the wave of 84s, 17 s earlier, projection, chance 0.28, 8 live and 3 come
+ky:3:oa 24 leaves 501s for the wave of 596s, 90 s earlier, off_tank, chance 0.05, 2 live and 2 come
+ky:3:oa 24 leaves 613s for the wave of 703s, 85 s earlier, off_tank, chance 0.02, 2 live and 1 come
+ky:3:oa 24 leaves 826s for the wave of 916s, 85 s earlier, off_tank, chance 0.26, 2 live and 1 come
+ky:3:rb 24 leaves 215s for the wave of 270s, 50 s earlier, pack kept, chance 0.07, 2 live and 2 come
+ky:3:nb 20 leaves 390s for the wave of 524s, 129 s earlier, off_tank, chance 0.16, 1 live and 3 come
+ky:3:nb 20 leaves 746s for the wave of 762s, 11 s earlier, off_tank, chance 0.16, 7 live and 1 come
+ky:3:ob 24 leaves 234s for the wave of 286s, 47 s earlier, projection, chance 0.08, 2 live and 2 come
+ky:3:ob 24 leaves 316s for the wave of 345s, 23 s earlier, projection, chance 0.06, 3 live and 3 come
+ky:3:rc 24 leaves 870s for the wave of 960s, 85 s earlier, projection, chance 0.32, 3 live and 3 come
+ky:3:rc 24 leaves 1089s for the wave of 1137s, 44 s earlier, projection, chance 0.11, 3 live and 5 come
+ky:3:nc 20 leaves 49s for the wave of 69s, 15 s earlier, projection, chance 0.25, 8 live and 3 come
+ky:3:nc 20 leaves 650s for the wave of 667s, 12 s earlier, projection, chance 0.09, 3 live and 5 come
+ky:3:nc 20 leaves 698s for the wave of 728s, 24 s earlier, pack kept, chance 0.05, 3 live and 3 come
+ky:3:rd 24 leaves 578s for the wave of 618s, 35 s earlier, projection, chance 0.28, 1 live and 3 come
+ky:3:rd 24 leaves 766s for the wave of 808s, 37 s earlier, projection, chance 0.26, 3 live and 3 come
+ky:3:od 24 leaves 217s for the wave of 233s, 11 s earlier, projection, chance 0.06, 3 live and 2 come
++24 recorded  waves overlapping 0.48 of 77, creatures per combat second 2.58, combat 8033 s, projected loss 261k a combat second (+0%), in all +0%; {}
++24 base      waves overlapping 0.56 of 77, creatures per combat second 2.93, combat 7640 s, projected loss 291k a combat second (+12%), in all +6%; {'asks over the limit': 206, 'departures projection': 11, 'chance': 1.72}
++24 after     waves overlapping 0.66 of 77, creatures per combat second 3.19, combat 7342 s, projected loss 317k a combat second (+22%), in all +11%; {'asks over the limit': 210, 'departures off_tank': 4, 'chance': 2.76, 'departures pack kept': 4, 'departures projection': 10}
++20 recorded  waves overlapping 0.62 of 133, creatures per combat second 3.96, combat 7828 s, projected loss 375k a combat second (+0%), in all +0%; {}
++20 base      waves overlapping 0.64 of 133, creatures per combat second 4.15, combat 7678 s, projected loss 392k a combat second (+5%), in all +3%; {'departures projection': 15, 'chance': 3.1, 'asks over the limit': 40}
++20 after     waves overlapping 0.68 of 133, creatures per combat second 4.28, combat 7542 s, projected loss 409k a combat second (+9%), in all +5%; {'departures pack kept': 3, 'chance': 4.06, 'departures projection': 14, 'departures off_tank': 3, 'asks over the limit': 46}

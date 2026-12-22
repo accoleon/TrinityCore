@@ -883,8 +883,9 @@ bool BotPullerOrders::PullerCommit(BotInstanceController& controller, Player* bo
     }
 
     // A patrol or wanderer whose path or wander area reaches the planned fight is pulled alone first when it
-    // stands clear of everything else, or the pull waits for it to walk away. A fight already under way is not held.
-    if (BotPullerRules::OpensFight(picker))
+    // stands clear of everything else, or the pull waits for it to walk away. A fight already under way is not held, and
+    // neither is a pull brought to one: `BotPrepOrders::NextBeside` asked the way to it, and its projection counts the patrols that join.
+    if (BotPullerRules::OpensFight(picker) && !run.Pull.OverlapPull)
     {
         if (!PatrolGate(controller, bot, run, density, target, pack, BotPullerRules::PickerName(picker), now))
         {

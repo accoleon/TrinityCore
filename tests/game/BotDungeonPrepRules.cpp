@@ -244,6 +244,24 @@ TEST_CASE("BotDungeonPrepRules: the next pull is asked for beside a fight the ta
     REQUIRE_FALSE(refused([](Leftover& l) { l.DeathSec = -1.0; }));
 }
 
+TEST_CASE("BotDungeonPrepRules: only a creature the puller can take off a member keeps it", "[bots][dungeonprep]")
+{
+    REQUIRE(OffTank(true, false, false));
+    REQUIRE_FALSE(OffTank(true, true, false));
+    // One in combat with the party that attacks nobody, and one that never leaves its place whoever it attacks.
+    REQUIRE_FALSE(OffTank(false, false, false));
+    REQUIRE_FALSE(OffTank(true, false, true));
+}
+
+TEST_CASE("BotDungeonPrepRules: the creatures of the pack nobody has drawn are let go as the puller leaves the fight", "[bots][dungeonprep]")
+{
+    std::vector<uint32> const pack{ 1, 2, 3, 4 };
+    std::set<uint32> const fight{ 2, 4, 9 };
+    REQUIRE(LetGoWith(pack, fight) == std::vector<uint32>{ 1, 3 });
+    REQUIRE(LetGoWith(pack, std::set<uint32>{ 1, 2, 3, 4 }).empty());
+    REQUIRE(LetGoWith(std::vector<uint32>{}, fight).empty());
+}
+
 TEST_CASE("BotDungeonPrepRules: the healers' mana and the creatures bound a fight of two packs", "[bots][dungeonprep]")
 {
     REQUIRE(HealerLasts(60.0f, 80.0));

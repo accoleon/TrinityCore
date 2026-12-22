@@ -83,9 +83,17 @@ namespace BotDungeonPrepRules
         bool HealersReady = true;       // every healer at its rotation's `ready` line
         float HealerManaPct = 100.0f;   // the lowest mana of the healers
         uint32 BuffsMissing = 0;        // castable raid buffs a member lacks
-        uint32 OffTank = 0;             // creatures that attack another member, or nobody (a creature that stands where it was summoned)
+        uint32 OffTank = 0;             // creatures the tank has yet to take off another member (`OffTank`)
         bool RealPlayer = false;        // a member is a real player
     };
+
+    /// Whether a creature the party fights keeps the puller until it has taken it: it attacks somebody else (\a attacks, \a attacksPuller)
+    /// and comes to the puller that does. One that attacks nobody hits no member meanwhile, and a \a sessile one is held by no tank: the
+    /// others kill it where it stands.
+    constexpr bool OffTank(bool attacks, bool attacksPuller, bool sessile)
+    {
+        return attacks && !attacksPuller && !sessile;
+    }
 
     /// The puller's and the other members' health at which a leftover is walked away from: the next stand's projection
     /// (`BotGatherCapacity`) sizes the pull from the pools as they are, and the walk to it heals what is missing.
@@ -235,6 +243,18 @@ namespace BotDungeonPrepRules
                 }
         }
         return pack;
+    }
+
+    /// The creatures of \a pack that are no part of \a fight: as the puller leaves that fight for the next pull they are let go, and the
+    /// commit of the pull they stand in takes them. Kept, they would hold the pack open and the puller would pick nothing.
+    template <class Pack, class Fight>
+    std::vector<typename Pack::value_type> LetGoWith(Pack const& pack, Fight const& fight)
+    {
+        std::vector<typename Pack::value_type> waits;
+        for (auto const& guid : pack)
+            if (!fight.count(guid))
+                waits.push_back(guid);
+        return waits;
     }
 
     /// The creatures of the fight before that join \a pack, which is one fight with them from then on: those that \a lives and

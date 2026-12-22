@@ -1,0 +1,211 @@
+party wave_s drawn alive_before health_left left_by lead_s last_refusal seconds_by_rule after_death
+ks:4:ka     12   8   0  0.00 pulling    4.2 [] no refusal row 7; gather draws 4; pull opened 0 
+ks:4:ka     33   1   8  0.97 -          0.0 [] gather draws 21 
+ks:4:ka     73   2   7  0.46 -          0.0 [next pull: too_many] member_health 13; next pull: too_many 11; tank_health 5; several: tank_health+member_health 5 
+ks:4:ka    105   1   8  0.31 -          0.0 [several: tank_health+member_health] no pack open 26; several: tank_health+member_health 3; next pull: too_many 2; member_health 1 after a death
+ks:4:ka    132   1   6  0.13 -          0.0 [] no pack open 27 
+ks:4:ka    158   1   1  0.09 pulling   10.9 [] no pack open 15; pull opened 11 
+ks:4:ka    212   7   0  0.00 pulling    7.2 [] no pack open 36; pull opened 11; gather draws 7 
+ks:4:ka    227   1   7  0.88 overlap    4.6 [] gather draws 10; gather stands 5; pull opened 0; no pack open 0 
+ks:4:ka    358   5   0  0.00 pulling   13.6 [member_health] no pack open 94; pull opened 13; member_health 9; gather stands 7 after a death
+ks:4:ka    383   4   5  0.43 overlap    4.9 [next pull: too_many] next pull: too_many 16; gather draws 5; next pull: patrol 3; tank_health 1 
+ks:4:ka    472   9   3  0.06 overlap   16.7 [next pull: too_many] next pull: too_many 62; gather draws 20; tank_health 4; gather stands 3 
+ks:4:ka    502   1   8  0.51 -          0.0 [next pull: far] next pull: far 13; gather stands 5; member_health 5; tank_health 4 
+ks:4:ka    527   1   4  0.52 -          0.0 [next pull: far] next pull: far 9; member_health 9; tank_health 5; several: tank_health+member_health 3 
+ks:4:ka    541   3   4  0.40 -          0.0 [member_health] next pull: far 11; member_health 2; off_tank 2 
+ks:4:ka    574   1   3  0.35 -          0.0 [member_health] no pack open 12; several: tank_health+member_health 10; tank_health 5; several: tank_health+off_tank 3 after a death
+ks:4:ka    598   1   1  0.61 pulling    7.8 [] no pack open 16; pull opened 8 
+ks:4:ka    622   1   1  0.43 -          0.0 [] pull opened 24 after a death
+ks:4:ka    649   1   1  0.20 -          0.0 [] pull opened 27 after a death
+ks:4:ka    677   1   1  0.04 -          0.0 [] pull opened 28 
+ks:4:ka    736   3   0  0.00 pulling   11.2 [] no pack open 46; gather draws 11; pull opened 2 
+ks:4:ka    745   3   3  0.89 overlap    3.1 [fought_short] fought_short 5; gather draws 4; pull opened 0; walks: overlap 0 
+ks:4:ka    773   3   6  0.45 overlap   12.4 [next pull: projection] next pull: projection 11; gather draws 10; gather stands 6; joined 0 
+ks:4:ka    986   2   0  0.00 -          0.0 [off_tank] no pack open 190; next pull: none_left 9; member_health 5; several: tank_health+member_health 3 after a death
+ks:4:ka   1036   1   0  0.00 overlap    7.3 [after no_pull (10 s)] after no_pull (10 s) 30; walks: overlap 16; off_tank 4; after dead 0 
+ks:4:ka   1089   3   0  0.00 overlap   10.8 [after no_pull (10 s)] after no_pull (10 s) 27; next pull: projection 13; walks: overlap 12; off_tank 0 
+ks:4:ka   1192   2   0  0.00 pulling    0.0 [after dead] next pull: none_left 61; after dead 29; no pack open 10; after no_pull (10 s) 3 
+ks:4:ka   1224   1   1  0.61 -          0.0 [off_tank] next pull: none_left 25; fought_short 5; off_tank 2; pull opened 0 
+ks:4:ka   1249   1   1  0.26 -          0.0 [next pull: none_left] next pull: none_left 20; off_tank 4; member_health 2; several: tank_health+member_health 0 
+ks:4:kd     11  10   0  0.00 pulling    4.2 [] no refusal row 7; gather draws 4; pull opened 0 
+ks:4:kd     70   2   9  0.34 overlap    1.7 [next pull: projection] next pull: projection 35; gather draws 9; gather stands 8; tank_health 4 
+ks:4:kd    100   1   8  0.26 -          0.0 [off_tank] several: tank_health+member_health 11; next pull: projection 5; member_health 5; tank_health 3 
+ks:4:kd    124   1   6  0.18 -          0.0 [several: tank_health+member_health] several: tank_health+member_health 19; member_health 3; tank_health 1; off_tank 1 
+ks:4:kd    149   1   1  0.38 -          0.0 [several: member_health+off_tank] several: tank_health+member_health 14; several: tank_health+member_health+off_tank 7; member_health 4; raid_buff 2 after a death
+ks:4:kd    175   1   1  0.05 -          0.0 [tank_health] several: tank_health+member_health 12; member_health 9; tank_health 3; next pull: healer_mana 2 
+ks:4:kd    198   6   0  0.00 pulling    2.1 [several: tank_health+fought_short] no pack open 12; tank_health 3; gather draws 2; several: tank_health+fought_short 2 
+ks:4:kd    238   1   5  0.46 overlap   12.8 [member_health] gather draws 19; gather stands 11; member_health 11; pull opened 0 
+ks:4:kd    406   5   0  0.00 pulling   18.0 [member_health] no pack open 119; gather draws 18; next pull: projection 13; member_health 11 after a death
+ks:4:kd    423   5   5  0.93 -          0.0 [] gather draws 17 
+ks:4:kd    487   4   4  0.28 overlap    3.2 [next pull: projection] next pull: projection 25; next pull: too_many 15; gather stands 9; gather draws 6 
+ks:4:kd    518   1   5  0.47 -          0.0 [off_tank] next pull: projection 11; gather stands 6; several: member_health+off_tank 4; off_tank 4 
+ks:4:kd    543   1   3  0.39 -          0.0 [next pull: patrol] next pull: patrol 14; next pull: projection 8; off_tank 2; member_health 2 
+ks:4:kd    552   2   4  0.40 -          0.0 [member_health] next pull: patrol 8; member_health 1; off_tank 1 
+ks:4:kd    571   1   4  0.31 -          0.0 [several: tank_health+member_health] next pull: projection 6; no pack open 4; member_health 3; several: tank_health+member_health 3 after a death
+ks:4:kd    585   1   2  0.39 -          0.0 [] no pack open 14 after a death
+ks:4:kd    609   1   1  0.64 pulling   20.8 [] pull opened 21; no pack open 3 after a death
+ks:4:kd    634   1   1  0.56 -          0.0 [] pull opened 25 
+ks:4:kd    687   1   1  0.49 -          0.0 [] pull opened 53 after a death
+ks:4:kd    709   1   1  0.33 -          0.0 [] pull opened 23 
+ks:4:kd    736   1   1  0.09 -          0.0 [] pull opened 26 
+ks:4:kd    764   2   0  0.00 -          0.0 [] pull opened 17; no pack open 12 
+ks:4:kd    783   4   0  0.00 pulling    4.8 [] no pack open 14; several: off_tank+fought_short 4; pull opened 0 
+ks:4:kd    858   3   0  0.00 pulling   11.2 [next pull: far] next pull: far 59; gather draws 11; no pack open 3; off_tank 2 
+ks:4:kd    868   3   3  0.85 overlap    3.4 [fought_short] fought_short 5; gather draws 4; pull opened 0; no pack open 0 
+ks:4:kd    883   3   6  0.72 overlap    8.3 [] gather draws 9; gather stands 5; joined 1; no pack open 0 
+ks:4:kb     22   4   0  0.00 pulling   14.2 [] gather draws 14; no refusal row 7; pull opened 0 after a death
+ks:4:kb     75   2   4  0.60 -          0.0 [] gather stands 52; gather draws 1 
+ks:4:kb    105   1   5  0.54 -          0.0 [] gather stands 30 after a death
+ks:4:kb    133   1   5  0.39 -          0.0 [] gather stands 28 after a death
+ks:4:kb    171   1   4  0.65 overlap   10.5 [next pull: projection] gather stands 22; after no_pull (10 s) 6; walks: overlap 4; next pull: projection 4 after a death
+ks:4:kb    198   1   4  0.40 -          0.0 [off_tank] off_tank 10; next pull: projection 9; after no_pull (10 s) 4; tank_health 2 
+ks:4:kb    224   1   3  0.30 -          0.0 [several: member_health+off_tank] no pack open 20; off_tank 4; several: member_health+off_tank 1; several: tank_health+off_tank 1 after a death
+ks:4:kb    250   1   3  0.18 -          0.0 [] no pack open 26 
+ks:4:kb    276   1   1  0.15 pulling    0.8 [] no pack open 24; pull opened 1 after a death
+ks:4:kb    336   2   0  0.00 pulling    5.5 [] no pack open 36; pull opened 19; several: off_tank+fought_short 3; nobody_fights 2 after a death
+ks:4:kb    357   2   2  0.63 overlap    4.8 [next pull: projection] next pull: projection 16; gather draws 5; pull opened 0; walks: overlap 0 
+ks:4:kb    392   2   4  0.34 overlap    4.5 [next pull: projection] next pull: projection 26; gather stands 6; gather draws 2; member_health 1 
+ks:4:kb    419   3   4  0.40 overlap    1.4 [next pull: projection] next pull: projection 18; member_health 3; tank_health 2; several: tank_health+member_health 2 
+ks:4:kb    457   1   3  0.29 overlap    7.6 [next pull: projection] gather draws 12; next pull: projection 11; next pull: too_many 5; gather stands 5 
+ks:4:kb    495   5   3  0.16 overlap   10.6 [next pull: projection] next pull: projection 25; gather draws 9; gather stands 3; joined 0 
+ks:4:kb    567   5   2  0.27 overlap   10.1 [member_health] member_health 22; next pull: projection 19; gather draws 10; several: tank_health+member_health 9 
+ks:4:kb    689   5   0  0.00 pulling   27.3 [next pull: far] next pull: far 52; pull opened 27; gather draws 16; several: tank_health+member_health 9 
+ks:4:kb    732   2   0  0.00 pulling    0.0 [after dead] next pull: projection 24; after dead 11; no pack open 5; off_tank 3 
+ks:4:kb    754   4   2  0.78 overlap   11.9 [next pull: projection] gather draws 11; fought_short 5; next pull: projection 3; off_tank 1 
+ks:4:kb    765   1   5  0.97 -          0.0 [next pull: projection] gather stands 6; next pull: projection 4; joined 1; member_health 0 
+ks:4:kb    790   1   5  0.84 -          0.0 [member_health] no pack open 18; off_tank 3; member_health 3; next pull: projection 1 after a death
+ks:4:kb    815   1   5  0.69 -          0.0 [] no pack open 24 after a death
+ks:4:kb    841   1   5  0.54 -          0.0 [] no pack open 27 
+ks:4:kb    917   1   5  0.40 -          0.0 [] no pack open 76 after a death
+ks:4:kb    943   1   5  0.23 -          0.0 [] no pack open 26 
+ks:4:kb   1026   4   0  0.00 pulling    5.5 [] no pack open 77; several: off_tank+fought_short 3; nobody_fights 2; pull opened 1 
+ks:4:kb   1056   1   3  0.66 -          0.0 [next pull: far] next pull: far 28; tank_health 2; off_tank 1 
+ks:4:kb   1082   1   3  0.34 -          0.0 [off_tank] next pull: far 21; member_health 3; tank_health 1; several: tank_health+member_health 1 
+ks:4:kb   1107   1   2  0.06 -          0.0 [off_tank] next pull: far 19; member_health 2; tank_health 2; off_tank 1 
+ks:4:kb   1127   3   0  0.00 pulling    6.6 [fought_short] gather draws 7; off_tank 6; fought_short 4; no pack open 2 
+ks:4:kb   1143   3   3  0.88 -          0.0 [] gather draws 14; gather stands 2 after a death
+ks:4:ke     13   9   0  0.00 pulling    5.8 [] no refusal row 7; gather draws 6; pull opened 0 
+ks:4:ke     76   1   6  0.47 -          0.0 [] gather stands 41; gather draws 21 after a death
+ks:4:ke     85   1   7  0.44 -          0.0 [] gather stands 9 
+ks:4:ke    108   1   6  0.24 -          0.0 [] gather stands 24 
+ks:4:ke    135   1   1  0.37 pulling    2.9 [] gather stands 23; pull opened 3; no pack open 0 
+ks:4:ke    160   1   1  0.14 -          0.0 [] pull opened 25 
+ks:4:ke    185   2   0  0.00 pulling    0.9 [] pull opened 14; no pack open 10; several: off_tank+fought_short 1 
+ks:4:ke    207   1   2  0.77 overlap   13.2 [member_health] gather draws 8; gather stands 5; fought_short 4; member_health 3 
+ks:4:ke    225   5   3  0.72 overlap   10.5 [next pull: projection] gather draws 10; next pull: projection 6; gather stands 2; joined 0 
+ks:4:ke    360   5   0  0.00 pulling    6.2 [member_health] no pack open 90; member_health 13; gather draws 12; gather stands 6 after a death
+ks:4:ke    462   5   0  0.00 pulling   24.8 [next pull: far] next pull: far 60; pull opened 25; member_health 7; tank_health 5 
+ks:4:ke    479   4   5  0.37 overlap    2.8 [next pull: projection] next pull: projection 14; gather draws 3; off_tank 0; pull opened 0 
+ks:4:ke    510   1   4  0.67 -          0.0 [several: tank_health+off_tank] tank_health 7; several: tank_health+member_health 7; next pull: projection 5; next pull: too_many 4 
+ks:4:ke    534   1   4  0.37 -          0.0 [next pull: projection] next pull: projection 18; member_health 5; several: tank_health+off_tank 1 
+ks:4:ke    559   5   3  0.14 -          0.0 [tank_health] tank_health 15; several: tank_health+member_health 5; next pull: projection 5; off_tank 1 
+ks:4:ke    657   1   0  0.00 pulling   93.6 [tank_health] next pull: far 80; gather draws 9; gather stands 3; tank_health 3 
+ks:4:ke    686   3   0  0.00 pulling    8.6 [after dead] after dead 15; pull opened 6; off_tank 3; next pull: far 3 
+ks:4:ke    696   3   3  0.94 overlap    9.9 [] gather draws 6; gather stands 4; off_tank 0; pull opened 0 
+ks:4:ke    754   3   4  0.23 overlap    7.2 [member_health] member_health 26; next pull: projection 12; several: tank_health+member_health 9; gather draws 7 
+ks:4:ke    884   2   0  0.00 pulling    0.6 [member_health] no pack open 94; member_health 16; several: tank_health+member_health 9; gather stands 4 after a death
+ks:4:ke    914   1   1  0.56 -          0.0 [next pull: none_left] next pull: none_left 26; fought_short 4; off_tank 0 
+ks:4:ke    941   1   1  0.24 -          0.0 [next pull: none_left] next pull: none_left 18; member_health 7; several: tank_health+member_health 2 
+ks:4:kc     12   2   0  0.00 pulling    4.4 [] no refusal row 7; gather draws 4; pull opened 0 
+ks:4:kc     22   7   2  1.00 -          0.0 [] gather draws 10 
+ks:4:kc     76   4   6  0.38 -          0.0 [next pull: too_many] next pull: too_many 36; gather stands 12; gather draws 4; tank_health 2 
+ks:4:kc    107   1   9  0.41 pulling   28.4 [next pull: too_many] member_health 9; several: tank_health+member_health 9; next pull: too_many 6; gather draws 4 
+ks:4:kc    134   1   6  0.28 -          0.0 [several: member_health+off_tank] member_health 17; several: tank_health+member_health 7; several: member_health+off_tank 2; off_tank 1 
+ks:4:kc    145   1   5  0.33 overlap    8.2 [member_health] gather draws 8; member_health 2; several: member_health+off_tank 1; pull opened 0 
+ks:4:kc    153   5   6  0.35 -          0.0 [] gather stands 4; gather draws 4 
+ks:4:kc    196   1   1  0.54 overlap    4.1 [fought_short] after fight_death 17; gather stands 9; no pack open 7; fought_short 4 after a death
+ks:4:kc    221   1   1  0.40 overlap   10.5 [after no_pull (10 s)] after no_pull (10 s) 17; walks: overlap 8; several: off_tank+fought_short 1 
+ks:4:kc    248   1   1  0.21 overlap    8.7 [after no_pull (10 s)] after no_pull (10 s) 18; walks: overlap 8 
+ks:4:kc    276   1   1  0.06 overlap   19.5 [several: member_health+off_tank] after no_pull (10 s) 16; walks: overlap 7; several: member_health+off_tank 3; fought_short 1 
+ks:4:kc    314   7   0  0.00 pulling   11.6 [member_health] no pack open 16; nobody_fights 8; member_health 5; off_tank 4 
+ks:4:kc    426   1   0  0.00 pulling    4.9 [member_health] no pack open 91; gather stands 8; gather draws 4; several: off_tank+fought_short 3 after a death
+ks:4:kc    439   4   1  0.98 overlap   12.4 [] gather draws 12; several: off_tank+fought_short 0; pull opened 0; walks: overlap 0 
+ks:4:kc    505   1   2  0.61 -          0.0 [member_health] member_health 18; gather draws 15; next pull: far 14; gather stands 8 after a death
+ks:4:kc    655   5   0  0.00 pulling   32.0 [] no pack open 118; pull opened 32 after a death
+ks:4:kc    673   6   1  0.47 overlap   17.9 [] pull opened 10; no pack open 4; next pull: patrol 2; gather stands 2 
+ks:4:kc    703   2   5  0.28 -          0.0 [next pull: projection] off_tank 9; gather stands 7; several: tank_health+member_health+off_tank 5; next pull: projection 4 
+ks:4:kf     13   7   0  0.00 pulling    5.8 [] no refusal row 7; gather draws 6; pull opened 0 
+ks:4:kf     78   2   5  0.58 -          0.0 [] gather stands 45; gather draws 20 after a death
+ks:4:kf    109   1   5  0.39 -          0.0 [] gather stands 31 after a death
+ks:4:kf    135   1   3  0.25 -          0.0 [] gather stands 25 after a death
+ks:4:kf    163   1   1  0.19 pulling   14.2 [] pull opened 14; gather stands 14; no pack open 0 after a death
+ks:4:kf    199   3   0  0.00 -          0.0 [] pull opened 26; no pack open 11 
+ks:4:kf    268   3   0  0.00 pulling    3.4 [] no pack open 65; several: off_tank+fought_short 3; pull opened 0 
+ks:4:kf    307   5   3  0.76 overlap   10.7 [next pull: projection] gather draws 19; next pull: projection 9; gather stands 8; fought_short 2 
+ks:4:kf    465   5   0  0.00 pulling   11.0 [member_health] no pack open 121; gather draws 17; nobody_fights 7; off_tank 3 after a death
+ks:4:kf    559   5   0  0.00 pulling   24.4 [after dead] next pull: far 61; pull opened 24; no pack open 4; tank_health 2 
+ks:4:kf    592   4   1  0.44 overlap    4.4 [next pull: projection] next pull: projection 14; pull opened 10; no pack open 4; gather draws 4 
+ks:4:kf    622   1   4  0.58 -          0.0 [member_health] next pull: projection 9; gather stands 8; tank_health 5; member_health 4 
+ks:4:kf    651   3   3  0.36 -          0.0 [off_tank] next pull: projection 18; member_health 6; next pull: patrol 3; several: tank_health+member_health 2 
+ks:4:kf    673   1   5  0.39 pulling   21.4 [] gather draws 10; gather stands 8; next pull: far 3; off_tank 1 
+ks:4:kf    691   2   2  0.71 -          0.0 [member_health] no pack open 8; next pull: far 4; member_health 4; off_tank 1 after a death
+ks:4:kf    830   6   0  0.00 pulling   16.1 [] no pack open 123; gather draws 16 
+ks:4:kf    931   2   0  0.00 -          0.0 [next pull: none_left] next pull: none_left 66; no pack open 22; gather stands 6; gather draws 6 
+ks:4:kf    962   1   1  0.65 pulling   31.0 [] next pull: none_left 24; fought_short 5; off_tank 2; pull opened 0 
+ks:4:kf    989   1   1  0.28 -          0.0 [off_tank] next pull: none_left 21; member_health 5; off_tank 2 
+ks:4:kf   1022   3   0  0.00 -          0.0 [next pull: none_left] next pull: none_left 13; no pack open 10; member_health 7; off_tank 2 
+ky:3:na     13   9   0  0.00 pulling    5.8 [] no refusal row 7; gather draws 6; pull opened 0 
+ky:3:na     84   3   7  0.43 overlap    4.8 [next pull: projection] gather draws 22; next pull: too_many 16; next pull: projection 13; gather stands 8 
+ky:3:na    197   3   0  0.00 pulling    3.5 [member_health] no pack open 88; member_health 14; several: tank_health+member_health 5; several: off_tank+fought_short 3 after a death
+ky:3:na    271   3   0  0.00 pulling   13.4 [next pull: far] next pull: far 57; pull opened 9; off_tank 5; fought_short 2 
+ky:3:na    290   6   3  0.83 overlap   16.7 [tank_health] gather draws 17; next pull: far 2; tank_health 1; off_tank 0 
+ky:3:na    304   1   9  0.79 -          0.0 [next pull: far] gather stands 7; gather draws 5; next pull: far 1; joined 0 
+ky:3:na    314   1  10  0.68 -          0.0 [] next pull: far 10 
+ky:3:na    341   1   4  0.67 -          0.0 [member_health] no pack open 19; next pull: far 3; off_tank 2; tank_health 2 after a death
+ky:3:na    366   1   3  0.63 -          0.0 [] no pack open 25 after a death
+ky:3:na    392   1   3  0.49 -          0.0 [] no pack open 26 
+ky:3:na    442   1   3  0.28 -          0.0 [] no pack open 50 after a death
+ky:3:na    469   1   2  0.17 -          0.0 [] no pack open 27 
+ky:3:na    525   1   0  0.00 pulling    0.0 [] no pack open 55; pull opened 0 
+ky:3:na    535   2   0  0.00 -          0.0 [next pull: far] next pull: far 5; fought_short 5; pull opened 0 
+ky:3:na    615   2   1  0.08 pulling   44.1 [next pull: far] next pull: far 58; off_tank 16; fought_short 5; member_health 1 
+ky:3:na    647   1   1  0.68 -          0.0 [off_tank] next pull: far 23; several: tank_health+member_health 5; off_tank 3; tank_health 1 
+ky:3:na    672   1   1  0.32 -          0.0 [member_health] no pack open 18; next pull: far 3; member_health 2; several: tank_health+member_health 2 after a death
+ky:3:na    700   1   0  0.00 -          0.0 [] no pack open 28 after a death
+ky:3:na    730   2   0  0.00 pulling    5.4 [next pull: far] next pull: far 15; no pack open 10; pull opened 5; off_tank 0 
+ky:3:na    762   2   1  0.28 -          0.0 [member_health] no pack open 18; next pull: far 12; member_health 2; off_tank 1 after a death
+ky:3:nb     13   3   0  0.00 pulling    5.8 [] no refusal row 7; gather draws 6; pull opened 0 
+ky:3:nb     29   6   3  0.99 -          0.0 [] gather draws 15 
+ky:3:nb     79   3   7  0.44 overlap    7.6 [member_health] next pull: too_many 17; next pull: projection 11; gather stands 8; gather draws 6 after a death
+ky:3:nb    276   2   0  0.00 pulling    0.3 [nobody_fights] gather stands 173; no pack open 13; nobody_fights 9; pull opened 1 after a death
+ky:3:nb    299   2   2  0.82 overlap   12.9 [next pull: far] gather draws 13; next pull: far 5; fought_short 5; pull opened 1 
+ky:3:nb    325   1   3  0.76 -          0.0 [after fight_death] after fight_death 11; gather draws 10; gather stands 5 after a death
+ky:3:nb    390   1   1  0.81 -          0.0 [off_tank] after fight_death 58; next pull: far 5; off_tank 1 after a death
+ky:3:nb    416   1   1  0.61 -          0.0 [next pull: far] next pull: far 18; member_health 6; off_tank 2 
+ky:3:nb    442   1   1  0.39 -          0.0 [next pull: far] next pull: far 18; off_tank 7; member_health 2 
+ky:3:nb    467   1   1  0.18 -          0.0 [off_tank] next pull: far 14; member_health 7; several: tank_health+member_health 3; off_tank 1 
+ky:3:nb    490   2   0  0.00 pulling    0.1 [nobody_fights] next pull: far 11; member_health 6; several: tank_health+member_health 3; nobody_fights 2 
+ky:3:nb    524   3   0  0.00 pulling   16.1 [next pull: far] next pull: far 8; nobody_fights 8; no pack open 5; off_tank 5 
+ky:3:nb    598   3   0  0.00 pulling   12.0 [next pull: far] next pull: far 60; pull opened 8; off_tank 4; no pack open 3 
+ky:3:nb    615   5   3  0.92 overlap   14.3 [next pull: far] gather draws 14; next pull: far 3; off_tank 0; pull opened 0 
+ky:3:nb    726   8   0  0.00 pulling   36.8 [after dead] next pull: far 37; pull opened 36; gather draws 13; after dead 13 
+ky:3:nb    762   2   7  0.31 pulling   35.1 [] gather stands 8; off_tank 7; next pull: patrol 5; tank_health 4 
+ky:3:nc     13   4   0  0.00 pulling    5.8 [] no refusal row 7; gather draws 6; pull opened 0 
+ky:3:nc     30   5   4  0.96 -          0.0 [] gather draws 13; gather stands 4 
+ky:3:nc     69   3   7  0.50 overlap    4.2 [next pull: projection] next pull: too_many 13; next pull: projection 12; gather draws 4; member_health 4 
+ky:3:nc    185   3   2  0.06 overlap    8.2 [tank_health] several: tank_health+member_health 74; member_health 22; tank_health 8; gather draws 7 
+ky:3:nc    425   8   0  0.00 pulling   34.9 [tank_health] tank_health 100; next pull: far 68; pull opened 30; several: tank_health+member_health 22 
+ky:3:nc    526   1   0  0.00 pulling    6.4 [several: tank_health+member_health] no pack open 25; member_health 23; several: tank_health+member_health 14; next pull: patrol 12 after a death
+ky:3:nc    586   4   0  0.00 pulling   11.0 [after dead] next pull: patrol 27; pull opened 11; next pull: projection 10; after dead 7 
+ky:3:nc    618   1   3  0.58 -          0.0 [next pull: patrol] next pull: patrol 31; off_tank 1 
+ky:3:nc    642   1   3  0.22 -          0.0 [off_tank] several: tank_health+member_health 10; next pull: patrol 8; next pull: projection 4; member_health 3 
+ky:3:nc    667   5   0  0.00 pulling    7.4 [nobody_fights] next pull: projection 11; nobody_fights 4; off_tank 3; no pack open 3 
+ky:3:nc    728   3   3  0.24 overlap    9.1 [next pull: projection] next pull: projection 37; pull opened 10; gather draws 9; no pack open 4 
+ky:3:nc   1248   4   0  0.00 pulling    0.4 [boss] no pack open 334; after dead 71; boss 50; next pull: none_left 43 after a death
+ky:3:nc   1278   1   3  0.48 -          0.0 [next pull: none_left] next pull: none_left 15; off_tank 11; fought_short 4; several: tank_health+fought_short 1 
+ky:3:nc   1321   1   0  0.00 pulling   17.5 [tank_health] next pull: none_left 17; no pack open 7; tank_health 7; fought_short 4 
+ky:3:nc   1364   2   0  0.00 pulling    0.0 [after dead] next pull: none_left 20; after dead 9; fought_short 5; member_health 5 
+ky:3:nc   1397   1   1  0.58 -          0.0 [off_tank] next pull: boss_load 18; member_health 6; fought_short 5; off_tank 3 
+ky:3:nc   1422   1   1  0.32 -          0.0 [next pull: boss_healer] next pull: boss_healer 10; member_health 9; next pull: boss_load 5; off_tank 1 
+ky:3:nd     13   4   0  0.00 pulling    5.7 [] no refusal row 7; gather draws 6; pull opened 0 
+ky:3:nd     29   5   4  0.99 -          0.0 [] gather draws 16 
+ky:3:nd     97   1   6  0.22 -          0.0 [member_health] no pack open 33; member_health 12; next pull: projection 8; next pull: too_many 7 after a death
+ky:3:nd    188   3   2  0.12 overlap   10.7 [after no_pull (10 s)] no pack open 46; after no_pull (10 s) 17; walks: overlap 10; next pull: projection 6 after a death
+ky:3:nd    261   2   0  0.00 -          0.0 [off_tank] off_tank 52; several: member_health+off_tank 13; after no_pull (10 s) 4; several: tank_health+member_health+off_tank 4 
+ky:3:nd    305   2   0  0.00 pulling    5.2 [after dead] after dead 24; off_tank 7; gather draws 5; next pull: patrol 4 
+ky:3:nd    317   6   2  0.98 -          0.0 [] gather draws 8; gather stands 3 
+ky:3:nd    546   2   1  0.43 pulling    0.3 [nobody_fights] no pack open 168; member_health 22; next pull: far 14; gather stands 7 after a death
+ky:3:nd    562   1   2  0.64 -          0.0 [member_health] off_tank 6; fought_short 4; member_health 3; next pull: far 2 
+ky:3:nd    579   1   3  0.59 -          0.0 [member_health] no pack open 9; member_health 5; several: tank_health+member_health 3 after a death
+ky:3:nd    606   1   3  0.22 -          0.0 [] no pack open 27 
+ky:3:nd    630   1   3  0.05 -          0.0 [] no pack open 24 after a death

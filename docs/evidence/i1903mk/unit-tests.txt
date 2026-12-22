@@ -1,0 +1,8 @@
+ok   BotPullerRules: a bounded hold gives up once and stays over until it is cleared
+ok   BotPullerRules: a hold without a bound waits for the engaged creatures and never for a boss room
+ok   BotPullerRules: a committed pack is let go behind a carry only while all of it waits
+ok   BotPullerRules: the idle time runs without progress and stands still while the puller is held
+ok   BotPullerRules: the pull brought to a fight waits while the puller's health would stop its gather
+ok   BotPullerRules: an overlap pull takes the route's pick only, a boss overlap goes on to the step
+ok   BotPullerRules: a creature deeper below the floor than the taunt reaches is not pulled from it
+43 cases, 247 checks, 0 failed

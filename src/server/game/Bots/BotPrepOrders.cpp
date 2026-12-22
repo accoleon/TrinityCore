@@ -546,7 +546,7 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
     for (Creature* const creature : fighting)
     {
         ++left.Creatures;
-        left.OffTank += creature->GetVictim() == tank ? 0 : 1;
+        left.OffTank += BotDungeonPrepRules::OffTank(creature->GetVictim() != nullptr, creature->GetVictim() == tank, creature->IsSessile()) ? 1 : 0;
         left.Boss = left.Boss || IsEncounterBoss(creature);
         Party::LeftoverSample sample;
         sample.Health = creature->GetHealth();
@@ -609,6 +609,20 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
 
     for (Creature* const creature : fighting)
         run.Pull.Leftover.insert(creature->GetGUID());
+    uint32 letGo = 0;
+    if (answer.Pull)
+    {
+        for (ObjectGuid const& guid : BotDungeonPrepRules::LetGoWith(run.Pack, run.Pull.Leftover))
+        {
+            Creature const* const creature = map->GetCreature(guid);
+            letGo += creature && creature->IsAlive() ? 1 : 0;
+            run.Pack.erase(std::find(run.Pack.begin(), run.Pack.end(), guid));
+            run.PackAlive.erase(guid);
+            run.Pull.PackHealth.erase(guid);
+        }
+        if (run.Pack.empty())
+            run.Chain.ChainFighting = false;
+    }
     run.Pull.LeftoverSinceMs = now ? now : 1;
     run.Pull.OverlapPull = answer.Pull;
     run.Pull.OverlapBoss = answer.Boss;
@@ -620,7 +634,7 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
     RunRow("pull", "leftover", tank, run.Group, run.InstanceId).Str("result", answer.Pull ? "overlap" : "walk_on").UInt("pull_n", run.Pulls)
         .UInt("route_pull", answer.Pull).Bool("boss", !answer.Boss.IsEmpty()).Real("within_s", walkOnSec).UInt("beside", answer.Creatures).Real("beside_yd", answer.Yd)
         .Real("proj_kill_s", answer.KillSec).Real("healer_mana_pct", left.HealerManaPct)
-        .UInt("creatures", left.Creatures).Real("health", healthSum).Real("death_s", left.DeathSec)
+        .UInt("creatures", left.Creatures).UInt("let_go", letGo).Real("health", healthSum).Real("death_s", left.DeathSec)
         .Real("tank_hp_pct", left.TankPct).Real("lowest_hp_pct", left.LowestPct).Emit();
 }
 
