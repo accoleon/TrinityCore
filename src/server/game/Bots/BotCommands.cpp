@@ -691,7 +691,7 @@ public:
             // `.bots kill <bot> [<bot> ...]`: the bots die at once, in one call (forced deaths for a battle res test).
             { "kill", HandleBotsKillCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "enemycast", HandleBotsEnemyCastCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
-            // `.bots dummies <bot> <count> [entry] [radius] [seconds] [dmgPct]`: a pack of rooted enemies around a point
+            // `.bots dummies <bot> <count> [entry] [radius] [seconds] [dmgPct] [healthTimes]`: a pack of rooted enemies around a point
             // in front of the bot, engaged with the bot and its group (a staged area-damage check).
             { "dummies", HandleBotsDummiesCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             // The console's `.damage` for a HEALTH_PCT staging - an enemy near a bot set to a health percent.
@@ -3297,18 +3297,18 @@ public:
         }, 250ms);
     }
 
-    // .bots dummies <bot> <count> [entry] [radius] [seconds] [dmgPct]: <count> creatures of <entry> (default 225982, the
+    // .bots dummies <bot> <count> [entry] [radius] [seconds] [dmgPct] [healthTimes]: <count> creatures of <entry> (default 225982, the
     // Cleave Training Dummy), one at a point 4 yd in front of the bot and the rest on a circle of <radius> yd (default 3)
-    // round it, hostile, rooted, with health for a long fight, swinging at <dmgPct> percent of their damage (default 10).
+    // round it, hostile, rooted, with <healthTimes> times the bot's health (default 400, a long fight), swinging at <dmgPct> percent of their damage (default 10).
     // Each engages the bot and every member of its group within 40 yd; they despawn after <seconds> (default 120).
     static bool HandleBotsDummiesCommand(ChatHandler* handler, std::string_view botName, uint32 count, Optional<uint32> entry, Optional<float> radius,
-        Optional<uint32> seconds, Optional<float> dmgPct)
+        Optional<uint32> seconds, Optional<float> dmgPct, Optional<float> healthTimes)
     {
         Player* bot = ObjectAccessor::FindConnectedPlayerByName(botName);
         uint32 const creatureEntry = entry.value_or(225982);
         if (!bot || !bot->IsAlive() || count == 0 || count > 40 || !sObjectMgr->GetCreatureTemplate(creatureEntry))
         {
-            handler->SendSysMessage("Usage: .bots dummies <bot> <count 1-40> [entry] [radius] [seconds] [dmgPct] (an online living bot, a known creature)");
+            handler->SendSysMessage("Usage: .bots dummies <bot> <count 1-40> [entry] [radius] [seconds] [dmgPct] [healthTimes] (an online living bot, a known creature)");
             handler->SetSentErrorMessage(true);
             return false;
         }
@@ -3338,7 +3338,7 @@ public:
             dummy->RemoveUnitFlag(UNIT_FLAG_NON_ATTACKABLE);
             dummy->SetUninteractible(false);
             dummy->SetLevel(bot->GetLevel());
-            dummy->SetMaxHealth(uint64(bot->GetMaxHealth()) * 400);
+            dummy->SetMaxHealth(uint64(double(bot->GetMaxHealth()) * std::clamp(healthTimes.value_or(400.0f), 1.0f, 400.0f)));
             dummy->SetFullHealth();
             dummy->SetStatPctModifier(UNIT_MOD_DAMAGE_MAINHAND, TOTAL_PCT, std::max(0.0f, dmgPct.value_or(10.0f)) / 100.0f);
             dummy->SetControlled(true, UNIT_STATE_ROOT);

@@ -710,7 +710,7 @@ namespace BotKickPlan
             order.Kick.ExpireMs = need.EndMs + 500;
             order.Kick.Priority = need.Danger;
             order.Kick.Cost = need.Cost;
-            order.Kick.StepIn = !inRange;
+            order.Kick.StepIn = !inRange && chosen == stepIn;
             order.State = OrderState::Issued;
             order.StateMs = now;
             order.Attempt = lastFailed ? uint8(std::min(255, lastFailed->Attempt + 1)) : 0;
