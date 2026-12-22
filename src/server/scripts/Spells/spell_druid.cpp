@@ -88,7 +88,8 @@ enum DruidSpells
     SPELL_DRUID_BLESSING_OF_ELUNE              = 40446,
     SPELL_DRUID_BLESSING_OF_REMULOS            = 40445,
     SPELL_DRUID_BLESSING_OF_THE_CLAW           = 28750,
-    SPELL_DRUID_BLOOD_FRENZY_AURA              = 203962,
+    SPELL_DRUID_BERSERK_BEAR                   = 50334,
+    SPELL_DRUID_INCARNATION_GUARDIAN           = 102558,
     SPELL_DRUID_BLOOD_FRENZY_RAGE_GAIN         = 203961,
     SPELL_DRUID_BRAMBLES_DAMAGE_AURA           = 213709,
     SPELL_DRUID_BRAMBLES_PASSIVE               = 203953,
@@ -385,6 +386,8 @@ class spell_dru_barkskin : public AuraScript
 };
 
 // 50334 - Berserk
+// 102558 - Incarnation: Guardian of Ursoc
+// With rank 3 of Wild Guardian (1269619) the cast makes Wild Guardian 1269658 available through 1269616.
 class spell_dru_berserk : public spell_dru_base_transformer
 {
     bool Validate(SpellInfo const* spellInfo) override
@@ -402,10 +405,23 @@ class spell_dru_berserk : public spell_dru_base_transformer
         GetCaster()->GetSpellHistory()->ResetCooldown(SPELL_DRUID_GROWL);
     }
 
+    void HandleWildGuardian() const
+    {
+        constexpr uint32 WildGuardianRank3     = 1269619;
+        constexpr uint32 WildGuardianAvailable = 1269616;
+        Unit* caster = GetCaster();
+        if (caster->HasAura(WildGuardianRank3))
+            caster->CastSpell(caster, WildGuardianAvailable, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell()
+            });
+    }
+
     void Register() override
     {
         spell_dru_base_transformer::Register();
         AfterCast += SpellCastFn(spell_dru_berserk::ResetCooldowns);
+        AfterCast += SpellCastFn(spell_dru_berserk::HandleWildGuardian);
     }
 
 protected:
@@ -3041,9 +3057,12 @@ class spell_dru_forms_trinket : public AuraScript
 // 203964 - Galactic Guardian
 class spell_dru_galactic_guardian : public AuraScript
 {
+    static constexpr uint32 MoonGuardian     = 429520;
+    static constexpr uint32 MoonGuardianRage = 430581;
+
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_DRUID_GALACTIC_GUARDIAN_AURA, SPELL_DRUID_LUNAR_WRATH, SPELL_DRUID_RED_MOON });
+        return ValidateSpellInfo({ SPELL_DRUID_GALACTIC_GUARDIAN_AURA, SPELL_DRUID_LUNAR_WRATH, SPELL_DRUID_RED_MOON, MoonGuardianRage });
     }
 
     // The chance is rolled for the whole aura: an effect-level roll on effect 0 lets the other dummy effects pass,
@@ -3061,6 +3080,10 @@ class spell_dru_galactic_guardian : public AuraScript
 
         // free automatic moonfire on target
         caster->CastSpell(target, SPELL_DRUID_MOONFIRE_DAMAGE, TRIGGERED_FULL_MASK | TRIGGERED_SUPPRESS_CASTER_ANIM);
+
+        // Moon Guardian 429520: the free Moonfire generates Rage
+        if (caster->HasAura(MoonGuardian))
+            caster->CastSpell(caster, MoonGuardianRage, TRIGGERED_FULL_MASK);
 
         // Cast aura
         caster->CastSpell(target, caster->HasSpell(SPELL_DRUID_RED_MOON) ? SPELL_DRUID_LUNAR_WRATH : SPELL_DRUID_GALACTIC_GUARDIAN_AURA, true);
@@ -3156,21 +3179,43 @@ namespace GuardianWildGuardian
     static constexpr uint32 SpiritsRage     = 1308125;
     static constexpr uint32 Thrash          = 77758;
     static constexpr uint32 Mangle          = 33917;
+    static constexpr uint32 Rank3           = 1269619;
+    static constexpr uint32 ViciousBrambles = 1270065;
+    static constexpr uint32 Available       = 1269616;
+    static constexpr uint32 DreamConduit    = 1308176;
+    static constexpr flag128 MaulClassMask  = { 0x800, 0x0, 0x0, 0x0 }; // Maul, Raze and Ravage
 }
 
-// 1269614 - Wild Guardian: spending Rage has a chance to awaken a guardian spirit (Answered Calling) that resets Thrash and
-// Mangle and empowers them while it stays
+// A random enemy in the druid's fight inside `range` yards that a bear ability may strike; crowd control that damage breaks is left alone.
+static Unit* SelectRandomBearTarget(Unit* caster, float range, SpellInfo const* spellInfo)
+{
+    std::list<Unit*> targets;
+    Trinity::WorldObjectSpellAreaTargetCheck check({ .Max = range }, caster, caster, caster, spellInfo, TARGET_CHECK_ENEMY, nullptr, TARGET_OBJECT_TYPE_UNIT);
+    Trinity::UnitListSearcher searcher(caster, targets, check);
+    Cell::VisitAllObjects(caster, searcher, range);
+    targets.remove_if([](Unit const* target) { return !target->IsAlive() || !target->IsInCombat() || target->HasBreakableByDamageCrowdControlAura(); });
+    return targets.empty() ? nullptr : Trinity::Containers::SelectRandomContainerElement(targets);
+}
+
+// 1269614 - Wild Guardian: spending Rage has a chance to awaken a guardian spirit (Answered Calling 1308647) unless one is with the
+// druid; a Maul, Raze or Ravage under Dream Conduit 1308176 always awakens it. With rank 3 (1269619) the awakening resets Thrash and
+// Mangle and the spirit's company raises their damage.
 class spell_dru_wild_guardian : public AuraScript
 {
     bool Validate(SpellInfo const* spellInfo) override
     {
-        return ValidateSpellInfo({ GuardianWildGuardian::AnsweredCalling }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+        return ValidateSpellInfo({ GuardianWildGuardian::AnsweredCalling, GuardianWildGuardian::DreamConduit }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
     }
 
-    bool CheckProc(ProcEventInfo& eventInfo) const
+    bool CheckProc(ProcEventInfo& eventInfo)
     {
         Spell const* spell = eventInfo.GetProcSpell();
         if (!spell)
+            return false;
+        _conduit = spell->GetSpellInfo()->SpellFamilyFlags & GuardianWildGuardian::MaulClassMask && GetTarget()->HasAura(GuardianWildGuardian::DreamConduit);
+        if (_conduit)
+            return true;
+        if (GetTarget()->HasAura(GuardianWildGuardian::AnsweredCalling))
             return false;
         bool const spentRage = std::ranges::any_of(spell->GetPowerCost(), [](SpellPowerCost const& cost)
         {
@@ -3184,12 +3229,23 @@ class spell_dru_wild_guardian : public AuraScript
     {
         PreventDefaultAction();
         Unit* target = GetTarget();
-        target->CastSpell(target, GuardianWildGuardian::AnsweredCalling, CastSpellExtraArgsInit{
-            .TriggerFlags = TRIGGERED_FULL_MASK,
-            .TriggeringAura = aurEff
-        });
-        target->GetSpellHistory()->ResetCooldown(GuardianWildGuardian::Thrash, true);
-        target->GetSpellHistory()->ResetCooldown(GuardianWildGuardian::Mangle, true);
+        if (_conduit)
+            target->RemoveAuraFromStack(GuardianWildGuardian::DreamConduit);
+
+        bool const empowered = target->HasAura(GuardianWildGuardian::Rank3);
+        CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
+        args.SetTriggeringAura(aurEff);
+        if (!empowered)
+        {
+            args.AddSpellMod(SPELLVALUE_BASE_POINT0, 0);
+            args.AddSpellMod(SPELLVALUE_BASE_POINT1, 0);
+        }
+        target->CastSpell(target, GuardianWildGuardian::AnsweredCalling, args);
+        if (empowered)
+        {
+            target->GetSpellHistory()->ResetCooldown(GuardianWildGuardian::Thrash, true);
+            target->GetSpellHistory()->ResetCooldown(GuardianWildGuardian::Mangle, true);
+        }
     }
 
     void Register() override
@@ -3197,11 +3253,59 @@ class spell_dru_wild_guardian : public AuraScript
         DoCheckProc += AuraCheckProcFn(spell_dru_wild_guardian::CheckProc);
         OnEffectProc += AuraEffectProcFn(spell_dru_wild_guardian::HandleProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
     }
+
+    bool _conduit = false;
 };
 
-// 77758 - Thrash, 33917 - Mangle: the awakened spirit (Answered Calling) attacks the target with Spirit's Wrath and grants Rage
+// 1269617 - Wild Guardian (rank 2): Mangle, Maul, Raze and Ravage deal effect 1 percent of their damage again as Vicious Brambles 1270065
+class spell_dru_wild_guardian_vicious_brambles : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ GuardianWildGuardian::ViciousBrambles });
+    }
+
+    static void HandleProc(AuraScript const&, AuraEffect const* aurEff, ProcEventInfo const& eventInfo)
+    {
+        DamageInfo const* damageInfo = eventInfo.GetDamageInfo();
+        if (!damageInfo || !damageInfo->GetDamage() || !eventInfo.GetActionTarget())
+            return;
+
+        SpellInfo const* brambles = sSpellMgr->AssertSpellInfo(GuardianWildGuardian::ViciousBrambles, DIFFICULTY_NONE);
+        uint32 const ticks = std::max<uint32>(brambles->GetMaxDuration() / std::max<uint32>(brambles->GetEffect(EFFECT_0).ApplyAuraPeriod, 1), 1);
+        eventInfo.GetActor()->CastSpell(eventInfo.GetActionTarget(), GuardianWildGuardian::ViciousBrambles, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringAura = aurEff,
+            .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, CalculatePct(SpellEffectValue(damageInfo->GetDamage()), aurEff->GetAmount()) / ticks } }
+        });
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_dru_wild_guardian_vicious_brambles::HandleProc, EFFECT_1, SPELL_AURA_DUMMY);
+    }
+};
+
+// 1269658 - Wild Guardian: the cast uses the availability (1269616) Berserk or Incarnation gave
+class spell_dru_wild_guardian_cast : public SpellScript
+{
+    void HandleAfterCast() const
+    {
+        GetCaster()->RemoveAuraFromStack(GuardianWildGuardian::Available);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dru_wild_guardian_cast::HandleAfterCast);
+    }
+};
+
+// 77758 - Thrash, 33917 - Mangle: the awakened spirit (Answered Calling) attacks a random nearby enemy with Spirit's Wrath and, with
+// rank 3 of Wild Guardian, grants Rage
 class spell_dru_wild_guardian_spirit_attack : public SpellScript
 {
+    static constexpr float SpiritRange = 10.0f;
+
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
         return ValidateSpellInfo({ GuardianWildGuardian::SpiritsWrath, GuardianWildGuardian::SpiritsRage });
@@ -3212,20 +3316,653 @@ class spell_dru_wild_guardian_spirit_attack : public SpellScript
         Unit* caster = GetCaster();
         if (!caster->HasAura(GuardianWildGuardian::AnsweredCalling, caster->GetGUID()))
             return;
-        Unit* target = GetExplTargetUnit();
+        Unit* target = SelectRandomBearTarget(caster, SpiritRange, sSpellMgr->AssertSpellInfo(GuardianWildGuardian::SpiritsWrath, GetCastDifficulty()));
         if (!target)
-            target = caster->GetVictim();
+            target = GetExplTargetUnit() ? GetExplTargetUnit() : caster->GetVictim();
         if (!target || !caster->IsValidAttackTarget(target))
             return;
         CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
         args.SetTriggeringSpell(GetSpell());
         caster->CastSpell(target, GuardianWildGuardian::SpiritsWrath, args);
-        caster->CastSpell(caster, GuardianWildGuardian::SpiritsRage, args);
+        if (caster->HasAura(GuardianWildGuardian::Rank3))
+            caster->CastSpell(caster, GuardianWildGuardian::SpiritsRage, args);
     }
 
     void Register() override
     {
         AfterCast += SpellCastFn(spell_dru_wild_guardian_spirit_attack::HandleAfterCast);
+    }
+};
+
+// 50334 - Berserk, 102558 - Incarnation: Guardian of Ursoc
+// Thrash with the class set's 4 pieces (1296608) lengthens the aura by the bonus' effect 0 milliseconds, by at most its effect 1 a use
+class spell_dru_berserk_extension : public AuraScript
+{
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        _extended = 0;
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_dru_berserk_extension::HandleApply, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER, AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
+    }
+
+    int32 _extended = 0;
+
+public:
+    void Extend(int32 amount, int32 limit)
+    {
+        amount = std::min(amount, limit - _extended);
+        if (amount <= 0)
+            return;
+        _extended += amount;
+        SetMaxDuration(GetMaxDuration() + amount);
+        SetDuration(GetDuration() + amount);
+    }
+};
+
+namespace GuardianThrash
+{
+    static constexpr uint32 SetBonus2P         = 1296607;
+    static constexpr uint32 GorestainedClaws   = 1301286;
+    static constexpr uint32 SetBonus4P         = 1296608;
+    static constexpr uint32 RampantThornDriver = 1310213;
+    static constexpr uint32 RampantThorn       = 1301157;
+    static constexpr uint32 FlashingClaws      = 393427;
+    static constexpr uint32 StarCascade        = 1271206;
+    static constexpr uint32 Starsurge          = 197626;
+    static constexpr float Range               = 10.0f;
+}
+
+// 77758 - Thrash (Bear Form): the class set's Gorestained Claws and Rampant Thorn, Flashing Claws' additional Thrash and Star Cascade's
+// Starsurge (from a Thrash the druid cast)
+class spell_dru_thrash_guardian_procs : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ GuardianThrash::GorestainedClaws, GuardianThrash::RampantThornDriver, GuardianThrash::Starsurge })
+            && ValidateSpellEffect({ { GuardianThrash::SetBonus4P, EFFECT_1 }, { GuardianThrash::StarCascade, EFFECT_3 } });
+    }
+
+    void CollectTarget(SpellEffIndex /*effIndex*/)
+    {
+        _targets.push_back(GetHitUnit()->GetGUID());
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
+        args.SetTriggeringSpell(GetSpell());
+
+        if (AuraEffect const* chance = caster->GetAuraEffect(GuardianThrash::SetBonus2P, EFFECT_0); chance && roll_chance(chance->GetAmount()))
+            caster->CastSpell(caster, GuardianThrash::GorestainedClaws, args);
+
+        if (Aura const* setBonus = caster->GetAura(GuardianThrash::SetBonus4P))
+        {
+            caster->CastSpell(caster, GuardianThrash::RampantThornDriver, args);
+            AuraEffect const* extension = setBonus->GetEffect(EFFECT_0);
+            AuraEffect const* limit = setBonus->GetEffect(EFFECT_1);
+            for (uint32 berserk : { SPELL_DRUID_BERSERK_BEAR, SPELL_DRUID_INCARNATION_GUARDIAN })
+                if (Aura* aura = caster->GetAura(berserk, caster->GetGUID()); aura && extension && limit)
+                    if (spell_dru_berserk_extension* script = aura->GetScript<spell_dru_berserk_extension>())
+                        script->Extend(extension->GetAmountAsInt(), limit->GetAmountAsInt());
+        }
+
+        if (AuraEffect const* chance = caster->GetAuraEffect(GuardianThrash::FlashingClaws, EFFECT_0); chance && roll_chance(chance->GetAmount()))
+        {
+            caster->m_Events.AddEventAtOffset([caster]
+            {
+                if (caster->IsAlive() && caster->GetShapeshiftForm() == FORM_BEAR_FORM)
+                    caster->CastSpell(caster, SPELL_DRUID_THRASH_BEAR, TRIGGERED_FULL_MASK);
+            }, 500ms);
+        }
+
+        if (GetSpell()->IsTriggered() || _targets.empty())
+            return;
+        if (AuraEffect const* chance = caster->GetAuraEffect(GuardianThrash::StarCascade, EFFECT_1); chance && roll_chance(chance->GetAmount()))
+        {
+            if (Unit* target = ObjectAccessor::GetUnit(*caster, Trinity::Containers::SelectRandomContainerElement(_targets)); target && target->IsAlive())
+                caster->CastSpell(target, GuardianThrash::Starsurge, CastSpellExtraArgsInit{
+                    .TriggerFlags = TRIGGERED_FULL_MASK,
+                    .TriggeringSpell = GetSpell(),
+                    .CustomArg = uint32(GuardianThrash::StarCascade)
+                });
+        }
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_dru_thrash_guardian_procs::CollectTarget, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+        AfterCast += SpellCastFn(spell_dru_thrash_guardian_procs::HandleAfterCast);
+    }
+
+    std::vector<ObjectGuid> _targets;
+};
+
+// 197626 - Starsurge: launched by Star Cascade 1271206 from Thrash it deals the talent's effect 3 percent
+class spell_dru_star_cascade_guardian_starsurge : public SpellScript
+{
+    bool Load() override
+    {
+        uint32 const* tag = std::any_cast<uint32>(&GetSpell()->m_customArg);
+        return tag && *tag == GuardianThrash::StarCascade;
+    }
+
+    void CalculateDamage(SpellEffectInfo const& /*effectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (AuraEffect const* effectiveness = GetCaster()->GetAuraEffect(GuardianThrash::StarCascade, EFFECT_3))
+            pctMod *= effectiveness->GetAmount() / 100.0f;
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_dru_star_cascade_guardian_starsurge::CalculateDamage);
+    }
+};
+
+// 1310213 - Rampant Thorn: each tick impales a random nearby enemy with 1301157
+class spell_dru_rampant_thorn_driver : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ GuardianThrash::RampantThorn });
+    }
+
+    void HandlePeriodic(AuraEffect const* aurEff)
+    {
+        PreventDefaultAction();
+        Unit* caster = GetTarget();
+        if (Unit* target = SelectRandomBearTarget(caster, GuardianThrash::Range, sSpellMgr->AssertSpellInfo(GuardianThrash::RampantThorn, GetCastDifficulty())))
+            caster->CastSpell(target, GuardianThrash::RampantThorn, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringAura = aurEff
+            });
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_dru_rampant_thorn_driver::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+    }
+};
+
+// 1301157 - Rampant Thorn: effect 1 strikes up to the class set's effect 3 enemies near the impaled one, not that enemy again
+class spell_dru_rampant_thorn : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { GuardianThrash::SetBonus4P, EFFECT_3 } });
+    }
+
+    void FilterTargets(std::list<WorldObject*>& targets) const
+    {
+        targets.remove(GetExplTargetUnit());
+        int32 const maxTargets = sSpellMgr->AssertSpellInfo(GuardianThrash::SetBonus4P, DIFFICULTY_NONE)->GetEffect(EFFECT_3).CalcValueAsInt();
+        if (maxTargets > 0)
+            Trinity::Containers::RandomResize(targets, maxTargets);
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_dru_rampant_thorn::FilterTargets, EFFECT_1, TARGET_UNIT_DEST_AREA_ENEMY);
+    }
+};
+
+// 203962 - Blood Frenzy: each pulse gives Rage (203961) for every enemy that carries the druid's Thrash bleed, up to effect 0 enemies
+class spell_dru_blood_frenzy : public AuraScript
+{
+    static constexpr float BleedRange = 40.0f;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_DRUID_BLOOD_FRENZY_RAGE_GAIN, SPELL_DRUID_THRASH_BEAR_BLEED });
+    }
+
+    void HandlePeriodic(AuraEffect const* aurEff)
+    {
+        PreventDefaultAction();
+        Unit* druid = GetTarget();
+        if (!druid->IsInCombat())
+            return;
+
+        std::list<Unit*> bleeding;
+        Trinity::AnyUnfriendlyUnitInObjectRangeCheck check(druid, druid, BleedRange);
+        Trinity::UnitListSearcher searcher(druid, bleeding, check);
+        Cell::VisitAllObjects(druid, searcher, BleedRange);
+        int32 left = aurEff->GetAmountAsInt();
+        for (Unit const* enemy : bleeding)
+        {
+            if (left <= 0)
+                break;
+            if (!enemy->HasAura(SPELL_DRUID_THRASH_BEAR_BLEED, druid->GetGUID()))
+                continue;
+            --left;
+            druid->CastSpell(druid, SPELL_DRUID_BLOOD_FRENZY_RAGE_GAIN, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringAura = aurEff
+            });
+        }
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_dru_blood_frenzy::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+    }
+};
+
+// 1178 - Bear Form (Passive): a melee attack taken gives effect 2 Rage through 195707
+class spell_dru_bear_form_melee_rage : public AuraScript
+{
+    static constexpr uint32 MeleeAttackRage = 195707;
+
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ MeleeAttackRage }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 } });
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo const& /*eventInfo*/) const
+    {
+        AuraEffect const* rage = GetEffect(EFFECT_2);
+        if (!rage || rage->GetAmountAsInt() <= 0)
+            return;
+        // Rage is stored as ten times the Rage shown
+        GetTarget()->CastSpell(GetTarget(), MeleeAttackRage, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringAura = aurEff,
+            .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, rage->GetAmount() * 10 } }
+        });
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_dru_bear_form_melee_rage::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 393414 - Ursoc's Guidance: every effect 4 Rage spent takes a second off the cooldown of Berserk or Incarnation: Guardian of Ursoc,
+// in proportion to the Rage spent
+class spell_dru_ursocs_guidance : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ SPELL_DRUID_BERSERK_BEAR, SPELL_DRUID_INCARNATION_GUARDIAN }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_4 } });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        _spent = 0;
+        if (Spell const* spell = eventInfo.GetProcSpell())
+            for (SpellPowerCost const& cost : spell->GetPowerCost())
+                if (cost.Power == POWER_RAGE && cost.Amount > 0)
+                    _spent += cost.Amount;
+        return _spent > 0;
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo const& /*eventInfo*/) const
+    {
+        if (aurEff->GetAmount() <= 0)
+            return;
+        // Rage costs are stored as ten times the Rage shown
+        Milliseconds const reduction(int32(_spent * 100 / aurEff->GetAmount()));
+        GetTarget()->GetSpellHistory()->ModifyCooldown(SPELL_DRUID_BERSERK_BEAR, -reduction);
+        GetTarget()->GetSpellHistory()->ModifyCooldown(SPELL_DRUID_INCARNATION_GUARDIAN, -reduction);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_dru_ursocs_guidance::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_dru_ursocs_guidance::HandleProc, EFFECT_4, SPELL_AURA_DUMMY);
+    }
+
+    int32 _spent = 0;
+};
+
+// 425217 - Boundless Moonlight: while Lunar Beam stands, effect 0 percent of the damage the druid deals to enemies inside it heals the
+// druid each second through 425206
+class spell_dru_boundless_moonlight : public AuraScript
+{
+    static constexpr uint32 LunarBeam = 204066;
+    static constexpr uint32 Heal      = 425206;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ Heal });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        DamageInfo const* damage = eventInfo.GetDamageInfo();
+        AreaTrigger const* beam = GetTarget()->GetAreaTrigger(LunarBeam);
+        return damage && damage->GetDamage() && beam && beam->GetInsideUnits().contains(damage->GetVictim()->GetGUID());
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo const& eventInfo)
+    {
+        _stored += CalculatePct(double(eventInfo.GetDamageInfo()->GetDamage()), aurEff->GetAmount());
+    }
+
+    void HandlePeriodic(AuraEffect const* aurEff)
+    {
+        if (_stored < 1.0)
+            return;
+        GetTarget()->CastSpell(GetTarget(), Heal, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringAura = aurEff,
+            .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, _stored } }
+        });
+        _stored = 0.0;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_dru_boundless_moonlight::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_dru_boundless_moonlight::HandleProc, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_dru_boundless_moonlight::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
+    }
+
+    double _stored = 0.0;
+};
+
+namespace GuardianDreamGuide
+{
+    static constexpr uint32 Charges  = 1278914;
+    static constexpr uint32 Regrowth = 8936;
+}
+
+// 1292031 - Dream Guide: cast by the member that fell below the health percent; a charge of the druid's Dream Guide 1278914 becomes a
+// Regrowth on that member at the aura's effect 1 percent more healing
+class spell_dru_dream_guide : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ GuardianDreamGuide::Regrowth }) && ValidateSpellEffect({ { GuardianDreamGuide::Charges, EFFECT_1 } });
+    }
+
+    void HandleDummy(SpellEffIndex /*effIndex*/) const
+    {
+        Unit* member = GetHitUnit();
+        Aura* charges = member->GetAura(GuardianDreamGuide::Charges);
+        Unit* druid = charges ? charges->GetCaster() : nullptr;
+        if (!druid || !member->IsAlive())
+            return;
+
+        AuraEffect const* bonus = charges->GetEffect(EFFECT_1);
+        druid->CastSpell(member, GuardianDreamGuide::Regrowth, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .CustomArg = 1.0f + float(bonus ? bonus->GetBaseAmount() : 0) / 100.0f
+        });
+        charges->ModStackAmount(-1);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_dru_dream_guide::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+class spell_dru_dream_guide_regrowth_aura : public AuraScript
+{
+    void CalculateHealing(AuraEffect const* /*aurEff*/, Unit const* /*victim*/, int32& /*healing*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        pctMod *= _multiplier;
+    }
+
+    void Register() override
+    {
+        DoEffectCalcDamageAndHealing += AuraEffectCalcHealingFn(spell_dru_dream_guide_regrowth_aura::CalculateHealing, EFFECT_1, SPELL_AURA_PERIODIC_HEAL);
+    }
+
+    float _multiplier = 1.0f;
+
+public:
+    void SetMultiplier(float multiplier) { _multiplier = multiplier; }
+};
+
+// 8936 - Regrowth: the multiplier Dream Guide names in the cast's argument
+class spell_dru_dream_guide_regrowth : public SpellScript
+{
+    void CalculateHealing(SpellEffectInfo const& /*effectInfo*/, Unit* /*victim*/, int32& /*healing*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (float const* multiplier = std::any_cast<float>(&GetSpell()->m_customArg))
+            pctMod *= *multiplier;
+    }
+
+    void HandleAfterHit() const
+    {
+        float const* multiplier = std::any_cast<float>(&GetSpell()->m_customArg);
+        Aura* aura = GetHitAura();
+        if (spell_dru_dream_guide_regrowth_aura* script = aura ? aura->GetScript<spell_dru_dream_guide_regrowth_aura>() : nullptr)
+            script->SetMultiplier(multiplier ? *multiplier : 1.0f);
+    }
+
+    void Register() override
+    {
+        CalcHealing += SpellCalcHealingFn(spell_dru_dream_guide_regrowth::CalculateHealing);
+        AfterHit += SpellHitFn(spell_dru_dream_guide_regrowth::HandleAfterHit);
+    }
+};
+
+// 5487 - Bear Form: Persistence 1251406 leaves the form's Stamina and armor behind as four stacks of 1251407 that fall off one by one
+class spell_dru_persistence : public AuraScript
+{
+    static constexpr uint32 Talent          = 1251406;
+    static constexpr uint32 Buff            = 1251407;
+    static constexpr uint32 BearFormPassive = 1178;
+
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ Buff }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 }, { BearFormPassive, EFFECT_1 }, { Buff, EFFECT_1 } });
+    }
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        GetTarget()->RemoveAurasDueToSpell(Buff);
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        Unit* target = GetTarget();
+        if (!target->HasAura(Talent) || !target->IsAlive())
+            return;
+        int32 const stacks = std::max<int32>(sSpellMgr->AssertSpellInfo(Buff, DIFFICULTY_NONE)->StackAmount, 1);
+        CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
+        args.AddSpellMod(SPELLVALUE_AURA_STACK, stacks);
+        args.AddSpellMod(SPELLVALUE_BASE_POINT0, sSpellMgr->AssertSpellInfo(BearFormPassive, DIFFICULTY_NONE)->GetEffect(EFFECT_1).CalcValue(target) / stacks);
+        args.AddSpellMod(SPELLVALUE_BASE_POINT1, GetSpellInfo()->GetEffect(EFFECT_2).CalcValue(target) / stacks);
+        target->CastSpell(target, Buff, args);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_dru_persistence::HandleApply, EFFECT_0, SPELL_AURA_MOD_SHAPESHIFT, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_dru_persistence::HandleRemove, EFFECT_0, SPELL_AURA_MOD_SHAPESHIFT, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 1251407 - Persistence: one stack falls off each tick
+class spell_dru_persistence_buff : public AuraScript
+{
+    void HandlePeriodic(AuraEffect const* /*aurEff*/)
+    {
+        ModStackAmount(-1);
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_dru_persistence_buff::HandlePeriodic, EFFECT_2, SPELL_AURA_PERIODIC_DUMMY);
+    }
+};
+
+// 5487 - Bear Form, 204066 - Lunar Beam, 102558 - Incarnation: Guardian of Ursoc, 164812 - Moonfire
+// Effects these spells carry for a talent do nothing without it; Scintillating Moonlight 238049 gives Moonfire its damage reduction
+class spell_dru_talent_effects : public AuraScript
+{
+    void CalculateAmount(AuraEffect const* aurEff, SpellEffectValue& amount, bool& /*canBeRecalculated*/) const
+    {
+        struct TalentEffect { uint32 Spell; uint32 FirstEffect; uint32 LastEffect; uint32 Talent; };
+        static constexpr TalentEffect TalentEffects[] =
+        {
+            { 5487,   EFFECT_10, EFFECT_11, 429533  }, // Glistening Fur
+            { 204066, EFFECT_5,  EFFECT_7,  1271261 }, // Penumbral Swell
+            { 102558, EFFECT_13, EFFECT_16, 429536  }, // Astral Insight
+            { 164812, EFFECT_7,  EFFECT_7,  429538  }, // Moondust
+        };
+        static constexpr uint32 ScintillatingMoonlight = 238049;
+
+        Unit const* caster = GetCaster();
+        if (!caster)
+            return;
+
+        for (TalentEffect const& talentEffect : TalentEffects)
+            if (talentEffect.Spell == GetId() && aurEff->GetEffIndex() >= talentEffect.FirstEffect && aurEff->GetEffIndex() <= talentEffect.LastEffect
+                && !caster->HasAura(talentEffect.Talent))
+                amount = 0;
+
+        if (GetId() == SPELL_DRUID_MOONFIRE_DAMAGE && aurEff->GetEffIndex() == EFFECT_5)
+            if (AuraEffect const* reduction = caster->GetAuraEffect(ScintillatingMoonlight, EFFECT_0))
+                amount = -std::abs(reduction->GetAmount());
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_dru_talent_effects::CalculateAmount, EFFECT_ALL, SPELL_AURA_ANY);
+    }
+};
+
+// 370701 - Fury of Nature: the talent's rank (370695) gives the value; effects 1 and 2 are Thrash's, which is Arcane only with Lunar
+// Calling 429523
+class spell_dru_fury_of_nature : public AuraScript
+{
+    static constexpr uint32 Talent       = 370695;
+    static constexpr uint32 LunarCalling = 429523;
+
+    void CalculateAmount(AuraEffect const* aurEff, SpellEffectValue& amount, bool& /*canBeRecalculated*/) const
+    {
+        AuraEffect const* talent = GetUnitOwner()->GetAuraEffect(Talent, EFFECT_0);
+        if (!talent)
+            return;
+        bool const isThrash = aurEff->GetEffIndex() == EFFECT_1 || aurEff->GetEffIndex() == EFFECT_2;
+        amount = isThrash && !GetUnitOwner()->HasAura(LunarCalling) ? 0 : talent->GetAmount();
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_dru_fury_of_nature::CalculateAmount, EFFECT_ALL, SPELL_AURA_ANY);
+    }
+};
+
+// 370695 - Fury of Nature, 429533 - Glistening Fur (talents)
+// Bear Form 5487 and Fury of Nature 370701 can be on the druid before the talent is (they are loaded first at login): their effects
+// that read a talent are computed again when the talent comes or goes
+class spell_dru_bear_form_talent_change : public AuraScript
+{
+    void HandleChange(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        for (uint32 spellId : { uint32(SPELL_DRUID_BEAR_FORM), 370701u })
+            if (Aura* aura = GetTarget()->GetAura(spellId, GetTarget()->GetGUID()))
+                for (AuraEffect* effect : aura->GetAuraEffects())
+                    effect->RecalculateAmount();
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_dru_bear_form_talent_change::HandleChange, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_dru_bear_form_talent_change::HandleChange, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 192081 - Ironfur: the mastery of 1251877 comes with Gift of an Ancient Guardian 1251876
+class spell_dru_ironfur_gift : public AuraScript
+{
+    static constexpr uint32 GiftOfAnAncientGuardian = 1251876;
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (!GetTarget()->HasAura(GiftOfAnAncientGuardian))
+            PreventDefaultAction();
+    }
+
+    void Register() override
+    {
+        OnEffectApply += AuraEffectApplyFn(spell_dru_ironfur_gift::HandleApply, EFFECT_1, SPELL_AURA_LINKED_2, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// The absorbs Ursoc's Fury and Natural Resilience build up hold at most this share of the druid's maximum health
+static constexpr float GuardianShieldMaxHealthPct = 30.0f;
+
+// 372505 - Ursoc's Fury, 1278800 - Natural Resilience
+// Every application adds its own amount to what is left of the shield. The amount is final: the druid's absorb bonuses do not change it.
+class spell_dru_guardian_running_shield : public AuraScript
+{
+    void CalculateAmount(AuraEffect const* aurEff, SpellEffectValue& amount, bool& canBeRecalculated) const
+    {
+        canBeRecalculated = false;
+        SpellEffectValue const left = std::max<SpellEffectValue>(aurEff->GetAmount(), 0);
+        amount = std::min<SpellEffectValue>(left + aurEff->GetBaseAmount(), CalculatePct(double(GetUnitOwner()->GetMaxHealth()), GuardianShieldMaxHealthPct));
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_dru_guardian_running_shield::CalculateAmount, EFFECT_0, SPELL_AURA_SCHOOL_ABSORB);
+    }
+};
+
+// 22842 - Frenzied Regeneration
+// Innate Resolve 377811: the healing is raised by up to effect 0 percent, by the share of health missing when it is cast.
+// Natural Resilience 1278789: effect 0 percent of a tick's healing above maximum health becomes an absorb (1278800); the tick that
+// starts the absorb is raised by the mastery.
+class spell_dru_frenzied_regeneration_guardian : public AuraScript
+{
+    static constexpr uint32 InnateResolve           = 377811;
+    static constexpr uint32 NaturalResilience       = 1278789;
+    static constexpr uint32 NaturalResilienceAbsorb = 1278800;
+    static constexpr uint32 NaturesGuardian         = 155783;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ InnateResolve, NaturalResilience, NaturalResilienceAbsorb });
+    }
+
+    void CalculateAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& canBeRecalculated) const
+    {
+        Unit const* target = GetUnitOwner();
+        if (AuraEffect const* resolve = target->GetAuraEffect(InnateResolve, EFFECT_0))
+        {
+            AddPct(amount, resolve->GetAmount() * (100.0f - target->GetHealthPct()) / 100.0f);
+            canBeRecalculated = false;
+        }
+    }
+
+    void HandlePeriodic(AuraEffect const* aurEff)
+    {
+        Unit* target = GetTarget();
+        AuraEffect const* resilience = target->GetAuraEffect(NaturalResilience, EFFECT_0);
+        if (!resilience || !target->IsAlive())
+            return;
+
+        uint32 const tick = uint32(CalculatePct(double(target->GetMaxHealth()), std::max<SpellEffectValue>(aurEff->GetAmount(), 0)));
+        double const healing = target->SpellHealingBonusTaken(GetCaster(), GetSpellInfo(), tick, DOT);
+        double const excess = healing - double(target->GetMaxHealth() - target->GetHealth());
+        if (excess <= 0.0)
+            return;
+
+        double absorb = CalculatePct(excess, resilience->GetAmount());
+        if (!target->HasAura(NaturalResilienceAbsorb))
+            if (AuraEffect const* mastery = target->GetAuraEffect(NaturesGuardian, EFFECT_0))
+                AddPct(absorb, mastery->GetAmount());
+        target->CastSpell(target, NaturalResilienceAbsorb, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringAura = resilience,
+            .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, absorb } }
+        });
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_dru_frenzied_regeneration_guardian::CalculateAmount, EFFECT_0, SPELL_AURA_OBS_MOD_HEALTH);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_dru_frenzied_regeneration_guardian::HandlePeriodic, EFFECT_0, SPELL_AURA_OBS_MOD_HEALTH);
     }
 };
 
@@ -4452,6 +5189,11 @@ struct at_dru_lunar_beam : AreaTriggerAI
 
     void OnCreate(Spell const* /*creatingSpell*/) override
     {
+        constexpr uint32 BoundlessMoonlight     = 424058;
+        constexpr uint32 BoundlessMoonlightAura = 425217;
+        if (Unit* caster = at->GetCaster(); caster && caster->HasAura(BoundlessMoonlight))
+            caster->CastSpell(caster, BoundlessMoonlightAura, TRIGGERED_FULL_MASK);
+
         _scheduler.Schedule(500ms, [this](TaskContext& task)
         {
             if (Unit* caster = at->GetCaster())
@@ -5921,34 +6663,6 @@ class spell_dru_thrash : public SpellScript
     }
 };
 
-// 192090 - Thrash (Bear Bleed)
-class spell_dru_thrash_bear_bleed : public AuraScript
-{
-    bool Validate(SpellInfo const* /*spellInfo*/) override
-    {
-        return ValidateSpellInfo
-        ({
-            SPELL_DRUID_BLOOD_FRENZY_AURA,
-            SPELL_DRUID_BLOOD_FRENZY_RAGE_GAIN
-        });
-    }
-
-    void HandlePeriodic(AuraEffect const* /*aurEff*/)
-    {
-        Unit* caster = GetCaster();
-        if (!caster)
-            return;
-
-        if (caster->HasAura(SPELL_DRUID_BLOOD_FRENZY_AURA))
-            caster->CastSpell(caster, SPELL_DRUID_BLOOD_FRENZY_RAGE_GAIN, true);
-    }
-
-    void Register() override
-    {
-        OnEffectPeriodic += AuraEffectPeriodicFn(spell_dru_thrash_bear_bleed::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE);
-    }
-};
-
 // 1066 - Aquatic Form
 // 33943 - Flight Form
 // 40120 - Swift Flight Form
@@ -6260,9 +6974,13 @@ class spell_dru_umbral_inspiration : public AuraScript
     }
 };
 
-// 377210 - Ursoc's Fury
+// 377210 - Ursoc's Fury: Thrash, its bleed and Maul shield the druid for effect 0 percent of their damage, raised by Nurturing Instinct
+// 33873 and Natural Recovery 377796; 372505 adds each amount to the running shield
 class spell_dru_ursocs_fury : public AuraScript
 {
+    static constexpr uint32 NurturingInstinct = 33873;
+    static constexpr uint32 NaturalRecovery   = 377796;
+
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
         return ValidateSpellInfo({ SPELL_DRUID_URSOCS_FURY_SHIELD });
@@ -6275,7 +6993,10 @@ class spell_dru_ursocs_fury : public AuraScript
             return;
 
         Unit* caster = eventInfo.GetActor();
-        SpellEffectValue amount = CalculatePct(damageInfo->GetDamage(), aurEff->GetAmount());
+        SpellEffectValue amount = CalculatePct(SpellEffectValue(damageInfo->GetDamage()), aurEff->GetAmount());
+        for (uint32 talent : { NurturingInstinct, NaturalRecovery })
+            if (AuraEffect const* bonus = caster->GetAuraEffect(talent, EFFECT_0))
+                AddPct(amount, bonus->GetAmount());
 
         caster->CastSpell(caster, SPELL_DRUID_URSOCS_FURY_SHIELD, CastSpellExtraArgsInit{
             .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
@@ -7804,6 +8525,27 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_forms_trinket);
     RegisterSpellScript(spell_dru_galactic_guardian);
     RegisterSpellScript(spell_dru_wild_guardian);
+    RegisterSpellScript(spell_dru_wild_guardian_vicious_brambles);
+    RegisterSpellScript(spell_dru_wild_guardian_cast);
+    RegisterSpellScript(spell_dru_berserk_extension);
+    RegisterSpellScript(spell_dru_thrash_guardian_procs);
+    RegisterSpellScript(spell_dru_star_cascade_guardian_starsurge);
+    RegisterSpellScript(spell_dru_rampant_thorn_driver);
+    RegisterSpellScript(spell_dru_rampant_thorn);
+    RegisterSpellScript(spell_dru_blood_frenzy);
+    RegisterSpellScript(spell_dru_bear_form_melee_rage);
+    RegisterSpellScript(spell_dru_ursocs_guidance);
+    RegisterSpellScript(spell_dru_boundless_moonlight);
+    RegisterSpellScript(spell_dru_dream_guide);
+    RegisterSpellScript(spell_dru_persistence);
+    RegisterSpellScript(spell_dru_persistence_buff);
+    RegisterSpellScript(spell_dru_talent_effects);
+    RegisterSpellScript(spell_dru_fury_of_nature);
+    RegisterSpellScript(spell_dru_bear_form_talent_change);
+    RegisterSpellScript(spell_dru_ironfur_gift);
+    RegisterSpellScript(spell_dru_guardian_running_shield);
+    RegisterSpellScript(spell_dru_frenzied_regeneration_guardian);
+    RegisterSpellAndAuraScriptPair(spell_dru_dream_guide_regrowth, spell_dru_dream_guide_regrowth_aura);
     RegisterSpellScript(spell_dru_wild_guardian_spirit_attack);
     RegisterSpellScript(spell_dru_after_the_wildfire);
     RegisterSpellScript(spell_dru_after_the_wildfire_heal);
@@ -7905,7 +8647,6 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_t10_restoration_4p_bonus_dummy);
     RegisterSpellScript(spell_dru_thorns_of_iron_damage);
     RegisterSpellScript(spell_dru_thrash);
-    RegisterSpellScript(spell_dru_thrash_bear_bleed);
     RegisterSpellScript(spell_dru_travel_form);
     RegisterSpellAndAuraScriptPair(spell_dru_travel_form_dummy, spell_dru_travel_form_dummy_aura);
     RegisterSpellAndAuraScriptPair(spell_dru_tiger_dash, spell_dru_tiger_dash_aura);

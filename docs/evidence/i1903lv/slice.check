@@ -1,0 +1,6 @@
+# the migrations are applied, the scripts bound once, and the staged Guardians carry the passives of their enchants
+db world "SELECT COUNT(*) FROM updates WHERE name LIKE '2026_12_24_1%guardian_druid%'" == 3
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName='spell_dru_fury_of_nature' AND spell_id=370701" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName='spell_dru_bear_form_talent_change'" == 2
+log "spell_dru_(fury_of_nature|bear_form_talent_change|wild_guardian|thrash_guardian|rampant|star_cascade_g|guardian_|persistence|dream_guide|ursocs|boundless).*(did not|fail)" == 0
+log "(Ability|Rule|rotation).*refused" == 0

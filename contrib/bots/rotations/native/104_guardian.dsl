@@ -35,16 +35,23 @@ when in_combat and knows(22812) and self_deadly and not has_aura(61336) and not 
 #    falls to 60 percent, and retail Guardians cast it 1-14 times a Twin Fangs kill.
 when in_combat and knows(61336) and self_hp_pct <= 35 and not has_aura(22812) and not has_aura(61336) and ready(61336) -> cast 61336
 when in_combat and knows(22812) and ((attackers >= 2 and pull_gather != 1) or attackers >= 5 or self_hp_pct <= 70) and ready(22812) -> cast 22812 self
-when in_combat and knows(22842) and self_hp_pct <= 75 and power(1) >= 100 and not has_aura(22842) and ready(22842) -> cast 22842
+when in_combat and knows(22842) and self_hp_pct <= 75 and affordable(22842) and not has_aura(22842) and ready(22842) -> cast 22842
+# With Natural Resilience 1278789 a tick above full health becomes an absorb: at full health it is used before the second charge is wasted, and freely
+# inside Berserk or Incarnation, which return its charges (the logged +24 player: 5.2 casts a minute, half of them at full health).
+when in_combat and knows(22842) and knows(1278789) and attackers >= 1 and (charges(22842) >= 2 or has_aura(102558) or has_aura(50334)) and affordable(22842) and not has_aura(22842) and ready(22842) -> cast 22842
 
 # 5. Active mitigation: Ironfur 192081 (40 Rage) is the Rage spender while hit: its applications stack, so every
-#    40 Rage goes into another one.
-when in_combat and knows(192081) and (attackers >= 1 or enemies_within(8) >= 1) and power(1) >= 400 and ready(192081) -> cast 192081
+#    40 Rage goes into another one. Maul 6807 leads it only under Dream Conduit 1308176 with no guardian spirit (Answered Calling 1308647) out:
+#    that Maul awakens the spirit, so above half health Ironfur leaves the Rage to it.
+when victim and knows(6807) and has_aura(1308176) and not has_aura(1308647) and ready(6807) and affordable(6807) -> cast 6807 victim
+when in_combat and knows(192081) and (attackers >= 1 or enemies_within(8) >= 1) and (not has_aura(1308176) or has_aura(1308647) or self_hp_pct <= 50) and ready(192081) and affordable(192081) -> cast 192081
 # Soothe 2908 on an enraged enemy (Bear Form lifts its form restriction): it removes the enrage (Mother's Wrath 1238053 gives a Territorial Matriarch 50 percent damage
 # a stack).
 include _kits/soothe_enrage.dsl 2908
 
-# 6. Short cooldowns: Berserk 50334 / Incarnation 102558, Lunar Beam 204066.
+# 6. Short cooldowns: Wild Guardian 1269658, Berserk 50334 / Incarnation 102558, Lunar Beam 204066, none of them on the gather walk.
+# While 1269616 is up the Incarnation button is Wild Guardian 1269658 (the core casts the override; it is never learned): used at once.
+when in_combat and knows(102558) and has_aura(1269616) and ready(102558) -> cast 102558
 # Inside an instance Berserk and Incarnation are held for the next boss while its pull comes within their cooldown (`boss_reserve`) unless the bear is in danger; outside an instance they are used as before.
 # None of them is spent on the gather walk (`pull_gather` 1). At the stand of a gather (`stand_ms`) with five enemies or more Incarnation or Berserk is cast
 # whatever comes next, as the logged Guardians cast it within a second of theirs, then Lunar Beam.
@@ -60,9 +67,9 @@ when in_combat and pull_gather == 1 and knows(77758) and enemies_within(8) >= 1 
 # 7. Ranged opener: Moonfire 8921 (debuff 164812) on a mob out of melee.
 when victim and knows(8921) and target_distance > 8 and not target_aura(164812) and ready(8921) -> cast 8921 victim
 
-# 8. AoE threat on a pack: Thrash 77758, Swipe 213764 at 3+ enemies.
+# 8. AoE threat on a pack: Thrash 77758, Swipe 213764 at 3+ enemies unless Lunar Calling 429523 makes Moonfire the filler.
 include _kits/aoe_combat.dsl 77758 8 3
-when in_combat and knows(213764) and enemies_within(8) >= 3 and not ready(77758) and ready(213764) -> cast 213764
+when in_combat and knows(213764) and not knows(429523) and enemies_within(8) >= 3 and not ready(77758) and ready(213764) -> cast 213764
 
 # 9. Upkeep: the Thrash bleed 192090 to 3 stacks and refreshed; Moonfire's debuff 164812.
 when victim and knows(77758) and enemies_within(8) >= 1 and (target_aura_stacks(192090) < 3 or target_aura_remaining(192090) <= 3000) and ready(77758) -> cast 77758
@@ -79,8 +86,10 @@ when victim and knows(33917) and ready(33917) -> cast 33917 victim
 # 12. Spender: Maul 6807 - only on the Rage cap (Ironfur takes the Rage in melee), or above 40 before Ironfur is bought.
 when victim and knows(6807) and (power_pct(1) >= 90 or (power(1) >= 400 and not knows(192081))) and ready(6807) -> cast 6807 victim
 
-# 14. Filler: with Lunation 429539 and no Red Moon 1252871, Moonfire on the victim below 3 enemies (the
-#     SimulationCraft midnight and dreamgrove Guardian lists); Swipe otherwise.
+# 14. Filler: with Lunar Calling 429523 (Elune's Chosen) and no Red Moon 1252871, Moonfire at any number of enemies, on one without the
+#     debuff first (the logged +24 player casts 14 a minute and no Swipe); with Lunation 429539 Moonfire below 3 enemies; Swipe otherwise.
+when in_combat and knows(8921) and knows(429523) and not knows(1252871) and enemy_without_my_aura(164812) and ready(8921) -> cast 8921 enemy_without_my_aura(164812)
+when victim and knows(8921) and knows(429523) and not knows(1252871) and ready(8921) -> cast 8921 victim
 when victim and knows(8921) and knows(429539) and not knows(1252871) and enemies_within(8) < 3 and ready(8921) -> cast 8921 victim
 include _kits/aoe_combat.dsl 213764 8 1
 

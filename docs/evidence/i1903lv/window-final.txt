@@ -1,0 +1,96 @@
+# final
+== one dummy bots ab 66 s dps 66k
+  heal 22842 Frenzied Regeneration n 60 mean 420596 share 0.0% log mean 266969 ratio 1.58
+  heal 204069 Lunar Beam heal n 33 mean 90490 share 0.0% log mean 48006 ratio 1.88
+  heal 227034 Nature's Guardian n 83 mean 26082 share 0.0% log mean 14776 ratio 1.77
+  dama 164812 Moonfire n 137 mean 12070 share 19.2% log mean 13113 ratio 0.92
+  dama 77758 Thrash n 33 mean 47140 share 18.1% log mean 66099 ratio 0.71
+  dama 33917 Mangle n 21 mean 55785 share 13.6% log mean 55500 ratio 1.01
+  dama 0 swing n 65 mean 12369 share 9.3% log mean 11474 ratio 1.08
+  dama 192090 Thrash bleed n 52 mean 14530 share 8.8% log mean 17238 ratio 0.84
+  heal 425206 Boundless Moonlight n 36 mean 18566 share 0.0% log mean 30181 ratio 0.62
+  heal 371982 After the Wildfire n 3 mean 156486 share 0.0% log mean 90739 ratio 1.72
+  dama 1270292 Lunar Beam target n 33 mean 14086 share 5.4% log mean 15419 ratio 0.91
+  dama 1301157 Rampant Thorn n 82 mean 5106 share 4.9% log mean 3752 ratio 1.36
+  dama 1270065 Vicious Brambles n 56 mean 7164 share 4.7% log mean 6685 ratio 1.07
+  dama 1308093 Spirit's Wrath n 10 mean 37355 share 4.3% log mean 44130 ratio 0.85
+  dama 1305374 ? n 17 mean 15298 share 3.0% log mean 12247 ratio 1.25
+  dama 197626 Starsurge n 9 mean 28250 share 3.0% log mean 35184 ratio 0.80
+  dama 1286970 ? n 23 mean 6559 share 1.8% log mean 6453 ratio 1.02
+  dama 6807 Maul n 3 mean 49093 share 1.7% log mean 40581 ratio 1.21
+  dama 1310088 ? n 11 mean 7371 share 0.9% log mean 7219 ratio 1.02
+  dama 1310209 ? n 13 mean 5899 share 0.9% log mean 5340 ratio 1.10
+  heal 1263002 ? n 2 mean 28222 share 0.0% log mean 12793 ratio 2.21
+  dama 1287663 ? n 105 mean 376 share 0.5% log mean 404 ratio 0.93
+  heal 1287665 ? n 9 mean 1642 share 0.0% log mean 1031 ratio 1.59
+  heal 143924 ? n 2 mean 4842 share 0.0% log mean 12663 ratio 0.38
+  absorb 372505 Ursoc's Fury n 28 sum 11518
+  absorb 1278800 Natural Resilience n 8 sum 3321
+  taken {'original': 14902, 'absorbed': 14839, 'removed': 13, 'normal': 37, 'dodge': 24, 'miss': 3}
+  Ironfur uptime 77% (9 s a cast; the log, by its buff events, 89%)
+  cast events {'rotation.cast': 3, 'rotation.cast_unverified': 4, 'rotation.cast_verified': 130}
+  casts/min {'Moonfire cast': 17.9, 'Thrash': 11.4, 'Ironfur': 11.0, 'Mangle': 9.6, 'Frenzied Regeneration': 6.9, 'Maul': 1.4, 'Lunar Beam cast': 0.9, 'Incarnation': 0.5}
+== eight dummies bots cd 66 s dps 335k
+  heal 22842 Frenzied Regeneration n 66 mean 430451 share 0.0% log mean 266969 ratio 1.61
+  dama 77758 Thrash n 312 mean 62752 share 44.5% log mean 66099 ratio 0.95
+  dama 192090 Thrash bleed n 400 mean 14679 share 13.4% log mean 17238 ratio 0.85
+  dama 164812 Moonfire n 597 mean 8818 share 12.0% log mean 13113 ratio 0.67
+  heal 425206 Boundless Moonlight n 36 mean 101891 share 0.0% log mean 30181 ratio 3.38
+  dama 33917 Mangle n 26 mean 122862 share 7.3% log mean 55500 ratio 2.21
+  heal 227034 Nature's Guardian n 86 mean 35473 share 0.0% log mean 14776 ratio 2.40
+  dama 414613 Lunar Beam n 165 mean 16488 share 6.2% log mean 16969 ratio 0.97
+  heal 204069 Lunar Beam heal n 33 mean 67259 share 0.0% log mean 48006 ratio 1.40
+  dama 1301157 Rampant Thorn n 600 mean 2816 share 3.8% log mean 3752 ratio 0.75
+  dama 1308093 Spirit's Wrath n 28 mean 45107 share 2.9% log mean 44130 ratio 1.02
+  dama 1270065 Vicious Brambles n 113 mean 10835 share 2.8% log mean 6685 ratio 1.62
+  dama 0 swing n 62 mean 13207 share 1.9% log mean 11474 ratio 1.15
+  heal 371982 After the Wildfire n 6 mean 126609 share 0.0% log mean 90739 ratio 1.40
+  dama 1310088 ? n 72 mean 7179 share 1.2% log mean 7219 ratio 0.99
+  dama 1270292 Lunar Beam target n 33 mean 14823 share 1.1% log mean 15419 ratio 0.96
+  dama 1310209 ? n 80 mean 5628 share 1.0% log mean 5340 ratio 1.05
+  heal 143924 ? n 8 mean 47415 share 0.0% log mean 12663 ratio 3.74
+  dama 197626 Starsurge n 13 mean 26727 share 0.8% log mean 35184 ratio 0.76
+  dama 1305374 ? n 18 mean 15194 share 0.6% log mean 12247 ratio 1.24
+  dama 6807 Maul n 3 mean 38996 share 0.3% log mean 40581 ratio 0.96
+  dama 1286970 ? n 17 mean 6644 share 0.3% log mean 6453 ratio 1.03
+  heal 1263002 ? n 2 mean 33330 share 0.0% log mean 12793 ratio 2.61
+  dama 1287663 ? n 124 mean 376 share 0.1% log mean 404 ratio 0.93
+  heal 1287665 ? n 9 mean 1896 share 0.0% log mean 1031 ratio 1.84
+  absorb 372505 Ursoc's Fury n 119 sum 38114
+  absorb 1278800 Natural Resilience n 50 sum 12280
+  taken {'original': 50645, 'absorbed': 50394, 'removed': 52, 'dodge': 98, 'normal': 173, 'miss': 8}
+  Ironfur uptime 80% (9 s a cast; the log, by its buff events, 89%)
+  cast events {'rotation.cast': 3, 'rotation.cast_unverified': 3, 'rotation.cast_verified': 146}
+  casts/min {'Ironfur': 18.3, 'Moonfire cast': 15.6, 'Thrash': 14.2, 'Frenzied Regeneration': 7.8, 'Mangle': 6.4, 'Barkskin': 1.8, 'Maul': 1.4, 'Lunar Beam cast': 0.9, 'Incarnation': 0.5}
+== six creatures bots abcd 65 s dps 272k
+  heal 22842 Frenzied Regeneration n 159 mean 437013 share 0.0% log mean 266969 ratio 1.64
+  dama 77758 Thrash n 493 mean 57421 share 39.9% log mean 66099 ratio 0.87
+  dama 164812 Moonfire n 994 mean 9642 share 13.5% log mean 13113 ratio 0.74
+  dama 192090 Thrash bleed n 606 mean 15087 share 12.9% log mean 17238 ratio 0.88
+  heal 227034 Nature's Guardian n 214 mean 37762 share 0.0% log mean 14776 ratio 2.56
+  heal 204069 Lunar Beam heal n 88 mean 86447 share 0.0% log mean 48006 ratio 1.80
+  dama 414613 Lunar Beam n 440 mean 15750 share 9.8% log mean 16969 ratio 0.93
+  heal 425206 Boundless Moonlight n 96 mean 68728 share 0.0% log mean 30181 ratio 2.28
+  dama 33917 Mangle n 68 mean 61550 share 5.9% log mean 55500 ratio 1.11
+  dama 1301157 Rampant Thorn n 1266 mean 2873 share 5.1% log mean 3752 ratio 0.77
+  heal 371982 After the Wildfire n 12 mean 161302 share 0.0% log mean 90739 ratio 1.78
+  dama 1308093 Spirit's Wrath n 43 mean 41145 share 2.5% log mean 44130 ratio 0.93
+  dama 1270065 Vicious Brambles n 222 mean 6264 share 2.0% log mean 6685 ratio 0.94
+  dama 0 swing n 127 mean 10067 share 1.8% log mean 11474 ratio 0.88
+  dama 1270292 Lunar Beam target n 88 mean 14234 share 1.8% log mean 15419 ratio 0.92
+  dama 197626 Starsurge n 29 mean 36399 share 1.5% log mean 35184 ratio 1.03
+  dama 1310088 ? n 108 mean 7615 share 1.2% log mean 7219 ratio 1.05
+  heal 143924 ? n 20 mean 31504 share 0.0% log mean 12663 ratio 2.49
+  dama 1310209 ? n 103 mean 5516 share 0.8% log mean 5340 ratio 1.03
+  dama 1305374 ? n 31 mean 12367 share 0.5% log mean 12247 ratio 1.01
+  dama 1286970 ? n 52 mean 6687 share 0.5% log mean 6453 ratio 1.04
+  dama 1287663 ? n 326 mean 376 share 0.2% log mean 404 ratio 0.93
+  dama 6807 Maul n 4 mean 27560 share 0.2% log mean 40581 ratio 0.68
+  heal 1263002 ? n 2 mean 32920 share 0.0% log mean 12793 ratio 2.57
+  heal 1287665 ? n 16 mean 1880 share 0.0% log mean 1031 ratio 1.82
+  absorb 372505 Ursoc's Fury n 312 sum 1925911
+  absorb 1278800 Natural Resilience n 136 sum 808991
+  taken {'original': 2782203, 'absorbed': 2734902, 'removed': 47301, 'normal': 454, 'dodge': 126, 'miss': 10}
+  Ironfur uptime 86% (9 s a cast; the log, by its buff events, 89%)
+  cast events {'rotation.cast': 8, 'rotation.cast_unverified': 6, 'rotation.cast_verified': 297}
+  casts/min {'Ironfur': 17.7, 'Thrash': 14.8, 'Moonfire cast': 13.8, 'Frenzied Regeneration': 9.5, 'Mangle': 7.4, 'Barkskin': 1.8, 'Lunar Beam cast': 1.6, 'Incarnation': 0.9, 'Maul': 0.9}

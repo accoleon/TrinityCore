@@ -1,0 +1,147 @@
+spell    name                               kind           verdict             source; reason
+228545   Shapeshift Form                    active         no effect here      client data; marker, other form or other specialization
+1229376  Single-Button Assistant            active         no effect here      client data; marker, other form or other specialization
+125972   Feline Grace                       class-passive  no effect here      client data; marker, other form or other specialization
+137009   Druid                              class-passive  right               client data; applied by the core from its effects
+159456   Travel Form                        class-passive  no effect here      client data; marker, other form or other specialization
+276029   Flight Form                        class-passive  no effect here      client data; marker, other form or other specialization
+321076   Kyrian                             class-passive  no effect here      client data; marker, other form or other specialization
+321077   Night Fae                          class-passive  no effect here      client data; marker, other form or other specialization
+321078   Necrolord                          class-passive  no effect here      client data; marker, other form or other specialization
+321079   Venthyr                            class-passive  no effect here      client data; marker, other form or other specialization
+343238   Entangling Roots                   class-passive  no effect here      client data; marker, other form or other specialization
+213764   Swipe                              granted        right               client data; not cast with Lunar Calling, as in the log (0 casts)
+424113   The Eternal Moon                   hero           right               client data; Lunar Beam lasts 3 s more; its other modifiers apply
+429520   Moon Guardian                      hero           missing, corrected  client data; Galactic Guardian's Moonfire gives the higher Rage of 430581
+429523   Lunar Calling                      hero           wrong, corrected    client data, log; Thrash is Arcane: Fury of Nature now counts for it
+429530   Lunar Insight                      hero           right               client data; 8 % for Guardian: 20 less 12 by the specialization aura 137010
+429533   Glistening Fur                     hero           wrong, corrected    client data; 3 % (6 % Arcane) less damage taken was on every bear; now with the talent, and after a login too
+429536   Astral Insight                     hero           missing, corrected  client data; effects 13 to 16 of 102558 now need the talent
+429538   Moondust                           hero           missing, corrected  client data; effect 7 of Moonfire's debuff now needs the talent
+429668   Stellar Command                    hero           right               client data; modifiers of Lunar Beam apply
+1271261  Penumbral Swell                    hero           wrong, corrected    client data; Lunar Beam's effects 5 to 7 were on without the talent
+1271305  Bask in Moonlight                  hero           right               client data; modifiers of Maul and Lunar Beam apply
+137010   Guardian Druid                     spec-passive   right               client data; applied by the core from its effects
+197490   Feral Affinity                     spec-passive   no effect here      client data; marker, other form or other specialization
+270100   Bear Form                          spec-passive   right               client data; applied by the core from its effects
+300346   Ursine Adept                       spec-passive   right               client data; applied by the core from its effects
+405834   Improved Prowl                     spec-passive   no effect here      client data; marker, other form or other specialization
+462069   Druid                              spec-passive   no effect here      client data; marker, other form or other specialization
+462071   Guardian Druid                     spec-passive   no effect here      client data; marker, other form or other specialization
+1256993  Guardian Druid                     spec-passive   no effect here      client data; marker, other form or other specialization
+6807     Maul                               talent         right               client data, log; 1.0 to 1.2 of the log
+102401   Wild Charge                        talent         OPEN                client data; the bear's charge 16979 was not checked; no rotation row casts it (log 4 casts)
+102558   Incarnation: Guardian of Ursoc     talent         wrong, corrected    client data; did not reset Mangle, Thrash and Growl; 4-piece extension; Wild Guardian
+102793   Ursol's Vortex                     talent         right               client data; the core's area trigger; not measured
+132469   Typhoon                            talent         right               client data; triggers 61391
+204053   Rend and Tear                      talent         right               client data; applied by the core from its effects
+204066   Lunar Beam                         talent         right               client data; applied by the core from its effects
+238049   Scintillating Moonlight            talent         wrong, corrected    client data; effect 5 of Moonfire's debuff now needs the talent
+372567   Twin Moonfire                      talent         right               client data; applied by the core from its effects
+372618   Vulnerable Flesh                   talent         right               client data; applied by the core from its effects
+377811   Innate Resolve                     talent         missing, corrected  client data; Innate Resolve: more healing by missing health; second charge applied
+393414   Ursoc's Guidance                   talent         missing, corrected  client data; Ursoc's Guidance: Rage spent shortens Incarnation
+393427   Flashing Claws                     talent         wrong, corrected    client data, log; Flashing Claws: 20 %, may chain
+449182   Ursoc's Spirit                     talent         right               client data; applied by the core from its effects
+449185   Lore of the Grove                  talent         right               client data; applied by the core from its effects
+1251406  Persistence                        talent         missing, corrected  client data; Persistence 1251407
+1251876  Gift of an Ancient Guardian        talent         wrong, corrected    client data; see Ironfur
+1269619  Wild Guardian                      talent         wrong, corrected    client data, log; Wild Guardian: spirit, its attacks (1308093), Rampant Thorn, Vicious Brambles, Dream Conduit
+1278789  Natural Resilience                 talent         missing, corrected  client data, log; overhealing of Frenzied Regeneration becomes a shield, 1278800; 17 % of the log's healing
+1278886  Dream Guide                        talent         missing, corrected  client data; Dream Guide: Regrowth from the group's hits
+5176     Wrath                              active         no effect here      client data; marker, other form or other specialization
+5225     Track Humanoids                    active         no effect here      client data; marker, other form or other specialization
+6795     Growl                              active         right               client data; applied by the core from its effects
+8936     Regrowth                           active         right               client data; applied by the core from its effects
+18960    Teleport: Moonglade                active         no effect here      client data; marker, other form or other specialization
+50769    Revive                             active         no effect here      client data; marker, other form or other specialization
+340004   Opening                            active         no effect here      client data; marker, other form or other specialization
+340010   Opening                            active         no effect here      client data; marker, other form or other specialization
+340013   Opening                            active         no effect here      client data; marker, other form or other specialization
+340014   Opening                            active         no effect here      client data; marker, other form or other specialization
+20719    Feline Grace                       class-passive  right               client data; applied by the core from its effects
+301768   Verdant Heart                      granted        OPEN                log; see Frenzied Regeneration
+86096    Leather Specialization             spec-passive   right               client data; applied by the core from its effects
+157447   Critical Strikes                   spec-passive   right               client data; applied by the core from its effects
+159195   Mastery: Nature's Guardian         spec-passive   right               client data; heal and health, with 155783
+162700   Stat Negation Aura - Agility Tank  spec-passive   right               client data; applied by the core from its effects
+231065   Lightning Reflexes                 spec-passive   right               client data; applied by the core from its effects
+2782     Remove Corruption                  talent         right               client data; applied by the core from its effects
+2908     Soothe                             talent         right               client data; applied by the core from its effects
+16931    Thick Hide                         talent         right               client data; applied by the core from its effects
+33873    Nurturing Instinct                 talent         wrong, corrected    client data; Ursoc's Fury's shield now follows it
+108299   Killer Instinct                    talent         right               client data; applied by the core from its effects
+131768   Feline Swiftness                   talent         right               client data; applied by the core from its effects
+158477   Soul of the Forest                 talent         right               client data; applied by the core from its effects
+192081   Ironfur                            talent         wrong, corrected    client data; its mastery effect was on without Gift of an Ancient Guardian
+203962   Blood Frenzy                       talent         wrong, corrected    client data; Rage was given per bleed tick; now 3 for each bleeding enemy, up to 5, at each pulse
+203965   Survival of the Fittest            talent         right               client data; applied by the core from its effects
+288826   Improved Stampeding Roar           talent         right               client data; applied by the core from its effects
+327993   Improved Barkskin                  talent         right               client data; applied by the core from its effects
+377796   Natural Recovery                   talent         OPEN                log; see Frenzied Regeneration
+385786   Matted Fur                         talent         right               client data; applied by the core from its effects
+393611   Ursoc's Endurance                  talent         right               client data, log; Ironfur 7 s to 9 s; the log's stacks last 9 s
+393618   Reinforced Fur                     talent         right               client data; modifier applies
+449191   Oakskin                            talent         right               client data; modifiers of Barkskin and Survival Instincts apply
+449193   Fluid Form                         talent         right               client data; applied by the core from its effects
+474526   Grievous Wounds                    talent         right               client data; applied by the core from its effects
+339      Entangling Roots                   active         has a script        the core's script; there before; read, not measured
+768      Cat Form                           active         has a script        the core's script; there before; read, not measured
+783      Travel Form                        active         has a script        the core's script; there before; read, not measured
+1126     Mark of the Wild                   active         has a script        the core's script; there before; read, not measured
+1850     Dash                               active         has a script        the core's script; there before; read, not measured
+5215     Prowl                              active         has a script        the core's script; there before; read, not measured
+5221     Shred                              active         has a script        the core's script; there before; read, not measured
+5487     Bear Form                          active         wrong, corrected    client data; no Rage for melee attacks taken: 3 each, at most one in 0.75 s
+8921     Moonfire                           active         OPEN                log; hit right (0.97 of the log); its tick is 0.79 of the log. Coefficients 0.212 and 0.184 are DB2's and SimulationCraft's; no modifier of the tick alone is in either
+20484    Rebirth                            active         has a script        the core's script; there before; read, not measured
+22568    Ferocious Bite                     active         has a script        the core's script; there before; read, not measured
+22812    Barkskin                           active         has a script        the core's script; there before; read, not measured
+33917    Mangle                             active         right               client data, log; 1.09 of the log before armour
+77758    Thrash                             active         wrong, corrected    client data, log; an extra Thrash of Flashing Claws comes 0.5 s later as its own cast; cast ones alone give a Star Cascade
+276012   Aquatic Form                       class-passive  no effect here      client data; marker, other form or other specialization
+22842    Frenzied Regeneration              granted        OPEN                log; tick 9.6 % of maximum health, log 9.9 %: healing taken auras (Verdant Heart 20, Natural Recovery 4) do not add up in the core; the largest one counts
+424058   Boundless Moonlight                granted        missing, corrected  client data, log; Boundless Moonlight: leech of damage done in the beam, 425217
+433831   Dream Surge                        granted        no effect here      client data; marker, other form or other specialization
+439528   Thriving Growth                    granted        has a script        the core's script; there before; read, not measured
+441583   Ravage                             granted        has a script        the core's script; there before; read, not measured
+429532   Atmospheric Exposure               hero           right               client data; the core's script
+429539   Lunation                           hero           right               client data; Lunar Beam's cooldown 20 s shorter
+1271206  Star Cascade                       hero           missing, corrected  client data, log; Star Cascade came for Balance only; 120 % Starsurge, log 0.47 a cast Thrash
+155783   Mastery: Nature's Guardian         spec-passive   right               client data; the core's script; health and healing by mastery
+99       Incapacitating Roar                talent         has a script        the core's script; there before; read, not measured
+1822     Rake                               talent         has a script        the core's script; there before; read, not measured
+50334    Berserk                            talent         wrong, corrected    client data; see Incarnation
+61336    Survival Instincts                 talent         has a script        the core's script; there before; read, not measured
+106839   Skull Bash                         talent         has a script        the core's script; there before; read, not measured
+106898   Stampeding Roar                    talent         has a script        the core's script; there before; read, not measured
+159286   Primal Fury                        talent         has a script        the core's script; there before; read, not measured
+203964   Galactic Guardian                  talent         has a script        the core's script; there before; read, not measured
+210706   Gore                               talent         has a script        the core's script; there before; read, not measured
+370695   Fury of Nature                     talent         wrong, corrected    client data, log; 10 % at each rank; now 15 or 30, and on Thrash with Lunar Calling
+371905   After the Wildfire                 talent         has a script        the core's script; there before; read, not measured
+377210   Ursoc's Fury                       talent         wrong, corrected    client data, log; Ursoc's Fury left out the Thrash bleed and replaced its shield; now adds up to 30 % of maximum health
+377847   Well-Honed Instincts               talent         right               client data; the core's script
+378988   Lycara's Teachings                 talent         has a script        the core's script; there before; read, not measured
+474530   Circle of the Wild                 talent         has a script        the core's script; there before; read, not measured
+474678   Aessina's Renewal                  talent         has a script        the core's script; there before; read, not measured
+1261867  Heart of the Wild                  talent         has a script        the core's script; there before; read, not measured
+1262034  Gift of the Wild                   talent         has a script        the core's script; there before; read, not measured
+1296607  12.1 set 2 pieces, 1301286         set            missing, corrected  client data; Thrash gives the next Mangle 100 % more
+1296608  12.1 set 4 pieces, 1310213         set            missing, corrected  client data; Thrash in Incarnation adds 0.5 s, at most 5 s a use
+1310404  Twisted Horror's Tendril 281215    trinket        has a script        the core's script; damage 1310209: 1.05 to 1.10 of the log
+1297761  Voracious Heart 270175             trinket        has a script        the core's script; damage 1305374: 1.24 of the log's mean
+1310082  Acidbrood Scourge 281029           ring           has a script        the core's script; damage 1310088: 0.99 to 1.02 of the log
+1317582  trinket or embellishment buff      item           has a script        the core's script; not measured
+1307923  trinket or embellishment buff      item           has a script        the core's script; not measured
+1229746  Arcanoweave                        embellishment  has a script        the core's script; not measured
+1295132  Liquid Luster                      consumable     has a script        the core's script; not in the stage; the i1903kt stage's potions are
+1287555  Core Rune: 1287663, 1286970        rune           has a script        the core's script; 0.93 and 1.02 of the log
+1325140  Rune of Unleashed Fire's inferno   rune           OPEN                log; no server code for it or its heal 1325540: 1.1 % of the log's damage, 0.7 % of its healing
+1297652  Rite of the Hash'ey, enchant 8689  weapon         OPEN                client data, log; the passive is on the bot; no server code for its proc 1297654, no rite buff seen in the bot's events, 1297655 and 1297663 to 1297665 are in the log
+1236701  Eyes of the Eagle, enchant 7967    enchant        right               client data; critical damage and healing 2 %, read on the bot
+1242754  Empowered Hex of Leeching, 7961    enchant        OPEN                client data; the proc aura is on the bot; its heal 1242760 was not seen in the bot's events
+1315101  Heat Wave, enchant 8729            enchant        no effect here      client data; works in delves only
+1287978  speed rune                         rune           OPEN                log; not checked
+274838   Feral Frenzy's hits and bleed      talent         OPEN                log; 0.5 % of the log's damage, from Heart of the Wild in Cat Form; no rotation row
+counts: OPEN 10, has a script 34, missing, corrected 12, no effect here 26, right 47, wrong, corrected 16

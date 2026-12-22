@@ -6321,7 +6321,7 @@ void AuraEffect::HandlePeriodicHealAurasTick(Unit* target, Unit* caster) const
     uint32 damage = std::max(GetAmountAsInt(), 0);
 
     if (GetAuraType() == SPELL_AURA_OBS_MOD_HEALTH)
-        damage = uint32(target->CountPctFromMaxHealth(damage));
+        damage = uint32(CalculatePct(double(target->GetMaxHealth()), std::max<SpellEffectValue>(GetAmount(), 0)));
     else if (caster)
         damage = caster->SpellHealingBonusDone(target, GetSpellInfo(), damage, DOT, GetSpellEffectInfo(), stackAmountForBonuses, nullptr, this);
 
