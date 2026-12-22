@@ -1,0 +1,57 @@
+w1
+   (20, 'dead', 'nothing_to_gather') 4 median yd 75.7 commit 0.0 first engaged None end 39.9 sum 157
+   (20, 'joined', 'begin') 47 median yd 54.5 commit 0.0 first engaged 1.8 end 9.1 sum 451
+   (20, 'joined', 'nothing_to_gather') 4 median yd 49.9 commit 0.0 first engaged None end 0.5 sum 2
+   (20, 'joined', None) 11 median yd 58.7 commit 0.0 first engaged 11.9 end 0.5 sum 40
+   (20, 'no_pull', None) 6 median yd 52.1 commit None first engaged None end 4.0 sum 24
+   (20, 'overlap_long', 'nothing_to_gather') 1 median yd 74.6 commit 0.0 first engaged None end 45.5 sum 45
+   (24, 'dead', 'begin') 2 median yd 73.4 commit 0.0 first engaged 4.2 end 25.6 sum 51
+   (24, 'dead', None) 5 median yd 57.1 commit 0.0 first engaged None end 4.0 sum 38
+   (24, 'fight_death', 'begin') 4 median yd 53.8 commit 0.0 first engaged 3.9 end 12.4 sum 46
+   (24, 'fight_death', None) 1 median yd 55.4 commit None first engaged None end 2.0 sum 2
+   (24, 'joined', 'begin') 18 median yd 51.2 commit 0.0 first engaged 2.3 end 9.8 sum 167
+   (24, 'joined', 'nothing_to_gather') 3 median yd 46.6 commit 0.0 first engaged None end 0.5 sum 2
+   (24, 'joined', None) 9 median yd 68.4 commit 0.0 first engaged 21.2 end 19.4 sum 113
+   (24, 'no_pull', None) 17 median yd 56.6 commit None first engaged 0.9 end 4.0 sum 69
+   (24, 'overlap_long', None) 1 median yd 67.4 commit 0.0 first engaged None end 45.1 sum 45
+      qf overlap_long {'t': 983.8, 'yd': 74.6, 'rp': 19, 'n': 2, 'c': 0.0, 'g': 'nothing_to_gather', 'j': 45.5}
+      ql overlap_long {'t': 312.1, 'yd': 67.4, 'rp': 9, 'n': 1, 'c': 0.0, 'j': 45.1}
+      qe dead {'t': 1040.8, 'yd': 73.9, 'rp': 19, 'n': 2, 'c': 0.0, 'g': 'nothing_to_gather', 'j': 42.5}
+      qa dead {'t': 886.9, 'yd': 77.4, 'rp': 19, 'n': 2, 'c': 0.0, 'g': 'nothing_to_gather', 'j': 41.9}
+      qa joined {'t': 961.1, 'yd': 60.2, 'rp': 20, 'n': 2, 'c': 2.6, 'g': 'begin', 'e': 38.3, 'j': 40.5}
+      qc dead {'t': 1129.6, 'yd': 73.3, 'rp': 19, 'n': 2, 'c': 0.0, 'g': 'nothing_to_gather', 'j': 37.9}
+      qb dead {'t': 1144.3, 'yd': 78.4, 'rp': 19, 'n': 2, 'c': 0.0, 'g': 'nothing_to_gather', 'j': 34.4}
+      qi dead {'t': 90.8, 'yd': 73.7, 'rp': 5, 'n': 5, 'c': 0.0, 'g': 'begin', 'e': 4.0, 'j': 32.5}
+      qk joined {'t': 74.4, 'yd': 76.0, 'rp': 9, 'n': 1, 'c': 0.0, 'e': 23.2, 'j': 23.4}
+      qj joined {'t': 88.3, 'yd': 78.1, 'rp': 9, 'n': 1, 'c': 0.0, 'e': 23.0, 'j': 23.3}
+      qg joined {'t': 76.5, 'yd': 68.4, 'rp': 9, 'n': 1, 'c': 0.0, 'e': 22.7, 'j': 23.1}
+      qk joined {'t': 102.8, 'yd': 75.2, 'rp': 9, 'n': 1, 'c': 0.0, 'e': 21.2, 'j': 21.3}
+w2
+   (20, 'dead', 'begin') 2 median yd 68.5 commit 0.0 first engaged 3.5 end 18.1 sum 36
+   (20, 'dead', 'nothing_to_gather') 4 median yd 87.2 commit 0.0 first engaged None end 25.5 sum 105
+   (20, 'dead', None) 6 median yd 47.6 commit 0.0 first engaged None end 31.2 sum 165
+   (20, 'fight_death', 'begin') 1 median yd 59.6 commit 0.0 first engaged 4.0 end 13.7 sum 14
+   (20, 'joined', 'begin') 35 median yd 54.4 commit 0.0 first engaged 2.5 end 11.0 sum 472
+   (20, 'joined', 'nothing_to_gather') 3 median yd 58.6 commit 0.0 first engaged 19.8 end 20.1 sum 42
+   (20, 'joined', None) 8 median yd 52.4 commit 0.0 first engaged 14.3 end 14.6 sum 96
+   (20, 'no_pull', None) 3 median yd 31.5 commit None first engaged 1.9 end 4.3 sum 13
+   (24, 'dead', 'nothing_to_gather') 4 median yd 74.3 commit 0.0 first engaged None end 16.0 sum 75
+   (24, 'dead', None) 3 median yd 50.6 commit 0.0 first engaged None end 26.8 sum 63
+   (24, 'fight_death', None) 1 median yd 81.7 commit 0.0 first engaged None end 6.5 sum 7
+   (24, 'joined', 'begin') 28 median yd 61.8 commit 0.0 first engaged 3.7 end 14.5 sum 423
+   (24, 'joined', 'nothing_to_gather') 7 median yd 81.8 commit 0.0 first engaged 18.5 end 18.7 sum 127
+   (24, 'joined', None) 9 median yd 65.0 commit 0.0 first engaged 18.1 end 18.4 sum 108
+   (24, 'no_pull', None) 8 median yd 52.9 commit None first engaged 0.9 end 4.1 sum 33
+   (24, 'overlap_long', None) 4 median yd 52.9 commit 0.0 first engaged None end 45.2 sum 181
+      rg overlap_long {'t': 127.1, 'yd': 65.7, 'rp': 9, 'n': 1, 'c': 0.0, 'j': 45.4}
+      rl overlap_long {'t': 280.0, 'yd': 40.0, 'rp': 9, 'n': 1, 'c': 0.0, 'j': 45.3}
+      rj overlap_long {'t': 156.0, 'yd': 38.8, 'rp': 9, 'n': 1, 'c': 0.0, 'j': 45.1}
+      ri overlap_long {'t': 130.0, 'yd': 74.4, 'rp': 9, 'n': 1, 'c': 0.0, 'j': 45.1}
+      ra joined {'t': 157.4, 'yd': 90.2, 'rp': 11, 'n': 5, 'c': 0.0, 'g': 'begin', 'e': 9.2, 'j': 39.8}
+      rc dead {'t': 90.4, 'yd': 46.7, 'rp': 9, 'n': 1, 'c': 0.0, 'j': 38.1}
+      rd dead {'t': 92.9, 'yd': 28.5, 'rp': 9, 'n': 1, 'c': 0.0, 'j': 37.6}
+      ri dead {'t': 185.5, 'yd': 80.5, 'rp': 10, 'n': 5, 'c': 0.1, 'g': 'nothing_to_gather', 'j': 37.2}
+      rh joined {'t': 94.6, 'yd': 56.9, 'rp': 5, 'n': 5, 'c': 0.0, 'g': 'begin', 'e': 4.2, 'j': 34.4}
+      re dead {'t': 108.1, 'yd': 67.6, 'rp': 9, 'n': 1, 'c': 0.0, 'j': 32.1}
+      re joined {'t': 48.0, 'yd': 54.4, 'rp': 7, 'n': 1, 'c': 0.0, 'g': 'begin', 'e': 2.0, 'j': 32.1}
+      rg joined {'t': 65.7, 'yd': 109.2, 'rp': 5, 'n': 5, 'c': 0.0, 'g': 'begin', 'e': 1.6, 'j': 32.0}

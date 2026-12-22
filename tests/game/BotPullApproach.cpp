@@ -635,3 +635,15 @@ TEST_CASE("Pull approach: the members' wait point follows a walk that leads roun
     CHECK_FALSE(WaitFollows(58.0f, 55.0f, 90.0f));
     CHECK_FALSE(WaitFollows(70.0f, 65.0f, 40.0f));
 }
+
+TEST_CASE("BotPullApproach: one pack brought to a fight is drawn as a gather", "[bots][pullapproach]")
+{
+    using BotPullApproach::BringsToFight;
+    REQUIRE(BringsToFight(false, true, false, true));
+    // A gather of more takes the pack along; without a living fight the puller opens on the pack where it stands.
+    REQUIRE_FALSE(BringsToFight(true, true, false, true));
+    REQUIRE_FALSE(BringsToFight(false, true, false, false));
+    REQUIRE_FALSE(BringsToFight(false, false, false, true));
+    // A boss is opened on, not drawn.
+    REQUIRE_FALSE(BringsToFight(false, true, true, true));
+}

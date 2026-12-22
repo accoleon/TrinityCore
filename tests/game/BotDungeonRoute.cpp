@@ -106,6 +106,12 @@ TEST_CASE("BotDungeonRoute::Pending gives the reached pulls with a living spawn,
 
     dead = { 10, 20, 21, 30, 40 };
     CHECK(Pending(route, isReached, isAlive).empty());
+
+    // asked for those that wait: a pull that fights whole is passed over and takes no place among the pulls looked at
+    dead.clear();
+    std::set<uint64> const fighting{ 10, 20 };
+    auto const waits = [&](uint64 spawn) { return isAlive(spawn) && !fighting.count(spawn); };
+    CHECK(Pending(route, isReached, waits, 2) == std::vector<std::size_t>{ 1, 2 });
 }
 
 TEST_CASE("BotDungeonRoute::ApproachCost counts the threats whose aggro radius reaches the walk", "[BotDungeonRoute]")

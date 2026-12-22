@@ -650,7 +650,7 @@ namespace
         fight.Heal = out.Heal;
         fight.OomSec = out.OomSec;
         fight.AfterOom = afterOom;
-        fight.MaxChance = MAX_DEATH_CHANCE * fit.Scale;
+        fight.MaxChance = fit.MaxChance * fit.Scale;
         int const first = Step(fight, std::move(targets), bodies);
         double deaths = 0.0;
         for (std::size_t i = 0; i < out.Members.size(); ++i)
@@ -700,7 +700,7 @@ namespace
             out.Killed = alone.Killed;
             out.KillSec = alone.KillSec;
         }
-        if (out.Chance <= MAX_DEATH_CHANCE * fit.Scale)
+        if (out.Chance <= fit.MaxChance * fit.Scale)
             out.Min = -1.0;
         else if (out.Min < 0.0)
             out.Min = out.KillSec;
@@ -855,7 +855,10 @@ bool BotGatherCapacity::FitsBeside(BotInstanceController& controller, Player* ta
     Model drawn = party.Fit;
     double const walkSec = fighting.empty() ? 0.0 : tank->GetExactDist2d(next.front()) / GATHER_YD_PER_SEC;
     if (!fighting.empty())
+    {
         drawn.DrawSec = std::max(drawn.DrawSec, walkSec + STACK_SEC);
+        drawn.MaxChance = OVERLAP_MAX_DEATH_CHANCE;
+    }
     std::vector<Target> targets;
     for (Creature const* const creature : next)
     {
@@ -1080,7 +1083,18 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
     };
     std::stable_sort(order.begin(), order.end(), [&](uint32 a, uint32 b) { return place(a) < place(b); });
 
-    // The pack of the pull's head is always taken (else the committed pack's units).
+    // What the party still fights is part of every candidate's fight.
+    std::vector<Creature*> beside;
+    float besideHealth = 0.0f;
+    for (ObjectGuid const& guid : run.Pull.Leftover)
+        if (Creature* const creature = map->GetCreature(guid); creature && creature->IsAlive())
+        {
+            beside.push_back(creature);
+            besideHealth += creature->GetHealthPct() / 100.0f;
+        }
+
+    // The pack of the pull's head is always taken (else the committed pack's units). A head that fights already is in no unit: beside a fight
+    // nothing is taken then that the projection or the bounds refuse.
     std::set<uint32> base;
     for (uint32 const key : order)
         for (Creature* const creature : byPull[key])
@@ -1091,8 +1105,9 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
             for (Creature* const creature : byPull[key])
                 if (std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) != run.Pack.end())
                     base.insert(key);
-    if (base.empty())
+    if (base.empty() && beside.empty())
         base.insert(order.front());
+    bool const takesFirst = !base.empty();
 
     BotGatherCapacity::Board& board = controller.GatherCapacity();
     Party& party = board.Parties[run.Group];
@@ -1161,16 +1176,6 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
         return taken;
     };
 
-    // What the party still fights is part of every candidate's fight.
-    std::vector<Creature*> beside;
-    float besideHealth = 0.0f;
-    for (ObjectGuid const& guid : run.Pull.Leftover)
-        if (Creature* const creature = map->GetCreature(guid); creature && creature->IsAlive())
-        {
-            beside.push_back(creature);
-            besideHealth += creature->GetHealthPct() / 100.0f;
-        }
-
     uint32 ceiling = 0;
     for (auto const& [number, creatures] : byPull)
         ceiling += uint32(creatures.size());
@@ -1200,15 +1205,18 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
                 targets.push_back(MakeTarget(creature, tank, members, keyLevel, fit, otherPerTank, seedPerHealth));
                 takenCreatures.push_back(creature);
             }
-        if (!beside.empty() && !chosenSet.empty() && !BotDungeonPrepRules::OverlapSizeHolds(besideHealth, takenCreatures.size()))
+        bool const first = takesFirst && chosenSet.empty();
+        if (!beside.empty() && !first && !BotDungeonPrepRules::OverlapSizeHolds(beside.size(), takenCreatures.size()))
             break;
-        if (!chosenSet.empty() && !BotDungeonPrepRules::GatherSizeHolds(besideHealth, takenCreatures.size(), gatherMax))
+        if (!first && !BotDungeonPrepRules::GatherSizeHolds(besideHealth, takenCreatures.size(), gatherMax))
         {
             bounded = true;
             break;
         }
         // The tank walks from pack to pack in route order; each pack fights from the second it is reached.
         Model drawn = fit;
+        if (!beside.empty())
+            drawn.MaxChance = OVERLAP_MAX_DEATH_CHANCE;
         double walked = 0.0;
         Creature const* from = nullptr;
         std::size_t index = 0;
@@ -1241,7 +1249,7 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
             seedPerHealth, d1, lust, joined) : ProjectBeside(drawn, tank, run, members, beside, targets, takenCreatures, fightAt, keyLevel, otherPerTank,
             seedPerHealth, d1, lust, joined);
         std::size_t const likely = LikelyJoiners(joined);
-        if (!joined.empty() && !chosenSet.empty()
+        if (!joined.empty() && !first
             && !BotDungeonPrepRules::GatherSizeHolds(besideHealth, takenCreatures.size() + likely, gatherMax))
         {
             bounded = true;
@@ -1252,7 +1260,6 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
         candidates << targets.size() + likely << (joined.empty() ? "" : "p") << ':' << Fmt(proj.KillSec, a, sizeof(a)) << '/' << Fmt(proj.Min, b, sizeof(b))
             << (proj.Min >= 0.0 && !proj.Members.empty() ? std::string(1, proj.Members[proj.Weakest].Role) : std::string())
             << '/' << uint32(std::lround(proj.Chance * 100.0)) << '%' << (pass ? "+" : "-") << ' ';
-        bool const first = chosenSet.empty();
         if (first || pass)
         {
             chosenSet = taken;
@@ -1289,6 +1296,16 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
             else
                 ++it;
         }
+    }
+
+    // Nothing of the chain goes with the fight: the head that fights already is the pull, and the open decision stays the fight's.
+    if (chosenSet.empty())
+    {
+        RunRow("pull", "capacity", tank, run.Group, run.InstanceId).Str("result", "none_beside").UInt("chain", chain).UInt("key_level", keyLevel)
+            .Str("candidates", candidates.str()).UInt("beside", beside.size()).UInt("ceiling", ceiling)
+            .UInt("gather_max", gatherMax).Emit();
+        spawns.clear();
+        return true;
     }
 
     Decision& d = party.Open;
@@ -1351,7 +1368,7 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
         .UInt("beside", beside.size()).UInt("ceiling", ceiling).UInt("gather_max", gatherMax)
         .UInt("pulls_taken", uint32(chosen)).UInt("pulls_total", uint32(order.size())).Str("route_pulls", pulls.str()).Str("reason", reason)
         .Bool("forced", !chosenPass).Real("proj_kill_s", d.ProjKillSec).UInt("proj_summoned", chosenProj.Summoned).Real("proj_draw_s", chosenDraw).Real("proj_survival_s", chosenProj.Min)
-        .Real("proj_death_chance", chosenProj.Chance).Real("max_death_chance", MAX_DEATH_CHANCE * fit.Scale)
+        .Real("proj_death_chance", chosenProj.Chance).Real("max_death_chance", (beside.empty() ? MAX_DEATH_CHANCE : OVERLAP_MAX_DEATH_CHANCE) * fit.Scale)
         .Str("weakest", chosenProj.Min >= 0.0 && !chosenProj.Members.empty() ? chosenProj.Members[chosenProj.Weakest].Name : std::string())
         .Str("members", projected.str()).Real("proj_inflow", d.ProjInflow).Real("proj_damage", d.ProjDamage).Real("d1", d1)
         .Real("damage_mult", fit.DamageMult).Real("aoe_exp", fit.AoeExp).Real("tank_reach", fit.TankReach).Real("other_reach", fit.OtherReach)

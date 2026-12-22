@@ -204,6 +204,13 @@ namespace BotPullApproach
         return healthPct < (summonerYd >= 0.0f && summonerYd <= STOP_LAST_YD ? STOP_LAST_PCT : STOP_PCT);
     }
 
+    /// Whether the pull of one pack is drawn as a gather: a route pull (no \a boss) the puller brings to a fight that still lives, when no gather
+    /// of more than the committed pack is made (\a gathersMore).
+    constexpr bool BringsToFight(bool gathersMore, bool overlap, bool boss, bool fightLives)
+    {
+        return !gathersMore && overlap && !boss && fightLives;
+    }
+
     /// \a threats with those that overlap joined to the smallest disk holding both, until none overlap: a rim point of one would
     /// lie in the next.
     TC_GAME_API std::vector<Threat> Joined(std::vector<Threat> threats);

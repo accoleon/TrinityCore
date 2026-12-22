@@ -95,7 +95,8 @@ public:
         double TankOwnWeight = 0.0;
         double OtherOwn = 1.0;          // the same for the other members together
         double OtherOwnWeight = 0.0;
-        double Scale = 1.0;             // of MAX_DEATH_CHANCE, what the party lives with: a wipe on a chosen gather shrinks it, a kill without a death grows it
+        double MaxChance = BotGatherProjection::MAX_DEATH_CHANCE;   // the chance of a death this fight may have
+        double Scale = 1.0;             // of MaxChance, what the party lives with: a wipe on a chosen gather shrinks it, a kill without a death grows it
         std::map<ObjectGuid, double> Share;   // bot-state: owner Model - a non-tank member's share of the non-tank incoming
         double ShareWeight = 0.0;
         uint32 Segments = 0;

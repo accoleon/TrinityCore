@@ -60,6 +60,8 @@ namespace BotGatherProjection
     constexpr double POOL_DEFICIT = 1.0;
     // The party lives through a fight while the chance of a death over all of it stays under this.
     constexpr double MAX_DEATH_CHANCE = 0.25;
+    // A pull brought to a fight has less to gain: it saves the last creatures' seconds, which a wipe costs several times over.
+    constexpr double OVERLAP_MAX_DEATH_CHANCE = 0.20;
     // The share of the stand's loss the tank takes from the creatures it draws until the stand: they run after it, and its
     // Stagger pays out later.
     constexpr double DRAW_TANK_SHARE = 0.35;

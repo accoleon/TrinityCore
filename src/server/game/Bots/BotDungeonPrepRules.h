@@ -92,20 +92,20 @@ namespace BotDungeonPrepRules
     constexpr float LEFTOVER_TANK_PCT = 70.0f;
     constexpr float LEFTOVER_MEMBER_PCT = 60.0f;
 
-    /// Whether the puller may leave a fight for the next pull at all: every creature left fights the party, none is a boss, and
-    /// no death, low health or missing raid buff keeps the party.
+    /// Whether the puller may leave a fight for the next pull at all: no creature left is a boss, and no death, low health or
+    /// missing raid buff keeps the party.
     constexpr bool LeavesFight(Leftover const& left)
     {
-        return left.Creatures && !left.NotFighting && !left.Boss && !left.Dead
+        return left.Creatures && !left.Boss && !left.Dead
             && !left.BuffsMissing && left.TankPct >= LEFTOVER_TANK_PCT && left.LowestPct >= LEFTOVER_MEMBER_PCT;
     }
 
     /// Whether the puller walks to the next pull while the others kill what is left of the pack: it may leave the fight, and
-    /// the last creature dies within \a withinSec at the damage it takes now. The healers are at their `ready` line, since the
+    /// every creature of the pack fights and the last one dies within \a withinSec at the damage it takes now. The healers are at their `ready` line, since the
     /// party stands out of combat before the next pull and holds for them there.
     constexpr bool LeavesLeftover(Leftover const& left, float withinSec)
     {
-        return withinSec > 0.0f && LeavesFight(left) && left.HealersReady && left.DeathSec >= 0.0 && left.DeathSec <= double(withinSec);
+        return withinSec > 0.0f && LeavesFight(left) && !left.NotFighting && left.HealersReady && left.DeathSec >= 0.0 && left.DeathSec <= double(withinSec);
     }
 
     /// The time a pack is fought before the puller may bring the next one to it: the tank holds what it fights by then.
@@ -122,7 +122,8 @@ namespace BotDungeonPrepRules
 
     /// Whether to ask if the next pull fits beside the creatures the party still fights (`BotGatherCapacity::FitsBeside`
     /// answers): the puller may leave the fight, holds every creature of it (they follow it), the pack was fought for
-    /// OVERLAP_FIGHT_MS. A real player's party takes its pulls one after another. The healers' `ready` line is one of a party out
+    /// OVERLAP_FIGHT_MS. A creature of the pack nobody has drawn by then is one that waits, as the next pull's are, and keeps nobody.
+    /// A real player's party takes its pulls one after another. The healers' `ready` line is one of a party out
     /// of combat and is not asked: `HealerLasts` answers for the fight of both packs.
     constexpr bool AsksOverlap(Leftover const& left, uint32 foughtMs)
     {
@@ -139,7 +140,6 @@ namespace BotDungeonPrepRules
                 bars += (bars.empty() ? "" : ",") + std::string(name);
         };
         add(!left.Creatures, "nobody_fights");
-        add(left.NotFighting != 0, "pack_not_fighting");
         add(left.Boss, "boss");
         add(left.Dead, "dead");
         add(left.BuffsMissing != 0, "raid_buff");
@@ -160,12 +160,12 @@ namespace BotDungeonPrepRules
         return fightSec >= 0.0 && double(manaPct) - double(HEALER_FIGHT_MANA_PCT_S) * fightSec >= double(HEALER_RESERVE_PCT);
     }
 
-    /// Whether \a brought creatures may join a fight with \a fightingHealth of whole creatures left in it (each counts by the share
-    /// of its health it has). Members die in larger fights that the projection expects them to live through.
-    constexpr float OVERLAP_MAX_CREATURES = 11.0f;
-    constexpr bool OverlapSizeHolds(float fightingHealth, std::size_t brought)
+    /// Whether \a brought creatures may join a fight with \a living ones. A creature strikes as hard with
+    /// little health as with all of it, so each counts whole. Members die in larger fights that the projection expects them to live through.
+    constexpr std::size_t OVERLAP_MAX_CREATURES = 11;
+    constexpr bool OverlapSizeHolds(std::size_t living, std::size_t brought)
     {
-        return fightingHealth + float(brought) <= OVERLAP_MAX_CREATURES;
+        return living + brought <= OVERLAP_MAX_CREATURES;
     }
 
     /// Whether a gather of \a taken creatures, beside \a fightingHealth of whole creatures still fought, stays within the

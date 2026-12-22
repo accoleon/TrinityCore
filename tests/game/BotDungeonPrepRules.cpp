@@ -226,7 +226,6 @@ TEST_CASE("BotDungeonPrepRules: the next pull is asked for beside a fight the ta
     };
     REQUIRE(refused([](Leftover& l) { l.OffTank = 1; }));
     REQUIRE(refused([](Leftover& l) { l.RealPlayer = true; }));
-    REQUIRE(refused([](Leftover& l) { l.NotFighting = 1; }));
     REQUIRE(refused([](Leftover& l) { l.Boss = true; }));
     REQUIRE(refused([](Leftover& l) { l.Dead = true; }));
     REQUIRE(refused([](Leftover& l) { l.LowestPct = 59.0f; }));
@@ -239,6 +238,8 @@ TEST_CASE("BotDungeonPrepRules: the next pull is asked for beside a fight the ta
     REQUIRE(OverlapBars(left, 0) == "dead,off_tank,fought_short");
     left.OffTank = 0;
     left.Dead = false;
+    // Neither does a creature of the pack nobody has drawn: it waits like the next pull's.
+    REQUIRE_FALSE(refused([](Leftover& l) { l.NotFighting = 1; }));
     // The time the last creature lives does not matter: the projection answers for it.
     REQUIRE_FALSE(refused([](Leftover& l) { l.DeathSec = -1.0; }));
 }
@@ -251,10 +252,9 @@ TEST_CASE("BotDungeonPrepRules: the healers' mana and the creatures bound a figh
     // A kill that is not projected is not lasted.
     REQUIRE_FALSE(HealerLasts(100.0f, -1.0));
 
-    // Six creatures at half their health are three whole ones.
-    REQUIRE(OverlapSizeHolds(6.0f, 5));
-    REQUIRE_FALSE(OverlapSizeHolds(6.5f, 5));
-    REQUIRE(OverlapSizeHolds(6 * 0.5f, 8));
+    // Each creature that lives counts whole, whatever its health.
+    REQUIRE(OverlapSizeHolds(6, 5));
+    REQUIRE_FALSE(OverlapSizeHolds(7, 5));
 }
 
 TEST_CASE("BotDungeonPrepRules: a pull brought to a fight joins it, or the fight is the party's again", "[bots][dungeonprep]")

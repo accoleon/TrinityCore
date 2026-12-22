@@ -186,9 +186,10 @@ public:
     /// living creature within `BOT_DUNGEON_ROUTE_RANGE_YD` that `PickNextPack` accepts as a head, its pack limited to
     /// the route. \a densityRefused counts the density gate's refusals (the caller holds instead of walking on).
     /// The route pulls the puller may pull now (indexes into \a route.Pulls, in route order, `Run::PullState::OverlapPull`
-    /// first) and the \a creatures of each it may still pull.
+    /// first) and the \a creatures of each it may still pull. \a waiting: only creatures out of combat count, so a pull the party
+    /// already fights whole is none of them and takes no place among the pulls looked at.
     static std::vector<std::size_t> PendingRoutePulls(BotInstanceController& controller, Player* bot, Run& run, BotDungeonRoute::Route const& route,
-        std::vector<std::vector<Creature*>>& creatures);
+        std::vector<std::vector<Creature*>>& creatures, bool waiting = false);
 
     /// Whether \a creature stands so near an encounter boss that is not fighting (within the boss's aggro distance of the
     /// puller plus `BOT_DUNGEON_RANGED_PULL_BOSS_MARGIN_YD`) that a melee approach to it would pull the boss.

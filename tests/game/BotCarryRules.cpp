@@ -88,15 +88,6 @@ TEST_CASE("Carry rules: the stand lies on the way, short of the boss", "[botcarr
     CHECK(PointBefore({ { 1.0f, 1.0f, 0.0f }, { 1.0f, 1.0f, 0.0f } }, 0.0f).X == Catch::Approx(1.0f));
 }
 
-TEST_CASE("Carry rules: a carried pull under way does not stand before its boss", "[botcarry]")
-{
-    using namespace BotCarryRules;
-    CHECK(Fought(true, 0));
-    // One of its creatures was not drawn: the carry is not complete.
-    CHECK_FALSE(Fought(true, 1));
-    CHECK_FALSE(Fought(false, 0));
-}
-
 TEST_CASE("Carry rules: the puller's walk that stays shut ends the wait, one shut answer does not", "[botcarry]")
 {
     BotCarryRules::Shut shut;

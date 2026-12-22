@@ -640,3 +640,37 @@ TEST_CASE("BotGatherProjection: a creature that may come counts with its chance"
     // Past JOIN_BRANCHES the most certain ones count whole or not at all, and the sum of the others stays exact.
     CHECK(ExpectedChance({ { 0.5, 0 }, { 0.9, 1 }, { 0.5, 2 }, { 0.5, 3 }, { 0.1, 4 } }, chance) == Catch::Approx(0.6));
 }
+
+TEST_CASE("BotGatherProjection: a pull brought to a fight is judged by a lower chance of a death than the party's own gather", "[bots][gather]")
+{
+    CHECK(OVERLAP_MAX_DEATH_CHANCE < MAX_DEATH_CHANCE);
+    // Twelve creatures at a rate whose chance lies between the two bounds: the party lives with it alone, not beside a fight.
+    auto const weakest = [](double rate, double bound, double& chance)
+    {
+        std::vector<Target> targets(12, Gatherer());
+        for (Target& target : targets)
+            target.Tank *= rate;
+        std::vector<Body> bodies = Party(0.65, 0.5);
+        Fight fight = Of(0.8e6, 0.61, 245e3);
+        fight.MaxChance = bound;
+        int const first = Step(fight, targets, bodies);
+        double deaths = 0.0;
+        for (Body const& body : bodies)
+            deaths += body.Deaths;
+        chance = DeathChance(deaths);
+        return first;
+    };
+    bool between = false;
+    for (double rate = 0.05; rate < 3.0 && !between; rate += 0.01)
+    {
+        double chance = 0.0;
+        int const alone = weakest(rate, MAX_DEATH_CHANCE, chance);
+        between = chance > OVERLAP_MAX_DEATH_CHANCE && chance < MAX_DEATH_CHANCE;
+        if (between)
+        {
+            CHECK(alone < 0);
+            CHECK(weakest(rate, OVERLAP_MAX_DEATH_CHANCE, chance) >= 0);
+        }
+    }
+    CHECK(between);
+}

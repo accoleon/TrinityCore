@@ -17,6 +17,7 @@
 
 #include "BotCrossOrders.h"
 #include "BotPullApproachOrders.h"
+#include "BotPullChainOrders.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotAreaReach.h"
 #include "BotStandOpener.h"
@@ -786,9 +787,11 @@ void BotDungeonMgr::OpenOn(Player* bot, Unit* target, bool movementOverridden)
     // puller that only auto-attacked would close in silently and cast
     // nothing on the way. Only within the pull range: a pack re-opened from
     // the entrance after a wipe would otherwise be pulled from across the
-    // instance, and a boss puts the whole party in its fight at once.
+    // instance, and a boss puts the whole party in its fight at once. Beside the last creatures of a fight the puller is in
+    // combat already: a reference to a creature it has not reached would count as that creature's fight, and the puller stay where it is.
     float const pullRange = std::max(0.0f, sBotConfig->Dungeon.PullRange);
-    if (!bot->IsInCombatWith(target) && bot->IsWithinDistInMap(target, pullRange))
+    if (!(bot->IsInCombat() && BotPullChainOrders::LeftoverRuns(bot)) && !bot->IsInCombatWith(target)
+        && bot->IsWithinDistInMap(target, pullRange))
         bot->SetInCombatWith(target);
 
     BotAI::FaceForAction(bot, target);

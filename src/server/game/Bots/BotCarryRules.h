@@ -50,12 +50,6 @@ namespace BotCarryRules
         return packPerSec <= 0.0 || (tankHealth > 0.0 && TankLoad(packPerSec, bossPerSec, tankHealth) <= TANK_LOAD_SHARE);
     }
 
-    /// Whether a route pull is no pull before the boss any more: it is \a carried into it and none of its living creatures waits.
-    constexpr bool Fought(bool carried, unsigned waiting)
-    {
-        return carried && !waiting;
-    }
-
     /// How long the puller of a carry gather strikes the pack it drew before it goes for the next one: while \a unstruck creatures of
     /// it have no damage from it, at most this long.
     constexpr unsigned STRIKE_MS = 4000;

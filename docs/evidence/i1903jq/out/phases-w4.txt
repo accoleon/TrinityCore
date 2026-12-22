@@ -1,0 +1,25 @@
+w4
+   (20, 'dead', 'begin') 4 median yd 45.4 commit 0.0 first engaged 2.2 end 7.1 sum 40
+   (20, 'joined', 'begin') 42 median yd 47.4 commit 0.0 first engaged 2.2 end 9.1 sum 410
+   (20, 'joined', 'nothing_to_gather') 10 median yd 88.0 commit 0.0 first engaged 4.6 end 19.7 sum 218
+   (20, 'joined', None) 7 median yd 46.9 commit 0.0 first engaged 1.2 end 5.1 sum 34
+   (20, 'no_pull', None) 2 median yd 34.3 commit None first engaged None end 4.0 sum 8
+   (24, 'dead', 'begin') 3 median yd 63.5 commit 0.0 first engaged 2.5 end 25.7 sum 80
+   (24, 'fight_death', 'nothing_to_gather') 1 median yd 113.3 commit 0.0 first engaged 6.4 end 17.2 sum 17
+   (24, 'fight_death', None) 2 median yd 81.9 commit 0.0 first engaged 2.6 end 13.5 sum 27
+   (24, 'joined', 'begin') 22 median yd 51.1 commit 0.0 first engaged 1.1 end 13.9 sum 357
+   (24, 'joined', 'nothing_to_gather') 3 median yd 88.3 commit 0.0 first engaged 9.4 end 27.7 sum 81
+   (24, 'joined', None) 10 median yd 71.9 commit 0.0 first engaged 3.0 end 9.9 sum 91
+   (24, 'no_pull', None) 7 median yd 57.2 commit None first engaged None end 4.0 sum 28
+      tj joined {'t': 101.7, 'yd': 102.9, 'rp': 5, 'n': 5, 'c': 0.0, 'g': 'begin', 'e': 0.6, 'j': 40.1}
+      th joined {'t': 185.3, 'yd': 116.4, 'rp': 10, 'n': 5, 'c': 0.0, 'g': 'nothing_to_gather', 'e': 13.7, 'j': 38.4}
+      td joined {'t': 95.9, 'yd': 103.2, 'rp': 10, 'n': 5, 'c': 0.0, 'g': 'nothing_to_gather', 'e': 10.4, 'j': 35.8}
+      tc joined {'t': 97.3, 'yd': 108.2, 'rp': 10, 'n': 5, 'c': 0.0, 'g': 'nothing_to_gather', 'e': 3.3, 'j': 35.6}
+      tc joined {'t': 1073.7, 'yd': 62.4, 'rp': 20, 'n': 3, 'c': 0.0, 'g': 'begin', 'e': 3.5, 'j': 34.2}
+      ta joined {'t': 115.0, 'yd': 99.8, 'rp': 10, 'n': 5, 'c': 0.0, 'g': 'nothing_to_gather', 'e': 9.4, 'j': 33.9}
+      te joined {'t': 101.7, 'yd': 101.2, 'rp': 10, 'n': 5, 'c': 0.0, 'g': 'nothing_to_gather', 'e': 11.2, 'j': 32.4}
+      ti joined {'t': 79.8, 'yd': 33.9, 'rp': 7, 'n': 1, 'c': 0.0, 'g': 'begin', 'e': 1.0, 'j': 31.5}
+      tl joined {'t': 206.4, 'yd': 62.6, 'rp': 4, 'n': 1, 'c': 0.0, 'g': 'begin', 'e': 0.5, 'j': 30.9}
+      tk dead {'t': 71.2, 'yd': 40.5, 'rp': 7, 'n': 1, 'c': 0.0, 'g': 'begin', 'e': 3.7, 'j': 30.8}
+      tj joined {'t': 71.0, 'yd': 23.3, 'rp': 7, 'n': 1, 'c': 0.0, 'g': 'begin', 'e': 0.1, 'j': 30.2}
+      tb joined {'t': 100.0, 'yd': 98.4, 'rp': 10, 'n': 5, 'c': 0.0, 'g': 'nothing_to_gather', 'e': 7.8, 'j': 27.9}

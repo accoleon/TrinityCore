@@ -83,8 +83,8 @@ namespace
 
     /// The fight's creatures are sampled this often for what is left of the pack, each needs this many samples of its
     /// health loss, and a leftover alive this long after the puller left is the party's fight again.
-    constexpr uint32 LEFTOVER_SAMPLE_MS = 500;
     constexpr uint32 LEFTOVER_SAMPLES = 4;
+    constexpr uint32 LEFTOVER_SAMPLE_MS = 500;
     constexpr uint32 LEFTOVER_MAX_MS = 10000;
     /// The next pull is asked for beside a fight every OVERLAP_ASK_MS, among OVERLAP_LOOKAHEAD route pulls. Once the puller left
     /// for it the pull opens within OVERLAP_PICK_MS and fights within OVERLAP_MAX_MS (a gather's own bound is shorter), else the
@@ -279,7 +279,8 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
     if (!route || !run.Guide)
         return answer;
     std::vector<std::vector<Creature*>> pullCreatures;
-    std::vector<std::size_t> pending = BotPullerOrders::PendingRoutePulls(controller, tank, run, *route, pullCreatures);
+    // A pull the party already fights whole is the fight, not the next pull.
+    std::vector<std::size_t> const pending = BotPullerOrders::PendingRoutePulls(controller, tank, run, *route, pullCreatures, true);
     float const linkYd = std::max(10.0f, sWorld->getFloatConfig(CONFIG_CREATURE_FAMILY_ASSISTANCE_RADIUS));
     std::vector<Creature*> waiting;
     std::vector<BotDungeonPrepRules::Waiting> spots;
@@ -289,16 +290,6 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
         {
             waiting.push_back(creature);
             spots.push_back({ creature->GetPositionX(), creature->GetPositionY(), reinterpret_cast<std::uintptr_t>(creature->GetFormation()) });
-        }
-
-    // A carried pull the party already fights is the fight, not a pull before its boss.
-    for (std::size_t k = pending.size(); k-- > 0;)
-        if (BotCarryRules::Fought(BotDungeonRoute::CarriedInto(route->Pulls[pending[k]], run.PullRoute.KeyLevel) != 0,
-            uint32(std::count_if(pullCreatures[k].begin(), pullCreatures[k].end(), [&](Creature* const creature)
-                { return std::find(waiting.begin(), waiting.end(), creature) != waiting.end(); }))))
-        {
-            pending.erase(pending.begin() + k);
-            pullCreatures.erase(pullCreatures.begin() + k);
         }
 
     std::vector<Creature*> pack;
@@ -382,6 +373,13 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
             if (IsEncounterBoss(waiting[i]))
                 packBoss = waiting[i];
         }
+        // The rest of the route pull comes too: the gather that brings it takes it whole.
+        for (std::size_t i = 0; i < waiting.size(); ++i)
+            if (!comes[i] && std::find(pullCreatures[k].begin(), pullCreatures[k].end(), waiting[i]) != pullCreatures[k].end())
+            {
+                pack.push_back(waiting[i]);
+                comes[i] = true;
+            }
         out.Boss = packBoss != nullptr;
         out.Yd = answer.Yd = tank->GetExactDist2d(pack.front());
         if (out.Yd > sBotConfig->Dungeon.OverlapPullYards)
@@ -404,9 +402,6 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
         return out;
     };
     std::size_t const count = std::min<std::size_t>(pending.size(), OVERLAP_LOOKAHEAD);
-    float fightingHealth = 0.0f;
-    for (Creature const* const creature : fighting)
-        fightingHealth += creature->GetHealthPct() / 100.0f;
     std::size_t const pick = BotDungeonPrepRules::PickBeside(count, sBotConfig->Dungeon.OverlapPullYards, next, [&](std::size_t k)
     {
         answer.Creatures = uint32(pack.size());
@@ -415,7 +410,7 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
             why = "wind";
         else if (packBoss)
             return true;
-        else if (!BotDungeonPrepRules::OverlapSizeHolds(fightingHealth, pack.size()))
+        else if (!BotDungeonPrepRules::OverlapSizeHolds(fighting.size(), pack.size()))
             why = "too_many";
         else if (!BotGatherCapacity::FitsBeside(controller, tank, run, fighting, pack, answer.KillSec, nullptr, &answer.SurvSec))
             why = "projection";

@@ -95,7 +95,7 @@ bool BotPullerOrders::RouteWalksPast(Player* bot, Run& run, Creature* creature)
 }
 
 std::vector<std::size_t> BotPullerOrders::PendingRoutePulls(BotInstanceController& controller, Player* bot, Run& run, BotDungeonRoute::Route const& route,
-    std::vector<std::vector<Creature*>>& creatures)
+    std::vector<std::vector<Creature*>>& creatures, bool waiting /*= false*/)
 {
     Party& party = PartyOf(controller, run);
     Map* const map = bot->GetMap();
@@ -117,7 +117,7 @@ std::vector<std::size_t> BotPullerOrders::PendingRoutePulls(BotInstanceControlle
         for (auto it = range.first; it != range.second; ++it)
         {
             Creature* const creature = it->second;
-            if (creature && creature->IsInWorld() && creature->IsAlive() && IsFightableHostile(bot, creature)
+            if (creature && creature->IsInWorld() && creature->IsAlive() && (!waiting || !creature->IsInCombat()) && IsFightableHostile(bot, creature)
                 && !BotAI::HoldsUnreachable(bot, creature->GetGUID()) && !party.PullSkip.count(creature->GetGUID())
                 && !run.Pull.Leftover.count(creature->GetGUID()) && !RouteWalksPast(bot, run, creature))
                 return creature;
@@ -150,7 +150,8 @@ Creature* BotPullerOrders::PickRoutePull(BotInstanceController& controller, Play
         return nullptr;
 
     std::vector<std::vector<Creature*>> creatures;
-    std::vector<std::size_t> const pending = PendingRoutePulls(controller, bot, run, *route, creatures);
+    std::vector<std::size_t> const pending = PendingRoutePulls(controller, bot, run, *route, creatures,
+        /*waiting=*/run.Pull.OverlapPull != 0);
 
     uint32 tried = 0;
     for (std::size_t k = 0; k < pending.size(); ++k)

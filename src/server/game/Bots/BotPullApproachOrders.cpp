@@ -134,6 +134,8 @@ namespace
     constexpr uint32 KEEP_MS = 30000;
     /// A carry gather (`route ... into BOSS`): the chain id its rows carry (the boss entry with this bit).
     constexpr uint32 CARRY_CHAIN_BIT = 0x80000000u;
+    /// The chain id of a single route pull brought to a fight: this bit and the pull's number.
+    constexpr uint32 BESIDE_CHAIN_BIT = 0x40000000u;
 
     /// The creatures a walk must not wake, read from the world: alive, aggressive, not fighting, not in the run's pack,
     /// within \a reach of (\a cx, \a cy) and between the floor heights \a zLo and \a zHi. A creature on the move is a
@@ -1614,15 +1616,38 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
             .Real("tank_hp_pct", tank->GetHealthPct()).Real("x", tank->GetPositionX()).Real("y", tank->GetPositionY()).Emit();
     }
 
-    bool const gather = chain && (added || (carryBoss && living));
+    // One pack brought to a fight is a gather too: a walk to its head alone would open on it, and the puller, whose attackers stand at
+    // the fight, turn back to them. The stand is where the puller holds the fight now.
+    bool const gathersMore = chain && (added || (carryBoss && living));
+    bool const brings = head && !carryBoss && BotPullApproach::BringsToFight(gathersMore, run.Pull.OverlapPull != 0, !run.Pull.OverlapBoss.IsEmpty(), !run.Pull.Leftover.empty());
+    if (brings)
+    {
+        chain = BESIDE_CHAIN_BIT | run.Pull.OverlapPull;
+        stops.clear();
+        ordinal.clear();
+        for (ObjectGuid const& guid : run.Pack)
+            if (Creature* const creature = ObjectAccessor::GetCreature(*tank, guid); creature && creature->IsAlive() && !BotDungeonMgr::FightsParty(creature, tank->GetGroup()))
+            {
+                stops.push_back(creature);
+                ordinal.push_back(1);
+            }
+    }
+    bool const gather = gathersMore || (brings && !stops.empty());
     std::vector<WalkLeg> legs;
     BotDungeonMgr::ChainStand stand = gather && !carryBoss ? sBotDungeonMgr->ChainStandOf(run.MapId, chain) : BotDungeonMgr::ChainStand();
     if (gather && carryBoss && CarryStand(tank, run, carryBoss, stops, stand.Pos))
         stand.Kind = BotDungeonMgr::ChainStandKind::Party;
+    if (gather && brings)
+    {
+        stand.Kind = BotDungeonMgr::ChainStandKind::Party;
+        stand.Pos = tank->GetPosition();
+        RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "brings_one").UInt("chain", chain).UInt("route_pull", run.Pull.OverlapPull)
+            .UInt("creatures", stops.size()).UInt("beside", run.Pull.Leftover.size()).Real("x", stand.Pos.GetPositionX()).Real("y", stand.Pos.GetPositionY()).Emit();
+    }
     // A trimmed gather that leaves a `Party` stand's own pack out is not fought beside that waiting pack: the stand moves to the
     // nearest point round it (then round the puller's start) that no waiting creature's aggro radius plus the party's spread
     // reaches, on the ground and in sight of where it was looked for from; none found: where the puller started.
-    if (trimmed && stand.Kind == BotDungeonMgr::ChainStandKind::Party
+    if (trimmed && !brings && stand.Kind == BotDungeonMgr::ChainStandKind::Party
         && std::none_of(stops.begin(), stops.end(), [&](Creature const* creature) { return creature->GetExactDist2d(stand.Pos) <= STAND_OWN_YD; }))
     {
         Position const from = stand.Pos;
