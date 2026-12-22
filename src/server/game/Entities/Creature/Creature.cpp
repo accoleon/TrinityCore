@@ -2185,6 +2185,21 @@ bool Creature::CheckNoGrayAggroConfig(uint32 playerLevel, uint32 creatureLevel) 
     return false;
 }
 
+// The expansion whose level cap bounds the aggro radius: that of the content tuning the creature resolved, redirected by
+// the viewer's flags as its level for that viewer is, a negative one being the current expansion. A creature without a
+// tuning has only `HealthScalingExpansion`, which retail leaves 0 for most creatures of the current expansion.
+int32 Creature::GetAggroExpansion(Unit const* viewer) const
+{
+    uint32 contentTuningId = m_unitData->ContentTuningID;
+    if (Player const* playerViewer = viewer->ToPlayer())
+        contentTuningId = sDB2Manager.GetRedirectedContentTuningId(contentTuningId, playerViewer->m_playerData->CtrOptions->ConditionalFlags);
+
+    if (ContentTuningEntry const* contentTuning = sContentTuningStore.LookupEntry(contentTuningId))
+        return contentTuning->ExpansionID < 0 ? CURRENT_EXPANSION : contentTuning->ExpansionID;
+
+    return GetCreatureDifficulty()->GetHealthScalingExpansion();
+}
+
 float Creature::GetAttackDistance(Unit const* player) const
 {
     float aggroRate = sWorld->getRate(RATE_CREATURE_AGGRO);
@@ -2195,7 +2210,7 @@ float Creature::GetAttackDistance(Unit const* player) const
     float maxRadius = 45.0f * aggroRate;
     float minRadius = 5.0f * aggroRate;
 
-    int32 expansionMaxLevel = int32(GetMaxLevelForExpansion(GetCreatureDifficulty()->GetHealthScalingExpansion()));
+    int32 expansionMaxLevel = int32(GetMaxLevelForExpansion(GetAggroExpansion(player)));
     int32 playerLevel = player->GetLevelForTarget(this);
     int32 creatureLevel = GetLevelForTarget(player);
 
