@@ -82,7 +82,9 @@ when knows(633) and self_level >= 14 and ready(633) and in_combat and target_hp_
 # step 5: 31884 Avenging Wrath / 216331 Avenging Crusader, on cooldown in combat (retail Holy casts Avenging Wrath
 # 0.52 times per minute, on its cooldown). Item 1118: no Tyr's Deliverance 200652 row (no talent tree carries it).
 # Inside an instance a major cooldown (a cooldown over 60 s) is held for the next boss while its pull comes within the cooldown (`boss_reserve`); outside an instance it is used as before.
-when knows(31884) and ready(31884) and in_combat and not has_aura(31884) and (not boss_reserve(31884)) -> cast 31884 self
+# In a party it goes with the others' cooldowns: at the stand, and not on a fight's last creatures with a better stand seconds away
+# (`burst_waits`), unless a member is at 40 percent or less.
+when knows(31884) and ready(31884) and in_combat and not has_aura(31884) and (not boss_reserve(31884)) and (not burst_waits(31884) or group_lowest_hp_pct <= 40) -> cast 31884 self
 when knows(216331) and self_level >= 10 and ready(216331) and in_combat and not has_aura(216331) -> cast 216331 self
 # Item 1073: the Midnight dungeon priority of the Method and Maxroll Holy Paladin guides. The paladin
 # stands in melee the whole pull (`posture melee`). Heal rows come first while a member's projected

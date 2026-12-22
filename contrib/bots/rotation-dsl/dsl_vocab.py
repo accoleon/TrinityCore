@@ -245,7 +245,8 @@ GATES.update({
     "pet_can_bloodlust":           ("bool", 0),
     "lust_caster":                 ("bool", 0),   # this bot is its group's raid haste caster (one per group, none while a member is exhausted)
     "potion_waits_for_lust":       ("bool", 0),   # the party keeps the damage potion for its planned raid haste or for a boss it reaches soon
-    "burst_waits_for_stand":       ("bool", 0),   # the party stands in a small trash fight with a far larger one seconds away, or in the last seconds of a fight with a better one to come: a major cooldown waits for it
+    "burst_waits_for_stand":       ("bool", 0),   # the party keeps a ready 90 s major cooldown for a stand: the pack does not stand yet, or a later fight is worth the wait
+    "burst_waits":                 ("bool", 1),   # arg = spell id; the same with that spell's cooldown
     "boss_fight":                  ("bool", 0),   # in combat with an encounter in progress, a boss victim, or (outside a raid) a victim of 10x the bot's health
     "keystone_running":            ("bool", 0),   # the bot's map runs a Mythic Keystone (its challenge mode past the countdown)
     "keystone_start_ms":           ("int", 0),    # the time left of a Mythic Keystone's countdown before the timer starts, 0 outside it

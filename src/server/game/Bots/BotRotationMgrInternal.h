@@ -120,7 +120,7 @@ namespace BotRotationDsl
         G_CdRemaining, G_ReadyMs, G_FindPetAura, G_GroupHasMechanic, G_GroupTankGuid, G_GroupTankHp,
         G_GroupTankMaxHp, G_InterruptibleCasterGuid, G_IsInInstance,
         G_LowestHpOnMapRole, G_LowestManaCasterHp, G_MeleeAttackersWithin, G_Movement,
-        G_MovementIsMounted, G_Resting, G_ReadyForCombat, G_FirstGather, G_PullGather, G_StandMs, G_InterruptsShort, G_PackStacked, G_MovementIsFlying, G_PetCanBloodlust, G_LustCaster, G_PotionWaitsForLust, G_BurstWaitsForStand, G_BossFight, G_KeystoneRunning, G_EncounterInProgress, G_BossReserve, G_PrePullOpener, G_PrePullTarget, G_PetGuid, G_PetHpPct,
+        G_MovementIsMounted, G_Resting, G_ReadyForCombat, G_FirstGather, G_PullGather, G_StandMs, G_InterruptsShort, G_PackStacked, G_MovementIsFlying, G_PetCanBloodlust, G_LustCaster, G_PotionWaitsForLust, G_BurstWaitsForStand, G_BurstWaits, G_BossFight, G_KeystoneRunning, G_EncounterInProgress, G_BossReserve, G_PrePullOpener, G_PrePullTarget, G_PetGuid, G_PetHpPct,
         G_PetHasSpell, G_PetIsSummonOf, G_PetAuraRemaining, G_Charges, G_InFlight, G_AreaTriggerActive,
         G_VictimInfoX, G_VictimInfoY, G_VictimInfoZ, G_KickTargetGuid, G_HamstringTargetHp,
         G_LowestManaCasterGuid, G_LowestManaCasterMana, G_LowestManaCasterMaxMana,

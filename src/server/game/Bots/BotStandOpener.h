@@ -20,11 +20,10 @@
 
 #include "Define.h"
 #include <algorithm>
-#include <cmath>
 
-/// How the damage dealers open on a gathered pack: when it counts as stacked, which of its creatures a melee member waits
-/// for at the stand, and when a major cooldown is kept for the next stand. Plain numbers in, no world read:
-/// `BotPullApproachOrders::PackStacked`, `BotAI::UpdateChainGatherAssist` and `BotLustOrders` fill them.
+/// How the damage dealers open on a gathered pack: when it counts as stacked, and which of its creatures a melee member
+/// waits for at the stand. Plain numbers in, no world read: `BotPullApproachOrders::PackStacked` and
+/// `BotAI::UpdateChainGatherAssist` fill them.
 namespace BotStandOpener
 {
     /// How long after a carry gather's boss was pulled the carried pack is waited for.
@@ -84,49 +83,6 @@ namespace BotStandOpener
     inline bool WaitsForTank(bool engaged, bool attacksTank, bool moving, float tankYd, float tankThreatPct)
     {
         return !engaged || (attacksTank && moving && tankYd > TANK_REACH_YD && !Struck(tankThreatPct));
-    }
-
-    /// The fight now or the next one, as the major cooldowns' hold reads it: its stand \a InSec from now.
-    struct Stand
-    {
-        double InSec = 0.0;
-        uint32 Creatures = 0;
-        bool Boss = false;
-        double Sec = 0.0;               // how long it lasts from its stand (the fight now: from now), 0: not known
-    };
-
-    /// A major is kept for a stand at most this many seconds away with at least this many creatures and this many times the
-    /// creatures left now. A longer wait costs more fight time than the larger stand gives back.
-    inline constexpr double BURST_WAIT_SEC = 30.0;
-    inline constexpr uint32 BURST_WAIT_CREATURES = 5;
-    inline constexpr double BURST_WAIT_RATIO = 2.0;
-
-    /// In a fight's last seconds a major is kept for the next stand when more of its window falls into that one. The window's
-    /// worth is the seconds of it the fight lasts times the damage on its creatures; waiting costs its share of the cooldown.
-    inline constexpr double BURST_END_SEC = 10.0;
-    inline constexpr double BURST_WINDOW_SEC = 20.0;
-    inline constexpr double BURST_COOLDOWN_SEC = 60.0;
-    inline constexpr double BURST_AOE_EXP = 0.6;
-
-    inline double BurstWorth(Stand const& stand)
-    {
-        return std::min(stand.Sec, BURST_WINDOW_SEC) * std::pow(double(stand.Creatures), BURST_AOE_EXP);
-    }
-
-    inline bool BurstWaitsAtEnd(Stand const& now, Stand const& next)
-    {
-        return now.Creatures && next.Creatures && now.Sec > 0.0 && now.Sec <= BURST_END_SEC && next.InSec < BURST_COOLDOWN_SEC
-            && BurstWorth(now) < BurstWorth(next) * (1.0 - next.InSec / BURST_COOLDOWN_SEC);
-    }
-
-    /// Whether the damage dealers keep a ready major cooldown out of the fight \a now for the stand \a next.
-    inline bool BurstWaits(Stand const& now, Stand const& next)
-    {
-        if (now.Boss)
-            return false;
-        return BurstWaitsAtEnd(now, next)
-            || (now.Creatures && next.Creatures >= BURST_WAIT_CREATURES && next.InSec <= BURST_WAIT_SEC
-                && double(next.Creatures) >= BURST_WAIT_RATIO * double(now.Creatures));
     }
 }
 

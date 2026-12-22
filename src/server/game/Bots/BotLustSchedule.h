@@ -52,6 +52,11 @@ namespace BotLustSchedule
         double MaxPace = 5.0;
         double PaceSettleSec = 60.0;    // the projected route time that must be behind the party before its pace counts
         double PotionSec = 300.0;       // a damage potion's cooldown
+        double PotionLookSec = 200.0;   // a potion is kept at most this long for a better fight without a haste of its own
+        double BurstWindowSec = 20.0;   // how long a major cooldown works
+        double BurstSettleSec = 75.0;   // a major cooldown of this length or more waits until the pack stands
+        double BurstLookSec = 45.0;     // a major cooldown is kept for a stand at most this far away
+        double BurstMargin = 1.25;      // what the later stand must be worth more, its time being a projection
         double LustBonus = 0.3;
     };
 
@@ -115,6 +120,15 @@ namespace BotLustSchedule
     /// instead of drinking in the fight now, worth \a nowWorth: when the potion would not be back by then and the haste
     /// makes up for the time the potion waits.
     TC_GAME_API bool PotionWaits(double nowWorth, double dueSec, double dueWorth, Config const& config);
+    /// Whether a member keeps its damage potion for a fight of \a later seconds away (a boss, a gather) that is worth more than
+    /// the fight now with the share of the potion's cooldown the wait costs taken off.
+    TC_GAME_API bool PotionKept(double nowWorth, std::vector<Fight> const& later, Config const& config);
+    /// \a config with a fight's worth measured over a major cooldown's window instead of the haste's.
+    TC_GAME_API Config BurstConfig(Config config);
+    /// Whether a ready major cooldown of \a cooldownSec stays out of the fight now, worth \a nowWorth over the cooldown's window,
+    /// for one of \a later (measured with `BurstConfig`): waiting costs its share of the cooldown. While the pack does not stand
+    /// yet (\a settles) a long one waits for the stand; a shorter one is used, the seconds until then cost more of it than the stand gives.
+    TC_GAME_API bool BurstWaits(bool settles, double nowWorth, std::vector<Fight> const& later, double cooldownSec, Config const& config);
 }
 
 #endif // TRINITYCORE_BOT_LUST_SCHEDULE_H

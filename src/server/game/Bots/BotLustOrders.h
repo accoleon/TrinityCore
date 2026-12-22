@@ -31,8 +31,8 @@ class Player;
 /// guide bosses ahead of its run, its damage (`BotGatherCapacity`) and the time until its raid haste is ready, and keeps the
 /// schedule's answer per party on the controller's lust state. `BotRotationMgr::PlanLustOrders` makes the order,
 /// `LustOrderHolds` keeps the rotation's own lust rows out of a fight the schedule holds it from, and the rotation gate
-/// `potion_waits_for_lust` reads the potion's side. The same fights ahead answer whether the damage dealers keep their major
-/// cooldowns for the next stand (the gate `burst_waits_for_stand`).
+/// `potion_waits_for_lust` reads the potion's side. The same fights ahead answer whether a member keeps a major cooldown for a
+/// later stand (the gates `burst_waits` and `burst_waits_for_stand`).
 class TC_GAME_API BotLustOrders
 {
 public:
@@ -42,11 +42,13 @@ public:
     static Creature const* Update(BotInstanceController& controller, Map* map, Group* group, bool bossPull, uint32 now);
     /// Whether the schedule keeps the haste of \a group for a later fight.
     static bool Holds(BotInstanceController& controller, ObjectGuid group);
-    /// Whether \a bot keeps its damage potion for the haste its party has planned.
+    /// Whether \a bot keeps its damage potion for the haste its party has planned, or for a better fight close ahead.
     static bool PotionWaits(Player const* bot);
-    /// Whether \a bot keeps a ready major cooldown for its party's next stand (`BotStandOpener::BurstWaits`: the trash fight
-    /// now holds few creatures and a far larger one stands within seconds).
-    static bool BurstWaits(Player const* bot);
+    /// Whether \a bot keeps a ready major cooldown for its party's stand: the pack does not stand yet, or a later one is
+    /// worth the wait (`BotLustSchedule::BurstWaits`). The cooldown is that of \a spell, 0: one of `DEFAULT_BURST_SEC`.
+    static bool BurstWaits(Player const* bot, uint32 spell);
+
+    static constexpr double DEFAULT_BURST_SEC = 90.0;
 };
 
 #endif // TRINITYCORE_BOT_LUST_ORDERS_H

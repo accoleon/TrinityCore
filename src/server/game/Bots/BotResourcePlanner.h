@@ -18,6 +18,7 @@
 #ifndef TRINITYCORE_BOT_RESOURCE_PLANNER_H
 #define TRINITYCORE_BOT_RESOURCE_PLANNER_H
 
+#include "BotLustSchedule.h"
 #include "BotOrderBoard.h"
 #include "BotBattleResRules.h"
 #include "Define.h"
@@ -521,7 +522,10 @@ namespace BotLustPlan
         double HeldWorth = 0.0;         // the most the held fight was worth (0: not held)
         bool Hold = false;
         bool PotionWaits = false;
-        bool BurstWaits = false;        // the damage dealers keep their major cooldowns for the next stand
+        bool BurstSettles = false;      // the pack does not stand yet: a major cooldown waits for it
+        double BurstNow = 0.0;          // the fight now over a major cooldown's window, and the fights ahead measured the same way
+        std::vector<BotLustSchedule::Fight> BurstLater;     // bot-state: owner ScheduleState
+        uint32 LoggedBurst = UINT32_MAX;
         uint32 LoggedAnswer = UINT32_MAX;
         uint32 LoggedNext = 0;
     };

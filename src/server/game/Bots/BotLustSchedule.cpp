@@ -218,4 +218,29 @@ namespace BotLustSchedule
             return false;
         return dueWorth * (1.0 + config.LustBonus) > nowWorth * (1.0 + dueSec / config.PotionSec);
     }
+
+    bool PotionKept(double nowWorth, std::vector<Fight> const& later, Config const& config)
+    {
+        return std::any_of(later.begin(), later.end(), [&](Fight const& fight)
+        {
+            return fight.InSec <= config.PotionLookSec && fight.Worth > nowWorth * (1.0 + fight.InSec / config.PotionSec);
+        });
+    }
+
+    Config BurstConfig(Config config)
+    {
+        config.LustSec = config.BurstWindowSec;
+        return config;
+    }
+
+    bool BurstWaits(bool settles, double nowWorth, std::vector<Fight> const& later, double cooldownSec, Config const& config)
+    {
+        if (settles)
+            return cooldownSec >= config.BurstSettleSec;
+        return std::any_of(later.begin(), later.end(), [&](Fight const& fight)
+        {
+            return fight.InSec <= config.BurstLookSec && fight.InSec < cooldownSec
+                && fight.Worth * (1.0 - fight.InSec / cooldownSec) > config.BurstMargin * nowWorth;
+        });
+    }
 }

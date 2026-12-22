@@ -6,7 +6,7 @@
 # (`stand_ms`), not while the pull is drawn and brought back (`pull_gather` with no stand yet): the +24 reference party
 # (Rq8vjW6TXLaMwYPA#1) drinks 1.7 to 5 s into its first stand, the tank Light's Potential at 2.3 s, the healer later.
 # The potion is kept while the party has planned its Bloodlust for a fight the potion would not be back for
-# (`potion_waits_for_lust`).
+# (`potion_waits_for_lust`), and for a boss or a larger gather close ahead that is worth more than the creatures standing now.
 # In a running keystone a healer's potion answers health being lost (`party_lost_pct`: 120 percent of a member's health in 5 s), out of
 # an encounter boss's fight: the +19 to +25 reference healers drink it 19 to 34 s after a gather's first damage, at 126 to 211 percent
 # in five of six.
@@ -31,7 +31,8 @@ when in_combat and carries(damage_potion) > 0 and not potion_waits_for_lust and 
 # go on 1.6 to 3.6 s after the use and last 20 s. A damage dealer or a tank in a
 # chained gather with a guide stand keeps its trinket for the stand too (`pull_gather` with no `stand_ms` yet): the
 # reference tank uses Voracious Heart of Ula'tek 1.2 s before its first stand, the Feral 5 s into it. A raid keeps its
-# trinkets for the boss. `use_trinket` falls through when nothing is ready or an enemy-targeted effect's victim is out of
+# trinkets for the boss. On a trash fight's last creatures the trinket waits for the next stand (`burst_waits_for_stand`), as the
+# major cooldowns it goes with do. `use_trinket` falls through when nothing is ready or an enemy-targeted effect's victim is out of
 # its range or sight.
 # The healer also uses it ahead of a party-wide hit in a party of five or fewer: two members other than the tank projected to
 # lose 35 percent within 5 s (Feast of Misery's ticks from its predicted cast on; one Rotten Supplies hit takes 20 to 30). The
@@ -40,4 +41,4 @@ when in_combat and carries(damage_potion) > 0 and not potion_waits_for_lust and 
 # In a running keystone neither that clause nor the guide stand's spends the healer's trinket while an encounter boss's fight
 # is in progress (`encounter_in_progress`): there the raid damage window alone decides, so the trinket is not spent on the
 # pull's other damage ahead of the window.
-when in_combat and ((role != healer and (pull_gather == 0 or stand_ms > 0) and (boss_fight or (is_in_instance and group_members <= 5 and (enemies_within(10) >= 4 or (victim and target_enemies_within(10) >= 4))))) or (role == healer and ((boss_fight and (not keystone_running or (raid_damage_ms >= 2500 and raid_damage_ms <= 8000))) or (is_in_instance and group_members <= 5 and not (keystone_running and encounter_in_progress) and (count(party_members, alive and role != tank and projected_loss_pct(5000) >= 35) >= 2 or (stand_ms > 0 and pack_stacked(8, 70)) or (stand_ms == 0 and not keystone_running and pull_gather == 0 and count(party_members, alive and hp_pct <= 80) >= 2 and count(party_members, alive and projected_hp_pct < 70) >= 1)))))) -> use_trinket
+when in_combat and ((role != healer and not burst_waits_for_stand and (pull_gather == 0 or stand_ms > 0) and (boss_fight or (is_in_instance and group_members <= 5 and (enemies_within(10) >= 4 or (victim and target_enemies_within(10) >= 4))))) or (role == healer and ((boss_fight and (not keystone_running or (raid_damage_ms >= 2500 and raid_damage_ms <= 8000))) or (is_in_instance and group_members <= 5 and not (keystone_running and encounter_in_progress) and (count(party_members, alive and role != tank and projected_loss_pct(5000) >= 35) >= 2 or (stand_ms > 0 and pack_stacked(8, 70)) or (stand_ms == 0 and not keystone_running and pull_gather == 0 and count(party_members, alive and hp_pct <= 80) >= 2 and count(party_members, alive and projected_hp_pct < 70) >= 1)))))) -> use_trinket

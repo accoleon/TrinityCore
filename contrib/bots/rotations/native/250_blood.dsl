@@ -55,8 +55,9 @@ when victim and knows(49998) and self_hp_pct <= 60 and ready(49998) and affordab
 # 5. Short cooldowns: Dancing Rune Weapon 49028, Raise Dead 46585, Reaper's Mark 439843, Consumption 1263824
 #    (not while the Dancing Rune Weapon buff 81256 is up: rank III is cast after it ends).
 # Dancing Rune Weapon opens Gift of the San'layn (every Heart Strike a Vampiric Strike): inside an instance it is held for
-# the next boss while its pull comes within the cooldown (`boss_reserve`), so a boss pull opens with it, unless the bot is in danger.
-when in_combat and knows(49028) and enemies_within(8) >= 1 and (pull_gather != 1 or self_hp_pct <= 40) and (not boss_reserve(49028) or self_deadly or self_hp_pct <= 40) and ready(49028) -> cast 49028
+# the next boss while its pull comes within the cooldown (`boss_reserve`), so a boss pull opens with it, and on the last creatures of a
+# fight for the next stand (`burst_waits`), unless the bot is in danger.
+when in_combat and knows(49028) and enemies_within(8) >= 1 and (pull_gather != 1 or self_hp_pct <= 40) and ((not boss_reserve(49028) and not burst_waits(49028)) or self_deadly or self_hp_pct <= 40) and ready(49028) -> cast 49028
 include _kits/aoe_combat.dsl 46585 8 1
 when victim and knows(439843) and ready(439843) and affordable(439843) -> cast 439843 victim
 when victim and knows(1263824) and enemies_within(8) >= 1 and not has_aura(81256) and ready(1263824) -> cast 1263824 victim

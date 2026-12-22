@@ -1,0 +1,57 @@
+haste 26968381 +24 47s(15) 664s(9) 1284s(5)
+when ready 90 s: 23(1) 113(1) 203(5) 293(4B) 383(2B) 473(1B) 563(11) 653(5) 743(9) 833(5) 923(4) 1013(7B) 1103(1B) 1193(1B) 1283(5) 1373(7) 1463(2) 1553(1) 1643(6B) 1733(1B) 1823(1B)
+before 90 s: 47(15) 137(9) 227(5) 317(4B) 407(2B) 497(1B) 587(11) 682(14) 780(9) 872(13) 962(6) 1052(2B) 1142(2B) 1232(2B) 1322(5) 1412(2) 1502(1) 1592(6B) 1682(3B) 1772(1B)
+after 90 s: 47(15) 137(9) 227(5) 317(4B) 407(2B) 497(1B) 587(11) 682(14) 780(9) 872(13) 962(6) 1052(2B) 1142(2B) 1232(2B) 1322(5) 1412(2) 1502(1) 1592(6B) 1682(3B) 1772(1B)
+haste 26582959 +24 32s(17) 658s(8) 1258s(8)
+haste 26019547 +24 34s(17) 678s(19) 1278s(8)
+haste 26976463 +24 43s(18) 658s(6) 1258s(8)
+haste 27177711 +24 42s(17) 678s(26) 1403s(5)
+haste 27217303 +24 42s(18) 672s(11) 1272s(7)
+haste 27263458 +24 37s(17) 639s(11) 1401s(3B)
+haste 27596246 +24 39s(17) 639s(12) 1239s(1B) 1839s(1B)
+haste ks:4:ma +24 26s(6) 626s(3)
+haste ks:4:ka +20 26s(8) 750s(6) 1350s(1)
+haste ks:4:md +24 37s(9) 779s(6)
+haste ks:4:kd +20 26s(10) 785s(4)
+haste ks:4:mb +24 15s(2)
+haste ks:4:kb +20 27s(4) 691s(5)
+haste ks:4:me +24 25s(6)
+haste ks:4:ke +20 32s(8) 632s(3) 1232s(1)
+haste ks:4:mc +24 16s(4)
+haste ks:4:kc +20 26s(7) 679s(5)
+haste ks:4:mf +24 27s(7)
+haste ks:4:kf +20 33s(7) 633s(5) 1233s(1)
+haste ky:3:ra +24 16s(2)
+haste ky:3:na +20 35s(9) 635s(1)
+haste ky:3:oa +24 16s(2) 616s(2)
+haste ky:3:rb +24 35s(9)
+haste ky:3:nb +20 16s(2) 618s(8)
+haste ky:3:ob +24 15s(2)
+haste ky:3:rc +24 15s(2) 615s(3) 1229s(7)
+haste ky:3:nc +20 16s(2) 616s(3) 1250s(3)
+haste ky:3:oc +24 34s(4)
+haste ky:3:rd +24 16s(2) 622s(4)
+haste ky:3:nd +20 15s(2) 615s(4)
+haste ky:3:od +24 39s(7)
+potion before 47(15) 347(3B) 664(9) 964(6) 1284(5) 1584(5)
+potion after 47(15) 347(3B) 664(9) 964(6) 1284(5) 1584(5)
+log 26968381  potion | before   6 uses, 7.2 creatures, 0.00 on 1-2 trash creatures, worth 771 | after   6 uses, 7.2, 0.00, +0.0%
+other logs    potion | before  43 uses, 8.2 creatures, 0.05 on 1-2 trash creatures, worth 5162 | after  42 uses, 8.7, 0.00, +4.8%
+ours +20      potion | before  55 uses, 3.1 creatures, 0.62 on 1-2 trash creatures, worth 3667 | after  50 uses, 3.9, 0.42, +12.4%
+ours +24      potion | before  51 uses, 2.5 creatures, 0.69 on 1-2 trash creatures, worth 3449 | after  48 uses, 3.2, 0.54, +6.5%
+log 26968381  cooldown  30 s | when ready   59 uses, 4.8 creatures, worth 2720 | before -5 uses, 5.3, -4.9% | after +0 uses, 4.6, +0.2%
+log 26968381  cooldown  60 s | when ready   30 uses, 4.2 creatures, worth 1365 | before -2 uses, 5.7, +4.9% | after +0 uses, 4.1, -0.5%
+log 26968381  cooldown  90 s | when ready   21 uses, 3.8 creatures, worth 893 | before -1 uses, 5.7, +7.5% | after -1 uses, 5.7, +7.5%
+log 26968381  cooldown 120 s | when ready   15 uses, 3.5 creatures, worth 679 | before +0 uses, 6.2, +14.7% | after +0 uses, 6.2, +14.7%
+other logs    cooldown  30 s | when ready  377 uses, 5.7 creatures, worth 19477 | before -35 uses, 6.5, -8.1% | after +0 uses, 5.7, +0.0%
+other logs    cooldown  60 s | when ready  194 uses, 5.7 creatures, worth 10054 | before -10 uses, 6.9, -1.7% | after -3 uses, 5.5, +0.4%
+other logs    cooldown  90 s | when ready  130 uses, 4.9 creatures, worth 6538 | before -7 uses, 6.7, +5.7% | after -9 uses, 6.8, +5.5%
+other logs    cooldown 120 s | when ready  100 uses, 5.4 creatures, worth 5188 | before -5 uses, 7.3, +6.6% | after -5 uses, 7.3, +6.6%
+ours +20      cooldown  30 s | when ready  401 uses, 3.2 creatures, worth 14201 | before -51 uses, 3.6, -5.8% | after -2 uses, 3.2, -0.0%
+ours +20      cooldown  60 s | when ready  221 uses, 3.0 creatures, worth 7574 | before -26 uses, 3.5, -2.2% | after -6 uses, 3.0, +0.4%
+ours +20      cooldown  90 s | when ready  154 uses, 2.8 creatures, worth 5199 | before -15 uses, 3.5, +1.0% | after -16 uses, 3.5, +1.0%
+ours +20      cooldown 120 s | when ready  124 uses, 2.7 creatures, worth 3939 | before -13 uses, 3.3, +1.5% | after -13 uses, 3.3, +2.5%
+ours +24      cooldown  30 s | when ready  358 uses, 2.8 creatures, worth 11796 | before -34 uses, 3.0, -3.0% | after +0 uses, 2.8, -0.0%
+ours +24      cooldown  60 s | when ready  198 uses, 2.6 creatures, worth 6185 | before -18 uses, 2.8, -0.7% | after -1 uses, 2.6, +0.6%
+ours +24      cooldown  90 s | when ready  139 uses, 2.3 creatures, worth 4068 | before -15 uses, 2.6, +2.5% | after -16 uses, 2.6, +2.7%
+ours +24      cooldown 120 s | when ready  112 uses, 2.2 creatures, worth 3266 | before -13 uses, 2.6, +2.6% | after -13 uses, 2.6, +4.1%

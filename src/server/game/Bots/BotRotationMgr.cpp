@@ -1100,8 +1100,10 @@ namespace BotRotationDsl
         { "lust_caster",             G_LustCaster,           false },
         // The bot's party has planned its raid haste for a fight the damage potion would not be back for (`BotLustOrders`).
         { "potion_waits_for_lust",   G_PotionWaitsForLust,   false },
-        // The bot's party stands in a small trash fight with a far larger one seconds away (`BotLustOrders::BurstWaits`).
+        // The bot's party keeps a ready major cooldown (90 s; `burst_waits`: the cooldown of the spell in the argument) for a stand:
+        // the pack does not stand yet, or a later fight is worth the wait (`BotLustOrders::BurstWaits`).
         { "burst_waits_for_stand",   G_BurstWaitsForStand,   false },
+        { "burst_waits",             G_BurstWaits,           false, 1 },
         // The bot fights a boss: its instance's encounter is in progress, or its victim is a boss creature or
         // (outside a raid) has ten times the bot's maximum health.
         { "boss_fight",              G_BossFight,            false },
@@ -3647,7 +3649,9 @@ namespace BotRotationDsl
                 }
                 case G_LustCaster:          return Value::Num(IsGroupLustCaster(bot) ? 1 : 0);
                 case G_PotionWaitsForLust:  return Value::Num(BotLustOrders::PotionWaits(bot) ? 1 : 0);
-                case G_BurstWaitsForStand:  return Value::Num(BotLustOrders::BurstWaits(bot) ? 1 : 0);
+                case G_BurstWaitsForStand:  return Value::Num(BotLustOrders::BurstWaits(bot, 0) ? 1 : 0);
+                case G_BurstWaits:
+                    return Value::Num(!node.Args.empty() && BotLustOrders::BurstWaits(bot, uint32(EvalNumber(*node.Args[0], ctx, element))) ? 1 : 0);
                 case G_BossFight:           return Value::Num(InBossFight(bot, ctx.UnitFor(TargetKind::Victim)) ? 1 : 0);
                 case G_EncounterInProgress:
                 {
