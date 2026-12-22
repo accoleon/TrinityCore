@@ -49,7 +49,7 @@ class Unit;
 ///
 /// Survival: the chance that a member dies before the kill, under `MAX_DEATH_CHANCE`. Each creature alive hits the members at its entry's rates
 /// (`bot_gather_incoming`, per entry and key level: damage a creature-second on the tank and on the other members), times the
-/// party's learned share that reaches health (the tank's Stagger and absorbs), and every second's loss over the pools adds its chance of a
+/// party's learned share that reaches health (the tank's Stagger and absorbs), and every second's loss beyond the healing adds its chance of a
 /// death (`BotGatherProjection::DeathsPerSec`). A member's own healing follows the damage the party deals; the rest is the need the party's
 /// healing capacity answers, and what the capacity misses empties the pools (`BotGatherProjection`). The interruptible casts of the creatures are walked one by one against the party's interrupts and stops
 /// (`BotGatherProjection::CastClock`): what finishes takes health, gives the creatures health back or takes control. A waypoint patrol that walks into the fight counts from the second it arrives. Creatures the party still
@@ -62,8 +62,11 @@ class Unit;
 /// lost by stacked count. At its end (`Bot.Dungeon.GatherLearn` 0: the rows stay as they were loaded) the entry rows (shared by every party, written back as `source` = 'learned'), the
 /// party's reach shares, healing, shares and curve move toward what was seen.
 ///
+/// The entry rows are every party's. What depends on who fights has rows of its own: the tank's by its specialization and key level
+/// (`bot_gather_tank`), the healing and the other members' loss by the healer's (`bot_gather_healer`); a fight writes back only its own.
+///
 /// Rows: `Group.pull.capacity` result `decide` (every candidate's size, projected kill, survival and chance of a death, the weakest member, the
-/// chosen size and the reason; `members` the chosen candidate's projection per member), `outcome` (the decision's projected
+/// chosen size and the reason; `refused` each pack left with its entries and why; `members` the chosen candidate's projection per member), `outcome` (the decision's projected
 /// against measured kill time, incoming and damage; `members` each member's lowest health and death time), `learn` (a
 /// segment's measurement and the model after it) and `incoming` (one entry row's update).
 class TC_GAME_API BotGatherCapacity
@@ -80,8 +83,11 @@ public:
         std::array<double, CURVE_MAX + 1> CurveSec = { };
         double DrawSec = 0.0;           // from the first creature fighting to the gather stacked on the tank
         double DrawWeight = 0.0;
-        double TankReach = 0.0;         // the tank's health lost over the raw incoming its rows project
+        uint32 TankSpec = 0;            // whose row Tank is (`bot_gather_tank`): another tank starts from its own
+        BotGatherProjection::TankKit Tank;
         double TankReachWeight = 0.0;
+        uint32 HealerSpec = 0;          // whose row the healing, OtherReach and OtherSpread are (`bot_gather_healer`)
+        double OtherSpread = 0.0;       // `TankKit::Spread` of a member beside the tank
         double OtherReach = 0.0;        // the same for the other members
         double OtherReachWeight = 0.0;
         double InflowPerHealth = 0.0;   // raw tank incoming a second per unit of maximum health: the fallback for an entry without a row
@@ -91,9 +97,8 @@ public:
         double TankSelfWeight = 0.0;
         double OtherSelf = 0.0;         // the same for the other members
         double OtherSelfWeight = 0.0;
-        double TankOwn = 1.0;           // the tank's own healing, overhealing included, over `BotGatherProjection::OwnHealing`
-        double TankOwnWeight = 0.0;
-        double OtherOwn = 1.0;          // the same for the other members together
+        double TankOwnWeight = 0.0;     // of Tank.HealTaken
+        double OtherOwn = 1.0;          // the other members' own healing together, overhealing included, over `BotGatherProjection::OwnHealing`
         double OtherOwnWeight = 0.0;
         double MaxChance = BotGatherProjection::MAX_DEATH_CHANCE;   // the chance of a death this fight may have
         double Scale = 1.0;             // of MaxChance, what the party lives with: a wipe on a chosen gather shrinks it, a kill without a death grows it
@@ -240,7 +245,7 @@ public:
     static bool TankIncoming(uint32 entry, uint32 key, double& perSec, double* others = nullptr);
     /// The damage a second each of \a creatures stacked creatures takes from \a bot's \a members, by the party's fitted curve.
     static double DamagePerCreature(Player* bot, std::vector<Player*> const& members, std::size_t creatures);
-    /// Read `characters.bot_gather_incoming` (boot).
+    /// Read `characters.bot_gather_incoming`, `bot_gather_tank` and `bot_gather_healer` (boot).
     static void LoadIncoming();
     /// True while \a group's open decision is `forced` (its creatures in \a creatures when given).
     static bool ForcedFight(BotInstanceController& controller, ObjectGuid group, std::set<ObjectGuid> const** creatures = nullptr);

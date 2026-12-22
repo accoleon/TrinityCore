@@ -41,19 +41,14 @@
 namespace BotGatherProjection
 {
     constexpr double FOCUS_SHARE = 0.3;     // the strikes' part of the party's damage, on the creature with the most health
-    // A party's first death is a matter of chance: hits that seldom meet on one member, not a pool that runs dry on average. Its chance a
-    // second is OTHER_DEATHS times the square of the share of its health a member other than the tank loses a second (the mean of them), and
-    // TANK_DEATHS times the square of the tank's, healing not counted: twice the creatures on the same members are more than twice as deadly.
-    // A pool below POOL_FLOOR of its maximum counts as POOL_FLOOR of it. While the party's haste runs HASTE_DEATHS of the chance is left: it
-    // heals faster and has its cooldowns out. What the party has ready at the stand takes its part of the chance for SAVES_SEC from it:
-    // exp(-MAJOR_SAVES) is left with every damage dealer's major cooldown, exp(-GROUP_SAVES) with every group cooldown. Before the stand they
-    // are not out, and a longer fight outlasts them. Fitted to recorded gathers, by whether a member died in them.
-    constexpr double OTHER_DEATHS = 0.05;
-    constexpr double TANK_DEATHS = 0.41;
-    constexpr double MAJOR_SAVES = 1.14;
-    constexpr double GROUP_SAVES = 0.80;
-    constexpr double SAVES_SEC = 90.0;
-    constexpr double HASTE_DEATHS = 0.25;
+    // A party's first death is a matter of chance: hits that meet on one member before the healing answers them. What the members lose is
+    // answered on average (healing beyond the loss is overhealing), so a member's chance a second is DEATHS times the mean square of the share
+    // of its health it loses beyond its healing over 5 s (`BeyondSquared`): the loss the healing misses, and the scatter of the blows round
+    // their mean, each creature's on its own. A pool below POOL_FLOOR of its maximum counts as POOL_FLOOR of it. Fitted by maximum likelihood
+    // to the first deaths of recorded gathers of two groups; a haste, a major or a group cooldown that is ready took nothing more from the
+    // chance than the faster kill does.
+    constexpr double OTHER_DEATHS = 12.0;
+    constexpr double TANK_DEATHS = 1.6;
     constexpr double POOL_FLOOR = 0.5;
     // The projected healing is a mean, so an empty projected pool is not a death; a pool this many maximums below empty is: the members
     // cannot be healed through the fight.
@@ -61,18 +56,17 @@ namespace BotGatherProjection
     // Casts that strike every member at once and land together leave the healer no one to choose: a member keeps its health and what it is
     // healed meanwhile, together this many maximums.
     constexpr double PARTY_SPIKE_POOLS = 1.5;
-    // The party lives through a fight while the chance of a death over all of it stays under this.
-    constexpr double MAX_DEATH_CHANCE = 0.25;
+    // The party takes a fight while the chance of a death over all of it stays under this: with it as many recorded gathers are called right as
+    // with any lower limit down to 0.3, and gathers with this chance are what the parties did fight.
+    constexpr double MAX_DEATH_CHANCE = 0.40;
     // A pull brought to a fight has less to gain: it saves the last creatures' seconds, which a wipe costs several times over.
-    constexpr double OVERLAP_MAX_DEATH_CHANCE = 0.20;
+    constexpr double OVERLAP_MAX_DEATH_CHANCE = 0.32;
     // The share of the stand's loss the tank takes from the creatures it draws until the stand: they run after it, and its
     // Stagger pays out later.
     constexpr double DRAW_TANK_SHARE = 0.35;
-    // The members' own healing (Leech, talents, brews, the healer's spells on itself) follows the damage the party deals, not the
-    // loss it answers: the tank's is OWN_TANK of that damage, the others' together OWN_OTHER of the damage on one creature times
-    // the damage over that to the OWN_OTHER_EXP, overhealing included (at full health it is lost). Until the stand it gives
-    // DRAW_OWN_SHARE of the stand's.
-    constexpr double OWN_TANK = 0.095;
+    // The own healing (Leech, talents, the healer's spells on itself) of the members beside the tank follows the damage the party deals, not
+    // the loss it answers: together it is OWN_OTHER of the damage on one creature times the damage over that to the OWN_OTHER_EXP,
+    // overhealing included (at full health it is lost). Until the stand it gives DRAW_OWN_SHARE of the stand's. The tank's is its `TankKit`'s.
     constexpr double OWN_OTHER = 0.135;
     constexpr double OWN_OTHER_EXP = 0.75;
     constexpr double DRAW_OWN_SHARE = 0.35;
@@ -99,6 +93,9 @@ namespace BotGatherProjection
     }
 
     inline double AoeFactor(double n, double exp) { return n <= 1.0 ? std::max(n, 0.0) : std::pow(n, exp); }
+
+    /// The seconds the tank needs from one pack to the next, \a yd apart: it draws the next one from \a tagYd, and its creatures run to it.
+    inline double WalkSec(double yd, double tagYd, double ydPerSec) { return std::max(0.0, yd - tagYd) / ydPerSec; }
 
     /// Creatures one summons while it lives and fights: \a Count of them \a FirstSec after it is in the fight, then as many every
     /// \a RepeatSec (a prison comes on every member at once).
@@ -167,7 +164,6 @@ namespace BotGatherProjection
         double AfterOom = 0.0;
         double MaxChance = MAX_DEATH_CHANCE;    // the chance of a death `Step` lets the party live with
         CastAnswer Answer;          // the party's interrupts and stops
-        double GroupReady = 0.0;    // of the members' group cooldowns, the share ready at the stand
         std::vector<BotEnrageRules::Remover> Removers;  // what takes an enrage off (`Remover::Reach` is not read: every bearer is in reach)
     };
 
@@ -352,30 +348,54 @@ namespace BotGatherProjection
         return Walk(fight, std::move(targets), lethal, [](double, std::vector<Target> const&, std::size_t, std::size_t, double, CastClock const&) { });
     }
 
-    /// The own healing a second of the tank, or of the other members together, while the party deals \a damage a second and
-    /// would deal \a d1 on one creature.
-    inline double OwnHealing(bool tank, double damage, double d1)
+    /// The own healing a second of the members beside the tank together, while the party deals \a damage a second and would deal \a d1 on
+    /// one creature.
+    inline double OwnHealing(double damage, double d1)
     {
-        if (damage <= 0.0 || d1 <= 0.0)
-            return 0.0;
-        return tank ? OWN_TANK * damage : OWN_OTHER * d1 * std::pow(damage / d1, OWN_OTHER_EXP);
+        return damage <= 0.0 || d1 <= 0.0 ? 0.0 : OWN_OTHER * d1 * std::pow(damage / d1, OWN_OTHER_EXP);
+    }
+
+    /// What a tank of one specialization makes of the damage its creatures' rows give, one row of `bot_gather_tank`. The entry rows are every
+    /// tank's: what armor, avoidance, shields and deferral do to them is here and nowhere else.
+    struct TankKit
+    {
+        double Raw = 1.0;           // its damage after armor and avoidance, before its absorbs, over the rows'
+        double Reach = 0.0;         // its health lost over the rows' damage
+        double HealTaken = 0.0;     // its own healing, overhealing included: of the rows' damage (Death Strike),
+        double HealDealt = 0.0;     // of the party's damage (Leech),
+        double HealHealth = 0.0;    // and of its maximum health a second (a heal on a cooldown)
+        double Spread = 0.0;        // the deviation over 5 s of one creature's part of its loss less the healing, over that part's mean
+
+        double Healing(double rows, double damage, double maxHealth) const { return HealTaken * rows + HealDealt * damage + HealHealth * maxHealth; }
+    };
+
+    /// The mean of the square of what a value of mean \a mean and deviation \a deviation (normally distributed) is above 0.
+    inline double BeyondSquared(double mean, double deviation)
+    {
+        if (deviation <= 0.0)
+            return mean > 0.0 ? mean * mean : 0.0;
+        double const z = mean / deviation;
+        return (mean * mean + deviation * deviation) * 0.5 * std::erfc(-z / std::sqrt(2.0))
+            + mean * deviation * std::exp(-0.5 * z * z) / std::sqrt(2.0 * std::acos(-1.0));
     }
 
     /// One living member: its health now and at most, the part of the raw incoming that reaches it (of the tank's, or of what
-    /// all others take), its own healing over `OwnHealing`'s, its part of the party's chances of a death (their sum over the fight), and the second
-    /// at which the party's pass `Fight::MaxChance` when its own part is the largest (else -1).
-    struct Body { bool Tank = false; double Pool = 0.0; double MaxPool = 0.0; double Reach = 0.0; double Own = 1.0; double Deaths = 0.0; double Survival = -1.0; };
+    /// all others take), its own healing over `OwnHealing`'s or its kit's, the kit of a tank (`Reach` stands for the kit's; of another member only `Spread` counts), its part of the
+    /// party's chances of a death (their sum over the fight), and the second at which the party's pass `Fight::MaxChance` when its own part is
+    /// the largest (else -1).
+    struct Body { bool Tank = false; double Pool = 0.0; double MaxPool = 0.0; double Reach = 0.0; double Own = 1.0; TankKit Kit; double Deaths = 0.0; double Survival = -1.0; };
 
     /// The chance of a death over a time whose chances a second add up to \a deaths.
     inline double DeathChance(double deaths) { return 1.0 - std::exp(-deaths); }
 
-    /// The chance a second that \a body, one of \a others members beside the tank or the tank, dies while it loses \a loss health a second.
-    inline double DeathsPerSec(Body const& body, double loss, std::size_t others)
+    /// The chance a second that \a body, one of \a others members beside the tank or the tank, dies while it loses \a loss health a second with
+    /// \a deviation over 5 s and \a healing answers it (its own and the others').
+    inline double DeathsPerSec(Body const& body, double loss, double healing, double deviation, std::size_t others)
     {
         if (body.Pool < -POOL_DEFICIT * body.MaxPool)
             return std::numeric_limits<double>::infinity();
-        double const share = loss / std::max(body.Pool, POOL_FLOOR * body.MaxPool);
-        return (body.Tank ? TANK_DEATHS : OTHER_DEATHS / double(std::max<std::size_t>(others, 1))) * share * share;
+        double const pool = std::max(body.Pool, POOL_FLOOR * body.MaxPool);
+        return (body.Tank ? TANK_DEATHS : OTHER_DEATHS / double(std::max<std::size_t>(others, 1))) * BeyondSquared(std::max(0.0, loss - healing), deviation) / (pool * pool);
     }
 
     /// The least health of a member other than the tank: a spike of that size alone takes a whole pool.
@@ -418,42 +438,38 @@ namespace BotGatherProjection
     {
         int first = -1;
         double deaths = 0.0;
-        double const ready = std::exp(-MAJOR_SAVES * fight.Burst.Ready - GROUP_SAVES * fight.GroupReady);
         std::size_t const others = std::max<std::size_t>(1, std::count_if(bodies.begin(), bodies.end(), [](Body const& b) { return !b.Tank; }));
         std::vector<double> need(bodies.size()), loss(bodies.size()), own(bodies.size());
         SimResult const result = Walk(fight, std::move(targets), LethalSpike(bodies),
             [&](double t, std::vector<Target> const& creatures, std::size_t alive, std::size_t reach, double pace, CastClock const& casts)
         {
             bool const draws = t < fight.DrawSec;
-            double tankRate = 0.0, otherRate = 0.0;
+            double tankRate = 0.0, otherRate = 0.0, tankSquares = 0.0, otherSquares = 0.0;
             for (Target const& target : creatures)
             {
                 if (target.Health <= 0.0 || target.ArriveSec > t)
                     continue;
-                tankRate += target.Tank * target.Enraged() * (draws && target.Drawn ? DRAW_TANK_SHARE : 1.0);
-                otherRate += target.Other * target.Enraged();
+                double const tank = target.Tank * target.Enraged() * (draws && target.Drawn ? DRAW_TANK_SHARE : 1.0), other = target.Other * target.Enraged();
+                tankRate += tank;
+                otherRate += other;
+                tankSquares += tank * tank;
+                otherSquares += other * other;
             }
 
-            auto const ownHealing = [&](bool tank)
-            {
-                double const now = OwnHealing(tank, fight.D1 * pace, fight.D1);
-                if (alive == reach)
-                    return now;
-                return now + DRAW_OWN_SHARE * (OwnHealing(tank, fight.D1 * Pace(fight, alive, 0.0), fight.D1)
-                    - OwnHealing(tank, fight.D1 * Pace(fight, reach, 0.0), fight.D1));
-            };
-            double const ownTank = ownHealing(true), ownOthers = ownHealing(false) / double(others);
+            double const damage = fight.D1 * pace;
+            double ownOthers = OwnHealing(damage, fight.D1) / double(others);
+            if (alive != reach)
+                ownOthers += DRAW_OWN_SHARE * (OwnHealing(fight.D1 * Pace(fight, alive, 0.0), fight.D1)
+                    - OwnHealing(fight.D1 * Pace(fight, reach, 0.0), fight.D1)) / double(others);
             double needSum = 0.0, missing = 0.0;
             for (std::size_t i = 0; i < bodies.size(); ++i)
             {
                 loss[i] = (bodies[i].Tank ? tankRate : otherRate) * bodies[i].Reach + (bodies[i].Tank ? casts.TankLoss() : casts.OtherLoss());
-                own[i] = (bodies[i].Tank ? ownTank : ownOthers) * bodies[i].Own;
+                own[i] = (bodies[i].Tank ? bodies[i].Kit.Healing(tankRate, reach ? damage : 0.0, bodies[i].MaxPool) : ownOthers) * bodies[i].Own;
                 need[i] = std::max(0.0, loss[i] - own[i]);
                 missing += bodies[i].MaxPool - bodies[i].Pool;
                 needSum += need[i];
             }
-            double const begun = t >= fight.DrawSec && t < fight.DrawSec + SAVES_SEC ? ready : 1.0;
-            bool const hasted = fight.Lust && t >= fight.DrawSec && t < fight.DrawSec + LUST_SEC;
             double const heal = (fight.OomSec >= 0.0 && t > fight.OomSec ? fight.AfterOom : fight.Heal) * (1.0 - casts.Controlled());
             for (std::size_t i = 0; i < bodies.size(); ++i)
             {
@@ -461,7 +477,10 @@ namespace BotGatherProjection
                 double const given = heal < needSum ? heal * need[i] / needSum
                     : need[i] + (missing > 0.0 ? (heal - needSum) * (body.MaxPool - body.Pool) / missing : 0.0);
                 body.Pool = std::min(body.MaxPool, body.Pool + (own[i] + given - loss[i]) * SIM_STEP_SEC);
-                double const now = DeathsPerSec(body, loss[i], others) * (hasted ? HASTE_DEATHS : 1.0) * begun * SIM_STEP_SEC;
+                double const answered = own[i] + (heal < needSum ? given : need[i]);
+                double const cast = body.Tank ? casts.TankLoss() : casts.OtherLoss();
+                double const deviation = body.Kit.Spread * std::sqrt((body.Tank ? tankSquares : otherSquares) * body.Reach * body.Reach + cast * cast);
+                double const now = DeathsPerSec(body, loss[i], answered, deviation, others) * SIM_STEP_SEC;
                 body.Deaths += now;
                 deaths += now;
             }

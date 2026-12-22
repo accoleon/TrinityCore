@@ -30,11 +30,36 @@ namespace
     Target Tender(double arrive = 0.0) { return { 24.7e6, 241814, 49.6e3, 1.2e3, 313e3, arrive }; }
     Target Spirit(double arrive = 0.0) { return { 40.8e6, 245855, 163.5e3, 153.7e3, 1268e3, arrive }; }
 
+    // The rows of `bot_gather_tank` and what a group's own recorded gathers give: raw share, reach, healing of the rows' damage, of the
+    // party's, of its health, spread.
+    constexpr TankKit BLOOD = { 0.66, 0.30, 0.31, 0.052, 0.0, 0.90 };
+    constexpr TankKit BLOOD_LOG = { 0.66, 0.26, 0.32, 0.025, 0.0, 1.24 };
+    constexpr TankKit BREWMASTER = { 1.60, 0.33, 0.30, 0.041, 0.0, 0.58 };
+
+    /// The chance of a death in \a fight for a tank of \a kit and four others who lose \a reach of the rows' damage with \a spread.
+    double Chance(Fight const& fight, std::vector<Target> targets, TankKit const& kit, double tankPool, double reach, double spread, double otherPool, double* tank = nullptr)
+    {
+        std::vector<Body> bodies = { { true, tankPool, tankPool, kit.Reach, 1.0, kit } };
+        TankKit member;
+        member.Spread = spread;
+        for (int i = 0; i < 4; ++i)
+            bodies.push_back({ false, otherPool, otherPool, reach / 4.0, 1.0, member });
+        Step(fight, std::move(targets), bodies);
+        double deaths = 0.0;
+        for (Body const& body : bodies)
+            deaths += body.Deaths;
+        if (tank)
+            *tank = DeathChance(bodies[0].Deaths);
+        return DeathChance(deaths);
+    }
+
     std::vector<Body> Party(double tankReach, double otherReach, double tankOwn = 1.0, double otherOwn = 1.0)
     {
-        std::vector<Body> bodies = { { true, 1.465e6, 1.465e6, tankReach, tankOwn } };
+        std::vector<Body> bodies = { { true, 1.465e6, 1.465e6, tankReach, tankOwn, BREWMASTER } };
+        TankKit member;
+        member.Spread = 1.0;
         for (double const pool : { 1.05e6, 1.10e6, 1.146e6, 1.0e6 })
-            bodies.push_back({ false, pool, pool, otherReach / 4.0, otherOwn });
+            bodies.push_back({ false, pool, pool, otherReach / 4.0, otherOwn, member });
         return bodies;
     }
 
@@ -68,28 +93,23 @@ namespace
             target.Other *= rate * keyRate;
             draw = std::max(draw, target.ArriveSec + 4.0);
         }
-        Fight fight = Of(1.03e6, 0.45, 202e3, true);
+        Fight fight = Of(1.03e6, 0.45, 283e3, true);
         fight.DrawSec = draw;
-        std::vector<Body> bodies = { { true, 1.464e6, 1.464e6, 0.37 } };
-        for (double const pool : { 1.145e6, 0.954e6, 1.0e6, 0.91e6 })
-            bodies.push_back({ false, pool, pool, 0.25 });
-        Step(fight, all, bodies);
-        double deaths = 0.0;
-        for (Body const& body : bodies)
-            deaths += body.Deaths;
-        return DeathChance(deaths);
+        return Chance(fight, all, BREWMASTER, 1.464e6, 0.70, 1.0, 1.0e6);
     }
 }
 
-TEST_CASE("BotGatherProjection: the first gather at +24 is nine creatures, and a row's scatter does not change it", "[bots][gather]")
+TEST_CASE("BotGatherProjection: a Brewmaster's first gather at +24 is part of the hall, and a row's scatter does not change it", "[bots][gather]")
 {
-    CHECK(FirstGather(9) < MAX_DEATH_CHANCE);
-    CHECK(FirstGather(14) > MAX_DEATH_CHANCE);
-    // The rows of three waves lay within a fifth of each other; a fifth less leaves room for fourteen.
+    CHECK(FirstGather(14) < MAX_DEATH_CHANCE);
+    CHECK(FirstGather(17) > MAX_DEATH_CHANCE);
+    // At +20 the party takes it whole.
+    CHECK(FirstGather(17, 1.0, 0.683) < MAX_DEATH_CHANCE);
+    // Recorded rates of one entry lie within a fifth of each other.
     for (double const rate : { 0.8, 0.9, 1.1, 1.2 })
     {
         CHECK(FirstGather(9, rate) < MAX_DEATH_CHANCE);
-        CHECK((rate < 1.0 || FirstGather(14, rate) > MAX_DEATH_CHANCE));
+        CHECK((rate < 1.0 || FirstGather(17, rate) > MAX_DEATH_CHANCE));
     }
     // 1.4 percent, which cut the gather from 9 to 4 creatures while one sample of one member decided, moves the chance by about as much.
     CHECK(FirstGather(9, 1.014) - FirstGather(9) < 0.01);
@@ -109,47 +129,116 @@ TEST_CASE("BotGatherProjection: the chance of a death rises with the gather and 
     CHECK(FirstGather(17, 1.0, 0.263) < MAX_DEATH_CHANCE);
 }
 
-TEST_CASE("BotGatherProjection: what a party has ready takes its part of the chance from the stand on", "[bots][gather]")
+TEST_CASE("BotGatherProjection: the mean square of what a loss is beyond its healing", "[bots][gather]")
 {
-    auto const deaths = [](double drawSec, double major, double group)
-    {
-        Fight fight = Of(1.03e6, 0.45, 202e3);
-        fight.DrawSec = drawSec;
-        fight.Burst = { 0.0, major };
-        fight.GroupReady = group;
-        std::vector<Body> bodies = Party(0.37, 1.0);
-        Target one = Yearling(), two = Yearling();
-        SimResult walked;
-        Step(fight, { one, two }, bodies, &walked);
-        REQUIRE(walked.KillSec < drawSec + SAVES_SEC);
-        double sum = 0.0;
-        for (Body const& body : bodies)
-            sum += body.Deaths;
-        return sum;
-    };
-    double const none = deaths(0.0, 0.0, 0.0);
-    CHECK(deaths(0.0, 1.0, 0.0) == Catch::Approx(none * std::exp(-MAJOR_SAVES)));
-    CHECK(deaths(0.0, 0.0, 1.0) == Catch::Approx(none * std::exp(-GROUP_SAVES)));
-    // The draw's part of the chance stays whole.
-    double const drawn = deaths(20.0, 0.0, 0.0) - none;
-    CHECK(deaths(20.0, 1.0, 0.0) > none * std::exp(-MAJOR_SAVES) + 0.9 * drawn);
+    CHECK(BeyondSquared(3.0, 0.0) == 9.0);
+    CHECK(BeyondSquared(-3.0, 0.0) == 0.0);
+    CHECK(BeyondSquared(0.0, 2.0) == Catch::Approx(2.0));
+    // Far above 0 it is the whole square, far below nothing.
+    CHECK(BeyondSquared(100.0, 2.0) == Catch::Approx(10004.0));
+    CHECK(BeyondSquared(-100.0, 2.0) < 1.0e-6);
 }
 
 TEST_CASE("BotGatherProjection: a member's chance to die a second", "[bots][gather]")
 {
     Body other = { false, 1000.0, 1000.0 };
-    CHECK(DeathsPerSec(other, 100.0, 1) == Catch::Approx(OTHER_DEATHS * 0.01));
+    CHECK(DeathsPerSec(other, 100.0, 0.0, 0.0, 1) == Catch::Approx(OTHER_DEATHS * 0.01));
+    // Healing answers the loss; more than the loss is overhealing, and the scatter stays.
+    CHECK(DeathsPerSec(other, 100.0, 100.0, 0.0, 1) == 0.0);
+    CHECK(DeathsPerSec(other, 100.0, 100.0, 50.0, 1) == Catch::Approx(OTHER_DEATHS * 0.5 * 0.0025));
+    CHECK(DeathsPerSec(other, 100.0, 300.0, 50.0, 1) == Catch::Approx(DeathsPerSec(other, 100.0, 100.0, 50.0, 1)));
     // The mean of the members: four of them hurt alike are one chance.
-    CHECK(4.0 * DeathsPerSec(other, 100.0, 4) == Catch::Approx(DeathsPerSec(other, 100.0, 1)));
+    CHECK(4.0 * DeathsPerSec(other, 100.0, 0.0, 0.0, 4) == Catch::Approx(DeathsPerSec(other, 100.0, 0.0, 0.0, 1)));
     // What it has counts, down to POOL_FLOOR of its maximum: one sample at low health is not an end.
     other.Pool = 800.0;
-    CHECK(DeathsPerSec(other, 100.0, 1) == Catch::Approx(OTHER_DEATHS * 0.125 * 0.125));
+    CHECK(DeathsPerSec(other, 100.0, 0.0, 0.0, 1) == Catch::Approx(OTHER_DEATHS * 0.125 * 0.125));
     other.Pool = 100.0;
-    CHECK(DeathsPerSec(other, 100.0, 1) == Catch::Approx(OTHER_DEATHS * 0.01 / (POOL_FLOOR * POOL_FLOOR)));
-    Body const tank = { true, 1000.0, 1000.0 };
-    CHECK(DeathsPerSec(tank, 200.0, 4) == Catch::Approx(4.0 * DeathsPerSec(tank, 100.0, 4)));
+    CHECK(DeathsPerSec(other, 100.0, 0.0, 0.0, 1) == Catch::Approx(OTHER_DEATHS * 0.01 / (POOL_FLOOR * POOL_FLOOR)));
     CHECK(DeathChance(0.0) == 0.0);
     CHECK(DeathChance(1.0e9) == Catch::Approx(1.0));
+}
+
+TEST_CASE("BotGatherProjection: creatures' blows scatter on their own", "[bots][gather]")
+{
+    // Nine creatures against one that hits for as much as they do: the same loss, all of it answered, a ninth of the chance.
+    auto const chance = [](std::size_t count, double rate)
+    {
+        std::vector<Target> targets(count);
+        for (Target& target : targets)
+        {
+            target.Health = 1.0e15;
+            target.Tank = rate;
+            target.Drawn = false;
+        }
+        Fight fight = Of(1.0, 0.0, 1.0e9);
+        std::vector<Body> bodies = { { true, 1.0e6, 1.0e6, 1.0, 1.0, { 1.0, 1.0, 0.0, 0.0, 0.0, 0.9 } } };
+        Step(fight, targets, bodies);
+        return bodies[0].Deaths;
+    };
+    CHECK(chance(1, 9.0e4) == Catch::Approx(9.0 * chance(9, 1.0e4)));
+}
+
+TEST_CASE("BotGatherProjection: the tank draws the next pack from its ability's range", "[bots][gather]")
+{
+    CHECK(WalkSec(70.0, 30.0, 8.0) == Catch::Approx(5.0));
+    CHECK(WalkSec(20.0, 30.0, 8.0) == 0.0);
+}
+
+TEST_CASE("BotGatherProjection: a tank's own healing by its kit", "[bots][gather]")
+{
+    CHECK(BLOOD.Healing(1.0e6, 2.0e6, 1.5e6) == Catch::Approx(414e3));
+    TankKit const bear = { 0.66, 0.66, 0.0, 0.0, 0.0067, 0.9 };
+    CHECK(bear.Healing(1.0e6, 2.0e6, 1.0e6) == Catch::Approx(6.7e3));
+}
+
+namespace
+{
+    /// A gather of a logged Blood group at +24 as its log gives it: the rates of the creatures on that group, its curve, its healing, its health.
+    double Logged(std::vector<Target> targets, bool lust, double ready, double* tank = nullptr)
+    {
+        Fight fight = Of(1.23e6, 0.52, 283e3, lust);
+        fight.DrawSec = 4.0;
+        for (Target const& target : targets)
+            fight.DrawSec = std::max(fight.DrawSec, target.ArriveSec + 4.0);
+        fight.Burst = { BURST_GAIN, ready };
+        return Chance(fight, std::move(targets), BLOOD_LOG, 1.75e6, 0.76, 1.14, 1.07e6, tank);
+    }
+    Target LogGatherer(double arrive) { return { 27.3e6, 241813, 68e3, 19e3, 418e3, arrive }; }
+    Target LogMatriarch(double arrive) { return { 31.3e6, 241808, 107e3, 0.0, 0.0, arrive }; }
+    Target LogYearling(double arrive) { return { 6.5e6, 241809, 30e3, 0.0, 0.0, arrive }; }
+    Target LogStriker(double arrive) { return { 24.5e6, 241816, 70e3, 61e3, 1071e3, arrive }; }
+    Target LogTender(double arrive) { return { 24.7e6, 241814, 41e3, 4e3, 313e3, arrive }; }
+    Target LogSpirit(double arrive) { return { 40.8e6, 245855, 135e3, 144e3, 1268e3, arrive }; }
+
+    std::vector<Target> LogFirst()
+    {
+        return { LogGatherer(0), LogGatherer(0.8), LogGatherer(6.1), LogStriker(6.5), LogMatriarch(11.6), LogYearling(12.2), LogYearling(12.5), LogStriker(13.1),
+            LogStriker(13.1), LogGatherer(19.5), LogTender(19.8), LogGatherer(19.8), LogGatherer(21.7), LogGatherer(22.1), LogTender(22.1) };
+    }
+}
+
+TEST_CASE("BotGatherProjection: a logged group's gathers are taken with its own numbers", "[bots][gather]")
+{
+    CHECK(Logged(LogFirst(), true, 1.0) < MAX_DEATH_CHANCE);
+    CHECK(Logged({ LogMatriarch(0), LogYearling(0.9), LogYearling(0.9), LogYearling(1.1), LogYearling(1.1), LogSpirit(6.2), LogGatherer(6.2), LogTender(6.2),
+        LogGatherer(7.4) }, false, 1.0) < MAX_DEATH_CHANCE);
+    CHECK(Logged({ LogGatherer(0), LogMatriarch(2.1), LogYearling(5.5), LogYearling(5.5), LogYearling(5.5), LogYearling(5.5), LogGatherer(20.9), LogGatherer(20.9),
+        LogGatherer(21.9), LogTender(21.9), LogGatherer(22.8), LogTender(24.8), LogGatherer(25.7), LogStriker(25.7), LogStriker(26.3) }, false, 1.0) < MAX_DEATH_CHANCE);
+}
+
+TEST_CASE("BotGatherProjection: one group's rows do not answer for another", "[bots][gather]")
+{
+    // The same fifteen creatures at +24 for our party of the same classes, with its own rows, damage and health: refused, as its recorded first
+    // gathers of nine to twelve lost a member.
+    std::vector<Target> all = { Gatherer(0), Gatherer(0.8), Gatherer(6.1), Striker(6.5), Matriarch(11.6), Yearling(12.2), Yearling(12.5), Striker(13.1),
+        Striker(13.1), Gatherer(19.5), Tender(19.8), Gatherer(19.8), Gatherer(21.7), Gatherer(22.1), Tender(22.1) };
+    Fight fight = Of(1.03e6, 0.45, 262e3, true);
+    fight.DrawSec = 26.1;
+    double blood = 0.0, brewmaster = 0.0;
+    CHECK(Chance(fight, all, BLOOD, 1.45e6, 0.64, 1.59, 1.0e6, &blood) > MAX_DEATH_CHANCE);
+    Chance(fight, all, BREWMASTER, 1.45e6, 0.64, 1.59, 1.0e6, &brewmaster);
+    // Stagger spreads the blows out, so the Brewmaster's part of the chance is the smaller one.
+    CHECK(brewmaster < blood);
 }
 
 TEST_CASE("BotGatherProjection: a party that cannot be healed through a fight does not live through it", "[bots][gather]")
@@ -187,11 +276,10 @@ TEST_CASE("BotGatherProjection: a fight moves an entry's rate by a tenth at most
 
 TEST_CASE("BotGatherProjection: own healing follows the party's damage", "[bots][gather]")
 {
-    CHECK(OwnHealing(true, 2.0e6, 1.0e6) == Catch::Approx(2.0 * OwnHealing(true, 1.0e6, 1.0e6)));
-    double const one = OwnHealing(false, 1.0e6, 1.0e6), two = OwnHealing(false, 2.0e6, 1.0e6);
+    double const one = OwnHealing(1.0e6, 1.0e6), two = OwnHealing(2.0e6, 1.0e6);
     CHECK(two > one);
     CHECK(two < 2.0 * one);
-    CHECK(OwnHealing(false, 0.0, 1.0e6) == 0.0);
+    CHECK(OwnHealing(0.0, 1.0e6) == 0.0);
 }
 
 TEST_CASE("BotGatherProjection: the strikes go to the creature whose spike takes a whole pool, then to the largest", "[bots][gather]")
@@ -406,7 +494,7 @@ TEST_CASE("BotGatherProjection: Simulate and Step walk one clock", "[bots][gathe
 
 TEST_CASE("BotGatherProjection: only the brought creatures hit the tank at the draw's share", "[bots][gather]")
 {
-    // A tank with healing to spare: its chance until the stand is the square of the share.
+    // A tank whose loss is answered: its chance is that of the scatter, and until the stand the square of the share.
     auto const deaths = [](bool isDrawn)
     {
         Fight fight = Of(1.0e9, 0.6, 1.0e6);
@@ -415,7 +503,7 @@ TEST_CASE("BotGatherProjection: only the brought creatures hit the tank at the d
         target.Drawn = isDrawn;
         Target kept = { 1.0, 2, 0.0, 0.0, 0.0 };
         target.ArriveSec = kept.ArriveSec = 0.0;
-        std::vector<Body> bodies = { { true, 1000.0, 1000.0, 1.0, 0.0 } };
+        std::vector<Body> bodies = { { true, 1000.0, 1000.0, 1.0, 1.0, { 1.0, 1.0, 0.0, 0.0, 0.0, 1.0 } } };
         if (!isDrawn)
             target.Health = 1.0e12;
         fight.D1 = isDrawn ? 1.0e9 : 1.0;
@@ -424,8 +512,8 @@ TEST_CASE("BotGatherProjection: only the brought creatures hit the tank at the d
         Step(fight, { target, kept }, bodies, &walked);
         return bodies[0].Deaths / std::min(walked.KillSec, fight.DrawSec + SIM_HORIZON_SEC);
     };
-    CHECK(deaths(false) == Catch::Approx(TANK_DEATHS * 0.01).epsilon(0.15));
-    CHECK(deaths(true) == Catch::Approx(TANK_DEATHS * 0.01 * DRAW_TANK_SHARE * DRAW_TANK_SHARE).epsilon(0.3));
+    CHECK(deaths(false) == Catch::Approx(TANK_DEATHS * 0.5 * 0.01).epsilon(0.15));
+    CHECK(deaths(true) == Catch::Approx(TANK_DEATHS * 0.5 * 0.01 * DRAW_TANK_SHARE * DRAW_TANK_SHARE).epsilon(0.3));
 }
 
 TEST_CASE("BotGatherProjection: a pack brought to a running fight starts from the health the members have", "[bots][gather]")
@@ -605,7 +693,7 @@ TEST_CASE("A fight is placed by its creatures, and nothing is asked without a ne
     CHECK(FightPlace<int>(none, next, nullptr) == 2);
 }
 
-TEST_CASE("BotGatherProjection: the party's haste leaves a part of the chance", "[bots][gather]")
+TEST_CASE("BotGatherProjection: the party's haste shortens the fight and its chance", "[bots][gather]")
 {
     auto const deaths = [](bool lust, double health)
     {
@@ -614,13 +702,12 @@ TEST_CASE("BotGatherProjection: the party's haste leaves a part of the chance", 
             target.Health *= health;
         Fight fight = Of(1.03e6, 0.45, 202e3, lust);
         fight.DrawSec = 1.0;
-        std::vector<Body> bodies = { { true, 1.464e6, 1.464e6, 0.37 }, { false, 1.0e6, 1.0e6, 0.25 } };
+        std::vector<Body> bodies = { { true, 1.464e6, 1.464e6, 0.33, 1.0, BREWMASTER }, { false, 1.0e6, 1.0e6, 0.25 } };
         Step(fight, targets, bodies);
         return bodies[0].Deaths + bodies[1].Deaths;
     };
-    // A fight that ends within the haste has HASTE_DEATHS of it at most (the haste also shortens it).
     CHECK(deaths(true, 0.2) > 0.0);
-    CHECK(deaths(true, 0.2) < HASTE_DEATHS * deaths(false, 0.2) * 1.2);
+    CHECK(deaths(true, 0.2) < deaths(false, 0.2));
 }
 
 TEST_CASE("BotGatherProjection: a creature that may come counts with its chance", "[bots][gather]")
