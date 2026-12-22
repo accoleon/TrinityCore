@@ -18,6 +18,7 @@
 #include "BotEventLog.h"
 #include "BotConfig.h"
 #include "BotGuideMgr.h"
+#include "BotSpawnIndex.h"
 #include "BotNavLinks.h"
 #include "BotSteer.h"
 #include "BotMgr.h"
@@ -2771,26 +2772,17 @@ bool BotGuideMgr::FindTargetSnap(uint32 mapId, BotGuideStep const& step, float& 
     if (inserted)
     {
         SnapResult& r = it->second;
-        float best = range;
-        auto scan = [&](auto const& rows, std::vector<uint32> const& entries)
+        std::optional<BotSpawnIndex::Spawn> best = BotSpawnIndex::Creatures().Nearest(creatures, mapId, step.WorldX, step.WorldY, range);
+        float const objectRange = best ? std::hypot(best->X - step.WorldX, best->Y - step.WorldY) : range;
+        if (auto const object = BotSpawnIndex::GameObjects().Nearest(objects, mapId, step.WorldX, step.WorldY, objectRange))
+            best = object;
+        if (best)
         {
-            for (auto const& [spawnId, data] : rows)
-            {
-                if (data.mapId != mapId || std::find(entries.begin(), entries.end(), data.id) == entries.end())
-                    continue;
-                float const d = std::hypot(data.spawnPoint.GetPositionX() - step.WorldX, data.spawnPoint.GetPositionY() - step.WorldY);
-                if (d <= best)
-                {
-                    best = d;
-                    r.Found = true;
-                    r.X = data.spawnPoint.GetPositionX();
-                    r.Y = data.spawnPoint.GetPositionY();
-                    r.Z = data.spawnPoint.GetPositionZ();
-                }
-            }
-        };
-        scan(sObjectMgr->GetAllCreatureData(), creatures);
-        scan(sObjectMgr->GetAllGameObjectData(), objects);
+            r.Found = true;
+            r.X = best->X;
+            r.Y = best->Y;
+            r.Z = best->Z;
+        }
     }
     if (!it->second.Found)
         return false;

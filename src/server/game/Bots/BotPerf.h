@@ -51,6 +51,11 @@
  * clock read and no atomic write - about 0.18 ns per scope, the same as the empty loop (-O2). On: two steady_clock reads plus 4 relaxed atomic RMWs (calls, total, histogram,
  * a max load) per scope - about 42 ns per scope single-threaded, uncontended; the histogram/total cache lines are shared, so a hot timer entered from many map threads costs more).
  *
+ * One update that runs long is explained by a `BotPerf::StallTrace` (the world tick and each Map::Update):
+ *
+ *   BOTPERF_STACK <name> [map=<id>] at_ms=<monotonic> run_ms=<n> <offset> <offset> ...
+ *   BOTPERF_STALL <name> [map=<id>] end_ms=<monotonic> wall_ms=<n> cpu_ms=<n> queued_ms=<n> waits=<n> preempted=<n> <phase>=<ms> ...
+ *
  * Adding a timer: append an Id before COUNT and a name in `Name()` (BotPerf.cpp). No dynamic registration.
  */
 namespace BotPerf
@@ -392,6 +397,81 @@ namespace BotPerf
     private:
         Timer* _timer = nullptr;
         std::chrono::steady_clock::time_point _start;
+    };
+
+    /// CPU use of the calling thread since it started: its processor time and its context switches.
+    struct ThreadUse
+    {
+        uint64_t CpuNs = 0;
+        uint64_t Waits = 0;         // voluntary switches: the thread slept (a lock, a read, a query answer)
+        uint64_t Preempted = 0;     // involuntary switches: another thread took its processor
+        uint64_t QueuedNs = 0;      // ready to run but waiting for a processor (the kernel's run queue delay)
+    };
+
+    ThreadUse CurrentThreadUse();
+
+    /// A stall below this length is not logged.
+    constexpr uint64_t STALL_NS = 150'000'000;
+
+    /// One phase of a traced span and its length.
+    struct Phase
+    {
+        char const* Name = "";
+        uint64_t Ns = 0;
+    };
+
+    /// The BOTPERF_STALL line of a span: its wall time beside the thread's own processor time and the time it
+    /// waited for a processor (what is left is time it slept) and every phase of 1 ms or more, in order.
+    std::string FormatStall(char const* name, int64_t mapId, uint64_t endNs, uint64_t wallNs, ThreadUse const& use,
+        std::vector<Phase> const& phases);
+
+    /// An update still running after this long has its call stack sampled, then again every STACK_EVERY_NS.
+    constexpr uint64_t STACK_AFTER_NS = 150'000'000;
+    constexpr uint64_t STACK_EVERY_NS = 100'000'000;
+
+    /// Whether the watcher samples a span now: `runNs` since its start, `sinceNs` since its last sample (0 = none yet).
+    constexpr bool StackDue(uint64_t runNs, uint64_t sinceNs)
+    {
+        return runNs >= STACK_AFTER_NS && (!sinceNs || sinceNs >= STACK_EVERY_NS);
+    }
+
+    /// RAII span of one long update, cut into phases by Mark. A span of STALL_NS or more logs one
+    /// BOTPERF_STALL line on `bots.perf`, a shorter one nothing. While the facility is enabled a watcher
+    /// thread logs the call stacks of a span that runs past STACK_AFTER_NS (Linux): one BOTPERF_STACK line
+    /// per thread inside a span, its frames as offsets into the worldserver binary (`addr2line -e`), other
+    /// modules' frames as `~`. Disabled: one relaxed load per span.
+    class StallTrace
+    {
+    public:
+        static constexpr std::size_t MAX_PHASES = 40;
+
+        explicit StallTrace(char const* name, int64_t mapId = -1);
+        ~StallTrace();
+
+        /// The time since the last mark (or the start) belongs to `phase`, a string literal.
+        void Mark(char const* phase)
+        {
+            if (!_on)
+                return;
+            std::chrono::steady_clock::time_point const now = std::chrono::steady_clock::now();
+            if (_count < MAX_PHASES)
+                _phases[_count++] = { phase, static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(now - _last).count()) };
+            _last = now;
+        }
+
+        StallTrace(StallTrace const&) = delete;
+        StallTrace& operator=(StallTrace const&) = delete;
+
+    private:
+        bool _on = false;
+        char const* _name;
+        int64_t _mapId;
+        ThreadUse _use;
+        std::chrono::steady_clock::time_point _start;
+        std::chrono::steady_clock::time_point _last;
+        std::size_t _count = 0;
+        int _watchSlot = -1;
+        std::array<Phase, MAX_PHASES> _phases;
     };
 
     /// Run `fn` inside a Scope and return its result (for `if (QueryResult r = Timed(id, [&]{...}))`).

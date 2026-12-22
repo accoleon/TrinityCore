@@ -19,6 +19,7 @@
 #include "BotInstanceController.h"
 #include "Map.h"
 #include "Battleground.h"
+#include "BotPerf.h"
 #include "BattlegroundMgr.h"
 #include "BattlegroundScript.h"
 #include "CellImpl.h"
@@ -676,10 +677,12 @@ void Map::UpdatePlayerZoneStats(uint32 oldZone, uint32 newZone)
 
 void Map::Update(uint32 t_diff)
 {
+    BotPerf::StallTrace stall("map_update", GetId());
     _dynamicTree.update(t_diff);
     if (m_mmapTileRebuilder)
         m_mmapTileRebuilder->Update(Milliseconds(t_diff));
 
+    stall.Mark("dynamic_tree");
     /// update worldsessions for existing players
     for (m_mapRefIter = m_mapRefManager.begin(); m_mapRefIter != m_mapRefManager.end(); ++m_mapRefIter)
     {
@@ -704,11 +707,14 @@ void Map::Update(uint32 t_diff)
     }
     _hasClientPlayer.store(hasClientPlayer, std::memory_order_relaxed);
 
+    stall.Mark("sessions");
     /// process any due respawns
     if (_respawnCheckTimer <= t_diff)
     {
         ProcessRespawns();
+        stall.Mark("respawns");
         UpdateSpawnGroupConditions();
+        stall.Mark("spawn_groups");
         _respawnCheckTimer = sWorld->getIntConfig(CONFIG_RESPAWN_MINCHECKINTERVALMS);
     }
     else
@@ -780,6 +786,7 @@ void Map::Update(uint32 t_diff)
         }
     }
 
+    stall.Mark("players");
     // non-player active objects, increasing iterator in the loop in case of object removal
     for (m_activeNonPlayersIter = m_activeNonPlayers.begin(); m_activeNonPlayersIter != m_activeNonPlayers.end();)
     {
@@ -792,6 +799,7 @@ void Map::Update(uint32 t_diff)
         VisitNearbyCellsOf(obj, grid_object_update, world_object_update);
     }
 
+    stall.Mark("active_objects");
     for (_transportsUpdateIter = _transports.begin(); _transportsUpdateIter != _transports.end();)
     {
         WorldObject* obj = *_transportsUpdateIter;
@@ -799,6 +807,7 @@ void Map::Update(uint32 t_diff)
         obj->Update(t_diff);
     }
 
+    stall.Mark("transports");
     if (_vignetteUpdateTimer.Update(t_diff))
     {
         for (Vignettes::VignetteData* vignette : _infiniteAOIVignettes)
@@ -817,7 +826,9 @@ void Map::Update(uint32 t_diff)
         }
     }
 
+    stall.Mark("vignettes");
     SendObjectUpdates();
+    stall.Mark("object_updates");
 
     ///- Process necessary scripts
     if (!m_scriptSchedule.empty())
@@ -837,6 +848,7 @@ void Map::Update(uint32 t_diff)
         _weatherUpdateTimer.Reset();
     }
 
+    stall.Mark("scripts_weather");
     // update phase shift objects
     GetMultiPersonalPhaseTracker().Update(this, t_diff);
 
@@ -844,10 +856,13 @@ void Map::Update(uint32 t_diff)
     MoveAllGameObjectsInMoveList();
     MoveAllAreaTriggersInMoveList();
 
+    stall.Mark("move_lists");
     if (!m_mapRefManager.empty() || !m_activeNonPlayers.empty())
         ProcessRelocationNotifies(t_diff);
 
+    stall.Mark("relocation_notifies");
     sScriptMgr->OnMapUpdate(this, t_diff);
+    stall.Mark("map_script");
 
     TC_METRIC_VALUE("map_creatures", uint64(GetObjectsStore().Size<Creature>()),
         TC_METRIC_TAG("map_id", std::to_string(GetId())),

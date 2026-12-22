@@ -29,6 +29,7 @@
 #include "BotPatrolOrders.h"
 #include "BotPrepOrders.h"
 #include "BotPullerOrders.h"
+#include "BotSpawnIndex.h"
 #include "BotWayOrders.h"
 #include "BotWayRules.h"
 #include "ConditionMgr.h"
@@ -443,18 +444,10 @@ void BotGateOrders::BuildSpawns(Party& party, Gate const& gate, Player* puller, 
     for (uint32 i = 0; i < gate.Uses.size(); ++i)
     {
         GateUse const& use = gate.Uses[i];
-        if (use.UseType == 2)
-        {
-            for (auto const& [spawnId, data] : sObjectMgr->GetAllCreatureData())
-                if (data.id == use.Entry && data.mapId == mapId)
-                    party.Spawns.push_back({ (uint64(2) << 56) | spawnId, 2, use.Entry, i, data.spawnPoint.GetPositionX(), data.spawnPoint.GetPositionY(), data.spawnPoint.GetPositionZ() });
-        }
-        else
-        {
-            for (auto const& [spawnId, data] : sObjectMgr->GetAllGameObjectData())
-                if (data.id == use.Entry && data.mapId == mapId)
-                    party.Spawns.push_back({ (uint64(1) << 56) | spawnId, 1, use.Entry, i, data.spawnPoint.GetPositionX(), data.spawnPoint.GetPositionY(), data.spawnPoint.GetPositionZ() });
-        }
+        uint8 const type = use.UseType == 2 ? 2 : 1;
+        for (BotSpawnIndex::Spawn const& row : (type == 2 ? BotSpawnIndex::Creatures() : BotSpawnIndex::GameObjects()).Of(use.Entry))
+            if (row.Map == mapId)
+                party.Spawns.push_back({ (uint64(type) << 56) | row.SpawnId, type, use.Entry, i, row.X, row.Y, row.Z });
     }
     RunRow("gate", "open", puller, run.Group, run.InstanceId).UInt("boss", gate.BossEntry).UInt("world_state", gate.WsId)
         .Int("value", have).Int("needed", gate.WsValue).UInt("spawns", party.Spawns.size()).Emit();

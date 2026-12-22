@@ -2191,6 +2191,7 @@ void World::Update(uint32 diff)
     TC_METRIC_TIMER("world_update_time_total");
     BotPerf::Scope const perfTick(BotPerf::Id::WorldTick);
     BotPerf::Scope perfBefore(BotPerf::Id::WorldBeforeMaps);
+    BotPerf::StallTrace stall("world_tick");
     ///- Update the game time and check for shutdown time
     _UpdateGameTime();
     time_t currentGameTime = GameTime::GetGameTime();
@@ -2261,6 +2262,7 @@ void World::Update(uint32 diff)
         ResetCurrencyWeekCap();
     }
 
+    stall.Mark("resets");
     /// <ul><li> Handle auctions when the timer has passed
     if (m_timers[WUPDATE_AUCTIONS].Passed())
     {
@@ -2315,8 +2317,10 @@ void World::Update(uint32 diff)
         m_timers[WUPDATE_AHBOT].Reset();
     }
 
+    stall.Mark("auctions");
     /// <li> Handle bot framework updates
     sBotMgr->Update(diff);
+    stall.Mark("bots");
 
     /// Synchronize all scripts with their ids before updating the sScriptReloadMgr
     sScriptMgr->SyncScripts();
@@ -2334,6 +2338,7 @@ void World::Update(uint32 diff)
         TC_METRIC_TIMER("world_update_time", TC_METRIC_TAG("type", "Update sessions"));
         UpdateSessions(diff);
     }
+    stall.Mark("sessions");
 
     /// <li> Update uptime table
     if (m_timers[WUPDATE_UPTIME].Passed())
@@ -2377,8 +2382,10 @@ void World::Update(uint32 diff)
     {
         TC_METRIC_TIMER("world_update_time", TC_METRIC_TAG("type", "Update maps"));
         perfBefore.Stop();
+        stall.Mark("uptime_logs");
         BotPerf::Scope const perfMaps(BotPerf::Id::WorldMaps);
         sMapMgr->Update(diff);
+        stall.Mark("maps");
     }
     BotPerf::Scope const perfAfter(BotPerf::Id::WorldAfterMaps);
 
@@ -2386,6 +2393,7 @@ void World::Update(uint32 diff)
         TC_METRIC_TIMER("world_update_time", TC_METRIC_TAG("type", "Terrain data cleanup"));
         sTerrainMgr.Update(diff);
     }
+    stall.Mark("terrain");
 
     if (getBoolConfig(CONFIG_AUTOBROADCAST))
     {
@@ -2401,16 +2409,19 @@ void World::Update(uint32 diff)
         TC_METRIC_TIMER("world_update_time", TC_METRIC_TAG("type", "Update battlegrounds"));
         sBattlegroundMgr->Update(diff);
     }
+    stall.Mark("battlegrounds");
 
     {
         TC_METRIC_TIMER("world_update_time", TC_METRIC_TAG("type", "Update outdoor pvp"));
         sOutdoorPvPMgr->Update(diff);
     }
+    stall.Mark("outdoor_pvp");
 
     {
         TC_METRIC_TIMER("world_update_time", TC_METRIC_TAG("type", "Update battlefields"));
         sBattlefieldMgr->Update(diff);
     }
+    stall.Mark("battlefields");
 
     ///- Delete all characters which have been deleted X days before
     if (m_timers[WUPDATE_DELETECHARS].Passed())
@@ -2419,22 +2430,26 @@ void World::Update(uint32 diff)
         m_timers[WUPDATE_DELETECHARS].Reset();
         Player::DeleteOldCharacters();
     }
+    stall.Mark("delete_characters");
 
     {
         TC_METRIC_TIMER("world_update_time", TC_METRIC_TAG("type", "Update groups"));
         sGroupMgr->Update(diff);
     }
+    stall.Mark("groups");
 
     {
         TC_METRIC_TIMER("world_update_time", TC_METRIC_TAG("type", "Update LFG"));
         sLFGMgr->Update(diff);
     }
+    stall.Mark("lfg");
 
     {
         TC_METRIC_TIMER("world_update_time", TC_METRIC_TAG("type", "Process query callbacks"));
         // execute callbacks from sql queries that were queued recently
         ProcessAsyncCallbacks();
     }
+    stall.Mark("query_callbacks");
 
     ///- Erase corpses once every 20 minutes
     if (m_timers[WUPDATE_CORPSES].Passed())
@@ -2447,6 +2462,7 @@ void World::Update(uint32 diff)
         });
     }
 
+    stall.Mark("corpses");
     ///- Process Game events when necessary
     if (m_timers[WUPDATE_EVENTS].Passed())
     {
@@ -2457,6 +2473,7 @@ void World::Update(uint32 diff)
         m_timers[WUPDATE_EVENTS].Reset();
     }
 
+    stall.Mark("game_events");
     ///- Ping to keep MySQL connections alive
     if (m_timers[WUPDATE_PINGDB].Passed())
     {
@@ -2469,12 +2486,14 @@ void World::Update(uint32 diff)
         HotfixDatabase.KeepAlive();
     }
 
+    stall.Mark("database_ping");
     if (m_timers[WUPDATE_GUILDSAVE].Passed())
     {
         TC_METRIC_TIMER("world_update_time", TC_METRIC_TAG("type", "Save guilds"));
         m_timers[WUPDATE_GUILDSAVE].Reset();
         sGuildMgr->SaveGuilds();
     }
+    stall.Mark("guild_save");
 
     // Check for shutdown warning
     if (_guidWarn && !_guidAlert)
@@ -2487,17 +2506,20 @@ void World::Update(uint32 diff)
     }
 
     WorldStateMgr::Update();
+    stall.Mark("world_states");
 
     {
         TC_METRIC_TIMER("world_update_time", TC_METRIC_TAG("type", "Process cli commands"));
         // And last, but not least handle the issued cli commands
         ProcessCliCommands();
     }
+    stall.Mark("cli");
 
     {
         TC_METRIC_TIMER("world_update_time", TC_METRIC_TAG("type", "Update world scripts"));
         sScriptMgr->OnWorldUpdate(diff);
     }
+    stall.Mark("world_scripts");
 
     {
         TC_METRIC_TIMER("world_update_time", TC_METRIC_TAG("type", "Update metrics"));

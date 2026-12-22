@@ -1,0 +1,80 @@
+== idle, no player and no bot
+(symbols of that build are gone; its frames are quoted in README.md)
+== start: three parties, before BotSpawnIndex
+INFO BOTPERF_STALL map_update map=2825 end_ms=842570105 wall_ms=359 cpu_ms=356 waits=15 preempted=37 players=359
+INFO BOTPERF_STALL map_update map=2825 end_ms=842585906 wall_ms=179 cpu_ms=178 waits=1 preempted=2 players=179
+INFO BOTPERF_STALL map_update map=2825 end_ms=842605388 wall_ms=186 cpu_ms=186 waits=0 preempted=20 players=186
+== after2, by path
+13 844618288 world_tick: ~ < void std::__detail::__waiter<std::integral_constant<bool, true> >::_M_do_wait_v<unsigned long, std::__atomic_base<unsigned long>::wait < MapUpdater::wait < MapManager::Update < World::Update
+13 844618288 world_maps: ~ < void std::__detail::__waiter<std::integral_constant<bool, true> >::_M_do_wait_v<unsigned long, std::__atomic_base<unsigned long>::wait < MapUpdater::wait < MapManager::Update < World::Update
+1 844356248 world_tick: ~ < BotStageMgr::Report < BotStageMgr::RunLane < BotStageMgr::Update < BotMgr::Update < World::Update
+1 844618288 map_update map=2825: dtNodeQueue::trickleDown < dtNavMeshQuery::findPath < PathGenerator::BuildPolyPath < PathGenerator::RetryAcrossLiquid < PathGenerator::CalculatePath < BotAIDetail::EscapeSpotUsable < BotAI::UpdateCombatHazardAvoidance < BotAI::UpdateInstanceParty < BotAI::UpdateAI < Unit::AIUpdateTick < Player::Update < Map::Update
+1 844618539 map_update map=2825: dtNodePool::getNode < dtNavMeshQuery::findPath < PathGenerator::BuildPolyPath < PathGenerator::RetryAcrossLiquid < PathGenerator::CalculatePath < BotAIDetail::EscapeSpotUsable < BotAI::UpdateCombatHazardAvoidance < BotAI::UpdateInstanceParty < BotAI::UpdateAI < Unit::AIUpdateTick < Player::Update < Map::Update
+1 844619040 map_update map=2825: Map::GetClosedDoorOnSegment < PathDoorFilter::getCost < dtNavMeshQuery::findPath < PathGenerator::BuildPolyPath < PathGenerator::CalculatePath < PathGenerator::CalculatePath < BotAIDetail::EscapeSpotUsable < BotAI::UpdateCombatHazardAvoidance < BotAI::UpdateInstanceParty < BotAI::UpdateAI < Unit::AIUpdateTick < Player::Update < Map::Update
+1 844635144 map_update map=2825: dtNodeQueue::trickleDown < dtNavMeshQuery::findPath < PathGenerator::PlainResearch < PathGenerator::BuildPolyPath < PathGenerator::RetryAcrossLiquid < PathGenerator::CalculatePath < BotAIDetail::EscapeSpotUsable < BotAI::UpdateCombatHazardAvoidance < BotAI::UpdateInstanceParty < BotAI::UpdateAI < Unit::AIUpdateTick < Player::Update < Map::Update
+1 844635170 map_update map=2825: dtNavMeshQuery::findPath < PathGenerator::BuildPolyPath < PathGenerator::CalculatePath < PathGenerator::CalculatePath < BotAIDetail::EscapeSpotUsable < BotAI::UpdateCombatHazardAvoidance < BotAI::UpdateInstanceParty < BotAI::UpdateAI < Unit::AIUpdateTick < Player::Update < Map::Update
+1 844635248 map_update map=2825: void BIH::intersectRay<VMAP::MapRayCallback> < VMAP::StaticMapTree::getHeight < VMAP::VMapManager::getHeight < TerrainInfo::GetStaticHeight < TerrainInfo::GetWaterOrGroundLevel < WorldObject::UpdateAllowedPositionZ < PathGenerator::NormalizePath < PathGenerator::BuildPointPath < PathGenerator::BuildPolyPath < PathGenerator::CalculatePath < PathGenerator::CalculatePath < BotAIDetail::EscapeSpotUsable < BotAI::UpdateCombatHazardAvoidance < BotAI::UpdateInstanceParty < BotAI::UpdateAI < Unit::AIUpdateTick < Player::Update < Map::Update
+1 844635276 map_update map=2825: dtDistancePtSegSqr2D < dtNavMeshQuery::moveAlongSurface < PathGenerator::FindSmoothPath < PathGenerator::BuildPointPath < PathGenerator::BuildPolyPath < PathGenerator::RetryAcrossLiquid < PathGenerator::CalculatePath < BotAIDetail::EscapeSpotUsable < BotAI::UpdateCombatHazardAvoidance < BotAI::UpdateInstanceParty < BotAI::UpdateAI < Unit::AIUpdateTick < Player::Update < Map::Update
+1 844635451 map_update map=2825: dtNodeQueue::trickleDown < dtNavMeshQuery::findPath < PathGenerator::BuildPolyPath < PathGenerator::CalculatePath < PathGenerator::CalculatePath < BotAIDetail::EscapeSpotUsable < BotAI::UpdateCombatHazardAvoidance < BotAI::UpdateInstanceParty < BotAI::UpdateAI < Unit::AIUpdateTick < Player::Update < Map::Update
+1 844635720 map_update map=2825: dtNavMeshQuery::findPath < PathGenerator::BuildPolyPath < PathGenerator::RetryAcrossLiquid < PathGenerator::CalculatePath < BotAIDetail::EscapeSpotUsable < BotAI::UpdateCombatHazardAvoidance < BotAI::UpdateInstanceParty < BotAI::UpdateAI < Unit::AIUpdateTick < Player::Update < Map::Update
+1 844635745 map_update map=2825: Map::GetClosedDoorOnSegment < PathDoorFilter::getCost < dtNavMeshQuery::findPath < PathGenerator::BuildPolyPath < PathGenerator::RetryAcrossLiquid < PathGenerator::CalculatePath < BotAIDetail::EscapeSpotUsable < BotAI::UpdateCombatHazardAvoidance < BotAI::UpdateInstanceParty < BotAI::UpdateAI < Unit::AIUpdateTick < Player::Update < Map::Update
+1 844635971 map_update map=2825: dtNodePool::getNode < dtNavMeshQuery::findPath < PathGenerator::PlainResearch < PathGenerator::BuildPolyPath < PathGenerator::CalculatePath < PathGenerator::CalculatePath < BotAIDetail::EscapeSpotUsable < BotAI::UpdateCombatHazardAvoidance < BotAI::UpdateInstanceParty < BotAI::UpdateAI < Unit::AIUpdateTick < Player::Update < Map::Update
+1 844635998 map_update map=2825: dtNodeQueue::bubbleUp < dtNavMeshQuery::findPath < PathGenerator::PlainResearch < PathGenerator::BuildPolyPath < PathGenerator::RetryAcrossLiquid < PathGenerator::CalculatePath < BotAIDetail::EscapeSpotUsable < BotAI::UpdateCombatHazardAvoidance < BotAI::UpdateInstanceParty < BotAI::UpdateAI < Unit::AIUpdateTick < Player::Update < Map::Update
+1 844636575 map_update map=2825: BotDungeonMgr::PullStandMs < BotRotationDsl::anon::GateValue < BotRotationDsl::anon::Evaluate < BotRotationDsl::anon::Evaluate < BotRotationDsl::anon::Evaluate < BotRotationDsl::anon::Evaluate < BotRotationDsl::anon::Evaluate < BotRotationDsl::anon::Evaluate < BotRotationDsl::Program::Match < BotRotationMgr::RunDslRotation < BotRotationMgr::UpdateBot < BotAI::UpdateAI < Unit::AIUpdateTick < Player::Update < Map::Update
+== after: threads stuck 100 ms or more (692049-692052 map workers, 692053 event-log writer)
+692051 from_ms=843382979 to_ms=843383168 len=189 {'runnable': 10} delay_ms=192 majflt=170
+692053 from_ms=843383042 to_ms=843383168 len=126 {'runnable': 1, 'read_extent_buffer_pages': 6} delay_ms=16 majflt=0
+692053 from_ms=843415781 to_ms=843416073 len=292 {'btrfs_sync_log': 15} delay_ms=0 majflt=0
+692053 from_ms=843548628 to_ms=843548752 len=124 {'rq_qos_wait': 4, 'folio_wait_bit_common': 3} delay_ms=0 majflt=0
+692049 from_ms=843688434 to_ms=843689377 len=943 {'reserve_bytes': 47} delay_ms=0 majflt=1
+692053 from_ms=843688578 to_ms=843690799 len=2221 {'reserve_bytes': 40, 'wait_current_trans': 43, 'btrfs_sync_log': 26} delay_ms=0 majflt=0
+692052 from_ms=843936837 to_ms=843937863 len=1026 {'reserve_bytes': 50, 'runnable': 1} delay_ms=0 majflt=3
+692053 from_ms=843936857 to_ms=843937863 len=1006 {'reserve_bytes': 50} delay_ms=0 majflt=0
+692518 from_ms=843937001 to_ms=843937863 len=862 {'reserve_bytes': 43} delay_ms=0 majflt=0
+692053 from_ms=843938150 to_ms=843939177 len=1027 {'wait_current_trans': 29, 'btrfs_sync_log': 22} delay_ms=0 majflt=0
+692052 from_ms=843939238 to_ms=843939421 len=183 {'reserve_bytes': 10} delay_ms=0 majflt=5
+692053 from_ms=843939442 to_ms=843940037 len=595 {'runnable': 1, 'btrfs_commit_transaction': 29} delay_ms=0 majflt=0
+692052 from_ms=843994992 to_ms=843995747 len=755 {'reserve_bytes': 38} delay_ms=0 majflt=1
+692053 from_ms=843995196 to_ms=843995747 len=551 {'reserve_bytes': 28} delay_ms=0 majflt=0
+692053 from_ms=843996287 to_ms=843996841 len=554 {'wait_for_commit': 28} delay_ms=0 majflt=0
+692053 from_ms=843998667 to_ms=843998933 len=266 {'reserve_bytes': 3, 'btrfs_commit_transaction': 11} delay_ms=0 majflt=0
+692050 from_ms=844094794 to_ms=844095102 len=308 {'reserve_bytes': 16} delay_ms=0 majflt=2
+692053 from_ms=844094794 to_ms=844095308 len=514 {'reserve_bytes': 16, '0': 1, 'read_extent_buffer_pages': 8, 'runnable': 1} delay_ms=0 majflt=0
+692053 from_ms=844095512 to_ms=844095615 len=103 {'read_extent_buffer_pages': 6} delay_ms=0 majflt=0
+692053 from_ms=844095821 to_ms=844095985 len=164 {'read_extent_buffer_pages': 7, 'runnable': 2} delay_ms=0 majflt=0
+692053 from_ms=844096025 to_ms=844096293 len=268 {'0': 1, 'read_extent_buffer_pages': 4, 'wait_for_commit': 8, 'runnable': 1} delay_ms=0 majflt=0
+692049 from_ms=844096416 to_ms=844096620 len=204 {'reserve_bytes': 11} delay_ms=0 majflt=1
+692053 from_ms=844097301 to_ms=844097658 len=357 {'read_extent_buffer_pages': 2, 'wait_for_commit': 16} delay_ms=0 majflt=0
+692049 from_ms=844100450 to_ms=844100576 len=126 {'reserve_bytes': 7} delay_ms=0 majflt=0
+692053 from_ms=844100408 to_ms=844100576 len=168 {'reserve_bytes': 9} delay_ms=2 majflt=0
+692053 from_ms=844101446 to_ms=844101652 len=206 {'read_extent_buffer_pages': 8, 'runnable': 1, 'btrfs_search_slot': 1, 'btrfs_remove_from_free_space_tree': 1} delay_ms=0 majflt=0
+692053 from_ms=844102824 to_ms=844103010 len=186 {'runnable': 2, 'wait_log_commit': 8} delay_ms=0 majflt=0
+692049 from_ms=844103941 to_ms=844104208 len=267 {'reserve_bytes': 14} delay_ms=0 majflt=0
+692518 from_ms=844104085 to_ms=844104208 len=123 {'reserve_bytes': 7} delay_ms=0 majflt=1
+692053 from_ms=844104085 to_ms=844105405 len=1320 {'reserve_bytes': 7, 'wait_current_trans': 23, 'wait_log_commit': 35} delay_ms=0 majflt=0
+692053 from_ms=844105672 to_ms=844106104 len=432 {'start_transaction.cold': 22} delay_ms=0 majflt=0
+692053 from_ms=844106413 to_ms=844106887 len=474 {'wait_current_trans': 10, 'btrfs_sync_log': 14} delay_ms=0 majflt=0
+692053 from_ms=844112649 to_ms=844113306 len=657 {'wait_for_commit': 32, 'runnable': 1} delay_ms=0 majflt=0
+692053 from_ms=844113575 to_ms=844114049 len=474 {'wait_current_trans': 15, 'btrfs_sync_log': 9} delay_ms=0 majflt=0
+INFO BOTPERF_STALL map_update map=2825 end_ms=843689387 wall_ms=960 cpu_ms=6 waits=2 preempted=0 players=960
+INFO BOTPERF_STALL world_maps end_ms=843689389 wall_ms=965 cpu_ms=2 waits=28 preempted=0 wait_workers=965
+INFO BOTPERF_STALL world_tick end_ms=843689389 wall_ms=965 cpu_ms=2 waits=28 preempted=0 maps=965
+== after2: threads stuck (989985 world thread, 990029/990030 io pool, 992061 event-log writer)
+989985 from_ms=844355052 to_ms=844356231 len=1179 {'reserve_bytes': 58} delay_ms=0 majflt=2
+992061 from_ms=844355300 to_ms=844356231 len=931 {'reserve_bytes': 46} delay_ms=0 majflt=0
+990030 from_ms=844599013 to_ms=844600267 len=1254 {'reserve_bytes': 62} delay_ms=0 majflt=0
+992061 from_ms=844599013 to_ms=844600267 len=1254 {'reserve_bytes': 62} delay_ms=0 majflt=0
+992061 from_ms=844600555 to_ms=844601400 len=845 {'wait_current_trans': 15, 'wait_log_commit': 26, 'runnable': 1} delay_ms=0 majflt=0
+992061 from_ms=844601669 to_ms=844602807 len=1138 {'wait_current_trans': 31, 'btrfs_sync_log': 24, 'folio_wait_bit_common': 1} delay_ms=0 majflt=0
+990030 from_ms=844821562 to_ms=844822481 len=919 {'reserve_bytes': 46} delay_ms=0 majflt=0
+992061 from_ms=844821726 to_ms=844822501 len=775 {'reserve_bytes': 38, 'runnable': 1} delay_ms=0 majflt=0
+992061 from_ms=844823109 to_ms=844823620 len=511 {'wait_current_trans': 12, 'btrfs_sync_log': 13, 'folio_wait_bit_common': 1} delay_ms=0 majflt=0
+992061 from_ms=845270040 to_ms=845270225 len=185 {'runnable': 1, 'btrfs_sync_log': 9} delay_ms=0 majflt=0
+992061 from_ms=845413985 to_ms=845414130 len=145 {'btrfs_sync_log': 7, 'folio_wait_bit_common': 1} delay_ms=0 majflt=0
+990029 from_ms=845415020 to_ms=845415557 len=537 {'reserve_bytes': 27} delay_ms=0 majflt=0
+992061 from_ms=845415143 to_ms=845415705 len=562 {'reserve_bytes': 28} delay_ms=0 majflt=0
+992061 from_ms=845415972 to_ms=845417444 len=1472 {'runnable': 2, 'wait_current_trans': 35, 'wait_log_commit': 35} delay_ms=1 majflt=0
+992061 from_ms=845525963 to_ms=845526108 len=145 {'btrfs_sync_log': 7, 'runnable': 1} delay_ms=0 majflt=0
+992061 from_ms=845554885 to_ms=845555440 len=555 {'wait_for_commit': 28} delay_ms=0 majflt=0
+992061 from_ms=845642763 to_ms=845643054 len=291 {'wait_dev_flush': 1, 'rq_qos_wait': 14} delay_ms=10 majflt=0
+992061 from_ms=845651206 to_ms=845651309 len=103 {'runnable': 2, 'rq_qos_wait': 3, 'btrfs_sync_log': 1} delay_ms=5 majflt=0

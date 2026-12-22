@@ -1,0 +1,23 @@
+== before
+window 840129000 841329000
+world_tick                                   n>=150  67  >=300  27  >=1000   8  longest  1882  wall sum  29512  cpu sum   6102
+  map_update 0 transports                    n>=150   9  >=300   9  >=1000   3  longest  1089  wall sum   7701  cpu sum   5765
+  world_tick terrain                         n>=150  14  >=300   7  >=1000   1  longest  1882  wall sum   6642  cpu sum   5719
+  map_update 2825 players [waits for a processor] n>=150  11  >=300   2  >=1000   1  longest  1054  wall sum   3250  cpu sum    419
+  map_update 2825 players [blocked]          n>=150   2  >=300   2  >=1000   1  longest  1383  wall sum   2159  cpu sum      3
+  map_update 1 transports                    n>=150   8  >=300   2  >=1000   0  longest   427  wall sum   2136  cpu sum   1487
+  world_tick terrain [waits for a processor] n>=150   2  >=300   1  >=1000   1  longest  1590  wall sum   1772  cpu sum    382
+  map_update 0 relocation_notifies           n>=150   2  >=300   2  >=1000   1  longest  1121  wall sum   1535  cpu sum   1412
+  map_update 2825 players                    n>=150   7  >=300   0  >=1000   0  longest   266  wall sum   1421  cpu sum   1402
+  map_update 0 players                       n>=150   2  >=300   1  >=1000   0  longest   334  wall sum    536  cpu sum    531
+== after
+window 842961880 844161880
+world_tick                                   n>=150  29  >=300   9  >=1000   2  longest  1186  wall sum  10086  cpu sum     12
+  map_update 2825 players [blocked]          n>=150  13  >=300   6  >=1000   2  longest  1175  wall sum   6714  cpu sum     51
+  map_update 2825 players [waits for a processor] n>=150   4  >=300   4  >=1000   0  longest   476  wall sum   1898  cpu sum     43
+  map_update 2825 players                    n>=150   7  >=300   0  >=1000   0  longest   171  wall sum   1136  cpu sum    977
+  map_update 0 players                       n>=150   1  >=300   0  >=1000   0  longest   290  wall sum    290  cpu sum    196
+== after2
+window 844527880 845727880
+world_tick                                   n>=150   9  >=300   0  >=1000   0  longest   285  wall sum   2011  cpu sum      4
+  map_update 2825 players                    n>=150   8  >=300   0  >=1000   0  longest   278  wall sum   1737  cpu sum   1394

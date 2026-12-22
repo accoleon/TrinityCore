@@ -33,6 +33,7 @@
 #include "BotPullApproachOrders.h"
 #include "BotPullerOrders.h"
 #include "BotRotationMgr.h"
+#include "BotSpawnIndex.h"
 #include "BotSteer.h"
 #include "BotTravelMgr.h"
 #include "ConditionMgr.h"
@@ -282,18 +283,10 @@ namespace
             if (built == run.Gates.BoonSpawns.end())
             {
                 std::vector<GateSpawn> spawns;
-                if (boon.UseType == 2)
-                {
-                    for (auto const& [spawnId, data] : sObjectMgr->GetAllCreatureData())
-                        if (data.id == boon.Entry && data.mapId == run.MapId)
-                            spawns.push_back({ (uint64(2) << 56) | spawnId, 2, boon.Entry, 0, data.spawnPoint.GetPositionX(), data.spawnPoint.GetPositionY(), data.spawnPoint.GetPositionZ() });
-                }
-                else
-                {
-                    for (auto const& [spawnId, data] : sObjectMgr->GetAllGameObjectData())
-                        if (data.id == boon.Entry && data.mapId == run.MapId)
-                            spawns.push_back({ (uint64(1) << 56) | spawnId, 1, boon.Entry, 0, data.spawnPoint.GetPositionX(), data.spawnPoint.GetPositionY(), data.spawnPoint.GetPositionZ() });
-                }
+                uint8 const type = boon.UseType == 2 ? 2 : 1;
+                for (BotSpawnIndex::Spawn const& row : (type == 2 ? BotSpawnIndex::Creatures() : BotSpawnIndex::GameObjects()).Of(boon.Entry))
+                    if (row.Map == run.MapId)
+                        spawns.push_back({ (uint64(type) << 56) | row.SpawnId, type, boon.Entry, 0, row.X, row.Y, row.Z });
                 built = run.Gates.BoonSpawns.emplace(entryKey, std::move(spawns)).first;
             }
 

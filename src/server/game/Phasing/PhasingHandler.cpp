@@ -600,21 +600,30 @@ bool PhasingHandler::InDbPhaseShift(WorldObject const* object, uint8 phaseUseFla
 
 uint32 PhasingHandler::GetTerrainMapId(PhaseShift const& phaseShift, uint32 mapId, TerrainInfo const* terrain, float x, float y)
 {
-    if (phaseShift.VisibleMapIds.empty())
-        return mapId;
-
+    uint32 terrainMapId = mapId;
     if (phaseShift.VisibleMapIds.size() == 1)
-        return phaseShift.VisibleMapIds.begin()->first;
+        terrainMapId = phaseShift.VisibleMapIds.begin()->first;
+    else if (!phaseShift.VisibleMapIds.empty())
+    {
+        GridCoord gridCoord = Trinity::ComputeGridCoord(x, y);
+        int32 gx = (MAX_NUMBER_OF_GRIDS - 1) - gridCoord.x_coord;
+        int32 gy = (MAX_NUMBER_OF_GRIDS - 1) - gridCoord.y_coord;
 
-    GridCoord gridCoord = Trinity::ComputeGridCoord(x, y);
-    int32 gx = (MAX_NUMBER_OF_GRIDS - 1) - gridCoord.x_coord;
-    int32 gy = (MAX_NUMBER_OF_GRIDS - 1) - gridCoord.y_coord;
+        for (std::pair<uint32 const, PhaseShift::VisibleMapIdRef> const& visibleMap : phaseShift.VisibleMapIds)
+        {
+            if (terrain->HasChildTerrainGridFile(visibleMap.first, gx, gy))
+            {
+                terrainMapId = visibleMap.first;
+                break;
+            }
+        }
+    }
 
-    for (std::pair<uint32 const, PhaseShift::VisibleMapIdRef> const& visibleMap : phaseShift.VisibleMapIds)
-        if (terrain->HasChildTerrainGridFile(visibleMap.first, gx, gy))
-            return visibleMap.first;
+    // the caller reads that map's heights, vmaps or navmesh next
+    if (terrain)
+        terrain->ActivateChildTerrain(terrainMapId);
 
-    return mapId;
+    return terrainMapId;
 }
 
 void PhasingHandler::SetAlwaysVisible(WorldObject* object, bool apply, bool updateVisibility)

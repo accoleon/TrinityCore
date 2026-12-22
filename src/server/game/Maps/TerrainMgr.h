@@ -22,6 +22,7 @@
 #include "GridDefines.h"
 #include "MapDefines.h"
 #include "Position.h"
+#include "TerrainGridBooks.h"
 #include "Timer.h"
 #include <array>
 #include <atomic>
@@ -58,6 +59,11 @@ public:
     bool HasChildTerrainGridFile(uint32 mapId, int32 gx, int32 gy) const;
     void AddChildTerrain(std::shared_ptr<TerrainInfo> childTerrain);
 
+    // Loads the data of the child terrain mapId (a terrain swap, or a map that shares this terrain) for every grid loaded
+    // here and keeps it loaded with them from then on. A child nothing has asked for holds no data: a continent has
+    // dozens of them, and each would load every grid's heights, vmaps and navmesh again.
+    void ActivateChildTerrain(uint32 mapId) const;
+
     void LoadMapAndVMap(int32 gx, int32 gy);
     void LoadMMapInstance(uint32 mapId, uint32 instanceId);
     void LoadMMap(uint32 instanceId, int32 gx, int32 gy);
@@ -82,7 +88,8 @@ private:
     GridMap* GetGrid(uint32 mapId, float x, float y, bool loadIfMissing = true);
 
 public:
-    void CleanUpGrids(uint32 diff);
+    // Unloads at most one unreferenced grid, and none unless mayUnload; returns whether it did.
+    bool CleanUpGrids(uint32 diff, bool mayUnload);
 
     void GetFullTerrainStatusForPosition(PhaseShift const& phaseShift, uint32 mapId, float x, float y, float z, PositionFullTerrainStatus& data, Optional<map_liquidHeaderTypeFlags> reqLiquidType = {}, float collisionHeight = 2.03128f, DynamicMapTree const* dynamicMapTree = nullptr); // DEFAULT_COLLISION_HEIGHT in Object.h
     ZLiquidStatus GetLiquidStatus(PhaseShift const& phaseShift, uint32 mapId, float x, float y, float z, Optional<map_liquidHeaderTypeFlags> ReqLiquidType = {}, LiquidData* data = nullptr, float collisionHeight = 2.03128f); // DEFAULT_COLLISION_HEIGHT in Object.h
@@ -107,6 +114,8 @@ public:
     float GetWaterOrGroundLevel(PhaseShift const& phaseShift, uint32 mapId, float x, float y, float z, float* ground = nullptr, bool swim = false, float collisionHeight = 2.03128f, DynamicMapTree const* dynamicMapTree = nullptr); // DEFAULT_COLLISION_HEIGHT in Object.h
 
 private:
+    TerrainInfo* FindInactiveChildTerrain(uint32 mapId) const;
+
     static constexpr int32 GetBitsetIndex(int32 gx, int32 gy) { return gx * MAX_NUMBER_OF_GRIDS + gy; }
 
     uint32 _mapId;
@@ -114,7 +123,12 @@ private:
     TerrainInfo* _parentTerrain;
     std::vector<std::shared_ptr<TerrainInfo>> _childTerrain;
 
-    std::mutex _loadMutex;
+    std::atomic<bool> _active;          // false only for a child terrain nothing has asked for
+
+    mutable std::mutex _navMeshMutex;   // guards _navMeshLoads; taken before _loadMutex
+    Trinity::NavMeshLoadBook _navMeshLoads;
+
+    mutable std::mutex _loadMutex;
     std::unique_ptr<GridMap> _gridMap[MAX_NUMBER_OF_GRIDS][MAX_NUMBER_OF_GRIDS];
     std::atomic<uint16> _referenceCountFromMap[MAX_NUMBER_OF_GRIDS][MAX_NUMBER_OF_GRIDS];
     std::array<uint64, MAX_NUMBER_OF_GRIDS> _loadedGrids;
@@ -124,6 +138,7 @@ private:
 
     // global garbage collection timer
     TimeTracker _cleanupTimer;
+    Trinity::UnreferencedGridSweep<MAX_NUMBER_OF_GRIDS> _cleanupSweep;
 };
 
 class TC_GAME_API TerrainMgr

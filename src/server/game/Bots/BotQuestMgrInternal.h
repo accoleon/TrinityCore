@@ -233,6 +233,9 @@ namespace BotQuestDetail
     using PhasedSpawnInfo = BotWorldIndex::SpawnSummary;
     PhasedSpawnInfo const& GetPhasedSpawnInfo(std::string const& table, uint32 entry);
     std::unordered_map<uint32, std::vector<uint32>> const& GetKillCreditIndex();
+    /// World thread, at startup: the loot, kill-credit and spawn indexes over every creature, which otherwise the first
+    /// quest step that needs one builds inside its map's update.
+    void BuildCreatureIndexes();
     std::vector<uint32> const& GetKillCreditCreatures(uint32 creditEntry);
 
     /// The rule behind both the ledger detail and the quest-item path: an incomplete MONSTER

@@ -17,6 +17,7 @@
 
 #include "tc_catch2.h"
 #include "BotPerf.h"
+#include <thread>
 
 using namespace BotPerf;
 
@@ -135,4 +136,36 @@ TEST_CASE("BotPerf per-map timers", "[botperf]")
     CHECK(&MapTimer(1, 3) == &g_timers[static_cast<std::size_t>(Id::MapUpdateScenario)]);
     CHECK(&MapTimer(1, 4) == &g_timers[static_cast<std::size_t>(Id::MapUpdateBattleground)]);
     CHECK(std::string(Name(Id::WorldTick)) == "world_tick");
+}
+
+TEST_CASE("BotPerf stall line", "[botperf]")
+{
+    ThreadUse use;
+    use.CpuNs = 40'000'000;
+    use.QueuedNs = 1'100'000'000;
+    use.Waits = 3;
+    use.Preempted = 17;
+    CHECK(FormatStall("map_update", 0, 5'000'000'000, 1'200'000'000, use, { { "players", 999'999 }, { "transports", 1'150'000'000 } }) ==
+        "BOTPERF_STALL map_update map=0 end_ms=5000 wall_ms=1200 cpu_ms=40 queued_ms=1100 waits=3 preempted=17 transports=1150");
+    CHECK(FormatStall("world_tick", -1, 1'000'000, 150'000'000, ThreadUse(), {}) ==
+        "BOTPERF_STALL world_tick end_ms=1 wall_ms=150 cpu_ms=0 queued_ms=0 waits=0 preempted=0");
+}
+
+TEST_CASE("BotPerf thread use counts work, not sleep", "[botperf]")
+{
+    ThreadUse const before = CurrentThreadUse();
+    std::this_thread::sleep_for(std::chrono::milliseconds(30));
+    ThreadUse const slept = CurrentThreadUse();
+    CHECK(slept.CpuNs - before.CpuNs < 20'000'000);
+#ifdef __linux__
+    CHECK(slept.Waits > before.Waits);
+#endif
+}
+
+TEST_CASE("BotPerf samples a long span's stack at once, then every interval", "[botperf]")
+{
+    CHECK_FALSE(StackDue(STACK_AFTER_NS - 1, 0));
+    CHECK(StackDue(STACK_AFTER_NS, 0));
+    CHECK_FALSE(StackDue(STACK_AFTER_NS + 50'000'000, 50'000'000));
+    CHECK(StackDue(STACK_AFTER_NS + STACK_EVERY_NS, STACK_EVERY_NS));
 }

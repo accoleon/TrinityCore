@@ -1,0 +1,3 @@
+# the boot, and no staged bot left after the delete
+log Server.log "Missing name|FATAL|ASSERT" == 0
+db "SELECT COUNT(*) FROM characters WHERE name REGEXP '^(Viadok|Kukokarn|Tuflashor|Tretrarrei|Saedraglia)[a-z][a-z]$'" == 0

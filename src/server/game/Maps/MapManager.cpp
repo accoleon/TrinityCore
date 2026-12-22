@@ -18,6 +18,7 @@
 #include "MapManager.h"
 #include "BattlefieldMgr.h"
 #include "Battleground.h"
+#include "BotPerf.h"
 #include "BattlegroundScript.h"
 #include "CharacterCache.h"
 #include "Containers.h"
@@ -361,6 +362,7 @@ void MapManager::Update(uint32 diff)
     if (!i_timer.Passed())
         return;
 
+    BotPerf::StallTrace stall("world_maps");
     MapMapType::iterator iter = i_maps.begin();
     while (iter != i_maps.end())
     {
@@ -381,12 +383,15 @@ void MapManager::Update(uint32 diff)
 
         ++iter;
     }
+    stall.Mark("unload_schedule");
     if (m_updater.activated())
         m_updater.wait();
+    stall.Mark("wait_workers");
 
     for (iter = i_maps.begin(); iter != i_maps.end(); ++iter)
         iter->second->DelayedUpdate(uint32(i_timer.GetCurrent()));
 
+    stall.Mark("delayed_update");
     i_timer.SetCurrent(0);
 }
 

@@ -22,8 +22,23 @@
 #include "StringFormat.h"
 #include "Timer.h"
 #include <algorithm>
+#include <cerrno>
 #include <cmath>
 #include <mutex>
+#ifdef __linux__
+#include <csignal>
+#include <cstdlib>
+#include <cstring>
+#include <ctime>
+#include <execinfo.h>
+#include <fcntl.h>
+#include <link.h>
+#include <semaphore.h>
+#include <sys/resource.h>
+#include <sys/syscall.h>
+#include <thread>
+#include <unistd.h>
+#endif
 
 namespace BotPerf
 {
@@ -358,6 +373,273 @@ void Update(uint32_t onlineBots)
 
     std::lock_guard<std::mutex> lock(s_lastMutex);
     s_lastLines = std::move(lines);
+}
+
+ThreadUse CurrentThreadUse()
+{
+    ThreadUse use;
+#ifdef __linux__
+    timespec cpu{};
+    if (!clock_gettime(CLOCK_THREAD_CPUTIME_ID, &cpu))
+        use.CpuNs = static_cast<uint64_t>(cpu.tv_sec) * 1'000'000'000 + static_cast<uint64_t>(cpu.tv_nsec);
+    rusage usage{};
+    if (!getrusage(RUSAGE_THREAD, &usage))
+    {
+        use.Waits = static_cast<uint64_t>(usage.ru_nvcsw);
+        use.Preempted = static_cast<uint64_t>(usage.ru_nivcsw);
+    }
+    // "<ns run> <ns queued> <slices>", kept open for the thread's life.
+    struct SchedStat
+    {
+        int Fd = open("/proc/thread-self/schedstat", O_RDONLY | O_CLOEXEC);
+        ~SchedStat() { if (Fd >= 0) close(Fd); }
+    };
+    static thread_local SchedStat const schedStat;
+    std::array<char, 96> text{};
+    if (schedStat.Fd >= 0 && pread(schedStat.Fd, text.data(), text.size() - 1, 0) > 0)
+        if (char const* const queued = std::strchr(text.data(), ' '))
+            use.QueuedNs = std::strtoull(queued, nullptr, 10);
+#endif
+    return use;
+}
+
+std::string FormatStall(char const* name, int64_t mapId, uint64_t endNs, uint64_t wallNs, ThreadUse const& use,
+    std::vector<Phase> const& phases)
+{
+    std::string line = Trinity::StringFormat("BOTPERF_STALL {}", name);
+    if (mapId >= 0)
+        line += Trinity::StringFormat(" map={}", mapId);
+    line += Trinity::StringFormat(" end_ms={} wall_ms={} cpu_ms={} queued_ms={} waits={} preempted={}", endNs / 1'000'000,
+        wallNs / 1'000'000, use.CpuNs / 1'000'000, use.QueuedNs / 1'000'000, use.Waits, use.Preempted);
+    for (Phase const& phase : phases)
+        if (phase.Ns >= 1'000'000)
+            line += Trinity::StringFormat(" {}={}", phase.Name, phase.Ns / 1'000'000);
+    return line;
+}
+
+#ifdef __linux__
+namespace
+{
+    constexpr std::size_t WATCH_SLOTS = 64;
+    constexpr int MAX_FRAMES = 40;
+
+    uint64_t NowNs()
+    {
+        return static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(
+            std::chrono::steady_clock::now().time_since_epoch()).count());
+    }
+
+    // The open spans the watcher reads: a slot is claimed by a span's thread (Tid) and freed at its end.
+    struct WatchSlot
+    {
+        std::atomic<pid_t> Tid{0};
+        std::atomic<uint64_t> StartNs{0};
+        std::atomic<char const*> SpanName{nullptr};
+        std::atomic<int64_t> MapId{-1};
+        uint64_t SampledNs = 0;     // the watcher's own
+    };
+
+    std::array<WatchSlot, WATCH_SLOTS> s_watch;
+
+    // One sample at a time: the watcher signals a thread, whose handler fills these and posts.
+    std::array<void*, MAX_FRAMES> s_frames;
+    std::atomic<int> s_frameCount{0};
+    std::atomic<pid_t> s_wanted{0};
+    sem_t s_sampled;
+
+    int StackSignal() { return SIGRTMIN + 6; }
+
+    void OnStackSignal(int)
+    {
+        int const savedErrno = errno;
+        pid_t wanted = static_cast<pid_t>(syscall(SYS_gettid));
+        if (s_wanted.compare_exchange_strong(wanted, 0))
+        {
+            s_frameCount.store(backtrace(s_frames.data(), MAX_FRAMES));
+            sem_post(&s_sampled);
+        }
+        errno = savedErrno;
+    }
+
+    // The load range of the main program, the first object dl_iterate_phdr reports.
+    struct Program
+    {
+        uintptr_t Base = 0;
+        uintptr_t End = 0;
+    };
+
+    Program ReadProgram()
+    {
+        Program program;
+        dl_iterate_phdr([](dl_phdr_info* info, std::size_t, void* out)
+        {
+            Program& p = *static_cast<Program*>(out);
+            p.Base = info->dlpi_addr;
+            for (int i = 0; i < info->dlpi_phnum; ++i)
+                if (info->dlpi_phdr[i].p_type == PT_LOAD)
+                    p.End = std::max<uintptr_t>(p.End, info->dlpi_addr + info->dlpi_phdr[i].p_vaddr + info->dlpi_phdr[i].p_memsz);
+            return 1;
+        }, &program);
+        return program;
+    }
+
+    void SampleStack(WatchSlot const& slot, Program const& program)
+    {
+        pid_t const tid = slot.Tid.load();
+        uint64_t const start = slot.StartNs.load();
+        if (!tid || !start)
+            return;
+
+        while (!sem_trywait(&s_sampled))
+        {
+        }
+        s_wanted.store(tid);
+        if (syscall(SYS_tgkill, getpid(), tid, StackSignal()))
+        {
+            s_wanted.store(0);
+            return;
+        }
+        timespec until{};
+        clock_gettime(CLOCK_REALTIME, &until);
+        until.tv_sec += 1;
+        if (sem_timedwait(&s_sampled, &until))
+        {
+            // Not answered: withdraw the request, or take the answer already under way.
+            pid_t expected = tid;
+            if (s_wanted.compare_exchange_strong(expected, 0))
+                return;
+            sem_wait(&s_sampled);
+        }
+
+        char const* const name = slot.SpanName.load();
+        int64_t const mapId = slot.MapId.load();
+        uint64_t const now = NowNs();
+        std::string line = Trinity::StringFormat("BOTPERF_STACK {}", name ? name : "?");
+        if (mapId >= 0)
+            line += Trinity::StringFormat(" map={}", mapId);
+        line += Trinity::StringFormat(" at_ms={} run_ms={}", now / 1'000'000, (now - start) / 1'000'000);
+        // Frames 0 and 1 are the handler and the signal's return.
+        for (int i = 2; i < s_frameCount.load(); ++i)
+        {
+            uintptr_t const address = reinterpret_cast<uintptr_t>(s_frames[i]);
+            if (address >= program.Base && address < program.End)
+                line += Trinity::StringFormat(" {:x}", address - program.Base);
+            else
+                line += " ~";
+        }
+        TC_LOG_INFO("bots.perf", "{}", line);
+    }
+
+    void WatchSpans()
+    {
+        Program const program = ReadProgram();
+        while (true)
+        {
+            std::this_thread::sleep_for(std::chrono::milliseconds(25));
+            if (!IsEnabled())
+                continue;
+            uint64_t const now = NowNs();
+            bool due = false;
+            for (WatchSlot& slot : s_watch)
+            {
+                uint64_t const start = slot.StartNs.load();
+                if (!start || start > now)
+                    continue;
+                uint64_t const since = slot.SampledNs > start ? now - slot.SampledNs : 0;
+                if (StackDue(now - start, since))
+                {
+                    slot.SampledNs = now;
+                    due = true;
+                }
+            }
+            // Every open span, so a thread waiting on another shows beside the one it waits for.
+            if (due)
+                for (WatchSlot const& slot : s_watch)
+                    SampleStack(slot, program);
+        }
+    }
+
+    // First enable only; the thread and the handler stay for the process.
+    void StartWatcher()
+    {
+        static std::once_flag once;
+        std::call_once(once, []
+        {
+            // The first backtrace loads the unwinder, which must not happen inside the handler.
+            std::array<void*, 4> warm;
+            backtrace(warm.data(), static_cast<int>(warm.size()));
+            sem_init(&s_sampled, 0, 0);
+            struct sigaction action{};
+            action.sa_handler = &OnStackSignal;
+            action.sa_flags = SA_RESTART;
+            sigemptyset(&action.sa_mask);
+            if (!sigaction(StackSignal(), &action, nullptr))
+                std::thread(&WatchSpans).detach();
+        });
+    }
+
+    int OpenWatch(char const* name, int64_t mapId)
+    {
+        static thread_local pid_t const tid = static_cast<pid_t>(syscall(SYS_gettid));
+        for (std::size_t i = 0; i < WATCH_SLOTS; ++i)
+        {
+            pid_t expected = 0;
+            if (!s_watch[i].Tid.load(std::memory_order_relaxed) && s_watch[i].Tid.compare_exchange_strong(expected, tid))
+            {
+                s_watch[i].SpanName.store(name);
+                s_watch[i].MapId.store(mapId);
+                s_watch[i].StartNs.store(NowNs());
+                return static_cast<int>(i);
+            }
+        }
+        return -1;
+    }
+
+    void CloseWatch(int slot)
+    {
+        if (slot < 0)
+            return;
+        s_watch[slot].StartNs.store(0);
+        s_watch[slot].Tid.store(0);
+    }
+}
+#else
+namespace
+{
+    void StartWatcher() { }
+    int OpenWatch(char const*, int64_t) { return -1; }
+    void CloseWatch(int) { }
+}
+#endif
+
+StallTrace::StallTrace(char const* name, int64_t mapId) : _on(IsEnabled()), _name(name), _mapId(mapId)
+{
+    if (!_on)
+        return;
+    StartWatcher();
+    _watchSlot = OpenWatch(name, mapId);
+    _use = CurrentThreadUse();
+    _start = std::chrono::steady_clock::now();
+    _last = _start;
+}
+
+StallTrace::~StallTrace()
+{
+    if (!_on)
+        return;
+    CloseWatch(_watchSlot);
+    std::chrono::steady_clock::time_point const now = std::chrono::steady_clock::now();
+    uint64_t const wallNs = static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(now - _start).count());
+    if (wallNs < STALL_NS)
+        return;
+    ThreadUse use = CurrentThreadUse();
+    use.CpuNs -= _use.CpuNs;
+    use.QueuedNs -= _use.QueuedNs;
+    use.Waits -= _use.Waits;
+    use.Preempted -= _use.Preempted;
+    TC_LOG_INFO("bots.perf", "{}", FormatStall(_name, _mapId,
+        static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(now.time_since_epoch()).count()), wallNs, use,
+        std::vector<Phase>(_phases.begin(), _phases.begin() + _count)));
 }
 
 std::vector<std::string> LastWindowLines()

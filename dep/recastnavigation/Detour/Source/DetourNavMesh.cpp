@@ -384,10 +384,87 @@ void dtNavMesh::unconnectLinks(dtMeshTile* tile, dtMeshTile* target)
 	}
 }
 
+// One portal edge of a tile's border, prepared for findConnectingPolys' tests.
+struct dtPortalEdge
+{
+	int poly;
+	float pos;
+	float bmin[2];
+	float bmax[2];
+};
+
+// The portal edges of \a tile on \a side in polygon and edge order; returns their count, writes at most \a maxEdges.
+static int collectPortalEdges(const dtMeshTile* tile, int side, dtPortalEdge* edges, int maxEdges)
+{
+	const unsigned short m = DT_EXT_LINK | (unsigned short)side;
+	int n = 0;
+	for (int i = 0; i < tile->header->polyCount; ++i)
+	{
+		const dtPoly* poly = &tile->polys[i];
+		const int nv = poly->vertCount;
+		for (int j = 0; j < nv; ++j)
+		{
+			if (poly->neis[j] != m) continue;
+			if (n < maxEdges)
+			{
+				const float* vc = &tile->verts[poly->verts[j]*3];
+				const float* vd = &tile->verts[poly->verts[(j+1) % nv]*3];
+				edges[n].poly = i;
+				edges[n].pos = getSlabCoord(vc, side);
+				calcSlabEndPoints(vc, vd, edges[n].bmin, edges[n].bmax, side);
+			}
+			n++;
+		}
+	}
+	return n;
+}
+
+// findConnectingPolys over the collected portal edges of the target tile: the same links in the same order.
+static int findConnectingEdges(const float* va, const float* vb, const dtMeshTile* tile, int side, dtPolyRef base,
+							   const dtPortalEdge* edges, int nedges, dtPolyRef* con, float* conarea, int maxcon)
+{
+	float amin[2], amax[2];
+	calcSlabEndPoints(va, vb, amin, amax, side);
+	const float apos = getSlabCoord(va, side);
+
+	int n = 0;
+	int linkedPoly = -1;
+	for (int i = 0; i < nedges && n < maxcon; ++i)
+	{
+		const dtPortalEdge& e = edges[i];
+		// A polygon links once, through its first touching edge.
+		if (e.poly == linkedPoly) continue;
+		if (dtAbs(apos-e.pos) > 0.01f) continue;
+		if (!overlapSlabs(amin,amax, e.bmin,e.bmax, 0.01f, tile->header->walkableClimb)) continue;
+
+		conarea[n*2+0] = dtMax(amin[0], e.bmin[0]);
+		conarea[n*2+1] = dtMin(amax[0], e.bmax[0]);
+		con[n] = base | (dtPolyRef)e.poly;
+		n++;
+		linkedPoly = e.poly;
+	}
+	return n;
+}
+
 void dtNavMesh::connectExtLinks(dtMeshTile* tile, dtMeshTile* target, int side)
 {
 	if (!tile) return;
 	
+	// The target's portal edges are collected once: a search of all its polygons for every border edge
+	// of the tile is quadratic in the polygon count.
+	dtPortalEdge* edges = 0;
+	int nedges = 0;
+	if (side != -1 && target)
+	{
+		nedges = collectPortalEdges(target, dtOppositeTile(side), 0, 0);
+		if (nedges)
+			edges = (dtPortalEdge*)dtAlloc(sizeof(dtPortalEdge)*nedges, DT_ALLOC_TEMP);
+		if (edges)
+			collectPortalEdges(target, dtOppositeTile(side), edges, nedges);
+	}
+	const bool collected = edges || (side != -1 && !nedges);
+	const dtPolyRef targetBase = target ? getPolyRefBase(target) : 0;
+
 	// Connect border links.
 	for (int i = 0; i < tile->header->polyCount; ++i)
 	{
@@ -412,7 +489,9 @@ void dtNavMesh::connectExtLinks(dtMeshTile* tile, dtMeshTile* target, int side)
 			const float* vb = &tile->verts[poly->verts[(j+1) % nv]*3];
 			dtPolyRef nei[4];
 			float neia[4*2];
-			int nnei = findConnectingPolys(va,vb, target, dtOppositeTile(dir), nei,neia,4);
+			int nnei = collected
+				? findConnectingEdges(va,vb, target, dtOppositeTile(dir), targetBase, edges, nedges, nei,neia,4)
+				: findConnectingPolys(va,vb, target, dtOppositeTile(dir), nei,neia,4);
 			for (int k = 0; k < nnei; ++k)
 			{
 				unsigned int idx = allocLink(tile);
@@ -449,6 +528,8 @@ void dtNavMesh::connectExtLinks(dtMeshTile* tile, dtMeshTile* target, int side)
 			}
 		}
 	}
+
+	dtFree(edges);
 }
 
 void dtNavMesh::connectExtOffMeshLinks(dtMeshTile* tile, dtMeshTile* target, int side)

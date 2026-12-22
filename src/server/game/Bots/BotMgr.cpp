@@ -17,6 +17,8 @@
 
 #include "BotMgrInternal.h"
 #include "BotPaceOrders.h"
+#include "BotQuestMgrInternal.h"
+#include "BotSpawnIndex.h"
 #include "BotNavLinks.h"
 #include "BotInstanceController.h"
 
@@ -335,6 +337,8 @@ void BotMgr::Initialize()
     // Per-entry spawn/phase/area-trigger facts, read-only afterwards; before the guides, whose dead-step rows
     // are checked against the spawns the world loaded.
     BotWorldIndex::Build();
+    BotSpawnIndex::Build();
+    BotQuestDetail::BuildCreatureIndexes();
     sBotGuideMgr->Load();
 
     // The event-summoned bosses a dungeon run's full clear excludes (`world.instance_event_summoned`, a fact about instance maps,

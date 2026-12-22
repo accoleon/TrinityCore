@@ -37,7 +37,7 @@
 #include <cfloat>
 #include <map>
 
-TerrainInfo::TerrainInfo(uint32 mapId) : _mapId(mapId), _parentTerrain(nullptr), _loadedGrids(), _cleanupTimer(randtime(CleanupInterval / 2, CleanupInterval))
+TerrainInfo::TerrainInfo(uint32 mapId) : _mapId(mapId), _parentTerrain(nullptr), _active(true), _loadedGrids(), _cleanupTimer(randtime(CleanupInterval / 2, CleanupInterval))
 {
 }
 
@@ -156,7 +156,60 @@ bool TerrainInfo::HasChildTerrainGridFile(uint32 mapId, int32 gx, int32 gy) cons
 void TerrainInfo::AddChildTerrain(std::shared_ptr<TerrainInfo> childTerrain)
 {
     childTerrain->_parentTerrain = this;
+    childTerrain->_active = false;
     _childTerrain.emplace_back(std::move(childTerrain));
+}
+
+TerrainInfo* TerrainInfo::FindInactiveChildTerrain(uint32 mapId) const
+{
+    for (std::shared_ptr<TerrainInfo> const& childTerrain : _childTerrain)
+    {
+        if (childTerrain->GetId() == mapId)
+            return childTerrain->_active.load(std::memory_order_acquire) ? nullptr : childTerrain.get();
+
+        if (TerrainInfo* found = childTerrain->FindInactiveChildTerrain(mapId))
+            return found;
+    }
+    return nullptr;
+}
+
+void TerrainInfo::ActivateChildTerrain(uint32 mapId) const
+{
+    if (mapId == GetId() || _childTerrain.empty())
+        return;
+
+    TerrainInfo* childTerrain = FindInactiveChildTerrain(mapId);
+    if (!childTerrain)
+        return;
+
+    // a child's data is loaded with its parent's
+    if (childTerrain->_parentTerrain != this)
+        ActivateChildTerrain(childTerrain->_parentTerrain->GetId());
+
+    std::scoped_lock lock(_navMeshMutex, _loadMutex);
+    if (childTerrain->_active.load(std::memory_order_relaxed))
+        return;
+
+    for (int32 gx = 0; gx < MAX_NUMBER_OF_GRIDS; ++gx)
+        for (int32 gy = 0; gy < MAX_NUMBER_OF_GRIDS; ++gy)
+            if (_loadedGrids[gx] & (UI64LIT(1) << gy))
+                childTerrain->LoadMapAndVMapImpl(gx, gy);
+
+    // navmeshes are loaded for the direct children only
+    if (childTerrain->_parentTerrain == this)
+    {
+        _navMeshLoads.ForEachInstance([&](uint32 instanceMapId, uint32 instanceId)
+        {
+            childTerrain->LoadMMapInstanceImpl(instanceMapId, instanceId);
+        });
+        _navMeshLoads.ForEachTile(MMAP::MMapManager::isRebuildingTilesEnabledOnMap(mapId), [&](uint32 instanceId, int32 gx, int32 gy)
+        {
+            childTerrain->LoadMMapImpl(instanceId, gx, gy);
+        });
+    }
+
+    childTerrain->_active.store(true, std::memory_order_release);
+    TC_LOG_DEBUG("maps", "Terrain {}: child terrain {} is in use, its data is loaded with the parent's", GetId(), mapId);
 }
 
 void TerrainInfo::LoadMapAndVMap(int32 gx, int32 gy)
@@ -170,18 +223,31 @@ void TerrainInfo::LoadMapAndVMap(int32 gx, int32 gy)
 
 void TerrainInfo::LoadMMapInstance(uint32 mapId, uint32 instanceId)
 {
+    // a map that is itself a child of this terrain uses its own data
+    ActivateChildTerrain(mapId);
+
+    std::scoped_lock lock(_navMeshMutex);
+    if (!_childTerrain.empty())
+        _navMeshLoads.AddInstance(mapId, instanceId);
+
     LoadMMapInstanceImpl(mapId, instanceId);
 
     for (std::shared_ptr<TerrainInfo> const& childTerrain : _childTerrain)
-        childTerrain->LoadMMapInstanceImpl(mapId, instanceId);
+        if (childTerrain->_active.load(std::memory_order_acquire))
+            childTerrain->LoadMMapInstanceImpl(mapId, instanceId);
 }
 
 void TerrainInfo::LoadMMap(uint32 instanceId, int32 gx, int32 gy)
 {
+    std::scoped_lock lock(_navMeshMutex);
+    if (!_childTerrain.empty())
+        _navMeshLoads.AddTile(instanceId, gx, gy);
+
     LoadMMapImpl(instanceId, gx, gy);
 
     for (std::shared_ptr<TerrainInfo> const& childTerrain : _childTerrain)
-        childTerrain->LoadMMapImpl(instanceId, gx, gy);
+        if (childTerrain->_active.load(std::memory_order_acquire))
+            childTerrain->LoadMMapImpl(instanceId, gx, gy);
 }
 
 void TerrainInfo::LoadMapAndVMapImpl(int32 gx, int32 gy)
@@ -190,7 +256,8 @@ void TerrainInfo::LoadMapAndVMapImpl(int32 gx, int32 gy)
     LoadVMap(gx, gy);
 
     for (std::shared_ptr<TerrainInfo> const& childTerrain : _childTerrain)
-        childTerrain->LoadMapAndVMapImpl(gx, gy);
+        if (childTerrain->_active.load(std::memory_order_acquire))
+            childTerrain->LoadMapAndVMapImpl(gx, gy);
 
     _loadedGrids[gx] |= UI64LIT(1) << gy;
 }
@@ -423,10 +490,14 @@ void TerrainInfo::UnloadMap(int32 gx, int32 gy)
 
 void TerrainInfo::UnloadMMapInstance(uint32 mapId, uint32 instanceId)
 {
+    std::scoped_lock lock(_navMeshMutex);
+    _navMeshLoads.RemoveInstance(mapId, instanceId);
+
     UnloadMMapInstanceImpl(mapId, instanceId);
 
     for (std::shared_ptr<TerrainInfo> const& childTerrain : _childTerrain)
-        childTerrain->UnloadMMapInstanceImpl(mapId, instanceId);
+        if (childTerrain->_active.load(std::memory_order_acquire))
+            childTerrain->UnloadMMapInstanceImpl(mapId, instanceId);
 }
 
 void TerrainInfo::UnloadMapImpl(int32 gx, int32 gy)
@@ -436,7 +507,8 @@ void TerrainInfo::UnloadMapImpl(int32 gx, int32 gy)
     MMAP::MMapManager::instance()->unloadMap(GetId(), gx, gy);
 
     for (std::shared_ptr<TerrainInfo> const& childTerrain : _childTerrain)
-        childTerrain->UnloadMapImpl(gx, gy);
+        if (childTerrain->_active.load(std::memory_order_acquire))
+            childTerrain->UnloadMapImpl(gx, gy);
 
     _loadedGrids[gx] &= ~(UI64LIT(1) << gy);
 }
@@ -470,20 +542,30 @@ GridMap* TerrainInfo::GetGrid(uint32 mapId, float x, float y, bool loadIfMissing
     return grid;
 }
 
-void TerrainInfo::CleanUpGrids(uint32 diff)
+bool TerrainInfo::CleanUpGrids(uint32 diff, bool mayUnload)
 {
     _cleanupTimer.Update(diff);
-    if (!_cleanupTimer.Passed())
-        return;
+    if (_cleanupSweep.IsDone())
+    {
+        if (!_cleanupTimer.Passed())
+            return false;
 
-    // delete those GridMap objects which have refcount = 0
-    for (int32 x = 0; x < MAX_NUMBER_OF_GRIDS; ++x)
-        if (_loadedGrids[x])
-            for (int32 y = 0; y < MAX_NUMBER_OF_GRIDS; ++y)
-                if ((_loadedGrids[x] & (UI64LIT(1) << y)) && !_referenceCountFromMap[x][y])
-                    UnloadMapImpl(x, y);
+        _cleanupTimer.Reset(CleanupInterval);
+        _cleanupSweep.Start();
+    }
 
-    _cleanupTimer.Reset(CleanupInterval);
+    if (!mayUnload)
+        return false;
+
+    // delete the next GridMap object which has refcount = 0
+    auto const grid = _cleanupSweep.Next(_loadedGrids, [this](int32 x, int32 y) { return _referenceCountFromMap[x][y] != 0; });
+    if (!grid)
+        return false;
+
+    std::scoped_lock lock(_navMeshMutex, _loadMutex);
+    _navMeshLoads.RemoveTile(grid->first, grid->second);
+    UnloadMapImpl(grid->first, grid->second);
+    return true;
 }
 
 static bool IsInWMOInterior(uint32 mogpFlags)
@@ -985,10 +1067,12 @@ void TerrainMgr::UnloadAll()
 
 void TerrainMgr::Update(uint32 diff)
 {
-    // global garbage collection
+    // global garbage collection, one grid per update: unloading a grid with its vmaps and navmesh takes milliseconds
+    bool mayUnload = true;
     for (auto& [mapId, terrainRef] : _terrainMaps)
         if (std::shared_ptr<TerrainInfo> terrain = terrainRef.lock())
-            terrain->CleanUpGrids(diff);
+            if (terrain->CleanUpGrids(diff, mayUnload))
+                mayUnload = false;
 }
 
 uint32 TerrainMgr::GetAreaId(PhaseShift const& phaseShift, uint32 mapid, float x, float y, float z)

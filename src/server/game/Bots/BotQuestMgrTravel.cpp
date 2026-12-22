@@ -2162,6 +2162,15 @@ namespace BotQuestDetail
         return index;
     }
 
+    void BuildCreatureIndexes()
+    {
+        GetCreatureLootIndex();
+        GetReferenceLootIndex();
+        GetCreatureLootIdIndex();
+        GetKillCreditIndex();
+        GetCreatureSpawnIndex();
+    }
+
     /// The creatures whose death credits \a creditEntry: the entry itself when the
     /// world spawns it, plus every template whose `KillCredit1` / `KillCredit2` names
     /// it, most-spawned first.
