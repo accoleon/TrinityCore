@@ -276,7 +276,7 @@ TEST_CASE("Charge plan: the tank takes a still runner back from another only wit
 
 TEST_CASE("Charge plan: a member that waits keeps waiting where one coming only once would send it out of the paths", "[botchargeplan]")
 {
-    // The tank takes the first; the member's own runs 3 s later on the same way, and the first passes before the member is there.
+    // The tank takes the first; the member's own follows on the same way three seconds later, and the first passes before the member is there.
     std::vector<Runner> runners = RunnersAt({ 0, 4 }, 0);
     runners[0].StartsInSec = 0.1f;
     runners[1].StartsInSec = 3.5f;
