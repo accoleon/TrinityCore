@@ -64,6 +64,32 @@ TEST_CASE("Tank tools: an own heal belongs to the cast it began within", "[botta
     REQUIRE(rows[0].Casts == 2);
 }
 
+TEST_CASE("Tank tools: a heal over time is the sum of its cast's ticks", "[bottankrules]")
+{
+    OwnHeals heals;
+    heals.Heal(500.0, 900, 143924);             // never cast: no row
+    heals.Cast(22842, 1000);
+    heals.Heal(100000.0, 2000, 22842);
+    heals.Cast(192081, 2500);                   // another cast between the ticks
+    heals.Heal(100000.0, 3000, 22842);
+    heals.Heal(100000.0, 4000, 22842);
+    REQUIRE(heals.Read(4200).size() == 1);
+    REQUIRE(heals.Read(4200)[0].Spell == 22842);
+    REQUIRE(heals.Read(4200)[0].Heal == Approx(300000.0));
+    heals.Cast(22842, 10000);
+    heals.Heal(110000.0, 11000, 22842);         // a running cast never lowers the average
+    REQUIRE(heals.Read(11200)[0].Heal == Approx(300000.0));
+}
+
+TEST_CASE("Tank tools: a charge spell comes back by its charges", "[bottankrules]")
+{
+    REQUIRE(EffectiveRecoveryMs(0, 0, 0) == 0);                 // no cooldown, no charges
+    REQUIRE(EffectiveRecoveryMs(1000, 30000, 2) == 15000);
+    REQUIRE(EffectiveRecoveryMs(1000, 36000, 1) == 36000);
+    REQUIRE(EffectiveRecoveryMs(25000, 0, 0) == 25000);
+    REQUIRE(CountsAsOwnHeal(30.0f, EffectiveRecoveryMs(1000, 36000, 2)));
+}
+
 TEST_CASE("Tank tools: small heals and emergency heals are not the tank's answer", "[bottankrules]")
 {
     REQUIRE(CountsAsOwnHeal(11.0f, 0));

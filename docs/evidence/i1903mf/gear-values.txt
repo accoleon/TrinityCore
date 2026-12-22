@@ -1,0 +1,34 @@
+('{"spell":0,"target":"Blackrock Worg","target_guid":"Creature-0-1-0-0-49871-00000000A5","target_entry":49871,"amount":131,"kind":"melee","killed":false,"crit":false}',)
+('{"spell":31616,"target":"Gouglor","target_guid":"Player-1-00000063","target_entry":0,"amount":171576,"effective":171576,"overheal":0,"absorbed":0,"crit":false,"periodic":false,"target_hp":263596,"target_max_hp":428940,"target_hp_pct":61.452884674072266}',)
+('Braev', 'damage', 1286970, False) 26 per min 6.5 median 6216 min 5982 max 6657
+('Braev', 'damage', 1287663, False) 181 per min 45.2 median 343 min 343 max 343
+('Braev', 'heal', 1263002, False) 3 per min 0.8 median 18032 min 16571 max 28653
+('Braev', 'heal', 1287665, False) 24 per min 6.0 median 720 min 720 max 1058
+('Braev', 'heal', 1305921, False) 2 per min 0.5 median 9653 min 3321 max 15985
+('Gelvein', 'damage', 1286970, False) 30 per min 7.5 median 5567 min 5491 max 7291
+('Gelvein', 'damage', 1287663, False) 213 per min 53.2 median 343 min 343 max 343
+('Gelvein', 'damage', 1306624, False) 15 per min 3.8 median 42045 min 35613 max 54185
+('Gelvein', 'damage', 1306624, True) 13 per min 3.2 median 98473 min 74103 max 114641
+('Gelvein', 'damage', 1306635, False) 149 per min 37.2 median 1023 min 103 max 5610
+('Gelvein', 'damage', 1306635, True) 93 per min 23.2 median 2105 min 218 max 11592
+('Gelvein', 'damage', 1306639, False) 213 per min 53.2 median 2652 min 2636 max 3657
+('Gelvein', 'damage', 1306639, True) 147 per min 36.8 median 5518 min 5484 max 7609
+('Gelvein', 'damage', 1310209, False) 95 per min 23.8 median 5195 min 5163 max 6855
+('Gelvein', 'damage', 1310209, True) 56 per min 14.0 median 10809 min 10743 max 14263
+('Gouglor', 'damage', 1286970, False) 30 per min 7.5 median 2834 min 2805 max 3134
+('Gouglor', 'damage', 1287663, False) 200 per min 50.0 median 343 min 343 max 343
+('Gouglor', 'damage', 1310209, False) 114 per min 28.5 median 5377 min 5286 max 5895
+('Gouglor', 'damage', 1310209, True) 37 per min 9.2 median 11412 min 11282 max 12511
+('Kedrel', 'damage', 1286970, False) 31 per min 7.8 median 5626 min 5552 max 7372
+('Kedrel', 'damage', 1287663, False) 160 per min 40.0 median 360 min 346 max 360
+('Kedrel', 'damage', 1306635, False) 88 per min 22.0 median 737 min 200 max 2058
+('Kedrel', 'damage', 1306635, True) 43 per min 10.8 median 1455 min 1419 max 3771
+('Kedrel', 'damage', 1306639, False) 127 per min 31.8 median 1781 min 1758 max 2452
+('Kedrel', 'damage', 1306639, True) 75 per min 18.8 median 3780 min 3731 max 5204
+('Kedrel', 'damage', 1310209, False) 133 per min 33.2 median 3664 min 3530 max 5044
+('Kedrel', 'damage', 1310209, True) 61 per min 15.2 median 7776 min 7674 max 10705
+('Tethou', 'damage', 1286970, False) 26 per min 6.5 median 2818 min 2749 max 3907
+('Tethou', 'damage', 1287663, False) 194 per min 48.5 median 343 min 343 max 343
+('Tethou', 'damage', 1310209, False) 93 per min 23.2 median 5300 min 5170 max 7350
+('Tethou', 'damage', 1310209, True) 57 per min 14.2 median 11273 min 11038 max 15693
+('Tethou', 'heal', 1287908, False) 1 per min 0.2 median 6532 min 6532 max 6532

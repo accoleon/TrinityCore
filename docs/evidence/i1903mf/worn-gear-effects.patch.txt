@@ -1,0 +1,512 @@
+diff --git a/sql/updates/world/master/2026_12_25_40_world_worn_gear_effects.sql b/sql/updates/world/master/2026_12_25_40_world_worn_gear_effects.sql
+new file mode 100644
+index 00000000000..8fb6c86a727
+--- /dev/null
++++ b/sql/updates/world/master/2026_12_25_40_world_worn_gear_effects.sql
+@@ -0,0 +1,6 @@
++-- Hunter's Ritual Stone (1295897, linked by the equip aura 1297382) and Rune of Lynxlike Reflexes (1279605): their buffs have base
++-- points 0 and take their rating from the script. Proc flags, procs per minute and cooldown are the DB2 values.
++DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_item_hunters_ritual_stone', 'spell_omnium_folio_lynxlike_reflexes');
++INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
++(1295897, 'spell_item_hunters_ritual_stone'),
++(1279605, 'spell_omnium_folio_lynxlike_reflexes');
+diff --git a/src/server/game/Bots/BotHealPredict.cpp b/src/server/game/Bots/BotHealPredict.cpp
+index bdf195a849c..cbe02e439dd 100644
+--- a/src/server/game/Bots/BotHealPredict.cpp
++++ b/src/server/game/Bots/BotHealPredict.cpp
+@@ -705,13 +705,13 @@ void BotHealPredict::OnHeal(Unit const* target, uint64 heal, bool own)
+     Add(target, 0, heal, 0, 0, SHARE_PHYSICAL, own);
+ }
+ 
+-void BotHealPredict::OnOwnHeal(Player const* player, uint64 amount)
++void BotHealPredict::OnOwnHeal(Player const* player, uint64 amount, uint32 spell)
+ {
+     if (!IsEnabled() || !player || !amount)
+         return;
+     std::lock_guard<std::mutex> lock(_lock);
+     if (auto const entry = _entries.find(player->GetGUID()); entry != _entries.end())
+-        entry->second.OwnCasts.Heal(double(amount), GameTime::GetGameTimeMS());
++        entry->second.OwnCasts.Heal(double(amount), GameTime::GetGameTimeMS(), spell);
+ }
+ 
+ std::vector<BotTankRules::OwnHeals::Row> BotHealPredict::OwnHealsOf(ObjectGuid guid)
+diff --git a/src/server/game/Bots/BotHealPredict.h b/src/server/game/Bots/BotHealPredict.h
+index 834d70bacf9..9f3ad745fd5 100644
+--- a/src/server/game/Bots/BotHealPredict.h
++++ b/src/server/game/Bots/BotHealPredict.h
+@@ -76,8 +76,9 @@ public:
+     void OnDamage(Unit const* victim, uint64 damage, uint64 absorbed = 0, bool selfTick = false, bool physical = true);
+     /// Healing \a target really received (the effective gain, overheal excluded).
+     void OnHeal(Unit const* target, uint64 heal, bool own = false);
+-    /// A heal of \a player on itself, overheal included: it belongs to the cast it began within (`BotTankRules::OwnHeals`).
+-    void OnOwnHeal(Player const* player, uint64 amount);
++    /// A heal of \a player on itself, overheal included: it belongs to the cast it began within (`BotTankRules::OwnHeals`),
++    /// a later one of the cast's own \a spell (a heal over time) to the last cast of it.
++    void OnOwnHeal(Player const* player, uint64 amount, uint32 spell);
+     /// The heals \a guid's casts gave it.
+     std::vector<BotTankRules::OwnHeals::Row> OwnHealsOf(ObjectGuid guid);
+     /// Drop \a guid's window (logout: the HealPredict entry of BotMgr::LogoutBot's teardown list).
+diff --git a/src/server/game/Bots/BotTankRules.h b/src/server/game/Bots/BotTankRules.h
+index e92ba79e366..4d2f256c6fd 100644
+--- a/src/server/game/Bots/BotTankRules.h
++++ b/src/server/game/Bots/BotTankRules.h
+@@ -20,6 +20,7 @@
+ 
+ #include "Define.h"
+ #include <algorithm>
++#include <array>
+ #include <vector>
+ 
+ /// The free functions behind a tank's description of its own tools (`BotTankTools`): the reach it draws from, and what its own
+@@ -45,7 +46,8 @@ namespace BotTankRules
+     }
+ 
+     /// The heals a player gives itself, by the cast that gave them: every heal on itself within `SAME_CAST_MS` of a cast (its
+-    /// triggered heal, the leech of its damage) belongs to that cast.
++    /// triggered heal, the leech of its damage) belongs to that cast, and so does every later heal of the cast's own spell (the
++    /// ticks of a heal over time).
+     class OwnHeals
+     {
+     public:
+@@ -58,21 +60,46 @@ namespace BotTankRules
+             uint32 Spell = 0;
+             uint32 Casts = 0;
+             uint32 LastMs = 0;
+-            double Heal = 0.0;      // the running average of a cast's heal, health points
++            double Heal = 0.0;      // the running average of a cast's heal with its ticks, health points
++            double Direct = 0.0;    // the average of the heals within the cast's window
++            uint32 TickCasts = 0;
++            double Ticks = 0.0;     // the average of the later heals of the earlier casts
++            double OpenTicks = 0.0; // the later heals of the last cast so far
+         };
+ 
+         void Cast(uint32 spell, uint32 nowMs)
+         {
+             Close();
++            if (auto const row = Find(spell); row != _rows.end() && row->OpenTicks > 0.0)
++            {
++                row->TickCasts = std::min(row->TickCasts + 1, AVERAGE_CASTS);
++                row->Ticks += (row->OpenTicks - row->Ticks) / double(row->TickCasts);
++                row->OpenTicks = 0.0;
++                row->Heal = row->Direct + row->Ticks;
++            }
+             _open = spell;
+             _openMs = nowMs;
+             _openHeal = 0.0;
++            _casts[_nextCast++ % _casts.size()] = spell;
+         }
+ 
+-        void Heal(double amount, uint32 nowMs)
++        /// \a spell: the spell the heal is logged under, 0 when unknown.
++        void Heal(double amount, uint32 nowMs, uint32 spell = 0)
+         {
+             if (_open && nowMs - _openMs <= SAME_CAST_MS)
++            {
+                 _openHeal += amount;
++                return;
++            }
++            if (!spell || std::find(_casts.begin(), _casts.end(), spell) == _casts.end())
++                return;
++            Close();
++            auto row = Find(spell);
++            if (row == _rows.end())
++                row = Insert(spell);
++            row->LastMs = nowMs;
++            row->OpenTicks += amount;
++            row->Heal = row->Direct + std::max(row->Ticks, row->OpenTicks);
+         }
+ 
+         /// The closed casts' rows; the cast still open counts once its heals are all in.
+@@ -84,27 +111,42 @@ namespace BotTankRules
+         }
+ 
+     private:
++        std::vector<Row>::iterator Find(uint32 spell)
++        {
++            return std::find_if(_rows.begin(), _rows.end(), [spell](Row const& r) { return r.Spell == spell; });
++        }
++
++        std::vector<Row>::iterator Insert(uint32 spell)
++        {
++            if (_rows.size() >= ROWS_MAX)
++                _rows.erase(std::min_element(_rows.begin(), _rows.end(), [](Row const& l, Row const& r) { return l.LastMs < r.LastMs; }));
++            Row row;
++            row.Spell = spell;
++            return _rows.insert(_rows.end(), row);
++        }
++
+         void Close()
+         {
+             uint32 const spell = _open;
+             _open = 0;
+             if (!spell)
+                 return;
+-            auto row = std::find_if(_rows.begin(), _rows.end(), [spell](Row const& r) { return r.Spell == spell; });
++            auto row = Find(spell);
+             if (row == _rows.end())
+             {
+                 if (_openHeal <= 0.0)
+                     return;
+-                if (_rows.size() >= ROWS_MAX)
+-                    _rows.erase(std::min_element(_rows.begin(), _rows.end(), [](Row const& l, Row const& r) { return l.LastMs < r.LastMs; }));
+-                row = _rows.insert(_rows.end(), Row{ spell });
++                row = Insert(spell);
+             }
+             row->LastMs = _openMs;
+             row->Casts = std::min(row->Casts + 1, AVERAGE_CASTS);
+-            row->Heal += (_openHeal - row->Heal) / double(row->Casts);
++            row->Direct += (_openHeal - row->Direct) / double(row->Casts);
++            row->Heal = row->Direct + std::max(row->Ticks, row->OpenTicks);
+         }
+ 
+         std::vector<Row> _rows;
++        std::array<uint32, 16> _casts = { };    // the last casts' spells
++        std::size_t _nextCast = 0;
+         uint32 _open = 0;
+         uint32 _openMs = 0;
+         double _openHeal = 0.0;
+@@ -114,6 +156,11 @@ namespace BotTankRules
+     /// emergency heal is kept for an emergency.
+     constexpr float OWN_HEAL_MIN_PCT = 5.0f;
+     constexpr uint32 OWN_HEAL_RECOVERY_MAX_MS = 30000;
++    /// How often a spell comes back: its cooldown, or the time of one charge shared by all of them (\a charges 0: no charges).
++    constexpr uint32 EffectiveRecoveryMs(uint32 cooldownMs, uint32 chargeRecoveryMs, uint32 charges)
++    {
++        return std::max(cooldownMs, charges ? chargeRecoveryMs / charges : 0);
++    }
+     constexpr bool CountsAsOwnHeal(float healPct, uint32 recoveryMs)
+     {
+         return healPct >= OWN_HEAL_MIN_PCT && recoveryMs <= OWN_HEAL_RECOVERY_MAX_MS;
+diff --git a/src/server/game/Bots/BotTankTools.cpp b/src/server/game/Bots/BotTankTools.cpp
+index c59e625d146..af72004bbce 100644
+--- a/src/server/game/Bots/BotTankTools.cpp
++++ b/src/server/game/Bots/BotTankTools.cpp
+@@ -96,12 +96,12 @@ namespace
+         return true;
+     }
+ 
+-    uint32 RecoveryMs(SpellInfo const* info)
++    uint32 RecoveryMs(Player const* player, SpellInfo const* info)
+     {
+-        uint32 recovery = std::max(info->RecoveryTime, info->CategoryRecoveryTime);
+-        if (SpellCategoryEntry const* const charges = info->ChargeCategoryId ? sSpellCategoryStore.LookupEntry(info->ChargeCategoryId) : nullptr)
+-            recovery = std::max(recovery, uint32(std::max(0, charges->ChargeRecoveryTime)));
+-        return recovery;
++        SpellHistory const* const history = player->GetSpellHistory();
++        return BotTankRules::EffectiveRecoveryMs(std::max(info->RecoveryTime, info->CategoryRecoveryTime),
++            uint32(std::max(0, history->GetChargeRecoveryTime(info->ChargeCategoryId))),
++            uint32(std::max(0, history->GetMaxCharges(info->ChargeCategoryId))));
+     }
+ 
+     struct LineRow
+@@ -196,7 +196,7 @@ BotTankTools::OwnHeal BotTankTools::ReadyHeal(Player* tank)
+         if (pct <= best.Pct || !tank->HasSpell(row.Spell))
+             continue;
+         SpellInfo const* const info = sSpellMgr->GetSpellInfo(row.Spell, DIFFICULTY_NONE);
+-        if (!info || !BotTankRules::CountsAsOwnHeal(pct, RecoveryMs(info)) || !tank->GetSpellHistory()->IsReady(info) || !CanPay(tank, info))
++        if (!info || !BotTankRules::CountsAsOwnHeal(pct, RecoveryMs(tank, info)) || !tank->GetSpellHistory()->IsReady(info) || !CanPay(tank, info))
+             continue;
+         best = { row.Spell, pct };
+     }
+diff --git a/src/server/game/Entities/Unit/Unit.cpp b/src/server/game/Entities/Unit/Unit.cpp
+index c05d2d819a2..54c01e2cb2c 100644
+--- a/src/server/game/Entities/Unit/Unit.cpp
++++ b/src/server/game/Entities/Unit/Unit.cpp
+@@ -6922,7 +6922,7 @@ void Unit::SetCharm(Unit* charm, bool apply)
+         sBotHealPredict->OnHeal(victim, uint64(gain), healer == victim);
+     if (addhealth && healer == victim && sBotHealPredict->IsEnabled())
+         if (Player const* const player = victim->ToPlayer())
+-            sBotHealPredict->OnOwnHeal(player, addhealth);
++            sBotHealPredict->OnOwnHeal(player, addhealth, healInfo.GetSpellInfo() ? healInfo.GetSpellInfo()->Id : 0);
+     if (gain > 0 && healer == victim && victim->IsPlayer())
+         BotGatherCapacity::NoteSelfHeal(healer, victim, uint64(gain));
+     if (addhealth && healer == victim && victim->IsPlayer())
+@@ -7951,9 +7951,24 @@ int32 Unit::SpellHealingBonusTaken(Unit* caster, SpellInfo const* spellProto, in
+ 
+     if (allowPositive)
+     {
+-        float maxval = float(GetMaxPositiveAuraModifier(SPELL_AURA_MOD_HEALING_PCT));
+-        if (maxval)
+-            AddPct(TakenTotalMod, maxval);
++        // The bonuses of different spells multiply; one spell held from several casters counts once, at its largest amount.
++        AuraEffectList const& healingPct = GetAuraEffectsByType(SPELL_AURA_MOD_HEALING_PCT);
++        TakenTotalMod *= GetTotalAuraMultiplier(SPELL_AURA_MOD_HEALING_PCT, [&healingPct](AuraEffect const* aurEff) -> bool
++        {
++            if (aurEff->GetAmount() <= 0)
++                return false;
++
++            bool earlier = true;
++            for (AuraEffect const* other : healingPct)
++            {
++                if (other == aurEff)
++                    earlier = false;
++                else if (other->GetId() == aurEff->GetId() && (other->GetAmount() > aurEff->GetAmount()
++                    || (earlier && other->GetAmount() == aurEff->GetAmount())))
++                    return false;
++            }
++            return true;
++        });
+ 
+         if (damagetype == DOT)
+         {
+diff --git a/src/server/scripts/Spells/spell_item.cpp b/src/server/scripts/Spells/spell_item.cpp
+index 3dc100c17ea..75982c0fda7 100644
+--- a/src/server/scripts/Spells/spell_item.cpp
++++ b/src/server/scripts/Spells/spell_item.cpp
+@@ -5811,10 +5811,12 @@ class spell_item_vile_vial_venom : public AuraScript
+ // 1297654 - Rite of the Hash'ey
+ // "Granting you a random secondary stat, favors your highest secondary stat when you're above 80% health": each proc grants
+ // one of the four Rites its dummy effects name (effect 0 Halazzi's Rite, Critical Strike; 3 Jan'alai's Rite, Haste;
+-// 4 Akil'zon's Rite, Mastery; 5 Nalorakk's Rite, Versatility), never all of them.
++// 4 Akil'zon's Rite, Mastery; 5 Nalorakk's Rite, Versatility), never all of them. The rating is the amount of the enchant's
++// equip aura (1297651, 1297652 by enchant rank), summed over the enchanted weapons.
+ class spell_item_rite_of_the_hashey : public AuraScript
+ {
+     static constexpr std::array<SpellEffIndex, 4> RiteEffects = { EFFECT_0, EFFECT_3, EFFECT_4, EFFECT_5 };
++    static constexpr std::array<uint32, 2> EquipSpells = { 1297651, 1297652 };
+ 
+     bool Validate(SpellInfo const* spellInfo) override
+     {
+@@ -5844,8 +5846,18 @@ class spell_item_rite_of_the_hashey : public AuraScript
+ 
+     void FilterRite(AuraEffect const* aurEff, ProcEventInfo& /*eventInfo*/)
+     {
++        PreventDefaultAction();
+         if (aurEff->GetEffIndex() != _chosen)
+-            PreventDefaultAction();
++            return;
++
++        Unit* target = GetTarget();
++        int32 rating = 0;
++        for (uint32 equipSpell : EquipSpells)
++            rating += OnUseTrinkets::EquipAmount(target, equipSpell, EFFECT_0);
++        uint32 const riteSpell = aurEff->GetSpellEffectInfo().TriggerSpell;
++        TC_LOG_DEBUG("spells.item", "Rite of the Hash'ey {}: wearer {} rating {}", riteSpell, target->GetName(), rating);
++        if (rating > 0)
++            target->CastSpell(target, riteSpell, CastSpellExtraArgs(aurEff).AddSpellMod(SPELLVALUE_BASE_POINT0, rating));
+     }
+ 
+     void Register() override
+@@ -5858,6 +5870,46 @@ class spell_item_rite_of_the_hashey : public AuraScript
+     SpellEffIndex _chosen = EFFECT_0;
+ };
+ 
++// 1295897 - Hunter's Ritual Stone (linked by the equip aura 1297382): damaging spells grant one of the four Rituals, chosen at
++// random. The rating is the equip spell's effect 1, a dummy without an aura, at the item level of the equipped item.
++class spell_item_hunters_ritual_stone : public AuraScript
++{
++    static constexpr uint32 SPELL_EQUIP = 1297382;
++    static constexpr std::array<uint32, 4> Rituals = { 1295898, 1295899, 1295900, 1295901 };
++
++    bool Validate(SpellInfo const* /*spellInfo*/) override
++    {
++        return ValidateSpellInfo(Rituals) && ValidateSpellEffect({ { SPELL_EQUIP, EFFECT_1 } });
++    }
++
++    bool CheckProc(ProcEventInfo& eventInfo)
++    {
++        return eventInfo.GetDamageInfo() && eventInfo.GetDamageInfo()->GetDamage() > 0;
++    }
++
++    void HandleProc(AuraEffect* aurEff, ProcEventInfo& /*eventInfo*/)
++    {
++        PreventDefaultAction();
++        Unit* wearer = GetTarget();
++        Aura const* equip = wearer->GetAura(SPELL_EQUIP);
++        if (!equip)
++            return;
++
++        int32 const rating = int32(equip->GetSpellInfo()->GetEffect(EFFECT_1).CalcValue(wearer, nullptr, wearer, nullptr,
++            equip->GetCastItemId(), equip->GetCastItemLevel()));
++        uint32 const ritual = Trinity::Containers::SelectRandomContainerElement(Rituals);
++        TC_LOG_DEBUG("spells.item", "Hunter's Ritual Stone {}: wearer {} rating {}", ritual, wearer->GetName(), rating);
++        if (rating > 0)
++            wearer->CastSpell(wearer, ritual, CastSpellExtraArgs(aurEff).AddSpellMod(SPELLVALUE_BASE_POINT0, rating));
++    }
++
++    void Register() override
++    {
++        DoCheckProc += AuraCheckProcFn(spell_item_hunters_ritual_stone::CheckProc);
++        OnEffectProc += AuraEffectProcFn(spell_item_hunters_ritual_stone::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
++    }
++};
++
+ // 1236994 - Potion of Recklessness: "Gain $s2 of your highest secondary stat while losing $s6 of your lowest secondary stat".
+ // Effects 1-4 raise Critical Strike, Haste, Versatility and Mastery rating and effects 5-8 lower them in the same order (the
+ // aura tooltip's $?e1..e4 / $?e5..e8): only the effect of the drinker's highest rating and the one of its lowest keep their
+@@ -5987,7 +6039,7 @@ class spell_item_zuljins_guillotine_technique : public AuraScript
+ 
+         float const missingPct = 100.0f - target->GetHealthPct();
+         float const perMissingPct = GetSpellInfo()->GetEffect(EFFECT_1).CalcValue(wearer);
+-        int32 const damage = int32(aurEff->GetAmount() * (1.0f + perMissingPct * missingPct / 100.0f));
++        int32 const damage = int32(aurEff->GetAmount() * ItemRoleMult::Get(wearer) * (1.0f + perMissingPct * missingPct / 100.0f));
+         uint32 const spellId = wearer->HasAura(SPELL_BITE_OF_ZULJAN) ? SPELL_PERFECTED_GUILLOTINE : SPELL_GUILLOTINE;
+         TC_LOG_DEBUG("spells.item", "Guillotine {}: wearer {} target {} base {} missing {:.1f}% damage {}", spellId, wearer->GetName(), target->GetName(),
+             aurEff->GetAmount(), missingPct, damage);
+@@ -6079,7 +6131,7 @@ class spell_item_venomfang_debuff : public AuraScript
+         amount = 0;
+         if (Unit* caster = GetCaster())
+             if (AuraEffect const* venomfang = caster->GetAuraEffect(SPELL_VENOMFANG, EFFECT_0))
+-                amount = venomfang->GetAmount();
++                amount = int32(venomfang->GetAmount() * ItemRoleMult::Get(caster));
+     }
+ 
+     void Register() override
+@@ -6104,7 +6156,7 @@ class spell_item_venomfang_burst : public SpellScript
+     {
+         damage = 0;
+         if (AuraEffect const* venomfang = GetCaster()->GetAuraEffect(SPELL_VENOMFANG, EFFECT_1))
+-            damage = venomfang->GetAmount();
++            damage = int32(venomfang->GetAmount() * ItemRoleMult::Get(GetCaster()));
+     }
+ 
+     void EndStack() const
+@@ -6362,6 +6414,7 @@ void AddSC_item_spell_scripts()
+     RegisterSpellScript(spell_item_zathatek_breath_of_corruption);
+     RegisterSpellScript(spell_item_eversong_diamond);
+     RegisterSpellScript(spell_item_rite_of_the_hashey);
++    RegisterSpellScript(spell_item_hunters_ritual_stone);
+     RegisterSpellScript(spell_item_vile_vial_venom);
+     RegisterSpellScript(spell_item_seed_of_the_devouring_wild);
+     RegisterSpellScript(spell_item_font_of_venomous_rage);
+diff --git a/src/server/scripts/Spells/spell_omnium_folio.cpp b/src/server/scripts/Spells/spell_omnium_folio.cpp
+index 0741af6acca..4b0f5995fa3 100644
+--- a/src/server/scripts/Spells/spell_omnium_folio.cpp
++++ b/src/server/scripts/Spells/spell_omnium_folio.cpp
+@@ -27,12 +27,13 @@
+  *   Lingering         = basePoints * 977 damage / 2051 healing over 1287663 / 1287665's 8 s
+  *   Self-Mending      = basePoints * 1287908 effect 1          (2051)
+  *   Void-Tainted Shell= basePoints * 1287955 effect 1 absorb / effect 3 damage over 10 s
+- *   stat runes        = statsvalue * buff effect 1             (170)
++ *   stat runes        = statsvalue * buff effect 1             (170; 250 for Lynxlike Reflexes)
+  * 1288183's effects scale by RandPropPoints (scaling classes -9, -8, -7, -1) at the Folio item level.
+  */
+ 
+ #include "ScriptMgr.h"
+ #include "Group.h"
++#include "Log.h"
+ #include "ObjectAccessor.h"
+ #include "Player.h"
+ #include "SpellAuraEffects.h"
+@@ -71,6 +72,8 @@ enum Spells : uint32
+     SPELL_MASTERFUL_CUNNING          = 1287771,
+     SPELL_RUNE_VERSATILE_WARRIOR     = 1279613,
+     SPELL_VERSATILE_WARRIOR          = 1287770,
++    SPELL_RUNE_LYNXLIKE_REFLEXES     = 1279605,
++    SPELL_LYNXLIKE_REFLEXES          = 1287978,
+     SPELL_RUNE_OVERLOAD              = 1279614,
+     SPELL_RUNE_RESIDUAL_ENERGY       = 1279615,
+     SPELL_RUNE_ECHOES                = 1279616,
+@@ -80,9 +83,9 @@ enum Spells : uint32
+ };
+ 
+ // The item level the Folio power aura scales at. The client data gives the scaling (RandPropPoints
+-// DamageSecondary * 0.7717 for basePoints) but not the item level; 295 is fitted to the Nek'zali raid
+-// finder reference kill, where an unmodified Core Rune hit is 3018-3020 (977 * 3.09).
+-constexpr int32 FOLIO_ITEM_LEVEL = 295;
++// DamageSecondary * 0.7717 for basePoints) but not the item level; 289 is fitted to logged dungeon hits, where an
++// unmodified Core Rune hit is 2745 (977 * 2.81), and is SimulationCraft's value.
++constexpr int32 FOLIO_ITEM_LEVEL = 289;
+ 
+ // The item level the stat runes' share of the power (effect 2) scales at, fitted to logged character sheets: one application gives
+ // 93 to 94 rating (0.55 * 170); RandPropPoints gives 0.55 at 306 and 307 only.
+@@ -190,6 +193,14 @@ Unit* StruckEnemy(Unit* caster, ProcEventInfo const& eventInfo)
+     return hostile && caster->IsValidAttackTarget(hostile) ? hostile : nullptr;
+ }
+ 
++// A stat rune's buff on the caster, its rating the Folio's stat share times the buff's effect 1.
++void CastStatBuff(Unit* caster, uint32 buff)
++{
++    int32 const rating = int32(std::lround(FolioValue(caster, EFFECT_2) * SpellPoints(buff, EFFECT_1)));
++    TC_LOG_DEBUG("spells.item", "Omnium Folio {}: caster {} rating {}", buff, caster->GetName(), rating);
++    caster->CastSpell(caster, buff, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_BASE_POINT0, std::max(rating, 1)));
++}
++
+ // The stat rune buffs a Core Rune activation casts on the caster.
+ void CastStatRunes(Unit* caster)
+ {
+@@ -203,10 +214,8 @@ void CastStatRunes(Unit* caster)
+ 
+     for (auto const& [rune, buff] : StatRunes)
+     {
+-        if (!caster->HasAura(rune))
+-            continue;
+-        int32 const rating = int32(std::lround(FolioValue(caster, EFFECT_2) * SpellPoints(buff, EFFECT_1)));
+-        caster->CastSpell(caster, buff, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_BASE_POINT0, std::max(rating, 1)));
++        if (caster->HasAura(rune))
++            CastStatBuff(caster, buff);
+     }
+ }
+ 
+@@ -482,6 +491,26 @@ class spell_omnium_folio_echoes_curse : public AuraScript
+     }
+ };
+ 
++// 1279605 - Rune of Lynxlike Reflexes: damage taken grants Speed.
++class spell_omnium_folio_lynxlike_reflexes : public AuraScript
++{
++    bool Validate(SpellInfo const* /*spellInfo*/) override
++    {
++        return ValidateSpellEffect({ { SPELL_LYNXLIKE_REFLEXES, EFFECT_1 } });
++    }
++
++    void HandleProc(AuraEffect* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
++    {
++        PreventDefaultAction();
++        CastStatBuff(GetTarget(), SPELL_LYNXLIKE_REFLEXES);
++    }
++
++    void Register() override
++    {
++        OnEffectProc += AuraEffectProcFn(spell_omnium_folio_lynxlike_reflexes::HandleProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
++    }
++};
++
+ // 1279604 - Rune of Void-Tainted Shell
+ class spell_omnium_folio_void_tainted_shell : public AuraScript
+ {
+@@ -552,6 +581,7 @@ void AddSC_omnium_folio_spell_scripts()
+     RegisterSpellScript(spell_omnium_folio_core_rune_hit);
+     RegisterSpellScript(spell_omnium_folio_lingering);
+     RegisterSpellScript(spell_omnium_folio_echoes_curse);
++    RegisterSpellScript(spell_omnium_folio_lynxlike_reflexes);
+     RegisterSpellScript(spell_omnium_folio_void_tainted_shell);
+     RegisterSpellScript(spell_omnium_folio_void_tainted_shell_buff);
+ }
+diff --git a/tests/game/BotTankRules.cpp b/tests/game/BotTankRules.cpp
+index 3566f4f0f9f..f90d8921fd2 100644
+--- a/tests/game/BotTankRules.cpp
++++ b/tests/game/BotTankRules.cpp
+@@ -64,6 +64,32 @@ TEST_CASE("Tank tools: an own heal belongs to the cast it began within", "[botta
+     REQUIRE(rows[0].Casts == 2);
+ }
+ 
++TEST_CASE("Tank tools: a heal over time is the sum of its cast's ticks", "[bottankrules]")
++{
++    OwnHeals heals;
++    heals.Heal(500.0, 900, 143924);             // never cast: no row
++    heals.Cast(22842, 1000);
++    heals.Heal(100000.0, 2000, 22842);
++    heals.Cast(192081, 2500);                   // another cast between the ticks
++    heals.Heal(100000.0, 3000, 22842);
++    heals.Heal(100000.0, 4000, 22842);
++    REQUIRE(heals.Read(4200).size() == 1);
++    REQUIRE(heals.Read(4200)[0].Spell == 22842);
++    REQUIRE(heals.Read(4200)[0].Heal == Approx(300000.0));
++    heals.Cast(22842, 10000);
++    heals.Heal(110000.0, 11000, 22842);         // a running cast never lowers the average
++    REQUIRE(heals.Read(11200)[0].Heal == Approx(300000.0));
++}
++
++TEST_CASE("Tank tools: a charge spell comes back by its charges", "[bottankrules]")
++{
++    REQUIRE(EffectiveRecoveryMs(0, 0, 0) == 0);                 // no cooldown, no charges
++    REQUIRE(EffectiveRecoveryMs(1000, 30000, 2) == 15000);
++    REQUIRE(EffectiveRecoveryMs(1000, 36000, 1) == 36000);
++    REQUIRE(EffectiveRecoveryMs(25000, 0, 0) == 25000);
++    REQUIRE(CountsAsOwnHeal(30.0f, EffectiveRecoveryMs(1000, 36000, 2)));
++}
++
+ TEST_CASE("Tank tools: small heals and emergency heals are not the tank's answer", "[bottankrules]")
+ {
+     REQUIRE(CountsAsOwnHeal(11.0f, 0));

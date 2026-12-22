@@ -96,12 +96,12 @@ namespace
         return true;
     }
 
-    uint32 RecoveryMs(SpellInfo const* info)
+    uint32 RecoveryMs(Player const* player, SpellInfo const* info)
     {
-        uint32 recovery = std::max(info->RecoveryTime, info->CategoryRecoveryTime);
-        if (SpellCategoryEntry const* const charges = info->ChargeCategoryId ? sSpellCategoryStore.LookupEntry(info->ChargeCategoryId) : nullptr)
-            recovery = std::max(recovery, uint32(std::max(0, charges->ChargeRecoveryTime)));
-        return recovery;
+        SpellHistory const* const history = player->GetSpellHistory();
+        return BotTankRules::EffectiveRecoveryMs(std::max(info->RecoveryTime, info->CategoryRecoveryTime),
+            uint32(std::max(0, history->GetChargeRecoveryTime(info->ChargeCategoryId))),
+            uint32(std::max(0, history->GetMaxCharges(info->ChargeCategoryId))));
     }
 
     struct LineRow
@@ -196,7 +196,7 @@ BotTankTools::OwnHeal BotTankTools::ReadyHeal(Player* tank)
         if (pct <= best.Pct || !tank->HasSpell(row.Spell))
             continue;
         SpellInfo const* const info = sSpellMgr->GetSpellInfo(row.Spell, DIFFICULTY_NONE);
-        if (!info || !BotTankRules::CountsAsOwnHeal(pct, RecoveryMs(info)) || !tank->GetSpellHistory()->IsReady(info) || !CanPay(tank, info))
+        if (!info || !BotTankRules::CountsAsOwnHeal(pct, RecoveryMs(tank, info)) || !tank->GetSpellHistory()->IsReady(info) || !CanPay(tank, info))
             continue;
         best = { row.Spell, pct };
     }

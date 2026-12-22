@@ -76,8 +76,9 @@ public:
     void OnDamage(Unit const* victim, uint64 damage, uint64 absorbed = 0, bool selfTick = false, bool physical = true);
     /// Healing \a target really received (the effective gain, overheal excluded).
     void OnHeal(Unit const* target, uint64 heal, bool own = false);
-    /// A heal of \a player on itself, overheal included: it belongs to the cast it began within (`BotTankRules::OwnHeals`).
-    void OnOwnHeal(Player const* player, uint64 amount);
+    /// A heal of \a player on itself, overheal included: it belongs to the cast it began within (`BotTankRules::OwnHeals`),
+    /// a later one of the cast's own \a spell (a heal over time) to the last cast of it.
+    void OnOwnHeal(Player const* player, uint64 amount, uint32 spell);
     /// The heals \a guid's casts gave it.
     std::vector<BotTankRules::OwnHeals::Row> OwnHealsOf(ObjectGuid guid);
     /// Drop \a guid's window (logout: the HealPredict entry of BotMgr::LogoutBot's teardown list).

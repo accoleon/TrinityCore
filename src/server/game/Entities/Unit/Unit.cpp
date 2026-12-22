@@ -6938,7 +6938,7 @@ void Unit::SetCharm(Unit* charm, bool apply)
         sBotHealPredict->OnHeal(victim, uint64(gain), healer == victim);
     if (addhealth && healer == victim && sBotHealPredict->IsEnabled())
         if (Player const* const player = victim->ToPlayer())
-            sBotHealPredict->OnOwnHeal(player, addhealth);
+            sBotHealPredict->OnOwnHeal(player, addhealth, healInfo.GetSpellInfo() ? healInfo.GetSpellInfo()->Id : 0);
     if (gain > 0 && healer == victim && victim->IsPlayer())
         BotGatherCapacity::NoteSelfHeal(healer, victim, uint64(gain));
     if (addhealth && healer == victim && victim->IsPlayer())
@@ -7967,9 +7967,24 @@ int32 Unit::SpellHealingBonusTaken(Unit* caster, SpellInfo const* spellProto, in
 
     if (allowPositive)
     {
-        float maxval = float(GetMaxPositiveAuraModifier(SPELL_AURA_MOD_HEALING_PCT));
-        if (maxval)
-            AddPct(TakenTotalMod, maxval);
+        // The bonuses of different spells multiply; one spell held from several casters counts once, at its largest amount.
+        AuraEffectList const& healingPct = GetAuraEffectsByType(SPELL_AURA_MOD_HEALING_PCT);
+        TakenTotalMod *= GetTotalAuraMultiplier(SPELL_AURA_MOD_HEALING_PCT, [&healingPct](AuraEffect const* aurEff) -> bool
+        {
+            if (aurEff->GetAmount() <= 0)
+                return false;
+
+            bool earlier = true;
+            for (AuraEffect const* other : healingPct)
+            {
+                if (other == aurEff)
+                    earlier = false;
+                else if (other->GetId() == aurEff->GetId() && (other->GetAmount() > aurEff->GetAmount()
+                    || (earlier && other->GetAmount() == aurEff->GetAmount())))
+                    return false;
+            }
+            return true;
+        });
 
         if (damagetype == DOT)
         {

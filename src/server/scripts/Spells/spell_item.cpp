@@ -5811,10 +5811,12 @@ class spell_item_vile_vial_venom : public AuraScript
 // 1297654 - Rite of the Hash'ey
 // "Granting you a random secondary stat, favors your highest secondary stat when you're above 80% health": each proc grants
 // one of the four Rites its dummy effects name (effect 0 Halazzi's Rite, Critical Strike; 3 Jan'alai's Rite, Haste;
-// 4 Akil'zon's Rite, Mastery; 5 Nalorakk's Rite, Versatility), never all of them.
+// 4 Akil'zon's Rite, Mastery; 5 Nalorakk's Rite, Versatility), never all of them. The rating is the amount of the enchant's
+// equip aura (1297651, 1297652 by enchant rank), summed over the enchanted weapons.
 class spell_item_rite_of_the_hashey : public AuraScript
 {
     static constexpr std::array<SpellEffIndex, 4> RiteEffects = { EFFECT_0, EFFECT_3, EFFECT_4, EFFECT_5 };
+    static constexpr std::array<uint32, 2> EquipSpells = { 1297651, 1297652 };
 
     bool Validate(SpellInfo const* spellInfo) override
     {
@@ -5844,8 +5846,18 @@ class spell_item_rite_of_the_hashey : public AuraScript
 
     void FilterRite(AuraEffect const* aurEff, ProcEventInfo& /*eventInfo*/)
     {
+        PreventDefaultAction();
         if (aurEff->GetEffIndex() != _chosen)
-            PreventDefaultAction();
+            return;
+
+        Unit* target = GetTarget();
+        int32 rating = 0;
+        for (uint32 equipSpell : EquipSpells)
+            rating += OnUseTrinkets::EquipAmount(target, equipSpell, EFFECT_0);
+        uint32 const riteSpell = aurEff->GetSpellEffectInfo().TriggerSpell;
+        TC_LOG_DEBUG("spells.item", "Rite of the Hash'ey {}: wearer {} rating {}", riteSpell, target->GetName(), rating);
+        if (rating > 0)
+            target->CastSpell(target, riteSpell, CastSpellExtraArgs(aurEff).AddSpellMod(SPELLVALUE_BASE_POINT0, rating));
     }
 
     void Register() override
@@ -5856,6 +5868,46 @@ class spell_item_rite_of_the_hashey : public AuraScript
     }
 
     SpellEffIndex _chosen = EFFECT_0;
+};
+
+// 1295897 - Hunter's Ritual Stone (linked by the equip aura 1297382): damaging spells grant one of the four Rituals, chosen at
+// random. The rating is the equip spell's effect 1, a dummy without an aura, at the item level of the equipped item.
+class spell_item_hunters_ritual_stone : public AuraScript
+{
+    static constexpr uint32 SPELL_EQUIP = 1297382;
+    static constexpr std::array<uint32, 4> Rituals = { 1295898, 1295899, 1295900, 1295901 };
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo(Rituals) && ValidateSpellEffect({ { SPELL_EQUIP, EFFECT_1 } });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        return eventInfo.GetDamageInfo() && eventInfo.GetDamageInfo()->GetDamage() > 0;
+    }
+
+    void HandleProc(AuraEffect* aurEff, ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        Unit* wearer = GetTarget();
+        Aura const* equip = wearer->GetAura(SPELL_EQUIP);
+        if (!equip)
+            return;
+
+        int32 const rating = int32(equip->GetSpellInfo()->GetEffect(EFFECT_1).CalcValue(wearer, nullptr, wearer, nullptr,
+            equip->GetCastItemId(), equip->GetCastItemLevel()));
+        uint32 const ritual = Trinity::Containers::SelectRandomContainerElement(Rituals);
+        TC_LOG_DEBUG("spells.item", "Hunter's Ritual Stone {}: wearer {} rating {}", ritual, wearer->GetName(), rating);
+        if (rating > 0)
+            wearer->CastSpell(wearer, ritual, CastSpellExtraArgs(aurEff).AddSpellMod(SPELLVALUE_BASE_POINT0, rating));
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_item_hunters_ritual_stone::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_item_hunters_ritual_stone::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
 };
 
 // 1236994 - Potion of Recklessness: "Gain $s2 of your highest secondary stat while losing $s6 of your lowest secondary stat".
@@ -5987,7 +6039,7 @@ class spell_item_zuljins_guillotine_technique : public AuraScript
 
         float const missingPct = 100.0f - target->GetHealthPct();
         float const perMissingPct = GetSpellInfo()->GetEffect(EFFECT_1).CalcValue(wearer);
-        int32 const damage = int32(aurEff->GetAmount() * (1.0f + perMissingPct * missingPct / 100.0f));
+        int32 const damage = int32(aurEff->GetAmount() * ItemRoleMult::Get(wearer) * (1.0f + perMissingPct * missingPct / 100.0f));
         uint32 const spellId = wearer->HasAura(SPELL_BITE_OF_ZULJAN) ? SPELL_PERFECTED_GUILLOTINE : SPELL_GUILLOTINE;
         TC_LOG_DEBUG("spells.item", "Guillotine {}: wearer {} target {} base {} missing {:.1f}% damage {}", spellId, wearer->GetName(), target->GetName(),
             aurEff->GetAmount(), missingPct, damage);
@@ -6079,7 +6131,7 @@ class spell_item_venomfang_debuff : public AuraScript
         amount = 0;
         if (Unit* caster = GetCaster())
             if (AuraEffect const* venomfang = caster->GetAuraEffect(SPELL_VENOMFANG, EFFECT_0))
-                amount = venomfang->GetAmount();
+                amount = int32(venomfang->GetAmount() * ItemRoleMult::Get(caster));
     }
 
     void Register() override
@@ -6104,7 +6156,7 @@ class spell_item_venomfang_burst : public SpellScript
     {
         damage = 0;
         if (AuraEffect const* venomfang = GetCaster()->GetAuraEffect(SPELL_VENOMFANG, EFFECT_1))
-            damage = venomfang->GetAmount();
+            damage = int32(venomfang->GetAmount() * ItemRoleMult::Get(GetCaster()));
     }
 
     void EndStack() const
@@ -6362,6 +6414,7 @@ void AddSC_item_spell_scripts()
     RegisterSpellScript(spell_item_zathatek_breath_of_corruption);
     RegisterSpellScript(spell_item_eversong_diamond);
     RegisterSpellScript(spell_item_rite_of_the_hashey);
+    RegisterSpellScript(spell_item_hunters_ritual_stone);
     RegisterSpellScript(spell_item_vile_vial_venom);
     RegisterSpellScript(spell_item_seed_of_the_devouring_wild);
     RegisterSpellScript(spell_item_font_of_venomous_rage);

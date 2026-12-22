@@ -705,13 +705,13 @@ void BotHealPredict::OnHeal(Unit const* target, uint64 heal, bool own)
     Add(target, 0, heal, 0, 0, SHARE_PHYSICAL, own);
 }
 
-void BotHealPredict::OnOwnHeal(Player const* player, uint64 amount)
+void BotHealPredict::OnOwnHeal(Player const* player, uint64 amount, uint32 spell)
 {
     if (!IsEnabled() || !player || !amount)
         return;
     std::lock_guard<std::mutex> lock(_lock);
     if (auto const entry = _entries.find(player->GetGUID()); entry != _entries.end())
-        entry->second.OwnCasts.Heal(double(amount), GameTime::GetGameTimeMS());
+        entry->second.OwnCasts.Heal(double(amount), GameTime::GetGameTimeMS(), spell);
 }
 
 std::vector<BotTankRules::OwnHeals::Row> BotHealPredict::OwnHealsOf(ObjectGuid guid)

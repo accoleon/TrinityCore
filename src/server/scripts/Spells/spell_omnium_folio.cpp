@@ -27,12 +27,13 @@
  *   Lingering         = basePoints * 977 damage / 2051 healing over 1287663 / 1287665's 8 s
  *   Self-Mending      = basePoints * 1287908 effect 1          (2051)
  *   Void-Tainted Shell= basePoints * 1287955 effect 1 absorb / effect 3 damage over 10 s
- *   stat runes        = statsvalue * buff effect 1             (170)
+ *   stat runes        = statsvalue * buff effect 1             (170; 250 for Lynxlike Reflexes)
  * 1288183's effects scale by RandPropPoints (scaling classes -9, -8, -7, -1) at the Folio item level.
  */
 
 #include "ScriptMgr.h"
 #include "Group.h"
+#include "Log.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "SpellAuraEffects.h"
@@ -71,6 +72,8 @@ enum Spells : uint32
     SPELL_MASTERFUL_CUNNING          = 1287771,
     SPELL_RUNE_VERSATILE_WARRIOR     = 1279613,
     SPELL_VERSATILE_WARRIOR          = 1287770,
+    SPELL_RUNE_LYNXLIKE_REFLEXES     = 1279605,
+    SPELL_LYNXLIKE_REFLEXES          = 1287978,
     SPELL_RUNE_OVERLOAD              = 1279614,
     SPELL_RUNE_RESIDUAL_ENERGY       = 1279615,
     SPELL_RUNE_ECHOES                = 1279616,
@@ -80,9 +83,9 @@ enum Spells : uint32
 };
 
 // The item level the Folio power aura scales at. The client data gives the scaling (RandPropPoints
-// DamageSecondary * 0.7717 for basePoints) but not the item level; 295 is fitted to the Nek'zali raid
-// finder reference kill, where an unmodified Core Rune hit is 3018-3020 (977 * 3.09).
-constexpr int32 FOLIO_ITEM_LEVEL = 295;
+// DamageSecondary * 0.7717 for basePoints) but not the item level; 289 is fitted to logged dungeon hits, where an
+// unmodified Core Rune hit is 2745 (977 * 2.81), and is SimulationCraft's value.
+constexpr int32 FOLIO_ITEM_LEVEL = 289;
 
 // The item level the stat runes' share of the power (effect 2) scales at, fitted to logged character sheets: one application gives
 // 93 to 94 rating (0.55 * 170); RandPropPoints gives 0.55 at 306 and 307 only.
@@ -190,6 +193,14 @@ Unit* StruckEnemy(Unit* caster, ProcEventInfo const& eventInfo)
     return hostile && caster->IsValidAttackTarget(hostile) ? hostile : nullptr;
 }
 
+// A stat rune's buff on the caster, its rating the Folio's stat share times the buff's effect 1.
+void CastStatBuff(Unit* caster, uint32 buff)
+{
+    int32 const rating = int32(std::lround(FolioValue(caster, EFFECT_2) * SpellPoints(buff, EFFECT_1)));
+    TC_LOG_DEBUG("spells.item", "Omnium Folio {}: caster {} rating {}", buff, caster->GetName(), rating);
+    caster->CastSpell(caster, buff, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_BASE_POINT0, std::max(rating, 1)));
+}
+
 // The stat rune buffs a Core Rune activation casts on the caster.
 void CastStatRunes(Unit* caster)
 {
@@ -203,10 +214,8 @@ void CastStatRunes(Unit* caster)
 
     for (auto const& [rune, buff] : StatRunes)
     {
-        if (!caster->HasAura(rune))
-            continue;
-        int32 const rating = int32(std::lround(FolioValue(caster, EFFECT_2) * SpellPoints(buff, EFFECT_1)));
-        caster->CastSpell(caster, buff, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_BASE_POINT0, std::max(rating, 1)));
+        if (caster->HasAura(rune))
+            CastStatBuff(caster, buff);
     }
 }
 
@@ -482,6 +491,26 @@ class spell_omnium_folio_echoes_curse : public AuraScript
     }
 };
 
+// 1279605 - Rune of Lynxlike Reflexes: damage taken grants Speed.
+class spell_omnium_folio_lynxlike_reflexes : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_LYNXLIKE_REFLEXES, EFFECT_1 } });
+    }
+
+    void HandleProc(AuraEffect* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        CastStatBuff(GetTarget(), SPELL_LYNXLIKE_REFLEXES);
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_omnium_folio_lynxlike_reflexes::HandleProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
 // 1279604 - Rune of Void-Tainted Shell
 class spell_omnium_folio_void_tainted_shell : public AuraScript
 {
@@ -552,6 +581,7 @@ void AddSC_omnium_folio_spell_scripts()
     RegisterSpellScript(spell_omnium_folio_core_rune_hit);
     RegisterSpellScript(spell_omnium_folio_lingering);
     RegisterSpellScript(spell_omnium_folio_echoes_curse);
+    RegisterSpellScript(spell_omnium_folio_lynxlike_reflexes);
     RegisterSpellScript(spell_omnium_folio_void_tainted_shell);
     RegisterSpellScript(spell_omnium_folio_void_tainted_shell_buff);
 }

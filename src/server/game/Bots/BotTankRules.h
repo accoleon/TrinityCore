@@ -20,6 +20,7 @@
 
 #include "Define.h"
 #include <algorithm>
+#include <array>
 #include <vector>
 
 /// The free functions behind a tank's description of its own tools (`BotTankTools`): the reach it draws from, and what its own
@@ -45,7 +46,8 @@ namespace BotTankRules
     }
 
     /// The heals a player gives itself, by the cast that gave them: every heal on itself within `SAME_CAST_MS` of a cast (its
-    /// triggered heal, the leech of its damage) belongs to that cast.
+    /// triggered heal, the leech of its damage) belongs to that cast, and so does every later heal of the cast's own spell (the
+    /// ticks of a heal over time).
     class OwnHeals
     {
     public:
@@ -58,21 +60,46 @@ namespace BotTankRules
             uint32 Spell = 0;
             uint32 Casts = 0;
             uint32 LastMs = 0;
-            double Heal = 0.0;      // the running average of a cast's heal, health points
+            double Heal = 0.0;      // the running average of a cast's heal with its ticks, health points
+            double Direct = 0.0;    // the average of the heals within the cast's window
+            uint32 TickCasts = 0;
+            double Ticks = 0.0;     // the average of the later heals of the earlier casts
+            double OpenTicks = 0.0; // the later heals of the last cast so far
         };
 
         void Cast(uint32 spell, uint32 nowMs)
         {
             Close();
+            if (auto const row = Find(spell); row != _rows.end() && row->OpenTicks > 0.0)
+            {
+                row->TickCasts = std::min(row->TickCasts + 1, AVERAGE_CASTS);
+                row->Ticks += (row->OpenTicks - row->Ticks) / double(row->TickCasts);
+                row->OpenTicks = 0.0;
+                row->Heal = row->Direct + row->Ticks;
+            }
             _open = spell;
             _openMs = nowMs;
             _openHeal = 0.0;
+            _casts[_nextCast++ % _casts.size()] = spell;
         }
 
-        void Heal(double amount, uint32 nowMs)
+        /// \a spell: the spell the heal is logged under, 0 when unknown.
+        void Heal(double amount, uint32 nowMs, uint32 spell = 0)
         {
             if (_open && nowMs - _openMs <= SAME_CAST_MS)
+            {
                 _openHeal += amount;
+                return;
+            }
+            if (!spell || std::find(_casts.begin(), _casts.end(), spell) == _casts.end())
+                return;
+            Close();
+            auto row = Find(spell);
+            if (row == _rows.end())
+                row = Insert(spell);
+            row->LastMs = nowMs;
+            row->OpenTicks += amount;
+            row->Heal = row->Direct + std::max(row->Ticks, row->OpenTicks);
         }
 
         /// The closed casts' rows; the cast still open counts once its heals are all in.
@@ -84,27 +111,42 @@ namespace BotTankRules
         }
 
     private:
+        std::vector<Row>::iterator Find(uint32 spell)
+        {
+            return std::find_if(_rows.begin(), _rows.end(), [spell](Row const& r) { return r.Spell == spell; });
+        }
+
+        std::vector<Row>::iterator Insert(uint32 spell)
+        {
+            if (_rows.size() >= ROWS_MAX)
+                _rows.erase(std::min_element(_rows.begin(), _rows.end(), [](Row const& l, Row const& r) { return l.LastMs < r.LastMs; }));
+            Row row;
+            row.Spell = spell;
+            return _rows.insert(_rows.end(), row);
+        }
+
         void Close()
         {
             uint32 const spell = _open;
             _open = 0;
             if (!spell)
                 return;
-            auto row = std::find_if(_rows.begin(), _rows.end(), [spell](Row const& r) { return r.Spell == spell; });
+            auto row = Find(spell);
             if (row == _rows.end())
             {
                 if (_openHeal <= 0.0)
                     return;
-                if (_rows.size() >= ROWS_MAX)
-                    _rows.erase(std::min_element(_rows.begin(), _rows.end(), [](Row const& l, Row const& r) { return l.LastMs < r.LastMs; }));
-                row = _rows.insert(_rows.end(), Row{ spell });
+                row = Insert(spell);
             }
             row->LastMs = _openMs;
             row->Casts = std::min(row->Casts + 1, AVERAGE_CASTS);
-            row->Heal += (_openHeal - row->Heal) / double(row->Casts);
+            row->Direct += (_openHeal - row->Direct) / double(row->Casts);
+            row->Heal = row->Direct + std::max(row->Ticks, row->OpenTicks);
         }
 
         std::vector<Row> _rows;
+        std::array<uint32, 16> _casts = { };    // the last casts' spells
+        std::size_t _nextCast = 0;
         uint32 _open = 0;
         uint32 _openMs = 0;
         double _openHeal = 0.0;
@@ -114,6 +156,11 @@ namespace BotTankRules
     /// emergency heal is kept for an emergency.
     constexpr float OWN_HEAL_MIN_PCT = 5.0f;
     constexpr uint32 OWN_HEAL_RECOVERY_MAX_MS = 30000;
+    /// How often a spell comes back: its cooldown, or the time of one charge shared by all of them (\a charges 0: no charges).
+    constexpr uint32 EffectiveRecoveryMs(uint32 cooldownMs, uint32 chargeRecoveryMs, uint32 charges)
+    {
+        return std::max(cooldownMs, charges ? chargeRecoveryMs / charges : 0);
+    }
     constexpr bool CountsAsOwnHeal(float healPct, uint32 recoveryMs)
     {
         return healPct >= OWN_HEAL_MIN_PCT && recoveryMs <= OWN_HEAL_RECOVERY_MAX_MS;
