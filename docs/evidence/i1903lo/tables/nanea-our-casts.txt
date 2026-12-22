@@ -1,0 +1,189 @@
+===== rb
+   0.00    encounter/move_ability {"spell": 100, "name": "Charge", "why": "chase", "walk_yd": 23.49553108215332}
+   0.13    consumable/none {"category": "damage_potion", "why": "cooldown"}
+   0.13 CAST 167105 ->Loa Speaker Nanea rage 916 yd 20
+   1.31 CAST 845 ->Loa Speaker Nanea rage 1159 yd 1
+   1.43    encounter/walk {"why": "chase", "walk_yd": 22.565345764160156, "walk_s": 0.822, "used": "Charge", "end": "stood"}
+   2.39 CAST 281000 ->Loa Speaker Nanea rage 959 yd 1
+   3.46 CAST 12294 ->Loa Speaker Nanea rage 1300 yd 0
+   4.52 CAST 281000 ->Loa Speaker Nanea rage 1000 yd 0
+   5.57 CAST 281000 ->Loa Speaker Nanea rage 1265 yd 0
+   6.61 CAST 7384 ->Loa Speaker Nanea rage 1265 yd 0
+   7.66 CAST 1269383 ->Loa Speaker Nanea rage 1300 yd 0
+   8.70 CAST 12294 ->Loa Speaker Nanea rage 1100 yd 0
+   9.74 CAST 1269383 ->Loa Speaker Nanea rage 1300 yd 0
+  10.78 CAST 281000 ->Loa Speaker Nanea rage 1100 yd 0
+  11.94 CAST 7384 ->Loa Speaker Nanea rage 1100 yd 0
+  13.11 CAST 12294 ->Loa Speaker Nanea rage 1300 yd 0
+  14.22 CAST 7384 ->Loa Speaker Nanea rage 1243 yd 0
+  15.35 CAST 845 ->Loa Speaker Nanea rage 1243 yd 0
+  16.48 CAST 446035 ->Loa Speaker Nanea rage 1300 yd 0
+  19.38    encounter/move_ability {"spell": 100, "name": "Charge", "why": "chase", "walk_yd": 11.016751289367676}
+===== rc
+  -0.61    encounter/move_ability {"spell": 6544, "name": "Heroic Leap", "why": "chase", "walk_yd": 27.747787475585938}
+  -0.51    consumable/none {"category": "damage_potion", "why": "cooldown"}
+   0.30 CAST 845 ->Loa Speaker Nanea rage 1207 yd 1
+   0.62    encounter/walk {"why": "chase", "walk_yd": 27.16431427001953, "walk_s": 0.612, "used": "Heroic Leap", "end": "stood"}
+   1.44 CAST 12294 ->Loa Speaker Nanea rage 1027 yd 1
+   2.62 CAST 7384 ->Loa Speaker Nanea rage 727 yd 0
+   3.79 CAST 7384 ->Loa Speaker Nanea rage 970 yd 0
+   4.95 CAST 281000 ->Loa Speaker Nanea rage 970 yd 0
+   6.08 CAST 1269383 ->Loa Speaker Nanea rage 1213 yd 0
+   7.21 CAST 281000 ->Loa Speaker Nanea rage 1013 yd 0
+   9.74    encounter/walk {"why": "move", "walk_yd": 14.58206558227539, "walk_s": 1.986, "used": "", "end": "stood"}
+  10.14    encounter/move_ability {"spell": 100, "name": "Charge", "why": "chase", "walk_yd": 13.656397819519043}
+  10.16 CAST 23920 ->self rage 1213 yd 0
+  10.36 CAST 107574 ->self rage 1213 yd 0
+  10.56 CAST 202168 ->Loa Speaker Nanea rage 1213 yd 1
+  11.61    encounter/walk {"why": "chase", "walk_yd": 18.69870948791504, "walk_s": 0.858, "used": "Charge", "end": "stood"}
+  11.71 CAST 845 ->Loa Speaker Nanea rage 1300 yd 2
+  12.87 CAST 167105 ->Loa Speaker Nanea rage 1120 yd 0
+  14.02 CAST 281000 ->Loa Speaker Nanea rage 1300 yd 0
+  15.07 CAST 446035 ->Loa Speaker Nanea rage 1300 yd 0
+  16.57    encounter/move_ability {"spell": 100, "name": "Charge", "why": "chase", "walk_yd": 9.88109016418457}
+  18.39    encounter/move_ability {"spell": 100, "name": "Charge", "why": "chase", "walk_yd": 8.075826644897461}
+  19.09 CAST 260708 ->self rage 1300 yd 0
+  19.85 CAST 845 ->Volatile Totem rage 1300 yd 1
+  20.49    encounter/walk {"why": "chase", "walk_yd": 12.37055778503418, "walk_s": 1.309, "used": "", "end": "stood"}
+===== ra
+  -1.37    encounter/move_ability {"spell": 6544, "name": "Heroic Leap", "why": "chase", "walk_yd": 36.23130798339844}
+  -1.21    consumable/none {"category": "damage_potion", "why": "cooldown"}
+  -0.36    encounter/move_ability {"spell": 6544, "name": "Heroic Leap", "why": "chase", "walk_yd": 30.59115982055664}
+   0.21 CAST 845 ->Loa Speaker Nanea rage 385 yd 3
+   1.39 CAST 12294 ->Loa Speaker Nanea rage 428 yd 0
+   1.66    encounter/walk {"why": "chase", "walk_yd": 42.749847412109375, "walk_s": 2.41, "used": "Heroic Leap", "end": "stood"}
+   2.53 CAST 167105 ->Loa Speaker Nanea rage 128 yd 0
+   3.66 CAST 281000 ->Loa Speaker Nanea rage 371 yd 0
+   4.69 CAST 446035 ->Loa Speaker Nanea rage 371 yd 0
+   8.84    encounter/walk {"why": "move", "walk_yd": 14.80126953125, "walk_s": 2.014, "used": "", "end": "stood"}
+   9.21    encounter/move_ability {"spell": 100, "name": "Charge", "why": "chase", "walk_yd": 12.652508735656738}
+   9.35 CAST 23920 ->self rage 1300 yd 0
+   9.75 CAST 281000 ->Loa Speaker Nanea rage 1300 yd 0
+  10.62 CAST 845 ->Loa Speaker Nanea rage 1300 yd 4
+  11.21    encounter/walk {"why": "chase", "walk_yd": 24.58639907836914, "walk_s": 1.387, "used": "Charge", "end": "stood"}
+  11.50 CAST 281000 ->Loa Speaker Nanea rage 1100 yd 1
+  12.38 CAST 7384 ->Loa Speaker Nanea rage 1300 yd 1
+  13.26 CAST 1269383 ->Loa Speaker Nanea rage 1300 yd 1
+  14.21 CAST 281000 ->Loa Speaker Nanea rage 1300 yd 1
+  15.17 CAST 7384 ->Loa Speaker Nanea rage 1300 yd 1
+  16.15 CAST 281000 ->Loa Speaker Nanea rage 1300 yd 1
+  17.12 CAST 845 ->Loa Speaker Nanea rage 1300 yd 1
+  18.24 CAST 260708 ->self rage 1150 yd 0
+  18.54    encounter/move_ability {"spell": 100, "name": "Charge", "why": "chase", "walk_yd": 10.564291000366211}
+  19.00 CAST 386208 ->self rage 1300 yd 0
+  19.20 CAST 202168 ->Volatile Totem rage 1300 yd 1
+  19.92    encounter/walk {"why": "chase", "walk_yd": 17.585800170898438, "walk_s": 1.366, "used": "Charge", "end": "stood"}
+  20.23 CAST 7384 ->Volatile Totem rage 1200 yd 1
+===== sa
+  -0.60    encounter/move_ability {"spell": 6544, "name": "Heroic Leap", "why": "chase", "walk_yd": 26.681116104125977}
+  -0.57    consumable/none {"category": "damage_potion", "why": "cooldown"}
+  -0.56 CAST 167105 ->Loa Speaker Nanea rage 946 yd 25
+  -0.16 CAST 107574 ->self rage 946 yd 0
+   0.45 CAST 118038 ->self rage 1211 yd 0
+   0.60 CAST 845 ->Loa Speaker Nanea rage 1211 yd 0
+   1.19    encounter/walk {"why": "chase", "walk_yd": 27.37847900390625, "walk_s": 1.181, "used": "Heroic Leap", "end": "stood"}
+   1.68 CAST 446035 ->Loa Speaker Nanea rage 1031 yd 0
+   6.00 CAST 12294 ->Loa Speaker Nanea rage 1300 yd 0
+   6.93 CAST 281000 ->Loa Speaker Nanea rage 1243 yd 0
+   8.93    encounter/walk {"why": "move", "walk_yd": 15.849540710449219, "walk_s": 1.372, "used": "", "end": "stood"}
+   9.95    encounter/move_ability {"spell": 100, "name": "Charge", "why": "chase", "walk_yd": 12.308692932128906}
+  10.50 CAST 202168 ->Loa Speaker Nanea rage 1300 yd 0
+  11.53 CAST 845 ->Loa Speaker Nanea rage 1200 yd 2
+  12.53 CAST 1269383 ->Loa Speaker Nanea rage 1020 yd 0
+  13.16    encounter/walk {"why": "chase", "walk_yd": 32.79791259765625, "walk_s": 2.608, "used": "Charge", "end": "stood"}
+  13.54 CAST 12294 ->Loa Speaker Nanea rage 1063 yd 0
+  14.54 CAST 281000 ->Loa Speaker Nanea rage 763 yd 0
+  15.69 CAST 845 ->Loa Speaker Nanea rage 763 yd 0
+  16.85 CAST 260708 ->self rage 828 yd 0
+  17.81 CAST 12294 ->Loa Speaker Nanea rage 878 yd 0
+  18.99 CAST 281000 ->Volatile Totem rage 851 yd 1
+  19.44    encounter/move_ability {"spell": 100, "name": "Charge", "why": "chase", "walk_yd": 9.041483879089355}
+  20.36 CAST 1269383 ->Loa Speaker Nanea rage 1151 yd 2
+  20.44    encounter/walk {"why": "chase", "walk_yd": 10.712014198303223, "walk_s": 0.388, "used": "Charge", "end": "stood"}
+===== sc
+   0.00    encounter/move_ability {"spell": 100, "name": "Charge", "why": "chase", "walk_yd": 18.835979461669922}
+   1.01    consumable/none {"category": "damage_potion", "why": "cooldown"}
+   1.01 CAST 845 ->Loa Speaker Nanea rage 1096 yd 0
+   1.22    encounter/move_ability {"spell": 6544, "name": "Heroic Leap", "why": "move", "walk_yd": 13.023089408874512}
+   2.18 CAST 167105 ->Loa Speaker Nanea rage 1139 yd 8
+   3.34 CAST 281000 ->Loa Speaker Nanea rage 1139 yd 0
+   3.75    encounter/walk {"why": "chase", "walk_yd": 47.501956939697266, "walk_s": 3.134, "used": "Charge,Heroic Leap", "end": "stood"}
+   4.40 CAST 446035 ->Loa Speaker Nanea rage 1300 yd 0
+   8.71 CAST 107574 ->self rage 1300 yd 0
+   9.75    encounter/walk {"why": "move", "walk_yd": 15.807908058166504, "walk_s": 2.073, "used": "", "end": "stood"}
+  10.06    encounter/move_ability {"spell": 100, "name": "Charge", "why": "chase", "walk_yd": 13.259998321533203}
+  10.53 CAST 202168 ->Loa Speaker Nanea rage 1300 yd 0
+  11.43 CAST 845 ->Loa Speaker Nanea rage 1300 yd 3
+  11.63 CAST 23920 ->self rage 1120 yd 0
+  12.34 CAST 7384 ->Loa Speaker Nanea rage 1120 yd 0
+  13.34 CAST 7384 ->Loa Speaker Nanea rage 1300 yd 0
+  14.18    encounter/walk {"why": "chase", "walk_yd": 37.321624755859375, "walk_s": 3.509, "used": "Charge", "end": "stood"}
+  14.34 CAST 12294 ->Loa Speaker Nanea rage 1300 yd 0
+  15.34 CAST 7384 ->Loa Speaker Nanea rage 1243 yd 0
+  16.95 CAST 260708 ->self rage 1300 yd 0
+  17.24    encounter/move_ability {"spell": 100, "name": "Charge", "why": "chase", "walk_yd": 8.213563919067383}
+  17.70 CAST 845 ->Volatile Totem rage 1300 yd 0
+  18.87 CAST 12294 ->Volatile Totem rage 1300 yd 0
+  19.47    consumable/none {"category": "healthstone", "why": "empty"}
+  20.04 CAST 7384 ->Volatile Totem rage 1000 yd 0
+===== ta
+  -1.13    encounter/move_ability {"spell": 6544, "name": "Heroic Leap", "why": "chase", "walk_yd": 34.710025787353516}
+  -1.02    consumable/none {"category": "damage_potion", "why": "cooldown"}
+  -0.12    encounter/move_ability {"spell": 6544, "name": "Heroic Leap", "why": "chase", "walk_yd": 28.547853469848633}
+   0.39 CAST 845 ->Loa Speaker Nanea rage 430 yd 5
+   1.56 CAST 12294 ->Loa Speaker Nanea rage 495 yd 0
+   1.89    encounter/walk {"why": "chase", "walk_yd": 41.16513442993164, "walk_s": 2.404, "used": "Heroic Leap", "end": "stood"}
+   2.74 CAST 167105 ->Loa Speaker Nanea rage 195 yd 0
+   3.92 CAST 281000 ->Loa Speaker Nanea rage 681 yd 0
+   5.00 CAST 281000 ->Loa Speaker Nanea rage 924 yd 0
+   6.07 CAST 7384 ->Loa Speaker Nanea rage 924 yd 0
+   7.14 CAST 12294 ->Loa Speaker Nanea rage 1167 yd 1
+   8.58 CAST 446035 ->Loa Speaker Nanea rage 897 yd 11
+   9.40    encounter/walk {"why": "move", "walk_yd": 15.120357513427734, "walk_s": 2.057, "used": "", "end": "stood"}
+   9.74    encounter/move_ability {"spell": 100, "name": "Charge", "why": "chase", "walk_yd": 12.317900657653809}
+  10.23 CAST 118038 ->self rage 1097 yd 0
+  10.43 CAST 386208 ->self rage 1147 yd 0
+  10.63 CAST 23920 ->self rage 1147 yd 0
+  12.86 CAST 1269383 ->Loa Speaker Nanea rage 1300 yd 1
+  13.41    encounter/walk {"why": "chase", "walk_yd": 18.529130935668945, "walk_s": 3.064, "used": "", "end": "stood"}
+  13.48 CAST 386164 ->self rage 1100 yd 0
+  13.83 CAST 12294 ->Loa Speaker Nanea rage 1100 yd 1
+  14.81 CAST 845 ->Loa Speaker Nanea rage 830 yd 1
+  15.99 CAST 281000 ->Volatile Totem rage 1138 yd 1
+  16.98 CAST 281000 ->Volatile Totem rage 1138 yd 1
+  17.36    encounter/move_ability {"spell": 100, "name": "Charge", "why": "chase", "walk_yd": 13.781532287597656}
+  17.98 CAST 845 ->Volatile Totem rage 1300 yd 0
+  18.52    encounter/walk {"why": "chase", "walk_yd": 15.281440734863281, "walk_s": 0.552, "used": "Charge", "end": "stood"}
+  18.99 CAST 12294 ->Volatile Totem rage 1100 yd 0
+  19.38    encounter/move_ability {"spell": 100, "name": "Charge", "why": "chase", "walk_yd": 12.35896110534668}
+  20.01 CAST 260708 ->self rage 1293 yd 0
+  20.47    encounter/walk {"why": "chase", "walk_yd": 13.579490661621094, "walk_s": 0.482, "used": "Charge", "end": "stood"}
+===== td
+  -0.65    encounter/move_ability {"spell": 6544, "name": "Heroic Leap", "why": "chase", "walk_yd": 32.224056243896484}
+  -0.47    consumable/none {"category": "damage_potion", "why": "cooldown"}
+  -0.47 CAST 167105 ->Loa Speaker Nanea rage 0 yd 24
+   0.61    encounter/walk {"why": "chase", "walk_yd": 31.674970626831055, "walk_s": 0.655, "used": "Heroic Leap", "end": "stood"}
+   0.92 CAST 845 ->Loa Speaker Nanea rage 486 yd 1
+   1.12 CAST 107574 ->self rage 286 yd 0
+   1.97 CAST 281000 ->Loa Speaker Nanea rage 286 yd 0
+   3.01 CAST 446035 ->Loa Speaker Nanea rage 772 yd 1
+   7.28 CAST 12294 ->Loa Speaker Nanea rage 1300 yd 1
+   8.16 CAST 281000 ->Loa Speaker Nanea rage 1295 yd 1
+   9.06 CAST 7384 ->Loa Speaker Nanea rage 1295 yd 1
+   9.94 CAST 7384 ->Loa Speaker Nanea rage 1300 yd 1
+  10.92 CAST 12294 ->Loa Speaker Nanea rage 1300 yd 1
+  11.90 CAST 845 ->Loa Speaker Nanea rage 1243 yd 1
+  12.89 CAST 1464 ->Loa Speaker Nanea rage 1043 yd 1
+  13.71 CAST 23920 ->self rage 1108 yd 0
+  13.87 CAST 1269383 ->Loa Speaker Nanea rage 1108 yd 1
+  14.85 CAST 7384 ->Loa Speaker Nanea rage 908 yd 0
+  15.83 CAST 12294 ->Loa Speaker Nanea rage 1173 yd 0
+  16.97 CAST 281000 ->Loa Speaker Nanea rage 873 yd 0
+  17.84    encounter/move_ability {"spell": 100, "name": "Charge", "why": "chase", "walk_yd": 8.678882598876953}
+  18.10 CAST 845 ->Volatile Totem rage 1300 yd 1
+  18.82    encounter/walk {"why": "chase", "walk_yd": 10.349006652832031, "walk_s": 0.371, "used": "Charge", "end": "stood"}
+  19.22 CAST 260708 ->self rage 1100 yd 0
+  19.98 CAST 1269383 ->Volatile Totem rage 1300 yd 0
+  20.35    encounter/move_ability {"spell": 100, "name": "Charge", "why": "chase", "walk_yd": 15.910622596740723}
+  20.38    consumable/none {"category": "healthstone", "why": "empty"}
+  20.98    consumable/used {"category": "heal_potion", "spell": 1295247, "name": "Concentrated Silvermoon Health Potion"}

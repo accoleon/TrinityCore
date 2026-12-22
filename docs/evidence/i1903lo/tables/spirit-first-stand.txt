@@ -1,0 +1,33 @@
+log, Arms damage by creature 0..31 s [(241813, 20379576), (245855, 12726812), (241816, 7713651), (241808, 5756261), (241809, 5574381)]
+== 0..20 s; log: 18 globals, 37.0 M, on the Spirit 13.1 M; ours (12 of 12 still casting at 31 s): 18.1 globals, 24.1 M, on the Spirit 7.5 M
+presses log {'Cleave': 6, 'Overpower': 4, 'Execute': 5, 'potion': 1, 'Colossus Smash': 1, 'Avatar': 1, 'Bladestorm': 2}
+presses ours {'Mortal Strike': 1.3, 'Execute': 4.5, 'Heroic Strike': 0.1, 'Overpower': 3.2, 'Cleave': 5.8, 'Slam': 0.2, 'Colossus Smash': 1.0, 'Bladestorm': 1.2, 'Sweeping Strikes': 0.8, 'Avatar': 1.0, 'Charge': 0.0, 'potion': 0.0, 'Storm Bolt': 0.0}
+   Bladestorm hits 273 130.0
+   Mortal Strike hits 9 6.2
+   Execute hits 10 9.1
+   Reap the Storm hits 98 72.7
+   Cleave hits 79 77.1
+   Slayer's Strike hits 10 6.8
+== 0..31 s; log: 32 globals, 56.3 M, on the Spirit 20.4 M; ours (12 of 12 still casting at 31 s): 29.1 globals, 38.0 M, on the Spirit 12.6 M
+presses log {'Cleave': 10, 'Overpower': 6, 'Execute': 11, 'potion': 1, 'Colossus Smash': 1, 'Avatar': 1, 'Bladestorm': 3, 'Sweeping Strikes': 1}
+presses ours {'Mortal Strike': 2.2, 'Execute': 6.8, 'Heroic Strike': 0.1, 'Overpower': 5.9, 'Cleave': 9.2, 'Slam': 0.8, 'Colossus Smash': 1.2, 'Bladestorm': 1.8, 'Sweeping Strikes': 1.3, 'Avatar': 1.0, 'Charge': 0.0, 'potion': 0.0, 'Storm Bolt': 0.0}
+   Bladestorm hits 301 204.6
+   Mortal Strike hits 10 10.3
+   Execute hits 22 12.1
+   Reap the Storm hits 165 105.1
+   Cleave hits 124 119.8
+   Slayer's Strike hits 17 10.8
+log {'Colossus Smash': 4.7, 'Bladestorm': 5.5, 'Avatar': 4.7} Bladestorms [5.5, 15.8, 30.4] gaps []
+ma 39.7 M {'Colossus Smash': 17.4, 'Bladestorm': 18.3, 'Avatar': 13.8} Bladestorms [18.3, 32.7, 50.8] gaps []
+mb 40.1 M {'Colossus Smash': 2.5, 'Bladestorm': 3.7, 'Avatar': 1.6} Bladestorms [3.7, 16.2, 38.0] gaps [(0.4, 2.1)]
+mc 48.9 M {'Colossus Smash': 2.9, 'Bladestorm': 4.9, 'Avatar': 1.2} Bladestorms [4.9, 21.0, 37.3] gaps [(1.1, 1.9)]
+md 30.9 M {'Colossus Smash': 1.1, 'Bladestorm': 4.3, 'Avatar': 0.7} Bladestorms [4.3, 25.8, 37.0] gaps []
+me 41.3 M {'Colossus Smash': 2.3, 'Bladestorm': 6.4, 'Avatar': 1.7} Bladestorms [6.4, 21.0, 36.2] gaps []
+mf 36.2 M {'Colossus Smash': 3.2, 'Bladestorm': 5.4, 'Avatar': 2.6} Bladestorms [5.4, 30.8, 46.7] gaps []
+na 29.2 M {'Colossus Smash': 7.7, 'Bladestorm': 8.5, 'Avatar': 7.9} Bladestorms [8.5, 32.5, 49.1] gaps [(27.1, 3.0)]
+nb 32.2 M {'Colossus Smash': 3.3, 'Bladestorm': 5.4, 'Avatar': 2.4} Bladestorms [5.4, 36.1] gaps [(0.4, 1.8), (27.4, 2.7)]
+nc 42.0 M {'Colossus Smash': 5.2, 'Bladestorm': 6.1, 'Avatar': 4.7} Bladestorms [6.1, 22.4, 35.2] gaps []
+nd 31.1 M {'Colossus Smash': 2.5, 'Bladestorm': 3.6, 'Avatar': 1.8} Bladestorms [3.6, 24.9, 42.2] gaps [(15.9, 2.7), (21.2, 2.1)]
+ne 43.1 M {'Colossus Smash': 3.6, 'Bladestorm': 5.6, 'Avatar': 0.6} Bladestorms [5.6, 18.0] gaps [(3.6, 1.9)]
+nf 41.0 M {'Colossus Smash': 2.1, 'Bladestorm': 9.0, 'Avatar': 1.8} Bladestorms [9.0, 26.7, 43.6] gaps [(6.2, 2.1)]
+log casts [(-1.0, 'Charge'), (0.1, 'Cleave'), (1.3, 'Overpower'), (2.4, 'Execute'), (3.3, 'potion'), (3.5, 'Cleave'), (4.7, 'Colossus Smash'), (4.7, 'Avatar'), (5.5, 'Bladestorm'), (6.0, 'Mortal Strike'), (6.9, 'Mortal Strike'), (7.9, 'Mortal Strike'), (8.8, 'Mortal Strike'), (8.9, 'Cleave'), (9.7, 'Execute'), (10.5, 'Execute'), (11.2, 'Cleave'), (12.0, 'Overpower'), (12.8, 'Execute'), (13.5, 'Cleave'), (14.3, 'Overpower'), (15.0, 'Execute'), (15.8, 'Bladestorm'), (16.1, 'Mortal Strike'), (16.8, 'Mortal Strike'), (17.4, 'Mortal Strike'), (18.1, 'Mortal Strike'), (18.7, 'Mortal Strike'), (18.9, 'Cleave'), (19.6, 'Overpower'), (20.3, 'Execute')]

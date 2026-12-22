@@ -92,7 +92,9 @@ when knows(381989) and ready(381989) and in_combat and (has_aura(1214935) or has
 # Below three enemies Blade Rush waits for the end of Adrenaline Rush, whose global cooldowns belong to Sinister Strike and the
 # finishers (SimulationCraft `cds`: 3 targets, or no Adrenaline Rush; its clause for the two-piece set is left out).
 when knows(271877) and ready(271877) and in_combat and victim and (target_enemies_within(8) >= 3 or not has_aura(13750)) -> cast 271877 victim
-when knows(1277933) and ready(1277933) and in_combat and cd_remaining(13750) > 30000 and cd_remaining(315341) > 0 and cd_remaining(51690) > 0 -> cast 1277933
+# Preparation 1277933 on cooldown, but not in a fight's last seconds (`burst_waits_for_stand`): the Adrenaline Rush it gives back would
+# start with nothing left to strike.
+when knows(1277933) and ready(1277933) and in_combat and not burst_waits_for_stand and cd_remaining(13750) > 30000 and cd_remaining(315341) > 0 and cd_remaining(51690) > 0 -> cast 1277933
 # Killing Spree 51690 belongs to Adrenaline Rush: its charged combo points (Supercharger 470347) strengthen it, and the +24
 # reference Outlaw casts all six of its Killing Sprees 0.3-4.4 s after an Adrenaline Rush. Restless Blades shortens both
 # 3 min cooldowns alike, so one cast outside Adrenaline Rush is only taken with Adrenaline Rush over 2 min away.
