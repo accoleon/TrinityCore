@@ -459,6 +459,15 @@ namespace BotKickPlan
         return open + held * KEPT_INTERRUPT;
     }
 
+    /// Whether a predicted cast due at \a dueMs that costs \a cost gives its kicker to an open one that costs \a openCost: it is
+    /// overdue, and it costs less than twice as much.
+    static bool OverdueAgainst(uint32 dueMs, uint32 nowMs, float cost, float openCost)
+    {
+        constexpr int64 OVERDUE_MS = 500;
+        constexpr float OVERDUE_COST = 2.0f;
+        return Diff(nowMs, dueMs) > OVERDUE_MS && cost < openCost * OVERDUE_COST;
+    }
+
     /// Costs compared in steps of a tenth of a member's health: smaller differences are left to the danger rank and the end.
     static int64 CostStep(float cost) { return int64(std::lround(cost * 10.0f)); }
 
@@ -469,13 +478,13 @@ namespace BotKickPlan
         std::vector<Order> planned;
 
         // The ends of the casts each kicker is committed to and has not kicked yet.
-        struct Commitment { ObjectGuid Bot; uint32 EndMs; float Cost; uint8 Danger; bool Open; };
+        struct Commitment { ObjectGuid Bot; uint32 EndMs; float Cost; uint8 Danger; bool Open; uint32 DueMs; };
         std::vector<Commitment> committed;
         std::map<ObjectGuid, uint32> recent;
         for (Order const& order : lane.Orders())
         {
             if (IsUnfired(order.State))
-                committed.push_back({ order.Bot, order.Kick.EndMs, order.Kick.Cost, order.Kick.Priority, !order.Kick.CastId.IsEmpty() });
+                committed.push_back({ order.Bot, order.Kick.EndMs, order.Kick.Cost, order.Kick.Priority, !order.Kick.CastId.IsEmpty(), order.Kick.DueMs });
             if (order.State == OrderState::Fired || order.State == OrderState::Landed)
                 ++recent[order.Bot];
         }
@@ -607,8 +616,10 @@ namespace BotKickPlan
                 {
                     if (other.Bot != kicker->Bot)
                         continue;
-                    // A cast that runs now goes before a predicted one that costs no more (at the same cost: is no more dangerous).
-                    if (!need.CastId.IsEmpty() && !other.Open && (CostStep(other.Cost) < CostStep(need.Cost)
+                    // A cast that runs now goes before a predicted one that costs no more (at the same cost: is no more dangerous),
+                    // and before an overdue one unless that costs far more: its caster has not begun it when it was due.
+                    if (!need.CastId.IsEmpty() && !other.Open && (OverdueAgainst(other.DueMs, now, other.Cost, need.Cost)
+                        || CostStep(other.Cost) < CostStep(need.Cost)
                         || (CostStep(other.Cost) == CostStep(need.Cost) && other.Danger >= need.Danger)))
                         continue;
                     if (Diff(other.EndMs, need.EndMs) <= 0)
@@ -679,7 +690,7 @@ namespace BotKickPlan
             }
             if (holdOnly)
             {
-                committed.push_back({ chosen->Bot, need.EndMs, need.Cost, need.Danger, false });
+                committed.push_back({ chosen->Bot, need.EndMs, need.Cost, need.Danger, false, need.StartMs });
                 continue;
             }
 
@@ -705,7 +716,7 @@ namespace BotKickPlan
             order.Attempt = lastFailed ? uint8(std::min(255, lastFailed->Attempt + 1)) : 0;
             order.Replaces = lastFailed ? lastFailed->Id : 0;
             planned.push_back(order);
-            committed.push_back({ chosen->Bot, need.EndMs, need.Cost, need.Danger, !need.CastId.IsEmpty() });
+            committed.push_back({ chosen->Bot, need.EndMs, need.Cost, need.Danger, !need.CastId.IsEmpty(), need.StartMs });
         }
         return planned;
     }

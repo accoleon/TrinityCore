@@ -595,6 +595,15 @@ namespace BotHazard
     /// Whether (\a x, \a y) lies in a lasting ground area or in an announced impact, by \a bot's reach.
     bool GroundAt(Player const* bot, std::vector<Hazard> const& hazards, float x, float y);
 
+    /// Where a bearer waits when no spot is better than any other: with a cast_members cast (\a atEnd) at the spot it had, else where it
+    /// stands; nothing for a carried aura, which is walked again at the next update.
+    TC_GAME_API Optional<std::pair<float, float>> HeldDrop(bool atEnd, bool hadSpot, std::pair<float, float> spot, std::pair<float, float> bot);
+
+    /// Whether the straight walk from the bot to (\a x, \a y) crosses a ground shape of `grounds` the bot stands outside.
+    TC_GAME_API bool WalkCrosses(EscapeQuery const& grounds, float x, float y);
+    /// Moves the spots whose straight walk crosses none of `grounds`' shapes the bot stands outside to the front, the order kept.
+    TC_GAME_API void PreferCleanWalks(EscapeQuery const& grounds, std::vector<EscapeSpot>& spots);
+
     /// Whether a spot lies out of every ground shape of `query` (by its clearance) and the straight walk to it crosses
     /// none the bot stands outside.
     bool EscapeWalkOutOfGround(EscapeQuery const& query, float x, float y);
@@ -630,7 +639,8 @@ namespace BotHazard
         PlayerSpots,    // `trigger_kind` cast_spots: the area lands at each player's position on the caster's threat
                         // list when the cast began (Den of Nalorakk Poison Spear Volley)
         PlayersAtEnd,   // `trigger_kind` cast_members: when the cast ends the area lands at some of the players the caster fights, where
-                        // they stand then: in its last MEMBERS_LEAD_MS every member but the caster's victim carries it (`GetCarriedArea`)
+                        // they stand then: in its last MEMBERS_LEAD_MS the members its script marked (`NoteCastMembers`) carry it, with
+                        // none marked every member but the caster's victim (`GetCarriedArea`)
         Line            // `trigger_kind` cast_line: the trigger spell creates a polygon areatrigger that runs from the caster
                         // toward the cast's target (The Twin Fangs' Spawn of Vexhul, Corrosive Spit): while the cast is in
                         // progress the line is a front shape of the polygon's length and half width
@@ -841,12 +851,64 @@ namespace BotHazard
     {
         SpellAreaRow const* Row = nullptr;
         ObjectGuid AuraCastId;          // tells one mark from the next (a cast_members row: the cast)
+        ObjectGuid Caster;              // a cast_members row: the creature that casts
         float Radius = 0.0f;
         int32 RemainingMs = 0;
     };
 
-    /// Whether a cast_members cast with \a remainingMs left is one the members walk apart for.
-    constexpr bool MembersWalkApart(int32 remainingMs, bool casterVictim) { return !casterVictim && remainingMs > 0 && remainingMs <= MEMBERS_LEAD_MS; }
+    /// The part a member has in a cast_members cast.
+    enum class CastMark : uint8
+    {
+        None = 0,       // the script marks nobody: anyone but the caster's victim may be hit
+        Marked,         // it lands on this member
+        Other           // it lands on other members
+    };
+
+    /// What one shape a least-bad drop lies in counts: \a member, the area would reach a member there; else it is an earlier drop or an
+    /// effect. A bearer of an aura spares the members first. A bearer of a cast_members area (\a atEnd) stands in the ground it takes
+    /// the drop in, which hurts it at once and for certain.
+    constexpr float LeastBadCost(bool member, bool atEnd) { return member ? 10000.0f : atEnd ? 20000.0f : 100.0f; }
+    /// ... and a walk to it that crosses ground, for a cast_members area.
+    constexpr float LEAST_BAD_CROSSING = 5000.0f;
+
+    /// Whether a member walks apart for a cast_members cast with \a remainingMs left.
+    constexpr bool MembersWalkApart(int32 remainingMs, bool casterVictim, CastMark mark)
+    {
+        return remainingMs > 0 && remainingMs <= MEMBERS_LEAD_MS && (mark == CastMark::Marked || (mark == CastMark::None && !casterVictim));
+    }
+
+    /// The marks of the cast_members casts in progress. A creature has the same guid in every instance of its map, so a cast is named
+    /// by its instance as well.
+    class CastMarks
+    {
+    public:
+        struct Cast
+        {
+            uint32 InstanceId = 0;
+            ObjectGuid Caster;
+            uint32 SpellId = 0;
+
+            bool operator==(Cast const&) const = default;
+        };
+
+        void Note(Cast const& cast, GuidVector members, int64 landsAtMs, int64 nowMs);
+        CastMark Of(Cast const& cast, ObjectGuid member, int64 nowMs) const;
+
+    private:
+        struct Entry
+        {
+            Cast What;
+            GuidVector Members;
+            int64 LandsAtMs = 0;
+        };
+        std::vector<Entry> _entries;
+    };
+
+    /// The players a cast_members cast of \a caster that has just begun lands on in \a landsInMs, when its script picks them at its
+    /// begin and the players see them marked.
+    void NoteCastMembers(Unit const* caster, uint32 spellId, GuidVector const& members, uint32 landsInMs);
+    /// \a member's part in the cast of \a spellId that \a caster has in progress.
+    CastMark CastMarkOf(Unit const* caster, uint32 spellId, ObjectGuid member);
 
     /// Whether `bot` carries an aura row's aura, or a creature that fights it is about to end a cast_members cast that may land the
     /// area at it; fills \a carried.

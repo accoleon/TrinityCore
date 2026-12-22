@@ -19,6 +19,7 @@
 #include "AreaTriggerAI.h"
 #include "BotHazardMgr.h"
 #include "Containers.h"
+#include "DB2Stores.h"
 #include "Creature.h"
 #include "GameObject.h"
 #include "GameTime.h"
@@ -45,6 +46,7 @@
 #include "ThreatManager.h"
 #include "Vehicle.h"
 #include "den_of_nalorakk.h"
+#include "earthquake_targets.h"
 #include "rotten_supplies_target.h"
 #include <algorithm>
 #include <any>
@@ -343,6 +345,7 @@ enum
 };
 
 constexpr uint32 EARTHQUAKE_TARGETS = 2;
+constexpr float EARTHQUAKE_RANGE = 100.0f;      // 1296722 effect 0
 constexpr uint32 VOLATILE_TOTEMS_PER_CAST = 3;
 }
 
@@ -351,7 +354,7 @@ using namespace DenOfNalorakkNanea;
 // 244889 - Loa Speaker Nanea. In the dream she only speaks (the instance plays her lines); beside the snow pyre (her
 // spirit, spawn group on Sentinel of Winter DONE) she calls the party back; in Nalorakk's arena she is the trial.
 // The trial (Mythic+ logs): Lightning Bolt from the pull and between her other casts, Earthquake at 6 s then every
-// 15.8 s, Volatile Totem at 13.5 s then every 29-33 s. At 1 health she is beaten, not killed: Gravely Wounded and a full
+// 15.8 s (at two players, never the tank, in turns), Volatile Totem at 13.5 s then every 29-33 s. At 1 health she is beaten, not killed: Gravely Wounded and a full
 // Heal, and she stands down.
 struct npc_den_of_nalorakk_loa_speaker_nanea : public ScriptedAI
 {
@@ -406,9 +409,13 @@ struct npc_den_of_nalorakk_loa_speaker_nanea : public ScriptedAI
     void EnterEvadeMode(EvadeReason why) override
     {
         _events.Reset();
+        _earthquakeTargets.clear();
         summons.DespawnAll();
         ScriptedAI::EnterEvadeMode(why);
     }
+
+    /// Whether the Earthquake cast that runs lands on \a guid.
+    bool IsEarthquakeTarget(ObjectGuid guid) const { return std::ranges::find(_earthquakeTargets, guid) != _earthquakeTargets.end(); }
 
     void JustSummoned(Creature* summon) override
     {
@@ -476,7 +483,7 @@ struct npc_den_of_nalorakk_loa_speaker_nanea : public ScriptedAI
                     _events.Repeat(6s, 8500ms);
                     break;
                 case EVENT_NANEA_EARTHQUAKE:
-                    LogCast(SPELL_NANEA_EARTHQUAKE, DoCastSelf(SPELL_NANEA_EARTHQUAKE));
+                    CastEarthquake();
                     _events.Repeat(15800ms);
                     break;
                 case EVENT_NANEA_VOLATILE_TOTEM:
@@ -494,6 +501,30 @@ struct npc_den_of_nalorakk_loa_speaker_nanea : public ScriptedAI
         DoMeleeAttackIfReady();
     }
 
+    // The two players it lands on are marked while she casts: they carry it away from the others.
+    void CastEarthquake()
+    {
+        SpellCastResult const result = DoCastSelf(SPELL_NANEA_EARTHQUAKE);
+        LogCast(SPELL_NANEA_EARTHQUAKE, result);
+        if (result != SPELL_CAST_OK)
+            return;
+
+        std::vector<DenOfNalorakkEarthquake::Candidate> candidates;
+        for (MapReference const& reference : me->GetMap()->GetPlayers())
+        {
+            Player* const player = reference.GetSource();
+            if (!player || !player->IsAlive() || player->IsGameMaster() || !me->IsWithinDist(player, EARTHQUAKE_RANGE))
+                continue;
+            ChrSpecializationEntry const* const spec = player->GetPrimarySpecializationEntry();
+            candidates.push_back({ .Guid = player->GetGUID(), .Tank = spec && spec->GetRole() == ChrSpecializationRole::Tank,
+                .Last = IsEarthquakeTarget(player->GetGUID()) });
+        }
+        Trinity::Containers::RandomShuffle(candidates);
+        _earthquakeTargets = DenOfNalorakkEarthquake::Choose(std::move(candidates), EARTHQUAKE_TARGETS);
+        if (Spell const* const spell = me->GetCurrentSpell(CURRENT_GENERIC_SPELL))
+            BotHazard::NoteCastMembers(me, SPELL_NANEA_EARTHQUAKE, _earthquakeTargets, uint32(std::max(spell->GetTimer(), 0)));
+    }
+
     void LogCast(uint32 spellId, SpellCastResult result) const
     {
         TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: Loa Speaker Nanea {} begins {} at {} ms into the trial, result {}", me->GetGUID().ToString(),
@@ -503,11 +534,13 @@ struct npc_den_of_nalorakk_loa_speaker_nanea : public ScriptedAI
 private:
     EventMap _events;
     SummonList summons;
+    GuidVector _earthquakeTargets;      // of the last Earthquake begun
     uint32 _engagedAt = 0;
     bool _beaten = false;
 };
 
-// 1296722 - Earthquake (Loa Speaker Nanea): two random players each get an Earthquake patch (1247366) under them.
+// 1296722 - Earthquake (Loa Speaker Nanea): the two players she picked as the cast began each get an Earthquake patch (1247366)
+// under them, where they stand when it ends.
 class spell_den_of_nalorakk_earthquake : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -517,8 +550,9 @@ class spell_den_of_nalorakk_earthquake : public SpellScript
 
     void FilterTargets(std::list<WorldObject*>& targets)
     {
-        targets.remove_if([](WorldObject const* target) { return !target->IsPlayer(); });
-        Trinity::Containers::RandomResize(targets, EARTHQUAKE_TARGETS);
+        Creature* const nanea = GetCaster()->ToCreature();
+        npc_den_of_nalorakk_loa_speaker_nanea const* const ai = nanea ? dynamic_cast<npc_den_of_nalorakk_loa_speaker_nanea const*>(nanea->AI()) : nullptr;
+        targets.remove_if([ai](WorldObject const* target) { return !ai || !ai->IsEarthquakeTarget(target->GetGUID()); });
     }
 
     void HandleHit(SpellEffIndex /*effIndex*/)

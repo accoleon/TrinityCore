@@ -574,6 +574,20 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
     }
 
     std::vector<BotHazard::EscapeShape> memberShapes(query.Base.Shapes.begin() + baseShapes, query.Base.Shapes.end());
+    // The grounds alone, for the walk to the drop.
+    bool const atEnd = carried.Row->Centre == BotHazard::SpellAreaCentre::PlayersAtEnd;
+    BotHazard::EscapeQuery grounds = query.Base;
+    grounds.Shapes.resize(baseShapes);
+    // The melee ground round the creature that casts a cast_members area stays free for those that fight there.
+    if (atEnd)
+        if (Unit const* const caster = ObjectAccessor::GetUnit(*me, carried.Caster))
+        {
+            BotHazard::EscapeShape shape;
+            shape.X = caster->GetPositionX();
+            shape.Y = caster->GetPositionY();
+            shape.Radius = carried.Radius + caster->GetCombatReach();
+            query.Base.Shapes.push_back(shape);
+        }
     if (carried.Row->GatherEntry)
     {
         std::list<Creature*> gather;
@@ -712,7 +726,9 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
             else
                 for (size_t i = 0; i < memberShapes.size(); ++i)
                     query.Base.Shapes[baseShapes + i].Radius = memberShapes[i].Radius;
-            BotHazard::EscapeChoice const choice = BotHazard::ChooseCarriedSpot(query);
+            BotHazard::EscapeChoice choice = BotHazard::ChooseCarriedSpot(query);
+            if (atEnd)
+                BotHazard::PreferCleanWalks(grounds, choice.Safe);
             candidates = choice.Candidates;
             safe = uint32(choice.Safe.size());
             uint32 queries = 0;
@@ -740,10 +756,10 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
         }
 
         // In a boss encounter, and before a cast_members cast lands, a drop with no fully safe spot still goes to the
-        // spot with the most clearance: the fewest members inside the area (each member counts more than every other shape together), then the
-        // fewest other shapes (the earlier drops' reach, the effects), then the shallowest depth, the earlier drops'
-        // side as the tie-break; only a spot clearly better than where the bearer stands.
-        if (!chosen && (carried.Row->Centre == BotHazard::SpellAreaCentre::PlayersAtEnd || InBossEncounter(me, me->GetVictim())))
+        // spot with the most clearance: the fewest members inside the area (`LeastBadCost`: for an aura each member counts more than every
+        // other shape together), then the fewest other shapes (the earlier drops' reach, the effects), then the shallowest
+        // depth, the earlier drops' side as the tie-break; only a spot clearly better than where the bearer stands.
+        if (!chosen && (atEnd || InBossEncounter(me, me->GetVictim())))
         {
             size_t const memberEnd = baseShapes + memberShapes.size();
             auto score = [&](float px, float py)
@@ -757,7 +773,7 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
                     if (shape.Frontal || yd > edge)
                         continue;
                     bool const member = i >= baseShapes && i < memberEnd;
-                    total += (member ? 10000.0f : 100.0f) + (edge - yd);
+                    total += BotHazard::LeastBadCost(member, atEnd) + (edge - yd);
                 }
                 if (query.HasSide)
                     total += std::hypot(px - query.SideX, py - query.SideY) * 0.05f;
@@ -780,7 +796,10 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
                         continue;
                     if (query.Base.HasVictim && std::hypot(px - query.Base.VictimX, py - query.Base.VictimY) > query.Base.HoldLimit)
                         continue;
-                    if (float const value = score(px, py); value < now - BotHazard::LEAST_BAD_GAIN)
+                    float value = score(px, py);
+                    if (atEnd && BotHazard::WalkCrosses(grounds, px, py))
+                        value += BotHazard::LEAST_BAD_CROSSING;
+                    if (value < now - BotHazard::LEAST_BAD_GAIN)
                         ranked.push_back({ value + radius * 0.01f, { px, py } });
                 }
             std::stable_sort(ranked.begin(), ranked.end(), [](auto const& left, auto const& right) { return left.first < right.first; });
@@ -815,6 +834,15 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
                     .UInt("area_spell_id", carried.Row->AreaSpellId).Real("radius", carried.Radius).UInt("remaining_ms", uint32(std::max(carried.RemainingMs, 0)))
                     .UInt("candidates", candidates).UInt("safe", safe).Real("nearest_member_yd", nearestMemberYd(query.Base.BotX, query.Base.BotY))
                     .Bool("anchor", anchor != nullptr).UInt("gather", uint32(query.Gather.size())).Emit();
+            }
+            // Released, the bearer of a cast that is about to land would walk back among the others with it.
+            if (Optional<std::pair<float, float>> const held = BotHazard::HeldDrop(atEnd, _carriedHasSpot, { _carriedX, _carriedY },
+                { query.Base.BotX, query.Base.BotY }))
+            {
+                _carriedHasSpot = true;
+                _carriedX = held->first;
+                _carriedY = held->second;
+                return MoveToCarriedSpot();
             }
             _carriedHasSpot = false;
             _carriedMoving = false;

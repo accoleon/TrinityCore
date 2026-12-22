@@ -808,6 +808,35 @@ TEST_CASE("Kick planner: a kicker held for a predicted cast kicks an open one th
     }
 }
 
+TEST_CASE("Kick planner: an open cast gets the kicker held for another caster's overdue one", "[botkick]")
+{
+    // one interrupt left; it is ordered on the first caster's cast that the timers put at now
+    Snapshot snapshot = Base();
+    snapshot.Kickers = { MakeKicker(1, 0) };
+    Need predicted = Predicted(Shivercore, 0, 4000, 1);
+    predicted.Cost = 4.0f;
+    snapshot.Needs = { predicted };
+    BotOrder::Board boardOrders;
+    State boardState;
+    Lane board(boardOrders, boardState);
+    std::vector<Order> plan = PlanKicks(snapshot, board, Config());
+    REQUIRE(plan.size() == 1);
+    board.Commit(plan, Now);
+    // the second caster begins the same spell, which costs a little less at that moment
+    Need open = OpenCast(Shivercore2, 21, 4000, 1);
+    open.Cost = 3.6f;
+    snapshot.Needs = { predicted, open };
+    // the predicted cast that costs more keeps the kicker until it is overdue
+    REQUIRE(PlanKicks(snapshot, board, Config()).empty());
+    snapshot.NowMs = Now + 600;
+    plan = PlanKicks(snapshot, board, Config());
+    REQUIRE(plan.size() == 1);
+    REQUIRE(plan[0].Kick.CastId == Guid(21));
+    // and keeps it when overdue if it costs twice as much or more
+    snapshot.Needs[1].Cost = 0.5f;
+    REQUIRE(PlanKicks(snapshot, board, Config()).empty());
+}
+
 TEST_CASE("Kick planner: an area stop is used where more casts run than interrupts take", "[botkick]")
 {
     REQUIRE(StopWorth({}, true) == 0.0f);

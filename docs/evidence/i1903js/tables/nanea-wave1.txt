@@ -1,0 +1,29 @@
+ka +20 at 336 86 s, ticks 4, totems 4, deaths ['58Saed']
+kb +20 at 346 90 s, ticks 4, totems 4, deaths []
+kc no fight
+kd +20 at 260 85 s, ticks 0, totems 4, deaths []
++20: 3 fights, seconds 86.3 [85, 86, 90]
+Lightning Bolt begun 23 done 0 first 9.75 gap 8.17
+Earthquake begun 15 done 12 first 6.19 gap 15.81
+Volatile Totem begun 6 done 6 first 11.98 gap 32.64
+1247366 hits 66 (15.1 a minute) raw 468k taken+absorbed 468k; raw total a minute 7.15M
+1247367 hits 8 (1.8 a minute) raw 597k taken+absorbed 597k; raw total a minute 0.88M
+1309931 hits 75 (17.2 a minute) raw 196k taken+absorbed 196k; raw total a minute 3.28M
+patch ticks a fight [0, 4, 4] totem hits a player [(1, 9), (2, 3)] life first to last hit 0.0
+ua +24 at 555 135 s, ticks 0, totems 11, deaths ['20Saed', '120Tret', '120Tufl', '120Saed']
+ub +24 at 458 59 s, ticks 0, totems 6, deaths ['10Tret', '10Tufl', '10Saed', '52Kuko', '59Viad']
+ub +24 at 597 66 s, ticks 0, totems 5, deaths ['50Tufl', '50Saed']
+uc +24 at 412 129 s, ticks 1, totems 10, deaths ['42Tret', '57Tufl', '89Kuko', '92Saed', '129Viad']
+uc +24 at 622 23 s, ticks 0, totems 2, deaths []
+ud +24 at 430 123 s, ticks 1, totems 6, deaths ['89Tret', '89Tufl', '89Saed']
+ue +24 at 330 117 s, ticks 0, totems 6, deaths []
+uf +24 at 437 59 s, ticks 0, totems 6, deaths ['11Tret', '11Tufl', '11Saed', '27Kuko', '59Viad']
++24: 8 fights, seconds 91.52 [23, 59, 59, 66, 117, 123, 129, 135]
+Lightning Bolt begun 83 done 8 first 4.63 gap 7.93
+Earthquake begun 43 done 42 first 6.16 gap 15.8
+Volatile Totem begun 22 done 21 first 13.57 gap 31.65
+1247366 hits 108 (9.1 a minute) raw 679k taken+absorbed 652k; raw total a minute 6.12M
+1309931 hits 474 (40.0 a minute) raw 293k taken+absorbed 293k; raw total a minute 11.25M
+1290205 hits 8 (0.7 a minute) raw 661k taken+absorbed 661k; raw total a minute 0.41M
+1247367 hits 2 (0.2 a minute) raw 787k taken+absorbed 787k; raw total a minute 0.13M
+patch ticks a fight [0, 0, 0, 0, 0, 0, 1, 1] totem hits a player [(1, 16), (2, 14), (3, 7), (4, 7), (6, 1), (7, 2), (15, 1), (16, 1), (17, 2), (20, 1)] life first to last hit 2.51

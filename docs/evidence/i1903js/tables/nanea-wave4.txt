@@ -1,0 +1,26 @@
+ha +20 at 277 86 s, ticks 0, totems 4, deaths []
+hb +20 at 333 88 s, ticks 0, totems 4, deaths []
+hc +20 at 286 85 s, ticks 0, totems 2, deaths []
+hd +20 at 369 81 s, ticks 1, totems 3, deaths []
++20: 4 fights, seconds 85.78 [81, 85, 86, 88]
+Lightning Bolt begun 30 done 0 first -0.2 gap 8.1
+Earthquake begun 17 done 16 first 6.05 gap 15.81
+Volatile Totem begun 8 done 8 first 13.09 gap 31.0
+1247366 hits 32 (5.6 a minute) raw 499k taken+absorbed 499k; raw total a minute 2.74M
+1309931 hits 80 (14.1 a minute) raw 203k taken+absorbed 203k; raw total a minute 2.90M
+1247367 hits 1 (0.2 a minute) raw 655k taken+absorbed 655k; raw total a minute 0.12M
+patch ticks a fight [0, 0, 0, 1] totem hits a player [(1, 10), (2, 3)] life first to last hit 0.0
+xa +24 at 384 114 s, ticks 0, totems 6, deaths []
+xb +24 at 370 100 s, ticks 0, totems 5, deaths []
+xc +24 at 387 117 s, ticks 0, totems 5, deaths []
+xd +24 at 573 117 s, ticks 1, totems 7, deaths []
+xe +24 at 413 113 s, ticks 0, totems 6, deaths []
+xf +24 at 408 113 s, ticks 0, totems 6, deaths []
++24: 6 fights, seconds 113.66 [100, 113, 113, 114, 117, 117]
+Lightning Bolt begun 66 done 0 first 7.64 gap 8.06
+Earthquake begun 35 done 35 first 6.25 gap 15.8
+Volatile Totem begun 18 done 18 first 12.24 gap 31.3
+1247366 hits 70 (6.2 a minute) raw 717k taken+absorbed 717k; raw total a minute 4.37M
+1309931 hits 215 (19.2 a minute) raw 288k taken+absorbed 288k; raw total a minute 5.46M
+1247367 hits 1 (0.1 a minute) raw 559k taken+absorbed 559k; raw total a minute 0.05M
+patch ticks a fight [0, 0, 0, 0, 0, 1] totem hits a player [(1, 27), (2, 8)] life first to last hit 0.0

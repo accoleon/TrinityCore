@@ -1,0 +1,30 @@
+== bot-state-teardown --ref slice/i1903js
+bot-state-teardown: ok (0 failing)
+== bot-event-log-schema
+PASS  trinitycore slice/i1903js vs merge-base with bots: schema unchanged (v8)
+bot-event-log-schema: ok (0 failing)
+== wow-sql-migration check --stack i1903js
+world files=921 applied=921 pending=0 newest=2026_12_22_09_world_den_of_nalorakk_warbringer_pair_casts.sql
+characters files=370 applied=370 pending=0 newest=2026_12_22_03_characters_bot_hazard_cast_members_earthquake.sql
+auth files=53 applied=53 pending=0 newest=2026_12_19_00_auth.sql
+hotfixes files=30 applied=30 pending=0 newest=2026_12_13_00_hotfixes.sql
+verdict: ok
+== wow-sql-migration check --stack live
+world files=921 applied=922 pending=0 newest=2026_12_22_11_world_den_of_nalorakk_onslaught_ignores_armor.sql
+characters files=370 applied=371 pending=0 newest=2026_12_22_05_characters_bot_hazard_spell_area_by_centre.sql
+auth files=53 applied=53 pending=0 newest=2026_12_19_00_auth.sql
+hotfixes files=30 applied=30 pending=0 newest=2026_12_13_00_hotfixes.sql
+verdict: ok
+== boot (Server.log)
+0	Missing name
+0	FATAL
+0	ASSERT
+== DBErrors.log lines naming 1296722, 1247366, 244889 (the row is not of this branch)
+Table `vehicle_template_accessory`: creature template entry 244889 has no data in npc_spellclick_spells
+== ./stack.sh rev
+rev ok: i1903js runs ae446672c08e (its tree HEAD)
+== tidy gate --base 68e4036a4b9 --tip ae446672c08 (26 of the 102 files that include the two changed headers analysed)
+tidy: 30 of 30 TU(s) compared in 407 s: 0 new, 18 existing, 0 suppressed
+exit 0 tip ae446672c08
+== offline tests, /build/js-tests-2 (new directory, rebuilt there to the sources of ae446672c08)
+All tests passed (750055 assertions in 807 test cases)

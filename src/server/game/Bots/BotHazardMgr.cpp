@@ -1098,10 +1098,12 @@ bool BotHazard::GetCarriedArea(Player* bot, CarriedArea& carried)
         if (!cast)
             continue;
         auto const row = g_memberAreas.find(cast->GetSpellInfo()->Id);
-        if (row == g_memberAreas.end() || !MembersWalkApart(cast->GetTimer(), caster->GetVictim() == bot))
+        if (row == g_memberAreas.end()
+            || !MembersWalkApart(cast->GetTimer(), caster->GetVictim() == bot, CastMarkOf(caster, row->first, bot->GetGUID())))
             continue;
         carried.Row = &row->second;
         carried.AuraCastId = cast->m_castId;
+        carried.Caster = caster->GetGUID();
         carried.Radius = std::max(row->second.AreaYd, GetAreaSpellRadius(row->second.AreaSpellId, caster));
         carried.RemainingMs = cast->GetTimer();
         return true;
@@ -1292,6 +1294,9 @@ namespace
         float TowardY = 0.0f;
     };
     std::vector<PendingImpact> g_pendingImpacts;
+
+    /// The marked players of the casts in progress (`BotHazard::NoteCastMembers`), under g_spotLock.
+    BotHazard::CastMarks g_castMarks;
 
     /// Record (first sight) or refresh (later sights) the snapshot of a cast_spots cast.
     void NoteSpotCast(Creature* caster, Spell const* cast, BotHazard::SpellAreaRow const& row, int64 now)
@@ -3155,6 +3160,33 @@ void BotHazard::NotePendingImpactToward(WorldObject const* caster, float x, floa
     g_pendingImpacts.push_back(entry);
 }
 
+void BotHazard::CastMarks::Note(Cast const& cast, GuidVector members, int64 landsAtMs, int64 nowMs)
+{
+    std::erase_if(_entries, [&](Entry const& entry) { return entry.LandsAtMs + SPOT_LINGER_MS < nowMs || entry.What == cast; });
+    _entries.push_back({ cast, std::move(members), landsAtMs });
+}
+
+BotHazard::CastMark BotHazard::CastMarks::Of(Cast const& cast, ObjectGuid member, int64 nowMs) const
+{
+    for (Entry const& entry : _entries)
+        if (entry.What == cast && entry.LandsAtMs + SPOT_LINGER_MS >= nowMs)
+            return std::ranges::find(entry.Members, member) != entry.Members.end() ? CastMark::Marked : CastMark::Other;
+    return CastMark::None;
+}
+
+void BotHazard::NoteCastMembers(Unit const* caster, uint32 spellId, GuidVector const& members, uint32 landsInMs)
+{
+    int64 const now = int64(GameTime::GetGameTimeMS());
+    std::lock_guard<std::mutex> guard(g_spotLock);
+    g_castMarks.Note({ caster->GetInstanceId(), caster->GetGUID(), spellId }, members, now + int64(landsInMs), now);
+}
+
+BotHazard::CastMark BotHazard::CastMarkOf(Unit const* caster, uint32 spellId, ObjectGuid member)
+{
+    std::lock_guard<std::mutex> guard(g_spotLock);
+    return g_castMarks.Of({ caster->GetInstanceId(), caster->GetGUID(), spellId }, member, int64(GameTime::GetGameTimeMS()));
+}
+
 bool BotHazard::PendingImpactWindow(ObjectGuid exempt, int64& nextInMs, int64& lastInMs)
 {
     int64 const now = GameTime::GetGameTimeMS();
@@ -3250,6 +3282,23 @@ void BotHazard::NotePendingCone(Unit const* caster, float radius, float arc, flo
     if (!entry.Spot)
         entry.Spot = ++g_nextSpot;
     g_pendingImpacts.push_back(entry);
+}
+
+bool BotHazard::WalkCrosses(EscapeQuery const& grounds, float x, float y)
+{
+    return WalkCrossesOtherShape(grounds, x, y);
+}
+
+Optional<std::pair<float, float>> BotHazard::HeldDrop(bool atEnd, bool hadSpot, std::pair<float, float> spot, std::pair<float, float> bot)
+{
+    if (!atEnd)
+        return {};
+    return hadSpot ? spot : bot;
+}
+
+void BotHazard::PreferCleanWalks(EscapeQuery const& grounds, std::vector<EscapeSpot>& spots)
+{
+    std::stable_partition(spots.begin(), spots.end(), [&grounds](EscapeSpot const& spot) { return !WalkCrossesOtherShape(grounds, spot.X, spot.Y); });
 }
 
 bool BotHazard::EscapeWalkOutOfGround(EscapeQuery const& query, float x, float y)

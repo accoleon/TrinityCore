@@ -822,11 +822,73 @@ TEST_CASE("The spots of a cast that lands at the players' places strike after th
 
 TEST_CASE("A cast that lands its area at some members sends all but the caster's victim apart in its last seconds", "[Bots][hazard]")
 {
-    REQUIRE_FALSE(BotHazard::MembersWalkApart(4000, false));
-    REQUIRE(BotHazard::MembersWalkApart(3000, false));
-    REQUIRE(BotHazard::MembersWalkApart(200, false));
-    REQUIRE_FALSE(BotHazard::MembersWalkApart(0, false));
-    REQUIRE_FALSE(BotHazard::MembersWalkApart(2000, true));
+    using BotHazard::CastMark;
+    REQUIRE_FALSE(BotHazard::MembersWalkApart(4000, false, CastMark::None));
+    REQUIRE(BotHazard::MembersWalkApart(3000, false, CastMark::None));
+    REQUIRE(BotHazard::MembersWalkApart(200, false, CastMark::None));
+    REQUIRE_FALSE(BotHazard::MembersWalkApart(0, false, CastMark::None));
+    REQUIRE_FALSE(BotHazard::MembersWalkApart(2000, true, CastMark::None));
+}
+
+TEST_CASE("Of a cast whose targets are marked only the marked members walk apart", "[Bots][hazard]")
+{
+    using BotHazard::CastMark;
+    REQUIRE(BotHazard::MembersWalkApart(3000, false, CastMark::Marked));
+    REQUIRE(BotHazard::MembersWalkApart(3000, true, CastMark::Marked));
+    REQUIRE_FALSE(BotHazard::MembersWalkApart(4000, false, CastMark::Marked));
+    REQUIRE_FALSE(BotHazard::MembersWalkApart(2000, false, CastMark::Other));
+}
+
+TEST_CASE("A marked member without a better spot keeps the one it has until the cast lands", "[Bots][hazard]")
+{
+    std::pair<float, float> const spot{ 10.0f, 20.0f };
+    std::pair<float, float> const bot{ 9.0f, 19.0f };
+    REQUIRE((BotHazard::HeldDrop(true, true, spot, bot) == spot));
+    REQUIRE((BotHazard::HeldDrop(true, false, spot, bot) == bot));
+    REQUIRE_FALSE(BotHazard::HeldDrop(false, true, spot, bot).has_value());
+}
+
+TEST_CASE("The marks of a cast are those of its caster in its own instance", "[Bots][hazard]")
+{
+    using BotHazard::CastMark;
+    auto const guid = [](uint32 low) { return ObjectGuid::Create<HighGuid::Player>(low); };
+    BotHazard::CastMarks marks;
+    BotHazard::CastMarks::Cast const first{ 1, guid(500), 1296722 };
+    BotHazard::CastMarks::Cast const second{ 2, guid(500), 1296722 };
+    marks.Note(first, { guid(1), guid(2) }, 5000, 1000);
+    marks.Note(second, { guid(11), guid(12) }, 5400, 1400);
+    REQUIRE(marks.Of(first, guid(1), 2000) == CastMark::Marked);
+    REQUIRE(marks.Of(first, guid(3), 2000) == CastMark::Other);
+    REQUIRE(marks.Of(second, guid(11), 2000) == CastMark::Marked);
+    REQUIRE(marks.Of(second, guid(1), 2000) == CastMark::Other);
+    REQUIRE(marks.Of({ 3, guid(500), 1296722 }, guid(1), 2000) == CastMark::None);
+    // the caster's next cast has its own; long after the landing there is none
+    marks.Note(first, { guid(3), guid(4) }, 20800, 16800);
+    REQUIRE(marks.Of(first, guid(1), 17000) == CastMark::Other);
+    REQUIRE(marks.Of(first, guid(3), 30000) == CastMark::None);
+}
+
+TEST_CASE("The walk to a carried drop goes round the earlier drops", "[Bots][hazard]")
+{
+    BotHazard::EscapeQuery grounds;
+    grounds.Shapes.push_back({ .X = 8.0f, .Y = 0.0f, .Radius = 6.0f });
+    REQUIRE(BotHazard::WalkCrosses(grounds, 16.0f, 0.0f));
+    REQUIRE_FALSE(BotHazard::WalkCrosses(grounds, -16.0f, 0.0f));
+    std::vector<BotHazard::EscapeSpot> spots(3);
+    spots[0].X = 16.0f;
+    spots[1].Y = 16.0f;
+    spots[2].X = -16.0f;
+    BotHazard::PreferCleanWalks(grounds, spots);
+    REQUIRE(spots[0].Y == 16.0f);
+    REQUIRE(spots[1].X == -16.0f);
+    REQUIRE(spots[2].X == 16.0f);
+}
+
+TEST_CASE("A drop at the end of a cast avoids the ground it would stand in before the members", "[Bots][hazard]")
+{
+    // an aura's bearer spares the members first
+    REQUIRE(BotHazard::LeastBadCost(true, false) > 10.0f * BotHazard::LeastBadCost(false, false));
+    REQUIRE(BotHazard::LeastBadCost(false, true) > BotHazard::LeastBadCost(true, true) + BotHazard::LEAST_BAD_CROSSING);
 }
 
 TEST_CASE("BotHazard carried drop: a still shape's own clearance lets the drops lie side by side", "[BotHazardEscape]")
