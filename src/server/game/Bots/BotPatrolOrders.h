@@ -75,6 +75,7 @@ public:
     struct State
     {
         std::map<ObjectGuid, Pass> Passes;   // bot-state: owner State - group -> its puller's walk
+        std::map<ObjectGuid, Pass> Gathers;  // bot-state: owner State - group -> its gather's wait (`GatherHolds`)
         std::map<ObjectGuid, std::map<ObjectGuid, Stand>> Stands;   // bot-state: owner State - group -> member -> its stand
     };
 
@@ -97,6 +98,7 @@ public:
             Creature* Patrol = nullptr;
             std::vector<BotPatrolRules::TrackPoint> Track;
             float Reach = 0.0f;
+            float Notice = 0.0f;    // the nearer reach within which it notices the members (`BotPatrolRules::NoticeReach`)
         };
         std::vector<Walker> Walkers;
         float FromSec = 0.0f;
@@ -106,12 +108,35 @@ public:
     /// known), \a pulled true for the pull's own creatures.
     static StandWatch WatchOf(Player* tank, Position const& place, std::function<bool(Creature const*)> const& pulled, float fromSec, double fightSec);
     /// The first second of \a watch at which a patrol comes too near a stand at (\a x, \a y, \a z) in sight of it, that patrol
-    /// in \a by; -1 when none does.
-    static float ReachedAt(Player* tank, StandWatch const& watch, float x, float y, float z, Creature** by = nullptr);
+    /// in \a by; -1 when none does. \a notices: near enough to notice the members, not the wider reach a stand is chosen with.
+    static float ReachedAt(Player* tank, StandWatch const& watch, float x, float y, float z, Creature** by = nullptr, bool notices = false);
+    /// Where a pull is fought: \a place, or the nearest clear point to it when a patrol outside the pull comes there before the projected end.
+    struct FightPlace
+    {
+        Position Pos;
+        bool Clear = true;          // no patrol comes to \a Pos
+        bool Moved = false;
+        float PatrolSec = -1.0f;    // when a patrol first comes to the place asked for (-1: none does)
+        Creature* By = nullptr;
+        float FromSec = 0.0f;       // the fight there, in seconds from now
+        float UntilSec = 0.0f;
+        uint32 Tested = 0;
+    };
+    /// The place of the fight of the creatures \a own (and the run's pack), the first of \a places that no patrol comes to or that has a clear point
+    /// near it: the gather's plan and its projection both take it from here. The first is kept when none has.
+    static FightPlace PlaceOf(Player* tank, BotDungeonMgr::Run const& run, std::vector<Position> const& places, std::vector<ObjectGuid> const& own, bool walks,
+        double fightSec);
+    /// Where a gather of \a pack (in its order) without a stand of its own is fought: at its last pack, else back at the one before it, and so
+    /// on. A creature that walks a path is no place; when all do, the last one.
+    static std::vector<Position> PlacesOf(std::vector<Creature*> const& pack);
+    /// Whether the gather of \a pack waits this tick: a patrol outside it would come to the party on its walk over the packs or at
+    /// the stand, and a wait of at most `GATHER_WAIT_MS` in all lets it go by (`BotPatrolRules::GatherDelay`).
+    static bool GatherHolds(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run, std::vector<Creature*> const& pack, Position const* stand,
+        uint32 now);
     /// The creatures that are no part of \a pack and may join its fight before the projected end (\a fightSec; < 0: not killed), with their
     /// chance: a waypoint patrol that meets the party on its walk or at the stand (`BotPatrolRules::Comes`), and a creature that stands
-    /// beside the stand, with those it calls (`BotPatrolRules::WakeChance`). The fight is at \a stand, without one where the last of
-    /// \a pack stands, moved to a free spot near it when a patrol comes there (`BotPullApproachOrders::ClearStandSpot`). \a walks: the tank
+    /// beside the stand, with those it calls (`BotPatrolRules::WakeChance`). The fight is at \a stand, without one at `PlacesOf`,
+    /// moved as the plan moves it (`PlaceOf`); a patrol that comes to a place with no clear one near it joins (`BotPatrolRules::StandChance`). \a walks: the tank
     /// walks from where it is over the packs now; false: the fight is a later one, only its own place counts.
     static std::vector<PatrolJoin> Joiners(Player* tank, BotDungeonMgr::Run const& run, std::vector<Creature*> const& pack, Position const* stand,
         double fightSec, bool walks = true);

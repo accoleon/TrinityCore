@@ -187,3 +187,123 @@ TEST_CASE("BotPatrolRules: a creature beside the stand is woken the likelier the
     CHECK(WakeChance(26.0f, 16.5f, 8.0f, 18.0f) == 0.0f);
     CHECK(WakeChance(18.0f, 16.5f, 8.0f, 18.0f) > WakeChance(22.0f, 16.5f, 8.0f, 18.0f));
 }
+
+namespace
+{
+    constexpr float AGGRO = 16.5f;
+    constexpr float NOTICE = NoticeReach(AGGRO, 8.0f, 3.0f);
+    constexpr float REACH = StandReach(AGGRO, 8.0f, 12.0f, 18.0f, 3.0f);
+    constexpr float FIGHT_SEC = 122.0f;     // the walk to the last pack and the projected fight
+
+    // The walk of path 24585501 with its halts, from (4165.8, -5125.0) northwards.
+    std::vector<TrackPoint> TracedPatrol(float seconds)
+    {
+        struct Node { float X, Y, HaltSec; };
+        std::vector<Node> const nodes{ { 4161.4f, -5116.5f, 0.0f }, { 4167.6f, -5133.2f, 0.0f }, { 4194.3f, -5151.5f, 5.3f }, { 4167.6f, -5133.2f, 0.0f },
+            { 4161.4f, -5116.5f, 0.0f }, { 4162.1f, -5090.8f, 0.0f }, { 4167.0f, -5071.4f, 5.3f }, { 4162.1f, -5090.8f, 0.0f } };
+        std::vector<TrackPoint> track{ { 4165.8f, -5125.0f, 0.0f } };
+        for (std::size_t next = 4; track.back().Sec < seconds; next = (next + 1) % nodes.size())
+        {
+            Node const& node = nodes[next];
+            track.push_back({ node.X, node.Y, track.back().Sec + std::hypot(node.X - track.back().X, node.Y - track.back().Y) / 2.5f });
+            if (node.HaltSec > 0.0f)
+                track.push_back({ node.X, node.Y, track.back().Sec + node.HaltSec });
+        }
+        return track;
+    }
+    auto const Sees = [](TrackPoint const&) { return true; };
+    float NoticedAt(std::vector<TrackPoint> const& track, Point at, float fromSec = 0.0f, float toSec = FIGHT_SEC)
+    {
+        return FirstReach(track, at.X, at.Y, NOTICE, fromSec, toSec, Sees);
+    }
+}
+
+TEST_CASE("BotPatrolRules: a gather beside a patrol's walk is fought at its last pack, not where the draw was cast", "[bots][patrol]")
+{
+    std::vector<TrackPoint> const track = TracedPatrol(200.0f);
+    Point const lastPack{ 4125.6f, -5127.4f }, walkingOne{ 4131.6f, -5117.9f }, moved{ 4126.6f, -5117.9f }, drawnFrom{ 4146.8f, -5128.5f },
+        firstStep{ 4132.7f, -5127.7f }, effigy{ 4144.3f, -5124.6f }, joinedAt{ 4153.1f, -5116.6f };
+
+    // The projection had the fight at the place of a creature that walks a path itself, or beside it: nothing comes there.
+    REQUIRE(FirstReach(track, walkingOne.X, walkingOne.Y, REACH, 0.0f, FIGHT_SEC, Sees) >= 0.0f);
+    REQUIRE(FirstReach(track, moved.X, moved.Y, REACH, 0.0f, FIGHT_SEC, Sees) == -1.0f);
+    // The last pack's own place is clear for the whole fight; where the tank stopped and where it followed the effigies is not.
+    REQUIRE(FirstReach(track, lastPack.X, lastPack.Y, REACH, 0.0f, FIGHT_SEC, Sees) == -1.0f);
+    REQUIRE(NoticedAt(track, drawnFrom, 31.0f) >= 31.0f);
+    REQUIRE(NoticedAt(track, drawnFrom, 31.0f) <= 50.0f);
+    REQUIRE(NoticedAt(track, joinedAt, 60.0f) >= 70.0f);
+    REQUIRE(NoticedAt(track, joinedAt, 60.0f) <= 90.0f);
+
+    // From the clear place no step leads to the effigy near the walk; from the walk every step to the clear place is taken.
+    float const clear = NoticedAt(track, firstStep, 35.0f);
+    REQUIRE(clear == -1.0f);
+    REQUIRE_FALSE(StepKeepsClear(clear, NoticedAt(track, effigy, 35.0f), false));
+    REQUIRE_FALSE(StepKeepsClear(clear, NoticedAt(track, effigy, 35.0f), true));
+    REQUIRE(StepKeepsClear(NoticedAt(track, drawnFrom, 31.0f), NoticedAt(track, lastPack, 31.0f), false));
+
+    // A fight held where the draw was cast has the patrol among its joiners.
+    Nearest const near = NearestOf(track, drawnFrom.X, drawnFrom.Y, 31.0f, FIGHT_SEC, Sees);
+    REQUIRE(StandChance(near.Yd, AGGRO + 8.0f, REACH) == 1.0f);
+    REQUIRE(near.Sec >= 31.0f);
+    REQUIRE(StandChance(NearestOf(track, lastPack.X, lastPack.Y, 0.0f, FIGHT_SEC, Sees).Yd, AGGRO + 8.0f, REACH) == 0.0f);
+}
+
+TEST_CASE("BotPatrolRules: the logged stands by the last pack are clear of the patrol at every point of its walk", "[bots][patrol]")
+{
+    for (std::size_t from = 0; from < 8; ++from)
+        for (Point const at : { Point{ 4130.0f, -5128.0f }, Point{ 4130.0f, -5116.0f }, Point{ 4127.0f, -5128.0f }, Point{ 4129.0f, -5122.0f }, Point{ 4128.0f, -5126.0f } })
+            CHECK(NoticedAt(Course(from, 200.0f), at) == -1.0f);
+}
+
+TEST_CASE("BotPatrolRules: the chance to join where no place is clear", "[bots][patrol]")
+{
+    CHECK(StandChance(-1.0f, 24.5f, 33.0f) == 0.0f);
+    CHECK(StandChance(10.0f, 24.5f, 33.0f) == 1.0f);
+    CHECK(StandChance(24.5f, 24.5f, 33.0f) == 1.0f);
+    CHECK(StandChance(32.9f, 24.5f, 33.0f) > 0.0f);
+    CHECK(StandChance(33.0f, 24.5f, 33.0f) == 0.0f);
+    CHECK(StandChance(30.0f, 33.0f, 33.0f) == 1.0f);
+    CHECK(NearestOf({}, 0.0f, 0.0f, 0.0f, 60.0f, Sees).Yd == -1.0f);
+    CHECK(NearestOf({ { 10.0f, 0.0f, 0.0f } }, 0.0f, 0.0f, 0.0f, 60.0f, [](TrackPoint const&) { return false; }).Yd == -1.0f);
+}
+
+TEST_CASE("BotPatrolRules: what a fight does about a patrol that comes to it", "[bots][patrol]")
+{
+    CHECK(AnswerOf(-1.0f, false, false) == FightAnswer::Stays);
+    CHECK(AnswerOf(12.0f, true, true) == FightAnswer::Moves);
+    CHECK(AnswerOf(12.0f, false, true) == FightAnswer::Holds);
+    CHECK(AnswerOf(12.0f, false, false) == FightAnswer::Takes);
+    // Two places a patrol comes to: the later one, and out of a ground area one that is no worse.
+    CHECK(StepKeepsClear(10.0f, 20.0f, false));
+    CHECK_FALSE(StepKeepsClear(10.0f, 10.0f, false));
+    CHECK(StepKeepsClear(10.0f, 10.0f, true));
+    CHECK_FALSE(StepKeepsClear(10.0f, 4.0f, true));
+}
+
+TEST_CASE("BotPatrolRules: a gather waits for a patrol that is about to go by, not for one no wait avoids", "[bots][patrol]")
+{
+    auto const sees = [](TrackPoint const&, TrackPoint const&) { return true; };
+    GatherCourse course;
+    course.Add(0.0f, 0.0f, 0.0f);
+    course.Add(60.0f, 0.0f, 0.0f);
+    course.LeadYd = course.Yards();
+    course.Add(100.0f, 0.0f, 0.0f);
+    course.FightSec = 60.0f;
+    // It crosses the way and does not come back.
+    Patrol const crossing{ { { 40.0f, -20.0f, 0.0f }, { 40.0f, 80.0f, 40.0f } }, 16.5f, 24.5f };
+    int32 const wait = GatherDelay(course, { crossing }, { 8.0f }, 20, sees);
+    CHECK(wait > 0);
+    CHECK(wait <= 20);
+    CHECK(Comes(course, Later(crossing.Track, float(wait)), 16.5f, 24.5f, { 8.0f }, sees).Chance == 0.0f);
+    CHECK(GatherDelay(course, { crossing }, { 8.0f }, 4, sees) == -1);
+    // It stands beside the stand: no wait helps. None comes: no wait.
+    CHECK(GatherDelay(course, { crossing, { { { 100.0f, 10.0f, 0.0f } }, 16.5f, 24.5f } }, { 8.0f }, 20, sees) == -1);
+    CHECK(GatherDelay(course, { { { { 100.0f, 90.0f, 0.0f } }, 16.5f, 24.5f } }, { 8.0f }, 20, sees) == 0);
+    CHECK(GatherDelay(course, {}, { 8.0f }, 20, sees) == 0);
+
+    std::vector<TrackPoint> const later = Later({ { 0.0f, 0.0f, 0.0f }, { 10.0f, 0.0f, 4.0f }, { 10.0f, 0.0f, 6.0f } }, 2.0f);
+    REQUIRE(later.size() == 3);
+    CHECK(later.front().X == 5.0f);
+    CHECK(later.back().Sec == 4.0f);
+    CHECK(Later({}, 2.0f).empty());
+}

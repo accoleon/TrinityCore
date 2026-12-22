@@ -53,6 +53,8 @@ namespace
 
     // A closed order's record is kept this long.
     constexpr uint32 KEEP_MS = 10000;
+    /// How long the members go on to the place the puller leads the fight to off a patrol's walk (`State::PatrolSpot`).
+    constexpr uint32 PATROL_SPOT_KEEP_MS = 10000;
 
     /// A tagger's ranged pulls, the preferred first: Pistol Shot (the rogue draws packs alone and brings them back under
     /// Sprint, Feint and Evasion; the +24 reference party's tagger is its Outlaw), Heroic Throw, Moonfire (Lunar
@@ -224,6 +226,8 @@ Position BotPullChainOrders::MemberWaitOf(Player* bot, Run& run)
     BotPerf::Scope const perfScope(BotPerf::Id::MemberWait);
     if (ToPuller(bot, run))
         return run.Chain.MemberWait[bot->GetGUID()].PullerStep;
+    if (run.Chain.PatrolSpotMs && run.Chain.StandKind != BotPullChain::StandKind::Party && getMSTimeDiff(run.Chain.PatrolSpotMs, getMSTime()) < PATROL_SPOT_KEEP_MS)
+        return run.Chain.PatrolSpot;
     Position const wait = WaitOf(run);
     Position const& stand = run.Chain.StandPos;
     bool const party = run.Chain.StandKind == BotPullChain::StandKind::Party && run.Pull.WalkGather;

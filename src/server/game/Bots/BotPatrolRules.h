@@ -127,6 +127,60 @@ namespace BotPatrolRules
         return marginYd + std::max(spreadYd + aggroYd, shortYd + areaYd);
     }
 
+    /// How near a patrol comes to a stand before it notices a member that fights round the tank there.
+    constexpr float NoticeReach(float aggroYd, float spreadYd, float marginYd)
+    {
+        return aggroYd + spreadYd + marginYd;
+    }
+
+    /// The nearest a patrol on \a track comes to (\a x, \a y) from \a fromSec to \a toSec where it \a sees it, and when; `Yd` negative: never.
+    struct Nearest
+    {
+        float Yd = -1.0f;
+        float Sec = 0.0f;
+    };
+    template <class Sees>
+    Nearest NearestOf(std::vector<TrackPoint> const& track, float x, float y, float fromSec, float toSec, Sees&& sees)
+    {
+        constexpr float STEP_SEC = 2.0f;
+        Nearest out;
+        if (track.empty())
+            return out;
+        for (float sec = std::max(0.0f, fromSec); sec <= toSec; sec += STEP_SEC)
+        {
+            TrackPoint const at = PlaceAt(track, sec);
+            float const yd = std::hypot(at.X - x, at.Y - y);
+            if ((out.Yd < 0.0f || yd < out.Yd) && sees(at))
+                out = { yd, sec };
+        }
+        return out;
+    }
+
+    /// The chance that a patrol which comes within \a yd of a stand joins the fight there, where the stand found no clear place: certain
+    /// where it notices the members (\a noticeYd), none beyond the stand's reach (\a reachYd, `StandReach`), falling evenly between.
+    inline float StandChance(float yd, float noticeYd, float reachYd)
+    {
+        if (yd < 0.0f)
+            return 0.0f;
+        return reachYd <= noticeYd ? (yd <= noticeYd ? 1.0f : 0.0f) : std::clamp((reachYd - yd) / (reachYd - noticeYd), 0.0f, 1.0f);
+    }
+
+    /// Whether a step of the tank at its stand is taken as to the patrols: \a hereSec and \a thereSec, when one first notices the fight where it
+    /// stands and where the step ends (-1: none does). No step leads to a place a patrol comes to; where it already stands in such
+    /// a place a step leads to one reached later, out of a ground area (\a leaves) also to one reached no sooner.
+    constexpr bool StepKeepsClear(float hereSec, float thereSec, bool leaves)
+    {
+        return thereSec < 0.0f || (hereSec >= 0.0f && (leaves ? thereSec >= hereSec : thereSec > hereSec));
+    }
+
+    /// What a fight does about a patrol that comes to it: nothing comes, it moves to a clear place, a member holds the patrol, or
+    /// neither can be done and the party takes it on.
+    enum class FightAnswer : uint8 { Stays, Moves, Holds, Takes };
+    constexpr FightAnswer AnswerOf(float hereSec, bool clearPlace, bool canHold)
+    {
+        return hereSec < 0.0f ? FightAnswer::Stays : clearPlace ? FightAnswer::Moves : canHold ? FightAnswer::Holds : FightAnswer::Takes;
+    }
+
     /// Whether a creature walks far enough on \a track to come to a stand: one that stays within \a yd of where it is now is judged
     /// as a standing creature is.
     inline bool Roams(std::vector<TrackPoint> const& track, float yd)
@@ -220,6 +274,39 @@ namespace BotPatrolRules
         out.Chance = float(met) / float(paces.size());
         out.Sec = met ? sum / float(met) : 0.0f;
         return out;
+    }
+
+    /// The walk of \a track as it is \a sec from now.
+    inline std::vector<TrackPoint> Later(std::vector<TrackPoint> const& track, float sec)
+    {
+        std::vector<TrackPoint> out;
+        if (track.empty())
+            return out;
+        out.push_back(PlaceAt(track, sec));
+        out.back().Sec = 0.0f;
+        for (TrackPoint const& point : track)
+            if (point.Sec > sec)
+                out.push_back({ point.X, point.Y, point.Sec - sec, point.Z });
+        return out;
+    }
+
+    /// How many seconds a party waits before its gather on \a course so that no patrol of \a tracks (each with its reach on the way and at the
+    /// stand) comes to it at any of the \a paces: 0 when none comes now, -1 when no wait up to \a maxSec avoids them all (the
+    /// projection then counts them).
+    struct Patrol
+    {
+        std::vector<TrackPoint> Track;
+        float WalkReach = 0.0f;
+        float StandReach = 0.0f;
+    };
+    template <class Sees>
+    int32 GatherDelay(GatherCourse const& course, std::vector<Patrol> const& patrols, std::initializer_list<float> paces, uint32 maxSec, Sees&& sees)
+    {
+        for (uint32 sec = 0; sec <= maxSec; sec += 2)
+            if (std::none_of(patrols.begin(), patrols.end(), [&](Patrol const& patrol)
+                { return Comes(course, Later(patrol.Track, float(sec)), patrol.WalkReach, patrol.StandReach, paces, sees).Chance > 0.0f; }))
+                return int32(sec);
+        return -1;
     }
 
     /// The chance that a creature that stands \a yd from a fight's stand is woken by it: certain inside its aggro radius \a aggroYd, none where

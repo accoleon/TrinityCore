@@ -20,6 +20,7 @@
 
 #include "BotDungeonMgr.h"
 #include "BotOrderBoard.h"
+#include "BotPatrolOrders.h"
 #include "BotTankAt.h"
 #include "Define.h"
 #include "ObjectGuid.h"
@@ -98,6 +99,14 @@ namespace BotTankOrders
         uint32 StackNoneMs = 0;         // the last tick no step led to the stack point
         std::set<std::pair<ObjectGuid, ObjectGuid>> Between; // bot-state: owner StandStepState - anchor and second immobile creature
                                                              // the stack point was put between
+        /// The walks of the patrols outside the fight to its projected end, read again every second (at \a PatrolMs), when one first
+        /// notices the fight where the tank stands (-1: none does), and the clear place the tank takes the fight to.
+        BotPatrolOrders::StandWatch PatrolWatch;
+        uint32 PatrolMs = 0;
+        float PatrolSec = -1.0f;
+        Position PatrolSpot;
+        bool PatrolMoves = false;
+        uint32 PatrolNoneMs = 0;        // the last search that found no clear place
     };
 
     /// The lane's state: the tank each boss is held on, per party, and each tank's tank soak set end.

@@ -85,6 +85,14 @@ namespace BotPullChain
         /// The gather's stand (`BotDungeonMgr::ChainStandOf`): its kind and, for a `Party` stand, its spot.
         BotPullChain::StandKind StandKind = BotPullChain::StandKind::None;
         Position StandPos;
+        /// Where the gather is fought, chosen before it starts off the walk of every patrol outside it (`BotPatrolOrders::PlaceOf`): the
+        /// `Party` stand, else the place of its last pack with a clear place. Of \a ChainId's gather only; 0 when no patrol leaves a place clear.
+        Position FightPos;
+        uint32 FightChain = 0;
+        /// Where the puller leads the fight off a patrol's walk, and when it last meant to (`BotPullApproachOrders::PatrolStep`): the
+        /// members' wait point meanwhile, since the one beside the puller may lie on that walk.
+        Position PatrolSpot;
+        uint32 PatrolSpotMs = 0;
         /// A `Party` stand's tags: the creatures the tagger draws (in the guide's order) and the tagger.
         std::vector<ObjectGuid> Tags;   // bot-state: owner State
         ObjectGuid Tagger;

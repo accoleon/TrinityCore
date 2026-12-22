@@ -28,6 +28,7 @@
 
 class BotInstanceController;
 namespace BotHazard { struct Hazard; }
+namespace BotTankOrders { struct StandStepState; }
 class Creature;
 class InstanceMap;
 class Player;
@@ -149,10 +150,11 @@ public:
     /// The point nearest the \a centres, in order, on rings round each (from \a minYd), on ground and in the centre's sight,
     /// that no creature outside the run's pack reaches with its aggro radius plus the party's spread; \a blocker: the
     /// refused points' nearest creature with the largest margin. With a \a watch no patrol of it comes near the point either and
-    /// the tank can walk there; \a maxYd: the largest ring (0: the lane's own); \a own: creatures of a pull that is not the run's yet. False when none.
+    /// the tank can walk there; \a maxYd: the largest ring (0: the lane's own); \a own: creatures of a pull that is not the run's yet;
+    /// \a straight: the tank steps there on a straight line, which leads past no waiting creature's aggro radius either. False when none.
     static bool ClearStandSpot(Player* tank, BotDungeonMgr::Run const& run, std::initializer_list<Position> centres, Position& spot,
         uint32& tested, Creature*& blocker, float& blockerMargin, float minYd = 0.0f, BotPatrolOrders::StandWatch const* watch = nullptr, float maxYd = 0.0f,
-        std::vector<ObjectGuid> const* own = nullptr);
+        std::vector<ObjectGuid> const* own = nullptr, bool straight = false);
     /// The guide's `Party` stand \a stand of a trimmed gather of \a creatures: kept when one of them stands at it, else the nearest clear point
     /// (`ClearStandSpot`) round it, then round the point the puller starts from, which it is when none is clear (\a found false).
     static Position TrimmedStand(Player* tank, BotDungeonMgr::Run const& run, Position const& stand, std::vector<Creature*> const& creatures,
@@ -166,6 +168,10 @@ public:
     static void StandPackRow(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run);
 
 private:
+    /// The fight leaves a place a patrol comes to before its projected end: the tank takes the pack to the nearest clear place round
+    /// itself or to the one the gather was planned at; with none a member holds the patrol when it can
+    /// (`BotHoldOrders`). True while the step owns the tank's feet.
+    static bool PatrolStep(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, BotTankOrders::StandStepState& state, uint32 now);
     static void StandForSummoner(Player* tank, BotDungeonMgr::Run const& run, uint32 chain, std::vector<Creature*> const& stops, Creature& summoner,
         BotDungeonMgr::ChainStand& stand);
     static void PartyApproach(Player* bot, BotDungeonMgr::Run& run, uint32 now);

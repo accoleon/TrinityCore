@@ -76,6 +76,9 @@ namespace
     constexpr float GATHER_WAY_STEP_YD = 10.0f;
     constexpr float GATHER_SLOWEST_YD_PER_SEC = 4.0f;
     constexpr float CALL_YD = 10.0f;
+    /// `PlacesOf`: packs nearer each other than this are one place. `GatherHolds`: the longest wait of a gather for a patrol to go by.
+    constexpr float PLACE_APART_YD = 15.0f;
+    constexpr uint32 GATHER_WAIT_MS = 12000;
 
     /// The waypoint patrols near \a puller that no pull of its keystone route holds, each with its course.
     template <class Run>
@@ -103,6 +106,31 @@ namespace
                 if (Player const* const member = reference.GetSource(); member && member->IsInWorld() && member->IsAlive() && member->GetMap() == puller->GetMap())
                     tail = std::max(tail, member->GetExactDist2d(puller));
         return std::min(tail, PASS_TAIL_MAX_YD);
+    }
+
+    /// The course of a party to the fight of \a pack at \a place, \a fightSec long; \a walks: the tank walks from where it is over the packs.
+    BotPatrolRules::GatherCourse CourseOf(Player const* tank, std::vector<Creature*> const& pack, Position const& place, float fightSec, bool walks)
+    {
+        BotPatrolRules::GatherCourse course;
+        course.TailYd = walks ? GATHER_TAIL_YD : 0.0f;
+        course.FightSec = fightSec;
+        if (walks)
+            course.Add(tank->GetPositionX(), tank->GetPositionY(), tank->GetPositionZ());
+        for (Creature const* const creature : pack)
+            if (course.Way.empty() || creature->GetExactDist2d(course.Way.back().X, course.Way.back().Y) > GATHER_WAY_STEP_YD || creature == pack.front())
+            {
+                course.Add(creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ());
+                if (creature == pack.front())
+                    course.LeadYd = course.Yards();
+            }
+        course.Add(place.GetPositionX(), place.GetPositionY(), place.GetPositionZ());
+        return course;
+    }
+
+    bool InSight(Map* map, Player const* tank, BotPatrolRules::TrackPoint const& from, BotPatrolRules::TrackPoint const& to)
+    {
+        return std::fabs(from.Z - to.Z) <= BOT_DUNGEON_CLEAR_SPOT_HEIGHT && map->isInLineOfSight(tank->GetPhaseShift(), from.X, from.Y, from.Z + 2.0f,
+            to.X, to.Y, to.Z + 2.0f, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing);
     }
 
     /// How near \a patrol may come to a member on a walk (centre to centre).
@@ -203,13 +231,14 @@ BotPatrolOrders::StandWatch BotPatrolOrders::WatchOf(Player* tank, Position cons
         walker.Patrol = creature;
         walker.Track = PatrolTrackOf(creature, path, watch.ToSec);
         walker.Reach = BotPatrolRules::StandReach(AggroRadius(creature, tank), BOT_DUNGEON_PARTY_SPREAD_YD, WATCH_SHORT_YD, WATCH_AREA_YD, PASS_MARGIN_YD);
+        walker.Notice = BotPatrolRules::NoticeReach(AggroRadius(creature, tank), BOT_DUNGEON_PARTY_SPREAD_YD, PASS_MARGIN_YD);
         if (BotPatrolRules::Roams(walker.Track, WATCH_ROAM_YD))
             watch.Walkers.push_back(std::move(walker));
     }
     return watch;
 }
 
-float BotPatrolOrders::ReachedAt(Player* tank, StandWatch const& watch, float x, float y, float z, Creature** by)
+float BotPatrolOrders::ReachedAt(Player* tank, StandWatch const& watch, float x, float y, float z, Creature** by, bool notices)
 {
     float first = -1.0f;
     Map* const map = tank->GetMap();
@@ -219,7 +248,7 @@ float BotPatrolOrders::ReachedAt(Player* tank, StandWatch const& watch, float x,
             LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing);
     };
     for (StandWatch::Walker const& walker : watch.Walkers)
-        if (float const sec = BotPatrolRules::FirstReach(walker.Track, x, y, walker.Reach, watch.FromSec, first < 0.0f ? watch.ToSec : first, sees);
+        if (float const sec = BotPatrolRules::FirstReach(walker.Track, x, y, notices ? walker.Notice : walker.Reach, watch.FromSec, first < 0.0f ? watch.ToSec : first, sees);
             sec >= 0.0f && (first < 0.0f || sec < first))
         {
             first = sec;
@@ -227,6 +256,116 @@ float BotPatrolOrders::ReachedAt(Player* tank, StandWatch const& watch, float x,
                 *by = walker.Patrol;
         }
     return first;
+}
+
+std::vector<Position> BotPatrolOrders::PlacesOf(std::vector<Creature*> const& pack)
+{
+    std::vector<Position> places;
+    for (auto it = pack.rbegin(); it != pack.rend(); ++it)
+        if (!PatrolPathOf(*it) && std::none_of(places.begin(), places.end(), [&](Position const& place) { return (*it)->GetExactDist2d(place) <= PLACE_APART_YD; }))
+            places.push_back((*it)->GetPosition());
+    if (places.empty() && !pack.empty())
+        places.push_back(pack.back()->GetPosition());
+    return places;
+}
+
+BotPatrolOrders::FightPlace BotPatrolOrders::PlaceOf(Player* tank, BotDungeonMgr::Run const& run, std::vector<Position> const& places,
+    std::vector<ObjectGuid> const& own, bool walks, double fightSec)
+{
+    auto const pulled = [&](Creature const* creature)
+    {
+        return std::find(own.begin(), own.end(), creature->GetGUID()) != own.end()
+            || std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) != run.Pack.end();
+    };
+    FightPlace out;
+    for (std::size_t i = 0; i < places.size(); ++i)
+    {
+        Position const& place = places[i];
+        float const fromSec = walks ? tank->GetExactDist2d(place) / std::max(1.0f, tank->GetSpeed(MOVE_RUN)) : 0.0f;
+        StandWatch const watch = WatchOf(tank, place, pulled, fromSec, fightSec);
+        Creature* by = nullptr;
+        float const sec = ReachedAt(tank, watch, place.GetPositionX(), place.GetPositionY(), place.GetPositionZ(), &by);
+        if (!i)
+        {
+            out.Pos = place;
+            out.FromSec = fromSec;
+            out.UntilSec = watch.ToSec;
+            out.PatrolSec = sec;
+            out.By = by;
+            out.Clear = sec < 0.0f;
+        }
+        if (out.Clear)
+            break;
+        Position spot;
+        Creature* blocker = nullptr;
+        float blockerMargin = 0.0f;
+        out.Moved = out.Clear = BotPullApproachOrders::ClearStandSpot(tank, run, { place }, spot, out.Tested, blocker, blockerMargin,
+            i ? 0.0f : BotPullApproachOrders::STAND_MOVE_STEP_YD, &watch, BotPullApproachOrders::STAND_PATROL_MAX_YD, &own);
+        if (out.Moved)
+        {
+            out.Pos = spot;
+            out.FromSec = fromSec;
+            out.UntilSec = watch.ToSec;
+            break;
+        }
+    }
+    return out;
+}
+
+bool BotPatrolOrders::GatherHolds(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run, std::vector<Creature*> const& pack,
+    Position const* stand, uint32 now)
+{
+    Pass& pass = controller.PatrolState().Gathers[run.Group];
+    if (!run.PullRoute.KeyLevel || pack.empty() || tank->IsInCombat())
+        return false;
+    if (pass.AskedMs && getMSTimeDiff(pass.AskedMs, now) > PASS_GAP_MS)
+        pass = Pass();
+    if (pass.AskedMs && getMSTimeDiff(pass.AskedMs, now) < PASS_ASK_MS)
+        return pass.Holds;
+    pass.AskedMs = now ? now : 1;
+    uint32 const waitedMs = pass.SinceMs ? getMSTimeDiff(pass.SinceMs, now) : 0;
+    bool const held = pass.Holds;
+    int32 delay = 0;
+    std::string by;
+    if (waitedMs < GATHER_WAIT_MS)
+    {
+        std::vector<ObjectGuid> own;
+        for (Creature const* const creature : pack)
+            own.push_back(creature->GetGUID());
+        FightPlace const fought = PlaceOf(tank, run, stand ? std::vector<Position>{ *stand } : PlacesOf(pack), own, true, WATCH_UNKNOWN_SEC);
+        BotPatrolRules::GatherCourse const course = CourseOf(tank, pack, fought.Pos, WATCH_UNKNOWN_SEC, true);
+        uint32 const maxSec = (GATHER_WAIT_MS - waitedMs) / 1000;
+        float const trackSec = std::max(course.LeadYd / GATHER_SLOWEST_YD_PER_SEC + course.FightSec, course.Yards() / GATHER_SLOWEST_YD_PER_SEC) + float(maxSec);
+        std::vector<BotPatrolRules::Patrol> patrols;
+        // A patrol that comes to a place with no clear one near it comes whatever the wait.
+        for (auto const& [spawnId, creature] : tank->GetMap()->GetCreatureBySpawnIdStore())
+        {
+            if (!fought.Clear || !creature || !creature->IsInWorld() || !creature->IsAlive() || creature->IsInCombat() || !creature->HasReactState(REACT_AGGRESSIVE)
+                || std::find(pack.begin(), pack.end(), creature) != pack.end() || std::none_of(course.Way.begin(), course.Way.end(),
+                    [&](BotPatrolRules::TrackPoint const& point) { return creature->GetExactDist2d(point.X, point.Y) <= BOT_DUNGEON_ROAM_SEARCH_YARDS; })
+                || !IsFightableHostile(tank, creature))
+                continue;
+            uint32 const path = PatrolPathOf(creature);
+            if (!path)
+                continue;
+            std::vector<BotPatrolRules::TrackPoint> track = PatrolTrackOf(creature, path, trackSec);
+            if (!BotPatrolRules::Roams(track, WATCH_ROAM_YD))
+                continue;
+            float const aggro = AggroRadius(creature, tank);
+            by += Trinity::StringFormat("{}{}", by.empty() ? "" : ",", creature->GetSpawnId());
+            patrols.push_back({ std::move(track), aggro, aggro + BOT_DUNGEON_PARTY_SPREAD_YD });
+        }
+        Map* const map = tank->GetMap();
+        delay = std::max(0, BotPatrolRules::GatherDelay(course, patrols, { 8.0f, 6.0f, GATHER_SLOWEST_YD_PER_SEC }, maxSec,
+            [&](BotPatrolRules::TrackPoint const& from, BotPatrolRules::TrackPoint const& to) { return InSight(map, tank, from, to); }));
+    }
+    pass.Holds = delay > 0;
+    if (pass.Holds && !pass.SinceMs)
+        pass.SinceMs = now ? now : 1;
+    if (pass.Holds != held)
+        RunRow("pull", "patrol_pass", tank, run.Group, run.InstanceId).Str("result", pass.Holds ? "holds" : "goes").Str("walk", "gather")
+            .UInt("waited_ms", waitedMs).Int("wait_s", delay).Str("patrols", by).Emit();
+    return pass.Holds;
 }
 
 std::vector<PatrolJoin> BotPatrolOrders::Joiners(Player* tank, BotDungeonMgr::Run const& run, std::vector<Creature*> const& pack,
@@ -237,43 +376,15 @@ std::vector<PatrolJoin> BotPatrolOrders::Joiners(Player* tank, BotDungeonMgr::Ru
         return out;
     auto const planned = [&](Creature const* creature) { return std::find(pack.begin(), pack.end(), creature) != pack.end(); };
     float const fight = fightSec < 0.0 ? WATCH_MAX_SEC : std::min(float(fightSec), WATCH_MAX_SEC);
-    Position place = stand ? *stand : pack.back()->GetPosition();
     // The stand moves off a patrol's way when a free spot is near; the walk to it still crosses that way.
-    StandWatch const watch = WatchOf(tank, place, planned, 0.0f, fight);
-    if (ReachedAt(tank, watch, place.GetPositionX(), place.GetPositionY(), place.GetPositionZ()) >= 0.0f)
-    {
-        std::vector<ObjectGuid> own;
-        for (Creature const* const creature : pack)
-            own.push_back(creature->GetGUID());
-        Position spot;
-        uint32 tested = 0;
-        Creature* blocker = nullptr;
-        float blockerMargin = 0.0f;
-        if (BotPullApproachOrders::ClearStandSpot(tank, run, { place }, spot, tested, blocker, blockerMargin, BotPullApproachOrders::STAND_MOVE_STEP_YD,
-            &watch, BotPullApproachOrders::STAND_PATROL_MAX_YD, &own))
-            place = spot;
-    }
-
-    BotPatrolRules::GatherCourse course;
-    course.TailYd = walks ? GATHER_TAIL_YD : 0.0f;
-    course.FightSec = fight;
-    if (walks)
-        course.Add(tank->GetPositionX(), tank->GetPositionY(), tank->GetPositionZ());
+    std::vector<ObjectGuid> own;
     for (Creature const* const creature : pack)
-        if (course.Way.empty() || creature->GetExactDist2d(course.Way.back().X, course.Way.back().Y) > GATHER_WAY_STEP_YD || creature == pack.front())
-        {
-            course.Add(creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ());
-            if (creature == pack.front())
-                course.LeadYd = course.Yards();
-        }
-    course.Add(place.GetPositionX(), place.GetPositionY(), place.GetPositionZ());
+        own.push_back(creature->GetGUID());
+    FightPlace const fought = PlaceOf(tank, run, stand ? std::vector<Position>{ *stand } : PlacesOf(pack), own, walks, fight);
+    BotPatrolRules::GatherCourse const course = CourseOf(tank, pack, fought.Pos, fight, walks);
 
     Map* const map = tank->GetMap();
-    auto const sees = [&](BotPatrolRules::TrackPoint const& from, BotPatrolRules::TrackPoint const& to)
-    {
-        return std::fabs(from.Z - to.Z) <= BOT_DUNGEON_CLEAR_SPOT_HEIGHT && map->isInLineOfSight(tank->GetPhaseShift(), from.X, from.Y, from.Z + 2.0f,
-            to.X, to.Y, to.Z + 2.0f, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing);
-    };
+    auto const sees = [&](BotPatrolRules::TrackPoint const& from, BotPatrolRules::TrackPoint const& to) { return InSight(map, tank, from, to); };
     BotPatrolRules::TrackPoint const at = course.Way.back();
     float const trackSec = std::max(course.LeadYd / GATHER_SLOWEST_YD_PER_SEC + fight, course.Yards() / GATHER_SLOWEST_YD_PER_SEC);
     std::vector<Creature*> standing;
@@ -286,10 +397,18 @@ std::vector<PatrolJoin> BotPatrolOrders::Joiners(Player* tank, BotDungeonMgr::Ru
         float const aggro = AggroRadius(creature, tank);
         float const yd = creature->GetExactDist2d(at.X, at.Y);
         if (uint32 const path = PatrolPathOf(creature))
-            if (std::vector<BotPatrolRules::TrackPoint> const track = PatrolTrackOf(creature, path, trackSec); BotPatrolRules::Roams(track, WATCH_ROAM_YD))
+            if (std::vector<BotPatrolRules::TrackPoint> const track = PatrolTrackOf(creature, path, std::max(trackSec, fought.UntilSec)); BotPatrolRules::Roams(track, WATCH_ROAM_YD))
             {
-                BotPatrolRules::Coming const coming = BotPatrolRules::Comes(course, track, aggro, aggro + BOT_DUNGEON_PARTY_SPREAD_YD,
+                BotPatrolRules::Coming coming = BotPatrolRules::Comes(course, track, aggro, aggro + BOT_DUNGEON_PARTY_SPREAD_YD,
                     { 8.0f, 7.0f, 6.0f, 5.0f, GATHER_SLOWEST_YD_PER_SEC }, sees);
+                if (!fought.Clear)
+                {
+                    BotPatrolRules::Nearest const nearest = BotPatrolRules::NearestOf(track, at.X, at.Y, fought.FromSec, fought.UntilSec,
+                        [&](BotPatrolRules::TrackPoint const& from) { return sees(from, at); });
+                    if (float const chance = BotPatrolRules::StandChance(nearest.Yd, aggro + BOT_DUNGEON_PARTY_SPREAD_YD,
+                        BotPatrolRules::StandReach(aggro, BOT_DUNGEON_PARTY_SPREAD_YD, WATCH_SHORT_YD, WATCH_AREA_YD, PASS_MARGIN_YD)); chance > coming.Chance)
+                        coming = { chance, std::max(0.0f, nearest.Sec - course.LeadYd / std::max(1.0f, tank->GetSpeed(MOVE_RUN))) };
+                }
                 if (coming.Chance > 0.0f)
                     out.push_back({ creature, uint32(coming.Sec * 1000.0f), yd, coming.Chance, uint32(out.size()) });
                 continue;
