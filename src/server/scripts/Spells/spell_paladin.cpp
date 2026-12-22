@@ -6496,8 +6496,10 @@ class spell_pal_forge_echo : public SpellScript
 
     void Register() override
     {
-        CalcDamage += SpellCalcDamageFn(spell_pal_forge_echo::CalcAmount);
-        CalcHealing += SpellCalcHealingFn(spell_pal_forge_echo::CalcAmount);
+        if (m_scriptSpellId == HolyLightsmith::SPELL_FORGES_RECKONING)
+            CalcDamage += SpellCalcDamageFn(spell_pal_forge_echo::CalcAmount);
+        else
+            CalcHealing += SpellCalcHealingFn(spell_pal_forge_echo::CalcAmount);
     }
 };
 
@@ -6873,6 +6875,8 @@ class spell_pal_lesser_weapon : public AuraScript
 // 432616, 441590 - Sacred Weapon (damage, heal): half as much again on a single target (SimulationCraft); Reflection of Radiance 1271466 has effect 0 percent to ready Awakening 414193.
 class spell_pal_sacred_weapon_strike : public SpellScript
 {
+    static constexpr uint32 SPELL_DAMAGE = 432616;
+
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
         return ValidateSpellInfo({ HolyLightsmith::SPELL_AWAKENING_READY });
@@ -6894,8 +6898,10 @@ class spell_pal_sacred_weapon_strike : public SpellScript
 
     void Register() override
     {
-        CalcDamage += SpellCalcDamageFn(spell_pal_sacred_weapon_strike::CalcSingleTarget);
-        CalcHealing += SpellCalcHealingFn(spell_pal_sacred_weapon_strike::CalcSingleTarget);
+        if (m_scriptSpellId == SPELL_DAMAGE)
+            CalcDamage += SpellCalcDamageFn(spell_pal_sacred_weapon_strike::CalcSingleTarget);
+        else
+            CalcHealing += SpellCalcHealingFn(spell_pal_sacred_weapon_strike::CalcSingleTarget);
         AfterCast += SpellCastFn(spell_pal_sacred_weapon_strike::HandleAfterCast);
     }
 };
