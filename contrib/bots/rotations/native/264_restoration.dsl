@@ -38,7 +38,7 @@ include _kits/defend_hp.dsl 108271 42 35
 # While the tank draws a chained gather (`pull_gather` 1) it waits for half health: its 120 s cooldown belongs to the stand. In the
 # stand (`stand_ms`) the projection spends it at 60 percent health or less: the first hit on the whole party meets the healer near
 # full health with a group cooldown on it, the next one 25 s later meets it hurt.
-when knows(108271) and ready(108271) and (in_combat or aura_lowest_pct <= 25) and group_members < 10 and not has_aura(108271) and (projected_loss_pct(2500) >= 50 or projected_hp_pct <= 35 or aura_lowest_pct <= 25) and (pull_gather != 1 or self_hp_pct <= 50) and (stand_ms <= 0 or self_hp_pct <= 60) and not defensive_held -> cast 108271 self
+when knows(108271) and ready(108271) and (in_combat or (aura_loss_pct > 0 and aura_lowest_pct <= 25)) and group_members < 10 and not has_aura(108271) and (projected_loss_pct(2500) >= 50 or projected_hp_pct <= 35 or aura_lowest_pct <= 25) and (pull_gather != 1 or self_hp_pct <= 50) and (stand_ms <= 0 or self_hp_pct <= 60) and not defensive_held -> cast 108271 self
 # A healing potion in a party (under 10 members) ahead of the hit that kills: at half health or less with a projected loss
 # within 2.5 s of all the health left (`_shared/recovery.dsl` drinks one below 25 percent health). The two share the potion
 # cooldown. Astral Shift standing does not raise the loss the potion waits for: the projection already takes its 40 percent off
