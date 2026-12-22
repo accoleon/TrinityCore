@@ -1,0 +1,58 @@
+reference +24: 223 s
+   Echoing Maul [5.0, 30.0, 70.0, 95.0, 136.4, 160.1, 201.0]
+   Overwhelming Onslaught [13.0, 38.0, 78.0, 103.0, 143.1, 168.0, 208.1]
+   Forceful Slam [23.0, 48.0, 88.1, 113.0, 153.1, 178.1, 218.1]
+   Fury of the War God [55.0, 120.0, 185.1]
+
+== base run 2 +24: 1 of 8 killed, [437] s, median 437; wipes [101, 223, 231, 247, 260, 294, 443] s; 39 deaths, first at [34, 43, 61, 100, 162, 183, 208, 229] s
+   ba wipe 247 s, 5 members: 162 s Outlaw Spectral Slash/Echo of Nalorakk; 164 s Outlaw Echoing Maul/Nalorakk; 217 s Arms Overwhelming Onslaught/Nalorakk; 229 s Feral Echoing Maul/Nalorakk; 239 s Resto Spectral Slash/Echo of Nalorakk; 247 s Brew Spectral Slash/Echo of Nalorakk
+   bb wipe 223 s, 5 members: 43 s Feral Spectral Slash/Echo of Nalorakk; 99 s Outlaw Echoing Maul/Nalorakk; 120 s Resto Spectral Slash/Echo of Nalorakk; 139 s Arms Echoing Maul/Nalorakk; 223 s Brew Forceful Slam/Nalorakk
+   bc wipe 294 s, 5 members: 208 s Outlaw Spectral Slash/Echo of Nalorakk; 223 s Arms Forceful Slam/Nalorakk; 248 s Resto Forceful Slam/Nalorakk; 258 s Feral Echoing Fury/Echo of Nalorakk; 294 s Brew Echoing Maul/Nalorakk
+   bd wipe 260 s, 5 members: 34 s Feral Echoing Maul/Nalorakk; 99 s Outlaw Echoing Maul/Nalorakk; 245 s Arms Spectral Slash/Echo of Nalorakk; 249 s Brew Spectral Slash/Echo of Nalorakk; 260 s Resto Echoing Fury/Echo of Nalorakk
+   be kill 437 s, 5 members: 229 s Feral Echoing Maul/Echo of Nalorakk; 229 s Outlaw Echoing Maul/Nalorakk; 298 s Arms Spectral Slash/Echo of Nalorakk
+   bf wipe 443 s, 5 members: 100 s Outlaw Spectral Slash/Echo of Nalorakk; 140 s Feral Echoing Maul/Nalorakk; 372 s Arms Spectral Slash/Echo of Nalorakk; 440 s Resto Spectral Slash/Echo of Nalorakk; 443 s Brew Spectral Slash/Echo of Nalorakk
+   bg wipe 231 s, 5 members: 183 s Brew Forceful Slam/Nalorakk; 204 s Feral Echoing Maul/Nalorakk; 206 s Arms melee/Nalorakk; 218 s Outlaw Spectral Slash/Echo of Nalorakk; 231 s Resto melee/Nalorakk
+   bh wipe 101 s, 5 members: 61 s Resto Spectral Slash/Echo of Nalorakk; 88 s Feral Overwhelming Onslaught/Nalorakk; 93 s Brew Forceful Slam/Nalorakk; 99 s Outlaw Echoing Maul/Nalorakk; 101 s Arms melee/Nalorakk
+   Echoing Maul            casts/min  1.96 ref  1.88, starts against the reference's  -0.0 s (extremes -1.4 +0.1)
+   Overwhelming Onslaught  casts/min  1.88 ref  1.88, starts against the reference's  -0.0 s (extremes -0.1 +0.0)
+   Forceful Slam           casts/min  1.85 ref  1.88, starts against the reference's  -0.0 s (extremes -0.1 +0.0)
+   Fury of the War God     casts/min  0.81 ref  0.81, starts against the reference's  -1.0 s (extremes -1.1 -1.0)
+   melee                      12.5k/s taken, ref    47.5k/s, ratio 0.26
+   Echoing Maul               73.3k/s taken, ref    78.9k/s, ratio 0.93
+   Overwhelming Onslaught    134.2k/s taken, ref   147.1k/s, ratio 0.91
+   Forceful Slam              85.8k/s taken, ref    84.4k/s, ratio 1.02
+   Echoing Fury               46.1k/s taken, ref    52.7k/s, ratio 0.88
+   Spectral Slash             18.4k/s taken, ref    10.9k/s, ratio 1.69
+   scream                      0.0k/s taken, ref     0.0k/s, ratio nan
+   lane with 1-3 Echoes: n 8, median 12.5 yd, under 4.5 yd 0, under 3 0
+   lane with 4-6 Echoes: n 10, median 5.1 yd, under 4.5 yd 3, under 3 0
+   lane with 7-20 Echoes: n 52, median 5.2 yd, under 4.5 yd 10, under 3 5
+   Spectral Slash hits 53 in 2236 s (1.42/min)
+   damage on him to the first death, k/s, median of parties: {'Arms': 205, 'Brew': 99, 'Feral': 202, 'Outlaw': 223, 'Resto': 27} sum 755
+   healer mana %: ba 100>46, bb 100>82, bc 100>33, bd 100>87, be 100>37, bg 100>37, bh 100>76, bf 100>71
+   world updates of 200 ms or more within 3 s of a death: []
+
+== base run 2 +20: 4 of 4 killed, [187, 190, 193, 288] s, median 191; wipes [] s; 2 deaths, first at [34] s
+   bi kill 193 s, 5 members: 
+   bj kill 288 s, 5 members: 34 s Feral Echoing Maul/Echo of Nalorakk; 223 s Arms Forceful Slam/Nalorakk
+   bk kill 190 s, 5 members: 
+   bl kill 187 s, 5 members: 
+   Echoing Maul            casts/min  1.89 ref  1.88, starts against the reference's  -0.0 s (extremes -1.4 +0.0)
+   Overwhelming Onslaught  casts/min  1.89 ref  1.88, starts against the reference's  -0.0 s (extremes -0.1 +0.0)
+   Forceful Slam           casts/min  1.89 ref  1.88, starts against the reference's  -0.0 s (extremes -0.1 +0.0)
+   Fury of the War God     casts/min  0.91 ref  0.81, starts against the reference's  -1.0 s (extremes -1.0 -1.0)
+   melee                       8.5k/s taken, ref    47.5k/s, ratio 0.18
+   Echoing Maul               51.8k/s taken, ref    78.9k/s, ratio 0.66
+   Overwhelming Onslaught     99.8k/s taken, ref   147.1k/s, ratio 0.68
+   Forceful Slam              62.9k/s taken, ref    84.4k/s, ratio 0.74
+   Echoing Fury               30.7k/s taken, ref    52.7k/s, ratio 0.58
+   Spectral Slash              7.1k/s taken, ref    10.9k/s, ratio 0.65
+   scream                      0.0k/s taken, ref     0.0k/s, ratio nan
+   lane with 1-3 Echoes: n 4, median 17.2 yd, under 4.5 yd 0, under 3 0
+   lane with 4-6 Echoes: n 4, median 15.7 yd, under 4.5 yd 0, under 3 0
+   lane with 7-20 Echoes: n 19, median 11.2 yd, under 4.5 yd 1, under 3 0
+   Spectral Slash hits 3 in 858 s (0.21/min)
+   damage on him to the first death, k/s, median of parties: {'Arms': 180, 'Brew': 92, 'Feral': 179, 'Outlaw': 207, 'Resto': 25} sum 683
+   healer mana %: bi 100>44, bk 100>30, bl 100>88, bj 100>91
+   world updates of 200 ms or more within 3 s of a death: []
+   base: world updates of 150 ms or more during the pulls 0, of 200 0, of 300 0, longest 0
