@@ -1,0 +1,16 @@
+== run11.sqlite run 2 +20 medians over parties that reached the stretch's end
+stretch | n | reference s | seconds | in-combat s | out of combat s | party damage M | damage per in-combat s M
+key start to Hoardmonger pull | 6 | 270 | 573 | 403 | 153 | 756 | 1.774
+Hoardmonger fight | 6 | 238 | 167 | 168 | -1 | 133 | 0.792
+Hoardmonger death to Sentinel pull | 6 | 411 | 701 | 541 | 166 | 881 | 1.629
+Sentinel fight | 6 | 224 | 190 | 191 | -1 | 145 | 0.758
+median non-crit hit: melee swing (armor) 8847 (n=23204); Rip (bleed) 19721 (n=14122); Dispatch (armor) 57806 (n=926); Shred (armor) 36163 (n=732); Overpower (armor) 67868 (n=712); Mortal Strike (armor) 67136 (n=1757); Swipe (armor) 14916 (n=1297); Keg Smash 14899 (n=4401); Breath of Fire (fire) 848 (n=8782); Rake (bleed) 16162 (n=5064); Flame Shock (fire) 4024 (n=2130); Sinister Strike (armor) 11004 (n=954); Deep Wounds (bleed) 5155 (n=7791)
+== run12.sqlite run 3 +20 medians over parties that reached the stretch's end
+stretch | n | reference s | seconds | in-combat s | out of combat s | party damage M | damage per in-combat s M
+key start to Hoardmonger pull | 6 | 270 | 596 | 429 | 154 | 724 | 1.655
+Hoardmonger fight | 6 | 238 | 191 | 192 | -1 | 133 | 0.695
+Hoardmonger death to Sentinel pull | 6 | 411 | 857 | 621 | 237 | 919 | 1.482
+Sentinel fight | 6 | 224 | 207 | 208 | -1 | 145 | 0.698
+Sentinel death to Nalorakk pull | 5 | 280 | 412 | 331 | 70 | 449 | 1.359
+Nalorakk fight | 5 | 223 | 203 | 204 | -1 | 124 | 0.608
+median non-crit hit: melee swing (armor) 7828 (n=26142); Rip (bleed) 19628 (n=16191); Dispatch (armor) 51694 (n=1197); Shred (armor) 31786 (n=852); Overpower (armor) 58629 (n=919); Mortal Strike (armor) 56648 (n=1998); Swipe (armor) 12910 (n=1360); Keg Smash 13006 (n=4776); Breath of Fire (fire) 844 (n=9779); Rake (bleed) 16337 (n=5547); Flame Shock (fire) 4024 (n=1991); Sinister Strike (armor) 9942 (n=1061); Deep Wounds (bleed) 5407 (n=8603)

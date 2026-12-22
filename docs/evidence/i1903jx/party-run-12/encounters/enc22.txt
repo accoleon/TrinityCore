@@ -1,0 +1,221 @@
+encounter 22: Nalorakk (3209), Mythic+, map 2825, kill, 4:13 (253.5 s), group 5, started 2026-12-22 08:52:07 PST
+
+Damage done
+player        spec                role     ilvl  bot    amount     dps  share%  active%  cast/min  deaths
+Saedragliavd  Rogue-Outlaw        dps     338.9  bot  38123851  150402    30.7     82.4      63.2       0
+Tretrarreivd  Warrior-Arms        dps     339.1  bot  35560160  140288    28.7     67.0      56.8       0
+Tuflashorvd   Druid-Feral         dps     335.8  bot  28797093  113607    23.2     61.6      43.1       1
+Viadokvd      Monk-Brewmaster     tank    335.8  bot  18452274   72796    14.9     79.3      55.2       0
+Kukokarnvd    Shaman-Restoration  healer  338.4  bot   3091934   12198     2.5     38.3      26.0       1
+
+Healing done
+player        spec                role     ilvl    amount    hps  share%  overheal%
+Kukokarnvd    Shaman-Restoration  healer  338.4  17875664  70521    37.3       51.7
+Viadokvd      Monk-Brewmaster     tank    335.8  14146981  55811    29.5       48.5
+Tretrarreivd  Warrior-Arms        dps     339.1   7231753  28530    15.1       16.2
+Tuflashorvd   Druid-Feral         dps     335.8   4506182  17777     9.4       35.1
+Saedragliavd  Rogue-Outlaw        dps     338.9   4147851  16364     8.7        2.4
+
+Damage taken by player
+player        role      amount  absorbed    dtps  deaths
+Viadokvd      tank    28761561  18308754  113467       0
+Tretrarreivd  dps     12837297   1232897   50644       0
+Tuflashorvd   dps     10279164    691173   40552       1
+Saedragliavd  dps      7914453    334816   31223       0
+Kukokarnvd    healer   5390833    463251   21267       1
+
+Damage taken by ability (top 10)
+  spell  ability                 attacker            amount  share%  absorbed  hits  max_hit  victims
+1297793  Overwhelming Onslaught  Nalorakk          22267685    34.2   3197782   102   299889        5
+1297797  Forceful Slam           Nalorakk          15922310    24.4  12656600     8   587028        1
+1242887  Echoing Maul            Nalorakk          12782381    19.6   2048241    23   804310        5
+1243408  Echoing Fury            Echo of Nalorakk   9389275    14.4   1774183    30   353674        5
+ 124255  Stagger                 player             3691226     5.7   1273028   321    31651        1
+1242887  Echoing Maul            Echo of Nalorakk   1130431     1.7     81057     2   590045        2
+
+Spells (top 10 per player)
+player        kind    source      spell  name                     amount  share%  hits  crit%     avg  casts
+Viadokvd      damage             100780  Tiger Palm              3833865    20.8    61   39.3   62850     61
+Viadokvd      damage             205523  Blackout Kick           1699127     9.2    49   34.7   34676     49
+Viadokvd      damage             450763  Aspect of Harmony       1512165     8.2   117    0.0   12924
+Viadokvd      damage             121253  Keg Smash               1500595     8.1    37   35.1   40557     37
+Viadokvd      damage             452333  Overwhelming Force      1383206     7.5   110    0.0   12575
+Viadokvd      damage            1271011  Harmonic Surge          1153108     6.2    24   33.3   48046
+Viadokvd      damage             450820  Purified Spirit         1139796     6.2    16    0.0   71237
+Viadokvd      damage             115181  Breath of Fire           826733     4.5    37   32.4   22344     37
+Viadokvd      damage                  0  Melee                    759191     4.1    70   44.3   10846
+Viadokvd      damage            1292919  Coalescence              684521     3.7   122    0.0    5611
+Kukokarnvd    damage             378597  Acid Rain               1775226    57.4    91   28.6   19508
+Kukokarnvd    damage             285452  Lava Burst               778200    25.2     5  100.0  155640
+Kukokarnvd    damage             188389  Flame Shock              428392    13.9    71   42.3    6034
+Kukokarnvd    damage            1310209  Void Eruption             49058     1.6    10   20.0    4906
+Kukokarnvd    damage            1286970  Rune of Unleashed Fire    35685     1.2     5    0.0    7137
+Kukokarnvd    damage            1287663  Rune of Lingering         15040     0.5    40    0.0     376
+Kukokarnvd    damage                  0  Melee                     10333     0.3    28   35.7     369
+Kukokarnvd    heal                 1064  Chain Heal              3607123    20.2   123   40.7   29326     31
+Kukokarnvd    heal                61295  Riptide                 2211393    12.4   197   38.6   11225     27
+Kukokarnvd    heal    pet 3527    52042  Healing Stream Totem    2003451    11.2   216   42.6    9275
+Tuflashorvd   damage               1079  Rip                     5136832    17.8   175   38.9   29353     11
+Tuflashorvd   damage               5221  Shred                   4018212    14.0    64   56.2   62785     64
+Tuflashorvd   damage             155722  Rake                    3185361    11.1   113   53.1   28189
+Tuflashorvd   damage              22568  Ferocious Bite          3087916    10.7    28   17.9  110283     28
+Tuflashorvd   damage            1271863  Unseen Slash            3072492    10.7    79   39.2   38892
+Tuflashorvd   damage                  0  Melee                   2481790     8.6   236   38.1   10516
+Tuflashorvd   damage             441591  Ravage                  1949161     6.8    10   50.0  194916     10
+Tuflashorvd   damage            1244079  Frantic Frenzy          1323914     4.6    42   35.7   31522
+Tuflashorvd   damage             391356  Tear                     931002     3.2    44   36.4   21159
+Tuflashorvd   damage             441812  Dreadful Wound           918878     3.2    45   37.8   20420
+Tretrarreivd  damage             260798  Execute                 5508454    15.5    46   58.7  119749
+Tretrarreivd  damage              12294  Mortal Strike           5496941    15.5    56   37.5   98160     56
+Tretrarreivd  damage             445579  Slayer's Strike         3604144    10.1    39   51.3   92414
+Tretrarreivd  damage              50622  Bladestorm              3160197     8.9    60   46.7   52670
+Tretrarreivd  damage             446005  Reap the Storm          2736090     7.7    30   46.7   91203
+Tretrarreivd  damage               7384  Overpower               2580114     7.3    26   38.5   99235     26
+Tretrarreivd  damage                  0  Melee                   2430398     6.8    89   37.1   27308
+Tretrarreivd  damage            1306624  Perfected Guillotine    2287196     6.4    21   47.6  108914
+Tretrarreivd  damage             262115  Deep Wounds             2130784     6.0   222   45.9    9598
+Tretrarreivd  damage            1269383  Heroic Strike           2101593     5.9    16   56.2  131350     16
+Saedragliavd  damage                  0  Melee                   5086078    13.3   456   53.7   11154
+Saedragliavd  damage             315341  Between the Eyes        4331128    11.4    48   35.4   90232     48
+Saedragliavd  damage              86392  Main Gauche             3514312     9.2   144   43.8   24405
+Saedragliavd  damage              57841  Killing Spree           3390210     8.9    62   43.5   54681
+Saedragliavd  damage               2098  Dispatch                3316295     8.7    46   41.3   72093     46
+Saedragliavd  damage              57842  Killing Spree           3275375     8.6    62   35.5   52829
+Saedragliavd  damage             185763  Pistol Shot             2710689     7.1   114   68.4   23778     38
+Saedragliavd  damage            1306624  Perfected Guillotine    2082193     5.5    17   29.4  122482
+Saedragliavd  damage             441144  Unseen Blade            1980792     5.2    47   48.9   42145
+Saedragliavd  damage            1265918  Scoundrel Strike        1617426     4.2    57   36.8   28376
+
+Deaths
+t     player         spell  ability       killer
+2:20  Kukokarnvd   1242887  Echoing Maul  Echo of Nalorakk
+3:14  Tuflashorvd  1243408  Echoing Fury  Echo of Nalorakk
+
+Encounter notes (boss script lines, raid cooldowns)
+t     key           value  text
+0:00  cooldown     2983.0  Saedragliavd (dps) Sprint
+0:00  cooldown    33697.0  Kukokarnvd (healer) Blood Fury
+0:03  cooldown   107574.0  Tretrarreivd (dps) Avatar
+0:07  cooldown   381989.0  Saedragliavd (dps) Keep It Rolling
+0:17  cooldown    13750.0  Saedragliavd (dps) Adrenaline Rush
+0:17  cooldown   446035.0  Tretrarreivd (dps) Bladestorm
+0:17  cooldown    51690.0  Saedragliavd (dps) Killing Spree
+0:21  cooldown   132578.0  Viadokvd (tank) Invoke Niuzao, the Black Ox
+0:22  cooldown   115203.0  Viadokvd (tank) Fortifying Brew
+0:23  cooldown    61336.0  Tuflashorvd (dps) Survival Instincts
+0:23  cooldown  1241059.0  Viadokvd (tank) Celestial Infusion
+0:24  cooldown   106898.0  Tuflashorvd (dps) Stampeding Roar
+0:30  cooldown   102543.0  Tuflashorvd (dps) Incarnation: Avatar of Ashamane
+0:32  cooldown   108271.0  Kukokarnvd (healer) Astral Shift
+0:33  cooldown    31224.0  Saedragliavd (dps) Cloak of Shadows
+0:43  cooldown    98008.0  Kukokarnvd (healer) Spirit Link Totem
+0:48  cooldown  1241059.0  Viadokvd (tank) Celestial Infusion
+0:48  cooldown  1297761.0  Viadokvd (tank) Voracious Heart of Ula'tek
+0:50  cooldown  1297761.0  Tuflashorvd (dps) Voracious Heart of Ula'tek
+1:00  cooldown     2983.0  Saedragliavd (dps) Sprint
+1:01  cooldown    13750.0  Saedragliavd (dps) Adrenaline Rush
+1:01  cooldown    51690.0  Saedragliavd (dps) Killing Spree
+1:04  cooldown   115399.0  Viadokvd (tank) Black Ox Brew
+1:06  cooldown   107574.0  Tretrarreivd (dps) Avatar
+1:06  cooldown  1241059.0  Viadokvd (tank) Celestial Infusion
+1:08  cooldown   446035.0  Tretrarreivd (dps) Bladestorm
+1:11  cooldown   118038.0  Tretrarreivd (dps) Die by the Sword
+1:23  cooldown   108280.0  Kukokarnvd (healer) Healing Tide Totem
+1:28  cooldown    79206.0  Kukokarnvd (healer) Spiritwalker's Grace
+1:28  cooldown  1261867.0  Tuflashorvd (dps) Heart of the Wild
+1:32  cooldown  1241059.0  Viadokvd (tank) Celestial Infusion
+1:38  cooldown     5277.0  Saedragliavd (dps) Evasion
+1:45  cooldown    13750.0  Saedragliavd (dps) Adrenaline Rush
+1:45  cooldown   381989.0  Saedragliavd (dps) Keep It Rolling
+1:46  cooldown    51690.0  Saedragliavd (dps) Killing Spree
+1:48  cooldown    97462.0  Tretrarreivd (dps) Rallying Cry
+1:49  cooldown   446035.0  Tretrarreivd (dps) Bladestorm
+2:00  cooldown    33697.0  Kukokarnvd (healer) Blood Fury
+2:01  cooldown   102543.0  Tuflashorvd (dps) Incarnation: Avatar of Ashamane
+2:08  cooldown     2983.0  Saedragliavd (dps) Sprint
+2:08  cooldown   107574.0  Tretrarreivd (dps) Avatar
+2:15  cooldown    13750.0  Saedragliavd (dps) Adrenaline Rush
+2:15  cooldown    51690.0  Saedragliavd (dps) Killing Spree
+2:18  cooldown  1297761.0  Viadokvd (tank) Voracious Heart of Ula'tek
+2:19  cooldown   446035.0  Tretrarreivd (dps) Bladestorm
+2:20  cooldown  1297761.0  Tuflashorvd (dps) Voracious Heart of Ula'tek
+2:22  cooldown   132578.0  Viadokvd (tank) Invoke Niuzao, the Black Ox
+2:26  cooldown  1277933.0  Saedragliavd (dps) Preparation
+2:29  cooldown    51690.0  Saedragliavd (dps) Killing Spree
+2:30  cooldown    13750.0  Saedragliavd (dps) Adrenaline Rush
+2:32  cooldown  1295247.0  Tuflashorvd (dps) Concentrated Silvermoon Health Potion
+2:33  cooldown   106898.0  Tuflashorvd (dps) Stampeding Roar
+2:33  cooldown  1241059.0  Viadokvd (tank) Celestial Infusion
+2:36  cooldown   115203.0  Viadokvd (tank) Fortifying Brew
+2:50  cooldown   446035.0  Tretrarreivd (dps) Bladestorm
+2:52  cooldown   381989.0  Saedragliavd (dps) Keep It Rolling
+2:59  cooldown   118038.0  Tretrarreivd (dps) Die by the Sword
+3:03  cooldown   115399.0  Viadokvd (tank) Black Ox Brew
+3:03  cooldown  1241059.0  Viadokvd (tank) Celestial Infusion
+3:07  cooldown    13750.0  Saedragliavd (dps) Adrenaline Rush
+3:07  cooldown    51690.0  Saedragliavd (dps) Killing Spree
+3:09  cooldown   107574.0  Tretrarreivd (dps) Avatar
+3:16  cooldown     2983.0  Saedragliavd (dps) Sprint
+3:17  cooldown   322109.0  Viadokvd (tank) Touch of Death
+3:21  cooldown   446035.0  Tretrarreivd (dps) Bladestorm
+3:24  cooldown  1295247.0  Saedragliavd (dps) Concentrated Silvermoon Health Potion
+3:38  cooldown  1241059.0  Viadokvd (tank) Celestial Infusion
+3:41  cooldown    13750.0  Saedragliavd (dps) Adrenaline Rush
+3:41  cooldown    51690.0  Saedragliavd (dps) Killing Spree
+3:47  cooldown     5277.0  Saedragliavd (dps) Evasion
+3:48  cooldown    31224.0  Saedragliavd (dps) Cloak of Shadows
+3:48  cooldown  1297761.0  Viadokvd (tank) Voracious Heart of Ula'tek
+4:03  cooldown  1241059.0  Viadokvd (tank) Celestial Infusion
+4:09  cooldown   107574.0  Tretrarreivd (dps) Avatar
+
+Encounter note counts
+key        n
+cooldown  74
+
+Targets
+ entry  name              max_health  health_lost  damage_all  damage_players  players%  all/lost  killed
+246404  Nalorakk           125257248    125047085   124004676       124004676     100.0       1.0       0
+246409  Zul'jarra            1621630            0     5806636               0       0.0                 0
+247301  Echo of Nalorakk    15470345      2976197     2976197               0       0.0       1.0       0
+247301  Echo of Nalorakk    15470345        20636       20636           20636     100.0       1.0       0
+
+Damage by target per phase (players' damage_done rows); phase source: none
+phase  stage  t           entry  name                  M    k/s
+    1  Fight  0:00-4:13  246404  Nalorakk          124.0  489.2
+    1  Fight  0:00-4:13  247301  Echo of Nalorakk    0.0    0.1
+
+Enemy units: first damage taken, death and lifetime (s into the pull; alive = still alive at the kill)
+ entry  name              unit    first_s  death_s  life_s
+246404  Nalorakk          1           0.0  alive    253.5
+246404  Nalorakk          median           1 alive  -
+247301  Echo of Nalorakk  1          34.0  alive    219.5
+247301  Echo of Nalorakk  median           1 alive  -
+
+check: health lost over the targets 128043918, damage_all 132808145, damage_players 124025312; player damage rows (amount only, absorbs and overkill excluded) 124025312
+
+Interrupts: per enemy spell, the cast bars begun (Combat.timeline.entry cast_bar added, one per cast), interrupted (interrupt_outcome interrupted), kicks fired (interrupt what=kick), doubled (2+ kicks at one cast_id), wasted (interrupt_outcome not-casting or not-interruptible)
+  spell  ability             begun  interrupted  fraction  kicks  kicks/interrupted  doubled  wasted  kickers
+1297797  Forceful Slam          16            0       0.0      0                           0       0
+   1966  Feint                   0            0                0                           0       0
+   5277  Evasion                 0            0                0                           0       0
+  31224  Cloak of Shadows        0            0                0                           0       0
+  61336  Survival Instincts      0            0                0                           0       0
+  97462  Rallying Cry            0            0                0                           0       0
+  98008  Spirit Link Totem       0            0                0                           0       0
+ 108280  Healing Tide Totem      0            0                0                           0       0
+ 115203  Fortifying Brew         0            0                0                           0       0
+ 118038  Die by the Sword        0            0                0                           0       0
+
+Controller orders per spell (Group.controller.order: issued, refused by reason, expired, reassigned = issued with replaces, landed, missed)
+  spell  ability             issued  refused     expired  reassigned  landed  missed
+1297797  Forceful Slam            8  0                 0           0       8       0
+   1966  Feint                    9  cooldown 1        0           0       6       0
+   5277  Evasion                  1  0                 0           0       1       0
+  31224  Cloak of Shadows         1  0                 0           0       0       0
+  61336  Survival Instincts       1  cooldown 1        0           0       0       0
+  97462  Rallying Cry             1  0                 0           0       0       1
+  98008  Spirit Link Totem        1  0                 0           0       0       1
+ 108280  Healing Tide Totem       1  0                 0           0       1       0
+ 115203  Fortifying Brew          1  0                 0           0       2       0
+ 118038  Die by the Sword         2  cooldown 1        0           0       0       0
+(times PST (America/Los_Angeles; --utc for UTC); the rows: tools/telemetry/telemetry i1903jx encounter 22 --json)

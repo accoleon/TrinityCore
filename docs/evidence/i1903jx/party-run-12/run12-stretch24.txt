@@ -1,0 +1,10 @@
+== run11.sqlite run 2 +24 medians over parties that reached the stretch's end
+stretch | n | reference s | seconds | in-combat s | out of combat s | party damage M | damage per in-combat s M
+key start to Hoardmonger pull | 5 | 270 | 1150 | 892 | 257 | 1210 | 1.492
+Hoardmonger fight | 5 | 238 | 265 | 266 | -1 | 194 | 0.728
+median non-crit hit: melee swing (armor) 8972 (n=23612); Rip (bleed) 19302 (n=14294); Dispatch (armor) 59963 (n=975); Shred (armor) 36568 (n=726); Overpower (armor) 71328 (n=694); Mortal Strike (armor) 71190 (n=1775); Swipe (armor) 15270 (n=1504); Keg Smash 15254 (n=4022); Breath of Fire (fire) 850 (n=8650); Rake (bleed) 16228 (n=5149); Flame Shock (fire) 4073 (n=1620); Sinister Strike (armor) 11604 (n=943); Deep Wounds (bleed) 6083 (n=7745)
+== run12.sqlite run 3 +24 medians over parties that reached the stretch's end
+stretch | n | reference s | seconds | in-combat s | out of combat s | party damage M | damage per in-combat s M
+key start to Hoardmonger pull | 6 | 270 | 1164 | 858 | 303 | 1277 | 1.519
+Hoardmonger fight | 6 | 238 | 291 | 292 | -1 | 193 | 0.663
+median non-crit hit: melee swing (armor) 7973 (n=26002); Rip (bleed) 19149 (n=16944); Dispatch (armor) 51125 (n=1173); Shred (armor) 32648 (n=646); Overpower (armor) 58904 (n=905); Mortal Strike (armor) 58354 (n=1988); Swipe (armor) 13084 (n=1847); Keg Smash 13129 (n=4965); Breath of Fire (fire) 837 (n=10482); Rake (bleed) 16223 (n=6039); Flame Shock (fire) 4044 (n=1494); Sinister Strike (armor) 9985 (n=1084); Deep Wounds (bleed) 5736 (n=9134)

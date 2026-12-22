@@ -1,0 +1,46 @@
+== completion and Nalorakk (s from the key's start; reference 26582959: Nalorakk pull 1422.9, kill 1645.9, limit 1920)
+va +20 Nalorakk (pull, end, result) [(2175, 2378, 'kill')] completed at 2378 s, elapsed 2393 s, in time False, deaths 2
+vb +20 Nalorakk (pull, end, result) [(2347, 2543, 'kill')] completed at 2543 s, elapsed 2543 s, in time False, deaths 1
+vc +20 Nalorakk (pull, end, result) [(2200, 2400, 'kill')] completed at 2400 s, elapsed 2430 s, in time False, deaths 3
+vd +20 Nalorakk (pull, end, result) [(2283, 2536, 'kill')] completed at 2536 s, elapsed 2611 s, in time False, deaths 8
+ve +20 Nalorakk (pull, end, result) [(2610, 2697, 'wipe')] not completed
+vf +20 Nalorakk (pull, end, result) [(2196, 2419, 'kill')] completed at 2419 s, elapsed 2419 s, in time False, deaths 1
+wa +24 Nalorakk (pull, end, result) [] not completed
+wb +24 Nalorakk (pull, end, result) [] not completed
+wc +24 Nalorakk (pull, end, result) [] not completed
+wd +24 Nalorakk (pull, end, result) [] not completed
+we +24 Nalorakk (pull, end, result) [] not completed
+wf +24 Nalorakk (pull, end, result) [] not completed
+== The Hoardmonger at +24: deaths, s into the pull (spell of the last hit)
+wa pull 1 kill length 287 | 178 Kukokarn 1235125
+wb pull 1 kill length 286 | no death
+wc pull 1 kill length 272 | no death
+wd pull 1 wipe length 287 | 116 Tuflashor 1234734; 251 Kukokarn 1235125; 275 Saedraglia 1234734; 286 Viadok 1234846; 287 Tretrarrei 1234846
+wd pull 2 kill length 295 | 213 Kukokarn 1235125
+we pull 1 wipe length 292 | 117 Tuflashor 1234846; 254 Kukokarn 1234846; 260 Saedraglia 1235125; 280 Tretrarrei 1234734; 292 Viadok 1245593
+we pull 2 kill length 306 | 300 Kukokarn 1235125
+wf pull 1 kill length 314 | 197 Tuflashor 1234734
+== carry rounds that held (feature carry, type round, result hold): per party and place, rows, first and last s from the key's start, nearest spawn
+va +20 no hold
+vb +20 no hold
+vc +20 no hold
+vd +20 
+   at (4250, -5610) nearest spawn 12195024 caller dungeon_run_back: rows 2, 1290-1291 s, members Tretrarrei
+ve +20 
+   at (4250, -5610) nearest spawn 12195024 caller dungeon_run_back: rows 2, 1523-1524 s, members Saedraglia,Tuflashor
+vf +20 
+   at (4180, -5110) nearest spawn 11000565 caller dungeon_gate_use: rows 1, 296-296 s, members Tuflashor
+wa +24 
+   at (4250, -5610) nearest spawn 12195024 caller dungeon_run_back: rows 2, 1955-1955 s, members Saedraglia,Tuflashor
+wb +24 
+   at (4250, -5610) nearest spawn 12195024 caller dungeon_run_back: rows 81, 2016-2482 s, members Saedraglia,Tretrarrei,Tuflashor
+wc +24 
+   at (4250, -5610) nearest spawn 12195024 caller dungeon_run_back: rows 21, 2144-2173 s, members Saedraglia,Tuflashor
+wd +24 
+   at (4260, -5050) nearest spawn 11000518 caller dungeon_run_back: rows 24, 556-568 s, members Saedraglia,Tuflashor
+   at (4160, -5150) nearest spawn 11000565 caller follow: rows 1, 946-946 s, members Tuflashor
+we +24 
+   at (4250, -5610) nearest spawn 12195024 caller dungeon_run_back: rows 23, 2405-2448 s, members Saedraglia,Tuflashor
+   at (4260, -5610) nearest spawn 12195024 caller dungeon_run_back: rows 1, 2449-2449 s, members Tuflashor
+wf +24 
+   at (4250, -5610) nearest spawn 12195024 caller dungeon_run_back: rows 4, 1864-2405 s, members Saedraglia,Tuflashor

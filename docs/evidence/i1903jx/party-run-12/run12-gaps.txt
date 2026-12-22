@@ -1,0 +1,76 @@
+== run11.sqlite
+va stretch 705 s; gaps > 20 s: total 103
+    at +0 s, 34 s long, tank (4269, -5237), deaths 0, tank rows {'pull.target_damage': 1, 'pull.power': 1}
+    at +128 s, 23 s long, tank (4229, -5460), deaths 0, tank rows {}
+    at +455 s, 20 s long, tank (4494, -5545), deaths 0, tank rows {'pull.chain': 1}
+    at +632 s, 27 s long, tank (4466, -5390), deaths 0, tank rows {'carry.round': 8}
+vb stretch 697 s; gaps > 20 s: total 138
+    at +0 s, 30 s long, tank (4251, -5249), deaths 0, tank rows {'pull.target_damage': 1, 'pull.power': 1}
+    at +107 s, 34 s long, tank (4233, -5457), deaths 0, tank rows {}
+    at +322 s, 21 s long, tank (4496, -5543), deaths 0, tank rows {}
+    at +451 s, 52 s long, tank (4527, -5503), deaths 0, tank rows {}
+vc stretch 662 s; gaps > 20 s: total 124
+    at +0 s, 37 s long, tank (4220, -5223), deaths 0, tank rows {'pull.target_damage': 1, 'pull.power': 1}
+    at +122 s, 28 s long, tank (4221, -5461), deaths 0, tank rows {}
+    at +463 s, 59 s long, tank (4510, -5501), deaths 2, tank rows {}
+vd stretch 724 s; gaps > 20 s: total 163
+    at +0 s, 29 s long, tank (4249, -5231), deaths 0, tank rows {'carry.round': 2, 'pull.target_damage': 1, 'pull.power': 1}
+    at +62 s, 38 s long, tank (4312, -5172), deaths 0, tank rows {}
+    at +190 s, 33 s long, tank (4256, -5446), deaths 0, tank rows {'carry.round': 12}
+    at +508 s, 34 s long, tank (4462, -5509), deaths 0, tank rows {}
+    at +652 s, 30 s long, tank (4481, -5394), deaths 0, tank rows {}
+ve stretch 669 s; gaps > 20 s: total 139
+    at +0 s, 22 s long, tank (4257, -5241), deaths 0, tank rows {'carry.round': 3, 'pull.target_damage': 1, 'pull.power': 1}
+    at +58 s, 40 s long, tank (4336, -5173), deaths 0, tank rows {}
+    at +420 s, 51 s long, tank (4492, -5544), deaths 0, tank rows {}
+    at +644 s, 25 s long, tank (4515, -5305), deaths 0, tank rows {'pull.prepull_spot': 1, 'pull.stats': 1}
+vf stretch 1006 s; gaps > 20 s: total 148
+    at +0 s, 30 s long, tank (4236, -5244), deaths 0, tank rows {'carry.round': 4, 'pull.target_damage': 1, 'pull.power': 1}
+    at +60 s, 47 s long, tank (4314, -5166), deaths 0, tank rows {}
+    at +201 s, 24 s long, tank (4237, -5437), deaths 0, tank rows {'carry.round': 6}
+    at +357 s, 27 s long, tank (4388, -5571), deaths 0, tank rows {'carry.round': 1}
+    at +986 s, 20 s long, tank (4514, -5306), deaths 0, tank rows {'pull.prepull_spot': 1, 'pull.stats': 1}
+total gap s by tank place (40 yd cells): [((4320, -5160), 125), ((4240, -5440), 113), ((4240, -5240), 112), ((4520, -5520), 111), ((4480, -5560), 93), ((4480, -5400), 57), ((4520, -5320), 45), ((4200, -5240), 37)]
+== run12.sqlite
+va stretch 784 s; gaps > 20 s: total 181
+    at +0 s, 31 s long, tank (4242, -5233), deaths 0, tank rows {'pull.target_damage': 1, 'pull.power': 1}
+    at +69 s, 39 s long, tank (4333, -5154), deaths 0, tank rows {}
+    at +213 s, 27 s long, tank (4232, -5430), deaths 0, tank rows {}
+    at +524 s, 38 s long, tank (4422, -5503), deaths 0, tank rows {}
+    at +598 s, 24 s long, tank (4493, -5535), deaths 0, tank rows {}
+    at +762 s, 22 s long, tank (4513, -5306), deaths 0, tank rows {'pull.prepull_spot': 1, 'pull.stats': 1}
+vb stretch 930 s; gaps > 20 s: total 253
+    at +0 s, 39 s long, tank (4251, -5238), deaths 0, tank rows {'carry.round': 4, 'pull.target_damage': 1, 'pull.power': 1}
+    at +75 s, 36 s long, tank (4330, -5170), deaths 0, tank rows {}
+    at +207 s, 29 s long, tank (4249, -5447), deaths 0, tank rows {}
+    at +541 s, 56 s long, tank (4487, -5521), deaths 0, tank rows {'carry.round': 1}
+    at +706 s, 45 s long, tank (4495, -5536), deaths 0, tank rows {}
+    at +857 s, 26 s long, tank (4481, -5353), deaths 0, tank rows {}
+    at +908 s, 22 s long, tank (4513, -5308), deaths 0, tank rows {'pull.prepull_spot': 1, 'pull.stats': 1}
+vc stretch 681 s; gaps > 20 s: total 143
+    at +0 s, 37 s long, tank (4242, -5256), deaths 0, tank rows {'pull.target_damage': 1, 'pull.power': 1, 'pull.chain': 1}
+    at +143 s, 29 s long, tank (4223, -5442), deaths 0, tank rows {}
+    at +462 s, 31 s long, tank (4517, -5540), deaths 0, tank rows {}
+    at +613 s, 25 s long, tank (4467, -5397), deaths 0, tank rows {'carry.round': 7}
+    at +661 s, 20 s long, tank (4514, -5309), deaths 0, tank rows {'pull.prepull_spot': 1, 'pull.stats': 1}
+vd stretch 939 s; gaps > 20 s: total 284
+    at +0 s, 34 s long, tank (4239, -5236), deaths 0, tank rows {'pull.target_damage': 1, 'pull.power': 1}
+    at +146 s, 27 s long, tank (4250, -5465), deaths 0, tank rows {}
+    at +486 s, 74 s long, tank (4253, -5283), deaths 3, tank rows {}
+    at +602 s, 59 s long, tank (4320, -5610), deaths 0, tank rows {}
+    at +700 s, 39 s long, tank (4419, -5509), deaths 0, tank rows {}
+    at +857 s, 24 s long, tank (4514, -5362), deaths 0, tank rows {}
+    at +910 s, 28 s long, tank (4514, -5309), deaths 0, tank rows {'pull.prepull_spot': 1, 'pull.stats': 1}
+ve stretch 1078 s; gaps > 20 s: total 259
+    at +0 s, 39 s long, tank (4259, -5238), deaths 0, tank rows {'pull.target_damage': 1, 'pull.power': 1}
+    at +142 s, 34 s long, tank (4231, -5442), deaths 0, tank rows {}
+    at +473 s, 36 s long, tank (4400, -5531), deaths 0, tank rows {}
+    at +664 s, 62 s long, tank (4495, -5332), deaths 2, tank rows {'run.sync': 1}
+    at +762 s, 51 s long, tank (4320, -5624), deaths 0, tank rows {}
+    at +998 s, 37 s long, tank (4493, -5334), deaths 1, tank rows {}
+vf stretch 773 s; gaps > 20 s: total 158
+    at +0 s, 33 s long, tank (4251, -5249), deaths 0, tank rows {'carry.round': 3, 'pull.target_damage': 1, 'pull.power': 1}
+    at +70 s, 40 s long, tank (4313, -5168), deaths 0, tank rows {}
+    at +227 s, 26 s long, tank (4234, -5435), deaths 0, tank rows {}
+    at +513 s, 58 s long, tank (4513, -5540), deaths 0, tank rows {'carry.round': 1}
+total gap s by tank place (40 yd cells): [((4240, -5240), 214), ((4240, -5440), 145), ((4480, -5520), 125), ((4320, -5160), 115), ((4480, -5320), 99), ((4520, -5320), 93), ((4400, -5520), 75), ((4240, -5280), 74)]
