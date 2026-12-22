@@ -113,6 +113,26 @@ char const* BotFloor::StepRefused(Player* bot, float x, float y, float z)
     return step == BotFloorRules::Step::Allowed ? nullptr : BotFloorRules::StepName(step);
 }
 
+char const* BotFloor::StepBeside(Player* bot, Unit const* target, float yd, float& x, float& y, float& z)
+{
+    constexpr float SIDES[] = { 0.0f, 1.05f, -1.05f, 2.1f, -2.1f, 3.14f };
+    float const angle = target->GetAbsoluteAngle(bot);
+    char const* first = nullptr;
+    for (float const side : SIDES)
+    {
+        x = target->GetPositionX() + yd * std::cos(angle + side);
+        y = target->GetPositionY() + yd * std::sin(angle + side);
+        z = target->GetPositionZ();
+        bot->UpdateAllowedPositionZ(x, y, z);
+        char const* const refused = StepRefused(bot, x, y, z);
+        if (!refused)
+            return nullptr;
+        if (!first)
+            first = refused;
+    }
+    return first;
+}
+
 BotFloor::Ground BotFloor::GroundAt(Player* bot, float x, float y, float z)
 {
     dtNavMeshQuery const* const query = BotSteer::NavQuery(bot->GetMap(), bot->GetPhaseShift(), x, y);

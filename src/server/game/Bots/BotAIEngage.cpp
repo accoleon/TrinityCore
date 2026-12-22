@@ -614,6 +614,15 @@ bool BotAI::MayMoveBot(Player* bot, MoveOwner asker, char const* caller)
     return !ai || ai->MayMove(asker, caller);
 }
 
+bool BotAI::WouldMoveBot(Player const* bot, MoveOwner asker)
+{
+    BotAI const* const ai = bot ? dynamic_cast<BotAI const*>(bot->GetAI()) : nullptr;
+    if (!ai)
+        return true;
+    MoveOwner const owner = ai->MoveOwnerLive();
+    return owner == MoveOwner::None || !MoveOwnerRefuses(owner, asker, owner == MoveOwner::Hazard && ai->CarriedKeepsFeet());
+}
+
 void BotAI::ChaseForEngage(Player* bot, Unit* target, float standOff, MoveOwner asker, char const* caller)
 {
     // A chase toward a target is the bot's own engage (`Combat.rotation.engage` started_by).

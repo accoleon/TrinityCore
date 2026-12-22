@@ -523,6 +523,36 @@ TEST_CASE("Kick planner: of equal kickers in range, the one with fewer recent ki
     REQUIRE(plan2[0].Bot == Guid(1));
 }
 
+TEST_CASE("Kick planner: a longer interrupt is kept while a caster stands where only it reaches, else the kickers share the casts", "[botkick]")
+{
+    Snapshot snapshot = Base();
+    snapshot.Kickers = { MakeKicker(1, 0), MakeKicker(2, 1, 0, 12000) };
+    snapshot.Kickers[0].RangeYd = 5.0f;
+    snapshot.Kickers[1].RangeYd = 30.0f;
+    BotOrder::Board boardOrders;
+    State boardState;
+    Lane board(boardOrders, boardState);
+    board.Outcome(Guid(1), "k1", Shivercore2, 244759, Guid(10), Shroud, 6552, OrderReason::None, Now - 1000);
+    snapshot.Needs = { OpenCast(Shivercore, 11, 2500) };
+    std::vector<Order> plan = PlanKicks(snapshot, board, Config());
+    REQUIRE(plan.size() == 1);
+    REQUIRE(plan[0].Bot == Guid(2));
+
+    // A second caster out of the short interrupt's reach: the long one stays for it.
+    snapshot.Reaches[1].InRange = false;
+    snapshot.Needs.push_back(OpenCast(Shivercore2, 12, 3500));
+    plan = PlanKicks(snapshot, board, Config());
+    REQUIRE(plan.size() == 2);
+    REQUIRE(plan[0].Bot == Guid(1));
+    REQUIRE(plan[1].Bot == Guid(2));
+    // One spent interrupt of each: the one that comes back sooner is asked first.
+    board.Outcome(Guid(2), "k2", Shivercore2, 244759, Guid(13), Shroud, 57994, OrderReason::None, Now - 1000);
+    snapshot.Needs.pop_back();
+    plan = PlanKicks(snapshot, board, Config());
+    REQUIRE(plan.size() == 1);
+    REQUIRE(plan[0].Bot == Guid(2));
+}
+
 TEST_CASE("Kick planner: the healer's interrupt is kept for heal, control and deadly casts, and a damage cast no one else takes", "[botkick]")
 {
     Snapshot snapshot = Base();
@@ -636,13 +666,13 @@ TEST_CASE("Kick planner: a cast's cost is its damage, the deaths it causes, and 
 
 TEST_CASE("Kick planner: a standing kicker holds the kick for part of the cast, a moving one and a channel's do not", "[botkick]")
 {
-    REQUIRE(KickHoldMs(3500, false, false) == 1200);
-    REQUIRE(KickHoldMs(1500, false, false) == 550);
+    REQUIRE(KickHoldMs(3500, false, false) == 1500);
+    REQUIRE(KickHoldMs(1500, false, false) == 200);
     REQUIRE(KickHoldMs(0, false, false) == 0);
     REQUIRE(KickHoldMs(3500, true, false) == 0);
     REQUIRE(KickHoldMs(3500, false, true) == 0);
     // Another kicker's interrupt still fits after the hold.
-    for (uint32 castMs : { 1000u, 1500u, 2500u, 6000u })
+    for (uint32 castMs : { 1300u, 1500u, 2500u, 6000u })
         REQUIRE(castMs - KickHoldMs(castMs, false, false) >= Config().StallMs + 250);
 }
 
@@ -699,11 +729,44 @@ TEST_CASE("Kick planner: an open cast whose kicker left its reach goes to a memb
         REQUIRE(Kicks(board)[1].Attempt == 1);
         REQUIRE(Kicks(board)[1].Replaces == Kicks(board)[0].Id);
     }
+    SECTION("a predicted cast's kicker that stands away is replaced before the cast opens")
+    {
+        BotOrder::Board ahead;
+        State aheadState;
+        Lane lane(ahead, aheadState);
+        snapshot.Needs = { Predicted(Shivercore, 600) };
+        snapshot.OpenCasts.clear();
+        PlanInto(snapshot, lane);
+        REQUIRE(Kicks(lane).back().Bot == Guid(1));
+        snapshot.Reaches[0] = OutOfReach(1, Shivercore);
+        PlanInto(snapshot, lane);
+        REQUIRE(Kicks(lane).size() == 2);
+        REQUIRE(Kicks(lane).back().Bot == Guid(2));
+        REQUIRE(Kicks(lane).front().State == OrderState::Cancelled);
+    }
     SECTION("its interrupt is not back: the same")
     {
         snapshot.Kickers[0].CooldownLeftMs = 900;
         PlanInto(snapshot, board);
         REQUIRE(Kicks(board).back().Bot == Guid(2));
+    }
+    SECTION("its bot is held off the press: the next member takes it")
+    {
+        for (Order& order : boardOrders.Of(OrderKind::Kick))
+            order.Kick.Blocked = true;
+        PlanInto(snapshot, board);
+        REQUIRE(Kicks(board).back().Bot == Guid(2));
+    }
+    SECTION("out of reach with nobody in reach: one whose walk arrives takes it")
+    {
+        snapshot.Reaches[0] = OutOfReach(1, Shivercore);
+        snapshot.Reaches[2] = OutOfReach(2, Shivercore);
+        snapshot.Reaches[4] = OutOfReach(3, Shivercore);
+        snapshot.Reaches[4].StepIn = true;
+        snapshot.Reaches[4].TravelMs = 800;
+        PlanInto(snapshot, board);
+        REQUIRE(Kicks(board).back().Bot == Guid(3));
+        REQUIRE(Kicks(board).back().Kick.StepIn);
     }
     SECTION("nobody else can kick now: it keeps the order")
     {
@@ -761,7 +824,7 @@ TEST_CASE("Kick planner: a kicker whose interrupt or walk ends in time keeps the
     Order order;
     order.Bot = Guid(1);
     order.Target = Shivercore;
-    order.Kick.EndMs = Now + 1250;
+    order.Kick.EndMs = Now + 1550;
     order.IssuedMs = Now - 1000;
     REQUIRE(KicksInTime(snapshot, order, Config()));
     snapshot.Kickers[0].CooldownLeftMs = 500;
@@ -775,6 +838,9 @@ TEST_CASE("Kick planner: a kicker whose interrupt or walk ends in time keeps the
     snapshot.Reaches[0].StepIn = true;
     snapshot.Reaches[0].TravelMs = 400;
     REQUIRE(KicksInTime(snapshot, order, Config()));
+    order.Kick.Blocked = true;
+    REQUIRE_FALSE(KicksInTime(snapshot, order, Config()));
+    order.Kick.Blocked = false;
     snapshot.Kickers[0].Alive = false;
     REQUIRE_FALSE(KicksInTime(snapshot, order, Config()));
 }
@@ -799,6 +865,9 @@ TEST_CASE("Kick planner: a kicker held for a predicted cast kicks an open one th
         snapshot.Needs[1].Cost = 0.5f;
         PlanInto(snapshot, board);
         REQUIRE(Kicks(board).back().Kick.CastId == Guid(12));
+        // One interrupt, one order: the predicted one is given up.
+        REQUIRE(Kicks(board).front().State == OrderState::Cancelled);
+        REQUIRE(Kicks(board).front().Why == OrderReason::OtherOrder);
     }
     SECTION("less")
     {

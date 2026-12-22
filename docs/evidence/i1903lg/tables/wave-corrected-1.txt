@@ -1,0 +1,39 @@
+971 casts with a cast bar, 305 of spells that are kicked
+entry  spell   kicked ordered | kicked no order | stopped ordered | stopped no order | ended ordered | ended no order | finished ordered | finished no order | damage M | deaths
+245139 1246687 138 | 0 | 12 | 11 | 8 | 6 | 4 | 31 | 11.3 | 1
+245139 1297778 52 | 0 | 2 | 1 | 2 | 0 | 1 | 4 | 10.2 | 4
+244889 1290205 32 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0.3 | 0
+total 222 | 0 | 14 | 12 | 10 | 6 | 5 | 36
+
+finished casts without an order, by the reasons the members were passed over and the danger rank:
+    11 rank 4 out_of_reach
+     6 rank 4 cooldown; out_of_reach
+     6 rank 4 cooldown; dead
+     4 rank 1 out_of_reach
+     3 rank 4 conflict; cooldown; out_of_reach
+     2 rank 1 cooldown; dead
+     1 rank 1 cooldown; out_of_reach
+     1 rank 4 dead; out_of_reach
+     1 rank 4 conflict; cooldown; dead
+     1 rank 4 conflict; dead
+
+finished casts by the end of their last order:
+    36 no order                         damage   17.7 M deaths 5
+     4 refused/range                    damage    3.7 M deaths 0
+     1 expired/deadline                 damage    0.3 M deaths 0
+267 orders bound to a cast, 222 pressed
+    13 cast_ended                                     cast_ended       stopped    e.g. (1797971279283, 'Tretrarreioa')
+    12 handed to another kicker                       other_order      handed on  e.g. (1797971315262, 'Viadokob')
+     5 cast_ended                                     cast_ended       ended      e.g. (1797971348066, 'Tuflashorob')
+     4 caster_dead                                    caster_dead      ended      e.g. (1797971362436, 'Tretrarreiod')
+     2 predicted order, kicker away as the cast opened range            finished   e.g. (1797971269556, 'Viadokoa')
+     2 walk refused                                   range            finished   e.g. (1797971304537, 'Saedragliaoa')
+     2 other_interrupt                                other_interrupt  handed on  e.g. (1797971727021, 'Saedragliaoc')
+     1 predicted order, kicker away as the cast opened range            ended      e.g. (1797971299254, 'Tuflashorod')
+     1 predicted order, kicker away as the cast opened range            handed on  e.g. (1797971541526, 'Saedragliaob')
+     1 stands or walks out of reach                   busy             stopped    e.g. (1797971541526, 'Kukokarnob')
+     1 walk refused                                   deadline         finished   e.g. (1797971611317, 'Tretrarreioa')
+     1 stands or walks out of reach                   busy             handed on  e.g. (1797971746377, 'Kukokarnob')
+damage and deaths of the casts that finished on them:
+     3.4 M   0 deaths  predicted order, kicker away as the cast opened
+     0.7 M   0 deaths  walk refused

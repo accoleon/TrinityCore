@@ -1,0 +1,46 @@
+1111 casts with a cast bar, 339 of spells that are kicked
+entry  spell   kicked ordered | kicked no order | stopped ordered | stopped no order | ended ordered | ended no order | finished ordered | finished no order | damage M | deaths
+245139 1246687 145 | 0 | 3 | 8 | 7 | 3 | 5 | 25 | 9.5 | 0
+244889 1290205 67 | 0 | 0 | 0 | 2 | 0 | 0 | 4 | 1.2 | 0
+245139 1297778 55 | 0 | 3 | 3 | 4 | 2 | 0 | 3 | 4.9 | 1
+total 267 | 0 | 6 | 11 | 13 | 5 | 5 | 32
+
+finished casts without an order, by the reasons the members were passed over and the danger rank:
+     9 rank 4 cooldown; out_of_reach
+     7 rank 4 out_of_reach
+     5 rank 1 cooldown; out_of_reach
+     3 rank 4 cooldown; dead
+     2 rank 4 cooldown; dead; out_of_reach
+     2 rank 4 conflict; cooldown; out_of_reach
+     1 rank 4 conflict; cooldown; out_of_reach; tried
+     1 rank 1 cooldown; out_of_reach; tried
+     1 rank 0 never listed
+     1 rank 5 conflict; cooldown; healer_kept; out_of_reach
+
+finished casts by the end of their last order:
+    32 no order                         damage   13.7 M deaths 1
+     2 cancelled/other_order            damage    0.6 M deaths 0
+     2 refused/range                    damage    0.8 M deaths 0
+     1 refused/deadline                 damage    0.4 M deaths 0
+322 orders bound to a cast, 267 pressed
+    26 handed to another kicker                       other_order      handed on  e.g. (1797969947554, 'Tuflashorna')
+     6 cast_ended                                     cast_ended       ended      e.g. (1797969913535, 'Viadokna')
+     5 taken over by a stop order                     other_order      stopped    e.g. (1797969935610, 'Saedragliana')
+     4 caster_dead                                    caster_dead      ended      e.g. (1797969999800, 'Tuflashorna')
+     4 other_interrupt                                other_interrupt  handed on  e.g. (1797970412439, 'Tretrarreina')
+     1 handed to another kicker                       other_order      finished   e.g. (1797969953632, 'Tretrarreina')
+     1 predicted order, kicker away as the cast opened range            ended      e.g. (1797969989281, 'Viadoknb')
+     1 taken over by a stop order                     other_order      finished   e.g. (1797969994142, 'Saedraglianb')
+     1 stands or walks out of reach                   deadline         finished   e.g. (1797969996291, 'Kukokarnnd')
+     1 predicted order, kicker away as the cast opened range            finished   e.g. (1797970020876, 'Tretrarreinb')
+     1 escort holds the step in                       range            finished   e.g. (1797970021801, 'Saedragliand')
+     1 handed to another kicker                       other_order      ended      e.g. (1797970037884, 'Tuflashornb')
+     1 handed to another kicker                       other_order      stopped    e.g. (1797970070709, 'Saedraglianc')
+     1 predicted order, kicker away as the cast opened range            handed on  e.g. (1797970243938, 'Saedragliana')
+     1 dead                                           dead             ended      e.g. (1797970563620, 'Viadoknc')
+damage and deaths of the casts that finished on them:
+     0.8 M   0 deaths  escort holds the step in
+     0.6 M   0 deaths  handed to another kicker
+     0.4 M   0 deaths  stands or walks out of reach
+     0.0 M   0 deaths  taken over by a stop order
+     0.0 M   0 deaths  predicted order, kicker away as the cast opened

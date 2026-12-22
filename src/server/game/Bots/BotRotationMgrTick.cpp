@@ -257,7 +257,8 @@ namespace BotRotationDetail
         }
         else if (bot->GetDistance(caster) > range)
             return false;
-        return bot->IsWithinLOSInMap(caster);
+        // As `Spell::CheckCast` reads it: the line runs from the target to the caster, M2 models ignored.
+        return caster->IsWithinLOSInMap(bot, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::M2);
     }
 } // namespace BotRotationDetail
 
@@ -464,6 +465,8 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         ReleaseStaleInterruptClaims(bot);
     }
 
+    bool const stopHeld = StopHoldsRotation(bot);
+
     // Resolve the post-cast ground-truth checks this bot is owed before
     // anything below can return, so a cast that landed nowhere is reported even on a tick the
     // rotation is skipped (out of combat, no spec, a channel in progress).
@@ -513,6 +516,12 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     if (BotBoonOrders::HoldsBot(bot) || BotGateOrders::HoldsBot(bot) || BotHoldOrders::HoldsBot(bot))
     {
         diag(14, "boon_use");
+        return;
+    }
+
+    if (stopHeld)
+    {
+        diag(15, "stop_order");
         return;
     }
 

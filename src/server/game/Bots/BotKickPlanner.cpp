@@ -313,6 +313,9 @@ namespace BotKickPlan
                 ordinal = uint8(std::min(255, ordinal + 1));
                 order.Kick.Ordinal = ordinal;
             }
+            if (order.Kick.Preempts)
+                if (Order* const given = Find(order.Kick.Preempts); given && IsUnfired(given->State))
+                    _board.SetState(*given, OrderState::Cancelled, OrderReason::OtherOrder, nowMs);
             _board.Issue(std::move(order), nowMs);
         }
     }
@@ -369,19 +372,52 @@ namespace BotKickPlan
         }
     }
 
+    /// Whether a needed caster of \a group stands where of its live kickers only one with a longer interrupt reaches it.
+    static bool OnlyLongReaches(Snapshot const& snapshot, ObjectGuid group)
+    {
+        float shortest = 0.0f;
+        for (Kicker const& kicker : snapshot.Kickers)
+            if (kicker.Group == group && kicker.Alive && !kicker.Healer && (shortest <= 0.0f || kicker.RangeYd < shortest))
+                shortest = kicker.RangeYd;
+        for (Need const& need : snapshot.Needs)
+        {
+            if (need.Group != group)
+                continue;
+            bool longOnly = false;
+            for (Reach const& reach : snapshot.Reaches)
+            {
+                if (reach.Caster != need.Caster || (!reach.InRange && !reach.StepIn))
+                    continue;
+                Kicker const* const kicker = snapshot.FindKicker(reach.Bot);
+                if (!kicker || !kicker->Alive || kicker->Healer || kicker->Group != group)
+                    continue;
+                longOnly = kicker->RangeYd > shortest + 1.0f;
+                if (!longOnly)
+                    break;
+            }
+            if (longOnly)
+                return true;
+        }
+        return false;
+    }
+
     /// Of two kickers that both stand in range of a cast, whether \a a is asked before \a b (the order is rank order otherwise):
-    /// a non-healer first, then the shorter interrupt reach (a melee kick takes the cast in melee, a ranged one stays for the
-    /// casters only it reaches).
-    // Of two kickers in range: a non-healer first, then the shorter interrupt reach, then the one with fewer kicks in the
-    // lane's records (fired or landed, the last KeepMs), so equal kickers take turns instead of the first in rank taking all.
-    static bool InRangeBefore(Kicker const& a, Kicker const& b, std::map<ObjectGuid, uint32> const& recent)
+    /// a non-healer first; with \a keepLong the shorter interrupt reach; then the one that spent less interrupt time (kicks fired or
+    /// landed in the lane's records times their cooldown), so an interrupt that comes back sooner is used more often.
+    static bool InRangeBefore(Kicker const& a, Kicker const& b, std::map<ObjectGuid, uint32> const& recent, bool keepLong)
     {
         if (a.Healer != b.Healer)
             return !a.Healer;
-        if (std::fabs(a.RangeYd - b.RangeYd) > 1.0f)
+        if (keepLong && std::fabs(a.RangeYd - b.RangeYd) > 1.0f)
             return a.RangeYd < b.RangeYd;
-        auto const count = [&recent](ObjectGuid bot) { auto const itr = recent.find(bot); return itr == recent.end() ? 0u : itr->second; };
-        return count(a.Bot) < count(b.Bot);
+        auto const spent = [&recent](Kicker const& kicker)
+        {
+            auto const itr = recent.find(kicker.Bot);
+            return itr == recent.end() ? uint64(0) : uint64(itr->second) * kicker.CooldownMs;
+        };
+        if (spent(a) != spent(b))
+            return spent(a) < spent(b);
+        return std::fabs(a.RangeYd - b.RangeYd) > 1.0f && a.RangeYd < b.RangeYd;
     }
 
     float CastCost(CastCostTerms const& terms)
@@ -402,8 +438,8 @@ namespace BotKickPlan
 
     uint32 KickHoldMs(uint32 castMs, bool channel, bool moving)
     {
-        constexpr uint32 HOLD_MS = 1200;
-        constexpr uint32 LEFT_MS = 950;
+        constexpr uint32 HOLD_MS = 1500;
+        constexpr uint32 LEFT_MS = 1300;
         return channel || moving || castMs <= LEFT_MS ? 0 : std::min({ HOLD_MS, castMs / 2, castMs - LEFT_MS });
     }
 
@@ -429,14 +465,21 @@ namespace BotKickPlan
     {
         Kicker const* const kicker = snapshot.FindKicker(order.Bot);
         Reach const* const reach = snapshot.FindReach(order.Bot, order.Target);
-        return kicker && kicker->Alive && !kicker->CooldownLeftMs && reach && reach->InRange && !Stalled(snapshot, order, config);
+        return kicker && kicker->Alive && !order.Kick.Blocked && !kicker->CooldownLeftMs && reach && reach->InRange && !Stalled(snapshot, order, config);
+    }
+
+    /// The kicker stands where it kicks the caster from, or walks there.
+    static bool ReachesCaster(Snapshot const& snapshot, Order const& order)
+    {
+        Reach const* const reach = snapshot.FindReach(order.Bot, order.Target);
+        return reach && (reach->InRange || reach->StepIn);
     }
 
     bool KicksInTime(Snapshot const& snapshot, Order const& order, Config const& config)
     {
         Kicker const* const kicker = snapshot.FindKicker(order.Bot);
         Reach const* const reach = snapshot.FindReach(order.Bot, order.Target);
-        if (!kicker || !kicker->Alive || !reach || (!reach->InRange && !reach->StepIn))
+        if (!kicker || !kicker->Alive || order.Kick.Blocked || !reach || (!reach->InRange && !reach->StepIn))
             return false;
         uint32 const wait = std::max(kicker->CooldownLeftMs, reach->InRange ? 0u : reach->TravelMs);
         if (!wait)
@@ -471,6 +514,13 @@ namespace BotKickPlan
     /// Costs compared in steps of a tenth of a member's health: smaller differences are left to the danger rank and the end.
     static int64 CostStep(float cost) { return int64(std::lround(cost * 10.0f)); }
 
+    bool Before(Order const& a, Order const& b)
+    {
+        int64 const costA = CostStep(a.Kick.Cost);
+        int64 const costB = CostStep(b.Kick.Cost);
+        return costA != costB ? costA > costB : Diff(a.Kick.EndMs, b.Kick.EndMs) < 0;
+    }
+
     std::vector<Order> PlanKicks(Snapshot const& snapshot, Lane const& lane, Config const& config,
         std::vector<Unassigned>* unassigned)
     {
@@ -478,13 +528,13 @@ namespace BotKickPlan
         std::vector<Order> planned;
 
         // The ends of the casts each kicker is committed to and has not kicked yet.
-        struct Commitment { ObjectGuid Bot; uint32 EndMs; float Cost; uint8 Danger; bool Open; uint32 DueMs; };
+        struct Commitment { ObjectGuid Bot; uint32 EndMs; float Cost; uint8 Danger; bool Open; uint32 DueMs; uint64 Id = 0; };
         std::vector<Commitment> committed;
         std::map<ObjectGuid, uint32> recent;
         for (Order const& order : lane.Orders())
         {
             if (IsUnfired(order.State))
-                committed.push_back({ order.Bot, order.Kick.EndMs, order.Kick.Cost, order.Kick.Priority, !order.Kick.CastId.IsEmpty(), order.Kick.DueMs });
+                committed.push_back({ order.Bot, order.Kick.EndMs, order.Kick.Cost, order.Kick.Priority, !order.Kick.CastId.IsEmpty(), order.Kick.DueMs, order.Id });
             if (order.State == OrderState::Fired || order.State == OrderState::Landed)
                 ++recent[order.Bot];
         }
@@ -501,6 +551,19 @@ namespace BotKickPlan
             return a->Danger != b->Danger ? a->Danger < b->Danger : Diff(a->EndMs, b->EndMs) < 0;
         });
 
+        std::map<ObjectGuid, bool> keepLong;
+        for (Kicker const& kicker : snapshot.Kickers)
+            if (!keepLong.count(kicker.Group))
+                keepLong[kicker.Group] = OnlyLongReaches(snapshot, kicker.Group);
+
+        // Whether a kick on \a need by \a kicker and the kick it is committed to on \a other cannot both be made.
+        auto const conflicts = [&config](Kicker const& kicker, Need const& need, Commitment const& other)
+        {
+            if (Diff(other.EndMs, need.EndMs) <= 0)
+                return After(other.EndMs + kicker.CooldownMs, need.EndMs - config.MinRemainingMs);   // the earlier kick is not back in time
+            return After(need.EndMs + kicker.CooldownMs, other.EndMs - config.MinRemainingMs);       // this kick would starve the later one
+        };
+
         std::vector<Kicker const*> kickers;
         for (Kicker const& kicker : snapshot.Kickers)
             kickers.push_back(&kicker);
@@ -516,14 +579,15 @@ namespace BotKickPlan
                 continue;
 
             bool covered = false;
-            Order const* unable = nullptr;      // the open cast's unfired order, whose kicker cannot kick now
+            Order const* unable = nullptr;      // the cast's unfired order, whose kicker cannot kick now (a predicted one's: stands away)
             std::vector<ObjectGuid> tried;
             Order const* lastFailed = nullptr;
             for (Order const& order : lane.Orders())
             {
                 if (!SameNeed(order, need))
                     continue;
-                if (IsUnfired(order.State) && !need.CastId.IsEmpty() && order.Attempt < config.MaxHandOvers && !CanKickNow(snapshot, order, config))
+                if (IsUnfired(order.State) && order.Attempt < config.MaxHandOvers
+                    && (need.CastId.IsEmpty() ? !ReachesCaster(snapshot, order) : !CanKickNow(snapshot, order, config)))
                     unable = &order;
                 else if (IsOpen(order.State) || order.State == OrderState::Landed)
                     covered = true;
@@ -587,11 +651,12 @@ namespace BotKickPlan
                 // The healer's interrupt is kept for the casts that heal, crowd-control or kill (danger 1-3): retail healers
                 // kick rarely, and a heal is what they kick.
                 bool const healerFallback = kicker->Healer && need.Danger > config.HealerMaxDanger;
-                // Handing over: only a member that can kick now; the healer a damage cast only near its end.
+                // Handing over: only a member that can kick now, or one that walks in when the kicker will not be in time; the
+                // healer a damage cast only near its end.
                 if (unable)
                 {
                     Reach const* const at = snapshot.FindReach(kicker->Bot, need.Caster);
-                    if (kicker->CooldownLeftMs || !at || !at->InRange
+                    if (kicker->CooldownLeftMs || !at || (!at->InRange && (!at->StepIn || KicksInTime(snapshot, *unable, config)))
                         || (healerFallback && Diff(need.EndMs, now) > int64(config.HealerHandOverMs)))
                         continue;
                 }
@@ -622,10 +687,7 @@ namespace BotKickPlan
                         || CostStep(other.Cost) < CostStep(need.Cost)
                         || (CostStep(other.Cost) == CostStep(need.Cost) && other.Danger >= need.Danger)))
                         continue;
-                    if (Diff(other.EndMs, need.EndMs) <= 0)
-                        conflict = After(other.EndMs + kicker->CooldownMs, latest);   // the earlier kick is not back in time
-                    else
-                        conflict = After(need.EndMs + kicker->CooldownMs, other.EndMs - config.MinRemainingMs);   // this kick would starve the later one
+                    conflict = conflicts(*kicker, need, other);
                     if (conflict)
                         break;
                 }
@@ -656,7 +718,7 @@ namespace BotKickPlan
                         inRange = kicker;
                         break;
                     }
-                    if (!inRange || InRangeBefore(*kicker, *inRange, recent))
+                    if (!inRange || InRangeBefore(*kicker, *inRange, recent, keepLong[need.Group]))
                         inRange = kicker;
                     continue;
                 }
@@ -715,6 +777,14 @@ namespace BotKickPlan
             order.StateMs = now;
             order.Attempt = lastFailed ? uint8(std::min(255, lastFailed->Attempt + 1)) : 0;
             order.Replaces = lastFailed ? lastFailed->Id : 0;
+            // The predicted order an open cast takes the interrupt of is given up, so that its cast gets another kicker.
+            if (!need.CastId.IsEmpty())
+                for (Commitment const& other : committed)
+                    if (other.Bot == chosen->Bot && !other.Open && other.Id && conflicts(*chosen, need, other))
+                    {
+                        order.Kick.Preempts = other.Id;
+                        break;
+                    }
             planned.push_back(order);
             committed.push_back({ chosen->Bot, need.EndMs, need.Cost, need.Danger, !need.CastId.IsEmpty(), need.StartMs });
         }

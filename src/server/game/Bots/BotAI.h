@@ -307,6 +307,8 @@ public:
     MoveOwner MoveOwnerLive() const;
     /// `MayMove` for any player: true for a player that is not a bot.
     static bool MayMoveBot(Player* bot, MoveOwner asker, char const* caller);
+    /// Whether \a asker's move of \a bot would be let through now (nothing is released or counted).
+    static bool WouldMoveBot(Player const* bot, MoveOwner asker);
 
     /// The facing hold. A bot's generic cast-time spell that needs its unit target in
     /// front (`FacingCasterFlags & SPELL_FACING_FLAG_INFRONT`, the cast-end `CheckRange` arc) keeps

@@ -169,6 +169,8 @@ struct BotKickBoard
     };
     /// Keyed by bot guid.
     std::map<ObjectGuid, StopOrder> Stops;                           // bot-state: owner BotKickBoard
+    /// The enemy cast instances a bot's stop was refused on, with the bot: another member's stop is asked for them.
+    std::set<std::pair<ObjectGuid, ObjectGuid>> StopsRefused;        // bot-state: owner BotKickBoard
 
     /// Keyed by party: the creatures whose interruptible cast the kick plan has seen open, each with when it last did
     /// (getMSTime()); a dead one or one that has not cast for `BOT_KICK_CASTER_FORGET_MS` is dropped, all with the fight's end.
@@ -185,10 +187,12 @@ struct BotKickBoard
         StepIn.erase(guid);
         KickEngageMs.erase(guid);
         Stops.erase(guid);
+        std::erase_if(StopsRefused, [guid](auto const& refused) { return refused.second == guid; });
     }
     std::size_t CountBot(ObjectGuid guid) const
     {
-        return InterruptRank.count(guid) + StepIn.count(guid) + KickEngageMs.count(guid) + Stops.count(guid);
+        return InterruptRank.count(guid) + StepIn.count(guid) + KickEngageMs.count(guid) + Stops.count(guid)
+            + std::size_t(std::count_if(StopsRefused.begin(), StopsRefused.end(), [guid](auto const& refused) { return refused.second == guid; }));
     }
 };
 

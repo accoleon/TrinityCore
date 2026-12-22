@@ -18,6 +18,7 @@
 #ifndef TRINITYCORE_FLURRY_STRIKE_RULES_H
 #define TRINITYCORE_FLURRY_STRIKE_RULES_H
 
+#include "Define.h"
 #include "Duration.h"
 
 /// What a Brewmaster's Flurry Charges become when Keg Smash launches them, as the logged Brewmasters' do: a strike on the target

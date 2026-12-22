@@ -887,24 +887,34 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             }
         }
 
+        bool const orderedCast = idleState.OrderedCast == spellId;
+        bool const orderedGrave = orderedCast && idleState.OrderedGrave;
+        // A charging interrupt carries a bot already in its target's melee reach nowhere.
+        bool const movesCaster = SpellMovesCaster(castInfo) && !(orderedCast && castTarget && castTarget != bot && bot->IsWithinMeleeRange(castTarget));
         // In a dungeon run a charge or leap at a unit lands where the bot's own walk there would be refused (an
         // un-engaged creature's aggro radius reaches the unit's point: a Shadowy Attendant 12 yd from Baron Silverlaine),
         // so it is not started; a `Group.pull.move_refused` row (kind gap_closer) says so, and the walk goes on.
-        if (SpellMovesCaster(castInfo) && castTarget && castTarget != bot && bot->GetMap() && bot->GetMap()->IsDungeon()
+        if (movesCaster && castTarget && castTarget != bot && bot->GetMap() && bot->GetMap()->IsDungeon()
             && !sBotDungeonMgr->MemberMoveAllowed(bot, castTarget->GetPositionX(), castTarget->GetPositionY(),
                 castTarget->GetPositionZ(), "gap_closer"))
+        {
+            noteBlocked("gap_closer", castId, rule.Line);
             continue;
+        }
 
         // A charge or leap is not started while the bot walks out of an encounter cast aimed at it, carries a carried aura's
         // area to its drop or waits on the drop for the aura to end, or escapes a hazard: a Charge back to its victim undoes
         // the walk.
-        if (SpellMovesCaster(castInfo))
+        if (movesCaster && !orderedGrave)
             if (BotAI const* const walker = dynamic_cast<BotAI const*>(bot->GetAI()))
             {
                 float dropX = 0.0f;
                 float dropY = 0.0f;
                 if (walker->IsEncounterWalkingOut() || walker->IsHazardEscaping() || walker->GetCarriedSpot(dropX, dropY))
+                {
+                    noteBlocked("walking_out", castId, rule.Line);
                     continue;
+                }
             }
 
         // A charge or leap whose way to its target runs through an announced line or cone (Soul Transfer's beam) is not
@@ -946,7 +956,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 continue;
             }
             // Nor one whose way meets a creature that wanders about hurting whoever it touches: the walk goes round it.
-            if (!bot->IsWithinMeleeRange(castTarget) && BotHazard::ChargeMeetsWanderer(bot, landX, landY, castTarget))
+            if (!orderedGrave && !bot->IsWithinMeleeRange(castTarget) && BotHazard::ChargeMeetsWanderer(bot, landX, landY, castTarget))
             {
                 if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 24u))
                     FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "meets_wanderer")
@@ -1015,7 +1025,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // bot in place does not start - the escape cancelled the last one, and a new one would
         // stop the point move again before it launches (MotionMaster runs before the AI tick). While it is urgent nothing goes out.
         if (BotAI const* const ai = dynamic_cast<BotAI const*>(bot->GetAI());
-            ai && (ai->IsHazardEscapeUrgent() || (ai->IsHazardEscaping() && BotAI::CastHoldsInPlace(bot, castInfo))))
+            ai && ((ai->IsHazardEscapeUrgent() && (!orderedCast || movesCaster)) || (ai->IsHazardEscaping() && BotAI::CastHoldsInPlace(bot, castInfo))))
         {
             if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 7u))
                 FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "hazard_escape")
@@ -1122,7 +1132,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // fighting the party while the run's tank is alive (`BotDungeonMgr::OpenAllowed`).
         // An interrupt the controller ordered on the creature opens nothing: the creature is casting at the party.
         bool const orderedKick = castInfo->HasEffect(SPELL_EFFECT_INTERRUPT_CAST) && AssignedKickCaster(bot) == castTarget;
-        if (castTarget != bot && !orderedKick && (!castInfo->IsPositive() || SpellNeedsEnemyTarget(castInfo))
+        if (castTarget != bot && !orderedKick && !orderedCast && (!castInfo->IsPositive() || SpellNeedsEnemyTarget(castInfo))
             && !sBotDungeonMgr->OpenAllowed(bot, castTarget, "rotation"))
         {
             noteBlocked("only_tank_opens", castId, rule.Line);

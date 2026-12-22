@@ -446,7 +446,7 @@ namespace BotRotationDetail
     void CheckConjure(Player* bot);
 
     enum KickFit : int { KICK_NONE = 0, KICK_IN_RANGE = 1, KICK_STEP_IN = 2 };
-    KickFit EvaluateKicker(Player* bot, SpellInfo const* kick, Unit* caster, int64 remainingMs, std::string& why);
+    KickFit EvaluateKicker(Player* bot, SpellInfo const* kick, Unit* caster, int64 remainingMs, std::string& why, float cost = 0.0f);
 } // namespace BotRotationDetail
 
 #endif // TRINITYCORE_BOT_ROTATION_MGR_INTERNAL_H

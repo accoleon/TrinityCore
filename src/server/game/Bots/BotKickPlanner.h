@@ -58,7 +58,7 @@ namespace BotKickPlan
         uint32 CooldownMs = 0;          // the interrupt's full cooldown
         bool Alive = true;
         bool Healer = false;            // the party's healer: asked after the others
-        float RangeYd = 0.0f;           // the interrupt's reach: of the kickers in range, the shortest reach is asked first
+        float RangeYd = 0.0f;           // the interrupt's reach: a longer one is kept while a caster stands out of the others' reach
     };
 
     /// How \a Bot's interrupt reaches \a Caster from where it stands now.
@@ -120,7 +120,7 @@ namespace BotKickPlan
         uint32 PredictLeadMs = 800;     // a SmartAI timer's cast is ordered this long before its due time (plus a step-in's walk)
         uint32 PredictHoldMs = 8000;    // a predicted order follows its cast's moving due time for this long after its issue
         uint32 KeepMs = 15000;          // a closed record stays this long (reassignment history, the veto)
-        uint32 StallMs = 700;           // an unfired order in reach with its interrupt ready and less than this left: its bot does not kick,
+        uint32 StallMs = 1000;           // an unfired order in reach with its interrupt ready and less than this left: its bot does not kick,
         uint32 StallAgeMs = 500;        // unless the order is younger than this: its bot is still reading the cast
         uint32 FreshMs = 450;           // what a fresh order needs of the cast: the bot's reaction, its tick and the last window
         uint8 MaxHandOvers = 3;         // a cast's order changes hands this often while its kicker cannot kick
@@ -199,7 +199,7 @@ namespace BotKickPlan
 
     /// How long an assigned kicker in reach waits after the cast's start: a caster starts its next cast a fixed time after the
     /// interrupt, so a kick late in the cast bar leaves fewer casts to stop. No wait for a channel (it acts from its start), nor
-    /// for a kicker on the move, whose reach does not last; the wait ends early enough that a kick that does not come
+    /// for a kicker whose move (\a moving) takes it out of its reach; the wait ends early enough that a kick that does not come
     /// (`Config::StallMs`) leaves the time to give the cast to another kicker.
     uint32 KickHoldMs(uint32 castMs, bool channel, bool moving);
 
@@ -210,6 +210,9 @@ namespace BotKickPlan
     /// Whether \a order's kicker can kick its open cast now: alive, in reach, its interrupt back, and the cast not so far that a
     /// kicker that could kick would have (`Config::StallMs`, `Config::StallAgeMs`).
     bool CanKickNow(Snapshot const& snapshot, Order const& order, Config const& config);
+
+    /// Whether \a a is carried out before \a b by a bot that holds both: the cast that costs more, then the one that ends first.
+    bool Before(Order const& a, Order const& b);
 
     /// Whether \a order's kicker still kicks its open cast in time: as `CanKickNow`, or once its interrupt is back and its walk done.
     bool KicksInTime(Snapshot const& snapshot, Order const& order, Config const& config);
@@ -226,9 +229,9 @@ namespace BotKickPlan
     float StopWorth(std::vector<StopCast> const& covers, bool area);
 
     /// The new orders for the needs no open order covers. Needs are taken by cost, then by danger, then by end; each goes to the
-    /// kicker of its group that stands in range (of those, a non-healer before the healer, then the shortest interrupt reach,
-    /// so a ranged interrupt is kept for the casters out of melee, then the fewest kicks fired or landed in the lane's records,
-    /// then rank order; the healer only for casts of `HealerMaxDanger` or worse), else the first melee step-in in rank
+    /// kicker of its group that stands in range (of those, a non-healer before the healer, then, while a needed caster stands
+    /// where only a longer interrupt reaches it, the shortest interrupt reach, then the least interrupt time fired or landed in
+    /// the lane's records, then rank order; the healer only for casts of `HealerMaxDanger` or worse), else the first melee step-in in rank
     /// order, else (a cast of `HealerFallbackDanger`) the healer in range, that: is alive, has not failed this cast already, will have its
     /// interrupt back before the cast's last window (its cooldown now and the kicks it is already committed to), and
     /// reaches the caster (in range first, then a melee step-in that arrives in time). A cast predicted from SmartAI timers
@@ -236,7 +239,9 @@ namespace BotKickPlan
     /// stands in range); before that its kicker is held for it, so the lower casts planned in the same pass do not spend it. The kicker the pull plan assigned
     /// (`Need::Planned`) is asked before the ranked ones and takes the cast when it meets the same tests. A cast whose caster a
     /// tactic stun covers (`BotOrder::StunCoversKick`) gets no order. An open cast whose order's kicker cannot kick now
-    /// (`CanKickNow`) is handed to a member that can. A kicker held for a predicted cast is free for an open one that costs as much and
+    /// (`CanKickNow`) is handed to a member that can, or, when it will not in time either (`KicksInTime`), to one whose walk arrives.
+    /// A predicted cast whose kicker stands out of reach is handed on the same way before it opens.
+    /// An open cast that takes the kicker of a predicted one names that order (`KickFields::Preempts`): it is cancelled. A kicker held for a predicted cast is free for an open one that costs as much and
     /// is as dangerous.
     /// An open cast the pass gave no kicker, and why each kicker of its group was passed over (`name:reason,...`;
     /// reasons dead, no_kick, healer_kept, tried, cooldown, conflict, no_reach, out_of_reach, wait_planned).

@@ -1420,6 +1420,9 @@ bool BotAI::UpdateCasterEscort()
     Unit* const caster = ObjectAccessor::GetUnit(*me, _targetOrder.Target);
     if (!caster || !caster->IsAlive() || !me->IsValidAttackTarget(caster))
         return false;
+    // An open cast of another enemy it is ordered to kick goes first: its walk there and its kick keep the feet (`ExecuteKickOrders`).
+    if (Unit const* const kicked = sBotRotationMgr->AssignedKickCaster(me); kicked && kicked != caster)
+        return true;
     if (_assistTarget != caster->GetGUID())
     {
         StopPartyAssist("it brings a caster into the stack");
@@ -1475,12 +1478,8 @@ bool BotAI::UpdateCasterEscort()
         }
         if ((!walking || _escortGoal.GetExactDist2d(goal) > 2.0f) && !me->IsMovementPreventedByCasting() && MayMoveBot(me, MoveOwner::Kick, "escort"))
         {
-            float const angle = goal.GetAbsoluteAngle(me);
-            float const yd = std::max(0.5f, stopYd - 0.5f);
-            float x = goal.GetPositionX() + yd * std::cos(angle), y = goal.GetPositionY() + yd * std::sin(angle);
-            float z = goal.GetPositionZ();
-            me->UpdateAllowedPositionZ(x, y, z);
-            if (BotFloor::StepRefused(me, x, y, z))
+            float x = 0.0f, y = 0.0f, z = 0.0f;
+            if (BotFloor::StepBeside(me, lead ? static_cast<Unit const*>(tank) : caster, std::max(0.5f, stopYd - 0.5f), x, y, z))
             {
                 // No way to it over this floor: the order is refused at its next read, and the member's own movement goes on.
                 _escortNoWay = _targetOrder.Target;

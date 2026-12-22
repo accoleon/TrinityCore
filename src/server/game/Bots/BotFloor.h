@@ -21,6 +21,7 @@
 #include "Define.h"
 
 class Player;
+class Unit;
 
 /// The navmesh side of `BotFloorRules`: the one test every layer that moves a bot by small steps asks for the spot it picked
 /// (the tank's stand and ground steps, the hazard escape, the spacing steps, the kick's step-in, a leap's landing).
@@ -29,6 +30,10 @@ namespace BotFloor
     /// Why \a bot may not step to (\a x, \a y, \a z) (`BotFloorRules::StepName`), or null when it may. Judged on instance maps
     /// with a navmesh; anywhere else every step is allowed.
     TC_GAME_API char const* StepRefused(Player* bot, float x, float y, float z);
+
+    /// A point \a yd from \a target's centre the bot may step to: on the bot's side of it, else (a rock or a stair beside the target
+    /// breaks the floor there) round it, the nearest side first. Null with \a x, \a y, \a z set, or why the bot's own side was refused.
+    TC_GAME_API char const* StepBeside(Player* bot, Unit const* target, float yd, float& x, float& y, float& z);
 
     /// The navmesh part under a position: none within reach, a closed one or an open one.
     enum class Ground { None, Closed, Open };

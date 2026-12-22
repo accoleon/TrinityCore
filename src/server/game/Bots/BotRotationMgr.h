@@ -343,6 +343,10 @@ struct BotRotationState
     /// and the gate or core result that stopped it (empty: no rule matched) - and the throttle of the
     /// `Combat.rotation.idle` event that reports it (Bot.Rotation.Debug).
     std::string IdleWhy;
+    /// The spell a kick or stop order casts in this walk (0: none), and whether the enemy cast it answers costs a member's health:
+    /// the opening rule, and for a grave cast the gates that spare the bot a hit, let it through.
+    uint32 OrderedCast = 0;
+    bool OrderedGrave = false;
     uint32 IdleSpell = 0;
     uint32 IdleLine = 0;
     std::string IdleEmittedWhy;
@@ -963,10 +967,16 @@ public:
     /// The controller's tick after the kick plan: the open casts of \a needs no kick order covers are given to a member's
     /// stun, incapacitate or fear (`BotKickBoard::StopOrder`): a single-target stop for one cast, an area stop for two or
     /// more (walking to the spot for affix casts). A cast whose ordered kicker will not kick in time counts as open. A stop waits for
-    /// the last window of a cast no kick takes; the kick orders on the casts it takes are cancelled. Requires the controller's lock.
+    /// the last window of a cast no kick takes; the kick orders on the casts it takes stay until it is cast. Requires the controller's lock.
     void PlanStopOrders(BotInstanceController& controller, Map* map, BotKickPlan::Snapshot const& snapshot);
     /// The executor of \a bot's stop order: walks to its spot, casts it, or drops it. True while it holds the bot.
     bool ExecuteStopOrder(Player* bot, uint32 nowMs);
+    /// Whether \a bot holds a stop order it casts from where it stands: its rotation starts nothing until then, whose global
+    /// cooldown would outlast the enemy cast.
+    bool StopHoldsRotation(Player* bot) const;
+    /// Presses \a bot's ordered interrupt \a kick at \a caster's open cast once the cast is past its hold (its own cast is stopped
+    /// for it). False with \a blocked set when a gate or the core refused it.
+    bool PressOrderedKick(Player* bot, Unit* caster, SpellInfo const* kick, float cost, std::string& blocked);
     /// The cast site: \a bot's kick at \a caster's cast \a castId was accepted by the core (SPELL_CAST_OK).
     void FireKickOrder(Player* bot, Unit* caster, ObjectGuid castId, uint32 spellId, uint32 kickSpellId);
     // ---- Tactic orders (an instance with a controller; the orders are the tactic records of `BotInstanceController::OrderBoard()`) ----------
