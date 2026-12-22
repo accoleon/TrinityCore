@@ -23,6 +23,7 @@
 #include "BotAssistRules.h"
 #include "BotFightMgr.h"
 #include "BotGroundWalk.h"
+#include "BotChargePlan.h"
 #include "BotHazardMgr.h"
 #include "BotTankFacing.h"
 #include <memory>
@@ -1230,10 +1231,12 @@ private:
     bool UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, BotHazard::EscapeQuery const& query);
     /// Walks to the carried area's spot (`_carriedX`, `_carriedY`); true while the bot is there or on its way.
     bool MoveToCarriedSpot();
-    /// A non-tank bot stands on the path of a creature charging a target (a `bot_hazard_creature_charge`
-    /// row), one bot per charger from the party's shared plan (`BotHazard::PlanChargeBlocks`); @return true while it
-    /// owns the movement.
+    /// While creatures run at a target (a `bot_hazard_creature_charge` row), the bot stands where the party's shared plan
+    /// (`BotChargePlan::PlanCharges`) has it: on the path of the one it takes, or out of the paths the others take; @return true
+    /// while it owns the movement.
     bool UpdateChargeBlock();
+    /// \a member as the charge plan reads it; \a hitSpell is what \a runner hits with.
+    static BotChargePlan::Member ChargeMember(Player* member, Player* tank, uint32 hitSpell, Creature* runner);
 
     /// General, goal-independent corpse recovery. Returns true while the bot is
     /// dead/a ghost (the caller must skip everything else); false once alive.
@@ -2110,7 +2113,7 @@ private:
     float _hazardLeastBadX = 0.0f;
     float _hazardLeastBadY = 0.0f;
     uint32 _hazardLeastBadMs = 0;
-    bool _blockWaiting = false;                             // at a charge-block wait spot (block_wait)
+    bool _blockWaiting = false;                             // at a charge plan's wait or clear spot (block_wait, block_clear)
     float _blockWaitX = 0.0f;
     float _blockWaitY = 0.0f;
     ObjectGuid _blockRunner;
@@ -2120,6 +2123,7 @@ private:
     uint32 _blockAssignments = 0;
     bool _blockActive = false;
     bool _blockMoving = false;
+    bool _blockHolds = false;                               // on its charge plan spot this tick
     bool _blockHasMove = false;
     float _blockMoveX = 0.0f;
     float _blockMoveY = 0.0f;        // the spot was chosen with the members kept out of the area's radius only

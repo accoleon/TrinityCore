@@ -1019,6 +1019,9 @@ public:
     AuraLoss AuraLossOf(Player* bot, uint32 dispelType = 0) const;
     /// Whether a known hit, or the periodic damage already on \a member, takes health from it: low health alone kills nobody.
     bool LossAhead(Player* member) const;
+    /// What one hit of \a spellId by \a caster takes from \a member now, in percent of its maximum health: after its standing
+    /// reductions, and the share its shields and Stagger have lately left to its health.
+    float HitHealthPct(Unit* caster, uint32 spellId, Player* member) const;
     /// Milliseconds until the next raid damage window of a boss \a bot's party fights lands (the pending boss events the
     /// raid cooldown plan reads; the event is gone once its cast began), -1 with none pending. A window that lands in the
     /// pull's opening reads -1: the party meets it at full health with its personal defensives ready.

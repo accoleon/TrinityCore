@@ -45,6 +45,7 @@
 #include "BotRotationMgrInternal.h"
 #include <cstdlib>
 #include "StringFormat.h"
+#include "BotHazardMgr.h"
 #include "BotHealPredict.h"
 #include "ScriptedCreature.h"
 #include <algorithm>
@@ -1941,6 +1942,18 @@ std::vector<BotDefensivePlan::DeclaredHit> BotRotationMgr::DeclaredRandomHits(Pl
     std::vector<Unit*> enemies;
     AddTimelineCasters(bot, bot->GetMap(), enemies);
     float const maxHealth = float(std::max<uint64>(1, bot->GetMaxHealth()));
+    // The charges the party's plan gives the bot are aimed at it.
+    for (BotHazard::ChargeHit const& charge : BotHazard::ChargeHitsOn(bot->GetGUID()))
+        if (Creature* const summoner = ObjectAccessor::GetCreature(*bot, charge.Summoner))
+            if (SpellInfo const* const hit = sSpellMgr->GetSpellInfo(charge.SpellId, bot->GetMap()->GetDifficultyID()))
+            {
+                bool learned = false;
+                BotDefensivePlan::DeclaredHit declared;
+                declared.InMs = uint32(std::max<int64>(charge.LandsAtMs - GameTime::GetGameTimeMS(), 0));
+                declared.Own = true;
+                declared.Pct = EstimateHitDamage(summoner, hit, bot, nullptr, learned, declared.InMs) * 100.0f / maxHealth;
+                out.push_back(declared);
+            }
     for (Unit* const enemy : enemies)
     {
         std::vector<ScriptedCastTimeline::UpcomingCast> casts;

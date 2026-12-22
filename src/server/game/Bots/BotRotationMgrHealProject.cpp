@@ -843,6 +843,19 @@ namespace BotRotationDetail
             return;
         if (creature->HasUnitState(UNIT_STATE_STUNNED) || creature->HasUnitFlag(UNIT_FLAG_PACIFIED))
             return;
+        // The charges of its summons that the party's plan has given their takers.
+        for (BotHazard::ChargeHit const& hit : BotHazard::ChargeHitsFrom(creature->GetGUID()))
+            if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(hit.SpellId, creature->GetMap()->GetDifficultyID()))
+            {
+                PredictedCast charge;
+                charge.Target = PT_CAST_BAR;
+                charge.Unit = hit.Member;
+                charge.Info = info;
+                charge.Source = "charge";
+                charge.DueMs = charge.LandMs = uint32(std::max<int64>(hit.LandsAtMs - GameTime::GetGameTimeMS(), 0));
+                if (charge.LandMs <= horizonMs)
+                    out.push_back(charge);
+            }
         // The caster's own cast in progress: a due timer waits for it.
         uint32 busyMs = 0;
         for (CurrentSpellTypes type : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
@@ -1451,6 +1464,18 @@ namespace
                         caster ? caster->GetEntry() : 0, amount, ticks, period - auraEffect->GetPeriodicTimer());
             }
     }
+}
+
+float BotRotationMgr::HitHealthPct(Unit* caster, uint32 spellId, Player* member) const
+{
+    SpellInfo const* const info = sSpellMgr->GetSpellInfo(spellId, caster->GetMap()->GetDifficultyID());
+    if (!info)
+        return 0.0f;
+    bool learned = false;
+    float const maxHealth = float(std::max<uint64>(1, member->GetMaxHealth()));
+    auto const [physical, other] = HealthSharesOf(sBotHealPredict->Read(member->GetGUID()), maxHealth);
+    return EstimateHitDamage(caster, info, member, nullptr, learned, 0) * 100.0f / maxHealth
+        * (info->GetSchoolMask() & SPELL_SCHOOL_MASK_NORMAL ? physical : other);
 }
 
 float BotRotationMgr::RandomHitPct(Unit* member, uint32 horizonMs) const

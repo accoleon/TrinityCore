@@ -494,7 +494,7 @@ void BotHazard::LoadCreatureRows()
             g_creatureReach[row.Entry] = row;
         } while (result->NextRow());
     }
-    if (QueryResult result = CharacterDatabase.Query("SELECT entry, target_entry, summoner_aura_id, intercept_range, target_reach, prepare_power_pct FROM bot_hazard_creature_charge"))
+    if (QueryResult result = CharacterDatabase.Query("SELECT entry, target_entry, summoner_aura_id, intercept_range, target_reach, prepare_power_pct, hit_spell_id FROM bot_hazard_creature_charge"))
     {
         do
         {
@@ -506,10 +506,16 @@ void BotHazard::LoadCreatureRows()
             row.InterceptRange = fields[3].GetFloat();
             row.TargetReach = fields[4].GetFloat();
             row.PreparePowerPct = fields[5].GetUInt8();
+            row.HitSpellId = fields[6].GetUInt32();
             if (row.SummonerAuraId && !sSpellMgr->GetSpellInfo(row.SummonerAuraId, DIFFICULTY_NONE))
             {
                 TC_LOG_ERROR("bots", "bot_hazard_creature_charge: entry {} names aura {} which does not exist, row skipped", row.Entry, row.SummonerAuraId);
                 continue;
+            }
+            if (row.HitSpellId && !sSpellMgr->GetSpellInfo(row.HitSpellId, DIFFICULTY_NONE))
+            {
+                TC_LOG_ERROR("bots", "bot_hazard_creature_charge: entry {} names hit spell {} which does not exist, no hit is expected", row.Entry, row.HitSpellId);
+                row.HitSpellId = 0;
             }
             g_creatureCharge[row.Entry] = row;
         } while (result->NextRow());
@@ -574,364 +580,40 @@ std::vector<uint32> BotHazard::GetCreatureChargeEntries()
 
 namespace
 {
-    // A charge target's own floor (a spot this close to it is walkable even past the arena's disc).
-    constexpr float CHARGE_TARGET_FLOOR_YD = 12.0f;
+    std::mutex g_chargeHitLock;
+    std::unordered_map<ObjectGuid, std::vector<BotHazard::ChargeHit>> g_chargeHits;     // by group
+
+    template <typename Pick>
+    std::vector<BotHazard::ChargeHit> ChargeHitsWhere(Pick&& pick)
+    {
+        std::vector<BotHazard::ChargeHit> hits;
+        int64 const now = GameTime::GetGameTimeMS();
+        std::lock_guard<std::mutex> lock(g_chargeHitLock);
+        for (auto const& [group, expected] : g_chargeHits)
+            for (BotHazard::ChargeHit const& hit : expected)
+                if (hit.LandsAtMs >= now && pick(hit))
+                    hits.push_back(hit);
+        return hits;
+    }
 }
 
-std::vector<BotHazard::ChargeAssignment> BotHazard::PlanChargeWaits(ChargeWaitQuery const& query, std::vector<ChargeBlocker> const& blockers)
+void BotHazard::SetChargeHits(ObjectGuid const& group, std::vector<ChargeHit> hits)
 {
-    auto wrap = [](float angle)
-    {
-        return std::remainder(angle, float(2.0 * M_PI));
-    };
-    std::vector<ChargeAssignment> plan;
-    if (!query.Row || blockers.empty() || query.Field.empty())
-        return plan;
-
-    // The wait spot is this far beyond where a runner stops at the target: every path passes it, and a blocker there
-    // stops a runner whose path passes within the intercept range (less a yard for its 150 ms steps).
-    float const waitYd = query.Row->TargetReach + 2.5f;
-    float const range = std::max(query.Row->InterceptRange + query.Reach - 1.0f, 1.0f);
-    float const halfArc = std::asin(std::min(range / waitYd, 1.0f));
-
-    std::vector<float> bearings;
-    for (auto const& [fx, fy] : query.Field)
-        bearings.push_back(std::atan2(fy - query.TargetY, fx - query.TargetX));
-
-    // Greedy cover of the field's bearings: each step the bearing (one of the field's) that covers the most uncovered
-    // ones; when every bearing is covered, the next blockers double the largest groups.
-    std::vector<bool> covered(bearings.size(), false);
-    std::vector<std::pair<float, uint32>> waits;   // (bearing, covers)
-    bool const hasFirst = std::any_of(blockers.begin(), blockers.end(), [](ChargeBlocker const& blocker) { return blocker.First; });
-    while (waits.size() < blockers.size())
-    {
-        int32 best = -1;
-        uint32 bestCount = 0;
-        bool const allCovered = std::all_of(covered.begin(), covered.end(), [](bool c) { return c; });
-        if (allCovered && hasFirst)
-            break;
-        for (uint32 i = 0; i < bearings.size(); ++i)
-        {
-            uint32 count = 0;
-            for (uint32 j = 0; j < bearings.size(); ++j)
-                if ((allCovered || !covered[j]) && std::fabs(wrap(bearings[j] - bearings[i])) <= halfArc)
-                    ++count;
-            if (count > bestCount)
-            {
-                best = int32(i);
-                bestCount = count;
-            }
-        }
-        if (best < 0)
-            break;
-        // A doubled bearing stands a little to one side so the two blockers do not share a spot.
-        float bearing = bearings[best];
-        for (auto const& wait : waits)
-            if (std::fabs(wrap(wait.first - bearing)) < 0.2f)
-                bearing += 0.35f;
-        for (uint32 j = 0; j < bearings.size(); ++j)
-            if (std::fabs(wrap(bearings[j] - bearings[best])) <= halfArc)
-                covered[j] = true;
-        waits.push_back({ bearing, bestCount });
-    }
-
-    // Each wait spot: at waitYd on its bearing, else the nearest distance / turn off it that keeps out of every
-    // keep-out shape; the least deep one when none does.
-    auto spotFor = [&](float bearing, ChargeBlocker const& blocker, float& x, float& y)
-    {
-        float bestScore = std::numeric_limits<float>::max();
-        for (float const yd : { waitYd, waitYd + 1.5f, waitYd - 1.0f, waitYd + 3.0f })
-            for (float const turn : { 0.0f, 0.2f, -0.2f, 0.4f, -0.4f })
-            {
-                float const px = query.TargetX + std::cos(bearing + turn) * yd;
-                float const py = query.TargetY + std::sin(bearing + turn) * yd;
-                // The target may stand past the arena's disc (Zul'jarra 39 yd from the Nalorakk row's centre, radius
-                // 28): its own floor, within CHARGE_TARGET_FLOOR_YD of it, counts as the arena.
-                if (blocker.HasArena && std::hypot(px - blocker.ArenaX, py - blocker.ArenaY) > blocker.ArenaRadius
-                    && std::hypot(px - query.TargetX, py - query.TargetY) > CHARGE_TARGET_FLOOR_YD)
-                    continue;
-                // The healer waits only within its reach of the tank.
-                if (blocker.HasAnchor && std::hypot(px - blocker.AnchorX, py - blocker.AnchorY) > blocker.AnchorRange)
-                    continue;
-                float depth = 0.0f;
-                for (EscapeShape const& shape : query.KeepOut)
-                    depth += std::max(shape.Radius - std::hypot(px - shape.X, py - shape.Y), 0.0f);
-                float const score = depth * 100.0f + std::fabs(yd - waitYd) + std::fabs(turn) * 2.0f;
-                if (score < bestScore)
-                {
-                    bestScore = score;
-                    x = px;
-                    y = py;
-                }
-            }
-        return bestScore < std::numeric_limits<float>::max();
-    };
-
-    // Blockers to spots: a `First` blocker to the first spot, which covers the most; then repeatedly the closest free pair.
-    std::vector<bool> takenBlocker(blockers.size(), false);
-    std::vector<bool> takenWait(waits.size(), false);
-    for (uint32 n = 0; n < std::min(blockers.size(), waits.size()) + (hasFirst ? 1 : 0); ++n)
-    {
-        int32 bestB = -1, bestW = -1;
-        float bestYd = std::numeric_limits<float>::max(), bestX = 0.0f, bestY = 0.0f;
-        for (uint32 b = 0; b < blockers.size(); ++b)
-        {
-            if (takenBlocker[b] || (hasFirst && n == 0 && !blockers[b].First))
-                continue;
-            for (uint32 w = 0; w < (hasFirst && n == 0 ? 1 : waits.size()); ++w)
-            {
-                float x = 0.0f, y = 0.0f;
-                if (takenWait[w] || !spotFor(waits[w].first, blockers[b], x, y))
-                    continue;
-                float const yd = std::hypot(x - blockers[b].X, y - blockers[b].Y);
-                if (yd < bestYd)
-                {
-                    bestYd = yd;
-                    bestB = int32(b);
-                    bestW = int32(w);
-                    bestX = x;
-                    bestY = y;
-                }
-            }
-        }
-        if (bestB < 0)
-        {
-            if (hasFirst && n == 0)
-                continue;
-            break;
-        }
-        takenBlocker[bestB] = true;
-        takenWait[bestW] = true;
-        ChargeAssignment assignment;
-        assignment.Blocker = blockers[bestB].Guid;
-        assignment.X = bestX;
-        assignment.Y = bestY;
-        assignment.BlockerSec = blockers[bestB].Speed > 0.0f ? bestYd / blockers[bestB].Speed : 0.0f;
-        assignment.TargetYd = std::hypot(bestX - query.TargetX, bestY - query.TargetY);
-        assignment.Covers = waits[bestW].second;
-        plan.push_back(assignment);
-    }
-    return plan;
+    std::lock_guard<std::mutex> lock(g_chargeHitLock);
+    if (hits.empty())
+        g_chargeHits.erase(group);
+    else
+        g_chargeHits[group] = std::move(hits);
 }
 
-std::vector<BotHazard::ChargeAssignment> BotHazard::PlanChargeBlocks(std::vector<ChargeRunner> const& runners, std::vector<ChargeBlocker> const& blockers)
+std::vector<BotHazard::ChargeHit> BotHazard::ChargeHitsOn(ObjectGuid const& member)
 {
-    // The blocker's first steps (the order reaching it, the path starting) and how far ahead of the runner it must
-    // stand on the spot.
-    constexpr float REACTION_SEC = 0.4f;
-    constexpr float AHEAD_SEC = 0.3f;
-    constexpr float PATH_STEP_YD = 1.5f;
-    // The spot stays this far short of where the runner would stop at the target.
-    constexpr float TARGET_SHORT_YD = 1.0f;
+    return ChargeHitsWhere([&member](ChargeHit const& hit) { return hit.Member == member; });
+}
 
-    struct Best
-    {
-        bool Found = false;
-        bool Feasible = false;
-        ChargeAssignment Pick;
-    };
-
-    auto best = [&](ChargeRunner const& runner, ChargeBlocker const& blocker)
-    {
-        Best out;
-        float const dx = runner.TargetX - runner.X;
-        float const dy = runner.TargetY - runner.Y;
-        float const length = std::hypot(dx, dy);
-        float const end = length - runner.Row->TargetReach - TARGET_SHORT_YD;
-        if (length < 0.1f || end <= 0.0f || runner.Speed <= 0.0f || blocker.Speed <= 0.0f)
-            return out;
-
-        float const ux = dx / length;
-        float const uy = dy / length;
-        float bestScore = std::numeric_limits<float>::max();
-        float lateScore = std::numeric_limits<float>::max();
-        for (float s = 0.0f;; s = std::min(s + PATH_STEP_YD, end))
-        {
-            float const x = runner.X + ux * s;
-            float const y = runner.Y + uy * s;
-            if ((!blocker.HasAnchor || std::hypot(x - blocker.AnchorX, y - blocker.AnchorY) <= blocker.AnchorRange)
-                && (!blocker.HasArena || std::hypot(x - blocker.ArenaX, y - blocker.ArenaY) <= blocker.ArenaRadius
-                    || std::hypot(x - runner.TargetX, y - runner.TargetY) <= CHARGE_TARGET_FLOOR_YD))
-            {
-                // The runner stops once it is within its intercept range of the blocker: it is caught that much
-                // before it reaches the spot.
-                float const runnerSec = std::max(s - runner.Row->InterceptRange, 0.0f) / runner.Speed;
-                float const blockerSec = std::hypot(x - blocker.X, y - blocker.Y) / blocker.Speed + REACTION_SEC;
-                bool const feasible = blockerSec + AHEAD_SEC <= runnerSec
-                    || std::hypot(x - blocker.X, y - blocker.Y) <= runner.Row->InterceptRange + runner.Reach - 1.0f;
-                if (feasible && blockerSec < bestScore)
-                {
-                    bestScore = blockerSec;
-                    out.Found = out.Feasible = true;
-                    out.Pick = { blocker.Guid, runner.Guid, 0, x, y, blockerSec, runnerSec, length - s, false };
-                }
-                else if (!out.Feasible && blockerSec - runnerSec < lateScore)
-                {
-                    lateScore = blockerSec - runnerSec;
-                    out.Found = true;
-                    out.Pick = { blocker.Guid, runner.Guid, 0, x, y, blockerSec, runnerSec, length - s, true };
-                }
-            }
-            if (s >= end)
-                break;
-        }
-        return out;
-    };
-
-    // Nearest its target first.
-    std::vector<uint32> order(runners.size());
-    for (uint32 i = 0; i < order.size(); ++i)
-        order[i] = i;
-    auto arrival = [&runners](uint32 i)
-    {
-        ChargeRunner const& runner = runners[i];
-        return std::max(std::hypot(runner.TargetX - runner.X, runner.TargetY - runner.Y) - runner.Row->TargetReach, 0.0f)
-            / std::max(runner.Speed, 0.1f);
-    };
-    std::stable_sort(order.begin(), order.end(), [&](uint32 left, uint32 right) { return arrival(left) < arrival(right); });
-
-    std::vector<ChargeAssignment> plan;
-    std::vector<bool> taken(blockers.size(), false);
-    std::vector<bool> covered(runners.size(), false);
-
-    // The cover pass: every runner runs at its target, so near it their paths converge and one blocker standing
-    // where several paths pass within the intercept range (the row's range plus both combat reaches, less
-    // COVER_MARGIN_YD for the runner's 150 ms steps) stops all of them. Each step gives the free blocker and spot
-    // (a point on some runner's remaining path) that stop the most free runners it reaches ahead of; ties go to the
-    // shorter walk. A spot stops a runner when the runner enters its range before it would stop at its target.
-    constexpr float COVER_MARGIN_YD = 1.0f;
-    struct Line
-    {
-        float X, Y, Ux, Uy, Stop;
-    };
-    std::vector<Line> lines;
-    std::vector<std::pair<float, float>> spots;
-    for (ChargeRunner const& runner : runners)
-    {
-        float const dx = runner.TargetX - runner.X;
-        float const dy = runner.TargetY - runner.Y;
-        float const length = std::max(std::hypot(dx, dy), 0.1f);
-        Line const line{ runner.X, runner.Y, dx / length, dy / length, std::max(length - runner.Row->TargetReach, 0.0f) };
-        lines.push_back(line);
-        for (float s = 0.0f; s <= line.Stop; s += PATH_STEP_YD)
-            spots.emplace_back(line.X + line.Ux * s, line.Y + line.Uy * s);
-    }
-    // When runner \a r first comes within range of (x, y), in seconds; negative when it never does.
-    auto entrySec = [&](uint32 r, float x, float y)
-    {
-        ChargeRunner const& runner = runners[r];
-        Line const& line = lines[r];
-        float const range = runner.Row->InterceptRange + runner.Reach - COVER_MARGIN_YD;
-        float const along = (x - line.X) * line.Ux + (y - line.Y) * line.Uy;
-        float const across = std::fabs((x - line.X) * line.Uy - (y - line.Y) * line.Ux);
-        if (across > range || runner.Speed <= 0.0f)
-            return -1.0f;
-        float const half = std::sqrt(range * range - across * across);
-        if (along + half < 0.0f)
-            return -1.0f;
-        float const entry = std::max(along - half, 0.0f);
-        if (entry > line.Stop)
-            return -1.0f;
-        return entry / runner.Speed;
-    };
-    bool firstPass = true;      // the `First` blockers, then the others
-    for (;;)
-    {
-        int32 bestBlocker = -1;
-        uint32 bestCount = 0;
-        float bestWalk = 0.0f;
-        std::pair<float, float> bestSpot;
-        for (uint32 b = 0; b < blockers.size(); ++b)
-        {
-            if (taken[b] || blockers[b].First != firstPass)
-                continue;
-            ChargeBlocker const& blocker = blockers[b];
-            if (blocker.Speed <= 0.0f)
-                continue;
-            for (auto const& [x, y] : spots)
-            {
-                if (blocker.HasAnchor && std::hypot(x - blocker.AnchorX, y - blocker.AnchorY) > blocker.AnchorRange)
-                    continue;
-                if (blocker.HasArena && std::hypot(x - blocker.ArenaX, y - blocker.ArenaY) > blocker.ArenaRadius
-                    && std::hypot(x - runners[0].TargetX, y - runners[0].TargetY) > CHARGE_TARGET_FLOOR_YD)
-                    continue;
-                float const walk = std::hypot(x - blocker.X, y - blocker.Y) / blocker.Speed + REACTION_SEC;
-                uint32 count = 0;
-                for (uint32 r = 0; r < runners.size(); ++r)
-                    if (!covered[r])
-                        if (float const entry = entrySec(r, x, y); entry >= 0.0f && walk + AHEAD_SEC <= entry)
-                            ++count;
-                if (count > bestCount || (count == bestCount && count && walk < bestWalk))
-                {
-                    bestBlocker = int32(b);
-                    bestCount = count;
-                    bestWalk = walk;
-                    bestSpot = { x, y };
-                }
-            }
-        }
-        if (bestBlocker < 0 || !bestCount)
-        {
-            if (!firstPass)
-                break;
-            firstPass = false;
-            continue;
-        }
-
-        auto const [x, y] = bestSpot;
-        int32 first = -1;
-        float firstSec = 0.0f;
-        for (uint32 r = 0; r < runners.size(); ++r)
-            if (!covered[r])
-                if (float const entry = entrySec(r, x, y); entry >= 0.0f && bestWalk + AHEAD_SEC <= entry)
-                {
-                    covered[r] = true;
-                    if (first < 0 || entry < firstSec)
-                    {
-                        first = int32(r);
-                        firstSec = entry;
-                    }
-                }
-        taken[bestBlocker] = true;
-        ChargeRunner const& runner = runners[first];
-        ChargeAssignment assignment{ blockers[bestBlocker].Guid, runner.Guid, uint32(first), x, y, bestWalk, firstSec,
-            std::hypot(runner.TargetX - x, runner.TargetY - y), false };
-        assignment.Covers = bestCount;
-        plan.push_back(assignment);
-    }
-
-    // The runners no free blocker stops: one blocker each, least late first.
-    for (bool const latePass : { true })
-        for (uint32 const index : order)
-        {
-            if (covered[index])
-                continue;
-            int32 chosen = -1;
-            Best pick;
-            for (uint32 b = 0; b < blockers.size(); ++b)
-            {
-                if (taken[b])
-                    continue;
-                Best const candidate = best(runners[index], blockers[b]);
-                if (!candidate.Found || (!latePass && !candidate.Feasible))
-                    continue;
-                bool const better = chosen < 0
-                    || (latePass ? candidate.Pick.BlockerSec - candidate.Pick.RunnerSec < pick.Pick.BlockerSec - pick.Pick.RunnerSec
-                                 : candidate.Pick.BlockerSec < pick.Pick.BlockerSec);
-                if (better)
-                {
-                    chosen = int32(b);
-                    pick = candidate;
-                }
-            }
-            if (chosen < 0)
-                continue;
-            taken[chosen] = true;
-            covered[index] = true;
-            pick.Pick.RunnerIndex = index;
-            plan.push_back(pick.Pick);
-        }
-    return plan;
+std::vector<BotHazard::ChargeHit> BotHazard::ChargeHitsFrom(ObjectGuid const& summoner)
+{
+    return ChargeHitsWhere([&summoner](ChargeHit const& hit) { return hit.Summoner == summoner; });
 }
 
 void BotHazard::LoadSpellAreas()

@@ -1,0 +1,228 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "tc_catch2.h"
+
+#include "BotChargePlan.h"
+#include <algorithm>
+#include <cmath>
+#include <map>
+
+using namespace BotChargePlan;
+
+namespace
+{
+    ObjectGuid GuidOf(uint64 low)
+    {
+        ObjectGuid guid;
+        guid.SetRawValue(1, low);
+        return guid;
+    }
+
+    BotHazard::CreatureChargeRow const& Row()
+    {
+        static BotHazard::CreatureChargeRow const row = []
+        {
+            BotHazard::CreatureChargeRow r;
+            r.InterceptRange = 3.5f;
+            r.TargetReach = 4.0f;
+            return r;
+        }();
+        return row;
+    }
+
+    /// Runners at 14 yd/s toward (0, 0), one a second, from \a bearings (degrees) 22 yd out; the first \a running of them run.
+    std::vector<Runner> RunnersAt(std::vector<float> const& bearings, uint32 running)
+    {
+        std::vector<Runner> runners;
+        for (uint32 i = 0; i < bearings.size(); ++i)
+        {
+            Runner runner;
+            runner.Guid = GuidOf(100 + i);
+            runner.Row = &Row();
+            runner.X = std::cos(bearings[i] * float(M_PI) / 180.0f) * 22.0f;
+            runner.Y = std::sin(bearings[i] * float(M_PI) / 180.0f) * 22.0f;
+            runner.Speed = 14.0f;
+            runner.Reach = 3.5f;
+            runner.Running = i < running;
+            runner.StartsInSec = i < running ? 0.0f : float(i - running) + 0.5f;
+            runners.push_back(runner);
+        }
+        return runners;
+    }
+
+    Member MemberAt(uint64 low, float x, float y, float health, float loss)
+    {
+        Member member;
+        member.Guid = GuidOf(low);
+        member.X = x;
+        member.Y = y;
+        member.Speed = 7.0f;
+        member.Health = health;
+        member.HitLoss = loss;
+        return member;
+    }
+
+    /// The tank beside the target and four others behind it.
+    std::vector<Member> Party(float tankHealth, float tankLoss, float loss)
+    {
+        std::vector<Member> party{ MemberAt(1, 1.0f, 0.0f, tankHealth, tankLoss) };
+        party.front().First = true;
+        for (uint64 i = 0; i < 4; ++i)
+            party.push_back(MemberAt(2 + i, -4.0f, float(i) * 2.0f - 3.0f, 1.0f, loss));
+        return party;
+    }
+
+    std::map<ObjectGuid, uint32> CountOf(Plan const& plan)
+    {
+        std::map<ObjectGuid, uint32> count;
+        for (Share const& share : plan.Shares)
+            ++count[share.Member];
+        return count;
+    }
+
+    Order const* OrderOf(Plan const& plan, uint64 low)
+    {
+        auto const order = std::find_if(plan.Orders.begin(), plan.Orders.end(), [low](Order const& o) { return o.Member == GuidOf(low); });
+        return order == plan.Orders.end() ? nullptr : &*order;
+    }
+
+    std::vector<float> const FIELD = { 0, 40, -30, 70, 20, -60, 90, 10, 50, -20, 30, 80 };
+}
+
+TEST_CASE("Charge plan: the tank beside the target takes every one its health bears", "[botchargeplan]")
+{
+    Plan const plan = PlanCharges(RunnersAt(FIELD, 1), Party(1.0f, 0.04f, 0.4f), {});
+    REQUIRE(plan.Shares.size() == FIELD.size());
+    CHECK(CountOf(plan)[GuidOf(1)] == FIELD.size());
+    Order const* const tank = OrderOf(plan, 1);
+    REQUIRE(tank);
+    CHECK(tank->What == Duty::Take);
+    CHECK_FALSE(tank->Late);
+    CHECK(tank->TargetYd <= Row().TargetReach);
+}
+
+TEST_CASE("Charge plan: what the tank cannot bear is spread over the others, each on a path of its own", "[botchargeplan]")
+{
+    Plan const plan = PlanCharges(RunnersAt(FIELD, 1), Party(1.0f, 0.15f, 0.4f), {});
+    REQUIRE(plan.Shares.size() == FIELD.size());
+    std::map<ObjectGuid, uint32> count = CountOf(plan);
+    CHECK(count[GuidOf(1)] >= 4);
+    for (uint64 i = 2; i <= 5; ++i)
+    {
+        CHECK(count[GuidOf(i)] >= 1);
+        CHECK(count[GuidOf(i)] <= 2);
+    }
+}
+
+TEST_CASE("Charge plan: a member that would die takes none while another can", "[botchargeplan]")
+{
+    std::vector<Member> party = Party(0.4f, 0.2f, 0.4f);
+    party[1].Health = 0.3f;
+    party[2].Health = 0.3f;
+    Plan const plan = PlanCharges(RunnersAt({ 0, 40 }, 1), party, {});
+    REQUIRE(plan.Shares.size() == 2);
+    std::map<ObjectGuid, uint32> const count = CountOf(plan);
+    CHECK_FALSE(count.contains(GuidOf(2)));
+    CHECK_FALSE(count.contains(GuidOf(3)));
+}
+
+TEST_CASE("Charge plan: none is let through when nobody bears it", "[botchargeplan]")
+{
+    std::vector<Member> party = Party(0.1f, 0.2f, 0.4f);
+    for (Member& member : party)
+        member.Health = 0.1f;
+    CHECK(PlanCharges(RunnersAt({ 0, 40, 80 }, 1), party, {}).Shares.size() == 3);
+}
+
+TEST_CASE("Charge plan: the member hit last comes after one as healthy", "[botchargeplan]")
+{
+    std::vector<Member> party = Party(0.2f, 0.2f, 0.3f);
+    for (uint32 i : { 1u, 2u, 3u })
+        party[i].SinceHitSec = 1.0f;
+    Plan const plan = PlanCharges(RunnersAt({ 180 }, 0), party, {});
+    REQUIRE(plan.Shares.size() == 1);
+    CHECK(plan.Shares.front().Member == GuidOf(5));
+}
+
+TEST_CASE("Charge plan: the others leave the paths the tank takes, and a taker stands outside the tank", "[botchargeplan]")
+{
+    std::vector<Runner> const runners = RunnersAt({ 0, 20 }, 1);
+    std::vector<Member> party = Party(1.0f, 0.1f, 0.4f);
+    party[1].X = 9.0f;
+    party[1].Y = 1.0f;
+    Plan const plan = PlanCharges(runners, party, {});
+    Order const* const inWay = OrderOf(plan, 2);
+    Order const* const tank = OrderOf(plan, 1);
+    REQUIRE(inWay);
+    REQUIRE(tank);
+    CHECK(inWay->What == Duty::Clear);
+    CHECK(inWay->InWay);
+    for (Runner const& runner : runners)
+    {
+        float const mine = ReachedAfterYd(runner, inWay->X, inWay->Y, 0.0f);
+        CHECK((mine < 0.0f || mine > ReachedAfterYd(runner, tank->X, tank->Y, 0.0f)));
+    }
+
+    // The tank too low: the taker's spot is reached before the tank's stand.
+    std::vector<Member> low = Party(0.3f, 0.2f, 0.4f);
+    low[3].X = 5.0f;
+    Plan const relieved = PlanCharges(RunnersAt({ 0 }, 1), low, {});
+    REQUIRE(relieved.Shares.size() == 1);
+    CHECK(relieved.Shares.front().Member != GuidOf(1));
+    for (Order const& order : relieved.Orders)
+        if (order.Member == relieved.Shares.front().Member)
+        {
+            CHECK(order.What == Duty::Take);
+            CHECK_FALSE(order.Late);
+            CHECK(order.TargetYd > OrderOf(relieved, 1)->TargetYd);
+        }
+}
+
+TEST_CASE("Charge plan: a taker keeps its runner while it bears it", "[botchargeplan]")
+{
+    std::vector<Runner> runners = RunnersAt({ 0 }, 1);
+    std::vector<Member> party = Party(0.4f, 0.2f, 0.4f);
+    party[1].Health = 0.9f;
+    party[1].X = party[2].X = 6.0f;
+    runners.front().Taker = GuidOf(2);
+    Plan const plan = PlanCharges(runners, party, {});
+    REQUIRE(plan.Shares.size() == 1);
+    CHECK(plan.Shares.front().Member == GuidOf(2));
+}
+
+TEST_CASE("Charge plan: a member out of the paths stays where the plan before had it", "[botchargeplan]")
+{
+    std::vector<Runner> const runners = RunnersAt({ 0, 20, 40 }, 1);
+    std::vector<Member> party = Party(1.0f, 0.05f, 0.4f);
+    party[1].X = 9.0f;
+    party[1].Y = 1.0f;
+    Plan const old = PlanCharges(runners, party, {});
+    Order const* const before = OrderOf(old, 2);
+    REQUIRE(before);
+    float const x = before->X;
+    float const y = before->Y;
+    party[1].HasSpot = true;
+    party[1].SpotX = x;
+    party[1].SpotY = y;
+    party[1].X += (x - party[1].X) * 0.5f;
+    party[1].Y += (y - party[1].Y) * 0.5f;
+    Plan const plan = PlanCharges(runners, party, {});
+    Order const* const after = OrderOf(plan, 2);
+    REQUIRE(after);
+    CHECK(std::hypot(after->X - x, after->Y - y) < 0.1f);
+}

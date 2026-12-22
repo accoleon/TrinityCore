@@ -1,0 +1,35 @@
+5 never dead before; fa   59 s n 6 over  4.9 s {'Brew': 6} 
+5 never dead before; fa  124 s n12 over 10.9 s {'Brew': 12} 
+5 never dead before; fa  189 s n12 over 10.9 s {'Brew': 12} 
+5 never dead before; fa  254 s n12 over 11.3 s {'Brew': 11, 'Feral': 1} 
+5 never dead before; fb   59 s n 6 over  4.5 s {'Brew': 4, 'Outlaw': 1, 'Arms': 1} 
+5 never dead before; fb  124 s n12 over 10.7 s {'Arms': 1, 'Brew': 11} 
+5 never dead before; fb  189 s n12 over 11.5 s {'Brew': 11, 'Outlaw': 1} 
+5 never dead before; fb  255 s n12 over 10.4 s {'Brew': 12} 
+5 never dead before; fc   59 s n 6 over  4.9 s {'Brew': 6} 
+4 never dead before; fc  126 s n12 over 10.0 s {'Brew': 12} 
+4 never dead before; fc  189 s n12 over 10.6 s {'Brew': 12} 
+4 never dead before; fc  255 s n12 over 10.8 s {'Brew': 12} 
+4 never dead before; fc  319 s n12 over 12.0 s {'Brew': 12} 
+4 never dead before; fd   60 s n 6 over  4.1 s {'Brew': 6} (tank dead)
+3 never dead before; fd  125 s n12 over 10.1 s {'Brew': 12} (tank dead)
+5 never dead before; fe   60 s n 6 over  4.4 s {'Brew': 6} 
+5 never dead before; fe  125 s n12 over  9.6 s {'Brew': 12} 
+3 never dead before; fe  190 s n12 over 10.7 s {'Arms': 5, 'Resto': 4, 'Outlaw': 3} (tank dead)
+5 never dead before; ff   59 s n 6 over  5.2 s {'Brew': 5, 'Outlaw': 1} 
+4 never dead before; ff  123 s n12 over 11.6 s {'Arms': 2, 'Brew': 9, 'Feral': 1} (tank dead)
+4 never dead before; ff  189 s n12 over 11.3 s {'Brew': 10, 'Arms': 2} (tank dead)
+3 never dead before; ff  256 s n12 over  9.1 s {'Brew': 12} (tank dead)
+3 never dead before; ff  320 s n12 over  9.8 s {'Brew': 12} (tank dead)
+5 never dead before; fh   60 s n 6 over  4.3 s {'Brew': 6} 
+5 never dead before; fh  126 s n12 over  9.9 s {'Brew': 12} 
+5 never dead before; fh  190 s n12 over 10.3 s {'Brew': 12} 
+5 never dead before; fh  254 s n12 over 10.7 s {'Brew': 12} 
+5 never dead before; fg   60 s n 6 over  4.6 s {'Brew': 6} 
+parties 9, Furies 21 with the tank alive; Echoes stopped 210: tank 204 (97 %), healer 0 (0 %), dealer 6 (3 %) | after the tank's death 78
+tank's share a Fury: median 100 %, least 67 %
+Furies with four or five members who had not died: Echoes 210: tank 204 (97 %), healer 0 (0 %), dealer 6 (3 %)
+by the plan: {'dealer clear': 3, 'dealer neither': 3, 'tank assigned': 195, 'tank neither': 3, 'tank waiting': 6}
+a hit, % of maximum health, median: {'tank': 12, 'dealer': 42, 'healer': 15}
+hits within 8 s of the member's last: {'tank': 238, 'dealer': 8, 'healer': 3} ; own defensive running at it: {'dealer no': 3, 'dealer yes': 5, 'healer yes': 3, 'tank no': 150, 'tank yes': 88}
+screams from an Echo that got through: 0 ; from a Forceful Slam nobody soaked: 3 | deaths with Echoing Fury in the last 8 s: 0 ; killing blow Echoing Fury (encounter_death): 0

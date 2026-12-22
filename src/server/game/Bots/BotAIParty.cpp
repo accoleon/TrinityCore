@@ -494,6 +494,8 @@ void BotAI::UpdateInstanceParty()
     {
         if (_carriedActive && _carriedHasSpot && !_carriedMoving && !_hazardAvoidActive && !BotRecoveryOrders::Owns(me))
             RefreshCarriedTarget(anchor);
+        else if (_blockHolds)
+            StrikeFromHeldSpot(anchor);
         return;
     }
 

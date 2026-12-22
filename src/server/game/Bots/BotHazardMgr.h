@@ -1007,6 +1007,7 @@ namespace BotHazard
         float InterceptRange = 0.0f;
         float TargetReach = 0.0f;
         uint8 PreparePowerPct = 0;      // the summoner's power at which the still creatures already count as runners
+        uint32 HitSpellId = 0;          // what the player it stops on takes (0: not known)
     };
 
     /// `bot_boss_arena`: the floor a boss encounter is fought on (`HasCentre` false: the boss's home position).
@@ -1028,71 +1029,21 @@ namespace BotHazard
     bool HasCreatureChargeRows();
     std::vector<uint32> GetCreatureChargeEntries();
 
-    /// The charge-block plan's inputs (geometry only): a charging creature and a bot that can stand in its way.
-    struct ChargeRunner
+    /// A charge the party's plan (`BotChargePlan`) expects a member to take: the summoner declares it for the member's
+    /// projected loss and its defensives.
+    struct ChargeHit
     {
-        ObjectGuid Guid;
-        CreatureChargeRow const* Row = nullptr;
-        float X = 0.0f;
-        float Y = 0.0f;
-        float TargetX = 0.0f;
-        float TargetY = 0.0f;
-        float Speed = 0.0f;             // yd/s
-        float Reach = 0.0f;             // the runner's and a player's combat reach, added to InterceptRange
-    };
-
-    struct ChargeBlocker
-    {
-        ObjectGuid Guid;
-        float X = 0.0f;
-        float Y = 0.0f;
-        float Speed = 0.0f;             // yd/s
-        bool HasAnchor = false;         // the healer: the spot stays within AnchorRange of the anchor (the tank)
-        float AnchorX = 0.0f;
-        float AnchorY = 0.0f;
-        float AnchorRange = 0.0f;
-        bool HasArena = false;          // a boss encounter's arena: the spot stays inside it
-        float ArenaX = 0.0f;
-        float ArenaY = 0.0f;
-        float ArenaRadius = 0.0f;
-        bool First = false;             // the tank while nothing swings at it: a charge another blocker need not take is its
-    };
-
-    struct ChargeAssignment
-    {
-        ObjectGuid Blocker;
+        ObjectGuid Member;
         ObjectGuid Runner;
-        uint32 RunnerIndex = 0;
-        float X = 0.0f;                 // where the blocker stands: on the runner's path
-        float Y = 0.0f;
-        float BlockerSec = 0.0f;        // the blocker's walk there
-        float RunnerSec = 0.0f;         // the runner's run there
-        float TargetYd = 0.0f;          // the spot's distance to the target
-        bool Late = false;              // no spot on the path the blocker reaches first: the least late one
-        uint32 Covers = 1;              // the runners the spot stops (the cover pass)
+        ObjectGuid Summoner;
+        uint32 SpellId = 0;
+        int64 LandsAtMs = 0;            // game time
     };
-
-    /// Where the blockers wait for the charges, close to the target the paths converge on: each wait spot is
-    /// at a bearing (from the target) that covers the most still creatures (\a field) a blocker there reaches across
-    /// the path of, `WaitYd` from the target, outside every \a keepOut shape (the still creatures' reach) and inside the
-    /// blocker's arena. One spot per blocker, the blockers matched to the spots nearest first. With a `First` blocker it takes
-    /// the spot that covers the most, and nobody waits beyond the spots that cover the whole field. The assignment's
-    /// RunnerIndex is unused, Covers is the field creatures its bearing covers.
-    struct ChargeWaitQuery
-    {
-        CreatureChargeRow const* Row = nullptr;
-        float TargetX = 0.0f;
-        float TargetY = 0.0f;
-        float Reach = 0.0f;             // the runner's and a player's combat reach
-        std::vector<std::pair<float, float>> Field;
-        std::vector<EscapeShape> KeepOut;
-    };
-    std::vector<ChargeAssignment> PlanChargeWaits(ChargeWaitQuery const& query, std::vector<ChargeBlocker> const& blockers);
-
-    /// The cover pass first: each free blocker in turn takes the spot (on a runner's remaining path) that stops the most
-    /// runners it reaches ahead of - near the target the paths converge, so one spot stops several. The runners left
-    /// get the remaining blockers, least late first (Late). A `First` blocker takes its spot before the others are asked.
-    std::vector<ChargeAssignment> PlanChargeBlocks(std::vector<ChargeRunner> const& runners, std::vector<ChargeBlocker> const& blockers);
+    /// Replaces the charges expected by \a group's members.
+    void SetChargeHits(ObjectGuid const& group, std::vector<ChargeHit> hits);
+    /// The charges still to land that \a member takes / that the creatures of \a summoner deal.
+    std::vector<ChargeHit> ChargeHitsOn(ObjectGuid const& member);
+    std::vector<ChargeHit> ChargeHitsFrom(ObjectGuid const& summoner);
 
     /// Shared per-party scan counters: scans run vs reused.
     struct ScanStats

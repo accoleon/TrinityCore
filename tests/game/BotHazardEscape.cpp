@@ -614,54 +614,6 @@ TEST_CASE("A front arc hits a member inside the caster's body whatever its beari
     CHECK_FALSE(FrontArcHits(half + 0.01f, half, 10.0f, 2.0f));
 }
 
-TEST_CASE("Charge blocks: a First blocker takes the spot that covers the most, and nobody waits beyond full coverage", "[bothazard]")
-{
-    CreatureChargeRow row;
-    row.InterceptRange = 3.0f;
-    row.TargetReach = 3.0f;
-    auto guid = [](uint64 low) { ObjectGuid g; g.SetRawValue(1, low); return g; };
-    auto blockersAt = [&](bool first)
-    {
-        std::vector<ChargeBlocker> blockers(5);
-        for (uint32 i = 0; i < blockers.size(); ++i)
-        {
-            blockers[i].Guid = guid(i + 1);
-            blockers[i].X = i ? 4.0f : -12.0f;      // the first one stands furthest from the field's side
-            blockers[i].Y = float(i);
-            blockers[i].Speed = 7.0f;
-        }
-        blockers[0].First = first;
-        return blockers;
-    };
-
-    // Two still creatures close together on one side of the target, one apart from them.
-    ChargeWaitQuery query;
-    query.Row = &row;
-    query.Reach = 2.0f;
-    query.Field = { { 30.0f, 0.0f }, { 30.0f, 3.0f }, { -5.0f, 30.0f } };
-    std::vector<ChargeAssignment> const plain = PlanChargeWaits(query, blockersAt(false));
-    std::vector<ChargeAssignment> const first = PlanChargeWaits(query, blockersAt(true));
-    CHECK(first.size() < plain.size());
-    auto const tank = std::find_if(first.begin(), first.end(), [&](ChargeAssignment const& a) { return a.Blocker == guid(1); });
-    REQUIRE(tank != first.end());
-    CHECK(tank->X > 0.0f);          // on the pair's side
-    CHECK(tank->Covers == 2);
-
-    std::vector<ChargeRunner> runners(2);
-    for (uint32 i = 0; i < runners.size(); ++i)
-    {
-        runners[i].Guid = guid(100 + i);
-        runners[i].Row = &row;
-        runners[i].X = 40.0f;
-        runners[i].Y = 3.0f * i;
-        runners[i].Speed = 8.0f;
-        runners[i].Reach = 2.0f;
-    }
-    std::vector<ChargeAssignment> const blocks = PlanChargeBlocks(runners, blockersAt(true));
-    REQUIRE_FALSE(blocks.empty());
-    CHECK(blocks.front().Blocker == guid(1));
-}
-
 TEST_CASE("Moving hazard: a wandering creature counts for a bot in its way, not for one beside or behind it", "[bothazard]")
 {
     TravelLine const line = TravelTo(0.0f, 0.0f, 20.0f, 0.0f);
