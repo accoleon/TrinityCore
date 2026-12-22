@@ -2,6 +2,7 @@
 #include "BotStageMgr.h"
 #include "MythicPlusMgr.h"
 #include "BotConfig.h"
+#include "BotCrossOrders.h"
 #include "BotGearMgr.h"
 #include "BotLfgMgr.h"
 #include "BotGuideMgr.h"
@@ -2388,6 +2389,13 @@ bool BotStageMgr::StageAfterBoss(Player* leader, uint32 encounter, std::string& 
         reply = "not in an instance with a script";
         return false;
     }
+    // The server's own teleport at the end of a crossing would take the member back from where it is placed.
+    for (Player const* const member : PartyOn(leader))
+        if (BotCrossOrders::IsCrossing(member))
+        {
+            reply = Trinity::StringFormat("{} is crossing a nav link: ask again when it is across", member->GetName());
+            return false;
+        }
     BotStageAction clear;
     std::string why;
     if (!OpenBossesBefore(map, script, leader, encounter, clear.Cleared, why))
