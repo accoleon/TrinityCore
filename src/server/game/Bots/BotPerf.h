@@ -218,6 +218,11 @@ namespace BotPerf
         BotLoginBeforeMap,      // WorldSession::HandlePlayerLogin's SendInitialPacketsBeforeAddToMap, every login (world thread)
         BotLoginAddMap,         // WorldSession::HandlePlayerLogin's Map::AddPlayerToMap, every login (world thread)
         BotLoginAfterMap,       // WorldSession::HandlePlayerLogin's SendInitialPacketsAfterAddToMap, every login (world thread)
+        PathSearch,             // PathGenerator::CalculatePath of a bot, every search of one call (map threads); acted = the path is incomplete or none
+        PathWide,               // PathGenerator::SearchLongPath, one call; acted = it reached the end
+        EscapeSpot,             // EscapeSpotUsable, one spot; acted = refused without a path search (PathGenerator::MayReachWithin)
+        HazardAvoid,            // BotAI::UpdateCombatHazardAvoidance, one bot update: every spot it asks
+        FloorRound,             // BotPullApproachOrders::FloorRound, one search over the floor; acted = it found a way
         COUNT
     };
 

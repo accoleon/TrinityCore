@@ -211,3 +211,34 @@ TEST_CASE("Way: a member stands longer before a patrol and in a closed pocket th
     CHECK(HOLD_POCKET_MS < WALKED_MAX_MS);
     CHECK(HOLD_PATROL_MS < WALKED_MAX_MS);
 }
+
+TEST_CASE("Way: the search over the floor tests its long legs in parts", "[botway]")
+{
+    using namespace BotPullApproach;
+    uint32 asked = 0;
+    // An open way of 900 yards with a corner in it.
+    FloorStep const bent = [&asked](Point, Floor const&, Point to, Floor& end)
+    {
+        ++asked;
+        end.Z = 0.0f;
+        return std::fabs(to.second) < 6.0f || to.first > 880.0f;
+    };
+    Point const from{ 0.0f, 0.0f };
+    Point const to{ 890.0f, 60.0f };
+    RoundConfig unlimited = BotWayRules::FloorSearch();
+    unlimited.MaxLegCells = 0;
+    RoundWay const whole = Round(from, 0.0f, to, {}, bent, unlimited);
+    uint32 const wholeAsked = asked;
+    asked = 0;
+    RoundWay const parts = Round(from, 0.0f, to, {}, bent, BotWayRules::FloorSearch());
+    REQUIRE(whole.Found);
+    REQUIRE(parts.Found);
+    REQUIRE(asked < wholeAsked / 2);
+    REQUIRE(parts.Length == Catch::Approx(whole.Length).margin(3.0f));
+    Point last = from;
+    for (WalkPoint const& point : parts.Waypoints)
+    {
+        REQUIRE(std::hypot(point.X - last.first, point.Y - last.second) <= 90.0f * 3.0f * 1.4143f + 0.1f);
+        last = { point.X, point.Y };
+    }
+}

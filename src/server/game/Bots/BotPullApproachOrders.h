@@ -143,8 +143,9 @@ public:
     /// The seconds until \a tank, the puller of \a run's gather, stands at its `Party` stand: over the creatures it has still to draw and
     /// back (`BotPullApproach::DrawSec`), on the walk back its way left.
     static float PullerStandSec(Player* tank, BotDungeonMgr::Run const& run);
-    /// How the navmesh leads \a walker from one point straight to the next, for `BotPullApproach::Round`.
-    static BotPullApproach::FloorStep FloorSteps(Player* walker);
+    /// \a walker's way over the floor from where it stands to \a to round every disk (`BotPullApproach::Round`), with a member's limits
+    /// (`BotWayRules::FloorSearch`).
+    static BotPullApproach::RoundWay FloorRound(Player* walker, BotPullApproach::Point to, std::vector<BotPullApproach::Threat> const& disks);
     /// The seconds into its fight at which \a creature's SmartAI first summons such a creature at the earliest; 0 when not timed.
     static float FirstSummonSec(Creature const* creature);
     /// The point nearest the \a centres, in order, on rings round each (from \a minYd), on ground and in the centre's sight,

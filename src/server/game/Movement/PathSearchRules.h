@@ -1,0 +1,130 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef TRINITYCORE_PATH_SEARCH_RULES_H
+#define TRINITYCORE_PATH_SEARCH_RULES_H
+
+#include <algorithm>
+#include <cmath>
+#include <cstddef>
+#include <unordered_set>
+#include <vector>
+
+/// When a path search is not run because its answer is known, on plain values so it is tested offline (`PathGenerator`).
+namespace PathSearchRules
+{
+    struct Spot
+    {
+        float X = 0.0f;
+        float Y = 0.0f;
+    };
+
+    /// A polygon's bounds seen from above.
+    struct Box
+    {
+        float MinX = 0.0f;
+        float MinY = 0.0f;
+        float MaxX = 0.0f;
+        float MaxY = 0.0f;
+    };
+
+    inline float YardsTo(Box const& box, Spot at)
+    {
+        return std::hypot(std::max({ box.MinX - at.X, at.X - box.MaxX, 0.0f }), std::max({ box.MinY - at.Y, at.Y - box.MaxY, 0.0f }));
+    }
+
+    /// No way from \a from to \a to through \a box is shorter than this.
+    inline float LeastWayYd(Box const& box, Spot from, Spot to)
+    {
+        return YardsTo(box, from) + YardsTo(box, to);
+    }
+
+    /// Whether a second search, which differs from the first only in what it does with liquid polygons, can answer otherwise: the first
+    /// one asked about a liquid polygon, or it kept a part of an older corridor.
+    constexpr bool LiquidSearchDiffers(bool liquidMet, bool fromNothing)
+    {
+        return liquidMet || !fromNothing;
+    }
+
+    /// Whether the search without the closed doors' cost can reach an end the search with it did not. The cost closes no way, so a
+    /// search that stopped short with nodes to spare has seen every polygon the start is joined to.
+    constexpr bool PlainSearchDiffers(bool failed, bool partial, bool outOfNodes)
+    {
+        return failed || (partial && outOfNodes);
+    }
+
+    enum class Reach : unsigned char
+    {
+        Yes,
+        No,
+        Unknown,    // more than the budget's polygons
+    };
+
+    /// Whether a way of at most \a maxYd can lead from \a start to \a end: the polygons joined to \a start that such a way can touch.
+    /// \a boxOf gives a polygon's Box, \a eachNext calls its second argument with every polygon the first one leads to.
+    template <typename Ref, typename BoxOf, typename EachNext>
+    Reach ReachesWithin(Ref start, Ref end, Spot from, Spot to, float maxYd, std::size_t maxPolys, BoxOf&& boxOf, EachNext&& eachNext)
+    {
+        if (start == end)
+            return Reach::Yes;
+        std::unordered_set<Ref> seen{ start };
+        std::vector<Ref> open{ start };
+        for (std::size_t i = 0; i < open.size(); ++i)
+        {
+            Ref const at = open[i];     // a copy: the vector grows below
+            eachNext(at, [&](Ref next)
+            {
+                if (seen.insert(next).second && (next == end || LeastWayYd(boxOf(next), from, to) <= maxYd))
+                    open.push_back(next);
+            });
+            if (seen.contains(end))
+                return Reach::Yes;
+            if (open.size() > maxPolys)
+                return Reach::Unknown;
+        }
+        return Reach::No;
+    }
+
+    /// Whether \a start is joined to \a end, asked from \a end: No when \a end lies on a part of at most \a maxPolys polygons without \a start.
+    /// \a whole answers whether everything that leads to a polygon is known (no tile beside it is missing, no one-way link lands on it).
+    template <typename Ref, typename Whole, typename EachNext>
+    Reach JoinedFromEnd(Ref start, Ref end, std::size_t maxPolys, Whole&& whole, EachNext&& eachNext)
+    {
+        if (start == end)
+            return Reach::Yes;
+        std::unordered_set<Ref> seen{ end };
+        std::vector<Ref> open{ end };
+        for (std::size_t i = 0; i < open.size(); ++i)
+        {
+            Ref const at = open[i];
+            if (!whole(at))
+                return Reach::Unknown;
+            eachNext(at, [&](Ref next)
+            {
+                if (seen.insert(next).second)
+                    open.push_back(next);
+            });
+            if (seen.contains(start))
+                return Reach::Yes;
+            if (open.size() > maxPolys)
+                return Reach::Unknown;
+        }
+        return Reach::No;
+    }
+}
+
+#endif // TRINITYCORE_PATH_SEARCH_RULES_H

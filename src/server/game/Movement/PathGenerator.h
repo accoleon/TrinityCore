@@ -47,6 +47,13 @@ public:
         dtPolyRef const prevRef, dtMeshTile const* prevTile, dtPoly const* prevPoly,
         dtPolyRef const curRef, dtMeshTile const* curTile, dtPoly const* curPoly,
         dtPolyRef const nextRef, dtMeshTile const* nextTile, dtPoly const* nextPoly) const override;
+    bool passFilter(dtPolyRef const ref, dtMeshTile const* tile, dtPoly const* poly) const override;
+
+    // Whether a magma, slime or NAV_BOT_LIQUID_HAZARD polygon was asked about since ForgetLiquid, allowed or not: when none
+    // was, the same search with those polygons allowed is the same search.
+    bool LiquidMet() const { return _liquidMet; }
+    void ForgetLiquid() { _liquidMet = false; }
+    void NoteLiquid(bool met) { _liquidMet = _liquidMet || met; }
 
     // The map whose closed doors the search pays for (nullptr: none), and the mover's phase; clears the door met.
     void SetDoors(Map const* map, PhaseShift const* phaseShift) { _map = map; _phaseShift = phaseShift; _doorMet = nullptr; }
@@ -68,6 +75,7 @@ private:
     PhaseShift const* _phaseShift = nullptr;
     mutable GameObject const* _doorMet = nullptr;
     float _liquidCost = 1.0f;
+    mutable bool _liquidMet = false;
     std::vector<uint64> const* _avoid = nullptr;
 };
 
@@ -243,6 +251,18 @@ class TC_GAME_API PathGenerator
         IslandFlood FloodIsland(G3D::Vector3 const& start, uint32 maxPolys) const;
         uint64 PolyOf(G3D::Vector3 const& point) const;
 
+        // False when CalculatePath from the owner's place to the destination cannot answer a complete path of at most \a maxYd: the end
+        // is off the navmesh, or no polygons that such a path could touch join the start to it (PathSearchRules::ReachesWithin). True when
+        // it may (the path has to be searched). Asked of a player's generator before its first path; it costs a few dozen polygons
+        // where the search for an end behind a wall costs the whole node pool several times.
+        bool MayReachWithin(float destX, float destY, float destZ, float maxYd);
+        // Whether \a end lies on a small part of the navmesh (SMALL_PART_POLYS) that nothing joins to \a start: no search, however wide,
+        // reaches it.
+        bool EndIsCutOff(G3D::Vector3 const& start, G3D::Vector3 const& end) const;
+        // LongPathResult::OffIsland's test of the start's side alone: its whole island has at most \a maxPolys polygons and borders no
+        // unloaded tile. Ends at the first unloaded tile.
+        bool OnClosedIsland(G3D::Vector3 const& start, uint32 maxPolys) const;
+
         // shortens the path until the destination is the specified distance from the target point
         void ShortenPathUntilDist(G3D::Vector3 const& target, float dist);
 
@@ -322,6 +342,7 @@ class TC_GAME_API PathGenerator
         // Whether the door-cost corridor of this findPath result needs the plain re-search (PlainResearch).
         bool NeedsPlainResearch(dtStatus status, uint32 polyCount) const;
         bool _corridorReused = false;       // the last BuildPolyPath kept part of the previous corridor (the start poly was on it)
+        bool _builtFromNothing = false;     // the last BuildPolyPath started without an older corridor
         bool _plainSearched = false;        // the last BuildPolyPath ran the plain re-search (PlainPathDoor is not run again)
         GameObject const* _plainDoor = nullptr; // the closed door the re-search's corridor crosses when it did not reach (PlainPathDoor's answer)
         // The first closed door on the straight path along \a polys, nullptr when none.

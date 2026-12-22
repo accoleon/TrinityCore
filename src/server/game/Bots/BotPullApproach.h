@@ -294,6 +294,9 @@ namespace BotPullApproach
         float SlackYd = 40.0f;
         float InsideCost = 0.0f;        // 0: no disk is entered; else what a yard inside one costs beside a yard outside
         uint32 MaxSteps = 3400;         // floor steps of one search: the longest ways between two pulls take fewer, a search that asks more finds none
+        /// The most cells between two waypoints (0: any). Each longer leg is tested from its start again, so the test of an open way
+        /// grows with the square of its length; a limit adds a waypoint on the line.
+        uint32 MaxLegCells = 0;
         float ReachYd = 0.0f;           // the way ends this near the destination, where \a sees holds; 0: at it
         std::function<bool(Point at, Floor const& floor)> Sees = {};   // whether the destination is seen from there (unset: it is)
         /// Whether the pathfinder's own walk between two waypoints keeps clear (unset: it does). Where it does not, a nearer waypoint is

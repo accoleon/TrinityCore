@@ -229,6 +229,11 @@ char const* Name(Id id)
         case Id::BotLoginBeforeMap:      return "bot_login_before_map";
         case Id::BotLoginAddMap:         return "bot_login_add_map";
         case Id::BotLoginAfterMap:       return "bot_login_after_map";
+        case Id::PathSearch:             return "path_search";
+        case Id::PathWide:               return "path_wide";
+        case Id::EscapeSpot:             return "escape_spot";
+        case Id::HazardAvoid:            return "hazard_avoid";
+        case Id::FloorRound:             return "floor_round";
         case Id::COUNT:                 break;
     }
     return "unknown";

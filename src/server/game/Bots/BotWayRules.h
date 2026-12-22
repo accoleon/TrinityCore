@@ -86,6 +86,7 @@ namespace BotWayRules
         config.MarginYd = 80.0f;
         config.MaxStretch = 4.0f;
         config.MaxSteps = 6000;
+        config.MaxLegCells = 90;
         return config;
     }
 

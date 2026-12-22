@@ -576,8 +576,7 @@ bool BotCarryOrders::WaypointRound(Player* bot, float x, float y, float z, float
         std::vector<BotPullApproach::Threat> disks = onFloor(std::min(bot->GetPositionZ(), z), std::max(bot->GetPositionZ(), z));
         for (BotPullApproach::Threat& disk : disks)
             disk.Radius = std::min(disk.Radius, std::max(0.0f, std::hypot(disk.X - from.first, disk.Y - from.second) - 0.1f));
-        BotPullApproach::RoundWay const way = BotPullApproach::Round(from, bot->GetPositionZ(), to, disks, BotPullApproachOrders::FloorSteps(bot),
-            BotWayRules::FloorSearch());
+        BotPullApproach::RoundWay const way = BotPullApproachOrders::FloorRound(bot, to, disks);
         for (BotPullApproach::WalkPoint const& p : way.Waypoints)
             if (way.Found && std::hypot(p.X - from.first, p.Y - from.second) > CARRY_ROUND_REACHED_YD)
             {

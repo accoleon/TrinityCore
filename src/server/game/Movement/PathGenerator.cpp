@@ -34,6 +34,7 @@
 #include "Player.h"
 #include "WorldSession.h"
 #include "Metric.h"
+#include "PathSearchRules.h"
 #include "PhasingHandler.h"
 #include "SpellAuraEffects.h"
 #include "SpellAuras.h"
@@ -41,6 +42,8 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <optional>
+#include <unordered_map>
 #include <vector>
 
 namespace
@@ -63,6 +66,81 @@ namespace
 static constexpr float LIQUID_HAZARD_COST = 25.0f;
 // An end farther than this from its poly is far from the navmesh (PATHFIND_FARFROMPOLY_END).
 static constexpr float FAR_FROM_POLY_YD = 7.0f;
+// A walk starts and ends on the nearest polygon and cuts its corners by SMOOTH_PATH_SLOP: what it can be shorter than the way
+// between its two points.
+static constexpr float REACH_SLACK_YD = 5.0f;
+static constexpr std::size_t REACH_POLYS = 512;
+// The most polygons of a part of the navmesh that is searched whole from the end's side.
+static constexpr std::size_t SMALL_PART_POLYS = 1024;
+
+namespace
+{
+    // Calls \a found with the neighbour tile's coordinates for each border edge of the polygon that leads into a tile the navmesh
+    // does not hold, until it returns false.
+    template <typename Found>
+    void EachUnloadedEdge(dtNavMesh const* navMesh, dtMeshTile const* tile, dtPoly const* poly, Found&& found)
+    {
+        if (poly->getType() == DT_POLYTYPE_OFFMESH_CONNECTION)
+            return;
+        for (int j = 0; j < int(poly->vertCount); ++j)
+        {
+            if (!(poly->neis[j] & DT_EXT_LINK))
+                continue;
+            bool linked = false;
+            for (unsigned int k = poly->firstLink; k != DT_NULL_LINK && !linked; k = tile->links[k].next)
+                linked = tile->links[k].edge == j;
+            if (linked)
+                continue;
+            int nx = tile->header->x, ny = tile->header->y;
+            switch (poly->neis[j] & 0xff)
+            {
+                case 0: ++nx; break;
+                case 2: ++ny; break;
+                case 4: --nx; break;
+                case 6: --ny; break;
+                default: continue;
+            }
+            dtMeshTile const* neighbours[4];
+            if (navMesh->getTilesAt(nx, ny, neighbours, 4) > 0)
+                continue;               // the neighbour tile is loaded: a real edge at the seam
+            if (!found(nx, ny))
+                return;
+        }
+    }
+
+    // Whether an off-mesh link that leads one way only starts in the tile or one beside it (a link lands at most one tile away).
+    bool HasOneWayLinkNear(dtNavMesh const* navMesh, dtMeshTile const* tile)
+    {
+        for (int dx = -1; dx <= 1; ++dx)
+            for (int dy = -1; dy <= 1; ++dy)
+            {
+                dtMeshTile const* tiles[4];
+                int const count = navMesh->getTilesAt(tile->header->x + dx, tile->header->y + dy, tiles, 4);
+                for (int i = 0; i < count; ++i)
+                    for (int k = 0; k < tiles[i]->header->offMeshConCount; ++k)
+                        if (!(tiles[i]->offMeshCons[k].flags & DT_OFFMESH_CON_BIDIR))
+                            return true;
+            }
+        return false;
+    }
+
+    template <typename Next>
+    void EachNextPoly(dtNavMesh const* navMesh, dtQueryFilter const& filter, dtPolyRef ref, Next&& next)
+    {
+        dtMeshTile const* tile = nullptr;
+        dtPoly const* poly = nullptr;
+        if (dtStatusFailed(navMesh->getTileAndPolyByRef(ref, &tile, &poly)))
+            return;
+        for (unsigned int k = poly->firstLink; k != DT_NULL_LINK; k = tile->links[k].next)
+        {
+            dtPolyRef const other = tile->links[k].ref;
+            dtMeshTile const* otherTile = nullptr;
+            dtPoly const* otherPoly = nullptr;
+            if (other && dtStatusSucceed(navMesh->getTileAndPolyByRef(other, &otherTile, &otherPoly)) && filter.passFilter(other, otherTile, otherPoly))
+                next(other);
+        }
+    }
+}
 
 PathGenerator::PathGenerator(WorldObject const* owner) :
     _polyLength(0), _type(PATHFIND_BLANK), _useStraightPath(false),
@@ -134,6 +212,18 @@ bool PathGenerator::CalculatePath(float srcX, float srcY, float srcZ, float dest
     }
 
     _shortcutCause = "none";
+    struct SearchPerf
+    {
+        PathGenerator const& Path;
+        std::optional<BotPerf::Scope> Scope;
+        ~SearchPerf()
+        {
+            if (Scope && (Path._type & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE)))
+                BotPerf::CountActed(BotPerf::Id::PathSearch);
+        }
+    } searchPerf{ *this, {} };
+    if (Player const* const player = _source->ToPlayer(); player && player->GetSession() && player->GetSession()->IsBotSession())
+        searchPerf.Scope.emplace(BotPerf::Id::PathSearch);
     UpdateFilter();
 
     // The search pays for crossing a closed door of the mover's own map (PathDoorFilter).
@@ -247,7 +337,8 @@ bool PathGenerator::NeedsPlainResearch(dtStatus status, uint32 polyCount) const
 {
     // A corridor cut to the polygon budget (DT_BUFFER_TOO_SMALL) whose search did reach the end is not partial: it is the
     // door-cost route's first polygons, and the plain search would answer no better.
-    return _filter.HasDoors() && _filter.GetDoorMet() && (dtStatusFailed(status) || !polyCount || (status & DT_PARTIAL_RESULT));
+    return _filter.HasDoors() && _filter.GetDoorMet() && PathSearchRules::PlainSearchDiffers(dtStatusFailed(status) || !polyCount,
+        (status & DT_PARTIAL_RESULT) != 0, (status & DT_OUT_OF_NODES) != 0);
 }
 
 bool PathGenerator::PlainResearch(dtPolyRef startPoly, dtPolyRef endPoly, float const* startPoint, float const* endPoint, dtPolyRef* polys,
@@ -256,7 +347,9 @@ bool PathGenerator::PlainResearch(dtPolyRef startPoly, dtPolyRef endPoly, float 
     _plainSearched = true;
     if (!maxPolys || maxPolys > MAX_PATH_LENGTH)
         return false;
-    dtQueryFilter const plain = _filter;    // the base filter: the NAV_* flags, no door cost
+    PathDoorFilter plain = _filter;     // the NAV_* flags, no door cost
+    plain.SetDoors(nullptr, nullptr);
+    plain.SetLiquidCost(1.0f);
     dtPolyRef found[MAX_PATH_LENGTH];
     int foundCount = 0;
     dtStatus foundStatus;
@@ -264,6 +357,7 @@ bool PathGenerator::PlainResearch(dtPolyRef startPoly, dtPolyRef endPoly, float 
         BotPerf::Scope const plainScope(BotPerf::Id::PathDoorPlain);
         foundStatus = _navMeshQuery->findPath(startPoly, endPoly, startPoint, endPoint, &plain, found, &foundCount, int(maxPolys));
     }
+    _filter.NoteLiquid(plain.LiquidMet());
     if (dtStatusFailed(foundStatus) || foundCount < 1 || found[foundCount - 1] != endPoly)
     {
         // The door-cost corridor stays; whether it went around a door is this plain corridor's answer (PlainPathDoor).
@@ -276,6 +370,13 @@ bool PathGenerator::PlainResearch(dtPolyRef startPoly, dtPolyRef endPoly, float 
     polyCount = uint32(foundCount);
     status = foundStatus;
     return true;
+}
+
+bool PathDoorFilter::passFilter(dtPolyRef const ref, dtMeshTile const* tile, dtPoly const* poly) const
+{
+    if (poly->flags & (NAV_BOT_LIQUID_HAZARD | NAV_MAGMA_SLIME))
+        _liquidMet = true;
+    return dtQueryFilter::passFilter(ref, tile, poly);
 }
 
 float PathDoorFilter::getCost(float const* pa, float const* pb,
@@ -597,6 +698,8 @@ void PathGenerator::BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 con
 {
     // *** getting start/end poly logic ***
 
+    _builtFromNothing = !_polyLength;
+    _filter.ForgetLiquid();
     float distToStartPoly, distToEndPoly;
     float startPoint[VERTEX_SIZE] = {startPos.y, startPos.z, startPos.x};
     float endPoint[VERTEX_SIZE] = {endPos.y, endPos.z, endPos.x};
@@ -1421,8 +1524,11 @@ void PathGenerator::RetryAcrossLiquid(G3D::Vector3 const& start, G3D::Vector3 co
     {
         _filter.setExcludeFlags(_filter.getExcludeFlags() & ~uint16(NAV_BOT_LIQUID_HAZARD));
         _filter.SetLiquidCost(LIQUID_HAZARD_COST);
-        _polyLength = 0;
-        BuildPolyPath(start, dest);
+        if (PathSearchRules::LiquidSearchDiffers(_filter.LiquidMet(), _builtFromNothing))
+        {
+            _polyLength = 0;
+            BuildPolyPath(start, dest);
+        }
     }
 
     // A bot's corridor that still stops short, with magma/slime polys kept out (a navmesh venom strip across a room's
@@ -1444,8 +1550,21 @@ void PathGenerator::RetryAcrossLiquid(G3D::Vector3 const& start, G3D::Vector3 co
     _filter.setIncludeFlags(includeFlags | NAV_MAGMA_SLIME);
     _filter.setExcludeFlags(excludeFlags & ~uint16(NAV_BOT_LIQUID_HAZARD));
     _filter.SetLiquidCost(LIQUID_HAZARD_COST);
-    _polyLength = 0;
-    BuildPolyPath(start, dest);
+    // The first answer, kept for a crossing that is refused. One that was built on an older corridor is searched again instead.
+    bool const differs = PathSearchRules::LiquidSearchDiffers(_filter.LiquidMet(), _builtFromNothing);
+    bool const keepsFirst = _builtFromNothing;
+    std::vector<dtPolyRef> const firstPolys(_pathPolyRefs, _pathPolyRefs + _polyLength);
+    Movement::PointsArray const firstPoints = _pathPoints;
+    PathType const firstType = _type;
+    PolyDiag const firstDiag = _diag;
+    G3D::Vector3 const firstEnd = _actualEndPosition;
+    GameObject const* const firstPlainDoor = _plainDoor;
+    bool const firstPlainSearched = _plainSearched;
+    if (differs)
+    {
+        _polyLength = 0;
+        BuildPolyPath(start, dest);
+    }
 
     float lavaYards = 0.0f;
     for (std::size_t i = 1; i < _pathPoints.size() && lavaYards <= MAX_LAVA_CROSSING_YD; ++i)
@@ -1472,8 +1591,22 @@ void PathGenerator::RetryAcrossLiquid(G3D::Vector3 const& start, G3D::Vector3 co
     _filter.setIncludeFlags(includeFlags);
     _filter.setExcludeFlags(excludeFlags);
     _filter.SetLiquidCost(liquidCost);
-    _polyLength = 0;
-    BuildPolyPath(start, dest);
+    if (!differs)
+        return;
+    if (!keepsFirst)
+    {
+        _polyLength = 0;
+        BuildPolyPath(start, dest);
+        return;
+    }
+    std::copy(firstPolys.begin(), firstPolys.end(), _pathPolyRefs);
+    _polyLength = uint32(firstPolys.size());
+    _pathPoints = firstPoints;
+    _type = firstType;
+    _diag = firstDiag;
+    _actualEndPosition = firstEnd;
+    _plainDoor = firstPlainDoor;
+    _plainSearched = firstPlainSearched;
 }
 
 bool PathGenerator::OnLiquidPoly(float const* point, float allowedDist) const
@@ -2025,38 +2158,121 @@ PathGenerator::IslandFlood PathGenerator::FloodIsland(G3D::Vector3 const& start,
             res.Polys.insert(nref);
             stack.push_back(nref);
         }
-        if (poly->getType() == DT_POLYTYPE_OFFMESH_CONNECTION)
-            continue;
-        for (int j = 0; j < int(poly->vertCount); ++j)
-        {
-            if (!(poly->neis[j] & DT_EXT_LINK))
-                continue;
-            bool linked = false;
-            for (unsigned int k = poly->firstLink; k != DT_NULL_LINK; k = tile->links[k].next)
-                if (tile->links[k].edge == j)
-                {
-                    linked = true;
-                    break;
-                }
-            if (linked)
-                continue;
-            int nx = tile->header->x, ny = tile->header->y;
-            switch (poly->neis[j] & 0xff)
-            {
-                case 0: ++nx; break;
-                case 2: ++ny; break;
-                case 4: --nx; break;
-                case 6: --ny; break;
-                default: continue;
-            }
-            dtMeshTile const* neighbours[4];
-            if (_navMesh->getTilesAt(nx, ny, neighbours, 4) > 0)
-                continue;
-            ++res.UnloadedEdges;
-        }
+        EachUnloadedEdge(_navMesh, tile, poly, [&](int, int) { ++res.UnloadedEdges; return true; });
     }
     res.Complete = !overflow && !res.UnloadedEdges;
     return res;
+}
+
+bool PathGenerator::MayReachWithin(float destX, float destY, float destZ, float maxYd)
+{
+    Player const* const player = _source->ToPlayer();
+    G3D::Vector3 const start = PositionToVector3(_source->GetPosition());
+    G3D::Vector3 const dest(destX, destY, destZ);
+    // What CalculatePath answers without a search, or by other rules than a player's, it is asked.
+    if (!player || _polyLength || _useRaycast || !_navMesh || !_navMeshQuery || player->HasUnitState(UNIT_STATE_IGNORE_PATHFINDING)
+        || !Trinity::IsValidMapCoord(destX, destY, destZ) || !HaveTile(start) || !HaveTile(dest))
+        return true;
+    SetStartPosition(start);
+    SetEndPosition(dest);
+    UpdateFilter();
+    _filter.ForgetLiquid();
+    float startYd = 0.0f, endYd = 0.0f;
+    float const startPoint[VERTEX_SIZE] = { start.y, start.z, start.x };
+    float const endPoint[VERTEX_SIZE] = { dest.y, dest.z, dest.x };
+    dtPolyRef const startPoly = GetPolyByLocation(startPoint, &startYd);
+    dtPolyRef const endPoly = GetPolyByLocation(endPoint, &endYd);
+    if (startPoly == INVALID_POLYREF || endPoly == INVALID_POLYREF || _filter.LiquidMet())
+        return true;
+    // Far from the navmesh: a shortcut for a unit that flies, swims there or falls, else an incomplete path.
+    if (startYd > FAR_FROM_POLY_YD || endYd > FAR_FROM_POLY_YD)
+    {
+        G3D::Vector3 const& far = startYd > FAR_FROM_POLY_YD ? start : dest;
+        return player->CanFly() || player->IsFalling() || player->GetMap()->IsUnderWater(player->GetPhaseShift(), far.x, far.y, far.z);
+    }
+    auto const boxOf = [this](dtPolyRef ref)
+    {
+        dtMeshTile const* tile = nullptr;
+        dtPoly const* poly = nullptr;
+        _navMesh->getTileAndPolyByRefUnsafe(ref, &tile, &poly);
+        PathSearchRules::Box box{ FLT_MAX, FLT_MAX, -FLT_MAX, -FLT_MAX };
+        for (int i = 0; i < int(poly->vertCount); ++i)
+        {
+            float const* const vertex = &tile->verts[poly->verts[i] * VERTEX_SIZE];
+            box.MinX = std::min(box.MinX, vertex[2]);
+            box.MaxX = std::max(box.MaxX, vertex[2]);
+            box.MinY = std::min(box.MinY, vertex[0]);
+            box.MaxY = std::max(box.MaxY, vertex[0]);
+        }
+        return box;
+    };
+    auto const eachNext = [this](dtPolyRef ref, auto&& next) { EachNextPoly(_navMesh, _filter, ref, next); };
+    PathSearchRules::Reach const reach = PathSearchRules::ReachesWithin(startPoly, endPoly, PathSearchRules::Spot{ start.x, start.y },
+        PathSearchRules::Spot{ dest.x, dest.y }, maxYd + REACH_SLACK_YD, REACH_POLYS, boxOf, eachNext);
+    // A liquid polygon on the way: the search may cross it (RetryAcrossLiquid).
+    return reach != PathSearchRules::Reach::No || _filter.LiquidMet();
+}
+
+bool PathGenerator::EndIsCutOff(G3D::Vector3 const& start, G3D::Vector3 const& end) const
+{
+    dtPolyRef const startPoly = PolyOf(start);
+    dtPolyRef const endPoly = PolyOf(end);
+    if (startPoly == INVALID_POLYREF || endPoly == INVALID_POLYREF)
+        return false;
+    dtMeshTile const* asked = nullptr;
+    auto const whole = [&](dtPolyRef ref)
+    {
+        dtMeshTile const* tile = nullptr;
+        dtPoly const* poly = nullptr;
+        _navMesh->getTileAndPolyByRefUnsafe(ref, &tile, &poly);
+        if (tile != asked && HasOneWayLinkNear(_navMesh, tile))
+            return false;
+        asked = tile;
+        bool loaded = true;
+        EachUnloadedEdge(_navMesh, tile, poly, [&](int, int) { return loaded = false; });
+        return loaded;
+    };
+    auto const eachNext = [this](dtPolyRef ref, auto&& next) { EachNextPoly(_navMesh, _filter, ref, next); };
+    return PathSearchRules::JoinedFromEnd(startPoly, endPoly, SMALL_PART_POLYS, whole, eachNext) == PathSearchRules::Reach::No;
+}
+
+bool PathGenerator::OnClosedIsland(G3D::Vector3 const& start, uint32 maxPolys) const
+{
+    dtPolyRef const first = PolyOf(start);
+    if (first == INVALID_POLYREF)
+        return false;
+    std::unordered_map<unsigned int, std::vector<bool>> seen;   // by tile, by polygon
+    auto const isNew = [&](dtPolyRef ref)
+    {
+        unsigned int salt = 0, tileIndex = 0, polyIndex = 0;
+        _navMesh->decodePolyId(ref, salt, tileIndex, polyIndex);
+        std::vector<bool>& polys = seen[tileIndex];
+        if (polys.size() <= polyIndex)
+            polys.resize(polyIndex + 1);
+        if (polys[polyIndex])
+            return false;
+        polys[polyIndex] = true;
+        return true;
+    };
+    std::vector<dtPolyRef> open{ first };
+    isNew(first);
+    bool closed = true;
+    for (std::size_t i = 0; closed && i < open.size(); ++i)
+    {
+        dtPolyRef const at = open[i];
+        dtMeshTile const* tile = nullptr;
+        dtPoly const* poly = nullptr;
+        _navMesh->getTileAndPolyByRefUnsafe(at, &tile, &poly);
+        EachUnloadedEdge(_navMesh, tile, poly, [&](int, int) { return closed = false; });
+        EachNextPoly(_navMesh, _filter, at, [&](dtPolyRef next)
+        {
+            if (isNew(next))
+                open.push_back(next);
+        });
+        if (open.size() > maxPolys)
+            return false;
+    }
+    return closed;
 }
 
 PathGenerator::LongPathResult PathGenerator::SearchLongPath(G3D::Vector3 const& start, G3D::Vector3 const& end, uint32 maxNodes, uint32 maxPolys,
@@ -2089,6 +2305,7 @@ PathGenerator::LongPathResult PathGenerator::SearchLongPath(G3D::Vector3 const& 
             }
         }
     } const searchCost;
+    BotPerf::Scope const perfScope(BotPerf::Id::PathWide);
     LongPathResult res;
     if (path)
         path->clear();
@@ -2143,6 +2360,8 @@ PathGenerator::LongPathResult PathGenerator::SearchLongPath(G3D::Vector3 const& 
     res.Searched = query.getNodePool() ? query.getNodePool()->getNodeCount() : 0;
     res.Polys = nPolys;
     res.Reached = nPolys && polys[nPolys - 1] == endPoly;
+    if (res.Reached)
+        BotPerf::CountActed(BotPerf::Id::PathWide);
     // The searched polygons' border edges toward a tile the navmesh does not hold (its grid is not loaded): a search
     // bounded by such an edge has not seen the start's whole island.
     if (dtNodePool const* pool = query.getNodePool())
@@ -2155,34 +2374,10 @@ PathGenerator::LongPathResult PathGenerator::SearchLongPath(G3D::Vector3 const& 
                 continue;
             dtMeshTile const* tile = nullptr;
             dtPoly const* poly = nullptr;
-            if (dtStatusFailed(_navMesh->getTileAndPolyByRef(node->id, &tile, &poly)) || !tile || !tile->header || !poly
-                || poly->getType() == DT_POLYTYPE_OFFMESH_CONNECTION)
+            if (dtStatusFailed(_navMesh->getTileAndPolyByRef(node->id, &tile, &poly)) || !tile || !tile->header || !poly)
                 continue;
-            for (int j = 0; j < int(poly->vertCount); ++j)
+            EachUnloadedEdge(_navMesh, tile, poly, [&](int nx, int ny)
             {
-                if (!(poly->neis[j] & DT_EXT_LINK))
-                    continue;
-                bool linked = false;
-                for (unsigned int k = poly->firstLink; k != DT_NULL_LINK; k = tile->links[k].next)
-                    if (tile->links[k].edge == j)
-                    {
-                        linked = true;
-                        break;
-                    }
-                if (linked)
-                    continue;
-                int nx = tile->header->x, ny = tile->header->y;
-                switch (poly->neis[j] & 0xff)
-                {
-                    case 0: ++nx; break;
-                    case 2: ++ny; break;
-                    case 4: --nx; break;
-                    case 6: --ny; break;
-                    default: continue;
-                }
-                dtMeshTile const* neighbours[4];
-                if (_navMesh->getTilesAt(nx, ny, neighbours, 4) > 0)
-                    continue;               // the neighbour tile is loaded: a real edge at the seam
                 ++res.UnloadedEdges;
                 auto itr = std::find_if(res.UnloadedTiles.begin(), res.UnloadedTiles.end(),
                     [&](LongPathResult::UnloadedTile const& t) { return t.TileX == nx && t.TileY == ny; });
@@ -2199,7 +2394,8 @@ PathGenerator::LongPathResult PathGenerator::SearchLongPath(G3D::Vector3 const& 
                     t.Edges = 1;
                     res.UnloadedTiles.push_back(t);
                 }
-            }
+                return true;
+            });
         }
     }
     if (!describe && (!path || dtStatusFailed(st) || nPolys <= 0))

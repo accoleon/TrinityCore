@@ -1,0 +1,8 @@
+path path      n= 895 before median 0.075 p95 0.850 max 1.479 ms | after median 0.073 p95 0.298 max 0.552 ms | same 895
+path spot      n= 995 before median 0.006 p95 0.727 max 0.999 ms | after median 0.006 p95 0.245 max 0.381 ms | same 995
+spot escape    n= 995 before median 0.021 p95 1.756 max 3.721 ms | after median 0.019 p95 0.318 max 0.760 ms | same 995
+path ring      n=  92 before median 0.457 p95 0.947 max 0.988 ms | after median 0.157 p95 0.306 max 0.331 ms | same 92
+ring escape    n=  92 before median 8.934 p95 15.492 max 18.179 ms | after median 1.426 p95 2.326 max 2.780 ms | same 92
+floor round    n= 500 before median 0.159 p95 1.222 max 2.690 ms | after median 0.133 p95 1.133 max 2.241 ms | same 500
+spots that differ 0
+

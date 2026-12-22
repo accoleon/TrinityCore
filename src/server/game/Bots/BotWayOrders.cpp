@@ -238,13 +238,16 @@ namespace
         if (!std::isfinite(z) || z <= INVALID_HEIGHT)
             return false;
         PathGenerator path(bot);
+        float const maxYd = bot->GetExactDist2d(x, y) * DETOUR_STRETCH + DETOUR_SLACK_YD;
+        if (!path.MayReachWithin(x, y, z, maxYd))
+            return false;
         path.CalculatePath(x, y, z, false);
         if (path.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE))
             return false;
         std::vector<BotWayRules::Step> way;
         for (G3D::Vector3 const& p : path.GetPath())
             way.push_back({ p.x, p.y, p.z });
-        return BotWayRules::LengthOf(way) <= bot->GetExactDist2d(x, y) * DETOUR_STRETCH + DETOUR_SLACK_YD
+        return BotWayRules::LengthOf(way) <= maxYd
             && BotWayRules::FirstMeeting(way, SpeedOf(bot), bodies, CountsFor(bot, member, now), lessYd, lookYd).Body < 0;
     }
 }
@@ -420,8 +423,7 @@ bool BotWayOrders::Owns(Player* bot)
                 && std::fabs(body.Places[0].Z - bot->GetPositionZ()) <= BotWayRules::FLOOR_YD
                 && std::find(member.LetGo.begin(), member.LetGo.end(), body.Id) == member.LetGo.end())
                 stand.push_back({ body.Places[0].X, body.Places[0].Y, std::min(body.Radius, std::max(0.0f, yd - 0.1f)), body.Id });
-        BotPullApproach::RoundWay round = BotPullApproach::Round(from, bot->GetPositionZ(), { member.GoalX, member.GoalY }, stand,
-            BotPullApproachOrders::FloorSteps(bot), BotWayRules::FloorSearch());
+        BotPullApproach::RoundWay round = BotPullApproachOrders::FloorRound(bot, { member.GoalX, member.GoalY }, stand);
         member.Pocket = !round.Found;
         while (!round.Waypoints.empty() && bot->GetExactDist2d(round.Waypoints.front().X, round.Waypoints.front().Y) <= REACHED_YD)
             round.Waypoints.erase(round.Waypoints.begin());

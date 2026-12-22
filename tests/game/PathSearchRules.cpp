@@ -1,0 +1,116 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "tc_catch2.h"
+
+#include "PathSearchRules.h"
+#include <functional>
+#include <set>
+
+using namespace PathSearchRules;
+
+namespace
+{
+    /// A floor of 10-yard squares, 100 to a row; a square of \a Walls is no floor.
+    struct Squares
+    {
+        std::set<int> Walls;
+        int Asked = 0;
+
+        static Box BoxOf(int square)
+        {
+            float const x = float(square % 100) * 10.0f, y = float(square / 100) * 10.0f;
+            return { x, y, x + 10.0f, y + 10.0f };
+        }
+
+        void Next(int square, std::function<void(int)> const& next)
+        {
+            ++Asked;
+            for (int const other : { square - 1, square + 1, square - 100, square + 100 })
+                if (other >= 0 && other < 10000 && std::abs(other % 100 - square % 100) <= 1 && !Walls.contains(other))
+                    next(other);
+        }
+
+        Reach Within(int from, int to, float maxYd, std::size_t maxPolys = 512)
+        {
+            Box const a = BoxOf(from), b = BoxOf(to);
+            return ReachesWithin(from, to, Spot{ a.MinX + 5.0f, a.MinY + 5.0f }, Spot{ b.MinX + 5.0f, b.MinY + 5.0f }, maxYd, maxPolys, &Squares::BoxOf,
+                [this](int square, auto&& next) { Next(square, next); });
+        }
+
+        Reach FromEnd(int start, int end, std::size_t maxPolys, std::function<bool(int)> const& whole)
+        {
+            return JoinedFromEnd(start, end, maxPolys, whole, [this](int square, auto&& next) { Next(square, next); });
+        }
+    };
+}
+
+TEST_CASE("PathSearchRules: the least way through a box", "[PathSearchRules]")
+{
+    Box const box{ 10.0f, 10.0f, 20.0f, 20.0f };
+    REQUIRE(YardsTo(box, { 15.0f, 15.0f }) == 0.0f);
+    REQUIRE(YardsTo(box, { 7.0f, 6.0f }) == Catch::Approx(5.0f));
+    REQUIRE(LeastWayYd(box, { 0.0f, 15.0f }, { 23.0f, 15.0f }) == Catch::Approx(13.0f));
+}
+
+TEST_CASE("PathSearchRules: an end behind a wall is refused from the squares round the walk", "[PathSearchRules]")
+{
+    Squares floor;
+    int const from = 5050, to = 5053;
+    REQUIRE(floor.Within(from, from, 0.0f) == Reach::Yes);
+    REQUIRE(floor.Within(from, to, 51.0f) == Reach::Yes);
+
+    // A wall of 21 squares between them: the way round it is over 200 yards.
+    for (int row = 40; row <= 60; ++row)
+        floor.Walls.insert(row * 100 + 52);
+    floor.Asked = 0;
+    REQUIRE(floor.Within(from, to, 51.0f) == Reach::No);
+    REQUIRE(floor.Asked < 60);
+    REQUIRE(floor.Within(from, to, 260.0f) == Reach::Yes);
+
+    // More squares than the budget: not known, the path is searched.
+    REQUIRE(floor.Within(from, to, 51.0f, 4) == Reach::Unknown);
+}
+
+TEST_CASE("PathSearchRules: a small part of the floor is known from its own side", "[PathSearchRules]")
+{
+    Squares floor;
+    // A closed ring round the squares 5050 to 5151.
+    for (int column = 49; column <= 52; ++column)
+        for (int row = 49; row <= 52; ++row)
+            if (column == 49 || column == 52 || row == 49 || row == 52)
+                floor.Walls.insert(row * 100 + column);
+    auto const known = [](int) { return true; };
+    REQUIRE(floor.FromEnd(10, 5050, 100, known) == Reach::No);
+    REQUIRE(floor.Asked == 4);
+    REQUIRE(floor.FromEnd(5151, 5050, 100, known) == Reach::Yes);
+    // From the large part's side the budget ends first, and a square beside a missing tile or a one-way link answers nothing.
+    REQUIRE(floor.FromEnd(5050, 10, 100, known) == Reach::Unknown);
+    REQUIRE(floor.FromEnd(10, 5050, 100, [](int square) { return square != 5151; }) == Reach::Unknown);
+}
+
+TEST_CASE("PathSearchRules: a search is run again only when it can answer otherwise", "[PathSearchRules]")
+{
+    REQUIRE_FALSE(LiquidSearchDiffers(false, true));
+    REQUIRE(LiquidSearchDiffers(true, true));
+    REQUIRE(LiquidSearchDiffers(false, false));     // it kept a part of an older corridor
+
+    REQUIRE_FALSE(PlainSearchDiffers(false, false, false));
+    REQUIRE_FALSE(PlainSearchDiffers(false, true, false));  // the start's whole island was seen
+    REQUIRE(PlainSearchDiffers(false, true, true));
+    REQUIRE(PlainSearchDiffers(true, false, false));
+}

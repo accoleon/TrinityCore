@@ -20,6 +20,7 @@
 #include "BotBoonOrders.h"
 #include "BotEncounterBoss.h"
 #include "BotHealerReach.h"
+#include "BotPerf.h"
 #include "BotPullApproachOrders.h"
 #include "BotSoakOrders.h"
 
@@ -518,6 +519,7 @@ void BotAI::NoteRootAndStrikes()
 
 bool BotAI::UpdateCombatHazardAvoidance()
 {
+    BotPerf::Scope const perfScope(BotPerf::Id::HazardAvoid);
     // Two gates on purpose: `Bot.Avoid.Hazards` is the quest layer's own switch
     // and stays the master one, `Bot.Avoid.CombatHazards` lets a live operator
     // (or a test's BEFORE/AFTER) turn *only* the combat half off, which is what

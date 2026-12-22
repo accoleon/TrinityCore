@@ -659,10 +659,11 @@ namespace BotPullApproach
         Point const last = reaches ? at(chain.back()) : to;
         std::size_t i = 0;
         Point cur = from;
-        while (i + 1 < chain.size() && (reaches || !straight(chain[i], last) || !walks(chain[i], last, nodes[chain.back()].Ground)))
+        std::size_t const maxLeg = config.MaxLegCells ? config.MaxLegCells : chain.size();
+        while (i + 1 < chain.size() && (reaches || chain.size() - i > maxLeg || !straight(chain[i], last) || !walks(chain[i], last, nodes[chain.back()].Ground)))
         {
             std::size_t next = i + 1;
-            while (next + 1 < chain.size() && straight(chain[i], at(chain[next + 1])))
+            while (next + 1 < chain.size() && next - i < maxLeg && straight(chain[i], at(chain[next + 1])))
                 ++next;
             while (next > i + 1 && !walks(chain[i], at(chain[next]), nodes[chain[next]].Ground))
                 next = i + (next - i) / 2;

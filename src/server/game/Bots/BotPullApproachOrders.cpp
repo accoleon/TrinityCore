@@ -1045,9 +1045,14 @@ bool BotPullApproachOrders::WayRound(Player* tank, Run& run, Creature* target, s
     return state.WayFound;
 }
 
-BotPullApproach::FloorStep BotPullApproachOrders::FloorSteps(Player* walker)
+BotPullApproach::RoundWay BotPullApproachOrders::FloorRound(Player* walker, BotPullApproach::Point to, std::vector<BotPullApproach::Threat> const& disks)
 {
-    return NavStep(walker);
+    BotPerf::Scope const scope(BotPerf::Id::FloorRound);
+    BotPullApproach::RoundWay way = BotPullApproach::Round({ walker->GetPositionX(), walker->GetPositionY() }, walker->GetPositionZ(), to, disks,
+        NavStep(walker), BotWayRules::FloorSearch());
+    if (way.Found)
+        BotPerf::CountActed(BotPerf::Id::FloorRound);
+    return way;
 }
 
 bool BotPullApproachOrders::StandsAtPack(Player* tank, Run& run, Creature const* head)

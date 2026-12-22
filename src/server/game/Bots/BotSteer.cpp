@@ -654,10 +654,15 @@ namespace
             Movement::PointsArray pts;
             G3D::Vector3 const from(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()), to(x, y, z);
             PathGenerator::LongPathResult r = direct.SearchLongPath(from, to, CAPPED_WAY_SEARCH_NODES, CAPPED_WAY_SEARCH_POLYS, nullptr, 0, &pts);
+            bool closed = false;
             if (!r.Reached && (r.OutOfNodes || r.BufferTooSmall))
             {
                 pts.clear();
-                r = direct.SearchLongPath(from, to, WIDE_WAY_LONG_NODES, WIDE_WAY_LONG_POLYS, nullptr, 0, &pts);
+                // A target on a small part of its own is off every way: the longest search would only say so again.
+                if (r.OutOfNodes && direct.EndIsCutOff(from, to))
+                    closed = !r.UnloadedEdges && direct.OnClosedIsland(from, WIDE_WAY_LONG_NODES);
+                else
+                    r = direct.SearchLongPath(from, to, WIDE_WAY_LONG_NODES, WIDE_WAY_LONG_POLYS, nullptr, 0, &pts);
             }
             st.WideHas = true;
             st.WideX = bot->GetPositionX();
@@ -665,7 +670,7 @@ namespace
             st.WideZ = bot->GetPositionZ();
             st.WideMs = now;
             st.WideSearched = r.Searched;
-            st.WideClosed = r.OffIsland();
+            st.WideClosed = closed || r.OffIsland();
             st.WidePath.clear();
             if (r.Reached && pts.size() >= 2 && std::hypot(pts.back().x - x, pts.back().y - y) <= arriveYd
                 && BotTravelMgr::PointOnTargetFloor(bot->GetMap(), bot->GetPhaseShift(), pts.back().z, x, y, z))
@@ -4463,7 +4468,8 @@ bool BotSteer::WalkedPath(Player* bot, float x, float y, float z, Movement::Poin
     if (!r.Reached && (r.OutOfNodes || r.BufferTooSmall))
     {
         out.clear();
-        r = direct.SearchLongPath(from, G3D::Vector3(x, y, z), WIDE_WAY_LONG_NODES, WIDE_WAY_LONG_POLYS, nullptr, 0, &out);
+        if (!r.OutOfNodes || !direct.EndIsCutOff(from, G3D::Vector3(x, y, z)))
+            r = direct.SearchLongPath(from, G3D::Vector3(x, y, z), WIDE_WAY_LONG_NODES, WIDE_WAY_LONG_POLYS, nullptr, 0, &out);
     }
     if (!r.Reached || out.size() < 2)
         out = direct.GetPath();

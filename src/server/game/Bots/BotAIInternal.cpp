@@ -18,6 +18,7 @@
 #include "BotAIInternal.h"
 #include "BotEncounterBoss.h"
 #include "BotFloor.h"
+#include "BotPerf.h"
 
 namespace
 {
@@ -232,6 +233,7 @@ namespace BotAIDetail
     bool EscapeSpotUsable(Player* bot, VictimHold const& hold, float x, float y, float& z, SpotRejects* rejects,
         float* pathYd)
     {
+        BotPerf::Scope const perfScope(BotPerf::Id::EscapeSpot);
         // The floor is searched downward from the bot's height (`Map::GetHeight` ignores terrain more than a couple of
         // yards above the start), so a spot up a slope resolves to whatever lies below the terrain there - a cave floor
         // 30 yd down beside the Grizzled Warbringer camp in the Den of Nalorakk - and its path is incomplete. A spot is
@@ -242,12 +244,32 @@ namespace BotAIDetail
         bot->UpdateAllowedPositionZ(x, y, highZ);
         z = bot->GetPositionZ();
         bot->UpdateAllowedPositionZ(x, y, z);
-        if (std::fabs(highZ - z) > 1.0f)
+        bool const twoFloors = std::fabs(highZ - z) > 1.0f;
+        float const straight = std::hypot(x - bot->GetPositionX(), y - bot->GetPositionY());
+        float const maxPathYd = straight * BOT_HAZARD_SPOT_PATH_RATIO + BOT_HAZARD_SPOT_PATH_SLACK;
+        // Behind a wall or over a drop no path within the limit leads to the spot at either height, and the search for one is the
+        // longest there is: the polygons round the bot answer it. The gate below is asked at one height, so both heights must
+        // answer it the same.
+        bool noWay = !PathGenerator(bot).MayReachWithin(x, y, z, maxPathYd)
+            && (!twoFloors || !PathGenerator(bot).MayReachWithin(x, y, highZ, maxPathYd));
+        if (noWay && twoFloors)
         {
-            PathGenerator high(bot);
+            Creature* nearest = nullptr;
+            float margin = 0.0f;
+            noWay = sBotDungeonMgr->MemberSpotClear(bot, x, y, z, nearest, margin) == sBotDungeonMgr->MemberSpotClear(bot, x, y, highZ, nearest, margin);
+        }
+
+        PathGenerator high(bot);
+        PathGenerator low(bot);
+        PathGenerator* searched = nullptr;
+        if (twoFloors && !noWay)
+        {
             high.CalculatePath(x, y, highZ, false);
             if (!(high.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE)))
+            {
                 z = highZ;
+                searched = &high;
+            }
         }
 
         if (!sBotDungeonMgr->MemberMoveAllowed(bot, x, y, z, "hazard"))
@@ -266,8 +288,21 @@ namespace BotAIDetail
                 return false;
             }
 
-        PathGenerator path(bot);
-        path.CalculatePath(x, y, z, false);
+        // The refusal line describes the first path that failed; the others are only counted.
+        if (noWay && (!rejects || rejects->HasPath))
+        {
+            BotPerf::CountActed(BotPerf::Id::EscapeSpot);
+            if (rejects)
+                ++rejects->Path;
+            return false;
+        }
+
+        if (!searched)
+        {
+            low.CalculatePath(x, y, z, false);
+            searched = &low;
+        }
+        PathGenerator const& path = *searched;
         if (path.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE))
         {
             if (rejects)
@@ -289,8 +324,7 @@ namespace BotAIDetail
             return false;
         }
 
-        float const straight = std::hypot(x - bot->GetPositionX(), y - bot->GetPositionY());
-        if (path.GetPathLength() > straight * BOT_HAZARD_SPOT_PATH_RATIO + BOT_HAZARD_SPOT_PATH_SLACK)
+        if (path.GetPathLength() > maxPathYd)
         {
             if (rejects)
                 ++rejects->Long;
