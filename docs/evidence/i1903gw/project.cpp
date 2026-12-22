@@ -1,4 +1,4 @@
-// ../i1903gp/project.cpp with what a creature summons (BEFORE: a build without `Target::Summons`).
+// The projection with its casts and the drop, with what a creature summons (BEFORE: a build without `Target::Summons`).
 #include "BotGatherProjection.h"
 #include <map>
 using namespace BotGatherProjection;

@@ -1,4 +1,4 @@
-// The server's projection with its casts (src/server/game/Bots/BotGatherProjection.h, BotGatherCasts.h) as a shared object for castlib.py: ../i1903fi/project.cpp's
+// The server's projection with its casts (src/server/game/Bots/BotGatherProjection.h, BotGatherCasts.h) as a shared object for castlib.py in castlib.py,
 // `project` and what the casts need: `clear`, `caster` (an entry's maximum health and one of its casts), `interrupt`, `stop`, and `counts` of the last projection.
 #include "BotGatherProjection.h"
 #include <map>

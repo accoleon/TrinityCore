@@ -458,7 +458,7 @@ TEST_CASE("Gather: a party that dies through its running group cooldown gets the
         return BotCooldownPlan::PlanCooldowns(snapshot, lane, BotCooldownPlan::Config(), none).size();
     };
     REQUIRE(ordered(Now, false) == 1);
-    // Healing Tide runs 12 s, cast by the same healer.
+    // Healing Tide lasts 12 s, cast by the same healer.
     lane.Fire(Guid(1), "Shaman", Raid, 108280, 12000, Now);
     CHECK(ordered(Now + 6000, false) == 0);
     CHECK(ordered(Now + 4999, true) == 0);

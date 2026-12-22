@@ -21,7 +21,7 @@
 #include "Define.h"
 #include <optional>
 
-// Whom a Thornclaw Gatherer's Rotten Supplies picks (docs/evidence/i1903gl/rule_fit.txt): the Gatherers of a gather spread
+// Whom a Thornclaw Gatherer's Rotten Supplies picks: the Gatherers of a gather spread
 // their throws over the party, and each keeps its own previous victim more often than chance.
 namespace RottenSuppliesTarget
 {

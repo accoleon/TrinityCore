@@ -1,4 +1,4 @@
--- Den of Nalorakk: melee swing sizes and armor-ignoring spells as in the retail Mythic+ logs (docs/evidence/i1903ee).
+-- Den of Nalorakk: melee swing sizes and armor-ignoring spells as in the retail Mythic+ logs.
 -- A retail swing is CreatureAutoAttackDps x swing time x a modifier (1.5, 2, 2.5, 3, 3.5, 4, 5, 7 or 8) within 2.5%. The core's
 -- average roll is 1.25 x CreatureAutoAttackDps (CreatureMeleeRoll::MEAN), so DamageModifier = the retail modifier / 1.25.
 -- Mythic (23) and Mythic Keystone (8) rows only, as the rows they replace.

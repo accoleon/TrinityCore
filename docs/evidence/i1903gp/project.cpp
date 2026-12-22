@@ -1,4 +1,4 @@
-// The server's projection with its casts as a shared object for model.py: ../i1903gf/project.cpp with the drop as a target's tenth number (OLD: a build without one).
+// The server's projection with its casts as a shared object for model.py, with the drop as a target's tenth number (OLD: a build without one).
 #include "BotGatherProjection.h"
 #include <map>
 using namespace BotGatherProjection;

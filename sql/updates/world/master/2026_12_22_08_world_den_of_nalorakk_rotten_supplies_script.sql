@@ -1,7 +1,7 @@
 -- Den of Nalorakk: Thornclaw Gatherer 241813 Rotten Supplies 1297699 hits a player other than its top threat. In 12 stored
 -- Mythic+ runs (wcl-ref events --ability 1297699) the tanks took 6 of 547 hits (a random player of five would take about 110),
 -- so the Rotten Ground 1297700 it leaves lands under the damage dealers and the healer, not under the tank's stack.
--- spell_den_of_nalorakk_rotten_supplies draws the player (docs/evidence/i1903gl/rule_fit.txt). The SmartAI target is the
+-- spell_den_of_nalorakk_rotten_supplies draws the player. The SmartAI target is the
 -- Gatherer's victim, so the throw is not held back while only the tank is on the threat list.
 -- First throw: 5.5 / 8.5 / 10.1 s (tenth, median, ninetieth) after a Gatherer's first damage in eight stored runs.
 UPDATE `smart_scripts` SET `target_type`=2, `target_param1`=0, `target_param2`=0, `event_param1`=5000, `event_param2`=9500,
