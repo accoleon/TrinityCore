@@ -2664,6 +2664,9 @@ bool BotPullApproachOrders::PackStacked(Player* bot, float yd, float pct)
         return true;
     Group const* const group = bot->GetGroup();
     Unit const* const victim = bot->GetVictim();
+    if (!BotStandOpener::CleaveReaches(bot != tank && BotAI::ResolveCombatPosture(bot) == BotAI::CombatPosture::Melee,
+        bot->GetExactDist2d(tank), victim && bot->IsWithinMeleeRange(victim), yd))
+        return false;
     uint32 fighting = 0, nearTank = 0, nearVictim = 0;
     auto const count = [&](ObjectGuid const& guid)
     {
@@ -3348,6 +3351,17 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
         return sBotDungeonMgr->ClearOfUnengaged(tank, run, x, y, z, nearest, margin) || (!hereClear && margin >= hereMargin);
     };
 
+    // The summoner the damage dealers strike first, standing in its own cast beside the tank.
+    Creature const* castingSummoner = nullptr;
+    for (StandUnit const& u : units)
+        if (u.C->HasUnitState(UNIT_STATE_CASTING) && BotPullApproachOrders::SummonsKillFirst(u.C) && tank->IsWithinMeleeRange(u.C))
+            castingSummoner = u.C;
+    auto const leavesSummoner = [&](float x, float y)
+    {
+        return castingSummoner && BotPullChainRules::StepLeavesSummoner(castingSummoner->GetExactDist2d(tank),
+            castingSummoner->GetExactDist2d(x, y), tank->GetMeleeRange(castingSummoner));
+    };
+
     // The walk to the stack point.
     if (anchor && tank->GetExactDist2d(state.StackPoint) <= 1.0f)
         state.AnchorArrived = true;
@@ -3356,6 +3370,14 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
         if (busy || (state.StepMs && getMSTimeDiff(state.StepMs, now) < STAND_STEP_GAP_MS / 2))
         {
             state.Gate = busy ? "stack_busy" : "stack_gap";
+            return true;
+        }
+        // It goes on once the summoner walks again, which then follows the tank to the stack point.
+        std::vector<BotPullApproach::Point> const first = BotPullApproach::StackSteps({ tank->GetPositionX(), tank->GetPositionY() },
+            { state.StackPoint.GetPositionX(), state.StackPoint.GetPositionY() }, STAND_STACK_STEP_YD);
+        if (!first.empty() && leavesSummoner(first.front().first, first.front().second))
+        {
+            state.Gate = "summoner_casts";
             return true;
         }
         // The healer follows the stack: a step is refused for its reach only where it cannot see the tank now.
@@ -3480,6 +3502,8 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
                 ++refused.Drift;
                 continue;
             }
+            if (leavesSummoner(x, y))
+                continue;
             float const score = (dx * bx + dy * by) + (dx * ax + dy * ay) - (atAnchor ? 0.3f : 0.05f) * drift;
             if (score <= best)
                 continue;

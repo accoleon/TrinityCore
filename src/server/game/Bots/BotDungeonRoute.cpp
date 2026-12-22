@@ -84,6 +84,32 @@ namespace BotDungeonRoute
         return route;
     }
 
+    Route WithoutCarry(Route route, std::set<uint32> const& pulls)
+    {
+        for (Pull& pull : route.Pulls)
+            if (pulls.count(pull.Number))
+                pull.IntoBoss = 0;
+        return route;
+    }
+
+    std::set<uint32> PullsToFight(Route const& route, uint32 keyLevel, std::vector<Blocker> const& blockers)
+    {
+        std::set<uint32> out;
+        for (Blocker const& blocker : blockers)
+        {
+            Pull const* const own = route.PullOfSpawn(blocker.Spawn);
+            if (own && CarriedInto(*own, keyLevel))
+            {
+                out.insert(own->Number);
+                continue;
+            }
+            for (Pull const& pull : route.Pulls)
+                if (blocker.Boss && CarriedInto(pull, keyLevel) == blocker.Boss)
+                    out.insert(pull.Number);
+        }
+        return out;
+    }
+
     std::vector<uint64> WholePulls(Route const& route, uint32 keyLevel, std::vector<uint64> spawns)
     {
         std::unordered_set<uint64> const held(spawns.begin(), spawns.end());

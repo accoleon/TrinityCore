@@ -1113,7 +1113,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                                 : (loss.PeriodSec + loss.FirstSec) / 2.0f;
                             enemy.Away = away;
                             enemy.Prison = held != nullptr;
-                            if (priorityEnemy && !away && loss.LossPct > 0.0f)
+                            if (priorityEnemy && (!away || party.Summoner) && !held && loss.LossPct > 0.0f)
                             {
                                 // Its first cast ends `FirstSec` after it came: until then the one after it is the second.
                                 BotTargetPlan::Watched const watched = standLane.Watch(creature->GetGUID(), creature->GetHealth(), snapshot.NowMs);
@@ -1122,6 +1122,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                                 enemy.AreaPerSec = areaPerSec;
                                 if (watched.AtMs != watched.SinceMs)
                                     enemy.OwnPerSec = watched.LossPerSec;
+                                enemy.WatchedSec = float(watched.AtMs - watched.SinceMs) / 1000.0f;
                             }
                             if (away)
                                 enemy.StackArrivalSec = BotPullApproachOrders::StackArrivalSec(controller, standTank, creature, StandCleaveYards);
@@ -1244,6 +1245,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
             dealer.CanAct = !member->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING)
                 && !member->HasUnitFlag(UNIT_FLAG_PACIFIED);
             dealer.Ranged = ResolveCombatPosture(member) == CombatPosture::Ranged;
+            dealer.TurnsLast = BotPriorityEnemy::TurnsLast(uint32(member->GetPrimarySpecialization()));
             dealer.Rooted = member->HasUnitState(UNIT_STATE_ROOT);
             {
                 uint32 cooldownLeftMs = 0;
@@ -1252,6 +1254,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                 dealer.KickLeftMs = cooldownLeftMs;
             }
             dealer.RatePerSec = ai->FightDamageRate();
+            dealer.FocusEnemies = BotPriorityEnemy::FocusEnemies(uint32(member->GetPrimarySpecialization()));
             float const reachYd = dealer.Ranged ? PostureReach(member, CombatPosture::Ranged) - 1.0f : 5.0f;
             if (dealer.Alive)
                 for (Unit* const unit : units)
@@ -1374,6 +1377,10 @@ Unit* BotAI::RunTargetOrder()
         }
         else if (!hold && CarriesNoDamageMark(target))
             refusal = Reason::Busy;
+        // Every melee spot at the kill-first creature is inside an unpulled creature's reach: the member would stand between the two.
+        else if (!hold && !escort && _meleeGateHeld && _meleeGateTarget == target->GetGUID() && !me->IsWithinMeleeRange(target)
+            && BotInstanceController::IsKillFirst(me->GetMapId(), target->GetEntry()))
+            refusal = Reason::Range;
     }
     uint64 dealt = 0;
     if (auto const itr = _damageByUnit.find(_targetOrder.Target); itr != _damageByUnit.end() && itr->second > _targetOrder.Baseline)

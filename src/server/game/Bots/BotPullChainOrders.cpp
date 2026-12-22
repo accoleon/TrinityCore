@@ -361,7 +361,9 @@ bool BotPullChainOrders::FightReach(Player* bot, Unit* creature)
         return false;
     Unit* const victim = creature->GetVictim();
     Player* const player = victim ? victim->ToPlayer() : nullptr;
-    if (!player || !bot->GetGroup() || player->GetGroup() != bot->GetGroup())
+    // A kill-first creature that only casts has no victim: that it fights the member is enough.
+    bool const killFirst = !victim && creature->IsInCombatWith(bot) && BotInstanceController::IsKillFirst(bot->GetMapId(), creature->GetEntry());
+    if (!killFirst && (!player || !bot->GetGroup() || player->GetGroup() != bot->GetGroup()))
         return false;
     // A member that leaves for the stand fights what stands there: a creature on it at the shared wait point comes along at its heels.
     Position const wait = WaitOf(*entry);

@@ -46,6 +46,12 @@ namespace BotPriorityEnemy
     constexpr double OVERRUN_COST = 0.16;
     // Fewer enemies than this have no cleave to leave the rest to.
     constexpr std::size_t MIN_ENEMIES = 3;
+    // A kill-first creature is to be dead before a cast ends although it lives this many times as long as counted: dealers join while it
+    // would not be by the first, and one returns once the rest have it dead by the second. When the cast is out of reach, before one of
+    // the casts after it.
+    constexpr float CAST_LIFE_SPREAD = 1.1f;
+    constexpr float RETURN_LIFE_SPREAD = 1.3f;
+    constexpr unsigned CASTS_AHEAD = 3;
 
     struct Enemy
     {
@@ -110,11 +116,25 @@ namespace BotPriorityEnemy
     }
 
     /// The area damage a second on an enemy: what it loses itself (\a own; negative: not measured, then \a stack, what a creature of
-    /// the stack loses) without the \a ordered damage of the dealers sent to it.
-    inline double AreaOn(double stack, double own, double ordered)
+    /// the stack loses) without the \a ordered damage of the dealers sent to it. \a trust is the weight of its own loss.
+    inline double AreaOn(double stack, double own, double ordered, double trust = 1.0)
     {
-        return own < 0.0 ? stack : std::max(0.0, own - ordered);
+        return own < 0.0 ? stack : stack + (std::max(0.0, own - ordered) - stack) * trust;
     }
+
+    /// The weight of a creature's own measured loss after \a watchedSec: the strikes on one that was just summoned are still on their
+    /// way, so its first samples say little of the area damage it takes.
+    constexpr double OWN_LOSS_FROM_SEC = 2.0;
+    constexpr double OWN_LOSS_FULL_SEC = 6.0;
+    constexpr double OwnTrust(double watchedSec)
+    {
+        return std::clamp((watchedSec - OWN_LOSS_FROM_SEC) / (OWN_LOSS_FULL_SEC - OWN_LOSS_FROM_SEC), 0.0, 1.0);
+    }
+
+    /// The share of a dealer's damage that its target's smoothed loss shows \a heldSec after its first strike there.
+    inline double Seen(double heldSec) { return 1.0 - std::pow(0.6, std::max(0.0, heldSec)); }
+    /// The share of it still in that loss \a goneSec after its last strike.
+    inline double Fades(double goneSec) { return std::pow(0.6, std::max(0.0, goneSec)); }
 
     /// The fewest of \a rates that together reach \a need: the smallest that is enough alone, else the largest and again. All of
     /// them when they do not reach it.
@@ -135,6 +155,45 @@ namespace BotPriorityEnemy
             left.erase(enough);
         }
         return taken;
+    }
+
+    /// Whether a damage dealer of \a spec (`ChrSpecialization`) turns from the priority enemy to a kill-first creature beside it after the
+    /// others: the specializations whose dealers name such a creature in fewer than a quarter of their single-target casts at +20 to +25
+    /// (Arms, Subtlety, Havoc; Outlaw, Feral and Frost in more than a third).
+    constexpr bool TurnsLast(unsigned spec) { return spec == 71 || spec == 261 || spec == 577; }
+
+    /// The damage a dealer of \a spec moves from the stack to the enemy it strikes, in shares of its damage over the enemies fought; 0:
+    /// the planner's own count. A Feral druid's damage at a stand is its area abilities and bleeds, whatever it strikes.
+    constexpr float FocusEnemies(unsigned spec) { return spec == 103 ? 0.5f : 0.0f; }
+
+    /// One dealer that can be sent to a kill-first creature: its damage a second on it.
+    struct Striker
+    {
+        double PerSec = 0.0;
+        bool Last = false;              // `TurnsLast`
+    };
+
+    /// The fewest of \a strikers that together reach \a need, those that turn last only when the others do not reach it.
+    inline std::vector<std::size_t> Send(std::vector<Striker> const& strikers, double need)
+    {
+        std::vector<std::size_t> sent;
+        for (bool const last : { false, true })
+        {
+            std::vector<double> rates;
+            std::vector<std::size_t> of;
+            for (std::size_t i = 0; i < strikers.size(); ++i)
+                if (strikers[i].Last == last && strikers[i].PerSec > 0.0)
+                {
+                    rates.push_back(strikers[i].PerSec);
+                    of.push_back(i);
+                }
+            for (std::size_t const i : Fewest(rates, need))
+            {
+                sent.push_back(of[i]);
+                need -= rates[i];
+            }
+        }
+        return sent;
     }
 }
 

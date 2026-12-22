@@ -1,0 +1,8 @@
+PASS  1  db  0 == 0  SELECT COUNT(*) FROM updates WHERE name LIKE '%i1903ip_wave_
+PASS  2  db  330 == 330  SELECT COUNT(*) FROM creature WHERE map = 2825
+PASS  3  db  0 == 0  SELECT COUNT(*) FROM information_schema.tables WHERE table_n
+PASS  4  db  0 == 0  SELECT COUNT(*) FROM characters WHERE name LIKE 'Viadok%' OR
+PASS  5  log  0 == 0  FATAL|Missing name
+PASS  6  db  1 == 1  SELECT LOCATE('stand_ms <= 0 or self_hp_pct <= 60', rotation
+PASS  7  db  1 == 1  SELECT LOCATE('self_deadly and not has_aura(108271) and (pul
+check: 7 passed, 0 failed

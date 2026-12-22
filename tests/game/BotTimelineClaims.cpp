@@ -200,6 +200,41 @@ TEST_CASE("Timeline: the next hit on the whole party", "[bottimeline]")
     CHECK(BotTimeline::PartyHitMs(list, 25.0f, tanks, Now) == -1);
 }
 
+TEST_CASE("Timeline: a hit on the whole party names its caster, its span and whether it is being cast", "[bottimeline]")
+{
+    BotTimeline::List list;
+    list.BuiltMs = Now;
+    BotTimeline::Entry cast;
+    cast.Caster = Guid(500);
+    cast.SpellId = Feast;
+    cast.Source = "cast_bar";
+    for (uint64 low = 1; low <= 3; ++low)
+    {
+        BotTimeline::Member member;
+        member.Guid = Guid(low);
+        member.Health = member.MaxHealth = 1000;
+        list.Members.push_back(member);
+        BotTimeline::Target target;
+        target.Member = member.Guid;
+        target.TickStartMs = 2500;
+        target.DurationMs = 5000;
+        target.TotalUnreduced = 1150.0f;
+        cast.Targets.push_back(target);
+    }
+    list.Entries.push_back(cast);
+    std::vector<BotTimeline::PartyHit> hits = BotTimeline::PartyHits(list, 80.0f, { Guid(1) }, Now + 500);
+    REQUIRE(hits.size() == 1);
+    CHECK(hits[0].Caster == Guid(500));
+    CHECK(hits[0].SpellId == Feast);
+    CHECK(hits[0].InMs == 2000);
+    CHECK(hits[0].EndInMs == 7000);
+    CHECK(hits[0].Casting);
+    // A cast its caster has still to begin may slide.
+    list.Entries[0].Source = "update_ic";
+    CHECK_FALSE(BotTimeline::PartyHits(list, 80.0f, { Guid(1) }, Now)[0].Casting);
+    CHECK(BotTimeline::PartyHits(list, 120.0f, { Guid(1) }, Now).empty());
+}
+
 TEST_CASE("Timeline: a cone the member still has the time to leave is no party-wide loss", "[bottimeline]")
 {
     // A 120 degree, 40 yd cone of twice the member's health, 4 s long, from 2 s on; the member needs 2.5 s to leave it.

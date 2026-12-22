@@ -19,6 +19,7 @@
 #define TRINITYCORE_BOT_DUNGEON_MGR_H
 
 #include "BotAreaReach.h"
+#include "BotCarryRules.h"
 #include "BotDungeonRoute.h"
 #include "BotPullDensity.h"
 #include "BotPullApproach.h"
@@ -675,6 +676,9 @@ private:
             /// Route pulls deferred behind a carry: route pull number -> the carry boss entry. They wait until that boss
             /// fights the party or is dead.
             std::map<uint32, uint32> Deferred;   // bot-state: owner Run
+            /// The puller's walk that has no way round the waiting creatures, and those creatures (its last answer).
+            BotCarryRules::Shut Shut;
+            std::set<ObjectGuid> ShutBy;      // bot-state: owner Run
             /// The waiting creatures named as woken before their boss could be pulled (one row each), and the neighbours
             /// named as waiting.
             std::set<ObjectGuid> Woken;       // bot-state: owner Run

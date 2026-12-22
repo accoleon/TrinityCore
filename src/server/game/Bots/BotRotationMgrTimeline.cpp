@@ -526,20 +526,29 @@ void BotRotationMgr::OnTimelineGroupCooldownCast(Player* bot, SpellInfo const* i
         sBotTimeline->AddWatch("group_cooldown", std::move(deadly), bot->GetName(), info->Id, now, names);
 }
 
-int32 BotRotationMgr::PartyHitMs(Player* bot, float pct) const
+std::vector<BotTimeline::PartyHit> BotRotationMgr::PartyHits(Player* bot, float pct) const
 {
     Group const* const group = bot->GetGroup();
     if (!group || !bot->IsInCombat())
-        return -1;
+        return {};
     BotTimeline::ListPtr const list = AcquireTimeline(bot);
     if (!list)
-        return -1;
+        return {};
     std::vector<ObjectGuid> tanks;
     for (GroupReference const& reference : group->GetMembers())
         if (Player const* const member = reference.GetSource())
             if (member->GetMap() == bot->GetMap() && sBotLfgMgr->IsPartyTank(member))
                 tanks.push_back(member->GetGUID());
-    return BotTimeline::PartyHitMs(*list, pct, tanks, GameTime::GetGameTimeMS());
+    return BotTimeline::PartyHits(*list, pct, tanks, GameTime::GetGameTimeMS());
+}
+
+int32 BotRotationMgr::PartyHitMs(Player* bot, float pct) const
+{
+    int32 next = -1;
+    for (BotTimeline::PartyHit const& hit : PartyHits(bot, pct))
+        if (next < 0 || int32(hit.InMs) < next)
+            next = int32(hit.InMs);
+    return next;
 }
 
 void BotRotationMgr::NoteDefensiveSkippedForExternal(Player* bot, BotTimeline::View const& view)

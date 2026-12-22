@@ -731,6 +731,16 @@ BotAI::AssistPick BotAI::ResolveTankThreatPick(Player* anchor, Unit* current)
             if (Creature const* const creature = entry.Mob->ToCreature(); creature && !summoner && BotPullApproachOrders::SummonsKillFirst(creature))
                 summoner = &entry;
         }
+        // A kill-first creature beside the summoner is the tank's until it is dead: the summoner loses only its single-target strikes.
+        // The threat view leaves such creatures out.
+        if (summoner && rank(*best) < 2)
+            for (Unit* mob : PartyFightEnemies(me))
+                if (mob->GetTypeId() == TYPEID_UNIT && me->IsWithinMeleeRange(mob) && BotInstanceController::IsKillFirst(me->GetMapId(), mob->GetEntry())
+                    && IsAssistTargetInReach(mob) && !CarriesNoDamageMark(mob))
+                {
+                    take(ClassifyForTank(mob), me, "it is a kill-first creature beside its summoner, at the gather's stand");
+                    return pick;
+                }
         // The enemy the damage dealers strike first (`BotPriorityEnemy`) is the tank's too: its area abilities hold the rest.
         if (summoner && rank(*best) < 2)
         {
@@ -1464,19 +1474,39 @@ void BotAI::UpdateChainGatherAssist()
     };
 
     Unit* target = _assistTarget.IsEmpty() ? nullptr : ObjectAccessor::GetUnit(*me, _assistTarget);
-    if (target && !usable(target))
+    // The controller's order on a kill-first creature takes the member to it: such a creature neither walks nor strikes, so none of the
+    // picks below, which are made among the creatures that attack a member, finds it.
+    Creature* ordered = _targetOrder.Accepted ? ObjectAccessor::GetCreature(*me, _targetOrder.Target) : nullptr;
+    if (ordered && (!ordered->IsAlive() || CarriesNoDamageMark(ordered) || !me->IsValidAttackTarget(ordered) || !me->IsWithinLOSInMap(ordered)
+        || (posture == CombatPosture::Melee ? !me->IsWithinMeleeRange(ordered) && !BotPullChainOrders::FightReach(me, ordered)
+                                            : me->GetDistance(ordered) > reach)
+        || !BotStandOpener::TakesOrder(sBotDungeonMgr->PullGatherPhase(me) == 2,
+            BotOrder::TargetRole(_targetOrder.Role) == BotOrder::TargetRole::Focus, BotInstanceController::IsKillFirst(me->GetMapId(), ordered->GetEntry()))))
+        ordered = nullptr;
+    if (ordered && target != ordered)
+    {
+        if (target)
+            StopPartyAssist(Trinity::StringFormat("the controller's focus order {}", _targetOrder.Id).c_str());
+        target = ordered;
+        _assistTarget = target->GetGUID();
+        _assistTargetSinceMs = getMSTime();
+        BotEvent("Combat", "target", "assist").Bot(me).Str("what", "attack").Str("aided", "chain_gather")
+            .Str("target", target->GetName()).UInt("entry", target->GetEntry())
+            .Str("reason", Trinity::StringFormat("the controller's focus order {}", _targetOrder.Id)).Emit();
+    }
+    if (target && !ordered && !usable(target))
     {
         StopPartyAssist("it is out of the reach of the chained pull's wait point");
         target = nullptr;
     }
-    if (Unit* const stacked = ChainStackSwitch(target, usable))
+    if (Unit* const stacked = ordered ? nullptr : ChainStackSwitch(target, usable))
     {
         StopPartyAssist(Trinity::StringFormat("it stands outside the stack on the tank; '{}' (entry {}) is in it",
             stacked->GetName(), stacked->GetEntry()).c_str());
         target = nullptr;
     }
     // From the stand on the summoner is struck as soon as it is in reach, whatever the member strikes.
-    if (Unit* const pick = target && sBotDungeonMgr->PullGatherPhase(me) == 2 ? ChainFocusPick(usable) : nullptr;
+    if (Unit* const pick = target && !ordered && sBotDungeonMgr->PullGatherPhase(me) == 2 ? ChainFocusPick(usable) : nullptr;
         pick && pick != target && pick->ToCreature() && BotPullApproachOrders::SummonsKillFirst(pick->ToCreature())
         && StrikeRank(pick, group) > StrikeRank(target, group))
     {
@@ -1503,7 +1533,7 @@ void BotAI::UpdateChainGatherAssist()
     // The gathered creatures are the tank's to hold first: a member does not swing at one the tank has no threat on (it
     // was drawn by walking into it), unless it attacks the member itself, and keeps under the tank's threat ceilings on the
     // rest - the members' damage and area hits on a pack the tank only drags along is what turns it on them.
-    if (Player* const tank = ResolveInstanceTank(target); tank && tank != me && ThreatManager::CanHaveThreatList(target)
+    if (Player* const tank = ordered ? nullptr : ResolveInstanceTank(target); tank && tank != me && ThreatManager::CanHaveThreatList(target)
         && target->GetVictim() != me && target->GetThreatManager().GetThreat(tank) <= 0.0f)
     {
         StopAssistAttack();

@@ -62,6 +62,7 @@ namespace BotCooldownPlan
         uint32 DriverSpell = 0;         // the boss cast of a raid cooldown window (0: group deadly)
         uint32 StartMs = 0;
         uint32 EndMs = 0;               // a group-deadly window: the last time the count was reached plus the hold
+        bool Strike = false;            // a hit on the whole party (`PartyStrike`): it is answered before a projection, out of the reserve too
         bool Overwhelmed = false;       // the party dies through the group cooldown it has: a further one answers the window
         ObjectGuid Planned;             // the healer the pull plan assigned to it (`BotPullPlan`): the first choice when it can act
     };
@@ -75,6 +76,7 @@ namespace BotCooldownPlan
         uint32 EffectMs = 0;            // how long its effect lasts on the party
         bool Raid = false;              // a row of the spell reads `raid_cooldown_window`
         bool Deadly = false;            // a row of the spell reads `deadly_count`
+        bool Reserved = false;          // left for later in the fight (`KeptInReserve`): only a `Strike` takes it
         bool Held = false;              // the sequence plan holds it for a later window: another ready one goes first
     };
 
@@ -286,6 +288,36 @@ namespace BotCooldownPlan
     /// Whether \a bot's next group cooldown is left for later in the fight: it cast one less than `ReserveMs` ago and the party does
     /// not need both at once.
     bool KeptInReserve(Lane const& lane, ObjectGuid bot, Pressure const& pressure, uint32 nowMs);
+
+    /// One hit on the whole party outside a boss encounter's plan (game time): a creature of a gather casts an ability that costs
+    /// each member most of its health, and casts it again while it lives.
+    struct PartyStrike
+    {
+        ObjectGuid Caster;
+        uint32 Spell = 0;
+        uint32 SinceMs = 0;             // when it was first due: its key, stable while its landing is read again
+        uint32 LandMs = 0;
+        uint32 EndMs = 0;
+
+        uint64 Key() const { return (uint64(SinceMs) << 24) | (Spell & 0xFFFFFF); }
+        /// Its cast runs and is not answered yet: no group cooldown is spent on a projection until it is.
+        bool Ahead(uint32 nowMs, uint32 leadMs) const { return After(LandMs, nowMs + leadMs); }
+        /// It lands within \a leadMs or its hits still fall.
+        bool Due(uint32 nowMs, uint32 leadMs) const { return !After(LandMs, nowMs + leadMs) && After(EndMs, nowMs); }
+    };
+
+    /// Notes a hit read from the timeline: the one of the same caster and spell that is still due or falling moves with it, any
+    /// other is a new one.
+    void NoteStrike(std::vector<PartyStrike>& strikes, ObjectGuid caster, uint32 spell, uint32 landMs, uint32 endMs);
+
+    /// Whether a party's last ready group cooldown (\a ready of them left) is kept for the next hit on the whole party: a creature that
+    /// dealt one lives (\a striker), none is due now, and neither two members nor one at `LastLowPct` or less die without it.
+    constexpr float LastLowPct = 20.0f;
+    bool KeepsLast(uint32 ready, bool striker, Pressure const& pressure);
+
+    /// Whether a hit on the whole party takes a second group cooldown while one runs or has answered it: the caster hits again, so
+    /// a loss alone, which every such hit is, does not spend the one kept for that.
+    bool NeedsSecond(Pressure const& pressure);
 
     /// The healing one member other than the tank receives a second, its own included: its part of \a partyHeal (what the \a alive
     /// members can give one another a second when all of them need it) and \a ownHealing (what the others heal themselves a second,

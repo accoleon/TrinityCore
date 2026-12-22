@@ -568,7 +568,9 @@ bool BotAI::UpdateCombatHazardAvoidance()
             continue;
 
         // The tank's gather walk leaves a small ground area by itself: an escape would turn it back into the pack behind it.
-        if (BotPullApproachOrders::GatherWalksThrough(me, hazard))
+        // A member already leaving the area moves by its escape, not by its walk: the escape goes on to its end.
+        if (BotPullApproach::WalkLeavesGround(_hazardAvoidActive && hazard.SameAs(_hazardSource, _hazardSpot), sBotLfgMgr->IsPartyTank(me))
+            && BotPullApproachOrders::GatherWalksThrough(me, hazard))
             continue;
 
         candidates.push_back(hazard);

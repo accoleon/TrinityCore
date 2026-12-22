@@ -19,6 +19,7 @@
 #include "BotBoonOrders.h"
 #include "BotFloorOrders.h"
 #include "BotGateOrders.h"
+#include "BotPullChainRules.h"
 #include "BotPullerOrders.h"
 #include "BotKeystoneOrders.h"
 #include "BotRecoveryOrders.h"
@@ -307,8 +308,8 @@ uint32 BotDungeonMgr::PullStandMs(Player* bot) const
         return 0;
 
     Run const& r = *entry;
-    if (r.MapId != bot->GetMapId() || r.Chain.StandKind == ChainStandKind::None || !r.Chain.StandAtMs
-        || (!r.Chain.ChainGathering && !r.Chain.ChainFighting))
+    // `StandAtMs` is set by a guide stand alone; the chain's `StandKind` ends with its gather, the fight at the stand goes on.
+    if (r.MapId != bot->GetMapId() || !BotPullChainRules::Stacks({ r.Chain.ChainGathering, r.Chain.ChainFighting, r.Wipe, r.Ending }, r.Chain.StandAtMs))
         return 0;
     return std::max<uint32>(1, getMSTimeDiff(r.Chain.StandAtMs, getMSTime()));
 }

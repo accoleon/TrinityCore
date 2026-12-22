@@ -1391,7 +1391,11 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // The override's pre-cast line only under Bot.Rotation.Debug (an accepted override logs below).
         if (castId != spellId && debug)
             FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "override").UInt("spell", spellId).UInt("cast_id", castId).Emit();
-        SpellCastResult const result = castId == spellId
+        // `ally_link` names a spot, not a member: the spell lands there.
+        std::optional<Position> linkSpot;
+        if (action.Kind == BotRotationDsl::ActionKind::CastAt && action.TargetExpr)
+            linkSpot = BotRotationDsl::AllyLinkSpot(*action.TargetExpr, ctx);
+        SpellCastResult const result = linkSpot ? bot->CastSpell(*linkSpot, castId, CastSpellExtraArgs(castFlags)) : castId == spellId
             ? bot->CastSpell(static_cast<WorldObject*>(castTarget), spellId)
             : bot->CastSpell(static_cast<WorldObject*>(castTarget), castId, CastSpellExtraArgs(castFlags));
         if (spellId == 34428 && result == SPELL_CAST_OK) // Victory Rush: its AfterCast heals the caster 10% (118779)

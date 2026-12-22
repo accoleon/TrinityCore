@@ -1169,6 +1169,10 @@ namespace BotRotationDsl
         // group members (`FindAllyCluster`), and that member count.
         { "ally_cluster",            G_AllyCluster,          false, 2 },
         { "ally_cluster_count",      G_AllyClusterCount,     false, 2 },
+        // The spot within the second argument's yards of the bot whose first argument's yard circle holds the party's lowest
+        // member and the most others (`FindAllyLink`): as a `cast_at` target the spell lands on the spot itself, and that count.
+        { "ally_link",               G_AllyLink,             false, 2 },
+        { "ally_link_count",         G_AllyLinkCount,        false, 2 },
         // The fighting enemy within the second argument's yards and line of sight of the bot whose first-argument-yard circle
         // holds the most fighting enemies (`FindEnemyCluster`: a targeted area spell's aim at a drawn pack), and that count
         // (the centre included); a third argument of 1 counts only the enemies the bot has no threat on yet (a tag's aim).
@@ -1355,6 +1359,7 @@ namespace BotRotationDsl
         { "prescience_target",       TargetKind::PointerGate },
         { "top_damage_ally",         TargetKind::PointerGate },
         { "ally_cluster",            TargetKind::PointerGate },
+        { "ally_link",               TargetKind::PointerGate },
         { "enemy_cluster",           TargetKind::PointerGate }
     };
 
@@ -2439,6 +2444,44 @@ namespace BotRotationDsl
                 }
             }
             return best;
+        }
+
+        /// `ally_link(radius, range)`: the \a spot whose circle holds the party's member with the least health and the most others
+        /// (`BotGatherKit::BestLink`); returns how many it holds (0: none).
+        int64 FindAllyLink(Player* bot, float radius, float range, Position& spot)
+        {
+            Group* const group = bot->GetGroup();
+            if (!group)
+                return 0;
+            std::vector<BotGatherKit::Point> points;
+            std::size_t lowest = 0;
+            float lowestPct = std::numeric_limits<float>::max();
+            for (GroupReference const& reference : group->GetMembers())
+            {
+                Player* const member = reference.GetSource();
+                if (!member || !member->IsAlive() || !member->IsInMap(bot) || !bot->IsWithinDistInMap(member, range + radius))
+                    continue;
+                points.push_back({ member->GetPositionX(), member->GetPositionY(), bot->GetExactDist2d(member), true });
+                if (member->GetHealthPct() < lowestPct)
+                {
+                    lowestPct = member->GetHealthPct();
+                    lowest = points.size() - 1;
+                }
+            }
+            BotGatherKit::LinkSpot const best = BotGatherKit::BestLink(points, lowest, { bot->GetPositionX(), bot->GetPositionY() }, radius, range);
+            if (!best.Count)
+                return 0;
+            float z = bot->GetMap()->GetHeight(bot->GetPhaseShift(), best.X, best.Y, bot->GetPositionZ() + 5.0f, true, 30.0f);
+            if (!std::isfinite(z) || z <= INVALID_HEIGHT)
+                z = bot->GetPositionZ();
+            if (!bot->IsWithinLOS(best.X, best.Y, z + 2.0f))
+            {
+                // No sight of the middle: the bot's own place.
+                spot = bot->GetPosition();
+                return AlliesAround(bot, spot, radius);
+            }
+            spot.Relocate(best.X, best.Y, z);
+            return int64(best.Count);
         }
 
         /// The enemies within \a range of \a bot that fight (alive, in combat, attackable by the bot; no idle critter).
@@ -3780,6 +3823,16 @@ namespace BotRotationDsl
                         float(EvalNumber(*node.Args[1], ctx, element)), count);
                     return gate == G_AllyCluster ? Value::Unit_(centre) : Value::Num(count);
                 }
+                case G_AllyLink:
+                case G_AllyLinkCount:
+                {
+                    if (node.Args.size() < 2)
+                        return gate == G_AllyLink ? Value::Unit_(nullptr) : Value::Num(0);
+                    Position spot;
+                    int64 const count = FindAllyLink(bot, float(EvalNumber(*node.Args[0], ctx, element)),
+                        float(EvalNumber(*node.Args[1], ctx, element)), spot);
+                    return gate == G_AllyLink ? Value::Unit_(count ? bot : nullptr) : Value::Num(count);
+                }
                 case G_EnemyCluster:
                 case G_EnemyClusterCount:
                 {
@@ -4028,6 +4081,16 @@ namespace BotRotationDsl
 
     /// Whether a target expression picks its member on the element field `incoming_pct`
     /// (`first(party_members, incoming_pct(...) >= N)`): such a rule heals like a `party_member` one.
+    std::optional<Position> AllyLinkSpot(Expr const& node, Context& ctx)
+    {
+        if (node.Type != Expr::Kind::Gate || node.Gate != G_AllyLink || node.Args.size() < 2)
+            return std::nullopt;
+        Position spot;
+        if (!FindAllyLink(ctx.Bot, float(EvalNumber(*node.Args[0], ctx, nullptr)), float(EvalNumber(*node.Args[1], ctx, nullptr)), spot))
+            return std::nullopt;
+        return spot;
+    }
+
     bool TargetPicksOnIncoming(Expr const& node)
     {
         if (node.Type == Expr::Kind::Gate && (node.Gate == G_ElemIncomingPct || node.Gate == G_ElemProjectedLossPct || node.Gate == G_ElemProjectedHpPct || node.Gate == G_ElemDeadly

@@ -84,3 +84,11 @@ TEST_CASE("Healer reach: a party healer keeps no distance to the target", "[both
     CHECK(KeepsBand(true, true));
     CHECK(KeepsBand(false, false));
 }
+
+TEST_CASE("Healer reach: a gather's stand is kept while the tank steps round its pack", "[bothealerreach]")
+{
+    CHECK(StackLeaveYd(12.0f, 40.0f, true) == 20.0f);
+    CHECK(StackLeaveYd(12.0f, 15.0f, true) == 15.0f);
+    CHECK(StackLeaveYd(6.0f, 40.0f, false) == 6.0f);
+    CHECK(StackLeaveYd(40.0f, 40.0f, false) == 40.0f);
+}

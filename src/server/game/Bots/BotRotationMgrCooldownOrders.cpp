@@ -58,6 +58,10 @@ namespace
     constexpr uint32 BOT_COOLDOWN_DEADLY_HOLD_MS = 1500;
     /// The effect length a cooldown with no duration of its own (an instant heal) covers its party for.
     constexpr uint32 BOT_COOLDOWN_DEFAULT_EFFECT_MS = 6000;
+    /// An ability that costs two or more members this share of their maximum health is a hit on the whole party (`PartyStrike`); its
+    /// group cooldown is ordered this long before it lands.
+    constexpr float BOT_COOLDOWN_STRIKE_PCT = 80.0f;
+    constexpr uint32 BOT_COOLDOWN_STRIKE_LEAD_MS = 1000;
     /// With no member within reach of an engaged boss, the party's members are searched again this often.
     constexpr uint32 BOT_COOLDOWN_POLICY_SCAN_MS = 500;
     /// The recovery a cooldown with none in its spell data is ranked by.
@@ -765,6 +769,37 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
             }
             // A projection of a gather whose damage has not landed opens no window.
             std::optional<BotCooldownPlan::Pressure> const pressure = GatherPressure(group, map);
+            // A hit on the whole party does: every one of a gather's creature gets one group cooldown as it lands.
+            bool struck = false;
+            bool strikeAhead = false;
+            std::vector<BotCooldownPlan::PartyStrike>& strikes = cooldowns.Strikes[groupGuid];
+            std::erase_if(strikes, [&](BotCooldownPlan::PartyStrike const& strike)
+            {
+                Creature const* const caster = map->GetCreature(strike.Caster);
+                return !pressure || !caster || !caster->IsAlive() || !caster->IsInCombat();
+            });
+            if (pressure && anchor)
+            {
+                for (BotTimeline::PartyHit const& hit : PartyHits(anchor, BOT_COOLDOWN_STRIKE_PCT))
+                    if (hit.Casting && hit.Caster.IsCreature())
+                        BotCooldownPlan::NoteStrike(strikes, hit.Caster, hit.SpellId, now + hit.InMs, now + hit.EndInMs);
+                for (BotCooldownPlan::PartyStrike const& strike : strikes)
+                    if (strike.Due(now, BOT_COOLDOWN_STRIKE_LEAD_MS))
+                    {
+                        BotCooldownPlan::Window window;
+                        window.Key = strike.Key();
+                        window.Party = groupGuid;
+                        window.Kind = BotCooldownPlan::WindowKind::GroupDeadly;
+                        window.DriverSpell = strike.Spell;
+                        window.StartMs = strike.LandMs;
+                        window.EndMs = strike.EndMs;
+                        window.Strike = true;
+                        snapshot.Windows.push_back(window);
+                        struck = true;
+                    }
+                    else if (strike.Ahead(now, BOT_COOLDOWN_STRIKE_LEAD_MS))
+                        strikeAhead = true;
+            }
             bool const reached = anchor && TimelineDeadlyCount(anchor) >= sBotTimeline->GroupCooldownMembers()
                 && (!pressure || BotCooldownPlan::DamageLanded(*pressure));
             if (reached)
@@ -825,6 +860,7 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                 window.Overwhelmed = pressure && BotCooldownPlan::Overwhelmed(*pressure);
                 snapshot.Windows.push_back(window);
             }
+            uint32 readyCooldowns = 0;
             for (Player* const member : members)
             {
                 BotCooldownPlan::Agent agent;
@@ -850,12 +886,26 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                         cooldown.RecoveryMs = RecoveryMsOf(info, member);
                         cooldown.EffectMs = EffectMsOf(info);
                         cooldown.ReadyInMs = BotRotationDetail::ReadyInMs(member, info);
-                        if (!cooldown.ReadyInMs && pressure && BotCooldownPlan::KeptInReserve(board, agent.Bot, *pressure, now))
-                            cooldown.ReadyInMs = 1;
+                        cooldown.Reserved = !cooldown.ReadyInMs && pressure && BotCooldownPlan::KeptInReserve(board, agent.Bot, *pressure, now);
+                        if (!cooldown.ReadyInMs && cooldown.Deadly && agent.Alive)
+                            ++readyCooldowns;
                         agent.Cooldowns.push_back(cooldown);
                     }
                 snapshot.Agents.push_back(std::move(agent));
             }
+            cooldowns.LastKept.erase(groupGuid);
+            if (pressure && (BotCooldownPlan::KeepsLast(readyCooldowns, !strikes.empty(), *pressure)
+                || (strikeAhead && !BotCooldownPlan::NeedsSecond(*pressure))))
+            {
+                if (!struck)
+                    cooldowns.LastKept.insert(groupGuid);
+                std::erase_if(snapshot.Windows, [&](BotCooldownPlan::Window const& window)
+                    { return window.Party == groupGuid && window.Kind == BotCooldownPlan::WindowKind::GroupDeadly && !window.Strike; });
+            }
+            else if (pressure && BotCooldownPlan::NeedsSecond(*pressure))
+                for (BotCooldownPlan::Window& window : snapshot.Windows)
+                    if (window.Party == groupGuid && window.Strike)
+                        window.Overwhelmed = true;
         }
     }
 
@@ -1699,6 +1749,9 @@ std::optional<bool> BotRotationMgr::CooldownOrderGate(Player* bot, uint32 spell)
         uint32 const now = GameTime::GetGameTimeMS();
         // A gather's group cooldown answers health being lost, and the bot's next one is left for later in the fight.
         if (pressure && (!BotCooldownPlan::DamageLanded(*pressure) || BotCooldownPlan::KeptInReserve(board, bot->GetGUID(), *pressure, now)))
+            return true;
+        // The party's last one waits for the next hit on all of it.
+        if (pressure && controller->CooldownBoard().LastKept.contains(party))
             return true;
         auto const sequence = controller->CooldownBoard().Sequence.find(party);
         // The bot's own planned row keeps its cooldown for its window: no own cast that would leave it recovering then.

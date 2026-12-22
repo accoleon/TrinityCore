@@ -276,6 +276,31 @@ TEST_CASE("BotDungeonRoute::WithoutCarry fights a carried pull where it stands",
     CHECK(WithoutCarried(routes.at({ 2825, 8 }).get(), { 71, 79 }, 24, open) == std::vector<uint64>{ 71 });
 }
 
+TEST_CASE("BotDungeonRoute::PullsToFight ends the carry a walk has no way round", "[BotDungeonRoute]")
+{
+    // The Hoardmonger's two carried pulls: the way to an offering behind the first one leads through it.
+    Row first = R(2825, 8, 13, 0, 11000564, 241812);
+    first.IntoBoss = 241812;
+    first.KeyMin = 20;
+    Row second = R(2825, 8, 14, 0, 11000557, 241812);
+    second.IntoBoss = 241812;
+    second.KeyMin = 4;
+    Routes const routes = Build({ R(2825, 8, 12, 0, 11000603, 241812), first, second });
+    Route const& route = *routes.at({ 2825, 8 });
+
+    CHECK(PullsToFight(route, 24, {}).empty());
+    CHECK(PullsToFight(route, 24, { { 11000564, 241812 } }) == std::set<uint32>{ 13 });
+    // Fought where it stands, it is no carried pull any more; the other one still waits.
+    Route const after = WithoutCarry(route, { 13 });
+    CHECK(CarriedInto(*after.PullOfSpawn(11000564), 24) == 0);
+    CHECK(CarriedInto(*after.PullOfSpawn(11000557), 24) == 241812);
+    CHECK(PullsToFight(after, 24, { { 11000564, 241812 } }) == std::set<uint32>{ 14 });
+    // A creature beside the carry, or a pull deferred behind it, waits until none of that carry is left.
+    CHECK(PullsToFight(route, 24, { { 77, 241812 } }) == std::set<uint32>{ 13, 14 });
+    CHECK(PullsToFight(route, 24, { { 11000603, 241812 } }) == std::set<uint32>{ 13, 14 });
+    CHECK(PullsToFight(WithoutCarry(route), 24, { { 77, 241812 } }).empty());
+}
+
 TEST_CASE("BotDungeonRoute::WithoutCarried and CarryIsNext leave a carried pull for its boss", "[BotDungeonRoute]")
 {
     Row carried = R(2825, 8, 22, 0, 79, 244100);

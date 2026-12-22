@@ -122,3 +122,22 @@ TEST_CASE("BotGatherKit: no dash into the pack the walk turns back at", "[bots][
     REQUIRE(BotGatherKit::DashPace(0, 35.0f, 0, 1, false, last) == BotGatherKit::Pace::LongLeg);
     REQUIRE(BotGatherKit::DashPace(1, 22.0f, 0, 1, false, last) == BotGatherKit::Pace::Heels);
 }
+
+TEST_CASE("BotGatherKit: a health link lands between the lowest member and the others", "[bots][gather]")
+{
+    using BotGatherKit::BestLink;
+    BotGatherKit::Point const caster{ 0.0f, 0.0f };
+    // The healer (lowest) stands 14 yd from the tank and two melee members: round any of them the circle misses the other side.
+    std::vector<BotGatherKit::Point> const stand = { { 0.0f, 0.0f }, { 14.0f, 0.0f }, { 15.0f, 1.0f }, { 14.0f, 2.0f } };
+    BotGatherKit::LinkSpot const link = BestLink(stand, 0, caster, 10.0f, 40.0f);
+    REQUIRE(link.Count == 4);
+    REQUIRE(std::hypot(link.X, link.Y) <= 9.0f);
+    // The lowest member is always inside, the larger group elsewhere is not chosen.
+    std::vector<BotGatherKit::Point> const apart = { { 0.0f, 0.0f }, { 5.0f, 0.0f }, { 35.0f, 0.0f }, { 36.0f, 0.0f }, { 37.0f, 0.0f } };
+    REQUIRE(BestLink(apart, 0, caster, 10.0f, 40.0f).Count == 2);
+    REQUIRE(BestLink(apart, 3, caster, 10.0f, 40.0f).Count == 3);
+    // Out of the caster's range, or nobody near: one member at most.
+    REQUIRE(BestLink(apart, 3, caster, 10.0f, 20.0f).Count == 0);
+    REQUIRE(BestLink({ { 0.0f, 0.0f }, { 30.0f, 0.0f } }, 0, caster, 10.0f, 40.0f).Count == 1);
+    REQUIRE(BestLink({}, 0, caster, 10.0f, 40.0f).Count == 0);
+}

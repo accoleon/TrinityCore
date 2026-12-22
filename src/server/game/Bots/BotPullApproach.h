@@ -109,6 +109,10 @@ namespace BotPullApproach
         return !escorting && !atWait && waitYd > radius + reach && WalksThrough(radius, speed);
     }
 
+    /// Whether a bot's walk of a gather may be what takes it out of an area: not the movement of a member's own escape from it
+    /// (\a escaping). The tank's walk goes on whatever else moved it.
+    constexpr bool WalkLeavesGround(bool escaping, bool tank) { return tank || !escaping; }
+
     /// Whether \a point lies in one of \a grounds.
     inline bool InGround(Point point, std::vector<Threat> const& grounds)
     {

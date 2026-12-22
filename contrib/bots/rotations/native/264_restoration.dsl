@@ -24,13 +24,17 @@ include _shared/leaving_shaman.dsl
 include _kits/kick.dsl 57994 12
 # step 1: 108271 Astral Shift
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
-include _kits/defend_deadly.dsl 108271 42
+# `_kits/defend_deadly.dsl` with the bounds of a chained gather, given with the party row below.
+when knows(108271) and self_level >= 42 and ready(108271) and in_combat and self_deadly and not has_aura(108271) and (pull_gather != 1 or self_hp_pct <= 50) and (stand_ms <= 0 or self_hp_pct <= 60) and not defensive_held -> cast 108271 self
 include _kits/defend_hp.dsl 108271 42 35
 # In a party (under 10 members) Astral Shift also on the bot's own projection: its projected loss within 2.5 s at 50 percent of
 # its health or more, or its projected health at 35 percent or less (the projection counts the bleeds ticking on it, the
 # casts and swings on it), so a stand's Razor Dive ticks and Feast of Misery are met before its health drops. Also at the start of
 # periodic damage that nobody will dispel and that would leave a quarter of its health or less at its end (`aura_lowest_pct`).
-when knows(108271) and ready(108271) and in_combat and group_members < 10 and not has_aura(108271) and (projected_loss_pct(2500) >= 50 or projected_hp_pct <= 35 or aura_lowest_pct <= 25) and not defensive_held -> cast 108271 self
+# While the tank draws a chained gather (`pull_gather` 1) it waits for half health: its 120 s cooldown belongs to the stand. In the
+# stand (`stand_ms`) the projection spends it at 60 percent health or less: the first hit on the whole party meets the healer near
+# full health with a group cooldown on it, the next one 25 s later meets it hurt.
+when knows(108271) and ready(108271) and in_combat and group_members < 10 and not has_aura(108271) and (projected_loss_pct(2500) >= 50 or projected_hp_pct <= 35 or aura_lowest_pct <= 25) and (pull_gather != 1 or self_hp_pct <= 50) and (stand_ms <= 0 or self_hp_pct <= 60) and not defensive_held -> cast 108271 self
 # A healing potion in a party (under 10 members) ahead of the hit that kills: at half health or less with a projected loss
 # within 2.5 s of all the health left (`_shared/recovery.dsl` drinks one below 25 percent health). The two share the potion
 # cooldown. Astral Shift standing does not raise the loss the potion waits for: the projection already takes its 40 percent off
@@ -43,7 +47,9 @@ when in_combat and group_members < 10 and self_hp_pct <= 50 and projected_loss_p
 # (four at 59 or less), a heal on itself 0.2-0.4 s after; at its first stand 11.0 s in, at 33 percent.
 when knows(79206) and ready(79206) and in_combat and group_members < 10 and is_moving and not has_aura(79206) and (self_hp_pct <= 60 or count(party_members, alive and hp_pct <= 40) >= 1) -> cast 79206 self
 # Item 1033: Spirit Link Totem when Bot.Timeline.GroupCooldownMembers members are projected deadly, one per window (party claim); healers have the first call.
-include _kits/group_cd.dsl 98008
+# Spirit Link Totem 98008 evens the health of the members within 10 yd of it: it goes where its circle holds the lowest
+# member and the most others, and is kept while that is one member alone. The rows below are the `group_cd` kits' with that spot.
+when knows(98008) and ready(98008) and deadly_count >= group_cooldown_members and not group_cooldown_claimed and ally_link_count(10, 40) >= 2 -> cast_at 98008 at ally_link(10, 40)
 # Healing Tide Totem 108280 the same way, the next window's group cooldown (Rq8vjW6TXLaMwYPA#1 Restoration casts Spirit Link
 # Totem 6 and Healing Tide Totem 8 times).
 include _kits/group_cd.dsl 108280
@@ -51,16 +57,16 @@ include _kits/group_cd.dsl 108280
 # Tide Totem when the party's projected health loss within 6 s sums to 260 percent of a member's health, Spirit Link Totem at
 # 220 percent, the next window (every source on the health scale: the tank's Stagger and absorbs, the arriving pack, bleeds).
 include _kits/group_cd_party.dsl 108280 260
-include _kits/group_cd_party.dsl 98008 220
+when knows(98008) and ready(98008) and in_combat and group_members < 10 and pull_gather != 1 and party_incoming_pct(6000) >= 220 and not group_cooldown_claimed and ally_link_count(10, 40) >= 2 -> cast_at 98008 at ally_link(10, 40)
 # The instance controller's sequence plan: the raid cooldown its order names, issued shortly before the planned
 # raid damage window (assigned_group_cooldown_spell); group_cooldown_claimed lets the order's holder through.
 include _kits/group_cd_assigned.dsl 108280
-include _kits/group_cd_assigned.dsl 98008
+when assigned_group_cooldown_spell == 98008 and ready(98008) and not group_cooldown_claimed and ally_link_count(10, 40) >= 2 -> cast_at 98008 at ally_link(10, 40)
 # A raid cooldown on the raid's damage taken: an encounter's raid damage event (raid_cooldown_window, the boss
 # timeline's window after the event), or five or more members at 70 percent or less in a raid of ten or more
 # (a boss's raid-wide damage over time, as raid healers press theirs once its stacks have built up), one per window (party claim).
 include _kits/group_cd_raid.dsl 108280 70 5
-include _kits/group_cd_raid.dsl 98008 70 5
+when knows(98008) and ready(98008) and in_combat and group_members >= 10 and (raid_cooldown_window or count(party_members, hp_pct <= 70) >= 5) and not group_cooldown_claimed and ally_link_count(10, 40) >= 2 -> cast_at 98008 at ally_link(10, 40)
 # The throughput cooldowns, unclaimed: Healing Tide Totem and Ascendance 114052 on four or more members at 85 percent
 # or less in a raid of ten or more (Nature's Swiftness 378081 is in the heal priority below).
 when knows(108280) and ready(108280) and in_combat and group_members >= 10 and count(party_members, hp_pct <= 85) >= 4 -> cast 108280
@@ -178,7 +184,7 @@ when knows(444995) and ready(444995) and in_combat and group_members < 10 and st
 # Healing Wave 0-2 times in each Feast's 5 s (61 percent of its first stand's healing on itself), and Spirit Link Totem at
 # the third tick of one Feast.
 when knows(5394) and ready(5394) and in_combat and group_members < 10 and self_mana_pct >= 10 and count(party_members, alive and role != tank and projected_loss_pct(4000) >= 20) >= 2 and not (party_hit_ms(25) > 1200 and party_hit_ms(25) <= 6000) -> cast 5394 self
-when knows(98008) and ready(98008) and in_combat and group_members < 10 and not group_cooldown_claimed and count(party_members, alive and hp_pct <= 60 and distance <= 40) >= 2 and count(party_members, alive and role != tank and projected_loss_pct(3000) >= 20) >= 2 -> cast 98008
+when knows(98008) and ready(98008) and in_combat and group_members < 10 and not group_cooldown_claimed and count(party_members, alive and hp_pct <= 60 and distance <= 40) >= 2 and count(party_members, alive and role != tank and projected_loss_pct(3000) >= 20) >= 2 and ally_link_count(10, 40) >= 2 -> cast_at 98008 at ally_link(10, 40)
 when knows(8004) and ready(8004) and in_combat and group_members < 10 and (self_hp_pct <= 70 or (self_hp_pct <= 90 and projected_hp_pct <= 70)) and (self_hp_pct <= 50 or count(party_members, alive and not is_self and hp_pct <= 35 and distance <= 40) == 0) -> cast 8004 self
 when knows(1064) and self_level >= 10 and ready(1064) and in_combat and group_members < 10 and mana_budget_pct >= 100 and count(party_members, alive and role != tank and projected_loss_pct(4000) >= 20) >= 2 and target_projected_hp_pct <= 95 -> cast 1064 party_member
 # In a party (under 10 members) the healer heals itself first at 70 percent or less, or while its own projection falls under

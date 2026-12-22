@@ -1,0 +1,41 @@
+# before: i1903jo's ordinary-map wave (run 11, the carry on)
+ta +20 hold rows 478 {11000564: 239, 11000557: 239} | no way round [] | route pulls {11: 297, 12: 378, 13: 1044, 14: None} | Hoardmonger None | deaths before [] wipes [] | last 1064
+tb +20 hold rows 0 {} | no way round [] | route pulls {11: 289, 12: 349, 13: 460, 14: None} | Hoardmonger 523 | deaths before [] wipes [] | last 1035
+tc +20 hold rows 0 {} | no way round [] | route pulls {11: 319, 12: 378, 13: 559, 14: None} | Hoardmonger 617 | deaths before [] wipes [] | last 1003
+td +20 hold rows 0 {} | no way round [] | route pulls {11: 291, 12: 360, 13: 494, 14: None} | Hoardmonger 557 | deaths before [] wipes [] | last 967
+te +20 hold rows 0 {} | no way round [] | route pulls {11: 300, 12: 392, 13: 597, 14: None} | Hoardmonger 676 | deaths before [(493, 'Tret')] wipes [] | last 940
+tf +20 hold rows 0 {} | no way round [] | route pulls {11: 325, 12: 422, 13: 484, 14: None} | Hoardmonger 688 | deaths before [] wipes [] | last 919
+ua +24 hold rows 109 {11000564: 109} | no way round [] | route pulls {11: 393, 12: None, 13: None, 14: None} | Hoardmonger None | deaths before [(632, 'Tret')] wipes [] | last 900
+ub +24 hold rows 0 {} | no way round [] | route pulls {11: 385, 12: 534, 13: 700, 14: None} | Hoardmonger 776 | deaths before [(228, 'Tret')] wipes [] | last 878
+uc +24 hold rows 132 {11000564: 131, 11000557: 1} | no way round [] | route pulls {11: 457, 12: 534, 13: None, 14: None} | Hoardmonger None | deaths before [(246, 'Tret'), (247, 'Tufl')] wipes [] | last 857
+ud +24 hold rows 126 {11000564: 119, 11000557: 7} | no way round [] | route pulls {11: 442, 12: 529, 13: None, 14: None} | Hoardmonger None | deaths before [(142, 'Viad'), (145, 'Tret'), (149, 'Tufl')] wipes [149] | last 834
+ue +24 hold rows 110 {11000564: 110} | no way round [] | route pulls {11: 403, 12: 494, 13: None, 14: None} | Hoardmonger None | deaths before [] wipes [] | last 813
+uf +24 hold rows 0 {} | no way round [] | route pulls {11: 461, 12: 547, 13: None, 14: None} | Hoardmonger None | deaths before [(684, 'Tret')] wipes [] | last 795
+
+# party run 11 (the carry off)
+va +20 hold rows 0 {} | no way round [] | route pulls {11: 317, 12: 379, 13: 415, 14: None} | Hoardmonger 662 | deaths before [] wipes [] | last 2814
+vb +20 hold rows 0 {} | no way round [] | route pulls {11: 287, 12: 348, 13: 402, 14: None} | Hoardmonger 641 | deaths before [(554, 'Tret')] wipes [] | last 2727
+vc +20 hold rows 0 {} | no way round [] | route pulls {11: 343, 12: 419, 13: 470, 14: None} | Hoardmonger 787 | deaths before [] wipes [] | last 2642
+vd +20 hold rows 0 {} | no way round [] | route pulls {11: 330, 12: None, 13: 409, 14: None} | Hoardmonger 574 | deaths before [] wipes [] | last 2769
+ve +20 hold rows 0 {} | no way round [] | route pulls {11: 304, 12: 376, 13: 421, 14: None} | Hoardmonger 610 | deaths before [(265, 'Tret')] wipes [] | last 2683
+vf +20 hold rows 0 {} | no way round [] | route pulls {11: 292, 12: 367, 13: 421, 14: None} | Hoardmonger 648 | deaths before [] wipes [] | last 2600
+wa +24 hold rows 0 {} | no way round [] | route pulls {11: 481, 12: 562, 13: 617, 14: None} | Hoardmonger 1213 | deaths before [(179, 'Tret'), (197, 'Tufl'), (220, 'Viad'), (221, 'Kuko'), (222, 'Tret'), (222, 'Tufl'), (233, 'Saed'), (682, 'Kuko'), (682, 'Saed'), (683, 'Tufl'), (684, 'Tret'), (684, 'Viad'), (720, 'Tufl'), (727, 'Kuko'), (1116, 'Tret')] wipes [221, 684] | last 2836
+wb +24 hold rows 0 {} | no way round [] | route pulls {11: 379, 12: 447, 13: 512, 14: None} | Hoardmonger 808 | deaths before [(709, 'Tret')] wipes [] | last 2748
+wc +24 hold rows 0 {} | no way round [] | route pulls {11: 536, 12: 611, 13: 664, 14: None} | Hoardmonger 1017 | deaths before [(206, 'Tret'), (206, 'Kuko'), (209, 'Tufl'), (212, 'Saed'), (234, 'Viad')] wipes [210] | last 2661
+wd +24 hold rows 0 {} | no way round [] | route pulls {11: 393, 12: 505, 13: 578, 14: None} | Hoardmonger 1338 | deaths before [(609, 'Kuko'), (614, 'Tret'), (633, 'Saed'), (653, 'Kuko'), (672, 'Tufl'), (684, 'Viad'), (719, 'Tufl'), (922, 'Tret')] wipes [633] | last 2791
+we +24 hold rows 0 {} | no way round [] | route pulls {11: 376, 12: 477, 13: 539, 14: 624} | Hoardmonger 803 | deaths before [(640, 'Tret')] wipes [] | last 2704
+wf +24 hold rows 0 {} | no way round [] | route pulls {11: 346, 12: 453, 13: 509, 14: None} | Hoardmonger 932 | deaths before [] wipes [] | last 2620
+
+# after: this branch's wave (run 6, the carry on)
+ea +20 hold rows 0 {} | no way round [] | route pulls {11: 301, 12: None, 13: 569, 14: None} | Hoardmonger 708 | deaths before [(310, 'Tufl'), (325, 'Tret'), (336, 'Saed'), (355, 'Kuko'), (373, 'Viad'), (608, 'Tret')] wipes [337] | last 1292
+eb +20 hold rows 0 {} | no way round [] | route pulls {11: 302, 12: 373, 13: 555, 14: None} | Hoardmonger 637 | deaths before [] wipes [] | last 1261
+ec +20 hold rows 0 {} | no way round [] | route pulls {11: 315, 12: 433, 13: 478, 14: None} | Hoardmonger 688 | deaths before [] wipes [] | last 1240
+ed +20 hold rows 0 {} | no way round [] | route pulls {11: 313, 12: 383, 13: 557, 14: None} | Hoardmonger 630 | deaths before [] wipes [] | last 1222
+ee +20 hold rows 0 {} | no way round [] | route pulls {11: 308, 12: 398, 13: 543, 14: None} | Hoardmonger 605 | deaths before [] wipes [] | last 1204
+ef +20 hold rows 0 {} | no way round [] | route pulls {11: 300, 12: 416, 13: 477, 14: None} | Hoardmonger 679 | deaths before [] wipes [] | last 1187
+fa +24 hold rows 0 {} | no way round [] | route pulls {11: 404, 12: None, 13: 607, 14: None} | Hoardmonger 687 | deaths before [] wipes [] | last 1173
+fb +24 hold rows 0 {} | no way round [] | route pulls {11: 510, 12: 601, 13: 927, 14: None} | Hoardmonger 1020 | deaths before [(177, 'Tret'), (178, 'Kuko'), (178, 'Saed'), (196, 'Tufl'), (197, 'Tret'), (229, 'Viad'), (739, 'Tret'), (822, 'Tufl')] wipes [178] | last 1160
+fc +24 hold rows 4 {11000564: 4} | no way round [(578, '13', '11000562,11000564,11000592')] | route pulls {11: 371, 12: None, 13: 578, 14: 717} | Hoardmonger 767 | deaths before [(649, 'Tret')] wipes [] | last 1127
+fd +24 hold rows 4 {11000564: 4} | no way round [(710, '13', '11000562,11000564,11000592')] | route pulls {11: 396, 12: 475, 13: 710, 14: 775} | Hoardmonger 838 | deaths before [(315, 'Tufl')] wipes [] | last 1081
+fe +24 hold rows 0 {} | no way round [] | route pulls {11: 396, 12: 472, 13: 677, 14: None} | Hoardmonger 861 | deaths before [(768, 'Tret')] wipes [] | last 1043
+ff +24 hold rows 3 {11000564: 3} | no way round [(754, '13', '11000562,11000564,11000592')] | route pulls {11: 396, 12: 475, 13: 754, 14: 862} | Hoardmonger 917 | deaths before [(204, 'Saed'), (205, 'Kuko'), (218, 'Saed'), (225, 'Tret'), (243, 'Tufl')] wipes [218] | last 1007

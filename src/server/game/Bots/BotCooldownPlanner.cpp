@@ -245,6 +245,28 @@ namespace BotCooldownPlan
         return pressure.Dying < ReserveDying && lane.FiredWithin(bot, Overwhelmed(pressure) ? OverwhelmedMs : ReserveMs, nowMs);
     }
 
+    void NoteStrike(std::vector<PartyStrike>& strikes, ObjectGuid caster, uint32 spell, uint32 landMs, uint32 endMs)
+    {
+        for (PartyStrike& strike : strikes)
+            if (strike.Caster == caster && strike.Spell == spell && !After(landMs, strike.EndMs))
+            {
+                strike.LandMs = After(strike.LandMs, landMs) ? landMs : strike.LandMs;
+                strike.EndMs = After(endMs, strike.EndMs) ? endMs : strike.EndMs;
+                return;
+            }
+        strikes.push_back({ caster, spell, landMs, landMs, endMs });
+    }
+
+    bool KeepsLast(uint32 ready, bool striker, Pressure const& pressure)
+    {
+        return striker && ready <= 1 && !NeedsSecond(pressure);
+    }
+
+    bool NeedsSecond(Pressure const& pressure)
+    {
+        return pressure.Dying >= ReserveDying || pressure.LowPct <= LastLowPct;
+    }
+
     // ---- Planner ----------------------------------------------------------------------------------------------------
 
     std::vector<Order> PlanCooldowns(Snapshot const& snapshot, Lane const& lane, Config const& /*config*/,
@@ -265,6 +287,8 @@ namespace BotCooldownPlan
         {
             if (a->Kind != b->Kind)
                 return a->Kind == WindowKind::RaidCooldown;
+            if (a->Strike != b->Strike)
+                return a->Strike;
             return After(b->StartMs, a->StartMs);
         });
 
@@ -307,7 +331,7 @@ namespace BotCooldownPlan
                 for (Cooldown const& cooldown : agent.Cooldowns)
                 {
                     bool const fits = window->Kind == WindowKind::RaidCooldown ? cooldown.Raid : cooldown.Deadly;
-                    if (!fits || cooldown.ReadyInMs)
+                    if (!fits || cooldown.ReadyInMs || (cooldown.Reserved && !window->Strike))
                         continue;
                     if (!best || (cooldown.Held != best->Held ? best->Held : cooldown.RecoveryMs < best->RecoveryMs))
                         best = &cooldown;

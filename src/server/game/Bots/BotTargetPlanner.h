@@ -56,10 +56,10 @@
 /// priority adds: every dealer takes the first it reaches, the tank only while it tanks nothing else, the healers keep healing. A
 /// creature away from the tank's stack (`Enemy::Away`) ranks after the ones in it, unless the health its casts take from the party
 /// is worth the dealer's walk (`WorthWalk`). Beside a stand's priority enemy (`BotPriorityEnemy`) a kill-first creature
-/// whose repeated cast takes health is left to the area damage for one finished cast: it gets only as many dealers as that damage is
-/// short of having it dead before the second one (`Enemy::SecondCastSec`), before any guard is given, and they stay until it is dead.
-/// While the priority enemy is what summons those creatures no dealer leaves it for one the area damage reaches: at +19 to +25 the
-/// dealers strike the summoner from its arrival to its death and their cleave kills what it summoned.
+/// whose repeated cast takes health is left to the area damage for one finished cast: it gets as many dealers as that damage is
+/// short of having it dead before the second one (`Enemy::SecondCastSec`), from its summon on and before any guard is given, those that
+/// turn to it first in the references before the others (`Dealer::TurnsLast`), and one returns once the rest have it dead in time without it. The same holds while the
+/// priority enemy is what summons those creatures, and then also for one away from the stack that is worth a dealer's own walk.
 /// Beside a priority enemy at most `MaxGuardShare` of the dealers are guards. And
 /// the casters whose casts heal or crowd-control (`Guard`): each is given the nearest melee dealer with an interrupt (the one
 /// on it keeps it; a guard with a `Handler` goes only to that member), before the walking adds and the focus. One that stands off
@@ -112,9 +112,10 @@ namespace BotTargetPlan
         float NextCastSec = 0.0f;       // until the next one finishes
         uint32 CastMaxStacks = 1;       // how many finished casts are on a member at once
         float SecondCastSec = 0.0f;     // beside a priority enemy: until the second cast it finishes, or the next after that (0: every
-                                        // dealer strikes it)
+                                        // dealer strikes it, or away from the stack goes by `WorthWalk` alone)
         float AreaPerSec = 0.0f;        // the health a creature of the stack loses a second to the party's area damage
         float OwnPerSec = -1.0f;        // the health this one loses a second, the dealers on it included (negative: not measured yet)
+        float WatchedSec = 0.0f;        // how long that has been measured
         bool GuardCaster = false;       // Carried: it stands and has casts that heal or crowd-control
         uint8 Escorts = 0;              // Guard: it stands off from the tank, and this many kickers bring it in (`BotCasterEscort`)
         ObjectGuid Handler;             // Guard: the only member given it (a stand's tagger for a caster outside the
@@ -148,10 +149,12 @@ namespace BotTargetPlan
         bool Alive = true;
         bool CanAct = true;             // not stunned, feared, confused or pacified
         bool Ranged = false;
+        bool TurnsLast = false;         // it leaves the priority enemy after the others (`BotPriorityEnemy::TurnsLast`)
         bool Rooted = false;            // it cannot walk: it strikes what it reaches from where it stands
         bool Kicks = false;             // it has an interrupt
         uint32 KickLeftMs = 0;          // its cooldown left
         float RatePerSec = 0.0f;        // its measured damage a second in this fight (0: not measured yet)
+        float FocusEnemies = 0.0f;      // what its target takes of that, in enemies' worth (0: `Config::FocusEnemies`)
         std::vector<Reach> Reaches;     // every enemy of the encounter, with its distance
     };
 
@@ -204,6 +207,7 @@ namespace BotTargetPlan
         float StackWalkSec = 1.0f;
         float FocusEnemies = 1.4f;
         float FightLossPctPerEnemySec = 0.3f;
+        float AwayWaitSec = 30.0f;      // a kill-first creature the tank does not bring the stack to is struck no sooner than this
         float ShareReactSec = 1.0f;     // a dealer's turn and first strike at a kill-first creature it shares
         float MaxGuardShare = 0.5f;     // of the living dealers, guards beside a priority enemy (one at least)
     };

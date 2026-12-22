@@ -39,6 +39,8 @@
 #include <cmath>
 #include <limits>
 #include <mutex>
+#include <set>
+#include <sstream>
 #include <unordered_map>
 
 namespace
@@ -290,6 +292,47 @@ namespace
     }
 }
 
+namespace
+{
+    /// Ends the carry of the route pulls the puller's walk has no way round (`BotCarryRules::Shut`): they are ordinary route pulls
+    /// for the rest of the run. Before the run's route is read in this tick.
+    void EndShutCarry(Run& run, Player* tank, uint32 now)
+    {
+        Run::CarryState& carry = run.Carry;
+        if (!carry.Shut.Ends(now) || !run.PullRoute.Route || !run.PullRoute.Guide)
+            return;
+        std::vector<BotDungeonRoute::Blocker> blockers;
+        for (ObjectGuid const& guid : carry.ShutBy)
+            if (auto const waits = carry.Waiting.find(guid); waits != carry.Waiting.end())
+                if (Creature const* const creature = ObjectAccessor::GetCreature(*tank, guid))
+                    blockers.push_back({ creature->GetSpawnId(), waits->second });
+        carry.Shut = {};
+        carry.ShutBy.clear();
+        uint32 const key = run.PullRoute.KeyLevel;
+        std::set<uint32> const pulls = BotDungeonRoute::PullsToFight(*run.PullRoute.Route, key, blockers);
+        if (pulls.empty())
+            return;
+        bool const same = run.PullRoute.Route == run.PullRoute.Guide;
+        run.PullRoute.Guide = std::make_shared<BotDungeonRoute::Route const>(BotDungeonRoute::WithoutCarry(*run.PullRoute.Guide, pulls));
+        run.PullRoute.Route = same ? run.PullRoute.Guide
+            : std::make_shared<BotDungeonRoute::Route const>(BotDungeonRoute::WithoutCarry(*run.PullRoute.Route, pulls));
+        // A pull deferred behind a carry with nothing left of it waits no more.
+        for (auto it = carry.Deferred.begin(); it != carry.Deferred.end();)
+            if (std::none_of(run.PullRoute.Route->Pulls.begin(), run.PullRoute.Route->Pulls.end(), [&](BotDungeonRoute::Pull const& pull)
+                { return BotDungeonRoute::CarriedInto(pull, key) == it->second; }))
+                it = carry.Deferred.erase(it);
+            else
+                ++it;
+        std::ostringstream numbers, spawns;
+        for (uint32 const number : pulls)
+            numbers << (numbers.tellp() > 0 ? "," : "") << number;
+        for (BotDungeonRoute::Blocker const& blocker : blockers)
+            spawns << (spawns.tellp() > 0 ? "," : "") << blocker.Spawn;
+        RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", "no_way_round").Str("route_pulls", numbers.str())
+            .Str("blockers", spawns.str()).UInt("key_level", key).Emit();
+    }
+}
+
 void BotCarryOrders::Plan(BotInstanceController& controller, InstanceMap* map)
 {
     uint32 const now = getMSTime();
@@ -305,6 +348,7 @@ void BotCarryOrders::Plan(BotInstanceController& controller, InstanceMap* map)
         if (run.Carry.PlanMs && getMSTimeDiff(run.Carry.PlanMs, now) < CARRY_PLAN_MS)
             continue;
         run.Carry.PlanMs = now ? now : 1;
+        EndShutCarry(run, tank, now);
         Decide(controller, run, tank, map, BotPullerOrders::RunRoute(tank, run));
     }
 }
@@ -419,12 +463,13 @@ bool BotCarryOrders::WaypointRound(Player* bot, float x, float y, float z, float
     {
         BotPullApproach::Threat Disk;
         float Z = 0.0f;
+        ObjectGuid Guid = ObjectGuid::Empty;
     };
     std::vector<Waiter> waiters;
     for (auto const& [guid, boss] : entry->Carry.Waiting)
         if (Creature const* const creature = ObjectAccessor::GetCreature(*bot, guid); creature && creature->IsAlive() && !creature->IsInCombat())
             waiters.push_back({ { creature->GetPositionX(), creature->GetPositionY(), AggroRadius(creature, bot) + CARRY_ROUND_MARGIN_YD,
-                creature->GetSpawnId() }, creature->GetPositionZ() });
+                creature->GetSpawnId() }, creature->GetPositionZ(), guid });
     // A member on its own way (an errand's way out and back) goes round every creature nobody has pulled yet: where it stands
     // and where its walk ends.
     if (alone)
@@ -569,7 +614,21 @@ bool BotCarryOrders::WaypointRound(Player* bot, float x, float y, float z, float
         return keep(false);
     }
     // No way round on this floor: the member holds where it stands rather than walk into the waiting creatures (its
-    // walk's own stall and give-up rules end the walk).
+    // walk's own stall and give-up rules end the walk). The puller's walk also names the creatures its path wakes: the
+    // controller ends their carry once the walk stays shut.
+    if (bot->GetGUID() == entry->Tank)
+    {
+        entry->Carry.Shut.Note(now);
+        entry->Carry.ShutBy.clear();
+        for (Waiter const& w : waiters)
+            for (std::size_t i = 0; !w.Guid.IsEmpty() && i + 1 < points.size(); ++i)
+                if (w.Z >= std::min(points[i].z, points[i + 1].z) - CARRY_ROUND_FLOOR_YD && w.Z <= std::max(points[i].z, points[i + 1].z) + CARRY_ROUND_FLOOR_YD
+                    && BotPullApproach::FirstOnSegment({ points[i].x, points[i].y }, { points[i + 1].x, points[i + 1].y }, { w.Disk }) >= 0)
+                {
+                    entry->Carry.ShutBy.insert(w.Guid);
+                    break;
+                }
+    }
     wx = bot->GetPositionX();
     wy = bot->GetPositionY();
     wz = bot->GetPositionZ();
@@ -595,4 +654,6 @@ void BotCarryOrders::NoteResume(Run& run, Player* voice)
     carry.Boss.Clear();
     carry.Carried.clear();
     carry.PulledMs = 0;
+    carry.Shut = {};
+    carry.ShutBy.clear();
 }

@@ -27,6 +27,7 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <set>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
@@ -94,6 +95,19 @@ namespace BotDungeonRoute
     /// \a route with no pull carried into a boss: each is fought where it stands, in the order of its number (a run with its
     /// carry off, `.bots dungeon carry <character> off`).
     TC_GAME_API Route WithoutCarry(Route route);
+    /// \a route with the pulls numbered \a pulls fought where they stand; the others keep the boss they are carried into.
+    TC_GAME_API Route WithoutCarry(Route route, std::set<uint32> const& pulls);
+
+    /// A waiting creature a walk has no way round: its spawn and the carry boss it waits for.
+    struct Blocker
+    {
+        uint64 Spawn = 0;
+        uint32 Boss = 0;
+    };
+
+    /// The route pulls whose carry ends because a walk of the run has no way round \a blockers: the carried pull of each, or every pull
+    /// carried into its boss for one that only waits beside or behind the carry.
+    TC_GAME_API std::set<uint32> PullsToFight(Route const& route, uint32 keyLevel, std::vector<Blocker> const& blockers);
 
     /// \a spawns with every spawn of the route pulls they are on: a chained gather holds its route pulls whole. A pull carried
     /// into a boss at \a keyLevel adds none, a spawn off the route stays, the added ones follow in route order.

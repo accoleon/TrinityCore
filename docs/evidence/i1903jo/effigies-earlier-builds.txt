@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/home/accoleon/wowmidnight-runtime/evidence/i1903jo/work/effprio.py", line 67, in <module>
+    o,c=one(P); A+=o
+        ~~~^^^
+  File "/home/accoleon/wowmidnight-runtime/evidence/i1903jo/work/effprio.py", line 14, in one
+    dead=sorted(t for t,m,_ in P.get('deaths',[]) if t>-30); cut=dead[1] if len(dead)>1 else 200
+                               ^^^^^
+AttributeError: 'str' object has no attribute 'get'
+ip-n                   Effigies  17 killed  13 life median   9.4 p75  13.8  finished casts 0/1/2/3+ 6/8/1/2  yd from the tank 2 s after the summon 10.2, over 10 yd 9
+    damage on it: tank 14% healer 1% Feral 25% Arms 24% Outlaw 36%   single-target casts with both within 9 yd, on it / Spirit / other: Outlaw 41: 61/22/17%  Feral 13: 38/46/15%  tank 26: 8/46/46%  Arms 10: 20/40/40%
+is-f                   Effigies  12 killed   9 life median  14.3 p75  16.7  finished casts 0/1/2/3+ 1/5/3/3  yd from the tank 2 s after the summon 10.1, over 10 yd 6
+    damage on it: tank 18% healer 1% Feral 41% Arms 24% Outlaw 17%   single-target casts with both within 9 yd, on it / Spirit / other: Outlaw 53: 4/83/13%  Feral 29: 10/83/7%  tank 30: 0/70/30%  Arms 31: 6/65/29%
+iw-op                  Effigies  26 killed  21 life median  13.8 p75  17.1  finished casts 0/1/2/3+ 2/13/8/3  yd from the tank 2 s after the summon 8.9, over 10 yd 10
+    damage on it: tank 18% healer 2% Feral 27% Arms 26% Outlaw 26%   single-target casts with both within 9 yd, on it / Spirit / other: Outlaw 105: 2/85/13%  Feral 47: 0/87/13%  tank 71: 0/49/51%  Arms 50: 6/78/16%
+je-vw                  Effigies  27 killed  23 life median  13.6 p75  17.1  finished casts 0/1/2/3+ 0/16/7/4  yd from the tank 2 s after the summon 7.1, over 10 yd 9
+    damage on it: tank 18% healer 2% Feral 35% Arms 27% Outlaw 17%   single-target casts with both within 9 yd, on it / Spirit / other: Outlaw 124: 2/77/21%  Feral 44: 0/80/20%  tank 64: 0/66/34%  Arms 78: 0/83/17%

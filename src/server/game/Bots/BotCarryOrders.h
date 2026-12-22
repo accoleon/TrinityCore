@@ -36,7 +36,8 @@ class Unit;
 /// run's `Carry` state: the pickers walk past a waiting creature (`BotDungeonMgr::RouteWalksPast` reads `Waits`), the pull
 /// walk (`BotPullApproachOrders`) gathers the carried pulls as one pull once the boss is ready (`ReadyBoss`) and fights them
 /// at a stand before the boss; the puller pulls the boss with the ones still alive (`BotPrepOrders::UpdateLeftover`).
-/// A waiting creature that fights the party before its boss is ready is named (`pull carry woken`).
+/// A waiting creature that fights the party before its boss is ready is named (`pull carry woken`). A carried pull the puller's
+/// own walk has no way round for a few seconds is fought where it stands (`pull carry no_way_round`).
 class TC_GAME_API BotCarryOrders
 {
 public:

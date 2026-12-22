@@ -34,6 +34,16 @@ namespace BotHealerReach
     /// With a member the healer reaches below this health the healer casts; it does not walk for one that is not hurt.
     constexpr float HURT_PCT = 50.0f;
 
+    /// At a gather's stand the healer walks up to within \a stackYd of the tank and keeps that stand until the tank is this much
+    /// farther: the tank steps round its pack all the time, and each walk after it costs a heal.
+    constexpr float STACK_SLACK_YD = 8.0f;
+
+    /// How far the tank may stand from a stand the healer holds, of its heal reach \a healRange.
+    inline float StackLeaveYd(float stackYd, float healRange, bool gatherStand)
+    {
+        return gatherStand ? std::min(healRange, stackYd + STACK_SLACK_YD) : stackYd;
+    }
+
     struct Member
     {
         float Yd = 0.0f;

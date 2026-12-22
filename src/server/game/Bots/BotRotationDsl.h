@@ -19,7 +19,9 @@
 #define TRINITYCORE_BOT_ROTATION_DSL_H
 
 #include "Define.h"
+#include "Position.h"
 #include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -457,6 +459,9 @@ namespace BotRotationDsl
     /// (`nullptr` when none): the expression's `Value::Unit_`, resolved through the same evaluator
     /// the guards use.
     Unit* ResolveUnitGate(Expr const& gateNode, Context& ctx);
+
+    /// The spot an `ally_link(radius, range)` target names this tick; none for any other target or with no spot.
+    std::optional<Position> AllyLinkSpot(Expr const& node, Context& ctx);
 
     /// The target expression picks its member on the `incoming_pct` element field.
     bool TargetPicksOnIncoming(Expr const& node);

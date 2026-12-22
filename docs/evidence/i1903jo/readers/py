@@ -1,0 +1,4 @@
+#!/bin/bash
+W=/home/accoleon/wowmidnight-runtime/evidence/i1903jo/work
+[ -d $W/venv ] || uv venv -q --system-site-packages $W/venv && [ -e $W/venv/ok ] || { uv pip install -q --python $W/venv/bin/python zstandard numpy click rich httpx requests && touch $W/venv/ok; }
+PYTHONPATH=$W/rd exec nice -n 19 $W/venv/bin/python -B "$@"

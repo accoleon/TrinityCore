@@ -60,6 +60,9 @@ namespace BotPullChainRules
     /// (\a reaches) stops there: a large creature stands farther than `COMPACT_NEAR_YD`, and steps away from it only lead the
     /// tank off its damage dealers.
     constexpr bool Straggles(float yd, bool reaches) { return yd > COMPACT_NEAR_YD && yd <= STRAGGLER_YD && !reaches; }
+    /// Whether the tank's step to a spot \a spotYd from a summoner of kill-first creatures waits: the summoner stands in its own cast
+    /// inside the tank's melee reach \a reachYd, so it does not follow, and the spot is outside that reach.
+    constexpr bool StepLeavesSummoner(float hereYd, float spotYd, float reachYd) { return hereYd <= reachYd && spotYd > reachYd; }
     /// A tagger gives a tag creature up when it has walked to it this long without drawing it.
     constexpr uint32 TAG_MS = 15000;
     /// A tagger with a ranged tag stands this far inside the spell's range of the tag creature to cast it.

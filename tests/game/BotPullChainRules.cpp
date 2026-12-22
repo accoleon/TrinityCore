@@ -60,6 +60,7 @@ TEST_CASE("BotPullChainRules: a chain draws, then is fought, and is over with a 
     REQUIRE_FALSE(Focuses(Fought, true, false));
     REQUIRE_FALSE(Focuses(Fought, false, true));
     REQUIRE(Stacks(Drawing, 1));
+    REQUIRE(Stacks(Fought, 1));
     REQUIRE_FALSE(Stacks(Drawing, 0));
     REQUIRE_FALSE(Stacks(Wiped, 1));
 }
@@ -81,6 +82,16 @@ TEST_CASE("BotPullChainRules: a creature that reaches the tank with its swing is
     CHECK(Straggles(6.2f, false));
     CHECK_FALSE(Straggles(6.2f, true));
     CHECK_FALSE(Straggles(STRAGGLER_YD + 1.0f, false));
+}
+
+TEST_CASE("BotPullChainRules: the tank does not step away from a summoner that stands in its own cast", "[bots][pullchain]")
+{
+    // From its side to a stack point ten yards off.
+    CHECK(StepLeavesSummoner(3.0f, 6.0f, 5.3f));
+    // Round it, inside the reach.
+    CHECK_FALSE(StepLeavesSummoner(3.0f, 5.0f, 5.3f));
+    // Already out of reach: the walk goes on.
+    CHECK_FALSE(StepLeavesSummoner(7.0f, 9.0f, 5.3f));
 }
 
 TEST_CASE("BotPullChainRules: the members do not wait for the draw inside the pack", "[bots][pullchain]")

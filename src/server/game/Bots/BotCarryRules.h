@@ -74,6 +74,24 @@ namespace BotCarryRules
         return (untouched && drawsOn && sinceJoinedMs < GATHER_STRIKE_MS) || (onMembers && sinceJoinedMs < GATHER_MEMBER_MS);
     }
 
+    /// How long the puller's walk has no way round the waiting creatures before they wait no more: the walk leads to what opens
+    /// the boss's gate, so neither would end the other. Two answers farther apart than `SHUT_GAP_MS` are two walks.
+    constexpr unsigned SHUT_MS = 3000;
+    constexpr unsigned SHUT_GAP_MS = 3000;
+    struct Shut
+    {
+        unsigned SinceMs = 0;           // the first of the answers in a row (0: none)
+        unsigned LastMs = 0;
+
+        void Note(unsigned nowMs)
+        {
+            if (!SinceMs || nowMs - LastMs > SHUT_GAP_MS)
+                SinceMs = nowMs ? nowMs : 1;
+            LastMs = nowMs;
+        }
+        bool Ends(unsigned nowMs) const { return SinceMs && nowMs - LastMs <= SHUT_GAP_MS && nowMs - SinceMs >= SHUT_MS; }
+    };
+
     /// The walk left to the boss from where its pack is fought until the boss can be pulled (the Mythic+ logs: 40 to 52 yd, the
     /// damage dealers strike the pack there while a member spends the gate's last uses).
     constexpr float STAND_YD = 45.0f;

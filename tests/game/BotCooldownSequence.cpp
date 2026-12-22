@@ -486,6 +486,75 @@ TEST_CASE("Gather: a party that dies through its running group cooldown gets the
     CHECK(ordered(Now + 40000, true) == 1);
 }
 
+TEST_CASE("Gather: every hit on the whole party gets a group cooldown", "[botcooldownplan]")
+{
+    constexpr uint32 Feast = 700;
+    constexpr uint32 SpiritLink = 98008;
+    std::vector<BotCooldownPlan::PartyStrike> strikes;
+    BotCooldownPlan::NoteStrike(strikes, Guid(500), Feast, Now + 1500, Now + 6500);
+    uint64 const first = strikes[0].Key();
+    // Read again while it is cast and while it falls it is the same hit; the caster's next one is another.
+    BotCooldownPlan::NoteStrike(strikes, Guid(500), Feast, Now + 1600, Now + 6600);
+    BotCooldownPlan::NoteStrike(strikes, Guid(500), Feast, Now + 3000, Now + 6600);
+    REQUIRE(strikes.size() == 1);
+    CHECK(strikes[0].Key() == first);
+    CHECK_FALSE(strikes[0].Due(Now, 1000));
+    // Its cast runs: the projections wait until its own window opens.
+    CHECK(strikes[0].Ahead(Now, 1000));
+    CHECK_FALSE(strikes[0].Ahead(Now + 500, 1000));
+    CHECK(strikes[0].Due(Now + 500, 1000));
+    CHECK(strikes[0].Due(Now + 6500, 1000));
+    CHECK_FALSE(strikes[0].Due(Now + 6600, 1000));
+    BotCooldownPlan::NoteStrike(strikes, Guid(500), Feast, Now + 26000, Now + 31000);
+    REQUIRE(strikes.size() == 2);
+    CHECK(strikes[1].Key() != first);
+
+    // The healer cast its other group cooldown 20 s ago: a projection leaves this one in reserve, the hit takes it.
+    BotOrder::Board board;
+    BotCooldownPlan::State state;
+    BotCooldownPlan::Lane lane(board, state);
+    lane.Fire(Guid(1), "Shaman", Raid, 108280, 12000, Now + 6000);
+    BotCooldownPlan::Snapshot snapshot;
+    snapshot.NowMs = Now + 26000;
+    snapshot.Parties = { Raid };
+    snapshot.Agents = { Healer(1, "Shaman", SpiritLink, 180000) };
+    snapshot.Agents[0].Cooldowns[0].Deadly = true;
+    snapshot.Agents[0].Cooldowns[0].Reserved = true;
+    BotCooldownPlan::Window window;
+    window.Key = 1;
+    window.Party = Raid;
+    window.Kind = BotCooldownPlan::WindowKind::GroupDeadly;
+    window.StartMs = Now + 20000;
+    window.EndMs = Now + 60000;
+    snapshot.Windows = { window };
+    std::vector<std::pair<ObjectGuid, uint64>> none;
+    CHECK(BotCooldownPlan::PlanCooldowns(snapshot, lane, BotCooldownPlan::Config(), none).empty());
+    window.Key = strikes[1].Key();
+    window.StartMs = strikes[1].LandMs;
+    window.Strike = true;
+    snapshot.Windows.push_back(window);
+    none.clear();
+    std::vector<BotOrder::Order> const orders = BotCooldownPlan::PlanCooldowns(snapshot, lane, BotCooldownPlan::Config(), none);
+    REQUIRE(orders.size() == 1);
+    CHECK(orders[0].Cooldown.WindowKey == strikes[1].Key());
+
+    // The last one ready is kept while the creature lives, not from a party that dies.
+    BotCooldownPlan::Pressure hurt;
+    hurt.Add(120.0f, 45.0f);
+    CHECK(BotCooldownPlan::KeepsLast(1, true, hurt));
+    CHECK_FALSE(BotCooldownPlan::KeepsLast(2, true, hurt));
+    CHECK_FALSE(BotCooldownPlan::KeepsLast(1, false, hurt));
+    BotCooldownPlan::Pressure dying = hurt;
+    dying.Add(90.0f, 15.0f);
+    CHECK_FALSE(BotCooldownPlan::KeepsLast(1, true, dying));
+    // A hit answered by a running cooldown takes no second one for the loss alone.
+    BotCooldownPlan::Pressure heavy;
+    heavy.Add(320.0f, 38.0f);
+    CHECK(BotCooldownPlan::Overwhelmed(heavy));
+    CHECK_FALSE(BotCooldownPlan::NeedsSecond(heavy));
+    CHECK(BotCooldownPlan::NeedsSecond(dying));
+}
+
 TEST_CASE("Member healing: the healing of a hurt party per living member, the others' own healing on top", "[botcooldownplan]")
 {
     // 245k/s from one another over five living members is 49k/s a member; the four others heal themselves 108k/s together.

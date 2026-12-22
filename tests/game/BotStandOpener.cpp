@@ -55,6 +55,27 @@ TEST_CASE("Stand opener: a major cooldown waits for a far larger stand seconds a
     CHECK_FALSE(BurstWaits({ 0.0, 0, false }, { 20.0, 9, false }));
 }
 
+TEST_CASE("Stand opener: a melee member's cooldowns wait until its cleave reaches the stack", "[botstandopener]")
+{
+    using BotStandOpener::CleaveReaches;
+    // Still on its way to the stack.
+    CHECK_FALSE(CleaveReaches(true, 15.0f, false, 8.0f));
+    CHECK(CleaveReaches(true, 7.0f, false, 8.0f));
+    CHECK(CleaveReaches(true, 12.0f, true, 8.0f));
+    CHECK(CleaveReaches(false, 30.0f, false, 8.0f));
+}
+
+TEST_CASE("Stand opener: a member at the stand goes for the kill-first creature it is ordered on", "[botstandopener]")
+{
+    using BotStandOpener::TakesOrder;
+    CHECK(TakesOrder(true, true, true));
+    // While the puller still draws, the member keeps what attacks the party.
+    CHECK_FALSE(TakesOrder(false, true, true));
+    // A guard or an escort has its own walk; any other creature comes to the stack.
+    CHECK_FALSE(TakesOrder(true, false, true));
+    CHECK_FALSE(TakesOrder(true, true, false));
+}
+
 TEST_CASE("Stand opener: a member opens on a pack creature once the tank has it", "[botstandopener]")
 {
     using BotStandOpener::WaitsForTank;

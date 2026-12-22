@@ -81,3 +81,21 @@ TEST_CASE("Priority enemy: the fewest dealers that close a gap", "[botpriority]"
     REQUIRE(Fewest({ 90.0, 100.0, 110.0 }, 190.0) == std::vector<std::size_t>{ 2, 0 });
     REQUIRE(Fewest({ 90.0, 100.0, 110.0 }, 1000.0).size() == 3);
 }
+
+TEST_CASE("Priority enemy: who is sent to a kill-first creature", "[botpriority]")
+{
+    using BotPriorityEnemy::Send;
+    // The smallest that is enough, those that turn last only when the others are not.
+    REQUIRE(Send({ { 50.0, true }, { 100.0, false }, { 80.0, false } }, 40.0) == std::vector<std::size_t>{ 2 });
+    REQUIRE(Send({ { 50.0, true }, { 100.0, false }, { 80.0, false } }, 200.0) == std::vector<std::size_t>{ 1, 2, 0 });
+    REQUIRE(Send({ { 50.0, true }, { 100.0, false } }, 0.0).empty());
+    // A creature's own loss counts in full after six seconds, a dealer's strikes show in it over the seconds after the order.
+    REQUIRE(AreaOn(400.0, 200.0, 0.0, 0.5) == 300.0);
+    REQUIRE(OwnTrust(0.0) == 0.0);
+    REQUIRE(OwnTrust(8.0) == 1.0);
+    REQUIRE(Seen(0.0) == 0.0);
+    REQUIRE(Seen(4.0) > 0.85);
+    REQUIRE(Send({ { 0.0, false }, { 50.0, true } }, 10.0) == std::vector<std::size_t>{ 1 });
+    REQUIRE(BotPriorityEnemy::TurnsLast(71));
+    REQUIRE(!BotPriorityEnemy::TurnsLast(103));
+}

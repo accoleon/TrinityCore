@@ -878,6 +878,7 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
         Unit* U;
         float Range;
         char const* Name;
+        float LeaveYd = 0.0f;       // the stand held is kept this far (0: `Range`)
     };
     std::vector<Need> needs;
     // A raid healer's hurt members are counted, not required: in a raid-wide damage fight nearly every member is hurt,
@@ -894,7 +895,9 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
         float const stackYd = anchor != tank ? healRange : BotPullApproachOrders::JailerFights(me) ? BotPullApproachOrders::JailHealerReach()
             : BotPullApproachOrders::AtGatherStand(me) ? BotPullApproachOrders::StandHealerReach() : healRange;
         if (anchor)
-            needs.push_back({ anchor, std::min(healRange, stackYd), anchorRole });
+            needs.push_back({ anchor, std::min(healRange, stackYd), anchorRole,
+                BotHealerReach::StackLeaveYd(std::min(healRange, stackYd), healRange, anchor == tank && BotPullApproachOrders::AtGatherStand(me)
+                    && !BotPullApproachOrders::JailerFights(me)) });
         if (Group* const group = me->GetGroup())
             for (GroupReference const& reference : group->GetMembers())
                 if (Player* member = reference.GetSource())
@@ -980,6 +983,8 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     // What a stand at (x, y, z) misses - "out_of_range" or "lost_sight" of the unit it names in `lost` - or nullptr.
     // \a margin is taken off every range (a candidate point keeps it, so a step of the unit does not undo the move).
     bool bandOn = true;
+    // Only the stand it holds is kept out to a need's `LeaveYd`.
+    bool heldStand = false;
     auto misses = [&](float x, float y, float z, float margin) -> char const*
     {
         if (noGoOn && BotEncounter::InsideNoGo(noGo, x, y, me->GetCombatReach() + 1.0f))
@@ -1008,7 +1013,8 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
         }
         for (Need const& need : needs)
         {
-            char const* miss = need.U->GetExactDist(x, y, z) > need.Range - margin ? "out_of_range"
+            float const range = heldStand && need.LeaveYd > 0.0f ? need.LeaveYd : need.Range - margin;
+            char const* miss = need.U->GetExactDist(x, y, z) > range ? "out_of_range"
                 : !picker.Sees(need.U, x, y, z) ? "lost_sight" : nullptr;
             if (miss)
             {
@@ -1035,7 +1041,9 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     };
 
     float const meX = me->GetPositionX(), meY = me->GetPositionY(), meZ = me->GetPositionZ();
+    heldStand = true;
     char const* reason = misses(meX, meY, meZ, 0.0f);
+    heldStand = false;
     // A stand on another member's exact point (the higher guid of two moves) or on another member's picked spot is a miss.
     if (!reason && SpotCrowded(me, meX, meY, spread, true))
     {

@@ -307,16 +307,18 @@ float BotTimeline::ExternalClaim::ReductionOf(Entry const* entry, bool counted /
     return std::clamp(1.0f - kept + SplitPct, 0.0f, 1.0f);
 }
 
-int32 BotTimeline::PartyHitMs(List const& list, float pct, std::vector<ObjectGuid> const& tanks, uint32 nowMs)
+std::vector<BotTimeline::PartyHit> BotTimeline::PartyHits(List const& list, float pct, std::vector<ObjectGuid> const& tanks, uint32 nowMs)
 {
     int32 const age = int32(nowMs - list.BuiltMs);
-    int32 next = -1;
+    std::vector<PartyHit> hits;
     for (Entry const& entry : list.Entries)
     {
         if (!entry.SpellId)
             continue;
         uint32 members = 0;
         int32 first = std::numeric_limits<int32>::max();
+        int32 end = 0;
+        bool ticking = false;
         for (Target const& target : entry.Targets)
         {
             if (target.SplitOver > 1 || std::find(tanks.begin(), tanks.end(), target.Member) != tanks.end())
@@ -325,11 +327,24 @@ int32 BotTimeline::PartyHitMs(List const& list, float pct, std::vector<ObjectGui
             if (member == list.Members.end() || target.TotalUnreduced * 100.0f < pct * float(std::max<uint64>(1, member->MaxHealth)))
                 continue;
             ++members;
-            first = std::min(first, target.OnAura ? 0 : std::max(0, int32(target.HitDamage > 0.0f ? target.ImpactMs : target.TickStartMs) - age));
+            int32 const landMs = int32(target.HitDamage > 0.0f ? target.ImpactMs : target.TickStartMs) - age;
+            first = std::min(first, target.OnAura ? 0 : std::max(0, landMs));
+            end = std::max(end, std::max(0, landMs + int32(target.DurationMs)));
+            ticking = ticking || target.OnAura;
         }
-        if (members >= 2 && (next < 0 || first < next))
-            next = first;
+        if (members >= 2)
+            hits.push_back({ entry.Caster, entry.SpellId, uint32(first), uint32(std::max(first, end)),
+                ticking || entry.Source == std::string_view("cast_bar") });
     }
+    return hits;
+}
+
+int32 BotTimeline::PartyHitMs(List const& list, float pct, std::vector<ObjectGuid> const& tanks, uint32 nowMs)
+{
+    int32 next = -1;
+    for (PartyHit const& hit : PartyHits(list, pct, tanks, nowMs))
+        if (next < 0 || int32(hit.InMs) < next)
+            next = int32(hit.InMs);
     return next;
 }
 

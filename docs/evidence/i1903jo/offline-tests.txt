@@ -1,0 +1,40 @@
+## offline tests (tests/run-offline-tests.sh, new work directory)
+===============================================================================
+All tests passed (750031 assertions in 805 test cases)
+
+## rotation checks
+check-engine: arity declared on 67 of 226 gate(s)
+check-engine: /home/accoleon/wowmidnight-runtime/stacks/active/i1903jo/tree/src/server/game/Bots/BotRotationMgr.cpp - the declared vocabulary agrees
+check-spells: 4395 literal spell id(s), 3372 class-checked; findings: no-owner 13
+rotation migrations: 2026_12_18_01_characters_bot_rotation_generated.sql carries all 54 row(s) of the source (/home/accoleon/wowmidnight-runtime/stacks/active/i1903jo/tree/sql/updates/characters/master)
+rotation migrations: 2026_12_18_01_characters_bot_rotation_generated.sql carries all 54 row(s) of the source (sql/updates/characters/master)
+ok    compile_dsl.py --verify-migrations
+ok    dslcheck/dslview carry the cast `pool` tail
+ok    compile_dsl round-trips the `pool` tail
+ok    dslcheck reads BotRotationMgr*.{h,cpp} siblings
+## bot-state-teardown
+PASS  trinitycore slice/i1903jo: 0 finding(s)
+bot-state-teardown: ok (0 failing)
+## bot-event-log-schema
+PASS  trinitycore slice/i1903jq vs merge-base with bots: schema unchanged (v8)
+PASS  trinitycore slice/i1903jr vs merge-base with bots: schema unchanged (v8)
+PASS  trinitycore slice/i1903js vs merge-base with bots: schema unchanged (v8)
+PASS  trinitycore slice/i1903m vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1903q vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1918a vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1918b vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1918c vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1918d vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1918e vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1918f vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1918g vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+PASS  trinitycore slice/i1918h vs merge-base with bots: BotEventLog absent on one side - nothing to compare
+bot-event-log-schema: ok (0 failing)
+## wow-sql-migration check --stack i1903jo
+auth files=53 applied=53 pending=0 newest=2026_12_19_00_auth.sql
+hotfixes files=30 applied=30 pending=0 newest=2026_12_13_00_hotfixes.sql
+verdict: ok
+## wow-sql-migration check --stack live
+WARNING drift 2026_12_18_01_characters_bot_rotation_generated.sql (recorded 3B79A29816212498C3C574A10AE76A042CFC2CB2, actual e63388edd203da3d42f6b3c88a0ae93d5d7eebb8)
+WARNING drift 2026_12_18_02_characters_bot_encounter_guides_generated.sql (recorded 43AC4F012F0260C1ADA9B45353DC71F6941917A8, actual 8306f427a61416a1ad2efd11d41fa2bd563cf85f)
+verdict: ok

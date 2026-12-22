@@ -59,6 +59,44 @@ namespace BotGatherKit
         return best;
     }
 
+    struct LinkSpot
+    {
+        float X = 0.0f;
+        float Y = 0.0f;
+        std::size_t Count = 0;      // the members its circle holds; 0: no spot
+    };
+
+    /// The spot for a ground effect that shares its members' health: the \a radius circle round one of \a points, or round the
+    /// middle of two, that holds points[\a must] and the most of them (ties: the nearer to \a must). The centre lies within
+    /// \a range of \a caster. The circle is taken \a marginYd smaller, for a step the members make as it lands.
+    inline LinkSpot BestLink(std::vector<Point> const& points, std::size_t must, Point const& caster, float radius, float range, float marginYd = 1.0f)
+    {
+        LinkSpot best;
+        if (must >= points.size())
+            return best;
+        float const reach = radius - marginYd;
+        float bestYd = 0.0f;
+        for (std::size_t i = 0; i < points.size(); ++i)
+            for (std::size_t k = i; k < points.size(); ++k)
+            {
+                float const x = (points[i].X + points[k].X) * 0.5f;
+                float const y = (points[i].Y + points[k].Y) * 0.5f;
+                float const mustYd = std::hypot(points[must].X - x, points[must].Y - y);
+                if (mustYd > reach || std::hypot(caster.X - x, caster.Y - y) > range)
+                    continue;
+                std::size_t n = 0;
+                for (Point const& other : points)
+                    if (std::hypot(other.X - x, other.Y - y) <= reach)
+                        ++n;
+                if (n > best.Count || (n == best.Count && mustYd < bestYd))
+                {
+                    best = { x, y, n };
+                    bestYd = mustYd;
+                }
+            }
+        return best;
+    }
+
     enum class Pace
     {
         Hold,       // not now

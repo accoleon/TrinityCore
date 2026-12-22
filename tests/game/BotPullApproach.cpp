@@ -387,6 +387,13 @@ TEST_CASE("BotPullApproach: a walk goes on through a small ground area", "[bots]
     CHECK_FALSE(BotPullApproach::MemberWalksThrough(false, false, 5.0f, 4.0f, 1.5f, 7.0f));     // the area covers the wait point
 }
 
+TEST_CASE("Pull approach: a member's escape from ground is not taken for its walk to the wait point", "[botpullapproach]")
+{
+    CHECK(BotPullApproach::WalkLeavesGround(false, false));
+    CHECK_FALSE(BotPullApproach::WalkLeavesGround(true, false));
+    CHECK(BotPullApproach::WalkLeavesGround(true, true));
+}
+
 namespace
 {
     /// Open ground.

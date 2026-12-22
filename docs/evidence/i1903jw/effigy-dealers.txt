@@ -1,0 +1,91 @@
+# cut map, +24: dealers' seconds on each Effigy, area damage
+ps (before) Effigies 35 ordered dealer seconds 555 median each 16.9 | damage/s on it from members without an order 57 k; on a creature of the stack 278 k
+ps (before)  a member with an order on it, k/s {'Outlaw': (137, 29), 'Arms': (179, 28), 'Feral': (115, 30)}  without {'tank': (31, 35), 'Outlaw': (1, 13), 'Feral': (10, 12), 'Arms': (2, 15)}
+ca 253 -3.5 life 19.1 on it s {'Arms': 16.6, 'Feral': 18.1, 'Outlaw': 9.6} not ordered 116k/s, stack creature 278k/s n 17
+ca 262 21.4 life 13.3 on it s {'Arms': 6.0, 'Feral': 5.0, 'Outlaw': 5.5} not ordered 68k/s, stack creature 308k/s n 13
+ca 267 46.1 life 20.3 on it s {'Arms': 6.0, 'Outlaw': 8.0, 'Feral': 10.5} not ordered 58k/s, stack creature 162k/s n 13
+ca 271 73.8 life 9.4 on it s {'Outlaw': 2.5} not ordered 17k/s, stack creature 76k/s n 13
+cb 255 1.9 life 10.1 on it s {'Arms': 3.0, 'Feral': 4.5, 'Outlaw': 5.5} not ordered 201k/s, stack creature 413k/s n 17
+cb 262 26.6 life 27.6 on it s {'Arms': 0.0, 'Feral': 0.1} not ordered 10k/s, stack creature 283k/s n 7
+cc 254 3.7 life 12.1 on it s {'Outlaw': 0.0, 'Arms': 0.0, 'Feral': 0.0} not ordered 283k/s, stack creature 410k/s n 16
+cc 263 29.9 life 6.7 on it s {'Outlaw': 1.5} not ordered 452k/s, stack creature 357k/s n 13
+cc 269 56.3 life 14.6 on it s {'Outlaw': 6.0, 'Arms': 9.2, 'Feral': 5.1} not ordered 88k/s, stack creature 155k/s n 12
+cd 255 2.6 life 12.0 on it s {'Arms': 1.9, 'Feral': 5.5, 'Outlaw': 5.5} not ordered 128k/s, stack creature 385k/s n 17
+cd 262 28.0 life 12.9 on it s {'Outlaw': 3.1, 'Arms': 3.1, 'Feral': 3.6} not ordered 82k/s, stack creature 250k/s n 13
+cd 266 52.5 life 12.1 on it s {'Feral': 2.5, 'Outlaw': 6.6} not ordered 154k/s, stack creature 264k/s n 13
+ce 255 2.1 life 10.0 on it s {'Outlaw': 2.1} not ordered 298k/s, stack creature 371k/s n 17
+ce 264 29.1 life 10.1 on it s {'Feral': 5.0, 'Outlaw': 2.5, 'Arms': 1.0} not ordered 200k/s, stack creature 304k/s n 13
+ce 266 55.7 life 20.3 on it s {'Outlaw': 0.3} not ordered 27k/s, stack creature 198k/s n 11
+dc 259 4.1 life 6.5 on it s {'Arms': 6.2, 'Feral': 6.2} not ordered 258k/s, stack creature 319k/s n 11
+dc 264 27.8 life 12.6 on it s {'Feral': 5.0, 'Arms': 1.0, 'Outlaw': 5.0} not ordered 139k/s, stack creature 364k/s n 9
+dd 259 11.1 life 11.1 on it s {'Arms': 4.0, 'Outlaw': 5.0, 'Feral': 5.0} not ordered 111k/s, stack creature 425k/s n 10
+dd 265 38.0 life 9.5 on it s {'Feral': 7.5, 'Outlaw': 5.4, 'Arms': 3.4} not ordered 154k/s, stack creature 397k/s n 10
+dd 272 63.9 life 8.2 on it s {'Arms': 2.0, 'Feral': 2.0, 'Outlaw': 3.0} not ordered 296k/s, stack creature 339k/s n 6
+de 258 2.1 life 6.8 on it s {'Arms': 2.0, 'Feral': 2.0} not ordered 423k/s, stack creature 338k/s n 15
+de 265 29.0 life 10.8 on it s {'Feral': 6.0, 'Arms': 5.0, 'Outlaw': 6.5} not ordered 117k/s, stack creature 371k/s n 13
+de 269 54.7 life 11.0 on it s {'Outlaw': 7.0} not ordered 74k/s, stack creature 242k/s n 13
+df 255 3.4 life 15.9 on it s {'Outlaw': 9.0, 'Arms': 9.0, 'Feral': 9.0} not ordered 87k/s, stack creature 171k/s n 17
+df 262 28.2 life 14.1 on it s {'Arms': 2.0, 'Feral': 4.0, 'Outlaw': 4.0} not ordered 149k/s, stack creature 320k/s n 13
+df 267 52.4 life 50.4 on it s {'Arms': 19.2, 'Feral': 2.5, 'Outlaw': 2.5, 'tank': 2.5} not ordered 25k/s, stack creature 146k/s n 1
+da 260 5.2 life 6.8 on it s {'Arms': 2.5, 'Outlaw': 1.0} not ordered 402k/s, stack creature 390k/s n 18
+da 265 31.3 life 11.9 on it s {'Arms': 4.0, 'Outlaw': 5.5, 'Feral': 7.1} not ordered 137k/s, stack creature 316k/s n 14
+da 269 56.1 life 12.3 on it s {'Arms': 5.0, 'Feral': 9.5, 'Outlaw': 8.0} not ordered 22k/s, stack creature 143k/s n 6
+db 262 22.4 life 12.8 on it s {'Feral': 2.4, 'Arms': 1.0, 'Outlaw': 2.0} not ordered 158k/s, stack creature 316k/s n 13
+db 267 49.2 life 13.2 on it s {'Arms': 6.5, 'Feral': 10.1, 'Outlaw': 8.0} not ordered 74k/s, stack creature 213k/s n 12
+db 273 75.0 life 13.3 on it s {'Outlaw': 6.9, 'Arms': 5.9, 'Feral': 7.4} not ordered 90k/s, stack creature 239k/s n 7
+Effigies 32 ordered dealer seconds 412 median each 11.8 | damage/s on it from members without an order 123 k; on a creature of the stack 312 k
+ a member with an order on it, k/s {'Arms': (129, 21), 'Feral': (93, 24), 'Outlaw': (123, 26), 'tank': (18, 1)}  without {'Outlaw': (20, 32), 'tank': (30, 32), 'Feral': (41, 28), 'Arms': (30, 30)}
+
+# what an order moves: extra = damage on the Effigy less on a creature of the stack, in shares of the dealer's damage over the living creatures
+ps
+Outlaw 33 total 857.49 on it 137.21 stack creature 51.90 Spirit 48.22 living 15.00 extra share 1.80
+Arms 31 total 1286.93 on it 167.36 stack creature 70.60 Spirit 84.74 living 15.00 extra share 1.58
+Feral 35 total 1428.20 on it 123.90 stack creature 93.86 Spirit 114.00 living 15.00 extra share 0.42
+mn
+Outlaw 43 total 700.01 on it 151.14 stack creature 38.38 Spirit 30.37 living 15.00 extra share 2.48
+Arms 31 total 1068.28 on it 179.71 stack creature 54.73 Spirit 62.00 living 15.00 extra share 1.97
+Feral 41 total 1289.58 on it 130.33 stack creature 82.28 Spirit 94.24 living 15.00 extra share 0.48
+kl
+Outlaw 38 total 1114.15 on it 181.51 stack creature 71.94 Spirit 55.08 living 15.00 extra share 1.21
+Arms 38 total 1003.78 on it 164.64 stack creature 60.67 Spirit 60.00 living 15.00 extra share 1.60
+Feral 38 total 1338.91 on it 133.78 stack creature 85.16 Spirit 100.00 living 15.00 extra share 0.64
+cd
+Arms 17 total 868.85 on it 158.74 stack creature 59.24 Spirit 44.79 living 15.00 extra share 1.88
+Feral 22 total 1083.03 on it 96.65 stack creature 69.16 Spirit 77.67 living 15.00 extra share 0.42
+Outlaw 22 total 643.55 on it 145.28 stack creature 32.72 Spirit 26.49 living 15.00 extra share 1.96
+ga 255 1.9 life 5.3 on it s {'Arms': 2.0, 'Feral': 2.0, 'Outlaw': 2.5} not ordered 387k/s, stack creature 348k/s n 16
+ga 262 27.9 life 9.6 on it s {'Outlaw': 2.0} not ordered 290k/s, stack creature 325k/s n 13
+ga 267 55.4 life 10.6 on it s {'Arms': 7.7, 'Outlaw': 9.5, 'Feral': 9.5} not ordered 98k/s, stack creature 193k/s n 12
+gb 256 16.3 life 10.2 on it s {'Arms': 7.7, 'Feral': 8.2, 'Outlaw': 8.7} not ordered 89k/s, stack creature 420k/s n 14
+gb 262 31.2 life 41.2 on it s {'Outlaw': 0.0, 'Arms': 0.3, 'Feral': 0.4} not ordered 44k/s, stack creature 207k/s n 5
+gb 268 56.5 life 16.1 on it s {'Feral': 1.1, 'Outlaw': 5.6, 'Arms': 5.1} not ordered 79k/s, stack creature 112k/s n 5
+gc 256 3.9 life 8.2 on it s {'Arms': 1.0, 'Feral': 2.8, 'Outlaw': 1.5} not ordered 274k/s, stack creature 367k/s n 15
+gc 263 30.7 life 9.4 on it s {'Outlaw': 3.4, 'Feral': 4.4} not ordered 192k/s, stack creature 196k/s n 13
+gc 268 56.6 life 16.8 on it s {'Feral': 6.1, 'Arms': 2.5, 'Outlaw': 12.2} not ordered 65k/s, stack creature 117k/s n 6
+gd 259 3.9 life 5.5 on it s {'Arms': 0.5, 'Outlaw': 2.5} not ordered 516k/s, stack creature 266k/s n 17
+gd 264 28.2 life 11.1 on it s {'Feral': 1.0, 'Outlaw': 3.5} not ordered 237k/s, stack creature 271k/s n 13
+gd 267 55.2 life 11.1 on it s {'Arms': 0.5, 'Feral': 3.9, 'Outlaw': 3.9} not ordered 196k/s, stack creature 225k/s n 13
+ge 256 2.2 life 16.2 on it s {'Arms': 12.7, 'Outlaw': 13.2, 'Feral': 13.7} not ordered 134k/s, stack creature 196k/s n 17
+ge 263 26.6 life 17.9 on it s {'Arms': 0.5, 'Feral': 3.5, 'Outlaw': 10.1} not ordered 68k/s, stack creature 309k/s n 13
+ge 268 51.6 life 10.6 on it s {'Arms': 2.0, 'Feral': 4.0, 'Outlaw': 7.0} not ordered 159k/s, stack creature 214k/s n 13
+gf 261 20.9 life 12.0 on it s {'Feral': 3.5, 'Outlaw': 3.0, 'Arms': 1.0} not ordered 192k/s, stack creature 438k/s n 10
+gf 265 47.6 life 9.8 on it s {'Outlaw': 3.9, 'Feral': 3.0} not ordered 286k/s, stack creature 357k/s n 9
+ha 257 4.9 life 7.6 on it s {'Feral': 3.5, 'Outlaw': 1.5} not ordered 342k/s, stack creature 388k/s n 17
+ha 263 30.8 life 12.3 on it s {'Outlaw': 6.3, 'Arms': 2.0, 'Feral': 7.5} not ordered 107k/s, stack creature 344k/s n 13
+ha 266 55.8 life 12.2 on it s {'Outlaw': 9.0, 'Arms': 1.0, 'Feral': 1.0} not ordered 146k/s, stack creature 243k/s n 12
+hb 255 4.3 life 15.4 on it s {'Feral': 0.1, 'Outlaw': 0.0, 'Arms': 0.0} not ordered 225k/s, stack creature 444k/s n 13
+hb 262 29.5 life 15.4 on it s {'Feral': 4.5, 'Outlaw': 10.6, 'Arms': 1.0} not ordered 141k/s, stack creature 281k/s n 13
+hb 265 54.1 life 11.9 on it s {'Feral': 9.6, 'Arms': 7.1, 'Outlaw': 11.9} not ordered 57k/s, stack creature 189k/s n 13
+hc 255 5.3 life 11.9 on it s {'Feral': 1.0, 'Outlaw': 0.5} not ordered 258k/s, stack creature 434k/s n 16
+hc 263 30.0 life 6.1 on it s {'Feral': 1.5, 'Outlaw': 2.0} not ordered 431k/s, stack creature 316k/s n 12
+hd 257 5.0 life 12.3 on it s {'Arms': 2.5, 'Feral': 6.5, 'Outlaw': 11.1} not ordered 85k/s, stack creature 312k/s n 17
+hd 264 30.5 life 13.6 on it s {'Arms': 4.6, 'Feral': 5.1, 'Outlaw': 13.6} not ordered 24k/s, stack creature 274k/s n 13
+he 258 4.3 life 10.5 on it s {'Arms': 2.0, 'Feral': 3.0, 'Outlaw': 3.5} not ordered 185k/s, stack creature 475k/s n 14
+he 265 30.4 life 8.9 on it s {'Feral': 3.5, 'Arms': 1.0, 'Outlaw': 5.6} not ordered 227k/s, stack creature 225k/s n 13
+he 269 54.8 life 12.6 on it s {'Outlaw': 5.0, 'Feral': 9.7, 'Arms': 1.5} not ordered 93k/s, stack creature 230k/s n 13
+hf 257 5.3 life 13.3 on it s {'Outlaw': 6.6, 'Feral': 8.1, 'Arms': 1.0} not ordered 79k/s, stack creature 316k/s n 17
+hf 264 29.6 life 13.0 on it s {'Feral': 1.5, 'Outlaw': 4.0} not ordered 211k/s, stack creature 259k/s n 13
+hf 270 56.3 life 11.7 on it s {'Arms': 2.8, 'Outlaw': 5.4, 'Feral': 3.5} not ordered 63k/s, stack creature 191k/s n 13
+hf 273 81.5 life 10.6 on it s {'Arms': 5.0, 'Feral': 5.5, 'Outlaw': 7.3} not ordered 53k/s, stack creature 159k/s n 1
+Effigies 34 ordered dealer seconds 414 median each 10.6 | damage/s on it from members without an order 152 k; on a creature of the stack 272 k
+ a member with an order on it, k/s {'Arms': (122, 14), 'Feral': (118, 25), 'Outlaw': (160, 31)}  without {'Feral': (59, 29), 'Arms': (43, 32), 'tank': (51, 34), 'Outlaw': (40, 27)}

@@ -296,6 +296,17 @@ public:
     /// pick split over the members do not count.
     static int32 PartyHitMs(List const& list, float pct, std::vector<ObjectGuid> const& tanks, uint32 nowMs);
 
+    /// One ability of \a list that hits the party as `PartyHitMs` counts it: its first damage and the end of its last hit, ms from now.
+    struct PartyHit
+    {
+        ObjectGuid Caster;
+        uint32 SpellId = 0;
+        uint32 InMs = 0;
+        uint32 EndInMs = 0;
+        bool Casting = false;           // its cast bar or its ticks run: it lands when it says, a cast still to begin may slide
+    };
+    static std::vector<PartyHit> PartyHits(List const& list, float pct, std::vector<ObjectGuid> const& tanks, uint32 nowMs);
+
     /// Claims on \a member (all of the party's when empty), stale ones dropped.
     std::vector<ExternalClaim> ClaimsFor(ObjectGuid party, uint64 mapKey, ObjectGuid member, uint32 nowMs) const;
     /// False when a claim of that (caster, spell, target) already stands; a member's own defensives stand beside each other.

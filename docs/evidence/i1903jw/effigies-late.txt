@@ -1,0 +1,204 @@
+ps.pkl pf summoned -1.9 life 14.9 dead casts 2 at 27 yd | Spirit dead [] | first deaths [(59, 'healer'), (60, 'Arms'), (60, 'Outlaw')]
+ps.pkl sa summoned 28.7 life 28.9 dead casts 4 at 7 yd | Spirit dead [53] | first deaths [(72, 'tank'), (73, 'Feral'), (74, 'Arms')]
+ps.pkl sb summoned 56.0 life 16.7 dead casts 2 at 16 yd | Spirit dead [73] | first deaths [(64, 'Feral'), (79, 'healer')]
+ps.pkl se summoned 4.0 life 33.8 cut casts 5 at 12 yd | Spirit dead [] | first deaths [(37, 'Arms'), (38, 'healer'), (46, 'tank')]
+ps.pkl sf summoned 0.7 life 15.3 dead casts 2 at 11 yd | Spirit dead [] | first deaths [(80, 'tank'), (80, 'Arms'), (80, 'Feral')]
+ps.pkl sf summoned 51.3 life 28.9 cut casts 4 at 14 yd | Spirit dead [] | first deaths [(80, 'tank'), (80, 'Arms'), (80, 'Feral')]
+cd.pkl ca summoned -3.7 life 19.3 dead casts 2 at 6 yd | Spirit dead [] | first deaths [(54, 'healer'), (55, 'Arms'), (57, 'Feral')]
+cd.pkl cb summoned 26.2 life 22.6 cut casts 3 at 11 yd | Spirit dead [] | first deaths [(48, 'tank'), (49, 'Arms'), (49, 'Feral')]
+cd.pkl ce summoned 54.2 life 16.3 cut casts 2 at 13 yd | Spirit dead [64] | first deaths [(70, 'tank'), (70, 'Feral'), (71, 'Arms')]
+cd.pkl df summoned 3.0 life 16.3 dead casts 2 at 8 yd | Spirit dead [68] | first deaths []
+cd.pkl df summoned 28.1 life 14.3 dead casts 2 at 12 yd | Spirit dead [68] | first deaths []
+cd.pkl df summoned 52.1 life 50.7 dead casts 7 at 19 yd | Spirit dead [68] | first deaths []
+gh2.pkl gb summoned 5.4 life 21.2 dead casts 3 at 20 yd | Spirit dead [] | first deaths [(60, 'Feral'), (65, 'Outlaw'), (66, 'healer')]
+gh2.pkl gb summoned 30.4 life 34.2 cut casts 5 at 16 yd | Spirit dead [] | first deaths [(60, 'Feral'), (65, 'Outlaw'), (66, 'healer')]
+gh2.pkl ge summoned 0.9 life 17.5 dead casts 2 at 12 yd | Spirit dead [69] | first deaths [(61, 'healer')]
+gh2.pkl ge summoned 25.6 life 19.0 dead casts 2 at 12 yd | Spirit dead [69] | first deaths [(61, 'healer')]
+gh2.pkl hb summoned 3.5 life 16.2 dead casts 2 at 7 yd | Spirit dead [61] | first deaths []
+gh2.pkl hb summoned 29.5 life 15.5 dead casts 2 at 8 yd | Spirit dead [61] | first deaths []
+
+== hb:255
+     4.9 Feral   issued    
+     4.9 Feral   accepted  
+     5.0 Feral   refused   range
+     7.0 Outlaw  issued    
+     7.0 Outlaw  accepted  
+     7.0 Outlaw  refused   range
+     8.0 Arms    issued    
+     8.0 Arms    accepted  
+     8.0 Arms    refused   range
+     9.5 Feral   issued    
+     9.5 Feral   accepted  
+     9.6 Feral   refused   range
+    12.5 Arms    issued    
+    12.5 Arms    accepted  
+    12.6 Arms    refused   range
+  loss k/s per 2 s {4: 226, 6: 117, 8: 297, 10: 232, 12: 251, 14: 227, 16: 195, 18: 222}
+== ge:256
+     3.8 Outlaw  issued    
+     3.8 Arms    issued    
+     3.8 Feral   issued    
+     3.8 Outlaw  accepted  
+     3.8 Arms    accepted  
+     3.8 Feral   accepted  
+     4.8 Arms    fired     
+    13.3 Outlaw  fired     
+    13.8 Feral   fired     
+    16.4 Arms    landed    other_order
+    16.9 Outlaw  landed    other_order
+    17.5 Feral   landed    other_order
+  loss k/s per 2 s {2: 67, 4: 110, 6: 80, 8: 56, 10: 98, 12: 402, 14: 379, 16: 474, 18: 101}
+== hb:262
+    29.7 Outlaw  issued    
+    29.7 Outlaw  accepted  
+    30.2 Outlaw  fired     
+    32.7 Feral   issued    
+    32.7 Feral   accepted  
+    33.7 Feral   fired     
+    35.2 Feral   landed    other_order
+    39.3 Outlaw  landed    other_order
+    40.8 Outlaw  issued    
+    40.8 Arms    issued    
+    40.8 Feral   issued    
+    40.8 Outlaw  accepted  
+    40.8 Arms    accepted  
+    40.8 Feral   accepted  
+    41.3 Outlaw  fired     
+    41.3 Arms    fired     
+    41.3 Feral   fired     
+    41.8 Outlaw  landed    other_order
+    41.8 Arms    landed    other_order
+    42.8 Feral   landed    other_order
+  loss k/s per 2 s {28: 88, 30: 129, 32: 266, 34: 242, 36: 89, 38: 195, 40: 264, 42: 292, 44: 201}
+== ge:263
+    33.1 Outlaw  issued    
+    33.2 Outlaw  accepted  
+    34.7 Outlaw  fired     
+    37.7 Arms    issued    
+    37.7 Feral   issued    
+    37.7 Arms    accepted  
+    37.7 Feral   accepted  
+    38.2 Arms    missed    no_outcome
+    38.7 Feral   fired     
+    41.2 Feral   landed    other_order
+    43.2 Outlaw  landed    other_order
+  loss k/s per 2 s {26: 71, 28: 48, 30: 147, 32: 32, 34: 242, 36: 272, 38: 310, 40: 317, 42: 292, 44: 37}
+== ca:253
+    -3.6 Arms    issued    
+    -3.6 Feral   issued    
+    -3.5 Arms    accepted  
+    -3.5 Feral   accepted  
+     5.5 Feral   fired     
+     5.5 Outlaw  issued    
+     5.5 Outlaw  accepted  
+     7.0 Arms    fired     
+     7.0 Outlaw  fired     
+     9.0 Arms    landed    other_order
+     9.0 Feral   landed    other_order
+     9.5 Arms    issued    
+     9.5 Feral   issued    
+     9.5 Arms    accepted  
+     9.5 Feral   accepted  
+    10.5 Feral   fired     
+    10.5 Arms    missed    no_outcome
+    11.0 Arms    issued    
+    11.0 Arms    accepted  
+    11.6 Arms    fired     
+    12.1 Arms    landed    other_order
+    12.6 Feral   landed    other_order
+    13.1 Arms    issued    
+    13.1 Feral   issued    
+    13.1 Arms    accepted  
+    13.1 Feral   accepted  
+    13.6 Arms    fired     
+    13.6 Feral   fired     
+    14.1 Outlaw  landed    other_order
+    14.1 Arms    landed    other_order
+    14.6 Outlaw  issued    
+    14.6 Arms    issued    
+    14.6 Outlaw  accepted  
+    14.6 Arms    accepted  
+    15.1 Outlaw  fired     
+    15.1 Arms    fired     
+    15.6 Feral   landed    target_gone
+    15.6 Outlaw  landed    target_gone
+    15.6 Arms    landed    target_gone
+  loss k/s per 2 s {-4: 9, -2: 5, 0: 10, 2: 7, 4: 16, 6: 247, 8: 131, 10: 320, 12: 371, 14: 651}
+== df:255
+     4.8 Outlaw  issued    
+     4.8 Arms    issued    
+     4.8 Feral   issued    
+     4.8 Outlaw  accepted  
+     4.8 Arms    accepted  
+     4.8 Feral   accepted  
+     5.3 Arms    fired     
+     5.8 Feral   fired     
+     6.3 Outlaw  fired     
+    13.4 Outlaw  landed    other_order
+    13.4 Arms    landed    other_order
+    13.4 Feral   landed    other_order
+    13.9 Outlaw  issued    
+    13.9 Arms    issued    
+    13.9 Feral   issued    
+    13.9 Outlaw  accepted  
+    13.9 Arms    accepted  
+    13.9 Feral   accepted  
+    14.4 Outlaw  fired     
+    14.4 Arms    fired     
+    14.4 Feral   fired     
+    14.4 Outlaw  landed    other_order
+    14.4 Arms    landed    other_order
+    14.4 Feral   landed    other_order
+  loss k/s per 2 s {2: 22, 4: 106, 6: 234, 8: 191, 10: 417, 12: 281, 14: 192, 16: 155, 18: 170}
+== df:262
+    31.0 Feral   issued    
+    31.0 Feral   accepted  
+    31.5 Outlaw  issued    
+    31.5 Outlaw  accepted  
+    32.0 Feral   fired     
+    32.5 Outlaw  fired     
+    32.5 Arms    issued    
+    32.5 Arms    accepted  
+    33.0 Arms    fired     
+    34.5 Arms    landed    other_order
+    35.0 Feral   landed    other_order
+    35.5 Outlaw  landed    other_order
+  loss k/s per 2 s {28: 22, 30: 66, 32: 386, 34: 552, 36: 402, 38: 183, 40: 145, 42: 11}
+== df:267
+    62.3 Arms    issued    
+    62.3 Arms    accepted  
+    63.3 Arms    fired     
+    77.5 Arms    landed    other_order
+    78.0 Arms    issued    
+    78.0 Arms    accepted  
+    78.5 Arms    fired     
+    79.5 Arms    landed    other_order
+   100.2 Outlaw  issued    
+   100.2 Arms    issued    
+   100.2 Feral   issued    
+   100.2 tank    issued    
+   100.2 Outlaw  accepted  
+   100.3 Arms    accepted  
+   100.3 Feral   accepted  
+   100.3 tank    accepted  
+   101.3 Outlaw  fired     
+   101.8 tank    fired     
+   102.3 Arms    fired     
+   102.8 Feral   refused   target_dead
+   103.3 Outlaw  landed    need_gone
+   103.3 Arms    landed    need_gone
+   103.3 tank    landed    need_gone
+  loss k/s per 2 s {52: 84, 54: 81, 56: 1, 58: 32, 60: 32, 62: 138, 64: 192, 66: 165, 68: 45, 70: 72, 72: 63, 74: 140, 76: 162, 78: 220, 80: 13, 82: 11, 84: 14, 86: 11, 88: 0, 90: 4, 92: 2, 94: 2, 96: 3, 98: 1, 100: 148, 102: 130}
+== ce:266
+    72.7 Outlaw  issued    
+    72.8 Outlaw  accepted  
+    73.0 Outlaw  refused   range
+  loss k/s per 2 s {54: 9, 56: 11, 58: 29, 60: 56, 62: 30, 64: 22, 66: 15, 68: 11, 70: 0, 72: 3, 74: 81, 76: 5}
+== cb:262
+    48.7 Arms    issued    
+    48.7 Feral   issued    
+    48.7 Arms    accepted  
+    48.7 Feral   accepted  
+    48.7 Arms    refused   range
+    48.8 Feral   refused   range
+  loss k/s per 2 s {26: 7, 28: 46, 30: 12, 32: 39, 34: 11, 36: 12, 38: 1, 40: 1, 42: 1, 44: 1, 46: 0, 54: 4}

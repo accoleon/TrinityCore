@@ -37,11 +37,25 @@ namespace BotStandOpener
         return !fighting || float(std::max(nearTank, nearVictim)) * 100.0f >= pct * float(fighting);
     }
 
+    /// Whether the asking member's own cleave reaches the stack: a ranged member's does from its place; a melee member's once it stands
+    /// within \a yd of the puller (\a tankYd) or in reach of its target (\a targetInReach).
+    inline bool CleaveReaches(bool melee, float tankYd, bool targetInReach, float yd)
+    {
+        return !melee || targetInReach || tankYd <= yd;
+    }
+
     /// Whether a melee member at the stand waits for a creature instead of walking out to it: it runs to the puller
     /// (\a attacksTank, \a moving) and is still \a yd yards (its own reach taken off) from it, beyond \a stackYd.
     inline bool WaitsForCreature(bool attacksTank, bool moving, float yd, float stackYd)
     {
         return attacksTank && moving && yd > stackYd;
+    }
+
+    /// Whether a member at the stand goes for the creature its order names instead of its own pick: the stand has begun (\a stands), the
+    /// order is to strike (\a focus) a creature the party kills first (\a killFirst), which casts where it was summoned until it dies.
+    inline bool TakesOrder(bool stands, bool focus, bool killFirst)
+    {
+        return stands && focus && killFirst;
     }
 
     /// The tank's threat on a creature, percent of the creature's maximum health, from which the tank has struck it (aggro by

@@ -283,6 +283,10 @@ struct BotCooldownBoard
     /// Keyed by party: the plan's rows of the windows the boss has not scheduled yet (`UpcomingWindow::Expected`). They hold
     /// their cooldowns; a window gets its order from the plan made once the boss schedules it.
     std::map<ObjectGuid, std::vector<BotCooldownPlan::PlanEntry>> Later;           // bot-state: owner BotCooldownBoard
+    /// Keyed by party: the hits on the whole party its gather's living creatures dealt or cast (`BotCooldownPlan::PartyStrike`).
+    std::map<ObjectGuid, std::vector<BotCooldownPlan::PartyStrike>> Strikes;       // bot-state: owner BotCooldownBoard
+    /// The parties whose group cooldowns wait for such a hit: its cast runs, or the last ready one is kept for the next (`BotCooldownPlan::KeepsLast`).
+    std::set<ObjectGuid> LastKept;                                                 // bot-state: owner BotCooldownBoard
 };
 
 /// The external coordination of one instance: the lane's state (`BotExternalPlan`). Written by `BotRotationMgr`

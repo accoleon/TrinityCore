@@ -96,3 +96,20 @@ TEST_CASE("Carry rules: a carried pull under way does not stand before its boss"
     CHECK_FALSE(Fought(true, 1));
     CHECK_FALSE(Fought(false, 0));
 }
+
+TEST_CASE("Carry rules: the puller's walk that stays shut ends the wait, one shut answer does not", "[botcarry]")
+{
+    BotCarryRules::Shut shut;
+    CHECK_FALSE(shut.Ends(10000));
+    // A walk asks about once a second.
+    shut.Note(10000);
+    shut.Note(11100);
+    CHECK_FALSE(shut.Ends(11200));
+    shut.Note(12200);
+    shut.Note(13300);
+    CHECK(shut.Ends(13400));
+    // The walk ended: its answers count no more, and the next walk starts anew.
+    CHECK_FALSE(shut.Ends(17000));
+    shut.Note(20000);
+    CHECK_FALSE(shut.Ends(20100));
+}

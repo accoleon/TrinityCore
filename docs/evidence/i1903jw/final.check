@@ -1,0 +1,5 @@
+db world "SELECT COUNT(*) FROM updates WHERE name LIKE '%wave_a%' OR name LIKE '%wave_c%' OR name LIKE '%map_restored%'" == 0
+db world "SELECT COUNT(*) FROM creature WHERE map = 2825" == 330
+db world "SELECT COUNT(*) FROM information_schema.tables WHERE table_name LIKE 'gz_removed%'" == 0
+db "SELECT COUNT(*) FROM characters WHERE name LIKE 'Viadok%' OR name LIKE 'Kukokarn%' OR name LIKE 'Tuflashor%' OR name LIKE 'Tretrarrei%' OR name LIKE 'Saedragli%'" == 0
+log Server.log "FATAL|Missing name|ASSERT" == 0

@@ -439,35 +439,97 @@ namespace BotTargetPlan
             uint32 const maxPerAdd = focus && focus->Kind == UnitKind::Priority ? std::min(config.MaxPerAdd, config.MaxPerAddWhileFocusAdd)
                 : config.MaxPerAdd;
             std::set<ObjectGuid> taken;
-            // A kill-first creature beside the stand's priority enemy: the dealers on it stay, and as many join as the area damage is
-            // short of having it dead before its second cast. While that enemy is the summoner, none: its next summon costs more.
+            // A kill-first creature beside the stand's priority enemy: the fewest dealers that have it dead before its second cast with the
+            // area damage, those on it before others. One joins while a life `CAST_LIFE_SPREAD` times as long as counted would see the
+            // cast end; one on it returns when the rest have it dead in time for a life `RETURN_LIFE_SPREAD` times as long.
             std::map<ObjectGuid, ObjectGuid> shared;
+            float killRate = 0.0f;
+            for (Dealer const* dealer : free)
+                killRate += rateOf(*dealer);
+            float const strikes = std::min(config.FocusEnemies / float(std::max(party.Fighting, 1u)), 1.0f);
+            // The damage a second a dealer moves to the enemy it is sent to.
+            auto const moved = [&](Dealer const& dealer)
+            {
+                float const enemies = dealer.FocusEnemies > 0.0f ? dealer.FocusEnemies : config.FocusEnemies;
+                return double(rateOf(dealer) * std::min(enemies / float(std::max(party.Fighting, 1u)), 1.0f));
+            };
             for (Enemy const& enemy : party.Enemies)
             {
-                if (!party.Trash || party.Summoner || enemy.Kind != UnitKind::Priority || enemy.Away || enemy.SecondCastSec <= 0.0f || enemy.NoDamage || !enemy.Health)
+                if (!party.Trash || enemy.Kind != UnitKind::Priority || enemy.SecondCastSec <= 0.0f || enemy.NoDamage || !enemy.Health)
                     continue;
-                float const strikes = std::min(config.FocusEnemies / float(std::max(party.Fighting, 1u)), 1.0f);
-                double ordered = 0.0;
-                std::vector<Dealer const*> candidates;
-                std::vector<double> strikesOf;
+                struct Candidate { Dealer const* D; double Rate; float WalkSec; };
+                double ordered = 0.0, seen = 0.0;       // the damage of the dealers on it, and what of it shows in its loss
+                std::vector<Candidate> holding, candidates;
                 for (Dealer const* dealer : free)
                 {
-                    if (shared.count(dealer->Bot) || !ReachOf(*dealer, enemy.Guid) || Refused(lane, dealer->Bot, enemy.Guid, now))
+                    Reach const* const reach = ReachOf(*dealer, enemy.Guid);
+                    if (shared.count(dealer->Bot) || !reach || Refused(lane, dealer->Bot, enemy.Guid, now))
                         continue;
-                    double const rate = double(rateOf(*dealer) * strikes);
+                    double const rate = moved(*dealer);
                     if (Order const* const open = lane.OpenOrderOf(dealer->Bot); open && open->Target == enemy.Guid && open->Party == party.Guid)
                     {
-                        shared[dealer->Bot] = enemy.Guid;
+                        holding.push_back({ dealer, rate, 0.0f });
                         ordered += rate;
+                        seen += rate * BotPriorityEnemy::Seen(double(After(now, open->IssuedMs) ? now - open->IssuedMs : 0u) / 1000.0 - double(config.ShareReactSec));
                         continue;
                     }
-                    candidates.push_back(dealer);
-                    strikesOf.push_back(rate);
+                    // Away from the stack a dealer walks when it is there before the stack and the casts take more health than its walk.
+                    bool const walks = enemy.Away && !reach->FromSpot;
+                    float const walkSec = walks ? reach->DistanceYd / config.RunYdPerSec : 0.0f;
+                    bool const comes = enemy.StackArrivalSec >= 0.0f;
+                    if (walks && (killRate <= 0.0f || (comes && enemy.StackArrivalSec <= walkSec)
+                        || !WorthWalk(enemy, walkSec, float(enemy.Health) / (killRate * strikes), comes ? enemy.StackArrivalSec : config.AwayWaitSec,
+                            enemy.StackArrivalSec, party.Fighting, rateOf(*dealer) / killRate, config)))
+                        continue;
+                    candidates.push_back({ dealer, rate, walkSec });
                 }
-                double const area = BotPriorityEnemy::AreaOn(double(enemy.AreaPerSec), double(enemy.OwnPerSec), ordered);
-                double const need = BotPriorityEnemy::Missing(double(enemy.Health), area, double(enemy.SecondCastSec - config.ShareReactSec)) - ordered;
-                for (std::size_t const i : BotPriorityEnemy::Fewest(strikesOf, need))
-                    shared[candidates[i]->Bot] = enemy.Guid;
+                // What a dealer that returned has dealt stays in the enemy's smoothed loss for a while.
+                for (Order const& order : lane.Orders())
+                    if (order.Target == enemy.Guid && order.Party == party.Guid && !IsOpen(order.State) && order.Pick.Damage && !After(order.StateMs, now))
+                        if (Dealer const* const dealer = party.FindDealer(order.Bot); dealer && dealer->Role == MemberRole::Dealer)
+                            seen += moved(*dealer) * BotPriorityEnemy::Seen(double(order.StateMs - order.IssuedMs) / 1000.0 - double(config.ShareReactSec))
+                                * BotPriorityEnemy::Fades(double(now - order.StateMs) / 1000.0);
+                double const trust = enemy.Away ? 1.0 : BotPriorityEnemy::OwnTrust(double(enemy.WatchedSec));
+                // The area damage on it over the next \a seconds. Away from the stack that is its own loss until the tank has the stack there.
+                auto const areaOver = [&](double seconds)
+                {
+                    double const stackPerSec = double(enemy.AreaPerSec), ownPerSec = double(enemy.OwnPerSec);
+                    if (!enemy.Away)
+                        return BotPriorityEnemy::AreaOn(stackPerSec, ownPerSec, seen, trust);
+                    double const with = enemy.StackArrivalSec >= 0.0f ? std::max(0.0, seconds - double(enemy.StackArrivalSec)) / seconds : 0.0;
+                    double const alone = ownPerSec < 0.0 ? 0.0 : std::max(0.0, ownPerSec - seen);
+                    return alone * (1.0 - with) + stackPerSec * with;
+                };
+                // The casts end one period apart: the first of them that all of them together beat, if only just.
+                for (uint32 cast = 0; cast < BotPriorityEnemy::CASTS_AHEAD; ++cast)
+                {
+                    double const endsSec = double(enemy.SecondCastSec + float(cast) * enemy.CastPeriodSec);
+                    double const staySec = endsSec / BotPriorityEnemy::RETURN_LIFE_SPREAD;
+                    double const joinSec = std::max(endsSec / BotPriorityEnemy::CAST_LIFE_SPREAD - config.ShareReactSec, staySec);
+                    double const joinNeed = BotPriorityEnemy::Missing(double(enemy.Health), areaOver(joinSec), joinSec);
+                    double const lastNeed = BotPriorityEnemy::Missing(double(enemy.Health), areaOver(endsSec), endsSec);
+                    std::vector<BotPriorityEnemy::Striker> strikers;
+                    double together = ordered;
+                    for (Candidate const& candidate : candidates)
+                    {
+                        strikers.push_back({ candidate.Rate * std::max(0.0, joinSec - double(candidate.WalkSec)) / joinSec, candidate.D->TurnsLast });
+                        together += strikers.back().PerSec;
+                    }
+                    if (together < lastNeed && cast + 1 < BotPriorityEnemy::CASTS_AHEAD)
+                        continue;
+                    std::vector<BotPriorityEnemy::Striker> held;
+                    for (Candidate const& holder : holding)
+                        held.push_back({ holder.Rate, holder.D->TurnsLast });
+                    double stays = 0.0;
+                    for (std::size_t const i : BotPriorityEnemy::Send(held, BotPriorityEnemy::Missing(double(enemy.Health), areaOver(staySec), staySec)))
+                    {
+                        shared[holding[i].D->Bot] = enemy.Guid;
+                        stays += holding[i].Rate;
+                    }
+                    for (std::size_t const i : BotPriorityEnemy::Send(strikers, joinNeed - stays))
+                        shared[candidates[i].D->Bot] = enemy.Guid;
+                    break;
+                }
             }
             std::size_t const maxGuards = party.Trash && party.HasPriority
                 ? std::max<std::size_t>(1, std::size_t(float(free.size()) * config.MaxGuardShare)) : free.size();
@@ -702,7 +764,6 @@ namespace BotTargetPlan
                     if (!taken.count(dealer->Bot))
                         freeRate += rateOf(*dealer);
             }
-            bool sentAway = false;      // a dealer of this plan was sent to a kill-first creature outside the stack
             auto const targetOf = [&](Dealer const& dealer, Enemy const* wanted) -> Enemy const*
             {
                 auto const open = [&](Enemy const& enemy) { return ReachOf(dealer, enemy.Guid) && !Refused(lane, dealer.Bot, enemy.Guid, now); };
@@ -730,7 +791,7 @@ namespace BotTargetPlan
                         first = enemy;
                         break;
                     }
-                if (!first || first->Away || first->CastLossPct > 0.0f)
+                if (!first || share != shared.end() || first->Away || first->CastLossPct > 0.0f)
                     return first;
                 float const focusRate = freeRate * std::min(config.FocusEnemies / float(std::max(party.Fighting, 1u)), 1.0f);
                 float beforeSec = 0.0f;     // until the creatures of the stack ranked before it are dead
@@ -743,23 +804,14 @@ namespace BotTargetPlan
                             beforeSec += killSec;
                         continue;
                     }
-                    if (!open(*enemy) || enemy->CastLossPct <= 0.0f || killSec <= 0.0f)
-                        continue;
-                    // While the summoner lives one dealer leaves the stack at most, an escort counted.
-                    if (party.Summoner && (escorting || sentAway))
+                    if (!open(*enemy) || enemy->SecondCastSec > 0.0f || enemy->CastLossPct <= 0.0f || killSec <= 0.0f)
                         continue;
                     // A dealer sent to it stays on it.
                     if (Order const* const held = lane.OpenOrderOf(dealer.Bot); held && held->Target == enemy->Guid && held->Party == party.Guid)
                         return enemy;
-                    if (party.Summoner && std::any_of(free.begin(), free.end(), [&](Dealer const* other)
-                        {
-                            Order const* const held = other != &dealer ? lane.OpenOrderOf(other->Bot) : nullptr;
-                            return held && held->Target == enemy->Guid && held->Party == party.Guid;
-                        }))
-                        continue;
                     float const waitSec = enemy->StackArrivalSec >= 0.0f ? std::min(beforeSec, enemy->StackArrivalSec) : beforeSec;
                     if (WorthWalk(*enemy, ReachOf(dealer, enemy->Guid)->DistanceYd / config.RunYdPerSec, killSec, waitSec, enemy->StackArrivalSec,
-                            party.Fighting, party.Summoner && freeRate > 0.0f ? rateOf(dealer) / freeRate : 1.0f, config))
+                            party.Fighting, 1.0f, config))
                         return enemy;
                 }
                 return first;
@@ -770,10 +822,7 @@ namespace BotTargetPlan
                     continue;
                 Enemy const* const own = targetOf(*dealer, meleeStays(*dealer) ? meleeFocus : focus);
                 if (own)
-                {
-                    sentAway = sentAway || own->Away;
                     give(*dealer, *own, TargetRole::Focus, ++focusShare, 0, 0.0f);
-                }
                 else if (!focus && held)
                     give(*dealer, *held, TargetRole::Hold, 0, 0, 0.0f);
             }
