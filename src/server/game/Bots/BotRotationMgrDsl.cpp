@@ -635,10 +635,12 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         TriggerCastFlags castFlags = TRIGGERED_NONE;
         SpellInfo const* castInfo = spellInfo;
         {
-            // Each druid form offers its own Heart of the Wild in place of the spell; a rotation that names the spell means
-            // the one outside a form, and the form is left before the cast below.
+            // Each druid form offers its own Heart of the Wild in place of the spell; a rotation that names the spell at the
+            // victim means the form's (Cat Form's Feral Frenzy), one that names it for anyone else means the one outside a
+            // form, and the form is left before the cast below.
             Unit::GetCastSpellInfoResult const resolved = static_cast<Unit const*>(bot)->GetCastSpellInfo(spellInfo);
-            if (resolved.SpellInfo && resolved.SpellInfo->Id != spellId && spellId != SPELL_HEART_OF_THE_WILD)
+            if (resolved.SpellInfo && resolved.SpellInfo->Id != spellId
+                && (spellId != SPELL_HEART_OF_THE_WILD || action.Target == BotRotationDsl::TargetKind::Victim))
             {
                 castId = resolved.SpellInfo->Id;
                 castFlags = resolved.TriggerFlag;

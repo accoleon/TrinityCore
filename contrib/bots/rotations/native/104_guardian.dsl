@@ -15,6 +15,11 @@ include _shared/leaving_druid.dsl
 # 1. Form and buff: Mark of the Wild 1126 out of combat in caster form; Bear Form 5487 in combat and in
 #    an instance (Bear Form and Mangle are learned at 8, before the spec).
 when not in_combat and knows(1126) and not has_aura(5487) and any(party_members, hp_pct > 0 and distance <= 40 and not has_aura(1126)) and ready(1126) -> cast 1126 self
+# Heart of the Wild 1261867 in Cat Form 768 is an empowered Feral Frenzy 1261868: one global cooldown in Cat Form, then the bear again
+# (the logged Guardians use it so on every recovery). It is off the global cooldown, so it follows Cat Form at once; Cat Form ends the
+# Ironfur stacks, so it waits for few attackers, high health, spent Rage, no large hit on the way, and Thrash and Mangle recharging.
+when in_combat and victim and knows(1261867) and has_aura(768) and ready(1261867) and target_distance <= 5 -> cast 1261867 victim
+when in_combat and victim and knows(1261867) and knows(5487) and has_aura(5487) and ready(1261867) and target_distance <= 5 and pull_gather != 1 and attackers <= 3 and enemies_within(8) <= 3 and self_hp_pct >= 85 and not self_deadly and projected_loss_pct(2500) < 25 and power(1) < 400 and not has_aura(1308176) and not ready(77758) and not ready(33917) and last_cast_spell_id != 5487 and ready(768) -> cast 768
 when (in_combat or is_in_instance) and knows(5487) and not has_aura(5487) and ready(5487) -> cast 5487
 
 # 2. Taunts: own target, off target (Growl 6795 is the class taunt).
@@ -35,10 +40,11 @@ when in_combat and knows(22812) and self_deadly and not has_aura(61336) and not 
 #    falls to 60 percent, and retail Guardians cast it 1-14 times a Twin Fangs kill.
 when in_combat and knows(61336) and self_hp_pct <= 35 and not has_aura(22812) and not has_aura(61336) and ready(61336) -> cast 61336
 when in_combat and knows(22812) and ((attackers >= 2 and pull_gather != 1) or attackers >= 5 or self_hp_pct <= 70) and ready(22812) -> cast 22812 self
-when in_combat and knows(22842) and self_hp_pct <= 75 and affordable(22842) and not has_aura(22842) and ready(22842) -> cast 22842
-# With Natural Resilience 1278789 a tick above full health becomes an absorb: at full health it is used before the second charge is wasted, and freely
-# inside Berserk or Incarnation, which return its charges (the logged +24 player: 5.2 casts a minute, half of them at full health).
-when in_combat and knows(22842) and knows(1278789) and attackers >= 1 and (charges(22842) >= 2 or has_aura(102558) or has_aura(50334)) and affordable(22842) and not has_aura(22842) and ready(22842) -> cast 22842
+# Inside Berserk 50334 or Incarnation 102558 it has no recharge time, and each cast takes a global cooldown from Thrash and Mangle, which
+# recharge twice as fast there: above 65 percent it only fills a free global cooldown (section 11).
+when in_combat and knows(22842) and (self_hp_pct <= 65 or (self_hp_pct <= 75 and not has_aura(102558) and not has_aura(50334))) and affordable(22842) and not has_aura(22842) and ready(22842) -> cast 22842
+# With Natural Resilience 1278789 a tick above full health becomes an absorb: at full health it is used before the second charge is wasted.
+when in_combat and knows(22842) and knows(1278789) and attackers >= 1 and charges(22842) >= 2 and not has_aura(102558) and not has_aura(50334) and affordable(22842) and not has_aura(22842) and ready(22842) -> cast 22842
 
 # 5. Active mitigation: Ironfur 192081 (40 Rage) is the Rage spender while hit: its applications stack, so every
 #    40 Rage goes into another one. Maul 6807 leads it only under Dream Conduit 1308176 with no guardian spirit (Answered Calling 1308647) out:
@@ -75,13 +81,15 @@ when in_combat and knows(213764) and not knows(429523) and enemies_within(8) >= 
 when victim and knows(77758) and enemies_within(8) >= 1 and (target_aura_stacks(192090) < 3 or target_aura_remaining(192090) <= 3000) and ready(77758) -> cast 77758
 when victim and knows(8921) and not target_aura(164812) and ready(8921) -> cast 8921 victim
 
-# 10. Procs: Gore 93622 resets Mangle; Galactic Guardian 213708 makes Moonfire free and stronger.
+# 10. Procs: Gore 93622 resets Mangle.
 when victim and knows(33917) and has_aura(93622) and ready(33917) -> cast 33917 victim
-when victim and knows(8921) and has_aura(213708) and ready(8921) -> cast 8921 victim
 
-# 11. Core builders: Thrash and Mangle 33917 on cooldown.
+# 11. Core builders: Thrash and Mangle 33917 on cooldown, before a Moonfire of Galactic Guardian 213708: the logged Guardians alternate the
+#     two through Incarnation and cast Moonfire only between them. Then Frenzied Regeneration in Berserk or Incarnation, then that Moonfire.
 include _kits/aoe_combat.dsl 77758 8 1
 when victim and knows(33917) and ready(33917) -> cast 33917 victim
+when in_combat and knows(22842) and knows(1278789) and attackers >= 1 and (has_aura(102558) or has_aura(50334)) and affordable(22842) and not has_aura(22842) and ready(22842) -> cast 22842
+when victim and knows(8921) and has_aura(213708) and ready(8921) -> cast 8921 victim
 
 # 12. Spender: Maul 6807 - only on the Rage cap (Ironfur takes the Rage in melee), or above 40 before Ironfur is bought.
 when victim and knows(6807) and (power_pct(1) >= 90 or (power(1) >= 400 and not knows(192081))) and ready(6807) -> cast 6807 victim

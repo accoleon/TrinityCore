@@ -1,0 +1,6 @@
+# the migration is applied, both scripts are bound, no rotation refused
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_26_30_world_guardian_druid_moonfire.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_dru_moonfire_guardian_tick','spell_dru_galactic_guardian_buff')" == 2
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=274838 AND ScriptName='spell_dru_feral_frenzy_strike'" == 1
+log "spell_dru_(moonfire|galactic|twin|feral_frenzy).*(did not|fail)" == 0
+log "(Ability|Rule|rotation).*refused [^(]" == 0

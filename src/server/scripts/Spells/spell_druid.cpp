@@ -3054,6 +3054,42 @@ class spell_dru_forms_trinket : public AuraScript
     }
 };
 
+// The enemy a Moonfire at hitUnit also strikes with Twin Moonfire 372567: one without the druid's Moonfire first, the nearest of those,
+// else the one whose Moonfire ends first
+Unit* FindTwinMoonfireTarget(Unit* caster, Unit* hitUnit)
+{
+    Difficulty const difficulty = caster->GetMap()->GetDifficultyID();
+    SpellInfo const* moonfireSpellInfo = sSpellMgr->AssertSpellInfo(SPELL_DRUID_MOONFIRE_DAMAGE, difficulty);
+    float maxRange = sSpellMgr->AssertSpellInfo(SPELL_DRUID_TWIN_MOONS, difficulty)->GetEffect(EFFECT_0).CalcValue(caster);
+
+    std::list<Unit*> targets;
+    Trinity::WorldObjectSpellAreaTargetCheck check({ .Max = maxRange }, hitUnit, caster, caster, moonfireSpellInfo, TARGET_CHECK_ENEMY, nullptr, TARGET_OBJECT_TYPE_UNIT);
+    Trinity::UnitListSearcher searcher(hitUnit, targets, check);
+    Cell::VisitAllObjects(hitUnit, searcher, maxRange);
+
+    targets.remove_if([hitUnit](Unit* target) -> bool
+    {
+        return !target || target == hitUnit || target->HasBreakableByDamageCrowdControlAura() || !target->IsInCombat();
+    });
+
+    if (targets.empty())
+        return nullptr;
+
+    return *std::ranges::min_element(targets, [caster, hitUnit](Unit const* lhs, Unit const* rhs) -> bool
+    {
+        Aura* auraA = lhs->GetAura(SPELL_DRUID_MOONFIRE_DAMAGE, caster->GetGUID());
+        Aura* auraB = rhs->GetAura(SPELL_DRUID_MOONFIRE_DAMAGE, caster->GetGUID());
+
+        if (!auraA)
+            return auraB || hitUnit->GetExactDist(lhs) < hitUnit->GetExactDist(rhs);
+
+        return auraB && auraA->GetDuration() < auraB->GetDuration();
+    });
+}
+
+// marks the free Moonfire of Galactic Guardian 203964
+struct FreeMoonfire { };
+
 // 203964 - Galactic Guardian
 class spell_dru_galactic_guardian : public AuraScript
 {
@@ -3062,7 +3098,8 @@ class spell_dru_galactic_guardian : public AuraScript
 
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_DRUID_GALACTIC_GUARDIAN_AURA, SPELL_DRUID_LUNAR_WRATH, SPELL_DRUID_RED_MOON, MoonGuardianRage });
+        return ValidateSpellInfo({ SPELL_DRUID_GALACTIC_GUARDIAN_AURA, SPELL_DRUID_LUNAR_WRATH, SPELL_DRUID_RED_MOON, MoonGuardianRage,
+            SPELL_DRUID_MOONFIRE, SPELL_DRUID_MOONFIRE_DAMAGE, SPELL_DRUID_TWIN_MOONFIRE, SPELL_DRUID_TWIN_MOONS });
     }
 
     // The chance is rolled for the whole aura: an effect-level roll on effect 0 lets the other dummy effects pass,
@@ -3078,8 +3115,14 @@ class spell_dru_galactic_guardian : public AuraScript
         Unit* caster = eventInfo.GetActor();
         Unit* target = eventInfo.GetActionTarget();
 
-        // free automatic moonfire on target
-        caster->CastSpell(target, SPELL_DRUID_MOONFIRE_DAMAGE, TRIGGERED_FULL_MASK | TRIGGERED_SUPPRESS_CASTER_ANIM);
+        // free automatic moonfire on target; the bonus of a Galactic Guardian already on the druid is for its second target only
+        caster->CastSpell(target, SPELL_DRUID_MOONFIRE_DAMAGE, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK | TRIGGERED_SUPPRESS_CASTER_ANIM,
+            .CustomArg = FreeMoonfire{}
+        });
+        if (caster->HasAura(SPELL_DRUID_TWIN_MOONFIRE))
+            if (Unit* second = FindTwinMoonfireTarget(caster, target))
+                caster->CastSpell(second, SPELL_DRUID_MOONFIRE, TRIGGERED_FULL_MASK | TRIGGERED_SUPPRESS_CASTER_ANIM);
 
         // Moon Guardian 429520: the free Moonfire generates Rage
         if (caster->HasAura(MoonGuardian))
@@ -4094,7 +4137,8 @@ class spell_dru_galactic_guardian_moonfire : public SpellScript
 
     bool Load() override
     {
-        return GetCaster()->HasAuraEffect(SPELL_DRUID_GALACTIC_GUARDIAN_AURA, EFFECT_2);
+        return GetCaster()->HasAuraEffect(SPELL_DRUID_GALACTIC_GUARDIAN_AURA, EFFECT_2)
+            && !std::any_cast<FreeMoonfire>(&GetSpell()->m_customArg);
     }
 
     void CalculateDamage(SpellEffectInfo const& /*effectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
@@ -4106,6 +4150,20 @@ class spell_dru_galactic_guardian_moonfire : public SpellScript
     void Register() override
     {
         CalcDamage += SpellCalcDamageFn(spell_dru_galactic_guardian_moonfire::CalculateDamage);
+    }
+};
+
+// 213708 - Galactic Guardian: the Moonfire the druid casts ends it (spell_dru_moonfire), after both of its targets were struck
+class spell_dru_galactic_guardian_buff : public AuraScript
+{
+    static bool CheckProc(AuraScript const&, ProcEventInfo const& /*eventInfo*/)
+    {
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_dru_galactic_guardian_buff::CheckProc);
     }
 };
 
@@ -5510,14 +5568,53 @@ class spell_dru_moonfire : public SpellScript
         return ValidateSpellInfo({ SPELL_DRUID_MOONFIRE_DAMAGE });
     }
 
+    void HandleBeforeCast()
+    {
+        _galacticGuardian = !GetSpell()->IsTriggered() && GetCaster()->HasAura(SPELL_DRUID_GALACTIC_GUARDIAN_AURA);
+    }
+
     void HandleOnHit(SpellEffIndex /*effIndex*/)
     {
         GetCaster()->CastSpell(GetHitUnit(), SPELL_DRUID_MOONFIRE_DAMAGE, true);
     }
 
+    void HandleAfterCast() const
+    {
+        if (_galacticGuardian)
+            GetCaster()->RemoveAurasDueToSpell(SPELL_DRUID_GALACTIC_GUARDIAN_AURA);
+    }
+
     void Register() override
     {
+        BeforeCast += SpellCastFn(spell_dru_moonfire::HandleBeforeCast);
         OnEffectHitTarget += SpellEffectFn(spell_dru_moonfire::HandleOnHit, EFFECT_0, SPELL_EFFECT_DUMMY);
+        AfterCast += SpellCastFn(spell_dru_moonfire::HandleAfterCast);
+    }
+
+    bool _galacticGuardian = false;
+};
+
+// 164812 - Moonfire: each tick of a Guardian Druid 137010 deals 1.3 times what the client data gives (its hit, and the ticks of Balance and
+// Restoration Druids, follow the data)
+class spell_dru_moonfire_guardian_tick : public AuraScript
+{
+    static constexpr float TickMultiplier = 1.3f;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_DRUID_GUARDIAN_PASSIVE });
+    }
+
+    void CalculateDamage(AuraEffect const* /*aurEff*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        Unit const* caster = GetCaster();
+        if (caster && caster->HasAura(SPELL_DRUID_GUARDIAN_PASSIVE))
+            pctMod *= TickMultiplier;
+    }
+
+    void Register() override
+    {
+        DoEffectCalcDamageAndHealing += AuraEffectCalcDamageFn(spell_dru_moonfire_guardian_tick::CalculateDamage, EFFECT_1, SPELL_AURA_PERIODIC_DAMAGE);
     }
 };
 
@@ -6850,49 +6947,11 @@ class spell_dru_twin_moonfire : public SpellScript
     void HandleEffectHit(SpellEffIndex /*effIndex*/)
     {
         Unit* caster = GetCaster();
-        Unit* hitUnit = GetHitUnit();
-
-        SpellInfo const* moonfireSpellInfo = sSpellMgr->AssertSpellInfo(SPELL_DRUID_MOONFIRE_DAMAGE, GetCastDifficulty());
-        float maxRange = sSpellMgr->AssertSpellInfo(SPELL_DRUID_TWIN_MOONS, GetCastDifficulty())->GetEffect(EFFECT_0).CalcValue(caster);
-
-        std::list<Unit*> targets;
-        Trinity::WorldObjectSpellAreaTargetCheck check({ .Max = maxRange }, hitUnit, caster, caster, moonfireSpellInfo, TARGET_CHECK_ENEMY, nullptr, TARGET_OBJECT_TYPE_UNIT);
-        Trinity::UnitListSearcher searcher(hitUnit, targets, check);
-        Cell::VisitAllObjects(hitUnit, searcher, maxRange);
-
-        if (targets.empty())
-            return;
-
-        targets.remove_if([hitUnit](Unit* target) -> bool
-        {
-            return !target || target == hitUnit || target->HasBreakableByDamageCrowdControlAura() || !target->IsInCombat();
-        });
-
-        if (targets.empty())
-            return;
-
-        targets.sort([caster, hitUnit](Unit const* lhs, Unit const* rhs) -> bool
-        {
-            Aura* auraA = lhs->GetAura(SPELL_DRUID_MOONFIRE_DAMAGE, caster->GetGUID());
-            Aura* auraB = rhs->GetAura(SPELL_DRUID_MOONFIRE_DAMAGE, caster->GetGUID());
-
-            if (!auraA)
-            {
-                if (auraB)
-                    return true;
-                return hitUnit->GetExactDist(lhs) < hitUnit->GetExactDist(rhs);
-            }
-
-            if (!auraB)
-                return false;
-
-            return auraA->GetDuration() < auraB->GetDuration();
-        });
-
-        caster->CastSpell(targets.front(), SPELL_DRUID_MOONFIRE, CastSpellExtraArgsInit{
-            .TriggerFlags = TRIGGERED_FULL_MASK | TRIGGERED_SUPPRESS_CASTER_ANIM,
-            .TriggeringSpell = GetSpell()
-        });
+        if (Unit* second = FindTwinMoonfireTarget(caster, GetHitUnit()))
+            caster->CastSpell(second, SPELL_DRUID_MOONFIRE, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK | TRIGGERED_SUPPRESS_CASTER_ANIM,
+                .TriggeringSpell = GetSpell()
+            });
     }
 
     void Register() override
@@ -8150,8 +8209,45 @@ class spell_dru_wildshape_mastery_bear : public AuraScript
 };
 
 // 274838 - Feral Frenzy
-// a strike of Heart of the Wild's Cat Form Feral Frenzy 1261868 deals its hit and bleed times the multiplier it was cast with
-// (Heart of the Wild 1261867 effect 1 percent)
+// the bleed of a strike of Heart of the Wild's Cat Form Feral Frenzy 1261868 ticks for Heart of the Wild 1261867 effect 1 percent. The
+// multiplier is set as the strike's amount is calculated, so that the damage the next strike carries over (the bleed is a rolling
+// periodic) has it too
+class spell_dru_feral_frenzy_bleed : public AuraScript
+{
+    static constexpr uint32 HeartOfTheWild = 1261867;
+    static constexpr uint32 HeartOfTheWildCat = 1261868;
+
+public:
+    void SetMultiplier(float multiplier) { _multiplier = multiplier; }
+
+private:
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { HeartOfTheWild, EFFECT_1 } }) && ValidateSpellInfo({ HeartOfTheWildCat });
+    }
+
+    void CalculateAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& /*amount*/, bool& /*canBeRecalculated*/)
+    {
+        Unit* caster = GetCaster();
+        if (caster && caster->HasAura(HeartOfTheWildCat))
+            _multiplier = float(sSpellMgr->AssertSpellInfo(HeartOfTheWild, DIFFICULTY_NONE)->GetEffect(EFFECT_1).CalcValue(caster) / 100.0);
+    }
+
+    void CalculateDamage(AuraEffect const* /*aurEff*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        pctMod *= _multiplier;
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_dru_feral_frenzy_bleed::CalculateAmount, EFFECT_1, SPELL_AURA_PERIODIC_DAMAGE);
+        DoEffectCalcDamageAndHealing += AuraEffectCalcDamageFn(spell_dru_feral_frenzy_bleed::CalculateDamage, EFFECT_1, SPELL_AURA_PERIODIC_DAMAGE);
+    }
+
+    float _multiplier = 1.0f;
+};
+
+// a strike of Heart of the Wild's Cat Form Feral Frenzy deals its hit times the multiplier it was cast with
 class spell_dru_feral_frenzy_strike : public SpellScript
 {
     float Multiplier() const
@@ -8168,15 +8264,9 @@ class spell_dru_feral_frenzy_strike : public SpellScript
 
     void HandleAfterHit() const
     {
-        float const multiplier = Multiplier();
-        Aura* aura = GetHitAura();
-        AuraEffect* bleed = aura ? aura->GetEffect(EFFECT_1) : nullptr;
-        if (!bleed || multiplier == 1.0f)
-            return;
-
-        // the tick is the aura amount plus the attack power share the core adds with the caster's modifiers
-        SpellEffectValue const apTick = GetEffectInfo(EFFECT_1).BonusCoefficientFromAP * GetCaster()->GetTotalAttackPowerValue(BASE_ATTACK);
-        bleed->ChangeAmount(bleed->GetAmount() + (multiplier - 1.0f) * apTick);
+        if (Aura* aura = GetHitAura())
+            if (spell_dru_feral_frenzy_bleed* bleed = aura->GetScript<spell_dru_feral_frenzy_bleed>())
+                bleed->SetMultiplier(Multiplier());
     }
 
     void Register() override
@@ -8495,7 +8585,7 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_frenzied_regeneration_fount_of_strength);
     RegisterSpellScript(spell_dru_bear_form_wildshape_mastery);
     RegisterSpellScript(spell_dru_wildshape_mastery_bear);
-    RegisterSpellScript(spell_dru_feral_frenzy_strike);
+    RegisterSpellAndAuraScriptPair(spell_dru_feral_frenzy_strike, spell_dru_feral_frenzy_bleed);
     RegisterSpellScript(spell_dru_shred_pouncing_strikes);
     RegisterSpellScript(spell_dru_frantic_frenzy);
     RegisterSpellScript(spell_dru_tooltip_bleed_copy);
@@ -8552,6 +8642,7 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_natures_guardian);
     RegisterSpellScript(spell_dru_atmospheric_exposure);
     RegisterSpellScript(spell_dru_the_light_of_elune);
+    RegisterSpellScript(spell_dru_galactic_guardian_buff);
     RegisterSpellScript(spell_dru_galactic_guardian_moonfire);
     RegisterSpellScript(spell_dru_germination);
     RegisterSpellScript(spell_dru_glyph_of_stars);
@@ -8607,6 +8698,7 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_mastery_harmony);
     RegisterSpellScript(spell_dru_matted_fur_absorb);
     RegisterSpellScript(spell_dru_moonfire);
+    RegisterSpellScript(spell_dru_moonfire_guardian_tick);
     RegisterSpellScript(spell_dru_moonless_night);
     RegisterSpellScript(spell_dru_natures_grace);
     RegisterSpellScript(spell_dru_natures_grace_eclipse);

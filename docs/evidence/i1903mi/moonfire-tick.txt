@@ -1,0 +1,35 @@
+# pair.py: each logged Moonfire hit against its next tick on the same enemy
+g20.sqlite plain 594 tick/hit median 1.132, 5th 1.089 95th 1.188
+g20.sqlite Galactic Guardian 347 tick/hit median 0.282, 5th 0.274 95th 0.291
+   Swipe 0 Thrash 327 Moonfire 317 Red Moon 0 Lunar Beam 20 Maul 60 Raze 0 Ravage 0 Mangle 273
+g22.sqlite plain 792 tick/hit median 1.129, 5th 1.100 95th 1.170
+g22.sqlite Galactic Guardian 366 tick/hit median 0.281, 5th 0.274 95th 0.290
+   Swipe 0 Thrash 383 Moonfire 480 Red Moon 0 Lunar Beam 31 Maul 12 Raze 0 Ravage 0 Mangle 196
+g23.sqlite plain 579 tick/hit median 1.134, 5th 1.090 95th 1.177
+g23.sqlite Galactic Guardian 339 tick/hit median 0.281, 5th 0.270 95th 0.292
+   Swipe 0 Thrash 391 Moonfire 304 Red Moon 0 Lunar Beam 32 Maul 15 Raze 0 Ravage 0 Mangle 299
+g24.sqlite plain 746 tick/hit median 1.130, 5th 1.089 95th 1.174
+g24.sqlite Galactic Guardian 397 tick/hit median 0.283, 5th 0.274 95th 0.296
+   Swipe 0 Thrash 431 Moonfire 390 Red Moon 0 Lunar Beam 36 Maul 14 Raze 0 Ravage 0 Mangle 274
+g25a.sqlite plain 815 tick/hit median 1.129, 5th 1.091 95th 1.178
+g25a.sqlite Galactic Guardian 425 tick/hit median 0.283, 5th 0.275 95th 0.295
+   Swipe 0 Thrash 472 Moonfire 445 Red Moon 0 Lunar Beam 34 Maul 14 Raze 0 Ravage 0 Mangle 350
+b10.sqlite plain 144 tick/hit median 0.871, 5th 0.833 95th 0.992
+   Swipe 0 Thrash 0 Moonfire 83 Red Moon 0 Lunar Beam 0 Maul 0 Raze 0 Ravage 0 Mangle 0
+# smpair.py: other Druids, plain hits; the set is empty without the Elune's Chosen talents
+sm-4XywCMHbAdz9fcKr-15-128.json ['Guardian'] 3 1.010 {117193, 117179, 117181, 117183} talents 78
+sm-4XywCMHbAdz9fcKr-15-273.json ['Feral'] 0 - set() talents 80
+sm-4XywCMHbAdz9fcKr-15-274.json ['Balance'] 11 0.854 {117193, 117179, 117181, 117183} talents 79
+sm-4XywCMHbAdz9fcKr-15-279.json ['Restoration'] 4 0.858 set() talents 80
+sm-7NHaVnmXq3DzyP4t-3-120.json ['Guardian'] 119 1.132 {117193, 117179, 117181, 117183} talents 77
+sm-DrWQRX8f2Hktv76Y-23-207.json ['Guardian'] 89 1.128 {117193, 117179, 117181, 117183} talents 77
+sm-YrXcwT3CxzbGtPQg-6-14.json ['Restoration'] 77 0.871 set() talents 79
+sm-YrXcwT3CxzbGtPQg-6-18.json ['Restoration'] 1 0.854 set() talents 78
+sm-YrXcwT3CxzbGtPQg-6-20.json ['Guardian'] 52 1.126 set() talents 77
+sm-YrXcwT3CxzbGtPQg-6-23.json ['Balance'] 93 0.868 set() talents 78
+sm-YrXcwT3CxzbGtPQg-6-7.json ['Balance'] 16 0.862 {117193, 117179, 117181, 117183} talents 80
+sm-c8N64RMyFKbCwGJD-7-89.json ['Guardian'] 4 1.131 {117193, 117179, 117181, 117183} talents 77
+sm-vA1kCT6mPNJVq8yc-9-280.json ['Restoration'] 4 0.871 set() talents 81
+sm-vA1kCT6mPNJVq8yc-9-3.json ['Guardian'] 14 1.125 {117193, 117179, 117181, 117183} talents 78
+sm-vA1kCT6mPNJVq8yc-9-376.json ['Feral'] 0 - set() talents 81
+sm-vA1kCT6mPNJVq8yc-9-390.json ['Restoration'] 2 0.846 set() talents 81
