@@ -493,6 +493,9 @@ class _Parser:
                 and name not in ENGINE_DERIVED_SPELLS:
             raise SyntaxError(f"unknown name {name!r} in an expression (not a gate, a symbol, a "
                               f"derived spell or a quantifier element field)")
+        if name in ENGINE_GATES and ENGINE_ARITY.get(name, 0):
+            raise SyntaxError(f"gate {name!r} takes at least {ENGINE_ARITY[name]} argument(s) and has none "
+                              f"(the engine's body then answers 0; the loader refuses the rotation)")
 
     def action(self):
         verb = self.take()[1]

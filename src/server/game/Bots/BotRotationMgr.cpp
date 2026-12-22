@@ -1786,18 +1786,18 @@ namespace BotRotationDsl
                     if (AtEnd() || Current().Text != ")")
                         throw ParseError{ Trinity::StringFormat("expected ')', got '{}'", AtEnd() ? "<end of rule>" : Current().Text) };
                     ++_index;
-
-                    // Every gate body answers `node.Args.empty() ? 0` (or reads `Args[0]` behind
-                    // that test), so a call with fewer arguments than the body reads is a rule
-                    // that is silently always false - the typo'd-gate failure class again. The
-                    // table's fourth column is the body's own minimum: the body sets it, never the
-                    // call sites (a declared arity that is too high would refuse a rotation the
-                    // engine plays today). `Load` stamps the line onto this and refuses the
-                    // rotation all-or-nothing, exactly like the unknown gate above.
-                    if (expr.Args.size() < gateInfo->Arity)
-                        throw ParseError{ Trinity::StringFormat("gate '{}' needs {} argument(s), got {}",
-                            name, uint32(gateInfo->Arity), uint32(expr.Args.size())) };
                 }
+
+                // Every gate body answers `node.Args.empty() ? 0` (or reads `Args[0]` behind
+                // that test), so a gate with fewer arguments than the body reads, a bare name included, is a rule
+                // that is silently always false - the typo'd-gate failure class again. The
+                // table's fourth column is the body's own minimum: the body sets it, never the
+                // call sites (a declared arity that is too high would refuse a rotation the
+                // engine plays today). `Load` stamps the line onto this and refuses the
+                // rotation all-or-nothing, exactly like the unknown gate above.
+                if (expr.Args.size() < gateInfo->Arity)
+                    throw ParseError{ Trinity::StringFormat("gate '{}' needs {} argument(s), got {}",
+                        name, uint32(gateInfo->Arity), uint32(expr.Args.size())) };
 
                 return _out.Alloc(std::move(expr));
             }
