@@ -1048,6 +1048,13 @@ std::vector<BotGroundWalk::Disk> BotAI::LastingGround(WorldObject const* except)
                 hazard.Radius + hazard.SourceReach() + me->GetCombatReach() + BotHazard::COMBAT_TRIGGER_MARGIN + hazard.MoveLeftYd * 0.5f });
             continue;
         }
+        // A creature that strikes whoever comes within its reach while it stands still: out to where an escape from it starts.
+        if (hazard.ReachEntry && !hazard.Moving && !hazard.Frontal && hazard.Source && hazard.Source != except)
+        {
+            BotHazard::EscapeShape const shape = BotHazard::ShapeOf(me, hazard);
+            ground.push_back({ shape.X, shape.Y, shape.Radius + BotHazard::COMBAT_TRIGGER_MARGIN });
+            continue;
+        }
         // An announced impact is ground until it lands, whoever casts it: a walk across it is turned back at its edge again and
         // again, and may stand in it as it lands.
         if (!BotHazard::IsImpactGround(hazard)

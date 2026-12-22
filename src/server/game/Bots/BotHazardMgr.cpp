@@ -1937,7 +1937,10 @@ BotHazard::EscapeShape BotHazard::ShapeOf(Player const* bot, Hazard const& hazar
     shape.HalfAngle = hazard.HalfAngle;
     shape.Facing = hazard.Facing;
     if (hazard.ReachEntry)
+    {
         shape.Weight = BotHazard::REACH_SHAPE_WEIGHT;
+        shape.Touch = true;
+    }
     if (hazard.CastEndsAtMs)
         shape.StrikesInSec = float(std::max<int64>(hazard.CastEndsAtMs - int64(GameTime::GetGameTimeMS()), 0)) / 1000.0f;
     if (hazard.HalfWidth > 0.0f)
@@ -2367,15 +2370,15 @@ std::vector<BotHazard::EscapeSpot> BotHazard::ChooseLeastBadSpots(EscapeQuery co
 namespace
 {
     /// Whether the straight walk from the bot to (x, y) passes through a ground shape of `query` that the bot stands
-    /// outside.
-    bool WalkCrossesOtherShape(BotHazard::EscapeQuery const& query, float x, float y)
+    /// outside; with `touchOnly` a still creature's reach alone.
+    bool WalkCrossesOtherShape(BotHazard::EscapeQuery const& query, float x, float y, bool touchOnly = false)
     {
         float const sx = x - query.BotX;
         float const sy = y - query.BotY;
         float const lengthSq = sx * sx + sy * sy;
         for (BotHazard::EscapeShape const& shape : query.Shapes)
         {
-            if (shape.Frontal || std::hypot(query.BotX - shape.X, query.BotY - shape.Y) <= shape.Radius)
+            if (shape.Frontal || (touchOnly && !shape.Touch) || std::hypot(query.BotX - shape.X, query.BotY - shape.Y) <= shape.Radius)
                 continue;
             float t = lengthSq > 0.0f ? ((shape.X - query.BotX) * sx + (shape.Y - query.BotY) * sy) / lengthSq : 0.0f;
             t = std::clamp(t, 0.0f, 1.0f);
@@ -2424,8 +2427,10 @@ BotHazard::EscapeChoice BotHazard::ChooseEscapeSpot(EscapeQuery const& query)
         // straight walk crosses another ground shape (one the bot stands outside) comes after every spot whose walk
         // does not: the walk round that shape starts inside the one being left, or runs through it.
         float const postureRank = spot.KeepsPosture ? 0.0f : 10000.0f;
-        // One whose walk is in a creature's area when its cast ends comes after all of them, the posture's too.
-        float const crossRank = WalkMeetsCastEnd(query, x, y) ? 20000.0f : WalkCrossesOtherShape(query, x, y) ? 1000.0f : 0.0f;
+        // One whose walk is in a creature's area when its cast ends comes after all of them, the posture's too, and before it one whose
+        // walk passes through a creature's reach, which strikes at once.
+        float const crossRank = WalkMeetsCastEnd(query, x, y) ? 40000.0f : WalkCrossesOtherShape(query, x, y, true) ? 20000.0f
+            : WalkCrossesOtherShape(query, x, y) ? 1000.0f : 0.0f;
         // With no victim, a spot that takes the bot more than TOWARD_SLACK_YD farther from its group comes after every
         // spot that does not.
         // An announced impact's toward point: a spot no nearer to it than the bot comes after every spot that is, and before

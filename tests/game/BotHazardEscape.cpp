@@ -482,6 +482,33 @@ TEST_CASE("Least-bad score: a still creature's reach is a whole shape and overla
     REQUIRE(one < both);
 }
 
+TEST_CASE("Escape chooser: a walk through a still creature's reach comes after one that leaves the victim's back", "[bothazard]")
+{
+    // A melee dealer just outside a reach that lies between it and the spots behind its victim.
+    EscapeQuery query;
+    query.BotX = 0.0f;
+    query.BotY = 0.0f;
+    query.HasVictim = true;
+    query.VictimX = 12.0f;
+    query.VictimY = 0.0f;
+    query.HoldLimit = 16.0f;
+    query.HasPreferArc = true;
+    query.PreferBearing = 0.0f;
+    query.PreferHalfArc = 0.8f;
+    EscapeShape touch = Ground(3.8f, 0.3f, 3.0f);
+    touch.Touch = true;
+    query.Shapes.push_back(touch);
+    EscapeChoice const choice = ChooseEscapeSpot(query);
+    REQUIRE_FALSE(choice.Safe.empty());
+    auto const clearYd = [&](EscapeSpot const& spot)
+    {
+        float const lengthSq = spot.X * spot.X + spot.Y * spot.Y;
+        float const t = std::clamp((touch.X * spot.X + touch.Y * spot.Y) / lengthSq, 0.0f, 1.0f);
+        return std::hypot(spot.X * t - touch.X, spot.Y * t - touch.Y);
+    };
+    REQUIRE(clearYd(choice.Safe.front()) >= touch.Radius);
+}
+
 TEST_CASE("Escape rings reach out far enough to leave a field of reaches", "[bothazard]")
 {
     BotHazard::EscapeQuery query;

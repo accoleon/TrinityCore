@@ -431,6 +431,7 @@ namespace BotHazard
         float Weight = 1.0f;            // what standing inside counts for in the least-bad score (ScoreSpotDepth)
         float Clearance = -1.0f;        // >= 0: how far outside this round shape a spot must be, in place of the query's clearance
         float StrikesInSec = -1.0f;     // >= 0: the area of a creature's cast that ends in this time
+        bool Touch = false;             // a still creature's reach: it strikes at once whoever comes inside
     };
 
     /// The shape of \a hazard for \a bot, in the distance metric `Worst` measures: the radius grown by both combat reaches (a
