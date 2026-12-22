@@ -202,6 +202,28 @@ TEST_CASE("BotShelterPlan: a fully covered shelter gives way to another", "[bots
     REQUIRE(Choose(late, 0, { 0.0f, 0.0f }).Index == -1);
 }
 
+TEST_CASE("BotShelterPlan: a strike that lands in time keeps the member at its shelter", "[bots][shelter]")
+{
+    EscapeShape strike = Ground(0.0f, 0.0f, 12.0f);
+    strike.StrikesInSec = 3.0f;
+    View view = At({ 13.0f, 0.0f }, { Shelter(0.0f, 0.0f, 5.0f, 5.0f, 3), Shelter(68.0f, 0.0f, 5.0f, 5.0f, 4) }, { strike });
+    view.ReachYd = 100.0f;
+
+    // The strike lands and the member is back before the hazard begins.
+    view.HazardInSec = 6.0f;
+    REQUIRE(Choose(view, 0, { 0.0f, 0.0f }).Index == -1);
+    // It is back late, but no later than it would stand in the other shelter.
+    view.HazardInSec = 1.0f;
+    REQUIRE(Choose(view, 0, { 0.0f, 0.0f }).Index == -1);
+    // The other shelter is reached sooner.
+    view.Shelters[1] = Shelter(28.0f, 0.0f, 5.0f, 5.0f, 4);
+    REQUIRE(Choose(view, 0, { 0.0f, 0.0f }).Index == 1);
+    // Ground that stays covers it beside the strike: the member goes to the other one.
+    view.Shelters[1] = Shelter(68.0f, 0.0f, 5.0f, 5.0f, 4);
+    view.Shapes.push_back(Ground(0.0f, 0.0f, 9.0f));
+    REQUIRE(Choose(view, 0, { 0.0f, 0.0f }).Index == 1);
+}
+
 TEST_CASE("BotShelterPlan: a shelter that draws an idle creature comes after one that draws none", "[bots][shelter]")
 {
     std::vector<BotShelterEllipse> const shelters{ Shelter(0, 0, 5, 5, 1), Shelter(-50, 0, 5, 5, 2) };

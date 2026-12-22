@@ -328,7 +328,9 @@ namespace
         }
         view.Idle = std::move(idle);
         view.Shelters = state.shelters;
-        view.ReachYd = float(state.msUntilCalm) / 1000.0f * std::max(baseMoveSpeed[MOVE_RUN], bot->GetSpeed(MOVE_RUN));
+        view.SpeedYd = std::max(baseMoveSpeed[MOVE_RUN], bot->GetSpeed(MOVE_RUN));
+        view.ReachYd = float(state.msUntilCalm) / 1000.0f * view.SpeedYd;
+        view.HazardInSec = float(state.msUntilWind) / 1000.0f;
         view.Path = [bot](BotShelterPlan::Point from, BotShelterPlan::Point to, std::vector<BotShelterPlan::Point>& points, float& yd)
         {
             float const refZ = bot->GetPositionZ();

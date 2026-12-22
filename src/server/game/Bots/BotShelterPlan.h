@@ -160,6 +160,8 @@ namespace BotShelterPlan
         std::vector<BotShelterEllipse> Shelters;
         BotShelterPlan::Walk Path;
         float ReachYd = 0.0f;       // the walk the member ends before the instance hazard does: another shelter lies within it
+        float HazardInSec = 0.0f;   // the instance hazard begins in this time (0: it runs)
+        float SpeedYd = 7.0f;       // the member's run, yards a second
     };
 
     /// Where a member goes: its spot, and the waypoint it walks to first when the straight way there enters a hazard.

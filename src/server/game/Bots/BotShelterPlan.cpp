@@ -123,6 +123,29 @@ namespace
             }
         return false;
     }
+
+    /// Whether only running casts that end in an area cover shelter \a index, and the member that lets them land outside stands in it
+    /// before the instance hazard begins, or no later than in a shelter \a otherYd away.
+    bool StrikePasses(View const& view, int32 index, Point prefer, std::vector<EscapeShape> const& idle, float otherYd)
+    {
+        View after = view;
+        float strikeSec = -1.0f;
+        std::erase_if(after.Shapes, [&strikeSec](EscapeShape const& shape)
+        {
+            strikeSec = std::max(strikeSec, shape.StrikesInSec);
+            return shape.StrikesInSec >= 0.0f;
+        });
+        Goal back;
+        if (strikeSec < 0.0f || !GoalIn(after, index, prefer, std::numeric_limits<float>::max(), idle, back))
+            return false;
+        float const speed = std::max(view.SpeedYd, 1.0f);
+        // The way back starts at the strike's edge, not where the member stands inside it.
+        float backYd = back.PathYd;
+        for (EscapeShape const& shape : view.Shapes)
+            if (shape.StrikesInSec >= 0.0f && !shape.Frontal)
+                backYd = std::max(backYd, shape.Radius - Dist(back.Spot, { shape.X, shape.Y }));
+        return strikeSec + backYd / speed <= std::max(view.HazardInSec, otherYd / speed);
+    }
 }
 
 namespace BotShelterPlan
@@ -254,7 +277,7 @@ namespace BotShelterPlan
             {
                 BotShelterEllipse const& e = view.Shelters[index];
                 if (GoalIn(view, index, { e.X, e.Y }, other ? view.ReachYd : Any, idle, goal))
-                    return goal;
+                    return other && StrikePasses(view, first, prefer, idle, goal.PathYd) ? Goal() : goal;
             }
         }
         return Goal();
