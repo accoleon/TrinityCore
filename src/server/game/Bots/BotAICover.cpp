@@ -382,6 +382,7 @@ bool BotAI::UpdateTankCoverStand(Creature* boss, BotEncounter::Policy const& pol
     constexpr float FLOOR_MARGIN_YD = 5.0f;
     constexpr float LED_YD = 2.0f;           // the boss this near its place is there
     constexpr float ARRIVED_YD = 1.0f;
+    constexpr uint32 LONG_CAST_MS = 60000;   // a channel: no lead before it ends
     std::vector<BotEncounter::CoverReach> reaches;
     std::vector<std::pair<float, float>> places;
     for (BotHazard::Hazard const& hazard : BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE))
@@ -419,13 +420,13 @@ bool BotAI::UpdateTankCoverStand(Creature* boss, BotEncounter::Policy const& pol
     float const bossX = boss->GetPositionX();
     float const bossY = boss->GetPositionY();
     float const standYd = BotEncounter::CoverTankYd(me->GetMeleeRange(boss), LEAP_ROOM_YD);
-    float const tankBearing = std::atan2(me->GetPositionY() - bossY, me->GetPositionX() - bossX);
+    float const pullYd = me->GetMeleeRange(boss);
     bool const held = _hasCoverStand && _coverStandBoss == boss->GetGUID();
     if (!held || places != _coverStandReaches)
     {
         BotEncounter::CoverStand stand;
-        if (!BotEncounter::ChooseCoverStand(bossX, bossY, tankBearing, standYd, LANE_YD, LEAD_YD, me->GetMeleeRange(boss), policy.Arena.X, policy.Arena.Y,
-            policy.Arena.Radius - FLOOR_MARGIN_YD, ENOUGH_YD, reaches, stand))
+        if (!BotEncounter::ChooseCoverStand(bossX, bossY, me->GetPositionX(), me->GetPositionY(), standYd, pullYd, LANE_YD, LEAD_YD,
+            policy.Arena.X, policy.Arena.Y, policy.Arena.Radius - FLOOR_MARGIN_YD, ENOUGH_YD, reaches, stand))
         {
             _hasCoverStand = false;
             return false;
@@ -447,14 +448,21 @@ bool BotAI::UpdateTankCoverStand(Creature* boss, BotEncounter::Policy const& pol
 
     float x = 0.0f;
     float y = 0.0f;
-    // A boss that casts stays where it is: the tank takes its place round it, and leads it on once the cast is over.
-    BotEncounter::CoverStand stand = _coverStand;
-    if (boss->HasUnitState(UNIT_STATE_CASTING))
+    BotEncounter::CoverStandSpot(_coverStand, bossX, bossY, standYd, pullYd, LED_YD, x, y);
+    // A boss that casts stays where it is: the tank takes its place round it, and goes ahead in time to be there as the cast ends. One
+    // that is held to its place is not led.
+    if (boss->HasUnitState(UNIT_STATE_CASTING | UNIT_STATE_ROOT))
     {
-        stand.BossX = bossX;
-        stand.BossY = bossY;
+        Spell const* const cast = boss->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+        uint32 const castLeftMs = cast && cast->getState() == SPELL_STATE_PREPARING ? uint32(std::max(cast->GetTimer(), 0)) : uint32(LONG_CAST_MS);
+        if (boss->HasUnitState(UNIT_STATE_ROOT) || !BotEncounter::CoverLeadStarts(me->GetExactDist2d(x, y), me->GetSpeed(MOVE_RUN), castLeftMs))
+        {
+            BotEncounter::CoverStand place = _coverStand;
+            place.BossX = bossX;
+            place.BossY = bossY;
+            BotEncounter::CoverStandSpot(place, bossX, bossY, standYd, pullYd, LED_YD, x, y);
+        }
     }
-    BotEncounter::CoverStandSpot(stand, bossX, bossY, standYd, me->GetMeleeRange(boss), LED_YD, x, y);
     if (me->GetExactDist2d(x, y) > ARRIVED_YD)
     {
         MotionMaster* const motion = me->GetMotionMaster();

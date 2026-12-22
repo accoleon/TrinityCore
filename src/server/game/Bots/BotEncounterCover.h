@@ -117,67 +117,58 @@ namespace BotEncounter
         float ClearYd = 0.0f;
     };
 
-    /// The stand with the widest lane among the boss's own place and those the tank can lead it to within `leadYd` by standing `pullYd` past
-    /// them, every bearing, whose lane ends on the floor. Room past `enoughYd` counts for nothing; the tank's way there counts against a
-    /// stand, and more so when it leads through a reach. False when no lane ends on the floor.
-    inline bool ChooseCoverStand(float bossX, float bossY, float tankBearing, float standYd, float laneYd, float leadYd, float pullYd, float centreX,
-        float centreY, float floorYd, float enoughYd, std::vector<CoverReach> const& reaches, CoverStand& stand)
+    /// The stand with the widest lane among every bearing from the boss, the boss where it is or led on along that bearing by up to `leadYd`,
+    /// whose lane ends on the floor: a boss led on that way faces along its lane from the first step. Room past `enoughYd` counts for
+    /// nothing; the tank's way there counts against a stand, and more so when it leads through a reach. False when no lane ends on the floor.
+    inline bool ChooseCoverStand(float bossX, float bossY, float tankX, float tankY, float standYd, float pullYd, float laneYd, float leadYd,
+        float centreX, float centreY, float floorYd, float enoughYd, std::vector<CoverReach> const& reaches, CoverStand& stand)
     {
         constexpr uint32 Bearings = 36;
         constexpr float WayCost = 0.1f;
         constexpr float WayThroughCost = 3.0f;
-        float const tankX = bossX + std::cos(tankBearing) * standYd;
-        float const tankY = bossY + std::sin(tankBearing) * standYd;
+        float const tankBearing = std::atan2(tankY - bossY, tankX - bossX);
         float best = 0.0f;
         bool found = false;
         for (float const share : { 0.0f, 0.5f, 1.0f })
-            for (uint32 lead = 0; lead < (share > 0.0f ? Bearings : 1); ++lead)
+            for (uint32 turn = 0; turn < Bearings; ++turn)
             {
-                float const toward = tankBearing + 2.0f * float(M_PI) * float(lead) / float(Bearings);
-                float const x = bossX + std::cos(toward) * leadYd * share;
-                float const y = bossY + std::sin(toward) * leadYd * share;
-                float wayX = x + std::cos(toward) * pullYd;
-                float wayY = y + std::sin(toward) * pullYd;
-                if (share > 0.0f && std::hypot(wayX - centreX, wayY - centreY) > floorYd)
+                float const bearing = tankBearing + 2.0f * float(M_PI) * float(turn) / float(Bearings);
+                float const x = bossX + std::cos(bearing) * leadYd * share;
+                float const y = bossY + std::sin(bearing) * leadYd * share;
+                if (std::hypot(x + std::cos(bearing) * laneYd - centreX, y + std::sin(bearing) * laneYd - centreY) > floorYd)
                     continue;
-                for (uint32 turn = 0; turn < Bearings; ++turn)
-                {
-                    float const bearing = tankBearing + 2.0f * float(M_PI) * float(turn) / float(Bearings);
-                    if (std::hypot(x + std::cos(bearing) * laneYd - centreX, y + std::sin(bearing) * laneYd - centreY) > floorYd)
-                        continue;
-                    float const clear = LaneClearYd(x, y, bearing, laneYd, reaches);
-                    float const spotX = x + std::cos(bearing) * standYd;
-                    float const spotY = y + std::sin(bearing) * standYd;
-                    if (share == 0.0f)
-                    {
-                        wayX = spotX;
-                        wayY = spotY;
-                    }
-                    float const way = std::hypot(spotX - tankX, spotY - tankY);
-                    bool const through = LaneClearYd(tankX, tankY, std::atan2(wayY - tankY, wayX - tankX), std::hypot(wayX - tankX, wayY - tankY), reaches) < 0.0f;
-                    float const score = std::min(clear, enoughYd) - WayCost * way - (through ? WayThroughCost : 0.0f);
-                    if (found && score <= best)
-                        continue;
-                    found = true;
-                    best = score;
-                    stand = { x, y, bearing, clear };
-                }
+                float const outYd = share > 0.0f ? pullYd : standYd;
+                float const wayX = x + std::cos(bearing) * outYd - tankX;
+                float const wayY = y + std::sin(bearing) * outYd - tankY;
+                float const way = std::hypot(wayX, wayY);
+                float const clear = LaneClearYd(x, y, bearing, laneYd, reaches);
+                bool const through = LaneClearYd(tankX, tankY, std::atan2(wayY, wayX), way, reaches) < 0.0f;
+                float const score = std::min(clear, enoughYd) - WayCost * way - (through ? WayThroughCost : 0.0f);
+                if (found && score <= best)
+                    continue;
+                found = true;
+                best = score;
+                stand = { x, y, bearing, clear };
             }
         return found;
     }
 
-    /// Where the tank goes for `stand`: past the boss's new place on its way there while the boss is still to be led, `pullYd` on, else to
-    /// its place round the boss.
+    /// Where the tank goes for `stand`: `pullYd` past the boss's new place along the lane while the boss is still more than `ledYd` short of
+    /// it, else `standYd` from the boss.
     inline void CoverStandSpot(CoverStand const& stand, float bossX, float bossY, float standYd, float pullYd, float ledYd, float& x, float& y)
     {
-        if (float const way = std::hypot(stand.BossX - bossX, stand.BossY - bossY); way > ledYd)
-        {
-            x = stand.BossX + (stand.BossX - bossX) / way * pullYd;
-            y = stand.BossY + (stand.BossY - bossY) / way * pullYd;
-            return;
-        }
-        x = bossX + std::cos(stand.Bearing) * standYd;
-        y = bossY + std::sin(stand.Bearing) * standYd;
+        float const dirX = std::cos(stand.Bearing);
+        float const dirY = std::sin(stand.Bearing);
+        bool const lead = (stand.BossX - bossX) * dirX + (stand.BossY - bossY) * dirY > ledYd;
+        x = (lead ? stand.BossX : bossX) + dirX * (lead ? pullYd : standYd);
+        y = (lead ? stand.BossY : bossY) + dirY * (lead ? pullYd : standYd);
+    }
+
+    /// Whether the tank leaves now for a spot `wayYd` off while its boss casts on for `castLeftMs`: it is there as the cast ends.
+    inline bool CoverLeadStarts(float wayYd, float speedYd, uint32 castLeftMs)
+    {
+        constexpr float SpareSec = 0.5f;
+        return wayYd / std::max(speedYd, 1.0f) + SpareSec >= float(castLeftMs) / 1000.0f;
     }
 
     /// The bearing nearest `from` within `tolerance` of `centre` whose lane is clear (`clear(bearing)`), looked for in steps of a
