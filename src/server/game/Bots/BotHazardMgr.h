@@ -876,6 +876,13 @@ namespace BotHazard
     /// effect. A bearer of an aura spares the members first. A bearer of a cast_members area (\a atEnd) stands in the ground it takes
     /// the drop in, which hurts it at once and for certain.
     constexpr float LeastBadCost(bool member, bool atEnd) { return member ? 10000.0f : atEnd ? 20000.0f : 100.0f; }
+    /// ... at \a yd from its centre, \a radius its reach and \a clearance the margin asked round it: for an aura a spot in the margin alone hits
+    /// nobody, and counts less than any spot inside a shape.
+    constexpr float LeastBadShapeCost(bool member, bool atEnd, float yd, float radius, float clearance)
+    {
+        float const depth = radius + clearance - yd;
+        return depth < 0.0f ? 0.0f : (!atEnd && yd > radius ? 1.0f : LeastBadCost(member, atEnd)) + depth;
+    }
     /// ... and a walk to it that crosses ground, for a cast_members area.
     constexpr float LEAST_BAD_CROSSING = 5000.0f;
 

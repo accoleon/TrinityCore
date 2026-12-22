@@ -771,12 +771,9 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
                 for (size_t i = 0; i < query.Base.Shapes.size(); ++i)
                 {
                     BotHazard::EscapeShape const& shape = query.Base.Shapes[i];
-                    float const edge = shape.Radius + BotHazard::ClearanceOf(query.Base, shape);
-                    float const yd = std::hypot(px - shape.X, py - shape.Y);
-                    if (shape.Frontal || yd > edge)
-                        continue;
-                    bool const member = i >= baseShapes && i < memberEnd;
-                    total += BotHazard::LeastBadCost(member, atEnd) + (edge - yd);
+                    if (!shape.Frontal)
+                        total += BotHazard::LeastBadShapeCost(i >= baseShapes && i < memberEnd, atEnd, std::hypot(px - shape.X, py - shape.Y),
+                            shape.Radius, BotHazard::ClearanceOf(query.Base, shape));
                 }
                 if (query.HasSide)
                     total += std::hypot(px - query.SideX, py - query.SideY) * 0.05f;
@@ -878,7 +875,7 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
 
 bool BotAI::MoveToCarriedSpot()
 {
-    constexpr float CARRIED_SPOT_ARRIVED_YD = 1.5f;
+    constexpr float CARRIED_SPOT_ARRIVED_YD = 0.5f;   // under the chooser's shortest step
     constexpr int32 CARRIED_CAST_GRACE_MS = 500;
 
     float z = me->GetPositionZ();
@@ -886,7 +883,15 @@ bool BotAI::MoveToCarriedSpot()
     bool const arrived = BotTravelMgr::InReach(me, _carriedX, _carriedY, z, CARRIED_SPOT_ARRIVED_YD);
     _carriedMoving = !arrived;
     if (arrived)
+    {
+        // A movement begun before (the melee chase) would carry the bearer on past its spot.
+        if (me->isMoving())
+        {
+            me->GetMotionMaster()->Remove(CHASE_MOTION_TYPE);
+            me->StopMoving();
+        }
         return true;
+    }
 
     // A drop_edge bearer lets a cast in progress finish and moves when it ends (the rotation starts no new cast that holds
     // in place while _carriedMoving); any other carried area cancels a cast that is not about to land (as the hazard

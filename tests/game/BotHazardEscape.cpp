@@ -920,6 +920,18 @@ TEST_CASE("A drop at the end of a cast avoids the ground it would stand in befor
     REQUIRE(BotHazard::LeastBadCost(false, true) > BotHazard::LeastBadCost(true, true) + BotHazard::LEAST_BAD_CROSSING);
 }
 
+TEST_CASE("BotHazard carried drop: a spot in the margins alone comes before one inside an area", "[BotHazardEscape]")
+{
+    // half a yard inside one strike, against the margins of a member and of two strikes
+    float const inside = BotHazard::LeastBadShapeCost(false, false, 7.5f, 8.0f, 1.0f);
+    float const margins = BotHazard::LeastBadShapeCost(true, false, 8.1f, 8.0f, 3.0f) + 2.0f * BotHazard::LeastBadShapeCost(false, false, 8.1f, 8.0f, 1.0f);
+    REQUIRE(margins < inside);
+    REQUIRE(BotHazard::LeastBadShapeCost(true, false, 7.9f, 8.0f, 3.0f) > 10.0f * inside);
+    REQUIRE(BotHazard::LeastBadShapeCost(true, false, 11.1f, 8.0f, 3.0f) == 0.0f);
+    // the bearer of a cast_members area keeps the ground's margin as the ground
+    REQUIRE(BotHazard::LeastBadShapeCost(false, true, 8.5f, 8.0f, 1.0f) > BotHazard::LeastBadCost(false, true));
+}
+
 TEST_CASE("BotHazard carried drop: a still shape's own clearance lets the drops lie side by side", "[BotHazardEscape]")
 {
     BotHazard::CarriedQuery query;
