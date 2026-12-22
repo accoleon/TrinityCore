@@ -1081,7 +1081,7 @@ public:
 
     /// The controller's tick: reads each run party's members (deadly by ability on the timeline, projected health, the
     /// externals and tank walls standing on them, the external rows' asks) and its healers' externals (the spells of
-    /// their reservation rows, `first(party_members, deadly and deadly_by_ability ...)`), their readiness and reach,
+    /// their reservation rows, `first(party_members, deadly and deadly_by_ability ...)`, and of the rows that cast its orders), their readiness and reach,
     /// sweeps the board, plans one order per need (`BotExternalPlan::PlanExternals`) and logs every state change
     /// (`Group.controller.order`, kind external). Requires the controller's lock.
     void PlanExternalOrders(BotInstanceController& controller, Map* map);
@@ -1109,9 +1109,10 @@ public:
     uint64 FireExternalOrder(Player* bot, Unit* target, SpellInfo const* info);
     /// The aura hook: \a bot's ordered external \a spellId landed on \a target.
     void NoteExternalOutcome(Player* bot, uint32 spellId, Unit const* target);
-    /// Whether \a bot is a tank whose party the external planner covers (its wall answers its own deadly projection
-    /// first, with no hold for an external).
-    bool ExternalWallFirst(Player* bot) const;
+    /// Whether the external planner covers \a bot's party: a defensive of its own that answers the hit goes before an external, with no hold.
+    bool ExternalAfterOwn(Player* bot) const;
+    /// Fills \a member's answers to the hit of \a view (\a player's projection): its own defensives, a heal, and what each external of \a agents does.
+    void WeighAnswers(Player* player, BotTimeline::View const& view, uint32 nowMs, std::vector<BotExternalPlan::Agent>& agents, BotExternalPlan::Member& member) const;
 
     // ---- Dispel orders (an instance with a controller; the orders are the dispel records of `BotInstanceController::OrderBoard()`) ---------------------------
 
@@ -1188,6 +1189,10 @@ public:
     /// Whether the self defensive \a spell lowers the hit that makes \a bot's projection deadly: false when its effects are
     /// all read and none works on that hit's school and kind (a dodge chance against a magic leech).
     bool DefensiveAnswers(Player* bot, uint32 spell) const;
+    /// \a target's projection with \a caster's \a info cast on it now (standing until \a endMs, 0: its whole length): false when it protects from nothing.
+    bool ProtectionEffect(Player* caster, Player* target, SpellInfo const* info, uint32 endMs, BotTimeline::View& after) const;
+    /// \a member's projection with the protection \a coverSpell that stands on it until \a coverEndMs taken off where the list does not count it.
+    BotTimeline::View ViewUnderCover(Player* member, uint32 coverSpell, uint32 coverEndMs) const;
 
 private:
     void PlanBattleResOrders(BotInstanceController& controller, Map* map);

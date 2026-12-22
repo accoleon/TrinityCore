@@ -388,7 +388,9 @@ void BotRotationMgr::PlanDefensiveOrders(BotInstanceController& controller, Map*
                 if (member.Alive)
                 {
                     member.Defensives = OwnDefensivesOf(player, spells, now);
-                    member.CoveredUntilMs = ExternalAuraEndMs(player, now);
+                    uint32 coverSpell = 0;
+                    member.CoveredUntilMs = ExternalAuraEndMs(player, now, &coverSpell);
+                    uint32 const coverEndMs = member.CoveredUntilMs;
                     if (controller.ExternalLane().OpenOrderOn(member.Guid, now, externalConfig.OutcomeMs))
                         member.CoveredUntilMs = std::max(member.CoveredUntilMs, now + BOT_DEFENSIVE_EXTERNAL_ORDER_COVER_MS);
 
@@ -432,7 +434,7 @@ void BotRotationMgr::PlanDefensiveOrders(BotInstanceController& controller, Map*
                                 {
                                     uint32 const landMs = list->BuiltMs + event.Ms;
                                     if (BotOrder::After(landMs, now) && !answered(driver.SpellId, landMs))
-                                        member.Hits.push_back({ driver.Caster, driver.SpellId, landMs, view.StayingLowestPct });
+                                        member.Hits.push_back({ driver.Caster, driver.SpellId, landMs, view.StayingLowestPct, 0, coverEndMs && ViewUnderCover(player, coverSpell, coverEndMs).DeadlyStaying });
                                     break;
                                 }
                             break;

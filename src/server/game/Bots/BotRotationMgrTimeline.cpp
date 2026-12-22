@@ -113,6 +113,15 @@ namespace
                     else if ((schools & SPELL_SCHOOL_MASK_MAGIC) == SPELL_SCHOOL_MASK_MAGIC)
                         claim.ReduceMagicPct += -value;
                     break;
+                case SPELL_AURA_SCHOOL_IMMUNITY:
+                    claim.Immunity = true;
+                    if (schools == SPELL_SCHOOL_MASK_ALL)
+                        claim.ReducePct = 1.0f;
+                    else if (schools == SPELL_SCHOOL_MASK_NORMAL)
+                        claim.ReducePhysicalPct = 1.0f;
+                    else if ((schools & SPELL_SCHOOL_MASK_MAGIC) == SPELL_SCHOOL_MASK_MAGIC)
+                        claim.ReduceMagicPct = 1.0f;
+                    break;
                 case SPELL_AURA_MOD_ATTACKER_SPELL_HIT_CHANCE:
                     if (value < 0.0f && (schools & SPELL_SCHOOL_MASK_MAGIC) == SPELL_SCHOOL_MASK_MAGIC)
                         claim.ResistMagicPct += -value;
@@ -145,6 +154,8 @@ namespace
                 claim.SplitPct += float(effect.CalcValue(healer, nullptr, target)) / 100.0f;
             else if (effect.IsAura() && effect.ApplyAuraName == SPELL_AURA_MOD_HEALING_PCT)
                 healingMod = true;
+            else if (effect.IsEffect(SPELL_EFFECT_HEAL_MAX_HEALTH))
+                claim.FullHeal = true;
             else if (effect.IsEffect(SPELL_EFFECT_DUMMY))
                 dummyPct = float(effect.CalcValue(healer, nullptr, target));
         }
@@ -166,7 +177,7 @@ namespace
         for (float* const share : { &claim.ReducePct, &claim.ReducePhysicalPct, &claim.ReduceMagicPct, &claim.ResistMagicPct, &claim.ReduceAreaPct, &claim.AvoidMeleePct, &claim.SplitPct })
             *share = std::min(*share, 1.0f);
         return claim.ReducePct > 0.0f || claim.ReducePhysicalPct > 0.0f || claim.ReduceMagicPct > 0.0f || claim.ResistMagicPct > 0.0f || claim.ReduceAreaPct > 0.0f
-            || claim.AvoidMeleePct > 0.0f || claim.SplitPct > 0.0f || claim.Absorb > 0.0f || claim.RescuePct > 0.0f;
+            || claim.AvoidMeleePct > 0.0f || claim.SplitPct > 0.0f || claim.Absorb > 0.0f || claim.RescuePct > 0.0f || claim.FullHeal;
     }
 
     /// Ms from the list's build until \a claim has answered \a entry on \a member: its last periodic tick, else its landing. An
@@ -292,6 +303,33 @@ BotTimeline::View BotRotationMgr::TimelineViewOf(Unit* member, BotTimeline::Exte
     return result;
 }
 
+bool BotRotationMgr::ProtectionEffect(Player* caster, Player* target, SpellInfo const* info, uint32 endMs, BotTimeline::View& after) const
+{
+    BotTimeline::ExternalClaim claim;
+    if (!ProtectionOf(caster, target, info, claim))
+        return false;
+    SpellInfo const* const applied = sSpellMgr->GetSpellInfo(BotDefensiveAura::Of(info->Id), DIFFICULTY_NONE);
+    int32 const duration = (applied ? applied : info)->GetMaxDuration();
+    claim.EffectEndMs = endMs ? endMs : GameTime::GetGameTimeMS() + uint32(duration > 0 ? duration : 10000);
+    TimelineViewOf(target, &claim, nullptr, &after);
+    return after.Present;
+}
+
+BotTimeline::View BotRotationMgr::ViewUnderCover(Player* member, uint32 coverSpell, uint32 coverEndMs) const
+{
+    BotTimeline::View const view = TimelineViewOf(member);
+    SpellInfo const* const info = coverSpell ? sSpellMgr->GetSpellInfo(coverSpell, DIFFICULTY_NONE) : nullptr;
+    if (!info || !view.DeadlyStaying)
+        return view;
+    auto const [partyKey, mapKey] = PartyKeyOf(member);
+    for (BotTimeline::ExternalClaim const& claim : sBotTimeline->ClaimsFor(partyKey, mapKey, member->GetGUID(), GameTime::GetGameTimeMS()))
+        if (claim.ExternalSpell == coverSpell)
+            return view;
+    // An absorb that stands is on the path already.
+    BotTimeline::View after;
+    return !info->HasAura(SPELL_AURA_SCHOOL_ABSORB) && ProtectionEffect(member, member, info, coverEndMs, after) ? after : view;
+}
+
 uint32 BotRotationMgr::TimelineDeadlyCount(Unit* anchor) const
 {
     if (!sBotTimeline->IsEnabled() || !anchor || !anchor->IsPlayer() || !anchor->GetMap())
@@ -393,9 +431,11 @@ void BotRotationMgr::OnTimelineExternalCast(Player* healer, Unit* target, SpellI
         // The claim's effect needs the driver first: walk once as it stands, then again with the effect below.
         before = TimelineViewOf(target, nullptr, &list);
     }
-    if (!list || !before.Present || before.Driver < 0)
+    // The hit the member stays in is the one answered; with none (a row on a health floor) the one it could still leave.
+    int32 const driverIndex = before.StayingDriver >= 0 ? before.StayingDriver : before.Driver;
+    if (!list || !before.Present || driverIndex < 0 || claim.FullHeal)
         return;
-    BotTimeline::Entry const& driver = list->Entries[uint32(before.Driver)];
+    BotTimeline::Entry const& driver = list->Entries[uint32(driverIndex)];
     uint32 const now = GameTime::GetGameTimeMS();
     auto const [partyKey, mapKey] = PartyKeyOf(target);
     claim.Party = partyKey;
@@ -423,7 +463,8 @@ void BotRotationMgr::OnTimelineExternalCast(Player* healer, Unit* target, SpellI
         return;
     BotEvent("Combat", "timeline", "external").Bot(healer).Str("target", target->GetName()).UInt("target_guid", target->GetGUID().GetCounter())
         .UInt("spell", info->Id).Str("spell_name", (*info->SpellName)[LOCALE_enUS]).Str("driver", driverText)
-        .UInt("driver_spell", driver.SpellId).UInt("driver_caster_guid", driver.Caster.GetCounter()).Bool("by_ability", base.ByAbility)
+        .UInt("driver_spell", driver.SpellId).UInt("driver_caster_guid", driver.Caster.GetCounter()).Bool("by_ability", base.StayingDriver >= 0 ? base.StayingByAbility : base.ByAbility)
+        .Bool("staying", base.DeadlyStaying).Int("cross_in_ms", base.DeadlyStaying ? int32(base.StayingCrossMs) - int32(now - list->BuiltMs) : -1)
         .Real("driver_pct", hitPct).Real("before_lowest_pct", base.ClaimedLowestPct).Real("after_lowest_pct", after.Present ? after.ClaimedLowestPct : base.ClaimedLowestPct)
         .Bool("before_deadly", base.DeadlyClaimed).Bool("after_deadly", after.Present ? after.DeadlyClaimed : base.DeadlyClaimed)
         .Real("reduce_pct", claim.ReducePct * 100.0f).Real("split_pct", claim.SplitPct * 100.0f).Real("absorb", claim.Absorb)
@@ -442,19 +483,20 @@ void BotRotationMgr::OnTimelineDefensiveCast(Player* bot, SpellInfo const* info)
     BotTimeline::View const view = TimelineViewOf(bot);
     if (!list || !view.Present)
         return;
-    std::string drivers = view.Driver >= 0 ? DriverTextOf(list->Entries[uint32(view.Driver)]) : std::string("-");
+    int32 const driverIndex = view.StayingDriver >= 0 ? view.StayingDriver : view.Driver;
+    std::string drivers = driverIndex >= 0 ? DriverTextOf(list->Entries[uint32(driverIndex)]) : std::string("-");
     uint32 const now = GameTime::GetGameTimeMS();
     BotEvent("Combat", "timeline", "defensive").Bot(bot).UInt("spell", info->Id).Str("spell_name", (*info->SpellName)[LOCALE_enUS])
         .Real("projection_pct", view.ClaimedLowestPct).Real("raw_projection_pct", view.LowestPct).Str("drivers", drivers)
         .Bool("by_ability", view.ByAbility).Bool("skipped_for_external", false).Real("hp_pct", bot->GetHealthPct()).Emit();
     sBotTimeline->AddWatch("defensive", { { bot->GetGUID(), bot->GetName() } }, bot->GetName(), info->Id, now, drivers);
     // The defensive stands as a claim on the member too: a second protection on the same predicted hit is not wanted.
-    if (view.Driver >= 0)
+    if (driverIndex >= 0)
     {
         BotTimeline::ExternalClaim claim;
-        if (ProtectionOf(bot, bot, info, claim))
+        if (ProtectionOf(bot, bot, info, claim) && !claim.FullHeal)
         {
-            BotTimeline::Entry const& driver = list->Entries[uint32(view.Driver)];
+            BotTimeline::Entry const& driver = list->Entries[uint32(driverIndex)];
             auto const [partyKey, mapKey] = PartyKeyOf(bot);
             claim.Party = partyKey;
             claim.MapKey = mapKey;
@@ -482,13 +524,14 @@ bool BotRotationMgr::DefensiveAnswers(Player* bot, uint32 spell) const
 {
     SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
     BotTimeline::ExternalClaim claim;
-    if (!info || !ProtectionOf(bot, bot, info, claim) || claim.Absorb > 0.0f || claim.RescuePct > 0.0f)
+    if (!info || !ProtectionOf(bot, bot, info, claim) || claim.Absorb > 0.0f || claim.RescuePct > 0.0f || claim.FullHeal)
         return true;
     BotTimeline::ListPtr list;
     BotTimeline::View const view = TimelineViewOf(bot, nullptr, &list);
-    if (!list || !view.Present || view.Driver < 0)
+    int32 const driverIndex = view.StayingDriver >= 0 ? view.StayingDriver : view.Driver;
+    if (!list || !view.Present || driverIndex < 0)
         return true;
-    return claim.ReductionOf(&list->Entries[uint32(view.Driver)]) > 0.0f;
+    return claim.ReductionOf(&list->Entries[uint32(driverIndex)]) > 0.0f;
 }
 
 void BotRotationMgr::OnTimelineGroupCooldownCast(Player* bot, SpellInfo const* info)

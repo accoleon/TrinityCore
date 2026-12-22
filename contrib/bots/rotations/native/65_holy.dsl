@@ -49,6 +49,11 @@ when knows(1022) and ready(1022) and in_combat and group_members < 10 and any(pa
 # Item 1033: Blessing of Sacrifice on the first member a specific timeline ability (a boss ability, or a hit that alone crosses the floor) makes deadly and no claim covers; melee attrition never earns one. The low-HP row below stays as the emergency.
 # the instance controller's external order: the member it names, with the spell it names
 include _kits/external_assigned.dsl 6940
+# ... which also spends Blessing of Protection 1022 or Spellwarding 204018 on a member a hit of its school would kill (never the tank), and Lay on Hands 633
+# on one already low that the hit would kill.
+include _kits/external_assigned.dsl 1022
+include _kits/external_assigned.dsl 204018
+include _kits/external_assigned.dsl 633
 when knows(6940) and ready(6940) -> cast 6940 first(party_members, deadly and deadly_by_ability and not external_claimed and not is_self)
 # Item 1033: Aura Mastery when Bot.Timeline.GroupCooldownMembers members are projected deadly, one per window (party claim); healers have the first call.
 include _kits/group_cd.dsl 31821

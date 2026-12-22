@@ -1,0 +1,16 @@
+     24 cast	landed	6940	driver
+     23 cast	melee	6940	asked_melee
+      2 cast	not_landed	-	-
+      2 cast	not_landed	6940	asked_melee
+      1 cast	not_landed	6940	driver
+      7 death	died	-	-
+      3 death	died	1022	driver
+      8 death	died	1022	other_damage
+      1 death	died	6940	asked_melee
+      3 death	died	6940	driver
+      6 death	died	6940	other_damage
+      5 death	not_projected	-	-
+     16 death	other_driver	-	-
+     17 death	other_driver	1022	driver
+      2 death	other_driver	1022	other_damage
+      1 death	other_driver	6940	driver

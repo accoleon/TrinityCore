@@ -1,0 +1,44 @@
+
+# kt.sqlite run 16
+## externals
+128 ka Sacrifice on DeathKnight at 51 % for melee 'Spirit of Hunger' spell 0 'melee' (melee): before -1 % after -10 %; melee
+149 kb Sacrifice on DeathKnight at 94 % for melee 'Territorial Matriarch' spell 0 'melee' (melee): before -0 % after -3 %; melee
+177 kc Sacrifice on DeathKnight at 58 % for melee 'Earthwhisper Tender' spell 0 'melee' (melee): before -5 % after -3 %; melee
+sum: {('DeathKnight', 'melee', 'attrition'): 3}
+## group cooldowns
+{('Rallying Cry', 1, 'order'): 3, ('Aura Mastery', 1, 'order'): 2, ('Anti-Magic Zone', 3, 'order'): 2, ('Aura Mastery', 3, 'order'): 1, ('Anti-Magic Zone', 4, 'order'): 1}
+## deaths
+153 ka DeathKnight by Keen-Eyed Striker last 0 largest 0 25 % | first projected 7.4 s ahead (melee 'Spirit of Hunger' spell 0 (melee)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+154 ka Warrior by Thornclaw Gatherer last 0 largest 0 59 % | first projected 6.0 s ahead () | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+155 ka Shaman by Thornclaw Gatherer last 0 largest 0 38 % | first projected 6.8 s ahead () | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+156 ka Paladin by Territorial Matriarch last 0 largest 0 42 % | first projected 0.2 s ahead (melee 'Thornclaw Gatherer' spell 0 (melee)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+156 ka Rogue by Spirit of Hunger last 0 | not projected | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+184 kb Warrior by Keen-Eyed Striker last 1238439 largest 1238439 17 % | first projected 7.8 s ahead () | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+214 kc Rogue by Spirit of Hunger last 1238725 largest 1238725 18 % | first projected 7.5 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+284 kb Shaman by Territorial Matriarch last 0 largest 0 79 % | first projected 0.4 s ahead (melee 'Keen-Eyed Striker' spell 0 (melee)) | paladin alive | ready Sacrifice,Protection,Anti-Magic Zone,Rallying Cry
+289 kc Shaman by Thornclaw Gatherer last 0 largest 0 43 % | first projected 1.6 s ahead (melee 'Curious Yearling' spell 0 (melee)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+sum: {('DeathKnight', 'projected', '-'): 1, ('Warrior', 'projected', '-'): 2, ('Shaman', 'projected', '-'): 2, ('Paladin', 'projected', '-'): 1, ('Rogue', 'unseen', '-'): 1, ('Rogue', 'projected', '-'): 1, ('Shaman', 'projected', 'Sacrifice ready'): 1}
+
+# kt.sqlite run 19
+## externals
+106 ka Sacrifice on Rogue at 93 % for cast 'Spirit of Hunger' spell 1238687 'Feast of Misery' (update_ic): before 6 % after 33 %; landed after 3.2 s for 7 %
+241 ka Sacrifice on Shaman at 100 % for cast 'Avatar of Determination' spell 1240280 'Pulverize' (cast_bar): before 8 % after 35 %; landed after 10.1 s for 13 %
+sum: {('Rogue', 'landed', 'deadly'): 1, ('Shaman', 'landed', 'deadly'): 1}
+## group cooldowns
+{('Aura Mastery', 3, 'order'): 1, ('Rallying Cry', 1, 'order'): 1, ('Rallying Cry', 3, 'order'): 2, ('Aura Mastery', 2, 'order'): 2, ('Aura Mastery', 1, 'order'): 1, ('Anti-Magic Zone', 4, 'order'): 2, ('Anti-Magic Zone', 3, 'order'): 1}
+## deaths
+186 kb Paladin by Keen-Eyed Striker last 1238439 largest 1297699 25 % | first projected 8.0 s ahead () | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+201 kb Paladin by Keen-Eyed Striker last 1238439 largest 1297699 27 % | first projected 1.0 s ahead () | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+203 kb Shaman by Keen-Eyed Striker last 1238439 largest 1238439 17 % | first projected 7.9 s ahead () | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+238 kb Rogue by Keen-Eyed Striker last 1238439 largest 1238439 18 % | first projected 1.9 s ahead () | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+245 kc Paladin by Avatar of Determination last 0 | not projected | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+251 ka Paladin by Avatar of Determination last 6940 largest 1238439 15 % | first projected 7.3 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+253 ka Rogue by Avatar of Determination last 1241464 largest 1241464 18 % | first projected 5.1 s ahead (cast 'Spirit of Hunger' spell 1238687 (cast_bar)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+253 ka Shaman by Avatar of Determination last 1241464 largest 1297701 41 % | first projected 1.8 s ahead () | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+256 kc Rogue by Keen-Eyed Striker last 1238439 largest 1241464 23 % | first projected 4.2 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+257 ka Warrior by Avatar of Determination last 1240280 largest 1240280 67 % | first projected 7.8 s ahead (cast 'Avatar of Determination' spell 1240280 (update_ic)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+264 kc Shaman by Avatar of Determination last 1240280 largest 1240280 89 % | first projected 7.9 s ahead (cast 'Avatar of Determination' spell 1240280 (update_ic)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+280 ka Paladin by Keen-Eyed Striker last 1238439 largest 0 22 % | first projected 7.8 s ahead (cast 'Spirit of Hunger' spell 1238687 (cast_bar)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+288 kb Warrior by Keen-Eyed Striker last 1238439 largest 1238439 19 % | first projected 8.0 s ahead () | paladin alive | ready Sacrifice,Protection,Anti-Magic Zone,Rallying Cry
+295 kc Warrior by Keen-Eyed Striker last 0 largest 0 150 % | first projected 0.3 s ahead (melee 'Keen-Eyed Striker' spell 0 (melee)) | paladin dead | ready Sacrifice,Protection,Anti-Magic Zone,Rallying Cry
+sum: {('Paladin', 'projected', '-'): 4, ('Shaman', 'projected', '-'): 3, ('Rogue', 'projected', '-'): 3, ('Paladin', 'unseen', '-'): 1, ('Warrior', 'projected', '-'): 2, ('Warrior', 'projected', 'Sacrifice ready'): 1}

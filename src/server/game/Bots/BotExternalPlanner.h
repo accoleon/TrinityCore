@@ -54,6 +54,19 @@ namespace BotExternalPlan
     using BotOrder::Reason;
     using BotOrder::ReasonName;
 
+    /// What an external would do for one member: the member's lowest projected health with it cast now.
+    struct Effect
+    {
+        ObjectGuid Target;
+        float AfterPct = 0.0f;
+        bool Answers = false;           // it keeps the member above the floor
+        bool CasterFalls = false;       // the damage it hands its caster takes the caster below the floor
+    };
+
+    /// Why a need has no order yet: something cheaper answers the hit in time, or its caster would die of it.
+    enum class Wait : uint8 { None, Own, Heal, Group, Caster };
+    char const* WaitName(Wait wait);
+
     /// One external a healer's rotation casts from its external rows.
     struct External
     {
@@ -61,6 +74,12 @@ namespace BotExternalPlan
         uint32 ReadyInMs = 0;           // 0: ready now
         uint32 RecoveryMs = 0;          // the cooldown it starts when cast
         bool SelfOk = true;             // the rows may cast it on the healer itself
+        bool TankOk = true;             // ... and on a tank (an immunity takes its attackers off it)
+        bool FullHeal = false;          // it heals to full: only for a member already low that it keeps alive
+        std::vector<Effect> Effects;    // on the members a hit kills; a member with none was not weighed
+        std::vector<ObjectGuid> Barred; // the members an aura keeps it off (Forbearance)
+
+        Effect const* On(ObjectGuid target) const;
     };
 
     /// One healer that may be ordered.
@@ -83,8 +102,15 @@ namespace BotExternalPlan
         ObjectGuid Party;
         bool Alive = true;
         bool Tank = false;
-        bool Deadly = false;            // the timeline projects a specific ability deadly on it (no claim lifts it)
+        bool Deadly = false;            // the timeline projects a hit deadly on it that it stays in and no claim lifts: a specific ability, or on a
+                                        // member that is no tank any damage
         bool DeadlyAny = false;         // deadly from any source (the tank's `self_deadly`)
+        bool OwnAnswers = false;        // one of its own defensives, ready now, keeps it above the floor
+        bool HealAnswers = false;       // it outlives the hit from full health, and is not far from it
+        bool ThroughCover = false;      // the hit kills through the protection that stands on it
+        uint32 CrossMs = 0;             // when it falls below the floor (0: not known)
+        uint32 DriverSpell = 0;         // the ability that does it (0: melee swings)
+        float HealthPct = 100.0f;
         bool WallReady = false;         // a tank whose own wall (its `self_deadly` rows) is ready and not standing
         float ProjectedPct = 100.0f;
         uint32 CoverEndMs = 0;          // an external's aura or the tank's own wall stands until then (0: none)
@@ -100,6 +126,7 @@ namespace BotExternalPlan
         std::vector<ObjectGuid> Parties;    // the parties planned this tick
         std::vector<Agent> Agents;
         std::vector<Member> Members;
+        std::vector<ObjectGuid> GroupOrdered;   // the parties with a group cooldown ordered and still to be cast
 
         Agent const* FindAgent(ObjectGuid bot) const;
         Member const* FindMember(ObjectGuid guid) const;
@@ -114,6 +141,10 @@ namespace BotExternalPlan
         uint32 AskHoldMs = 400;         // an external row's ask counts as a need this long
         uint32 AskGraceMs = 400;        // a row's ask with no order this long falls back to the row's own cast
         uint32 WallGraceMs = 1000;      // a deadly tank with its own wall ready gets no external for this long
+        uint32 LateMs = 1000;           // nothing is waited for this long before the member falls: the external goes out
+        uint32 HealLeadMs = 2000;       // a heal is waited for up to this long before it
+        float FullHealPct = 40.0f;      // a heal to full is for a member at this health or less
+        float AskedOwnPct = 35.0f;      // above it a tank an external row asked for spends its own ready wall first
         uint32 KeepMs = 60000;          // a closed record stays this long
     };
 
@@ -126,6 +157,8 @@ namespace BotExternalPlan
         uint32 SinceMs = 0;
         uint32 LastMs = 0;
         bool NoCandidate = false;       // the last plan found no healer for it
+        Wait Why = Wait::None;          // what the last plan left it to
+        Wait Told = Wait::None;         // the last of these reported
         ObjectGuid Planned;             // the healer the pull plan assigned to the external window open now (`BotPullPlan`)
     };
 
@@ -192,14 +225,24 @@ namespace BotExternalPlan
         State& _state;
     };
 
+    /// Whether damage redirected to a caster at \a healthPct, projected at \a lowestPct without it, takes it below \a floorPct. A redirect that would
+    /// leave it under \a endPct ends without the damage. One that falls either way has no more to lose.
+    bool CasterFalls(float healthPct, float lowestPct, float handedPct, float endPct, float floorPct);
+
+    /// What \a need of \a member is left to: its own defensive, a heal or the group cooldown ordered for its party, each only while it may still
+    /// answer the hit with time left for the external after it.
+    Wait WaitsFor(Snapshot const& snapshot, Member const& member, Need const& need, Config const& config);
+
     /// The open needs of the snapshot: each living, uncovered member that is deadly by ability or that an external row
-    /// asked for, with the time the need began (kept from \a board while it holds within `NeedHoldMs`).
+    /// asked for, with the time the need began (kept from \a board while it holds within `NeedHoldMs`). A covered member
+    /// has one only for a hit that kills through the cover.
     std::vector<Need> FindNeeds(Snapshot const& snapshot, Lane const& lane, Config const& config);
 
     /// The new orders: for each need that no open or fired order serves, one order to the best candidate - a healer of
     /// the member's party, alive and able to act, holding no other open order, not failed on this need before, with an
-    /// external ready that reaches the member (and may target it). The external that comes back soonest is spent, so the
-    /// longer ones are kept for the next need; then the healer ordered least recently. A deadly tank with its own wall
+    /// external ready that reaches the member (and may target it). One that keeps the member alive comes first, then the
+    /// one that comes back soonest, so the longer ones are kept for the next need; then the healer ordered least recently. Of several needs one
+    /// an external answers goes first. A need is left to what `WaitsFor` names, and to nobody while the only external would kill its caster (`Need::Why`). A deadly tank with its own wall
     /// ready waits `WallGraceMs` from the need's start. A healer holding an unfired tactic or group cooldown order is busy
     /// (`BotOrder::BusyForOtherKind`). The healer the pull plan assigned (`Need::Planned`) ranks before every other candidate.
     /// \a needs receives the needs with their no-candidate mark.

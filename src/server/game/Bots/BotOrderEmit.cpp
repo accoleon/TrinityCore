@@ -73,7 +73,9 @@ namespace BotOrder
                     event.Str("target", order.External.TargetName).Str("need", own ? "" : NeedName(order.External.Need))
                         .Int("need_age_ms", own ? 0 : Diff(order.StateMs, order.External.NeedSinceMs))
                         .Real("projected_pct", order.External.ProjectedPct).UInt("recovery_ms", order.External.RecoveryMs)
-                        .UInt("candidates", order.External.Candidates);
+                        .UInt("candidates", order.External.Candidates).UInt("driver_spell", order.External.DriverSpell)
+                        .Int("cross_in_ms", order.External.CrossMs ? Diff(order.External.CrossMs, order.StateMs) : -1)
+                        .Bool("answers", order.External.Answers).Str("waited", order.External.Waited);
                     break;
                 case OrderKind::Dispel:
                     event.Str("target", order.Dispel.TargetName).UInt("aura", order.Dispel.Aura)

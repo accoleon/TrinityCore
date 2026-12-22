@@ -616,11 +616,15 @@ namespace
             // The school of the hits, and whether area avoidance lowers them (`Spell::DoEffectOnLaunchTarget` applies it to an
             // area effect or an area attribute of the spell that hits: a periodic trigger's hit is its triggered spell's).
             entry.SchoolMask = info->GetSchoolMask();
+            entry.Pierces = info->HasAttribute(SPELL_ATTR0_NO_IMMUNITIES);
             for (SpellEffectInfo const& effect : info->GetEffects())
             {
                 SpellInfo const* const tickHit = PeriodicTriggerHit(effect);
                 if (tickHit)
+                {
                     entry.SchoolMask = tickHit->GetSchoolMask();
+                    entry.Pierces = tickHit->HasAttribute(SPELL_ATTR0_NO_IMMUNITIES);
+                }
                 SpellInfo const* const hitInfo = tickHit ? tickHit : info;
                 bool const areaEffect = !tickHit && CarriesDamage(effect) && (effect.IsTargetingArea() || effect.IsAreaAuraEffect());
                 entry.AreaHit = entry.AreaHit || areaEffect || hitInfo->HasAttribute(SPELL_ATTR5_TREAT_AS_AREA_EFFECT)
@@ -648,6 +652,8 @@ namespace
                 target.LeaveMs = ConeLeaveMs(enemy, info, member, smartTarget, spell ? spell->m_targets.GetUnitTargetGUID() : unitTarget);
                 if (!target.LeaveMs)
                     target.LeaveMs = ImpactLeaveMs(enemy, info, member);
+                if (!target.LeaveMs)
+                    target.LeaveMs = CasterCircleLeaveMs(enemy, info, member);
                 WorldLocation const* const dest = spell && spell->m_targets.HasDst() ? spell->m_targets.GetDstPos() : nullptr;
                 target.LaunchMs = landMs;
                 target.ImpactMs = landMs + SpellHitDelayMs(enemy, info, member, dest);

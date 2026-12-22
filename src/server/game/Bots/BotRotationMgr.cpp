@@ -2611,8 +2611,8 @@ namespace BotRotationDsl
                 return 0;
             switch (gate)
             {
-                case G_ElemDeadly:              return view.DeadlyClaimed ? 1 : 0;
-                case G_ElemDeadlyByAbility:     return view.DeadlyClaimed && view.ByAbility ? 1 : 0;
+                case G_ElemDeadly:              return view.DeadlyStaying ? 1 : 0;
+                case G_ElemDeadlyByAbility:     return view.DeadlyStaying && view.StayingByAbility ? 1 : 0;
                 default:                        return view.Claimed ? 1 : 0;
             }
         }
@@ -3407,13 +3407,13 @@ namespace BotRotationDsl
                     if (view.Present && view.Deadly && !view.DeadlyClaimed)
                         sBotRotationMgr->NoteDefensiveSkippedForExternal(bot, view);
                     // A party healer has the first 500 ms of a deadly-by-ability window for an external, which lifts the
-                    // projection for the bot's own defensive too; with no other healer the defensive does not wait, nor does
-                    // a tank's wall where the external planner covers the party (the wall is planned before an external).
-                    if (view.Present && view.DeadlyClaimed && view.ByAbility && sBotTimeline->ExternalReserve())
+                    // projection for the bot's own defensive too; with no other healer the defensive does not wait, nor
+                    // where the external planner covers the party (it waits for an own defensive that answers the hit).
+                    if (view.Present && view.DeadlyStaying && view.StayingByAbility && sBotTimeline->ExternalReserve())
                     {
                         uint32 const now = GameTime::GetGameTimeMS();
                         uint32 const since = sBotTimeline->NoteSince(Trinity::StringFormat("sd:{}", bot->GetGUID().GetCounter()), true, now);
-                        if (now - since < 500 && sBotRotationMgr->HasOtherPartyHealer(bot) && !sBotRotationMgr->ExternalWallFirst(bot))
+                        if (now - since < 500 && sBotRotationMgr->HasOtherPartyHealer(bot) && !sBotRotationMgr->ExternalAfterOwn(bot))
                             return Value::Num(0);
                     }
                     else
@@ -4035,9 +4035,14 @@ namespace BotRotationDsl
                     bool const saved = ctx.SoloWoundedClamp;
                     ctx.SoloWoundedClamp = Set(node.Args[0]->Number) == Set::PartyMembers && !ctx.Bot->GetGroup();
 
+                    // The row's spell goes to a member that can take it.
+                    SpellInfo const* const stepInfo = ctx.StepSpell && Set(node.Args[0]->Number) == Set::PartyMembers
+                        ? sSpellMgr->GetSpellInfo(ctx.StepSpell, DIFFICULTY_NONE) : nullptr;
+
                     int64 count = 0;
                     for (Element const& candidate : elements)
-                        if (EvalTruth(*node.Args[1], ctx, &candidate))
+                        if ((!stepInfo || node.Type != Expr::Kind::First || !candidate.Unit || !TargetBars(stepInfo, candidate.Unit))
+                            && EvalTruth(*node.Args[1], ctx, &candidate))
                         {
                             if (node.Type == Expr::Kind::First)
                             {

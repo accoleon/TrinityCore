@@ -32,6 +32,32 @@ namespace BotExternalPlan
         {
             return member.CoverEndMs && After(member.CoverEndMs, nowMs);
         }
+
+        /// The cover answers the member's hits.
+        bool Answered(Member const& member, uint32 nowMs)
+        {
+            return Covered(member, nowMs) && !(member.Deadly && member.ThroughCover);
+        }
+    }
+
+    char const* WaitName(Wait wait)
+    {
+        switch (wait)
+        {
+            case Wait::Own:    return "own_defensive";
+            case Wait::Heal:   return "heal";
+            case Wait::Group:  return "group_cooldown";
+            case Wait::Caster: return "caster_falls";
+            default:           return "";
+        }
+    }
+
+    Effect const* External::On(ObjectGuid target) const
+    {
+        for (Effect const& effect : Effects)
+            if (effect.Target == target)
+                return &effect;
+        return nullptr;
     }
 
     // ---- Snapshot ---------------------------------------------------------------------------------------------------
@@ -143,7 +169,7 @@ namespace BotExternalPlan
                     _board.SetState(order, OrderState::Cancelled, Reason::NeedGone, now);
                     continue;
                 }
-                if (Covered(*member, now))
+                if (Answered(*member, now))
                 {
                     _board.SetState(order, OrderState::Cancelled, Reason::Covered, now);
                     continue;
@@ -253,7 +279,7 @@ namespace BotExternalPlan
         std::vector<Need> out;
         for (Member const& member : snapshot.Members)
         {
-            if (!member.Alive || Covered(member, now))
+            if (!member.Alive || Answered(member, now))
                 continue;
             Need const* const previous = lane.NeedOf(member.Guid);
             bool const asked = member.AskedMs != 0;
@@ -266,12 +292,37 @@ namespace BotExternalPlan
                 bool const keep = previous && Diff(now, previous->LastMs) <= int64(config.NeedHoldMs);
                 need.SinceMs = keep ? previous->SinceMs : now;
                 need.LastMs = now;
+                need.Told = keep ? previous->Told : Wait::None;
                 out.push_back(need);
             }
             else if (previous && Diff(now, previous->LastMs) <= int64(config.NeedHoldMs))
                 out.push_back(*previous);
         }
         return out;
+    }
+
+    bool CasterFalls(float healthPct, float lowestPct, float handedPct, float endPct, float floorPct)
+    {
+        return healthPct - handedPct >= endPct && lowestPct >= floorPct && lowestPct - handedPct < floorPct;
+    }
+
+    Wait WaitsFor(Snapshot const& snapshot, Member const& member, Need const& need, Config const& config)
+    {
+        uint32 const now = snapshot.NowMs;
+        // The tank's wall row fires on the same projection.
+        if (member.Tank && member.DeadlyAny && member.WallReady && Diff(now, need.SinceMs) < int64(config.WallGraceMs))
+            return Wait::Own;
+        if (need.Kind == NeedKind::Asked)
+            return member.WallReady && member.HealthPct > config.AskedOwnPct ? Wait::Own : Wait::None;
+        // With no time known for the fall the wait is counted from the need's start.
+        int64 const leftMs = member.CrossMs ? Diff(member.CrossMs, now) : int64(config.LateMs) + int64(config.WallGraceMs) - Diff(now, need.SinceMs);
+        if (leftMs <= int64(config.LateMs))
+            return Wait::None;
+        if (member.OwnAnswers)
+            return Wait::Own;
+        if (std::find(snapshot.GroupOrdered.begin(), snapshot.GroupOrdered.end(), need.Party) != snapshot.GroupOrdered.end())
+            return Wait::Group;
+        return member.HealAnswers && leftMs > int64(config.HealLeadMs) ? Wait::Heal : Wait::None;
     }
 
     std::vector<Order> PlanExternals(Snapshot const& snapshot, Lane const& lane, Config const& config, std::vector<Need>& needs)
@@ -283,27 +334,41 @@ namespace BotExternalPlan
             if (OpenOrder(order))
                 busy.push_back(order.Bot);
 
-        // The deadly needs first, then the oldest.
+        // The deadly needs first, of them those an external answers, then the oldest.
         std::vector<Need*> ordered;
         for (Need& need : needs)
             ordered.push_back(&need);
-        std::stable_sort(ordered.begin(), ordered.end(), [](Need const* a, Need const* b)
+        auto const answered = [&](Need const* need)
+        {
+            return std::any_of(snapshot.Agents.begin(), snapshot.Agents.end(), [&](Agent const& agent)
+            {
+                return std::any_of(agent.Externals.begin(), agent.Externals.end(), [&](External const& external)
+                {
+                    Effect const* const effect = external.ReadyInMs ? nullptr : external.On(need->Target);
+                    return effect && effect->Answers;
+                });
+            });
+        };
+        std::stable_sort(ordered.begin(), ordered.end(), [&](Need const* a, Need const* b)
         {
             if (a->Kind != b->Kind)
                 return a->Kind == NeedKind::Deadly;
+            if (bool const first = answered(a); first != answered(b))
+                return first;
             return After(b->SinceMs, a->SinceMs);
         });
 
         for (Need* const need : ordered)
         {
             need->NoCandidate = false;
+            need->Why = Wait::None;
             Member const* const member = snapshot.FindMember(need->Target);
             if (!member)
                 continue;
             if (lane.OpenOrderOn(need->Target, now, config.OutcomeMs))
                 continue;
-            // A deadly tank's own wall answers first; its row fires on the same projection.
-            if (member->Tank && member->DeadlyAny && member->WallReady && Diff(now, need->SinceMs) < int64(config.WallGraceMs))
+            need->Why = WaitsFor(snapshot, *member, *need, config);
+            if (need->Why != Wait::None)
                 continue;
 
             // Who failed this need before (refused, expired, cancelled, missed) is not asked again; the last failed order
@@ -320,8 +385,9 @@ namespace BotExternalPlan
                     ++attempt;
                 }
 
-            struct Pick { Agent const* Agent; External const* External; uint32 LastOrderedMs; };
+            struct Pick { Agent const* Agent; External const* External; uint32 LastOrderedMs; bool Answers; };
             std::vector<Pick> picks;
+            bool casterFalls = false;
             for (Agent const& agent : snapshot.Agents)
             {
                 if (agent.Party != need->Party || !agent.Alive || !agent.CanAct)
@@ -333,12 +399,29 @@ namespace BotExternalPlan
                 if (std::find(agent.InReach.begin(), agent.InReach.end(), need->Target) == agent.InReach.end())
                     continue;
                 External const* best = nullptr;
+                bool bestAnswers = false;
                 for (External const& external : agent.Externals)
                 {
-                    if (external.ReadyInMs || (!external.SelfOk && agent.Bot == need->Target))
+                    if (external.ReadyInMs || (!external.SelfOk && agent.Bot == need->Target) || (!external.TankOk && member->Tank)
+                        || std::find(external.Barred.begin(), external.Barred.end(), need->Target) != external.Barred.end())
                         continue;
-                    if (!best || external.RecoveryMs < best->RecoveryMs)
+                    Effect const* const effect = external.On(need->Target);
+                    bool const answers = effect && effect->Answers;
+                    if (external.FullHeal && (!answers || member->HealthPct > config.FullHealPct))
+                        continue;
+                    // One that takes nothing off the hit (a school it does not cover) is kept.
+                    if (effect && !answers && effect->AfterPct <= member->ProjectedPct + 1.0f)
+                        continue;
+                    if (effect && effect->CasterFalls)
+                    {
+                        casterFalls = true;
+                        continue;
+                    }
+                    if (!best || (answers != bestAnswers ? answers : external.RecoveryMs < best->RecoveryMs))
+                    {
                         best = &external;
+                        bestAnswers = answers;
+                    }
                 }
                 if (!best)
                     continue;
@@ -346,11 +429,12 @@ namespace BotExternalPlan
                 for (Order const& order : lane.Orders())
                     if (order.Bot == agent.Bot && order.Why != Reason::Own && (!last || After(order.IssuedMs, last)))
                         last = order.IssuedMs;
-                picks.push_back({ &agent, best, last });
+                picks.push_back({ &agent, best, last, bestAnswers });
             }
             if (picks.empty())
             {
-                need->NoCandidate = true;
+                need->NoCandidate = !casterFalls;
+                need->Why = casterFalls ? Wait::Caster : Wait::None;
                 continue;
             }
             std::sort(picks.begin(), picks.end(), [&](Pick const& a, Pick const& b)
@@ -359,6 +443,8 @@ namespace BotExternalPlan
                 bool const bPlanned = !need->Planned.IsEmpty() && b.Agent->Bot == need->Planned;
                 if (aPlanned != bPlanned)
                     return aPlanned;
+                if (a.Answers != b.Answers)
+                    return a.Answers;
                 if (a.External->RecoveryMs != b.External->RecoveryMs)
                     return a.External->RecoveryMs < b.External->RecoveryMs;
                 if (a.LastOrderedMs != b.LastOrderedMs)
@@ -381,6 +467,10 @@ namespace BotExternalPlan
             order.Attempt = attempt;
             order.Replaces = replaces;
             order.External.Candidates = uint32(picks.size());
+            order.External.DriverSpell = need->Kind == NeedKind::Deadly ? member->DriverSpell : 0;
+            order.External.CrossMs = member->CrossMs;
+            order.External.Answers = pick.Answers;
+            order.External.Waited = WaitName(need->Told);
             busy.push_back(order.Bot);
             out.push_back(std::move(order));
         }

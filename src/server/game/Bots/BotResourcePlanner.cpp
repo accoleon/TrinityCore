@@ -398,6 +398,7 @@ namespace BotDefensivePlan
                 found->LastMs = now;
                 found->LandMs = hit.LandMs;
                 found->ProjectedPct = hit.ProjectedPct;
+                found->ThroughCover = hit.ThroughCover;
                 if (hit.Planned)
                     found->Planned = hit.Planned;
             }
@@ -460,7 +461,8 @@ namespace BotDefensivePlan
                 _board.SetState(order, OrderState::Refused, Reason::Dead, now);
             else if (After(now, order.Defense.DeadlineMs + config.MinLeadMs))
                 _board.SetState(order, OrderState::Expired, Reason::Deadline, now);
-            else if (member->CoveredUntilMs && !After(order.Defense.LandMs, member->CoveredUntilMs) && After(order.Defense.FireAtMs, now))
+            else if (member->CoveredUntilMs && !(need && need->ThroughCover) && !After(order.Defense.LandMs, member->CoveredUntilMs)
+                && After(order.Defense.FireAtMs, now))
                 _board.SetState(order, OrderState::Cancelled, Reason::Covered, now);
             else if (need && Diff(now, need->LastMs) > int64(config.NeedHoldMs) && After(need->LandMs, now))
                 _board.SetState(order, OrderState::Cancelled, Reason::NeedGone, now);
@@ -759,7 +761,7 @@ namespace BotDefensivePlan
             if (Order const* const last = need.Order ? lane.Board().Find(need.Order) : nullptr)
                 if (!IsFailed(last->State) && last->State != OrderState::Cancelled)
                     continue;
-            if (need.CoveredUntilMs && !After(need.LandMs, need.CoveredUntilMs))
+            if (need.CoveredUntilMs && !need.ThroughCover && !After(need.LandMs, need.CoveredUntilMs))
                 continue;
             Member const* const member = snapshot.FindMember(need.Member);
             if (!member || !member->Alive)

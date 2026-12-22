@@ -148,6 +148,10 @@ namespace BotOrder
         uint32 FiredMs = 0;
         bool OutcomeSeen = false;       // the external's aura landed inside the cast call, before the fire
         uint32 Candidates = 0;          // the healers that could take it when it was issued
+        uint32 DriverSpell = 0;         // the hit it answers (0: melee swings, or a row's ask) and when the member falls below the floor
+        uint32 CrossMs = 0;
+        bool Answers = false;           // the external alone keeps the member above the floor
+        char const* Waited = "";        // what the need waited for before it (`BotExternalPlan::WaitName`)
     };
 
     /// The fields of a dispel order. The order's `Target` is the bearer and its `Spell` the dispel spell.

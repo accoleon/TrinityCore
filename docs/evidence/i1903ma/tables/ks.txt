@@ -1,0 +1,268 @@
+
+# ks.sqlite run 3
+## externals
+126 la Sacrifice on DeathKnight at 67 % for melee 'Curious Yearling' spell 0 'melee' (melee): before -24 % after -0 %; melee
+sum: {('DeathKnight', 'melee', 'attrition'): 1}
+## group cooldowns
+{('Rallying Cry', 2, 'order'): 1, ('Aura Mastery', 2, 'order'): 1, ('Anti-Magic Zone', 4, 'order'): 1}
+## deaths
+91 ma Warrior by Thornclaw Gatherer last 0 | not projected | paladin alive | ready Sacrifice,Protection,Aura Mastery,Anti-Magic Zone,Rallying Cry
+97 ma Shaman by Thornclaw Gatherer last 0 | not projected | paladin alive | ready Sacrifice,Protection,Aura Mastery,Anti-Magic Zone,Rallying Cry
+146 ma Paladin by Keen-Eyed Striker last 1238439 | not projected | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+154 ma DeathKnight by Thornclaw Gatherer last 0 | not projected | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+154 ma Warrior by Thornclaw Gatherer last 0 | not projected | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+156 ma Shaman by Thornclaw Gatherer last 0 | not projected | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+156 ma Rogue by Spirit of Hunger last 0 | not projected | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+158 ma Paladin by Territorial Matriarch last 0 | not projected | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+419 ma Warrior by Earthwhisper Tender last 0 | not projected | paladin alive | ready Sacrifice,Protection,Aura Mastery,Anti-Magic Zone,Rallying Cry
+sum: {('Warrior', 'unseen', 'Sacrifice ready'): 2, ('Shaman', 'unseen', 'Sacrifice ready'): 1, ('Paladin', 'unseen', '-'): 2, ('DeathKnight', 'unseen', '-'): 1, ('Warrior', 'unseen', '-'): 1, ('Shaman', 'unseen', '-'): 1, ('Rogue', 'unseen', '-'): 1}
+
+# ks.sqlite run 4
+## externals
+110 ma Sacrifice on DeathKnight at 100 % for melee 'Curious Yearling' spell 0 'melee' (melee): before -23 % after -1 %; melee
+121 ka Sacrifice on DeathKnight at 77 % for melee 'Thornclaw Gatherer' spell 0 'melee' (melee): before -0 % after -3 %; melee
+146 md Sacrifice on DeathKnight at 54 % for cast 'Thornclaw Gatherer' spell 1297699 'Rotten Supplies' (update_ic): before -4 % after -13 %; not landed
+158 kd Sacrifice on DeathKnight at 100 % for melee 'Earthwhisper Tender' spell 0 'melee' (melee): before -5 % after -31 %; melee
+203 mb Sacrifice on DeathKnight at 64 % for cast 'Thornclaw Gatherer' spell 1297699 'Rotten Supplies' (update_ic): before -10 % after -1 %; not landed
+224 me Sacrifice on DeathKnight at 56 % for melee 'Territorial Matriarch' spell 0 'melee' (melee): before -6 % after -3 %; melee
+232 ma Sacrifice on DeathKnight at 87 % for melee 'Thornclaw Gatherer' spell 0 'melee' (melee): before -3 % after -2 %; melee
+246 kb Sacrifice on Rogue at 100 % for cast 'Spirit of Hunger' spell 1238687 'Feast of Misery' (update_ic): before 9 % after 31 %; landed after 3.6 s for 14 %
+266 kc Sacrifice on Warrior at 48 % for cast 'Thornclaw Gatherer' spell 1297699 'Rotten Supplies' (update_ic): before 5 % after 10 %; not landed
+304 mf Sacrifice on DeathKnight at 91 % for melee 'Territorial Matriarch' spell 0 'melee' (melee): before -9 % after -1 %; melee
+317 ka Sacrifice on DeathKnight at 78 % for melee 'Territorial Matriarch' spell 0 'melee' (melee): before -8 % after -7 %; melee
+323 mc Sacrifice on DeathKnight at 80 % for melee 'Thornclaw Gatherer' spell 0 'melee' (melee): before -5 % after 9 %; melee
+353 kf Sacrifice on DeathKnight at 85 % for melee 'Thornclaw Gatherer' spell 0 'melee' (melee): before -4 % after -1 %; melee
+364 ke Sacrifice on Warrior at 100 % for cast 'Spirit of Hunger' spell 1238687 'Feast of Misery' (update_ic): before -4 % after 27 %; landed after 2.8 s for 5 %
+366 kb Sacrifice on Rogue at 100 % for cast 'Spirit of Hunger' spell 1238687 'Feast of Misery' (cast_bar): before -60 % after -12 %; landed after 2.3 s for 48 %
+391 me Sacrifice on Warrior at 100 % for cast 'Spirit of Hunger' spell 1238687 'Feast of Misery' (update_ic): before 5 % after 33 %; landed after 4.2 s for 11 %
+397 kc Sacrifice on DeathKnight at 62 % for melee 'Spirit of Hunger' spell 0 'melee' (melee): before -3 % after -4 %; melee
+399 md Sacrifice on Rogue at 100 % for cast 'Spirit of Hunger' spell 1238687 'Feast of Misery' (update_ic): before -13 % after 29 %; landed after 2.7 s for 10 %
+421 ma Sacrifice on DeathKnight at 62 % for melee 'Earthwhisper Tender' spell 0 'melee' (melee): before -14 % after 4 %; melee
+441 ka Sacrifice on DeathKnight at 63 % for melee 'Territorial Matriarch' spell 0 'melee' (melee): before -0 % after -4 %; melee
+447 mf Sacrifice on DeathKnight at 100 % for cast 'Spirit of Hunger' spell 1238687 'Feast of Misery' (cast_bar): before -26 % after -76 %; landed after 0.5 s for 85 %
+517 kc Sacrifice on Warrior at 100 % for cast 'Spirit of Hunger' spell 1238687 'Feast of Misery' (cast_bar): before 9 % after 37 %; landed after 1.5 s for 8 %
+528 md Sacrifice on Warrior at 100 % for cast 'Spirit of Hunger' spell 1238687 'Feast of Misery' (update_ic): before -4 % after 27 %; landed after 3.6 s for 12 %
+528 me Sacrifice on DeathKnight at 100 % for melee 'Spirit of Hunger' spell 0 'melee' (melee): before -95 % after -62 %; melee
+550 mb Sacrifice on Rogue at 100 % for cast 'Spirit of Hunger' spell 1238687 'Feast of Misery' (update_ic): before 1 % after 44 %; landed after 2.8 s for 11 %
+561 ka Sacrifice on Rogue at 96 % for cast 'Spirit of Hunger' spell 1238687 'Feast of Misery' (cast_bar): before -17 % after 12 %; landed after 2.1 s for 14 %
+567 kd Sacrifice on DeathKnight at 92 % for melee 'Curious Yearling' spell 0 'melee' (melee): before -3 % after -4 %; melee
+589 mf Sacrifice on Rogue at 100 % for cast 'Spirit of Hunger' spell 1238687 'Feast of Misery' (update_ic): before 6 % after 41 %; landed after 3.4 s for 12 %
+598 kf Sacrifice on DeathKnight at 89 % for melee 'Thornclaw Gatherer' spell 0 'melee' (melee): before -13 % after 11 %; melee
+653 me Sacrifice on Shaman at 100 % for cast 'Spirit of Hunger' spell 1238687 'Feast of Misery' (update_ic): before -1 % after 29 %; landed after 3.6 s for 11 %
+660 ma Sacrifice on DeathKnight at 19 % for melee 'Curious Yearling' spell 0 'melee' (melee): before -1 % after -12 %; melee
+682 ka Sacrifice on Shaman at 71 % for cast 'Spirit of Hunger' spell 1238687 'Feast of Misery' (update_ic): before -5 % after -1 %; landed after 2.7 s for 14 %
+732 kc Sacrifice on Shaman at 61 % for cast 'Earthwhisper Tender' spell 1241214 'Earth Bolt' (update_ic): before -8 % after 11 %; landed after 2.4 s for 16 %
+857 kb Sacrifice on DeathKnight at 86 % for melee 'Curious Yearling' spell 0 'melee' (melee): before -2 % after 18 %; melee
+892 md Sacrifice on DeathKnight at 100 % for melee 'Keen-Eyed Striker' spell 0 'melee' (melee): before -6 % after 23 %; melee
+920 ma Sacrifice on Warrior at 100 % for cast 'Spirit of Hunger' spell 1238687 'Feast of Misery' (cast_bar): before -9 % after 4 %; landed after 1.9 s for 12 %
+1263 ke Sacrifice on Rogue at 100 % for cast 'The Hoardmonger' spell 1234681 'Ravenous Bellow' (cast_bar): before 2 % after 45 %; landed after 0.2 s for 29 %
+1282 ka Sacrifice on Rogue at 100 % for cast 'Spirit of Hunger' spell 1238687 'Feast of Misery' (cast_bar): before -2 % after 29 %; landed after 2.3 s for 7 %
+1414 ka Sacrifice on Rogue at 91 % for cast 'The Hoardmonger' spell 1234734 'Spoiled Supplies' (script_timeline): before 6 % after 23 %; landed after 5.6 s for 33 %
+1478 kf Sacrifice on DeathKnight at 100 % for cast 'The Hoardmonger' spell 1234734 'Spoiled Supplies' (script_timeline): before 10 % after 46 %; landed after 6.3 s for 20 %
+1535 ka Sacrifice on DeathKnight at 87 % for cast 'The Hoardmonger' spell 1234734 'Spoiled Supplies' (script_timeline): before 5 % after 34 %; landed after 2.5 s for 13 %
+1599 kf Sacrifice on DeathKnight at 72 % for cast 'The Hoardmonger' spell 1234734 'Spoiled Supplies' (script_timeline): before 5 % after 30 %; landed after 4.8 s for 17 %
+1650 ke Sacrifice on DeathKnight at 43 % for cast 'The Hoardmonger' spell 1234734 'Spoiled Supplies' (script_timeline): before -7 % after -56 %; not landed
+2116 kf Sacrifice on DeathKnight at 60 % for melee 'The Hoardmonger' spell 0 'melee' (melee): before -109 % after -75 %; melee
+sum: {('DeathKnight', 'melee', 'attrition'): 19, ('DeathKnight', 'not landed', 'attrition'): 2, ('Rogue', 'landed', 'deadly'): 9, ('Warrior', 'not landed', 'deadly'): 1, ('Warrior', 'landed', 'deadly'): 5, ('DeathKnight', 'landed', 'deadly'): 4, ('Shaman', 'landed', 'deadly'): 3, ('DeathKnight', 'not landed', 'deadly'): 1}
+## group cooldowns
+{('Rallying Cry', 1, 'order'): 21, ('Aura Mastery', 1, 'order'): 29, ('Anti-Magic Zone', 3, 'order'): 18, ('Rallying Cry', 2, 'order'): 10, ('Aura Mastery', 2, 'order'): 10, ('Anti-Magic Zone', 4, 'order'): 7, ('Aura Mastery', 0, 'order'): 9, ('Rallying Cry', 4, 'order'): 7, ('Anti-Magic Zone', 5, 'order'): 4, ('Aura Mastery', 3, 'order'): 3, ('Aura Mastery', 5, 'order'): 1, ('Rallying Cry', 3, 'order'): 6, ('Aura Mastery', 4, 'order'): 3, ('Rallying Cry', 0, 'order'): 4}
+## deaths
+81 ma Warrior by Thornclaw Gatherer last 0 largest 0 32 % | first projected 6.9 s ahead (melee 'Thornclaw Gatherer' spell 0 (melee)) | paladin alive | ready Sacrifice,Protection,Lay on Hands,Aura Mastery,Anti-Magic Zone,Rallying Cry
+97 ma Warrior by Keen-Eyed Striker last 1238439 largest 1238439 18 % | first projected 4.7 s ahead () | paladin alive | ready Sacrifice,Protection,Aura Mastery,Anti-Magic Zone,Rallying Cry
+116 md Warrior by Thornclaw Gatherer last 0 largest 0 44 % | first projected 2.7 s ahead (melee 'Thornclaw Gatherer' spell 0 (melee)) | paladin alive | ready Sacrifice,Protection,Lay on Hands,Aura Mastery,Anti-Magic Zone,Rallying Cry
+160 ka Rogue by Keen-Eyed Striker last 1238439 largest 1297699 22 % | first projected 5.9 s ahead () | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+161 mb Warrior by Thornclaw Gatherer last 0 largest 0 42 % | first projected 4.7 s ahead (melee 'Thornclaw Gatherer' spell 0 (melee)) | paladin alive | ready Sacrifice,Protection,Aura Mastery,Anti-Magic Zone,Rallying Cry
+187 kb Warrior by Thornclaw Gatherer last 0 largest 0 21 % | first projected 7.9 s ahead (melee 'Thornclaw Gatherer' spell 0 (melee)) | paladin alive | ready Sacrifice,Protection,Lay on Hands,Aura Mastery,Anti-Magic Zone,Rallying Cry
+192 md DeathKnight by Territorial Matriarch last 0 largest 0 313 % | first projected 6.9 s ahead (melee 'Thornclaw Gatherer' spell 0 (melee)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+193 md Shaman by Thornclaw Gatherer last 0 largest 0 27 % | first projected 7.0 s ahead () | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+194 md Warrior by Thornclaw Gatherer last 0 largest 0 49 % | first projected 0.9 s ahead (melee 'Thornclaw Gatherer' spell 0 (melee)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+196 md Paladin by Thornclaw Gatherer last 0 largest 0 23 % | first projected 1.7 s ahead (melee 'Thornclaw Gatherer' spell 0 (melee)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+204 me Warrior by Thornclaw Gatherer last 0 largest 0 32 % | first projected 7.1 s ahead (melee 'Thornclaw Gatherer' spell 0 (melee)) | paladin alive | ready Sacrifice,Protection,Lay on Hands,Aura Mastery,Anti-Magic Zone,Rallying Cry
+206 md Rogue by Keen-Eyed Striker last 0 largest 0 40 % | first projected 6.2 s ahead (melee 'Thornclaw Gatherer' spell 0 (melee)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+224 ke Warrior by Thornclaw Gatherer last 0 largest 0 31 % | first projected 6.0 s ahead (melee 'Thornclaw Gatherer' spell 0 (melee)) | paladin alive | ready Sacrifice,Protection,Lay on Hands,Aura Mastery,Anti-Magic Zone,Rallying Cry
+227 mb Rogue by Spirit of Hunger last 1238725 largest 1238725 29 % | first projected 7.7 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+235 mb Paladin by Thornclaw Gatherer last 1297699 largest 1297699 26 % | first projected 1.7 s ahead () | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+243 mc Warrior by Thornclaw Gatherer last 0 largest 0 32 % | first projected 6.0 s ahead (melee 'Thornclaw Gatherer' spell 0 (melee)) | paladin alive | ready Sacrifice,Protection,Lay on Hands,Aura Mastery,Anti-Magic Zone,Rallying Cry
+247 mb Rogue by Spirit of Hunger last 1238725 largest 1238725 16 % | first projected 5.9 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+250 mb Paladin by Spirit of Hunger last 1238725 largest 1238725 28 % | first projected 5.4 s ahead (cast 'Spirit of Hunger' spell 1238687 (cast_bar)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+253 kb Paladin by Spirit of Hunger last 1238725 largest 1238725 19 % | first projected 2.6 s ahead (cast 'Spirit of Hunger' spell 1238687 (cast_bar)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+254 kd Paladin by Thornclaw Gatherer last 1297701 | not projected | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+255 mc Paladin by Keen-Eyed Striker last 1238439 largest 0 45 % | first projected 5.9 s ahead () | paladin alive | ready Protection,Aura Mastery,Anti-Magic Zone,Rallying Cry
+259 me Paladin by Keen-Eyed Striker last 1238439 largest 1238439 24 % | first projected 6.0 s ahead () | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+259 mb Warrior by Thornclaw Gatherer last 1297699 largest 1238439 28 % | first projected 4.4 s ahead () | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+260 ma Warrior by Keen-Eyed Striker last 1238439 largest 1238439 25 % | first projected 7.8 s ahead () | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+271 mc Paladin by Keen-Eyed Striker last 1238439 largest 1238439 21 % | first projected 1.1 s ahead () | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+277 mb Shaman by Thornclaw Gatherer last 1297699 largest 1297699 26 % | first projected 6.6 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+278 kb Shaman by Spirit of Hunger last 1238725 largest 1238725 18 % | first projected 6.7 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+278 kb Paladin by Spirit of Hunger last 1238725 largest 1238725 16 % | first projected 7.9 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+279 me DeathKnight by Territorial Matriarch last 0 largest 0 266 % | first projected 7.7 s ahead (cast 'Spirit of Hunger' spell 1238687 (cast_bar)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+281 me Warrior by Thornclaw Gatherer last 0 largest 0 60 % | first projected 1.0 s ahead (melee 'Spirit of Hunger' spell 0 (melee)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+281 mb DeathKnight by Spirit of Hunger last 0 largest 0 298 % | first projected 7.3 s ahead (cast 'Spirit of Hunger' spell 1238687 (cast_bar)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+282 me Shaman by Territorial Matriarch last 0 largest 0 66 % | first projected 0.2 s ahead (melee 'Territorial Matriarch' spell 0 (melee)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+282 me Rogue by Spirit of Hunger last 0 | not projected | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+283 me Paladin by Thornclaw Gatherer last 0 largest 0 31 % | first projected 1.0 s ahead (melee 'Territorial Matriarch' spell 0 (melee)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+284 mc Warrior by Thornclaw Gatherer last 1297701 largest 1297701 39 % | first projected 2.0 s ahead () | paladin dead | ready Sacrifice,Protection,Anti-Magic Zone,Rallying Cry
+290 kb Warrior by Keen-Eyed Striker last 1238439 largest 1238439 16 % | first projected 6.8 s ahead () | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+291 kf Warrior by Thornclaw Gatherer last 0 largest 0 41 % | first projected 6.8 s ahead (cast 'Thornclaw Gatherer' spell 1297699 (update_ic)) | paladin alive | ready Sacrifice,Protection,Lay on Hands,Aura Mastery,Anti-Magic Zone,Rallying Cry
+296 mc DeathKnight by Spirit of Hunger last 0 largest 0 304 % | first projected 7.8 s ahead (melee 'Thornclaw Gatherer' spell 0 (melee)) | paladin dead | ready Sacrifice,Protection,Anti-Magic Zone,Rallying Cry
+297 mc Shaman by Thornclaw Gatherer last 0 largest 0 58 % | first projected 1.1 s ahead (cast 'Thornclaw Gatherer' spell 1297699 (update_ic)) | paladin dead | ready Sacrifice,Protection,Anti-Magic Zone,Rallying Cry
+298 mc Rogue by Keen-Eyed Striker last 0 largest 0 79 % | first projected 0.3 s ahead (melee 'Earthwhisper Tender' spell 0 (melee)) | paladin dead | ready Sacrifice,Protection,Anti-Magic Zone,Rallying Cry
+300 kb Rogue by Spirit of Hunger last 1238725 largest 1297699 32 % | first projected 6.1 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+307 kb DeathKnight by Thornclaw Gatherer last 0 largest 0 341 % | first projected 6.8 s ahead (cast 'Spirit of Hunger' spell 1238687 (cast_bar)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+322 ma Rogue by Keen-Eyed Striker last 1238439 largest 1238439 25 % | first projected 7.9 s ahead () | paladin alive | ready Protection,Aura Mastery,Anti-Magic Zone,Rallying Cry
+328 mf Paladin by Thornclaw Gatherer last 1297701 largest 1297701 55 % | first projected 7.0 s ahead () | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+331 ka Rogue by Keen-Eyed Striker last 1238439 largest 1238439 14 % | first projected 4.0 s ahead () | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+333 mf Paladin by Keen-Eyed Striker last 1238439 largest 1297701 55 % | first projected 7.1 s ahead () | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+339 mf DeathKnight by Territorial Matriarch last 0 largest 0 425 % | first projected 6.1 s ahead (melee 'Spirit of Hunger' spell 0 (melee)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+340 mf Warrior by Thornclaw Gatherer last 0 largest 0 47 % | first projected 7.5 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+341 mf Rogue by Spirit of Hunger last 1238725 largest 1238725 27 % | first projected 6.5 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+342 mf Shaman by Thornclaw Gatherer last 0 largest 0 78 % | first projected 5.6 s ahead (cast 'Earthwhisper Tender' spell 1241214 (update_ic)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+342 mf Paladin by Curious Yearling last 0 | not projected | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+369 kb Rogue by Spirit of Hunger last 1238725 largest 1238725 15 % | first projected 6.3 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+372 mf Rogue by Spirit of Hunger last 1238725 largest 1238725 35 % | first projected 6.1 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+372 kb Shaman by Spirit of Hunger last 1238725 largest 1238725 44 % | first projected 6.1 s ahead (cast 'Spirit of Hunger' spell 1238687 (cast_bar)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+374 kf Rogue by Keen-Eyed Striker last 1238439 largest 1238439 22 % | first projected 5.0 s ahead () | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+388 kf Paladin by Spirit of Hunger last 1238725 largest 1238725 27 % | first projected 6.6 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+391 kd Paladin by Keen-Eyed Striker last 1238439 largest 1238439 17 % | first projected 5.8 s ahead () | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+395 mf Warrior by Spirit of Hunger last 1238725 largest 1238725 70 % | first projected 7.0 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+396 mf Shaman by Spirit of Hunger last 1238725 largest 1238725 27 % | first projected 6.6 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+396 mf Paladin by Spirit of Hunger last 1238725 largest 1238725 41 % | first projected 6.6 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+399 me Paladin by Spirit of Hunger last 1238725 largest 1238725 24 % | first projected 7.9 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+405 kd Warrior by Keen-Eyed Striker last 1238439 largest 1238439 18 % | first projected 7.9 s ahead () | paladin dead | ready Sacrifice,Protection,Anti-Magic Zone,Rallying Cry
+405 kc Shaman by Spirit of Hunger last 1238725 largest 1238725 21 % | first projected 5.3 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+406 kc Paladin by Keen-Eyed Striker last 6940 largest 1238725 34 % | first projected 3.2 s ahead (cast 'Spirit of Hunger' spell 1238687 (cast_bar)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+407 kd Rogue by Keen-Eyed Striker last 1238439 largest 1238439 15 % | first projected 6.9 s ahead () | paladin dead | ready Sacrifice,Protection,Anti-Magic Zone,Rallying Cry
+412 mb Paladin by Spirit of Hunger last 1238725 largest 1238725 31 % | first projected 7.6 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+415 kc DeathKnight by Thornclaw Gatherer last 0 largest 0 264 % | first projected 7.1 s ahead (melee 'Thornclaw Gatherer' spell 0 (melee)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+416 kc Rogue by Keen-Eyed Striker last 1238439 largest 1238725 32 % | first projected 2.3 s ahead (cast 'Earthwhisper Tender' spell 1241214 (cast_bar)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+416 kc Warrior by Territorial Matriarch last 0 largest 0 95 % | first projected 0.8 s ahead (melee 'Keen-Eyed Striker' spell 0 (melee)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+423 kb Paladin by Spirit of Hunger last 1238725 largest 1238725 19 % | first projected 7.2 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+425 me Paladin by Spirit of Hunger last 1238725 largest 1238725 28 % | first projected 7.9 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+425 me Rogue by Spirit of Hunger last 1238725 largest 1238725 37 % | first projected 7.9 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+429 kd Shaman by Keen-Eyed Striker last 1238439 largest 1238439 34 % | first projected 6.5 s ahead () | paladin dead | ready Sacrifice,Protection,Anti-Magic Zone,Rallying Cry
+431 md Rogue by Spirit of Hunger last 1238725 largest 1238725 28 % | first projected 6.2 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+432 kf Shaman by Thornclaw Gatherer last 0 largest 0 82 % | first projected 2.2 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+440 mb Rogue by Spirit of Hunger last 1238725 largest 1238725 31 % | first projected 7.1 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+446 kb Rogue by Spirit of Hunger last 1238725 largest 1238725 22 % | first projected 6.1 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+451 mf Paladin by Keen-Eyed Striker last 6940 largest 6940 18 % | first projected 5.0 s ahead (cast 'Spirit of Hunger' spell 1238687 (cast_bar)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+451 mf DeathKnight by Spirit of Hunger last 0 largest 0 287 % | first projected 6.6 s ahead (cast 'Spirit of Hunger' spell 1238687 (cast_bar)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+453 mf Warrior by Keen-Eyed Striker last 0 largest 0 158 % | first projected 1.7 s ahead (melee 'Spirit of Hunger' spell 0 (melee)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+456 mf Shaman by Spirit of Hunger last 0 largest 0 150 % | first projected 6.5 s ahead () | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+465 mb Paladin by Spirit of Hunger last 1238725 largest 1238725 22 % | first projected 7.9 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+467 ke Rogue by Keen-Eyed Striker last 1238439 largest 1238439 18 % | first projected 7.9 s ahead () | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+471 mf Rogue by Spirit of Hunger last 1238725 largest 1238725 33 % | first projected 6.6 s ahead (melee 'Spirit of Hunger' spell 0 (melee)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+473 me Shaman by Spirit of Hunger last 1238725 largest 1238725 31 % | first projected 7.1 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+488 mb Shaman by Spirit of Hunger last 1238725 largest 1238725 30 % | first projected 7.5 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+492 ma Rogue by Thornclaw Gatherer last 1297699 largest 1297699 31 % | first projected 7.6 s ahead (cast 'Spirit of Hunger' spell 1238687 (cast_bar)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+514 mb Warrior by Spirit of Hunger last 1238725 largest 1238725 45 % | first projected 7.3 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+515 ma Rogue by Spirit of Hunger last 1238725 largest 1238725 31 % | first projected 7.9 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+525 mb DeathKnight by Spirit of Hunger last 0 largest 0 300 % | first projected 6.3 s ahead (melee 'Spirit of Hunger' spell 0 (melee)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+526 mc Paladin by Spirit of Hunger last 1238725 largest 1238725 25 % | first projected 6.8 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+532 me DeathKnight by Spirit of Hunger last 0 largest 0 570 % | first projected 7.3 s ahead (cast 'Spirit of Hunger' spell 1238687 (cast_bar)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+534 md Paladin by Spirit of Hunger last 6940 largest 1238725 42 % | first projected 7.5 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+535 me Warrior by Spirit of Hunger last 0 largest 0 176 % | first projected 1.9 s ahead (melee 'Spirit of Hunger' spell 0 (melee)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+540 ma Paladin by Spirit of Hunger last 1238725 largest 1238725 27 % | first projected 7.6 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+540 ma Rogue by Spirit of Hunger last 1238725 largest 1238725 32 % | first projected 6.8 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+550 mc Rogue by Spirit of Hunger last 1238725 largest 1238725 33 % | first projected 7.1 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+552 mc Shaman by Spirit of Hunger last 1238725 largest 1297699 22 % | first projected 7.5 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+557 me Shaman by Spirit of Hunger last 0 largest 0 105 % | first projected 2.0 s ahead (melee 'Spirit of Hunger' spell 0 (melee)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+561 me Paladin by Spirit of Hunger last 0 largest 0 101 % | first projected 4.0 s ahead (melee 'Spirit of Hunger' spell 0 (melee)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+565 me Rogue by Spirit of Hunger last 0 largest 0 149 % | first projected 3.1 s ahead (melee 'Spirit of Hunger' spell 0 (melee)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+570 mc DeathKnight by Territorial Matriarch last 0 largest 0 188 % | first projected 7.2 s ahead (melee 'Thornclaw Gatherer' spell 0 (melee)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+571 mc Warrior by Thornclaw Gatherer last 0 largest 0 85 % | first projected 2.0 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+573 kc Paladin by Keen-Eyed Striker last 1238439 largest 1238439 17 % | first projected 7.8 s ahead () | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+574 kc Rogue by Keen-Eyed Striker last 1238439 largest 1238439 20 % | first projected 7.8 s ahead () | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+579 mb Rogue by Spirit of Hunger last 1238725 largest 1238725 13 % | first projected 7.2 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+589 ma Shaman by Spirit of Hunger last 1238725 largest 1238725 37 % | first projected 6.4 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin dead | ready Sacrifice,Protection,Anti-Magic Zone,Rallying Cry
+595 mf Paladin by Spirit of Hunger last 1238725 largest 1238725 28 % | first projected 6.0 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+596 kc Paladin by Keen-Eyed Striker last 1238439 largest 1238439 15 % | first projected 6.8 s ahead () | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+596 mf Rogue by Spirit of Hunger last 1238725 largest 1238725 47 % | first projected 7.8 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+604 mf Warrior by Thornclaw Gatherer last 1297699 | not projected | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+604 kf Paladin by Earthwhisper Tender last 1241214 largest 1241214 59 % | first projected 3.5 s ahead (cast 'Earthwhisper Tender' spell 1241214 (cast_bar)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+607 mb Paladin by Spirit of Hunger last 1238725 largest 1238725 22 % | first projected 7.6 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+608 mb Shaman by Spirit of Hunger last 1238725 largest 1238725 25 % | first projected 7.8 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+625 md Paladin by Keen-Eyed Striker last 1238439 largest 1238439 24 % | first projected 3.9 s ahead () | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+630 md Warrior by Keen-Eyed Striker last 1238439 largest 1238439 22 % | first projected 5.8 s ahead () | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+635 me Rogue by Spirit of Hunger last 1238725 largest 1238725 31 % | first projected 7.7 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+643 ka Paladin by Spirit of Hunger last 1238725 largest 1238725 26 % | first projected 6.1 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+645 ka Rogue by Spirit of Hunger last 1238725 largest 1238725 16 % | first projected 6.7 s ahead (cast 'Earthwhisper Tender' spell 1241214 (update_ic)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+646 md Rogue by Keen-Eyed Striker last 1238439 largest 1238439 27 % | first projected 2.0 s ahead () | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+661 me Paladin by Spirit of Hunger last 1238725 largest 1238725 22 % | first projected 6.6 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+668 md Shaman by Thornclaw Gatherer last 1297699 largest 1297699 26 % | first projected 2.3 s ahead () | paladin dead | ready Sacrifice,Protection,Anti-Magic Zone,Rallying Cry
+679 md DeathKnight by Territorial Matriarch last 0 largest 0 266 % | first projected 7.8 s ahead (melee 'Keen-Eyed Striker' spell 0 (melee)) | paladin dead | ready Sacrifice,Protection,Anti-Magic Zone,Rallying Cry
+685 me Shaman by Spirit of Hunger last 1238725 largest 1238725 31 % | first projected 6.4 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+687 ma Shaman by Keen-Eyed Striker last 1238439 largest 1238439 24 % | first projected 7.0 s ahead () | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+689 kd Paladin by Thornclaw Gatherer last 1297699 largest 1238725 23 % | first projected 7.4 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+689 ka Paladin by Spirit of Hunger last 1238725 largest 1238725 15 % | first projected 6.8 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+700 kd Rogue by Spirit of Hunger last 1238725 largest 1238725 30 % | first projected 7.3 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+707 ma Paladin by Keen-Eyed Striker last 1238439 largest 1238439 23 % | first projected 1.9 s ahead () | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+707 ma Shaman by Keen-Eyed Striker last 1238439 largest 1238439 25 % | first projected 5.0 s ahead () | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+713 kd Shaman by Spirit of Hunger last 1238725 largest 1238725 25 % | first projected 7.4 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+715 ka Shaman by Spirit of Hunger last 1238725 largest 1238725 22 % | first projected 6.5 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+726 ma Rogue by Keen-Eyed Striker last 1238439 largest 1238439 27 % | first projected 2.9 s ahead () | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+737 ma Warrior by Keen-Eyed Striker last 1238439 largest 1238439 26 % | first projected 7.8 s ahead () | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+742 kc Paladin by Earthwhisper Tender last 1241214 | not projected | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+748 kc Shaman by Keen-Eyed Striker last 1238439 largest 1238439 18 % | first projected 6.8 s ahead () | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+764 kd Warrior by Spirit of Hunger last 1238725 largest 1238725 12 % | first projected 7.4 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+778 kd DeathKnight by Spirit of Hunger last 0 largest 0 241 % | first projected 6.8 s ahead (melee 'Spirit of Hunger' spell 0 (melee)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+807 mc Paladin by Spirit of Hunger last 1238725 largest 1297699 29 % | first projected 6.8 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin alive | ready Protection,Aura Mastery,Anti-Magic Zone,Rallying Cry
+827 mc Rogue by Keen-Eyed Striker last 1238439 largest 1238439 27 % | first projected 1.9 s ahead () | paladin dead | ready Protection,Aura Mastery,Anti-Magic Zone,Rallying Cry
+833 mc Shaman by Spirit of Hunger last 1238725 largest 1238725 26 % | first projected 7.4 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin dead | ready Protection,Aura Mastery,Anti-Magic Zone,Rallying Cry
+875 ka Paladin by Keen-Eyed Striker last 1238439 largest 1238439 26 % | first projected 7.9 s ahead () | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+878 ka Rogue by Keen-Eyed Striker last 1238439 largest 1297699 19 % | first projected 6.9 s ahead () | paladin dead | ready Sacrifice,Protection,Anti-Magic Zone,Rallying Cry
+899 ka Warrior by Keen-Eyed Striker last 1238439 largest 1238439 25 % | first projected 6.8 s ahead () | paladin dead | ready Sacrifice,Protection,Anti-Magic Zone,Rallying Cry
+901 md Rogue by Keen-Eyed Striker last 1238439 largest 1238439 23 % | first projected 5.9 s ahead () | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+908 md Rogue by Keen-Eyed Striker last 1238439 largest 1238439 26 % | first projected 1.9 s ahead () | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+912 ka Shaman by Thornclaw Gatherer last 1297699 largest 1238439 17 % | first projected 7.9 s ahead (cast 'Earthwhisper Tender' spell 1241214 (update_ic)) | paladin dead | ready Sacrifice,Protection,Anti-Magic Zone,Rallying Cry
+937 kb Paladin by Spirit of Hunger last 1238725 largest 1238725 31 % | first projected 7.6 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+945 md Shaman by Keen-Eyed Striker last 1238439 largest 1238439 24 % | first projected 5.9 s ahead () | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+950 ma Rogue by Spirit of Hunger last 1238725 largest 1238725 33 % | first projected 7.5 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+951 ma Paladin by Spirit of Hunger last 1238725 largest 1238725 35 % | first projected 6.4 s ahead (cast 'Spirit of Hunger' spell 1238687 (cast_bar)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+954 kf Shaman by Earthwhisper Tender last 1297699 largest 1241214 51 % | first projected 3.3 s ahead (cast 'Earthwhisper Tender' spell 1241214 (update_ic)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+960 kc Shaman by Spirit of Hunger last 1238725 largest 1238725 18 % | first projected 6.0 s ahead (cast 'Spirit of Hunger' spell 1238687 (cast_bar)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+960 kc Paladin by Spirit of Hunger last 1238725 largest 1238725 19 % | first projected 7.8 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+963 kb Paladin by Spirit of Hunger last 1238725 largest 1238725 15 % | first projected 7.8 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+963 kb Rogue by Spirit of Hunger last 1238725 largest 1238725 22 % | first projected 5.0 s ahead (cast 'Earthwhisper Tender' spell 1241214 (update_ic)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+970 kc DeathKnight by Earthwhisper Tender last 0 largest 0 427 % | first projected 7.3 s ahead (melee 'Spirit of Hunger' spell 0 (melee)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+974 ke Paladin by Keen-Eyed Striker last 1238439 largest 1297699 20 % | first projected 5.8 s ahead () | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+988 md Paladin by Keen-Eyed Striker last 1238439 largest 1238439 25 % | first projected 6.9 s ahead () | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+992 ke Paladin by Keen-Eyed Striker last 1238439 largest 1238439 17 % | first projected 5.0 s ahead () | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+1001 ma Shaman by Spirit of Hunger last 1238725 largest 1238725 26 % | first projected 7.3 s ahead (cast 'Spirit of Hunger' spell 1238687 (update_ic)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+1004 ka DeathKnight by Territorial Matriarch last 0 largest 0 204 % | first projected 6.3 s ahead (melee 'Territorial Matriarch' spell 0 (melee)) | paladin alive | ready Sacrifice,Protection,Anti-Magic Zone,Rallying Cry
+1013 ka Paladin by Territorial Matriarch last 1241214 largest 0 44 % | first projected 1.9 s ahead (melee 'Territorial Matriarch' spell 0 (melee)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+1013 kb Shaman by Spirit of Hunger last 1297699 largest 1238725 18 % | first projected 6.9 s ahead (cast 'Earthwhisper Tender' spell 1241214 (update_ic)) | paladin dead | ready Sacrifice,Protection,Anti-Magic Zone,Rallying Cry
+1018 kb Warrior by Earthwhisper Tender last 1241214 largest 1241214 59 % | first projected 5.0 s ahead (cast 'Spirit of Hunger' spell 1238687 (cast_bar)) | paladin dead | ready Sacrifice,Protection,Anti-Magic Zone,Rallying Cry
+1025 kd Paladin by Keen-Eyed Striker last 1238439 largest 1238439 16 % | first projected 6.9 s ahead () | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+1033 kb DeathKnight by Earthwhisper Tender last 1241214 largest 1241214 148 % | first projected 7.8 s ahead (cast 'Earthwhisper Tender' spell 1241214 (cast_bar)) | paladin alive | ready Sacrifice,Protection,Anti-Magic Zone,Rallying Cry
+1034 kd Paladin by Keen-Eyed Striker last 1238439 largest 1238439 17 % | first projected 1.9 s ahead () | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+1041 kd Rogue by Keen-Eyed Striker last 1238439 largest 1238439 18 % | first projected 4.0 s ahead (cast 'Earthwhisper Tender' spell 1241214 (cast_bar)) | paladin dead | ready Sacrifice,Protection,Anti-Magic Zone,Rallying Cry
+1271 ke Paladin by The Hoardmonger last 6940 largest 1234681 11 % | first projected 8.0 s ahead () | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+1290 ke Rogue by The Hoardmonger last 1234734 largest 1234734 43 % | first projected 7.8 s ahead (cast 'The Hoardmonger' spell 1234734 (script_timeline)) | paladin dead | ready Protection,Aura Mastery,Anti-Magic Zone,Rallying Cry
+1307 kb Rogue by Keen-Eyed Striker last 1238439 largest 1238439 23 % | first projected 5.9 s ahead () | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+1328 ke Shaman by The Hoardmonger last 1234734 largest 1234734 43 % | first projected 5.9 s ahead (cast 'The Hoardmonger' spell 1234734 (script_timeline)) | paladin dead | ready Protection,Aura Mastery,Anti-Magic Zone,Rallying Cry
+1330 kb Paladin by Keen-Eyed Striker last 1238439 largest 1297699 20 % | first projected 3.9 s ahead () | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+1345 ke Warrior by The Hoardmonger last 1234846 largest 1234846 21 % | first projected 7.9 s ahead () | paladin alive | ready Protection,Aura Mastery,Anti-Magic Zone,Rallying Cry
+1348 kb Warrior by Thornclaw Gatherer last 1297699 largest 1238439 19 % | first projected 7.2 s ahead () | paladin dead | ready Sacrifice,Protection,Anti-Magic Zone,Rallying Cry
+1475 ka Rogue by The Hoardmonger last 1235125 largest 1235125 87 % | first projected 4.8 s ahead (cast 'The Hoardmonger' spell 1234681 (boss_event)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+1477 ka Shaman by The Hoardmonger last 1235125 largest 1235125 71 % | first projected 4.2 s ahead (cast 'The Hoardmonger' spell 1235125 (cast_bar)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+1510 kf Paladin by The Hoardmonger last 1234681 largest 1234681 12 % | first projected 7.9 s ahead () | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+1510 kf Rogue by The Hoardmonger last 1234681 largest 1234681 14 % | first projected 6.9 s ahead () | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+1523 ka Rogue by The Hoardmonger last 1235125 largest 1235125 15 % | first projected 6.7 s ahead () | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+1528 kf Shaman by The Hoardmonger last 1234734 largest 1234734 45 % | first projected 8.0 s ahead (cast 'The Hoardmonger' spell 1234734 (script_timeline)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+1534 kf Warrior by The Hoardmonger last 1234846 largest 1234734 39 % | first projected 8.0 s ahead () | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+1542 ka Paladin by The Hoardmonger last 1234734 largest 1234734 47 % | first projected 3.2 s ahead (cast 'The Hoardmonger' spell 1234734 (script_timeline)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+1579 ke Rogue by The Hoardmonger last 1234846 largest 1234734 26 % | first projected 4.7 s ahead () | paladin alive | ready Sacrifice,Protection,Anti-Magic Zone,Rallying Cry
+1586 ke Rogue by The Hoardmonger last 1234681 largest 1234681 83 % | first projected 7.0 s ahead () | paladin alive | ready Sacrifice,Protection,Anti-Magic Zone,Rallying Cry
+1609 kf Paladin by The Hoardmonger last 1234734 largest 1234734 46 % | first projected 7.4 s ahead (cast 'The Hoardmonger' spell 1234734 (script_timeline)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+1668 ke Paladin by The Hoardmonger last 1234681 largest 1234681 33 % | first projected 5.6 s ahead () | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+1693 ke Shaman by The Hoardmonger last 1234734 largest 1234734 46 % | first projected 6.1 s ahead (cast 'The Hoardmonger' spell 1234734 (script_timeline)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+1695 ke Warrior by The Hoardmonger last 1234846 largest 1234734 38 % | first projected 6.8 s ahead (cast 'The Hoardmonger' spell 1234734 (script_timeline)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+1830 kf Rogue by The Hoardmonger last 1234681 largest 1234681 13 % | first projected 3.0 s ahead () | paladin alive | ready Sacrifice,Protection,Anti-Magic Zone,Rallying Cry
+1832 kf Paladin by The Hoardmonger last 1234681 largest 1234681 10 % | first projected 5.0 s ahead () | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+1849 kf Shaman by The Hoardmonger last 1234734 largest 1234734 30 % | first projected 4.9 s ahead (cast 'The Hoardmonger' spell 1234734 (script_timeline)) | paladin dead | ready Sacrifice,Protection,Anti-Magic Zone,Rallying Cry
+1867 kf Warrior by The Hoardmonger last 1234681 largest 1234681 50 % | first projected 7.0 s ahead (cast 'The Hoardmonger' spell 1234681 (cast_bar)) | paladin dead | ready Sacrifice,Protection,Anti-Magic Zone,Rallying Cry
+2102 kf Rogue by The Hoardmonger last 1235125 largest 1235125 86 % | first projected 4.0 s ahead (cast 'The Hoardmonger' spell 1235125 (boss_event)) | paladin alive | ready Sacrifice,Protection,Anti-Magic Zone,Rallying Cry
+2105 kf Warrior by The Hoardmonger last 1235125 largest 1235125 47 % | first projected 6.6 s ahead () | paladin alive | ready Sacrifice,Protection,Anti-Magic Zone,Rallying Cry
+2120 kf Paladin by The Hoardmonger last 6940 largest 6940 32 % | first projected 0.2 s ahead () | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+2126 kf Shaman by Spirit of Hunger last 1238725 largest 0 28 % | first projected 6.9 s ahead (melee 'Spirit of Hunger' spell 0 (melee)) | paladin dead | ready Protection,Anti-Magic Zone,Rallying Cry
+sum: {('Warrior', 'projected', 'Sacrifice ready'): 10, ('Rogue', 'projected', '-'): 45, ('DeathKnight', 'projected', '-'): 14, ('Shaman', 'projected', '-'): 38, ('Warrior', 'projected', '-'): 24, ('Paladin', 'projected', '-'): 56, ('Paladin', 'unseen', '-'): 3, ('Rogue', 'unseen', '-'): 1, ('Warrior', 'unseen', '-'): 1, ('DeathKnight', 'projected', 'Sacrifice ready'): 2, ('Rogue', 'projected', 'Sacrifice ready'): 4}

@@ -18,6 +18,7 @@
 #include "AreaTrigger.h"
 #include "AreaTriggerAI.h"
 #include "BotHazardMgr.h"
+#include "BotHealPredict.h"
 #include "Containers.h"
 #include "DB2Stores.h"
 #include "Creature.h"
@@ -1511,6 +1512,12 @@ constexpr float GroundRadius = 2.5f;     // the area trigger's own; it reaches a
 // The hit leaves Rotten Ground where the player stood, 1 s later: the player can be out of it before it opens.
 class spell_den_of_nalorakk_rotten_supplies : public SpellScript
 {
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        sBotHealPredict->NoteDrawsOther(spellInfo->Id, DenOfNalorakkRottenSupplies::ThrowRange);
+        return true;
+    }
+
     void OnPrecast() override
     {
         using namespace DenOfNalorakkRottenSupplies;

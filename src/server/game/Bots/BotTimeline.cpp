@@ -291,6 +291,8 @@ bool BotTimeline::ExternalClaim::CountedIn(Member const& member) const
 
 float BotTimeline::ExternalClaim::ReductionOf(Entry const* entry, bool counted /*= false*/) const
 {
+    if (Immunity && entry && entry->Pierces)
+        return std::clamp(SplitPct, 0.0f, 1.0f);
     float kept = counted ? 1.0f : 1.0f - ReducePct;
     if (entry)
     {
@@ -380,16 +382,23 @@ BotTimeline::View BotTimeline::Evaluate(List const& list, uint32 memberIndex, ui
         uint32 const leaveMs = entry.Targets[ev.TargetIndex].LeaveMs;
         return leaveMs && entry.LandMs >= std::max(entry.DueMs, ageMs) + leaveMs;
     };
+    uint32 crossMs = 0;     // when the last walk crossed the floor
     auto const walk = [&](bool useClaims, int32& crossing, bool honourKicks = true, bool leaving = false)
     {
         float health = float(member.Health);
         float lowest = health;
         float shield = 0.0f;
         bool rescued = false;
+        bool crossed = false;
         crossing = -1;
+        crossMs = 0;
         if (useClaims)
             for (ExternalClaim const& claim : claims)
+            {
                 shield += claim.Absorb;
+                if (claim.FullHeal)
+                    health = lowest = maxHealth;
+            }
         for (PathEvent const& ev : member.Events)
         {
             if (ev.Kind == 2)
@@ -423,6 +432,11 @@ BotTimeline::View BotTimeline::Evaluate(List const& list, uint32 memberIndex, ui
                             health = claim.RescuePct * maxHealth;
                         }
                 lowest = std::min(lowest, health);
+                if (!crossed && amount > 0.0f && health < floorAbs)
+                {
+                    crossed = true;
+                    crossMs = ev.Ms;
+                }
                 if (crossing < 0 && amount > 0.0f && health < floorAbs)
                     crossing = ev.Entry;
                 if (health <= 0.0f)
@@ -433,6 +447,7 @@ BotTimeline::View BotTimeline::Evaluate(List const& list, uint32 memberIndex, ui
     };
     int32 crossing = -1, crossingClaimed = -1;
     float const lowest = walk(false, crossing);
+    uint32 stayingCrossMs = crossMs;
     view.LowestPct = lowest * 100.0f / maxHealth;
     view.Deadly = lowest < floorAbs;
     view.Driver = view.Deadly ? crossing : -1;
@@ -452,19 +467,22 @@ BotTimeline::View BotTimeline::Evaluate(List const& list, uint32 memberIndex, ui
     else
     {
         float const claimedLowest = walk(true, crossingClaimed);
+        stayingCrossMs = crossMs;
         view.ClaimedLowestPct = claimedLowest * 100.0f / maxHealth;
         view.DeadlyClaimed = claimedLowest < floorAbs;
     }
     view.DeadlyStaying = view.DeadlyClaimed;
     view.StayingLowestPct = view.ClaimedLowestPct;
-    int32 crossingStaying = view.Driver;
+    int32 crossingStaying = claims.empty() ? crossing : crossingClaimed;
     if (view.DeadlyClaimed && std::any_of(member.Events.begin(), member.Events.end(), [&](PathEvent const& ev) { return ev.Kind == 0 && leaves(ev); }))
     {
         float const stayingLowest = walk(true, crossingStaying, true, true);
+        stayingCrossMs = crossMs;
         view.StayingLowestPct = stayingLowest * 100.0f / maxHealth;
         view.DeadlyStaying = stayingLowest < floorAbs;
     }
     view.StayingDriver = view.DeadlyStaying ? crossingStaying : -1;
+    view.StayingCrossMs = view.DeadlyStaying ? stayingCrossMs : 0;
     auto const aloneOf = [&](int32 index)
     {
         Entry const& driver = list.Entries[uint32(index)];

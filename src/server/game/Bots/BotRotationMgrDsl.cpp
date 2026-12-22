@@ -758,6 +758,8 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         ctx.StepSpell = 0;
         if (!matched)
             continue;
+        if (castTarget->IsPlayer() && TargetBars(castInfo, castTarget))
+            continue;
         BotPerf::Scope gatesScope(BotPerf::Id::RotationCastGates);
 
         // A charge or leap is not started while one is already moving the bot (see
@@ -1418,7 +1420,8 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             else if (castTarget->IsPlayer() && castTarget != bot)
             {
                 bool const reservation = action.TargetExpr && (ExprReferencesGate(*action.TargetExpr, BotRotationDsl::G_ElemDeadly)
-                    || ExprReferencesGate(*action.TargetExpr, BotRotationDsl::G_ElemDeadlyByAbility));
+                    || ExprReferencesGate(*action.TargetExpr, BotRotationDsl::G_ElemDeadlyByAbility)
+                    || ExprReferencesGate(*action.TargetExpr, BotRotationDsl::G_AssignedExternalTarget));
                 OnTimelineExternalCast(bot, castTarget, castInfo, reservation);
             }
         }

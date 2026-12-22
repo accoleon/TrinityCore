@@ -1,0 +1,15 @@
+
+# lq.sqlite run 3
+## externals
+108 lm Sacrifice on Rogue at 100 % for cast 'Nalorakk' spell 1242887 'Echoing Maul' (script_timeline): before 10 % after 37 %; landed after 5.7 s for 83 %
+234 lm Sacrifice on Warrior at 89 % for cast 'Nalorakk' spell 1243408 'Echoing Fury' (charge): before -8 % after 16 %; landed after 9.0 s for 48 %
+sum: {('Rogue', 'landed', 'deadly'): 1, ('Warrior', 'landed', 'deadly'): 1}
+## group cooldowns
+{('Anti-Magic Zone', 3, 'order'): 1, ('Aura Mastery', 2, 'order'): 1, ('Rallying Cry', 0, 'order'): 1, ('Aura Mastery', 0, 'order'): 1}
+## deaths
+138 lm Shaman by Nalorakk last 1242887 largest 1242887 101 % | first projected 3.8 s ahead (cast 'Nalorakk' spell 1242887 (script_timeline)) | paladin alive | ready Protection,Aura Mastery,Anti-Magic Zone,Rallying Cry
+178 lm Rogue by Nalorakk last 1242887 largest 1242887 155 % | first projected 5.8 s ahead (cast 'Nalorakk' spell 1242887 (script_timeline)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+238 lm Rogue by Echo of Nalorakk last 1243408 | not projected | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+243 lm Paladin by Nalorakk last 1242887 largest 1242887 109 % | first projected 3.9 s ahead (cast 'Nalorakk' spell 1242887 (script_timeline)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+308 lm Warrior by Nalorakk last 1242887 largest 1242887 73 % | first projected 5.0 s ahead (cast 'Nalorakk' spell 1242887 (script_timeline)) | paladin alive | ready Protection,Anti-Magic Zone,Rallying Cry
+sum: {('Shaman', 'projected', '-'): 1, ('Rogue', 'projected', '-'): 1, ('Rogue', 'unseen', '-'): 1, ('Paladin', 'projected', '-'): 1, ('Warrior', 'projected', '-'): 1}

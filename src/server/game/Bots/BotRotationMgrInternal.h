@@ -240,7 +240,9 @@ namespace BotRotationDetail
     /// The short mitigation \a program casts on a tank from its `tank_hit_ms` rows: those it has no `self_deadly` row for.
     std::vector<uint32> TankHitSpellsOf(BotRotationDsl::Program const& program);
     /// When the longest external standing on \a member ends (an external's aura, whoever cast it; 0: none).
-    uint32 ExternalAuraEndMs(Unit const* member, uint32 nowMs);
+    /// \a target carries the aura that keeps \a info off it (Forbearance).
+    bool TargetBars(SpellInfo const* info, Unit const* target);
+    uint32 ExternalAuraEndMs(Unit const* member, uint32 nowMs, uint32* spell = nullptr);
     /// The time a spell takes to come back once spent: its cooldown or charge recovery (a default for a spell whose
     /// recovery is no longer than a global cooldown).
     uint32 SpellRecoveryMs(SpellInfo const* info, Player const* bot);
@@ -366,6 +368,8 @@ namespace BotRotationDetail
     /// The milliseconds \a member needs to walk out of the cone \a info's damage strikes in; 0 when it is no cone, when some of
     /// its damage is not the cone's, or when the member cannot walk.
     uint32 ConeLeaveMs(Unit* caster, SpellInfo const* info, Unit const* member, int32 smartTarget, ObjectGuid unitTarget);
+    /// The same for a circle around \a caster itself, 0 when any of its damage lands otherwise.
+    uint32 CasterCircleLeaveMs(Unit* caster, SpellInfo const* info, Unit const* member);
     /// The same for an announced impact of the spell (`BotHazard::NotePendingImpact`) that is not meant to strike \a member.
     uint32 ImpactLeaveMs(Unit const* caster, SpellInfo const* info, Unit const* member);
     float IncomingShare(Unit* caster, SpellInfo const* info, Unit* member, Group const* group,

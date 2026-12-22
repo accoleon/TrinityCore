@@ -128,6 +128,15 @@ public:
     enum class Lead : uint8 { Absorb = 0, External = 1, Heal = 2 };
     uint32 GetLeadMs(Lead lead) const { return _leadMs[uint8(lead)]; }
 
+    /// A spell whose script draws its target anew: a member other than the caster's victim while one stands within \a rangeYd. Its AI names the
+    /// victim, so the projection reads the draw here. Noted as the scripts load, read-only afterwards.
+    void NoteDrawsOther(uint32 spellId, float rangeYd) { _drawsOther[spellId] = rangeYd; }
+    float const* DrawsOther(uint32 spellId) const
+    {
+        auto const itr = _drawsOther.find(spellId);
+        return itr != _drawsOther.end() ? &itr->second : nullptr;
+    }
+
     /// One direct spell hit of a creature on a player through `Unit::DealDamage`: \a amount is the
     /// damage after armor/resist and before absorbs (what a shield has to soak), keyed by the
     /// creature's entry, the spell and the map difficulty. Every learned amount is kept without the keystone's damage factor
@@ -326,6 +335,7 @@ private:
     mutable std::shared_mutex _bossLock;
     std::unordered_map<std::string, std::unordered_map<uint32, std::vector<BossCast>>> _bossEvents;
     std::unordered_map<std::string, std::unordered_map<uint32, BossTarget>> _bossSpells;  // script -> spell -> target
+    std::unordered_map<uint32, float> _drawsOther;
 };
 
 #define sBotHealPredict BotHealPredict::instance()

@@ -1963,30 +1963,12 @@ void Unit::HandleEmoteCommand(Emote emoteId, Player* target /*=nullptr*/, Trinit
     return victimResistance / (victimResistance + resistanceConstant);
 }
 
-/*static*/ void Unit::CalcAbsorbResist(DamageInfo& damageInfo, Spell* spell /*= nullptr*/)
+/// The victim's school absorbs take what they can of \a damageInfo; those that can be ignored let \a absorbIgnoringDamage through.
+static void AbsorbBySchoolAuras(DamageInfo& damageInfo, int32 absorbIgnoringDamage)
 {
-    if (!damageInfo.GetVictim() || !damageInfo.GetVictim()->IsAlive() || !damageInfo.GetDamage())
-        return;
-
-    uint32 resistedDamage = Unit::CalcSpellResistedDamage(damageInfo.GetAttacker(), damageInfo.GetVictim(), damageInfo.GetDamage(), damageInfo.GetSchoolMask(), damageInfo.GetSpellInfo());
-
-    // Ignore Absorption Auras
-    float auraAbsorbMod = 0.f;
-    if (Unit* attacker = damageInfo.GetAttacker())
-        auraAbsorbMod = attacker->GetMaxPositiveAuraModifierByMiscMask(SPELL_AURA_MOD_TARGET_ABSORB_SCHOOL, damageInfo.GetSchoolMask());
-
-    RoundToInterval(auraAbsorbMod, 0.0f, 100.0f);
-
-    int32 absorbIgnoringDamage = CalculatePct(damageInfo.GetDamage(), auraAbsorbMod);
-
-    if (spell)
-        spell->CallScriptOnResistAbsorbCalculateHandlers(damageInfo, resistedDamage, absorbIgnoringDamage);
-
-    damageInfo.ResistDamage(resistedDamage);
-
     // We're going to call functions which can modify content of the list during iteration over it's elements
     // Let's copy the list so we can prevent iterator invalidation
-    AuraEffectVector vSchoolAbsorbCopy = CopyAuraEffectList(damageInfo.GetVictim()->GetAuraEffectsByType(SPELL_AURA_SCHOOL_ABSORB));
+    AuraEffectVector vSchoolAbsorbCopy = Unit::CopyAuraEffectList(damageInfo.GetVictim()->GetAuraEffectsByType(SPELL_AURA_SCHOOL_ABSORB));
     std::ranges::stable_sort(vSchoolAbsorbCopy, Trinity::AbsorbAuraOrderPred());
 
     // absorb without mana cost
@@ -2057,6 +2039,30 @@ void Unit::HandleEmoteCommand(Emote emoteId, Player* target /*=nullptr*/, Trinit
                 BotEncounterReport::OnAbsorb(map->GetEncounterBook(), damageInfo.GetVictim(), absorbLog.Caster, absorbLog.AbsorbSpellID, uint32(currentAbsorb));
         }
     }
+}
+
+/*static*/ void Unit::CalcAbsorbResist(DamageInfo& damageInfo, Spell* spell /*= nullptr*/)
+{
+    if (!damageInfo.GetVictim() || !damageInfo.GetVictim()->IsAlive() || !damageInfo.GetDamage())
+        return;
+
+    uint32 resistedDamage = Unit::CalcSpellResistedDamage(damageInfo.GetAttacker(), damageInfo.GetVictim(), damageInfo.GetDamage(), damageInfo.GetSchoolMask(), damageInfo.GetSpellInfo());
+
+    // Ignore Absorption Auras
+    float auraAbsorbMod = 0.f;
+    if (Unit* attacker = damageInfo.GetAttacker())
+        auraAbsorbMod = attacker->GetMaxPositiveAuraModifierByMiscMask(SPELL_AURA_MOD_TARGET_ABSORB_SCHOOL, damageInfo.GetSchoolMask());
+
+    RoundToInterval(auraAbsorbMod, 0.0f, 100.0f);
+
+    int32 absorbIgnoringDamage = CalculatePct(damageInfo.GetDamage(), auraAbsorbMod);
+
+    if (spell)
+        spell->CallScriptOnResistAbsorbCalculateHandlers(damageInfo, resistedDamage, absorbIgnoringDamage);
+
+    damageInfo.ResistDamage(resistedDamage);
+
+    AbsorbBySchoolAuras(damageInfo, absorbIgnoringDamage);
 
     // Blessed Hammer: the attacker's 204301 eff1 budget reduces its damage to the hammer's caster
     constexpr uint32 SPELL_PALADIN_BLESSED_HAMMER_DAMAGE = 204301;
@@ -2267,8 +2273,18 @@ void Unit::HandleEmoteCommand(Emote emoteId, Player* target /*=nullptr*/, Trinit
                 continue;
             }
 
+            // a script took the hit off the caster
+            if (!splitDamage)
+                continue;
+
             uint32 split_absorb = 0;
             Unit::DealDamageMods(damageInfo.GetAttacker(), caster, splitDamage, &split_absorb);
+
+            // the caster's own absorbs take the redirected damage, its damage reductions do not
+            DamageInfo redirected(damageInfo.GetAttacker(), caster, splitDamage, (*itr)->GetSpellInfo(), damageInfo.GetSchoolMask(), DIRECT_DAMAGE, BASE_ATTACK);
+            AbsorbBySchoolAuras(redirected, 0);
+            splitDamage = redirected.GetDamage();
+            split_absorb += redirected.GetAbsorb();
 
             // sparring
             if (Creature* victimCreature = damageInfo.GetVictim()->ToCreature())

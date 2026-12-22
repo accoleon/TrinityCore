@@ -44,6 +44,7 @@
 #include "SpellHistory.h"
 #include "SpellMgr.h"
 #include "SpellScript.h"
+#include "spell_paladin_sacrifice.h"
 #include "WorldSession.h"
 #include <algorithm>
 #include <array>
@@ -2340,36 +2341,33 @@ class spell_pal_hammer_of_wrath : public SpellScript
     }
 };
 
-// 6940 - Hand of Sacrifice
+// 6940 - Blessing of Sacrifice
+// Ends when a redirected hit would take the paladin below effect 2 percent of its health (`BlessingOfSacrifice::Ends`); an immune paladin
+// takes none and the blessing stays.
 class spell_pal_hand_of_sacrifice : public AuraScript
 {
-public:
-    spell_pal_hand_of_sacrifice()
+    bool Validate(SpellInfo const* spellInfo) override
     {
-        remainingAmount = 0;
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 } });
     }
 
-private:
-    int32 remainingAmount;
-
-    bool Load() override
+    void Split(AuraEffect* /*aurEff*/, DamageInfo& dmgInfo, uint32& splitAmount)
     {
-        if (Unit* caster = GetCaster())
-        {
-            remainingAmount = caster->GetMaxHealth();
-            return true;
-        }
-        return false;
-    }
+        Unit* paladin = GetCaster();
+        if (!paladin || paladin->IsImmunedToDamage(dmgInfo.GetSchoolMask()))
+            return;
 
-    void Split(AuraEffect* /*aurEff*/, DamageInfo & /*dmgInfo*/, uint32 & splitAmount)
-    {
-        remainingAmount -= splitAmount;
+        uint64 absorb = 0;
+        for (AuraEffect const* shield : paladin->GetAuraEffectsByType(SPELL_AURA_SCHOOL_ABSORB))
+            if ((shield->GetMiscValue() & dmgInfo.GetSchoolMask()) && shield->GetAmount() > 0)
+                absorb += uint64(shield->GetAmount());
 
-        if (remainingAmount <= 0)
-        {
-            GetTarget()->RemoveAura(SPELL_PALADIN_HAND_OF_SACRIFICE);
-        }
+        if (!BlessingOfSacrifice::Ends(paladin->GetHealth(), paladin->GetMaxHealth(), splitAmount, absorb, float(GetEffectInfo(EFFECT_2).CalcValue(paladin))))
+            return;
+
+        dmgInfo.AbsorbDamage(splitAmount);
+        splitAmount = 0;
+        Remove();
     }
 
     void Register() override

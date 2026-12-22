@@ -145,6 +145,7 @@ public:
         uint32 PeriodMs = 0;            // a periodic effect's tick period
         uint32 IntervalMs = 0;          // a melee stream: the attack time
         uint32 SchoolMask = 127;        // the schools of its hits (a periodic trigger's: the triggered hit's)
+        bool Pierces = false;           // its hits ignore immunities (SPELL_ATTR0_NO_IMMUNITIES)
         bool AreaHit = false;           // its hits are lowered by area damage avoidance (Feint); a leech cast at each member is not
         std::vector<Target> Targets;
     };
@@ -246,6 +247,8 @@ public:
         float AvoidMeleePct = 0.0f;     // of the melee swings avoided (a dodge or parry chance)
         float SplitPct = 0.0f;          // damage redirected to the caster (0..1)
         float Absorb = 0.0f;            // absorb amount
+        bool Immunity = false;          // the reductions of its schools come from an immunity: a hit that ignores immunities passes
+        bool FullHeal = false;          // the cast heals the member to full (weighed before the cast only, never a claim that stands)
         float RescuePct = 0.0f;         // a death is turned into this share of the maximum health (0..1)
 
         std::vector<uint32> Auras;      // the spells whose auras reduce the damage taken
@@ -280,6 +283,7 @@ public:
         float StayingLowestPct = 0.0f;  // ... with its lowest health, the entry that crosses the floor then and whether that is by ability
         int32 StayingDriver = -1;
         bool StayingByAbility = false;
+        uint32 StayingCrossMs = 0;      // ... and when that is, ms after the list's build
         float LowestPct = 0.0f;
         float ClaimedLowestPct = 0.0f;
         int32 Driver = -1;              // the entry that crosses the floor (no claims counted)
