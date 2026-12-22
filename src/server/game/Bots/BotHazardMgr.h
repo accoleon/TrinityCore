@@ -460,6 +460,10 @@ namespace BotHazard
         return leftMs > reactionMs ? speed * float(leftMs - reactionMs) / 1000.0f : 0.0f;
     }
 
+    /// Whether a bot that starts at (\a fromX, \a fromY) now toward (\a toX, \a toY) at \a speed yards a second is outside \a shape, the
+    /// area of a creature's cast, when the cast ends. True for a shape without such a time.
+    bool OutWhenItLands(EscapeShape const& shape, float fromX, float fromY, float toX, float toY, float speed);
+
     /// The time a member that stays in a cast area to break another's prison keeps over its walk out.
     constexpr int32 PRISON_STAY_SPARE_MS = 800;
     /// Whether a member still strikes the prison: the area lands in \a leftMs, and the walk of \a pathYd out of it at \a speed

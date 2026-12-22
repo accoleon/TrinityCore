@@ -1217,6 +1217,9 @@ private:
     /// running, so this cannot degenerate into kiting.
     /// @return true while the avoidance owns the movement generator.
     bool UpdateCombatHazardAvoidance();
+    /// Keeps when an enemy root took and left the bot, and writes where the bot stands when a creature's cast area lands near it
+    /// (`avoid/hazard` rows root_held, root_ended, strike_landed).
+    void NoteRootAndStrikes();
     /// A bot standing in a harmful magma/slime liquid (its LiquidType's spell on it, or the lava tick)
     /// walks to the nearest spot out of it, in and out of combat, whatever its goal; consumes the tick while it does.
     bool UpdateLiquidHazard(uint32 now);
@@ -2044,6 +2047,11 @@ private:
     float _hazardSpotClearance = 0.0f;   // the clearance the ordered escape spot was chosen with (0: COMBAT_SPOT_CLEARANCE)
     bool _hazardAvoidActive = false;
     uint32 _hazardUrgentMs = 0;         // when the running escape became an urgent one (`IsHazardEscapeUrgent`); 0: it is not
+    /// A creature's cast area in reach of the bot, kept until its cast has ended (`NoteRootAndStrikes`).
+    struct SeenStrike { ObjectGuid Source; uint32 SpellId = 0; int64 LandsAtMs = 0; float X = 0.0f; float Y = 0.0f; float Radius = 0.0f; };
+    std::vector<SeenStrike> _seenStrikes;
+    int64 _rootHeldMs = 0;              // when the enemy root that holds the bot took it; 0: none holds it
+    int64 _rootEndedMs = 0;             // when the last one ended
     uint32 _hazardStayMs = 0;                    // when it last stayed in a cast area to break a member's prison
     /// The bot may still hold a run place in `BotInstanceRegistry` (or nav state with it): `BotDungeonMgr::UpdateBot`
     /// keeps it; true at login so the first tick outside a run gives up whatever a previous session left.
@@ -2085,6 +2093,8 @@ private:
     BotHazard::EscapeKind _hazardKind = BotHazard::EscapeKind::Refused;  // how the ordered spot was chosen
     float _hazardMoveX = 0.0f;
     float _hazardMoveY = 0.0f;
+    float _hazardMoveZ = 0.0f;          // the ordered spot's own floor
+    bool _hazardMoveRooted = false;     // the spot was ordered while a root held the bot
     /// The carried-area episode (one per aura cast): its spot, and whether the bot is still walking to it.
     ObjectGuid _carriedAuraCast;
     uint32 _carriedSpellId = 0;

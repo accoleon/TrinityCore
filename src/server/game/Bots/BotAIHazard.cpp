@@ -28,6 +28,8 @@ namespace
     // The time a bot spends before it moves once a front arc's cast is seen: a spot whose path the bot cannot run
     // in the cast's remaining time less this is late.
     constexpr int32 BOT_HAZARD_REACTION_MS = 500;
+    // The same for a creature's cast area, which is seen from the cast's start: the walk begins with the bot's next update.
+    constexpr int32 BOT_HAZARD_CAST_AREA_REACTION_MS = 200;
     // A relaxed front-arc escape straight out reaches this far past the arc's clearance edge.
     constexpr float BOT_HAZARD_ARC_EXIT_YD = 1.0f;
     // How long an escape spot the steering refused stays out of the pick, and how near another spot must be to count as it.
@@ -464,6 +466,56 @@ namespace
     }
 }
 
+void BotAI::NoteRootAndStrikes()
+{
+    // A strike farther than this from its area's edge is not the bot's.
+    constexpr float NearYd = 20.0f;
+    if (!me->IsAlive() || !me->IsInWorld() || !me->GetMap()->IsDungeon())
+    {
+        _seenStrikes.clear();
+        _rootHeldMs = 0;
+        return;
+    }
+    int64 const now = GameTime::GetGameTimeMS();
+    if (bool const held = BotHazard::EnemyRootLeftMs(me) != 0; held != (_rootHeldMs != 0))
+    {
+        BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", held ? "root_held" : "root_ended")
+            .Int("held_ms", held ? 0 : now - _rootHeldMs).Emit();
+        if (!held)
+            _rootEndedMs = now;
+        _rootHeldMs = held ? now : 0;
+    }
+    if (!me->IsInCombat() && _seenStrikes.empty())
+        return;
+    std::vector<BotHazard::Hazard> const hazards = BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE);
+    std::erase_if(_seenStrikes, [&](SeenStrike const& strike)
+    {
+        if (std::any_of(hazards.begin(), hazards.end(), [&strike](BotHazard::Hazard const& hazard)
+            { return BotHazard::IsCastArea(hazard) && hazard.Source->GetGUID() == strike.Source && hazard.SpellId == strike.SpellId; }))
+            return false;
+        // A cast that ended well before its time was interrupted or its caster died.
+        bool const landed = now + 300 >= strike.LandsAtMs;
+        BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", landed ? "strike_landed" : "strike_stopped").UInt("spell_id", strike.SpellId)
+            .Str("source_guid", strike.Source.ToString())
+            .Real("edge_yd", std::hypot(me->GetPositionX() - strike.X, me->GetPositionY() - strike.Y) - strike.Radius - me->GetCombatReach())
+            .Bool("held", _rootHeldMs != 0).Int("free_ms", _rootHeldMs || !_rootEndedMs ? -1 : now - _rootEndedMs)
+            .Bool("escaping", _hazardAvoidActive).Bool("moving", me->isMoving()).Emit();
+        return true;
+    });
+    for (BotHazard::Hazard const& hazard : hazards)
+    {
+        if (!BotHazard::IsCastArea(hazard) || BotHazard::GetHazardDistance(me, hazard) > hazard.Radius + NearYd)
+            continue;
+        auto known = std::find_if(_seenStrikes.begin(), _seenStrikes.end(), [&hazard](SeenStrike const& strike)
+            { return strike.Source == hazard.Source->GetGUID() && strike.SpellId == hazard.SpellId; });
+        if (known == _seenStrikes.end())
+            known = _seenStrikes.insert(known, { hazard.Source->GetGUID(), hazard.SpellId });
+        BotHazard::GetCentre(hazard, known->X, known->Y);
+        known->LandsAtMs = hazard.CastEndsAtMs;
+        known->Radius = hazard.Radius;
+    }
+}
+
 bool BotAI::UpdateCombatHazardAvoidance()
 {
     // Two gates on purpose: `Bot.Avoid.Hazards` is the quest layer's own switch
@@ -771,9 +823,13 @@ bool BotAI::UpdateCombatHazardAvoidance()
     BotHazard::Hazard const* threat = nullptr;
     float x = 0.0f;
     float y = 0.0f;
+    float z = me->GetPositionZ();      // the chosen spot's own floor: the bot's height on a slope is another floor every tick
+    bool const rooted = me->HasUnitState(UNIT_STATE_ROOT);
     BotHazard::EscapeKind chosenKind = BotHazard::EscapeKind::Refused;
     /// An escape from a cast's front arc whose path is over this share of what the bot runs in the time left is urgent.
     constexpr float CONE_URGENT_SHARE = 0.4f;
+    /// The same for a creature's cast area.
+    constexpr float CAST_AREA_URGENT_SHARE = 0.75f;
     bool keptSpot = false;             // the spot already ordered stays
     bool sweepUrgent = false;          // the escape is from a sweeping beam that catches the bot at its run speed
     Optional<BotHazard::Hazard> sweepHold;  // a sweep the bot escaped and holds its spot against when nothing else moves it
@@ -879,11 +935,14 @@ bool BotAI::UpdateCombatHazardAvoidance()
             shelterQuery.Shapes = query.Shapes;
             if (BotShelterOrders::EscapeGoal(me, hold.Has ? hold.Victim : nullptr, shelterX, shelterY, shelterZ)
                 && !blockedSpot(shelterX, shelterY) && BotHazard::IsEscapeSpotSafe(shelterQuery, shelterX, shelterY)
+                && (rooted || !BotHazard::IsCastArea(*candidate) || BotHazard::OutWhenItLands(BotHazard::ShapeOf(me, *candidate),
+                    me->GetPositionX(), me->GetPositionY(), shelterX, shelterY, me->GetSpeed(MOVE_RUN)))
                 && EscapeSpotUsable(me, VictimHold(), shelterX, shelterY, shelterZ))
             {
                 threat = candidate;
                 x = shelterX;
                 y = shelterY;
+                z = shelterZ;
                 chosenKind = BotHazard::EscapeKind::Shelter;
                 chosenVictimYd = hold.Has ? std::hypot(x - query.VictimX, y - query.VictimY) : 0.0f;
                 chosenKeepsPosture = false;
@@ -901,7 +960,8 @@ bool BotAI::UpdateCombatHazardAvoidance()
         // on every tick.
         BotHazard::EscapeQuery keptQuery;
         bool keepSpot = false;
-        if (_hazardAvoidActive && _hazardHasMove && _hazardSource == source && _hazardSpot == spot)
+        // A spot chosen under a root was chosen without the time the root left: the freed bot chooses again.
+        if (_hazardAvoidActive && _hazardHasMove && _hazardSource == source && _hazardSpot == spot && (rooted || !_hazardMoveRooted))
         {
             keptQuery = query;
             keptQuery.HoldLimit = std::max(query.HoldLimit, _hazardHoldLimit);
@@ -915,6 +975,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
             threat = candidate;
             x = _hazardMoveX;
             y = _hazardMoveY;
+            z = _hazardMoveZ;
             chosenKind = _hazardKind;
             chosenVictimYd = hold.Has ? std::hypot(x - query.VictimX, y - query.VictimY) : 0.0f;
             chosenKeepsPosture = BotHazard::KeepsEscapePosture(keptQuery, x, y);
@@ -990,6 +1051,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
                 threat = candidate;
                 x = spotX;
                 y = spotY;
+                z = sweepZ;
                 chosenKind = BotHazard::EscapeKind::Ring;
                 chosenCandidates = uint32(sweepResult.Points.size());
                 chosenSafe = 0;
@@ -1035,6 +1097,15 @@ bool BotAI::UpdateCombatHazardAvoidance()
             budgetYd = BotHazard::EscapeBudgetYd(me->GetSpeed(MOVE_RUN), castLeftMs, BOT_HAZARD_REACTION_MS);
         }
 
+        // The area of a creature's cast lands when the cast ends. The spot lies the query's clearance past the edge, so the bot is out
+        // that much sooner. A rooted bot does not walk yet: its spot is chosen again when the root ends.
+        bool const castArea = BotHazard::IsCastArea(*candidate) && candidate->CastEndsAtMs;
+        if (castArea && !rooted)
+        {
+            castLeftMs = int32(std::max<int64>(candidate->CastEndsAtMs - int64(GameTime::GetGameTimeMS()), 0));
+            budgetYd = BotHazard::EscapeBudgetYd(me->GetSpeed(MOVE_RUN), castLeftMs, BOT_HAZARD_CAST_AREA_REACTION_MS) + query.Clearance;
+        }
+
         BotHazard::EscapeChoice const choice = BotHazard::ChooseEscapeSpot(query);
         SpotRejects rejects;
         uint32 relaxedSafe = 0;
@@ -1046,6 +1117,19 @@ bool BotAI::UpdateCombatHazardAvoidance()
         bool hasLate = false;
         BotHazard::EscapeSpot lateSpot;
         float latePathYd = 0.0f;
+        float lateZ = 0.0f;
+        bool lateRelaxed = false;
+        // The first late spot by rank; out of a creature's cast area the one with the shortest walk, whatever its rank.
+        auto const noteLate = [&](BotHazard::EscapeSpot const& spot, float pathYd, bool relaxed)
+        {
+            if (hasLate && !(castArea && pathYd < latePathYd))
+                return;
+            hasLate = true;
+            lateSpot = spot;
+            latePathYd = pathYd;
+            lateZ = pickedZ;
+            lateRelaxed = relaxed;
+        };
         for (BotHazard::EscapeSpot const& spot : choice.Safe)
         {
             if (blockedSpot(spot.X, spot.Y))
@@ -1061,12 +1145,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
                 if (budgetYd >= 0.0f && spotPathYd > budgetYd)
                 {
                     ++rejects.Late;
-                    if (!hasLate)
-                    {
-                        hasLate = true;
-                        lateSpot = spot;
-                        latePathYd = spotPathYd;
-                    }
+                    noteLate(spot, spotPathYd, false);
                     continue;
                 }
                 picked = &spot;
@@ -1082,14 +1161,16 @@ bool BotAI::UpdateCombatHazardAvoidance()
             threat = candidate;
             x = lateSpot.X;
             y = lateSpot.Y;
+            z = lateZ;
             chosenKind = lateSpot.Kind;
             chosenCandidates = choice.Candidates;
             chosenSafe = uint32(choice.Safe.size());
             chosenVictimYd = lateSpot.VictimYd;
             chosenKeepsPosture = lateSpot.KeepsPosture;
             chosenLate = true;
+            chosenHoldRelaxed = lateRelaxed;
             chosenPathYd = latePathYd;
-            _hazardHoldLimit = query.HoldLimit;
+            _hazardHoldLimit = lateRelaxed ? std::numeric_limits<float>::max() : query.HoldLimit;
             return true;
         };
 
@@ -1098,6 +1179,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
             threat = candidate;
             x = picked->X;
             y = picked->Y;
+            z = pickedZ;
             chosenKind = picked->Kind;
             chosenCandidates = choice.Candidates;
             chosenSafe = uint32(choice.Safe.size());
@@ -1129,6 +1211,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
                 threat = candidate;
                 x = spot.Spot.X;
                 y = spot.Spot.Y;
+                z = pickedZ;
                 chosenKind = BotHazard::EscapeKind::Ring;
                 chosenVictimYd = spot.Spot.VictimYd;
                 chosenKeepsPosture = spot.Spot.KeepsPosture;
@@ -1175,8 +1258,8 @@ bool BotAI::UpdateCombatHazardAvoidance()
                 relaxedHold.Limit = relaxed.HoldLimit;
                 relaxedHold.InMelee = false;
             }
-            // A front arc that lands before the bot can walk out of its angle: the hold also reaches to just past the
-            // arc's radius, and the step straight out along the caster's bearing to the bot competes with the rings.
+            // A front arc or cast area that lands before the bot can walk out of it: the hold also reaches to just past its
+            // radius, and the step straight out along the caster's bearing to the bot competes with the rings.
             if (budgetYd >= 0.0f && relaxed.HasVictim && !keepsStillBoss)
             {
                 float sourceX = 0.0f;
@@ -1206,8 +1289,9 @@ bool BotAI::UpdateCombatHazardAvoidance()
                 relaxedHold.Limit = relaxed.HoldLimit;
             }
             // A point hazard (a cast_spots spot) lands when the cast ends: the shortest step off it wins, not a spot
-            // that keeps the posture band, which can be 20 yd away and is not reached in time.
-            if (candidate->HasPoint)
+            // that keeps the posture band, which can be 20 yd away and is not reached in time. The same for a creature's cast area
+            // once every spot of the first choice is late.
+            if (candidate->HasPoint || (castArea && hasLate))
             {
                 relaxed.PreferMin = 0.0f;
                 relaxed.HasPreferArc = false;
@@ -1241,12 +1325,15 @@ bool BotAI::UpdateCombatHazardAvoidance()
                     if (budgetYd >= 0.0f && spotPathYd > budgetYd)
                     {
                         ++rejects.Late;
+                        if (castArea)
+                            noteLate(spot, spotPathYd, true);
                         continue;
                     }
                     chosenPathYd = spotPathYd;
                     threat = candidate;
                     x = spot.X;
                     y = spot.Y;
+                    z = pickedZ;
                     chosenKind = spot.Kind;
                     chosenCandidates = relaxedChoice.Candidates;
                     chosenSafe = uint32(relaxedChoice.Safe.size());
@@ -1302,6 +1389,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
                     threat = candidate;
                     x = spot.X;
                     y = spot.Y;
+                    z = pickedZ;
                     chosenKind = spot.Kind;
                     chosenCandidates = leastCandidates;
                     chosenSafe = 0;
@@ -1436,26 +1524,28 @@ bool BotAI::UpdateCombatHazardAvoidance()
                 .UInt("aura_spell_id", threat->AuraSpellId).UInt("aura_trigger_spell_id", threat->AuraTriggerSpellId)
                 .Real("radius", threat->Radius).Bool("point", threat->HasPoint).Real("hazard_x", threatX).Real("hazard_y", threatY)
                 .Real("hazard_yd", BotHazard::GetHazardDistance(me, *threat)).Str("close", chosenClose)
+                .Bool("rooted", rooted).Bool("late", chosenLate).Int("cast_left_ms", castLeftMs).Real("path_yd", chosenPathYd).Real("budget_yd", budgetYd)
                 .Str("chosen", BotHazard::GetEscapeKindName(chosenKind)).UInt("candidates", chosenCandidates).UInt("safe", chosenSafe)
                 .Real("spot_x", x).Real("spot_y", y).Real("victim_yd", chosenVictimYd).Real("limit_yd", hold.Has ? hold.Limit : 0.0f)
                 .Bool("keeps_posture", chosenKeepsPosture).Bool("hold_relaxed", chosenHoldRelaxed).Emit();
         }
     }
 
-    float const z = me->GetPositionZ();
-
     // An escape already reached is held, not re-issued. The point generator ends on arrival, so a test on the
     // running generator alone re-issued the leg at the bot's own position on every tick for as long as the threat stayed
     // picked. A spot within the arrival radius of the previous order is the same order (the spot jitters between
-    // updates); a bot within the arrival radius of the spot (2D; the escape spot carries no z of its own) has arrived
+    // updates); a bot within the arrival radius of the spot (2D, whatever the spot's height) has arrived
     // and stands. The held spot stays only while IsEscapeSpotSafe passes above; an unsafe one is replaced by a new pick
     // and moved to.
     constexpr float HAZARD_SPOT_ARRIVED_YD = 1.5f;
+    // An arc or a cast area that lands before the bot is out at an easy run: the movement spell goes first.
+    bool const coneUrgent = threat->Frontal && castLeftMs >= 0 && budgetYd >= 0.0f && chosenPathYd > CONE_URGENT_SHARE * budgetYd;
+    bool const areaUrgent = BotHazard::IsCastArea(*threat) && castLeftMs > 0 && budgetYd >= 0.0f && chosenPathYd > CAST_AREA_URGENT_SHARE * budgetYd;
     bool const sameSpot = _hazardHasMove
         && std::hypot(_hazardMoveX - x, _hazardMoveY - y) < HAZARD_SPOT_ARRIVED_YD;
     bool const inFlight = sameSpot
         && me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE;
-    bool const arrivedAtSpot = BotTravelMgr::InReach(me, x, y, z, HAZARD_SPOT_ARRIVED_YD);
+    bool const arrivedAtSpot = BotTravelMgr::InReach(me, x, y, me->GetPositionZ(), HAZARD_SPOT_ARRIVED_YD);
 
     // A cast that holds the bot in place (PointMovementGenerator.cpp:66/:153 refuse to launch
     // the spline while Unit::IsMovementPreventedByCasting, Unit.cpp:3376) keeps it standing in
@@ -1489,7 +1579,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
 
             char const* why = nullptr;
             float targetHp = -1.0f;
-            if (left <= HAZARD_CAST_GRACE_MS)
+            if (left <= HAZARD_CAST_GRACE_MS && !areaUrgent)
                 why = "grace";
             // A party boon's use (Den of Nalorakk's Burn Incense, 4 s) is finished in the ground and left after: a use
             // broken at a gather's stand is not ordered again there.
@@ -1533,11 +1623,12 @@ bool BotAI::UpdateCombatHazardAvoidance()
         _hazardHasMove = true;
         _hazardMoveX = x;
         _hazardMoveY = y;
+        _hazardMoveZ = z;
+        _hazardMoveRooted = rooted;
         BotSteer::Issue issue;
-        // An arc that lands before the bot is out at an easy run: the movement spell goes first.
-        bool const coneUrgent = threat->Frontal && castLeftMs >= 0 && budgetYd >= 0.0f && chosenPathYd > CONE_URGENT_SHARE * budgetYd;
-        _hazardUrgentMs = coneUrgent ? (nowMs ? nowMs : 1) : 0;
-        UseWalkAbility(x, y, z, sweepUrgent ? "sweep_outrun" : coneUrgent ? "cone_escape" : "hazard_escape", sweepUrgent || coneUrgent);
+        _hazardUrgentMs = coneUrgent || areaUrgent ? (nowMs ? nowMs : 1) : 0;
+        UseWalkAbility(x, y, z, sweepUrgent ? "sweep_outrun" : coneUrgent ? "cone_escape" : areaUrgent ? "area_escape" : "hazard_escape",
+            sweepUrgent || coneUrgent || areaUrgent);
         BotSteer::MoveTo(me, x, y, z, "hazard", &issue);
         // The steering found no walk there (an obstacle the path does not see): the next tick picks another spot.
         if (issue.Blocked)
@@ -1553,6 +1644,8 @@ bool BotAI::UpdateCombatHazardAvoidance()
         _hazardHasMove = true;
         _hazardMoveX = x;
         _hazardMoveY = y;
+        _hazardMoveZ = z;
+        _hazardMoveRooted = rooted;
     }
 
     return true;

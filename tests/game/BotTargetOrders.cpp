@@ -1385,6 +1385,9 @@ TEST_CASE("BotTargetPlan: the healer's prison is broken after the tank's and bef
     REQUIRE(PrisonRank(true, false, 0) < PrisonRank(false, true, 0));
     REQUIRE(PrisonRank(false, true, 0) < PrisonRank(false, false, 0));
     REQUIRE(PrisonRank(false, false, 3) == 3);
+    // A dealer about to be struck is freed before a tank that is not; among the struck the tank stays first.
+    REQUIRE(PrisonRank(false, false, 3, true) < PrisonRank(true, false, 0));
+    REQUIRE(PrisonRank(true, false, 0, true) < PrisonRank(false, false, 0, true));
 
     // The dealer's own prison was summoned first; it reaches the healer's from where it is held.
     ObjectGuid const dealerPrison = Guid(921);

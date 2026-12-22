@@ -1101,7 +1101,8 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                         bool const away = !held && standTank && standTank->GetExactDist2d(creature) - creature->GetCombatReach() > StandCleaveYards;
                         int32 const shared = away ? int32(killFirst.size() + 1 + rank) : int32(rank);
                         addEnemy(creature, BotTargetPlan::UnitKind::Priority, held ? BotTargetPlan::PrisonRank(
-                            sBotLfgMgr->IsPartyTank(held), BotAI::ResolveCombatPosture(held) == BotAI::CombatPosture::Healer, shared) : shared);
+                            sBotLfgMgr->IsPartyTank(held), BotAI::ResolveCombatPosture(held) == BotAI::CombatPosture::Healer, shared,
+                            BotHazard::LandsInCastArea(held, held->GetPositionX(), held->GetPositionY())) : shared);
                         if (BotTargetPlan::Enemy& enemy = party.Enemies.back(); enemy.Guid == creature->GetGUID())
                         {
                             RepeatedLoss const loss = RepeatedLossOf(creature);

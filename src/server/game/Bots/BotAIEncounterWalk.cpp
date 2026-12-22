@@ -18,6 +18,7 @@
 #include "BotAIInternal.h"
 #include "BotFloor.h"
 #include "BotGatherKit.h"
+#include "BotPullApproachOrders.h"
 #include "BotWayOrders.h"
 
 namespace
@@ -62,6 +63,7 @@ namespace
         WalkUse Use = WalkUse::Any;
         bool Tank = false;
         uint64 Forms = 0;
+        bool EndsRoot = false;      // it also ends an enemy's root: kept for that while a creature that roots fights the party
     };
     constexpr float URGENT_WALK_MIN_YD = 4.0f;
     /// A tank's gather walk before it draws anything (out of combat) spends a charged row only while it banks more than this
@@ -104,11 +106,11 @@ namespace
         { 106898, WalkAbilityKind::GroupSpeed,      15.0f, 0.0f,  106898, 0,     true,  "Stampeding Roar", WalkUse::Melee, false, FORMS_CAT_BEAR },
         { 190784, WalkAbilityKind::SelfSpeed,       10.0f, 0.0f,  0,      0,     false, "Divine Steed",    WalkUse::Melee },
         { 2983,   WalkAbilityKind::SelfSpeed,       10.0f, 0.0f,  2983,   0,     false, "Sprint",          WalkUse::Melee },
-        { 58875,  WalkAbilityKind::SelfSpeed,       10.0f, 0.0f,  58875,  0,     false, "Spirit Walk" },
+        { 58875,  WalkAbilityKind::SelfSpeed,       10.0f, 0.0f,  58875,  0,     false, "Spirit Walk",     WalkUse::Any, false, 0, true },
         { 252216, WalkAbilityKind::SelfSpeed,       10.0f, 0.0f,  252216, 0,     true,  "Tiger Dash",      WalkUse::Melee, false, FORMS_CAT },
         { 1850,   WalkAbilityKind::SelfSpeed,       10.0f, 0.0f,  1850,   0,     true,  "Dash",            WalkUse::Melee, false, FORMS_CAT },
         { 48265,  WalkAbilityKind::SelfSpeed,       10.0f, 0.0f,  48265,  0,     false, "Death's Advance", WalkUse::Melee },
-        { 116841, WalkAbilityKind::SelfSpeed,       10.0f, 0.0f,  116841, 0,     false, "Tiger's Lust",    WalkUse::Melee },
+        { 116841, WalkAbilityKind::SelfSpeed,       10.0f, 0.0f,  116841, 0,     false, "Tiger's Lust",    WalkUse::Melee, false, 0, true },
         { 195072, WalkAbilityKind::ForwardTeleport, 10.0f, 15.0f, 0,      0,     false, "Fel Rush",        WalkUse::Melee },
         { 115008, WalkAbilityKind::ForwardTeleport, 10.0f, 15.0f, 0,      0,     false, "Chi Torpedo",     WalkUse::Melee },
         { 109132, WalkAbilityKind::ForwardTeleport, 10.0f, 15.0f, 0,      0,     false, "Roll",            WalkUse::Melee },
@@ -148,12 +150,12 @@ namespace
     /// Whether the bot may spend \a row on this walk, whatever its length and landing: the row's use, the bot's role and
     /// form, a walk to the victim (\a chase) or to a point, an urgent walk, and for a global cooldown row the victim's reach.
     /// A tank's gather walk (\a gather: it walks ahead of the creatures it drew to the next pack) spends its speed and dash
-    /// rows as any melee bot does.
-    bool WalkAbilityApplies(Player* bot, WalkAbility const& row, bool tank, bool chase, bool urgent, bool outOfReach, bool gather)
+    /// rows as any melee bot does, and so does its escape from a cast area it cannot leave in time at a run (\a escape).
+    bool WalkAbilityApplies(Player* bot, WalkAbility const& row, bool tank, bool chase, bool urgent, bool outOfReach, bool gather, bool escape)
     {
         if (row.Use == WalkUse::Urgent && !urgent)
             return false;
-        if (tank && gather)
+        if (tank && (gather || escape))
             return row.Kind == WalkAbilityKind::SelfSpeed || row.Kind == WalkAbilityKind::GroupSpeed
                 || row.Kind == WalkAbilityKind::ForwardTeleport || row.Kind == WalkAbilityKind::GroundSpeed;
         if (tank && (!row.Tank || !chase || urgent))
@@ -279,13 +281,14 @@ void BotAI::UpdateFightWalk(uint32 now)
         bool const whyFresh = _walkWhyMs && getMSTimeDiff(_walkWhyMs, now) <= 1500;
         _fightWalk.Why = chaseGen ? std::string("chase") : whyFresh ? _walkWhy : std::string("move");
         _fightWalk.Chase = chaseGen || _fightWalk.Why.compare(0, 5, "chase") == 0;
-        _fightWalk.Urgent = _fightWalk.Why == "sweep_outrun" || _fightWalk.Why == "cone_escape";
+        _fightWalk.Urgent = _fightWalk.Why == "sweep_outrun" || _fightWalk.Why == "cone_escape" || _fightWalk.Why == "area_escape";
         if (!_walkSkipMs || getMSTimeDiff(_walkSkipMs, now) > 1500)
             ResetWalkNotes();
         bool const tank = sBotLfgMgr->IsPartyTank(me);
         bool const outOfReach = WalkVictimOutOfReach(me);
         for (uint8 i = 0; i < WALK_ABILITY_COUNT; ++i)
-            if (WalkAbilityApplies(me, WalkAbilities[i], tank, _fightWalk.Chase, _fightWalk.Urgent, outOfReach, _fightWalk.Why == "gather")
+            if (WalkAbilityApplies(me, WalkAbilities[i], tank, _fightWalk.Chase, _fightWalk.Urgent, outOfReach, _fightWalk.Why == "gather",
+                _fightWalk.Why == "area_escape")
                 && WalkAbilityReady(me, WalkAbilities[i]))
                 _fightWalk.Ready.push_back(i);
         if (_walkPreCastRow < WALK_ABILITY_COUNT && getMSTimeDiff(_walkPreCastMs, now) <= 1000)
@@ -493,11 +496,13 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
     // boss through the raid. Another bot closes only on an enemy already in the fight.
     // A tank's gather walk (`BotPullApproachOrders`) is a walk to a point ahead of the creatures it drew.
     bool const gather = tank && !target && !strcmp(why, "gather");
+    // A tank that a cast area is about to strike leaves it at once: its creatures follow it out.
+    bool const escape = tank && !target && urgent && !strcmp(why, "area_escape");
     // A gather tagger's walk to its creature starts before the party's fight reaches it.
     bool const tag = !tank && !target && !strcmp(why, "tag");
     if (char const* const gate = target ? (tank ? nullptr : !me->IsInCombat() ? "bot_out_of_combat"
             : !target->IsInCombat() ? "victim_out_of_combat" : nullptr)
-        : gather || tag || only ? nullptr : tank ? "tank_point" : !me->IsInCombat() ? "bot_out_of_combat" : nullptr)
+        : gather || escape || tag || only ? nullptr : tank ? "tank_point" : !me->IsInCombat() ? "bot_out_of_combat" : nullptr)
     {
         NoteWalkGate(gate);
         return 0;
@@ -594,7 +599,7 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
         pace = "";
         // A walk between two pulls spends the one row the controller names, by its form alone.
         if (only ? row.Spell != only || (row.Forms && !(row.Forms & (uint64(1) << me->GetShapeshiftForm())))
-            : !WalkAbilityApplies(me, row, tank, chase, urgent, outOfReach, gather))
+            : !WalkAbilityApplies(me, row, tank, chase, urgent, outOfReach, gather, escape))
         {
             NoteWalkSkip(i, "not_applicable", yd);
             continue;
@@ -609,6 +614,11 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
         if (!WalkAbilityReady(me, row))
         {
             NoteWalkSkip(i, "not_ready", yd);
+            continue;
+        }
+        if (row.EndsRoot && BotPullApproachOrders::JailerFights(me))
+        {
+            NoteWalkSkip(i, "kept_for_root", yd);
             continue;
         }
         if (gather && !me->IsInCombat())

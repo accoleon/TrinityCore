@@ -462,6 +462,7 @@ void BotAI::UpdateInstanceParty()
             ReleaseMove(owner);
         return active;
     };
+    NoteRootAndStrikes();
     AckPositionOrders();
     AckTankOrders();
     // A member gathering into another's stack is placed as a soaker is.

@@ -1757,6 +1757,15 @@ bool BotHazard::WalkMeetsImpact(float centreX, float centreY, float radius, floa
     return atLanding < radius && atLanding < std::hypot(fromX - centreX, fromY - centreY) - DeeperYd;
 }
 
+bool BotHazard::OutWhenItLands(EscapeShape const& shape, float fromX, float fromY, float toX, float toY, float speed)
+{
+    if (shape.StrikesInSec < 0.0f)
+        return true;
+    float const walkYd = std::hypot(toX - fromX, toY - fromY);
+    float const share = walkYd > 0.01f ? std::min(1.0f, speed * shape.StrikesInSec / walkYd) : 1.0f;
+    return std::hypot(fromX + (toX - fromX) * share - shape.X, fromY + (toY - fromY) * share - shape.Y) > shape.Radius;
+}
+
 bool BotHazard::StepMeetsStrike(Player* bot, float x, float y)
 {
     if (!bot->IsInCombat() || !bot->GetMap()->IsDungeon())

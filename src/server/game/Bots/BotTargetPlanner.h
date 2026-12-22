@@ -124,8 +124,13 @@ namespace BotTargetPlan
 
     /// The rank of the prison round a member among the priority creatures, whose own rank is \a shared: the tank's before every
     /// other, since a held tank avoids no hit of the pack, then the healer's, which it cannot break itself; whatever the jailer
-    /// casts next lands on the members still held.
-    constexpr int32 PrisonRank(bool tank, bool healer, int32 shared) { return tank ? -2 : healer ? -1 : shared; }
+    /// casts next lands on the members still held. A member that stands in the area of a creature's cast under way (\a inStrike) comes
+    /// before every member that does not, in the same order among themselves.
+    constexpr int32 STRIKE_PRISON_RANK = -1000;
+    constexpr int32 PrisonRank(bool tank, bool healer, int32 shared, bool inStrike = false)
+    {
+        return (tank ? -2 : healer ? -1 : shared) + (inStrike ? STRIKE_PRISON_RANK : 0);
+    }
 
     /// One enemy a dealer reaches, and how.
     struct Reach

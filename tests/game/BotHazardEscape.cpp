@@ -961,6 +961,21 @@ TEST_CASE("BotHazard: an area that strikes by centre is counted without the play
     REQUIRE(row.CountedRadius(1.0f) == 0.0f);
 }
 
+TEST_CASE("Escape: a walk is out of a cast's area when the cast ends", "[bothazard]")
+{
+    BotHazard::EscapeShape area{ 0.0f, 0.0f, 12.0f };
+    // An area without an end time never refuses a walk.
+    CHECK(BotHazard::OutWhenItLands(area, 6.0f, 0.0f, -20.0f, 0.0f, 7.0f));
+    area.StrikesInSec = 2.0f;
+    // 14 yd in the time left: the near side is reached, the far side is not, though both goals lie outside.
+    CHECK(BotHazard::OutWhenItLands(area, 6.0f, 0.0f, 20.0f, 0.0f, 7.0f));
+    CHECK_FALSE(BotHazard::OutWhenItLands(area, 6.0f, 0.0f, -20.0f, 0.0f, 7.0f));
+    // A bot that stands on a goal inside the area is not out of it.
+    CHECK_FALSE(BotHazard::OutWhenItLands(area, 6.0f, 0.0f, 6.0f, 0.0f, 7.0f));
+    area.StrikesInSec = 4.5f;
+    CHECK(BotHazard::OutWhenItLands(area, 6.0f, 0.0f, -20.0f, 0.0f, 7.0f));
+}
+
 TEST_CASE("Escape: a walk through the area of a cast about to end comes after every other", "[bothazard]")
 {
     // A melee dealer in a small reach at the origin; its boss stands 14 yd east, a creature between them ends its cast in a moment.
