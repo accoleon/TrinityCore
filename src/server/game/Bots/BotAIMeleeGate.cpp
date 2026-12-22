@@ -1252,6 +1252,24 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
             if (!inReach && std::max(me->GetExactDist2d(target) - target->GetCombatReach(), SplineLeftYd(me)) >= 10.0f
                 && MayMove(MoveOwner::Assist, "posture_chase"))
                 UseWalkAbility(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), "chase", false, target);
+            // The chase waits outside an area about to strike on its way (`WalkMeetsImpact`: where the walk has it when the area lands).
+            if (!inReach)
+            {
+                float const bearing = wantBehind ? target->GetOrientation() + wantAngle : target->GetAbsoluteAngle(me);
+                float const yd = std::max(0.0f, me->GetMeleeRange(target) - 0.75f);
+                if (BotHazard::StepMeetsStrike(me, target->GetPositionX() + std::cos(bearing) * yd, target->GetPositionY() + std::sin(bearing) * yd))
+                {
+                    MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+                    if ((active == CHASE_MOTION_TYPE || (_meleeGroundWalkMs && active == POINT_MOTION_TYPE)) && MayMove(MoveOwner::Assist, "posture_chase"))
+                    {
+                        motion->MoveIdle();
+                        me->StopMoving();
+                        _meleeChaseGenerator = nullptr;
+                        _meleeGroundWalkMs = 0;
+                    }
+                    return;
+                }
+            }
             // The way to the spot goes round the lasting ground areas on it: the chase walks a straight line.
             if ((!inReach || (wantBehind && !ChaseAngle(wantAngle, wantTolerance).IsAngleOkay(target->GetRelativeAngle(me))))
                 && MayMove(MoveOwner::Assist, "posture_chase")

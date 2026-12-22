@@ -1,0 +1,20 @@
+== bot-state-teardown --ref slice/i1903jg
+bot-state-teardown: ok (0 failing)
+== bot-event-log-schema --ref slice/i1903jg
+bot-event-log-schema: ok (0 failing)
+== wow-sql-migration check
+world files=919 applied=919 pending=0 newest=2026_12_22_07_world_den_of_nalorakk_warbringer_pair_casts.sql
+characters files=370 applied=370 pending=0 newest=2026_12_22_03_characters_bot_hazard_cast_members_earthquake.sql
+auth files=53 applied=53 pending=0 newest=2026_12_19_00_auth.sql
+hotfixes files=30 applied=30 pending=0 newest=2026_12_13_00_hotfixes.sql
+verdict: ok
+== boot (Server.log)
+0	Missing name
+0	FATAL
+0	ASSERT
+== DBErrors.log lines naming 1296722, 1266207, 245145, 245146, 11000482, 11000486
+0
+== ./stack.sh rev
+rev ok: i1903jg runs 4a8d1045bb82 (its tree HEAD)
+== offline tests, /build/jg-tests-1, sources of 4a8d1045bb8
+All tests passed (749904 assertions in 786 test cases)

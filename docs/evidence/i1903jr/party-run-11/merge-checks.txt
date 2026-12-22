@@ -1,0 +1,45 @@
+== rotation-dsl-tree (exit 0, SRC=/home/accoleon/wowmidnight/stacks/active/i1903jr/tree)
+check-engine: arity declared on 65 of 224 gate(s)
+check-engine: /home/accoleon/wowmidnight-runtime/stacks/active/i1903jr/tree/src/server/game/Bots/BotRotationMgr.cpp - the declared vocabulary agrees
+check-spells: 4370 literal spell id(s), 3352 class-checked; findings: no-owner 13
+ok    dslcheck.py --check-engine
+rotation migrations: 2026_12_18_01_characters_bot_rotation_generated.sql carries all 54 row(s) of the source (sql/updates/characters/master)
+ok    compile_dsl.py --verify-migrations
+== dslcheck-pool (exit 0, SRC=/home/accoleon/wowmidnight/stacks/active/i1903jr/tree)
+ok    dslcheck/dslview carry the cast `pool` tail
+ok    compile_dsl round-trips the `pool` tail
+== dslcheck-siblings (exit 0, SRC=/home/accoleon/wowmidnight/stacks/active/i1903jr/tree)
+ok    dslcheck reads BotRotationMgr*.{h,cpp} siblings
+== dslview-kits (exit 0, SRC=/home/accoleon/wowmidnight/stacks/active/i1903jr/tree)
+ok    dslview expands _kits includes
+== bot-state-teardown --ref slice/i1903jr (exit 0)
+PASS  trinitycore slice/i1903jr: 0 finding(s)
+bot-state-teardown: ok (0 failing)
+== bot-event-log-schema --ref slice/i1903jr (exit 0)
+NOTE  bots vs bundle: bundle absent - pair skipped
+PASS  fixture repo: pairs() verdicts {'working tree vs HEAD': False, 'slice/bumped vs merge-base with bots': True, 'slice/unbumped vs merge-base with bots': False}
+PASS  trinitycore working tree vs HEAD: schema unchanged (v8)
+PASS  trinitycore bots vs bundle e35382bde3: schema unchanged (v8)
+PASS  trinitycore slice/i1903jr vs merge-base with bots: schema unchanged (v8)
+bot-event-log-schema: ok (0 failing)
+== wow-sql-migration check --stack i1903jr
+world files=921 applied=921 pending=0 newest=2026_12_22_09_world_den_of_nalorakk_warbringer_pair_casts.sql
+characters files=370 applied=370 pending=0 newest=2026_12_22_03_characters_bot_hazard_cast_members_earthquake.sql
+auth files=53 applied=53 pending=0 newest=2026_12_19_00_auth.sql
+hotfixes files=30 applied=30 pending=0 newest=2026_12_13_00_hotfixes.sql
+verdict: ok
+exit 0
+== check --stack live
+world files=921 applied=890 pending=31 newest=2026_12_21_05_world_resto_tidal_waves_proc.sql
+characters files=370 applied=353 pending=17 newest=2026_12_21_01_characters_bot_gather_incoming.sql
+auth files=53 applied=53 pending=0 newest=2026_12_19_00_auth.sql
+hotfixes files=30 applied=30 pending=0 newest=2026_12_13_00_hotfixes.sql
+WARNING drift 2026_12_09_29_world_class_set_12_1_paladin_warrior.sql (recorded 3CD1F655908F9B0DB06C7AB3949692CA2C0A53D7, actual 4b9290a4207c1608113746782355167cd2c734cf)
+WARNING drift 2026_12_19_14_world_feral_unseen_predator_frantic_frenzy.sql (recorded 2B87D0D7CBC5600E69E9ADD367C2983C23C4AFB1, actual d484a006a63d297d84ac76a46b41563b6ca837a4)
+WARNING drift 2026_12_20_10_world_warrior_fervor_of_battle.sql (recorded 0EDDDF834F9DF9D46DEF37FA9BFC7E4164E7A239, actual b7ebd399df838a50a6d9951a6f45a2249403481c)
+WARNING drift 2026_11_14_02_characters_bot_boss_event_cast.sql (recorded 3ECDCD217512BBBB965FAEB08BFB0D2325A306D2, actual 6066d7cd02b68bd3e7ede97a25e07524b91834b3)
+WARNING drift 2026_11_28_02_characters_bot_hazard_creature.sql (recorded 59FF79A07E62D14638511711CF2F67CC971080F5, actual d697c75f66bbfe8cf96aacabb944321de270a662)
+WARNING drift 2026_12_18_01_characters_bot_rotation_generated.sql (recorded 2BD7D070884AF5A3D7577445D2357BDDA6DCD452, actual 3b79a29816212498c3c574a10ae76a042cfc2cb2)
+WARNING drift 2026_12_18_02_characters_bot_encounter_guides_generated.sql (recorded 3A5642E29DE39FA4CEDC1D1899505F47D2FA8BEE, actual 43ac4f012f0260c1ada9b45353dc71f6941917a8)
+verdict: ok
+exit 0

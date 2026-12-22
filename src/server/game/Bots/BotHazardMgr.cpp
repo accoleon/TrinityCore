@@ -455,6 +455,7 @@ namespace
     /// `bot_hazard_spell_area`, by trigger spell: written once at boot (`LoadSpellAreas`), read by every map thread.
     std::unordered_map<uint32, BotHazard::SpellAreaRow> g_auraAreas;
     std::unordered_map<uint32, BotHazard::SpellAreaRow> g_castAreas;
+    std::unordered_map<uint32, BotHazard::SpellAreaRow> g_memberAreas;
     std::unordered_map<uint32, BotHazard::SpellAreaRow> g_lineAreas;
     std::unordered_map<uint32, BotHazard::SpellAreaRow> g_spotAreas;
     float g_largestAreaRadius = 0.0f;
@@ -936,6 +937,7 @@ void BotHazard::LoadSpellAreas()
 {
     g_auraAreas.clear();
     g_castAreas.clear();
+    g_memberAreas.clear();
     g_spotAreas.clear();
     g_lineAreas.clear();
     uint32 count = 0;
@@ -965,6 +967,11 @@ void BotHazard::LoadSpellAreas()
             {
                 row.Centre = SpellAreaCentre::PlayerSpots;
                 g_spotAreas[row.TriggerSpellId] = row;
+            }
+            else if (kind == "cast_members")
+            {
+                row.Centre = SpellAreaCentre::PlayersAtEnd;
+                g_memberAreas[row.TriggerSpellId] = row;
             }
             else if (kind == "cast_line")
             {
@@ -1015,6 +1022,17 @@ void BotHazard::LoadSpellAreas()
             ++count;
         } while (result->NextRow());
     }
+    // A cast_spots area lands through a missile that triggers it: the missile's delay after the launch is the time between the two.
+    if (!g_spotAreas.empty())
+        sSpellMgr->ForEachSpellInfo([](SpellInfo const* missile)
+        {
+            for (SpellEffectInfo const& effect : missile->GetEffects())
+                if (effect.IsEffect(SPELL_EFFECT_TRIGGER_MISSILE))
+                    for (auto& [spellId, row] : g_spotAreas)
+                        if (effect.TriggerSpell == row.AreaSpellId)
+                            row.FlightMs = std::max(row.FlightMs, uint32((missile->LaunchDelay
+                                + (missile->HasAttribute(SPELL_ATTR9_MISSILE_SPEED_IS_DELAY_IN_SEC) ? missile->Speed : 0.0f)) * 1000.0f));
+        });
     g_largestAreaRadius = 0.0f;
     for (auto const* rows : { &g_auraAreas, &g_castAreas, &g_spotAreas })
         for (auto const& [spellId, row] : *rows)
@@ -1058,8 +1076,6 @@ BotHazard::SpellAreaRow const* BotHazard::CarriedAreaRowOf(uint32 auraSpellId)
 
 bool BotHazard::GetCarriedArea(Player* bot, CarriedArea& carried)
 {
-    if (g_auraAreas.empty())
-        return false;
     for (auto const& [spellId, row] : g_auraAreas)
     {
         Aura const* const aura = bot->GetAura(spellId);
@@ -1070,6 +1086,23 @@ bool BotHazard::GetCarriedArea(Player* bot, CarriedArea& carried)
         carried.AuraCastId = aura->GetCastId();
         carried.Radius = std::max(row.AreaYd, GetAreaSpellRadius(row.AreaSpellId, caster ? static_cast<WorldObject const*>(caster) : bot));
         carried.RemainingMs = aura->GetDuration();
+        return true;
+    }
+    if (g_memberAreas.empty() || !bot->IsInCombat() || !bot->GetMap()->IsDungeon())
+        return false;
+    for (auto const& [guid, reference] : bot->GetThreatManager().GetThreatenedByMeList())
+    {
+        Unit* const caster = reference->GetOwner();
+        Spell const* const cast = caster ? caster->GetCurrentSpell(CURRENT_GENERIC_SPELL) : nullptr;
+        if (!cast)
+            continue;
+        auto const row = g_memberAreas.find(cast->GetSpellInfo()->Id);
+        if (row == g_memberAreas.end() || !MembersWalkApart(cast->GetTimer(), caster->GetVictim() == bot))
+            continue;
+        carried.Row = &row->second;
+        carried.AuraCastId = cast->m_castId;
+        carried.Radius = std::max(row->second.AreaYd, GetAreaSpellRadius(row->second.AreaSpellId, caster));
+        carried.RemainingMs = cast->GetTimer();
         return true;
     }
     return false;
@@ -1203,7 +1236,7 @@ namespace
         uint32 TriggerSpellId = 0;
         uint32 AreaSpellId = 0;
         float Radius = 0.0f;
-        int64 LastCastingMs = 0;
+        BotHazard::SpotTiming Timing;
         struct Point { float X = 0.0f; float Y = 0.0f; uint32 Spot = 0; };
         std::vector<Point> Points;
     };
@@ -1250,7 +1283,7 @@ namespace
         for (SpotCast& entry : g_spotCasts)
             if (entry.CastId == cast->m_castId)
             {
-                entry.LastCastingMs = now;
+                entry.Timing.See(true, cast->GetTimer(), now);
                 return;
             }
 
@@ -1262,7 +1295,8 @@ namespace
         entry.TriggerSpellId = row.TriggerSpellId;
         entry.AreaSpellId = row.AreaSpellId;
         entry.Radius = BotHazard::GetAreaSpellRadius(row.AreaSpellId, caster);
-        entry.LastCastingMs = now;
+        entry.Timing.FlightMs = row.FlightMs;
+        entry.Timing.See(true, cast->GetTimer(), now);
         std::string players;
         for (ThreatReference const* reference : caster->GetThreatManager().GetUnsortedThreatList())
             if (Unit* const victim = reference->GetVictim())
@@ -1503,12 +1537,21 @@ namespace
         }
 
         // 4) The cast_spots snapshots of this map instance: each spot is a ground hazard of the area's radius at the
-        //    point, from the cast's first sight until SPOT_LINGER_MS after its last (the area lands after the cast).
+        //    point, from the cast's first sight until SPOT_LINGER_MS after the area struck (it lands after the cast).
         if (!g_spotAreas.empty())
         {
             int64 const now = GameTime::GetGameTimeMS();
             std::lock_guard<std::mutex> guard(g_spotLock);
-            std::erase_if(g_spotCasts, [now](SpotCast const& entry) { return now - entry.LastCastingMs > BotHazard::SPOT_LINGER_MS; });
+            std::erase_if(g_spotCasts, [&](SpotCast& entry)
+            {
+                // Only a scan of its own map reads the caster.
+                if (entry.MapId != centre->GetMapId() || entry.InstanceId != centre->GetInstanceId())
+                    return now > entry.Timing.CastEndsAtMs + BotHazard::SPOT_FORGOTTEN_MS;
+                Creature* const caster = ObjectAccessor::GetCreature(*centre, entry.Caster);
+                Spell const* const cast = caster ? caster->GetCurrentSpell(CURRENT_GENERIC_SPELL) : nullptr;
+                bool const casting = cast && cast->m_castId == entry.CastId;
+                return !entry.Timing.See(casting, casting ? cast->GetTimer() : 0, now);
+            });
             for (SpotCast const& entry : g_spotCasts)
             {
                 if (entry.MapId != centre->GetMapId() || entry.InstanceId != centre->GetInstanceId())
@@ -1516,8 +1559,7 @@ namespace
                 Creature* const caster = ObjectAccessor::GetCreature(*centre, entry.Caster);
                 if (!caster)
                     continue;
-                Spell const* const cast = caster->GetCurrentSpell(CURRENT_GENERIC_SPELL);
-                int64 const strikesAtMs = cast && cast->m_castId == entry.CastId ? now + std::max(cast->GetTimer(), 0) : 0;
+                int64 const strikesAtMs = BotHazard::SpotsStrikeAtMs(entry.Timing.CastEndsAtMs, entry.Timing.FlightMs, now);
                 for (SpotCast::Point const& point : entry.Points)
                     if (centre->GetExactDist2d(point.X, point.Y) <= range + entry.Radius)
                     {
@@ -2001,6 +2043,15 @@ bool BotHazard::WalkMeetsImpact(float centreX, float centreY, float radius, floa
     float const share = walkYd > 0.01f ? std::min(1.0f, speed * landsInSec / walkYd) : 1.0f;
     float const atLanding = std::hypot(fromX + (toX - fromX) * share - centreX, fromY + (toY - fromY) * share - centreY);
     return atLanding < radius && atLanding < std::hypot(fromX - centreX, fromY - centreY) - DeeperYd;
+}
+
+bool BotHazard::StepMeetsStrike(Player* bot, float x, float y)
+{
+    if (!bot->IsInCombat() || !bot->GetMap()->IsDungeon())
+        return false;
+    std::vector<Hazard> strikes = CollectShared(bot, SEARCH_RANGE);
+    std::erase_if(strikes, [](Hazard const& hazard) { return !hazard.StrikesAtMs || hazard.Wanders; });
+    return !strikes.empty() && WalkMeetsWanderer(bot, strikes, x, y);
 }
 
 bool BotHazard::ChargeMeetsWanderer(Player* bot, float x, float y, WorldObject const* except)

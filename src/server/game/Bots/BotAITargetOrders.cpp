@@ -17,6 +17,7 @@
 
 #include "BotAI.h"
 #include "BotFloor.h"
+#include "BotHazardMgr.h"
 #include "BotPullApproachOrders.h"
 #include "SpellMgr.h"
 #include "SpellInfo.h"
@@ -1454,6 +1455,16 @@ bool BotAI::UpdateCasterEscort()
     if (me->GetExactDist2d(goal) > stopYd || (!lead && !me->IsWithinLOSInMap(caster)))
     {
         bool const walking = me->isMoving() && motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE;
+        // It waits outside an area about to strike on its way.
+        if (BotHazard::StepMeetsStrike(me, goal.GetPositionX(), goal.GetPositionY()))
+        {
+            if (walking && MayMoveBot(me, MoveOwner::Kick, "escort"))
+            {
+                motion->MoveIdle();
+                me->StopMoving();
+            }
+            return true;
+        }
         if ((!walking || _escortGoal.GetExactDist2d(goal) > 2.0f) && !me->IsMovementPreventedByCasting() && MayMoveBot(me, MoveOwner::Kick, "escort"))
         {
             float const angle = goal.GetAbsoluteAngle(me);

@@ -380,6 +380,11 @@ TEST_CASE("BotPullApproach: a walk goes on through a small ground area", "[bots]
     CHECK(BotPullApproach::WalksThrough(2.5f, 7.0f));      // the area it leaves
     CHECK_FALSE(BotPullApproach::WalksThrough(8.0f, 7.0f));
     CHECK_FALSE(BotPullApproach::WalksThrough(2.5f, 0.0f));
+
+    CHECK(BotPullApproach::MemberWalksThrough(false, false, 12.0f, 4.0f, 1.5f, 7.0f));
+    CHECK_FALSE(BotPullApproach::MemberWalksThrough(true, false, 12.0f, 4.0f, 1.5f, 7.0f));     // it brings a caster into the stack
+    CHECK_FALSE(BotPullApproach::MemberWalksThrough(false, true, 12.0f, 4.0f, 1.5f, 7.0f));     // it stands at its wait point
+    CHECK_FALSE(BotPullApproach::MemberWalksThrough(false, false, 5.0f, 4.0f, 1.5f, 7.0f));     // the area covers the wait point
 }
 
 namespace

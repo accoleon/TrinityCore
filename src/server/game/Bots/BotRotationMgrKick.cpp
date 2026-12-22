@@ -1368,14 +1368,16 @@ void BotRotationMgr::ExecuteKickOrders(Player* bot, uint32 nowMs)
             BotEvent("Combat", "timeline", "kick_step_in").Bot(bot).Str("caster", caster->GetName()).UInt("caster_guid", caster->GetGUID().GetCounter())
                 .UInt("spell", active->Spell).Real("distance", bot->GetDistance(caster)).UInt("previous_target_guid", state.Previous.GetCounter())
                 .UInt("order_id", active->Id).Emit();
-        if (BotAI::MayMoveBot(bot, MoveOwner::Kick, "kick_step_in") && (!ai || ai->ClaimMove(MoveOwner::Kick, "kick_step_in", nowMs + 600)) && move)
+        float const reach = kick->GetMaxRange(false, bot);
+        float const stand = reach <= 8.0f ? bot->GetMeleeRange(caster) - 1.0f
+            : bot->GetCombatReach() + caster->GetCombatReach() + reach - 1.0f;
+        float const angle = caster->GetAbsoluteAngle(bot);
+        float const x = caster->GetPositionX() + std::max(0.5f, stand) * std::cos(angle);
+        float const y = caster->GetPositionY() + std::max(0.5f, stand) * std::sin(angle);
+        // The step in waits for an announced strike it would walk into; the claim is left to whoever keeps the bot out of it.
+        if (!BotHazard::StepMeetsStrike(bot, x, y)
+            && BotAI::MayMoveBot(bot, MoveOwner::Kick, "kick_step_in") && (!ai || ai->ClaimMove(MoveOwner::Kick, "kick_step_in", nowMs + 600)) && move)
         {
-            float const reach = kick->GetMaxRange(false, bot);
-            float const stand = reach <= 8.0f ? bot->GetMeleeRange(caster) - 1.0f
-                : bot->GetCombatReach() + caster->GetCombatReach() + reach - 1.0f;
-            float const angle = caster->GetAbsoluteAngle(bot);
-            float const x = caster->GetPositionX() + std::max(0.5f, stand) * std::cos(angle);
-            float const y = caster->GetPositionY() + std::max(0.5f, stand) * std::sin(angle);
             float z = caster->GetPositionZ();
             bot->UpdateAllowedPositionZ(x, y, z);
             if (char const* const refused = BotFloor::StepRefused(bot, x, y, z))

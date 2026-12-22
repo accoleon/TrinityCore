@@ -34,6 +34,7 @@
 #include "BotRotationMgr.h"
 #include "BotShelterOrders.h"
 #include "BotTankFacing.h"
+#include "BotAI.h"
 #include "BotHazardMgr.h"
 #include "BotInstanceController.h"
 #include "BotTankOrders.h"
@@ -3717,11 +3718,12 @@ bool BotPullApproachOrders::GatherWalksThrough(Player* bot, BotHazard::Hazard co
     // A member on its way to the wait point, which lies outside the area: the escape would turn it back to where it came from.
     if (!entry->Chain.ChainGathering || !(StandGround(hazard) || toLand || (hazard.HasPoint && !hazard.Frontal && !hazard.Moving && hazard.StrikesAtMs)))
         return false;
+    BotAI const* const ai = dynamic_cast<BotAI const*>(bot->GetAI());
     Position const wait = BotPullChainOrders::MemberWaitOf(bot, *entry);
     float x = 0.0f, y = 0.0f;
     BotHazard::GetCentre(hazard, x, y);
-    return !BotPullChainRules::AtWait(bot->GetExactDist2d(wait)) && wait.GetExactDist2d(x, y) > hazard.Radius + bot->GetCombatReach()
-        && BotPullApproach::WalksThrough(hazard.Radius, bot->GetSpeed(MOVE_RUN));
+    return BotPullApproach::MemberWalksThrough(ai && ai->Escorting(), BotPullChainRules::AtWait(bot->GetExactDist2d(wait)),
+        wait.GetExactDist2d(x, y), hazard.Radius, bot->GetCombatReach(), bot->GetSpeed(MOVE_RUN));
 }
 
 bool BotPullApproachOrders::StandTakesGround(Player* tank)

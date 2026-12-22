@@ -358,6 +358,9 @@ namespace BotHazard
     /// deeper in it than at the start.
     TC_GAME_API bool WalkMeetsImpact(float centreX, float centreY, float radius, float landsInSec, float fromX, float fromY, float toX, float toY, float speed);
 
+    /// Whether a walk of \a bot to (x, y) in a dungeon fight ends up in an announced strike at a point as it lands (`WalkMeetsImpact`).
+    bool StepMeetsStrike(Player* bot, float x, float y);
+
     /// The same for a charge or a leap of \a bot that lands at (x, y).
     bool ChargeMeetsWanderer(Player* bot, float x, float y, WorldObject const* except = nullptr);
 
@@ -604,7 +607,7 @@ namespace BotHazard
     // above can see before it lands: an aura on a bot that, when it expires, lands `AreaSpellId` at the bearer, and a
     // creature cast that, when it completes, lands `AreaSpellId` around the caster (or, a cast_spots row, at each
     // player's cast-start position: each spot is a ground hazard from the first scan that sees the cast until
-    // SPOT_LINGER_MS after the last). The radius is the area spell's own
+    // SPOT_LINGER_MS after the strike). The radius is the area spell's own
     // (SpellInfo), the timing the aura's remaining duration or the cast's remaining time.
     enum class SpellAreaCentre : uint8
     {
@@ -612,14 +615,46 @@ namespace BotHazard
         Caster,         // `trigger_kind` cast: the area lands around the unit casting the trigger spell
         PlayerSpots,    // `trigger_kind` cast_spots: the area lands at each player's position on the caster's threat
                         // list when the cast began (Den of Nalorakk Poison Spear Volley)
+        PlayersAtEnd,   // `trigger_kind` cast_members: when the cast ends the area lands at some of the players the caster fights, where
+                        // they stand then: in its last MEMBERS_LEAD_MS every member but the caster's victim carries it (`GetCarriedArea`)
         Line            // `trigger_kind` cast_line: the trigger spell creates a polygon areatrigger that runs from the caster
                         // toward the cast's target (The Twin Fangs' Spawn of Vexhul, Corrosive Spit): while the cast is in
                         // progress the line is a front shape of the polygon's length and half width
     };
 
-    // How long a cast_spots snapshot outlives the last scan that saw its cast: the area lands after the cast ends,
-    // through a missile (Poison Spear 1247028 lands 0.5 s after launch), and the spots stay shapes until then.
-    constexpr int64 SPOT_LINGER_MS = 1500;
+    // How long a cast_spots snapshot outlives its strike: the hits and the scan that follows them.
+    constexpr int64 SPOT_LINGER_MS = 500;
+    /// When the areas of a cast_spots cast strike (GameTime ms): \a flightMs after the cast ends, and not known (0) once it is past.
+    constexpr int64 SpotsStrikeAtMs(int64 castEndsAtMs, int64 flightMs, int64 nowMs) { return castEndsAtMs + flightMs > nowMs ? castEndsAtMs + flightMs : 0; }
+    // A cast that ends more than this before its timer does is a stopped one.
+    constexpr int64 SPOT_STOPPED_MS = 100;
+    /// A cast_spots cast as a scan of its map sees it. The caster's current cast decides, not the clock: a cast ends a map update late, and long
+    /// after its timer when the server stood still. \a CastEndsAtMs is the timer's end while it casts, then the first scan that saw it over.
+    struct SpotTiming
+    {
+        int64 CastEndsAtMs = 0;
+        int64 FlightMs = 0;             // SpellAreaRow::FlightMs
+        bool Ended = false;
+
+        /// Takes in what a scan sees (\a casting: the caster is still at this cast, with \a timerMs left) and returns whether its spots stay.
+        constexpr bool See(bool casting, int64 timerMs, int64 nowMs)
+        {
+            if (casting)
+                CastEndsAtMs = nowMs + (timerMs > 0 ? timerMs : 0);
+            else if (!Ended)
+            {
+                if (nowMs + SPOT_STOPPED_MS < CastEndsAtMs)
+                    return false;
+                Ended = true;
+                CastEndsAtMs = nowMs;
+            }
+            return !Ended || nowMs <= CastEndsAtMs + FlightMs + SPOT_LINGER_MS;
+        }
+    };
+    // An entry of a map that no longer scans is dropped this long after its cast's end.
+    constexpr int64 SPOT_FORGOTTEN_MS = 30000;
+    // The last part of a cast_members cast, in which the members walk apart: a walk past an area of 10 yd and the reaction to the cast.
+    constexpr int32 MEMBERS_LEAD_MS = 3000;
     // The reach of a cast_spots snapshot from the caster: the same 100 yd the Poison Spear Volley script records.
     constexpr float SPOT_SNAPSHOT_RANGE = 100.0f;
 
@@ -629,6 +664,7 @@ namespace BotHazard
         SpellAreaCentre Centre = SpellAreaCentre::Bearer;
         uint32 AreaSpellId = 0;
         uint32 GatherEntry = 0;         // aura rows: the creature an earlier expiry left behind, a bearer drops beside one
+        uint32 FlightMs = 0;            // cast_spots rows: from the end of the cast to the strike, the delay of the missile that triggers the area
         float AreaYd = 0.0f;            // the area's radius when the area spell's data names none (a scripted area); 0: the spell's
         float LineLength = 0.0f;        // cast_line rows: the areatrigger polygon's reach along its x axis
         float LineHalfWidth = 0.0f;     // cast_line rows: the polygon's largest |y|
@@ -786,12 +822,16 @@ namespace BotHazard
     struct CarriedArea
     {
         SpellAreaRow const* Row = nullptr;
-        ObjectGuid AuraCastId;          // tells one mark from the next
+        ObjectGuid AuraCastId;          // tells one mark from the next (a cast_members row: the cast)
         float Radius = 0.0f;
         int32 RemainingMs = 0;
     };
 
-    /// Whether `bot` carries an aura row's aura; fills \a carried.
+    /// Whether a cast_members cast with \a remainingMs left is one the members walk apart for.
+    constexpr bool MembersWalkApart(int32 remainingMs, bool casterVictim) { return !casterVictim && remainingMs > 0 && remainingMs <= MEMBERS_LEAD_MS; }
+
+    /// Whether `bot` carries an aura row's aura, or a creature that fights it is about to end a cast_members cast that may land the
+    /// area at it; fills \a carried.
     bool GetCarriedArea(Player* bot, CarriedArea& carried);
 
     /// The aura row of \a auraSpellId (null: the aura carries no area).

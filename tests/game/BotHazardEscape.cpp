@@ -791,3 +791,40 @@ TEST_CASE("Hazard escape: a member that fights at range is not held to a target 
     CHECK(HoldYd(false, false, 2.3f, 6.0f) == BotHazard::HOLD_RANGED_YD);
     CHECK(HoldYd(false, false, 28.0f, 6.0f) == 28.0f);
 }
+
+TEST_CASE("The spots of a cast that lands at the players' places strike after the cast, when their missile lands", "[Bots][hazard]")
+{
+    // The cast ends at 2000 ms, its missile takes 500 ms.
+    REQUIRE(BotHazard::SpotsStrikeAtMs(2000, 500, 0) == 2500);
+    // The cast is over and the missile is in the air.
+    REQUIRE(BotHazard::SpotsStrikeAtMs(2000, 500, 2300) == 2500);
+    REQUIRE(BotHazard::SpotsStrikeAtMs(2000, 500, 2500) == 0);
+    REQUIRE(BotHazard::SpotsStrikeAtMs(2000, 0, 2300) == 0);
+
+    // The spots stay from the cast's start until the scan after the strike, whether or not a scan ran meanwhile.
+    BotHazard::SpotTiming spots{ 2000, 500 };
+    REQUIRE(spots.See(true, 1000, 1000));
+    REQUIRE(spots.See(false, 0, 2300));
+    REQUIRE(spots.CastEndsAtMs == 2300);
+    REQUIRE(spots.See(false, 0, 3300));
+    REQUIRE_FALSE(spots.See(false, 0, 3301));
+
+    // The server stood still for 3 s: the cast still runs, and its spots strike after it.
+    BotHazard::SpotTiming late{ 2000, 500 };
+    REQUIRE(late.See(true, 530, 5000));
+    REQUIRE(late.CastEndsAtMs == 5530);
+    REQUIRE(late.See(false, 0, 5540));
+
+    // Stopped at 800 ms of 2000: no spot strikes.
+    BotHazard::SpotTiming stopped{ 2000, 500 };
+    REQUIRE_FALSE(stopped.See(false, 0, 800));
+}
+
+TEST_CASE("A cast that lands its area at some members sends all but the caster's victim apart in its last seconds", "[Bots][hazard]")
+{
+    REQUIRE_FALSE(BotHazard::MembersWalkApart(4000, false));
+    REQUIRE(BotHazard::MembersWalkApart(3000, false));
+    REQUIRE(BotHazard::MembersWalkApart(200, false));
+    REQUIRE_FALSE(BotHazard::MembersWalkApart(0, false));
+    REQUIRE_FALSE(BotHazard::MembersWalkApart(2000, true));
+}

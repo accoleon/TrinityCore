@@ -2406,7 +2406,9 @@ bool BotStageMgr::StageAfterBoss(Player* leader, uint32 encounter, std::string& 
                     map->LoadGrid(data->spawnPoint.GetPositionX(), data->spawnPoint.GetPositionY());
                     if (Creature* const creature = map->GetCreatureBySpawnId(spawnId); creature && creature->IsAlive())
                     {
-                        Unit::Kill(nullptr, creature, false);
+                        // The kill is the party's: a keystone run past that boss has the enemy forces of its route.
+                        creature->SetTappedBy(leader);
+                        Unit::Kill(leader, creature, false);
                         ++killed;
                     }
                 }

@@ -688,11 +688,11 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
                 break;
         }
 
-        // In a boss encounter a drop with no fully safe spot still goes to the spot with the most clearance:
-        // the fewest members inside the area (each member counts more than every other shape together), then the
+        // In a boss encounter, and before a cast_members cast lands, a drop with no fully safe spot still goes to the
+        // spot with the most clearance: the fewest members inside the area (each member counts more than every other shape together), then the
         // fewest other shapes (the earlier drops' reach, the effects), then the shallowest depth, the earlier drops'
         // side as the tie-break; only a spot clearly better than where the bearer stands.
-        if (!chosen && InBossEncounter(me, me->GetVictim()))
+        if (!chosen && (carried.Row->Centre == BotHazard::SpellAreaCentre::PlayersAtEnd || InBossEncounter(me, me->GetVictim())))
         {
             size_t const memberEnd = baseShapes + memberShapes.size();
             auto score = [&](float px, float py)

@@ -102,6 +102,12 @@ namespace BotPullApproach
     /// instead of turning back.
     constexpr float WALK_THROUGH_SEC = 1.2f;
     constexpr bool WalksThrough(float radius, float speed) { return speed > 0.0f && 2.0f * radius <= speed * WALK_THROUGH_SEC; }
+    /// The same for a member on its way to its wait point \a waitYd from the area's centre. One that brings a caster into the stack (\a escorting)
+    /// stands at the caster or walks to it, not to the wait point.
+    constexpr bool MemberWalksThrough(bool escorting, bool atWait, float waitYd, float radius, float reach, float speed)
+    {
+        return !escorting && !atWait && waitYd > radius + reach && WalksThrough(radius, speed);
+    }
 
     /// Whether \a point lies in one of \a grounds.
     inline bool InGround(Point point, std::vector<Threat> const& grounds)

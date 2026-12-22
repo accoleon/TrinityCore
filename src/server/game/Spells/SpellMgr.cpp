@@ -5447,6 +5447,15 @@ void SpellMgr::LoadSpellInfoCorrections()
         });
     });
 
+    // Reposition (Bonded Beasttamer): the jump beside a random player triggers no Shoot at that player, the next Shoot is a full cast at the victim
+    ApplySpellFix({ 1266207 }, [](SpellInfo* spellInfo)
+    {
+        ApplySpellEffectFix(spellInfo, EFFECT_0, [](SpellEffectInfo* spellEffectInfo)
+        {
+            spellEffectInfo->TriggerSpell = 0;
+        });
+    });
+
     // Horde / Alliance switch (BG mercenary system)
     ApplySpellFix({ 195838, 195843 }, [](SpellInfo* spellInfo)
     {

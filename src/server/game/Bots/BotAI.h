@@ -149,6 +149,8 @@ public:
     void UpdateAI(uint32 diff) override;
     /// Whether this bot holds an accepted escort order on \a caster (`UpdateCasterEscort`).
     bool EscortsCaster(ObjectGuid caster) const;
+    /// Whether the last tick's movement was the caster escort's (`UpdateCasterEscort`), not a walk to a wait point.
+    bool Escorting() const { return _escorting; }
     /// The interval the non-combat layers of `UpdateAI` run on (`Bot.AI.SlowLayerIntervalMs`, 0: every tick).
     static uint32 SlowLayerIntervalMs();
     /// `Unit::Kill` hands the bot's death to `Combat.death.died` - the killer where the core decides

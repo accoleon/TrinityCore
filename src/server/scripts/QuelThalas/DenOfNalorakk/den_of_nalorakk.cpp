@@ -540,24 +540,46 @@ class spell_den_of_nalorakk_earthquake : public SpellScript
     }
 };
 
-// areatrigger 38933 (Earthquake 1247366, 30 s): the players inside have Earthquake 1247367 from Nanea.
+// areatrigger 38933 (Earthquake 1247366, 30 s): the players inside have Earthquake 1247367 from Nanea, from half a second after the
+// landing on: a player it lands on takes its first tick 1.5 s after the landing.
 struct at_den_of_nalorakk_earthquake : AreaTriggerAI
 {
     using AreaTriggerAI::AreaTriggerAI;
 
-    void OnUnitEnter(Unit* unit) override
+    void OnUpdate(uint32 diff) override
     {
-        Unit* caster = at->GetCaster();
-        if (!caster || !unit->IsPlayer())
+        if (!_armsInMs)
             return;
 
-        caster->CastSpell(unit, SPELL_EARTHQUAKE_AURA, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+        _armsInMs -= std::min(diff, _armsInMs);
+        if (_armsInMs)
+            return;
+
+        GuidUnorderedSet const inside = at->GetInsideUnits();
+        for (ObjectGuid const& guid : inside)
+            if (Unit* unit = ObjectAccessor::GetUnit(*at, guid))
+                Shake(unit);
+    }
+
+    void OnUnitEnter(Unit* unit) override
+    {
+        if (!_armsInMs)
+            Shake(unit);
     }
 
     void OnUnitExit(Unit* unit, AreaTriggerExitReason /*reason*/) override
     {
         unit->RemoveAurasDueToSpell(SPELL_EARTHQUAKE_AURA, at->GetCasterGuid());
     }
+
+private:
+    void Shake(Unit* unit)
+    {
+        if (Unit* caster = at->GetCaster(); caster && unit->IsPlayer())
+            caster->CastSpell(unit, SPELL_EARTHQUAKE_AURA, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+    }
+
+    uint32 _armsInMs = 500;
 };
 
 // 1309925 - Volatile Totem (Loa Speaker Nanea): three Volatile Totems 272074 (1309924) around her.
