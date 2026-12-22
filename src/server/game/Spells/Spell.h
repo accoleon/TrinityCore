@@ -556,6 +556,8 @@ class TC_GAME_API Spell
         void _handle_finish_phase();
 
         SpellCastResult CheckItems(int32* param1, int32* param2) const;
+        /// The equipped weapon a temporary enchant cast on its caster with no item goes to (Rite of Sanctification 433568): the main hand, else the off hand.
+        Item* GetCasterWeaponToEnchant() const;
         SpellCastResult CheckRange(bool strict) const;
         SpellCastResult CheckPower() const;
         SpellCastResult CheckItemBonusListGroupStep(SpellEffectInfo const& spellEffectInfo, Item const* item,

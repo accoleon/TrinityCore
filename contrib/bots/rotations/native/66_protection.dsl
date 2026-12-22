@@ -15,6 +15,8 @@ include _shared/leaving_paladin.dsl
 #    death or a cancelled aura removes, and nothing else in this rotation recasts it.
 when knows(465) and ready(465) and not has_aura(465) -> cast 465 self
 
+include _shared/lightsmith_rite.dsl
+
 # 2. Taunts: own target, off target (Hand of Reckoning 62124 is the class taunt).
 include _kits/taunt_loose.dsl
 include _kits/taunt_peel.dsl

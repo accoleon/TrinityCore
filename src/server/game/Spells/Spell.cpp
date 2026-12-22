@@ -7757,6 +7757,17 @@ SpellCastResult Spell::CheckPower() const
     return SPELL_CAST_OK;
 }
 
+Item* Spell::GetCasterWeaponToEnchant() const
+{
+    if (Player const* player = m_caster->ToPlayer())
+        for (uint8 slot : { EQUIPMENT_SLOT_MAINHAND, EQUIPMENT_SLOT_OFFHAND })
+            if (Item* item = player->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
+                if (item->IsFitToSpellRequirements(m_spellInfo))
+                    return item;
+
+    return nullptr;
+}
+
 SpellCastResult Spell::CheckItems(int32* param1 /*= nullptr*/, int32* param2 /*= nullptr*/) const
 {
     Player* player = m_caster->ToPlayer();
@@ -8095,6 +8106,8 @@ SpellCastResult Spell::CheckItems(int32* param1 /*= nullptr*/, int32* param2 /*=
             case SPELL_EFFECT_ENCHANT_ITEM_TEMPORARY:
             {
                 Item* item = m_targets.GetItemTarget();
+                if (!item && spellEffectInfo.TargetA.GetTarget() == TARGET_UNIT_CASTER)
+                    item = GetCasterWeaponToEnchant();
                 if (!item)
                     return SPELL_FAILED_ITEM_NOT_FOUND;
                 // Not allow enchant in trade slot for some enchant type

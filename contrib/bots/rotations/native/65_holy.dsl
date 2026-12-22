@@ -25,6 +25,7 @@ when knows(1044) and ready(1044) and in_combat -> cast 1044 first(party_members,
 when knows(1044) and ready(1044) and in_combat and held_in_strike and knows(305394) -> cast 1044 first(party_members, distance <= 40 and held_in_strike and not is_self)
 when held_in_strike and knows(1044) and ready(1044) -> cast 1044 self
 when knows(1044) and ready(1044) and in_combat -> cast 1044 first(party_members, distance <= 40 and held_in_strike)
+include _shared/lightsmith_rite.dsl
 
 # step 0: 96231 Rebuke
 # Roadmap item 269: the peel. The engine's class-taunt switch is gone - this is the tank's own

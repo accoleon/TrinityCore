@@ -2661,11 +2661,14 @@ void Spell::EffectEnchantItemTmp()
     if (effectHandleMode != SPELL_EFFECT_HANDLE_HIT_TARGET)
         return;
 
-    if (!itemTarget)
-        return;
-
     Player* player = m_caster->ToPlayer();
     if (!player)
+        return;
+
+    if (!itemTarget && unitTarget == player && !m_targets.GetItemTarget())
+        itemTarget = GetCasterWeaponToEnchant();
+
+    if (!itemTarget)
         return;
 
     uint32 enchant_id = effectInfo->MiscValue;

@@ -45,7 +45,8 @@ include _kits/defend_hp.dsl 108271 42 35
 # step 2: 462854 Skyfury
 when knows(462854) and self_level >= 16 and ready(462854) and any(party_members, hp_pct > 0 and distance <= 40 and not has_aura(462854)) and not weapon_imbued(462854) and not poison_class_up(462854) and not heal_not_needed(462854) and not dot_still_running(462854) -> cast 462854
 # step 3: 192106 Lightning Shield
-include _kits/buff.dsl 192106 9
+# In and out of combat: Instinctive Imbuements 1270350 makes the shield give 3% of the primary stat, so it is up before a pull.
+when knows(192106) and self_level >= 9 and ready(192106) and not has_aura(192106) -> cast 192106 self
 # step 4: 318038 Flametongue Weapon
 # The gate's id is the *enchant* spell (334294 = SPELL_SHAMAN_FLAMETONGUE_WEAPON_ENCHANT), not the
 # spell cast here: the client data carries no relation from 318038 to it (318038's only effect is a

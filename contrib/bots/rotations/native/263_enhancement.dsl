@@ -39,7 +39,8 @@ when knows(470411) and self_level >= 10 and ready(470411) and victim and in_comb
 # step 4: 462854 Skyfury
 when knows(462854) and self_level >= 16 and ready(462854) and any(party_members, hp_pct > 0 and distance <= 40 and not has_aura(462854)) and not weapon_imbued(462854) and not poison_class_up(462854) and not heal_not_needed(462854) and not dot_still_running(462854) -> cast 462854
 # step 5: 192106 Lightning Shield
-include _kits/buff.dsl 192106 9
+# In and out of combat: Instinctive Imbuements 1270350 makes the shield give 3% of the primary stat, so it is up before a pull.
+when knows(192106) and self_level >= 9 and ready(192106) and not has_aura(192106) -> cast 192106 self
 # step 6: 33757 Windfury Weapon
 # The gate's id is the *enchant* spell (334302 = SPELL_SHAMAN_WINDFURY_ENCHANTMENT), not the spell
 # cast here: the client data carries no relation from 33757 to it (33757's only effect is a bare

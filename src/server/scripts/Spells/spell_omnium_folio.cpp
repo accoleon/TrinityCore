@@ -84,6 +84,10 @@ enum Spells : uint32
 // finder reference kill, where an unmodified Core Rune hit is 3018-3020 (977 * 3.09).
 constexpr int32 FOLIO_ITEM_LEVEL = 295;
 
+// The item level the stat runes' share of the power (effect 2) scales at, fitted to logged character sheets: one application gives
+// 93 to 94 rating (0.55 * 170); RandPropPoints gives 0.55 at 306 and 307 only.
+constexpr int32 FOLIO_RATING_ITEM_LEVEL = 306;
+
 // The Core Rune and the Lingering spells search their targets within this radius (1286970 radius index 11).
 constexpr float RUNE_RADIUS = 45.0f;
 
@@ -275,7 +279,8 @@ class spell_omnium_folio_power : public AuraScript
     void CalcAmount(AuraEffect const* aurEff, SpellEffectValue& amount, bool& canBeRecalculated) const
     {
         canBeRecalculated = false;
-        amount = std::round(aurEff->GetSpellEffectInfo().CalcBaseValue(GetCaster(), nullptr, 0, FOLIO_ITEM_LEVEL));
+        int32 const itemLevel = aurEff->GetEffIndex() == EFFECT_2 ? FOLIO_RATING_ITEM_LEVEL : FOLIO_ITEM_LEVEL;
+        amount = std::round(aurEff->GetSpellEffectInfo().CalcBaseValue(GetCaster(), nullptr, 0, itemLevel));
     }
 
     void Register() override
