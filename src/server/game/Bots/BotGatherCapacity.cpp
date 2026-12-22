@@ -110,6 +110,8 @@ namespace
     constexpr double MIN_ENTRY_CREATURE_SEC = 3.0;
     // An entry without a measured spike counts SPIKE_RATE_SEC of its mean damage on the other members.
     constexpr double SPIKE_RATE_SEC = 10.0;
+    // An area cast with this radius reaches every member of the party wherever it fights.
+    constexpr float PARTY_CAST_YD = 40.0f;
     // A fight is one observation of an entry's spike, however many creatures or seconds it held: it moves the row by 1/(n + 1) of
     // the difference, n the fights behind the row, at most SPIKE_FIGHTS_MAX. A row taken over from another key stands for at most
     // SPIKE_FIGHTS_PRIOR of them, and one with fewer than SPIKE_FIGHTS_MIN counts as not measured. The rows are every
@@ -416,6 +418,34 @@ namespace
         return out;
     }
 
+    /// Whether \a creature repeats a cast (SmartAI) that damages every enemy within PARTY_CAST_YD of it, itself or by its aura's ticks: no
+    /// member of the party stands outside it.
+    bool StrikesWholeParty(Creature const* creature)
+    {
+        auto const damages = [](SpellInfo const* info)
+        {
+            return info && (info->HasEffect(SPELL_EFFECT_SCHOOL_DAMAGE) || info->HasEffect(SPELL_EFFECT_HEALTH_LEECH));
+        };
+        for (SmartScriptHolder const& holder : sSmartScriptMgr->GetScript(int32(creature->GetEntry()), SMART_SCRIPT_TYPE_CREATURE))
+        {
+            if (holder.event.type != SMART_EVENT_UPDATE_IC || holder.action.type != SMART_ACTION_CAST)
+                continue;
+            SpellInfo const* const info = sSpellMgr->GetSpellInfo(holder.action.cast.spell, DIFFICULTY_NONE);
+            if (!info)
+                continue;
+            for (SpellEffectInfo const& effect : info->GetEffects())
+            {
+                if (effect.TargetB.GetTarget() != TARGET_UNIT_SRC_AREA_ENEMY || effect.CalcRadius(nullptr, SpellTargetIndex::TargetB).Max < PARTY_CAST_YD)
+                    continue;
+                if (effect.IsEffect(SPELL_EFFECT_SCHOOL_DAMAGE) || effect.IsEffect(SPELL_EFFECT_HEALTH_LEECH) || effect.IsAura(SPELL_AURA_PERIODIC_DAMAGE)
+                    || effect.IsAura(SPELL_AURA_PERIODIC_LEECH)
+                    || (effect.IsAura(SPELL_AURA_PERIODIC_TRIGGER_SPELL) && damages(sSpellMgr->GetSpellInfo(effect.TriggerSpell, DIFFICULTY_NONE))))
+                    return true;
+            }
+        }
+        return false;
+    }
+
     /// What the enrages on \a creature that a dispel takes off make of its damage (1: none).
     double Enraged(Creature const* creature)
     {
@@ -458,6 +488,8 @@ namespace
             double const tankRate = (fit.InflowPerHealth > 0.0 ? fit.InflowPerHealth : seedPerHealth) * double(creature->GetMaxHealth());
             GuessIncoming(target, tankRate, tankRate * otherPerTank);
         }
+        if (StrikesWholeParty(creature))
+            target.PartySpike = target.Spike;
         return target;
     }
 
@@ -555,6 +587,7 @@ namespace
         double Need = 0.0;              // the healing from other members that loss asks for a second
         double Heal = 0.0;              // the healing capacity
         double OomSec = -1.0;
+        bool PartySpikes = false;       // two creatures whose casts strike every member meet in it (`PartySpikesMeet`)
         std::size_t Summoned = 0;       // the creatures those of the set summon before it is killed
         CastCount Casts;                // what becomes of the interruptible casts to the projected kill
     };
@@ -641,7 +674,8 @@ namespace
                 afterOom = out.Heal * regen / spend;
             }
         }
-        if (!kill.Killed)
+        out.PartySpikes = PartySpikesMeet(targets, LethalSpike(bodies), d1);
+        if (!kill.Killed || out.PartySpikes)
         {
             out.Min = 0.0;
             return out;
@@ -701,7 +735,10 @@ namespace
             out.KillSec = alone.KillSec;
         }
         if (out.Chance <= fit.MaxChance * fit.Scale)
+        {
             out.Min = -1.0;
+            out.PartySpikes = false;
+        }
         else if (out.Min < 0.0)
             out.Min = out.KillSec;
         return out;
@@ -841,7 +878,7 @@ double BotGatherCapacity::PullCost(BotInstanceController& controller, Player* ta
 }
 
 bool BotGatherCapacity::FitsBeside(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run,
-    std::vector<Creature*> const& fighting, std::vector<Creature*> const& next, double& killSec, Position const* place, double* survSec)
+    std::vector<Creature*> const& fighting, std::vector<Creature*> const& next, double& killSec, Position const* place, double* survSec, bool* partySpikes)
 {
     Party& party = controller.GatherCapacity().Parties[run.Group];
     SeedModel(party.Fit, tank);
@@ -871,6 +908,8 @@ bool BotGatherCapacity::FitsBeside(BotInstanceController& controller, Player* ta
     killSec = proj.KillSec;
     if (survSec)
         *survSec = proj.Min;
+    if (partySpikes)
+        *partySpikes = proj.PartySpikes;
     return proj.Killed && proj.Min < 0.0;
 }
 
@@ -1259,7 +1298,7 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
         char a[16], b[16];
         candidates << targets.size() + likely << (joined.empty() ? "" : "p") << ':' << Fmt(proj.KillSec, a, sizeof(a)) << '/' << Fmt(proj.Min, b, sizeof(b))
             << (proj.Min >= 0.0 && !proj.Members.empty() ? std::string(1, proj.Members[proj.Weakest].Role) : std::string())
-            << '/' << uint32(std::lround(proj.Chance * 100.0)) << '%' << (pass ? "+" : "-") << ' ';
+            << '/' << uint32(std::lround(proj.Chance * 100.0)) << '%' << (proj.PartySpikes ? "spikes" : "") << (pass ? "+" : "-") << ' ';
         if (first || pass)
         {
             chosenSet = taken;

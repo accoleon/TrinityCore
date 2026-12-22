@@ -325,14 +325,18 @@ void BotRotationMgr::PlanDispelOrders(BotInstanceController& controller, Map* ma
     BotOrder::EmitChanges(controller.OrderBoard(), map);
 }
 
-BotRotationMgr::AuraLoss BotRotationMgr::AuraLossOf(Player* bot, uint32 dispelType) const
+BotRotationMgr::AuraLoss BotRotationMgr::AuraLossOf(Player* bot, uint32 dispelType, uint32 schoolMask) const
 {
     AuraLoss out;
     float const maxHealth = float(std::max<uint64>(1, bot->GetMaxHealth()));
     out.LowestPct = bot->GetHealthPct();
     std::vector<HostilePeriodicTick> ticks;
     CollectHostilePeriodicTicks(bot, BOT_AURA_LOSS_MAX_MS, ticks);
-    std::erase_if(ticks, [&](HostilePeriodicTick const& tick) { return dispelType && tick.Effect->GetSpellInfo()->Dispel != dispelType; });
+    std::erase_if(ticks, [&](HostilePeriodicTick const& tick)
+    {
+        SpellInfo const* const info = tick.Effect->GetSpellInfo();
+        return (dispelType && info->Dispel != dispelType) || (info->GetSchoolMask() & ~schoolMask);
+    });
     if (ticks.empty())
         return out;
 

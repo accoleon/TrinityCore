@@ -58,6 +58,9 @@ namespace BotGatherProjection
     // The projected healing is a mean, so an empty projected pool is not a death; a pool this many maximums below empty is: the members
     // cannot be healed through the fight.
     constexpr double POOL_DEFICIT = 1.0;
+    // Casts that strike every member at once and land together leave the healer no one to choose: a member keeps its health and what it is
+    // healed meanwhile, together this many maximums.
+    constexpr double PARTY_SPIKE_POOLS = 1.5;
     // The party lives through a fight while the chance of a death over all of it stays under this.
     constexpr double MAX_DEATH_CHANCE = 0.25;
     // A pull brought to a fight has less to gain: it saves the last creatures' seconds, which a wipe costs several times over.
@@ -105,11 +108,13 @@ namespace BotGatherProjection
     /// spike it takes from one member alone (unhealed: what decides whom the party strikes first), the second after the first creature fights at which it is in the fight (0 = drawn first), and whether the tank draws it. A drawn creature hits the tank at DRAW_TANK_SHARE and is
     /// out of the party's reach until the stand; one the party already fights is in reach from its arrival at its full rates. Its rates hold no
     /// damage of its interruptible casts: \a Casts are walked one by one (`CastClock`). \a MaxHealth bounds what a heal gives back. \a Summons: the health the party has to
-    /// deal with besides its own (what a summoned creature hits for is in its summoner's rates).
+    /// deal with besides its own (what a summoned creature hits for is in its summoner's rates). \a PartySpike: its spike when one of its casts
+    /// takes it from every member at once, else 0.
     struct Target { double Health = 0.0; uint32 Entry = 0; double Tank = 0.0; double Other = 0.0; double Spike = 0.0; double ArriveSec = 0.0; bool Drawn = true; double MaxHealth = 0.0; std::vector<EnemyCast> Casts; std::vector<Summon> Summons;
         std::vector<BotEnrageRules::DeathEnrage> Enrages;   // what its death gives the others
         double Stacks = 0.0;                                // the enrage it carries
         double StackBonus = 0.0;                            // of its damage, a stack
+        double PartySpike = 0.0;
 
         double Enraged() const { return 1.0 + Stacks * StackBonus; }
     };
@@ -381,6 +386,25 @@ namespace BotGatherProjection
             if (!body.Tank && (least <= 0.0 || body.MaxPool < least))
                 least = body.MaxPool;
         return least;
+    }
+
+    /// Whether two of \a targets whose casts strike every member at once stand in the fight together, and their two spikes take
+    /// PARTY_SPIKE_POOLS times \a pool (the least maximum health of a member other than the tank). The one there first is gone when the party,
+    /// with \a d1 damage a second on it alone, has it dead before the other arrives.
+    inline bool PartySpikesMeet(std::vector<Target> const& targets, double pool, double d1)
+    {
+        for (std::size_t i = 0; i < targets.size(); ++i)
+            for (std::size_t j = i + 1; j < targets.size(); ++j)
+            {
+                if (targets[i].PartySpike <= 0.0 || targets[j].PartySpike <= 0.0 || targets[i].PartySpike + targets[j].PartySpike < PARTY_SPIKE_POOLS * pool)
+                    continue;
+                bool const inOrder = targets[i].ArriveSec <= targets[j].ArriveSec;
+                Target const& there = targets[inOrder ? i : j];
+                Target const& comes = targets[inOrder ? j : i];
+                if (d1 <= 0.0 || there.ArriveSec + there.Health / d1 > comes.ArriveSec)
+                    return true;
+            }
+        return false;
     }
 
     /// Steps \a fight for its members: each creature alive

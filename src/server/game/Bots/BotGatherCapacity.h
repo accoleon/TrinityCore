@@ -225,9 +225,10 @@ public:
     static double PullCost(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run, Creature const* creature);
     /// Whether \a tank's party lives through the \a next pack brought to the creatures it is \a fighting: the fighting ones at the
     /// health they have, the next ones after the tank's walk to them and the draw, the members' pools as they are now.
-    /// \a killSec: the projected kill; \a survSec: the second the chance of a death passes what the party lives with (-1: it does not).
+    /// \a killSec: the projected kill; \a survSec: the second the chance of a death passes what the party lives with (-1: it does not);
+    /// \a partySpikes: whether two creatures whose casts strike every member would meet, which no projection passes.
     static bool FitsBeside(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run, std::vector<Creature*> const& fighting,
-        std::vector<Creature*> const& next, double& killSec, Position const* place = nullptr, double* survSec = nullptr);
+        std::vector<Creature*> const& next, double& killSec, Position const* place = nullptr, double* survSec = nullptr, bool* partySpikes = nullptr);
     /// Whether \a tank's party lives through the fight it is in or draws now (the open decision's living creatures and what fights
     /// the party) with a creature of \a entry, not on the map yet, that joins it in \a arriveSec, at the
     /// stand while a gather is drawn, from the health the members have.

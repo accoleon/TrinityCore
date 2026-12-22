@@ -140,7 +140,7 @@ namespace BotRotationDsl
         G_ElemRemainingMs,
         // element fields (the `party_members` and `own_auras` elements)
         G_ElemMana, G_ElemIsSelf, G_ElemIsHarmful, G_ElemDispelType,
-        G_ElemDispellable, G_ElemDispellableDot,
+        G_ElemDispellable, G_ElemDispellableDot, G_ElemPhysicalAuraLowestPct,
         // `role` and `is_casting` are element fields too (`party_members` carries both): the name
         // maps to the element kind and `GateValue` answers the bot's own value with no element,
         // exactly like `max_hp`/`G_ElemMaxHp`. Without this a `role`/`is_casting` inside

@@ -485,7 +485,7 @@ void BotRotationMgr::PlanDefensiveOrders(BotInstanceController& controller, Map*
             .UInt("caster_guid", need.Caster.GetCounter()).UInt("driver_spell", need.Spell)
             .Real("projected_pct", need.ProjectedPct).Real("lowest_pct", need.LowestPct).Bool("died", need.Died)
             .Bool("covered", need.CoveredUntilMs && !BotOrder::After(need.LandMs, need.CoveredUntilMs))
-            .Bool("own_standing", need.OwnStanding).Bool("no_defensive", need.NoDefensive).UInt("orders", need.Orders)
+            .Bool("own_standing", need.OwnStanding).Bool("no_defensive", need.NoDefensive).Str("none_why", need.NoDefensive ? need.NoneWhy : "").UInt("orders", need.Orders)
             .UInt("order_id", need.Order).Str("order_state", order ? BotOrder::StateName(order->State) : "")
             .Str("order_reason", order ? BotOrder::ReasonName(order->Why) : "").UInt("spell", order ? order->Spell : 0)
             .Int("fired_lead_ms", order && order->Defense.FiredMs ? BotOrder::Diff(order->Defense.LandMs, order->Defense.FiredMs) : 0)

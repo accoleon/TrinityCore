@@ -1014,9 +1014,10 @@ public:
     /// once (`BotDispelPlan::SelfCureFirst`): no damage window keeps it.
     bool SelfCureDue(Player* bot, Group const* group, uint32 spell) const;
     /// What the enemy periodic damage on \a bot of \a dispelType (0: any) takes until each aura ends or the dispel plan expects it
-    /// gone, % of its maximum health, and the lowest health % it is left with, the party's healing counted.
+    /// gone, % of its maximum health, and the lowest health % it is left with, the party's healing counted. \a schoolMask: only the ticks
+    /// that hold no other school.
     struct AuraLoss { float LossPct = 0.0f; float LowestPct = 100.0f; };
-    AuraLoss AuraLossOf(Player* bot, uint32 dispelType = 0) const;
+    AuraLoss AuraLossOf(Player* bot, uint32 dispelType = 0, uint32 schoolMask = SPELL_SCHOOL_MASK_ALL) const;
     /// Whether a known hit, or the periodic damage already on \a member, takes health from it: low health alone kills nobody.
     bool LossAhead(Player* member) const;
     /// What one hit of \a spellId by \a caster takes from \a member now, in percent of its maximum health: after its standing

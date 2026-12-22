@@ -1,0 +1,28 @@
+ks 24 feast deaths 39 pairs 0
+ks 20 feast deaths 24 pairs 3
+    ('ks-ka', [473, 574], [541, 678], 'feast deaths', 2, 'later', 2, [])
+    ('ks-kd', [491, 588], [552, 752], 'feast deaths', 2, 'later', 3, [])
+    ('ks-kc', [673, 727], [677, 727], 'feast deaths', 2, 'later', 3, [(655.3, 'pull', {'result': 'cleared'}), (659.3, 'pull', {'result': 'pulling', 'picker': 'engaged', 'entry': 241808, 'name': 'Territorial Matriarch'}), (671.4, 'pull', {'result': 'cleared'}), (671.4, 'pull', {'result': 'pulling', 'picker': 'route', 'entry': 241814, 'name': 'Earthwhisper Tender'})])
+ky 24 feast deaths 25 pairs 9
+    ('ky-qa', [586, 713], [669, 782], 'feast deaths', 1, 'later', 1, [(658.6, 'pull', {'result': 'cleared'}), (658.6, 'pull', {'result': 'pulling', 'picker': 'route', 'entry': 241813, 'name': 'Thornclaw Gatherer'})])
+    ('ky-oa', [437, 508], [477, 508], 'feast deaths', 0, 'later', 5, [(454.1, 'pull', {'result': 'cleared'}), (458.1, 'pull', {'result': 'pulling', 'picker': 'engaged', 'entry': 245855, 'name': 'Spirit of Hunger'}), (472.5, 'pull', {'result': 'cleared'}), (472.6, 'pull', {'result': 'pulling', 'picker': 'route', 'entry': 241813, 'name': 'Thornclaw Gatherer'})])
+    ('ky-qb', [499, 589], [551, 589], 'feast deaths', 5, 'later', 5, [])
+    ('ky-qb', [668, 715], [673, 715], 'feast deaths', 1, 'later', 3, [(671.1, 'chain', {'result': 'target', 'entry': 245855, 'name': 'Spirit of Hunger', 'chain': 1060})])
+    ('ky-ob', [315, 340], [320, 340], 'feast deaths', 0, 'later', 5, [(312.9, 'chain', {'result': 'draw_failed', 'entry': 245855, 'name': 'Spirit of Hunger', 'chain': 21}), (313.0, 'chain', {'result': 'draw_failed', 'entry': 245855, 'name': 'Spirit of Hunger', 'chain': 21}), (313.1, 'chain', {'result': 'draw_failed', 'entry': 245855, 'name': 'Spirit of Hunger', 'chain': 21}), (313.2, 'chain', {'result': 'draw_failed', 'entry': 245855, 'name': 'Spirit of Hunger', 'chain': 21}), (313.3, 'chain', {'result': 'draw', 'entry': 245855, 'name': 'Spirit of Hunger', 'chain': 21})])
+    ('ky-oc', [489, 553], [493, 568], 'feast deaths', 2, 'later', 4, [(473.1, 'pull', {'result': 'pulling', 'picker': 'route', 'entry': 241808, 'name': 'Territorial Matriarch'}), (484.8, 'chain', {'result': 'target', 'entry': 245855, 'name': 'Spirit of Hunger', 'chain': 21}), (487.0, 'chain', {'result': 'draw', 'entry': 245855, 'name': 'Spirit of Hunger', 'chain': 21})])
+    ('ky-od', [685, 844], [715, 844], 'feast deaths', 4, 'later', 0, [])
+    ('ky-od', [922, 984], [922, 984], 'feast deaths', 3, 'later', 1, [(901.0, 'pull', {'result': 'gave_up', 'why': 'engaged_elsewhere', 'entry': 245855, 'name': 'Spirit of Hunger'}), (901.0, 'pull', {'result': 'pulling', 'picker': 'engaged', 'entry': 245567, 'name': 'Starvation Effigy'}), (911.9, 'pull', {'result': 'cleared'}), (915.9, 'pull', {'result': 'pulling', 'picker': 'route', 'entry': 241813, 'name': 'Thornclaw Gatherer'})])
+    ('ky-od', [389, 461], [390, 461], 'feast deaths', 3, 'later', 0, [(387.7, 'chain', {'result': 'member_to_puller', 'entry': 245855, 'chain': 21})])
+ky 20 feast deaths 19 pairs 7
+    ('ky-na', [459, 522], [460, 522], 'feast deaths', 4, 'later', 4, [(448.1, 'pull', {'result': 'pulling', 'picker': 'route', 'entry': 241813, 'name': 'Thornclaw Gatherer'})])
+    ('ky-na', [1209, 1223], [1214, 1368], 'feast deaths', 0, 'later', 2, [])
+    ('ky-pb', [163, 246], [194, 323], 'feast deaths', 0, 'later', 0, [])
+    ('ky-pc', [169, 245], [195, 339], 'feast deaths', 1, 'later', 1, [])
+    ('ky-pc', [169, 245], [193, 339], 'feast deaths', 1, 'later', 1, [])
+    ('ky-pc', [193, 339], [195, 339], 'feast deaths', 5, 'later', 1, [])
+    ('ky-pd', [167, 258], [246, 296], 'feast deaths', 0, 'later', 0, [])
+jx 24 feast deaths 9 pairs 4
+    ('jx-wa', [359, 433], [372, 440], 'feast deaths', 2, 'later', 0, [(348.8, 'pull', {'result': 'pulling', 'picker': 'route', 'entry': 241813, 'name': 'Thornclaw Gatherer'})])
+    ('jx-wd', [355, 441], [374, 576], 'feast deaths', 2, 'later', 0, [])
+    ('jx-we', [345, 428], [377, 496], 'feast deaths', 1, 'later', 1, [])
+    ('jx-wc', [576, 688], [599, 688], 'feast deaths', 2, 'later', 2, [(575.1, 'pull', {'result': 'gave_up', 'why': 'engaged_elsewhere', 'entry': 241816, 'name': 'Keen-Eyed Striker'}), (575.1, 'pull', {'result': 'pulling', 'picker': 'engaged', 'entry': 245855, 'name': 'Spirit of Hunger'}), (582.6, 'pull', {'result': 'cleared'}), (582.6, 'pull', {'result': 'pulling', 'picker': 'route', 'entry': 241816, 'name': 'Keen-Eyed Striker'})])

@@ -1260,6 +1260,49 @@ class spell_den_of_nalorakk_rumbling_ward : public AuraScript
     }
 };
 
+// 245855 - Spirit of Hunger, a SmartAI creature: its Starvation Effigies 245567 go when it dies, and when its fight ends without its
+// death. An effigy left behind would keep casting Insatiable Hunger for the rest of its three minutes.
+struct npc_den_of_nalorakk_spirit_of_hunger : public SmartAI
+{
+    npc_den_of_nalorakk_spirit_of_hunger(Creature* creature) : SmartAI(creature), _summons(creature) { }
+
+    void JustSummoned(Creature* summon) override
+    {
+        SmartAI::JustSummoned(summon);
+        _summons.Summon(summon);
+    }
+
+    void SummonedCreatureDespawn(Creature* summon) override
+    {
+        SmartAI::SummonedCreatureDespawn(summon);
+        _summons.Despawn(summon);
+    }
+
+    void JustDied(Unit* killer) override
+    {
+        SmartAI::JustDied(killer);
+        DespawnEffigies("died");
+    }
+
+    void EnterEvadeMode(EvadeReason why) override
+    {
+        SmartAI::EnterEvadeMode(why);
+        DespawnEffigies("evaded");
+    }
+
+private:
+    void DespawnEffigies(char const* why)
+    {
+        if (_summons.empty())
+            return;
+        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Spirit of Hunger {} {}: {} Starvation Effigies go with it", GameTime::GetGameTimeMS(),
+            me->GetInstanceId(), me->GetGUID().ToString(), why, _summons.size());
+        _summons.DespawnAll();
+    }
+
+    SummonList _summons;
+};
+
 // 1238687 - Feast of Misery (Spirit of Hunger): the cast puts the periodic aura on every player within 60 yd; each tick
 // the Spirit casts 1238725 (health leech) at that player. The aura's trigger (named by SpellMgr's correction) would be
 // cast by the player, so the aura script casts it from the Spirit. The cast's target count is logged at INFO on scripts.nalorakk, a refused leech too.
@@ -1593,6 +1636,7 @@ void AddSC_den_of_nalorakk()
     RegisterGameObjectAI(go_den_of_nalorakk_barrel_of_apples);
     RegisterDenOfNalorakkCreatureAI(npc_den_of_nalorakk_offering);
     RegisterDenOfNalorakkCreatureAI(npc_den_of_nalorakk_berry_striker);
+    RegisterDenOfNalorakkCreatureAI(npc_den_of_nalorakk_spirit_of_hunger);
     RegisterDenOfNalorakkCreatureAI(npc_den_of_nalorakk_loa_speaker_nanea);
     RegisterSpellScript(spell_den_of_nalorakk_earthquake);
     RegisterAreaTriggerAI(at_den_of_nalorakk_earthquake);

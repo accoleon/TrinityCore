@@ -323,6 +323,7 @@ namespace BotDefensivePlan
         uint32 CoveredUntilMs = 0;      // an external covered the member when last seen
         bool OwnStanding = false;       // a defensive of the member's own already stood over the landing
         bool NoDefensive = false;       // the last plan found no defensive ready by the hit
+        std::string NoneWhy;            // ... and what kept each of the member's: `<spell>:refused|kept|not_ready(<ms>)`
         uint32 Planned = 0;             // `Hit::Planned`
         uint64 Order = 0;               // the last order given for it
         uint32 Orders = 0;              // the orders given for it

@@ -336,6 +336,9 @@ GATES.update({
     "dispellable":                 ("bool", 1),
     # a `party_members` element carries a harmful aura of dispel type N, dispellable now, that deals periodic damage
     "dispellable_dot":             ("bool", 1),
+    # the lowest health % the enemies' physical periodic damage on a `party_members` element (bleeds) leaves it, the healing it
+    # receives counted; 100 without any
+    "physical_aura_lowest_pct":    ("int",  0),
     # item 995: a `party_members` element's predicted incoming damage within N ms (% of its max health)
     "incoming_pct":                ("int",  1),
     # item 1033 phase C: the survival projection's consumers (`Bot.Timeline.ExternalReserve|PredictedDefensive|GroupCooldown`;
@@ -415,7 +418,7 @@ ELEMENT_FIELDS: frozenset[str] = frozenset((
     "hp", "max_hp", "hp_pct", "guid", "alive", "mana",
     "is_self", "is_harmful", "role", "is_casting",
     # the element's aura / cast
-    "spell_id", "stacks", "remaining_ms", "dispel_type", "dispellable", "dispellable_dot",
+    "spell_id", "stacks", "remaining_ms", "dispel_type", "dispellable", "dispellable_dot", "physical_aura_lowest_pct",
     # item 810: a target block's candidate (the target layer's source answers them)
     "distance", "pack", "is_objective", "incoming_pct",
     # a party member's projection

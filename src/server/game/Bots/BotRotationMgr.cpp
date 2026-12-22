@@ -1183,6 +1183,9 @@ namespace BotRotationDsl
         { "dispellable",             G_ElemDispellable,      true, 1 },
         // A `party_members` element carries a harmful aura of dispel type N, dispellable now, that deals periodic damage.
         { "dispellable_dot",         G_ElemDispellableDot,   true, 1 },
+        // `physical_aura_lowest_pct`: the lowest health % the enemies' physical periodic damage on a `party_members` element (bleeds) leaves
+        // it, the healing it receives counted (`AuraLossOf`); 100 without any.
+        { "physical_aura_lowest_pct", G_ElemPhysicalAuraLowestPct, true },
         { "hp",                      G_ElemHp,               true  },
         { "max_hp",                  G_ElemMaxHp,            true  },
         { "hp_pct",                  G_ElemHpPct,            true  },
@@ -3898,6 +3901,14 @@ namespace BotRotationDsl
                     }
                     Unit* const holder = (element && element->Unit) ? element->Unit : bot;
                     return Value::Num(HasDispellableOfType(holder, DispelType(type), bot) ? 1 : 0);
+                }
+                case G_ElemPhysicalAuraLowestPct:
+                {
+                    Player* const member = Object::ToPlayer(element && element->Unit ? element->Unit : static_cast<Unit*>(bot));
+                    if (!member)
+                        return Value::Num(100);
+                    BotRotationMgr::AuraLoss const loss = sBotRotationMgr->AuraLossOf(member, 0, SPELL_SCHOOL_MASK_NORMAL);
+                    return Value::Num(loss.LossPct > 0.0f ? int64(loss.LowestPct) : 100);
                 }
                 case G_ElemDispellableDot:
                 {

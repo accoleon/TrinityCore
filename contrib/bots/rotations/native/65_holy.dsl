@@ -42,6 +42,9 @@ include _kits/defend_deadly.dsl 498 26
 include _kits/defend_hp.dsl 498 26 35
 # Divine Shield on the paladin's own deadly projection once Divine Protection is spent, unless Forbearance 25771 forbids it.
 when knows(642) and ready(642) and in_combat and group_members >= 3 and (self_deadly or self_hp_pct <= 20) and not ready(498) and not has_aura(498) and not has_aura(25771) and not defensive_held -> cast 642 self
+# Blessing of Protection 1022 ends a bleed's damage: on a member other than the tank (the immune are not attacked) that is hurt and that
+# its bleeds would kill through the healing it gets. The paladin's own answer is Divine Shield above.
+when knows(1022) and ready(1022) and in_combat and group_members < 10 and any(party_members, alive and role != tank and not is_self and distance <= 40 and hp_pct <= 65 and physical_aura_lowest_pct <= 0) -> cast 1022 first(party_members, alive and role != tank and not is_self and distance <= 40 and hp_pct <= 65 and physical_aura_lowest_pct <= 0)
 # Item 1033: Blessing of Sacrifice on the first member a specific timeline ability (a boss ability, or a hit that alone crosses the floor) makes deadly and no claim covers; melee attrition never earns one. The low-HP row below stays as the emergency.
 # the instance controller's external order: the member it names, with the spell it names
 include _kits/external_assigned.dsl 6940

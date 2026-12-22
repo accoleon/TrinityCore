@@ -674,3 +674,27 @@ TEST_CASE("BotGatherProjection: a pull brought to a fight is judged by a lower c
     }
     CHECK(between);
 }
+
+TEST_CASE("BotGatherProjection: two creatures whose casts strike every member do not meet", "[bots][gather]")
+{
+    auto const spirit = [](double arrive, double health = 40.8e6, double spike = 1268e3)
+    {
+        Target target = Spirit(arrive);
+        target.Health = health;
+        target.Spike = target.PartySpike = spike;
+        return target;
+    };
+    double const pool = LethalSpike(Party(0.6, 0.4));
+    CHECK(pool == Catch::Approx(1.0e6));
+    // One is a fight of its own, with whatever else hits single members.
+    CHECK_FALSE(PartySpikesMeet({ spirit(0.0), Striker(), Striker(), Gatherer() }, pool, 1.0e6));
+    CHECK(PartySpikesMeet({ spirit(0.0), Gatherer(), spirit(10.0) }, pool, 1.0e6));
+    // The order of the creatures in the set does not count, only who is there first.
+    CHECK(PartySpikesMeet({ spirit(10.0), spirit(0.0) }, pool, 1.0e6));
+    // The first is dead before the second arrives.
+    CHECK_FALSE(PartySpikesMeet({ spirit(0.0, 5.0e6), spirit(10.0) }, pool, 1.0e6));
+    CHECK_FALSE(PartySpikesMeet({ spirit(10.0), spirit(0.0, 5.0e6) }, pool, 1.0e6));
+    CHECK(PartySpikesMeet({ spirit(0.0, 5.0e6), spirit(4.0) }, pool, 1.0e6));
+    // At a key where the two together leave a member health, the projection of the healing decides alone.
+    CHECK_FALSE(PartySpikesMeet({ spirit(0.0, 40.8e6, 600e3), spirit(0.0, 40.8e6, 600e3) }, pool, 1.0e6));
+}

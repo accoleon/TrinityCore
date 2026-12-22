@@ -1,0 +1,168 @@
+== logs:24
+  all        n   79 | hp0% 100.00 100.00 100.00 | max/own top 0.91 1.00 1.00 | ticks 4.7 | (lost+abs)/tick k 223 abs 44 | healed/s % 7.14 10.02 13.28 (self 6.6) | other dmg % 0.00 0.00 24.99 | with a defensive 0.54 | effigies 1.00 | lowest 47.72 63.70 73.64
+  alive      n   79 | hp0% 100.00 100.00 100.00 | max/own top 0.91 1.00 1.00 | ticks 4.7 | (lost+abs)/tick k 223 abs 44 | healed/s % 7.14 10.02 13.28 (self 6.6) | other dmg % 0.00 0.00 24.99 | with a defensive 0.54 | effigies 1.00 | lowest 47.72 63.70 73.64
+  class 1    n   19 | hp0% 100.00 100.00 100.00 | max/own top 0.91 1.00 1.00 | ticks 4.8 | (lost+abs)/tick k 235 abs 17 | healed/s % 9.86 12.85 13.95 (self 7.4) | other dmg % 0.00 0.00 0.00 | with a defensive 0.95 | effigies 1.00 | lowest 49.57 65.79 71.18
+  class 2    n    5 | hp0% 86.86 100.00 100.00 | max/own top 0.85 1.00 1.00 | ticks 5.0 | (lost+abs)/tick k 228 abs 48 | healed/s % 8.54 13.49 23.16 (self 8.7) | other dmg % 0.00 28.83 31.44 | with a defensive 0.20 | effigies 1.00 | lowest 44.83 60.71 63.70
+  class 4    n   20 | hp0% 100.00 100.00 100.00 | max/own top 0.91 1.00 1.00 | ticks 4.4 | (lost+abs)/tick k 228 abs 50 | healed/s % 6.93 8.88 11.47 (self 4.5) | other dmg % 0.00 0.00 23.85 | with a defensive 0.70 | effigies 1.00 | lowest 58.02 67.51 73.85
+  class 6    n    3 | hp0% 100.00 100.00 100.00 | max/own top 0.85 1.00 1.00 | ticks 5.0 | (lost+abs)/tick k 260 abs 85 | healed/s % 4.63 5.32 5.32 (self 1.1) | other dmg % 0.00 20.54 20.54 | with a defensive 0.00 | effigies 1.00 | lowest 39.81 50.32 50.32
+  class 7    n   21 | hp0% 97.99 100.00 100.00 | max/own top 0.91 1.00 1.00 | ticks 5.0 | (lost+abs)/tick k 207 abs 40 | healed/s % 5.70 9.08 10.59 (self 8.3) | other dmg % 0.00 0.00 19.13 | with a defensive 0.14 | effigies 1.00 | lowest 44.52 49.03 63.34
+  class 11   n    6 | hp0% 94.95 100.00 100.00 | max/own top 0.80 0.80 0.80 | ticks 4.3 | (lost+abs)/tick k 211 abs 49 | healed/s % 6.23 9.31 12.19 (self 4.4) | other dmg % 0.00 0.00 9.60 | with a defensive 0.67 | effigies 1.00 | lowest 45.14 69.94 71.64
+  class 12   n    5 | hp0% 79.49 100.00 100.00 | max/own top 0.91 0.91 1.00 | ticks 5.0 | (lost+abs)/tick k 167 abs 104 | healed/s % 7.80 11.60 16.11 (self 8.8) | other dmg % 0.00 24.99 125.46 | with a defensive 0.60 | effigies 1.00 | lowest 71.80 73.71 78.42
+== ks:24
+  all        n  148 | hp0% 98.26 100.00 100.00 | max/own top 0.84 0.98 1.00 | ticks 4.6 | (lost+abs)/tick k 211 abs 40 | healed/s % 2.04 5.41 8.09 (self 4.5) | other dmg % 0.00 0.00 0.00 | with a defensive 0.58 | effigies 2.24 | lowest 0.00 19.67 37.54
+  alive      n  106 | hp0% 100.00 100.00 100.00 | max/own top 0.85 0.99 1.00 | ticks 5.0 | (lost+abs)/tick k 207 abs 47 | healed/s % 2.81 5.73 8.55 (self 5.0) | other dmg % 0.00 0.00 0.00 | with a defensive 0.69 | effigies 2.20 | lowest 18.48 31.92 43.04
+  died       n   42 | hp0% 69.12 100.00 100.00 | max/own top 0.69 0.85 0.99 | ticks 3.8 | (lost+abs)/tick k 236 abs 23 | healed/s % 1.09 3.71 6.41 (self 3.3) | other dmg % 0.00 0.00 0.00 | with a defensive 0.31 | effigies 2.33 | lowest 0.00 0.00 0.00
+  died F     n   39 | hp0% 69.12 100.00 100.00 | max/own top 0.69 0.85 0.99 | ticks 3.8 | (lost+abs)/tick k 236 abs 24 | healed/s % 0.74 3.57 5.45 (self 3.0) | other dmg % 0.00 0.00 0.00 | with a defensive 0.28 | effigies 2.38 | lowest 0.00 0.00 0.00
+  class 1    n   44 | hp0% 100.00 100.00 100.00 | max/own top 0.70 1.00 1.00 | ticks 4.7 | (lost+abs)/tick k 196 abs 38 | healed/s % 2.15 5.40 8.09 (self 5.2) | other dmg % 0.00 0.00 0.00 | with a defensive 1.00 | effigies 2.20 | lowest 27.88 40.00 49.78
+  class 2    n   32 | hp0% 100.00 100.00 100.00 | max/own top 0.72 0.84 0.99 | ticks 4.7 | (lost+abs)/tick k 222 abs 38 | healed/s % 2.37 4.93 10.50 (self 6.1) | other dmg % 0.00 0.00 22.84 | with a defensive 0.53 | effigies 2.28 | lowest 0.00 1.50 29.09
+  class 4    n   28 | hp0% 85.32 100.00 100.00 | max/own top 0.85 0.86 1.00 | ticks 4.4 | (lost+abs)/tick k 250 abs 56 | healed/s % 2.02 4.00 7.71 (self 2.0) | other dmg % 0.00 0.00 0.00 | with a defensive 0.36 | effigies 2.32 | lowest 0.00 0.00 14.77
+  class 7    n   44 | hp0% 69.12 100.00 100.00 | max/own top 0.84 0.99 0.99 | ticks 4.6 | (lost+abs)/tick k 237 abs 33 | healed/s % 1.40 5.73 7.62 (self 4.3) | other dmg % 0.00 0.00 0.00 | with a defensive 0.34 | effigies 2.18 | lowest 3.01 19.04 30.13
+   ks-ma    447+6.5 c4 by 1238725 hp0 100 max 909/1063 ticks 5 lost 1342 abs 13 other 267 healed 688 def [] alive 5 effigy [52.9, 0.9]
+   ks-ma    473+5.5 c2 by 1238725 hp0 98 max 820/978 ticks 4 lost 943 abs 0 other 0 healed 30 def [] alive 5 effigy [79.2, 2.6]
+   ks-ma    473+5.5 c4 by 1238725 hp0 100 max 910/1063 ticks 4 lost 992 abs 60 other 0 healed 101 def [] alive 5 effigy [79.2, 2.6]
+   ks-ma    524+3.5 c7 by 1238725 hp0 69 max 729/1055 ticks 2 lost 517 abs 0 other 0 healed 13 def [] alive 3 effigy [129.7, -0.6]
+   ks-ma    883+6.5 c2 by 1238725 hp0 100 max 674/978 ticks 5 lost 1177 abs 0 other 0 healed 528 def [] alive 5 effigy [489.0, 2.7]
+   ks-ma    883+5.5 c4 by 1238725 hp0 100 max 773/1063 ticks 4 lost 1014 abs 24 other 0 healed 178 def [] alive 5 effigy [489.0, 2.7]
+   ks-ma    935+4.5 c7 by 1238725 hp0 54 max 1041/1055 ticks 3 lost 562 abs 0 other 0 healed 0 def [] alive 3 effigy [541.0, 3.1]
+   ks-md    324+5.5 c4 by 1238725 hp0 85 max 773/910 ticks 4 lost 966 abs 179 other 0 healed 130 def [] alive 5 effigy [27.8, 2.9]
+   ks-md    428+5.5 c2 by 6940 hp0 93 max 674/976 ticks 3 lost 837 abs 0 other 180 healed 285 def [] alive 5 effigy [131.4, 3.2]
+   ks-mb     77+6.5 c4 by 1238725 hp0 100 max 909/910 ticks 5 lost 1074 abs 242 other 226 healed 425 def [] alive 4 effigy [2.7, 1.7]
+   ks-mb    101+5.5 c2 by 1238725 hp0 100 max 963/977 ticks 4 lost 1037 abs 0 other 0 healed 74 def [] alive 5 effigy [26.7, 25.7, 1.5]
+   ks-mb    101+2.5 c4 by 1238725 hp0 25 max 559/910 ticks 1 lost 147 abs 148 other 0 healed 8 def [] alive 5 effigy [26.7, 25.7, 1.5]
+   ks-mb    126+6.5 c7 by 1297699 hp0 51 max 1043/1055 ticks 5 lost 812 abs 0 other 141 healed 423 def [108271] alive 2 effigy [51.1, 1.0]
+   ks-mb    263+5.5 c2 by 1238725 hp0 100 max 819/977 ticks 4 lost 692 abs 0 other 187 healed 227 def [498, 633] alive 5 effigy [187.2, 137.1, 2.1]
+   ks-mb    289+6.5 c4 by 1238725 hp0 63 max 773/910 ticks 5 lost 690 abs 470 other 0 healed 68 def [] alive 5 effigy [213.9, 2.2]
+   ks-mb    315+6.5 c2 by 1238725 hp0 100 max 964/977 ticks 5 lost 985 abs 0 other 0 healed 83 def [498] alive 4 effigy [239.5, 2.1]
+   ks-mb    340+4.5 c7 by 1238725 hp0 62 max 896/1055 ticks 3 lost 773 abs 0 other 0 healed 220 def [] alive 3 effigy [264.5, 0.9]
+   ks-mb    365+4.5 c1 by 1238725 hp0 100 max 548/998 ticks 3 lost 436 abs 95 other 0 healed 38 def [23920, 386208] alive 3 effigy [290.0, 26.4, 2.4]
+   ks-mb    432+3.5 c4 by 1238725 hp0 100 max 227/910 ticks 2 lost 232 abs 284 other 0 healed 5 def [] alive 5 effigy [356.3, 92.7, 2.4]
+   ks-mb    458+5.5 c2 by 1238725 hp0 100 max 674/977 ticks 4 lost 656 abs 0 other 0 healed 40 def [498] alive 4 effigy [382.5, 1.9]
+   ks-mb    458+6.5 c7 by 1238725 hp0 100 max 260/1055 ticks 5 lost 1125 abs 36 other 0 healed 188 def [] alive 4 effigy [382.5, 1.9]
+   ks-me    208+6.5 c2 by 1238725 hp0 100 max 963/976 ticks 5 lost 894 abs 0 other 203 healed 309 def [498] alive 5 effigy [125.6, 113.8, 1.7]
+   ks-me    235+6.5 c2 by 1238725 hp0 100 max 964/976 ticks 5 lost 1314 abs 0 other 0 healed 223 def [] alive 5 effigy [140.2, 1.0]
+   ks-me    235+6.5 c4 by 1238725 hp0 95 max 773/910 ticks 5 lost 1215 abs 25 other 0 healed 323 def [] alive 5 effigy [140.2, 1.0]
+   ks-me    286+3.5 c7 by 1238725 hp0 31 max 885/1056 ticks 2 lost 275 abs 0 other 0 healed 0 def [] alive 3 effigy [191.1, 0.8]
+   ks-me    445+6.5 c4 by 1238725 hp0 100 max 909/910 ticks 5 lost 1107 abs 25 other 0 healed 224 def [] alive 5 effigy [350.2, 2.0]
+   ks-me    470+6.5 c2 by 1238725 hp0 100 max 820/976 ticks 5 lost 1032 abs 0 other 241 healed 234 def [498] alive 4 effigy [375.8, 1.5]
+   ks-me    495+5.5 c7 by 1238725 hp0 65 max 1037/1056 ticks 4 lost 1027 abs 0 other 0 healed 530 def [] alive 3 effigy [400.5, 1.4]
+   ks-mc    297+5.5 c2 by 1238725 hp0 100 max 964/965 ticks 4 lost 963 abs 0 other 0 healed 39 def [] alive 5 effigy [1.8, -0.3]
+   ks-mc    323+5.5 c7 by 1238725 hp0 46 max 1220/1055 ticks 4 lost 1082 abs 0 other 0 healed 615 def [] alive 4 effigy [25.9, 3.5]
+   ks-mc    323+3.5 c4 by 1238725 hp0 28 max 1063/910 ticks 2 lost 328 abs 60 other 0 healed 26 def [] alive 4 effigy [25.9, 3.5]
+   ks-mc    578+5.5 c2 by 1238725 hp0 100 max 964/965 ticks 4 lost 779 abs 0 other 1314 healed 1010 def [498] alive 5 effigy [280.9, 2.6]
+   ks-mc    604+4.5 c7 by 1238725 hp0 52 max 1041/1055 ticks 3 lost 718 abs 0 other 0 healed 179 def [] alive 3 effigy [307.1, 2.8]
+   ks-mf     81+5.4 c1 by 1 hp0 100 max 999/999 ticks 3 lost 596 abs 105 other 1073 healed 467 def [386208] alive 4 effigy [2.4]
+   ks-mf     81+6.5 c4 by 1238725 hp0 82 max 909/1064 ticks 5 lost 1026 abs 15 other 183 healed 453 def [5277] alive 4 effigy [2.4]
+   ks-mf    114+5.5 c4 by 1238725 hp0 100 max 773/1064 ticks 4 lost 635 abs 480 other 0 healed 54 def [] alive 5 effigy [34.9, 2.3, 2.3]
+   ks-mf    138+4.5 c2 by 1238725 hp0 100 max 674/1144 ticks 3 lost 712 abs 0 other 0 healed 38 def [] alive 4 effigy [26.8, 26.8, -0.4]
+   ks-mf    138+3.5 c1 by 1238725 hp0 100 max 250/999 ticks 2 lost 332 abs 62 other 0 healed 82 def [23920, 386208] alive 4 effigy [26.8, 26.8, -0.4]
+   ks-mf    138+4.5 c7 by 1238725 hp0 100 max 260/1127 ticks 3 lost 267 abs 294 other 0 healed 6 def [] alive 4 effigy [26.8, 26.8, -0.4]
+   ks-mf    216+2.5 c4 by 1238725 hp0 100 max 227/1064 ticks 1 lost 227 abs 0 other 0 healed 0 def [] alive 1 effigy [104.3, 104.3, 77.1, 28.1]
+   ks-mf    336+5.5 c2 by 1238725 hp0 86 max 963/1144 ticks 4 lost 554 abs 97 other 161 healed 197 def [498, 633] alive 5 effigy [225.2, 149.0, 7.2, 2.6]
+   ks-mf    336+6.5 c4 by 1238725 hp0 100 max 773/1064 ticks 5 lost 768 abs 430 other 0 healed 202 def [5277] alive 5 effigy [225.2, 149.0, 7.2, 2.6]
+== ks:20
+  all        n  295 | hp0% 87.53 100.00 100.00 | max/own top 0.84 0.86 0.99 | ticks 4.9 | (lost+abs)/tick k 154 abs 31 | healed/s % 1.91 3.58 6.35 (self 3.2) | other dmg % 0.00 0.00 0.00 | with a defensive 0.55 | effigies 2.11 | lowest 26.25 40.90 57.21
+  alive      n  269 | hp0% 90.66 100.00 100.00 | max/own top 0.84 0.86 0.99 | ticks 5.0 | (lost+abs)/tick k 154 abs 32 | healed/s % 1.99 3.59 6.35 (self 3.1) | other dmg % 0.00 0.00 0.00 | with a defensive 0.58 | effigies 2.09 | lowest 31.11 43.46 59.82
+  died       n   26 | hp0% 34.37 63.60 96.78 | max/own top 0.60 0.73 0.85 | ticks 3.7 | (lost+abs)/tick k 156 abs 21 | healed/s % 0.82 2.87 5.76 (self 3.8) | other dmg % 0.00 0.00 25.95 | with a defensive 0.15 | effigies 2.27 | lowest 0.00 0.00 0.00
+  died F     n   23 | hp0% 32.75 63.60 96.05 | max/own top 0.69 0.84 0.88 | ticks 3.8 | (lost+abs)/tick k 158 abs 18 | healed/s % 0.61 2.57 5.76 (self 3.6) | other dmg % 0.00 0.00 19.00 | with a defensive 0.13 | effigies 2.26 | lowest 0.00 0.00 0.00
+  class 1    n   80 | hp0% 100.00 100.00 100.00 | max/own top 0.73 0.85 1.00 | ticks 5.0 | (lost+abs)/tick k 143 abs 25 | healed/s % 2.41 3.39 6.09 (self 3.8) | other dmg % 0.00 0.00 0.00 | with a defensive 1.00 | effigies 2.10 | lowest 40.53 51.08 71.00
+  class 2    n   69 | hp0% 88.75 100.00 100.00 | max/own top 0.73 0.85 0.99 | ticks 4.8 | (lost+abs)/tick k 146 abs 31 | healed/s % 1.79 3.57 5.76 (self 4.2) | other dmg % 0.00 0.00 15.02 | with a defensive 0.58 | effigies 2.12 | lowest 11.11 34.88 57.75
+  class 4    n   69 | hp0% 88.72 100.00 100.00 | max/own top 0.85 0.86 1.00 | ticks 4.8 | (lost+abs)/tick k 185 abs 42 | healed/s % 1.60 3.17 5.81 (self 1.3) | other dmg % 0.00 0.00 0.00 | with a defensive 0.28 | effigies 2.12 | lowest 18.30 32.62 51.59
+  class 7    n   77 | hp0% 67.56 97.34 100.00 | max/own top 0.84 0.87 0.99 | ticks 4.9 | (lost+abs)/tick k 167 abs 26 | healed/s % 1.30 4.86 7.43 (self 3.2) | other dmg % 0.00 0.00 0.00 | with a defensive 0.29 | effigies 2.10 | lowest 28.24 39.85 50.87
+   ks-ka    559+2.5 c2 by 1238725 hp0 14 max 675/1127 ticks 1 lost 75 abs 86 other 0 healed 2 def [] alive 5 effigy [479.3, 12.7, 6.9]
+   ks-ka    559+4.5 c4 by 1238725 hp0 33 max 772/1063 ticks 3 lost 219 abs 312 other 0 healed 11 def [] alive 5 effigy [479.3, 12.7, 6.9]
+   ks-ka    601+6.5 c2 by 1238725 hp0 0 max 963/1127 ticks 5 lost 703 abs 0 other 255 healed 856 def [498] alive 4 effigy [521.3, 3.2]
+   ks-ka    627+6.5 c7 by 1238725 hp0 55 max 1043/1192 ticks 5 lost 877 abs 0 other 0 healed 361 def [] alive 4 effigy [547.2, 4.9]
+   ks-kd    127+3.9 c2 by 1297701 hp0 37 max 675/1127 ticks 2 lost 145 abs 145 other 461 healed 111 def [498] alive 5 effigy [49.9, 3.5]
+   ks-kd    560+6.2 c2 by 1297699 hp0 100 max 675/1127 ticks 4 lost 618 abs 0 other 175 healed 156 def [] alive 5 effigy [482.8, 16.8, 2.0]
+   ks-kd    574+4.5 c4 by 1238725 hp0 74 max 637/1063 ticks 3 lost 456 abs 0 other 0 healed 3 def [] alive 4 effigy [496.3, 3.0]
+   ks-kd    586+4.5 c7 by 1238725 hp0 59 max 729/1055 ticks 3 lost 459 abs 0 other 0 healed 27 def [] alive 3 effigy [508.4, 0.9]
+   ks-kd    635+6.5 c1 by 1238725 hp0 100 max 399/1167 ticks 5 lost 592 abs 106 other 0 healed 253 def [23920, 386208] alive 3 effigy [557.8, 1.0]
+   ks-kb     81+5.5 c2 by 1238725 hp0 85 max 964/978 ticks 4 lost 534 abs 0 other 589 healed 305 def [] alive 5 effigy [1.3, 0.6]
+   ks-kb    106+6.5 c2 by 1238725 hp0 60 max 937/978 ticks 5 lost 619 abs 0 other 0 healed 112 def [] alive 5 effigy [25.2, 1.5]
+   ks-kb    106+6.5 c7 by 1238725 hp0 28 max 1014/1056 ticks 5 lost 871 abs 0 other 0 healed 797 def [] alive 5 effigy [25.2, 1.5]
+   ks-kb    132+2.5 c4 by 1238725 hp0 34 max 637/910 ticks 1 lost 25 abs 0 other 202 healed 9 def [] alive 2 effigy [50.6, -1.4]
+   ks-kb    200+6.5 c7 by 1238725 hp0 100 max 886/1056 ticks 5 lost 641 abs 188 other 183 healed 375 def [] alive 5 effigy [119.4, 67.3, 2.3]
+   ks-kb    200+3.5 c4 by 1238725 hp0 100 max 364/910 ticks 2 lost 234 abs 143 other 0 healed 7 def [] alive 5 effigy [119.4, 67.3, 2.3]
+   ks-kb    251+6.5 c2 by 1238725 hp0 100 max 964/978 ticks 5 lost 858 abs 0 other 179 healed 72 def [] alive 5 effigy [169.9, 0.5]
+   ks-kb    276+4.5 c4 by 1238725 hp0 28 max 773/910 ticks 3 lost 368 abs 39 other 0 healed 21 def [] alive 4 effigy [194.7, 0.2]
+   ks-kb    766+5.5 c2 by 1238725 hp0 76 max 537/978 ticks 4 lost 630 abs 0 other 0 healed 171 def [] alive 5 effigy [685.0, 0.8]
+   ks-kb    791+6.5 c2 by 1238725 hp0 96 max 674/978 ticks 5 lost 677 abs 0 other 0 healed 61 def [498] alive 5 effigy [710.2, 0.9]
+   ks-kb    791+6.5 c4 by 1238725 hp0 99 max 910/910 ticks 5 lost 912 abs 12 other 173 healed 170 def [] alive 5 effigy [710.2, 0.9]
+   ks-kb    844+3.5 c7 by 1238725 hp0 17 max 885/1056 ticks 2 lost 242 abs 0 other 0 healed 80 def [] alive 3 effigy [763.5, 3.1]
+   ks-kc    159+4.8 c2 by 6940 hp0 100 max 530/976 ticks 3 lost 363 abs 181 other 360 healed 194 def [] alive 5 effigy [78.0, -1.7]
+   ks-kc    159+3.5 c7 by 1238725 hp0 79 max 887/1219 ticks 2 lost 322 abs 0 other 739 healed 37 def [] alive 5 effigy [78.0, -1.7]
+   ks-kc    711+6.5 c2 by 1238725 hp0 37 max 976/976 ticks 5 lost 501 abs 323 other 0 healed 242 def [] alive 5 effigy [630.0, 7.6, 2.4]
+   ks-kc    711+6.5 c7 by 1238725 hp0 64 max 1041/1219 ticks 5 lost 735 abs 12 other 0 healed 211 def [] alive 5 effigy [630.0, 7.6, 2.4]
+   ks-kf    110+6.5 c2 by 1238725 hp0 97 max 675/976 ticks 5 lost 916 abs 0 other 182 healed 446 def [] alive 4 effigy [22.9, 0.5]
+== ky:24
+  all        n  539 | hp0% 100.00 100.00 100.00 | max/own top 0.79 1.00 1.00 | ticks 4.8 | (lost+abs)/tick k 207 abs 30 | healed/s % 5.74 8.69 12.51 (self 5.2) | other dmg % 0.00 0.00 0.00 | with a defensive 0.75 | effigies 2.48 | lowest 36.11 56.56 70.78
+  alive      n  497 | hp0% 100.00 100.00 100.00 | max/own top 0.80 1.00 1.00 | ticks 4.9 | (lost+abs)/tick k 206 abs 31 | healed/s % 5.72 8.47 12.19 (self 4.9) | other dmg % 0.00 0.00 0.00 | with a defensive 0.77 | effigies 2.45 | lowest 42.25 60.18 71.98
+  died       n   42 | hp0% 78.37 100.00 100.00 | max/own top 0.64 0.85 1.00 | ticks 3.5 | (lost+abs)/tick k 229 abs 14 | healed/s % 7.08 12.56 20.94 (self 9.2) | other dmg % 0.00 0.00 47.25 | with a defensive 0.48 | effigies 2.86 | lowest 0.00 0.00 0.00
+  died F     n   33 | hp0% 82.72 100.00 100.00 | max/own top 0.68 0.85 1.00 | ticks 3.6 | (lost+abs)/tick k 217 abs 13 | healed/s % 7.08 11.78 19.42 (self 7.8) | other dmg % 0.00 0.00 0.00 | with a defensive 0.52 | effigies 3.00 | lowest 0.00 0.00 0.00
+  class 1    n  135 | hp0% 100.00 100.00 100.00 | max/own top 0.85 1.00 1.00 | ticks 4.9 | (lost+abs)/tick k 201 abs 26 | healed/s % 5.61 8.52 12.41 (self 3.4) | other dmg % 0.00 0.00 0.00 | with a defensive 0.98 | effigies 2.50 | lowest 42.53 60.90 69.70
+  class 4    n  127 | hp0% 100.00 100.00 100.00 | max/own top 0.94 1.00 1.00 | ticks 4.7 | (lost+abs)/tick k 202 abs 28 | healed/s % 4.92 7.27 10.69 (self 2.9) | other dmg % 0.00 0.00 0.00 | with a defensive 0.98 | effigies 2.41 | lowest 42.83 60.30 74.15
+  class 7    n  143 | hp0% 100.00 100.00 100.00 | max/own top 0.91 1.00 1.00 | ticks 4.8 | (lost+abs)/tick k 241 abs 29 | healed/s % 6.46 9.01 12.51 (self 9.2) | other dmg % 0.00 0.00 0.00 | with a defensive 0.32 | effigies 2.49 | lowest 33.76 54.32 68.78
+  class 11   n  134 | hp0% 100.00 100.00 100.00 | max/own top 0.70 0.70 0.80 | ticks 4.8 | (lost+abs)/tick k 233 abs 37 | healed/s % 6.52 10.24 15.19 (self 4.9) | other dmg % 0.00 0.00 0.00 | with a defensive 0.74 | effigies 2.52 | lowest 31.34 53.38 69.48
+   ky-qa    256+6.5 c7 by 1238725 hp0 100 max 802/1146 ticks 5 lost 1179 abs 48 other 469 healed 1018 def [] alive 5 effigy [15.8, 3.4]
+   ky-qa    308+4.9 c4 by 1238439 hp0 100 max 669/1051 ticks 3 lost 576 abs 41 other 851 healed 685 def [1966, 185311] alive 2 effigy [67.3]
+   ky-qa    677+4.5 c4 by 1238725 hp0 67 max 892/1051 ticks 3 lost 731 abs 0 other 0 healed 727 def [1966] alive 5 effigy [436.5, 8.3, 1.3]
+   ky-qa    729+5.5 c11 by 1238725 hp0 100 max 417/1485 ticks 4 lost 674 abs 270 other 238 healed 445 def [22842] alive 4 effigy [488.9, 60.7, 5.8]
+   ky-qa    779+3.8 c7 by 1 hp0 97 max 729/1146 ticks 2 lost 258 abs 271 other 2416 healed 765 def [] alive 2 effigy [538.7, 110.5, 5.4]
+   ky-oa    496+6.9 c4 by 1297699 hp0 100 max 578/1051 ticks 5 lost 963 abs 13 other 75 healed 723 def [1966] alive 10 effigy [364.2, 27.9, 1.4]
+   ky-qb    582+5.1 c7 by 1238725 hp0 100 max 1146/1147 ticks 3 lost 652 abs 83 other 0 healed 96 def [] alive 5 effigy [328.5, 5.7, 1.2]
+   ky-qb    582+6.0 c11 by 1238725 hp0 100 max 1302/1292 ticks 4 lost 567 abs 216 other 0 healed 513 def [61336] alive 5 effigy [328.5, 5.7, 1.2]
+   ky-qb    582+6.5 c1 by 1238725 hp0 100 max 769/1108 ticks 5 lost 707 abs 163 other 0 healed 628 def [23920] alive 5 effigy [328.5, 5.7, 1.2]
+   ky-qb    582+6.0 c4 by 1238725 hp0 100 max 1049/1051 ticks 4 lost 644 abs 57 other 0 healed 93 def [1966, 5277] alive 5 effigy [328.5, 5.7, 1.2]
+   ky-qb    583+3.5 c7 by 1238725 hp0 100 max 1145/1147 ticks 2 lost 362 abs 0 other 0 healed 96 def [] alive 5 effigy [330.1, 7.2, 2.7]
+   ky-qb    583+4.5 c11 by 1238725 hp0 83 max 1292/1292 ticks 3 lost 762 abs 28 other 0 healed 446 def [61336] alive 5 effigy [330.1, 7.2, 2.7]
+   ky-qb    583+5.0 c1 by 1238725 hp0 100 max 769/1108 ticks 3 lost 509 abs 90 other 0 healed 628 def [23920] alive 5 effigy [330.1, 7.2, 2.7]
+   ky-qb    583+4.5 c4 by 1238725 hp0 100 max 1049/1051 ticks 3 lost 483 abs 0 other 0 healed 93 def [1966, 5277] alive 5 effigy [330.1, 7.2, 2.7]
+   ky-qb    706+4.5 c11 by 1238725 hp0 74 max 654/1292 ticks 3 lost 572 abs 0 other 0 healed 671 def [] alive 5 effigy [452.5, 125.1, 4.1, 1.0]
+   ky-ob    132+3.7 c11 by 1238439 hp0 100 max 886/1484 ticks 2 lost 539 abs 13 other 419 healed 72 def [] alive 10 effigy [44.0, -0.4]
+   ky-qc    295+6.5 c7 by 1238725 hp0 100 max 975/1147 ticks 5 lost 1063 abs 71 other 0 healed 154 def [] alive 5 effigy [75.3, 3.1]
+   ky-qc    295+3.6 c11 by 1238439 hp0 100 max 1041/1498 ticks 2 lost 529 abs 0 other 672 healed 37 def [] alive 5 effigy [75.3, 3.1]
+   ky-qc    295+6.5 c4 by 1238725 hp0 100 max 736/1116 ticks 5 lost 915 abs 97 other 0 healed 253 def [1966, 185311] alive 5 effigy [75.3, 3.1]
+   ky-oc    545+5.5 c7 by 1238725 hp0 95 max 631/1147 ticks 4 lost 943 abs 29 other 0 healed 490 def [] alive 10 effigy [442.7, 50.3, 2.3]
+   ky-oc    545+3.5 c11 by 1238725 hp0 100 max 260/1336 ticks 2 lost 386 abs 0 other 0 healed 52 def [] alive 10 effigy [442.7, 50.3, 2.3]
+   ky-oc    551+2.8 c4 by 1 hp0 65 max 892/1051 ticks 1 lost 261 abs 0 other 694 healed 806 def [] alive 9 effigy [448.0, 55.7, 7.6, 0.6]
+   ky-oc   1013+4.9 c11 by 1238439 hp0 80 max 1236/1336 ticks 3 lost 839 abs 0 other 1135 healed 1026 def [] alive 10 effigy [910.9, 1.9]
+   ky-oc   1064+2.5 c7 by 1238725 hp0 35 max 973/1147 ticks 1 lost 193 abs 0 other 699 healed 558 def [] alive 9 effigy [961.0, -0.1]
+   ky-oc   1064+4.5 c1 by 1238725 hp0 59 max 999/1101 ticks 3 lost 585 abs 38 other 1083 healed 937 def [23920] alive 9 effigy [961.0, -0.1]
+   ky-od    111+4.6 c7 by 1238439 hp0 60 max 1145/1146 ticks 3 lost 756 abs 0 other 1093 healed 1167 def [] alive 10 effigy [25.1, 0.8]
+   ky-od    136+5.6 c11 by 1238439 hp0 74 max 1041/1302 ticks 4 lost 967 abs 28 other 1378 healed 1443 def [22842] alive 10 effigy [50.1, -0.6]
+   ky-od    445+6.1 c7 by 1238725 hp0 100 max 1145/1146 ticks 4 lost 1030 abs 0 other 0 healed 615 def [] alive 9 effigy [358.5, 1.2, 0.7]
+   ky-od    445+7.1 c11 by 1238725 hp0 100 max 572/1302 ticks 5 lost 1344 abs 13 other 240 healed 1549 def [22842] alive 9 effigy [358.5, 1.2, 0.7]
+   ky-od    446+4.5 c7 by 1238725 hp0 100 max 1145/1146 ticks 3 lost 697 abs 0 other 0 healed 615 def [] alive 9 effigy [360.1, 2.8, 2.3]
+   ky-od    446+5.5 c11 by 1238725 hp0 100 max 572/1302 ticks 4 lost 914 abs 13 other 240 healed 1549 def [22842] alive 9 effigy [360.1, 2.8, 2.3]
+   ky-od    446+6.5 c1 by 1238725 hp0 100 max 1099/1101 ticks 5 lost 1011 abs 119 other 0 healed 1138 def [23920] alive 9 effigy [360.1, 2.8, 2.3]
+   ky-od    798+4.5 c7 by 1238725 hp0 55 max 973/1146 ticks 3 lost 726 abs 13 other 232 healed 951 def [] alive 10 effigy [712.3, 30.2, 6.5, 1.2]
+   ky-od    798+5.5 c1 by 1238725 hp0 64 max 605/1101 ticks 4 lost 477 abs 118 other 0 healed 492 def [23920, 118038] alive 10 effigy [712.3, 30.2, 6.5, 1.2]
+   ky-od    798+6.5 c4 by 1238725 hp0 53 max 1051/1051 ticks 5 lost 941 abs 108 other 0 healed 807 def [1966, 185311] alive 10 effigy [712.3, 30.2, 6.5, 1.2]
+   ky-od    825+6.5 c7 by 1238725 hp0 78 max 802/1146 ticks 5 lost 1152 abs 13 other 0 healed 1119 def [] alive 8 effigy [739.2, 28.1, 4.2, 2.5]
+   ky-od    954+6.5 c4 by 1238725 hp0 100 max 892/1051 ticks 5 lost 818 abs 154 other 0 healed 411 def [1966] alive 10 effigy [867.4, 2.4, -0.1]
+   ky-od    956+4.5 c4 by 1238725 hp0 100 max 1050/1051 ticks 3 lost 651 abs 0 other 0 healed 411 def [1966] alive 10 effigy [869.4, 4.3, 1.9]
+   ky-od    979+4.7 c7 by 1238725 hp0 92 max 973/1146 ticks 3 lost 748 abs 12 other 0 healed 453 def [] alive 9 effigy [893.4, 2.3, 0.2]
+   ky-od    979+4.7 c11 by 1238725 hp0 100 max 885/1302 ticks 3 lost 810 abs 12 other 0 healed 429 def [] alive 9 effigy [893.4, 2.3, 0.2]
+   ky-od    980+4.5 c7 by 1238725 hp0 94 max 973/1146 ticks 3 lost 590 abs 0 other 0 healed 421 def [] alive 9 effigy [893.6, 2.5, 0.4]
+   ky-od    980+4.5 c11 by 1238725 hp0 100 max 885/1302 ticks 3 lost 598 abs 0 other 0 healed 429 def [] alive 9 effigy [893.6, 2.5, 0.4]
+== jx:24
+  all        n  338 | hp0% 100.00 100.00 100.00 | max/own top 0.81 1.00 1.00 | ticks 4.9 | (lost+abs)/tick k 207 abs 36 | healed/s % 5.39 8.37 12.15 (self 4.9) | other dmg % 0.00 0.00 0.00 | with a defensive 0.77 | effigies 2.22 | lowest 45.90 60.04 71.84
+  alive      n  326 | hp0% 100.00 100.00 100.00 | max/own top 0.81 1.00 1.00 | ticks 5.0 | (lost+abs)/tick k 207 abs 36 | healed/s % 5.37 8.25 11.97 (self 4.8) | other dmg % 0.00 0.00 0.00 | with a defensive 0.78 | effigies 2.18 | lowest 47.52 61.52 72.61
+  died       n   12 | hp0% 84.37 100.00 100.00 | max/own top 0.40 0.50 0.68 | ticks 3.9 | (lost+abs)/tick k 225 abs 28 | healed/s % 7.51 12.12 20.80 (self 8.4) | other dmg % 0.00 0.00 41.00 | with a defensive 0.50 | effigies 3.25 | lowest 0.00 0.00 0.00
+  died F     n    9 | hp0% 84.37 100.00 100.00 | max/own top 0.48 0.55 0.70 | ticks 4.1 | (lost+abs)/tick k 209 abs 19 | healed/s % 10.14 12.12 20.80 (self 6.7) | other dmg % 0.00 0.00 0.00 | with a defensive 0.56 | effigies 3.22 | lowest 0.00 0.00 0.00
+  class 1    n   87 | hp0% 100.00 100.00 100.00 | max/own top 0.85 1.00 1.00 | ticks 5.0 | (lost+abs)/tick k 203 abs 33 | healed/s % 6.15 8.68 11.64 (self 3.9) | other dmg % 0.00 0.00 0.00 | with a defensive 0.98 | effigies 2.23 | lowest 47.52 62.82 73.92
+  class 4    n   85 | hp0% 100.00 100.00 100.00 | max/own top 1.00 1.00 1.00 | ticks 4.8 | (lost+abs)/tick k 204 abs 33 | healed/s % 5.35 7.14 9.90 (self 2.3) | other dmg % 0.00 0.00 0.00 | with a defensive 0.99 | effigies 2.19 | lowest 47.77 64.01 74.48
+  class 7    n   84 | hp0% 100.00 100.00 100.00 | max/own top 0.85 1.00 1.00 | ticks 5.0 | (lost+abs)/tick k 239 abs 32 | healed/s % 4.99 10.09 12.62 (self 8.8) | other dmg % 0.00 0.00 0.00 | with a defensive 0.31 | effigies 2.24 | lowest 44.63 57.55 68.58
+  class 11   n   82 | hp0% 100.00 100.00 100.00 | max/own top 0.71 0.79 0.81 | ticks 4.9 | (lost+abs)/tick k 234 abs 45 | healed/s % 5.05 8.60 13.79 (self 4.7) | other dmg % 0.00 0.00 0.00 | with a defensive 0.78 | effigies 2.21 | lowest 42.94 59.13 70.81
+   jx-wa    427+5.5 c7 by 1238725 hp0 64 max 803/1147 ticks 4 lost 879 abs 52 other 0 healed 524 def [] alive 5 effigy [348.0, 26.9, 11.2, 1.2]
+   jx-wa    427+5.5 c11 by 1238725 hp0 75 max 711/1473 ticks 4 lost 532 abs 205 other 0 healed 396 def [22812] alive 5 effigy [348.0, 26.9, 11.2, 1.2]
+   jx-wd    430+6.5 c7 by 1238725 hp0 100 max 975/1147 ticks 5 lost 1080 abs 74 other 0 healed 208 def [] alive 5 effigy [327.5, 17.8, 2.8]
+   jx-wd    430+5.3 c1 by 1297699 hp0 100 max 440/1101 ticks 3 lost 636 abs 112 other 180 healed 417 def [386208] alive 5 effigy [327.5, 17.8, 2.8]
+   jx-wd    430+5.5 c4 by 1238725 hp0 100 max 420/1051 ticks 4 lost 831 abs 48 other 0 healed 481 def [1966, 185311] alive 5 effigy [327.5, 17.8, 2.8]
+   jx-we    410+6.5 c11 by 1238725 hp0 84 max 710/1421 ticks 5 lost 724 abs 206 other 0 healed 559 def [22812, 22842] alive 5 effigy [334.5, 7.4, 4.1]
+   jx-we    437+6.5 c7 by 1238725 hp0 100 max 630/1147 ticks 5 lost 1043 abs 0 other 0 healed 586 def [] alive 4 effigy [361.4, 5.2]
+   jx-wc     99+3.5 c11 by 1238725 hp0 100 max 520/1292 ticks 2 lost 500 abs 12 other 0 healed 0 def [] alive 5 effigy [29.5, 21.5, 2.8]
+   jx-wc    630+5.9 c11 by 1238439 hp0 100 max 884/1292 ticks 4 lost 1029 abs 28 other 337 healed 391 def [] alive 5 effigy [553.0, 23.3, 1.9]
+   jx-wc    630+5.5 c4 by 1238725 hp0 100 max 577/1051 ticks 4 lost 656 abs 41 other 922 healed 1035 def [1966, 185311] alive 5 effigy [553.0, 23.3, 1.9]
+   jx-wc    656+4.5 c7 by 1238439 hp0 100 max 286/1146 ticks 3 lost 375 abs 364 other 707 healed 439 def [] alive 3 effigy [578.7, 22.7, 3.0, -0.8]
+   jx-wc    656+5.5 c1 by 1238725 hp0 91 max 1101/1101 ticks 4 lost 662 abs 106 other 1738 healed 1268 def [23920] alive 3 effigy [578.7, 22.7, 3.0, -0.8]

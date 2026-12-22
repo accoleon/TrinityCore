@@ -754,6 +754,7 @@ namespace BotDefensivePlan
             if (!After(need.LandMs, now) || Diff(now, need.LastMs) > int64(config.NeedHoldMs) || ordered.count(need.Member))
                 continue;
             need.NoDefensive = false;
+            need.NoneWhy.clear();
             need.OwnStanding = false;
             if (Order const* const last = need.Order ? lane.Board().Find(need.Order) : nullptr)
                 if (!IsFailed(last->State) && last->State != OrderState::Cancelled)
@@ -781,19 +782,32 @@ namespace BotDefensivePlan
                     best = nullptr;
                     break;
                 }
+                auto const passed = [&](std::string const& why)
+                {
+                    need.NoneWhy += Trinity::StringFormat("{}{}:{}", need.NoneWhy.empty() ? "" : " ", defensive.Spell, why);
+                };
                 if (refused.count(defensive.Spell))
+                {
+                    passed("refused");
                     continue;
+                }
                 // One kept for a later window of the fight still answers a hit that kills without it.
                 if (need.Planned ? defensive.Spell != need.Planned
                     : need.ProjectedPct > 0.0f && KeptForFight(defensive.Spell, member->Fight, now, config.LeadMs))
+                {
+                    passed("kept");
                     continue;
+                }
                 uint32 lead = config.LeadMs;
                 if (defensive.DurationMs && defensive.DurationMs < lead + 500)
                     lead = defensive.DurationMs > config.MinLeadMs + 500 ? defensive.DurationMs - 500 : config.MinLeadMs;
                 lead = std::max(lead, config.MinLeadMs);
                 uint32 const fireAt = After(need.LandMs - lead, now) ? need.LandMs - lead : now;
                 if (Diff(fireAt, now) < int64(defensive.ReadyInMs))
+                {
+                    passed(Trinity::StringFormat("not_ready({})", defensive.ReadyInMs));
                     continue;
+                }
                 if (!best || defensive.RecoveryMs < best->RecoveryMs
                     || (defensive.RecoveryMs == best->RecoveryMs && defensive.Spell < best->Spell))
                 {

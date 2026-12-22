@@ -385,14 +385,15 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
     }
     answer.Creatures = uint32(pack.size());
     char const* why = nullptr;
+    bool partySpikes = false;
     if (BotShelterOrders::WindMeets(tank, pack.front()))
         why = "wind";
     else if (packBoss)
         answer.Boss = packBoss->GetGUID();
     else if (!BotDungeonPrepRules::OverlapSizeHolds(fighting.size(), pack.size()))
         why = "too_many";
-    else if (!BotGatherCapacity::FitsBeside(controller, tank, run, fighting, pack, answer.KillSec, nullptr, &answer.SurvSec))
-        why = "projection";
+    else if (!BotGatherCapacity::FitsBeside(controller, tank, run, fighting, pack, answer.KillSec, nullptr, &answer.SurvSec, &partySpikes))
+        why = partySpikes ? "party_spikes" : "projection";
     else if (!BotDungeonPrepRules::HealerLasts(left.HealerManaPct, answer.KillSec))
         why = "healer_mana";
     if (why)
