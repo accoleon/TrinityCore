@@ -2117,6 +2117,7 @@ private:
     bool _carriedHasSpot = false;
     bool _carriedMoving = false;
     bool _carriedRefusedLogged = false;
+    bool _carriedWaits = false;         // the bearer fights on until its walk to the spot is due
     bool _carriedNarrow = false;
     bool _carriedLeastBad = false;      // the spot is a boss encounter's least-bad drop
     uint64 _carriedWaitOrderId = 0;     // the order whose wait for a cast in progress was logged

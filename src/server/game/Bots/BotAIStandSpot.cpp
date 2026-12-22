@@ -931,7 +931,7 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     }
 
     // In a boss encounter the stand is a spot in the bot's own band of the target - its heal reach for the
-    // healer, its casting reach for a damage dealer, no nearer than BOT_COMBAT_BAND_MIN of it. Members stand together
+    // healer, its casting reach for a damage dealer, in a raid no nearer than BOT_COMBAT_BAND_MIN of it. Members stand together
     // (players have no collision; soaks and stacked healing need it): only the exact point of another member or its
     // claimed spot (BOT_STOP_SPREAD_YD) is refused. Trash keeps the ordinary stand.
     bool const bossFight = InBossEncounter(me, target);
@@ -941,9 +941,9 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     float const bandMax = healerPosture ? healRange : spellRange;
     // A walking add of the encounter (a Restless Amani under its barrier) walks at the raid to reach the boss's home: a
     // band around it would send its dealers walking away from it, out of every cast, for the whole walk.
-    // A party's healer keeps no inner edge (`BotHealerReach::KeepsBand`).
+    // A party keeps no inner edge (`BotHealerReach::KeepsBand`).
     float const bandMin = bossFight && KeepsCombatBand(target) && !BotEncounter::IsWalkingSpreadAdd(target)
-        && BotHealerReach::KeepsBand(healerPosture, me->GetGroup()->isRaidGroup())
+        && BotHealerReach::KeepsBand(me->GetGroup()->isRaidGroup())
         ? bandMax * BOT_COMBAT_BAND_MIN : 0.0f;
     float const spread = BOT_STOP_SPREAD_YD;
     // The stand's distance to a boss at its first tick on it and 30 s later (the run's tally reads both).

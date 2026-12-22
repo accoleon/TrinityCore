@@ -38,6 +38,10 @@ namespace BotChargePlan
         constexpr float LEAVE_SEC = 0.8f;           // a taker is still on its spot this long after its creature hit it
         constexpr float WAIT_COST = 60.0f;          // what a waiting spot in the path of one before its own costs
         constexpr float WAIT_COST_KEPT = 80.0f;     // what it may cost the member that waits already
+        // What a spot out of reach of the member's foe costs while its health bears a hit and keeps FOE_KEEPS of it: less than the path of one
+        // of the next ones (WAIT_COST), more than the longer walk to a free spot in reach and the paths of the later ones.
+        constexpr float LEAVE_FOE = 32.0f;
+        constexpr float FOE_KEEPS = 0.5f;
         constexpr float NEVER = std::numeric_limits<float>::max();
 
         struct Spot
@@ -482,7 +486,8 @@ namespace BotChargePlan
                 float cost = inWay(m, x, y, waits ? dutyPlace : LOOK_AHEAD, unused) + std::hypot(x - member.X, y - member.Y)
                     + DepthIn(keepOut, x, y) * 6.0f + crossed - bonus;
                 if (member.HasFoe)
-                    cost += std::max(std::hypot(x - member.FoeX, y - member.FoeY) - member.FoeYd, 0.0f) * 3.0f;
+                    if (float const past = std::hypot(x - member.FoeX, y - member.FoeY) - member.FoeYd; past > 0.0f)
+                        cost += past * 3.0f + (member.Health - member.HitLoss >= FOE_KEEPS ? LEAVE_FOE : 0.0f);
                 if (waits)
                     cost += std::hypot(x - turn.X, y - turn.Y) * 0.7f;
                 if (!here)

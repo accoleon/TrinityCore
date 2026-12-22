@@ -21,6 +21,9 @@
 #include "Define.h"
 #include <algorithm>
 #include <array>
+#include <cmath>
+#include <optional>
+#include <utility>
 #include <vector>
 
 /// The free functions behind a tank's description of its own tools (`BotTankTools`): the reach it draws from, and what its own
@@ -164,6 +167,19 @@ namespace BotTankRules
     constexpr bool CountsAsOwnHeal(float healPct, uint32 recoveryMs)
     {
         return healPct >= OWN_HEAL_MIN_PCT && recoveryMs <= OWN_HEAL_RECOVERY_MAX_MS;
+    }
+
+    /// Where a tank takes an impact at (\a x, \a y) and strikes on: the spot no farther than \a holdYd from its centre that lies within
+    /// \a reachYd of the creature at (\a foeX, \a foeY), the nearest to the centre; none when the reach ends outside.
+    inline std::optional<std::pair<float, float>> SoakSpotInReach(float x, float y, float holdYd, float foeX, float foeY, float reachYd)
+    {
+        float const yd = std::hypot(foeX - x, foeY - y);
+        float const step = yd - reachYd;
+        if (step <= 0.0f)
+            return std::pair(x, y);
+        if (step > holdYd)
+            return {};
+        return std::pair(x + (foeX - x) / yd * step, y + (foeY - y) / yd * step);
     }
 
     /// The healing a tank is expected to get over the look-ahead, percent of its maximum health: the window's rate (\a healPct over

@@ -17,6 +17,7 @@
 
 #include "BotAIInternal.h"
 #include "BotShelterOrders.h"
+#include "BotTankRules.h"
 
 namespace
 {
@@ -250,16 +251,25 @@ bool BotAI::UpdateTankSoakOrder(Unit* target)
             BotEvent("Combat", "encounter", "stand").Bot(me).Str("kind", "tank_soak").UInt("order_id", mine->Id).UInt("spell", mine->Spell)
                 .Real("slam_x", mine->Tank.X).Real("slam_y", mine->Tank.Y).Real("radius", mine->Tank.Radius).Real("slam_yd", away)
                 .Real("lands_in_ms", float(BotOrder::Diff(mine->Tank.LandMs, getMSTime())))
+                .Real("target_yd", target ? me->GetExactDist2d(target) : -1.0f).Real("reach", target ? me->GetMeleeRange(target) : 0.0f)
                 .Str("target", target ? target->GetName() : std::string("none")).Emit();
         }
-        if (away > mine->Tank.Radius * mine->Tank.Share)
-        {
-            EncounterMoveTo(mine->Tank.X, mine->Tank.Y, EncounterSpotFloor(me, mine->Tank.X, mine->Tank.Y), "tank_soak", /*hazards=*/false);
-            return true;
-        }
-        if (mine->State != BotOrder::OrderState::Fired)
+        // Inside the impact the tank stands in melee reach of its target where the two overlap.
+        constexpr float SOAK_EDGE_YD = 0.5f;
+        constexpr float SOAK_REACH_MARGIN_YD = 1.0f;
+        float const holdYd = mine->Tank.Radius * mine->Tank.Share;
+        std::optional<std::pair<float, float>> const inReach = target ? BotTankRules::SoakSpotInReach(mine->Tank.X, mine->Tank.Y,
+            std::max(holdYd - SOAK_EDGE_YD, 0.0f), target->GetPositionX(), target->GetPositionY(), me->GetMeleeRange(target) - SOAK_REACH_MARGIN_YD)
+            : std::nullopt;
+        if (away <= holdYd && mine->State != BotOrder::OrderState::Fired)
             if (BotControllerRef const controller = BotControllerRef::OfObject(me))
                 BotTankOrders::Fire(*controller, mine->Id, me->GetMap());
+        if (away > holdYd || (inReach && !me->IsWithinMeleeRange(target)))
+        {
+            auto const [x, y] = inReach.value_or(std::pair(mine->Tank.X, mine->Tank.Y));
+            EncounterMoveTo(x, y, EncounterSpotFloor(me, x, y), "tank_soak", /*hazards=*/false);
+            return true;
+        }
     }
     // In the impact, or between two impacts of the set: the tank stays where it stands.
     MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);

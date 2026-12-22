@@ -117,3 +117,17 @@ TEST_CASE("Tank tools: live shields take the hits before health", "[bottankrules
     // A shield for every hit goes to the physical ones first.
     REQUIRE(LossThroughShieldsPct(10.0f, 1.0f, 20.0f, 1.0f, 0.0f, 15.0f) == Approx(15.0f));
 }
+
+TEST_CASE("Tank rules: an impact is taken in melee reach of the target where the two overlap", "[bottankrules]")
+{
+    // The target 10.9 yd from the centre, reached from 9.9 yd: a yard towards it.
+    auto const step = SoakSpotInReach(0.0f, 0.0f, 2.5f, 10.9f, 0.0f, 9.9f);
+    REQUIRE(step.has_value());
+    REQUIRE(step->first == Approx(1.0f));
+    REQUIRE(step->second == Approx(0.0f));
+    // In reach from the centre already, and out of reach from all of it.
+    auto const centre = SoakSpotInReach(3.0f, 4.0f, 2.5f, 3.0f, 9.0f, 9.9f);
+    REQUIRE(centre.has_value());
+    REQUIRE(centre->second == Approx(4.0f));
+    REQUIRE_FALSE(SoakSpotInReach(0.0f, 0.0f, 2.5f, 20.0f, 0.0f, 9.9f).has_value());
+}

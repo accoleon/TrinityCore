@@ -288,3 +288,25 @@ TEST_CASE("Charge plan: a member that waits keeps waiting where one coming only 
     party[1].Waits = true;
     CHECK(OrderOf(PlanCharges(runners, party, {}), 2)->What == Duty::Wait);
 }
+
+TEST_CASE("Charge plan: a damage dealer in good health steps out of the paths in reach of its foe", "[botchargeplan]")
+{
+    std::vector<Runner> runners = RunnersAt({ 0, 20, -20, 10 }, 0);
+    std::vector<Member> party{ MemberAt(1, 1.0f, 0.0f, 1.0f, 0.04f), MemberAt(2, 3.6f, 6.0f, 1.0f, 0.4f) };
+    party[0].First = true;
+    party[1].HasFoe = true;
+    party[1].FoeX = 6.0f;
+    party[1].FoeYd = 9.0f;
+    auto const foeYd = [&]
+    {
+        Plan const plan = PlanCharges(runners, party, {});
+        Order const* const order = OrderOf(plan, 2);
+        REQUIRE(order);
+        CHECK(order->What == Duty::Clear);
+        return std::hypot(order->X - party[1].FoeX, order->Y - party[1].FoeY);
+    };
+    CHECK(foeYd() <= party[1].FoeYd);
+    // One the hit would leave weak takes the nearest free spot.
+    party[1].Health = 0.8f;
+    CHECK(foeYd() > party[1].FoeYd);
+}

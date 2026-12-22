@@ -510,6 +510,7 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
         _carriedHasSpot = false;
         _carriedMoving = false;
         _carriedRefusedLogged = false;
+        _carriedWaits = false;
         _carriedNarrow = false;
         _carriedLeastBad = false;
         _carriedOrderId = 0;
@@ -956,6 +957,25 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
             .Bool("side", query.HasSide).Real("side_yd", query.HasSide ? std::hypot(x - query.SideX, y - query.SideY) : 0.0f)
             .UInt("kept_out", uint32(query.Base.Shapes.size() - baseShapes - memberShapes.size()))
             .Real("min_from_yd", query.HasMinFrom ? std::hypot(x - query.MinFromX, y - query.MinFromY) : -1.0f).Emit();
+    }
+
+    // A melee damage dealer that strikes its target fights on until the walk is due, when the area lands only as the aura ends (the row
+    // names the creature it leaves) and nothing takes the aura off before: the others keep clear of the spot it has announced.
+    float const travel = std::hypot(_carriedX - me->GetPositionX(), _carriedY - me->GetPositionY());
+    Unit const* const victim = me->GetVictim();
+    bool const waits = !atEnd && !carried.Row->DropEdge && gatherReach && !query.HasMinFrom && posture == CombatPosture::Melee
+        && !sBotLfgMgr->IsPartyTank(me) && !sBotRotationMgr->IsPartyHealer(me) && victim && me->IsWithinMeleeRange(victim)
+        && BotHazard::CarriedMayWait(travel, speed, carried.RemainingMs);
+    if (waits != _carriedWaits)
+    {
+        _carriedWaits = waits;
+        BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", waits ? "carried_hold" : "carried_leave").UInt("spell_id", carried.Row->TriggerSpellId)
+            .Real("travel_yd", travel).UInt("remaining_ms", uint32(std::max(carried.RemainingMs, 0))).Emit();
+    }
+    if (waits)
+    {
+        _carriedMoving = false;
+        return false;
     }
 
     return MoveToCarriedSpot();

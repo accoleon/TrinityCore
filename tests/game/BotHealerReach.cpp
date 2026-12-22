@@ -78,11 +78,10 @@ TEST_CASE("Use link: a combat elsewhere does not hold the bot at the object", "[
     CHECK_FALSE(UseLinkInCombat(false, { 170.0f, 25.0f }));
 }
 
-TEST_CASE("Healer reach: a party healer keeps no distance to the target", "[bothealerreach]")
+TEST_CASE("Healer reach: a party's ranged members keep no distance to the target", "[bothealerreach]")
 {
-    CHECK_FALSE(KeepsBand(true, false));
-    CHECK(KeepsBand(true, true));
-    CHECK(KeepsBand(false, false));
+    CHECK_FALSE(KeepsBand(false));
+    CHECK(KeepsBand(true));
 }
 
 TEST_CASE("Healer reach: a gather's stand is kept while the tank steps round its pack", "[bothealerreach]")

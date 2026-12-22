@@ -2989,6 +2989,13 @@ void BotHazard::NotePendingCone(Unit const* caster, float radius, float arc, flo
     g_pendingImpacts.push_back(entry);
 }
 
+bool BotHazard::CarriedMayWait(float travelYd, float speed, int32 remainingMs)
+{
+    // The way round the target and the first step make the walk this much longer than the straight line.
+    constexpr float WALK_FACTOR = 1.15f;
+    return speed > 0.0f && float(remainingMs - CARRIED_EARLY_MS) > travelYd * WALK_FACTOR / speed * 1000.0f;
+}
+
 bool BotHazard::WalkCrosses(EscapeQuery const& grounds, float x, float y)
 {
     return WalkCrossesOtherShape(grounds, x, y);

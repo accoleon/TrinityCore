@@ -829,6 +829,17 @@ TEST_CASE("A marked member without a better spot keeps the one it has until the 
     REQUIRE((BotHazard::HeldDrop(false, true, spot, bot, true) == bot));
 }
 
+TEST_CASE("The bearer of a carried area fights on until its walk is due", "[Bots][hazard]")
+{
+    // 14 yd at 7 yd/s, lengthened: 2.3 s, and a second to spare.
+    REQUIRE(BotHazard::CarriedMayWait(14.0f, 7.0f, 4000));
+    REQUIRE(BotHazard::CarriedMayWait(14.0f, 7.0f, 3400));
+    REQUIRE_FALSE(BotHazard::CarriedMayWait(14.0f, 7.0f, 3200));
+    REQUIRE_FALSE(BotHazard::CarriedMayWait(21.0f, 7.0f, 4000));
+    REQUIRE_FALSE(BotHazard::CarriedMayWait(0.0f, 7.0f, 1000));
+    REQUIRE_FALSE(BotHazard::CarriedMayWait(5.0f, 0.0f, 4000));
+}
+
 TEST_CASE("The marks of a cast are those of its caster in its own instance", "[Bots][hazard]")
 {
     using BotHazard::CastMark;

@@ -1,0 +1,8 @@
+('log', 'heal') 45 nearest member p10 25 50 75 95 14.5 18.6 24.5 31.0 39.3 | earlier drop 7.4 9.8 11.6 16.7 32.8
+('log', 'melee') 104 nearest member p10 25 50 75 95 10.3 11.1 13.6 16.7 23.7 | earlier drop 8.1 9.8 10.7 12.4 25.0
+('log', 'ranged') 7 nearest member p10 25 50 75 95 9.1 11.6 17.1 21.5 24.1 | earlier drop 5.9 8.6 10.5 14.4 22.0
+('log', 'tank') 10 nearest member p10 25 50 75 95 9.3 11.7 12.9 15.0 16.0 | earlier drop 9.7 10.2 10.8 16.8 28.6
+('ours', 'heal') 200 nearest member p10 25 50 75 95 12.5 13.1 14.8 18.8 22.1 | earlier drop 8.6 9.1 10.0 12.8 21.7
+('ours', 'melee') 591 nearest member p10 25 50 75 95 11.7 12.5 13.3 15.4 22.3 | earlier drop 8.5 9.0 9.4 10.2 18.2
+('ours', 'ranged') 16 nearest member p10 25 50 75 95 17.0 21.7 22.7 27.4 33.9 | earlier drop 9.7 10.0 19.0 31.8 32.7
+('ours', 'tank') 4 nearest member p10 25 50 75 95 [6.595790764178684, 4.473332889464953, 23.854536883772656, 6.446173777977523] | earlier drop [16.579575413166946, 16.7446529977929, 16.09238205808877, 9.079196151071624]

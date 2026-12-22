@@ -607,6 +607,11 @@ namespace BotHazard
     TC_GAME_API Optional<std::pair<float, float>> HeldDrop(bool atEnd, bool hadSpot, std::pair<float, float> spot, std::pair<float, float> bot,
         bool landsClear = false);
 
+    /// Whether the bearer of an aura whose area lands as it ends may fight on before it walks: the walk of \a travelYd still brings it to
+    /// its drop CARRIED_EARLY_MS before the end.
+    constexpr int32 CARRIED_EARLY_MS = 1000;
+    TC_GAME_API bool CarriedMayWait(float travelYd, float speed, int32 remainingMs);
+
     /// Whether the straight walk from the bot to (\a x, \a y) crosses a ground shape of `grounds` the bot stands outside.
     TC_GAME_API bool WalkCrosses(EscapeQuery const& grounds, float x, float y);
     /// Moves the spots whose straight walk crosses none of `grounds`' shapes the bot stands outside to the front, the order kept.

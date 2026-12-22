@@ -81,12 +81,13 @@ namespace BotHealerReach
         return first;
     }
 
-    /// Whether a member of an instance group stands no nearer to its target than the ranged band's inner edge. A party's
-    /// healer does not: its reach is measured to the members, who stand at the target or on its far side, and the band
-    /// puts it at the edge of that reach. A raid's healer weighs the band against the members it reaches (its stand).
-    inline bool KeepsBand(bool healer, bool raid)
+    /// Whether a ranged member or healer of an instance group stands no nearer to its target than the ranged band's inner edge.
+    /// A party's does not: its healer's reach is measured to the members, who stand at the target or on its far side, and a
+    /// damage dealer walks out to the band again, its cast cancelled, each time the boss or a mechanic brings it inside. What
+    /// strikes round a target is kept off by its own area. A raid's healer weighs the band against the members it reaches.
+    inline bool KeepsBand(bool raid)
     {
-        return !healer || raid;
+        return raid;
     }
 
     /// An enemy this near keeps a bot in combat from using a link's object.

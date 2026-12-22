@@ -736,7 +736,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
             float const maxRange = PostureReach(me, posture);
             Group const* const group = me->GetGroup();
             bool const band = !group || !me->GetMap()->IsDungeon()
-                || BotHealerReach::KeepsBand(posture == CombatPosture::Healer, group->isRaidGroup());
+                || BotHealerReach::KeepsBand(group->isRaidGroup());
             if (band && (!InBossEncounter(me, hold.Victim) || KeepsCombatBand(hold.Victim)))
                 query.PreferMin = maxRange * BOT_COMBAT_BAND_MIN + me->GetCombatReach() + hold.Victim->GetCombatReach();
         }
