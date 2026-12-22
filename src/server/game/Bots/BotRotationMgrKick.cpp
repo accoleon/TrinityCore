@@ -330,6 +330,8 @@ int BotRotationMgr::KickAssignVerdict(Unit* victim, Spell* cast, Unit* asker)
 {
     if (!sBotTimeline->KickAssign() || !asker || !asker->IsPlayer() || !victim || !cast || !cast->m_spellInfo)
         return 0;
+    if (ReflectorOf(cast))
+        return 2;
     BotTimeline::ListPtr const list = AcquireTimeline(asker);
     if (!list)
         return 0;
@@ -1251,6 +1253,23 @@ void BotRotationMgr::PlanKickOrders(BotInstanceController& controller, Map* map)
             snapshot.Needs.erase(std::remove_if(snapshot.Needs.begin(), snapshot.Needs.end(),
                 [&stopped](BotKickPlan::Need const& need) { return !need.CastId.IsEmpty() && stopped.count(need.CastId); }), snapshot.Needs.end());
     }
+
+    // A cast its target turns back with Spell Reflection is left to finish.
+    std::erase_if(snapshot.Needs, [&](BotKickPlan::Need const& need)
+    {
+        if (need.CastId.IsEmpty())
+            return false;
+        Unit* const caster = MapUnit(map, need.Caster);
+        Spell const* const cast = caster ? caster->GetCurrentSpell(CURRENT_GENERIC_SPELL) : nullptr;
+        Player* const reflector = cast && cast->m_castId == need.CastId ? ReflectorOf(cast) : nullptr;
+        if (!reflector)
+            return false;
+        if (KickSkipOnce(reflector->GetGUID(), need.CastId.GetCounter(), need.Spell))
+            BotEvent("Group", "controller", "kick_left_to_reflect").Bot(reflector).By("framework").UInt("caster_entry", need.CasterEntry)
+                .UInt("caster_guid", need.Caster.GetCounter()).UInt("spell", need.Spell).UInt("cast_id", need.CastId.GetCounter())
+                .UInt("end_in_ms", uint32(std::max<int64>(0, BotKickPlan::Diff(need.EndMs, now)))).UInt("instance_id", map->GetInstanceId()).Emit();
+        return true;
+    });
 
     board.Sweep(snapshot, config);
     std::vector<BotKickPlan::Unassigned> unassigned;

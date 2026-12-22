@@ -32,6 +32,7 @@ when victim and knows(100) and target_distance > 8 and target_distance <= 25 and
 # Not in a boss fight: no retail warrior casts Heroic Leap across the ten ranked Nek'zali raid finder kills; Charge and
 # walking close the gap there.
 when victim and knows(6544) and not boss_fight and target_distance > 25 and target_distance <= 40 and ready(6544) -> cast 6544 victim
+include _kits/reflect_cast.dsl 23920
 include _kits/kick.dsl 6552 7
 include _kits/defend_periodic.dsl 184364
 # step 1: 184364 Enraged Regeneration

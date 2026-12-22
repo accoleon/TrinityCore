@@ -244,8 +244,8 @@ GATES.update({
     "find_pet_aura":               ("bool", 1),
     "pet_can_bloodlust":           ("bool", 0),
     "lust_caster":                 ("bool", 0),   # this bot is its group's raid haste caster (one per group, none while a member is exhausted)
-    "potion_waits_for_lust":       ("bool", 0),   # the party plans its raid haste for a fight the damage potion would not be back for
-    "burst_waits_for_stand":       ("bool", 0),   # the party stands in a small trash fight with a far larger one seconds away: a major cooldown waits for it
+    "potion_waits_for_lust":       ("bool", 0),   # the party keeps the damage potion for its planned raid haste or for a boss it reaches soon
+    "burst_waits_for_stand":       ("bool", 0),   # the party stands in a small trash fight with a far larger one seconds away, or in the last seconds of a fight with a better one to come: a major cooldown waits for it
     "boss_fight":                  ("bool", 0),   # in combat with an encounter in progress, a boss victim, or (outside a raid) a victim of 10x the bot's health
     "keystone_running":            ("bool", 0),   # the bot's map runs a Mythic Keystone (its challenge mode past the countdown)
     "keystone_start_ms":           ("int", 0),    # the time left of a Mythic Keystone's countdown before the timer starts, 0 outside it
@@ -373,6 +373,9 @@ GATES.update({
     "tank_hit_ms":                 ("int", 1),
     # ms until an engaged boss's next burst of two or more throws at random members whose spell can be reflected, over the throws still to come; -1 with none
     "reflectable_throw_ms":        ("int", 0),
+    # ms until an enemy's single-target damage cast aimed at the bot ends that its Spell Reflection turns back (the party does not
+    # interrupt it); -1 with none
+    "reflectable_cast_ms":         ("int", 0),
     # the hardest hit a boss script has already aimed at the bot (a mark it carries) that lands within N ms (% of its maximum health,
     # after the reductions that stand, before absorbs), and the ms until the next hit that is or can be aimed at it among several
     # players picked at random (-1 with none declared)

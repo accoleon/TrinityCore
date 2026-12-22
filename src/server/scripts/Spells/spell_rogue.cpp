@@ -1783,23 +1783,26 @@ class spell_rog_finisher_combo_point_damage : public SpellScript
 
     // The damage bonus aura lands on the caster: its hit is the one that can add the second stack. Each cast is its own
     // stack with its own combo point duration ("multiple instances of this bonus can overlap": SpellMgr gives 315341
-    // separate stack durations).
+    // separate stack durations). A supercharged combo point's bonus counts for the duration as it does for the damage, past
+    // the duration's own maximum. Adding a stack sets the duration without combo points, so the cast's duration is set last.
     void HandleBonusStack()
     {
         Unit* caster = GetCaster();
         if (GetSpellInfo()->Id != BetweenTheEyes || GetHitUnit() != caster)
             return;
-        if (Aura const* bonus = caster->GetAura(BetweenTheEyes, caster->GetGUID()))
-            TC_LOG_DEBUG("spells.rogue", "Between the Eyes 315341: {} spent {} combo points, bonus {} stacks, {} ms left (max {} ms) [{} ms]",
-                caster->GetName(), SpentComboPoints(), bonus->GetStackAmount(), bonus->GetDuration(), bonus->GetMaxDuration(), GameTime::GetGameTimeMS());
-        AuraEffect const* twoStacks = caster->GetAuraEffect(GravediggerDoubleStack, EFFECT_0);
-        if (!twoStacks || !roll_chance(twoStacks->GetAmount()))
+        Aura* bonus = caster->GetAura(BetweenTheEyes, caster->GetGUID());
+        SpellDurationEntry const* durationEntry = GetSpellInfo()->DurationEntry;
+        if (!bonus || !durationEntry)
             return;
-        if (Aura* bonus = caster->GetAura(BetweenTheEyes, caster->GetGUID()))
-        {
+        AuraEffect const* twoStacks = caster->GetAuraEffect(GravediggerDoubleStack, EFFECT_0);
+        bool const second = twoStacks && roll_chance(twoStacks->GetAmount());
+        if (second)
             bonus->ModStackAmount(1);
-            TC_LOG_DEBUG("spells.rogue", "Gravedigger 1265861: {} Between the Eyes bonus at {} stacks", caster->GetName(), bonus->GetStackAmount());
-        }
+        int32 const duration = GetSpellInfo()->GetDuration() + durationEntry->DurationPerResource * EffectiveComboPoints();
+        bonus->SetMaxDuration(duration);
+        bonus->SetDuration(duration);
+        TC_LOG_DEBUG("spells.rogue", "Between the Eyes 315341: {} spent {} combo points (+{} supercharged), {} for {} ms, bonus {} stacks, {} ms left [{} ms]",
+            caster->GetName(), SpentComboPoints(), _superchargeBonus, second ? "2 stacks" : "1 stack", duration, bonus->GetStackAmount(), bonus->GetDuration(), GameTime::GetGameTimeMS());
     }
 
     void HandleAfterHit()

@@ -1892,6 +1892,47 @@ int32 BotRotationMgr::ReflectableThrowMs(Player* bot) const
     return BotDefensivePlan::NextBurstMs(bursts, GameTime::GetGameTimeMS());
 }
 
+Player* BotRotationMgr::ReflectorOf(Spell const* cast)
+{
+    static constexpr uint32 SpellReflection = 23920;
+    if (!cast || !cast->m_spellInfo || cast->getState() != SPELL_STATE_PREPARING || cast->IsTriggered())
+        return nullptr;
+    Unit* const target = cast->m_targets.GetUnitTarget();
+    Player* const member = target ? target->ToPlayer() : nullptr;
+    if (!member || !member->IsAlive() || !member->HasSpell(SpellReflection) || !sBotMgr->IsBotLoggedIn(member->GetGUID()))
+        return nullptr;
+
+    SpellInfo const* const info = cast->m_spellInfo;
+    if (!CanBeReflected(info) || info->IsAffectingArea() || !info->HasEffect(SPELL_EFFECT_SCHOOL_DAMAGE))
+        return nullptr;
+    for (SpellEffectInfo const& effect : info->GetEffects())
+        if (effect.ChainTargets > 1)
+            return nullptr;
+
+    // The core rolls the reflection as the cast ends.
+    int32 const leftMs = std::max<int32>(0, cast->GetRemainingCastTime());
+    if (Aura const* const reflection = member->GetAura(SpellReflection); reflection && reflection->GetDuration() > leftMs)
+        return member;
+    if (member->HasUnitState(UNIT_STATE_CONTROLLED) || member->HasAuraType(SPELL_AURA_MOD_PACIFY_SILENCE))
+        return nullptr;
+    return BotRotationDetail::ReadyInMs(member, sSpellMgr->AssertSpellInfo(SpellReflection, DIFFICULTY_NONE)) == 0 ? member : nullptr;
+}
+
+int32 BotRotationMgr::ReflectableCastMs(Player* bot) const
+{
+    int32 best = -1;
+    for (auto const& [guid, reference] : bot->GetCombatManager().GetPvECombatRefs())
+    {
+        Unit const* const enemy = reference->GetOther(bot);
+        Spell const* const cast = enemy->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+        if (!cast || ReflectorOf(cast) != bot)
+            continue;
+        int32 const leftMs = std::max<int32>(0, cast->GetRemainingCastTime());
+        best = best < 0 ? leftMs : std::min(best, leftMs);
+    }
+    return best;
+}
+
 std::vector<BotDefensivePlan::DeclaredHit> BotRotationMgr::DeclaredRandomHits(Player* bot) const
 {
     std::vector<BotDefensivePlan::DeclaredHit> out;

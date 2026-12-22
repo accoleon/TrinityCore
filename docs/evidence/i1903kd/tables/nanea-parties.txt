@@ -1,0 +1,36 @@
+== js/w2
+va 95 s, on her 65.3 M; {'Tret': 216, 'Saed': 186, 'Viad': 111, 'Tufl': 186, 'Kuko': 41} all 740 
+vb 99 s, on her 65.2 M; {'Tret': 220, 'Viad': 113, 'Saed': 173, 'Kuko': 48, 'Tufl': 157} all 711 
+vc 93 s, on her 65.3 M; {'Tret': 212, 'Viad': 127, 'Saed': 192, 'Tufl': 168, 'Kuko': 57} all 756 
+vd 99 s, on her 65.2 M; {'Tret': 181, 'Viad': 115, 'Tufl': 168, 'Saed': 193, 'Kuko': 52} all 709 
+ve 93 s, on her 65.2 M; {'Tret': 207, 'Tufl': 166, 'Viad': 116, 'Saed': 210, 'Kuko': 54} all 752 
+vf 94 s, on her 65.2 M; {'Tret': 218, 'Saed': 207, 'Tufl': 159, 'Viad': 104, 'Kuko': 58} all 747 
+nobody dead: {'Tret': '209 +- 6', 'Saed': '193 +- 6', 'Viad': '114 +- 3', 'Tufl': '167 +- 4', 'Kuko': '52 +- 3', 'party': '736 +- 8'}
+== js/w3
+wa 103 s, on her 65.2 M; {'Viad': 99, 'Saed': 180, 'Tret': 194, 'Kuko': 44, 'Tufl': 165} all 682 died: Tret
+wb 91 s, on her 64.8 M; {'Tret': 197, 'Viad': 115, 'Saed': 245, 'Kuko': 49, 'Tufl': 163} all 769 
+wc 95 s, on her 64.9 M; {'Tret': 184, 'Viad': 114, 'Tufl': 176, 'Saed': 206, 'Kuko': 54} all 734 
+wd 109 s, on her 65.2 M; {'Tret': 217, 'Viad': 102, 'Saed': 180, 'Kuko': 41, 'Tufl': 104} all 643 died: Tufl
+we 164 s, on her 65.2 M; {'Tret': 64, 'Viad': 117, 'Saed': 170, 'Kuko': 45, 'Tufl': 51} all 447 died: Kuko,Tret,Tufl
+wf 108 s, on her 65.3 M; {'Saed': 153, 'Tret': 180, 'Viad': 101, 'Kuko': 49, 'Tufl': 168} all 652 
+nobody dead: {'Tret': '187 +- 5', 'Viad': '110 +- 4', 'Saed': '201 +- 27', 'Kuko': '51 +- 2', 'Tufl': '169 +- 4', 'party': '719 +- 35'}
+== js/w4
+xa 94 s, on her 65.1 M; {'Tret': 205, 'Viad': 106, 'Saed': 215, 'Kuko': 46, 'Tufl': 172} all 745 
+xb 84 s, on her 65.3 M; {'Tret': 247, 'Tufl': 207, 'Viad': 118, 'Saed': 202, 'Kuko': 53} all 828 
+xc 97 s, on her 65.2 M; {'Tret': 227, 'Saed': 179, 'Kuko': 54, 'Tufl': 158, 'Viad': 104} all 721 
+xd 98 s, on her 65.2 M; {'Viad': 100, 'Tufl': 163, 'Tret': 223, 'Kuko': 46, 'Saed': 183} all 715 
+xe 94 s, on her 65.2 M; {'Viad': 108, 'Tufl': 154, 'Saed': 190, 'Tret': 245, 'Kuko': 50} all 746 
+xf 98 s, on her 65.2 M; {'Tret': 212, 'Viad': 101, 'Saed': 188, 'Kuko': 56, 'Tufl': 158} all 714 
+nobody dead: {'Tret': '226 +- 7', 'Viad': '106 +- 3', 'Saed': '193 +- 5', 'Kuko': '51 +- 2', 'Tufl': '169 +- 8', 'party': '745 +- 18'}
+== kd
+pa 98 s, on her 63.4 M; {'Saed': 226, 'Viad': 99, 'Tret': 176, 'Kuko': 46, 'Tufl': 151} all 698 
+pb 110 s, on her 63.4 M; {'Tret': 157, 'Viad': 100, 'Kuko': 43, 'Saed': 188, 'Tufl': 132} all 619 
+pc 134 s, on her 63.7 M; {'Saed': 165, 'Tret': 160, 'Viad': 96, 'Kuko': 38, 'Tufl': 65} all 523 died: Kuko,Saed,Tret,Tufl
+pd 101 s, on her 64.3 M; {'Tret': 195, 'Viad': 84, 'Saed': 202, 'Kuko': 47, 'Tufl': 156} all 684 
+nobody dead: {'Saed': '205 +- 11', 'Viad': '94 +- 5', 'Tret': '176 +- 11', 'Kuko': '45 +- 1', 'Tufl': '146 +- 7', 'party': '667 +- 24'}
+== kd2
+qa 101 s, on her 64.5 M; {'Tret': 198, 'Viad': 101, 'Saed': 173, 'Kuko': 55, 'Tufl': 161} all 688 
+qb 177 s, on her 62.2 M; {'Saed': 118, 'Tret': 65, 'Tufl': 61, 'Kuko': 44, 'Viad': 111} all 399 died: Kuko,Saed,Tret,Tufl
+qc 131 s, on her 59.3 M; {'Tret': 75, 'Viad': 96, 'Saed': 156, 'Kuko': 50, 'Tufl': 126} all 503 died: Saed,Tret,Tufl
+qd 100 s, on her 63.4 M; {'Tret': 171, 'Viad': 114, 'Tufl': 157, 'Kuko': 44, 'Saed': 201} all 686 
+nobody dead: {'Tret': '185 +- 14', 'Viad': '107 +- 7', 'Saed': '187 +- 14', 'Kuko': '49 +- 6', 'Tufl': '159 +- 2', 'party': '687 +- 1'}

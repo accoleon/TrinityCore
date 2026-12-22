@@ -164,6 +164,8 @@ namespace BotRotationDsl
         G_TankHitMs,
         // Milliseconds to the next burst of throws a Spell Reflection turns back (BotRotationMgr::ReflectableThrowMs)
         G_ReflectableThrowMs,
+        // Milliseconds to the end of an enemy cast left to the bot's Spell Reflection (BotRotationMgr::ReflectableCastMs)
+        G_ReflectableCastMs,
         // The hits a boss script declares on players it picks at random (BotRotationMgr::DeclaredRandomHits)
         G_MarkedHitPct, G_RandomHitMs,
         // The controller's external order the bot holds (accepted, unfired): 1, its spell and the member to protect

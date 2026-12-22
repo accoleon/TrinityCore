@@ -14368,6 +14368,32 @@ void Player::ApplyEnchantment(Item* item, EnchantmentSlot slot, bool apply, bool
                         case ITEM_MOD_CR_AVOIDANCE:
                             ApplyRatingMod(CR_AVOIDANCE, enchant_amount, apply);
                             break;
+                        case ITEM_MOD_AGI_STR_INT:
+                            HandleStatFlatModifier(UNIT_MOD_STAT_AGILITY, TOTAL_VALUE, float(enchant_amount), apply);
+                            HandleStatFlatModifier(UNIT_MOD_STAT_STRENGTH, TOTAL_VALUE, float(enchant_amount), apply);
+                            HandleStatFlatModifier(UNIT_MOD_STAT_INTELLECT, TOTAL_VALUE, float(enchant_amount), apply);
+                            UpdateStatBuffMod(STAT_AGILITY);
+                            UpdateStatBuffMod(STAT_STRENGTH);
+                            UpdateStatBuffMod(STAT_INTELLECT);
+                            break;
+                        case ITEM_MOD_AGI_STR:
+                            HandleStatFlatModifier(UNIT_MOD_STAT_AGILITY, TOTAL_VALUE, float(enchant_amount), apply);
+                            HandleStatFlatModifier(UNIT_MOD_STAT_STRENGTH, TOTAL_VALUE, float(enchant_amount), apply);
+                            UpdateStatBuffMod(STAT_AGILITY);
+                            UpdateStatBuffMod(STAT_STRENGTH);
+                            break;
+                        case ITEM_MOD_AGI_INT:
+                            HandleStatFlatModifier(UNIT_MOD_STAT_AGILITY, TOTAL_VALUE, float(enchant_amount), apply);
+                            HandleStatFlatModifier(UNIT_MOD_STAT_INTELLECT, TOTAL_VALUE, float(enchant_amount), apply);
+                            UpdateStatBuffMod(STAT_AGILITY);
+                            UpdateStatBuffMod(STAT_INTELLECT);
+                            break;
+                        case ITEM_MOD_STR_INT:
+                            HandleStatFlatModifier(UNIT_MOD_STAT_STRENGTH, TOTAL_VALUE, float(enchant_amount), apply);
+                            HandleStatFlatModifier(UNIT_MOD_STAT_INTELLECT, TOTAL_VALUE, float(enchant_amount), apply);
+                            UpdateStatBuffMod(STAT_STRENGTH);
+                            UpdateStatBuffMod(STAT_INTELLECT);
+                            break;
                         default:
                             break;
                     }

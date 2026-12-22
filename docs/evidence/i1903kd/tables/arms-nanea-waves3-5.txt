@@ -1,0 +1,52 @@
+== wave 3
+ra 108 {'Cleave': 11, 'MS': 9, 'CS': 4, 'Execute': 23, 'Bladestorm': 3, 'Reflect': 3, 'Overpower': 16, 'HS': 8, 'Slam': 3, 'Avatar': 2} Avatar [41, 100] CS [3, 36, 68, 94] Blade [5, 37, 96] d10 [0.12, 0.16, 0.14, 0.16, 0.23, 0.14, 0.16, 0.12, 0.11, 0.18, 0.12]
+rb 101 {'CS': 4, 'Cleave': 9, 'Execute': 15, 'MS': 13, 'Overpower': 15, 'HS': 10, 'Bladestorm': 2, 'Reflect': 3, 'Avatar': 2, 'Slam': 3} Avatar [37, 100] CS [0, 32, 62, 96] Blade [16, 72] d10 [0.19, 0.18, 0.1, 0.33, 0.17, 0.1, 0.25, 0.19, 0.07, 0.18, 0.02]
+rc 97 {'Cleave': 10, 'MS': 10, 'Overpower': 15, 'Execute': 17, 'HS': 8, 'Reflect': 3, 'Avatar': 2, 'CS': 3, 'Bladestorm': 3, 'Slam': 1} Avatar [10, 75] CS [13, 46, 79] Blade [15, 53, 88] d10 [0.14, 0.24, 0.2, 0.15, 0.11, 0.21, 0.2, 0.09, 0.29, 0.19, 0]
+ref Avatar [3, 62] CS [4, 33, 62, 90] Blade [5, 36, 65]
+ref d10 [0.44, 0.32, 0.15, 0.31, 0.3, 0.11, 0.32, 0.33, 0.07, 0.14]
+23920 ref 19.8 ours 0.0 hits/min 1.2 0.0 size 952 0
+12294 ref 40.7 ours 24.6 hits/min 19.3 12.3 size 127 120
+50622 ref 26.5 ours 13.5 hits/min 26.8 18.2 size 59 44
+260798 ref 33.9 ours 22.6 hits/min 14.3 11.0 size 142 124
+1269383 ref 21.2 ours 12.5 hits/min 7.5 5.1 size 170 147
+1306624 ref 14.0 ours 6.2 hits/min 5.6 4.1 size 150 90
+262115 ref 15.1 ours 9.9 hits/min 61.7 57.8 size 15 10
+1 ref 15.9 ours 12.3 hits/min 29.9 27.0 size 32 27
+1464 ref 5.2 ours 1.9 hits/min 4.4 1.6 size 72 72
+7384 ref 14.5 ours 23.1 hits/min 6.2 9.2 size 140 150
+1310209 ref 1.2 ours 1.0 hits/min 8.7 7.6 size 8 8
+== wave 4
+sa 102 {'CS': 3, 'Avatar': 2, 'Cleave': 10, 'Bladestorm': 2, 'MS': 12, 'Execute': 21, 'HS': 8, 'Overpower': 14, 'Slam': 1, 'Reflect': 2} Avatar [0, 63] CS [-1, 31, 64, 94] Blade [2, 66] d10 [0.15, 0.17, 0.15, 0.22, 0.13, 0.12, 0.27, 0.12, 0.13, 0.24, 0.02]
+sc 110 {'Cleave': 12, 'CS': 4, 'Execute': 21, 'Bladestorm': 2, 'Avatar': 2, 'Reflect': 3, 'Overpower': 20, 'MS': 13} Avatar [9, 77] CS [2, 37, 72, 107] Blade [4, 45] d10 [0.14, 0.13, 0.13, 0.17, 0.21, 0.15, 0.06, 0.16, 0.05, 0.19, 0.14]
+sd 13 {'Avatar': 1, 'Bladestorm': 1, 'Cleave': 1, 'CS': 1, 'Execute': 2, 'MS': 2, 'HS': 1, 'Overpower': 2} Avatar [0] CS [6] Blade [0] d10 [0.21, 0.07, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+ref Avatar [3, 62] CS [4, 33, 62, 90] Blade [5, 36, 65]
+ref d10 [0.44, 0.32, 0.15, 0.31, 0.3, 0.11, 0.32, 0.33, 0.07, 0.14]
+23920 ref 19.8 ours 0.0 hits/min 1.2 0.0 size 952 0
+12294 ref 40.7 ours 23.8 hits/min 19.3 12.8 size 127 111
+1269383 ref 21.2 ours 5.1 hits/min 7.5 2.4 size 170 127
+260798 ref 33.9 ours 18.2 hits/min 14.3 8.8 size 142 124
+50622 ref 26.5 ours 11.2 hits/min 26.8 13.1 size 59 51
+262115 ref 15.1 ours 7.8 hits/min 61.7 49.5 size 15 9
+1306624 ref 14.0 ours 7.9 hits/min 5.6 4.8 size 150 99
+1464 ref 5.2 ours 0.4 hits/min 4.4 0.3 size 72 85
+446005 ref 17.7 ours 14.5 hits/min 8.7 7.8 size 122 112
+7384 ref 14.5 ours 25.9 hits/min 6.2 9.9 size 140 157
+1310209 ref 1.2 ours 1.0 hits/min 8.7 7.5 size 8 8
+== wave 5
+ta 104 {'Cleave': 11, 'MS': 13, 'CS': 4, 'Execute': 20, 'Overpower': 14, 'Bladestorm': 3, 'Reflect': 3, 'HS': 8, 'Avatar': 2, 'Slam': 2} Avatar [24, 84] CS [3, 34, 67, 95] Blade [9, 48, 86] d10 [0.12, 0.12, 0.17, 0.24, 0.13, 0.13, 0.16, 0.13, 0.17, 0.31, 0.09]
+tb 113 {'Cleave': 10, 'Avatar': 2, 'CS': 3, 'Bladestorm': 2, 'Execute': 15, 'Overpower': 10, 'HS': 5, 'MS': 10, 'Slam': 2, 'Reflect': 2} Avatar [1, 63] CS [2, 35, 64] Blade [3, 36] d10 [0.21, 0.21, 0.17, 0.23, 0.16, 0.12, 0.27, 0.15, 0.05, 0.0, 0.0]
+tc 172 {'HS': 2, 'Execute': 4, 'MS': 3, 'Overpower': 2, 'Bladestorm': 1, 'Cleave': 3, 'CS': 1} Avatar [] CS [11] Blade [-20, 19] d10 [0.13, 0.2, 0.04, 0, 0, 0, 0, 0, 0, 0, 0]
+td 99 {'CS': 4, 'Cleave': 8, 'Avatar': 2, 'Execute': 20, 'Bladestorm': 3, 'MS': 14, 'Overpower': 13, 'Slam': 2, 'Reflect': 3, 'HS': 8} Avatar [1, 65] CS [0, 32, 66, 90] Blade [3, 50, 77] d10 [0.19, 0.16, 0.05, 0.2, 0.12, 0.15, 0.21, 0.36, 0.13, 0.17, 0]
+ref Avatar [3, 62] CS [4, 33, 62, 90] Blade [5, 36, 65]
+ref d10 [0.44, 0.32, 0.15, 0.31, 0.3, 0.11, 0.32, 0.33, 0.07, 0.14]
+12294 ref 40.7 ours 17.5 hits/min 19.3 9.3 size 127 113
+23920 ref 19.8 ours 0.0 hits/min 1.2 0.0 size 952 0
+50622 ref 26.5 ours 9.6 hits/min 26.8 13.5 size 59 43
+260798 ref 33.9 ours 17.6 hits/min 14.3 7.7 size 142 137
+1269383 ref 21.2 ours 7.9 hits/min 7.5 3.1 size 170 154
+446005 ref 17.7 ours 8.6 hits/min 8.7 5.3 size 122 98
+262115 ref 15.1 ours 6.6 hits/min 61.7 34.6 size 15 11
+1306624 ref 14.0 ours 6.2 hits/min 5.6 3.4 size 150 109
+445579 ref 16.1 ours 8.9 hits/min 10.6 5.6 size 91 94
+7384 ref 14.5 ours 10.4 hits/min 6.2 4.9 size 140 127
+1310209 ref 1.2 ours 0.6 hits/min 8.7 4.7 size 8 8

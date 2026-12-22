@@ -2901,8 +2901,8 @@ namespace WarriorClassSet121
     }
 }
 
-// 1464 - Slam, 1269383 - Heroic Strike (the upgraded Slam): Warrior Arms 12.1 Class Set 2pc 1296643 - Slam also deals Concussive
-// Slam 1300660 to enemies around its target.
+// 1464 - Slam: Warrior Arms 12.1 Class Set 2pc 1296643 - Slam also deals Concussive Slam 1300660 to enemies around its target. Heroic
+// Strike 1269383, the upgraded Slam, sends none.
 class spell_warr_arms_12_1_class_set_2pc_slam : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -2932,6 +2932,20 @@ class spell_warr_arms_12_1_class_set_2pc_slam : public SpellScript
     void Register() override
     {
         OnEffectHitTarget += SpellEffectFn(spell_warr_arms_12_1_class_set_2pc_slam::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// 1300660 - Concussive Slam: the slammed creature is not struck.
+class spell_warr_arms_12_1_class_set_2pc_concussive_slam : public SpellScript
+{
+    void FilterTargets(std::list<WorldObject*>& targets) const
+    {
+        targets.remove(GetExplTargetUnit());
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_warr_arms_12_1_class_set_2pc_concussive_slam::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
     }
 };
 
@@ -4071,7 +4085,8 @@ class spell_warr_fervor_of_battle_slam : public SpellScript
 
 // 7384 - Overpower: Dreadnaught 262150 - "Overpower's impact causes a seismic wave, dealing $315961s1 damage to all enemies in a
 // $315961A1 yd line around your target." Each target Overpower hits sends a wave 315961 (a line from the warrior through that
-// target, effect 0's radius long) that strikes the other enemies in it, not the target that sent it.
+// target, effect 0's radius long) that strikes the other enemies in it, not the target that sent it. The waves go out after the
+// Overpower has spent Opportunist 456120, which raises the Overpower alone.
 class spell_warr_dreadnaught : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -4084,10 +4099,22 @@ class spell_warr_dreadnaught : public SpellScript
         return GetCaster()->HasAura(SPELL_WARRIOR_DREADNAUGHT);
     }
 
-    void HandleHit(SpellEffIndex /*effIndex*/) const
+    void HandleHit(SpellEffIndex /*effIndex*/)
+    {
+        _targets.push_back(GetHitUnit()->GetGUID());
+    }
+
+    void HandleAfterCast()
+    {
+        for (ObjectGuid const& guid : _targets)
+            if (Unit* target = ObjectAccessor::GetUnit(*GetCaster(), guid))
+                SendWave(target);
+        _targets.clear();
+    }
+
+    void SendWave(Unit* target) const
     {
         Unit* caster = GetCaster();
-        Unit* target = GetHitUnit();
         float const length = sSpellMgr->AssertSpellInfo(SPELL_WARRIOR_DREADNAUGHT_DAMAGE, GetCastDifficulty())->GetEffect(EFFECT_0).CalcRadius(caster, SpellTargetIndex::TargetB).Max;
         Position dest = caster->GetPosition();
         float const angle = caster->GetAbsoluteAngle(target);
@@ -4101,7 +4128,11 @@ class spell_warr_dreadnaught : public SpellScript
     void Register() override
     {
         OnEffectHitTarget += SpellEffectFn(spell_warr_dreadnaught::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+        AfterCast += SpellCastFn(spell_warr_dreadnaught::HandleAfterCast);
     }
+
+private:
+    std::vector<ObjectGuid> _targets;
 };
 
 // 315961 - Dreadnaught (the wave): the target whose Overpower hit sent it is not struck.
@@ -4319,11 +4350,13 @@ class spell_warr_battle_shout_battlefield_commander : public AuraScript
         return ValidateSpellEffect({ { SPELL_WARRIOR_BATTLEFIELD_COMMANDER, EFFECT_5 } });
     }
 
-    void CalcAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/) const
+    void CalcAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& canBeRecalculated) const
     {
         Unit const* caster = GetCaster();
         if (!caster || caster != GetUnitOwner())
             return;
+        // The shout keeps the amount of its cast: a login loads it ahead of the talent.
+        canBeRecalculated = false;
         if (AuraEffect const* commander = caster->GetAuraEffect(SPELL_WARRIOR_BATTLEFIELD_COMMANDER, EFFECT_5))
             amount += commander->GetAmount();
     }
@@ -4643,6 +4676,7 @@ void AddSC_warrior_spell_scripts()
     RegisterSpellScript(spell_warr_master_of_warfare_stack);
     RegisterSpellScript(spell_warr_rend_bleed);
     RegisterSpellScript(spell_warr_arms_12_1_class_set_2pc_slam);
+    RegisterSpellScript(spell_warr_arms_12_1_class_set_2pc_concussive_slam);
     RegisterSpellScript(spell_warr_12_1_class_set_spent_buff);
     RegisterSpellScript(spell_warr_fury_12_1_class_set_2pc);
     RegisterSpellScript(spell_warr_fury_12_1_class_set_4pc);

@@ -1021,6 +1021,13 @@ public:
     /// burst it is the time to its next throw while two or more are left; with one left it is the time to the next burst.
     int32 ReflectableThrowMs(Player* bot) const;
 
+    /// The bot \a cast is left to: the cast bar of an enemy's single-target damage spell aimed at a bot that turns it back with
+    /// Spell Reflection (up past the cast's end, or ready). Null for any other cast. No kick is ordered for such a cast.
+    static Player* ReflectorOf(Spell const* cast);
+
+    /// Milliseconds until the first enemy cast left to \a bot's Spell Reflection (`ReflectorOf`) ends, -1 with none.
+    int32 ReflectableCastMs(Player* bot) const;
+
     /// The hits the bosses that fight \a bot declare (`ScriptedCastTimeline`) on several players picked at random: those already aimed at
     /// \a bot, and the next casts whose targets are not known yet.
     std::vector<BotDefensivePlan::DeclaredHit> DeclaredRandomHits(Player* bot) const;

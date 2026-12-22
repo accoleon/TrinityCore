@@ -1,0 +1,1915 @@
+# The +24 reference party's dealers alone on flat Tanaris spots (spots.txt); the letter before last names the rotation variant.
+
+defaults
+  goal none
+
+bot TretrarKa Troll Female Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=13334/6652/12854/14049/13695/13692/13698/1587,enchant_id=8017,gem_id=240906
+    neck=,id=268265,bonus_id=42/13668/13335/13848/13987,gem_id=240967/240918
+    shoulder=,id=271454,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=32/36
+    back=,id=268253,bonus_id=42/13662/13335/13848
+    chest=,id=271459,bonus_id=13335/40/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240906
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854,enchant_id=8730
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240892
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=36/49
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240900
+    finger2=,id=273792,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=270173,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268213,bonus_id=41/13335/13848,enchant_id=8689
+  .bots give TretrarKa 241324 1
+  .bots give TretrarKa 242747 1
+  .bots give TretrarKa 271884 3
+  .bots give TretrarKa 271886 4
+  .bots give TretrarKa 243734 1
+  at 1 -9550.33 -2823.25 10.683
+  .bots strategy TretrarKa native
+
+bot TretrarKb Troll Female Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=13334/6652/12854/14049/13695/13692/13698/1587,enchant_id=8017,gem_id=240906
+    neck=,id=268265,bonus_id=42/13668/13335/13848/13987,gem_id=240967/240918
+    shoulder=,id=271454,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=32/36
+    back=,id=268253,bonus_id=42/13662/13335/13848
+    chest=,id=271459,bonus_id=13335/40/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240906
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854,enchant_id=8730
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240892
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=36/49
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240900
+    finger2=,id=273792,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=270173,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268213,bonus_id=41/13335/13848,enchant_id=8689
+  .bots give TretrarKb 241324 1
+  .bots give TretrarKb 242747 1
+  .bots give TretrarKb 271884 3
+  .bots give TretrarKb 271886 4
+  .bots give TretrarKb 243734 1
+  at 1 -9448.14 -2716.51 18.587
+  .bots strategy TretrarKb native
+
+bot TretrarKc Troll Female Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=13334/6652/12854/14049/13695/13692/13698/1587,enchant_id=8017,gem_id=240906
+    neck=,id=268265,bonus_id=42/13668/13335/13848/13987,gem_id=240967/240918
+    shoulder=,id=271454,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=32/36
+    back=,id=268253,bonus_id=42/13662/13335/13848
+    chest=,id=271459,bonus_id=13335/40/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240906
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854,enchant_id=8730
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240892
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=36/49
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240900
+    finger2=,id=273792,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=270173,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268213,bonus_id=41/13335/13848,enchant_id=8689
+  .bots give TretrarKc 241324 1
+  .bots give TretrarKc 242747 1
+  .bots give TretrarKc 271884 3
+  .bots give TretrarKc 271886 4
+  .bots give TretrarKc 243734 1
+  at 1 -9450.84 -3039.58 13.2887
+  .bots strategy TretrarKc native
+
+bot TretrarKd Troll Female Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=13334/6652/12854/14049/13695/13692/13698/1587,enchant_id=8017,gem_id=240906
+    neck=,id=268265,bonus_id=42/13668/13335/13848/13987,gem_id=240967/240918
+    shoulder=,id=271454,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=32/36
+    back=,id=268253,bonus_id=42/13662/13335/13848
+    chest=,id=271459,bonus_id=13335/40/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240906
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854,enchant_id=8730
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240892
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=36/49
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240900
+    finger2=,id=273792,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=270173,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268213,bonus_id=41/13335/13848,enchant_id=8689
+  .bots give TretrarKd 241324 1
+  .bots give TretrarKd 242747 1
+  .bots give TretrarKd 271884 3
+  .bots give TretrarKd 271886 4
+  .bots give TretrarKd 243734 1
+  at 1 -9443.66 -3476.85 10.6641
+  .bots strategy TretrarKd native
+
+bot TretrarKe Troll Female Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=13334/6652/12854/14049/13695/13692/13698/1587,enchant_id=8017,gem_id=240906
+    neck=,id=268265,bonus_id=42/13668/13335/13848/13987,gem_id=240967/240918
+    shoulder=,id=271454,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=32/36
+    back=,id=268253,bonus_id=42/13662/13335/13848
+    chest=,id=271459,bonus_id=13335/40/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240906
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854,enchant_id=8730
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240892
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=36/49
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240900
+    finger2=,id=273792,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=270173,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268213,bonus_id=41/13335/13848,enchant_id=8689
+  .bots give TretrarKe 241324 1
+  .bots give TretrarKe 242747 1
+  .bots give TretrarKe 271884 3
+  .bots give TretrarKe 271886 4
+  .bots give TretrarKe 243734 1
+  at 1 -9451.62 -3644.86 11.1329
+  .bots strategy TretrarKe native
+
+bot TretrarKf Troll Female Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=13334/6652/12854/14049/13695/13692/13698/1587,enchant_id=8017,gem_id=240906
+    neck=,id=268265,bonus_id=42/13668/13335/13848/13987,gem_id=240967/240918
+    shoulder=,id=271454,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=32/36
+    back=,id=268253,bonus_id=42/13662/13335/13848
+    chest=,id=271459,bonus_id=13335/40/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240906
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854,enchant_id=8730
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240892
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=36/49
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240900
+    finger2=,id=273792,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=270173,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268213,bonus_id=41/13335/13848,enchant_id=8689
+  .bots give TretrarKf 241324 1
+  .bots give TretrarKf 242747 1
+  .bots give TretrarKf 271884 3
+  .bots give TretrarKf 271886 4
+  .bots give TretrarKf 243734 1
+  at 1 -9422.33 -3803.52 11.7196
+  .bots strategy TretrarKf native
+
+bot TretrarKg Troll Female Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=13334/6652/12854/14049/13695/13692/13698/1587,enchant_id=8017,gem_id=240906
+    neck=,id=268265,bonus_id=42/13668/13335/13848/13987,gem_id=240967/240918
+    shoulder=,id=271454,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=32/36
+    back=,id=268253,bonus_id=42/13662/13335/13848
+    chest=,id=271459,bonus_id=13335/40/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240906
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854,enchant_id=8730
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240892
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=36/49
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240900
+    finger2=,id=273792,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=270173,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268213,bonus_id=41/13335/13848,enchant_id=8689
+  .bots give TretrarKg 241324 1
+  .bots give TretrarKg 242747 1
+  .bots give TretrarKg 271884 3
+  .bots give TretrarKg 271886 4
+  .bots give TretrarKg 243734 1
+  at 1 -9384.59 -3355.08 12.5615
+  .bots strategy TretrarKg native
+
+bot TretrarKh Troll Female Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=13334/6652/12854/14049/13695/13692/13698/1587,enchant_id=8017,gem_id=240906
+    neck=,id=268265,bonus_id=42/13668/13335/13848/13987,gem_id=240967/240918
+    shoulder=,id=271454,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=32/36
+    back=,id=268253,bonus_id=42/13662/13335/13848
+    chest=,id=271459,bonus_id=13335/40/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240906
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854,enchant_id=8730
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240892
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=36/49
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240900
+    finger2=,id=273792,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=270173,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268213,bonus_id=41/13335/13848,enchant_id=8689
+  .bots give TretrarKh 241324 1
+  .bots give TretrarKh 242747 1
+  .bots give TretrarKh 271884 3
+  .bots give TretrarKh 271886 4
+  .bots give TretrarKh 243734 1
+  at 1 -9374.45 -3160.28 9.68724
+  .bots strategy TretrarKh native
+
+bot TretrarKi Troll Female Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=13334/6652/12854/14049/13695/13692/13698/1587,enchant_id=8017,gem_id=240906
+    neck=,id=268265,bonus_id=42/13668/13335/13848/13987,gem_id=240967/240918
+    shoulder=,id=271454,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=32/36
+    back=,id=268253,bonus_id=42/13662/13335/13848
+    chest=,id=271459,bonus_id=13335/40/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240906
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854,enchant_id=8730
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240892
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=36/49
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240900
+    finger2=,id=273792,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=270173,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268213,bonus_id=41/13335/13848,enchant_id=8689
+  .bots give TretrarKi 241324 1
+  .bots give TretrarKi 242747 1
+  .bots give TretrarKi 271884 3
+  .bots give TretrarKi 271886 4
+  .bots give TretrarKi 243734 1
+  at 1 -9386.6 -2886.32 8.94417
+  .bots strategy TretrarKi native
+
+bot TretrarKj Troll Female Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=13334/6652/12854/14049/13695/13692/13698/1587,enchant_id=8017,gem_id=240906
+    neck=,id=268265,bonus_id=42/13668/13335/13848/13987,gem_id=240967/240918
+    shoulder=,id=271454,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=32/36
+    back=,id=268253,bonus_id=42/13662/13335/13848
+    chest=,id=271459,bonus_id=13335/40/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240906
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854,enchant_id=8730
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240892
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=36/49
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240900
+    finger2=,id=273792,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=270173,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268213,bonus_id=41/13335/13848,enchant_id=8689
+  .bots give TretrarKj 241324 1
+  .bots give TretrarKj 242747 1
+  .bots give TretrarKj 271884 3
+  .bots give TretrarKj 271886 4
+  .bots give TretrarKj 243734 1
+  at 1 -9247.57 -2855.33 13.8605
+  .bots strategy TretrarKj native
+
+bot TretrarKk Troll Female Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=13334/6652/12854/14049/13695/13692/13698/1587,enchant_id=8017,gem_id=240906
+    neck=,id=268265,bonus_id=42/13668/13335/13848/13987,gem_id=240967/240918
+    shoulder=,id=271454,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=32/36
+    back=,id=268253,bonus_id=42/13662/13335/13848
+    chest=,id=271459,bonus_id=13335/40/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240906
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854,enchant_id=8730
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240892
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=36/49
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240900
+    finger2=,id=273792,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=270173,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268213,bonus_id=41/13335/13848,enchant_id=8689
+  .bots give TretrarKk 241324 1
+  .bots give TretrarKk 242747 1
+  .bots give TretrarKk 271884 3
+  .bots give TretrarKk 271886 4
+  .bots give TretrarKk 243734 1
+  at 1 -9313.34 -3520.34 8.96597
+  .bots strategy TretrarKk native
+
+bot TretrarKl Troll Female Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=13334/6652/12854/14049/13695/13692/13698/1587,enchant_id=8017,gem_id=240906
+    neck=,id=268265,bonus_id=42/13668/13335/13848/13987,gem_id=240967/240918
+    shoulder=,id=271454,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=32/36
+    back=,id=268253,bonus_id=42/13662/13335/13848
+    chest=,id=271459,bonus_id=13335/40/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240906
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854,enchant_id=8730
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240892
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=36/49
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240900
+    finger2=,id=273792,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=270173,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268213,bonus_id=41/13335/13848,enchant_id=8689
+  .bots give TretrarKl 241324 1
+  .bots give TretrarKl 242747 1
+  .bots give TretrarKl 271884 3
+  .bots give TretrarKl 271886 4
+  .bots give TretrarKl 243734 1
+  at 1 -9068.17 -3731.34 10.2785
+  .bots strategy TretrarKl native
+
+bot TretrarNa Troll Female Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=13334/6652/12854/14049/13695/13692/13698/1587,enchant_id=8017,gem_id=240906
+    neck=,id=268265,bonus_id=42/13668/13335/13848/13987,gem_id=240967/240918
+    shoulder=,id=271454,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=32/36
+    back=,id=268253,bonus_id=42/13662/13335/13848
+    chest=,id=271459,bonus_id=13335/40/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240906
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854,enchant_id=8730
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240892
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=36/49
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240900
+    finger2=,id=273792,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=270173,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268213,bonus_id=41/13335/13848,enchant_id=8689
+  .bots give TretrarNa 241324 1
+  .bots give TretrarNa 242747 1
+  .bots give TretrarNa 271884 3
+  .bots give TretrarNa 271886 4
+  .bots give TretrarNa 243734 1
+  at 1 -9112.42 -3055.01 46.2895
+  .bots strategy TretrarNa vc
+
+bot TretrarNb Troll Female Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=13334/6652/12854/14049/13695/13692/13698/1587,enchant_id=8017,gem_id=240906
+    neck=,id=268265,bonus_id=42/13668/13335/13848/13987,gem_id=240967/240918
+    shoulder=,id=271454,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=32/36
+    back=,id=268253,bonus_id=42/13662/13335/13848
+    chest=,id=271459,bonus_id=13335/40/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240906
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854,enchant_id=8730
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240892
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=36/49
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240900
+    finger2=,id=273792,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=270173,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268213,bonus_id=41/13335/13848,enchant_id=8689
+  .bots give TretrarNb 241324 1
+  .bots give TretrarNb 242747 1
+  .bots give TretrarNb 271884 3
+  .bots give TretrarNb 271886 4
+  .bots give TretrarNb 243734 1
+  at 1 -9022.31 -2956.72 54.8189
+  .bots strategy TretrarNb vc
+
+bot TretrarNc Troll Female Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=13334/6652/12854/14049/13695/13692/13698/1587,enchant_id=8017,gem_id=240906
+    neck=,id=268265,bonus_id=42/13668/13335/13848/13987,gem_id=240967/240918
+    shoulder=,id=271454,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=32/36
+    back=,id=268253,bonus_id=42/13662/13335/13848
+    chest=,id=271459,bonus_id=13335/40/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240906
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854,enchant_id=8730
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240892
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=36/49
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240900
+    finger2=,id=273792,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=270173,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268213,bonus_id=41/13335/13848,enchant_id=8689
+  .bots give TretrarNc 241324 1
+  .bots give TretrarNc 242747 1
+  .bots give TretrarNc 271884 3
+  .bots give TretrarNc 271886 4
+  .bots give TretrarNc 243734 1
+  at 1 -9024.02 -4007.05 10.261
+  .bots strategy TretrarNc vc
+
+bot TretrarNd Troll Female Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=13334/6652/12854/14049/13695/13692/13698/1587,enchant_id=8017,gem_id=240906
+    neck=,id=268265,bonus_id=42/13668/13335/13848/13987,gem_id=240967/240918
+    shoulder=,id=271454,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=32/36
+    back=,id=268253,bonus_id=42/13662/13335/13848
+    chest=,id=271459,bonus_id=13335/40/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240906
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854,enchant_id=8730
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240892
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=36/49
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240900
+    finger2=,id=273792,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=270173,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268213,bonus_id=41/13335/13848,enchant_id=8689
+  .bots give TretrarNd 241324 1
+  .bots give TretrarNd 242747 1
+  .bots give TretrarNd 271884 3
+  .bots give TretrarNd 271886 4
+  .bots give TretrarNd 243734 1
+  at 1 -8917.26 -3686.47 13.5811
+  .bots strategy TretrarNd vc
+
+bot TretrarNe Troll Female Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=13334/6652/12854/14049/13695/13692/13698/1587,enchant_id=8017,gem_id=240906
+    neck=,id=268265,bonus_id=42/13668/13335/13848/13987,gem_id=240967/240918
+    shoulder=,id=271454,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=32/36
+    back=,id=268253,bonus_id=42/13662/13335/13848
+    chest=,id=271459,bonus_id=13335/40/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240906
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854,enchant_id=8730
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240892
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=36/49
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240900
+    finger2=,id=273792,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=270173,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268213,bonus_id=41/13335/13848,enchant_id=8689
+  .bots give TretrarNe 241324 1
+  .bots give TretrarNe 242747 1
+  .bots give TretrarNe 271884 3
+  .bots give TretrarNe 271886 4
+  .bots give TretrarNe 243734 1
+  at 1 -8902.12 -3513.62 14.5339
+  .bots strategy TretrarNe vc
+
+bot TretrarNf Troll Female Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=13334/6652/12854/14049/13695/13692/13698/1587,enchant_id=8017,gem_id=240906
+    neck=,id=268265,bonus_id=42/13668/13335/13848/13987,gem_id=240967/240918
+    shoulder=,id=271454,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=32/36
+    back=,id=268253,bonus_id=42/13662/13335/13848
+    chest=,id=271459,bonus_id=13335/40/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240906
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854,enchant_id=8730
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240892
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=36/49
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240900
+    finger2=,id=273792,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=270173,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268213,bonus_id=41/13335/13848,enchant_id=8689
+  .bots give TretrarNf 241324 1
+  .bots give TretrarNf 242747 1
+  .bots give TretrarNf 271884 3
+  .bots give TretrarNf 271886 4
+  .bots give TretrarNf 243734 1
+  at 1 -8829.92 -3361.99 10.7757
+  .bots strategy TretrarNf vc
+
+bot TretrarNg Troll Female Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=13334/6652/12854/14049/13695/13692/13698/1587,enchant_id=8017,gem_id=240906
+    neck=,id=268265,bonus_id=42/13668/13335/13848/13987,gem_id=240967/240918
+    shoulder=,id=271454,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=32/36
+    back=,id=268253,bonus_id=42/13662/13335/13848
+    chest=,id=271459,bonus_id=13335/40/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240906
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854,enchant_id=8730
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240892
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=36/49
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240900
+    finger2=,id=273792,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=270173,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268213,bonus_id=41/13335/13848,enchant_id=8689
+  .bots give TretrarNg 241324 1
+  .bots give TretrarNg 242747 1
+  .bots give TretrarNg 271884 3
+  .bots give TretrarNg 271886 4
+  .bots give TretrarNg 243734 1
+  at 1 -8796.0 -3895.83 11.0023
+  .bots strategy TretrarNg vc
+
+bot TretrarNh Troll Female Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=13334/6652/12854/14049/13695/13692/13698/1587,enchant_id=8017,gem_id=240906
+    neck=,id=268265,bonus_id=42/13668/13335/13848/13987,gem_id=240967/240918
+    shoulder=,id=271454,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=32/36
+    back=,id=268253,bonus_id=42/13662/13335/13848
+    chest=,id=271459,bonus_id=13335/40/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240906
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854,enchant_id=8730
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240892
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=36/49
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240900
+    finger2=,id=273792,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=270173,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268213,bonus_id=41/13335/13848,enchant_id=8689
+  .bots give TretrarNh 241324 1
+  .bots give TretrarNh 242747 1
+  .bots give TretrarNh 271884 3
+  .bots give TretrarNh 271886 4
+  .bots give TretrarNh 243734 1
+  at 1 -8850.27 -4151.43 11.4627
+  .bots strategy TretrarNh vc
+
+bot TretrarNi Troll Female Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=13334/6652/12854/14049/13695/13692/13698/1587,enchant_id=8017,gem_id=240906
+    neck=,id=268265,bonus_id=42/13668/13335/13848/13987,gem_id=240967/240918
+    shoulder=,id=271454,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=32/36
+    back=,id=268253,bonus_id=42/13662/13335/13848
+    chest=,id=271459,bonus_id=13335/40/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240906
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854,enchant_id=8730
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240892
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=36/49
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240900
+    finger2=,id=273792,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=270173,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268213,bonus_id=41/13335/13848,enchant_id=8689
+  .bots give TretrarNi 241324 1
+  .bots give TretrarNi 242747 1
+  .bots give TretrarNi 271884 3
+  .bots give TretrarNi 271886 4
+  .bots give TretrarNi 243734 1
+  at 1 -8664.42 -4585.67 9.77519
+  .bots strategy TretrarNi vc
+
+bot TretrarNj Troll Female Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=13334/6652/12854/14049/13695/13692/13698/1587,enchant_id=8017,gem_id=240906
+    neck=,id=268265,bonus_id=42/13668/13335/13848/13987,gem_id=240967/240918
+    shoulder=,id=271454,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=32/36
+    back=,id=268253,bonus_id=42/13662/13335/13848
+    chest=,id=271459,bonus_id=13335/40/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240906
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854,enchant_id=8730
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240892
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=36/49
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240900
+    finger2=,id=273792,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=270173,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268213,bonus_id=41/13335/13848,enchant_id=8689
+  .bots give TretrarNj 241324 1
+  .bots give TretrarNj 242747 1
+  .bots give TretrarNj 271884 3
+  .bots give TretrarNj 271886 4
+  .bots give TretrarNj 243734 1
+  at 1 -8679.35 -3408.56 9.97562
+  .bots strategy TretrarNj vc
+
+bot TretrarNk Troll Female Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=13334/6652/12854/14049/13695/13692/13698/1587,enchant_id=8017,gem_id=240906
+    neck=,id=268265,bonus_id=42/13668/13335/13848/13987,gem_id=240967/240918
+    shoulder=,id=271454,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=32/36
+    back=,id=268253,bonus_id=42/13662/13335/13848
+    chest=,id=271459,bonus_id=13335/40/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240906
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854,enchant_id=8730
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240892
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=36/49
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240900
+    finger2=,id=273792,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=270173,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268213,bonus_id=41/13335/13848,enchant_id=8689
+  .bots give TretrarNk 241324 1
+  .bots give TretrarNk 242747 1
+  .bots give TretrarNk 271884 3
+  .bots give TretrarNk 271886 4
+  .bots give TretrarNk 243734 1
+  at 1 -8612.6 -3540.6 11.1287
+  .bots strategy TretrarNk vc
+
+bot TretrarNl Troll Female Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=13334/6652/12854/14049/13695/13692/13698/1587,enchant_id=8017,gem_id=240906
+    neck=,id=268265,bonus_id=42/13668/13335/13848/13987,gem_id=240967/240918
+    shoulder=,id=271454,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=32/36
+    back=,id=268253,bonus_id=42/13662/13335/13848
+    chest=,id=271459,bonus_id=13335/40/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240906
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854,enchant_id=8730
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240892
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=36/49
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240900
+    finger2=,id=273792,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=270173,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268213,bonus_id=41/13335/13848,enchant_id=8689
+  .bots give TretrarNl 241324 1
+  .bots give TretrarNl 242747 1
+  .bots give TretrarNl 271884 3
+  .bots give TretrarNl 271886 4
+  .bots give TretrarNl 243734 1
+  at 1 -8663.6 -3671.19 20.0457
+  .bots strategy TretrarNl vc
+
+bot SaedragKa Undead Female Rogue Outlaw 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMLLzMzwMjZWMzMbDAAAAjBAjZxwADMLsQLsxAMzgBG
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7961,gem_id=240890,crafted_stats=32/36
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240906
+    shoulder=,id=244572,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=8031
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/6652/12854/14049/13690/13698/1587,enchant_id=7987
+    shirt=,id=41250
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240890
+    hands=,id=271511,bonus_id=6652/13440/13691/13697/12854,crafted_stats=36/49
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240914
+    legs=,id=271509,bonus_id=6652/13335/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/49
+    feet=,id=268247,bonus_id=41/13662/13335/12854,enchant_id=7993
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8795/13836,enchant_id=7967,gem_id=240914
+    finger2=,id=268252,bonus_id=6652/13668/13335/12854/13696,enchant_id=7967,gem_id=240906
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270173,bonus_id=42/13335/13848
+    main_hand=,id=268209,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=271093,bonus_id=42/13335/13848,enchant_id=8689
+  .bots give SaedragKa 241320 1
+  .bots give SaedragKa 242747 1
+  .bots give SaedragKa 271884 3
+  .bots give SaedragKa 271886 3
+  .bots give SaedragKa 243734 2
+  at 1 -8580.64 -3784.28 23.4324
+  .bots strategy SaedragKa native
+
+bot SaedragKb Undead Female Rogue Outlaw 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMLLzMzwMjZWMzMbDAAAAjBAjZxwADMLsQLsxAMzgBG
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7961,gem_id=240890,crafted_stats=32/36
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240906
+    shoulder=,id=244572,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=8031
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/6652/12854/14049/13690/13698/1587,enchant_id=7987
+    shirt=,id=41250
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240890
+    hands=,id=271511,bonus_id=6652/13440/13691/13697/12854,crafted_stats=36/49
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240914
+    legs=,id=271509,bonus_id=6652/13335/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/49
+    feet=,id=268247,bonus_id=41/13662/13335/12854,enchant_id=7993
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8795/13836,enchant_id=7967,gem_id=240914
+    finger2=,id=268252,bonus_id=6652/13668/13335/12854/13696,enchant_id=7967,gem_id=240906
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270173,bonus_id=42/13335/13848
+    main_hand=,id=268209,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=271093,bonus_id=42/13335/13848,enchant_id=8689
+  .bots give SaedragKb 241320 1
+  .bots give SaedragKb 242747 1
+  .bots give SaedragKb 271884 3
+  .bots give SaedragKb 271886 3
+  .bots give SaedragKb 243734 2
+  at 1 -8508.69 -3279.56 9.45605
+  .bots strategy SaedragKb native
+
+bot SaedragKc Undead Female Rogue Outlaw 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMLLzMzwMjZWMzMbDAAAAjBAjZxwADMLsQLsxAMzgBG
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7961,gem_id=240890,crafted_stats=32/36
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240906
+    shoulder=,id=244572,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=8031
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/6652/12854/14049/13690/13698/1587,enchant_id=7987
+    shirt=,id=41250
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240890
+    hands=,id=271511,bonus_id=6652/13440/13691/13697/12854,crafted_stats=36/49
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240914
+    legs=,id=271509,bonus_id=6652/13335/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/49
+    feet=,id=268247,bonus_id=41/13662/13335/12854,enchant_id=7993
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8795/13836,enchant_id=7967,gem_id=240914
+    finger2=,id=268252,bonus_id=6652/13668/13335/12854/13696,enchant_id=7967,gem_id=240906
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270173,bonus_id=42/13335/13848
+    main_hand=,id=268209,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=271093,bonus_id=42/13335/13848,enchant_id=8689
+  .bots give SaedragKc 241320 1
+  .bots give SaedragKc 242747 1
+  .bots give SaedragKc 271884 3
+  .bots give SaedragKc 271886 3
+  .bots give SaedragKc 243734 2
+  at 1 -8528.75 -3071.86 7.57491
+  .bots strategy SaedragKc native
+
+bot SaedragKd Undead Female Rogue Outlaw 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMLLzMzwMjZWMzMbDAAAAjBAjZxwADMLsQLsxAMzgBG
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7961,gem_id=240890,crafted_stats=32/36
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240906
+    shoulder=,id=244572,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=8031
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/6652/12854/14049/13690/13698/1587,enchant_id=7987
+    shirt=,id=41250
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240890
+    hands=,id=271511,bonus_id=6652/13440/13691/13697/12854,crafted_stats=36/49
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240914
+    legs=,id=271509,bonus_id=6652/13335/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/49
+    feet=,id=268247,bonus_id=41/13662/13335/12854,enchant_id=7993
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8795/13836,enchant_id=7967,gem_id=240914
+    finger2=,id=268252,bonus_id=6652/13668/13335/12854/13696,enchant_id=7967,gem_id=240906
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270173,bonus_id=42/13335/13848
+    main_hand=,id=268209,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=271093,bonus_id=42/13335/13848,enchant_id=8689
+  .bots give SaedragKd 241320 1
+  .bots give SaedragKd 242747 1
+  .bots give SaedragKd 271884 3
+  .bots give SaedragKd 271886 3
+  .bots give SaedragKd 243734 2
+  at 1 -8566.0 -2881.03 9.54815
+  .bots strategy SaedragKd native
+
+bot SaedragKe Undead Female Rogue Outlaw 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMLLzMzwMjZWMzMbDAAAAjBAjZxwADMLsQLsxAMzgBG
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7961,gem_id=240890,crafted_stats=32/36
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240906
+    shoulder=,id=244572,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=8031
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/6652/12854/14049/13690/13698/1587,enchant_id=7987
+    shirt=,id=41250
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240890
+    hands=,id=271511,bonus_id=6652/13440/13691/13697/12854,crafted_stats=36/49
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240914
+    legs=,id=271509,bonus_id=6652/13335/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/49
+    feet=,id=268247,bonus_id=41/13662/13335/12854,enchant_id=7993
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8795/13836,enchant_id=7967,gem_id=240914
+    finger2=,id=268252,bonus_id=6652/13668/13335/12854/13696,enchant_id=7967,gem_id=240906
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270173,bonus_id=42/13335/13848
+    main_hand=,id=268209,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=271093,bonus_id=42/13335/13848,enchant_id=8689
+  .bots give SaedragKe 241320 1
+  .bots give SaedragKe 242747 1
+  .bots give SaedragKe 271884 3
+  .bots give SaedragKe 271886 3
+  .bots give SaedragKe 243734 2
+  at 1 -8411.57 -3857.14 10.9941
+  .bots strategy SaedragKe native
+
+bot SaedragKf Undead Female Rogue Outlaw 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMLLzMzwMjZWMzMbDAAAAjBAjZxwADMLsQLsxAMzgBG
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7961,gem_id=240890,crafted_stats=32/36
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240906
+    shoulder=,id=244572,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=8031
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/6652/12854/14049/13690/13698/1587,enchant_id=7987
+    shirt=,id=41250
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240890
+    hands=,id=271511,bonus_id=6652/13440/13691/13697/12854,crafted_stats=36/49
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240914
+    legs=,id=271509,bonus_id=6652/13335/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/49
+    feet=,id=268247,bonus_id=41/13662/13335/12854,enchant_id=7993
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8795/13836,enchant_id=7967,gem_id=240914
+    finger2=,id=268252,bonus_id=6652/13668/13335/12854/13696,enchant_id=7967,gem_id=240906
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270173,bonus_id=42/13335/13848
+    main_hand=,id=268209,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=271093,bonus_id=42/13335/13848,enchant_id=8689
+  .bots give SaedragKf 241320 1
+  .bots give SaedragKf 242747 1
+  .bots give SaedragKf 271884 3
+  .bots give SaedragKf 271886 3
+  .bots give SaedragKf 243734 2
+  at 1 -8406.48 -4482.72 10.9749
+  .bots strategy SaedragKf native
+
+bot SaedragKg Undead Female Rogue Outlaw 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMLLzMzwMjZWMzMbDAAAAjBAjZxwADMLsQLsxAMzgBG
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7961,gem_id=240890,crafted_stats=32/36
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240906
+    shoulder=,id=244572,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=8031
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/6652/12854/14049/13690/13698/1587,enchant_id=7987
+    shirt=,id=41250
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240890
+    hands=,id=271511,bonus_id=6652/13440/13691/13697/12854,crafted_stats=36/49
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240914
+    legs=,id=271509,bonus_id=6652/13335/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/49
+    feet=,id=268247,bonus_id=41/13662/13335/12854,enchant_id=7993
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8795/13836,enchant_id=7967,gem_id=240914
+    finger2=,id=268252,bonus_id=6652/13668/13335/12854/13696,enchant_id=7967,gem_id=240906
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270173,bonus_id=42/13335/13848
+    main_hand=,id=268209,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=271093,bonus_id=42/13335/13848,enchant_id=8689
+  .bots give SaedragKg 241320 1
+  .bots give SaedragKg 242747 1
+  .bots give SaedragKg 271884 3
+  .bots give SaedragKg 271886 3
+  .bots give SaedragKg 243734 2
+  at 1 -8383.38 -3144.91 8.74971
+  .bots strategy SaedragKg native
+
+bot SaedragKh Undead Female Rogue Outlaw 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMLLzMzwMjZWMzMbDAAAAjBAjZxwADMLsQLsxAMzgBG
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7961,gem_id=240890,crafted_stats=32/36
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240906
+    shoulder=,id=244572,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=8031
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/6652/12854/14049/13690/13698/1587,enchant_id=7987
+    shirt=,id=41250
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240890
+    hands=,id=271511,bonus_id=6652/13440/13691/13697/12854,crafted_stats=36/49
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240914
+    legs=,id=271509,bonus_id=6652/13335/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/49
+    feet=,id=268247,bonus_id=41/13662/13335/12854,enchant_id=7993
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8795/13836,enchant_id=7967,gem_id=240914
+    finger2=,id=268252,bonus_id=6652/13668/13335/12854/13696,enchant_id=7967,gem_id=240906
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270173,bonus_id=42/13335/13848
+    main_hand=,id=268209,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=271093,bonus_id=42/13335/13848,enchant_id=8689
+  .bots give SaedragKh 241320 1
+  .bots give SaedragKh 242747 1
+  .bots give SaedragKh 271884 3
+  .bots give SaedragKh 271886 3
+  .bots give SaedragKh 243734 2
+  at 1 -8383.52 -2919.6 8.99922
+  .bots strategy SaedragKh native
+
+bot SaedragKi Undead Female Rogue Outlaw 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMLLzMzwMjZWMzMbDAAAAjBAjZxwADMLsQLsxAMzgBG
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7961,gem_id=240890,crafted_stats=32/36
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240906
+    shoulder=,id=244572,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=8031
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/6652/12854/14049/13690/13698/1587,enchant_id=7987
+    shirt=,id=41250
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240890
+    hands=,id=271511,bonus_id=6652/13440/13691/13697/12854,crafted_stats=36/49
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240914
+    legs=,id=271509,bonus_id=6652/13335/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/49
+    feet=,id=268247,bonus_id=41/13662/13335/12854,enchant_id=7993
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8795/13836,enchant_id=7967,gem_id=240914
+    finger2=,id=268252,bonus_id=6652/13668/13335/12854/13696,enchant_id=7967,gem_id=240906
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270173,bonus_id=42/13335/13848
+    main_hand=,id=268209,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=271093,bonus_id=42/13335/13848,enchant_id=8689
+  .bots give SaedragKi 241320 1
+  .bots give SaedragKi 242747 1
+  .bots give SaedragKi 271884 3
+  .bots give SaedragKi 271886 3
+  .bots give SaedragKi 243734 2
+  at 1 -8278.78 -3010.68 9.26362
+  .bots strategy SaedragKi native
+
+bot SaedragKj Undead Female Rogue Outlaw 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMLLzMzwMjZWMzMbDAAAAjBAjZxwADMLsQLsxAMzgBG
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7961,gem_id=240890,crafted_stats=32/36
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240906
+    shoulder=,id=244572,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=8031
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/6652/12854/14049/13690/13698/1587,enchant_id=7987
+    shirt=,id=41250
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240890
+    hands=,id=271511,bonus_id=6652/13440/13691/13697/12854,crafted_stats=36/49
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240914
+    legs=,id=271509,bonus_id=6652/13335/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/49
+    feet=,id=268247,bonus_id=41/13662/13335/12854,enchant_id=7993
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8795/13836,enchant_id=7967,gem_id=240914
+    finger2=,id=268252,bonus_id=6652/13668/13335/12854/13696,enchant_id=7967,gem_id=240906
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270173,bonus_id=42/13335/13848
+    main_hand=,id=268209,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=271093,bonus_id=42/13335/13848,enchant_id=8689
+  .bots give SaedragKj 241320 1
+  .bots give SaedragKj 242747 1
+  .bots give SaedragKj 271884 3
+  .bots give SaedragKj 271886 3
+  .bots give SaedragKj 243734 2
+  at 1 -8254.65 -3196.64 17.9349
+  .bots strategy SaedragKj native
+
+bot SaedragKk Undead Female Rogue Outlaw 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMLLzMzwMjZWMzMbDAAAAjBAjZxwADMLsQLsxAMzgBG
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7961,gem_id=240890,crafted_stats=32/36
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240906
+    shoulder=,id=244572,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=8031
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/6652/12854/14049/13690/13698/1587,enchant_id=7987
+    shirt=,id=41250
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240890
+    hands=,id=271511,bonus_id=6652/13440/13691/13697/12854,crafted_stats=36/49
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240914
+    legs=,id=271509,bonus_id=6652/13335/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/49
+    feet=,id=268247,bonus_id=41/13662/13335/12854,enchant_id=7993
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8795/13836,enchant_id=7967,gem_id=240914
+    finger2=,id=268252,bonus_id=6652/13668/13335/12854/13696,enchant_id=7967,gem_id=240906
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270173,bonus_id=42/13335/13848
+    main_hand=,id=268209,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=271093,bonus_id=42/13335/13848,enchant_id=8689
+  .bots give SaedragKk 241320 1
+  .bots give SaedragKk 242747 1
+  .bots give SaedragKk 271884 3
+  .bots give SaedragKk 271886 3
+  .bots give SaedragKk 243734 2
+  at 1 -8309.09 -3750.96 9.04322
+  .bots strategy SaedragKk native
+
+bot SaedragKl Undead Female Rogue Outlaw 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMLLzMzwMjZWMzMbDAAAAjBAjZxwADMLsQLsxAMzgBG
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7961,gem_id=240890,crafted_stats=32/36
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240906
+    shoulder=,id=244572,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=8031
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/6652/12854/14049/13690/13698/1587,enchant_id=7987
+    shirt=,id=41250
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240890
+    hands=,id=271511,bonus_id=6652/13440/13691/13697/12854,crafted_stats=36/49
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240914
+    legs=,id=271509,bonus_id=6652/13335/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/49
+    feet=,id=268247,bonus_id=41/13662/13335/12854,enchant_id=7993
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8795/13836,enchant_id=7967,gem_id=240914
+    finger2=,id=268252,bonus_id=6652/13668/13335/12854/13696,enchant_id=7967,gem_id=240906
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270173,bonus_id=42/13335/13848
+    main_hand=,id=268209,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=271093,bonus_id=42/13335/13848,enchant_id=8689
+  .bots give SaedragKl 241320 1
+  .bots give SaedragKl 242747 1
+  .bots give SaedragKl 271884 3
+  .bots give SaedragKl 271886 3
+  .bots give SaedragKl 243734 2
+  at 1 -8250.46 -3882.16 9.00177
+  .bots strategy SaedragKl native
+
+bot SaedragNa Undead Female Rogue Outlaw 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMLLzMzwMjZWMzMbDAAAAjBAjZxwADMLsQLsxAMzgBG
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7961,gem_id=240890,crafted_stats=32/36
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240906
+    shoulder=,id=244572,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=8031
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/6652/12854/14049/13690/13698/1587,enchant_id=7987
+    shirt=,id=41250
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240890
+    hands=,id=271511,bonus_id=6652/13440/13691/13697/12854,crafted_stats=36/49
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240914
+    legs=,id=271509,bonus_id=6652/13335/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/49
+    feet=,id=268247,bonus_id=41/13662/13335/12854,enchant_id=7993
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8795/13836,enchant_id=7967,gem_id=240914
+    finger2=,id=268252,bonus_id=6652/13668/13335/12854/13696,enchant_id=7967,gem_id=240906
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270173,bonus_id=42/13335/13848
+    main_hand=,id=268209,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=271093,bonus_id=42/13335/13848,enchant_id=8689
+  .bots give SaedragNa 241320 1
+  .bots give SaedragNa 242747 1
+  .bots give SaedragNa 271884 3
+  .bots give SaedragNa 271886 3
+  .bots give SaedragNa 243734 2
+  at 1 -8263.75 -4020.19 10.3432
+  .bots strategy SaedragNa vd
+
+bot SaedragNb Undead Female Rogue Outlaw 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMLLzMzwMjZWMzMbDAAAAjBAjZxwADMLsQLsxAMzgBG
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7961,gem_id=240890,crafted_stats=32/36
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240906
+    shoulder=,id=244572,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=8031
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/6652/12854/14049/13690/13698/1587,enchant_id=7987
+    shirt=,id=41250
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240890
+    hands=,id=271511,bonus_id=6652/13440/13691/13697/12854,crafted_stats=36/49
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240914
+    legs=,id=271509,bonus_id=6652/13335/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/49
+    feet=,id=268247,bonus_id=41/13662/13335/12854,enchant_id=7993
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8795/13836,enchant_id=7967,gem_id=240914
+    finger2=,id=268252,bonus_id=6652/13668/13335/12854/13696,enchant_id=7967,gem_id=240906
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270173,bonus_id=42/13335/13848
+    main_hand=,id=268209,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=271093,bonus_id=42/13335/13848,enchant_id=8689
+  .bots give SaedragNb 241320 1
+  .bots give SaedragNb 242747 1
+  .bots give SaedragNb 271884 3
+  .bots give SaedragNb 271886 3
+  .bots give SaedragNb 243734 2
+  at 1 -8062.17 -2731.54 10.5815
+  .bots strategy SaedragNb vd
+
+bot SaedragNc Undead Female Rogue Outlaw 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMLLzMzwMjZWMzMbDAAAAjBAjZxwADMLsQLsxAMzgBG
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7961,gem_id=240890,crafted_stats=32/36
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240906
+    shoulder=,id=244572,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=8031
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/6652/12854/14049/13690/13698/1587,enchant_id=7987
+    shirt=,id=41250
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240890
+    hands=,id=271511,bonus_id=6652/13440/13691/13697/12854,crafted_stats=36/49
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240914
+    legs=,id=271509,bonus_id=6652/13335/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/49
+    feet=,id=268247,bonus_id=41/13662/13335/12854,enchant_id=7993
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8795/13836,enchant_id=7967,gem_id=240914
+    finger2=,id=268252,bonus_id=6652/13668/13335/12854/13696,enchant_id=7967,gem_id=240906
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270173,bonus_id=42/13335/13848
+    main_hand=,id=268209,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=271093,bonus_id=42/13335/13848,enchant_id=8689
+  .bots give SaedragNc 241320 1
+  .bots give SaedragNc 242747 1
+  .bots give SaedragNc 271884 3
+  .bots give SaedragNc 271886 3
+  .bots give SaedragNc 243734 2
+  at 1 -8090.34 -3981.49 10.203
+  .bots strategy SaedragNc vd
+
+bot SaedragNd Undead Female Rogue Outlaw 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMLLzMzwMjZWMzMbDAAAAjBAjZxwADMLsQLsxAMzgBG
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7961,gem_id=240890,crafted_stats=32/36
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240906
+    shoulder=,id=244572,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=8031
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/6652/12854/14049/13690/13698/1587,enchant_id=7987
+    shirt=,id=41250
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240890
+    hands=,id=271511,bonus_id=6652/13440/13691/13697/12854,crafted_stats=36/49
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240914
+    legs=,id=271509,bonus_id=6652/13335/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/49
+    feet=,id=268247,bonus_id=41/13662/13335/12854,enchant_id=7993
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8795/13836,enchant_id=7967,gem_id=240914
+    finger2=,id=268252,bonus_id=6652/13668/13335/12854/13696,enchant_id=7967,gem_id=240906
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270173,bonus_id=42/13335/13848
+    main_hand=,id=268209,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=271093,bonus_id=42/13335/13848,enchant_id=8689
+  .bots give SaedragNd 241320 1
+  .bots give SaedragNd 242747 1
+  .bots give SaedragNd 271884 3
+  .bots give SaedragNd 271886 3
+  .bots give SaedragNd 243734 2
+  at 1 -8095.54 -4147.12 10.584
+  .bots strategy SaedragNd vd
+
+bot SaedragNe Undead Female Rogue Outlaw 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMLLzMzwMjZWMzMbDAAAAjBAjZxwADMLsQLsxAMzgBG
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7961,gem_id=240890,crafted_stats=32/36
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240906
+    shoulder=,id=244572,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=8031
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/6652/12854/14049/13690/13698/1587,enchant_id=7987
+    shirt=,id=41250
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240890
+    hands=,id=271511,bonus_id=6652/13440/13691/13697/12854,crafted_stats=36/49
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240914
+    legs=,id=271509,bonus_id=6652/13335/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/49
+    feet=,id=268247,bonus_id=41/13662/13335/12854,enchant_id=7993
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8795/13836,enchant_id=7967,gem_id=240914
+    finger2=,id=268252,bonus_id=6652/13668/13335/12854/13696,enchant_id=7967,gem_id=240906
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270173,bonus_id=42/13335/13848
+    main_hand=,id=268209,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=271093,bonus_id=42/13335/13848,enchant_id=8689
+  .bots give SaedragNe 241320 1
+  .bots give SaedragNe 242747 1
+  .bots give SaedragNe 271884 3
+  .bots give SaedragNe 271886 3
+  .bots give SaedragNe 243734 2
+  at 1 -7989.15 -4283.93 6.03758
+  .bots strategy SaedragNe vd
+
+bot SaedragNf Undead Female Rogue Outlaw 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMLLzMzwMjZWMzMbDAAAAjBAjZxwADMLsQLsxAMzgBG
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7961,gem_id=240890,crafted_stats=32/36
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240906
+    shoulder=,id=244572,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=8031
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/6652/12854/14049/13690/13698/1587,enchant_id=7987
+    shirt=,id=41250
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240890
+    hands=,id=271511,bonus_id=6652/13440/13691/13697/12854,crafted_stats=36/49
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240914
+    legs=,id=271509,bonus_id=6652/13335/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/49
+    feet=,id=268247,bonus_id=41/13662/13335/12854,enchant_id=7993
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8795/13836,enchant_id=7967,gem_id=240914
+    finger2=,id=268252,bonus_id=6652/13668/13335/12854/13696,enchant_id=7967,gem_id=240906
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270173,bonus_id=42/13335/13848
+    main_hand=,id=268209,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=271093,bonus_id=42/13335/13848,enchant_id=8689
+  .bots give SaedragNf 241320 1
+  .bots give SaedragNf 242747 1
+  .bots give SaedragNf 271884 3
+  .bots give SaedragNf 271886 3
+  .bots give SaedragNf 243734 2
+  at 1 -7876.24 -2728.9 12.0717
+  .bots strategy SaedragNf vd
+
+bot SaedragNg Undead Female Rogue Outlaw 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMLLzMzwMjZWMzMbDAAAAjBAjZxwADMLsQLsxAMzgBG
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7961,gem_id=240890,crafted_stats=32/36
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240906
+    shoulder=,id=244572,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=8031
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/6652/12854/14049/13690/13698/1587,enchant_id=7987
+    shirt=,id=41250
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240890
+    hands=,id=271511,bonus_id=6652/13440/13691/13697/12854,crafted_stats=36/49
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240914
+    legs=,id=271509,bonus_id=6652/13335/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/49
+    feet=,id=268247,bonus_id=41/13662/13335/12854,enchant_id=7993
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8795/13836,enchant_id=7967,gem_id=240914
+    finger2=,id=268252,bonus_id=6652/13668/13335/12854/13696,enchant_id=7967,gem_id=240906
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270173,bonus_id=42/13335/13848
+    main_hand=,id=268209,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=271093,bonus_id=42/13335/13848,enchant_id=8689
+  .bots give SaedragNg 241320 1
+  .bots give SaedragNg 242747 1
+  .bots give SaedragNg 271884 3
+  .bots give SaedragNg 271886 3
+  .bots give SaedragNg 243734 2
+  at 1 -7906.83 -3589.78 54.2578
+  .bots strategy SaedragNg vd
+
+bot SaedragNh Undead Female Rogue Outlaw 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMLLzMzwMjZWMzMbDAAAAjBAjZxwADMLsQLsxAMzgBG
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7961,gem_id=240890,crafted_stats=32/36
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240906
+    shoulder=,id=244572,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=8031
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/6652/12854/14049/13690/13698/1587,enchant_id=7987
+    shirt=,id=41250
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240890
+    hands=,id=271511,bonus_id=6652/13440/13691/13697/12854,crafted_stats=36/49
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240914
+    legs=,id=271509,bonus_id=6652/13335/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/49
+    feet=,id=268247,bonus_id=41/13662/13335/12854,enchant_id=7993
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8795/13836,enchant_id=7967,gem_id=240914
+    finger2=,id=268252,bonus_id=6652/13668/13335/12854/13696,enchant_id=7967,gem_id=240906
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270173,bonus_id=42/13335/13848
+    main_hand=,id=268209,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=271093,bonus_id=42/13335/13848,enchant_id=8689
+  .bots give SaedragNh 241320 1
+  .bots give SaedragNh 242747 1
+  .bots give SaedragNh 271884 3
+  .bots give SaedragNh 271886 3
+  .bots give SaedragNh 243734 2
+  at 1 -7773.52 -3351.3 55.3449
+  .bots strategy SaedragNh vd
+
+bot SaedragNi Undead Female Rogue Outlaw 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMLLzMzwMjZWMzMbDAAAAjBAjZxwADMLsQLsxAMzgBG
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7961,gem_id=240890,crafted_stats=32/36
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240906
+    shoulder=,id=244572,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=8031
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/6652/12854/14049/13690/13698/1587,enchant_id=7987
+    shirt=,id=41250
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240890
+    hands=,id=271511,bonus_id=6652/13440/13691/13697/12854,crafted_stats=36/49
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240914
+    legs=,id=271509,bonus_id=6652/13335/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/49
+    feet=,id=268247,bonus_id=41/13662/13335/12854,enchant_id=7993
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8795/13836,enchant_id=7967,gem_id=240914
+    finger2=,id=268252,bonus_id=6652/13668/13335/12854/13696,enchant_id=7967,gem_id=240906
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270173,bonus_id=42/13335/13848
+    main_hand=,id=268209,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=271093,bonus_id=42/13335/13848,enchant_id=8689
+  .bots give SaedragNi 241320 1
+  .bots give SaedragNi 242747 1
+  .bots give SaedragNi 271884 3
+  .bots give SaedragNi 271886 3
+  .bots give SaedragNi 243734 2
+  at 1 -7687.05 -2781.79 10.9778
+  .bots strategy SaedragNi vd
+
+bot SaedragNj Undead Female Rogue Outlaw 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMLLzMzwMjZWMzMbDAAAAjBAjZxwADMLsQLsxAMzgBG
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7961,gem_id=240890,crafted_stats=32/36
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240906
+    shoulder=,id=244572,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=8031
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/6652/12854/14049/13690/13698/1587,enchant_id=7987
+    shirt=,id=41250
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240890
+    hands=,id=271511,bonus_id=6652/13440/13691/13697/12854,crafted_stats=36/49
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240914
+    legs=,id=271509,bonus_id=6652/13335/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/49
+    feet=,id=268247,bonus_id=41/13662/13335/12854,enchant_id=7993
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8795/13836,enchant_id=7967,gem_id=240914
+    finger2=,id=268252,bonus_id=6652/13668/13335/12854/13696,enchant_id=7967,gem_id=240906
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270173,bonus_id=42/13335/13848
+    main_hand=,id=268209,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=271093,bonus_id=42/13335/13848,enchant_id=8689
+  .bots give SaedragNj 241320 1
+  .bots give SaedragNj 242747 1
+  .bots give SaedragNj 271884 3
+  .bots give SaedragNj 271886 3
+  .bots give SaedragNj 243734 2
+  at 1 -7585.17 -3625.36 12.7973
+  .bots strategy SaedragNj vd
+
+bot SaedragNk Undead Female Rogue Outlaw 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMLLzMzwMjZWMzMbDAAAAjBAjZxwADMLsQLsxAMzgBG
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7961,gem_id=240890,crafted_stats=32/36
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240906
+    shoulder=,id=244572,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=8031
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/6652/12854/14049/13690/13698/1587,enchant_id=7987
+    shirt=,id=41250
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240890
+    hands=,id=271511,bonus_id=6652/13440/13691/13697/12854,crafted_stats=36/49
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240914
+    legs=,id=271509,bonus_id=6652/13335/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/49
+    feet=,id=268247,bonus_id=41/13662/13335/12854,enchant_id=7993
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8795/13836,enchant_id=7967,gem_id=240914
+    finger2=,id=268252,bonus_id=6652/13668/13335/12854/13696,enchant_id=7967,gem_id=240906
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270173,bonus_id=42/13335/13848
+    main_hand=,id=268209,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=271093,bonus_id=42/13335/13848,enchant_id=8689
+  .bots give SaedragNk 241320 1
+  .bots give SaedragNk 242747 1
+  .bots give SaedragNk 271884 3
+  .bots give SaedragNk 271886 3
+  .bots give SaedragNk 243734 2
+  at 1 -7507.65 -2715.06 10.395
+  .bots strategy SaedragNk vd
+
+bot SaedragNl Undead Female Rogue Outlaw 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMLLzMzwMjZWMzMbDAAAAjBAjZxwADMLsQLsxAMzgBG
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7961,gem_id=240890,crafted_stats=32/36
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240906
+    shoulder=,id=244572,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=8031
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/6652/12854/14049/13690/13698/1587,enchant_id=7987
+    shirt=,id=41250
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240890
+    hands=,id=271511,bonus_id=6652/13440/13691/13697/12854,crafted_stats=36/49
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240914
+    legs=,id=271509,bonus_id=6652/13335/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/49
+    feet=,id=268247,bonus_id=41/13662/13335/12854,enchant_id=7993
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8795/13836,enchant_id=7967,gem_id=240914
+    finger2=,id=268252,bonus_id=6652/13668/13335/12854/13696,enchant_id=7967,gem_id=240906
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270173,bonus_id=42/13335/13848
+    main_hand=,id=268209,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=271093,bonus_id=42/13335/13848,enchant_id=8689
+  .bots give SaedragNl 241320 1
+  .bots give SaedragNl 242747 1
+  .bots give SaedragNl 271884 3
+  .bots give SaedragNl 271886 3
+  .bots give SaedragNl 243734 2
+  at 1 -7549.1 -2864.39 9.01207
+  .bots strategy SaedragNl vd
+
+bot TuflashKa Tauren Female Druid Feral 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmZ2YmZmxY2M2mZZGzMmZAAAAYLY2M8AmZUzYWMzMzsMmhBAAAAAwADAAAgmZZWmZmBAsAzMDwCDGAAAzshB
+  gear
+    head=,id=271528,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=7961,gem_id=240906,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240908/240908
+    shoulder=,id=271526,bonus_id=13334/6652/12854/13694/13697/1587,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836
+    chest=,id=271531,bonus_id=13334/6652/14049/13690/13698/12854,enchant_id=7987,crafted_stats=36/49
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240902
+    hands=,id=271529,bonus_id=6652/13335/12854/13691/13697/1587,enchant_id=8730,crafted_stats=49/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13334/12854/13695,gem_id=240906
+    legs=,id=271527,bonus_id=13334/6652/12854/13693/13698/1587,enchant_id=8159
+    feet=,id=268247,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=272149,bonus_id=13668/12854,enchant_id=7967,gem_id=240983
+    finger2=,id=281029,bonus_id=41/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=270175,bonus_id=40/13334/13696/12856
+    trinket2=,id=281215,bonus_id=42/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  .bots give TuflashKa 241322 1
+  .bots give TuflashKa 242747 1
+  .bots give TuflashKa 271884 3
+  .bots give TuflashKa 241289 3
+  .bots give TuflashKa 243734 1
+  at 1 -7445.9 -3730.41 9.42566
+  .bots strategy TuflashKa fa
+
+bot TuflashKb Tauren Female Druid Feral 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmZ2YmZmxY2M2mZZGzMmZAAAAYLY2M8AmZUzYWMzMzsMmhBAAAAAwADAAAgmZZWmZmBAsAzMDwCDGAAAzshB
+  gear
+    head=,id=271528,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=7961,gem_id=240906,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240908/240908
+    shoulder=,id=271526,bonus_id=13334/6652/12854/13694/13697/1587,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836
+    chest=,id=271531,bonus_id=13334/6652/14049/13690/13698/12854,enchant_id=7987,crafted_stats=36/49
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240902
+    hands=,id=271529,bonus_id=6652/13335/12854/13691/13697/1587,enchant_id=8730,crafted_stats=49/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13334/12854/13695,gem_id=240906
+    legs=,id=271527,bonus_id=13334/6652/12854/13693/13698/1587,enchant_id=8159
+    feet=,id=268247,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=272149,bonus_id=13668/12854,enchant_id=7967,gem_id=240983
+    finger2=,id=281029,bonus_id=41/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=270175,bonus_id=40/13334/13696/12856
+    trinket2=,id=281215,bonus_id=42/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  .bots give TuflashKb 241322 1
+  .bots give TuflashKb 242747 1
+  .bots give TuflashKb 271884 3
+  .bots give TuflashKb 241289 3
+  .bots give TuflashKb 243734 1
+  at 1 -7421.48 -3408.8 10.9535
+  .bots strategy TuflashKb fa
+
+bot TuflashKc Tauren Female Druid Feral 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmZ2YmZmxY2M2mZZGzMmZAAAAYLY2M8AmZUzYWMzMzsMmhBAAAAAwADAAAgmZZWmZmBAsAzMDwCDGAAAzshB
+  gear
+    head=,id=271528,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=7961,gem_id=240906,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240908/240908
+    shoulder=,id=271526,bonus_id=13334/6652/12854/13694/13697/1587,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836
+    chest=,id=271531,bonus_id=13334/6652/14049/13690/13698/12854,enchant_id=7987,crafted_stats=36/49
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240902
+    hands=,id=271529,bonus_id=6652/13335/12854/13691/13697/1587,enchant_id=8730,crafted_stats=49/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13334/12854/13695,gem_id=240906
+    legs=,id=271527,bonus_id=13334/6652/12854/13693/13698/1587,enchant_id=8159
+    feet=,id=268247,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=272149,bonus_id=13668/12854,enchant_id=7967,gem_id=240983
+    finger2=,id=281029,bonus_id=41/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=270175,bonus_id=40/13334/13696/12856
+    trinket2=,id=281215,bonus_id=42/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  .bots give TuflashKc 241322 1
+  .bots give TuflashKc 242747 1
+  .bots give TuflashKc 271884 3
+  .bots give TuflashKc 241289 3
+  .bots give TuflashKc 243734 1
+  at 1 -7444.88 -3120.33 13.9399
+  .bots strategy TuflashKc fa
+
+bot TuflashKd Tauren Female Druid Feral 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmZ2YmZmxY2M2mZZGzMmZAAAAYLY2M8AmZUzYWMzMzsMmhBAAAAAwADAAAgmZZWmZmBAsAzMDwCDGAAAzshB
+  gear
+    head=,id=271528,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=7961,gem_id=240906,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240908/240908
+    shoulder=,id=271526,bonus_id=13334/6652/12854/13694/13697/1587,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836
+    chest=,id=271531,bonus_id=13334/6652/14049/13690/13698/12854,enchant_id=7987,crafted_stats=36/49
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240902
+    hands=,id=271529,bonus_id=6652/13335/12854/13691/13697/1587,enchant_id=8730,crafted_stats=49/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13334/12854/13695,gem_id=240906
+    legs=,id=271527,bonus_id=13334/6652/12854/13693/13698/1587,enchant_id=8159
+    feet=,id=268247,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=272149,bonus_id=13668/12854,enchant_id=7967,gem_id=240983
+    finger2=,id=281029,bonus_id=41/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=270175,bonus_id=40/13334/13696/12856
+    trinket2=,id=281215,bonus_id=42/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  .bots give TuflashKd 241322 1
+  .bots give TuflashKd 242747 1
+  .bots give TuflashKd 271884 3
+  .bots give TuflashKd 241289 3
+  .bots give TuflashKd 243734 1
+  at 1 -7415.14 -2874.49 9.11544
+  .bots strategy TuflashKd fa
+
+bot TuflashKe Tauren Female Druid Feral 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmZ2YmZmxY2M2mZZGzMmZAAAAYLY2M8AmZUzYWMzMzsMmhBAAAAAwADAAAgmZZWmZmBAsAzMDwCDGAAAzshB
+  gear
+    head=,id=271528,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=7961,gem_id=240906,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240908/240908
+    shoulder=,id=271526,bonus_id=13334/6652/12854/13694/13697/1587,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836
+    chest=,id=271531,bonus_id=13334/6652/14049/13690/13698/12854,enchant_id=7987,crafted_stats=36/49
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240902
+    hands=,id=271529,bonus_id=6652/13335/12854/13691/13697/1587,enchant_id=8730,crafted_stats=49/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13334/12854/13695,gem_id=240906
+    legs=,id=271527,bonus_id=13334/6652/12854/13693/13698/1587,enchant_id=8159
+    feet=,id=268247,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=272149,bonus_id=13668/12854,enchant_id=7967,gem_id=240983
+    finger2=,id=281029,bonus_id=41/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=270175,bonus_id=40/13334/13696/12856
+    trinket2=,id=281215,bonus_id=42/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  .bots give TuflashKe 241322 1
+  .bots give TuflashKe 242747 1
+  .bots give TuflashKe 271884 3
+  .bots give TuflashKe 241289 3
+  .bots give TuflashKe 243734 1
+  at 1 -7345.1 -3581.82 9.66105
+  .bots strategy TuflashKe fa
+
+bot TuflashKf Tauren Female Druid Feral 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmZ2YmZmxY2M2mZZGzMmZAAAAYLY2M8AmZUzYWMzMzsMmhBAAAAAwADAAAgmZZWmZmBAsAzMDwCDGAAAzshB
+  gear
+    head=,id=271528,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=7961,gem_id=240906,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240908/240908
+    shoulder=,id=271526,bonus_id=13334/6652/12854/13694/13697/1587,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836
+    chest=,id=271531,bonus_id=13334/6652/14049/13690/13698/12854,enchant_id=7987,crafted_stats=36/49
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240902
+    hands=,id=271529,bonus_id=6652/13335/12854/13691/13697/1587,enchant_id=8730,crafted_stats=49/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13334/12854/13695,gem_id=240906
+    legs=,id=271527,bonus_id=13334/6652/12854/13693/13698/1587,enchant_id=8159
+    feet=,id=268247,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=272149,bonus_id=13668/12854,enchant_id=7967,gem_id=240983
+    finger2=,id=281029,bonus_id=41/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=270175,bonus_id=40/13334/13696/12856
+    trinket2=,id=281215,bonus_id=42/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  .bots give TuflashKf 241322 1
+  .bots give TuflashKf 242747 1
+  .bots give TuflashKf 271884 3
+  .bots give TuflashKf 241289 3
+  .bots give TuflashKf 243734 1
+  at 1 -7291.71 -3268.75 9.91838
+  .bots strategy TuflashKf fa
+
+bot TuflashKg Tauren Female Druid Feral 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmZ2YmZmxY2M2mZZGzMmZAAAAYLY2M8AmZUzYWMzMzsMmhBAAAAAwADAAAgmZZWmZmBAsAzMDwCDGAAAzshB
+  gear
+    head=,id=271528,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=7961,gem_id=240906,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240908/240908
+    shoulder=,id=271526,bonus_id=13334/6652/12854/13694/13697/1587,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836
+    chest=,id=271531,bonus_id=13334/6652/14049/13690/13698/12854,enchant_id=7987,crafted_stats=36/49
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240902
+    hands=,id=271529,bonus_id=6652/13335/12854/13691/13697/1587,enchant_id=8730,crafted_stats=49/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13334/12854/13695,gem_id=240906
+    legs=,id=271527,bonus_id=13334/6652/12854/13693/13698/1587,enchant_id=8159
+    feet=,id=268247,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=272149,bonus_id=13668/12854,enchant_id=7967,gem_id=240983
+    finger2=,id=281029,bonus_id=41/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=270175,bonus_id=40/13334/13696/12856
+    trinket2=,id=281215,bonus_id=42/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  .bots give TuflashKg 241322 1
+  .bots give TuflashKg 242747 1
+  .bots give TuflashKg 271884 3
+  .bots give TuflashKg 241289 3
+  .bots give TuflashKg 243734 1
+  at 1 -7180.46 -3416.93 11.6134
+  .bots strategy TuflashKg fa
+
+bot TuflashNa Tauren Female Druid Feral 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmZ2YmZmxY2M2mZZGzMmZAAAAYLY2M8AmZUzYWMzMzsMmhBAAAAAwADAAAgmZZWmZmBAsAzMDwCDGAAAzshB
+  gear
+    head=,id=271528,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=7961,gem_id=240906,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240908/240908
+    shoulder=,id=271526,bonus_id=13334/6652/12854/13694/13697/1587,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836
+    chest=,id=271531,bonus_id=13334/6652/14049/13690/13698/12854,enchant_id=7987,crafted_stats=36/49
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240902
+    hands=,id=271529,bonus_id=6652/13335/12854/13691/13697/1587,enchant_id=8730,crafted_stats=49/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13334/12854/13695,gem_id=240906
+    legs=,id=271527,bonus_id=13334/6652/12854/13693/13698/1587,enchant_id=8159
+    feet=,id=268247,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=272149,bonus_id=13668/12854,enchant_id=7967,gem_id=240983
+    finger2=,id=281029,bonus_id=41/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=270175,bonus_id=40/13334/13696/12856
+    trinket2=,id=281215,bonus_id=42/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  .bots give TuflashNa 241322 1
+  .bots give TuflashNa 242747 1
+  .bots give TuflashNa 271884 3
+  .bots give TuflashNa 241289 3
+  .bots give TuflashNa 243734 1
+  at 1 -7220.57 -3879.99 9.87141
+  .bots strategy TuflashNa fb
+
+bot TuflashNb Tauren Female Druid Feral 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmZ2YmZmxY2M2mZZGzMmZAAAAYLY2M8AmZUzYWMzMzsMmhBAAAAAwADAAAgmZZWmZmBAsAzMDwCDGAAAzshB
+  gear
+    head=,id=271528,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=7961,gem_id=240906,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240908/240908
+    shoulder=,id=271526,bonus_id=13334/6652/12854/13694/13697/1587,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836
+    chest=,id=271531,bonus_id=13334/6652/14049/13690/13698/12854,enchant_id=7987,crafted_stats=36/49
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240902
+    hands=,id=271529,bonus_id=6652/13335/12854/13691/13697/1587,enchant_id=8730,crafted_stats=49/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13334/12854/13695,gem_id=240906
+    legs=,id=271527,bonus_id=13334/6652/12854/13693/13698/1587,enchant_id=8159
+    feet=,id=268247,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=272149,bonus_id=13668/12854,enchant_id=7967,gem_id=240983
+    finger2=,id=281029,bonus_id=41/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=270175,bonus_id=40/13334/13696/12856
+    trinket2=,id=281215,bonus_id=42/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  .bots give TuflashNb 241322 1
+  .bots give TuflashNb 242747 1
+  .bots give TuflashNb 271884 3
+  .bots give TuflashNb 241289 3
+  .bots give TuflashNb 243734 1
+  at 1 -7256.12 -3685.98 10.144
+  .bots strategy TuflashNb fb
+
+bot TuflashNc Tauren Female Druid Feral 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmZ2YmZmxY2M2mZZGzMmZAAAAYLY2M8AmZUzYWMzMzsMmhBAAAAAwADAAAgmZZWmZmBAsAzMDwCDGAAAzshB
+  gear
+    head=,id=271528,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=7961,gem_id=240906,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240908/240908
+    shoulder=,id=271526,bonus_id=13334/6652/12854/13694/13697/1587,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836
+    chest=,id=271531,bonus_id=13334/6652/14049/13690/13698/12854,enchant_id=7987,crafted_stats=36/49
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240902
+    hands=,id=271529,bonus_id=6652/13335/12854/13691/13697/1587,enchant_id=8730,crafted_stats=49/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13334/12854/13695,gem_id=240906
+    legs=,id=271527,bonus_id=13334/6652/12854/13693/13698/1587,enchant_id=8159
+    feet=,id=268247,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=272149,bonus_id=13668/12854,enchant_id=7967,gem_id=240983
+    finger2=,id=281029,bonus_id=41/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=270175,bonus_id=40/13334/13696/12856
+    trinket2=,id=281215,bonus_id=42/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  .bots give TuflashNc 241322 1
+  .bots give TuflashNc 242747 1
+  .bots give TuflashNc 271884 3
+  .bots give TuflashNc 241289 3
+  .bots give TuflashNc 243734 1
+  at 1 -7181.25 -2700.06 10.6228
+  .bots strategy TuflashNc fb
+
+bot TuflashNd Tauren Female Druid Feral 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmZ2YmZmxY2M2mZZGzMmZAAAAYLY2M8AmZUzYWMzMzsMmhBAAAAAwADAAAgmZZWmZmBAsAzMDwCDGAAAzshB
+  gear
+    head=,id=271528,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=7961,gem_id=240906,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240908/240908
+    shoulder=,id=271526,bonus_id=13334/6652/12854/13694/13697/1587,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836
+    chest=,id=271531,bonus_id=13334/6652/14049/13690/13698/12854,enchant_id=7987,crafted_stats=36/49
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240902
+    hands=,id=271529,bonus_id=6652/13335/12854/13691/13697/1587,enchant_id=8730,crafted_stats=49/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13334/12854/13695,gem_id=240906
+    legs=,id=271527,bonus_id=13334/6652/12854/13693/13698/1587,enchant_id=8159
+    feet=,id=268247,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=272149,bonus_id=13668/12854,enchant_id=7967,gem_id=240983
+    finger2=,id=281029,bonus_id=41/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=270175,bonus_id=40/13334/13696/12856
+    trinket2=,id=281215,bonus_id=42/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  .bots give TuflashNd 241322 1
+  .bots give TuflashNd 242747 1
+  .bots give TuflashNd 271884 3
+  .bots give TuflashNd 241289 3
+  .bots give TuflashNd 243734 1
+  at 1 -7245.19 -2881.25 8.972
+  .bots strategy TuflashNd fb
+
+bot TuflashNe Tauren Female Druid Feral 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmZ2YmZmxY2M2mZZGzMmZAAAAYLY2M8AmZUzYWMzMzsMmhBAAAAAwADAAAgmZZWmZmBAsAzMDwCDGAAAzshB
+  gear
+    head=,id=271528,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=7961,gem_id=240906,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240908/240908
+    shoulder=,id=271526,bonus_id=13334/6652/12854/13694/13697/1587,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836
+    chest=,id=271531,bonus_id=13334/6652/14049/13690/13698/12854,enchant_id=7987,crafted_stats=36/49
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240902
+    hands=,id=271529,bonus_id=6652/13335/12854/13691/13697/1587,enchant_id=8730,crafted_stats=49/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13334/12854/13695,gem_id=240906
+    legs=,id=271527,bonus_id=13334/6652/12854/13693/13698/1587,enchant_id=8159
+    feet=,id=268247,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=272149,bonus_id=13668/12854,enchant_id=7967,gem_id=240983
+    finger2=,id=281029,bonus_id=41/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=270175,bonus_id=40/13334/13696/12856
+    trinket2=,id=281215,bonus_id=42/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  .bots give TuflashNe 241322 1
+  .bots give TuflashNe 242747 1
+  .bots give TuflashNe 271884 3
+  .bots give TuflashNe 241289 3
+  .bots give TuflashNe 243734 1
+  at 1 -7144.5 -3021.31 10.6705
+  .bots strategy TuflashNe fb
+
+bot TuflashNf Tauren Female Druid Feral 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmZ2YmZmxY2M2mZZGzMmZAAAAYLY2M8AmZUzYWMzMzsMmhBAAAAAwADAAAgmZZWmZmBAsAzMDwCDGAAAzshB
+  gear
+    head=,id=271528,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=7961,gem_id=240906,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240908/240908
+    shoulder=,id=271526,bonus_id=13334/6652/12854/13694/13697/1587,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836
+    chest=,id=271531,bonus_id=13334/6652/14049/13690/13698/12854,enchant_id=7987,crafted_stats=36/49
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240902
+    hands=,id=271529,bonus_id=6652/13335/12854/13691/13697/1587,enchant_id=8730,crafted_stats=49/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13334/12854/13695,gem_id=240906
+    legs=,id=271527,bonus_id=13334/6652/12854/13693/13698/1587,enchant_id=8159
+    feet=,id=268247,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=272149,bonus_id=13668/12854,enchant_id=7967,gem_id=240983
+    finger2=,id=281029,bonus_id=41/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=270175,bonus_id=40/13334/13696/12856
+    trinket2=,id=281215,bonus_id=42/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  .bots give TuflashNf 241322 1
+  .bots give TuflashNf 242747 1
+  .bots give TuflashNf 271884 3
+  .bots give TuflashNf 241289 3
+  .bots give TuflashNf 243734 1
+  at 1 -7099.03 -3257.27 9.42979
+  .bots strategy TuflashNf fb
+
+bot TuflashNg Tauren Female Druid Feral 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmZ2YmZmxY2M2mZZGzMmZAAAAYLY2M8AmZUzYWMzMzsMmhBAAAAAwADAAAgmZZWmZmBAsAzMDwCDGAAAzshB
+  gear
+    head=,id=271528,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=7961,gem_id=240906,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240908/240908
+    shoulder=,id=271526,bonus_id=13334/6652/12854/13694/13697/1587,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836
+    chest=,id=271531,bonus_id=13334/6652/14049/13690/13698/12854,enchant_id=7987,crafted_stats=36/49
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240902
+    hands=,id=271529,bonus_id=6652/13335/12854/13691/13697/1587,enchant_id=8730,crafted_stats=49/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13334/12854/13695,gem_id=240906
+    legs=,id=271527,bonus_id=13334/6652/12854/13693/13698/1587,enchant_id=8159
+    feet=,id=268247,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=272149,bonus_id=13668/12854,enchant_id=7967,gem_id=240983
+    finger2=,id=281029,bonus_id=41/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=270175,bonus_id=40/13334/13696/12856
+    trinket2=,id=281215,bonus_id=42/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  .bots give TuflashNg 241322 1
+  .bots give TuflashNg 242747 1
+  .bots give TuflashNg 271884 3
+  .bots give TuflashNg 241289 3
+  .bots give TuflashNg 243734 1
+  at 1 -7078.51 -2812.78 10.3768
+  .bots strategy TuflashNg fb
+
+bot TuflashPa Tauren Female Druid Feral 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmZ2YmZmxY2M2mZZGzMmZAAAAYLY2M8AmZUzYWMzMzsMmhBAAAAAwADAAAgmZZWmZmBAsAzMDwCDGAAAzshB
+  gear
+    head=,id=271528,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=7961,gem_id=240906,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240908/240908
+    shoulder=,id=271526,bonus_id=13334/6652/12854/13694/13697/1587,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836
+    chest=,id=271531,bonus_id=13334/6652/14049/13690/13698/12854,enchant_id=7987,crafted_stats=36/49
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240902
+    hands=,id=271529,bonus_id=6652/13335/12854/13691/13697/1587,enchant_id=8730,crafted_stats=49/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13334/12854/13695,gem_id=240906
+    legs=,id=271527,bonus_id=13334/6652/12854/13693/13698/1587,enchant_id=8159
+    feet=,id=268247,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=272149,bonus_id=13668/12854,enchant_id=7967,gem_id=240983
+    finger2=,id=281029,bonus_id=41/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=270175,bonus_id=40/13334/13696/12856
+    trinket2=,id=281215,bonus_id=42/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  .bots give TuflashPa 241322 1
+  .bots give TuflashPa 242747 1
+  .bots give TuflashPa 271884 3
+  .bots give TuflashPa 241289 3
+  .bots give TuflashPa 243734 1
+  at 1 -6847.85 -3152.58 8.49747
+  .bots strategy TuflashPa fc
+
+bot TuflashPb Tauren Female Druid Feral 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmZ2YmZmxY2M2mZZGzMmZAAAAYLY2M8AmZUzYWMzMzsMmhBAAAAAwADAAAgmZZWmZmBAsAzMDwCDGAAAzshB
+  gear
+    head=,id=271528,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=7961,gem_id=240906,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240908/240908
+    shoulder=,id=271526,bonus_id=13334/6652/12854/13694/13697/1587,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836
+    chest=,id=271531,bonus_id=13334/6652/14049/13690/13698/12854,enchant_id=7987,crafted_stats=36/49
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240902
+    hands=,id=271529,bonus_id=6652/13335/12854/13691/13697/1587,enchant_id=8730,crafted_stats=49/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13334/12854/13695,gem_id=240906
+    legs=,id=271527,bonus_id=13334/6652/12854/13693/13698/1587,enchant_id=8159
+    feet=,id=268247,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=272149,bonus_id=13668/12854,enchant_id=7967,gem_id=240983
+    finger2=,id=281029,bonus_id=41/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=270175,bonus_id=40/13334/13696/12856
+    trinket2=,id=281215,bonus_id=42/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  .bots give TuflashPb 241322 1
+  .bots give TuflashPb 242747 1
+  .bots give TuflashPb 271884 3
+  .bots give TuflashPb 241289 3
+  .bots give TuflashPb 243734 1
+  at 1 -6942.08 -2783.89 11.7184
+  .bots strategy TuflashPb fc
+
+bot TuflashPc Tauren Female Druid Feral 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmZ2YmZmxY2M2mZZGzMmZAAAAYLY2M8AmZUzYWMzMzsMmhBAAAAAwADAAAgmZZWmZmBAsAzMDwCDGAAAzshB
+  gear
+    head=,id=271528,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=7961,gem_id=240906,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240908/240908
+    shoulder=,id=271526,bonus_id=13334/6652/12854/13694/13697/1587,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836
+    chest=,id=271531,bonus_id=13334/6652/14049/13690/13698/12854,enchant_id=7987,crafted_stats=36/49
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240902
+    hands=,id=271529,bonus_id=6652/13335/12854/13691/13697/1587,enchant_id=8730,crafted_stats=49/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13334/12854/13695,gem_id=240906
+    legs=,id=271527,bonus_id=13334/6652/12854/13693/13698/1587,enchant_id=8159
+    feet=,id=268247,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=272149,bonus_id=13668/12854,enchant_id=7967,gem_id=240983
+    finger2=,id=281029,bonus_id=41/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=270175,bonus_id=40/13334/13696/12856
+    trinket2=,id=281215,bonus_id=42/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  .bots give TuflashPc 241322 1
+  .bots give TuflashPc 242747 1
+  .bots give TuflashPc 271884 3
+  .bots give TuflashPc 241289 3
+  .bots give TuflashPc 243734 1
+  at 1 -6851.8 -2892.7 9.25178
+  .bots strategy TuflashPc fc
+
+bot TuflashPd Tauren Female Druid Feral 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmZ2YmZmxY2M2mZZGzMmZAAAAYLY2M8AmZUzYWMzMzsMmhBAAAAAwADAAAgmZZWmZmBAsAzMDwCDGAAAzshB
+  gear
+    head=,id=271528,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=7961,gem_id=240906,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240908/240908
+    shoulder=,id=271526,bonus_id=13334/6652/12854/13694/13697/1587,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836
+    chest=,id=271531,bonus_id=13334/6652/14049/13690/13698/12854,enchant_id=7987,crafted_stats=36/49
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240902
+    hands=,id=271529,bonus_id=6652/13335/12854/13691/13697/1587,enchant_id=8730,crafted_stats=49/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13334/12854/13695,gem_id=240906
+    legs=,id=271527,bonus_id=13334/6652/12854/13693/13698/1587,enchant_id=8159
+    feet=,id=268247,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=272149,bonus_id=13668/12854,enchant_id=7967,gem_id=240983
+    finger2=,id=281029,bonus_id=41/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=270175,bonus_id=40/13334/13696/12856
+    trinket2=,id=281215,bonus_id=42/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  .bots give TuflashPd 241322 1
+  .bots give TuflashPd 242747 1
+  .bots give TuflashPd 271884 3
+  .bots give TuflashPd 241289 3
+  .bots give TuflashPd 243734 1
+  at 1 -7021.15 -3119.38 14.242
+  .bots strategy TuflashPd fc
+
+bot TuflashPe Tauren Female Druid Feral 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmZ2YmZmxY2M2mZZGzMmZAAAAYLY2M8AmZUzYWMzMzsMmhBAAAAAwADAAAgmZZWmZmBAsAzMDwCDGAAAzshB
+  gear
+    head=,id=271528,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=7961,gem_id=240906,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240908/240908
+    shoulder=,id=271526,bonus_id=13334/6652/12854/13694/13697/1587,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836
+    chest=,id=271531,bonus_id=13334/6652/14049/13690/13698/12854,enchant_id=7987,crafted_stats=36/49
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240902
+    hands=,id=271529,bonus_id=6652/13335/12854/13691/13697/1587,enchant_id=8730,crafted_stats=49/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13334/12854/13695,gem_id=240906
+    legs=,id=271527,bonus_id=13334/6652/12854/13693/13698/1587,enchant_id=8159
+    feet=,id=268247,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=272149,bonus_id=13668/12854,enchant_id=7967,gem_id=240983
+    finger2=,id=281029,bonus_id=41/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=270175,bonus_id=40/13334/13696/12856
+    trinket2=,id=281215,bonus_id=42/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  .bots give TuflashPe 241322 1
+  .bots give TuflashPe 242747 1
+  .bots give TuflashPe 271884 3
+  .bots give TuflashPe 241289 3
+  .bots give TuflashPe 243734 1
+  at 1 -6907.85 -3388.99 12.9826
+  .bots strategy TuflashPe fc
+
+bot TuflashPf Tauren Female Druid Feral 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmZ2YmZmxY2M2mZZGzMmZAAAAYLY2M8AmZUzYWMzMzsMmhBAAAAAwADAAAgmZZWmZmBAsAzMDwCDGAAAzshB
+  gear
+    head=,id=271528,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=7961,gem_id=240906,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240908/240908
+    shoulder=,id=271526,bonus_id=13334/6652/12854/13694/13697/1587,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836
+    chest=,id=271531,bonus_id=13334/6652/14049/13690/13698/12854,enchant_id=7987,crafted_stats=36/49
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240902
+    hands=,id=271529,bonus_id=6652/13335/12854/13691/13697/1587,enchant_id=8730,crafted_stats=49/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13334/12854/13695,gem_id=240906
+    legs=,id=271527,bonus_id=13334/6652/12854/13693/13698/1587,enchant_id=8159
+    feet=,id=268247,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=272149,bonus_id=13668/12854,enchant_id=7967,gem_id=240983
+    finger2=,id=281029,bonus_id=41/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=270175,bonus_id=40/13334/13696/12856
+    trinket2=,id=281215,bonus_id=42/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  .bots give TuflashPf 241322 1
+  .bots give TuflashPf 242747 1
+  .bots give TuflashPf 271884 3
+  .bots give TuflashPf 241289 3
+  .bots give TuflashPf 243734 1
+  at 1 -7048.67 -3424.47 9.35077
+  .bots strategy TuflashPf fc
+
+bot TuflashPg Tauren Female Druid Feral 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmZ2YmZmxY2M2mZZGzMmZAAAAYLY2M8AmZUzYWMzMzsMmhBAAAAAwADAAAgmZZWmZmBAsAzMDwCDGAAAzshB
+  gear
+    head=,id=271528,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=7961,gem_id=240906,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240908/240908
+    shoulder=,id=271526,bonus_id=13334/6652/12854/13694/13697/1587,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836
+    chest=,id=271531,bonus_id=13334/6652/14049/13690/13698/12854,enchant_id=7987,crafted_stats=36/49
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240902
+    hands=,id=271529,bonus_id=6652/13335/12854/13691/13697/1587,enchant_id=8730,crafted_stats=49/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13334/12854/13695,gem_id=240906
+    legs=,id=271527,bonus_id=13334/6652/12854/13693/13698/1587,enchant_id=8159
+    feet=,id=268247,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=272149,bonus_id=13668/12854,enchant_id=7967,gem_id=240983
+    finger2=,id=281029,bonus_id=41/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=270175,bonus_id=40/13334/13696/12856
+    trinket2=,id=281215,bonus_id=42/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  .bots give TuflashPg 241322 1
+  .bots give TuflashPg 242747 1
+  .bots give TuflashPg 271884 3
+  .bots give TuflashPg 241289 3
+  .bots give TuflashPg 243734 1
+  at 1 -7090.11 -3909.79 11.6611
+  .bots strategy TuflashPg fc

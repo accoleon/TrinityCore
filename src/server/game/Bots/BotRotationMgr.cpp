@@ -1254,6 +1254,8 @@ namespace BotRotationDsl
         // Milliseconds until an engaged boss's next burst of two or more throws at random members whose spell can be reflected,
         // counted over the throws still to come, -1 with none declared (`BotRotationMgr::ReflectableThrowMs`).
         { "reflectable_throw_ms",    G_ReflectableThrowMs,   false },
+        // Milliseconds until an enemy's cast at the bot that its Spell Reflection turns back ends, -1 with none (`ReflectableCastMs`).
+        { "reflectable_cast_ms",     G_ReflectableCastMs,    false },
         // `marked_hit_pct(ms)`: the hardest hit already aimed at the bot (a mark it carries) that lands within that many
         // milliseconds, in percent of its maximum health, after the reductions that stand and before absorbs. `random_hit_ms`: the
         // milliseconds to the next hit that is or can be aimed at the bot among several picked at random, -1 with none declared.
@@ -3484,6 +3486,8 @@ namespace BotRotationDsl
                     return Value::Num(int64(BotDefensivePlan::NextRandomHitMs(sBotRotationMgr->DeclaredRandomHits(bot))));
                 case G_ReflectableThrowMs:
                     return Value::Num(sBotRotationMgr->ReflectableThrowMs(bot));
+                case G_ReflectableCastMs:
+                    return Value::Num(sBotRotationMgr->ReflectableCastMs(bot));
                 case G_RaidDamageMs:
                     return Value::Num(sBotRotationMgr->RaidDamageMs(bot));
                 case G_ElemIncomingPct:

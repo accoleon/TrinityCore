@@ -284,8 +284,8 @@ Creature const* BotLustOrders::Update(BotInstanceController& controller, Map* ma
     }
     party.Pace = BotLustSchedule::PaceOf(getMSTimeDiff(state.RouteMs, now) / 1000.0, state.RouteSec, leftSec, config);
     std::vector<BotLustSchedule::Fight> const later = BotLustSchedule::Fights(ahead, party, fight.Sec, config);
-    bool const burstWaits = !later.empty() && BotStandOpener::BurstWaits({ 0.0, fight.Creatures, boss },
-        { later.front().InSec, later.front().Creatures, later.front().Boss });
+    bool const burstWaits = !later.empty() && BotStandOpener::BurstWaits({ 0.0, fight.Creatures, boss, fight.Sec },
+        { later.front().InSec, later.front().Creatures, later.front().Boss, later.front().Sec });
     if (burstWaits != state.BurstWaits && tank)
         BotEvent("Combat", "controller", "burst_schedule").Bot(tank).By("framework").UInt("party", group->GetGUID().GetCounter())
             .Str("result", burstWaits ? "hold" : "cast").UInt("creatures", fight.Creatures).Real("fight_s", fight.Sec)

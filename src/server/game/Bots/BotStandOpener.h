@@ -20,6 +20,7 @@
 
 #include "Define.h"
 #include <algorithm>
+#include <cmath>
 
 /// How the damage dealers open on a gathered pack: when it counts as stacked, which of its creatures a melee member waits
 /// for at the stand, and when a major cooldown is kept for the next stand. Plain numbers in, no world read:
@@ -83,6 +84,7 @@ namespace BotStandOpener
         double InSec = 0.0;
         uint32 Creatures = 0;
         bool Boss = false;
+        double Sec = 0.0;               // how long it lasts from its stand (the fight now: from now), 0: not known
     };
 
     /// A major is kept for a stand at most this many seconds away with at least this many creatures and this many times the
@@ -91,11 +93,32 @@ namespace BotStandOpener
     inline constexpr uint32 BURST_WAIT_CREATURES = 5;
     inline constexpr double BURST_WAIT_RATIO = 2.0;
 
+    /// In a fight's last seconds a major is kept for the next stand when more of its window falls into that one. The window's
+    /// worth is the seconds of it the fight lasts times the damage on its creatures; waiting costs its share of the cooldown.
+    inline constexpr double BURST_END_SEC = 10.0;
+    inline constexpr double BURST_WINDOW_SEC = 20.0;
+    inline constexpr double BURST_COOLDOWN_SEC = 60.0;
+    inline constexpr double BURST_AOE_EXP = 0.6;
+
+    inline double BurstWorth(Stand const& stand)
+    {
+        return std::min(stand.Sec, BURST_WINDOW_SEC) * std::pow(double(stand.Creatures), BURST_AOE_EXP);
+    }
+
+    inline bool BurstWaitsAtEnd(Stand const& now, Stand const& next)
+    {
+        return now.Creatures && next.Creatures && now.Sec > 0.0 && now.Sec <= BURST_END_SEC && next.InSec < BURST_COOLDOWN_SEC
+            && BurstWorth(now) < BurstWorth(next) * (1.0 - next.InSec / BURST_COOLDOWN_SEC);
+    }
+
     /// Whether the damage dealers keep a ready major cooldown out of the fight \a now for the stand \a next.
     inline bool BurstWaits(Stand const& now, Stand const& next)
     {
-        return !now.Boss && now.Creatures && next.Creatures >= BURST_WAIT_CREATURES && next.InSec <= BURST_WAIT_SEC
-            && double(next.Creatures) >= BURST_WAIT_RATIO * double(now.Creatures);
+        if (now.Boss)
+            return false;
+        return BurstWaitsAtEnd(now, next)
+            || (now.Creatures && next.Creatures >= BURST_WAIT_CREATURES && next.InSec <= BURST_WAIT_SEC
+                && double(next.Creatures) >= BURST_WAIT_RATIO * double(now.Creatures));
     }
 }
 

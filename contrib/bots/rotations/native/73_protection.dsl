@@ -27,6 +27,7 @@ include _kits/taunt_peel.dsl
 when in_combat and role == tank and knows(1161) and loose_enemies(10) >= 3 and ready(1161) -> cast 1161
 
 # 3. Interrupt: Pummel 6552.
+include _kits/reflect_cast.dsl 23920
 include _kits/kick_pvp.dsl 6552 5
 
 # Item 1033: the wall on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold wall below.

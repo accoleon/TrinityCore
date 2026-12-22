@@ -53,6 +53,14 @@ TEST_CASE("Stand opener: a major cooldown waits for a far larger stand seconds a
     // A boss fight now takes its cooldowns; no fight now holds nothing.
     CHECK_FALSE(BurstWaits({ 0.0, 1, true }, { 20.0, 9, false }));
     CHECK_FALSE(BurstWaits({ 0.0, 0, false }, { 20.0, 9, false }));
+
+    // The last 4 s of two creatures against 90 s of a lone strong one 31 s away; the same with 28 s left, or 55 s away.
+    CHECK(BurstWaits({ 0.0, 2, false, 4.0 }, { 31.0, 1, false, 90.0 }));
+    CHECK_FALSE(BurstWaits({ 0.0, 2, false, 28.0 }, { 31.0, 1, false, 90.0 }));
+    CHECK_FALSE(BurstWaits({ 0.0, 2, false, 4.0 }, { 55.0, 1, false, 90.0 }));
+    // Five creatures for 9 s are worth more than the lone one later, and a boss's last seconds keep nothing.
+    CHECK_FALSE(BurstWaits({ 0.0, 5, false, 9.0 }, { 31.0, 1, false, 90.0 }));
+    CHECK_FALSE(BurstWaits({ 0.0, 1, true, 4.0 }, { 20.0, 1, false, 90.0 }));
 }
 
 TEST_CASE("Stand opener: a melee member's cooldowns wait until its cleave reaches the stack", "[botstandopener]")

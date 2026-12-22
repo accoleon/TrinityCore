@@ -5274,8 +5274,13 @@ namespace OnUseTrinkets
 {
     int32 EquipAmount(Unit const* unit, uint32 equipSpell, SpellEffIndex effIndex)
     {
-        AuraEffect const* const effect = unit ? unit->GetAuraEffect(equipSpell, effIndex) : nullptr;
-        return effect ? effect->GetAmount() : 0;
+        // Each equipped item with the spell has its own aura (two crafted pieces with one embellishment): their amounts add up.
+        int32 amount = 0;
+        if (unit)
+            for (auto const& [spellId, application] : Trinity::Containers::MapEqualRange(unit->GetAppliedAuras(), equipSpell))
+                if (AuraEffect const* const effect = application->GetBase()->GetEffect(effIndex))
+                    amount += effect->GetAmount();
+        return amount;
     }
 }
 
