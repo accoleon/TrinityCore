@@ -239,9 +239,9 @@ namespace BotRotationDetail
     std::vector<uint32> SelfDeadlySpellsOf(BotRotationDsl::Program const& program);
     /// The short mitigation \a program casts on a tank from its `tank_hit_ms` rows: those it has no `self_deadly` row for.
     std::vector<uint32> TankHitSpellsOf(BotRotationDsl::Program const& program);
-    /// When the longest external standing on \a member ends (an external's aura, whoever cast it; 0: none).
     /// \a target carries the aura that keeps \a info off it (Forbearance).
     bool TargetBars(SpellInfo const* info, Unit const* target);
+    /// When the longest external standing on \a member ends (an external's aura, whoever cast it; 0: none).
     uint32 ExternalAuraEndMs(Unit const* member, uint32 nowMs, uint32* spell = nullptr);
     /// The time a spell takes to come back once spent: its cooldown or charge recovery (a default for a spell whose
     /// recovery is no longer than a global cooldown).
