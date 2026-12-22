@@ -592,3 +592,33 @@ TEST_CASE("Shelter plan: a member that stops a yard short of its place is in she
                 }
             }
 }
+
+TEST_CASE("Shelter plan: a melee member strikes from inside the shelter", "[botshelter]")
+{
+    BotShelterEllipse const patch = Shelter(0, 0, 6, 6, 1);
+    Point const spot{ -4.0f, 0.0f };
+    constexpr float Reach = 5.0f;
+
+    // In reach from its place: it stays.
+    std::optional<Point> const kept = StrikeSpot(patch, {}, spot, { -1.0f, 0.0f }, Reach);
+    REQUIRE(kept.has_value());
+    REQUIRE(Yd(*kept, spot) == 0.0f);
+
+    // A target at the rim and one just outside it: a place inside that reaches it.
+    for (Point const& target : { Point{ 5.0f, 0.0f }, Point{ 8.0f, 0.0f }, Point{ 0.0f, 7.5f } })
+    {
+        std::optional<Point> const at = StrikeSpot(patch, {}, spot, target, Reach);
+        REQUIRE(at.has_value());
+        REQUIRE(InEllipse(patch, at->first, at->second, MEMBER_RIM_YD));
+        REQUIRE(Yd(*at, target) <= Reach - STRIKE_SPARE_YD);
+    }
+
+    // Too far outside: none.
+    REQUIRE_FALSE(StrikeSpot(patch, {}, spot, { 14.0f, 0.0f }, Reach).has_value());
+
+    // A ground area over every place that reaches: none; one beside them leaves a place.
+    REQUIRE_FALSE(StrikeSpot(patch, { Ground(4.5f, 0.0f, 4.0f) }, spot, { 7.0f, 0.0f }, Reach).has_value());
+    std::optional<Point> const beside = StrikeSpot(patch, { Ground(0.0f, -8.0f, 3.0f) }, spot, { 7.0f, 0.0f }, Reach);
+    REQUIRE(beside.has_value());
+    REQUIRE(Clear({ Ground(0.0f, -8.0f, 3.0f) }, *beside, SPOT_CLEARANCE_YD));
+}

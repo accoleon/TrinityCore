@@ -213,6 +213,26 @@ namespace BotShelterPlan
         return centre;
     }
 
+    std::optional<Point> StrikeSpot(BotShelterEllipse const& e, std::vector<EscapeShape> const& shapes, Point spot, Point target,
+        float reachYd)
+    {
+        constexpr float StepYd = 0.5f;
+        float const withinYd = std::max(0.5f, reachYd - STRIKE_SPARE_YD);
+        if (Dist(spot, target) <= withinYd)
+            return spot;
+        for (Point const& from : { spot, Point{ e.X, e.Y } })
+        {
+            float const yd = Dist(from, target);
+            for (float walked = 0.0f; walked < yd; walked += StepYd)
+            {
+                Point const at{ from.first + (target.first - from.first) * walked / yd, from.second + (target.second - from.second) * walked / yd };
+                if (Dist(at, target) <= withinYd && InEllipse(e, at.first, at.second, MEMBER_RIM_YD) && Clear(shapes, at, SPOT_CLEARANCE_YD))
+                    return at;
+            }
+        }
+        return std::nullopt;
+    }
+
     uint32 Draws(IdleReach const& idle, Point at, std::vector<Point> const& points)
     {
         auto const draws = [&](std::vector<EscapeShape> const& reach) { return !Clear(reach, at, WALK_CLEARANCE_YD) || !WalkClear(reach, points); };

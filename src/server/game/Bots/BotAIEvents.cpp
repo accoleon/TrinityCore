@@ -16,6 +16,7 @@
  */
 
 #include "BotAIInternal.h"
+#include "BotEncounterReport.h"
 #include "BotTankTools.h"
 
 namespace
@@ -255,11 +256,15 @@ void BotAI::NoteDamageDone(Unit* attacker, Unit* victim, uint32 amount, uint32 d
     sBotRotationMgr->NoteDamageDealt(attacker, victim, amount);
     if (!victim)
         return;
+    // A reflected spell's damage is its reflector's in the event; it is no part of the member's own damage rate.
+    Unit* const reflector = BotEncounterReport::ReflectorOf(attacker, victim);
+    if (reflector)
+        attacker = reflector;
     Player* const bot = CreditedBot(attacker);
     if (!bot)
         return;
     // The fight's damage and the damage per unit: a target order's outcome and the dealer's rate the target planner reads.
-    if (BotAI* const ai = dynamic_cast<BotAI*>(bot->GetAI()); ai && victim != bot)
+    if (BotAI* const ai = dynamic_cast<BotAI*>(bot->GetAI()); ai && victim != bot && !reflector)
     {
         if (!ai->_fightDamageSinceMs)
             ai->_fightDamageSinceMs = getMSTime() ? getMSTime() : 1;
@@ -282,6 +287,8 @@ void BotAI::NoteDamageDone(Unit* attacker, Unit* victim, uint32 amount, uint32 d
         .UInt("amount", amount).Str("kind", kind).Bool("killed", killed).Bool("crit", crit);
     if (attacker != bot)
         ev.Str("source", attacker->GetName()).UInt("source_entry", attacker->GetEntry());
+    if (reflector)
+        ev.Bool("reflected", true);
     ev.Emit();
 }
 

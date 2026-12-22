@@ -89,7 +89,8 @@ public:
     /// back steps (2 yd, 3 yd/s, a second apart) away from the pack and from the stragglers' side, never out of the healer's
     /// reach, into a ground area or into a creature not fighting; it holds still facing the pack once compacted. In any other
     /// trash fight the lane runs while an immobile kill-first creature of it stands within the stack point's reach (`AnchorFight`):
-    /// the tank brings the pack onto it. True while the lane owns the tank's movement. Called by the tank's melee posture (`StandOwns`) and the stand of `Execute`.
+    /// the tank brings the pack onto it. While the tank shelters from an instance hazard
+    /// (`BotShelterOrders::TankSpot`) the lane leaves it to its place there. True while the lane owns the tank's movement. Called by the tank's melee posture (`StandOwns`) and the stand of `Execute`.
     static bool Stand(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, char const* source);
     /// The tank's melee posture asks the stand lane first (`Stand` on the run \a tank pulls for): true while it owns the
     /// tank's movement.

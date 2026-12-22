@@ -23,6 +23,7 @@
 #include "InstanceScript.h"
 #include <algorithm>
 #include <functional>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -46,6 +47,8 @@ namespace BotShelterPlan
     constexpr float SPOT_RIM_YD = 0.5f;
     /// A member's place in the ring lies this far inside the rim: a fighting member stops up to 1 yd from its spot.
     constexpr float MEMBER_RIM_YD = 1.25f;
+    /// A member's place to strike from reaches its target by this much more than it needs, for the same yard.
+    constexpr float STRIKE_SPARE_YD = 1.0f;
     /// Members on the ring round the tank's spot: neighbours stand out of a 4 yd area centred on one of them.
     constexpr float RING_YD = 4.8f;
     constexpr uint32 RING_SLOTS = 5;
@@ -189,6 +192,12 @@ namespace BotShelterPlan
     /// Where member \a slot stands in shelter \a e round the tank's spot \a centre: on the ring as far out as the shelter goes
     /// that way.
     TC_GAME_API Point MemberSpot(BotShelterEllipse const& e, Point centre, uint32 slot);
+    /// Where a melee member with its place at \a spot strikes a target at \a target from inside shelter \a e: \a spot when it
+    /// reaches from there, else the first point toward the target, from the spot or from the shelter's centre, that lies inside
+    /// the rim, out of every one of \a shapes and within \a reachYd (centre to centre). None: no such point, the target stands too
+    /// far outside.
+    TC_GAME_API std::optional<Point> StrikeSpot(BotShelterEllipse const& e, std::vector<BotHazard::EscapeShape> const& shapes, Point spot,
+        Point target, float reachYd);
     /// The hazard-free spots of shelter \a e, nearest \a prefer first (\a prefer itself when it is one).
     TC_GAME_API std::vector<Point> SpotsIn(BotShelterEllipse const& e, std::vector<BotHazard::EscapeShape> const& shapes, Point prefer);
     /// The member's goal: a hazard-free spot of shelter \a first nearest \a prefer, else of another ellipse of the same

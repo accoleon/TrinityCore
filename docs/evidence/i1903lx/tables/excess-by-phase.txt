@@ -1,0 +1,16 @@
+Arms      draw      ours   1212 s idle  85 %  log  61 %  above the logs    122 M   share of time ours 4 log 8 %
+Arms      wind      ours   1016 s idle  41 %  log  12 %  above the logs    121 M   share of time ours 4 log 0 %
+Arms      fight     ours  25480 s idle  14 %  log  12 %  above the logs    171 M   share of time ours 92 log 92 %
+Arms      all       idle 17.8 log 16.1  above 202 M
+Elemental draw      ours    578 s idle  94 %  log  59 %  above the logs     57 M   share of time ours 4 log 8 %
+Elemental fight     ours  14437 s idle  12 %  log  16 %  above the logs   -169 M   share of time ours 96 log 92 %
+Elemental all       idle 15.2 log 19.4  above -185 M
+Feral     draw      ours    614 s idle  92 %  log  68 %  above the logs     69 M   share of time ours 5 log 7 %
+Feral     wind      ours   1013 s idle  63 %  log  15 %  above the logs    227 M   share of time ours 8 log 0 %
+Feral     fight     ours  10612 s idle  18 %  log  15 %  above the logs    181 M   share of time ours 87 log 93 %
+Feral     all       idle 25.6 log 18.2  above 426 M
+Outlaw    draw      ours    686 s idle  87 %  log  56 %  above the logs     88 M   share of time ours 5 log 7 %
+Outlaw    wind      ours   1189 s idle  47 %  log  14 %  above the logs    162 M   share of time ours 9 log 0 %
+Outlaw    fight     ours  10962 s idle  16 %  log  14 %  above the logs     88 M   share of time ours 85 log 93 %
+Outlaw    all       idle 22.7 log 16.8  above 309 M
+{'draw': 336, 'wind': 511, 'fight': 270, 'all': 752}

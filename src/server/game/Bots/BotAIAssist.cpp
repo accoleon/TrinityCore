@@ -1472,14 +1472,14 @@ void BotAI::UpdateChainGatherAssist()
     CombatPosture const posture = ResolveCombatPosture(me);
     float const reach = PostureReach(me, posture);
     // While the puller draws the gather and brings it back (`PullGatherPhase` 1) a damage dealer other than the stand's
-    // tagger holds its damage on what the puller drew until the pack reaches the stand: it fights only a creature that
-    // attacks a member other than the puller. The tagger fights what it tagged, as the reference party's Outlaw hits the gather
-    // from its tags on. The healer holds its damage too: a creature the puller drew by walking near it has no threat on the
-    // puller yet, and the healer's first damage turns it on the healer (the reference healer casts none before the stand).
+    // tagger strikes what attacks another member and, of what follows the puller, only the creatures the puller has struck: a
+    // creature it drew by walking near it has no threat on the puller yet, and the first damage turns it on whoever deals it. The
+    // tagger fights what it tagged. The healer leaves everything on the puller until the stand.
     bool const drawing = sBotDungeonMgr->PullGatherPhase(me) == 1 && !BotPullChainOrders::IsTagger(me);
-    // At the stand (`PullGatherPhase` 2) a melee member waits on the stack for the creatures still running to the puller: a
+    bool const healer = sBotRotationMgr->IsPartyHealer(me);
+    // At the stand (`PullGatherPhase` 2) and during the draw a melee member waits for the creatures still running to the puller: a
     // chase out to one spends its gap closers and area strikes away from the pack.
-    bool const closing = posture == CombatPosture::Melee && sBotDungeonMgr->PullGatherPhase(me) == 2;
+    bool const closing = posture == CombatPosture::Melee && (drawing || sBotDungeonMgr->PullGatherPhase(me) == 2);
     auto const usable = [&](Unit* unit) -> bool
     {
         Creature* const creature = unit ? unit->ToCreature() : nullptr;
@@ -1489,7 +1489,11 @@ void BotAI::UpdateChainGatherAssist()
         if (drawing)
         {
             Player* const attacked = creature->GetVictim() ? creature->GetVictim()->ToPlayer() : nullptr;
-            if (!attacked || sBotLfgMgr->IsPartyTank(attacked))
+            if (!attacked)
+                return false;
+            bool const attacksTank = sBotLfgMgr->IsPartyTank(attacked);
+            float const threat = attacksTank && creature->CanHaveThreatList() ? creature->GetThreatManager().GetThreat(attacked) : 0.0f;
+            if (!BotStandOpener::StrikesWhileDrawn(healer, attacksTank, 100.0f * threat / float(std::max<uint64>(creature->GetMaxHealth(), 1))))
                 return false;
         }
         if (closing && !me->IsWithinMeleeRange(creature))

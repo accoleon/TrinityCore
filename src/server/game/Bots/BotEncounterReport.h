@@ -95,6 +95,21 @@ public:
         ForwardedDamageScope(ForwardedDamageScope const&) = delete;
         ForwardedDamageScope& operator=(ForwardedDamageScope const&) = delete;
     };
+    /// Spell damage a unit reflected onto its caster is dealt inside this scope: Unit::DealDamage has the caster hit itself, and
+    /// the report and `Combat.damage.done` credit the hit to \a reflector. A null \a reflector changes nothing.
+    class TC_GAME_API ReflectedDamageScope
+    {
+    public:
+        explicit ReflectedDamageScope(Unit* reflector);
+        ~ReflectedDamageScope();
+        ReflectedDamageScope(ReflectedDamageScope const&) = delete;
+        ReflectedDamageScope& operator=(ReflectedDamageScope const&) = delete;
+    private:
+        Unit* _outer;
+    };
+    /// The unit whose reflection makes \a attacker hit itself (\a victim is \a attacker), null for any other hit.
+    static Unit* ReflectorOf(Unit const* attacker, Unit const* victim);
+
     /// Aura::TriggerProcOnEvent (\a procAura procs on an event of \a triggerSpell, 0 for none, with \a typeMask) or
     /// Spell::_cast / Spell::handle_delayed (\a spell, procAura 0): what a self aura applied or refreshed inside this scope
     /// counts as its source. Scopes nest; the innermost one that is not the aura's own spell is the source.

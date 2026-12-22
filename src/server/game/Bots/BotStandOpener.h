@@ -70,6 +70,14 @@ namespace BotStandOpener
         return tankThreatPct >= TANK_STRUCK_PCT;
     }
 
+    /// Whether a member strikes a creature while the puller still draws the gather. One that attacks another member
+    /// (\a attacksTank false) is always fought. One on the puller is a damage dealer's as soon as the puller has struck it; the
+    /// healer (\a healer) leaves it until the stand, its first damage would turn the creatures drawn without a hit on it.
+    inline bool StrikesWhileDrawn(bool healer, bool attacksTank, float tankThreatPct)
+    {
+        return !attacksTank || (!healer && Struck(tankThreatPct));
+    }
+
     /// Whether a member other than the tank waits before it opens on a pack creature: it is only flagged for the fight (the puller
     /// chose it and has not reached it, \a engaged false), or it runs after the tank (\a attacksTank, \a moving), \a tankYd
     /// yards behind, and the tank has not struck it (\a tankThreatPct): the first hit would turn it on the member.

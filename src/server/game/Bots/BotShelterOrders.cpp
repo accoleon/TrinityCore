@@ -1004,9 +1004,9 @@ bool BotShelterOrders::MemberSpot(Player* member, Unit* target, float& x, float&
         return false;
 
     // A melee member fights a target that stands at least its melee range inside the shelter's rim, so the chase keeps
-    // it inside (the tank holds the pack there); a target nearer the rim or outside it is left until the hazard has
-    // passed and the member holds its spot. A target in a ground hazard is left too: the chase would take the member into
-    // it, and its escape back out.
+    // it inside (the tank holds the pack there). A target nearer the rim, outside it or in a ground hazard is struck from the
+    // place inside that reaches it (`StrikeSpot`); one no place reaches is left until the hazard has passed and the member
+    // holds its spot.
     if (target && BotAI::ResolveCombatPosture(member) == BotAI::CombatPosture::Melee)
     {
         BotShelterState state;
@@ -1016,6 +1016,17 @@ bool BotShelterOrders::MemberSpot(Player* member, Unit* target, float& x, float&
             && BotShelterPlan::Clear(BotShelterPlan::ShapesFor(ViewOf(member, state), order->Shelter.Wait ? -1 : order->Shelter.Index),
                 { target->GetPositionX(), target->GetPositionY() }, BotShelterPlan::WALK_CLEARANCE_YD))
             return false;
+        if (!GoalOf(order->Shelter, x, y, z))
+            return false;
+        if (!order->Shelter.Wait && std::size_t(order->Shelter.Index) < state.shelters.size())
+            if (std::optional<BotShelterPlan::Point> const strike = BotShelterPlan::StrikeSpot(state.shelters[order->Shelter.Index],
+                BotShelterPlan::ShapesFor(ViewOf(member, state), order->Shelter.Index), { x, y },
+                { target->GetPositionX(), target->GetPositionY() }, member->GetMeleeRange(target)); strike && *strike != BotShelterPlan::Point{ x, y })
+            {
+                std::tie(x, y) = *strike;
+                member->UpdateAllowedPositionZ(x, y, z);
+            }
+        return true;
     }
     return GoalOf(order->Shelter, x, y, z);
 }

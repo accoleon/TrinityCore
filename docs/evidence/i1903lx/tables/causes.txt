@@ -1,0 +1,82 @@
+Arms      gathers            combat  14604 casts/min 43.9 log 55.0  idle 16.5% log 11.9%  dps  454k :: chain wait 4.6; chain stack 3.0; walk why=move 2.0; walk why=tag 1.1; walk kick:UpdateCasterEscort 0.7; walk why=hazard_escape 0.6; walk hazard:[Rotten Ground|Rotten Ground] 0.6; stands 0.6; moving, no walk row, no swing 0.6; short gap <0.3s 0.5; threat hold_ceiling 0.4
+Arms      trash              combat  13104 casts/min 40.8 log 50.7  idle 19.3% log 15.1%  dps  386k :: shelter from the wind 3.1; chain wait 3.0; walk why=move 2.6; chain stack 2.1; no target 1.7; stands 1.3; walk way:BotWayOrders 0.7; moving, no walk row 0.5; walk kick:UpdateCasterEscort 0.5; after a death 0.5; walk hazard:[Pulverize|Avatar of Determination] 0.4
+Arms      The Hoardmonger    combat   2909 casts/min 45.2 log 55.8  idle  9.7% log  3.3%  dps  199k :: walk soak:UpdateEncounterSoak 2.1; walk why=move 1.6; stands 1.6; walk why=chase chase 1.4; walk hazard:[Bonespike Slam|The Hoardmonger] 1.0; walk why=soak 0.6; threat hold_ceiling 0.4; short gap <0.3s 0.4; moving, no walk row 0.3; moving, no walk row, no swing 0.1; walk hazard:[Bonespike Slam|Bonespike Slam] 0.1
+Arms      Sentinel of Winter combat    812 casts/min 45.7 log 57.2  idle  8.6% log  2.2%  dps  199k :: walk why=chase chase 1.9; stands 1.1; threat hold_ceiling 0.9; walk why=hazard_escape 0.7; walk soak:UpdateEncounterSoak 0.6; walk kick:kick_step_in 0.5; short gap <0.3s 0.4; walk why=move 0.4; stands, no swing 0.3; moving, no walk row 0.3; walk why=soak 0.2
+Arms      Nalorakk           combat    643 casts/min 41.3 log 56.8  idle 17.1% log  4.1%  dps  184k :: walk hazard:[Echoing Maul|None] 4.0; posture ground_turn 3.1; moving, no walk row 1.8; walk why=move 1.5; walk cover:UpdateEncounterCover 1.2; walk hazard:[Forceful Slam|Nalorakk] 1.0; moving, no walk row, no swing 1.0; walk hazard:[|Echo of Nalorakk] 0.8; stands, no swing 0.7; stands 0.6; walk hazard:[None|None] 0.5
+Elemental gathers            combat  10518 casts/min 49.5 log 45.9  idle 15.4% log 18.2%  dps  321k :: chain wait 5.3; chain stack 3.3; walk why=move 2.1; short gap <0.3s 0.9; stands 0.8; walk why=hazard_escape 0.5; walk hazard:[Rotten Ground|Rotten Ground] 0.5; walk hazard:[Rotten Ground|Thornclaw Gatherer] 0.3; threat hold_ceiling 0.3; walk way:BotWayOrders 0.2; moving, no walk row 0.2
+Elemental trash              combat   4496 casts/min 48.1 log 43.6  idle 14.5% log 16.6%  dps  219k :: stands 3.5; chain wait 2.8; no target 2.3; walk why=move 1.4; short gap <0.3s 1.0; chain stack 1.0; moving, no walk row 0.3; after a death 0.2; walk hazard:[Rotten Ground|Rotten Ground] 0.2; walk soak:UpdateEncounterSoak 0.2; follow following 0.2
+Elemental The Hoardmonger    combat    343 casts/min 51.4 log 46.1  idle 10.6% log  7.1%  dps  181k :: stands 3.5; walk why=cone_stand 3.1; walk why=soak 1.5; walk soak:UpdateEncounterSoak 1.2; short gap <0.3s 0.9; walk why=move 0.2; moving, no walk row 0.2
+Outlaw    gathers            combat   3893 casts/min 51.4 log 64.7  idle 20.9% log 15.5%  dps  487k :: chain wait 6.0; chain stack 3.8; walk why=move 2.2; walk boon:BotBoonOrders 1.5; moving, no walk row, no swing 1.1; walk why=hazard_escape 1.0; walk why=tag 0.8; short gap <0.3s 0.7; walk kick:UpdateCasterEscort 0.6; walk hazard:[Rotten Ground|Rotten Ground] 0.6; walk way:BotWayOrders 0.6
+Outlaw    trash              combat   8944 casts/min 48.6 log 65.4  idle 23.5% log 17.3%  dps  373k :: shelter from the wind 6.2; walk why=move 3.8; chain wait 3.3; chain stack 2.4; walk kick:UpdateCasterEscort 1.0; no target 0.8; moving, no walk row, no swing 0.8; short gap <0.3s 0.7; stands 0.7; walk way:BotWayOrders 0.7; walk hazard:[Pulverize|Avatar of Determination] 0.7
+Outlaw    The Hoardmonger    combat   2474 casts/min 53.5 log 76.2  idle 16.0% log  6.7%  dps  177k :: walk why=move 3.9; walk soak:UpdateEncounterSoak 2.8; stands 2.3; walk why=chase chase 2.1; walk why=soak 1.9; walk hazard:[Bonespike Slam|The Hoardmonger] 1.8; short gap <0.3s 0.5; moving, no walk row 0.3; posture ground_turn 0.1; moving, no walk row, no swing 0.1; follow following 0.1
+Outlaw    Sentinel of Winter combat    812 casts/min 57.1 log 76.7  idle 10.8% log  6.9%  dps  199k :: walk soak:UpdateEncounterSoak 3.3; stands 2.1; walk why=chase chase 1.4; short gap <0.3s 0.7; walk why=hazard_escape 0.6; walk why=move 0.5; walk why=arena 0.4; moving, no walk row 0.4; walk kick:kick_step_in 0.3; walk hazard:[|Raging Squall] 0.3; moving, no walk row, no swing 0.2
+Outlaw    Nalorakk           combat    643 casts/min 56.2 log 77.0  idle 11.9% log  8.2%  dps  185k :: walk hazard:[Echoing Maul|None] 2.5; walk hazard:[Forceful Slam|Nalorakk] 2.2; walk hazard:[None|None] 1.8; walk cover:UpdateEncounterCover 1.5; walk hazard:[|Echo of Nalorakk] 1.0; short gap <0.3s 0.9; stands 0.6; walk why=hazard_escape 0.5; stands, no swing 0.4; walk why=move 0.2; follow following 0.1
+Feral     gathers            combat   3725 casts/min 47.5 log 49.7  idle 23.9% log 17.3%  dps  542k :: chain wait 6.6; chain stack 3.2; walk why=move 2.8; walk kick:UpdateCasterEscort 1.9; walk boon:BotBoonOrders 1.6; moving, no walk row, no swing 1.5; walk way:BotWayOrders 1.3; short gap <0.3s 1.1; walk why=hazard_escape 0.7; after a death 0.5; walk hazard:[Rotten Ground|Rotten Ground] 0.5
+Feral     trash              combat   8515 casts/min 44.0 log 48.9  idle 26.4% log 18.5%  dps  436k :: shelter from the wind 7.3; chain wait 3.6; walk why=move 3.5; chain stack 3.3; short gap <0.3s 1.1; no target 0.9; walk way:BotWayOrders 0.8; walk kick:UpdateCasterEscort 0.7; walk hazard:[Pulverize|Avatar of Determination] 0.7; walk why=chase chase 0.6; moving, no walk row 0.6
+Feral     The Hoardmonger    combat   2474 casts/min 48.9 log 54.8  idle 18.0% log  9.4%  dps  171k :: stands 3.0; walk why=chase chase 2.7; walk why=move 2.3; walk soak:UpdateEncounterSoak 2.2; short gap <0.3s 1.8; walk hazard:[Bonespike Slam|The Hoardmonger] 1.6; refused NO_POWER 1.2; walk why=soak 1.1; moving, no walk row 0.9; moving, no walk row, no swing 0.4; walk boon:BotBoonOrders 0.3
+Feral     Sentinel of Winter combat    812 casts/min 47.2 log 52.3  idle 20.6% log 13.1%  dps  170k :: moving, no walk row 4.0; walk soak:UpdateEncounterSoak 3.8; walk why=chase chase 2.8; stands 2.5; threat hold_ceiling 1.1; refused NO_POWER 1.1; short gap <0.3s 0.9; posture ground_turn 0.8; moving, no walk row, no swing 0.8; walk hazard:[Snowdrift|Snowdrift] 0.5; walk hazard:[|Raging Squall] 0.4
+Feral     Nalorakk           combat    560 casts/min 48.1 log 52.1  idle 19.2% log 13.4%  dps  164k :: walk hazard:[Echoing Maul|None] 4.3; walk cover:UpdateEncounterCover 3.1; walk hazard:[Forceful Slam|Nalorakk] 2.6; moving, no walk row 1.8; posture ground_turn 1.6; walk why=move 1.1; short gap <0.3s 0.9; walk hazard:[None|None] 0.8; walk hazard:[|Echo of Nalorakk] 0.8; stands 0.5; stands, no swing 0.5
+Subtlety  gathers            combat   8986 casts/min 24.3 log 48.2  idle 62.7% log 19.9%  dps   33k :: chain stack 30.0; waits for power 9.1; chain wait 6.8; walk why=move 4.2; walk hazard:[Rotten Ground|Rotten Ground] 1.9; walk why=hazard_escape 1.7; walk hazard:[Rotten Ground|Thornclaw Gatherer] 1.6; refused NO_POWER 1.5; walk why=chase chase 0.9; walk kick:UpdateCasterEscort 0.8; posture ground_turn 0.7
+Subtlety  trash              combat   4030 casts/min 24.7 log 43.2  idle 61.3% log 28.3%  dps   27k :: waits for power 22.1; chain stack 17.1; refused NO_POWER 4.1; chain wait 4.1; posture ground_turn 1.8; moving, no walk row 1.7; stands 1.6; walk why=chase chase 1.5; walk why=move 1.0; walk hazard:[Rotten Ground|Thornclaw Gatherer] 0.9; refused lt 0.9
+Subtlety  The Hoardmonger    combat    332 casts/min 30.5 log 48.1  idle 49.1% log 19.9%  dps   27k :: waits for power 26.7; refused NO_POWER 9.3; refused lt 2.9; walk why=chase chase 2.4; walk soak:UpdateEncounterSoak 2.2; moving, no walk row 1.4; stands 1.2; threat hold_ceiling 1.1; walk why=soak 1.0; walk hazard:[Bonespike Slam|The Hoardmonger] 0.6; posture ground_turn 0.2
+
+   2949M all: trash
+   2683M all: gathers
+    754M gathers: chain wait
+    745M excess: trash
+    671M excess: gathers
+    638M trash: shelter from the wind
+    539M gathers: chain stack
+    430M trash: chain wait
+    406M trash: walk why=move
+    339M trash: chain stack
+    318M gathers: walk why=move
+    213M all: The Hoardmonger
+    168M trash: no target
+    145M trash: stands
+    119M excess: The Hoardmonger
+    100M gathers: walk kick:UpdateCasterEscort
+     97M gathers: walk why=hazard_escape
+     97M gathers: short gap <0.3s
+     94M trash: short gap <0.3s
+     89M gathers: walk why=tag
+     89M trash: walk way:BotWayOrders
+     88M gathers: moving, no walk row, no swing
+     86M trash: walk kick:UpdateCasterEscort
+     85M gathers: stands
+     83M gathers: walk hazard:[Rotten Ground|Rotten Ground]
+     76M gathers: walk boon:BotBoonOrders
+     69M trash: walk hazard:[Pulverize|Avatar of Determination]
+     66M trash: moving, no walk row
+     65M trash: walk why=chase chase
+     65M gathers: walk way:BotWayOrders
+     65M trash: moving, no walk row, no swing
+     60M all: Sentinel of Winter
+     52M all: Nalorakk
+     52M gathers: walk hazard:[Rotten Ground|Thornclaw Gatherer]
+     45M trash: walk why=hazard_escape
+     44M gathers: threat hold_ceiling
+     37M trash: after a death
+     36M The Hoardmonger: walk why=move
+     34M The Hoardmonger: walk soak:UpdateEncounterSoak
+     34M The Hoardmonger: stands
+     31M gathers: walk why=chase chase
+     29M The Hoardmonger: walk why=chase chase
+     27M gathers: waits for power
+     27M excess: Sentinel of Winter
+     26M gathers: moving, no walk row
+     25M excess: Nalorakk
+     24M trash: waits for power
+     22M trash: walk boon:BotBoonOrders
+     22M trash: walk hazard:[Rotten Ground|Rotten Ground]
+     20M The Hoardmonger: walk hazard:[Bonespike Slam|The Hoardmonger]
+     20M gathers: after a death
+     19M trash: threat hold_ceiling
+     18M trash: walk hazard:[Earthquake|None]
+     18M The Hoardmonger: walk why=soak
+     16M gathers: posture ground_turn
+     15M trash: refused NO_POWER
+     15M gathers: no target
+     15M gathers: threat resume_under_line
+     14M trash: walk hazard:[Rotten Ground|Thornclaw Gatherer]
+     12M The Hoardmonger: short gap <0.3s

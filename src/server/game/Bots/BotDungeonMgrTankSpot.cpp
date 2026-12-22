@@ -145,14 +145,8 @@ bool BotDungeonMgr::TankHoldsSpotLocked(BotInstanceController& controller, Playe
     if (tank->HasUnitState(UNIT_STATE_ROOT | UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED) || tank->GetVehicle())
         return false;
 
-    // A gathered pack stacked on the tank carpets its spot with ground areas (Thornclaw Gatherers' Rotten Ground): a step
-    // out of one walks into the next, and the melee members round the pack stand in them. The tank steps the pack out of
-    // the pile, as the reference Brewmaster moves its stack 10 yd at +13-18 s; the pack follows it and the melee follow
-    // the pack.
-    if (BotPullChainOrders::StepsOffGround(controller, tank, run))
-        return true;
-
     // While the party shelters from an instance hazard the tank fights from its shelter spot: the pack comes to it.
+    // The spot is chosen clear of the ground areas, so it comes before the step out of them.
     {
         float sx = 0.0f, sy = 0.0f, sz = 0.0f;
         if (BotShelterOrders::TankSpot(tank, sx, sy, sz))
@@ -178,6 +172,13 @@ bool BotDungeonMgr::TankHoldsSpotLocked(BotInstanceController& controller, Playe
             return true;
         }
     }
+
+    // A gathered pack stacked on the tank carpets its spot with ground areas (Thornclaw Gatherers' Rotten Ground): a step
+    // out of one walks into the next, and the melee members round the pack stand in them. The tank steps the pack out of
+    // the pile, as the reference Brewmaster moves its stack 10 yd at +13-18 s; the pack follows it and the melee follow
+    // the pack.
+    if (BotPullChainOrders::StepsOffGround(controller, tank, run))
+        return true;
 
     uint32 const now = getMSTime();
     Group* const group = tank->GetGroup();

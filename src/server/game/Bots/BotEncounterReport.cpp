@@ -922,6 +922,22 @@ void BotEncounterReport::OnPlayerLeave(BotEncounterBook* book, Player* player)
 namespace
 {
     thread_local uint32 t_forwardedDamageDepth = 0;
+    thread_local Unit* t_reflector = nullptr;
+}
+
+BotEncounterReport::ReflectedDamageScope::ReflectedDamageScope(Unit* reflector) : _outer(t_reflector)
+{
+    t_reflector = reflector;
+}
+
+BotEncounterReport::ReflectedDamageScope::~ReflectedDamageScope()
+{
+    t_reflector = _outer;
+}
+
+Unit* BotEncounterReport::ReflectorOf(Unit const* attacker, Unit const* victim)
+{
+    return attacker && attacker == victim ? t_reflector : nullptr;
 }
 
 BotEncounterReport::ForwardedDamageScope::ForwardedDamageScope()
@@ -953,6 +969,8 @@ void BotEncounterReport::OnDamage(BotEncounterBook* book, Unit* attacker, Unit* 
     uint32 absorbed, SpellInfo const* spell, bool crit)
 {
     HookTimer timer(book);
+    if (Unit* const reflector = ReflectorOf(attacker, victim))
+        attacker = reflector;
     int64 const removed = killed ? int64(health) : int64(applied);
     int64 const overkill = killed && applied > health ? int64(applied) - int64(health) : 0;
     uint32 const spellId = spell ? spell->Id : 0;

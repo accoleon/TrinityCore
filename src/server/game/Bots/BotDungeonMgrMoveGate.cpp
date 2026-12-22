@@ -677,10 +677,12 @@ bool BotDungeonMgr::AreaOpenAllowed(Player* bot, float x, float y, float z, floa
         // During a chained pull's gather a member's area spell takes only what fights the party: the chain's creatures
         // the tank has not reached are in the pack but would come for the member.
         bool const packCounts = !run.Chain.ChainGathering || bot->GetGUID() == run.Tank;
-        // While the puller draws the gather and brings it back, a damage dealer other than the tagger hits nothing that
-        // attacks the puller with an area spell: the gathered pack is hit at the stand.
+        // While the puller draws the gather and brings it back, a damage dealer other than the tagger hits nothing with an
+        // area spell that attacks the puller and that the puller has not struck: the hit would turn it on the member.
         // What is left of the pack before is killed on the way.
-        if (drawHold && FightsParty(creature, group) && creature->GetVictim() == tank && !run.Pull.Leftover.count(creature->GetGUID()))
+        if (drawHold && FightsParty(creature, group) && creature->GetVictim() == tank && !run.Pull.Leftover.count(creature->GetGUID())
+            && !BotStandOpener::StrikesWhileDrawn(false, true, creature->CanHaveThreatList()
+                ? 100.0f * creature->GetThreatManager().GetThreat(tank) / float(std::max<uint64>(creature->GetMaxHealth(), 1)) : 0.0f))
         {
             hit = creature;
             break;

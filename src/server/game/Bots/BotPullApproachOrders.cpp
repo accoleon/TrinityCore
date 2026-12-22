@@ -3394,6 +3394,14 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
         state.Gate = "tank_held";
         return false;
     }
+    // The party's shelter from an instance hazard comes before the stack: the tank fights from its place there
+    // (`BotDungeonMgr::TankHoldsSpot`) and the pack comes in to it.
+    if (float x = 0.0f, y = 0.0f, z = 0.0f; BotShelterOrders::TankSpot(tank, x, y, z))
+    {
+        state.Gate = "shelter";
+        state.Stepping = false;
+        return false;
+    }
     if (patrols && PatrolStep(controller, tank, run, state, now))
         return true;
     std::vector<StandUnit> const units = StandUnits(tank, run, state, now);

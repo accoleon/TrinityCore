@@ -98,3 +98,17 @@ TEST_CASE("Stand opener: a member opens on a pack creature once the tank has it"
     CHECK_FALSE(WaitsForTank(true, true, false, 25.0f, 0.0f));
     CHECK_FALSE(WaitsForTank(true, false, true, 25.0f, 0.0f));
 }
+
+TEST_CASE("Stand opener: a damage dealer strikes what the puller has struck while it draws", "[botstandopener]")
+{
+    using BotStandOpener::StrikesWhileDrawn;
+    // On the puller: only once the puller has hit it.
+    CHECK_FALSE(StrikesWhileDrawn(false, true, 0.0f));
+    CHECK_FALSE(StrikesWhileDrawn(false, true, 0.4f));
+    CHECK(StrikesWhileDrawn(false, true, 0.5f));
+    // The healer leaves it until the stand.
+    CHECK_FALSE(StrikesWhileDrawn(true, true, 20.0f));
+    // On another member: fought by all.
+    CHECK(StrikesWhileDrawn(false, false, 0.0f));
+    CHECK(StrikesWhileDrawn(true, false, 0.0f));
+}

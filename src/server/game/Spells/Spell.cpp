@@ -3015,7 +3015,11 @@ void Spell::TargetInfo::DoDamageAndTriggers(Spell* spell)
 
                 sBotHealPredict->SetHitSpell(spell);
                 uint64 const healthBefore = spell->unitTarget->GetHealth();
-                caster->DealSpellDamage(&damageInfo, true);
+                {
+                    // the target of a reflected spell is the unit that reflected it
+                    BotEncounterReport::ReflectedDamageScope const reflected(ReflectingSpellId ? ObjectAccessor::GetUnit(*caster, TargetGUID) : nullptr);
+                    caster->DealSpellDamage(&damageInfo, true);
+                }
                 sBotHealPredict->SetHitSpell(nullptr);
 
                 // Send log damage message to client
