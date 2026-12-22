@@ -22,7 +22,8 @@ include _kits/soothe_enrage.dsl 5938
 # dodged); Rq8vjW6TXLaMwYPA#1 Outlaw casts Cloak 6, Evasion 6, Feint 57 and Crimson Vial 9 times.
 # Feint 1966 on the bot's own deadly projection first (it comes back in 15 s, so the defensive lane spends it before Cloak and
 # Evasion): The Hoardmonger's Ravenous Bellow is an area hit, and the +24 reference Outlaw Feints at each of its six bellows.
-include _kits/defend_deadly.dsl 1966 10
+# It lasts 6 s: a deadly projection 5.5 to 12 s ahead of a declared hit at random members leaves it for that hit's mark.
+when knows(1966) and self_level >= 10 and ready(1966) and in_combat and self_deadly and not has_aura(1966) and (random_hit_ms < 5500 or random_hit_ms > 12000) and not defensive_held -> cast 1966 self
 include _kits/defend_deadly.dsl 31224 58
 include _kits/defend_deadly.dsl 5277 21
 include _kits/defend_hp.dsl 5277 21 35
@@ -33,15 +34,21 @@ when in_combat and knows(31224) and ready(31224) and aura_loss_pct(1) >= 60 and 
 # Crimson Vial 185311 on a hurt rogue (a heal over 4 s, 30 s cooldown, off the raid damage plan): the reference Outlaw casts it
 # 0.9 to 6.5 s after The Hoardmonger's third to sixth bellow.
 when in_combat and knows(185311) and ready(185311) and not has_aura(185311) and self_hp_pct <= 60 and affordable(185311) -> cast 185311 self
+# A hit already aimed at the rogue (a mark it carries): Feint as it is about to land, Cloak of Shadows and then Evasion when Feint is
+# not back. The reference rogues have Feint up at 31 of 34 Echoing Maul marks. The two rows below leave Feint alone while it would run
+# out before the next hit at members picked at random and not be back for it.
+when in_combat and knows(1966) and ready(1966) and not has_aura(1966) and affordable(1966) and marked_hit_pct(1500) >= 40 -> cast 1966
+when in_combat and knows(31224) and ready(31224) and not has_aura(1966) and marked_hit_pct(900) >= 60 -> cast 31224
+when in_combat and knows(5277) and ready(5277) and not has_aura(1966) and not has_aura(31224) and marked_hit_pct(700) >= 60 -> cast 5277
 # Feint 1966 while the tank draws a chained gather and creatures attack the rogue (the tagger brings its tags to the stand:
 # the +24 reference Outlaw, Rq8vjW6TXLaMwYPA#1, Feints 3.4 s before its first stand), or on a hurt rogue.
-when in_combat and knows(1966) and ready(1966) and not has_aura(1966) and affordable(1966) and ((pull_gather == 1 and attackers >= 2) or self_hp_pct <= 50) and not defensive_held -> cast 1966
+when in_combat and knows(1966) and ready(1966) and not has_aura(1966) and affordable(1966) and ((pull_gather == 1 and attackers >= 2) or self_hp_pct <= 50) and (random_hit_ms < 5500 or random_hit_ms > 12000) and not defensive_held -> cast 1966
 # Feint on a party-wide hit on its way that lands on the rogue (it is projected to lose 20 percent of its health within 3 s
 # while two or more members other than the tank are projected to lose 20 percent within 4 s: an area cast with its ticks,
 # a channel's or an aura's ticks, Feast of Misery), in a party (under 10 members): the reference Outlaw (Rq8vjW6TXLaMwYPA#1,
 # +24) Feints 57 times in the run, at a Feast of Misery's first tick. It goes out as the first hit is about to land
 # (1.2 s), so its 6 s cover the hits that follow (Spoiled Supplies' three waves land 1.1 to 5.5 s after the cast).
-when in_combat and knows(1966) and ready(1966) and not has_aura(1966) and affordable(1966) and group_members < 10 and projected_loss_pct(1200) >= 10 and projected_loss_pct(3000) >= 20 and count(party_members, alive and role != tank and projected_loss_pct(4000) >= 20) >= 2 and not defensive_held -> cast 1966
+when in_combat and knows(1966) and ready(1966) and not has_aura(1966) and affordable(1966) and group_members < 10 and projected_loss_pct(1200) >= 10 and projected_loss_pct(3000) >= 20 and count(party_members, alive and role != tank and projected_loss_pct(4000) >= 20) >= 2 and (random_hit_ms < 5500 or random_hit_ms > 12000) and not defensive_held -> cast 1966
 # Lethal poison: Instant Poison 315584 (the reference Outlaw's: 315585 strikes 103/min on The Hoardmonger, Rq8vjW6TXLaMwYPA#1);
 # Wound Poison only when Instant Poison is not known. One lethal poison is up at a time (poison_class_up).
 # The poisons are applied out of combat only (they last an hour): the reference Outlaw casts none in a pull.

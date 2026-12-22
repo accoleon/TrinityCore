@@ -164,6 +164,8 @@ namespace BotRotationDsl
         G_TankHitMs,
         // Milliseconds to the next burst of throws a Spell Reflection turns back (BotRotationMgr::ReflectableThrowMs)
         G_ReflectableThrowMs,
+        // The hits a boss script declares on players it picks at random (BotRotationMgr::DeclaredRandomHits)
+        G_MarkedHitPct, G_RandomHitMs,
         // The controller's external order the bot holds (accepted, unfired): 1, its spell and the member to protect
         G_AssignedExternal, G_AssignedExternalSpell, G_AssignedExternalTarget,
         // The controller's dispel order the bot holds (accepted, unfired): 1, its spell and the member to dispel
@@ -354,6 +356,8 @@ namespace BotRotationDetail
     /// The milliseconds \a member needs to walk out of the cone \a info's damage strikes in; 0 when it is no cone, when some of
     /// its damage is not the cone's, or when the member cannot walk.
     uint32 ConeLeaveMs(Unit* caster, SpellInfo const* info, Unit const* member, int32 smartTarget, ObjectGuid unitTarget);
+    /// The same for an announced impact of the spell (`BotHazard::NotePendingImpact`) that is not meant to strike \a member.
+    uint32 ImpactLeaveMs(Unit const* caster, SpellInfo const* info, Unit const* member);
     float IncomingShare(Unit* caster, SpellInfo const* info, Unit* member, Group const* group,
         ObjectGuid unitTarget, WorldLocation const* dest, int32 smartTarget, float smartMaxDist, uint32& splitOver,
         uint32& damageSplit, uint32 randomTargets = 1);

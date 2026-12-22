@@ -18,6 +18,7 @@
 #include "tc_catch2.h"
 #include "BotEncounter.h"
 #include "BotEncounterCover.h"
+#include "ScriptedCreature.h"
 #include <cmath>
 
 namespace
@@ -117,6 +118,85 @@ TEST_CASE("BotEncounter cover: an announced cast opens the window within the lea
     REQUIRE_FALSE(BotEncounter::CoverWindowHolds(9000, wrapEnd));
 }
 
+TEST_CASE("BotEncounter cover: a cover that comes with the cast opens no window ahead of it", "[bots][encounter][cover]")
+{
+    using Cast = ScriptedCastTimeline::UpcomingCast;
+    Cast standing;
+    standing.SpellId = 7;
+    standing.Due = 9000ms;
+    Cast sooner = standing;
+    sooner.Due = 2000ms;
+    Cast leaping = standing;
+    leaping.Due = 1000ms;
+    leaping.CoverComesWithCast = true;
+    uint32 due = 0;
+    REQUIRE(BotEncounter::AnnouncedCover(std::vector<Cast>{ standing, sooner }, 7, due));
+    REQUIRE(due == 2000);
+    REQUIRE_FALSE(BotEncounter::AnnouncedCover(std::vector<Cast>{ leaping }, 7, due));
+    REQUIRE_FALSE(BotEncounter::AnnouncedCover(std::vector<Cast>{ standing }, 8, due));
+    REQUIRE(BotEncounter::AnnouncedCover(std::vector<Cast>{ leaping, standing }, 7, due));
+    REQUIRE(due == 9000);
+}
+
+TEST_CASE("BotEncounter cover: the first hit is the end of the cast bar, and now once the cast channels", "[bots][encounter][cover]")
+{
+    REQUIRE(BotEncounter::CoverHitIn(true, 6200) == 6200);
+    REQUIRE(BotEncounter::CoverHitIn(true, -4) == 0);
+    REQUIRE(BotEncounter::CoverHitIn(false, 2900) == 0);
+}
+
+TEST_CASE("BotEncounter cover: a stand before the cover keeps the members in melee reach of the caster", "[bots][encounter][cover]")
+{
+    using namespace BotEncounter;
+    // The caster at the origin, the cover 10 yd east, the stand 1.5 yd before it.
+    float x = 0.0f;
+    float y = 0.0f;
+    for (uint32 index : { 0u, 3u })
+    {
+        CoverSpot(10.0f, 0.0f, 0.0f, 0.0f, -1.5f, 0.6f, index, 4, x, y);
+        REQUIRE(x == Catch::Approx(8.5f));
+        REQUIRE(y == Catch::Approx(0.0f).margin(0.001f));
+    }
+    REQUIRE(CoverFront(7.0f) == 0.0f);
+    float const front = CoverFront(-1.5f);
+    REQUIRE(front == Catch::Approx(2.5f));
+    auto const held = [&](float px, float py) { return InCover(10.0f, 0.0f, 0.0f, 0.0f, px, py, 1.0f, -1.5f + front + 3.0f, 0.6f, front); };
+    REQUIRE(held(8.6f, 0.0f));
+    REQUIRE(held(10.0f, 1.0f));
+    REQUIRE_FALSE(held(8.0f, 0.0f));
+    REQUIRE_FALSE(held(8.6f, 2.0f));
+    REQUIRE_FALSE(held(12.0f, 0.0f));
+    // A cover on top of the caster has no line.
+    REQUIRE_FALSE(InCover(1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 4.0f, 0.6f, front));
+}
+
+TEST_CASE("BotEncounter cover: the tank leaves room for the cover inside melee reach", "[bots][encounter][cover]")
+{
+    // The cover 4 yd past the tank and the members 1.5 yd before it stand 8.4 yd from a boss reached from 10.9 yd.
+    REQUIRE(BotEncounter::CoverTankYd(10.9f, 5.0f) == Catch::Approx(5.9f));
+    REQUIRE(BotEncounter::CoverTankYd(5.0f, 5.0f) == 2.0f);
+}
+
+TEST_CASE("BotEncounter cover: the tank turns to the nearest bearing whose lane is clear", "[bots][encounter][cover]")
+{
+    using namespace BotEncounter;
+    // The boss at the origin, the tank 6 yd east, a creature with a 5 yd reach 18 yd out on the same line.
+    std::vector<CoverReach> const reaches = { { 18.0f, 0.0f, 5.0f } };
+    auto const clear = [&](float bearing) { return LaneClear(0.0f, 0.0f, bearing, 6.0f, 22.0f, reaches); };
+    REQUIRE_FALSE(clear(0.0f));
+    REQUIRE_FALSE(clear(0.2f));
+    REQUIRE(clear(0.3f));
+    REQUIRE(clear(float(M_PI)));
+    REQUIRE(LaneClear(0.0f, 0.0f, 0.0f, 6.0f, 12.0f, reaches));
+    REQUIRE(std::fabs(CoverBearing(0.0f, 0.0f, 0.7f, clear)) == Catch::Approx(0.3f));
+    // Already clear: it stays.
+    REQUIRE(CoverBearing(0.5f, 0.0f, 0.7f, clear) == Catch::Approx(0.5f));
+    // Outside the side it holds the boss from: the nearest bearing inside.
+    REQUIRE(CoverBearing(2.0f, 0.0f, 0.7f, clear) == Catch::Approx(0.7f));
+    // None clear within the tolerance.
+    REQUIRE(CoverBearing(0.1f, 0.0f, 0.2f, clear) == Catch::Approx(0.1f));
+}
+
 TEST_CASE("BotEncounter::AddArenaLimit lets a member reach an add at the arena's rim", "[BotEncounterCover]")
 {
     using BotEncounter::AddArenaLimit;
@@ -126,4 +206,53 @@ TEST_CASE("BotEncounter::AddArenaLimit lets a member reach an add at the arena's
     CHECK(AddArenaLimit(29.0f, 36.0f, 1.5f, 1.5f) == Catch::Approx(34.5f));     // the near side of one past the rim
     CHECK(AddArenaLimit(29.0f, 29.5f, 1.5f, 1.5f) == 29.0f);
     CHECK(AddArenaLimit(29.0f, 40.0f, 1.5f, 1.5f) == 29.0f);                    // too far out to follow
+}
+
+TEST_CASE("BotEncounter cover: the side the tank holds the boss from", "[BotEncounter]")
+{
+    // Out on the floor it is the centre's side, wherever the tank stands.
+    REQUIRE(BotEncounter::CoverSide(20.0f, 0.0f, 0.0f, 0.0f, 26.0f, 0.0f) == Catch::Approx(float(M_PI)));
+    REQUIRE(BotEncounter::CoverSide(0.0f, -20.0f, 0.0f, 0.0f, 5.0f, -20.0f) == Catch::Approx(float(M_PI) / 2.0f));
+    // Near the centre it is the tank's.
+    REQUIRE(BotEncounter::CoverSide(3.0f, 0.0f, 0.0f, 0.0f, 9.0f, 0.0f) == Catch::Approx(0.0f).margin(0.001));
+    // The guide's spots lead west over the floor: the side is west on both halves of it. A spot for a cast is not part of the walk.
+    std::vector<BotTankAt::Rule> const rules = { { 1, 18.0f, 0.0f, 100.0f, 50.0f }, { 1, 0.0f, 30.0f, 100.0f, 0.0f, 99, 5000 }, { 2, 0.0f, 9.0f },
+        { 1, -10.0f, 0.0f, 50.0f, 0.0f } };
+    auto const walk = BotEncounter::CoverWalk(rules, 1);
+    REQUIRE(walk.size() == 2);
+    REQUIRE(std::fabs(BotEncounter::CoverSide(20.0f, 0.0f, 0.0f, 0.0f, 26.0f, 0.0f, walk)) == Catch::Approx(float(M_PI)));
+    REQUIRE(std::fabs(BotEncounter::CoverSide(-12.0f, 0.0f, 0.0f, 0.0f, -6.0f, 0.0f, walk)) == Catch::Approx(float(M_PI)));
+}
+
+TEST_CASE("BotEncounter cover: a drop lies past where the boss will stand", "[BotEncounter]")
+{
+    float const west = float(M_PI);
+    // The tank's spot 18 yd east of the boss: the boss comes to stand 6 yd past it.
+    BotTankAt::Rule const ahead{ 1, 18.0f, 0.0f };
+    REQUIRE(BotEncounter::DropBeyondYd(0.0f, 0.0f, west, &ahead, 6.0f) == Catch::Approx(24.0f));
+    // The boss stands past its spot already, or there is none: beside the boss is enough.
+    REQUIRE(BotEncounter::DropBeyondYd(30.0f, 0.0f, west, &ahead, 6.0f) == 0.0f);
+    REQUIRE(BotEncounter::DropBeyondYd(0.0f, 0.0f, west, nullptr, 6.0f) == 0.0f);
+}
+
+TEST_CASE("BotEncounter cover: a tank with a blocked lane turns past the edge of what blocks it", "[BotEncounter]")
+{
+    // Blocked within 0.1 rad of 0, with room to spare from 0.4 on.
+    auto const clear = [](float bearing, float marginYd) { return std::fabs(std::remainder(bearing, 2.0f * float(M_PI))) > 0.1f + 0.15f * marginYd; };
+    REQUIRE(std::fabs(BotEncounter::CoverHoldBearing(0.0f, 0.0f, 0.7f, float(M_PI), 2.0f, clear)) == Catch::Approx(0.5f).margin(0.11f));
+    // A clear lane inside the side is kept, without the margin.
+    REQUIRE(BotEncounter::CoverHoldBearing(0.2f, 0.0f, 0.7f, float(M_PI), 2.0f, clear) == Catch::Approx(0.2f));
+    // No margin to be had inside the side: a clear lane there comes before a wide turn.
+    REQUIRE(std::fabs(BotEncounter::CoverHoldBearing(0.0f, 0.0f, 0.3f, float(M_PI), 2.0f, clear)) == Catch::Approx(0.2f).margin(0.02f));
+    // Nothing clear inside the side: the nearest clear lane outside it, with room to spare.
+    REQUIRE(std::fabs(BotEncounter::CoverHoldBearing(0.0f, 0.0f, 0.05f, float(M_PI), 2.0f, clear)) == Catch::Approx(0.5f).margin(0.11f));
+}
+
+TEST_CASE("BotEncounter cover: the cover's place is read once its leap has begun", "[BotEncounter]")
+{
+    REQUIRE_FALSE(BotEncounter::CoverSettled(true, 7000, 7000));
+    REQUIRE_FALSE(BotEncounter::CoverSettled(true, 6750, 7000));
+    REQUIRE(BotEncounter::CoverSettled(true, 6700, 7000));
+    REQUIRE(BotEncounter::CoverSettled(false, 2000, 7000));
+    REQUIRE(BotEncounter::CoverSettled(true, 200, 200));
 }

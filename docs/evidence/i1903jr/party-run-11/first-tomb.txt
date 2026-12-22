@@ -1,0 +1,6 @@
+run11 ve +20 pull 21: first tombs 9 s, dealers [10, 11, 11] yd, drawn after [], tank hit False, wipe None
+run11 vf +20 pull 20: first tombs 12 s, dealers [15, 19, 26] yd, drawn after [], tank hit True, wipe 31
+run11 vf +20 pull 21: first tombs 11 s, dealers [14, 14, 14] yd, drawn after [], tank hit False, wipe None
+run11 wd +24 pull 20: first tombs 9 s, dealers [16, 21, 34] yd, drawn after [(4, 'Revenant'), (5, 'Revenant')], tank hit True, wipe 59
+run11 wf +24 pull 21: first tombs 12 s, dealers [10, 11, 11] yd, drawn after [], tank hit True, wipe 33
+run11 {'20 20 far': 1, '20 20 near': 5, '20 21 far': 2, '20 21 near': 4, '20 far n': 2, '20 far tank hit': 2, '20 far wipe': 2, '20 near n': 9, '20 near tank hit': 2, '20 near wipe': 2, '21 far n': 3, '21 far tank hit': 1, '21 far wipe': 1, '21 near n': 7, '21 near tank hit': 1, '21 near wipe': 2, '24 20 far': 1, '24 20 near': 4, '24 21 far': 1, '24 21 near': 3}

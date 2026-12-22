@@ -1,0 +1,9 @@
+# the boot: this branch's migrations applied, no missing config key, the barrier and guide rows as compiled
+db "SELECT COUNT(*) FROM updates WHERE name='2026_12_22_02_characters_bot_hazard_spell_area_by_centre.sql'" == 1
+db "SELECT by_centre FROM bot_hazard_spell_area WHERE area_spell_id=1242887 LIMIT 1" == 1
+db "SELECT COUNT(*) FROM bot_encounter_tank_at WHERE dungeon_encounter_id=3209 AND boss_entry=246404" == 5
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_22_02_world_den_of_nalorakk_onslaught_ignores_armor.sql'" == 1
+log Server.log "Missing name|FATAL|ASSERT" == 0
+log DBErrors.log "bot_encounter|bot_hazard|bot_rotation|1297793|1242887" == 0
+# after delete.stage: no staged bot is left
+db "SELECT COUNT(*) FROM characters WHERE name REGEXP '^(Viadok|Kukokarn|Tuflashor|Tretrarrei|Saedraglia)[a-z][a-z]$'" == 0

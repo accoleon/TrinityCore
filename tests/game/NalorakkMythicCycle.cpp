@@ -97,3 +97,26 @@ TEST_CASE("Nalorakk Mythic cycle: the Onslaught hits still to come", "[NalorakkM
     REQUIRE(OnslaughtHitsLeft(1ms).Next == 1ms);
     REQUIRE(OnslaughtHitsLeft(0ms).Count == 0);
 }
+
+TEST_CASE("Nalorakk Mythic cycle: the barrier covers the members on Zul'jarra and just before her", "[NalorakkMythicCycle]")
+{
+    // Nalorakk at the origin, Zul'jarra 10 yd east of him.
+    auto const covered = [](float past, float aside) { return IsCovered(0.0f, 0.0f, 10.0f, 0.0f, 10.0f + past, aside); };
+    REQUIRE(covered(0.0f, 0.0f));
+    REQUIRE(covered(-2.9f, 0.8f));
+    REQUIRE(covered(-1.4f, -1.9f));
+    REQUIRE(covered(0.1f, 5.7f));
+    REQUIRE(covered(8.0f, 3.0f));
+    REQUIRE_FALSE(covered(-3.8f, 0.1f));
+    REQUIRE_FALSE(covered(-0.6f, 9.1f));
+    REQUIRE_FALSE(covered(1.7f, 23.4f));
+    REQUIRE_FALSE(covered(21.0f, 0.0f));
+}
+
+TEST_CASE("Nalorakk Mythic cycle: Echoing Maul strikes by the member's centre", "[NalorakkMythicCycle]")
+{
+    REQUIRE(MaulStrikes(0.0f));
+    REQUIRE(MaulStrikes(8.0f));
+    // Inside the radius plus a player's 1.5 yd of combat reach, and not struck.
+    REQUIRE_FALSE(MaulStrikes(8.8f));
+}

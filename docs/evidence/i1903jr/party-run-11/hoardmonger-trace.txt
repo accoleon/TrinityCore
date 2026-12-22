@@ -1,0 +1,219 @@
+== hoard.py run11 (pull, deaths with spell and % of max health, cooldown casts)
+wa wipe pull at 1150 s dur 237 left 8% wipes before 2 
+   deaths [('Kuko', 211, 1234846, 11), ('Tufl', 216, 1235125, 15), ('Saed', 237, 1234734, 53)] 
+   cds [('Kuko', 108280, 89), ('Kuko', 108280, 209), ('Tufl', 61336, 112), ('Tufl', 22812, 211), ('Tret', 118038, 128), ('Tret', 118038, 236), ('Saed', 1966, 14), ('Saed', 1966, 54), ('Saed', 1966, 135), ('Saed', 1966, 174)]
+wb wipe pull at 739 s dur 332 left 10% wipes before 0 
+   deaths [('Viad', 331, 1245593, 22), ('Kuko', 300, 1235125, 17), ('Tufl', 118, 1234734, 71), ('Tret', 321, 1234734, 59), ('Saed', 302, 1235125, 15)] 
+   cds [('Kuko', 108280, 92), ('Kuko', 108280, 213), ('Tufl', 22812, 7), ('Tufl', 61336, 36), ('Tret', 118038, 132), ('Tret', 118038, 252), ('Saed', 1966, 14), ('Saed', 1966, 38), ('Saed', 1966, 98), ('Saed', 1966, 138), ('Saed', 1966, 212), ('Saed', 31224, 218), ('Saed', 1966, 252), ('Saed', 1966, 258)]
+wb kill pull at 1150 s dur 265 left 0% wipes before 1 
+   deaths [] 
+   cds [('Kuko', 108280, 89), ('Kuko', 2825, 93), ('Kuko', 108280, 210), ('Tufl', 61336, 32), ('Tufl', 22812, 211), ('Tufl', 61336, 233), ('Saed', 1966, 15), ('Saed', 1966, 54), ('Saed', 31224, 94), ('Saed', 1966, 134), ('Saed', 1966, 174), ('Saed', 1966, 254)]
+wc wipe pull at 945 s dur 216 left 18% wipes before 1 
+   deaths [('Viad', 206, 1234846, 33), ('Kuko', 175, 1235125, 16), ('Tufl', 194, 1234734, 72), ('Tret', 210, 1235125, 70), ('Saed', 216, 1235125, 14)] 
+   cds [('Kuko', 108280, 89), ('Tufl', 61336, 90), ('Tufl', 22812, 139), ('Tret', 118038, 168), ('Saed', 1966, 14), ('Saed', 1966, 54), ('Saed', 1966, 135), ('Saed', 1966, 174), ('Saed', 1966, 208)]
+wc kill pull at 1258 s dur 252 left 0% wipes before 2 
+   deaths [] 
+   cds [('Kuko', 2825, 0), ('Kuko', 108280, 49), ('Kuko', 108280, 168), ('Tufl', 61336, 32), ('Tufl', 22812, 216), ('Tufl', 61336, 216), ('Tret', 118038, 128), ('Tret', 118038, 248), ('Saed', 1966, 55), ('Saed', 1966, 94), ('Saed', 31224, 134), ('Saed', 1966, 174), ('Saed', 1966, 214)]
+wd wipe pull at 1266 s dur 210 left 24% wipes before 1 
+   deaths [('Viad', 210, 1235125, 26), ('Kuko', 198, 1234734, 57), ('Kuko', 206, 1234846, 22), ('Tufl', 205, 1245593, 103), ('Tret', 205, 1245593, 91), ('Saed', 205, 1245593, 92)] 
+   cds [('Kuko', 2825, 0), ('Kuko', 108280, 89), ('Tufl', 61336, 115), ('Tret', 118038, 128), ('Saed', 1966, 14), ('Saed', 1966, 54), ('Saed', 1966, 134), ('Saed', 1966, 174)]
+wd kill pull at 1574 s dur 273 left 0% wipes before 2 
+   deaths [] 
+   cds [('Kuko', 108280, 89), ('Kuko', 108280, 209), ('Tufl', 22812, 8), ('Tufl', 61336, 32), ('Tret', 118038, 7), ('Tret', 118038, 128), ('Tret', 118038, 240), ('Saed', 1966, 14), ('Saed', 1966, 54), ('Saed', 1966, 134), ('Saed', 1966, 174), ('Saed', 1966, 208), ('Saed', 1966, 248), ('Saed', 1966, 254)]
+we kill pull at 737 s dur 268 left 0% wipes before 0 
+   deaths [] 
+   cds [('Kuko', 2825, 1), ('Kuko', 108280, 89), ('Kuko', 108280, 213), ('Tufl', 22812, 7), ('Tufl', 61336, 113), ('Tufl', 22812, 214), ('Tret', 118038, 10), ('Tret', 118038, 128), ('Saed', 1966, 14), ('Saed', 1966, 54), ('Saed', 1966, 135), ('Saed', 1966, 179), ('Saed', 1966, 258)]
+wf kill pull at 861 s dur 261 left 0% wipes before 0 
+   deaths [] 
+   cds [('Kuko', 108280, 90), ('Kuko', 108280, 211), ('Tufl', 61336, 113), ('Tret', 118038, 128), ('Saed', 1966, 14), ('Saed', 1966, 54), ('Saed', 1966, 136), ('Saed', 1966, 175), ('Saed', 1966, 248), ('Saed', 1966, 254)]
+== run10
+wa kill pull at 805 s dur 275 left 0% wipes before 1 
+   deaths [] 
+   cds [('Kuko', 108280, 89), ('Kuko', 108280, 210), ('Tufl', 61336, 113), ('Tufl', 22812, 211), ('Tret', 118038, 128), ('Saed', 1966, 15), ('Saed', 1966, 54), ('Saed', 31224, 94), ('Saed', 1966, 134), ('Saed', 1966, 174), ('Saed', 1966, 254)]
+wb kill pull at 960 s dur 256 left 0% wipes before 1 
+   deaths [] 
+   cds [('Kuko', 108280, 90), ('Kuko', 108280, 210), ('Tufl', 61336, 99), ('Tret', 118038, 129), ('Saed', 1966, 14), ('Saed', 1966, 55), ('Saed', 1966, 136), ('Saed', 1966, 176), ('Saed', 1966, 209), ('Saed', 1966, 256)]
+wc kill pull at 979 s dur 269 left 0% wipes before 0 
+   deaths [] 
+   cds [('Kuko', 108280, 90), ('Kuko', 108280, 211), ('Tufl', 61336, 128), ('Tret', 118038, 128), ('Saed', 1966, 16), ('Saed', 1966, 54), ('Saed', 31224, 94), ('Saed', 1966, 134), ('Saed', 1966, 174), ('Saed', 1966, 254)]
+wd kill pull at 949 s dur 268 left 0% wipes before 0 
+   deaths [] 
+   cds [('Kuko', 108280, 209), ('Tufl', 22812, 7), ('Tufl', 61336, 88), ('Tret', 118038, 58), ('Tret', 118038, 168), ('Saed', 1966, 14), ('Saed', 1966, 54), ('Saed', 1966, 134), ('Saed', 1966, 174), ('Saed', 1966, 244)]
+we kill pull at 894 s dur 283 left 0% wipes before 0 
+   deaths [('Tufl', 197, 1234846, 13)] 
+   cds [('Kuko', 108280, 89), ('Kuko', 108280, 210), ('Tufl', 61336, 112), ('Tret', 118038, 128), ('Saed', 1966, 14), ('Saed', 1966, 54), ('Saed', 1966, 134), ('Saed', 1966, 174), ('Saed', 31224, 200), ('Saed', 1966, 248)]
+wf kill pull at 926 s dur 261 left 0% wipes before 0 
+   deaths [] 
+   cds [('Kuko', 108280, 90), ('Kuko', 108280, 211), ('Tufl', 61336, 34), ('Tufl', 22812, 219), ('Tufl', 61336, 234), ('Tret', 118038, 7), ('Tret', 118038, 240), ('Saed', 1966, 14), ('Saed', 1966, 56), ('Saed', 1966, 135), ('Saed', 1966, 176), ('Saed', 1966, 209), ('Saed', 31224, 215), ('Saed', 1966, 249), ('Saed', 1966, 255)]
+== hoard2.py run11
+pull | dur | bellow hits, mean % hp | supplies hits, mean % | spores ticks | burst hits, mean % | taken/s (%hp summed) | heal done M/s by Kuko | members hp<50% at bellow
+wa wipe | 237 | 208, 14 | 53, 33 | 72, 8 | 0 | 30.6 | 360 k | 58/208 | maxhp {'Viad': 1330, 'Kuko': 1041, 'Tufl': 909, 'Tret': 998, 'Saed': 954}
+wb wipe | 332 | 263, 13 | 69, 33 | 124, 11 | 1, 22 | 29.5 | 344 k | 94/263 | maxhp {'Viad': 1330, 'Kuko': 1041, 'Tufl': 909, 'Tret': 998, 'Saed': 954}
+wb kill | 265 | 269, 13 | 54, 33 | 91, 10 | 0 | 30.9 | 387 k | 66/269 | maxhp {'Viad': 1330, 'Kuko': 1041, 'Tufl': 1040, 'Tret': 1098, 'Saed': 1049}
+wc wipe | 216 | 169, 13 | 45, 37 | 56, 11 | 0 | 28.5 | 325 k | 42/169 | maxhp {'Viad': 1330, 'Kuko': 1041, 'Tufl': 909, 'Tret': 998, 'Saed': 954}
+wc kill | 252 | 229, 14 | 54, 35 | 100, 9 | 0 | 32.8 | 397 k | 63/229 | maxhp {'Viad': 1332, 'Kuko': 1041, 'Tufl': 946, 'Tret': 999, 'Saed': 1049}
+wd wipe | 210 | 166, 13 | 45, 33 | 47, 9 | 6, 68 | 30.5 | 349 k | 44/166 | maxhp {'Viad': 1330, 'Kuko': 1041, 'Tufl': 909, 'Tret': 998, 'Saed': 954}
+wd kill | 273 | 275, 14 | 57, 31 | 78, 11 | 0 | 31.7 | 394 k | 49/275 | maxhp {'Viad': 1330, 'Kuko': 1145, 'Tufl': 946, 'Tret': 1098, 'Saed': 954}
+we kill | 268 | 275, 14 | 54, 34 | 113, 10 | 0 | 33.2 | 416 k | 59/275 | maxhp {'Viad': 1330, 'Kuko': 1145, 'Tufl': 946, 'Tret': 998, 'Saed': 954}
+wf kill | 261 | 275, 13 | 54, 34 | 101, 9 | 0 | 32.4 | 394 k | 63/275 | maxhp {'Viad': 1331, 'Kuko': 1042, 'Tufl': 1041, 'Tret': 1000, 'Saed': 1050}
+== run10
+pull | dur | bellow hits, mean % hp | supplies hits, mean % | spores ticks | burst hits, mean % | taken/s (%hp summed) | heal done M/s by Kuko | members hp<50% at bellow
+wa kill | 275 | 269, 14 | 60, 34 | 86, 10 | 0 | 32.1 | 398 k | 54/269 | maxhp {'Viad': 1330, 'Kuko': 1041, 'Tufl': 1040, 'Tret': 999, 'Saed': 955}
+wb kill | 256 | 250, 13 | 54, 35 | 77, 10 | 0 | 31.5 | 389 k | 60/250 | maxhp {'Viad': 1330, 'Kuko': 1145, 'Tufl': 1040, 'Tret': 1000, 'Saed': 954}
+wc kill | 269 | 269, 12 | 54, 32 | 83, 9 | 0 | 29.9 | 373 k | 41/269 | maxhp {'Viad': 1330, 'Kuko': 1043, 'Tufl': 947, 'Tret': 1000, 'Saed': 954}
+wd kill | 268 | 275, 13 | 54, 34 | 78, 9 | 0 | 31.2 | 389 k | 45/275 | maxhp {'Viad': 1330, 'Kuko': 1041, 'Tufl': 946, 'Tret': 999, 'Saed': 1049}
+we kill | 283 | 253, 13 | 63, 34 | 103, 9 | 0 | 31.2 | 382 k | 40/253 | maxhp {'Viad': 1330, 'Kuko': 1041, 'Tufl': 909, 'Tret': 999, 'Saed': 956}
+wf kill | 261 | 269, 13 | 54, 33 | 86, 10 | 0 | 32.2 | 404 k | 44/269 | maxhp {'Viad': 1330, 'Kuko': 1145, 'Tufl': 1041, 'Tret': 1000, 'Saed': 954}
+== hoard3.py run11
+wa wipe first 150 s: taken 51.8M healed 52.3M {'Viad': 10.5, 'Kuko': 31.2, 'Tufl': 6.3, 'Tret': 2.3, 'Saed': 2.0} hits under 35% {'Kuko': 2, 'Tufl': 1, 'Tret': 2, 'Saed': 1}
+wb wipe first 150 s: taken 52.9M healed 52.1M {'Viad': 11.6, 'Kuko': 31.3, 'Tufl': 4.6, 'Tret': 2.3, 'Saed': 2.3} hits under 35% {'Viad': 4, 'Kuko': 1, 'Tufl': 3, 'Tret': 2, 'Saed': 2}
+wb kill first 150 s: taken 50.3M healed 50.4M {'Viad': 9.9, 'Kuko': 30.3, 'Tufl': 5.0, 'Tret': 3.3, 'Saed': 1.9} hits under 35% {'Viad': 1, 'Kuko': 3, 'Tufl': 1, 'Saed': 2}
+wc wipe first 150 s: taken 50.9M healed 51.6M {'Viad': 10.5, 'Kuko': 30.1, 'Tufl': 6.1, 'Tret': 3.2, 'Saed': 1.7} hits under 35% {'Kuko': 4, 'Tufl': 3, 'Tret': 1}
+wc kill first 150 s: taken 52.6M healed 52.8M {'Viad': 11.7, 'Kuko': 30.9, 'Tufl': 6.0, 'Tret': 2.3, 'Saed': 1.9} hits under 35% {'Kuko': 4, 'Tret': 4}
+wd wipe first 150 s: taken 52.6M healed 53.2M {'Viad': 10.5, 'Kuko': 31.8, 'Tufl': 6.0, 'Tret': 2.9, 'Saed': 2.0} hits under 35% {'Viad': 9, 'Kuko': 1, 'Tufl': 6, 'Tret': 4}
+wd kill first 150 s: taken 55.6M healed 55.6M {'Viad': 11.5, 'Kuko': 31.5, 'Tufl': 8.5, 'Tret': 2.2, 'Saed': 1.8} hits under 35% {'Kuko': 4, 'Tufl': 2}
+we kill first 150 s: taken 56.9M healed 57.5M {'Viad': 11.6, 'Kuko': 34.6, 'Tufl': 7.1, 'Tret': 2.4, 'Saed': 1.8} hits under 35% {'Kuko': 1, 'Tufl': 4}
+wf kill first 150 s: taken 52.5M healed 52.9M {'Viad': 11.0, 'Kuko': 30.8, 'Tufl': 6.5, 'Tret': 2.8, 'Saed': 1.8} hits under 35% {'Kuko': 2, 'Tufl': 2, 'Tret': 1}
+== run10
+wa kill first 150 s: taken 55.0M healed 55.1M {'Viad': 12.5, 'Kuko': 30.2, 'Tufl': 8.5, 'Tret': 1.9, 'Saed': 2.0} hits under 35% {'Kuko': 2, 'Tufl': 3, 'Saed': 3}
+wb kill first 150 s: taken 50.7M healed 51.0M {'Viad': 10.0, 'Kuko': 30.2, 'Tufl': 6.1, 'Tret': 2.8, 'Saed': 1.9} hits under 35% {'Kuko': 10, 'Tufl': 4, 'Tret': 1}
+wc kill first 150 s: taken 50.8M healed 51.1M {'Viad': 11.3, 'Kuko': 29.1, 'Tufl': 6.0, 'Tret': 2.4, 'Saed': 2.2} hits under 35% {'Kuko': 3, 'Tufl': 1, 'Tret': 1, 'Saed': 2}
+wd kill first 150 s: taken 53.9M healed 54.3M {'Viad': 12.2, 'Kuko': 28.7, 'Tufl': 9.0, 'Tret': 3.0, 'Saed': 1.4} hits under 35% {'Tufl': 3, 'Tret': 2}
+we kill first 150 s: taken 54.1M healed 55.5M {'Viad': 13.0, 'Kuko': 32.0, 'Tufl': 6.4, 'Tret': 2.5, 'Saed': 1.7} hits under 35% {'Viad': 5, 'Kuko': 3, 'Tufl': 3}
+wf kill first 150 s: taken 54.5M healed 55.4M {'Viad': 11.1, 'Kuko': 30.2, 'Tufl': 9.5, 'Tret': 2.0, 'Saed': 2.6} hits under 35% {'Kuko': 3, 'Tufl': 4, 'Saed': 1}
+== mana.py run11
+wa wipe mana(k) per 30 s: [273, 226, 173, 145, 104, 68, 25, 23]
+wb wipe mana(k) per 30 s: [284, 236, 176, 139, 107, 91, 53, 33, 43, 43, '-', '-']
+wb kill mana(k) per 30 s: [273, 234, 169, 119, 87, 71, 35, 40, 35]
+wc wipe mana(k) per 30 s: [273, 227, 151, 107, 70, 56, '-', '-']
+wc kill mana(k) per 30 s: [273, 249, 156, 128, 108, 89, 40, 35, 34]
+wd wipe mana(k) per 30 s: [273, 227, 153, 121, 95, 64, 55]
+wd kill mana(k) per 30 s: [273, 229, 183, 169, 146, 97, 57, 40, 43, '-']
+we kill mana(k) per 30 s: [284, 219, 156, 92, 59, 47, 34, 37, 42]
+wf kill mana(k) per 30 s: [284, 234, 191, 140, 103, 76, 38, 31, 32]
+== run10
+wa kill mana(k) per 30 s: [273, 222, 151, 95, 77, 56, 29, 29, 33, 23]
+wb kill mana(k) per 30 s: [273, 233, 183, 136, 112, 87, 39, 30, 37]
+wc kill mana(k) per 30 s: [284, 245, 170, 130, 73, 37, 26, 40, 39]
+wd kill mana(k) per 30 s: [273, 231, 173, 134, 102, 76, 33, 37, 30]
+we kill mana(k) per 30 s: [284, 238, 179, 108, 80, 63, 36, 27, 39, 30]
+wf kill mana(k) per 30 s: [284, 232, 190, 157, 99, 72, 47, 31, 46]
+== hoard4.py (last 8 s before a death, run11)
+== Kukokarnwa 211
+  203.1 taken 1234846 10% hp 70%
+  204.4 encounter.walk {'class': 7, 'spec': 'restoration', 'role': 'healer', 'why': 'soak', 'chase': False, 'urgent': False, 'walk_yd': 22.778165817260742, 'walk_s
+  205.1 taken 1234846 10% hp 72%
+  206.3 cast 77472
+  206.3 cast 73685
+  206.5 encounter.move {'why': 'throw_stand', 'spot_x': 4233.7392578125, 'spot_y': -5238.55419921875, 'dest_x': 4233.7392578125, 'dest_y': -5238.55419921875, 'dest
+  207.1 taken 1234846 10% hp 67%
+  209.0 cast 77472
+  209.0 cast 108280
+  209.1 taken 1234846 10% hp 90%
+  210.3 taken 1235125 86% hp 4%
+  210.3 encounter.move {'why': 'cone_stand', 'spot_x': 4235.029296875, 'spot_y': -5240.14208984375, 'dest_x': 4235.029296875, 'dest_y': -5240.14208984375, 'dest_z'
+  210.3 cast 61295
+  210.5 taken 1235125 15% hp 7%
+  211.1 taken 1234846 11% hp 0%
+  211.1 encounter.walk {'class': 7, 'spec': 'restoration', 'role': 'healer', 'why': 'move', 'chase': False, 'urgent': False, 'walk_yd': 15.845815658569336, 'walk_s
+== Tuflashorwb 118
+  111.0 cast 22568
+  113.2 cast 5221
+  115.5 taken 1234846 12% hp 88%
+  115.5 cast 5221
+  115.7 taken 1234734 64% hp 28%
+  117.5 taken 1234846 10% hp 57%
+  117.7 cast 1822
+  117.9 taken 1234734 71% hp 0%
+== Kukokarnwc 175
+  168.1 cast 1064
+  168.9 cast 61295
+  169.5 taken 1235125 71% hp 29%
+  169.7 encounter.move {'why': 'cone_stand', 'spot_x': 4229.92431640625, 'spot_y': -5226.6396484375, 'dest_x': 4229.92431640625, 'dest_y': -5226.6396484375, 'dest_
+  170.4 taken 1235125 15% hp 62%
+  171.4 taken 1235125 15% hp 49%
+  171.6 encounter.move {'why': 'cone_stand', 'spot_x': 4232.85107421875, 'spot_y': -5240.49462890625, 'dest_x': 4232.85107421875, 'dest_y': -5240.49462890625, 'des
+  171.6 cast 61295
+  172.4 taken 1235125 15% hp 35%
+  173.1 encounter.move {'why': 'cone_stand', 'spot_x': 4232.85107421875, 'spot_y': -5240.49462890625, 'dest_x': 4232.85107421875, 'dest_y': -5240.49462890625, 'des
+  173.4 taken 1235125 15% hp 23%
+  174.4 taken 1235125 15% hp 12%
+  175.2 encounter.walk {'class': 7, 'spec': 'restoration', 'role': 'healer', 'why': 'move', 'chase': False, 'urgent': False, 'walk_yd': 50.376258850097656, 'walk_s
+  175.5 taken 1235125 16% hp 0%
+== Kukokarnwd 198
+  190.3 cast 77472
+  192.4 taken 1234734 54% hp 46%
+  192.4 cast 77472
+  192.4 cast 61295
+  193.0 cast 378081
+  197.9 encounter.soak {'encounter': 3207, 'spell': 1234740, 'caster': '', 'marked': '', 'role': 'soaker', 'soaker_rank': 1, 'distance': 24.408687591552734, 'radiu
+  197.9 encounter.soak {'role': 'walk', 'distance': 24.408687591552734, 'around': True, 'way_yd': 23.311325073242188, 'inside_yd': 0, 'straight_inside_yd': 3.11902
+  197.9 cast 77472
+  198.2 taken 1234734 54% hp 46%
+  198.2 cast 61295
+  198.2 taken 1234734 57% hp 0%
+== Tuflashorwa 216
+  208.3 cast 22568
+  208.7 taken 1234846 10% hp 90%
+  209.3 cast 5487
+  210.3 taken 1235125 68% hp 28%
+  210.5 taken 1235125 0% hp 47%
+  210.6 cast 22812
+  210.7 taken 1234846 1% hp 36%
+  211.0 cast 106839
+  211.3 taken 1235125 8% hp 31%
+  211.5 encounter.move_ability {'spell': 252216, 'name': 'Tiger Dash', 'kind': 'self_speed', 'why': 'chase', 'walk_yd': 29.131938934326172, 'urgent': False, 'victim_out_of
+  212.3 taken 1235125 9% hp 24%
+  213.3 taken 1235125 11% hp 17%
+  213.5 cast 5217
+  213.6 encounter.walk {'class': 11, 'spec': 'feral', 'role': 'melee', 'why': 'move', 'chase': False, 'urgent': False, 'walk_yd': 57.10744094848633, 'walk_s': 2.74
+  213.7 cast 1822
+  214.3 taken 1235125 11% hp 7%
+  214.7 cast 1079
+  215.3 taken 1235125 11% hp 0%
+  215.7 cast 5221
+  216.3 taken 1235125 15% hp 0%
+== Tuflashorwc 194
+  186.6 cast 5221
+  187.6 cast 22568
+  188.6 cast 5221
+  189.6 cast 441591
+  190.6 cast 5221
+  191.6 cast 5221
+  192.1 taken 1234734 67% hp 4%
+  192.6 cast 22568
+  193.6 cast 5221
+  194.3 taken 1234734 72% hp 0%
+== Kukokarnwb 300
+  293.2 cast 77472
+  293.6 taken 1235125 73% hp 27%
+  293.7 encounter.move {'why': 'cone_stand', 'spot_x': 4250.9794921875, 'spot_y': -5238.25439453125, 'dest_x': 4250.9794921875, 'dest_y': -5238.25439453125, 'dest_
+  294.6 taken 1235125 13% hp 37%
+  294.7 encounter.move {'why': 'cone_stand', 'spot_x': 4259.66552734375, 'spot_y': -5255.5087890625, 'dest_x': 4259.66552734375, 'dest_y': -5255.5087890625, 'dest_
+  295.6 taken 1235125 9% hp 33%
+  295.6 cast 61295
+  296.6 taken 1235125 13% hp 27%
+  297.0 encounter.move {'why': 'cone_stand', 'spot_x': 4256.0498046875, 'spot_y': -5250.62744140625, 'dest_x': 4256.0498046875, 'dest_y': -5250.62744140625, 'dest_
+  297.6 taken 1235125 13% hp 20%
+  298.1 encounter.move_ability {'spell': 58875, 'name': 'Spirit Walk', 'kind': 'self_speed', 'why': 'move', 'walk_yd': 11.709168434143066, 'urgent': False, 'victim_out_of_
+  298.5 encounter.move {'why': 'cone_stand', 'spot_x': 4256.0498046875, 'spot_y': -5250.62744140625, 'dest_x': 4256.0498046875, 'dest_y': -5250.62744140625, 'dest_
+  298.6 taken 1235125 15% hp 12%
+  299.6 taken 1235125 17% hp 0%
+  299.6 encounter.walk {'class': 7, 'spec': 'restoration', 'role': 'healer', 'why': 'move', 'chase': False, 'urgent': False, 'walk_yd': 57.16548538208008, 'walk_s'
+== hits over 40 % of max health, run11
+wa wipe {0: [('Viad', 1, 52), ('Viad', 206, 51)], 1234734: [('Kuko', 32, 44), ('Kuko', 36, 46), ('Kuko', 72, 46), ('Kuko', 74, 41), ('Kuko', 76, 46), ('Kuko', 152, 48), ('Kuko', 157, 50), ('Kuko', 192, 46), ('Kuko', 197, 47), ('Tufl', 32, 54), ('Tufl', 112, 60), ('Tufl', 192, 60), ('Tufl', 194, 59), ('Tret', 36, 45), ('Tret', 76, 47), ('Tret', 114, 48), ('Tret', 117, 48), ('Tret', 156, 51), ('Tret', 234, 57), ('Saed', 32, 42), ('Saed', 34, 42), ('Saed', 36, 43), ('Saed', 114, 44), ('Saed', 116, 44), ('Saed', 152, 40), ('Saed', 196, 43), ('Saed', 232, 49), ('Saed', 234, 41), ('Saed', 237, 53)], 1234681: [('Kuko', 49, 64), ('Tufl', 49, 55), ('Tret', 49, 53)], 1235125: [('Kuko', 89, 81), ('Kuko', 169, 63), ('Kuko', 210, 86), ('Tufl', 89, 71), ('Tufl', 129, 49), ('Tufl', 169, 60), ('Tufl', 210, 68), ('Tret', 89, 59), ('Tret', 169, 56), ('Tret', 210, 58), ('Saed', 89, 44)]}
+wb wipe {0: [('Viad', 248, 47)], 1234734: [('Kuko', 35, 48), ('Kuko', 38, 46), ('Kuko', 40, 43), ('Kuko', 78, 44), ('Kuko', 116, 49), ('Kuko', 120, 50), ('Kuko', 158, 53), ('Kuko', 160, 50), ('Kuko', 196, 46), ('Kuko', 200, 49), ('Kuko', 238, 44), ('Kuko', 241, 48), ('Kuko', 276, 49), ('Kuko', 279, 48), ('Kuko', 281, 45), ('Tufl', 36, 58), ('Tufl', 80, 44), ('Tufl', 116, 64), ('Tufl', 118, 71), ('Tret', 78, 46), ('Tret', 80, 51), ('Tret', 118, 51), ('Tret', 120, 45), ('Tret', 160, 49), ('Tret', 238, 52), ('Tret', 241, 46), ('Tret', 278, 48), ('Tret', 319, 57), ('Tret', 321, 59), ('Saed', 36, 41), ('Saed', 76, 46), ('Saed', 118, 44), ('Saed', 156, 42), ('Saed', 158, 42), ('Saed', 196, 43), ('Saed', 201, 45), ('Saed', 236, 43), ('Saed', 238, 44), ('Saed', 276, 45), ('Saed', 278, 45), ('Saed', 281, 47)], 1234681: [('Kuko', 53, 65), ('Tufl', 9, 50), ('Tufl', 53, 56), ('Tret', 9, 58), ('Tret', 53, 57), ('Saed', 9, 45), ('Saed', 53, 52)], 1235125: [('Kuko', 93, 48), ('Kuko', 133, 50), ('Kuko', 173, 64), ('Kuko', 213, 65), ('Kuko', 253, 48), ('Kuko', 294, 73), ('Tufl', 93, 44), ('Tret', 133, 56), ('Tret', 173, 58), ('Tret', 213, 48), ('Tret', 253, 43), ('Tret', 294, 53), ('Saed', 133, 46), ('Saed', 253, 45), ('Saed', 294, 42)]}
+wb kill {1234734: [('Kuko', 32, 45), ('Kuko', 36, 51), ('Kuko', 72, 44), ('Kuko', 74, 47), ('Kuko', 76, 47), ('Kuko', 117, 44), ('Kuko', 152, 47), ('Kuko', 154, 50), ('Kuko', 156, 44), ('Kuko', 194, 48), ('Kuko', 197, 54), ('Tufl', 32, 58), ('Tufl', 112, 55), ('Tufl', 156, 41), ('Tufl', 192, 56), ('Tufl', 197, 58), ('Tufl', 232, 62), ('Tret', 34, 49), ('Tret', 76, 45), ('Tret', 114, 52), ('Tret', 194, 49), ('Tret', 197, 47), ('Tret', 237, 47), ('Saed', 34, 41), ('Saed', 36, 43), ('Saed', 72, 42), ('Saed', 74, 40), ('Saed', 76, 41), ('Saed', 117, 48), ('Saed', 152, 44), ('Saed', 237, 45)], 1234681: [('Kuko', 49, 61), ('Tufl', 49, 55), ('Tret', 49, 54)], 1235125: [('Kuko', 89, 84), ('Kuko', 169, 68), ('Kuko', 210, 82), ('Tufl', 89, 74), ('Tufl', 169, 54), ('Tufl', 210, 72), ('Tufl', 250, 43), ('Tret', 89, 63), ('Tret', 169, 58), ('Tret', 210, 66), ('Saed', 89, 48)]}
+wc wipe {1234734: [('Kuko', 34, 50), ('Kuko', 72, 41), ('Kuko', 112, 41), ('Kuko', 114, 50), ('Kuko', 116, 49), ('Kuko', 154, 47), ('Kuko', 157, 48), ('Tufl', 32, 44), ('Tufl', 36, 59), ('Tufl', 112, 57), ('Tufl', 152, 49), ('Tufl', 156, 59), ('Tufl', 192, 67), ('Tufl', 194, 72), ('Tret', 34, 54), ('Tret', 36, 47), ('Tret', 74, 45), ('Tret', 76, 46), ('Tret', 116, 48), ('Tret', 154, 43), ('Tret', 194, 55), ('Tret', 197, 52), ('Saed', 34, 44), ('Saed', 36, 42), ('Saed', 74, 42), ('Saed', 112, 43), ('Saed', 152, 43), ('Saed', 197, 50)], 1234681: [('Kuko', 49, 65), ('Tufl', 49, 58), ('Tret', 49, 53)], 1235125: [('Kuko', 89, 84), ('Kuko', 169, 71), ('Tufl', 89, 62), ('Tufl', 129, 42), ('Tufl', 169, 59), ('Tret', 89, 66), ('Tret', 169, 51), ('Tret', 210, 70)]}
+wc kill {1234734: [('Kuko', 32, 48), ('Kuko', 72, 45), ('Kuko', 77, 48), ('Kuko', 77, 48), ('Kuko', 112, 41), ('Kuko', 114, 49), ('Kuko', 116, 49), ('Kuko', 152, 52), ('Kuko', 154, 49), ('Kuko', 192, 50), ('Kuko', 194, 46), ('Kuko', 197, 52), ('Kuko', 232, 45), ('Kuko', 234, 50), ('Kuko', 237, 49), ('Tufl', 32, 56), ('Tufl', 77, 40), ('Tufl', 112, 55), ('Tufl', 116, 52), ('Tufl', 194, 59), ('Tufl', 234, 57), ('Tret', 154, 48), ('Tret', 156, 48), ('Tret', 197, 55), ('Tret', 237, 47), ('Saed', 32, 43), ('Saed', 34, 42), ('Saed', 37, 53), ('Saed', 72, 40), ('Saed', 114, 48), ('Saed', 157, 43), ('Saed', 234, 41), ('Saed', 237, 44)], 1234681: [('Kuko', 49, 75), ('Tufl', 49, 63), ('Tret', 49, 67), ('Saed', 49, 42)], 1235125: [('Kuko', 89, 66), ('Kuko', 129, 49), ('Kuko', 169, 73), ('Kuko', 210, 72), ('Kuko', 250, 57), ('Tufl', 89, 63), ('Tufl', 169, 64), ('Tufl', 210, 61), ('Tufl', 250, 51), ('Tret', 89, 56), ('Tret', 169, 68), ('Tret', 210, 58)]}
+wd wipe {1235129: [('Viad', 102, 83)], 1234734: [('Kuko', 32, 47), ('Kuko', 34, 43), ('Kuko', 114, 43), ('Kuko', 154, 47), ('Kuko', 192, 54), ('Kuko', 198, 54), ('Kuko', 198, 57), ('Tufl', 32, 54), ('Tufl', 34, 53), ('Tufl', 112, 53), ('Tufl', 114, 52), ('Tret', 74, 47), ('Tret', 76, 47), ('Tret', 156, 51), ('Tret', 198, 52), ('Tret', 198, 47), ('Saed', 72, 42), ('Saed', 76, 41), ('Saed', 112, 41), ('Saed', 114, 41), ('Saed', 154, 40), ('Saed', 158, 45), ('Saed', 198, 62)], 1234681: [('Kuko', 49, 63), ('Tufl', 49, 58), ('Tret', 49, 53)], 1235125: [('Kuko', 89, 80), ('Kuko', 169, 66), ('Tufl', 89, 70), ('Tufl', 169, 56), ('Tret', 89, 62), ('Tret', 169, 52), ('Saed', 89, 45)], 1245593: [('Kuko', 205, 64), ('Tufl', 205, 103), ('Tret', 205, 91), ('Saed', 205, 92)]}
+wd kill {1234681: [('Kuko', 9, 45), ('Tufl', 9, 53), ('Tret', 9, 57), ('Saed', 9, 44)], 1234734: [('Kuko', 32, 49), ('Kuko', 34, 49), ('Kuko', 77, 50), ('Kuko', 112, 50), ('Kuko', 114, 51), ('Kuko', 152, 46), ('Kuko', 192, 42), ('Kuko', 197, 51), ('Kuko', 234, 45), ('Tufl', 32, 57), ('Tufl', 74, 42), ('Tufl', 112, 56), ('Tufl', 156, 45), ('Tufl', 272, 60), ('Tret', 116, 50), ('Tret', 234, 46), ('Tret', 237, 45), ('Saed', 72, 45), ('Saed', 74, 43), ('Saed', 76, 45), ('Saed', 116, 51), ('Saed', 152, 45), ('Saed', 154, 44), ('Saed', 192, 44), ('Saed', 197, 42), ('Saed', 237, 49)], 1235125: [('Kuko', 89, 80), ('Kuko', 129, 76), ('Kuko', 210, 49), ('Kuko', 250, 69), ('Tufl', 89, 66), ('Tufl', 129, 66), ('Tufl', 210, 61), ('Tret', 89, 62), ('Tret', 129, 58), ('Tret', 210, 69), ('Tret', 250, 52), ('Saed', 89, 45), ('Saed', 129, 43), ('Saed', 210, 44)]}
+we kill {1234681: [('Kuko', 9, 41), ('Tufl', 9, 56), ('Tret', 9, 64)], 1234734: [('Kuko', 32, 53), ('Kuko', 34, 50), ('Kuko', 36, 48), ('Kuko', 75, 44), ('Kuko', 77, 47), ('Kuko', 113, 50), ('Kuko', 157, 50), ('Kuko', 160, 49), ('Kuko', 196, 47), ('Kuko', 198, 49), ('Kuko', 238, 48), ('Tufl', 32, 57), ('Tufl', 34, 54), ('Tufl', 36, 42), ('Tufl', 113, 66), ('Tufl', 198, 60), ('Tufl', 200, 54), ('Tufl', 236, 62), ('Tufl', 241, 50), ('Tret', 75, 48), ('Tret', 117, 55), ('Tret', 200, 45), ('Saed', 77, 45), ('Saed', 115, 50), ('Saed', 117, 42), ('Saed', 157, 44), ('Saed', 198, 44), ('Saed', 238, 42), ('Saed', 240, 44)], 1235125: [('Kuko', 90, 85), ('Kuko', 130, 51), ('Kuko', 173, 45), ('Kuko', 213, 87), ('Kuko', 253, 42), ('Tufl', 90, 69), ('Tufl', 130, 70), ('Tufl', 213, 66), ('Tufl', 253, 56), ('Tret', 90, 60), ('Tret', 130, 58), ('Tret', 213, 63), ('Saed', 90, 47), ('Saed', 130, 46), ('Saed', 213, 44)]}
+wf kill {0: [('Viad', 1, 54), ('Viad', 125, 47)], 1234734: [('Kuko', 32, 50), ('Kuko', 34, 47), ('Kuko', 36, 50), ('Kuko', 77, 42), ('Kuko', 117, 45), ('Kuko', 155, 45), ('Kuko', 157, 47), ('Kuko', 193, 49), ('Kuko', 195, 47), ('Kuko', 197, 44), ('Kuko', 237, 52), ('Tufl', 32, 54), ('Tufl', 34, 55), ('Tufl', 36, 55), ('Tufl', 77, 42), ('Tufl', 112, 60), ('Tufl', 157, 43), ('Tufl', 235, 42), ('Tret', 34, 46), ('Tret', 114, 49), ('Tret', 117, 49), ('Tret', 157, 49), ('Tret', 197, 49), ('Saed', 72, 44), ('Saed', 74, 42), ('Saed', 114, 46), ('Saed', 152, 47), ('Saed', 155, 44), ('Saed', 195, 46), ('Saed', 233, 45)], 1234681: [('Kuko', 49, 68), ('Tufl', 49, 54), ('Tret', 49, 53)], 1235125: [('Kuko', 90, 84), ('Kuko', 170, 60), ('Kuko', 210, 79), ('Tufl', 90, 72), ('Tufl', 170, 59), ('Tufl', 210, 66), ('Tret', 90, 68), ('Tret', 170, 55), ('Tret', 210, 69), ('Saed', 90, 46), ('Saed', 210, 46)]}
+== run10
+wa kill {0: [('Viad', 188, 40)], 1235125: [('Viad', 210, 46), ('Kuko', 89, 73), ('Kuko', 129, 47), ('Kuko', 210, 89), ('Kuko', 250, 48), ('Tufl', 89, 68), ('Tufl', 129, 42), ('Tufl', 169, 57), ('Tufl', 210, 73), ('Tufl', 250, 47), ('Tret', 89, 56), ('Tret', 169, 57), ('Tret', 210, 61), ('Saed', 210, 42), ('Saed', 250, 70)], 1234681: [('Kuko', 9, 41), ('Tufl', 49, 56), ('Tret', 49, 54), ('Saed', 49, 40)], 1234734: [('Kuko', 32, 43), ('Kuko', 34, 46), ('Kuko', 36, 47), ('Kuko', 114, 45), ('Kuko', 152, 52), ('Kuko', 156, 49), ('Kuko', 192, 51), ('Kuko', 194, 49), ('Kuko', 232, 44), ('Kuko', 234, 45), ('Kuko', 237, 49), ('Kuko', 272, 52), ('Kuko', 275, 54), ('Tufl', 34, 57), ('Tufl', 76, 41), ('Tufl', 112, 58), ('Tufl', 192, 51), ('Tufl', 194, 55), ('Tufl', 197, 58), ('Tufl', 232, 59), ('Tufl', 237, 59), ('Tret', 76, 49), ('Tret', 114, 51), ('Tret', 154, 51), ('Tret', 156, 48), ('Tret', 197, 51), ('Tret', 275, 54), ('Saed', 34, 44), ('Saed', 36, 43), ('Saed', 72, 41), ('Saed', 74, 44), ('Saed', 76, 45), ('Saed', 114, 47), ('Saed', 116, 40), ('Saed', 192, 45), ('Saed', 197, 43)]}
+wb kill {1234734: [('Kuko', 33, 48), ('Kuko', 35, 48), ('Kuko', 73, 43), ('Kuko', 76, 47), ('Kuko', 79, 48), ('Kuko', 118, 44), ('Kuko', 158, 47), ('Kuko', 196, 47), ('Kuko', 198, 42), ('Kuko', 236, 43), ('Kuko', 239, 54), ('Tufl', 33, 55), ('Tufl', 35, 41), ('Tufl', 113, 47), ('Tufl', 194, 58), ('Tufl', 196, 59), ('Tufl', 198, 52), ('Tufl', 238, 40), ('Tret', 38, 50), ('Tret', 75, 45), ('Tret', 158, 50), ('Tret', 236, 52), ('Tret', 238, 47), ('Saed', 33, 42), ('Saed', 38, 46), ('Saed', 73, 45), ('Saed', 78, 43), ('Saed', 113, 43), ('Saed', 116, 44), ('Saed', 118, 46), ('Saed', 194, 42), ('Saed', 234, 43)], 1234681: [('Kuko', 51, 62), ('Tufl', 51, 56), ('Tret', 51, 51)], 1235125: [('Kuko', 91, 80), ('Kuko', 171, 66), ('Kuko', 211, 82), ('Tufl', 91, 68), ('Tufl', 171, 57), ('Tufl', 211, 69), ('Tret', 91, 63), ('Tret', 171, 57), ('Tret', 211, 58), ('Saed', 91, 43), ('Saed', 211, 47)]}
+wc kill {0: [('Viad', 1, 48), ('Viad', 148, 50)], 1234734: [('Kuko', 32, 48), ('Kuko', 36, 50), ('Kuko', 74, 44), ('Kuko', 76, 47), ('Kuko', 114, 46), ('Kuko', 116, 46), ('Kuko', 152, 47), ('Kuko', 154, 50), ('Kuko', 192, 50), ('Kuko', 197, 50), ('Kuko', 234, 44), ('Kuko', 237, 48), ('Tufl', 32, 44), ('Tufl', 34, 55), ('Tufl', 74, 44), ('Tret', 76, 47), ('Tret', 116, 52), ('Tret', 194, 49), ('Tret', 197, 47), ('Saed', 34, 43), ('Saed', 36, 45), ('Saed', 72, 40), ('Saed', 74, 42), ('Saed', 112, 46), ('Saed', 116, 43), ('Saed', 154, 43), ('Saed', 157, 42), ('Saed', 232, 40), ('Saed', 234, 44)], 1234681: [('Kuko', 49, 64), ('Tufl', 49, 59), ('Tret', 49, 56)], 1235125: [('Kuko', 89, 80), ('Kuko', 169, 67), ('Kuko', 210, 83), ('Tufl', 89, 66), ('Tufl', 169, 57), ('Tufl', 210, 70), ('Tret', 89, 59), ('Tret', 169, 52), ('Tret', 210, 65), ('Saed', 89, 47), ('Saed', 210, 50)]}
+wd kill {0: [('Viad', 1, 47), ('Viad', 176, 41)], 1234681: [('Kuko', 9, 42), ('Kuko', 49, 58), ('Tufl', 9, 45), ('Tufl', 49, 55), ('Tret', 9, 62), ('Tret', 49, 52), ('Saed', 9, 44)], 1234734: [('Kuko', 32, 47), ('Kuko', 34, 48), ('Kuko', 74, 49), ('Kuko', 114, 51), ('Kuko', 116, 51), ('Kuko', 192, 44), ('Kuko', 194, 50), ('Kuko', 232, 43), ('Kuko', 234, 50), ('Kuko', 237, 48), ('Tufl', 32, 46), ('Tufl', 34, 41), ('Tufl', 36, 52), ('Tufl', 76, 43), ('Tufl', 112, 56), ('Tufl', 114, 55), ('Tret', 36, 52), ('Tret', 76, 52), ('Tret', 114, 48), ('Tret', 197, 42), ('Tret', 234, 47), ('Saed', 36, 49), ('Saed', 72, 42), ('Saed', 76, 43), ('Saed', 152, 41), ('Saed', 154, 42), ('Saed', 156, 41), ('Saed', 197, 43), ('Saed', 234, 46), ('Saed', 237, 45)], 1235125: [('Kuko', 89, 48), ('Kuko', 129, 42), ('Kuko', 169, 59), ('Kuko', 210, 44), ('Kuko', 250, 41), ('Tufl', 129, 65), ('Tufl', 169, 59), ('Tufl', 250, 67), ('Tret', 129, 60), ('Tret', 169, 54), ('Tret', 250, 62), ('Saed', 129, 43)]}
+we kill {0: [('Viad', 1, 54), ('Viad', 216, 41)], 1234681: [('Viad', 49, 42), ('Kuko', 49, 66), ('Tufl', 49, 56), ('Tret', 49, 58)], 1235129: [('Viad', 102, 68)], 1235125: [('Viad', 210, 47), ('Kuko', 89, 85), ('Kuko', 169, 67), ('Kuko', 210, 82), ('Kuko', 250, 41), ('Tufl', 89, 69), ('Tufl', 129, 41), ('Tufl', 169, 60), ('Tret', 89, 60), ('Tret', 169, 49), ('Tret', 210, 40), ('Saed', 89, 44), ('Saed', 210, 43)], 1234734: [('Kuko', 32, 46), ('Kuko', 34, 49), ('Kuko', 74, 41), ('Kuko', 76, 49), ('Kuko', 116, 45), ('Kuko', 192, 47), ('Kuko', 194, 46), ('Kuko', 232, 42), ('Kuko', 234, 49), ('Kuko', 275, 48), ('Kuko', 277, 51), ('Tufl', 36, 56), ('Tufl', 112, 58), ('Tufl', 154, 41), ('Tufl', 156, 40), ('Tufl', 194, 56), ('Tufl', 197, 59), ('Tret', 34, 47), ('Tret', 36, 49), ('Tret', 76, 49), ('Tret', 154, 42), ('Tret', 156, 44), ('Tret', 197, 48), ('Tret', 234, 52), ('Saed', 34, 42), ('Saed', 36, 40), ('Saed', 72, 40), ('Saed', 76, 43), ('Saed', 112, 43), ('Saed', 114, 45), ('Saed', 152, 44), ('Saed', 154, 44), ('Saed', 156, 41), ('Saed', 192, 46), ('Saed', 197, 43), ('Saed', 232, 45), ('Saed', 234, 46), ('Saed', 237, 47), ('Saed', 272, 43), ('Saed', 277, 45)]}
+wf kill {1234681: [('Kuko', 9, 43), ('Tufl', 9, 58), ('Tret', 9, 55), ('Saed', 9, 43)], 1234734: [('Kuko', 35, 52), ('Kuko', 76, 49), ('Kuko', 78, 48), ('Kuko', 113, 42), ('Kuko', 115, 47), ('Kuko', 118, 50), ('Kuko', 153, 44), ('Kuko', 158, 50), ('Tufl', 33, 55), ('Tufl', 115, 62), ('Tufl', 118, 55), ('Tufl', 155, 42), ('Tufl', 193, 57), ('Tufl', 233, 63), ('Tret', 155, 52), ('Tret', 158, 53), ('Tret', 196, 43), ('Tret', 198, 49), ('Tret', 236, 45), ('Tret', 238, 46), ('Saed', 35, 41), ('Saed', 73, 44), ('Saed', 75, 43), ('Saed', 77, 42), ('Saed', 115, 45), ('Saed', 118, 46), ('Saed', 155, 43), ('Saed', 196, 43), ('Saed', 233, 45)], 1235125: [('Kuko', 90, 82), ('Kuko', 131, 46), ('Kuko', 211, 80), ('Tufl', 90, 66), ('Tufl', 131, 67), ('Tufl', 211, 63), ('Tufl', 251, 58), ('Tret', 90, 60), ('Tret', 131, 43), ('Tret', 211, 60), ('Tret', 251, 53), ('Saed', 90, 46), ('Saed', 131, 44), ('Saed', 211, 44)]}

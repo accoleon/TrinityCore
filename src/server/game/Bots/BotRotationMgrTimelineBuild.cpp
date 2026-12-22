@@ -646,6 +646,8 @@ namespace
                 target.Share = share;
                 target.SplitOver = splitOver;
                 target.LeaveMs = ConeLeaveMs(enemy, info, member, smartTarget, spell ? spell->m_targets.GetUnitTargetGUID() : unitTarget);
+                if (!target.LeaveMs)
+                    target.LeaveMs = ImpactLeaveMs(enemy, info, member);
                 WorldLocation const* const dest = spell && spell->m_targets.HasDst() ? spell->m_targets.GetDstPos() : nullptr;
                 target.LaunchMs = landMs;
                 target.ImpactMs = landMs + SpellHitDelayMs(enemy, info, member, dest);

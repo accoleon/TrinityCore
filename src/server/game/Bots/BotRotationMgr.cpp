@@ -1255,6 +1255,11 @@ namespace BotRotationDsl
         // Milliseconds until an engaged boss's next burst of two or more throws at random members whose spell can be reflected,
         // counted over the throws still to come, -1 with none declared (`BotRotationMgr::ReflectableThrowMs`).
         { "reflectable_throw_ms",    G_ReflectableThrowMs,   false },
+        // `marked_hit_pct(ms)`: the hardest hit already aimed at the bot (a mark it carries) that lands within that many
+        // milliseconds, in percent of its maximum health, after the reductions that stand and before absorbs. `random_hit_ms`: the
+        // milliseconds to the next hit that is or can be aimed at the bot among several picked at random, -1 with none declared.
+        { "marked_hit_pct",          G_MarkedHitPct,         false, 1 },
+        { "random_hit_ms",           G_RandomHitMs,          false },
         { "deadly",                  G_ElemDeadly,           true  },
         { "deadly_by_ability",       G_ElemDeadlyByAbility,  true  },
         { "external_claimed",        G_ElemExternalClaimed,  true  }
@@ -3423,6 +3428,11 @@ namespace BotRotationDsl
                 case G_TankHitMs:
                     return Value::Num(node.Args.empty() ? -1
                         : int64(sBotRotationMgr->TankHitMs(bot, float(EvalNumber(*node.Args[0], ctx, element)))));
+                case G_MarkedHitPct:
+                    return Value::Num(node.Args.empty() ? 0 : int64(BotDefensivePlan::MarkedHitPct(sBotRotationMgr->DeclaredRandomHits(bot),
+                        uint32(std::max<int64>(EvalNumber(*node.Args[0], ctx, element), 0)))));
+                case G_RandomHitMs:
+                    return Value::Num(int64(BotDefensivePlan::NextRandomHitMs(sBotRotationMgr->DeclaredRandomHits(bot))));
                 case G_ReflectableThrowMs:
                     return Value::Num(sBotRotationMgr->ReflectableThrowMs(bot));
                 case G_RaidDamageMs:

@@ -729,9 +729,9 @@ bool RaidCooldownWindow(Player const* bot, uint32 leadMs)
                     return true;
     if (leadMs)
         for (Creature const* boss : EngagedBosses(bot, *policy))
-            if (Spell const* const cast = boss->GetCurrentSpell(CURRENT_GENERIC_SPELL))
-                for (RaidCooldownRule const& rule : policy->RaidCooldowns)
-                    if (cast->GetSpellInfo()->Id == rule.CastSpell && uint32(std::max(0, cast->GetTimer())) + rule.FromMs <= leadMs)
+            for (RaidCooldownRule const& rule : policy->RaidCooldowns)
+                if (Spell const* const cast = boss->FindCurrentSpellBySpellId(rule.CastSpell); cast && cast->getState() == SPELL_STATE_PREPARING)
+                    if (uint32(std::max(0, cast->GetTimer())) + rule.FromMs <= leadMs)
                         return true;
     return false;
 }

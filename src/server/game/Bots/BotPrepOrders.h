@@ -196,7 +196,8 @@ public:
         uint32 SettleMs = 0;
         /// The boss whose countdown waits for a member still walking to the party, and since when.
         ObjectGuid AwayBoss;
-        uint32 AwayMs = 0;
+        uint32 AwayMs = 0;              // ... since when it is waited for, or last came closer
+        float AwayNearestYd = 0.0f;     // ... and how far it was then
     };
 
     /// One run's preparation; it moves with its run to another instance's controller and ends with it.

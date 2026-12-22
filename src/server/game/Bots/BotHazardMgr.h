@@ -19,8 +19,10 @@
 #define TRINITYCORE_BOT_HAZARD_MGR_H
 
 #include "Define.h"
+#include "ObjectDefines.h"
 #include "ObjectGuid.h"
 #include <G3D/Vector3.h>
+#include <algorithm>
 #include <cmath>
 #include <string>
 #include <utility>
@@ -137,6 +139,7 @@ namespace BotHazard
                                         // (GameTime ms); 0 for every other hazard
         int64 StrikesAtMs = 0;          // when an area at a point strikes: `LandsAtMs`, or the end of the cast that stored the
                                         // spot (a cast_spots row); 0 for every other hazard
+        int64 CastEndsAtMs = 0;         // a creature's cast that ends in an area round it: when it does; 0 for every other hazard
         // A scripted impact whose ground the fight leaves for another part of the floor (`NotePendingImpact` with a toward
         // point): the escape out of it goes toward (TowardX, TowardY), never away from it.
         bool HasToward = false;
@@ -426,6 +429,8 @@ namespace BotHazard
         float Facing = 0.0f;
         float HalfWidth = 0.0f;         // > 0: a line from (X, Y) along Facing, Radius long (Hazard::HalfWidth)
         float Weight = 1.0f;            // what standing inside counts for in the least-bad score (ScoreSpotDepth)
+        float Clearance = -1.0f;        // >= 0: how far outside this round shape a spot must be, in place of the query's clearance
+        float StrikesInSec = -1.0f;     // >= 0: the area of a creature's cast that ends in this time
     };
 
     /// The shape of \a hazard for \a bot, in the distance metric `Worst` measures: the radius grown by both combat reaches (a
@@ -495,12 +500,19 @@ namespace BotHazard
         float PrimaryX = 0.0f;
         float PrimaryY = 0.0f;
         std::vector<EscapeShape> Shapes;
+        float Speed = 7.0f;             // yards a second the walk is made at
         // A boss encounter's arena (`bot_boss_arena`): no spot outside it.
         bool HasArena = false;
         float ArenaX = 0.0f;
         float ArenaY = 0.0f;
         float ArenaRadius = 0.0f;
     };
+
+    /// How far outside \a shape a spot of \a query must lie.
+    inline float ClearanceOf(EscapeQuery const& query, EscapeShape const& shape)
+    {
+        return shape.Clearance >= 0.0f ? shape.Clearance : query.Clearance;
+    }
 
     struct EscapeSpot
     {
@@ -577,6 +589,8 @@ namespace BotHazard
 
     /// Whether \a hazard is a circle on the ground that stays (an area trigger or a dynamic object) or an announced impact.
     bool IsLastingGround(Hazard const& hazard);
+    /// Whether \a hazard is an announced impact's circle (`NotePendingImpact`): ground a walk goes round until it lands.
+    bool IsImpactGround(Hazard const& hazard);
 
     /// Whether (\a x, \a y) lies in a lasting ground area or in an announced impact, by \a bot's reach.
     bool GroundAt(Player const* bot, std::vector<Hazard> const& hazards, float x, float y);
@@ -672,6 +686,10 @@ namespace BotHazard
         uint32 LineAreaTriggerId = 0;   // cast_line rows: the create properties id of that areatrigger
         bool DropEdge = false;          // aura rows: the bearer carries the area to the outer edge of its floor before it expires,
                                         // away from the other bearers and the earlier drops (`drop_edge`)
+        bool ByCentre = false;          // the area strikes a player by its centre, its combat reach not added (`by_centre`)
+
+        /// The radius the escapes count from: they add the player's combat reach, which a by-centre area does not.
+        float CountedRadius(float areaYd) const { return ByCentre ? std::max(areaYd - DEFAULT_PLAYER_COMBAT_REACH, 0.0f) : areaYd; }
     };
 
     /// Read `characters.bot_hazard_spell_area` (boot); logs the row count.

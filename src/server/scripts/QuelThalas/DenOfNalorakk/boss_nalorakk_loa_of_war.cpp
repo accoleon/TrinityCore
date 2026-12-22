@@ -148,11 +148,10 @@ constexpr float ROAR_PUSH_FORCE      = -5.0f;
 // Zul'jarra lands this far behind the tank, on the line from Nalorakk through the tank (Method: "Zul'jarra will jump
 // behind you and put up a shield that the entire group needs to stand behind").
 constexpr float BARRIER_BEHIND_TANK  = 4.0f;
-// A player is behind the barrier within this cone (half angle) around the direction pointing away from Nalorakk, and
-// within BARRIER_RANGE of Zul'jarra. The barrier's own areatrigger (40192) has no create properties row.
-constexpr float BARRIER_HALF_ARC     = float(M_PI) / 3.0f;
-constexpr float BARRIER_RANGE        = 20.0f;
 constexpr float BARRIER_MAX_TANK_RANGE = 30.0f;
+// Nalorakk's combat reach: players strike him in melee from as far as 10.9 yd, which is this, their own 1.5 yd and 4/3 yd. The
+// display's 2 yd at his scale of 3 gives 6. The Echoes share the display, so the reach is his alone.
+constexpr float NALORAKK_COMBAT_REACH = 8.07f;
 constexpr float BARRIER_DAMAGE_SHARE = 0.2f;    // what 1261781 leaves of an Onslaught hit
 }
 
@@ -366,6 +365,7 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
     void Reset() override
     {
         _Reset();
+        me->SetCombatReach(NALORAKK_COMBAT_REACH);
         me->SetPowerType(POWER_ENERGY);
         me->SetMaxPower(POWER_ENERGY, MAX_ENERGY);
         me->SetPower(POWER_ENERGY, 0);
@@ -546,6 +546,7 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
         if (!tank)
             return;
         _barrierZuljarra = zuljarra->GetGUID();
+        _barrierRaised = false;
         // A victim out of the arena (a wiped party running back) gets no leap: she raises the barrier where she stands.
         if (me->GetExactDist2d(tank) > BARRIER_MAX_TANK_RANGE)
         {
@@ -571,11 +572,8 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
 
     static bool IsBehindBarrier(Unit const* nalorakk, Unit const* zuljarra, Unit const* player)
     {
-        if (zuljarra->GetExactDist2d(player) > BARRIER_RANGE)
-            return false;
-        float const away = zuljarra->GetAbsoluteAngle(nalorakk) + float(M_PI);
-        float const off = Position::NormalizeOrientation(zuljarra->GetAbsoluteAngle(player) - away);
-        return std::min(off, 2.0f * float(M_PI) - off) <= BARRIER_HALF_ARC;
+        return NalorakkMythicCycle::IsCovered(nalorakk->GetPositionX(), nalorakk->GetPositionY(), zuljarra->GetPositionX(), zuljarra->GetPositionY(),
+            player->GetPositionX(), player->GetPositionY());
     }
 
     // Before each Onslaught hit: the players behind Zul'jarra's barrier carry 1261781, the others lose it; \a last
@@ -583,16 +581,22 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
     void UpdateBarrier(bool last)
     {
         Creature* zuljarra = ObjectAccessor::GetCreature(*me, _barrierZuljarra);
-        bool const raised = zuljarra && zuljarra->HasAura(SPELL_DEFENSIVE_STANCE) && !last;
+        // Defensive Stance outlasts the last hit by a tenth of a second: a world update that takes seconds ends it ahead of the hits it
+        // was raised for, so once a hit found it up it holds to the last one.
+        _barrierRaised = _barrierRaised || (zuljarra && zuljarra->HasAura(SPELL_DEFENSIVE_STANCE));
+        bool const raised = zuljarra && _barrierRaised && !last;
+        if (last)
+            _barrierRaised = false;
         std::string behind;
         for (MapReference const& ref : me->GetMap()->GetPlayers())
         {
             Player* player = ref.GetSource();
             if (raised && player->IsAlive() && IsBehindBarrier(me, zuljarra, player))
             {
+                // The barrier covers whoever stands behind it: a cast on a player she cannot see (Prowl, Stealth) would fail.
                 if (!player->HasAura(SPELL_DEFENSIVE_STANCE_BEHIND))
-                    zuljarra->CastSpell(player, SPELL_DEFENSIVE_STANCE_BEHIND, TRIGGERED_FULL_MASK);
-                behind += Trinity::StringFormat("{}{}", behind.empty() ? "" : ", ", player->GetName());
+                    zuljarra->AddAura(SPELL_DEFENSIVE_STANCE_BEHIND, player);
+                behind += Trinity::StringFormat("{}{}{}", behind.empty() ? "" : ", ", player->GetName(), player->HasAura(SPELL_DEFENSIVE_STANCE_BEHIND) ? "" : " (not covered)");
             }
             else
                 player->RemoveAurasDueToSpell(SPELL_DEFENSIVE_STANCE_BEHIND);
@@ -777,8 +781,8 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
         hit.Kind = Target::Aoe;
         hit.HitInterval = OnslaughtHitInterval;
         hit.DamageShare = BARRIER_DAMAGE_SHARE;
-        Spell const* const current = me->GetCurrentSpell(CURRENT_GENERIC_SPELL);
-        if (current && current->GetSpellInfo()->Id == SPELL_OVERWHELMING_ONSLAUGHT && current->getState() == SPELL_STATE_PREPARING)
+        Spell const* const current = me->FindCurrentSpellBySpellId(SPELL_OVERWHELMING_ONSLAUGHT);
+        if (current && current->getState() == SPELL_STATE_PREPARING)
         {
             hit.Due = Milliseconds(std::max<int32>(0, current->GetTimer()));
             hit.FirstHit = OnslaughtHitInterval;
@@ -815,6 +819,7 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
                     cast.SpellId = SPELL_ECHOING_MAUL;
                     cast.Kind = Target::Random;
                     cast.HitSpellId = SPELL_ECHOING_MAUL_DAMAGE;
+                    cast.Targets = MARKS_PER_CAST;
                     break;
                 case Cast::OverwhelmingOnslaught:
                     cast.SpellId = SPELL_OVERWHELMING_ONSLAUGHT;
@@ -824,6 +829,7 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
                     cast.FirstHit = OnslaughtHitInterval;
                     cast.HitInterval = OnslaughtHitInterval;
                     cast.DamageShare = BARRIER_DAMAGE_SHARE;
+                    cast.CoverComesWithCast = true;
                     break;
                 case Cast::ForcefulSlam:
                     cast.SpellId = SPELL_FORCEFUL_SLAM;
@@ -1153,6 +1159,7 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
 private:
     bool _defeated = false;
     bool _furyActive = false;
+    bool _barrierRaised = false;       // Defensive Stance was up at a hit of the running Onslaught
     bool _mythic = false;
     bool _holding = false;             // rooted and not swinging (UpdateHold)
     Milliseconds _sincePull = 0ms;      // Mythic: the fight's time, the cycle's clock
@@ -1240,19 +1247,22 @@ class spell_nalorakk_echo_echoing_maul : public SpellScript
 // 1242887 - Echoing Maul (the area damage): logs who it hits.
 class spell_nalorakk_echoing_maul_damage : public SpellScript
 {
-    void LogTargets(std::list<WorldObject*>& targets)
+    void FilterTargets(std::list<WorldObject*>& targets)
     {
+        // The area search adds each member's combat reach to the radius.
+        WorldLocation const* dest = GetExplTargetDest();
+        if (dest)
+            targets.remove_if([dest](WorldObject const* target) { return !NalorakkMythicCycle::MaulStrikes(target->GetExactDist2d(*dest)); });
         std::string names;
         for (WorldObject const* target : targets)
             names += Trinity::StringFormat("{}{}", names.empty() ? "" : ", ", target->GetName());
-        WorldLocation const* dest = GetExplTargetDest();
         TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Echoing Maul {} by {} at ({:.1f}, {:.1f}) hits {}: {}", GameTime::GetGameTimeMS(), GetCaster()->GetInstanceId(), uint32(SPELL_ECHOING_MAUL_DAMAGE), GetCaster()->GetName(),
             dest ? dest->GetPositionX() : 0.0f, dest ? dest->GetPositionY() : 0.0f, uint32(targets.size()), names);
     }
 
     void Register() override
     {
-        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_nalorakk_echoing_maul_damage::LogTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_nalorakk_echoing_maul_damage::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
     }
 };
 

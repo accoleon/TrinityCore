@@ -1,0 +1,96 @@
+== run11: seconds per party
+party | Hoardmonger kill time | its death to first Sentinel pull | Sentinel kill time | its death to first Nalorakk pull
+va | 157 | 705 | 200 | 411
+vb | 187 | 697 | 167 | 372
+vc | 172 | 662 | 201 | 378
+vd | 176 | 724 | 187 | 399
+ve | 163 | 669 | 173 | 366
+vf | 163 | 1006 | 194 | 381
+wa | - | - | - | -
+wb | 265 | - | - | -
+wc | 252 | - | - | -
+wd | 273 | - | - | -
+we | 268 | - | - | -
+wf | 261 | - | - | -
+== run11 +20 Hoardmonger kill time: 167 (157-187) n=6
+== run11 +20 Hoardmonger death to Sentinel pull: 701 (662-1006) n=6
+== run11 +20 Sentinel kill time: 190 (167-201) n=6
+== run11 +20 Sentinel death to Nalorakk pull: 379 (366-411) n=6
+== run11 +24 Hoardmonger kill time: 265 (252-273) n=5
+== run11 +24 Hoardmonger death to Sentinel pull: -
+== run11 +24 Sentinel kill time: -
+== run11 +24 Sentinel death to Nalorakk pull: -
+== run11: per party
+party | level | end s | finished in time | Hoardmonger pulled s / killed on pull | Sentinel pulls / killed on pull (s) | Nalorakk pulls / least health left % | forces | deaths | wipes | wipes at, where (killer of most)
+va | +20 | 2500 | no | 595 / 1 | 1 / 1 (1657) | 2 / 52 | 860 | 8 | 1 | 2197 Nalorakk
+vb | +20 | 2500 | no | 570 / 1 | 1 / 1 (1621) | 2 / 45 | 842 | 12 | 2 | 2134 Nalorakk; 2389 Nalorakk
+vc | +20 | 2500 | no | 721 / 1 | 1 / 1 (1756) | 2 / 55 | 913 | 8 | 1 | 2287 Nalorakk
+vd | +20 | 2500 | no | 503 / 1 | 1 / 1 (1589) | 3 / 49 | 867 | 11 | 2 | 2127 Nalorakk; 2348 Nalorakk
+ve | +20 | 2500 | no | 539 / 1 | 1 / 1 (1543) | 2 / 40 | 856 | 12 | 2 | 2061 Nalorakk; 2337 Nalorakk
+vf | +20 | 2500 | no | 577 / 1 | 1 / 1 (1940) | 1 / 54 | 888 | 9 | 2 | 1167 trash before Sentinel (Frigid Mauler); 2462 Nalorakk
+wa | +24 | 1402 | no | 1150 / - | 0 / - | 0 / - | 333 | 18 | 3 | 158 trash before Hoardmonger (Territorial Matriarch); 621 trash before Hoardmonger (Spirit of Hunger); 1387 Hoardmonger
+wb | +24 | 2500 | no | 739 / 2 | 0 / - | 0 / - | 557 | 12 | 2 | 1041 Hoardmonger; 1915 trash before Sentinel (Terra Rumbler)
+wc | +24 | 2368 | no | 945 / 2 | 0 / - | 0 / - | 557 | 15 | 3 | 138 trash before Hoardmonger (Keen-Eyed Striker); 1151 Hoardmonger; 2353 trash before Sentinel (Avatar of Determination)
+wd | +24 | 2444 | no | 1266 / 2 | 0 / - | 0 / - | 481 | 19 | 3 | 561 trash before Hoardmonger (Keen-Eyed Striker); 1472 Hoardmonger; 2429 trash before Sentinel (Avatar of Determination)
+we | +24 | 2500 | no | 737 / 1 | 0 / - | 0 / - | 571 | 12 | 2 | 1596 trash before Sentinel (Glacial Revenant); 2058 trash before Sentinel (Frigid Mauler)
+wf | +24 | 2500 | no | 861 / 1 | 0 / - | 0 / - | 575 | 13 | 2 | 1839 trash before Sentinel (Terra Rumbler); 2260 trash before Sentinel (Avatar of Determination)
+== run11 +20 (6 parties): finished in time 0
+ Hoardmonger pulled: parties 6 killed 6 pulls 6 ; pulled s 573 (503-721) n=6
+ Sentinel pulled 6 killed 6 on pull [1, 1, 1, 1, 1, 1] pulls 6
+ Nalorakk pulled 6 killed 0 pulls 12 health left % ['va 52', 'vb 45', 'vc 55', 'vd 49', 've 40', 'vf 54']
+ forces 864 (842-913) n=6 total 5226
+ deaths 10 (8-12) n=6 total 60
+ wipes 2 (1-2) n=6 total 10
+== run11 +24 (6 parties): finished in time 0
+ Hoardmonger pulled: parties 6 killed 5 pulls 9 ; pulled s 903 (737-1266) n=6
+ Sentinel pulled 0 killed 0 on pull [] pulls 0
+ Nalorakk pulled 0 killed 0 pulls 0 health left % []
+ forces 557 (333-575) n=6 total 3074
+ deaths 14 (12-19) n=6 total 89
+ wipes 2 (2-3) n=6 total 15
+== run11 +20: per stretch, wipes and deaths by killing blow
+ Nalorakk: wipes 9, deaths 47
+    14  Echo of Nalorakk 1242887
+    13  Nalorakk 1297793
+     9  Nalorakk 1242887
+     6  Echo of Nalorakk 1255577
+     3  Nalorakk 1297797
+     2  Echo of Nalorakk 1243408
+ trash before Hoardmonger: wipes 0, deaths 2
+     1  Thornclaw Gatherer 0
+     1  Curious Yearling 0
+ trash before Nalorakk: wipes 0, deaths 3
+     2  Grizzled Warbringer 1247030
+     1  Loa Speaker Nanea 1247367
+ trash before Sentinel: wipes 1, deaths 8
+     3  Glacial Revenant 1239871
+     1  Terra Rumbler 1296519
+     1  Avatar of Determination 0
+     1  Frigid Mauler 0
+     1  Glacial Revenant 0
+     1  Terra Rumbler 0
+== run11 +24: per stretch, wipes and deaths by killing blow
+ Hoardmonger: wipes 4, deaths 19
+     7  The Hoardmonger 1235125
+     5  The Hoardmonger 1234734
+     4  The Hoardmonger 1245593
+     3  The Hoardmonger 1234846
+ trash before Hoardmonger: wipes 4, deaths 30
+     7  Spirit of Hunger 1238725
+     6  Keen-Eyed Striker 1238439
+     6  Spirit of Hunger 0
+     4  Territorial Matriarch 0
+     2  Keen-Eyed Striker 0
+     2  Thornclaw Gatherer 0
+     2  Thornclaw Gatherer 1297701
+     1  Curious Yearling 0
+ trash before Sentinel: wipes 7, deaths 40
+     8  Glacial Revenant 1239871
+     7  Avatar of Determination 1240280
+     6  Terra Rumbler 0
+     5  Avatar of Determination 1241464
+     4  Terra Rumbler 1296519
+     4  Frigid Mauler 0
+     3  Avatar of Determination 0
+     2  Frostfang 0
+     1  Glacial Revenant 0

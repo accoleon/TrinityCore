@@ -18,6 +18,7 @@
 #ifndef DEF_NALORAKK_MYTHIC_CYCLE_H
 #define DEF_NALORAKK_MYTHIC_CYCLE_H
 
+#include <cmath>
 #include "Define.h"
 #include "Duration.h"
 #include <array>
@@ -100,6 +101,33 @@ constexpr int32 EnergyAt(Milliseconds sincePull, int32 maxEnergy = 100)
     if (sinceFury < 0)
         sinceFury += period;
     return int32(sinceFury * maxEnergy / period);
+}
+
+// Echoing Maul's hit strikes the members whose centre is within this of the area's: in the logged kills none of the 34 members
+// 8.5 to 9.5 yd from the nearest area's centre was struck, so a member's own reach does not count.
+constexpr float MaulRadius = 8.0f;
+
+constexpr bool MaulStrikes(float centreYd) { return centreYd <= MaulRadius; }
+
+// Zul'jarra's barrier against Overwhelming Onslaught: a cone that opens away from Nalorakk from BarrierFront yards in front of
+// her, BarrierHalfArc each side, as far as BarrierRange from her. In the logged kills the members stand on her or up to 2.9 yd
+// nearer Nalorakk, inside melee reach of him, and take the covered hit there; one 3.8 yd nearer took the full one.
+constexpr float BarrierFront = 3.5f;
+constexpr float BarrierHalfArc = 1.0471976f;
+constexpr float BarrierRange = 20.0f;
+
+inline bool IsCovered(float bossX, float bossY, float zuljarraX, float zuljarraY, float x, float y)
+{
+    float const lineX = zuljarraX - bossX;
+    float const lineY = zuljarraY - bossY;
+    float const line = std::hypot(lineX, lineY);
+    if (std::hypot(x - zuljarraX, y - zuljarraY) > BarrierRange || line <= 0.0f)
+        return false;
+    float const fromTipX = x - zuljarraX + lineX / line * BarrierFront;
+    float const fromTipY = y - zuljarraY + lineY / line * BarrierFront;
+    float const along = (fromTipX * lineX + fromTipY * lineY) / line;
+    float const aside = std::fabs(fromTipX * lineY - fromTipY * lineX) / line;
+    return along >= 0.0f && std::atan2(aside, along) <= BarrierHalfArc;
 }
 }
 

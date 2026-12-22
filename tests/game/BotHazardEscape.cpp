@@ -828,3 +828,102 @@ TEST_CASE("A cast that lands its area at some members sends all but the caster's
     REQUIRE_FALSE(BotHazard::MembersWalkApart(0, false));
     REQUIRE_FALSE(BotHazard::MembersWalkApart(2000, true));
 }
+
+TEST_CASE("BotHazard carried drop: a still shape's own clearance lets the drops lie side by side", "[BotHazardEscape]")
+{
+    BotHazard::CarriedQuery query;
+    query.Base.Clearance = 3.0f;
+    BotHazard::EscapeShape drop;
+    drop.Radius = 9.5f;
+    query.Base.Shapes = { drop };
+    CHECK_FALSE(BotHazard::IsCarriedSpotSafe(query, 10.7f, 0.0f));
+    query.Base.Shapes[0].Clearance = 1.0f;
+    CHECK(BotHazard::IsCarriedSpotSafe(query, 10.7f, 0.0f));
+    CHECK_FALSE(BotHazard::IsCarriedSpotSafe(query, 10.4f, 0.0f));
+}
+
+TEST_CASE("BotHazard carried drop: past the away cap the shorter walk wins", "[BotHazardEscape]")
+{
+    // The target the drop later charges stands 14 yd west of the bearer.
+    BotHazard::CarriedQuery query;
+    query.HasAway = true;
+    query.AwayX = -14.0f;
+    BotHazard::EscapeChoice const uncapped = BotHazard::ChooseCarriedSpot(query);
+    REQUIRE_FALSE(uncapped.Safe.empty());
+    query.AwayCapYd = 22.0f;
+    BotHazard::EscapeChoice const capped = BotHazard::ChooseCarriedSpot(query);
+    REQUIRE_FALSE(capped.Safe.empty());
+    CHECK(capped.Safe.front().Travel <= 10.5f);
+    CHECK(std::hypot(capped.Safe.front().X + 14.0f, capped.Safe.front().Y) >= 17.9f);
+}
+
+TEST_CASE("BotHazard: an announced impact's circle is ground a walk goes round", "[BotHazard]")
+{
+    BotHazard::Hazard impact;
+    impact.HasPoint = true;
+    impact.Radius = 6.0f;
+    impact.LandsAtMs = 5000;
+    REQUIRE(BotHazard::IsImpactGround(impact));
+    BotHazard::Hazard point = impact;
+    point.LandsAtMs = 0;
+    REQUIRE_FALSE(BotHazard::IsImpactGround(point));
+    BotHazard::Hazard line = impact;
+    line.HalfWidth = 2.0f;
+    REQUIRE_FALSE(BotHazard::IsImpactGround(line));
+    BotHazard::Hazard cone = impact;
+    cone.Frontal = true;
+    REQUIRE_FALSE(BotHazard::IsImpactGround(cone));
+}
+
+TEST_CASE("ChooseCarriedSpot finds the pocket the rings step over", "[BotHazard]")
+{
+    // Areas on a 13 yd lattice round the bot with one left out: the free pocket there is about 3 yd wide.
+    BotHazard::CarriedQuery query;
+    query.Base.Clearance = 1.0f;
+    query.MaxTravel = 24.0f;
+    float const pocketX = 13.0f;
+    float const pocketY = 13.0f;
+    for (int32 i = -3; i <= 3; ++i)
+        for (int32 j = -3; j <= 3; ++j)
+            if (i != 1 || j != 1)
+                query.Base.Shapes.push_back(Ground(float(i) * 13.0f, float(j) * 13.0f, 10.5f));
+    BotHazard::EscapeChoice const choice = BotHazard::ChooseCarriedSpot(query);
+    REQUIRE_FALSE(choice.Safe.empty());
+    for (BotHazard::EscapeSpot const& spot : choice.Safe)
+    {
+        REQUIRE(std::hypot(spot.X - pocketX, spot.Y - pocketY) < 3.0f);
+        REQUIRE(BotHazard::IsCarriedSpotSafe(query, spot.X, spot.Y));
+    }
+}
+
+TEST_CASE("BotHazard: an area that strikes by centre is counted without the player's reach", "[BotHazard]")
+{
+    BotHazard::SpellAreaRow row;
+    REQUIRE(row.CountedRadius(8.0f) == 8.0f);
+    row.ByCentre = true;
+    // The escapes add the 1.5 yd of reach back: 8 yd from the area's centre.
+    REQUIRE(row.CountedRadius(8.0f) == 6.5f);
+    REQUIRE(row.CountedRadius(1.0f) == 0.0f);
+}
+
+TEST_CASE("Escape: a walk through the area of a cast about to end comes after every other", "[bothazard]")
+{
+    // A melee dealer in a small reach at the origin; its boss stands 14 yd east, a creature between them ends its cast in a moment.
+    BotHazard::EscapeQuery query;
+    query.HasVictim = true;
+    query.VictimX = 14.0f;
+    query.HoldLimit = 40.0f;
+    query.PreferMin = 0.0f;
+    query.HasPreferDisk = true;
+    query.PreferDiskX = 14.0f;
+    query.PreferDiskRadius = 5.0f;
+    query.Shapes.push_back({ 0.0f, 0.0f, 3.0f });
+    BotHazard::EscapeShape area{ 9.0f, 0.0f, 8.0f };
+    area.StrikesInSec = 0.35f;
+    query.Shapes.push_back(area);
+    BotHazard::EscapeChoice const waits = BotHazard::ChooseEscapeSpot(query);
+    REQUIRE_FALSE(waits.Safe.empty());
+    float const yd = std::hypot(waits.Safe.front().X, waits.Safe.front().Y);
+    float const share = std::min(1.0f, 7.0f * 0.35f / yd);
+    CHECK(std::hypot(waits.Safe.front().X * share - 9.0f, waits.Safe.front().Y * share) >= 8.0f);
+}

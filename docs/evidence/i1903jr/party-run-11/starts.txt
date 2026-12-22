@@ -1,0 +1,8 @@
+{'far': 18, 'walk': 4, 'area': 3, 'walk_and_damage': 2} deaths within 60 s of them {'far': 5, 'walk': 5, 'area': 4, 'walk_and_damage': 0} per party {'va': 1, 'vb': 1, 'vc': 3, 'vd': 2, 'vf': 4, 'wa': 3, 'wb': 2, 'wc': 1, 'wd': 3, 'we': 4, 'wf': 3}
+first damage spell [(378597, 2), (1310088, 2), (1310209, 1)]
+spawns [((11000508, 'far'), 4), ((12195052, 'far'), 4), ((11000528, 'far'), 3), ((11000504, 'far'), 3), ((12195069, 'far'), 3), ((11000565, 'area'), 2), ((11000508, 'walk'), 1), ((11000528, 'walk'), 1), ((11000565, 'far'), 1), ((11000565, 'walk'), 1)]
+  wa  582 Tuflashor    Spirit of Hunger:11000565 deaths60=5 first=[]
+  wd  534 Tretrarrei   Spirit of Hunger:11000593 deaths60=4 first=[1310209]
+  we 1540 Tretrarrei   Glacial Revenant:12195069 deaths60=3 first=[]
+  wd 2153 Tretrarrei   Frigid Mauler:12195052 deaths60=2 first=[]
+walk starts by spawn [((11000508, 'walk'), 1), ((11000528, 'walk'), 1), ((11000565, 'walk'), 1), ((12195040, 'with damage'), 1), ((12195052, 'walk'), 1), ((12195052, 'with damage'), 1)]

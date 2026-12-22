@@ -257,6 +257,20 @@ namespace BotDefensivePlan
     /// Milliseconds until the next hit of \a hits on \a member that deals \a leastDamage or more; -1 with none.
     int32 NextTankHitMs(std::vector<TankHit> const& hits, ObjectGuid const& member, float leastDamage, uint32 nowMs);
 
+    /// One hit a boss script declares ahead of time that lands on players it picks at random.
+    struct DeclaredHit
+    {
+        uint32 InMs = 0;                // until it lands
+        bool Own = false;               // the member is one of those picked (it carries the mark)
+        float Pct = 0.0f;               // `Own`: its damage in percent of the member's maximum health, before absorbs
+    };
+
+    /// The hardest of \a hits on the member itself that lands within \a withinMs, in percent of its maximum health; 0 with none.
+    float MarkedHitPct(std::vector<DeclaredHit> const& hits, uint32 withinMs);
+
+    /// Milliseconds until the first of \a hits that is or can be aimed at the member; -1 with none.
+    int32 NextRandomHitMs(std::vector<DeclaredHit> const& hits);
+
     /// Milliseconds until the next of \a bursts begins, 0 while one runs, -1 with none left.
     int32 NextBurstMs(std::vector<BurstWindow> const& bursts, uint32 nowMs);
 

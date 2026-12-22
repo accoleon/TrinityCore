@@ -78,12 +78,20 @@ namespace BotPrePull
     }
 
     /// A member further than AWAY_YD from the puller (about the walk the countdown covers) is waited for before the countdown, at most
-    /// AWAY_WAIT_MS (a 240 yd walk back from an errand).
+    /// AWAY_WAIT_MS from when it last came closer (`ComesCloser`): a boss's door closes on whoever is still outside.
     inline constexpr float AWAY_YD = 45.0f;
     inline constexpr uint32 AWAY_WAIT_MS = 35000;
     inline bool AwaitsMember(bool counting, float farthestYd, uint32 waitedMs)
     {
         return !counting && farthestYd > AWAY_YD && waitedMs < AWAY_WAIT_MS;
+    }
+
+    /// Whether the farthest member, \a farthestYd away, has come closer than the nearest it was during the wait (\a nearestYd) by a stretch
+    /// that shows it is on its way.
+    inline constexpr float AWAY_STEP_YD = 20.0f;
+    inline bool ComesCloser(float farthestYd, float nearestYd)
+    {
+        return farthestYd <= nearestYd - AWAY_STEP_YD;
     }
 
     /// Whether \a nowMs is in the time the openers are cast in: from the countdown's start to two seconds past the openers'

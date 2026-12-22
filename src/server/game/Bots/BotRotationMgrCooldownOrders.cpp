@@ -1839,6 +1839,42 @@ int32 BotRotationMgr::ReflectableThrowMs(Player* bot) const
     return BotDefensivePlan::NextBurstMs(bursts, GameTime::GetGameTimeMS());
 }
 
+std::vector<BotDefensivePlan::DeclaredHit> BotRotationMgr::DeclaredRandomHits(Player* bot) const
+{
+    std::vector<BotDefensivePlan::DeclaredHit> out;
+    if (!bot->IsInCombat())
+        return out;
+    std::vector<Unit*> enemies;
+    AddTimelineCasters(bot, bot->GetMap(), enemies);
+    float const maxHealth = float(std::max<uint64>(1, bot->GetMaxHealth()));
+    for (Unit* const enemy : enemies)
+    {
+        std::vector<ScriptedCastTimeline::UpcomingCast> casts;
+        dynamic_cast<ScriptedCastTimeline const*>(enemy->ToCreature()->AI())->GetUpcomingCasts(casts);
+        Difficulty const difficulty = enemy->GetMap()->GetDifficultyID();
+        for (ScriptedCastTimeline::UpcomingCast const& cast : casts)
+        {
+            bool const own = cast.Unit == bot->GetGUID();
+            if (!own && (!cast.Unit.IsEmpty() || cast.Kind != ScriptedCastTimeline::Target::Random || cast.Targets < 2))
+                continue;
+            SpellInfo const* const info = sSpellMgr->GetSpellInfo(cast.SpellId, difficulty);
+            SpellInfo const* const hit = cast.HitSpellId ? sSpellMgr->GetSpellInfo(cast.HitSpellId, difficulty) : info;
+            if (!info || !hit)
+                continue;
+            BotDefensivePlan::DeclaredHit declared;
+            declared.InMs = uint32(std::max<int64>(0, (cast.Due + cast.FirstHit).count())) + uint32(std::max<int32>(0, int32(info->CalcCastTime())));
+            declared.Own = own;
+            if (own)
+            {
+                bool learned = false;
+                declared.Pct = EstimateHitDamage(enemy, hit, bot, nullptr, learned, declared.InMs) * 100.0f / maxHealth;
+            }
+            out.push_back(declared);
+        }
+    }
+    return out;
+}
+
 int32 BotRotationMgr::RaidDamageMs(Player* bot) const
 {
     Group const* const group = bot->GetGroup();

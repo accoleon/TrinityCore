@@ -795,3 +795,17 @@ TEST_CASE("Burst windows: the time to the next burst", "[botdefensive]")
     CHECK(BotDefensivePlan::NextBurstMs(bursts, 54401) == -1);
     CHECK(BotDefensivePlan::NextBurstMs({}, 0) == -1);
 }
+
+TEST_CASE("BotDefensivePlan: a mark on the member and the next hit at members picked at random", "[BotResourceOrders]")
+{
+    using BotDefensivePlan::DeclaredHit;
+    std::vector<DeclaredHit> const hits = { { 29000, false, 0.0f }, { 1800, true, 105.0f }, { 54000, false, 0.0f } };
+    CHECK(BotDefensivePlan::MarkedHitPct(hits, 2000) == 105.0f);
+    CHECK(BotDefensivePlan::MarkedHitPct(hits, 1500) == 0.0f);
+    // The next cast picks its targets later: no hit on the member yet, but the hit it keeps a short defensive for.
+    std::vector<DeclaredHit> const later = { { 29000, false, 0.0f } };
+    CHECK(BotDefensivePlan::MarkedHitPct(later, 60000) == 0.0f);
+    CHECK(BotDefensivePlan::NextRandomHitMs(hits) == 1800);
+    CHECK(BotDefensivePlan::NextRandomHitMs(later) == 29000);
+    CHECK(BotDefensivePlan::NextRandomHitMs({}) == -1);
+}

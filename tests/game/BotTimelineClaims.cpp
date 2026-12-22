@@ -274,3 +274,11 @@ TEST_CASE("Timeline driver: a boss's spell is a boss ability even when it is not
     REQUIRE(view().Driver == 0);
     CHECK_FALSE(view().ByAbility);
 }
+
+TEST_CASE("BotHealProjectMath: the time to leave an announced impact", "[BotTimeline]")
+{
+    // 7.5 yd wide, 3 yd from its centre at 7 yd a second: half a second to react and 5.5 yd.
+    CHECK(BotHealProjectMath::CircleLeaveMs(3.0f, 7.5f, 7.0f) == Catch::Approx(1285.0).margin(2.0));
+    CHECK(BotHealProjectMath::CircleLeaveMs(8.0f, 7.5f, 7.0f) == 0);
+    CHECK(BotHealProjectMath::CircleLeaveMs(3.0f, 7.5f, 0.0f) == 0);
+}

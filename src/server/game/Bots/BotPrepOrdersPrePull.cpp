@@ -152,12 +152,18 @@ bool BotPrepOrders::PrePullHolds(BotInstanceController& controller, Player* bot,
         if (farthestYd <= BotPrePull::AWAY_YD)
             prePull.AwayBoss.Clear();
         bool const waiting = prePull.AwayBoss == boss->GetGUID();
+        if (waiting && BotPrePull::ComesCloser(farthestYd, prePull.AwayNearestYd))
+        {
+            prePull.AwayMs = now ? now : 1;
+            prePull.AwayNearestYd = farthestYd;
+        }
         if (BotPrePull::AwaitsMember(prePull.Boss == boss->GetGUID() && prePull.EndMs, farthestYd, waiting ? getMSTimeDiff(prePull.AwayMs, now) : 0))
         {
             if (!waiting)
             {
                 prePull.AwayBoss = boss->GetGUID();
                 prePull.AwayMs = now ? now : 1;
+                prePull.AwayNearestYd = farthestYd;
                 RunRow("pull", "prepull", bot, run.Group, run.InstanceId).Str("result", "waits_for_member").UInt("entry", boss->GetEntry())
                     .Str("name", boss->GetName()).Str("member", farthest->GetName()).Real("yd", farthestYd).Emit();
             }

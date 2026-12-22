@@ -139,6 +139,12 @@ namespace BotHealProjectMath
         return LEAVE_REACTION_MS + uint32((std::min(side, radius - distance) + LEAVE_CLEAR_YD) / speed * 1000.0f);
     }
 
+    /// The same for a circle \a radius wide, \a distance from its centre: straight out.
+    inline uint32 CircleLeaveMs(float distance, float radius, float speed)
+    {
+        return distance > radius || speed <= 0.0f ? 0 : LEAVE_REACTION_MS + uint32((radius - distance + LEAVE_CLEAR_YD) / speed * 1000.0f);
+    }
+
     /// Whether the next hit of \a hitPct (% of maximum health, on the health scale), if it falls on a member at \a nowPct, kills it.
     inline bool NextHitKills(float nowPct, float hitPct)
     {

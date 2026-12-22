@@ -363,14 +363,17 @@ bool BotAI::UpdateTankAtOrder()
     }
     _cleaveSpot.Has = false;
     MotionMaster* const motion = me->GetMotionMaster();
-    if (!rooted && !inHazard && away > 1.5f)
+    // Under a cover rule the tank's place round the boss (`UpdateTankCoverHold`) is the finer one: near the spot it stays there.
+    BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(me);
+    float const arrivedYd = policy && !policy->Covers.empty() && policy->Arena.Radius > 0.0f ? 8.0f : 1.5f;
+    if (!rooted && !inHazard && away > arrivedYd)
     {
         if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE)
             motion->Remove(CHASE_MOTION_TYPE);
         EncounterMoveTo(mine->Tank.X, mine->Tank.Y, EncounterSpotFloor(me, mine->Tank.X, mine->Tank.Y), "tank_at");
         return true;
     }
-    if (away <= 1.5f && mine->State == BotOrder::OrderState::Accepted)
+    if (away <= arrivedYd && mine->State == BotOrder::OrderState::Accepted)
         if (BotControllerRef const controller = BotControllerRef::OfObject(me))
             BotTankOrders::Fire(*controller, mine->Id, me->GetMap());
     MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);

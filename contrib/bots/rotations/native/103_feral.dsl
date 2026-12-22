@@ -23,6 +23,9 @@ when assigned_dispel_spell == 2782 and ready(2782) and not (group_members < 10 a
 # defensive standing (Nalorakk's Echoing Maul mark, an Overwhelming Onslaught): the Cat Form row brings it back on the next global
 # cooldown, after the hit. The reference Feral (Rq8vjW6TXLaMwYPA#1, +24) shifts 0.9 to 1.4 s before the hit at 6 of its 7 marks.
 when in_combat and knows(5487) and ready(5487) and group_members < 10 and not has_aura(5487) and not has_aura(22812) and not has_aura(61336) and projected_loss_pct(1400) >= 80 -> cast 5487 self
+# A mark on the druid itself is known to land: it takes Bear Form two seconds ahead, more than one global cooldown, so a Shred pressed
+# before does not run past the hit.
+when in_combat and knows(5487) and ready(5487) and group_members < 10 and not has_aura(5487) and not has_aura(22812) and not has_aura(61336) and marked_hit_pct(2000) >= 60 -> cast 5487 self
 # The same, with Frenzied Regeneration 22842 ready to follow it, on a hit that would leave the druid at 35 percent or less of its health
 # (Spoiled Supplies' throws), ahead of the defensives, which are kept for the hits on the whole party (`party_hit_ms(60)`).
 when in_combat and knows(5487) and ready(5487) and knows(22842) and ready(22842) and group_members < 10 and not has_aura(5487) and not has_aura(22812) and not has_aura(61336) and projected_loss_pct(1400) >= 20 and projected_hp_pct <= 35 and (party_hit_ms(60) < 0 or party_hit_ms(60) > 3000) -> cast 5487 self
@@ -80,9 +83,9 @@ when knows(1261867) and ready(1261867) and in_combat and group_members >= 2 and 
 when knows(449193) and knows(106839) and ready(106839) and in_combat and victim and boss_fight and group_members < 10 and has_aura(5487) and target_distance > 5 and target_distance <= 13 and not interrupts_short and (raid_damage_ms < 0 or raid_damage_ms > 25000) and not (ready(22842) and (self_hp_pct <= 40 or aura_lowest_pct <= 25)) and projected_loss_pct(900) < 30 -> cast 106839 victim
 # Fluid Form: Rake is cast from any form and shifts into Cat Form, which saves Cat Form's own global cooldown. Neither it nor Cat Form
 # leaves Bear Form in the last second before the hit it was taken for.
-when knows(449193) and knows(1822) and ready(1822) and in_combat and victim and target_distance <= 5 and not own_aura_up(768) and affordable(1822) and not (has_aura(5487) and projected_loss_pct(900) >= 20) -> cast 1822 victim
+when knows(449193) and knows(1822) and ready(1822) and in_combat and victim and target_distance <= 5 and not own_aura_up(768) and affordable(1822) and not (has_aura(5487) and (projected_loss_pct(900) >= 20 or marked_hit_pct(2500) >= 1)) -> cast 1822 victim
 # step 3: 768 Cat Form
-when knows(768) and self_level >= 10 and ready(768) and in_combat and not own_aura_up(768) and not (has_aura(5487) and projected_loss_pct(900) >= 20) -> cast 768
+when knows(768) and self_level >= 10 and ready(768) and in_combat and not own_aura_up(768) and not (has_aura(5487) and (projected_loss_pct(900) >= 20 or marked_hit_pct(2500) >= 1)) -> cast 768
 # step 4: 5217 Tiger's Fury (on cooldown; Killing Strikes makes the first one after entering combat give Ravage)
 # Tiger's Fury and Incarnation wait for the chained gather's pack to stack (`pack_stacked(8, 60)`: 60 percent of the creatures
 # fighting the party within 8 yd of the tank or of the target; both outlast the last arrivals), and in a small fight with a

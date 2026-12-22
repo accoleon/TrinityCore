@@ -853,8 +853,8 @@ private:
     /// every half second; stops it once it stands within \a keepYd.
     /// \a startYd (0: \a keepYd): a bot not walking in already stays while it is this near.
     void MoveIntoSoak(WorldObject const* centre, float offsetYd, float keepYd, float startYd = 0.0f, bool straight = false);
-    /// The lasting ground areas in the shared hazard scan (area triggers and dynamic objects that stand still) but \a except, each as
-    /// far as it reaches this bot.
+    /// The lasting ground areas in the shared hazard scan (area triggers and dynamic objects that stand still) but \a except, and the
+    /// circles of the announced impacts still to land, each as far as it reaches this bot.
     std::vector<BotGroundWalk::Disk> LastingGround(WorldObject const* except) const;
 public:
     /// The next leg of a walk to (\a x, \a y) in a dungeon fight that goes round the lasting ground areas on the straight line:

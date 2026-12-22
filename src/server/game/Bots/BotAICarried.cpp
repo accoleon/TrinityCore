@@ -16,6 +16,7 @@
  */
 
 #include "BotAIInternal.h"
+#include "BotEncounterCover.h"
 
 namespace
 {
@@ -396,11 +397,19 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
 
     // Past the area's radius plus a member's combat reach, this much more: members move while the aura runs.
     constexpr float CARRIED_CLEARANCE = 3.0f;
+    // The same for the areas of the creatures the earlier drops left: they stand still, so the drops can lie side by side.
+    constexpr float CARRIED_DROP_CLEARANCE = 1.0f;
+    // A drop this far from the target its creature later charges leaves room to block it: past that the shorter walk wins.
+    constexpr float CARRIED_CHARGE_AWAY_YD = 22.0f;
     // Kept off the aura's remaining time when sizing how far the bot can still walk (tick and path start).
     constexpr int32 CARRIED_REACTION_MS = 400;
     // Inside the healer's reach by this much.
     constexpr float CARRIED_HEAL_RANGE_MARGIN = 3.0f;
     constexpr float CARRIED_MEMBER_RANGE = 60.0f;
+    // The ground from a boss with a cover past its tank: the cover's leap and the throw end about this far out.
+    constexpr float CARRIED_LANE_YD = 24.0f;
+    constexpr float CARRIED_LANE_HALF_YD = 7.0f;
+    constexpr float CARRIED_BOSS_STAND_YD = 6.0f;       // from a tank at the guide's spot to its boss
     constexpr float CARRIED_GATHER_RANGE = 40.0f;
     constexpr float CARRIED_AWAY_RANGE = 150.0f;
 
@@ -575,6 +584,10 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
                 continue;
             if (gatherReach)
             {
+                if (!creature->isMoving())
+                    for (size_t i = 0; i < baseShapes; ++i)
+                        if (BotHazard::EscapeShape& area = query.Base.Shapes[i]; !area.Frontal && creature->GetExactDist2d(area.X, area.Y) < 0.5f)
+                            area.Clearance = CARRIED_DROP_CLEARANCE;
                 BotHazard::EscapeShape shape;
                 shape.X = creature->GetPositionX();
                 shape.Y = creature->GetPositionY();
@@ -602,6 +615,32 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
             query.HasAway = true;
             query.AwayX = target->GetPositionX();
             query.AwayY = target->GetPositionY();
+            query.AwayCapYd = CARRIED_CHARGE_AWAY_YD;
+        }
+
+    // An encounter with a cover: the drop lies on the boss's far side from its tank, so the cover, the members on it and the ground they
+    // are thrown over stay free of the creatures the drops leave.
+    BotHazard::EscapeShape lane;
+    if (Creature* covered = nullptr; gatherReach && tank && !query.HasMinFrom)
+        if (BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(me, &covered); policy && covered && !policy->Covers.empty()
+            && policy->Arena.Radius > 0.0f)
+        {
+            float const side = BotEncounter::CoverSide(covered->GetPositionX(), covered->GetPositionY(), policy->Arena.X, policy->Arena.Y,
+                tank->GetPositionX(), tank->GetPositionY(), BotEncounter::CoverWalk(policy->TankAts, covered->GetEntry()));
+            query.HasBeyond = true;
+            query.BeyondX = covered->GetPositionX();
+            query.BeyondY = covered->GetPositionY();
+            query.BeyondDirX = -std::cos(side);
+            query.BeyondDirY = -std::sin(side);
+            query.BeyondYd = BotEncounter::DropBeyondYd(query.BeyondX, query.BeyondY, side,
+                BotTankAt::Pick(policy->TankAts, covered->GetEntry(), covered->GetHealthPct(), {}), CARRIED_BOSS_STAND_YD);
+            lane.X = query.BeyondX;
+            lane.Y = query.BeyondY;
+            lane.Frontal = true;
+            lane.Facing = side;
+            lane.Radius = CARRIED_LANE_YD;
+            lane.HalfWidth = CARRIED_LANE_HALF_YD;
+            lane.Clearance = 1.0f;
         }
 
     auto nearestMemberYd = [&memberShapes](float x, float y)
@@ -622,6 +661,9 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
         for (size_t i = 0; i < memberShapes.size(); ++i)
             narrowed.Base.Shapes[baseShapes + i].Radius = memberShapes[i].Radius - (memberRadius - carried.Radius) - me->GetCombatReach();
     };
+    // The boss walks on while the mark runs: a spot chosen beyond it stays.
+    bool const beyond = query.HasBeyond;
+    query.HasBeyond = false;
     bool keep = _carriedHasSpot && BotHazard::IsCarriedSpotSafe(query, _carriedX, _carriedY);
     if (!keep && _carriedHasSpot && _carriedLeastBad)
     {
@@ -645,6 +687,7 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
         char const* chosen = nullptr;
         uint32 candidates = 0;
         uint32 safe = 0;
+        query.HasBeyond = beyond;
         if (BotHazard::IsCarriedSpotSafe(query, query.Base.BotX, query.Base.BotY))
         {
             x = query.Base.BotX;
@@ -652,15 +695,23 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
             chosen = "in_place";
         }
         else
-            for (bool const narrow : { false, true })
+            for (uint32 pass = beyond ? 0 : 4; pass < 6; ++pass)
         {
-            // The second pass: the members kept out of the area's radius only.
+            // Beyond the boss first, then beside it off the lane behind its tank, then anywhere; the second pass of each: the members
+            // kept out of the area's radius only.
+            bool const narrow = pass % 2 == 1;
+            if (narrow && !gatherReach)
+                continue;
+            query.HasBeyond = pass < 2;
+            if (pass == 2)
+                query.Base.Shapes.push_back(lane);
+            else if (pass == 4 && beyond)
+                query.Base.Shapes.pop_back();
             if (narrow)
-            {
-                if (!gatherReach)
-                    break;
                 narrowMembers(query);
-            }
+            else
+                for (size_t i = 0; i < memberShapes.size(); ++i)
+                    query.Base.Shapes[baseShapes + i].Radius = memberShapes[i].Radius;
             BotHazard::EscapeChoice const choice = BotHazard::ChooseCarriedSpot(query);
             candidates = choice.Candidates;
             safe = uint32(choice.Safe.size());
@@ -701,7 +752,7 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
                 for (size_t i = 0; i < query.Base.Shapes.size(); ++i)
                 {
                     BotHazard::EscapeShape const& shape = query.Base.Shapes[i];
-                    float const edge = shape.Radius + query.Base.Clearance;
+                    float const edge = shape.Radius + BotHazard::ClearanceOf(query.Base, shape);
                     float const yd = std::hypot(px - shape.X, py - shape.Y);
                     if (shape.Frontal || yd > edge)
                         continue;

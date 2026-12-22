@@ -1017,6 +1017,10 @@ public:
     /// (`BotCooldownBoard::ThrowWindows`) and whose hit can be reflected, -1 with none. The windows hold the throws still to come: inside a
     /// burst it is the time to its next throw while two or more are left; with one left it is the time to the next burst.
     int32 ReflectableThrowMs(Player* bot) const;
+
+    /// The hits the bosses that fight \a bot declare (`ScriptedCastTimeline`) on several players picked at random: those already aimed at
+    /// \a bot, and the next casts whose targets are not known yet.
+    std::vector<BotDefensivePlan::DeclaredHit> DeclaredRandomHits(Player* bot) const;
     /// The cast hooks: a successful cast of a row that reads the new gates takes the claim and emits the event.
     void OnTimelineExternalCast(Player* healer, Unit* target, SpellInfo const* info, bool reservationRow);
     void OnTimelineDefensiveCast(Player* bot, SpellInfo const* info);

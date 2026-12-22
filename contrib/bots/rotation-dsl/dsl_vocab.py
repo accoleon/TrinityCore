@@ -369,6 +369,11 @@ GATES.update({
     "tank_hit_ms":                 ("int", 1),
     # ms until an engaged boss's next burst of two or more throws at random members whose spell can be reflected, over the throws still to come; -1 with none
     "reflectable_throw_ms":        ("int", 0),
+    # the hardest hit a boss script has already aimed at the bot (a mark it carries) that lands within N ms (% of its maximum health,
+    # after the reductions that stand, before absorbs), and the ms until the next hit that is or can be aimed at it among several
+    # players picked at random (-1 with none declared)
+    "marked_hit_pct":              ("int", 1),
+    "random_hit_ms":               ("int", 0),
     "raid_cooldown_window":        ("bool", 0),   # an encounter raid damage event's window (BotEncounter::RaidCooldownWindow)
     "deadly":                      ("bool", 0),
     "deadly_by_ability":           ("bool", 0),

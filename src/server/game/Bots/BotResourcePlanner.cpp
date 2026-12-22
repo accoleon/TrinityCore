@@ -630,6 +630,24 @@ namespace BotDefensivePlan
         return int32(next);
     }
 
+    float MarkedHitPct(std::vector<DeclaredHit> const& hits, uint32 withinMs)
+    {
+        float pct = 0.0f;
+        for (DeclaredHit const& hit : hits)
+            if (hit.Own && hit.InMs <= withinMs)
+                pct = std::max(pct, hit.Pct);
+        return pct;
+    }
+
+    int32 NextRandomHitMs(std::vector<DeclaredHit> const& hits)
+    {
+        int32 next = -1;
+        for (DeclaredHit const& hit : hits)
+            if (next < 0 || hit.InMs < uint32(next))
+                next = int32(hit.InMs);
+        return next;
+    }
+
     int32 NextBurstMs(std::vector<BurstWindow> const& bursts, uint32 nowMs)
     {
         int64 next = -1;

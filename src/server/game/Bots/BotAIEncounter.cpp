@@ -1048,8 +1048,11 @@ std::vector<BotGroundWalk::Disk> BotAI::LastingGround(WorldObject const* except)
                 hazard.Radius + hazard.SourceReach() + me->GetCombatReach() + BotHazard::COMBAT_TRIGGER_MARGIN + hazard.MoveLeftYd * 0.5f });
             continue;
         }
-        if (!hazard.Source || hazard.Source == except || hazard.Frontal || hazard.Moving || hazard.HalfWidth > 0.0f || hazard.HasPoint
-            || hazard.LandsAtMs || (!hazard.Source->IsAreaTrigger() && !hazard.Source->IsDynObject()))
+        // An announced impact is ground until it lands, whoever casts it: a walk across it is turned back at its edge again and
+        // again, and may stand in it as it lands.
+        if (!BotHazard::IsImpactGround(hazard)
+            && (!hazard.Source || hazard.Source == except || hazard.Frontal || hazard.Moving || hazard.HalfWidth > 0.0f || hazard.HasPoint
+                || hazard.LandsAtMs || (!hazard.Source->IsAreaTrigger() && !hazard.Source->IsDynObject())))
             continue;
         // The area of a circle the whole party stands in is where a walk goes, not ground it goes round.
         if (BotSoakOrders::IsWholePartyCircle(me, hazard.SpellId) || BotSoakOrders::IsWholePartyCircle(me, hazard.TriggerSpellId))

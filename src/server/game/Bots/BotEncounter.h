@@ -219,8 +219,8 @@ namespace BotEncounter
         uint32 CoverEntry = 0;
         uint32 CasterEntry = 0;
         uint32 CastSpell = 0;
-        float StandYd = 0.0f;
-        float TankYd = 0.0f;
+        float StandYd = 0.0f;       // past the cover, away from the caster; negative: before it
+        float TankYd = 0.0f;        // the same for the tanks
         float HalfArc = 0.0f;       // radians
     };
 

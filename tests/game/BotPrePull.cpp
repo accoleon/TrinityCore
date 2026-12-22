@@ -125,4 +125,8 @@ TEST_CASE("BotPrePull: the countdown waits for a member far away, bounded", "[bo
     REQUIRE_FALSE(AwaitsMember(false, 230.0f, AWAY_WAIT_MS));
     REQUIRE_FALSE(AwaitsMember(false, AWAY_YD, 0));
     REQUIRE_FALSE(AwaitsMember(true, 230.0f, 0));
+    // The wait starts again with every stretch it comes closer, and not for a few yards.
+    REQUIRE(BotPrePull::ComesCloser(210.0f, 230.0f));
+    REQUIRE_FALSE(BotPrePull::ComesCloser(215.0f, 230.0f));
+    REQUIRE_FALSE(BotPrePull::ComesCloser(260.0f, 230.0f));
 }

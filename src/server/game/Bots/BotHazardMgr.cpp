@@ -941,7 +941,7 @@ void BotHazard::LoadSpellAreas()
     g_spotAreas.clear();
     g_lineAreas.clear();
     uint32 count = 0;
-    if (QueryResult result = CharacterDatabase.Query("SELECT trigger_spell_id, CAST(trigger_kind AS CHAR), area_spell_id, gather_entry, area_yd, drop_edge FROM bot_hazard_spell_area"))
+    if (QueryResult result = CharacterDatabase.Query("SELECT trigger_spell_id, CAST(trigger_kind AS CHAR), area_spell_id, gather_entry, area_yd, drop_edge, by_centre FROM bot_hazard_spell_area"))
     {
         do
         {
@@ -953,6 +953,7 @@ void BotHazard::LoadSpellAreas()
             row.GatherEntry = fields[3].GetUInt32();
             row.AreaYd = fields[4].GetFloat();
             row.DropEdge = fields[5].GetUInt8() != 0;
+            row.ByCentre = fields[6].GetUInt8() != 0;
             if (!sSpellMgr->GetSpellInfo(row.TriggerSpellId, DIFFICULTY_NONE) || !sSpellMgr->GetSpellInfo(row.AreaSpellId, DIFFICULTY_NONE))
             {
                 TC_LOG_ERROR("bots", "bot_hazard_spell_area: trigger spell {} or area spell {} does not exist, row skipped", row.TriggerSpellId, row.AreaSpellId);
@@ -1084,7 +1085,7 @@ bool BotHazard::GetCarriedArea(Player* bot, CarriedArea& carried)
         Unit const* const caster = aura->GetCaster();
         carried.Row = &row;
         carried.AuraCastId = aura->GetCastId();
-        carried.Radius = std::max(row.AreaYd, GetAreaSpellRadius(row.AreaSpellId, caster ? static_cast<WorldObject const*>(caster) : bot));
+        carried.Radius = row.CountedRadius(std::max(row.AreaYd, GetAreaSpellRadius(row.AreaSpellId, caster ? static_cast<WorldObject const*>(caster) : bot)));
         carried.RemainingMs = aura->GetDuration();
         return true;
     }
@@ -1184,6 +1185,21 @@ BotHazard::EscapeChoice BotHazard::ChooseCarriedSpot(CarriedQuery const& query)
                 consider(query.MinFromX + std::cos(angle) * radius, query.MinFromY + std::sin(angle) * radius, EscapeKind::Ring);
             }
 
+    // The rings' points lie up to 6 yd apart: on a floor the earlier drops have filled, the pockets between them are smaller, so
+    // the whole reach of the walk is looked over in a fine grid.
+    constexpr size_t FEW_SAFE = 12;
+    constexpr float GRID_YD = 1.5f;
+    constexpr float GRID_REACH_YD = 30.0f;
+    if (ranked.size() < FEW_SAFE)
+    {
+        float const reachYd = query.MaxTravel > 0.0f ? std::min(query.MaxTravel, GRID_REACH_YD) : GRID_REACH_YD;
+        int32 const steps = int32(reachYd / GRID_YD);
+        for (int32 i = -steps; i <= steps; ++i)
+            for (int32 j = -steps; j <= steps; ++j)
+                if (i * i + j * j <= steps * steps)
+                    consider(query.Base.BotX + float(i) * GRID_YD, query.Base.BotY + float(j) * GRID_YD, EscapeKind::Ring);
+    }
+
     std::stable_sort(ranked.begin(), ranked.end(), [](auto const& left, auto const& right) { return left.first < right.first; });
     for (auto const& entry : ranked)
         choice.Safe.push_back(entry.second);
@@ -1219,6 +1235,7 @@ namespace
         ObjectGuid Exempt;              // a pending impact's own target: no hazard for it
         int64 LandsAtMs = 0;            // a pending impact: when it lands
         int64 StrikesAtMs = 0;          // Hazard::StrikesAtMs
+        int64 CastEndsAtMs = 0;         // Hazard::CastEndsAtMs
         bool HasToward = false;         // ... and the point its escape goes toward
         float TowardX = 0.0f;
         float TowardY = 0.0f;
@@ -1484,10 +1501,11 @@ namespace
                 if (Spell const* const cast = creature->GetCurrentSpell(CURRENT_GENERIC_SPELL))
                     if (auto const row = g_castAreas.find(cast->GetSpellInfo()->Id); row != g_castAreas.end())
                     {
-                        SharedCreatureHazard hazard{ creature, BotHazard::GetAreaSpellRadius(row->second.AreaSpellId, creature),
+                        SharedCreatureHazard hazard{ creature, row->second.CountedRadius(BotHazard::GetAreaSpellRadius(row->second.AreaSpellId, creature)),
                             row->second.AreaSpellId, row->second.TriggerSpellId };
                         // The area's target search adds the target's combat reach to the radius, never the caster's.
                         hazard.FromCentre = true;
+                        hazard.CastEndsAtMs = int64(GameTime::GetGameTimeMS()) + std::max(cast->GetTimer(), 1);
                         scan.Creatures.push_back(hazard);
                     }
 
@@ -1728,6 +1746,7 @@ namespace
                 hazard.FromCentre = creature.FromCentre;
                 hazard.LandsAtMs = creature.LandsAtMs;
                 hazard.StrikesAtMs = creature.StrikesAtMs;
+                hazard.CastEndsAtMs = creature.CastEndsAtMs;
                 hazard.HasToward = creature.HasToward;
                 hazard.TowardX = creature.TowardX;
                 hazard.TowardY = creature.TowardY;
@@ -1913,6 +1932,8 @@ BotHazard::EscapeShape BotHazard::ShapeOf(Player const* bot, Hazard const& hazar
     shape.Facing = hazard.Facing;
     if (hazard.ReachEntry)
         shape.Weight = BotHazard::REACH_SHAPE_WEIGHT;
+    if (hazard.CastEndsAtMs)
+        shape.StrikesInSec = float(std::max<int64>(hazard.CastEndsAtMs - int64(GameTime::GetGameTimeMS()), 0)) / 1000.0f;
     if (hazard.HalfWidth > 0.0f)
     {
         // A line hits a target whose body reaches into it: its half width and its length grow by the bot's reach.
@@ -2222,7 +2243,7 @@ bool BotHazard::IsEscapeSpotSafe(EscapeQuery const& query, float x, float y)
 
         if (!shape.Frontal)
         {
-            if (distance <= shape.Radius + query.Clearance)
+            if (distance <= shape.Radius + ClearanceOf(query, shape))
                 return false;
             continue;
         }
@@ -2357,6 +2378,22 @@ namespace
         }
         return false;
     }
+
+    /// Whether the straight walk from the bot to (x, y), begun at once or WALK_START_SEC later, stands in the area of a creature's
+    /// cast when that cast ends.
+    bool WalkMeetsCastEnd(BotHazard::EscapeQuery const& query, float x, float y)
+    {
+        constexpr float WALK_START_SEC = 0.3f;
+        for (BotHazard::EscapeShape const& shape : query.Shapes)
+        {
+            if (shape.Frontal || shape.StrikesInSec < 0.0f)
+                continue;
+            for (float const walkedSec : { shape.StrikesInSec, std::max(shape.StrikesInSec - WALK_START_SEC, 0.0f) })
+                if (BotHazard::WalkMeetsImpact(shape.X, shape.Y, shape.Radius, walkedSec, query.BotX, query.BotY, x, y, query.Speed))
+                    return true;
+        }
+        return false;
+    }
 }
 
 BotHazard::EscapeChoice BotHazard::ChooseEscapeSpot(EscapeQuery const& query)
@@ -2381,7 +2418,8 @@ BotHazard::EscapeChoice BotHazard::ChooseEscapeSpot(EscapeQuery const& query)
         // straight walk crosses another ground shape (one the bot stands outside) comes after every spot whose walk
         // does not: the walk round that shape starts inside the one being left, or runs through it.
         float const postureRank = spot.KeepsPosture ? 0.0f : 10000.0f;
-        float const crossRank = WalkCrossesOtherShape(query, x, y) ? 1000.0f : 0.0f;
+        // One whose walk is in a creature's area when its cast ends comes after all of them, the posture's too.
+        float const crossRank = WalkMeetsCastEnd(query, x, y) ? 20000.0f : WalkCrossesOtherShape(query, x, y) ? 1000.0f : 0.0f;
         // With no victim, a spot that takes the bot more than TOWARD_SLACK_YD farther from its group comes after every
         // spot that does not.
         // An announced impact's toward point: a spot no nearer to it than the bot comes after every spot that is, and before
@@ -2477,6 +2515,11 @@ std::vector<BotHazard::ReachSpot> BotHazard::ChooseReachSpots(EscapeQuery const&
     for (auto const& entry : ranked)
         spots.push_back(entry.second);
     return spots;
+}
+
+bool BotHazard::IsImpactGround(Hazard const& hazard)
+{
+    return hazard.HasPoint && hazard.LandsAtMs != 0 && hazard.Radius > 0.0f && !hazard.Frontal && !hazard.Moving && hazard.HalfWidth <= 0.0f;
 }
 
 bool BotHazard::IsLastingGround(Hazard const& hazard)

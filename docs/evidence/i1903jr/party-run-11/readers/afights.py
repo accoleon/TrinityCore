@@ -2,7 +2,7 @@
 Seconds are from the Avatar's first contact. `fights(set)` gives the fights as dicts to the other readers."""
 import sqlite3, json, collections, bisect, math, sys, re
 RAW = '/home/accoleon/wowmidnight-runtime/evidence/i1903jr/unpacked/'
-SETS = dict(run10=('run10', None))
+SETS = dict(run10=('run10', None), run11=('run11', None))
 SP = {'Viad': 'Brew', 'Kuko': 'Resto', 'Tufl': 'Feral', 'Tret': 'Arms', 'Saed': 'Outlaw'}
 TOMB, TOMBC, PULV, AV, TOMBN = 1241464, 1241463, 1240280, 241869, 246591
 KIND = {241869: 'Avatar', 241872: 'Mauler', 241874: 'Frostfang', 241876: 'Revenant', 241911: 'Rumbler', 250478: 'Squall', 241808: 'Matriarch', 241809: 'Yearling', 241814: 'Tender', 241816: 'Striker', 245855: 'Spirit', 241813: 'Gatherer', 246591: 'Tomb'}

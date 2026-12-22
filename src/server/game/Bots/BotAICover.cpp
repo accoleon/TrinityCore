@@ -28,14 +28,14 @@ namespace
     constexpr float COVER_HOLD_SLACK_YD = 3.0f;    // a member inside the arc within the stand and this holds where it stands
     constexpr float COVER_MIN_YD = 1.0f;           // nearer than this to the cover the bearing from it means nothing
     constexpr float COVER_ARRIVED_YD = 1.5f;       // a member this near its spot has arrived
+    constexpr float COVER_FRONT_ARRIVED_YD = 1.0f; // ... with a stand before the cover, whose protection narrows toward the caster
     constexpr uint32 COVER_LEAD_MS = 3000;         // the window opens this long before the caster's announced cast starts
     constexpr uint32 COVER_SLACK_MS = 1500;        // and stays open this long after the announced cast's end
     constexpr float COVER_FLOOR_STEP_YD = 3.0f;    // a slot whose floor lies further than this from the cover's is off its floor
     constexpr uint32 COVER_HIT_NEAR_MS = 1500;     // the covered cast's first hit this near: the cover outranks the hazard escape
     constexpr float COVER_REACH_CLEAR_YD = 1.5f;   // a slot stands this far outside a still creature's reach
 
-    /// Whether the caster's announced timeline (`ScriptedCastTimeline`) lists the rule's spell due within the lead time; the
-    /// ms until it starts.
+    /// `BotEncounter::AnnouncedCover` of the caster's announced timeline (`ScriptedCastTimeline`).
     bool AnnouncedCast(Creature const* caster, uint32 spellId, uint32& dueMs)
     {
         ScriptedCastTimeline const* const timeline = dynamic_cast<ScriptedCastTimeline const*>(caster->GetAI());
@@ -43,14 +43,7 @@ namespace
             return false;
         std::vector<ScriptedCastTimeline::UpcomingCast> upcoming;
         timeline->GetUpcomingCasts(upcoming);
-        bool found = false;
-        for (ScriptedCastTimeline::UpcomingCast const& next : upcoming)
-            if (next.SpellId == spellId && (!found || uint32(next.Due.count()) < dueMs))
-            {
-                dueMs = uint32(std::max<int64>(0, next.Due.count()));
-                found = true;
-            }
-        return found;
+        return BotEncounter::AnnouncedCover(upcoming, spellId, dueMs);
     }
 
     /// The cover window of one rule now: the caster's cast of the rule's spell (the covering creature its target, else
@@ -85,13 +78,16 @@ namespace
                 windowEndMs = BotEncounter::CoverWindowEnd(nowMs, dueMs, info ? info->CalcCastTime() : 0, COVER_SLACK_MS);
             }
             bool const announced = BotEncounter::CoverWindowHolds(nowMs, windowEndMs);
-            Spell const* const spell = candidate->GetCurrentSpell(CURRENT_GENERIC_SPELL);
-            if (!announced && (!spell || spell->GetSpellInfo()->Id != rule.CastSpell))
+            // A channel with a cast time keeps the channelled slot through its cast bar, so every slot is read.
+            Spell const* const spell = candidate->FindCurrentSpellBySpellId(rule.CastSpell);
+            if (!announced && !spell)
+                continue;
+            if (spell && !BotEncounter::CoverSettled(spell->getState() == SPELL_STATE_PREPARING, spell->GetTimer(), spell->GetCastTime()))
                 continue;
             caster = candidate;
             // The covered cast's first hit: the rest of its cast when it is under way, else the end of the announced cast.
-            if (spell && spell->GetSpellInfo()->Id == rule.CastSpell)
-                hitInMs = uint32(std::max(0, spell->GetTimer()));
+            if (spell)
+                hitInMs = BotEncounter::CoverHitIn(spell->getState() == SPELL_STATE_PREPARING, spell->GetTimer());
             else
                 hitInMs = uint32(std::max<int32>(0, int32(windowEndMs - nowMs) - int32(COVER_SLACK_MS)));
             Unit* const target = spell ? spell->m_targets.GetUnitTarget() : nullptr;
@@ -234,7 +230,7 @@ bool BotAI::UpdateEncounterCover()
             {
                 for (float const share : { 1.0f, 0.75f, 0.5f, 0.3f })
                 {
-                    float const slotYd = std::max(yd * share, COVER_MIN_YD + 1.0f);
+                    float const slotYd = yd < 0.0f ? yd : std::max(yd * share, COVER_MIN_YD + 1.0f);
                     for (float const turn : { 0.0f, 0.15f, -0.15f, 0.3f, -0.3f, 0.45f, -0.45f })
                     {
                         if (turn != 0.0f && (!needClear || tank || reaches.empty()))
@@ -247,8 +243,8 @@ bool BotAI::UpdateEncounterCover()
                             float const dy = y - coverY;
                             x = coverX + dx * std::cos(turn) - dy * std::sin(turn);
                             y = coverY + dx * std::sin(turn) + dy * std::cos(turn);
-                            if (!BotEncounter::InCover(coverX, coverY, caster->GetPositionX(), caster->GetPositionY(), x, y, COVER_MIN_YD,
-                                yd + COVER_HOLD_SLACK_YD, rule->HalfArc))
+                            if (yd < 0.0f || !BotEncounter::InCover(coverX, coverY, caster->GetPositionX(), caster->GetPositionY(), x, y,
+                                COVER_MIN_YD, yd + COVER_HOLD_SLACK_YD, rule->HalfArc))
                                 continue;
                         }
                         if (needClear && !clearOfReaches(x, y))
@@ -279,9 +275,12 @@ bool BotAI::UpdateEncounterCover()
     }
 
     float const spotYd = me->GetExactDist2d(x, y);
+    float const frontYd = BotEncounter::CoverFront(yd);
     bool const inCover = BotEncounter::InCover(coverX, coverY, caster->GetPositionX(), caster->GetPositionY(), me->GetPositionX(),
-        me->GetPositionY(), COVER_MIN_YD, yd + COVER_HOLD_SLACK_YD, rule->HalfArc);
-    bool const arrived = spotYd <= COVER_ARRIVED_YD || (!tank && inCover);
+        me->GetPositionY(), COVER_MIN_YD, yd + frontYd + COVER_HOLD_SLACK_YD, rule->HalfArc, frontYd);
+    // A melee dealer holds only where it still reaches the caster.
+    bool const arrived = spotYd <= (yd < 0.0f ? COVER_FRONT_ARRIVED_YD : COVER_ARRIVED_YD) || (!tank && inCover
+        && (ResolveCombatPosture(me) != CombatPosture::Melee || me->IsWithinMeleeRange(caster)));
 
     uint32 const now = getMSTime();
     if (_coverLoggedCover != cover->GetGUID() || getMSTimeDiff(_coverLoggedMs, now) > 15000)
@@ -318,9 +317,17 @@ bool BotAI::UpdateTankCoverHold(Unit* target)
 {
     // An encounter with a cover rule and an arena: Zul'jarra-style cover creatures land behind the tank, so the fight walks the
     // way the tank faces away from. The tank holds the boss from the arena centre's side, which keeps the leap, the slams and
-    // the members' slots on the floor.
-    constexpr float CENTRE_NEAR_YD = 6.0f;       // the boss this near the centre has no side to hold it from
-    constexpr float SIDE_TOLERANCE = 0.7f;       // radians either side of the bearing from the boss to the centre
+    // the members' slots on the floor. It stands well inside its own reach, so the members on a cover that lands past it still
+    // reach the boss, and with no still creature's reach (an Echo of Nalorakk) on the lane behind it: the cast's end throws the
+    // members on the cover straight back along it.
+    constexpr float LEAP_ROOM_YD = 5.0f;         // from the tank to the far edge of melee reach
+    constexpr float HOLD_TOLERANCE_YD = 1.0f;    // a clear lane is kept through a drift this small
+    constexpr float TURN_TOLERANCE_YD = 0.25f;   // ... a blocked one is left at once: a yard at the tank is three at the lane's end
+    constexpr float LANE_MARGIN_YD = 2.0f;       // room beside the lane a turn looks for first
+    constexpr float SPOT_NEAR_YD = 8.0f;         // from the guide's spot (`tank_at`): the tank's place round the boss lies within it
+    constexpr float SIDE_TOLERANCE = 0.7f;       // radians either side of the bearing from the boss to that side
+    constexpr float LANE_TOLERANCE = float(M_PI); // ... when no lane inside that is clear
+    constexpr float LANE_YD = 16.0f;             // the lane behind the tank: the cover's leap and the throw
     if (!target || !me->IsAlive() || !me->IsInCombat() || !sBotLfgMgr->IsPartyTank(me))
         return false;
     Creature* boss = nullptr;
@@ -329,17 +336,42 @@ bool BotAI::UpdateTankCoverHold(Unit* target)
         || boss->GetVictim() != me || boss->isMoving()
         || me->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_ROOT | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING | UNIT_STATE_CASTING))
         return false;
+    // The guide's spot for the boss comes first while it is far: the boss follows its tank there, and the side is chosen round it.
+    if (BotControllerRef const controller = BotControllerRef::OfObject(me))
+        if (std::optional<BotOrder::Order> const spot = BotTankOrders::OpenOf(*controller, me->GetGUID(), BotOrder::TankRole::At);
+            spot && spot->Target == boss->GetGUID() && me->GetExactDist2d(spot->Tank.X, spot->Tank.Y) > SPOT_NEAR_YD)
+            return false;
     float const centreYd = std::hypot(policy->Arena.X - boss->GetPositionX(), policy->Arena.Y - boss->GetPositionY());
-    if (centreYd < CENTRE_NEAR_YD)
-        return false;
-    float const toCentre = std::atan2(policy->Arena.Y - boss->GetPositionY(), policy->Arena.X - boss->GetPositionX());
+    float const standYd = BotEncounter::CoverTankYd(me->GetMeleeRange(boss), LEAP_ROOM_YD);
+    bool const near = me->GetExactDist2d(boss) <= standYd + HOLD_TOLERANCE_YD;
     float const tankBearing = std::atan2(me->GetPositionY() - boss->GetPositionY(), me->GetPositionX() - boss->GetPositionX());
-    float const off = std::fabs(std::remainder(tankBearing - toCentre, 2.0f * float(M_PI)));
-    if (off <= SIDE_TOLERANCE && me->IsWithinMeleeRange(boss))
+    std::vector<BotEncounter::CoverReach> reaches;
+    for (BotHazard::Hazard const& hazard : BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE))
+        if (hazard.ReachEntry && hazard.Source && !hazard.Frontal && !hazard.Moving)
+        {
+            BotEncounter::CoverReach reach;
+            BotHazard::GetCentre(hazard, reach.X, reach.Y);
+            reach.Radius = hazard.Radius + me->GetCombatReach() + hazard.SourceReach() + COVER_REACH_CLEAR_YD;
+            reaches.push_back(reach);
+        }
+    std::vector<std::pair<float, float>> const walk = BotEncounter::CoverWalk(policy->TankAts, boss->GetEntry());
+    float const toSide = BotEncounter::CoverSide(boss->GetPositionX(), boss->GetPositionY(), policy->Arena.X, policy->Arena.Y,
+        me->GetPositionX(), me->GetPositionY(), walk);
+    auto const laneClear = [&](float bearing, float marginYd = 0.0f)
+    {
+        std::vector<BotEncounter::CoverReach> wide = reaches;
+        for (BotEncounter::CoverReach& reach : wide)
+            reach.Radius += marginYd;
+        return BotEncounter::LaneClear(boss->GetPositionX(), boss->GetPositionY(), bearing, standYd, standYd + LANE_YD, wide);
+    };
+    float const off = std::fabs(std::remainder(tankBearing - toSide, 2.0f * float(M_PI)));
+    float const side = walk.size() < 2 && centreYd < BotEncounter::CoverCentreNearYd ? float(M_PI) : SIDE_TOLERANCE;
+    float const bearing = BotEncounter::CoverHoldBearing(tankBearing, toSide, side, LANE_TOLERANCE, LANE_MARGIN_YD, laneClear);
+    float const toleranceYd = laneClear(tankBearing) ? HOLD_TOLERANCE_YD : TURN_TOLERANCE_YD;
+    if (near && std::fabs(std::remainder(bearing - tankBearing, 2.0f * float(M_PI))) * standYd <= toleranceYd)
         return false;
-    float const standYd = std::max(me->GetMeleeRange(boss) - 1.0f, 2.0f);
-    float const x = boss->GetPositionX() + std::cos(toCentre) * standYd;
-    float const y = boss->GetPositionY() + std::sin(toCentre) * standYd;
+    float const x = boss->GetPositionX() + std::cos(bearing) * standYd;
+    float const y = boss->GetPositionY() + std::sin(bearing) * standYd;
     float const z = EncounterSpotFloor(me, x, y);
     uint32 const now = getMSTime();
     if (!_encounterStillHomeLogMs || getMSTimeDiff(_encounterStillHomeLogMs, now) >= 5000)
@@ -347,10 +379,11 @@ bool BotAI::UpdateTankCoverHold(Unit* target)
         _encounterStillHomeLogMs = now ? now : 1;
         BotEvent("Combat", "encounter", "stand").Bot(me).Str("kind", "tank_cover_hold").UInt("encounter", policy->DungeonEncounterId)
             .Real("spot_x", x).Real("spot_y", y).Real("spot_yd", me->GetExactDist2d(x, y)).Real("centre_yd", centreYd)
-            .Real("off_rad", off).Emit();
+            .Real("off_rad", off).Real("turn_rad", std::remainder(bearing - tankBearing, 2.0f * float(M_PI))).UInt("reaches", uint32(reaches.size()))
+            .Bool("lane_clear", laneClear(bearing)).Emit();
     }
     MotionMaster* const motion = me->GetMotionMaster();
-    if (me->GetExactDist2d(x, y) > 1.5f)
+    if (me->GetExactDist2d(x, y) > toleranceYd)
     {
         if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE)
             motion->Remove(CHASE_MOTION_TYPE);

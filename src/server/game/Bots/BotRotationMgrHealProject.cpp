@@ -326,6 +326,18 @@ namespace BotRotationDetail
             member->GetExactDist2d(caster), radius, member->GetSpeed(MOVE_RUN));
     }
 
+    uint32 ImpactLeaveMs(Unit const* caster, SpellInfo const* info, Unit const* member)
+    {
+        if (member->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_ROOT | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING))
+            return 0;
+        for (BotHazard::PendingImpactInfo const& impact : BotHazard::PendingImpactsOf(caster->GetMapId(), caster->GetInstanceId(), info->Id))
+            if (impact.Caster == caster->GetGUID() && impact.Exempt != member->GetGUID())
+                if (uint32 const leaveMs = BotHealProjectMath::CircleLeaveMs(member->GetExactDist2d(impact.X, impact.Y),
+                    impact.Radius + member->GetCombatReach(), member->GetSpeed(MOVE_RUN)))
+                    return leaveMs;
+        return 0;
+    }
+
     /// The one victim classifier of the cast-bar term and the predicted-cast term - the
     /// share of the cast's damage that lands on \a member. An area effect (around the caster, its
     /// destination or its target) hits every member inside its radius in full, a cone those of them

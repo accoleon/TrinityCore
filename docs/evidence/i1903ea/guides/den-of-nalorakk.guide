@@ -201,6 +201,7 @@ encounter 3208 | Sentinel of Winter
   arena 4582 -5210 radius 29 | the floor inside the blizzard's edge (Blizzard's Wrath 1236289 past it)
   tanks each_boss | the party tank holds the Sentinel
   tank_at 244100 4606 -5189 from 100 to 0 before 1235623 lead 13000 | Raging Squall on the east floor: its impacts and Snowdrifts stay off the north wall
+  tank_at 244100 4576 -5234 from 100 to 0 before 1235623 lead 13000 | Raging Squall on the south floor while the last cast's tornadoes stand on the east floor
   tank_at 244100 4566 -5182.5 from 100 to 0 before 1235783 lead 10000 | Shattering Frostspike at the north wall, facing west along it: one Shivercore lands beside the boss, the other 15 yd south
   tank_at 244100 4572 -5196.5 from 100 to 0 | between the two Shivercores, off the wall, through Rimeshatter and Frozen Tempest
   raid_cooldown 1235656 from 0 to 8000 | Frozen Tempest: nine hits on the whole party in the 8 s after the 4 s cast
@@ -213,8 +214,13 @@ end
 encounter 3209 | Nalorakk
   boss 246404 | Nalorakk
   tanks each_boss | the party tank holds Nalorakk and soaks Forceful Slam
-  cover 246409 from 246404 during 1297792 stand 7 tank 2 arc 35deg | Overwhelming Onslaught: stand behind Zul'jarra's Defensive Stance
-  raid_cooldown 1297792 from 7000 to 11000 | Overwhelming Onslaught: three hits on the whole party, 8, 9 and 10 s after the 7 s cast begins; the +24 reference answers them with Spirit Link Totem and Healing Tide Totem
+  cover 246409 from 246404 during 1297792 stand -1.5 tank -1.5 arc 35deg | Overwhelming Onslaught: stand on Zul'jarra, inside her Defensive Stance and in melee reach of Nalorakk
+  raid_cooldown 1297792 from 0 to 4000 | Overwhelming Onslaught: three hits on the whole party, 1, 2 and 3 s after the 7 s cast completes; the +24 reference answers them with Spirit Link Totem and Healing Tide Totem
   tank_soak 246404 1297797 | Forceful Slam lands on Zul'jarra: the tank stands in it
+  tank_at 246404 5004.5 -4837.5 from 100 to 78 | the party pulls Nalorakk to the north-east edge and leaves the first Echoes along the wall behind him
+  tank_at 246404 4999.5 -4842.5 from 78 to 62 | a third of the way back to the middle, away from the Echoes that stand
+  tank_at 246404 4995 -4847 from 62 to 45 | beside the middle
+  tank_at 246404 4990 -4852 from 45 to 25 | the middle, the Echoes behind him
+  tank_at 246404 4985 -4857 from 25 to 0 | past the middle, away from the Echoes along the first wall
   arena 4992 -4850 radius 45 | Nalorakk's floor: the tank holds the boss with this centre behind it while Zul'jarra's cover is due, so her leap, the slams and the party's slots stay on the floor
 end
