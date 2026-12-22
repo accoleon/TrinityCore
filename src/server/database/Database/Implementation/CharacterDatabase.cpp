@@ -1021,6 +1021,10 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     PrepareStatement(CHAR_SEL_BOT_DUNGEON_LUST, "SELECT l.map_id, l.pull, r.spawn_id, l.route FROM bot_dungeon_lust l JOIN bot_dungeon_route_pull r ON r.map_id = l.map_id AND r.difficulty_id = l.difficulty_id AND r.route = l.route AND r.pull = l.pull", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_DUNGEON_GATES, "SELECT map_id, boss_entry, use_type, use_entry, gossip_menu_id, gossip_option_id, ws_id, ws_value FROM bot_dungeon_gate", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_DUNGEON_GATE_STAGES, "SELECT map_id, boss_entry, use_type, use_entry, part, ws_id, ws_value, wakes, calls_entry, guard_entry FROM bot_dungeon_gate_stage", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_SEL_BOT_DUNGEON_PASSAGES, "SELECT map_id, difficulty_id, route, passage, before_pull FROM bot_dungeon_passage", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_SEL_BOT_DUNGEON_PASSAGE_POINTS, "SELECT map_id, difficulty_id, route, passage, x, y, z, jump FROM bot_dungeon_passage_point ORDER BY map_id, difficulty_id, route, passage, ordinal", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_SEL_BOT_DUNGEON_PASSAGE_SPAWNS, "SELECT map_id, difficulty_id, route, passage, spawn_id FROM bot_dungeon_passage_spawn", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_SEL_BOT_DUNGEON_PASSAGE_MEANS, "SELECT map_id, difficulty_id, route, passage, means, spell_id, hold_spawn, turn_spell, turn_x, turn_y, turn_z FROM bot_dungeon_passage_means ORDER BY map_id, difficulty_id, route, passage, ordinal", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_DUNGEON_BOONS, "SELECT map_id, boss_entry, use_type, use_entry, aura, refresh_s, form_spell FROM bot_dungeon_boon ORDER BY map_id, boss_entry, use_entry", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_DUNGEON_PULL_CHAINS, "SELECT map_id, chain, spawn_id, route FROM bot_dungeon_pull_chain ORDER BY map_id, chain, ordinal", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_DUNGEON_CHAIN_STANDS, "SELECT map_id, chain, kind, x, y, z, tags FROM bot_dungeon_chain_stand", CONNECTION_SYNCH);

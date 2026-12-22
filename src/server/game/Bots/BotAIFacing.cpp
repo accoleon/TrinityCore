@@ -19,6 +19,7 @@
 #include "BotEncounterBoss.h"
 #include "BotPullApproachOrders.h"
 #include "BotAIInternal.h"
+#include "BotPassageOrders.h"
 #include "BotTankFacing.h"
 #include "BotTankTools.h"
 #include "BotReachTarget.h"
@@ -243,7 +244,7 @@ Unit* BotAI::TakeAttackCancelledVictim(Player* bot, bool& melee, uint32& spellId
     bool const vanished = bot->GetClass() == CLASS_ROGUE && bot->HasStealthAura();
     if ((bot->HasStealthAura() && !vanished) || bot->HasInvisibilityAura() || bot->HasUnitFlag2(UNIT_FLAG2_FEIGN_DEATH)
         || victim->HasBreakableByDamageCrowdControlAura()
-        || sBotQuestMgr->IsLeaving(bot) || sBotQuestMgr->IsRetreating(bot))
+        || sBotQuestMgr->IsLeaving(bot) || sBotQuestMgr->IsRetreating(bot) || BotPassageOrders::HoldsBot(bot))
         return nullptr;
     // The cancelling spell is itself the escape when it grants stealth, invisibility or feign death (its aura may
     // land after the cancel, or be gone again by the retake).

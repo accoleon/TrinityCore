@@ -40,6 +40,7 @@
 #include "BotQuestMgr.h"
 #include "BotVendorMgr.h"
 #include "BotAggroMap.h"
+#include "BotPassageOrders.h"
 #include "CellImpl.h"
 #include "Config.h"
 #include "DB2Stores.h"
@@ -141,7 +142,7 @@ namespace
     }
 
     /// Whether another order of \a bot (a boon's use, a gate, a hold) keeps its casts back.
-    bool CastsHeld(Player* bot) { return BotBoonOrders::HoldsBot(bot) || BotGateOrders::HoldsBot(bot) || BotHoldOrders::HoldsBot(bot); }
+    bool CastsHeld(Player* bot) { return BotBoonOrders::HoldsBot(bot) || BotGateOrders::HoldsBot(bot) || BotHoldOrders::HoldsBot(bot) || BotPassageOrders::HoldsBot(bot); }
 
     /// Whether \a caster is casting a spell that heals and that an interrupt of \a kicker stops.
     bool CastsKickableHeal(Unit const* caster, Unit* kicker)

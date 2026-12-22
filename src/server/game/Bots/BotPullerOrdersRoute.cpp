@@ -22,6 +22,7 @@
 #include "BotCrossOrders.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotForcesOrders.h"
+#include "BotPassageOrders.h"
 #include "BotPullerOrders.h"
 #include "ChallengeModeRun.h"
 #include <algorithm>
@@ -153,8 +154,9 @@ Creature* BotPullerOrders::PickRoutePull(BotInstanceController& controller, Play
         return nullptr;
 
     std::vector<std::vector<Creature*>> creatures;
-    std::vector<std::size_t> const pending = PendingRoutePulls(controller, bot, run, *route, creatures,
+    std::vector<std::size_t> pending = PendingRoutePulls(controller, bot, run, *route, creatures,
         /*waiting=*/run.Pull.OverlapPull != 0);
+    BotPassageOrders::Cut(controller, bot, run, *route, pending);
 
     std::vector<BotDungeonRoute::Waiting> waits;
     for (std::size_t k = 0; k < pending.size(); ++k)

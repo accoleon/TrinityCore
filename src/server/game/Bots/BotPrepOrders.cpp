@@ -26,6 +26,7 @@
 #include "InstanceScript.h"
 #include "BotKeystoneOrders.h"
 #include "BotOrderEmit.h"
+#include "BotPassageOrders.h"
 #include "BotPullApproachOrders.h"
 #include "BotPullerOrders.h"
 #include "BotRaidBuffs.h"
@@ -279,7 +280,14 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
         return answer;
     std::vector<std::vector<Creature*>> creatures;
     // A pull the party already fights whole is the fight, not the next pull.
-    std::vector<std::size_t> const pending = BotPullerOrders::PendingRoutePulls(controller, tank, run, *route, creatures, true);
+    std::vector<std::size_t> pending = BotPullerOrders::PendingRoutePulls(controller, tank, run, *route, creatures, true);
+    bool const more = !pending.empty();
+    BotPassageOrders::Cut(controller, tank, run, *route, pending);
+    if (more && pending.empty())
+    {
+        refuse(0, "passage");
+        return answer;
+    }
     float const linkYd = std::max(10.0f, sWorld->getFloatConfig(CONFIG_CREATURE_FAMILY_ASSISTANCE_RADIUS));
     std::vector<Creature*> waiting;
     std::vector<BotDungeonPrepRules::Waiting> spots;

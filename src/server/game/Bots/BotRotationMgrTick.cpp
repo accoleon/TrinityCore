@@ -52,6 +52,7 @@
 #include "MotionMaster.h"
 #include "ChaseMovementGenerator.h"
 #include "BotHealProjectMath.h"
+#include "BotPassageOrders.h"
 #include "MoveSpline.h"
 #include "ObjectAccessor.h"
 #include "ObjectGuid.h"
@@ -505,7 +506,7 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         return;
     // A member using the party's boon at a gather's stand holds its rotation until the use's cast ends: a form shift or
     // a cast would end the boon's form or break its cast.
-    if (BotBoonOrders::HoldsBot(bot) || BotGateOrders::HoldsBot(bot) || BotHoldOrders::HoldsBot(bot))
+    if (BotBoonOrders::HoldsBot(bot) || BotGateOrders::HoldsBot(bot) || BotHoldOrders::HoldsBot(bot) || BotPassageOrders::HoldsBot(bot))
     {
         diag(14, "boon_use");
         return;

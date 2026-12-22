@@ -191,6 +191,10 @@ namespace BotOrder
                         .Real("spot_x", order.Chain.X).Real("spot_y", order.Chain.Y).Bool("at_point", order.Chain.AtPoint)
                         .Int("age_ms", Diff(order.StateMs, order.IssuedMs));
                     break;
+                case OrderKind::Passage:
+                    event.UInt("passage", order.Passage.Id).UInt("before_pull", order.Passage.BeforePull).Str("means", order.Passage.Means)
+                        .Real("nearest_yd", order.Passage.NearestYd).Int("age_ms", Diff(order.StateMs, order.IssuedMs));
+                    break;
                 case OrderKind::PullWalk:
                     event.UInt("pull_n", order.Walk.PullN).UInt("leg", order.Walk.Leg).UInt("legs", order.Walk.Legs)
                         .UInt("waypoints_n", order.Walk.Waypoints.size()).UInt("reached", order.Walk.Next)

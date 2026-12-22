@@ -21,6 +21,7 @@
 #include "BotEventLog.h"
 #include "BotGateOrders.h"
 #include "BotInstanceController.h"
+#include "BotPassageOrders.h"
 #include "BotPerf.h"
 #include "BotPullChainOrders.h"
 #include "BotPullApproachOrders.h"
@@ -72,7 +73,7 @@ namespace
             || entry->Tank.IsEmpty() || entry->Tank == bot->GetGUID())
             return {};
         Player const* const tank = ObjectAccessor::GetPlayer(*bot, entry->Tank);
-        if (!tank || !tank->IsAlive() || BotPullChainOrders::Tagging(bot))
+        if (!tank || !tank->IsAlive() || BotPullChainOrders::Tagging(bot) || BotPassageOrders::HoldsBot(bot))
             return {};
         return entry;
     }

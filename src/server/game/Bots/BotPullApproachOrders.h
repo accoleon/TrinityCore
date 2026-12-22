@@ -173,7 +173,7 @@ private:
     static void MakePlan(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, uint32 now);
     static void Advance(BotInstanceController& controller, BotOrder::Board& board, Player* tank, BotDungeonMgr::Run& run, uint32 now);
     static void Collapse(BotOrder::Board& board, Player* tank, BotDungeonMgr::Run& run, uint32 now);
-    static void GoOn(Player* tank, BotDungeonMgr::Run const& run, BotDungeonRoute::Route const& route, uint32 chain, std::vector<uint64>& spawns);
+    static void GoOn(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run, BotDungeonRoute::Route const& route, uint32 chain, std::vector<uint64>& spawns);
     static void EndPlan(BotOrder::Board& board, Player* tank, BotDungeonMgr::Run& run, uint32 now, char const* why,
         BotOrder::OrderState state, BotOrder::Reason reason, char const* chainReason);
 };

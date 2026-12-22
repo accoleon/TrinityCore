@@ -32,6 +32,7 @@
 #include "BotCrossOrders.h"
 #include "BotGateOrders.h"
 #include "BotHoldOrders.h"
+#include "BotPassageOrders.h"
 #include "BotPullerOrders.h"
 #include "BotPullChainOrders.h"
 #include "BotPositionPlanner.h"
@@ -602,6 +603,8 @@ public:
     BotGateOrders::State& GateState() { return _gateState; }
     /// The hold lane's state (`BotHoldOrders`); its orders are on the order board.
     BotHoldOrders::State& HoldState() { return _holdState; }
+    /// The passage lane's state (`BotPassageOrders`): each run's passage; its orders are on the order board.
+    BotPassageOrders::State& PassageState() { return _passageState; }
     /// The puller lane's state (`BotPullerOrders`): each run's pick; its orders are on the order board.
     BotPullerOrders::State& PullerState() { return _pullerState; }
     /// The pull chain lane's state (`BotPullChainOrders`); its orders are on the order board, the chain itself is `Run::Chain`.
@@ -687,6 +690,7 @@ private:
     BotPullPlanBoard _pullPlanBoard;
     BotGateOrders::State _gateState;
     BotHoldOrders::State _holdState;
+    BotPassageOrders::State _passageState;
     BotPullerOrders::State _pullerState;
     BotPullChainOrders::State _pullChainState;
     BotForcesOrders::State _forcesState;

@@ -483,3 +483,17 @@ TEST_CASE("BotOrder: a pull chain order makes no bot busy for another kind", "[b
     REQUIRE(std::string(BotOrder::KindName(order.Kind)) == "pull_chain");
     REQUIRE(std::string(BotOrder::ChainStepName(order.Chain.Step)) == "tag");
 }
+
+TEST_CASE("BotOrder: a passage order makes no bot busy for another kind", "[bots][orderboard]")
+{
+    BotOrder::Board board;
+    BotOrder::Order order;
+    order.Kind = BotOrder::OrderKind::Passage;
+    order.Bot = Tank;
+    order.Party = Party;
+    order.Passage.Id = 1;
+    BotOrder::Order& issued = board.Issue(order, Now);
+    REQUIRE(board.Ack(issued.Id, BotOrder::Reason::None, Now));
+    REQUIRE_FALSE(BotOrder::BusyForOtherKind(board, Tank, BotOrder::OrderKind::GroupCooldown));
+    REQUIRE(std::string(BotOrder::KindName(order.Kind)) == "passage");
+}

@@ -1,0 +1,132 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+
+#ifndef TRINITYCORE_BOT_PASSAGE_ORDERS_H
+#define TRINITYCORE_BOT_PASSAGE_ORDERS_H
+
+#include "BotDungeonMgr.h"
+#include "BotDungeonRoute.h"
+#include "BotPassageRules.h"
+#include "Define.h"
+#include "ObjectGuid.h"
+#include <map>
+#include <set>
+#include <vector>
+
+class BotInstanceController;
+class Creature;
+class Map;
+class Player;
+
+/// The passage lane of the instance's order board: the party walks past creatures its route leaves standing, or fights later, where
+/// no way leads round them. The dungeon guide's tables name each passage (`bot_dungeon_passage`: the route pull it comes before, the points
+/// of the way, the creatures passed and the means in the order they are tried). The puller takes no pull past an open passage (`Cut`);
+/// once it is the next thing on the route the party gathers at the way's first point out of combat, one member's means takes effect, and
+/// everybody walks the way at one pace. Meanwhile no member attacks, casts or follows (`HoldsBot`). When no means serves or one fails, the
+/// next is tried and at last the pack is given to the puller (`BotForcesOrders::TakeWay`).
+class TC_GAME_API BotPassageOrders
+{
+public:
+    using Run = BotDungeonMgr::Run;
+
+    struct MeansRow
+    {
+        BotPassageRules::Means Kind = BotPassageRules::Means::Walk;
+        uint32 Spell = 0;               // the concealment a member casts
+        uint64 HoldSpawn = 0;           // the creature a member holds
+        uint32 TurnSpell = 0;           // cast on the walk by the member that conceals the party: it turns the creatures to `Turn`
+        BotPassageRules::Point Turn;
+    };
+    struct Passage
+    {
+        uint32 Difficulty = 0;
+        uint32 Route = 0;
+        uint32 Id = 0;
+        uint32 BeforePull = 0;
+        std::vector<BotPassageRules::Point> Way;
+        std::vector<uint64> Spawns;
+        std::vector<MeansRow> Means;
+    };
+
+    /// (Re)loads the guides' passages; the number of them.
+    static uint32 LoadTable();
+
+    /// Takes the pulls that come after an open passage off \a pending (indexes into \a route.Pulls); a passage before the first of them
+    /// is the party's next thing.
+    static void Cut(BotInstanceController& controller, Player* tank, Run const& run, BotDungeonRoute::Route const& route, std::vector<std::size_t>& pending);
+    /// Whether a passage before the route pull \a pull is still open.
+    static bool OpenBefore(BotInstanceController& controller, Player* tank, Run const& run, uint32 pull);
+    /// Whether the next thing of the party is a passage near \a tank: the puller stands until the lane walks it.
+    static bool HoldsPuller(BotInstanceController& controller, Player* tank, Run const& run, uint32 now);
+
+    /// The controller's tick: opens, steps and ends the passages.
+    static void Plan(BotInstanceController& controller, Map* map);
+    /// \a bot's tick (the controller held): its walk and its means. True while the lane owns the bot's movement.
+    static bool Execute(BotInstanceController& controller, Player* bot, Run const& run, uint32 now, bool movementOverridden);
+    /// Whether \a bot is on a passage: it does not attack, cast or follow.
+    static bool HoldsBot(Player const* bot);
+
+    struct MemberWalk
+    {
+        uint64 OrderId = 0;
+        std::size_t Next = 1;           // the point it walks to
+        std::size_t SentTo = 0;         // and the one its last move went to
+        float SpotX = 0.0f;             // its place at the start
+        float SpotY = 0.0f;
+        float NearestYd = -1.0f;        // the nearest it came to a creature it passes
+        bool Waits = false;
+    };
+    struct Active
+    {
+        Passage Of;
+        BotPassageRules::Step At = BotPassageRules::Step::Gather;
+        uint32 SinceMs = 0;
+        uint32 StepMs = 0;
+        std::size_t Means = 0;          // the means row in use
+        ObjectGuid Caster;
+        ObjectGuid Held;                // the creature under a crowd control
+        uint32 TryMs = 0;               // the caster's last try
+        bool Cast = false;
+        bool Turned = false;            // the creatures were turned away from the way
+        std::set<std::size_t> Tried;
+        std::map<ObjectGuid, MemberWalk> Members;
+    };
+    struct Party
+    {
+        std::set<uint32> Over;          // the passages behind the party, or given up
+        uint32 Due = 0;                 // the passage that comes next, as the puller read it at `DueMs`
+        uint32 DueMs = 0;
+        uint32 HeldSinceMs = 0;         // the puller stands for it since then
+        bool Walks = false;
+        Active Now;
+    };
+    struct State
+    {
+        uint32 LastPlanMs = 0;
+        std::map<ObjectGuid, Party> Parties;   // bot-state: owner State
+    };
+
+private:
+    static void Turn(Player* bot, Run const& run, Active& active, uint32 now);
+    static void Begin(BotInstanceController& controller, Player* tank, Run const& run, Party& party, Passage const& passage, uint32 now);
+    static bool Choose(BotInstanceController& controller, Player* tank, Run const& run, Party& party, uint32 now);
+    static void Advance(BotInstanceController& controller, Player* tank, Run& run, Party& party, uint32 now);
+    static void End(BotInstanceController& controller, Player* tank, Run& run, Party& party, BotPassageRules::Result result, uint32 now);
+};
+
+#endif // TRINITYCORE_BOT_PASSAGE_ORDERS_H

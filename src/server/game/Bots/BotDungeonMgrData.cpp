@@ -17,6 +17,7 @@
 
 #include "BotDungeonMgrInternal.h"
 #include "BotGateOrders.h"
+#include "BotPassageOrders.h"
 #include "StringConvert.h"
 #include "Util.h"
 
@@ -151,6 +152,7 @@ uint32 BotDungeonMgr::TakeEntryQuestsAtEntrance(Player* member, std::string& mis
 void BotDungeonMgr::LoadDungeonBoons(bool reload)
 {
     uint32 const rows = BotGateOrders::LoadTable();
+    uint32 const passages = BotPassageOrders::LoadTable();
 
     std::map<uint32, std::vector<DungeonBoon>> freshBoons;
     uint32 boonRows = 0;
@@ -180,7 +182,7 @@ void BotDungeonMgr::LoadDungeonBoons(bool reload)
         _boons.swap(freshBoons);
     }
     BotEvent("Debug", "startup", "dungeon_gates").By(reload ? "gm" : "framework").Str("phase", reload ? "reload" : "startup")
-        .UInt("rows", rows).UInt("boon_rows", boonRows).Emit();
+        .UInt("rows", rows).UInt("boon_rows", boonRows).UInt("passages", passages).Emit();
     LoadPullChains(reload);
 }
 

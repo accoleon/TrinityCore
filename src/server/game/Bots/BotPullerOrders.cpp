@@ -23,6 +23,7 @@
 #include "BotShelterOrders.h"
 #include "BotPullerOrders.h"
 #include "BotCarryOrders.h"
+#include "BotPassageOrders.h"
 #include "BotPatrolOrders.h"
 #include "BotPullApproachOrders.h"
 
@@ -714,6 +715,13 @@ std::optional<bool> BotPullerOrders::PullerGuideWalk(BotInstanceController& cont
             sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
             picker = Picker::Route;
             return std::nullopt;
+        }
+        // The party walks past creatures it does not fight before the next route pull: the lane takes the walk over.
+        if (BotPassageOrders::HoldsPuller(controller, bot, run, now))
+        {
+            run.Walk.GuideProgressMs = now;
+            sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
+            return false;
         }
         // The puller left the fight for a route pull only, or for the boss of this step (`BotPrepOrders::UpdateLeftover`).
         if (BotPullerRules::RouteOnly(BotCrossOrders::IsCrossing(bot), run.Pull.OverlapPull, Run::PullState::OVERLAP_BOSS))

@@ -830,6 +830,11 @@ enum CharacterDatabaseStatements : uint32
     CHAR_SEL_BOT_NAV_LINKS,
     CHAR_SEL_BOT_DUNGEON_GATES,
     CHAR_SEL_BOT_DUNGEON_GATE_STAGES,
+    // Bots (local): the guide's passages (`bot_dungeon_passage`): where the party walks past creatures it does not fight, and how.
+    CHAR_SEL_BOT_DUNGEON_PASSAGES,
+    CHAR_SEL_BOT_DUNGEON_PASSAGE_POINTS,
+    CHAR_SEL_BOT_DUNGEON_PASSAGE_SPAWNS,
+    CHAR_SEL_BOT_DUNGEON_PASSAGE_MEANS,
     CHAR_SEL_BOT_DUNGEON_BOONS,
     CHAR_SEL_BOT_DUNGEON_KILL_FIRST,
     // Bots (local): the guide's carried-creature kill order per carry boss (`bot_dungeon_carry_kill`).

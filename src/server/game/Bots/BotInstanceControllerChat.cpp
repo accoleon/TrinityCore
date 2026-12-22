@@ -135,6 +135,7 @@ namespace
             case OrderKind::Pull:           return "Pull";
             case OrderKind::Forces:         return "Enemy forces";
             case OrderKind::PullChain:      return "Pull chain";
+            case OrderKind::Passage:        return "Passage";
         }
         return "Order";
     }
@@ -346,6 +347,8 @@ std::optional<BotOrderChat::Item> BotInstanceController::Describe(BotOrder::Chan
             // The hazard's own warning emote carries it.
         case OrderKind::Hold:
             // The party sees the control on the creature.
+        case OrderKind::Passage:
+            // The party sees the walk.
         case OrderKind::Cross:
             // The party sees the walk and the hop.
             return std::nullopt;

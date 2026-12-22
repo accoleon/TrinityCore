@@ -20,6 +20,7 @@
 #include "BotCrossOrders.h"
 #include "BotFloor.h"
 #include "BotGateOrders.h"
+#include "BotPassageOrders.h"
 #include "BotPrepOrders.h"
 #include "BotRecoveryOrders.h"
 #include "BotWayOrders.h"
@@ -526,8 +527,10 @@ void BotAI::UpdateInstanceParty()
         return;
 
     // A member using the party's boon at a gather's stand (`BotBoonOrders`) walks to it and casts its use in the fight;
-    // the assist and the stand's posture wait until the cast ends. So does a member on its way to a dungeon gate's spawn.
-    if (mechanic(MoveOwner::Boon, "BotBoonOrders", BotBoonOrders::HoldsBot(me) || BotGateOrders::HoldsBot(me) || BotHoldOrders::HoldsBot(me)))
+    // the assist and the stand's posture wait until the cast ends. So does a member on its way to a dungeon gate's spawn, and
+    // one on the party's walk past creatures it does not fight.
+    if (mechanic(MoveOwner::Boon, "BotBoonOrders", BotBoonOrders::HoldsBot(me) || BotGateOrders::HoldsBot(me) || BotHoldOrders::HoldsBot(me)
+        || BotPassageOrders::HoldsBot(me)))
     {
         StopAssistAttack();
         return;

@@ -76,6 +76,7 @@ namespace
     /// How often the dungeon gate lane ends its uses and drops its records (it decides on the puller's tick).
     constexpr uint32 BOT_INSTANCE_GATE_PLAN_INTERVAL_MS = 500;
     constexpr uint32 BOT_INSTANCE_HOLD_PLAN_INTERVAL_MS = 200;
+    constexpr uint32 BOT_INSTANCE_PASSAGE_PLAN_INTERVAL_MS = 100;
     constexpr uint32 BOT_INSTANCE_FORCES_PLAN_INTERVAL_MS = 1000;
     constexpr uint32 BOT_INSTANCE_PULL_WALK_PLAN_INTERVAL_MS = 100;
     constexpr uint32 BOT_INSTANCE_PULL_CHAIN_PLAN_INTERVAL_MS = 200;
@@ -552,6 +553,7 @@ void BotInstanceController::EndRun(Run& run, std::string const& why, Player* by)
     Runs.erase(groupGuid);
     _prepState.Parties.erase(groupGuid);
     _gateState.Parties.erase(groupGuid);
+    _passageState.Parties.erase(groupGuid);
     _pullerState.Parties.erase(groupGuid);
     _forcesState.Parties.erase(groupGuid);
     _crossState.Parties.erase(groupGuid);
@@ -691,6 +693,11 @@ void BotInstanceController::Update(InstanceMap* map, uint32 /*diff*/)
     {
         _holdState.LastPlanMs = now;
         BotHoldOrders::Plan(*this, map);
+    }
+    if (map && getMSTimeDiff(_passageState.LastPlanMs, now) >= BOT_INSTANCE_PASSAGE_PLAN_INTERVAL_MS)
+    {
+        _passageState.LastPlanMs = now;
+        BotPassageOrders::Plan(*this, map);
     }
     if (map && getMSTimeDiff(_gateState.LastPlanMs, now) >= BOT_INSTANCE_GATE_PLAN_INTERVAL_MS)
     {

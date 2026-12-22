@@ -1483,6 +1483,7 @@ private:
     friend class BotWayOrders;
     friend class BotGateOrders;
     friend class BotHoldOrders;
+    friend class BotPassageOrders;
     friend class BotPullerOrders;
     friend class BotPullChainOrders;
     friend class BotCrossOrders;

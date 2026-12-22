@@ -37,6 +37,7 @@
 #include "BotAI.h"
 #include "BotHazardMgr.h"
 #include "BotInstanceController.h"
+#include "BotPassageOrders.h"
 #include "BotTankOrders.h"
 #include "BotSteer.h"
 #include "BotWayRules.h"
@@ -1541,7 +1542,7 @@ void BotPullApproachOrders::StandForSummoner(Player* tank, Run const& run, uint3
 
 /// A keystone's gather that the bound leaves room in goes on to the next route pulls whose nearest creature stands within
 /// `Bot.Dungeon.OverlapPullYards` of it (`BotDungeonRoute::GoesOnTo`); a gather or a pull with a `Party` stand of its own is fought there alone.
-void BotPullApproachOrders::GoOn(Player* tank, Run const& run, BotDungeonRoute::Route const& route, uint32 chain, std::vector<uint64>& spawns)
+void BotPullApproachOrders::GoOn(BotInstanceController& controller, Player* tank, Run const& run, BotDungeonRoute::Route const& route, uint32 chain, std::vector<uint64>& spawns)
 {
     uint32 const gatherMax = run.GatherMax ? *run.GatherMax : sBotConfig->Dungeon.GatherMaxCreatures;
     auto const partyStand = [&](uint32 of) { return sBotDungeonMgr->ChainStandOf(run.MapId, of).Kind == BotDungeonMgr::ChainStandKind::Party; };
@@ -1569,6 +1570,8 @@ void BotPullApproachOrders::GoOn(Player* tank, Run const& run, BotDungeonRoute::
     std::vector<uint64> const more = BotDungeonRoute::GoesOnTo(route, run.PullRoute.KeyLevel, spawns, gatherMax,
         [&](uint64 spawn) { return livingOf(spawn) != nullptr; }, [&](BotDungeonRoute::Pull const& pull, std::vector<uint64> const& gather)
     {
+        if (BotPassageOrders::OpenBefore(controller, tank, run, pull.Number))
+            return false;
         float nearest = std::numeric_limits<float>::max();
         for (uint64 const spawn : pull.Spawns)
         {
@@ -1640,7 +1643,7 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
             else
             {
                 chainSpawns = std::move(own);
-                GoOn(tank, run, *route, chain, chainSpawns);
+                GoOn(controller, tank, run, *route, chain, chainSpawns);
                 trimmed = BotGatherCapacity::Choose(controller, tank, run, chain, chainSpawns, route, now);
             }
         }

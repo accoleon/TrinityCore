@@ -22,6 +22,7 @@
 #include "BotPullChainRules.h"
 #include "BotPullerOrders.h"
 #include "BotKeystoneOrders.h"
+#include "BotPassageOrders.h"
 #include "BotRecoveryOrders.h"
 #include "BotRouter.h"
 #include "BotQuestMgr.h"
@@ -477,6 +478,10 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
     // The controller's death and wipe recovery (`BotRecoveryOrders`): a member running back along the cleared route, or
     // holding at the regroup point until the party resumes. It owns the member's movement, and holds the puller's pull.
     if (BotPerf::Timed(BotPerf::Id::DungeonWipe, [&] { return BotRecoveryOrders::Execute(*controller, bot, run, now, movementOverridden); }))
+        return;
+
+    // The party's walk past creatures it does not fight (`BotPassageOrders`): everybody's movement until it ends.
+    if (BotPassageOrders::Execute(*controller, bot, run, now, movementOverridden))
         return;
 
     // The member's part of the run's first gather (`BotPrepOrders`: its entry quests, its drinks and carried consumables,
