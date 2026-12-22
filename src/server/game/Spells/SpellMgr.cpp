@@ -5945,6 +5945,12 @@ void SpellMgr::LoadSpellInfoTargetCaps()
         spellInfo->_LoadSqrtTargetLimit(8, 0, 227847, EFFECT_0, {}, {});
     });
 
+    // Demolish's final strike: "Deals reduced damage beyond $s1 targets" (436358)
+    ApplySpellFix({ 440888 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(8, 0, 436358, EFFECT_0, {}, {});
+    });
+
     // Cleave: "Deals reduced damage beyond $s2 targets"
     ApplySpellFix({ 845 }, [](SpellInfo* spellInfo)
     {

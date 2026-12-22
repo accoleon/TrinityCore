@@ -39,6 +39,7 @@
 #include "SpellMgr.h"
 #include "SpellScript.h"
 #include "ScriptedCreature.h"
+#include "ShamanHealRules.h"
 #include "TemporarySummon.h"
 #include "Totem.h"
 
@@ -360,6 +361,10 @@ enum ShamanRestorationTalentSpells
     SPELL_SHAMAN_TOTEMIC_REBOUND_TALENT         = 445025,
     SPELL_SHAMAN_TOTEMIC_REBOUND_CHAIN_HEAL     = 458357,
     SPELL_SHAMAN_AMPLIFICATION_CORE_TALENT      = 445029,
+    SPELL_SHAMAN_FLOW_OF_THE_TIDES              = 382039,
+    SPELL_SHAMAN_SURGING_TOTEM                  = 444995,
+    SPELL_SHAMAN_DOWNPOUR_OVERRIDE              = 462488,
+    SPELL_SHAMAN_DOWNPOUR_HEAL                  = 207778,
     SPELL_SHAMAN_AMPLIFICATION_CORE_AURA        = 456369,
     SPELL_SHAMAN_SPIRIT_LINK_TOTEM_AURA         = 98007,
 };
@@ -1211,41 +1216,24 @@ class spell_sha_doom_winds_legendary : public AuraScript
     }
 };
 
-// 207778 - Downpour
-class spell_sha_downpour : public SpellScript
+// 207778 - Downpour: heals up to effect 1's count of injured allies around a rain.
+class spell_sha_downpour_heal : public SpellScript
 {
     bool Validate(SpellInfo const* spellInfo) override
     {
         return ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
     }
 
-    static void FilterTargets(SpellScript const&, std::list<WorldObject*>& targets)
+    void FilterTargets(std::list<WorldObject*>& targets) const
     {
-        targets.remove_if([](WorldObject const* target) { Unit const* unit = target->ToUnit(); return unit && unit->IsTotem(); });
-        Trinity::SelectRandomInjuredTargets(targets, 6, true);
-    }
-
-    void CountEffectivelyHealedTarget()
-    {
-        // Cooldown increased for each target effectively healed
-        if (GetHitHeal())
-            ++_healedTargets;
-    }
-
-    void HandleCooldown() const
-    {
-        SpellHistory::Duration cooldown = Milliseconds(GetSpellInfo()->RecoveryTime) + Seconds(GetEffectInfo(EFFECT_1).CalcValueAsInt() * _healedTargets);
-        GetCaster()->GetSpellHistory()->StartCooldown(GetSpellInfo(), 0, GetSpell(), false, cooldown);
+        targets.remove_if([](WorldObject const* target) { Unit const* unit = target->ToUnit(); return !unit || unit->IsTotem(); });
+        Trinity::SelectRandomInjuredTargets(targets, size_t(std::max(GetEffectInfo(EFFECT_1).CalcValueAsInt(GetCaster()), 1)), true, GetCaster());
     }
 
     void Register() override
     {
-        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_sha_downpour::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ALLY);
-        AfterHit += SpellHitFn(spell_sha_downpour::CountEffectivelyHealedTarget);
-        AfterCast += SpellCastFn(spell_sha_downpour::HandleCooldown);
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_sha_downpour_heal::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ALLY);
     }
-
-    int32 _healedTargets = 0;
 };
 
 // 204288 - Earth Shield
@@ -5081,6 +5069,11 @@ enum ShamanSummonSpells
     SPELL_SHAMAN_ANCESTOR_LAVA_BURST            = 447419,
     SPELL_SHAMAN_ANCESTOR_CHAIN_LIGHTNING       = 447425,
     SPELL_SHAMAN_ANCESTOR_ELEMENTAL_BLAST       = 465717,
+    SPELL_SHAMAN_ANCESTOR_CHAIN_HEAL            = 447433,
+    SPELL_SHAMAN_ANCESTOR_HYDROBUBBLE           = 444490,
+    SPELL_SHAMAN_CALL_OF_THE_ANCESTORS_BUFF     = 447244,
+    SPELL_SHAMAN_MYSTIC_KNOWLEDGE               = 1270450,
+    SPELL_SHAMAN_MYSTIC_KNOWLEDGE_BUFF          = 1270453,
     SPELL_SHAMAN_ELEMENTAL_FURY                 = 60188,
     SPELL_SHAMAN_ANCIENT_FELLOWSHIP             = 443423,
     SPELL_SHAMAN_ROUTINE_COMMUNICATION          = 443445,
@@ -5115,6 +5108,7 @@ enum ShamanSummonCreatures
 enum ShamanSummonData
 {
     DATA_SHAMAN_SUMMON_TARGET                   = 1,
+    DATA_SHAMAN_ANCESTOR_DEPARTED               = 2,
 };
 
 namespace ShamanSummons
@@ -5157,37 +5151,108 @@ void SummonEvent(Unit* shaman, char const* what, uint32 spellId, int32 result)
     BotEvent("Combat", "summon", what).Bot(shaman->ToPlayer()).UInt("spell", spellId).Int("result", result).Emit();
 }
 
-// Calls an Ancestor (Call of the Ancestors) to the shaman; Offering from Beyond shortens Stormkeeper's cooldown.
-void SummonAncestor(Unit* shaman, Spell* triggeringSpell)
+// The shaman's Ancestors that have not departed.
+std::list<TempSummon*> ActiveAncestors(Unit* shaman)
+{
+    std::list<TempSummon*> ancestors;
+    shaman->GetAllMinionsByEntry(ancestors, NPC_SHAMAN_ANCESTOR);
+    ancestors.remove_if([](TempSummon* ancestor) { return !ancestor->IsAlive() || (ancestor->IsAIEnabled() && ancestor->AI()->GetData(DATA_SHAMAN_ANCESTOR_DEPARTED)); });
+    return ancestors;
+}
+
+// Call of the Ancestors 447244 on the shaman: one stack per active Ancestor, until the last one departs.
+void SyncAncestorBuff(Unit* shaman)
+{
+    std::list<TempSummon*> const ancestors = ActiveAncestors(shaman);
+    if (ancestors.empty())
+    {
+        shaman->RemoveAurasDueToSpell(SPELL_SHAMAN_CALL_OF_THE_ANCESTORS_BUFF);
+        return;
+    }
+    Milliseconds left = 0ms;
+    for (TempSummon const* ancestor : ancestors)
+        left = std::max(left, ancestor->GetTimer());
+    if (!shaman->HasAura(SPELL_SHAMAN_CALL_OF_THE_ANCESTORS_BUFF))
+        shaman->CastSpell(shaman, SPELL_SHAMAN_CALL_OF_THE_ANCESTORS_BUFF, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+    if (Aura* buff = shaman->GetAura(SPELL_SHAMAN_CALL_OF_THE_ANCESTORS_BUFF))
+    {
+        buff->SetStackAmount(uint8(std::min<size_t>(ancestors.size(), std::max<uint32>(buff->GetSpellInfo()->StackAmount, 1))));
+        buff->SetMaxDuration(int32(left.count()));
+        buff->SetDuration(int32(left.count()));
+    }
+}
+
+// Calls an Ancestor (Call of the Ancestors) to the shaman, for `duration` when the caller names one; Offering from Beyond
+// shortens Stormkeeper's cooldown, for Restoration Riptide's recharge.
+void SummonAncestor(Unit* shaman, Spell* triggeringSpell, Milliseconds duration = 0ms)
 {
     if (!shaman->HasAura(SPELL_SHAMAN_CALL_OF_THE_ANCESTORS))
         return;
 
-    SummonEvent(shaman, "ancestor_called", triggeringSpell ? triggeringSpell->GetSpellInfo()->Id : 0, 0);
+    SummonEvent(shaman, "ancestor_called", triggeringSpell ? triggeringSpell->GetSpellInfo()->Id : 0, int32(duration.count()));
 
+    std::list<TempSummon*> const before = ActiveAncestors(shaman);
     shaman->CastSpell(shaman, SPELL_SHAMAN_CALL_OF_THE_ANCESTORS_SUMMON, CastSpellExtraArgsInit{
         .TriggerFlags = TRIGGERED_FULL_MASK,
         .TriggeringSpell = triggeringSpell
     });
+    if (duration > 0ms)
+        for (TempSummon* ancestor : ActiveAncestors(shaman))
+            if (std::ranges::find(before, ancestor) == before.end())
+                ancestor->ModifyTimer(duration - ancestor->GetTimer());
+    SyncAncestorBuff(shaman);
 
-    if (AuraEffect const* offering = shaman->GetAuraEffect(SPELL_SHAMAN_OFFERING_FROM_BEYOND, EFFECT_0))
+    Player const* player = shaman->ToPlayer();
+    if (player && player->GetPrimarySpecialization() == ChrSpecialization::ShamanRestoration)
+    {
+        if (AuraEffect const* offering = shaman->GetAuraEffect(SPELL_SHAMAN_OFFERING_FROM_BEYOND, EFFECT_1))
+            if (SpellInfo const* riptide = sSpellMgr->GetSpellInfo(SPELL_SHAMAN_RIPTIDE_HEAL, shaman->GetMap()->GetDifficultyID()))
+                shaman->GetSpellHistory()->ModifyChargeRecoveryTime(riptide->ChargeCategoryId, Milliseconds(offering->GetAmountAsInt()));
+    }
+    else if (AuraEffect const* offering = shaman->GetAuraEffect(SPELL_SHAMAN_OFFERING_FROM_BEYOND, EFFECT_0))
         shaman->GetSpellHistory()->ModifyCooldown(SPELL_SHAMAN_STORMKEEPER, Milliseconds(offering->GetAmountAsInt()));
+}
+
+// An injured ally of the shaman's group within 40 yd and in sight of the Ancestor.
+Unit* InjuredAllyNear(Unit* ancestor, Unit* shaman)
+{
+    std::vector<Unit*> injured;
+    for (Unit* member : ShamanGroupMembers(shaman))
+        if (!member->IsFullHealth() && member->IsWithinDist(ancestor, 40.0f) && ancestor->IsWithinLOSInMap(member))
+            injured.push_back(member);
+    return injured.empty() ? nullptr : Trinity::Containers::SelectRandomContainerElement(injured);
 }
 
 // Every active Ancestor casts `spellId` at `target`.
 void AncestorsCast(Unit* shaman, uint32 spellId, Unit* target)
 {
-    std::list<TempSummon*> ancestors;
-    shaman->GetAllMinionsByEntry(ancestors, NPC_SHAMAN_ANCESTOR);
-    for (TempSummon* ancestor : ancestors)
+    for (TempSummon* ancestor : ActiveAncestors(shaman))
     {
-        if (!ancestor->IsAlive() || !ancestor->IsInMap(target))
+        if (!ancestor->IsInMap(target))
             continue;
         if (ancestor->IsAIEnabled())
             ancestor->AI()->SetGUID(target->GetGUID(), DATA_SHAMAN_SUMMON_TARGET);
         SyncSpellPower(ancestor, shaman, 100.0f);
         ancestor->CastSpell(target, spellId, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
             .AddSpellMod(SPELLVALUE_CRIT_CHANCE, spellId == SPELL_SHAMAN_ANCESTOR_LAVA_BURST ? 100.0 : double(OwnerSpellCrit(shaman))));
+    }
+}
+
+// Every active Ancestor casts the heal `spellId`: Chain Heal starts at an injured ally the Ancestor picks, the single heals
+// land on `target`, the ally the shaman healed.
+void AncestorsHeal(Unit* shaman, uint32 spellId, Unit* target)
+{
+    for (TempSummon* ancestor : ActiveAncestors(shaman))
+    {
+        Unit* ally = spellId == SPELL_SHAMAN_ANCESTOR_CHAIN_HEAL ? InjuredAllyNear(ancestor, shaman) : target;
+        if (!ally)
+            ally = shaman;
+        if (!ally->IsAlive() || !ancestor->IsInMap(ally))
+            continue;
+        SyncSpellPower(ancestor, shaman, 100.0f);
+        SpellCastResult const result = ancestor->CastSpell(ally, spellId, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
+            .AddSpellMod(SPELLVALUE_CRIT_CHANCE, double(OwnerSpellCrit(shaman))));
+        SummonEvent(shaman, "ancestor_heal", spellId, int32(result));
     }
 }
 }
@@ -5353,6 +5418,100 @@ class spell_sha_ancestral_swiftness_ancestor : public SpellScript
     {
         AfterCast += SpellCastFn(spell_sha_ancestral_swiftness_ancestor::HandleAfterCast);
     }
+};
+
+// 73685 - Unleash Life: calls an Ancestor for Call of the Ancestors' effect 0 in seconds. The new Ancestor copies the cast that
+// called it.
+// 61295 - Riptide: Routine Communication calls an Ancestor at effect 0's chance.
+// 61295 - Riptide, 73685 - Unleash Life, 77472 - Healing Wave, 1064 - Chain Heal, 73920 - Healing Rain, 5394 - Healing Stream
+// Totem, 1267068 - Stormstream Totem, 108280 - Healing Tide Totem (Restoration): each active Ancestor casts the similar heal.
+class spell_sha_ancestors_heal : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_CALL_OF_THE_ANCESTORS_SUMMON, SPELL_SHAMAN_CALL_OF_THE_ANCESTORS_BUFF, SPELL_SHAMAN_ANCESTOR_CHAIN_HEAL })
+            && ValidateSpellEffect({ { SPELL_SHAMAN_CALL_OF_THE_ANCESTORS, EFFECT_0 }, { SPELL_SHAMAN_ROUTINE_COMMUNICATION, EFFECT_0 } });
+    }
+
+    bool Load() override
+    {
+        Player const* player = GetCaster()->ToPlayer();
+        return player && player->GetPrimarySpecialization() == ChrSpecialization::ShamanRestoration && !GetSpell()->IsTriggered()
+            && player->HasAura(SPELL_SHAMAN_CALL_OF_THE_ANCESTORS);
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* shaman = GetCaster();
+        uint32 const spellId = GetSpellInfo()->Id;
+        if (spellId == ShamanHealRules::UnleashLife)
+            if (AuraEffect const* call = shaman->GetAuraEffect(SPELL_SHAMAN_CALL_OF_THE_ANCESTORS, EFFECT_0))
+                ShamanSummons::SummonAncestor(shaman, GetSpell(), Seconds(call->GetAmountAsInt()));
+
+        Unit* target = GetExplTargetUnit();
+        if (uint32 const copy = ShamanHealRules::AncestorHeal(spellId))
+            ShamanSummons::AncestorsHeal(shaman, copy, target ? target : shaman);
+
+        if (spellId == SPELL_SHAMAN_RIPTIDE_HEAL)
+            if (AuraEffect const* routine = shaman->GetAuraEffect(SPELL_SHAMAN_ROUTINE_COMMUNICATION, EFFECT_0))
+                if (roll_chance(routine->GetAmount()))
+                    ShamanSummons::SummonAncestor(shaman, GetSpell());
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_sha_ancestors_heal::HandleAfterCast);
+    }
+};
+
+// 378081 - Nature's Swiftness, 443454 - Ancestral Swiftness
+// Mystic Knowledge 1270450 (Restoration): the cast quickens Riptide's recharge with 1270453.
+class spell_sha_mystic_knowledge : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_MYSTIC_KNOWLEDGE_BUFF });
+    }
+
+    bool Load() override
+    {
+        Player const* player = GetCaster()->ToPlayer();
+        return player && player->GetPrimarySpecialization() == ChrSpecialization::ShamanRestoration && player->HasAura(SPELL_SHAMAN_MYSTIC_KNOWLEDGE);
+    }
+
+    void HandleAfterCast() const
+    {
+        GetCaster()->CastSpell(GetCaster(), SPELL_SHAMAN_MYSTIC_KNOWLEDGE_BUFF, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_sha_mystic_knowledge::HandleAfterCast);
+    }
+};
+
+// 444490 - Hydrobubble: the absorb decays evenly to nothing over the bubble's duration, one step per period of effect 1.
+class spell_sha_hydrobubble : public AuraScript
+{
+    void Decay(AuraEffect const* aurEff)
+    {
+        AuraEffect* absorb = GetEffect(EFFECT_0);
+        if (!absorb || GetMaxDuration() <= 0)
+            return;
+        if (_step <= 0.0)
+            _step = double(absorb->GetAmount()) * aurEff->GetPeriod() / GetMaxDuration();
+        absorb->SetAmount(ShamanHealRules::DecayedAbsorb(double(absorb->GetAmount()), _step));
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_sha_hydrobubble::Decay, EFFECT_1, SPELL_AURA_PERIODIC_DUMMY);
+    }
+
+    double _step = 0.0;
 };
 
 // 454009 - Tempest (Elemental): a cast that spends Maelstrom rolls the Tempest upgrade once per Maelstrom spent. A
@@ -5608,8 +5767,8 @@ class spell_sha_ancestor_lava_burst : public SpellScript
 };
 
 // 221177 - Ancestor (Call of the Ancestors): follows the shaman and casts the copies the shaman's spells call for
-// (spell_sha_call_of_the_ancestors_trigger). When it departs, Final Calling casts Elemental Blast at the shaman's
-// target and Ancient Fellowship calls another Ancestor at its chance (effect 0).
+// (spell_sha_call_of_the_ancestors_trigger, spell_sha_ancestors_heal). When it departs, Final Calling casts Elemental Blast at
+// the shaman's target, for Restoration Hydrobubble on an injured ally, and Ancient Fellowship calls another Ancestor at its chance (effect 0).
 struct npc_sha_ancestor : public ScriptedAI
 {
     npc_sha_ancestor(Creature* creature) : ScriptedAI(creature) { }
@@ -5630,32 +5789,50 @@ struct npc_sha_ancestor : public ScriptedAI
             _target = guid;
     }
 
+    uint32 GetData(uint32 id) const override
+    {
+        return id == DATA_SHAMAN_ANCESTOR_DEPARTED && _gone ? 1 : 0;
+    }
+
     void UpdateAI(uint32 diff) override
     {
         TempSummon* summon = me->ToTempSummon();
-        if (_departed || !summon)
+        if (_gone || !summon)
             return;
 
-        // Depart a second before the summon expires: Elemental Blast travels at 40 yd/s and a missile in flight is lost
-        // with its caster.
-        if (summon->GetTimer() > Milliseconds(diff + 1000))
+        Unit* owner = summon->GetSummonerUnit();
+        if (summon->GetTimer() <= Milliseconds(diff) + 100ms)
+        {
+            _gone = true;
+            if (owner)
+                ShamanSummons::SyncAncestorBuff(owner);
+        }
+        if (_departed)
+            return;
+
+        Player const* player = owner ? owner->ToPlayer() : nullptr;
+        bool const healer = player && player->GetPrimarySpecialization() == ChrSpecialization::ShamanRestoration;
+
+        // Depart a second before the summon expires for Elemental Blast: it travels at 40 yd/s and a missile in flight is lost
+        // with its caster. Hydrobubble has no missile.
+        if (summon->GetTimer() > Milliseconds(diff) + (healer ? 100ms : 1000ms))
             return;
 
         _departed = true;
-        Unit* owner = summon->GetSummonerUnit();
         if (!owner)
             return;
 
         if (owner->HasAura(SPELL_SHAMAN_FINAL_CALLING))
         {
             int32 result = -1;
-            if (Unit* target = ShamanSummons::SummonerTarget(me, owner, _target))
+            uint32 const spellId = healer ? SPELL_SHAMAN_ANCESTOR_HYDROBUBBLE : SPELL_SHAMAN_ANCESTOR_ELEMENTAL_BLAST;
+            if (Unit* target = healer ? ShamanSummons::InjuredAllyNear(me, owner) : ShamanSummons::SummonerTarget(me, owner, _target))
             {
                 ShamanSummons::SyncSpellPower(me, owner, 100.0f);
-                result = int32(me->CastSpell(target, SPELL_SHAMAN_ANCESTOR_ELEMENTAL_BLAST, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
+                result = int32(me->CastSpell(target, spellId, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
                     .AddSpellMod(SPELLVALUE_CRIT_CHANCE, double(ShamanSummons::OwnerSpellCrit(owner)))));
             }
-            ShamanSummons::SummonEvent(owner, "ancestor_final_calling", SPELL_SHAMAN_ANCESTOR_ELEMENTAL_BLAST, result);
+            ShamanSummons::SummonEvent(owner, "ancestor_final_calling", spellId, result);
         }
 
         if (AuraEffect const* fellowship = owner->GetAuraEffect(SPELL_SHAMAN_ANCIENT_FELLOWSHIP, EFFECT_0))
@@ -5665,7 +5842,8 @@ struct npc_sha_ancestor : public ScriptedAI
 
 private:
     ObjectGuid _target;
-    bool _departed = false;
+    bool _departed = false;     // the departing casts are done
+    bool _gone = false;         // it counts for the shaman no more
 };
 
 // 61029 - Primal Fire Elemental, 95061 - Greater Fire Elemental, 77942 - Primal Storm Elemental,
@@ -6810,6 +6988,129 @@ class spell_sha_chain_heal_whirling_earth : public SpellScript
     }
 };
 
+// 1064 - Chain Heal
+// Flow of the Tides 382039: a Chain Heal the shaman casts on a target carrying its Riptide consumes the Riptide, and every heal
+// of that Chain Heal is raised by effect 0's percent. The Riptide is gone before the heals land, so it gives its former
+// target no Deluge.
+class spell_sha_chain_heal_flow_of_the_tides : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_RIPTIDE_HEAL })
+            && ValidateSpellEffect({ { SPELL_SHAMAN_FLOW_OF_THE_TIDES, EFFECT_0 } });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_SHAMAN_FLOW_OF_THE_TIDES) && !GetSpell()->IsTriggered();
+    }
+
+    void ConsumeRiptide()
+    {
+        Unit* shaman = GetCaster();
+        Unit* target = GetExplTargetUnit();
+        AuraEffect const* flow = shaman->GetAuraEffect(SPELL_SHAMAN_FLOW_OF_THE_TIDES, EFFECT_0);
+        if (!target || !flow || !target->HasAura(SPELL_SHAMAN_RIPTIDE_HEAL, shaman->GetGUID()))
+            return;
+        target->RemoveAurasDueToSpell(SPELL_SHAMAN_RIPTIDE_HEAL, shaman->GetGUID());
+        _bonusPct = flow->GetAmountAsInt();
+        ShamanTalentEvent(shaman, SPELL_SHAMAN_FLOW_OF_THE_TIDES, GetSpellInfo()->Id, target, _bonusPct);
+    }
+
+    void CalculateHealing(SpellEffectInfo const& /*spellEffectInfo*/, Unit const* /*victim*/, int32& /*healing*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        AddPct(pctMod, _bonusPct);
+    }
+
+    void Register() override
+    {
+        BeforeCast += SpellCastFn(spell_sha_chain_heal_flow_of_the_tides::ConsumeRiptide);
+        CalcHealing += SpellCalcHealingFn(spell_sha_chain_heal_flow_of_the_tides::CalculateHealing);
+    }
+
+    int32 _bonusPct = 0;
+};
+
+// The places the shaman's Healing Rains fall: its Surging Totem's and its own (the class set's, or a Healing Rain cast).
+static std::vector<Position> ShamanRains(Unit* shaman)
+{
+    std::vector<Position> rains;
+    if (Creature const* totem = GetSurgingTotem(shaman))
+        if (totem->HasAura(SPELL_SHAMAN_HEALING_RAIN))
+            rains.push_back(totem->GetPosition());
+    if (AreaTrigger const* rain = shaman->GetAreaTrigger(SPELL_SHAMAN_HEALING_RAIN_AT))
+        rains.push_back(rain->GetPosition());
+    return rains;
+}
+
+// 462486 - Downpour (talent): a Healing Rain or Surging Totem the shaman casts grants 462488, the button override. Its stacks
+// (Double Dip 1252882) and its duration (Surging Totem's 455630) are modifiers of the client data.
+class spell_sha_downpour_talent : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_DOWNPOUR_OVERRIDE });
+    }
+
+    static bool CheckProc(AuraScript const&, ProcEventInfo const& eventInfo)
+    {
+        Spell const* spell = eventInfo.GetProcSpell();
+        return spell && !spell->IsTriggered()
+            && (spell->GetSpellInfo()->Id == SPELL_SHAMAN_HEALING_RAIN || spell->GetSpellInfo()->Id == SPELL_SHAMAN_SURGING_TOTEM);
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo const& /*eventInfo*/) const
+    {
+        Unit* shaman = GetTarget();
+        shaman->CastSpell(shaman, SPELL_SHAMAN_DOWNPOUR_OVERRIDE, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringAura = aurEff
+        });
+        ShamanTalentEvent(shaman, GetId(), SPELL_SHAMAN_DOWNPOUR_OVERRIDE, shaman, shaman->GetAuraCount(SPELL_SHAMAN_DOWNPOUR_OVERRIDE));
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_sha_downpour_talent::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_sha_downpour_talent::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 462603 - Downpour (the button Healing Rain and Surging Totem become under 462488): spends one stack and heals at each of the
+// shaman's rains.
+class spell_sha_downpour : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_DOWNPOUR_OVERRIDE, SPELL_SHAMAN_DOWNPOUR_HEAL });
+    }
+
+    SpellCastResult CheckRain() const
+    {
+        return ShamanRains(GetCaster()).empty() ? SPELL_FAILED_CANT_DO_THAT_RIGHT_NOW : SPELL_CAST_OK;
+    }
+
+    void HandleCast() const
+    {
+        Unit* shaman = GetCaster();
+        std::vector<Position> const rains = ShamanRains(shaman);
+        for (Position const& rain : rains)
+            shaman->CastSpell(rain, SPELL_SHAMAN_DOWNPOUR_HEAL, CastSpellExtraArgsInit{
+                .TriggerFlags = TriggerCastFlags(TRIGGERED_FULL_MASK & ~TRIGGERED_DISALLOW_PROC_EVENTS),
+                .TriggeringSpell = GetSpell()
+            });
+        if (Aura* grant = shaman->GetAura(SPELL_SHAMAN_DOWNPOUR_OVERRIDE))
+            grant->ModStackAmount(-1);
+        ShamanTalentEvent(shaman, GetSpellInfo()->Id, SPELL_SHAMAN_DOWNPOUR_HEAL, shaman, int64(rains.size()));
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_sha_downpour::CheckRain);
+        AfterCast += SpellCastFn(spell_sha_downpour::HandleCast);
+    }
+};
+
 // 1267016 - Stormstream Totem (talent): a Riptide cast has effect 0's chance to turn the next Healing Stream Totem
 // into Stormstream Totem (1267089, the button override).
 class spell_sha_stormstream_totem_talent : public AuraScript
@@ -7051,7 +7352,7 @@ class spell_sha_mastery_deep_healing : public AuraScript
 
 // 16196 - Resurgence
 // A critical direct heal of Healing Wave, Riptide or Chain Heal refunds a percent of the shaman's maximum mana (101033).
-// The tooltip's per-spell values are description variables the client tables here do not carry: 1 / 0.6 / 0.25 percent.
+// The per-spell percents are the tooltip's description variables (ShamanHealRules::ResurgenceManaPct).
 class spell_sha_resurgence : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -7061,15 +7362,7 @@ class spell_sha_resurgence : public AuraScript
 
     static float ManaPct(SpellInfo const* spellInfo)
     {
-        if (!spellInfo)
-            return 0.0f;
-        switch (spellInfo->Id)
-        {
-            case SPELL_SHAMAN_HEALING_WAVE_HEAL: return 1.0f;
-            case SPELL_SHAMAN_RIPTIDE_HEAL:      return 0.6f;
-            case SPELL_SHAMAN_CHAIN_HEAL_HEAL:   return 0.25f;
-            default:                             return 0.0f;
-        }
+        return spellInfo ? ShamanHealRules::ResurgenceManaPct(spellInfo->Id) : 0.0f;
     }
 
     static bool CheckProc(AuraScript const&, AuraEffect const* /*aurEff*/, ProcEventInfo const& eventInfo)
@@ -7532,6 +7825,8 @@ void AddSC_shaman_spell_scripts()
     RegisterSpellScript(spell_sha_doom_winds);
     RegisterSpellScript(spell_sha_doom_winds_legendary);
     RegisterSpellScript(spell_sha_downpour);
+    RegisterSpellScript(spell_sha_downpour_heal);
+    RegisterSpellScript(spell_sha_downpour_talent);
     RegisterSpellScript(spell_sha_earth_shield);
     RegisterSpellScript(spell_sha_earth_shock);
     RegisterSpellScript(spell_sha_earthen_rage_passive);
@@ -7664,6 +7959,9 @@ void AddSC_shaman_spell_scripts()
     RegisterSpellScript(spell_sha_stormkeeper_summons);
     RegisterSpellScript(spell_sha_ascendance_call_of_fire);
     RegisterSpellScript(spell_sha_ancestral_swiftness_ancestor);
+    RegisterSpellScript(spell_sha_ancestors_heal);
+    RegisterSpellScript(spell_sha_mystic_knowledge);
+    RegisterSpellScript(spell_sha_hydrobubble);
     RegisterSpellScript(spell_sha_master_of_the_elements_buff);
     RegisterSpellScript(spell_sha_tempest_maelstrom_spent);
     RegisterSpellScript(spell_sha_tempest_consume_override);
@@ -7672,6 +7970,7 @@ void AddSC_shaman_spell_scripts()
     RegisterSpellScript(spell_sha_ascendance_lava_burst_damage);
     RegisterSpellScript(spell_sha_elemental_set_4pc_flowing_elements);
     RegisterSpellScript(spell_sha_restoration_set_2pc);
+    RegisterSpellScript(spell_sha_chain_heal_flow_of_the_tides);
     RegisterSpellScript(spell_sha_lively_totems_restoration);
     RegisterSpellScript(spell_sha_ancestor_lava_burst);
     RegisterCreatureAI(npc_sha_ancestor);

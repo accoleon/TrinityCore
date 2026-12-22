@@ -1,0 +1,5 @@
+PASS  1  db  0 == 0  SELECT COUNT(*) FROM characters WHERE name REGEXP '^(Viadok|
+PASS  2  db  5 == 5  SELECT COUNT(*) FROM updates WHERE name REGEXP '^2026_12_22_
+PASS  3  db  18 >= 10  SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN 
+PASS  4  log  0 == 0  Script named 'spell_(sha|warr|dru)_.*(does not|not assigned)
+check: 4 passed, 0 failed

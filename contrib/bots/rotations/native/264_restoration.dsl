@@ -177,7 +177,7 @@ when knows(61295) and ready(61295) and group_members < 10 and pull_gather == 1 a
 # projected health on the health scale: the Brewmaster's Stagger ticks after the Purifying Brew it has ready, its physical
 # and magic health shares and its own heals hold its projection near its health 2.5 s later, so a Staggering tank at 90
 # percent or more stays out of the 85/90 bands (the reference casts 7 heals on its tank in those 30 s).
-when knows(444995) and ready(444995) and in_combat and group_members < 10 and stand_ms > 0 and self_mana_pct >= 15 and group_tank -> cast_at 444995 at group_tank
+when knows(444995) and ready(444995) and not has_aura(462488) and in_combat and group_members < 10 and stand_ms > 0 and self_mana_pct >= 15 and group_tank -> cast_at 444995 at group_tank
 # A party-wide hit on its way (two or more members other than the tank projected to lose 20 percent of their health
 # within 4 s: an area cast in progress with its ticks, a channel's or an aura's ticks already on them, such as Spirit of
 # Hunger's Feast of Misery, 5 ticks on every player within 60 yd), in a party (under 10 members): Healing Stream Totem at
@@ -230,6 +230,11 @@ when knows(73685) and ready(73685) and in_combat and group_members < 10 and targ
 # now plus the projected gain over the fight's projected time left, against the projected spend) holds; else the Healing
 # Wave rows below.
 when knows(114052) and ready(114052) and in_combat and group_members < 10 and not has_aura(114052) and count(party_members, alive and distance <= 40 and (hp_pct <= 85 or projected_loss_pct(2500) >= 15)) >= 3 -> cast 114052 self
+# Downpour 462603 (talent 462486): the button Healing Rain or Surging Totem becomes for a charge of 462488. Instant, five allies
+# around each of the shaman's rains; a charge is held for three hurt members, so the rain rows leave the button alone while
+# one is up.
+when knows(462486) and has_aura(462488) and knows(444995) and ready(444995) and in_combat and count(party_members, alive and distance <= 40 and hp_pct <= 85) >= 3 -> cast 444995 self
+when knows(462486) and has_aura(462488) and not knows(444995) and ready(73920) and in_combat and count(party_members, alive and distance <= 40 and hp_pct <= 85) >= 3 -> cast 73920 self
 when knows(1064) and self_level >= 10 and ready(1064) and in_combat and group_members < 10 and not has_aura(114052) and mana_budget_pct >= 100 and count(party_members, alive and distance <= 40 and (hp_pct <= 85 or projected_loss_pct(2500) >= 15)) >= 2 and target_projected_hp_pct <= 90 -> cast 1064 party_member
 when knows(1064) and self_level >= 10 and ready(1064) and in_combat and group_members < 10 and has_aura(114052) and mana_budget_pct >= 100 and count(party_members, alive and distance <= 40 and (hp_pct <= 85 or projected_loss_pct(2500) >= 15)) >= 3 and target_projected_hp_pct <= 90 -> cast 1064 party_member
 when knows(8004) and self_level >= 4 and ready(8004) and in_combat and group_members < 10 and any(party_members, role != tank and projected_hp_pct <= 60 and distance <= 40) -> cast 8004 first(party_members, role != tank and projected_hp_pct <= 60 and distance <= 40)
@@ -239,8 +244,8 @@ when knows(8004) and ready(8004) and target_projected_hp_pct <= 59 -> cast 8004 
 # (the member whose 11 yd Healing Rain circle holds the most raid members, 5 or more), else at the tank, so its Healing
 # Rain heals six allies a pulse as the retail raid shaman's does (Wowhead / Icy Veins / Method: keep Surging Totem down at
 # all times; the raid finder reference player YrXcwT3CxzbGtPQg#1 casts it 5 times in 156 s at 5-6 allies a pulse).
-when knows(444995) and ready(444995) and in_combat and group_members >= 10 and self_mana_pct >= 15 and ally_cluster_count(11, 40) >= 5 -> cast_at 444995 at ally_cluster(11, 40)
-when knows(444995) and ready(444995) and in_combat and group_members >= 10 and self_mana_pct >= 15 and group_tank -> cast_at 444995 at group_tank
+when knows(444995) and ready(444995) and not has_aura(462488) and in_combat and group_members >= 10 and self_mana_pct >= 15 and ally_cluster_count(11, 40) >= 5 -> cast_at 444995 at ally_cluster(11, 40)
+when knows(444995) and ready(444995) and not has_aura(462488) and in_combat and group_members >= 10 and self_mana_pct >= 15 and group_tank -> cast_at 444995 at group_tank
 # Surging Totem in a party (under 10 members): on cooldown at the tank in combat, whether or not anyone is hurt. Its Healing
 # Rain heals the melee stack and, with Acid Rain 378443, strikes the enemies in it: the reference Restoration
 # (Rq8vjW6TXLaMwYPA#1, +24) casts it 8 times in the 236 s Hoardmonger fight (every 25-34 s) and its Acid Rain 378597 is half
@@ -248,15 +253,15 @@ when knows(444995) and ready(444995) and in_combat and group_members >= 10 and s
 # its stand and the pack closing on the tank (`pull_gather` 0): the reference places it (Totemic Projection, Surging Totem
 # 122.5-122.7 s) as its tank stops at route pull 11, and 7.5 s into its first stand as the pack stands on its tank (the
 # stand block above drops it as the tank stops).
-when knows(444995) and ready(444995) and in_combat and group_members < 10 and self_mana_pct >= 15 and pull_gather == 0 and group_tank -> cast_at 444995 at group_tank
+when knows(444995) and ready(444995) and not has_aura(462488) and in_combat and group_members < 10 and self_mana_pct >= 15 and pull_gather == 0 and group_tank -> cast_at 444995 at group_tank
 # Healing Rain on the most hurt member with 3+ at 90 percent or less (a shaman without Surging Totem), Healing Stream Totem
 # and Surging Totem once two members are hurt, Chain Heal from 3 members at 90 percent.
-when knows(73920) and ready(73920) and in_combat and self_mana_pct >= 20 and not is_moving and count(party_members, hp_pct <= 90) >= 3 -> cast_at 73920 at lowest_friend
+when knows(73920) and ready(73920) and not has_aura(462488) and in_combat and self_mana_pct >= 20 and not is_moving and count(party_members, hp_pct <= 90) >= 3 -> cast_at 73920 at lowest_friend
 # Healing Stream Totem on cooldown in combat in a party (the reference: 2.6-2.8 a minute; Water Totem Mastery, Totemic
 # Momentum, Primal Catalyst, Splitstream, Quickstream and Lively Totems ride on it); in a raid once two members are hurt.
 # During the draw of a chained gather it waits as the Stormstream Totem above does, and likewise before a party-wide hit.
 when knows(5394) and ready(5394) and in_combat and self_mana_pct >= 15 and (pull_gather != 1 or count(party_members, hp_pct <= 50) >= 1) and (group_members < 10 or count(party_members, hp_pct <= 95) >= 2) and not (group_members < 10 and party_hit_ms(25) > 1200 and party_hit_ms(25) <= 6000) -> cast 5394 self
-when knows(444995) and ready(444995) and in_combat and self_mana_pct >= 15 and pull_gather == 0 and count(party_members, hp_pct <= 95) >= 2 -> cast 444995 self
+when knows(444995) and ready(444995) and not has_aura(462488) and in_combat and self_mana_pct >= 15 and pull_gather == 0 and count(party_members, hp_pct <= 95) >= 2 -> cast 444995 self
 when knows(1064) and self_level >= 10 and ready(1064) and (group_members >= 10 or mana_budget_pct >= 100) and count(party_members, hp_pct <= 90) >= 3 and target_hp_pct <= 90 -> cast 1064 party_member
 # In a party (under 10 members) Chain Heal from two members at 95 percent and Healing Wave from 90 percent: the Mythic+ reference
 # Restoration (Rq8vjW6TXLaMwYPA#1, +24) casts Chain Heal 12, Healing Wave 11, Riptide 9 and one damage spell in the 62 s of its

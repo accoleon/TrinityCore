@@ -57,6 +57,8 @@ enum DruidSpells
     SPELL_DRUID_TWIN_CLAW_CAT                  = 1271636,
     SPELL_DRUID_TIGERS_FURY                    = 5217,
     SPELL_DRUID_OVERFLOWING_POWER              = 405189,
+    SPELL_DRUID_COILED_TO_SPRING               = 449537,
+    SPELL_DRUID_COILED_TO_SPRING_BUFF          = 449538,
     SPELL_DRUID_RAMPANT_FEROCITY_TALENT        = 391709,
     SPELL_DRUID_RAMPANT_FEROCITY               = 391710,
     SPELL_DRUID_SABERTOOTH_TALENT              = 202031,
@@ -1459,16 +1461,25 @@ static bool IsInCatBerserk(Unit const* druid)
     return druid->HasAura(SPELL_DRUID_BERSERK_CAT) || druid->HasAura(SPELL_DRUID_INCARNATION_KING_OF_THE_JUNGLE);
 }
 
-// Overflowing Power 405189 (Berserk 106951): the combo points a druid in Berserk generates past the cap are stored as its stacks
+// Overflowing Power 405189 (Berserk 106951): the combo points a druid in Berserk generates past the cap are stored as its stacks.
+// Coiled to Spring 449537: a combo point that neither the druid nor Overflowing Power can hold grants 449538.
 static void StoreOverflowingPower(Unit* druid, int32 gained)
 {
-    if (gained <= 0 || !IsInCatBerserk(druid))
+    int32 over = druid->GetPower(POWER_COMBO_POINTS) + gained - druid->GetMaxPower(POWER_COMBO_POINTS);
+    if (gained <= 0 || over <= 0)
         return;
 
-    int32 const over = druid->GetPower(POWER_COMBO_POINTS) + gained - druid->GetMaxPower(POWER_COMBO_POINTS);
-    int32 const stackCap = int32(sSpellMgr->AssertSpellInfo(SPELL_DRUID_OVERFLOWING_POWER, DIFFICULTY_NONE)->StackAmount);
-    for (int32 i = 0; i < std::min(over, std::max(stackCap, 1)); ++i)
-        druid->CastSpell(druid, SPELL_DRUID_OVERFLOWING_POWER, TRIGGERED_FULL_MASK);
+    if (IsInCatBerserk(druid))
+    {
+        int32 const stackCap = std::max(int32(sSpellMgr->AssertSpellInfo(SPELL_DRUID_OVERFLOWING_POWER, DIFFICULTY_NONE)->StackAmount), 1);
+        int32 const room = std::max(stackCap - int32(druid->GetAuraCount(SPELL_DRUID_OVERFLOWING_POWER)), 0);
+        for (int32 i = 0; i < std::min(over, stackCap); ++i)
+            druid->CastSpell(druid, SPELL_DRUID_OVERFLOWING_POWER, TRIGGERED_FULL_MASK);
+        over -= room;
+    }
+
+    if (over > 0 && druid->HasAura(SPELL_DRUID_COILED_TO_SPRING))
+        druid->CastSpell(druid, SPELL_DRUID_COILED_TO_SPRING_BUFF, TRIGGERED_FULL_MASK);
 }
 
 // 343216 - Berserk (its periodic combo point), 16953 - Primal Fury

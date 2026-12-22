@@ -4345,6 +4345,224 @@ class spell_warr_culling_cyclone : public SpellScript
     }
 };
 
+// Colossus: Demolish 436358, Colossal Might 440989 and the talents around them.
+enum WarriorColossusSpells
+{
+    SPELL_WARRIOR_DEMOLISH_FIRST_STRIKE     = 440884,
+    SPELL_WARRIOR_DEMOLISH_SECOND_STRIKE    = 440886,
+    SPELL_WARRIOR_DEMOLISH_FINAL_STRIKE     = 440888,
+    SPELL_WARRIOR_COLOSSAL_MIGHT_TALENT     = 429634,
+    SPELL_WARRIOR_COLOSSAL_MIGHT            = 440989,
+    SPELL_WARRIOR_DOMINANCE_OF_THE_COLOSSUS = 429636,
+    SPELL_WARRIOR_WRECKED                   = 447513,
+    SPELL_WARRIOR_ONE_AGAINST_MANY          = 429637,
+    SPELL_WARRIOR_TIDE_OF_BATTLE            = 429641,
+    SPELL_WARRIOR_ARTERIAL_BLEED            = 440995,
+    SPELL_WARRIOR_DECIMATOR                 = 1270704,
+    SPELL_WARRIOR_CELERITOUS_CONCLUSION     = 1270710,
+    SPELL_WARRIOR_CELERITOUS_HASTE          = 1270843,
+    SPELL_WARRIOR_CELERITOUS_CRIT           = 1270846,
+};
+
+// 436358 - Demolish: the three strikes land at 10, 30 and 80 percent of the channel, which haste shortens. The end of the channel
+// spends Colossal Might.
+class spell_warr_demolish : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_WARRIOR_DEMOLISH_FIRST_STRIKE, SPELL_WARRIOR_DEMOLISH_SECOND_STRIKE, SPELL_WARRIOR_DEMOLISH_FINAL_STRIKE,
+            SPELL_WARRIOR_COLOSSAL_MIGHT });
+    }
+
+    void HandlePeriodic(AuraEffect const* aurEff)
+    {
+        static constexpr std::array<std::pair<uint32, uint32>, 3> Strikes =
+        { {
+            { 10, SPELL_WARRIOR_DEMOLISH_FIRST_STRIKE },
+            { 30, SPELL_WARRIOR_DEMOLISH_SECOND_STRIKE },
+            { 80, SPELL_WARRIOR_DEMOLISH_FINAL_STRIKE }
+        } };
+        Unit* warrior = GetCaster();
+        uint32 const total = aurEff->GetTotalTicks();
+        if (!warrior || !total)
+            return;
+        for (; _strikes < Strikes.size() && aurEff->GetTickNumber() * 100 >= Strikes[_strikes].first * total; ++_strikes)
+            warrior->CastSpell(GetTarget(), Strikes[_strikes].second, CastSpellExtraArgsInit{
+                .TriggerFlags = TriggerCastFlags(TRIGGERED_FULL_MASK & ~TRIGGERED_DISALLOW_PROC_EVENTS),
+                .TriggeringAura = aurEff
+            });
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        if (Unit* warrior = GetCaster())
+            warrior->RemoveAurasDueToSpell(SPELL_WARRIOR_COLOSSAL_MIGHT);
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_warr_demolish::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_warr_demolish::HandleRemove, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY, AURA_EFFECT_HANDLE_REAL);
+    }
+
+    size_t _strikes = 0;
+};
+
+// 440884, 440886, 440888 - Demolish's strikes
+// Dominance of the Colossus: a strike puts Wrecked on each enemy it hits, one stack per Colossal Might held.
+// Decimator: the final strike applies Deep Wounds. Celeritous Conclusion: the final strike grants its two buffs.
+class spell_warr_demolish_strike : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_WARRIOR_WRECKED, SPELL_WARRIOR_COLOSSAL_MIGHT, SPELL_WARRIOR_DEEP_WOUNDS_BLEED,
+            SPELL_WARRIOR_CELERITOUS_HASTE, SPELL_WARRIOR_CELERITOUS_CRIT });
+    }
+
+    bool IsFinal() const { return GetSpellInfo()->Id == SPELL_WARRIOR_DEMOLISH_FINAL_STRIKE; }
+
+    void HandleHit() const
+    {
+        Unit* warrior = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!target)
+            return;
+        if (warrior->HasAura(SPELL_WARRIOR_DOMINANCE_OF_THE_COLOSSUS))
+            if (uint8 const might = warrior->GetAuraCount(SPELL_WARRIOR_COLOSSAL_MIGHT))
+            {
+                warrior->CastSpell(target, SPELL_WARRIOR_WRECKED, TRIGGERED_FULL_MASK);
+                if (Aura* wrecked = target->GetAura(SPELL_WARRIOR_WRECKED, warrior->GetGUID()))
+                    wrecked->SetStackAmount(uint8(std::min<uint32>(might, std::max<uint32>(wrecked->GetSpellInfo()->StackAmount, 1))));
+            }
+        if (IsFinal() && warrior->HasAura(SPELL_WARRIOR_DECIMATOR))
+            warrior->CastSpell(target, SPELL_WARRIOR_DEEP_WOUNDS_BLEED, TRIGGERED_FULL_MASK);
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* warrior = GetCaster();
+        if (!IsFinal() || !warrior->HasAura(SPELL_WARRIOR_CELERITOUS_CONCLUSION))
+            return;
+        warrior->CastSpell(warrior, SPELL_WARRIOR_CELERITOUS_HASTE, TRIGGERED_FULL_MASK);
+        warrior->CastSpell(warrior, SPELL_WARRIOR_CELERITOUS_CRIT, TRIGGERED_FULL_MASK);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_warr_demolish_strike::HandleHit);
+        AfterCast += SpellCastFn(spell_warr_demolish_strike::HandleAfterCast);
+    }
+};
+
+// 447513 - Wrecked: effects 0 and 1 hold tenths of a percent a stack (the tooltip multiplies them by 0.1). Effect 2 (critical strike
+// damage taken) is not in Dominance of the Colossus' text and stays off, as in SimulationCraft.
+class spell_warr_wrecked : public AuraScript
+{
+    void CalcTenths(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/) const
+    {
+        amount /= 10;
+    }
+
+    void CalcOff(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/) const
+    {
+        amount = 0;
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_warr_wrecked::CalcTenths, EFFECT_0, SPELL_AURA_ANY);
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_warr_wrecked::CalcTenths, EFFECT_1, SPELL_AURA_ANY);
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_warr_wrecked::CalcOff, EFFECT_2, SPELL_AURA_ANY);
+    }
+};
+
+// 440989 - Colossal Might: effect 1 (Rend and Deep Wounds) is Arterial Bleed's, effects 2 (Arms) and 3 (Protection) are Tide of
+// Battle's.
+class spell_warr_colossal_might : public AuraScript
+{
+    void CalcAmount(AuraEffect const* aurEff, SpellEffectValue& amount, bool& /*canBeRecalculated*/) const
+    {
+        Player const* warrior = Object::ToPlayer(GetUnitOwner());
+        if (!warrior)
+            return;
+        bool active = false;
+        switch (aurEff->GetEffIndex())
+        {
+            case EFFECT_1: active = warrior->HasAura(SPELL_WARRIOR_ARTERIAL_BLEED); break;
+            case EFFECT_2: active = warrior->HasAura(SPELL_WARRIOR_TIDE_OF_BATTLE) && warrior->GetPrimarySpecialization() == ChrSpecialization::WarriorArms; break;
+            case EFFECT_3: active = warrior->HasAura(SPELL_WARRIOR_TIDE_OF_BATTLE) && warrior->GetPrimarySpecialization() == ChrSpecialization::WarriorProtection; break;
+            default: return;
+        }
+        if (!active)
+            amount = 0;
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_warr_colossal_might::CalcAmount, EFFECT_1, SPELL_AURA_ADD_PCT_MODIFIER);
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_warr_colossal_might::CalcAmount, EFFECT_2, SPELL_AURA_ADD_PCT_MODIFIER);
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_warr_colossal_might::CalcAmount, EFFECT_3, SPELL_AURA_ADD_PCT_MODIFIER);
+    }
+};
+
+// 845 - Cleave, 6572 - Revenge: Colossal Might when the cast strikes the talent's effect 0 count of targets.
+class spell_warr_colossal_might_cleave : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_WARRIOR_COLOSSAL_MIGHT });
+    }
+
+    void HandleAfterCast() const
+    {
+        AuraEffect const* talent = GetCaster()->GetAuraEffect(SPELL_WARRIOR_COLOSSAL_MIGHT_TALENT, EFFECT_0);
+        if (talent && GetUnitTargetCountForEffect(EFFECT_0) >= talent->GetAmountAsInt())
+            GetCaster()->CastSpell(GetCaster(), SPELL_WARRIOR_COLOSSAL_MIGHT, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell()
+            });
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_warr_colossal_might_cleave::HandleAfterCast);
+    }
+};
+
+// 845 - Cleave, 46968 - Shockwave, 6572 - Revenge, 199658 / 199850 - Whirlwind
+// One Against Many: effect 0's percent more damage per target struck, up to effect 1's count.
+class spell_warr_one_against_many : public SpellScript
+{
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit const* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        AuraEffect const* perTarget = GetCaster()->GetAuraEffect(SPELL_WARRIOR_ONE_AGAINST_MANY, EFFECT_0);
+        AuraEffect const* cap = GetCaster()->GetAuraEffect(SPELL_WARRIOR_ONE_AGAINST_MANY, EFFECT_1);
+        if (perTarget && cap)
+            AddPct(pctMod, perTarget->GetAmountAsInt() * std::min<int32>(int32(GetUnitTargetCountForEffect(EFFECT_0)), cap->GetAmountAsInt()));
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_warr_one_against_many::CalculateDamage);
+    }
+};
+
+// 440993 - Veteran Vitality: only the damage that brings the warrior below effect 0's percent of health.
+class spell_warr_veteran_vitality : public AuraScript
+{
+    static bool CheckProc(AuraScript const&, AuraEffect const* aurEff, ProcEventInfo const& eventInfo)
+    {
+        DamageInfo const* damage = eventInfo.GetDamageInfo();
+        Unit const* warrior = aurEff->GetBase()->GetUnitOwner();
+        return damage && warrior && warrior->IsAlive() && warrior->HealthBelowPct(aurEff->GetAmountAsInt());
+    }
+
+    void Register() override
+    {
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_warr_veteran_vitality::CheckProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
 void AddSC_warrior_spell_scripts()
 {
     RegisterSpellScript(spell_warr_armored_to_the_teeth);
@@ -4464,4 +4682,11 @@ void AddSC_warrior_spell_scripts()
     RegisterSpellScript(spell_warr_fervor_of_battle_slam);
     RegisterSpellScript(spell_warr_dreadnaught);
     RegisterSpellScript(spell_warr_dreadnaught_damage);
+    RegisterSpellScript(spell_warr_demolish);
+    RegisterSpellScript(spell_warr_demolish_strike);
+    RegisterSpellScript(spell_warr_colossal_might);
+    RegisterSpellScript(spell_warr_wrecked);
+    RegisterSpellScript(spell_warr_colossal_might_cleave);
+    RegisterSpellScript(spell_warr_one_against_many);
+    RegisterSpellScript(spell_warr_veteran_vitality);
 }

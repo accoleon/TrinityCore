@@ -1,0 +1,4 @@
+db "SELECT COUNT(*) FROM characters WHERE name REGEXP '^(Viadok|Kukokarn|Tuflasho|Tretrarr|Saedragl)'" == 0
+db world "SELECT COUNT(*) FROM updates WHERE name REGEXP '^2026_12_22_3[5-9]_world'" == 5
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_sha_chain_heal_flow_of_the_tides','spell_sha_downpour_talent','spell_sha_downpour','spell_sha_downpour_heal','spell_sha_ancestors_heal','spell_sha_mystic_knowledge','spell_sha_hydrobubble','spell_warr_demolish','spell_warr_wrecked','spell_warr_colossal_might')" >= 10
+log Server.log "Script named 'spell_(sha|warr|dru)_.*(does not|not assigned)" == 0
