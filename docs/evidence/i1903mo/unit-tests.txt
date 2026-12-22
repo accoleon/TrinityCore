@@ -1,0 +1,12 @@
+ok   BotAssistRules: a creature that attacks nobody is left while another hits a member
+ok   BotAssistRules: a prison around a member is kept before the first hit on it
+ok   BotAssistRules: a kill-first creature is kept in combat, not before its pull
+ok   BotAssistRules: a priority add and an accepted order's target are kept
+ok   BotAssistRules: a member whose place is held strikes what it reaches from there
+ok   BotAssistRules: a damage dealer waits for the tank's first strike on a pack that ran at the tank
+ok   BotAssistRules: a target that cannot be struck is left only for another one in reach
+ok   BotAssistRules: a creature only flagged for the fight does not answer it
+ok   BotAssistRules: the combat with a flagged creature ends once nobody strikes at it
+ok   BotAssistRules: an ordered target is taken and kept by the same test
+ok   BotAssistRules: the tank keeps a creature with a member on its threat list
+11 cases, 43 checks, 0 failed

@@ -202,7 +202,8 @@ namespace
             for (auto const& [guid, reference] : member->GetCombatManager().GetPvECombatRefs())
             {
                 Creature* const creature = reference->GetOther(member)->ToCreature();
-                if (!creature || !creature->IsAlive() || creature->GetMap() != tank->GetMap() || creature->IsControlledByPlayer())
+                if (!creature || !creature->IsAlive() || creature->GetMap() != tank->GetMap() || creature->IsControlledByPlayer()
+                    || !BotDungeonMgr::AnswersFight(creature))
                     continue;
                 if (BotDungeonDetail::IsEncounterBoss(creature))
                     return nullptr;
@@ -848,7 +849,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                     Creature* const caster = reference->GetOther(member)->ToCreature();
                     if (!caster || !caster->IsAlive() || caster->GetMap() != map || caster->IsControlledByPlayer() || BotDungeonDetail::IsEncounterBoss(caster)
                         || std::find(guards.begin(), guards.end(), caster) != guards.end() || !reader->IsValidAttackTarget(caster)
-                        || !nearParty(caster))
+                        || !nearParty(caster) || !BotDungeonMgr::AnswersFight(caster))
                         continue;
                     if (guardRun && guardRun->Carry.Carried.count(caster->GetGUID()))
                         continue;
@@ -951,7 +952,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                 for (auto const& [guid, reference] : member->GetCombatManager().GetPvECombatRefs())
                     if (Creature* const creature = reference->GetOther(member)->ToCreature(); creature && creature->IsAlive()
                         && creature->GetMap() == map && !creature->IsControlledByPlayer() && reader->IsValidAttackTarget(creature)
-                        && nearParty(creature)
+                        && nearParty(creature) && BotDungeonMgr::AnswersFight(creature)
                         && std::find(summoners.begin(), summoners.end(), creature) == summoners.end()
                         && BotPullApproachOrders::SummonsKillFirst(creature))
                         summoners.push_back(creature);
@@ -1014,7 +1015,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
             std::set<ObjectGuid> fighting;
             for (Player* const member : members)
                 for (auto const& [guid, reference] : member->GetCombatManager().GetPvECombatRefs())
-                    if (Unit const* const other = reference->GetOther(member); other->IsAlive())
+                    if (Creature const* const other = reference->GetOther(member)->ToCreature(); other && other->IsAlive() && BotDungeonMgr::AnswersFight(other))
                         fighting.insert(guid);
             party.Fighting = uint32(fighting.size());
         }

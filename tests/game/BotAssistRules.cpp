@@ -102,3 +102,43 @@ TEST_CASE("BotAssistRules: a target that cannot be struck is left only for anoth
     CHECK_FALSE(SetsAside(true, false, true));
     CHECK_FALSE(SetsAside(false, true, true));
 }
+
+TEST_CASE("BotAssistRules: a creature only flagged for the fight does not answer it", "[bots][assist]")
+{
+    CHECK_FALSE(AnswersFight(true, false));
+    CHECK(AnswersFight(true, true));
+    CHECK(AnswersFight(false, false));                  // a totem or trigger has no threat list to read
+}
+
+TEST_CASE("BotAssistRules: the combat with a flagged creature ends once nobody strikes at it", "[bots][assist]")
+{
+    CHECK(EndsFlagged(false, false, FLAGGED_MS));
+    CHECK_FALSE(EndsFlagged(false, false, FLAGGED_MS - 1));
+    CHECK_FALSE(EndsFlagged(false, true, 10 * FLAGGED_MS));     // the puller walks to it
+    CHECK_FALSE(EndsFlagged(true, false, 10 * FLAGGED_MS));
+}
+
+TEST_CASE("BotAssistRules: an ordered target is taken and kept by the same test", "[bots][assist]")
+{
+    for (bool const fought : { false, true })
+        for (bool const mayOpen : { false, true })
+        {
+            HeldView view;
+            view.Ordered = true;
+            view.Fought = fought;
+            view.MayOpen = mayOpen;
+            CHECK(TakesOrdered(fought, mayOpen) == KeepsTarget(view));
+        }
+    HeldView view;
+    view.MayOpen = true;
+    CHECK_FALSE(KeepsTarget(view));                     // no order names it and nobody fights it
+}
+
+TEST_CASE("BotAssistRules: the tank keeps a creature with a member on its threat list", "[bots][assist]")
+{
+    HeldView view;
+    view.Threatened = true;
+    CHECK_FALSE(KeepsTarget(view));
+    view.Tank = true;
+    CHECK(KeepsTarget(view));
+}

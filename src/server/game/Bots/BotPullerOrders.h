@@ -123,6 +123,9 @@ public:
         uint32 PackLinked = 0;
         uint32 PackLinkedPuller = 0;
         std::set<ObjectGuid> EngagedSeen;   // the creatures that have attacked a member in the current fight (Group.pull.engaged); bot-state: owner Party
+        /// The creatures in combat with a bot of the party that do not answer and that no member has as its victim, since when, and the last look.
+        std::map<ObjectGuid, uint32> FlaggedMs;   // bot-state: owner Party
+        uint32 FlaggedLookMs = 0;
         uint32 NoPackLogMs = 0;
         /// The engaged hold: when the run began holding its walk and
         /// its next pull because creatures were still fighting the party and none
@@ -140,6 +143,11 @@ public:
     {
         std::map<ObjectGuid, Party> Parties;   // bot-state: owner State
     };
+
+    /// End the party's combat with the creatures it only flagged for a fight and strikes at no more (`BotAssistRules::EndsFlagged`): a pull let
+    /// go on the way to its pack leaves such ones. Each is a creature of its pack again, for the route, the forces count and the next pull.
+    /// One `Group.pull.flag_ended` row a creature.
+    static void EndFlagged(BotInstanceController& controller, InstanceMap* map, Run& run, uint32 now);
 
     /// The puller's tick: keep it on a live pack member, or pick the next pack
     /// and open on it once the party is gathered. Returns true when this tick

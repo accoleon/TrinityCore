@@ -1119,6 +1119,12 @@ private:
     /// it attacks a member - this bot included): the moment nobody is, the
     /// assist drops it and stops attacking.
     bool IsPartyFighting(Unit* target);
+    /// Whether this bot takes the creature its target order names (`BotAssistRules::TakesOrdered`).
+    bool TakesOrdered(Unit* target);
+    /// The target of this bot's accepted order when it takes it, null with no order, a hold order or one it cannot take now.
+    Unit* TakenOrderTarget();
+    /// Whether this bot keeps \a target as one of the party's fight (`BotAssistRules::KeepsTarget`).
+    bool KeepsAssistTarget(Unit* target);
 
     /// Whether `member` is a member of this bot's party on its own map that it
     /// can help: alive, and not the bot itself.

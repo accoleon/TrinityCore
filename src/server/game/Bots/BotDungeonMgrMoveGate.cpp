@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotAssistRules.h"
 #include "BotCrossOrders.h"
 #include "BotPullApproachOrders.h"
 #include "BotPullChainOrders.h"
@@ -299,6 +300,11 @@ bool BotDungeonMgr::PetMoveAllowed(Unit* pet, Unit* target)
         throttle.second = 0;
     }
     return false;
+}
+
+bool BotDungeonMgr::AnswersFight(Creature const* creature)
+{
+    return BotAssistRules::AnswersFight(creature->CanHaveThreatList(), creature->IsEngaged());
 }
 
 bool BotDungeonMgr::FightsParty(Unit const* target, Group const* group)

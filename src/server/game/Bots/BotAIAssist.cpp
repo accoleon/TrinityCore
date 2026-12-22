@@ -211,7 +211,7 @@ BotAI::AssistPick BotAI::ResolvePartyAssistTarget(Player* anchor, Unit* current)
     {
         Unit* const ordered = BotOrder::TargetRole(_targetOrder.Role) == BotOrder::TargetRole::Hold ? nullptr
             : ObjectAccessor::GetUnit(*me, _targetOrder.Target);
-        if (ordered && IsAssistTargetInReach(ordered))
+        if (ordered && IsAssistTargetInReach(ordered) && TakesOrdered(ordered))
         {
             pick.Target = ordered;
             pick.Aided = anchor ? anchor : me;
@@ -1336,12 +1336,12 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
     Unit* target = _assistTarget.IsEmpty() ? nullptr : ObjectAccessor::GetUnit(*me, _assistTarget);
     if (!target)
         StopPartyAssist("it is gone from the map");
-    else if (!IsAssistTargetInReach(target) || !IsPartyFighting(target) || CarriesNoDamageMark(target))
+    else if (!IsAssistTargetInReach(target) || !KeepsAssistTarget(target) || CarriesNoDamageMark(target))
     {
         StopPartyAssist(!target->IsAlive() ? "it died"
             : HealerDamageOutOfReach(target) ? "it stands beyond the healer's damage spell range while another enemy of the fight is within it"
             : !IsAssistTargetInReach(target) ? "it left the assist's reach (leash, map or no longer attackable)"
-            : !IsPartyFighting(target) ? "the party no longer fights it"
+            : !KeepsAssistTarget(target) ? "the party no longer fights it"
             : "it carries a no-damage mark");
         target = nullptr;
     }
@@ -1359,8 +1359,7 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
 
     // A damage dealer reads its target order first: an accepted order's target replaces whatever it fights, and a hold
     // order's unit is let go.
-    Unit* const ordered = _targetOrder.Accepted && !IsSetAside(_targetOrder.Target) && BotOrder::TargetRole(_targetOrder.Role) != BotOrder::TargetRole::Hold
-        ? ObjectAccessor::GetUnit(*me, _targetOrder.Target) : nullptr;
+    Unit* const ordered = TakenOrderTarget();
     if (target && _targetOrder.Accepted && BotOrder::TargetRole(_targetOrder.Role) == BotOrder::TargetRole::Hold
         && target->GetGUID() == _targetOrder.Target)
     {
@@ -1719,10 +1718,9 @@ void BotAI::RefreshCarriedTarget(Player* anchor)
         return;
 
     Unit* target = _assistTarget.IsEmpty() ? nullptr : ObjectAccessor::GetUnit(*me, _assistTarget);
-    bool const stale = !target || !target->IsAlive() || !IsAssistTargetInReach(target) || !IsPartyFighting(target)
+    bool const stale = !target || !target->IsAlive() || !IsAssistTargetInReach(target) || !KeepsAssistTarget(target)
         || CarriesNoDamageMark(target);
-    Unit* const ordered = _targetOrder.Accepted && !IsSetAside(_targetOrder.Target) && BotOrder::TargetRole(_targetOrder.Role) != BotOrder::TargetRole::Hold
-        ? ObjectAccessor::GetUnit(*me, _targetOrder.Target) : nullptr;
+    Unit* const ordered = TakenOrderTarget();
     if (!stale && (!ordered || ordered == target))
         return;
 
@@ -1746,6 +1744,39 @@ void BotAI::RefreshCarriedTarget(Player* anchor)
             me->SetInCombatWith(pick.Target);
     }
     FaceForAction(me, pick.Target);
+}
+
+bool BotAI::TakesOrdered(Unit* target)
+{
+    bool const fought = IsPartyFighting(target);
+    return BotAssistRules::TakesOrdered(fought, !fought && sBotDungeonMgr->OpenAllowed(me, target, "assist"));
+}
+
+Unit* BotAI::TakenOrderTarget()
+{
+    if (!_targetOrder.Accepted || IsSetAside(_targetOrder.Target) || BotOrder::TargetRole(_targetOrder.Role) == BotOrder::TargetRole::Hold)
+        return nullptr;
+    Unit* const ordered = ObjectAccessor::GetUnit(*me, _targetOrder.Target);
+    return ordered && TakesOrdered(ordered) ? ordered : nullptr;
+}
+
+bool BotAI::KeepsAssistTarget(Unit* target)
+{
+    BotAssistRules::HeldView view;
+    view.Fought = IsPartyFighting(target);
+    if (!view.Fought)
+    {
+        view.Ordered = _targetOrder.Accepted && _targetOrder.Target == target->GetGUID()
+            && BotOrder::TargetRole(_targetOrder.Role) != BotOrder::TargetRole::Hold;
+        view.MayOpen = view.Ordered && sBotDungeonMgr->OpenAllowed(me, target, "assist");
+        view.Tank = sBotLfgMgr->IsPartyTank(me);
+        if (view.Tank)
+        {
+            std::vector<Unit*> const enemies = PartyFightEnemies(me);
+            view.Threatened = std::find(enemies.begin(), enemies.end(), target) != enemies.end();
+        }
+    }
+    return BotAssistRules::KeepsTarget(view);
 }
 
 bool BotAI::IsSetAside(ObjectGuid target) const

@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotAssistRules.h"
 #include "BotCrossOrders.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotGateOrders.h"
@@ -35,6 +36,9 @@ using BotPullerRules::Picker;
 
 namespace
 {
+    /// How often `EndFlagged` looks at the party's combat.
+    constexpr uint32 FLAGGED_LOOK_MS = 500;
+
     /// A closed pull order is kept this long.
     constexpr uint32 KEEP_MS = 10000;
 
@@ -1139,9 +1143,72 @@ void BotPullerOrders::CloseOrder(BotInstanceController& controller, ObjectGuid p
             board.SetState(order, state, why, now);
 }
 
+void BotPullerOrders::EndFlagged(BotInstanceController& controller, InstanceMap* map, Run& run, uint32 now)
+{
+    Party& party = PartyOf(controller, run);
+    if (party.FlaggedLookMs && getMSTimeDiff(party.FlaggedLookMs, now) < FLAGGED_LOOK_MS)
+        return;
+    party.FlaggedLookMs = now ? now : 1;
+    Group* const group = sGroupMgr->GetGroupByGUID(run.Group);
+    // A creature of an encounter in progress is its script's.
+    if (InstanceScript const* const script = map->GetInstanceScript(); !group || (script && script->IsEncounterInProgress()))
+    {
+        party.FlaggedMs.clear();
+        return;
+    }
+
+    std::map<Creature*, std::vector<Player*>> flagged;
+    std::set<Unit const*> victims;
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const member = reference.GetSource();
+        if (!member || !member->IsInWorld() || member->GetMap() != map)
+            continue;
+        victims.insert(member->GetVictim());
+        if (Pet const* const pet = member->GetPet())
+            victims.insert(pet->GetVictim());
+        if (!sBotMgr->IsBotLoggedIn(member->GetGUID()))
+            continue;
+        for (auto const& [guid, combat] : member->GetCombatManager().GetPvECombatRefs())
+            if (Creature* const creature = combat->GetOther(member)->ToCreature(); creature && creature->IsAlive()
+                && !creature->IsControlledByPlayer() && !BotDungeonMgr::AnswersFight(creature))
+                flagged[creature].push_back(member);
+    }
+
+    std::map<ObjectGuid, uint32> since;
+    for (auto const& [creature, members] : flagged)
+    {
+        if (victims.count(creature))
+            continue;
+        auto const known = party.FlaggedMs.find(creature->GetGUID());
+        uint32 const sinceMs = known == party.FlaggedMs.end() ? party.FlaggedLookMs : known->second;
+        if (!BotAssistRules::EndsFlagged(false, false, getMSTimeDiff(sinceMs, now)))
+        {
+            since.emplace(creature->GetGUID(), sinceMs);
+            continue;
+        }
+        RunRow("pull", "flag_ended", members.front(), run.Group, run.InstanceId).UInt("pull_n", run.Pulls).UInt("entry", creature->GetEntry())
+            .Str("name", creature->GetName()).UInt("spawn_id", uint32(creature->GetSpawnId())).Str("guid", creature->GetGUID().ToString())
+            .UInt("members", uint32(members.size())).Real("member_yd", members.front()->GetExactDist(creature))
+            .Bool("in_pack", std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) != run.Pack.end())
+            .Real("x", creature->GetPositionX()).Real("y", creature->GetPositionY()).Emit();
+        for (Player* const member : members)
+        {
+            auto const& references = member->GetCombatManager().GetPvECombatRefs();
+            if (auto const itr = references.find(creature->GetGUID()); itr != references.end())
+                itr->second->EndCombat();
+        }
+    }
+    party.FlaggedMs = std::move(since);
+}
+
 void BotPullerOrders::Plan(BotInstanceController& controller, InstanceMap* map)
 {
     uint32 const now = getMSTime();
+    if (map)
+        for (ObjectGuid const& groupGuid : controller.RunGroups())
+            if (Run* const run = controller.FindRun(groupGuid))
+                EndFlagged(controller, map, *run, now);
     BotOrder::Board& board = controller.OrderBoard();
     for (Order& order : board.Of(OrderKind::Pull))
     {

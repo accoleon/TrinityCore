@@ -264,6 +264,8 @@ public:
     /// (a passive add with a combat reference and no victim or threat). A summon also fights the party when its
     /// summoner, a creature other than itself, fights it by those tests (one level, no recursion).
     static bool FightsParty(Unit const* target, Group const* group);
+    /// Whether \a creature answers the fight it is in (`BotAssistRules::AnswersFight`).
+    static bool AnswersFight(Creature const* creature);
     /// \a bot is a member of a dungeon run on the run's map (the movement and opener gates apply).
     bool InRunOnMap(Player const* bot) const;
     /// The creature the run of \a member is heading for out of combat - the head of the pack it picked, alive

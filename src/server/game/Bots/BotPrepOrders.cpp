@@ -533,7 +533,7 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
         left.BuffsMissing += BotRaidBuffs::Missing(castable, member, names);
         for (auto const& [guid, combat] : member->GetCombatManager().GetPvECombatRefs())
             if (Creature* const creature = combat->GetOther(member)->ToCreature(); creature && creature->IsAlive()
-                && !creature->IsControlledByPlayer() && IsFightableHostile(member, creature))
+                && !creature->IsControlledByPlayer() && IsFightableHostile(member, creature) && BotDungeonMgr::AnswersFight(creature))
                 fighting.insert(creature);
     }
     for (ObjectGuid const& guid : run.Pack)

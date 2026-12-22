@@ -58,6 +58,46 @@ namespace BotAssistRules
         return onTank && unstruck * 2 > pack && waitedMs < limitMs;
     }
 
+    /// Whether a creature in combat with the party answers it. One with a threat list fights from the first threat on: until then it is only
+    /// flagged for the fight by the member that chose it from afar, and it stands or walks its patrol, attacks nobody and never evades.
+    constexpr bool AnswersFight(bool hasThreatList, bool engaged)
+    {
+        return !hasThreatList || engaged;
+    }
+
+    /// How long a flagged creature nobody strikes at keeps the party in combat: longer than a missile's flight to it.
+    inline constexpr uint32 FLAGGED_MS = 3000;
+
+    /// Whether the party's combat with a creature ends: it does not answer (\a answers), no member has it as its victim (\a wanted), and that
+    /// has lasted \a sinceMs.
+    constexpr bool EndsFlagged(bool answers, bool wanted, uint32 sinceMs)
+    {
+        return !answers && !wanted && sinceMs >= FLAGGED_MS;
+    }
+
+    /// Whether a member takes the creature its target order names: the party fights it (\a fought), or the member may open on it (\a mayOpen).
+    constexpr bool TakesOrdered(bool fought, bool mayOpen)
+    {
+        return fought || mayOpen;
+    }
+
+    /// A target as the rule that drops one reads it.
+    struct HeldView
+    {
+        bool Fought = false;            // it attacks a member, or a member attacks it
+        bool Ordered = false;           // the member's accepted target order names it
+        bool MayOpen = false;           // the member may open on it
+        bool Tank = false;              // the member is the party's tank
+        bool Threatened = false;        // a member is on its threat list
+    };
+
+    /// Whether a member keeps its target as one of the party's fight. Every pick passes it: the ordered one (`TakesOrdered`) and the tank's,
+    /// which is made among the creatures with a member on their threat list, whoever they attack at the moment.
+    constexpr bool KeepsTarget(HeldView const& view)
+    {
+        return view.Fought || (view.Ordered && TakesOrdered(view.Fought, view.MayOpen)) || (view.Tank && view.Threatened);
+    }
+
     /// How long a target the member cannot strike stays out of its picks.
     inline constexpr uint32 SET_ASIDE_MS = 2000;
 
