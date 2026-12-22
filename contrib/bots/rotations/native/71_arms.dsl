@@ -11,6 +11,8 @@ include _shared/recovery.dsl
 include _shared/prekey_potion.dsl
 include _shared/trinkets.dsl
 include _shared/leaving_warrior.dsl
+# Bladestorm ends a root and stands off the next one.
+when held_in_strike and knows(227847) and ready(227847) and victim -> cast 227847 victim
 
 # Item 1033: Rallying Cry when Bot.Timeline.GroupCooldownMembers members are projected deadly, one per window (party claim); healers have the first call.
 include _kits/group_cd.dsl 97462

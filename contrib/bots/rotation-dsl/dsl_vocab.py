@@ -382,6 +382,9 @@ GATES.update({
     "deadly":                      ("bool", 0),
     "deadly_by_ability":           ("bool", 0),
     "external_claimed":            ("bool", 0),
+    "self_rooted":                 ("bool", 0),   # an enemy root holds the bot
+    # an enemy root holds the bot (or the `party_members` element) in an area strike it has to be freed from now to leave in time
+    "held_in_strike":              ("bool", 0),
     "impact_stuck":                ("bool", 0),   # a party member stands still in a pending impact it has to have walked out of
 })
 
@@ -415,5 +418,5 @@ ELEMENT_FIELDS: frozenset[str] = frozenset((
     # item 1033 phase C
     "deadly", "deadly_by_ability", "external_claimed",
     # a party member stands still in a pending impact it has to have walked out of
-    "impact_stuck",
+    "impact_stuck", "held_in_strike",
 ))

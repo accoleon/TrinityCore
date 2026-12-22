@@ -10,6 +10,8 @@ out_of_melee_rotation 0
 include _shared/recovery.dsl
 include _shared/trinkets.dsl
 include _shared/leaving_rogue.dsl
+# Cloak of Shadows ends a magic root.
+include _kits/break_root.dsl 31224
 
 # step 0: 1766 Kick
 include _kits/kick.dsl 1766 6

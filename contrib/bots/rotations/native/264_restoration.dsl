@@ -19,6 +19,8 @@ include _shared/recovery.dsl
 include _shared/prekey_potion.dsl
 include _shared/trinkets.dsl
 include _shared/leaving_shaman.dsl
+# Spirit Walk ends a root.
+include _kits/break_root.dsl 58875
 
 # step 0: 57994 Wind Shear
 include _kits/kick.dsl 57994 12

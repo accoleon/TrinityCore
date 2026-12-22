@@ -24,6 +24,7 @@
 #include "BotPerf.h"
 #include "DatabaseEnv.h"
 #include "Log.h"
+#include "BotRootBreak.h"
 #include "CellImpl.h"
 #include "Creature.h"
 #include "DB2Stores.h"
@@ -3522,4 +3523,38 @@ int32 BotHazard::ImpactDueInMs(Player* bot)
     t_dueMs = now;
     t_dueIn = dueIn;
     return dueIn;
+}
+
+int32 BotHazard::EnemyRootLeftMs(Player const* bot)
+{
+    int32 left = 0;
+    for (AuraType const type : { SPELL_AURA_MOD_ROOT, SPELL_AURA_MOD_ROOT_2 })
+        for (AuraEffect const* effect : bot->GetAuraEffectsByType(type))
+        {
+            // Only a root that carries the mechanic ends by a form, a freeing spell or an immunity.
+            if (effect->GetCasterGUID() == bot->GetGUID() || !(effect->GetSpellInfo()->GetAllEffectsMechanicMask() & (UI64LIT(1) << MECHANIC_ROOT)))
+                continue;
+            int32 const duration = effect->GetBase()->GetDuration();
+            if (duration < 0)
+                return -1;
+            left = std::max(left, duration);
+        }
+    return left;
+}
+
+bool BotHazard::HeldInStrike(Player* bot)
+{
+    int32 const rootLeftMs = EnemyRootLeftMs(bot);
+    if (!rootLeftMs)
+        return false;
+    int64 const now = GameTime::GetGameTimeMS();
+    for (Hazard const& hazard : CollectShared(bot, SEARCH_RANGE))
+    {
+        int64 const strikesAtMs = IsCastArea(hazard) ? hazard.CastEndsAtMs : hazard.HasPoint ? hazard.LandsAtMs : 0;
+        if (!strikesAtMs || GetHazardDistance(bot, hazard) > hazard.Radius + COMBAT_TRIGGER_MARGIN)
+            continue;
+        if (BotRootBreak::Due(true, int32(strikesAtMs - now), ImpactLeadMs(bot, hazard), rootLeftMs))
+            return true;
+    }
+    return false;
 }

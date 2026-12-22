@@ -754,6 +754,12 @@ namespace BotHazard
     /// when it stands in none): a cast or channel longer than this is cut by the walk.
     int32 ImpactDueInMs(Player* bot);
 
+    /// What is left of the longest enemy root on `bot` in ms: 0 with none, -1 for one without an end.
+    int32 EnemyRootLeftMs(Player const* bot);
+    /// Whether an enemy root holds `bot` in a creature's running cast area or a pending impact and has to end now for its walk to
+    /// leave in time (`BotRootBreak::Due`).
+    bool HeldInStrike(Player* bot);
+
     /// A boss script's frontal strike shown while it winds up (a scripted cone the spell data does not carry): a front
     /// arc of `radius` and full angle `arc` from the caster along its facing now, until `landsInMs` from now. `exempt`
     /// is the unit the strike is meant for (the tank): no hazard for it.

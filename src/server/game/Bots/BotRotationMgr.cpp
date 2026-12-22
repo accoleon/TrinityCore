@@ -1202,6 +1202,10 @@ namespace BotRotationDsl
         { "distance",                G_ElemDistance,         true  },
         // A party member stands still in a pending impact it has to have walked out of by now (`BotHazard::ImpactDueInMs`).
         { "impact_stuck",            G_ElemImpactStuck,      true  },
+        // An enemy root holds the bot (`BotHazard::EnemyRootLeftMs`); an enemy root holds the bot, or a `party_members` element, in
+        // an area strike it has to be freed from now to leave in time (`BotHazard::HeldInStrike`).
+        { "self_rooted",             G_SelfRooted,           false },
+        { "held_in_strike",          G_HeldInStrike,         true  },
         { "pack",                    G_ElemPack,             true  },
         { "is_objective",            G_ElemIsObjective,      true  },
         // A `party_members` element's predicted incoming damage within N ms, % of its max
@@ -2662,6 +2666,11 @@ namespace BotRotationDsl
                     Player* const member = unit ? unit->ToPlayer() : nullptr;
                     return Value::Num(member && member->IsAlive() && !member->isMoving() && BotHazard::ImpactDueInMs(member) == 0 ? 1 : 0);
                 }
+                case G_HeldInStrike:
+                {
+                    Player* const member = unit ? unit->ToPlayer() : nullptr;
+                    return Value::Num(member && member->IsAlive() && BotHazard::HeldInStrike(member) ? 1 : 0);
+                }
                 case G_ElemPack:         return Value::Num(unit ? ctx.Source.ElementFactOf(ctx.Bot, unit, ElementFact::Pack) : 0);
                 case G_ElemIsObjective:  return Value::Num(unit ? ctx.Source.ElementFactOf(ctx.Bot, unit, ElementFact::IsObjective) : 0);
                 default:                 return Value::Num(0);
@@ -2757,6 +2766,8 @@ namespace BotRotationDsl
                     BotAI* const soakAi = dynamic_cast<BotAI*>(bot->GetAI());
                     return Value::Num(soakAi && soakAi->IsSoaking() ? 1 : 0);
                 }
+                case G_SelfRooted:          return Value::Num(BotHazard::EnemyRootLeftMs(bot) ? 1 : 0);
+                case G_HeldInStrike:        return Value::Num(BotHazard::HeldInStrike(bot) ? 1 : 0);
                 case G_InPendingImpact:     return Value::Num(BotHazard::ImpactDueInMs(bot) >= 0 ? 1 : 0);
                 case G_DamageTakenPct:
                 {

@@ -11,6 +11,10 @@ include _shared/recovery.dsl
 include _shared/prekey_potion.dsl
 include _shared/trinkets.dsl
 include _shared/leaving_monk.dsl
+# Tiger's Lust ends a root: the tank's own first, then the healer's, then another member's.
+when held_in_strike and knows(116841) and ready(116841) -> cast 116841 self
+when knows(116841) and ready(116841) and in_combat -> cast 116841 first(party_members, role == healer and distance <= 20 and held_in_strike)
+when knows(116841) and ready(116841) and in_combat -> cast 116841 first(party_members, distance <= 20 and held_in_strike)
 
 # 1b. A Spinning Crane Kick 322729 in progress is cut at 35% health when a brew that saves the tank is ready: the rows below wait
 #     for the channel.

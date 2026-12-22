@@ -147,7 +147,7 @@ namespace BotRotationDsl
         // `any(party_members, ...)` silently read the bot's own fact (the name collision).
         G_ElemRole, G_ElemIsCasting,
         // The target blocks' element facts (the target source answers them)
-        G_ElemDistance, G_ElemImpactStuck, G_ElemPack, G_ElemIsObjective,
+        G_ElemDistance, G_ElemImpactStuck, G_SelfRooted, G_HeldInStrike, G_ElemPack, G_ElemIsObjective,
         // The element's predicted incoming damage within N ms (`incoming_pct(ms)`)
         G_ElemIncomingPct,
         // The survival projection's consumers

@@ -9,6 +9,9 @@ out_of_melee_rotation 0
 
 include _shared/recovery.dsl
 include _shared/leaving_druid.dsl
+# Entering the form again ends a root: at once, the form costs a global cooldown only.
+when in_combat and self_rooted and knows(768) and own_aura_up(768) and ready(768) -> cast 768
+when in_combat and self_rooted and knows(5487) and has_aura(5487) and ready(5487) -> cast 5487 self
 
 # step 0: 106839 Skull Bash
 # Roadmap item 269: the peel. The engine's class-taunt switch is gone - this is the tank's own
