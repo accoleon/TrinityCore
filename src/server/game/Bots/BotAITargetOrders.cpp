@@ -855,8 +855,9 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                     float const standYd = standPack ? standPack->GetExactDist2d(caster) - caster->GetCombatReach() : -1.0f;
                     bool const offStand = standPack && standYd > StandPackYards;
                     // A caster that stands off from the tank walks only while its school is locked: kickers go to it and bring it in
-                    // (`BotCasterEscort`), while the tank gathers and at the stand.
-                    if (fightTank && !stragglers.count(caster))
+                    // (`BotCasterEscort`), while the tank gathers and at the stand. One that attacks nobody has not been drawn: the
+                    // first member beside it would be its target.
+                    if (fightTank && caster->GetVictim() && !stragglers.count(caster))
                     {
                         bool const held = guardLane.HasOpen(caster->GetGUID(), BotOrder::TargetRole::Escort);
                         float const tankYd = fightTank->GetExactDist2d(caster) - caster->GetCombatReach();
