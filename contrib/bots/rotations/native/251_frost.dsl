@@ -32,6 +32,9 @@ include _kits/kick.dsl 47528 10
 # Gap closer: Death's Advance 48265 (movement speed, off the global cooldown) while the victim is more than 20 yd away;
 # a Death's Echo 356367 build (2 charges) casts it only with both charges banked, one per recharge.
 when in_combat and victim and knows(48265) and ready(48265) and victim_distance > 20 and (not knows(356367) or charges(48265) >= 2) and not has_aura(48265) -> cast 48265 self
+# A hit already aimed at the bot (a mark it carries).
+include _kits/defend_marked.dsl 48707 48707 60
+include _kits/defend_marked.dsl 48792 48792 60
 include _kits/defend_periodic.dsl 48792
 # Icebound Fortitude 48792.
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.

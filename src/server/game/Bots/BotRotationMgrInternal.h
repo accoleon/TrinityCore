@@ -233,6 +233,8 @@ namespace BotRotationDetail
     /// The defensives \a program casts on the bot from its `self_deadly` rows (a tank's walls, a damage dealer's or a
     /// healer's personal defensive).
     std::vector<uint32> SelfDeadlySpellsOf(BotRotationDsl::Program const& program);
+    /// The short mitigation \a program casts on a tank from its `tank_hit_ms` rows: those it has no `self_deadly` row for.
+    std::vector<uint32> TankHitSpellsOf(BotRotationDsl::Program const& program);
     /// When the longest external standing on \a member ends (an external's aura, whoever cast it; 0: none).
     uint32 ExternalAuraEndMs(Unit const* member, uint32 nowMs);
     /// The time a spell takes to come back once spent: its cooldown or charge recovery (a default for a spell whose

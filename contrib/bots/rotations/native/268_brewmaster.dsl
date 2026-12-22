@@ -49,7 +49,8 @@ when in_combat and pull_gather != 1 and stand_ms <= 0 and knows(119381) and atta
 # Outside a chained gather it waits for 40% health (the cast gives 20% of maximum health at once, worth most when little is left), unless one ability alone is the deadly hit: a pack's swings are projected
 # deadly at full health on every pull, while Purifying Brew, Celestial Infusion and the tank's own heals carry the opening, and
 # a wall spent there is on cooldown when the pack is at its worst.
-when in_combat and knows(115203) and self_deadly and (self_hp_pct <= 35 or (pull_gather == 0 and stand_ms <= 0 and (self_hp_pct <= 40 or any(party_members, is_self and deadly_by_ability))) or stand_ms >= 20000 or (stand_ms >= 6000 and self_hp_pct <= 50 and not has_aura(1241059))) and not has_aura(120954) and ready(115203) -> cast 115203
+# A heavy tank hit that Celestial Infusion stands over, or is ready for, gets no wall: the wall is for the one the shield is not back for.
+when in_combat and knows(115203) and self_deadly and (self_hp_pct <= 35 or (pull_gather == 0 and stand_ms <= 0 and (self_hp_pct <= 40 or (any(party_members, is_self and deadly_by_ability) and (tank_hit_ms(90) < 0 or (tank_hit_ms(90) <= 2500 and not has_aura(1241059) and not ready(1241059)))))) or stand_ms >= 20000 or (stand_ms >= 6000 and self_hp_pct <= 50 and not has_aura(1241059))) and not has_aura(120954) and ready(115203) -> cast 115203
 # In the draw and on the walk back a pack that takes half the tank's health within seconds kills it before the 35% rows run: at 60% health or less with
 # the projection at 25% or less and no Celestial Infusion shield standing, the wall is cast.
 when in_combat and knows(115203) and pull_gather >= 1 and stand_ms <= 0 and self_hp_pct <= 60 and projected_hp_pct <= 25 and not has_aura(1241059) and not has_aura(120954) and ready(115203) -> cast 115203

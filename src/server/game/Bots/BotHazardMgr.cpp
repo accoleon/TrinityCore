@@ -2903,6 +2903,14 @@ bool BotHazard::PendingImpactWindow(ObjectGuid exempt, int64& nextInMs, int64& l
     return found;
 }
 
+void BotHazard::SetImpactExempt(uint32 spot, ObjectGuid exempt)
+{
+    std::lock_guard<std::mutex> guard(g_spotLock);
+    for (PendingImpact& entry : g_pendingImpacts)
+        if (entry.Spot == spot)
+            entry.Exempt = exempt;
+}
+
 std::vector<BotHazard::PendingImpactInfo> BotHazard::PendingImpactsOf(uint32 mapId, uint32 instanceId, uint32 spellId)
 {
     std::vector<PendingImpactInfo> out;

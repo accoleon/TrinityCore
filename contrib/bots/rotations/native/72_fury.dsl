@@ -34,6 +34,8 @@ when victim and knows(100) and target_distance > 8 and target_distance <= 25 and
 when victim and knows(6544) and not boss_fight and target_distance > 25 and target_distance <= 40 and ready(6544) -> cast 6544 victim
 include _kits/reflect_cast.dsl 23920
 include _kits/kick.dsl 6552 7
+# A hit already aimed at the bot (a mark it carries).
+include _kits/defend_marked.dsl 184364 184364 60
 include _kits/defend_periodic.dsl 184364
 # step 1: 184364 Enraged Regeneration
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.

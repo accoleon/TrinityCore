@@ -26,6 +26,8 @@ when knows(121536) and in_combat and charges(121536) >= 1 and is_moving and walk
 # Fade 586 whenever damage is coming to the bot or landing on it (Translucent Image 373446: 10 percent less damage
 # taken for 10 s; an add on it drops its threat).
 when knows(586) and ready(586) and in_combat and (in_pending_impact or soaking or raid_cooldown_window or hazard_escaping or self_deadly or attackers >= 1 or damage_taken_pct >= 4) -> cast 586 self
+# A hit already aimed at the bot (a mark it carries).
+include _kits/defend_marked.dsl 19236 19236 60
 include _kits/defend_periodic.dsl 19236
 # step 1: 19236 Desperate Prayer
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.

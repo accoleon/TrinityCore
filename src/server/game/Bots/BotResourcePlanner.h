@@ -395,6 +395,10 @@ namespace BotDefensivePlan
         bool HitAhead = false;          // a hit still to land, not periodic damage alone, takes it to `PresentLowest`
     };
 
+    /// Whether a heavy hit landing \a landMs needs no wall: one of the \a shorts, the short mitigation a tank's rotation casts for such a
+    /// hit, stands over it, or is ready \a leadMs before it.
+    bool AnsweredByShort(std::vector<Defensive> const& shorts, uint32 landMs, uint32 nowMs, uint32 leadMs);
+
     /// Whether the member keeps a defensive its whole-fight plan holds for a later window (`KeptForFight`) through what is on its way
     /// now. It goes to a member at or under `DieNowPct` that still loses health, and to one at half its health or less that a hit to
     /// come leaves at or under it. Periodic damage alone, however much is still to tick, does not take it above that: the member

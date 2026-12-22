@@ -27,6 +27,8 @@ include _kits/kick.dsl 57994 12
 include _kits/dispel_assigned.dsl 51886
 # Poison Cleansing Totem 383013: the same order names it with two or more members poisoned within 30 yd (`BotDispelPlan::GroupCures`).
 include _kits/dispel_assigned.dsl 383013
+# A hit already aimed at the bot (a mark it carries).
+include _kits/defend_marked.dsl 108271 108271 60
 include _kits/defend_periodic.dsl 108271
 # step 1: 108271 Astral Shift
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.

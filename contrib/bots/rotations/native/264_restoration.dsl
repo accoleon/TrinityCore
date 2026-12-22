@@ -28,6 +28,8 @@ include _kits/kick.dsl 57994 12
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
 # `_kits/defend_deadly.dsl` with the bounds of a chained gather, given with the party row below.
 when knows(108271) and self_level >= 42 and ready(108271) and in_combat and self_deadly and not has_aura(108271) and (pull_gather != 1 or self_hp_pct <= 50) and (stand_ms <= 0 or self_hp_pct <= 60) and not defensive_held -> cast 108271 self
+# A hit already aimed at the bot (a mark it carries).
+include _kits/defend_marked.dsl 108271 108271 60
 include _kits/defend_hp.dsl 108271 42 35
 # In a party (under 10 members) Astral Shift also on the bot's own projection: its projected loss within 2.5 s at 50 percent of
 # its health or more, or its projected health at 35 percent or less (the projection counts the bleeds ticking on it, the

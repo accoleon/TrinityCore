@@ -423,7 +423,7 @@ BotTimeline::View BotTimeline::Evaluate(List const& list, uint32 memberIndex, ui
                             health = claim.RescuePct * maxHealth;
                         }
                 lowest = std::min(lowest, health);
-                if (crossing < 0 && health < floorAbs)
+                if (crossing < 0 && amount > 0.0f && health < floorAbs)
                     crossing = ev.Entry;
                 if (health <= 0.0f)
                     break;
@@ -456,26 +456,41 @@ BotTimeline::View BotTimeline::Evaluate(List const& list, uint32 memberIndex, ui
         view.DeadlyClaimed = claimedLowest < floorAbs;
     }
     view.DeadlyStaying = view.DeadlyClaimed;
+    view.StayingLowestPct = view.ClaimedLowestPct;
+    int32 crossingStaying = view.Driver;
     if (view.DeadlyClaimed && std::any_of(member.Events.begin(), member.Events.end(), [&](PathEvent const& ev) { return ev.Kind == 0 && leaves(ev); }))
     {
-        int32 ignored = -1;
-        view.DeadlyStaying = walk(true, ignored, true, true) < floorAbs;
+        float const stayingLowest = walk(true, crossingStaying, true, true);
+        view.StayingLowestPct = stayingLowest * 100.0f / maxHealth;
+        view.DeadlyStaying = stayingLowest < floorAbs;
     }
-    if (view.Driver >= 0)
+    view.StayingDriver = view.DeadlyStaying ? crossingStaying : -1;
+    auto const aloneOf = [&](int32 index)
     {
-        Entry const& driver = list.Entries[uint32(view.Driver)];
+        Entry const& driver = list.Entries[uint32(index)];
         float alone = 0.0f;
         for (PathEvent const& ev : member.Events)
-            if (ev.Kind == 0 && ev.Entry == view.Driver)
+            if (ev.Kind == 0 && ev.Entry == index)
             {
                 float amount = ev.Amount;
                 if (driver.Targets[ev.TargetIndex].Halved)
                     amount *= 2.0f;
                 alone += isKicked(ev.Entry) ? 0.0f : amount;
             }
-        view.DriverAlonePct = alone * 100.0f / maxHealth;
-        view.ByAbility = driver.SpellId != 0 && (driver.Boss || float(member.Health) - alone < floorAbs);
+        return alone;
+    };
+    auto const byAbility = [&](int32 index)
+    {
+        Entry const& driver = list.Entries[uint32(index)];
+        return driver.SpellId != 0 && (driver.Boss || float(member.Health) - aloneOf(index) < floorAbs);
+    };
+    if (view.Driver >= 0)
+    {
+        view.DriverAlonePct = aloneOf(view.Driver) * 100.0f / maxHealth;
+        view.ByAbility = byAbility(view.Driver);
     }
+    if (view.StayingDriver >= 0)
+        view.StayingByAbility = byAbility(view.StayingDriver);
     return view;
 }
 

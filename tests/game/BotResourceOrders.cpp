@@ -279,6 +279,35 @@ TEST_CASE("Defensive orders: the member's own defensive timed to the hit, the sh
     CHECK(!f.Lane.Holds(Mage, Now + 6000));
 }
 
+TEST_CASE("Defensive orders: a defensive kept for a later window answers a hit that kills without it", "[botdefensive]")
+{
+    BotDefensivePlan::Snapshot snapshot = DefSnapshot(Now, Now + 4000);
+    snapshot.Members[0].Defensives = { { Barrier, 0, 60000, 25000, 0 } };
+    BotDefensivePlan::FightUse use;
+    use.Spell = Barrier;
+    use.StartMs = Now + 12000;
+    use.RecoveryMs = 25000;
+    snapshot.Members[0].Fight = { use };
+    DefFixture kept;
+    CHECK(PlanDef(kept, snapshot).empty());
+    snapshot.Members[0].Hits[0].ProjectedPct = -9.0f;
+    DefFixture killed;
+    CHECK(PlanDef(killed, snapshot).size() == 1);
+}
+
+TEST_CASE("Defensive orders: a tank's short mitigation answers a heavy hit it stands over or is ready for", "[botdefensive]")
+{
+    using BotDefensivePlan::AnsweredByShort;
+    uint32 const land = Now + 5000;
+    CHECK(AnsweredByShort({ { Barrier, 20000, 8000, 25000, Now + 6000 } }, land, Now, 1500));
+    CHECK_FALSE(AnsweredByShort({ { Barrier, 20000, 8000, 25000, Now + 4000 } }, land, Now, 1500));
+    CHECK(AnsweredByShort({ { Barrier, 0, 8000, 25000, 0 } }, land, Now, 1500));
+    CHECK(AnsweredByShort({ { Barrier, 3000, 8000, 25000, 0 } }, land, Now, 1500));
+    CHECK_FALSE(AnsweredByShort({ { Barrier, 4000, 8000, 25000, 0 } }, land, Now, 1500));
+    CHECK_FALSE(AnsweredByShort({ { Barrier, 0, 8000, 25000, 0 } }, Now + 1000, Now, 1500));
+    CHECK_FALSE(AnsweredByShort({}, land, Now, 1500));
+}
+
 TEST_CASE("Defensive orders: an external covering the hit gets no order; one arriving cancels the unfired order", "[botdefensive]")
 {
     DefFixture f;

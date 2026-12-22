@@ -28,7 +28,9 @@
 /// - The `First` member (the tank) stands beside the target, where every path ends: it stops whatever nobody else has
 ///   stopped. It takes them one after another for as long as its health bears them.
 /// - A creature it should not take is taken farther out on its path by the member that bears the hit best.
+/// - A creature whose path crosses a taker's spot while the taker is there hits it too: it counts as the taker's.
 /// - The others stand where no path passes them before its own taker.
+/// - Who takes which one, and who waits, stays as the plan before had it until another choice is better by a margin.
 ///
 /// Pure geometry and arithmetic: `BotAI::UpdateChargeBlock` builds the inputs and carries the orders out.
 namespace BotChargePlan
@@ -62,6 +64,7 @@ namespace BotChargePlan
         bool HasSpot = false;           // where the plan before this one had it stand: kept while it is as good as another
         float SpotX = 0.0f;
         float SpotY = 0.0f;
+        bool Waits = false;             // the plan before this one had it wait for a creature
         bool HasAnchor = false;         // the healer: its spot stays within AnchorYd of the anchor (the tank)
         float AnchorX = 0.0f;
         float AnchorY = 0.0f;
@@ -119,6 +122,9 @@ namespace BotChargePlan
     constexpr float FIRST_KEEPS = 0.35f;
     /// Another member takes one only with this much left, while someone else can.
     constexpr float OTHER_KEEPS = 0.08f;
+    /// A creature changes its taker only for one that keeps this much more of its health; it goes back to the First member only when that
+    /// one keeps this much and one more hit above `FIRST_KEEPS`: its health moves by a hit between two plans.
+    constexpr float CHANGE_TAKER = 0.1f;
 
     /// \a keepOut: the shapes no spot lies in (the still creatures' reach).
     Plan PlanCharges(std::vector<Runner> const& runners, std::vector<Member> const& members, std::vector<BotHazard::EscapeShape> const& keepOut);

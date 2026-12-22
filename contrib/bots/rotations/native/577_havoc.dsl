@@ -27,6 +27,8 @@ include _kits/taunt_peel.dsl
 when knows(183752) and ready(183752) and victim and in_combat and interruptible_caster -> cast 183752 victim
 # Item 1033: the wall on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold wall below.
 when knows(198589) and ready(198589) and in_combat and self_deadly and not has_aura(198589) -> cast 198589 self
+# A hit already aimed at the bot (a mark it carries).
+include _kits/defend_marked.dsl 198589 212800 60
 # Blur (198589): the defensive at low health.
 when knows(198589) and ready(198589) and in_combat and self_hp_pct <= 35 -> cast 198589 self
 # 1. The Hunt as often as possible (370965; DB2 also names 323639).

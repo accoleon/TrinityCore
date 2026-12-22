@@ -20,6 +20,8 @@ include _shared/leaving_demon_hunter.dsl
 
 # step 0: 183752 Disrupt
 include _kits/kick.dsl 183752 19
+# A hit already aimed at the bot (a mark it carries).
+include _kits/defend_marked.dsl 198589 212800 60
 include _kits/defend_periodic.dsl 198589
 # step 1: 198589 Blur
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.

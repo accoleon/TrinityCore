@@ -85,18 +85,21 @@ namespace
         return out;
     }
 
-    /// The walls \a program casts on the bot from its `self_deadly` rows.
-    std::vector<uint32> WallSpellsOf(BotRotationDsl::Program const& program)
+    /// The spells \a program casts on the bot from the rows that read \a gate.
+    std::vector<uint32> OwnSpellsOf(BotRotationDsl::Program const& program, uint32 gate)
     {
         std::vector<uint32> out;
         for (BotRotationDsl::Rule const& rule : program.Rules())
             if (rule.Guard && rule.Action.SpellId && !rule.Action.TargetExpr
                 && (rule.Action.Target == BotRotationDsl::TargetKind::None || rule.Action.Target == BotRotationDsl::TargetKind::Self)
-                && ExprReferencesGate(*rule.Guard, BotRotationDsl::G_SelfDeadly)
+                && ExprReferencesGate(*rule.Guard, gate)
                 && std::find(out.begin(), out.end(), rule.Action.SpellId) == out.end())
                 out.push_back(rule.Action.SpellId);
         return out;
     }
+
+    /// The walls \a program casts on the bot from its `self_deadly` rows.
+    std::vector<uint32> WallSpellsOf(BotRotationDsl::Program const& program) { return OwnSpellsOf(program, BotRotationDsl::G_SelfDeadly); }
 
     BotRotationDsl::Program const* ProgramOf(Player* player)
     {
@@ -193,6 +196,19 @@ namespace BotRotationDetail
     BotRotationDsl::Program const* RotationProgramOf(Player* player) { return ProgramOf(player); }
 
     std::vector<uint32> SelfDeadlySpellsOf(BotRotationDsl::Program const& program) { return WallSpellsOf(program); }
+
+    std::vector<uint32> TankHitSpellsOf(BotRotationDsl::Program const& program)
+    {
+        std::vector<uint32> out = OwnSpellsOf(program, BotRotationDsl::G_TankHitMs);
+        std::vector<uint32> const walls = WallSpellsOf(program);
+        // Only what stands on the tank as an aura of its own can answer a hit.
+        std::erase_if(out, [&](uint32 spell)
+        {
+            SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
+            return std::find(walls.begin(), walls.end(), spell) != walls.end() || !info || !info->HasAura(SPELL_AURA_SCHOOL_ABSORB);
+        });
+        return out;
+    }
 
     uint32 ExternalAuraEndMs(Unit const* member, uint32 nowMs)
     {

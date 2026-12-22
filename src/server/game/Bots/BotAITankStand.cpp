@@ -118,8 +118,6 @@ void BotAI::AckTankOrders()
 
 bool BotAI::TankSoakHeld() const
 {
-    if (!sBotLfgMgr->IsPartyTank(me))
-        return false;
     BotControllerRef const controller = BotControllerRef::OfObject(me);
     return controller && BotTankOrders::InSoakSet(*controller, me->GetGUID());
 }
@@ -219,8 +217,6 @@ bool BotAI::RunTankTaunt(BotEncounter::Policy const& policy)
 
 bool BotAI::UpdateTankSoakOrder(Unit* target)
 {
-    if (!sBotLfgMgr->IsPartyTank(me))
-        return false;
     std::optional<BotOrder::Order> mine;
     bool inSet = false;
     {

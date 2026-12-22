@@ -37,6 +37,11 @@ include _kits/dispel_assigned.dsl 51886
 include _kits/dispel_assigned.dsl 383013
 # An encounter's walking add (it walks to where it must not arrive): slowed, rooted or stunned before the damage.
 when knows(196840) and ready(196840) and in_combat and victim and victim_walking_add and not victim_slowed and not target_aura(196840) -> cast 196840 victim
+# A hit already aimed at the bot (a mark it carries): Ghost Wolf 2645, whose Spirit Wolf 260878 lowers the damage taken more the longer it is
+# held, until it lands; Astral Shift for one that would kill through it.
+when in_combat and group_members < 10 and has_aura(2645) and knows(260878) and marked_hit_pct(3000) >= 40 and not (marked_hit_pct(1500) >= self_hp_pct and ready(108271)) -> noop
+when in_combat and group_members < 10 and knows(2645) and knows(260878) and ready(2645) and not has_aura(2645) and not has_aura(108271) and marked_hit_pct(3000) >= 40 -> cast 2645 self
+when in_combat and group_members < 10 and knows(108271) and ready(108271) and not has_aura(108271) and marked_hit_pct(1500) >= self_hp_pct -> cast 108271 self
 include _kits/defend_periodic.dsl 108271
 # step 1: 108271 Astral Shift
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.

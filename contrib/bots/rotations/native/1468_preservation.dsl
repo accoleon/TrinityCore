@@ -28,6 +28,8 @@ include _shared/leaving_evoker.dsl
 
 # step 0: 351338 Quell
 include _kits/kick.dsl 351338 10
+# A hit already aimed at the bot (a mark it carries).
+include _kits/defend_marked.dsl 363916 363916 60
 include _kits/defend_periodic.dsl 363916
 # step 1: 363916 Obsidian Scales
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.

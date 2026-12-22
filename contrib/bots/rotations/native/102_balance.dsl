@@ -24,6 +24,8 @@ include _kits/taunt_peel.dsl
 include _kits/kick.dsl 106839 26
 # The controller's dispel order (BotDispelPlan) names Remove Corruption 2782 when the party's healer cannot take the application.
 include _kits/dispel_assigned.dsl 2782
+# A hit already aimed at the bot (a mark it carries).
+include _kits/defend_marked.dsl 22812 22812 60
 include _kits/defend_periodic.dsl 22812
 # step 1: 22812 Barkskin
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.

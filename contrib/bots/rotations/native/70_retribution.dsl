@@ -31,6 +31,8 @@ when in_combat and victim and knows(190784) and ready(190784) and victim_distanc
 # step 1: 403876 Divine Protection (Retribution's; 498 is Holy's)
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
 # In a raid also on the encounter's raid damage event (raid_cooldown_window), as retail Retribution takes its raid damage under it.
+# A hit already aimed at the bot (a mark it carries).
+include _kits/defend_marked.dsl 403876 403876 60
 when knows(403876) and ready(403876) and in_combat and self_deadly and not has_aura(403876) -> cast 403876 self
 when knows(403876) and ready(403876) and in_combat and group_members >= 10 and raid_cooldown_window and not has_aura(403876) -> cast 403876 self
 when knows(403876) and ready(403876) and in_combat and self_hp_pct <= 35 -> cast 403876 self

@@ -15,6 +15,8 @@ include _shared/leaving_hunter.dsl
 include _kits/kick.dsl 147362 18
 # step 1: 109304 Exhilaration
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
+# A hit already aimed at the bot (a mark it carries).
+include _kits/defend_marked.dsl 264735 264735 60
 include _kits/defend_deadly.dsl 109304 10
 include _kits/defend_hp.dsl 109304 10 45
 # Tranquilizing Shot 19801 on an enraged enemy: it removes the enrage.

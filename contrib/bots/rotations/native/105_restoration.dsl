@@ -22,6 +22,8 @@ include _shared/leaving_druid.dsl
 # than named here, and `role == tank` is the same test the deleted switch used.
 include _kits/taunt_peel.dsl
 include _kits/kick.dsl 106839 26
+# A hit already aimed at the bot (a mark it carries).
+include _kits/defend_marked.dsl 22812 22812 60
 include _kits/defend_periodic.dsl 22812
 # step 1: 22812 Barkskin
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.

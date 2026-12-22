@@ -226,3 +226,65 @@ TEST_CASE("Charge plan: a member out of the paths stays where the plan before ha
     REQUIRE(after);
     CHECK(std::hypot(after->X - x, after->Y - y) < 0.1f);
 }
+
+TEST_CASE("Charge plan: a runner whose path crosses a taker's spot is the taker's too", "[botchargeplan]")
+{
+    // No tank: the member takes the first one on a spot the second one passes within its reach a moment later.
+    std::vector<Runner> runners = RunnersAt({ 0, 8 }, 2);
+    std::vector<Member> const party{ MemberAt(2, 9.0f, 0.5f, 1.0f, 0.4f), MemberAt(3, -8.0f, 0.0f, 0.95f, 0.4f) };
+    Plan const plan = PlanCharges(runners, party, {});
+    REQUIRE(plan.Shares.size() == 2);
+    CHECK(CountOf(plan)[GuidOf(2)] == 2);
+    CHECK(std::fabs(plan.Shares.back().HealthAfter - 0.2f) < 0.001f);
+    REQUIRE(OrderOf(plan, 2));
+    CHECK(OrderOf(plan, 2)->Shares == 2);
+}
+
+TEST_CASE("Charge plan: a member that two crossing runners would kill leaves them to one that lives", "[botchargeplan]")
+{
+    std::vector<Runner> const runners = RunnersAt({ 0, 8 }, 2);
+    std::vector<Member> const party{ MemberAt(2, 9.0f, 0.5f, 0.7f, 0.4f), MemberAt(3, 9.0f, -0.5f, 0.95f, 0.4f) };
+    Plan const plan = PlanCharges(runners, party, {});
+    CHECK(CountOf(plan)[GuidOf(3)] == 2);
+    CHECK(CountOf(plan)[GuidOf(2)] == 0);
+}
+
+TEST_CASE("Charge plan: a still runner changes its taker only for one better by a margin", "[botchargeplan]")
+{
+    std::vector<Runner> runners = RunnersAt({ 0 }, 0);
+    runners[0].StartsInSec = 3.0f;
+    std::vector<Member> party{ MemberAt(2, 8.0f, 3.0f, 0.90f, 0.4f), MemberAt(3, 8.0f, -3.0f, 0.95f, 0.4f) };
+    CHECK(CountOf(PlanCharges(runners, party, {}))[GuidOf(3)] == 1);
+    runners[0].Taker = GuidOf(2);
+    CHECK(CountOf(PlanCharges(runners, party, {}))[GuidOf(2)] == 1);
+    party[0].Health = 0.8f;
+    CHECK(CountOf(PlanCharges(runners, party, {}))[GuidOf(3)] == 1);
+}
+
+TEST_CASE("Charge plan: the tank takes a still runner back from another only with health to spare", "[botchargeplan]")
+{
+    std::vector<Runner> runners = RunnersAt({ 0 }, 0);
+    runners[0].StartsInSec = 3.0f;
+    std::vector<Member> party = Party(FIRST_KEEPS + 0.15f + CHANGE_TAKER + 0.05f, 0.15f, 0.4f);
+    party[1].X = 8.0f;
+    CHECK(CountOf(PlanCharges(runners, party, {}))[GuidOf(1)] == 1);
+    runners[0].Taker = GuidOf(2);
+    CHECK(CountOf(PlanCharges(runners, party, {}))[GuidOf(2)] == 1);
+    party[0].Health = FIRST_KEEPS + 0.30f + CHANGE_TAKER + 0.01f;
+    CHECK(CountOf(PlanCharges(runners, party, {}))[GuidOf(1)] == 1);
+}
+
+TEST_CASE("Charge plan: a member that waits keeps waiting where one coming only once would send it out of the paths", "[botchargeplan]")
+{
+    // The tank takes the first; the member's own runs 3 s later on the same way, and the first passes before the member is there.
+    std::vector<Runner> runners = RunnersAt({ 0, 4 }, 0);
+    runners[0].StartsInSec = 0.1f;
+    runners[1].StartsInSec = 3.5f;
+    std::vector<Member> party{ MemberAt(1, 1.0f, 0.0f, FIRST_KEEPS + 0.2f, 0.15f), MemberAt(2, 9.0f, 16.0f, 1.0f, 0.4f) };
+    party[0].First = true;
+    REQUIRE(OrderOf(PlanCharges(runners, party, {}), 2));
+    CHECK(OrderOf(PlanCharges(runners, party, {}), 2)->Shares == 1);
+    CHECK(OrderOf(PlanCharges(runners, party, {}), 2)->What == Duty::Clear);
+    party[1].Waits = true;
+    CHECK(OrderOf(PlanCharges(runners, party, {}), 2)->What == Duty::Wait);
+}

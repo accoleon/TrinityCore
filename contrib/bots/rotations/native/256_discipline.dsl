@@ -31,6 +31,8 @@ when knows(73325) and charges(73325) >= 1 and in_combat and group_members >= 2 -
 # Before a soak the bot answers or the encounter's raid damage window, or at half health: 25 percent more maximum
 # health for 10 s and the heal of that amount.
 when knows(19236) and ready(19236) and in_combat and not has_aura(19236) and (soaking or raid_cooldown_window or self_hp_pct <= 50) -> cast 19236 self
+# A hit already aimed at the bot (a mark it carries).
+include _kits/defend_marked.dsl 19236 19236 60
 include _kits/defend_periodic.dsl 19236
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
 include _kits/defend_deadly.dsl 19236 10

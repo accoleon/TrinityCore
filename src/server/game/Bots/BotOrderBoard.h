@@ -248,6 +248,7 @@ namespace BotOrder
         float Y = 0.0f;
         float Radius = 0.0f;            // a soak: the impact's radius, and the share of it the tank stands within
         float Share = 0.5f;
+        uint32 Wall = 0;                // a soak a member takes in a dead tank's place: the defensive it presses for it
         uint32 Key = 0;                 // a soak: the impact's announcement (`BotHazard::PendingImpactInfo::Spot`)
         uint32 LandMs = 0;              // a soak: when the impact lands
         uint32 DeadlineMs = 0;          // a taunt: cast by; a soak: the set's end (its last impact and the gap)

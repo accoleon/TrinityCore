@@ -1146,16 +1146,18 @@ bool Unit::HasBreakableByDamageCrowdControlAura(Unit const* excludeCasterChannel
     // victim's remaining health (the number the core's own `TotalDamageTaken`
     // criteria credits). With the key off this costs one bool read.
     // A hit a script passes on to a shared-health partner moves the partner's health but is no attacker's damage.
+    // A killing hit an absorb took leaves what the absorb left of it, not the victim's health.
+    bool const kills = killed && !skipSettingDeathState;
     bool const forwardedDamage = BotEncounterReport::IsForwardingDamage();
     if (sBotCombatMetrics->IsEnabled() && !forwardedDamage)
-        sBotCombatMetrics->OnDamage(attacker, victim, killed ? health : damageTaken, damagetype, spellProto);
+        sBotCombatMetrics->OnDamage(attacker, victim, kills ? health : damageTaken, damagetype, spellProto);
     // The open boss encounter's per-player, per-spell account: one pointer read when the map has none.
     if (Map* map = victim->FindMap(); map && map->GetEncounterBook())
-        BotEncounterReport::OnDamage(map->GetEncounterBook(), forwardedDamage ? nullptr : attacker, victim, health, damageTaken, killed,
+        BotEncounterReport::OnDamage(map->GetEncounterBook(), forwardedDamage ? nullptr : attacker, victim, health, damageTaken, kills,
             cleanDamage ? cleanDamage->absorbed_damage : 0, spellProto, cleanDamage && cleanDamage->hitOutCome == MELEE_HIT_CRIT);
     // A bot's hit (any specialization), the same applied amount (`Combat.damage.done`).
     if (!forwardedDamage)
-        BotAI::NoteDamageDone(attacker, victim, killed ? health : damageTaken, uint32(damagetype), spellProto, killed,
+        BotAI::NoteDamageDone(attacker, victim, kills ? health : damageTaken, uint32(damagetype), spellProto, kills,
             cleanDamage && cleanDamage->hitOutCome == MELEE_HIT_CRIT);
 
     // The healer's projected-health window (`Bot.Heal.PredictMs`): the same applied
@@ -11931,13 +11933,15 @@ void Unit::SetMeleeAnimKitId(uint16 animKitId)
     if (attacker && !attacker->IsInMap(victim))
         attacker = nullptr;
 
-    if (Player* playerVictim = victim->ToPlayer())
+    // With the death state not set the victim lives on (an absorb took the killing hit): no death to report.
+    Player* const reportedVictim = skipSettingDeathState ? nullptr : victim->ToPlayer();
+    if (Player* playerVictim = reportedVictim)
         if (Map* map = victim->FindMap(); map && map->GetEncounterBook())
             BotEncounterReport::OnPlayerDeath(map->GetEncounterBook(), playerVictim, attacker);
 
     // DIAG: the ledger records *that* a bot died at a step,
     // never what killed it. This is the one funnel every death goes through.
-    if (Player* botVictim = victim->ToPlayer())
+    if (Player* botVictim = reportedVictim)
         if (botVictim->GetSession() && botVictim->GetSession()->IsBotSession())
         {
             sBotFightMgr->OnDeath(botVictim);

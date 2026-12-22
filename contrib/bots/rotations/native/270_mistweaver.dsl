@@ -43,6 +43,9 @@ when has_aura(443028) -> noop
 include _kits/taunt_peel.dsl
 # step 0: 116705 Spear Hand Strike
 include _kits/kick.dsl 116705 18
+# A hit already aimed at the bot (a mark it carries).
+include _kits/defend_marked.dsl 122783 122783 60
+include _kits/defend_marked.dsl 115203 120954 60
 include _kits/defend_periodic_aura.dsl 115203 120954
 # step 1: 115203 Fortifying Brew (its aura is 120954)
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.

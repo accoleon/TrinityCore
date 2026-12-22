@@ -817,6 +817,13 @@ bool BotAI::UpdateCombatHazardAvoidance()
         _carriedAuraCast.Clear();
     }
 
+    // A member that takes a dead tank's impact walks into it and fights from there.
+    if (soakingSlam && !sBotLfgMgr->IsPartyTank(me) && UpdateTankSoakOrder(me->GetVictim()))
+    {
+        _blockHolds = !me->isMoving();
+        return true;
+    }
+
     // A creature charging a party target (a `bot_hazard_creature_charge` row) is met on its path.
     if (UpdateChargeBlock())
         return true;

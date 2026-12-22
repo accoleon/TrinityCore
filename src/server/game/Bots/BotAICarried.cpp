@@ -324,6 +324,7 @@ bool BotAI::UpdateChargeBlock()
                         view.HasSpot = true;
                         view.SpotX = order->X;
                         view.SpotY = order->Y;
+                        view.Waits = order->What == BotChargePlan::Duty::Wait;
                     }
                     plan.Members.push_back(view);
                 }

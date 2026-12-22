@@ -277,6 +277,9 @@ public:
         bool Deadly = false;            // deadly with no external claim counted
         bool DeadlyClaimed = false;     // deadly after the claimed externals
         bool DeadlyStaying = false;     // the same without the cones the member still has the time to walk out of
+        float StayingLowestPct = 0.0f;  // ... with its lowest health, the entry that crosses the floor then and whether that is by ability
+        int32 StayingDriver = -1;
+        bool StayingByAbility = false;
         float LowestPct = 0.0f;
         float ClaimedLowestPct = 0.0f;
         int32 Driver = -1;              // the entry that crosses the floor (no claims counted)

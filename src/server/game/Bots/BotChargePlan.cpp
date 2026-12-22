@@ -35,6 +35,9 @@ namespace BotChargePlan
         constexpr float JUST_HIT_COST = 0.05f;
         constexpr uint32 LOOK_AHEAD = 5;            // the next ones: their paths weigh more than the later ones'
         constexpr float KEEP_SPOT = 7.0f;           // what the spot a member goes to is worth over another: under what one of the next paths costs
+        constexpr float LEAVE_SEC = 0.8f;           // a taker is still on its spot this long after its creature hit it
+        constexpr float WAIT_COST = 60.0f;          // what a waiting spot in the path of one before its own costs
+        constexpr float WAIT_COST_KEPT = 80.0f;     // what it may cost the member that waits already
         constexpr float NEVER = std::numeric_limits<float>::max();
 
         struct Spot
@@ -174,7 +177,31 @@ namespace BotChargePlan
             float const atStand = hasFirst ? ReachedAfterYd(runner, stand.X, stand.Y, 0.0f) : -1.0f;
             return here >= 0.0f && (atStand < 0.0f || here + APART_YD <= atStand);
         };
-        // The walk to the nearest of them the member is on before the runner; the least late one with none.
+        std::vector<int32> taker(runners.size(), -1);
+        std::vector<float> takerYd(runners.size(), NEVER);
+        // The runners besides \a own that hit \a member at the spot from its arrival there until it leaves after its own at \a hitSec.
+        auto const crossing = [&](uint32 m, uint32 own, float x, float y, float walk, float hitSec)
+        {
+            std::vector<uint32> out;
+            for (uint32 const i : queue)
+            {
+                if (i == own || taker[i] == int32(m))
+                    continue;
+                // One its taker has not been chosen for yet is stopped by the First member at the latest.
+                float stopYd = takerYd[i];
+                if (taker[i] < 0 && hasFirst)
+                    if (float const atStand = ReachedAfterYd(runners[i], stand.X, stand.Y, 0.0f); atStand >= 0.0f)
+                        stopYd = atStand;
+                float const yd = ReachedAfterYd(runners[i], x, y, 0.0f);
+                if (yd < 0.0f || (stopYd != NEVER && yd + APART_YD > stopYd))
+                    continue;
+                if (float const sec = SecondsTo(runners[i], yd); sec >= walk && sec <= hitSec + LEAVE_SEC)
+                    out.push_back(i);
+            }
+            return out;
+        };
+        // The walk to the best of them the member is on before the runner: the one the fewest others cross, then the nearest; the
+        // least late one with none.
         struct Reachable
         {
             Spot At;
@@ -182,9 +209,12 @@ namespace BotChargePlan
             float RunnerSec = 0.0f;
             bool InTime = false;
             float LateSec = NEVER;
+            std::vector<uint32> Crossing;
         };
-        auto const reach = [&](Member const& member, Runner const& runner)
+        auto const reach = [&](uint32 m, uint32 index)
         {
+            Member const& member = members[m];
+            Runner const& runner = runners[index];
             Reachable best;
             auto const consider = [&](float x, float y)
             {
@@ -195,8 +225,12 @@ namespace BotChargePlan
                 float const walk = WalkSec(member, x, y);
                 bool const inTime = walk == 0.0f || walk + AHEAD_SEC <= runnerSec;
                 float const late = walk - runnerSec;
-                if (inTime ? (!best.InTime || walk < best.Walk) : (!best.InTime && late < best.LateSec))
-                    best = { { x, y }, walk, runnerSec, inTime, late };
+                std::vector<uint32> crossed;
+                if (inTime && !member.First)
+                    crossed = crossing(m, index, x, y, walk, runnerSec);
+                if (inTime ? (!best.InTime || crossed.size() < best.Crossing.size() || (crossed.size() == best.Crossing.size() && walk < best.Walk))
+                    : (!best.InTime && late < best.LateSec))
+                    best = { { x, y }, walk, runnerSec, inTime, late, std::move(crossed) };
             };
             if (member.First)
                 consider(stand.X, stand.Y);
@@ -219,10 +253,25 @@ namespace BotChargePlan
             health[m] = members[m].Health;
             hitAt[m] = -members[m].SinceHitSec;
         }
-        std::vector<int32> taker(runners.size(), -1);
-        std::vector<float> takerYd(runners.size(), NEVER);
+        std::vector<int32> shareOf(runners.size(), -1);
+        auto const take = [&](uint32 i, uint32 m, float yd, float inSec)
+        {
+            health[m] -= members[m].HitLoss;
+            hitAt[m] = std::max(hitAt[m], inSec);
+            ++count[m];
+            taker[i] = int32(m);
+            takerYd[i] = yd < 0.0f ? NEVER : yd;
+            if (shareOf[i] < 0)
+            {
+                shareOf[i] = int32(plan.Shares.size());
+                plan.Shares.emplace_back();
+            }
+            plan.Shares[shareOf[i]] = { members[m].Guid, runners[i].Guid, i, inSec, 0.0f };
+        };
         for (uint32 const i : queue)
         {
+            if (taker[i] >= 0)
+                continue;
             Runner const& runner = runners[i];
             int32 chosen = -1;
             float chosenWorth = 0.0f;
@@ -230,12 +279,14 @@ namespace BotChargePlan
             int32 late = -1;
             Reachable lateBy;
             std::optional<uint32> kept;
+            std::optional<uint32> before;
+            float beforeWorth = 0.0f;
             for (uint32 m = 0; m < members.size(); ++m)
             {
                 Member const& member = members[m];
                 if (member.Speed <= 0.0f || (!member.Free && !member.First))
                     continue;
-                Reachable const at = reach(member, runner);
+                Reachable const at = reach(m, i);
                 if (!at.InTime)
                 {
                     if (at.LateSec < lateBy.LateSec)
@@ -245,12 +296,17 @@ namespace BotChargePlan
                     }
                     continue;
                 }
-                float const after = health[m] - member.HitLoss;
+                float const after = health[m] - member.HitLoss * float(1 + at.Crossing.size());
                 if (member.First)
                     firstIndex = int32(m);
                 if (runner.Running && runner.Taker == member.Guid && after >= (member.First ? FIRST_KEEPS : OTHER_KEEPS))
                     kept = m;
                 float const worth = after - (at.RunnerSec - hitAt[m] < JUST_HIT_SEC ? JUST_HIT_COST : 0.0f);
+                if (runner.Taker == member.Guid && !member.First && after >= OTHER_KEEPS)
+                {
+                    before = m;
+                    beforeWorth = worth;
+                }
                 if (chosen < 0 || worth > chosenWorth)
                 {
                     chosen = int32(m);
@@ -259,8 +315,10 @@ namespace BotChargePlan
             }
             if (kept)
                 chosen = int32(*kept);
-            else if (firstIndex >= 0 && health[firstIndex] - members[firstIndex].HitLoss >= FIRST_KEEPS)
+            else if (firstIndex >= 0 && health[firstIndex] - members[firstIndex].HitLoss >= FIRST_KEEPS + (before ? CHANGE_TAKER + members[firstIndex].HitLoss : 0.0f))
                 chosen = firstIndex;
+            else if (before && chosenWorth < beforeWorth + CHANGE_TAKER)
+                chosen = int32(*before);
             else if (firstIndex >= 0 && chosen >= 0 && chosenWorth < OTHER_KEEPS
                 && health[firstIndex] - members[firstIndex].HitLoss >= health[chosen] - members[chosen].HitLoss)
                 chosen = firstIndex;
@@ -268,20 +326,29 @@ namespace BotChargePlan
                 chosen = late;
             if (chosen < 0)
                 continue;
-            Reachable const at = reach(members[chosen], runner);
-            float const inSec = at.RunnerSec;
-            health[chosen] -= members[chosen].HitLoss;
-            hitAt[chosen] = inSec;
-            ++count[chosen];
-            taker[i] = chosen;
+            Reachable const at = reach(uint32(chosen), i);
             // Where the runner is stopped at the latest: a nearer path point of the taker's stops it sooner.
-            float yd = NEVER;
-            if (members[chosen].First)
-                yd = ReachedAfterYd(runner, stand.X, stand.Y, 0.0f);
-            else
-                yd = ReachedAfterYd(runner, at.At.X, at.At.Y, 0.0f);
-            takerYd[i] = yd < 0.0f ? NEVER : yd;
-            plan.Shares.push_back({ members[chosen].Guid, runner.Guid, i, inSec, health[chosen] });
+            Spot const stop = members[chosen].First ? stand : at.At;
+            take(i, uint32(chosen), ReachedAfterYd(runner, stop.X, stop.Y, 0.0f), at.RunnerSec);
+            // Those that cross its spot hit it as well: they are its own, whoever was to take them.
+            for (uint32 const other : at.Crossing)
+            {
+                if (int32 const was = taker[other]; was >= 0)
+                {
+                    health[was] += members[was].HitLoss;
+                    --count[was];
+                }
+                float const yd = ReachedAfterYd(runners[other], stop.X, stop.Y, 0.0f);
+                take(other, uint32(chosen), yd, SecondsTo(runners[other], yd));
+            }
+        }
+        std::stable_sort(plan.Shares.begin(), plan.Shares.end(), [](Share const& a, Share const& b) { return a.InSec < b.InSec; });
+        for (uint32 m = 0; m < members.size(); ++m)
+        {
+            float left = members[m].Health;
+            for (Share& share : plan.Shares)
+                if (share.Member == members[m].Guid)
+                    share.HealthAfter = left -= members[m].HitLoss;
         }
 
         // What a member's spot costs by the paths it is in the way of: the running ones weigh the most, then those that run before
@@ -297,7 +364,7 @@ namespace BotChargePlan
                 if (taker[i] == int32(m) || taker[i] < 0 || !InWayOf(runners[i], x, y, takerYd[i]))
                     continue;
                 ofRunning = ofRunning || runners[i].Running;
-                cost += runners[i].Running ? 100.0f : place <= before ? 60.0f : place <= LOOK_AHEAD ? 8.0f : 4.0f;
+                cost += runners[i].Running ? 100.0f : place <= before ? WAIT_COST : place <= LOOK_AHEAD ? 8.0f : 4.0f;
             }
             return cost;
         };
@@ -384,7 +451,7 @@ namespace BotChargePlan
                     }
                 }
                 // Its turn, or a spot that leaves the ones before it to their takers.
-                if (bestCost < NEVER && (runner.Running || bestCost < 60.0f))
+                if (bestCost < NEVER && (runner.Running || bestCost < (member.Waits ? WAIT_COST_KEPT : WAIT_COST)))
                 {
                     setRunner(uint32(duty), best);
                     finish(best);

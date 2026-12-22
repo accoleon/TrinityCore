@@ -19,6 +19,7 @@
 #include "BotAI.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotEncounter.h"
+#include "BotEventLog.h"
 #include "BotFloor.h"
 #include "BotHazardMgr.h"
 #include "BotHealPredict.h"
@@ -26,7 +27,12 @@
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
 #include "BotOrderEmit.h"
+#include "BotRotationMgr.h"
+#include "BotRotationMgrInternal.h"
+#include "BotSoakStandIn.h"
+#include "BotTakenDamage.h"
 #include "Creature.h"
+#include "GameTime.h"
 #include "Group.h"
 #include "GroupMgr.h"
 #include "Map.h"
@@ -35,6 +41,8 @@
 #include "ScriptedCreature.h"
 #include "Spell.h"
 #include "SpellAuras.h"
+#include "SpellInfo.h"
+#include "SpellMgr.h"
 #include "Timer.h"
 #include <algorithm>
 #include <set>
@@ -58,6 +66,49 @@ namespace
     constexpr float HOME_REACH_SHARE = 0.6f;
     // A closed record stays this long.
     constexpr uint32 KEEP_MS = 60000;
+
+    /// The share of \a hit the member's own defensive \a wall takes away: all of it when it makes immune to the hit's school.
+    float WallShare(uint32 wall, SpellInfo const* hit)
+    {
+        float share = BotRotationDetail::DefensiveShare(wall);
+        if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(wall, DIFFICULTY_NONE); info && !hit->HasAttribute(SPELL_ATTR0_NO_IMMUNITIES))
+            for (SpellEffectInfo const& effect : info->GetEffects())
+                if ((effect.IsAura(SPELL_AURA_SCHOOL_IMMUNITY) || effect.IsAura(SPELL_AURA_DAMAGE_IMMUNITY))
+                    && (uint32(effect.MiscValue) & hit->GetSchoolMask()) == uint32(hit->GetSchoolMask()))
+                    share = 1.0f;
+        return share;
+    }
+
+    /// The member of \a members that takes \a impact while no tank lives.
+    std::optional<BotSoakStandIn::Choice> StandInFor(std::vector<Player*> const& members, Creature* caster,
+        BotHazard::PendingImpactInfo const& impact, float share)
+    {
+        SpellInfo const* const hit = sSpellMgr->GetSpellInfo(impact.SpellId, caster->GetMap()->GetDifficultyID());
+        if (!hit || impact.InMs <= 0)
+            return std::nullopt;
+        uint32 const gameNow = GameTime::GetGameTimeMS();
+        std::vector<BotSoakStandIn::Candidate> candidates;
+        for (Player* const member : members)
+        {
+            if (!member->IsAlive() || !sBotMgr->IsBotLoggedIn(member->GetGUID())
+                || member->HasUnitState(UNIT_STATE_ROOT | UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING))
+                continue;
+            BotSoakStandIn::Candidate candidate;
+            candidate.Guid = member->GetGUID();
+            candidate.Healer = sBotRotationMgr->IsPartyHealer(member);
+            candidate.HealthPct = member->GetHealthPct();
+            candidate.HitPct = sBotRotationMgr->HitHealthPct(caster, impact.SpellId, member)
+                * float(BotTakenDamage::ShareNow(member, caster, BotTakenDamage::KindOf(hit, SPELL_DIRECT_DAMAGE)));
+            candidate.WalkSec = std::max(member->GetExactDist2d(impact.X, impact.Y) - impact.Radius * share, 0.0f)
+                / std::max(member->GetSpeed(MOVE_RUN), 0.1f);
+            if (BotRotationDsl::Program const* const program = BotRotationDetail::RotationProgramOf(member))
+                for (BotDefensivePlan::Defensive const& own : BotRotationDetail::OwnDefensivesOf(member, BotRotationDetail::SelfDeadlySpellsOf(*program), gameNow))
+                    if (!own.StandsUntilMs)
+                        candidate.Walls.push_back({ own.Spell, WallShare(own.Spell, hit), own.ReadyInMs, own.DurationMs });
+            candidates.push_back(std::move(candidate));
+        }
+        return BotSoakStandIn::Choose(candidates, uint32(impact.InMs));
+    }
 
     bool IsTank(Order const& order, TankRole role)
     {
@@ -272,21 +323,49 @@ namespace BotTankOrders
                     if (!caster || caster->GetEntry() != rule.CasterEntry)
                         continue;
                     Player* tank = findTank(impact.Exempt);
-                    if (!tank)
+                    if (!tank && !tanks.empty())
                         if (Unit* const victim = BotAI::ThreatVictimOf(caster); isTank(victim))
                             tank = victim->ToPlayer();
+                    // The order of a member that died before the impact is another's to take.
+                    cancelIf([&](Order const& order)
+                    {
+                        Player const* const bot = ObjectAccessor::GetPlayer(map, order.Bot);
+                        return order.Tank.Role == TankRole::Soak && order.Tank.Key == impact.Spot && (!bot || !bot->IsAlive());
+                    }, Reason::Dead);
+                    bool known = false;
+                    for (Order const& order : board.Of(OrderKind::Tank))
+                        if (order.Tank.Role == TankRole::Soak && order.Tank.Key == impact.Spot && order.Why != Reason::Dead)
+                        {
+                            known = true;
+                            // A stand-in keeps the impact it was given.
+                            if (!tank)
+                                for (Player* const member : members)
+                                    if (member->GetGUID() == order.Bot)
+                                        tank = member;
+                        }
+                    std::optional<BotSoakStandIn::Choice> standIn;
+                    if (!tank && !known && tanks.empty())
+                        if (standIn = StandInFor(members, caster, impact, rule.Share); standIn)
+                            for (Player* const member : members)
+                                if (member->GetGUID() == standIn->Guid)
+                                    tank = member;
                     if (!tank)
                         continue;
                     liveKeys.insert(impact.Spot);
                     uint32 const landMs = now + uint32(std::max<int64>(impact.InMs, 0));
+                    // Only a tank holds its place between two impacts of a set.
+                    uint32 const endMs = landMs + (isTank(tank) ? rule.GapMs : 0);
                     uint32& setEnd = state.SoakSetEndMs[tank->GetGUID()];
-                    if (!setEnd || BotOrder::After(landMs + rule.GapMs, setEnd))
-                        setEnd = landMs + rule.GapMs;
-                    bool known = false;
-                    for (Order const& order : board.Of(OrderKind::Tank))
-                        known = known || (order.Tank.Role == TankRole::Soak && order.Tank.Key == impact.Spot);
+                    if (!setEnd || BotOrder::After(endMs, setEnd))
+                        setEnd = endMs;
                     if (known)
                         continue;
+                    if (standIn)
+                    {
+                        BotHazard::SetImpactExempt(impact.Spot, tank->GetGUID());
+                        BotEvent("Combat", "encounter", "soak_stand_in").Bot(tank).UInt("spell", impact.SpellId).UInt("wall", standIn->Spell)
+                            .Real("hp_pct", tank->GetHealthPct()).Real("after_pct", standIn->AfterPct).Int("lands_in_ms", impact.InMs).Emit();
+                    }
                     Order order;
                     order.Bot = tank->GetGUID();
                     order.BotName = tank->GetName();
@@ -300,9 +379,10 @@ namespace BotTankOrders
                     order.Tank.Y = impact.Y;
                     order.Tank.Radius = impact.Radius;
                     order.Tank.Share = rule.Share;
+                    order.Tank.Wall = standIn ? standIn->Spell : 0;
                     order.Tank.Key = impact.Spot;
                     order.Tank.LandMs = landMs;
-                    order.Tank.DeadlineMs = landMs + rule.GapMs;
+                    order.Tank.DeadlineMs = endMs;
                     issue(std::move(order));
                 }
             // The outcome of each soak whose impact landed: where its tank stood then.

@@ -259,6 +259,8 @@ TEST_CASE("Timeline: a cone the member still has the time to leave is no party-w
 
     CHECK(at(0).DeadlyClaimed);
     CHECK_FALSE(at(0).DeadlyStaying);
+    CHECK(at(0).StayingDriver == -1);
+    CHECK(at(0).StayingLowestPct == 100.0f);
     CHECK_FALSE(at(3500).DeadlyStaying);
     CHECK(at(3600).DeadlyStaying);
 
@@ -267,9 +269,11 @@ TEST_CASE("Timeline: a cone the member still has the time to leave is no party-w
     CHECK(at(0).DeadlyStaying);
     list.Entries[0].DueMs = 2000;
 
-    // The damage beside the cone still counts.
+    // The damage beside the cone still counts, and the cone is not what kills.
     list.Members[0].Events.insert(list.Members[0].Events.begin(), { 1000, 0, 950.0f, -1, 0 });
     CHECK(at(0).DeadlyStaying);
+    CHECK(at(0).StayingDriver == -1);
+    CHECK_FALSE(at(0).StayingByAbility);
 
     list.Members[0].Events.erase(list.Members[0].Events.begin());
     list.Entries[0].Targets[0].LeaveMs = 0;

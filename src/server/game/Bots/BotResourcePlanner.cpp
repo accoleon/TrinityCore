@@ -665,6 +665,16 @@ namespace BotDefensivePlan
         return false;
     }
 
+    bool AnsweredByShort(std::vector<Defensive> const& shorts, uint32 landMs, uint32 nowMs, uint32 leadMs)
+    {
+        return std::any_of(shorts.begin(), shorts.end(), [&](Defensive const& defensive)
+        {
+            if (defensive.StandsUntilMs && !After(landMs, defensive.StandsUntilMs))
+                return true;
+            return ReadyByFire(defensive.ReadyInMs, landMs - leadMs, nowMs) && After(landMs, nowMs + leadMs);
+        });
+    }
+
     bool KeepsPlanned(HoldInput const& in)
     {
         float const dieNow = in.DieNowPct / 100.0f * in.MaxHealth;
@@ -773,7 +783,9 @@ namespace BotDefensivePlan
                 }
                 if (refused.count(defensive.Spell))
                     continue;
-                if (need.Planned ? defensive.Spell != need.Planned : KeptForFight(defensive.Spell, member->Fight, now, config.LeadMs))
+                // One kept for a later window of the fight still answers a hit that kills without it.
+                if (need.Planned ? defensive.Spell != need.Planned
+                    : need.ProjectedPct > 0.0f && KeptForFight(defensive.Spell, member->Fight, now, config.LeadMs))
                     continue;
                 uint32 lead = config.LeadMs;
                 if (defensive.DurationMs && defensive.DurationMs < lead + 500)

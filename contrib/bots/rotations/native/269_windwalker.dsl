@@ -22,6 +22,9 @@ include _kits/dispel_assigned.dsl 218164
 # An encounter's walking add (it walks to where it must not arrive): slowed, rooted or stunned before the damage.
 when knows(116095) and ready(116095) and in_combat and victim and victim_walking_add and not victim_slowed and not target_aura(116095) -> cast 116095 victim
 when knows(119381) and ready(119381) and in_combat and victim and victim_walking_add and victim_stun_dr == 0 and enemies_within(6) >= 1 -> cast 119381 self
+# A hit already aimed at the bot (a mark it carries).
+include _kits/defend_marked.dsl 122783 122783 60
+include _kits/defend_marked.dsl 115203 120954 60
 include _kits/defend_periodic_aura.dsl 115203 120954
 # step 1: 115203 Fortifying Brew (its aura is 120954)
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.

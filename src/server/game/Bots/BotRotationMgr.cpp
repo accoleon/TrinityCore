@@ -3409,7 +3409,7 @@ namespace BotRotationDsl
                     }
                     else
                         sBotTimeline->NoteSince(Trinity::StringFormat("sd:{}", bot->GetGUID().GetCounter()), false, GameTime::GetGameTimeMS());
-                    return Value::Num(view.Present && view.DeadlyClaimed ? 1 : 0);
+                    return Value::Num(view.Present && view.DeadlyStaying ? 1 : 0);
                 }
                 case G_TargetExternalClaimed:
                     if (stepTarget)

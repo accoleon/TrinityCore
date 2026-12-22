@@ -31,6 +31,7 @@
 #include "BotOrderEmit.h"
 #include "BotPullPlan.h"
 #include "BotResourcePlanner.h"
+#include "BotTankOrders.h"
 #include "BotTimeline.h"
 #include "GameTime.h"
 #include "Group.h"
@@ -58,6 +59,9 @@ namespace
 {
     /// The reach a lasting ground hazard is searched round a corpse.
     constexpr float BOT_BATTLE_RES_HAZARD_SEARCH_YD = 15.0f;
+    /// A tank above this health leaves a declared hit of this much of its maximum health to the short mitigation its rotation casts for it.
+    constexpr float BOT_DEFENSIVE_ANSWERED_HEALTH_PCT = 40.0f;
+    constexpr float BOT_DEFENSIVE_ANSWERED_HIT_PCT = 90.0f;
     /// An open external order on a member counts as its cover this long ahead.
     constexpr uint32 BOT_DEFENSIVE_EXTERNAL_ORDER_COVER_MS = 8000;
 
@@ -396,23 +400,39 @@ void BotRotationMgr::PlanDefensiveOrders(BotInstanceController& controller, Map*
                             if (window.Burst.StartMs == use.StartMs && BotOrder::Diff(use.StartMs, now) <= int64(sBotTimeline->HorizonMs()))
                                 member.Hits.push_back({ window.Caster, window.Spell, use.StartMs, 0.0f, use.Spell });
 
+                    // The impact it takes in a dead tank's place, with the defensive it was chosen for.
+                    if (std::optional<BotOrder::Order> const soak = BotTankOrders::OpenOf(controller, member.Guid, BotOrder::TankRole::Soak); soak && soak->Tank.Wall)
+                        if (int64 const inMs = BotOrder::Diff(soak->Tank.LandMs, getMSTime()); inMs > 0)
+                            member.Hits.push_back({ soak->Target, soak->Spell, now + uint32(inMs), 0.0f, soak->Tank.Wall });
+
+                    // A declared heavy hit on the tank that its rotation's short mitigation answers asks for no wall, unless the tank is low.
+                    auto const tankHits = controller.CooldownBoard().TankHits.find(groupGuid);
+                    auto const answered = [&](uint32 spell, uint32 landMs)
+                    {
+                        if (tankHits == controller.CooldownBoard().TankHits.end() || member.HealthPct <= BOT_DEFENSIVE_ANSWERED_HEALTH_PCT
+                            || std::none_of(tankHits->second.begin(), tankHits->second.end(), [&](BotDefensivePlan::TankHit const& hit)
+                                { return hit.Member == member.Guid && hit.Spell == spell && hit.Damage * 100.0f >= BOT_DEFENSIVE_ANSWERED_HIT_PCT * float(player->GetMaxHealth()); }))
+                            return false;
+                        return BotDefensivePlan::AnsweredByShort(OwnDefensivesOf(player, TankHitSpellsOf(*program), now), landMs, now, config.LeadMs);
+                    };
+
                     // The predicted hit: the timeline ability that takes the member's projection below the floor once the
-                    // claimed externals are walked in, at its first landing on the member.
+                    // claimed externals are walked in, at its first landing on the member. A cast the member still has the time to walk out of is none.
                     BotTimeline::ListPtr list;
                     BotTimeline::View const view = TimelineViewOf(player, nullptr, &list);
-                    if (list && view.Present && view.DeadlyClaimed && view.ByAbility && view.Driver >= 0)
+                    if (list && view.Present && view.DeadlyStaying && view.StayingByAbility && view.StayingDriver >= 0)
                     {
-                        BotTimeline::Entry const& driver = list->Entries[uint32(view.Driver)];
+                        BotTimeline::Entry const& driver = list->Entries[uint32(view.StayingDriver)];
                         for (BotTimeline::Member const& projected : list->Members)
                         {
                             if (projected.Guid != member.Guid)
                                 continue;
                             for (BotTimeline::PathEvent const& event : projected.Events)
-                                if (event.Kind == 0 && event.Entry == view.Driver)
+                                if (event.Kind == 0 && event.Entry == view.StayingDriver)
                                 {
                                     uint32 const landMs = list->BuiltMs + event.Ms;
-                                    if (BotOrder::After(landMs, now))
-                                        member.Hits.push_back({ driver.Caster, driver.SpellId, landMs, view.ClaimedLowestPct });
+                                    if (BotOrder::After(landMs, now) && !answered(driver.SpellId, landMs))
+                                        member.Hits.push_back({ driver.Caster, driver.SpellId, landMs, view.StayingLowestPct });
                                     break;
                                 }
                             break;

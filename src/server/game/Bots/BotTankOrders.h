@@ -44,7 +44,8 @@ class Map;
 ///     is the boss's victim, so the boss's first swing finds the tank and not a damage dealer that opened on it. A boss
 ///     that holds its ground is taunted from inside its melee reach less the rule's `close`;
 ///   * Soak: the tank a tank soak rule's impact is announced for (the script's pending impact of that spell, else the
-///     caster's tank) stands in it until it lands; between two impacts of a set it holds by the last;
+///     caster's tank) stands in it until it lands; between two impacts of a set it holds by the last. While no tank of the
+///     party lives, the member that survives the impact best takes it (`BotSoakStandIn`), with its own defensive;
 ///   * Home: a still-home boss that its script holds farther from its home than its tank's melee reach: the tank waits
 ///     within reach of the home, on the home's side toward the boss.
 /// The controller plans on the instance map's worker (`Plan`); each tank's tick acknowledges and carries out its orders

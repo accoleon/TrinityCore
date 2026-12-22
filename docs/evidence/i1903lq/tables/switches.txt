@@ -1,0 +1,12 @@
+## lc run 4
+member-Furies 242 switches 135 with 3 or more 21
+{'shares new': 12, 'shares same count': 64, 'shares other count': 24, 'shares gone': 35}
+[(7, 71, 13), (7, 71, 15), (6, 71, 10), (6, 264, 10), (5, 260, 12), (4, 264, 14), (3, 71, 9), (3, 262, 4)]
+## lc run 7
+member-Furies 222 switches 76 with 3 or more 12
+{'shares same count': 38, 'shares other count': 23, 'shares gone': 8, 'shares new': 7}
+[(7, 71, 11), (6, 103, 10), (5, 103, 14), (4, 71, 10), (4, 260, 8), (4, 264, 9), (4, 103, 6), (4, 260, 5)]
+## the start of this slice
+member-Furies 13 switches 12 with 3 or more 2
+{'shares gone': 6, 'shares new': 3, 'shares other count': 3}
+[(7, 71, 8), (3, 71, 5), (1, 65, 2), (1, 261, 6), (0, 250, 10), (0, 250, 15), (0, 250, 14), (0, 250, 15)]
