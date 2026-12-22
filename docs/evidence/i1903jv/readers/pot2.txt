@@ -1,0 +1,7 @@
+now base.dsl old                   dies 295/600 saved 0 lost 0 | {'Tufl': 98, 'Kuko': 161, 'Viad': 11, 'Tret': 23, 'Saed': 2} | by cycle [0, 5, 31, 44, 23, 151, 39, 2] | mean lowest of the runs with no death 10.6
+die base.dsl old a36               dies 226/600 saved 134 lost 65 | {'Tufl': 107, 'Kuko': 84, 'Viad': 11, 'Tret': 23, 'Saed': 1} | by cycle [0, 15, 21, 47, 36, 63, 41, 3] | mean lowest of the runs with no death 10.7
+die v_hw60.dsl boss                dies 224/600 saved 132 lost 61 | {'Kuko': 106, 'Tufl': 73, 'Viad': 12, 'Tret': 31, 'Saed': 2} | by cycle [0, 20, 30, 33, 22, 97, 22, 0] | mean lowest of the runs with no death 9.4
+die v_hw60.dsl boss a36            dies 184/600 saved 173 lost 62 | {'Tufl': 85, 'Kuko': 70, 'Viad': 10, 'Saed': 2, 'Tret': 17} | by cycle [0, 16, 23, 35, 25, 53, 30, 2] | mean lowest of the runs with no death 10.2
+die v_vig2h3.dsl boss a36          dies 211/600 saved 150 lost 66 | {'Kuko': 73, 'Tufl': 86, 'Viad': 13, 'Saed': 2, 'Tret': 37} | by cycle [0, 17, 23, 53, 33, 65, 20, 0] | mean lowest of the runs with no death 10.2
+die v_vig2h3.dsl old a36           dies 207/600 saved 155 lost 67 | {'Tufl': 92, 'Kuko': 71, 'Viad': 10, 'Saed': 2, 'Tret': 32} | by cycle [0, 20, 22, 51, 31, 64, 18, 1] | mean lowest of the runs with no death 10.2
+die v_hurt3_hw60.dsl boss a36      dies 273/600 saved 125 lost 103 | {'Tufl': 100, 'Kuko': 118, 'Viad': 13, 'Tret': 40, 'Saed': 2} | by cycle [0, 58, 32, 55, 37, 66, 22, 3] | mean lowest of the runs with no death 9.0

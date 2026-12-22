@@ -39,7 +39,9 @@ when knows(108271) and ready(108271) and in_combat and group_members < 10 and no
 # within 2.5 s of all the health left (`_shared/recovery.dsl` drinks one below 25 percent health). The two share the potion
 # cooldown. Astral Shift standing does not raise the loss the potion waits for: the projection already takes its 40 percent off
 # every hit that is taken before it ends (`BotTakenRule`), so a hit it carries alone takes no potion.
-when in_combat and group_members < 10 and self_hp_pct <= 50 and projected_loss_pct(2500) >= self_hp_pct -> use_item heal_potion
+# In an encounter the loss has to come within a second: the hits after a party-wide one are outhealed more often than not, and the
+# one potion of the fight is missing at the hit that kills.
+when in_combat and group_members < 10 and self_hp_pct <= 50 and projected_loss_pct(2500) >= self_hp_pct and (not encounter_in_progress or projected_loss_pct(1200) >= self_hp_pct) -> use_item heal_potion
 # Spiritwalker's Grace 79206 (off the global cooldown, castable while casting; Shaman spells cast while moving for its
 # duration) in a party (under 10 members) when the bot walks while it is at 60 percent or less, or a member is at 40 percent
 # or less: the heal on itself (or that member) that follows is cast on the move. The reference Restoration
@@ -186,6 +188,9 @@ when knows(444995) and ready(444995) and in_combat and group_members < 10 and st
 when knows(5394) and ready(5394) and in_combat and group_members < 10 and self_mana_pct >= 10 and count(party_members, alive and role != tank and projected_loss_pct(4000) >= 20) >= 2 and not (party_hit_ms(25) > 1200 and party_hit_ms(25) <= 6000) -> cast 5394 self
 when knows(98008) and ready(98008) and in_combat and group_members < 10 and not group_cooldown_claimed and count(party_members, alive and hp_pct <= 60 and distance <= 40) >= 2 and count(party_members, alive and role != tank and projected_loss_pct(3000) >= 20) >= 2 and ally_link_count(10, 40) >= 2 -> cast_at 98008 at ally_link(10, 40)
 when knows(8004) and ready(8004) and in_combat and group_members < 10 and (self_hp_pct <= 70 or (self_hp_pct <= 90 and projected_hp_pct <= 70)) and (self_hp_pct <= 50 or count(party_members, alive and not is_self and hp_pct <= 35 and distance <= 40) == 0) -> cast 8004 self
+# In a party's encounter the lowest member at 60 percent or less gets Healing Wave ahead of every Chain Heal: it heals that
+# member about twice as much for half the mana, and a dungeon boss fight outlasts a mana pool spent on Chain Heal.
+when knows(8004) and ready(8004) and in_combat and group_members < 10 and encounter_in_progress and any(party_members, alive and distance <= 40 and role != tank and hp_pct <= 60) -> cast 8004 lowest_hp(party_members, alive and distance <= 40 and role != tank and hp_pct <= 60)
 when knows(1064) and self_level >= 10 and ready(1064) and in_combat and group_members < 10 and mana_budget_pct >= 100 and count(party_members, alive and role != tank and projected_loss_pct(4000) >= 20) >= 2 and target_projected_hp_pct <= 95 -> cast 1064 party_member
 # In a party (under 10 members) the healer heals itself first at 70 percent or less, or while its own projection falls under
 # 70 percent (the bleeds ticking on it count: Razor Dive 1238439 from the Keen-Eyed Strikers) and it is at 90 percent or

@@ -1,0 +1,339 @@
+commit f856dc3dfe44bff70d464f24b07832878856b6ad
+Author: accoleon <accoleon@gmail.com>
+Date:   Tue Dec 22 08:43:55 2026 -0800
+
+    Own defensives: the longest one is kept from the pull's first raid hit for the latest ones it can answer (item 1903)
+    
+    The Restoration's Astral Shift stood mostly at The Hoardmonger's bellows 1 and 4, where it was left with a median of 62 to 79 percent of its
+    health, and at bellows 3 and 6 in 3 of the 36 pulls read, where the median left without it was 8 to 30 percent: the order for the first
+    bellow went out before the boss's repeat was known. That order is withdrawn now.
+    
+    Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+diff --git a/src/server/game/Bots/BotOrderBoard.h b/src/server/game/Bots/BotOrderBoard.h
+index 031888ed43a..3fd40ed95dc 100644
+--- a/src/server/game/Bots/BotOrderBoard.h
++++ b/src/server/game/Bots/BotOrderBoard.h
+@@ -60,7 +60,7 @@ namespace BotOrder
+         Hazard, NoCharge,
+         // a lust order's member carries an exhaustion aura (Sated, Exhaustion, Temporal Displacement, ...)
+         Sated,
+-        // a dispel held back: the bearer's carried aura has not released its walk-out hold
++        // a dispel held back: the bearer's carried aura has not released its walk-out hold; a defensive kept for a later window
+         Held
+     };
+ 
+diff --git a/src/server/game/Bots/BotResourcePlanner.cpp b/src/server/game/Bots/BotResourcePlanner.cpp
+index c394ebb3daf..2c77b3f87e9 100644
+--- a/src/server/game/Bots/BotResourcePlanner.cpp
++++ b/src/server/game/Bots/BotResourcePlanner.cpp
+@@ -420,8 +420,8 @@ namespace BotDefensivePlan
+         for (Order const& view : Orders())
+         {
+             Order& order = *_board.Find(view.Id);
+-            Need const* need = nullptr;
+-            for (Need const& candidate : _state.Needs)
++            Need* need = nullptr;
++            for (Need& candidate : _state.Needs)
+                 if (candidate.Order == order.Id)
+                     need = &candidate;
+             if (need)
+@@ -464,6 +464,12 @@ namespace BotDefensivePlan
+                 _board.SetState(order, OrderState::Cancelled, Reason::Covered, now);
+             else if (need && Diff(now, need->LastMs) > int64(config.NeedHoldMs) && After(need->LandMs, now))
+                 _board.SetState(order, OrderState::Cancelled, Reason::NeedGone, now);
++            else if (need && PlannedLater(order.Spell, member->Fight, order.Defense.LandMs, order.Defense.FireAtMs, config.SameHitMs))
++            {
++                // The whole-fight plan has learned of later windows since: the defensive is kept for one of them.
++                need->Planned = 0;
++                _board.SetState(order, OrderState::Cancelled, Reason::Held, now);
++            }
+         }
+ 
+         std::erase_if(_state.Needs, [&](Need const& need)
+@@ -551,38 +557,14 @@ namespace BotDefensivePlan
+         std::vector<Defensive> order = defensives;
+         std::erase_if(order, [](Defensive const& defensive) { return !defensive.RecoveryMs; });
+ 
+-        std::stable_sort(raid.begin(), raid.end(), [](BurstWindow const& a, BurstWindow const& b) { return After(b.StartMs, a.StartMs); });
+-        std::stable_sort(order.begin(), order.end(), [](Defensive const& a, Defensive const& b) { return a.RecoveryMs > b.RecoveryMs; });
+-        std::erase_if(raid, [&](BurstWindow const& window)
+-        {
+-            if (!form || !firstMs || window.StartMs != firstMs)
+-                return false;
+-            for (auto defensive = order.rbegin(); defensive != order.rend(); ++defensive)
+-                if (std::size_t const before = uses.size(); defensive->Share > 0.0f)
+-                    if (place(*defensive, window); uses.size() != before)
+-                        return true;
+-            return false;
+-        });
+-        bool placed = false;
+-        for (Defensive const& defensive : order)
+-            if (defensive.Share > 0.0f && !(form && placed))
+-            {
+-                placed = true;
+-                for (bool const served : { false, true })
+-                    for (BurstWindow const& window : raid)
+-                        if (window.Served == served)
+-                            place(defensive, window);
+-            }
+-
+-        std::stable_sort(windows.begin(), windows.end(), [](BurstWindow const& a, BurstWindow const& b) { return After(b.StartMs, a.StartMs); });
+-        std::stable_sort(order.begin(), order.end(), [](Defensive const& a, Defensive const& b) { return a.RecoveryMs < b.RecoveryMs; });
+-        for (Defensive const& defensive : order)
++        // As many of the windows \a among (in the order of their start) as \a defensive can answer, weighed by their chance, the latest way.
++        auto const placeLatest = [&](Defensive const& defensive, std::vector<BurstWindow> const& among)
+         {
+             std::vector<BurstWindow> open;
+-            for (BurstWindow const& window : windows)
++            for (BurstWindow const& window : among)
+                 if (fits(defensive, window))
+                     open.push_back(window);
+-            // The most the first n bursts can give, and how many of them are over in time for a use at the n-th.
++            // The most the first n windows can give, and how many of them are over in time for a use at the n-th.
+             std::vector<float> most(open.size() + 1, 0.0f);
+             std::vector<std::size_t> before(open.size() + 1, 0);
+             for (std::size_t n = 1; n <= open.size(); ++n)
+@@ -602,7 +584,63 @@ namespace BotDefensivePlan
+                 uses.push_back({ defensive.Spell, open[n - 1].StartMs, defensive.RecoveryMs });
+                 n = before[n];
+             }
++        };
++
++        auto const byStart = [](BurstWindow const& a, BurstWindow const& b) { return After(b.StartMs, a.StartMs); };
++        std::stable_sort(raid.begin(), raid.end(), byStart);
++        std::stable_sort(order.begin(), order.end(), [](Defensive const& a, Defensive const& b) { return a.RecoveryMs > b.RecoveryMs; });
++        std::erase_if(raid, [&](BurstWindow const& window)
++        {
++            if (!form || !firstMs || window.StartMs != firstMs)
++                return false;
++            for (auto defensive = order.rbegin(); defensive != order.rend(); ++defensive)
++                if (std::size_t const before = uses.size(); defensive->Share > 0.0f)
++                    if (place(*defensive, window); uses.size() != before)
++                        return true;
++            return false;
++        });
++        if (form)
++        {
++            for (Defensive const& defensive : order)
++                if (defensive.Share > 0.0f)
++                {
++                    for (bool const served : { false, true })
++                        for (BurstWindow const& window : raid)
++                            if ((window.Served || window.First) == served)
++                                place(defensive, window);
++                    break;
++                }
+         }
++        else
++        {
++            auto const first = std::find_if(raid.begin(), raid.end(), [](BurstWindow const& window) { return window.First; });
++            auto const next = std::find_if(raid.begin(), raid.end(), [](BurstWindow const& window) { return !window.First; });
++            bool longest = true;
++            for (Defensive const& defensive : order)
++                if (defensive.Share > 0.0f)
++                {
++                    for (bool const served : { false, true })
++                    {
++                        std::vector<BurstWindow> among;
++                        for (BurstWindow const& window : raid)
++                            if (!window.First && window.Served == served)
++                                among.push_back(window);
++                        if (longest)
++                            placeLatest(defensive, among);
++                        else
++                            for (BurstWindow const& window : among)
++                                place(defensive, window);
++                    }
++                    longest = false;
++                    if (first != raid.end() && (next == raid.end() || Diff(next->StartMs, first->StartMs) >= int64(defensive.RecoveryMs)))
++                        place(defensive, *first);
++                }
++        }
++
++        std::stable_sort(windows.begin(), windows.end(), byStart);
++        std::stable_sort(order.begin(), order.end(), [](Defensive const& a, Defensive const& b) { return a.RecoveryMs < b.RecoveryMs; });
++        for (Defensive const& defensive : order)
++            placeLatest(defensive, windows);
+         std::stable_sort(uses.begin(), uses.end(), [](FightUse const& a, FightUse const& b) { return After(b.StartMs, a.StartMs); });
+         return uses;
+     }
+@@ -657,6 +695,19 @@ namespace BotDefensivePlan
+         return int32(next);
+     }
+ 
++    bool PlannedLater(uint32 spell, std::vector<FightUse> const& uses, uint32 landMs, uint32 fireAtMs, uint32 sameHitMs)
++    {
++        bool later = false;
++        for (FightUse const& use : uses)
++            if (use.Spell == spell)
++            {
++                if (std::abs(Diff(use.StartMs, landMs)) <= int64(sameHitMs))
++                    return false;
++                later |= After(use.StartMs, landMs) && After(fireAtMs + use.RecoveryMs, use.StartMs);
++            }
++        return later;
++    }
++
+     bool KeptForFight(uint32 spell, std::vector<FightUse> const& uses, uint32 nowMs, uint32 leadMs)
+     {
+         for (FightUse const& use : uses)
+diff --git a/src/server/game/Bots/BotResourcePlanner.h b/src/server/game/Bots/BotResourcePlanner.h
+index 998cfa4b842..e626082e8f0 100644
+--- a/src/server/game/Bots/BotResourcePlanner.h
++++ b/src/server/game/Bots/BotResourcePlanner.h
+@@ -212,7 +212,8 @@ namespace BotDefensivePlan
+         uint32 StartMs = 0;             // its first hit
+         uint32 EndMs = 0;               // its last hit
+         float Chance = 1.0f;            // that the fight still lasts then (`BotCooldownPlan::TurnChance`)
+-        bool Served = false;            // a raid window that a raid cooldown answers, or the pull's first, met at full health
++        bool Served = false;            // a raid window that a raid cooldown answers
++        bool First = false;             // the pull's first raid window, met at full health
+     };
+ 
+     /// One use of the member's own defensives in its whole-fight plan.
+@@ -225,8 +226,11 @@ namespace BotDefensivePlan
+ 
+     /// The member's defensives over every window it is expected to live through, one defensive a window; a window a standing
+     /// defensive reaches has its own. The party's \a raid damage windows come before the bursts: they hit every member, a burst
+-    /// only the members the script draws. A defensive that lowers a party-wide hit (`Defensive::Share`) is placed on them from the
+-    /// first one on, the longest cooldown first, each time it is back; those no raid cooldown answers (`BurstWindow::Served`) come before the others. What is left is placed on the bursts, the one that comes back
++    /// only the members the script draws. A defensive that lowers a party-wide hit (`Defensive::Share`) is placed on them
++    /// each time it is back; those no raid cooldown answers (`BurstWindow::Served`) come before the others. The longest cooldown goes first, on
++    /// as many windows as it can answer the latest way there is: the healer's mana is fullest early. The others follow from the first window
++    /// on. The pull's first window (`BurstWindow::First`) is met at full health: it takes one only when that is back for the next window, or
++    /// no other window is known. What is left is placed on the bursts, the one that comes back
+     /// soonest first, every use at least its cooldown from its others and none before it is ready: the bursts whose chances
+     /// (`BurstWindow::Chance`) add up to the most, and of the ways to reach that the latest, when the healer has the fewest cooldowns left.
+     /// \a form: the member takes a form for a hit on the whole party that no defensive answers (a Feral's Bear Form). Its shortest cooldown
+@@ -235,6 +239,10 @@ namespace BotDefensivePlan
+     std::vector<FightUse> PlanFight(std::vector<BurstWindow> windows, std::vector<Defensive> const& defensives, uint32 nowMs, uint32 leadMs,
+         std::vector<BurstWindow> raid = {}, bool form = false, uint32 firstMs = 0);
+ 
++    /// Whether \a uses give \a spell to a window after the hit landing \a landMs, not to that hit, and a cast at \a fireAtMs would leave it
++    /// recovering there.
++    bool PlannedLater(uint32 spell, std::vector<FightUse> const& uses, uint32 landMs, uint32 fireAtMs, uint32 sameHitMs);
++
+     /// Whether casting \a spell now would leave it recovering at a window of \a uses: false once that window is \a leadMs away.
+     bool KeptForFight(uint32 spell, std::vector<FightUse> const& uses, uint32 nowMs, uint32 leadMs);
+ 
+diff --git a/src/server/game/Bots/BotRotationMgrCooldownOrders.cpp b/src/server/game/Bots/BotRotationMgrCooldownOrders.cpp
+index d13c116117c..d4e8273480a 100644
+--- a/src/server/game/Bots/BotRotationMgrCooldownOrders.cpp
++++ b/src/server/game/Bots/BotRotationMgrCooldownOrders.cpp
+@@ -593,7 +593,7 @@ std::vector<BotDefensivePlan::FightUse> BotRotationDetail::FightPlanOf(Player* m
+     for (BotCooldownBoard::UpcomingSpan const& span : raid)
+         if (SpanDamageOn(member, span, nowMs) >= maxHealth)
+         {
+-            raidWindows.push_back({ .StartMs = span.LandMs, .EndMs = span.LandMs + span.HitsMs, .Served = span.Served || span.First });
++            raidWindows.push_back({ .StartMs = span.LandMs, .EndMs = span.LandMs + span.HitsMs, .Served = span.Served, .First = span.First });
+             if (span.First)
+                 firstMs = span.LandMs;
+         }
+diff --git a/tests/game/BotCooldownSequence.cpp b/tests/game/BotCooldownSequence.cpp
+index 12cd3f36ec4..1c7e7791c0f 100644
+--- a/tests/game/BotCooldownSequence.cpp
++++ b/tests/game/BotCooldownSequence.cpp
+@@ -963,7 +963,7 @@ namespace
+             std::vector<BotDefensivePlan::BurstWindow> turns;
+             for (uint32 const at : land)
+                 if (at - CastMs > now || (inFlight && BotCooldownPlan::StillLanding(at - CastMs, at, {}, now, SameEventMs)))
+-                    turns.push_back({ at, at + 10000 });
++                    turns.push_back({ .StartMs = at, .EndMs = at + 10000, .First = at == land.front() });
+             return BotDefensivePlan::PlanFight({}, defensives, now, 500, turns);
+         };
+         for (uint32 now = Pull; now < land.back() + 4000; now += 100)
+diff --git a/tests/game/BotResourceOrders.cpp b/tests/game/BotResourceOrders.cpp
+index 5974e3527d4..21777c3fa34 100644
+--- a/tests/game/BotResourceOrders.cpp
++++ b/tests/game/BotResourceOrders.cpp
+@@ -769,11 +769,11 @@ TEST_CASE("Fight plan: the party's raid damage windows come before the bursts",
+         if (use.Spell == Middle)
+             CHECK((use.StartMs - Now - 31700) % 40100 == 0);
+ 
+-    // The fifth window has no raid cooldown: each long one goes there first, then to the others it is back for.
++    // The fifth window has no raid cooldown: each long one goes there first, then to the latest others it is back for.
+     std::vector<BotDefensivePlan::BurstWindow> open = raid;
+     for (uint32 turn = 0; turn < 7; ++turn)
+         open[turn].Served = turn != 4;
+-    CHECK(startsOf(BotDefensivePlan::PlanFight(bursts, own, Now, 2000, open), Long) == std::vector<uint32>{ 9000, 169400 });
++    CHECK(startsOf(BotDefensivePlan::PlanFight(bursts, own, Now, 2000, open), Long) == std::vector<uint32>{ 49100, 169400 });
+     std::vector<BotDefensivePlan::Defensive> three = own;
+     three[0].RecoveryMs = 180000;
+     CHECK(startsOf(BotDefensivePlan::PlanFight(bursts, three, Now, 2000, open, true, Now + 9000), Long) == std::vector<uint32>{ 169400 });
+@@ -786,6 +786,75 @@ TEST_CASE("Fight plan: the party's raid damage windows come before the bursts",
+         CHECK(use.StartMs != Now + 9000);
+ }
+ 
++TEST_CASE("Fight plan: a long defensive is kept from the pull's first window for the latest ones", "[botdefensive]")
++{
++    // Six windows 40.1 s apart, the first met at full health.
++    std::vector<BotDefensivePlan::BurstWindow> raid;
++    for (uint32 turn = 0; turn < 6; ++turn)
++        raid.push_back({ .StartMs = Now + 9000 + turn * 40100, .EndMs = Now + 19000 + turn * 40100, .First = !turn });
++    auto const starts = [](std::vector<BotDefensivePlan::FightUse> const& uses)
++    {
++        std::vector<uint32> out;
++        for (BotDefensivePlan::FightUse const& use : uses)
++            out.push_back(use.StartMs - Now);
++        return out;
++    };
++    std::vector<BotDefensivePlan::Defensive> const two = { { Long, 0, 12000, 120000, 0, 0.4f } };
++    auto const uses = BotDefensivePlan::PlanFight({}, two, Now, 500, raid);
++    CHECK(starts(uses) == std::vector<uint32>{ 89200, 209500 });
++    // One back within a turn answers every window, the first too.
++    CHECK(starts(BotDefensivePlan::PlanFight({}, { { Short, 0, 6000, 15000, 0, 0.4f } }, Now, 500, raid)).size() == 6);
++    // The only window known takes it.
++    CHECK(starts(BotDefensivePlan::PlanFight({}, two, Now, 500, { raid.front() })) == std::vector<uint32>{ 9000 });
++    // Two turns known after the first: the first is met without it even where it would be back in time.
++    CHECK(starts(BotDefensivePlan::PlanFight({}, two, Now, 500, { raid[0], raid[2], raid[3] })) == std::vector<uint32>{ 129300 });
++    // A window no raid cooldown answers comes before the later ones.
++    for (uint32 turn = 1; turn < 6; ++turn)
++        raid[turn].Served = turn != 1;
++    CHECK(starts(BotDefensivePlan::PlanFight({}, two, Now, 500, raid)) == std::vector<uint32>{ 49100, 209500 });
++
++    // The order given for the first window while no other was known is withdrawn: a cast there would leave it recovering at the third.
++    CHECK(BotDefensivePlan::PlannedLater(Long, uses, Now + 9000, Now + 7500, 1500));
++    CHECK_FALSE(BotDefensivePlan::PlannedLater(Long, uses, Now + 89200, Now + 87700, 1500));
++    CHECK_FALSE(BotDefensivePlan::PlannedLater(Middle, uses, Now + 9000, Now + 7500, 1500));
++    std::vector<BotDefensivePlan::FightUse> const far = { { Long, Now + 129300, 120000 } };
++    CHECK_FALSE(BotDefensivePlan::PlannedLater(Long, far, Now + 9000, Now + 7500, 1500));
++}
++
++TEST_CASE("Defensive lane: an order for the first hit is withdrawn once the plan keeps its defensive for later ones", "[botdefensive]")
++{
++    BotOrder::Board board;
++    BotDefensivePlan::State state;
++    BotDefensivePlan::Lane lane(board, state);
++    BotDefensivePlan::Config const config;
++    BotDefensivePlan::Snapshot snapshot;
++    snapshot.NowMs = Now;
++    BotDefensivePlan::Member member;
++    member.Guid = ObjectGuid::Create<HighGuid::Player>(7);
++    member.Party = ObjectGuid::Create<HighGuid::Party>(1);
++    member.Defensives = { { Long, 0, 12000, 120000, 0, 0.4f } };
++    member.Hits = { { ObjectGuid::Empty, 9, Now + 6000, -20.0f, Long } };
++    member.Fight = { { Long, Now + 6000, 120000 } };
++    snapshot.Parties = { member.Party };
++    snapshot.Members = { member };
++    lane.Sweep(snapshot, config);
++    std::vector<BotOrder::Order> orders = BotDefensivePlan::PlanDefensives(snapshot, lane, config);
++    REQUIRE(orders.size() == 1);
++    lane.Commit(snapshot, std::move(orders));
++
++    // The later turns are known: the plan gives the defensive to the third.
++    snapshot.NowMs = Now + 500;
++    snapshot.Members[0].Hits[0].Planned = 0;
++    snapshot.Members[0].Fight = { { Long, Now + 86200, 120000 } };
++    lane.Sweep(snapshot, config);
++    for (BotOrder::Order const& order : lane.Orders())
++    {
++        CHECK(order.State == BotOrder::OrderState::Cancelled);
++        CHECK(order.Why == BotOrder::Reason::Held);
++    }
++    CHECK(BotDefensivePlan::PlanDefensives(snapshot, lane, config).empty());
++}
++
+ TEST_CASE("Burst windows: the time to the next burst", "[botdefensive]")
+ {
+     std::vector<BotDefensivePlan::BurstWindow> const bursts = { { 50000, 54400 }, { 10000, 14400 } };

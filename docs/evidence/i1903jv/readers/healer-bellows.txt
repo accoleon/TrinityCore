@@ -1,0 +1,61 @@
+== b
+ba 100>59 | 100>44 AR | 100>18 H | 100>66 S | 100>50 A | 100>0 H
+bg 100>79 A | 100>36 Rp | 100>23 H | 100>75 A | 100>31 S | 100>25 H | 100>72 AR
+bj 100>79 A | 100>27 H | 100>29 Sp | 100>66 A | 100>25 H | 100>33 R
+bb 100>80 A | 100>17 H | 100>27 S | 100>50 R | 100>20 H | 100>31 A | 94>6
+bc 100>80 A | 100>15 H | 100>31 S | 100>74 A | 100>31 H
+be 100>77 A | 100>24 H | 100>29 S | 100>77 A | 100>24 H | 93>16 R | 95>51 A
+bf 100>75 A | 100>23 H | 100>32 Sp | 100>60 A | 100>21 H | 100>18 R
+bh 100>76 A | 100>25 H | 100>34 S | 100>70 A | 100>24 H | 100>0 R
+bd 100>80 A | 100>23 H | 100>31 S | 100>76 A | 100>21 H | 100>21 R
+bi 100>78 A | 100>22 H | 100>24 S | 100>53 R | 100>1 H | 86>21 A
+bl 100>80 A | 100>25 H | 100>28 Sp | 100>76 A | 100>25 H | 100>29 R
+bk 100>82 A | 100>17 H | 100>35 S | 100>75 A | 100>30 H | 100>15 R
+bellow 1 with Astral Shift 11: median 79, worst 75, at 10 or less 0 | without 1: median 59, worst 59, at 10 or less 0 | {'-': 1, 'A': 11}
+bellow 2 with Astral Shift 1: median 44, worst 44, at 10 or less 0 | without 11: median 23, worst 15, at 10 or less 0 | {'AR': 1, 'R': 1, 'H': 10}
+bellow 3 with Astral Shift 0 | without 12: median 29, worst 18, at 10 or less 0 | {'H': 2, 'S': 10}
+bellow 4 with Astral Shift 9: median 75, worst 60, at 10 or less 0 | without 3: median 53, worst 50, at 10 or less 0 | {'S': 1, 'A': 9, 'R': 2}
+bellow 5 with Astral Shift 1: median 50, worst 50, at 10 or less 0 | without 11: median 24, worst 1, at 10 or less 1 | {'A': 1, 'S': 1, 'H': 10}
+bellow 6 with Astral Shift 2: median 26, worst 21, at 10 or less 0 | without 9: median 18, worst 0, at 10 or less 2 | {'H': 2, 'R': 7, 'A': 2}
+bellow 7 with Astral Shift 2: median 62, worst 51, at 10 or less 0 | without 1: median 6, worst 6, at 10 or less 1 | {'AR': 1, '-': 1, 'A': 1}
+== c
+cb 100>72 A | 100>28 H | 100>34 Sp | 100>40 R | 100>15 H | 96>39 A
+cc 100>78 A | 100>22 H | 100>34 S | 100>72 A | 100>22 H | 94>17 R
+ce 100>79 A | 100>17 H | 100>29 Sp | 100>78 A | 100>24 H | 94>26 R | 100>76 A
+ca 100>79 A | 100>22 H | 100>31 Rp | 100>73 AS | 100>24 H | 90>10
+ch 100>77 A | 100>26 H | 100>26 Sp | 100>74 A | 100>19 H | 91>0 R
+ci 100>79 A | 100>22 H | 100>39 Sp | 100>60 A | 100>19 H | 100>32 R
+cj 100>81 A | 100>26 H | 100>33 S | 100>80 AR | 100>29 H | 100>19 p
+cl 100>75 A | 100>29 H | 100>32 Sp | 100>78 AR | 100>18 H | 100>14
+cd 100>82 A | 100>27 H | 100>29 Sp | 100>79 A | 100>25 H | 93>0 R
+cg 100>57 A | 100>54 R | 100>20 H | 97>40 A | 100>44 S | 100>22 H | 91>29 AR | 85>0
+cf 100>74 A | 100>36 Rp | 100>18 H | 100>61 A | 100>36 S | 100>33 H | 92>46 R
+ck 100>81 A | 100>34 S | 100>15 Hp | 100>76 A | 99>31 R | 100>14 H | 100>79 AS
+bellow 1 with Astral Shift 12: median 78, worst 57, at 10 or less 0 | without 0 | {'A': 12}
+bellow 2 with Astral Shift 0 | without 12: median 26, worst 17, at 10 or less 0 | {'H': 9, 'R': 2, 'S': 1}
+bellow 3 with Astral Shift 0 | without 12: median 30, worst 15, at 10 or less 0 | {'S': 8, 'R': 1, 'H': 3}
+bellow 4 with Astral Shift 11: median 74, worst 40, at 10 or less 0 | without 1: median 40, worst 40, at 10 or less 0 | {'R': 1, 'A': 8, 'AS': 1, 'AR': 2}
+bellow 5 with Astral Shift 0 | without 12: median 24, worst 15, at 10 or less 0 | {'H': 9, 'S': 2, 'R': 1}
+bellow 6 with Astral Shift 1: median 39, worst 39, at 10 or less 0 | without 11: median 17, worst 0, at 10 or less 3 | {'A': 1, 'R': 5, '-': 3, 'H': 3}
+bellow 7 with Astral Shift 3: median 76, worst 29, at 10 or less 0 | without 1: median 46, worst 46, at 10 or less 0 | {'A': 1, 'AR': 1, 'R': 1, 'AS': 1}
+bellow 8 with Astral Shift 0 | without 1: median 0, worst 0, at 10 or less 1 | {'-': 1}
+== d
+dc 100>61 | 100>28 H | 100>30 Sp | 100>58 R | 100>19 H | 93>0
+dd 100>59 | 100>24 H | 100>34 Sp | 99>58 R | 100>25 H | 100>13
+de 100>58 | 100>28 H | 100>33 Sp | 93>53 R | 100>26 H | 100>22 | 89>35
+dg 100>66 | 100>26 H | 100>35 Sp | 100>54 R | 100>16 H | 100>5
+da 100>31 | 100>75 AS | 100>24 H | 100>18 p | 100>31 R | 100>25 H
+db 100>68 | 100>31 R | 100>19 Hp | 100>39 S | 100>51 A | 100>20 H | 99>37 R
+df 100>52 | 100>29 H | 100>36 A | 100>51 S | 100>24 H | 100>24 R | 100>20
+dh 100>64 | 100>58 AH | 100>29 Sp | 100>52 R | 97>13 H | 100>0
+di 100>61 | 100>23 H | 100>31 Sp | 99>48 R | 100>28 H | 93>3
+dk 100>64 | 100>23 H | 100>29 Rp | 100>58 S | 100>25 H | 90>0
+dj 100>58 | 100>26 H | 100>36 AS | 100>55 R | 100>28 H | 100>15 | 96>38
+dl 100>30 | 100>51 R | 100>20 H | 100>34 Sp | 100>59 A | 100>17 H
+bellow 1 with Astral Shift 0 | without 12: median 60, worst 30, at 10 or less 0 | {'-': 12}
+bellow 2 with Astral Shift 2: median 66, worst 58, at 10 or less 0 | without 10: median 27, worst 23, at 10 or less 0 | {'H': 8, 'AS': 1, 'R': 2, 'AH': 1}
+bellow 3 with Astral Shift 2: median 36, worst 36, at 10 or less 0 | without 10: median 30, worst 19, at 10 or less 0 | {'S': 6, 'H': 3, 'A': 1, 'R': 1, 'AS': 1}
+bellow 4 with Astral Shift 0 | without 12: median 52, worst 18, at 10 or less 0 | {'R': 7, '-': 1, 'S': 4}
+bellow 5 with Astral Shift 2: median 55, worst 51, at 10 or less 0 | without 10: median 25, worst 13, at 10 or less 0 | {'H': 9, 'R': 1, 'A': 2}
+bellow 6 with Astral Shift 0 | without 12: median 14, worst 0, at 10 or less 5 | {'-': 8, 'H': 3, 'R': 1}
+bellow 7 with Astral Shift 0 | without 4: median 36, worst 20, at 10 or less 0 | {'-': 3, 'R': 1}

@@ -29,6 +29,9 @@ when in_combat and knows(5487) and ready(5487) and group_members < 10 and not ha
 # The same, with Frenzied Regeneration 22842 ready to follow it, on a hit that would leave the druid at 35 percent or less of its health
 # (Spoiled Supplies' throws), ahead of the defensives, which are kept for the hits on the whole party (`party_hit_ms(60)`).
 when in_combat and knows(5487) and ready(5487) and knows(22842) and ready(22842) and group_members < 10 and not has_aura(5487) and not has_aura(22812) and not has_aura(61336) and projected_loss_pct(1400) >= 20 and projected_hp_pct <= 35 and (party_hit_ms(60) < 0 or party_hit_ms(60) > 3000) -> cast 5487 self
+# Without Frenzied Regeneration, spent on the hit before, the form alone answers a next throw that would kill: the quarter more health
+# it gives is what a druid at half its health after the first throw lacks for the second, two seconds later.
+when in_combat and knows(5487) and ready(5487) and group_members < 10 and encounter_in_progress and not has_aura(5487) and not has_aura(22812) and not has_aura(61336) and self_hp_pct <= 65 and projected_loss_pct(2500) >= 20 and projected_hp_pct <= 10 and (party_hit_ms(60) < 0 or party_hit_ms(60) > 3000) -> cast 5487 self
 # Frenzied Regeneration in Bear Form at 40 percent health or less: it has one charge in 36 s, and one spent after a hit on the whole party
 # is not back for the throws that follow it (The Hoardmonger: 21 s). It keeps healing in Cat Form, which the Fluid Form Rake or the Cat Form row takes on the global
 # cooldown after it. Periodic damage that would leave a quarter of the health or less takes it at once: the +24 reference Feral

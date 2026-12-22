@@ -24,6 +24,7 @@
 #include "BotMgr.h"
 #include "BotEncounter.h"
 #include "BotEncounterBoss.h"
+#include "BotManaBudget.h"
 #include "BotSpecMgr.h"
 #include "BotAI.h"
 #include "BotHazardMgr.h"
@@ -589,20 +590,19 @@ namespace
     constexpr uint32 MANA_BUDGET_SAMPLE_MS = 250;
     constexpr uint32 MANA_BUDGET_SETTLE_MS = 6000;
     constexpr uint32 MANA_BUDGET_LOG_MS = 5000;
-    constexpr double MANA_BUDGET_BOSS_PRIOR_SEC = 180.0;     // a boss kill's length before its rate is measured, at full health
     constexpr double MANA_BUDGET_TRASH_PRIOR_SEC = 30.0;     // a fight's time left with no open pull decision
     constexpr uint32 SPELL_MANA_TIDE_TOTEM = 16191;
     constexpr double MANA_TIDE_GAIN_SEC = 8.0 * 0.4;         // Mana Tide Totem: 8 s of 40 percent more of the measured gain
 
-    /// The raid boss \a bot fights. A dungeon's boss is not one: its time left stays the gather lane's projection, because the
-    /// Restoration rows heal with Chain Heal while the budget holds and with Healing Wave when it does not, and against the
-    /// boss's own time left the budget holds to the end, so the healer goes into a late party-wide hit on Chain Heal.
+    /// The boss \a bot fights, a raid's or a dungeon's: its own health tells how long the mana has to last. The gather lane's
+    /// projection knows no boss and reads every one as a short fight, on which a healer never runs dry.
     Creature* FightBoss(Player* bot)
     {
         Creature* best = nullptr;
         for (auto const& [guid, ref] : bot->GetCombatManager().GetPvECombatRefs())
             if (Creature* const c = ref->GetOther(bot)->ToCreature())
-                if (c->IsAlive() && c->isWorldBoss() && (!best || c->GetMaxHealth() > best->GetMaxHealth()))
+                if (c->IsAlive() && (!best || c->GetMaxHealth() > best->GetMaxHealth())
+                    && (c->isWorldBoss() || BotDungeonDetail::IsEncounterBoss(c)))
                     best = c;
         return best;
     }
@@ -650,16 +650,8 @@ namespace
                 }
                 uint32 const bossMs = getMSTimeDiff(t.BossMs0, now);
                 double const lost = t.BossHp0 > boss->GetHealth() ? double(t.BossHp0 - boss->GetHealth()) : 0.0;
-                if (bossMs >= MANA_BUDGET_SETTLE_MS && lost > 0.0)
-                {
-                    leftSec = double(boss->GetHealth()) / (lost * 1000.0 / bossMs);
-                    source = "boss";
-                }
-                else
-                {
-                    leftSec = MANA_BUDGET_BOSS_PRIOR_SEC * boss->GetHealthPct() / 100.0;
-                    source = "boss_prior";
-                }
+                leftSec = BotManaBudget::BossLeftSec(double(boss->GetHealth()), boss->GetHealthPct(), lost, bossMs);
+                source = bossMs >= BotManaBudget::BossSettleMs && lost > 0.0 ? "boss" : "boss_prior";
             }
         }
         if (leftSec < 0.0)
@@ -679,12 +671,11 @@ namespace
         double const sec = elapsedMs / 1000.0;
         double const spendRate = t.Spent / sec;
         double const gainRate = t.Gained / sec;
-        double gain = gainRate * leftSec;
+        double tideGain = 0.0;
         if (bot->HasSpell(SPELL_MANA_TIDE_TOTEM)
             && bot->GetSpellHistory()->GetRemainingCooldown(sSpellMgr->AssertSpellInfo(SPELL_MANA_TIDE_TOTEM, DIFFICULTY_NONE)) < Milliseconds(int64(leftSec * 1000.0)))
-            gain += gainRate * MANA_TIDE_GAIN_SEC;
-        double const need = spendRate * leftSec;
-        int64 const pct = need <= 1.0 ? 999 : std::min<int64>(999, int64(100.0 * (double(mana) + gain) / need));
+            tideGain = gainRate * MANA_TIDE_GAIN_SEC;
+        int64 const pct = BotManaBudget::Pct(double(mana), gainRate, tideGain, spendRate, leftSec);
         if (getMSTimeDiff(t.LogMs, now) >= MANA_BUDGET_LOG_MS)
         {
             t.LogMs = now;
