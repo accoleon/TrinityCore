@@ -1247,12 +1247,16 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
             dealer.CanAct = !member->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING)
                 && !member->HasUnitFlag(UNIT_FLAG_PACIFIED);
             dealer.Ranged = ResolveCombatPosture(member) == CombatPosture::Ranged;
+            float kickYd = 0.0f;            // the range it interrupts from as an escort (`UpdateCasterEscort`), 0 in melee
             dealer.TurnsLast = BotPriorityEnemy::TurnsLast(uint32(member->GetPrimarySpecialization()));
             dealer.Rooted = member->HasUnitState(UNIT_STATE_ROOT);
             {
                 uint32 cooldownLeftMs = 0;
                 uint32 cooldownMs = 0;
-                dealer.Kicks = sBotRotationMgr->KickSpellOf(member, cooldownLeftMs, cooldownMs) != nullptr;
+                SpellInfo const* const kick = sBotRotationMgr->KickSpellOf(member, cooldownLeftMs, cooldownMs);
+                dealer.Kicks = kick != nullptr;
+                if (kick && dealer.Ranged)
+                    kickYd = kick->GetMaxRange(false, member);
                 dealer.KickLeftMs = cooldownLeftMs;
             }
             dealer.RatePerSec = ai->FightDamageRate();
@@ -1262,20 +1266,22 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                 for (Unit* const unit : units)
                 {
                     float const yd = member->GetExactDist(unit);
+                    float const kickWalkYd = member->IsWithinLOSInMap(unit)
+                        ? BotCasterEscort::KickWalkYd(yd - member->GetCombatReach() - unit->GetCombatReach(), kickYd) : yd;
                     if (Creature* const creature = unit->ToCreature(); creature && stragglers.count(creature))
                     {
                         // No leash: the caster stands behind because nobody interrupts it.
                         bool const held = ai->EscortsCaster(creature->GetGUID());
                         if (!ai->IsAssistTargetInReach(unit, false) || BotPullChainOrders::Tagging(member)
                             || member->GetHealthPct() < (held ? BotCasterEscort::STAY_HEALTH_PCT : BotCasterEscort::GO_HEALTH_PCT)
-                            || (!held && (yd > BotCasterEscort::MaxWalkYd(sBotDungeonMgr->PullGatherPhase(member) == 1) || !wayClear(member, unit))))
+                            || (!held && kickWalkYd > 0.0f && (yd > BotCasterEscort::MaxWalkYd(sBotDungeonMgr->PullGatherPhase(member) == 1) || !wayClear(member, unit))))
                             continue;
                     }
                     else if (!ai->IsAssistTargetInReach(unit))
                         continue;
                     else if (walkedTo.count(unit->GetGUID()) && yd - unit->GetCombatReach() > reachYd && !wayClear(member, unit))
                         continue;
-                    dealer.Reaches.push_back({ unit->GetGUID(), yd, yd - unit->GetCombatReach() <= reachYd });
+                    dealer.Reaches.push_back({ unit->GetGUID(), yd, yd - unit->GetCombatReach() <= reachYd, kickWalkYd });
                 }
             party.Dealers.push_back(std::move(dealer));
         }
@@ -1424,7 +1430,16 @@ bool BotAI::UpdateCasterEscort()
     // An open cast of another enemy it is ordered to kick goes first: its walk there and its kick keep the feet (`ExecuteKickOrders`).
     if (Unit const* const kicked = sBotRotationMgr->AssignedKickCaster(me); kicked && kicked != caster)
         return true;
-    if (_assistTarget != caster->GetGUID())
+    float reach = 5.0f;
+    uint32 cooldownLeftMs = 0, cooldownMs = 0;
+    if (SpellInfo const* const kick = sBotRotationMgr->KickSpellOf(me, cooldownLeftMs, cooldownMs))
+        reach = kick->GetMaxRange(false, me);
+    bool const melee = reach <= 8.0f || ResolveCombatPosture(me) == CombatPosture::Melee;
+    float const standYd = melee ? me->GetMeleeRange(caster) - 1.0f : me->GetCombatReach() + caster->GetCombatReach() + reach - 3.0f;
+    // On the way to it the member strikes what it passes; from CLOSE_YD of its place on the caster is its victim.
+    bool const close = me->GetExactDist2d(caster) <= standYd + BotCasterEscort::CLOSE_YD;
+    bool const passing = !close && StrikeFromHeldSpot(nullptr, true) && _assistTarget != caster->GetGUID();
+    if (!passing && _assistTarget != caster->GetGUID())
     {
         StopPartyAssist("it brings a caster into the stack");
         _assistTarget = caster->GetGUID();
@@ -1433,13 +1448,6 @@ bool BotAI::UpdateCasterEscort()
             .UInt("entry", caster->GetEntry()).Str("reason", Trinity::StringFormat("the controller's escort order {}", _targetOrder.Id)).Emit();
     }
 
-    float reach = 5.0f;
-    uint32 cooldownLeftMs = 0, cooldownMs = 0;
-    if (SpellInfo const* const kick = sBotRotationMgr->KickSpellOf(me, cooldownLeftMs, cooldownMs))
-        reach = kick->GetMaxRange(false, me);
-    bool const melee = reach <= 8.0f || ResolveCombatPosture(me) == CombatPosture::Melee;
-    float const standYd = melee ? me->GetMeleeRange(caster) - 1.0f : me->GetCombatReach() + caster->GetCombatReach() + reach - 3.0f;
-
     if (me->IsMounted() || me->HasAuraType(SPELL_AURA_MOUNTED))
         BotTravelMgr::Dismount(me);
     if (InGhostWolf(me))
@@ -1447,7 +1455,7 @@ bool BotAI::UpdateCasterEscort()
     // The caster is its victim before it strikes: the interrupt's rule reads the victim. It strikes once the tank has.
     bool const strike = sBotDungeonMgr->OpenAllowed(me, caster, "escort")
         && !AssistHoldsForThreat(caster, nullptr);
-    if (me->GetExactDist2d(caster) <= standYd + 10.0f)
+    if (close)
     {
         me->Attack(caster, strike && melee && !StealthHoldsMelee(me, caster));
         if (!me->IsInCombatWith(caster))

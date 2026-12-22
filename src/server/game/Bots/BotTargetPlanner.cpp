@@ -540,7 +540,8 @@ namespace BotTargetPlan
                 if ((enemy.Kind == UnitKind::Guard && enemy.Health && !enemy.NoDamage) || NeedsGuard(party, enemy, config.CarriedGuardGapYd))
                     guards.push_back(&enemy);
             std::sort(guards.begin(), guards.end(), [](Enemy const* a, Enemy const* b) { return a->SpawnOrder < b->SpawnOrder; });
-            // The casters that stand off from the tank: a first kicker each, then the second ones. A kicker on its caster keeps it.
+            // The casters that stand off from the tank: a first kicker each, then the second ones. A kicker on its caster keeps it, else the one
+            // whose interrupt is the shortest walk away goes: none for a caster within its range already.
             std::size_t const maxAway = BotCasterEscort::MaxAway(free.size(), party.Summoner);
             std::size_t escorting = 0;
             for (uint8 round = 0; round < BotCasterEscort::MAX_ESCORTS; ++round)
@@ -558,14 +559,14 @@ namespace BotTargetPlan
                             continue;
                         Order const* const open = lane.OpenOrderOf(dealer->Bot);
                         int const tier = open && open->Target == caster->Guid && open->Pick.Role == TargetRole::Escort ? 0 : 1;
-                        if (!BotCasterEscort::InterruptServes(tier == 0, dealer->KickLeftMs, uint32(reach->DistanceYd / config.RunYdPerSec * 1000.0f)))
+                        if (!BotCasterEscort::InterruptServes(tier == 0, dealer->KickLeftMs, uint32(reach->WalkToKickYd() / config.RunYdPerSec * 1000.0f)))
                             continue;
-                        if (!best || tier < bestTier || (tier == bestTier && (reach->DistanceYd < bestYd
-                            || (reach->DistanceYd == bestYd && dealer->Bot < best->Bot))))
+                        if (!best || tier < bestTier || (tier == bestTier && (reach->WalkToKickYd() < bestYd
+                            || (reach->WalkToKickYd() == bestYd && dealer->Bot < best->Bot))))
                         {
                             best = dealer;
                             bestTier = tier;
-                            bestYd = reach->DistanceYd;
+                            bestYd = reach->WalkToKickYd();
                         }
                     }
                     if (!best)

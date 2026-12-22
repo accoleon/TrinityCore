@@ -138,6 +138,9 @@ namespace BotTargetPlan
         ObjectGuid Enemy;
         float DistanceYd = 0.0f;
         bool FromSpot = false;          // within its attack reach from where it stands (a caster's cast range, a melee's swing)
+        float KickWalkYd = -1.0f;       // the walk until its interrupt reaches it (negative: the whole distance)
+
+        float WalkToKickYd() const { return KickWalkYd < 0.0f ? DistanceYd : KickWalkYd; }
     };
 
     /// A member's role for the target lane: dealers take the focus and the add split; a healer's damage goes only on the

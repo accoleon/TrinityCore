@@ -649,7 +649,15 @@ private:
     void RefreshCarriedTarget(Player* anchor);
     /// The target of a member whose place a mechanic holds (a soak circle, a stack), as `BotAssistRules::HeldSpotPick` has it: the
     /// assist, and the walk to a target, wait.
-    void StrikeFromHeldSpot(Player* anchor);
+    /// \a reachOnly: only an enemy in its reach is taken, with none in reach nothing changes (a walk that goes on whatever it strikes).
+    /// @return whether it strikes one now (never for the tank, which keeps the enemy it holds).
+    bool StrikeFromHeldSpot(Player* anchor, bool reachOnly = false);
+    /// Puts \a target, which the member cannot strike now (\a why), out of its picks for `BotAssistRules::SET_ASIDE_MS` and takes another
+    /// enemy of the party's fight in its reach. False, and nothing changes, for the tank, at a boss and with no such enemy.
+    bool SetAsideTarget(Unit* target, char const* why);
+    bool IsSetAside(ObjectGuid target) const;
+    ObjectGuid _setAsideTarget;
+    uint32 _setAsideMs = 0;
 
     /// The open-world half of the party assist, for a bot on
     /// the `Leveling` goal grouped with a real player outdoors. Its one enemy is
@@ -981,7 +989,7 @@ private:
         std::vector<uint8> Used;
         /// Moving ticks on which the walk did not ask the table, by why (`FightWalkNoAsk`), and the movement generator of
         /// the last such tick.
-        std::array<uint32, 5> NoAsk{};
+        std::array<uint32, 6> NoAsk{};
         uint8 NoAskGen = 0;
     };
     void UpdateFightWalk(uint32 now);

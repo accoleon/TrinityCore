@@ -157,6 +157,38 @@ namespace BotGroundWalk
         return step;
     }
 
+    Step WalkRound(float fromX, float fromY, float toX, float toY, std::vector<Disk> const& disks, std::vector<float> const& marginsYd,
+        Config const& config)
+    {
+        Step step;
+        step.X = toX;
+        step.Y = toY;
+        step.WayYd = std::hypot(toX - fromX, toY - fromY);
+        std::vector<Disk> wide;
+        for (float const margin : marginsYd)
+        {
+            wide = disks;
+            for (Disk& disk : wide)
+                disk.Radius += margin;
+            float x = toX, y = toY;
+            if (float const yd = std::hypot(toX - fromX, toY - fromY); yd > config.MaxWalkYd)
+            {
+                float at = config.MaxWalkYd * 2.0f / 3.0f;
+                do
+                {
+                    x = fromX + (toX - fromX) * at / yd;
+                    y = fromY + (toY - fromY) * at / yd;
+                    at += 1.0f;
+                } while (at < config.MaxWalkYd && std::any_of(wide.begin(), wide.end(),
+                    [&](Disk const& disk) { return std::hypot(x - disk.X, y - disk.Y) <= disk.Radius; }));
+            }
+            step = NextStep(fromX, fromY, x, y, wide, config);
+            if (step.StraightInsideYd <= 0.0f || step.InsideYd <= 0.0f)
+                return step;
+        }
+        return step;
+    }
+
     float ThrowLowYards(Throw const& knock, float x, float y, std::vector<Disk> const& disks, ThrowConfig const& config)
     {
         float const yd = std::hypot(x - knock.X, y - knock.Y);

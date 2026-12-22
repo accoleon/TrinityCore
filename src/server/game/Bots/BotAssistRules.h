@@ -58,6 +58,16 @@ namespace BotAssistRules
         return onTank && unstruck * 2 > pack && waitedMs < limitMs;
     }
 
+    /// How long a target the member cannot strike stays out of its picks.
+    inline constexpr uint32 SET_ASIDE_MS = 2000;
+
+    /// Whether a member leaves a target it cannot strike now for another enemy: not the tank, whose target it holds, not at a boss
+    /// (\a encounter), whose creatures the mechanics choose, and only with another one in its reach.
+    constexpr bool SetsAside(bool tank, bool encounter, bool otherInReach)
+    {
+        return !tank && !encounter && otherInReach;
+    }
+
     /// An enemy the party fights, as a member reads it whose place a mechanic holds.
     struct HeldSpotView
     {

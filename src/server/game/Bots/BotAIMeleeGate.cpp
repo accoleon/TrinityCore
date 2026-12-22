@@ -1067,7 +1067,8 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
             if (!isTank && me->GetMap()->IsDungeon())
             {
                 std::vector<BotHazard::Hazard> const hazards = BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE);
-                std::vector<std::pair<std::pair<float, float>, float>> grounds;
+                struct Ground { float X, Y, Radius; bool Creature; };
+                std::vector<Ground> grounds;
                 for (BotHazard::Hazard const& hazard : hazards)
                 {
                     bool const rowCreature = hazard.IsDataRow() && !hazard.HasPoint && hazard.Source != target;
@@ -1077,8 +1078,8 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
                     float cy = 0.0f;
                     BotHazard::GetCentre(hazard, cx, cy);
                     // Past the distance the hazard escape starts at, so the chase's end does not start one.
-                    grounds.push_back({ { cx, cy }, hazard.Radius + me->GetCombatReach()
-                        + (rowCreature ? hazard.SourceReach() + BotHazard::COMBAT_TRIGGER_MARGIN + 0.5f : 0.5f) });
+                    grounds.push_back({ cx, cy, hazard.Radius + me->GetCombatReach()
+                        + (rowCreature ? hazard.SourceReach() + BotHazard::COMBAT_TRIGGER_MARGIN + 0.5f : 0.0f), rowCreature });
                 }
                 // The walk to a spot that a wandering creature or a pending impact would meet is as good as a spot in its reach.
                 // One that stays about where it is the walk goes round (`UpdateMeleeGroundWalk`).
@@ -1092,10 +1093,11 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
                     float const contactYd = target->GetCombatReach() + me->GetCombatReach() + CONTACT_DISTANCE;
                     float const farYd = std::max(contactYd, me->GetMeleeRange(target) - 0.75f);
                     float reachYd = _meleeChaseFar ? farYd : contactYd;
+                    float marginYd = BotHazard::EDGE_MARGIN;
                     auto const inGround = [&](float x, float y)
                     {
-                        for (auto const& [centre, radius] : grounds)
-                            if (std::hypot(x - centre.first, y - centre.second) < radius)
+                        for (Ground const& ground : grounds)
+                            if (std::hypot(x - ground.X, y - ground.Y) < ground.Radius + (ground.Creature ? 0.0f : marginYd))
                                 return true;
                         return false;
                     };
@@ -1107,18 +1109,25 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
                         return inGround(spotX, spotY) || (wanderers && BotHazard::WalkMeetsWanderer(me, passing, spotX, spotY, target));
                     };
                     float const from = wantBehind ? wantAngle : target->GetRelativeAngle(me);
-                    bool const stuckIn = wantBehind || wanderers ? spotInGround(from) : inGround(me->GetPositionX(), me->GetPositionY());
+                    // A walk to a target that fights another member ends at a spot too, wherever that lies.
+                    bool const bySpot = wantBehind || wanderers || (!inReach && targetVictim != me);
+                    if (bySpot)
+                        marginYd = BotHazard::CLOSE_RELEASE_MARGIN;
+                    bool const stuckIn = bySpot ? spotInGround(from) : inGround(me->GetPositionX(), me->GetPositionY());
                     if (stuckIn)
                     {
                         bool const frontOkay = targetVictim == me;
                         float found = 0.0f;
                         bool any = false;
                         bool far = false;
+                        // A spot well off every area first: the chase's tolerance and the target's own steps would carry a closer one in.
+                        for (float const offYd : { BotHazard::CLOSE_RELEASE_MARGIN, BotHazard::EDGE_MARGIN })
                         for (float const ringYd : { contactYd, farYd })
                         for (bool const front : { false, true })
                         {
                             if (any)
                                 break;
+                            marginYd = offYd;
                             reachYd = ringYd;
                             far = ringYd > contactYd;
                             for (uint32 step = 0; step <= 9 && !any; ++step)
@@ -1152,6 +1161,20 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
                                     .Real("from_deg", from * 180.0f / float(M_PI)).Real("to_deg", found * 180.0f / float(M_PI))
                                     .Real("ring_yd", reachYd).Bool("in_reach", inReach).Emit();
                             }
+                        }
+                        else if (!inReach && !inGround(me->GetPositionX(), me->GetPositionY()) && SetAsideTarget(target, "ground_ring"))
+                        {
+                            // Every spot at the target lies in an area the escape would take the bot out of again: it strikes another
+                            // creature in its reach from where it stands (`SetAsideTarget`).
+                            MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+                            if ((active == CHASE_MOTION_TYPE || (_meleeGroundWalkMs && active == POINT_MOTION_TYPE)) && MayMove(MoveOwner::Assist, "posture_chase"))
+                            {
+                                motion->MoveIdle();
+                                me->StopMoving();
+                                _meleeChaseGenerator = nullptr;
+                                _meleeGroundWalkMs = 0;
+                            }
+                            return;
                         }
                         else if (wanderers && !inGround(me->GetPositionX(), me->GetPositionY()))
                         {

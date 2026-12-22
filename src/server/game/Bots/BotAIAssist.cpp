@@ -1359,7 +1359,7 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
 
     // A damage dealer reads its target order first: an accepted order's target replaces whatever it fights, and a hold
     // order's unit is let go.
-    Unit* const ordered = _targetOrder.Accepted && BotOrder::TargetRole(_targetOrder.Role) != BotOrder::TargetRole::Hold
+    Unit* const ordered = _targetOrder.Accepted && !IsSetAside(_targetOrder.Target) && BotOrder::TargetRole(_targetOrder.Role) != BotOrder::TargetRole::Hold
         ? ObjectAccessor::GetUnit(*me, _targetOrder.Target) : nullptr;
     if (target && _targetOrder.Accepted && BotOrder::TargetRole(_targetOrder.Role) == BotOrder::TargetRole::Hold
         && target->GetGUID() == _targetOrder.Target)
@@ -1484,7 +1484,7 @@ void BotAI::UpdateChainGatherAssist()
     {
         Creature* const creature = unit ? unit->ToCreature() : nullptr;
         if (!creature || !creature->IsAlive() || creature->IsControlledByPlayer() || !me->IsValidAttackTarget(creature)
-            || CarriesNoDamageMark(creature))
+            || CarriesNoDamageMark(creature) || IsSetAside(creature->GetGUID()))
             return false;
         if (drawing)
         {
@@ -1515,7 +1515,7 @@ void BotAI::UpdateChainGatherAssist()
     // The controller's order on a kill-first creature takes the member to it: such a creature neither walks nor strikes, so none of the
     // picks below, which are made among the creatures that attack a member, finds it.
     Creature* ordered = _targetOrder.Accepted ? ObjectAccessor::GetCreature(*me, _targetOrder.Target) : nullptr;
-    if (ordered && (!ordered->IsAlive() || CarriesNoDamageMark(ordered) || !me->IsValidAttackTarget(ordered) || !me->IsWithinLOSInMap(ordered)
+    if (ordered && (!ordered->IsAlive() || IsSetAside(ordered->GetGUID()) || CarriesNoDamageMark(ordered) || !me->IsValidAttackTarget(ordered) || !me->IsWithinLOSInMap(ordered)
         || (posture == CombatPosture::Melee ? !me->IsWithinMeleeRange(ordered) && !BotPullChainOrders::FightReach(me, ordered)
                                             : me->GetDistance(ordered) > reach)
         || !BotStandOpener::TakesOrder(sBotDungeonMgr->PullGatherPhase(me) == 2,
@@ -1721,7 +1721,7 @@ void BotAI::RefreshCarriedTarget(Player* anchor)
     Unit* target = _assistTarget.IsEmpty() ? nullptr : ObjectAccessor::GetUnit(*me, _assistTarget);
     bool const stale = !target || !target->IsAlive() || !IsAssistTargetInReach(target) || !IsPartyFighting(target)
         || CarriesNoDamageMark(target);
-    Unit* const ordered = _targetOrder.Accepted && BotOrder::TargetRole(_targetOrder.Role) != BotOrder::TargetRole::Hold
+    Unit* const ordered = _targetOrder.Accepted && !IsSetAside(_targetOrder.Target) && BotOrder::TargetRole(_targetOrder.Role) != BotOrder::TargetRole::Hold
         ? ObjectAccessor::GetUnit(*me, _targetOrder.Target) : nullptr;
     if (!stale && (!ordered || ordered == target))
         return;
@@ -1748,17 +1748,53 @@ void BotAI::RefreshCarriedTarget(Player* anchor)
     FaceForAction(me, pick.Target);
 }
 
-void BotAI::StrikeFromHeldSpot(Player* anchor)
+bool BotAI::IsSetAside(ObjectGuid target) const
+{
+    return _setAsideMs && target == _setAsideTarget && getMSTimeDiff(_setAsideMs, getMSTime()) < BotAssistRules::SET_ASIDE_MS;
+}
+
+bool BotAI::SetAsideTarget(Unit* target, char const* why)
+{
+    Group* const group = me->GetGroup();
+    if (!target || !group)
+        return false;
+    CombatPosture const posture = ResolveCombatPosture(me);
+    float const reach = PostureReach(me, posture);
+    Unit* other = nullptr;
+    for (GroupReference const& reference : group->GetMembers())
+        if (Player* const member = reference.GetSource(); member && member->GetMap() == me->GetMap())
+            for (Unit* const attacker : member->getAttackers())
+                if (attacker != target && (!other || attacker->GetHealth() > other->GetHealth())
+                    && (posture == CombatPosture::Melee ? me->IsWithinMeleeRange(attacker) : me->GetDistance(attacker) <= reach)
+                    && IsAssistTargetInReach(attacker) && !CarriesNoDamageMark(attacker) && me->IsWithinLOSInMap(attacker)
+                    && sBotDungeonMgr->OpenAllowed(me, attacker, "assist"))
+                    other = attacker;
+    if (!BotAssistRules::SetsAside(sBotLfgMgr->IsPartyTank(me), InBossEncounter(me, target), other != nullptr))
+        return false;
+    uint32 const now = getMSTime();
+    _setAsideTarget = target->GetGUID();
+    _setAsideMs = now ? now : 1;
+    BotEvent("Combat", "target", "set_aside").Bot(me).Str("why", why).Str("target", target->GetName()).UInt("entry", target->GetEntry())
+        .Real("target_yd", me->GetExactDist2d(target)).Str("other", other->GetName()).UInt("other_entry", other->GetEntry()).Emit();
+    StopPartyAssist(Trinity::StringFormat("it cannot be struck now ({}); '{}' (entry {}) is in reach", why, other->GetName(), other->GetEntry()).c_str());
+    _assistTarget = other->GetGUID();
+    _assistTargetSinceMs = now;
+    BotEvent("Combat", "target", "assist").Bot(me).Str("what", "attack").Str("aided", "set_aside").Str("target", other->GetName())
+        .UInt("entry", other->GetEntry()).Str("reason", why).Emit();
+    return true;
+}
+
+bool BotAI::StrikeFromHeldSpot(Player* anchor, bool reachOnly)
 {
     Group* const group = me->GetGroup();
     if (!me->IsAlive() || !me->IsInCombat() || !sBotConfig->Assist.Enabled || !group || !HasPartyMate())
-        return;
+        return false;
     // The tank keeps the enemy it holds; with none left it picks as on a carried spot.
     if (sBotLfgMgr->IsPartyTank(me))
     {
         if (!me->GetVictim() || !me->GetVictim()->IsAlive())
             RefreshCarriedTarget(anchor);
-        return;
+        return false;
     }
 
     CombatPosture const posture = ResolveCombatPosture(me);
@@ -1785,11 +1821,11 @@ void BotAI::StrikeFromHeldSpot(Player* anchor)
                 consider(attacker);
 
     int32 const index = BotAssistRules::HeldSpotPick(views);
-    if (index < 0)
-        return;
+    if (index < 0 || (reachOnly && !views[index].InReach))
+        return false;
     Unit* const target = enemies[index];
     if (!sBotDungeonMgr->OpenAllowed(me, target, "assist") || AssistHoldsForThreat(target, anchor))
-        return;
+        return false;
     if (_assistTarget != target->GetGUID())
     {
         StopPartyAssist(Trinity::StringFormat("'{}' (entry {}) is in reach of the held spot", target->GetName(), target->GetEntry()).c_str());
@@ -1807,6 +1843,7 @@ void BotAI::StrikeFromHeldSpot(Player* anchor)
     }
     if (!me->isMoving())
         FaceForAction(me, target);
+    return true;
 }
 
 bool BotAI::AssistEngageTarget(Unit* target, Player* anchor)
@@ -1826,6 +1863,9 @@ bool BotAI::AssistEngageTarget(Unit* target, Player* anchor)
     // following, for the tank's opener.
     if (!sBotDungeonMgr->OpenAllowed(me, target, "assist"))
     {
+        // An ordered creature no member fights and none may open is not waited for while another one is in reach.
+        if (!IsPartyFighting(target) && SetAsideTarget(target, "not_open"))
+            return AssistEngageTarget(ObjectAccessor::GetUnit(*me, _assistTarget), anchor);
         StopAssistAttack();
         return false;
     }

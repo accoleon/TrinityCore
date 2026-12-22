@@ -1,0 +1,7 @@
+rule                                                           n      s  idle s     M
+owner hazard:UpdateCombatHazardAvoidance trash              5674   3831     796   290
+owner kick:UpdateCasterEscort trash                          636   1705     428   215
+area again within 1.5 s, after the first return             1331   2346     505   185
+owner way:BotWayOrders trash                                 390    859     372   150
+owner hazard:UpdateCombatHazardAvoidance boss                798   1127     280    50
+drop and attack every update                                  55    319     266    40

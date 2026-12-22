@@ -18,6 +18,7 @@
 #include "BotAIInternal.h"
 #include "BotFloor.h"
 #include "BotGatherKit.h"
+#include "BotGroundWalk.h"
 #include "BotPullApproachOrders.h"
 #include "BotTankRules.h"
 #include "BotTankTools.h"
@@ -102,6 +103,7 @@ namespace
         { 36554,  WalkAbilityKind::TargetCharge,    8.0f,  0.0f,  0,      0,     false, "Shadowstep",      WalkUse::Melee },
         // Leaps to a point.
         { 6544,   WalkAbilityKind::PointLeap,       12.0f, 40.0f, 0,      0,     false, "Heroic Leap",     WalkUse::Melee, true },
+        { 195457, WalkAbilityKind::PointLeap,       10.0f, 40.0f, 0,      0,     false, "Grappling Hook",  WalkUse::Melee },
         { 189110, WalkAbilityKind::PointLeap,       12.0f, 30.0f, 0,      0,     false, "Infernal Strike", WalkUse::Melee, true },
         // Speed and dashes, which cost no global cooldown or are cast only when there is nothing to hit.
         { 106898, WalkAbilityKind::GroupSpeed,      15.0f, 0.0f,  106898, 0,     true,  "Stampeding Roar", WalkUse::Melee, false, FORMS_CAT_BEAR },
@@ -355,8 +357,23 @@ void BotAI::UpdateFightWalk(uint32 now)
         noAsk(FightWalkNoAsk::SplineDone);
         return;
     }
-    // A walk of short legs (path corners, follow stops) toward a farther target asks toward that target.
     G3D::Vector3 const dest = me->movespline->FinalDestination();
+    bool const thrown = type == EFFECT_MOTION_TYPE && _knockback.Active && !_knockback.Landed
+        && std::hypot(dest.x - _knockback.X, dest.y - _knockback.Y) < 1.0f;
+    Unit* const victim = me->GetVictim();
+    switch (BotGroundWalk::AskInFlight(thrown, !sBotLfgMgr->IsPartyTank(me) && ResolveCombatPosture(me) == CombatPosture::Melee,
+        victim && victim->IsAlive() && victim->IsInCombat() && me->IsValidAttackTarget(victim), _hazardAvoidActive))
+    {
+        case BotGroundWalk::FlightAsk::Return:
+            UseWalkAbility(victim->GetPositionX(), victim->GetPositionY(), victim->GetPositionZ(), "thrown", false, victim);
+            return;
+        case BotGroundWalk::FlightAsk::Nothing:
+            noAsk(FightWalkNoAsk::Thrown);
+            return;
+        case BotGroundWalk::FlightAsk::Walk:
+            break;
+    }
+    // A walk of short legs (path corners, follow stops) toward a farther target asks toward that target.
     float tx = dest.x;
     float ty = dest.y;
     float tz = dest.z;
@@ -428,7 +445,7 @@ void BotAI::EndFightWalk(uint32 now, char const* how)
         ++owedN;
     }
     std::string noAsk;
-    static char const* const NoAskNames[] = { "in_reach", "gap_short", "leg_short", "spline_done", "not_moving" };
+    static char const* const NoAskNames[] = { "in_reach", "gap_short", "leg_short", "spline_done", "not_moving", "thrown" };
     for (uint8 i = 0; i < walk.NoAsk.size(); ++i)
         if (walk.NoAsk[i])
             noAsk += Trinity::StringFormat("{}{}:{}", noAsk.empty() ? "" : ",", NoAskNames[i], walk.NoAsk[i]);

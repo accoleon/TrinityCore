@@ -566,6 +566,8 @@ namespace BotHazard
     /// which that escape ends: past the edge an escape starts at (COMBAT_TRIGGER_MARGIN).
     constexpr float CLOSE_SPOT_CLEARANCE = 1.6f;
     constexpr float CLOSE_RELEASE_MARGIN = 1.25f;
+    /// The least a melee member's spot and its walk stay off a ground area's edge, when no spot or way at CLOSE_RELEASE_MARGIN is.
+    constexpr float EDGE_MARGIN = 0.5f;
 
     /// How far from its target an escape may take a member: the melee band in melee, else as far as it stands. One that \a fightsInMelee
     /// not at all may go `HOLD_RANGED_YD` from it: every heal and spell reaches that far.

@@ -191,3 +191,46 @@ TEST_CASE("A walk round areas grown by the escape's margin never starts an escap
     }
     CHECK(std::hypot(30.0f - x, y) <= 0.1f);
 }
+
+TEST_CASE("A walk round an area keeps off its edge when there is room", "[BotGroundWalk]")
+{
+    std::vector<Disk> const area = { { 10, 0, 4 } };
+    // Past the edge itself the line is clear; at a distance from it the walk turns.
+    CHECK_FALSE(NextStep(0, 4.5f, 20, 4.5f, area).Around);
+    Step const step = WalkRound(0, 4.5f, 20, 4.5f, area, { 1.25f, 0.25f });
+    CHECK(step.Around);
+    CHECK(InsideYards(0, 4.5f, step.X, step.Y, { { 10, 0, 5.2f } }) == 0.0f);
+    CHECK_FALSE(WalkRound(0, 6, 20, 6, area, { 1.25f, 0.25f }).Around);
+}
+
+TEST_CASE("A walk between two close areas takes the narrow way when the wide one is shut", "[BotGroundWalk]")
+{
+    // The gap of 2 yd is the only opening of a long row of areas.
+    std::vector<Disk> row;
+    for (int i = 0; i < 12; ++i)
+    {
+        row.push_back({ 10, 5.0f + 6.0f * float(i), 4 });
+        row.push_back({ 10, -5.0f - 6.0f * float(i), 4 });
+    }
+    CHECK(InsideYards(0, 0, 20, 0, row) == 0.0f);
+    Step const step = WalkRound(0, 2, 20, 0, row, { 1.25f, 0.25f });
+    CHECK(step.InsideYd < 0.5f);
+}
+
+TEST_CASE("A walk longer than the search is planned to a point on it", "[BotGroundWalk]")
+{
+    std::vector<Disk> const area = { { 12, 0, 4 } };
+    CHECK_FALSE(NextStep(0, 0, 69, 0, area).Around);
+    Step const step = WalkRound(0, 0, 69, 0, area, { 1.25f });
+    CHECK(step.Around);
+    CHECK(step.InsideYd < 0.01f);
+}
+
+TEST_CASE("A thrown melee dealer asks for a way back to its victim, not on to the landing", "[BotGroundWalk]")
+{
+    CHECK(AskInFlight(false, true, true, false) == FlightAsk::Walk);
+    CHECK(AskInFlight(true, true, true, false) == FlightAsk::Return);
+    CHECK(AskInFlight(true, true, true, true) == FlightAsk::Nothing);
+    CHECK(AskInFlight(true, true, false, false) == FlightAsk::Nothing);
+    CHECK(AskInFlight(true, false, true, false) == FlightAsk::Nothing);
+}

@@ -76,3 +76,13 @@ TEST_CASE("Caster escort: a caster on its escort is led to the tank between its 
     CHECK(Next(true, true) == Step::Reach);
     CHECK(Next(false, false) == Step::Reach);
 }
+
+TEST_CASE("Caster escort: the walk of an interrupt ends where its range begins", "[botescort]")
+{
+    using namespace BotCasterEscort;
+    CHECK(KickWalkYd(25.0f, 0.0f) == 25.0f);
+    CHECK(KickWalkYd(25.0f, 5.0f) == 25.0f);
+    CHECK(KickWalkYd(25.0f, 30.0f) == 0.0f);
+    CHECK(KickWalkYd(40.0f, 30.0f) == 13.0f);
+    CHECK(KickWalkYd(-2.0f, 0.0f) == 0.0f);
+}

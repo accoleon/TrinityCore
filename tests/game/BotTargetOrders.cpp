@@ -847,6 +847,29 @@ TEST_CASE("Target planner: a trash guard caster gets the nearest melee dealer wi
         REQUIRE((order.Target == Tender) == (order.Bot == Guid(2)));
 }
 
+TEST_CASE("Target planner: the escort is the one whose interrupt is the shortest walk away", "[bottarget]")
+{
+    ObjectGuid const Tender = Guid(820);
+    Fixture f;
+    std::vector<Dealer> dealers;
+    for (uint64 low : { 1, 2, 3 })
+    {
+        dealers.push_back(MakeDealer(low, low == 3, 100.0f, { Tender }, low == 3 ? 28.0f : 20.0f));
+        dealers.back().Kicks = true;
+        dealers.back().Reaches[0].KickWalkYd = low == 3 ? 0.0f : 17.0f;
+    }
+    Enemy caster = MakeEnemy(Tender, 241814, UnitKind::Guard, 0, 400000);
+    caster.Escorts = 1;
+    Snapshot snapshot = Fight({ caster }, dealers, Now);
+    snapshot.Parties[0].Encounter = 0;
+    snapshot.Parties[0].Trash = true;
+    snapshot.Parties[0].HasPriority = true;
+    // The farthest one is in its range already.
+    std::vector<Order> const plan = f.PlanAndCommit(snapshot);
+    REQUIRE(CountOn(plan, Tender, BotOrder::TargetRole::Escort) == 1);
+    REQUIRE(f.OpenOf(Guid(3))->Target == Tender);
+}
+
 TEST_CASE("Target planner: a caster that stands off from the tank gets kickers in turns, one dealer stays", "[bottarget]")
 {
     ObjectGuid const Tender = Guid(820);

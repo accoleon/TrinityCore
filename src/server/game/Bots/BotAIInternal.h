@@ -456,8 +456,8 @@ namespace BotAIDetail
 
     /// Why a moving tick of a fight walk did not ask the table: a chase or follow already within melee reach of its target
     /// (or no target), its gap and spline both under FIGHT_WALK_MIN_YD, another generator's spline (and its walk's target)
-    /// ending under that, a finalized spline, or a moved tick with no moving flag (a knockback, a teleport).
-    enum class FightWalkNoAsk : uint8 { InReach, GapShort, LegShort, SplineDone, NotMoving };
+    /// ending under that, a finalized spline, a moved tick with no moving flag (a teleport), or a flight it was thrown into.
+    enum class FightWalkNoAsk : uint8 { InReach, GapShort, LegShort, SplineDone, NotMoving, Thrown };
     float SplineLeftYd(Player const* bot);
 
 }

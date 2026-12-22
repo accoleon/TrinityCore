@@ -94,3 +94,11 @@ TEST_CASE("BotAssistRules: a damage dealer waits for the tank's first strike on 
     CHECK_FALSE(WaitsForTankStrike(false, 3, 3, 0, 3000));      // the target attacks a member
     CHECK_FALSE(WaitsForTankStrike(true, 1, 1, 0, 0));          // no window configured
 }
+
+TEST_CASE("BotAssistRules: a target that cannot be struck is left only for another one in reach", "[bots][assist]")
+{
+    CHECK(SetsAside(false, false, true));
+    CHECK_FALSE(SetsAside(false, false, false));
+    CHECK_FALSE(SetsAside(true, false, true));
+    CHECK_FALSE(SetsAside(false, true, true));
+}

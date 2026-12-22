@@ -58,6 +58,27 @@ namespace BotGroundWalk
     /// an area counted `InsideCostYd` more. An end inside an area is still reached.
     Step NextStep(float fromX, float fromY, float toX, float toY, std::vector<Disk> const& disks, Config const& config = {});
 
+    /// The next leg of a walk that goes round the areas at a distance: `NextStep` with every area widened by the first of \a marginsYd
+    /// that gives a way clear of them, the widest first; with none it is the last one's. A walk longer than `Config::MaxWalkYd` is
+    /// planned to a point on it out of every area.
+    Step WalkRound(float fromX, float fromY, float toX, float toY, std::vector<Disk> const& disks, std::vector<float> const& marginsYd,
+        Config const& config = {});
+
+    /// What a member asks its movement abilities for while it moves.
+    enum class FlightAsk : uint8
+    {
+        Walk,       // it walks: toward the walk's end
+        Return,     // it is thrown: back to its victim
+        Nothing     // it is thrown and stays with the throw
+    };
+
+    /// A thrown member's spline ends where it lands, away from its victim, so an ability toward that end carries it off. A melee dealer
+    /// goes back to a victim that fights unless it is leaving an area (\a escaping); any other lands first.
+    constexpr FlightAsk AskInFlight(bool thrown, bool meleeDealer, bool victimFights, bool escaping)
+    {
+        return !thrown ? FlightAsk::Walk : meleeDealer && victimFights && !escaping ? FlightAsk::Return : FlightAsk::Nothing;
+    }
+
     /// A knockback about to land: every unit is thrown \a Yd straight away from (\a X, \a Y).
     struct Throw
     {

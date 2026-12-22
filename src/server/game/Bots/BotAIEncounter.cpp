@@ -1074,13 +1074,11 @@ bool BotAI::LegRoundGround(float& x, float& y, float& z) const
 {
     if (!me->IsInCombat() || !me->GetMap()->IsDungeon())
         return false;
-    std::vector<BotGroundWalk::Disk> ground = LastingGround(nullptr);
+    std::vector<BotGroundWalk::Disk> const ground = LastingGround(nullptr);
     if (ground.empty())
         return false;
     // An escape starts COMBAT_TRIGGER_MARGIN from an area's edge, so the way keeps that far off it.
-    for (BotGroundWalk::Disk& disk : ground)
-        disk.Radius += BotHazard::CLOSE_RELEASE_MARGIN;
-    BotGroundWalk::Step const leg = BotGroundWalk::NextStep(me->GetPositionX(), me->GetPositionY(), x, y, ground);
+    BotGroundWalk::Step const leg = BotGroundWalk::WalkRound(me->GetPositionX(), me->GetPositionY(), x, y, ground, { BotHazard::CLOSE_RELEASE_MARGIN });
     if (!leg.Around || leg.InsideYd >= leg.StraightInsideYd || me->GetExactDist2d(leg.X, leg.Y) < 0.5f)
         return false;
     float legZ = me->GetPositionZ();
@@ -1107,7 +1105,9 @@ bool BotAI::UpdateMeleeGroundWalk(Unit* target, float bearing)
     float const contactYd = target->GetCombatReach() + me->GetCombatReach() + CONTACT_DISTANCE;
     float const x = target->GetPositionX() + std::cos(bearing) * contactYd;
     float const y = target->GetPositionY() + std::sin(bearing) * contactYd;
-    BotGroundWalk::Step const leg = BotGroundWalk::NextStep(me->GetPositionX(), me->GetPositionY(), x, y, ground);
+    // Off the areas' edges, where an escape would take the bot back the way it came; between two areas that lie close, nearer.
+    BotGroundWalk::Step const leg = BotGroundWalk::WalkRound(me->GetPositionX(), me->GetPositionY(), x, y, ground,
+        { BotHazard::CLOSE_RELEASE_MARGIN, BotHazard::EDGE_MARGIN });
     // A leg shorter than half a yard is no walk; a way that crosses as much as the straight line saves nothing.
     if (!leg.Around || leg.InsideYd >= leg.StraightInsideYd || me->GetExactDist2d(leg.X, leg.Y) < 0.5f)
         return false;

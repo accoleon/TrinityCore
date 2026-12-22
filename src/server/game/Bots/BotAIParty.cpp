@@ -492,12 +492,21 @@ void BotAI::UpdateInstanceParty()
     if (mechanic(MoveOwner::Cover, "UpdateEncounterCover", UpdateEncounterCover()))
         return;
 
+    // A damage dealer whose feet a layer leads strikes what it passes; the tank keeps what it holds and the healer heals.
+    auto const strikePassing = [&]
+    {
+        if (!sBotLfgMgr->IsPartyTank(me) && !sBotRotationMgr->IsPartyHealer(me) && !BotRecoveryOrders::Owns(me))
+            StrikeFromHeldSpot(anchor, true);
+    };
+
     if (mechanic(MoveOwner::Hazard, "UpdateCombatHazardAvoidance", UpdateCombatHazardAvoidance()))
     {
         if (_carriedActive && _carriedHasSpot && !_carriedMoving && !_hazardAvoidActive && !BotRecoveryOrders::Owns(me))
             RefreshCarriedTarget(anchor);
         else if (_blockHolds)
             StrikeFromHeldSpot(anchor);
+        else
+            strikePassing();
         return;
     }
 
@@ -505,7 +514,10 @@ void BotAI::UpdateInstanceParty()
     bool const wayHeld = _wayHolds;
     _wayHolds = BotWayOrders::Owns(me);
     if (mechanic(MoveOwner::Way, "BotWayOrders", _wayHolds))
+    {
+        strikePassing();
         return;
+    }
     if (wayHeld)
         _nextMeleeChaseRetryMs = 0;     // the chase the lane led round is issued again at once
 
@@ -730,6 +742,10 @@ bool BotAI::IsAssistTargetInReach(Unit* target, bool leashed)
     // A non-tank never takes a unit immune to every school (a boss under its encounter's shield, its adds the fight):
     // every cast at it misses. The tank keeps it, so the boss stays held where it stands.
     if (!sBotLfgMgr->IsPartyTank(me) && target->IsImmunedToDamage(SPELL_SCHOOL_MASK_ALL))
+        return false;
+
+    // A target the member cannot strike now is left alone for a moment (`SetAsideTarget`).
+    if (IsSetAside(target->GetGUID()))
         return false;
 
     // A creature this bot dropped as unreachable and never engaged is left alone.

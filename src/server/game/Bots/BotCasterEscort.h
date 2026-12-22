@@ -64,6 +64,17 @@ namespace BotCasterEscort
         return tankYd > SECOND_ESCORT_YD ? MAX_ESCORTS : uint8(1);
     }
 
+    /// From this far off its place at the caster the escort has it as its victim; farther out it strikes what it passes.
+    inline constexpr float CLOSE_YD = 10.0f;
+
+    /// The walk to where an interrupt of \a kickYd range (0: a melee one) reaches a caster whose edge is \a gapYd away. A ranged one is
+    /// used from RANGED_SLACK_YD inside its range.
+    inline constexpr float RANGED_SLACK_YD = 3.0f;
+    inline float KickWalkYd(float gapYd, float kickYd)
+    {
+        return std::max(0.0f, gapYd - (kickYd > 8.0f ? kickYd - RANGED_SLACK_YD : 0.0f));
+    }
+
     /// Whether a member with its interrupt \a leftMs away is worth sending, or keeping (\a held), \a walkMs from the caster.
     inline bool InterruptServes(bool held, uint32 leftMs, uint32 walkMs)
     {

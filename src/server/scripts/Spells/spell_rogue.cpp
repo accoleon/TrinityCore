@@ -65,6 +65,7 @@ enum RogueSpells
     SPELL_ROGUE_DEADLY_POISON_INSTANT_DAMAGE        = 113780,
     SPELL_ROGUE_GRAND_MELEE                         = 193358,
     SPELL_ROGUE_GRAPPLING_HOOK                      = 195457,
+    SPELL_ROGUE_GRAPPLING_HOOK_PULL                 = 227180,
     SPELL_ROGUE_IMPROVED_GARROTE_AFTER_STEALTH      = 392401,
     SPELL_ROGUE_IMPROVED_GARROTE_STEALTH            = 392403,
     SPELL_ROGUE_IMPROVED_GARROTE_TALENT             = 381632,
@@ -3611,6 +3612,36 @@ class spell_rog_subtlety_strike : public SpellScript
     bool _done = false;
 };
 
+// 195457 - Grappling Hook
+class spell_rog_grappling_hook : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_ROGUE_GRAPPLING_HOOK_PULL });
+    }
+
+    SpellCastResult CheckCast()
+    {
+        if (GetCaster()->HasUnitMovementFlag(MOVEMENTFLAG_ROOT))
+            return SPELL_FAILED_ROOTED;
+        return GetExplTargetDest() ? SPELL_CAST_OK : SPELL_FAILED_NO_VALID_TARGETS;
+    }
+
+    // The hook has landed: it pulls the rogue to it.
+    void HandleHook(SpellEffIndex /*effIndex*/)
+    {
+        if (WorldLocation const* dest = GetHitDest())
+            GetCaster()->CastSpell(dest->GetPosition(), SPELL_ROGUE_GRAPPLING_HOOK_PULL, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
+                .SetTriggeringSpell(GetSpell()));
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_rog_grappling_hook::CheckCast);
+        OnEffectHit += SpellEffectFn(spell_rog_grappling_hook::HandleHook, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
 // 1309309 - Goremaw's Bite: split evenly over the enemies that carry the rogue's bleed.
 class spell_rog_goremaws_bite_echo : public SpellScript
 {
@@ -3994,6 +4025,7 @@ void AddSC_rogue_spell_scripts()
     RegisterSpellScript(spell_rog_cloaked_in_shadows);
     RegisterSpellScript(spell_rog_deadly_poison);
     RegisterSpellScript(spell_rog_envenom);
+    RegisterSpellScript(spell_rog_grappling_hook);
     RegisterSpellScript(spell_rog_honor_among_thieves);
     RegisterSpellScript(spell_rog_improved_garrote);
     RegisterSpellScript(spell_rog_improved_garrote_damage);
