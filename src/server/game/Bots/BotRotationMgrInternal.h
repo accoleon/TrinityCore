@@ -171,7 +171,7 @@ namespace BotRotationDsl
         // The controller's external order the bot holds (accepted, unfired): 1, its spell and the member to protect
         G_AssignedExternal, G_AssignedExternalSpell, G_AssignedExternalTarget,
         // The controller's dispel order the bot holds (accepted, unfired): 1, its spell and the member to dispel
-        G_AssignedDispel, G_AssignedDispelSpell, G_AssignedDispelTarget,
+        G_AssignedDispel, G_AssignedDispelSpell, G_AssignedDispelTarget, G_AssignedDispelLossPct,
         // The enemy a spell of the bot's takes the enrage off now, as the party's removals are shared out
         G_EnrageTarget,
         // Another living member near the bot knows the spell
@@ -308,6 +308,9 @@ namespace BotRotationDetail
     /// The spell a periodic trigger aura effect casts each tick when that spell deals a hit (Feast of Misery's leech),
     /// else null.
     SpellInfo const* PeriodicTriggerHit(SpellEffectInfo const& effect);
+    /// The spell each tick of \a effect strikes its bearer with: a periodic trigger's hit, or the one a periodic dummy's script
+    /// casts (`BotHealPredict::DummyTickSpell`); null for an effect whose ticks are its own damage or none.
+    SpellInfo const* PeriodicTickHit(AuraEffect const* effect);
     /// Whether \a effect lands damage on the units its targets select: a hit, a periodic damage or leech aura, or a
     /// periodic trigger of a hit.
     bool CarriesDamage(SpellEffectInfo const& effect);
@@ -395,8 +398,8 @@ namespace BotRotationDetail
     int OpenCastKickDanger(SpellInfo const* info, bool channel, std::string& reason);
     bool IsCastBarSource(BotTimeline::Entry const& entry);
 
-    /// One enemy periodic damage aura effect on a member: a damage, percent damage or leech aura, or a periodic trigger whose
-    /// triggered spell deals a hit (its tick is that spell's hit by the aura's caster). \a Amount is one tick on the member
+    /// One enemy periodic damage aura effect on a member: a damage, percent damage or leech aura, or one whose tick casts a spell that
+    /// deals a hit (`PeriodicTickHit`; its tick is that spell's hit by the aura's caster). \a Amount is one tick on the member
     /// before its passing damage taken auras, \a Taken the share they leave over time (`TickAt`), \a FirstMs the next tick, \a Ticks the ticks within the look-ahead, \a TickSpell the spell whose hit lands.
     struct HostilePeriodicTick
     {

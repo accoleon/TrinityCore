@@ -1,0 +1,126 @@
+== 1239860
+jx3 vd 20 Saedraglia 2.128 dispel {'no order': 50, 'ordered, healer casts something else': 1500, 'after refused: busy': 600}
+jx3 ve 20 Kukokarn 2.206 dispel {'no order': 1550, 'after refused: busy': 700}
+jx3 vb 20 Tretrarrei 7.834 dispel {'cooldown after the same aura': 7600, 'no order': 50, 'ordered, healer casts something else': 200}
+jx3 ve 20 Tuflashor 9.995 expire {'no order': 150, 'ordered, healer casts something else': 2250, 'after refused: busy': 50, 'cooldown after the same aura': 7550}
+jx3 ve 20 Tretrarrei 2.238 dispel {'ordered, healer casts something else': 2200, 'after refused: busy': 50}
+jx3 vb 20 Tretrarrei 7.367 dispel {'cooldown after the same aura': 5700, 'no order': 100, 'ordered, healer casts something else': 1500, 'after refused: busy': 100}
+jx3 vd 20 Tretrarrei 4.139 dispel {'cooldown after the same aura': 4000, 'no order': 150}
+jx3 ve 20 Tuflashor 9.993 expire {'ordered, healer casts something else': 1950, 'cooldown after the same aura': 8000, 'no order': 50}
+jx3 ve 20 Tretrarrei 6.99 death {'no order': 2700, 'ordered, healer casts something else': 1500, 'after refused: busy': 1050, 'cooldown after the same aura': 1750}
+jx3 ve 20 Kukokarn 2.634 dispel {'no order': 100, 'ordered, healer casts something else': 1500, 'after refused: busy': 1050}
+jx3 ve 20 Tretrarrei 4.324 death {'no order': 50, 'ordered, healer casts something else': 1500, 'after refused: busy': 1050, 'cooldown after the same aura': 1750}
+jx3 ve 20 Saedraglia 9.005 death {'cooldown after the same aura': 7200, 'no order': 50, 'ordered, healer casts something else': 1750, 'after refused: busy': 50}
+jx3 ve 20 Kukokarn 9.394 dispel {'cooldown after the same aura': 5800, 'no order': 50, 'ordered, healer casts something else': 3000, 'after refused: busy': 550}
+jx3 vf 20 Tretrarrei 6.043 dispel {'no order': 50, 'ordered, healer casts something else': 1750, 'after refused: stunned': 3250, 'after refused: busy': 1050}
+jx3 wf 24 Tretrarrei 6.526 dispel {'no order': 100, 'ordered, healer casts something else': 1850, 'after refused: stunned': 3250, 'after refused: busy': 1350}
+jx3 wb 24 Kukokarn 8.583 dispel {'no order': 50, 'ordered, healer casts something else': 4350, 'after refused: busy': 4200}
+jx3 wa 24 Tretrarrei 9.455 dispel {'no order': 150, 'ordered, healer casts something else': 1350, 'cooldown after the same aura': 8000}
+jx3 wc 24 Tretrarrei 3.462 dispel {'no order': 450, 'ordered, healer casts something else': 1500, 'after refused: busy': 1550}
+jx3 wa 24 Kukokarn 7.879 dispel {'cooldown after the same aura': 7800, 'ordered, healer casts something else': 100}
+jx3 wf 24 Tuflashor 8.224 dispel {'cooldown after the same aura': 6000, 'no order': 50, 'ordered, healer casts something else': 1500, 'after refused: busy': 700}
+jx3 wf 24 Tuflashor 7.592 dispel {'cooldown after the same aura': 6600, 'no order': 100, 'ordered, healer casts something else': 900}
+jx3 wd 24 Tuflashor 9.999 death {'no order': 1050, 'ordered, healer casts something else': 950, 'after refused: line_of_sight': 1700, 'cooldown after the same aura': 6350}
+jx3 we 24 Kukokarn 5.405 dispel {'no order': 1550, 'after refused: busy': 2400, 'ordered, healer casts something else': 1500}
+jx3 wb 24 Tretrarrei 9.324 dispel {'cooldown after the same aura': 7200, 'no order': 50, 'ordered, healer casts something else': 1500, 'after refused: busy': 600}
+jx3 wb 24 Saedraglia 4.741 dispel {'no order': 50, 'ordered, healer casts something else': 4150, 'after refused: busy': 550}
+jx3 wb 24 Saedraglia 3.863 dispel {'ordered, healer casts something else': 3300, 'after refused: busy': 600}
+jx3 wb 24 Kukokarn 6.765 dispel {'cooldown after the same aura': 6750, 'ordered, healer casts something else': 50}
+jx3 wb 24 Saedraglia 7.977 dispel {'cooldown after the same aura': 7050, 'no order': 50, 'ordered, healer casts something else': 900}
+jx3 wc 24 Kukokarn 3.785 dispel {'cooldown after the same aura': 3400, 'no order': 50, 'ordered, healer casts something else': 350}
+jx3 wf 24 Tretrarrei 2.989 death {'no order': 3000}
+main cause {'ordered, healer casts something else': 6, 'no order': 3, 'cooldown after the same aura': 17, 'after refused: stunned': 2, 'after refused: busy': 2}
+ms by cause {'no order': 11800, 'ordered, healer casts something else': 44850, 'after refused: busy': 18250, 'cooldown after the same aura': 108500, 'after refused: stunned': 6500, 'after refused: line_of_sight': 1700}
+== 1235549
+jx3 va 20 Kukokarn 15.991 expire {'no order': 1000, 'cooldown after the same aura': 14650, 'ordered, healer casts something else': 350}
+jx3 va 20 Tuflashor 9.311 dispel {'no order': 1000, 'cooldown after the same aura': 8000, 'ordered, healer casts something else': 350}
+jx3 va 20 Kukokarn 10.168 dispel {'no order': 150, 'ordered, healer casts something else': 2050, 'cooldown after the same aura': 8000}
+jx3 va 20 Kukokarn 15.99 expire {'no order': 150, 'ordered, healer casts something else': 1900, 'cooldown after the same aura': 13950}
+jx3 va 20 Tretrarrei 10.021 dispel {'no order': 150, 'ordered, healer casts something else': 1900, 'cooldown after the same aura': 8000}
+jx3 vc 20 Kukokarn 15.99 expire {'no order': 200, 'ordered, healer casts something else': 50, 'cooldown after the same aura': 15750}
+jx3 vc 20 Tretrarrei 8.217 dispel {'no order': 200, 'ordered, healer casts something else': 50, 'cooldown after the same aura': 8000}
+jx3 va 20 Kukokarn 9.293 dispel {'no order': 200, 'ordered, healer casts something else': 1100, 'cooldown after the same aura': 8000}
+jx3 vd 20 Tretrarrei 10.425 dispel {'no order': 100, 'ordered, healer casts something else': 2350, 'cooldown after the same aura': 8000}
+jx3 vb 20 Kukokarn 16.219 expire {'no order': 200, 'ordered, healer casts something else': 1350, 'cooldown after the same aura': 14700}
+jx3 vb 20 Tuflashor 9.505 dispel {'no order': 200, 'ordered, healer casts something else': 1350, 'cooldown after the same aura': 8000}
+jx3 vc 20 Tretrarrei 10.066 dispel {'no order': 50, 'ordered, healer casts something else': 2000, 'after refused: busy': 50, 'cooldown after the same aura': 8000}
+jx3 vf 20 Kukokarn 15.998 expire {'no order': 200, 'cooldown after the same aura': 14600, 'ordered, healer casts something else': 1200}
+jx3 vf 20 Tretrarrei 9.4 dispel {'no order': 200, 'cooldown after the same aura': 8000, 'ordered, healer casts something else': 1200}
+jx3 vd 20 Saedraglia 9.61 dispel {'no order': 100, 'ordered, healer casts something else': 1550, 'cooldown after the same aura': 8000}
+jx3 vd 20 Kukokarn 15.997 expire {'no order': 100, 'ordered, healer casts something else': 1550, 'cooldown after the same aura': 14350}
+jx3 vb 20 Saedraglia 9.588 dispel {'no order': 150, 'cooldown after the same aura': 8000, 'ordered, healer casts something else': 1450}
+jx3 vb 20 Kukokarn 15.968 expire {'no order': 150, 'cooldown after the same aura': 14400, 'ordered, healer casts something else': 1450}
+jx3 vc 20 Kukokarn 15.996 expire {'no order': 100, 'ordered, healer casts something else': 1250, 'cooldown after the same aura': 14650}
+jx3 vc 20 Saedraglia 9.321 dispel {'no order': 100, 'ordered, healer casts something else': 1250, 'cooldown after the same aura': 8000}
+jx3 vf 20 Kukokarn 9.851 dispel {'no order': 100, 'ordered, healer casts something else': 1750, 'cooldown after the same aura': 8000}
+jx3 vd 20 Kukokarn 8.978 dispel {'no order': 50, 'ordered, healer casts something else': 950, 'cooldown after the same aura': 8000}
+jx3 vb 20 Tretrarrei 9.847 dispel {'no order': 100, 'ordered, healer casts something else': 1700, 'after refused: busy': 50, 'cooldown after the same aura': 8000}
+jx3 vc 20 Tretrarrei 8.22 dispel {'no order': 100, 'cooldown after the same aura': 8000, 'ordered, healer casts something else': 150}
+jx3 vc 20 Kukokarn 15.994 expire {'no order': 100, 'cooldown after the same aura': 15750, 'ordered, healer casts something else': 150}
+jx3 vf 20 Kukokarn 15.998 expire {'no order': 300, 'cooldown after the same aura': 14950, 'ordered, healer casts something else': 750}
+jx3 vf 20 Tretrarrei 9.04 dispel {'no order': 300, 'cooldown after the same aura': 8000, 'ordered, healer casts something else': 750}
+jx3 vb 20 Tretrarrei 11.202 other {'no order': 50, 'ordered, healer casts something else': 1550, 'cooldown after the same aura': 9650}
+jx3 vb 20 Saedraglia 9.567 dispel {'no order': 50, 'ordered, healer casts something else': 1550, 'cooldown after the same aura': 8000}
+jx3 vf 20 Saedraglia 7.855 other {'no order': 50, 'ordered, healer casts something else': 50, 'cooldown after the same aura': 7800}
+jx3 vf 20 Kukokarn 7.855 other {'no order': 50, 'ordered, healer casts something else': 50, 'cooldown after the same aura': 7800}
+jx3 ve 20 Kukokarn 8.587 dispel {'no order': 200, 'ordered, healer casts something else': 400, 'cooldown after the same aura': 8000}
+jx3 ve 20 Saedraglia 2.348 other {'no order': 100, 'ordered, healer casts something else': 100, 'cooldown after the same aura': 2150}
+jx3 ve 20 Tretrarrei 8.69 dispel {'no order': 700, 'cooldown after the same aura': 8000}
+jx3 ve 20 Kukokarn 15.989 expire {'no order': 700, 'cooldown after the same aura': 15300}
+jx3 ve 20 Kukokarn 9.898 dispel {'no order': 650, 'ordered, healer casts something else': 1250, 'cooldown after the same aura': 8000}
+jx3 ve 20 Tuflashor 6.722 other {'no order': 50, 'ordered, healer casts something else': 250, 'cooldown after the same aura': 6450}
+jx3 ve 20 Kukokarn 6.722 other {'no order': 50, 'ordered, healer casts something else': 250, 'cooldown after the same aura': 6450}
+main cause {'cooldown after the same aura': 38}
+ms by cause {'no order': 8400, 'cooldown after the same aura': 371350, 'ordered, healer casts something else': 37350, 'after refused: busy': 100}
+== ks 1234846
+ks4 ke 20 Kedrel 9.973 dispel {'healer dead': 10000}
+ks4 ke 20 Kedrel 20.292 expire {'healer dead': 20300}
+ks4 ke 20 Gelvein 12.033 other {'healer dead': 12050}
+ks4 ke 20 Kedrel 24.405 expire {'healer dead': 24450}
+ks4 ke 20 Kedrel 21.243 expire {'healer dead': 21250}
+ks4 ka 20 Kedrel 5.798 dispel {'no order': 5800}
+ks4 ka 20 Kedrel 2.676 dispel {'ordered, healer casts something else': 150, 'cooldown after the same aura': 2550}
+ks4 ke 20 Kedrel 21.628 expire {'healer dead': 21650}
+ks4 ka 20 Kedrel 9.254 dispel {'no order': 1050, 'cooldown after the same aura': 8000, 'ordered, healer casts something else': 250}
+ks4 ka 20 Gelvein 12.0 expire {'cooldown after the same aura': 11750, 'no order': 50, 'ordered, healer casts something else': 200}
+ks4 ka 20 Tethou 11.789 other {'cooldown after the same aura': 11500, 'no order': 100, 'ordered, healer casts something else': 200}
+ks4 ke 20 Kedrel 22.089 expire {'healer dead': 22100}
+ks4 ka 20 Kedrel 10.44 dispel {'no order': 1950, 'cooldown after the same aura': 8000, 'ordered, healer casts something else': 500}
+ks4 ka 20 Gelvein 11.783 dispel {'cooldown after the same aura': 10850, 'no order': 200, 'ordered, healer casts something else': 750}
+ks4 kf 20 Gelvein 7.993 other {'healer dead': 8000}
+ks4 ke 20 Kedrel 22.779 expire {'healer dead': 3300, 'no order': 19500}
+ks4 kf 20 Kedrel 5.396 dispel {'healer dead': 5200, 'no order': 50, 'ordered, healer casts something else': 150}
+ks4 ke 20 Tethou 8.004 other {'no order': 3900, 'ordered, healer casts something else': 150, 'after refused: range': 4000}
+ks4 ke 20 Kedrel 15.915 expire {'no order': 6900, 'ordered, healer casts something else': 1050, 'after refused: range': 4000, 'cooldown after the same aura': 4000}
+ks4 kf 20 Braev 5.754 dispel {'cooldown after the same aura': 5750, 'ordered, healer casts something else': 50}
+ks4 ke 20 Gelvein 9.916 dispel {'no order': 4850, 'ordered, healer casts something else': 1100, 'after refused: range': 4000}
+ks4 kf 20 Kedrel 11.681 dispel {'cooldown after the same aura': 11300, 'no order': 400}
+ks4 ke 20 Gouglor 11.999 expire {'no order': 3100, 'ordered, healer casts something else': 900, 'cooldown after the same aura': 8000}
+ks4 ke 20 Gouglor 4.642 dispel {'no order': 4650}
+ks4 ke 20 Gelvein 3.171 dispel {'no order': 3200}
+ks4 kf 20 Kedrel 11.997 expire {'healer dead': 12000}
+ks4 kf 20 Kedrel 22.083 expire {'healer dead': 22100}
+ks4 ke 20 Gelvein 11.997 expire {'cooldown after the same aura': 11450, 'no order': 550}
+ks4 ke 20 Gouglor 7.968 dispel {'cooldown after the same aura': 7450, 'no order': 550}
+ks4 kf 20 Kedrel 21.65 expire {'healer dead': 21700}
+ks4 ke 20 Kedrel 19.312 expire {'healer dead': 19350}
+ks4 kf 20 Kedrel 21.784 expire {'healer dead': 21800}
+ks4 ke 20 Kedrel 24.188 expire {'healer dead': 24200}
+ks4 kf 20 Kedrel 21.967 expire {'healer dead': 22000}
+ks4 ke 20 Kedrel 22.454 expire {'healer dead': 22500}
+ks4 kf 20 Kedrel 20.231 expire {'no order': 20250}
+ks4 ke 20 Kedrel 24.107 expire {'healer dead': 24150}
+ks4 kf 20 Kedrel 19.248 expire {'healer dead': 19250}
+ks4 ke 20 Kedrel 24.772 expire {'healer dead': 24800}
+ks4 kf 20 Gelvein 9.579 other {'healer dead': 9600}
+ks4 kf 20 Kedrel 20.595 expire {'healer dead': 20600}
+ks4 ke 20 Kedrel 20.271 expire {'no order': 20300}
+ks4 kf 20 Kedrel 21.744 expire {'healer dead': 21750}
+ks4 kf 20 Kedrel 22.267 expire {'healer dead': 22300}
+ks4 kf 20 Kedrel 25.418 expire {'healer dead': 25450}
+ks4 kf 20 Kedrel 26.295 expire {'healer dead': 6700, 'no order': 19600}
+ks4 kf 20 Kedrel 15.103 expire {'no order': 15150}
+ks4 kf 20 Tethou 5.938 other {'no order': 5950}
+ks4 kf 20 Gelvein 6.729 other {'no order': 6750}
+main cause {'healer dead': 25, 'no order': 12, 'cooldown after the same aura': 11, 'after refused: range': 1}
+ms by cause {'healer dead': 488550, 'no order': 144800, 'ordered, healer casts something else': 5450, 'cooldown after the same aura': 100600, 'after refused: range': 12000}

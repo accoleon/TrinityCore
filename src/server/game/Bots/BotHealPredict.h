@@ -163,6 +163,9 @@ public:
     float LandedShare(uint32 entry, uint8 difficulty, bool victimTank) const;
     bool LearnedCast(uint32 entry, uint32 spellId, uint8 difficulty, double factor, float& total, float& hits, float& durationMs,
         uint32& casts) const;
+    /// The spell a tick of the periodic dummy aura \a aura strikes its bearer with: its script casts it, so no data names it. Known
+    /// from the first tick that struck a bearer since the server started, else 0.
+    uint32 DummyTickSpell(uint32 aura) const;
     /// The spell whose hits deal the most damage of the learned cast, and whether they are periodic ticks; false when no cast
     /// closed since the server started (the spell is not stored).
     bool LearnedCastHit(uint32 entry, uint32 spellId, uint8 difficulty, uint32& hitSpell, bool& periodic) const;
@@ -304,6 +307,8 @@ private:
     };
     std::map<std::tuple<uint32, uint8, bool>, SwingRow> _swings;   // under _swingLock
     std::map<LearnedKey, LearnedRow> _learned;
+    void NoteDummyTick(Unit const* attacker, Unit const* victim, SpellInfo const* hit);
+    std::unordered_map<uint32, uint32> _dummyTicks;                // aura -> the spell its ticks strike with; under _learnedLock
 
     // Written at boot, read by the rotation ticks.
     mutable std::shared_mutex _bossLock;

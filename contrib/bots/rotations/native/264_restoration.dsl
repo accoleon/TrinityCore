@@ -78,6 +78,9 @@ when knows(114052) and ready(114052) and in_combat and group_members >= 10 and n
 # Blood Fury 33697 (an orc's racial, off the global cooldown: Intellect for 15 s, 120 s cooldown) in a party, for its healing and
 # its damage: at a guide stand, in an encounter boss's fight, and against a pack of five or more; not while the tank draws.
 when knows(33697) and ready(33697) and in_combat and group_members < 10 and pull_gather != 1 and (stand_ms > 0 or encounter_in_progress or (victim and target_enemies_within(10) >= 5)) -> cast 33697 self
+# An aura that still takes 40 percent of a member's health or more (Cryo Surge 1239860, Glacial Torment 1235549) goes first: one
+# global cooldown ends a loss no single heal answers.
+include _kits/dispel_heavy.dsl 77130 40
 # In a party (under 10 members) an endangered member comes first, ahead of the dispels, the totems, the healer's own
 # upkeep and Chain Heal: a member projected to die within the look-ahead, or at 80 percent or less and projected at 20 or
 # less, or at 50 percent or less and projected at 35 or less. The projection is borne out most in those bands; at higher

@@ -296,6 +296,8 @@ GATES.update({
     "assigned_dispel":             ("bool", 0),
     "assigned_dispel_spell":       ("int",  0),
     "assigned_dispel_target":      ("ptr",  0),
+    # What that aura's ticks still take from its bearer until it ends, % of the bearer's maximum health.
+    "assigned_dispel_loss_pct":    ("int",  0),
     # The enemy the spell `Args[0]` takes the enrage off now: the party's removals shared out, held while deaths near it add stacks.
     "enrage_target":               ("ptr",  1),
     # Another living member of the party within 40 yd knows the spell.

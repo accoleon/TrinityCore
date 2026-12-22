@@ -1007,6 +1007,8 @@ namespace BotRotationDsl
         { "assigned_dispel",         G_AssignedDispel,       false },
         { "assigned_dispel_spell",   G_AssignedDispelSpell,  false },
         { "assigned_dispel_target",  G_AssignedDispelTarget, false },
+        // What that aura's ticks still take from its bearer until it ends, % of the bearer's maximum health (0 without an order)
+        { "assigned_dispel_loss_pct", G_AssignedDispelLossPct, false },
         // The enemy the spell `Args[0]` takes the enrage off now (`BotRotationMgr::EnrageTarget`)
         { "enrage_target",           G_EnrageTarget,         false, 1 },
         // Another living member of the party on the bot's map, within 40 yd, knows the spell.
@@ -2231,7 +2233,7 @@ namespace BotRotationDsl
         }
 
         /// Whether \a unit carries a harmful aura of \a type that a dispel may take off now and whose ticks remove health:
-        /// a periodic damage, percent damage or leech effect, or a periodic trigger of a spell with a damage effect.
+        /// a periodic damage, percent damage or leech effect, or one whose tick casts a spell with a damage effect.
         bool HasPeriodicDamageOfType(Unit* unit, DispelType type)
         {
             if (!HasDispellableOfType(unit, type))
@@ -2256,6 +2258,10 @@ namespace BotRotationDsl
                             if (SpellInfo const* const tick = sSpellMgr->GetSpellInfo(effect->GetSpellEffectInfo().TriggerSpell, DIFFICULTY_NONE))
                                 if (tick->HasEffect(SPELL_EFFECT_SCHOOL_DAMAGE) || tick->HasEffect(SPELL_EFFECT_HEALTH_LEECH))
                                     return true;
+                            break;
+                        case SPELL_AURA_PERIODIC_DUMMY:
+                            if (PeriodicTickHit(effect))
+                                return true;
                             break;
                         default:
                             break;
@@ -3796,6 +3802,7 @@ namespace BotRotationDsl
                 case G_AssignedExternalTarget: return Value::Unit_(sBotRotationMgr->AssignedExternal(bot).second);
                 case G_AssignedDispel:       return Value::Num(sBotRotationMgr->AssignedDispel(bot).first ? 1 : 0);
                 case G_AssignedDispelSpell:  return Value::Num(int64(sBotRotationMgr->AssignedDispel(bot).first));
+                case G_AssignedDispelLossPct: return Value::Num(sBotRotationMgr->AssignedDispelLossPct(bot));
                 case G_PartyKnows:
                 {
                     uint32 const spellId = node.Args.empty() ? 0 : uint32(EvalNumber(*node.Args[0], ctx, element));

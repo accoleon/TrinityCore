@@ -140,6 +140,14 @@ namespace BotRotationDetail
         return nullptr;
     }
 
+    SpellInfo const* PeriodicTickHit(AuraEffect const* effect)
+    {
+        if (effect->GetAuraType() == SPELL_AURA_PERIODIC_DUMMY)
+            if (uint32 const spell = sBotHealPredict->DummyTickSpell(effect->GetId()))
+                return sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
+        return PeriodicTriggerHit(effect->GetSpellEffectInfo());
+    }
+
     bool CarriesDamage(SpellEffectInfo const& effect)
     {
         return IsHitDamageEffect(effect)
@@ -559,7 +567,7 @@ namespace BotRotationDetail
     void CollectHostilePeriodicTicks(Unit* member, uint32 lookAheadMs, std::vector<HostilePeriodicTick>& out)
     {
         for (AuraType type : { SPELL_AURA_PERIODIC_DAMAGE, SPELL_AURA_PERIODIC_DAMAGE_PERCENT, SPELL_AURA_PERIODIC_LEECH,
-            SPELL_AURA_PERIODIC_TRIGGER_SPELL })
+            SPELL_AURA_PERIODIC_TRIGGER_SPELL, SPELL_AURA_PERIODIC_DUMMY })
             for (AuraEffect const* const auraEffect : member->GetAuraEffectsByType(type))
             {
                 if (auraEffect->GetCasterGUID() == member->GetGUID())
@@ -567,8 +575,9 @@ namespace BotRotationDetail
                 Unit* const caster = auraEffect->GetCaster();
                 if (!caster || !caster->IsHostileTo(member))
                     continue;
-                SpellInfo const* const tickHit = type == SPELL_AURA_PERIODIC_TRIGGER_SPELL ? PeriodicTriggerHit(auraEffect->GetSpellEffectInfo()) : nullptr;
-                if (type == SPELL_AURA_PERIODIC_TRIGGER_SPELL && !tickHit)
+                bool const casts = type == SPELL_AURA_PERIODIC_TRIGGER_SPELL || type == SPELL_AURA_PERIODIC_DUMMY;
+                SpellInfo const* const tickHit = casts ? PeriodicTickHit(auraEffect) : nullptr;
+                if (casts && !tickHit)
                     continue;
                 // The aura's periodic timer counts the time since its last tick: the next one is due a period after it.
                 int32 const period = auraEffect->GetPeriod();
@@ -627,7 +636,8 @@ namespace BotRotationDetail
                 case SPELL_AURA_PERIODIC_LEECH:
                     return true;
                 case SPELL_AURA_PERIODIC_TRIGGER_SPELL:
-                    if (PeriodicTriggerHit(auraEffect->GetSpellEffectInfo()))
+                case SPELL_AURA_PERIODIC_DUMMY:
+                    if (PeriodicTickHit(auraEffect))
                         return true;
                     break;
                 default:

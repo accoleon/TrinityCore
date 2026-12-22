@@ -159,6 +159,8 @@ namespace BotOrder
         uint8 Type = 0;                 // its dispel type (DispelType)
         uint8 Tier = 0;                 // 0: a healer of the bearer's party, 1: another dispeller of the raid, 2: the bearer itself
         uint32 NeedSinceMs = 0;         // the need this order answers began then (the need's key with the application)
+        float LossPct = 0.0f;           // what the aura's ticks took until its end as the order was planned, % of the bearer's maximum health
+        float LoweredPct = 0.0f;        // the maximum health it takes, %
         uint32 FiredMs = 0;
         bool OutcomeSeen = false;       // the dispel's effect ran inside the cast call, before the fire
         Reason Outcome = Reason::None;  // that effect's result (None: the aura was removed)

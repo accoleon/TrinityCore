@@ -1157,10 +1157,13 @@ public:
     bool LustOrderHolds(Player* bot) const;
 
     /// Whether the dispel rows' own walk (`dispel_target`, `dispel_candidate` ...) leaves \a member to the planner for
-    /// \a bot: its party is planned and \a member has an open dispel order or a need the planner has yet to order.
+    /// \a bot: its party is planned and \a member has an open dispel order or a need the planner has yet to order, or only needs that
+    /// are no work for a bot that is not a healer.
     bool DispelClaimed(Player* bot, Unit const* member);
     /// The accepted, unfired dispel order \a bot holds: its spell and the bearer (0 and null: none).
     std::pair<uint32, Unit*> AssignedDispel(Player* bot) const;
+    /// What the ticks of that order's aura still take from the bearer until it ends, % of its maximum health (0: no order).
+    double AssignedDispelLossPct(Player* bot) const;
     /// The enrage a creature of \a entry gives the creatures round it when it dies (its SmartAI's cast on death).
     std::vector<BotEnrageRules::DeathEnrage> DeathEnrages(uint32 entry) const;
     /// What the living \a members take an enrage off with (`enrage_target` rows).

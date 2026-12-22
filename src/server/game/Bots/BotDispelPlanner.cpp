@@ -86,6 +86,11 @@ namespace BotDispelPlan
         return nullptr;
     }
 
+    bool Light(Need const& need, Config const& config)
+    {
+        return need.HealthStacks && need.LoweredPct < config.DealerLoweredPct && need.LossPct < config.HeavyLossPct && need.HitRisk < 1.0f;
+    }
+
     // ---- Lane -------------------------------------------------------------------------------------------------------
 
     Order* Lane::Find(uint64 id)
@@ -293,6 +298,27 @@ namespace BotDispelPlan
         return nullptr;
     }
 
+    float Lane::LossOf(Order const& order) const
+    {
+        for (Need const& need : _state.Needs)
+            if (SameApplication(order, need.Bearer, need.Aura, need.Caster))
+                return need.LossPct;
+        return 0.0f;
+    }
+
+    bool Lane::OnlyLight(ObjectGuid bearer, Config const& config) const
+    {
+        bool any = false;
+        for (Need const& need : _state.Needs)
+            if (need.Bearer == bearer)
+            {
+                if (!Light(need, config))
+                    return false;
+                any = true;
+            }
+        return any;
+    }
+
     bool Lane::Planned(ObjectGuid party) const
     {
         return std::find(_state.Parties.begin(), _state.Parties.end(), party) != _state.Parties.end();
@@ -345,6 +371,7 @@ namespace BotDispelPlan
             need.Type = application.Type;
             need.SinceMs = snapshot.NowMs;
             need.HealthStacks = application.LowersHealth ? std::max<uint8>(1, application.Stacks) : 0;
+            need.LoweredPct = application.LoweredPct;
             need.LossPct = application.LossPct;
             need.LeftPct = application.LeftPct;
             need.HitRisk = application.HitRisk;
@@ -363,7 +390,13 @@ namespace BotDispelPlan
 
     namespace
     {
-        /// The needs in the order they are served: the bearers whose maximum health two or more stacks lower, the most stacks first;
+        /// Whether \a need's ticks kill its bearer unless it is healed: alone before the aura ends, or at the hits to come.
+        bool Deadly(Need const& need, Config const& config)
+        {
+            return need.HitRisk >= 1.0f || (need.LossPct >= config.HeavyLossPct && need.LeftPct <= 0.0f);
+        }
+
+        /// The needs in the order they are served: the deadly ones; the bearers whose maximum health two or more stacks lower, the most stacks first;
         /// the auras that take `HeavyLossPct` or more, the bearer left with the least first; the need open longest.
         std::vector<Need*> InOrder(std::vector<Need>& needs, Config const& config)
         {
@@ -373,6 +406,9 @@ namespace BotDispelPlan
             std::stable_sort(ordered.begin(), ordered.end(), [&](Need const* a, Need const* b)
             {
                 uint8 const stacksA = a->HealthStacks > 1 ? a->HealthStacks : 0, stacksB = b->HealthStacks > 1 ? b->HealthStacks : 0;
+                bool const deadlyA = Deadly(*a, config), deadlyB = Deadly(*b, config);
+                if (deadlyA != deadlyB)
+                    return deadlyA;
                 if (stacksA != stacksB)
                     return stacksA > stacksB;
                 // The bearer the aura costs most at the hits to come, by whole steps: two alike are left to the rules below.
@@ -524,6 +560,8 @@ namespace BotDispelPlan
                 order.Dispel.Type = first->Type;
                 order.Dispel.Tier = agent.Bot == first->Bearer ? 2 : agent.Healer ? 0 : 1;
                 order.Dispel.NeedSinceMs = first->SinceMs;
+                order.Dispel.LossPct = first->LossPct;
+                order.Dispel.LoweredPct = first->LoweredPct;
                 order.Dispel.Candidates = 1;
                 grouped.emplace_back(first->Party, first->Type);
                 busy.push_back(order.Bot);
@@ -549,6 +587,7 @@ namespace BotDispelPlan
                 continue;
 
             std::vector<ObjectGuid> failed;
+            std::vector<ObjectGuid> waited;     // of those, the ones only their own state kept: asked again when nobody else can
             uint64 replaces = 0;
             uint8 attempt = 0;
             for (Order const& order : lane.Orders())
@@ -556,7 +595,11 @@ namespace BotDispelPlan
                 {
                     if ((order.State == OrderState::Refused || order.State == OrderState::Expired)
                         && Diff(now, order.StateMs) < int64(config.RetryHoldMs))
+                    {
                         failed.push_back(order.Bot);
+                        if (order.Why == Reason::Busy || order.Why == Reason::Stunned || order.Why == Reason::Silenced)
+                            waited.push_back(order.Bot);
+                    }
                     if (order.Id > replaces)
                         replaces = order.Id;
                     ++attempt;
@@ -581,34 +624,44 @@ namespace BotDispelPlan
                         && (agent.Bot == need->Bearer || DistanceTo(agent, need->Bearer) >= 0.0f);
                 });
 
+            bool const light = Light(*need, config);
             struct Pick { Agent const* Agent; Dispeller const* Spell; float Distance; uint32 LastOrderedMs; };
             std::vector<Pick> tiers[3];
-            for (Agent const& agent : snapshot.Agents)
+            auto const collect = [&]
             {
-                if (agent.Party != need->Party || !agent.Alive || !agent.CanAct || (healerOwns && !agent.Healer))
-                    continue;
-                if (std::find(busy.begin(), busy.end(), agent.Bot) != busy.end()
-                    || std::find(failed.begin(), failed.end(), agent.Bot) != failed.end()
-                    || BotOrder::BusyForOtherKind(lane.Board(), agent.Bot, OrderKind::Dispel))
-                    continue;
-                Dispeller const* const spell = SpellFor(agent, need->Type);
-                if (!spell)
-                    continue;
-                bool const self = agent.Bot == need->Bearer;
-                float const distance = self ? 0.0f : DistanceTo(agent, need->Bearer);
-                if (!self && distance < 0.0f)
-                    continue;
-                uint32 last = 0;
-                for (Order const& order : lane.Orders())
-                    if (order.Bot == agent.Bot && order.Why != Reason::Own && (!last || After(order.IssuedMs, last)))
-                        last = order.IssuedMs;
-                Pick const pick{ &agent, spell, distance, last };
-                if (self)
-                    tiers[2].push_back(pick);
-                else if (agent.Healer && agent.Subgroup == bearer->Subgroup)
-                    tiers[0].push_back(pick);
-                else
-                    tiers[1].push_back(pick);
+                for (Agent const& agent : snapshot.Agents)
+                {
+                    if (agent.Party != need->Party || !agent.Alive || !agent.CanAct || ((healerOwns || light) && !agent.Healer))
+                        continue;
+                    if (std::find(busy.begin(), busy.end(), agent.Bot) != busy.end()
+                        || std::find(failed.begin(), failed.end(), agent.Bot) != failed.end()
+                        || BotOrder::BusyForOtherKind(lane.Board(), agent.Bot, OrderKind::Dispel))
+                        continue;
+                    Dispeller const* const spell = SpellFor(agent, need->Type);
+                    if (!spell)
+                        continue;
+                    bool const self = agent.Bot == need->Bearer;
+                    float const distance = self ? 0.0f : DistanceTo(agent, need->Bearer);
+                    if (!self && distance < 0.0f)
+                        continue;
+                    uint32 last = 0;
+                    for (Order const& order : lane.Orders())
+                        if (order.Bot == agent.Bot && order.Why != Reason::Own && (!last || After(order.IssuedMs, last)))
+                            last = order.IssuedMs;
+                    Pick const pick{ &agent, spell, distance, last };
+                    if (self)
+                        tiers[2].push_back(pick);
+                    else if (agent.Healer && agent.Subgroup == bearer->Subgroup)
+                        tiers[0].push_back(pick);
+                    else
+                        tiers[1].push_back(pick);
+                }
+            };
+            collect();
+            if (!waited.empty() && tiers[0].empty() && tiers[1].empty() && tiers[2].empty())
+            {
+                std::erase_if(failed, [&](ObjectGuid bot) { return std::find(waited.begin(), waited.end(), bot) != waited.end(); });
+                collect();
             }
             // Tier 0: a healer of the bearer's party, the ones not assigned to a tank first, then the one ordered least
             // recently. Tier 1: the nearest other dispeller of the raid. Tier 2: the bearer itself.
@@ -651,6 +704,8 @@ namespace BotDispelPlan
             order.Dispel.Type = need->Type;
             order.Dispel.Tier = tier;
             order.Dispel.NeedSinceMs = need->SinceMs;
+            order.Dispel.LossPct = need->LossPct;
+            order.Dispel.LoweredPct = need->LoweredPct;
             order.Dispel.Candidates = uint32(tiers[0].size() + tiers[1].size() + tiers[2].size());
             order.Attempt = attempt;
             order.Replaces = replaces;

@@ -79,6 +79,7 @@ namespace BotOrder
                     event.Str("target", order.Dispel.TargetName).UInt("aura", order.Dispel.Aura)
                         .UInt("aura_caster", order.Dispel.AuraCaster.GetCounter()).UInt("dispel_type", order.Dispel.Type)
                         .UInt("tier", order.Dispel.Tier).Int("need_age_ms", own ? 0 : Diff(order.StateMs, order.Dispel.NeedSinceMs))
+                        .Real("loss_pct", order.Dispel.LossPct).Real("lowered_pct", order.Dispel.LoweredPct)
                         .UInt("candidates", order.Dispel.Candidates);
                     break;
                 case OrderKind::Soak:

@@ -216,7 +216,10 @@ TEST_CASE("Dispel planner: an aura that lowers maximum health does not wait for 
         snapshot.Agents[1].Healer = false;
         snapshot.Applications = { Rend(Bearer, BotDispelPlan::TYPE_CURSE), Rend(Bearer2, BotDispelPlan::TYPE_CURSE) };
         for (BotDispelPlan::Application& application : snapshot.Applications)
+        {
             application.LowersHealth = lowersHealth;
+            application.LoweredPct = lowersHealth ? 30.0f : 0.0f;
+        }
         return snapshot;
     };
     // The healer takes the first bearer, the other dispeller the second at once; another aura's second bearer waits.
@@ -799,4 +802,86 @@ TEST_CASE("Dispel planner: a bearer's own cure goes first when the healers' come
     CHECK(BotDispelPlan::SelfCureFirst(3, 1));
     CHECK_FALSE(BotDispelPlan::SelfCureFirst(3, 2));
     CHECK(BotDispelPlan::SelfCureFirst(2, 0));
+}
+
+TEST_CASE("Dispel planner: an aura that kills its bearer goes before stacks that lower maximum health", "[botdispel]")
+{
+    BotDispelPlan::Snapshot snapshot = Torments();
+    snapshot.Applications.pop_back();
+    snapshot.Applications[0].LowersHealth = true;
+    snapshot.Applications[0].LoweredPct = 45.0f;
+    snapshot.Applications[0].Stacks = 3;
+    snapshot.Applications[0].LossPct = 0.0f;
+    snapshot.Applications[0].LeftPct = 90.0f;
+    auto const first = [&]
+    {
+        Fixture fixture;
+        return Plan(fixture, snapshot).at(0).Target;
+    };
+    CHECK(first() == Bearer);
+    // One the bearer survives on its own health waits for the stacks.
+    snapshot.Applications[1].LossPct = 30.0f;
+    snapshot.Applications[1].LeftPct = 60.0f;
+    CHECK(first() == Dps);
+}
+
+TEST_CASE("Dispel planner: a small loss of maximum health is a healer's cure, never a damage dealer's", "[botdispel]")
+{
+    BotDispelPlan::Config const config;
+    BotDispelPlan::Snapshot snapshot = Raid25();
+    snapshot.Agents = { Healer(Dps, "dps", 1, 51886, MagicCurse, { Bearer }) };
+    snapshot.Agents[0].Healer = false;
+    snapshot.Applications = { Rend(Bearer, BotDispelPlan::TYPE_CURSE) };
+    snapshot.Applications[0].LowersHealth = true;
+    snapshot.Applications[0].LoweredPct = 15.0f;
+    {
+        Fixture fixture;
+        CHECK(Plan(fixture, snapshot).empty());
+        CHECK(fixture.Lane.OnlyLight(Bearer, config));
+        CHECK_FALSE(fixture.Lane.OnlyLight(HealerA, config));
+    }
+    // Two stacks are worth it, and so is one beside ticks that hurt.
+    snapshot.Applications[0].Stacks = 2;
+    snapshot.Applications[0].LoweredPct = 30.0f;
+    {
+        Fixture fixture;
+        REQUIRE(Plan(fixture, snapshot).size() == 1);
+        CHECK_FALSE(fixture.Lane.OnlyLight(Bearer, config));
+    }
+    snapshot.Applications[0].LoweredPct = 15.0f;
+    snapshot.Applications[0].LossPct = 50.0f;
+    {
+        Fixture fixture;
+        CHECK(Plan(fixture, snapshot).size() == 1);
+    }
+    // The healer takes the small one when it is free.
+    snapshot.Applications[0].LossPct = 0.0f;
+    snapshot.Agents.push_back(Healer(HealerA, "healera", 1, NaturesCure, MagicCurse, { Bearer }));
+    Fixture fixture;
+    REQUIRE(Plan(fixture, snapshot).size() == 1);
+    CHECK(Only(fixture).Bot == HealerA);
+}
+
+TEST_CASE("Dispel planner: a healer that was busy or stunned is asked again at once when nobody else can", "[botdispel]")
+{
+    for (BotOrder::Reason const reason : { BotOrder::Reason::Busy, BotOrder::Reason::Stunned, BotOrder::Reason::Silenced, BotOrder::Reason::LineOfSight })
+    {
+        Fixture fixture;
+        BotDispelPlan::Snapshot snapshot = Torments();
+        REQUIRE(Plan(fixture, snapshot).at(0).Target == Bearer);
+        CHECK(fixture.Lane.LossOf(Only(fixture)) == 360.0f);
+        REQUIRE(fixture.Orders.Ack(Only(fixture).Id, reason, Now + 20));
+        snapshot.NowMs = Now + 100;
+        std::vector<BotOrder::Order> const orders = Plan(fixture, snapshot);
+        REQUIRE(orders.size() == 1);
+        // Out of sight of this bearer, the healer cures the next one instead.
+        CHECK(orders[0].Target == (reason == BotOrder::Reason::LineOfSight ? Bearer2 : Bearer));
+    }
+    // Another healer that can take the need goes first.
+    Fixture fixture;
+    BotDispelPlan::Snapshot snapshot = Raid25();
+    Plan(fixture, snapshot);
+    REQUIRE(fixture.Orders.Ack(Only(fixture).Id, BotOrder::Reason::Busy, Now + 20));
+    snapshot.NowMs = Now + 100;
+    CHECK(Plan(fixture, snapshot).at(0).Bot == HealerB);
 }

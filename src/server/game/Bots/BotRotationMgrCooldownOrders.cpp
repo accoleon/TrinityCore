@@ -1639,7 +1639,8 @@ bool BotRotationMgr::SelfCureDue(Player* bot, Group const* group, uint32 spell) 
         for (AuraApplication const* const application : bot->GetAppliedAuras() | std::views::values)
         {
             SpellInfo const* const info = application->GetBase()->GetSpellInfo();
-            if (application->IsPositive() || info->Dispel != cure.Type || !info->HasAura(SPELL_AURA_PERIODIC_DAMAGE))
+            if (application->IsPositive() || info->Dispel != cure.Type
+                || (!info->HasAura(SPELL_AURA_PERIODIC_DAMAGE) && !sBotHealPredict->DummyTickSpell(info->Id)))
                 continue;
             uint32 bearers = 0;
             uint32 healers = 0;

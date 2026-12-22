@@ -244,7 +244,11 @@ void BotRotationMgr::PlanDispelOrders(BotInstanceController& controller, Map* ma
                 for (AuraEffect const* const effect : aura->GetAuraEffects())
                     if (effect && effect->GetAmount() < 0 && (effect->GetAuraType() == SPELL_AURA_MOD_INCREASE_HEALTH_PERCENT
                         || effect->GetAuraType() == SPELL_AURA_MOD_INCREASE_HEALTH))
+                    {
                         application.LowersHealth = true;
+                        application.LoweredPct += effect->GetAuraType() == SPELL_AURA_MOD_INCREASE_HEALTH_PERCENT ? -float(effect->GetAmount())
+                            : -float(effect->GetAmount()) * 100.0f / maxHealth;
+                    }
                 // A cure removes every aura of its type: a listed aura of the type keeps them all, and an encounter's
                 // carried aura whose walk-out has not released keeps its own.
                 bool const blocked = BotRotationDsl::DoNotDispelAuraOn(player, DispelType(info->Dispel)) != 0;
@@ -410,7 +414,8 @@ bool BotRotationMgr::DispelClaimed(Player* bot, Unit const* member)
     BotDispelPlan::Lane board = controller->DispelLane();
     if (!board.Planned(group->GetGUID()))
         return false;
-    return board.Claimed(member->GetGUID(), GameTime::GetGameTimeMS(), BotDispelPlan::Config());
+    BotDispelPlan::Config const config;
+    return board.Claimed(member->GetGUID(), GameTime::GetGameTimeMS(), config) || (!IsPartyHealer(bot) && board.OnlyLight(member->GetGUID(), config));
 }
 
 std::pair<uint32, Unit*> BotRotationMgr::AssignedDispel(Player* bot) const
@@ -428,6 +433,16 @@ std::pair<uint32, Unit*> BotRotationMgr::AssignedDispel(Player* bot) const
     if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(order->Spell, DIFFICULTY_NONE); info && DispelHeldOn(target, TypeMaskOf(info, bot)))
         return { 0, nullptr };
     return { order->Spell, target };
+}
+
+double BotRotationMgr::AssignedDispelLossPct(Player* bot) const
+{
+    BotControllerRef const controller = BotControllerRef::OfObject(bot);
+    if (!controller)
+        return 0.0;
+    BotDispelPlan::Lane const lane = controller->DispelLane();
+    BotDispelPlan::Order const* const order = lane.AcceptedOrderOf(bot->GetGUID());
+    return order ? lane.LossOf(*order) : 0.0;
 }
 
 uint64 BotRotationMgr::FireDispelOrder(Player* bot, Unit* target, SpellInfo const* info)

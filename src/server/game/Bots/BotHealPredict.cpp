@@ -257,6 +257,8 @@ void BotHealPredict::OnEnemyDamage(Unit const* attacker, Unit const* victim, Spe
         return;
     BotGatherCapacity::NoteIncoming(attacker, victim, amount, !spell ? 0 : damageType == SPELL_DIRECT_DAMAGE && tlHitSpell
         && tlHitSpell->GetSpellInfo() == spell ? RootOf(tlHitSpell) : spell->Id);
+    if (damageType == SPELL_DIRECT_DAMAGE && spell)
+        NoteDummyTick(attacker, victim, spell);
     if (!FactorKnown(attacker))
         return;
 
@@ -485,6 +487,23 @@ bool BotHealPredict::LearnedCast(uint32 entry, uint32 spellId, uint8 difficulty,
     durationMs = float(itr->second.CastMs);
     casts = itr->second.Casts;
     return true;
+}
+
+uint32 BotHealPredict::DummyTickSpell(uint32 aura) const
+{
+    std::shared_lock<std::shared_mutex> lock(_learnedLock);
+    auto const itr = _dummyTicks.find(aura);
+    return itr != _dummyTicks.end() ? itr->second : 0;
+}
+
+void BotHealPredict::NoteDummyTick(Unit const* attacker, Unit const* victim, SpellInfo const* hit)
+{
+    SpellInfo const* const aura = tlHitSpell && tlHitSpell->GetSpellInfo() == hit ? tlHitSpell->GetTriggeredByAuraSpell() : nullptr;
+    // A member beside the bearer is struck by the same tick: only the bearer's hit is the aura's own loss.
+    if (!aura || !aura->HasAura(SPELL_AURA_PERIODIC_DUMMY) || !victim->HasAura(aura->Id, attacker->GetGUID()) || DummyTickSpell(aura->Id))
+        return;
+    std::unique_lock<std::shared_mutex> lock(_learnedLock);
+    _dummyTicks.try_emplace(aura->Id, hit->Id);
 }
 
 bool BotHealPredict::LearnedCastHit(uint32 entry, uint32 spellId, uint8 difficulty, uint32& hitSpell, bool& periodic) const

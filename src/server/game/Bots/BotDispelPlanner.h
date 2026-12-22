@@ -40,7 +40,11 @@
 /// healers. An order a bot refuses, does not acknowledge or does not fire is given to the next candidate while the
 /// need holds; a bot that failed the need is not asked again for `RetryHoldMs`.
 ///
-/// The needs are served by stacks that lower maximum health, then the bearers whose auras' own damage takes `HeavyLossPct` or more
+/// A need that costs its bearer less than a damage dealer's global cooldown is worth (`Light`) is a healer's alone.
+/// A bot that ran out of time on its order (its rows cast something else) or was stunned or silenced meanwhile is asked again at
+/// once when no other bot can take the need.
+///
+/// The needs are served by the auras whose own ticks kill the bearer unless it is healed, then by stacks that lower maximum health, then the bearers whose auras' own damage takes `HeavyLossPct` or more
 /// until they end, the one it leaves the least health first, then by age. A bearer whose own cure is ready (`Application::SelfCure`)
 /// is left to it for `SelfCureMs`. `ProjectRemovals` gives each need the time the plan expects it gone; a need with none runs
 /// its full time, and the bearer's defensive rows count that loss (`BotAuraLoss.h`). A bearer that still collects the aura
@@ -130,6 +134,7 @@ namespace BotDispelPlan
         int32 RemainingMs = 0;
         uint8 Stacks = 1;
         bool LowersHealth = false;      // it lowers the bearer's maximum health
+        float LoweredPct = 0.0f;        // ... by this much, all stacks, %
         float LossPct = 0.0f;           // what its ticks take until it ends, % of the bearer's maximum health
         float LeftPct = 100.0f;         // the bearer's health now less that loss
         float HitRisk = 0.0f;           // what the aura costs the bearer at the hits known to come (`BotSoakPlan::CarryRisk`)
@@ -159,6 +164,7 @@ namespace BotDispelPlan
         uint32 GraceMs = 600;           // the rows' own walk leaves a need this long for the planner to order
         uint32 HealerFirstMs = 15000;   // a need a healer of the bearer's party can dispel waits this long for it before a non-healer takes it (one that lowers maximum health only while the healer can answer it now)
         uint32 KeepMs = 60000;          // a closed record stays this long
+        float DealerLoweredPct = 25.0f; // a lowered maximum health below this is no work for a damage dealer or a tank
         float HeavyLossPct = 20.0f;     // a need whose aura takes this much until it ends goes before the lighter ones
         float SelfCureLossPct = 60.0f;  // the loss the bearer's own cure is spent on (the `aura_loss_pct` of its row)
         uint32 SelfCureMs = 600;        // ... and how long it has for it; within `GraceMs`, so the rows' own walk waits too
@@ -177,6 +183,7 @@ namespace BotDispelPlan
         uint32 SinceMs = 0;
         bool NoCandidate = false;
         uint8 HealthStacks = 0;         // the stacks of an aura that lowers the bearer's maximum health, 0 for another aura
+        float LoweredPct = 0.0f;        // `Application::LoweredPct`
         float LossPct = 0.0f;           // `Application::LossPct`
         float LeftPct = 100.0f;
         float HitRisk = 0.0f;
@@ -184,6 +191,9 @@ namespace BotDispelPlan
         bool Gathers = false;           // `Application::Gathers`: no cure yet, one takes every stack at the end
         uint32 RemovedMs = 0;           // when the plan expects it dispelled (0: nobody will before it ends)
     };
+
+    /// Whether \a need only lowers its bearer's maximum health, by too little for anyone but a healer to spend a global cooldown on.
+    bool Light(Need const& need, Config const& config);
 
     /// The dispel lane's own state: the needs the last plan kept and the parties it covered.
     struct State
@@ -234,6 +244,10 @@ namespace BotDispelPlan
 
         /// The unfired order \a bot holds and has accepted (null: none).
         Order const* AcceptedOrderOf(ObjectGuid bot) const;
+        /// What \a order's aura still takes from its bearer as of the last plan (`Need::LossPct`), 0 when no need of it is open.
+        float LossOf(Order const& order) const;
+        /// Whether \a bearer has needs and all of them are `Light`: no work for a bot that is not a healer.
+        bool OnlyLight(ObjectGuid bearer, Config const& config) const;
         /// Whether the last plan covered \a party.
         bool Planned(ObjectGuid party) const;
         /// The open order on \a bearer (unfired, or fired with no outcome; an own cast is open \a inFlightMs after it
