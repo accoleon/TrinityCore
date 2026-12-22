@@ -1,0 +1,17 @@
+241869 logs: units 13, fought s median 80, gap while swinging 2.01, time in gaps over 4.5 s 43 % (with the tank's death in it 0 %)
+241869 ours: units 21, fought s median 120, gap while swinging 2.01, time in gaps over 4.5 s 67 % (with the tank's death in it 19 %)
+241911 logs: units 14, fought s median 154, gap while swinging 2.01, time in gaps over 4.5 s 24 % (with the tank's death in it 0 %)
+241911 ours: units 26, fought s median 104, gap while swinging 2.01, time in gaps over 4.5 s 40 % (with the tank's death in it 14 %)
+our Avatar's victim as it begins a cast, yd (25 50 75 90 %): {1241463: [5.6, 6.0, 6.2, 6.6], 1240280: [5.1, 5.9, 6.2, 6.7]}
+Rumbling Ward logs first pulse s after contact 9.4, units with no ward 0 of 14, wards a unit-minute 2.59, among units fought over 20 s 2.59
+Rumbling Ward ours first pulse s after contact 8.6, units with no ward 0 of 26, wards a unit-minute 1.73, among units fought over 20 s 1.73
+our tank deaths +24 12
+our tank deaths +20 2
+
+without the idle stretches (no hit, tick or cast of the creature for over 15 s: a wipe, a run-back, a walk):
+241869 swings logs a unit-minute: median 19.4 (17.9-20.6)
+241869 swings ours a unit-minute: median 19.7 (17.0-20.0)
+241911 swings logs a unit-minute: median 22.6 (21.8-25.2)
+241911 swings ours a unit-minute: median 25.6 (18.1-27.2)
+241911 Rumbling Ward hits logs a unit-minute: median 89.3 (86.0-94.7)
+241911 Rumbling Ward hits ours a unit-minute: median 73.6 (66.5-104.9)

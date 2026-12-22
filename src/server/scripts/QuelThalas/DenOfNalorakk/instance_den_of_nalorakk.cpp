@@ -129,6 +129,9 @@ constexpr uint32 WINDS_PERIOD_MS = 50000;
 constexpr uint32 WINDS_BEGIN_MS  = 4000;
 constexpr uint32 WINDS_END_MS    = 14000;
 constexpr uint32 WINDS_TICK_MS   = 250;
+// The wind reaches Enduring Winter from this world x on: in the logged keys parties wait a whole wind out in the open snow at
+// x 4342 to 4367 without a tick, and it strikes the members at x 4371 and beyond.
+constexpr float WINDS_FROM_X     = 4369.0f;
 // Reported as Nalorakk's time to attackable while Nanea's intro runs: longer than any pre-pull countdown.
 constexpr uint32 INTRO_WAIT_MS   = 60000;
 // The length of Nanea's intro lines, from a member's arrival to her first attack.
@@ -750,7 +753,7 @@ public:
                 bool sheltered = inArea && IsOnShelter(*player);
                 // Inside The Winter Squall's Harsh Winter ring its aura stands in for the wind.
                 bool inRing = inArea && player->HasAura(SPELL_HARSH_WINTER_DAMAGE);
-                bool windReaches = windBlowing && inArea && !sheltered && !inRing && player->IsAlive();
+                bool windReaches = windBlowing && inArea && player->GetPositionX() >= WINDS_FROM_X && !sheltered && !inRing && player->IsAlive();
                 if (windBlowing && inRing && _windRingLogged.insert(player->GetGUID()).second)
                     TC_LOG_DEBUG("scripts", "Den of Nalorakk: [{}] {} stands in the Harsh Winter ring: no Harsh Winds 1252825 (instance {}, cycle {})",
                         GameTime::GetGameTimeMS(), player->GetName(), instance->GetInstanceId(), _windsCycle);
@@ -800,6 +803,7 @@ public:
 
             out.running = _windsRunning;
             out.areaId = AREA_ENDURING_WINTER;
+            out.fromX = WINDS_FROM_X;
             out.windMs = WINDS_END_MS - WINDS_BEGIN_MS;
             out.periodMs = WINDS_PERIOD_MS;
             out.cycle = _windsCycle;

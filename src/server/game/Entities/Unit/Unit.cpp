@@ -2878,11 +2878,11 @@ SpellMissInfo Unit::MeleeSpellHitResult(Unit* victim, SpellInfo const* spellInfo
         canBlock = false;
     }
 
-    // Ranged attacks can only miss, resist and deflect and get blocked
+    // Ranged attacks can only miss, resist and deflect and get blocked; a creature's own ranged ability can also be dodged
     if (attType == RANGED_ATTACK)
     {
         canParry = false;
-        canDodge = false;
+        canDodge = canDodge && IsCreature() && !IsControlledByPlayer();
 
         // only if in front
         if (!victim->HasUnitState(UNIT_STATE_CONTROLLED) && (victim->HasInArc(float(M_PI), this) || victim->HasAuraType(SPELL_AURA_IGNORE_HIT_DIRECTION)))

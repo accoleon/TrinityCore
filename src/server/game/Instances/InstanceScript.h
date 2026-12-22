@@ -23,6 +23,7 @@
 #include "Duration.h"
 #include "Optional.h"
 #include <array>
+#include <limits>
 #include <map>
 #include <set>
 #include <span>
@@ -219,8 +220,11 @@ struct BotShelterState
     uint32 windMs = 0;      // how long one hazard lasts
     uint32 periodMs = 0;    // from one hazard's start to the next one's
     uint32 areaId = 0;      // the area the hazard reaches; players outside it are not affected
+    float fromX = -std::numeric_limits<float>::infinity(); // the hazard reaches only the part of the area from this world x on
     uint32 cycle = 0;       // the number of the current cycle since the hazard started
     std::vector<BotShelterEllipse> shelters;
+
+    bool Reaches(uint32 area, float x) const { return area == areaId && x >= fromX; }
 };
 
 class TC_GAME_API InstanceScript : public ZoneScript

@@ -1,0 +1,26 @@
+3 Falling | logs {'hit': 12} | Brewmaster logs {'hit': 8} | ours {}
+1234681 Ravenous Bellow | logs {'hit': 16} | Brewmaster logs {'hit': 4} | ours {'normal': 34}
+1234734 Spoiled Supplies | logs {'hit': 75} | Brewmaster logs {'hit': 22} | ours {'normal': 156}
+1235125 Hearty Bellow | logs {'hit': 27} | Brewmaster logs {'hit': 8} | ours {'normal': 56}
+1235641 Raging Squall | logs {} | Brewmaster logs {} | ours {'normal': 6}
+1235658 Frozen Tempest | logs {'hit': 198} | Brewmaster logs {'hit': 54} | ours {'normal': 162}
+1238725 Feast of Misery | logs {'hit': 105} | Brewmaster logs {'hit': 35} | ours {'normal': 682}
+1239871 Cryo Surge | logs {'hit': 39} | Brewmaster logs {'hit': 9} | ours {'normal': 271}
+1240280 Pulverize | logs {} | Brewmaster logs {} | ours {'normal': 12}
+1241214 Earth Bolt | logs {'hit': 10} | Brewmaster logs {'hit': 5} | ours {'normal': 52}
+1243408 Echoing Fury | logs {'hit': 98} | Brewmaster logs {'hit': 37} | ours {'normal': 35}
+1246687 Lightning Bolt | logs {'hit': 2} | Brewmaster logs {} | ours {'normal': 24}
+1246825 Searing Magma | logs {'hit': 104} | Brewmaster logs {'hit': 30} | ours {'normal': 37}
+1246847 Shoot | logs {'dodge': 284, 'hit': 644, 'miss': 34} | Brewmaster logs {'dodge': 146, 'hit': 136, 'miss': 11} | ours {'normal': 517, 'miss': 19}
+1246957 Primal Echo | logs {'hit': 55} | Brewmaster logs {'hit': 16} | ours {'normal': 69}
+1247366 Earthquake | logs {'hit': 1} | Brewmaster logs {} | ours {'normal': 11}
+1263590 Rimeshatter | logs {'hit': 16} | Brewmaster logs {'hit': 5} | ours {'normal': 4}
+1265400 Frostbite | logs {'hit': 474} | Brewmaster logs {'hit': 83} | ours {'normal': 376}
+1296519 Rumbling Ward | logs {'hit': 742} | Brewmaster logs {'hit': 220} | ours {'normal': 985}
+1297699 Rotten Supplies | logs {'hit': 12} | Brewmaster logs {'hit': 8} | ours {'normal': 7}
+1297793 Overwhelming Onslaught | logs {'hit': 149} | Brewmaster logs {'hit': 42} | ours {'normal': 106}
+1297797 Forceful Slam | logs {'hit': 48} | Brewmaster logs {'hit': 13} | ours {'normal': 35}
+1309931 Volatile Flames | logs {'hit': 85} | Brewmaster logs {'hit': 23} | ours {'normal': 30}
+1311572 Melee | logs {'parry': 52, 'hit': 276, 'dodge': 190, 'miss': 12} | Brewmaster logs {'dodge': 86, 'hit': 60, 'miss': 4, 'parry': 5} | ours {'dodge': 387, 'normal': 246, 'miss': 26, 'parry': 18}
+Rumbling Ward logs pulses a cast [2, 5, 6, 8, 23] players a pulse [1, 5, 5, 5, 5] between pulses [1.9, 2.0, 2.0, 2.0, 3.4] between casts [18.0, 18.2, 18.2, 21.8, 58.3] casts 102
+Rumbling Ward ours pulses a cast [1, 3, 5, 7, 94] players a pulse [1, 4, 5, 5, 5] between pulses [0.4, 2.0, 2.0, 2.0, 2.9] between casts [18.0, 18.3, 18.5, 18.6, 308.4] casts 136

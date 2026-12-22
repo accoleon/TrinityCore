@@ -1,0 +1,63 @@
+rank | creature | ability | hit before mitigation, thousands (logs) | hits a unit-minute: logs median (least-most) | before | after | verdict | millions a run
+1 | 245145 Bonded Beasttamer | 1246847 Shoot | 1466 | 13.9 (7.6-17.1) | 20.4 | 7.3 | inside the logs' range; corrected: dodged as in the logs | 70.4
+2 | 241911 Terra Rumbler | 1296519 Rumbling Ward | 193 | 88.4 (84.6-93.9) | 58.2 | - | outside; party: 73.6 without idle stretches (swings.txt), first pulse, interval and the shield (ward.txt) equal | 33.5
+3 | 241874 Frostfang | 1 melee swings | 577 | 21.4 (20.4-25.6) | 25.1 | - | inside the logs' range | 30.1
+4 | 241813 Thornclaw Gatherer | 1 melee swings | 806 | 23.1 (22.3-25.7) | 25.3 | - | inside the logs' range | 25.0
+5 | 241808 Territorial Matriarch | 1 melee swings | 1393 | 23.2 (20.7-25.7) | 25.5 | - | inside the logs' range | 24.5
+6 | 241869 Avatar of Determination | 1 melee swings | 1840 | 20.0 (17.9-20.6) | 10.9 | - | outside; party: 19.7 against 19.4 without idle stretches (swings.txt) | 23.9
+7 | 245148 Grizzled Warbringer | 1311572 Melee | 904 | 16.0 (7.8-19.3) | 10.0 | - | inside the logs' range | 15.7
+8 | 241876 Glacial Revenant | 1239871 Cryo Surge | 387 | 11.2 (10.3-16.9) | 22.1 | - | outside; party: 56 of 63 logged Cryo Surges are dispelled at 1.1 s (dispels.txt), ours run on | 12.0
+9 | 246404 Nalorakk | 1297793 Overwhelming Onslaught | 2409 | 27.5 (25.8-28.4) | 26.6 | - | inside the logs' range | 8.4
+10 | 241874 Frostfang | 1265400 Frostbite | 453 | 2.5 (2.0-3.5) | 1.8 | - | outside; party: follows landed swings, ours land 0.39 and the logs' 0.58 (0.42 with a Brewmaster) | 8.2
+11 | 241911 Terra Rumbler | 1 melee swings | 785 | 22.6 (21.8-25.2) | 19.4 | - | within 0.75 to 1.33 of the median; party: 25.6 without idle stretches (swings.txt) | 8.0
+12 | 244100 Sentinel of Winter | 1235549 Glacial Torment | 519 | 8.7 (3.7-11.5) | 12.7 | - | outside; party: dispelled in the logs | 7.8
+13 | 241876 Glacial Revenant | 1 melee swings | 790 | 26.6 (21.4-28.0) | 20.5 | - | inside the logs' range | 7.6
+14 | 244889 Loa Speaker Nanea | 1 melee swings | 1296 | 5.1 (3.9-5.6) | 11.8 | - | outside; left: she swings between casts, 2 of 44 land | 7.5
+15 | 241812 The Hoardmonger | 1 melee swings | 1682 | 26.6 (25.1-28.8) | 28.6 | - | inside the logs' range | 7.3
+16 | 241813 Thornclaw Gatherer | 1297701 Rotten Ground | 619 | 0.8 (0.4-1.0) | 0.3 | - | outside; fewer members stand in the pool; tick size equal | 7.2
+17 | 245855 Spirit of Hunger | 1238725 Feast of Misery | 309 | 45.2 (40.8-52.5) | 60.5 | - | outside; not split further; tick size and casts equal | 7.2
+18 | 241872 Frigid Mauler | 1 melee swings | 1051 | 20.7 (18.6-22.8) | 19.8 | - | inside the logs' range | 6.8
+19 | 245190 Loyal Saberfang | 1 melee swings | 970 | 23.9 (20.3-28.7) | 26.3 | - | inside the logs' range | 5.6
+20 | 245143 Ruthless Totemcaller | 1 melee swings | 755 | 53.3 (50.3-54.3) | 48.8 | - | inside the logs' range | 5.2
+21 | 241816 Keen-Eyed Striker | 1 melee swings | 790 | 25.6 (23.9-27.5) | 23.9 | - | inside the logs' range | 5.1
+22 | 241809 Curious Yearling | 1 melee swings | 456 | 19.1 (16.7-23.1) | 21.7 | - | inside the logs' range | 5.1
+23 | 246404 Nalorakk | 1255577 Spectral Slash | 623 | 0.0 (0.0-1.9) | 2.0 | - | inside the logs' range; party: members an Echo touches | 4.9
+24 | 241869 Avatar of Determination | 1240280 Pulverize | 3093 | 0.0 (0.0-0.4) | 0.6 | - | outside; party: members in the strike | 4.5
+25 | 241812 The Hoardmonger | 1234681 Ravenous Bellow | 220 | 27.8 (26.0-51.9) | 32.9 | - | inside the logs' range | 4.4
+26 | 244889 Loa Speaker Nanea | 1247367 Earthquake | 1215 | 0.0 (0.0-1.6) | 2.3 | - | outside; party: members in the patch | 4.3
+27 | 245146 Grizzled Warbringer | 1 melee swings | 917 | 23.4 (21.1-24.3) | 20.7 | - | inside the logs' range | 4.2
+28 | 245139 Stormbound Mystic | 1 melee swings | 656 | 13.6 (10.8-15.3) | 11.1 | - | inside the logs' range | 3.9
+29 | 245139 Stormbound Mystic | 1246687 Lightning Bolt | 881 | 0.2 (0.0-0.5) | 1.1 | - | outside; party: missed interrupts | 3.4
+30 | 241869 Avatar of Determination | 1241464 Glacial Tomb | 309 | 22.3 (14.3-31.6) | 18.4 | - | inside the logs' range | 3.1
+31 | 241812 The Hoardmonger | 1235405 Bonespiked | 148 | 6.6 (3.0-8.8) | 1.5 | - | outside; known, not redone | 3.0
+32 | 241814 Earthwhisper Tender | 1241214 Earth Bolt | 928 | 0.4 (0.0-0.6) | 0.7 | - | outside; party: missed interrupts | 2.8
+33 | 246404 Nalorakk | 1242887 Echoing Maul | 1465 | 5.5 (5.0-5.9) | 5.9 | - | inside the logs' range | 2.5
+34 | 241812 The Hoardmonger | 1234846 Toxic Spores | 148 | 16.9 (10.6-20.9) | 20.7 | - | inside the logs' range | 2.3
+35 | 241816 Keen-Eyed Striker | 1238439 Razor Dive | 271 | 24.0 (14.7-27.3) | 25.2 | - | inside the logs' range | 2.2
+36 | 241812 The Hoardmonger | 1234734 Spoiled Supplies | 726 | 11.8 (10.1-12.1) | 11.0 | - | inside the logs' range | 2.2
+37 | 244100 Sentinel of Winter | 1235641 Raging Squall | 1175 | 0.0 (0.0-0.3) | 0.4 | - | outside | 2.0
+38 | 244889 Loa Speaker Nanea | 1247366 Earthquake | 921 | 6.8 (5.9-7.7) | 8.1 | - | inside the logs' range | 1.8
+39 | 241812 The Hoardmonger | 1235125 Hearty Bellow | 222 | 54.0 (24.6-56.9) | 52.0 | - | inside the logs' range | 1.7
+40 | 244759 Fractured Shivercore | 1263590 Rimeshatter | 470 | 2.2 (1.3-4.8) | 3.6 | - | inside the logs' range | 1.7
+41 | 246404 Nalorakk | 1 melee swings | 2010 | 3.2 (2.0-3.8) | 3.6 | - | inside the logs' range | 1.7
+42 | 244100 Sentinel of Winter | 1 melee swings | 1749 | 19.5 (15.8-20.0) | 20.0 | - | inside the logs' range | 1.6
+43 | 245146 Grizzled Warbringer | 1246957 Primal Echo | 232 | 50.6 (45.4-54.4) | 52.3 | - | inside the logs' range | 1.2
+44 | 244100 Sentinel of Winter | 1235658 Frozen Tempest | 296 | 38.1 (34.2-41.7) | 39.2 | - | inside the logs' range | 1.2
+45 | 245148 Grizzled Warbringer | 1247030 Poison Spear Volley | 1097 | 0.0 (0.0-0.0) | 0.4 | - | outside | 1.1
+46 | 241814 Earthwhisper Tender | 1 melee swings | 790 | 14.1 (12.4-15.5) | 13.8 | - | inside the logs' range | 1.1
+47 | 244100 Sentinel of Winter | 1297749 Frozen Tempest | 1112 | 0.3 (0.0-0.7) | 0.0 | - | inside the logs' range | 1.1
+48 | 246404 Nalorakk | 1297797 Forceful Slam | 4435 | 1.8 (1.6-1.9) | 1.8 | - | inside the logs' range | 1.0
+49 | 246404 Nalorakk | 1243408 Echoing Fury | 511 | 7.6 (7.4-8.1) | 8.0 | - | inside the logs' range | 0.8
+50 | 241813 Thornclaw Gatherer | 1297699 Rotten Supplies | 309 | 3.3 (3.2-3.5) | 3.4 | - | inside the logs' range | 0.6
+51 | 245145 Bonded Beasttamer | 1 melee swings | 516 | 0.0 (0.0-0.0) | 0.3 | - | outside | 0.5
+52 | 245855 Spirit of Hunger | 1 melee swings | 1448 | 18.4 (13.6-19.8) | 18.0 | - | inside the logs' range | 0.5
+53 | 244759 Fractured Shivercore | 1 melee swings | 203 | 0.0 (0.0-0.0) | 0.7 | - | outside | 0.2
+54 | 248666 Magma Totem | 1246825 Searing Magma | 254 | 45.1 (30.3-215.1) | - | - | outside | 0.0
+55 | 248666 Magma Totem | 1 melee swings | 137 | 0.0 (0.0-0.0) | - | - | outside | 0.0
+56 | 245139 Stormbound Mystic | 1297778 Arc Lightning | 1020 | 0.0 (0.0-0.0) | 0.0 | - | inside the logs' range | 0.0
+57 | 244889 Loa Speaker Nanea | 1290205 Lightning Bolt | 911 | 0.0 (0.0-0.9) | 0.0 | - | inside the logs' range | 0.0
+58 | 244759 Fractured Shivercore | 1235829 Winter's Shroud | 391 | 0.0 (0.0-0.0) | 0.0 | - | inside the logs' range | 0.0
+59 | 244100 Sentinel of Winter | 1263597 Rime Detonation | 468 | 0.0 (0.0-0.0) | 0.0 | - | inside the logs' range | 0.0
+60 | 244100 Sentinel of Winter | 1236289 Blizzard's Wrath | 1481 | 0.0 (0.0-1.1) | 0.0 | - | inside the logs' range | 0.0
+61 | 244100 Sentinel of Winter | 1235795 Shattering Frostspike | 2964 | 0.0 (0.0-0.3) | 0.0 | - | inside the logs' range | 0.0
+62 | 241812 The Hoardmonger | 1245593 ? | 785 | 0.0 (0.0-0.0) | 0.0 | - | inside the logs' range | 0.0
