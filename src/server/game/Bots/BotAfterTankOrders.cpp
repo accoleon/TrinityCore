@@ -171,6 +171,9 @@ void BotAfterTankOrders::Plan(BotInstanceController& controller, Map* map)
             seen[creature->GetGUID()] = creature->GetHealth();
             health += float(creature->GetHealth());
         }
+        // Nobody of the party is on the map: what its creatures lost cannot be read.
+        if (members.empty())
+            party.Health.clear();
         for (auto const& [guid, was] : party.Health)
         {
             auto const found = seen.find(guid);

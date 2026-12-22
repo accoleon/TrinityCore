@@ -1,0 +1,243 @@
+## gathers: decision, projection and outcome (deaths from the decision to 5 s after the pack's outcome row)
+aa+20 7s pulls 1.0,2.0,3.0 9+0 chance 0.31 kill 57 draw 13 | overlapped fight 28 draw None tank min 96% | deaths [] | refused 4.0:241813,241813,241814:chance_42%_over_40%_damage 5.0:241814,241813,241813:behind | PATROLS 11000504:245855:23:40
+aa+20 41s pulls 4.0 3+7 chance 0.28 kill 52 draw 14 | kill fight 42 draw 2.058 tank min 100% | deaths [] | refused 5.0:241814,241813,241813:overlap_size
+aa+20 101s pulls 6.0 6+1 chance 0.22 kill 54 draw 11 | kill fight 60 draw 4.012 tank min 75% | deaths [] | refused 7.0:245855,241813,241814,241813:chance_100%_over_32%_damage | PATROLS 11000565:245855:0:100
+aa+20 594s pulls 10.0,11.0,12.0,13.0,14.0,15.0 16+0 chance 0.30 kill 80 draw 11 | kill fight 95 draw 18.207 tank min 62% | deaths [] | refused  | PATROLS 12195009:241808:24:14,12195010:241809:24:14,12195008:241808:24:14,12195011:241809:24:14,12195012:241809:24:14,12195013:241809:24:14
+aa+20 713s pulls 16.0,17.0,18.0,19.0,20.0,21.0,21.1 20+0 chance 0.35 kill 76 draw 16 | reset fight 87 draw -1 tank min 36% | deaths [] | refused 22.0:241876,241876:chance_46%_over_40%_healer
+aa+20 827s pulls 19.0,20.0,22.0 8+0 chance 0.10 kill 81 draw 26 | kill fight 131 draw 49.396 tank min 70% | deaths [(134, 'Elemental')] | refused  | PATROLS 12195065:241869:35:60
+aa+20 1023s pulls 25.0,26.0 4+2 chance 0.01 kill 56 draw 17 | kill fight 64 draw 24.088 tank min 91% | deaths [] | refused 27.0:241876,241869,241911:chance_44%_over_32%_damage 28.0:250478:behind
+aa+20 1099s pulls 27.0 3+1 chance 0.38 FORCED kill 65 draw 17 | kill fight 84 draw 2.012 tank min 80% | deaths [] | refused 28.0:250478:chance_89%_over_32%_damage
+aa+20 1567s pulls 30.0,31.0 5+0 chance 0.37 kill 62 draw 16 | kill fight 69 draw 18.106 tank min 55% | deaths [] | refused 
+aa+20 1658s pulls 32.0 5+0 chance 0.02 kill 54 draw 16 | kill fight 32 draw 1.003 tank min 93% | deaths [] | refused 33.0:245146,245146,245139:chance_100%_over_40%_damage
+ab+20 7s pulls 1.0,2.0,3.0 9+0 chance 0.28 kill 56 draw 13 | overlapped fight 42 draw None tank min 63% | deaths [] | refused 4.0:241813,241813,241814:chance_46%_over_40%_damage 5.0:241814,241813,241813:behind | PATROLS 11000504:245855:25:20
+ab+20 55s pulls 4.0,5.0 6+5 chance 0.16 kill 68 draw 16 | overlapped fight 57 draw None tank min 64% | deaths [] | refused 
+ab+20 117s pulls 6.0 6+3 chance 0.32 kill 67 draw 14 | open fight 0 draw None tank min 0% | deaths [] | refused 7.0:245855,241813,241814,241813:overlap_size | PATROLS 11000504:245855:0:20,11000565:245855:0:80
+ab+20 136s pulls 6.0 5+1 chance 0.17 kill 40 draw 14 | kill fight 64 draw 12.057 tank min 88% | deaths [] | refused 7.0:245855,241813,241814,241813:chance_100%_over_32%_damage
+ab+20 925s pulls 10.0,11.0,12.0,13.0,14.0 14+0 chance 0.29 kill 77 draw 13 | kill fight 70 draw 13.058 tank min 74% | deaths [] | refused 15.0:241816,241814:chance_57%_over_40%_damage | PATROLS 12195009:241808:20:23,12195010:241809:20:23,12195008:241808:20:23,12195011:241809:20:23,12195012:241809:20:23,12195013:241809:20:23
+ab+20 1029s pulls 16.0,17.0,18.0,19.0,20.0,21.0 17+0 chance 0.04 kill 71 draw 16 | overlapped fight 85 draw None tank min 56% | deaths [] | refused 21.1:241872,241876,241911:chance_41%_over_40%_healer 22.0:241876,241876:behind
+ab+20 1137s pulls 21.0 3+1 chance 0.32 FORCED kill 50 draw 14 | overlapped fight 57 draw None tank min 89% | deaths [] | refused 22.0:241876,241876:chance_47%_over_32%_healer
+ab+20 1195s pulls 23.0,23.1 5+6 chance 0.15 kill 57 draw 13 | overlapped fight 83 draw None tank min 41% | deaths [] | refused 
+ab+20 1282s pulls 25.0,26.0 4+2 chance 0.01 kill 56 draw 19 | overlapped fight 47 draw None tank min 91% | deaths [] | refused 27.0:241876,241869,241911:chance_50%_over_32%_healer 28.0:250478:behind
+ab+20 1332s pulls 27.0 3+1 chance 0.48 FORCED kill 70 draw 19 | kill fight 69 draw 2.008 tank min 97% | deaths [] | refused 28.0:250478:chance_95%_over_32%_healer
+ab+20 1744s pulls 30.0 1+0 chance 0.41 FORCED kill 60 draw 18 | kill fight 62 draw 4.063 tank min 72% | deaths [] | refused 31.0:245145,245143,245190,245143:chance_43%_over_40%_damage
+ab+20 1866s pulls 32.0 5+0 chance 0.01 kill 56 draw 16 | kill fight 48 draw 5.033 tank min 89% | deaths [] | refused 33.0:245146,245146,245139:chance_100%_over_40%_damage
+ac+20 7s pulls 1.0,2.0,3.0 9+0 chance 0.28 kill 56 draw 13 | overlapped fight 36 draw None tank min 79% | deaths [] | refused 4.0:241813,241813,241814:chance_46%_over_40%_damage 5.0:241814,241813,241813:behind | PATROLS 11000504:245855:25:20
+ac+20 49s pulls 4.0 3+8 chance 0.25 kill 52 draw 15 | kill fight 46 draw 3.014 tank min 91% | deaths [] | refused 5.0:241814,241813,241813:overlap_size
+ac+20 114s pulls 6.0 6+2 chance 0.23 kill 56 draw 12 | kill fight 67 draw 1.006 tank min 66% | deaths [] | refused 7.0:245855,241813,241814,241813:chance_100%_over_32%_damage | PATROLS 11000565:245855:0:100
+ac+20 695s pulls 10.0,11.0,12.0,13.0,14.0 14+0 chance 0.28 kill 84 draw 10 | kill fight 75 draw 19.132 tank min 51% | deaths [] | refused 15.0:241816,241814:chance_55%_over_40%_healer | PATROLS 12195009:241808:20:23,12195010:241809:20:23,12195008:241808:20:23,12195011:241809:20:23,12195012:241809:20:23,12195013:241809:20:23
+ac+20 806s pulls 16.0,17.0 8+2 chance 0.01 kill 60 draw 12 | overlapped fight 6 draw None tank min 87% | deaths [] | refused 18.0:241808,241809,241809:overlap_size 19.0:241874,241874,241874:behind 20.0:241874,241874:behind 21.0:241872:behind 21.1:241872,241876,241911:behind 
+ac+20 830s pulls 18.0 3+8 chance 0.06 kill 42 draw 11 | overlapped fight 12 draw None tank min 82% | deaths [] | refused 19.0:241874,241874,241874:overlap_size 20.0:241874,241874:behind 21.0:241872:behind 21.1:241872,241876,241911:behind 22.0:241876,241876:behind
+ac+20 843s pulls 19.0 3+8 chance 0.07 kill 54 draw 10 | overlapped fight 3 draw None tank min 99% | deaths [] | refused 20.0:241874,241874:overlap_size 21.0:241872:behind 21.1:241872,241876,241911:behind 22.0:241876,241876:behind | PATROLS 12195040:241816:0:4,12195039:241911:0:4
+ac+20 852s pulls 20.0 2+9 chance 0.06 kill 46 draw 9 | overlapped fight 20 draw None tank min 80% | deaths [] | refused 21.0:241872:overlap_size 21.1:241872,241876,241911:behind 22.0:241876,241876:behind
+ac+20 878s pulls 21.0,21.1 4+7 chance 0.31 kill 53 draw 8 | overlapped fight 42 draw None tank min 92% | deaths [] | refused 22.0:241876,241876:overlap_size
+ac+20 928s pulls 24.0 6+4 chance 0.32 kill 68 draw 10 | kill fight 74 draw 5.026 tank min 67% | deaths [(36, 'Arms')] | refused 23.0:241874,241874,241874:chance_36%_over_32%_damage 23.1:241872,241872:behind | PATROLS 12195070:241876:12:100,12195065:241869:24:100,12195069:241876:12:100
+ac+20 1025s pulls 23.0,23.1 6+0 chance 0.10 kill 65 draw 9 | reset fight 78 draw -1 tank min 78% | deaths [] | refused  | PATROLS 12195065:241869:0:100
+ac+20 1170s pulls 26.0 2+0 chance 0.00 kill 36 draw 9 | overlapped fight 38 draw None tank min 86% | deaths [] | refused 27.0:241876,241869,241911:chance_43%_over_40%_damage 28.0:250478:behind
+ac+20 1222s pulls 27.0 3+1 chance 0.42 FORCED kill 58 draw 9 | kill fight 75 draw 7.032 tank min 95% | deaths [] | refused 28.0:250478:chance_93%_over_32%_damage
+ac+20 1643s pulls 30.0 1+0 chance 0.36 kill 49 draw 9 | kill fight 42 draw 5.062 tank min 97% | deaths [(17, 'Elemental')] | refused 31.0:245145,245143,245190,245143:chance_40%_over_40%_damage
+ac+20 1772s pulls 32.0 5+0 chance 0.02 kill 51 draw 8 | reset fight 2 draw -1 tank min 100% | deaths [] | refused 33.0:245146,245146,245139:chance_100%_over_40%_damage
+ba+24 7s pulls 1.0 2+0 chance 0.02 kill 37 draw 13 | overlapped fight 5 draw None tank min 100% | deaths [] | refused 2.0:241813,241816:chance_42%_over_40%_damage 3.0:241808,241809,241809,241816,241816:behind 4.0:241813,241813,241814:behind 5.0:241814,241813,241813:be
+ba+24 12s pulls 2.0 3+2 chance 0.43 FORCED kill 66 draw 13 | kill fight 41 draw 8.04 tank min 98% | deaths [] | refused 3.0:241808,241809,241809,241816,241816:chance_54%_over_32%_damage 4.0:241813,241813,241814:behind 5.0:241814,241813,241813:behind | PATROLS 11000504:245855:21:100
+ba+24 60s pulls 3.0,4.0 8+0 chance 0.40 kill 95 draw 11 | open fight 0 draw None tank min 0% | deaths [] | refused 5.0:241814,241813,241813:chance_60%_over_40%_damage
+ba+24 139s pulls 3.0 6+0 chance 0.92 FORCED kill 80 draw 11 | open fight 0 draw None tank min 0% | deaths [] | refused 4.0:241813,241813,241814:chance_92%_over_40%_damage 5.0:241814,241813,241813:behind | PATROLS 11000504:245855:0:100
+ba+24 218s pulls 3.0 5+2 chance 0.74 FORCED kill 69 draw 11 | overlapped fight 28 draw None tank min 87% | deaths [] | refused 4.0:241813,241813,241814:chance_75%_over_32%_damage 5.0:241814,241813,241813:behind
+ba+24 248s pulls 4.0 3+3 chance 0.32 kill 62 draw 10 | kill fight 83 draw 7.032 tank min 40% | deaths [] | refused 5.0:241814,241813,241813:chance_48%_over_32%_damage
+ba+24 342s pulls 6.0 5+1 chance 0.14 kill 70 draw 9 | kill fight 43 draw 7.059 tank min 78% | deaths [] | refused 7.0:245855,241813,241814,241813:chance_74%_over_32%_damage | PATROLS 11000565:245855:3:20
+bb+24 7s pulls 1.0 2+0 chance 0.02 kill 37 draw 13 | overlapped fight 5 draw None tank min 100% | deaths [] | refused 2.0:241813,241816:chance_44%_over_40%_damage 3.0:241808,241809,241809,241816,241816:behind 4.0:241813,241813,241814:behind 5.0:241814,241813,241813:be
+bb+24 13s pulls 2.0 3+2 chance 0.41 FORCED kill 67 draw 13 | overlapped fight 39 draw None tank min 84% | deaths [] | refused 3.0:241808,241809,241809,241816,241816:chance_48%_over_32%_damage 4.0:241813,241813,241814:behind 5.0:241814,241813,241813:behind | PATROLS 11000504:245855:27:100
+bb+24 57s pulls 3.0 5+2 chance 0.37 FORCED kill 74 draw 12 | open fight 0 draw None tank min 0% | deaths [] | refused 4.0:241813,241813,241814:chance_40%_over_32%_damage 5.0:241814,241813,241813:behind
+bb+24 141s pulls 3.0 5+1 chance 0.44 FORCED kill 64 draw 12 | overlapped fight 4 draw None tank min 100% | deaths [] | refused 4.0:241813,241813,241814:chance_46%_over_32%_damage 5.0:241814,241813,241813:behind
+bb+24 154s pulls 4.0 3+5 chance 0.31 kill 77 draw 12 | kill fight 77 draw 5.022 tank min 30% | deaths [] | refused 5.0:241814,241813,241813:chance_49%_over_32%_healer
+bb+24 253s pulls 6.0 5+0 chance 0.09 kill 76 draw 11 | kill fight 45 draw 1.073 tank min 67% | deaths [] | refused 7.0:245855,241813,241814,241813:chance_54%_over_40%_damage | PATROLS 11000565:245855:4:20
+bb+24 932s pulls 10.0,11.0,12.0,13.0,14.0 14+0 chance 0.36 kill 90 draw 10 | kill fight 95 draw 21.118 tank min 60% | deaths [(46, 'Arms')] | refused 15.0:241816,241814:chance_93%_over_40%_damage | PATROLS 12195009:241808:20:23,12195010:241809:20:23,12195008:241808:20:23,12195011:241809:20:23,12195012:241809:20:23,12195013:241809:20:23
+bb+24 1112s pulls 16.0,17.0,18.0,19.0,20.0,21.0 17+0 chance 0.16 kill 87 draw 16 | overlapped fight 28 draw None tank min 69% | deaths [] | refused 21.1:241872,241876,241911:chance_69%_over_40%_damage 22.0:241876,241876:behind
+bb+24 1158s pulls 19.0 3+8 chance 0.08 kill 64 draw 11 | overlapped fight 47 draw None tank min 48% | deaths [] | refused 20.0:241874,241874:overlap_size 21.0:241872:behind 21.1:241872,241876,241911:behind 22.0:241876,241876:behind | PATROLS 12195040:241816:0:4,12195039:241911:0:4
+bb+24 1209s pulls 20.0,21.0 3+3 chance 0.01 kill 58 draw 10 | kill fight 105 draw 61.313 tank min 59% | deaths [] | refused 21.1:241872,241876,241911:chance_59%_over_32%_damage 22.0:241876,241876:behind
+bb+24 1527s pulls 23.0,23.1 5+1 chance 0.08 kill 84 draw 16 | kill fight 69 draw 8.034 tank min 72% | deaths [(30, 'Elemental')] | refused  | PATROLS 12195065:241869:0:40
+bb+24 1726s pulls 27.0 3+0 chance 0.55 FORCED kill 70 draw 15 | kill fight 150 draw 4.013 tank min 69% | deaths [] | refused 28.0:250478:chance_98%_over_40%_damage
+bb+24 2273s pulls 30.0 1+0 chance 0.75 FORCED kill 76 draw 14 | kill fight 66 draw 5.008 tank min 84% | deaths [(17, 'Elemental')] | refused 31.0:245145,245143,245190,245143:chance_65%_over_40%_healer
+bb+24 2495s pulls 32.0 5+0 chance 0.03 kill 70 draw 13 | kill fight 78 draw 4.012 tank min 54% | deaths [] | refused 33.0:245146,245146,245139:chance_100%_over_40%_damage
+bc+24 7s pulls 1.0 2+0 chance 0.02 kill 37 draw 13 | overlapped fight 4 draw None tank min 100% | deaths [] | refused 2.0:241813,241816:chance_44%_over_40%_damage 3.0:241808,241809,241809,241816,241816:behind 4.0:241813,241813,241814:behind 5.0:241814,241813,241813:be
+bc+24 13s pulls 2.0 3+2 chance 0.41 FORCED kill 67 draw 13 | overlapped fight 44 draw None tank min 100% | deaths [] | refused 3.0:241808,241809,241809,241816,241816:chance_48%_over_32%_damage 4.0:241813,241813,241814:behind 5.0:241814,241813,241813:behind | PATROLS 11000504:245855:27:100
+bc+24 59s pulls 3.0 5+2 chance 0.38 FORCED kill 75 draw 13 | open fight 0 draw None tank min 0% | deaths [] | refused 4.0:241813,241813,241814:chance_41%_over_32%_damage 5.0:241814,241813,241813:behind
+bc+24 119s pulls 3.0 5+1 chance 0.37 FORCED kill 68 draw 13 | kill fight 74 draw 17.072 tank min 58% | deaths [] | refused 4.0:241813,241813,241814:chance_39%_over_32%_damage 5.0:241814,241813,241813:behind
+bc+24 205s pulls 4.0,5.0 6+0 chance 0.23 kill 82 draw 14 | kill fight 71 draw 7.031 tank min 72% | deaths [] | refused 
+bc+24 299s pulls 6.0,7.0 9+0 chance 0.32 kill 82 draw 13 | kill fight 89 draw 11.089 tank min 42% | deaths [] | refused 
+ca+20 8s pulls 1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,8.1 17+0 chance 0.35 kill 98 draw 35 | overlapped fight 82 draw None tank min 57% | deaths [] | refused 
+ca+20 94s pulls 10.0 5+6 chance 0.02 kill 50 draw 19 | kill fight 71 draw 48.211 tank min 71% | deaths [] | refused 11.0:241809,241809,241809,241809,241808:overlap_size 11.1:241813,245855,241814:behind 12.0:241814,241814,241813:behind 12.1:241813:behind
+ca+20 186s pulls 11.0 6+0 chance 0.17 kill 62 draw 26 | open fight 0 draw None tank min 0% | deaths [] | refused 11.1:241813,245855,241814:chance_100%_over_40%_damage 12.0:241814,241814,241813:behind 12.1:241813:chance_100%_over_40%_damage | PATROLS 11000565:245855:0:100
+ca+20 186s pulls 13.0,14.0,15.0,1001.0 8+0 chance 0.17 kill 79 draw 26 | reset fight 58 draw 16.087 tank min 79% | deaths [] | refused 
+ca+20 264s pulls 11.0,11.1,12.0 9+0 chance 0.37 kill 83 draw 24 | kill fight 66 draw 19.081 tank min 76% | deaths [] | refused 12.1:241814,241814,241813:chance_45%_over_40%_damage | PATROLS 11000565:245855:7:20
+ca+20 656s pulls 16.0,16.1,16.2,16.3,16.4,17.0 17+0 chance 0.26 kill 81 draw 23 | kill fight 75 draw 19.085 tank min 73% | deaths [] | refused 
+ca+20 759s pulls 18.0,18.1 6+0 chance 0.01 kill 63 draw 23 | kill fight 56 draw 18.071 tank min 63% | deaths [] | refused  | PATROLS 12195040:241816:5:4,12195039:241911:5:4
+ca+20 838s pulls 20.0,20.1,20.2 7+2 chance 0.24 kill 80 draw 22 | overlapped fight 16 draw None tank min 58% | deaths [] | refused 20.3:241869:chance_32%_over_32%_damage 20.4:241872,241872:behind | PATROLS 12195065:241869:18:20
+ca+20 861s pulls 20.0,20.1 5+7 chance 0.29 kill 84 draw 21 | kill fight 166 draw 119.63 tank min 79% | deaths [] | refused  | PATROLS 12195070:241876:14:80,12195069:241876:14:80
+ca+20 1105s pulls 21.0,21.1,21.2 7+0 chance 0.32 kill 85 draw 31 | kill fight 99 draw 16.069 tank min 83% | deaths [] | refused 21.3:250478:chance_82%_over_40%_damage
+ca+20 1625s pulls 27.0 5+0 chance 0.02 kill 68 draw 30 | kill fight 58 draw 8.032 tank min 87% | deaths [] | refused 27.1:245139,245146,245146:chance_74%_over_40%_damage
+cb+20 8s pulls 1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,8.1 17+0 chance 0.36 kill 102 draw 39 | overlapped fight 80 draw None tank min 57% | deaths [] | refused 
+cb+20 91s pulls 10.0 5+4 chance 0.01 kill 48 draw 17 | kill fight 63 draw 30.12 tank min 55% | deaths [] | refused 11.0:241809,241809,241809,241809,241808:overlap_size 11.1:241813,245855,241814:behind 12.0:241814,241814,241813:behind 12.1:241813:behind
+cb+20 168s pulls 11.0 5+0 chance 0.05 kill 59 draw 20 | overlapped fight 15 draw None tank min 98% | deaths [] | refused 11.1:241813,245855,241814:chance_50%_over_40%_damage 12.0:241814,241814:behind 12.1:241813:behind 12.2:241813:chance_50%_over_40%_damage | PATROLS 11000565:245855:2:40
+cb+20 203s pulls 11.0,12.0,12.1 7+1 chance 0.15 kill 77 draw 16 | kill fight 72 draw 17.191 tank min 58% | deaths [] | refused 
+cb+20 301s pulls 13.0,14.0,15.0 9+0 chance 0.03 kill 69 draw 17 | reset fight 48 draw 9.085 tank min 77% | deaths [] | refused  | PATROLS 11000553:241813:16:100,11000558:241813:16:100
+cb+20 705s pulls 16.0,16.1,16.2,16.3,16.4,17.0 17+0 chance 0.23 kill 88 draw 16 | overlapped fight 87 draw None tank min 53% | deaths [] | refused 
+cb+20 812s pulls 18.0,18.1 6+3 chance 0.00 kill 57 draw 15 | overlapped fight 51 draw None tank min 70% | deaths [] | refused  | PATROLS 12195040:241816:5:4,12195039:241911:5:4
+cb+20 886s pulls 20.0,20.1,20.2,20.3 8+3 chance 0.29 kill 90 draw 15 | kill fight 112 draw 39.209 tank min 83% | deaths [] | refused 20.4:241872,241872:overlap_size | PATROLS 12195091:241872:9:20,12195092:241872:9:20
+cb+20 1081s pulls 21.0,21.1,21.2 7+0 chance 0.25 kill 70 draw 18 | kill fight 143 draw 40.207 tank min 61% | deaths [] | refused 21.3:250478:chance_70%_over_40%_healer
+cb+20 1702s pulls 27.0 5+0 chance 0.02 kill 65 draw 20 | kill fight 47 draw 8.035 tank min 88% | deaths [] | refused 27.1:245139,245146,245146:chance_73%_over_40%_damage
+   +20 chance 0.0-0.1: 20 gathers, expected with a death 0.6, with a death 0, deaths 0, wipes 0, forced 0
+   +24 chance 0.0-0.1: 8 gathers, expected with a death 0.3, with a death 1, deaths 1, wipes 0, forced 0
+   +20 chance 0.1-0.2: 7 gathers, expected with a death 1.1, with a death 1, deaths 1, wipes 0, forced 0
+   +24 chance 0.1-0.2: 2 gathers, expected with a death 0.3, with a death 0, deaths 0, wipes 0, forced 0
+   +20 chance 0.2-0.3: 15 gathers, expected with a death 4.0, with a death 0, deaths 0, wipes 0, forced 0
+   +24 chance 0.2-0.3: 1 gathers, expected with a death 0.2, with a death 0, deaths 0, wipes 0, forced 0
+   +20 chance 0.3-0.4: 13 gathers, expected with a death 4.4, with a death 2, deaths 2, wipes 0, forced 2
+   +24 chance 0.3-0.4: 8 gathers, expected with a death 2.8, with a death 1, deaths 1, wipes 0, forced 3
+   +20 chance 0.4-1.0: 3 gathers, expected with a death 1.3, with a death 0, deaths 0, wipes 0, forced 3
+   +24 chance 0.4-1.0: 8 gathers, expected with a death 4.6, with a death 1, deaths 1, wipes 0, forced 8
+
+## the draw (chain begin to its stand row): dealers' damage a second in it, share of it on creatures the tank had struck, deaths and holds in it
+aa+20 draws 10, 216 s (median 14.43), dealers 425k a second, on struck creatures 99%, deaths [], holds {'hold_ceiling': 31, 'resume_under_line': 15}
+ab+20 draws 12, 177 s (median 9.49), dealers 534k a second, on struck creatures 99%, deaths [], holds {'hold_ceiling': 20, 'resume_under_line': 16}
+ac+20 draws 15, 172 s (median 5.45), dealers 732k a second, on struck creatures 100%, deaths [], holds {'hold_ceiling': 18, 'resume_under_line': 15}
+ba+24 draws 3, 201 s (median 8.34), dealers 781k a second, on struck creatures 99%, deaths [], holds {'hold_tank_strike': 5, 'resume_under_line': 12, 'hold_ceiling': 6, 'hold_no_threat': 1}
+bb+24 draws 9, 218 s (median 11.01), dealers 445k a second, on struck creatures 100%, deaths [], holds {'hold_ceiling': 5, 'resume_under_line': 4}
+bc+24 draws 3, 213 s (median 34.23), dealers 619k a second, on struck creatures 99%, deaths [], holds {'hold_ceiling': 3, 'resume_under_line': 3}
+ca+20 draws 11, 194 s (median 17.64), dealers 229k a second, on struck creatures 98%, deaths [], holds {'hold_ceiling': 10, 'resume_under_line': 6}
+cb+20 draws 7, 225 s (median 26.84), dealers 187k a second, on struck creatures 99%, deaths [], holds {'hold_ceiling': 2, 'resume_under_line': 1}
+
+## the Spirits of Hunger 245855: engaged, alive together, effigies 245567 after their Spirit, Insatiable Hunger 1238801
+aa+20 Spirits [(11000625, 132, 187), (11000565, 232, 292), (11000593, 235, 319)] | two at once [(11000565, 11000593, 235)] | effigies struck 7 | Insatiable Hunger {'applied:None': 30, 'ended:dispel': 10, 'cast:removed': 10, 'ended:expire': 16, 'ended:other': 4}
+ab+20 Spirits [(11000593, 131, 178), (11000625, 211, 334), (11000565, 213, 378)] | two at once [(11000625, 11000565, 213)] | effigies struck 18 | Insatiable Hunger {'applied:None': 35, 'ended:expire': 9, 'ended:dispel': 16, 'cast:removed': 16, 'ended:death': 7, 'ended:other': 3}
+ac+20 Spirits [(11000625, 141, 220), (11000565, 272, 337), (11000593, 396, 424)] | two at once [] | effigies struck 7 | Insatiable Hunger {'applied:None': 21, 'ended:other': 2, 'ended:dispel': 6, 'cast:removed': 6, 'ended:expire': 13}
+ba+24 Spirits [(11000504, 156, 219), (11000593, 473, 544)] | two at once [] | effigies struck 6 | Insatiable Hunger {'applied:None': 14, 'ended:other': 3, 'ended:expire': 7, 'ended:dispel': 4, 'cast:removed': 4}
+bb+24 Spirits [(11000504, 77, 143), (11000625, 323, 406), (11000593, 544, 610)] | two at once [] | effigies struck 10 | Insatiable Hunger {'applied:None': 10, 'ended:other': 3, 'ended:expire': 4, 'ended:dispel': 3, 'cast:removed': 3}
+bc+24 Spirits [(11000504, 76, 170), (11000625, 333, 413), (11000565, 554, 624), (11000593, 681, 755)] | two at once [] | effigies struck 12 | Insatiable Hunger {'applied:None': 40, 'ended:other': 6, 'ended:expire': 13, 'ended:dispel': 21, 'cast:removed': 21}
+ca+20 Spirits [(11000504, 41, 84), (11000593, 212, 257), (11000625, 277, 327)] | two at once [] | effigies struck 6 | Insatiable Hunger {'applied:None': 26, 'cast:removed': 19, 'ended:dispel': 19, 'ended:expire': 7}
+cb+20 Spirits [(11000504, 33, 75), (11000565, 209, 292), (11000625, 220, 274), (11000593, 370, 415)] | two at once [(11000565, 11000625, 220)] | effigies struck 9 | Insatiable Hunger {'applied:None': 20, 'cast:removed': 17, 'ended:dispel': 17, 'ended:expire': 3}
+
+## deaths with maximum health lowered (Insatiable Hunger): maximum health at death over the member's largest in 300 s
+   aa+20 961s Elemental 0.87
+   ab+20 252s Arms 0.85
+   ab+20 252s Holy 0.85
+   ab+20 278s Holy 0.85
+   ab+20 303s Elemental 0.85
+   ab+20 303s Subtlety 0.85
+   ab+20 444s Elemental 0.85
+   ab+20 503s Holy 0.39
+   ab+20 505s Subtlety 0.25
+   ac+20 964s Arms 0.85
+   ac+20 1660s Elemental 0.85
+   ac+20 2267s Elemental 0.85
+   ac+20 2267s Arms 0.85
+   ac+20 2267s Holy 0.85
+   ac+20 2268s Holy 0.85
+   ac+20 2268s Subtlety 0.85
+   ac+20 2271s Blood 0.71
+   bb+24 751s Elemental 0.87
+   bb+24 978s Arms 0.86
+   bb+24 2289s Elemental 0.85
+   bb+24 2435s Arms 0.85
+   cb+20 1775s Feral 0.70
+
+## the shelter: at each wind the members sheltered, their melee swings in the first 9 s with a victim
+   (20, 'dealer', False, 'fighting') 7
+   (20, 'dealer', False, 'hazard_covers') 2
+   (20, 'dealer', False, 'hazard_escape') 2
+   (20, 'dealer', False, 'too_far') 2
+   (20, 'dealer', True, '') 110
+   (20, 'healer', False, 'fighting') 3
+   (20, 'healer', False, 'hazard_covers') 1
+   (20, 'healer', False, 'too_far') 2
+   (20, 'healer', True, '') 35
+   (20, 'tank', False, 'fighting') 6
+   (20, 'tank', False, 'hazard_escape') 1
+   (20, 'tank', False, 'no_shelter') 1
+   (20, 'tank', True, '') 35
+   (24, 'dealer', False, 'fighting') 4
+   (24, 'dealer', False, 'hazard_escape') 1
+   (24, 'dealer', False, 'no_shelter') 3
+   (24, 'dealer', True, '') 37
+   (24, 'healer', False, 'fighting') 1
+   (24, 'healer', True, '') 13
+   (24, 'tank', False, 'fighting') 4
+   (24, 'tank', True, '') 11
+   melee dealers with a victim: winds 97 three swings or more 63
+
+## route points
+aa+20 pull 7 before 8: True | Keen-Eyed Strikers 11000579/580/585 engaged: [] | Gatherer 11000594 (133, 4132, -5118) | Spirit 11000565 232
+ab+20 pull 7 before 8: True | Keen-Eyed Strikers 11000579/580/585 engaged: [(11000579, 600), (11000580, 600), (11000585, 600)] | Gatherer 11000594 (209, 4132, -5118) | Spirit 11000565 213
+ac+20 pull 7 before 8: True | Keen-Eyed Strikers 11000579/580/585 engaged: [] | Gatherer 11000594 (142, 4132, -5118) | Spirit 11000565 272
+ba+24 pull 7 before 8: - | Keen-Eyed Strikers 11000579/580/585 engaged: [] | Gatherer 11000594 None | Spirit 11000565 None
+bb+24 pull 7 before 8: True | Keen-Eyed Strikers 11000579/580/585 engaged: [] | Gatherer 11000594 (325, 4132, -5118) | Spirit 11000565 None
+bc+24 pull 7 before 8: - | Keen-Eyed Strikers 11000579/580/585 engaged: [(11000579, 633), (11000580, 633), (11000585, 633)] | Gatherer 11000594 (335, 4132, -5118) | Spirit 11000565 554
+ca+20 pull 7 before 8: False | Keen-Eyed Strikers 11000579/580/585 engaged: [] | Gatherer 11000594 (276, 4132, -5118) | Spirit 11000565 None
+cb+20 pull 7 before 8: False | Keen-Eyed Strikers 11000579/580/585 engaged: [] | Gatherer 11000594 (212, 4143, -5110) | Spirit 11000565 209
+
+## out of combat 15 s and longer: place of the tank, how long, dead members, the most frequent rows of the tank
+aa+20 103-124 (21 s) tank (4319, -5149) to (4187, -5172), dead 0 | {'pull.capacity:incoming': 5, 'run.keystone_forces:': 1, 'pull.leftover:dead': 1, 'pull.capacity:learn': 1, 'pull.approach:detour': 1} | {}
+aa+20 187-206 (19 s) tank (4132, -5125) to (4176, -5083), dead 0 | {'pull.capacity:incoming': 6, 'pull.leftover:refused': 3, 'run.keystone_forces:': 1, 'pull.leftover:dead': 1, 'pull.capacity:learn': 1} | {'None': 1}
+aa+20 319-401 (83 s) tank (4201, -5080) to (4253, -5234), dead 0 | {'pull.capacity:incoming': 6, 'gate.pick:': 5, 'carry.round:floor': 5, 'carry.round:clear': 5, 'gate.use:used': 3} | {'None': 1}
+aa+20 594-616 (23 s) tank (4244, -5247) to (4231, -5409), dead 0 | {'pull.chain:target': 2, 'pull.stand_pack:': 2, 'pull.target_damage:': 1, 'pull.power:': 1, 'pull.leftover:refused': 1} | {'None': 1}
+aa+20 714-741 (27 s) tank (4228, -5444) to (4244, -5606), dead 0 | {'pull.chain:party_approach': 30, 'pull.engaged:': 3, 'pull.stand_pack:': 3, 'pull.chain:draw': 1, 'pull.chain:target': 1} | {}
+aa+20 986-1022 (36 s) tank (4406, -5537) to (4476, -5528), dead 1 | {'pull.capacity:incoming': 4, 'pull.leftover:refused': 3, 'pull.healer_hold:held': 2, 'run.keystone_forces:': 1, 'pull.capacity:learn': 1} | {'Braevaa 84% mana 100% health': 1, 'Braevaa 93% mana 100% health': 1}
+aa+20 1190-1226 (36 s) tank (4467, -5394) to (4506, -5325), dead 0 | {'pull.leftover:refused': 4, 'pull.capacity:incoming': 3, 'run.keystone_forces:': 1, 'pull.healer_hold:held': 1, 'pull.capacity:outcome': 1} | {'None': 2, 'Braevaa 92% mana 100% health': 1}
+aa+20 1309-1336 (27 s) tank (4529, -5369) to (4575, -5229), dead 0 | {'pull.capacity:incoming': 2, 'run.keystone_forces:': 1, 'pull.leftover:dead': 1, 'pull.capacity:learn': 1, 'pull.prepull:started': 1} | {}
+aa+20 1531-1568 (37 s) tank (4576, -5233) to (4649, -4908), dead 0 | {'pull.route_skip:': 3, 'pull.target_damage:': 2, 'pull.capacity:incoming': 2, 'passage.step:': 2, 'pull.chain:target': 2} | {'None': 2, 'Braevaa 94% mana 100% health': 1}
+aa+20 1637-1659 (22 s) tank (4727, -4883) to (4836, -4861), dead 0 | {'pull.capacity:incoming': 5, 'passage.step:': 2, 'run.keystone_forces:': 1, 'pull.leftover:dead': 1, 'pull.capacity:outcome': 1} | {'None': 1}
+aa+20 1804-1833 (29 s) tank (4812, -4867) to (4957, -4853), dead 0 | {'pull.capacity:incoming': 3, 'run.keystone_forces:': 1, 'pull.leftover:dead': 1, 'pull.capacity:learn': 1, 'pull.engaged:': 1} | {'None': 1}
+ab+20 505-581 (76 s) tank (4215, -5171) to (4192, -5079), dead 3 | {'pull.capacity:incoming': 2, 'run.keystone_penalty:': 1, 'pull.capacity:learn': 1, 'pull.healer_hold:held': 1, 'pull.capacity:ahead': 1} | {'None': 2, 'Gouglorab 99% mana 100% health': 1}
+ab+20 672-726 (54 s) tank (4199, -5085) to (4249, -5232), dead 0 | {'carry.round:clear': 5, 'pull.capacity:incoming': 5, 'run.keystone_forces:': 1, 'pull.leftover:dead': 1, 'pull.capacity:learn': 1} | {}
+ab+20 923-947 (24 s) tank (4245, -5258) to (4231, -5409), dead 0 | {'pull.chain:target': 2, 'pull.stand_pack:': 2, 'pull.target_damage:': 1, 'pull.power:': 1, 'pull.leftover:refused': 1} | {'None': 1}
+ab+20 1025-1052 (27 s) tank (4236, -5445) to (4248, -5605), dead 0 | {'pull.capacity:incoming': 5, 'pull.engaged:': 3, 'pull.stand_pack:': 3, 'pull.approach:detour': 2, 'pull.chain:target': 2} | {'None': 1}
+ab+20 1713-1746 (32 s) tank (4580, -5209) to (4650, -4907), dead 0 | {'pull.route_skip:': 3, 'pull.target_damage:': 2, 'pull.leftover:refused': 2, 'pull.capacity:incoming': 2, 'passage.step:': 2} | {'None': 1}
+ab+20 1843-1866 (23 s) tank (4697, -4886) to (4838, -4861), dead 0 | {'pull.capacity:incoming': 5, 'passage.step:': 2, 'run.keystone_forces:': 1, 'pull.leftover:dead': 1, 'pull.capacity:learn': 1} | {'None': 1}
+ab+20 2050-2073 (23 s) tank (4827, -4861) to (4960, -4852), dead 0 | {'pull.capacity:incoming': 3, 'run.keystone_forces:': 1, 'pull.leftover:dead': 1, 'pull.capacity:learn': 1, 'pull.engaged:': 1} | {'None': 1}
+ac+20 337-395 (57 s) tank (4127, -5099) to (4271, -5164), dead 0 | {'pull.capacity:incoming': 6, 'pull.capacity:ahead': 3, 'pull.engaged:': 3, 'run.keystone_forces:': 1, 'pull.leftover:dead': 1} | {'None': 1}
+ac+20 430-509 (78 s) tank (4261, -5162) to (4249, -5232), dead 0 | {'carry.round:clear': 17, 'pull.capacity:incoming': 4, 'gate.use:used': 3, 'gate.pick:': 3, 'run.keystone_forces:': 1} | {}
+ac+20 695-718 (24 s) tank (4253, -5242) to (4230, -5409), dead 0 | {'pull.chain:target': 2, 'pull.stand_pack:': 2, 'pull.target_damage:': 1, 'pull.power:': 1, 'pull.route_pull:': 1} | {'None': 1}
+ac+20 1019-1043 (24 s) tank (4469, -5395) to (4465, -5497), dead 1 | {'pull.capacity:incoming': 6, 'pull.approach:detour': 6, 'pull.chain:target': 6, 'pull.route_skip:': 4, 'pull.engaged:': 3} | {'Braevac 95% mana 100% health': 2, 'None': 2}
+ac+20 1161-1187 (26 s) tank (4498, -5534) to (4484, -5397), dead 0 | {'pull.leftover:refused': 2, 'run.keystone_forces:': 1, 'pull.leftover:dead': 1, 'pull.capacity:incoming': 1, 'pull.capacity:learn': 1} | {'None': 1}
+ac+20 1607-1645 (38 s) tank (4571, -5229) to (4650, -4907), dead 0 | {'pull.route_skip:': 3, 'pull.target_damage:': 2, 'pull.leftover:refused': 2, 'pull.capacity:incoming': 2, 'passage.step:': 2} | {'None': 1}
+ac+20 1750-1772 (22 s) tank (4735, -4880) to (4838, -4861), dead 0 | {'pull.capacity:incoming': 3, 'passage.step:': 2, 'run.keystone_forces:': 1, 'pull.leftover:dead': 1, 'pull.capacity:learn': 1} | {'None': 1}
+ac+20 1934-1953 (19 s) tank (4848, -4868) to (4959, -4853), dead 0 | {'pull.capacity:incoming': 3, 'run.keystone_forces:': 1, 'pull.leftover:dead': 1, 'pull.capacity:learn': 1, 'pull.engaged:': 1} | {'None': 1}
+ac+20 2271-2303 (32 s) tank (4980, -4821) to (4587, -4906), dead 5 | {'carry.round:before': 4, 'carry.round:clear': 3, 'pull.target_damage:': 2, 'run.keystone_penalty:': 1, 'pull.power:': 1} | {}
+ac+20 2345-2411 (65 s) tank (4610, -4899) to (4999, -4847), dead 0 | {'carry.round:clear': 5, 'pull.capacity:incoming': 2, 'run.keystone_forces:': 1, 'recovery.skip:': 1, 'pull.capacity:learn': 1} | {'None': 1}
+ba+24 58-83 (25 s) tank (4345, -5002) to (4268, -5037), dead 0 | {'pull.approach:blocked': 3, 'pull.pull:pulling': 2, 'pull.hold_spot:clear': 2, 'pull.walk_plan:planned': 2, 'pull.capacity:incoming': 2} | {'None': 2}
+ba+24 130-156 (25 s) tank (4272, -5027) to (4293, -5066), dead 0 | {'pull.approach:detour': 3, 'pull.capacity:incoming': 2, 'pull.patrol_wait:away': 2, 'pull.approach:blocked': 2, 'run.keystone_forces:': 1} | {'None': 1}
+ba+24 348-363 (16 s) tank (4242, -5184) to (4182, -5164), dead 0 | {'pull.walk_plan:ended': 1, 'pull.stand:patrol_moves': 1, 'pull.leftover:refused': 1} | {}
+ba+24 407-442 (35 s) tank (4192, -5184) to (4191, -5177), dead 0 | {'pull.stand:patrol_moves': 7, 'pull.leftover:refused': 6, 'pull.skip:': 4, 'pull.capacity:incoming': 3, 'pull.capacity:learn': 2} | {'None': 2}
+ba+24 442-473 (32 s) tank (4191, -5177) to (4235, -5165), dead 0 | {'pull.leftover:refused': 5, 'pull.skip:': 5, 'pull.pull:gave_up': 2, 'pull.pull:pulling': 2, 'pull.hold_spot:clear': 2} | {'None': 3}
+ba+24 546-2066 (1520 s) tank (4252, -5167) to (4328, -5170), dead 0 | {'gate.pick:': 127, 'pull.capacity:incoming': 4, 'pull.capacity:ahead': 2, 'run.keystone_forces:': 1, 'pull.capacity:learn': 1} | {}
+bb+24 252-276 (24 s) tank (4308, -5123) to (4181, -5163), dead 0 | {'pull.capacity:incoming': 5, 'run.keystone_forces:': 1, 'pull.leftover:dead': 1, 'pull.pull:pulling': 1, 'pull.hold_spot:clear': 1} | {'None': 1}
+bb+24 454-477 (23 s) tank (4147, -5134) to (4268, -5166), dead 0 | {'pull.capacity:incoming': 6, 'pull.engaged:': 3, 'run.keystone_forces:': 1, 'pull.leftover:dead': 1, 'pull.capacity:learn': 1} | {}
+bb+24 522-544 (23 s) tank (4276, -5179) to (4259, -5173), dead 0 | {'gate.pick:': 4, 'carry.round:clear': 3, 'pull.capacity:incoming': 2, 'carry.round:into': 2, 'run.keystone_forces:': 1} | {'None': 2, 'Braevbb 94% mana 100% health': 1}
+bb+24 610-661 (52 s) tank (4263, -5165) to (4250, -5233), dead 0 | {'gate.pick:': 2, 'pull.capacity:incoming': 2, 'pull.capacity:ahead': 2, 'gate.use:used': 2, 'run.keystone_forces:': 1} | {'Braevbb 94% mana 90% health': 1, 'None': 1}
+bb+24 924-958 (34 s) tank (4241, -5237) to (4231, -5410), dead 0 | {'pull.healer_hold:held': 2, 'pull.chain:target': 2, 'pull.stand_pack:': 2, 'pull.target_damage:': 1, 'pull.power:': 1} | {'None': 2, 'Braevbb 65% mana 100% health': 1}
+bb+24 1111-1131 (20 s) tank (4249, -5465) to (4245, -5602), dead 0 | {'pull.engaged:': 3, 'pull.capacity:incoming': 2, 'run.keystone_forces:': 1, 'pull.leftover:dead': 1, 'pull.pull:pulling': 1} | {'None': 1}
+bb+24 1322-1340 (18 s) tank (4423, -5505) to (4479, -5452), dead 0 | {'pull.capacity:incoming': 7, 'pull.route_skip:': 5, 'pull.engaged:': 2, 'run.keystone_forces:': 1, 'pull.leftover:dead': 1} | {'None': 3}
+bb+24 1702-1743 (41 s) tank (4457, -5459) to (4501, -5363), dead 0 | {'pull.capacity:incoming': 2, 'run.keystone_forces:': 1, 'pull.leftover:dead': 1, 'pull.capacity:outcome': 1, 'pull.capacity:learn': 1} | {'None': 1}
+bb+24 1936-1952 (16 s) tank (4519, -5302) to (4575, -5228), dead 0 | {'run.keystone_forces:': 1, 'pull.healer_hold:held': 1, 'pull.leftover:refused': 1, 'pull.healer_hold:ready': 1, 'pull.capacity:incoming': 1} | {'Braevbb 95% mana 69% health': 1, 'None': 1}
+bb+24 2244-2274 (30 s) tank (4584, -5198) to (4649, -4908), dead 0 | {'pull.route_skip:': 3, 'pull.target_damage:': 2, 'pull.leftover:refused': 2, 'pull.capacity:incoming': 2, 'passage.step:': 2} | {'None': 1}
+bc+24 201-225 (23 s) tank (4340, -5010) to (4310, -5144), dead 0 | {'pull.capacity:incoming': 5, 'pull.route_skip:': 5, 'pull.engaged:': 3, 'run.keystone_forces:': 1, 'pull.healer_hold:held': 1} | {'None': 2, 'Braevbc 92% mana 100% health': 1}
+bc+24 294-327 (33 s) tank (4350, -5160) to (4193, -5168), dead 0 | {'pull.engaged:': 5, 'pull.capacity:incoming': 2, 'pull.approach:detour': 2, 'pull.chain:target': 2, 'pull.stand_pack:': 2} | {'None': 1}
+bc+24 481-554 (74 s) tank (4135, -5086) to (4175, -5120), dead 0 | {'pull.stand:patrol_moves': 16, 'pull.skip:': 8, 'pull.leftover:refused': 7, 'pull.capacity:incoming': 5, 'pull.route_skip:': 5} | {'None': 3}
+ca+20 178-205 (26 s) tank (4309, -5084) to (4331, -5148), dead 0 | {'pull.chain:party_approach': 14, 'pull.route_skip:': 8, 'pull.capacity:incoming': 7, 'pull.engaged:': 3, 'pull.route_pull:': 2} | {'None': 3, 'Kukokarnca 54% mana 100% health': 1}
+ca+20 342-414 (71 s) tank (4129, -5119) to (4252, -5233), dead 0 | {'carry.round:clear': 12, 'pull.capacity:incoming': 6, 'carry.round:floor': 6, 'gate.pick:': 3, 'gate.use:used': 2} | {'Kukokarnca 85% mana 100% health': 1, 'None': 1}
+ca+20 580-605 (25 s) tank (4251, -5243) to (4328, -5169), dead 0 | {'pull.leftover:refused': 4, 'pull.route_pull:': 2, 'pull.pull:pulling': 2, 'pull.hold_spot:clear': 2, 'pull.walk_plan:planned': 2} | {'None': 3, 'Kukokarnca 20% mana 100% health': 1}
+ca+20 639-678 (39 s) tank (4337, -5169) to (4252, -5413), dead 0 | {'pull.route_skip:': 5, 'pull.stand_pack:': 3, 'pull.capacity:incoming': 2, 'pull.chain:target': 2, 'pull.engaged:': 2} | {'None': 1}
+ca+20 751-773 (22 s) tank (4238, -5482) to (4254, -5612), dead 0 | {'pull.route_skip:': 13, 'pull.capacity:incoming': 5, 'pull.engaged:': 5, 'pull.stand_pack:': 3, 'pull.approach:detour': 2} | {'None': 2, 'Kukokarnca 50% mana 100% health': 1}
+ca+20 1072-1117 (45 s) tank (4498, -5533) to (4483, -5443), dead 0 | {'pull.capacity:incoming': 8, 'pull.route_skip:': 8, 'pull.engaged:': 2, 'pull.stand_pack:': 2, 'run.keystone_forces:': 1} | {'None': 2, 'Kukokarnca 92% mana 100% health': 1}
+ca+20 1248-1268 (20 s) tank (4519, -5302) to (4575, -5228), dead 0 | {'run.keystone_forces:': 1, 'pull.healer_hold:held': 1, 'pull.leftover:refused': 1, 'pull.capacity:incoming': 1, 'pull.capacity:learn': 1} | {'Kukokarnca 81% mana 100% health': 1, 'None': 1}
+ca+20 1433-1452 (19 s) tank (4572, -5195) to (4597, -4897), dead 0 | {'pull.leftover:refused': 4, 'pull.target_damage:': 2, 'pull.capacity:incoming': 2, 'pull.power:': 1, 'pull.healer_hold:held': 1} | {'None': 2, 'Kukokarnca 79% mana 100% health': 1}
+ca+20 1746-1767 (21 s) tank (4893, -4864) to (4961, -4851), dead 0 | {'pull.capacity:incoming': 6, 'pull.leftover:refused': 2, 'run.keystone_forces:': 1, 'pull.healer_hold:held': 1, 'pull.capacity:learn': 1} | {'None': 2, 'Kukokarnca 72% mana 69% health': 1}
+cb+20 167-188 (22 s) tank (4298, -5063) to (4169, -5141), dead 0 | {'pull.route_skip:': 15, 'pull.capacity:incoming': 7, 'pull.engaged:': 5, 'pull.leftover:refused': 2, 'run.keystone_forces:': 1} | {'None': 4, 'Kukokarncb 90% mana 100% health': 1}
+cb+20 292-315 (23 s) tank (4162, -5094) to (4279, -5179), dead 0 | {'pull.capacity:incoming': 6, 'pull.engaged:': 3, 'pull.approach:blocked': 2, 'pull.chain:target': 2, 'pull.stand_pack:': 2} | {'None': 2, 'Kukokarncb 63% mana 100% health': 1}
+cb+20 415-433 (17 s) tank (4257, -5180) to (4337, -5171), dead 0 | {'carry.round:before': 6, 'pull.engaged:': 3, 'pull.leftover:refused': 2, 'pull.capacity:incoming': 2, 'run.keystone_forces:': 1} | {'None': 2, 'Kukokarncb 91% mana 100% health': 1}
+cb+20 465-533 (68 s) tank (4342, -5178) to (4250, -5233), dead 0 | {'carry.round:floor': 6, 'gate.pick:': 3, 'pull.capacity:incoming': 2, 'pull.capacity:ahead': 2, 'run.keystone_forces:': 1} | {'Kukokarncb 91% mana 100% health': 1, 'None': 1}
+cb+20 691-726 (35 s) tank (4258, -5231) to (4251, -5403), dead 0 | {'pull.route_skip:': 5, 'pull.engaged:': 2, 'pull.stand_pack:': 2, 'pull.target_damage:': 1, 'pull.power:': 1} | {'None': 2, 'Kukokarncb 29% mana 74% health': 1}
+cb+20 1006-1025 (19 s) tank (4419, -5497) to (4485, -5531), dead 0 | {'pull.route_skip:': 8, 'pull.capacity:incoming': 6, 'pull.leftover:refused': 3, 'run.keystone_forces:': 1, 'pull.capacity:outcome': 1} | {'None': 1}
+cb+20 1059-1106 (47 s) tank (4498, -5534) to (4488, -5433), dead 0 | {'pull.chain:target': 9, 'pull.route_skip:': 8, 'pull.approach:detour': 6, 'pull.capacity:ahead': 4, 'pull.approach:blocked': 3} | {'None': 1}
+cb+20 1246-1276 (30 s) tank (4463, -5385) to (4510, -5311), dead 0 | {'pull.capacity:incoming': 6, 'pull.leftover:refused': 4, 'run.keystone_forces:': 1, 'pull.healer_hold:held': 1, 'pull.capacity:outcome': 1} | {'None': 2, 'Kukokarncb 83% mana 100% health': 1}
+cb+20 1302-1318 (16 s) tank (4524, -5294) to (4575, -5229), dead 0 | {'run.keystone_forces:': 1, 'pull.healer_hold:held': 1, 'pull.leftover:dead': 1, 'pull.healer_hold:ready': 1, 'pull.capacity:incoming': 1} | {'Kukokarncb 94% mana 100% health': 1, 'None': 1}
+cb+20 1491-1516 (25 s) tank (4570, -5195) to (4597, -4896), dead 0 | {'pull.leftover:refused': 4, 'pull.target_damage:': 2, 'pull.capacity:incoming': 2, 'pull.power:': 1, 'pull.healer_hold:held': 1} | {'None': 2, 'Kukokarncb 65% mana 100% health': 1}
+cb+20 1826-1866 (41 s) tank (4901, -4858) to (4972, -4849), dead 1 | {'pull.capacity:incoming': 3, 'run.keystone_forces:': 1, 'pull.healer_hold:held': 1, 'pull.capacity:learn': 1, 'pull.engaged:': 1} | {'Kukokarncb 79% mana 100% health': 1, 'None': 1}

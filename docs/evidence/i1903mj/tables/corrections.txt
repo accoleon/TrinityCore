@@ -1,0 +1,306 @@
+
+## battle_res_hold
+   40 rows; by party {'aa+20': 3, 'ab+20': 17, 'ac+20': 9, 'bb+24': 8, 'cb+20': 3}
+   {"('damage', 'no_charge')": 18, "('damage', 'wait')": 12, "('damage', 'range')": 5, "('damage', 'keep')": 2, "('healer', 'no_charge')": 2, "('healer', 'range')": 1}
+   e.g. ab+20 252.5s Arms controller.battle_res_hold {"target": "Gelveinab", "target_role": "damage", "reason": "no_charge", "next_charge_ms": 347525, "run_back_s": -1, "fight_left_s": 22.61133575439453, "living": 3, "tank_lives": true, "charges": 1, "in_flight": 1, "dead_for_ms": 0, "dead": 2, "hazard_spell": 0}
+   e.g. aa+20 961.2s Elemental controller.battle_res_hold {"target": "Gougloraa", "target_role": "damage", "reason": "wait", "next_charge_ms": 238822, "run_back_s": -1, "fight_left_s": 11.544126510620117, "living": 4, "tank_lives": true, "charges": 2, "in_flight": 0, "dead_for_ms": 0, "dead": 1, "hazard_spell": 0}
+   e.g. aa+20 962.8s Elemental controller.battle_res_hold {"target": "Gougloraa", "target_role": "damage", "reason": "range", "next_charge_ms": 237179, "run_back_s": 160.69992065429688, "fight_left_s": 15.907645225524902, "living": 4, "tank_lives": true, "charges": 2, "in_flight": 0, "dead_for_ms": 1643, "dead": 1, "hazard_spell": 0}
+   e.g. aa+20 964.5s Elemental controller.battle_res_hold {"target": "Gougloraa", "target_role": "damage", "reason": "keep", "next_charge_ms": 235537, "run_back_s": 160.69992065429688, "fight_left_s": 9.71904468536377, "living": 4, "tank_lives": true, "charges": 2, "in_flight": 0, "dead_for_ms": 3285, "dead": 1, "hazard_spell": 0}
+   e.g. ab+20 277.8s Holy controller.battle_res_hold {"target": "Braevab", "target_role": "healer", "reason": "no_charge", "next_charge_ms": 322205, "run_back_s": -1, "fight_left_s": 22.148284912109375, "living": 3, "tank_lives": true, "charges": 0, "in_flight": 0, "dead_for_ms": 0, "dead": 2, "hazard_spell": 0}
+   e.g. ac+20 2268.2s Holy controller.battle_res_hold {"target": "Braevac", "target_role": "healer", "reason": "range", "next_charge_ms": 131852, "run_back_s": -1, "fight_left_s": 140.48776245117188, "living": 1, "tank_lives": true, "charges": 1, "in_flight": 0, "dead_for_ms": 0, "dead": 4, "hazard_spell": 0}
+
+## battle resurrection orders
+   36 rows; by party {'ab+20': 4, 'ac+20': 12, 'bb+24': 20}
+   {"('damage', 'issued', '')": 7, "('damage', 'accepted', '')": 7, "('damage', 'fired', '')": 7, "('damage', 'landed', '')": 7, "('healer', 'issued', '')": 2, "('healer', 'accepted', '')": 2, "('healer', 'fired', '')": 2, "('healer', 'landed', '')": 2}
+   e.g. ac+20 965.6s Blood controller.order {"order_id": 618, "kind": "battle_res", "bot": "Kedrelac", "target_guid": 127, "target_entry": 0, "spell": 61999, "spell_name": "Raise Ally", "state": "issued", "reason": "", "attempt": 0, "replaces": 0, "target": "Gelveinac", "target_role": "damage", "raiser_role": "tank", "dead_for_ms": 1631, "charges": 2, "in_flight": 0, "candidates": 1, "dead": 1}
+   e.g. ac+20 965.6s Blood controller.order {"order_id": 618, "kind": "battle_res", "bot": "Kedrelac", "target_guid": 127, "target_entry": 0, "spell": 61999, "spell_name": "Raise Ally", "state": "accepted", "reason": "", "attempt": 0, "replaces": 0, "target": "Gelveinac", "target_role": "damage", "raiser_role": "tank", "dead_for_ms": 1641, "charges": 2, "in_flight": 0, "candidates": 1, "dead": 1}
+   e.g. ac+20 965.9s Blood controller.order {"order_id": 618, "kind": "battle_res", "bot": "Kedrelac", "target_guid": 127, "target_entry": 0, "spell": 61999, "spell_name": "Raise Ally", "state": "fired", "reason": "", "attempt": 0, "replaces": 0, "target": "Gelveinac", "target_role": "damage", "raiser_role": "tank", "dead_for_ms": 2004, "charges": 2, "in_flight": 0, "candidates": 1, "dead": 1}
+   e.g. ac+20 965.9s Blood controller.order {"order_id": 618, "kind": "battle_res", "bot": "Kedrelac", "target_guid": 127, "target_entry": 0, "spell": 61999, "spell_name": "Raise Ally", "state": "landed", "reason": "", "attempt": 0, "replaces": 0, "target": "Gelveinac", "target_role": "damage", "raiser_role": "tank", "dead_for_ms": 2010, "charges": 2, "in_flight": 0, "candidates": 1, "dead": 1}
+   e.g. ab+20 252.5s Blood controller.order {"order_id": 249, "kind": "battle_res", "bot": "Kedrelab", "target_guid": 111, "target_entry": 0, "spell": 61999, "spell_name": "Raise Ally", "state": "issued", "reason": "", "attempt": 0, "replaces": 0, "target": "Braevab", "target_role": "healer", "raiser_role": "tank", "dead_for_ms": 0, "charges": 1, "in_flight": 0, "candidates": 1, "dead": 2}
+   e.g. ab+20 252.5s Blood controller.order {"order_id": 249, "kind": "battle_res", "bot": "Kedrelab", "target_guid": 111, "target_entry": 0, "spell": 61999, "spell_name": "Raise Ally", "state": "accepted", "reason": "", "attempt": 0, "replaces": 0, "target": "Braevab", "target_role": "healer", "raiser_role": "tank", "dead_for_ms": 10, "charges": 1, "in_flight": 0, "candidates": 1, "dead": 2}
+
+## resurrection_answer
+   13 rows; by party {'aa+20': 1, 'ab+20': 1, 'ac+20': 4, 'bb+24': 6, 'cb+20': 1}
+   {"('accepted', True)": 9, "('accepted', False)": 4}
+   e.g. ab+20 252.5s Holy death.resurrection_answer {"what": "accepted", "resurrecter": "Kedrelab", "resurrecter_guid": "Player-1-0000006E", "battle_res": true}
+   e.g. aa+20 998.4s Elemental death.resurrection_answer {"what": "accepted", "resurrecter": "Braevaa", "resurrecter_guid": "Player-1-00000060", "battle_res": false}
+
+## resurrection_waited
+   0 rows; by party {}
+   {}
+
+## after_tank
+   0 rows; by party {}
+   {}
+
+## after_tank_end
+   0 rows; by party {}
+   {}
+
+## after_tank_wipe
+   0 rows; by party {}
+   {}
+
+## after_tank_cast
+   0 rows; by party {}
+   {}
+
+## wipe
+   4 rows; by party {'ab+20': 2, 'ac+20': 2}
+   {"('detected', False)": 2, "('regrouped', None)": 2}
+   e.g. ab+20 278.2s Subtlety wipe.wipe {"result": "detected", "dead": 2, "called": false, "members": 5, "window_deaths": 3, "window_s": 30, "encounter": false, "wipe_n": 1}
+   e.g. ab+20 512.2s Subtlety wipe.recover {"result": "regrouped", "seconds": 234.092, "wipe_n": 1}
+
+## loose_stop
+   23 rows; by party {'aa+20': 2, 'ab+20': 1, 'ac+20': 4, 'ba+24': 2, 'bb+24': 6, 'bc+24': 1, 'ca+20': 4, 'cb+20': 3}
+   {'(107570, True)': 10, '(2094, True)': 9, '(46968, True)': 2, '(51490, True)': 1, '(408, True)': 1}
+   e.g. ac+20 1559.2s Arms controller.loose_stop {"spell": 107570, "area": false, "covers": 1, "coming": 1, "needs": 1, "tank_lives": true, "entries": "244759", "victim": "Tethouac", "gap_yd": 9.031352996826172, "tank_yd": 11.59620475769043, "swing_share": 0.02958827279508114}
+   e.g. aa+20 1755.3s Subtlety controller.loose_stop {"spell": 2094, "area": false, "covers": 1, "coming": 2, "needs": 1, "tank_lives": true, "entries": "245190", "victim": "Gougloraa", "gap_yd": 15.424875259399414, "tank_yd": 12.594005584716797, "swing_share": 0.030664118006825447}
+   e.g. aa+20 1041.2s Arms controller.loose_stop {"spell": 46968, "area": false, "covers": 1, "coming": 3, "needs": 1, "tank_lives": true, "entries": "241876", "victim": "Gelveinaa", "gap_yd": 0.05350542068481445, "tank_yd": 63.889244079589844, "swing_share": 0.031230075284838676}
+   e.g. ac+20 1046.7s Elemental controller.loose_stop {"spell": 51490, "area": true, "covers": 1, "coming": 1, "needs": 1, "tank_lives": true, "entries": "241869", "victim": "Braevac", "gap_yd": 9.355167388916016, "tank_yd": 23.28797149658203, "swing_share": 0.03330950811505318}
+   e.g. bb+24 2423.9s Subtlety controller.loose_stop {"spell": 408, "area": false, "covers": 1, "coming": 5, "needs": 1, "tank_lives": true, "entries": "245139", "victim": "Tethoubb", "gap_yd": -3.810089111328125, "tank_yd": 10.605474472045898, "swing_share": 0.02958827279508114}
+
+## stop_cast
+   101 rows; by party {'aa+20': 13, 'ab+20': 7, 'ac+20': 9, 'ba+24': 4, 'bb+24': 10, 'bc+24': 5, 'ca+20': 22, 'cb+20': 31}
+   {'(107570, False)': 27, '(2094, False)': 14, '(115078, False)': 11, '(2094, True)': 9, '(107570, True)': 8, '(408, False)': 7, '(99, False)': 6, '(853, False)': 5, '(46968, False)': 5, '(119381, False)': 3, '(46968, True)': 2, '(192058, False)': 2, '(51490, True)': 1, '(408, True)': 1}
+   e.g. aa+20 206.7s Arms rotation.stop_cast {"spell": 107570, "why": "cast", "casts": 1, "area": false, "loose": false, "after_ms": 290}
+   e.g. aa+20 637.8s Subtlety rotation.stop_cast {"spell": 2094, "why": "cast", "casts": 1, "area": false, "loose": false, "after_ms": 602}
+   e.g. ca+20 699.4s Brewmaster rotation.stop_cast {"spell": 115078, "why": "cast", "casts": 1, "area": false, "loose": false, "after_ms": 948}
+   e.g. aa+20 1755.3s Subtlety rotation.stop_cast {"spell": 2094, "why": "cast", "casts": 0, "area": false, "loose": true, "after_ms": 10}
+   e.g. ac+20 1559.2s Arms rotation.stop_cast {"spell": 107570, "why": "cast", "casts": 0, "area": false, "loose": true, "after_ms": 12}
+   e.g. aa+20 650.1s Subtlety rotation.stop_cast {"spell": 408, "why": "cast", "casts": 1, "area": false, "loose": false, "after_ms": 659}
+
+## stop_dropped
+   30 rows; by party {'aa+20': 2, 'ab+20': 4, 'ac+20': 3, 'bb+24': 4, 'bc+24': 3, 'ca+20': 5, 'cb+20': 9}
+   {"('casts_ended', False)": 18, "('out_of_reach', False)": 5, "('out_of_range', False)": 3, "('only_tank_opens', True)": 2, "('SPELL_FAILED_UNIT_NOT_INFRONT', False)": 1, "('only_tank_opens', False)": 1}
+   e.g. aa+20 678.1s Holy rotation.stop_dropped {"spell": 853, "why": "casts_ended", "casts": 1, "area": false, "loose": false, "after_ms": 673}
+   e.g. ab+20 107.9s Subtlety rotation.stop_dropped {"spell": 2094, "why": "out_of_reach", "casts": 1, "area": false, "loose": false, "after_ms": 86}
+   e.g. aa+20 638.8s Subtlety rotation.stop_dropped {"spell": 408, "why": "out_of_range", "casts": 1, "area": false, "loose": false, "after_ms": 854}
+   e.g. bb+24 1163.9s Arms rotation.stop_dropped {"spell": 107570, "why": "only_tank_opens", "casts": 0, "area": false, "loose": true, "after_ms": 11}
+   e.g. bc+24 425.6s Arms rotation.stop_dropped {"spell": 107570, "why": "SPELL_FAILED_UNIT_NOT_INFRONT", "casts": 1, "area": false, "loose": false, "after_ms": 818}
+   e.g. ca+20 686.7s ArmsOld rotation.stop_dropped {"spell": 107570, "why": "only_tank_opens", "casts": 1, "area": false, "loose": false, "after_ms": 910}
+
+## kick_blocked
+   18 rows; by party {'ab+20': 1, 'ac+20': 2, 'ca+20': 1, 'cb+20': 14}
+   {'strike_on_the_way': 12, 'meets_wanderer': 4, 'SPELL_FAILED_UNIT_NOT_INFRONT': 1, 'casting_disabled': 1}
+   e.g. ab+20 1950.7s Arms timeline.kick_blocked {"why": "strike_on_the_way", "caster_guid": 861, "spell": 1297778, "cast_id": 0, "order_id": 1240, "distance": 7.932341575622559, "left_ms": 3900}
+   e.g. cb+20 227.0s Feral timeline.kick_blocked {"why": "meets_wanderer", "caster_guid": 205, "spell": 1297696, "cast_id": 33189, "order_id": 165, "distance": 6.090889930725098, "left_ms": 2000}
+   e.g. ac+20 1905.1s Arms timeline.kick_blocked {"why": "SPELL_FAILED_UNIT_NOT_INFRONT", "caster_guid": 715, "spell": 1246687, "cast_id": 0, "order_id": 1196, "distance": 0, "left_ms": 2163}
+   e.g. ca+20 861.2s Brewmaster timeline.kick_blocked {"why": "casting_disabled", "caster_guid": 274, "spell": 1309919, "cast_id": 109276, "order_id": 559, "distance": 1.1069984436035156, "left_ms": 2863}
+
+## passage
+   80 rows; by party {'aa+20': 20, 'ab+20': 20, 'ac+20': 20, 'bb+24': 20}
+   {"(1, 'passed', 'walk', 'walk', None)": 24, "(2, 'passed', 'walk', 'conceal', None)": 18, '(2, 0, None, None, None)': 8, "(2, 'woken', 'walk', 'conceal', None)": 6, "(1, None, None, 'walk', None)": 4, "(1, None, 'take', 'walk', None)": 4, "(1, None, 'walk', 'walk', None)": 4, "(2, None, None, 'conceal', None)": 4, "(2, None, 'take', 'conceal', None)": 4, "(2, None, 'walk', 'conceal', None)": 4}
+   e.g. aa+20 1566.5s Blood passage.member {"passage": 1, "before_pull": 30, "result": "passed", "means": "walk", "step": "walk", "caster": false, "nearest_yd": 17.95803451538086, "progress_yd": 53.728843688964844, "concealed": false, "in_combat": false, "health_pct": 100}
+   e.g. aa+20 1657.9s Blood passage.member {"passage": 2, "before_pull": 32, "result": "passed", "means": "conceal", "step": "walk", "caster": false, "nearest_yd": 4.632781982421875, "progress_yd": 64.44480895996094, "concealed": true, "in_combat": false, "health_pct": 100}
+   e.g. aa+20 1648.6s Subtlety passage.cast {"passage": 2, "before_pull": 32, "spell": 114018, "result": 0, "ms": 11666}
+   e.g. bb+24 2421.2s Blood passage.member {"passage": 2, "before_pull": 32, "result": "woken", "means": "conceal", "step": "walk", "caster": false, "nearest_yd": 16.381093978881836, "progress_yd": 22.74774742126465, "concealed": true, "in_combat": false, "health_pct": 98.24510192871094}
+   e.g. aa+20 1543.0s Blood passage.means {"passage": 1, "before_pull": 30, "means": "walk", "offers": "walk:ok hold:ok", "walk_ms": 8071, "ready_ms": 0, "lasts_ms": 0, "passed": 3}
+   e.g. aa+20 1558.8s Blood passage.step {"passage": 1, "before_pull": 30, "step": "take", "means": "walk", "members": 5, "ms": 15870, "walk_ms": 8071, "way_yd": 56.50049591064453}
+
+## pull stand patrol
+   81 rows; by party {'aa+20': 5, 'ab+20': 6, 'ac+20': 5, 'ba+24': 12, 'bb+24': 13, 'bc+24': 30, 'ca+20': 4, 'cb+20': 6}
+   {"('patrol_moves', 11000565, False)": 38, "('patrol_taken', 11000565, False)": 18, "('patrol_moves', 11000565, True)": 11, "('patrol_moves', 12195065, True)": 6, "('patrol_moves', 12195070, True)": 4, "('patrol_moves', 12195065, False)": 2, "('patrol_moves', 11000504, False)": 1, "('patrol_moves', 11000504, True)": 1}
+   e.g. aa+20 123.6s Blood pull.stand {"result": "patrol_moves", "chain": 1010, "entry": 245855, "spawn_id": 11000565, "patrol_yd": 31.323375701904297, "patrol_sec": 4, "until_sec": 31.42300033569336, "planned": false, "from_x": 4185.86474609375, "from_y": -5169.89404296875, "x": 4195.86474609375, "y": -5187.21435546875, "spot_yd": 19.99983024597168, "tested": 35, "spell": 0, "tank_hp_pct": 99.70574188232422}
+   e.g. aa+20 202.2s Blood pull.stand {"result": "patrol_taken", "chain": 1060, "entry": 245855, "spawn_id": 11000565, "patrol_yd": 25.913423538208008, "patrol_sec": 0, "until_sec": 60, "planned": false, "from_x": 4146.978515625, "from_y": -5106.814453125, "x": 0, "y": 0, "spot_yd": -1, "tested": 54, "spell": 0, "tank_hp_pct": 99.70572662353516}
+   e.g. aa+20 135.4s Blood pull.stand {"result": "patrol_moves", "chain": 1060, "entry": 245855, "spawn_id": 11000565, "patrol_yd": 47.23576736450195, "patrol_sec": 12, "until_sec": 43.492000579833984, "planned": true, "from_x": 4147.1435546875, "from_y": -5149.15966796875, "x": 4119.85986328125, "y": -5124.18017578125, "spot_yd": 36.99155044555664, "tested": 1, "spell": 0, "tank_hp_pct": 80.55858612060547}
+   e.g. ab+20 1238.3s Blood pull.stand {"result": "patrol_moves", "chain": 1230, "entry": 241869, "spawn_id": 12195065, "patrol_yd": 56.19023132324219, "patrol_sec": 20, "until_sec": 20, "planned": true, "from_x": 4454.1689453125, "from_y": -5455.46533203125, "x": 4442.96044921875, "y": -5462.7783203125, "spot_yd": 13.38320541381836, "tested": 1, "spell": 0, "tank_hp_pct": 100}
+   e.g. cb+20 926.1s Brewmaster pull.stand {"result": "patrol_moves", "chain": 72, "entry": 241876, "spawn_id": 12195070, "patrol_yd": 70.82901000976562, "patrol_sec": 18, "until_sec": 59.37699890136719, "planned": true, "from_x": 4457.431640625, "from_y": -5485.84814453125, "x": 4475.830078125, "y": -5519.8798828125, "spot_yd": 38.686710357666016, "tested": 1, "spell": 0, "tank_hp_pct": 100}
+   e.g. ab+20 1189.8s Blood pull.stand {"result": "patrol_moves", "chain": 1160, "entry": 241869, "spawn_id": 12195065, "patrol_yd": 30.179353713989258, "patrol_sec": 4, "until_sec": 20, "planned": false, "from_x": 4452.69384765625, "from_y": -5467.66748046875, "x": 4442.69384765625, "y": -5467.66748046875, "spot_yd": 10, "tested": 32, "spell": 0, "tank_hp_pct": 96.97464752197266}
+
+## stand_plan
+   94 rows; by party {'aa+20': 11, 'ab+20': 17, 'ac+20': 20, 'ba+24': 5, 'bb+24': 12, 'bc+24': 5, 'ca+20': 15, 'cb+20': 9}
+   {"('clear', True)": 93, "('clear', False)": 1}
+   e.g. aa+20 7.3s Blood pull.chain {"result": "stand_plan", "chain": 1010, "kind": "party", "x": 4334.7001953125, "y": -5113.60009765625, "stand_yd": 163.2000274658203, "fight_x": 4334.7001953125, "fight_y": -5113.60009765625, "clear": true, "patrol_sec": 23.749643325805664, "tags": 0, "tagger": ""}
+   e.g. ac+20 136.9s Blood pull.chain {"result": "stand_plan", "chain": 1073741831, "kind": "party", "x": 4144.55615234375, "y": -5146.068359375, "stand_yd": 35.39118576049805, "fight_x": 4144.55615234375, "fight_y": -5146.068359375, "clear": false, "patrol_sec": 10.213235855102539, "tags": 0, "tagger": ""}
+
+## patrol_pass
+   14 rows; by party {'aa+20': 2, 'bb+24': 4, 'bc+24': 6, 'cb+20': 2}
+   {"('pull', 'goes', None)": 6, "('pull', 'holds', 11000508)": 4, "('pull', 'holds', 11000565)": 1, "('gather', 'holds', '11000565')": 1, "('gather', 'goes', '11000565')": 1, "('pull', 'holds', 12195070)": 1}
+   e.g. aa+20 198.7s Blood pull.patrol_pass {"result": "goes", "walk": "pull", "waited_ms": 5029, "wait_s": 0, "to_yd": 85.79589080810547}
+   e.g. bb+24 66.1s Blood pull.patrol_pass {"result": "holds", "walk": "pull", "waited_ms": 0, "wait_s": 1, "to_yd": 64.51500701904297, "entry": 241813, "spawn_id": 11000508, "patrol_yd": 71.486328125}
+   e.g. aa+20 193.7s Blood pull.patrol_pass {"result": "holds", "walk": "pull", "waited_ms": 0, "wait_s": 6, "to_yd": 85.79589080810547, "entry": 245855, "spawn_id": 11000565, "patrol_yd": 36.394962310791016}
+   e.g. bc+24 295.9s Blood pull.patrol_pass {"result": "holds", "walk": "gather", "waited_ms": 0, "wait_s": 4, "patrols": "11000565"}
+   e.g. bc+24 299.2s Blood pull.patrol_pass {"result": "goes", "walk": "gather", "waited_ms": 3297, "wait_s": 0, "patrols": "11000565"}
+   e.g. cb+20 1070.8s Brewmaster pull.patrol_pass {"result": "holds", "walk": "pull", "waited_ms": 0, "wait_s": 3, "to_yd": 121.84366607666016, "entry": 241876, "spawn_id": 12195070, "patrol_yd": 107.72474670410156}
+
+## shelter hold
+   281 rows; by party {'aa+20': 46, 'ab+20': 35, 'ac+20': 45, 'bb+24': 74, 'ca+20': 41, 'cb+20': 40}
+   {"('other', True, None)": 195, "('tank', True, None)": 46, "('other', False, 'fighting')": 15, "('tank', False, 'fighting')": 10, "('other', False, 'too_far')": 4, "('other', False, 'hazard_escape')": 3, "('other', False, 'no_shelter')": 3, "('other', False, 'hazard_covers')": 3, "('tank', False, 'no_shelter')": 1, "('tank', False, 'hazard_escape')": 1}
+   e.g. aa+20 806.4s Subtlety shelter.hold {"cycle": 2, "phase": "wind", "ms_until_wind": 0, "ms_until_calm": 9839, "sheltered": true, "standing": 2, "index": 2, "order": 3, "tank": false, "fighting": true, "hazard_escape": false, "victim": "Terra Rumbler"}
+   e.g. aa+20 806.4s Blood shelter.hold {"cycle": 2, "phase": "wind", "ms_until_wind": 0, "ms_until_calm": 9839, "sheltered": true, "standing": 2, "index": 2, "order": 3, "tank": true, "fighting": true, "hazard_escape": false, "victim": "Frostfang"}
+   e.g. aa+20 856.5s Elemental shelter.hold {"cycle": 3, "phase": "wind", "ms_until_wind": 0, "ms_until_calm": 9791, "sheltered": false, "standing": -1, "index": 1, "order": 2, "tank": false, "fighting": true, "hazard_escape": false, "victim": "Frostfang", "why": "fighting", "nearest": 0, "nearest_centre_yd": 48.90021896362305, "spot_yd": 67.14839172363281, "eta_ms": 11784, "seek_ms": 4101, "picked_ms_ago": 1673}
+   e.g. aa+20 1106.3s Blood shelter.hold {"cycle": 8, "phase": "wind", "ms_until_wind": 0, "ms_until_calm": 9945, "sheltered": false, "standing": -1, "index": 9, "order": 7, "tank": true, "fighting": true, "hazard_escape": false, "victim": "Avatar of Determination", "why": "fighting", "nearest": 9, "nearest_centre_yd": 9.029450416564941, "spot_yd": 9.029450416564941, "eta_ms": 4807, "seek_ms": 4061, "picked_ms_ago": 4061}
+   e.g. aa+20 856.5s Subtlety shelter.hold {"cycle": 3, "phase": "wind", "ms_until_wind": 0, "ms_until_calm": 9791, "sheltered": false, "standing": -1, "index": 1, "order": 2, "tank": false, "fighting": false, "hazard_escape": false, "victim": "", "why": "too_far", "nearest": 1, "nearest_centre_yd": 8.752141952514648, "spot_yd": 9.102365493774414, "eta_ms": 4730, "seek_ms": 4100, "picked_ms_ago": 4100}
+   e.g. ab+20 1121.2s Arms shelter.hold {"cycle": 2, "phase": "wind", "ms_until_wind": 0, "ms_until_calm": 9994, "sheltered": false, "standing": -1, "index": 2, "order": 3, "tank": false, "fighting": true, "hazard_escape": true, "victim": "Frigid Mauler", "why": "hazard_escape", "nearest": 1, "nearest_centre_yd": 12.098296165466309, "spot_yd": 30.22133445739746, "eta_ms": 6211, "seek_ms": 3766, "picked_ms_ago": 3766}
+
+## threat_hold
+   1414 rows; by party {'aa+20': 164, 'ab+20': 297, 'ac+20': 173, 'ba+24': 55, 'bb+24': 283, 'bc+24': 70, 'ca+20': 171, 'cb+20': 201}
+   {'hold_ceiling': 450, 'resume_under_line': 450, 'hold_no_threat': 412, 'hold_tank_strike': 92, 'resume_window_over': 10}
+   e.g. aa+20 17.1s Elemental target.threat_hold {"what": "hold_ceiling", "target": "Thornclaw Gatherer", "entry": 241813, "mine": 215034, "share_pct": 107.31063079833984, "against": "Kedrelaa", "hers": 200384.625, "ceiling_pct": 90, "enemies": 2, "holder": "Kedrelaa"}
+   e.g. aa+20 18.0s Elemental target.threat_hold {"what": "resume_under_line", "target": "Thornclaw Gatherer", "entry": 241813, "mine": 237516.5, "share_pct": 3.1773805618286133, "against": "Kedrelaa", "hers": 7475230, "ceiling_pct": 80, "holder": "Kedrelaa"}
+   e.g. aa+20 1659.1s Subtlety target.threat_hold {"what": "hold_no_threat", "target": "Ruthless Totemcaller", "entry": 245143, "against": "Kedrelaa", "mine": 0, "wait_ms": 3000, "holder": "Kedrelaa"}
+   e.g. aa+20 768.6s Elemental target.threat_hold {"what": "hold_tank_strike", "target": "Frigid Mauler", "entry": 241872, "against": "Kedrelaa", "mine": 0, "hers": 0, "unstruck": 3, "pack": 3, "holder": "Kedrelaa"}
+   e.g. aa+20 1660.6s Subtlety target.threat_hold {"what": "resume_window_over", "target": "Ruthless Totemcaller", "entry": 245143, "against": "Kedrelaa", "holder": "Tethouaa"}
+
+## assist held_spot
+   702 rows; by party {'aa+20': 82, 'ab+20': 79, 'ac+20': 65, 'ba+24': 10, 'bb+24': 114, 'bc+24': 32, 'ca+20': 156, 'cb+20': 164}
+   {'241813': 136, '241808': 128, '244100': 67, '241814': 66, '245146': 40, '241869': 39, '245855': 37, '241816': 31, '241872': 23, '241874': 21, '244759': 19, '246591': 18, '241876': 16, '241911': 16, '245139': 12, '245190': 10, '245567': 9, '245143': 9, '241809': 3, '245145': 2}
+   e.g. aa+20 48.7s Elemental target.assist {"what": "attack", "aided": "held_spot", "target": "Thornclaw Gatherer", "entry": 241813, "reason": "held_spot", "in_reach": true, "ordered": false}
+   e.g. aa+20 49.2s Elemental target.assist {"what": "attack", "aided": "held_spot", "target": "Territorial Matriarch", "entry": 241808, "reason": "held_spot", "in_reach": true, "ordered": false}
+   e.g. aa+20 1374.3s Arms target.assist {"what": "attack", "aided": "held_spot", "target": "Sentinel of Winter", "entry": 244100, "reason": "held_spot", "in_reach": true, "ordered": false}
+   e.g. aa+20 50.8s Elemental target.assist {"what": "attack", "aided": "held_spot", "target": "Earthwhisper Tender", "entry": 241814, "reason": "held_spot", "in_reach": true, "ordered": true}
+   e.g. aa+20 1579.1s Subtlety target.assist {"what": "attack", "aided": "held_spot", "target": "Grizzled Warbringer", "entry": 245146, "reason": "held_spot", "in_reach": true, "ordered": false}
+   e.g. aa+20 896.9s Subtlety target.assist {"what": "attack", "aided": "held_spot", "target": "Avatar of Determination", "entry": 241869, "reason": "held_spot", "in_reach": true, "ordered": false}
+
+## assist chain_gather
+   1272 rows; by party {'aa+20': 151, 'ab+20': 217, 'ac+20': 206, 'ba+24': 40, 'bb+24': 82, 'bc+24': 45, 'ca+20': 314, 'cb+20': 217}
+   {'241808': 294, '241813': 213, '241874': 155, '241872': 124, '245855': 79, '241809': 74, '241876': 67, '241814': 45, '241816': 42, '245143': 40, '245146': 32, '241911': 26, '245567': 19, '245145': 19, '241869': 16, '245139': 15, '248666': 6, '245190': 4, '246591': 2}
+   e.g. aa+20 27.4s Elemental target.assist {"what": "attack", "aided": "chain_gather", "target": "Territorial Matriarch", "entry": 241808, "reason": "chain_gather"}
+   e.g. aa+20 14.1s Elemental target.assist {"what": "attack", "aided": "chain_gather", "target": "Thornclaw Gatherer", "entry": 241813, "reason": "chain_gather"}
+   e.g. aa+20 836.0s Elemental target.assist {"what": "attack", "aided": "chain_gather", "target": "Frostfang", "entry": 241874, "reason": "chain_gather"}
+   e.g. aa+20 1022.9s Arms target.assist {"what": "attack", "aided": "chain_gather", "target": "Frigid Mauler", "entry": 241872, "reason": "chain_gather"}
+   e.g. aa+20 135.7s Elemental target.assist {"what": "attack", "aided": "chain_gather", "target": "Spirit of Hunger", "entry": 245855, "reason": "chain_gather"}
+   e.g. aa+20 126.8s Arms target.assist {"what": "attack", "aided": "chain_gather", "target": "Curious Yearling", "entry": 241809, "reason": "chain_gather"}
+
+## set_aside
+   104 rows; by party {'aa+20': 25, 'ab+20': 12, 'ac+20': 4, 'ba+24': 4, 'bb+24': 8, 'bc+24': 3, 'ca+20': 18, 'cb+20': 30}
+   {'ground_ring': 104}
+   e.g. aa+20 62.2s Holy target.set_aside {"why": "ground_ring", "target": "Thornclaw Gatherer", "entry": 241813, "target_yd": 7.635258197784424, "other": "Territorial Matriarch", "other_entry": 241808}
+
+## external_wait
+   575 rows; by party {'aa+20': 78, 'ab+20': 73, 'ac+20': 73, 'ba+24': 29, 'bb+24': 184, 'bc+24': 54, 'ca+20': 35, 'cb+20': 49}
+   {"('own_defensive', 'deadly')": 356, "('group_cooldown', 'deadly')": 130, "('heal', 'deadly')": 73, "('own_defensive', 'asked')": 9, "('caster_falls', 'deadly')": 7}
+   e.g. aa+20 31.6s Subtlety controller.external_wait {"target": "Tethouaa", "why": "own_defensive", "need": "deadly", "driver_spell": 0, "projected_pct": -3.730010509490967, "cross_in_ms": 5703}
+   e.g. aa+20 167.2s Arms controller.external_wait {"target": "Gelveinaa", "why": "group_cooldown", "need": "deadly", "driver_spell": 1238687, "projected_pct": 9.349174499511719, "cross_in_ms": 4750}
+   e.g. aa+20 268.9s Elemental controller.external_wait {"target": "Gougloraa", "why": "heal", "need": "deadly", "driver_spell": 1238687, "projected_pct": -1.2029832601547241, "cross_in_ms": 2717}
+   e.g. aa+20 1337.0s Blood controller.external_wait {"target": "Kedrelaa", "why": "own_defensive", "need": "asked", "driver_spell": 0, "projected_pct": 99.52890014648438, "cross_in_ms": -1}
+   e.g. aa+20 954.1s Subtlety controller.external_wait {"target": "Tethouaa", "why": "caster_falls", "need": "deadly", "driver_spell": 1240280, "projected_pct": -49.66120529174805, "cross_in_ms": 5864}
+
+## external orders
+   417 rows; by party {'aa+20': 75, 'ab+20': 89, 'ac+20': 76, 'ba+24': 24, 'bb+24': 116, 'bc+24': 37}
+   {"(6940, 'issued', '')": 70, "(6940, 'accepted', '')": 70, "(6940, 'fired', '')": 65, "(6940, 'landed', '')": 65, "(1022, 'issued', '')": 39, "(1022, 'accepted', '')": 39, "(1022, 'fired', '')": 23, "(1022, 'landed', '')": 23, "(1022, 'cancelled', 'need_gone')": 11, "(1022, 'refused', 'cooldown')": 4, "(6940, 'cancelled', 'need_gone')": 3, "(6940, 'refused', 'busy')": 2, "(6940, 'fired', 'own')": 2, "(1022, 'cancelled', 'covered')": 1}
+   e.g. aa+20 54.5s Holy controller.order {"order_id": 66, "kind": "external", "bot": "Braevaa", "target_guid": 99, "target_entry": 0, "spell": 6940, "spell_name": "Blessing of Sacrifice", "state": "issued", "reason": "", "attempt": 0, "replaces": 0, "target": "Tethouaa", "need": "deadly", "need_age_ms": 210, "projected_pct": 100, "recovery_ms": 120000, "candidates": 1, "driver_spell": 0, "cross_in_ms": -1, "answers": false, "waited": "own_defensive"}
+   e.g. aa+20 54.5s Holy controller.order {"order_id": 66, "kind": "external", "bot": "Braevaa", "target_guid": 99, "target_entry": 0, "spell": 6940, "spell_name": "Blessing of Sacrifice", "state": "accepted", "reason": "", "attempt": 0, "replaces": 0, "target": "Tethouaa", "need": "deadly", "need_age_ms": 220, "projected_pct": 100, "recovery_ms": 120000, "candidates": 1, "driver_spell": 0, "cross_in_ms": -1, "answers": false, "waited": "own_defensive"}
+   e.g. aa+20 54.6s Holy controller.order {"order_id": 66, "kind": "external", "bot": "Braevaa", "target_guid": 99, "target_entry": 0, "spell": 6940, "spell_name": "Blessing of Sacrifice", "state": "fired", "reason": "", "attempt": 0, "replaces": 0, "target": "Tethouaa", "need": "deadly", "need_age_ms": 331, "projected_pct": 100, "recovery_ms": 120000, "candidates": 1, "driver_spell": 0, "cross_in_ms": -1, "answers": false, "waited": "own_defensive"}
+   e.g. aa+20 54.6s Holy controller.order {"order_id": 66, "kind": "external", "bot": "Braevaa", "target_guid": 99, "target_entry": 0, "spell": 6940, "spell_name": "Blessing of Sacrifice", "state": "landed", "reason": "", "attempt": 0, "replaces": 0, "target": "Tethouaa", "need": "deadly", "need_age_ms": 331, "projected_pct": 100, "recovery_ms": 120000, "candidates": 1, "driver_spell": 0, "cross_in_ms": -1, "answers": false, "waited": "own_defensive"}
+   e.g. aa+20 126.4s Holy controller.order {"order_id": 109, "kind": "external", "bot": "Braevaa", "target_guid": 97, "target_entry": 0, "spell": 1022, "spell_name": "Blessing of Protection", "state": "issued", "reason": "", "attempt": 0, "replaces": 0, "target": "Gelveinaa", "need": "deadly", "need_age_ms": 0, "projected_pct": -35.68137741088867, "recovery_ms": 240000, "candidates": 1, "driver_spell": 0, "cross_in_ms": 1900, "answers": true, "waited": ""}
+   e.g. aa+20 126.4s Holy controller.order {"order_id": 109, "kind": "external", "bot": "Braevaa", "target_guid": 97, "target_entry": 0, "spell": 1022, "spell_name": "Blessing of Protection", "state": "accepted", "reason": "", "attempt": 0, "replaces": 0, "target": "Gelveinaa", "need": "deadly", "need_age_ms": 10, "projected_pct": -35.68137741088867, "recovery_ms": 240000, "candidates": 1, "driver_spell": 0, "cross_in_ms": 1890, "answers": true, "waited": ""}
+
+## Stoneform 20594 / Shadowmeld 58984
+   925 rows; by party {'aa+20': 182, 'ab+20': 224, 'ac+20': 174, 'ba+24': 58, 'bb+24': 192, 'bc+24': 95}
+   {'(20594, None, None)': 348, "(20594, None, 'fired')": 116, "(20594, 'removed', None)": 95, "(20594, None, 'landed')": 94, "(20594, None, 'issued')": 92, "(20594, None, 'accepted')": 92, '(58984, None, None)': 44, "(20594, None, 'missed')": 22, "(20594, 'nothing', None)": 22}
+   e.g. aa+20 30.0s Elemental cooldown.cast {"spell": 20594, "line": 73, "haste": false, "opener": false, "cooldown_ms": 120000, "encounter": false, "in_combat": true, "target_entry": 0, "victim_entry": 0}
+   e.g. aa+20 30.0s Elemental controller.order {"order_id": 46, "kind": "dispel", "bot": "Gougloraa", "target_guid": 98, "target_entry": 0, "spell": 20594, "spell_name": "Stoneform", "state": "fired", "reason": "", "attempt": 0, "replaces": 0, "target": "Gougloraa", "aura": 1238439, "aura_caster": 64, "dispel_type": 11, "tier": 2, "need_age_ms": 81, "loss_pct": 165.383056640625, "lowered_pct": 0, "candidates": 1}
+   e.g. aa+20 30.0s Elemental dispel.cast {"app": 2, "dispeller": "Gougloraa", "dispeller_guid": 98, "spell": 20594, "target": "Gougloraa", "target_guid": 98, "aura": 1238439, "result": "removed", "order_id": 46, "triggered": 0, "since_applied_ms": 91}
+   e.g. aa+20 30.0s Elemental controller.order {"order_id": 46, "kind": "dispel", "bot": "Gougloraa", "target_guid": 98, "target_entry": 0, "spell": 20594, "spell_name": "Stoneform", "state": "landed", "reason": "", "attempt": 0, "replaces": 0, "target": "Gougloraa", "aura": 1238439, "aura_caster": 64, "dispel_type": 11, "tier": 2, "need_age_ms": 81, "loss_pct": 165.383056640625, "lowered_pct": 0, "candidates": 1}
+   e.g. aa+20 29.9s Elemental controller.order {"order_id": 46, "kind": "dispel", "bot": "Gougloraa", "target_guid": 98, "target_entry": 0, "spell": 20594, "spell_name": "Stoneform", "state": "issued", "reason": "", "attempt": 0, "replaces": 0, "target": "Gougloraa", "aura": 1238439, "aura_caster": 64, "dispel_type": 11, "tier": 2, "need_age_ms": 0, "loss_pct": 165.383056640625, "lowered_pct": 0, "candidates": 1}
+   e.g. aa+20 29.9s Elemental controller.order {"order_id": 46, "kind": "dispel", "bot": "Gougloraa", "target_guid": 98, "target_entry": 0, "spell": 20594, "spell_name": "Stoneform", "state": "accepted", "reason": "", "attempt": 0, "replaces": 0, "target": "Gougloraa", "aura": 1238439, "aura_caster": 64, "dispel_type": 11, "tier": 2, "need_age_ms": 10, "loss_pct": 165.383056640625, "lowered_pct": 0, "candidates": 1}
+
+## capacity decide
+   85 rows; by party {'aa+20': 10, 'ab+20': 12, 'ac+20': 15, 'ba+24': 7, 'bb+24': 14, 'bc+24': 6, 'ca+20': 11, 'cb+20': 10}
+   {"('capacity', 'chosen')": 50, "('full', 'chosen')": 19, "('forced', 'forced')": 16}
+   e.g. aa+20 7.3s Blood pull.capacity {"chosen": 9, "route_pulls": "1.0,2.0,3.0", "reason": "capacity", "proj_draw_s": 13, "proj_death_chance": 0.3092838423188933, "tank_spec": 250, "healer_spec": 65, "refused": "4.0:241813,241813,241814:chance_42%_over_40%_damage 5.0:241814,241813,241813:behind"}
+   e.g. aa+20 594.4s Blood pull.capacity {"chosen": 16, "route_pulls": "10.0,11.0,12.0,13.0,14.0,15.0", "reason": "full", "proj_draw_s": 11.046204090118408, "proj_death_chance": 0.29579152849916396, "tank_spec": 250, "healer_spec": 65, "refused": ""}
+   e.g. aa+20 1099.3s Blood pull.capacity {"chosen": 3, "route_pulls": "27.0", "reason": "forced", "proj_draw_s": 17.480875000000005, "proj_death_chance": 0.3849905502929196, "tank_spec": 250, "healer_spec": 65, "refused": "28.0:250478:chance_89%_over_32%_damage"}
+
+## capacity outcome
+   79 rows; by party {'aa+20': 10, 'ab+20': 11, 'ac+20': 15, 'ba+24': 5, 'bb+24': 13, 'bc+24': 5, 'ca+20': 10, 'cb+20': 10}
+   {'kill': 45, 'overlapped': 29, 'reset': 5}
+   e.g. aa+20 88.2s Blood pull.capacity {"result": "outcome", "chain": 1010, "seq": 2, "outcome": "kill", "chosen": 3, "ceiling": 6, "alive": 0, "fight_s": 42.27, "draw_s": 2.058, "kill_from_stand_s": 26.104, "proj_kill_s": 51.5, "proj_draw_s": 14.028666666666668, "proj_survival_s": -1, "proj_death_chance": 0.28213778018889535, "members": "Tethouaa:d:inf:90:inf Gougloraa:d:inf:84:inf Gelveinaa:d:inf:88:inf Braevaa:h:inf:80:inf Kedrelaa:t:inf:99:inf ", "inf
+   e.g. aa+20 41.0s Blood pull.capacity {"result": "outcome", "chain": 1010, "seq": 1, "outcome": "overlapped", "chosen": 9, "ceiling": 15, "alive": 7, "fight_s": 28.227, "proj_kill_s": 57, "tank_min_pct": 95.98707580566406}
+   e.g. aa+20 826.7s Blood pull.capacity {"result": "outcome", "chain": 1160, "seq": 5, "outcome": "reset", "chosen": 20, "ceiling": 22, "alive": 5, "fight_s": 86.886, "draw_s": -1, "proj_kill_s": 76, "proj_draw_s": 16.08857536315918, "proj_survival_s": -1, "proj_death_chance": 0.35195558365151114, "members": "Tethouaa:d:inf:88:inf Gougloraa:d:inf:50:inf Gelveinaa:d:inf:80:inf Braevaa:h:inf:81:inf Kedrelaa:t:inf:35:inf ", "inflow": 109722.15580088587, "proj
+
+## party_spikes / spikes-
+   33 rows; by party {'aa+20': 8, 'ab+20': 5, 'ac+20': 4, 'ba+24': 3, 'bb+24': 6, 'bc+24': 3, 'ca+20': 3, 'cb+20': 1}
+   {"('decide', 'capacity')": 12, "('refused', '35:party_spikes')": 7, "('refused', '8:party_spikes')": 5, "('refused', '7:party_spikes')": 5, "('refused', '33:party_spikes')": 3, "('refused', '11:party_spikes')": 1}
+   e.g. aa+20 100.5s Blood pull.capacity {"result": "decide", "chain": 1060, "seq": 3, "key_level": 20, "candidates": "7p:54.5/inf/22%+ 11p:80.0/0.0d/100%spikes- ", "chosen": 6, "beside": 1, "ceiling": 9, "gather_max": 0, "pulls_taken": 1, "pulls_total": 2, "route_pulls": "6.0", "reason": "capacity", "forced": false, "proj_kill_s": 54.5, "proj_summoned": 2, "proj_draw_s": 11.036, "proj_survival_s": -1, "proj_death_chance": 0.223090136088822, "max_death_chan
+   e.g. aa+20 1697.8s Blood pull.leftover {"result": "refused", "why": "35:party_spikes", "pull_n": 20, "creatures": 3, "beside": 5, "beside_yd": 48.14393997192383, "proj_kill_s": 65, "proj_survival_s": 0, "healer_mana_pct": 98.6343994140625, "tank_hp_pct": 100, "lowest_hp_pct": 100, "off_tank": 0, "not_fighting": 0}
+   e.g. ab+20 231.2s Blood pull.leftover {"result": "refused", "why": "8:party_spikes", "pull_n": 6, "creatures": 6, "beside": 5, "beside_yd": 79.8769302368164, "proj_kill_s": 69.5, "proj_survival_s": 0, "healer_mana_pct": 89.56079864501953, "tank_hp_pct": 100, "lowest_hp_pct": 99.99999237060547, "off_tank": 0, "not_fighting": 0}
+   e.g. ba+24 368.2s Blood pull.leftover {"result": "refused", "why": "7:party_spikes", "pull_n": 11, "creatures": 5, "beside": 4, "beside_yd": 85.94776916503906, "proj_kill_s": 94, "proj_survival_s": 0, "healer_mana_pct": 100, "tank_hp_pct": 99.99999237060547, "lowest_hp_pct": 99.69750213623047, "off_tank": 0, "not_fighting": 0}
+   e.g. aa+20 1680.7s Blood pull.leftover {"result": "refused", "why": "33:party_spikes", "pull_n": 19, "creatures": 4, "beside": 3, "beside_yd": 47.935848236083984, "proj_kill_s": 65, "proj_survival_s": 0, "healer_mana_pct": 99.63040161132812, "tank_hp_pct": 100, "lowest_hp_pct": 99.96405792236328, "off_tank": 0, "not_fighting": 0}
+   e.g. ca+20 256.7s Brewmaster pull.leftover {"result": "refused", "why": "11:party_spikes", "pull_n": 5, "creatures": 3, "beside": 8, "beside_yd": 84.52980041503906, "proj_kill_s": 88, "proj_survival_s": 0, "healer_mana_pct": 71.86742401123047, "tank_hp_pct": 100, "lowest_hp_pct": 99.99999237060547, "off_tank": 0, "not_fighting": 0}
+
+## way round
+   477 rows; by party {'aa+20': 60, 'ab+20': 86, 'ac+20': 69, 'ba+24': 20, 'bb+24': 103, 'bc+24': 4, 'ca+20': 38, 'cb+20': 97}
+   {'clear': 161, 'hold': 86, 'trail': 71, 'round': 66, 'back': 23, 'walked': 22, 'moved': 12, 'walks_on': 11, 'walked_end': 8, 'gave_up': 8, 'into': 4, 'attacked': 2, 'errand': 1, 'floor': 1, 'hold_pocket': 1}
+   e.g. aa+20 328.5s Subtlety way.round {"result": "clear", "walk": "point", "spawn_id": 0, "entry": 0, "patrol": false, "radius_yd": 0, "at_yd": 0, "creature_yd": -1, "goal_x": 4195.60400390625, "goal_y": -5147.76953125, "way_x": 4195.8154296875, "way_y": -5150.5341796875, "in_combat": false, "ms": 817}
+   e.g. aa+20 229.2s Arms way.round {"result": "hold", "walk": "point", "spawn_id": 11000565, "entry": 245855, "patrol": true, "radius_yd": 19.5, "at_yd": 7, "creature_yd": 26.42734718322754, "goal_x": 4178.46142578125, "goal_y": -5128.06591796875, "way_x": 4180.6640625, "way_y": -5116.5224609375, "in_combat": true, "ms": 1424}
+   e.g. aa+20 327.7s Subtlety way.round {"result": "trail", "walk": "point", "spawn_id": 11000580, "entry": 241816, "patrol": false, "radius_yd": 18.950000762939453, "at_yd": 9, "creature_yd": 20.056467056274414, "goal_x": 4195.60400390625, "goal_y": -5147.76953125, "way_x": 4195.8154296875, "way_y": -5150.5341796875, "in_combat": false, "ms": 0}
+   e.g. aa+20 228.1s Elemental way.round {"result": "round", "walk": "point", "spawn_id": 11000565, "entry": 245855, "patrol": true, "radius_yd": 19.5, "at_yd": 27, "creature_yd": 41.585445404052734, "goal_x": 4225.2314453125, "goal_y": -5177.84130859375, "way_x": 4162.31298828125, "way_y": -5122.7255859375, "in_combat": true, "ms": 1}
+   e.g. aa+20 227.7s Arms way.round {"result": "back", "walk": "point", "spawn_id": 11000565, "entry": 245855, "patrol": true, "radius_yd": 19.5, "at_yd": 2, "creature_yd": 20.669384002685547, "goal_x": 4178.46142578125, "goal_y": -5128.06591796875, "way_x": 4181.19482421875, "way_y": -5115.02197265625, "in_combat": true, "ms": 0}
+   e.g. aa+20 326.8s Elemental way.round {"result": "walked", "walk": "point", "spawn_id": 11000518, "entry": 245855, "patrol": false, "radius_yd": 18.5, "at_yd": 3, "creature_yd": 21.051916122436523, "goal_x": 4269.39306640625, "goal_y": -5090.021484375, "way_x": 4194.64697265625, "way_y": -5142.3544921875, "in_combat": false, "ms": 5233}
+
+## move_ability
+   2449 rows; by party {'aa+20': 324, 'ab+20': 345, 'ac+20': 351, 'ba+24': 78, 'bb+24': 327, 'bc+24': 130, 'ca+20': 467, 'cb+20': 427}
+   {"('chase', 'ok', 100)": 307, "('chase', 'ok', 36554)": 227, "('chase', 'ok', 190784)": 108, "('move', 'ok', 58875)": 106, "('chase', 'ok', 195457)": 91, "('gather', 'ok', 109132)": 88, "('move', 'ok', 190784)": 85, "('chase', 'ok', 2983)": 85, "('travel', 'ok', 2645)": 83, "('move', 'ok', 6544)": 63, "('travel', 'ok', 6544)": 55, "('gather', 'ok', 48265)": 50, "('chase', 'refused', 100)": 50, "('move', 'ok', 195457)": 46, "('chase', 'ok', 6544)": 39, "('move', 'ok', 2983)": 38, "('move', 'ok', 36554)": 38, "('hazard_escape', 'ok', 195457)": 38, "('travel', 'ok', 48265)": 37, "('hazard_escape', 'ok', 6544)": 37, "('move', 'ok', 2645)": 32, "('travel', 'ok', 2983)": 31, "('chase', 'ok', 252216)": 30, "('move', 'ok', 100)": 28}
+   e.g. aa+20 48.1s Arms encounter.move_ability {"spell": 100, "name": "Charge", "kind": "target_charge", "why": "chase", "walk_yd": 24.514392852783203, "urgent": false, "victim_out_of_reach": true, "tank": false, "result": "ok", "cast_result": 0, "pace": "", "heels": 0, "pack": 0, "regroup": false}
+   e.g. aa+20 37.0s Subtlety encounter.move_ability {"spell": 36554, "name": "Shadowstep", "kind": "target_charge", "why": "chase", "walk_yd": 22.415935516357422, "urgent": false, "victim_out_of_reach": true, "tank": false, "result": "ok", "cast_result": 0, "pace": "", "heels": 0, "pack": 0, "regroup": false}
+   e.g. aa+20 46.6s Holy encounter.move_ability {"spell": 190784, "name": "Divine Steed", "kind": "self_speed", "why": "chase", "walk_yd": 42.210227966308594, "urgent": false, "victim_out_of_reach": true, "tank": false, "result": "ok", "cast_result": 0, "pace": "", "heels": 0, "pack": 0, "regroup": false}
+   e.g. aa+20 206.1s Elemental encounter.move_ability {"spell": 58875, "name": "Spirit Walk", "kind": "self_speed", "why": "move", "walk_yd": 33.28787612915039, "urgent": false, "victim_out_of_reach": false, "tank": false, "result": "ok", "cast_result": 0, "pace": "", "heels": 0, "pack": 0, "regroup": false}
+   e.g. ca+20 16.6s Outlaw encounter.move_ability {"spell": 195457, "name": "Grappling Hook", "kind": "point_leap", "why": "chase", "walk_yd": 32.848873138427734, "urgent": false, "victim_out_of_reach": true, "tank": false, "result": "ok", "cast_result": 0, "pace": "", "heels": 0, "pack": 0, "regroup": false}
+   e.g. ca+20 8.2s Brewmaster encounter.move_ability {"spell": 109132, "name": "Roll", "kind": "forward_teleport", "why": "gather", "walk_yd": 61.56608200073242, "urgent": false, "victim_out_of_reach": true, "tank": true, "result": "ok", "cast_result": 0, "pace": "walk_out", "heels": 0, "pack": 0, "regroup": false}
+
+## knockback
+   463 rows; by party {'aa+20': 71, 'ab+20': 87, 'ac+20': 102, 'bb+24': 68, 'ca+20': 69, 'cb+20': 66}
+   {'0': 189, '1297794': 182, '1235125': 91, '1235641': 1}
+   e.g. aa+20 1391.7s Holy knockback.started {"spell": 0, "origin_x": 4574.1064453125, "origin_y": -5187.85205078125, "origin_z": 52.183143615722656, "speed_xy": 4, "speed_z": 2, "from_x": 4578.0068359375, "from_y": -5181.4423828125, "from_z": 52.183143615722656, "to_x": 4578.630859375, "to_y": -5180.41748046875, "to_z": 52.183143615722656, "ballistic": true, "flight_s": 0.30000001192092896}
+   e.g. aa+20 1951.1s Elemental knockback.started {"spell": 1297794, "origin_x": 5009.01025390625, "origin_y": -4846.830078125, "origin_z": -23.410839080810547, "speed_xy": 10, "speed_z": 10, "from_x": 5000.2626953125, "from_y": -4845.83984375, "from_z": -23.410839080810547, "to_x": 4989.33251953125, "to_y": -4844.6025390625, "to_z": -23.410837173461914, "ballistic": true, "flight_s": 1.100000023841858}
+   e.g. aa+20 490.6s Elemental knockback.started {"spell": 1235125, "origin_x": 4246.5, "origin_y": -5240.89990234375, "origin_z": 108.95680236816406, "speed_xy": 20, "speed_z": 10, "from_x": 4240.0419921875, "from_y": -5247.35791015625, "from_z": 108.95680236816406, "to_x": 4224.48583984375, "to_y": -5262.9140625, "to_z": 108.88569641113281, "ballistic": true, "flight_s": 1.100000023841858}
+   e.g. aa+20 1481.4s Subtlety knockback.started {"spell": 1235641, "origin_x": 4594.09619140625, "origin_y": -5188.59765625, "origin_z": 52.183143615722656, "speed_xy": 10, "speed_z": 10, "from_x": 4597.30859375, "from_y": -5190.8701171875, "from_z": 52.183143615722656, "to_x": 4606.28857421875, "to_y": -5197.22265625, "to_z": 52.183143615722656, "ballistic": true, "flight_s": 1.100000023841858}
+
+## block_plan
+   744 rows; by party {'aa+20': 151, 'ab+20': 155, 'ac+20': 246, 'ca+20': 96, 'cb+20': 96}
+   {'block_plan': 264, 'block_clear': 143, 'block': 135, 'block_end': 135, 'block_wait': 67}
+   e.g. aa+20 1976.1s Elemental avoid.hazard {"what": "block_plan", "listed": 6, "moving": 0, "prepared": 6, "waiting": 0, "runners": 0, "blockers": 5, "takers": "95 1.9s 98%, 95 3.1s 97%, 95 4.0s 95%, 95 4.5s 93%, 95 5.8s 92%, 95 7.4s 90%", "members": "99 65% hit 13%, 98 59% hit 25%, 97 62% hit 20%, 96 57% hit 28%, 95 first held 100% hit 2%"}
+   e.g. aa+20 1983.1s Elemental avoid.hazard {"what": "block_clear", "entry": 247301, "target_entry": 246409, "spot_x": 4977.59765625, "spot_y": -4837.4013671875, "travel_yd": 5.094750881195068, "target_yd": 19.307331085205078, "shares": 0, "in_way": false, "blockers": 5}
+   e.g. aa+20 1986.3s Blood avoid.hazard {"what": "block", "entry": 247301, "target_entry": 246409, "aura_id": 1243002, "spot_x": 4996.50244140625, "spot_y": -4843.759765625, "travel_yd": 0, "bot_sec": 0, "charger_sec": 1.563281774520874, "target_yd": 0.7002833485603333, "late": false, "shares": 6, "hp_pct": 100, "chargers": 6, "blockers": 5}
+   e.g. aa+20 1987.3s Blood avoid.hazard {"what": "block_end", "why": "next", "entry": 247301, "target_entry": 246409, "aura_id": 1243002, "charger_yd": 15.56796932220459, "charger_moving": true, "assignments": 95}
+   e.g. aa+20 1982.2s Blood avoid.hazard {"what": "block_wait", "entry": 247301, "target_entry": 246409, "spot_x": 4993.0205078125, "spot_y": -4842.888671875, "travel_yd": 0, "target_yd": 2.9377777576446533, "shares": 4, "in_way": false, "blockers": 5}
+
+## hazard rows
+   18593 rows; by party {'aa+20': 3075, 'ab+20': 3030, 'ac+20': 4085, 'ba+24': 234, 'bb+24': 2232, 'bc+24': 394, 'ca+20': 2643, 'cb+20': 2900}
+   {'reach_seen': 6323, 'ground': 4482, 'clear': 4013, 'strike_landed': 955, 'carried': 484, 'block_plan': 264, 'spot_blocked': 227, 'root_held': 213, 'root_ended': 213, 'carried_end': 212, 'stand_ground': 182, 'least_bad': 148, 'block_clear': 143, 'block': 135, 'block_end': 135, 'cancel_cast': 130, 'front_arc': 100, 'strike_stopped': 79, 'block_wait': 67, 'finish_cast': 64, 'stay_for_prison': 7, 'no_spot': 6, 'carried_no_spot': 4, 'carried_least_bad': 4}
+   e.g. aa+20 1352.1s Elemental avoid.hazard {"what": "reach_seen", "entry": 244696, "source_guid": "Creature-0-1-2825-0-244696-0000000370", "radius": 2.5, "casting": 0, "first": true, "yd": 31.703289031982422, "friendly": false}
+   e.g. aa+20 24.5s Subtlety avoid.hazard {"what": "ground", "source": "Rotten Ground", "spell": "Rotten Ground", "spell_id": 1297701, "trigger_spell_id": 0, "reach_entry": 0, "aura_spell_id": 0, "aura_trigger_spell_id": 0, "radius": 2.5, "point": false, "hazard_x": 4325.9462890625, "hazard_y": -5025.267578125, "hazard_yd": 2.4504454135894775, "close": "", "rooted": false, "late": false, "cast_left_ms": -1, "path_yd": 3.0019588470458984, "budget_yd": -1, "ch
+   e.g. aa+20 24.7s Subtlety avoid.hazard {"what": "clear"}
+   e.g. aa+20 900.9s Elemental avoid.hazard {"what": "strike_landed", "spell_id": 1240280, "source_guid": "Creature-0-1-2825-0-241869-000000011A", "edge_yd": 1.9220808744430542, "held": false, "free_ms": 113, "escaping": false, "moving": true}
+   e.g. aa+20 891.8s Holy avoid.hazard {"what": "carried", "spell_id": 1239860, "spell": "Cryo Surge", "area_spell_id": 1239871, "radius": 4, "remaining_ms": 9990, "chosen": "ring", "candidates": 168, "safe": 87, "spot_x": 4465.9892578125, "spot_y": -5489.4130859375, "spot_z": 96.95689392089844, "travel_yd": 3.9997968673706055, "max_travel_yd": 83.24120330810547, "nearest_member_yd": 8.92839527130127, "nearest_member_now_yd": 5.381896018981934, "anchor": 
+   e.g. aa+20 1976.1s Elemental avoid.hazard {"what": "block_plan", "listed": 6, "moving": 0, "prepared": 6, "waiting": 0, "runners": 0, "blockers": 5, "takers": "95 1.9s 98%, 95 3.1s 97%, 95 4.0s 95%, 95 4.5s 93%, 95 5.8s 92%, 95 7.4s 90%", "members": "99 65% hit 13%, 98 59% hit 25%, 97 62% hit 20%, 96 57% hit 28%, 95 first held 100% hit 2%"}
+
+## strike_landed inside
+   3 rows; by party {'aa+20': 1, 'ca+20': 1, 'cb+20': 1}
+   {"(1240280, 'free>=1.5s')": 1, "(1240280, 'free<1.5s')": 1, "(1240280, 'held')": 1}
+   e.g. aa+20 998.4s Elemental avoid.hazard {"what": "strike_landed", "spell_id": 1240280, "source_guid": "Creature-0-1-2825-0-241869-000000011A", "edge_yd": -2.392165184020996, "held": false, "free_ms": 39422, "escaping": true, "moving": false}
+   e.g. ca+20 1148.4s Restoration avoid.hazard {"what": "strike_landed", "spell_id": 1240280, "source_guid": "Creature-0-1-2825-0-241869-000000012F", "edge_yd": -8.748374938964844, "held": false, "free_ms": 235, "escaping": true, "moving": false}
+   e.g. cb+20 944.8s Restoration avoid.hazard {"what": "strike_landed", "spell_id": 1240280, "source_guid": "Creature-0-1-2825-0-241869-000000011A", "edge_yd": -4.356357574462891, "held": true, "free_ms": -1, "escaping": true, "moving": false}
+
+## tag_redirect
+   0 rows; by party {}
+   {}
+
+## defensive_hit
+   847 rows; by party {'aa+20': 97, 'ab+20': 134, 'ac+20': 114, 'ba+24': 37, 'bb+24': 236, 'bc+24': 56, 'ca+20': 78, 'cb+20': 95}
+   {"(1238687, 'lived', 'uncovered')": 116, "(1234681, 'lived', 'uncovered')": 97, "(1297797, 'lived', 'uncovered')": 94, "(1235656, 'lived', 'uncovered')": 78, "(1238687, 'lived', 'none')": 64, "(1234734, 'lived', 'uncovered')": 60, "(1297797, 'lived', 'none')": 46, "(1234681, 'lived', 'none')": 44, "(1238687, 'lived', 'covered')": 23, "(1235125, 'lived', 'none')": 19, "(1240280, 'lived', 'uncovered')": 18, "(1235658, 'lived', 'uncovered')": 16, "(1246957, 'lived', 'none')": 14, "(1235656, 'lived', 'none')": 13, "(1235658, 'lived', 'none')": 12, "(1234734, 'lived', 'none')": 11, "(1240280, 'lived', 'none')": 10, "(1235125, 'lived', 'uncovered')": 10, "(1297797, 'lived', 'covered')": 9, "(1246957, 'lived', 'uncovered')": 9, "(1238687, 'died', 'none')": 8, "(1235656, 'lived', 'covered')": 6, "(1246957, 'lived', 'covered')": 6, "(1235658, 'lived', 'covered')": 5}
+   e.g. aa+20 244.2s Elemental controller.defensive_hit {"member": "Gougloraa", "caster_guid": 187, "driver_spell": 1238687, "projected_pct": -20.675756454467773, "lowest_pct": 63.50321578979492, "died": false, "covered": false, "own_standing": false, "no_defensive": false, "none_why": "", "orders": 1, "order_id": 187, "order_state": "missed", "order_reason": "no_outcome", "spell": 51490, "fired_lead_ms": 65, "predicted_for_ms": 846, "last_seen_before_land_ms": 35}
+   e.g. aa+20 452.6s Subtlety controller.defensive_hit {"member": "Tethouaa", "caster_guid": 243, "driver_spell": 1234681, "projected_pct": -28.319808959960938, "lowest_pct": 92.62113189697266, "died": false, "covered": false, "own_standing": false, "no_defensive": false, "none_why": "", "orders": 1, "order_id": 305, "order_state": "landed", "order_reason": "", "spell": 1966, "fired_lead_ms": 1492, "predicted_for_ms": 5858, "last_seen_before_land_ms": 10}
+   e.g. aa+20 1958.2s Elemental controller.defensive_hit {"member": "Gougloraa", "caster_guid": 809, "driver_spell": 1297797, "projected_pct": -183.16427612304688, "lowest_pct": 54.63431930541992, "died": false, "covered": false, "own_standing": false, "no_defensive": false, "none_why": "", "orders": 1, "order_id": 1236, "order_state": "cancelled", "order_reason": "need_gone", "spell": 51490, "fired_lead_ms": 0, "predicted_for_ms": 5784, "last_seen_before_land_ms": 4973}
+   e.g. aa+20 1392.7s Subtlety controller.defensive_hit {"member": "Tethouaa", "caster_guid": 107, "driver_spell": 1235656, "projected_pct": -30.247699737548828, "lowest_pct": 94.15161895751953, "died": false, "covered": false, "own_standing": false, "no_defensive": false, "none_why": "", "orders": 1, "order_id": 927, "order_state": "landed", "order_reason": "", "spell": 1966, "fired_lead_ms": 1497, "predicted_for_ms": 5884, "last_seen_before_land_ms": 1597}
+   e.g. aa+20 299.0s Holy controller.defensive_hit {"member": "Braevaa", "caster_guid": 200, "driver_spell": 1238687, "projected_pct": -1.6358201503753662, "lowest_pct": 68.03881072998047, "died": false, "covered": false, "own_standing": false, "no_defensive": true, "none_why": "498:not_ready(33886) 642:not_ready(178133)", "orders": 0, "order_id": 0, "order_state": "", "order_reason": "", "spell": 0, "fired_lead_ms": 0, "predicted_for_ms": 806, "last_seen_before_land
+   e.g. aa+20 434.8s Subtlety controller.defensive_hit {"member": "Tethouaa", "caster_guid": 243, "driver_spell": 1234734, "projected_pct": 0, "lowest_pct": 99.92745971679688, "died": false, "covered": false, "own_standing": false, "no_defensive": false, "none_why": "", "orders": 1, "order_id": 295, "order_state": "landed", "order_reason": "", "spell": 1966, "fired_lead_ms": 1493, "predicted_for_ms": 5859, "last_seen_before_land_ms": 1564}
+
+## Slayer's Strike
+   2894 rows; by party {'aa+20': 396, 'ab+20': 423, 'ac+20': 472, 'ba+24': 103, 'bb+24': 591, 'bc+24': 143, 'ca+20': 393, 'cb+20': 373}
+   {'445579': 2894}
+   e.g. aa+20 20.3s Arms damage.done {"spell": 445579, "target": "Thornclaw Gatherer", "target_guid": "Creature-0-1-2825-0-241813-0000000028", "target_entry": 241813, "amount": 52636, "kind": "spell", "killed": false, "crit": false}
+
+## reflected
+   0 rows; by party {}
+   {}
+
+## open_refused / let_go / straggler_left / member_to_puller
+   95 rows; by party {'aa+20': 22, 'ab+20': 18, 'ac+20': 18, 'ba+24': 4, 'bb+24': 7, 'bc+24': 4, 'ca+20': 15, 'cb+20': 7}
+   {"('member_to_puller', None, True)": 56, "('member_to_puller', None, False)": 36, "('straggler_left', None, None)": 3}
+   e.g. aa+20 63.0s Holy pull.chain {"result": "member_to_puller", "chain": 1010, "entry": 241813, "spawn_id": 11000558, "creature_yd": 32.06312942504883, "attackers": 1, "held": true, "puller_yd": 16.80191993713379, "leg_yd": 12.801921844482422, "hp_pct": 100}
+   e.g. aa+20 209.0s Arms pull.chain {"result": "member_to_puller", "chain": 1073741833, "entry": 241814, "spawn_id": 11000535, "creature_yd": 2.8285398483276367, "attackers": 1, "held": false, "puller_yd": 49.16008377075195, "leg_yd": 20, "hp_pct": 100}
+   e.g. aa+20 132.4s Blood pull.chain {"result": "straggler_left", "chain": 1060, "left": 1, "seconds": 5.592}

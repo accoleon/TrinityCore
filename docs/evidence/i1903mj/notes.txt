@@ -1,0 +1,28 @@
+i1903mj, run notes (build 4e9c0cc22f70, run_id 3; seconds count from each party's keystone).
+1. ba and bc (+24) never reach The Hoardmonger. From 548 s (ba) and 759 s (bc) the tank walks between two gathering spawns for the rest
+   of the key. ba: 11000498 and 11000479; bc: 11000498 and 11000458. Two rules together:
+   a. BotDungeonMgrMoveGate.cpp:834-837: the puller calls SetInCombatWith(target) as soon as it is within Bot.Dungeon.PullRange (60 yd).
+      ba 449.0 s: rotation.engage Curious Yearling 11000525 at 59.8 yd; pull stand patrol_moves (Spirit 11000565) walks the tank back
+      (owner.refused start_attack 50 times); 460.8 s: pull gave_up never_engaged. bc 416.6 s: 59.5 yd, 422.7 s gave_up engaged_elsewhere.
+      The reference is not taken back: `.bots combat Kedrelba` 600 s later: "1 PvE references, Curious Yearling 241809 ... alive 1 at 117.5 yd".
+      The creature stands at its place with full health, has no threat list entry, and never evades.
+   b. BotGateOrders.cpp:547-553 (WantedOf) counts the puller's own open use order (Gate.Alone, set at :271) as Taken. The use hop is refused
+      while the bot is in combat (BotTravelMgr.cpp:2627, reason Combat), CarryOutUse writes no row for that reason, the order stays open,
+      ChooseSpawn (:950-975) leaves the spawn out and picks the next one. Same at the next. GATE_MAX_MS opens another round.
+   Not corrected in the run: it does not stop the keys at their start.
+2. Off-route Spirits: ab 11000593 at 131 s (detour of pull 6), bb and bc 11000504 at 77 s, ba 11000504 at 156 s, ab 11000565 on route pull 7 at 213 s
+   (wipe at 278 s: two Spirits and three effigies). ab: stand_plan clear at 195.4 s, patrol_moves found it 1.7 s before 11000565 joined.
+3. +24 takes route pull 1 alone, then 2 and 3 forced: chance 42-44% and 48-54% over the 40%/32% limits; the tank's lowest health in those
+   fights 84-100%.
+4. Poison Spear Volley 1247030 (ac 1660 s, cb 1775 s, bb 2289 s with Primal Echo 1246957). BotAIHazard.cpp:1553-1556: inFlight = sameSpot and the
+   active generator is a POINT one. ac: strafe_for_cast at 1659.60 s replaced the escape by its own point walk; at 1659.88 s the same escape spot
+   was picked, no steer.leg was issued, and the shaman went from (4649.9,-4899.5) to (4651.6,-4900.2), away from its spot (4647.1,-4898.5).
+   cb: the escape ended "clear" at 1773.14 s, take_spot_behind put the druid back, the next marker was first read 0.13 s before it landed.
+5. Nalorakk wipe of ac, 2267 s. Forceful Slam 1297797 at [2590945] "hits 0: none" with the tank 0.6 yd from its centre (soak order landed);
+   Zul'jarra screams, the Fury downs her, she does not leap, the next Onslaught has no barrier ("Defensive Stance down: behind the barrier: none", 3 hits).
+   1 of 35 Slams. Why the target search was empty: not traced.
+6. Crash after the keys: 40 `.bots delete` with bb in combat with Nalorakk. BotAfterTankOrders::Plan read members.front() of an empty list.
+   Corrected in a3bdd390a1e. The second delete ran without a fight, so the correction is built and booted but the crash was not replayed.
+7. Spirit of Hunger deaths of ab at 444-505 s: the party ran back after the wipe past 11000504 (spawn 0x3D), and the released members met it.
+8. world_tick: worst tick of a minute above 200 ms in five windows, 1797981733-1797981981 (0.25, 1.58, 0.71, 1.72, 0.28 s); bot_sessions_loop and
+   map 1 ai_update (bots outside the dungeon) lead them. p99 16 ms median.
