@@ -277,6 +277,15 @@ namespace BotCrossRules
     enum class HopEnd : uint8 { Open, Crossed, TimedOut };
     constexpr HopEnd HopEndOf(float toFar, bool timeUp) { return toFar <= ARRIVE_YD ? HopEnd::Crossed : timeUp ? HopEnd::TimedOut : HopEnd::Open; }
 
+    /// How far past the length of its link a member in a hop may stand from the link's mouths.
+    constexpr float ELSEWHERE_YD = 40.0f;
+    /// Whether something else took the member away (a teleport, a summon): the walk back to the link would start from another part of
+    /// the map. A member that waits for the server's script after the use (\a used) is that script's to move.
+    constexpr bool TakenElsewhere(bool used, float toNear, float toFar, float mouthToFar)
+    {
+        return !used && toNear > mouthToFar + ELSEWHERE_YD && toFar > mouthToFar + ELSEWHERE_YD;
+    }
+
     /// Whether the hop's first leg is walked: a swim hop's at the surface point (\a toNear3d, never on the bed below it), any
     /// other's within half a yard of the near mouth or once the bot stands no farther from the far mouth than the near mouth does.
     constexpr bool FirstLegDone(bool swim, float toNear3d, float toNear2d, float toFar2d, float mouthToFar2d)

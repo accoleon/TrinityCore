@@ -40,7 +40,9 @@ enum HoardmongerSpells
     SPELL_TOXIC_SPORES              = 1234846,
     SPELL_RAVENOUS_BELLOW           = 1234681,
     SPELL_EARTHSHATTER_SLAM         = 1234021,
-    SPELL_RESOURCEFUL_MEASURES      = 1235072,
+    SPELL_RESOURCEFUL_MEASURES_MEAT = 1235072,
+    SPELL_RESOURCEFUL_MEASURES_BONE = 1235075,
+    SPELL_RESOURCEFUL_MEASURES_MUSHROOM = 1235076,
     SPELL_BONESPIKE_SLAM            = 1235129,
     SPELL_BONESPIKE                 = 1235192,
     SPELL_BONESPIKED                = 1235405,
@@ -416,10 +418,27 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
             me->HasUnitState(UNIT_STATE_STUNNED) ? 1 : 0, me->HasUnitState(UNIT_STATE_CASTING) ? 1 : 0);
     }
 
+    // Each pile has a Resourceful Measures of its own; the three do the same.
+    static constexpr uint32 MeasuresSpell(uint32 pileEntry)
+    {
+        switch (pileEntry)
+        {
+            case NPC_BONE_PILE: return SPELL_RESOURCEFUL_MEASURES_BONE;
+            case NPC_MUSHROOM_PILE: return SPELL_RESOURCEFUL_MEASURES_MUSHROOM;
+            default: return SPELL_RESOURCEFUL_MEASURES_MEAT;
+        }
+    }
+
+    static constexpr bool IsMeasuresSpell(uint32 spellId)
+    {
+        return spellId == SPELL_RESOURCEFUL_MEASURES_MEAT || spellId == SPELL_RESOURCEFUL_MEASURES_BONE || spellId == SPELL_RESOURCEFUL_MEASURES_MUSHROOM;
+    }
+
     void CastResourcefulMeasures()
     {
-        SpellCastResult result = DoCastSelf(SPELL_RESOURCEFUL_MEASURES);
-        TC_LOG_DEBUG("spells.cast.hoardmonger", "The Hoardmonger casts Resourceful Measures (1235072) at pile {} ({}% health): result {}", _lastPileEntry, me->GetHealthPct(), uint32(result));
+        uint32 const spellId = MeasuresSpell(_lastPileEntry);
+        SpellCastResult result = DoCastSelf(spellId);
+        TC_LOG_DEBUG("spells.cast.hoardmonger", "The Hoardmonger casts Resourceful Measures ({}) at pile {} ({}% health): result {}", spellId, _lastPileEntry, me->GetHealthPct(), uint32(result));
         if (result == SPELL_CAST_OK)
         {
             _movingToPile = false;
@@ -439,7 +458,7 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
     // Resourceful Measures finished casting.
     void OnSpellCast(SpellInfo const* spell) override
     {
-        if (spell->Id == SPELL_RESOURCEFUL_MEASURES)
+        if (IsMeasuresSpell(spell->Id))
             ApplyEmpowerment();
     }
 
@@ -447,7 +466,7 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
     // the boss, whose movement stopped at the pile, goes back to its target.
     void OnSpellFailed(SpellInfo const* spell) override
     {
-        if (spell->Id != SPELL_RESOURCEFUL_MEASURES)
+        if (!IsMeasuresSpell(spell->Id))
             return;
 
         TC_LOG_DEBUG("spells.cast.hoardmonger", "The Hoardmonger's Resourceful Measures at pile {} was interrupted", _lastPileEntry);

@@ -1685,6 +1685,9 @@ class spell_rog_vanish_aura : public AuraScript
 
     void HandleEffectRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
     {
+        // An attack out of Vanish ends the stealth.
+        if (GetTargetApplication()->GetRemoveMode() != AURA_REMOVE_BY_EXPIRE)
+            return;
         GetTarget()->CastSpell(GetTarget(), SPELL_ROGUE_STEALTH, TRIGGERED_FULL_MASK);
     }
 
@@ -2274,6 +2277,7 @@ namespace RogueSubtlety
     static constexpr uint32 FadeToNothingTalent = 382514;
     static constexpr uint32 FadeToNothing = 386237;
     static constexpr uint32 ShadowDanceStance = 185422;
+    static constexpr uint32 PlannedExecution = 382508;
 
     static constexpr Milliseconds CloneDelay = 200ms;
     static constexpr Milliseconds FinisherCloneDelay = 400ms;
@@ -3885,6 +3889,14 @@ class spell_rog_shadow_dance : public AuraScript
                 script->Clear();
     }
 
+    // Effect 8 is the critical strike damage of Planned Execution.
+    void CalcPlannedExecution(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool const& /*canBeRecalculated*/) const
+    {
+        Unit const* rogue = GetCaster();
+        if (!rogue || !rogue->HasAura(RogueSubtlety::PlannedExecution))
+            amount = 0;
+    }
+
     void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
     {
         Unit* rogue = GetTarget();
@@ -3917,12 +3929,39 @@ class spell_rog_shadow_dance : public AuraScript
     void Register() override
     {
         AfterEffectApply += AuraEffectApplyFn(spell_rog_shadow_dance::HandleApply, EFFECT_1, SPELL_AURA_ANY, AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_rog_shadow_dance::CalcPlannedExecution, EFFECT_8, SPELL_AURA_ADD_PCT_MODIFIER);
         AfterEffectRemove += AuraEffectRemoveFn(spell_rog_shadow_dance::HandleRemove, EFFECT_1, SPELL_AURA_ANY, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 115834 - Shroud of Concealment: the shroud on a member of the rogue's group, which the rogue's own (114018) lays every half second on
+// the members in its radius. It leaves a member that walked out of the radius, and everyone when the rogue's ends.
+class spell_rog_shroud_of_concealment : public AuraScript
+{
+    static constexpr uint32 Shroud = 114018;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ Shroud });
+    }
+
+    void HandlePeriodic(AuraEffect const* /*aurEff*/)
+    {
+        Unit const* rogue = GetCaster();
+        if (!rogue || !rogue->HasAura(Shroud)
+            || !rogue->IsWithinDist(GetTarget(), GetEffectInfo(EFFECT_0).CalcRadius(GetCaster(), SpellTargetIndex::TargetA).Max))
+            Remove();
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_rog_shroud_of_concealment::HandlePeriodic, EFFECT_2, SPELL_AURA_PERIODIC_DUMMY);
     }
 };
 
 void AddSC_rogue_spell_scripts()
 {
+    RegisterSpellScript(spell_rog_shroud_of_concealment);
     RegisterSpellScript(spell_rog_danse_macabre);
     RegisterSpellScript(spell_rog_subtlety_generator);
     RegisterSpellScript(spell_rog_subtlety_finisher);

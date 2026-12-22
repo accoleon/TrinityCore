@@ -238,8 +238,10 @@ Unit* BotAI::TakeAttackCancelledVictim(Player* bot, bool& melee, uint32& spellId
     if (!victim || !victim->IsAlive() || !bot->IsInCombatWith(victim) || !bot->IsValidAttackTarget(victim))
         return nullptr;
     // A spell whose purpose is to drop the attack (Vanish, Feign Death, a crowd control on the victim, an escape
-    // while leaving or retreating) keeps it dropped: re-attacking would break the aura or the crowd control.
-    if (bot->HasStealthAura() || bot->HasInvisibilityAura() || bot->HasUnitFlag2(UNIT_FLAG2_FEIGN_DEATH)
+    // while leaving or retreating) keeps it dropped: re-attacking would break the aura or the crowd control. A rogue that
+    // is still in combat with its target after Vanish opens on it again; its swing waits for the opener (`StealthHoldsMelee`).
+    bool const vanished = bot->GetClass() == CLASS_ROGUE && bot->HasStealthAura();
+    if ((bot->HasStealthAura() && !vanished) || bot->HasInvisibilityAura() || bot->HasUnitFlag2(UNIT_FLAG2_FEIGN_DEATH)
         || victim->HasBreakableByDamageCrowdControlAura()
         || sBotQuestMgr->IsLeaving(bot) || sBotQuestMgr->IsRetreating(bot))
         return nullptr;
@@ -249,7 +251,7 @@ Unit* BotAI::TakeAttackCancelledVictim(Player* bot, bool& melee, uint32& spellId
         if (cancelInfo->HasAura(SPELL_AURA_MOD_STEALTH) || cancelInfo->HasAura(SPELL_AURA_MOD_INVISIBILITY)
             || cancelInfo->HasAura(SPELL_AURA_FEIGN_DEATH))
             return nullptr;
-    melee = ai->_attackCancelledMelee;
+    melee = ai->_attackCancelledMelee && !(vanished && StealthHoldsMelee(bot, victim));
     spellId = ai->_attackCancelledSpell;
     return victim;
 }

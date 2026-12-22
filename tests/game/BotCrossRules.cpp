@@ -204,6 +204,12 @@ TEST_CASE("BotCrossRules: a hop's ends", "[bots][cross]")
     REQUIRE(HopEndOf(3.1f, true) == HopEnd::TimedOut);
     REQUIRE(HopEndOf(3.1f, false) == HopEnd::Open);
 
+    // Teleported 320 yd off while it walked to the object of a link of 162 yd: the hop is over. After the use the script moves it.
+    REQUIRE(TakenElsewhere(false, 320.0f, 354.0f, 162.0f));
+    REQUIRE_FALSE(TakenElsewhere(true, 320.0f, 354.0f, 162.0f));
+    REQUIRE_FALSE(TakenElsewhere(false, 6.0f, 160.0f, 162.0f));
+    REQUIRE_FALSE(TakenElsewhere(false, 320.0f, 5.0f, 162.0f));
+
     REQUIRE(FirstLegDone(false, 9.0f, 0.5f, 20.0f, 10.0f));
     REQUIRE(FirstLegDone(false, 9.0f, 5.0f, 10.0f, 10.0f));
     REQUIRE_FALSE(FirstLegDone(false, 0.5f, 0.6f, 10.1f, 10.0f));

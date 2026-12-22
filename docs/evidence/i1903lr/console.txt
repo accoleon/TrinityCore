@@ -1,0 +1,58 @@
+13:20:54 > bots teleport Lrspella -9383 -2886.3 9.1 1
+Bot 'Lrspella' teleported from (-9551.5, -2850.4) map 1 to (-9383.0, -2886.3, 9.1) map 1 (the given coordinates).
+result 91
+result 0
+13:21:09 > bots knows Lrspella 115834
+Bot 'Lrspella' (class 7, level 90) HasSpell(115834) = 0
+Bot 'Lrspella' aura 115834 effect 0: aura type 16, misc 0, amount 850
+Bot 'Lrspella' aura 115834 effect 1: aura type 31, misc 0, amount 0
+13:21:11 > bots teleport Lrspella -9330 -2886.3 9.1 1
+Bot 'Lrspella' teleported from (-9383.0, -2886.3) map 1 to (-9330.0, -2886.3, 9.1) map 1 (the given coordinates).
+13:21:16 > bots knows Lrspella 115834
+Bot 'Lrspella' (class 7, level 90) HasSpell(115834) = 0
+13:21:17 > bots position Lrspella
+Bot 'Lrspella' is online at (-9330.0, -2886.3, 9.1) map 1, orientation 1.38.
+  area: terrain area 992 zone 440 (terrain map 1); bot area 992 zone 440
+  ground: vmap -200000.00, no-vmap -200000.00, from top 9.20; grid [49, 37]; flying 0 can_fly 0 swimming 0
+13:21:19 > bots teleport Lrspella -9383 -2886.3 9.1 1
+Bot 'Lrspella' teleported from (-9330.0, -2886.3) map 1 to (-9383.0, -2886.3, 9.1) map 1 (the given coordinates).
+13:21:23 > bots knows Lrspella 115834
+Bot 'Lrspella' (class 7, level 90) HasSpell(115834) = 0
+13:21:38 > bots knows Lrspella 115834
+Bot 'Lrspella' (class 7, level 90) HasSpell(115834) = 0
+13:21:42 > bots dummies Lrspella 1 225982 3 60
+Bot 'Lrspella': 1 x 225982 (Cleave Training Dummy) in a 3.0 yd ring at (-9382.2, -2882.4, 9.3), health 415904000 each, engaged with 2 players
+result 0
+13:21:52.369526473
+13:22:09.755228368
+13:22:09 > bots knows Lrspella 79206
+Bot 'Lrspella' (class 7, level 90) HasSpell(79206) = 1
+13:22:14.560496111
+13:22:14 > bots knows Lrspella 79206
+Bot 'Lrspella' (class 7, level 90) HasSpell(79206) = 1
+Spiritwalker's Grace, ms after the cast: 13749 effects 8
+Spiritwalker's Grace, ms after the cast: 15133 effects 8
+Spiritwalker's Grace, ms after the cast: 16579 effects 8
+Spiritwalker's Grace, ms after the cast: 18040 effects 8
+Spiritwalker's Grace, ms after the cast: 19540 effects 0
+Spiritwalker's Grace, ms after the cast: 20928 effects 0
+Spiritwalker's Grace, ms after the cast: 22373 effects 0
+Spiritwalker's Grace, ms after the cast: 23823 effects 0
+Spiritwalker's Grace, ms after the cast: 25317 effects 0
+Spiritwalker's Grace, ms after the cast: 26771 effects 0
+Spiritwalker's Grace, ms after the cast: 28139 effects 0
+Spiritwalker's Grace, ms after the cast: 29761 effects 0
+0.0|test.cast|{"spell":1856,"target":"Lrspellb","result":0,"staged":false,"auras":"1860 2836 11327 20592 20593 51667 57723 58423 76808 79008 806
+0.001|spacing.posture|{"what":"take_spot_behind","target":"Cleave Training Dummy","entry":225982,"victim":"Lrspella"}
+0.032|rotation.cast|{"what":"starts_melee","target":"Cleave Training Dummy","why":"stealth gone","distance":1.1349554061889648,"in_combat":true,"victi
+0.081|spacing.party_sight|{"what":"change","healer":"none","healer_los":0,"healer_yd":0,"tank":"none","tank_los":0,"tank_yd":0,"victim":"Cleave Training Dum
+0.132|rotation.cast_verified|{"spell":185438,"target_entry":225982,"target":"Cleave Training Dummy","hp_from":360303445,"hp_to":360073444,"aura":false,"heal_la
+0.443|facing.melee_side_facing|{"reason":"chase","for":"swing","melee_behind":true,"victim_off_facing_deg":50,"move_off_facing_deg":42.47639846801758,"max_victim
+0.494|spacing.posture|{"what":"melee","target":"Cleave Training Dummy","entry":225982,"distance":0,"melee_reach":5,"threat":0,"off_facing_deg":91.826423
+0.494|spacing.posture|{"what":"geometry","x":4416.87158203125,"y":-4913.41796875,"facing":2.6091055870056152,"target":"Cleave Training Dummy","target_gu
+0.564|facing.melee_side_facing|{"reason":"chase","for":"swing","melee_behind":true,"victim_off_facing_deg":50,"move_off_facing_deg":40.944332122802734,"max_victi
+1.139|rotation.cast_verified|{"spell":185313,"target_entry":0,"target":"Lrspellb","hp_from":908280,"hp_to":908280,"aura":true,"heal_landed":false,"site":"BotRo
+1.339|rotation.cast_verified|{"spell":196819,"target_entry":225982,"target":"Cleave Training Dummy","hp_from":360019394,"hp_to":359669998,"aura":false,"heal_la
+2.041|damage.done|{"spell":185438,"target":"Cleave Training Dummy","target_guid":"Creature-0-1-2825-0-225982-0000000149","target_entry":225982,"amou
+2.051|rotation.cast|{"what":"moving_cast","spell":185438,"line":158}
+2.121|facing.melee_side_facing|{"reason":"chase","for":"swing","melee_behind":true,"victim_off_facing_deg":50,"move_off_facing_deg":40.92026138305664,"max_victim

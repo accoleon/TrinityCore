@@ -1081,6 +1081,14 @@ bool BotCrossOrders::Execute(BotInstanceController& controller, Player* bot, Run
             break;
     }
 
+    if (float const toNear = Yd(bot, { hop.NearX, hop.NearY, hop.NearZ });
+        BotCrossRules::TakenElsewhere(hop.Used, toNear, toFar, BotCrossRules::Gap({ hop.NearX, hop.NearY, hop.NearZ }, { hop.FarX, hop.FarY, hop.FarZ })))
+    {
+        HopRow(bot, *order, "dropped").Str("why", "elsewhere").Real("to_mouth", toNear).Real("distance", toFar).Emit();
+        Close(board, member.Hop, OrderState::Cancelled, Reason::NeedGone, now);
+        return false;
+    }
+
     if (hop.UseType)
         ExecuteUse(controller, member, bot, now);
     else

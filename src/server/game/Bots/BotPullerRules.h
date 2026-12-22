@@ -113,6 +113,10 @@ namespace BotPullerRules
     /// stops: a chain begun there would end at once and be picked again the next tick.
     constexpr bool OverlapWaits(uint32 overlapPull, float healthPct, float stopPct) { return overlapPull && healthPct < stopPct; }
 
+    /// Whether a creature \a belowYd under the puller's floor and out of its sight can be taunted from that floor: no point of it lies in
+    /// the taunt's \a rangeYd of one that is deeper. Such a creature is not given up: the puller stands on another floor later.
+    constexpr bool TauntReachesBelow(float belowYd, float rangeYd) { return belowYd <= rangeYd; }
+
     /// A pick refused only by what ends by itself (the puller's health, the creatures already fighting) holds the walk,
     /// until the engaged hold's bound is spent.
     constexpr bool RefusalHoldsWalk(uint32 refused, bool engagedHoldGaveUp) { return refused && !engagedHoldGaveUp; }

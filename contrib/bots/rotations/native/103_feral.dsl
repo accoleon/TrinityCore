@@ -41,18 +41,18 @@ when in_combat and knows(5487) and ready(5487) and group_members < 10 and encoun
 # (Rq8vjW6TXLaMwYPA#1) casts it as The Hoardmonger's fourth, fifth and sixth bellows land, in Bear Form, with no other defensive.
 # While Barkskin or Survival Instincts stands, a next hit on the whole party within 25 s (`raid_damage_ms`) keeps it for that hit,
 # above a fifth of the druid's health: the reference answers the throws before those bellows with Barkskin or with nothing.
-when in_combat and knows(22842) and ready(22842) and group_members < 10 and has_aura(5487) and (self_hp_pct <= 40 or aura_lowest_pct <= 25) and (raid_damage_ms < 0 or raid_damage_ms > 25000 or self_hp_pct <= 20 or not (has_aura(22812) or has_aura(61336))) and affordable(22842) -> cast 22842 self
+when (in_combat or aura_lowest_pct <= 25) and knows(22842) and ready(22842) and group_members < 10 and has_aura(5487) and (self_hp_pct <= 40 or aura_lowest_pct <= 25) and (raid_damage_ms < 0 or raid_damage_ms > 25000 or self_hp_pct <= 20 or not (has_aura(22812) or has_aura(61336))) and affordable(22842) -> cast 22842 self
 # In Cat Form too with Empowered Shapeshifting 441689 (40 Energy), on a druid at half health whose next hit the Bear Form rows above and
 # below do not answer: it has one charge in 36 s, which those rows need. The reference Ferals cast it 1 to 11 times a boss, mostly outside Bear Form.
 # Periodic damage that would leave a quarter of the health or less takes it at once here too, and it is kept for the whole party's hit as above.
-when in_combat and knows(441689) and knows(22842) and ready(22842) and group_members < 10 and has_aura(768) and not has_aura(22842) and (self_hp_pct <= 50 or aura_lowest_pct <= 25) and (projected_loss_pct(1400) < 20 or aura_lowest_pct <= 25) and (party_hit_ms(60) < 0 or party_hit_ms(60) > 1400) and (raid_damage_ms < 0 or raid_damage_ms > 25000 or self_hp_pct <= 20 or not (has_aura(22812) or has_aura(61336))) and affordable(22842) -> cast 22842 self
+when (in_combat or aura_lowest_pct <= 25) and knows(441689) and knows(22842) and ready(22842) and group_members < 10 and has_aura(768) and not has_aura(22842) and (self_hp_pct <= 50 or aura_lowest_pct <= 25) and (projected_loss_pct(1400) < 20 or aura_lowest_pct <= 25) and (party_hit_ms(60) < 0 or party_hit_ms(60) > 1400) and (raid_damage_ms < 0 or raid_damage_ms > 25000 or self_hp_pct <= 20 or not (has_aura(22812) or has_aura(61336))) and affordable(22842) -> cast 22842 self
 # Soothe 2908 on an enraged enemy (Cat Form lifts its form restriction): Mother's Wrath 1238053 gives a Territorial Matriarch
 # 50 percent damage a stack. The party's plan gives it to the Feral when no Rogue's Shiv 5938 or Brewmaster's Paralysis is free for the enemy.
 include _kits/soothe_enrage.dsl 2908
 # step 1: 22812 Barkskin
 # Barkskin at the start of periodic damage that nobody will dispel and that would leave a quarter of the health or less at its end, but
 # not while Frenzied Regeneration runs: it heals about 60 percent, which `aura_lowest_pct` does not count.
-when in_combat and knows(22812) and ready(22812) and group_members < 10 and not has_aura(22812) and not has_aura(61336) and not has_aura(22842) and aura_lowest_pct <= 25 and not defensive_held -> cast 22812 self
+when knows(22812) and ready(22812) and group_members < 10 and not has_aura(22812) and not has_aura(61336) and not has_aura(22842) and aura_lowest_pct <= 25 and not defensive_held -> cast 22812 self
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
 include _kits/defend_deadly.dsl 22812 10
 include _kits/defend_hp.dsl 22812 10 35

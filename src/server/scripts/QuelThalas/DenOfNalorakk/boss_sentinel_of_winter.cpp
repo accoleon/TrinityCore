@@ -34,6 +34,7 @@
 #include "SpellScript.h"
 #include "TaskScheduler.h"
 #include "den_of_nalorakk.h"
+#include "enemy_recast.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -103,7 +104,6 @@ constexpr float RIMESHATTER_RADIUS = 5.0f;      // areatrigger 40313
 constexpr float RIMESHATTER_SPREAD = 10.0f;     // from the dead core
 
 constexpr Milliseconds SHROUD_FIRST = 2s;
-constexpr Milliseconds SHROUD_RETRY = 1200ms;   // after a cast the school lockout of an interrupt refused
 
 constexpr float BLIZZARD_REACH = 70.0f;         // players this far from the boss are checked against the edge
 constexpr uint32 BLIZZARD_CHECK_MS = 250;
@@ -416,7 +416,7 @@ private:
     std::unordered_map<ObjectGuid, uint32> _nextHit;
 };
 
-// 244759 - Fractured Shivercore: casts Winter's Shroud back to back until killed; its death leaves a Snowdrift and a
+// 244759 - Fractured Shivercore: casts Winter's Shroud over and over (enemy_recast.h) until killed; its death leaves a Snowdrift and a
 // Rimeshatter circle
 struct npc_sentinel_fractured_shivercore : public ScriptedAI, public ScriptedCastTimeline
 {
@@ -474,15 +474,25 @@ struct npc_sentinel_fractured_shivercore : public ScriptedAI, public ScriptedCas
 
     void UpdateAI(uint32 /*diff*/) override
     {
-        if (!UpdateVictim() || !_nextShroudMs || me->HasUnitState(UNIT_STATE_CASTING))
+        if (!UpdateVictim() || !_nextShroudMs)
             return;
 
         uint32 const now = GameTime::GetGameTimeMS();
         if (now < _nextShroudMs)
             return;
 
+        if (!_lastBeginMs)
+            _lastBeginMs = now;
+        _nextShroudMs = DenOfNalorakkRecast::NextTry(_lastBeginMs, now);
+        if (me->HasUnitState(UNIT_STATE_CASTING))
+            return;
+
         SpellCastResult const result = DoCastAOE(SPELL_WINTERS_SHROUD);
-        _nextShroudMs = result == SPELL_CAST_OK ? now : now + SHROUD_RETRY.count();
+        if (result == SPELL_CAST_OK)
+        {
+            _lastBeginMs = now;
+            _nextShroudMs = DenOfNalorakkRecast::NextTry(now, now);
+        }
         TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Fractured Shivercore {}: Winter's Shroud {} result {}", now, me->GetInstanceId(),
             me->GetGUID().ToString(), uint32(SPELL_WINTERS_SHROUD), uint32(result));
     }
@@ -490,6 +500,7 @@ struct npc_sentinel_fractured_shivercore : public ScriptedAI, public ScriptedCas
 private:
     ObjectGuid _summonerGuid;
     uint32 _nextShroudMs = 0;
+    uint32 _lastBeginMs = 0;
 };
 
 // 1235548 - Glacial Torment

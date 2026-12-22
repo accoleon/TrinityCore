@@ -46,6 +46,6 @@ when in_combat and self_hp_pct < 35 -> use_item healthstone
 # A potion comes back after five minutes, once a boss fight: in a party's encounter it is kept until the health left goes within
 # a second, so it is not gone when a later hit finds the bot with nothing else.
 when in_combat and self_hp_pct < 25 and (group_members >= 10 or not encounter_in_progress or projected_loss_pct(1200) >= self_hp_pct) -> use_item heal_potion
-# Outside a raid, a potion already while the periodic damage nobody removes would kill.
-when in_combat and group_members < 10 and self_hp_pct < 45 and aura_lowest_pct <= 0 -> use_item heal_potion
+# Outside a raid, a potion already while the periodic damage nobody removes would kill, in combat or after it.
+when group_members < 10 and self_hp_pct < 45 and aura_lowest_pct <= 0 -> use_item heal_potion
 when in_combat and self_mana_pct < 20 -> use_item mana_potion

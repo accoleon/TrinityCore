@@ -33,8 +33,9 @@ include _kits/defend_hp.dsl 5277 21 35
 # meanwhile (`BotDispelPlan::Config::SelfCureLossPct`). Held like the rows above for a raid damage window that needs it.
 when in_combat and knows(31224) and ready(31224) and aura_loss_pct(1) >= 60 and not defensive_held -> cast 31224
 # Crimson Vial 185311 on a hurt rogue (a heal over 4 s, 30 s cooldown, off the raid damage plan): the reference Outlaw casts it
-# 0.9 to 6.5 s after The Hoardmonger's third to sixth bellow.
-when in_combat and knows(185311) and ready(185311) and not has_aura(185311) and self_hp_pct <= 60 and affordable(185311) -> cast 185311 self
+# 0.9 to 6.5 s after The Hoardmonger's third to sixth bellow. Also against periodic damage nobody will dispel that would leave a
+# quarter of the health or less, in combat or after it (Evasion and Cloak of Shadows stop no bleed).
+when knows(185311) and ready(185311) and not has_aura(185311) and ((in_combat and self_hp_pct <= 60) or (group_members < 10 and aura_lowest_pct <= 25)) and affordable(185311) -> cast 185311 self
 # A hit already aimed at the rogue (a mark it carries): Feint as it is about to land, Cloak of Shadows and then Evasion when Feint is
 # not back. The reference rogues have Feint up at 31 of 34 Echoing Maul marks. The two rows below leave Feint alone while it would run
 # out before the next hit at members picked at random and not be back for it.
@@ -92,6 +93,10 @@ when knows(196819) and ready(196819) and victim and in_combat and affordable(196
 # Black Powder from two enemies with Potent Powder 1265952, from three without.
 when knows(319175) and ready(319175) and in_combat and affordable(319175) and power(4) >= max_power(4) - 1 and (target_enemies_within(10) >= 3 or (knows(1265952) and target_enemies_within(10) >= 2)) and (has_aura(185313) or has_aura(121471) or not knows(280719) or cd_remaining(280719) >= 3000) -> cast 319175
 when knows(196819) and ready(196819) and victim and in_combat and affordable(196819) and power(4) >= max_power(4) - 1 and (has_aura(185313) or has_aura(121471) or not knows(280719) or cd_remaining(280719) >= 3000) -> cast 196819 victim
+# Vanish 1856 for one more Shadowstrike on a boss that stands alone, between two Shadow Dances with room for its combo points: the +24
+# reference (nMqTCFLx9XH31vG6#14) casts 5 in 30 minutes, each with a Shadowstrike 0.1 to 0.6 s later. Its threat drop costs nothing beside
+# a tank; while the rogue leaves or retreats `_shared/leaving_rogue.dsl` casts it.
+when knows(1856) and ready(1856) and knows(185438) and victim and boss_fight and is_in_instance and group_members >= 3 and not has_aura(185313) and not has_aura(1784) and not has_aura(11327) and (not knows(185313) or charges(185313) == 0) and power(3) >= 45 and max_power(4) - power(4) >= 3 and target_distance <= 5 and target_enemies_within(10) <= 1 and attackers == 0 -> cast 1856 self
 # Builders, outside Shadow Dance above 60 energy: Shadowstrike 185438 on one enemy (two without the class set), Shuriken Storm on more,
 # Sinister Strike 1752 (Backstab 53) on one.
 when knows(185438) and ready(185438) and victim and in_combat and affordable(185438) and (has_aura(185313) or has_aura(1784) or has_aura(11327)) and (target_enemies_within(10) <= 1 or (target_enemies_within(10) == 2 and not has_aura(1296592)) or not knows(197835)) -> cast 185438 victim

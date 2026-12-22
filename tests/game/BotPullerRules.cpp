@@ -108,3 +108,9 @@ TEST_CASE("BotPullerRules: an overlap pull takes the route's pick only, a boss o
     REQUIRE_FALSE(RefusalHoldsWalk(1, true));
     REQUIRE_FALSE(RefusalHoldsWalk(0, false));
 }
+
+TEST_CASE("BotPullerRules: a creature deeper below the floor than the taunt reaches is not pulled from it", "[bots][puller]")
+{
+    REQUIRE(TauntReachesBelow(12.0f, 30.0f));
+    REQUIRE_FALSE(TauntReachesBelow(158.0f, 30.0f));
+}

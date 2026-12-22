@@ -47,6 +47,15 @@ include _kits/defend_periodic.dsl 108271
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
 include _kits/defend_deadly.dsl 108271 42
 include _kits/defend_hp.dsl 108271 42 35
+# Earth Elemental 198103 with Primordial Bond 1279819 (15 percent more maximum health for 30 s) while Astral Shift is not up. Without the
+# talent the elemental taunts, which is the tank's part.
+when knows(198103) and knows(1279819) and ready(198103) and in_combat and group_members < 10 and not has_aura(108271) and not has_aura(381755) and (self_deadly or self_hp_pct <= 40) and not defensive_held -> cast 198103 self
+# Thunderstorm 51490 throws a creature that strikes the hurt shaman out of its reach. The +24 reference (nMqTCFLx9XH31vG6#14) casts two in 30
+# minutes, each on two creatures of a pack; a gathering tank's pack stays where it is.
+when knows(51490) and ready(51490) and in_combat and group_members < 10 and not boss_fight and pull_gather != 1 and melee_attackers_within(8) >= 1 and (self_deadly or self_hp_pct <= 50) -> cast 51490
+# Capacitor Totem 192058 on a large pack that stands together (the reference casts one, at its first stand, and stuns eleven); while the
+# party's interrupts are short it is kept for the controller's stop orders.
+when knows(192058) and ready(192058) and victim and in_combat and pull_gather != 1 and target_enemies_within(8) >= 8 and pack_stacked(8, 60) and not interrupts_short and not is_moving -> cast 192058 victim
 # step 2: 462854 Skyfury
 when knows(462854) and self_level >= 16 and ready(462854) and any(party_members, hp_pct > 0 and distance <= 40 and not has_aura(462854)) and not weapon_imbued(462854) and not poison_class_up(462854) and not heal_not_needed(462854) and not dot_still_running(462854) -> cast 462854
 # step 3: 192106 Lightning Shield

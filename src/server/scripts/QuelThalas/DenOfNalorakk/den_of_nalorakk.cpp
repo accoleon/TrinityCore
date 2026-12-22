@@ -47,6 +47,7 @@
 #include "Vehicle.h"
 #include "den_of_nalorakk.h"
 #include "earthquake_targets.h"
+#include "enemy_recast.h"
 #include "rotten_supplies_target.h"
 #include <algorithm>
 #include <any>
@@ -338,10 +339,7 @@ enum
     SPELL_NANEA_HEAL                = 1264753, // heals 100% of her health
     NPC_VOLATILE_TOTEM              = 272074,
 
-    EVENT_NANEA_LIGHTNING_BOLT      = 1,
-    EVENT_NANEA_EARTHQUAKE,
-    EVENT_NANEA_VOLATILE_TOTEM,
-    EVENT_NANEA_RECOVER
+    EVENT_NANEA_RECOVER             = 1
 };
 
 constexpr uint32 EARTHQUAKE_TARGETS = 2;
@@ -353,8 +351,9 @@ using namespace DenOfNalorakkNanea;
 
 // 244889 - Loa Speaker Nanea. In the dream she only speaks (the instance plays her lines); beside the snow pyre (her
 // spirit, spawn group on Sentinel of Winter DONE) she calls the party back; in Nalorakk's arena she is the trial.
-// The trial (Mythic+ logs): Lightning Bolt from the pull and between her other casts, Earthquake at 6 s then every
-// 15.8 s (at two players, never the tank, in turns), Volatile Totem at 13.5 s then every 29-33 s. At 1 health she is beaten, not killed: Gravely Wounded and a full
+// The trial (Mythic+ logs): Lightning Bolt from the pull and between her other casts (enemy_recast.h), Earthquake at 6 s then every
+// 15.8 s (at two players, never the tank, in turns), Volatile Totem at 13.5 s then every 31 s; one that waits for a cast moves
+// none of the later ones. At 1 health she is beaten, not killed: Gravely Wounded and a full
 // Heal, and she stands down.
 struct npc_den_of_nalorakk_loa_speaker_nanea : public ScriptedAI
 {
@@ -400,9 +399,10 @@ struct npc_den_of_nalorakk_loa_speaker_nanea : public ScriptedAI
 
         _events.Reset();
         _engagedAt = GameTime::GetGameTimeMS();
-        _events.ScheduleEvent(EVENT_NANEA_LIGHTNING_BOLT, 0s);
-        _events.ScheduleEvent(EVENT_NANEA_EARTHQUAKE, 6s, 7s);
-        _events.ScheduleEvent(EVENT_NANEA_VOLATILE_TOTEM, 12500ms, 14500ms);
+        _lastBeginMs = _engagedAt;
+        _nextTryMs = _engagedAt;
+        _earthquakeDueMs = _engagedAt + 6000;
+        _totemDueMs = _engagedAt + 13400;
         TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: Loa Speaker Nanea {} engaged, trial abilities scheduled", me->GetGUID().ToString());
     }
 
@@ -470,44 +470,58 @@ struct npc_den_of_nalorakk_loa_speaker_nanea : public ScriptedAI
         if (!UpdateVictim())
             return;
 
+        uint32 const now = GameTime::GetGameTimeMS();
+        bool const looks = now >= _nextTryMs;
+        if (looks)
+            _nextTryMs = DenOfNalorakkRecast::NextTry(_lastBeginMs, now);
+
         if (me->HasUnitState(UNIT_STATE_CASTING))
             return;
 
-        while (uint32 eventId = _events.ExecuteEvent())
+        if (looks && BeginNextCast(now))
         {
-            switch (eventId)
-            {
-                case EVENT_NANEA_LIGHTNING_BOLT:
-                    if (Unit* target = SelectTarget(SelectTargetMethod::Random, 0, 60.0f, true))
-                        LogCast(SPELL_NANEA_LIGHTNING_BOLT, DoCast(target, SPELL_NANEA_LIGHTNING_BOLT));
-                    _events.Repeat(6s, 8500ms);
-                    break;
-                case EVENT_NANEA_EARTHQUAKE:
-                    CastEarthquake();
-                    _events.Repeat(15800ms);
-                    break;
-                case EVENT_NANEA_VOLATILE_TOTEM:
-                    LogCast(SPELL_NANEA_VOLATILE_TOTEM, DoCastSelf(SPELL_NANEA_VOLATILE_TOTEM));
-                    _events.Repeat(29s, 33s);
-                    break;
-                default:
-                    break;
-            }
-
-            if (me->HasUnitState(UNIT_STATE_CASTING))
-                return;
+            _lastBeginMs = now;
+            _nextTryMs = DenOfNalorakkRecast::NextTry(now, now);
+            return;
         }
 
         DoMeleeAttackIfReady();
     }
 
+    // Whether a cast begins: the Earthquake or the totem that is due, else a Lightning Bolt, which a school lockout refuses.
+    bool BeginNextCast(uint32 now)
+    {
+        if (now >= _earthquakeDueMs)
+        {
+            if (CastEarthquake() != SPELL_CAST_OK)
+                return false;
+            _earthquakeDueMs += 15800;
+            return true;
+        }
+        if (now >= _totemDueMs)
+        {
+            SpellCastResult const result = DoCastSelf(SPELL_NANEA_VOLATILE_TOTEM);
+            LogCast(SPELL_NANEA_VOLATILE_TOTEM, result);
+            if (result != SPELL_CAST_OK)
+                return false;
+            _totemDueMs += 31000;
+            return true;
+        }
+        Unit* const target = SelectTarget(SelectTargetMethod::Random, 0, 45.0f, true);
+        if (!target)
+            return false;
+        SpellCastResult const result = DoCast(target, SPELL_NANEA_LIGHTNING_BOLT);
+        LogCast(SPELL_NANEA_LIGHTNING_BOLT, result);
+        return result == SPELL_CAST_OK;
+    }
+
     // The two players it lands on are marked while she casts: they carry it away from the others.
-    void CastEarthquake()
+    SpellCastResult CastEarthquake()
     {
         SpellCastResult const result = DoCastSelf(SPELL_NANEA_EARTHQUAKE);
         LogCast(SPELL_NANEA_EARTHQUAKE, result);
         if (result != SPELL_CAST_OK)
-            return;
+            return result;
 
         std::vector<DenOfNalorakkEarthquake::Candidate> candidates;
         for (MapReference const& reference : me->GetMap()->GetPlayers())
@@ -523,6 +537,7 @@ struct npc_den_of_nalorakk_loa_speaker_nanea : public ScriptedAI
         _earthquakeTargets = DenOfNalorakkEarthquake::Choose(std::move(candidates), EARTHQUAKE_TARGETS);
         if (Spell const* const spell = me->GetCurrentSpell(CURRENT_GENERIC_SPELL))
             BotHazard::NoteCastMembers(me, SPELL_NANEA_EARTHQUAKE, _earthquakeTargets, uint32(std::max(spell->GetTimer(), 0)));
+        return result;
     }
 
     void LogCast(uint32 spellId, SpellCastResult result) const
@@ -536,6 +551,10 @@ private:
     SummonList summons;
     GuidVector _earthquakeTargets;      // of the last Earthquake begun
     uint32 _engagedAt = 0;
+    uint32 _lastBeginMs = 0;
+    uint32 _nextTryMs = 0;
+    uint32 _earthquakeDueMs = 0;
+    uint32 _totemDueMs = 0;
     bool _beaten = false;
 };
 

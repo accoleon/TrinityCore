@@ -980,6 +980,7 @@ Creature* BotPullerOrders::PickNextPack(BotInstanceController& controller, Playe
             if (!info || !creature || !creature->IsAlive() || party.PullSkip.count(creature->GetGUID())
                 || party.RangedPullDone.count(creature->GetGUID()) || IsEncounterBoss(creature) || laterStepKill(creature)
                 || BotAI::HoldsUnreachable(bot, creature->GetGUID()) || RouteWalksPast(bot, run, creature)
+                || !BotPullerRules::TauntReachesBelow(bot->GetPositionZ() - creature->GetPositionZ(), info->GetMaxRange(false, bot))
                 || !density.Refusal(bot, creature).empty() || !RangedPullable(controller, bot, run, creature, /*fromPoint=*/true))
                 continue;
             float x = party.RangedPullX, y = party.RangedPullY, z = party.RangedPullZ;

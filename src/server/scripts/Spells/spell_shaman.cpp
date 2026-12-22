@@ -5223,6 +5223,12 @@ enum ShamanSummonSpells
     SPELL_SHAMAN_SUMMON_GREATER_STORM_ELEMENTAL = 157299,
     SPELL_SHAMAN_SUMMON_PRIMAL_FIRE_ELEMENTAL   = 118291,
     SPELL_SHAMAN_SUMMON_GREATER_FIRE_ELEMENTAL  = 188592,
+    SPELL_SHAMAN_SUMMON_PRIMAL_EARTH_ELEMENTAL  = 118323,
+    SPELL_SHAMAN_SUMMON_GREATER_EARTH_ELEMENTAL = 188616,
+    SPELL_SHAMAN_PRIMORDIAL_BOND                = 1279819,
+    SPELL_SHAMAN_PRIMORDIAL_BOND_HEALTH         = 381755,
+    SPELL_SHAMAN_SPIRITWALKERS_GRACE            = 79206,
+    SPELL_SHAMAN_SPIRITWALKERS_AEGIS_BUFF       = 378078,
     SPELL_SHAMAN_FIRE_ELEMENTAL_METEOR          = 117588,
     SPELL_SHAMAN_FIRE_ELEMENTAL_IMMOLATE        = 118297,
     SPELL_SHAMAN_FIRE_ELEMENTAL_FIRE_BLAST      = 57984,
@@ -5532,6 +5538,87 @@ class spell_sha_ascendance_call_of_fire : public SpellScript
     void Register() override
     {
         AfterCast += SpellCastFn(spell_sha_ascendance_call_of_fire::HandleAfterCast);
+    }
+};
+
+// 198103 - Earth Elemental: summons the Earth Elemental (Primal with Primal Elementalist); with Primordial Bond the shaman's maximum
+// health is raised for as long as it lasts.
+class spell_sha_earth_elemental : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_SUMMON_PRIMAL_EARTH_ELEMENTAL, SPELL_SHAMAN_SUMMON_GREATER_EARTH_ELEMENTAL,
+            SPELL_SHAMAN_PRIMORDIAL_BOND_HEALTH });
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        CastSpellExtraArgs const args = CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell());
+        caster->CastSpell(caster, caster->HasAura(SPELL_SHAMAN_PRIMAL_ELEMENTALIST)
+            ? SPELL_SHAMAN_SUMMON_PRIMAL_EARTH_ELEMENTAL : SPELL_SHAMAN_SUMMON_GREATER_EARTH_ELEMENTAL, args);
+        if (caster->HasAura(SPELL_SHAMAN_PRIMORDIAL_BOND))
+            caster->CastSpell(caster, SPELL_SHAMAN_PRIMORDIAL_BOND_HEALTH, args);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_sha_earth_elemental::HandleAfterCast);
+    }
+};
+
+// 198103 - Earth Elemental
+class spell_sha_earth_elemental_aura : public AuraScript
+{
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        GetTarget()->RemoveAurasDueToSpell(SPELL_SHAMAN_PRIMORDIAL_BOND_HEALTH);
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_sha_earth_elemental_aura::HandleRemove, EFFECT_1, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 443425 - Spiritwalker's Momentum: a cast of a spell with a cast time lengthens Spiritwalker's Grace and Spiritwalker's Aegis by effect
+// 0's milliseconds, up to effect 1's in all.
+class spell_sha_spiritwalkers_momentum : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_SPIRITWALKERS_GRACE, SPELL_SHAMAN_SPIRITWALKERS_AEGIS_BUFF })
+            && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+    }
+
+    static bool CheckProc(spell_sha_spiritwalkers_momentum const& /*script*/, ProcEventInfo const& eventInfo)
+    {
+        return eventInfo.GetSpellInfo() && eventInfo.GetSpellInfo()->CalcCastTime() > 0;
+    }
+
+    void HandleProc(ProcEventInfo const& /*eventInfo*/) const
+    {
+        AuraEffect const* step = GetEffect(EFFECT_0);
+        AuraEffect const* most = GetEffect(EFFECT_1);
+        if (!step || !most)
+            return;
+        for (uint32 spellId : { SPELL_SHAMAN_SPIRITWALKERS_GRACE, SPELL_SHAMAN_SPIRITWALKERS_AEGIS_BUFF })
+        {
+            Aura* buff = GetTarget()->GetAura(spellId);
+            if (!buff)
+                continue;
+            int32 const longer = std::min(step->GetAmountAsInt(), buff->CalcMaxDuration() + most->GetAmountAsInt() - buff->GetMaxDuration());
+            if (longer <= 0)
+                continue;
+            buff->SetMaxDuration(buff->GetMaxDuration() + longer);
+            buff->SetDuration(buff->GetDuration() + longer);
+        }
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_sha_spiritwalkers_momentum::CheckProc);
+        OnProc += AuraProcFn(spell_sha_spiritwalkers_momentum::HandleProc);
     }
 };
 
@@ -8119,6 +8206,8 @@ void AddSC_shaman_spell_scripts()
     RegisterSpellScript(spell_sha_call_of_the_ancestors_trigger);
     RegisterSpellScript(spell_sha_stormkeeper_summons);
     RegisterSpellScript(spell_sha_ascendance_call_of_fire);
+    RegisterSpellAndAuraScriptPair(spell_sha_earth_elemental, spell_sha_earth_elemental_aura);
+    RegisterSpellScript(spell_sha_spiritwalkers_momentum);
     RegisterSpellScript(spell_sha_ancestral_swiftness_ancestor);
     RegisterSpellScript(spell_sha_ancestors_heal);
     RegisterSpellScript(spell_sha_mystic_knowledge);
