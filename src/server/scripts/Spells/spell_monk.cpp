@@ -39,6 +39,7 @@
 #include "SpellHistory.h"
 #include "SpellAuraEffects.h"
 #include "BrewmasterHealRules.h"
+#include "FlurryStrikeRules.h"
 #include <unordered_set>
 #include "SpellInfo.h"
 #include "SpellMgr.h"
@@ -47,6 +48,7 @@
 #include "Timer.h"
 #include <array>
 #include <deque>
+#include <mutex>
 
 enum MonkSpells
 {
@@ -103,6 +105,11 @@ enum MonkSpells
     SPELL_MONK_GIFT_OF_THE_OX_HEAL                      = 124507,
     SPELL_MONK_STRENGTH_OF_SPIRIT                       = 387276,
     SPELL_MONK_EXPEL_HARM                               = 322101,
+    SPELL_MONK_EXPEL_HARM_DAMAGE                        = 115129,
+    SPELL_MONK_HEALING_SPHERE_COUNT                     = 224863,
+    SPELL_MONK_HEALING_SPHERE_EXPIRED                   = 178173,
+    SPELL_MONK_HEALING_SPHERE_LEFT                      = 124506,
+    SPELL_MONK_HEALING_SPHERE_RIGHT                     = 124503,
     SPELL_MONK_CHI_BURST                                = 123986,
     SPELL_MONK_CHI_BURST_RANGE                          = 460485,
     SPELL_MONK_CHI_BURST_DAMAGE                         = 148135,
@@ -817,10 +824,26 @@ uint32 GetStaggerSpellId(Unit const* unit, SpellEffectValue amount)
         SPELL_MONK_STAGGER_LIGHT;
 }
 
+enum MonkStaggerTalentSpells
+{
+    SPELL_MONK_BOB_AND_WEAVE                            = 280515,
+    SPELL_MONK_OX_STANCE_TALENT                         = 455068,
+    SPELL_MONK_OX_STANCE_BUFF                           = 455071,
+    SPELL_MONK_STAGGERING_STRIKES                       = 387625,
+    SPELL_MONK_TRANQUIL_SPIRIT                          = 393357,
+    SPELL_MONK_AWAKENING_SPIRIT_ABSORB                  = 1263631,
+    SPELL_MONK_NIUZAOS_RESOLVE                          = 1241097,
+    SPELL_MONK_NIUZAOS_RESOLVE_HEAL                     = 1241109
+};
+
 void AddNewStagger(Unit* unit, uint32 staggerSpellId, SpellEffectValue staggerAmount)
 {
+    CastSpellExtraArgs args(SPELLVALUE_BASE_POINT1, staggerAmount);
+    // Bob and Weave 280515: the pool drains over EFFECT_0 tenths of a second more
+    if (AuraEffect const* bobAndWeave = unit->GetAuraEffect(SPELL_MONK_BOB_AND_WEAVE, EFFECT_0))
+        args.AddSpellMod(SPELLVALUE_DURATION, sSpellMgr->AssertSpellInfo(staggerSpellId, DIFFICULTY_NONE)->GetDuration() + bobAndWeave->GetAmountAsInt() * 100);
     // We only set the total stagger amount. The amount per tick will be set by the stagger spell script
-    unit->CastSpell(unit, staggerSpellId, CastSpellExtraArgs(SPELLVALUE_BASE_POINT1, staggerAmount).SetTriggerFlags(TRIGGERED_FULL_MASK));
+    unit->CastSpell(unit, staggerSpellId, args.SetTriggerFlags(TRIGGERED_FULL_MASK));
 }
 
 // Puts more damage into the unit's stagger pool: refreshes the Light/Moderate/Heavy aura or picks another one for the new total.
@@ -902,6 +925,174 @@ void SetStaggerPool(Unit* unit, Aura* stagger, SpellEffectValue newTotal, Option
         damageEffect->ChangeAmount(tick);
 }
 
+// Clears part of the pool; the remaining drain shrinks by the same share
+void ClearStagger(Unit* monk, SpellEffectValue amount, uint32 bySpellId)
+{
+    Aura* stagger = FindExistingStaggerEffect(monk);
+    AuraEffect const* totalEffect = stagger ? stagger->GetEffect(AuraStaggerEffectTotal) : nullptr;
+    if (!totalEffect || totalEffect->GetAmount() <= 0.0 || amount <= 0.0)
+        return;
+    SpellEffectValue const total = totalEffect->GetAmount();
+    SpellEffectValue const left = std::max<SpellEffectValue>(total - amount, 0.0);
+    SpellEffectValue tick = 0.0;
+    if (AuraEffect const* damageEffect = monk->GetAuraEffect(SPELL_MONK_STAGGER_DAMAGE_AURA, AuraStaggerEffectTick))
+        tick = damageEffect->GetAmount();
+    SetStaggerPool(monk, stagger, left, tick * left / total);
+    BotAI::NoteStaggerCleared(monk, bySpellId, total - left, total, left);
+    TC_LOG_DEBUG("spells.monk", "Stagger of {}: spell {} clears {:.0f} of {:.0f}", monk->GetName(), bySpellId, total - left, total);
+}
+
+// Tranquil Spirit 393357: each Healing Sphere taken and each Expel Harm clears EFFECT_0 percent of the pool
+void TriggerTranquilSpirit(Unit* monk)
+{
+    AuraEffect const* tranquil = monk->GetAuraEffect(SPELL_MONK_TRANQUIL_SPIRIT, EFFECT_0);
+    Aura const* stagger = tranquil ? FindExistingStaggerEffect(monk) : nullptr;
+    if (AuraEffect const* total = stagger ? stagger->GetEffect(AuraStaggerEffectTotal) : nullptr)
+        ClearStagger(monk, CalculatePct(total->GetAmount(), tranquil->GetAmount()), SPELL_MONK_TRANQUIL_SPIRIT);
+}
+
+// 387625 - Staggering Strikes: each enemy a Blackout Kick strikes clears EFFECT_1 percent of attack power from the pool, up to
+// EFFECT_2 percent more by missing health
+class spell_monk_staggering_strikes : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 } });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        return eventInfo.GetSpellInfo() && eventInfo.GetSpellInfo()->Id == SPELL_MONK_BREWMASTER_BLACKOUT_KICK;
+    }
+
+    void HandleProc(ProcEventInfo& /*eventInfo*/)
+    {
+        Unit* monk = GetTarget();
+        AuraEffect const* share = GetEffect(EFFECT_1);
+        AuraEffect const* byHealth = GetEffect(EFFECT_2);
+        if (share && byHealth)
+            ClearStagger(monk, StaggerRules::StaggeringStrikes(monk->GetTotalAttackPowerValue(BASE_ATTACK), share->GetAmount(), byHealth->GetAmount(),
+                1.0 - monk->GetHealthPct() / 100.0), GetId());
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_monk_staggering_strikes::CheckProc);
+        OnProc += AuraProcFn(spell_monk_staggering_strikes::HandleProc);
+    }
+};
+
+// 1262628 - Awakening Spirit: Purifying Brew casts 1263631
+class spell_monk_awakening_spirit : public AuraScript
+{
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        return eventInfo.GetSpellInfo() && eventInfo.GetSpellInfo()->Id == SPELL_MONK_PURIFYING_BREW;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_monk_awakening_spirit::CheckProc);
+    }
+};
+
+// 1263631 - Awakening Spirit: absorbs EFFECT_1 percent of each Stagger tick and of each spell's hit, never of a weapon swing (the
+// tooltip names Stagger only, the logged Brewmasters' absorbs hold both)
+class spell_monk_awakening_spirit_absorb : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+    }
+
+    void CalcAmount(AuraEffect const* aurEff, SpellEffectValue& amount, bool& canBeRecalculated)
+    {
+        canBeRecalculated = false;
+        Unit* monk = GetUnitOwner();
+        amount = monk->GetTotalAttackPowerValue(BASE_ATTACK) * aurEff->GetSpellEffectInfo().BonusCoefficientFromAP;
+        if (Player const* player = monk->ToPlayer())
+            AddPct(amount, player->GetRatingBonusValue(CR_VERSATILITY_DAMAGE_DONE) + player->GetTotalAuraModifier(SPELL_AURA_MOD_VERSATILITY));
+    }
+
+    void Absorb(AuraEffect* /*aurEff*/, DamageInfo& dmgInfo, uint32& absorbAmount)
+    {
+        AuraEffect const* share = GetEffect(EFFECT_1);
+        absorbAmount = dmgInfo.GetSpellInfo() && share ? std::min(absorbAmount, uint32(CalculatePct(dmgInfo.GetDamage(), share->GetAmount()))) : 0;
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_monk_awakening_spirit_absorb::CalcAmount, EFFECT_0, SPELL_AURA_SCHOOL_ABSORB);
+        OnEffectAbsorb += AuraEffectAbsorbFn(spell_monk_awakening_spirit_absorb::Absorb, EFFECT_0);
+    }
+};
+
+// 1241109 - Niuzao's Resolve: every Healing Sphere heals over the aura's duration on its own time; the ticks of all of them fall
+// together, each up to 1241097 EFFECT_0 percent higher by missing health
+class spell_monk_niuzaos_resolve : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_0 }, { SPELL_MONK_NIUZAOS_RESOLVE, EFFECT_0 } });
+    }
+
+public:
+    void AddSphere()
+    {
+        _spheres.Add(GetSpellInfo()->GetDuration() / std::max<int32>(GetSpellInfo()->GetEffect(EFFECT_0).ApplyAuraPeriod, 1));
+        SetDuration(GetMaxDuration());
+        SetStackAmount(uint8(_spheres.Count()));
+    }
+
+private:
+    void CalcHeal(AuraEffect const* aurEff, Unit const* victim, int32& /*healing*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        // the stack count already multiplies the amount
+        if (AuraEffect const* resolve = victim->GetAuraEffect(SPELL_MONK_NIUZAOS_RESOLVE, EFFECT_0))
+            pctMod *= 1.0f + float(resolve->GetAmount()) / 100.0f * (100.0f - victim->GetHealthPct()) / 100.0f;
+        TC_LOG_DEBUG("spells.monk", "Niuzao's Resolve 1241109: {} heals {:.0f} of {} sphere(s), health {:.1f}%", victim->GetName(), aurEff->GetAmount(), _spheres.Count(), victim->GetHealthPct());
+    }
+
+    void HandleTick(AuraEffect const* /*aurEff*/)
+    {
+        GetTarget()->m_Events.AddEventAtOffset([monk = GetTarget()]
+        {
+            if (Aura* aura = monk->GetAura(SPELL_MONK_NIUZAOS_RESOLVE_HEAL))
+                if (spell_monk_niuzaos_resolve* script = aura->GetScript<spell_monk_niuzaos_resolve>())
+                    script->EndTick();
+        }, 1ms);
+    }
+
+    void EndTick()
+    {
+        _spheres.Tick();
+        if (!_spheres.Count())
+            Remove();
+        else
+            SetStackAmount(uint8(_spheres.Count()));
+    }
+
+    void Register() override
+    {
+        DoEffectCalcDamageAndHealing += AuraEffectCalcHealingFn(spell_monk_niuzaos_resolve::CalcHeal, EFFECT_0, SPELL_AURA_PERIODIC_HEAL);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_monk_niuzaos_resolve::HandleTick, EFFECT_0, SPELL_AURA_PERIODIC_HEAL);
+    }
+
+    BrewmasterHealRules::SphereTicks _spheres;
+};
+
+void AddNiuzaosResolve(Unit* monk)
+{
+    Aura* aura = monk->GetAura(SPELL_MONK_NIUZAOS_RESOLVE_HEAL);
+    if (!aura)
+    {
+        monk->CastSpell(monk, SPELL_MONK_NIUZAOS_RESOLVE_HEAL, TRIGGERED_FULL_MASK);
+        aura = monk->GetAura(SPELL_MONK_NIUZAOS_RESOLVE_HEAL);
+    }
+    if (spell_monk_niuzaos_resolve* script = aura ? aura->GetScript<spell_monk_niuzaos_resolve>() : nullptr)
+        script->AddSphere();
+}
+
 // 115069 - Stagger
 class spell_monk_stagger : public AuraScript
 {
@@ -955,6 +1146,13 @@ class spell_monk_stagger : public AuraScript
         hit.MissingHealth = 1.0 - target->GetHealthPct() / 100.0;
         hit.ReducedByArmor = Unit::IsDamageReducedByArmor(dmgInfo.GetSchoolMask(), dmgInfo.GetSpellInfo());
         hit.UnarmoredPct = unarmored->GetAmount();
+        // Ox Stance 455071: a hit above 455068 EFFECT_0 percent of current health spends a charge
+        if (Aura* oxStance = target->GetAura(SPELL_MONK_OX_STANCE_BUFF))
+            if (dmgInfo.GetDamage() > CalculatePct(SpellEffectValue(target->GetHealth()), sSpellMgr->AssertSpellInfo(SPELL_MONK_OX_STANCE_TALENT, DIFFICULTY_NONE)->GetEffect(EFFECT_0).CalcValue(target)))
+            {
+                hit.OxStance = true;
+                oxStance->ModStackAmount(-1);
+            }
         double const share = StaggerRules::Share(hit);
 
         float absorbAmount = float(dmgInfo.GetDamage() * share);
@@ -1065,6 +1263,18 @@ class spell_monk_stagger_damage_aura : public AuraScript
     }
 };
 
+enum MonkShadoPanSpells
+{
+    SPELL_MONK_FLURRY_CHARGE                            = 451021,
+    SPELL_MONK_FLURRY_STRIKE                            = 450617,
+    SPELL_MONK_ONE_VERSUS_MANY                          = 450988,
+    SPELL_MONK_SHADO_OVER_THE_BATTLEFIELD               = 1262612,
+    SPELL_MONK_SHADO_OVER_THE_BATTLEFIELD_DAMAGE        = 451250,
+    SPELL_MONK_STAND_READY                              = 1262603,
+    SPELL_MONK_STAND_READY_BUFF                         = 1237196,
+    SPELL_MONK_WISDOM_OF_THE_WALL                       = 1272821
+};
+
 // 132578 - Invoke Niuzao, the Black Ox
 // The aura's EFFECT_2 is a physical absorb of no amount: the first hit the monk takes would use it up and remove the aura (and
 // with it the Stagger share above) at once. It absorbs nothing and holds for the aura's 25 s.
@@ -1085,8 +1295,16 @@ class spell_monk_invoke_niuzao_aura : public AuraScript
         absorbAmount = 0;
     }
 
+    void HandleStandReady(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* monk = GetTarget();
+        if (monk->HasAura(SPELL_MONK_STAND_READY))
+            monk->CastSpell(monk, SPELL_MONK_STAND_READY_BUFF, TRIGGERED_FULL_MASK);
+    }
+
     void Register() override
     {
+        AfterEffectApply += AuraEffectApplyFn(spell_monk_invoke_niuzao_aura::HandleStandReady, EFFECT_1, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
         DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_monk_invoke_niuzao_aura::CalculateAmount, EFFECT_2, SPELL_AURA_SCHOOL_ABSORB);
         OnEffectAbsorb += AuraEffectAbsorbFn(spell_monk_invoke_niuzao_aura::HandleAbsorb, EFFECT_2);
     }
@@ -1189,13 +1407,16 @@ private:
 };
 
 // Master of Harmony and Brewmaster talent state that lives between casts, per monk: Quick Sip's Shuffle seconds, the
-// damage the last Purifying Brew cleared (Elixir of Determination) and the damage toward the next Healing Sphere (Gift
-// of the Ox).
+// damage the last Purifying Brew cleared (Elixir of Determination), the damage toward the next Healing Sphere (Gift
+// of the Ox) and the spheres that lie.
 struct BrewmasterTalentState
 {
     SpellEffectValue QuickSipShuffleMs = 0.0;
     std::deque<std::pair<uint32, SpellEffectValue>> Purified;   // (getMSTime, amount) of each Purifying Brew's clear
     SpellEffectValue GiftOfTheOxDamage = 0.0;
+    std::vector<ObjectGuid> Spheres;                            // Healing Spheres that lie, the oldest first
+    bool NextSphereLeft = false;
+    SpellEffectValue ExpelHarmHealed = 0.0;                     // what the running Expel Harm's spheres healed
 
     /// Elixir of Determination's "recently Purified damage": what Purifying Brew cleared in the last
     /// RECENTLY_PURIFIED_MS. The reference Brewmaster's procs (Rq8vjW6TXLaMwYPA#1, +24: 1.29M, 1.38M and 0.32M absorbed,
@@ -1222,10 +1443,18 @@ struct BrewmasterTalentState
     }
 };
 
+// The monks of one map share its update thread; the lock covers the container, which every map's thread grows.
+BrewmasterTalentState& GetBrewmasterTalentState(ObjectGuid const& monk)
+{
+    static std::mutex lock;
+    static std::unordered_map<ObjectGuid, BrewmasterTalentState> states;
+    std::scoped_lock guard(lock);
+    return states[monk];
+}
+
 BrewmasterTalentState& GetBrewmasterTalentState(Unit const* monk)
 {
-    static std::unordered_map<ObjectGuid, BrewmasterTalentState> states;
-    return states[monk->GetGUID()];
+    return GetBrewmasterTalentState(monk->GetGUID());
 }
 
 // A residual periodic (Aspect of Harmony 450763, Coalescence 1292919, Purified Spirit 450820): the amount plus what the
@@ -1380,6 +1609,9 @@ void TriggerQuickSip(Unit* monk, int32 grantedMs)
     TC_LOG_DEBUG("spells.monk", "Quick Sip 388505: {} purifies {:.0f}% of the Stagger pool {:.0f} -> {:.0f}", monk->GetName(), pct, total, newTotal);
 }
 
+// The custom argument of a Healing Sphere's heal that Expel Harm causes
+struct HealingSphereByExpelHarm { };
+
 // Gift of the Ox 124502: a Healing Sphere for every maximum health of damage taken (SimulationCraft's
 // gift_of_the_ox_t::trigger_from_damage). The sphere (124506's area trigger, radius 1.5) lands at the monk's feet and a
 // tank moving in melee walks through it at once, so each sphere heals as 124507 when it spawns: retail's Brewmaster logs
@@ -1387,13 +1619,15 @@ void TriggerQuickSip(Unit* monk, int32 grantedMs)
 // A heal the monk's own talents cast on it (Gift of the Ox, Gai Plin's Imperial Brew) procs Celestial Fortune 216519 as
 // retail's does (the reference Brewmaster's 216521 lands in the same moment as half its Gift of the Ox heals): the cast keeps
 // proc events, and one asked for while the monk's procs run (Gift of the Ox is a damage-taken proc) waits for its next update.
-void CastSelfHealWithProcs(Unit* monk, uint32 spellId, int32 basePoints = 0)
+void CastSelfHealWithProcs(Unit* monk, uint32 spellId, int32 basePoints = 0, bool byExpelHarm = false)
 {
-    auto cast = [monk, spellId, basePoints]
+    auto cast = [monk, spellId, basePoints, byExpelHarm]
     {
         CastSpellExtraArgs args(TriggerCastFlags(TRIGGERED_FULL_MASK & ~TRIGGERED_DISALLOW_PROC_EVENTS));
         if (basePoints > 0)
             args.AddSpellMod(SPELLVALUE_BASE_POINT0, basePoints);
+        if (byExpelHarm)
+            args.SetCustomArg(HealingSphereByExpelHarm{});
         monk->CastSpell(monk, spellId, args);
     };
     if (monk->CanProc())
@@ -1408,12 +1642,147 @@ void CastSelfHealWithProcs(Unit* monk, uint32 spellId, int32 basePoints = 0)
     }, 1ms);
 }
 
+// 224863 shows on Expel Harm's button how many Healing Spheres lie
+void ShowHealingSphereCount(Unit* monk)
+{
+    int32 const count = int32(GetBrewmasterTalentState(monk).Spheres.size());
+    if (!count)
+    {
+        monk->RemoveAurasDueToSpell(SPELL_MONK_HEALING_SPHERE_COUNT);
+        return;
+    }
+    Aura* shown = monk->GetAura(SPELL_MONK_HEALING_SPHERE_COUNT);
+    if (!shown)
+    {
+        monk->CastSpell(monk, SPELL_MONK_HEALING_SPHERE_COUNT, TRIGGERED_FULL_MASK);
+        shown = monk->GetAura(SPELL_MONK_HEALING_SPHERE_COUNT);
+    }
+    if (!shown)
+        return;
+    shown->RefreshDuration();
+    shown->SetStackAmount(uint8(count));
+}
+
+// The monk takes a lying Healing Sphere: it leaves the ground and heals the monk
+void TakeHealingSphere(Unit* monk, ObjectGuid sphere, uint32 healSpellId, bool byExpelHarm = false)
+{
+    if (!std::erase(GetBrewmasterTalentState(monk).Spheres, sphere))
+        return;
+    if (AreaTrigger* areaTrigger = ObjectAccessor::GetAreaTrigger(*monk, sphere))
+        areaTrigger->Remove();
+    if (monk->IsAlive())
+    {
+        // Niuzao's Resolve 1241097: the sphere heals over time instead, and Expel Harm's and Tranquil Spirit's effects on it end
+        if (monk->HasAura(SPELL_MONK_NIUZAOS_RESOLVE))
+            AddNiuzaosResolve(monk);
+        else
+        {
+            CastSelfHealWithProcs(monk, healSpellId, 0, byExpelHarm);
+            TriggerTranquilSpirit(monk);
+        }
+    }
+    ShowHealingSphereCount(monk);
+}
+
+// Gift of the Ox and Spirit of the Ox: a Healing Sphere falls beside the monk, right and left in turn. At most
+// BrewmasterHealRules::MaxHealingSpheres lie; one more makes the monk take the oldest.
 void SpawnHealingSpheres(Unit* monk, uint32 count)
 {
+    BrewmasterTalentState& state = GetBrewmasterTalentState(monk);
     for (uint32 i = 0; i < count; ++i)
-        CastSelfHealWithProcs(monk, SPELL_MONK_GIFT_OF_THE_OX_HEAL);
-    TC_LOG_DEBUG("spells.monk", "Gift of the Ox 124502: {} picks up {} Healing Sphere(s)", monk->GetName(), count);
+    {
+        std::erase_if(state.Spheres, [monk](ObjectGuid const& sphere) { return !ObjectAccessor::GetAreaTrigger(*monk, sphere); });
+        for (std::size_t over = BrewmasterHealRules::SpheresOverLimit(state.Spheres.size() + 1); over; --over)
+            TakeHealingSphere(monk, state.Spheres.front(), SPELL_MONK_GIFT_OF_THE_OX_HEAL);
+        monk->CastSpell(monk, std::exchange(state.NextSphereLeft, !state.NextSphereLeft) ? SPELL_MONK_HEALING_SPHERE_LEFT : SPELL_MONK_HEALING_SPHERE_RIGHT, TRIGGERED_FULL_MASK);
+    }
+    TC_LOG_DEBUG("spells.monk", "Gift of the Ox 124502: {} gets {} Healing Sphere(s), {} lie", monk->GetName(), count, state.Spheres.size());
 }
+
+// 373 - Healing Sphere (area trigger of 124503 and 124506): only its monk sees it and takes it by touching it; it heals the
+// monk with 178173 when its time runs out
+struct at_monk_healing_sphere : AreaTriggerAI
+{
+    using AreaTriggerAI::AreaTriggerAI;
+
+    static constexpr int32 ACTION_DRAW = 1;
+    static constexpr float DrawSpeed = 2.0f;
+
+    void OnInitialize() override
+    {
+        at->SetPrivateObjectOwner(at->GetCasterGuid());
+    }
+
+    void OnCreate(Spell const* /*creatingSpell*/) override
+    {
+        Unit* monk = at->GetCaster();
+        if (!monk)
+            return;
+        GetBrewmasterTalentState(monk).Spheres.push_back(at->GetGUID());
+        ShowHealingSphereCount(monk);
+    }
+
+    void OnUpdate(uint32 diff) override
+    {
+        Unit* monk = at->GetCaster();
+        if (!monk || !monk->IsAlive())
+            return;
+        if (at->GetExactDist(monk) <= BrewmasterHealRules::HealingSphereReach)
+            TakeHealingSphere(monk, at->GetGUID(), SPELL_MONK_GIFT_OF_THE_OX_HEAL);
+        else if (at->GetDuration() <= int32(diff))
+            TakeHealingSphere(monk, at->GetGUID(), SPELL_MONK_HEALING_SPHERE_EXPIRED);
+    }
+
+    void DoAction(int32 action) override
+    {
+        Unit* monk = action == ACTION_DRAW ? at->GetCaster() : nullptr;
+        if (!monk)
+            return;
+        std::array<G3D::Vector3, 2> const path = { G3D::Vector3(at->GetPositionX(), at->GetPositionY(), at->GetPositionZ()),
+            G3D::Vector3(monk->GetPositionX(), monk->GetPositionY(), monk->GetPositionZ()) };
+        at->InitSplines(path, DrawSpeed, false);
+    }
+
+    void OnRemove() override
+    {
+        std::erase(GetBrewmasterTalentState(at->GetCasterGuid()).Spheres, at->GetGUID());
+    }
+};
+
+// Strength of Spirit 387276: Expel Harm and the spheres it draws in heal up to EFFECT_0 percent more by missing health
+void ApplyStrengthOfSpirit(Unit const* monk, float& pctMod)
+{
+    if (AuraEffect const* strength = monk->GetAuraEffect(SPELL_MONK_STRENGTH_OF_SPIRIT, EFFECT_0))
+        pctMod *= 1.0f + float(strength->GetAmount()) / 100.0f * (100.0f - monk->GetHealthPct()) / 100.0f;
+}
+
+// 124507 - Gift of the Ox (a Healing Sphere's heal)
+class spell_monk_gift_of_the_ox_heal : public SpellScript
+{
+    bool IsByExpelHarm() const
+    {
+        return std::any_cast<HealingSphereByExpelHarm>(&GetSpell()->m_customArg) != nullptr;
+    }
+
+    void CalcStrengthOfSpirit(SpellEffectInfo const& /*effInfo*/, Unit const* /*victim*/, int32& /*healing*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (IsByExpelHarm())
+            ApplyStrengthOfSpirit(GetCaster(), pctMod);
+    }
+
+    void NoteExpelHarm() const
+    {
+        if (IsByExpelHarm())
+            GetBrewmasterTalentState(GetCaster()).ExpelHarmHealed += IsHitCrit()
+                ? Unit::SpellCriticalHealingBonus(GetCaster(), GetSpellInfo(), GetHitHeal(), nullptr) : GetHitHeal();
+    }
+
+    void Register() override
+    {
+        CalcHealing += SpellCalcHealingFn(spell_monk_gift_of_the_ox_heal::CalcStrengthOfSpirit);
+        OnHit += SpellHitFn(spell_monk_gift_of_the_ox_heal::NoteExpelHarm);
+    }
+};
 
 // 119582 - Purifying Brew
 class spell_monk_purifying_brew : public SpellScript
@@ -1523,12 +1892,20 @@ class spell_monk_purifying_brew : public SpellScript
             caster->GetName(), before, history->GetChargeRecoveryRemaining(GetSpellInfo()->ChargeCategoryId));
     }
 
+    // Ox Stance 455068: a charge for each Purifying Brew
+    void HandleOxStance() const
+    {
+        if (GetCaster()->HasAura(SPELL_MONK_OX_STANCE_TALENT))
+            GetCaster()->CastSpell(GetCaster(), SPELL_MONK_OX_STANCE_BUFF, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
+    }
+
     void Register() override
     {
         OnEffectHitTarget += SpellEffectFn(spell_monk_purifying_brew::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
         AfterCast += SpellCastFn(spell_monk_purifying_brew::HandleHighTolerance);
         AfterCast += SpellCastFn(spell_monk_purifying_brew::HandleClarityOfPurpose);
         AfterCast += SpellCastFn(spell_monk_purifying_brew::HandleMantraOfPurity);
+        AfterCast += SpellCastFn(spell_monk_purifying_brew::HandleOxStance);
     }
 };
 
@@ -1551,7 +1928,7 @@ void ReduceBrewCooldowns(Unit* caster, SpellEffectValue seconds, uint32 bySpellI
         caster->GetName(), reduction.count(), bySpellId, recoveryBefore, history->GetChargeRecoveryRemaining(purifyingBrewCharges), history->GetCharges(purifyingBrewCharges));
 }
 
-// Keg Smash and Blackout Kick grant Shuffle for some seconds: a grant never shortens the Shuffle that is up
+// Keg Smash, Blackout Kick and Spinning Crane Kick grant Shuffle for some seconds, which add to the Shuffle that is up
 void GrantShuffle(Unit* caster, SpellEffectValue seconds, uint32 bySpellId)
 {
     int32 const duration = int32(seconds * 1000.0);
@@ -1563,22 +1940,445 @@ void GrantShuffle(Unit* caster, SpellEffectValue seconds, uint32 bySpellId)
     AuraEffect const* staggerEffect = caster->GetAuraEffect(SPELL_MONK_STAGGER, EFFECT_0);
     SpellEffectValue const staggerBefore = staggerEffect ? staggerEffect->GetAmount() : 0.0;
 
-    if (Aura* shuffle = caster->GetAura(SPELL_MONK_SHUFFLE))
+    Aura* shuffle = caster->GetAura(SPELL_MONK_SHUFFLE);
+    int32 const before = shuffle ? shuffle->GetDuration() : 0;
+    int32 const after = StaggerRules::ShuffleAfterGrant(before, duration, sSpellMgr->AssertSpellInfo(SPELL_MONK_SHUFFLE, DIFFICULTY_NONE)->GetDuration());
+    if (shuffle)
     {
-        if (shuffle->GetDuration() < duration)
-        {
-            if (shuffle->GetMaxDuration() < duration)
-                shuffle->SetMaxDuration(duration);
-            shuffle->SetDuration(duration);
-        }
+        if (shuffle->GetMaxDuration() < after)
+            shuffle->SetMaxDuration(after);
+        shuffle->SetDuration(after);
     }
     else
-        caster->CastSpell(caster, SPELL_MONK_SHUFFLE, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_DURATION, duration));
+        caster->CastSpell(caster, SPELL_MONK_SHUFFLE, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_DURATION, after));
 
     staggerEffect = caster->GetAuraEffect(SPELL_MONK_STAGGER, EFFECT_0);
-    TC_LOG_TRACE("spells.monk", "Shuffle 215479: {} granted {} ms by spell {}, Stagger 115069 effect 0 {} -> {}",
-        caster->GetName(), duration, bySpellId, staggerBefore, staggerEffect ? staggerEffect->GetAmount() : 0.0);
+    TC_LOG_TRACE("spells.monk", "Shuffle 215479: {} granted {} ms by spell {}, {} -> {} ms, Stagger 115069 effect 0 {} -> {}",
+        caster->GetName(), duration, bySpellId, before, after, staggerBefore, staggerEffect ? staggerEffect->GetAmount() : 0.0);
 }
+
+enum MonkExplodingKegSpells
+{
+    SPELL_MONK_EMPTY_THE_CELLAR                         = 1262329,
+    SPELL_MONK_EMPTY_THE_CELLAR_DAMAGE                  = 1262765,
+    SPELL_MONK_EMPTY_THE_CELLAR_READY                   = 1262768,
+    SPELL_MONK_FUEL_ON_THE_FIRE                         = 1262017,
+    SPELL_MONK_FUEL_ON_THE_FIRE_BUFF                    = 1262035,
+    SPELL_MONK_FUEL_ON_THE_FIRE_DAMAGE                  = 1262159
+};
+
+// A strike of the monk that other effects (Exploding Keg's burn, trinkets) see as an attack of its own
+void CastProccingStrike(Unit* monk, Unit* target, uint32 spellId, int32 basePoints = 0, Optional<int32> effectivenessPct = {})
+{
+    CastSpellExtraArgs args(TriggerCastFlags(TRIGGERED_FULL_MASK & ~TRIGGERED_DISALLOW_PROC_EVENTS));
+    if (basePoints > 0)
+        args.AddSpellMod(SPELLVALUE_BASE_POINT0, basePoints);
+    if (effectivenessPct)
+        args.SetCustomArg(*effectivenessPct);
+    monk->CastSpell(target, spellId, args);
+}
+
+std::vector<Unit*> GetEnemiesInCombat(Unit* monk, WorldObject const* around, float range)
+{
+    std::vector<Unit*> enemies;
+    Trinity::AnyUnfriendlyUnitInObjectRangeCheck check(around, monk, range);
+    Trinity::UnitListSearcher searcher(around, enemies, check);
+    Cell::VisitAllObjects(around, searcher, range);
+    std::erase_if(enemies, [monk](Unit const* unit) { return !unit->IsInCombat() || !monk->IsValidAttackTarget(unit); });
+    return enemies;
+}
+
+// Flurry Strikes 450615 of a Brewmaster: the charges become strikes on the target (450617) and, with Shado Over the Battlefield
+// 1262612, a wave around it for each charge (451250)
+void LaunchFlurryStrikes(Unit* monk, Unit* target, int32 charges, int32 effectivenessPct = 100)
+{
+    if (!target || charges <= 0)
+        return;
+    auto launch = [monk, guid = target->GetGUID(), effectivenessPct](uint32 spellId, Milliseconds delay)
+    {
+        monk->m_Events.AddEventAtOffset([monk, guid, effectivenessPct, spellId]
+        {
+            Unit* enemy = ObjectAccessor::GetUnit(*monk, guid);
+            if (enemy && enemy->IsAlive() && monk->IsAlive() && monk->IsValidAttackTarget(enemy))
+                CastProccingStrike(monk, enemy, spellId, 0, effectivenessPct);
+        }, delay);
+    };
+    for (int32 i = 0; i < FlurryStrikeRules::Strikes(charges); ++i)
+        launch(SPELL_MONK_FLURRY_STRIKE, FlurryStrikeRules::StrikeDelay(i));
+    if (monk->HasAura(SPELL_MONK_SHADO_OVER_THE_BATTLEFIELD))
+        for (int32 i = 0; i < charges; ++i)
+            launch(SPELL_MONK_SHADO_OVER_THE_BATTLEFIELD_DAMAGE, FlurryStrikeRules::WaveDelay(i));
+    TC_LOG_DEBUG("spells.monk", "Flurry Strikes 450615: {} launches {} charges at {} percent", monk->GetName(), charges, effectivenessPct);
+}
+
+// 450617 - Flurry Strike, 451250 - Shado Over the Battlefield: Stand Ready's strikes carry their effectiveness as the custom argument
+class spell_monk_flurry_strike : public SpellScript
+{
+    void CalcEffectiveness(SpellEffectInfo const& /*effInfo*/, Unit const* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (int32 const* pct = std::any_cast<int32>(&GetSpell()->m_customArg))
+            pctMod *= *pct / 100.0f;
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_monk_flurry_strike::CalcEffectiveness);
+    }
+};
+
+// 450615 - Flurry Strikes (spell_proc: a weapon swing that hits): EFFECT_0 charges with a one-handed weapon and EFFECT_1 with a
+// two-handed one; One Versus Many 450988 doubles them on a critical hit. Keg Smash spends a Brewmaster's.
+class spell_monk_flurry_strikes : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 }, { SPELL_MONK_ONE_VERSUS_MANY, EFFECT_0 } })
+            && ValidateSpellInfo({ SPELL_MONK_FLURRY_CHARGE, SPELL_MONK_FLURRY_STRIKE });
+    }
+
+    bool CheckProc(ProcEventInfo& /*eventInfo*/)
+    {
+        return GetTarget()->HasSpell(SPELL_MONK_KEG_SMASH);
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        Player* monk = GetTarget()->ToPlayer();
+        if (!monk)
+            return;
+        AuraEffect const* perSwing = GetEffect(monk->IsTwoHandUsed() ? EFFECT_1 : EFFECT_0);
+        int32 charges = perSwing ? perSwing->GetAmountAsInt() : 0;
+        if (eventInfo.GetHitMask() & PROC_HIT_CRITICAL)
+            if (AuraEffect const* many = monk->GetAuraEffect(SPELL_MONK_ONE_VERSUS_MANY, EFFECT_0))
+                charges *= 1 + many->GetAmountAsInt();
+        if (charges <= 0)
+            return;
+        if (Aura* held = monk->GetAura(SPELL_MONK_FLURRY_CHARGE))
+            held->ModStackAmount(charges);
+        else
+        {
+            monk->CastSpell(monk, SPELL_MONK_FLURRY_CHARGE, TRIGGERED_FULL_MASK);
+            if (Aura* gained = monk->GetAura(SPELL_MONK_FLURRY_CHARGE))
+                gained->SetStackAmount(uint8(charges));
+        }
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_monk_flurry_strikes::CheckProc);
+        OnProc += AuraProcFn(spell_monk_flurry_strikes::HandleProc);
+    }
+};
+
+// 1237196 - Stand Ready (spell_proc: the monk's next attack): 1262603 EFFECT_0 charges at EFFECT_1 percent
+class spell_monk_stand_ready : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_MONK_STAND_READY, EFFECT_1 } });
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        Unit* monk = GetTarget();
+        SpellInfo const* talent = sSpellMgr->AssertSpellInfo(SPELL_MONK_STAND_READY, DIFFICULTY_NONE);
+        LaunchFlurryStrikes(monk, eventInfo.GetActionTarget(), talent->GetEffect(EFFECT_0).CalcValue(monk), talent->GetEffect(EFFECT_1).CalcValue(monk));
+        Remove();
+    }
+
+    void Register() override
+    {
+        OnProc += AuraProcFn(spell_monk_stand_ready::HandleProc);
+    }
+};
+
+enum MonkChiWaveSpells
+{
+    SPELL_MONK_CHI_WAVE                                 = 115098,
+    SPELL_MONK_CHI_WAVE_DAMAGE                          = 132467,
+    SPELL_MONK_CHI_WAVE_HEAL                            = 132463,
+    SPELL_MONK_CHI_WAVE_READY                           = 450380
+};
+
+// Chi Wave: the wave strikes an enemy and heals an ally in turn, 1 + 115098 EFFECT_0 times in all, each within 25 yards of the last
+void BounceChiWave(Unit* monk, Unit* target, int32 bouncesLeft)
+{
+    static constexpr float BounceRange = 25.0f;
+    static constexpr Milliseconds BounceDelay = 140ms;
+    bool const enemy = monk->IsValidAttackTarget(target);
+    CastProccingStrike(monk, target, enemy ? SPELL_MONK_CHI_WAVE_DAMAGE : SPELL_MONK_CHI_WAVE_HEAL);
+    if (bouncesLeft <= 0)
+        return;
+    monk->m_Events.AddEventAtOffset([monk, lastGuid = target->GetGUID(), enemy, bouncesLeft]
+    {
+        Unit* last = ObjectAccessor::GetUnit(*monk, lastGuid);
+        if (!last || !monk->IsAlive())
+            return;
+        std::vector<Unit*> next;
+        if (!enemy)
+            next = GetEnemiesInCombat(monk, last, BounceRange);
+        else
+        {
+            if (monk->IsWithinDist(last, BounceRange))
+                next.push_back(monk);
+            if (Player const* player = monk->ToPlayer())
+                if (Group const* group = player->GetGroup())
+                    for (GroupReference const& ref : group->GetMembers())
+                        if (Player* member = ref.GetSource(); member && member != monk && member->IsAlive() && member->IsInMap(monk) && member->IsWithinDist(last, BounceRange))
+                            next.push_back(member);
+        }
+        if (!next.empty())
+            BounceChiWave(monk, Trinity::Containers::SelectRandomContainerElement(next), bouncesLeft - 1);
+    }, BounceDelay);
+}
+
+// 450391 - Chi Wave: makes the wave ready every period
+class spell_monk_chi_wave : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_CHI_WAVE_READY });
+    }
+
+    void HandlePeriodic(AuraEffect const* /*aurEff*/)
+    {
+        GetTarget()->CastSpell(GetTarget(), SPELL_MONK_CHI_WAVE_READY, TRIGGERED_FULL_MASK);
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_monk_chi_wave::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
+    }
+};
+
+// 450380 - Chi Wave (ready; one proc charge): Keg Smash, Rising Sun Kick, Vivify or Sheilun's Gift releases the wave at its target
+class spell_monk_chi_wave_ready : public AuraScript
+{
+    static constexpr uint32 SPELL_MONK_RISING_SUN_KICK_DAMAGE = 185099;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_MONK_CHI_WAVE, EFFECT_0 } }) && ValidateSpellInfo({ SPELL_MONK_CHI_WAVE_DAMAGE, SPELL_MONK_CHI_WAVE_HEAL });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        static constexpr std::array<uint32, 5> Releasers = { SPELL_MONK_KEG_SMASH, SPELL_MONK_RISING_SUN_KICK, SPELL_MONK_RISING_SUN_KICK_DAMAGE,
+            SPELL_MONK_VIVIFY, SPELL_MONK_SHEILUNS_GIFT };
+        return eventInfo.GetSpellInfo() && eventInfo.GetActionTarget() && std::ranges::find(Releasers, eventInfo.GetSpellInfo()->Id) != Releasers.end();
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        Unit* monk = GetTarget();
+        int32 const bounces = sSpellMgr->AssertSpellInfo(SPELL_MONK_CHI_WAVE, DIFFICULTY_NONE)->GetEffect(EFFECT_0).CalcValue(monk);
+        // the monk's strikes cause no procs while its own proc runs
+        monk->m_Events.AddEventAtOffset([monk, targetGuid = eventInfo.GetActionTarget()->GetGUID(), bounces]
+        {
+            if (Unit* target = ObjectAccessor::GetUnit(*monk, targetGuid); target && monk->IsAlive())
+                BounceChiWave(monk, target, bounces);
+        }, 1ms);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_monk_chi_wave_ready::CheckProc);
+        OnProc += AuraProcFn(spell_monk_chi_wave_ready::HandleProc);
+    }
+};
+
+// 325153 - Exploding Keg: Keg Smash is ready again; Empty the Cellar 1262329 makes its button throw 1263438 for a while and
+// Fuel on the Fire 1262017 fuels the next Keg Smashes
+class spell_monk_exploding_keg : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_KEG_SMASH, SPELL_MONK_EMPTY_THE_CELLAR_READY, SPELL_MONK_FUEL_ON_THE_FIRE_BUFF });
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* monk = GetCaster();
+        SpellInfo const* kegSmash = sSpellMgr->AssertSpellInfo(SPELL_MONK_KEG_SMASH, DIFFICULTY_NONE);
+        monk->GetSpellHistory()->ResetCooldown(kegSmash->Id, true);
+        monk->GetSpellHistory()->RestoreCharge(kegSmash->ChargeCategoryId);
+        if (monk->HasAura(SPELL_MONK_EMPTY_THE_CELLAR))
+            monk->CastSpell(monk, SPELL_MONK_EMPTY_THE_CELLAR_READY, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
+        if (AuraEffect const* fuel = monk->GetAuraEffect(SPELL_MONK_FUEL_ON_THE_FIRE, EFFECT_0))
+        {
+            monk->CastSpell(monk, SPELL_MONK_FUEL_ON_THE_FIRE_BUFF, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
+            if (Aura* buff = monk->GetAura(SPELL_MONK_FUEL_ON_THE_FIRE_BUFF))
+                buff->SetStackAmount(uint8(fuel->GetAmountAsInt()));
+        }
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_monk_exploding_keg::HandleAfterCast);
+    }
+};
+
+// 1263438 - Empty the Cellar: the channel throws a keg every tick, EFFECT_0 of the talent in all, each at a random nearby enemy;
+// each keg that is thrown reduces the Brews' cooldowns by the talent's EFFECT_1 milliseconds
+class spell_monk_empty_the_cellar : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_MONK_EMPTY_THE_CELLAR, EFFECT_1 } }) && ValidateSpellInfo({ SPELL_MONK_EMPTY_THE_CELLAR_DAMAGE });
+    }
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        GetTarget()->RemoveAurasDueToSpell(SPELL_MONK_EMPTY_THE_CELLAR_READY);
+    }
+
+    void HandleTick(AuraEffect const* aurEff)
+    {
+        Unit* monk = GetTarget();
+        AuraEffect const* kegs = monk->GetAuraEffect(SPELL_MONK_EMPTY_THE_CELLAR, EFFECT_0);
+        AuraEffect const* reduction = monk->GetAuraEffect(SPELL_MONK_EMPTY_THE_CELLAR, EFFECT_1);
+        if (!kegs || !reduction || int32(aurEff->GetTickNumber()) > kegs->GetAmountAsInt())
+            return;
+        std::vector<Unit*> enemies = GetEnemiesInCombat(monk, monk, GetSpellInfo()->GetMaxRange(false, monk));
+        std::erase_if(enemies, [monk](Unit const* enemy) { return !monk->IsWithinLOSInMap(enemy); });
+        if (enemies.empty())
+            return;
+        CastProccingStrike(monk, Trinity::Containers::SelectRandomContainerElement(enemies), SPELL_MONK_EMPTY_THE_CELLAR_DAMAGE);
+        ReduceBrewCooldowns(monk, reduction->GetAmount() / 1000.0, SPELL_MONK_EMPTY_THE_CELLAR);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_monk_empty_the_cellar::HandleApply, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY, AURA_EFFECT_HANDLE_REAL);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_monk_empty_the_cellar::HandleTick, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
+    }
+};
+
+// Fuel on the Fire 1262017: a Keg Smash spends a charge of 1262035 on a whirl of flame that spirals outwards from its target.
+// The whirl passes over the enemies three times, a second apart; the first pass burns every enemy within its radius, the later
+// ones, which are wider, half of those away from the centre: a lone target is burnt about once and an enemy in a pack twice, as
+// in the logs.
+void TriggerFuelOnTheFire(Unit* monk, Unit* target)
+{
+    static constexpr float WhirlRadius = 8.0f;
+    static constexpr float WhirlCentre = 2.0f;
+    static constexpr float LaterPassPct = 50.0f;
+    Aura* fuel = target ? monk->GetAura(SPELL_MONK_FUEL_ON_THE_FIRE_BUFF) : nullptr;
+    if (!fuel)
+        return;
+    fuel->ModStackAmount(-1);
+    Position const centre = target->GetPosition();
+    for (uint32 pass = 0; pass < 3; ++pass)
+        monk->m_Events.AddEventAtOffset([monk, centre, pass]
+        {
+            if (!monk->IsAlive())
+                return;
+            for (Unit* enemy : GetEnemiesInCombat(monk, monk, WhirlRadius + monk->GetExactDist(centre)))
+            {
+                float const distance = std::max(0.0f, enemy->GetExactDist2d(centre) - enemy->GetCombatReach());
+                if (distance <= WhirlRadius && (!pass || (enemy->GetExactDist2d(centre) > WhirlCentre && roll_chance(LaterPassPct))))
+                    CastProccingStrike(monk, enemy, SPELL_MONK_FUEL_ON_THE_FIRE_DAMAGE);
+            }
+        }, Milliseconds(300 + 1000 * pass));
+}
+
+enum MonkFireTalentSpells
+{
+    SPELL_MONK_CELESTIAL_FLAMES_BUFF                    = 1263641,
+    SPELL_MONK_CELESTIAL_FLAMES_SPLASH                  = 1263667,
+    SPELL_MONK_CHARRED_PASSIONS                         = 386965,
+    SPELL_MONK_CHARRED_PASSIONS_BUFF                    = 386963,
+    SPELL_MONK_CHARRED_PASSIONS_DAMAGE                  = 386959,
+    SPELL_MONK_SCALDING_BREW                            = 383698
+};
+
+// 386965 - Charred Passions: Breath of Fire grants 386963
+class spell_monk_charred_passions : public AuraScript
+{
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        return eventInfo.GetSpellInfo() && eventInfo.GetSpellInfo()->Id == SPELL_MONK_BREATH_OF_FIRE_BREWMASTER;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_monk_charred_passions::CheckProc);
+    }
+};
+
+// 205523 - Blackout Kick, 107270 - Spinning Crane Kick (damage): with Charred Passions 386963 each hit deals EFFECT_0 percent of its
+// damage again as Fire and, at most once a second, renews Breath of Fire's burn on the target
+class spell_monk_charred_passions_hit : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_CHARRED_PASSIONS_BUFF, SPELL_MONK_CHARRED_PASSIONS_DAMAGE, SPELL_MONK_BREATH_OF_FIRE_DOT });
+    }
+
+    void HandleHit()
+    {
+        Unit* monk = GetCaster();
+        AuraEffect const* passions = monk->GetAuraEffect(SPELL_MONK_CHARRED_PASSIONS_BUFF, EFFECT_0);
+        if (!passions || GetHitDamage() <= 0)
+            return;
+        CastProccingStrike(monk, GetHitUnit(), SPELL_MONK_CHARRED_PASSIONS_DAMAGE, int32(CalculatePct(GetHitDamage(), passions->GetAmount())));
+        if (Aura* burn = GetHitUnit()->GetAura(SPELL_MONK_BREATH_OF_FIRE_DOT, monk->GetGUID()))
+            if (burn->GetMaxDuration() - burn->GetDuration() >= 1 * IN_MILLISECONDS)
+                burn->RefreshDuration();
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_monk_charred_passions_hit::HandleHit);
+    }
+};
+
+// 1263353 - Celestial Flames: a drunk Brew can coat the monk with 1263641
+class spell_monk_celestial_flames : public AuraScript
+{
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        static constexpr std::array<uint32, 5> Brews = { SPELL_MONK_PURIFYING_BREW, SPELL_MONK_CELESTIAL_BREW, SPELL_MONK_CELESTIAL_INFUSION,
+            SPELL_MONK_FORTIFYING_BREW, SPELL_MONK_BLACK_OX_BREW };
+        return spell && std::ranges::find(Brews, spell->Id) != Brews.end();
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_monk_celestial_flames::CheckProc);
+    }
+};
+
+// 196733 - Special Delivery (the keg lands): under Celestial Flames it splashes 1263667 on up to 1263353 EFFECT_1 enemies near it
+class spell_monk_celestial_flames_splash : public SpellScript
+{
+    static constexpr uint32 SPELL_MONK_CELESTIAL_FLAMES = 1263353;
+    static constexpr float SplashRadius = 8.0f;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_MONK_CELESTIAL_FLAMES, EFFECT_1 } }) && ValidateSpellInfo({ SPELL_MONK_CELESTIAL_FLAMES_SPLASH });
+    }
+
+    void HandleHit()
+    {
+        Unit* monk = GetCaster();
+        if (std::exchange(_splashed, true) || !monk->HasAura(SPELL_MONK_CELESTIAL_FLAMES_BUFF))
+            return;
+        std::vector<Unit*> enemies = GetEnemiesInCombat(monk, GetHitUnit(), SplashRadius);
+        Trinity::Containers::RandomResize(enemies, std::size_t(sSpellMgr->AssertSpellInfo(SPELL_MONK_CELESTIAL_FLAMES, DIFFICULTY_NONE)->GetEffect(EFFECT_1).CalcValue(monk)));
+        for (Unit* enemy : enemies)
+            CastProccingStrike(monk, enemy, SPELL_MONK_CELESTIAL_FLAMES_SPLASH);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_monk_celestial_flames_splash::HandleHit);
+    }
+
+    bool _splashed = false;
+};
 
 // 121253 - Keg Smash
 class spell_monk_keg_smash : public SpellScript
@@ -1630,6 +2430,10 @@ class spell_monk_keg_smash : public SpellScript
     // multiplies it again, as SimulationCraft's keg_smash_t target_multiplier entries.
     void CalcPrimaryTarget(SpellEffectInfo const& /*effInfo*/, Unit const* victim, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
     {
+        // Scalding Brew 383698: more damage to the targets Breath of Fire burns
+        if (AuraEffect const* scalding = GetCaster()->GetAuraEffect(SPELL_MONK_SCALDING_BREW, EFFECT_0))
+            if (victim->HasAura(SPELL_MONK_BREATH_OF_FIRE_DOT, GetCaster()->GetGUID()))
+                AddPct(pctMod, scalding->GetAmount());
         if (victim != GetExplTargetUnit())
             return;
         AddPct(pctMod, GetEffectInfo(EFFECT_7).CalcValue(GetCaster()));
@@ -1642,6 +2446,22 @@ class spell_monk_keg_smash : public SpellScript
     {
         if (GetCaster()->HasAura(SPELL_MONK_POTENTIAL_ENERGY))
             GrantPotentialEnergy(GetCaster(), 1);
+    }
+
+    // Flurry Strikes 450615: Keg Smash launches every Flurry Charge
+    void HandleFlurryStrikes() const
+    {
+        Unit* monk = GetCaster();
+        Aura* charges = monk->GetAura(SPELL_MONK_FLURRY_CHARGE);
+        if (!charges || !GetExplTargetUnit())
+            return;
+        LaunchFlurryStrikes(monk, GetExplTargetUnit(), charges->GetStackAmount());
+        charges->Remove();
+    }
+
+    void HandleFuelOnTheFire() const
+    {
+        TriggerFuelOnTheFire(GetCaster(), GetExplTargetUnit());
     }
 
     // Empty Barrel 1265307 (Bring Me Another): the next Keg Smash tosses the barrel 1265133 at its target and spends the buff
@@ -1664,6 +2484,8 @@ class spell_monk_keg_smash : public SpellScript
         AfterCast += SpellCastFn(spell_monk_keg_smash::HandleSalsalabimsStrength);
         AfterCast += SpellCastFn(spell_monk_keg_smash::HandleEmptyBarrel);
         AfterCast += SpellCastFn(spell_monk_keg_smash::HandlePotentialEnergy);
+        AfterCast += SpellCastFn(spell_monk_keg_smash::HandleFuelOnTheFire);
+        AfterCast += SpellCastFn(spell_monk_keg_smash::HandleFlurryStrikes);
     }
 };
 
@@ -1712,14 +2534,12 @@ class spell_monk_blackout_kick : public SpellScript
             && ValidateSpellInfo({ SPELL_MONK_SHUFFLE, SPELL_MONK_SHUFFLE_TALENT, SPELL_MONK_STAGGER });
     }
 
-    bool Load() override
+    // Shadowboxing Treads makes the kick strike several enemies; the cast grants Shuffle once
+    void HandleShuffle(SpellEffIndex /*effIndex*/)
     {
         // Shuffle 322120 is a dummy aura talent: only its owner gains Shuffle from Blackout Kick
-        return GetCaster()->HasAura(SPELL_MONK_SHUFFLE_TALENT);
-    }
-
-    void HandleShuffle(SpellEffIndex /*effIndex*/) const
-    {
+        if (std::exchange(_shuffleGranted, true) || !GetCaster()->HasAura(SPELL_MONK_SHUFFLE_TALENT))
+            return;
         GrantShuffle(GetCaster(), GetEffectInfo(EFFECT_1).CalcValue(GetCaster()), GetSpellInfo()->Id);
     }
 
@@ -1745,6 +2565,41 @@ class spell_monk_blackout_kick : public SpellScript
         AfterHit += SpellHitFn(spell_monk_blackout_kick::HandleOverwhelmingForce);
         AfterHit += SpellHitFn(spell_monk_blackout_kick::HandleElusiveFootwork);
     }
+
+    bool _shuffleGranted = false;
+};
+
+// 107270 - Spinning Crane Kick (damage): each spin that deals damage grants Shuffle for 322700 EFFECT_0 seconds and draws the
+// Healing Spheres to the monk
+class spell_monk_spinning_crane_kick_shuffle : public SpellScript
+{
+    static constexpr uint32 SPELL_MONK_SPINNING_CRANE_KICK_RANK_2 = 322700;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_MONK_SPINNING_CRANE_KICK_RANK_2, EFFECT_0 } })
+            && ValidateSpellInfo({ SPELL_MONK_SHUFFLE, SPELL_MONK_SHUFFLE_TALENT });
+    }
+
+    void HandleHit()
+    {
+        Unit* monk = GetCaster();
+        if (GetHitDamage() <= 0 || std::exchange(_struck, true))
+            return;
+        for (ObjectGuid const& sphere : GetBrewmasterTalentState(monk).Spheres)
+            if (AreaTrigger* areaTrigger = ObjectAccessor::GetAreaTrigger(*monk, sphere))
+                areaTrigger->AI()->DoAction(at_monk_healing_sphere::ACTION_DRAW);
+        if (!monk->HasAura(SPELL_MONK_SHUFFLE_TALENT))
+            return;
+        GrantShuffle(monk, sSpellMgr->AssertSpellInfo(SPELL_MONK_SPINNING_CRANE_KICK_RANK_2, DIFFICULTY_NONE)->GetEffect(EFFECT_0).CalcValue(monk), GetSpellInfo()->Id);
+    }
+
+    void Register() override
+    {
+        OnHit += SpellHitFn(spell_monk_spinning_crane_kick_shuffle::HandleHit);
+    }
+
+    bool _struck = false;
 };
 
 // 205523 - Blackout Kick (Brewmaster)
@@ -1811,6 +2666,32 @@ class spell_monk_niuzao_stomp : public SpellScript
     {
         CalcDamage += SpellCalcDamageFn(spell_monk_niuzao_stomp::CalculateDamage);
     }
+};
+
+// 115181 - Breath of Fire: Wisdom of the Wall 1272821 launches Flurry Strikes while Niuzao stands
+class spell_monk_breath_of_fire_wisdom_of_the_wall : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_MONK_WISDOM_OF_THE_WALL, EFFECT_0 } });
+    }
+
+    void HandleHit()
+    {
+        Unit* monk = GetCaster();
+        AuraEffect const* wisdom = monk->GetAuraEffect(SPELL_MONK_WISDOM_OF_THE_WALL, EFFECT_0);
+        if (std::exchange(_launched, true) || !wisdom || !monk->HasAura(SPELL_MONK_INVOKE_NIUZAO, monk->GetGUID()))
+            return;
+        Unit* victim = monk->GetVictim();
+        LaunchFlurryStrikes(monk, victim ? victim : GetHitUnit(), wisdom->GetAmountAsInt());
+    }
+
+    void Register() override
+    {
+        OnHit += SpellHitFn(spell_monk_breath_of_fire_wisdom_of_the_wall::HandleHit);
+    }
+
+    bool _launched = false;
 };
 
 // 115181 - Breath of Fire (Brewmaster)
@@ -1923,6 +2804,7 @@ class spell_monk_vital_flame : public AuraScript
         hit.FireOrNature = (damage->GetSchoolMask() & (SPELL_SCHOOL_MASK_FIRE | SPELL_SCHOOL_MASK_NATURE)) != 0;
         hit.MonkSpell = spell && spell->SpellFamilyName == SPELLFAMILY_MONK;
         hit.PurifiedSpirit = spell && spell->Id == SPELL_MONK_PURIFIED_SPIRIT_DAMAGE;
+        hit.FuelOnTheFire = spell && spell->Id == SPELL_MONK_FUEL_ON_THE_FIRE_DAMAGE;
         hit.Damage = damage->GetDamage();
         return BrewmasterHealRules::VitalFlameHeals(hit);
     }
@@ -2533,7 +3415,8 @@ class spell_monk_gift_of_the_ox : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_MONK_GIFT_OF_THE_OX_HEAL });
+        return ValidateSpellInfo({ SPELL_MONK_GIFT_OF_THE_OX_HEAL, SPELL_MONK_HEALING_SPHERE_COUNT, SPELL_MONK_HEALING_SPHERE_EXPIRED,
+            SPELL_MONK_HEALING_SPHERE_LEFT, SPELL_MONK_HEALING_SPHERE_RIGHT });
     }
 
     void HandleProc(ProcEventInfo& eventInfo)
@@ -2563,7 +3446,8 @@ class spell_monk_spirit_of_the_ox : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_MONK_GIFT_OF_THE_OX_HEAL });
+        return ValidateSpellInfo({ SPELL_MONK_GIFT_OF_THE_OX_HEAL, SPELL_MONK_HEALING_SPHERE_COUNT, SPELL_MONK_HEALING_SPHERE_EXPIRED,
+            SPELL_MONK_HEALING_SPHERE_LEFT, SPELL_MONK_HEALING_SPHERE_RIGHT });
     }
 
     void HandleProc(ProcEventInfo& /*eventInfo*/)
@@ -2809,19 +3693,80 @@ class spell_monk_refreshing_drink : public AuraScript
     }
 };
 
-// 322101 - Expel Harm: Strength of Spirit 387276 heals up to EFFECT_0 percent more by missing health.
+// 322101 - Expel Harm: takes every Healing Sphere that lies, then heals; the nearest enemy takes EFFECT_1 percent of all of it
+// (overhealing included) as 115129
 class spell_monk_expel_harm_brewmaster : public SpellScript
 {
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } }) && ValidateSpellInfo({ SPELL_MONK_EXPEL_HARM_DAMAGE });
+    }
+
+    void TakeSpheres()
+    {
+        BrewmasterTalentState& state = GetBrewmasterTalentState(GetCaster());
+        state.ExpelHarmHealed = 0.0;
+        _spheres = state.Spheres.size();
+        for (ObjectGuid const& sphere : std::vector<ObjectGuid>(state.Spheres))
+            TakeHealingSphere(GetCaster(), sphere, SPELL_MONK_GIFT_OF_THE_OX_HEAL, true);
+    }
+
     void CalcStrengthOfSpirit(SpellEffectInfo const& /*effInfo*/, Unit const* /*victim*/, int32& /*healing*/, int32& /*flatMod*/, float& pctMod) const
     {
+        ApplyStrengthOfSpirit(GetCaster(), pctMod);
+    }
+
+    void DealDamage() const
+    {
         Unit* monk = GetCaster();
-        if (AuraEffect const* strength = monk->GetAuraEffect(SPELL_MONK_STRENGTH_OF_SPIRIT, EFFECT_0))
-            pctMod *= 1.0f + float(strength->GetAmount()) / 100.0f * (100.0f - monk->GetHealthPct()) / 100.0f;
+        SpellEffectValue const own = IsHitCrit() ? Unit::SpellCriticalHealingBonus(monk, GetSpellInfo(), GetHitHeal(), nullptr) : GetHitHeal();
+        SpellEffectValue const healed = own + GetBrewmasterTalentState(monk).ExpelHarmHealed;
+        int32 const damage = int32(CalculatePct(healed, GetEffectInfo(EFFECT_1).CalcValue(monk)));
+        TC_LOG_DEBUG("spells.monk", "Expel Harm 322101: {} takes {} Healing Sphere(s), heals {:.0f} in all, deals {}", monk->GetName(), _spheres, healed, damage);
+        TriggerTranquilSpirit(monk);
+        if (damage > 0)
+            monk->CastSpell(monk, SPELL_MONK_EXPEL_HARM_DAMAGE, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()).SetCustomArg(damage));
     }
 
     void Register() override
     {
+        OnCast += SpellCastFn(spell_monk_expel_harm_brewmaster::TakeSpheres);
         CalcHealing += SpellCalcHealingFn(spell_monk_expel_harm_brewmaster::CalcStrengthOfSpirit);
+        OnHit += SpellHitFn(spell_monk_expel_harm_brewmaster::DealDamage);
+    }
+
+    std::size_t _spheres = 0;
+};
+
+// 115129 - Expel Harm (damage): the amount is a share of a heal, so no damage modifier of the monk applies again. It strikes the
+// monk's target, else another enemy in combat, never a bystander.
+class spell_monk_expel_harm_damage : public SpellScript
+{
+    void FilterTargets(std::list<WorldObject*>& targets)
+    {
+        Unit* monk = GetCaster();
+        targets.remove_if([monk](WorldObject* target)
+        {
+            Unit const* unit = target->ToUnit();
+            return !unit || !unit->IsInCombatWith(monk);
+        });
+        Unit* victim = monk->GetVictim();
+        if (victim && std::ranges::find(targets, victim) != targets.end())
+            targets.remove_if([victim](WorldObject* target) { return target != victim; });
+        else if (targets.size() > 1)
+            Trinity::Containers::RandomResize(targets, 1);
+    }
+
+    void SetAmount(SpellEffIndex /*effIndex*/)
+    {
+        if (int32 const* amount = std::any_cast<int32>(&GetSpell()->m_customArg))
+            SetHitDamage(*amount);
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_monk_expel_harm_damage::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
+        OnEffectHitTarget += SpellEffectFn(spell_monk_expel_harm_damage::SetAmount, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
     }
 };
 
@@ -7326,6 +8271,7 @@ void AddSC_monk_spell_scripts()
     RegisterSpellScript(spell_monk_counterstrike);
     RegisterSpellScript(spell_monk_counterstrike_spinning_crane_kick);
     RegisterSpellScript(spell_monk_counterstrike_spinning_crane_kick_damage);
+    RegisterSpellScript(spell_monk_spinning_crane_kick_shuffle);
     RegisterSpellScript(spell_monk_brewmaster_12_1_2pc_breath_of_fire);
     RegisterSpellScript(spell_monk_brewmaster_12_1_2pc_keg_smash);
     RegisterSpellScript(spell_monk_fiery_shrapnel);
@@ -7370,6 +8316,22 @@ void AddSC_monk_spell_scripts()
     RegisterSpellScript(spell_monk_invigorating_mists);
     RegisterSpellScript(spell_monk_invigorating_mists_heal);
     RegisterSpellScript(spell_monk_jade_walk);
+    RegisterSpellScript(spell_monk_breath_of_fire_wisdom_of_the_wall);
+    RegisterSpellScript(spell_monk_flurry_strike);
+    RegisterSpellScript(spell_monk_flurry_strikes);
+    RegisterSpellScript(spell_monk_stand_ready);
+    RegisterSpellScript(spell_monk_staggering_strikes);
+    RegisterSpellScript(spell_monk_awakening_spirit);
+    RegisterSpellScript(spell_monk_awakening_spirit_absorb);
+    RegisterSpellScript(spell_monk_niuzaos_resolve);
+    RegisterSpellScript(spell_monk_charred_passions);
+    RegisterSpellScript(spell_monk_charred_passions_hit);
+    RegisterSpellScript(spell_monk_celestial_flames);
+    RegisterSpellScript(spell_monk_celestial_flames_splash);
+    RegisterSpellScript(spell_monk_chi_wave);
+    RegisterSpellScript(spell_monk_chi_wave_ready);
+    RegisterSpellScript(spell_monk_exploding_keg);
+    RegisterSpellScript(spell_monk_empty_the_cellar);
     RegisterSpellScript(spell_monk_keg_smash);
     RegisterSpellScript(spell_monk_life_cocoon);
     RegisterSpellAndAuraScriptPair(spell_monk_mana_tea_channel, spell_monk_mana_tea_channel_aura);
@@ -7427,6 +8389,9 @@ void AddSC_monk_spell_scripts()
     RegisterSpellScript(spell_monk_empty_barrel_keg_reset);
     RegisterSpellScript(spell_monk_refreshing_drink);
     RegisterSpellScript(spell_monk_expel_harm_brewmaster);
+    RegisterSpellScript(spell_monk_expel_harm_damage);
+    RegisterSpellScript(spell_monk_gift_of_the_ox_heal);
+    RegisterAreaTriggerAI(at_monk_healing_sphere);
     RegisterSpellScript(spell_monk_chi_burst);
     RegisterSpellScript(spell_monk_chi_burst_damage);
     RegisterSpellScript(spell_monk_chi_burst_heal);

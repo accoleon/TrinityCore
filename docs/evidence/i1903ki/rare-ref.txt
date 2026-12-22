@@ -1,0 +1,15 @@
+off hand held 1 of 26
+Awakening Spirit events Counter({('absorbed', 124255): 112, ('absorbed', 1284500): 24, ('absorbed', 1310126): 20, ('absorbed', 1284506): 9, ('absorbed', 1284258): 5, ('absorbed', 1284451): 3, ('absorbed', 1303097): 2, ('absorbed', 1284458): 1, ('absorbed', 1284487): 1, ('absorbed', 1284210): 1, ('absorbed', 1284813): 1}) buff Counter({'applybuff': 38, 'removebuff': 37, 'refreshbuff': 2})
+Awakening Spirit events Counter({('absorbed', 124255): 125, ('absorbed', 1288772): 33, ('absorbed', 1293214): 31, ('absorbed', 1292315): 20, ('absorbed', 1307939): 15, ('absorbed', 1284109): 13, ('absorbed', 1289875): 7, ('absorbed', 1295085): 2, ('absorbed', 1288554): 1, ('absorbed', 1289855): 1}) buff Counter({'applybuff': 36, 'removebuff': 36, 'refreshbuff': 4})
+Awakening Spirit events Counter({('absorbed', 124255): 165, ('absorbed', 1290480): 69, ('absorbed', 1294976): 50, ('absorbed', 1287955): 18, ('absorbed', 1292806): 5, ('absorbed', 1310371): 3, ('absorbed', 1289237): 2, ('absorbed', 1289201): 1, ('absorbed', 1290878): 1}) buff Counter({'applybuff': 47, 'removebuff': 47, 'refreshbuff': 2})
+Charred Passions buff Counter({'refreshbuff': 97, 'applybuff': 15, 'removebuff': 14})
+Charred Passions buff Counter({'refreshbuff': 54, 'applybuff': 6, 'removebuff': 5})
+Charred Passions buff Counter({'refreshbuff': 69, 'removebuff': 3, 'applybuff': 3})
+Awakening Spirit: absorbed over the tick [0.288, 0.3, 0.3, 0.464, 0.5, 0.5, 0.5, 0.5, 1.063] 487 absorbed a buff over attack power [4.846, 7.841, 8.374, 8.536, 8.68, 8.785, 8.88, 9.019, 9.47] 129
+Ox Stance Counter({'refreshbuff': 181, 'applybuffstack': 147, 'removebuffstack': 111, 'applybuff': 97, 'removebuff': 91}) by hit over health before: (from, hits, share not staggered or absorbed) with a charge spent [(0, 3, 0.0)] without [(0, 138, 0.9), (0.1, 8, 0.93)]
+Niuzao's Resolve: s between ticks [1.986, 1.992, 1.995, 1.997, 2.0, 2.003, 2.006, 2.01, 2.015] a stack over attack power, missing health taken out [0.778, 0.795, 0.798, 0.805, 0.814, 0.831, 0.856, 2.359, 3.106] stacks Counter({1: 150, 2: 98, 3: 34, 4: 28, 5: 24, 6: 8, 7: 3, 9: 2, 8: 2})
+Tranquil Spirit: next tick over the last, a sphere between, nothing else [0.903, 0.95, 0.95, 0.961, 1.045, 1.114, 1.188, 1.312, 1.74] 113
+Staggering Strikes: cleared over attack power [(0, 9, 0.93), (0.5, 12, 32.29), (0.7, 69, 12.24), (0.9, 113, 10.26)]
+Charred Passions over the kick that caused it [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5] 634
+Celestial Flames {'brews': 181, 'flames': 59, 'fire hits': 77}
+Rushing Jade Wind ms between ticks [589.6, 665.8, 695.8, 715.6, 727.0, 734.0, 743.0, 752.2, 4495.0]

@@ -26,6 +26,7 @@ TEST_CASE("Vital Flame heals from the monk's own Fire and Nature damage", "[Brew
     REQUIRE_FALSE(VitalFlameHeals({ .FireOrNature = false, .MonkSpell = true, .Damage = 22872.0 }));      // Keg Smash 121253
     REQUIRE_FALSE(VitalFlameHeals({ .FireOrNature = true, .MonkSpell = false, .Damage = 8065.0 }));       // Acidbrood Scourge 1310088
     REQUIRE_FALSE(VitalFlameHeals({ .FireOrNature = true, .MonkSpell = true, .PurifiedSpirit = true, .Damage = 9319.0 }));
+    REQUIRE_FALSE(VitalFlameHeals({ .FireOrNature = true, .MonkSpell = true, .FuelOnTheFire = true, .Damage = 12000.0 }));
     REQUIRE_FALSE(VitalFlameHeals({ .FireOrNature = true, .MonkSpell = true, .Damage = 0.0 }));
 }
 
@@ -35,4 +36,24 @@ TEST_CASE("A Touch of Death that deals damage empties the Stagger pool", "[Brewm
     REQUIRE(PoolAfterTouchOfDeath(4210000.0, 599972.0) == 0.0);
     REQUIRE(PoolAfterTouchOfDeath(3790000.0, 511234.0) == 0.0);
     REQUIRE(PoolAfterTouchOfDeath(530000.0, 0.0) == 530000.0);
+}
+
+TEST_CASE("A sixth Healing Sphere makes the monk take the oldest", "[BrewmasterHeal]")
+{
+    REQUIRE(SpheresOverLimit(1) == 0);
+    REQUIRE(SpheresOverLimit(5) == 0);
+    REQUIRE(SpheresOverLimit(6) == 1);
+}
+
+TEST_CASE("Each Healing Sphere of Niuzao's Resolve ends on its own time", "[BrewmasterHeal]")
+{
+    SphereTicks spheres;
+    spheres.Add(2);
+    spheres.Tick();
+    spheres.Add(2);
+    REQUIRE(spheres.Count() == 2);
+    spheres.Tick();
+    REQUIRE(spheres.Count() == 1);
+    spheres.Tick();
+    REQUIRE(spheres.Count() == 0);
 }

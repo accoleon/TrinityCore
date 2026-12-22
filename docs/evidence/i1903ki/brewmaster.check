@@ -1,0 +1,8 @@
+db world "SELECT COUNT(*) FROM updates WHERE name IN ('2026_12_22_30_world_brewmaster_shuffle.sql','2026_12_22_31_world_brewmaster_healing_spheres.sql','2026_12_22_32_world_brewmaster_exploding_keg.sql','2026_12_22_33_world_brewmaster_shado_pan.sql','2026_12_22_34_world_brewmaster_stagger_talents.sql','2026_12_22_35_world_brewmaster_fire_talents.sql','2026_12_22_36_world_monk_chi_wave.sql')" == 7
+db world "SELECT COUNT(*) FROM areatrigger_create_properties WHERE Id=373 AND IsCustom=0 AND ScriptName='at_monk_healing_sphere'" == 1
+log DBErrors.log "(spell|at)_monk_" == 0
+log DBErrors.log "450615|1237196|areatrigger.*373[^0-9]" == 0
+log Server.log "Expel Harm 322101: .* takes [1-5] Healing Sphere" > 0
+log Server.log "launches 9 charges at 100" > 0
+log Server.log "launches 10 charges at 70" > 0
+log Server.log "ASSERTION FAILED|SIGSEGV" == 0

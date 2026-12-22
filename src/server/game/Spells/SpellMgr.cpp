@@ -5832,6 +5832,24 @@ void SpellMgr::LoadSpellInfoTargetCaps()
         spellInfo->_LoadSqrtTargetLimit(1, 1, {}, {}, {}, {});
     });
 
+    // Spinning Crane Kick (damage)
+    ApplySpellFix({ 107270 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(5, 0, {}, {}, {}, {});
+    });
+
+    // Shado Over the Battlefield
+    ApplySpellFix({ 451250 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(8, 0, 1262612, EFFECT_1, {}, {});
+    });
+
+    // Rushing Jade Wind (damage)
+    ApplySpellFix({ 148187 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(5, 0, {}, {}, {}, {});
+    });
+
     // Odyn's Fury
     ApplySpellFix({ 385060, 385061, 385062 }, [](SpellInfo* spellInfo)
     {

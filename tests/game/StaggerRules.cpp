@@ -96,3 +96,28 @@ TEST_CASE("Elevated Stagger: the pool against its average of the last five secon
     wrap.NoteTick(0xFFFFFF00u, 100.0);
     REQUIRE(wrap.IsElevated(0x00000100u, 130.0));
 }
+
+TEST_CASE("A Shuffle grant adds to what is left, up to 15 seconds", "[Stagger]")
+{
+    REQUIRE(StaggerRules::ShuffleAfterGrant(0, 5000, 5000) == 5000);        // Keg Smash
+    REQUIRE(StaggerRules::ShuffleAfterGrant(4200, 3000, 5000) == 7200);     // Blackout Kick with Shuffle up
+    REQUIRE(StaggerRules::ShuffleAfterGrant(13000, 5000, 5000) == 15000);
+    std::int32_t left = 0;
+    for (int spin = 0; spin < 4; ++spin)                                    // Spinning Crane Kick: 1 s a spin, 500 ms apart
+        left = StaggerRules::ShuffleAfterGrant(left - (spin ? 500 : 0), 1000, 5000);
+    REQUIRE(left == 2500);
+}
+
+TEST_CASE("Staggering Strikes clears more at low health", "[Stagger]")
+{
+    REQUIRE(StaggerRules::StaggeringStrikes(6000.0, 750.0, 200.0, 0.0) == 45000.0);
+    REQUIRE(StaggerRules::StaggeringStrikes(6000.0, 750.0, 200.0, 0.5) == 90000.0);
+}
+
+TEST_CASE("An Ox Stance charge staggers more of the hit", "[Stagger]")
+{
+    StaggerRules::Hit hit = LoggedHit(0.0);
+    double const without = Ratio(StaggerRules::Share(hit));
+    hit.OxStance = true;
+    REQUIRE(Ratio(StaggerRules::Share(hit)) / without == Catch::Approx(1.4));
+}

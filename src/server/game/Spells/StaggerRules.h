@@ -30,12 +30,16 @@ namespace StaggerRules
     /// holds only the tooltip's 15%, the gain in the staggered share at almost no health.
     inline constexpr double ZenStateRatingPerMissingHealth = 0.8;
 
+    /// What an Ox Stance charge multiplies the Stagger rating by; the client data names no amount, SimulationCraft holds this one.
+    inline constexpr double OxStanceRating = 1.4;
+
     struct Hit
     {
         double Agility = 0.0;
         double RatingPct = 0.0;          ///< 115069 EFFECT_0, with Shuffle's and High Tolerance's modifiers of it
         double ArmorConstant = 0.0;      ///< the attacker's
         bool ZenState = false;
+        bool OxStance = false;          ///< a charge of Ox Stance 455071 is spent on this hit
         double MissingHealth = 0.0;      ///< 0..1
         bool ReducedByArmor = true;
         double UnarmoredPct = 100.0;     ///< 115069 EFFECT_4: magic, and physical damage that ignores armor
@@ -47,6 +51,8 @@ namespace StaggerRules
         double rating = hit.Agility * hit.RatingPct / 100.0;
         if (hit.ZenState)
             rating *= 1.0 + ZenStateRatingPerMissingHealth * std::clamp(hit.MissingHealth, 0.0, 1.0);
+        if (hit.OxStance)
+            rating *= OxStanceRating;
         if (rating <= 0.0)
             return 0.0;
 
@@ -54,6 +60,18 @@ namespace StaggerRules
         if (!hit.ReducedByArmor)
             share *= hit.UnarmoredPct / 100.0;
         return std::min(share, 0.99);
+    }
+
+    /// Staggering Strikes 387625: what one struck enemy clears from the pool.
+    inline double StaggeringStrikes(double attackPower, double attackPowerPct, double byMissingHealthPct, double missingHealth)
+    {
+        return attackPower * attackPowerPct / 100.0 * (1.0 + byMissingHealthPct / 100.0 * std::clamp(missingHealth, 0.0, 1.0));
+    }
+
+    /// Shuffle 215479: a grant adds to what is left, up to three times the aura's own duration.
+    inline std::int32_t ShuffleAfterGrant(std::int32_t leftMs, std::int32_t grantMs, std::int32_t auraDurationMs)
+    {
+        return std::min(std::max(leftMs, 0) + grantMs, 3 * auraDurationMs);
     }
 
     /// Elevated Stagger 1260619 ("A significant amount of damage is being Staggered", 5 s). The client data names no amount. A

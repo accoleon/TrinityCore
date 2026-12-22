@@ -18,6 +18,9 @@
 #ifndef TRINITYCORE_BREWMASTER_HEAL_RULES_H
 #define TRINITYCORE_BREWMASTER_HEAL_RULES_H
 
+#include <cstddef>
+#include <vector>
+
 /// Which of the Brewmaster's hits heal it, and what empties its Stagger pool.
 namespace BrewmasterHealRules
 {
@@ -26,14 +29,44 @@ namespace BrewmasterHealRules
         bool FireOrNature = false;
         bool MonkSpell = false;         ///< the hit's spell belongs to the monk's spell family; an item's or a rune's does not
         bool PurifiedSpirit = false;    ///< 450820
+        bool FuelOnTheFire = false;     ///< 1262159
         double Damage = 0.0;
     };
 
     /// Vital Flame 1262659
     inline bool VitalFlameHeals(FlameHit const& hit)
     {
-        return hit.Damage > 0.0 && hit.FireOrNature && hit.MonkSpell && !hit.PurifiedSpirit;
+        return hit.Damage > 0.0 && hit.FireOrNature && hit.MonkSpell && !hit.PurifiedSpirit && !hit.FuelOnTheFire;
     }
+
+    /// Gift of the Ox 124502: how many Healing Spheres lie at a time, and how near the monk's position a sphere is taken: the
+    /// logged Brewmasters' share of spheres taken by a sixth one falls between the replays at 1.0 and 1.25 yards.
+    inline constexpr std::size_t MaxHealingSpheres = 5;
+    inline constexpr float HealingSphereReach = 1.15f;
+
+    /// How many of the oldest spheres are taken when this many would lie.
+    inline constexpr std::size_t SpheresOverLimit(std::size_t spheres)
+    {
+        return spheres > MaxHealingSpheres ? spheres - MaxHealingSpheres : 0;
+    }
+
+    /// Niuzao's Resolve 1241109: the healing ticks each taken sphere has left. All spheres heal on the same ticks.
+    class SphereTicks
+    {
+    public:
+        void Add(int ticks) { _left.push_back(ticks); }
+        std::size_t Count() const { return _left.size(); }
+
+        void Tick()
+        {
+            for (int& left : _left)
+                --left;
+            std::erase_if(_left, [](int left) { return left <= 0; });
+        }
+
+    private:
+        std::vector<int> _left;
+    };
 
     /// Touch of Death 325095: the Stagger pool after a Touch of Death that dealt this damage. The tooltip's 200% of the damage
     /// is less than the logged Brewmasters' pools lose: every damaging Touch of Death leaves them empty, whatever it dealt.

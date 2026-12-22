@@ -1,0 +1,300 @@
+defaults
+  goal none
+
+bot Brrefb BloodElf Female Monk Brewmaster 90
+  at 1 265.0 -2833.0 92.4
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CwQAAAAAAAAAAAAAAAAAAAAAAAAAAgZbzYGGzyMzGzMjBAAAAAAYZBzEzMwMM2gxMzMDzmtZGjlhltHYbb2wsAAALzy0ysNzyAAAAYYDMzAmGDAAYA
+  gear
+    head=,id=271519,bonus_id=13335/41/12854/13696/13692/13698/1587/13695,enchant_id=7961,gem_id=240910
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240910
+    shoulder=,id=271517,bonus_id=6652/12854/13440/13694/13697/1587,enchant_id=8031,crafted_stats=40/32
+    back=,id=268248,bonus_id=6652/13662/13335/12854
+    chest=,id=271522,bonus_id=6652/13690/13698/12854,enchant_id=7987,crafted_stats=32/40
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240910
+    hands=,id=271520,bonus_id=13334/6652/12854/13691/13697/1587,enchant_id=8730,crafted_stats=40/32
+    waist=,id=271516,bonus_id=13335/41/13696/12854/13695,gem_id=240910,crafted_stats=40/32
+    legs=,id=271518,bonus_id=41/13440/13693/13698/12854,enchant_id=8159,crafted_stats=40/49
+    feet=,id=244569,bonus_id=12214/13667/12497/13751/14001/8960/12384/8795/13836,enchant_id=7993
+    finger1=,id=272148,bonus_id=13668/12854,enchant_id=7967,gem_id=240910
+    finger2=,id=281029,bonus_id=41/13668/13334/12854,enchant_id=7967,gem_id=240910
+    trinket1=,id=270175,bonus_id=6652/13334/13696/12856
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  .bots give Brrefb 241320 1
+  .bots give Brrefb 242747 1
+  .bots give Brrefb 241309 4
+  .bots give Brrefb 271886 1
+  .bots give Brrefb 271884 3
+  .bots give Brrefb 237371 1
+
+bot Brkegb BloodElf Female Monk Brewmaster 90
+  at 1 -2208.0 -1830.0 93.4
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CwQAAAAAAAAAAAAAAAAAAAAAAAAAAwMbbGzYGWmxGmZMAAAAAAALLYEzMwMMzGDmZmZMzGmxMLDLb22GzyMLAAwGAAAY2mlmZmZxMsBwMDTDAAgB
+  gear
+    head=,id=271519,bonus_id=13335/41/12854/13696/13692/13698/1587/13695,enchant_id=7961,gem_id=240910
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240910
+    shoulder=,id=271517,bonus_id=6652/12854/13440/13694/13697/1587,enchant_id=8031,crafted_stats=40/32
+    back=,id=268248,bonus_id=6652/13662/13335/12854
+    chest=,id=271522,bonus_id=6652/13690/13698/12854,enchant_id=7987,crafted_stats=32/40
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240910
+    hands=,id=271520,bonus_id=13334/6652/12854/13691/13697/1587,enchant_id=8730,crafted_stats=40/32
+    waist=,id=271516,bonus_id=13335/41/13696/12854/13695,gem_id=240910,crafted_stats=40/32
+    legs=,id=271518,bonus_id=41/13440/13693/13698/12854,enchant_id=8159,crafted_stats=40/49
+    feet=,id=244569,bonus_id=12214/13667/12497/13751/14001/8960/12384/8795/13836,enchant_id=7993
+    finger1=,id=272148,bonus_id=13668/12854,enchant_id=7967,gem_id=240910
+    finger2=,id=281029,bonus_id=41/13668/13334/12854,enchant_id=7967,gem_id=240910
+    trinket1=,id=270175,bonus_id=6652/13334/13696/12856
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  .bots give Brkegb 241320 1
+  .bots give Brkegb 242747 1
+  .bots give Brkegb 241309 4
+  .bots give Brkegb 271886 1
+  .bots give Brkegb 271884 3
+  .bots give Brkegb 237371 1
+
+bot Brweaveb BloodElf Female Monk Brewmaster 90
+  at 1 -2493.0 -1892.0 92.3
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CwQAAAAAAAAAAAAAAAAAAAAAAAAAAwMbbGDPwYWmxGzMjBAAAAAAYZBzEzMwMM2AmZmZMzGzMmZZYZzy2sNLmFAAYDAAAMbzSzMzsxwCAzMMNGAAwA
+  gear
+    head=,id=271519,bonus_id=13335/41/12854/13696/13692/13698/1587/13695,enchant_id=7961,gem_id=240910
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240910
+    shoulder=,id=271517,bonus_id=6652/12854/13440/13694/13697/1587,enchant_id=8031,crafted_stats=40/32
+    back=,id=268248,bonus_id=6652/13662/13335/12854
+    chest=,id=271522,bonus_id=6652/13690/13698/12854,enchant_id=7987,crafted_stats=32/40
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240910
+    hands=,id=271520,bonus_id=13334/6652/12854/13691/13697/1587,enchant_id=8730,crafted_stats=40/32
+    waist=,id=271516,bonus_id=13335/41/13696/12854/13695,gem_id=240910,crafted_stats=40/32
+    legs=,id=271518,bonus_id=41/13440/13693/13698/12854,enchant_id=8159,crafted_stats=40/49
+    feet=,id=244569,bonus_id=12214/13667/12497/13751/14001/8960/12384/8795/13836,enchant_id=7993
+    finger1=,id=272148,bonus_id=13668/12854,enchant_id=7967,gem_id=240910
+    finger2=,id=281029,bonus_id=41/13668/13334/12854,enchant_id=7967,gem_id=240910
+    trinket1=,id=270175,bonus_id=6652/13334/13696/12856
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  .bots give Brweaveb 241320 1
+  .bots give Brweaveb 242747 1
+  .bots give Brweaveb 241309 4
+  .bots give Brweaveb 271886 1
+  .bots give Brweaveb 271884 3
+  .bots give Brweaveb 237371 1
+
+bot Brtranquilb BloodElf Female Monk Brewmaster 90
+  at 1 -2149.0 -2143.0 92.6
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CwQAAAAAAAAAAAAAAAAAAAAAAAAAAgZbzYGGzyMz2YmZMAAAAAAALLYmYmBmhxGMmZmZY2sNzYsMss9AbbzGGAAwysMtMbzsMAAAAG2AzMgpxAAAG
+  gear
+    head=,id=271519,bonus_id=13335/41/12854/13696/13692/13698/1587/13695,enchant_id=7961,gem_id=240910
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240910
+    shoulder=,id=271517,bonus_id=6652/12854/13440/13694/13697/1587,enchant_id=8031,crafted_stats=40/32
+    back=,id=268248,bonus_id=6652/13662/13335/12854
+    chest=,id=271522,bonus_id=6652/13690/13698/12854,enchant_id=7987,crafted_stats=32/40
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240910
+    hands=,id=271520,bonus_id=13334/6652/12854/13691/13697/1587,enchant_id=8730,crafted_stats=40/32
+    waist=,id=271516,bonus_id=13335/41/13696/12854/13695,gem_id=240910,crafted_stats=40/32
+    legs=,id=271518,bonus_id=41/13440/13693/13698/12854,enchant_id=8159,crafted_stats=40/49
+    feet=,id=244569,bonus_id=12214/13667/12497/13751/14001/8960/12384/8795/13836,enchant_id=7993
+    finger1=,id=272148,bonus_id=13668/12854,enchant_id=7967,gem_id=240910
+    finger2=,id=281029,bonus_id=41/13668/13334/12854,enchant_id=7967,gem_id=240910
+    trinket1=,id=270175,bonus_id=6652/13334/13696/12856
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  .bots give Brtranquilb 241320 1
+  .bots give Brtranquilb 242747 1
+  .bots give Brtranquilb 241309 4
+  .bots give Brtranquilb 271886 1
+  .bots give Brtranquilb 271884 3
+  .bots give Brtranquilb 237371 1
+
+bot Brstrikesb BloodElf Female Monk Brewmaster 90
+  at 1 -2497.0 -2220.0 92.6
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CwQAAAAAAAAAAAAAAAAAAAAAAAAAAgZZzYGGzyMzGzMjBAAAAAAYZBmYmBzMwmZwMzMDzGzMmZZYZ7B22mNMLAAwysMtMbzsMAAAAG2AzMgpxAAAG
+  gear
+    head=,id=271519,bonus_id=13335/41/12854/13696/13692/13698/1587/13695,enchant_id=7961,gem_id=240910
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240910
+    shoulder=,id=271517,bonus_id=6652/12854/13440/13694/13697/1587,enchant_id=8031,crafted_stats=40/32
+    back=,id=268248,bonus_id=6652/13662/13335/12854
+    chest=,id=271522,bonus_id=6652/13690/13698/12854,enchant_id=7987,crafted_stats=32/40
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240910
+    hands=,id=271520,bonus_id=13334/6652/12854/13691/13697/1587,enchant_id=8730,crafted_stats=40/32
+    waist=,id=271516,bonus_id=13335/41/13696/12854/13695,gem_id=240910,crafted_stats=40/32
+    legs=,id=271518,bonus_id=41/13440/13693/13698/12854,enchant_id=8159,crafted_stats=40/49
+    feet=,id=244569,bonus_id=12214/13667/12497/13751/14001/8960/12384/8795/13836,enchant_id=7993
+    finger1=,id=272148,bonus_id=13668/12854,enchant_id=7967,gem_id=240910
+    finger2=,id=281029,bonus_id=41/13668/13334/12854,enchant_id=7967,gem_id=240910
+    trinket1=,id=270175,bonus_id=6652/13334/13696/12856
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  .bots give Brstrikesb 241320 1
+  .bots give Brstrikesb 242747 1
+  .bots give Brstrikesb 241309 4
+  .bots give Brstrikesb 271886 1
+  .bots give Brstrikesb 271884 3
+  .bots give Brstrikesb 237371 1
+
+bot Brresolveb BloodElf Female Monk Brewmaster 90
+  at 1 -2392.0 -2350.0 92.4
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CwQAAAAAAAAAAAAAAAAAAAAAAAAAAgZbzYGPwYWmxmxMDAAAAAAALLYEmBmhxmZMmZmZMz2wMmZZYZzy2YMzCAAsMLTLz2MLDAAAwMsBmZATjBAAMA
+  gear
+    head=,id=271519,bonus_id=13335/41/12854/13696/13692/13698/1587/13695,enchant_id=7961,gem_id=240910
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240910
+    shoulder=,id=271517,bonus_id=6652/12854/13440/13694/13697/1587,enchant_id=8031,crafted_stats=40/32
+    back=,id=268248,bonus_id=6652/13662/13335/12854
+    chest=,id=271522,bonus_id=6652/13690/13698/12854,enchant_id=7987,crafted_stats=32/40
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240910
+    hands=,id=271520,bonus_id=13334/6652/12854/13691/13697/1587,enchant_id=8730,crafted_stats=40/32
+    waist=,id=271516,bonus_id=13335/41/13696/12854/13695,gem_id=240910,crafted_stats=40/32
+    legs=,id=271518,bonus_id=41/13440/13693/13698/12854,enchant_id=8159,crafted_stats=40/49
+    feet=,id=244569,bonus_id=12214/13667/12497/13751/14001/8960/12384/8795/13836,enchant_id=7993
+    finger1=,id=272148,bonus_id=13668/12854,enchant_id=7967,gem_id=240910
+    finger2=,id=281029,bonus_id=41/13668/13334/12854,enchant_id=7967,gem_id=240910
+    trinket1=,id=270175,bonus_id=6652/13334/13696/12856
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  .bots give Brresolveb 241320 1
+  .bots give Brresolveb 242747 1
+  .bots give Brresolveb 241309 4
+  .bots give Brresolveb 271886 1
+  .bots give Brresolveb 271884 3
+  .bots give Brresolveb 237371 1
+
+bot Brawakenb BloodElf Female Monk Brewmaster 90
+  at 1 -2265.0 -2466.0 92.6
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CwQAAAAAAAAAAAAAAAAAAAAAAAAAAgZbzYGzwyM2YmZMAAAAAAALLYEzMwMM2YwMzMDz2wMmZZYZz22sMMLAAwGAAAY2mlmZmZxMsBwMDTjBMAgB
+  gear
+    head=,id=271519,bonus_id=13335/41/12854/13696/13692/13698/1587/13695,enchant_id=7961,gem_id=240910
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240910
+    shoulder=,id=271517,bonus_id=6652/12854/13440/13694/13697/1587,enchant_id=8031,crafted_stats=40/32
+    back=,id=268248,bonus_id=6652/13662/13335/12854
+    chest=,id=271522,bonus_id=6652/13690/13698/12854,enchant_id=7987,crafted_stats=32/40
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240910
+    hands=,id=271520,bonus_id=13334/6652/12854/13691/13697/1587,enchant_id=8730,crafted_stats=40/32
+    waist=,id=271516,bonus_id=13335/41/13696/12854/13695,gem_id=240910,crafted_stats=40/32
+    legs=,id=271518,bonus_id=41/13440/13693/13698/12854,enchant_id=8159,crafted_stats=40/49
+    feet=,id=244569,bonus_id=12214/13667/12497/13751/14001/8960/12384/8795/13836,enchant_id=7993
+    finger1=,id=272148,bonus_id=13668/12854,enchant_id=7967,gem_id=240910
+    finger2=,id=281029,bonus_id=41/13668/13334/12854,enchant_id=7967,gem_id=240910
+    trinket1=,id=270175,bonus_id=6652/13334/13696/12856
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  .bots give Brawakenb 241320 1
+  .bots give Brawakenb 242747 1
+  .bots give Brawakenb 241309 4
+  .bots give Brawakenb 271886 1
+  .bots give Brawakenb 271884 3
+  .bots give Brawakenb 237371 1
+
+bot Brflamesb BloodElf Female Monk Brewmaster 90
+  at 1 -1726.0 -2482.0 89.7
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CwQAAAAAAAAAAAAAAAAAAAAAAAAAAwMbbGzYmxyM2wMjBAAAAAAYZBjYmBmBzGjxMzMDz2wMmZZYZz22YYWAAgNAAAwsNLNzMziZYDgZGmGDAAYA
+  gear
+    head=,id=271519,bonus_id=13335/41/12854/13696/13692/13698/1587/13695,enchant_id=7961,gem_id=240910
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240910
+    shoulder=,id=271517,bonus_id=6652/12854/13440/13694/13697/1587,enchant_id=8031,crafted_stats=40/32
+    back=,id=268248,bonus_id=6652/13662/13335/12854
+    chest=,id=271522,bonus_id=6652/13690/13698/12854,enchant_id=7987,crafted_stats=32/40
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240910
+    hands=,id=271520,bonus_id=13334/6652/12854/13691/13697/1587,enchant_id=8730,crafted_stats=40/32
+    waist=,id=271516,bonus_id=13335/41/13696/12854/13695,gem_id=240910,crafted_stats=40/32
+    legs=,id=271518,bonus_id=41/13440/13693/13698/12854,enchant_id=8159,crafted_stats=40/49
+    feet=,id=244569,bonus_id=12214/13667/12497/13751/14001/8960/12384/8795/13836,enchant_id=7993
+    finger1=,id=272148,bonus_id=13668/12854,enchant_id=7967,gem_id=240910
+    finger2=,id=281029,bonus_id=41/13668/13334/12854,enchant_id=7967,gem_id=240910
+    trinket1=,id=270175,bonus_id=6652/13334/13696/12856
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  .bots give Brflamesb 241320 1
+  .bots give Brflamesb 242747 1
+  .bots give Brflamesb 241309 4
+  .bots give Brflamesb 271886 1
+  .bots give Brflamesb 271884 3
+  .bots give Brflamesb 237371 1
+
+bot Brwindb BloodElf Female Monk Brewmaster 90
+  at 1 -1543.0 -2531.0 88.9
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CwQAAAAAAAAAAAAAAAAAAAAAAAAAAgZbxYGGzyM2YmZMAAAAAAALLYEzMwMM2YMmZmZMzGmxMLDLbPw22sNmZDAAWmlplZbmlBAAAwwGYmBMNGAAwA
+  gear
+    head=,id=271519,bonus_id=13335/41/12854/13696/13692/13698/1587/13695,enchant_id=7961,gem_id=240910
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240910
+    shoulder=,id=271517,bonus_id=6652/12854/13440/13694/13697/1587,enchant_id=8031,crafted_stats=40/32
+    back=,id=268248,bonus_id=6652/13662/13335/12854
+    chest=,id=271522,bonus_id=6652/13690/13698/12854,enchant_id=7987,crafted_stats=32/40
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240910
+    hands=,id=271520,bonus_id=13334/6652/12854/13691/13697/1587,enchant_id=8730,crafted_stats=40/32
+    waist=,id=271516,bonus_id=13335/41/13696/12854/13695,gem_id=240910,crafted_stats=40/32
+    legs=,id=271518,bonus_id=41/13440/13693/13698/12854,enchant_id=8159,crafted_stats=40/49
+    feet=,id=244569,bonus_id=12214/13667/12497/13751/14001/8960/12384/8795/13836,enchant_id=7993
+    finger1=,id=272148,bonus_id=13668/12854,enchant_id=7967,gem_id=240910
+    finger2=,id=281029,bonus_id=41/13668/13334/12854,enchant_id=7967,gem_id=240910
+    trinket1=,id=270175,bonus_id=6652/13334/13696/12856
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  .bots give Brwindb 241320 1
+  .bots give Brwindb 242747 1
+  .bots give Brwindb 241309 4
+  .bots give Brwindb 271886 1
+  .bots give Brwindb 271884 3
+  .bots give Brwindb 237371 1
+
+bot Brpassionb BloodElf Female Monk Brewmaster 90
+  at 1 -1531.0 -2041.0 94.3
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CwQAAAAAAAAAAAAAAAAAAAAAAAAAAgZbzYGGzyMzGzMjBAAAAAAYZBzEzMwMM2YwMzMDzGzMGLDbbPw22shZBAAWmtplZbmlBAAAwwGDzMgpxAAAG
+  gear
+    head=,id=271519,bonus_id=13335/41/12854/13696/13692/13698/1587/13695,enchant_id=7961,gem_id=240910
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240910
+    shoulder=,id=271517,bonus_id=6652/12854/13440/13694/13697/1587,enchant_id=8031,crafted_stats=40/32
+    back=,id=268248,bonus_id=6652/13662/13335/12854
+    chest=,id=271522,bonus_id=6652/13690/13698/12854,enchant_id=7987,crafted_stats=32/40
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240910
+    hands=,id=271520,bonus_id=13334/6652/12854/13691/13697/1587,enchant_id=8730,crafted_stats=40/32
+    waist=,id=271516,bonus_id=13335/41/13696/12854/13695,gem_id=240910,crafted_stats=40/32
+    legs=,id=271518,bonus_id=41/13440/13693/13698/12854,enchant_id=8159,crafted_stats=40/49
+    feet=,id=244569,bonus_id=12214/13667/12497/13751/14001/8960/12384/8795/13836,enchant_id=7993
+    finger1=,id=272148,bonus_id=13668/12854,enchant_id=7967,gem_id=240910
+    finger2=,id=281029,bonus_id=41/13668/13334/12854,enchant_id=7967,gem_id=240910
+    trinket1=,id=270175,bonus_id=6652/13334/13696/12856
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  .bots give Brpassionb 241320 1
+  .bots give Brpassionb 242747 1
+  .bots give Brpassionb 241309 4
+  .bots give Brpassionb 271886 1
+  .bots give Brpassionb 271884 3
+  .bots give Brpassionb 237371 1
+
+bot Brfuelb BloodElf Female Monk Brewmaster 90
+  at 1 -960.0 -1614.0 91.6
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CwQAAAAAAAAAAAAAAAAAAAAAAAAAAgZbzYGzYWmxGmZAAAAAAAYZBjYmBmhZ2YMmZmZYWYmxMLDbb22mtZxsAAALzy0ysNzyAAAAYYDMzAmGDAAYA
+  gear
+    head=,id=271519,bonus_id=13335/41/12854/13696/13692/13698/1587/13695,enchant_id=7961,gem_id=240910
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240910
+    shoulder=,id=271517,bonus_id=6652/12854/13440/13694/13697/1587,enchant_id=8031,crafted_stats=40/32
+    back=,id=268248,bonus_id=6652/13662/13335/12854
+    chest=,id=271522,bonus_id=6652/13690/13698/12854,enchant_id=7987,crafted_stats=32/40
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240910
+    hands=,id=271520,bonus_id=13334/6652/12854/13691/13697/1587,enchant_id=8730,crafted_stats=40/32
+    waist=,id=271516,bonus_id=13335/41/13696/12854/13695,gem_id=240910,crafted_stats=40/32
+    legs=,id=271518,bonus_id=41/13440/13693/13698/12854,enchant_id=8159,crafted_stats=40/49
+    feet=,id=244569,bonus_id=12214/13667/12497/13751/14001/8960/12384/8795/13836,enchant_id=7993
+    finger1=,id=272148,bonus_id=13668/12854,enchant_id=7967,gem_id=240910
+    finger2=,id=281029,bonus_id=41/13668/13334/12854,enchant_id=7967,gem_id=240910
+    trinket1=,id=270175,bonus_id=6652/13334/13696/12856
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  .bots give Brfuelb 241320 1
+  .bots give Brfuelb 242747 1
+  .bots give Brfuelb 241309 4
+  .bots give Brfuelb 271886 1
+  .bots give Brfuelb 271884 3
+  .bots give Brfuelb 237371 1
+

@@ -168,12 +168,14 @@ when victim and knows(121253) and power(3) >= 40 and (not knows(1241059) or not 
 #    Blackout Combo is in section 7. In the gather's walk Breath of Fire waits for 3 creatures in its front cone (section 6b).
 when victim and knows(205523) and ready(205523) -> cast 205523 victim
 
-# 9. Exploding Keg 325153 on a pack; Expel Harm 322101 (15 Energy) above the Keg Smash reserve on a hurt monk only: the +24
-#    reference Brewmaster casts it twice in 250 s (none in its first gather and stand), its global cooldowns go to the brews,
-#    Keg Smash, Blackout Kick and Tiger Palm. In the gather's walk it waits for 35% health (the Gift of the Ox spheres heal
-#    as they spawn, so there are none to collect).
-when in_combat and knows(325153) and enemies_within(8) >= 3 and ready(325153) -> cast_at 325153 at victim
-when in_combat and knows(322101) and self_hp_pct <= 50 and (pull_gather != 1 or self_hp_pct <= 35) and (power(3) >= 55 or not knows(121253)) and ready(322101) -> cast 322101
+# 9. Exploding Keg 325153 on every enemy count: it also readies Keg Smash (guide, SimulationCraft; 98 percent of ranked raid
+#    Brewmasters take it). Rushing Jade Wind 116847 whenever it is down. Expel Harm 322101 (15 Energy) above the Keg Smash
+#    reserve: ranked Brewmasters press it about every two minutes, at 43 to 76 percent health with four or five Healing
+#    Spheres on the ground, which it takes all (224863 counts them); without spheres on a badly hurt monk only. In the
+#    gather's walk it waits for 35% health.
+when in_combat and knows(325153) and enemies_within(8) >= 1 and pull_gather != 1 and ready(325153) -> cast_at 325153 at victim
+when in_combat and knows(116847) and not has_aura(116847) and enemies_within(8) >= 1 and ready(116847) -> cast 116847
+when in_combat and knows(322101) and (self_hp_pct <= 50 or (self_hp_pct <= 75 and aura_stacks(224863) >= 4)) and (pull_gather != 1 or self_hp_pct <= 35) and (power(3) >= 55 or not knows(121253)) and ready(322101) -> cast 322101
 # Celestial Infusion as the Master of Harmony filler (see section 4): a pool of 10 percent of maximum health or more. The
 # reference Brewmaster casts it every 10-40 s (nine casts in 236 s) and each draw spends 100-560 thousand vitality, 7-38
 # percent of its maximum health; a 30 percent floor left a 32 s boss pull with one cast at 28 s.
